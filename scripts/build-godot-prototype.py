@@ -195,8 +195,9 @@ def build(args):
     executable = app / "RugbyLegacy27.exe"
     for name, tail in [("import", ["--import"]), ("export", ["--export-release", "Windows Desktop", str(executable)])]:
         cmd = [str(editor), "--headless", "--path", str(source)] + tail
+        # Import complet sur un runner neuf (3D Mixamo, banque d'images) : plus de 180 s depuis fin novembre 2026.
         result = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                encoding="utf-8", errors="replace", timeout=180,
+                                encoding="utf-8", errors="replace", timeout=900 if name == "import" else 300,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         (work / f"{name}.log").write_text(result.stdout, encoding="utf-8")
         if result.returncode or "ERROR:" in result.stdout or "SCRIPT ERROR" in result.stdout:
