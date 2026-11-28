@@ -103,8 +103,6 @@ declare -A suite_limits=(
   # Calendrier du recrutement : carrière Monde côté Node (pré-contrat signé, approche, courrier), puis Godot 1280×720 (Recrutement, marché entre clubs, pré-contrat, fiche, courrier).
   [tests/godot-calendrier-mutations.cjs]=1200
   [tests/godot-argent-proprietaire.cjs]=1200
-  # Recette de démarrage : autovérification complète du jeu (qa_runner.gd), comme la recette de l'EXE Windows.
-  [tests/godot-recette-demarrage.cjs]=1500
   # A2R et président : carrière Monde côté Node (Toulouse, comptes simulés), puis Godot (deux courriers en Réception).
   [tests/godot-a2r-president.cjs]=900
   # Finitions critiques : carrière Monde (création, un match, jour de match suivant) côté Node puis un passage Godot ; ~4 min en local.
