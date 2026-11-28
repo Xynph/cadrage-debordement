@@ -151,7 +151,11 @@ function Run-Game([string]$Mode,[string[]]$Arguments,[string]$CareerProfile,[str
             }
             if (([DateTime]::UtcNow-$lastLogCheck).TotalSeconds -ge 1) {
                 foreach ($log in @($stdoutPath,$stderrPath)) {
-                    if ((Read-Game-Log $log) -match $runtimeError) { throw "Godot runtime/script error during native $Mode; inspect the complete captured logs." }
+                    if ((Read-Game-Log $log) -match $runtimeError) {
+                        # Lignes fautives dans le journal de CI (l'archive des journaux n'est pas lisible en ligne).
+                        (Read-Game-Log $log) -split "`n" | Select-String -Pattern 'SCRIPT ERROR:|ERROR:|Parse Error:|   at: ' | Select-Object -First 40 | ForEach-Object { Write-Host "JEU> $($_.Line)" }
+                        throw "Godot runtime/script error during native $Mode; inspect the complete captured logs."
+                    }
                 }
                 $lastLogCheck = [DateTime]::UtcNow
             }
@@ -167,7 +171,10 @@ function Run-Game([string]$Mode,[string[]]$Arguments,[string]$CareerProfile,[str
         [void]$stdout.GetAwaiter().GetResult(); [void]$stderr.GetAwaiter().GetResult()
         $stdoutFile.Dispose(); $stderrFile.Dispose()
         foreach ($log in @($stdoutPath,$stderrPath)) {
-            if ((Read-Game-Log $log) -match $runtimeError) { throw "Godot runtime/script error in native $Mode output." }
+            if ((Read-Game-Log $log) -match $runtimeError) {
+                (Read-Game-Log $log) -split "`n" | Select-String -Pattern 'SCRIPT ERROR:|ERROR:|Parse Error:|   at: ' | Select-Object -First 40 | ForEach-Object { Write-Host "JEU> $($_.Line)" }
+                throw "Godot runtime/script error in native $Mode output."
+            }
         }
         if ($needsAck -and $null -eq $driverAck) {
             if (-not (Test-Path -LiteralPath $ackPath)) { throw 'Embedded driver ACK absent when the EXE exited.' }
