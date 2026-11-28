@@ -216,8 +216,9 @@ test('Saison complète : arrêts informatifs répartis, monde inchangé au 15/12
   const miSaisons = avec.arrets.filter(x => x[1] === 'info' && (x[2] === 'mi_saison' || x[2] === 'groupe' && /(^| · )Mi-saison : /.test(x[3] || '')));
   assert.equal(miSaisons.length, 1, 'une mi-saison : ' + JSON.stringify(miSaisons));
   assert.ok(types.fin_phase >= 1, 'au moins une fin de phase');
-  // Parcimonie : jamais un arrêt informatif par jour ; au plus 14 par mois (11 mesurés en décembre, le 16/11).
-  for (const [k, n] of Object.entries(parMois)) assert.ok(n <= 14, k + ' : ' + n + ' arrêts informatifs');
+  // Parcimonie : jamais un arrêt informatif chaque jour du mois. Au plus 26 par mois : 11 mesurés en décembre le 16/11,
+  // jusqu'à 25 (avril) le 28/11 depuis les courriers d'info (un seul arrêt d'info par jour, décision du 18/11/2026).
+  for (const [k, n] of Object.entries(parMois)) assert.ok(n <= 26, k + ' : ' + n + ' arrêts informatifs');
   const sans = parcours(origine, { ignorer: ['info'], repere: REPERE, fin: REPERE });
   assert.ok(avec.empreinte && sans.empreinte, 'repère atteint dans les deux parcours');
   assert.equal(sans.empreinte.etat, avec.empreinte.etat, 'état de carrière identique avec ou sans arrêts informatifs');
