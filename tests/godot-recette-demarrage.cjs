@@ -14,7 +14,7 @@ test('Recette de démarrage : autovérification du jeu sans erreur Godot', { ski
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-recette-demarrage-'));
   try {
     const r = spawnSync(godot, ['--headless', '--audio-driver', 'Dummy', '--max-fps', '120', '--path', 'native/godot'], {
-      cwd: racine, encoding: 'utf8', timeout: 1500000, maxBuffer: 256 * 1024 * 1024,
+      cwd: racine, encoding: 'utf8', timeout: 1380000, maxBuffer: 256 * 1024 * 1024,
       env: { ...process.env, CD_GODOT_SELF_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil,
         CD_GODOT_QA_CAPTURES: path.join(profil, 'captures'), CD_GODOT_FRESH_REPORT: path.join(profil, 'fresh-report.json'),
         CD_GODOT_SEED: '13', QA_RESOLUTION: '2560x1440' },
