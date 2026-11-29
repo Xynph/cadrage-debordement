@@ -65,23 +65,41 @@ static func _due(card: Panel, app: Control, finance: Dictionary, largeur: float)
 
 # Leviers de redressement (consultatifs) : le verdict du directeur financier, puis les leviers réels et ce
 # que chacun rapporte à la prévision ; le détail complet de chaque levier est dans l'infobulle.
-static func _levers(card: Panel, levers: Dictionary, largeur: float, y: float) -> float:
-	# Plus de phrase : une pastille d'état (coche verte « financée » ou avertissement orange), puis un mot par levier.
-	# La conclusion du directeur financier et la contrepartie de chaque levier restent dans l'infobulle.
+static func _levers(card: Panel, levers: Dictionary, largeur: float, y: float, app: Control = null) -> float:
+	# Pastille d'état selon l'état du moteur (club-budget.cjs, leviers) : verte « Saison financée » seulement s'il est
+	# « serein » ; « vigilance » (travaux en attente) en neutre ; tout autre état = « Perte » en rouge. La conclusion du
+	# directeur financier reste dans l'infobulle de cette pastille.
+	# Puis une pastille courte par levier : icône + un mot tiré de la clé du levier, sans titre ni montant (aucun effet exact
+	# avant d'agir) ; un clic ouvre l'écran où l'on peut agir.
 	var items: Array = levers.get("leviers", [])
+	var etat := str(levers.get("etat", ""))
 	var conclusion := str(levers.get("conclusion",""))
 	var x := 25.0
 	var haut := y - 26.0
-	if items.is_empty():
-		x += Pieces.pastille(card, x, haut, "Saison financée", "check", "FinanceLeversVerdict", conclusion, Charte.GAIN) + 10.0
-		return y + 4.0
-	x += Pieces.pastille(card, x, haut, P.plural(items.size(), "levier", "leviers"), "warning", "FinanceLeversVerdict", conclusion, Pieces.ORANGE) + 10.0
+	var verdict: Array = ["Saison financée", "check", Charte.GAIN] if etat == "serein" else ["Vigilance", "warning", Charte.IVOIRE] if etat == "vigilance" else ["Perte", "warning", Charte.PERTE]
+	x += Pieces.pastille(card, x, haut, verdict[0], verdict[1], "FinanceLeversVerdict", conclusion, verdict[2]) + 10.0
 	for i in items.size():
-		var item: Dictionary = items[i]
-		var titre := str(item.get("titre",""))
-		if x + Pieces.largeur_pastille(titre) > largeur - 25.0: break
-		x += Pieces.pastille(card, x, haut, titre, "", "FinanceLever%d" % i, "%s : %s" % [titre, str(item.get("contrepartie",""))], Charte.IVOIRE) + 10.0
+		var levier := _levier(app, str((items[i] as Dictionary).get("cle", "")))
+		if x + Pieces.largeur_pastille(levier[0], levier[1]) > largeur - 25.0: break
+		x += Pieces.pastille(card, x, haut, levier[0], levier[1], "FinanceLever%d" % i, "", Charte.IVOIRE, Charte.PANNEAU_3, levier[2]) + 10.0
 	return y + 4.0
+
+## Levier du moteur → [mot, icône, écran où agir]. Sans `app` (aperçu isolé), la pastille n'est pas cliquable.
+static func _levier(app: Control, cle: String) -> Array:
+	var action := Callable()
+	var entree: Array
+	match cle:
+		"amende": entree = ["Masse salariale", "people"]
+		"salaires": entree = ["Salaires", "people"]
+		"formation": entree = ["Formation", "school"]
+		"installations": entree = ["Installations", "settings"]
+		_: entree = ["Levier", "warning"]
+	if app != null:
+		match cle:
+			"amende", "salaires": action = func(): F._open_wages(app, false)
+			"formation": action = func(): app._navigate("Formation")
+			_: action = func(): F._strategy(app)
+	return [entree[0], entree[1], action]
 
 # Budget de saison : quatre tuiles chiffre + légende courte (mécène, masse salariale, résultat prévu, prime ou amende),
 # puis les repères de la ligue en pastilles. Le détail (« comble jusqu'à… », plafond, marges) est dans l'infobulle de chaque pièce.
@@ -159,7 +177,7 @@ static func _budget(app: Control, canvas: Control, zone: Rect2, finance: Diction
 	var levers: Variant = finance.get("levers")
 	var suite := 280.0
 	if levers is Dictionary:
-		suite = _levers(decisions, levers, largeur, suite)
+		suite = _levers(decisions, levers, largeur, suite, app)
 	else:
 		suite += 4.0
 	Brique._bouton(decisions, Rect2(25, suite + 10, 440, 46), "OUVRIR LES DÉCISIONS FINANCIÈRES", func(): F._strategy(app), "ivoire", "arrow", "FinanceBudgetDecisions")

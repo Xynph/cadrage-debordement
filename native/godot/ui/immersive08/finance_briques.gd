@@ -165,6 +165,8 @@ static func _rayer(parent: Node, rectangle: Rect2, rang: int) -> void:
 	if rayure != null: D.place(rayure, rectangle)
 
 static func _hachure_legende(parent: Node, x: float, y: float, plein: bool) -> void:
-	var cadre := _bloc(parent, Rect2(x, y, 19, 13), Color(Charte.IVOIRE_2, 1.0 if plein else .18), Charte.IVOIRE_2)
+	# Entrées pleines en vert gain, sorties hachurées en rouge perte (mêmes couleurs que les barres du graphique).
+	var teinte := Charte.GAIN if plein else Charte.PERTE
+	var cadre := _bloc(parent, Rect2(x, y, 19, 13), Color(teinte, 1.0 if plein else .18), teinte)
 	if not plein:
-		for i in 3: D.line(cadre, Vector2(3 + i * 5, 11), Vector2(8 + i * 5, 1), Charte.IVOIRE_2)
+		for i in 3: D.line(cadre, Vector2(3 + i * 5, 11), Vector2(8 + i * 5, 1), teinte)

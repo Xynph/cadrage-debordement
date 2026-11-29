@@ -123,8 +123,8 @@ static func _transfers(app: Control, canvas: Control, zone: Rect2, ledger: Array
 		var bilan := ventes - depenses
 		var reste := float(transfer.get("disponible", 0))
 		var tuiles := [
-			["+" + G.euros(ventes) if ventes > 0.0 else G.euros(0), "Ventes", Charte.GAIN, "arrow", "FinanceTransferSales"],
-			["−" + G.euros(depenses) if depenses > 0.0 else G.euros(0), "Indemnités", Charte.PERTE, "money", "FinanceTransferFees"],
+			["+" + G.euros(ventes) if ventes > 0.0 else G.euros(0), "Ventes", Charte.GAIN if ventes > 0.0 else Charte.IVOIRE, "arrow", "FinanceTransferSales"],
+			["−" + G.euros(depenses) if depenses > 0.0 else G.euros(0), "Indemnités", Charte.PERTE if depenses > 0.0 else Charte.IVOIRE, "money", "FinanceTransferFees"],
 			[("+" if bilan > 0.0 else "−" if bilan < 0.0 else "") + G.euros(absf(bilan)), "Bilan", Charte.GAIN if bilan > 0.0 else Charte.PERTE if bilan < 0.0 else Charte.IVOIRE, "rating", "FinanceTransferBalance"],
 			[G.euros(reste), "Restant", Charte.GAIN if reste > 0.0 else Charte.PERTE, "shield", "FinanceTransferLeft"],
 		]

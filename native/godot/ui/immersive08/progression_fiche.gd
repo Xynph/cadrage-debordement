@@ -275,9 +275,13 @@ class Courbe extends Control:
 			if not sans_chiffres: draw_string(font, Vector2(0, y + px * .35), str(roundi(v)), HORIZONTAL_ALIGNMENT_RIGHT, left - C.px(12), px, Charte.IVOIRE_3)
 			v += pas
 		# Repères du Niveau : lettres du staff le long de l'axe (jamais le chiffre du moteur).
+		var dernier_repere := INF
 		for r: Array in reperes:
 			var ry := _y(float(r[0]), top, bottom)
 			if ry < top - 1.0 or ry > bottom + 1.0: continue
+			# Deux lettres trop proches (bord du cadre) : on garde la première, la suivante se lirait par-dessus.
+			if absf(dernier_repere - ry) < px * 1.2: continue
+			dernier_repere = ry
 			draw_line(Vector2(left, ry), Vector2(right, ry), Color(Charte.IVOIRE_3, .35), 1.0)
 			draw_string(font, Vector2(0, ry + px * .35), str(r[1]), HORIZONTAL_ALIGNMENT_RIGHT, left - C.px(12), px, Charte.IVOIRE_2)
 		var serre := 12 - debut <= 6
