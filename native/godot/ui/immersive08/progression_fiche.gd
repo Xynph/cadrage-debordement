@@ -200,9 +200,14 @@ class Courbe extends Control:
 	var remplie := false
 	var lettres: Array = []
 	var reperes: Array = []
+	## Première place affichée (courbe remplie : axe calé sur la période relevée, 3 places au moins) ; 0 = 12 mois.
+	var debut := 0
 
 	func _y(v: float, top: float, bottom: float) -> float:
 		return lerpf(bottom, top, inverse_lerp(bas, haut, v))
+
+	func _x(k: int, left: float, right: float) -> float:
+		return lerpf(left, right, float(k - debut) / float(maxi(1, 12 - debut)))
 
 	static func sens_couleur(avant: float, apres: float) -> Color:
 		return Charte.GAIN if apres > avant + .01 else Charte.PERTE if apres < avant - .01 else Charte.IVOIRE_2
@@ -211,7 +216,7 @@ class Courbe extends Control:
 	func _remplir(vals: Array, left: float, right: float, top: float, bottom: float, font: Font, px: int) -> void:
 		var points: Array = []
 		for k in vals.size():
-			points.append(null if vals[k] == null else Vector2(lerpf(left, right, float(k) / 12.0), _y(float(vals[k]), top, bottom)))
+			points.append(null if vals[k] == null or k < debut else Vector2(_x(k, left, right), _y(float(vals[k]), top, bottom)))
 		var premier: float = -1.0
 		var dernier_v: float = -1.0
 		for k in vals.size():
@@ -251,7 +256,7 @@ class Courbe extends Control:
 			draw_circle(points[k], rayon + maxf(1.5, C.px(3)), Charte.PANNEAU, true, -1, true)
 			draw_circle(points[k], rayon, couleur, true, -1, true)
 			var mot := str(lettres[k]) if k < lettres.size() else ""
-			if not mot.is_empty() and k < 12:
+			if not mot.is_empty():
 				var large := font.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, px_petit).x
 				draw_string(font, Vector2(points[k].x - large / 2.0, points[k].y - rayon - C.px(10)), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, px_petit, Charte.IVOIRE)
 			avant = vals[k]
@@ -275,9 +280,11 @@ class Courbe extends Control:
 			if ry < top - 1.0 or ry > bottom + 1.0: continue
 			draw_line(Vector2(left, ry), Vector2(right, ry), Color(Charte.IVOIRE_3, .35), 1.0)
 			draw_string(font, Vector2(0, ry + px * .35), str(r[1]), HORIZONTAL_ALIGNMENT_RIGHT, left - C.px(12), px, Charte.IVOIRE_2)
-		for k in etiquettes.size():
-			var x := lerpf(left, right, float(k) / 12.0)
-			if k % 2 == 0 or k == 12:
+		var serre := 12 - debut <= 6
+		for k in range(debut, etiquettes.size()):
+			var x := _x(k, left, right)
+			if serre: draw_line(Vector2(x, top), Vector2(x, bottom), Color(Charte.FILET, .6), 1.0)
+			if serre or k % 2 == 0 or k == 12:
 				var mot := "auj." if k == 12 else etiquettes[k]
 				var large := font.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 				draw_string(font, Vector2(x - large / 2.0, size.y - C.px(8)), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Charte.IVOIRE_2)
@@ -498,17 +505,47 @@ static func _lettres_niveau(app: Control, player: Dictionary, niv: Array) -> Arr
 		else: sortie.append(_lettre_niveau(app, player, float(niv[k])))
 	return sortie
 
-## Graduations du Niveau : une lettre par ligne de la grille, sans répéter la même lettre.
-static func _reperes_niveau(app: Control, player: Dictionary, courbe: Courbe) -> Array:
-	var sortie: Array = []
+## Cadre de la courbe du Niveau, rempli quel que soit le nombre de relevés :
+## - horizontal : de la première place relevée à aujourd'hui (3 places au moins) ;
+## - vertical : niveaux atteints ± un cran de lettre ; un repère à chaque changement de lettre (3 au moins).
+static func _cadre_niveau(app: Control, player: Dictionary, courbe: Courbe, niv: Array) -> void:
+	var premiere := 12
+	for k in niv.size():
+		if niv[k] != null:
+			premiere = k
+			break
+	courbe.debut = mini(premiere, 10)
+	var nombres: Array = niv.filter(func(x): return x != null)
+	if nombres.is_empty(): return
+	var lo: float = floorf(nombres.min())
+	var hi: float = ceilf(nombres.max())
+	# Un cran de lettre de part et d'autre : on descend (monte) jusqu'à entrer dans la lettre voisine, puis on la traverse.
+	var bas := lo
+	var lettre_bas := _lettre_niveau(app, player, lo)
+	while bas > 0.0 and _lettre_niveau(app, player, bas) == lettre_bas: bas -= 1.0
+	var voisine_bas := _lettre_niveau(app, player, bas)
+	while bas > 0.0 and _lettre_niveau(app, player, bas - 1.0) == voisine_bas and lo - bas < 12.0: bas -= 1.0
+	var haut := hi
+	var lettre_haut := _lettre_niveau(app, player, hi)
+	while haut < 100.0 and _lettre_niveau(app, player, haut) == lettre_haut: haut += 1.0
+	var voisine_haut := _lettre_niveau(app, player, haut)
+	while haut < 100.0 and _lettre_niveau(app, player, haut + 1.0) == voisine_haut and haut - hi < 12.0: haut += 1.0
+	if haut - bas < 2.0:
+		bas = maxf(0.0, bas - 1.0)
+		haut = minf(100.0, haut + 1.0)
+	courbe.bas = bas
+	courbe.haut = haut
+	courbe.pas = haut - bas + 1.0  # une seule ligne de grille (le bas) : les repères en lettres font le reste
+	# Repères : la lettre du bas, puis chaque changement de lettre en montant.
+	var reperes: Array = []
 	var deja := ""
-	var v := courbe.bas
-	while v <= courbe.haut + .01:
+	var v := bas
+	while v <= haut + .01:
 		var mot := _lettre_niveau(app, player, v)
-		if mot != deja and mot != "?": sortie.append([v, mot])
+		if mot != deja and mot != "?": reperes.append([v, mot])
 		deja = mot
-		v += courbe.pas
-	return sortie
+		v += 1.0
+	courbe.reperes = reperes
 
 static func _court(libelle: String) -> String:
 	return libelle if libelle.length() <= 11 else libelle.substr(0, 10).strip_edges() + "."
@@ -548,10 +585,9 @@ static func construire(page: Control, app: Control, player: Dictionary, top: flo
 	if e.vue == "niveau":
 		courbe.series.append({"valeurs": niv, "couleur": Charte.IVOIRE, "court": "Niveau"})
 		courbe.sans_chiffres = true
-		_cadre_y(courbe, niv)
 		courbe.remplie = true
 		courbe.lettres = _lettres_niveau(app, player, niv)
-		courbe.reperes = _reperes_niveau(app, player, courbe)
+		_cadre_niveau(app, player, courbe, niv)
 		haut.add_child(courbe)
 		D.place(courbe, Rect2(24, 96, 1700, 370))
 		_saisons(haut, app, player, 1780, 140, 440)
