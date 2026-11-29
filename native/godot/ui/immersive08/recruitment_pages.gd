@@ -43,7 +43,12 @@ static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
 	app.management_ui.erase("fiche_joueur")
 	app._navigate("Recrutement", true, true)
 	var cible := app.root_content.find_child("RecrutementRetour", true, false) as Control
-	if cible != null and page != "negociation": cible.grab_focus.call_deferred()
+	if cible != null and page != "negociation": _focus_id.call_deferred(cible.get_instance_id())
+
+## Focus rendu en différé, par identifiant : la page a pu être reconstruite entre-temps (nœud libéré ou sorti de l'arbre).
+static func _focus_id(id: int) -> void:
+	var cible := instance_from_id(id) as Control
+	if cible != null and cible.is_inside_tree() and cible.is_visible_in_tree(): cible.grab_focus()
 
 static func fermer(app: Control) -> void:
 	_vider_hote(app)
@@ -177,7 +182,7 @@ static func build(app: Control, page: Control, kind: String) -> void:
 					annuler.pressed.emit(), "RecrutementPageAnnuler", 20)
 		lien.set_meta("source", annuler)
 		Kit.focus_clavier(lien)
-		(lien as Control).grab_focus.call_deferred()
+		_focus_id.call_deferred((lien as Control).get_instance_id())
 		# Rallonge au conseil (offre refusée par l'enveloppe) : le bouton de la vue adoptée finit sous la zone défilante, hors de
 		# vue ; il est repris dans le pied, à côté de « Fermer ». Un clic envoie la demande (aucune confirmation) ; après un
 		# refus il est grisé avec la date de réouverture.
@@ -201,6 +206,11 @@ static func _teinte(couleur: Color, fond: bool = false) -> Color:
 	if couleur.r > .7 and couleur.g > .5 and couleur.b < .55: return Charte.FILET if fond else Charte.IVOIRE
 	if couleur.g > couleur.r + .04 and couleur.g > couleur.b + .02: return Charte.PANNEAU_3 if fond and couleur.v < .5 else Charte.V
 	return couleur
+
+## Par identifiant : un nœud libéré avant l'appel différé (page reconstruite) ne doit pas lever d'erreur moteur.
+static func _teindre_id(id: int) -> void:
+	var noeud := instance_from_id(id) as Node
+	if noeud != null: _teindre(noeud)
 
 static func _teindre(noeud: Node) -> void:
 	if not is_instance_valid(noeud) or not noeud is Control: return
@@ -235,7 +245,7 @@ static func _suivre_ajouts(zone: Control) -> void:
 	var arbre := zone.get_tree()
 	if arbre == null: return
 	var accroche := func(ajout: Node):
-		if is_instance_valid(zone) and zone.is_ancestor_of(ajout): _teindre.call_deferred(ajout)
+		if is_instance_valid(zone) and zone.is_ancestor_of(ajout): _teindre_id.call_deferred(ajout.get_instance_id())
 	arbre.node_added.connect(accroche)
 	zone.tree_exiting.connect(func():
 		if arbre.node_added.is_connected(accroche): arbre.node_added.disconnect(accroche))

@@ -118,6 +118,7 @@ func run() -> void:
 	etape("offres_recues_lien"); await offres_recues_lien()
 	etape("vente_depuis_courrier"); await vente_depuis_courrier()
 	etape("fiche_vers_affaire"); await fiche_vers_affaire()
+	etape("fiche_offres_recues"); await fiche_offres_recues()
 	etape("vente_reception"); await vente_reception()
 	etape("abandon"); await abandon()
 	finish()
@@ -630,6 +631,30 @@ func fiche_vers_affaire() -> void:
 	await wait_engine()
 	await settle(10)
 	check(page_kind() == "offre_recue" and str(app.management_ui.get("recrutement_page", {}).get("id", "")) == "v:godot-offre", "Pastille d'affaire → écran de l'affaire (%s)" % page_kind())
+	Pages.fermer(app)
+	await settle(6)
+
+## Fiche du joueur : « Offres reçues » ouvre le flux des affaires (l'écran Offre reçue de CE joueur), jamais l'ancienne fenêtre.
+func fiche_offres_recues() -> void:
+	if attendu == null: return
+	var a := affaire_vente("godot-offre")
+	var joueur := str(a.get("playerId", ""))
+	if joueur.is_empty(): return
+	# Le bouton est sur l'onglet Contrat de la fiche (carte « Marché des transferts »).
+	app.management_ui.immersive_player_tab = 3
+	check(app.navigation_controller.open_entity({"kind": "player", "id": joueur}), "Fiche (Offres reçues) : fiche du joueur ouverte")
+	await wait_engine()
+	await settle(10)
+	var bouton := node("PlayerSaleOffers") as Button
+	check(bouton != null and bouton.is_visible_in_tree() and not bouton.disabled and bouton.text.begins_with("Offres reçues"), "Fiche : bouton « Offres reçues » visible")
+	if bouton == null: return
+	shot("transferts-0-fiche-offres-recues")
+	bouton.pressed.emit()
+	await wait_engine()
+	await settle(10)
+	check(page_kind() == "offre_recue" and str(app.management_ui.get("recrutement_page", {}).get("id", "")) == "v:godot-offre", "Fiche → Offres reçues : l'écran Offre reçue de ce joueur (%s)" % page_kind())
+	check(node("RecrutementSubpage_offres") == null and (node("PlayerSales") == null or not node("PlayerSales").visible), "Fiche → Offres reçues : ni ancienne page ni fenêtre")
+	shot("transferts-0-fiche-offres-recues-ecran")
 	Pages.fermer(app)
 	await settle(6)
 

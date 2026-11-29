@@ -92,7 +92,7 @@ static func build(app: Control, canvas: Control) -> void:
 	Legacy.apply(defilement, app.accent)
 	Habillage._charte(defilement)
 	var suivre := func(ajout: Node):
-		if is_instance_valid(defilement) and defilement.is_ancestor_of(ajout): Habillage._teindre.call_deferred(ajout)
+		if is_instance_valid(defilement) and defilement.is_ancestor_of(ajout): Habillage._teindre_id.call_deferred(ajout.get_instance_id())
 	var arbre := Engine.get_main_loop() as SceneTree
 	arbre.node_added.connect(suivre)
 	defilement.tree_exiting.connect(func():

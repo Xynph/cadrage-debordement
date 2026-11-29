@@ -836,8 +836,15 @@ static func _sale(card:Panel,app:Control,player:Dictionary,width:float) -> void:
 	toggle.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
 	toggle.disabled = not Nego.disponibilite_possible(app,player) or not app._live().is_empty()
 	if toggle.disabled: toggle.tooltip_text = blocked if not blocked.is_empty() else status
-	var offers := D.button(card,Rect2(36+half,162,half,52),Sales.caption(app.model),func(): Sales.open(app),false,"arrow",false,app.accent,"PlayerSaleOffers")
+	var offers := D.button(card,Rect2(36+half,162,half,52),Sales.caption(app.model),func(): _ouvrir_offres(app,player),false,"arrow",false,app.accent,"PlayerSaleOffers")
 	offers.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
+
+## « Offres reçues » de la fiche : le flux des affaires. Une offre ouverte pour CE joueur : son écran Offre reçue ; sinon la liste des ventes.
+static func _ouvrir_offres(app:Control,player:Dictionary) -> void:
+	var Transfert := load("res://ui/immersive08/transfert_kit.gd")
+	var ouverte: Dictionary = Transfert.affaire_du_joueur(app,str(player.get("id","")))
+	if not ouverte.is_empty() and Transfert.vente(ouverte): Transfert.ouvrir_affaire(app,ouverte,{"kind":"affaires"})
+	else: Transfert.ouvrir_liste(app,"vente")
 
 ## Suivi individuel dans la fiche (plus de fenêtre « Progression ») : bilans annuels, progression de la saison et
 ## spécialisation (commande `set_development_focus` du moteur, comme l'ancienne fenêtre).

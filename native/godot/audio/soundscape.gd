@@ -169,7 +169,8 @@ func apply_preferences() -> void:
 
 func _node_added(node: Node) -> void:
 	if node is BaseButton:
-		call_deferred("_wire_button", node)
+		# Par identifiant : un bouton libéré avant l'appel différé (page reconstruite) ne doit pas lever d'erreur moteur.
+		call_deferred("_wire_button_id", node.get_instance_id())
 
 func _wire_tree(node: Node) -> void:
 	if node == null:
@@ -178,6 +179,10 @@ func _wire_tree(node: Node) -> void:
 		_wire_button(node)
 	for child in node.get_children():
 		_wire_tree(child)
+
+func _wire_button_id(id: int) -> void:
+	var button := instance_from_id(id) as BaseButton
+	if button != null: _wire_button(button)
 
 func _wire_button(button: BaseButton) -> void:
 	if not is_instance_valid(button) or not is_instance_valid(_app) or not _app.is_ancestor_of(button):
