@@ -110,8 +110,8 @@ func _header() -> void:
 	var regle := _notice_text()
 	if not regle.is_empty() and available: Pastilles.poser(hero, Pastilles.info(regle, "i", "PlaybookRuleInfo"), 390, 70)
 	var general: Dictionary = data.get("general", {})
-	_metric(hero, Rect2(28, 156, 490, 30), "Attaque principale", general.get("attackLabel", "—"), GREEN)
-	_metric(hero, Rect2(530, 156, 500, 30), "Défense principale", general.get("defenceLabel", "—"), GOLD)
+	_metric(hero, Rect2(28, 156, 490, 30), "Attaque principale", general.get("attackLabel", "—"), ATTAQUE)
+	_metric(hero, Rect2(530, 156, 500, 30), "Défense principale", general.get("defenceLabel", "—"), DEFENSE)
 	var back := D.button(hero, Rect2(1845, 127, 381, 53), "Consignes principales", func():
 		if not app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation = {"tab":1,"outer":[0,0,0],"attack":0,"defense":0,"focus":["","",""]}
 		else: app.management_ui.preparation.tab = 1
@@ -125,78 +125,171 @@ func _tab(parent: TabContainer, caption: String) -> Control:
 	parent.add_child(page)
 	return page
 
+## Les quatre zones en tableau façon Effectif : une ligne par zone (numéro, nom, repère sur le terrain), puis pour
+## l'attaque et la défense une pastille de couleur qui ouvre directement le menu des choix du moteur, et la pastille
+## d'état (« Plan principal » ou « Consigne locale », un clic revient au plan principal).
+## Couleurs communes avec les Consignes et l'en-tête Tactique : attaque bleue (ballon), défense violette (bouclier).
+const ATTAQUE := Pastilles.BLEU
+const DEFENSE := Pastilles.VIOLET
+const LOCALE := Pastilles.TURQUOISE
+const LIGNE_Y := 118
+const LIGNE_H := 150
+const LIGNE_ECART := 22
+## Colonnes du tableau (unités du gabarit, depuis le bord gauche de la ligne). Zone : numéro, puis nom et « En cours »
+## dessous ; Attaque et Défense : pastille du choix et, juste dessous dans la même cellule, la pastille d'état.
+const COL_NOM := 124
+const COL_BANDE := 500
+const COL_CHOIX := [740.0, 1210.0]
+## Largeur du tableau ; le schéma du terrain prend le reste à droite.
+const TABLE_L := 1700
+
 func _zones() -> void:
 	var zones: Array = data.get("zones", [])
+	var hauteur := LIGNE_Y + zones.size() * (LIGNE_H + LIGNE_ECART) + 10
+	var table := D.panel(zone_page, Rect2(15, 16, TABLE_L, hauteur), "Les quatre zones", "flag", "", "PlaybookZonesTable")
+	for entete: Array in [["ZONE", COL_NOM], ["TERRAIN", COL_BANDE], ["ATTAQUE", COL_CHOIX[0]], ["DÉFENSE", COL_CHOIX[1]]]:
+		D.text(table, 14 + entete[1], 98, entete[0], 20, Charte.IVOIRE_3, 700, 240)
 	for i in zones.size():
-		var zone: Dictionary = zones[i]
-		var x := 15 + (i % 2) * 762
-		var y := 16 + floori(i / 2.0) * 421
-		var active: bool = data.get("currentZone") == zone.id
-		var tile := D.panel(zone_page, Rect2(x, y, 747, 405), "%02d  /  %s" % [i + 1, zone.label], "flag", "", "PlaybookZone_" + str(zone.id))
-		D.text(tile, 23, 91, "ZONE ACTUELLE" if active else "PRIORITÉ LOCALE", 21, GREEN if active else C.MUTED, 700, 700)
-		var bande := Bande.new()
-		bande.name = "PlaybookZoneBande_" + str(zone.id)
-		bande.indice = i
-		bande.actuelle = active
-		bande.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tile.add_child(bande)
-		D.place(bande, Rect2(747 - 22 - 240, 14, 240, 30))
-		for j in 2:
-			var key: String = ["attack", "defence"][j]
-			var options: Array = data.get(["attackOptions", "defenceOptions"][j], [])
-			var effective: String = zone.get(["effectiveAttack", "effectiveDefence"][j], "")
-			var chosen: String = str(zone.get(key, "inherit"))
-			var top := 109 + j * 140
-			_metric(tile, Rect2(22, top, 702, 29), "Attaque" if j == 0 else "Défense", _option_title(options, effective), GREEN if j == 0 else GOLD)
-			_selector(tile, C.reach_rect(Rect2(22, top + 38, 703, 50)), key, options, chosen, str(zone.id))
-			# État de la ligne : « Plan principal » (suit le choix général) ou « Consigne locale » (un clic revient au plan principal).
-			var locale := chosen != "inherit"
-			var retour := func(): Rules._choose(app, key, "inherit", str(zone.id))
-			Pastilles.poser(tile, Pastilles.pastille("Consigne locale" if locale else "Plan principal", GREEN if locale else Charte.IVOIRE_2, "flag" if locale else "renew", "Revenir au plan principal" if locale else "Cette zone suit le plan principal", 18, "PlaybookEtat_%s_%s" % [zone.id, key], retour if locale and available else Callable()), 22, top + 98)
-			# La description d'une consigne locale passe en infobulle du sélecteur (plus de phrase sous la ligne).
-			var selecteur := tile.find_child("Playbook_%s_%s" % [zone.id, key], false, false)
-			if selecteur != null and locale: selecteur.tooltip_text = _description(options, chosen)
-	_field(zones)
+		_ligne_zone(table, i, zones[i], LIGNE_Y + i * (LIGNE_H + LIGNE_ECART))
+	_field(zones, hauteur)
 	_notice(zone_page, 872)
 
-func _field(zones: Array) -> void:
-	var panel := D.panel(zone_page, Rect2(1539, 16, 692, 826), "Les zones du terrain", "tactic", "", "PlaybookPitch")
-	D.text(panel, 346, 98, "EN-BUT ADVERSE", 21, GOLD, 700, 602, HORIZONTAL_ALIGNMENT_CENTER)
+func _ligne_zone(table: Control, i: int, zone: Dictionary, y: float) -> void:
+	var id := str(zone.id)
+	var active: bool = data.get("currentZone") == zone.id
+	var locale := str(zone.get("attack", "inherit")) != "inherit" or str(zone.get("defence", "inherit")) != "inherit"
+	# Zone actuelle du match : fond vert de sélection ; consigne locale : voile turquoise et liseré.
+	var fond: Color = Charte.SELECTION if active else Charte.PANNEAU_2.lerp(LOCALE, .12) if locale else Charte.PANNEAU_2
+	var ligne := D.rect(table, Rect2(14, y, TABLE_L - 28, LIGNE_H), fond, Charte.RAYON_PETIT)
+	ligne.name = "PlaybookZone_" + id
+	ligne.mouse_filter = Control.MOUSE_FILTER_PASS
+	var style := ligne.get_theme_stylebox("panel") as StyleBoxFlat
+	ligne.mouse_entered.connect(func(): style.bg_color = fond.lerp(Charte.IVOIRE, .06))
+	ligne.mouse_exited.connect(_fin_survol.bind(ligne, style, fond))
+	if locale: D.rect(ligne, Rect2(0, 10, 5, LIGNE_H - 20), LOCALE, 2)
+	var numero := D.rect(ligne, Rect2(18, (LIGNE_H - 84) / 2.0, 84, 84), Pastilles.VERT if active else Charte.PANNEAU_3, Charte.RAYON_PETIT)
+	var chiffre := D.text(numero, 42, 62, "%02d" % (i + 1), 46, Charte.PANNEAU if active else C.IVORY, 800, 84, HORIZONTAL_ALIGNMENT_CENTER)
+	chiffre.add_theme_font_override("font", Charte.TITRE_FICHE)
+	# Nom au milieu de la ligne ; zone actuelle : le nom remonte et « En cours » prend sa place dessous.
+	D.text(ligne, COL_NOM, LIGNE_H / 2.0 - 8 if active else LIGNE_H / 2.0 + 11, str(zone.label), 30, Pastilles.VERT if active else C.IVORY, 700, COL_BANDE - COL_NOM - 20)
+	if active: Pastilles.poser(ligne, Pastilles.pastille("En cours", Pastilles.VERT, "flag-solid", "Zone actuelle du match", 20, "PlaybookZoneActuelle_" + id), COL_NOM, LIGNE_H / 2.0 + 6)
+	var bande := Bande.new()
+	bande.name = "PlaybookZoneBande_" + id
+	bande.indice = i
+	bande.actuelle = active
+	bande.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ligne.add_child(bande)
+	D.place(bande, Rect2(COL_BANDE, (LIGNE_H - 34) / 2.0, 180, 34))
+	for j in 2:
+		var key: String = ["attack", "defence"][j]
+		var options: Array = data.get(["attackOptions", "defenceOptions"][j], [])
+		var effective := str(zone.get(["effectiveAttack", "effectiveDefence"][j], ""))
+		var chosen := str(zone.get(key, "inherit"))
+		var cle_locale := chosen != "inherit"
+		# Pastille du choix : couleur de l'attaque ou de la défense ; un clic ouvre le menu des choix (clic direct, sans Confirmer).
+		var ancre: Array = [null]
+		var ouvrir := (func(): _menu_options(ancre[0], key, options, chosen, id)) if available else Callable()
+		var bulle := _description(options, chosen) if cle_locale else "Plan principal"
+		var choix := Pastilles.pastille(_option_title(options, effective), ATTAQUE if j == 0 else DEFENSE, "ball" if j == 0 else "shield", bulle, 27, "Playbook_%s_%s" % [id, key], ouvrir)
+		ancre[0] = choix
+		# État, juste sous le choix : « Plan principal » (suit le choix général) ou « Consigne locale » (un clic revient au plan principal).
+		var retour := func(): Rules._choose(app, key, "inherit", id)
+		var etat := Pastilles.pastille("Consigne locale" if cle_locale else "Plan principal", LOCALE if cle_locale else Charte.IVOIRE_2, "flag-solid" if cle_locale else "renew", "Revenir au plan principal" if cle_locale else "Cette zone suit le plan principal", 19, "PlaybookEtat_%s_%s" % [id, key], retour if cle_locale and available else Callable())
+		var h_choix := choix.get_combined_minimum_size().y / C.density
+		var h_etat := etat.get_combined_minimum_size().y / C.density
+		var haut := (LIGNE_H - h_choix - 8 - h_etat) / 2.0
+		Pastilles.poser(ligne, choix, COL_CHOIX[j], haut)
+		Pastilles.poser(ligne, etat, COL_CHOIX[j], haut + h_choix + 8)
+		for pastille: Control in [choix, etat]:
+			if pastille is Button: _recaler.call_deferred(pastille)
+
+## Menu des choix du moteur sous la pastille : l'option cochée est la consigne actuelle ; un clic l'applique.
+func _menu_options(ancre: Control, key: String, options: Array, chosen: String, zone: String) -> void:
+	if ancre == null or not ancre.is_inside_tree(): return
+	var menu := PopupMenu.new()
+	menu.name = "PlaybookMenu_%s_%s" % [zone, key]
+	menu.add_theme_stylebox_override("panel", C.box(C.PANEL, C.LINE, 5, 10))
+	menu.add_theme_font_override("font", C.BOLD)
+	menu.add_theme_font_size_override("font_size", C.font_px(23))
+	menu.add_theme_color_override("font_color", C.IVORY)
+	menu.add_theme_color_override("font_hover_color", C.IVORY)
+	for k in options.size():
+		var option: Dictionary = options[k]
+		menu.add_radio_check_item(str(option.label), k)
+		menu.set_item_checked(k, str(option.id) == chosen)
+		if str(option.id) != "inherit": menu.set_item_tooltip(k, str(option.get("description", "")))
+	menu.id_pressed.connect(_appliquer.bind(options, key, chosen, zone))
+	menu.popup_hide.connect(menu.queue_free)
+	ancre.add_child(menu)
+	var taille := ancre.get_global_transform_with_canvas().get_scale() * ancre.size
+	menu.position = Vector2i(ancre.get_screen_position() + Vector2(0, taille.y + 4))
+	menu.min_size = Vector2i(int(maxf(taille.x, C.px(260))), 0)
+	menu.popup()
+
+## Pastille cliquable une fois dans l'arbre : le fond reprend la taille réelle du texte (mesurée avant l'entrée dans
+## l'arbre, elle débordait à certaines tailles d'écran), même hauteur que les pastilles d'affichage.
+func _recaler(bouton: Control) -> void:
+	if not is_instance_valid(bouton): return
+	var contenu := bouton.find_child("Contenu", false, false) as Control
+	if contenu == null: return
+	var minimum := contenu.get_combined_minimum_size()
+	contenu.size = minimum
+	var haut := maxf(minimum.y, 30.0)
+	contenu.position = Vector2(0, (haut - minimum.y) / 2.0)
+	bouton.custom_minimum_size = Vector2(minimum.x, haut)
+	bouton.size = Vector2(minimum.x, haut)
+
+func _appliquer(k: int, options: Array, key: String, chosen: String, zone: String) -> void:
+	if k >= 0 and k < options.size() and str(options[k].id) != chosen: Rules._choose(app, key, str(options[k].id), zone)
+
+## Survol de ligne : la ligne se démarque ; elle ne s'éteint qu'une fois la souris vraiment sortie (pas sur une pastille).
+func _fin_survol(ligne: Control, style: StyleBoxFlat, fond: Color) -> void:
+	if not Rect2(Vector2.ZERO, ligne.size).has_point(ligne.get_local_mouse_position()): style.bg_color = fond
+
+func _field(zones: Array, hauteur: float) -> void:
+	var gauche := 15.0 + TABLE_L + 14.0
+	var largeur := 2231.0 - gauche
+	var panel := D.panel(zone_page, Rect2(gauche, 16, largeur, hauteur), "Les zones du terrain", "tactic", "", "PlaybookPitch")
+	var haut := 100.0
+	var bas := hauteur - 44.0
+	D.text(panel, largeur / 2.0, haut - 8, "EN-BUT ADVERSE", 18, GOLD, 700, largeur - 40, HORIZONTAL_ALIGNMENT_CENTER)
 	var field := Field.new()
 	field.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for i in zones.size():
 		if zones[i].id == data.get("currentZone"): field.current = i
 	panel.add_child(field)
-	D.place(field, Rect2(86, 116, 520, 608))
+	var h := bas - haut
+	D.place(field, Rect2((largeur - 380) / 2.0, haut, 380, h))
 	var centers := [.89, .64, .36, .11]
 	for i in mini(centers.size(), zones.size()):
-		var y: float = 608.0 * centers[i]
-		D.rect(field, Rect2(53, y - 24, 414, 49), Color("103127"), Charte.RAYON_PETIT, GREEN if field.current == i else Color("45675a"))
-		D.text(field, 260, y + 11, "%02d  ·  %s" % [i + 1, zones[i].label], 29, C.IVORY, 700, 391, HORIZONTAL_ALIGNMENT_CENTER)
-	D.text(panel, 346, 763, "TON EN-BUT", 21, GREEN, 700, 602, HORIZONTAL_ALIGNMENT_CENTER)
+		var y: float = h * centers[i]
+		D.rect(field, Rect2(20, y - 23, 340, 46), Color("103127"), Charte.RAYON_PETIT, GREEN if field.current == i else Color("45675a"))
+		D.text(field, 190, y + 9, "%02d  ·  %s" % [i + 1, zones[i].label], 24, C.IVORY, 700, 324, HORIZONTAL_ALIGNMENT_CENTER)
+	D.text(panel, largeur / 2.0, bas + 30, "TON EN-BUT", 18, GREEN, 700, largeur - 40, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _phases() -> void:
 	var phases: Array = data.get("setPieces", [])
+	# Un seul panneau liste : une section par phase (Mêlées, Touches, Renvois), une ligne par choix ; la ligne choisit.
 	var icons := ["people", "flag", "ball"]
+	var liste := D.panel(phase_page, Rect2(16, 16, PHASES_L, 826), "Phases arrêtées", "flag", "", "PlaybookPhases")
+	var y := 68.0
 	for i in phases.size():
 		var phase: Dictionary = phases[i]
-		var tile := D.panel(phase_page, Rect2(16 + i * 744, 16, 725, 665), str(phase.label), icons[i % icons.size()], "", "PlaybookPhase_" + str(phase.key))
-		var options: Array = phase.get("options", [])
+		var symbole := C.icon(icons[i % icons.size()], 22, GOLD)
+		liste.add_child(symbole)
+		D.place(symbole, Rect2(24, y + 12, 22, 22))
+		var titre := D.text(liste, 56, y + 31, str(phase.label).to_upper(), 22, GOLD, 700, 400)
+		titre.name = "PlaybookPhase_" + str(phase.key)
+		y += 44
 		var choice: String = str(phase.get("selected", ""))
-		_metric(tile, Rect2(23, 74, 677, 42), "Choix retenu", _option_title(options, choice), GREEN)
-		_selector(tile, Rect2(22, 135, 680, 56), str(phase.key), options, choice)
-		D.text(tile, 23, 228, "LES CHOIX DE JEU", 22, GOLD, 700, 667)
-		var y := 247
-		for option: Dictionary in options:
-			_choix(tile, y, str(phase.key), option, option.id == choice)
-			y += 103
-	var intentions := D.panel(phase_page, Rect2(16, 698, 1022, 153), "Repères retenus", "flag")
-	for i in mini(3, phases.size()):
-		var phase: Dictionary = phases[i]
-		var y := 71 + i * 29
-		D.text(intentions, 24, y, phase.get("label", "Phase"), 23, C.MUTED, 500, 355)
-		D.text(intentions, 388, y, _option_title(phase.get("options", []), str(phase.get("selected", ""))), 25, C.IVORY, 700, 610)
-	D.photo(phase_page, "lineout-analysis", Rect2(1056, 698, 1173, 153))
+		for option: Dictionary in phase.get("options", []):
+			_choix(liste, y, str(phase.key), option, option.id == choice)
+			y += CHOIX_H + 6
+		y += 6
+	# La photo de touche reste en bandeau vertical à droite de la liste.
+	var cadre := D.panel(phase_page, Rect2(16 + PHASES_L + 16, 16, 2215 - PHASES_L - 16, 826), "", "", "", "PlaybookPhasesPhoto")
+	cadre.clip_contents = true
+	D.photo(cadre, "lineout-analysis", Rect2(0, 0, 2215 - PHASES_L - 16, 826), .5)
 	_notice(phase_page, 872)
 
 ## Effets d'un choix de phase arrêtée : [icône, mot, signe] ; « + » gain (vert), « − » perte (rouge), « = » habituel.
@@ -214,7 +307,7 @@ const EFFETS := {
 		"maul": [["people", "Puissance des avants", "+"], ["shield", "Conservation", "−"]],
 	},
 	"kickoff": {
-		"normal": [["flag", "Distance", "="], ["ball", "Contest", "="]],
+		"normal": [["flag", "Distance", "="], ["ball", "Duel aérien", "="]],
 		"court": [["ball", "Récupération", "+"], ["flag", "Territoire", "−"]],
 		"long": [["flag", "Territoire", "+"], ["ball", "Récupération", "−"]],
 	},
@@ -241,10 +334,16 @@ class Portee extends Control:
 		var texte := "%d–%d m" % [int(zone.x), int(zone.y)] if zone != Vector2.ZERO else "≥ 10 m"
 		draw_string(police, Vector2(0, size.y * .7), texte, HORIZONTAL_ALIGNMENT_RIGHT, size.x - C.px(6), taille, Charte.IVOIRE)
 
-## Une ligne de choix : nom + pastilles d'effet (+ portée pour les renvois) ; toute la ligne choisit l'option.
-func _choix(tile: Control, y: int, cle: String, option: Dictionary, selected: bool) -> void:
+const PHASES_L := 1600
+const CHOIX_H := 52
+const CHOIX_L := PHASES_L - 40
+
+## Une ligne de choix : nom, pastilles d'effet (+ portée pour les renvois), « Retenu » pour le choix actuel ;
+## toute la ligne choisit l'option.
+func _choix(tile: Control, y: float, cle: String, option: Dictionary, selected: bool) -> void:
 	var id := str(option.id)
-	D.rect(tile, Rect2(20, y, 684, 94), Charte.SELECTION if selected else Charte.PANNEAU_2, Charte.RAYON_PETIT, Color(GREEN, .67) if selected else Color(C.LINE, .5))
+	D.rect(tile, Rect2(20, y, CHOIX_L, CHOIX_H), Charte.SELECTION if selected else Charte.PANNEAU_2, Charte.RAYON_PETIT)
+	if selected: D.rect(tile, Rect2(20, y + 8, 5, CHOIX_H - 16), GREEN, 2)
 	var ligne := Button.new()
 	ligne.name = "PlaybookChoix_%s_%s" % [cle, id]
 	ligne.flat = true
@@ -265,8 +364,8 @@ func _choix(tile: Control, y: int, cle: String, option: Dictionary, selected: bo
 	ligne.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not ligne.disabled else Control.CURSOR_ARROW
 	ligne.pressed.connect(func(): Rules._choose(app, cle, id))
 	tile.add_child(ligne)
-	D.place(ligne, Rect2(20, y, 684, 94))
-	D.text(tile, 37, y + 33, option.label, 26, GREEN if selected else C.IVORY, 700, 420 if PORTEES.has(id) or cle == "kickoff" else 643)
+	D.place(ligne, Rect2(20, y, CHOIX_L, CHOIX_H))
+	D.text(tile, 44, y + CHOIX_H / 2.0 + 9, option.label, 25, GREEN if selected else C.IVORY, 700, 380)
 	if cle == "kickoff":
 		var portee := Portee.new()
 		portee.name = "PlaybookPortee_" + id
@@ -274,15 +373,19 @@ func _choix(tile: Control, y: int, cle: String, option: Dictionary, selected: bo
 		portee.choisie = selected
 		portee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tile.add_child(portee)
-		D.place(portee, Rect2(470, y + 12, 216, 28))
-	var x := 37.0
+		D.place(portee, Rect2(1160, y + (CHOIX_H - 28) / 2.0, 216, 28))
+	var x := 440.0
 	for effet: Array in EFFETS.get(cle, {}).get(id, []):
 		var signe: String = effet[2]
 		var couleur: Color = Pastilles.VERT if signe == "+" else Pastilles.ROUGE if signe == "−" else Charte.IVOIRE_2
 		var texte: String = effet[1] if signe == "=" else "%s %s" % [signe, effet[1]]
-		var pastille := Pastilles.pastille(texte, couleur, effet[0], "", 17, "PlaybookEffet_%s_%s_%d" % [cle, id, int(x)])
+		var pastille := Pastilles.pastille(texte, couleur, effet[0], "", 18, "PlaybookEffet_%s_%s_%d" % [cle, id, int(x)])
 		pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		x += Pastilles.poser(tile, pastille, x, y + 50) + 8.0
+		x += Pastilles.poser(tile, pastille, x, y + (CHOIX_H - pastille.get_combined_minimum_size().y / C.density) / 2.0) + 10.0
+	if selected:
+		var retenu := Pastilles.pastille("Retenu", GREEN, "check", "", 18, "PlaybookRetenu_" + cle)
+		retenu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Pastilles.poser_a_droite(tile, retenu, 20 + CHOIX_L - 16, y + (CHOIX_H - retenu.get_combined_minimum_size().y / C.density) / 2.0)
 
 func _advice() -> void:
 	var analysis := D.panel(advice_page, Rect2(16, 16, 1444, 826), "Ce que voit l’adjoint", "people", "", "PlaybookAdviceAnalysis")
@@ -298,18 +401,27 @@ func _advice() -> void:
 	Legacy.apply(content, Color("09673e"))
 	C.reach_controls(content)
 	var scene := D.panel(advice_page, Rect2(1476, 16, 755, 826), "Lecture du rapport de force", "tactic", "", "PlaybookAdviceContext")
-	D.photo(scene, "analysis-room", Rect2(14, 67, 727, 200), .50)
+	D.photo(scene, "analysis-room", Rect2(14, 67, 727, 330), .50)
+	# Rapport de force en lignes : libellé à gauche, pastille de couleur à droite (attaque bleue, défense violette).
 	var general: Dictionary = data.get("general", {})
-	_metric(scene, Rect2(21, 288, 709, 55), "Attaque principale", general.get("attackLabel", "—"), GREEN)
-	_metric(scene, Rect2(21, 355, 709, 55), "Défense principale", general.get("defenceLabel", "—"), GOLD)
-	var context := "AVANT LE MATCH"
-	if data.get("inMatch", false): context = "MATCH EN COURS"
-	D.chip(scene, Rect2(21, 433, 321, 43), context, GREEN)
+	var en_match: bool = data.get("inMatch", false)
+	var lignes := [
+		["Attaque principale", Pastilles.pastille(str(general.get("attackLabel", "—")), ATTAQUE, "ball", "", 24, "PlaybookAdviceAttaque")],
+		["Défense principale", Pastilles.pastille(str(general.get("defenceLabel", "—")), DEFENSE, "shield", "", 24, "PlaybookAdviceDefense")],
+		["Moment", Pastilles.pastille("Match en cours" if en_match else "Avant le match", Pastilles.VERT if en_match else Charte.IVOIRE_2, "clock", "", 22, "PlaybookAdviceMoment")],
+	]
 	# Décision fermée : une pastille (cadenas + mot), la phrase du moteur en infobulle.
 	var raison := str(data.get("reason", ""))
 	if not raison.is_empty():
-		var mot := "Match à mettre en pause" if data.get("inMatch", false) or raison.contains("pause") else "Saison terminée"
-		Pastilles.poser(scene, Pastilles.pastille(mot, Pastilles.ORANGE, "lock", raison, 20, "PlaybookAdviceVerrou"), 21, 500)
+		var mot := "Match à mettre en pause" if en_match or raison.contains("pause") else "Saison terminée"
+		lignes.append(["Carnet", Pastilles.pastille(mot, Pastilles.ORANGE, "lock", raison, 20, "PlaybookAdviceVerrou")])
+	var y := 418.0
+	for ligne: Array in lignes:
+		D.rect(scene, Rect2(14, y, 727, 64), Charte.PANNEAU_2, Charte.RAYON_PETIT)
+		D.text(scene, 34, y + 40, ligne[0], 23, C.MUTED, 600, 320)
+		var pastille: Control = ligne[1]
+		Pastilles.poser_a_droite(scene, pastille, 721, y + (64 - pastille.get_combined_minimum_size().y / C.density) / 2.0)
+		y += 72
 	D.button(scene, Rect2(21, 729, 709, 62), "Ouvrir le match", func(): app._navigate("Match"), false, "arrow", false, Color("09673e"), "PlaybookGoMatch")
 	_notice(advice_page, 872)
 
