@@ -92,4 +92,5 @@ static func _paliers(app: Control, cadre: Control, zone: Rect2, d: Dictionary, p
 		var palier: Dictionary = paliers[i]
 		var frais := int(palier.get("fee", 0))
 		var action := func(): T.envoyer(app, "affaire_offre", {"playerId": player_id, "sellerId": seller_id, "fee": frais})
-		T.carte_palier(fond, Rect2(16 + i * (largeur + ecart), 68, largeur, 216), T.argent(frais), "Transfert_offre_palier_%d" % i, str(palier.get("indemnite", "")), str(palier.get("accueil", "")), action, bool(palier.get("horsBudget", false)))
+		var carte := T.carte_palier(fond, Rect2(16 + i * (largeur + ecart), 68, largeur, 216), T.argent(frais), "Transfert_offre_palier_%d" % i, str(palier.get("indemnite", "")), str(palier.get("accueil", "")), action, bool(palier.get("horsBudget", false)))
+		carte.set_meta("fee", frais)

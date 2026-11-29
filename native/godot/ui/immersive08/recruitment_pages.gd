@@ -110,6 +110,7 @@ static func build(app: Control, page: Control, kind: String) -> void:
 	if kind == "dossier": libelle_retour = "← Retour " + ("au marché entre clubs" if str(courant.get("retour", "")) == "interclub" else "à la relève")
 	var lien_retour := Kit.lien(page, Rect2(0, 4, 0, 38), libelle_retour, func(): retour(app), "RecrutementRetour", 20)
 	lien_retour.tooltip_text = ""
+	Kit.focus_clavier(lien_retour)
 	Kit.touche(page, lien_retour.size.x / C.density + 10, 32, "Échap")
 	var titre := Kit.titre_page(page, 0, 98, str(TITRES.get(kind, "")), 38, 1400)
 	titre.name = "RecrutementSubpageTitle"
@@ -175,6 +176,7 @@ static func build(app: Control, page: Control, kind: String) -> void:
 				if is_instance_valid(annuler):
 					annuler.pressed.emit(), "RecrutementPageAnnuler", 20)
 		lien.set_meta("source", annuler)
+		Kit.focus_clavier(lien)
 		(lien as Control).grab_focus.call_deferred()
 		# Rallonge au conseil (offre refusée par l'enveloppe) : le bouton de la vue adoptée finit sous la zone défilante, hors de
 		# vue ; il est repris dans le pied, à côté de « Fermer ». Un clic envoie la demande (aucune confirmation) ; après un
@@ -265,16 +267,19 @@ static func _dossier(app: Control, cadre: Control, titre: Label, courant: Dictio
 		nom_label.name = "ProspectProfileName"
 	Kit.texte(cadre, 148, 104, "%s · %s ans" % [str(personne.get("pos", "—")), G.n(personne.get("age", "—"))], Charte.IVOIRE_2, 800, 19)
 	if sur_le_marche:
-		var fiche := Kit.lien(cadre, Rect2(1180, 36, 0, 38), "Ouvrir la fiche complète →", func(): app.navigation_controller.open_entity({"kind":"market", "id":id}), "ProspectOpenSheet", 19, true)
+		var fiche := Kit.lien(cadre, Rect2(1180, 98 if source == "interclub" else 36, 0, 38), "Ouvrir la fiche complète →", func(): app.navigation_controller.open_entity({"kind":"market", "id":id}), "ProspectOpenSheet", 19, true)
 		fiche.tooltip_text = ""
 	# Joueur d'un autre club : « Faire une offre » ouvre l'écran de l'offre au club (ou de l'affaire déjà ouverte).
 	if source == "interclub" and personne.get("clubId") != null:
 		var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
 		var ouverte: Dictionary = Transfert.affaire_du_joueur(app, id)
 		var retour := {"kind": "dossier", "source": source, "id": id, "retour": str(courant.get("retour", "interclub"))}
-		var offrir := Kit.bouton_ivoire(cadre, Rect2(LARGEUR - 24 - 440, 30, 440, 50), "Suivre l’affaire" if not ouverte.is_empty() else "Faire une offre", func():
+		# Vrai bouton (contour ivoire marqué, grand), dans la tête du dossier près du nom et du contrat : l'entrée de l'achat.
+		var offrir: Button = Transfert.action(cadre, Rect2(LARGEUR - 24 - 400, 28, 400, 64), "Suivre l’affaire" if not ouverte.is_empty() else "Faire une offre", "TransfertFaireUneOffre", func():
 				if ouverte.is_empty(): Transfert.ouvrir(app, "offre_club", {"player_id": id, "seller_id": int(float(str(personne.clubId))), "retour_page": retour})
-				else: Transfert.ouvrir_affaire(app, ouverte, retour), "TransfertFaireUneOffre")
+				else: Transfert.ouvrir_affaire(app, ouverte, retour), true)
+		offrir.add_theme_font_size_override("font_size", maxi(16, C.px(25)))
+		offrir.set_meta("style_charte", true)
 		offrir.tooltip_text = ""
 	var onglets := TabContainer.new()
 	onglets.name = "ProspectProfileTabs"

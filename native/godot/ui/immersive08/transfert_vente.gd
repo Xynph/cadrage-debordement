@@ -211,6 +211,9 @@ static func _budget(app: Control, fond: Control, y: float, offre: Dictionary, a:
 		T.chiffre(fond, 380, y + 52, "▲ " + T.argent(delta), Charte.GAIN, 38, 260).name = "Transfert_vente_budget_delta"
 	elif etat in ["recue", "relevee", "conclue"]:
 		T.pastille(fond, 380, y + 16, "Enveloppe au plafond" if etat != "conclue" else "Budget inchangé", Charte.IVOIRE_2, "shield", "Transfert_vente_budget_plafond")
+	else:
+		# Offre refusée, retirée ou expirée : rien ne revient au budget.
+		T.chiffre(fond, 380, y + 52, "—", Charte.IVOIRE_3, 38, 120).name = "Transfert_vente_budget_aucun"
 	if delta > 0 or etat in ["recue", "relevee", "conclue"]:
 		T.texte(fond, 680, y + 41, "Disponible", Charte.IVOIRE_2, 19, 130)
 		T.chiffre_barre(fond, 840, y + 48, T.argent(ancien), 28).name = "Transfert_vente_budget_avant"

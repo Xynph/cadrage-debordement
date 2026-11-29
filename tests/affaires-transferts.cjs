@@ -83,6 +83,13 @@ test('Achat complet : devis, offre, contre-proposition, contrat, réaction, sign
   assert.ok(m2.meta.affaires.some(x => x.id === a2.id));
   assert.equal(m2.clubLife.affairesTransferts.affaires[0].id, a2.id, 'vue dans le modèle');
   assert.doesNotMatch(JSON.stringify(m2.clubLife.affairesTransferts).replace(/demandeMin/g, ''), INTERDIT);
+  // « Revoir l'offre » : le club a dit son minimum, le staff le sait — tout palier en dessous est « mal parti », les autres gardent leur accueil.
+  const revu = jeu.call('affaire_devis', args).meta.devis;
+  assert.ok(revu.paliers.some(p => p.fee < minimum), 'au moins un palier sous la demande du club');
+  for (const p of revu.paliers) {
+   if (p.fee < minimum) assert.equal(p.accueil, 'mal', 'palier sous la demande connue : mal parti · ' + p.fee);
+   else assert.equal(p.accueil, devis.paliers.find(q => q.fee === p.fee)?.accueil ?? p.accueil, 'palier au-dessus : accueil inchangé');
+  }
 
   // 3. Le club accepte sa demande : étape 3.
   const m3 = jeu.call('affaire_accepter_demande', { id: a2.id }), a3 = m3.meta.affaire;

@@ -112,6 +112,18 @@ static func lien(parent: Control, zone: Rect2, valeur: String, action: Callable,
 	bouton.tooltip_text = ""
 	return bouton
 
+## Cadre de focus seulement au clavier : un clic souris (ou le focus posé par la page à son ouverture) n'allume pas de cadre blanc ;
+## Tab, flèches, Entrée ou Espace le montrent. Le focus reste actif : le clavier utilise le lien comme avant.
+static func focus_clavier(bouton: Button) -> void:
+	var visible_style: StyleBox = bouton.get_theme_stylebox("focus")
+	var vide := StyleBoxEmpty.new()
+	bouton.add_theme_stylebox_override("focus", vide)
+	bouton.focus_entered.connect(func(): bouton.add_theme_stylebox_override("focus", visible_style if Input.is_key_pressed(KEY_TAB) else vide))
+	bouton.focus_exited.connect(func(): bouton.add_theme_stylebox_override("focus", vide))
+	bouton.gui_input.connect(func(evenement: InputEvent):
+		if evenement is InputEventKey and (evenement as InputEventKey).pressed: bouton.add_theme_stylebox_override("focus", visible_style)
+		elif evenement is InputEventMouseButton: bouton.add_theme_stylebox_override("focus", vide))
+
 static func _bouton_lien(parent: Control, zone: Rect2, valeur: String, taille: int, id: String) -> Button:
 	var bouton := Link.styled_button(parent, zone, valeur, taille, Charte.IVOIRE, id)
 	bouton.add_theme_font_override("font", Charte.texte_moyen())

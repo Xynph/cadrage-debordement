@@ -152,10 +152,12 @@ function factory() {
   const dv = IM().devisVendeur(p.playerId, p.sellerId);
   if (dv.releaseReason) throw Error(dv.releaseReason + '.');
   const V = R().vendeur, anchor = dv.clauseRequise ? dv.clause : dv.fee, vu = new Set();
+  // Le club a dit « au moins X » : le staff le sait, tout palier en dessous est « mal parti ».
+  const ouverte = Object.values(etat(false).affaires).find(a => a.sens === 'achat' && a.playerId === dv.player.id && a.statut === 'a_traiter'), connu = ouverte?.club?.demandeMin ?? null;
   const paliers = V.paliers.map(r => Math.max(10000, arrondi(anchor * r, V.arrondi))).filter(f => !vu.has(f) && vu.add(f)).map(fee => ({
-   fee, ...palierIndemnite(s, dv, fee), horsBudget: !!horsBudget(fee), rallonge: rallongePour(fee) }));
+   fee, ...palierIndemnite(s, dv, fee), ...(connu !== null && fee < connu ? { accueil: 'mal' } : {}), horsBudget: !!horsBudget(fee), rallonge: rallongePour(fee) }));
   const E = R().estimation, valeur = (typeof transferValue === 'function' ? transferValue(dv.player) : dv.fee) * (1 + bruit(s, 'valeur:' + dv.player.id)), rapport = dv.fee / Math.max(1, valeur);
-  const per = IM().periode(), ouverte = Object.values(etat(false).affaires).find(a => a.sens === 'achat' && a.playerId === dv.player.id && a.statut === 'a_traiter');
+  const per = IM().periode();
   let rivaux = [];
   try { rivaux = IM().rivaux(dv); } catch (e) { rivaux = []; }
   return { devis: { playerId: dv.player.id, sellerId: dv.seller.id, joueur: { nom: dv.player.name, poste: dv.player.pos, age: dv.player.age, contratFin: dv.contractEnd },

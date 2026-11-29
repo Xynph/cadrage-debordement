@@ -25,7 +25,12 @@ static func resume(a: Dictionary) -> String:
 	if T.vente(a):
 		if statut == "conclu": return "Vendu à " + nom_club
 		return "Offre de " + nom_club if etape <= 1 else "Réponse de " + nom_club
-	if statut == "conclu": return "Arrivé au club"
+	if statut == "conclu":
+		# Même mot que l'écran Accord : « Arrivée immédiate » ou « Arrivée au 1er juillet ».
+		var accord: Variant = a.get("accord")
+		var arrivee := str(accord.get("arrivee", "")) if accord is Dictionary else ""
+		if arrivee.is_empty(): return "Arrivé au club"
+		return "Arrivée immédiate" if arrivee == "immediate" else "Arrivée au " + arrivee
 	if statut == "refuse": return "Refus de " + nom_club if etape <= 2 else "Rupture avec l’agent"
 	match etape:
 		1: return "Offre envoyée à " + nom_club
@@ -140,6 +145,8 @@ static func _ligne(app: Control, cadre: Control, a: Dictionary, rang: int) -> vo
 static func _etapes(ligne: Control, x: float, a: Dictionary) -> void:
 	var nombre := 3 if T.vente(a) else 4
 	var etape := clampi(int(a.get("etape", 1)), 1, nombre)
+	# Vente refusée : la page de l'offre est à l'étape 2 (« Offre refusée »).
+	if T.vente(a) and str(a.get("statut", "")) == "refuse": etape = maxi(etape, 2)
 	var conclu := str(a.get("statut", "")) == "conclu"
 	for i in nombre:
 		var rang := i + 1

@@ -100,7 +100,7 @@ static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
 	load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, page, args)
 
 static func envoyer(app: Control, commande: String, payload: Dictionary) -> bool:
-	if app.waiting: return false
+	# Pendant une réponse du moteur, c'est la coque qui décide : mise en file ou refus écrit (jamais un clic perdu en silence).
 	return app._command(commande, payload)
 
 ## Devis d'une consultation du moteur (rien n'est écrit) : lu dans la réponse la plus récente, gardé pour les rendus
@@ -224,6 +224,13 @@ static func initiales(nom: String) -> String:
 static func club_vue(app: Control, id: Variant, nom: String) -> Dictionary:
 	var ligne: Dictionary = CarteClub.ligne(app.model, CarteClub.cle(id))
 	if not ligne.is_empty() and ligne.row is Dictionary: return ligne.row
+	# Hors des classements publiés : le catalogue des clubs (mêmes couleurs, même forme et mêmes initiales que la fiche du club).
+	if id != null and str(id) != "":
+		var numero := int(float(str(id)))
+		for club: Variant in app.catalogue:
+			if club is Dictionary and int(club.get("id", -1)) == numero: return club
+		var propre: Variant = app.model.get("club")
+		if propre is Dictionary and int(propre.get("id", -1)) == numero: return propre
 	return {"id": id, "name": nom, "abbr": initiales(nom)}
 
 static func classement(app: Control, id: Variant) -> Dictionary:
@@ -465,6 +472,9 @@ static func bandeau_joueur(app: Control, cadre: Control, zone: Rect2, id: String
 	var droite := zone.size.x
 	var p := personne(app, id)
 	var notre := notre_joueur(app, id)
+	# Après un rechargement de la sauvegarde, la fiche du club vendeur n'est plus en mémoire : sans elle le niveau resterait « ? ».
+	# Elle est redemandée (une fois par instant de carrière) et la réponse redessine la page avec la lettre.
+	if not p.is_empty() and not notre and p.get("clubId") != null: load("res://ui/prospect_profile.gd").demander_qualites(app, p)
 	# Colonnes alignées sur la droite : club, contrat, potentiel, niveau, âge.
 	var x_club := droite - 400.0
 	legende(fond, x_club, 40, "Club")
