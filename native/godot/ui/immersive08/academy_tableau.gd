@@ -213,8 +213,6 @@ func _lien_nom(parent: Control, p: Dictionary, zone: Rect2, largeur_mesuree: flo
 	var largeur: float = largeur_mesuree if largeur_mesuree > 0 else Kit.largeur(str(p.get("name", "")), 20)
 	D.place(lien, Rect2(zone.position.x, 0, 72 + 70 + minf(340.0, largeur) + 8, ROW))
 	CarteSurvol.lier_info(app, lien, id, "squad" if pro else "academy", Callable(), true)
-	var taille_i := maxf(20.0, ceilf(16.0 / C.density))
-	MiniFiche.icone(app, parent, Rect2(132 + minf(340.0, largeur) + 8, (ROW - taille_i) / 2.0, taille_i, taille_i), id, "squad" if pro else "academy")
 
 func _drapeau(parent: Control, p: Dictionary, zone: Rect2) -> void:
 	var facts: Variant = p.get("playerFacts")
