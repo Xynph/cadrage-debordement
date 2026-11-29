@@ -28,6 +28,7 @@ const ROUTES_GEOMETRIE := ["Réception","Bureau","Effectif","Composition","Prép
 const HORS_CARRIERE := ["Accueil", "Création", "Packs"]
 const EXTRAS := [
 	{"id": "calendrier-semaine", "libelle": "Calendrier (semaine)", "type": "calendrier_semaine"},
+	{"id": "calendrier-aide", "libelle": "Calendrier · fenêtre du « ? »", "type": "calendrier_aide"},
 	{"id": "entrainement-semaine", "libelle": "Entraînement · onglet Semaine", "type": "entrainement_onglet", "onglet": 0},
 	{"id": "tactique-consignes", "libelle": "Tactique · onglet Consignes (depuis la Composition)", "type": "tactique_onglet", "onglet": 1},
 	{"id": "tactique-phases", "libelle": "Tactique · onglet Phases arrêtées (depuis la Composition)", "type": "tactique_onglet", "onglet": 2},
@@ -948,6 +949,13 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			app._navigate("Staff")
 			await stabiliser()
 			if app.find_child("StaffService_coaching", true, false) == null: return {"statut": "echec", "note": "vue par service absente"}
+		"calendrier_aide":
+			app._navigate("Calendrier")
+			await stabiliser()
+			var aide: Button = app.find_child("CalendarHelp", true, false) as Button
+			if aide == null: return {"statut": "echec", "note": "« ? » du Calendrier absent"}
+			aide.pressed.emit()
+			await stabiliser()
 		"calendrier_semaine":
 			app._navigate("Calendrier")
 			await stabiliser()
@@ -1392,6 +1400,7 @@ func refermer(ecran: Dictionary) -> void:
 	if str(ecran.type) == "recherche_ciblee":
 		load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
 		app.management_ui.erase("recherche_ciblee")
+	if str(ecran.type) == "calendrier_aide": load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
 	if str(ecran.type) == "calendrier_semaine":
 		var mois: Node = app.find_child("CarnetCalendar", true, false)
 		if mois != null and mois.has_method("_view_as"): mois._view_as("month")
