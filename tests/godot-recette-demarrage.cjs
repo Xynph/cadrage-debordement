@@ -20,7 +20,7 @@ test('Recette de démarrage : autovérification du jeu sans erreur Godot', { ski
         CD_GODOT_SEED: '13', QA_RESOLUTION: '2560x1440' },
     });
     const journal = (r.stdout || '') + (r.stderr || '');
-    if (r.error) throw new Error(r.error.message + '\n' + journal.slice(-4000));
+    if (r.error) throw new Error(r.error.message + '\n' + journal.slice(-12000));
     const lignes = journal.split('\n'), erreurs = [];
     lignes.forEach((l, i) => { if (/^(?:\x1b\[[0-9;]*m)*(?:SCRIPT ERROR:|ERROR:)|Parse Error:/.test(l)) erreurs.push(lignes.slice(i, i + 16).join('\n')); });
     assert.deepEqual(erreurs.slice(0, 5), [], 'erreurs du jeu au démarrage (même motif que la recette Windows)');
