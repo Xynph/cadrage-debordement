@@ -164,7 +164,7 @@ module.exports=function nativeGestion(command,p){
  if(command==='transfer_budget_extension'){requireThat(typeof budgetTransfertsRallonge==='function','Budget de transferts indisponible.');return {transferBudgetExtension:budgetTransfertsRallonge(p)};}
  // Vente de joueurs (vente-joueurs.cjs) : proposer / retirer un joueur ; répondre à une offre reçue.
  if(command==='sale_list'){requireThat(typeof venteListe==='function'&&S.phase!=='ended','Vente de joueurs indisponible.');return venteListe(p);}
- if(command==='sale_answer'){requireThat(typeof venteRepondre==='function'&&S.phase!=='ended','Vente de joueurs indisponible.');return venteRepondre(p);}
+ if(command==='sale_answer'){requireThat(typeof venteRepondre==='function'&&S.phase!=='ended','Vente de joueurs indisponible.');return typeof affairesVenteReponse==='function'?affairesVenteReponse(p,()=>venteRepondre(p)):venteRepondre(p);}
  // Pré-contrat avec un joueur d'un autre club en fin de contrat (calendrier-mutations.cjs) : réponse dans meta.preContract.
  if(command==='precontract_offer'){requireThat(typeof preContratProposer==='function'&&S.phase!=='ended','Pré-contrats indisponibles.');return preContratProposer(p);}
  if(command==='next_season'){requireThat(p.confirmed===true&&S.phase==='ended'&&!S.live,'Confirme le passage à la saison suivante après la fin des compétitions.');advanceSeason();return;}

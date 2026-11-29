@@ -1,0 +1,242 @@
+'use strict';
+// Affaires de transfert, « un écran par offre » (native/engine/affaires-transferts.cjs, décision de Léo du 29/11/2026) :
+// achat complet (devis, offre, contre-proposition, contrat avec l'agent, réaction en trois niveaux, signature), refus
+// insultant, trois propositions au plus, abandon, vente (affaire créée depuis une offre reçue), budget, rallonge et période,
+// et non-divulgation (ni le minimum du vendeur ni une probabilité chiffrée avant d'agir). Mode Monde (club 102), vitesse max.
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const A = require('../native/engine/affaires-transferts.cjs');
+const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
+
+const CLUB = 102;
+const outils = jeu => {
+ const lire = s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
+ const run = s => { const r = jeu.bridge.vm.run(s); jeu.call('save'); return r; };
+ const refus = (commande, payload) => { const r = jeu.brut(commande, payload); assert.equal(r.ok, false, commande + ' devait être refusée'); return String(r.error); };
+ // Joueurs achetables chez un autre club (demande publique et fiche du vendeur), dans le budget de transferts.
+ // Club à l'aise (enveloppe et caisse confortables) : le budget de transferts de départ est trop mince pour acheter.
+ const riche = () => run('S.budgetTransferts.enveloppe=8e6;club().cash=3e7');
+ const candidats = n => (riche(), lire(`(()=>{const m=nativeSystems.domain('interclubMarket'),v=typeof budgetTransfertsVue==='function'?budgetTransfertsVue():{actif:false};
+  return m.project().candidates.filter(c=>!c.releaseReason&&!c.clause&&c.fee<=(v.actif?v.disponible:1e9)*0.8&&c.fee>=300000&&c.fee<=2e6).slice(0,${n}).map(c=>({id:c.id,sellerId:c.clubId,fee:c.fee}));})()`));
+ return { lire, run, refus, candidats };
+};
+const arrondiHaut = (x, pas) => Math.ceil(x / pas) * pas;
+const ACCUEIL = ['bon', 'incertain', 'mal'], INDEMNITE = ['prudent', 'equitable', 'genereux'];
+// Aucune de ces notions chiffrées ne doit sortir d'un devis ni d'une affaire avant la contre-proposition.
+const INTERDIT = /plancher|minimum|seuil|proba|chance|pourcent|patience|humeur|resa|reservation/i;
+
+test('Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux', () => {
+ assert.equal(A.REGLAGES.propositionsMax, 3);
+ assert.equal(A.REGLAGES.vendeur.paliers.length, 5);
+ assert.equal(A.REGLAGES.agent.paliers.length, 5);
+ assert.deepEqual([...A.commands], ['affaire_devis', 'affaire_offre', 'affaire_accepter_demande', 'affaire_devis_contrat', 'affaire_contrat', 'affaire_signer', 'affaire_abandonner']);
+ // Sans carrière : projection neutre, état absent valide.
+ const d = A.factory();
+ assert.deepEqual(d.project(), { available: false, affaires: [] });
+ assert.equal(d.validate({}), true);
+ assert.throws(() => d.validate({ affairesTransferts: { version: 2, suivant: 1, affaires: {} } }), /invalides/);
+});
+
+test('Achat complet : devis, offre, contre-proposition, contrat, réaction, signature', { timeout: 600000 }, () => {
+ const jeu = ouvrir({ testVm: true, hebdomadaire: true });
+ try {
+  creer(jeu, CLUB);
+  const { lire, run, refus, candidats } = outils(jeu);
+  const [c] = candidats(1);
+  assert.ok(c, 'un joueur achetable dans le budget');
+  const args = { playerId: c.id, sellerId: c.sellerId };
+
+  // 1. Devis : cinq paliers, pastilles seulement, budget exact, rien de caché ; déterministe (graine, joueur, jour).
+  const m1 = jeu.call('affaire_devis', args), devis = m1.meta.devis;
+  assert.equal(devis.paliers.length, 5);
+  for (const p of devis.paliers) {
+   assert.ok(INDEMNITE.includes(p.indemnite) && ACCUEIL.includes(p.accueil), JSON.stringify(p));
+   assert.ok(Number.isInteger(p.fee) && p.fee >= 10000 && p.fee % 5000 === 0);
+  }
+  assert.deepEqual(devis.paliers.map(p => p.fee), [...devis.paliers.map(p => p.fee)].sort((a, b) => a - b), 'paliers croissants');
+  assert.ok(['bonne_affaire', 'prix_juste', 'chere'].includes(devis.valeur.pastille));
+  assert.ok(devis.budget && typeof devis.budget.actif === 'boolean' && Number.isInteger(devis.budget.caisse));
+  assert.ok(['immediate', '1er mai', '1er juillet'].includes(devis.periode.arrivee));
+  assert.deepEqual(devis.propositions, { n: 0, max: 3 });
+  const texte = JSON.stringify(devis);
+  assert.doesNotMatch(texte.replace(/"horsBudget"/g, ''), INTERDIT, 'ni minimum ni probabilité dans le devis');
+  assert.doesNotMatch(texte, /%/, 'aucun pourcentage');
+  const minimum = lire(`nativeSystems.domain('interclubMarket').devisVendeur(${JSON.stringify(c.id)},${c.sellerId}).plancher`);
+  assert.deepEqual(jeu.call('affaire_devis', args).meta.devis, devis, 'même jour, même devis');
+  assert.equal(lire('S.affairesTransferts===undefined'), true, 'un devis n’écrit rien');
+  // Le bruit des estimations dépend du recruteur : maximal sans recruteur, réduit par un excellent recruteur.
+  const [fort, faible, sansRec] = lire(`(()=>{const sc=S.staffCareer.people.flat().filter(p=>p.role==='scout'&&p.clubId===S.club),o=sc.map(p=>p.level),f=nativeSystems.domain('affairesTransferts'),mes=n=>{sc.forEach(p=>{p.level=n;});return f.ampleur(S);};
+   const r=[mes(85),mes(30),sc.length];sc.forEach((p,k)=>{p.level=o[k];});return r;})()`);
+  if (sansRec) assert.ok(fort < faible, 'un bon recruteur estime mieux');
+
+  // 2. Offre au club sous sa demande : contre-proposition, le minimum se découvre APRÈS seulement.
+  const bas = arrondiHaut(c.fee * 0.86, 10000);
+  assert.ok(bas < minimum && bas > minimum * 0.7, 'offre dans la zone de contre-proposition');
+  const m2 = jeu.call('affaire_offre', { ...args, fee: bas });
+  const a2 = m2.meta.affaire;
+  assert.equal(a2.sens, 'achat'); assert.equal(a2.etape, 2); assert.equal(a2.statut, 'a_traiter');
+  assert.equal(a2.club.demandeMin, minimum, 'minimum révélé par la contre-proposition');
+  assert.equal(a2.propositions.n, 1); assert.equal(a2.propositions.max, 3);
+  assert.deepEqual(a2.echanges.map(e => [e.de, e.kind, e.verdict]), [['nous', 'offre', 'contre'], ['club', 'contre', null]]);
+  assert.ok([null, 'up', 'down'].includes(a2.echanges[0].delta));
+  assert.equal(a2.joueur.nom.length > 0, true); assert.equal(a2.club.id, c.sellerId); assert.equal(a2.etapeLibelle, 'Réponse du club');
+  assert.ok(m2.meta.affaires.some(x => x.id === a2.id));
+  assert.equal(m2.clubLife.affairesTransferts.affaires[0].id, a2.id, 'vue dans le modèle');
+  assert.doesNotMatch(JSON.stringify(m2.clubLife.affairesTransferts).replace(/demandeMin/g, ''), INTERDIT);
+
+  // 3. Le club accepte sa demande : étape 3.
+  const m3 = jeu.call('affaire_accepter_demande', { id: a2.id }), a3 = m3.meta.affaire;
+  assert.equal(a3.etape, 3); assert.equal(a3.indemnite, minimum); assert.deepEqual(a3.propositions, { n: 0, max: 3 });
+  assert.equal(a3.echanges.at(-1).kind, 'accord');
+  assert.match(refus('affaire_accepter_demande', { id: a2.id }), /aucune demande/);
+
+  // 4. Devis de contrat : cinq salaires × durées, demande de l'agent, accueil par pastille.
+  const dc = jeu.call('affaire_devis_contrat', { id: a2.id }).meta.devis;
+  assert.equal(dc.paliers.length, 5);
+  assert.ok(dc.agent.demande.salaire > 0 && dc.agent.demande.saisons >= 1);
+  for (const p of dc.paliers) for (const y of dc.saisons) assert.ok(ACCUEIL.includes(p.accueil[y]));
+  assert.doesNotMatch(JSON.stringify(dc), INTERDIT);
+  assert.doesNotMatch(JSON.stringify(dc), /%/);
+  const saisons = dc.saisons.at(-1), ask = dc.agent.demande.salaire;
+
+  // 5. Trois niveaux de réaction : écart au minimum et humeur de l'agent.
+  assert.deepEqual([[1, 'calme'], [0.9, 'calme'], [0.8, 'calme'], [1, 'tendu'], [1, 'agace'], [0.9, 'agace']].map(([r, h]) => lire(`nativeSystems.domain('affairesTransferts').niveauReaction(${r},'${h}')`)),
+   ['satisfait', 'reserve', 'agace', 'agace', 'reserve', 'reserve']);
+
+  // 6. Contrat : une offre trop basse (mais pas insultante) déclenche une contre-demande avec réaction, puis accord.
+  let salaire = Math.max(1000, arrondiHaut(ask * 0.76, 100)), a = null, essais = 0, contres = 0;
+  while (essais < 3) {
+   essais++;
+   a = jeu.call('affaire_contrat', { id: a2.id, salaire, saisons }).meta.affaire;
+   if (a.etape === 4 || a.statut !== 'a_traiter') break;
+   contres++;
+   assert.ok(['satisfait', 'reserve', 'agace'].includes(a.reaction));
+   assert.ok(a.agent.demande.salaire > salaire && a.agent.demande.saisons === saisons, 'contre-demande de l’agent');
+   assert.equal(a.echanges.at(-1).de, 'agent'); assert.equal(a.echanges.at(-1).unite, 'eur_sem');
+   salaire = arrondiHaut(a.agent.demande.salaire, 100);
+  }
+  assert.ok(contres >= 1, 'une contre-demande de l’agent avant l’accord');
+  assert.equal(a.etape, 4, 'accord de principe en moins de trois propositions : ' + JSON.stringify(a.echanges.map(e => [e.de, e.kind, e.montant])));
+  assert.equal(a.statut, 'a_traiter'); assert.equal(a.reaction, 'satisfait'); assert.ok(a.propositions.n <= 3);
+  assert.equal(a.accord.indemnite, minimum); assert.equal(a.accord.salaire, salaire); assert.equal(a.accord.saisons, saisons);
+  assert.ok(['immediate', '1er mai', '1er juillet'].includes(a.accord.arrivee));
+  assert.ok(Number.isFinite(a.accord.budgetApres) && a.accord.masseApres > 0);
+
+  // 7. Signature : le transfert est exécuté (immédiat ou accord différé), la durée négociée est appliquée.
+  const caisse = lire('club().cash');
+  const m7 = jeu.call('affaire_signer', { id: a2.id }), s7 = m7.meta.affaire;
+  assert.equal(s7.statut, 'conclu'); assert.equal(s7.echanges.at(-1).kind, 'signature');
+  assert.ok(m7.meta.interclubTransfer && m7.meta.interclubTransfer.fee === minimum);
+  if (m7.meta.interclubTransfer.deferred) {
+   const accord = lire(`S.venteJoueurs.accords.find(x=>x.playerId===${JSON.stringify(c.id)}&&x.sens==='achat')`);
+   assert.equal(accord.fee, minimum); assert.equal(accord.salary, salaire); assert.equal(accord.fin, accord.bascule ? lire('S.season') + saisons : lire('S.season') + saisons - 1);
+  } else {
+   assert.equal(lire(`club().players.find(p=>p.id===${JSON.stringify(c.id)}).contractEnd`), lire('S.season') + saisons - 1);
+   assert.equal(lire(`club().players.find(p=>p.id===${JSON.stringify(c.id)}).salary`), salaire);
+  }
+  assert.ok(lire('club().cash') < caisse, 'indemnité payée');
+  assert.equal(lire('(validateCareer(S),true)'), true);
+  assert.match(refus('affaire_signer', { id: a2.id }), /pas ouverte/);
+  // Courrier « a signé » : une entrée, avec l'identifiant de l'affaire.
+  const courrier = lire('affairesTransfertsCourriers(S)');
+  assert.equal(courrier.length, 1); assert.equal(courrier[0].affaire, a2.id); assert.equal(courrier[0].key, 'sig:' + a2.id);
+  run('0');
+ } finally { jeu.fermer(); }
+});
+
+test('Refus insultant, trois propositions au plus, abandon, budget et rallonge', { timeout: 600000 }, () => {
+ const jeu = ouvrir({ testVm: true, hebdomadaire: true });
+ try {
+  creer(jeu, CLUB);
+  const { lire, run, refus, candidats } = outils(jeu);
+  const [c1, c2, c3] = candidats(3);
+  assert.ok(c1 && c2 && c3, 'trois joueurs achetables');
+  // Offre insultante : le club refuse, l'affaire est close, rien n'est révélé.
+  const ins = arrondiHaut(c1.fee * 0.4, 10000);
+  const r1 = jeu.call('affaire_offre', { playerId: c1.id, sellerId: c1.sellerId, fee: ins }).meta.affaire;
+  assert.equal(r1.statut, 'refuse'); assert.equal(r1.etape, 2); assert.equal(r1.club.demandeMin, null);
+  assert.deepEqual(r1.echanges.map(e => [e.de, e.kind, e.verdict]), [['nous', 'offre', 'non'], ['club', 'refus', null]]);
+  assert.match(refus('affaire_accepter_demande', { id: r1.id }), /aucune demande/);
+  // Nouvelle approche possible pour ce joueur (nouvelle affaire).
+  const r1b = jeu.call('affaire_offre', { playerId: c1.id, sellerId: c1.sellerId, fee: arrondiHaut(c1.fee * 0.86, 10000) }).meta.affaire;
+  assert.notEqual(r1b.id, r1.id); assert.equal(r1b.statut, 'a_traiter');
+  // Trois propositions au plus : la 3e sans accord = refus ; une 4e est refusée par la commande.
+  const bas = arrondiHaut(c2.fee * 0.86, 10000);
+  let a = null;
+  for (let i = 1; i <= 3; i++) {
+   a = jeu.call('affaire_offre', { playerId: c2.id, sellerId: c2.sellerId, fee: bas }).meta.affaire;
+   assert.equal(a.propositions.n, i);
+  }
+  assert.equal(a.statut, 'refuse'); assert.equal(a.etape, 2); assert.equal(a.echanges.at(-1).kind, 'refus');
+  assert.equal(a.echanges.filter(e => e.de === 'nous' && e.kind === 'offre').length, 3);
+  // Abandon : statut abandonné, plus aucune étape possible.
+  const b = jeu.call('affaire_offre', { playerId: c3.id, sellerId: c3.sellerId, fee: arrondiHaut(c3.fee * 0.86, 10000) }).meta.affaire;
+  const ab = jeu.call('affaire_abandonner', { id: b.id }).meta.affaire;
+  assert.equal(ab.statut, 'abandonne');
+  assert.match(refus('affaire_abandonner', { id: b.id }), /déjà close/);
+  assert.match(refus('affaire_accepter_demande', { id: b.id }), /aucune demande/);
+  // Ordre de la vue : les affaires à traiter d'abord.
+  const vue = jeu.call('snapshot').clubLife.affairesTransferts;
+  assert.equal(vue.available, true);
+  const rangs = vue.affaires.map(x => ['a_traiter', 'en_attente', 'reserve', 'conclu', 'refuse', 'abandonne'].indexOf(x.statut));
+  assert.deepEqual(rangs, [...rangs].sort((x, y) => x - y));
+  // Budget : l'enveloppe épuisée refuse l'offre (raison du conseil) ; le devis le dit et chiffre la rallonge possible.
+  const actif = lire('typeof budgetTransfertsVue==="function"&&budgetTransfertsVue().actif');
+  if (actif) {
+   const [c4] = candidats(1).filter(x => ![c1.id, c2.id, c3.id].includes(x.id));
+   if (c4) {
+    const avant = lire('S.budgetTransferts.depense');
+    run('S.budgetTransferts.depense=S.budgetTransferts.enveloppe+S.budgetTransferts.report+(S.budgetTransferts.rallonge||0)+S.budgetTransferts.reconstitue');
+    const dv = jeu.call('affaire_devis', { playerId: c4.id, sellerId: c4.sellerId }).meta.devis;
+    assert.equal(dv.budget.reste, 0);
+    assert.ok(dv.paliers.every(p => p.horsBudget), 'tous les paliers hors budget');
+    assert.ok(dv.paliers.some(p => p.rallonge > 0), 'rallonge chiffrée quand la caisse le permet');
+    assert.match(refus('affaire_offre', { playerId: c4.id, sellerId: c4.sellerId, fee: dv.paliers[0].fee }), /budget/i);
+    run(`S.budgetTransferts.depense=${avant}`);
+   }
+  }
+  // Période : accord immédiat ou différé, jamais autre chose.
+  const per = jeu.call('affaire_devis', { playerId: c3.id, sellerId: c3.sellerId }).meta.devis.periode;
+  assert.equal(per.immediate, per.arrivee === 'immediate');
+  assert.equal(lire('(validateCareer(S),true)'), true);
+ } finally { jeu.fermer(); }
+});
+
+test('Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité', { timeout: 600000 }, () => {
+ const jeu = ouvrir({ testVm: true, hebdomadaire: true });
+ try {
+  creer(jeu, CLUB);
+  const { lire, run } = outils(jeu);
+  const acheteur = lire('S.clubs.find(c=>c.id!==S.club&&professionalPlaces(c)>0&&c.cash>=2e6).id');
+  const [p1, p2] = lire('club().players.filter(p=>!venteRaisonListe(p)&&!venteGarde(p)).slice(0,2).map(p=>p.id)');
+  assert.ok(p1 && p2, 'deux joueurs vendables');
+  run(`S.clubs[${acheteur}].cash=5e7;S.economy.offers.push({id:'t-1',playerId:'${p1}',buyer:${acheteur},fee:150000,expires:S.economy.week+1},{id:'t-2',playerId:'${p2}',buyer:${acheteur},fee:120000,expires:S.economy.week+1})`);
+  // Offre reçue : affaire de vente visible, à traiter, avec l'offre pour premier échange.
+  let m = jeu.call('snapshot');
+  const v1 = m.clubLife.affairesTransferts.affaires.find(x => x.id === 'v:t-1');
+  assert.ok(v1, 'affaire de vente créée depuis l’offre'); assert.equal(v1.sens, 'vente'); assert.equal(v1.statut, 'a_traiter'); assert.equal(v1.offerId, 't-1');
+  assert.deepEqual(v1.echanges.map(e => [e.de, e.kind, e.montant]), [['club', 'offre', 150000]]);
+  assert.equal(v1.club.id, acheteur); assert.equal(v1.joueur.id, p1);
+  // « Demander plus » : l'échange est inscrit (relevé ou retiré selon le plafond de l'acheteur).
+  m = jeu.call('sale_answer', { offerId: 't-1', action: 'counter', percent: 10 });
+  const c = m.meta.affaire;
+  assert.ok(c && m.meta.saleAnswer, 'meta.affaire à côté de meta.saleAnswer');
+  assert.deepEqual(c.echanges.slice(0, 2).map(e => [e.de, e.kind]), [['club', 'offre'], ['nous', 'demande']]);
+  assert.equal(c.echanges[1].montant, m.meta.saleAnswer.fee);
+  assert.equal(c.statut, m.meta.saleAnswer.raised ? 'a_traiter' : 'refuse');
+  // Refus de la 2e offre.
+  const d = jeu.call('sale_answer', { offerId: 't-2', action: 'decline' }).meta.affaire;
+  assert.equal(d.statut, 'refuse'); assert.equal(d.echanges.at(-1).kind, 'refus');
+  // Acceptation de la première (si elle tient encore) : vente conclue, accord rempli.
+  if (m.meta.saleAnswer.raised) {
+   const x = jeu.call('sale_answer', { offerId: 't-1', action: 'accept', confirmed: true }).meta.affaire;
+   assert.equal(x.statut, 'conclu'); assert.equal(x.etape, 4); assert.equal(x.accord.indemnite, m.meta.saleAnswer.fee);
+   assert.ok(['immediate', '1er mai', '1er juillet'].includes(x.accord.arrivee));
+   assert.equal(x.echanges.at(-1).kind, 'accord');
+  }
+  assert.equal(lire('(validateCareer(S),true)'), true);
+  // Le courrier d'offre porte l'identifiant de l'affaire.
+  const courriers = lire(`venteCourriers(S)`);
+  assert.ok(courriers.every(x => x.affaire === 'v:' + x.key));
+ } finally { jeu.fermer(); }
+});

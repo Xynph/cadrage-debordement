@@ -14,6 +14,7 @@
     "weights": {
       "tests/a2r-president.cjs": 49,
       "tests/academy-follow-up-career.cjs": 79,
+      "tests/affaires-transferts.cjs": 45,
       "tests/agents-joueurs.cjs": 25,
       "tests/ai-merit-promotions.cjs": 26,
       "tests/ai-roster-cycle.cjs": 94,
@@ -562,6 +563,7 @@
     "suites": {
       "tests/a2r-president.cjs": 3008,
       "tests/academy-follow-up-career.cjs": 3264,
+      "tests/affaires-transferts.cjs": 2560,
       "tests/agents-joueurs.cjs": 1344,
       "tests/ai-merit-promotions.cjs": 1600,
       "tests/aleas-favoris.cjs": 1856,

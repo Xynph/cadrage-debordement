@@ -144,13 +144,15 @@ function factory(){
  // Accord d'achat conclu hors période (vente-joueurs.cjs, liste des accords) : l'indemnité est engagée sur le budget de
  // transferts tout de suite, l'argent et l'arrivée attendent l'ouverture.
  // v2 (bascule, décision de Léo du 20/11/2026) : l'indemnité est payée tout de suite (paye) ; seul le joueur attend le 1er juillet.
- function differer(seller,player,fee,salary,f){
+ function differer(seller,player,fee,salary,f,annees){
   const paye=!!f.bascule,buyer=S.clubs[S.club],avant=buyer.cash;
-  const a=venteNouvelAccord({sens:'achat',playerId:player.id,joueur:player.name,seller:seller.id,vendeur:seller.name,fee,salary,date:f.reouverture,saison:S.season,...(paye?{paye:true}:{})});
+  // annees (affaires-transferts.cjs) : durée négociée, appliquée à l'arrivée (fin absolue : la 1re saison est la suivante si bascule).
+  const fin=Number.isInteger(annees)?(f.bascule?S.season+annees:S.season+annees-1):null;
+  const a=venteNouvelAccord({sens:'achat',playerId:player.id,joueur:player.name,seller:seller.id,vendeur:seller.name,fee,salary,date:f.reouverture,saison:S.season,...(paye?{paye:true}:{}),...(fin!==null?{fin}:{})});
   if(typeof budgetTransfertsDepenser==='function')budgetTransfertsDepenser(fee);
   if(paye){
    seller.cash+=fee;ledgerEntry('Indemnité de transfert : '+player.name+' (arrivée le '+(typeof calJourMois==='function'?calJourMois(a.date):nativeVenteJoueurs.dateFr(a.date))+')',-fee);
-   if(typeof calProlongerCarriere==='function')calProlongerCarriere(player,player.contractEnd);
+   if(typeof calProlongerCarriere==='function')calProlongerCarriere(player,Math.max(player.contractEnd,fin||0));
    if(typeof repriseApresAchat==='function'&&!(typeof budgetTransfertsExempte==='function'&&budgetTransfertsExempte()))repriseApresAchat(buyer,avant);
   }
   const texte='Accord conclu avec '+seller.name+' : '+player.name+' rejoindra '+S.clubs[S.club].name+' le '+nativeVenteJoueurs.dateFr(a.date)+' pour '+money(fee)+(paye?', indemnité réglée dès maintenant.':'.');
@@ -179,7 +181,7 @@ function factory(){
   }
   seller.players=seller.players.filter(x=>x.id!==player.id);buyer.players.push(player);
   if(seller.id===S.club){S.lineup=S.lineup.map(x=>x===player.id?null:x);S.reserves=S.reserves.map(x=>x===player.id?null:x);}
-  player.formerClub=seller.name;player.salary=a.salary;player.joinedSeason=S.season+1;player.joinedRound=0;
+  player.formerClub=seller.name;player.salary=a.salary;player.joinedSeason=S.season+1;player.joinedRound=0;if(Number.isInteger(a.fin))player.contractEnd=a.fin;
   delete S.economy.listings[player.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==player.id);
   S.market=S.market.filter(x=>x.id!==player.id);S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==player.id);
   if(typeof aiRosterEvent==='function'){aiRosterEvent(seller.id,'sell',player,a.fee);if(!joue)aiRosterEvent(buyer.id,'recruit',player,a.fee);}
@@ -207,7 +209,7 @@ function factory(){
   }
   seller.players=seller.players.filter(x=>x.id!==player.id);buyer.players.push(player);seller.cash+=a.fee;
   ledgerEntry('Libération anticipée : '+player.name,-a.fee);
-  player.salary=a.salary;player.joinedSeason=a.bascule?S.season+1:S.season;player.joinedRound=a.bascule?0:S.round;
+  player.salary=a.salary;player.joinedSeason=a.bascule?S.season+1:S.season;player.joinedRound=a.bascule?0:S.round;if(Number.isInteger(a.fin))player.contractEnd=a.fin;
   delete S.economy.listings[player.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==player.id);
   S.market=S.market.filter(x=>x.id!==player.id);S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==player.id);
   if(typeof aiRosterEvent==='function')aiRosterEvent(seller.id,'sell',player,a.fee);
@@ -257,8 +259,51 @@ function factory(){
   transferEvent(player.name+' rejoint '+buyer.name+' depuis '+seller.name+' : accord de '+money(p.fee)+', fin de contrat '+(typeof libelleSaison==='function'?libelleSaison:String)(player.contractEnd)+'.');
   return {interclubTransfer:{playerId:player.id,sellerId:seller.id,buyerId:buyer.id,fee:p.fee,salary:player.salary,contractEnd:player.contractEnd}};
  }
+ // Affaires de transfert (affaires-transferts.cjs) : lecture du vendeur (demande publique, minimum caché, clause), rien d'écrit.
+ function devisVendeur(playerId,sellerId){
+  check(typeof S!=='undefined'&&S?.economy&&!S.live&&S.phase==='league','négociation indisponible');
+  check(integer(sellerId,0,S.clubs.length-1)&&sellerId!==S.club,'vendeur invalide');
+  const seller=S.clubs[sellerId],player=seller.players.find(q=>q.id===playerId);check(player,'joueur introuvable chez ce vendeur');
+  const q=quote(seller,player),plancher=q.clauseRequise?q.clause:typeof clauseVendeurMinimum==='function'?clauseVendeurMinimum(player,q.fee):q.fee;
+  return {player,seller,fee:q.fee,plancher,clause:Number.isSafeInteger(q.clause)?q.clause:null,clauseRequise:!!q.clauseRequise,releaseReason:q.releaseReason,reason:q.reason,salary:q.salary,sourceSalary:q.sourceSalary,contractEnd:q.contractEnd};
+ }
+ // Période : accord immédiat ou différé (1er mai, 1er juillet) ; ouverte = les autres clubs enchérissent aussi.
+ function periode(){
+  const f=mutations(),d=differe();
+  return {immediate:!d,date:d?d.reouverture:null,bascule:!!d?.bascule,ouverte:!!f.ouverte,reopens:f.reouverture||null,note:d?d.raison||'':f.raison||''};
+ }
+ // Clubs rivaux qui enchériraient pour ce joueur (négociation pure) : noms seulement.
+ function rivaux(dv){
+  const r=negotiate({playerId:dv.player.id,sellerId:dv.seller.id,fee:dv.fee,salary:Math.max(1000,dv.salary),sourceSalary:dv.sourceSalary,contractEnd:dv.contractEnd,context:context()});
+  return r.offers.filter(o=>!o.human).map(o=>({clubId:o.clubId,club:o.club}));
+ }
+ // Conclusion d'un achat négocié (affaire signée) : indemnité acceptée par le vendeur, salaire et durée négociés avec l'agent ;
+ // mêmes gardes d'argent, de budget et de place que l'accord direct, même exécution (immédiate ou différée à la période).
+ function conclure(p){
+  check(typeof S!=='undefined'&&S?.economy&&!S.live&&S.phase==='league','accord indisponible');
+  check(shape(p,['playerId','sellerId','fee','salary','years'])&&integer(p.fee,10000,1000000000)&&integer(p.salary,1000,100000)&&integer(p.years,1,3),'accord invalide');
+  const dv=devisVendeur(p.playerId,p.sellerId),seller=dv.seller,player=dv.player,buyer=S.clubs[S.club];
+  check(!buyer.players.some(q=>q.id===player.id),'joueur indisponible');check(!dv.releaseReason,dv.releaseReason);
+  check(!(typeof calAccordAchat==='function'&&calAccordAchat(player.id)),'accord déjà conclu pour ce joueur');
+  check(p.fee>=dv.plancher||dv.clause!==null&&p.fee>=dv.clause,'le vendeur refuse cette indemnité');
+  const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(p.salary):'';check(!a2r,a2r);
+  const horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(p.fee):null;check(!horsBudget,horsBudget);
+  check(buyer.cash-p.fee>=400000,'réserve financière insuffisante');
+  check(affordable(buyer,p.fee,p.salary),'effectif ou provision financière insuffisants');
+  const d=differe();if(d)return differer(seller,player,p.fee,p.salary,d,p.years);
+  seller.players=seller.players.filter(x=>x.id!==player.id);buyer.players.push(player);seller.cash+=p.fee;
+  const avant=buyer.cash;ledgerEntry('Libération anticipée : '+player.name,-p.fee);if(typeof budgetTransfertsDepenser==='function')budgetTransfertsDepenser(p.fee);
+  player.salary=p.salary;player.joinedSeason=S.season;player.joinedRound=S.round;player.contractEnd=S.season+p.years-1;
+  if(typeof calProlongerCarriere==='function')calProlongerCarriere(player,player.contractEnd);
+  delete S.economy.listings[player.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==player.id);
+  S.market=S.market.filter(x=>x.id!==player.id);S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==player.id);
+  if(typeof aiRosterEvent==='function')aiRosterEvent(seller.id,'sell',player,p.fee);
+  if(typeof repriseApresAchat==='function'&&!(typeof budgetTransfertsExempte==='function'&&budgetTransfertsExempte()))repriseApresAchat(buyer,avant);
+  transferEvent(player.name+' rejoint '+buyer.name+' depuis '+seller.name+' : accord de '+money(p.fee)+', fin de contrat '+(typeof libelleSaison==='function'?libelleSaison:String)(player.contractEnd)+'.');
+  return {interclubTransfer:{playerId:player.id,sellerId:seller.id,buyerId:buyer.id,fee:p.fee,salary:player.salary,contractEnd:player.contractEnd}};
+ }
  // releasePolicy : même effectif minimum pour la vente de joueurs du club joué (vente-joueurs.cjs).
  // executerAchat : accords d'achat différés (calendrier-mutations.cjs), exécutés à l'ouverture par vente-joueurs.cjs.
- return {project,execute,validate:()=>true,installHooks:()=>true,releasePolicy,executerAchat};
+ return {project,execute,validate:()=>true,installHooks:()=>true,releasePolicy,executerAchat,devisVendeur,periode,rivaux,conclure};
 }
 module.exports={files:[],commands:['interclub_transfer','interclub_negotiate','interclub_auction'],factory};

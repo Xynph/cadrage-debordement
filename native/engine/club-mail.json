@@ -523,6 +523,15 @@
       ],
       "reponses": []
     },
+    "affaire_signature": {
+      "categorie": "transferts", "declencheur": "affaire_signature", "priorite": 18, "nature": "info", "ecran": "affaire",
+      "expediteur": "Le directeur sportif",
+      "formulations": [
+        {"sujet":"{joueur} a signé","corps":"Coach, c’est officiel : {joueur} a signé avec nous. Indemnité réglée à {vendeur} : {montant}. Il nous rejoint {arrivee}.\n\nPense à vérifier ta feuille à 23."},
+        {"sujet":"Signature de {joueur}","corps":"Coach, {joueur} a signé. L’accord avec {vendeur} ({montant}) est conclu et il nous rejoint {arrivee}.\n\nRegarde ta feuille à 23 avant le prochain match."}
+      ],
+      "reponses": []
+    },
     "vente_executee": {
       "categorie": "transferts", "declencheur": "vente_executee", "priorite": 18, "nature": "info", "ecran": "Effectif",
       "expediteur": "Le directeur sportif",
