@@ -239,6 +239,29 @@ static func habiller(model: Node3D, kit: Dictionary) -> void:
 		corps.set_surface_override_material(i, _materiaux[cle])
 
 
+## Arbitre (29/11/2026) : même corps v5 que les joueurs (gabarit de l'ouvreur, 1,82 m), peau stable
+## tirée de « arbitre », tenue donnée. Rend le modèle ajouté sous `parent` et sa foulée relative
+## (échelle du gabarit / échelle de référence), ou null si les joueurs v5 ne sont pas importés.
+const PROFIL_ARBITRE := "back-ouvreur"
+const TAILLE_ARBITRE := 1.82
+
+
+static func creer_arbitre(parent: Node3D, tenue: Dictionary) -> Dictionary:
+	if not disponible():
+		return {}
+	var gabarit := scene(PROFIL_ARBITRE)
+	if gabarit == null:
+		return {}
+	var model := gabarit.instantiate() as Node3D
+	parent.add_child(model)
+	model.set_meta("athlete_id", "arbitre")
+	model.set_meta("joueur_v5", PROFIL_ARBITRE)
+	var foulee := calibrer(model, TAILLE_ARBITRE)
+	appliquer_apparence(model, apparence("arbitre"))
+	habiller(model, tenue)
+	return {"model": model, "foulee": foulee}
+
+
 static func vider_palette() -> void:
 	for cle: String in _materiaux.keys():
 		if cle.begins_with("tenue|"):

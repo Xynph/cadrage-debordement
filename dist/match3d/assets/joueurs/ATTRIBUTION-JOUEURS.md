@@ -6,3 +6,4 @@
 - Tenue (maillot, col, short, chaussettes, crampons) et textures de peau : faites pour le projet (Blender, scripts
   dans `artefacts/joueur-3d-A-20261124/v5/scripts`, hors dépôt).
 - 10 gabarits aux mesures du Top 14 (RugbyPass, moyennes et fourchettes par poste, saison 2019-2020).
+- Licence vérifiée le 29/11/2026 : « Universal Base Characters » de Quaternius (modèle A choisi par Léo) est en **CC0**, usage commercial permis, aucun crédit exigé (https://quaternius.com/packs/universalbasecharacters.html). Seul le pack gratuit est utilisé ; la version « Source » payante n'est pas achetée.

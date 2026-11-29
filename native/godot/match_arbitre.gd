@@ -13,6 +13,7 @@ extends Node3D
 
 const Presentation = preload("res://match_presentation.gd")
 const Athlete = preload("res://match_athlete.gd")
+const JoueurV5 = preload("res://match_joueur_v5.gd")
 const Kit = preload("res://match_kit.gd")
 const ApresEssai = preload("res://match_apres_essai.gd")
 const TENUES := [Color("16181b"), Color("b7e23a"), Color("e2457f"), Color("23347a")]
@@ -47,6 +48,8 @@ var rig: Skeleton3D
 var animation: AnimationPlayer
 var adapte := false
 var palier := -1
+## Foulée relative du corps (1 pour l'ancien athlète, échelle du gabarit v5 sinon).
+var _foulee := 1.0
 var _repos := StringName()
 var _marche := StringName()
 var _course := StringName()
@@ -77,15 +80,21 @@ func _init(owner: Node3D) -> void:
 func preparer() -> bool:
 	if view.get("_athlete_scene") == null:
 		return false
-	model = (view._athlete_scene as PackedScene).instantiate() as Node3D
-	add_child(model)
-	model.set_meta("athlete_id", "arbitre")
-	var bornes: AABB = view._model_bounds(model, model)
-	if bornes.size.y > 0.001:
-		var calibration := 1.86 / bornes.size.y
-		model.scale = Vector3.ONE * calibration
-		model.position.y = -bornes.position.y * calibration
-	Athlete.prepare(model)
+	# Même corps que les joueurs (v5, 29/11/2026) ; ancien athlète si les gabarits ne sont pas importés.
+	var v5: Dictionary = JoueurV5.creer_arbitre(self, {"shirt": TENUES[0], "detail": TENUES[0], "shorts": Color("111214")})
+	if not v5.is_empty():
+		model = v5.model as Node3D
+		_foulee = float(v5.foulee)
+	else:
+		model = (view._athlete_scene as PackedScene).instantiate() as Node3D
+		add_child(model)
+		model.set_meta("athlete_id", "arbitre")
+		var bornes: AABB = view._model_bounds(model, model)
+		if bornes.size.y > 0.001:
+			var calibration := 1.86 / bornes.size.y
+			model.scale = Vector3.ONE * calibration
+			model.position.y = -bornes.position.y * calibration
+		Athlete.prepare(model)
 	habiller()
 	rig = Presentation.rig_for(model)
 	animation = view._find_animation(model)
@@ -119,7 +128,11 @@ func habiller() -> void:
 		if c > score:
 			score = c
 			meilleure = couleur
-	Athlete.dress(model, {"shirt": meilleure, "detail": meilleure.lightened(0.35), "shorts": Color("111214")}, "arbitre")
+	var tenue := {"shirt": meilleure, "detail": meilleure.lightened(0.35), "shorts": Color("111214")}
+	if model.has_meta("joueur_v5"):
+		JoueurV5.habiller(model, tenue)
+	else:
+		Athlete.dress(model, tenue, "arbitre")
 
 
 ## Coupe de caméra : il est déjà à sa place.
@@ -274,7 +287,7 @@ func _animer(v: float, parcouru: float, delta: float) -> void:
 		animation.play(clip, 0.2)
 	animation.speed_scale = 1.0
 	# Pas de glissade : le cycle de pas avance à la distance parcourue.
-	animation.advance(parcouru / foulee if bouge else delta)
+	animation.advance(parcouru / (foulee * _foulee) if bouge else delta)
 
 
 ## Sifflet (main droite à la bouche) et bras tendu, entrée et sortie en 0,25 s.
