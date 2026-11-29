@@ -4,7 +4,7 @@ const BanqueImages = preload("res://ui/banque_images.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Link = preload("res://ui/entity_link.gd")
-const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
+const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const CompteRendu = preload("res://ui/immersive08/compte_rendu_carte.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
@@ -185,7 +185,7 @@ static func _infirmary(app: Control, width: float) -> Control:
 				var name_button := C.button(str(values[column][0]), func(): pass)
 				Link.bind(name_button, app, Link.target("player", data.id), str(values[column][0]))
 				C.style_bouton_lien(name_button, 21, true)
-				MiniFiche.lier(app, name_button, str(data.id), "squad")
+				CarteSurvol.lier_info(app, name_button, str(data.id), "squad", Callable(), false)
 				name_button.name = "InboxInfirmaryPlayer_%d" % index
 				name_button.set_meta("player_id", str(data.id))
 				name_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
