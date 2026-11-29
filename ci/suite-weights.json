@@ -529,6 +529,7 @@
       "tests/godot-soundscape06.cjs": 2,
       "tests/godot-survols-club-courbe-rebours.cjs": 210,
       "tests/godot-tests-physiques.cjs": 167,
+      "tests/godot-transferts-ecrans.cjs": 60,
       "tests/godot-training-groups-clicks.cjs": 27,
       "tests/godot-training-month.cjs": 23,
       "tests/godot-training-room-clicks.cjs": 23,
