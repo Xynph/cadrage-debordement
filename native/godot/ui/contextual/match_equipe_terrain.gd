@@ -252,10 +252,10 @@ func _terrain(centre: VBoxContainer) -> void:
 		texte_aide = _message
 		teinte_aide = _message_teinte
 	elif poste_choisi >= 0 and poste_choisi < lineup.size() and lineup[poste_choisi] is Dictionary:
-		var n := _entrants(poste_choisi).size()
-		texte_aide = "%s choisi : %s" % [nom_court(str(lineup[poste_choisi].get("name", ""))), ("%d remplaçant%s possible%s, en vert sur le banc" % [n, "s" if n > 1 else "", "s" if n > 1 else ""]) if n > 0 else ("aucun remplaçant autorisé à ce poste" if bool(_live().get("paused", false)) else "les changements se font match arrêté")]
+		var n := _entrants(poste_choisi).filter(func(x: Variant) -> bool: return _peut_entrer(str(x))).size() # les indisponibles (blessé, choc, carton…) ne comptent pas
+		texte_aide = "%s choisi : %s" % [nom_court(str(lineup[poste_choisi].get("name", ""))), ("%d remplaçant%s possible%s" % [n, "s" if n > 1 else "", "s" if n > 1 else ""]) if n > 0 else ("aucun remplaçant autorisé à ce poste" if bool(_live().get("paused", false)) else "les changements se font match arrêté")]
 	elif not entrant_choisi.is_empty():
-		texte_aide = "%s prêt à entrer : clique le joueur à remplacer (cerclé de vert)" % nom_court(str(_reserve(entrant_choisi).get("name", "")))
+		texte_aide = "%s prêt à entrer : clique le joueur à remplacer" % nom_court(str(_reserve(entrant_choisi).get("name", "")))
 	var ligne_aide := _texte(texte_aide, 12, teinte_aide)
 	ligne_aide.name = "TeamStatus"
 	aide.add_child(ligne_aide)

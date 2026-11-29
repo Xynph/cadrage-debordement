@@ -3,7 +3,7 @@ extends RefCounted
 ## Pièces communes du banc des remplaçants : fenêtre Équipe (match_equipe_composition.gd) et banc de l'écran 2D.
 ## Fichier neutre : aucune dépendance vers un écran, aucune commande ; il lit un dictionnaire joueur du direct
 ## (`live.reserves[i]`, `live.lineup[i]` : `dispo`, `minutes`, `condition`, `injury`, `positionFamiliarityLevels`…).
-## API (toutes statiques, `k` = échelle de l'écran, 1.0 par défaut ; polices jamais sous 12 px ; rien d'interactif :
+## API (toutes statiques, `k` = échelle de l'écran, 1.0 par défaut ; polices jamais sous 13 px ; rien d'interactif :
 ## les pièces ignorent la souris, le clic revient à la tuile qui les porte) :
 ##  - etat_dispo(joueur, live) -> {id, mot, couleur, icone, peut_entrer, aide} : état typé (Prêt, Blessé, Choc, Carton,
 ##    Exclu, Déjà sorti) ; peut_entrer est faux si indisponible OU si `live.remplacementsRestants` vaut 0.
@@ -114,38 +114,68 @@ static func _icone(genre: String, couleur: Color, cote: int) -> Icone:
 	i.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return i
 
+static var _gras: FontVariation
+
+## DM Sans en 700 : plus lisible à 13 px que le condensé, qui paraît petit en bas de corps.
+static func _police_gras() -> Font:
+	if _gras == null:
+		_gras = FontVariation.new()
+		_gras.base_font = C.BODY
+		_gras.variation_opentype = {"wght": 700}
+	return _gras
+
+## Mot d'une pastille : jamais sous 13 px réels (plancher de la charte au corps de 1080p), et 12 px × k au-delà.
 static func _etiquette(texte: String, couleur: Color, k: float, poids: int = 700) -> Label:
 	var l := Label.new()
 	l.text = texte
-	l.add_theme_font_override("font", C.font(poids))
-	l.add_theme_font_size_override("font_size", maxi(12, roundi(12.0 * k)))
+	l.add_theme_font_override("font", _police_gras() if poids >= 700 else C.font(poids))
+	l.add_theme_font_size_override("font_size", maxi(13, roundi(12.0 * k)))
 	l.add_theme_color_override("font_color", couleur)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return l
 
+## Largeur réelle (px) de la plus large pilule « icône + mot » (état ou poste) : cellule de colonne alignée d'une ligne à l'autre.
+static func largeur_pilule(k: float = 1.0) -> int:
+	var police := _police_gras()
+	var taille := maxi(13, roundi(12.0 * k))
+	var plus_large := 0.0
+	for mot: String in ["Hors poste", "Déjà sorti", "Dépanne", "Au poste", "Blessé", "Carton", "Exclu", "Choc", "Prêt"]:
+		plus_large = maxf(plus_large, police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x)
+	return ceili(plus_large + roundi(12.0 * k) + 3.0 * k + 9.0 * k) + 2
+
+## Largeur réelle (px) de la jauge de fraîcheur et de ses minutes (« 88′ »).
+static func largeur_fraicheur(k: float = 1.0, largeur_jauge: float = 40.0) -> int:
+	var taille := maxi(13, roundi(12.0 * k))
+	return ceili(largeur_jauge * k + 3.0 * k + _police_gras().get_string_size("88′", HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x) + 2
+
 # --- Pastille de disponibilité ----------------------------------------------------------------------------------------
 
-## Pilule teintée (fond à 28 %) : icône + un mot. Méta : `etat`, `mot`, `peut_entrer`.
-static func pastille_dispo(joueur: Dictionary, live: Dictionary = {}, k: float = 1.0) -> Control:
-	var e := etat_dispo(joueur, live)
+## Pilule teintée (fond à 40 % de la couleur de l'état) : le texte y est clair, seule l'icône prend la couleur franche.
+static func _pilule(couleur: Color, k: float) -> PanelContainer:
 	var pilule := PanelContainer.new()
-	pilule.name = "BancDispo"
 	pilule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pilule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(e.couleur, 0.28)
+	style.bg_color = Color(couleur, 0.4)
 	style.set_corner_radius_all(Charte.RAYON_PILULE)
-	style.content_margin_left = 5.0 * k
-	style.content_margin_right = 7.0 * k
+	style.content_margin_left = 4.0 * k
+	style.content_margin_right = 5.0 * k
 	style.content_margin_top = 1.0 * k
 	style.content_margin_bottom = 1.0 * k
 	pilule.add_theme_stylebox_override("panel", style)
+	return pilule
+
+## Pilule teintée : icône + un mot. Méta : `etat`, `mot`, `peut_entrer`.
+static func pastille_dispo(joueur: Dictionary, live: Dictionary = {}, k: float = 1.0) -> Control:
+	var e := etat_dispo(joueur, live)
+	var pilule := _pilule(e.couleur, k)
+	pilule.name = "BancDispo"
 	var rangee := HBoxContainer.new()
-	rangee.add_theme_constant_override("separation", roundi(4.0 * k))
+	rangee.add_theme_constant_override("separation", roundi(3.0 * k))
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rangee.add_child(_icone(str(e.icone), e.couleur, roundi(12.0 * k)))
-	rangee.add_child(_etiquette(str(e.mot), e.couleur, k))
+	rangee.add_child(_etiquette(str(e.mot), Charte.IVOIRE, k))
 	pilule.add_child(rangee)
 	pilule.tooltip_text = str(e.aide)
 	pilule.set_meta("etat", str(e.id))
@@ -190,7 +220,7 @@ static func jauge_fraicheur(joueur: Dictionary, k: float = 1.0, largeur: float =
 static func minutes_jouees(joueur: Dictionary, k: float = 1.0) -> Label:
 	var minutes := int(_nombre(joueur.get("minutes"), 0.0))
 	if minutes <= 0: return null
-	var m := _etiquette("%d′" % minutes, Charte.IVOIRE_2, k, 600)
+	var m := _etiquette("%d′" % minutes, Charte.IVOIRE_2, k, 700)
 	m.name = "BancMinutes"
 	m.tooltip_text = "%d′ jouées" % minutes
 	m.set_meta("minutes", minutes)
@@ -201,7 +231,7 @@ static func fraicheur(joueur: Dictionary, k: float = 1.0, largeur_jauge: float =
 	var rangee := HBoxContainer.new()
 	rangee.name = "BancFraicheur"
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rangee.add_theme_constant_override("separation", roundi(4.0 * k))
+	rangee.add_theme_constant_override("separation", roundi(3.0 * k))
 	rangee.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var jauge := jauge_fraicheur(joueur, k, largeur_jauge * k)
 	rangee.add_child(jauge)
@@ -233,23 +263,30 @@ static func couleur_poste(niveau: int) -> Color:
 static func icone_poste(niveau: int) -> String:
 	return {"naturel": "ok", "depanne": "demi", "hors": "croix"}.get(classe_poste(niveau), "")
 
-## Marqueur de tuile : icône + mot (ou icône seule). Rien (Control vide) si la familiarité est inconnue.
+## Marqueur de tuile : pilule icône + mot (ou icône seule). Rien (Control vide) si la familiarité est inconnue.
 static func marqueur_poste(niveau: int, k: float = 1.0, avec_mot: bool = true) -> Control:
-	var rangee := HBoxContainer.new()
-	rangee.name = "BancAuPoste"
-	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rangee.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	rangee.add_theme_constant_override("separation", roundi(3.0 * k))
 	var classe := classe_poste(niveau)
-	rangee.set_meta("niveau", niveau)
-	rangee.set_meta("classe", classe)
-	rangee.set_meta("mot", mot_poste(niveau))
-	if classe.is_empty(): return rangee
-	var couleur := couleur_poste(niveau)
-	rangee.add_child(_icone(icone_poste(niveau), couleur, roundi(13.0 * k)))
-	if avec_mot: rangee.add_child(_etiquette(mot_poste(niveau), couleur, k))
-	rangee.tooltip_text = "%s : %s" % [mot_poste(niveau), Familiarite.mot(niveau)]
-	return rangee
+	var racine: Control
+	if classe.is_empty():
+		racine = HBoxContainer.new()
+		racine.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	else:
+		# Même pilule teintée que la disponibilité : texte clair, icône à la couleur franche (la couleur n'est jamais seule).
+		var couleur := couleur_poste(niveau)
+		racine = _pilule(couleur, k)
+		var rangee := HBoxContainer.new()
+		rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rangee.add_theme_constant_override("separation", roundi(3.0 * k))
+		rangee.add_child(_icone(icone_poste(niveau), couleur, roundi(13.0 * k)))
+		if avec_mot: rangee.add_child(_etiquette(mot_poste(niveau), Charte.IVOIRE, k))
+		racine.add_child(rangee)
+		racine.tooltip_text = "%s : %s" % [mot_poste(niveau), Familiarite.mot(niveau)]
+	racine.name = "BancAuPoste"
+	racine.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	racine.set_meta("niveau", niveau)
+	racine.set_meta("classe", classe)
+	racine.set_meta("mot", mot_poste(niveau))
+	return racine
 
 ## Même marqueur en pastille ronde sur fond sombre, à dessiner sur un médaillon du terrain.
 static func dessiner_marqueur(canvas: CanvasItem, centre: Vector2, rayon: float, niveau: int) -> void:

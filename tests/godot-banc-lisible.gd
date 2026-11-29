@@ -175,6 +175,10 @@ func executer() -> void:
 		var p := pastille(id)
 		verifier(p != null and etats[id][0] in textes(p) and str(p.get_meta("etat", "")) == etats[id][1], "pastille « %s » (%s)" % [etats[id][0], str(textes(p) if p != null else "absente")])
 		verifier(p != null and p.find_children("*", "Control", true, false).any(func(c: Control) -> bool: return c.get_script() != null and "genre" in c), "la pastille « %s » a une icône (la couleur n'est pas seule)" % etats[id][0])
+	for id: String in etats:
+		for lab: Label in pastille(id).find_children("*", "Label", true, false):
+			verifier(lab.get_theme_font_size("font_size") >= 13, "pastille « %s » : 13 px au moins (%d)" % [lab.text, lab.get_theme_font_size("font_size")])
+			verifier(lab.get_theme_color("font_color").get_luminance() > 0.6, "pastille « %s » : texte clair" % lab.text)
 	for id: String in [blesse, sorti, choc]:
 		var t := tuile(id)
 		verifier(t != null and t.disabled and t.modulate.a < 0.6 and bool(t.get_meta("indisponible", false)), "indisponible : estompé et non cliquable " + id)
@@ -205,36 +209,51 @@ func executer() -> void:
 	await poser(6)
 	var vus := {}
 	var complet_ok := true
+	var meilleur := 1 # le poste qui accepte le plus de remplaçants : la capture montre des tuiles nettes
+	var plus_nets := -1
 	for slot in 15:
 		fenetre.choisir_poste(slot)
 		await poser(2)
 		for id: String in ids:
 			var t := tuile(id)
 			var marque: Control = t.find_child("BancAuPoste", true, false) if t != null else null
+			# Un seul pictogramme par ligne : le marqueur de poste remplace « Prêt » ; l'indisponible garde son état, sans marqueur.
+			var pastille_t: Control = t.find_child("BancDispo", true, false) if t != null else null
+			if t != null and t.disabled:
+				verifier(marque == null and pastille_t != null, "indisponible %s : son état reste écrit, pas de marqueur de poste" % id)
+				continue
+			verifier(pastille_t == null and marque != null, "poste %d, disponible %s : le marqueur remplace « Prêt » (un seul pictogramme)" % [slot + 1, id])
 			if marque == null:
 				complet_ok = false
 				continue
+			for lab: Label in marque.find_children("*", "Label", true, false):
+				verifier(lab.get_theme_font_size("font_size") >= 13, "mot du marqueur « %s » : 13 px au moins (%d)" % [lab.text, lab.get_theme_font_size("font_size")])
+				verifier(lab.get_theme_color("font_color").get_luminance() > 0.6, "mot du marqueur « %s » : texte clair sur la pastille teintée" % lab.text)
 			var attendu := P.classe_poste(P.niveau_au_poste(fenetre._joueur_complet(fenetre._reserve(id)), slot + 1))
 			verifier(str(marque.get_meta("classe", "")) == attendu, "marqueur au poste %d de %s : %s (attendu %s)" % [slot + 1, id, str(marque.get_meta("classe", "")), attendu])
 			vus[attendu] = true
 			var mot: String = {"naturel": "Au poste", "depanne": "Dépanne", "hors": "Hors poste"}.get(attendu, "")
 			if not attendu.is_empty():
 				verifier(marque.find_children("*", "Control", true, false).any(func(c: Control) -> bool: return "genre" in c), "marqueur « %s » : icône" % mot)
-				if not t.disabled: verifier(mot in textes(marque), "marqueur « %s » : le mot double l'icône sur une tuile disponible" % mot)
+				verifier(mot in textes(marque), "marqueur « %s » : le mot double l'icône sur une tuile disponible" % mot)
+		var nets := ids.filter(func(id: String) -> bool: return bool(tuile(id).get_meta("eligible", false)) and not tuile(id).disabled).size()
+		if nets > plus_nets:
+			plus_nets = nets
+			meilleur = slot
 		fenetre.choisir_poste(slot) # le deuxième clic libère le poste
-	verifier(complet_ok, "poste choisi : un marqueur sur chaque tuile")
+	verifier(complet_ok, "poste choisi : un marqueur sur chaque tuile disponible")
 	rapport.marqueurs_vus = vus.keys()
 	verifier(vus.has("naturel") and vus.has("hors"), "les marqueurs « au poste » et « hors poste » existent sur le banc (%s)" % str(vus.keys()))
 	# Poste choisi (talonneur) puis capture avec les états.
-	fenetre.choisir_poste(1)
+	fenetre.choisir_poste(meilleur)
 	await poser(4)
-	await capturer("equipe-banc-etats-1920x1080")
+	await capturer("equipe-poste-1920")
 	await taille(2560, 1440)
 	fenetre.update_frame(modele_etats(5, 0))
-	await capturer("equipe-banc-etats-2560x1440")
+	await capturer("equipe-poste-2560")
 	await taille(1920, 1080)
 	fenetre.update_frame(modele_etats(5, 0))
-	fenetre.choisir_poste(1)
+	fenetre.choisir_poste(meilleur)
 	await poser(2)
 	# Entrant choisi : marqueur sur les médaillons cibles.
 	var entrant := ""
@@ -289,7 +308,19 @@ func executer() -> void:
 		await poser(4)
 		var statut: Label = fenetre.find_child("TeamStatus", true, false)
 		rapport.message = statut.text if statut != null else ""
+		var apres: String = statut.text.get_slice(" : ", 1) if statut != null and " : " in statut.text else (statut.text if statut != null else "")
+		verifier(not apres.is_empty() and apres.left(1) == apres.left(1).to_upper(), "le nom du remplaçant garde sa majuscule : « %s »" % rapport.message)
 		verifier(statut != null and "entre à la place de" in statut.text and " au poste de " in statut.text, "message du changement avec le poste : « %s »" % rapport.message)
+	# Changement mis en file au prochain arrêt de jeu : le message garde la majuscule du nom (pas « bLACKBURN »).
+	var sauve: Variant = app.model.get("meta", {})
+	app.model["meta"] = (sauve as Dictionary).merged({"fileArret": {"enAttente": true}}, true)
+	fenetre._succes = "BLACKBURN entre à la place de OLLERENSHAW au poste de talonneur."
+	fenetre._succes_nom = true
+	fenetre._attente = "substitute"
+	await poser(3)
+	var statut_file: Label = fenetre.find_child("TeamStatus", true, false)
+	verifier(statut_file != null and statut_file.text == "⧗ Au prochain arrêt de jeu : BLACKBURN entre à la place de OLLERENSHAW au poste de talonneur.", "message d'attente : le nom garde sa majuscule (%s)" % (statut_file.text if statut_file != null else "absent"))
+	app.model["meta"] = sauve
 	_fin()
 
 func _fin() -> void:

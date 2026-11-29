@@ -35,7 +35,7 @@ try {
   // Un remplaçant disponible n’est jamais entré (un sorti pour commotion ou blessure a, lui, ses minutes) : 0 minute.
   const banc0 = m.live.reserves.filter(p => p.dispo === 'dispo');
   assert.ok(banc0.length >= 1 && banc0.every(p => p.minutes === 0), 'le banc disponible n’a pas joué');
-  assert.ok(m.live.reserves.filter(p => p.dispo === 'hia' || p.dispo === 'sorti').every(p => p.minutes > 0), 'un remplaçant déjà sorti a ses minutes');
+  assert.ok(m.live.reserves.filter(p => ['hia', 'blesse', 'sorti'].includes(p.dispo)).every(p => p.minutes > 0), 'un remplaçant déjà sorti a ses minutes');
   // Rien d'autre que ces champs simples : pas de poids d'effet du moteur.
   assert.deepEqual(Object.keys(m.live.reserves[0]).filter(k => /effet|poids|fraicheur|impact/i.test(k)), [], 'aucun poids d’effet exposé');
 
@@ -45,6 +45,25 @@ try {
   m = jeu.call('snapshot');
   assert.equal(m.live.reserves.find(p => p.id === blesse.id).dispo, 'blesse', 'remplaçant blessé');
   J(`const l=S.live;S.clubs[l.pair[l.userSide]].players.find(p=>p.id==='${blesse.id}').injury=0;return 1`);
+
+  // Sorties sur incident, déclenchées par le VRAI moteur (blessure, saignement, choc à la tête) : « blesse » pour la
+  // blessure et le saignement, « hia » seulement pour le protocole commotion (évaluation ou signes évidents).
+  const sortie = (appel, slot) => {
+    const r = J(`const l=S.live,side=l.userSide,out=l.sheets[side].on[${slot}];const x=${appel};return {ok:!!x,out,minute:l.minute,incidents:(l.incidents||[]).length,hia:(l.hia||[]).length}`);
+    assert.ok(r.ok, 'le moteur accepte la sortie : ' + appel);
+    return r.out;
+  };
+  const dispoDe = id => { const s = jeu.call('snapshot').live; return (s.reserves.find(p => p && p.id === id) || {}).dispo; };
+  const incidents = "nativeSystems.domain('matchIncidents')", commotion = "nativeSystems.domain('clubSupport').commotion";
+  const idBlessure = sortie(`${incidents}.start(l,side,10,'blessure')`, 10);
+  assert.equal(dispoDe(idBlessure), 'blesse', 'sorti sur « Blessure : X doit quitter le terrain » : blessé, pas choc');
+  const idSang = sortie(`${incidents}.start(l,side,12,'saignement')`, 12);
+  assert.equal(dispoDe(idSang), 'blesse', 'sorti sur saignement : blessé, pas choc');
+  const idEvident = sortie(`${commotion}.startHia(l,side,6,true)`, 6);
+  assert.equal(dispoDe(idEvident), 'hia', 'sorti sur signes évidents de commotion : choc');
+  const idHia = sortie(`${commotion}.startHia(l,side,13,false)`, 13);
+  assert.equal(dispoDe(idHia), 'hia', 'sorti pour évaluation HIA : choc');
+  m = jeu.call('snapshot');
 
   // Un changement : l'entrant est sur le terrain, le sortant est « sorti », il reste un changement de moins.
   const avant = m.live.remplacementsRestants;

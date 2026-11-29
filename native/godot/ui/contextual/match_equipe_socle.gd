@@ -45,6 +45,8 @@ var _veut_reprise := false
 ## Commande envoyée depuis la fenêtre, en attente de la réponse du moteur, et message à montrer ensuite.
 var _attente := ""
 var _succes := ""
+## Le message commence par un nom d'équipe en majuscules : on n'en met jamais la 1re lettre en minuscule.
+var _succes_nom := false
 var _message := ""
 var _message_teinte := C.MUTED
 var _conseil_ecarte := ""
@@ -189,6 +191,7 @@ func remplacer(slot: int, in_id: String) -> void:
 		var classe := Pastilles.classe_poste(Pastilles.niveau_au_poste(_joueur_complet(entrant), slot + 1)) if not entrant.is_empty() else ""
 		var au_poste := (" au poste de %s" % poste if not poste.is_empty() else "") + (" (hors poste)" if classe == "hors" else " (dépanne)" if classe == "depanne" else "")
 		_succes = "%s entre à la place de %s%s." % [nom_court(str(entrant.get("name", "Le remplaçant"))), nom_court(str(sortant.get("name", "")) if sortant is Dictionary else "poste vacant"), au_poste]
+		_succes_nom = not entrant.is_empty()
 		_message = "Changement demandé…"
 		_message_teinte = C.MUTED
 	_cle = ""

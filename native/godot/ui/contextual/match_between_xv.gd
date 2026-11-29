@@ -519,33 +519,31 @@ func _remplir_banc(live: Dictionary) -> void:
 		visage.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		ligne.add_child(visage)
 		ligne.add_child(_nom_joueur(str(joueur.get("name", "")), str(joueur.get("id", ""))))
-		var poste := _cellule(poste_court(str(joueur.get("pos", ""))), 40, DOUX, 17)
+		var poste := _cellule(poste_court(str(joueur.get("pos", ""))), 28, DOUX, 17)
 		poste.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		ligne.add_child(poste)
 		# Un titulaire est désigné comme sortant : « au poste / dépanne / hors poste » de chaque remplaçant à sa place.
-		# Place comptée : avec ce marqueur (icône + mot), le « Prêt » d'un disponible ne garde que son icône (les mots
-		# partent avant les icônes) ; les noms, eux, restent entiers.
-		var marque_poste := ""
+		# Un seul pictogramme par ligne : ce marqueur REMPLACE « Prêt » d'un disponible ; les autres états (Blessé, Choc,
+		# Carton, Exclu, Déjà sorti) restent écrits, sans marqueur de poste.
 		var marque: Control = null
-		if not sortant.is_empty() and bool(etat.peut_entrer) and str(joueur.get("id", "")) != str(sortant.id):
+		var marque_poste := ""
+		if not sortant.is_empty() and str(etat.id) == "dispo" and bool(etat.peut_entrer) and str(joueur.get("id", "")) != str(sortant.id):
 			var niveau := Pastilles.niveau_au_poste(_joueur_banc_complet(joueur), int(sortant.numero))
 			marque = Pastilles.marqueur_poste(niveau, k, true)
 			if marque.get_child_count() > 0: marque_poste = Pastilles.mot_poste(niveau)
-		var dispo := Pastilles.pastille_dispo(joueur, live, k)
-		if not marque_poste.is_empty():
-			for mot: Node in dispo.find_children("*", "Label", true, false): mot.queue_free()
-			ligne.add_child(_cellule_banc(dispo, px(24)))
-			ligne.add_child(_cellule_banc(marque, px(96)))
-		else:
-			ligne.add_child(_cellule_banc(dispo, px(104)))
-		ligne.add_child(_cellule_banc(Pastilles.fraicheur(joueur, k, 32.0), px(66)))
+		var dispo: Control = Pastilles.pastille_dispo(joueur, live, k)
+		var piece: Control = marque if not marque_poste.is_empty() else dispo
+		for inutile: Control in [dispo, marque]:
+			if inutile != null and inutile != piece: inutile.free()
+		ligne.add_child(_cellule_banc(piece, Pastilles.largeur_pilule(k)))
+		ligne.add_child(_cellule_banc(Pastilles.fraicheur(joueur, k, 20.0), Pastilles.largeur_fraicheur(k, 20.0)))
 		# Indisponible (blessé, choc, carton, exclu, déjà sorti sans retour, plus aucun changement) : la ligne s'estompe,
 		# sauf la pastille qui dit pourquoi. Le clic ne change pas.
 		if not bool(etat.peut_entrer):
 			for cellule: Node in ligne.get_children():
-				if cellule is CanvasItem and cellule != dispo.get_parent(): (cellule as CanvasItem).modulate.a = 0.5
+				if cellule is CanvasItem and cellule != piece.get_parent(): (cellule as CanvasItem).modulate.a = 0.5
 			case.set_meta("indisponible", true)
-		case.tooltip_text = "%d · %s · %s\n%s%s\nClic : l'écran Équipe, pour le faire entrer." % [numero, str(joueur.get("pos", "")), str(joueur.get("name", "")), str(etat.aide), (" " + marque_poste + " au n° %d." % int(sortant.numero)) if not marque_poste.is_empty() else ""]
+		case.tooltip_text = "%d · %s · %s\n%s%s" % [numero, str(joueur.get("pos", "")), str(joueur.get("name", "")), str(etat.aide), (" " + marque_poste + " au n° %d." % int(sortant.numero)) if not marque_poste.is_empty() else ""]
 		case.set_meta("player_id", str(joueur.get("id", "")))
 		case.set_meta("etat_dispo", str(etat.id))
 		banc.add_child(case)

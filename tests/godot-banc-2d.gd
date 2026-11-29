@@ -54,7 +54,7 @@ func donnees() -> Array:
 	var reserves: Array = []
 	# Le 21 porte le nom le plus long du banc d'un vrai match (« Matthew BOOTHROYD ») : il doit se lire en entier.
 	for n in 8: reserves.append({"id": "r%d" % (n + 16), "name": "Matthew BOOTHROYD" if n == 5 else "Remplaçant Banc%d" % (n + 16), "pos": POSTES[n % 15]})
-	var live := {"teams": equipes, "events": [], "finished": false, "paused": false, "atBreak": true, "minute": 40, "lineup": lineup, "reserves": reserves, "remplacementsRestants": 8,
+	var live := {"teams": equipes, "events": [], "finished": false, "paused": false, "atBreak": true, "minute": 77, "lineup": lineup, "reserves": reserves, "remplacementsRestants": 8,
 		"pilotage": {"conseilChangement": {"outId": "p7", "inId": "r20"}}}
 	var tableau := [
 		{"cle": "possession", "label": "Possession", "valeurs": [54, 46], "unite": "%"},
@@ -101,6 +101,7 @@ func etats(live: Dictionary, restants: int, retours: int) -> void:
 	reserves[1]["minutes"] = 34
 	reserves[1]["condition"] = 61
 	reserves[2]["dispo"] = "hia"
+	reserves[2]["minutes"] = 25
 	reserves[3]["minutes"] = 12
 	reserves[3]["condition"] = 83
 
@@ -151,9 +152,22 @@ func run() -> void:
 			var l := ligne(ecran, n)
 			check(l != null, cadre + " : ligne du banc %d" % n)
 			if l == null: continue
+			# Un seul pictogramme par ligne : un disponible dont le poste du sortant est connu montre le marqueur de poste
+			# à la place de « Prêt » ; un indisponible garde sa pastille d'état (Blessé, Choc, Déjà sorti).
 			var pastille := l.find_child("BancDispo", true, false)
-			check(pastille != null and str(pastille.get_meta("etat", "")) == attendu[n][0] and str(pastille.get_meta("mot", "")) == attendu[n][1] and (attendu[n][0] == "dispo" or attendu[n][1] in textes(pastille)), cadre + " : pastille « %s » sur le %d (%s)" % [attendu[n][1], n, str(textes(pastille)) if pastille != null else "absente"])
-			check(pastille != null and pastille.find_children("*", "Control", true, false).any(func(c: Control) -> bool: return "genre" in c), cadre + " : icône sur la pastille du %d (la couleur n'est pas seule)" % n)
+			var marque_l := l.find_child("BancAuPoste", true, false)
+			var pictos := (1 if pastille != null else 0) + (1 if marque_l != null else 0)
+			check(pictos == 1, cadre + " : un seul pictogramme sur le %d (%d)" % [n, pictos])
+			var pilule: Control = pastille if pastille != null else marque_l
+			if attendu[n][0] == "dispo":
+				check(pastille == null and marque_l != null, cadre + " : le marqueur de poste remplace « Prêt » sur le %d" % n)
+			else:
+				check(pastille != null and str(pastille.get_meta("etat", "")) == attendu[n][0] and str(pastille.get_meta("mot", "")) == attendu[n][1] and attendu[n][1] in textes(pastille), cadre + " : pastille « %s » sur le %d (%s)" % [attendu[n][1], n, str(textes(pastille)) if pastille != null else "absente"])
+			check(pilule != null and pilule.find_children("*", "Control", true, false).any(func(c: Control) -> bool: return "genre" in c), cadre + " : icône sur la pilule du %d (la couleur n'est pas seule)" % n)
+			if pilule != null:
+				for mot: Label in pilule.find_children("*", "Label", true, false):
+					check(mot.get_theme_font_size("font_size") >= 13, cadre + " : mot « %s » du %d : 13 px au moins (%d)" % [mot.text, n, mot.get_theme_font_size("font_size")])
+					check(mot.get_theme_color("font_color").get_luminance() > 0.6, cadre + " : mot « %s » du %d : texte clair sur la pastille" % [mot.text, n])
 			check(l.find_child("BancFraicheurJauge", true, false) != null, cadre + " : jauge de fraîcheur sur le %d" % n)
 			check((visage_alpha(ecran, n) < 0.6) == not bool(attendu[n][2]), cadre + " : le %d est %s (alpha %.2f)" % [n, "net" if attendu[n][2] else "estompé", visage_alpha(ecran, n)])
 			# Clic inchangé : la fiche du joueur, indisponible compris.
@@ -171,7 +185,24 @@ func run() -> void:
 		for n in [16, 17, 18]: check(ligne(ecran, n).find_child("BancAuPoste", true, false) == null, cadre + " : pas de marqueur au poste sur l'indisponible %d" % n)
 		var confirmer: Array = ecran.zone_banc.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return "confirm" in b.text.to_lower() or "confirm" in b.name.to_lower())
 		check(confirmer.is_empty(), cadre + " : aucun bouton Confirmer sur le banc (%d)" % confirmer.size())
-		await capturer("match2d-banc-" + cadre)
+		# Les nouvelles cellules (pastilles, jauge, minutes) ne font pas monter la ligne : sa hauteur reste celle du visage.
+		for n in range(16, 24):
+			var rg := ligne(ecran, n).get_child(0) as Control
+			var visage_h := (ligne(ecran, n).find_child("MatchBetweenFace", true, false) as Control).get_combined_minimum_size().y
+			check(rg.get_combined_minimum_size().y <= visage_h + 0.5, cadre + " : la ligne %d ne dépasse pas la hauteur du visage (%.0f pour %.0f)" % [n, rg.get_combined_minimum_size().y, visage_h])
+		var lien21 := ligne(ecran, 21).find_child("MatchBetweenPlayerName_*", true, false) as Button
+		check(lien21 != null and lien21.text == "Matthew BOOTHROYD", cadre + " : le nom le plus long du banc se lit en entier avec les pastilles (%s)" % (lien21.text if lien21 != null else "absent"))
+		# Les huit lignes tiennent dans la carte du banc, la dernière comprise (minutes affichées partout où il y en a).
+		var defile_banc: Control = ecran._defile_banc
+		var dernier := ligne(ecran, 23).get_global_rect()
+		check(dernier.end.y <= defile_banc.get_global_rect().end.y + 1.0 and dernier.end.y <= root.size.y, cadre + " : la 8e ligne du banc n'est pas coupée (bas de ligne %.0f, bas du banc %.0f)" % [dernier.end.y, defile_banc.get_global_rect().end.y])
+		for n in range(16, 24):
+			var r := ligne(ecran, n).get_global_rect()
+			check(r.size.y >= 20.0 and r.position.y >= defile_banc.get_global_rect().position.y - 1.0, cadre + " : la ligne %d garde sa hauteur (%.0f)" % [n, r.size.y])
+			for lien: Node in ligne(ecran, n).find_children("MatchBetweenPlayerName_*", "Button", true, false):
+				var cadre_nom := (lien as Control).get_parent().get_parent() as Control
+				check((lien as Control).get_combined_minimum_size().x <= cadre_nom.size.x + 1.0, cadre + " : nom du %d entier (%.0f pour %.0f)" % [n, (lien as Control).get_combined_minimum_size().x, cadre_nom.size.x])
+		await capturer("match2d-" + cadre.get_slice("x", 0))
 
 		# --- Retour tactique possible : le déjà sorti redevient net ; plus aucun changement : tout est estompé ---
 		etats(d[1], 5, 2)

@@ -127,11 +127,12 @@ module.exports=function nativeModel(){
  const livePlayer=id=>{const p=own.players.find(x=>x.id===id);return p?{...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),id:p.id,name:p.name,pos:p.pos,condition:p.condition,injury:p.injury,rating:p.rating}:null;};
  // Banc lisible (écran Équipe / match 2D) : minutes jouées et disponibilité typée de chaque joueur du XV et du banc.
  // `minutes` : entier, sh.minutes[id] (0 si absent). `dispo`, par priorité : 'exclu' (carton rouge) > 'carton'
- // (exclusion temporaire en cours) > 'blesse' (injury>0) > 'hia' (évaluation commotion, hiaBlocked) > 'sorti' (déjà
+ // (exclusion temporaire en cours) > 'blesse' (injury>0, ou sorti sur incident de match : blessure ou saignement, l.incidents) > 'hia' (choc à la tête : évaluation ou sortie sur commotion, l.hia) > 'sorti' (déjà
  // entré dans le match et plus sur le terrain : un retour tactique reste possible tant que `retoursTactiquesRestants`
  // > 0, règles révisées) > 'dispo'. Aucun poids d'effet du moteur n'est exposé (jamais l'effet exact avant d'agir).
- const livePlayerMatch=(id,l,enJeu)=>{const b=livePlayer(id);if(!b)return b;const sh=l.sheets[l.userSide],side=l.userSide;
-  const dispo=sh.sentOff?.includes(id)?'exclu':sh.cards?.some(c=>c.id===id&&c.until>l.minute)?'carton':b.injury>0?'blesse':typeof hiaBlocked==='function'&&hiaBlocked(l,side,id)?'hia':!enJeu&&sh.used?.includes(id)?'sorti':'dispo';
+ const livePlayerMatch=(id,l,enJeu)=>{const b=livePlayer(id);if(!b)return b;const sh=l.sheets[l.userSide],side=l.userSide,tient=h=>h.side===side&&h.id===id&&(h.etat==='en_cours'||h.etat==='definitif'),
+   incidentBloque=Array.isArray(l.incidents)&&l.incidents.some(tient),hiaBloque=Array.isArray(l.hia)&&l.hia.some(tient);
+  const dispo=sh.sentOff?.includes(id)?'exclu':sh.cards?.some(c=>c.id===id&&c.until>l.minute)?'carton':b.injury>0||incidentBloque?'blesse':hiaBloque?'hia':!enJeu&&sh.used?.includes(id)?'sorti':'dispo';
   return {...b,minutes:Math.max(0,Math.floor(Number(sh.minutes?.[id])||0)),dispo};};
  // XV de la fenêtre Équipe : un pilier ou talonneur en exclusion temporaire garde son poste (pastille Carton), comme tout
  // joueur exclu ; le moteur (dist/frontrow.js) vide sa place et le range sur le banc jusqu'à la mêlée qui fait entrer un

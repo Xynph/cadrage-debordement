@@ -272,7 +272,7 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	tuile.custom_minimum_size = Vector2(0, px(68))
 	tuile.clip_contents = false # le contenu est à 8 px du bord ; rogner couperait l'ombre de la carte
 	# Un seul filet, à gauche (charte §3 : aucun cadre complet). Remplaçant choisi : fond sombre relevé, filet épais
-	# ivoire et coche ; autorisé : filet menthe (et « en vert sur le banc » écrit sous le terrain) ; conseillé par
+	# ivoire et coche ; autorisé : filet menthe ; conseillé par
 	# Gabi : filet ivoire (sa carte le nomme). Jamais d'or ni d'ivoire plein.
 	var bord := C.MINT if eligible and poste_choisi >= 0 else (C.IVORY if choisi or conseille else C.LINE)
 	var normal := Charte.ombrer_droit(_boite(C.SELECTED if choisi else C.PANEL, bord, Charte.RAYON_PETIT, 4 if choisi else 2, 8, true, "left")) # carte du banc : ombre de la charte
@@ -332,11 +332,14 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	if choisi: haut.add_child(_coche(14))
 	mots.add_child(haut)
 	mots.add_child(_coupe(_texte(str(joueur.get("pos", "")), 12, C.MUTED)))
-	# Disponibilité : pastille (icône + un mot), puis le marqueur au poste choisi (✓ au poste vert, ◐ dépanne orange,
-	# ✕ hors poste rouge ; le mot seulement si la tuile est disponible, sinon l'icône seule), puis les minutes jouées.
+	# Disponibilité : pastille (icône + un mot) ; poste choisi : le marqueur (✓ au poste vert, ◐ dépanne orange,
+	# ✕ hors poste rouge) prend sa place pour un disponible ; puis les minutes jouées.
 	var ligne_etat := _h(5)
-	ligne_etat.add_child(Pastilles.pastille_dispo(joueur, _live(), k))
-	if au_poste >= 0: ligne_etat.add_child(Pastilles.marqueur_poste(au_poste, k, not indisponible))
+	# Un seul pictogramme par ligne : le marqueur de poste REMPLACE « Prêt » (un disponible n'a rien d'autre à dire) ;
+	# les autres états (Blessé, Choc, Carton, Exclu, Déjà sorti) restent écrits et un indisponible n'a pas de marqueur.
+	var marque_au_poste := au_poste >= 0 and not indisponible
+	if not (marque_au_poste and str(dispo.id) == "dispo"): ligne_etat.add_child(Pastilles.pastille_dispo(joueur, _live(), k))
+	if marque_au_poste: ligne_etat.add_child(Pastilles.marqueur_poste(au_poste, k, str(dispo.id) == "dispo"))
 	var minutes := Pastilles.minutes_jouees(joueur, k)
 	if minutes != null: ligne_etat.add_child(minutes)
 	mots.add_child(ligne_etat)
