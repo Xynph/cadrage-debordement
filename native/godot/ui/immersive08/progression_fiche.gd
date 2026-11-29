@@ -258,7 +258,9 @@ class Courbe extends Control:
 			var mot := str(lettres[k]) if k < lettres.size() else ""
 			if not mot.is_empty():
 				var large := font.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, px_petit).x
-				draw_string(font, Vector2(points[k].x - large / 2.0, points[k].y - rayon - C.px(10)), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, px_petit, Charte.IVOIRE)
+				# Jamais sur les lettres de l'axe : l'étiquette du premier point part à droite du bord gauche du tracé.
+				var gauche_mot := maxf(points[k].x - large / 2.0, left + C.px(8))
+				draw_string(font, Vector2(gauche_mot, points[k].y - rayon - C.px(10)), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, px_petit, Charte.IVOIRE)
 			avant = vals[k]
 
 	func _draw() -> void:
