@@ -121,6 +121,7 @@ declare -A suite_limits=(
 # bloquante comme les autres (causes : tests/native-club-support-ui.cjs, en tête de fichier de préparation
 # tests/helpers/support-ui-prepare.cjs).
 informative_suites=()
+node -e "const w=require(process.argv[1]).godot.weights;for(const [f,v] of Object.entries(w))console.log(f+'\t'+Math.ceil(v))" "$PWD/ci/suite-weights.json" > "$work/poids-godot.tsv" 2>/dev/null || : > "$work/poids-godot.tsv"
 failures=0; informative_failures=0; executed=0; other_skips=0
 : > "$work/results.md"
 for test in "${suites[@]}"; do
@@ -128,6 +129,12 @@ for test in "${suites[@]}"; do
   echo "::group::$test"
   start=$SECONDS
   limit="${CD_GODOT_SUITE_LIMIT:-${suite_limits[$test]:-300}}s"
+  # Plancher : deux fois le poids mesuré (section godot de ci/suite-weights.json), comme run-shard-suites.sh (28/11) ;
+  # match-pelouse-vide coupée à 300 s le 29/11 pour un poids de 332 s.
+  if [[ -z "${CD_GODOT_SUITE_LIMIT:-}" ]]; then
+    poids="$(awk -F'\t' -v f="$test" '$1==f{print $2; exit}' "$work/poids-godot.tsv")"
+    (( ${poids:-0} * 2 > ${limit%s} )) && limit="$(( poids * 2 ))s"
+  fi
   log="$work/$(basename "$test").log"
   suite_tmp="$(cd_suite_tmp_new "$work")"
   export TMPDIR="$suite_tmp"

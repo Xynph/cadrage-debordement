@@ -155,7 +155,9 @@ func run() -> void:
 	var cible: Control = null
 	var apparue := false
 	var delai_ms := 0
-	var limite_survol := Time.get_ticks_msec() + 90000
+	# 180 s (au lieu de 90) : sur un runner chargé (29/11), Mon XV redessiné à chaque action libérait la tuile visée à
+	# chaque tentative pendant les 90 s ; même contrôle, plus de tentatives.
+	var limite_survol := Time.get_ticks_msec() + 180000
 	while not apparue and Time.get_ticks_msec() < limite_survol:
 		await until_en_jouant(func(): return vue_2d(surface()), 30000)
 		await reprendre_arret()
