@@ -271,10 +271,12 @@ func subpages() -> void:
 		var ouvert := await press(str(acces[0]))
 		check(ouvert, "Accès « %s » cliquable" % acces[0])
 		if not ouvert: continue
-		check(page_kind() == str(acces[1]), "« %s » ouvre la sous-page %s" % [acces[0], acces[1]])
+		# « Offres reçues » mène au flux des affaires : la liste, ou directement l'écran de l'offre quand il n'y en a qu'une.
+		var attendues: Array = ["affaires", "offre_recue"] if str(acces[1]) == "affaires" else [str(acces[1])]
+		check(page_kind() in attendues, "« %s » ouvre la sous-page %s" % [acces[0], acces[1]])
 		check(windows().is_empty(), "« %s » : aucune fenêtre ouverte" % acces[0])
 		# Les écrans de transfert (affaires, offre reçue) sont construits dans la page même ; les autres adoptent une ancienne vue (RecrutementAdopte).
-		var contenu := node("RecrutementSubpage_" + str(acces[1])) if str(acces[1]) in ["affaires", "offre_recue"] else node("RecrutementAdopte")
+		var contenu := node("RecrutementSubpage_" + page_kind()) if page_kind() in ["affaires", "offre_recue"] else node("RecrutementAdopte")
 		check(node("RecrutementSubpageTitle") != null and contenu != null and contenu.get_child_count() > 0, "« %s » : contenu dans la page" % acces[1])
 		# Le lien de retour est aussi la cible d'Échap (raccourcis_clavier.gd).
 		await back_to_list()

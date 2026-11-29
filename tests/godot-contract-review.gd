@@ -181,7 +181,7 @@ func clics_et_destinations() -> void:
 		await rouvrir_contrats()
 		if passage[0] == "ContractDelegationChip" and app.find_child("ContractDelegationChip", true, false) == null: continue  # pas de délégation hors mode Monde
 		if await cliquer(passage[0]): check(str(app.route) == passage[1], passage[2] + " (route : " + str(app.route) + ")")
-	check(str(app.management_ui.get("recrutement_page", {}).get("kind", "")) == "offres", "Les tuiles du marché ouvrent la page Offres reçues")
+	check(str(app.management_ui.get("recrutement_page", {}).get("kind", "")) in ["affaires", "offre_recue"], "Les tuiles du marché ouvrent le flux des offres reçues")
 	await rouvrir_contrats()
 	var temps := app.find_children("ContractPlaytime_*", "Button", true, false)
 	check(not temps.is_empty(), "Rôle et temps de jeu cliquables")
