@@ -17,7 +17,7 @@ const Charte = preload("res://ui/charte.gd")
 const Bilan = preload("res://ui/immersive08/avant_match_bilan.gd")
 const Notes = preload("res://ui/notes_match.gd")
 const Link = preload("res://ui/entity_link.gd")
-const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
+const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 
 const NOUS := R.VERT
@@ -145,7 +145,7 @@ static func _resultat(ctx: Dictionary) -> Array:
 ## Nom de joueur : lien vers sa fiche si elle existe, mini-fiche au survol pour nos joueurs.
 static func _nom_joueur(parent: Control, ctx: Dictionary, id: String, nom: String, zone: Rect2, taille: int, couleur: Color, cle: String) -> Control:
 	var n := Link.name_link(ctx.app, parent, zone, "player", id, nom, taille, couleur, cle)
-	if _a_nous(ctx, id) and n is Button: MiniFiche.lier(ctx.app, n, id, "squad")
+	if _a_nous(ctx, id) and n is Button: CarteSurvol.lier_info(ctx.app, n, id, "squad", Callable(), false)
 	return n
 
 static func _portrait(parent: Control, ctx: Dictionary, zone: Rect2, joueur: Dictionary, bord: Color) -> void:
