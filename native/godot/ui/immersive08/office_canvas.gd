@@ -37,7 +37,11 @@ static func build(app: Control) -> Control:
 	_fixture(fixture, app, main_w)
 	y += FIXTURE_H + GAP
 	var priorities_w := 900
-	_priorities(_titree(page, Rect2(0, y, priorities_w, ROW2_H), "TES TROIS PRIORITÉS", "OfficeDecisions"), app, priorities_w)
+	var priorites := _titree(page, Rect2(0, y, priorities_w, ROW2_H), "TES TROIS PRIORITÉS", "OfficeDecisions")
+	_priorities(priorites, app, priorities_w)
+	# Carnet de carrière (notes personnelles du manager) : même lien que « Classement complet → » et « Réception → »
+	# (demande de Léo, 29/11/2026 ; il n'était plus accessible depuis le Bureau dessiné).
+	_lien(priorites, priorities_w - 20, 14, "Mon carnet →", func(): preload("res://ui/coach_notes_view.gd").open(app, "career"), "OpenCoachNotebook", 20, true)
 	_group(_titree(page, Rect2(priorities_w + GAP, y, main_w - priorities_w - GAP, ROW2_H), "ÉTAT DU GROUPE", "OfficeGroup"), app, main_w - priorities_w - GAP)
 	var column := Rect2(main_w + GAP, TOP, GABI_WIDTH, FIXTURE_H + GAP + ROW2_H)
 	y += ROW2_H + GAP
