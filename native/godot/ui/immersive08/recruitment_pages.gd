@@ -376,7 +376,13 @@ static func _relais(app: Variant, kind: String, essai: int, fenetre_avant: Varia
 	# Réponse du moteur attendue (offre envoyée, rallonge demandée) : on laisse jusqu'à 6 s à la vue pour se rouvrir.
 	var attente: bool = bool(app.get("waiting")) or (essai < 4 and str(app.get("last_command")) == "transfer_budget_extension")
 	if kind == "negociation" and essai < 24 and attente:
-		app.get_tree().create_timer(.25).timeout.connect(func(): _relais(app, kind, essai + 1, fenetre_avant))
+		# Références faibles : la coque ou l'ancienne fenêtre peuvent être libérées pendant les 0,25 s (même erreur
+		# « Lambda capture … was freed » que la carte de changement du direct).
+		var app_ref: WeakRef = weakref(app)
+		var avant_ref: WeakRef = weakref(fenetre_avant) if fenetre_avant is Object else null
+		app.get_tree().create_timer(.25).timeout.connect(func():
+			var a: Variant = app_ref.get_ref()
+			if a is Control: _relais(a, kind, essai + 1, avant_ref.get_ref() if avant_ref != null else fenetre_avant))
 		return
 	# Contre-offre reçue : l'offre se rouvre avec la contre-offre en pastille (jamais un retour muet à la liste).
 	if kind == "negociation" and str(app.get("last_command")) == "recruit":

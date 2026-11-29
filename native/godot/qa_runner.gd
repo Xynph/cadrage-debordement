@@ -544,20 +544,35 @@ func _run() -> void:
 	for candidate in app.model.get("market",[]):
 		if not candidate.get("available",false):continue
 		app.SquadViews.contract(app,candidate,true)
+		await _settle()
 		await _capture("offre-contrat")
-		var d:ConfirmationDialog=null
-		for child in app.get_children():
-			if child is ConfirmationDialog and child.visible:d=child
-		_check(d!=null,"Contract offer is explicit before signature")
-		if d!=null:
-			var fields:Array=d.find_children("*","SpinBox",true,false)
+		# Offre au joueur : sous-page du Recrutement (recruitment_pages.gd) qui adopte la fenêtre commune, masquée ;
+		# un seul clic « Signer si accord » (règle du 23/11) après le rôle promis (tests/godot-contract-negotiation.gd).
+		var hote:Node=app.get_node_or_null("RecrutementHote")
+		var d:ConfirmationDialog=hote.get_meta("fenetre",null) if hote!=null and hote.get_meta("fenetre",null) is ConfirmationDialog else app.find_child("ContractOffer",true,false) as ConfirmationDialog
+		var page:Control=app.find_child("RecrutementSubpage_negociation",true,false) as Control
+		_check(d!=null and page!=null and page.is_visible_in_tree(),"Contract offer is explicit before signature")
+		if d!=null and page!=null:
+			for role in ["rotation","titulaire","espoir","appoint"]:
+				var carte:=page.find_child("NegoRole_"+role,true,false) as Button
+				if carte!=null and carte.is_visible_in_tree():
+					carte.pressed.emit();await _settle();break
+			var fields:Array=page.find_children("*","SpinBox",true,false)
 			if not fields.is_empty():fields[0].value=minf(100000,float(candidate.salary)*2)
-			_confirm()
-			await _wait()
-			_check(app.bridge.last_response_ok,"Native negotiation returns through UI")
-			var signed:bool=app.model.get("squad",[]).any(func(p):return p.id==candidate.id)
-			var response:Dictionary=app.model.meta.get("negotiation",{})
-			_check(signed== (response.get("status")=="signed"),"Only confirmed negotiation adds recruited player")
+			var valider:Button=null
+			var limite:=Time.get_ticks_msec()+1500
+			while Time.get_ticks_msec()<limite:
+				valider=page.find_child("RecrutementPageValider",true,false) as Button
+				if valider!=null and not valider.disabled:break
+				await get_tree().process_frame
+			_check(valider!=null and not valider.disabled,"Contract offer can be sent from the offer page")
+			if valider!=null and not valider.disabled:
+				valider.pressed.emit()
+				await _wait()
+				_check(app.bridge.last_response_ok,"Native negotiation returns through UI")
+				var signed:bool=app.model.get("squad",[]).any(func(p):return p.id==candidate.id)
+				var response:Dictionary=app.model.meta.get("negotiation",{})
+				_check(signed== (response.get("status")=="signed"),"Only confirmed negotiation adds recruited player")
 			_dismiss()
 		break
 	app._navigate("Composition")
@@ -636,7 +651,12 @@ func _run() -> void:
 		if not change.get("inIds",[]).is_empty():
 			var incoming:String=change.inIds[0]
 			await _ask("substitute",{"outId":change.outId,"inId":incoming})
-			_check(app.model.live.lineup.any(func(p):return p is Dictionary and p.get("id")==incoming),"Actual substitution reaches live lineup")
+			# Depuis la file d'arrêt (match-arrets.cjs) le changement entre au prochain arrêt de jeu : sur la feuille ou en attente.
+			var pilotage:Variant=app.model.live.get("pilotage")
+			var arrets:Variant=pilotage.get("arrets") if pilotage is Dictionary else null
+			var file:Array=arrets.get("file",[]) if arrets is Dictionary and arrets.get("file") is Array else []
+			var en_attente:=file.any(func(e):return e is Dictionary and str(e.get("inId",""))==incoming)
+			_check(en_attente or app.model.live.lineup.any(func(p):return p is Dictionary and p.get("id")==incoming),"Actual substitution reaches live lineup or the stoppage queue")
 			break
 	await _ask("delegate")
 	_check(app.model.live.finished,"Actual match finishes")
