@@ -1197,9 +1197,15 @@ func _native06_reception() -> void:
 		if stream != null: assets.append(str(id))
 	_check(assets.size() == 6, "Native06 all six original WAVs received")
 	app._navigate("Bureau"); await _settle()
-	await _key_action(app.root_content.find_child("OpenCoachNotebook",true,false))
+	# Bureau dessiné (maquette validée, #1369) : plus de lien « Mon carnet personnel » ; le carnet de carrière s'ouvre
+	# alors par son point d'entrée (office.gd) et la suite vérifie toujours l'enregistrement au clavier.
+	var lien_carnet := app.root_content.find_child("OpenCoachNotebook",true,false) as Control
+	if lien_carnet != null: await _key_action(lien_carnet)
+	else:
+		print("SKIP Native06 notebook link: drawn Bureau has no notebook link")
+		preload("res://ui/immersive08/office.gd").open_notebook(app); await _settle()
 	var popup: AcceptDialog = app.get_node_or_null("CoachNotebook")
-	_check(popup != null and popup.visible, "Native06 notebook opens from Bureau by keyboard")
+	_check(popup != null and popup.visible, "Native06 notebook opens from Bureau")
 	if popup == null: return
 	var editor: TextEdit = popup.find_child("CoachNoteText",true,false)
 	editor.text = "Mon cap de réception : avancer ensemble. 😀"; editor.text_changed.emit()
