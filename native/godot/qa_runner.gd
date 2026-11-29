@@ -1217,6 +1217,8 @@ func _native06_reception() -> void:
 	app.management_ui.profile_tab = 0
 	app._navigate("Effectif"); await _settle()
 	var full_profile := app.root_content.find_child("OpenPlayerFull",true,false) as Button
+	# Effectif dessiné : le nom du joueur ouvre sa fiche complète (décision de Léo du 19/11, tests/godot-immersive08.gd).
+	if full_profile == null: full_profile = app.root_content.find_child("SquadOpenPlayer_"+player_id.validate_node_name(),true,false) as Button
 	if full_profile != null:
 		await _key_action(full_profile)
 		await _settle()
