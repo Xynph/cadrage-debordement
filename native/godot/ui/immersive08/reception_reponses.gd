@@ -37,7 +37,8 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		var mail: Dictionary = message.club_mail
 		var ecran := str(mail.get("ecran",""))
 		var joueur := str(mail.get("joueur","")) if mail.get("joueur") is String else ""
-		D.button(card,_action_rect(0,top),ClubMail.caption(ecran),Callable(Canvas, "_open_related").bind(app, message, ClubMail.open_screen.bind(app, ecran, joueur)),not ClubMail.awaiting(app.model, mail),"arrow",false,app.accent,"InboxClubMailOpen")
+		var affaire := str(mail.get("affaireId","")) if mail.get("affaireId") is String else ""
+		D.button(card,_action_rect(0,top),ClubMail.caption(ecran, affaire),Callable(Canvas, "_open_related").bind(app, message, ClubMail.open_screen.bind(app, ecran, joueur, affaire)),not ClubMail.awaiting(app.model, mail),"arrow",false,app.accent,"InboxClubMailOpen")
 	elif message.get("calendar_notice", {}).get("status") == "pending":
 		var recalibrate := D.button(card,_action_rect(0,top),"Recaler la préparation",
 			_choose_calendar_preparation.bind(app,card,message.id,"recalibrate"),true,"calendar",false,app.accent,"InboxRecalibratePreparation")

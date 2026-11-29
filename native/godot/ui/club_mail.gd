@@ -14,7 +14,7 @@ const CATEGORY := {"infirmerie":"Médical", "commotion":"Médical", "tests":"Mé
 ## « fiche » sont des vues préparées (Effectif filtré, fiche d'un joueur).
 const ROUTES := ["Composition", "Effectif", "Classements", "Recrutement", "Préparation", "Vestiaire", "Presse", "Club", "Finances", "Formation", "Calendrier", "Réception", "Bureau"]
 ## « ventes » : Recrutement, offres reçues ouvertes (ui/player_sales_view.gd).
-const CAPTIONS := {"tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "fiche":"Fiche du joueur", "ventes":"Offres reçues"}
+const CAPTIONS := {"tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "fiche":"Fiche du joueur", "ventes":"Offres reçues", "affaire":"Affaire de transfert"}
 ## « prolongation » : un autre club approche un joueur en fin de contrat (calendrier-mutations.cjs) ; le lien ouvre sa
 ## fiche sur l'onglet Contrat pour lui proposer une prolongation.
 const PROLONGATION := "Proposer une prolongation"
@@ -69,7 +69,9 @@ static func messages(model: Dictionary) -> Array[Dictionary]:
 	return result
 
 ## Libellé du bouton vers l'écran concerné.
-static func caption(ecran: String) -> String:
+static func caption(ecran: String, affaire: String = "") -> String:
+	# Courrier d'une affaire de transfert (offre reçue, accord signé) : « Ouvrir l'offre » mène à l'écran de l'affaire.
+	if not affaire.is_empty() and ecran in ["ventes", "affaire"]: return "Ouvrir l’offre" if affaire.begins_with("v:") else "Ouvrir l’affaire"
 	if ecran == "prolongation": return PROLONGATION
 	return "Ouvrir · " + str(CAPTIONS.get(ecran, ecran if ecran in ROUTES else "Bureau"))
 
@@ -79,11 +81,20 @@ static func route_of(ecran: String) -> String:
 	if ecran == "Plan de jeu": return ecran
 	# Tests de reprise du médecin : sous-page de l'avant-match.
 	if ecran == "tests": return "Match"
-	if ecran == "fiche" or ecran == "ventes" or ecran == "prolongation": return "Recrutement"
+	if ecran == "fiche" or ecran == "ventes" or ecran == "prolongation" or ecran == "affaire": return "Recrutement"
 	return ecran if ecran in ROUTES else "Bureau"
 
 ## Prépare l'écran utile (filtres de l'effectif) et rend la route à ouvrir ; "" si une fiche de joueur a été ouverte.
-static func prepare(app: Control, ecran: String, joueur: String, deferred: bool) -> String:
+static func prepare(app: Control, ecran: String, joueur: String, deferred: bool, affaire: String = "") -> String:
+	# Courrier portant une affaire de transfert : l'écran de l'étape où elle en est (jamais la liste des ventes).
+	if not affaire.is_empty() and ecran in ["ventes", "affaire"]:
+		var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
+		var trouvee: Dictionary = Transfert.affaire(app, affaire)
+		if not trouvee.is_empty():
+			if deferred: Transfert.call_deferred("ouvrir_affaire", app, trouvee, {"kind": "affaires"})
+			else: Transfert.ouvrir_affaire(app, trouvee, {"kind": "affaires"})
+			return ""
+		if ecran == "affaire": return "Recrutement"
 	match ecran:
 		"infirmerie", "contrats":
 			var roster := U.defaults()
@@ -114,8 +125,8 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool)
 	return route_of(ecran)
 
 ## Bouton « Ouvrir » d'un mail ou réponse qui ouvre l'écran (« ouvrir » dans les données).
-static func open_screen(app: Control, ecran: String, joueur: String) -> void:
-	var target := prepare(app, ecran, joueur, false)
+static func open_screen(app: Control, ecran: String, joueur: String, affaire: String = "") -> void:
+	var target := prepare(app, ecran, joueur, false, affaire)
 	# La Presse ne s'ouvre que depuis un courrier (main._navigate) : le mail du club en est l'origine.
 	if target == "Presse" and not app.has_meta("press_mail_origin"): app.set_meta("press_mail_origin", "courrier-club")
 	# Tests de reprise : la sous-page de l'avant-match reste ouverte en changeant d'écran.
@@ -130,7 +141,7 @@ static func stop_route(app: Control, stop: Dictionary) -> String:
 		app._reset_reception(mail)
 		return "Réception"
 	if ecran.is_empty(): return ""
-	return prepare(app, ecran, str(stop.get("joueur", "")), true)
+	return prepare(app, ecran, str(stop.get("joueur", "")), true, str(stop.get("affaireId", "")) if stop.get("affaireId") is String else "")
 
 ## Réponse du manager (ou DELEGUER : Gabi répond) : commande du moteur envoyée dès le clic, sans confirmation
 ## (règle de Léo du 23/11/2026), affichée tout de suite et annulée si le moteur la refuse.

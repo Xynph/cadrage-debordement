@@ -148,6 +148,12 @@ func _redraw() -> void:
 			var garde := G.wrap("%s · clause %s" % [Copy.notice("interclub", str(person.get("garde", ""))), G.euros(person.clause)],13,G.ALERT)
 			garde.name = "InterclubClauseRequise"
 			card.add_child(garde)
+		# Chemin normal : l'écran « Faire une offre » (transfert_offre.gd). Le devis de cette fenêtre reste appelable (tests, code).
+		var nouvelle := G.button("FAIRE UNE OFFRE",func(): load("res://ui/immersive08/transfert_kit.gd").approcher(app, str(person.id)),true)
+		nouvelle.name = "InterclubTransfertOffre"
+		nouvelle.set_meta("player_id",str(person.id))
+		nouvelle.disabled = app.waiting or not person.get("available",false)
+		card.add_child(nouvelle)
 		var offer := G.button("PROPOSER L’ACCORD",func(): _offer(person))
 		offer.name = "InterclubOffer"
 		offer.set_meta("player_id",str(person.id))

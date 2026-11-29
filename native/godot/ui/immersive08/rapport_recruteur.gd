@@ -293,7 +293,7 @@ static func _transfert(app: Control, cadre: Control, r: Dictionary, x: float, y:
 	var id := str(p.get("id", ""))
 	var ouvert := bool(p.get("available", false))
 	var largeur := Pieces.pastille(cadre, x, y, "Transfert ouvert" if ouvert else "Transfert fermé", "check" if ouvert else "lock", "RapportRecruteurTransfert", str(p.get("reason", "")),
-		Pieces.VERT if ouvert else Pieces.ROUGE, Charte.PANNEAU_3, func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "negociation", {"player_id": id}))
+		Pieces.VERT if ouvert else Pieces.ROUGE, Charte.PANNEAU_3, func(): load("res://ui/immersive08/transfert_kit.gd").approcher(app, id))
 	var pret: Dictionary = p.get("loan", {}) if p.get("loan") is Dictionary else {}
 	if not pret.is_empty():
 		var possible := bool(pret.get("possible", false))
@@ -316,7 +316,7 @@ static func _connaissance(app: Control, cadre: Control, r: Dictionary, x: float,
 static func _tuiles(app: Control, cadre: Control, r: Dictionary, x: float, y: float, l: float, h: float, verticales: bool) -> void:
 	var p: Dictionary = r.piste
 	var id := str(p.get("id", ""))
-	var offre := func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "negociation", {"player_id": id})
+	var offre := func(): load("res://ui/immersive08/transfert_kit.gd").approcher(app, id)
 	var pas := Vector2(0, h + 12) if verticales else Vector2(l + 12, 0)
 	_tuile_lettre(cadre, Rect2(x, y, l, h), r.lettre_poste, "Note au poste", "RapportRecruteurNote", 56.0, "rating", func(): app.navigation_controller.open_entity({"kind": "market", "id": id}))
 	Pieces.tuile(cadre, Rect2(x + 2 * pas.x, y + 2 * pas.y, l, h), _compact(p.get("fee", p.get("price"))), "Indemnité", Pieces.ORANGE, "RapportRecruteurIndemnite", 38, "", "money", true, offre)

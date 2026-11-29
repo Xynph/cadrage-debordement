@@ -88,7 +88,7 @@ func _col(id: String) -> Dictionary:
 	return {}
 
 func _approcher(player: Dictionary) -> void:
-	Pages.ouvrir(app, "negociation", {"player_id": str(player.get("id", ""))})
+	load("res://ui/immersive08/transfert_kit.gd").approcher(app, str(player.get("id", "")))
 
 # --- Divers -----------------------------------------------------------------------------------------------------
 
