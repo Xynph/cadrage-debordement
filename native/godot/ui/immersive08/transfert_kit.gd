@@ -95,6 +95,19 @@ static func ouvrir_affaire(app: Control, a: Dictionary, retour: Dictionary = {})
 	if not retour.is_empty(): args["retour_page"] = retour
 	ouvrir(app, page_de(a), args)
 
+## « Offres reçues → » : le flux des affaires. Une seule vente ouverte : l'écran Offre reçue (V1) ; sinon la liste filtrée sur les ventes.
+## `sens` : "vente" ou "tous" (« Affaires en cours »), gardé comme filtre de la liste.
+static func ouvrir_liste(app: Control, sens: String = "vente") -> void:
+	var etat := cache(app)
+	etat["sens"] = sens
+	etat["etat"] = "tous"
+	if sens == "vente":
+		var ouvertes: Array = affaires(app).filter(func(a: Variant) -> bool: return a is Dictionary and vente(a) and str(a.get("statut", "")) in ["a_traiter", "en_attente", "reserve"])
+		if ouvertes.size() == 1:
+			ouvrir_affaire(app, ouvertes[0], {"kind": "affaires"})
+			return
+	ouvrir(app, "affaires")
+
 static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
 	oublier_devis(app)
 	load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, page, args)

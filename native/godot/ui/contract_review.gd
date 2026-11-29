@@ -85,7 +85,7 @@ func _agir_conseil(pid: String, id: String) -> void:
 		"prolonger":
 			if bool(player.get("renewal", {}).get("available", false)) and app._live().is_empty(): _open_quote(pid)
 			else: _open_profile(pid, "contract", action_id("ContractConseil", pid))
-		"vente", "vendre": Pages.ouvrir(app, "offres")
+		"vente", "vendre": load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente")
 		_: _open_profile(pid, "contract", action_id("ContractConseil", pid))
 
 ## Part de la masse salariale : barre bleue + pourcentage ; un clic ouvre Finances (salaires).

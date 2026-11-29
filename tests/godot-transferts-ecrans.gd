@@ -115,6 +115,7 @@ func run() -> void:
 	etape("contrat_rupture"); await contrat_rupture()
 	etape("contrat_et_accord"); await contrat_et_accord()
 	etape("liste_avec_affaire"); await liste_avec_affaire()
+	etape("offres_recues_lien"); await offres_recues_lien()
 	etape("vente_depuis_courrier"); await vente_depuis_courrier()
 	etape("fiche_vers_affaire"); await fiche_vers_affaire()
 	etape("vente_reception"); await vente_reception()
@@ -342,6 +343,39 @@ func liste_avec_affaire() -> void:
 	await press("Transfert_affaires_filtre_sens_tousLien")
 	check(node("Transfert_affaires_ligne_" + id) != null, "Filtre Tous : l'affaire revient")
 	shot("transferts-0-affaires")
+
+## « Offres reçues → » de l'entête du Recrutement (et le courrier « ventes » sans affaire) : le flux des affaires, jamais l'ancienne page.
+## Plusieurs ventes ouvertes : la liste filtrée sur les ventes ; une seule : l'écran Offre reçue (V1).
+func offres_recues_lien() -> void:
+	var ouvertes: Array = T.affaires(app).filter(func(a: Variant): return a is Dictionary and T.vente(a) and str(a.get("statut", "")) in ["a_traiter", "en_attente", "reserve"])
+	var attendue := "offre_recue" if ouvertes.size() == 1 else "affaires"
+	for depart: String in ["entete", "courrier"]:
+		Pages.fermer(app)
+		await settle(10)
+		if depart == "entete":
+			var lien := node("OpenPlayerSales") as Button
+			if lien == null and node("MarketShowAll") != null: await press("MarketShowAll")
+			lien = node("OpenPlayerSales") as Button
+			check(lien != null and lien.text.begins_with("Offres reçues"), "Entête du Recrutement : lien « Offres reçues → »")
+			if lien == null: continue
+			lien.pressed.emit()
+		else:
+			ClubMail.open_screen(app, "ventes", "")
+		await wait_engine()
+		await settle(10)
+		check(page_kind() == attendue and page_kind() != "offres" and node("RecrutementSubpage_offres") == null, "Offres reçues (%s) : %s, pas l'ancienne page (%s)" % [depart, attendue, page_kind()])
+		check(node("PlayerSales") == null or not node("PlayerSales").visible, "Offres reçues (%s) : aucune fenêtre" % depart)
+		if attendue == "affaires":
+			check(str(T.cache(app).get("sens", "")) == "vente", "Offres reçues (%s) : filtre Ventes actif" % depart)
+			var toutes: Array = app.root_content.find_children("Transfert_affaires_ligne_*", "Button", true, false)
+			check(toutes.size() >= mini(ouvertes.size(), 8), "Offres reçues (%s) : les ventes ouvertes sont listées (%d)" % [depart, toutes.size()])
+			check(toutes.all(func(b: Node): return str(b.get_meta("affaire", "")).begins_with("v:")), "Offres reçues (%s) : uniquement des ventes" % depart)
+			if depart == "entete": shot("transferts-0-offres-recues")
+		else:
+			check(node("Transfert_vente_accepter") != null, "Offres reçues (%s) : écran Offre reçue (V1)" % depart)
+	Pages.fermer(app)
+	await settle(6)
+	T.cache(app)["sens"] = "tous"
 
 ## Abandonner : l'affaire est abandonnée, retour à la liste.
 func abandon() -> void:

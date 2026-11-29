@@ -268,9 +268,9 @@ func _tabs() -> void:
 	var offres := (SalesView.sales(app.model).get("offers", []) as Array).size()
 	var expirant: int = (data.get("expiring", []) as Array).size()
 	var liens: Array = [["OpenScoutMission", "Lancer une mission →", func(): _staff(1), false]]
-	liens.append(["OpenPlayerSales", SalesView.caption(app.model) + " →", func(): Pages.ouvrir(app, "offres"), offres > 0])
+	liens.append(["OpenPlayerSales", SalesView.caption(app.model) + " →", func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente"), offres > 0])
 	var en_cours: int = (load("res://ui/immersive08/transfert_kit.gd").affaires(app) as Array).filter(func(a: Variant): return a is Dictionary and str(a.get("statut", "")) in ["a_traiter", "en_attente", "reserve"]).size()
-	liens.append(["OpenTransferAffairs", "Affaires en cours" + (" · %d" % en_cours if en_cours > 0 else "") + " →", func(): Pages.ouvrir(app, "affaires"), en_cours > 0])
+	liens.append(["OpenTransferAffairs", "Affaires en cours" + (" · %d" % en_cours if en_cours > 0 else "") + " →", func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "tous"), en_cours > 0])
 	if expirant > 0: liens.append(["OpenExpiringContracts", P.plural(expirant, "fin de contrat", "fins de contrat") + " →", func(): _fins_de_contrat(), false])
 	for lien: Array in liens:
 		var largeur_lien := Kit.largeur(str(lien[1]), 18) + 12

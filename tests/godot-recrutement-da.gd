@@ -267,13 +267,15 @@ func colors() -> void:
 
 ## Les accès longs sont des sous-pages : retour, Échap, jamais de fenêtre.
 func subpages() -> void:
-	for acces in [["OpenRegenScouting", "releve"], ["OpenInterclubMarket", "interclub"], ["OpenPlayerSales", "offres"], ["OpenScoutMission", "missions"]]:
+	for acces in [["OpenRegenScouting", "releve"], ["OpenInterclubMarket", "interclub"], ["OpenPlayerSales", "affaires"], ["OpenScoutMission", "missions"]]:
 		var ouvert := await press(str(acces[0]))
 		check(ouvert, "Accès « %s » cliquable" % acces[0])
 		if not ouvert: continue
 		check(page_kind() == str(acces[1]), "« %s » ouvre la sous-page %s" % [acces[0], acces[1]])
 		check(windows().is_empty(), "« %s » : aucune fenêtre ouverte" % acces[0])
-		check(node("RecrutementSubpageTitle") != null and node("RecrutementAdopte") != null and node("RecrutementAdopte").get_child_count() > 0, "« %s » : contenu dans la page" % acces[1])
+		# Les écrans de transfert (affaires, offre reçue) sont construits dans la page même ; les autres adoptent une ancienne vue (RecrutementAdopte).
+		var contenu := node("RecrutementSubpage_" + str(acces[1])) if str(acces[1]) in ["affaires", "offre_recue"] else node("RecrutementAdopte")
+		check(node("RecrutementSubpageTitle") != null and contenu != null and contenu.get_child_count() > 0, "« %s » : contenu dans la page" % acces[1])
 		# Le lien de retour est aussi la cible d'Échap (raccourcis_clavier.gd).
 		await back_to_list()
 

@@ -112,4 +112,4 @@ func _build() -> void:
 	# Courrier « offre_transfert » (Réception) : ouvre directement les offres reçues.
 	if app.has_meta("open_player_sales"):
 		app.remove_meta("open_player_sales")
-		(func(): Pages.ouvrir(app, "offres")).call_deferred()
+		(func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente")).call_deferred()

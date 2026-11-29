@@ -95,8 +95,17 @@ func executer() -> void:
 		if page != null: sans_chevauchement(page, ["OpenPlayerSales", "OpenRegenScouting", "OpenInterclubMarket", "MarketTab0", "RecruitmentTransferBudget"], "Recrutement")
 	await capturer("vente-recrutement.png")
 
-	# 2. Boîte des offres : période des mutations, offres, raisons écrites, vente en attente.
-	if acces != null: acces.pressed.emit()
+	# 2. Le lien « Offres reçues → » mène au flux des affaires (liste filtrée sur les ventes, ou l'écran Offre reçue s'il n'y en a qu'une) ;
+	# l'ancienne page des offres n'est plus un chemin normal : elle reste appelable, et ses contrôles sont rejoués dessus.
+	if acces != null:
+		acces.pressed.emit()
+		await poser(12)
+		var page_ouverte := str(app.management_ui.get("recrutement_page", {}).get("kind", ""))
+		verifier(page_ouverte in ["affaires", "offre_recue"] and noeud(app, "RecrutementSubpage_offres") == null, "« Offres reçues → » : flux des affaires (%s)" % page_ouverte)
+		load("res://ui/immersive08/recruitment_pages.gd").fermer(app)
+		await poser(6)
+	# 2 bis. Boîte des offres : période des mutations, offres, raisons écrites, vente en attente.
+	load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "offres")
 	await poser(12)
 	var boite := noeud(app, "PlayerSales") as AcceptDialog
 	verifier(boite != null and not boite.visible and noeud(app, "RecrutementSubpage_offres") != null, "« Offres reçues » : sous-page du Recrutement, aucune fenêtre")
@@ -233,7 +242,8 @@ func executer() -> void:
 	await poser(24)
 	verifier(app.route == "Recrutement", "le lien ouvre Recrutement (route %s)" % str(app.route))
 	var rouverte := noeud(app, "PlayerSales") as AcceptDialog
-	verifier(rouverte != null and not rouverte.visible and noeud(app, "RecrutementSubpage_offres") != null, "le lien ouvre la page des offres reçues")
+	var page_courrier := str(app.management_ui.get("recrutement_page", {}).get("kind", ""))
+	verifier((rouverte == null or not rouverte.visible) and page_courrier in ["affaires", "offre_recue"] and noeud(app, "RecrutementSubpage_offres") == null, "le lien ouvre le flux des affaires (%s)" % page_courrier)
 
 	print("VENTE ", JSON.stringify({"controles": controles, "failures": echecs, "offres": n_offres}))
 	app.closing = true
