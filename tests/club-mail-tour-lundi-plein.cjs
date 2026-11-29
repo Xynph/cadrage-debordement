@@ -12,7 +12,7 @@ const jour = iso => new Date(iso + 'T00:00:00Z').getUTCDay(); // 0 = dimanche
 const plus = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 
 test('Carrière Monde : lundi plein, le tour du championnat arrive quand même dans la semaine', { timeout: 600000 }, () => {
-  const jeu = M.ouvrir({ testVm: true, mandatoryPress: false });
+  const jeu = M.ouvrir({ testVm: true });
   try {
     let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
     const vm = jeu.bridge.vm;

@@ -371,7 +371,7 @@ static func open(app: Control, own: String, catalogue: Array, career: Dictionary
 		app.management_ui.erase(REQUESTED)
 		request_benchmark(app, true)))
 	body.add_child(G.wrap(machine_line(app), 12, G.MUTED))
-	body.add_child(G.wrap("Estimation mesurée sur cette machine pour une semaine jouée en déléguant le match, réunions et conférence comprises.", 11, G.MUTED))
+	body.add_child(G.wrap("Estimation mesurée sur cette machine pour une semaine jouée en déléguant le match et les réunions.", 11, G.MUTED))
 	dialog.confirmed.connect(func():
 		var final := ordered(chosen, all)
 		dialog.queue_free()

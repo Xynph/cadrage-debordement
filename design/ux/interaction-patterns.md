@@ -164,7 +164,7 @@ Table unique `raccourcis_clavier.TABLE` (pied de page, F1, paramètres la lisent
 
 | État | Rendu |
 |---|---|
-| Libellé | Le shell le crée « Continuer » ; `main.primary_text()` renvoie des variantes en capitales avec flèche (« RETOUR AU DIRECT → », « OUVRIR LA CONFÉRENCE DE PRESSE → », « SAISON SUIVANTE → », « RELANCER LE MOTEUR → »). Où le libellé est appliqué : non vérifié |
+| Libellé | Le shell le crée « Continuer » ; `main.primary_text()` renvoie des variantes en capitales avec flèche (« RETOUR AU DIRECT → », « SAISON SUIVANTE → » (« OUVRIR LA CONFÉRENCE DE PRESSE → » retiré le 29/11/2026), « RELANCER LE MOTEUR → »). Où le libellé est appliqué : non vérifié |
 | Désactivé | Style `disabled` standard ; Espace ne l'active pas |
 | En cours | Barre de progression `continue_progress` ; Échap l'arrête |
 | Match en direct (Bureau) | Le bouton se décale à gauche (`TOPBAR_MATCH_ACTION_LEFT`) |
@@ -188,7 +188,7 @@ Deux familles à ne pas confondre :
 | Pressé | Fond vert foncé / assombri |
 | Focus | Liseré or de 2 px, agrandi de 2 px pour le primaire |
 | Désactivé | Fond et liseré éteints, texte `FAINT` |
-| Chargement | **Aucun état propre** : `app.waiting` désactive les boutons concernés (réponses de courrier, conférences, bascules) |
+| Chargement | **Aucun état propre** : `app.waiting` désactive les boutons concernés (réponses de courrier, bascules) |
 
 **Comportement** : une commande moteur part au clic ; l'interface ne modifie pas l'état du jeu directement. Les boutons rendus inactifs par `app.waiting` n'expliquent pas pourquoi.
 
@@ -360,7 +360,7 @@ Choix défensifs, consignes individuelles (`TacticsDefenseChoices`, `IndividualI
 ### F1 · Info-bulle
 
 Infobulle native Godot partout (`tooltip_text`). Sert à trois usages mélangés :
-1. **raison d'un bouton désactivé** (candidats, réponses de courrier, conférences) ;
+1. **raison d'un bouton désactivé** (candidats, réponses de courrier) ;
 2. **détail** d'une donnée (colonne du tableau, cellule, jauge, pastille « Derby ») ;
 3. **raccourci** (« Précédent · Alt + gauche », « Jour suivant : … (Ctrl+J) »).
 
@@ -378,7 +378,7 @@ Infobulle native Godot partout (`tooltip_text`). Sert à trois usages mélangés
 
 ### F4 · Pied de page d'état
 
-Ligne unique sous le contenu : dernier retour du moteur (« Conférence tenue · Moral collectif : 75 → 87 / 100 »), erreurs en rouge (`ALERT`), état de sauvegarde ; à droite, raccourcis (voir N5) et le bouton de retour d'effet des décisions (`DecisionFeedbackButton`). Le texte se resserre (jusqu'à ~11 px) puis se coupe avec « … » (texte complet en infobulle).
+Ligne unique sous le contenu : dernier retour du moteur (par exemple « Moral collectif : 75 → 87 / 100 » ; l'ancien exemple « Conférence tenue » est retiré depuis le 29/11/2026), erreurs en rouge (`ALERT`), état de sauvegarde ; à droite, raccourcis (voir N5) et le bouton de retour d'effet des décisions (`DecisionFeedbackButton`). Le texte se resserre (jusqu'à ~11 px) puis se coupe avec « … » (texte complet en infobulle).
 
 **Incohérences** :
 - Le pied de page sert de **canal unique de confirmation** après une commande : pas de toast, donc facile à rater (bas d'écran, petite taille).

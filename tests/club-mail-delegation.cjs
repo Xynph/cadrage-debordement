@@ -26,7 +26,7 @@ test('Données : la délégation ne remplace aucune réponse propre (« deleguer
 
 test('Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe', { timeout: 600000 }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-delegation-'));
-  const jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false, journal: true, savePolicy: 'semaine' });
+  const jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, journal: true, savePolicy: 'semaine' });
   try {
     jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
     const vm = jeu.bridge.vm;

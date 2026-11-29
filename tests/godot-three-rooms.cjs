@@ -32,8 +32,7 @@ function prepareFixtures(temporary){
       if(scene.kind==='board'&&!scene.completed&&!fs.existsSync(path.join(directory,'board.json')))
         fs.writeFileSync(path.join(directory,'board.json'),good('export').meta.exportText);
       if(!scene.completed){
-        if(scene.kind==='press')model=good('press_conference',{context:model.clubLife.press.context,answers:model.clubLife.press.conference.questions.map(q=>({questionId:q.id,answerId:q.answers[0].id}))});
-        else if(scene.ackAllowed)model=good('club_meeting_ack',{meetingId:scene.id});
+        if(scene.ackAllowed)model=good('club_meeting_ack',{meetingId:scene.id});
         else if(scene.kind==='medical'){
           const row=model.clubLife.clubSupport.medical.players.find(row=>row.id===scene.playerId);
           assert.ok(row&&row.injury>0,'Initial medical meeting needs an actual actionable record');
@@ -69,7 +68,7 @@ function prepareFixtures(temporary){
 }
 
 for(const [name,script]of [
-  ['press','godot-press-room.gd'],['medical','godot-medical-room.gd'],
+  ['medical','godot-medical-room.gd'],
   ['board','godot-board-room.gd'],['flow','godot-three-rooms-flow.gd']
 ])test('Three contextual rooms: '+name,{
   skip:!godot&&'SDK Godot requis (CD_GODOT_EXECUTABLE)',timeout:name==='flow'?630000:120000

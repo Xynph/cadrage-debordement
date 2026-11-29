@@ -16,8 +16,8 @@ static func skip_talk(app: Control, tree: SceneTree, expected_phase: String, che
 # Call only at a declared setup/advance boundary, after assertions about the
 # meeting under test. The bundled QA helper uses the actual public worker API.
 static func settle_club_meetings(app: Control, tree: SceneTree, check: Callable, stop_before_kind: String = "") -> bool:
-	# Rendez-vous du club d'abord : tant que l'un d'eux attend (conférence de presse d'arrivée d'une carrière
-	# démarrée à la reprise du club), le moteur refuse aussi `reprise_decide` (recette native du 16/11/2026).
+	# Rendez-vous du club d'abord : tant que l'un d'eux attend (médical, direction), le moteur refuse aussi
+	# `reprise_decide` (recette native du 16/11/2026).
 	var Runner = preload("res://qa_runner.gd")
 	if not await Runner.settle_club_meetings(app, tree, check, stop_before_kind): return false
 	if app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene") is Dictionary: return true
@@ -88,9 +88,7 @@ static func _progression_command(app: Control, tree: SceneTree, check: Callable,
 	check.call(ok, "Réponse réelle du calendrier : " + command + " · " + str(app.last_error))
 	return ok
 
-# --- Calendrier de presse façon FM (décision du 18/11/2026) --------------------------------------------------------
-# Plus de conférence à la création de la carrière ni chaque lundi : la rentrée (« Arrivée au club » dans une première
-# saison) s'ouvre le lundi de la semaine du 1er match ; l'après-match s'ouvre dès la validation du résultat.
+# --- Calendrier : commandes à attente longue ------------------------------------------------------------------------
 
 # Commande publique avec une attente longue (l'avance « Continuer » peut simuler plusieurs semaines de préparation).
 static func command_wait(app: Control, tree: SceneTree, check: Callable, command: String, payload: Dictionary = {}, limit_ms: int = 300000) -> bool:
@@ -105,21 +103,8 @@ static func command_wait(app: Control, tree: SceneTree, check: Callable, command
 	check.call(ok, "Worker réel · " + command + " · " + str(app.last_error))
 	return ok
 
-# Avance avec « Continuer » (advance_until_event), décisions de la reprise et rendez-vous hors presse réglés, jusqu'à ce
-# qu'une conférence de presse soit ouverte (la rentrée, depuis la création de la carrière). La conférence reste à tenir.
-static func reach_press_conference(app: Control, tree: SceneTree, check: Callable, attempts: int = 40) -> bool:
-	for attempt in attempts:
-		if not await settle_club_meetings(app, tree, check, "press"): return false
-		if app.model.get("clubLife", {}).get("press", {}).get("conference", {}).get("available", false): return true
-		var cadence: Dictionary = app.model.get("meta", {}).get("calendarCadence", {})
-		if cadence.get("matchReady", false):
-			check.call(false, "Jour de match atteint sans conférence ouverte (" + str(app.model.get("meta", {}).get("calendarToday", "")) + ")")
-			return false
-		if not await command_wait(app, tree, check, "advance_until_event", {"fromDate": str(app.model.get("meta", {}).get("calendarToday", ""))}): return false
-	return false
-
-# Joue le prochain match du manager (délégué) jusqu'à la validation du résultat : l'après-match est alors ouvert
-# (clubLife.press.context.slot == "apres"). Les autres rendez-vous du club sont réglés en chemin.
+# Joue le prochain match du manager (délégué) jusqu'à la validation du résultat (plus de salle de presse : l'après-match
+# enchaîne directement). Les rendez-vous du club sont réglés en chemin.
 static func play_to_result(app: Control, tree: SceneTree, check: Callable) -> bool:
 	if not await prepare_match_day(app, tree, check): return false
 	if not await command_wait(app, tree, check, "auto_lineup"): return false

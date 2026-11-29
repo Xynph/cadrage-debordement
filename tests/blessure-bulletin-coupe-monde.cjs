@@ -14,7 +14,7 @@ const COUPES = ['champions', 'challenge'];
 
 test('Coupe d’Europe, carrière Monde : le bulletin nomme l’adversaire et l’origine est sur la blessure', { timeout: 900000 }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-blessure-coupe-'));
-  const jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false, journal: true, savePolicy: 'semaine' });
+  const jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, journal: true, savePolicy: 'semaine' });
   try {
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 0, start: 'veille' }));
     const vm = jeu.bridge.vm;
@@ -77,7 +77,7 @@ test('Coupe d’Europe, carrière Monde : le bulletin nomme l’adversaire et l�
 
 test('Entraînement, carrière Monde : l’origine est posée à la blessure, le bulletin n’a pas besoin du journal', { timeout: 300000 }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-blessure-entrainement-'));
-  const jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false, journal: true, savePolicy: 'semaine' });
+  const jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, journal: true, savePolicy: 'semaine' });
   try {
     jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 0, start: 'veille' }));
     const vm = jeu.bridge.vm;

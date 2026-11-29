@@ -51,7 +51,6 @@ func _initialize() -> void:
 	check(not progression.kickoff_allowed(meta), "Le résultat confirmé ferme le coup d’envoi.")
 	meta.calendarCadence = {"matchReady": false, "canAdvance": false}
 	check(progression.daily(meta, null, "Match").get("disabled") == true, "Une avance refusée par le moteur reste inactive.")
-	check(progression.press_required({"clubLife": {"press": {"conference": {"required": true}}}}), "Une obligation presse est détectée depuis la Réception.")
-	check(not progression.press_required({}), "Une ancienne projection reste lisible.")
-	if failures == 0: print("Parcours quotidien Godot · 25 contrôles réussis")
+	check(not progression.has_method("press_required"), "Plus d'obligation presse à détecter dans le parcours quotidien.")
+	if failures == 0: print("Parcours quotidien Godot · 24 contrôles réussis")
 	quit(failures)

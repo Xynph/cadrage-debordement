@@ -17,8 +17,6 @@ var systems_reception: Dictionary = {}
 var file_reception: Dictionary = {}
 var native06_reception: Dictionary = {}
 var world_reception: Dictionary = {}
-var press_choices: Array[Dictionary] = []
-var press_literals: Array[Dictionary] = []
 var journey := {"day_advances":0,"matches_started":0,"matches_finished":0,"weeks_closed":0,"meeting_commands":0,"interseason_reached":false,"season_two_reached":false}
 
 # Explicit test setup only: this never runs from the production bridge. The
@@ -33,24 +31,7 @@ static func settle_club_meetings(application: Control, tree: SceneTree, verify: 
 		var command := ""
 		var payload: Dictionary = {}
 		if not scene.get("completed", false):
-			if scene.get("kind") == "press":
-				var press: Dictionary = application.model.get("clubLife", {}).get("press", {})
-				var questions: Array = press.get("conference", {}).get("questions", [])
-				verify.call(press.get("conference", {}).get("available", false) and not questions.is_empty(), "Préparation de base : vraies questions de presse disponibles")
-				if questions.is_empty(): return false
-				var answers: Array = []
-				for question: Dictionary in questions:
-					var offered: Array = question.get("answers", []).duplicate()
-					if offered.is_empty(): verify.call(false, "Question réelle sans réponse autorisée"); return false
-					offered.sort_custom(func(a: Dictionary, b: Dictionary):
-						var left := _club_answer_impact(a)
-						var right := _club_answer_impact(b)
-						return str(a.id) < str(b.id) if left == right else left < right)
-					answers.append({"questionId":question.id,"answerId":offered[0].id})
-				command = "press_conference"
-				payload = {"context":press.context,"answers":answers}
-				if press.conference.get("invitationId") is String: payload.invitationId = press.conference.invitationId
-			elif scene.get("ackAllowed", false):
+			if scene.get("ackAllowed", false):
 				command = "club_meeting_ack"
 				payload = {"meetingId":scene.id}
 			else:
@@ -82,12 +63,6 @@ static func continue_match_phase(application: Control, tree: SceneTree, verify: 
 	verify.call(valid, "Phase réelle de causerie avant la préparation du direct : " + expected)
 	if not valid: return false
 	return await _club_meeting_command(application, tree, verify, "match_talk_continue", {"key":value.key,"phase":value.phase,"skip":true})
-
-static func _club_answer_impact(answer: Dictionary) -> float:
-	var cost := 0.0
-	for value: Variant in answer.get("effects", {}).values():
-		if (value is int or value is float) and is_finite(float(value)): cost += absf(float(value))
-	return cost
 
 static func _club_meeting_command(application: Control, tree: SceneTree, verify: Callable, command: String, payload: Dictionary) -> bool:
 	var accepted: bool = application._command(command, payload)
@@ -207,8 +182,6 @@ func _wait(limit_ms:int=120000) -> bool:
 	return not app.waiting and not app.model.is_empty()
 
 func _ask(command:String,payload:Dictionary={},allow_refusal:bool=false) -> bool:
-	if command in ["advance_day","begin_match","finish_round","next_season"] and not await _publish_press_invitation():
-		return false
 	app._command(command,payload)
 	await _wait()
 	var success:bool=app.bridge.last_response_ok
@@ -248,109 +221,8 @@ func _press_named(control_name: String, parent: Node = null) -> bool:
 	if available: button.pressed.emit()
 	return available
 
-func _open_press_mail(id: String) -> bool:
-	app._show_press_inbox()
-	await _settle()
-	_check(app.root_content.find_child("InboxOpenPressInvitation", true, false) == null, "Conference action requires opening its mail")
-	var mail: Button
-	for button: Button in app.root_content.find_children("*", "Button", true, false):
-		if button.get_meta("message_id", "") == id:
-			mail = button
-			break
-	_check(mail != null and mail.is_visible_in_tree() and not mail.disabled, "Visible persisted press mail: " + id)
-	if mail == null or not mail.is_visible_in_tree() or mail.disabled: return false
-	mail.pressed.emit()
-	await _settle()
-	if not _press_named("InboxOpenPressInvitation"): return false
-	await _settle()
-	return true
-
-func _publish_press_invitation(restore_route: bool = true, minimize_impact: bool = false) -> bool:
-	var conference: Dictionary = app.model.get("clubLife", {}).get("press", {}).get("conference", {})
-	if not conference.get("required", false): return true
-	var prior_route: String = app.route
-	if not await _open_press_mail(str(conference.invitationId)): return false
-	var director: Node = app.contextual_director
-	var immersive: bool = director.active() and director.kind == "press"
-	var scope: Node = director.view if immersive else app.root_content
-	var expected: Array[Dictionary] = []
-	var context: Dictionary = app.model.clubLife.press.context.duplicate(true)
-	for index: int in conference.questions.size():
-		# Salle de presse rapide : un clic sur une réponse affiche de lui-même la question suivante.
-		if immersive and index > 0: await _settle()
-		var question: Dictionary = conference.questions[index]
-		var chosen: Dictionary = {}
-		if minimize_impact:
-			var offered: Array = question.answers.duplicate()
-			offered.sort_custom(func(a: Dictionary, b: Dictionary):
-				var left := _club_answer_impact(a)
-				var right := _club_answer_impact(b)
-				return str(a.id) < str(b.id) if left == right else left < right)
-			if not offered.is_empty(): chosen = offered[0]
-		else:
-			for answer: Dictionary in question.answers:
-				if answer.id == "r4": chosen = answer
-		_check(not chosen.is_empty(), "The exact offered response is present before selection")
-		if chosen.is_empty(): return false
-		var journalist: Dictionary = question.journalist
-		expected.append({"id":question.id,"season":context.season,"week":context.week,"club":context.club,"answerId":chosen.id,"questionText":question.question,"answerText":chosen.text,"journalist":{"id":journalist.id,"name":journalist.name,"outlet":journalist.outlet}})
-		if not _press_named("PressAnswer_" + str(question.id) + "_" + str(chosen.id), scope): return false
-	# Salle de presse : la dernière réponse publie d'elle-même (aucun bouton Publier, choix de Léo du 23/11/2026).
-	if not immersive and not _press_named("PressSubmit", scope): return false
-	await _wait()
-	var success: bool = app.bridge.last_response_ok and not app.model.clubLife.press.conference.required
-	if success:
-		for selected: Dictionary in expected:
-			var archived := _find_literal(app.model.clubLife.press.history, selected)
-			_check(archived == selected, "Published question, response and journalist are archived verbatim")
-			press_choices.append(selected)
-	if success and immersive:
-		if not _press_named("PressReturn", scope): return false
-		await _wait()
-		success = app.bridge.last_response_ok
-	_check(success, "Publishing and leaving the conference releases the press appointment" + ("" if success else " · " + str(app.last_error) + " · ok=" + str(app.bridge.last_response_ok) + " requis=" + str(app.model.clubLife.press.conference.get("required")) + " scene=" + JSON.stringify(app.model.get("clubLife",{}).get("clubMeetings",{}).get("scene")) + " route=" + app.route + " immersif=" + str(immersive)))
-	if restore_route: app._navigate(prior_route)
-	return success
-
-static func _literal(row: Dictionary) -> Dictionary:
-	var projected := {}
-	for key: String in ["id","season","week","club","answerId","questionText","answerText","journalist"]:
-		projected[key] = row.get(key)
-	return projected
-
-static func _find_literal(history: Array, selected: Dictionary) -> Dictionary:
-	for row: Dictionary in history:
-		if row.get("id") == selected.id and row.get("season") == selected.season and row.get("week") == selected.week and row.get("club") == selected.club: return _literal(row)
-	return {}
-
 func _settle_required_meetings() -> bool:
-	# The integrated EXE receipt enters each mandatory press meeting through its
-	# real reception mail. The shared static fixture helper remains unchanged.
-	for count in 85:
-		if not await settle_club_meetings(app, get_tree(), _check, "press"): return false
-		var value: Variant = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
-		if not value is Dictionary: return true
-		if value.get("completed", false):
-			if not await _club_meeting_command(app, get_tree(), _check, "club_meeting_continue", {"meetingId":value.id}): return false
-		elif not await _publish_press_invitation(true, true): return false
-	_check(false, "Integrated mandatory press meetings finish within the bounded queue")
-	return false
-
-func _durable_press_literals() -> void:
-	var profile := str(app.model.get("meta",{}).get("dataDir","")).path_join("donnees.json")
-	var stored: Variant = JSON.parse_string(FileAccess.get_file_as_string(profile))
-	if not stored is Dictionary: _check(false, "Durable press profile exists"); return
-	var state: Variant = JSON.parse_string(stored.get("store",{}).get("bdt-v1",""))
-	if not state is Dictionary: _check(false, "Durable press career exists"); return
-	var history: Array = state.get("pressConference",{}).get("history",[])
-	for selected: Dictionary in press_choices:
-		var archived := _find_literal(history, selected)
-		# Older branches imported during QA can legitimately drop later exchanges.
-		# Every surviving exchange must retain the exact offered words.
-		if not archived.is_empty():
-			_check(archived == selected, "Durable selected press statement remains literal")
-			press_literals.append({"expected":selected,"archived":archived})
-	_check(press_literals.size() >= 2, "At least two selected literal statements survive in the final saved career")
+	return await settle_club_meetings(app, get_tree(), _check)
 
 func _keyboard_focus() -> void:
 	var buttons:Array=app.root_content.find_children("*","Button",true,false)
@@ -535,7 +407,7 @@ func _run() -> void:
 		await _capture("recherche-"+str(resolution.x))
 		for chapter: Dictionary in app.NAV_CHAPTERS:
 			for page: String in chapter.routes: pages.append(page)
-		_check(pages.size() == 21 and pages.has("Réception") and not pages.has("Presse"), "Every native career route is included, with press entered through its inbox mail")
+		_check(pages.size() == 21 and pages.has("Réception") and not pages.has("Presse"), "Every native career route is included, without press, opened from the menu")
 		for page in pages:
 			app._navigate(page)
 			await _capture(page.to_lower()+"-"+str(resolution.x))
@@ -612,7 +484,6 @@ func _run() -> void:
 	if session != null: _press_named("PreparationTrain_normal", session)
 	await _wait()
 	_check(app.model.meta.trained,"Training performed via real control")
-	if not await _publish_press_invitation(): await _finish(); return
 	if not await _reach_world_match_day(): await _finish(); return
 	var first_match_week: int = int(app.model.meta.week)
 	app._navigate("Match")
@@ -670,7 +541,6 @@ func _run() -> void:
 	await _settle_required_meetings()
 	if not await _reach_world_match_day(): await _finish(); return
 	await _coverage()
-	if not await _publish_press_invitation(): await _finish(); return
 	app._navigate("Match")
 	await _settle()
 	_check(not app.pause_button.disabled,"Second kickoff reenabled")
@@ -781,7 +651,6 @@ func _systems_reception() -> void:
 	for domain in domains:
 		_check(app.model.get("clubLife",{}).has(domain), "Bundled engine projects native domain: " + domain)
 	var press: Dictionary = app.model.clubLife.press
-	var five_tones: bool = press.conference.available
 	# Annuaire de presse du club (presse locale, PR #705) : un club français de l'Élite garde exactement ses
 	# trente journalistes français et reçoit en plus la presse européenne des coupes d'Europe (rotation).
 	var national_press: Array = press.people.filter(func(j: Dictionary): return str(j.get("region", "")) == "fr" and not j.has("leagues"))
@@ -790,27 +659,6 @@ func _systems_reception() -> void:
 	_check(national_press.size() == 30 and european_only and press.people.size() == national_press.size() + league_press.size(), "Bundled press retains all thirty journalists")
 	if national_press.size() != 30 or not european_only or press.people.size() != national_press.size() + league_press.size():
 		printerr("QA press directory: national=", national_press.size(), " league=", league_press.size(), " total=", press.people.size())
-	# Rentrée façon FM (#928) : la conférence arrive la semaine du 1er match officiel, pas au changement de saison.
-	# Comme le joueur : avant-saison, rendez-vous du club (point médical…), puis un jour à la fois ; arrêt dès
-	# que la conférence de rentrée est proposée, avant que l'avance suivante ne la publie.
-	if not press.conference.available and await _advance_preseason():
-		press = app.model.clubLife.press
-		for day in range(120):
-			if press.conference.available or not await _settle_required_meetings(): break
-			press = app.model.clubLife.press
-			if press.conference.available or app.model.meta.get("calendarCadence", {}).get("matchReady", false): break
-			if not await _advance_world_day(): break
-			press = app.model.clubLife.press
-	five_tones = press.conference.available
-	if press.conference.available:
-		for question: Dictionary in press.conference.questions:
-			five_tones = five_tones and question.answers.size() == 5 and question.answers.any(func(a: Dictionary): return str(a.id) == "r4" and str(a.toneLabel) == "Humour")
-			_check(question.answers.size() == 5, "Every executable conference question offers five tones")
-			_check(question.answers.any(func(a: Dictionary): return str(a.id) == "r4" and str(a.toneLabel) == "Humour"), "The fifth response is the actual Humour tone")
-		await _publish_press_invitation(false)
-		_check(app.model.clubLife.press.lastOutcome != null, "Bundled conference persists its actual outcome")
-	else:
-		_check(false, "S2 reception has a real conference available")
 	await _settle_required_meetings()
 	await _native06_reception()
 	var professional_ids: Array = app.model.squad.map(func(p: Dictionary): return str(p.id))
@@ -833,10 +681,11 @@ func _systems_reception() -> void:
 		_check(activation.is_empty() and not app.model.clubLife.academyPathways.get("active", false), "Monde Centre keeps Espoirs pathways closed without an activation button")
 	_check(app.model.squad.map(func(p: Dictionary): return str(p.id)) == professional_ids, "Academy activation preserves the professional roster")
 	await _capture("centre-parcours-s2")
-	if not await _open_press_mail(str(app.model.clubLife.press.lastOutcome.invitationId)): return
+	app._navigate("Presse")
+	await _settle()
 	var press_tabs: TabContainer = app.root_content.find_child("PressTabs",true,false)
-	_check(press_tabs != null and press_tabs.get_tab_count() == 4, "Exported press exposes Journal, Conference, History and Relations")
-	if press_tabs != null: press_tabs.current_tab = 3
+	_check(press_tabs != null and press_tabs.get_tab_count() >= 3, "Exported press exposes Journal, History and Relations")
+	if press_tabs != null: press_tabs.current_tab = press_tabs.get_tab_count() - 1
 	await _capture("presse-relations-s2")
 	var support: Dictionary = app.model.clubLife.clubSupport
 	await _ask("staff_meeting", {"context":support.context,"plan":"cohesion"})
@@ -880,7 +729,7 @@ func _systems_reception() -> void:
 	var private_after: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(profile_path))
 	_check(private_after.seed == private_before.seed, "Executable import preserves the actual private RNG cursor")
 	_check(app.user_preferences.data.camera == "action" and app.user_preferences.data.volume == 40, "Career import preserves the independent local preferences")
-	systems_reception = {"passed":failures.size() == initial_failures,"domains":domains,"academy_active":app.model.clubLife.academyPathways.active,"press_five_tones":five_tones,"staff_decision":app.model.clubLife.clubSupport.meeting.lastDecision != null,"board_priority":app.model.clubLife.clubStrategy.board.priority,"atomic_preferences":app.user_preferences.data.camera == "action" and app.user_preferences.data.volume == 40,"exact_import":exact_import,"rng_preserved":private_after.seed == private_before.seed}
+	systems_reception = {"passed":failures.size() == initial_failures,"domains":domains,"academy_active":app.model.clubLife.academyPathways.active,"staff_decision":app.model.clubLife.clubSupport.meeting.lastDecision != null,"board_priority":app.model.clubLife.clubStrategy.board.priority,"atomic_preferences":app.user_preferences.data.camera == "action" and app.user_preferences.data.volume == 40,"exact_import":exact_import,"rng_preserved":private_after.seed == private_before.seed}
 
 func _advance_world_day() -> bool:
 	var today: String = app.model.meta.get("calendarToday", "")
@@ -1121,7 +970,6 @@ func _pacific_reception() -> void:
 	world_reception = {"passed":failures.is_empty(),"edition":"world-pacific","pack":counts,"pack_complete_requested":complete,"competitions_played":["srp"],"season_export_bytes":final_size,"second_season":int(app.model.meta.season)}
 
 func _finish() -> void:
-	if not press_choices.is_empty(): _durable_press_literals()
 	app.closing = true
 	app.timer.stop()
 	var voice_player_present := false
@@ -1148,7 +996,6 @@ func _finish() -> void:
 	result.native06 = native06_reception
 	result.world = world_reception
 	result.journey = journey
-	result.press_literals = press_literals
 	if not captures.is_empty():
 		var file:=FileAccess.open(captures.path_join("report.json"),FileAccess.WRITE)
 		if file!=null:file.store_string(JSON.stringify(result,"\t"));file.close()

@@ -86,7 +86,7 @@ const { playNextMatch } = require('./helpers/monde-matchs.cjs');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-conseil-jeu-'));
 let b, seq = 0;
 const call = (command, payload = {}) => { const r = b.handle({ id: ++seq, command, payload }); assert.equal(r.ok, true, command + ' : ' + r.error); return r.model; };
-const options = { dailyCalendar: false, mandatoryPress: false, internationalCareer: false };
+const options = { dailyCalendar: false, internationalCareer: false };
 try {
   b = createBridge({ dataDir: root, seed: 31, now: 1700000000000, ...options });
   // 3. Entrées dans les 22 m : une par passage, rien tant que le camp y reste ; l'autre camp compte les siennes.

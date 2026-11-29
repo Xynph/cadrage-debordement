@@ -5,8 +5,8 @@
 // même jour). Les rendez-vous sont réglés au plus neutre ; les décisions de préparation sont prises (« équilibré »).
 //
 //   node scripts/mesure-arrets-preparation.cjs [club …]      (défaut : 0 Top 14, 88 Nationale, 102 Champ Rugby)
-//   --journees N : après le 1er match, continue jusqu'à N matchs officiels du club (match délégué, résultat confirmé,
-//                  conférence d'après-match répondue = arrêt 'presse-apres-match'). Défaut 0 : s'arrête au 1er match.
+//   --journees N : après le 1er match, continue jusqu'à N matchs officiels du club (match délégué, résultat confirmé).
+//                  Plus de conférence de presse depuis le 29/11/2026 : la colonne « presse » doit rester à 0. Défaut 0 : s'arrête au 1er match.
 //   --json : sortie JSON seule (pour comparer avant / après).
 // « même jour » : arrêts supplémentaires d'une date déjà arrêtée (appui sur Continuer sans avancer), matchs exclus.
 const Monde = require('../tests/helpers/carriere-monde.cjs');
@@ -36,24 +36,9 @@ function mesurer(club) {
       if (a.stop.kind === 'match') {
         if (presseAvant1erMatch === null) presseAvant1erMatch = arrets.filter(estPresse).length;
         if (++matchs >= Math.max(JOURNEES, 1) || JOURNEES <= 0) break;
-        // Joue le match du manager (délégué, résultat confirmé), puis répond à la conférence d'après-match si elle attend.
+        // Joue le match du manager (délégué, résultat confirmé), (plus de conférence d'après-match).
         try { model = Monde.jouerLeMatch(jeu, model); } catch (e) { arrets.push({ date: model.meta.calendarToday, kind: 'refus', detail: 'match : ' + e.message }); break; }
-        const conf = model.clubLife?.press?.conference;
-        if (conf?.available && conf.questions?.length) {
-          const rp = jeu.brut('press_conference', { context: model.clubLife.press.context, answers: conf.questions.map(q => ({ questionId: q.id, answerId: q.answers[0].id })), ...(typeof conf.invitationId === 'string' ? { invitationId: conf.invitationId } : {}) });
-          if (!rp.ok) { arrets.push({ date: model.meta.calendarToday, kind: 'refus', detail: rp.error }); break; }
-          model = rp.model;
-          arrets.push({ date: model.meta.calendarToday, kind: 'presse-apres-match', type: null, detail: 'Conférence d\'après-match répondue' });
-        }
         continue;
-      }
-      // Conférence obligatoire hors rendez-vous : le manager y répond (première réponse), comme à l'après-match.
-      if (a.stop.kind === 'conference') {
-        const conf = model.clubLife?.press?.conference;
-        if (conf?.available && conf.questions?.length) {
-          const rp = jeu.brut('press_conference', { context: model.clubLife.press.context, answers: conf.questions.map(q => ({ questionId: q.id, answerId: q.answers[0].id })), ...(typeof conf.invitationId === 'string' ? { invitationId: conf.invitationId } : {}) });
-          if (rp.ok) model = rp.model;
-        }
       }
       // Demande d'entretien d'un joueur : réponse la plus neutre, comme un joueur pressé.
       if (a.stop.kind === 'conversation') model = repondreEntretien(jeu, model);

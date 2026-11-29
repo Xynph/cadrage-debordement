@@ -14,18 +14,18 @@ fs.copyFileSync(path.join(__dirname, 'helpers/contextual_flow.gd'), path.join(pr
 const manifest={};for(const base of ['','ui','guide','audio','intro','steam','legal','helpers'])for(const name of fs.readdirSync(path.join(project,base))){const p=path.join(project,base,name);if(fs.statSync(p).isFile()&&/\.(gd|godot|tscn|json)$/.test(name))manifest[path.join(base,name)]=crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');}fs.writeFileSync(path.join(dir,'source-manifest.json'),JSON.stringify(manifest,null,2));
 for(const name of ['art','assets','fonts','branding','shaders','.godot'])fs.symlinkSync(path.join(source,name),path.join(project,name),'junction');
 fs.symlinkSync(path.resolve(source,'../engine'),path.join(dir,'engine'),'junction');
-// Carrière Monde (seul mode de jeu) créée par le vrai worker avec les options du jeu (calendrier quotidien, presse
-// obligatoire, carrière internationale), arrêtée le jour où la conférence de présentation attend le manager
-// (rendez-vous du club) : le courrier « À faire » mène à cette conférence, comme dans la partie.
+// Carrière Monde (seul mode de jeu) créée par le vrai worker avec les options du jeu (calendrier quotidien, carrière
+// internationale), avancée de quelques jours de préparation (rendez-vous du club réglés par l'aide publique) : plus
+// de conférence de presse à attendre (29/11/2026).
 {
   const {createBridge}=require('../native/engine/worker.cjs'),{settleClubMeetings}=require('./helpers/club-meetings.cjs');
   const dataDir=fs.mkdtempSync(path.join(dir,'carriere-'));
-  const bridge=createBridge({dataDir,seed:7,now:1700000000000,dailyCalendar:true,mandatoryPress:true,internationalCareer:true});
+  const bridge=createBridge({dataDir,seed:7,now:1700000000000,dailyCalendar:true,internationalCareer:true});
   let id=0;const call=(command,payload={})=>{const r=bridge.handle({id:++id,command,payload});assert.equal(r.ok,true,command+' : '+r.error);return r.model;};
-  const pending=model=>(model.clubLife?.press?.invitations||[]).some(invitation=>invitation.status==='pending');
   let model=call('new_career',{mode:'world-champ',club:0});
-  for(let day=0;day<150&&!pending(model);day++){model=settleClubMeetings(model,call);model=call('advance_day',{fromDate:model.meta.calendarToday});}
-  assert.ok(pending(model)&&model.clubLife?.clubMeetings?.scene?.kind==='press'&&!model.live,'Carrière Monde : la conférence de présentation attend le manager');
+  for(let day=0;day<14&&!model.meta?.calendarCadence?.matchReady;day++){model=settleClubMeetings(model,call);model=call('advance_day',{fromDate:model.meta.calendarToday});}
+  model=settleClubMeetings(model,call);
+  assert.ok(!model.live&&!model.clubLife?.clubMeetings?.scene&&!model.meta?.calendarCadence?.matchReady,'Carrière Monde : quelques jours de préparation, sans match ni rendez-vous en attente');
   fs.writeFileSync(path.join(dir,'career.json'),call('export').meta.exportText);
   bridge.close?.();fs.rmSync(dataDir,{recursive:true,force:true});
 }
