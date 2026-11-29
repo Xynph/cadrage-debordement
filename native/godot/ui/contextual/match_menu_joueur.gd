@@ -743,7 +743,7 @@ static func carte_changement(zone: Control, sortant: Dictionary, entrant: Dictio
 	var duree := float(OS.get_environment("CD_CARTE_CHANGEMENT_S")) if OS.get_environment("CD_CARTE_CHANGEMENT_S").is_valid_float() else 6.0
 	# Référence faible : si la vue est redessinée avant la fin du minuteur, le calque est déjà libéré, et une capture
 	# directe ferait lever « Lambda capture at index 0 was freed » (recette de l'EXE, 29/11/2026).
-	var calque_ref := weakref(calque)
+	var calque_ref: WeakRef = weakref(calque)
 	zone.get_tree().create_timer(duree, true, false, true).timeout.connect(func():
 		var c: Variant = calque_ref.get_ref()
 		if c is Node: (c as Node).queue_free())

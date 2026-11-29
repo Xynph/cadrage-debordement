@@ -378,7 +378,7 @@ static func _relais(app: Variant, kind: String, essai: int, fenetre_avant: Varia
 	if kind == "negociation" and essai < 24 and attente:
 		# Références faibles : la coque ou l'ancienne fenêtre peuvent être libérées pendant les 0,25 s (même erreur
 		# « Lambda capture … was freed » que la carte de changement du direct).
-		var app_ref := weakref(app)
+		var app_ref: WeakRef = weakref(app)
 		var avant_ref: WeakRef = weakref(fenetre_avant) if fenetre_avant is Object else null
 		app.get_tree().create_timer(.25).timeout.connect(func():
 			var a: Variant = app_ref.get_ref()
