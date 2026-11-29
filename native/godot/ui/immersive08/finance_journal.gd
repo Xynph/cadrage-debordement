@@ -148,8 +148,8 @@ static func _ledger(card: Panel, app: Control, ledger: Array, limit: int, key: S
 			title_label.accessibility_name = "Mouvement n° %d · %s · %s" % [selected_index+1,title,G.euros(amount)]
 		U.icon(card, category[1], Vector2(chip_x, y + 5), Charte.IVOIRE_2, 21)
 		Brique._texte(card, chip_x + 30, y + 22, category[0], 17, Charte.IVOIRE_2, 170).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Brique._texte(card, droite_entrees, y + 22, "+"+G.euros(amount) if amount > 0 else G.euros(amount) if amount == 0 else "—", 18, Charte.IVOIRE if amount > 0 else Charte.IVOIRE_3, 190, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Brique._texte(card, droite_sorties, y + 22, "−"+G.euros(absf(amount)) if amount < 0 else "—", 18, Charte.IVOIRE if amount < 0 else Charte.IVOIRE_3, 190, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._texte(card, droite_entrees, y + 22, "+"+G.euros(amount) if amount > 0 else G.euros(amount) if amount == 0 else "—", 18, Charte.GAIN if amount > 0 else Charte.IVOIRE_3, 190, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._texte(card, droite_sorties, y + 22, "−"+G.euros(absf(amount)) if amount < 0 else "—", 18, Charte.PERTE if amount < 0 else Charte.IVOIRE_3, 190, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 static func _cash(app: Control, canvas: Control, zone: Rect2, ledger: Array) -> void:
 	var x := zone.position.x
@@ -161,14 +161,17 @@ static func _cash(app: Control, canvas: Control, zone: Rect2, ledger: Array) -> 
 		incoming += maxf(0.0,amount)
 		outgoing += maxf(0.0,-amount)
 	var totals := Brique._panneau(canvas, Rect2(x, zone.position.y + 346, zone.size.x, 104), "", "FinanceJournalTotals")
-	var details := [["Entrées enregistrées", "+" + G.euros(incoming)], ["Sorties enregistrées", "−" + G.euros(outgoing)], ["Solde net des mouvements", ("+" if incoming - outgoing > 0 else "") + G.euros(incoming - outgoing).replace("-", "−")]]
+	var net := incoming - outgoing
+	var details := [["Entrées enregistrées", "+" + G.euros(incoming) if incoming > 0.0 else G.euros(0), Charte.GAIN if incoming > 0.0 else Charte.IVOIRE],
+		["Sorties enregistrées", "−" + G.euros(outgoing) if outgoing > 0.0 else G.euros(0), Charte.PERTE if outgoing > 0.0 else Charte.IVOIRE],
+		["Solde net des mouvements", ("+" if net > 0 else "") + G.euros(net).replace("-", "−"), Charte.GAIN if net > 0.0 else Charte.PERTE if net < 0.0 else Charte.IVOIRE]]
 	var colonne := zone.size.x / 3.0
 	for i in details.size():
 		# Chaque total a l'allure des chiffres cliquables du haut : il ouvre le Budget (recettes et charges de la saison).
 		var total_lien := Brique._zone(totals, Rect2(i * colonne + 6, 6, colonne - 12, 92), func(): F._ouvrir_onglet(app, "budget"), "FinanceTotalLink" + str(i), "Ouvrir · Budget : recettes et charges prévues de la saison")
 		F._lier(app, total_lien, F._onglet_cible("budget"), "Ouvrir · Budget")
 		Brique._etiquette(totals, 20 + i * colonne, 34, details[i][0], colonne - 30).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Brique._titre(totals, 20 + i * colonne, 82, details[i][1], 38, Charte.IVOIRE, colonne - 30).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._titre(totals, 20 + i * colonne, 82, details[i][1], 38, details[i][2], colonne - 30).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var texte_mouvements := P.plural(ledger.size(), "mouvement conservé", "mouvements conservés")
 	var largeur_mouvements := Pieces.pastille(canvas, x + 4, zone.position.y + 448, texte_mouvements, "", "FinanceLedgerCount")
 	Pieces.info(canvas, x + 4 + largeur_mouvements + 8, zone.position.y + 452, "Un clic sur une ligne ouvre l'écran qui l'explique · le journal ne se confond pas avec la trésorerie du club.", "FinanceLedgerInfo")
