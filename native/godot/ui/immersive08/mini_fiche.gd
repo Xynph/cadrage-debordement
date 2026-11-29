@@ -3,7 +3,8 @@ extends RefCounted
 ## posé dans la coque, jamais une fenêtre ni un popup. Survol du nom ou du « i » voisin : elle apparaît près du nom,
 ## toujours entière dans l'écran ; la souris part : elle disparaît ; clic sur le nom : fiche complète (inchangé).
 ## Clavier : focus sur le nom puis touche I (montre / cache) ; elle part avec le focus.
-## Exemple : `MiniFiche.lier(app, lien_du_nom, str(player.id), "squad")` puis `MiniFiche.icone(app, ligne, Rect2(…), id, "squad")`.
+## Écrans neufs : appeler `CarteSurvol.lier_info(app, lien_du_nom, str(player.id), "squad", Callable(), dedans)` (carte_joueur_survol.gd, `dedans` = vrai si le contrôle n'a pas de texte : portrait, tuile, cadre) ;
+## `MiniFiche.lier` reste en repli pour les écrans pas encore migrés.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")

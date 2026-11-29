@@ -14,7 +14,7 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Identity = preload("res://ui/player_identity.gd")
-const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
+const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Base = preload("res://ui/immersive08/recruitment_comparison.gd")
 const Radar = preload("res://ui/immersive08/comparateur_radar.gd")
 const ROUTE := "Comparateur"
@@ -165,7 +165,7 @@ static func _entete(app: Control, page: Control, i: int, x: float, largeur: floa
 		nom_x += 36.0
 	var nom := Kit.lien(page, Rect2(x + 74, 214, largeur - 230, 36), str(joueur.get("name", "")), func(): _ouvrir_fiche(app, id, source), "ComparateurNom" + str(i), 24)
 	C.style_bouton_lien(nom, 24, true)
-	MiniFiche.lier(app, nom, id, source)
+	CarteSurvol.lier_info(app, nom, id, source, Callable(), false)
 	var detail := "%s · %s ans" % [str(joueur.get("pos", "")), G.n(joueur.get("age", "—"))]
 	Kit.texte(page, nom_x, 276, detail, Charte.IVOIRE_2, largeur - 240, 18)
 	var retirer := Kit.lien(page, Rect2(x + largeur - 150, 232, 150, 36), "Retirer ✕", func(): _retirer(app, id), "ComparateurRetirer" + str(i), 18)
