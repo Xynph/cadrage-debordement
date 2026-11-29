@@ -122,6 +122,28 @@ func capturer(nom: String) -> void:
 		DirAccess.make_dir_recursive_absolute(sortie)
 		check(root.get_texture().get_image().save_png(sortie.path_join(nom + ".png")) == OK, "capture " + nom)
 
+
+func hauteurs(ecran: Control, cadre: String, etiquette: String) -> void:
+	var defile_banc: Control = ecran._defile_banc
+	# Hauteur des huit lignes (relevé du vérificateur à 2560 × 1440 : 25 px pour un visage de 32, 8e ligne rognée) : chaque
+	# ligne est au moins aussi haute que son visage et que sa pastille, et la zone du banc n'a pas besoin de plus de
+	# place que la fenêtre de défilement qui la porte (rien ne défile, rien n'est rogné).
+	var haut_min := 9999.0
+	for n in range(16, 24):
+		var l_h := ligne(ecran, n)
+		var visage_n := l_h.find_child("MatchBetweenFace", true, false) as Control
+		var pilule_n := (l_h.find_child("BancDispo", true, false) if l_h.find_child("BancDispo", true, false) != null else l_h.find_child("BancAuPoste", true, false)) as Control
+		haut_min = minf(haut_min, l_h.size.y)
+		check(l_h.size.y >= visage_n.get_combined_minimum_size().y - 0.5, cadre + etiquette + " : la ligne %d (%.0f px) est au moins aussi haute que son visage (%.0f)" % [n, l_h.size.y, visage_n.get_combined_minimum_size().y])
+		check(pilule_n != null and l_h.size.y >= pilule_n.get_combined_minimum_size().y - 0.5, cadre + etiquette + " : la ligne %d (%.0f px) contient sa pastille (%.0f)" % [n, l_h.size.y, pilule_n.get_combined_minimum_size().y if pilule_n != null else -1.0])
+		# La cause du relevé : la hauteur MINIMALE de la ligne (22 px) était sous son contenu (visage 32, pastille 26), donc la zone du
+		# banc annonçait 209 px à la colonne pour 300 de contenu et les lignes se serraient dès que la place manquait.
+		check(l_h.get_combined_minimum_size().y >= maxf(visage_n.get_combined_minimum_size().y, pilule_n.get_combined_minimum_size().y if pilule_n != null else 0.0) - 0.5, cadre + etiquette + " : la hauteur minimale de la ligne %d (%.0f) couvre son visage (%.0f) et sa pastille (%.0f)" % [n, l_h.get_combined_minimum_size().y, visage_n.get_combined_minimum_size().y, pilule_n.get_combined_minimum_size().y if pilule_n != null else -1.0])
+		var bas_ligne := l_h.get_global_rect().end.y
+		check(bas_ligne <= defile_banc.get_global_rect().end.y + 1.0, cadre + etiquette + " : la ligne %d entière dans la carte (bas %.0f, bas de la carte %.0f)" % [n, bas_ligne, defile_banc.get_global_rect().end.y])
+	check(ecran.zone_banc.get_combined_minimum_size().y <= defile_banc.size.y + 1.0, cadre + etiquette + " : la zone du banc (%.0f) tient dans sa fenêtre (%.0f)" % [ecran.zone_banc.get_combined_minimum_size().y, defile_banc.size.y])
+	print("BANC_2D_MESURE ", cadre, etiquette, " lignes=", haut_min, " fenetre=", defile_banc.size.y, " zone_min=", ecran.zone_banc.get_combined_minimum_size().y, " densite=", ecran._densite)
+
 func run() -> void:
 	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
@@ -202,6 +224,20 @@ func run() -> void:
 			for lien: Node in ligne(ecran, n).find_children("MatchBetweenPlayerName_*", "Button", true, false):
 				var cadre_nom := (lien as Control).get_parent().get_parent() as Control
 				check((lien as Control).get_combined_minimum_size().x <= cadre_nom.size.x + 1.0, cadre + " : nom du %d entier (%.0f pour %.0f)" % [n, (lien as Control).get_combined_minimum_size().x, cadre_nom.size.x])
+		hauteurs(ecran, cadre, "")
+		# Colonne à l'étroit (bonus, Gabi, duel : un quart de hauteur en moins) : les lignes gardent leur hauteur, les événements cèdent.
+		ecran.offset_bottom = -floorf(taille.y * 0.25)
+		for i in 8: await process_frame
+		hauteurs(ecran, cadre, " à l'étroit")
+		ecran.offset_bottom = 0
+		for i in 8: await process_frame
+		# Mots de la pastille, de la jauge et des minutes : 13 px équivalents 1080p, donc 13 px × l'échelle de l'écran
+		# (17,3 px réels à 2560 × 1440 ; relevé du vérificateur : 16 px réels = 12 px équivalents).
+		var plancher := maxi(13, ceili(13.0 * taille.x / 1920.0 - 0.01)) if taille.x >= 1920 else 13
+		for n in range(16, 24):
+			for mot_n: Label in ligne(ecran, n).find_children("*", "Label", true, false):
+				if mot_n.text in ["Prêt", "Blessé", "Choc", "Déjà sorti", "Au poste", "Dépanne", "Hors poste"] or mot_n.text.ends_with("′"):
+					check(mot_n.get_theme_font_size("font_size") >= plancher, cadre + " : mot « %s » du %d : %d px réels pour %d attendus (13 px équivalents 1080p)" % [mot_n.text, n, mot_n.get_theme_font_size("font_size"), plancher])
 		await capturer("match2d-" + cadre.get_slice("x", 0))
 
 		# --- Retour tactique possible : le déjà sorti redevient net ; plus aucun changement : tout est estompé ---

@@ -536,7 +536,11 @@ func _remplir_banc(live: Dictionary) -> void:
 		for inutile: Control in [dispo, marque]:
 			if inutile != null and inutile != piece: inutile.free()
 		ligne.add_child(_cellule_banc(piece, Pastilles.largeur_pilule(k)))
-		ligne.add_child(_cellule_banc(Pastilles.fraicheur(joueur, k, 20.0), Pastilles.largeur_fraicheur(k, 20.0)))
+		var fraicheur := Pastilles.fraicheur(joueur, k, 20.0)
+		ligne.add_child(_cellule_banc(fraicheur, Pastilles.largeur_fraicheur(k, 20.0)))
+		# La ligne est au moins aussi haute que ce qu'elle porte (visage, pastille, minutes) : la zone du banc annonce sa vraie
+		# hauteur à la colonne, qui la lui garde (relevé à 2560 × 1440 : lignes de 22 px sous un visage de 32, 8e ligne rognée).
+		case.custom_minimum_size.y = maxi(case.custom_minimum_size.y, ceili(maxf(visage.get_combined_minimum_size().y, maxf(piece.get_combined_minimum_size().y, fraicheur.get_combined_minimum_size().y))) + 2)
 		# Indisponible (blessé, choc, carton, exclu, déjà sorti sans retour, plus aucun changement) : la ligne s'estompe,
 		# sauf la pastille qui dit pourquoi. Le clic ne change pas.
 		if not bool(etat.peut_entrer):

@@ -3,7 +3,7 @@ extends RefCounted
 ## Pièces communes du banc des remplaçants : fenêtre Équipe (match_equipe_composition.gd) et banc de l'écran 2D.
 ## Fichier neutre : aucune dépendance vers un écran, aucune commande ; il lit un dictionnaire joueur du direct
 ## (`live.reserves[i]`, `live.lineup[i]` : `dispo`, `minutes`, `condition`, `injury`, `positionFamiliarityLevels`…).
-## API (toutes statiques, `k` = échelle de l'écran, 1.0 par défaut ; polices jamais sous 13 px ; rien d'interactif :
+## API (toutes statiques, `k` = échelle de l'écran, 1.0 par défaut ; polices : 13 px × k, jamais sous 13 px ; rien d'interactif :
 ## les pièces ignorent la souris, le clic revient à la tuile qui les porte) :
 ##  - etat_dispo(joueur, live) -> {id, mot, couleur, icone, peut_entrer, aide} : état typé (Prêt, Blessé, Choc, Carton,
 ##    Exclu, Déjà sorti) ; peut_entrer est faux si indisponible OU si `live.remplacementsRestants` vaut 0.
@@ -124,12 +124,17 @@ static func _police_gras() -> Font:
 		_gras.variation_opentype = {"wght": 700}
 	return _gras
 
-## Mot d'une pastille : jamais sous 13 px réels (plancher de la charte au corps de 1080p), et 12 px × k au-delà.
+## Corps d'un mot de pastille ou de minutes : 13 px à 1080p (plancher de la charte), puis 13 px × k, donc ≥ 13 px
+## équivalents 1080p à toute échelle (k = 1,35 à 2560 × 1440 : 18 px réels ; relevé du vérificateur : 16 px = 12 équivalents).
+static func taille_mot(k: float = 1.0) -> int:
+	return maxi(13, roundi(13.0 * k))
+
+## Mot d'une pastille : jamais sous 13 px réels (plancher de la charte au corps de 1080p), et 13 px × k au-delà.
 static func _etiquette(texte: String, couleur: Color, k: float, poids: int = 700) -> Label:
 	var l := Label.new()
 	l.text = texte
 	l.add_theme_font_override("font", _police_gras() if poids >= 700 else C.font(poids))
-	l.add_theme_font_size_override("font_size", maxi(13, roundi(12.0 * k)))
+	l.add_theme_font_size_override("font_size", taille_mot(k))
 	l.add_theme_color_override("font_color", couleur)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -138,15 +143,15 @@ static func _etiquette(texte: String, couleur: Color, k: float, poids: int = 700
 ## Largeur réelle (px) de la plus large pilule « icône + mot » (état ou poste) : cellule de colonne alignée d'une ligne à l'autre.
 static func largeur_pilule(k: float = 1.0) -> int:
 	var police := _police_gras()
-	var taille := maxi(13, roundi(12.0 * k))
+	var taille := taille_mot(k)
 	var plus_large := 0.0
 	for mot: String in ["Hors poste", "Déjà sorti", "Dépanne", "Au poste", "Blessé", "Carton", "Exclu", "Choc", "Prêt"]:
 		plus_large = maxf(plus_large, police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x)
-	return ceili(plus_large + roundi(12.0 * k) + 3.0 * k + 9.0 * k) + 2
+	return ceili(plus_large + roundi(13.0 * k) + 3.0 * k + 9.0 * k) + 2
 
 ## Largeur réelle (px) de la jauge de fraîcheur et de ses minutes (« 88′ »).
 static func largeur_fraicheur(k: float = 1.0, largeur_jauge: float = 40.0) -> int:
-	var taille := maxi(13, roundi(12.0 * k))
+	var taille := taille_mot(k)
 	return ceili(largeur_jauge * k + 3.0 * k + _police_gras().get_string_size("88′", HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x) + 2
 
 # --- Pastille de disponibilité ----------------------------------------------------------------------------------------
@@ -174,7 +179,7 @@ static func pastille_dispo(joueur: Dictionary, live: Dictionary = {}, k: float =
 	var rangee := HBoxContainer.new()
 	rangee.add_theme_constant_override("separation", roundi(3.0 * k))
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rangee.add_child(_icone(str(e.icone), e.couleur, roundi(12.0 * k)))
+	rangee.add_child(_icone(str(e.icone), e.couleur, roundi(13.0 * k)))
 	rangee.add_child(_etiquette(str(e.mot), Charte.IVOIRE, k))
 	pilule.add_child(rangee)
 	pilule.tooltip_text = str(e.aide)
