@@ -23,9 +23,9 @@ static func _allocation(card: Panel, app: Control, finance: Dictionary, largeur:
 		var reste := "Reste de la saison : %s sur %d sem." % [U.amount(float(item[2])*remaining) if item[2] != null else "—", remaining]
 		Brique._zone(card, Rect2(10, y - 4, largeur - 20, 66), destinations[i], "FinanceAllocationRow" + str(i), "Ouvrir · %s. %s" % [noms[i], reste])
 		D.text(card, 22, y + 24, item[0], 22, Charte.IVOIRE, 600, largeur - 330).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.bar(card, Rect2(22, y + 40, largeur - 44, 9), ratio, Charte.IVOIRE_2)
+		D.bar(card, Rect2(22, y + 40, largeur - 44, 9), ratio, Charte.PERTE)
 		D.text(card, largeur - 22, y + 24, "%d %%" % roundi(ratio) if total > 0 else "—", 22, Charte.IVOIRE, 700, 80, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(card, largeur - 116, y + 24, G.euros(item[2]) if item[2] != null else "—", 19, Charte.IVOIRE_2, 500, 150, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.text(card, largeur - 116, y + 24, "−" + G.euros(item[2]) if item[2] != null and float(item[2]) > 0.0 else G.euros(item[2]) if item[2] != null else "—", 19, Charte.PERTE if item[2] != null and float(item[2]) > 0.0 else Charte.IVOIRE_2, 600, 150, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Deux mesures salariales distinctes : la charge versée (avec cotisations, comme l'écran Club) et les salaires des contrats.
 	if app.model.has("figures"):
 		var payroll := P.payroll(app.model)
@@ -57,30 +57,49 @@ static func _due(card: Panel, app: Control, finance: Dictionary, largeur: float)
 		Brique._texte(card, 140, y + 31, str(item[0]), 19, Charte.IVOIRE, largeur - 360).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var amount: Variant = item[1]
 		var prefix := "−" if i < 2 else "+"
-		Brique._texte(card, largeur - 22, y + 31, prefix + G.euros(absf(float(amount))) if amount != null and float(amount) != 0.0 else G.euros(amount) if amount != null else "—", 19, Charte.IVOIRE, 190, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var signe := amount != null and float(amount) != 0.0
+		var teinte := (Charte.PERTE if i < 2 else Charte.GAIN) if signe else Charte.IVOIRE_2
+		Brique._texte(card, largeur - 22, y + 31, prefix + G.euros(absf(float(amount))) if signe else G.euros(amount) if amount != null else "—", 19, teinte, 190, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 # ---- Budget -------------------------------------------------------------------------------------------------
 
 # Leviers de redressement (consultatifs) : le verdict du directeur financier, puis les leviers réels et ce
 # que chacun rapporte à la prévision ; le détail complet de chaque levier est dans l'infobulle.
-static func _levers(card: Panel, levers: Dictionary, largeur: float, y: float) -> float:
-	var state := str(levers.get("etat",""))
-	var verdict_texte := Brique._texte(card, 25, y, str(levers.get("conclusion","")), 20, Charte.IVOIRE, largeur - 50)
-	verdict_texte.name = "FinanceLeversVerdict"
+static func _levers(card: Panel, levers: Dictionary, largeur: float, y: float, app: Control = null) -> float:
+	# Pastille d'état selon l'état du moteur (club-budget.cjs, leviers) : verte « Saison financée » seulement s'il est
+	# « serein » ; « vigilance » (travaux en attente) en neutre ; tout autre état = « Perte » en rouge. La conclusion du
+	# directeur financier reste dans l'infobulle de cette pastille.
+	# Puis une pastille courte par levier : icône + un mot tiré de la clé du levier, sans titre ni montant (aucun effet exact
+	# avant d'agir) ; un clic ouvre l'écran où l'on peut agir.
 	var items: Array = levers.get("leviers", [])
-	if items.is_empty():
-		return y + 4.0
-	var parts := PackedStringArray()
-	var details := PackedStringArray()
-	for item: Dictionary in items:
-		var gain := float(item.get("effet",0))
-		parts.append("%s%s" % [str(item.get("titre","")), " (+%s)" % G.euros(gain) if gain > 0.0 else ""])
-		details.append("%s : %s" % [str(item.get("titre","")), str(item.get("contrepartie",""))])
-	var line := Brique._texte(card, 25, y + 34, "Leviers : " + " · ".join(parts), 19, Charte.IVOIRE_2, largeur - 50)
-	line.name = "FinanceLeversList"
-	line.tooltip_text = "\n".join(details)
-	if state.is_empty(): return y + 40.0
-	return y + 40.0
+	var etat := str(levers.get("etat", ""))
+	var conclusion := str(levers.get("conclusion",""))
+	var x := 25.0
+	var haut := y - 26.0
+	var verdict: Array = ["Saison financée", "check", Charte.GAIN] if etat == "serein" else ["Vigilance", "warning", Charte.IVOIRE] if etat == "vigilance" else ["Perte", "warning", Charte.PERTE]
+	x += Pieces.pastille(card, x, haut, verdict[0], verdict[1], "FinanceLeversVerdict", conclusion, verdict[2]) + 10.0
+	for i in items.size():
+		var levier := _levier(app, str((items[i] as Dictionary).get("cle", "")))
+		if x + Pieces.largeur_pastille(levier[0], levier[1]) > largeur - 25.0: break
+		x += Pieces.pastille(card, x, haut, levier[0], levier[1], "FinanceLever%d" % i, "", Charte.IVOIRE, Charte.PANNEAU_3, levier[2]) + 10.0
+	return y + 4.0
+
+## Levier du moteur → [mot, icône, écran où agir]. Sans `app` (aperçu isolé), la pastille n'est pas cliquable.
+static func _levier(app: Control, cle: String) -> Array:
+	var action := Callable()
+	var entree: Array
+	match cle:
+		"amende": entree = ["Masse salariale", "people"]
+		"salaires": entree = ["Salaires", "people"]
+		"formation": entree = ["Formation", "school"]
+		"installations": entree = ["Installations", "settings"]
+		_: entree = ["Levier", "warning"]
+	if app != null:
+		match cle:
+			"amende", "salaires": action = func(): F._open_wages(app, false)
+			"formation": action = func(): app._navigate("Formation")
+			_: action = func(): F._strategy(app)
+	return [entree[0], entree[1], action]
 
 # Budget de saison : quatre tuiles chiffre + légende courte (mécène, masse salariale, résultat prévu, prime ou amende),
 # puis les repères de la ligue en pastilles. Le détail (« comble jusqu'à… », plafond, marges) est dans l'infobulle de chaque pièce.
@@ -96,19 +115,19 @@ static func _season_budget(card: Panel, budget: Dictionary, largeur: float, y: f
 	var fine := float(budget.get("amendePrevue",0))
 	var prime: Variant = budget.get("primeClassementPrevue")
 	var tuiles: Array = [
-		[U.amount(envelope), libelle, Charte.IVOIRE, "FinanceSeasonBudgetOwner", comble, func(): F._vers(app, "cash")],
-		[U.amount(budget.get("masseSalariale")), "Masse / an", Charte.IVOIRE, "FinanceSeasonBudgetPayroll", salaires, func(): F._open_wages(app, false)],
-		[("+" if resultat != null and float(resultat) > 0.0 else "") + U.amount(resultat), "Résultat prévu", Pieces.VERT if resultat != null and float(resultat) >= 0.0 else (Pieces.ROUGE if resultat != null else Charte.IVOIRE), "FinanceSeasonBudgetResult", prevu, func(): F._vers(app, "cash")],
+		[U.amount(envelope), libelle, Charte.CONFIANCE, "FinanceSeasonBudgetOwner", comble, func(): F._vers(app, "cash"), "shield"],
+		[U.amount(budget.get("masseSalariale")), "Masse / an", Pieces.BLEU, "FinanceSeasonBudgetPayroll", salaires, func(): F._open_wages(app, false), "people"],
+		[("+" if resultat != null and float(resultat) > 0.0 else "") + U.amount(resultat), "Résultat prévu", Pieces.VERT if resultat != null and float(resultat) >= 0.0 else (Pieces.ROUGE if resultat != null else Charte.IVOIRE), "FinanceSeasonBudgetResult", prevu, func(): F._vers(app, "cash"), "rating"],
 	]
 	if fine > 0.0:
-		tuiles.append(["−" + U.amount(fine), "Amende ligue", Pieces.ROUGE, "FinanceSeasonBudgetFine", "Amende de la ligue encourue : %s" % U.amount(fine), func(): F._open_wages(app, false)])
+		tuiles.append(["−" + U.amount(fine), "Amende ligue", Pieces.ROUGE, "FinanceSeasonBudgetFine", "Amende de la ligue encourue : %s" % U.amount(fine), func(): F._open_wages(app, false), "warning"])
 	else:
-		tuiles.append(["+" + U.amount(prime), "Prime classement", Pieces.VERT, "FinanceSeasonBudgetBonus", "Aucune amende de la ligue encourue · prime de classement attendue %s" % U.amount(prime), func(): app._navigate("Classements")])
+		tuiles.append(["+" + U.amount(prime), "Prime classement", Pieces.VERT, "FinanceSeasonBudgetBonus", "Aucune amende de la ligue encourue · prime de classement attendue %s" % U.amount(prime), func(): app._navigate("Classements"), "trophy"])
 	var ecart := 12.0
 	var tuile_w := (largeur - 50.0 - ecart * 3.0) / 4.0
 	for i in tuiles.size():
 		var item: Array = tuiles[i]
-		var tuile := Pieces.tuile(card, Rect2(25 + i * (tuile_w + ecart), y, tuile_w, 84), item[0], item[1], item[2], item[3], 30, item[4], "info", item[2] != Charte.IVOIRE, item[5])
+		var tuile := Pieces.tuile(card, Rect2(25 + i * (tuile_w + ecart), y, tuile_w, 84), item[0], item[1], item[2], item[3], 30, item[4], item[6], item[2] != Charte.IVOIRE, item[5])
 		tuile.tooltip_text = item[4]
 	# Repères de la ligue : plafond salarial, limite de 52 % des recettes, recettes et charges prévues.
 	var x := 25.0
@@ -139,20 +158,26 @@ static func _budget(app: Control, canvas: Control, zone: Rect2, finance: Diction
 		cards[1][1] = "Niveau %s / 10 · devis" % G.n(facility.level)
 		cards[1][2] = facility.cost
 	var tuile_w := (largeur - 40.0 - 32.0) / 3.0
+	# Une teinte et une icône par donnée : formation = charge (−, rouge), installations = devis (orange), recettes = gain (+, vert).
+	var teintes := [[Charte.PERTE, "school", "−"], [Charte.INTENSIF, "settings", ""], [Charte.GAIN, "money", "+"]]
 	for i in cards.size():
 		var item: Array = cards[i]
-		var tuile := Brique._panneau(decisions, Rect2(20 + i * (tuile_w + 16), 76, tuile_w, 150), "", "FinanceCommitment" + str(i))
+		var couleur: Color = teintes[i][0]
+		var tuile := Brique._carte(decisions, Rect2(20 + i * (tuile_w + 16), 76, tuile_w, 150), couleur, "FinanceCommitment" + str(i))
 		Brique._zone(tuile, Rect2(0, 0, tuile_w, 150), item[3], "FinanceCommitmentLink" + str(i), "Ouvrir · " + str(item[4]))
-		Brique._etiquette(tuile, 18, 34, item[0], tuile_w - 36).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		U.icon(tuile, teintes[i][1], Vector2(18, 16), couleur, 26)
+		Brique._etiquette(tuile, 54, 36, item[0], tuile_w - 72).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if i == 1 and not facility is Dictionary:
-			Brique._titre(tuile, 18, 90, "Aucun devis disponible", 28, Charte.IVOIRE, tuile_w - 36).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			Brique._titre(tuile, 18, 90, "Aucun devis disponible", 28, Charte.IVOIRE_2, tuile_w - 36).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		else:
-			Brique._titre(tuile, 18, 92, U.amount(item[2]), 44, Charte.IVOIRE, tuile_w - 36).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Brique._texte(tuile, 18, 126, item[1], 16, Charte.IVOIRE_2, tuile_w - 36).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var valeur: Variant = item[2]
+			var signe: String = teintes[i][2] if valeur != null and float(valeur) != 0.0 else ""
+			Brique._titre(tuile, 18, 94, signe + U.amount(valeur), 46, couleur, tuile_w - 36).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._texte(tuile, 18, 128, item[1], 16, Charte.IVOIRE_2, tuile_w - 36).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var levers: Variant = finance.get("levers")
 	var suite := 280.0
 	if levers is Dictionary:
-		suite = _levers(decisions, levers, largeur, suite)
+		suite = _levers(decisions, levers, largeur, suite, app)
 	else:
 		suite += 4.0
 	Brique._bouton(decisions, Rect2(25, suite + 10, 440, 46), "OUVRIR LES DÉCISIONS FINANCIÈRES", func(): F._strategy(app), "ivoire", "arrow", "FinanceBudgetDecisions")

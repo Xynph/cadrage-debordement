@@ -181,22 +181,26 @@ static func _watch(card: Panel, app: Control, finance: Dictionary, largeur: floa
 		Brique._symbole(card, Rect2(20, 80, 26, 26), "coche", Charte.IVOIRE)
 		Brique._texte(card, 58, 100, "Rien à surveiller cette semaine.", 20, Charte.IVOIRE, largeur - 80)
 		return
+	# Pas des lignes : 76 au plus, resserré pour que toutes les vigilances tiennent dans le panneau (3 lignes : 60).
+	var hauteur_panneau := card.size.y / maxf(C.density, .01)
+	var pas := minf(76.0, floorf((hauteur_panneau - 72.0) / lignes.size()))
+	var serre := pas < 70.0
 	for i in lignes.size():
 		var ligne: Dictionary = lignes[i]
-		var y := 68.0 + i * 76.0
-		var zone := Brique._zone(card, Rect2(10, y, largeur - 20, 70), ligne.action, str(ligne.id), "%s · %s" % [ligne.titre, ligne.detail])
+		var y := 68.0 + i * pas
+		var zone := Brique._zone(card, Rect2(10, y, largeur - 20, pas - 6), ligne.action, str(ligne.id), "%s · %s" % [ligne.titre, ligne.detail])
 		zone.accessibility_name = "%s · %s" % [ligne.titre, ligne.detail]
-		Brique._symbole(card, Rect2(20, y + 20, 28, 28), "exclam", Charte.IVOIRE)
-		Brique._texte(card, 62, y + 28, str(ligne.titre), 19, Charte.IVOIRE, 184 if ligne.has("tuiles") else largeur - 290).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._symbole(card, Rect2(20, y + (pas - 6 - 28) * .5, 28, 28), "exclam", Charte.IVOIRE)
+		Brique._texte(card, 62, y + (24 if serre else 28), str(ligne.titre), 19, Charte.IVOIRE, 184 if ligne.has("tuiles") else largeur - 290).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if ligne.has("tuiles"):
 			# Compteurs du contrat à anticiper : deux tuiles (au total, et cette saison) au lieu d'une phrase.
 			var tuiles: Array = ligne.tuiles
-			for k in tuiles.size(): Pieces.tuile(card, Rect2(250 + k * 106, y + 4, 100, 62), tuiles[k][0], tuiles[k][1], tuiles[k][3], tuiles[k][2], 26, "", "", k == 1, func(): F._vers_contrats(app))
+			for k in tuiles.size(): Pieces.tuile(card, Rect2(250 + k * 106, y + 3, 100, pas - 12), tuiles[k][0], tuiles[k][1], tuiles[k][3], tuiles[k][2], 22 if serre else 26, "", "", k == 1, func(): F._vers_contrats(app))
 		else:
 			# Le détail passe sous le lien (aligné sur le titre) et prend toute la largeur : plus de troncature à 1280.
-			Brique._texte(card, 62, y + 56, str(ligne.detail), 16, Charte.IVOIRE_2, largeur - 86).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Brique._texte(card, largeur - 24, y + 28, str(ligne.lien) + " →", 17, Charte.IVOIRE, 220, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if i < lignes.size() - 1: D.line(card, Vector2(20, y + 73), Vector2(largeur - 20, y + 73), Color(Charte.FILET,.7))
+			Brique._texte(card, 62, y + pas - (16.0 if serre else 20.0), str(ligne.detail), 16, Charte.IVOIRE_2, largeur - 86).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._texte(card, largeur - 24, y + (24 if serre else 28), str(ligne.lien) + " →", 17, Charte.IVOIRE, 220, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if i < lignes.size() - 1: D.line(card, Vector2(20, y + pas - 3), Vector2(largeur - 20, y + pas - 3), Color(Charte.FILET,.7))
 
 # ---- Colonne de verdict fixe (onglets autres que la Synthèse) -------------------------------------------------------
 

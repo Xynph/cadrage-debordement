@@ -59,16 +59,16 @@ class LedgerPlot extends Control:
 			if value != 0:
 				var bar := Rect2(x-stride*.19,top,stride*.38,zero-top)
 				if value > 0:
-					draw_rect(bar, Charte.IVOIRE_2)
+					draw_rect(bar, Charte.GAIN)
 				else:
-					draw_rect(bar, Color(Charte.IVOIRE_2,.18))
-					draw_rect(bar, Charte.IVOIRE_2, false, maxf(1,C.px(2)))
+					draw_rect(bar, Color(Charte.PERTE,.18))
+					draw_rect(bar, Charte.PERTE, false, maxf(1,C.px(2)))
 					var step := maxf(5.0,C.px(7))
 					var offset := step
 					while offset < bar.size.x + bar.size.y:
 						var a := Vector2(bar.position.x + minf(offset,bar.size.x), bar.position.y + maxf(0.0,offset - bar.size.x))
 						var b := Vector2(bar.position.x + maxf(0.0,offset - bar.size.y), bar.position.y + minf(offset,bar.size.y))
-						draw_line(a, b, Charte.IVOIRE_2, 1.0)
+						draw_line(a, b, Charte.PERTE, 1.0)
 						offset += step
 			points.append(Vector2(x,_height(cumulative[i])))
 		if points.size() > 1: draw_polyline(points,trait_club,maxf(2,C.px(3)),true)

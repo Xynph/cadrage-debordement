@@ -5,6 +5,7 @@ extends SceneTree
 
 const JoueurV5 = preload("res://match_joueur_v5.gd")
 const Athlete = preload("res://match_athlete.gd")
+const Presentation = preload("res://match_presentation.gd")
 const ATTENDU := ["prop-trapu", "prop-talon", "prop-grand", "lock-long", "lock-long", "flank-7", "flank-7",
 	"flank-8", "back-demi", "back-ouvreur", "back-ailier", "back-centre", "back-centre", "back-ailier"]
 
@@ -112,6 +113,27 @@ func run() -> void:
 			plus_haut = maxf(plus_haut, bas)
 	check(plus_bas > -0.12, "Pieds pas sous la pelouse : %.3f m" % plus_bas)
 	check(plus_haut < 0.6, "Toujours un pied près du sol : %.3f m" % plus_haut)
+	# Arbitre : même corps v5, tenue donnée (29/11/2026).
+	var parent_arbitre := Node3D.new()
+	root.add_child(parent_arbitre)
+	var tenue := {"shirt": Color("e2457f"), "detail": Color("f08fb4"), "shorts": Color("111214")}
+	var arbitre: Dictionary = JoueurV5.creer_arbitre(parent_arbitre, tenue)
+	check(not arbitre.is_empty(), "Arbitre v5 créé")
+	if not arbitre.is_empty():
+		var corps_a: Node3D = arbitre.model
+		check(corps_a.has_meta("joueur_v5") and str(corps_a.get_meta("athlete_id")) == "arbitre", "Arbitre : corps v5 nommé arbitre")
+		var bornes_a := JoueurV5.bornes_corps(corps_a)
+		check(absf(bornes_a.size.y * corps_a.scale.y - JoueurV5.TAILLE_ARBITRE) < 0.005, "Arbitre : %.3f m" % (bornes_a.size.y * corps_a.scale.y))
+		var rig_a := Presentation.rig_for(corps_a)
+		check(rig_a != null and rig_a.find_bone("UpperArm.L") >= 0 and rig_a.find_bone("Palm.R") >= 0, "Arbitre : squelette Quaternius (bras du sifflet)")
+		var maillot_vu := false
+		var corps_mesh := corps_a.find_child("Corps", true, false) as MeshInstance3D
+		for i in corps_mesh.mesh.get_surface_count():
+			if corps_mesh.mesh.surface_get_material(i).resource_name == "Shirt2":
+				var m := corps_mesh.get_surface_override_material(i) as StandardMaterial3D
+				maillot_vu = m != null and m.albedo_color.is_equal_approx(tenue.shirt)
+		check(maillot_vu, "Arbitre : maillot de la tenue donnée")
+	parent_arbitre.queue_free()
 	print("MATCH_JOUEURS_V5_METRICS ", JSON.stringify({"teintes": teintes.keys(), "coupes": avec_coupe, "profils": stats, "pied_min": plus_bas, "pied_max": plus_haut}))
 	print("MATCH_JOUEURS_V5_CHECKS %d failures=%d" % [checks, failures.size()])
 	view.queue_free()

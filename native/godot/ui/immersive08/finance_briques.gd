@@ -49,6 +49,17 @@ static func _panneau(parent: Node, rectangle: Rect2, titre: String, id: String, 
 			droite.name = "CardCaption"
 	return panel
 
+## Carte de chiffre dans un panneau : rayon 12, ombre de la charte, fond légèrement teinté de la couleur de sa donnée.
+static func _carte(parent: Node, rectangle: Rect2, couleur: Color, id: String) -> Panel:
+	var carte := Panel.new()
+	carte.name = id
+	var style := _style(Charte.PANNEAU_2.lerp(couleur, .14))
+	style.set_corner_radius_all(C.px(Charte.RAYON_CARTE))
+	carte.add_theme_stylebox_override("panel", Charte.ombrer(style, Charte.RAYON_CARTE))
+	parent.add_child(carte)
+	D.place(carte, rectangle)
+	return carte
+
 ## Petit « i » juste après le titre d'un panneau (l'explication passe en infobulle).
 static func _info_titre(panel: Panel, titre: String, bulle: String, id: String) -> void:
 	Pieces.info(panel, 20.0 + Pieces.largeur_titre(titre.to_upper(), 26) + 12.0, 18, bulle, id)
@@ -154,6 +165,8 @@ static func _rayer(parent: Node, rectangle: Rect2, rang: int) -> void:
 	if rayure != null: D.place(rayure, rectangle)
 
 static func _hachure_legende(parent: Node, x: float, y: float, plein: bool) -> void:
-	var cadre := _bloc(parent, Rect2(x, y, 19, 13), Color(Charte.IVOIRE_2, 1.0 if plein else .18), Charte.IVOIRE_2)
+	# Entrées pleines en vert gain, sorties hachurées en rouge perte (mêmes couleurs que les barres du graphique).
+	var teinte := Charte.GAIN if plein else Charte.PERTE
+	var cadre := _bloc(parent, Rect2(x, y, 19, 13), Color(teinte, 1.0 if plein else .18), teinte)
 	if not plein:
-		for i in 3: D.line(cadre, Vector2(3 + i * 5, 11), Vector2(8 + i * 5, 1), Charte.IVOIRE_2)
+		for i in 3: D.line(cadre, Vector2(3 + i * 5, 11), Vector2(8 + i * 5, 1), teinte)

@@ -643,6 +643,43 @@ func run() -> void:
 		check(app.route == "Composition" and int(app.management_ui.get("tactique_onglet", 0)) == paire[1] and named("TacticsTabTitle") != null and named("TacticsFixtureHome") != null, "%s ouvre l'onglet %d" % [paire[0], paire[1]])
 		var complet := named("TacticsTabOpenFull") as Button
 		check(complet != null, "Onglet %d : bouton vers l'écran complet" % paire[1])
+		if paire[1] == 1:
+			# Consignes › Par zone (listes du 29/11/2026) : pastilles Attaque, Défense et état sans chevauchement, à 1280 × 720
+			# avec une consigne locale posée (pastille turquoise « Consigne locale », la plus large) et les libellés les plus longs.
+			var carnet_zone: Dictionary = app.model.clubLife.playbook
+			var zone_locale := str(carnet_zone.zones[0].id)
+			for reglage: Array in [["attack", "large"], ["defence", "prudente"]]:
+				app._command("playbook_set", {"context": carnet_zone.context.duplicate(true), "key": reglage[0], "value": reglage[1], "zone": zone_locale})
+				await wait_idle()
+			root.size = Vector2i(1280, 720)
+			await settle(4)
+			await composition()
+			(named("TacticsTab1") as Button).pressed.emit()
+			await settle()
+			check(named("TacticsTabZones") != null, "En-tête : pastille Zones présente")
+			var etat_locale := named("TacticsZoneEtat_" + zone_locale)
+			var mots_etat: Array[String] = []
+			if etat_locale != null:
+				for mot: Node in etat_locale.find_children("*", "Label", true, false): mots_etat.append((mot as Label).text)
+			check(mots_etat.has("Consigne locale"), "Par zone : état « Consigne locale » affiché (%s)" % str(mots_etat))
+			var lignes_zone: Array = app.root_content.find_children("TacticsZone_*", "", true, false)
+			check(lignes_zone.size() == 4, "Par zone : quatre lignes de zone")
+			for ligne_zone: Node in lignes_zone:
+				var id_zone := str(ligne_zone.name).trim_prefix("TacticsZone_")
+				var morceaux: Array[Control] = []
+				for prefixe_zone in ["TacticsZoneAttaque_", "TacticsZoneDefense_", "TacticsZoneEtat_"]:
+					var morceau := ligne_zone.find_child(prefixe_zone + id_zone, true, false) as Control
+					check(morceau != null, "Par zone : %s%s présent" % [prefixe_zone, id_zone])
+					if morceau != null: morceaux.append(morceau)
+				for ia in morceaux.size():
+					for ib in range(ia + 1, morceaux.size()):
+						check(not morceaux[ia].get_global_rect().grow(-1).intersects(morceaux[ib].get_global_rect().grow(-1)), "Par zone : %s / %s sans chevauchement" % [morceaux[ia].name, morceaux[ib].name])
+			# Retour à l'état de départ pour la suite du test.
+			for cle_zone in ["attack", "defence"]:
+				app._command("playbook_set", {"context": app.model.clubLife.playbook.context.duplicate(true), "key": cle_zone, "value": "inherit", "zone": zone_locale})
+				await wait_idle()
+			root.size = Vector2i(1920, 1080)
+			await settle(4)
 	await entrainement_facon_effectif()
 	app.management_ui.tactique_onglet = 0
 	await composition()
