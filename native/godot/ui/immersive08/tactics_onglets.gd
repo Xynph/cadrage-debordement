@@ -14,6 +14,7 @@ const P = preload("res://ui/immersive08/projection.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
+const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Entete = preload("res://ui/immersive08/tactics_entete.gd")
 const Vertical = preload("res://ui/immersive08/tactics_vertical.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
@@ -62,7 +63,7 @@ static func _entete(app: Control, page: Control, onglet: int) -> void:
 			var locales := 0
 			for zone: Dictionary in _carnet(app).get("zones", []):
 				if str(zone.get("attack", "inherit")) != "inherit" or str(zone.get("defence", "inherit")) != "inherit": locales += 1
-			x += _pastille(page, x, y, "Zones · %d/4" % locales, "flag", "TacticsTabZones", Pieces.VERT if locales > 0 else Charte.IVOIRE_2, func(): _ouvrir_carnet(app, 0)) + 10
+			x += _pastille(page, x, y, "Zones · %d/4" % locales, "flag-solid" if locales > 0 else "flag", "TacticsTabZones", Pastilles.TURQUOISE if locales > 0 else Charte.IVOIRE_2, func(): _ouvrir_carnet(app, 0)) + 10
 			Entete.bouton(page, 2248, "Préparation du match", "tactic", func(): app.Immersive.open_preparation(app, 0), "TacticsTabOpenFull")
 		2:
 			# Combinaison d'attaque active de chaque phase ; un clic ouvre la phase.
@@ -195,48 +196,127 @@ static func _intentions_editables(app: Control) -> bool:
 
 # --- Consignes -------------------------------------------------------------------------------------------------------
 
+## Hauteur d'une ligne de consigne ou de zone, et de la ligne d'en-têtes de colonnes (style Effectif).
+const LIGNE := 76.0
+const ENTETE_COLONNES := 40.0
+
+## Consignes en listes à lignes (Léo, 29/11/2026 : « pas de tuiles », référence Effectif) : à gauche les quatre zones,
+## à droite « Avec le ballon » puis « Sans le ballon », une ligne par consigne ; un clic sur la ligne choisit.
 static func _consignes(app: Control, page: Control) -> void:
 	var t: Dictionary = app.model.get("tactics", {})
-	var cotes := [["attack", "attacks", "Avec le ballon", "Attack", ATTAQUE], ["defense", "defenses", "Sans le ballon", "Defense", DEFENSE]]
-	# Composition : terrain vertical des zones à gauche, cartes d'intention à droite.
-	_zones_verticales(app, page)
+	var cotes := [["attack", "attacks", "Avec le ballon", "Attack", ATTAQUE, "ball"], ["defense", "defenses", "Sans le ballon", "Defense", DEFENSE, "shield"]]
+	_zones_liste(app, page)
 	var gauche := Vertical.DROITE
 	var largeur := 2248.0 - gauche
-	_titre_bloc(page, gauche, HAUT - 4, str(cotes[0][2]), ATTAQUE)
-	_grille_intentions(app, page, Rect2(gauche, HAUT + 44, largeur, 490), cotes[0], t, 1)
-	_titre_bloc(page, gauche, 752, str(cotes[1][2]), DEFENSE)
-	_grille_intentions(app, page, Rect2(gauche, 800, largeur, BAS - 800), cotes[1], t, 1)
+	var bas := _liste_intentions(app, page, gauche, HAUT - 4, largeur, cotes[0], t)
+	_liste_intentions(app, page, gauche, bas + 26, largeur, cotes[1], t)
 
-## Une ligne de cartes d'intention : schéma dessiné, titre en Anton, pastilles d'effet ; la carte entière choisit.
-static func _grille_intentions(app: Control, page: Control, zone: Rect2, cote: Array, t: Dictionary, _lignes: int) -> void:
+## Panneau de liste (rayon 18, sans bordure) avec sa ligne d'en-têtes de colonnes [[x, MOT], …].
+static func _panneau_liste(page: Control, rect: Rect2, id: String, colonnes: Array) -> Panel:
+	var panneau := D.rect(page, rect, _fond(), Charte.RAYON_CARTE)
+	panneau.name = id
+	panneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for colonne: Array in colonnes:
+		D.text(panneau, float(colonne[0]), 30, str(colonne[1]), 15, Charte.IVOIRE_3, 700, 260).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	D.line(panneau, Vector2(12, ENTETE_COLONNES + 4), Vector2(rect.size.x - 12, ENTETE_COLONNES + 4), Charte.FILET)
+	return panneau
+
+## Bouton de ligne : survol qui se démarque, ligne choisie en voile de la couleur + liseré franc à gauche et contour.
+static func _ligne(parent: Control, rect: Rect2, id: String, choisi: bool, couleur: Color, actif: bool, action: Callable, bulle: String, pair: bool) -> Button:
+	var b := Button.new()
+	b.name = id
+	b.focus_mode = Control.FOCUS_ALL
+	b.tooltip_text = bulle
+	b.accessibility_name = bulle
+	var fond := Color(couleur, .16) if choisi else (Color(Charte.IVOIRE, .035) if pair else Color.TRANSPARENT)
+	var normal := C.box(fond, couleur if choisi else Color.TRANSPARENT, 10, 0)
+	normal.set_border_width_all(2 if choisi else 0)
+	normal.border_width_left = 6 if choisi else 0
+	var survol := normal.duplicate() as StyleBoxFlat
+	survol.bg_color = Color(Charte.IVOIRE, .09) if not choisi else fond
+	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, 10, 0)
+	focus.set_border_width_all(2)
+	Charte.sans_ombre(focus)
+	for etat in ["normal", "pressed", "disabled"]: b.add_theme_stylebox_override(etat, normal)
+	b.add_theme_stylebox_override("hover", survol if actif and not choisi else normal)
+	b.add_theme_stylebox_override("hover_pressed", survol)
+	b.add_theme_stylebox_override("focus", focus)
+	b.disabled = not actif or choisi
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not b.disabled else Control.CURSOR_ARROW
+	b.pressed.connect(action)
+	parent.add_child(b)
+	D.place(b, rect)
+	return b
+
+## Rond de couleur avec l'icône du côté (ballon bleu = attaque, bouclier violet = défense).
+static func _rond_cote(parent: Control, x: float, y: float, icone: String, couleur: Color, plein: bool) -> void:
+	var rond := D.rect(parent, Rect2(x, y, 40, 40), couleur if plein else Color(couleur, .2), Charte.RAYON_PILULE)
+	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var image := C.icon(icone, 22, Charte.PANNEAU if plein else couleur)
+	rond.add_child(image)
+	D.place(image, Rect2(9, 9, 22, 22))
+
+## Liste d'un côté : titre de bloc, en-têtes, une ligne par consigne (rond du côté, miniature du schéma — un clic l'agrandit
+## en petite fenêtre —, nom, pastilles d'effet ▲/▼/=, pastille « Choisie »). Rend le bas du panneau.
+static func _liste_intentions(app: Control, page: Control, x: float, y: float, largeur: float, cote: Array, t: Dictionary) -> float:
 	var options: Array = t.get(cote[1], [])
-	if options.is_empty(): return
+	_titre_bloc(page, x, y, str(cote[2]), cote[4])
+	if options.is_empty(): return y + 40
 	var choisie := str(t.get(cote[0], ""))
-	var ecart := 16.0
-	var w := (zone.size.x - ecart * (options.size() - 1)) / options.size()
-	var h := zone.size.y
+	var hauteur := ENTETE_COLONNES + 14 + options.size() * LIGNE + 8
+	var panneau := _panneau_liste(page, Rect2(x, y + 46, largeur, hauteur), "TacticsListe" + str(cote[3]), [[96, "SCHÉMA"], [244, "CONSIGNE"], [532, "EFFETS"]])
 	var actif := _intentions_editables(app)
+	var cle: String = cote[0]
 	for n in options.size():
 		var option: Dictionary = options[n]
 		var id := str(option.get("id", ""))
 		var choisi := id == choisie
-		var rect := Rect2(zone.position.x + n * (w + ecart), zone.position.y, w, h)
-		var cle: String = cote[0]
-		var carte := _carte(page, rect, "TacticsTab%s_%s" % [cote[3], id], choisi, cote[4], actif, func(): _choisir_intention(app, cle, id), "%s\n%s" % [str(option.get("label", "")), str(option.get("description", ""))])
+		var rect := Rect2(12, ENTETE_COLONNES + 12 + n * LIGNE, largeur - 24, LIGNE - 4)
+		var ligne := _ligne(panneau, rect, "TacticsTab%s_%s" % [cote[3], id], choisi, cote[4], actif, func(): _choisir_intention(app, cle, id), "%s\n%s" % [str(option.get("label", "")), str(option.get("description", ""))], n % 2 == 1)
+		var h := rect.size.y
+		_rond_cote(ligne, 18, (h - 40) / 2.0, str(cote[5]), cote[4], choisi)
+		# Miniature du schéma : bouton à part (au-dessus de la ligne), qui ouvre le grand schéma sans choisir.
+		var mini := Button.new()
+		mini.name = "TacticsSchemaLien_%s_%s" % [cote[3], id]
+		mini.flat = true
+		mini.focus_mode = Control.FOCUS_ALL
+		mini.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		mini.tooltip_text = "Schéma · " + str(option.get("label", ""))
+		mini.accessibility_name = mini.tooltip_text
+		var label_option := str(option.get("label", ""))
+		mini.pressed.connect(func(): _fenetre_schema(page, cle, id, label_option, cote[4]))
+		ligne.add_child(mini)
+		D.place(mini, Rect2(72, (h - 60) / 2.0, 112, 60))
 		var schema = Consignes.Schema.new()
 		schema.name = "Schema_" + id
 		schema.cote = cle
 		schema.id = id
 		schema.accent = cote[4]
-		carte.add_child(schema)
-		var haut_schema := h - 190.0
-		D.place(schema, Rect2(12, 12, w - 24, haut_schema))
-		var titre := Kit.titre(carte, 16, haut_schema + 50, str(option.get("label", "")), 28, w - 32)
+		mini.add_child(schema)
+		D.place(schema, Rect2(0, 0, 112, 60))
+		var loupe := C.icon("search", 16, Charte.IVOIRE)
+		mini.add_child(loupe)
+		D.place(loupe, Rect2(92, 40, 16, 16))
+		var titre := Kit.titre(ligne, 232, h / 2.0 + 11, label_option, 28, 280)
 		titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 		titre.add_theme_color_override("font_color", cote[4] if choisi else Charte.IVOIRE)
-		_effets(carte, 16, haut_schema + 66, w - 32, _effets_intention(cle, id), "Effet_%s_" % id)
-		if choisi: Consignes.coche(carte, w - 22, 22)
-		_transparent(carte)
+		_effets(ligne, 520, (h - 34) / 2.0, rect.size.x - 520 - 200, _effets_intention(cle, id), "Effet_%s_" % id)
+		if choisi: Consignes.coche(ligne, rect.size.x - 18, (h - 34) / 2.0)
+		_transparent(ligne)
+	return y + 46 + hauteur
+
+## Petite fenêtre visuelle : le schéma en grand et ses pastilles d'effet (aucune phrase).
+static func _fenetre_schema(page: Control, cle: String, id: String, label: String, couleur: Color) -> void:
+	var fond := Fenetre.ouvrir(page, "TacticsSchemaFenetre", label, "ball" if cle == "attack" else "shield", 860, 600)
+	var schema = Consignes.Schema.new()
+	schema.name = "SchemaGrand_" + id
+	schema.cote = cle
+	schema.id = id
+	schema.accent = couleur
+	schema.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fond.add_child(schema)
+	D.place(schema, Rect2(28, 84, 804, 440))
+	_effets(fond, 28, 542, 804, _effets_intention(cle, id), "EffetGrand_%s_" % id)
 
 static func _choisir_intention(app: Control, cle: String, id: String) -> void:
 	var t: Dictionary = app.model.get("tactics", {})
@@ -251,36 +331,41 @@ static func _zone(app: Control, i: int) -> Array:
 	var locale := str(zone.get("attack", "inherit")) != "inherit" or str(zone.get("defence", "inherit")) != "inherit"
 	return [i + 1, str(zone.get("label", "")), _libelle(carnet.get("attackOptions", []), zone.get("effectiveAttack")), _libelle(carnet.get("defenceOptions", []), zone.get("effectiveDefence")), locale, carnet.get("currentZone") == zone.get("id"), str(zone.get("id", i))]
 
-## Plaque d'une zone (posée sur le terrain) : n°, nom, pastilles Attaque / Défense, état ; clic → Plan de jeu.
-static func _plaque_zone(app: Control, page: Control, rect: Rect2, z: Array) -> void:
-	var plaque := D.rect(page, rect, Color(Charte.PANNEAU, .9), Charte.RAYON_CARTE, Charte.VERT_CLAIR if z[5] else Color.TRANSPARENT)
+## Ligne d'une zone : n°, nom, pastilles Attaque (bleu) / Défense (violet), état (drapeau = consigne locale, flèches =
+## plan principal) ; la zone où se joue le match est cerclée de vert. Clic → Plan de jeu.
+static func _ligne_zone(app: Control, parent: Control, rect: Rect2, z: Array, pair: bool) -> void:
+	var fond := Color(Charte.VERT_CLAIR, .12) if z[5] else (Color(Charte.IVOIRE, .035) if pair else Color.TRANSPARENT)
+	var plaque := D.rect(parent, rect, fond, 10, Charte.VERT_CLAIR if z[5] else Color.TRANSPARENT)
 	plaque.name = "TacticsZone_%s" % z[6]
-	var numero := D.text(plaque, 16, 46, "%02d" % int(z[0]), 40, Charte.VERT_CLAIR if z[5] else Charte.IVOIRE, 500, 70)
+	# Deux lignes, rien ne se chevauche même à 1280 : n° à gauche ; en haut le nom et l'état (aligné à droite, place
+	# réservée) ; en bas les pastilles Attaque / Défense.
+	var h := rect.size.y
+	var numero := D.text(plaque, 16, h / 2.0 + 13, "%02d" % int(z[0]), 36, Charte.VERT_CLAIR if z[5] else Charte.IVOIRE, 500, 56)
 	numero.add_theme_font_override("font", Charte.TITRE_FICHE)
-	var nom := Kit.titre(plaque, 86, 40, str(z[1]), 24, rect.size.x - 100)
+	var etat := "Consigne locale" if z[4] else "Plan principal"
+	# Même pastille d'état que le Plan de jeu : turquoise + drapeau « Consigne locale », gris + flèches « Plan principal ».
+	var pastille_etat := Pastilles.pastille(etat, Pastilles.TURQUOISE if z[4] else Charte.IVOIRE_2, "flag-solid" if z[4] else "renew", "", 18, "TacticsZoneEtat_%s" % z[6])
+	var large_etat := Pastilles.poser_a_droite(plaque, pastille_etat, rect.size.x - 12, 8)
+	var nom := Kit.titre(plaque, 70, 32, str(z[1]), 22, rect.size.x - 70 - 12 - large_etat - 12)
 	nom.add_theme_font_override("font", Charte.TITRE_FICHE)
-	Pieces.pastille(plaque, 16, 60, str(z[2]), "ball", "TacticsZoneAttaque_%s" % z[6], "", ATTAQUE)
-	Pieces.pastille(plaque, 16, 102, str(z[3]), "shield", "TacticsZoneDefense_%s" % z[6], "", DEFENSE)
-	var etat := "Locale" if z[4] else "Plan principal"
-	Pieces.pastille(plaque, rect.size.x - 16 - Pieces.largeur_pastille(etat, "flag"), 14, etat, "flag" if z[4] else "renew", "TacticsZoneEtat_%s" % z[6], "", Pieces.VERT if z[4] else Charte.IVOIRE_2)
+	var x := 70.0
+	x += Pieces.pastille(plaque, x, h - 40, str(z[2]), "ball", "TacticsZoneAttaque_%s" % z[6], "", ATTAQUE) + 8
+	Pieces.pastille(plaque, x, h - 40, str(z[3]), "shield", "TacticsZoneDefense_%s" % z[6], "", DEFENSE)
 	_transparent(plaque)
-	Pieces.rendre_cliquable(plaque, rect.size, func(): _ouvrir_carnet(app, 0), "TacticsZoneLien_%s" % z[6], "Zone %d · %s" % [int(z[0]), str(z[1])], "", Charte.RAYON_CARTE)
+	Pieces.rendre_cliquable(plaque, rect.size, func(): _ouvrir_carnet(app, 0), "TacticsZoneLien_%s" % z[6], "Zone %d · %s" % [int(z[0]), str(z[1])], "Zone %d · %s · %s" % [int(z[0]), str(z[1]), etat], 10)
 
-## Les quatre zones en bandes sur la pelouse verticale (en-but adverse en haut).
-static func _zones_verticales(app: Control, page: Control) -> void:
-	var t := Kit.titre(page, 0, Vertical.BANDEAU.position.y + 32, "PAR ZONE", 28, 300)
-	t.add_theme_font_override("font", Charte.TITRE_FICHE)
-	t.name = "TacticsTabPitchTitle"
-	_pelouse(page)
+## Les quatre zones en liste à lignes (même présentation que le Plan de jeu), de nos 22 mètres aux leurs.
+static func _zones_liste(app: Control, page: Control) -> void:
+	_titre_bloc(page, 0, HAUT - 4, "Par zone", Charte.VERT_CLAIR, 300)
+	var titre := page.find_child("TacticsBloc_Par zone".validate_node_name(), false, false)
+	if titre != null: titre.name = "TacticsTabPitchTitle"
 	var zones: Array = _carnet(app).get("zones", [])
-	var bornes := [[83.0, 105.0], [55.0, 83.0], [27.0, 55.0], [5.0, 27.0]]
-	for i in mini(4, zones.size()):
-		var z := _zone(app, i)
-		var a := _point(0, bornes[i][0])
-		var b := _point(Vertical.LARGEUR, bornes[i][1])
-		if z[5]: D.rect(page, Rect2(a, b - a), Color(Charte.VERT_CLAIR, .16)).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var centre := (a + b) / 2.0
-		_plaque_zone(app, page, Rect2(centre.x - 300, centre.y - 75, 600, 150), z)
+	var n := mini(4, zones.size())
+	var largeur := Vertical.TERRAIN.size.x
+	var pas := 96.0
+	var panneau := _panneau_liste(page, Rect2(0, HAUT + 42, largeur, ENTETE_COLONNES + 14 + n * pas + 8), "TacticsZones", [[16, "N°"], [70, "ZONE · ATTAQUE · DÉFENSE"]])
+	for i in n:
+		_ligne_zone(app, panneau, Rect2(12, ENTETE_COLONNES + 12 + i * pas, largeur - 24, pas - 4), _zone(app, i), i % 2 == 1)
 
 # --- Phases arrêtées -------------------------------------------------------------------------------------------------
 
