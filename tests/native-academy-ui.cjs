@@ -66,7 +66,7 @@ func run() -> void:
  await preload("res://qa_runner.gd").settle_club_meetings(app,self,check)
  app._navigate("Centre");await settle()
  check(named("CentreVisuel")==null,"Parcours inactifs : pas encore les pages du Centre")
- await enter(named("academy_activate_action") as Control);await confirm()
+ await enter(named("academy_activate_action") as Control);await response() # clic direct, sans fenêtre Confirmer (règle de Léo, accord de la direction 29/11)
  check(app.model.clubLife.academyPathways.active,"Activation depuis le vrai bouton")
  app._navigate("Centre");await settle()
  check(named("CentreVisuel")!=null and named("CentreHero")==null,"Pages du Centre en pleine largeur, sans héros")

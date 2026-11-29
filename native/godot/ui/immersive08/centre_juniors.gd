@@ -85,6 +85,7 @@ static func _colonne(parent: Control, zone: Rect2, donnees: Dictionary, cat: Arr
 	Pieces.tuile(boite, Rect2(22, 64, tuile, 84), "—" if vide else "▲ %d" % bilan[0], "victoires", Charte.VERT_CLAIR, boite.name + "Victoires", 32)
 	Pieces.tuile(boite, Rect2(32 + tuile, 64, tuile, 84), "—" if vide else "= %d" % bilan[1], "nuls", Charte.IVOIRE, boite.name + "Nuls", 32)
 	Pieces.tuile(boite, Rect2(42 + tuile * 2, 64, tuile, 84), "—" if vide else "▼ %d" % bilan[2], "défaites", Charte.PERTE, boite.name + "Defaites", 32)
+	for suffixe: String in ["Victoires", "Nuls", "Defaites"]: _decoller(boite.get_node(boite.name + suffixe) as Control)
 	# Cinq derniers résultats, du plus ancien au plus récent : lettre (forme du signal) + score.
 	var derniers := resultats.slice(maxi(0, resultats.size() - 5))
 	var case_l := (w - 44.0 - 4 * 10.0) / 5.0
@@ -106,9 +107,17 @@ static func _colonne(parent: Control, zone: Rect2, donnees: Dictionary, cat: Arr
 		lettre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(case_r, case_l / 2.0, 86, "%d-%d" % [pour, contre], 19, Charte.IVOIRE, 700, case_l, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var rang := _rang(donnees, str(cat[0]))
-	Pieces.tuile(boite, Rect2(22, 286, w - 44, 84), "—" if rang.is_empty() else "%de" % int(rang.rang), "classement" if rang.is_empty() else str(rang.competition), Charte.IVOIRE, boite.name + "Rang", 32, "", "trophy")
+	_decoller(Pieces.tuile(boite, Rect2(22, 286, w - 44, 84), "—" if rang.is_empty() else "%de" % int(rang.rang), "classement" if rang.is_empty() else str(rang.competition), Charte.IVOIRE, boite.name + "Rang", 32, "", "trophy"))
 	var prochain := _prochain(donnees, str(cat[0]))
 	Pieces.pastille(boite, 22, 398, "—" if prochain.is_empty() else _date(str(prochain.date)), "calendar", boite.name + "Prochain", "" if prochain.is_empty() else str(prochain.competition), Charte.IVOIRE_2)
+
+## Sous 1920 × 1080, la légende d'une tuile garde le plancher de 12 px : elle monte sur le chiffre (« ▲ 0 » sur
+## « VICTOIRES »). Le chiffre remonte d'autant ; 1920 et 2560 inchangés.
+static func _decoller(tuile: Control) -> void:
+	if tuile == null or C.density >= .7: return
+	var valeur := tuile.get_node_or_null(NodePath(str(tuile.name) + "Valeur")) as Control
+	if valeur == null: return
+	valeur.position.y -= float(maxi(12, C.px(14)) - C.px(14)) + 2.0
 
 static func _rang(donnees: Dictionary, categorie: String) -> Dictionary:
 	for competition: Dictionary in donnees.get("competitions", []):

@@ -25,6 +25,7 @@ var next: Button
 var page_label: Label
 var focused_player_id := ""
 var show_all: Button
+var bouton_suivi: Button
 var en_page := false
 ## Sous-page : tuiles chiffres et pastilles d'état de l'en-tête, mises à jour à chaque redessin.
 var tuiles := {}
@@ -138,6 +139,8 @@ func _nom(parent: Container, person: Dictionary) -> Control:
 	lien.pressed.connect(func():
 		if not en_page: app._clear_dialogs()
 		app.navigation_controller.open_entity(cible))
+	# Largeur du texte seulement : le « i » se pose juste après le nom, pas au bout de la colonne.
+	lien.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	parent.add_child(lien)
 	MiniFiche.lier(app, lien, id, "squad" if professionnel else "academy")
 	return lien
@@ -161,7 +164,11 @@ func _build() -> void:
 		body.add_child(_t(TEXTE_REGLES,14))
 		if not str(data.get("reason","")).is_empty(): body.add_child(_t(str(data.reason),13))
 	if data.get("canEnable",false):
-		var enable := _b("DÉMARRER LE SUIVI DES JEUNES",_enable); enable.name = "YouthDevelopmentEnable"; enable.disabled = app.waiting; body.add_child(enable)
+		var enable := _b("DÉMARRER LE SUIVI DES JEUNES",_enable); enable.name = "YouthDevelopmentEnable"; enable.disabled = app.waiting; body.add_child(enable); bouton_suivi = enable
+		# Vue reconstruite pendant la réponse : le bouton garde son état « ✓ » (pas de second envoi).
+		if state.get("suivi_envoye", false) and app.waiting:
+			enable.text = "✓  Suivi démarré" if en_page else "✓  SUIVI DÉMARRÉ"
+			enable.disabled = true
 		if _court(): enable.tooltip_text = str(data.get("reason",""))
 	show_all = _b("REVENIR À TOUS LES JEUNES",func(): focused_player_id = ""; _redraw())
 	show_all.name = "YouthDevelopmentShowAll"; body.add_child(show_all)
@@ -334,14 +341,33 @@ func _objectif(card: Container, person: Dictionary, annual: bool) -> void:
 		var key := str(plan.get_item_metadata(plan.selected))
 		var selected: Variant = str(focus.get_item_metadata(focus.selected)) if key in ["specialist","integration"] and focus.item_count>0 else null
 		_remember_draft(str(person.id),key,selected)
-	plan.item_selected.connect(func(_index: int): update_focus.call(); remember.call())
-	focus.item_selected.connect(func(_index: int): remember.call())
+	# Enjeu montré AVANT le clic (décision de la direction, 29/11) : pastille seulement si l'objectif choisi change la
+	# qualité réellement travaillée alors qu'une progression ciblée est en cours (le moteur la remet alors à zéro).
+	var enjeu := Jauges.pastille("Ciblée remise à 0", Jauges.ORANGE, "warning", 15)
+	enjeu.name = "YouthPlanReset"
+	enjeu.tooltip_text = "La progression ciblée en cours repart de zéro."
+	enjeu.mouse_filter = Control.MOUSE_FILTER_STOP
+	var update_enjeu := func():
+		var key: String = str(plan.get_item_metadata(plan.selected)) if plan.item_count>0 else ""
+		var vise: String = str(focus.get_item_metadata(focus.selected)) if key in ["specialist","integration"] and focus.item_count>0 else "equilibre"
+		var en_cours: float = float(person.get("current",{}).get("focusedXP",0))
+		enjeu.visible = not annual and en_cours > 0.0 and person.get("activeFocus") != null and vise != str(person.activeFocus)
+	plan.item_selected.connect(func(_index: int): update_focus.call(); remember.call(); update_enjeu.call())
+	focus.item_selected.connect(func(_index: int): remember.call(); update_enjeu.call())
 	update_focus.call()
-	var save := _b("CONFIRMER CET OBJECTIF",func():
+	# Un clic choisit et valide (règle de Léo) : même commande, sans fenêtre ; le bouton montre le résultat.
+	var tenu: Array = []
+	var save := _b("APPLIQUER CET OBJECTIF",func():
 		var key := str(plan.get_item_metadata(plan.selected))
 		var target: Variant = str(focus.get_item_metadata(focus.selected)) if key in ["specialist","integration"] and focus.item_count>0 else null
+		if not tenu.is_empty() and is_instance_valid(tenu[0]):
+			(tenu[0] as Button).text = "✓  OBJECTIF APPLIQUÉ"
+			(tenu[0] as Button).disabled = true
 		_confirm_plan(person,key,target))
+	tenu.append(save)
 	save.name = "YouthPlanSave"; save.set_meta("player_id",str(person.id)); save.disabled = app.waiting or not person.get("canPlan",false) or plan.item_count==0; options.add_child(save)
+	options.add_child(enjeu)
+	update_enjeu.call()
 	plan.disabled = save.disabled; focus.disabled = save.disabled
 	var suggested: Variant = person.get("review",{}).get("recommendation",{}).get("suggestedPlan")
 	if suggested != null and str(suggested) in available and str(suggested) != str(person.get("plan","")):
@@ -612,7 +638,9 @@ func _tuile_jeune(person: Dictionary) -> void:
 	cadre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cadre.name = "YouthTile_" + str(person.id).validate_node_name()
 	_cliquable(cadre, func(): _ouvrir_fiche(person, 0), true)
-	MiniFiche.lier(app, cadre, str(person.id), "squad" if str(person.get("stage","")) == "professional" else "academy")
+	# Carte liée à la tuile (touche I) sans second « i » : posé dans un conteneur, il prenait toute la tuile (« i » géant) ;
+	# le seul « i » de la tuile suit le nom (_nom).
+	load("res://ui/carte_joueur_survol.gd").lier(app, cadre, str(person.id), "squad" if str(person.get("stage","")) == "professional" else "academy")
 	var annual: bool = str(person.get("model",""))=="annual-v11"
 	var current: Dictionary = person.get("current",{})
 	var tete := C.h(16); card.add_child(tete)
@@ -691,15 +719,19 @@ func _tuile_jeune(person: Dictionary) -> void:
 
 func _enable() -> void:
 	var payload := {"confirmed":true,"context":_data().get("context",{}).duplicate(true)}
-	preload("res://ui/immersive08/formation_pages.gd").confirmer(app,"Démarrer le suivi des jeunes","Une référence sera conservée à partir d’aujourd’hui. Le suivi ne produit aucun gain immédiat. Confirmer ?",Callable(app,"_command").bind("youth_development_enable",payload))
+	# Un clic démarre le suivi (règle de Léo, décision de la direction du 29/11) : plus de fenêtre de confirmation.
+	# Même retour que « Appliquer cet objectif » : « ✓ » et désactivé dès le clic, avant la réponse du moteur.
+	state.suivi_envoye = true
+	if is_instance_valid(bouton_suivi):
+		bouton_suivi.text = "✓  Suivi démarré" if en_page else "✓  SUIVI DÉMARRÉ"
+		bouton_suivi.disabled = true
+	app._command("youth_development_enable",payload)
 
 func _confirm_plan(person: Dictionary,plan: String,focus: Variant) -> void:
 	_remember_draft(str(person.id),plan,focus)
 	var payload := {"confirmed":true,"context":_data().get("context",{}).duplicate(true),"playerId":str(person.id),"plan":plan,"focus":focus}
-	var detail := "Cet objectif sert uniquement au suivi : il ne change ni la courbe annuelle, ni le temps de jeu." if str(person.get("model",""))=="annual-v11" else "Le plan répartit le travail à venir, sans gain immédiat."
-	if str(person.get("model",""))!="annual-v11":
-		detail += " Si la qualité ciblée change, la progression ciblée partielle non utilisée est remise à zéro ; les qualités déjà gagnées sont conservées."
-	preload("res://ui/immersive08/formation_pages.gd").confirmer(app,"Adapter l’objectif de "+str(person.name),detail+" Confirmer date une nouvelle période de suivi à partir d’aujourd’hui, même si le plan reste identique. Les minutes, la fatigue et les blessures restent prises en compte. Confirmer ?",Callable(app,"_command").bind("youth_development_plan",payload))
+	# Clic direct (décision de la direction, 29/11) : l'enjeu est montré avant, par la pastille « YouthPlanReset ».
+	app._command("youth_development_plan",payload)
 
 static func _pourcent(value: Variant) -> String: return "%d %%" % roundi(float(value)*100)
 static func _decimal(value: Variant) -> String: return "%.2f" % float(value)
