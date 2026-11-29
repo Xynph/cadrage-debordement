@@ -195,9 +195,66 @@ class Courbe extends Control:
 	var pas := 10.0
 	## Courbe du Niveau (valeur cachée) : forme seule, ni graduation ni valeur en bout de courbe.
 	var sans_chiffres := false
+	## Courbe du Niveau remplie : aire teintée, segments verts (hausse) / rouges (baisse), points étiquetés en lettres du
+	## staff (`lettres` : une par place, "" sinon) et graduations en lettres (`reperes` : [[valeur, lettre]]).
+	var remplie := false
+	var lettres: Array = []
+	var reperes: Array = []
 
 	func _y(v: float, top: float, bottom: float) -> float:
 		return lerpf(bottom, top, inverse_lerp(bas, haut, v))
+
+	static func sens_couleur(avant: float, apres: float) -> Color:
+		return Charte.GAIN if apres > avant + .01 else Charte.PERTE if apres < avant - .01 else Charte.IVOIRE_2
+
+	## Aire, segments colorés par sens, points et lettres (courbe du Niveau).
+	func _remplir(vals: Array, left: float, right: float, top: float, bottom: float, font: Font, px: int) -> void:
+		var points: Array = []
+		for k in vals.size():
+			points.append(null if vals[k] == null else Vector2(lerpf(left, right, float(k) / 12.0), _y(float(vals[k]), top, bottom)))
+		var premier: float = -1.0
+		var dernier_v: float = -1.0
+		for k in vals.size():
+			if vals[k] == null: continue
+			if premier < 0.0: premier = float(vals[k])
+			dernier_v = float(vals[k])
+		var teinte_aire := sens_couleur(premier, dernier_v)
+		# Aire sous chaque morceau continu de courbe.
+		var morceau := PackedVector2Array()
+		for k in vals.size() + 1:
+			var p: Variant = points[k] if k < vals.size() else null
+			if p == null:
+				if morceau.size() >= 2:
+					var poly := morceau.duplicate()
+					poly.append(Vector2(morceau[-1].x, bottom))
+					poly.append(Vector2(morceau[0].x, bottom))
+					draw_colored_polygon(poly, Color(teinte_aire, .16))
+				morceau = PackedVector2Array()
+			else: morceau.append(p)
+		var epais := maxf(2.0, C.px(5))
+		var precedent := -1
+		for k in vals.size():
+			if points[k] == null:
+				precedent = -1
+				continue
+			if precedent >= 0: draw_line(points[precedent], points[k], sens_couleur(float(vals[precedent]), float(vals[k])), epais, true)
+			precedent = k
+		# Points : couleur du sens d'arrivée ; lettre du staff au-dessus de chaque point.
+		var avant: Variant = null
+		var px_petit := maxi(12, C.px(16))
+		for k in vals.size():
+			if points[k] == null:
+				avant = null
+				continue
+			var couleur: Color = Charte.IVOIRE if avant == null else sens_couleur(float(avant), float(vals[k]))
+			var rayon := maxf(4.0, C.px(9 if k == 12 else 7))
+			draw_circle(points[k], rayon + maxf(1.5, C.px(3)), Charte.PANNEAU, true, -1, true)
+			draw_circle(points[k], rayon, couleur, true, -1, true)
+			var mot := str(lettres[k]) if k < lettres.size() else ""
+			if not mot.is_empty() and k < 12:
+				var large := font.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, px_petit).x
+				draw_string(font, Vector2(points[k].x - large / 2.0, points[k].y - rayon - C.px(10)), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, px_petit, Charte.IVOIRE)
+			avant = vals[k]
 
 	func _draw() -> void:
 		var font: Font = C.font(600)
@@ -212,6 +269,12 @@ class Courbe extends Control:
 			draw_line(Vector2(left, y), Vector2(right, y), Color(Charte.FILET, .9), 1.0)
 			if not sans_chiffres: draw_string(font, Vector2(0, y + px * .35), str(roundi(v)), HORIZONTAL_ALIGNMENT_RIGHT, left - C.px(12), px, Charte.IVOIRE_3)
 			v += pas
+		# Repères du Niveau : lettres du staff le long de l'axe (jamais le chiffre du moteur).
+		for r: Array in reperes:
+			var ry := _y(float(r[0]), top, bottom)
+			if ry < top - 1.0 or ry > bottom + 1.0: continue
+			draw_line(Vector2(left, ry), Vector2(right, ry), Color(Charte.IVOIRE_3, .35), 1.0)
+			draw_string(font, Vector2(0, ry + px * .35), str(r[1]), HORIZONTAL_ALIGNMENT_RIGHT, left - C.px(12), px, Charte.IVOIRE_2)
 		for k in etiquettes.size():
 			var x := lerpf(left, right, float(k) / 12.0)
 			if k % 2 == 0 or k == 12:
@@ -223,6 +286,22 @@ class Courbe extends Control:
 		for s: Dictionary in series:
 			var vals: Array = s.valeurs
 			var couleur: Color = s.couleur
+			if remplie:
+				_remplir(vals, left, right, top, bottom, font, px)
+				var fin := Vector2(right, _y(float(vals[-1]), top, bottom))
+				var premier_v: Variant = null
+				for x: Variant in vals:
+					if x != null:
+						premier_v = x
+						break
+				var teinte_fin := sens_couleur(float(premier_v), float(vals[-1]))
+				var mot_fin := "%s %s" % [str(s.get("court", "")), str(lettres[12]) if lettres.size() > 12 else ""]
+				var px_fin := maxi(14, C.px(24))
+				draw_string(font, Vector2(right + C.px(20), fin.y + px_fin * .35), mot_fin.strip_edges(), HORIZONTAL_ALIGNMENT_LEFT, C.px(134), px_fin, teinte_fin if teinte_fin != Charte.IVOIRE_2 else Charte.IVOIRE)
+				# Sens sur la fenêtre : forme + mot doublent la couleur.
+				var sens := "▲ hausse" if teinte_fin == Charte.GAIN else "▼ baisse" if teinte_fin == Charte.PERTE else "= stable"
+				draw_string(font, Vector2(right + C.px(20), fin.y + px_fin * .35 + px * 1.3), sens, HORIZONTAL_ALIGNMENT_LEFT, C.px(134), px, teinte_fin)
+				continue
 			var epais := maxf(2.0, C.px(4))
 			var ligne := PackedVector2Array()
 			var dernier := Vector2.ZERO
@@ -407,6 +486,30 @@ static func _saisons(card: Control, app: Control, player: Dictionary, x: float, 
 		var sens := fin - debut
 		if sens != 0: D.text(card, x + largeur, y + 34 + i * 32, "▲" if sens > 0 else "▼", 19, Charte.GAIN if sens > 0 else Charte.PERTE, 800, 70, HORIZONTAL_ALIGNMENT_RIGHT).name = "ProgressionSaison%d" % i
 
+## Lettre du staff à chaque relevé du Niveau (échelle de la tuile Niveau) ; aujourd'hui = la lettre de la tuile.
+static func _lettre_niveau(app: Control, player: Dictionary, valeur: float) -> String:
+	return Notation.texte_note(Notation.lettre_note(app.model, player, valeur + Notation.decalage_niveau(player), true, "niveau"))
+
+static func _lettres_niveau(app: Control, player: Dictionary, niv: Array) -> Array:
+	var sortie: Array = []
+	for k in niv.size():
+		if niv[k] == null: sortie.append("")
+		elif k == niv.size() - 1: sortie.append(G.rating_text(player, true))
+		else: sortie.append(_lettre_niveau(app, player, float(niv[k])))
+	return sortie
+
+## Graduations du Niveau : une lettre par ligne de la grille, sans répéter la même lettre.
+static func _reperes_niveau(app: Control, player: Dictionary, courbe: Courbe) -> Array:
+	var sortie: Array = []
+	var deja := ""
+	var v := courbe.bas
+	while v <= courbe.haut + .01:
+		var mot := _lettre_niveau(app, player, v)
+		if mot != deja and mot != "?": sortie.append([v, mot])
+		deja = mot
+		v += courbe.pas
+	return sortie
+
 static func _court(libelle: String) -> String:
 	return libelle if libelle.length() <= 11 else libelle.substr(0, 10).strip_edges() + "."
 
@@ -446,6 +549,9 @@ static func construire(page: Control, app: Control, player: Dictionary, top: flo
 		courbe.series.append({"valeurs": niv, "couleur": Charte.IVOIRE, "court": "Niveau"})
 		courbe.sans_chiffres = true
 		_cadre_y(courbe, niv)
+		courbe.remplie = true
+		courbe.lettres = _lettres_niveau(app, player, niv)
+		courbe.reperes = _reperes_niveau(app, player, courbe)
 		haut.add_child(courbe)
 		D.place(courbe, Rect2(24, 96, 1700, 370))
 		_saisons(haut, app, player, 1780, 140, 440)

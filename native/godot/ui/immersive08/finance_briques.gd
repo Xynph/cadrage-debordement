@@ -49,6 +49,17 @@ static func _panneau(parent: Node, rectangle: Rect2, titre: String, id: String, 
 			droite.name = "CardCaption"
 	return panel
 
+## Carte de chiffre dans un panneau : rayon 12, ombre de la charte, fond légèrement teinté de la couleur de sa donnée.
+static func _carte(parent: Node, rectangle: Rect2, couleur: Color, id: String) -> Panel:
+	var carte := Panel.new()
+	carte.name = id
+	var style := _style(Charte.PANNEAU_2.lerp(couleur, .14))
+	style.set_corner_radius_all(C.px(Charte.RAYON_CARTE))
+	carte.add_theme_stylebox_override("panel", Charte.ombrer(style, Charte.RAYON_CARTE))
+	parent.add_child(carte)
+	D.place(carte, rectangle)
+	return carte
+
 ## Petit « i » juste après le titre d'un panneau (l'explication passe en infobulle).
 static func _info_titre(panel: Panel, titre: String, bulle: String, id: String) -> void:
 	Pieces.info(panel, 20.0 + Pieces.largeur_titre(titre.to_upper(), 26) + 12.0, 18, bulle, id)

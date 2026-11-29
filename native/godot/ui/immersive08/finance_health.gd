@@ -5,7 +5,8 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
-const COLORS := {"fragile": Charte.D, "correcte": Charte.N, "saine": Charte.V, "riche": Charte.V}
+## Couleur franche par état (palette commune) : perte rouge, état moyen bleu (information), bon état vert gain.
+const COLORS := {"fragile": Charte.PERTE, "correcte": Charte.MORAL, "saine": Charte.GAIN, "riche": Charte.GAIN}
 
 ## Trois barres, une par saison close (la plus récente à droite), vertes au-dessus de l’équilibre, rouges en dessous.
 ## L’échelle est propre au club : la forme compte, pas le montant.
@@ -25,8 +26,8 @@ class Sparkline extends Control:
 			var x := slot * (3 - values.size() + i) + slot * .22
 			var bar := Rect2(x, zero - height if v >= 0.0 else zero, slot * .56, height)
 			# Au-dessus de la ligne : barre pleine ; en dessous : barre creuse (la forme porte le signe, pas la couleur).
-			if v >= 0.0: draw_rect(bar, Charte.IVOIRE_2)
-			else: draw_rect(bar, Charte.IVOIRE_2, false, maxf(1.5, C.px(2)))
+			if v >= 0.0: draw_rect(bar, Charte.GAIN)
+			else: draw_rect(bar, Charte.PERTE, false, maxf(1.5, C.px(2)))
 
 static func color(health: Variant) -> Color:
 	if health is Dictionary: return COLORS.get(str(health.get("etiquette", "")), C.MUTED)
