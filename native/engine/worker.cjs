@@ -217,7 +217,10 @@ function createBridge(options={}){
   ctx=vm.createContext({console:{log(){},warn(){},error(){}},Intl:engineIntl,Math:math,Date:EngineDate,Set,JSON,CDNativeHeadless:true,document:{querySelector:()=>element},window:{CDNativeHeadless:true,CDOfflineStorage:storage,CDOfflineError:true},localStorage:storage,setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInterval(){},nativeDataDirectory:dataDir});
   // Harnais de test (testVm) : les commandes lourdes (relecture des sections, passage de saison) dépassent 15 s sur un runner lent.
   // Harnais testVm : garde contre une boucle sans fin seulement (carriere-monde-fin-de-saison et carriere-chrono la relèvent déjà à 600 s) ; un « Saison suivante » sur un runner chargé dépassait 120 s.
-  const vmLimit=options.testVm===true?600000:15000;
+  // Jeu : garde contre une boucle sans fin, pas un chronomètre. À 15 s, une clôture de semaine sur un PC lent (≈ 15 s sur
+  // le runner Windows de la recette, 29/11/2026) coupait la commande en plein calcul (« Script execution timed out ») :
+  // 120 s, « Continuer » montrant déjà son attente.
+  const vmLimit=options.testVm===true?600000:120000;
   const run=(source,filename)=>vm.runInContext(source,ctx,filename?{timeout:vmLimit,filename}:{timeout:vmLimit});
   // Visage affiché d'un joueur (même calcul que la projection des portraits) : repris tel quel par la reconversion en staff.
   ctx.nativePortraitLook=process.env.CD_PORTRAIT_CARRURE==='0'?undefined:(player,world)=>{

@@ -195,7 +195,8 @@ func _display_reception() -> void:
 	_dismiss()
 	await _settle()
 
-func _wait(limit_ms:int=20000) -> bool:
+## 120 s : même garde que le moteur du jeu (native/engine/worker.cjs), une journée lente n'est pas une panne.
+func _wait(limit_ms:int=120000) -> bool:
 	var deadline:=Time.get_ticks_msec()+limit_ms
 	var started := Time.get_ticks_msec()
 	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec()<deadline:await get_tree().process_frame
