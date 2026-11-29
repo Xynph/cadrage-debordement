@@ -88,7 +88,7 @@ func _ligne_personne(parent: Control, p: Dictionary, zone: Rect2, avec_potentiel
 			app.navigation_controller.open_entity(cible))
 		ligne.add_child(bouton)
 		D.place(bouton, Rect2(44, 0, 300, zone.size.y))
-		MiniFiche.lier(app, bouton, id, "academy")
+		CarteSurvol.lier_info(app, bouton, id, "academy", Callable(), false)
 		lien = bouton
 	else:
 		D.text(ligne, 44, 26, nom_texte, 22, Charte.IVOIRE, 700, 300)
