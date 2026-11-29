@@ -12,7 +12,7 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const EnPlace = preload("res://ui/confirmation_en_place.gd")
 const G = preload("res://ui/game_skin.gd")
-const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
+const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const HOTE := "FormationHote"
 const PAGES := ["suivi", "revue", "pret"]
 const TITRES := {"suivi":"Suivi des jeunes", "revue":"Nouvelle génération du centre", "pret":"Prêt d’un jeune professionnel"}
@@ -239,7 +239,7 @@ static func _revue(app: Control, cadre: Control) -> void:
 		var cible := {"kind":"academy", "id":str(joueur.id)}
 		fiche.pressed.connect(func(): app.navigation_controller.open_entity(cible))
 		rang.add_child(fiche)
-		MiniFiche.lier(app, fiche, str(joueur.id), "academy")
+		CarteSurvol.lier_info(app, fiche, str(joueur.id), "academy", Callable(), false)
 	rafraichir.call()
 	envoi[0] = (func():
 		if valider.disabled: return

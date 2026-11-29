@@ -70,7 +70,7 @@ func _strip() -> void:
 	nom.pressed.connect(func(): app.navigation_controller.open_entity(cible))
 	strip.add_child(nom)
 	D.place(nom, Rect2(22, 30, 480, 44))
-	MiniFiche.lier(app, nom, str(p.id), "squad" if pro else "academy")
+	CarteSurvol.lier_info(app, nom, str(p.id), "squad" if pro else "academy", Callable(), false)
 	var fin: Variant = p.get("contractEnd")
 	var contrat := " · contrat d’espoir jusqu’en %s" % G.contract_year(fin) if (fin is int or fin is float) and not pro else ""
 	Kit.texte(strip, 22, 92, "%s · %s ans%s" % [str(p.pos), G.n(p.age), contrat], Charte.IVOIRE_2, 520, 17)
