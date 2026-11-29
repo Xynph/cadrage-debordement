@@ -10,7 +10,7 @@ const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const RI = preload("res://ui/contextual/rooms/room_identity.gd")
 const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
-const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
+const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Nom = preload("res://ui/person_name.gd")
 const MeteoTexte = preload("res://ui/contextual/meteo_texte.gd")
 
@@ -138,7 +138,7 @@ class Terrain extends Control:
 			if not j.is_empty():
 				var pid := str(j.get("id", ""))
 				m.pressed.connect(func(): load("res://ui/immersive08/avant_match_terrain.gd").ouvrir_joueur(app, pid))
-				MiniFiche.lier(app, m, pid, "squad" if not P.player(app.model, pid).is_empty() else "adverse")
+				CarteSurvol.lier_info(app, m, pid, "squad" if not P.player(app.model, pid).is_empty() else "adverse", Callable(), true)
 				m.accessibility_name = "%d · %s" % [i + 1, str(j.get("name", ""))]
 			else: m.disabled = true
 			add_child(m)

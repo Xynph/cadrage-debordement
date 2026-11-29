@@ -9,6 +9,7 @@ const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Zones = preload("res://ui/immersive08/standings_zones.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
+const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const PORTRAIT = preload("res://guide/assets/coach-poses.png")
 const MATTE = preload("res://guide/coach_matte.gdshader")
 
