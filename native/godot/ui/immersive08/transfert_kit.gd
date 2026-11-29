@@ -49,7 +49,7 @@ const MOT_STATUT := {"a_traiter": "À traiter", "en_attente": "En attente", "res
 static func cache(app: Control) -> Dictionary:
 	var etat: Variant = app.management_ui.get("transfert")
 	if not etat is Dictionary:
-		etat = {"devis": {}, "demande": {}, "sens": "tous", "etat": "tous"}
+		etat = {"devis": {}, "demande": {}, "dernier": {}, "avant": {}, "sens": "tous", "etat": "tous"}
 		app.management_ui["transfert"] = etat
 	return etat
 
@@ -108,12 +108,15 @@ static func envoyer(app: Control, commande: String, payload: Dictionary) -> bool
 static func devis(app: Control, cle: String, commande: String, payload: Dictionary, valide: Callable) -> Dictionary:
 	var etat := cache(app)
 	var recu: Variant = app.model.get("meta", {}).get("devis")
-	if recu is Dictionary and valide.call(recu): etat.devis[cle] = recu
+	if recu is Dictionary and valide.call(recu):
+		etat.devis[cle] = recu
+		etat.dernier[cle] = recu
 	if etat.devis.has(cle): return etat.devis[cle]
 	if not etat.demande.has(cle):
 		etat.demande[cle] = true
 		app.call_deferred("_command", commande, payload)
-	return {}
+	# En attendant la réponse (rafraîchie à chaque étape) : le dernier devis reste affiché, la page ne clignote pas.
+	return etat.dernier.get(cle, {})
 
 static func devis_offre(app: Control, player_id: String, seller_id: int) -> Dictionary:
 	return devis(app, "offre|" + player_id, "affaire_devis", {"playerId": player_id, "sellerId": seller_id},
@@ -158,6 +161,30 @@ static func ouvrir_fiche(app: Control, id: String) -> void:
 		app.navigation_controller.open_entity({"kind": "player", "id": id})
 	else:
 		load("res://ui/immersive08/recruitment_pages.gd").ouvrir_dossier(app, "interclub", id)
+
+## Joueur sous contrat d'un autre club (marché entre clubs) : sa ligne {id, clubId, …}, ou {} (joueur libre, ou de chez nous).
+static func candidat_interclub(app: Control, id: String) -> Dictionary:
+	if id.is_empty() or notre_joueur(app, id): return {}
+	var candidats: Variant = app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates")
+	if not candidats is Array: return {}
+	for c: Variant in candidats:
+		if c is Dictionary and str(c.get("playerId", c.get("id", ""))) == id and c.get("clubId") != null: return c
+	return {}
+
+## « Approcher le joueur » : un joueur d'un autre club ouvre l'écran « Faire une offre » (le chemin normal), un joueur libre
+## garde sa négociation avec l'agent (page « Offre au joueur »). L'ancienne fenêtre du marché entre clubs reste appelable en code.
+static func approcher(app: Control, id: String, retour: Dictionary = {}) -> void:
+	var candidat := candidat_interclub(app, id)
+	var Pages: Script = load("res://ui/immersive08/recruitment_pages.gd")
+	if candidat.is_empty():
+		Pages.ouvrir(app, "negociation", {"player_id": id})
+		return
+	var ouverte := affaire_du_joueur(app, id)
+	if not ouverte.is_empty(): ouvrir_affaire(app, ouverte, retour)
+	else:
+		var args := {"player_id": id, "seller_id": int(float(str(candidat.get("clubId", -1))))}
+		if not retour.is_empty(): args["retour_page"] = retour
+		ouvrir(app, "offre_club", args)
 
 static func ouvrir_club(app: Control, id: Variant) -> void:
 	app.navigation_controller.open_entity({"kind": "club", "id": str(int(float(str(id))))})
@@ -214,6 +241,14 @@ static func texte(parent: Node, x: float, base: float, valeur: String, couleur: 
 static func chiffre(parent: Node, x: float, base: float, valeur: String, couleur: Color = Charte.IVOIRE, taille: int = 30, largeur: float = 0, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var etiquette := D.text(parent, x, base, valeur, taille, couleur, 800, largeur, align)
 	etiquette.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
+	return etiquette
+
+## Chiffre barré (ancienne valeur) : le montant en gris et un trait à sa mesure. Renvoie la largeur posée.
+static func chiffre_barre(parent: Control, x: float, base: float, valeur: String, taille: int = 28) -> Label:
+	var etiquette := chiffre(parent, x, base, valeur, Charte.IVOIRE_3, taille, 260)
+	var largeur := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	etiquette.set_meta("largeur", largeur)
+	D.line(parent, Vector2(x, base - taille * .34), Vector2(x + largeur, base - taille * .34), Charte.IVOIRE_3, 2)
 	return etiquette
 
 ## Étiquette de colonne (petites capitales ivoire-3).
@@ -504,7 +539,7 @@ static func fil(app: Control, cadre: Control, zone: Rect2, a: Dictionary, nom_cl
 		var teinte: Color = Charte.IVOIRE_2
 		var forme := "arrow"
 		if verdict == "ok":
-			mot = "Acceptée" if de == "nous" and kind == "offre" else "Accord"
+			mot = "Acceptée" if de == "nous" and kind in ["offre", "demande"] else "Accord"
 			teinte = Pieces.VERT
 			forme = "check"
 		elif verdict == "contre":
@@ -532,7 +567,7 @@ static func fil(app: Control, cadre: Control, zone: Rect2, a: Dictionary, nom_cl
 			teinte = Pieces.VERT
 			forme = "check"
 		else:
-			mot = "Envoyée"
+			mot = "Reçue" if de == "club" else "Envoyée"
 		var largeur := Pieces.largeur_pastille(mot, "x")
 		pastille(fond, zone.size.x - largeur - 20, y + 30, mot, teinte, forme, "Transfert_commun_fil_verdict_%d" % i)
 		y += hauteur_ligne
@@ -589,12 +624,12 @@ static func action(cadre: Control, zone: Rect2, libelle: String, id: String, app
 ## Pose le cadre de la page (2248 × 1000), la frise (sur la page), le bandeau du budget, le fil et le bandeau du joueur.
 ## Renvoie {corps: Rect2, a: Dictionary, nom_club, nom_agent}. `a` : l'affaire (peut être vide). `joueur` : {nom, poste, age,
 ## contratFin}. `courante` : étape en cours (1-4 achat, 1-3 vente).
-static func squelette(app: Control, cadre: Control, titre: Label, libelle_titre: String, courante: int, a: Dictionary, joueur: Dictionary, player_id: String, club_id: Variant, club_nom: String, nom_agent: String = "Agent", rallonge: int = 0, etapes: Array = ETAPES_ACHAT) -> Dictionary:
+static func squelette(app: Control, cadre: Control, titre: Label, libelle_titre: String, courante: int, a: Dictionary, joueur: Dictionary, player_id: String, club_id: Variant, club_nom: String, nom_agent: String = "Agent", rallonge: int = 0, etapes: Array = ETAPES_ACHAT, nom_fil: String = "") -> Dictionary:
 	D.place(cadre, Rect2(0, 146, LARGEUR, HAUTEUR))
 	titre.text = libelle_titre.to_upper()
 	frise(cadre.get_parent() as Control, etapes, courante)
 	bandeau_budget(app, cadre, Rect2(24, 18, LARGEUR - 48, 62), rallonge)
-	fil(app, cadre, FIL, a, club_nom, nom_agent)
+	fil(app, cadre, FIL, a, club_nom if nom_fil.is_empty() else nom_fil, nom_agent)
 	bandeau_joueur(app, cadre, Rect2(CORPS_X, 96, CORPS_L, 124), player_id, joueur, club_id, club_nom)
 	return {"corps": Rect2(CORPS_X, 236, CORPS_L, PIED_Y - 252.0), "a": a}
 
