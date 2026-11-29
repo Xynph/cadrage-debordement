@@ -50,6 +50,12 @@ func enter(button: Button) -> void:
 		Input.parse_input_event(event)
 		await process_frame
 	await settle()
+## Entrée sur un joueur adverse ouvre son dossier dans des petites fenêtres (marché entre clubs + fiche) : elles restent
+## ouvertes et absorbent les Entrées suivantes (avant, les Entrées de la presse puis de la feuille les refermaient par hasard).
+func close_windows() -> void:
+	for window: Node in app.find_children("*","Window",true,false):
+		if window is Window and (window as Window).visible: (window as Window).hide()
+	await settle()
 func render(model: Dictionary) -> void:
 	app.model = model.duplicate(true)
 	app.management_ui.preparation = {"tab":0,"outer":[0,0,0],"attack":0,"defense":0,"focus":["","",""]}
@@ -111,6 +117,7 @@ func run() -> void:
 	if first != null and not first.disabled:
 		await enter(first)
 		check(app.route != "Préparation", "Entrée sur un joueur adverse ouvre sa fiche ou son club, jamais une fenêtre")
+		await close_windows()
 		app._navigate("Préparation")
 		await settle()
 	var controlled := original.duplicate(true)
