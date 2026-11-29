@@ -173,7 +173,8 @@ func run() -> void:
 		cible = lien_nom(10)
 		if not is_instance_valid(cible): continue
 		await cliquer(cible)
-		apparue = await until(func(): return Carte.actuelle(app) != null, 3000)
+		# 8 s : sur un runner saturé (≈ 280 % de processeur), la carte du direct a dépassé 3 s le 29/11.
+		apparue = await until(func(): return Carte.actuelle(app) != null, 8000)
 	check(apparue, "Match en cours : un clic sur le nom ouvre la carte")
 	check(not bool(app.model.live.get("paused", false)), "Le survol ne met pas le match en pause")
 	# Le direct continue (Mon XV redessiné sous la souris) : la carte reste ouverte tant que l'écran 2D est là.
