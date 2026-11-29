@@ -50,7 +50,7 @@ jobs:
   continuer-arrets-saison:
     name: Continuer - arrets informatifs sur une saison
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v5
         with:
@@ -61,7 +61,9 @@ jobs:
       - name: Saison complete jouee a Continuer
         env:
           ARRETS_SAISON_COMPLETE: '1'
-        run: timeout --signal=TERM --kill-after=10s 2400s node tests/continuer-arrets-saison.cjs
+        # Saison avec arrets (≈ 26 min, run 46211727047 du 29/11) puis parcours sans arrets jusqu'au 15/12 : 2400 s coupaient
+        # la seconde moitie ; 3600 s laissent la marge d'un runner charge.
+        run: timeout --signal=TERM --kill-after=10s 3600s node tests/continuer-arrets-saison.cjs
   evidence:
     name: Validation carrieres longues
     if: ${{ always() }}
