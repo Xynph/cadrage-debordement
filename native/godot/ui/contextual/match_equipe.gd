@@ -83,7 +83,7 @@ func _rafraichir() -> void:
 	Pilotage.confirmer(p, envois)
 	# Plus rien en attente : un cran non confirmé a été refusé, le modèle reprend la main.
 	if not bool(app.waiting): envois.clear()
-	var cle := JSON.stringify([onglet, poste_choisi, entrant_choisi, taille, live.get("lineup"), live.get("reserves"), live.get("substitutions"), live.get("paused"),
+	var cle := JSON.stringify([onglet, poste_choisi, entrant_choisi, taille, live.get("lineup"), live.get("reserves"), live.get("substitutions"), live.get("remplacementsRestants"), live.get("retoursTactiquesRestants"), live.get("paused"),
 		live.get("finished"), p, envois, _direct().get("notes"), _direct().get("cartons"), _model.get("tactics"), _message, _conseil_ecarte, _horloge(), _score(), live.get("teams")])
 	if cle == _cle: return
 	_cle = cle

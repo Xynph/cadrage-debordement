@@ -50,6 +50,7 @@ class Medaillon extends Button:
 	var niveau_haut := -1
 	var choisi := false
 	var cible := false
+	var au_poste := -1 ## Familiarité (0-4) de l'entrant choisi à CE poste ; -1 hors choix : marqueur ✓ ◐ ✕ sous le visage.
 	var calque: Control
 	func _init() -> void:
 		flat = true
@@ -86,6 +87,8 @@ class Medaillon extends Button:
 		calque.draw_arc(rond, 13.0 * k, 0, TAU, 32, C.IVORY, 2.0 * k, true)
 		var largeur := police.get_string_size(numero, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
 		calque.draw_string(police, rond + Vector2(-largeur / 2.0, (police.get_ascent(corps) - police.get_descent(corps)) / 2.0), numero, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, C.IVORY)
+		# Entrant choisi : au poste (✓ vert), dépanne (◐ orange) ou hors poste (✕ rouge), en bas à droite du visage.
+		if au_poste >= 0: load("res://ui/contextual/match_banc_pastilles.gd").dessiner_marqueur(calque, c + Vector2(R - 6.0, R - 8.0) * k, 14.0 * k, au_poste)
 		if niveau.is_empty(): return
 		var corps_n := maxi(12, roundi(17.0 * k))
 		var l := police.get_string_size(niveau, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n).x
@@ -148,6 +151,7 @@ func _terrain(centre: VBoxContainer) -> void:
 		medaillon.numero = str(MenuJoueur.numero_feuille(_live(), str(joueur.get("id", "")), slot + 1) if joueur is Dictionary else slot + 1)
 		medaillon.choisi = poste_choisi == slot
 		medaillon.cible = slot in cibles
+		if medaillon.cible and joueur is Dictionary: medaillon.au_poste = Pastilles.niveau_au_poste(_joueur_complet(_reserve(entrant_choisi)), slot + 1)
 		medaillon.custom_minimum_size.x = px(128)
 		var pile := _v(3)
 		pile.alignment = BoxContainer.ALIGNMENT_BEGIN
