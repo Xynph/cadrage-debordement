@@ -1,8 +1,7 @@
 extends Control
 ## Presse : « La voix du club » (design/ux/06-presse.md, variante 3 « Synthèse à gauche » choisie par Léo le 19/11/2026).
 ## Colonne de gauche : l'image du club (médias, supporters, pression en verdict à trois paliers) et la salle de presse ;
-## à droite : Journal (coupure de journal + résultats), Conférence, Historique, Portraits. Quand la conférence est tenue,
-## la barre pleine largeur de la variante 2 remplace la carte « salle de presse ».
+## à droite : Journal (coupure de journal + résultats), Historique, Portraits (relations en lecture seule).
 ## Tout ce qui ressemble à un lien en est un : club → fiche du club, joueur → fiche (mini-fiche au survol),
 ## journaliste → ses Portraits, échange → son détail, score → la coupure. Aucune petite fenêtre.
 const C = preload("res://ui/immersive08/components.gd")
@@ -22,9 +21,8 @@ const HEIGHT := 1240
 const LEFT_W := 496
 const RIGHT_X := 516
 const RIGHT_W := WIDTH - RIGHT_X
-const TABS := ["Journal", "Conférence", "Historique", "Portraits"]
-const SLOTS := ["Journal", "Conférence", "Historique", "Relations"]
-const BAR_H := 196
+const TABS := ["Journal", "Historique", "Portraits"]
+const SLOTS := ["Journal", "Historique", "Relations"]
 
 ## Jauge à repère : piste, remplissage, repère de la valeur ; segments optionnels (verdict à trois paliers).
 class Barre extends Control:
@@ -56,9 +54,6 @@ var app: Control
 var data: Dictionary
 var tabs: TabContainer
 var controls: Array[Button] = []
-var draft_status: Label
-var draft_count: Label
-var action: Button
 var division_chooser: OptionButton
 var active := 0
 
@@ -79,11 +74,8 @@ func _build() -> void:
 		vide.add_child(_titre("JOURNAL INDISPONIBLE", 34))
 		vide.add_child(C.wrap("Le journal sera disponible après création d’une carrière.", 22, C.MUTED, false))
 		return
-	var tenue := _held_outcome()
-	var top := 76 + (BAR_H + 20 if not tenue.is_empty() else 0)
-	if not tenue.is_empty(): _held_bar(tenue)
-	_left(top, not tenue.is_empty())
-	_desk(top)
+	_left(76)
+	_desk(76)
 
 # --- Outils de composition ----------------------------------------------------------------------------------------
 
@@ -262,7 +254,7 @@ func _barre(valeur: float, couleur: Color, hauteur: int = 8, segments: Array = [
 	barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return barre
 
-# --- En-tête, barre « conférence tenue », colonne de gauche -----------------------------------------------------
+# --- En-tête, colonne de gauche -----------------------------------------------------
 
 func _title() -> void:
 	var ligne := C.h(22)
@@ -284,65 +276,10 @@ func _title() -> void:
 	add_child(droite)
 	D.place(droite, Rect2(WIDTH - 900, 22, 900, 34))
 
-## Dernier retour de conférence de cette saison, quand plus rien n'est à préparer (état « conférence tenue »).
-func _held_outcome() -> Dictionary:
-	var conference: Dictionary = data.get("conference", {})
-	var outcome: Variant = data.get("lastOutcome")
-	if data.is_empty() or conference.get("available", false) or not outcome is Dictionary: return {}
-	if int(outcome.context.season) != int(data.get("context", {}).get("season", -1)): return {}
-	return outcome
-
-func _held_bar(outcome: Dictionary) -> void:
-	var colonne := _boite(self, Rect2(0, 76, WIDTH, BAR_H), "PressHeldBar", C.PANEL, 26)
-	var rang := C.h(40)
-	colonne.add_child(rang)
-	var gauche := C.v(8)
-	gauche.custom_minimum_size.x = C.px(520)
-	rang.add_child(gauche)
-	var statut := C.h(10)
-	var marque := ColorRect.new()
-	marque.color = C.IVORY
-	marque.custom_minimum_size = Vector2(C.px(5), C.px(30))
-	marque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	statut.add_child(marque)
-	var titre := _titre("CONFÉRENCE TENUE", 34)
-	titre.name = "PressConferenceState"
-	statut.add_child(titre)
-	gauche.add_child(statut)
-	gauche.add_child(_texte("Semaine %d · %s" % [int(outcome.context.week) + 1, _club_name(outcome.context.club)], 19, C.MUTED))
-	action = _lien("Consulter le compte rendu", func(): _select(1), 21, false, "OpenPressConference", true)
-	C.style_bouton_contour(action, 21)
-	action.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	gauche.add_child(action)
-	draft_status = C.label("", 18, C.MUTED, false, 500)
-	draft_status.name = "PressDraftStatus"
-	gauche.add_child(draft_status)
-	var tuiles := C.h(18)
-	tuiles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rang.add_child(tuiles)
-	for entree: Array in [["morale", "Moral"], ["trust", "Direction"], ["mediaTrust", "Médias"], ["fanTrust", "Supporters"], ["boardPressure", "Pression"]]:
-		var cle: String = entree[0]
-		var avant: float = float(outcome.before.get(cle, 0))
-		var apres: float = float(outcome.after.get(cle, 0))
-		var delta: float = float(outcome.delta.get(cle, 0))
-		var tuile := C.v(4)
-		tuile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tuile.add_child(_petit(str(entree[1]), 16, C.MUTED))
-		tuile.add_child(C.label("%d → %d" % [roundi(avant), roundi(apres)], 34, C.IVORY, true, 700))
-		tuile.add_child(C.label("%+d" % roundi(delta), 22, _couleur_delta(cle, delta), true, 700))
-		tuiles.add_child(tuile)
-	_update_draft()
-
-func _couleur_delta(cle: String, delta: float) -> Color:
-	if is_zero_approx(delta): return C.MUTED
-	var bon := delta > 0 if cle != "boardPressure" else delta < 0
-	return Charte.V if bon else Charte.D
-
-func _left(top: int, tenue: bool) -> void:
+func _left(top: int) -> void:
 	_image_card(top)
 	var bas := top + 490
-	if tenue: _memory_card(Rect2(0, bas, LEFT_W, HEIGHT - bas))
-	else: _room_card(Rect2(0, bas, LEFT_W, HEIGHT - bas))
+	_memory_card(Rect2(0, bas, LEFT_W, HEIGHT - bas))
 
 func _image_card(top: int) -> void:
 	var colonne := _boite(self, Rect2(0, top, LEFT_W, 470), "PressImage", C.PANEL, 24)
@@ -413,62 +350,6 @@ func _pression(parent: Node, brut: Variant) -> void:
 	cadre.add_child(legende)
 	parent.add_child(cadre)
 
-func _room_card(rect: Rect2) -> void:
-	var colonne := _boite(self, rect, "PressConferenceBrief", C.PANEL, 24)
-	var titre_presse := _titre("LA SALLE DE PRESSE", 30)
-	titre_presse.add_theme_font_override("font", Charte.TITRE_FICHE)
-	colonne.add_child(titre_presse)
-	var conference: Dictionary = data.get("conference", {})
-	var available: bool = conference.get("available", false)
-	var questions: Array = conference.get("questions", [])
-	# Ouverte depuis le rail (sans le courrier d'invitation) : la conférence reste derrière son courrier.
-	var invited: bool = available and str(app.get_meta("press_mail_origin", "")) == str(conference.get("invitationId", ""))
-	var statut := C.h(10)
-	var marque := ColorRect.new()
-	marque.color = C.IVORY
-	marque.custom_minimum_size = Vector2(C.px(5), C.px(28))
-	marque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	statut.add_child(marque)
-	var etat := ("CONFÉRENCE OUVERTE" if invited else "UNE CONFÉRENCE T’ATTEND") if available else "PAS DE CONFÉRENCE CETTE SEMAINE"
-	var titre := _titre(etat, 26)
-	titre.name = "PressStatusTitle"
-	statut.add_child(titre)
-	colonne.add_child(statut)
-	if available and invited:
-		var chiffres := C.h(26)
-		var brouillon: Dictionary = app.get_meta("press_draft_choices", {})
-		for entree: Array in [[questions.size(), "questions"], [brouillon.size(), "en brouillon"]]:
-			var bloc := C.v(0)
-			var nombre := C.label(str(entree[0]), 50, C.IVORY, true, 700)
-			if str(entree[1]) == "en brouillon": draft_count = nombre
-			bloc.add_child(nombre)
-			bloc.add_child(C.label(str(entree[1]), 18, C.MUTED, false, 500))
-			chiffres.add_child(bloc)
-		colonne.add_child(chiffres)
-	var moment: Variant = conference.get("moment")
-	var contexte := ""
-	if available:
-		contexte = str(moment.get("label", "")) if moment is Dictionary else ""
-	else:
-		contexte = str(conference.get("reason", "Le journal et les archives restent consultables."))
-	var detail := _texte(contexte, 18, C.MUTED)
-	detail.name = "PressConferenceState" if not available or not invited else "PressConferenceMoment"
-	colonne.add_child(detail)
-	draft_status = C.label("", 18, C.MUTED, false, 600)
-	draft_status.name = "PressDraftStatus"
-	colonne.add_child(draft_status)
-	if available and not invited:
-		action = _lien("Ouvrir la Réception", func(): app._navigate("Réception"), 21, false, "OpenPressConference", true)
-	else:
-		var legende := "Préparer la conférence" if available else ("Consulter le compte rendu" if data.get("lastOutcome") is Dictionary else "Voir l’historique")
-		var cible := 1 if available or data.get("lastOutcome") is Dictionary else 2
-		action = _lien(legende, func(): _select(cible), 21, false, "OpenPressConference", true)
-	action.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	colonne.add_child(action)
-	_update_draft()
-	colonne.add_child(C.rule())
-	_memory_block(colonne)
-
 func _memory_card(rect: Rect2) -> void:
 	var colonne := _boite(self, rect, "PressMemoryBrief", C.PANEL, 24)
 	_memory_block(colonne)
@@ -478,28 +359,9 @@ func _memory_block(colonne: VBoxContainer) -> void:
 	var history: Array = data.get("history", [])
 	var people: Array = data.get("people", [])
 	var liens := C.h(14)
-	liens.add_child(_compteur(history.size(), "déclarations" if history.size() > 1 else "déclaration", func(): _select(2), "OpenPressHistory"))
-	liens.add_child(_compteur(people.size(), "journalistes" if people.size() > 1 else "journaliste", func(): _select(3), "OpenPressPeople"))
+	liens.add_child(_compteur(history.size(), "déclarations" if history.size() > 1 else "déclaration", func(): _select(1), "OpenPressHistory"))
+	liens.add_child(_compteur(people.size(), "journalistes" if people.size() > 1 else "journaliste", func(): _select(2), "OpenPressPeople"))
 	colonne.add_child(liens)
-	var policy: Dictionary = data.get("policy", {})
-	if policy.is_empty(): return
-	colonne.add_child(C.rule())
-	var entete := C.h(8)
-	entete.add_child(_petit("Conférences ordinaires", 16, C.MUTED))
-	if not str(policy.get("notice", "")).is_empty(): entete.add_child(_info(str(policy.get("notice", "")), "Conferences"))
-	colonne.add_child(entete)
-	var actuel := str(policy.get("ordinary", "moi"))
-	var choix := C.h(10)
-	for option: Array in [["moi", "Y aller"], ["adjoint", "Envoyer l’adjoint"]]:
-		var cle: String = option[0]
-		var bouton := _lien(str(option[1]), func(): _set_policy(cle), 18, cle == actuel, "PressPolicy_" + cle)
-		if cle == actuel: bouton.text = "✓ " + bouton.text
-		choix.add_child(bouton)
-	colonne.add_child(choix)
-
-func _set_policy(key: String) -> void:
-	if app.waiting or str(data.get("policy", {}).get("ordinary", "moi")) == key: return
-	app._command("press_policy", {"ordinary":key})
 
 # --- Bureau : onglets et contenu ----------------------------------------------------------------------------------
 
@@ -533,7 +395,6 @@ func _desk(top: int) -> void:
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	marge.add_child(tabs)
-	if data.conference.get("available", false): Press._conference_draft(app, data)
 	for titre in SLOTS:
 		var slot := Control.new()
 		slot.name = titre
@@ -545,7 +406,6 @@ func _desk(top: int) -> void:
 		app.management_ui.press_tab = index
 		_mount(index)
 		_mark_tabs())
-	_update_draft()
 
 func _mark_tabs() -> void:
 	for i in controls.size():
@@ -567,15 +427,6 @@ func _mark_tabs() -> void:
 		bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else C.BOLD)
 		bouton.add_theme_font_size_override("font_size", maxi(14, C.px(24)))
 	if division_chooser != null: division_chooser.visible = active == 0
-	_style_action()
-
-## Un seul ivoire plein par écran : « Préparer la conférence » cède la place à « Publier mes réponses » dans l'onglet Conférence.
-func _style_action() -> void:
-	if action == null or not is_instance_valid(action) or action.name != "OpenPressConference": return
-	if active != 1: C.style_bouton_contour(action, 21)
-	else:
-		C.style_bouton_lien(action, 21, false)
-		action.add_theme_font_override("font", Charte.texte_moyen())
 
 func _select(index: int) -> void:
 	if tabs != null: tabs.current_tab = index
@@ -594,21 +445,12 @@ func _mount(index: int) -> void:
 	var page: Control
 	match index:
 		0: page = _journal_page()
-		1: page = _conference_page()
-		2: page = _history_page()
-		3: page = _people_page()
+		1: page = _history_page()
+		2: page = _people_page()
 		_: return
 	slot.add_child(page)
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for answer: Button in page.find_children("PressAnswer_*", "Button", true, false):
-		answer.pressed.connect(_update_draft)
 	if app.get_window() != null: C.reach_controls(page)
-
-func _update_draft() -> void:
-	if draft_status == null or not is_instance_valid(draft_status): return
-	var draft: Dictionary = app.get_meta("press_draft_choices", {}) if data.conference.get("available", false) else {}
-	draft_status.text = "%d en brouillon" % draft.size() if not draft.is_empty() else ""
-	if draft_count != null and is_instance_valid(draft_count): draft_count.text = str(draft.size())
 
 func _defile(nom: String) -> VBoxContainer:
 	var defilement := ScrollContainer.new()
@@ -852,209 +694,6 @@ func _indispos(parent: Node, blessures: Array) -> void:
 		ligne.add_child(club)
 		ligne.add_child(_cellule("%d sem." % int(blessure.get("weeks", 0)), 90, C.MUTED, true))
 
-# --- Conférence ------------------------------------------------------------------------------------------------
-
-func _conference_page() -> Control:
-	var colonne := _defile("Conférence")
-	var conference: Dictionary = data.conference
-	var outcome: Variant = data.get("lastOutcome")
-	var origin := str(app.get_meta("press_mail_origin", ""))
-	if not origin.is_empty() and (origin == conference.get("invitationId") or (outcome is Dictionary and origin == outcome.get("invitationId"))):
-		colonne.add_child(_lien("Revenir au courrier", func():
-			app.remove_meta("press_mail_origin")
-			app._navigate("Réception", false), 19, false, "PressBackToInvitation", true))
-	var ouverte: bool = conference.available and origin == conference.get("invitationId")
-	# Conférence ouverte : les questions passent d'abord, le retour de la précédente se range en bas.
-	if outcome is Dictionary and not ouverte: _outcome_block(colonne, outcome)
-	if not ouverte:
-		if conference.available:
-			colonne.add_child(_lien("Ouvrir l’invitation", func(): app._navigate("Réception"), 21, false, "PressOpenInvitation", true))
-		else:
-			colonne.add_child(_texte(str(conference.reason), 20, C.IVORY))
-		return _racine(colonne)
-	var aides := C.h(8)
-	aides.name = "PressAides"
-	aides.add_child(_info("Cinq tons par question. Tabulation pour parcourir les choix, Espace pour sélectionner. Publier valide toutes tes réponses.", "Tons", "?"))
-	var memoire := _info("Les relances reprennent tes échanges précédents avec ce journaliste, dans ce club et cette saison.", "Relances")
-	memoire.name = "PressMemoryNotice"
-	aides.add_child(memoire)
-	colonne.add_child(aides)
-	var choices: Dictionary = Press._conference_draft(app, data)
-	var publier := Button.new()
-	publier.name = "PressSubmit"
-	publier.text = "Publier mes réponses"
-	publier.focus_mode = Control.FOCUS_ALL
-	C.style_bouton_contour(publier, 22)
-	publier.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	publier.disabled = choices.size() != conference.questions.size()
-	var manque := C.label("", 19, C.MUTED, false, 600)
-	manque.name = "PressSubmitMissing"
-	var majuscule := func() -> void:
-		var reste: int = conference.questions.size() - choices.size()
-		manque.text = "" if reste <= 0 else "%s sans réponse" % _pluriel(reste, "question", "questions")
-		publier.disabled = reste > 0
-	publier.set_meta("rafraichir", majuscule)
-	var inactif := StyleBoxFlat.new()
-	inactif.bg_color = C.SELECTED
-	inactif.set_corner_radius_all(0)
-	inactif.content_margin_left = C.px(18)
-	inactif.content_margin_right = C.px(18)
-	inactif.content_margin_top = C.px(7)
-	inactif.content_margin_bottom = C.px(7)
-	publier.add_theme_stylebox_override("disabled", inactif)
-	publier.pressed.connect(func():
-		var answers: Array = []
-		for question: Dictionary in conference.questions: answers.append({"questionId":question.id, "answerId":choices[question.id]})
-		app._command("press_conference", {"context":data.context, "answers":answers, "invitationId":origin}))
-	for question: Dictionary in conference.questions:
-		colonne.add_child(_question_block(question, choices, publier, conference.questions.find(question)))
-	var bas := C.h(18)
-	bas.add_child(publier)
-	manque.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bas.add_child(manque)
-	majuscule.call()
-	colonne.add_child(bas)
-	var delegation: Dictionary = conference.get("delegation", {})
-	if bool(delegation.get("allowed", false)):
-		# Conséquence écrite en clair, confirmation en ligne (aucune fenêtre).
-		var bloc := C.v(6)
-		bloc.add_child(_texte(str(delegation.get("reason", "")), 17, C.MUTED))
-		var rang := C.h(16)
-		var confirmer := _lien("Confirmer : Gabi répond à ma place", func(): app._command("press_delegate", {"context":data.context, "invitationId":origin}), 19, false, "PressDelegate", true)
-		confirmer.visible = false
-		var annuler := _lien("Annuler", func(): pass, 19, false, "PressDelegateCancel")
-		annuler.visible = false
-		var proposer := _lien("Laisser Gabi répondre", func(): pass, 20, false, "PressDelegateAsk", true)
-		proposer.pressed.connect(func():
-			proposer.visible = false
-			confirmer.visible = true
-			annuler.visible = true)
-		annuler.pressed.connect(func():
-			proposer.visible = true
-			confirmer.visible = false
-			annuler.visible = false)
-		rang.add_child(proposer)
-		rang.add_child(confirmer)
-		rang.add_child(annuler)
-		bloc.add_child(rang)
-		colonne.add_child(bloc)
-	elif not str(delegation.get("reason", "")).is_empty():
-		colonne.add_child(_texte(str(delegation.get("reason", "")), 17, C.MUTED))
-	if outcome is Dictionary:
-		colonne.add_child(C.rule())
-		_outcome_block(colonne, outcome)
-	return _racine(colonne)
-
-func _outcome_block(colonne: VBoxContainer, outcome: Dictionary) -> void:
-	colonne.add_child(_petit("Retour de la dernière conférence · saison %s · semaine %d" % [G.season_label(outcome.context.season), int(outcome.context.week) + 1], 18, C.IVORY))
-	var delta: Dictionary = outcome.delta
-	var tuiles := C.h(26)
-	for entree: Array in [["morale", "Moral"], ["trust", "Direction"], ["mediaTrust", "Médias"], ["fanTrust", "Supporters"], ["boardPressure", "Pression"]]:
-		var cle: String = entree[0]
-		var bloc := C.h(8)
-		bloc.add_child(C.label(str(entree[1]), 18, C.MUTED, false, 500))
-		bloc.add_child(C.label("%+d" % roundi(float(delta.get(cle, 0))), 22, _couleur_delta(cle, float(delta.get(cle, 0))), true, 700))
-		tuiles.add_child(bloc)
-	colonne.add_child(tuiles)
-	var echanges: Array = outcome.get("exchanges", [])
-	if not echanges.is_empty():
-		var retour := C.v(2)
-		retour.name = "PressRelationshipOutcome"
-		colonne.add_child(retour)
-		for echange: Dictionary in echanges:
-			var identifiant := str(echange.journalistId)
-			var nom := identifiant
-			for person: Dictionary in data.get("people", []):
-				if person.id == echange.journalistId: nom = str(person.name); break
-			var rang := C.h(8)
-			rang.add_child(_journaliste_lien(identifiant, nom, 19))
-			rang.add_child(C.label("relation %+d → %+d (%+d)" % [roundi(float(echange.before)), roundi(float(echange.after)), roundi(float(echange.delta))], 18, Charte.V if float(echange.delta) >= 0 else Charte.D, false, 600))
-			retour.add_child(rang)
-	colonne.add_child(C.rule())
-
-func _question_block(question: Dictionary, choices: Dictionary, publier: Button, index: int) -> Control:
-	var fond := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = C.RAISED
-	style.set_corner_radius_all(0)
-	style.content_margin_left = C.px(22)
-	style.content_margin_right = C.px(22)
-	style.content_margin_top = C.px(18)
-	style.content_margin_bottom = C.px(18)
-	fond.add_theme_stylebox_override("panel", style)
-	fond.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var carte := C.v(8)
-	fond.add_child(carte)
-	var tete := C.h(14)
-	tete.add_child(_titre("QUESTION %02d" % (index + 1), 24))
-	var journaliste: Dictionary = question.journalist
-	tete.add_child(_journaliste_lien(str(journaliste.id), str(journaliste.name), 22))
-	var provenance := C.label(str(journaliste.outlet), 19, C.MUTED, false, 500)
-	provenance.name = "PressIdentity_" + str(question.id)
-	tete.add_child(provenance)
-	carte.add_child(tete)
-	carte.add_child(_texte("Style d’entretien : %s · %s" % [journaliste.styleLabel, journaliste.personality], 17, C.MUTED))
-	var relation := _texte("%s · relation %+d / 100 · %s" % [question.relation.label, roundi(float(question.relation.score)), _pluriel(int(question.relation.encounters), "échange", "échanges")], 17, C.IVORY)
-	relation.name = "PressRelation_" + str(question.id)
-	carte.add_child(relation)
-	if question.get("followUp") is Dictionary:
-		var source := _texte(str(question.followUp.get("label", "Déclaration archivée dans cette carrière")), 17, C.MUTED)
-		source.name = "PressFollowUp_" + str(question.id)
-		carte.add_child(source)
-	carte.add_child(_texte(str(question.question), 21, C.IVORY))
-	var groupe := ButtonGroup.new()
-	for reponse: Dictionary in question.answers:
-		var legende := "%s · %s" % [str(reponse.toneLabel).to_upper(), reponse.text]  # effets découverts après la réponse (Léo, 23/11/2026)
-		var option := Button.new()
-		option.name = "PressAnswer_" + str(question.id) + "_" + str(reponse.id)
-		option.text = legende
-		option.toggle_mode = true
-		option.button_group = groupe
-		option.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		option.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		option.focus_mode = Control.FOCUS_ALL
-		option.custom_minimum_size.y = C.px(70)
-		option.tooltip_text = ""
-		_style_reponse(option)
-		option.button_pressed = choices.get(question.id, "") == reponse.id
-		option.icon = C.icon_texture("check", C.IVORY) if option.button_pressed else null
-		var identifiant: Variant = reponse.id
-		var question_id: Variant = question.id
-		option.toggled.connect(func(actif: bool): option.icon = C.icon_texture("check", C.IVORY) if actif else null)
-		option.pressed.connect(func():
-			choices[question_id] = identifiant
-			if publier.has_meta("rafraichir"): publier.get_meta("rafraichir").call()
-			else: publier.disabled = choices.size() != data.conference.questions.size())
-		carte.add_child(option)
-	return fond
-
-func _style_reponse(option: Button) -> void:
-	for etat in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = C.PANEL
-		if etat in ["hover", "pressed", "hover_pressed"]: style.bg_color = C.SELECTED
-		style.set_corner_radius_all(0)
-		style.content_margin_left = C.px(18)
-		style.content_margin_right = C.px(18)
-		style.content_margin_top = C.px(8)
-		style.content_margin_bottom = C.px(8)
-		if etat in ["pressed", "hover_pressed"]:
-			style.border_color = C.IVORY
-			style.border_width_left = maxi(3, C.px(6))
-		if etat == "focus":
-			style.bg_color = Color(0, 0, 0, 0)
-			style.set_border_width_all(2)
-			style.border_color = C.IVORY
-		option.add_theme_stylebox_override(etat, style)
-	for cle in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		option.add_theme_color_override(cle, C.IVORY)
-	option.add_theme_font_override("font", C.BODY)
-	option.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
-	option.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	option.expand_icon = true
-	option.add_theme_constant_override("icon_max_width", C.px(22))
-	option.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-
 func _journaliste_lien(id: String, nom: String, taille: int = 19) -> Button:
 	var bouton := _lien(nom, func(): _open_person(id), taille, true, "PressPersonLink_" + id.validate_node_name())
 	bouton.accessibility_name = "Ouvrir · " + nom
@@ -1062,10 +701,8 @@ func _journaliste_lien(id: String, nom: String, taille: int = 19) -> Button:
 
 func _open_person(id: String) -> void:
 	app.management_ui.press_person = id
-	if tabs.current_tab == 3: _remount(3)
-	else:
-		_remount(3)
-		_select(3)
+	_remount(2)
+	_select(2)
 
 # --- Historique ---------------------------------------------------------------------------------------------------
 
@@ -1074,15 +711,15 @@ func _echange_cle(ligne: Dictionary) -> String:
 
 func _open_exchange(cle: String) -> void:
 	app.management_ui.press_exchange = cle
-	_remount(2)
-	_select(2)
+	_remount(1)
+	_select(1)
 
 func _history_page() -> Control:
 	var colonne := _defile("Historique")
 	var lignes: Array = data.get("history", []).duplicate()
 	lignes.reverse()
 	if lignes.is_empty():
-		colonne.add_child(_texte("Tu n’as encore publié aucune conférence.", 20, C.MUTED))
+		colonne.add_child(_texte("Aucune déclaration archivée.", 20, C.MUTED))
 		return _racine(colonne)
 	var choisi_cle := str(app.management_ui.get("press_exchange", ""))
 	var choisi: Dictionary = lignes[0]
@@ -1184,7 +821,7 @@ func _people_page() -> Control:
 		var id := str(person.id)
 		var bouton := _ligne_bouton("%s · %s" % [person.name, person.outlet], id == str(choisi.id), index, "PressPerson_" + id.validate_node_name(), func():
 			app.management_ui.press_person = id
-			_remount(3))
+			_remount(2))
 		# Vraie colonne « Relation » : valeur signée et mot, alignés à droite dans la ligne.
 		var relation := C.label("%+d · %s" % [roundi(float(person.score)), str(person.relationLabel)], 18, C.IVORY, false, 600)
 		relation.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

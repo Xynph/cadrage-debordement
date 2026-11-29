@@ -31,8 +31,6 @@ static func edits(command: String, payload: Dictionary, model: Dictionary) -> Ar
 			var key := str(payload.get("key", ""))
 			if key.is_empty() or not payload.get("enabled") is bool or not _node(model, ["decisions", "delegation"]) is Dictionary: return []
 			return [[["decisions", "delegation", key], payload.enabled]]
-		"press_policy":
-			return _leaf(model, ["clubLife", "press", "policy", "ordinary"], payload.get("ordinary"))
 		"club_mail_reply":
 			# Courrier du club (ui/club_mail.gd) : la réponse choisie s'affiche dès le clic.
 			var answers: Variant = _node(model, ["clubLife", "clubMail", "reponses"])

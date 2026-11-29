@@ -16,7 +16,7 @@ const FIN = '2026-10-08';
 
 test('Carrière Monde : enseignements du match avec axe de semaine, tour du championnat le lundi', { timeout: 900000 }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-enseignements-'));
-  const jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false, journal: true, savePolicy: 'semaine' });
+  const jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, journal: true, savePolicy: 'semaine' });
   try {
     let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
     const vm = jeu.bridge.vm;

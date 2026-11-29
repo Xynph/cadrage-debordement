@@ -22,7 +22,7 @@ function controler(a, quoi) {
 }
 
 test('Carrière Monde : analyse vidéo gardée après le match, message « Analyse vidéo » en Réception', { timeout: 900000 }, () => {
-  const jeu = M.ouvrir({ testVm: true, mandatoryPress: false });
+  const jeu = M.ouvrir({ testVm: true });
   try {
     let m = M.creer(jeu);
     m = M.jusquAuMatch(jeu, m);

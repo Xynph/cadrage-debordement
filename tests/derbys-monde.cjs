@@ -5,7 +5,7 @@
 //   3. Match IA contre IA à graine fixe, affiches IA de la semaine jouées sous règles de derby puis sans :
 //      pénalités +10 à +25 %, au plus +1 carton par match en moyenne, rencontre sans derbyVersion inchangée.
 //   4. Retentissement : moral, confiance, supporters et pression bougent plus qu'un match ordinaire.
-//   5. Presse : le prochain adversaire rival fait de la conférence un grand moment « derby ».
+//   (Le moment « derby » de la conférence de presse a disparu avec l'écran de conférence, 29/11/2026.)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {context} = require('./monde-harness.cjs');
@@ -69,17 +69,4 @@ test('Retentissement plus fort qu’un match ordinaire', () => {
   assert.equal(r.v.issue, 'defaite');
   assert.equal(r.morale, 67); assert.equal(r.trust, 48);
   if (r.fan !== null) { assert.equal(r.fan, 46); assert.equal(r.pression, 54); }
-});
-
-test('Presse : conférence de derby contre le rival semé', () => {
-  h.toMatch();
-  const r = h.run(`(()=>{const avant=JSON.stringify(S),rivales=JSON.stringify(DERBYS.rivalites);try{
-   const f=nextMatch();if(!f)return 'sans match';const opp=f[0]===S.club?f[1]:f[0];
-   const ctx0=nativeSystems.domain('press').context(S);DERBYS.rivalites.push([S.club,opp,70]);if(S.interclubWorld?.pairs)for(const k of Object.keys(S.interclubWorld.pairs))S.interclubWorld.pairs[k].tension=0;
-   const ctx=nativeSystems.domain('press').context(S);return JSON.stringify({avant:ctx0.conference?.moment?.kind??null,apres:ctx.conference?.moment?.kind??null,dispo:!!ctx.conference?.available})}
-   finally{S=JSON.parse(avant);DERBYS.rivalites.splice(0,DERBYS.rivalites.length,...JSON.parse(rivales))}})()`);
-  console.log('# presse', r);
-  const p = JSON.parse(r);
-  assert.equal(p.avant === 'derby', false);
-  if (p.dispo) assert.equal(p.apres, 'derby');
 });

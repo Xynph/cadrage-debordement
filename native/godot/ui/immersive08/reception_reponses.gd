@@ -1,5 +1,5 @@
 extends RefCounted
-## Réception, cartes d'action du courrier : réponses du club, ouvertures d'écrans liés, choix de calendrier et politique de presse.
+## Réception, cartes d'action du courrier : réponses du club, ouvertures d'écrans liés et choix de calendrier.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const U = preload("res://ui/management_state.gd")
@@ -11,22 +11,7 @@ static func _action_rect(index: int, top: int) -> Rect2:
 	return Rect2(Canvas.PAD + index * (width + 18), top, width, Canvas._h(46))
 
 static func _actions(card: Panel, app: Control, state: Dictionary, message: Dictionary, top: int) -> void:
-	if message.has("press_invitation"):
-		var invitation: Dictionary = message.press_invitation
-		if state.get("press_opened") == invitation.id:
-			var press: Dictionary = app.model.get("clubLife", {}).get("press", {})
-			var conference: Dictionary = press.get("conference", {})
-			var outcome: Variant = press.get("lastOutcome")
-			var receipt: bool = invitation.status == "published" and outcome is Dictionary and outcome.get("invitationId") == invitation.id
-			if invitation.status == "pending" or receipt:
-				var caption := "Consulter le compte rendu" if receipt else "Ouvrir la conférence"
-				var action := D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, app._open_press_invitation.bind(invitation.id)),true,"arrow",false,app.accent,"InboxOpenPressInvitation")
-				action.disabled = app.waiting or (not receipt and (not conference.get("available", false) or conference.get("invitationId") != invitation.id))
-				if action.disabled: action.tooltip_text = str(conference.get("reason", ""))
-				# Conférence ordinaire seulement (le moteur donne `moment` pour arrivée, phase finale, bilan, derby, crise).
-				if not receipt and conference.get("available", false) and conference.get("invitationId") == invitation.id and not conference.get("moment") is Dictionary:
-					_press_policy_toggle(card, app, _action_rect(1,top))
-	elif message.has("scene_invitation"):
+	if message.has("scene_invitation"):
 		var scene: Dictionary = message.scene_invitation
 		var open := D.button(card,_action_rect(0,top),Canvas.scene_invitation_caption(scene),func():
 			if is_instance_valid(app.contextual_director): app.contextual_director.open_invitation(str(scene.id)),true,"arrow",false,app.accent,"InboxOpenSceneInvitation")
@@ -77,7 +62,7 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		if id.begins_with("InboxOpen") or id in ["InboxClubMailOpen", "InboxRecalibratePreparation"]:
 			if awaiting_reply: C.style_bouton_lien(action, 19)
 			else: C.style_bouton_contour(action, 19)
-		elif id in ["InboxKeepPreparation", "InboxPressPolicy"]:
+		elif id == "InboxKeepPreparation":
 			C.style_bouton_lien(action, 19)
 
 static func _art_fade(parent: Node, area: Rect2, horizontal: bool = true) -> GradientTexture2D:
@@ -88,34 +73,6 @@ static func _art_fade(parent: Node, area: Rect2, horizontal: bool = true) -> Gra
 	var overlay := C.veil(fade,horizontal)
 	overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	return overlay.texture as GradientTexture2D
-
-## Bascule discrète du réglage « conférences ordinaires » (commande press_policy, comme dans les Paramètres) ; la conférence en cours reste à traiter.
-static func _press_policy_toggle(card: Panel, app: Control, rectangle: Rect2) -> void:
-	var toggle := D.button(card,rectangle,_press_policy_caption(app),_press_policy_choose.bind(app, card),false,"",true,app.accent,"InboxPressPolicy")
-	toggle.tooltip_text = "Gabi tient les conférences ordinaires à ta place, sur un ton prudent. Tu restes convoqué aux grands rendez-vous (arrivée, phase finale, bilan de saison, derby, crise). La conférence ouverte reste à traiter."
-	toggle.disabled = app.waiting
-
-static func _press_policy_current(app: Control) -> String:
-	return "adjoint" if str(app.model.get("clubLife", {}).get("press", {}).get("policy", {}).get("ordinary", "moi")) == "adjoint" else "moi"
-
-static func _press_policy_caption(app: Control) -> String:
-	return "Les prochaines fois, y aller moi-même" if _press_policy_current(app) == "adjoint" else "Les prochaines fois, envoyer Gabi aux conférences ordinaires"
-
-static func _press_policy_choose(app: Control, card: Panel) -> void:
-	var next := "moi" if _press_policy_current(app) == "adjoint" else "adjoint"
-	app._command("press_policy", {"ordinary":next})
-	_press_policy_refresh(app, card)
-	# Un refus du moteur ramène le modèle à l'ancien réglage : relire un instant plus tard (le minuteur meurt avec la carte).
-	var later := Timer.new()
-	later.one_shot = true
-	later.wait_time = 0.8
-	card.add_child(later)
-	later.timeout.connect(_press_policy_refresh.bind(app, card))
-	later.start()
-
-static func _press_policy_refresh(app: Control, card: Panel) -> void:
-	var toggle := card.get_node_or_null("InboxPressPolicy") as Button
-	if toggle != null: toggle.text = _press_policy_caption(app)
 
 ## Réponse à un mail du club (identifiant de réponse, ou « deleguer » : Gabi répond à ta place), envoyée dès le clic.
 static func _reply_club_mail(app: Control, mail_id: String, choice: String) -> void:

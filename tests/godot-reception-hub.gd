@@ -28,8 +28,21 @@ func run() -> void:
 	await wait_worker()
 	app._command("new_career", {"mode":"world-champ", "club":102}, "Bureau")
 	await wait_worker()
+	# Plus de conférence : le rendez-vous d'arrivée de la direction occupe l'écran ; réglé comme le joueur avant la Réception.
+	for step in 6:
+		var scene: Variant = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
+		if not scene is Dictionary: break
+		if not scene.get("completed", false) and scene.get("ackAllowed", false):
+			app._command("club_meeting_ack", {"meetingId": scene.get("id")})
+			await wait_worker()
+			scene = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
+		if scene is Dictionary and scene.get("completed", false):
+			app._command("club_meeting_continue", {"meetingId": scene.get("id")})
+			await wait_worker()
+		else: break
+	await settle()
 	check(app.route == "Réception", "Une nouvelle carrière arrive en Réception")
-	check(app.find_child("InboxOpenPressInvitation", true, false) == null, "La conférence reste derrière l’ouverture du courrier")
+	check(app.find_child("InboxOpenPressInvitation", true, false) == null, "Aucune conférence à ouvrir depuis la Réception")
 	var selections_visible := app.find_child("Nav_Sélections", true, false) != null
 	check(selections_visible == (app.model.get("international") is Dictionary),
 		"Les sélections apparaissent lorsque le moteur les projette")
@@ -38,8 +51,6 @@ func run() -> void:
 	check(app.route == "Bureau", "Le Bureau reste consultable")
 	app._navigate("Calendrier")
 	var next: Dictionary = app.model.duplicate(true)
-	next.clubLife.press.invitations = []
-	next.clubLife.press.conference.required = false
 	next.international = {"mail":[]}
 	app.last_command = "advance_day"
 	app._receive_model(next)

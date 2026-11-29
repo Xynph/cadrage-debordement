@@ -1,12 +1,13 @@
 extends SceneTree
-## Ligne de retour d'action du pied de page (« Conférence tenue », composant commun decision_feedback) :
+## Ligne de retour d'action du pied de page (« Consignes modifiées », composant commun decision_feedback) :
 ## une seule ligne, entière (ni coupée ni réduite à « … »), sans recouvrir raccourcis ni bouton « Dernières décisions »,
-## à 1920×1080 comme à 1280×720, sur chaque écran du pied de page. Vraie carrière Monde, vraie conférence de presse.
+## à 1920×1080 comme à 1280×720, sur chaque écran du pied de page. Vraie carrière Monde, vraie décision (consignes de jeu : plus de conférence de presse depuis le 29/11/2026).
 const ROUTES := ["Bureau","Effectif","Calendrier","Réception"]
 var app: Control
 var checks := 0
 var failures: Array[String] = []
 var directory := OS.get_environment("CD_LIGNE_RETOUR_ARTIFACTS")
+const RECU := "Consignes modifiées"
 func _initialize() -> void: call_deferred("run")
 func check(condition: bool, message: String) -> void:
 	checks += 1
@@ -36,7 +37,7 @@ func inspect(tag: String) -> void:
 	var status: Label = status_label()
 	check(status != null and status.is_visible_in_tree(),tag + " : ligne de retour visible")
 	if status == null or not status.is_visible_in_tree(): return
-	check(status.text.begins_with("Conférence tenue"),tag + " : ligne « Conférence tenue » (" + status.text + ")")
+	check(status.text.begins_with(RECU),tag + " : ligne « " + RECU + " » (" + status.text + ")")
 	check(status.get_line_count() == 1,tag + " : une seule ligne (%d)" % status.get_line_count())
 	var font: Font = status.get_theme_font("font")
 	var pixels: int = status.get_theme_font_size("font_size")
@@ -59,31 +60,31 @@ func run() -> void:
 	var deadline := Time.get_ticks_msec() + 60000
 	while (app.model.is_empty() or app.waiting) and Time.get_ticks_msec() < deadline: await process_frame
 	app.timer.stop()
-	var press: Dictionary = {}
-	for start in [{"club":0},{"club":0,"start":"veille"},{"club":102,"start":"veille"}]:
-		var payload := {"mode":"world-champ"}
-		payload.merge(start)
-		await ask("new_career",payload)
-		press = app.model.clubLife.press
-		if press.get("conference",{}).get("questions",[]).size() > 0: break
-	if press.get("conference",{}).get("questions",[]).size() > 0:
-		var answers: Array = []
-		for question: Dictionary in press.conference.questions: answers.append({"questionId":question.id,"answerId":question.answers[0].id})
-		await ask("press_conference",{"context":press.context,"invitationId":press.conference.invitationId,"answers":answers})
-	else:
-		# Aucune invitation disponible sur ce runner : le reçu est publié directement dans le composant commun (même ligne de retour).
-		app.decision_feedback._receipts.append({"command":"press_conference","title":"Conférence tenue","text":"","summary":"Conférence tenue · Moral collectif : 62 → 64 / 100 (hausse)","before":{},"after":{},"targets":[]})
-		republish_status()
-		await settle()
-	check(app.decision_feedback.status_text().begins_with("Conférence tenue"),"reçu « Conférence tenue » enregistré : " + app.decision_feedback.status_text())
-	var long_cash := "Conférence tenue · Trésorerie : 123 456 789 € → 123 456 789 € (stable) · Salaires par semaine : 12 345 678 € → 12 345 678 € (stable) · Moral collectif : 100 → 100 / 100 (stable)"
+	await ask("new_career",{"mode":"world-champ","club":0})
+	# Rendez-vous d'accueil de la direction réglé comme le ferait le manager avant d'agir.
+	for index in 6:
+		var scene: Variant = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
+		if not scene is Dictionary: break
+		if not scene.get("completed", false) and scene.get("ackAllowed", false):
+			await ask("club_meeting_ack",{"meetingId":scene.get("id")})
+			scene = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
+		if scene is Dictionary and scene.get("completed", false): await ask("club_meeting_continue",{"meetingId":scene.get("id")})
+		else: break
+	# Vraie décision du moteur : le reçu « Consignes modifiées » alimente la ligne de retour.
+	var tactics: Dictionary = app.model.tactics
+	var other_attack: String = tactics.attacks.filter(func(v: Dictionary): return v.id != tactics.attack)[0].id
+	await ask("set_tactics",{"attack":other_attack,"defense":tactics.defense})
+	republish_status()
+	await settle()
+	check(app.decision_feedback.status_text().begins_with(RECU),"reçu « " + RECU + " » enregistré : " + app.decision_feedback.status_text())
+	var long_cash := RECU + " · Trésorerie : 123 456 789 € → 123 456 789 € (stable) · Salaires par semaine : 12 345 678 € → 12 345 678 € (stable) · Moral collectif : 100 → 100 / 100 (stable)"
 	for resolution in [Vector2i(1280,720),Vector2i(1920,1080)]:
 		root.size = resolution
 		for route in ROUTES:
 			app._navigate(route); await settle()
 			inspect("%dx%d %s" % [resolution.x,resolution.y,route])
 			# Pire cas : reçu long (grosses sommes, deux mesures) publié après coup, comme après une réponse du moteur.
-			app.decision_feedback._receipts.append({"command":"press_conference","title":"Conférence tenue","text":"","summary":long_cash,"before":{},"after":{},"targets":[]})
+			app.decision_feedback._receipts.append({"command":"set_tactics","title":RECU,"text":"","summary":long_cash,"before":{},"after":{},"targets":[]})
 			republish_status()
 			await settle()
 			inspect("%dx%d %s (reçu long)" % [resolution.x,resolution.y,route])

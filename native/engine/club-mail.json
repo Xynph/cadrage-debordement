@@ -400,14 +400,14 @@
       "categorie": "presse", "declencheur": "critique", "priorite": 14, "nature": "info", "ecran": "Presse",
       "expediteur": "Le quotidien régional",
       "formulations": [
-        { "sujet": "« Le club en crise ? »", "corps": "{defaites} défaites de suite : le quotidien titre sur une possible crise et s'interroge ouvertement sur tes choix.\n\nForme récente : {forme}, l'équipe est {classement}. Les chiffres sont durs, et l'éditorialiste ne s'en prive pas.\n\nLes journalistes demandent une conférence de presse. Un ton calme rassurera les observateurs ; un ton offensif galvanisera le vestiaire mais braquera la presse ; protéger les joueurs, c'est tout prendre sur toi, et la direction le notera." },
+        { "sujet": "« Le club en crise ? »", "corps": "{defaites} défaites de suite : le quotidien titre sur une possible crise et s'interroge ouvertement sur tes choix.\n\nForme récente : {forme}, l'équipe est {classement}. Les chiffres sont durs, et l'éditorialiste ne s'en prive pas.\n\nLes journalistes attendent ta réponse. Un ton calme rassurera les observateurs ; un ton offensif galvanisera le vestiaire mais braquera la presse ; protéger les joueurs, c'est tout prendre sur toi, et la direction le notera." },
         { "sujet": "La série noire", "corps": "Après {defaites} revers d'affilée, l'éditorial du jour est sévère. On parle de système à bout de souffle et de vestiaire qui doute.\n\nLe classement n'aide pas : {classement}, avec {prochain} en ligne de mire.\n\nComment réponds-tu ? Le silence passera pour de la fébrilité, une prise de parole peut retourner la semaine." },
         { "sujet": "Critiques après la série", "corps": "Les observateurs pointent ton système après {defaites} défaites. Sur les plateaux, certains réclament déjà du changement.\n\nForme : {forme}. Le prochain match, contre {prochain}, sera regardé à la loupe.\n\nUne prise de parole est attendue. Choisis le ton : c'est lui qu'on retiendra, plus que les mots." }
       ],
       "reponses": [
-        { "id": "calme", "libelle": "Conférence : ton calme", "effets": { "medias": 2 }, "resultat": "Ton calme rassure les observateurs." },
-        { "id": "offensif", "libelle": "Conférence : ton offensif", "effets": { "moral": 2, "medias": -3 }, "resultat": "Le vestiaire apprécie, la presse beaucoup moins." },
-        { "id": "proteger", "libelle": "Conférence : protéger les joueurs", "effets": { "moral": 3, "confiance": -2 }, "resultat": "Tu prends tout sur toi ; la direction tique." },
+        { "id": "calme", "libelle": "Réponse : ton calme", "effets": { "medias": 2 }, "resultat": "Ton calme rassure les observateurs." },
+        { "id": "offensif", "libelle": "Réponse : ton offensif", "effets": { "moral": 2, "medias": -3 }, "resultat": "Le vestiaire apprécie, la presse beaucoup moins." },
+        { "id": "proteger", "libelle": "Réponse : protéger les joueurs", "effets": { "moral": 3, "confiance": -2 }, "resultat": "Tu prends tout sur toi ; la direction tique." },
         { "id": "silence", "libelle": "Garder le silence", "effets": { "medias": -2, "pression": 1 }, "resultat": "Le silence alimente les critiques." }
       ]
     },

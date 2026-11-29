@@ -15,7 +15,7 @@ function advanceToNextMatch(model,send,{maxWeeks=60}={}){
 }
 
 // Joue (délégué) le prochain match du club puis clôt la journée ; retourne le modèle après les rendez-vous.
-// {settle:false} laisse les rendez-vous de la nouvelle semaine en attente (conférence de presse disponible).
+// {settle:false} laisse les rendez-vous de la nouvelle semaine en attente.
 function playNextMatch(model,send,options={}){
  model=advanceToNextMatch(model,send,options);
  send('begin_match');send('delegate');

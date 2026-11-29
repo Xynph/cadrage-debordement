@@ -40,7 +40,7 @@ function continuer(j, model, attendu) {
     assert.equal(r.ok, true, r.error);
     const a = r.model.meta.advanceUntilEvent;
     if (a.stop.kind === attendu) return r.model;
-    assert.ok(['rendez_vous', 'conference', 'ouverture', 'conversation', 'a_noter'].includes(a.stop.kind), 'arrêt inattendu : ' + JSON.stringify(a.stop));
+    assert.ok(['rendez_vous', 'ouverture', 'conversation', 'a_noter'].includes(a.stop.kind), 'arrêt inattendu : ' + JSON.stringify(a.stop));
     model = r.model;
   }
   assert.fail('arrêt « ' + attendu + ' » jamais atteint');

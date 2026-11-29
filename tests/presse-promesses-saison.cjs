@@ -1,6 +1,6 @@
 'use strict';
-// Promesses publiques sur une saison Monde complète (world-champ, club 0, Top 14, verdicts comparés au réel) : deux promesses annoncées en
-// conférence (maintien à l'arrivée, victoires à domicile la semaine suivante), rappels de la presse et de Gabi à
+// Promesses publiques sur une saison Monde complète (world-champ, club 0, Top 14, verdicts comparés au réel) : deux promesses déjà annoncées
+// (posées dans l'état : plus de conférence) (maintien à l'arrivée, victoires à domicile la semaine suivante), rappels de la presse et de Gabi à
 // mi-saison et pour le sprint final, verdict des victoires à domicile à la fin de la saison régulière, verdict du
 // maintien au passage à la saison suivante, puis sauvegarde et rechargement. Cas rapides : presse-promesses-monde.cjs.
 const assert = require('node:assert/strict');
@@ -13,22 +13,23 @@ const projection = () => JSON.parse(h.run('JSON.stringify(nativeSystems.project(
 const promesses = () => JSON.parse(h.run('JSON.stringify(S.pressPromises)'));
 const titres = () => JSON.parse(h.run('JSON.stringify(S.manager.inbox.map(m=>m.title))'));
 
-// Conférence tenue directement par le domaine de presse (avance rapide du harnais, sans rendez-vous du worker).
-function conference(promise) {
-  const life = projection(), conf = life.press.conference;
-  assert.equal(conf.available, true, 'conférence ouverte');
-  assert.ok(conf.promise?.options.some(o => o.id === promise), promise + ' proposé');
-  const payload = { context: life.press.context, answers: conf.questions.map(q => ({ questionId: q.id, answerId: q.answers[1].id })), promise };
-  h.run('nativeSystems.domain("press").execute("press_conference",' + JSON.stringify(payload) + ');validateCareer(S)');
+// Promesse « déjà annoncée » (ancienne sauvegarde) posée dans l'état : plus de conférence depuis le 29/11/2026, mais ces
+// promesses restent suivies (rappels), jugées et soldées. Même forme que l'ancienne annonce.
+function annoncer(kind, target, label) {
+  h.run(`(()=>{
+   const leagueId=CDWorldCareer.leagueId(S),size=CDWorldCareer.ranked(S,leagueId).length;
+   S.pressPromises=S.pressPromises||{version:1,credibility:50,refusals:[],promises:[]};
+   S.pressPromises.promises.push({id:'promesse:'+S.season+':'+S.club+':'+${JSON.stringify(kind)},kind:${JSON.stringify(kind)},target:${JSON.stringify(target)},label:${JSON.stringify(label)},realism:'realiste',season:S.season,week:S.round,club:S.club,leagueId,expected:5,size,board:null,status:'pending',announce:{fanTrust:2,mediaTrust:1,boardPressure:0,trust:1},verdict:null,result:null,reminders:[],youthIds:[]});
+   S.pressRelations=S.pressRelations||CDPressRelations.create('club-'+S.club);
+   validateCareer(S);return true;})()`);
 }
 
 test('saison complète : rappels, verdicts aux échéances, sauvegarde', { timeout: 1800000 }, () => {
-  conference('maintien');
+  annoncer('maintien', null, 'Assurer le maintien');
   h.week(1);
-  const offre = projection().press.conference.promise;
-  const domicile = offre.options.filter(o => o.kind === 'home_wins').sort((a, b) => a.target - b.target)[0];
-  conference(domicile.id);
-  assert.equal(projection().press.conference.promise ?? null, null, 'deux promesses au plus par saison');
+  annoncer('home_wins', 4, 'Gagner 4 matchs à domicile en championnat');
+  assert.equal(projection().pressPromises.active.length, 2, 'deux promesses suivies');
+  assert.equal(projection().press.conference.available, false, 'plus de conférence de presse');
   // Saison semaine par semaine : chaque rappel arrive dans le courrier (presse) avec le mot de Gabi.
   const attendus = { 'mi-saison': 'La presse fait les comptes', sprint: 'Sprint final : ta promesse en question' };
   let vus = [];
@@ -66,8 +67,6 @@ test('saison complète : rappels, verdicts aux échéances, sauvegarde', { timeo
   const vue = projection().pressPromises;
   assert.equal(vue.active.length, 0);
   assert.equal(vue.settled.length, 2);
-  // Nouvelle saison : la question d'objectif revient.
-  assert.ok(projection().press.conference.promise, 'nouvelle question d’objectif en saison 2');
   h.run('pendingSave=parseSaveDocument(JSON.stringify(createSaveDocument()));if(!confirmSaveImport())throw Error("import");validateCareer(S)');
   assert.deepEqual(promesses(), JSON.parse(JSON.stringify(promesses())), 'promesses rechargées');
   assert.equal(promesses().promises.length, 2);

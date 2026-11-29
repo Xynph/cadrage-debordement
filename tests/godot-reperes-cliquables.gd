@@ -36,7 +36,6 @@ func scenario() -> Dictionary:
 	var messages: Array = m.get("messages", [])
 	messages.insert(0, "%s s’est blessé pendant la rencontre : 2 semaines d’indisponibilité." % str(m.squad[0].name))
 	m.messages = messages
-	if m.get("clubLife") is Dictionary and m.clubLife.get("press") is Dictionary and m.clubLife.press.get("conference") is Dictionary: m.clubLife.press.conference.required = false
 	return m
 
 func ecran(route: String, famille: String = "Tous") -> void:

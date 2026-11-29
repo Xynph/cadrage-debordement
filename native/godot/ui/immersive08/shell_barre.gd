@@ -356,7 +356,7 @@ static func _search_field(panel: Control, app: Control, rect: Rect2) -> LineEdit
 	return field
 
 ## Continuer : pilule dorée (seul aplat doré de l'écran), texte PANNEAU en Barlow Condensed Bold, bas de casse ;
-## « Espace » à droite, ou ce qui l'arrête (« Préparer », « Conf. de presse »…). main.gd écrit l'état dans `text` (invisible) : sync_continue
+## « Espace » à droite, ou ce qui l'arrête (« Préparer »…). main.gd écrit l'état dans `text` (invisible) : sync_continue
 ## le recopie dans les libellés visibles.
 static func _continue_button(panel: Control, app: Control, rect: Rect2) -> void:
 	var button := Outils._shell_button("ImmersiveContinue")
