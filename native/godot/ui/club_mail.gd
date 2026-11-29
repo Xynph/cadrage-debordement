@@ -91,8 +91,8 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 		var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
 		var trouvee: Dictionary = Transfert.affaire(app, affaire)
 		if not trouvee.is_empty():
-			if deferred: Transfert.call_deferred("ouvrir_affaire", app, trouvee, {"kind": "affaires"})
-			else: Transfert.ouvrir_affaire(app, trouvee, {"kind": "affaires"})
+			if deferred: Transfert.call_deferred("ouvrir_affaire", app, trouvee, Transfert.origine(app))
+			else: Transfert.ouvrir_affaire(app, trouvee, Transfert.origine(app))
 			return ""
 		if ecran == "affaire": return "Recrutement"
 	match ecran:

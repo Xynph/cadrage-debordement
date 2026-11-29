@@ -513,6 +513,12 @@ func _destination(direction: int) -> int:
 		next += direction
 	return -1
 
+## « ← Retour » d'une sous-page ouverte depuis un autre écran : une étape en arrière dans l'historique ; faux s'il n'y en a pas.
+func revenir() -> bool:
+	if app == null or _destination(-1) < 0: return false
+	_travel(-1)
+	return true
+
 func _travel(direction: int) -> void:
 	var child := _active_linked_modal()
 	if child != null:

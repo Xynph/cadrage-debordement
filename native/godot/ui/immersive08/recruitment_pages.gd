@@ -61,7 +61,11 @@ static func retour(app: Control) -> void:
 	var genre := str(courant.get("kind", ""))
 	if genre in TRANSFERTS:
 		var retour_page: Variant = courant.get("retour_page")
-		if retour_page is Dictionary and str(retour_page.get("kind", "")) in PAGES:
+		if retour_page is Dictionary and str(retour_page.get("kind", "")) == "origine":
+			# Revenir d'où l'on vient (Recrutement, fiche, courrier) ; sans étape d'historique, le Recrutement.
+			var navigation: Variant = app.get("navigation_controller")
+			if not (navigation != null and navigation.revenir()): fermer(app)
+		elif retour_page is Dictionary and str(retour_page.get("kind", "")) in PAGES:
 			var args: Dictionary = (retour_page as Dictionary).duplicate()
 			args.erase("kind")
 			ouvrir(app, str(retour_page.kind), args)
@@ -111,7 +115,10 @@ static func _vider_hote(app: Control) -> void:
 static func build(app: Control, page: Control, kind: String) -> void:
 	var courant := etat(app)
 	var libelle_retour := "← Retour au recrutement"
-	if kind in TRANSFERTS and kind != "affaires": libelle_retour = "← Retour au dossier" if str(courant.get("retour_page", {}).get("kind", "")) == "dossier" else "← Retour aux affaires"
+	if kind in TRANSFERTS and kind != "affaires":
+		var genre_retour := str(courant.get("retour_page", {}).get("kind", ""))
+		libelle_retour = "← Retour au dossier" if genre_retour == "dossier" else "← Retour aux affaires"
+		if genre_retour == "origine": libelle_retour = {"Recrutement": "← Retour au recrutement", "Effectif": "← Retour à la fiche"}.get(str(courant.retour_page.get("route", "")), "← Retour")
 	if kind == "dossier": libelle_retour = "← Retour " + ("au marché entre clubs" if str(courant.get("retour", "")) == "interclub" else "à la relève")
 	var lien_retour := Kit.lien(page, Rect2(0, 4, 0, 38), libelle_retour, func(): retour(app), "RecrutementRetour", 20)
 	lien_retour.tooltip_text = ""

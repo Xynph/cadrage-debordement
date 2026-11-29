@@ -116,6 +116,7 @@ func run() -> void:
 	etape("contrat_et_accord"); await contrat_et_accord()
 	etape("liste_avec_affaire"); await liste_avec_affaire()
 	etape("offres_recues_lien"); await offres_recues_lien()
+	etape("retour_offre_recue"); await retour_offre_recue()
 	etape("vente_depuis_courrier"); await vente_depuis_courrier()
 	etape("fiche_vers_affaire"); await fiche_vers_affaire()
 	etape("fiche_offres_recues"); await fiche_offres_recues()
@@ -377,6 +378,47 @@ func offres_recues_lien() -> void:
 	Pages.fermer(app)
 	await settle(6)
 	T.cache(app)["sens"] = "tous"
+
+## Retour de l'écran Offre reçue : d'où l'on vient. Depuis le Recrutement (entête), ← Retour et Échap reviennent au Recrutement ;
+## depuis la liste des affaires, ils reviennent à la liste.
+func retour_offre_recue() -> void:
+	var ouvertes: Array = T.affaires(app).filter(func(a: Variant): return a is Dictionary and T.vente(a) and str(a.get("statut", "")) in ["a_traiter", "en_attente", "reserve"])
+	if ouvertes.is_empty(): return
+	for touche_echap: bool in [false, true]:
+		Pages.fermer(app)
+		await settle(10)
+		T.ouvrir_affaire(app, ouvertes[0], T.origine(app))
+		await wait_engine()
+		await settle(10)
+		check(page_kind() == "offre_recue", "Retour V1 (depuis le Recrutement) : l'écran Offre reçue est ouvert (%s)" % page_kind())
+		var retour := node("RecrutementRetour") as Button
+		check(retour != null and retour.text.contains("recrutement"), "Retour V1 (depuis le Recrutement) : le lien dit « Retour au recrutement »")
+		if touche_echap:
+			var touche := InputEventKey.new()
+			touche.keycode = KEY_ESCAPE
+			touche.physical_keycode = KEY_ESCAPE
+			touche.pressed = true
+			Input.parse_input_event(touche)
+			await settle(10)
+			touche.pressed = false
+			Input.parse_input_event(touche)
+		elif retour != null:
+			retour.pressed.emit()
+			await settle(10)
+		check(page_kind().is_empty() and node("MarketScroll") != null, "Retour V1 (%s) : le Recrutement revient, pas la liste des affaires (%s)" % ["Échap" if touche_echap else "← Retour", page_kind()])
+	# Depuis la liste : ← Retour revient à la liste.
+	Pages.ouvrir(app, "affaires")
+	await settle(10)
+	T.ouvrir_affaire(app, ouvertes[0], {"kind": "affaires"})
+	await wait_engine()
+	await settle(10)
+	var vers_liste := node("RecrutementRetour") as Button
+	if vers_liste != null:
+		vers_liste.pressed.emit()
+		await settle(10)
+	check(page_kind() == "affaires", "Retour V1 (depuis la liste) : la liste des affaires revient (%s)" % page_kind())
+	Pages.fermer(app)
+	await settle(6)
 
 ## Abandonner : l'affaire est abandonnée, retour à la liste.
 func abandon() -> void:

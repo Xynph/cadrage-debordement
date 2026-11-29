@@ -279,7 +279,6 @@ func _tabs() -> void:
 			continue
 		var bouton := Kit.lien(self, Rect2(limite - largeur_lien, 250, largeur_lien, 36), str(lien[1]), lien[2], str(lien[0]), 18)
 		bouton.tooltip_text = ""
-		if lien[3]: bouton.add_theme_font_override("font", Charte.TITRE_GRAS)
 		if lien[0] == "OpenPlayerSales": bouton.accessibility_name = bouton.text
 		if lien[0] == "OpenExpiringContracts": bouton.accessibility_name = "Voir les fins de contrat de la saison dans l'effectif"
 		limite -= largeur_lien + 18

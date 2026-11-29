@@ -131,6 +131,13 @@ static func _ligne(app: Control, cadre: Control, a: Dictionary, rang: int) -> vo
 		var jours := T.jours_avant(app, echeance)
 		texte = "dans %d j" % jours if jours > 0 else "aujourd’hui" if jours == 0 else T.date_courte(echeance)
 		teinte = Pieces.ORANGE if jours <= 2 else Charte.IVOIRE
+	elif T.vente(a) and str(a.get("statut", "")) in ["a_traiter", "en_attente", "reserve"]:
+		# Vente : le moteur ne donne pas de jour d'échéance, seulement les semaines restantes de l'offre (« Valable 2 sem. » sur l'écran de l'offre).
+		var offre: Dictionary = load("res://ui/immersive08/transfert_vente.gd").offre_de(app, a)
+		if not offre.is_empty() and offre.get("weeksLeft") != null:
+			var semaines := int(offre.get("weeksLeft", 0))
+			texte = "Dernière semaine" if semaines <= 0 else "%d sem." % (semaines + 1)
+			teinte = Pieces.ORANGE if semaines <= 0 else Charte.IVOIRE
 	var horloge := C.icon("clock", 20, teinte)
 	ligne.add_child(horloge)
 	D.place(horloge, Rect2(1736, 37, 20, 20))

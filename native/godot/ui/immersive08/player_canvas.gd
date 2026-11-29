@@ -232,7 +232,7 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 	if not affaire.is_empty():
 		var mot := "Affaire · " + str(affaire.get("etapeLibelle", "en cours"))
 		var largeur_pastille: float = Pieces.largeur_pastille(mot, "mail")
-		Pieces.pastille(page,2248.0-reserve-largeur_pastille,2,mot,"mail","FicheAffaireTransfert","",Pieces.ORANGE,Charte.PANNEAU_3,func(): Transfert.ouvrir_affaire(app,affaire,{}))
+		Pieces.pastille(page,2248.0-reserve-largeur_pastille,2,mot,"mail","FicheAffaireTransfert","",Pieces.ORANGE,Charte.PANNEAU_3,func(): Transfert.ouvrir_affaire(app,affaire,Transfert.origine(app)))
 
 ## Joueur voisin de la liste d'origine (Maj+← / Maj+→) : même historique que tout lien joueur.
 static func _ouvrir(app: Control, id: String, source: String) -> void:
@@ -843,7 +843,7 @@ static func _sale(card:Panel,app:Control,player:Dictionary,width:float) -> void:
 static func _ouvrir_offres(app:Control,player:Dictionary) -> void:
 	var Transfert := load("res://ui/immersive08/transfert_kit.gd")
 	var ouverte: Dictionary = Transfert.affaire_du_joueur(app,str(player.get("id","")))
-	if not ouverte.is_empty() and Transfert.vente(ouverte): Transfert.ouvrir_affaire(app,ouverte,{"kind":"affaires"})
+	if not ouverte.is_empty() and Transfert.vente(ouverte): Transfert.ouvrir_affaire(app,ouverte,Transfert.origine(app))
 	else: Transfert.ouvrir_liste(app,"vente")
 
 ## Suivi individuel dans la fiche (plus de fenêtre « Progression ») : bilans annuels, progression de la saison et

@@ -186,7 +186,8 @@ static func club_name(club: Dictionary) -> String:
 static func club_abbr(club: Dictionary) -> String:
 	return str(identity(club).get("abbr", "XV"))
 
-static func crest(club: Dictionary, width: int = 56) -> Control:
+## `seuil_initiales` : corps (px) sous lequel les initiales sont masquées (11 par défaut ; plus bas pour les écrans de transfert).
+static func crest(club: Dictionary, width: int = 56, seuil_initiales: float = 11.0) -> Control:
 	var c := identity(club)
 	var provided := _pack_texture(str(c.get("logoPath", club.get("logoPath", "")))) != null
 	var texture := crest_texture(club)
@@ -200,7 +201,7 @@ static func crest(club: Dictionary, width: int = 56) -> Control:
 		image.tooltip_text = "Blason fourni par le pack" if provided else "Blason de Rugby Legacy 27"
 		return image
 	# Sans blason : écusson de la banque d'images aux couleurs du club, initiales dessus.
-	var recolore: Control = load("res://ui/tenue_club.gd").ecusson(club, width)
+	var recolore: Control = load("res://ui/tenue_club.gd").ecusson(club, width, seuil_initiales)
 	if recolore != null:
 		recolore.custom_minimum_size = Vector2(width, width)
 		recolore.tooltip_text = "Blason de Rugby Legacy 27"

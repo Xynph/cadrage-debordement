@@ -95,7 +95,12 @@ static func ouvrir_affaire(app: Control, a: Dictionary, retour: Dictionary = {})
 	if not retour.is_empty(): args["retour_page"] = retour
 	ouvrir(app, page_de(a), args)
 
-## « Offres reçues → » : le flux des affaires. Une seule vente ouverte : l'écran Offre reçue (V1) ; sinon la liste filtrée sur les ventes.
+## Page de retour « d'où l'on vient » (Recrutement, fiche du joueur, courrier, contrats) : ← Retour et Échap remontent l'historique.
+static func origine(app: Control) -> Dictionary:
+	return {"kind": "origine", "route": str(app.route)}
+
+## « Offres reçues → » : le flux des affaires. Une seule vente ouverte : l'écran Offre reçue (V1), dont le retour est l'écran d'origine ;
+## sinon la liste filtrée sur les ventes (le retour de V1 est alors cette liste).
 ## `sens` : "vente" ou "tous" (« Affaires en cours »), gardé comme filtre de la liste.
 static func ouvrir_liste(app: Control, sens: String = "vente") -> void:
 	var etat := cache(app)
@@ -104,7 +109,7 @@ static func ouvrir_liste(app: Control, sens: String = "vente") -> void:
 	if sens == "vente":
 		var ouvertes: Array = affaires(app).filter(func(a: Variant) -> bool: return a is Dictionary and vente(a) and str(a.get("statut", "")) in ["a_traiter", "en_attente", "reserve"])
 		if ouvertes.size() == 1:
-			ouvrir_affaire(app, ouvertes[0], {"kind": "affaires"})
+			ouvrir_affaire(app, ouvertes[0], origine(app))
 			return
 	ouvrir(app, "affaires")
 
@@ -459,7 +464,8 @@ static func visage(app: Control, parent: Control, zone: Rect2, id: String, base:
 	D.place(portrait, zone)
 
 static func ecusson(app: Control, parent: Control, zone: Rect2, id: Variant, nom_club: String) -> void:
-	var blason: Control = G.crest(club_vue(app, id, nom_club), C.px(zone.size.x))
+	# Les initiales restent lisibles à partir de 8 px : même écusson (catalogue des clubs) petit ou grand, jamais un hexagone nu.
+	var blason: Control = G.crest(club_vue(app, id, nom_club), C.px(zone.size.x), 7.5)
 	blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(blason)
 	D.place(blason, zone)
@@ -492,7 +498,7 @@ static func bandeau_joueur(app: Control, cadre: Control, zone: Rect2, id: String
 	var x_club := droite - 400.0
 	legende(fond, x_club, 40, "Club")
 	if club_nom.is_empty(): club_nom = "—"
-	club(app, fond, x_club, 52, club_id, club_nom, 36, 21, "Transfert_commun_club")
+	club(app, fond, x_club, 48, club_id, club_nom, 44, 21, "Transfert_commun_club")
 	var x_contrat := x_club - 240.0
 	legende(fond, x_contrat, 40, "Contrat")
 	var fin: Variant = base.get("contratFin", base.get("contractEnd"))
