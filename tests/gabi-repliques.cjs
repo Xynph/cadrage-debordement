@@ -28,7 +28,7 @@ test('Le prochain match est la réplique de repli, avec son action', () => {
   assert.deepEqual([r.action.type, r.action.route, r.action.libelle], ['ecran', 'Préparation', 'Ouvrir la préparation']);
 });
 
-test('Priorités : courrier > feuille > blessé > condition > presse > contrat > match', () => {
+test('Priorités : courrier > feuille > blessé > condition > contrat > match', () => {
   const m = base();
   m.squad[3].condition = 55; m.squad[5].condition = 62;
   assert.equal(G.choisir(m).replique.genre, 'condition');
@@ -97,6 +97,8 @@ test('Registre unique : Gabi tutoie le manager dans toutes ses répliques', () =
   const m = base();
   m.squad[3].condition = 55; m.squad[1].injury = 2; m.squad[2].contractEnd = 1; m.selection.valid = false;
   m.calendarMail = [{ id: 'c1', status: 'pending', opponent: 'Les Ormes' }];
+  // Plus d'invitation de presse (29/11/2026) : même présente dans un vieux modèle, elle ne produit aucune réplique.
   m.clubLife.press.invitations = [{ id: 'i1', status: 'pending' }];
+  assert.ok(!G.candidats(m).some(c => String(c.cle).startsWith('presse:')), 'aucune réplique de presse');
   for (const c of G.candidats(m)) assert.doesNotMatch(c.texte, /\b(vous|votre|vos)\b/i, c.cle);
 });

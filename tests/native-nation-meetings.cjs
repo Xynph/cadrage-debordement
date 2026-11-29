@@ -12,16 +12,17 @@ function setup(role){
   ...(role?{national:{role}}:{})}});
  vm.runInContext(`const nativeSystems={domain(id){return {project(){
   const context={season:S.season,week:S.round,club:S.club};
-  if(id==='press')return {context,conference:{available:!S.pressConference?.lastOutcome}};
   if(id==='clubSupport')return {medical:{players:S.clubs[0].players.filter(p=>p.injury>0)}};
   if(id==='clubStrategy')return {context,board:{objectives:[]},finance:{cash:100000,baseForecast:100000}};
  }}}};const domain=(${definition.factory.toString()})();`,box);
  return {box,d:vm.runInContext('domain',box),get s(){return box.S;}};
 }
-function finishPress(a){
- const e=a.d.project().scene;
- a.s.pressConference={lastOutcome:{context:plain(e.context)}};
- a.d.observe('press_conference',{context:plain(e.context)});
+// Plus de conférence de presse (29/11/2026) : le premier rendez-vous est le point médical d'un joueur blessé ; on le règle
+// et on le referme pour laisser un reçu, puis le point avec la direction attend derrière.
+function finishFirst(a){
+ const e=a.d.project().scene;assert.equal(e.kind,'medical');
+ a.s.clubs[0].players[0].medicalV68={stage:'blesse',protocol:'standard'};
+ a.d.observe('medical_protocol',{context:plain(e.context),id:'p1',protocol:'standard'});
  a.d.execute('club_meeting_continue',{meetingId:e.id});
 }
 
@@ -38,8 +39,8 @@ test('national-only creation never schedules club press, medical or board obliga
 test('legacy and dual club mandates retain mandatory scenes and progression guards',()=>{
  for(const role of [undefined,{club:true,nation:null},{club:true,nation:'FRA'}]){
   const a=setup(role);a.d.observe('new_career');
-  assert.equal(a.d.project().scene.kind,'press');
-  assert.deepEqual(plain(a.d.project().queue.map(e=>e.kind)),['board']);
+  assert.equal(a.d.project().scene.kind,'board');
+  assert.deepEqual(plain(a.d.project().queue.map(e=>e.kind)),[]);
   assert.throws(()=>a.d.guard('advance_day'),/rendez-vous/i);
   assert.throws(()=>a.d.guard('national_take_job',{role:'dual',nation:'FRA',confirmed:true}),/rendez-vous/i);
   assert.equal(a.d.guard('national_take_job',{role:'nation',nation:'FRA',confirmed:true}),true,
@@ -49,11 +50,11 @@ test('legacy and dual club mandates retain mandatory scenes and progression guar
 
 test('resumed national-only saves hide and expire old club work without replaying decisions or losing receipts',()=>{
  for(const completed of [false,true]){
-  const a=setup();a.s.clubs[0].players[0].injury=2;a.d.observe('new_career');finishPress(a);
+  const a=setup();a.s.clubs[0].players[0].injury=2;a.d.observe('new_career');finishFirst(a);
   const meetingId=a.d.project().scene.id;
   if(completed){
-   a.s.clubs[0].players[0].medicalV68={stage:'blesse',protocol:'standard'};
-   a.d.observe('medical_protocol',{context:plain(a.d.project().scene.context),id:'p1',protocol:'standard'});
+   assert.equal(a.d.project().scene.kind,'board');
+   a.d.execute('club_meeting_ack',{meetingId});
   }
   const ledger=plain(a.s.clubMeetings);
   a.s.national={role:{club:false,nation:'FRA'}};
@@ -70,7 +71,7 @@ test('resumed national-only saves hide and expire old club work without replayin
   assert.equal(JSON.stringify(a.s),resumed,'A direct domain call cannot acknowledge or replay old work');
   const forged=plain(a.s);forged.clubMeetings.receipts[0].decision.command='invented';
   assert.throws(()=>a.d.validate(forged),'Historical receipts retain their strict validation without a club mandate');
-  const effects=JSON.stringify({clubs:a.s.clubs,morale:a.s.morale,trust:a.s.trust,press:a.s.pressConference});
+  const effects=JSON.stringify({clubs:a.s.clubs,morale:a.s.morale,trust:a.s.trust});
   a.d.observe('advance_day');
   assert.equal(a.s.clubMeetings.current,null);assert.deepEqual(plain(a.s.clubMeetings.queue),[]);
   for(const key of ['receipts','seen','serial','observed'])assert.deepEqual(plain(a.s.clubMeetings[key]),ledger[key],key+' remains intact');
@@ -99,7 +100,7 @@ function sameExport(actual,expected,message){
 test('public worker: selector creation, role exit with queued club work, legacy resume and daily advance',()=>{
  const {createBridge}=require('../native/engine/worker.cjs');
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'native-nation-meetings-'));
- const options={dataDir:root,seed:13,now:1700000000000,dailyCalendar:true,mandatoryPress:true,internationalCareer:true,testVm:true};
+ const options={dataDir:root,seed:13,now:1700000000000,dailyCalendar:true,internationalCareer:true,testVm:true};
  let bridge,sequence=0,model;
  const call=(command,payload={})=>bridge.handle({id:++sequence,command,payload});
  const good=(command,payload={})=>{const r=call(command,payload);assert.equal(r.ok,true,command+': '+r.error);model=r.model;return model;};
@@ -115,7 +116,7 @@ test('public worker: selector creation, role exit with queued club work, legacy 
   assert.equal(model.international.role,'nation');noRooms();
   const initial=exported(),initialDisk=disk();good('snapshot');good('save');sameExport(exported(),initial,'Reads/save do not create obligations or effects');
   assert.deepEqual(disk(),initialDisk,'Reads/save also preserve the persisted RNG and full profile');
-  for(const command of ['press_conference','club_meeting_ack','club_meeting_continue'])assert.equal(call(command,{}).ok,false,command+' remains reserved to club managers');
+  for(const command of ['club_meeting_ack','club_meeting_continue'])assert.equal(call(command,{}).ok,false,command+' remains reserved to club managers');
   sameExport(exported(),initial,'Rejected club decisions have no effect');
   good('advance_day',{fromDate:model.meta.calendarToday});noRooms();
   const advanced=exported(),advancedDisk=disk();reopen();noRooms();sameExport(exported(),advanced,'National progression survives the real disk restart');

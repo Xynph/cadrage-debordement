@@ -5,6 +5,7 @@
 // rédactions, la Nationale la sienne en plus, et les coupes d'Europe une presse commune.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),vm=require('node:vm');
 const bank=require('../dist/press-question-bank.js'),pressIds=require('../native/engine/press-identities.cjs'),staff=require('../native/engine/staff.cjs');
+const {ajouterArchive}=require('./helpers/archive-presse.cjs');
 const {createBridge}=require('../native/engine/worker.cjs'),{signerExport}=require('./helpers/signature-export.cjs'),privees=require('../scripts/sources-privees.cjs');
 const ext=require('../native/engine/world-pacific-registry.cjs'),engine=path.join(__dirname,'../native/engine');
 const json=f=>JSON.parse(fs.readFileSync(path.join(engine,f),'utf8'));
@@ -91,15 +92,13 @@ try{
  for(const [club,region] of [[3,'fr:elite'],[30,'en:prem'],[44,'sco:urc'],[42,'ie:urc'],[68,'jp:jlo-d1'],[62,'pac:srp'],[58,'nz:srp'],[52,'za:urc'],[nationale,'fr:nationale'],[102,'en:champ']]){
   b?.close();b=createBridge({testVm:true,dataDir:fs.mkdtempSync(path.join(root,'c')),seed:4242,now:1700000000000});
   const m=good('new_career',{mode:'world-champ',club}),press=m.clubLife.press,ids=new Set(bank.journalistsFor(region).map(j=>j.id));
-  assert.equal(press.conference.available,true,club+' : conférence disponible');
-  assert.ok(press.conference.questions.every(q=>ids.has(q.journalist.id)),club+' : questions de la presse '+region);
-  assert.equal(new Set(press.conference.questions.map(q=>q.journalist.id)).size,press.conference.questions.length,club+' : un journaliste par question');
+  assert.equal(press.conference.available,false,club+' : plus de conférence (29/11/2026)');
   assert.deepEqual(press.people.map(p=>p.id),[...ids],club+' : annuaire de la presse locale');
  }
- // Conférence tenue avec un club écossais, puis mémoire au-delà de trente contacts.
+ // Échanges déjà archivés avec la presse d'un club écossais (injectés dans une sauvegarde : plus de conférence), puis mémoire au-delà de trente contacts.
  b.close();b=createBridge({testVm:true,dataDir:fs.mkdtempSync(path.join(root,'c')),seed:4242,now:1700000000000});
  let m=good('new_career',{mode:'world-champ',club:44});
- m=good('press_conference',{context:m.clubLife.press.context,answers:m.clubLife.press.conference.questions.map(q=>({questionId:q.id,answerId:'r1'}))});
+ {const d=JSON.parse(good('export').meta.exportText);ajouterArchive(d.state,{ids:bank.journalistsFor('sco:urc').slice(0,3).map(j=>j.id)});signerExport(d,b.vm);m=good('import',{text:JSON.stringify(d)});}
  const met=m.clubLife.press.people.filter(p=>p.encounters>0);assert.ok(met.length>=2&&met.every(p=>['sco','eu'].includes(p.region)));
  assert.ok(m.clubLife.press.history.every(h=>bank.journalistsFor('sco:urc').some(j=>j.id===h.journalist.id&&j.name===h.journalist.name&&j.outlet===h.journalist.outlet)));
  // Un coach qui a rencontré toute la presse du Monde garde une sauvegarde valide.
@@ -110,5 +109,5 @@ try{
  assert.equal(Object.keys(JSON.parse(good('export').meta.exportText).state.pressPeople.contacts).length,bank.journalists.length);
  // L'annuaire montre la presse locale et les journalistes déjà rencontrés ailleurs.
  assert.equal(m.clubLife.press.people.length,bank.journalists.length);
- console.log('Presse locale Monde : '+bank.journalists.length+' journalistes, '+Object.keys(bank.regions).length+' presses, conférences, chroniques, magazine, annuaire et mémoire PASS.');
+ console.log('Presse locale Monde : '+bank.journalists.length+' journalistes, '+Object.keys(bank.regions).length+' presses, archives, chroniques, magazine, annuaire et mémoire PASS.');
 }finally{b?.close();fs.rmSync(root,{recursive:true,force:true});}

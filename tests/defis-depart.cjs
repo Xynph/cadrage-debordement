@@ -10,7 +10,7 @@ const { createBridge } = require('../native/engine/worker.cjs');
 const defis = require('../native/engine/defis-depart.cjs');
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-defis-'));
-const ouvrir = () => createBridge({ dataDir, seed: 4242, now: 1794315600000, dailyCalendar: true, mandatoryPress: true, internationalCareer: true });
+const ouvrir = () => createBridge({ dataDir, seed: 4242, now: 1794315600000, dailyCalendar: true, internationalCareer: true });
 let bridge = ouvrir(), id = 0;
 const brut = (command, payload = {}) => bridge.handle({ id: ++id, command, payload });
 const call = (command, payload = {}) => { const r = brut(command, payload); assert.equal(r.ok, true, command + ' : ' + r.error); return r.model; };

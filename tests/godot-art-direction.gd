@@ -71,22 +71,6 @@ func send(id: String, payload: Dictionary = {}, target: String = "") -> bool:
 	if not accepted:return false
 	return await wait_model()
 func navigate(route: String) -> bool:
-	if route=="Presse":
-		var press: Dictionary=app.model.get("clubLife",{}).get("press",{})
-		var invitation_value: Variant=press.get("conference",{}).get("invitationId")
-		var invitation: String=invitation_value if invitation_value is String else ""
-		var outcome: Variant=press.get("lastOutcome")
-		if invitation.is_empty() and outcome is Dictionary: invitation=str(outcome.get("invitationId",""))
-		app._show_press_inbox();await settle()
-		var entries: Array=app.find_children("*","Button",true,false).filter(func(button):return button.get_meta("message_id","")==invitation)
-		if not invitation.is_empty() and not entries.is_empty():
-			entries[0].pressed.emit();await settle()
-			var open:=app.find_child("InboxOpenPressInvitation",true,false) as Button
-			if open!=null and not open.disabled: open.pressed.emit();await settle()
-		var visible: bool=app.route=="Presse" or app.contextual_director.active() and app.contextual_director.kind=="press"
-		if not visible:
-			unavailable_routes.append({"requested":route,"actual":app.route,"resolution":str(root.size),"reason":"Aucune invitation réelle consultable dans ce contexte"})
-		return visible
 	app._navigate(route);await settle()
 	var reached: bool=app.route==route
 	check(reached,"Route réellement affichée : "+route+" → "+app.route)
@@ -136,15 +120,14 @@ func run() -> void:
 	if root.focus_entered.is_connected(maximize):root.focus_entered.disconnect(maximize)
 	root.mode=Window.MODE_WINDOWED
 	if not await send("new_career", {"mode":"common", "club":0}, "Bureau"): finish(); return
-	# The current press room belongs to its pending invitation. Capture it before
-	# settling appointments; a receipt must never manufacture another meeting.
+	await ContextualFlow.settle_club_meetings(app, self, check)
+	# Plus de conférence (29/11/2026) : la page Presse (Journal, Historique, Portraits) est capturée une fois les rendez-vous réglés.
 	if scenario != "progression" and not dialogs_only and OS.get_environment("CD_ART_DIRECTION_MATCH_ONLY") != "1":
 		for resolution in resolutions:
 			root.size = resolution
 			var opened := await navigate("Presse")
-			check(opened,"Invitation initiale ouvre la vraie conférence à "+str(resolution))
+			check(opened,"La page Presse s'ouvre à "+str(resolution))
 			if opened: await capture("Presse")
-	await ContextualFlow.settle_club_meetings(app, self, check)
 	if OS.get_environment("CD_ART_DIRECTION_MATCH_ONLY") == "1":
 		await match_review()
 		finish()

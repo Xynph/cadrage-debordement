@@ -30,16 +30,6 @@ func command(id: String, payload: Dictionary = {}) -> void:
 	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
 	check(not app.waiting and app.bridge.last_response_ok,"Worker réel : "+id+" · "+str(app.last_error))
 	app.timer.stop(); await settle()
-func clear_required_press() -> void:
-	if not app._press_required(): return
-	var press: Dictionary = app.model.clubLife.press
-	var conference: Dictionary = press.conference
-	var answers: Array[Dictionary] = []
-	for question: Dictionary in conference.questions:
-		answers.append({"questionId":question.id,"answerId":question.answers[0].id})
-	await command("press_conference", {"context":press.context,"invitationId":conference.invitationId,"answers":answers})
-	check(not app._press_required(), "Conférence obligatoire réellement reçue avant le match de recette")
-
 func bone_poses(skeleton: Skeleton3D) -> Array[Transform3D]:
 	var poses: Array[Transform3D] = []
 	for index in skeleton.get_bone_count(): poses.append(skeleton.get_bone_pose(index))
@@ -47,12 +37,10 @@ func bone_poses(skeleton: Skeleton3D) -> Array[Transform3D]:
 
 func prepare_real_match() -> void:
 	for day in 40:
-		await clear_required_press()
 		var cadence: Dictionary = app.model.meta.get("calendarCadence", {})
 		if cadence.is_empty() or cadence.get("matchReady", false): break
 		if not cadence.get("canAdvance", false): break
 		await command("advance_day", {"fromDate":app.model.meta.calendarToday})
-	await clear_required_press()
 	var cadence: Dictionary = app.model.meta.get("calendarCadence", {})
 	check(cadence.is_empty() or cadence.get("matchReady", false), "Le calendrier natif atteint réellement le jour du match")
 	check(app.model.get("next") is Dictionary, "Rencontre native annoncée avant la recette du rendu")

@@ -7,7 +7,7 @@ const {settleClubMeetings}=require('./helpers/club-meetings.cjs');
 const {skipMatchTalk}=require('./helpers/scene-match-talks.cjs');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'cd-decisions-'));let seq=0,b;
 // Même réglage que le vrai jeu : calendrier journalier, presse obligatoire, carrière internationale.
-const open=()=>createBridge({dataDir:path.join(root,'monde'),seed:213,now:1794315600000,dailyCalendar:true,mandatoryPress:true,internationalCareer:true,testVm:true});
+const open=()=>createBridge({dataDir:path.join(root,'monde'),seed:213,now:1794315600000,dailyCalendar:true,internationalCareer:true,testVm:true});
 const good=(command,payload={})=>{const r=b.handle({id:++seq,command,payload});assert.equal(r.ok,true,command+': '+r.error);return r.model;};
 const bad=(command,payload={})=>{const r=b.handle({id:++seq,command,payload});assert.equal(r.ok,false,command+' doit être refusé');};
 const settle=model=>settleClubMeetings(model,(command,payload)=>good(command,payload));

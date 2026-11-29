@@ -25,9 +25,8 @@ def refused(fn, reason=None):
     else:raise AssertionError('Hostile or partial fixture was accepted')
 exe='C:/QA Relocated/game/RugbyLegacy27.exe'
 qa={'passed':True,'mode':'fresh','checks':50,'failures':[],'native_display':'headless','executable':exe,'data_dir':'C:/QA Evidence/private/PrototypeGodot','season':2,'pid':10,'engine_pid':11,'coach':{'starts':0,'ends':0,'voice_available':False,'player_present':False},'layout':[]}
-literal={'id':'unit-question','season':1,'week':1,'club':29,'answerId':'r4','questionText':'Exact unit question?','answerText':'Exact selected unit reply.','journalist':{'id':'unit-journalist','name':'Unit Reporter','outlet':'Unit Paper'}}
 qa['coach']['observation']='From QA startup through coach destruction'
-qa.update(journey={'day_advances':210,'matches_started':30,'matches_finished':30,'weeks_closed':30,'meeting_commands':20,'interseason_reached':True,'season_two_reached':True},systems={'passed':True},native06={'passed':True},press_literals=[{'expected':copy.deepcopy(literal),'archived':copy.deepcopy(literal)} for _ in range(2)])
+qa.update(journey={'day_advances':210,'matches_started':30,'matches_finished':30,'weeks_closed':30,'meeting_commands':20,'interseason_reached':True,'season_two_reached':True},systems={'passed':True},native06={'passed':True})
 def driver_ack(mode):
  chain=['res://windows_qa/windows-resume.gd']
  if mode=='graphics-smoke':chain.insert(0,'res://windows_qa/windows-graphics-smoke.gd')
@@ -39,7 +38,7 @@ def graphics_process():
  return {'systemRoot':'C:/Windows','argv':['--rendering-method','gl_compatibility','--rendering-driver','opengl3_angle','--disable-vsync','--max-fps','10'],'loadedModules':[{'name':name,'path':'C:/Windows/System32/'+name,'sha256':'f'*64} for name in ('d3d11.dll','dxgi.dll')]}
 def resume_report():
  r=copy.deepcopy(qa)
- r.update(mode='resume',driver_ack=driver_ack('resume'),native_display='Windows',platform='Windows',audio_driver='Dummy',runtime_info=graphics_runtime(),graphics={'passed':True,'window':[2560,1440],'captures':[{'path':'C:/QA Evidence/resume/'+name,'sha256':'e'*64} for name in capture_names]},before={'state_matches':True,'citations_match':True,'profile_bytes_match':True,'rng_file_unchanged':True,'press_literals_match':True,'seed_loaded':123},save_probe={'state_matches':True,'rng_matches_loaded':True,'seed_saved':123},first_mutations=[{'command':'save'}])
+ r.update(mode='resume',driver_ack=driver_ack('resume'),native_display='Windows',platform='Windows',audio_driver='Dummy',runtime_info=graphics_runtime(),graphics={'passed':True,'window':[2560,1440],'captures':[{'path':'C:/QA Evidence/resume/'+name,'sha256':'e'*64} for name in capture_names]},before={'state_matches':True,'citations_match':True,'profile_bytes_match':True,'rng_file_unchanged':True,'press_data_match':True,'seed_loaded':123},save_probe={'state_matches':True,'rng_matches_loaded':True,'seed_saved':123},first_mutations=[{'command':'save'}])
  return r
 `;
 function check(name,body){test(name,()=>{const r=spawnSync(python,['-c',prelude+'\n'+body],{encoding:'utf8',timeout:15000});assert.equal(r.status,0,(r.stdout||'')+(r.stderr||''));});}
@@ -67,14 +66,12 @@ check('QA extras require explicit digest and cannot overwrite a manifest file',`
 check('fresh QA requires correct executable, successful checks and season two',`m.validate_qa_report(qa,exe,'fresh')
 for key,value in [('executable','C:/wrong.exe'),('passed',False),('season',1),('failures',['failed']),('checks',0),('mode','resume')]:
  bad=copy.deepcopy(qa);bad[key]=value;refused(lambda:m.validate_qa_report(bad,exe,'fresh'))`);
-check('fresh receipt refuses early season-two success without actual season and literal quote evidence',`for key in ['journey','press_literals','systems','native06']:
+check('fresh receipt refuses early season-two success without actual season evidence',`for key in ['journey','systems','native06']:
  bad=copy.deepcopy(qa);bad.pop(key,None);refused(lambda:m.validate_qa_report(bad,exe,'fresh'))`);
-check('literal quote receipt rejects missing words, changed reply and truncated season',`for kind in ['empty','different','count']:
- bad=copy.deepcopy(qa)
- if kind=='empty':bad['press_literals'][0]['expected']['answerText']='';bad['press_literals'][0]['archived']['answerText']=''
- if kind=='different':bad['press_literals'][0]['archived']['answerText']='Catalogue reconstruction'
- if kind=='count':bad['journey']['matches_finished']=1
- refused(lambda:m.validate_qa_report(bad,exe,'fresh'))`);
+check('truncated season receipt is rejected',`bad=copy.deepcopy(qa);bad['journey']['matches_finished']=1;refused(lambda:m.validate_qa_report(bad,exe,'fresh'))`);
+check('resume receipt requires the persisted press data proof',`for key in ['press_data_match','citations_match']:
+ bad=resume_report();bad['before'][key]=False;refused(lambda:m.validate_qa_report(bad,exe,'resume'))
+ bad=resume_report();bad['before'].pop(key,None);refused(lambda:m.validate_qa_report(bad,exe,'resume'))`);
 check('resume cannot substitute fresh or headless for graphical proof',`refused(lambda:m.validate_qa_report(qa,exe,'resume'))
 bad=copy.deepcopy(qa);bad['mode']='resume';refused(lambda:m.validate_qa_report(bad,exe,'resume'),'graphics')`);
 check('guide audio activity or an allocated voice player invalidates QA',`for key,value in [('starts',1),('ends',1),('voice_available',True),('player_present',True)]:

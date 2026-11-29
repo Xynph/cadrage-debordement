@@ -120,7 +120,7 @@ const jours = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 // Joue à « Continuer » depuis la carrière `origine` ; rend les arrêts [date, kind, type, detail, jours],
 // l'empreinte de l'état au jour `repere` (atteint exactement, avance bornée) et la date finale (`fin` : arrêt).
 // Carrière créée une seule fois (étape coûteuse) puis copiée pour chaque parcours.
-const ouvrir = dir => M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false });
+const ouvrir = dir => M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true });
 function creer(start) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-arrets-saison-'));
   const jeu = ouvrir(dir);

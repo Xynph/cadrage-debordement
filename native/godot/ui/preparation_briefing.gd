@@ -18,9 +18,6 @@ static func project(model: Dictionary) -> Dictionary:
 	if ended and live.is_empty():
 		result.append(_check("ended", "La saison est clôturée", "Les décisions de préparation reprendront avec la prochaine saison.", "calendar", "Consulter le calendrier"))
 	elif live.is_empty():
-		var press: Dictionary = model.get("clubLife", {}).get("press", {}).get("conference", {})
-		if press.get("required", false):
-			result.append(_check("press", "Répondre à la presse", "La conférence obligatoire doit être reçue avant de poursuivre la journée.", "press", "Ouvrir l’invitation", "urgent"))
 		var selection: Dictionary = model.get("selection", {})
 		if not fixture.is_empty() and not selection.get("valid", false):
 			var reasons: Array = selection.get("errors", [])
@@ -46,7 +43,6 @@ static func project(model: Dictionary) -> Dictionary:
 
 static func open_action(app: Control, action: String, consignes: Callable) -> void:
 	match action:
-		"press": app._show_press_inbox()
 		"selection": app._navigate("Composition")
 		"international":
 			app.management_ui.international_section = "availability"

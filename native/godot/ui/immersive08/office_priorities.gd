@@ -51,10 +51,6 @@ static func select(model: Dictionary) -> Array[Dictionary]:
 		result.append(_item("OfficeLivePriorityAction","Consulter le résultat" if finished else "Revenir au direct",
 			"Le résultat attend ta validation dans le match." if finished else "Le match est en cours. Retrouve le score et les décisions du direct.",
 			"Résultat en attente" if finished else "Maintenant","trophy","match","urgent"))
-	if bool(model.get("clubLife",{}).get("press",{}).get("conference",{}).get("required",false)):
-		result.append(_item("OfficePressPriorityAction","Répondre à la presse",
-			"L’invitation est dans la Réception. Tes réponses sont attendues pour poursuivre.",
-			"Avant de continuer","mail","press","urgent"))
 	if ended:
 		result.append(_item("OfficeFinalStandingsAction","Consulter le classement final",
 			"La saison %s est clôturée. Fais le bilan avant de préparer la suivante." % G.season_label(season),

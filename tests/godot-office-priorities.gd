@@ -25,10 +25,10 @@ func projections() -> void:
 	model.selection = {"valid":false,"errors":["Pilier gauche manquant"]}
 	model.clubLife = {"press":{"conference":{"required":true}}}
 	model.finance.cash = -10
-	check(ids(model) == ["OfficePressPriorityAction","OfficeSelectionPriorityAction","OfficeFinancePriorityAction"],"Ordre des blocages : presse, feuille, trésorerie")
+	check(ids(model) == ["OfficeSelectionPriorityAction","OfficeFinancePriorityAction","OfficeMatchPriorityAction"],"Ordre des blocages : feuille, trésorerie, puis le prochain match (une ancienne obligation presse ne crée plus de priorité)")
 	var before := JSON.stringify(model)
 	var selected := Priorities.select(model)
-	check(selected[1].detail == "Pilier gauche manquant","Motif réglementaire repris du moteur sans réinterprétation")
+	check(selected[0].detail == "Pilier gauche manquant","Motif réglementaire repris du moteur sans réinterprétation")
 	check(JSON.stringify(model) == before and ids(model) == ids(model),"Projection déterministe sans mutation")
 	model.live = {"finished":false}
 	check(ids(model)[0] == "OfficeLivePriorityAction","Un direct déjà lancé garde la priorité")

@@ -17,8 +17,8 @@ func projections() -> void:
 	var model := base()
 	var before := JSON.stringify(model)
 	var report := Briefing.project(model)
-	check(report.checks.map(func(row: Dictionary): return row.id).slice(0,3) == ["press","selection","day"], "La presse et la feuille précèdent le match du jour, puis les alertes d’effectif")
-	check(report.checks[1].detail == "Pilier gauche manquant", "Motif exact de la feuille projetée")
+	check(report.checks.map(func(row: Dictionary): return row.id).slice(0,3) == ["selection","day","international"], "La feuille précède le match du jour, puis les alertes d’effectif ; plus de point presse")
+	check(report.checks[0].detail == "Pilier gauche manquant", "Motif exact de la feuille projetée")
 	check(not report.reportAvailable and report.domains == 0 and report.recent == 0, "Données adverses absentes explicitement inconnues")
 	check(JSON.stringify(model) == before, "Projection sans mutation")
 	model.meta.calendarCadence.matchReady = false
@@ -70,6 +70,20 @@ func run() -> void:
 	app.timer.stop()
 	app._command("new_career", {"mode":"common","club":29})
 	check(await wait_worker(), "Carrière réelle créée")
+	# Plus de conférence : le rendez-vous d'arrivée de la direction occupe l'écran ; on le règle comme le joueur.
+	for step in 6:
+		var scene: Variant = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
+		if not scene is Dictionary: break
+		if not scene.get("completed", false) and scene.get("ackAllowed", false):
+			app._command("club_meeting_ack", {"meetingId": scene.get("id")})
+			check(await wait_worker(), "Rendez-vous d'arrivée lu")
+			scene = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
+		if scene is Dictionary and scene.get("completed", false):
+			app._command("club_meeting_continue", {"meetingId": scene.get("id")})
+			check(await wait_worker(), "Rendez-vous d'arrivée terminé")
+		else: break
+	app.timer.stop()
+	if is_instance_valid(app.coach): app.coach.close()
 	if app.model.is_empty() or not app.bridge.last_response_ok:
 		await app._close(1)
 		return
@@ -105,9 +119,7 @@ func run() -> void:
 	controlled.meta.calendarCadence = {"matchReady":true}
 	controlled.international = {"availability":{"clubManaged":true,"absentCount":2,"nextReturn":"2027-02-08"}}
 	await render(controlled)
-	await enter(app.find_child("PreparationBriefing_press",true,false) as Button)
-	check(app.route == "Réception", "Entrée sur la presse ouvre la vraie invitation, sans lancer le match")
-	await render(controlled)
+	check(app.find_child("PreparationBriefing_press",true,false) == null, "Plus de repère presse dans le briefing, même avec une ancienne obligation projetée")
 	await enter(app.find_child("PreparationBriefing_selection",true,false) as Button)
 	check(app.route == "Composition", "La feuille mène à la composition")
 	await render(controlled)
