@@ -376,8 +376,9 @@ test('Moteur Monde : liste, blocages, offres, spontanées, réponses, garde, pé
 // Temps de clôture de semaine : 5 joueurs proposés + offre spontanée forcée, comparé à la même clôture sans liste.
 // Seuil documenté (GDD §8 critère 6) : au plus +1,5 s, et toujours sous la limite de 15 s du moteur.
 const SURCOUT_MAX_MS = 1500;
-const SEMAINE_REFERENCE_MS = 7000;
-const plafondSurcout = sansMs => Math.round(SURCOUT_MAX_MS * Math.max(1, sansMs / SEMAINE_REFERENCE_MS));
+// Seuil à la vitesse de la machine (29/11/2026) : sur un runner GitHub chargé, la semaine de base prend 8 à 9 s au lieu
+// de 3 et le même surcoût relatif dépasse 1,5 s (1 504 et 1 544 ms mesurés). Plancher 1,5 s, sinon 20 % de la base.
+const surcoutMax = baseMs => Math.max(SURCOUT_MAX_MS, Math.round(0.2 * baseMs));
 test('Performance : clôture de semaine (cadence hebdomadaire) avec 5 joueurs proposés et une offre spontanée', { timeout: 600000 }, () => {
   const mesure = liste => {
     const jeu = ouvrir({ hebdomadaire: true, testVm: true });
@@ -396,9 +397,7 @@ test('Performance : clôture de semaine (cadence hebdomadaire) avec 5 joueurs pr
   const sans = mesure(false), avec = mesure(true);
   console.log(`clôture de semaine : sans liste ${sans.ms} ms, avec 5 joueurs proposés ${avec.ms} ms (${avec.offres} offres, ${avec.sp} spontanée)`);
   assert.ok(avec.offres >= 5 && avec.sp >= 1, JSON.stringify(avec));
-  // Seuil à l'échelle du runner (accord de Léo du 28/11 : mesure relative au même run) : +1,5 s pour une semaine de
-  // référence à 7 s sans la fonction ; un runner chargé (semaine à 11 s, 28/11) allonge le surcoût dans la même proportion.
-  assert.ok(avec.ms - sans.ms <= plafondSurcout(sans.ms), `surcoût ${avec.ms - sans.ms} ms > ${plafondSurcout(sans.ms)} ms (semaine sans : ${sans.ms} ms)`);
+  assert.ok(avec.ms - sans.ms <= surcoutMax(sans.ms), `surcoût ${avec.ms - sans.ms} ms > ${surcoutMax(sans.ms)} ms`);
   assert.ok(avec.ms < 15000);
 });
 
@@ -441,9 +440,7 @@ test('Performance et courrier : cadence journalière, clôture de semaine par «
   const { sans, avec } = meilleur;
   console.log(`clôture de semaine (advance_day du ${avec.jour}) : sans liste ${sans.ms} ms, avec 5 joueurs proposés ${avec.ms} ms (surcoûts des 3 mesures : ${essais.map(e => e.avec.ms - e.sans.ms).join(' / ')} ms)`);
   for (const e of essais) assert.equal(e.avec.jour, e.sans.jour, 'même journée de clôture');
-  // Seuil à l'échelle du runner (accord de Léo du 28/11 : mesure relative au même run) : +1,5 s pour une semaine de
-  // référence à 7 s sans la fonction ; un runner chargé (semaine à 11 s, 28/11) allonge le surcoût dans la même proportion.
-  assert.ok(avec.ms - sans.ms <= plafondSurcout(sans.ms), `surcoût ${avec.ms - sans.ms} ms > ${plafondSurcout(sans.ms)} ms (semaine sans : ${sans.ms} ms)`);
+  assert.ok(avec.ms - sans.ms <= surcoutMax(sans.ms), `surcoût ${avec.ms - sans.ms} ms > ${surcoutMax(sans.ms)} ms`);
   assert.ok(avec.ms < 15000);
   assert.ok(avec.offres.length >= 5, 'offres reçues : ' + avec.offres.length);
   const mail = avec.mail;
