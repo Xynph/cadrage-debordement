@@ -172,7 +172,7 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 	var hauteur := 134.0
 	var y0 := 112.0
 	if colonne_demande >= 0:
-		var marque := T.texte(fond, x0 + colonne_demande * (largeur + 12.0), 96, "DEMANDE ▼", Pieces.ORANGE, 18, largeur, HORIZONTAL_ALIGNMENT_CENTER, 700)
+		var marque := T.texte(fond, x0 + colonne_demande * (largeur + 12.0) + largeur / 2.0, 96, "DEMANDE ▼", Pieces.ORANGE, 18, largeur, HORIZONTAL_ALIGNMENT_CENTER, 700)
 		marque.name = "Transfert_contrat_demande_colonne"
 	var posees := 0
 	for r in saisons.size():

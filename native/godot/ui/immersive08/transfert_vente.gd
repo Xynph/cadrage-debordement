@@ -306,7 +306,7 @@ static func _actions(app: Control, cadre: Control, zone: Rect2, offre: Dictionar
 		carte.set_meta("pourcent", pourcent)
 		carte.set_meta("montant", montant)
 		T.chiffre(carte, 16, 40, "+%d %%" % pourcent, Charte.IVOIRE if disponible else Charte.IVOIRE_3, 34, 104)
-		T.texte(carte, 120, 38, T.argent(montant), Charte.IVOIRE_2, 18, 146, HORIZONTAL_ALIGNMENT_RIGHT)
+		T.texte(carte, 260, 38, T.argent(montant), Charte.IVOIRE_2, 18, 146, HORIZONTAL_ALIGNMENT_RIGHT)
 		var accueil := accueil_relance(pourcent, float(fee), valeur)
 		if disponible: T.pastille_accueil(carte, 12, 48, accueil, identifiant + "_accueil")
 		carte.set_meta("accueil", accueil)

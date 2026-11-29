@@ -1,12 +1,15 @@
 'use strict';
 // Écrans de transfert « un écran par offre » (décision de Léo du 29/11/2026) : liste des affaires, dossier → « Faire une offre » →
-// A1 (cinq paliers cliquables), clic sur un palier → A2 (réponse du club) ou A3, fil des échanges, Revoir l'offre, abandon, retours.
+// A1 (cinq paliers cliquables), clic sur un palier → A2 (réponse du club) ou A3, fil des échanges, Revoir l'offre, abandon, retours ;
+// A3 (grille de salaires, propositions n/3, réaction de l'agent, rupture), A4 (récapitulatif, signature, accord conclu) ;
+// V1 (trois offres de vente reçues préparées par le vrai moteur : accepter, demander plus, refuser) et courrier portant l'id de l'affaire.
 // Godot réel + worker réel, carrière Monde jetable, vitesse maximale. Captures : CD_TRANSFERTS_CAPTURES=<dossier>
 // (rendu fenêtré ; CD_TRANSFERTS_RESOLUTIONS=1280,1920 pour plusieurs tailles, une exécution chacune).
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { test } = require('node:test');
+const M = require('./helpers/carriere-monde.cjs');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 const racine = path.resolve(__dirname, '..');
 const captures = process.env.CD_TRANSFERTS_CAPTURES || '';
@@ -17,10 +20,38 @@ for (const taille of tailles) {
   test('Écrans de transfert : liste, offre au club, réponse du club, fil, retours' + (taille ? ' · ' + taille : ''), { skip: !godot && 'SDK Godot requis' }, () => {
     const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-transferts-ecrans-'));
     try {
+      // Carrière Monde (club 102, veille de match) préparée par le vrai moteur : trois offres reçues pour nos joueurs et le courrier de l'une d'elles.
+      let attendu;
+      const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false, testVm: true });
+      try {
+        let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
+        const lire = s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
+        const libres = m.squad.filter(p => !p.sale.blocked);
+        const [a, b, c] = [libres[0], libres[1], libres[2]];
+        const riche = lire('S.clubs.filter(c=>c.id!==S.club&&professionalPlaces(c)>0&&c.cash>=3e6).slice(0,3).map(c=>c.id)');
+        jeu.bridge.vm.run(`S.economy.offers.push({id:'godot-offre',playerId:'${a.id}',buyer:${riche[0]},fee:150000,expires:S.economy.week+1});
+          S.economy.offers.push({id:'godot-fauche',playerId:'${b.id}',buyer:${riche[2]},fee:900000,expires:S.economy.week+1});
+          S.economy.offers.push({id:'godot-spontanee',playerId:'${c.id}',buyer:${riche[1]},fee:320000,expires:S.economy.week,spontaneous:true});
+          S.clubs[${riche[2]}].cash=100000;
+          if(!S.clubMail)nativeSystems.domain('clubMail').recevoir(S,CDWorldCareer.calendarToday(S));
+          const k=venteCourriers(S).find(x=>x.key==='godot-offre'),st=S.clubMail;
+          st.mails.push({id:'mail-'+(++st.seq),type:'offre_transfert',date:CDWorldCareer.calendarToday(S),f:0,vars:k.vars,player:k.player,club:k.club,affaire:k.affaire,status:'info',choice:null});`);
+        // Rupture : l'agent du second joueur acheté (même choix que le test Godot : le plus cher de 30 à 70 k€, hors premier) est hostile (relation au plus bas).
+        const libre = c => c.available && c.clause == null && !(c.releaseReason);
+        const candidats = m.clubLife.interclubMarket.candidates.filter(libre);
+        const premier = candidats.filter(c => c.fee >= 50000 && c.fee <= 70000).sort((x, y) => y.fee - x.fee)[0];
+        const second = candidats.filter(c => c !== premier && c.id !== premier?.id && c.fee >= 30000 && c.fee <= 70000).sort((x, y) => y.fee - x.fee)[0];
+        if (second) jeu.bridge.vm.run(`(()=>{const a=agentJoueurId('${second.id}');if(!S.tonAgent||S.tonAgent.version!==2)S.tonAgent={version:2,tons:{},relations:{}};if(a)S.tonAgent.relations[a]=-10;})()`);
+        jeu.call('save');
+        m = jeu.call('snapshot');
+        attendu = { offres: m.sales.offers.map(o => ({ id: o.id, fee: o.fee, buyer: o.buyer, playerId: o.playerId })) };
+        assert.equal(attendu.offres.length, 3);
+        assert.ok(m.clubLife.clubMail.mails.some(x => x.type === 'offre_transfert' && x.affaireId === 'v:godot-offre'), 'le courrier porte l’id de l’affaire');
+      } finally { jeu.fermer(); }
       const affichage = captures ? ['--display-driver', process.platform === 'win32' ? 'windows' : 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', `${taille}x${HAUTEURS[taille] || 1080}`] : ['--headless'];
       const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-transferts-ecrans.gd')], {
         cwd: racine, encoding: 'utf8', timeout: 420000,
-        env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_TRANSFERTS_CAPTURES: captures ? path.resolve(captures) : '', CD_TRANSFERTS_RESOLUTION: taille },
+        env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_TRANSFERTS_CAPTURES: captures ? path.resolve(captures) : '', CD_TRANSFERTS_RESOLUTION: taille, CD_TRANSFERTS_ATTENDU: JSON.stringify(attendu) },
       });
       const journal = (r.stdout || '') + (r.stderr || '');
       if (r.error) throw new Error(r.error.message + '\n' + journal.slice(-4000));
@@ -28,7 +59,10 @@ for (const taille of tailles) {
       const ligne = journal.split('\n').find(l => l.startsWith('TRANSFERTS_ECRANS '));
       assert.ok(ligne, 'rapport Godot\n' + journal.slice(-4000));
       const rapport = JSON.parse(ligne.slice('TRANSFERTS_ECRANS '.length));
+      if (process.env.CD_TRANSFERTS_VERBOSE) console.log(journal.split('\n').filter(l => /^(FAIL|ETAPE)/.test(l)).join('\n'));
+      console.log('Écrans de transfert (Godot) : ' + rapport.checks + ' contrôles');
       assert.deepEqual(rapport.failures, [], journal.slice(-3000));
+      assert.ok(rapport.checks >= 120, 'contrôles : ' + rapport.checks);
       assert.equal(r.status, 0, journal.slice(-3000));
     } finally { fs.rmSync(profil, { recursive: true, force: true }); }
   });

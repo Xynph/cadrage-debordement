@@ -4,17 +4,24 @@ extends SceneTree
 ## - dossier d'un joueur d'un autre club → « Faire une offre » → A1 : joueur, budget, fil, frise, cinq paliers ;
 ## - un clic sur un palier envoie l'offre : l'étape change (A2 réponse du club ou A3 contrat), le fil s'allonge ;
 ## - A2 : « demande au moins X » (dit par le club), écart ▲/▼, Revoir l'offre / Accepter sa demande / Abandonner ;
-## - ← Retour et Échap (bouton de retour) ; rien d'exact ni de pourcentage avant d'agir ; noms de nœuds Transfert_<étape>_<id>.
+## - ← Retour et Échap (bouton de retour) ; rien d'exact ni de pourcentage avant d'agir ; noms de nœuds Transfert_<étape>_<id> ;
+## - A3 : agent, demande, grille de cases cliquables (accueil du staff), propositions n/3, réaction en trois mots, rupture ;
+## - A4 : récapitulatif visible avant le clic, un clic « Signer », état « Accord conclu », joueur arrivé selon la période, sorties ;
+## - V1 : offre reçue (acheteur, montant, budget, effectif après, climat, période), Accepter / Demander plus / Refuser, états après ;
+## - courrier portant un affaireId : « Ouvrir l'offre » mène à l'écran de l'affaire (profil préparé par le wrapper : CD_TRANSFERTS_ATTENDU).
 ## Imprime une ligne TRANSFERTS_ECRANS {checks, failures}. Captures : CD_TRANSFERTS_CAPTURES=<dossier>.
 const Flow = preload("helpers/contextual_flow.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
+const ClubMail = preload("res://ui/club_mail.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
 var capture_dir := OS.get_environment("CD_TRANSFERTS_CAPTURES")
 var taille_capture := OS.get_environment("CD_TRANSFERTS_RESOLUTION")
 var candidat := {}
+var second := {}
+var attendu: Variant = JSON.parse_string(OS.get_environment("CD_TRANSFERTS_ATTENDU")) if not OS.get_environment("CD_TRANSFERTS_ATTENDU").is_empty() else null
 
 func _initialize() -> void: call_deferred("run")
 
@@ -97,16 +104,25 @@ func run() -> void:
 	var until := Time.get_ticks_msec() + 120000
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
-	await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"})
+	# Profil préparé par le wrapper (offres de vente reçues, courrier) ou carrière neuve.
+	if attendu == null: await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"})
 	await Flow.settle_club_meetings(app, self, check)
 	choisir_candidat()
-	await liste_vide()
-	await offre_depuis_le_dossier()
-	await reponse_du_club()
-	await revoir_puis_accepter()
-	await liste_avec_affaire()
-	await abandon()
+	etape("liste_vide"); await liste_vide()
+	etape("offre_depuis_le_dossier"); await offre_depuis_le_dossier()
+	etape("reponse_du_club"); await reponse_du_club()
+	etape("revoir_puis_accepter"); await revoir_puis_accepter()
+	etape("contrat_rupture"); await contrat_rupture()
+	etape("contrat_et_accord"); await contrat_et_accord()
+	etape("liste_avec_affaire"); await liste_avec_affaire()
+	etape("vente_depuis_courrier"); await vente_depuis_courrier()
+	etape("vente_reception"); await vente_reception()
+	etape("abandon"); await abandon()
 	finish()
+
+## Trace de progression (lue avec CD_TRANSFERTS_VERBOSE=1) : étape, contrôles faits, page ouverte.
+func etape(nom: String) -> void:
+	print("ETAPE %s · %d contrôles · page %s" % [nom, checks, page_kind()])
 
 func finish() -> void:
 	print("TRANSFERTS_ECRANS ", JSON.stringify({"checks": checks, "failures": failures}))
@@ -122,6 +138,13 @@ func choisir_candidat() -> void:
 		if meilleur.is_empty() or int(c.fee) > int(meilleur.fee): meilleur = c
 	check(not meilleur.is_empty(), "Un joueur d'un autre club achetable dans le budget")
 	candidat = meilleur
+	# Second joueur (rupture avec l'agent) : un autre candidat achetable.
+	for c: Variant in app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", []):
+		if not c is Dictionary or str(c.get("id", "")) == str(candidat.get("id", "")) or not bool(c.get("available", false)) or c.get("clause") != null: continue
+		if c.get("releaseReason") != null and str(c.get("releaseReason")) != "": continue
+		if int(c.get("fee", 0)) < 30000 or int(c.get("fee", 0)) > 70000: continue
+		if second.is_empty() or int(c.fee) > int(second.fee): second = c
+	check(not second.is_empty(), "Un second joueur d'un autre club achetable (rupture avec l'agent)")
 
 ## « Affaires en cours » sans affaire : pastille « Aucune affaire », retour au recrutement.
 func liste_vide() -> void:
@@ -263,6 +286,7 @@ func liste_avec_affaire() -> void:
 ## Abandonner : l'affaire est abandonnée, retour à la liste.
 func abandon() -> void:
 	var a := affaire_candidat()
+	if a.is_empty() or str(a.get("statut", "")) != "a_traiter": a = T.affaire_du_joueur(app, str(second.get("id", "")))
 	if a.is_empty(): return
 	T.ouvrir_affaire(app, a)
 	await settle(10)
@@ -276,3 +300,283 @@ func abandon() -> void:
 		var apres := T.affaire(app, str(a.get("id", "")))
 		check(str(apres.get("statut", "")) == "abandonne", "Affaire abandonnée · " + JSON.stringify(apres).left(300))
 		check(T.affaire_du_joueur(app, str(candidat.get("id", ""))).is_empty(), "Plus d'affaire ouverte pour ce joueur")
+
+# --- A3 · Contrat avec l'agent, A4 · Accord -----------------------------------------------------------------------------------
+
+## Dernière affaire d'achat d'un joueur (ouverte ou non).
+func affaire_de(id: String) -> Dictionary:
+	var trouvee := {}
+	for a: Variant in T.affaires(app):
+		if a is Dictionary and str(a.get("playerId", "")) == id and str(a.get("sens", "achat")) == "achat": trouvee = a
+	return trouvee
+
+## Une case de la grille (une colonne, première durée disponible) de la page A3 : le bouton, ou null.
+func case_cliquable(colonne: int) -> Button:
+	for duree in [1, 2, 3]:
+		var bouton := node("Transfert_contrat_case_%d_%d" % [duree, colonne]) as Button
+		if bouton != null and not bouton.disabled: return bouton
+	return null
+
+## Clique une colonne de la grille ; attend la nouvelle page (le devis se redemande après chaque réponse).
+func proposer(colonne: int) -> bool:
+	var bouton := case_cliquable(colonne)
+	if bouton == null: return false
+	bouton.pressed.emit()
+	await wait_engine()
+	if page_kind() == "contrat_agent": await attendre("Transfert_contrat_grille", 8)
+	return true
+
+## La case la plus mal accueillie par le staff (« Mal parti » d'abord, puis le salaire le plus bas) : la proposition qui a le plus de chances d'être refusée.
+func case_la_pire() -> Button:
+	var pire: Button = null
+	var pire_cle := Vector2(99, 0)
+	var rang := {"mal": 0, "incertain": 1, "bon": 2}
+	for carte: Node in app.root_content.find_children("Transfert_contrat_case_*_carte", "", true, false):
+		var bouton := node(str(carte.name).trim_suffix("_carte")) as Button
+		if bouton == null or bouton.disabled: continue
+		var cle := Vector2(float(rang.get(str(carte.get_meta("accueil", "bon")), 2)), float(carte.get_meta("salaire", 0)))
+		if cle.x < pire_cle.x or (cle.x == pire_cle.x and cle.y < pire_cle.y):
+			pire = bouton
+			pire_cle = cle
+	return pire
+
+func proposer_la_pire() -> bool:
+	var bouton := case_la_pire()
+	if bouton == null: return false
+	bouton.pressed.emit()
+	await wait_engine()
+	if page_kind() == "contrat_agent": await attendre("Transfert_contrat_grille", 8)
+	return true
+
+## Joueur d'un autre club → « Faire une offre » → le palier le plus généreux dans le budget → (accepter sa demande) → A3.
+func jusqu_au_contrat(c: Dictionary) -> bool:
+	var id := str(c.id)
+	check(Pages.ouvrir_dossier(app, "interclub", id), "Dossier du second joueur ouvert")
+	await settle(10)
+	var faire := node("TransfertFaireUneOffre") as Button
+	if faire == null: return false
+	faire.pressed.emit()
+	await wait_engine()
+	await attendre("Transfert_offre_paliers")
+	var dernier := 4
+	while dernier >= 0 and node("Transfert_offre_palier_%d" % dernier) == null: dernier -= 1
+	if dernier < 0: return false
+	await press("Transfert_offre_palier_%d" % dernier)
+	if page_kind() == "reponse_club" and node("Transfert_reponse_accepter") != null: await press("Transfert_reponse_accepter")
+	return page_kind() == "contrat_agent"
+
+## Rupture : trois propositions basses ; l'agent finit par se fâcher (ou accepte) ; l'état est lisible et la sortie existe.
+func contrat_rupture() -> void:
+	if second.is_empty(): return
+	if page_kind() != "affaires": Pages.ouvrir(app, "affaires")
+	await settle(6)
+	var arrive := await jusqu_au_contrat(second)
+	check(arrive, "Second joueur : accord du club, page A3 (%s)" % page_kind())
+	if not arrive: return
+	await attendre("Transfert_contrat_grille")
+	var id := str(second.id)
+	var grille: Array = app.root_content.find_children("Transfert_contrat_case_*_carte", "", true, false).map(func(c: Node): return "%d:%d:%s" % [int(c.get_meta("saisons", 0)), int(c.get_meta("salaire", 0)), str(c.get_meta("accueil", ""))])
+	print("ETAPE   grille du second : %s · demande %s" % [" ".join(PackedStringArray(grille)), str(affaire_de(id).get("agent", {}))])
+	for tour in 3:
+		if page_kind() != "contrat_agent" or node("Transfert_contrat_grille") == null: break
+		var n_avant := int(affaire_de(id).get("propositions", {}).get("n", 0))
+		check(await proposer_la_pire(), "Proposition basse %d : un clic sur une case" % (tour + 1))
+		var a := affaire_de(id)
+		check(int(a.get("propositions", {}).get("n", 0)) == n_avant + 1, "Proposition comptée (%d)" % (n_avant + 1))
+		if str(a.get("statut", "")) == "a_traiter" and int(a.get("etape", 0)) == 3:
+			check(str(a.get("reaction", "")) in ["satisfait", "reserve", "agace"], "Réaction de l'agent tirée du moteur (%s)" % str(a.get("reaction", "")))
+			var lumiere := node("Transfert_contrat_reaction_%s" % str(a.reaction)) as Control
+			check(lumiere != null and bool(lumiere.get_meta("allumee", false)), "La réaction de l'agent est allumée en pastille")
+			check(node("Transfert_contrat_agent_humeur") != null, "Visage de l'agent : pastille d'humeur")
+			check(node("Transfert_commun_fil_montant_%d" % (2 * (tour + 1) - 1)) != null, "Le fil s'allonge à chaque proposition")
+			sans_effet_exact("A3 · après la proposition %d" % (tour + 1))
+			if tour == 0: shot("transferts-3-contrat-reponse")
+		else: break
+	var fin := affaire_de(id)
+	print("ETAPE   second : statut %s · propositions %s · réaction %s" % [str(fin.get("statut", "")), str(fin.get("propositions", {})), str(fin.get("reaction", ""))])
+	if str(fin.get("statut", "")) == "refuse":
+		check(page_kind() == "contrat_agent" and node("Transfert_contrat_ferme_etat") != null, "Rupture : état lisible sur la page")
+		check(str(fin.get("reaction", "")) == "agace" and node("Transfert_contrat_ferme_reaction") != null, "Rupture : agent agacé")
+		check(node("Transfert_contrat_grille") == null, "Rupture : plus de case cliquable")
+		check(node("Transfert_contrat_abandonner") == null and node("Transfert_contrat_retour") != null, "Rupture : sortie par Retour")
+		shot("transferts-3-contrat-rupture")
+		check(await press("RecrutementRetour") and page_kind() == "dossier", "Rupture : ← Retour mène au dossier d'où l'offre est partie (%s)" % page_kind())
+	else:
+		# L'agent a accepté un salaire bas : accord de principe (A4), jamais signé ici ; Abandonner libère l'affaire.
+		check(page_kind() == "accord" and node("Transfert_accord_signer") != null, "Second joueur : accord de principe à signer (%s)" % page_kind())
+		check(await press("Transfert_accord_abandonner") and page_kind() == "affaires" and str(affaire_de(id).get("statut", "")) == "abandonne", "Abandonner à l'étape A4 : affaire abandonnée")
+
+## A3 puis A4 du premier joueur : proposition médiane, puis la plus haute, accord, récapitulatif, signature, état conclu.
+func contrat_et_accord() -> void:
+	if candidat.is_empty(): return
+	var id := str(candidat.id)
+	var a := affaire_de(id)
+	if a.is_empty() or str(a.get("statut", "")) != "a_traiter": return
+	T.ouvrir_affaire(app, a)
+	await settle(10)
+	if page_kind() == "contrat_agent": await attendre("Transfert_contrat_grille")
+	if page_kind() == "contrat_agent":
+		check(node("Transfert_contrat_agent_nom") != null and node("Transfert_contrat_agent_visage") != null, "A3 : l'agent (visage et nom)")
+		check(node("Transfert_contrat_demande_salaire") != null and node("Transfert_contrat_demande_saisons") != null, "A3 : sa demande, salaire et saisons")
+		var cases: Array = app.root_content.find_children("Transfert_contrat_case_*_carte", "", true, false)
+		var durees := {}
+		for c: Node in cases: durees[int(c.get_meta("saisons", 0))] = true
+		check(cases.size() >= 5 and cases.size() % 5 == 0 and durees.size() == cases.size() / 5, "A3 : une ligne par durée, cinq salaires (%d cases)" % cases.size())
+		var accueils := cases.filter(func(c: Node): return str(c.get_meta("accueil", "")) in ["bon", "incertain", "mal"] or node(str(c.name).trim_suffix("_carte") + "_hors_plafond") != null)
+		check(accueils.size() == cases.size(), "A3 : chaque case porte l'accueil du staff")
+		check(node("Transfert_contrat_propositions") != null and int(node("Transfert_contrat_propositions").get_meta("n", -1)) == 0 and int(node("Transfert_contrat_propositions").get_meta("max", 0)) == 3, "A3 : propositions 0 sur 3")
+		for r in ["satisfait", "reserve", "agace"]: check(node("Transfert_contrat_reaction_" + r) != null and not bool(node("Transfert_contrat_reaction_" + r).get_meta("allumee", true)), "A3 : réaction « %s » éteinte avant la première proposition" % r)
+		check(node("Transfert_contrat_masse_montant") != null and node("Transfert_contrat_masse_barre") != null and node("Transfert_contrat_masse_marge") != null, "A3 : masse salariale, barre et marge")
+		check(node("Transfert_contrat_abandonner") != null and node("Transfert_contrat_retour") != null, "A3 : Retour et Abandonner")
+		check(node("Transfert_contrat_confirmer") == null, "A3 : aucun bouton Confirmer")
+		sans_effet_exact("A3 · avant d'agir")
+		shot("transferts-3-contrat-debut")
+		# Deux colonnes : la médiane, puis la plus haute, jusqu'à l'accord (3 propositions au plus).
+		for colonne in [2, 4, 4]:
+			if page_kind() != "contrat_agent" or node("Transfert_contrat_grille") == null: break
+			check(await proposer(colonne), "A3 : un clic sur une case envoie la proposition")
+			var en_cours := affaire_de(id)
+			if str(en_cours.get("statut", "")) == "a_traiter" and int(en_cours.get("etape", 0)) == 3 and not str(en_cours.get("reaction", "")).is_empty():
+				var allumee := node("Transfert_contrat_reaction_%s" % str(en_cours.reaction)) as Control
+				check(allumee != null and bool(allumee.get_meta("allumee", false)), "A3 : réaction « %s » allumée après la proposition" % str(en_cours.reaction))
+				shot("transferts-3-contrat-" + str(en_cours.reaction))
+	var apres := affaire_de(id)
+	print("ETAPE   premier : statut %s · étape %s · propositions %s · réaction %s · page %s" % [str(apres.get("statut", "")), str(apres.get("etape", "")), str(apres.get("propositions", {})), str(apres.get("reaction", "")), page_kind()])
+	if str(apres.get("statut", "")) == "refuse":
+		check(node("Transfert_contrat_ferme_etat") != null, "Premier joueur : rupture lisible")
+		return
+	check(page_kind() == "accord" and node("RecrutementSubpage_accord") != null, "A4 : l'accord de principe suit l'accord de l'agent (%s)" % page_kind())
+	var accord: Dictionary = apres.get("accord", {}) if apres.get("accord") is Dictionary else {}
+	check(not accord.is_empty() and int(apres.get("etape", 0)) == 4, "A4 : étape 4, accord rempli")
+	if accord.is_empty() or page_kind() != "accord": return
+	# Récapitulatif de l'enjeu visible AVANT le clic.
+	check(node("Transfert_accord_recap") != null and node("Transfert_accord_bandeau") != null and not bool(node("Transfert_accord_bandeau").get_meta("conclu", true)), "A4 : récapitulatif avant signature")
+	check((node("Transfert_accord_indemnite") as Label).text == T.argent(accord.get("indemnite", 0)), "A4 : indemnité")
+	check(node("Transfert_accord_salaire") != null and node("Transfert_accord_saisons") != null and node("Transfert_accord_arrivee") != null, "A4 : salaire, saisons, arrivée")
+	check((node("Transfert_accord_budget_apres") as Label).text == T.argent(accord.get("budgetApres", 0)), "A4 : budget après")
+	check(node("Transfert_accord_masse_apres") != null and node("Transfert_accord_effectif_apres") != null, "A4 : masse salariale et effectif après")
+	check(node("Transfert_accord_signer") != null and node("Transfert_accord_confirmer") == null, "A4 : un seul bouton « Signer », jamais de Confirmer")
+	check(node("Transfert_commun_frise") != null and int(node("Transfert_commun_frise").get_meta("etape", 0)) == 4, "A4 : frise à l'étape 4")
+	sans_effet_exact("A4 · avant signature")
+	shot("transferts-4-accord-avant")
+	var effectif_avant: int = (app.model.get("squad", []) as Array).size()
+	check(await press("Transfert_accord_signer"), "A4 : un clic = signature")
+	var signee := affaire_de(id)
+	check(str(signee.get("statut", "")) == "conclu", "Affaire conclue · " + str(signee.get("statut", "")))
+	check(page_kind() == "accord" and node("Transfert_accord_bandeau") != null and bool(node("Transfert_accord_bandeau").get_meta("conclu", false)), "A4 : l'écran devient « Accord conclu »")
+	check(node("Transfert_accord_etat") != null and node("Transfert_accord_budget_delta") != null and node("Transfert_accord_masse_delta") != null and node("Transfert_accord_effectif_delta") != null, "A4 conclu : ▲/▼ du budget, de la masse et de l'effectif")
+	var conclue: Dictionary = signee.get("accord", {}) if signee.get("accord") is Dictionary else {}
+	var immediate := str(conclue.get("arrivee", "")) == "immediate"
+	var effectif_apres: int = (app.model.get("squad", []) as Array).size()
+	check(T.notre_joueur(app, id) == immediate and effectif_apres == effectif_avant + (1 if immediate else 0), "Joueur arrivé selon la période (%s : effectif %d → %d)" % [str(conclue.get("arrivee", "")), effectif_avant, effectif_apres])
+	check(node("Transfert_accord_signer") == null and node("Transfert_accord_fiche") != null and node("Transfert_accord_recrutement") != null, "A4 conclu : Voir la fiche et Retour au recrutement")
+	sans_effet_exact("A4 · conclu")
+	shot("transferts-4-accord-conclu")
+	check(await press("Transfert_accord_recrutement") and page_kind().is_empty(), "A4 conclu : Retour au recrutement")
+
+# --- V1 · Offre reçue ---------------------------------------------------------------------------------------------------------
+
+func offre_attendue(cle: String) -> Dictionary:
+	if attendu == null: return {}
+	for o: Variant in (attendu as Dictionary).get("offres", []):
+		if o is Dictionary and str(o.get("id", "")) == cle: return o
+	return {}
+
+func affaire_vente(cle: String) -> Dictionary:
+	return T.affaire(app, "v:" + cle)
+
+func ouvrir_vente(cle: String) -> void:
+	var a := affaire_vente(cle)
+	check(not a.is_empty(), "Affaire de vente « %s » dans la liste" % cle)
+	if a.is_empty(): return
+	T.ouvrir_affaire(app, a, {"kind": "affaires"})
+	await wait_engine()
+	await settle(10)
+
+## Courrier portant l'id d'une affaire : « Ouvrir l'offre » mène à l'écran de l'offre, pas à la liste des ventes.
+func vente_depuis_courrier() -> void:
+	if attendu == null: return
+	var mails: Array = app.model.get("clubLife", {}).get("clubMail", {}).get("mails", [])
+	var porte := mails.filter(func(m: Variant): return m is Dictionary and str(m.get("affaireId", "")) == "v:godot-offre")
+	check(not porte.is_empty(), "Courrier d'offre : il porte l'id de l'affaire")
+	check(ClubMail.caption("ventes", "v:godot-offre") == "Ouvrir l’offre" and ClubMail.caption("affaire", "a1") == "Ouvrir l’affaire" and ClubMail.route_of("affaire") == "Recrutement", "Courrier : libellés et route de l'affaire")
+	ClubMail.open_screen(app, "ventes", "", "v:godot-offre")
+	await wait_engine()
+	await settle(10)
+	check(page_kind() == "offre_recue" and node("RecrutementSubpage_offre_recue") != null, "Courrier → écran de l'offre (%s)" % page_kind())
+	check(str(app.management_ui.get("recrutement_page", {}).get("id", "")) == "v:godot-offre", "Courrier : l'offre du courrier, pas une autre")
+	Pages.fermer(app)
+	await settle(6)
+
+## Trois offres : accepter, demander plus puis accepter, acceptation bloquée puis refuser.
+func vente_reception() -> void:
+	if attendu == null: return
+	# 1. Offre acceptable : lecture complète avant le clic, puis « demander plus ».
+	await ouvrir_vente("godot-offre")
+	var offre := offre_attendue("godot-offre")
+	check(page_kind() == "offre_recue", "V1 ouverte (%s)" % page_kind())
+	check(node("Transfert_commun_frise_3") != null and node("Transfert_commun_frise_4") == null and int(node("Transfert_commun_frise").get_meta("etape", 0)) == 1, "V1 : frise à trois étapes, étape 1")
+	check(node("Transfert_vente_acheteur") != null, "V1 : club acheteur")
+	check(node("Transfert_vente_offre") != null and (node("Transfert_vente_offre") as Label).text == T.argent(offre.get("fee", 0)), "V1 : montant de l'offre")
+	check(node("Transfert_vente_jugement") != null and node("Transfert_vente_echeance") != null and node("Transfert_vente_origine") != null, "V1 : jugement du staff, échéance, origine")
+	check(node("Transfert_vente_budget_apres") != null and node("Transfert_vente_caisse") != null, "V1 : ce qui revient au budget")
+	check(node("Transfert_vente_effectif_apres") != null and node("Transfert_vente_effectif_delta") != null, "V1 : effectif après (▼ 1)")
+	check(node("Transfert_vente_vestiaire") != null and node("Transfert_vente_supporters") != null and node("Transfert_vente_president") != null, "V1 : vestiaire, supporters, président en pastilles")
+	check(node("Transfert_vente_mutations") != null and node("Transfert_vente_depart") != null, "V1 : période des mutations et date d'effet")
+	check(node("Transfert_vente_accepter") != null and not (node("Transfert_vente_accepter") as Button).disabled and node("Transfert_vente_refuser") != null, "V1 : Accepter et Refuser")
+	for pct in [5, 10, 15]:
+		check(node("Transfert_vente_plus_%d" % pct) != null and node("Transfert_vente_plus_%d_accueil" % pct) != null, "V1 : « Demander plus » +%d %%, accueil du staff" % pct)
+	check(node("Transfert_vente_confirmer") == null, "V1 : aucun bouton Confirmer")
+	sans_effet_exact("V1 · avant d'agir", true)
+	shot("transferts-5-offre-recue")
+	# Échap = ← Retour (raccourci du jeu) : retour à la liste des affaires, puis l'offre se rouvre.
+	var touche := InputEventKey.new()
+	touche.keycode = KEY_ESCAPE
+	touche.physical_keycode = KEY_ESCAPE
+	touche.pressed = true
+	Input.parse_input_event(touche)
+	await settle(8)
+	check(page_kind() == "affaires", "V1 : Échap revient à la liste des affaires (%s)" % page_kind())
+	touche.pressed = false
+	Input.parse_input_event(touche)
+	await ouvrir_vente("godot-offre")
+	check(await press("Transfert_vente_plus_5"), "V1 : un clic sur +5 % envoie la demande")
+	var echange := affaire_vente("godot-offre")
+	check(str(echange.get("statut", "")) in ["a_traiter", "refuse"] and (echange.get("echanges", []) as Array).size() >= 3, "V1 : le fil s'allonge (demande puis réponse de l'acheteur)")
+	var bandeau := node("Transfert_vente_bandeau") as Control
+	check(bandeau != null and str(bandeau.get_meta("etat", "")) in ["relevee", "retiree"], "V1 : « Il relève » ou « Il se retire » (%s)" % (str(bandeau.get_meta("etat", "")) if bandeau != null else "aucun bandeau"))
+	shot("transferts-5-offre-releve")
+	if bandeau != null and str(bandeau.get_meta("etat", "")) == "relevee":
+		check(node("Transfert_vente_offre_delta") != null, "V1 relevée : ▲ du montant")
+		check(node("Transfert_vente_plus_5") == null, "V1 relevée : plus de nouvelle demande")
+		check(await press("Transfert_vente_accepter"), "V1 relevée : Accepter")
+	var reglee := str(affaire_vente("godot-offre").get("statut", ""))
+	print("ETAPE   vente godot-offre : %s" % reglee)
+	check(reglee in ["conclu", "refuse"], "V1 : l'offre est réglée (%s)" % reglee)
+	if reglee == "conclu":
+		check(str(node("Transfert_vente_bandeau").get_meta("etat", "")) == "conclue" and node("Transfert_vente_budget_delta") != null and node("Transfert_vente_effectif_delta") != null or str(node("Transfert_vente_bandeau").get_meta("etat", "")) == "conclue", "V1 conclue : bandeau vert")
+		check(int(node("Transfert_commun_frise").get_meta("etape", 0)) == 4 and str(node("Transfert_commun_frise_3").get_meta("etat", "")) == "fait", "V1 conclue : frise toute cochée")
+		check(node("Transfert_vente_accepter") == null and node("Transfert_vente_recrutement") != null, "V1 conclue : sortie vers le recrutement")
+		sans_effet_exact("V1 · conclue", true)
+		shot("transferts-5-vente-conclue")
+	check(await press("RecrutementRetour"), "V1 : ← Retour")
+	# 2. Offre dont l'acheteur n'a plus les moyens : Accepter grisé avec sa pastille ; Refuser.
+	await ouvrir_vente("godot-fauche")
+	var bloque := node("Transfert_vente_accepter") as Button
+	check(bloque != null and bloque.disabled and node("Transfert_vente_bloque") != null, "V1 : acceptation bloquée (grisée, pastille)")
+	check(await press("Transfert_vente_refuser"), "V1 : un clic sur Refuser")
+	check(str(affaire_vente("godot-fauche").get("statut", "")) == "refuse", "V1 : offre refusée")
+	var refus := node("Transfert_vente_bandeau") as Control
+	check(refus != null and str(refus.get_meta("etat", "")) == "refusee" and node("Transfert_vente_affaires") != null, "V1 refusée : état lisible et sortie")
+	shot("transferts-5-offre-refusee")
+	# 3. Offre spontanée : un clic sur Accepter = vente conclue.
+	await ouvrir_vente("godot-spontanee")
+	if node("Transfert_vente_accepter") != null and not (node("Transfert_vente_accepter") as Button).disabled:
+		check(await press("Transfert_vente_accepter"), "V1 : Accepter en un clic")
+		check(str(affaire_vente("godot-spontanee").get("statut", "")) == "conclu", "V1 : vente conclue en un clic")
+	# La liste des affaires montre l'achat et les ventes.
+	Pages.ouvrir(app, "affaires")
+	await settle(10)
+	check(node("Transfert_affaires_filtre_sens_vente") != null, "Liste : ventes et achats dans la même liste")
+	shot("transferts-0-affaires-achat-vente")
+	check(await press("RecrutementRetour") and page_kind().is_empty(), "← Retour : la liste du recrutement")
