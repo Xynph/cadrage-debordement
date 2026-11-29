@@ -5,7 +5,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Press = preload("res://ui/press_view.gd")
 const Link = preload("res://ui/entity_link.gd")
-const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
+const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Competition = preload("res://ui/immersive08/competition_canvas.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
@@ -52,7 +52,7 @@ static func _concerned_row(card: Panel, app: Control, message: Dictionary, layou
 		var player_id := str(player.get("id", ""))
 		var link := _nom_lien(app, card, Rect2(cursor, y, 260, Canvas._h(40)), "player", player_id, str(player.get("name", "")), 20, C.IVORY, "InboxConcernedName")
 		link.accessibility_name = "Ouvrir la fiche de " + str(player.get("name", ""))
-		MiniFiche.lier(app, link, player_id, "squad")
+		CarteSurvol.lier_info(app, link, player_id, "squad", Callable(), false)
 		cursor += 296.0
 		var state_label := D.text(card, cursor, y + 27, str(layout.availability), 18, C.ALERT if float(player.get("injury", 0) if (player.get("injury") is int or player.get("injury") is float) else 0) > 0 else C.MUTED, 600, minf(280.0, limit - cursor - 10.0), HORIZONTAL_ALIGNMENT_LEFT, true)
 		state_label.name = "InboxConcernedAvailability"
@@ -74,7 +74,7 @@ static func _concerned_row(card: Panel, app: Control, message: Dictionary, layou
 			var person: Dictionary = players[index]
 			var chip := _nom_lien(app, card, Rect2(cursor, y, 230, Canvas._h(40)), "player", str(person.id), str(person.name), 19, C.IVORY, "InboxExpiryPlayer_" + str(index))
 			chip.set_meta("player_id", str(person.id))
-			MiniFiche.lier(app, chip, str(person.id), "squad")
+			CarteSurvol.lier_info(app, chip, str(person.id), "squad", Callable(), false)
 			cursor += 240.0
 			shown += 1
 		if players.size() > shown: D.text(card, cursor, y + 27, "+ %d dans Effectif" % (players.size() - shown), 17, C.MUTED, 500, 220)
