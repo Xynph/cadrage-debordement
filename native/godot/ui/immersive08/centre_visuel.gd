@@ -50,7 +50,8 @@ const TRAJECTOIRES := [
 ## Étapes du chemin des Espoirs (âge), de l'académie vers l'équipe première.
 const ETAPES := [
 	["u17", "17 ans et moins", Charte.REPOS],
-	["u19", "18-19 ans", Charte.GAIN],
+	# Violet (29/11/2026) : le vert de gain se confondait avec le turquoise des 17 ans et moins.
+	["u19", "18-19 ans", Charte.CONFIANCE],
 	["u20", "20 ans et plus", Charte.INTENSIF],
 ]
 
