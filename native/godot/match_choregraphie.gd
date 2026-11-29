@@ -45,6 +45,7 @@ const BRAS := {
 }
 const Presentation = preload("res://match_presentation.gd")
 const Athlete = preload("res://match_athlete.gd")
+const JoueurV5 = preload("res://match_joueur_v5.gd")
 ## Arbitre (quatrième tranche) : tenue sombre à liseré vif, distincte des deux équipes.
 const ARBITRE_TENUE := {"shirt": Color("1d2b24"), "detail": Color("d8e04a"), "shorts": Color("121212")}
 const CARTONS := {"yellow": Color("f2c230"), "red20": Color("d23a2f"), "red": Color("d23a2f")}
@@ -565,16 +566,21 @@ func _creer_arbitre() -> bool:
 	var node := Node3D.new()
 	node.name = "Arbitre"
 	view._players.add_child(node)
-	var model := view._athlete_scene.instantiate() as Node3D
-	node.add_child(model)
-	model.set_meta("athlete_id", "arbitre")
-	var bounds: AABB = view._model_bounds(model, model)
-	if bounds.size.y > 0.001:
-		var calibration := 1.86 / bounds.size.y
-		model.scale = Vector3.ONE * calibration
-		model.position.y = -bounds.position.y * calibration
-	Athlete.prepare(model)
-	Athlete.dress(model, ARBITRE_TENUE, "arbitre")
+	var model: Node3D
+	var v5: Dictionary = JoueurV5.creer_arbitre(node, ARBITRE_TENUE)
+	if not v5.is_empty():
+		model = v5.model as Node3D
+	else:
+		model = view._athlete_scene.instantiate() as Node3D
+		node.add_child(model)
+		model.set_meta("athlete_id", "arbitre")
+		var bounds: AABB = view._model_bounds(model, model)
+		if bounds.size.y > 0.001:
+			var calibration := 1.86 / bounds.size.y
+			model.scale = Vector3.ONE * calibration
+			model.position.y = -bounds.position.y * calibration
+		Athlete.prepare(model)
+		Athlete.dress(model, ARBITRE_TENUE, "arbitre")
 	var animation: AnimationPlayer = view._find_animation(model)
 	var idle := StringName()
 	var run := StringName()

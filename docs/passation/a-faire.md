@@ -125,7 +125,7 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - Critère de fin : sonde sous 8 cm sur 4 films ; arrivées qui s'arrêtent au contact.
 
 ### P3-4. Divers 3D
-- Pieds parfois en l'air pendant le plaquage, quelques facettes sur le maillot, arbitre à l'ancien modèle, ballon gros dans les mains. Le **geste du botteur au drop** demande un pack d'animations privé (hors dépôt) : décision du créateur requise, ne rien intégrer.
+- Pieds parfois en l'air pendant le plaquage, quelques facettes sur le maillot, ballon gros dans les mains. Le **geste du botteur au drop** demande un pack d'animations privé (hors dépôt) : décision du créateur requise, ne rien intégrer.
 
 ## P3 — Outillage et hygiène
 
