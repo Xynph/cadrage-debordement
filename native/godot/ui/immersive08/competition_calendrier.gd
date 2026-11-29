@@ -2,6 +2,9 @@ extends "res://ui/immersive08/competition_classement.gd"
 ## Compétitions, parties Calendrier, Phases finales et Statistiques : filtres, lignes de rencontres, tableau des phases, statistiques.
 ## Hérite du classement (competition_classement.gd) ; l'écran se lit par competition_canvas.gd.
 
+const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
+const FenetreVisuelle = preload("res://ui/immersive08/fenetre_visuelle.gd")
+
 func _filtre(parent: Node, area: Rect2, caption: String, selected: bool, callback: Callable, id: String) -> Button:
 	var button := _lien(parent, area, caption, callback, id, 21, selected)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
@@ -38,6 +41,47 @@ func _calendar() -> void:
 		_calendar_row(panel, visible[i], 148 + 48 * i, LEFT, false)
 	if visible.is_empty(): D.text(panel, 23, 219, "Aucune rencontre", 24, C.MUTED, 500, LEFT - 47, HORIZONTAL_ALIGNMENT_LEFT, true)
 	_result_legend(panel, 24, panel_h - 48)
+	_aide_calendrier(panel)
+
+## « ? » toujours posé en haut à droite du panneau (place fixe, jamais replié) : un clic ouvre la légende en petite fenêtre.
+func _aide_calendrier(panel: Control) -> void:
+	var aide := PastillesClub.info("Légende du calendrier", "?", "CalendarHelp", 40)
+	panel.add_child(aide)
+	D.place(aide, Rect2(LEFT - 24 - 40, 10, 40, 40))
+	aide.pressed.connect(_ouvrir_aide_calendrier)
+
+func _ouvrir_aide_calendrier() -> void:
+	var fond := FenetreVisuelle.ouvrir(self, "CalendarHelpWindow", "Légende", "calendar", 760, 560)
+	# Résultats : pastilles V / N / D et « À jouer ».
+	D.text(fond, 40, 118, "RÉSULTAT", 15, C.MUTED, 700, 200)
+	for i in 3:
+		var code: String = ["V", "N", "D"][i]
+		_result_badge(fond, Rect2(40 + i * 170, 134, 34, 34), code)
+		D.text(fond, 84 + i * 170, 158, S.RESULTS[code].label, 22, C.IVORY, 600, 120)
+	_box_tag(fond, Rect2(550, 134, 150, 34), "À jouer", Charte.IVOIRE_2)
+	# Lieu : domicile, extérieur, neutre.
+	D.line(fond, Vector2(40, 192), Vector2(720, 192), Charte.FILET)
+	D.text(fond, 40, 228, "LIEU", 15, C.MUTED, 700, 200)
+	for i in 3:
+		var genre: String = ["home", "away", "neutral"][i]
+		_icon(fond, C.fixture_location_icon(genre), Rect2(40 + i * 220, 244, 30, 30), C.IVORY)
+		D.text(fond, 82 + i * 220, 268, ["Domicile", "Extérieur", "Neutre"][i], 22, C.IVORY, 600, 130)
+	# Prochain match : repère ivoire à gauche de la ligne.
+	D.line(fond, Vector2(40, 304), Vector2(720, 304), Charte.FILET)
+	D.text(fond, 40, 340, "PROCHAIN MATCH", 15, C.MUTED, 700, 300)
+	var ligne := D.rect(fond, Rect2(40, 356, 330, 40), Charte.PANNEAU_3, Charte.RAYON_PETIT)
+	D.rect(ligne, Rect2(0, 0, 4, 40), Charte.IVOIRE, 2)
+	D.text(ligne, 24, 28, "À jouer →", 22, C.IVORY, 700, 290)
+	# Touches du clavier.
+	D.line(fond, Vector2(40, 420), Vector2(720, 420), Charte.FILET)
+	D.text(fond, 40, 456, "CLAVIER", 15, C.MUTED, 700, 200)
+	var x := 40.0
+	for ligne_touche: Array in [["Espace", "Continuer"], ["Échap", "Fermer"], ["F1", "Gabi"]]:
+		var largeur := maxf(54.0, Reperes.largeur(ligne_touche[0], 20, 700) + 24.0)
+		var touche := D.rect(fond, Rect2(x, 472, largeur, 40), Charte.PANNEAU_3, Charte.RAYON_PETIT, Charte.IVOIRE_3)
+		D.text(touche, largeur / 2.0, 28, ligne_touche[0], 20, C.IVORY, 700, largeur, HORIZONTAL_ALIGNMENT_CENTER)
+		D.text(fond, x + largeur + 12, 500, ligne_touche[1], 21, C.MUTED, 500, 120)
+		x += largeur + 12 + 130
 
 ## Joueurs du club retenus en sélection, dans le bandeau des filtres : chiffre, date de retour et lien, tous menant
 ## aux disponibilités internationales (Sélections). Rendu au Calendrier après le retrait de l'ancienne grille du mois (#1177).
