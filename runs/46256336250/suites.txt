@@ -1,0 +1,2 @@
+tests/godot-planche-carte-joueur.cjs
+tests/godot-match-pelouse-vide.cjs
