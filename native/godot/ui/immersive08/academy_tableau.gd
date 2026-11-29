@@ -211,8 +211,10 @@ func _lien_nom(parent: Control, p: Dictionary, zone: Rect2, largeur_mesuree: flo
 	lien.pressed.connect(func(): app.navigation_controller.open_entity(cible))
 	parent.add_child(lien)
 	var largeur: float = largeur_mesuree if largeur_mesuree > 0 else Kit.largeur(str(p.get("name", "")), 20)
-	D.place(lien, Rect2(zone.position.x, 0, 72 + 70 + minf(340.0, largeur) + 8, ROW))
-	CarteSurvol.lier_info(app, lien, id, "squad" if pro else "academy", Callable(), true)
+	# Le lien couvre visage, drapeau et nom, et s'arrête au bout du nom : le seul « i » (charte de l'Effectif) suit
+	# le nom, centré sur la ligne.
+	D.place(lien, Rect2(zone.position.x, 0, 72 + minf(340.0, largeur) + 2, ROW))
+	CarteSurvol.lier_info(app, lien, id, "squad" if pro else "academy", Callable(), false)
 
 func _drapeau(parent: Control, p: Dictionary, zone: Rect2) -> void:
 	var facts: Variant = p.get("playerFacts")

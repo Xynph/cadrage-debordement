@@ -69,7 +69,11 @@ func _strip() -> void:
 	nom.accessibility_name = "Ouvrir la fiche · " + str(p.name)
 	nom.pressed.connect(func(): app.navigation_controller.open_entity(cible))
 	strip.add_child(nom)
-	D.place(nom, Rect2(22, 30, 480, 44))
+	# Largeur du texte (≤ 480) : le seul « i » suit le nom, comme dans les lignes (écart du vérificateur, 29/11).
+	var police_nom := Charte.TITRE_EXTRA_ITALIQUE as Font
+	var largeur_nom := 480.0
+	if police_nom != null: largeur_nom = minf(480.0, police_nom.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(32))).x / C.density + 6.0)
+	D.place(nom, Rect2(22, 30, largeur_nom, 44))
 	CarteSurvol.lier_info(app, nom, str(p.id), "squad" if pro else "academy", Callable(), false)
 	var fin: Variant = p.get("contractEnd")
 	var contrat := " · contrat d’espoir jusqu’en %s" % G.contract_year(fin) if (fin is int or fin is float) and not pro else ""
@@ -89,10 +93,13 @@ func _strip() -> void:
 	var restriction := str(apercu.get("restriction", ""))
 	var capacite := str(apercu.get("capacity", ""))
 	var texte_contrat := termes if disponible else (restriction + " " + capacite).strip_edges()
+	var x_tuile := x
+	var intake: Dictionary = app.model.get("clubLife", {}).get("academyIntake", {})
+	var intake_dispo: bool = intake.get("available", false)
+	var offres_posees := 0
 	if disponible:
 		var salaire: Variant = p.get("salary")
 		var fin_contrat := _saison_courte(season + 1)
-		var x_tuile := x
 		if salaire is int or salaire is float:
 			x_tuile += Pastilles.poser(strip, Pastilles.tuile(Pastilles.euros_courts(salaire), "par semaine", Pastilles.BLEU, Charte.PANNEAU_2, 26, "AcademyContractSalary", false, _ouvrir_fiche.bind(p)), x_tuile, 12) + 8.0
 		x_tuile += Pastilles.poser(strip, Pastilles.tuile(fin_contrat, "fin du contrat", Pastilles.TURQUOISE, Charte.PANNEAU_2, 26, "AcademyContractEnd", false, _ouvrir_fiche.bind(p)), x_tuile, 12) + 8.0
@@ -106,17 +113,22 @@ func _strip() -> void:
 		effectif.tooltip_text = ""
 	elif pathway.get("active", false) and not _path(p).is_empty():
 		var salaires: Array = _path(p).get("promotionSalary", [])
-		var offre_x := x
+		# Offres à droite des tuiles (jamais par-dessus, écart du vérificateur du 29/11) ; centrées sur le bandeau, ou en
+		# haut quand le lien « Nouvelle génération » occupe le bas.
+		var offre_x := x_tuile + 16.0
+		var offre_y := 10.0 if intake_dispo else 33.0
 		for i in salaires.size():
 			var annees := i + 1
 			var libelle := "%d saison%s · %s" % [annees, "s" if annees > 1 else "", G.salary(salaires[i])]
-			var offre := Kit.lien(strip, Rect2(offre_x, 54, 0, 34), libelle + " →", func(): _confirmer_promotion(p, annees, salaires[annees - 1]), "AcademyOfferYears" + str(annees), 18)
+			# Sous 1920 × 1080 (plancher des polices), forme courte pour tenir dans le bandeau ; le détail reste en infobulle.
+			if C.density < .7: libelle = "%d an%s · %s" % [annees, "s" if annees > 1 else "", G.salary(salaires[i]).replace(" /sem.", "")]
+			var offre := Kit.lien(strip, Rect2(offre_x, offre_y, 0, 34), libelle + " →", func(): _confirmer_promotion(p, annees, salaires[annees - 1]), "AcademyOfferYears" + str(annees), 18)
 			offre.disabled = pathway.get("locked", false) or not pathway.get("promotionAvailable", false) or app.waiting
 			offre.tooltip_text = "Premier contrat professionnel de %d saison%s" % [annees, "s" if annees > 1 else ""]
 			offre_x += offre.size.x / C.density + 26
-	var intake: Dictionary = app.model.get("clubLife", {}).get("academyIntake", {})
-	if intake.get("available", false):
-		var revue := Kit.lien(strip, Rect2(WIDTH, 30, 0, 40), "Nouvelle génération : %s à examiner (garder, libérer) →" % P.plural(int(intake.get("players", []).size()), "jeune", "jeunes"), func(): Pages.ouvrir(app, "revue"), "AcademyIntakeOpen", 19, true)
+			offres_posees += 1
+	if intake_dispo:
+		var revue := Kit.lien(strip, Rect2(WIDTH, 30 if offres_posees == 0 else 56, 0, 40), "Nouvelle génération : %s à examiner (garder, libérer) →" % P.plural(int(intake.get("players", []).size()), "jeune", "jeunes"), func(): Pages.ouvrir(app, "revue"), "AcademyIntakeOpen", 19, true)
 		revue.tooltip_text = ""
 
 ## Promotion : confirmation EN PLACE (jamais une fenêtre), puis la commande du moteur.

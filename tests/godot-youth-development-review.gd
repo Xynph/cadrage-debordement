@@ -13,7 +13,7 @@ func run() -> void:
 	check(view.find_child("YouthReviewLabel",true,false) != null,"Bilan consultatif rendu pour les profils sans référence")
 	var filter := view.find_child("YouthReviewFilter",true,false) as CheckButton
 	check(filter != null,"Filtre parcours à revoir")
-	await press(button("YouthDevelopmentEnable")); await confirm_action(); print("review.enabled")
+	await press(button("YouthDevelopmentEnable")); await direct_action("suivi démarré"); print("review.enabled")
 	view = await open_youth()
 	check(view.find_child("YouthReviewAdvice",true,false) != null,"Conseil factuel rendu après activation")
 	var youth: Dictionary = app.model.clubLife.youthDevelopment
@@ -31,7 +31,7 @@ func run() -> void:
 		check(JSON.stringify(app.model.clubLife.youthDevelopment) == before,"Préparation locale ne modifie pas le modèle")
 		var plan := view.find_child("YouthPlan",true,false) as OptionButton
 		check(str(plan.get_item_metadata(plan.selected)) == "integration","Plan conseillé présélectionné")
-		await press(button("YouthPlanSave")); await confirm_action()
+		await press(button("YouthPlanSave")); await direct_action("objectif appliqué")
 		var updated: Dictionary = app.model.clubLife.youthDevelopment.players.filter(func(p): return p.id==candidate.id)[0]
 		check(updated.plan == "integration","Objectif réellement confirmé par commande existante")
 		view = await open_youth()
