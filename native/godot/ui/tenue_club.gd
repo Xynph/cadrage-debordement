@@ -58,7 +58,7 @@ static func maillot(club: Dictionary, taille: Vector2 = Vector2.ZERO) -> Texture
 	return rect
 
 ## Écusson recoloré avec les initiales du club ; null sans image.
-static func ecusson(club: Dictionary, largeur: int = 56) -> Control:
+static func ecusson(club: Dictionary, largeur: int = 56, seuil_initiales: float = 11.0) -> Control:
 	var c := couleurs(club)
 	var rect := image("ecusson-%s" % forme_ecusson(club), c[0], c[1], Vector2(largeur, largeur))
 	if rect == null: return null
@@ -78,7 +78,7 @@ static func ecusson(club: Dictionary, largeur: int = 56) -> Control:
 	# alors ses seules couleurs, le nom du club étant toujours écrit à côté.
 	var lisible := func() -> void:
 		if is_instance_valid(initiales) and initiales.is_inside_tree():
-			initiales.visible = float(initiales.get_theme_font_size("font_size")) * initiales.get_global_transform().get_scale().y >= 11.0
+			initiales.visible = float(initiales.get_theme_font_size("font_size")) * initiales.get_global_transform().get_scale().y >= seuil_initiales
 	initiales.ready.connect(func() -> void: lisible.call_deferred())
 	rect.item_rect_changed.connect(func() -> void: lisible.call_deferred())
 	return rect

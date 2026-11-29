@@ -131,6 +131,12 @@ function factory(){
   if(h<2&&hache(cleJour(id,s,'humeur:'+n))%3===0)h++;
   return HUMEURS[h];
  }
+ // Humeur après n propositions (affaires de transfert, affaires-transferts.cjs : le compte vient de l'affaire, pas des talks).
+ function humeurN(id,n,s=vm()){
+  const reste=patience(id,s)-n;let h=reste>=3?0:reste===2?1:2;
+  if(h<2&&hache(cleJour(id,s,'humeur:'+n))%3===0)h++;
+  return HUMEURS[h];
+ }
  const ecartDemande=(id,s=vm())=>(TONS[ton(id,s)]?.ecart||0)+effet(relation(id,s)).demande+CARACTERES[caractere(id,s)].demande+tirage(cleJour(id,s,'demande'),BRUIT_DEMANDE);
  const ecartSeuil=(id,s=vm())=>effet(relation(id,s)).seuil+CARACTERES[caractere(id,s)].seuil+tirage(cleJour(id,s,'seuil'),BRUIT_SEUIL);
  // Pistes du marché (joueurs libres, avec un agent) : les joueurs d'autres clubs (marché entre clubs) ne sont pas touchés.
@@ -255,6 +261,14 @@ function factory(){
   globalThis.tonAgentNegocier=(id,kind,fn,salaire)=>negocier(id,kind,fn,salaire);
   globalThis.tonAgentRelationCran=ag=>cran(relationAgent(ag));
   globalThis.tonAgentCaractereMot=ag=>connuAgent(ag)?CARACTERES[caractereAgent(ag)].mot:'';
+  // Affaires de transfert (affaires-transferts.cjs) : joueurs d'autres clubs, mêmes effets de relation, de caractère et de hasard.
+  globalThis.tonAgentHumeurN=(id,n)=>humeurN(id,n);
+  globalThis.tonAgentPatience=id=>patience(id);
+  globalThis.tonAgentSeuilAffaire=(base,id)=>{const e=ecartSeuil(id);return e?Math.ceil(base*(100+e)/10000)*100:base;};
+  globalThis.tonAgentDemandeAffaire=(base,id)=>{const e=ecartDemande(id);if(!e)return base;const v=Math.round(base*(100+e)/1000)*10;return v===base?base+(e>0?10:-10):v;};
+  globalThis.tonAgentRelationAffaire=(id,delta)=>changerRelation(id,delta);
+  globalThis.tonAgentNoterAffaire=id=>noterAgent(id,true);
+  globalThis.tonAgentNom=id=>nomAgent(id);
   if(installe)return true;installe=true;
   if(typeof askingWage==='function'){
    const ask=askingWage;

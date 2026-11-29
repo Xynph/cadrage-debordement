@@ -9,6 +9,7 @@ const Sales = preload("res://ui/player_sales_view.gd")
 const Listes = preload("res://ui/immersive08/listes_joueurs.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Guidee = preload("res://ui/offre_guidee.gd")
+const Charte = preload("res://ui/charte.gd")
 var app: Control
 var rows: VBoxContainer
 var query := ""
@@ -78,7 +79,6 @@ func _build() -> void:
 		var period := G.wrap(str(mutations.get("note", "")), 14, G.MUTED if mutations.get("open", false) else G.ALERT)
 		period.name = "InterclubWindow"
 		body.add_child(period)
-	body.add_child(G.wrap(Copy.notice("interclub", _data().get("notice","Marché indisponible dans cette édition.")),13))
 	# Joueurs en fin de contrat : pré-contrat possible à moins de six mois de l'échéance (arrivée au 1er juillet).
 	var ending := CheckButton.new()
 	ending.name = "InterclubPreContractFilter"
@@ -148,13 +148,72 @@ func _redraw() -> void:
 			var garde := G.wrap("%s · clause %s" % [Copy.notice("interclub", str(person.get("garde", ""))), G.euros(person.clause)],13,G.ALERT)
 			garde.name = "InterclubClauseRequise"
 			card.add_child(garde)
-		var offer := G.button("PROPOSER L’ACCORD",func(): _offer(person))
+		# Chemin normal : l'écran « Faire une offre » (transfert_offre.gd). Le devis de cette fenêtre reste appelable (tests, code).
+		var nouvelle := G.button("FAIRE UNE OFFRE",func(): load("res://ui/immersive08/transfert_kit.gd").approcher(app, str(person.id)),true)
+		nouvelle.name = "InterclubTransfertOffre"
+		nouvelle.set_meta("player_id",str(person.id))
+		nouvelle.disabled = app.waiting or not person.get("available",false)
+		_bouton_principal(nouvelle)
+		card.add_child(nouvelle)
+		# L'ancien devis reste appelable, en lien discret sous le bouton principal.
+		var offer := G.button("Proposer l’accord",func(): _offer(person))
 		offer.name = "InterclubOffer"
+		_lien_discret(offer)
 		offer.set_meta("player_id",str(person.id))
 		offer.disabled = app.waiting or not person.get("available",false)
 		card.add_child(offer)
 		_precontract_line(card, person)
 	Sales.lisible(rows)
+
+## Bouton principal d'une carte : grand, contour ivoire marqué, fond de panneau (jamais un aplat doré de plus : l'écran n'en a qu'un).
+## Le drapeau « style_charte » garde l'habillage de la page adoptée (recruitment_pages._teindre) de le réduire à un lien.
+func _bouton_principal(bouton: Button) -> void:
+	bouton.set_meta("style_charte", true)
+	bouton.set_meta("immersive_style_applied", true)
+	bouton.text = "FAIRE UNE OFFRE"
+	bouton.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	bouton.custom_minimum_size = Vector2(C.px(300), C.px(48))
+	for etat: String in ["normal", "hover", "pressed", "disabled"]:
+		var plein := etat == "pressed" or etat == "hover"
+		var style := C.box(Charte.SELECTION if plein else Charte.PANNEAU_3, Charte.IVOIRE if etat != "disabled" else Charte.IVOIRE_3, Charte.RAYON_PILULE, 18)
+		style.set_border_width_all(2)
+		style.content_margin_top = C.px(6)
+		style.content_margin_bottom = C.px(6)
+		bouton.add_theme_stylebox_override(etat, Charte.sans_ombre(style))
+	var focus := C.box(Color.TRANSPARENT, Charte.OR, Charte.RAYON_PILULE, 18)
+	focus.set_border_width_all(2)
+	focus.set_expand_margin_all(2)
+	bouton.add_theme_stylebox_override("focus", focus)
+	for cle in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton.add_theme_color_override(cle, Charte.IVOIRE)
+	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
+	bouton.add_theme_font_override("font", C.BOLD)
+	bouton.add_theme_font_size_override("font_size", maxi(14, C.px(22)))
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+## Lien discret : petit, sans emphase, présent et visible (focus clavier gardé).
+func _lien_discret(bouton: Button) -> void:
+	bouton.set_meta("style_charte", true)
+	bouton.set_meta("immersive_style_applied", true)
+	bouton.flat = true
+	bouton.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	bouton.custom_minimum_size.y = 0
+	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0, 0, 0, 0)
+		style.content_margin_left = C.px(4)
+		style.content_margin_right = C.px(4)
+		style.content_margin_top = C.px(2)
+		style.content_margin_bottom = C.px(2)
+		if etat == "focus":
+			style.set_border_width_all(2)
+			style.border_color = Charte.OR
+		bouton.add_theme_stylebox_override(etat, style)
+	for cle in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton.add_theme_color_override(cle, Charte.IVOIRE_2)
+	bouton.add_theme_color_override("font_hover_color", Charte.IVOIRE)
+	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
+	bouton.add_theme_font_override("font", Charte.texte_moyen())
+	bouton.add_theme_font_size_override("font_size", 13)
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 ## Forme récente du joueur (mêmes cases que l'Effectif et le Recrutement, choix de Léo du 21/11/2026) : note dans la
 ## case, survol = adversaire + score, clic = petite fenêtre du match, posée sur la page Recrutement.

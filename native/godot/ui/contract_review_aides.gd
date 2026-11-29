@@ -82,7 +82,7 @@ func _tile(caption: String, value: int, id: String, tip: String, color: Color, g
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(name_label)
-	tile.pressed.connect(func(): Pages.ouvrir(app, "offres"))
+	tile.pressed.connect(func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente"))
 	return tile
 
 ## Contenu non cliquable lui-même : tous les enfants laissent passer la souris au bouton qui les porte.

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "propositionsMax": 3,
+  "gardeAffaires": 60,
+  "gardeEchanges": 30,
+  "etapes": {
+    "achat": { "1": "Offre au club", "2": "Réponse du club", "3": "Contrat du joueur", "4": "Accord de principe" },
+    "vente": { "1": "Offre reçue", "2": "Offre reçue", "3": "Offre reçue", "4": "Vente conclue" }
+  },
+  "vendeur": {
+    "paliers": [0.82, 0.90, 0.95, 1.00, 1.08],
+    "arrondi": 5000,
+    "insultant": 0.7
+  },
+  "agent": {
+    "paliers": [0.85, 0.93, 1.00, 1.07, 1.15],
+    "arrondi": 100,
+    "insultant": 0.7,
+    "saisonsDemandees": [
+      { "ageMax": 28, "saisons": 3 },
+      { "ageMax": 32, "saisons": 2 },
+      { "ageMax": 99, "saisons": 1 }
+    ],
+    "accueil": { "bon": 1.0, "incertain": 0.9 },
+    "reaction": { "satisfait": 0.97, "reserve": 0.88 }
+  },
+  "estimation": {
+    "niveauMin": 30,
+    "niveauMax": 85,
+    "bruitMax": 9,
+    "bruitMin": 2,
+    "sansRecruteur": 10,
+    "indemnite": { "prudent": 0.94, "genereux": 1.06 },
+    "accueil": { "bon": 1.0, "incertain": 0.86 },
+    "valeur": { "bonneAffaire": 0.92, "chere": 1.08, "arrondi": 50000 }
+  }
+}

@@ -193,6 +193,11 @@ func _offer_card(offer: Dictionary) -> void:
 		card.add_child(reason)
 	var actions := G.h(8)
 	card.add_child(actions)
+	# Chemin normal : l'écran de l'offre (transfert_vente.gd) ; les réponses ci-dessous restent appelables (tests, code).
+	var ouvrir := G.button("OUVRIR L’OFFRE", func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir(app, "offre_recue", {"id": "v:" + id, "player_id": str(offer.get("playerId", "")), "seller_id": int(offer.get("buyerId", -1))}), true)
+	ouvrir.name = "SaleOpenAffaire"
+	ouvrir.disabled = app.waiting or pending
+	actions.add_child(ouvrir)
 	var yes := G.button("ACCEPTER…" if not deferred is Dictionary else "CONCLURE L’ACCORD…", func(): _confirm(offer), true)
 	yes.name = "SaleAccept"
 	yes.disabled = app.waiting or pending or not bool(accept.get("available", false))

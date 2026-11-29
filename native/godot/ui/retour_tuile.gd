@@ -101,7 +101,12 @@ static func _noeud_ajoute(noeud: Node) -> void:
 		noeud.mouse_entered.connect(_premier_survol.bind(noeud), CONNECT_ONE_SHOT)
 	elif noeud is Panel or noeud is PanelContainer:
 		# Tuile non bouton (carte qui écoute la souris elle-même) : vérifiée une fois construite.
-		_zone_a_verifier.call_deferred(noeud)
+		_zone_a_verifier_id.call_deferred(noeud.get_instance_id())
+
+## Par identifiant : une carte libérée avant l'appel différé (page reconstruite) ne doit pas lever d'erreur moteur.
+static func _zone_a_verifier_id(id: int) -> void:
+	var zone := instance_from_id(id) as Control
+	if zone != null: _zone_a_verifier(zone)
 
 static func _zone_a_verifier(zone: Control) -> void:
 	if not is_instance_valid(zone) or zone.has_meta(META_AUTO) or not zone_cliquable(zone): return

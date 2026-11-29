@@ -159,7 +159,7 @@ func _build() -> void:
 		tiles.add_child(_tile("Ventes", (sales.get("pending", []) as Array).size(), "ContractReviewSalesPending", "Ventes en attente : ouvrir l'écran des offres", ORANGE, "money"))
 	sidebar.add_child(_label("Échéances et postes à anticiper", 24))
 	var departures := (sales.get("pending", []) as Array).size()
-	var departures_chip := _chip_button("ContractReviewDepartures", "check" if departures == 0 else "warning", VERT if departures == 0 else ORANGE, "Aucun départ annoncé" if departures == 0 else "%d départ%s annoncé%s" % [departures, "s" if departures > 1 else "", "s" if departures > 1 else ""], "Ouvrir les offres et ventes (Recrutement)", func(): Pages.ouvrir(app, "offres"))
+	var departures_chip := _chip_button("ContractReviewDepartures", "check" if departures == 0 else "warning", VERT if departures == 0 else ORANGE, "Aucun départ annoncé" if departures == 0 else "%d départ%s annoncé%s" % [departures, "s" if departures > 1 else "", "s" if departures > 1 else ""], "Ouvrir les offres et ventes (Recrutement)", func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente"))
 	sidebar.add_child(departures_chip)
 	var side_scroll := ScrollContainer.new()
 	side_scroll.follow_focus = true
