@@ -16,7 +16,7 @@ const Zones = preload("res://ui/immersive08/standings_zones.gd")
 const Charte = preload("res://ui/charte.gd")
 const Link = preload("res://ui/entity_link.gd")
 const R = preload("res://ui/immersive08/reperes.gd")
-const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
+const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const EquipeType = preload("res://ui/equipe_type_view.gd")
 const NotesMatch = preload("res://ui/notes_match.gd")
 
@@ -242,5 +242,5 @@ static func noms_cliquables(app: Control, parent: Control, zone: Rect2, texte: S
 			lien.accessibility_name = "Ouvrir la fiche · " + texte.substr(int(trouve.start), int(trouve.end) - int(trouve.start))
 			lien.pressed.connect(func(): app.navigation_controller.open_entity(cible))
 			lien.set_meta("info_dehors", true)
-			MiniFiche.lier(app, lien, str(trouve.id), "squad")
+			CarteSurvol.lier_info(app, lien, str(trouve.id), "squad", Callable(), true)
 			break

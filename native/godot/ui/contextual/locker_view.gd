@@ -6,6 +6,7 @@ const Pilotage = preload("res://ui/contextual/match_consignes.gd")
 const Nom = preload("res://ui/person_name.gd")
 const Icones = preload("res://ui/immersive08/components.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
+const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 ## Six tons de causerie (match-pilotage.js, TONS_LABELS) : libellé de repli quand le moteur n'en donne pas.
 const TONS := {"calm": "Calme", "demanding": "Exigeant", "warm": "Encourageant", "furious": "Furieux", "protective": "Rassurant", "assertive": "Affirmé"}
@@ -852,7 +853,7 @@ func _ligne(participant: Dictionary, rang: int) -> Button:
 	for etat in ["hover", "pressed"]: ligne.add_theme_stylebox_override(etat, _fond_ligne(fond.lerp(Charte.CREME, .10)))
 	ligne.add_theme_stylebox_override("focus", _fond_ligne(Color.TRANSPARENT, Charte.CREME))
 	if not player.is_empty():
-		MiniFiche.lier(app, ligne, str(id), "squad")
+		CarteSurvol.lier_info(app, ligne, str(id), "squad", Callable(), true)
 		ligne.mouse_entered.connect(_mini_fiche_devant)
 	if not in_audience: ligne.modulate = Color(1, 1, 1, .45)
 	var row := S.G.h(px(8))

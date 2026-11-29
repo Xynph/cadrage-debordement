@@ -130,7 +130,7 @@ static func _exemple_surveille(card: Panel, app: Control, x: float, baseline: fl
 		var exemple := D.text(card, x, baseline, str(player.name) + " · " + reason, 19, Charte.IVOIRE_2, 500, largeur)
 		exemple.tooltip_text = exemple.text
 		var lien_exemple := _label_reading(app, card, exemple, {"kind": "player", "id": str(player.id)}, "OfficeWatchedPlayer_" + str(player.id).validate_node_name(), str(player.name))
-		if lien_exemple != null: MiniFiche.lier(app, lien_exemple, str(player.id), "squad")
+		if lien_exemple != null: CarteSurvol.lier_info(app, lien_exemple, str(player.id), "squad", Callable(), true)
 		return
 
 ## Blessés : « ! Blessés : nom, nom » ; chaque nom ouvre la fiche (mini-fiche au survol). Rien sans blessé.
@@ -152,7 +152,7 @@ static func _blesses(card: Panel, app: Control, baseline: float, w: int) -> bool
 		var cible := {"kind": "player", "id": str(player.id)}
 		if app.navigation_controller.entity_available(cible):
 			lien.pressed.connect(func(): app.navigation_controller.open_entity(cible))
-			MiniFiche.lier(app, lien, str(player.id), "squad")
+			CarteSurvol.lier_info(app, lien, str(player.id), "squad", Callable(), false)
 		x += largeur + 30  # place du (i) posé juste après le nom
 	if noms.size() > 2:
 		var reste := "+%d blessé%s →" % [noms.size() - 2, "s" if noms.size() > 3 else ""]
