@@ -52,7 +52,7 @@ module.exports=function nativeSeasonRecapFactory(){
  function gradeBoard(f){
   // Sans objectif évalué : B (aucun reproche chiffré possible), corrigé par la confiance.
   let i=f.total?(f.met===f.total?1:f.met/f.total>=0.75?4:f.met/f.total>=0.5?6:f.met/f.total>=0.25?8:9):4;
-  if(num(f.trustStart)&&num(f.trustEnd)){const d=f.trustEnd-f.trustStart;if(d>=10)i--;else if(d<=-10)i++;}
+  if(num(f.trustStart)&&num(f.trustEnd)){const d=f.trustEnd-f.trustStart;if(d>=10)i--;else if(d<=-20)i+=2;else if(d<=-10)i++;}
   return clamp(i);
  }
  function grades(f){

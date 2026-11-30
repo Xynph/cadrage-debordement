@@ -37,7 +37,7 @@ function bareme(r) {
   if (f.attendance.fill != null && f.attendance.fill < 0.8) sup++;
   const b = r.board, ratio = b.total ? b.met / b.total : null;
   let con = ratio === null ? 4 : ratio === 1 ? 1 : ratio >= 0.75 ? 4 : ratio >= 0.5 ? 6 : ratio >= 0.25 ? 8 : 9;
-  if (b.trustStart != null && b.trustEnd != null) { const d = b.trustEnd - b.trustStart; if (d >= 10) con--; else if (d <= -10) con++; }
+  if (b.trustStart != null && b.trustEnd != null) { const d = b.trustEnd - b.trustStart; if (d >= 10) con--; else if (d <= -20) con += 2; else if (d <= -10) con++; }
   const g = { res, jou: borne(jou), rel: borne(rel), fin, sup: borne(sup), con: borne(con) };
   g.gen = borne(Math.round((2 * g.res + g.jou + g.rel + g.fin + g.sup + g.con) / 7));
   return Object.fromEntries(Object.entries(g).map(([key, i]) => [key, GRADES[i]]));
