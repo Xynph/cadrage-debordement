@@ -108,9 +108,26 @@ function coherence(r, model, club, attendu) {
     assert.ok(q.trim().split(/\s+/).length <= 8, 'citation de 8 mots au plus : ' + q);
     if (r.verdict.code !== 'champion') assert.equal(/titre|champion|sacr[ée]s?\b/i.test(q), false, 'pas de titre sans titre : ' + q);
   }
-  if (r.verdict.code === 'champion' && r.board.total && r.board.met === 0) assert.equal(/Aucun objectif/.test(r.quotes.con), false, 'la citation du conseil tient compte du titre');
+  if (r.verdict.code === 'champion' && r.board.total && r.board.met === 0) {
+    assert.equal(/Aucun objectif/.test(r.quotes.con), false, 'la citation du conseil tient compte du titre');
+    assert.equal(/rang/.test(r.quotes.con), r.board.objectives.some(o => o.type === 'rank' && o.status === 'missed'), 'le rang n’est cité que s’il est l’objectif manqué');
+  }
   assert.deepEqual(Object.keys(r.quotes).sort(),['con', 'fin', 'gen', 'jou', 'rel', 'res', 'sup']);
 }
+
+// Citation du conseil d'un champion sans objectif tenu : « objectif de rang manqué » seulement si le rang est l'objectif manqué.
+function citationConseilChampion() {
+  const R = require('../native/engine/season-recap.cjs')();
+  const faits = rankMissed => ({ verdict: { code: 'champion', regularRank: 3 }, injuries: 5, leagueSize: 14, xvMine: 2, seasonPlayer: null, launched: [], targetMet: false, result: -1,
+    mood: 60, moraleStart: 50, moraleEnd: 55, fill: 0.9, met: 0, total: 2, rankMissed, trustStart: 50, trustEnd: 50 });
+  const notes = { res: 1, jou: 3, rel: 4, fin: 7, sup: 3, con: 9, gen: 3 };
+  const rang = R.quotes(faits(true), notes, '2026:1').con, autre = R.quotes(faits(false), notes, '2026:1').con;
+  assert.equal(rang, 'Le titre, mais l’objectif de rang manqué.');
+  assert.equal(autre, 'Le titre, mais des objectifs manqués.');
+  assert.equal(/rang/.test(autre), false, 'pas de « rang » si ce n’est pas l’objectif manqué');
+  for (const q of [rang, autre]) assert.ok(q.split(/\s+/).length <= 8, q);
+}
+test('Citation du conseil : le rang n’est cité que s’il est l’objectif manqué', citationConseilChampion);
 
 function scenario(club, attendu) {
   const jeu = M.ouvrir({ testVm: true, hebdomadaire: true, simulation: true, seed: GRAINE });

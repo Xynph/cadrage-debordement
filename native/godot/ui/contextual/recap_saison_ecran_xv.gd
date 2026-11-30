@@ -79,10 +79,15 @@ static func _carte_xv(v: Control, p: Control, j: Dictionary, place: Array, trait
 	o.texte(z, detail, Outils.DM, 20, Charte.GRIS_VERT, 128, 54, 216)
 	var c := _d(j, "club")
 	o.ecusson(z, 128, 84, 24, c)
-	o.texte(z, str(c.get("name", "")).split(" ")[0], Outils.BARLOW, 22, Charte.CREME, 160, 82, 184)
+	o.texte(z, _etiquette_club(c), Outils.BARLOW, 22, Charte.CREME, 160, 82, 184)
 	o.texte(z, _matchs_champ(j), Outils.BARLOW, 22, Charte.CREME, 128, 114, 150)
 	o.note_match(z, 128 + o.largeur(_matchs_champ(j), Outils.BARLOW, 22) + 10, 112, j.get("noteMatch"), 54, 32, 21)
 
 ## Matchs du XV de la saison : ceux du championnat seulement (la liste des joueurs compte toutes les compétitions).
 static func _matchs_champ(j: Dictionary) -> String:
 	return "%d m. champ." % Outils.ent(j.get("matchs", 0))
+
+## Étiquette d'un club sur une carte : son abréviation (jamais un premier mot, « Le », « La »), sinon le nom entier.
+static func _etiquette_club(c: Dictionary) -> String:
+	var abbr := str(c.get("abbr", "")).strip_edges()
+	return abbr if not abbr.is_empty() else str(c.get("name", ""))

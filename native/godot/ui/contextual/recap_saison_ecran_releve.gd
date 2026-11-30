@@ -1,6 +1,11 @@
 extends "res://ui/contextual/recap_saison_ecran.gd"
 ## Récap de saison, écran 5 : la relève et la santé (jeunes lancés, progressions, blessures de la saison).
 
+## Progressions visibles à l'écran ; le reste s'ouvre en petite fenêtre (« +N »).
+const MAX_PROG := 6
+## Bas utile du volet de droite (marge sous la dernière carte), maquette 2560 × 1440 moins le bandeau du haut.
+const BAS_UTILE := 1196.0
+
 static func releve(v: Control, p: Control) -> void:
 	var o: Outils = v.o
 	var r: Dictionary = v.recap
@@ -32,7 +37,8 @@ static func releve(v: Control, p: Control) -> void:
 			var dlt := int(j.rating) - int(j.ratingStart)
 			o.ombre_texte(o.texte(z, Outils.signe(dlt), Outils.ANTON, 120, Charte.GAIN if dlt >= 0 else Charte.PERTE, 0, 528, 440, HORIZONTAL_ALIGNMENT_CENTER))
 	var d := _droite(v, p, "rel", "RELÈVE ET SANTÉ")
-	var prog := _a(jeunesse, "progressions")
+	var prog_tout := _a(jeunesse, "progressions")
+	var prog := prog_tout.slice(0, MAX_PROG)
 	var y := 262.0
 	if not prog.is_empty():
 		_titre_section(o, d, y, "NOTE GÉNÉRALE")
@@ -55,15 +61,18 @@ static func releve(v: Control, p: Control) -> void:
 		while g <= hi + 0.1:
 			o.texte(d, str(int(g)), Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, v_x.call(g) - 30, y + 54, 60, HORIZONTAL_ALIGNMENT_CENTER)
 			g += 10.0
-		var hl := clampf(560.0 / maxf(1.0, prog.size()), 52.0, 70.0) if r.get("injuries") is Dictionary else clampf(860.0 / maxf(1.0, prog.size()), 52.0, 80.0)
+		var plus_n := prog_tout.size() - prog.size()
+		var dispo := BAS_UTILE - (y + 88.0) - 24.0 - (_hauteur_infirmerie(r) if r.get("injuries") is Dictionary else 0.0) - (46.0 if plus_n > 0 else 0.0)
+		var hl := clampf(dispo / maxf(1.0, prog.size()), 52.0, 130.0)
+		var pt := clampf(hl * 0.6, 50.0, 74.0)
 		var ly := y + 88.0
 		for j: Variant in prog:
 			if not j is Dictionary: continue
 			var jj: Dictionary = j
 			var z := o.zone(d, 44, ly, 1064, hl, func() -> void: Fenetres.joueur(v, jj), "RecapProgression_" + str(jj.get("id", "")), 6)
 			o.filet(z, 0, hl - 1, 1064)
-			o.portrait(z, 0, (hl - 50) * 0.5, 50, jj, Charte.REPOS if Outils.ent(jj.get("age", 99)) <= 21 else Color.TRANSPARENT, 2)
-			o.texte(z, Outils.nom_famille(str(jj.get("name", ""))), Outils.BARLOW, 24, Charte.CREME, 62, hl * 0.5 - o.hauteur(Outils.BARLOW, 24) * 0.5, 190)
+			o.portrait(z, 0, (hl - pt) * 0.5, pt, jj, Charte.REPOS if Outils.ent(jj.get("age", 99)) <= 21 else Color.TRANSPARENT, 2)
+			o.texte(z, Outils.nom_famille(str(jj.get("name", ""))), Outils.BARLOW, 24, Charte.CREME, pt + 12.0, hl * 0.5 - o.hauteur(Outils.BARLOW, 24) * 0.5, 252.0 - pt - 12.0)
 			var a := Outils.nb(jj.get("ratingStart", 0))
 			var b := Outils.nb(jj.get("rating", 0))
 			o.barre(z, 264, hl * 0.5 - 13, v_x.call(a) - bx, 9, 1.0, Color(Charte.GRIS_VERT, 0.55), Color.TRANSPARENT)
@@ -73,6 +82,12 @@ static func releve(v: Control, p: Control) -> void:
 			var tc := Charte.GAIN if dlt >= 0 else Charte.PERTE
 			o.pilule(z, 1064, hl * 0.5 - 18, Outils.signe(dlt), Color(tc, 0.2), tc, 22, "", 36, true, Outils.BARLOW)
 			ly += hl
+		if plus_n > 0:
+			var zp := o.zone(d, 44, ly + 4, 1064, 42, func() -> void: Fenetres.liste_joueurs(v, "Progressions", "PROGRESSIONS DE LA SAISON", prog_tout, Charte.REPOS), "RecapProgressionsPlus", 6)
+			var mot_plus := "+%d autres" % plus_n
+			var wp := o.largeur(mot_plus, Outils.BARLOW, 22) + 32.0 + 22.0 * 1.35
+			o.pilule(zp, 532 - wp * 0.5, 0, mot_plus, Color(Charte.REPOS, 0.18), Charte.REPOS, 22, "gens", 40, false, Outils.BARLOW)
+			ly += 46.0
 		y = ly + 24.0
 	_infirmerie(v, d, y)
 
@@ -101,8 +116,42 @@ static func _infirmerie(v: Control, d: Control, y: float) -> void:
 		o.texte(z, str(t[0]), Outils.ANTON, 76, t[2], 22, 2, tw - 44)
 		o.texte(z, Outils.legende(t[0], str(t[1])), Outils.BARLOW, 22, Charte.GRIS_VERT, 22, 112, tw - 44, HORIZONTAL_ALIGNMENT_LEFT, 1)
 	var longue := _d(b, "longest")
-	if longue.is_empty() or y + 342.0 > 1236.0: return
-	var zl := o.zone(d, 44, y + 224, 1064, 104, func() -> void: Fenetres.joueur(v, longue), "RecapBlessureLongue")
+	var plus := _a(b, "mostHit")
+	if not longue.is_empty():
+		_longue(v, d, y + 224.0, longue)
+	if not plus.is_empty():
+		_plus_touches(v, d, y + (344.0 if not longue.is_empty() else 224.0), plus)
+
+## Hauteur occupée par l'infirmerie (titre, tuiles, plus longue, plus touchés), pour réserver la place des progressions.
+static func _hauteur_infirmerie(r: Dictionary) -> float:
+	var b := _d(r, "injuries")
+	if b.is_empty(): return 0.0
+	var h := 206.0
+	if not _d(b, "longest").is_empty(): h = 328.0
+	if not _a(b, "mostHit").is_empty(): h = (344.0 if h > 206.0 else 224.0) + 108.0
+	return h
+
+## Les joueurs les plus touchés (≤ 3) : portrait, nom, nombre de blessures et semaines, en cartes côte à côte.
+static func _plus_touches(v: Control, d: Control, y: float, liste: Array) -> void:
+	var o: Outils = v.o
+	var n := mini(3, liste.size())
+	var cw := (1064.0 - 16.0 * (n - 1)) / n
+	for i in n:
+		var j: Variant = liste[i]
+		if not j is Dictionary: continue
+		var jj: Dictionary = j
+		var z := o.zone(d, 44 + i * (cw + 16.0), y, cw, 108, func() -> void: Fenetres.joueur(v, jj), "RecapBlessePlus_" + str(jj.get("id", "")), 6)
+		o.aplat(z, 0, 0, cw, 108, Charte.PANNEAU_2, 12, true)
+		o.portrait(z, 14, 14, 80, jj, Charte.PERTE, 3)
+		o.texte(z, Outils.nom_famille(str(jj.get("name", ""))), Outils.BARLOW, 26, Charte.CREME, 108, 14, cw - 120)
+		var ntxt := "%d×" % Outils.ent(jj.get("count", 0))
+		o.texte(z, ntxt, Outils.ANTON, 40, Charte.PERTE, 110, 48)
+		var wn := o.largeur(ntxt, Outils.ANTON, 40)
+		o.texte(z, "· %d sem." % Outils.ent(jj.get("weeks", 0)), Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 120 + wn, 60, cw - 130 - wn)
+
+static func _longue(v: Control, d: Control, y: float, longue: Dictionary) -> void:
+	var o: Outils = v.o
+	var zl := o.zone(d, 44, y, 1064, 104, func() -> void: Fenetres.joueur(v, longue), "RecapBlessureLongue")
 	o.aplat(zl, 0, 0, 1064, 104, Charte.PANNEAU_2, 12, true)
 	o.portrait(zl, 22, 12, 80, longue, Charte.PERTE, 3)
 	o.texte(zl, "LA PLUS LONGUE", Outils.BARLOW_GRAS, 21, Charte.GRIS_VERT, 124, 20, 0, HORIZONTAL_ALIGNMENT_LEFT, 1)

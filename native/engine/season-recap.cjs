@@ -87,7 +87,7 @@ module.exports=function nativeSeasonRecapFactory(){
   if(num(f.fill)&&f.fill<0.8&&g.sup>=4)q.sup='Des tribunes trop souvent clairsemées.';
   else if(num(f.moraleStart)&&num(f.moraleEnd)&&f.moraleEnd<f.moraleStart&&g.sup>=4)q.sup='Le vestiaire a perdu de sa confiance.';
   else q.sup=g.sup<=2?pick(['Les tribunes ont vibré toute la saison.','Un public conquis, un vestiaire uni.'],key+':sup'):g.sup<=5?pick(['Un public fidèle, mais exigeant.','Des tribunes fidèles, sans folie.'],key+':sup'):'Le public gronde, il faut le reconquérir.';
-  q.con=!f.total?'Le conseil n’a fixé aucun cap chiffré.':f.met===f.total?pick(['Le conseil salue une saison maîtrisée.','Objectifs tenus, le conseil est satisfait.'],key+':con'):f.met===0?(v==='champion'?'Le titre, mais l’objectif de rang manqué.':'Aucun objectif tenu, le conseil s’impatiente.'):'Le conseil attend davantage la saison prochaine.';
+  q.con=!f.total?'Le conseil n’a fixé aucun cap chiffré.':f.met===f.total?pick(['Le conseil salue une saison maîtrisée.','Objectifs tenus, le conseil est satisfait.'],key+':con'):f.met===0?(v==='champion'?(f.rankMissed?'Le titre, mais l’objectif de rang manqué.':'Le titre, mais des objectifs manqués.'):'Aucun objectif tenu, le conseil s’impatiente.'):'Le conseil attend davantage la saison prochaine.';
   if(v==='champion'&&g.gen<=2)q.gen='Une saison historique pour le club.';
   else if(v==='champion')q.gen='Le titre, mais des chantiers restent ouverts.';
   else if(v==='relegated')q.gen=g.gen<=5?'Relégués, malgré des signaux encourageants.':'Une saison noire, tout est à revoir.';
@@ -227,7 +227,7 @@ module.exports=function nativeSeasonRecapFactory(){
   const injuries={count:bs?bs.nombre:0,weeks:bs?bs.semaines:0,longest:bs&&bs.plusLongue?{...who(bs.plusLongue.id),weeks:bs.plusLongue.semaines}:null,
    mostHit:bs?Object.entries(bs.joueurs).sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]||(a[0]<b[0]?-1:1)).slice(0,3).map(([id,j])=>({...who(id),count:j[0],weeks:j[1]})):[]};
   const verdict={code,word:WORDS[code],regularRank};
-  const facts={verdict,injuries:injuries.count,leagueSize,xvMine:xv?xv.mine:0,seasonPlayer,launched,targetMet:finances.targetMet,result:finances.result,mood:fans.mood,moraleStart:fans.moraleStart,moraleEnd:fans.moraleEnd,fill:finances.attendance.fill,met:boardOut.met,total:boardOut.total,trustStart,trustEnd:boardOut.trustEnd};
+  const facts={verdict,injuries:injuries.count,leagueSize,xvMine:xv?xv.mine:0,seasonPlayer,launched,targetMet:finances.targetMet,result:finances.result,mood:fans.mood,moraleStart:fans.moraleStart,moraleEnd:fans.moraleEnd,fill:finances.attendance.fill,met:boardOut.met,total:boardOut.total,rankMissed:objectives.some(o=>o.type==='rank'&&o.status==='missed'),trustStart,trustEnd:boardOut.trustEnd};
   const idx=grades(facts),letters={},mentions={};
   for(const k of Object.keys(idx)){letters[k]=GRADES[idx[k]];mentions[k]=MENTION[letters[k]];}
   return {season,label:(typeof libelleSaison==='function'?libelleSaison:String)(season),club:club(clubId),
@@ -239,6 +239,8 @@ module.exports=function nativeSeasonRecapFactory(){
 
  return {
   GRADES,MENTION,
+  // Tests : citations à partir de faits et de notes donnés.
+  quotes,
   // Tests : oublie la mémoire (calcul refait au prochain appel).
   reset(){cacheKey=cacheText=cacheState=null;},
   // Récap à l'arrêt de fin de saison, null ailleurs. `club(id)` : résumé de club du model ({id,name,abbr,color,presentation}).

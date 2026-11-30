@@ -16,12 +16,36 @@ func ecusson(parent: Node, x: float, y: float, taille: float, club: Variant) -> 
 		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		r.tooltip_text = str(donnees.get("name", ""))
 		c = r
-	else: c = G.crest(donnees, px(taille), 1000000.0 if taille < 140.0 else 11.0)
+	else:
+		c = G.crest(donnees, px(taille), 1000000.0 if taille < 140.0 else 11.0)
+		contenir_sigle(c, float(px(taille)))
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.position = Vector2(pf(x), pf(y))
 	c.size = Vector2(pf(taille), pf(taille))
 	parent.add_child(c)
 	return c
+
+## Part de la largeur de l’écusson (cadre entier, marges comprises : le rond visible fait ~62 %) que le sigle peut occuper sans toucher le bord.
+const SIGLE_LARGEUR_MAX := 0.42
+
+## Largeur réelle d'un sigle (police et contour compris) en pixels.
+static func largeur_sigle(l: Label) -> float:
+	var f := l.get_theme_font("font")
+	var t := l.get_theme_font_size("font_size")
+	return f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x + 2.0 * l.get_theme_constant("outline_size")
+
+## Réduit le sigle d'un écusson recoloré (« VMX », « WMM ») pour qu'il reste dans le rond, sans le sortir de ses bords.
+## La mesure se fait une fois l'écusson dans l'arbre (la police du thème du jeu n'est connue qu'à ce moment).
+static func contenir_sigle(ecusson_ctrl: Control, cote: float) -> void:
+	var ajuster := func() -> void:
+		if not is_instance_valid(ecusson_ctrl): return
+		for l: Label in ecusson_ctrl.find_children("*", "Label", true, false):
+			var t := l.get_theme_font_size("font_size")
+			var w := largeur_sigle(l)
+			var max_w := cote * SIGLE_LARGEUR_MAX
+			if w > max_w and w > 0.0: l.add_theme_font_size_override("font_size", maxi(8, int(floorf(t * max_w / w))))
+	ecusson_ctrl.tree_entered.connect(func() -> void: ajuster.call_deferred(), CONNECT_ONE_SHOT)
+	ajuster.call()
 
 ## Écusson officiel du championnat (svg) sans ses initiales, pour les petites tailles ; null sans svg lisible.
 static var _badges := {}

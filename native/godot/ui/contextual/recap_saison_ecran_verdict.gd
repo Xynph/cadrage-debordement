@@ -114,9 +114,11 @@ static func _bas_verdict(v: Control, p: Control) -> void:
 		o.texte(z, str(score[0]), Outils.ANTON, 150, teinte, 130, 28, 170, HORIZONTAL_ALIGNMENT_RIGHT)
 		o.texte(z, "-", Outils.ANTON, 70, Charte.GRIS_VERT, 300, 82, 80, HORIZONTAL_ALIGNMENT_CENTER)
 		o.texte(z, str(score[1]), Outils.ANTON, 150, Charte.CREME, 380, 28, 170, HORIZONTAL_ALIGNMENT_LEFT)
-	_colonne(o, p, 1822, "POINTS MARQUÉS", str(t.pf), Outils.LETTRE_A, Outils.signe(t.pf - t.pa) + " diff.", Charte.GAIN if t.pf >= t.pa else Charte.PERTE,
+	_colonne(o, p, 1822, "POINTS MARQUÉS", str(t.pf), Outils.LETTRE_A, "toutes compét.", Charte.GRIS_VERT,
 		func() -> void: Fenetres.chiffres(v, "Points", "POINTS", [[str(t.pf), "Marqués", Charte.GAIN], [str(t.pa), "Encaissés", Charte.PERTE],
 			[Outils.signe(t.pf - t.pa), "Différence", Charte.GAIN if t.pf >= t.pa else Charte.PERTE]]), "RecapPointsMarques")
-	if rec.has("tries"):
-		_colonne(o, p, 2047, "ESSAIS", str(rec.tries), Charte.REPOS, "en championnat", Charte.GRIS_VERT,
-			func() -> void: Fenetres.chiffres(v, "Essais", "ESSAIS", [[str(rec.tries), "Championnat", Charte.REPOS], [str(rec.get("played", 0)), "Matchs", Charte.CREME]]), "RecapEssais")
+	if rec.has("tries") or t.has("tries"):
+		var essais_tout: bool = _d(rec, "overall").has("tries")
+		var ne: int = int(t.tries) if essais_tout else Outils.ent(rec.get("tries", 0))
+		_colonne(o, p, 2047, "ESSAIS", str(ne), Charte.REPOS, "toutes compét." if essais_tout else "championnat", Charte.GRIS_VERT,
+			func() -> void: Fenetres.chiffres(v, "Essais", "ESSAIS", [[str(ne), "Toutes compét." if essais_tout else "Championnat", Charte.REPOS], [str(t.played), "Matchs", Charte.CREME]]), "RecapEssais")

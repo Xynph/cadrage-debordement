@@ -89,7 +89,7 @@ static func joueur(v: Control, j: Dictionary) -> void:
 	if Outils.a(j, "weeks"): liste.append([str(Outils.ent(j.weeks)), "Semaines", Charte.PERTE])
 	if Outils.a(j, "ratingStart") and Outils.a(j, "rating"):
 		var d := Outils.ent(j.rating) - Outils.ent(j.ratingStart)
-		liste.append(["%d → %d" % [Outils.ent(j.ratingStart), Outils.ent(j.rating)], "Note " + Outils.signe(d), Charte.GAIN if d >= 0 else Charte.PERTE])
+		liste.append(["%d → %d" % [Outils.ent(j.ratingStart), Outils.ent(j.rating)], ("Note stable" if d == 0 else "Note " + Outils.signe(d)), Charte.GAIN if d >= 0 else Charte.PERTE])
 	elif Outils.a(j, "rating"): liste.append([str(Outils.ent(j.rating)), "Note", Charte.CREME])
 	var w := clampf(160.0 + liste.size() * 250.0, 1000.0, 1700.0)
 	var construire := func(c: Control) -> void:
@@ -136,8 +136,15 @@ static func liste_joueurs(v: Control, nom: String, titre: String, joueurs: Array
 			if not str(jj.get("pos", "")).is_empty(): detail.append(str(jj.pos))
 			if Outils.a(jj, "age"): detail.append("%d ans" % Outils.ent(jj.age))
 			o.texte(z, " · ".join(detail), Outils.DM, 21, Charte.GRIS_VERT, 92, 50, li - 400)
-			o.texte(z, Outils.accord(Outils.ent(jj.get("matchs", 0)), "match"), Outils.BARLOW, 24, Charte.CREME, li - 290, 28, 160, HORIZONTAL_ALIGNMENT_RIGHT)
-			o.note_match(z, li - 110, 20, jj.get("moyenne"), 90, 42, 26)
+			if jj.has("ratingStart") and jj.has("rating") and not jj.has("matchs"):
+				# Progression (pas de matchs ici) : note de début → note de fin et variation.
+				var dl := Outils.ent(jj.rating) - Outils.ent(jj.ratingStart)
+				var tc := Charte.GAIN if dl >= 0 else Charte.PERTE
+				o.texte(z, "%d → %d" % [Outils.ent(jj.ratingStart), Outils.ent(jj.rating)], Outils.BARLOW, 26, Charte.CREME, li - 390, 28, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+				o.pilule(z, li - 110, 22, Outils.signe(dl) if dl != 0 else "=", Color(tc, 0.2), tc, 22, "", 40, true, Outils.BARLOW)
+			else:
+				o.texte(z, Outils.accord(Outils.ent(jj.get("matchs", 0)), "match"), Outils.BARLOW, 24, Charte.CREME, li - 290, 28, 160, HORIZONTAL_ALIGNMENT_RIGHT)
+				o.note_match(z, li - 110, 20, jj.get("moyenne"), 90, 42, 26)
 	v.ouvrir_fenetre(nom, w, h, construire)
 
 ## Note-lettre d'une matière : la lettre en grand, la mention, le staff, et la place sur le barème.
