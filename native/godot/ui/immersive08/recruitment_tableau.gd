@@ -71,10 +71,15 @@ func _entetes() -> void:
 		entete.remove_child(enfant)
 		enfant.queue_free()
 	sort_headers.clear()
+	# Ligne de base des en-têtes sans tri : 22 dès 1080p ; à 720p (bande portée à 24 px) elle suit le texte centré des boutons de tri.
+	var base := 22.0
+	if C.dense():
+		var taille_texte := maxi(12, C.px(16))
+		base = ((float(C.px(_h_entete())) - Charte.TITRE_GRAS.get_height(taille_texte)) / 2.0 + Charte.TITRE_GRAS.get_ascent(taille_texte)) / C.density
 	for col: Dictionary in columns:
 		if str(col.tri) == "":
-			if col.id == "action": D.text(entete, col.x + col.w - 4, 22, "ACTION", 16, Charte.IVOIRE_2, 700, col.w, HORIZONTAL_ALIGNMENT_RIGHT)
-			else: D.text(entete, col.x + (col.w if col.align == 2 else 0), 22, str(col.titre), 16, Charte.IVOIRE_2, 700, col.w, HORIZONTAL_ALIGNMENT_RIGHT if col.align == 2 else HORIZONTAL_ALIGNMENT_LEFT)
+			if col.id == "action": D.text(entete, col.x + col.w - 4, base, "ACTION", 16, Charte.IVOIRE_2, 700, col.w, HORIZONTAL_ALIGNMENT_RIGHT)
+			else: D.text(entete, col.x + (col.w if col.align == 2 else 0), base, str(col.titre), 16, Charte.IVOIRE_2, 700, col.w, HORIZONTAL_ALIGNMENT_RIGHT if col.align == 2 else HORIZONTAL_ALIGNMENT_LEFT)
 			continue
 		var tri := Button.new()
 		tri.name = "MarketSort_" + str(col.tri)

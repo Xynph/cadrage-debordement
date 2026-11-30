@@ -192,6 +192,23 @@ static func _cible_pastille(parent: Node, id: String) -> void:
 	if parent == null: return
 	_cible(parent.find_child(id + "Lien", true, false) as Control)
 
+## Glyphe d'un (i) réduit sous la densité 0,75 : la zone cliquable (le contrôle) garde ses 24 px affichés, seul le cercle
+## dessiné rétrécit (marge transparente autour, centré). `ratio` = part de la zone occupée par le dessin.
+static func _glyphe_reduit(info: Control, ratio: float = .68) -> void:
+	var image_rect := info as TextureRect
+	if image_rect == null or image_rect.texture == null or not C.dense(): return
+	var clef := "glyphe-reduit:%d:%d" % [image_rect.texture.get_instance_id(), int(ratio * 100.0)]
+	if not C._textures.has(clef):
+		var source := image_rect.texture.get_image()
+		if source == null: return
+		var cote := source.get_width()
+		var petit := roundi(cote * ratio)
+		source.resize(petit, petit, Image.INTERPOLATE_LANCZOS)
+		var toile := Image.create(cote, cote, false, Image.FORMAT_RGBA8)
+		toile.blit_rect(source, Rect2i(0, 0, petit, petit), Vector2i((cote - petit) / 2, (cote - petit) / 2))
+		C._textures[clef] = ImageTexture.create_from_image(toile)
+	image_rect.texture = C._textures[clef]
+
 ## Largeur (unités) d'une pastille d'action portant ce mot (avec ou sans icône).
 static func _largeur_pastille(texte: String, icone: bool) -> float:
 	var mot := C.font(600).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(18)).x / C.density if not texte.is_empty() else 0.0

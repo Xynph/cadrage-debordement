@@ -329,17 +329,22 @@ static func _recruteurs(app: Control, page: Control, parent: Control, x: float, 
 		Pieces.pastille(parent, x, y + 8, "Aucun recruteur", "warning", "RechercheSansRecruteur", "", Charte.INTENSIF)
 		return
 	var affectes := _affectes(app, e)
+	var dx := 0.0
 	for k in gens.size():
 		var m: Dictionary = gens[k]
 		var id := str(m.id)
 		var affecte: bool = id in affectes
-		var rond := D.rect(parent, Rect2(x + k * 280, y, 50, 50), Charte.MORAL if affecte else Charte.PANNEAU_3, 999, Charte.IVOIRE if affecte else Color.TRANSPARENT)
+		# Petite fenêtre : le plancher de 12 px élargit le nom ; la colonne s'allonge pour qu'il tienne entier (jamais coupé).
+		var large := 210.0
+		if C.dense(): large = maxf(large, ceilf(C.font(700).get_string_size(str(m.nom), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(19))).x / C.density) + 8.0)
+		var rond := D.rect(parent, Rect2(x + dx, y, 50, 50), Charte.MORAL if affecte else Charte.PANNEAU_3, 999, Charte.IVOIRE if affecte else Color.TRANSPARENT)
 		rond.name = "RechercheRecruteur_%d" % k
 		var mots := Array(str(m.nom).split(" ", false))
 		var ini := "".join(PackedStringArray(mots.map(func(w: String): return w.substr(0, 1)))).substr(0, 2).to_upper()
 		D.text(rond, 25, 33, ini, 20, Charte.ENCRE if affecte else Charte.IVOIRE_2, 800, 50, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(parent, x + k * 280 + 60, y + 22, str(m.nom), 19, Charte.IVOIRE if affecte else Charte.IVOIRE_2, 700, 210).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(parent, x + k * 280 + 60, y + 46, "Affecté" if affecte else "Libre", 15, Charte.MORAL if affecte else Charte.IVOIRE_3, 700, 210).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.text(parent, x + dx + 60, y + 22, str(m.nom), 19, Charte.IVOIRE if affecte else Charte.IVOIRE_2, 700, large).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.text(parent, x + dx + 60, y + 46, "Affecté" if affecte else "Libre", 15, Charte.MORAL if affecte else Charte.IVOIRE_3, 700, large).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dx += maxf(280.0, 60.0 + large + 10.0)
 		Pieces.rendre_cliquable(rond, Vector2(50, 50), func():
 			var liste: Array = affectes.duplicate()
 			if id in liste: liste.erase(id)

@@ -26,6 +26,9 @@ func _cout() -> void:
 		var t := float(C.px(C.reach(24.0)))
 		info_nom.custom_minimum_size = Vector2(t, t)
 		info_nom.size = Vector2(t, t)
+		# Le lien se resserre sur le nom (et non 430 unités) : le (i) le suit de près et s'arrête avant la barre du budget (x = 500).
+		var largeur_nom := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(36))).x / C.density
+		bouton_nom.size.x = C.px(minf(430.0, minf(largeur_nom + 12.0, 474.0 - (t + 4.0) / C.density)))
 		var centrer := func(): if is_instance_valid(info_nom) and is_instance_valid(bouton_nom): info_nom.position.y = (bouton_nom.size.y - t) / 2.0
 		bouton_nom.resized.connect(centrer)
 		centrer.call()

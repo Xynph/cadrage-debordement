@@ -170,7 +170,10 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		# (i) : 18 unités dès 1080p ; à 720p, porté à 24 px affichés (C.reach), toujours juste après le nom.
 		var ti := C.reach(24.0) if C.dense() else 18.0
 		var largeur := minf(largeur_nom - 26.0 - ti, police.get_string_size(str(item.get("name", "—")), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density)
-		CarteSurvol.icone(app, row, Rect2(x_nom + largeur + 6, (h - ti) / 2.0, ti, ti), player_id, "market")
+		# À 720p la zone reste de 24 px mais le cercle dessiné rétrécit (centré) : on rapproche la zone du nom d'autant.
+		var marge := ti * .16 if C.dense() else 0.0
+		var info_ligne := CarteSurvol.icone(app, row, Rect2(x_nom + largeur + 6 - marge, (h - ti) / 2.0, ti, ti), player_id, "market")
+		_glyphe_reduit(info_ligne, .68)
 	if tab != 3 and not report.is_empty():
 		var col := _col("obs")
 		if not col.is_empty(): _reading_area(row, Rect2(col.x - 4, 0, mini(col.w, 360), h), {"kind":"report", "id":str(report.get("id", ""))}, "MarketReportLink_" + str(report.get("id", "")).validate_node_name(), "Rapport d’observation · " + str(item.get("name", "")))
