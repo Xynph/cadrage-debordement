@@ -58,13 +58,13 @@ func texte_affiche(c: Control) -> String:
 
 ## Tous les textes visibles d'un sous-arbre font au moins TAILLE_MIN px.
 ## `ecussons` : écrans refaits (accord de Léo via le directeur, 30/11) dont les écussons de club portent des initiales à 8 px par
-## construction (transfert_kit.ecusson) : ces initiales (4 lettres majuscules au plus, à 8 px ou plus) ne comptent pas comme texte à lire.
+## construction (tenue_club.ecusson, nœud « ClubCrestRecolored ») : seules ces initiales d'écusson ne comptent pas comme texte à lire.
 func textes_lisibles(parent: Node, contexte: String, minimum := TAILLE_MIN, ecussons := false) -> void:
 	var petits: Array[String] = []
 	for n in parent.find_children("*", "Label", true, false) + parent.find_children("*", "Button", true, false) + parent.find_children("*", "RichTextLabel", true, false):
 		var c := n as Control
 		if c == null or not c.is_visible_in_tree() or (c is Label and (c as Label).text.is_empty()) or (c is Button and (c as Button).text.is_empty()) or (c is RichTextLabel and (c as RichTextLabel).get_parsed_text().strip_edges().is_empty()): continue
-		if ecussons and c is Label and (c as Label).text.length() <= 4 and (c as Label).text == (c as Label).text.to_upper() and taille(c) >= 8: continue
+		if ecussons and c is Label and c.get_parent() != null and str(c.get_parent().name) == "ClubCrestRecolored": continue
 		if taille(c) < minimum: petits.append("%s (%d px)" % [c.name, taille(c)])
 	verifier(petits.is_empty(), contexte + " : textes sous %d px : %s" % [minimum, ", ".join(petits)])
 
@@ -202,6 +202,11 @@ func executer() -> void:
 		var carte := noeud(app, "PreContractCran_0_carte") as Control
 		verifier(cran != null and carte != null and int(carte.get_meta("prime", -1)) == int(devis.premium), "prime à la signature du devis sur le premier cran : %s" % ("—" if carte == null else str(carte.get_meta("prime", -1))))
 		if cran != null: verifier(cran.size.y >= 24.0, "cran cliquable ≥ 24 px (%d)" % int(cran.size.y))
+		var salaires: Array = []
+		for i in 3:
+			var c := noeud(app, "PreContractCran_%d_carte" % i) as Control
+			if c != null: salaires.append(int(c.get_meta("salaire", 0)))
+		verifier(salaires.size() == 3 and salaires[0] < salaires[1] and salaires[1] < salaires[2] and G.salary(salaires[0]) != G.salary(salaires[1]) and G.salary(salaires[1]) != G.salary(salaires[2]), "trois crans à trois salaires distincts et croissants : %s" % str(salaires))
 		textes_lisibles(app.root_content, "vue du pré-contrat")
 		await capturer("calendrier-precontrat.png")
 		verifier(app.last_command != "precontract_offer", "rien n’est proposé au moteur sans clic")

@@ -60,13 +60,13 @@ func taille(control: Control) -> int:
 
 ## Tous les textes visibles d'un sous-arbre font au moins TAILLE_MIN px.
 ## `ecussons` : écrans refaits (accord de Léo via le directeur, 30/11) dont les écussons de club portent des initiales à 8 px par
-## construction (transfert_kit.ecusson) : ces initiales (4 lettres majuscules au plus, à 8 px ou plus) ne comptent pas comme texte à lire.
+## construction (tenue_club.ecusson, nœud « ClubCrestRecolored ») : seules ces initiales d'écusson ne comptent pas comme texte à lire.
 func textes_lisibles(parent: Node, contexte: String, ecussons := false) -> void:
 	var petits: Array[String] = []
 	for n in parent.find_children("*", "Label", true, false) + parent.find_children("*", "Button", true, false):
 		var c := n as Control
 		if c == null or not c.is_visible_in_tree() or (c is Label and (c as Label).text.is_empty()) or (c is Button and (c as Button).text.is_empty()): continue
-		if ecussons and c is Label and (c as Label).text.length() <= 4 and (c as Label).text == (c as Label).text.to_upper() and taille(c) >= 8: continue
+		if ecussons and c is Label and c.get_parent() != null and str(c.get_parent().name) == "ClubCrestRecolored": continue
 		if taille(c) < TAILLE_MIN: petits.append("%s «%s» (%d px)" % [c.name, (c as Label).text if c is Label else (c as Button).text, taille(c)])
 	verifier(petits.is_empty(), contexte + " : textes sous %d px : %s" % [TAILLE_MIN, ", ".join(petits)])
 

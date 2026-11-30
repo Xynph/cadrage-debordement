@@ -131,8 +131,18 @@ static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
 	cache(app).erase("rallonge")
 	load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, page, args)
 
+const DEVIS := ["affaire_devis", "affaire_devis_contrat"]
+
+## Envoi d'une décision des écrans de transfert (case de salaire, offre, signature, abandon, rallonge…). Pendant la
+## réponse d'un simple devis, la coque met la décision en file (le clic n'est pas perdu). Pendant une décision déjà
+## partie (double clic rapide sur la même case, clic sur « Signer » puis « Abandonner »…), le second appui est ignoré
+## sans fenêtre « Une décision est déjà en cours » : la réponse de la première reconstruit la page.
 static func envoyer(app: Control, commande: String, payload: Dictionary) -> bool:
-	# Pendant une réponse du moteur, c'est la coque qui décide : mise en file ou refus écrit (jamais un clic perdu en silence).
+	if not is_instance_valid(app): return false
+	if bool(app.get("waiting")):
+		var file: Variant = app.get("queued_action")
+		var en_file := file is Dictionary and not (file as Dictionary).is_empty()
+		if en_file or str(app.get("last_command")) not in DEVIS: return false
 	return app._command(commande, payload)
 
 ## Devis d'une consultation du moteur (rien n'est écrit) : lu dans la réponse la plus récente, gardé pour les rendus

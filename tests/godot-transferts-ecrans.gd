@@ -237,6 +237,21 @@ func offre_depuis_le_dossier() -> void:
 		check(principal.size.y >= 24.0, "Marché entre clubs : « Faire une offre » ≥ 24 px (%d)" % int(principal.size.y))
 		var contour := principal.get_theme_stylebox("normal") as StyleBoxFlat
 		check(contour != null and contour.border_width_left >= 1 and contour.border_color.a > 0.5 and contour.bg_color.a > 0.5, "Marché entre clubs : contour marqué sur « Faire une offre »")
+		# « Faire une offre » plus grand et plus marqué que les liens discrets de sa ligne (nom du joueur, nom du club), mêmes
+		# seuils que l'ancien contrôle face au lien « Proposer l'accord » : plus haut et plus large, contour sur le principal, aucun
+		# sur le lien. Le lien du club occupe toute sa colonne (zone de clic) : sa largeur comparée est celle de son texte.
+		var cle := id.validate_node_name()
+		for lien_nom in ["InterclubNom_" + cle, "InterclubClub_" + cle]:
+			var lien := node(lien_nom) as Button
+			check(lien != null and lien.is_visible_in_tree(), "Marché entre clubs : lien discret %s présent" % lien_nom)
+			if lien == null: continue
+			var largeur_lien := lien.size.x
+			if lien_nom.begins_with("InterclubClub_"):
+				var police := lien.get_theme_font("font")
+				largeur_lien = police.get_string_size(lien.text, HORIZONTAL_ALIGNMENT_LEFT, -1, lien.get_theme_font_size("font_size")).x if police != null else lien.size.x
+			check(principal.size.y > lien.size.y and principal.size.x > largeur_lien, "Marché entre clubs : « Faire une offre » plus grand que le lien discret %s (%s contre %s × %d)" % [lien_nom, str(principal.size), str(lien.size.y), int(largeur_lien)])
+			var plat := lien.get_theme_stylebox("normal") as StyleBoxFlat
+			check(plat == null or plat.border_width_left == 0, "Marché entre clubs : aucun contour sur le lien discret " + lien_nom)
 	shot("transferts-0-marche-entre-clubs")
 	check(Pages.ouvrir_dossier(app, "interclub", id), "Dossier du joueur d'un autre club ouvert")
 	await settle(10)
@@ -480,6 +495,36 @@ func proposer(colonne: int) -> bool:
 	await wait_engine()
 	if page_kind() == "contrat_agent": await attendre("Transfert_contrat_grille", 8)
 	return true
+
+## Fenêtres d'erreur (AcceptDialog) visibles : textes, pour le message d'échec.
+func dialogues_visibles() -> Array:
+	var sortie: Array = []
+	for n: Node in root.find_children("*", "AcceptDialog", true, false):
+		if (n as Window).visible: sortie.append(str((n as AcceptDialog).dialog_text).left(80))
+	return sortie
+
+## Double clic rapide (deux appuis à une image d'écart) sur la même case : une seule proposition part, aucune
+## fenêtre « Une décision est déjà en cours », la page reste celle du contrat ou passe à l'étape suivante.
+func double_clic(colonne: int, player_id: String, n_avant: int) -> void:
+	await wait_engine()
+	var bouton := case_cliquable(colonne)
+	check(bouton != null, "Double clic : case cliquable")
+	if bouton == null: return
+	var nom := str(bouton.name)
+	bouton.pressed.emit()
+	await process_frame
+	var encore := node(nom) as Button
+	if encore == null and is_instance_valid(bouton): encore = bouton
+	if encore != null: encore.pressed.emit()
+	for i in 4: await process_frame
+	var dlg := dialogues_visibles()
+	await wait_engine()
+	dlg.append_array(dialogues_visibles())
+	check(dlg.is_empty(), "Double clic rapide sur une case : aucune fenêtre d'erreur · " + str(dlg))
+	var n_apres := int(affaire_de(player_id).get("propositions", {}).get("n", 0))
+	check(n_apres == n_avant + 1, "Double clic rapide : une seule proposition envoyée (%d → %d)" % [n_avant, n_apres])
+	if page_kind() == "contrat_agent": await attendre("Transfert_contrat_grille", 8)
+	check(page_kind() in ["contrat_agent", "accord"] and (node("Transfert_contrat_grille") != null or node("RecrutementSubpage_accord") != null or str(affaire_de(player_id).get("statut", "")) == "refuse"), "Double clic rapide : page cohérente (%s)" % page_kind())
 
 ## La case la plus mal accueillie par le staff (« Mal parti » d'abord, puis le salaire le plus bas) : la proposition qui a le plus de chances d'être refusée.
 func case_la_pire() -> Button:
@@ -725,10 +770,13 @@ func libre_contrat_et_accord() -> void:
 	check(haute >= 0, "Libre : grille cliquable une fois le rôle promis · " + noms())
 	shot("transferts-libre-contrat-conditions")
 	var affaire_id := ""
+	var premier := true
 	for colonne in [haute, haute, haute]:
 		if page_kind() != "contrat_agent" or node("Transfert_contrat_grille") == null: break
 		var n_avant := int(affaire_de(id).get("propositions", {}).get("n", 0))
-		check(await proposer(colonne), "Libre : un clic sur une case envoie la proposition")
+		if premier: await double_clic(colonne, id, n_avant)
+		else: check(await proposer(colonne), "Libre : un clic sur une case envoie la proposition")
+		premier = false
 		var en_cours := affaire_de(id)
 		var until := Time.get_ticks_msec() + 30000
 		while (en_cours.is_empty() or (int(en_cours.get("propositions", {}).get("n", 0)) <= n_avant and str(en_cours.get("statut", "")) == "a_traiter" and int(en_cours.get("etape", 0)) == 3)) and Time.get_ticks_msec() < until:

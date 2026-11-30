@@ -396,10 +396,15 @@ static func ouvrir_precontrat(app: Control, id: String) -> void:
 	if id.is_empty(): courant.erase("precontrat")
 	else: courant["precontrat"] = id
 
-## Salaire d'un cran (au moins la demande, arrondi à la centaine supérieure, plafond du moteur 100 000 €/sem.).
-static func salaire_cran(pre: Dictionary, facteur: float) -> int:
+## Salaire d'un cran (au moins la demande, arrondi à la centaine supérieure, plafond du moteur 100 000 €/sem.). `rang` : place
+## du cran (0 = demande) ; chaque cran passe au moins une centaine au-dessus du précédent, sans quoi une petite demande
+## (1 000 € : +5 % et +10 % arrondis tous deux à 1 100 €) donnerait deux cartes au même salaire.
+static func salaire_cran(pre: Dictionary, facteur: float, rang: int = 0) -> int:
 	var demande := int(pre.get("salary", 1000))
-	return mini(100000, maxi(demande, int(ceil(demande * facteur / 100.0)) * 100))
+	# Calcul entier (1 000 × 1,05 en flottant dépasse 1 050 d'un cheveu et l'arrondi supérieur sauterait une centaine).
+	var arrondi := ceili(float(demande * roundi(facteur * 100.0)) / 10000.0) * 100
+	var plancher := (demande if rang == 0 else ceili(demande / 100.0) * 100 + rang * 100)
+	return mini(100000, maxi(maxi(demande, plancher), arrondi))
 
 ## Prime à la signature (même calcul que le moteur : arrondi supérieur(salaire × premiumWeeks, premiumStep)).
 static func prime(pre: Dictionary, salaire: int) -> int:
@@ -451,7 +456,7 @@ static func _vue_precontrat(app: Control, racine: Control, p: Dictionary) -> voi
 	T.legende(racine, 24, 452, "Salaire")
 	var budget := Budget.data(app.model)
 	for i in CRANS.size():
-		var salaire := salaire_cran(pre, float(CRANS[i][0]))
+		var salaire := salaire_cran(pre, float(CRANS[i][0]), i)
 		var cout := prime(pre, salaire)
 		var hors := not budget.is_empty() and cout > int(budget.get("disponible", 0))
 		var zone := Rect2(24 + i * 420, 470, 400, 210)
