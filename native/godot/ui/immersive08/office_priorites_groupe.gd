@@ -390,11 +390,12 @@ static func _group(card: Panel, app: Control, largeur: int = 740, hauteur: int =
 		forme = forme.slice(0, forme.size() - 1)
 	var blesses: Array = model.get("squad", []).filter(func(p: Dictionary): return float(p.get("injury", 0)) > 0 and not str(p.get("id", "")).is_empty())
 	blesses.sort_custom(func(a: Dictionary, b: Dictionary): return float(a.injury) > float(b.injury))
-	var par_ligne := 3 if w >= 600 and C.density >= .6 else 2
+	var par_ligne := _par_ligne_infirmerie(blesses, w)
 	var lignes_infirmerie := mini(2, ceili(blesses.size() / float(par_ligne)))
-	var place_infirmerie := 42.0 + lignes_infirmerie * _pas_infirmerie() + 6.0
-	# Les portraits passent avant la 2e rangée de l'infirmerie (le reste des blessés : « +N → »).
-	if lignes_infirmerie > 1 and h - y - place_infirmerie < 172.0: place_infirmerie -= (lignes_infirmerie - 1) * _pas_infirmerie()
+	# Les portraits passent avant le détail de l'infirmerie : d'abord sa 2e rangée, puis ses blessés (il reste l'en-tête
+	# cliquable « ✚ INFIRMERIE · N » et « +N → ») ; EN FORME ne s'efface qu'en tout dernier recours.
+	while lignes_infirmerie > 0 and h - y - _place_infirmerie(lignes_infirmerie) < 172.0: lignes_infirmerie -= 1
+	var place_infirmerie := _place_infirmerie(lignes_infirmerie)
 	var cw := (w - 40.0) / 4.0
 	var reste := h - y - place_infirmerie
 	# Portraits aussi grands que la place le permet (96 à la largeur de colonne), l'espace restant réparti autour.
@@ -404,7 +405,27 @@ static func _group(card: Panel, app: Control, largeur: int = 740, hauteur: int =
 		var marge := maxf(0.0, (reste - hauteur_forme) / 2.0)
 		_en_forme(card, app, forme, y + marge, w, cote, titre_portraits)
 		y += hauteur_forme + marge
+		_infirmerie(card, app, blesses, y, w, y + place_infirmerie + .5)
+		return
 	_infirmerie(card, app, blesses, y, w, h)
+
+## Hauteur (unités) de l'infirmerie : en-tête cliquable puis ses rangées de blessés.
+static func _place_infirmerie(lignes: int) -> float:
+	return _entete_infirmerie() + lignes * _pas_infirmerie() + 6.0
+
+## Hauteur (unités) de l’en-tête de l’infirmerie : ses cibles (en-tête, « +N → ») gardent 24 px réels.
+static func _entete_infirmerie() -> float:
+	return maxf(42.0, maxf(26.0 + atteinte(32.0) / 2.0, 10.0 + maxf(32.0, C.reach(32.0))))
+
+## Blessés par rangée : trois (deux en petite densité), moins si un nom ne tient pas entier au plus petit corps.
+static func _par_ligne_infirmerie(blesses: Array, w: float) -> int:
+	var par_ligne := 3 if w >= 600 and C.density >= .6 else 2
+	var k := _pas_infirmerie() / 58.0
+	while par_ligne > 1:
+		var nom_max := (w - 40.0) / par_ligne - 18.0 - 44.0 * k - 8.0 - info_px() / C.density
+		if not blesses.any(func(p: Dictionary): return _largeur(_nom_court(str(p.get("name", ""))), 14, Charte.TITRE_GRAS_ITALIQUE) > nom_max): break
+		par_ligne -= 1
+	return par_ligne
 
 ## Cadres de l'effectif (avant le premier match noté) : les joueurs disponibles au meilleur Niveau montré (lettre du
 ## staff, jamais le chiffre caché ; à lettre égale, ordre du nom). [{player, lettre}]
@@ -476,11 +497,11 @@ static func _infirmerie(card: Panel, app: Control, blesses: Array, y: float, w: 
 	var bouton := _zone(card, _cible_24(Rect2(16, y + 8, _largeur(entete, 17, C.font(700)) + 24, 32)), "", vers_blesses, "OfficeGroupInjured", 16)
 	bouton.tooltip_text = "Voir les %s joueurs blessés" % G.n(blesses.size())
 	bouton.accessibility_name = bouton.tooltip_text
-	var haut := y + 42.0
+	var haut := y + _entete_infirmerie()
 	# Petite fenêtre : rangées agrandies (portrait, nom et cible d'au moins 24 px réels).
 	var k := _pas_infirmerie() / 58.0
 	var pas := _pas_infirmerie()
-	var par_ligne := 3 if w >= 600 and C.density >= .6 else 2
+	var par_ligne := _par_ligne_infirmerie(blesses, w)
 	var cw := (w - 40.0) / par_ligne
 	var capacite := int(maxf(0.0, h - 6.0 - haut) / pas) * par_ligne
 	var nombre := mini(blesses.size(), capacite)

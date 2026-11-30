@@ -59,7 +59,16 @@ func _disposer_bureau(zone: Control) -> void:
 	var carnet_h := y + 4
 	D.place(carnet, Rect2(0, 0, w, carnet_h))
 	var bas := carnet_h + 12
+	# Bulle trop étroite pour dire sa parole en trois lignes (petite fenêtre) : Gabi s'efface, le bilan prend la zone.
+	var action_bulle: Dictionary = conseil.get("action", {}) if conseil.get("action") is Dictionary else {}
+	var parole_bulle := str(action_bulle.get("detail", "")) if not action_bulle.is_empty() else ""
+	if parole_bulle.is_empty(): parole_bulle = "Je suis là si tu as besoin d’un avis."
+	var corps_bulle := maxi(C.plancher, C.px(19))
+	var largeur_bulle := w - pad * 2 - 270.0 * .92 - 20 - Charte.decalage(260.0) - 36.0
+	var lignes_bulle := C.BODY.get_multiline_string_size(parole_bulle, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(largeur_bulle)), corps_bulle).y / C.BODY.get_height(corps_bulle)
+	zone.set_meta("sans_gabi", largeur_bulle < 120.0 or lignes_bulle > 3.05)
 	if _bureau_extra.is_valid(): bas += float(_bureau_extra.call(zone, bas, w)) + 12
+	if zone.get_meta("sans_gabi", false): return
 	# Buste de Gabi (160-200 px, du côté opposé au texte) et sa bulle : panneau-2, filet gauche incliné au trait du club.
 	var buste_h := minf(270.0, h - bas - 8)
 	if buste_h < 150.0: return
@@ -94,8 +103,8 @@ func _disposer_bureau(zone: Control) -> void:
 	parole.add_theme_color_override("font_color", Charte.IVOIRE)
 	parole.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bulle.add_child(parole)
-	D.place(parole, Rect2(inc + 20, 12, parole_w, texte_h + 4.0))
 	parole.max_lines_visible = 3
+	D.place(parole, Rect2(inc + 20, 12, parole_w, minf(texte_h + 4.0, bulle_h - 12.0)))
 	if not action.is_empty():
 		_bureau_suivre = Link.styled_button(bulle, Rect2(inc + 14, bulle_h - 8 - maxf(36.0, ceilf(25.5 / (C.density * .95))), bulle_w - inc - 28, maxf(36.0, ceilf(25.5 / (C.density * .95)))), str(action.get("libelle", "Suivre le conseil")), 20, Charte.IVOIRE, "GabiBureauSuivre")
 		_bureau_suivre.add_theme_font_override("font", Charte.texte_moyen())

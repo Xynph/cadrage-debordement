@@ -262,9 +262,10 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 		pastille.tooltip_text = "Courriers non lus"
 	var haut := 68.0
 	var nombre := mini(5, lettres.size())
-	# Petite densité : de quoi écrire l'objet sur deux lignes (jamais coupé).
-	var deux_lignes := C.density < .6
-	var pas_min := maxf(56.0, corps_min() * (3.0 if deux_lignes else 2.0) + 14.0)
+	# Objet trop long pour une ligne au plus petit corps : toutes les lettres passent sur trois lignes (expéditeur, objet
+	# sur deux lignes), avec la hauteur réelle des polices (jamais coupé ni chevauché ; moins de lettres s'il le faut).
+	var deux_lignes := _objets_deux_lignes(app, lettres, w)
+	var pas_min := pas_lettre(app, w)
 	var pas := clampf(floorf((h - haut - 10.0) / nombre), pas_min, maxf(76.0, pas_min))
 	nombre = mini(nombre, int((h - haut - 6.0) / pas))
 	var Messages: Script = load("res://ui/immersive08/reception_messages.gd")
@@ -295,40 +296,51 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 		# Objet trop long même sur toute la largeur : pas de (i) (le nom reste cliquable), plutôt qu'un objet coupé.
 		var avec_info: bool = mesure_objet.call(objet_plein) <= w - 26.0 - x_texte
 		if not avec_info: objet_plein = titre
+		var expediteur := str(reception._sender(app, message))
+		var avec_pastille := U.fold(expediteur) != U.fold(service)
+		var pill_w := (R.largeur(service, 15) + 26.0) if avec_pastille else 0.0
+		# Expéditeur entier au plus petit corps (14, plancher 12 px) : sinon la vignette photo s'efface, puis la pastille.
+		var expediteur_min := _largeur(expediteur, 14, C.font(700)) + 2.0
 		var objet_tient: bool = mesure_objet.call(objet_plein) <= vignette_zone.position.x - 14.0 - x_texte
+		var expediteur_tient: bool = expediteur_min <= vignette_zone.position.x - 14.0 - x_texte - pill_w - 12.0
 		var vignette := _vignette_xv(app, texte, vignette_zone)
 		var avec_vignette := vignette != null
 		if vignette != null: card.add_child(vignette)
-		elif BanqueImages != null and objet_tient: avec_vignette = _vignette_photo(card, BanqueImages.texture(reception.photo_resultat(texte)), vignette_zone)
+		elif BanqueImages != null and objet_tient and expediteur_tient: avec_vignette = _vignette_photo(card, BanqueImages.texture(reception.photo_resultat(texte)), vignette_zone)
 		var droite := (vignette_zone.position.x - 14.0) if avec_vignette else (w - 26.0)
+		if avec_pastille and expediteur_min > droite - x_texte - pill_w - 12.0:
+			avec_pastille = false
+			pill_w = 0.0
 		# Ligne 1 : expéditeur puis catégorie en pastille ; ligne 2 : objet (ou blessé + durée).
-		var expediteur := str(reception._sender(app, message))
-		var pill_w := R.largeur(service, 15) + 26.0
-		var nom_w := minf(_largeur(expediteur, 17, C.font(700)) + 2.0, droite - x_texte - pill_w - 12.0)
+		var nom_w := minf(_largeur(expediteur, 17, C.font(700)) + 2.0, droite - x_texte - (pill_w + 12.0 if avec_pastille else 0.0))
 		var ligne1 := y + pas / 2.0 - 6.0
 		var ligne2 := y + pas / 2.0 + 22.0
 		var long_objet: bool = deux_lignes and mesure_objet.call(objet_plein) > droite - x_texte
+		var corps_objet := 21
 		if deux_lignes:
-			ligne1 = y + 4.0 + corps_min() * .8
-			ligne2 = ligne1 + corps_min() + 2.0
+			# Trois lignes réelles : expéditeur (corps 17 au plus), puis l'objet au corps 16 sur une ou deux lignes.
+			corps_objet = 16
+			var marge := maxf(2.0, (pas - _hauteur_ligne(C.font(700), 17) - 2.0 * _hauteur_ligne(C.BODY, 16)) / 2.0)
+			ligne1 = y + marge + C.font(700).get_ascent(maxi(C.plancher, C.px(17))) / C.density
+			ligne2 = y + marge + _hauteur_ligne(C.font(700), 17) + C.BODY.get_ascent(maxi(C.plancher, C.px(16))) / C.density
 		_ajuste_texte(D.text(card, x_texte, ligne1, expediteur, 17, Charte.IVOIRE_2, 700, maxf(40.0, nom_w)), maxf(40.0, nom_w), 14).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if U.fold(expediteur) != U.fold(service): R.pastille(card, x_texte + nom_w + 12.0, ligne1, service, teinte, "", "OfficeJournalCategory" + rang, 15)
+		if avec_pastille: R.pastille(card, x_texte + nom_w + 12.0, ligne1, service, teinte, "", "OfficeJournalCategory" + rang, 15)
 		var blessure := RegEx.create_from_string("^(.+?) (?:s’est blessée?|est blessée?|se blesse) .*?(\\d+) semaine").search(texte.get_slice(char(10), 0))
 		if blessure != null:
 			var nom := blessure.get_string(1)
-			var largeur_nom := minf(_largeur(nom, 21, C.BODY), droite - x_texte - 130)
-			D.text(card, x_texte, ligne2, nom, 21, Charte.IVOIRE, 700 if non_lu else 600, largeur_nom + 4, HORIZONTAL_ALIGNMENT_LEFT, true).name = "OfficeJournalTitre" + rang
+			var largeur_nom := minf(_largeur(nom, corps_objet, C.BODY), droite - x_texte - 130)
+			D.text(card, x_texte, ligne2, nom, corps_objet, Charte.IVOIRE, 700 if non_lu else 600, largeur_nom + 4, HORIZONTAL_ALIGNMENT_LEFT, true).name = "OfficeJournalTitre" + rang
 			# La pastille laisse la place du (i) posé juste après le nom.
-			var marque := R.pastille(card, x_texte + largeur_nom + 16 + info_px() / C.density, ligne2, "✚ %s sem." % blessure.get_string(2), R.ROUGE, "", "OfficeJournalBlessure" + rang, 18)
+			var marque := R.pastille(card, x_texte + largeur_nom + 16 + info_px() / C.density, ligne2, "✚ %s sem." % blessure.get_string(2), R.ROUGE, "", "OfficeJournalBlessure" + rang, 15 if deux_lignes else 18)
 			var blesses := names_in(app.model, nom)
 			if not blesses.is_empty() and blesses[0] is Dictionary and blesses[0].has("id"):
 				var cible := {"kind": "player", "id": str(blesses[0].id)}
 				if app.navigation_controller.entity_available(cible):
 					R.cliquable(marque, func(): app.navigation_controller.open_entity(cible), "OfficeJournalBlessureOuvrir" + rang, "Fiche de " + nom)
-			noms_cliquables(app, card, Rect2(x_texte, ligne2 - 22, largeur_nom + 4, 30), nom, 21, C.BODY)
+			noms_cliquables(app, card, Rect2(x_texte, ligne2 - 22, largeur_nom + 4, 30), nom, corps_objet, C.BODY)
 			continue
 		titre = objet_plein
-		var objet := _ajuste_texte(D.text(card, x_texte, ligne2, titre, 21, Charte.IVOIRE if non_lu else Color(Charte.IVOIRE, .78), 700 if non_lu else 500, droite - x_texte, HORIZONTAL_ALIGNMENT_LEFT, true), droite - x_texte, 16)
+		var objet := _ajuste_texte(D.text(card, x_texte, ligne2, titre, corps_objet, Charte.IVOIRE if non_lu else Color(Charte.IVOIRE, .78), 700 if non_lu else 500, droite - x_texte, HORIZONTAL_ALIGNMENT_LEFT, true), droite - x_texte, 16)
 		if long_objet:
 			# Objet trop long pour une ligne au plancher : deux lignes, sans points de suspension.
 			objet.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -338,6 +350,27 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 		objet.name = "OfficeJournalTitre" + rang
 		objet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		noms_cliquables(app, card, Rect2(x_texte, ligne2 - 22, droite - x_texte, 30), titre, roundi(objet.get_theme_font_size("font_size") / C.density), C.BODY, avec_info)
+
+## Hauteur (unités) d'une ligne de texte au corps demandé (plancher de 12 px réels compris).
+static func _hauteur_ligne(police: Font, corps: int) -> float:
+	return police.get_height(maxi(C.plancher, C.px(corps))) / C.density
+
+## Vrai si l'objet d'une des cinq premières lettres ne tient pas sur une ligne au plus petit corps (16, plancher 12 px).
+static func _objets_deux_lignes(app: Control, lettres: Array, w: float) -> bool:
+	var reception: Script = load("res://ui/immersive08/reception_canvas.gd")
+	var place := w - 26.0 - 100.0
+	for message: Dictionary in lettres.slice(0, 5):
+		var titre := str(message.get("subject", reception._subject(str(message.get("text", "")))))
+		if C.BODY.get_string_size(place_info(app.model, titre, 16, C.BODY), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(16))).x / C.density > place: return true
+	return false
+
+## Pas vertical minimal (unités) d'une lettre du COURRIER : deux lignes, ou trois si un objet passe sur deux lignes.
+static func pas_lettre(app: Control, w: float) -> float:
+	var reception: Script = load("res://ui/immersive08/reception_canvas.gd")
+	var lettres: Array = []
+	if reception != null and not app.model.is_empty() and app.get("Immersive") != null: lettres = reception.display_order(app)
+	if _objets_deux_lignes(app, lettres, w): return maxf(56.0, ceilf(_hauteur_ligne(C.font(700), 17) + 2.0 * _hauteur_ligne(C.BODY, 16) + 8.0))
+	return maxf(56.0, corps_min() * 2.0 + 14.0)
 
 ## Visage de l'expéditeur : joueur du club qui signe, agent nommé, sinon icône du service dans sa couleur.
 static func _expediteur(card: Panel, app: Control, message: Dictionary, zone: Rect2, teinte: Color, service: String) -> void:

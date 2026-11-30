@@ -41,15 +41,17 @@ static func _fixture(card: Panel, app: Control, w: int = PAGE_WIDTH) -> void:
 	var next: Dictionary = app.model.next if app.model.get("next") is Dictionary else {}
 	if not match_info.is_empty() or next.is_empty():
 		# Direct, semaine exempte, préparation, intersaison : bandeau photo voilé, puis le contenu dessous.
-		var photo := D.photo(card, P.fixture_ground(app.model.meta, "office-hero"), Rect2(0, 0, w, BAND), .53)
+		# Bandeau photo raccourci en petite fenêtre : le contenu dessous (bouton compris) tient dans la carte.
+		var bande := minf(float(BAND), fixture_h - 306.0)
+		var photo := D.photo(card, P.fixture_ground(app.model.meta, "office-hero"), Rect2(0, 0, w, bande), .53)
 		photo.name = "OfficeFixturePhoto"
-		D.rect(card, Rect2(0, 0, w, BAND), Color(Charte.FOND, .74)).name = "OfficeFixtureVeil"
+		D.rect(card, Rect2(0, 0, w, bande), Color(Charte.FOND, .74)).name = "OfficeFixtureVeil"
 		D.rect(card, Rect2(0, 0, 5, fixture_h), Charte.club_trait(_accent(app)))
 		var body := Control.new()
 		body.name = "OfficeFixtureBody"
 		body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(body)
-		D.place(body, Rect2(0, BAND, w, fixture_h - BAND))
+		D.place(body, Rect2(0, bande, w, fixture_h - bande))
 		if not match_info.is_empty(): _live_content(body, app, match_info)
 		else: _sans_prochain(card, body, app)
 		# Le calendrier reste à un clic (la frise « Prochains matchs » n'est plus au Bureau).
@@ -126,7 +128,11 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var date_iso := str(next.get("date", ""))
 	var grande := _date_affiche(date_iso)
 	if grande.is_empty(): grande = "SEMAINE %d" % [int(next.get("week", 0)) + 1]
-	var date := _anton(card, centre, 222 * k, grande, _taille_anton(grande, roundi(104 * k), 56, largeur_centre), encre, largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
+	var taille_date := _taille_anton(grande, roundi(104 * k), 56, largeur_centre)
+	# Majuscule accentuée (AOÛT, DÉC.) : la date baisse jusqu'à ce que l'accent passe sous la ligne « JOURNÉE … ».
+	if RegEx.create_from_string("[ÉÈÊËÛÙÔÎÏÀÂ]").search(grande) != null:
+		while taille_date > 40 and 222 * k - Charte.TITRE_FICHE.get_ascent(maxi(C.plancher, C.px(taille_date))) / C.density < 24 * k + 42 + 48 * k + 3: taille_date -= 2
+	var date := _anton(card, centre, 222 * k, grande, taille_date, encre, largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
 	date.name = "OfficeFixtureDate"
 	date.tooltip_text = P.fixture_date(next, true) + " · " + competition
 	_label_reading(app, card, date, Office.date_reading_target(app, next), "OfficeNextDate", date.tooltip_text)

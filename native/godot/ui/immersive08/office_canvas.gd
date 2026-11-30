@@ -119,14 +119,14 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	x += int(cols[1]) + GAP
 	# Droite : COURRIER puis SAISON (Gabi en petite zone dessous s'il reste sa place, sinon il s'efface le premier).
 	var droite: int = cols[2]
-	var pas_lettre := maxf(60.0, corps_min() * (3.0 if C.density < .6 else 2.0) + 14.0)
+	var pas_l := maxf(60.0, pas_lettre(app, droite))
 	var saison_min := 200.0 if gabi else 164.0
 	var buste_min := 150.0 * (float(app.size.y) / 1080.0) / maxf(.1, C.density * Socle.echelle) + 2.0
 	var saison_gabi := 176.0 + buste_min
 	var lettres_max := 5
-	var avec_gabi := gabi and buste_min <= 270.0 and 78.0 + pas_lettre * lettres_max + GAP + saison_gabi <= hc
-	var lettres := lettres_max if avec_gabi else clampi(int((hc - GAP - saison_min - 78.0) / pas_lettre), 3, lettres_max)
-	var journal_h := 78.0 + pas_lettre * lettres
+	var avec_gabi := gabi and buste_min <= 270.0 and 78.0 + pas_l * lettres_max + GAP + saison_gabi <= hc
+	var lettres := lettres_max if avec_gabi else clampi(int((hc - GAP - saison_min - 78.0) / pas_l), 3, lettres_max)
+	var journal_h := 78.0 + pas_l * lettres
 	_journal(_titree(page, Rect2(x, y, droite, journal_h), "COURRIER", "OfficeJournal"), app, droite, journal_h)
 	var saison := Rect2(x, y + journal_h + GAP, droite, hc - journal_h - GAP)
 	if gabi:
@@ -148,7 +148,7 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 			var bas := _saison(parent, app, large, SAISON_COMPACTE_H, true)
 			C.plancher = avant
 			# Sans la place du buste (petite fenêtre), Gabi s'efface : le bilan prend toute la zone.
-			if not avec_gabi: return parent.size.y / C.density
+			if not avec_gabi or parent.get_meta("sans_gabi", false): return parent.size.y / C.density
 			return bas - haut - 12.0
 		app.coach.installer_bureau(zone, extra)
 	else:
