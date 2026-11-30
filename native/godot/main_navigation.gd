@@ -87,8 +87,13 @@ static func next_day_available(m: Control) -> bool:
 	var daily: Dictionary = m._daily_progression()
 	return daily.has("command") and not bool(daily.get("disabled", false))
 
+## Salle de presse ouverte (plein écran obligatoire) : ni « Continuer » ni « Jour suivant » n'agissent, même appelés
+## directement par le code ; on en sort seulement par son « Continuer » une fois le compte rendu affiché.
+static func press_room_open(m: Control) -> bool:
+	return is_instance_valid(m.contextual_director) and m.contextual_director.active() and m.contextual_director.kind == "press"
+
 static func next_day_action(m: Control) -> void:
-	if m.waiting: return
+	if m.waiting or press_room_open(m): return
 	if not m.next_day_available():
 		m.primary_action()
 		return
@@ -141,6 +146,7 @@ static func primary_text(m: Control) -> String:
 
 static func primary_action(m: Control) -> void:
 	if m.waiting and (m.last_command != "tick" or not m.queued_action.is_empty()): return
+	if press_room_open(m): return
 	# Moteur arrêté (processus tué, mémoire saturée…) : « Continuer » le relance au lieu de rouvrir en boucle
 	# l'écran de l'événement en attente, dont aucune décision ne pourrait être enregistrée.
 	if m.connection_error and m.bridge.child_pid <= 0:

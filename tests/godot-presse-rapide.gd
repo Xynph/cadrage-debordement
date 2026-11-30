@@ -165,6 +165,13 @@ func run() -> void:
 	app._navigate("Réception")
 	await settle(4)
 	if not await open_room(): return finish()
+	# Salle ouverte : « Continuer » et « Jour suivant » appelés directement ne font rien (ni commande, ni sortie).
+	var today := str(app.model.get("meta", {}).get("calendarToday", ""))
+	app.primary_action()
+	app.next_day_action()
+	await settle(4)
+	await wait_idle()
+	check(view() != null and str(app.model.get("meta", {}).get("calendarToday", "")) == today and press().get("conference", {}).get("available", false), "Salle ouverte : Continuer et Jour suivant refusent d'eux-mêmes")
 	await capture("presse-apres-ordinaire")
 	# Dilemmes : les cinq tons n'ont pas les mêmes conséquences, et aucun n'est meilleur sur tous les axes.
 	var shown_q: Dictionary = questions[view().question_index]
@@ -196,6 +203,14 @@ func run() -> void:
 	check(not outcome.get("delegated", false), "Conférence tenue par le manager")
 	check(outcome.get("context", {}) == press().get("context", {}), "Compte rendu de cette conférence")
 	check(view() != null and node("PressReturn") != null, "Bilan affiché, « Continuer » proposé")
+	# Compte rendu affiché, plus rien d'obligatoire : le bouton principal et « Jour suivant », appelés directement,
+	# n'avancent toujours pas tant que la salle n'est pas refermée par son « Continuer ».
+	var bilan_day := str(app.model.get("meta", {}).get("calendarToday", ""))
+	app.primary_action()
+	app.next_day_action()
+	await settle(4)
+	await wait_idle()
+	check(view() != null and str(app.model.get("meta", {}).get("calendarToday", "")) == bilan_day, "Compte rendu : Continuer et Jour suivant refusent d'eux-mêmes")
 	await capture("presse-apres-en-personne")
 	await click("PressReturn")
 	await settle(8)

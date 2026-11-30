@@ -153,8 +153,10 @@ function factory(){
  const pendingInvitation=s=>s?.pressInvitations?.entries.find(i=>invitationStatus(s,i)==='pending');
  const heldThisSeason=s=>(s.pressConference?.history||[]).some(h=>h.season===s.season&&h.club===s.club);
  const playedThisSeason=s=>(Array.isArray(s.history)?s.history:[]).some(m=>(m.season??s.season)===s.season&&Array.isArray(m.pair)&&m.pair.includes(s.club));
- // Recrue arrivée cette semaine dans l'effectif (signature ou prêt ; pas une promotion du centre de formation).
- const freshSigning=s=>(s.clubs?.[s.club]?.players||[]).some(p=>p.joinedSeason===s.season&&p.joinedRound===s.round&&!p.academy&&p.trainingOrigin?.clubId!==ownId(s));
+ // Recrue marquante arrivée cette semaine dans l'effectif (signature ou prêt, pas une promotion du centre de formation) :
+ // un des dix meilleurs joueurs du groupe.
+ const freshSigning=s=>{const players=s.clubs?.[s.club]?.players||[],top=[...players].sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,10);
+  return top.some(p=>p.joinedSeason===s.season&&p.joinedRound===s.round&&!p.academy&&p.trainingOrigin?.clubId!==ownId(s));};
  // Rumeur de départ : le vendredi, dès la 5e semaine, un des 8 meilleurs joueurs en fin de contrat (comme la rumeur du
  // courrier du club) ; une seule conférence de ce type par saison.
  function rumour(s){
@@ -165,26 +167,42 @@ function factory(){
  }
  // Conférence obligatoire « de temps en temps » (décision de Léo, 30/11/2026) : elle arrive par un courrier et arrête
  // « Continuer » jusqu'aux réponses, sans délégation. Pour ne pas en avoir à chaque match, seuls l'arrivée (ou la
- // rentrée), le derby, la phase finale et le bilan de saison sont toujours convoqués ; une autre affiche, un après-match
- // marquant, une recrue ou une rumeur ne le sont que si aucune conférence n'a été convoquée depuis PRESS_GAP semaines.
- const PRESS_GAP=3;
+ // rentrée), le derby, la phase finale et le bilan de saison sont toujours convoqués ; une conférence ordinaire (autre
+ // affiche, après-match marquant, recrue marquante, rumeur) exige un vrai événement, un écart irrégulier de 3 à 5
+ // semaines depuis la précédente (déterministe : club, saison, rang de la conférence dans la saison) et n'est jamais
+ // placée la semaine qui précède un derby, une phase finale ou la fin de saison (bilan).
+ const PRESS_GAP_MIN=3,PRESS_GAP_MAX=5;
+ const hash32=t=>{let h=2166136261;for(const ch of String(t)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+ const seasonEntries=s=>(s.pressInvitations?.entries||[]).filter(e=>e.context.season===s.season&&e.context.club===s.club);
  function lastPressWeek(s){
   let last=-Infinity;
-  for(const e of s.pressInvitations?.entries||[])if(e.context.season===s.season&&e.context.club===s.club)last=Math.max(last,e.context.week);
+  for(const e of seasonEntries(s))last=Math.max(last,e.context.week);
   for(const h of s.pressConference?.history||[])if(h.season===s.season&&h.club===s.club)last=Math.max(last,h.week);
   return last;
  }
- const spaced=s=>weekOf(s)-lastPressWeek(s)>=PRESS_GAP;
- // Après-match marquant : affiche (derby, coupe d'Europe, gros adversaire, phase finale), écart d'au moins 15 points,
- // série d'au moins 3 résultats identiques ou climat de crise.
+ const gapOf=s=>PRESS_GAP_MIN+hash32(ownId(s)+':'+s.season+':'+seasonEntries(s).length)%(PRESS_GAP_MAX-PRESS_GAP_MIN+1);
+ const spaced=s=>weekOf(s)-lastPressWeek(s)>=gapOf(s);
+ // Semaine qui précède un grand moment toujours convoqué : derby ou phase finale la semaine suivante, ou plus aucun
+ // match du club après la semaine suivante (le bilan de saison approche).
+ function beforeMajor(s){
+  if(!world(s))return false;
+  const own=ownId(s),w=weekOf(s);
+  const mine=(s.worldMode?.fixtures||[]).filter(f=>(f.season===undefined||f.season===s.season)&&([own,s.club].includes(f.homeId)||[own,s.club].includes(f.awayId)));
+  if(!mine.some(f=>f.week>w+1))return true;
+  return mine.filter(f=>f.week===w+1).some(f=>!['league','pool'].includes(f.phase)||derbyAgainst(s,opponentOf(s,f)));
+ }
+ const ordinaryAllowed=s=>spaced(s)&&!beforeMajor(s);
+ // Après-match marquant : affiche (derby, coupe d'Europe, gros adversaire, phase finale), écart d'au moins 20 points,
+ // série de 4 victoires ou de 3 défaites, ou climat de crise.
  function notableResult(s){
   const r=liveResult(s);if(!r)return false;
-  if(affiche(s)||Math.abs(r.for-r.against)>=15||Math.abs(streak(s))>=3)return true;
+  const run=streak(s);
+  if(affiche(s)||Math.abs(r.for-r.against)>=20||run>=4||run<=-3)return true;
   return (s.trust??50)<35||(s.pressRelations?.boardPressure??0)>=75;
  }
  function invitationKind(s,previous,current,created){
   if(s.phase==='ended')return 'season_review';
-  if(slotOf(current))return world(s)&&weekFixture(s)&&notableResult(s)&&spaced(s)?'postmatch':null;
+  if(slotOf(current))return world(s)&&weekFixture(s)&&notableResult(s)&&ordinaryAllowed(s)?'postmatch':null;
   if(previous&&previous.club!==current.club&&!created)return 'arrival';
   if(!world(s))return created?'arrival':'weekly';
   const f=weekFixture(s);
@@ -192,8 +210,10 @@ function factory(){
   if(f&&!playedThisSeason(s)&&!heldThisSeason(s))return 'arrival';
   if(!heldThisSeason(s))return null;
   const a=affiche(s);
-  if(a){const d=daysToFixture(s,f);return d>=0&&d<=2&&(['finale','derby'].includes(a.kind)||spaced(s))?(a.kind==='finale'?'knockout':'prematch'):null;}
-  if(!spaced(s))return null;
+  // Derby : toujours convoqué. Phase finale : toujours, sauf une conférence déjà tenue la semaine précédente (deux tours
+  // de suite ne donnent pas deux conférences d'affilée).
+  if(a){const d=daysToFixture(s,f),always=a.kind==='derby'||a.kind==='finale'&&weekOf(s)-lastPressWeek(s)>=2;return d>=0&&d<=2&&(always||a.kind!=='finale'&&ordinaryAllowed(s))?(a.kind==='finale'?'knockout':'prematch'):null;}
+  if(!ordinaryAllowed(s))return null;
   if(freshSigning(s))return 'recrue';
   if(rumour(s))return 'rumeur';
   return null;
