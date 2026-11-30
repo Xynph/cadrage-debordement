@@ -13,7 +13,7 @@ const Availability = preload("res://ui/international_availability.gd")
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const MOIS_LONGS := ["JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"]
 ## Colonnes de la liste : clé de tri, titre, poids de largeur.
-const COLONNES := [["rang", "N°", .7], ["nation", "SÉLECTION", 3.0], ["competition", "COMPÉTITION", 3.4], ["fenetre", "FENÊTRE", 1.9], ["retour", "RETOUR DES JOUEURS", 2.6], ["match", "PROCHAIN MATCH", 3.8], ["joueurs", "MES JOUEURS", 2.2]]
+const COLONNES := [["rang", "N°", .75], ["nation", "SÉLECTION", 2.8], ["competition", "COMPÉTITION", 2.9], ["fenetre", "FENÊTRE", 1.65], ["retour", "RETOUR", 1.25], ["match", "PROCHAIN MATCH", 3.7], ["joueurs", "JOUEURS", 1.5]]
 
 static func _iv() -> GDScript: return load("res://ui/international_view.gd")
 
@@ -234,7 +234,7 @@ static func pastilles_onglets(onglets: TabContainer, sections: Array, titres: Ar
 		var b := Button.new()
 		b.name = "InternationalTab_" + str(sections[i])
 		b.text = str(titres[i])
-		b.custom_minimum_size.y = maxi(24, C.px(42))
+		b.custom_minimum_size.y = maxi(25, C.px(C.reach(42)))
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", C.BOLD)
 		b.add_theme_font_size_override("font_size", maxi(14, C.px(24)))
@@ -280,7 +280,7 @@ static func apercu(app: Control, international: Dictionary, names: Dictionary, m
 		page.add_child(liste)
 	else:
 		gauche.add_child(calendrier)
-		C.fill(liste, true, 1.15)
+		C.fill(liste, true, 1.7)
 		corps.add_child(liste)
 	return defilant
 
@@ -451,7 +451,7 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 	tete.add_child(_pastille("Aujourd'hui · %s" % _jour_mois(today), Charte.DORE, "flag", 18))
 	var gauche := C.px(300)
 	var haut_axe := C.px(30)
-	var hauteur := maxi(24, C.px(36))
+	var hauteur := maxi(25, C.px(C.reach(36)))
 	var largeur_pistes: Array[Control] = []
 	var axe := C.h(0)
 	col.add_child(axe)
@@ -493,7 +493,7 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 		etiquette.icon = C.icon_texture("trophy", b.couleur)
 		etiquette.add_theme_constant_override("icon_max_width", C.px(20))
 		etiquette.add_theme_font_override("font", C.BOLD)
-		etiquette.add_theme_font_size_override("font_size", maxi(14, C.px(20)))
+		etiquette.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: etiquette.add_theme_color_override(etat, b.couleur)
 		etiquette.custom_minimum_size = Vector2(gauche, hauteur)
 		etiquette.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -552,11 +552,11 @@ static func _pressentis(app: Control, donnees: Dictionary) -> Control:
 	var ref_mois: String = str(liste[0].get("from", today)) if liste[0] is Dictionary else today
 	var mois: String = MOIS_LONGS[clampi(ref_mois.substr(5, 2).to_int() - 1, 0, 11)] if ref_mois.length() >= 7 else ""
 	col.add_child(_titre("PRESSENTIS POUR " + mois if not mois.is_empty() else "PRESSENTIS"))
-	var chances := {"probable": ["Probable", Charte.CONDITION, "check"], "possible": ["Possible", PastillesClub.ORANGE, "hourglass"], "peu_probable": ["Peu probable", Charte.IVOIRE_2, "clock"]}
+	var chances := {"probable": ["▲ Probable", Charte.CONDITION, ""], "possible": ["Possible", PastillesClub.ORANGE, "hourglass"], "peu_probable": ["Peu probable", Charte.IVOIRE_2, "clock"]}
 	for p: Variant in liste:
 		if not p is Dictionary: continue
 		var rang := C.h(12)
-		rang.custom_minimum_size.y = maxi(24, C.px(52))
+		rang.custom_minimum_size.y = maxi(25, C.px(C.reach(52)))
 		col.add_child(rang)
 		rang.add_child(_portrait(squad, str(p.get("playerId", "")), str(p.get("name", "")), 40))
 		var identite := C.v(0)
@@ -594,7 +594,7 @@ static func _calendrier(app: Control, donnees: Dictionary, nombre: int) -> Contr
 		var f: Dictionary = entree.fixture
 		var ligne := C.h(12)
 		ligne.name = "InternationalUpcoming_%d" % index
-		ligne.custom_minimum_size.y = maxi(24, C.px(46))
+		ligne.custom_minimum_size.y = maxi(25, C.px(C.reach(46)))
 		parent.add_child(ligne)
 		var heure := _heure(f)
 		var quand := _jj_mm(str(f.get("date", ""))) + (" · " + heure if not heure.is_empty() else "")
@@ -685,12 +685,14 @@ static func _remplir(app: Control, col: VBoxContainer, donnees: Dictionary, defi
 	for f: Dictionary in donnees.familles: defs.append(["c:" + str(f.cle), str(f.titre), int(f.n), "trophy", iv.couleur_competition(str(f.cle) + " " + str(f.titre))])
 	defs.append(["avenir", "À venir", compte_avenir, "hourglass", PastillesClub.ORANGE])
 	defs.append(["terminee", "Terminée", compte_fin, "check", Charte.IVOIRE_2])
+	if str(etat.filtre) != "all" and not defs.any(func(d: Array): return str(d[0]) == str(etat.filtre) and int(d[2]) > 0): etat.filtre = "all"
 	for d: Array in defs:
+		if int(d[2]) == 0 and str(d[0]) != "all": continue
 		var actif: bool = str(etat.filtre) == d[0]
 		var b := Button.new()
 		b.name = "SelectionsFiltre_" + str(d[0]).validate_node_name()
 		b.text = "%s  %d" % [d[1], d[2]]
-		b.custom_minimum_size.y = maxi(24, C.px(36))
+		b.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", C.BOLD)
 		b.add_theme_font_size_override("font_size", maxi(14, C.px(20)))
@@ -715,7 +717,7 @@ static func _remplir(app: Control, col: VBoxContainer, donnees: Dictionary, defi
 		for r: Variant in classement:
 			if r is Dictionary and str(r.get("nation", "")) == str(app.model.get("international", {}).get("nation", "—")): mien = " · n°%d" % int(r.get("rank", 0))
 		var lien: Button = load("res://ui/selections_visuel.gd")._pilule("Classement mondial" + mien, Charte.MORAL, func(): _fenetre_classement(app, classement), "SelectionsClassementMondial", "globe", 20)
-		lien.custom_minimum_size.y = maxi(24, C.px(36))
+		lien.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
 		filtres.add_child(lien)
 	# En-têtes triables.
 	var entete := PanelContainer.new()
@@ -733,7 +735,7 @@ static func _remplir(app: Control, col: VBoxContainer, donnees: Dictionary, defi
 		var actif: bool = str(etat.tri) == c[0]
 		b.text = str(c[1]) + (" ▲" if etat.asc else " ▼") if actif else str(c[1])
 		b.clip_text = true
-		b.custom_minimum_size = Vector2(0, maxi(24, C.px(30)))
+		b.custom_minimum_size = Vector2(0, maxi(25, C.px(C.reach(30))))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.size_flags_stretch_ratio = c[2]
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -791,7 +793,7 @@ static func _ligne(app: Control, l: Dictionary, index: int, donnees: Dictionary)
 	var iv := _iv()
 	var bouton := Button.new()
 	bouton.name = "SelectionLigne_" + str(l.id).validate_node_name()
-	bouton.custom_minimum_size.y = maxi(24, C.px(46))
+	bouton.custom_minimum_size.y = maxi(25, C.px(C.reach(46)))
 	bouton.accessibility_name = "Consulter la sélection · " + str(l.name)
 	bouton.tooltip_text = bouton.accessibility_name
 	bouton.pressed.connect(func(): app.navigation_controller.open_entity({"kind": "nation", "id": str(l.id)}))
@@ -811,22 +813,22 @@ static func _ligne(app: Control, l: Dictionary, index: int, donnees: Dictionary)
 			"rang":
 				cellule.add_child(_texte_ligne(str(l.rank) if int(l.rank) > 0 else "—", Charte.IVOIRE_2, 22))
 			"nation":
-				cellule.add_child(_drapeau(app, l.id, 34))
-				var nom_sel := _texte_ligne(str(l.name), Charte.IVOIRE, 24)
+				cellule.add_child(_drapeau(app, l.id, 32))
+				var nom_sel := _texte_ligne(str(l.name), Charte.IVOIRE, 25)
 				nom_sel.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 				C.fill(nom_sel)
 				cellule.add_child(nom_sel)
 			"competition":
 				if str(l.competition).is_empty(): cellule.add_child(_texte_ligne("—", Charte.IVOIRE_2))
-				else: cellule.add_child(_pastille(str(l.competition), iv.couleur_competition(str(l.cle) + " " + str(l.competition)), "trophy", 16))
+				else: cellule.add_child(_pastille(_sans_annee(str(l.competition)), iv.couleur_competition(str(l.cle) + " " + str(l.competition)), "", 18))
 			"fenetre":
 				match str(l.etat):
-					"avenir": cellule.add_child(_pastille("À venir", PastillesClub.ORANGE, "hourglass", 16))
-					"encours": cellule.add_child(_pastille("En cours", Charte.CONDITION, "clock", 16))
-					"terminee": cellule.add_child(_pastille("Terminée", Charte.IVOIRE_2, "check", 16))
+					"avenir": cellule.add_child(_pastille("À venir", PastillesClub.ORANGE, "hourglass", 17))
+					"encours": cellule.add_child(_pastille("En cours", Charte.CONDITION, "clock", 17))
+					"terminee": cellule.add_child(_pastille("Terminée", Charte.IVOIRE_2, "check", 17))
 					_: cellule.add_child(_texte_ligne("—", Charte.IVOIRE_2))
 			"retour":
-				cellule.add_child(_texte_ligne(_jour_mois(str(l.retour)) if not str(l.retour).is_empty() else "—", Charte.IVOIRE if not str(l.retour).is_empty() else Charte.IVOIRE_2))
+				cellule.add_child(_texte_ligne(_jour_mois(str(l.retour)) if not str(l.retour).is_empty() else "—", Charte.IVOIRE if not str(l.retour).is_empty() else Charte.IVOIRE_2, 21))
 			"match":
 				if l.prochain.is_empty(): cellule.add_child(_texte_ligne("—", Charte.IVOIRE_2))
 				else:
@@ -835,15 +837,15 @@ static func _ligne(app: Control, l: Dictionary, index: int, donnees: Dictionary)
 					var heure := _heure(f)
 					cellule.add_child(_texte_ligne(_jj_mm(str(f.get("date", ""))) + (" · " + heure if not heure.is_empty() else ""), Charte.IVOIRE, 20))
 					if not adversaire.is_empty():
-						cellule.add_child(_drapeau(app, adversaire, 26))
+						cellule.add_child(_drapeau(app, adversaire, 28))
 						cellule.add_child(_texte_ligne(str(donnees.names.get(adversaire, adversaire)), Charte.IVOIRE, 20))
 			"joueurs":
 				if l.joueurs.is_empty(): cellule.add_child(_texte_ligne("—", Charte.IVOIRE_2))
 				else:
-					for i in mini(3, l.joueurs.size()):
+					for i in mini(1, l.joueurs.size()):
 						var p: Dictionary = l.joueurs[i]
 						cellule.add_child(_portrait(squad, str(p.get("id", "")), str(p.get("name", "")), 30))
-					cellule.add_child(_pastille("%d convoqué%s" % [l.joueurs.size(), "" if l.joueurs.size() < 2 else "s"], Charte.REPOS, "people", 16))
+					cellule.add_child(_pastille("%d" % l.joueurs.size(), Charte.REPOS, "people", 15))
 	return bouton
 
 static func _fenetre_classement(app: Control, classement: Array) -> void:
@@ -859,7 +861,7 @@ static func _fenetre_classement(app: Control, classement: Array) -> void:
 		for r: Variant in classement:
 			if not r is Dictionary: continue
 			var ligne := C.h(12)
-			ligne.custom_minimum_size.y = maxi(24, C.px(40))
+			ligne.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
 			lignes.add_child(ligne)
 			var rang := C.label(str(int(r.get("rank", 0))), 22, Charte.IVOIRE_2, true, 700)
 			rang.custom_minimum_size.x = C.px(52)

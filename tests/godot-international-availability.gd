@@ -205,6 +205,14 @@ func run() -> void:
 		"returned":[{"id":second.id,"name":second.name,"pos":second.pos,"nation":"FRA","nationName":"France","competitionName":"Rassemblement de recette","from":"2027-01-20","through":"2027-01-29","returnDate":"2027-01-30"}],
 		"windows":[{"competitionId":"six-nations-2027","competitionName":"Tournoi des Six Nations 2027","from":"2027-02-20","through":"2027-03-01","nations":[{"id":"FRA","name":"France"}]}]
 	}
+	# Pressentis cohérents avec la date forcée du 31/01/2027 (le moteur les a calculés à la date réelle de la carrière).
+	var pressentis: Array = []
+	for index in mini(3, own.size() - 2):
+		var autre: Dictionary = own[index + 2]
+		pressentis.append({"playerId":autre.id,"name":autre.name,"pos":autre.pos,"age":autre.get("age", 25),"nation":"FRA","nationName":"France",
+			"competitionId":"six-nations-2027","competition":"Tournoi des Six Nations 2027","from":"2027-02-20","through":"2027-03-01",
+			"chance":["probable", "possible", "peu_probable"][index],"absenceWeeks":[1,2],"returnFrom":"2027-02-27","returnThrough":"2027-03-08"})
+	app.model.international.pressentis = pressentis
 	app._navigate("Sélections")
 	await settle()
 	var coverage := app.find_child("InternationalPositionCoverage", true, false) as Control

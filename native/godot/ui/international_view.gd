@@ -14,7 +14,7 @@ const FIXTURES_PER_PAGE := 10
 
 ## Mise en page de la vue d'ensemble : "A" = cartes, puis [groupe + frise | calendrier], puis la liste des 24 sélections
 ## en pleine largeur dessous (la page défile) ; "B" = cartes, puis [groupe + frise + calendrier | liste défilante dans sa colonne].
-const MISE_EN_PAGE := "A"
+const MISE_EN_PAGE := "B"
 
 ## Couleur franche de chaque compétition internationale (jamais de doré), lisible aussi par les pages Offres et
 ## Disponibilités : `International.couleur_competition(titre_ou_id)`. Clés cherchées dans le titre ou l'identifiant
@@ -97,7 +97,9 @@ static func _projected_reading(app: Control, content: Control, target: Dictionar
 	var link := Button.new()
 	link.name = control_name
 	link.set_meta("immersive_style_applied", true)
+	var cible := float(maxi(25, C.px(C.reach(30))))
 	link.custom_minimum_size = content.get_combined_minimum_size()
+	link.custom_minimum_size.y = maxf(link.custom_minimum_size.y, cible)
 	link.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if content is Label: link.add_theme_font_size_override("font_size", content.get_theme_font_size("font_size"))
 	link.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
@@ -111,7 +113,7 @@ static func _projected_reading(app: Control, content: Control, target: Dictionar
 	link.add_child(content)
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	content.minimum_size_changed.connect(func():
-		if is_instance_valid(link): link.custom_minimum_size.y = content.get_combined_minimum_size().y)
+		if is_instance_valid(link): link.custom_minimum_size.y = maxf(content.get_combined_minimum_size().y, cible))
 	return link
 
 static func _nation_details(app: Control, team: Dictionary) -> Control:

@@ -103,6 +103,7 @@ static func _pilule(texte: String, couleur: Color, action: Callable, id: String,
 	if not icone.is_empty():
 		b.icon = C.icon_texture(icone, couleur.lerp(Charte.IVOIRE, .25))
 		b.add_theme_constant_override("icon_max_width", C.px(18))
+	b.custom_minimum_size = Vector2(25, maxi(25, C.px(C.reach(34))))
 	b.pressed.connect(action)
 	return b
 
@@ -276,7 +277,7 @@ static func _tuile_bouton(valeur: String, legende: String, couleur: Color, actio
 	var b := Button.new()
 	b.name = id
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.custom_minimum_size = Vector2(C.px(210), maxi(24, C.px(88)))
+	b.custom_minimum_size = Vector2(C.px(210), maxi(25, C.px(C.reach(88))))
 	var normal := _boite(Charte.PANNEAU_2.lerp(couleur, .14), Color.TRANSPARENT, Charte.RAYON_CARTE, 12)
 	var survol := _boite(Charte.PANNEAU_2.lerp(couleur, .28), Color.TRANSPARENT, Charte.RAYON_CARTE, 12)
 	b.add_theme_stylebox_override("normal", normal)
@@ -300,7 +301,7 @@ static func _filtre_pastille(app: Control, etat: Dictionary, ns: String, cle: St
 		etat.filtre = cle
 		app._render(false)
 	var b := _pilule("%s  %d" % [texte, n], couleur, agir, "Filtre_%s_%s" % [ns, cle.validate_node_name()], icone, 19)
-	b.custom_minimum_size.y = maxi(24, C.px(36))
+	b.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
 	if str(etat.filtre) == cle:
 		var s: StyleBoxFlat = (b.get_theme_stylebox("normal") as StyleBoxFlat).duplicate()
 		s.bg_color = Charte.PANNEAU_3.lerp(couleur, .45)
@@ -348,7 +349,7 @@ static func _entetes(app: Control, etat: Dictionary, colonnes: Array) -> PanelCo
 		b.flat = true
 		b.clip_text = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size.y = maxi(24, C.px(30))
+		b.custom_minimum_size.y = maxi(25, C.px(C.reach(30)))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", C.BOLD)
@@ -428,7 +429,7 @@ static func _nom_nation(app: Control, nation_id: String, nom: String, id: String
 	b.flat = true
 	b.clip_text = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size.y = maxi(24, C.px(36))
+	b.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -530,7 +531,7 @@ static func _prochain_match(international: Dictionary, nation: String, today: St
 			if f.get("homeId") != nation and f.get("awayId") != nation: continue
 			var d := str(f.get("date", "")).substr(0, 10)
 			if d < today or f.get("result") is Dictionary: continue
-			if m.is_empty() or d < str(m.date): m = {"date": d, "adv": str(f.get("awayId", "")) if f.get("homeId") == nation else str(f.get("homeId", ""))}
+			if m.is_empty() or d < str(m.date): m = {"date": d, "heure": str(f.get("kickoffLocal", "")) if f.get("kickoffLocal") is String else "", "adv": str(f.get("awayId", "")) if f.get("homeId") == nation else str(f.get("homeId", ""))}
 	return m
 
 static func _rang(international: Dictionary, nation: String) -> int:
@@ -561,7 +562,7 @@ static func _fourchette(a: Variant, b: Variant, suffixe: String) -> String:
 ## Jauge de réputation : capsule à la hauteur demandée, trait crème à celle du manager (sans chiffre).
 static func _jauge(requise: float, mienne: float, tip: String) -> Control:
 	var j := Control.new()
-	j.custom_minimum_size = Vector2(C.px(60), maxi(24, C.px(26)))
+	j.custom_minimum_size = Vector2(C.px(60), maxi(25, C.px(C.reach(26))))
 	j.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	j.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	j.tooltip_text = tip
@@ -654,7 +655,7 @@ static func offres(app: Control, international: Dictionary, role: String) -> Con
 	if a_salaire: colonnes.append({"t": "SALAIRE", "k": "salaire", "r": 1.3})
 	if a_contrat: colonnes.append({"t": "CONTRAT", "k": "contrat", "r": 1.0})
 	if a_chance: colonnes.append({"t": "CHANCES", "k": "chance", "r": 1.4})
-	if a_match: colonnes.append({"t": "PROCHAIN MATCH", "k": "match", "r": 1.4})
+	if a_match: colonnes.append({"t": "PROCHAIN MATCH", "k": "match", "r": 2.7})
 	colonnes.append({"t": "", "k": "", "r": 1.6})
 	var ratios: Array = colonnes.map(func(c): return float(c.r))
 	var liste := C.v(0)
@@ -732,16 +733,19 @@ static func _ligne_offre(app: Control, l: Dictionary, ratios: Array, colonnes: A
 				else:
 					var adv: Control = _drapeau(app, str(l.proch.adv), 30)
 					adv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-					var jour := _txt(_date(l.proch.date), 19, Charte.IVOIRE, 700)
-					jour.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+					var jj := str(l.proch.date).split("-")
+					var jour := C.label(("%s/%s" % [jj[2], jj[1]] if jj.size() == 3 else "—") + (" · " + str(l.proch.heure) if not str(l.proch.heure).is_empty() else ""), 19, Charte.IVOIRE, true, 700)
+					jour.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 					c.add_child(jour)
+					adv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 					c.add_child(adv)
+					c.add_child(_txt(str(_iv().team_by_id(app.model, str(l.proch.adv)).get("name", l.proch.adv)), 19, Charte.IVOIRE, 700))
 			"":
 				if statut == "en_place": c.add_child(_txt("—", 20, Charte.IVOIRE_3))
 				else:
 					var libelle: String = STATUT_ACTION.get(statut, "Prendre le poste")
 					var b := _pilule(libelle, Charte.IVOIRE, _fenetre_offre.bind(app, job, role, comp, couleur_comp), "OffrePays_" + nation.validate_node_name(), "arrow", 18)
-					b.custom_minimum_size.y = maxi(24, C.px(36))
+					b.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
 					b.accessibility_name = "Poste de sélectionneur · " + str(l.nom)
 					b.tooltip_text = b.accessibility_name
 					_centre(c, b)
@@ -768,7 +772,7 @@ static func _fenetre_offre(app: Control, job: Dictionary, role: String, comp: Di
 
 # ---------------------------------------------------------------- Disponibilités
 
-const CHANCES := {"probable": "Probable", "possible": "Possible", "peu_probable": "Peu probable"}
+const CHANCES := {"probable": "▲ Probable", "possible": "Possible", "peu_probable": "Peu probable"}
 
 ## Durée d'absence calculée depuis les dates.
 static func _duree(de: Variant, jusqua: Variant) -> int:
@@ -858,7 +862,7 @@ static func _ligne_joueur(app: Control, l: Dictionary, ratios: Array, colonnes: 
 				nom.flat = true
 				nom.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				nom.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-				nom.custom_minimum_size.y = maxi(24, C.px(30))
+				nom.custom_minimum_size.y = maxi(25, C.px(C.reach(30)))
 				nom.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 				nom.add_theme_font_override("font", C.EXTRA_BOLD)
 				nom.add_theme_font_size_override("font_size", maxi(13, C.px(24)))
@@ -876,10 +880,10 @@ static func _ligne_joueur(app: Control, l: Dictionary, ratios: Array, colonnes: 
 				else: _centre(c, _puce(str(l.comp_nom), couleur_comp, "trophy", 17))
 			"CONVOCATION":
 				match str(l.genre):
-					"convoque": _centre(c, _puce("Confirmé", Charte.CONDITION, "check", 17))
+					"convoque": _centre(c, _puce("Confirmé", Charte.REPOS, "check", 17))
 					"pressenti":
 						var coul := Charte.CONDITION if l.chance == "probable" else (Charte.INTENSIF if l.chance == "possible" else Charte.IVOIRE_2)
-						_centre(c, _puce(CHANCES.get(l.chance, "—"), coul, "check" if l.chance == "probable" else ("hourglass" if l.chance == "possible" else "lock"), 17))
+						_centre(c, _puce(CHANCES.get(l.chance, "—"), coul, "" if l.chance == "probable" else ("hourglass" if l.chance == "possible" else "lock"), 17))
 					_: c.add_child(_txt("—", 20, Charte.IVOIRE_3))
 			"ABSENCE": c.add_child(_txt(("absent " + str(l.abs)) if str(l.abs) != "—" else "—", 20, Charte.IVOIRE, 800))
 			"RETOUR":
@@ -994,7 +998,8 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 	var j1 := maxf(j0 + 1.0, _jours(fin))
 	var toile := Control.new()
 	toile.name = "DispoFriseToile"
-	var rangee := C.px(80)
+	var hmin := maxi(25, C.px(C.reach(30)))
+	var rangee := maxi(C.px(80), 2 * hmin + C.px(22))
 	var haut_axe := C.px(40)
 	var gauche := C.px(340)
 	toile.custom_minimum_size.y = haut_axe + rangee * maxi(1, windows.size())
@@ -1005,14 +1010,18 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 		var couleur := _couleur_comp(str(w.competitionId), str(w.competitionName))
 		var id := (str(w.competitionId) + str(w.from)).validate_node_name()
 		# Colonne de gauche : compétition et dates, cliquable (petite fenêtre).
-		var titre := C.v(0)
+		var titre := Control.new()
 		titre.name = "DispoFriseTitre_" + id
 		toile.add_child(titre)
+		var contenu := C.v(0)
+		contenu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		titre.add_child(contenu)
+		contenu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var l1 := C.h(6)
-		titre.add_child(l1)
+		contenu.add_child(l1)
 		l1.add_child(C.icon("trophy", 20, couleur))
 		l1.add_child(C.label(str(w.competitionName), 20, couleur.lerp(Charte.IVOIRE, .2), true, 800))
-		titre.add_child(C.label("%s → %s" % [_date(w.from), _date(w.through)], 18, Charte.IVOIRE_2, true, 700))
+		contenu.add_child(C.label("%s → %s" % [_date(w.from), _date(w.through)], 18, Charte.IVOIRE_2, true, 700))
 		_cliquable(titre, _fenetre_window.bind(app, w, couleur), titre.name + "Lien", str(w.competitionName))
 		# Bande datée sur la frise.
 		var bande := PanelContainer.new()
@@ -1030,7 +1039,7 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 			var d := Button.new()
 			d.name = "DispoDrapeau_" + str(n.id).validate_node_name()
 			d.flat = true
-			d.custom_minimum_size = Vector2(C.px(42), C.px(30))
+			d.custom_minimum_size = Vector2(maxi(25, C.px(42)), hmin)
 			d.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			d.tooltip_text = str(n.name)
 			d.accessibility_name = "Consulter la sélection · " + str(n.name)
@@ -1053,10 +1062,10 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 			var a := clampf((_jours(str(e.w.from)) - j0) / (j1 - j0), 0, 1) * zone
 			var b := clampf((_jours(str(e.w.through)) - j0 + 1) / (j1 - j0), 0, 1) * zone
 			e.bande.position = Vector2(gauche + a, y + C.px(12))
-			e.bande.size = Vector2(maxf(b - a, C.px(12)), C.px(20))
+			e.bande.size = Vector2(maxf(b - a, hmin), hmin)
 			var largeur_d: float = e.drapeaux.get_combined_minimum_size().x
-			e.drapeaux.position = Vector2(gauche + clampf(a, 0, maxf(0, zone - largeur_d)), y + C.px(40))
-			e.drapeaux.size = Vector2(largeur_d, C.px(30))
+			e.drapeaux.position = Vector2(gauche + clampf(a, 0, maxf(0, zone - largeur_d)), y + C.px(12) + hmin + C.px(6))
+			e.drapeaux.size = Vector2(largeur_d, hmin)
 		toile.queue_redraw()
 	toile.resized.connect(placer)
 	toile.draw.connect(func():

@@ -144,3 +144,13 @@ test('déterminisme : même graine, mêmes valeurs ; fonctions pures sans Math.r
   const board = seed => selections.jobBoard({ teams: a.teams, rankings: a.rankings, seed, date: '2027-01-10', reputation: 60 });
   assert.deepEqual(board(5), board(5));
 });
+
+test('pressentis : jamais dans une fenêtre passée ni commencée, à toute date de la saison', () => {
+  for (const date of ['2026-09-26', '2026-10-31', '2026-11-20', '2027-01-10', '2027-01-31', '2027-03-05', '2027-06-20']) {
+    const { model } = harness({ date });
+    for (const row of model.international.pressentis) {
+      assert.ok(row.from > date, `${date} : pressenti pour ${row.competition} dont la fenêtre commence le ${row.from}`);
+      assert.ok(row.through >= row.from && row.returnFrom > row.from, `${date} : retour après le départ`);
+    }
+  }
+});

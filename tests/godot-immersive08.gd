@@ -1104,6 +1104,15 @@ func rich_720_subpages() -> void:
 		check(playbook!=null and playbook.is_visible_in_tree(),"Plan de jeu riche en 720p · onglet %d" % tab)
 		rich_720_readable(playbook,"Plan de jeu · onglet %d" % tab)
 	app.management_ui.playbook_tab = 0
+	# Sélections (30/11/2026, accord de Léo via le directeur, 30/11) : mêmes fonctions, même seuil de 24 px.
+	for section: String in ["callups", "offers", "availability"]:
+		app.management_ui.international_section = section
+		app._navigate("Sélections")
+		await settle()
+		var selections := app.find_child("InternationalSelections",true,false) as Control
+		check(selections!=null and selections.is_visible_in_tree(),"Sélections riche en 720p · %s" % section)
+		rich_720_readable(selections,"Sélections · %s" % section)
+	app.management_ui.international_section = "callups"
 
 func navigation_flow() -> void:
 	app._navigate("Bureau")
