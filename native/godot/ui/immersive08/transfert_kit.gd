@@ -48,8 +48,6 @@ const MOT_STATUT := {"a_traiter": "À traiter", "en_attente": "En attente", "res
 const COULEUR_ESTIMATION := {"bon": Pieces.VERT, "incertain": Pieces.ORANGE, "mal": Charte.PERTE}
 const MOT_ESTIMATION := {"bon": "Bien placé", "incertain": "Incertain", "mal": "Mal placé"}
 const FORME_ESTIMATION := {"bon": "check", "incertain": "glyphe:~", "mal": "glyphe:×"}
-## Taille (unités) sous laquelle un écusson se montre sans initiales (~140 px à 2560 × 1440).
-const ECUSSON_LETTRES := 140.0
 
 # --- Lecture des données --------------------------------------------------------------------------------------------------
 
@@ -417,9 +415,9 @@ static func rival_en_lice(a: Dictionary) -> bool:
 static func pastille_estimation(parent: Node, x: float, y: float, cle: String, id: String = "") -> float:
 	return pastille(parent, x, y, str(MOT_ESTIMATION.get(cle, "—")), COULEUR_ESTIMATION.get(cle, Charte.IVOIRE_3), str(FORME_ESTIMATION.get(cle, "")), id)
 
-## Écusson cliquable vers la fiche du club (cible ≥ 48 unités : 24 px en 1280 × 720) ; initiales seulement en grand.
-static func ecusson_lien(app: Control, parent: Control, zone: Rect2, id: Variant, nom_club: String, nom_noeud: String) -> Button:
-	var blason: Control = G.crest(club_vue(app, id, nom_club), C.px(zone.size.x), 7.5 if zone.size.x >= ECUSSON_LETTRES else 999.0)
+## Écusson cliquable vers la fiche du club (cible ≥ 48 unités : 24 px en 1280 × 720) ; `lettres` faux : sans initiales (petits écussons).
+static func ecusson_lien(app: Control, parent: Control, zone: Rect2, id: Variant, nom_club: String, nom_noeud: String, lettres: bool = true) -> Button:
+	var blason: Control = G.crest(club_vue(app, id, nom_club), C.px(zone.size.x), 7.5 if lettres else 999.0)
 	blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(blason)
 	D.place(blason, zone)
@@ -436,7 +434,7 @@ static func embuscade(app: Control, parent: Control, x: float, y: float, d: Dict
 	x += pastille(parent, x, y + 7, "En embuscade", Pieces.ORANGE, "target", "Transfert_%s_embuscade" % prefixe) + 18.0
 	for rival: Variant in rivaux:
 		if not rival is Dictionary: continue
-		ecusson_lien(app, parent, Rect2(x, y - 1, 50, 50), rival.get("clubId"), str(rival.get("club", "")), "Transfert_%s_rival_%s" % [prefixe, str(rival.get("clubId", ""))])
+		ecusson_lien(app, parent, Rect2(x, y - 1, 50, 50), rival.get("clubId"), str(rival.get("club", "")), "Transfert_%s_rival_%s" % [prefixe, str(rival.get("clubId", ""))], false)
 		x += 62.0
 
 ## Bandeau du rival en lice : écusson et nom (fiche du club), « RIVAL », deux surenchères en clic direct (notre montant et
@@ -494,14 +492,20 @@ static func ferme_perdu(app: Control, cadre: Control, zone: Rect2, a: Dictionary
 	var fond := D.rect(cadre, zone, Charte.BANDEAU_ENTETE, Charte.RAYON_CARTE)
 	fond.name = "Transfert_%s_perdu" % page
 	fond.set_meta("rival", r.get("clubId"))
-	var cote := minf(128.0, zone.size.y - 64.0)
-	var pose := pastille(fond, 32, 32, "Perdu", Charte.PERTE, "glyphe:×", "Transfert_%s_perdu_etat" % page)
-	if r.is_empty(): return fond
-	ecusson_lien(app, fond, Rect2(32 + pose + 32, 24, cote, cote), r.get("clubId"), str(r.get("nom", "")), "Transfert_%s_perdu_ecusson" % page)
+	var cote := minf(136.0, zone.size.y - 48.0)
+	if r.is_empty():
+		pastille(fond, 32, 32, "Perdu", Charte.PERTE, "glyphe:×", "Transfert_%s_perdu_etat" % page)
+		return fond
+	# Écusson du club qui a pris le joueur, son nom (fiche du club), puis « PERDU » en grand, couleur perte.
+	ecusson_lien(app, fond, Rect2(32, 24, cote, cote), r.get("clubId"), str(r.get("nom", "")), "Transfert_%s_perdu_ecusson" % page)
 	var nom_rival := str(r.get("nom", ""))
-	var x_nom := 32 + pose + 32 + cote + 24
-	var lien := Kit.lien(fond, Rect2(x_nom, 24 + (cote - 52) / 2.0, minf(Kit.largeur(nom_rival, 30) + 16, zone.size.x - x_nom - 24), 52), nom_rival, func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_perdu_nom" % page, 30)
+	var x_nom := 32.0 + cote + 32.0
+	var lien := Kit.lien(fond, Rect2(x_nom, 24, minf(Kit.largeur(nom_rival, 30) + 16, zone.size.x - x_nom - 24), 52), nom_rival, func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_perdu_nom" % page, 30)
 	lien.add_theme_color_override("font_color", Charte.IVOIRE)
+	var etat := D.rect(fond, Rect2(x_nom, 24 + cote - 64, 220, 64), Charte.PANNEAU_3.lerp(Charte.PERTE, .18), Charte.RAYON_PILULE)
+	etat.name = "Transfert_%s_perdu_etat" % page
+	D.text(etat, 26, 47, "×", 34, Charte.PERTE, 800, 0)
+	D.text(etat, 62, 46, "PERDU", 32, Charte.PERTE, 800, 150).name = etat.name + "Texte"
 	return fond
 
 ## Période des mutations : « Ouvertes jusqu'au 30 juin » ou « Fermées », puis l'arrivée du joueur. Renvoie la largeur posée.

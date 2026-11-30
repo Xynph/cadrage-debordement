@@ -106,7 +106,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		else:
 			cases = _grille(app, cadre, droite, a, d, libre, player_id)
 	elif en_lice:
-		T.bandeau_rival(app, cadre, Rect2(droite.position.x, droite.position.y, droite.size.x, 300), a, "contrat")
+		T.bandeau_rival(app, cadre, Rect2(droite.position.x, droite.position.y, droite.size.x, 240), a, "contrat")
 	elif statut == "perdu":
 		T.ferme_perdu(app, cadre, Rect2(droite.position.x, droite.position.y, droite.size.x, 200), a, "contrat")
 	else:

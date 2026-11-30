@@ -36,7 +36,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var demande: Variant = club.get("demandeMin")
 	var offre := notre_offre(a)
 	_demande(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 250), a, club_id, nom_club, demande, offre, statut)
-	var zone_bas := Rect2(corps.position.x, corps.position.y + 266, corps.size.x, 300)
+	var zone_bas := Rect2(corps.position.x, corps.position.y + 266, corps.size.x, 240)
 	cadre.set_meta("page", {"etape": "reponse", "affaire": str(a.get("id", "")), "statut": statut, "rival": str(T.rival_de(a).get("statut", ""))})
 	# Rival en lice : surenchérir (léger / fort) ou se retirer ; perdue : état fermé avec l'écusson du rival.
 	if T.rival_en_lice(a): T.bandeau_rival(app, cadre, zone_bas, a, "reponse")

@@ -170,7 +170,7 @@ func rival_a_la_reponse() -> void:
 	if str(a.get("statut", "")) == "perdu":
 		issue = "perdu"
 		check(page_kind() == "reponse_club" and node("Transfert_reponse_perdu") != null, "A perdue : état fermé sur la page (%s)" % page_kind())
-		check(texte_de("Transfert_reponse_perdu_etat").contains("Perdu") and node("Transfert_reponse_perdu_ecusson") is Button, "A perdue : « Perdu » et écusson du rival")
+		check(texte_de("Transfert_reponse_perdu_etat").to_lower().contains("perdu") and node("Transfert_reponse_perdu_ecusson") is Button, "A perdue : « Perdu » et écusson du rival")
 		check(node("Transfert_reponse_rival") == null and node("Transfert_reponse_abandonner") == null, "A perdue : plus de surenchère ni de retrait")
 	else:
 		issue = "ecarte"
@@ -197,7 +197,7 @@ func rival_au_contrat() -> void:
 	check(page_kind() == "contrat_agent", "B : on reste sur l'affaire, état fermé (%s)" % page_kind())
 	var ferme := node("Transfert_contrat_perdu")
 	check(ferme != null and int(ferme.get_meta("rival", -1)) == int(B.rival), "B : état fermé avec le rival")
-	check(texte_de("Transfert_contrat_perdu_etat").contains("Perdu"), "B : le mot « Perdu »")
+	check(texte_de("Transfert_contrat_perdu_etat").to_lower().contains("perdu"), "B : le mot « Perdu »")
 	check(node("Transfert_contrat_perdu_ecusson") is Button, "B : écusson du rival cliquable")
 	check(node("Transfert_contrat_rival") == null and node("Transfert_contrat_abandonner") == null, "B perdue : plus de bandeau ni de retrait")
 	cibles(["perdu_ecusson", "perdu_nom", "retour"], "B perdue")
