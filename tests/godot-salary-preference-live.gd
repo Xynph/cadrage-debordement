@@ -152,7 +152,17 @@ func run() -> void:
 		var montant := app.root_content.find_child(str(carte.name).trim_suffix("_carte")+"_montant",true,false) as Label if carte != null else null
 		check(montant != null and is_valid_amount(montant.text),"Vrai formulaire sans décimales "+unit+" : "+(montant.text if montant != null else "—"))
 		check(montant != null and montant.text == Salary.amount(int(carte.get_meta("salaire",0))),"Vrai formulaire en centaines "+unit)
-		check(carte != null and int(carte.get_meta("salaire",0)) > 0 and int(carte.get_meta("salaire",0)) % 100 == 0,"Formulaire inchangé conserve source exacte "+unit)
+		# Accord de Léo via le directeur, 30/11 : plus de champ prérempli ; la case de sa demande (colonne « DEMANDE », durée
+		# voulue) porte EXACTEMENT le salaire hebdomadaire du moteur (demande du devis, jamais sous finance.salaryFloor) et
+		# l'affiche dans l'unité choisie.
+		var devis: Dictionary = Transfert.devis_libre(app,"",id)
+		var demande_moteur: Dictionary = (devis.get("agent",{}) as Dictionary).get("demande",{}) if devis.get("agent") is Dictionary else {}
+		var source := maxi(int(demande_moteur.get("salaire",-1)), int(app.model.get("finance",{}).get("salaryFloor",1000)))
+		var case_source: Control = null
+		for c: Node in app.root_content.find_children("Transfert_contrat_case_%d_*_carte" % int(demande_moteur.get("saisons",0)),"",true,false):
+			if int(c.get_meta("salaire",-1)) == source: case_source = c
+		var montant_source := app.root_content.find_child(str(case_source.name).trim_suffix("_carte")+"_montant",true,false) as Label if case_source != null else null
+		check(not demande_moteur.is_empty() and case_source != null and montant_source != null and montant_source.text == Salary.amount(source),"Formulaire inchangé conserve source exacte "+unit+" (%d €/sem.)" % source)
 		await capture("offre-salaire-"+unit+"-1440")
 		Pages.fermer(app);await settle()
 		check(FileAccess.get_sha256(profile)==before,"Annuler formulaire ne modifie pas carrière "+unit)

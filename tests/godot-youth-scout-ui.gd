@@ -171,7 +171,10 @@ func run() -> void:
 	# Accord de Léo via le directeur, 30/11 (D7) : plus de pages de vingt cartes ; toutes les lignes de la relève dans le
 	# tableau défilant (« Suivant » n'existe plus). Mêmes contrôles : vrais candidats, rien d'inventé, tout le vivier lisible.
 	var lignes:=await scout_rows()
-	check(lignes.size()==scouting.candidates.size() and lignes.all(func(r):return str(r.get_meta("player_id")) in scouting.candidates.map(func(p):return str(p.id))),"Détection affiche les vrais candidats, au plus vingt cartes")
+	# Borne des vingt cartes tenue sur la VRAIE liste : au plus vingt lignes lisibles à la fois dans la liste défilante.
+	var defile_reel:=scout.find_child("MarketScroll",true,false) as ScrollContainer
+	var reel_a_la_fois:=lignes.filter(func(r):return defile_reel!=null and defile_reel.get_global_rect().intersects(r.get_global_rect()))
+	check(lignes.size()==scouting.candidates.size() and lignes.all(func(r):return str(r.get_meta("player_id")) in scouting.candidates.map(func(p):return str(p.id))) and defile_reel!=null and reel_a_la_fois.size()>=mini(1,lignes.size()) and reel_a_la_fois.size()<=mini(20,scouting.candidates.size()),"Détection affiche les vrais candidats, au plus vingt cartes (%d à la fois sur %d)" % [reel_a_la_fois.size(), lignes.size()])
 	check(button("RegenScoutNext") == null,"Page suivante indisponible quand le vivier tient sur une page")
 	# Isolated UI projection exercises a long pool (25 profiles) even when the real seed has
 	# fewer. It never reaches the worker or save file.
@@ -191,7 +194,25 @@ func run() -> void:
 	var defile:=scout.find_child("MarketScroll",true,false) as ScrollContainer
 	var a_la_fois:=lignes.filter(func(r):return defile!=null and defile.get_global_rect().intersects(r.get_global_rect()))
 	check(lignes.size()==25 and defile!=null and a_la_fois.size()>=1 and a_la_fois.size()<=20 and lignes.size()-a_la_fois.size()>=5,"Projection UI : première page bornée à vingt cartes (%d à la fois sur %d)" % [a_la_fois.size(), lignes.size()])
-	check(lignes.all(func(r):return str(r.get_meta("player_id")).begins_with("qa-pagination-")),"Projection UI : cinq dernières cartes sur la page suivante")
+	# « Page suivante » = la fin de la liste défilante : les cinq dernières lignes (ordre affiché) sont hors vue au départ,
+	# puis lisibles une fois la liste défilée jusqu'au bout ; ce sont des candidats de la projection, chacun avec ses valeurs
+	# (nom et poste du candidat lus sur la ligne), et la liste porte exactement les 25 candidats, sans doublon.
+	var par_y:=lignes.duplicate()
+	par_y.sort_custom(func(a,b):return a.global_position.y<b.global_position.y)
+	var cinq:=par_y.slice(par_y.size()-5)
+	var hors_vue_au_depart:=cinq.all(func(r):return defile!=null and not defile.get_global_rect().intersects(r.get_global_rect()))
+	if defile!=null:
+		defile.scroll_vertical=int(defile.get_v_scroll_bar().max_value)
+		for i in 4: await process_frame
+	var fixture_par_id:={}
+	for person in fixture: fixture_par_id[str(person.id)]=person
+	var ids_lignes:={}
+	for r in lignes: ids_lignes[str(r.get_meta("player_id"))]=true
+	var valeurs_ok:=cinq.size()==5 and defile!=null
+	for r: Button in cinq:
+		var p: Dictionary=fixture_par_id.get(str(r.get_meta("player_id")),{})
+		if p.is_empty() or r.accessibility_name!="%s, %s" % [p.get("name","Joueur inconnu"), p.get("pos","Poste inconnu")] or not defile.get_global_rect().intersects(r.get_global_rect()): valeurs_ok=false
+	check(hors_vue_au_depart and valeurs_ok and ids_lignes.size()==25 and fixture_par_id.keys().all(func(k):return ids_lignes.has(k)),"Projection UI : cinq dernières cartes sur la page suivante (%s)" % str(cinq.map(func(r):return str(r.get_meta("player_id")))))
 	# Vue Relève (D7, 30/11) : le vivier (« Le vivier de joueurs ») et l'activation du renouvellement d'une ancienne carrière
 	# retrouvent un accès visible ; projection isolée (jamais envoyée au worker) d'une population v1 activable.
 	app.model.meta.population = {"active":false,"canEnable":true,"knownAccessible":1234}

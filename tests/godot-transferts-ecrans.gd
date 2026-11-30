@@ -995,8 +995,22 @@ func vente_reception() -> void:
 	check(node("Transfert_vente_acheteur") != null, "V1 : club acheteur")
 	check(node("Transfert_vente_offre") != null and (node("Transfert_vente_offre") as Label).text == T.argent(offre.get("fee", 0)), "V1 : montant de l'offre")
 	check(node("Transfert_vente_jugement") != null and node("Transfert_vente_echeance") != null and node("Transfert_vente_origine") != null, "V1 : jugement du staff, échéance, origine")
-	check(node("Transfert_vente_budget_apres") != null and node("Transfert_vente_caisse") != null, "V1 : ce qui revient au budget")
-	check(node("Transfert_vente_effectif_apres") != null and node("Transfert_vente_effectif_delta") != null, "V1 : effectif après (▼ 1)")
+	# Valeurs exactes lues avant le clic : caisse + montant de l'offre, budget après = disponible du budget du moteur + part
+	# rendue (budgetReturn), effectif après = effectif actuel − 1 (et squadAfter du moteur quand l'offre le porte), ▼ 1.
+	var Vente: Script = load("res://ui/immersive08/transfert_vente.gd")
+	var disponible_v1 := int(Vente.instantane(app).disponible)
+	# Offre du moteur (vente en cours de l'affaire) : c'est elle qui porte la part rendue au budget (budgetReturn).
+	var offre_moteur: Dictionary = Vente.offre_de(app, affaire_vente("godot-offre"))
+	var budget_v1 := node("Transfert_vente_budget_apres") as Label
+	var caisse_v1 := ""
+	var caisse_noeud := node("Transfert_vente_caisse")
+	if caisse_noeud != null:
+		for n: Node in [caisse_noeud] + caisse_noeud.find_children("*", "Label", true, false):
+			if n is Label: caisse_v1 += (n as Label).text + " "
+	check(not offre_moteur.is_empty() and budget_v1 != null and budget_v1.text == T.argent(disponible_v1 + int(offre_moteur.get("budgetReturn", -1))) and caisse_v1.contains("+" + T.argent(offre.get("fee", 0))), "V1 : ce qui revient au budget (%s, %s ; disponible %d + %s)" % [budget_v1.text if budget_v1 != null else "—", caisse_v1, disponible_v1, str(offre_moteur.get("budgetReturn", "—"))])
+	var effectif_v1 := node("Transfert_vente_effectif_apres") as Label
+	var effectif_attendu := int(offre_moteur.get("squadAfter", app.model.squad.size() - 1))
+	check(effectif_v1 != null and effectif_v1.text == str(effectif_attendu) and effectif_attendu == app.model.squad.size() - 1 and node("Transfert_vente_effectif_delta") != null and (node("Transfert_vente_effectif_delta") as Label).text == "▼ 1", "V1 : effectif après (▼ 1) : %s / %d" % [effectif_v1.text if effectif_v1 != null else "—", effectif_attendu])
 	check(node("Transfert_vente_vestiaire") != null and node("Transfert_vente_supporters") != null and node("Transfert_vente_president") != null, "V1 : vestiaire, supporters, président en pastilles")
 	check(node("Transfert_vente_mutations") != null and node("Transfert_vente_depart") != null, "V1 : période des mutations et date d'effet")
 	check(node("Transfert_vente_accepter") != null and not (node("Transfert_vente_accepter") as Button).disabled and node("Transfert_vente_refuser") != null, "V1 : Accepter et Refuser")

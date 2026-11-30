@@ -801,9 +801,13 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				# Piste dont la demande dépasse 2 000 €/sem. (sinon tous les paliers tombent au plancher : une seule colonne).
 				var Tk: Script = load("res://ui/immersive08/transfert_kit.gd")
 				var choisie := {}
+				# CD_FILM_LIBRE_BAS=1 : piste dont la demande est la plus basse (sous le plancher : la case DEMANDE montre le plancher).
+				var bas := OS.get_environment("CD_FILM_LIBRE_BAS") == "1"
 				for m: Variant in app.model.get("market", []):
-					if m is Dictionary and bool(m.get("available", false)) and int(m.get("salary", 0)) >= 2000 and Tk.affaire_du_joueur(app, str(m.id)).is_empty():
-						if choisie.is_empty() or int(m.get("fee", 0)) < int(choisie.get("fee", 0)): choisie = m
+					if m is Dictionary and bool(m.get("available", false)) and (bas or int(m.get("salary", 0)) >= 2000) and Tk.affaire_du_joueur(app, str(m.id)).is_empty():
+						if bas:
+							if choisie.is_empty() or int(m.get("salary", 0)) < int(choisie.get("salary", 0)): choisie = m
+						elif choisie.is_empty() or int(m.get("fee", 0)) < int(choisie.get("fee", 0)): choisie = m
 				if not choisie.is_empty():
 					pid = str(choisie.id)
 					Tk.approcher(app, pid)

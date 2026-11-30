@@ -413,6 +413,8 @@ func offer_pieces(pid: String) -> void:
 	check(node("Transfert_contrat_grille") != null and cases.call().is_empty(), "Sans rôle promis : contrat fermé")
 	check(cases.call().is_empty() and node("RecrutementPageValider") == null, "Sans rôle promis : signature grisée (aucune case cliquable)")
 	var promis := ""
+	# Journal des commandes réellement envoyées au moteur (engine_bridge.sent_commands) à partir d'ici.
+	var envoyees_avant := int(app.bridge._next_id)
 	for role in ["rotation", "titulaire", "espoir", "appoint"]:
 		var carte := node("Transfert_contrat_role_%sLien" % role) as Button
 		if carte != null:
@@ -461,7 +463,13 @@ func offer_pieces(pid: String) -> void:
 		check(node("OffrePetiteFenetre") == null and PetiteFenetre.ouverte(self) == null, "%s : petite fenêtre fermée (%s)" % [liens[i], maniere])
 	check(vus >= 7, "Négociation : au moins sept pièces cliquables (%d)" % vus)
 	# Le rôle se règle par des consultations du moteur (devis, rien d'écrit) : aucune affaire ni proposition envoyée.
-	check(T.affaire_du_joueur(app, pid).is_empty() and str(app.get("last_command")) == "affaire_devis_contrat", "Promettre un rôle et régler l'offre n'envoie aucune commande (%s)" % str(app.get("last_command")))
+	# Accord de Léo via le directeur, 30/11 : seules les consultations « affaire_devis_contrat » (devis, rien d'écrit) sont
+	# permises ; le nombre de commandes d'écriture envoyées est exactement 0 (journal complet des envois depuis la promesse).
+	var nb_envoyees := int(app.bridge._next_id) - envoyees_avant
+	var journal: Array = app.bridge.sent_commands
+	var envoyees: Array = journal.slice(maxi(0, journal.size() - nb_envoyees)) if nb_envoyees > 0 else []
+	var ecritures := envoyees.filter(func(c: Variant): return str(c) != "affaire_devis_contrat")
+	check(T.affaire_du_joueur(app, pid).is_empty() and envoyees.size() == nb_envoyees and ecritures.size() == 0, "Promettre un rôle et régler l'offre n'envoie aucune commande (%d écriture(s) : %s)" % [ecritures.size(), str(ecritures)])
 	await offre_guidee(pid)
 
 ## Offre guidée (idée 17) sur l'écran Contrat : crans de prime et niveaux de clause en pastilles, conseil du recruteur
@@ -629,11 +637,19 @@ func dossier_page() -> void:
 	await settle(10)
 	check(node("ImmersivePlayerFull") != null, "Nom d'une piste du catalogue : sous-page Dossier")
 	check(windows().is_empty(), "Le dossier n'ouvre aucune fenêtre")
-	var retour := node("PlayerBackToSquad") as Button
-	# Accord de Léo via le directeur, 30/11 : le dossier est la fiche complète ; ses onglets (FullPlayerTab*, ex-ProspectProfileTabs)
-	# existent et sont cliquables, et le retour au catalogue est présent.
-	var onglets: Array = app.root_content.find_children("FullPlayerTab*", "Button", true, false).filter(func(b: Node): return (b as Button).is_visible_in_tree() and not (b as Button).disabled and (b as Button).focus_mode != Control.FOCUS_NONE)
-	check(not onglets.is_empty() and retour != null, "Dossier : onglets et retour au catalogue (%d onglet(s))" % onglets.size())
+	# Accord de Léo via le directeur, 30/11 : le nom ouvre la fiche complète ; le dossier d'origine de la piste (sous-page,
+	# mêmes quatre onglets Profil / Observation / Contrat / Ton effectif que sur origin/main) reste à un clic depuis la fiche.
+	var vers_dossier := node("FicheDossierPiste") as Button
+	check(vers_dossier != null and vers_dossier.is_visible_in_tree() and not vers_dossier.disabled, "Fiche d'une piste : lien vers son dossier")
+	if vers_dossier != null: vers_dossier.pressed.emit()
+	await settle(10)
+	check(page_kind() == "dossier" and windows().is_empty(), "Dossier de la piste : sous-page Dossier, aucune fenêtre (%s)" % page_kind())
+	var onglets := node("ProspectProfileTabs") as TabContainer
+	var noms: Array = []
+	if onglets != null:
+		for i in onglets.get_tab_count(): noms.append(onglets.get_tab_title(i))
+	var retour := node("RecrutementRetour") as Button
+	check(onglets != null and noms == ["Profil", "Observation", "Contrat", "Ton effectif"] and retour != null, "Dossier : onglets et retour au catalogue (%s)" % str(noms))
 	if retour != null: retour.pressed.emit()
 	await settle(10)
 	check(app.route == "Recrutement" and str(app.management_ui.market.get("source", "")) == "releve" and node("ImmersivePlayerFull") == null, "Retour du dossier : la relève")

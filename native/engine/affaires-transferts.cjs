@@ -362,14 +362,17 @@ function factory() {
   if (a.statut !== 'a_traiter' || perimee(a, vm()) || a.etape !== etape) fail(a.statut === 'a_traiter' && a.etape === 4 && etape === 3 ? 'un accord est déjà trouvé avec l’agent' : 'cette étape n’est pas ouverte');
   return a;
  }
+ // Plancher hebdomadaire d'une proposition à un joueur libre (celui du budget quand il est actif).
+ function plancherLibre() { return typeof budgetActif === 'function' && budgetActif() ? budgetPlancherHebdo() : 1000; }
  function devisLibre(p) {
   if (Object.keys(p).some(k => !['id', 'playerId', ...CLES_OFFRE].includes(k))) fail('affaire invalide');
   const s = vm(), o = optionsOffre(p), ouverte = affaireLibre(p, 3), id = ouverte ? ouverte.playerId : p.playerId, pl = trouverMarche(id);
   if (!pl) fail('joueur absent du marché');
-  const G = R().agent, max = saisonsMax(pl), saisons = [1, 2, 3].filter(y => y <= max), voulues = Math.min(saisonsVoulues(pl), max);
+  const G = R().agent, max = saisonsMax(pl), saisons = [1, 2, 3].filter(y => y <= max), voulues = Math.min(saisonsVoulues(pl), max), plancher = plancherLibre();
   return avecOffre(pl, o, saisons.at(-1) || 1, () => {
    const base = askingWage(pl, 'recruit'), prime = contractFee(pl, 'recruit'), vu = new Set();
-   const paliersSalaire = G.paliers.map(r => Math.max(1000, arrondi(base * r, G.arrondi))).filter(f => !vu.has(f) && vu.add(f)), grille = {};
+   // Paliers jamais sous le plancher hebdomadaire que contratLibre exige (une case sous le plancher serait refusée).
+   const paliersSalaire = G.paliers.map(r => Math.max(plancher, arrondi(base * r, G.arrondi))).filter(f => !vu.has(f) && vu.add(f)), grille = {};
    for (const y of saisons) {
     const estime = reservationWage(pl, 'recruit', y) * (1 + bruit(s, 'contrat:' + pl.id + ':' + y));
     grille[y] = paliersSalaire.map(w => { const r = w / estime; return r >= G.accueil.bon ? 'bon' : r >= G.accueil.incertain ? 'incertain' : 'mal'; });
@@ -384,7 +387,7 @@ function factory() {
   });
  }
  function contratLibre(p) {
-  const plancher = typeof budgetActif === 'function' && budgetActif() ? budgetPlancherHebdo() : 1000;
+  const plancher = plancherLibre();
   if (Object.keys(p).some(k => !['id', 'playerId', 'salaire', 'saisons', ...CLES_OFFRE].includes(k)) || !entier(p.salaire) || p.salaire < plancher || p.salaire > 100000 || ![1, 2, 3].includes(p.saisons)) fail('proposition de contrat invalide');
   const s = vm(), e = etat(true);
   expirer(e);

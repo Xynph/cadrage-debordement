@@ -275,13 +275,20 @@ func run() -> void:
 	check(reuse != null,"Contre-offre cliquable")
 	# Accord de Léo via le directeur, 30/11 : plus de champ de saisie ; la colonne « DEMANDE » porte EXACTEMENT sa demande et
 	# la case de la durée qu'il veut envoie exactement ce salaire et ces saisons (même exactitude que l'ancien contrôle).
+	# Accord de Léo via le directeur, 30/11 : une case ne part jamais sous le plancher hebdomadaire du moteur ; la valeur
+	# attendue est max(demande, plancher), toujours exacte. Cette piste (club 29, salaire > 3 × plancher) garde le cas
+	# d'une demande AU-DESSUS du plancher, où la case porte exactement la demande de l'agent.
+	var grille_node := visible_node("Transfert_contrat_grille")
+	var plancher_devis := int(grille_node.get_meta("plancher",-1)) if grille_node != null else -1
+	check(plancher_devis > 0 and int(counter.get("salaire",0)) > plancher_devis,"Contre-offre au-dessus du plancher (%d > %d)" % [int(counter.get("salaire",0)), plancher_devis])
+	var attendu := maxi(int(counter.get("salaire",0)), plancher_devis)
 	var reprise: Button = null
 	var carte_demande: Node = null
 	for c: Node in app.root_content.find_children("Transfert_contrat_case_%d_*_carte" % int(counter.get("saisons",0)),"",true,false):
-		if int(c.get_meta("salaire",-1)) == int(counter.get("salaire",0)): carte_demande = c
+		if int(c.get_meta("salaire",-1)) == attendu: carte_demande = c
 	if carte_demande != null: reprise = visible_node(str(carte_demande.name).trim_suffix("_carte")) as Button
 	var envoi: Dictionary = carte_demande.get_meta("envoi",{}) if carte_demande != null else {}
-	check(reprise != null and not reprise.disabled and int(envoi.get("salaire",-1)) == int(counter.get("salaire",0)) and int(envoi.get("saisons",-1)) == int(counter.get("saisons",0)),"Reprendre contre-offre copie conditions exactes (%d saisons · %d · envoi %s)" % [int(counter.get("saisons",0)), int(counter.get("salaire",0)), JSON.stringify(envoi)])
+	check(reprise != null and not reprise.disabled and int(envoi.get("salaire",-1)) == attendu and int(envoi.get("saisons",-1)) == int(counter.get("saisons",0)),"Reprendre contre-offre copie conditions exactes (%d saisons · %d · envoi %s)" % [int(counter.get("saisons",0)), attendu, JSON.stringify(envoi)])
 	check(FileAccess.get_sha256(profile)==counter_disk and app.model.finance.cash==cash,"Reprendre conditions ne transmet pas l'offre")
 	await capture("contrat-recrutement-contreoffre-1440")
 	var retour_c := visible_node("Transfert_contrat_retour") as Button

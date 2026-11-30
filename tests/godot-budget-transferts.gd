@@ -105,6 +105,8 @@ func executer() -> void:
 		var page: Variant = app.management_ui.get("recrutement_page")
 		verifier(page is Dictionary and str(page.get("kind", "")) == "contrat_agent", "écran d'offre ouvert (Contrat avec l'agent)")
 		var refus := app.find_child("Transfert_contrat_refus_budget", true, false) as Control
+		# Le refus de budget DOIT être affiché : son absence fait échouer le test (les contrôles suivants ne sont jamais sautés en silence).
+		verifier(refus != null, "refus de budget affiché sur l'écran d'offre (Transfert_contrat_refus_budget)")
 		if refus != null:
 			# Rôle promis d'abord : la grille reste sans clic tant que le budget refuse.
 			for role in ["rotation", "titulaire", "espoir", "appoint"]:

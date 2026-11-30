@@ -49,6 +49,14 @@ static func demande(a: Dictionary, d: Dictionary) -> Dictionary:
 	var agent: Variant = d.get("agent", {}).get("demande") if d.get("agent") is Dictionary else null
 	return agent if agent is Dictionary else {}
 
+## Plancher hebdomadaire d'une proposition, le même que celui du moteur : joueur libre = salaire plancher du budget
+## (finance.salaryFloor, présent quand le budget est actif), sinon 1 000 € ; contrat entre clubs = 1 000 €.
+static func plancher_hebdo(app: Control, libre: bool) -> int:
+	if not libre: return 1000
+	var finance: Variant = app.model.get("finance")
+	var p: Variant = (finance as Dictionary).get("salaryFloor") if finance is Dictionary else null
+	return int(p) if p is int or p is float else 1000
+
 static func construire(app: Control, cadre: Control, titre: Label, courant: Dictionary) -> void:
 	var a := T.affaire(app, str(courant.get("id", "")))
 	# Joueur libre sans affaire encore (D2 : elle naît à la première proposition) : la page vit du devis par joueur.
@@ -224,6 +232,7 @@ static func _agent(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d: 
 static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d: Dictionary, libre: bool = false, player_id: String = "") -> int:
 	var fond := D.rect(cadre, zone, Charte.BANDEAU_ENTETE, Charte.RAYON_CARTE)
 	fond.name = "Transfert_contrat_grille"
+	fond.set_meta("plancher", plancher_hebdo(app, libre))
 	Kit.titre(fond, 26, 46, "Salaire proposé", 24, 420)
 	T.texte(fond, 330, 44, G.salary_period(), Charte.IVOIRE_2, 20, 200, HORIZONTAL_ALIGNMENT_LEFT, 600)
 	var paliers: Array = d.get("paliers", []) if d.get("paliers") is Array else []
@@ -243,7 +252,10 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 	var base_montant := 44.0 if libre else 62.0
 	var taille_montant := 22 if libre else 44
 	var y_pastille := 58.0 if libre else 80.0
-	var voulue := demande(a, d)
+	var voulue := demande(a, d).duplicate()
+	# Une case ne propose jamais moins que le plancher hebdomadaire accepté par le moteur (devis.plancher) :
+	# une demande sous ce plancher se lit et part au plancher, une demande au-dessus reste exacte.
+	if not voulue.is_empty(): voulue["salaire"] = maxi(int(voulue.get("salaire", 0)), plancher_hebdo(app, libre))
 	# Colonne la plus proche de sa demande, signalée « Demande ▼ ».
 	var colonne_demande := -1
 	if not voulue.is_empty():

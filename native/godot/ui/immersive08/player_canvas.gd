@@ -226,6 +226,18 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 		reserve = largeur_note + 28.0 + largeur_comparer + 28.0
 		# Comparateur pleine page : cette fiche rejoint la mémoire (trois joueurs au plus) puis l'écran s'ouvre.
 		_lien(page,Rect2(2248-largeur_note-28-largeur_comparer,4,largeur_comparer,38),comparer,func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app,str(player.id)),"FullPlayerCompare")
+	elif source == "market":
+		# Piste de la relève : son dossier (Profil, Observation, Contrat, Ton effectif) reste à un clic depuis la fiche.
+		var vivier: Dictionary = (app.model.get("clubLife",{}) as Dictionary).get("regenScouting",{}) if app.model.get("clubLife") is Dictionary else {}
+		var source_dossier := ""
+		for cle in ["candidates","shortlist"]:
+			for p: Variant in (vivier.get(cle,[]) if vivier.get(cle) is Array else []):
+				if source_dossier.is_empty() and p is Dictionary and str(p.get("playerId",p.get("id",""))) == id and str(p.get("name","")) != "": source_dossier = "regen-" + cle
+		if not source_dossier.is_empty():
+			var dossier := "Dossier de la piste →"
+			var largeur_dossier := _largeur(dossier,21)
+			reserve = largeur_dossier + 28.0
+			_lien(page,Rect2(2248-largeur_dossier,4,largeur_dossier,38),dossier,func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir_dossier(app,source_dossier,id),"FicheDossierPiste")
 	# Affaire de transfert ouverte pour ce joueur : bandeau cliquable vers la page de son étape (écrans de transfert).
 	var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
 	var affaire: Dictionary = Transfert.affaire_du_joueur(app,id)
