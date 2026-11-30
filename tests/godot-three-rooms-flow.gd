@@ -254,6 +254,7 @@ func medical_flow() -> void:
 	var id := str(meeting().id)
 	check(not meeting().ackAllowed and not meeting().completed,"Available injured case requires an actual medical protocol")
 	await capture_room("medical","MedicalClose")
+	await medical_names_whole()
 	await pending_guards("medical")
 	await restart_meeting(id,false)
 	await refused("club_meeting_ack",{"meetingId":id})
@@ -309,6 +310,46 @@ func medical_follow_up(patient: String) -> void:
 	await wait_command("club_meeting_ack")
 	await wait_medical_left(return_id)
 	check(str(meeting().get("id","")) != return_id,"Return plan acknowledgement is persisted by the worker")
+
+## Vraie salle, vrai effectif, de 720p à 1440p : chaque nom de la liste et du dossier est écrit en entier (jamais rogné
+## ni remplacé par « … »), son (i) reste dans sa ligne.
+func medical_names_whole() -> void:
+	var sizes: Array[Vector2i] = []
+	sizes.append_array(dimensions_to_check)
+	for extra in [Vector2i(1920,1080), Vector2i(2560,1440)]:
+		if not sizes.has(extra): sizes.append(extra)
+	for resolution in sizes:
+		root.size = resolution
+		await settle()
+		var names: Array = director.view.find_children("MedicalPlayerName_*","Button",true,false)
+		check(names.size() == app.model.squad.size(),"Every real squad player has a name in the medical list at " + str(resolution))
+		var whole := true
+		for button: Button in names:
+			var row: Control = button.get_parent()
+			while row != null and not str(row.name).begins_with("MedicalPlayerRow_"): row = row.get_parent()
+			var info: Control = null
+			for child in button.get_children():
+				if str(child.name).begins_with("CarteJoueurInfo_"): info = child
+			var fits := not button.clip_text and button.text.length() > 0 and button.size.x + 0.5 >= button.get_minimum_size().x
+			if row != null: fits = fits and button.get_global_rect().end.x <= row.get_global_rect().end.x + 0.5 and (info == null or info.get_global_rect().end.x <= row.get_global_rect().end.x + 0.5)
+			if not fits:
+				whole = false
+				printerr("MEDICAL NAME CUT: ", button.text, " at ", resolution)
+		check(whole,"No medical list name is clipped at " + str(resolution))
+		var dossier: Button = director.view.find_child("MedicalDossierName",true,false)
+		check(dossier != null and not dossier.clip_text and dossier.size.x + 0.5 >= dossier.get_minimum_size().x,"Dossier name is whole at " + str(resolution))
+		if resolution.x >= 1920: await capture("medical-" + str(resolution.x))
+	root.size = dimensions_to_check[0]
+	await settle()
+	# Clic sur un nom = fiche complète posée sur la salle ; Échap la referme et l'on reste à l'infirmerie.
+	var first_name: Button = director.view.find_child("MedicalDossierName",true,false)
+	if first_name != null:
+		first_name.pressed.emit()
+		await settle()
+		check(director.view.find_child("MedicalPlayerSheetCanvas",true,false) != null and director.active() and director.kind == "medical","Name click opens the full sheet over the medical room")
+		check(preload("res://ui/petite_fenetre.gd").fermer_derniere(self),"Escape closes the full sheet first")
+		await settle()
+		check(director.view.find_child("MedicalPlayerSheet",true,false) == null and director.active() and director.kind == "medical","Closing the sheet keeps the medical room open")
 
 ## « CONTINUER » sur un suivi à prendre en compte : le moteur enregistre la prise de connaissance, puis la salle se
 ## referme d'elle-même (club_meeting_continue, refusé par le moteur tant que l'échange n'est pas terminé).

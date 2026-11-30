@@ -10,6 +10,8 @@ const Nom = preload("res://ui/person_name.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
+## Couleurs de la condition et de la charge : exactement celles de l'Entraînement (même donnée, même couleur).
+const Visuels = preload("res://ui/contextual/training_visuels.gd")
 
 ## Poste abrégé dans la liste (le poste complet reste dans le dossier et la petite fenêtre).
 const POSTES_COURTS := {"Pilier gauche": "Pilier G.", "Pilier droit": "Pilier D.", "Deuxième ligne": "2e ligne",
@@ -38,9 +40,8 @@ var _k := 1.0
 var _vp := Vector2.ZERO
 var _tri := "retour"
 var _tri_desc := true
-var _fenetre: Control
 var _page_fiche: Control
-var _fenetre_id := ""
+var _fiche_id := ""
 ## « CONTINUER » sur un suivi à prendre en compte : la salle se referme dès que la prise de connaissance est enregistrée.
 var _sortie_apres_ack := false
 
@@ -155,7 +156,7 @@ func _draw() -> void:
 	close.add_theme_font_override("font", Charte.TITRE_GRAS)
 	close.add_theme_font_size_override("font_size", px(16))
 	bas.add_child(close)
-	if not _fenetre_id.is_empty(): open_player_window(_fenetre_id)
+	if not _fiche_id.is_empty(): open_full_sheet(_fiche_id)
 	director._refresh_controls()
 
 func _entete(column: VBoxContainer) -> void:
@@ -325,7 +326,6 @@ func _ligne(player: Dictionary, rang: int) -> Button:
 	row.add_child(cadre)
 	var cellule_nom := S.G.h(0)
 	cellule_nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cellule_nom.clip_contents = true
 	S.G.fill(cellule_nom)
 	row.add_child(cellule_nom)
 	var nom := _bouton_nom(player, "MedicalPlayerName_" + id.validate_node_name(), px(14))
@@ -337,9 +337,9 @@ func _ligne(player: Dictionary, rang: int) -> Button:
 	poste.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(poste)
 	var cond: Variant = player.get("condition")
-	row.add_child(_chiffre("%d" % roundi(float(cond)) if cond is int or cond is float else "—", Charte.couleur_attribut(float(cond)) if cond is int or cond is float else Charte.IVOIRE_3, 58))
+	row.add_child(_chiffre("%d" % roundi(float(cond)) if cond is int or cond is float else "—", Visuels.couleur_condition(float(cond)) if cond is int or cond is float else Charte.IVOIRE_3, 58))
 	var charge: Variant = _charge(player)
-	row.add_child(_chiffre("%d" % roundi(float(charge)) if charge != null else "—", Charte.couleur_attribut(100.0 - float(charge)) if charge != null else Charte.IVOIRE_3, 64))
+	row.add_child(_chiffre("%d" % roundi(float(charge)) if charge != null else "—", Visuels.couleur_charge(float(charge)) if charge != null else Charte.IVOIRE_3, 64))
 	var semaines := int(player.get("injury", 0))
 	row.add_child(_chiffre("%d SEM." % semaines if semaines > 0 else "—", Charte.PERTE if semaines > 0 else Charte.IVOIRE_3, 74))
 	var suivi := HBoxContainer.new()
@@ -354,8 +354,9 @@ func _ligne(player: Dictionary, rang: int) -> Button:
 	row.minimum_size_changed.connect(func(): if is_instance_valid(ligne): ligne.custom_minimum_size.y = maxf(hauteur, row.get_combined_minimum_size().y))
 	return ligne
 
-## Nom cliquable (petite fenêtre du joueur), avec le (i) de la mini-fiche juste après ; rien au survol du nom.
-func _bouton_nom(player: Dictionary, nom_noeud: String, taille: int, largeur_max: int = 200) -> Button:
+## Nom cliquable (fiche complète posée sur la salle), avec le (i) de la mini-fiche juste après ; rien au survol du nom.
+## Jamais coupé : le bouton prend la largeur de tout le nom (dans la liste, la colonne JOUEUR prend la place restante).
+func _bouton_nom(player: Dictionary, nom_noeud: String, taille: int, a_la_ligne: bool = false) -> Button:
 	var id := str(player.get("id", ""))
 	var nom := Button.new()
 	nom.name = nom_noeud
@@ -369,15 +370,15 @@ func _bouton_nom(player: Dictionary, nom_noeud: String, taille: int, largeur_max
 	nom.add_theme_font_override("font", Charte.TITRE_GRAS)
 	nom.add_theme_font_size_override("font_size", taille)
 	for cle in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: nom.add_theme_color_override(cle, S.TEXT)
-	nom.pressed.connect(open_player_window.bind(id))
-	# Largeur bornée : un nom très long finit en « … » au lieu d'élargir la liste ou le dossier hors de l'écran.
-	nom.clip_text = true
-	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var police := Charte.TITRE_GRAS as Font
-	var largeur := police.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x + px(10) if police != null else float(px(160))
-	nom.custom_minimum_size.x = minf(largeur, float(px(largeur_max)))
+	nom.pressed.connect(open_full_sheet.bind(id))
+	# Nom très long (dossier) : il passe à la ligne, jamais coupé, au lieu d'élargir le panneau hors de l'écran ;
+	# le (i) se pose alors dans le coin du nom.
+	var long := a_la_ligne and nom.text.length() > 18
+	if long:
+		nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# (i) posé juste après le nom (la cellule du nom garde la place restante de la ligne).
-	CarteSurvol.lier_info(app, nom, id, "squad")
+	CarteSurvol.lier_info(app, nom, id, "squad", Callable(), long)
 	return nom
 
 func _chiffre(texte: String, teinte: Color, largeur: int) -> Label:
@@ -433,9 +434,8 @@ func _dossier(parent: Control) -> void:
 	S.G.fill(words)
 	person.add_child(words)
 	var ligne_nom := S.G.h(0)
-	ligne_nom.clip_contents = true
 	words.add_child(ligne_nom)
-	ligne_nom.add_child(_bouton_nom(player, "MedicalDossierName", px(21), 240))
+	ligne_nom.add_child(_bouton_nom(player, "MedicalDossierName", px(21), true))
 	words.add_child(_text(str(player.get("pos", "")), px(13), S.MUTED))
 	var injury := int(player.get("injury", 0))
 	if injury > 0:
@@ -459,9 +459,9 @@ func _dossier(parent: Control) -> void:
 	var tuiles := S.G.h(px(8))
 	list.add_child(tuiles)
 	var cond: Variant = player.get("condition")
-	if cond is int or cond is float: _tuile(tuiles, "CONDITION", "%d" % roundi(float(cond)), Charte.couleur_attribut(float(cond)), float(cond))
+	if cond is int or cond is float: _tuile(tuiles, "CONDITION", "%d" % roundi(float(cond)), Visuels.couleur_condition(float(cond)), float(cond))
 	var charge: Variant = _charge(player)
-	if charge != null: _tuile(tuiles, "CHARGE", "%d" % roundi(float(charge)), Charte.couleur_attribut(100.0 - float(charge)), float(charge))
+	if charge != null: _tuile(tuiles, "CHARGE", "%d" % roundi(float(charge)), Visuels.couleur_charge(float(charge)), float(charge))
 	_tuile(tuiles, "RETOUR", "%d SEM." % injury if injury > 0 else "APTE", Charte.PERTE if injury > 0 else Charte.GAIN, -1.0)
 	var etats := S.G.h(px(6))
 	list.add_child(etats)
@@ -585,81 +585,6 @@ func _text(value: Variant, size: int, color: Color = S.TEXT, font: Font = null) 
 
 # --- Petites fenêtres posées sur la salle (Échap les ferme avant le menu) ---
 
-func open_player_window(id: String) -> void:
-	close_player_window()
-	var player := S.person(model, id)
-	if player.is_empty() or not is_instance_valid(ui): return
-	MiniFiche.cacher(app)
-	_fenetre_id = id
-	var layer := Control.new()
-	layer.name = "MedicalPlayerWindowLayer"
-	S.full(layer)
-	ui.add_child(layer)
-	_fenetre = layer
-	PetiteFenetre.enregistrer(layer, close_player_window)
-	var voile := ColorRect.new()
-	voile.color = Color(Charte.NUIT, .55)
-	S.full(voile)
-	voile.gui_input.connect(func(event: InputEvent): if event is InputEventMouseButton and event.pressed: close_player_window())
-	layer.add_child(voile)
-	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	S.full(center)
-	layer.add_child(center)
-	var shell := PanelContainer.new()
-	shell.name = "MedicalPlayerPopup"
-	shell.set_meta("player_id", id)
-	shell.add_theme_stylebox_override("panel", Charte.style_panneau(S.PANEL, px(Charte.RAYON_PANNEAU), px(20)))
-	shell.custom_minimum_size.x = px(460)
-	center.add_child(shell)
-	var column := S.G.v(px(14))
-	shell.add_child(column)
-	var head := S.G.h(px(14))
-	column.add_child(head)
-	head.add_child(S.G.portrait(int(player.get("portraitIndex", 0)), px(96), player))
-	var words := S.G.v(px(2))
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	S.G.fill(words)
-	head.add_child(words)
-	var full_name := str(player.get("name", ""))
-	var surname := Nom.surname(full_name)
-	var name_label := _text(surname.to_upper(), px(26), S.TEXT, Charte.TITRE_GRAS)
-	name_label.name = "MedicalPlayerPopupName"
-	name_label.clip_text = true
-	words.add_child(name_label)
-	var first := full_name.substr(0, full_name.length() - surname.length()).strip_edges()
-	if not first.is_empty(): words.add_child(_text(first, px(14), S.MUTED))
-	words.add_child(_text(str(player.get("pos", "")), px(14), S.MUTED))
-	var close := S.button("✕", close_player_window)
-	close.name = "MedicalPlayerPopupClose"
-	close.tooltip_text = "Fermer"
-	close.custom_minimum_size = Vector2(px(38), px(38))
-	close.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	head.add_child(close)
-	var tiles := S.G.h(px(10))
-	column.add_child(tiles)
-	var cond: Variant = player.get("condition")
-	if cond is int or cond is float: _tuile(tiles, "CONDITION", "%d" % roundi(float(cond)), Charte.couleur_attribut(float(cond)), float(cond))
-	var charge: Variant = _charge(player)
-	if charge != null: _tuile(tiles, "CHARGE", "%d" % roundi(float(charge)), Charte.couleur_attribut(100.0 - float(charge)), float(charge))
-	var injury := int(player.get("injury", 0))
-	_tuile(tiles, "RETOUR", "%d SEM." % injury if injury > 0 else "APTE", Charte.PERTE if injury > 0 else Charte.GAIN, -1.0)
-	var actions := S.G.h(px(8))
-	column.add_child(actions)
-	var air := Control.new()
-	air.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	S.G.fill(air)
-	actions.add_child(air)
-	var sheet := S.button("FICHE COMPLÈTE   →", open_full_sheet.bind(id))
-	sheet.name = "MedicalPlayerFullSheet"
-	sheet.custom_minimum_size = Vector2(px(220), px(40))
-	sheet.add_theme_font_override("font", Charte.TITRE_GRAS)
-	sheet.add_theme_font_size_override("font_size", px(15))
-	_focus_lisible(sheet)
-	_focus_lisible(close)
-	actions.add_child(sheet)
-	sheet.call_deferred("grab_focus")
-
 ## Bouton secondaire qui reçoit le focus : texte crème et contour crème (lisible, jamais encre sur noir).
 func _focus_lisible(button: Button) -> void:
 	button.add_theme_color_override("font_focus_color", S.TEXT)
@@ -667,14 +592,12 @@ func _focus_lisible(button: Button) -> void:
 	focus.draw_center = false
 	button.add_theme_stylebox_override("focus", focus)
 
-func close_player_window() -> void:
-	_fenetre_id = ""
-	if is_instance_valid(_fenetre): _fenetre.queue_free()
-	_fenetre = null
-
-## Fiche complète posée sur l'infirmerie ; « Retour » ou Échap la referme, on ne quitte jamais la salle.
+## Clic sur un nom = fiche complète posée sur l'infirmerie (comme l'entretien) ; « Retour » ou Échap la referme,
+## on ne quitte jamais la salle. Elle reste ouverte quand la salle se redessine.
 func open_full_sheet(id: String) -> void:
-	close_player_window()
+	close_full_sheet()
+	if id.is_empty(): return
+	MiniFiche.cacher(app)
 	var trouve: Dictionary = load("res://ui/immersive08/fiche_commune.gd").trouver(app, id, "squad")
 	if trouve.is_empty() or not is_instance_valid(ui): return
 	var page := Control.new()
@@ -705,9 +628,11 @@ func open_full_sheet(id: String) -> void:
 	scroll.add_child(fiche)
 	# Les actions de gestion de la fiche attendent la sortie de la salle.
 	load("res://ui/contextual/live_view.gd").neutraliser(fiche)
+	_fiche_id = id
 	back.call_deferred("grab_focus")
 
 func close_full_sheet() -> void:
+	_fiche_id = ""
 	if is_instance_valid(_page_fiche): _page_fiche.queue_free()
 	_page_fiche = null
 

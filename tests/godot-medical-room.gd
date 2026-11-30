@@ -82,6 +82,18 @@ func run() -> void:
 	var staff_portrait: TextureRect = view.find_child("MedicalStaffPortrait", true, false)
 	check(staff_portrait != null and staff_portrait.get_meta("person_id") == "staff:medical:real", "medical member belongs to current club")
 	check(staff_portrait != null and staff_portrait.texture.get_height() == 40, "actual supplied staff portrait wins over fallback")
+	# Clic sur le nom = fiche complète posée sur la salle (comme l'entretien) ; Échap la referme sans quitter la scène.
+	var nom_ligne: Button = view.find_child("MedicalPlayerName_injured_real", true, false)
+	check(nom_ligne != null and not nom_ligne.clip_text and nom_ligne.text == "SUIVI", "list name is the whole surname, never clipped")
+	# (La fiche réelle demande l'application complète : ouverture et Échap sont contrôlés dans godot-three-rooms-flow.)
+	check(nom_ligne != null and nom_ligne.pressed.get_connections().any(func(c: Dictionary): return (c.callable as Callable).get_method() == "open_full_sheet"), "name click opens the full sheet over the room")
+	check(not view.has_method("open_player_window"), "no intermediate small window on name click")
+	# Même donnée, même couleur : condition et charge aux couleurs de l'Entraînement (jamais le citron des notes).
+	var Visuels = preload("res://ui/contextual/training_visuels.gd")
+	var tuile_cond := view.find_child("MedicalState_CONDITION", true, false)
+	var tuile_charge := view.find_child("MedicalState_CHARGE", true, false)
+	check(tuile_cond != null and (tuile_cond.get_child(0).get_child(1) as Label).get_theme_color("font_color") == Visuels.couleur_condition(62.0), "condition uses the training colour")
+	check(tuile_charge != null and (tuile_charge.get_child(0).get_child(1) as Label).get_theme_color("font_color") == Visuels.couleur_charge(48.0), "load uses the training colour")
 	# Charte du 30/11 (accord de Léo via le directeur) : clic direct sur le suivi, plus de bouton « Confirmer ».
 	var confirm: Button = view.find_child("MedicalProtocol_prudent", true, false)
 	check(confirm != null and not confirm.disabled, "injured player with available source has protocol decision")
