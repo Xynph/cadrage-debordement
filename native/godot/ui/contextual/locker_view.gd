@@ -726,20 +726,30 @@ func _meteo(parent: Control, live: Dictionary, phase: String) -> void:
 	var cadre := S.panel(parent, px(12))
 	cadre.name = "TalkWeather"
 	cadre.add_theme_constant_override("separation", px(4))
-	cadre.add_child(_text("LA MÉTÉO  ·  " + titre.to_upper(), px(14), Charte.MORAL, Charte.TITRE_GRAS))
-	# Le vent en pastille (info de jeu courte, sans phrase d'aide) : camp qui l'a dans le dos et la période.
+	# Pas de phrase à l'écran (charte) : le conseil du staff passe en infobulle du titre, la phrase du vent en infobulle
+	# de sa pastille courte « VENT ▶ sigle du camp qui l'a dans le dos ».
+	var conseil := Meteo.conseil(live)
+	var entete := _text("LA MÉTÉO  ·  " + titre.to_upper(), px(14), Charte.MORAL, Charte.TITRE_GRAS)
+	entete.name = "TalkWeatherTitle"
+	if not conseil.is_empty():
+		entete.tooltip_text = conseil
+		entete.mouse_filter = Control.MOUSE_FILTER_PASS
+	cadre.add_child(entete)
 	var periode := 2 if phase == "half" else 1
 	var camp := Meteo.camp_vent(live, periode)
+	var equipes: Array = live.get("teams", [])
 	if camp >= 0:
 		var vent := PanelContainer.new()
 		vent.name = "TalkWind"
-		vent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vent.mouse_filter = Control.MOUSE_FILTER_PASS
+		vent.tooltip_text = Meteo.phrase_vent(live, phase)
 		vent.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		vent.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.PANNEAU_2.lerp(Charte.MORAL, .22), Color.TRANSPARENT, px(10), px(4)))
-		vent.add_child(_text("VENT  ▸  dans le dos de %s en %s période" % [Meteo.nom_camp(live, camp), "seconde" if periode == 2 else "première"], px(13), Charte.MORAL.lerp(Charte.CREME, .35), Charte.TITRE_GRAS))
+		var sigle := S.G.club_abbr(equipes[camp]) if camp < equipes.size() and equipes[camp] is Dictionary else ""
+		var mot := _text("VENT  ▶  " + sigle.to_upper(), px(13), Charte.MORAL.lerp(Charte.CREME, .35), Charte.TITRE_GRAS)
+		mot.name = "TalkWindLabel"
+		vent.add_child(mot)
 		cadre.add_child(vent)
-	var conseil := Meteo.conseil(live)
-	if not conseil.is_empty(): cadre.add_child(_wrap_text(conseil, px(13), S.MUTED))
 
 static func _wrap_text(value: Variant, size: int, color: Color) -> Label:
 	var label := _text(value, size, color)
@@ -824,7 +834,7 @@ func _pastille_note(id: Variant) -> Control:
 	return p
 
 ## Colonnes de la liste (largeurs en px de 720p ; -1 = le nom prend la place restante).
-const COLONNES := [["", 26], ["N°", 34], ["", 36], ["JOUEUR", -1], ["POSTE", 104], ["COND.", 54], ["MORAL", 54], ["RÉACTION", 150], ["NOTE", 50]]
+const COLONNES := [["", 26], ["N°", 34], ["", 36], ["JOUEUR", -1], ["POSTE", 104], ["COND.", 54], ["MORAL", 54], ["RÉACTION", 150], ["NOTE", 50], ["", 22]]
 
 func _fond_ligne(fond: Color, contour: Color = Color.TRANSPARENT) -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()
@@ -862,7 +872,12 @@ func _ligne(participant: Dictionary, rang: int) -> Button:
 	for etat in ["hover", "pressed"]: ligne.add_theme_stylebox_override(etat, _fond_ligne(fond.lerp(Charte.CREME, .10)))
 	ligne.add_theme_stylebox_override("focus", _fond_ligne(Color.TRANSPARENT, Charte.CREME))
 	if not player.is_empty():
-		CarteSurvol.lier_info(app, ligne, str(id), "squad", Callable(), true)
+		var info := CarteSurvol.lier_info(app, ligne, str(id), "squad", Callable(), true)
+		# Le (i) a sa propre colonne (réservée en fin de ligne) et se centre en hauteur sur la ligne.
+		if info != null:
+			var centrer := func(): if is_instance_valid(info) and is_instance_valid(ligne): info.position.y = roundf((ligne.size.y - info.size.y) / 2.0)
+			ligne.resized.connect(centrer)
+			centrer.call()
 		ligne.mouse_entered.connect(_mini_fiche_devant)
 	if not in_audience: ligne.modulate = Color(1, 1, 1, .45)
 	var row := S.G.h(px(8))
@@ -935,7 +950,11 @@ func _ligne(participant: Dictionary, rang: int) -> Button:
 	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	note.custom_minimum_size.x = px(50)
 	note.add_child(_pastille_note(id))
+	var place_info := Control.new()
+	place_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place_info.custom_minimum_size.x = px(22)
 	row.add_child(note)
+	row.add_child(place_info)
 	ligne.tooltip_text = "%d · %s · %s" % [number, full_name, poste_long] + (" · " + str(reaction.label) if reaction.has("label") else "")
 	# La ligne tient tout son contenu (numéro en Anton, pastilles), quelle que soit l'échelle.
 	var hauteur := px(24)

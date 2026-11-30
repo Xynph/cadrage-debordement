@@ -16,9 +16,15 @@ const SUJETS := {
 	"morale": ["MORAL", Charte.MORAL, "●"], "load": ["CHARGE PHYSIQUE", Charte.REPOS, "▼"],
 	"staff_alignment": ["TRAVAIL DU STAFF", Charte.CONFIANCE, "●"], "consolider": ["SÉRIE DE VICTOIRES", Charte.GAIN, "▲"],
 	"repartir": ["SÉRIE DE DÉFAITES", Charte.PERTE, "▼"], "rebond": ["VICTOIRE DE REBOND", Charte.GAIN, "▲"]}
-## Approche d'une réponse (même lecture que le moteur, `relationshipChoice` / `teamChoice`) : un mot, jamais l'effet.
-const APPROCHES := {"ecouter": ["ÉCOUTER", Charte.MORAL], "rassurer": ["RASSURER", Charte.REPOS], "clarifier": ["CLARIFIER", Charte.INTENSIF],
-	"rassembler": ["RASSEMBLER", Charte.MORAL], "apaiser": ["APAISER", Charte.REPOS], "exiger": ["EXIGER", Charte.INTENSIF]}
+## Mot d'approche d'une réponse : son intention (`intent` du moteur), jamais l'effet (le moteur n'en donne aucun par
+## réponse). Si deux réponses de la scène ont la même intention, chacune prend le mot de son ton (un mot par ton).
+const MOTS_INTENTIONS := {"accountability": "RESPONSABILISER", "autonomy": "AUTONOMIE", "challenge": "DÉFI",
+	"clarify_constraints": "CADRER", "clarify_role": "SON RÔLE", "cohesion": "COHÉSION", "debrief": "DÉBRIEF",
+	"development": "PROGRESSION", "discipline": "DISCIPLINE", "focus": "CONCENTRATION", "raise_standards": "EXIGENCE",
+	"recognition": "RECONNAISSANCE", "recovery": "RÉCUPÉRATION", "release_pressure": "DÉCOMPRESSER",
+	"respect_opposition": "RESPECT", "support": "SOUTIEN", "tactical_focus": "PLAN DE JEU", "welfare": "BIEN-ÊTRE"}
+const MOTS_TONS := {"calm": "APAISER", "demanding": "EXIGER", "warm": "ENCOURAGER", "furious": "SECOUER",
+	"protective": "PROTÉGER", "assertive": "AFFIRMER", "reflective": "ÉCOUTER"}
 ## Suite indiquée par le reçu (`decision.nextStep`).
 const SUITES := {"relationships": "RELATIONS", "training": "ENTRAÎNEMENT", "staff": "STAFF", "preparation": "PRÉPARATION"}
 var director: Node
@@ -87,7 +93,9 @@ func _draw() -> void:
 	var surface := S.panel(center, px(16))
 	surface.name = "ConversationPanel"
 	surface.add_theme_constant_override("separation", px(10))
-	surface.get_parent().get_parent().custom_minimum_size.x = px(560)
+	surface.get_parent().get_parent().custom_minimum_size.x = px(500)
+	# Au plus ~40 % de la largeur : la salle reste visible à gauche.
+	surface.get_parent().get_parent().size_flags_horizontal = Control.SIZE_SHRINK_END
 	# Le panneau épouse son contenu, centré en hauteur sur la salle (pas de grand vide sous les réponses).
 	surface.get_parent().get_parent().size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_personne(surface)
@@ -149,7 +157,7 @@ func _personne(parent: VBoxContainer) -> void:
 		if moral != null: pills.add_child(_pastille("MORAL  %d" % roundi(float(moral)), Charte.MORAL, "ConversationMorale"))
 		var satisfaction: Variant = person.get("satisfaction", {}).get("score") if person.get("satisfaction") is Dictionary else null
 		if satisfaction is int or satisfaction is float:
-			pills.add_child(_pastille("SATISFACTION  %d" % roundi(float(satisfaction)), Charte.couleur_attribut(float(satisfaction)), "ConversationSatisfaction"))
+			pills.add_child(_pastille("SATISFACTION  %d" % roundi(float(satisfaction)), Charte.CONFIANCE, "ConversationSatisfaction"))
 
 ## Avant la réponse : une grande carte par réponse (ton, phrase, approche) ; un clic l'envoie. Sorties neutres.
 func _reponses(parent: VBoxContainer) -> void:
@@ -237,9 +245,9 @@ func _carte(option: Dictionary, enabled: bool, chosen: bool = false) -> Button:
 	sentence.max_lines_visible = 3
 	S.G.fill(sentence)
 	words.add_child(sentence)
-	var approche: Array = APPROCHES.get(_approche(option), [])
+	var approche := str(_mots_approche().get(str(option.get("id", "")), ""))
 	if not approche.is_empty():
-		var pill := _pastille(str(approche[0]), approche[1], "ConversationChoiceApproach")
+		var pill := _pastille(approche, teinte, "ConversationChoiceApproach")
 		pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(pill)
 	var hauteur := px(56)
@@ -353,17 +361,23 @@ func _moral(player: Dictionary) -> Variant:
 			return score if score is int or score is float else null
 	return null
 
-## Même lecture que le moteur (scene-invitations.cjs `relationshipChoice`, `teamChoice`).
-func _approche(option: Dictionary) -> String:
-	var intent := str(option.get("intent", "")).to_lower()
-	var tone := str(option.get("tone", ""))
-	var famille := "clarifier"
-	var ecoute := RegEx.create_from_string("listen|écout|ecout|dialog|understand|debrief|autonomy")
-	var soutien := RegEx.create_from_string("support|reassur|encour|apais|rassur|soutien|welfare|recovery")
-	if ecoute.search(intent) != null: famille = "ecouter"
-	elif soutien.search(intent) != null or tone in ["warm", "protective"]: famille = "rassurer"
-	if invitation.get("kind") == "team_meeting": return {"ecouter":"rassembler", "rassurer":"apaiser", "clarifier":"exiger"}[famille]
-	return famille
+## Mot d'approche de chaque réponse de la scène (id -> mot), sans doublon : intentions si elles sont toutes distinctes,
+## sinon le mot du ton ; un mot qui resterait en double n'est pas affiché.
+func _mots_approche() -> Dictionary:
+	var options: Array = invitation.get("options", [])
+	var mots := {}
+	for source: Callable in [func(o: Dictionary) -> String: return str(MOTS_INTENTIONS.get(str(o.get("intent", "")), "")),
+			func(o: Dictionary) -> String: return str(MOTS_TONS.get(str(o.get("tone", "")), ""))]:
+		mots.clear()
+		var vus := {}
+		for option: Dictionary in options:
+			var mot: String = source.call(option)
+			mots[str(option.get("id", ""))] = mot
+			vus[mot] = int(vus.get(mot, 0)) + 1
+		if not vus.has("") and vus.size() == options.size(): return mots
+	for id: String in mots.keys():
+		if mots.values().count(mots[id]) > 1 or str(mots[id]).is_empty(): mots[id] = ""
+	return mots
 
 func _tone_color(tone: String) -> Color:
 	if tone == "reflective": return Charte.VERT_CLAIR

@@ -255,9 +255,17 @@ func run() -> void:
 		if button.text == "REVENIR AU COURRIER" or button.name.begins_with("ConversationChoice_"):
 			check(Rect2(Vector2.ZERO,host.size).encloses(button.get_global_rect()), "office action visible at 720p")
 			check(button.get_global_rect().size.y >= 24, "office target at least 24 px at 720p")
+	var mots: Array = director.view.find_children("ConversationChoiceApproach", "", true, false).map(func(p: Node) -> String: return (p.find_child("PillText", true, false) as Label).text)
+	var distincts := {}
+	for mot: String in mots: distincts[mot] = true
+	check(mots.size() == options.size() and distincts.size() == mots.size(), "one distinct approach word per answer " + str(mots))
+	var panneau: Control = director.view.find_child("ConversationPanel", true, false)
+	check(panneau != null and panneau.get_parent().get_parent().get_global_rect().size.x <= host.size.x * 0.42, "interview panel leaves the room visible at 720p")
 	await photographier("entretien-1280x720")
 	await taille(Vector2i(1920,1080)); await photographier("entretien-1920x1080")
 	await taille(Vector2i(2560,1440)); await photographier("entretien-2560x1440")
+	panneau = director.view.find_child("ConversationPanel", true, false)
+	check(panneau != null and panneau.get_parent().get_parent().get_global_rect().size.x <= host.size.x * 0.42, "interview panel leaves the room visible at 1440p")
 	await taille(Vector2i(1280,720))
 	buttons = director.view.find_children("*", "Button", true, false)
 	var gold := buttons.filter(func(b: Button) -> bool: return (b.get_theme_stylebox("normal") as StyleBoxFlat) != null and (b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.is_equal_approx(Charte.DORE))
