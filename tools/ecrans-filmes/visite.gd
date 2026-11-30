@@ -725,8 +725,9 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			app._navigate("Stratégie")
 			await stabiliser()
 			if app.route != "Stratégie": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
-			var onglets := app.find_child("StrategyTabs", true, false) as TabContainer
-			if onglets == null or onglets.current_tab != int(ecran.onglet): return {"statut": "echec", "note": "onglet de Direction non affiché"}
+			# Onglets en pilules (30/11) : StrategyTabs = rangée de pilules, StrategyPages = une page visible à la fois.
+			var pages := app.find_child("StrategyPages", true, false) as Control
+			if pages == null or int(ecran.onglet) >= pages.get_child_count() or not (pages.get_child(int(ecran.onglet)) as Control).visible: return {"statut": "echec", "note": "onglet de Direction non affiché"}
 			if ecran.has("zone"):
 				var zone := app.find_child(str(ecran.zone), true, false) as Control
 				if zone == null: return {"statut": "echec", "note": "zone %s absente" % ecran.zone}
