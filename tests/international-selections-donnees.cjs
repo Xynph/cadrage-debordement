@@ -154,3 +154,20 @@ test('pressentis : jamais dans une fenêtre passée ni commencée, à toute date
     }
   }
 });
+
+test('prochaine fenêtre de chaque sélection : début ET fin, même au-delà des 90 jours et de la saison', () => {
+  const { model } = harness();
+  const next = model.international.availability.nationWindows;
+  const date = '2027-01-10';
+  assert.ok(next && Object.keys(next).length > 0, 'au moins une sélection a une fenêtre à venir');
+  for (const [nation, window] of Object.entries(next)) {
+    assert.ok(window.from && window.through && window.from <= window.through, nation + ' : début et fin');
+    assert.ok(window.through >= date, nation + ' : fenêtre non terminée');
+    assert.ok(window.competition, nation + ' : compétition nommée');
+  }
+  const horizon = new Date(Date.parse(date + 'T00:00:00Z') + 90 * 86400000).toISOString().slice(0, 10);
+  assert.ok(Object.values(next).some(window => window.from > horizon), 'des fenêtres au-delà des 90 jours sont exposées (RETOUR de juillet)');
+  assert.deepEqual(selections.nationWindows([{ competitionId: 'x', nation: 'FRA', from: '2027-07-01', through: '2027-07-20' },
+    { competitionId: 'y', nation: 'FRA', from: '2027-03-01', through: '2027-03-15' }, { competitionId: 'z', nation: 'FRA', from: '2026-01-01', through: '2026-01-05' }], date),
+  { FRA: { competitionId: 'y', competition: 'y', from: '2027-03-01', through: '2027-03-15' } });
+});
