@@ -13,7 +13,7 @@ const Availability = preload("res://ui/international_availability.gd")
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const MOIS_LONGS := ["JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"]
 ## Colonnes de la liste : clé de tri, titre, poids de largeur.
-const COLONNES := [["rang", "N°", .75], ["nation", "SÉLECTION", 2.8], ["competition", "COMPÉTITION", 2.9], ["fenetre", "FENÊTRE", 1.65], ["retour", "RETOUR", 1.25], ["match", "PROCHAIN MATCH", 3.7], ["joueurs", "JOUEURS", 1.5]]
+const COLONNES := [["rang", "N°", 1.0], ["nation", "SÉLECTION", 2.8], ["competition", "COMPÉTITION", 2.9], ["fenetre", "FENÊTRE", 1.65], ["retour", "RETOUR", 1.25], ["match", "PROCHAIN MATCH", 3.45], ["joueurs", "JOUEURS", 1.5]]
 
 static func _iv() -> GDScript: return load("res://ui/international_view.gd")
 
@@ -179,7 +179,26 @@ static func donnees(app: Control, international: Dictionary, names: Dictionary) 
 				ligne.debut = choisi.debut
 				ligne.fin = choisi.fin
 				ligne.etat = "encours" if str(choisi.debut) <= today else "avenir"
-		for w: Dictionary in windows:
+		# Une fenêtre EN COURS prime sur la suivante : début/fin du moteur, RETOUR = fin de la fenêtre en cours + 1 jour.
+		var proche_fenetre: Variant = fenetres_nation.get(id)
+		var en_cours_fenetre := {}
+		if proche_fenetre is Dictionary and not str(proche_fenetre.get("through", "")).is_empty() and str(proche_fenetre.get("from", "")) <= today and str(proche_fenetre.through) >= today:
+			en_cours_fenetre = proche_fenetre
+		else:
+			for w: Dictionary in windows:
+				var membre := false
+				for n: Variant in w.get("nations", []):
+					if n is Dictionary and str(n.get("id", "")) == id: membre = true
+				if membre and str(w.get("from", "")) <= today and str(w.get("through", "")) >= today:
+					en_cours_fenetre = w
+					break
+		var en_cours := not en_cours_fenetre.is_empty()
+		if en_cours:
+			ligne.debut = str(en_cours_fenetre.get("from", ""))
+			ligne.fin = str(en_cours_fenetre.get("through", ""))
+			ligne.retour = _lendemain(str(en_cours_fenetre.get("through", "")))
+			ligne.etat = "encours"
+		for w: Dictionary in ([] if en_cours else windows):
 			var inclus := false
 			for n: Variant in w.get("nations", []):
 				if n is Dictionary and str(n.get("id", "")) == id: inclus = true
@@ -190,8 +209,7 @@ static func donnees(app: Control, international: Dictionary, names: Dictionary) 
 				ligne.etat = "avenir"
 				break
 		# Fenêtres au-delà des 90 jours (juillet, etc.) : début et fin viennent du moteur (availability.nationWindows).
-		var proche_fenetre: Variant = fenetres_nation.get(id)
-		if str(ligne.retour).is_empty() and proche_fenetre is Dictionary and not str(proche_fenetre.get("through", "")).is_empty():
+		if not en_cours and str(ligne.retour).is_empty() and proche_fenetre is Dictionary and not str(proche_fenetre.get("through", "")).is_empty():
 			if str(proche_fenetre.get("from", "")) > today:
 				ligne.debut = str(proche_fenetre.from)
 				ligne.fin = str(proche_fenetre.through)
@@ -314,11 +332,13 @@ static func _colonne_ajustee(colonne: VBoxContainer) -> Control:
 		await cadre.get_tree().process_frame
 		for n: Control in optionnels:
 			if not is_instance_valid(cadre) or int(cadre.get_meta("essai", 0)) != essai or not cadre.is_inside_tree(): return
-			colonne.reset_size()
+			colonne.size = Vector2(cadre.size.x, 0)
 			if colonne.get_combined_minimum_size().y <= cadre.size.y: break
 			n.visible = false
 			await cadre.get_tree().process_frame
-		if is_instance_valid(colonne): colonne.reset_size()
+		if is_instance_valid(colonne):
+			colonne.size = Vector2(cadre.size.x, 0)
+			_maj_plus_frise(colonne)
 	cadre.resized.connect(ajuster)
 	ajuster.call_deferred()
 	return cadre
@@ -489,6 +509,11 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 	tete.add_child(titre)
 	tete.add_child(_pastille("Aujourd'hui · %s" % _jour_mois(today), Charte.DORE, "flag", 18))
 	var gauche := C.px(300)
+	# « +N » : lignes masquées faute de place ; un clic ouvre la petite fenêtre avec toutes les lignes (même principe que
+	# DispoFrisePlus). Le texte et la visibilité sont mis à jour par la colonne ajustée.
+	var plus_lignes: Button = load("res://ui/selections_visuel.gd")._pilule("+1", Charte.DORE, func(): _fenetre_lignes_frise(app, bandes), "InternationalFrisePlus", "calendar", 16)
+	plus_lignes.visible = false
+	tete.add_child(plus_lignes)
 	var haut_axe := maxi(C.px(30), 22)
 	var hauteur := maxi(25, C.px(C.reach(30)))
 	var largeur_pistes: Array[Control] = []
@@ -498,40 +523,90 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 	vide.custom_minimum_size = Vector2(gauche, haut_axe)
 	axe.add_child(vide)
 	var piste_axe := Control.new()
+	piste_axe.name = "InternationalFriseAxe"
 	piste_axe.custom_minimum_size = Vector2(10, haut_axe)
 	C.fill(piste_axe)
 	axe.add_child(piste_axe)
 	largeur_pistes.append(piste_axe)
 	var police: Font = C.BOLD
 	var taille_texte := maxi(13, C.px(17))
-	piste_axe.draw.connect(func():
+	# Étiquettes de mois : chacune au début de SON mois (x du 1er du mois). Si le mot ne tient pas avant le mois suivant, on
+	# passe à l'initiale ; si une étiquette toucherait la précédente (ou ne tient pas du tout), on ne l'affiche pas.
+	# Les rectangles dessinés sont exposés (meta « mois_rects ») pour les garde-fous.
+	var placer_mois := func() -> Array:
 		var l := piste_axe.size.x
+		var rects: Array = []
+		var fin_precedent := -1000000.0
+		var y_base := haut_axe - C.px(8)
+		var haut_texte := police.get_height(taille_texte)
 		for m in nb_mois:
-			var jm := _jours("%04d-%02d-01" % [annee + (mois0 - 1 + m) / 12, (mois0 - 1 + m) % 12 + 1])
+			var mois_num := (mois0 - 1 + m) % 12 + 1
+			var jm := _jours("%04d-%02d-01" % [annee + (mois0 - 1 + m) / 12, mois_num])
+			var jm_suivant := _jours("%04d-%02d-01" % [annee + (mois0 + m) / 12, (mois0 + m) % 12 + 1]) if m < nb_mois - 1 else j1
 			var x := (jm - j0) / (j1 - j0) * l
-			var mot: String = MOIS[(mois0 - 1 + m) % 12]
+			var x_suivant := (jm_suivant - j0) / (j1 - j0) * l
 			var xt := x + C.px(6)
-			var x_auj := (jour_today - j0) / (j1 - j0) * l
+			var mot: String = MOIS[mois_num - 1]
 			var largeur_mot := police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_texte).x
-			# Le trait « aujourd'hui » ne doit jamais toucher un nom de mois : le mot passe à sa droite.
-			if x_auj > xt - C.px(5) and x_auj < xt + largeur_mot + C.px(5): xt = x_auj + C.px(6)
-			piste_axe.draw_string(police, Vector2(xt, haut_axe - C.px(8)), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_texte, Charte.IVOIRE_2))
+			if xt + largeur_mot > x_suivant - C.px(4):
+				mot = mot.left(1).to_upper()
+				largeur_mot = police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_texte).x
+			if xt + largeur_mot > x_suivant - C.px(2) or xt < fin_precedent + C.px(6): continue
+			fin_precedent = xt + largeur_mot
+			var rect := Rect2(xt, y_base - police.get_ascent(taille_texte), largeur_mot, haut_texte)
+			rects.append({"rect": rect, "mois": mois_num, "debut": x, "fin": x_suivant, "mot": mot})
+		piste_axe.set_meta("mois_rects", rects)
+		return rects
+	piste_axe.resized.connect(placer_mois)
+	piste_axe.draw.connect(func():
+		for e: Dictionary in placer_mois.call():
+			piste_axe.draw_string(police, Vector2((e.rect as Rect2).position.x, haut_axe - C.px(8)), str(e.mot), HORIZONTAL_ALIGNMENT_LEFT, -1, taille_texte, Charte.IVOIRE_2))
 	# Une ligne par compétition (plusieurs bandes sur la même ligne), les plus proches d'abord, sept au plus.
 	var groupes := {}
 	for s: Dictionary in bandes:
 		if not groupes.has(s.libelle): groupes[s.libelle] = {"libelle": s.libelle, "couleur": s.couleur, "cle": s.cle, "segs": []}
 		groupes[s.libelle].segs.append(s)
 	var rows: Array = groupes.values()
-	rows.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.segs[0]["from"]) < str(b.segs[0]["from"]))
+	# Priorité : fenêtres en cours, puis à venir les plus proches, puis passées (la plus récente d'abord). Sept lignes au plus,
+	# affichées dans l'ordre du calendrier ; la prochaine fenêtre n'est jamais masquée (voir « +N » plus bas).
+	var j_today := _jours(today)
+	for r: Dictionary in rows:
+		var cle_prio := 3.0e6
+		var prochaine_debut := 3.0e6
+		for sg: Dictionary in r.segs:
+			var du := _jours(str(sg["from"]))
+			var au := _jours(str(sg.through))
+			if du <= j_today and au >= j_today: cle_prio = minf(cle_prio, du - j_today)
+			elif du > j_today:
+				cle_prio = minf(cle_prio, 1.0e6 + du - j_today)
+				prochaine_debut = minf(prochaine_debut, du)
+			else: cle_prio = minf(cle_prio, 2.0e6 + j_today - au)
+		r["prio"] = cle_prio
+		r["debut_avenir"] = prochaine_debut
+	rows.sort_custom(func(a: Dictionary, b: Dictionary): return float(a.prio) < float(b.prio))
 	rows = rows.slice(0, 7)
+	var prochaine_libelle := ""
+	var prochaine_j := 3.0e6
+	for i in rows.size():
+		rows[i]["rang_prio"] = i
+		if float(rows[i].debut_avenir) < prochaine_j:
+			prochaine_j = float(rows[i].debut_avenir)
+			prochaine_libelle = str(rows[i].libelle)
+	panneau.set_meta("prochaine", prochaine_libelle)
+	rows.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.segs[0]["from"]) < str(b.segs[0]["from"]))
+	var rangs_optionnels: Array = []
 	var hauteur_rail := C.px(18)
 	var pistes: Array[Control] = []
 	var rangs: Array = []
 	for ri in rows.size():
 		var b: Dictionary = rows[ri]
 		var rang := C.h(0)
-		if ri >= 2: _optionnel(rang, 8.0 + ri * .01)
-		elif ri == 1: _optionnel(rang, 4.0)
+		rang.name = "InternationalFriseRang_" + str(b.libelle).validate_node_name()
+		rang.set_meta("libelle", str(b.libelle))
+		if str(b.libelle) != prochaine_libelle:
+			if int(b.rang_prio) >= 2: _optionnel(rang, 8.0 + int(b.rang_prio) * .01)
+			elif int(b.rang_prio) == 1: _optionnel(rang, 4.0)
+		rangs_optionnels.append(rang)
 		col.add_child(rang)
 		var etiquette := Button.new()
 		etiquette.name = "InternationalFriseLien_" + str(b.libelle).validate_node_name()
@@ -589,9 +664,36 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 	for piste: Control in pistes + [piste_axe]:
 		piste.draw.connect(func():
 			var x := (jour_today - j0) / (j1 - j0) * piste.size.x
-			piste.draw_line(Vector2(x, 0), Vector2(x, piste.size.y), Charte.DORE, maxf(2.0, C.px(3))))
+			# Sur l'axe, le trait reste sous les noms de mois : il ne touche jamais une étiquette.
+			var y0: float = haut_axe - C.px(4) if piste == piste_axe else 0.0
+			piste.draw_line(Vector2(x, y0), Vector2(x, piste.size.y), Charte.DORE, maxf(2.0, C.px(3))))
 	for piste: Control in pistes + [piste_axe]: piste.resized.connect(piste.queue_redraw)
+	plus_lignes.set_meta("lignes", rangs_optionnels)
 	return panneau
+
+## Mise à jour du « +N » de la frise : nombre de lignes masquées par l'ajustement de la colonne.
+static func _maj_plus_frise(colonne: Control) -> void:
+	for n: Node in colonne.find_children("InternationalFrisePlus", "Button", true, false):
+		var b := n as Button
+		var cachees := 0
+		for r: Variant in b.get_meta("lignes", []):
+			if is_instance_valid(r) and not (r as Control).visible: cachees += 1
+		b.visible = cachees > 0
+		b.text = "+%d" % cachees
+
+## Petite fenêtre « toutes les lignes » de la frise : une bande datée par fenêtre, cliquable vers les éditions.
+static func _fenetre_lignes_frise(app: Control, bandes: Array) -> void:
+	load("res://ui/selections_visuel.gd").fenetre(app, "FENÊTRES INTERNATIONALES", "", Charte.DORE, func(col: VBoxContainer):
+		var tries: Array = bandes.duplicate()
+		tries.sort_custom(func(a: Dictionary, b: Dictionary): return str(a["from"]) < str(b["from"]))
+		for b: Dictionary in tries:
+			var ligne := C.h(10)
+			ligne.name = "InternationalFriseFenetreLigne_" + str(b.libelle).validate_node_name() + str(b["from"]).validate_node_name()
+			col.add_child(ligne)
+			var nom := _anton(str(b.libelle), 20, b.couleur)
+			C.fill(nom)
+			ligne.add_child(nom)
+			ligne.add_child(_texte_ligne(_plage(str(b["from"]), str(b.through)), Charte.IVOIRE, 20)))
 
 # ---------------------------------------------------------------- pressentis (si le moteur les fournit)
 

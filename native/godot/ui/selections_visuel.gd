@@ -531,7 +531,7 @@ static func _pied_offres(app: Control, view: Control, role: String) -> void:
 		rangee_poste.move_child(drapeau, 0)
 	poste.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(poste)
-	var reputation := _pastille("Réputation ▼", Charte.PERTE, "arrow")
+	var reputation := _pastille("Réputation ▼", Charte.PERTE, "star")
 	reputation.name = "NationalJobLeaveEnjeuReputation"
 	reputation.tooltip_text = "Réputation"
 	reputation.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -540,7 +540,12 @@ static func _pied_offres(app: Control, view: Control, role: String) -> void:
 ## Compétition à venir d'une nation (fenêtre des 90 jours, sinon première rencontre annoncée).
 static func _competition_de(international: Dictionary, nation: String, today: String) -> Dictionary:
 	var dispo: Dictionary = international.get("availability", {}) if international.get("availability") is Dictionary else {}
+	# Fenêtre en cours d'abord (même règle que la liste des sélections : elle prime sur la suivante).
+	var nw_cours: Variant = dispo.get("nationWindows", {}).get(nation) if dispo.get("nationWindows") is Dictionary else null
+	if nw_cours is Dictionary and not str(nw_cours.get("through", "")).is_empty() and str(nw_cours.get("from", "")) <= today and str(nw_cours.through) >= today:
+		return {"cle": str(nw_cours.competitionId), "nom": str(nw_cours.get("competition", nw_cours.competitionId)), "from": str(nw_cours.from), "through": str(nw_cours.through)}
 	for w: Dictionary in dispo.get("windows", []):
+		if str(w.get("through", "")) < today: continue
 		for n: Dictionary in w.get("nations", []):
 			if str(n.get("id", "")) == nation: return {"cle": str(w.competitionId), "nom": str(w.competitionName), "from": str(w.from), "through": str(w.through)}
 	# Fenêtre au-delà des 90 jours : début ET fin viennent du moteur (availability.nationWindows).
@@ -1160,7 +1165,7 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 	if visibles < windows.size():
 		var suite: Dictionary = windows[visibles]
 		var c_suite := _couleur_comp(str(suite.competitionId), str(suite.competitionName))
-		var plus := _pilule("+%d fenêtres" % (windows.size() - visibles), c_suite, _fenetre_window.bind(app, suite, c_suite), "DispoFrisePlus", "calendar", 16)
+		var plus := _pilule(("+%d fenêtre" if windows.size() - visibles == 1 else "+%d fenêtres") % (windows.size() - visibles),c_suite, _fenetre_window.bind(app, suite, c_suite), "DispoFrisePlus", "calendar", 16)
 		plus.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		contenu_frise.add_child(plus)
 	return carte
