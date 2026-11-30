@@ -103,7 +103,7 @@ func reussie() -> Dictionary:
 		var score := [24, 18] if res == "V" else ([15, 15] if res == "N" else [16, 22])
 		rounds.append({"round":i + 1, "opponent":clubs[adversaires[i]], "home":i % 2 == 0, "score":score, "result":res, "rank":rangs[i]})
 	var xv_l := [[1,"Pilier gauche","Tomas HARGREAVE",0,24,7.1],[2,"Talonneur","Dewi PRICHARD",1,23,7.2],[3,"Pilier droit","Mosese TUILAGI-ROSS",3,22,7.0],
-		[4,"Deuxième ligne","Jean-Baptiste OKONJO",0,25,7.2],[5,"2e ligne","Fraser McKEOWN",4,24,7.1],[6,"3e ligne aile","Liam ASHCROFT",1,23,7.3],
+		[4,"Deuxième ligne","Jean-Baptiste OKONJO",0,25,7.2],[5,"Deuxième ligne","Fraser McKEOWN",4,24,7.1],[6,"3e ligne aile","Liam ASHCROFT",1,23,7.3],
 		[7,"Troisième ligne aile","Jonathan BRENNARD",0,22,7.2],[8,"3e ligne centre","Linden NORTH",2,26,7.2],[9,"Demi de mêlée","Ruairi DONNELLY",0,24,7.3],
 		[10,"Demi d’ouverture","Rhys PENDLETON",2,27,7.4],[11,"Ailier","Callum REDFERN",2,25,7.1],[12,"Centre","Shaun BOWKER",2,28,7.0],
 		[13,"Centre","Kofi MENSAH-LEE",1,21,7.1],[14,"Ailier","Josh WETHERALL",5,20,7.2],[15,"Arrière","Elliot STRANGE",3,23,7.3]]
@@ -127,7 +127,7 @@ func reussie() -> Dictionary:
 	for i in cash.size(): historique.append({"week":i * 4 + 1, "cash":cash[i] * 1000})
 	return {"season":2026, "label":"2026-2027", "club":nous, "league":{"id":"eng2", "name":"Division d’accession anglaise", "rounds":26},
 		"verdict":{"code":"champion", "word":"CHAMPION", "regularRank":3},
-		"highlight":{"label":"Finale", "opponent":clubs[0], "home":false, "neutral":true, "score":[24, 22], "won":true, "venue":"Crownfield Park"},
+		"highlight":{"label":"Finale", "reason":"Finale", "opponent":clubs[0], "home":false, "neutral":true, "score":[24, 22], "won":true, "venue":"Crownfield Park"},
 		"record":{"played":26, "won":17, "drawn":1, "lost":8, "pf":718, "pa":455, "diff":263, "points":82, "bonus":12, "tries":84,
 			"home":{"won":11, "drawn":0, "lost":2}, "away":{"won":6, "drawn":1, "lost":6},
 			"overall":{"played":30, "won":20, "drawn":1, "lost":9, "pf":790, "pa":496, "tries":93, "homeMatches":14}},
@@ -158,7 +158,7 @@ func ratee() -> Dictionary:
 	var long := club(3, "Parme Émilie Athletic Rugby Football Club XV", "VMX", "#1f5e8c")
 	r.club = long
 	r.verdict = {"code":"relegated", "word":"RELÉGUÉ", "regularRank":13}
-	r.highlight = {"label":"Plus large victoire", "opponent":r.standings[13].club, "home":true, "neutral":false, "score":[41, 10], "won":true, "venue":""}
+	r.highlight = {"label":"Journée 7", "reason":"Plus large victoire", "opponent":r.standings[13].club, "home":true, "neutral":false, "score":[41, 10], "won":true, "venue":""}
 	r.record = {"played":26, "won":6, "drawn":1, "lost":19, "pf":402, "pa":688, "diff":-286, "points":31, "bonus":5, "tries":44,
 		"home":{"won":5, "drawn":1, "lost":7}, "away":{"won":1, "drawn":0, "lost":12},
 		"overall":{"played":28, "won":7, "drawn":1, "lost":20, "pf":430, "pa":720, "tries":47, "homeMatches":13}}
@@ -263,6 +263,29 @@ func sigles_debordent(vue: Control) -> Array:
 		if parent == null or parent.name != "ClubCrestRecolored": continue
 		var larg := Outils.largeur_sigle(l)
 		if larg > parent.size.x * 0.45: fautes.append("%s : sigle %.0f px dans un écusson de %.0f px" % [l.text, larg, parent.size.x])
+	return fautes
+
+## Contraste (rapport WCAG) entre deux couleurs.
+func contraste(a: Color, b: Color) -> float:
+	var la := 0.2126 * a.srgb_to_linear().r + 0.7152 * a.srgb_to_linear().g + 0.0722 * a.srgb_to_linear().b
+	var lb := 0.2126 * b.srgb_to_linear().r + 0.7152 * b.srgb_to_linear().g + 0.0722 * b.srgb_to_linear().b
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+## Lettres de la grille des notes (petite fenêtre) dont l'encre se confond avec le disque : contraste sous 3.
+func lettres_illisibles(fenetre: Node) -> Array:
+	var fautes: Array = []
+	var vues := 0
+	for l: Label in labels(fenetre):
+		if not (l.text.left(1) in ["A", "B", "C", "D"]) or l.text.length() > 1 and not (l.text.substr(1) in ["+", "-"]): continue
+		var disque: Node = l.get_parent()
+		while disque != null and not (disque is Panel): disque = disque.get_parent()
+		if disque == null: continue
+		var sb := (disque as Panel).get_theme_stylebox("panel")
+		if not (sb is StyleBoxFlat) or (sb as StyleBoxFlat).bg_color.a < 0.5: continue
+		vues += 1
+		var c := contraste(l.get_theme_color("font_color"), (sb as StyleBoxFlat).bg_color)
+		if c < 3.0: fautes.append("%s %.1f" % [l.text, c])
+	if vues == 0: fautes.append("aucune lettre vue")
 	return fautes
 
 ## Textes coupés par une ellipse : jamais dans le récap (prénom court, poste abrégé, taille commune à la place).
@@ -448,6 +471,43 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 					if t in ["HCX", "MDS", "PMT"]: vues += 1
 			check(seules.is_empty(), "%s %s : aucune étiquette de club réduite à un article %s" % [variante, res, str(seules)])
 			check(vues > 0, "%s %s : les clubs à article du XV sont nommés (abréviation)" % [variante, res])
+	# 2c. Troisième passage : onglet nommé comme l'écran, adversaire en clair, périmètre des tribunes, un seul libellé par poste.
+	if idx_xv >= 0: check(str(vue.etapes[idx_xv].libelle) == "XV de la saison", variante + " : onglet « XV de la saison » (un seul nom)")
+	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		await taille(app, res)
+		vue.aller(0)
+		await settle(3)
+		var marquant: Node = vue.find_child("RecapMatchMarquant", true, false)
+		var adv: String = str(recap.highlight.opponent.abbr)
+		var mots: Array = labels(marquant).map(func(l: Label) -> String: return l.text)
+		check(adv in mots, "%s %s : match marquant, adversaire en clair (%s) %s" % [variante, res, adv, str(mots)])
+		check(mots.any(func(t: String) -> bool: return str(recap.highlight.reason).to_upper() in t), "%s %s : match marquant, motif dit %s" % [variante, res, str(mots)])
+		var idx_fin: int = vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find("fin")
+		vue.aller(idx_fin)
+		await settle(3)
+		var trib: Node = vue.find_child("RecapTribunes", true, false)
+		var n_perim := labels(trib).filter(func(l: Label) -> bool: return l.text.to_lower() == "toutes compét.").size()
+		check(n_perim >= 2, "%s %s : tribunes, périmètre « toutes compét. » sous la moyenne et les matchs à domicile (%d)" % [variante, res, n_perim])
+		if idx_xv >= 0:
+			vue.aller(idx_xv)
+			await settle(3)
+			var formes := {}
+			for z: Node in vue.find_children("RecapXv_*", "", true, false):
+				for l: Label in labels(z):
+					if " · " in l.text and ("2e l" in l.text or "Deuxième" in l.text): formes[l.text.split(" · ")[1]] = true
+			check(formes.size() <= 1, "%s %s : XV, un seul libellé pour la deuxième ligne %s" % [variante, res, str(formes.keys())])
+	# Axe de trésorerie : au moins trois graduations, une seule unité.
+	var Fin = load("res://ui/contextual/recap_saison_ecran_finances.gd")
+	for plage: Array in [[3100000.0, 4400000.0], [-120000.0, 450000.0], [0.0, 900000.0], [3950000.0, 4050000.0], [300000.0, 612000.0], [2500000.0, 4200000.0]]:
+		var pas: float = Fin._pas_graduations(plage[0], plage[1])
+		var n_grad := int(floorf(plage[1] / pas) - ceilf(plage[0] / pas)) + 1
+		check(n_grad >= 3, "%s : axe de trésorerie %s, au moins 3 graduations (%d, pas %s)" % [variante, str(plage), n_grad, str(pas)])
+		var grand: bool = Fin._en_millions(plage[0], plage[1])
+		var vus := {}
+		for k in n_grad:
+			var gv: float = (ceilf(plage[0] / pas) + k) * pas
+			vus[Fin._graduation(gv, grand, pas)] = true
+		check(vus.size() == n_grad, "%s : axe de trésorerie %s, graduations toutes différentes %s" % [variante, str(plage), str(vus.keys())])
 	# 2d. Contrôles ciblés des défauts vus sur le vrai jeu, aux deux tailles.
 	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
 		await taille(app, res)
@@ -574,6 +634,10 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	check(vue.find_child("RecapFenetre_Note_jou", true, false) != null, variante + " : clic sur la note-lettre = petite fenêtre")
 	await touche(KEY_ESCAPE)
 	check(PetiteFenetre.ouverte(self) == null, variante + " : Échap referme la note")
+	await cliquer(vue.find_child("RecapNote_jou", true, false))
+	var illisibles := lettres_illisibles(vue.find_child("RecapFenetre_Note_jou", true, false))
+	check(illisibles.is_empty(), variante + " : lettres non obtenues lisibles dans la fenêtre de note " + str(illisibles))
+	await touche(KEY_ESCAPE)
 	# 5b. Un clic sur un nom (ou une ligne) ouvre toujours la petite fenêtre du joueur : jamais la fiche plein écran, jamais d'erreur.
 	var cibles: Array = []
 	if variante == "reussie":

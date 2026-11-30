@@ -21,7 +21,8 @@ static func releve(v: Control, p: Control) -> void:
 		var zj := o.zone(p, tx, 212, wj, 46, func() -> void: Fenetres.liste_joueurs(v, "Jeunes", "JEUNES LANCÉS", lances, Charte.REPOS), "RecapJeunesLances", 999)
 		o.pilule(zj, 0, 0, mot, Outils.sur_photo(Charte.REPOS), Charte.REPOS, 24, "toque", 46)
 		var n := mini(3, lances.size())
-		for i in n: _carte_jeune(v, p, lances[i], 704.0 + (i - (n - 1) * 0.5) * 454.0, Charte.REPOS, "RecapJeune_")
+		var postes := _postes_cartes(o, lances.slice(0, n))
+		for i in n: _carte_jeune(v, p, lances[i], 704.0 + (i - (n - 1) * 0.5) * 454.0, Charte.REPOS, "RecapJeune_", postes)
 		_droite_releve(v, p)
 		return
 	# Aucun jeune lancé : la moitié gauche montre les plus fortes progressions de l'effectif, sinon l'infirmerie en grand (jamais vide).
@@ -34,7 +35,8 @@ static func releve(v: Control, p: Control) -> void:
 		for i in n2: cartes.append(_avec_matchs(v, hausses[i]))
 		if not cartes.all(func(c: Dictionary) -> bool: return Outils.a(c, "matchs")):
 			for c: Dictionary in cartes: c.erase("matchs")
-		for i in n2: _carte_jeune(v, p, cartes[i], 704.0 + (i - (n2 - 1) * 0.5) * 454.0, Charte.GAIN, "RecapProgresseur_")
+		var postes2 := _postes_cartes(o, cartes)
+		for i in n2: _carte_jeune(v, p, cartes[i], 704.0 + (i - (n2 - 1) * 0.5) * 454.0, Charte.GAIN, "RecapProgresseur_", postes2)
 	else:
 		var b := _d(r, "injuries")
 		var nb := Outils.ent(b.get("count", 0))
@@ -54,15 +56,20 @@ static func _avec_matchs(v: Control, j: Dictionary) -> Dictionary:
 		if x is Dictionary and str(x.get("id", "")) == str(j.get("id", "")) and Outils.a(x, "matchs"): c["matchs"] = x.matchs
 	return c
 
+## Un seul libellé par poste sur toutes les cartes d'un écran.
+static func _postes_cartes(o: Outils, cartes: Array) -> Dictionary:
+	return o.postes_communs(cartes.map(func(j: Dictionary) -> Dictionary: return {"nom":Outils.prenom(str(j.get("name", ""))), "poste":str(j.get("pos", "")),
+		"suite":("%d ans" % Outils.ent(j.age)) if Outils.a(j, "age") else ""}), Outils.BARLOW_GRAS, 26, 440.0)
+
 ## Carte d'un jeune (ou d'un progresseur) sur la photo : portrait, nom, prénom · poste · âge, matchs, note de début → de fin.
-static func _carte_jeune(v: Control, p: Control, j: Dictionary, cx: float, anneau: Color, prefixe: String) -> void:
+static func _carte_jeune(v: Control, p: Control, j: Dictionary, cx: float, anneau: Color, prefixe: String, postes: Dictionary = {}) -> void:
 	var o: Outils = v.o
 	var z := o.zone(p, cx - 220, 410, 440, 680, func() -> void: Fenetres.joueur(v, j), prefixe + str(j.get("id", "")))
 	o.portrait(z, 90, 16, 260, j, anneau, 5)
 	var zn := o.zone(z, 10, 296, 420, 84, func() -> void: v.nom_joueur(j), prefixe + "Nom_" + str(j.get("id", "")))
 	o.ombre_texte(o.texte(zn, Outils.nom_famille(str(j.get("name", ""))), Outils.ANTON, 66, Charte.CREME, 0, 0, 420, HORIZONTAL_ALIGNMENT_CENTER))
 	var prenom := Outils.prenom(str(j.get("name", "")))
-	var formes := Outils.formes_prenom_poste(prenom, str(j.get("pos", "")), ("%d ans" % Outils.ent(j.age)) if Outils.a(j, "age") else "")
+	var formes := Outils.formes_prenom_poste(prenom, str(j.get("pos", "")), ("%d ans" % Outils.ent(j.age)) if Outils.a(j, "age") else "", int(postes.get(str(j.get("pos", "")), -1)))
 	o.ombre_texte(o.texte(z, o.premier_qui_tient(formes, Outils.BARLOW_GRAS, 26, 440), Outils.BARLOW_GRAS, 26, Charte.CREME, 0, 384, 440, HORIZONTAL_ALIGNMENT_CENTER))
 	if Outils.a(j, "matchs"):
 		var mt := Outils.matchs(j.matchs, "tout")

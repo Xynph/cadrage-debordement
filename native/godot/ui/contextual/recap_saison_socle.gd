@@ -247,7 +247,7 @@ func lettre(parent: Node, cx: float, cy: float, d: float, note: String, anneau: 
 	var teinte := couleur_lettre(note) if fond.a <= 0.0 else fond
 	if anneau: rond(parent, cx, cy, d * 1.1, Color.TRANSPARENT, teinte, maxf(2.0, d * 0.02))
 	var disque := rond(parent, cx, cy, d, teinte)
-	var encre := encre_lettre(note) if fond.a <= 0.0 else Charte.ENCRE
+	var encre := encre_lettre(note) if fond.a <= 0.0 else Charte.CREME
 	var base := note.left(1)
 	var suite := note.substr(1)
 	var tb := d * 0.6 if suite.is_empty() else d * 0.56

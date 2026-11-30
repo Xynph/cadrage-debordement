@@ -67,6 +67,7 @@ module.exports=function nativeSeasonRecapFactory(){
  function quotes(f,g,key){
   const v=f.verdict.code,n=f.leagueSize,r=f.verdict.regularRank,q={};
   const trustDrop=num(f.trustStart)&&num(f.trustEnd)&&f.trustEnd-f.trustStart<=-10;
+  const trustUp=num(f.trustStart)&&num(f.trustEnd)&&f.trustEnd>f.trustStart;
   const decevant=v==='relegated'||v==='eliminated'||(v==='maintained'&&r>2*n/3);
   const sombre=trustDrop||decevant;
   const res={
@@ -87,7 +88,9 @@ module.exports=function nativeSeasonRecapFactory(){
   else if(g.jou<=5)q.jou=f.xvMine>0?pick([f.xvMine===1?'Un seul des nôtres au XV de la saison.':f.xvMine+' des nôtres au XV de la saison.','Des individualités, mais peu de leaders.'],key+':jou'):pick(['Un effectif homogène, sans vraie star.','Du collectif, mais personne au-dessus.'],key+':jou');
   else q.jou=f.xvMine===0?pick(['Aucun des nôtres au XV de la saison.','Trop peu de joueurs à leur niveau.'],key+':jou'):'Trop peu de joueurs à leur niveau.';
   const nl=f.launched.length,regress=f.launched.some(p=>num(p.ratingStart)&&num(p.rating)&&p.rating<p.ratingStart);
-  q.rel=f.injuries>=28&&g.rel>=4?'L’infirmerie a freiné la relève.':nl===0?pick(['Aucun jeune lancé cette saison.','La relève attend toujours sa chance.'],key+':rel'):regress?'Des jeunes lancés, mais encore fragiles.':nl===1?'Un jeune lancé dans le grand bain.':pick([nl+' jeunes lancés, l’avenir est là.','La relève a pris sa place.'],key+':rel');
+  // Beaucoup de blessures (≥ 28) : la relève ne se dit jamais sans l'infirmerie (la note en tient déjà compte).
+  const infirmerie=f.injuries>=28;
+  q.rel=infirmerie&&g.rel>=4?'L’infirmerie a freiné la relève.':nl===0?pick(['Aucun jeune lancé cette saison.','La relève attend toujours sa chance.'],key+':rel'):regress?(infirmerie?'Jeunes fragiles, infirmerie pleine.':'Des jeunes lancés, mais encore fragiles.'):nl===1?(infirmerie?'Un jeune lancé, malgré l’infirmerie pleine.':'Un jeune lancé dans le grand bain.'):infirmerie?pick([nl+' jeunes lancés, malgré l’infirmerie pleine.','Des jeunes lancés, mais l’infirmerie déborde.'],key+':rel'):pick([nl+' jeunes lancés, l’avenir est là.','La relève a pris sa place.'],key+':rel');
   // Finances : « en hausse » seulement sur un bénéfice ; trésorerie stable : rien n’est dit d’une hausse.
   q.fin=f.targetMet?(f.result>0?pick(['Comptes sains, trésorerie en hausse.','Des finances tenues de bout en bout.'],key+':fin'):f.result===0?'Objectif tenu, trésorerie stable.':'Objectif tenu, mais la réserve fond.'):(f.result>0?'Objectif financier manqué malgré un bénéfice.':pick(['Les finances inquiètent le conseil.','Les caisses se vident, il faut réagir.'],key+':fin'));
   const moraleBaisse=num(f.moraleStart)&&num(f.moraleEnd)&&f.moraleEnd<f.moraleStart;
@@ -96,8 +99,8 @@ module.exports=function nativeSeasonRecapFactory(){
   else q.sup=g.sup<=2?(moraleBaisse?'Les tribunes ont vibré toute la saison.':pick(['Les tribunes ont vibré toute la saison.','Un public conquis, un vestiaire uni.'],key+':sup')):g.sup<=5?pick(['Un public fidèle, mais exigeant.','Des tribunes fidèles, sans folie.'],key+':sup'):'Le public gronde, il faut le reconquérir.';
   if(!f.total)q.con=trustDrop?'Sans cap chiffré, la confiance recule.':'Le conseil n’a fixé aucun cap chiffré.';
   else if(f.met===f.total)q.con=trustDrop?'Objectifs tenus, confiance en baisse.':decevant?'Objectifs tenus, verdict décevant.':pick(['Le conseil salue une saison maîtrisée.','Objectifs tenus, le conseil est satisfait.'],key+':con');
-  else if(f.met===0)q.con=v==='champion'?(f.rankMissed?'Le titre, mais l’objectif de rang manqué.':'Le titre, mais des objectifs manqués.'):'Aucun objectif tenu, le conseil s’impatiente.';
-  else q.con=trustDrop?'Objectifs en partie manqués, confiance en baisse.':'Le conseil attend davantage la saison prochaine.';
+  else if(f.met===0)q.con=v==='champion'?(f.rankMissed?'Le titre, mais l’objectif de rang manqué.':'Le titre, mais des objectifs manqués.'):trustUp?'Objectifs manqués, mais la confiance progresse.':'Aucun objectif tenu, le conseil s’impatiente.';
+  else q.con=trustDrop?'Objectifs en partie manqués, confiance en baisse.':trustUp?'Objectifs en partie manqués, la confiance progresse.':'Le conseil attend davantage la saison prochaine.';
   if(v==='champion'&&trustDrop)q.gen='Le titre, mais le conseil doute.';
   else if(v==='champion'&&g.gen<=2)q.gen='Une saison historique pour le club.';
   else if(v==='champion')q.gen='Le titre, mais des chantiers restent ouverts.';
@@ -188,9 +191,9 @@ module.exports=function nativeSeasonRecapFactory(){
    hasPlayoffZones:zones.some(z=>['playoff','bye'].includes(z.kind)),hasRelegation:zones.some(z=>String(z.kind).startsWith('relegation'))});
   let highlight=null;
   const finalMatch=knockouts.find(k=>k.phase==='final');
-  if(finalMatch)highlight={...finalMatch};
-  else if(knockouts.length)highlight={...knockouts[knockouts.length-1]};
-  else{const best=rounds.filter(r=>r.result==='V').sort((a,b)=>(b.score[0]-b.score[1])-(a.score[0]-a.score[1])||a.round-b.round)[0];if(best)highlight={phase:'league',label:'Journée '+best.round,opponent:best.opponent,home:best.home,neutral:best.neutral,score:best.score,won:true};}
+  if(finalMatch)highlight={...finalMatch,reason:'Finale'};
+  else if(knockouts.length)highlight={...knockouts[knockouts.length-1],reason:'Dernier match de phase finale'};
+  else{const best=rounds.filter(r=>r.result==='V').sort((a,b)=>(b.score[0]-b.score[1])-(a.score[0]-a.score[1])||a.round-b.round)[0];if(best)highlight={phase:'league',label:'Journée '+best.round,opponent:best.opponent,home:best.home,neutral:best.neutral,score:best.score,won:true,reason:'Plus large victoire'};}
   if(highlight)highlight.venue=highlight.neutral?'Terrain neutre':highlight.home?(own.stadium||''):(S.clubs[highlight.opponent.id]?.stadium||'');
 
   const standings=rowsFinal.map((r,i)=>({rank:i+1,club:club(r.id),won:r.won,drawn:r.drawn,lost:r.lost,diff:r.pf-r.pa,bonus:r.bonus,points:r.points,zone:r.zone?{kind:r.zone.kind,label:r.zone.label}:null,champion:league.champion===r.id,finalist:league.finalist===r.id,mine:r.id===clubId}));
@@ -201,7 +204,11 @@ module.exports=function nativeSeasonRecapFactory(){
   const squad=(own.players||[]).map(p=>({p,t:totals(p),ratingStart:num(p.dev?.seasonStart)?Math.round(p.dev.seasonStart):null,rating:num(p.rating)?Math.round(p.rating):null}));
   const eligible=squad.filter(x=>x.t.matchs>=10&&num(x.t.moyenne)).sort((a,b)=>b.t.moyenne-a.t.moyenne||(a.p.id<b.p.id?-1:a.p.id>b.p.id?1:0));
   const seasonPlayer=eligible[0]?{...person(eligible[0].p),...eligible[0].t}:null;
-  const list=squad.filter(x=>x.t.matchs>0).sort((a,b)=>b.t.matchs-a.t.matchs||(b.t.moyenne-a.t.moyenne)||(a.p.id<b.p.id?-1:1)).slice(0,12).map(x=>({...person(x.p),...x.t,ratingStart:x.ratingStart,rating:x.rating}));
+  const joues=squad.filter(x=>x.t.matchs>0).sort((a,b)=>b.t.matchs-a.t.matchs||(b.t.moyenne-a.t.moyenne)||(a.p.id<b.p.id?-1:1));
+  // Le joueur de la saison figure toujours dans le mur (il remplace le dernier si le tri par matchs l'a laissé de côté).
+  const mur=joues.slice(0,12);
+  if(seasonPlayer&&!mur.some(x=>x.p.id===seasonPlayer.id)){const sx=joues.find(x=>x.p.id===seasonPlayer.id);if(sx)mur[11]=sx;}
+  const list=mur.map(x=>({...person(x.p),...x.t,ratingStart:x.ratingStart,rating:x.rating}));
   const playerTotals=squad.reduce((a,x)=>({points:a.points+(x.t.points||0),tries:a.tries+(x.t.essais||0)}),{points:0,tries:0});
   const launched=squad.filter(x=>x.p.age<=21&&x.t.matchs>=1).sort((a,b)=>b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1)).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne,ratingStart:x.ratingStart,rating:x.rating}));
   const progressions=squad.filter(x=>num(x.ratingStart)&&num(x.rating)&&x.rating!==x.ratingStart).sort((a,b)=>Math.abs(b.rating-b.ratingStart)-Math.abs(a.rating-a.ratingStart)||(a.p.id<b.p.id?-1:1)).slice(0,8).map(x=>({...person(x.p),ratingStart:x.ratingStart,rating:x.rating}));

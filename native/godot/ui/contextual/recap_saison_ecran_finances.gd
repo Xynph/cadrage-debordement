@@ -85,14 +85,15 @@ static func _courbe_tresorerie(v: Control, d: Control, f: Dictionary) -> void:
 	var trace := Trace.new()
 	trace.size = d.size
 	d.add_child(trace)
-	var pas := _pas_rond((haut - bas) / 3.0)
+	var pas := _pas_graduations(bas, haut)
+	var grand := _en_millions(bas, haut)
 	var val := ceilf(bas / pas) * pas
 	while val <= haut + 1.0:
 		var yy: float = y_de.call(val)
 		trace.grille.append([Vector2(o.pf(gx), o.pf(yy)), Vector2(o.pf(gx + gw), o.pf(yy)), Color(1, 1, 1, 0.06), maxf(1.0, o.pf(1))])
-		o.texte(d, _graduation(val, haut - bas), Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, 30, yy - 14, 70, HORIZONTAL_ALIGNMENT_RIGHT)
+		o.texte(d, _graduation(val, grand, pas), Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, 30, yy - 14, 70, HORIZONTAL_ALIGNMENT_RIGHT)
 		val += pas
-	o.texte(d, _unite_axe(haut - bas), Outils.BARLOW_GRAS, 20, Charte.CREME, 30, gy - 40, 70, HORIZONTAL_ALIGNMENT_RIGHT)
+	o.texte(d, _unite_axe(grand), Outils.BARLOW_GRAS, 20, Charte.CREME, 30, gy - 40, 70, HORIZONTAL_ALIGNMENT_RIGHT)
 	if cible > 0:
 		var yc: float = y_de.call(cible)
 		var tc := Charte.GAIN if bool(f.get("targetMet", false)) else Charte.PERTE
@@ -123,13 +124,27 @@ static func _fenetre_tresorerie(v: Control, f: Dictionary) -> void:
 		[Outils.euros(f.get("result", 0), true), "Résultat", Charte.GAIN if Outils.nb(f.get("result", 0)) >= 0 else Charte.PERTE]])
 
 ## Graduation de l'axe de trésorerie, en k€ (ou M€ pour une grande échelle), sans unité.
-static func _graduation(val: float, etendue: float) -> String:
-	if etendue >= 3000000.0: return Outils.virgule(val / 1000000.0, 1)
+static func _graduation(val: float, millions: bool, pas: float) -> String:
+	if millions:
+		var dec := 0 if is_zero_approx(fmod(pas, 1000000.0)) else (1 if is_zero_approx(fmod(pas, 100000.0)) else 2)
+		return ("−" if val < -1.0 else "") + Outils.virgule(absf(val) / 1000000.0, dec)
 	return ("−" if val < 0 else "") + Outils.milliers(int(round(absf(val) / 1000.0)))
 
+## Une seule unité pour toutes les graduations : M€ dès que l'axe atteint le million, k€ sinon.
+static func _en_millions(bas: float, haut: float) -> bool:
+	return maxf(absf(bas), absf(haut)) >= 1000000.0
+
+## Pas rond donnant au moins trois graduations sur l'axe (le pas est réduit tant qu'il en faut davantage).
+static func _pas_graduations(bas: float, haut: float) -> float:
+	var pas := _pas_rond((haut - bas) / 3.0)
+	for _i in 6:
+		if floorf(haut / pas) - ceilf(bas / pas) >= 2.0: break
+		pas = _pas_rond(pas * 0.45)
+	return pas
+
 ## Unité de l'axe, écrite une fois en tête de l'échelle (les graduations n'en portent pas).
-static func _unite_axe(etendue: float) -> String:
-	return "M€" if etendue >= 3000000.0 else "k€"
+static func _unite_axe(millions: bool) -> String:
+	return "M€" if millions else "k€"
 
 ## Pas « rond » d'une échelle (1, 2, 2,5, 5 × 10^n) proche de `brut`.
 static func _pas_rond(brut: float) -> float:
@@ -185,4 +200,5 @@ static func _tribunes(v: Control, d: Control, a: Dictionary) -> void:
 	for t: Array in [[Outils.milliers(a.get("average", 0)), "MOYENNE", Charte.REPOS], [str(a.get("homeMatches", 0)), "MATCHS À DOMICILE", Charte.CREME]]:
 		o.texte(z, str(t[0]), Outils.ANTON, 64, t[2], x, 30)
 		o.texte(z, str(t[1]), Outils.BARLOW, 22, Charte.GRIS_VERT, x, 126, 0, HORIZONTAL_ALIGNMENT_LEFT, 1)
+		o.texte(z, Outils.PERIMETRES.tout, Outils.BARLOW, 20, Charte.GRIS_VERT, x, 156)
 		x += maxf(o.largeur(str(t[0]), Outils.ANTON, 64), o.largeur(str(t[1]), Outils.BARLOW, 22, 1)) + 70.0

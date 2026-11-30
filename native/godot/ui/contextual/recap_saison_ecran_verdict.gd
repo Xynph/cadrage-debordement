@@ -111,7 +111,9 @@ static func _bas_verdict(v: Control, p: Control) -> void:
 		var eux := _d(h, "opponent")
 		var club := _d(r, "club")
 		var lieu := str(h.get("label", "")).to_upper()
-		if not str(h.get("venue", "")).is_empty(): lieu += " · " + str(h.venue).to_upper()
+		var motif := str(h.get("reason", "")).to_upper()
+		if not motif.is_empty() and motif != lieu: lieu += " · " + motif
+		elif not str(h.get("venue", "")).is_empty(): lieu += " · " + str(h.venue).to_upper()
 		var z := o.zone(p, 940, 1112, 680, 215, func() -> void: Fenetres.match(v, h), "RecapMatchMarquant")
 		o.texte(z, lieu, Outils.BARLOW, 26, Charte.CREME, 20, 20, 640, HORIZONTAL_ALIGNMENT_CENTER, 6)
 		var gagne := bool(h.get("won", false))
@@ -119,6 +121,11 @@ static func _bas_verdict(v: Control, p: Control) -> void:
 		var teinte := Charte.CREME if nul else (Outils.LETTRE_A if gagne else Charte.PERTE)
 		o.ecusson(z, 30, 80, 84, club)
 		o.ecusson(z, 566, 80, 84, eux)
+		# Adversaire en clair sous les deux écussons (deux écussons proches ne se distinguent pas).
+		var sigle_nous := str(club.get("abbr", club.get("name", "")))
+		var sigle_eux := str(eux.get("abbr", eux.get("name", "")))
+		o.texte(z, sigle_nous, Outils.BARLOW_GRAS, 24, Charte.CREME, 2, 170, 140, HORIZONTAL_ALIGNMENT_CENTER)
+		o.texte(z, sigle_eux, Outils.BARLOW_GRAS, 24, Charte.CREME, 538, 170, 140, HORIZONTAL_ALIGNMENT_CENTER)
 		o.texte(z, str(score[0]), Outils.ANTON, 150, teinte, 130, 28, 170, HORIZONTAL_ALIGNMENT_RIGHT)
 		o.texte(z, "-", Outils.ANTON, 70, Charte.GRIS_VERT, 300, 82, 80, HORIZONTAL_ALIGNMENT_CENTER)
 		o.texte(z, str(score[1]), Outils.ANTON, 150, Charte.CREME, 380, 28, 170, HORIZONTAL_ALIGNMENT_LEFT)

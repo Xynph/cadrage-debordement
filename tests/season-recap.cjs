@@ -113,6 +113,11 @@ function coherence(r, model, club, attendu) {
     assert.equal(/rang/.test(r.quotes.con), r.board.objectives.some(o => o.type === 'rank' && o.status === 'missed'), 'le rang n’est cité que s’il est l’objectif manqué');
   }
   assert.deepEqual(Object.keys(r.quotes).sort(),['con', 'fin', 'gen', 'jou', 'rel', 'res', 'sup']);
+  // Match marquant : motif dit (finale, dernier match de phase finale ou plus large victoire) ; le joueur de la saison figure dans le mur.
+  if (r.highlight) assert.ok(typeof r.highlight.reason === 'string' && r.highlight.reason.length > 0 && r.highlight.reason.split(/\s+/).length <= 5, 'motif du match marquant');
+  if (r.highlight && r.highlight.phase === 'final') assert.equal(r.highlight.reason, 'Finale');
+  if (r.players.seasonPlayer) assert.ok(r.players.list.some(p => p.id === r.players.seasonPlayer.id), 'le joueur de la saison est dans le mur');
+  assert.ok(r.players.list.length <= 12);
 }
 
 // Citation du conseil d'un champion sans objectif tenu : « objectif de rang manqué » seulement si le rang est l'objectif manqué.
@@ -145,6 +150,9 @@ function citationsCoherentes() {
       const decevant = ['relegated', 'eliminated'].includes(code) || (code === 'maintained' && rang > (2 * 16) / 3);
       const cle = JSON.stringify({ code, rang, d, met, total, result, ms, me, gen });
       for (const k of ['con', 'gen']) if (d <= -10 || decevant) assert.equal(LOUANGE.test(q[k]), false, 'pas de louange (' + k + ') : « ' + q[k] + ' » ' + cle);
+      // Confiance en hausse : ni impatience ni attente déçue ; confiance qui ne monte pas : jamais « progresse ».
+      if (d > 0 && met < total) assert.equal(/impatiente|attend davantage|aucun objectif/i.test(q.con), false, 'confiance en hausse : « ' + q.con + ' » ' + cle);
+      if (d <= 0) assert.equal(/progresse/i.test(q.con + ' ' + q.gen), false, 'confiance qui ne monte pas : « ' + q.con + ' » ' + cle);
       if (result <= 0) assert.equal(/en hausse|sains/i.test(q.fin), false, 'finances : « ' + q.fin + ' » ' + cle);
       if (me < ms - 10) assert.equal(/\buni\b|vibré|conquis/i.test(q.sup), false, 'vestiaire en baisse : « ' + q.sup + ' » ' + cle);
       if (code !== 'champion') for (const t of Object.values(q)) assert.equal(/titre|champion|sacr[ée]s?\b/i.test(t), false, t);
@@ -154,6 +162,24 @@ function citationsCoherentes() {
   assert.ok(cas > 1000, cas + ' cas');
 }
 test('Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)', citationsCoherentes);
+
+// Relève : un nombre élevé de blessures (≥ 28) n'est jamais ignoré par la citation, même avec de bons jeunes.
+function citationReleveBlessures() {
+  const R = require('../native/engine/season-recap.cjs')();
+  const jeunes = n => Array.from({ length: n }, (_, i) => ({ id: 'j' + i, ratingStart: 60, rating: 64 }));
+  const notes = { res: 4, jou: 3, rel: 3, fin: 2, sup: 1, con: 2, gen: 3 };
+  for (const inj of [28, 36, 45]) for (const n of [2, 3, 5]) for (const rel of [1, 3, 5]) {
+    const faits = { verdict: { code: 'qualified', regularRank: 3 }, injuries: inj, leagueSize: 14, xvMine: 2, seasonPlayer: null, launched: jeunes(n), targetMet: true,
+      result: 10, mood: 60, moraleStart: 50, moraleEnd: 55, fill: 0.9, met: 1, total: 1, rankMissed: false, trustStart: 50, trustEnd: 50 };
+    const q = R.quotes(faits, { ...notes, rel }, '2026:7').rel;
+    assert.equal(/pris sa place|avenir est là/i.test(q), false, 'blessures ' + inj + ' : « ' + q + ' »');
+    assert.ok(/infirmerie|blessure/i.test(q), 'les blessures sont dites : « ' + q + ' »');
+  }
+  const faits = { verdict: { code: 'qualified', regularRank: 3 }, injuries: 10, leagueSize: 14, xvMine: 2, seasonPlayer: null, launched: jeunes(3), targetMet: true,
+    result: 10, mood: 60, moraleStart: 50, moraleEnd: 55, fill: 0.9, met: 1, total: 1, rankMissed: false, trustStart: 50, trustEnd: 50 };
+  assert.equal(/infirmerie|blessure/i.test(R.quotes(faits, { ...notes, rel: 1 }, '2026:7').rel), false, 'peu de blessures : rien sur l’infirmerie');
+}
+test('Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures', citationReleveBlessures);
 
 // Meilleure place : la plus longue période passée à cette place (pas la première).
 function meilleurePeriode() {

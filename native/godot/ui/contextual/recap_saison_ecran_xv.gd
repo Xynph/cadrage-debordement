@@ -60,7 +60,8 @@ static func xv(v: Control, p: Control) -> void:
 	for j: Variant in joueurs:
 		if j is Dictionary and PLACES.has(Outils.ent(j.get("numero", 0))): cartes.append(j)
 	var noms: Array = cartes.map(func(j: Dictionary) -> String: return Outils.nom_famille(str(j.get("name", ""))))
-	var tailles := {"nom":o.taille_commune(noms, Outils.BARLOW, 28, NOM_W), "detail":TAILLE_DETAIL}
+	var tailles := {"nom":o.taille_commune(noms, Outils.BARLOW, 28, NOM_W), "detail":TAILLE_DETAIL,
+		"postes":o.postes_communs(cartes.map(func(j: Dictionary) -> Dictionary: return {"nom":Outils.prenom(str(j.get("name", ""))), "poste":str(j.get("poste", j.get("pos", "")))}), Outils.DM, TAILLE_DETAIL, DETAIL_W)}
 	for j: Dictionary in cartes: _carte_xv(v, p, j, PLACES[int(j.numero)], trait_club, tailles)
 
 const NOM_W := 164.0
@@ -68,8 +69,9 @@ const DETAIL_W := 216.0
 const TAILLE_DETAIL := 20.0
 
 ## Sous-titre « prénom · poste » entier : poste abrégé (table des postes), puis prénom en initiales, puis poste seul.
-static func sous_titre(o: Outils, j: Dictionary) -> String:
-	var formes := Outils.formes_prenom_poste(Outils.prenom(str(j.get("name", ""))), str(j.get("poste", j.get("pos", ""))))
+static func sous_titre(o: Outils, j: Dictionary, postes: Dictionary = {}) -> String:
+	var poste := str(j.get("poste", j.get("pos", "")))
+	var formes := Outils.formes_prenom_poste(Outils.prenom(str(j.get("name", ""))), poste, "", int(postes.get(poste, -1)))
 	return o.premier_qui_tient(formes, Outils.DM, TAILLE_DETAIL, DETAIL_W)
 
 static func _carte_xv(v: Control, p: Control, j: Dictionary, place: Array, trait_club: Color, tailles: Dictionary = {}) -> void:
@@ -88,7 +90,7 @@ static func _carte_xv(v: Control, p: Control, j: Dictionary, place: Array, trait
 	var zn := o.zone(z, 172, 10, 172, 42, func() -> void: v.nom_joueur(j), "RecapXvNom_%d" % Outils.ent(j.get("numero", 0)), 6)
 	var tn: float = tailles.get("nom", 28.0)
 	o.texte(zn, Outils.nom_famille(str(j.get("name", ""))), Outils.BARLOW, tn, Charte.CREME, 4, 4 + (28.0 - tn) * 0.5, NOM_W)
-	o.texte(z, sous_titre(o, j), Outils.DM, TAILLE_DETAIL, Charte.GRIS_VERT, 128, 54, DETAIL_W)
+	o.texte(z, sous_titre(o, j, tailles.get("postes", {})), Outils.DM, TAILLE_DETAIL, Charte.GRIS_VERT, 128, 54, DETAIL_W)
 	var c := _d(j, "club")
 	o.ecusson(z, 128, 84, 24, c)
 	o.texte(z, _etiquette_club(c), Outils.BARLOW, 22, Charte.CREME, 160, 82, 184)

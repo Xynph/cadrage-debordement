@@ -67,7 +67,7 @@ func _etapes() -> Array:
 	var notes: Dictionary = recap.get("grades", {}) if recap.get("grades") is Dictionary else {}
 	var liste := [{"cle":"verdict", "libelle":"Verdict", "note":str(notes.get("gen", ""))},
 		{"cle":"res", "libelle":"Résultats", "note":str(notes.get("res", ""))}]
-	if not xv_joueurs().is_empty(): liste.append({"cle":"xv", "libelle":"XV type", "note":"XV"})
+	if not xv_joueurs().is_empty(): liste.append({"cle":"xv", "libelle":"XV de la saison", "note":"XV"})
 	for cle in ["jou", "rel", "fin", "con"]: liste.append({"cle":cle, "libelle":MATIERES[cle][1], "note":str(notes.get(cle, ""))})
 	return liste
 

@@ -289,15 +289,23 @@ static func initiales(prenom_txt: String) -> String:
 	return " ".join(morceaux)
 
 ## Formes d'un sous-titre « prénom · poste », de la plus complète à la plus courte : poste abrégé d'abord, puis prénom en initiales.
-static func formes_prenom_poste(prenom_txt: String, poste: String, suite: String = "") -> Array:
+## `idx_force` ≥ 0 : poste imposé (indice dans `postes_possibles`), pour qu'un même poste s'écrive pareil sur toutes les cartes.
+static func formes_prenom_poste(prenom_txt: String, poste: String, suite: String = "", idx_force: int = -1) -> Array:
+	return _formes_idx(prenom_txt, poste, suite, idx_force).map(func(f: Array) -> String: return f[0])
+
+## Mêmes formes, chacune avec l'indice du poste utilisé : [[texte, indice], …].
+static func _formes_idx(prenom_txt: String, poste: String, suite: String, idx_force: int) -> Array:
 	var postes := postes_possibles(poste)
 	var prenoms: Array = [prenom_txt, initiales(prenom_txt)] if not prenom_txt.is_empty() else [""]
 	var ordre: Array = []
-	for i in mini(2, postes.size()): ordre.append([0, i])
-	if prenoms.size() > 1:
-		for i in mini(2, postes.size()): ordre.append([1, i])
-	for i in range(2, postes.size()):
-		for pi in prenoms.size(): ordre.append([pi, i])
+	if idx_force >= 0:
+		for pi in prenoms.size(): ordre.append([pi, mini(idx_force, postes.size() - 1)])
+	else:
+		for i in mini(2, postes.size()): ordre.append([0, i])
+		if prenoms.size() > 1:
+			for i in mini(2, postes.size()): ordre.append([1, i])
+		for i in range(2, postes.size()):
+			for pi in prenoms.size(): ordre.append([pi, i])
 	var sortie: Array = []
 	for o_: Array in ordre:
 		var pre: String = prenoms[o_[0]]
@@ -305,7 +313,22 @@ static func formes_prenom_poste(prenom_txt: String, poste: String, suite: String
 		var morceaux: Array = []
 		for m: String in [pre, po, suite]:
 			if not m.is_empty(): morceaux.append(m)
-		sortie.append(" · ".join(morceaux))
+		sortie.append([" · ".join(morceaux), o_[1]])
+	return sortie
+
+## Indice du poste de la première forme qui tient dans `w` (la plus courte sinon).
+func idx_poste_requis(prenom_txt: String, poste: String, suite: String, base: Font, taille: float, w: float) -> int:
+	var formes := _formes_idx(prenom_txt, poste, suite, -1)
+	for f: Array in formes:
+		if largeur(str(f[0]), base, taille) <= w: return int(f[1])
+	return int(formes[-1][1])
+
+## Un indice de poste par poste (le plus abrégé exigé par une des cartes) : [{"nom", "poste", "suite"}] → {poste: indice}.
+func postes_communs(cartes: Array, base: Font, taille: float, w: float) -> Dictionary:
+	var sortie := {}
+	for c: Dictionary in cartes:
+		var po := str(c.poste)
+		sortie[po] = maxi(int(sortie.get(po, 0)), idx_poste_requis(str(c.nom), po, str(c.get("suite", "")), base, taille, w))
 	return sortie
 
 ## Première forme qui tient en entier dans `w` à la taille donnée (jamais d'ellipse) ; la plus courte sinon.
