@@ -450,7 +450,7 @@ static func bandeau_rival(app: Control, cadre: Control, zone: Rect2, a: Dictiona
 	var gauche := zone.size.x - 24.0 - 2.0 * carte_l - 20.0
 	# Colonne du rival : écusson (fiche du club) et « RIVAL » à sa droite, nom cliquable dessous.
 	var cote := minf(120.0, zone.size.y - 130.0)
-	ecusson_lien(app, fond, Rect2(28, 24, cote, cote), r.get("clubId"), nom_rival, "Transfert_%s_rival_ecusson" % page, false)
+	ecusson_lien(app, fond, Rect2(28, 24, cote, cote), r.get("clubId"), nom_rival, "Transfert_%s_rival_ecusson" % page)
 	pastille(fond, 28 + cote + 20, 24 + (cote - 34) / 2.0, "RIVAL", Pieces.ORANGE, "warning", "Transfert_%s_rival_mot" % page)
 	var nom_l := minf(Kit.largeur(nom_rival, 26) + 16, gauche - 52.0)
 	var lien := Kit.lien(fond, Rect2(28, 24 + cote + 16, nom_l, 52), nom_rival, func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_rival_nom" % page, 26)
@@ -497,7 +497,7 @@ static func ferme_perdu(app: Control, cadre: Control, zone: Rect2, a: Dictionary
 		pastille(fond, 32, 32, "Perdu", Charte.PERTE, "glyphe:×", "Transfert_%s_perdu_etat" % page)
 		return fond
 	# Écusson du club qui a pris le joueur, son nom (fiche du club), puis « PERDU » en grand, couleur perte.
-	ecusson_lien(app, fond, Rect2(32, 24, cote, cote), r.get("clubId"), str(r.get("nom", "")), "Transfert_%s_perdu_ecusson" % page, false)
+	ecusson_lien(app, fond, Rect2(32, 24, cote, cote), r.get("clubId"), str(r.get("nom", "")), "Transfert_%s_perdu_ecusson" % page)
 	var nom_rival := str(r.get("nom", ""))
 	var x_nom := 32.0 + cote + 32.0
 	var lien := Kit.lien(fond, Rect2(x_nom, 24, minf(Kit.largeur(nom_rival, 30) + 16, zone.size.x - x_nom - 24), 52), nom_rival, func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_perdu_nom" % page, 30)
@@ -755,10 +755,11 @@ static func fil(app: Control, cadre: Control, zone: Rect2, a: Dictionary, nom_cl
 		var point := D.rect(fond, Rect2(30, y + 12, 14, 14), couleur, Charte.RAYON_PILULE)
 		point.name = "Transfert_commun_fil_point_%d" % i
 		if i < echanges.size() - 1: D.line(fond, Vector2(36, y + 28), Vector2(37.5, y + hauteur_ligne + 8), Charte.FILET, 1.5)
-		var qui := "Nous" if de == "nous" else (nom_club if not nom_club.is_empty() else "—") if de == "club" else nom_agent
+		var annonce_rival := kind == "rival" and de != "nous"
+		var qui := "Nous" if de == "nous" else str(rival_de(a).get("nom", "—")) if annonce_rival else (nom_club if not nom_club.is_empty() else "—") if de == "club" else nom_agent
 		var ligne := D.text(fond, 64, y + 20, "%s · %s" % [date_courte(e.get("jour")), qui], 17, Charte.IVOIRE_2, 600, zone.size.x - 200, HORIZONTAL_ALIGNMENT_LEFT, true)
 		ligne.name = "Transfert_commun_fil_qui_%d" % i
-		var somme := chiffre(fond, 64, y + 62, montant(e), couleur, 32, 300)
+		var somme := chiffre(fond, 64, y + 62, "—" if annonce_rival else montant(e), couleur, 32, 300)
 		somme.name = "Transfert_commun_fil_montant_%d" % i
 		var delta := str(e.get("delta", ""))
 		if delta == "up" or delta == "down":
@@ -804,7 +805,7 @@ static func fil(app: Control, cadre: Control, zone: Rect2, a: Dictionary, nom_cl
 			somme.add_theme_color_override("font_color", Charte.IVOIRE)
 			var r := rival_de(a)
 			if not r.is_empty() and (str(r.get("etape", "")) == "contrat") == (str(e.get("unite", "")) == "eur_sem"):
-				var blason: Control = G.crest(club_vue(app, r.get("clubId"), str(r.get("nom", ""))), C.px(34), 999.0)
+				var blason: Control = G.crest(club_vue(app, r.get("clubId"), str(r.get("nom", ""))), C.px(34), 7.5)
 				blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				blason.name = "Transfert_commun_fil_rival_%d" % i
 				blason.tooltip_text = str(r.get("nom", ""))

@@ -93,6 +93,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		[T.argent(prime_t), "Cette prime", Pieces.TURQUOISE, "money"],
 		[T.argent(int(budget_t.get("disponible", 0)) - prime_t) if budget_t.has("disponible") else "—", "Reste", Pieces.VERT if int(budget_t.get("disponible", 0)) >= prime_t else Pieces.ROUGE, "check"]], Pieces.TURQUOISE)
 	var reaction := str(a.get("reaction", "")) if a.get("reaction") != null else ""
+	if str(a.get("statut", "")) == "perdu": reaction = ""
 	# Sans affaire : la colonne de l'agent lit le joueur et les propositions du devis (0 / 3).
 	var vue_agent: Dictionary = a if not a.is_empty() else {"playerId": player_id, "propositions": d.get("propositions", {"n": 0, "max": 3})}
 	_agent(app, cadre, Rect2(corps.position.x, corps.position.y, GAUCHE_L, corps.size.y), vue_agent, d, ag, nom_agent, reaction, joueur)
