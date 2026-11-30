@@ -16,12 +16,21 @@ const Visuel = preload("res://ui/strategy_visuals.gd")
 const ABONNES := Color("a88bd6")   ## violet : abonnés
 const BILLETS := Color("7fbf7a")   ## vert : billets vendus
 const VIDES := Color("3a4644")     ## gris : places vides
+## Une couleur franche par donnée, la même partout sur l'écran Stratégie (fenêtre « Le public » comprise) : billet bleu,
+## grosse affiche orange, abonnés violet (calendrier, jamais le cœur de l'humeur), humeur selon son signe.
+const BILLET := Color("5b9bd5")
+const AFFICHE := Color("e0a04a")
+const ICONE_ABONNES := "calendar"
 const LIGNES := [
 	["base", "Billet", "money", Color("5b9bd5"), "Affluence"],
-	["abonnement", "Abonnement saison", "heart", Color("a88bd6"), "Abonnés"],
+	["abonnement", "Abonnement saison", ICONE_ABONNES, Color("a88bd6"), "Abonnés"],
 	["affiche", "Grosse affiche", "star", Color("e0a04a"), "Affluence"],
 ]
 const TENDANCES := {2: ["▲▲", Color("7fbf7a")], 1: ["▲", Color("7fbf7a")], 0: ["=", Color("abb7b1")], -1: ["▼", Color("e0a04a")], -2: ["▼▼", Color("d9634f")]}
+
+## Couleur de l'effet du public sur l'humeur : vert s'il monte, orange s'il baisse, gris-vert à l'équilibre.
+static func teinte_humeur(humeur: int) -> Color:
+	return Visuel.VERT if humeur > 0 else Visuel.ORANGE if humeur < 0 else Charte.GRIS_VERT
 
 ## Barre de tribune : trois parts colorées sur toute la largeur.
 class BarreStade extends Control:
@@ -43,7 +52,7 @@ class BarreStade extends Control:
 		for k in range(1, 12):
 			draw_line(Vector2(size.x * k / 12.0, 0), Vector2(size.x * k / 12.0, size.y), Color(0, 0, 0, 0.18), 2.0)
 
-## Piste d'un prix : dégradé bon marché (vert) → cher (orange, puis rouge), poignée au prix choisi, repère doré du conseil.
+## Piste d'un prix : dégradé bon marché (vert) → cher (orange, puis rouge), poignée au prix choisi, repère du conseil (couleur du moral, pas de doré).
 ## Un clic sur la piste choisit le prix à cet endroit ; un clic sur le repère applique le conseil.
 class Piste extends Control:
 	var minimum := 1
@@ -70,9 +79,9 @@ class Piste extends Control:
 			draw_rect(Rect2(14.0 + (size.x - 28.0) * t, y - 5, (size.x - 28.0) / etapes + 1, 10), couleur)
 		if conseil > 0:
 			var xc := _x(conseil)
-			draw_colored_polygon(PackedVector2Array([Vector2(xc, y - 9), Vector2(xc - 9, y - 22), Vector2(xc + 9, y - 22)]), Charte.DORE)
+			draw_colored_polygon(PackedVector2Array([Vector2(xc, y - 9), Vector2(xc - 9, y - 22), Vector2(xc + 9, y - 22)]), Charte.MORAL)
 			var police := get_theme_default_font()
-			draw_string(police, Vector2(xc - 40, y - 28), "Conseil", HORIZONTAL_ALIGNMENT_CENTER, 80, 17, Charte.DORE)
+			draw_string(police, Vector2(xc - 40, y - 28), "Conseil", HORIZONTAL_ALIGNMENT_CENTER, 80, 17, Charte.MORAL)
 		var xp := _x(prix)
 		draw_circle(Vector2(xp, y), 13.0, Charte.CREME)
 		draw_circle(Vector2(xp, y), 7.0, Charte.NOIR_PANNEAU)
@@ -123,7 +132,7 @@ static func construire(parent: Container, f: Dictionary, locked: bool, envoyer: 
 	espace.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tete.add_child(espace)
 	var humeur := int(f.get("humeurPublic", 0))
-	var teinte := Visuel.VERT if humeur > 0 else Visuel.ORANGE if humeur < 0 else Charte.GRIS_VERT
+	var teinte := teinte_humeur(humeur)
 	var bulle := G.h(10)
 	var coeur := Visuel.picto("heart", 34, teinte)
 	coeur.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -140,7 +149,10 @@ static func construire(parent: Container, f: Dictionary, locked: bool, envoyer: 
 	parent.add_child(legende)
 	for item: Array in [["Abonnés", abonnes, ABONNES, "DirectionLien_Abonnes"], ["Billets vendus", billets, BILLETS, ""], ["Places vides", maxi(0, capacite - abonnes - billets), VIDES, ""]]:
 		var puce := G.h(8)
+		# Cible ≥ 24 px affichés à 1280 × 720 (C.reach) pour le lien « Abonnés » ; mêmes hauteurs pour les trois puces.
+		puce.custom_minimum_size.y = C.px(C.reach(36))
 		var carre := ColorRect.new()
+		carre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		carre.color = item[2]
 		carre.custom_minimum_size = Vector2(18, 18)
 		puce.add_child(carre)
@@ -178,11 +190,16 @@ static func construire(parent: Container, f: Dictionary, locked: bool, envoyer: 
 		montant.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		rangee.add_child(montant)
 		var choisir := func(v: int): envoyer.call("club_ticket_price", {"kind": kind, "prix": v})
-		rangee.add_child(Tuile.pilule("−", "BilletMoins_" + kind, not locked and valeur > pas, "", func(): choisir.call(maxi(1, valeur - pas))))
+		# − / + au moins aussi larges que hauts (≥ 24 px affichés à 1280 × 720).
+		var moins := Tuile.pilule("−", "BilletMoins_" + kind, not locked and valeur > pas, "", func(): choisir.call(maxi(1, valeur - pas)))
+		moins.custom_minimum_size.x = maxf(moins.custom_minimum_size.y, float(C.px(C.reach(56))))
+		rangee.add_child(moins)
 		var piste := Piste.new(int(r.get("min", 1)), int(r.get("max", 100)), pas, valeur, int(conseils.get(kind, -1)) if conseils is Dictionary else -1, choisir, not locked)
 		piste.name = "BilletPiste_" + kind
 		rangee.add_child(piste)
-		rangee.add_child(Tuile.pilule("+", "BilletPlus_" + kind, not locked, "", func(): choisir.call(valeur + pas)))
+		var plus := Tuile.pilule("+", "BilletPlus_" + kind, not locked, "", func(): choisir.call(valeur + pas))
+		plus.custom_minimum_size.x = moins.custom_minimum_size.x
+		rangee.add_child(plus)
 		var tendance: Array = TENDANCES.get(int(tendances.get(kind, 0)), TENDANCES[0])
 		var effet := G.v(0)
 		effet.custom_minimum_size.x = 130

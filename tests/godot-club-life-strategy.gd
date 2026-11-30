@@ -40,34 +40,33 @@ func click(button: BaseButton) -> void:
 	await settle()
 	check(button.has_focus(), "Focus clavier")
 	await click_at(button.get_global_rect().get_center())
-## Confirmation EN PLACE (confirmation_en_place.gd) : le bloc s'ouvre dans la page, sans petite fenêtre ; le second clic
-## sur « Confirmer » envoie la commande. `accept` faux : « Annuler » referme le bloc sans rien envoyer.
-func confirm_in_place(accept: bool = true) -> void:
+## CLIC DIRECT sur Stratégie (accord de Léo via le directeur, 30/11) : le clic applique la décision, sans petite fenêtre
+## ni bloc « Confirmer / Annuler » ; mêmes contrôles qu'avant, la valeur attendue change (plus de bloc, commande envoyée).
+func applied_on_click() -> void:
 	for child in app.get_children():
 		check(not (child is ConfirmationDialog and child.visible), "Aucune petite fenêtre de confirmation")
-	var block := app.find_child("ClubConfirmation", true, false) as Control
-	check(block != null and block.is_visible_in_tree(), "Confirmation en place visible")
-	if block == null: return
-	var ok := block.find_child("ClubConfirmationOk", true, false) as Button
-	var cancel := block.find_child("ClubConfirmationAnnuler", true, false) as Button
-	check(ok != null and cancel != null, "Confirmer et Annuler présents")
-	await scroll_to(cancel if not accept else ok)
-	await click(ok if accept else cancel)
-	check(not is_instance_valid(block) or not block.is_inside_tree(), "Bloc de confirmation refermé")
-	if accept: await wait_model()
+	check(app.find_child("ClubConfirmation", true, false) == null, "Aucun bloc de confirmation : décision appliquée au clic")
+	check(app.find_child("ClubConfirmationOk", true, false) == null and app.find_child("ClubConfirmationAnnuler", true, false) == null, "Ni Confirmer ni Annuler")
+	await wait_model()
 func scroll_to(control: Control) -> void:
 	if control == null: return
 	var node := control.get_parent()
 	while node != null and not node is ScrollContainer: node = node.get_parent()
 	if node != null: (node as ScrollContainer).ensure_control_visible(control)
 	await settle()
-func tabs() -> TabContainer:
-	return app.body.find_children("*", "TabContainer", true, false)[0]
+## Pages des onglets (ossature de la charte, 30/11 : onglets en pilules StrategyTab_0..2, plus de TabContainer).
+func tabs() -> Control:
+	return find("StrategyPages")
+func show_tab(index: int) -> void:
+	var pill := find("StrategyTab_%d" % index) as Button
+	check(pill != null, "Onglet en pilule %d" % index)
+	if pill != null: pill.pressed.emit()
+	await settle()
+	check(tabs() != null and (tabs().get_child(index) as Control).visible, "Page de l'onglet %d affichée" % index)
 func open_tab(index: int) -> void:
 	app._navigate("Stratégie")
 	await settle()
-	tabs().current_tab = index
-	await settle()
+	await show_tab(index)
 func find(name: String) -> Control:
 	return app.body.find_child(name, true, false) as Control
 ## Lien d'écran : un clic sur le chiffre ou la jauge ouvre `route`.
@@ -118,8 +117,7 @@ func run() -> void:
 		check(app.body_scroll.size.x >= app.size.x - 300, "Surface de lecture utile")
 		check(app.body.find_child("CarnetStrategie", true, false) != null, "Stratégie rendue")
 		for index in 3:
-			tabs().current_tab = index
-			await settle()
+			await show_tab(index)
 			check(tabs().size.x <= app.body_scroll.size.x + 2, "Largeur utile du contenu")
 			await capture("strategie-%d-%d" % [resolution.x,index])
 	root.size = Vector2i(1280,720)
@@ -164,7 +162,8 @@ func run() -> void:
 	await wait_model()
 	check(app.model.clubLife.clubStrategy.board.priority == "finances", "Priorité enregistrée depuis le contrôle réel")
 	await open_tab(1)
-	await click(find("BoardObjectiveAdd") as Button)
+	# Jalon en clic direct : un clic sur une cible pose le jalon, plus de bouton « Fixer le jalon » (accord de Léo via le directeur, 30/11).
+	await click(find("BoardObjectiveTarget_1") as Button)
 	await wait_model()
 	check(app.model.clubLife.clubStrategy.board.objectives.size() == 1, "Jalon enregistré")
 	await open_tab(1)
@@ -172,18 +171,21 @@ func run() -> void:
 	# Le jalon rejoint le plan sur 5 ans (sa ligne, saison en cours), libellé en clair.
 	var goal_row := find("PlanObjectif_" + str(goal.type))
 	check(goal_row != null and goal_row.find_children("*", "Label", true, false).filter(func(l: Label): return l.text.contains(str(goal.type))).is_empty(), "Jalon lisible dans le plan (pas de « %s »)" % goal.type)
-	# Une tuile d'offre agit comme sa pilule : la confirmation s'ouvre en place, Annuler ne débite rien.
+	# Une tuile d'offre agit comme sa pilule : clic direct (accord de Léo via le directeur, 30/11), un seul clic débite une fois.
 	await open_tab(1)
 	var before: float = app.model.finance.cash
+	var cost := 0.0
+	for option: Dictionary in app.model.clubLife.clubStrategy.board.projectOptions:
+		if str(option.id) == "video": cost = float(option.cost)
 	var project := find("club_board_project_video") as Button
 	check(project != null and not project.disabled, "Pilule « Analyse vidéo » disponible")
 	if project != null:
 		var tile := project.get_parent().get_parent().get_parent() as Control
 		await scroll_to(tile)
 		await click_at(tile.get_global_rect().position + Vector2(24, 24))
-		await confirm_in_place(false)
-		check(app.model.finance.cash == before, "Annuler ne débite rien")
-	# Un clic sur un cran de la règle de la relève ouvre la même confirmation que sa pilule.
+		await applied_on_click()
+		check(cost > 0 and app.model.finance.cash == before - cost, "Un seul clic débite une fois : %s -> %s (coût %s) %s" % [before, app.model.finance.cash, cost, app.last_error])
+	# Un clic sur un cran de la règle de la relève applique le montant, comme sa pilule.
 	await open_tab(0)
 	var ruler := find("StrategieRegleReleve")
 	check(ruler != null, "Règle de la relève présente")
@@ -196,14 +198,15 @@ func run() -> void:
 		if notch >= 0:
 			await scroll_to(ruler)
 			await click_at(ruler.get_global_rect().position + ruler.call("centre_cran", notch))
-			await confirm_in_place(false)
-	# Signature réelle depuis la pilule, confirmée en place.
+			await applied_on_click()
+			check(int(app.model.clubLife.clubStrategy.finance.academyInvestment) == [0, 4000, 12000][notch], "Cran de la relève appliqué au clic")
+	# Signature réelle depuis la pilule, appliquée au clic.
 	await open_tab(0)
 	before = app.model.finance.cash
 	var offer := find("club_sponsor_sign_avance") as Button
 	await scroll_to(offer)
 	await click(offer)
-	await confirm_in_place()
+	await applied_on_click()
 	check(app.model.finance.cash == before + 120000, "Signature réelle et avance unique : " + app.last_error)
 	# Action locale depuis la tuile entière : clic = appliqué (règle du 23/11/2026), sans confirmation.
 	await open_tab(2)
