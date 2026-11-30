@@ -75,6 +75,14 @@ static func retour(app: Control) -> void:
 			# Revenir d'où l'on vient (Recrutement, fiche, courrier) ; sans étape d'historique, le Recrutement.
 			var navigation: Variant = app.get("navigation_controller")
 			if not (navigation != null and navigation.revenir()): fermer(app)
+		elif retour_page is Dictionary and str(retour_page.get("kind", "")) == "fiche" and retour_page.get("fiche") is Dictionary:
+			# Approché depuis la fiche complète d'une piste : retour à cette fiche (lien et Échap).
+			var fiche: Dictionary = (retour_page.fiche as Dictionary).duplicate(true)
+			_vider_hote(app)
+			app.management_ui.erase("recrutement_page")
+			app.management_ui.fiche_joueur = fiche
+			if app.management_ui.get("market") is Dictionary: app.management_ui.market.player_id = str(fiche.get("id", ""))
+			app._navigate("Recrutement", true, true)
 		elif retour_page is Dictionary and str(retour_page.get("kind", "")) in PAGES:
 			var args: Dictionary = (retour_page as Dictionary).duplicate()
 			args.erase("kind")
@@ -127,7 +135,8 @@ static func build(app: Control, page: Control, kind: String) -> void:
 	var libelle_retour := "← Retour au recrutement"
 	if kind in TRANSFERTS and kind != "affaires":
 		var genre_retour := str(courant.get("retour_page", {}).get("kind", ""))
-		libelle_retour = "← Retour au dossier" if genre_retour == "dossier" else "← Retour aux affaires"
+		# Libellé = destination réelle du retour (lien comme Échap) : marché entre clubs, dossier, rapport, fiche, affaires.
+		libelle_retour = {"dossier": "← Retour au dossier", "interclub": "← Retour au marché entre clubs", "recruteur": "← Retour au rapport du recruteur", "rapport": "← Retour au rapport", "fiche": "← Retour à la fiche"}.get(genre_retour, "← Retour aux affaires")
 		# Joueur libre approché depuis le Recrutement (sans page de retour) : le retour ferme la page, vers le Recrutement.
 		if genre_retour.is_empty() and bool(courant.get("libre", false)): libelle_retour = "← Retour au recrutement"
 		if genre_retour == "origine": libelle_retour = {"Recrutement": "← Retour au recrutement", "Effectif": "← Retour à la fiche"}.get(str(courant.retour_page.get("route", "")), "← Retour")

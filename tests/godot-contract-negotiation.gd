@@ -227,7 +227,8 @@ func run() -> void:
 	var montant := visible_node("Transfert_contrat_case_%d_0_montant" % int(cases()[0].get_meta("saisons",1))) as Label if not cases().is_empty() else null
 	if montant == null:
 		for n: Node in app.root_content.find_children("Transfert_contrat_case_*_montant","Label",true,false): montant = n;break
-	check(montant != null and montant.get_theme_font_size("font_size")>=18,"Montant lisible en1440p")
+	# Accord de Léo via le directeur, 30/11 : même double borne (18 à 22) sur le montant affiché dans la case de salaire.
+	check(montant != null and montant.get_theme_font_size("font_size")>=18 and montant.get_theme_font_size("font_size")<=22,"Montant lisible en1440p (%s)" % (str(montant.get_theme_font_size("font_size")) if montant != null else "absent"))
 	var retour := visible_node("RecrutementRetour") as Button
 	check(retour != null and retour.has_focus(),"Annulation focalisée par défaut")
 	var portrait: Node = null
@@ -272,14 +273,15 @@ func run() -> void:
 	# Contre-offre reprise : la colonne de sa demande est signalée ; la case de sa demande (saisons voulues) porte son salaire.
 	var reuse := visible_node("Transfert_contrat_demande_colonne")
 	check(reuse != null,"Contre-offre cliquable")
-	var reprise: Node = null
-	# Durée d'une case lue dans son nom (Transfert_contrat_case_<saisons>_<palier>), comme dans godot-recrutement-da.
-	for c: Node in cases():
-		if int(str(c.name).get_slice("_",3)) == int(counter.get("saisons",0)) and not str(c.name).ends_with("_carte"): reprise = c
-	var proche := -1
+	# Accord de Léo via le directeur, 30/11 : plus de champ de saisie ; la colonne « DEMANDE » porte EXACTEMENT sa demande et
+	# la case de la durée qu'il veut envoie exactement ce salaire et ces saisons (même exactitude que l'ancien contrôle).
+	var reprise: Button = null
+	var carte_demande: Node = null
 	for c: Node in app.root_content.find_children("Transfert_contrat_case_%d_*_carte" % int(counter.get("saisons",0)),"",true,false):
-		if proche < 0 or absi(int(c.get_meta("salaire",0)) - int(counter.get("salaire",0))) < absi(proche - int(counter.get("salaire",0))): proche = int(c.get_meta("salaire",0))
-	check(reprise != null and proche > 0 and absi(proche - int(counter.get("salaire",0))) <= int(counter.get("salaire",0)) / 5,"Reprendre contre-offre copie conditions exactes (case %d saisons · %d)" % [int(counter.get("saisons",0)), proche])
+		if int(c.get_meta("salaire",-1)) == int(counter.get("salaire",0)): carte_demande = c
+	if carte_demande != null: reprise = visible_node(str(carte_demande.name).trim_suffix("_carte")) as Button
+	var envoi: Dictionary = carte_demande.get_meta("envoi",{}) if carte_demande != null else {}
+	check(reprise != null and not reprise.disabled and int(envoi.get("salaire",-1)) == int(counter.get("salaire",0)) and int(envoi.get("saisons",-1)) == int(counter.get("saisons",0)),"Reprendre contre-offre copie conditions exactes (%d saisons · %d · envoi %s)" % [int(counter.get("saisons",0)), int(counter.get("salaire",0)), JSON.stringify(envoi)])
 	check(FileAccess.get_sha256(profile)==counter_disk and app.model.finance.cash==cash,"Reprendre conditions ne transmet pas l'offre")
 	await capture("contrat-recrutement-contreoffre-1440")
 	var retour_c := visible_node("Transfert_contrat_retour") as Button
@@ -295,7 +297,7 @@ func run() -> void:
 	if contrat_page() != null: Pages.fermer(app)
 	app._navigate("Recrutement");await settle()
 	var consult := app.find_child("OfferRecruitment",true,false) as Button
-	check(consult != null and not consult.disabled,"Recrutement propose une consultation du retrait")
+	check(consult != null and not consult.disabled and consult.text.to_lower().contains("consulter"),"Recrutement propose une consultation du retrait (%s)" % (consult.text if consult != null else "absent"))
 	if consult != null:
 		consult.pressed.emit();await settle()
 	for essai in 20:

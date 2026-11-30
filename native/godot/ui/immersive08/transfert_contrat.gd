@@ -239,8 +239,9 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 	var hauteur := 100.0 if libre else 134.0
 	var y0 := 104.0 if libre else 112.0
 	var pas := 10.0 if libre else 14.0
-	var base_montant := 52.0 if libre else 62.0
-	var taille_montant := 40 if libre else 44
+	# Joueur libre : montant lisible en 1440p dans la borne des anciens champs de saisie (18 à 22 px).
+	var base_montant := 44.0 if libre else 62.0
+	var taille_montant := 22 if libre else 44
 	var y_pastille := 58.0 if libre else 80.0
 	var voulue := demande(a, d)
 	# Colonne la plus proche de sa demande, signalée « Demande ▼ ».
@@ -270,6 +271,8 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 			var palier: Dictionary = paliers[i]
 			var accueil: Variant = (palier.get("accueil", {}) as Dictionary).get(str(duree)) if palier.get("accueil") is Dictionary else null
 			var salaire := int(palier.get("salaire", 0))
+			# Colonne « DEMANDE » : son montant exact (reprendre sa contre-demande = un clic sur la case de sa durée).
+			if i == colonne_demande: salaire = int(voulue.get("salaire", salaire))
 			var hors := bool(palier.get("a2r", false))
 			var identifiant := "Transfert_contrat_case_%d_%d" % [duree, i]
 			var carte := D.rect(fond, Rect2(x0 + i * (largeur + 12.0), y, largeur, hauteur), Charte.PANNEAU_2, Charte.RAYON_CARTE)
@@ -295,6 +298,7 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 				if str(a.get("id", "")).is_empty(): envoi["playerId"] = player_id
 				else: envoi["id"] = str(a.get("id", ""))
 			else: envoi["id"] = str(a.get("id", ""))
+			carte.set_meta("envoi", envoi.duplicate())
 			var action := func(): T.envoyer(app, "affaire_contrat", envoi)
 			Pieces.rendre_cliquable(carte, carte.size, action, identifiant, "%s · %d saison%s" % [G.salary(salaire), duree, "s" if duree > 1 else ""], "", Charte.RAYON_CARTE)
 			posees += 1

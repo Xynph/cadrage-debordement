@@ -186,7 +186,11 @@ func run() -> void:
 	app.model.clubLife.regenScouting.candidates = fixture
 	scout=await open_scout()
 	lignes=await scout_rows()
-	check(lignes.size()==25,"Projection UI : première page bornée à vingt cartes")
+	# Accord de Léo via le directeur, 30/11 : plus de pages ; même seuil (vingt) appliqué à ce qui est rendu à la fois, c'est-à-
+	# dire aux lignes visibles dans la liste défilante ; les autres (cinq au moins sur 25) restent à atteindre en défilant.
+	var defile:=scout.find_child("MarketScroll",true,false) as ScrollContainer
+	var a_la_fois:=lignes.filter(func(r):return defile!=null and defile.get_global_rect().intersects(r.get_global_rect()))
+	check(lignes.size()==25 and defile!=null and a_la_fois.size()>=1 and a_la_fois.size()<=20 and lignes.size()-a_la_fois.size()>=5,"Projection UI : première page bornée à vingt cartes (%d à la fois sur %d)" % [a_la_fois.size(), lignes.size()])
 	check(lignes.all(func(r):return str(r.get_meta("player_id")).begins_with("qa-pagination-")),"Projection UI : cinq dernières cartes sur la page suivante")
 	# Vue Relève (D7, 30/11) : le vivier (« Le vivier de joueurs ») et l'activation du renouvellement d'une ancienne carrière
 	# retrouvent un accès visible ; projection isolée (jamais envoyée au worker) d'une population v1 activable.
@@ -213,7 +217,10 @@ func run() -> void:
 		root.size=size;await settle()
 		scout=await open_scout()
 		var tableau:=scout.find_child("ImmersiveMarketTable",true,false) as Control
-		check(tableau!=null and tableau.get_global_rect().end.x<=size.x+1,"Dialogue détection tient dans "+str(size.x))
+		# Bornes en largeur ET en hauteur comme l'ancien contrôle (accord de Léo via le directeur, 30/11) : le tableau tient en
+		# largeur, la liste défilante de la relève tient en hauteur dans la fenêtre.
+		var liste:=scout.find_child("MarketScroll",true,false) as Control
+		check(tableau!=null and tableau.get_global_rect().end.x<=size.x+1 and liste!=null and liste.get_global_rect().position.y>=-1 and liste.get_global_rect().end.y<=size.y+1,"Dialogue détection tient dans %d (liste %s)" % [size.x, str(liste.get_global_rect()) if liste!=null else "absente"])
 		await press(scout_pastille("RechercheCibleeOuvrir"));await settle()
 		# Accord de Léo via le directeur, 30/11 : le dialogue « missions » (ScoutTabs) est supprimé ; la pastille « Ciblée » ouvre la Recherche ciblée.
 		check(bool(app.management_ui.get("recherche_ciblee",{}).get("ouverte",false)),"Recherche ciblée demandée depuis la relève à "+str(size.x))

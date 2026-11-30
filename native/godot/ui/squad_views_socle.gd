@@ -151,7 +151,12 @@ static func contract(app:Control,p:Dictionary,recruiting:bool) -> void:
 	# ou « Contrat avec l'agent »), jamais une fenêtre ; le retour remonte vers l'écran d'origine (fiche, Recrutement…).
 	if recruiting:
 		var T: Script = load("res://ui/immersive08/transfert_kit.gd")
-		T.approcher(app, str(p.get("id","")), {} if app.route == "Recrutement" else T.origine(app))
+		# Fiche complète d'une piste (route Recrutement) : le retour (lien et Échap) rend cette fiche, pas le tableau.
+		var retour: Dictionary = {} if app.route == "Recrutement" else T.origine(app)
+		var fiche: Variant = app.management_ui.get("fiche_joueur")
+		if app.route == "Recrutement" and fiche is Dictionary and not str(fiche.get("id","")).is_empty():
+			retour = {"kind":"fiche", "fiche":(fiche as Dictionary).duplicate(true)}
+		T.approcher(app, str(p.get("id","")), retour)
 		return
 	# Prolongation : la fenêtre de négociation (inchangée).
 	preload("res://ui/contract_negotiation.gd").open(app,p,recruiting)

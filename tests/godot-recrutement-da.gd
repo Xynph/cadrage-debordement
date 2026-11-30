@@ -630,7 +630,10 @@ func dossier_page() -> void:
 	check(node("ImmersivePlayerFull") != null, "Nom d'une piste du catalogue : sous-page Dossier")
 	check(windows().is_empty(), "Le dossier n'ouvre aucune fenêtre")
 	var retour := node("PlayerBackToSquad") as Button
-	check(retour != null, "Dossier : onglets et retour au catalogue")
+	# Accord de Léo via le directeur, 30/11 : le dossier est la fiche complète ; ses onglets (FullPlayerTab*, ex-ProspectProfileTabs)
+	# existent et sont cliquables, et le retour au catalogue est présent.
+	var onglets: Array = app.root_content.find_children("FullPlayerTab*", "Button", true, false).filter(func(b: Node): return (b as Button).is_visible_in_tree() and not (b as Button).disabled and (b as Button).focus_mode != Control.FOCUS_NONE)
+	check(not onglets.is_empty() and retour != null, "Dossier : onglets et retour au catalogue (%d onglet(s))" % onglets.size())
 	if retour != null: retour.pressed.emit()
 	await settle(10)
 	check(app.route == "Recrutement" and str(app.management_ui.market.get("source", "")) == "releve" and node("ImmersivePlayerFull") == null, "Retour du dossier : la relève")

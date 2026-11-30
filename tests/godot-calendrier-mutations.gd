@@ -267,6 +267,15 @@ func executer() -> void:
 			if n is Label: periode += (n as Label).text + " "
 		verifier(periode.contains("1er juil"), "ventes : effet au 1er juillet : " + periode)
 		verifier(not periode.to_lower().contains("immédiat") and not periode.contains("1er mai"), "ventes : ni départ immédiat ni « 1er mai » : " + periode)
+		# Accord de Léo via le directeur, 30/11 : « période des ventes entière » porté sur la pastille de départ (chaque texte
+		# affiché en entier : aucune ligne masquée, aucun texte coupé par des points de suspension).
+		var entiere := depart != null
+		for n: Node in ([depart] + depart.find_children("*", "Label", true, false)) if depart != null else []:
+			if n is Label:
+				var l := n as Label
+				if l.get_visible_line_count() < l.get_line_count(): entiere = false
+				if l.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING and l.autowrap_mode == TextServer.AUTOWRAP_OFF and l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x + 1.0: entiere = false
+		verifier(entiere, "période des ventes entière : " + periode)
 		textes_lisibles(app.root_content, "écran Offre reçue", TAILLE_MIN, true)
 	Pages.fermer(app)
 	await poser(6)

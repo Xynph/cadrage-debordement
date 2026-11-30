@@ -133,7 +133,11 @@ static func decalage_club(app: Control) -> float:
 		plus = maxf(plus, Kit.largeur(nom, 19) + 14.0 - CLUB_L)
 	return clampf(ceilf(plus), 0.0, CLUB_PLUS_MAX)
 
+## Petite fenêtre : colonne État décalée à gauche pour laisser au bouton « Faire une offre » la largeur qui le garde plus grand
+## que les liens de la ligne (la colonne Fin est étroite). Sans effet à 1920 et 2560.
+const X_ETAT_DENSE := 1714.0
 static func _x_colonne(cle: String, x: float, d: float) -> float:
+	if cle == "" and C.dense(): return X_ETAT_DENSE
 	return x + d if cle in ["poste", "age", "niveau", "fee"] else x
 
 static func nom_club_court(nom: String, largeur: float, taille: int) -> String:
@@ -354,7 +358,11 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, rang: int, lar
 	T.texte(ligne, 1650, 38, G.contract_year(p.get("contractEnd", 0)), Charte.IVOIRE_3 if p.get("preContract") == null else Pieces.ORANGE, 18, 90)
 	_etat(app, ligne, p, cle)
 	# « Faire une offre » : l'écran A1 refait (transfert_kit.approcher) ; grisé quand le joueur n'est pas achetable.
-	var offre := T.action(ligne, Rect2(largeur - 226, 8, 216, maxf(44.0, C.reach(44.0))), "Faire une offre", "InterclubTransfertOffre", func(): T.approcher(app, id, {"kind": "interclub"}), true)
+	# Petite fenêtre : les liens du nom et du club montent à la cible minimale (25 px) ; le bouton principal reste nettement plus haut
+	# qu'eux (28 px, soit 56 unités sur la ligne de 60). Sans effet à 1920 et 2560.
+	var offre_haut := 56.0 if C.dense() else 44.0
+	var offre_large := 244.0 if C.dense() else 216.0
+	var offre := T.action(ligne, Rect2(largeur - 10 - offre_large, 2 if C.dense() else 8, offre_large, offre_haut), "Faire une offre", "InterclubTransfertOffre", func(): T.approcher(app, id, {"kind": "interclub"}), true)
 	offre.set_meta("player_id", id)
 	offre.disabled = app.waiting or not p.get("available", false)
 	# Grisé visible quand le joueur n'est pas achetable (la raison est dans la pastille d'état).
@@ -372,17 +380,17 @@ static func _etat(app: Control, ligne: Control, p: Dictionary, cle: String) -> v
 		etat(app).annees = int(pre.get("minYears", 1))
 		app._render(false)
 	if signe:
-		T.pastille(ligne, 1750, 13, "Signé", Pieces.VERT, "check", id, vue if not pre.is_empty() else Callable(), str(pre.get("signed", {}).get("label", p.get("reason", ""))) if pre.get("signed") is Dictionary else str(p.get("reason", "")))
+		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Signé", Pieces.VERT, "check", id, vue if not pre.is_empty() else Callable(), str(pre.get("signed", {}).get("label", p.get("reason", ""))) if pre.get("signed") is Dictionary else str(p.get("reason", "")))
 	elif pre.get("available", false):
-		T.pastille(ligne, 1750, 13, "Pré-contrat", Charte.CONFIANCE, "calendar", id, vue)
+		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Pré-contrat", Charte.CONFIANCE, "calendar", id, vue)
 	elif not pre.is_empty():
-		T.pastille(ligne, 1750, 13, "Fin proche", Pieces.ORANGE, "calendar", id, vue, str(pre.get("reason", "")))
+		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Fin proche", Pieces.ORANGE, "calendar", id, vue, str(pre.get("reason", "")))
 	elif p.get("clauseRequise", false):
-		T.pastille(ligne, 1750, 13, "Clause", Pieces.ORANGE, "lock", id, Callable(), str(p.get("garde", "")))
+		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Clause", Pieces.ORANGE, "lock", id, Callable(), str(p.get("garde", "")))
 	elif not p.get("available", false):
-		T.pastille(ligne, 1750, 13, "Indisponible", Charte.IVOIRE_3, "lock", id, Callable(), str(p.get("reason", "")))
+		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Indisponible", Charte.IVOIRE_3, "lock", id, Callable(), str(p.get("reason", "")))
 	else:
-		T.pastille(ligne, 1750, 13, "Ouvert", Pieces.VERT, "check", id)
+		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Ouvert", Pieces.VERT, "check", id)
 	_cible(ligne, id)
 	var pilule := ligne.find_child(id, false, false) as Control
 	if pilule != null: pilule.set_meta("etat", "signe" if signe else "precontrat" if pre.get("available", false) else "fin" if not pre.is_empty() else "clause" if p.get("clauseRequise", false) else "indisponible" if not p.get("available", false) else "offre")

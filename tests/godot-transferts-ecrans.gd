@@ -121,6 +121,7 @@ func run() -> void:
 	etape("fiche_vers_affaire"); await fiche_vers_affaire()
 	etape("fiche_offres_recues"); await fiche_offres_recues()
 	etape("vente_reception"); await vente_reception()
+	etape("libre_retour_fiche"); await libre_retour_fiche()
 	etape("libre_contrat_et_accord"); await libre_contrat_et_accord()
 	etape("libre_rupture"); await libre_rupture()
 	etape("abandon"); await abandon()
@@ -707,6 +708,71 @@ func role_libre() -> String:
 	return ""
 
 var libre_signe := ""
+
+## Retour depuis la fiche (vérificateurs du 30/11) : fiche complète d'un joueur libre (route Recrutement) → « Approcher le
+## joueur » → écran Contrat ; « ← Retour » puis Échap ramènent à CETTE fiche, jamais au tableau du Recrutement.
+func libre_retour_fiche() -> void:
+	var m := joueur_libre()
+	if m.is_empty(): return
+	var id := str(m.id)
+	var Fiche: Script = load("res://ui/immersive08/fiche_page.gd")
+	for touche_echap: bool in [false, true]:
+		Pages.fermer(app)
+		await settle(6)
+		check(app.navigation_controller.open_entity({"kind": "market", "id": id}), "Retour fiche : fiche complète du joueur libre ouverte")
+		await wait_engine()
+		await settle(10)
+		check(str(Fiche.actuelle(app).get("joueur", {}).get("id", "")) == id, "Retour fiche : la fiche du joueur libre est affichée")
+		check(await press("OfferRecruitment"), "Retour fiche : « Approcher le joueur » cliquable sur la fiche")
+		await attendre("Transfert_contrat_grille")
+		check(page_kind() == "contrat_agent", "Retour fiche : l'écran Contrat est ouvert (%s)" % page_kind())
+		var lien := node("RecrutementRetour") as Button
+		check(lien != null and lien.text.contains("fiche"), "Retour fiche : le lien dit « Retour à la fiche » (%s)" % (lien.text if lien != null else "absent"))
+		if touche_echap:
+			var touche := InputEventKey.new()
+			touche.keycode = KEY_ESCAPE
+			touche.physical_keycode = KEY_ESCAPE
+			touche.pressed = true
+			Input.parse_input_event(touche)
+			await settle(10)
+			touche.pressed = false
+			Input.parse_input_event(touche)
+		elif lien != null:
+			lien.pressed.emit()
+		await wait_engine()
+		await settle(10)
+		check(page_kind().is_empty() and str(Fiche.actuelle(app).get("joueur", {}).get("id", "")) == id, "Retour fiche (%s) : la fiche du joueur revient, pas le tableau (%s, fiche %s)" % ["Échap" if touche_echap else "← Retour", page_kind(), str(app.management_ui.get("fiche_joueur"))])
+		shot("transferts-libre-retour-fiche-" + ("echap" if touche_echap else "lien"))
+	app.management_ui.erase("fiche_joueur")
+	Pages.fermer(app)
+	await settle(6)
+	# « Faire une offre » depuis le Marché entre clubs : le lien dit la vraie destination, et Échap y ramène.
+	var cid := ""
+	for c: Variant in app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", []):
+		var pid := str(c.get("playerId", c.get("id", ""))) if c is Dictionary else ""
+		if not pid.is_empty() and bool(c.get("available", false)) and T.affaire_du_joueur(app, pid).is_empty() and not T.candidat_interclub(app, pid).is_empty(): cid = pid; break
+	check(not cid.is_empty(), "Retour marché : un joueur d'un autre club disponible")
+	if cid.is_empty(): return
+	Pages.ouvrir(app, "interclub")
+	await settle(10)
+	T.approcher(app, cid, {"kind": "interclub"})
+	await wait_engine()
+	await settle(10)
+	var lien_m := node("RecrutementRetour") as Button
+	check(lien_m != null and lien_m.text.contains("marché entre clubs"), "Retour marché : le lien dit « Retour au marché entre clubs » (%s)" % (lien_m.text if lien_m != null else "absent"))
+	var echap := InputEventKey.new()
+	echap.keycode = KEY_ESCAPE
+	echap.physical_keycode = KEY_ESCAPE
+	echap.pressed = true
+	Input.parse_input_event(echap)
+	await settle(10)
+	echap.pressed = false
+	Input.parse_input_event(echap)
+	await wait_engine()
+	await settle(10)
+	check(page_kind() == "interclub", "Retour marché (Échap) : le Marché entre clubs revient, comme le dit le lien (%s)" % page_kind())
+	Pages.fermer(app)
+	await settle(6)
 
 ## Reprise de la géométrie « recrutement » de small-window-contracts.gd (accord de Léo via le directeur, 30/11) : l'offre au
 ## joueur libre est l'écran Contrat ; la page entière tient dans la fenêtre (à 1 px près, même seuil) aux cinq tailles de

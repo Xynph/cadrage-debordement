@@ -160,7 +160,12 @@ func run() -> void:
 	await ouvrir_contrat(id)
 	await promise()
 	var basse := contrat_carte(1, 0)
-	check(basse != null and int(basse.get_meta("salaire",0)) > 0,"Montant moteur exact sans édition en mensuel")
+	# Accord de Léo via le directeur, 30/11 : plus de champ de saisie ; même exactitude que l'ancien contrôle
+	# (affiché = snappedf(hebdomadaire moteur × 52/12, 100)) sur le montant mensuel de la case, hebdomadaire moteur en méta.
+	var hebdo_moteur := int(basse.get_meta("salaire",0)) if basse != null else 0
+	var montant_case := app.root_content.find_child(str(basse.name).trim_suffix("_carte")+"_montant",true,false) as Label if basse != null else null
+	var affiche := montant_case.text.replace(" ","").replace(" ","").replace(" ","").replace("€","").strip_edges() if montant_case != null else ""
+	check(hebdo_moteur > 0 and affiche.is_valid_int() and int(affiche) == int(snappedf(float(hebdo_moteur)*52.0/12.0,100.0)),"Montant moteur exact sans édition en mensuel (%d €/sem. → %s)" % [hebdo_moteur, montant_case.text if montant_case != null else "—"])
 	var periode: Node = app.root_content.find_child("Transfert_contrat_grille",true,false)
 	check(periode != null and " | ".join(texts(periode)).contains("mois"),"Saisie dans unité choisie")
 	var montant_bas := app.root_content.find_child(str(basse.name).trim_suffix("_carte")+"_montant",true,false) as Label if basse != null else null

@@ -11,8 +11,9 @@ func dialogs() -> void:
 	# le terrain, défense dans l'onglet Consignes) ; la charge individuelle est une sous-page de la fiche joueur.
 	load("res://ui/decision_views.gd").dossier(app)
 	await dialog_measure("opposition-dossier")
-	load("res://ui/decision_views.gd").recruitment(app)
-	await dialog_measure("recruitment-needs")
+	# Accord de Léo via le directeur, 30/11 : les besoins du recrutement ne sont plus une fenêtre (decision_views.recruitment
+	# supprimée) ; la page du Recrutement est contrôlée par godot-recrutement-da.
+	records.append({"label":"recruitment-needs","resolution":[root.size.x,root.size.y],"status":"page_not_dialog"})
 	load("res://ui/club_views.gd").season_archives(app)
 	await dialog_measure("season-archives")
 	var preview: Script = load("res://ui/decision_preview.gd")
@@ -23,8 +24,9 @@ func dialogs() -> void:
 
 	load("res://ui/coach_notes_view.gd").open(app)
 	await dialog_measure("coach-notebook")
-	load("res://ui/regen_scouting_view.gd").open(app)
-	await dialog_measure("regen-scouting")
+	# Accord de Léo via le directeur, 30/11 (D7) : la relève n'est plus une fenêtre mais une source du tableau du Recrutement ;
+	# sa géométrie (largeur et hauteur) est contrôlée par godot-youth-scout-ui (« Dialogue détection tient dans »).
+	records.append({"label":"regen-scouting","resolution":[root.size.x,root.size.y],"status":"page_not_dialog"})
 	load("res://ui/youth_development_view.gd").open(app)
 	await dialog_measure("youth-development")
 	# Accord de Léo via le directeur, 30/11 : le marché entre clubs n'est plus une fenêtre mais une page du Recrutement
