@@ -127,6 +127,7 @@ static func donnees(app: Control, international: Dictionary, names: Dictionary) 
 	var dispo: Dictionary = international.get("availability", {}) if international.get("availability") is Dictionary else {}
 	var windows: Array = dispo.get("windows", []) if dispo.get("windows") is Array else []
 	var saison: Array = dispo.get("seasonWindows", []) if dispo.get("seasonWindows") is Array else []
+	var fenetres_nation: Dictionary = dispo.get("nationWindows", {}) if dispo.get("nationWindows") is Dictionary else {}
 	var classement := {}
 	var rankings: Variant = international.get("rankings")
 	if rankings is Array:
@@ -188,6 +189,16 @@ static func donnees(app: Control, international: Dictionary, names: Dictionary) 
 				ligne.retour = _lendemain(str(w.get("through", "")))
 				ligne.etat = "avenir"
 				break
+		# Fenêtres au-delà des 90 jours (juillet, etc.) : début et fin viennent du moteur (availability.nationWindows).
+		var proche_fenetre: Variant = fenetres_nation.get(id)
+		if str(ligne.retour).is_empty() and proche_fenetre is Dictionary and not str(proche_fenetre.get("through", "")).is_empty():
+			if str(proche_fenetre.get("from", "")) > today:
+				ligne.debut = str(proche_fenetre.from)
+				ligne.fin = str(proche_fenetre.through)
+				ligne.retour = _lendemain(str(proche_fenetre.through))
+				ligne.etat = "avenir"
+			elif str(ligne.etat) == "encours":
+				ligne.retour = _lendemain(str(proche_fenetre.through))
 		for entree: Dictionary in avenir:
 			var f: Dictionary = entree.fixture
 			if str(f.get("homeId", "")) == id or str(f.get("awayId", "")) == id:
@@ -249,40 +260,68 @@ static func pastilles_onglets(onglets: TabContainer, sections: Array, titres: Ar
 
 # ---------------------------------------------------------------- page
 
-static func apercu(app: Control, international: Dictionary, names: Dictionary, mise_en_page: String, aller: Callable) -> Control:
+static func apercu(app: Control, international: Dictionary, names: Dictionary, _mise_en_page: String, aller: Callable) -> Control:
 	var donnees := donnees(app, international, names)
-	var defilant := ScrollContainer.new()
-	defilant.name = "Convocations"
-	defilant.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	G.fill(defilant, true)
-	var page := C.v(14)
+	# Page fixe (règle du 30/11/2026) : rien ne défile sauf la liste des sélections, dans son propre cadre.
+	var page := C.v(C.px(10))
 	page.name = "InternationalVueEnsemble"
-	C.fill(page)
-	defilant.add_child(page)
+	C.fill(page, true)
 	page.add_child(_cartes(app, international, donnees, aller))
 	var groupe := _groupe(app, international, donnees, aller)
 	var frise := _frise(app, donnees, aller)
 	var pressentis := _pressentis(app, donnees)
-	var calendrier := _calendrier(app, donnees, 6 if mise_en_page == "A" else 5)
-	var liste := _liste(app, donnees, mise_en_page == "B")
+	var calendrier := _calendrier(app, donnees, 6)
+	var liste := _liste(app, donnees, true)
 	var corps := C.h(14)
 	corps.name = "InternationalBody"
+	C.fill(corps, true)
 	page.add_child(corps)
-	var gauche := C.v(14)
-	C.fill(gauche, false, 1.0 if mise_en_page == "A" else 1.0)
-	corps.add_child(gauche)
+	var gauche := C.v(C.px(10))
 	gauche.add_child(groupe)
 	if frise != null: gauche.add_child(frise)
 	if pressentis != null: gauche.add_child(pressentis)
-	if mise_en_page == "A":
-		C.fill(calendrier, false, 1.0)
-		corps.add_child(calendrier)
-		page.add_child(liste)
-	else:
-		gauche.add_child(calendrier)
-		C.fill(liste, true, 1.7)
-		corps.add_child(liste)
-	return defilant
+	gauche.add_child(calendrier)
+	corps.add_child(_colonne_ajustee(gauche))
+	C.fill(liste, true, 1.7)
+	corps.add_child(liste)
+	return page
+
+## Colonne de gauche à hauteur imposée : on masque, du moins important au plus important, les éléments marqués
+## `opt` (priorité haute = masqué d'abord) jusqu'à ce que tout tienne ; rien n'est jamais coupé à mi-ligne.
+static func _optionnel(noeud: Control, priorite: float) -> Control:
+	noeud.set_meta("opt", priorite)
+	return noeud
+
+static func _colonne_ajustee(colonne: VBoxContainer) -> Control:
+	var cadre := Control.new()
+	cadre.name = "InternationalColonneGauche"
+	cadre.clip_contents = true
+	C.fill(cadre, true, 1.0)
+	cadre.add_child(colonne)
+	colonne.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	var ajuster := func():
+		if not is_instance_valid(colonne) or cadre.size.y <= 0 or not cadre.is_inside_tree(): return
+		# Les hauteurs minimales des conteneurs imbriqués ne sont à jour qu'à l'image suivante : on masque un
+		# élément à la fois et on relit après chaque image ; un numéro d'essai annule les passes périmées.
+		var essai: int = int(cadre.get_meta("essai", 0)) + 1
+		cadre.set_meta("essai", essai)
+		var optionnels: Array = []
+		for n: Node in colonne.find_children("*", "Control", true, false):
+			if n.has_meta("opt"):
+				(n as Control).visible = true
+				optionnels.append(n)
+		optionnels.sort_custom(func(x: Control, y: Control): return float(x.get_meta("opt")) > float(y.get_meta("opt")))
+		await cadre.get_tree().process_frame
+		for n: Control in optionnels:
+			if not is_instance_valid(cadre) or int(cadre.get_meta("essai", 0)) != essai or not cadre.is_inside_tree(): return
+			colonne.reset_size()
+			if colonne.get_combined_minimum_size().y <= cadre.size.y: break
+			n.visible = false
+			await cadre.get_tree().process_frame
+		if is_instance_valid(colonne): colonne.reset_size()
+	cadre.resized.connect(ajuster)
+	ajuster.call_deferred()
+	return cadre
 
 # ---------------------------------------------------------------- 4 cartes de chiffres
 
@@ -350,26 +389,26 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	cadre.name = "InternationalGroupe"
 	cadre.set_meta("immersive_style_applied", true)
 	var vert := appeles == 0
-	cadre.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU.lerp(Charte.CONDITION if vert else Charte.REPOS, .2), Color.TRANSPARENT, Charte.RAYON_PANNEAU, 22))
-	var rangee := C.h(24)
+	cadre.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU.lerp(Charte.CONDITION if vert else Charte.REPOS, .2), Color.TRANSPARENT, Charte.RAYON_PANNEAU, 12))
+	var rangee := C.h(18)
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.add_child(rangee)
 	var coche := PanelContainer.new()
-	var rond := C.box(Charte.CONDITION if vert else Charte.REPOS, Color.TRANSPARENT, Charte.RAYON_PILULE, 18)
+	var rond := C.box(Charte.CONDITION if vert else Charte.REPOS, Color.TRANSPARENT, Charte.RAYON_PILULE, 10)
 	rond.shadow_size = 0
 	coche.add_theme_stylebox_override("panel", rond)
-	coche.custom_minimum_size = Vector2(C.px(96), C.px(96))
+	coche.custom_minimum_size = Vector2(C.px(68), C.px(68))
 	coche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var signe := C.icon("check" if vert else "people", 52, Charte.ENCRE)
+	var signe := C.icon("check" if vert else "people", 40, Charte.ENCRE)
 	signe.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	signe.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	coche.add_child(signe)
 	rangee.add_child(coche)
-	var mots := C.v(8)
+	var mots := C.v(4)
 	C.fill(mots)
 	mots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rangee.add_child(mots)
-	mots.add_child(_anton("GROUPE AU COMPLET" if vert else "%d CONVOQUÉ%s" % [appeles, "" if appeles == 1 else "S"], 48, Charte.IVOIRE))
+	mots.add_child(_anton("GROUPE AU COMPLET" if vert else "%d CONVOQUÉ%s" % [appeles, "" if appeles == 1 else "S"], 38, Charte.IVOIRE))
 	var pastilles := HFlowContainer.new()
 	pastilles.add_theme_constant_override("h_separation", C.px(10))
 	pastilles.add_theme_constant_override("v_separation", C.px(6))
@@ -382,7 +421,7 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	if not proche.is_empty(): pastilles.add_child(_pastille("Prochaine fenêtre %s → %s" % [_jour_mois(str(proche.from)), _jour_mois(str(proche.get("through", "")))], PastillesClub.ORANGE, "hourglass", 18))
 	if not vert:
 		var visages := C.h(6)
-		mots.add_child(visages)
+		mots.add_child(_optionnel(visages, 6.0))
 		for i in mini(8, joueurs.size()):
 			var p: Dictionary = joueurs[i]
 			visages.add_child(_portrait(squad, str(p.get("id", "")), str(p.get("name", "")), 40))
@@ -390,10 +429,10 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	var bouton := _plat(cadre, func(): Availability.open(app), "InternationalCallupsNone" if vert else "InternationalCallupsSome", "Groupe au complet" if vert else "%d convoqués" % appeles)
 	bouton.flat = true
 	if not vert and not international.get("callups", []).is_empty():
-		var enveloppe := C.v(10)
+		var enveloppe := C.v(C.px(10))
 		enveloppe.name = "InternationalGroupeBloc"
 		var detail: Control = _iv()._callups(app, international, donnees.names)
-		var conteneur := _panneau("InternationalConvocations")
+		var conteneur := _optionnel(_panneau("InternationalConvocations"), 10.0)
 		conteneur.add_child(detail)
 		enveloppe.add_child(cadre)
 		enveloppe.add_child(conteneur)
@@ -441,7 +480,7 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 	var j1 := _jours("%04d-%02d-01" % [annee + (mois0 - 1 + nb_mois) / 12, (mois0 - 1 + nb_mois) % 12 + 1])
 	var jour_today := _jours(today)
 	var panneau := _panneau("InternationalFrise")
-	var col := C.v(10)
+	var col := C.v(C.px(6))
 	panneau.add_child(col)
 	var tete := C.h(10)
 	col.add_child(tete)
@@ -450,8 +489,8 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 	tete.add_child(titre)
 	tete.add_child(_pastille("Aujourd'hui · %s" % _jour_mois(today), Charte.DORE, "flag", 18))
 	var gauche := C.px(300)
-	var haut_axe := C.px(30)
-	var hauteur := maxi(25, C.px(C.reach(36)))
+	var haut_axe := maxi(C.px(30), 22)
+	var hauteur := maxi(25, C.px(C.reach(30)))
 	var largeur_pistes: Array[Control] = []
 	var axe := C.h(0)
 	col.add_child(axe)
@@ -470,7 +509,13 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 		for m in nb_mois:
 			var jm := _jours("%04d-%02d-01" % [annee + (mois0 - 1 + m) / 12, (mois0 - 1 + m) % 12 + 1])
 			var x := (jm - j0) / (j1 - j0) * l
-			piste_axe.draw_string(police, Vector2(x + C.px(6), haut_axe - C.px(8)), MOIS[(mois0 - 1 + m) % 12], HORIZONTAL_ALIGNMENT_LEFT, -1, taille_texte, Charte.IVOIRE_2))
+			var mot: String = MOIS[(mois0 - 1 + m) % 12]
+			var xt := x + C.px(6)
+			var x_auj := (jour_today - j0) / (j1 - j0) * l
+			var largeur_mot := police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_texte).x
+			# Le trait « aujourd'hui » ne doit jamais toucher un nom de mois : le mot passe à sa droite.
+			if x_auj > xt - C.px(5) and x_auj < xt + largeur_mot + C.px(5): xt = x_auj + C.px(6)
+			piste_axe.draw_string(police, Vector2(xt, haut_axe - C.px(8)), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_texte, Charte.IVOIRE_2))
 	# Une ligne par compétition (plusieurs bandes sur la même ligne), les plus proches d'abord, sept au plus.
 	var groupes := {}
 	for s: Dictionary in bandes:
@@ -479,10 +524,14 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 	var rows: Array = groupes.values()
 	rows.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.segs[0]["from"]) < str(b.segs[0]["from"]))
 	rows = rows.slice(0, 7)
+	var hauteur_rail := C.px(18)
 	var pistes: Array[Control] = []
 	var rangs: Array = []
-	for b: Dictionary in rows:
+	for ri in rows.size():
+		var b: Dictionary = rows[ri]
 		var rang := C.h(0)
+		if ri >= 2: _optionnel(rang, 8.0 + ri * .01)
+		elif ri == 1: _optionnel(rang, 4.0)
 		col.add_child(rang)
 		var etiquette := Button.new()
 		etiquette.name = "InternationalFriseLien_" + str(b.libelle).validate_node_name()
@@ -509,10 +558,10 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 		piste.draw.connect(func():
 			var l := piste.size.x
 			var h := piste.size.y
-			var rail := Rect2(0, h * .5 - C.px(9), l, C.px(18))
+			var rail := Rect2(0, h * .5 - hauteur_rail * .5, l, hauteur_rail)
 			var rail_style := StyleBoxFlat.new()
 			rail_style.bg_color = Charte.PANNEAU_3
-			rail_style.set_corner_radius_all(C.px(9))
+			rail_style.set_corner_radius_all(hauteur_rail / 2)
 			piste.draw_style_box(rail_style, rail)
 			for s: Dictionary in b.segs:
 				if _jours(str(s["from"])) >= j1 or _jours(str(s.through)) < j0: continue
@@ -520,11 +569,17 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 				var x2 := clampf((_jours(str(s.through)) + 1.0 - j0) / (j1 - j0), 0.0, 1.0) * l
 				var bande := StyleBoxFlat.new()
 				bande.bg_color = b.couleur
-				bande.set_corner_radius_all(C.px(9))
-				piste.draw_style_box(bande, Rect2(x1, rail.position.y, maxf(C.px(18), x2 - x1), rail.size.y))
+				bande.set_corner_radius_all(hauteur_rail / 2)
+				var largeur_bande := maxf(hauteur_rail, x2 - x1)
+				piste.draw_style_box(bande, Rect2(x1, rail.position.y, largeur_bande, rail.size.y))
+				var rayon := minf(C.px(3), hauteur_rail * .22)
 				for d: Variant in s.matchs:
 					var x := (_jours(str(d)) + .5 - j0) / (j1 - j0) * l
-					piste.draw_circle(Vector2(x, h * .5), C.px(3), Charte.ENCRE)
+					# Le point reste entièrement dans la pastille, même pour un match au bord.
+					var marge := hauteur_rail * .5
+					if largeur_bande > marge * 2: x = clampf(x, x1 + marge, x1 + largeur_bande - marge)
+					else: x = x1 + largeur_bande * .5
+					piste.draw_circle(Vector2(x, h * .5), rayon, Charte.ENCRE)
 			for m in nb_mois:
 				var jm := _jours("%04d-%02d-01" % [annee + (mois0 - 1 + m) / 12, (mois0 - 1 + m) % 12 + 1])
 				piste.draw_line(Vector2((jm - j0) / (j1 - j0) * l, 0), Vector2((jm - j0) / (j1 - j0) * l, h), Color(Charte.IVOIRE, .08), 1.0))
@@ -546,17 +601,20 @@ static func _pressentis(app: Control, donnees: Dictionary) -> Control:
 	if not liste is Array or liste.is_empty(): return null
 	var squad: Array = app.model.get("squad", []) if app.model.get("squad") is Array else []
 	var today: String = donnees.today
-	var panneau := _panneau("InternationalPressentis")
-	var col := C.v(8)
+	var panneau := _optionnel(_panneau("InternationalPressentis"), 5.0)
+	var col := C.v(C.px(6))
 	panneau.add_child(col)
 	var ref_mois: String = str(liste[0].get("from", today)) if liste[0] is Dictionary else today
 	var mois: String = MOIS_LONGS[clampi(ref_mois.substr(5, 2).to_int() - 1, 0, 11)] if ref_mois.length() >= 7 else ""
 	col.add_child(_titre("PRESSENTIS POUR " + mois if not mois.is_empty() else "PRESSENTIS"))
 	var chances := {"probable": ["▲ Probable", Charte.CONDITION, ""], "possible": ["Possible", PastillesClub.ORANGE, "hourglass"], "peu_probable": ["Peu probable", Charte.IVOIRE_2, "clock"]}
+	var numero := 0
 	for p: Variant in liste:
 		if not p is Dictionary: continue
 		var rang := C.h(12)
-		rang.custom_minimum_size.y = maxi(25, C.px(C.reach(52)))
+		rang.custom_minimum_size.y = maxi(25, C.px(C.reach(44)))
+		if numero >= 1: _optionnel(rang, 9.0 + numero * .01)
+		numero += 1
 		col.add_child(rang)
 		rang.add_child(_portrait(squad, str(p.get("playerId", "")), str(p.get("name", "")), 40))
 		var identite := C.v(0)
@@ -592,10 +650,17 @@ static func _calendrier(app: Control, donnees: Dictionary, nombre: int) -> Contr
 	for index in mini(nombre, avenir.size()):
 		var entree: Dictionary = avenir[index]
 		var f: Dictionary = entree.fixture
+		var bloc := C.v(C.px(4))
+		bloc.name = "InternationalUpcomingBloc_%d" % index
+		# Les rencontres au-delà des deux premières sont masquées proprement quand la place manque (jamais coupées).
+		if index >= 3: _optionnel(bloc, 7.0 + index * .01)
+		elif index == 2: _optionnel(bloc, 3.0)
+		elif index == 1: _optionnel(bloc, 2.0)
+		parent.add_child(bloc)
 		var ligne := C.h(12)
 		ligne.name = "InternationalUpcoming_%d" % index
-		ligne.custom_minimum_size.y = maxi(25, C.px(C.reach(46)))
-		parent.add_child(ligne)
+		ligne.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
+		bloc.add_child(ligne)
 		var heure := _heure(f)
 		var quand := _jj_mm(str(f.get("date", ""))) + (" · " + heure if not heure.is_empty() else "")
 		var date := C.label(quand, 20, Charte.IVOIRE_2, true, 700)
@@ -621,7 +686,7 @@ static func _calendrier(app: Control, donnees: Dictionary, nombre: int) -> Contr
 		var edition: Dictionary = entree.edition
 		var couleur: Color = iv.couleur_competition(str(edition.get("id", "")) + " " + str(edition.get("name", "")))
 		ligne.add_child(_pastille(_sans_annee(str(edition.get("name", edition.get("id", "")))), couleur, "trophy", 16))
-		parent.add_child(C.rule())
+		bloc.add_child(C.rule())
 	return cadre
 
 # ---------------------------------------------------------------- liste des sélections (option 2)
@@ -761,8 +826,8 @@ static func _remplir(app: Control, col: VBoxContainer, donnees: Dictionary, defi
 	C.fill(corps)
 	if defilante:
 		var defile := ScrollContainer.new()
+		defile.name = "SelectionsListeDefile"
 		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		defile.custom_minimum_size.y = C.px(640)
 		G.fill(defile, true)
 		defile.add_child(corps)
 		col.add_child(defile)
@@ -871,7 +936,7 @@ static func _fenetre_classement(app: Control, classement: Array) -> void:
 			C.fill(nom)
 			nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			ligne.add_child(nom)
-			var points := C.label("%.2f" % float(r.get("points", 0)), 22, Charte.IVOIRE, true, 700)
+			var points := C.label(("%.2f" % float(r.get("points", 0))).replace(".", ","), 22, Charte.IVOIRE, true, 700)
 			points.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			ligne.add_child(points))
 
