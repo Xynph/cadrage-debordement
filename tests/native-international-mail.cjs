@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const vm = require('node:vm');
 const createNativeInternational = require('../native/engine/international-native.cjs');
+const selections = require('../native/engine/international-selections.cjs');
 
 const player = { id: 'lnr:hook', name: 'Joueur de référence', pos: 'Talonneur', fam: 1, age: 29, rating: 85, condition: 100, injury: 0,
  primaryPosition: 2, primaryPositions: [2], secondaryPositions: [], positionRatings: {2:85}, qualifiedFrontRowPositions: [2] };
@@ -157,7 +158,9 @@ test('a job offer reaches the mailbox once per offer and season, never for a pos
  assert.deepEqual(sent.map(mail => mail.nation).sort(), offers.map(job => job.nation).sort());
  for (const mail of sent) {
   assert.equal(mail.action, 'national_job');
-  assert.equal(mail.title, `${offers.find(job => job.nation === mail.nation).name} te veut comme sélectionneur`);
+  const job = offers.find(item => item.nation === mail.nation);
+  assert.equal(mail.title, selections.offerTitle(job.nation, job.name));
+  assert.ok(mail.body.includes(`${job.salaryMin} à ${job.salaryMax} k€`), 'même salaire que l’onglet Offres');
   assert.ok(!sent.some(other => other !== mail && other.id === mail.id));
  }
  assert.ok(!sent.some(mail => mail.nation === 'FRA'));
@@ -171,4 +174,39 @@ test('a job offer reaches the mailbox once per offer and season, never for a pos
  const again = bridge();
  again.advance(); again.advance();
  assert.deepEqual(again.read(), profile);
+});
+
+test('French article and verb agreement for the 24 playable nations', () => {
+ const names = { ENG:'Angleterre', FRA:'France', IRE:'Irlande', ITA:'Italie', SCO:'Écosse', WAL:'Pays de Galles', NZL:'Nouvelle-Zélande', AUS:'Australie', CHI:'Chili',
+  HKG:'Hong Kong', RSA:'Afrique du Sud', GEO:'Géorgie', ROU:'Roumanie', ARG:'Argentine', FIJ:'Fidji', ESP:'Espagne', CAN:'Canada', URU:'Uruguay', POR:'Portugal',
+  JPN:'Japon', USA:'États-Unis', SAM:'Samoa', TGA:'Tonga', ZIM:'Zimbabwe' };
+ assert.equal(Object.keys(names).length, 24);
+ for (const [id, name] of Object.entries(names)) assert.ok(id in selections.ARTICLES, id);
+ assert.equal(selections.offerTitle('JPN', 'Japon'), 'Le Japon te veut comme sélectionneur');
+ assert.equal(selections.offerTitle('USA', 'États-Unis'), 'Les États-Unis te veulent comme sélectionneur');
+ assert.equal(selections.offerTitle('URU', 'Uruguay'), "L'Uruguay te veut comme sélectionneur");
+ assert.equal(selections.offerTitle('FRA', 'France'), 'La France te veut comme sélectionneur');
+ assert.equal(selections.offerTitle('FIJ', 'Fidji'), 'Les Fidji te veulent comme sélectionneur');
+ assert.equal(selections.offerTitle('HKG', 'Hong Kong'), 'Hong Kong te veut comme sélectionneur');
+});
+
+test('an announced offer stays an offer with the same conditions for weeks and after a reload', () => {
+ const first = bridge();
+ first.advance();
+ const offers = first.project().international.jobs.filter(job => job.status === 'offre');
+ assert.ok(offers.length > 0);
+ const snapshot = offers.map(job => [job.nation, job.salaryMin, job.salaryMax, job.contractMin, job.contractMax, job.chance]);
+ for (let week = 0; week < 6; week++) first.advance();
+ const later = first.project().international;
+ for (const [nation, ...conditions] of snapshot) {
+  const job = later.jobs.find(item => item.nation === nation);
+  assert.equal(job.status, 'offre');
+  assert.deepEqual([job.salaryMin, job.salaryMax, job.contractMin, job.contractMax, job.chance], conditions);
+  const mail = later.mail.find(item => item.id.startsWith('national-offer/') && item.nation === nation);
+  assert.ok(mail.body.includes(`${job.salaryMin} à ${job.salaryMax} k€`));
+ }
+ const profile = first.read();
+ const reloaded = bridge({ profile, date: profile.career.date });
+ const again = reloaded.project().international.jobs.filter(job => job.status === 'offre').map(job => [job.nation, job.salaryMin, job.salaryMax, job.contractMin, job.contractMax, job.chance]);
+ assert.deepEqual(snapshot.every(row => again.some(other => JSON.stringify(other) === JSON.stringify(row))), true);
 });

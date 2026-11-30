@@ -205,6 +205,10 @@ func verify_offer() -> void:
 			"body":"Poste de sélectionneur.", "date":"2026-11-30", "action":"national_job", "nation":nation}
 		app.model.international.mail.push_front(event)
 	app.management_ui.international_section = "callups"
+	# Une fiche nation restée ouverte ne doit pas masquer les onglets quand on arrive depuis le courrier.
+	var lecture: Dictionary = app.management_ui.get("international", {})
+	lecture.navigation_id = str(event.nation)
+	app.management_ui.international = lecture
 	app._reset_reception("international:" + str(event.id))
 	app._navigate("Réception", false)
 	await settle()
@@ -213,7 +217,11 @@ func verify_offer() -> void:
 	await capture("07-courrier-offre")
 	if not await click("InboxOpenInternational"): return
 	check(app.route == "Sélections" and app.management_ui.international_section == "offers", "Le courrier d’offre ouvre l’onglet Offres")
-	check(str(app.management_ui.international_nation) == str(event.nation), "Le courrier d’offre porte la bonne nation")
+	await settle()
+	check(str(app.management_ui.international_cible) == str(event.nation), "Le courrier d’offre porte la bonne nation (« %s » / « %s », section %s)" % [str(app.management_ui.get("international_cible", "?")), str(event.nation), str(app.management_ui.get("international_section", ""))])
+	check(str(app.management_ui.international.get("navigation_id", "")) == "" and app.find_child("InternationalTabs", true, false) != null, "Le courrier ouvre les onglets, pas une fiche nation")
+	check(app.find_child("OffreLigneCible", true, false) != null, "La ligne de la nation du courrier est mise en avant")
+	check(str(event.title).begins_with("Nation te") or not str(event.title).begins_with(str(app.model.international.teams[1].name) + " te"), "Titre du courrier avec article")
 
 func finish() -> void:
 	var file := FileAccess.open(output.path_join("report.json"), FileAccess.WRITE)

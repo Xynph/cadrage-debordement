@@ -151,14 +151,15 @@ func verifier_frise() -> void:
 				plus.pressed.emit()
 				await settle()
 				if date == "2026-11-21": await capture("international-frise-plus-%d" % taille.x)
-				check(app.find_children("InternationalFriseFenetreLigne_*", "HBoxContainer", true, false).size() >= app.find_children("InternationalFriseRang_*", "HBoxContainer", true, false).size(), etiquette + " · « +N » ouvre toutes les lignes")
+				check(app.find_children("InternationalFriseFenetreLigne_*", "VBoxContainer", true, false).size() >= app.find_children("InternationalFriseRang_*", "HBoxContainer", true, false).size(), etiquette + " · « +N » ouvre toutes les lignes")
 				var sans_drapeau := 0
-				for l: Node in app.find_children("InternationalFriseFenetreLigne_*", "HBoxContainer", true, false):
+				for l: Node in app.find_children("InternationalFriseFenetreLigne_*", "VBoxContainer", true, false):
 					var drapeaux := l.find_children("OpenNation_*", "Button", true, false)
 					if drapeaux.is_empty(): sans_drapeau += 1
 				check(sans_drapeau == 0, etiquette + " · chaque ligne de la petite fenêtre « +N » a au moins un drapeau de nation (%d sans)" % sans_drapeau)
 				var cadre := app.find_child("SelectionsPetiteFenetreCadre", true, false) as Control
 				check(cadre != null and cadre.get_global_rect().end.y <= root.size.y and cadre.get_global_rect().position.y >= 0, etiquette + " · la petite fenêtre « +N » tient dans l'écran")
+				verifier_fenetre_plus(etiquette + " · « +N » de la vue", cadre)
 				await fermer("echap", etiquette)
 	intl.availability = sauve_dispo
 	app.model.meta.calendarToday = sauve_date
@@ -192,6 +193,22 @@ func verifier_fenetre_en_cours() -> void:
 	intl.availability = sauve_dispo
 	app.model.meta.calendarToday = sauve_date
 	if app.model.get("calendarPlanning") is Dictionary: app.model.calendarPlanning.today = sauve_date
+
+## Petite fenêtre « +N » : assez large, jamais rognée (une ligne complète au moins), drapeaux d'au moins 24 px dans leur ligne.
+func verifier_fenetre_plus(etiquette: String, cadre: Control) -> void:
+	check(cadre != null, etiquette + " · fenêtre présente")
+	if cadre == null: return
+	check(cadre.size.x >= root.size.x * .38, etiquette + " · fenêtre assez large (%d px sur %d)" % [cadre.size.x, root.size.x])
+	var defile := cadre.find_child("SelectionsFenetreLignesDefilement", true, false) as ScrollContainer
+	check(defile != null, etiquette + " · zone de défilement")
+	if defile == null: return
+	var premiere := cadre.find_child("SelectionsFenetreLigneCompetition", true, false) as Control
+	check(premiere != null and defile.size.y >= premiere.size.y + 24, etiquette + " · au moins une ligne complète visible (%d px)" % defile.size.y)
+	for b: Node in cadre.find_children("OpenNation_*", "Button", true, false):
+		var c := b as Control
+		check(c.size.x >= 24 and c.size.y >= 24, etiquette + " · drapeau %s ≥ 24 px (%d×%d)" % [b.name, c.size.x, c.size.y])
+		var bloc := c.get_parent().get_parent() as Control
+		check(c.get_global_rect().position.y >= bloc.get_global_rect().position.y - 1 and c.get_global_rect().end.y <= bloc.get_global_rect().end.y + 1, etiquette + " · drapeau dans sa ligne")
 
 func fenetre() -> Control:
 	var calque := app.get_node_or_null("SelectionsPetiteFenetre") as Control
@@ -252,7 +269,8 @@ func verifier_clics() -> void:
 		plus_dispo.pressed.emit()
 		await settle()
 		await capture("international-fenetres-plus-" + str(root.size.x))
-		var lignes_plus := app.find_children("DispoFriseFenetreLigne_*", "HBoxContainer", true, false)
+		verifier_fenetre_plus("« +N fenêtres » des disponibilités", app.find_child("SelectionsPetiteFenetreCadre", true, false) as Control)
+		var lignes_plus := app.find_children("DispoFriseFenetreLigne_*", "VBoxContainer", true, false)
 		check(not lignes_plus.is_empty(), "« +N fenêtres » des disponibilités · une ligne par fenêtre")
 		var sans_drapeau_dispo := 0
 		for l: Node in lignes_plus:

@@ -494,7 +494,7 @@ static func _quitter(app: Control) -> void:
 
 static func _jobs(app: Control, international: Dictionary) -> Array:
 	var jobs: Array = international.get("jobs", []).duplicate()
-	var demande := str(app.management_ui.get("international_nation", ""))
+	var demande := str(app.management_ui.get("international_cible", ""))
 	for i in jobs.size():
 		if str(jobs[i].nation) == demande:
 			jobs.push_front(jobs.pop_at(i))
@@ -727,6 +727,29 @@ static func offres(app: Control, international: Dictionary, role: String) -> Con
 	_pied_offres(app, view, role)
 	return marquer(view)
 
+## Ligne de la nation du courrier : fond de survol permanent, liseré à gauche, défilée jusqu'à l'écran.
+static func _mettre_en_avant(app: Control, ligne: Control) -> void:
+	ligne.name = "OffreLigneCible"
+	var fond := Panel.new()
+	fond.name = "OffreLigneCibleFond"
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := _boite(SurvolLigne.BANDE, Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
+	style.border_width_left = maxi(3, C.px(4))
+	style.border_color = SurvolLigne.accent_lisible(Charte.IVOIRE)
+	fond.add_theme_stylebox_override("panel", style)
+	ligne.add_child(fond)
+	ligne.move_child(fond, 0)
+	(func():
+		await app.get_tree().process_frame
+		await app.get_tree().process_frame
+		if not is_instance_valid(ligne): return
+		var a := ligne.get_parent()
+		while a != null:
+			if a is ScrollContainer:
+				(a as ScrollContainer).ensure_control_visible(ligne)
+				break
+			a = a.get_parent()).call()
+
 static func _ligne_offre(app: Control, l: Dictionary, ratios: Array, colonnes: Array, role: String, reputation: float, _today: String) -> Control:
 	var duo := _ligne(ratios)
 	var ligne: Control = duo[0]
@@ -735,6 +758,7 @@ static func _ligne_offre(app: Control, l: Dictionary, ratios: Array, colonnes: A
 	var comp: Dictionary = l.comp
 	var nation: String = l.nation
 	var statut: String = l.statut
+	if nation == str(app.management_ui.get("international_cible", "")): _mettre_en_avant(app, ligne)
 	var couleur_comp := _couleur_comp(str(comp.get("cle", "")), str(comp.get("nom", ""))) if not comp.is_empty() else Charte.IVOIRE_2
 	var i := 0
 	for col: Dictionary in colonnes:
@@ -955,40 +979,61 @@ static func _postes(app: Control, view: Control, state: Dictionary) -> void:
 ## Petite fenêtre « +N fenêtres » (frise de la vue d'ensemble et des Disponibilités) : une ligne par fenêtre = pastille de
 ## la compétition, dates, drapeaux des nations concernées. lignes : [{libelle, couleur, from, through, nations[{id,name}], nom}].
 static func fenetre_lignes(app: Control, titre: String, prefixe: String, lignes: Array) -> Control:
-	return fenetre(app, titre, "", Charte.DORE, func(col: VBoxContainer):
+	var vue := app.get_viewport_rect().size
+	var largeur := clampf(vue.x * .45, float(C.px(560)), minf(vue.x * .8, float(C.px(1100))))
+	var haut_max := vue.y * .6
+	var calque := fenetre(app, titre, "", Charte.DORE, func(col: VBoxContainer):
 		var defile := ScrollContainer.new()
 		defile.name = "SelectionsFenetreLignesDefilement"
 		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		var grandes := 0.0
-		for l: Dictionary in lignes: grandes += C.px(52) + C.px(22) * floorf(float((l.get("nations", []) as Array).size()) / 6.0)
-		defile.custom_minimum_size.y = minf(grandes, app.get_viewport_rect().size.y * .55)
+		# Hauteur estimée d'après la largeur (drapeaux par rangée), corrigée sur la mesure réelle dès la mise en page :
+		# jamais moins d'une ligne complète (pastille, dates, drapeaux), jamais rognée.
+		var haut_entete := float(maxi(C.px(44), 30))
+		var par_rangee := maxi(1, int((largeur - C.px(80)) / float(maxi(C.px(46), 30) + C.px(6))))
+		var estimee := 0.0
+		var une_ligne := 0.0
+		for l: Dictionary in lignes:
+			var rangees := ceili(float((l.get("nations", []) as Array).size()) / float(par_rangee))
+			var h := haut_entete + C.px(6) + rangees * (maxi(24, C.px(32)) + C.px(6))
+			if une_ligne == 0.0: une_ligne = h
+			estimee += h + C.px(14)
+		defile.custom_minimum_size.y = clampf(estimee, une_ligne, haut_max)
 		col.add_child(defile)
-		var liste := C.v(10)
+		var liste := C.v(14)
 		C.fill(liste)
 		defile.add_child(liste)
 		for l: Dictionary in lignes:
-			var ligne := C.h(12)
-			ligne.name = prefixe + str(l.nom).validate_node_name() + str(l["from"]).validate_node_name()
-			liste.add_child(ligne)
+			var bloc := C.v(6)
+			bloc.name = prefixe + str(l.nom).validate_node_name() + str(l["from"]).validate_node_name()
+			liste.add_child(bloc)
+			var entete := C.h(12)
+			bloc.add_child(entete)
 			var vers_editions := func():
 				_fermer_fenetre(app)
 				app.management_ui.international_section = "editions"
 				app._render(false)
 			var comp := _pilule(str(l.libelle), l.couleur, vers_editions, "SelectionsFenetreLigneCompetition", "", 18)
 			comp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			ligne.add_child(comp)
+			entete.add_child(comp)
 			var dates := C.label("%s → %s" % [_date(str(l["from"])), _date(str(l.through))], 19, Charte.IVOIRE, true, 700)
 			dates.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			ligne.add_child(dates)
+			entete.add_child(dates)
 			var flux := HFlowContainer.new()
 			flux.name = "SelectionsFenetreLigneDrapeaux"
-			flux.alignment = FlowContainer.ALIGNMENT_END
 			flux.add_theme_constant_override("h_separation", C.px(6))
 			flux.add_theme_constant_override("v_separation", C.px(6))
 			C.fill(flux)
-			ligne.add_child(flux)
+			bloc.add_child(flux)
 			for n: Variant in l.get("nations", []):
-				if n is Dictionary: flux.add_child(_drapeau_bouton(app, str(n.get("id", "")), str(n.get("name", "")))))
+				if n is Dictionary: flux.add_child(_drapeau_bouton(app, str(n.get("id", "")), str(n.get("name", ""))))
+		(func():
+			await app.get_tree().process_frame
+			await app.get_tree().process_frame
+			if not is_instance_valid(defile) or not is_instance_valid(liste): return
+			defile.custom_minimum_size.y = clampf(liste.get_combined_minimum_size().y + C.px(4), une_ligne, haut_max)).call())
+	var cadre := calque.find_child("SelectionsPetiteFenetreCadre", true, false) as Control
+	if cadre != null: cadre.custom_minimum_size.x = largeur
+	return calque
 
 ## Drapeau cliquable seul (fiche de la sélection), cible d'au moins 24 px.
 static func _drapeau_bouton(app: Control, nation_id: String, nom: String) -> Button:
@@ -1010,7 +1055,7 @@ static func _drapeau_bouton(app: Control, nation_id: String, nom: String) -> But
 	else:
 		b.text = nation_id
 		b.add_theme_font_override("font", C.BOLD)
-	b.custom_minimum_size = Vector2(C.px(46), maxi(24, C.px(32)))
+	b.custom_minimum_size = Vector2(maxi(C.px(46), 30), maxi(24, C.px(32)))
 	b.accessibility_name = "Consulter la sélection · " + nom
 	b.tooltip_text = nom
 	b.set_meta("entity_kind", "nation")
