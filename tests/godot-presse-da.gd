@@ -379,6 +379,107 @@ func controles_journee_partielle() -> void:
 	var complet: Dictionary = D._classement_au(D._contexte(modele_synthetique()), "2026-10-02")
 	check(int(complet.get("1", {}).get("rang", 0)) == 1, "Journée complète : Alpha 1er (%s)" % str(complet))
 
+## Faits écrits (6e contrôle indépendant du 30/11/2026) : aucun point deviné quand le barème de bonus n'est pas connu, « prochain rendez-vous »
+## strictement après le jour du numéro, titre « mêlée » seulement si la conquête est réellement dominée, vraie série de défaites,
+## pénalités « concédées ».
+func stats_conquete(scrums: int, gagnees: int, penalites_melee: int) -> Dictionary:
+	var s := stats_syn(50)
+	s["scrums"] = scrums
+	s["scrumsWon"] = gagnees
+	s["penaltyFamilies"] = {"melee": penalites_melee}
+	return s
+
+func textes_du_modele(D: Variant, m: Dictionary) -> Array:
+	var out: Array = []
+	for a: Dictionary in D.numero(m).ordre: out.append(texte_article(a))
+	for s: Dictionary in D.archives(m):
+		for a: Dictionary in s.articles: out.append(texte_article(a))
+	return out
+
+func controles_faits_ecrits() -> void:
+	var D := load("res://ui/immersive08/revue_de_presse_donnees.gd")
+	var re_pts := RegEx.new()
+	re_pts.compile("[0-9]+ points? (en|après) [0-9]+ matchs?")
+	# 1. Première journée, classement affiché encore vide : le barème de bonus est inconnu. Alpha perd 31-33 avec 5 essais contre 5 : 1 point
+	# (défensif) ou 2 (offensif en plus) selon le barème : aucun nombre de points n'est écrit, ni pour le match du soir ni dans les archives.
+	var premier := modele_synthetique()
+	var r0: Array = ["t1:1", "2026-10-02", 0, 1, 2, 31, 33, 5, 5, [[3, 0, "j", 1], [13, 0, "j", 1], [25, 0, "j", 1], [34, 0, "j", 1], [67, 0, "j", 1], [10, 1, "j", 2], [20, 1, "j", 2], [30, 1, "j", 2], [50, 1, "j", 2], [70, 1, "j", 2]], [50, 50]]
+	premier["history"] = []
+	premier["decisions"] = {"report": rapport_syn(r0, 42)}
+	premier["calendar"] = [entree_calendrier("t1:1", "2026-10-02", 0, 1, 2, [31, 33], true)]
+	premier["meta"]["calendarToday"] = "2026-10-02"
+	var lignes0: Array = []
+	for l: Array in LIGNES_SYN: lignes0.append({"id": l[0], "name": NOMS_SYN[l[0]], "points": 0, "played": 0, "pf": 0, "pa": 0, "won": 0, "rank": l[6], "form": []})
+	premier["leagues"] = [{"id": "t1", "name": "Ligue d'essai", "rows": lignes0}]
+	var textes0 := textes_du_modele(D, premier)
+	check(not textes0.is_empty() and str(D.numero(premier).une.get("resultat", {}).get("fixtureId", "")) == "t1:1", "1re journée : la une est le match du soir")
+	for t: Variant in textes0:
+		check(re_pts.search(str(t)) == null, "1re journée sans classement de référence : aucun nombre de points écrit : " + str(t).substr(0, 300))
+	# Classement de référence qui tranche le barème : les points restent écrits.
+	var tranche := modele_soir(true)
+	check(bool(D._recalcul_fiable(D._contexte(tranche))), "Classement de référence fiable : le barème est connu")
+	check(textes_du_modele(D, tranche).any(func(t): return re_pts.search(str(t)) != null), "Barème connu : les points sont écrits")
+
+	# 2. « Prochain rendez-vous » : strictement après le jour du numéro (7 novembre) ; un club dont le match du 6 n'est pas encore publié n'en annonce pas.
+	var suivant := modele_synthetique()
+	var gamma := {"id": 3, "name": "Gamma XV"}
+	var beta := {"id": 2, "name": "Beta XV"}
+	suivant["clubNext"] = {"2": {"opponent": gamma, "home": false, "neutral": false, "date": "2026-11-14", "week": 6}, "3": {"opponent": beta, "home": true, "neutral": false, "date": "2026-11-07", "week": 6}, "4": {"opponent": beta, "home": true, "neutral": false, "date": "2026-11-06", "week": 5}}
+	var ctx_s: Dictionary = D._contexte(suivant)
+	check(str(D._suite(ctx_s, 2, "2026-11-06").get("date", "")) == "2026-11-14", "Rendez-vous : le 14 novembre (après le numéro du 7) est annoncé pour Beta")
+	check(D._suite(ctx_s, 3, "2026-11-06").is_empty() and D._suite(ctx_s, 3).is_empty(), "Rendez-vous : une affiche du jour même (7 novembre) n'est pas « prochaine » pour un autre club")
+	check(D._suite(ctx_s, 4, "2026-11-06").is_empty() and D._suite(ctx_s, 4).is_empty(), "Rendez-vous : une affiche déjà passée (6 novembre, résultat pas encore publié) n'est jamais annoncée")
+	for t: Variant in textes_du_modele(D, suivant):
+		var texte := str(t)
+		check(not texte.contains("Prochain rendez-vous") or (not texte.contains("6 novembre 2026") and not texte.contains("7 novembre 2026")), "Aucun rendez-vous daté avant le numéro : " + texte.substr(0, 300))
+
+	# 3. Titre « mêlée » : seulement si le vainqueur domine la conquête (taux de mêlées gagnées supérieur à celui de l'adversaire).
+	for dominee: bool in [false, true]:
+		var melee := modele_synthetique()
+		var h: Dictionary = melee.history[3]  # t1:4 : Beta bat Delta 15-11 (Alpha n'y joue pas : le seul angle de la rencontre est la mêlée)
+		h["stats"] = [stats_conquete(7, 7, 0), stats_conquete(7, 3, 3)] if dominee else [stats_conquete(6, 3, 0), stats_conquete(7, 5, 3)]
+		var a_melee := article_de(D.archives(melee), "t1:4")
+		check(not a_melee.is_empty(), "Mêlée (%s) : la rencontre a son article" % ("dominée" if dominee else "non dominée"))
+		if dominee:
+			check(str(a_melee.get("theme", "")) == "melee", "Mêlée dominée (7/7 contre 3/7) : l'angle mêlée est gardé (%s)" % str(a_melee.get("theme", "")))
+		else:
+			var tm := texte_article(a_melee)
+			check(str(a_melee.get("theme", "")) != "melee" and not str(a_melee.get("titre", "")).to_lower().contains("mêlée") and not str(a_melee.get("titre", "")).contains("devant"), "Mêlée perdue (3/6 contre 5/7) : aucun titre de mêlée (%s, %s)" % [str(a_melee.get("theme", "")), str(a_melee.get("titre", ""))])
+			check(tm.contains("mêlée"), "Mêlée perdue : les chiffres de conquête restent dans le corps : " + tm.substr(0, 500))
+
+	# 4. Série de défaites : la vraie série (le moteur ne garde que cinq lettres de forme), un nul la casse.
+	var ctx_serie: Dictionary = D._contexte(modele_synthetique())
+	var lot: Array = []
+	for k in 8: lot.append({"pair": [4, 1], "score": [10, 30 + k], "date": "2026-10-%02d" % (10 + k), "fixtureId": "s:%d" % k, "week": k})
+	ctx_serie["resultats"] = lot
+	var art_serie := {"theme": "entrainement", "ligue": "t1", "clubs": [4], "resultat": {}, "pastilles": [["5 défaites", "warning"]], "cle": "serie:t1:4:5"}
+	var redige: Array = D.rediger(art_serie, ctx_serie)
+	var ts := (str(redige[0]) + " " + str(redige[1])).replace(char(160), " ")
+	check(ts.contains("8 défaites") or ts.contains("8 revers"), "Série de 8 défaites écrite 8, pas 5 : " + ts)
+	check(not ts.contains("5 défaites") and not ts.contains("5 revers"), "Série plafonnée à 5 : plus jamais : " + ts)
+	var lot2: Array = lot.duplicate()
+	lot2.insert(0, {"pair": [4, 1], "score": [30, 10], "date": "2026-10-01", "fixtureId": "s:v", "week": 0})
+	ctx_serie["resultats"] = lot2
+	var redige2: Array = D.rediger(art_serie, ctx_serie)
+	check((str(redige2[0]) + " " + str(redige2[1])).replace(char(160), " ").contains("8 "), "Une victoire avant la série ne la rallonge pas : " + str(redige2[0]))
+	var lot3: Array = []
+	for k in 3: lot3.append({"pair": [4, 1], "score": [10, 30], "date": "2026-10-%02d" % (10 + k), "fixtureId": "n:%d" % k, "week": k})
+	lot3.append({"pair": [4, 1], "score": [20, 20], "date": "2026-10-20", "fixtureId": "n:nul", "week": 5})
+	for k in 2: lot3.append({"pair": [1, 4], "score": [30, 10], "date": "2026-10-%02d" % (22 + k), "fixtureId": "m:%d" % k, "week": 6 + k})
+	ctx_serie["resultats"] = lot3
+	var art_serie3 := {"theme": "entrainement", "ligue": "t1", "clubs": [4], "resultat": {}, "pastilles": [["5 défaites", "warning"]], "cle": "serie:t1:4:5"}
+	var redige3: Array = D.rediger(art_serie3, ctx_serie)
+	var t3 := (str(redige3[0]) + " " + str(redige3[1])).replace(char(160), " ")
+	check(t3.contains("2 défaites") or t3.contains("2 revers"), "Deux défaites après un nul : série de 2, pas de 5 (%s)" % t3)
+
+	# 5. Discipline : « contre » le club, jamais « N pénalités pour <club> ».
+	var re_ambigu := RegEx.new()
+	re_ambigu.compile("Discipline : [0-9]+ pénalités? pour")
+	for t: Variant in textes_du_modele(D, modele_synthetique()):
+		check(re_ambigu.search(str(t)) == null, "Pénalités : jamais « pour <club> » : " + str(t).substr(0, 300))
+		check(not str(t).contains("Discipline :"), "Pénalités : plus de phrase « Discipline : N pour <club> »")
+		check(not str(t).contains("sifflé") or str(t).contains("contre"), "Pénalités : « sifflées contre » le club")
+
 ## Sujets suivis d'un journaliste : tous ceux de la banque de presse ont un libellé accentué dans la table de la fiche.
 func controles_specialites() -> void:
 	var R := load("res://ui/immersive08/revue_de_presse.gd")
@@ -460,6 +561,7 @@ func run() -> void:
 	controles_journee_partielle()
 	controles_specialites()
 	controles_accords()
+	controles_faits_ecrits()
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)

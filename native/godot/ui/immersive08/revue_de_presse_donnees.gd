@@ -174,7 +174,7 @@ static func _contexte(model_brut: Dictionary) -> Dictionary:
 			mi_temps[str(r.get("fixtureId", ""))] = _mi_temps_rapport(rapport)
 	return {"model": model, "lid": lid, "nous": A._cle_id(club.get("id", "-")),
 		"ligs": A.ligues(model), "clubs": A.index_clubs(model), "aujourdhui": A._aujourdhui(model), "compteurs": {},
-		"resultats": resultats, "derniers": derniers, "cache_classement": {}, "fiable": null, "regle": [], "criteres": [],
+		"resultats": resultats, "derniers": derniers, "cache_classement": {}, "fiable": null, "regle": [], "criteres": [], "jeux": [],
 		"joues": joues, "provisoires": provisoires, "mi_temps": mi_temps}
 
 ## Le classement affiché contient-il tous les matchs de ce club ? Non le soir d'un match : le sien n'y est qu'à la clôture de la journée.
@@ -244,6 +244,9 @@ static func _suite(c: Dictionary, id: Variant, apres: String = "") -> Dictionary
 	var suite: Variant = c.model.get("clubNext", {}).get(cle)
 	if not suite is Dictionary or not suite.get("opponent") is Dictionary: return {}
 	if apres != "" and str(suite.get("date", "")) <= apres: return {}
+	# Le moteur ne publie les résultats des autres clubs qu'à la clôture de la semaine : une affiche datée d'aujourd'hui ou avant est peut-être déjà
+	# jouée. Un « prochain rendez-vous » n'est écrit que strictement après le jour du numéro.
+	if cle != c.nous and str(c.aujourdhui).length() >= 10 and str(suite.get("date", "")) <= str(c.aujourdhui): return {}
 	return {"adversaire": suite.opponent, "date": str(suite.get("date", "")), "domicile": bool(suite.get("home", false)), "neutre": bool(suite.get("neutral", false))}
 
 ## « réception de X, samedi 26 décembre » : la phrase d'une prochaine rencontre.
@@ -294,6 +297,29 @@ static func _date_article(a: Dictionary) -> String:
 	return str(r.get("date", "")) if r is Dictionary and not (r as Dictionary).is_empty() else str(a.get("date", ""))
 
 ## À priorité égale, le plus récent d'abord (la une est le dernier match joué), puis un ordre stable tiré de la clé.
+## L'angle « mêlée » n'est gardé que si le club mis en avant domine réellement la conquête (part de mêlées gagnées supérieure à celle de
+## l'adversaire) ; sinon l'article reprend la situation du score (large ou serrée), les chiffres de conquête restant dans le corps du texte.
+static func _corriger_angles(liste: Array) -> void:
+	for a: Dictionary in liste:
+		if str(a.get("theme", "")) != "melee": continue
+		var r: Variant = a.get("resultat")
+		if r is Dictionary and not (r as Dictionary).is_empty() and (a.get("clubs", []) as Array).size() >= 2 and _conquete_dominee(r, a.clubs[0]): continue
+		var ecart := 0
+		if r is Dictionary and r.get("score") is Array and (r.score as Array).size() >= 2: ecart = absi(_entier(r.score[0]) - _entier(r.score[1]))
+		a["theme"] = "victoire-large" if ecart >= 15 else "victoire-serree"
+
+static func _conquete_dominee(r: Dictionary, id: Variant) -> bool:
+	if not r.get("stats") is Array or (r.stats as Array).size() < 2 or not r.get("pair") is Array or (r.pair as Array).size() < 2: return false
+	var k := 0 if A._cle_id(r.pair[0]) == A._cle_id(id) else 1
+	if not r.stats[k] is Dictionary or not r.stats[1 - k] is Dictionary: return false
+	var sc_f := _entier(r.stats[k].get("scrums"))
+	var sc_a := _entier(r.stats[1 - k].get("scrums"))
+	var g_f := _entier(r.stats[k].get("scrumsWon"))
+	var g_a := _entier(r.stats[1 - k].get("scrumsWon"))
+	if sc_f <= 0: return false
+	if sc_a <= 0: return g_f > 0
+	return g_f * sc_a > g_a * sc_f
+
 static func _meilleur_par_sujet(liste: Array) -> Array:
 	liste.sort_custom(func(a, b):
 		if int(a.prio) != int(b.prio): return int(a.prio) > int(b.prio)
@@ -350,6 +376,7 @@ static func numero(model: Dictionary) -> Dictionary:
 		if str(a.theme) in ["presse", "entrainement"] and not (a.get("clubs", []) as Array).is_empty() and not _a_jour(c, a.clubs[0]): continue
 		pool.append(a)
 	pool.append_array(_extras(c))
+	_corriger_angles(pool)
 	var tous := _meilleur_par_sujet(pool)
 	# La une : notre actualité d'abord (résultat, affiche, absence), sinon le plus fort de la ligue.
 	var une := -1
@@ -468,6 +495,7 @@ static func archives(model: Dictionary) -> Array:
 		for r: Dictionary in par_semaine[k]:
 			if str(r.date) > derniere: derniere = str(r.date)
 			candidats.append_array(A._articles_resultat(c.model, c.ligs, c.clubs, r, c.lid))
+		_corriger_angles(candidats)
 		var uniques := _meilleur_par_sujet(candidats)
 		uniques.sort_custom(func(a, b): return _concerne(a, c.nous) and not _concerne(b, c.nous))
 		out.append({"indice": int(k), "numero": int(k), "date": derniere, "articles": uniques.slice(0, PAR_SEMAINE)})
@@ -701,7 +729,19 @@ static func _meme_rang(x: Dictionary, y: Dictionary, criteres: Array) -> bool:
 static func _classement_au(c: Dictionary, date: String) -> Dictionary:
 	if not _recalcul_fiable(c): return {}
 	var caches: Dictionary = c.cache_classement
-	if not caches.has(date): caches[date] = _tableau(c, date, c.regle, c.criteres)
+	if not caches.has(date):
+		# Tous les barèmes qui retrouvent le classement affiché : tant que ce classement ne les départage pas (début de saison), un nombre de
+		# points ou une place sur lesquels ils divergent est inconnu (points = -1, rang 0), jamais deviné.
+		var jeux: Array = c.jeux
+		var base := _tableau(c, date, jeux[0][0], jeux[0][1])
+		for k in range(1, jeux.size()):
+			var autre := _tableau(c, date, jeux[k][0], jeux[k][1])
+			for id: Variant in base.keys():
+				var e: Dictionary = base[id]
+				var o: Dictionary = autre.get(id, {})
+				if _entier(o.get("points", -1)) != _entier(e.points): e["points"] = -1
+				if _entier(o.get("rang", -1)) != _entier(e.rang): e["rang"] = 0
+		caches[date] = base
 	return caches[date]
 
 ## Le recalcul retrouve-t-il exactement le classement affiché aujourd'hui (points, matchs et RANG DU MOTEUR de chaque club, un club à
@@ -726,11 +766,28 @@ static func _recalcul_fiable(c: Dictionary) -> bool:
 					if joues != _entier(x.get("played")) or _entier(e.get("points", 0)) != _entier(x.get("points")): ok = false
 					elif joues > 0 and (rang_moteur < int(e.rang_min) or rang_moteur > int(e.rang_max)): ok = false
 			if ok:
-				c["regle"] = regle
-				c["criteres"] = criteres
-				c["fiable"] = true
-				return true
-	return false
+				if not c.fiable:
+					c["regle"] = regle
+					c["criteres"] = criteres
+					c["fiable"] = true
+				(c.jeux as Array).append([regle, criteres])
+	return bool(c.fiable)
+
+## Série de défaites en cours d'un club, lue dans les résultats publiés de sa compétition : {n, rompue}. `rompue` : la série s'arrête sur un
+## match non perdu (sinon l'historique s'arrête avant la fin de la série et `n` est un minimum).
+static func _serie_defaites(c: Dictionary, id: Variant) -> Dictionary:
+	var cle := A._cle_id(id)
+	var n := 0
+	var liste: Array = c.resultats
+	for i in range(liste.size() - 1, -1, -1):
+		var r: Dictionary = liste[i]
+		var k := -1
+		for j in 2:
+			if A._cle_id(r.pair[j]) == cle: k = j
+		if k < 0: continue
+		if _entier(r.score[k]) < _entier(r.score[1 - k]): n += 1
+		else: return {"n": n, "rompue": true}
+	return {"n": n, "rompue": false}
 
 ## Lettres V/N/D des cinq dernières rencontres du club jusqu'à `date` incluse.
 static func _forme_a(c: Dictionary, id: Variant, date: String) -> Array:
@@ -754,6 +811,10 @@ static func _contexte_resultat(c: Dictionary, r: Dictionary, id: Variant) -> Dic
 	var ligne := {}
 	var e: Dictionary = _classement_au(c, date).get(A._cle_id(id), {})
 	if not e.is_empty(): ligne = e.duplicate()
+	# Barème de bonus que le classement affiché ne départage pas encore (début de saison) : les points du club ne sont pas écrits.
+	if not ligne.is_empty() and _entier(ligne.get("points", 0)) < 0:
+		ligne.erase("points")
+		ligne["points_inconnus"] = true
 	# Match joué ce soir, pas encore dans le classement affiché : les points et le nombre de matchs sont exacts, la place n'est pas
 	# vérifiable (les autres matchs de la journée manquent) : aucune place écrite.
 	if bool(r.get("provisoire", false)) and not ligne.is_empty(): ligne["rang"] = 0
@@ -793,6 +854,8 @@ const CHAPO_SIT := {
 }
 
 const CHAPO_SUITE := ["Au classement, {A} est à {place} avec {pts}.", "Cela place {A} en {rang} position avec {pts}.", "{A} pointe à {place} du championnat ({pts}).", "{A} occupe {place} avec {pts} en {joues}."]
+## Place connue, points inconnus (barème de bonus pas encore tranché par le classement) : la place seulement.
+const CHAPO_SUITE_RANG := ["Au classement, {A} est à {place}.", "{A} pointe à {place} du championnat.", "{A} occupe {place}."]
 ## Sans rang net (égalité parfaite avec un autre club) : les points seulement.
 const CHAPO_SUITE_SANS_RANG := ["{A} compte {pts} en {joues}.", "{A} totalise {pts} après {joues}."]
 
@@ -823,7 +886,8 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 	var rang_n := int(ligne_a.get("rang", 0))
 	v["rang"] = _ordinal(rang_n) if rang_n > 0 else ""
 	v["place"] = _place(rang_n) if rang_n > 0 else ""
-	v["pts"] = _points(_entier(ligne_a.get("points"))) if not ligne_a.is_empty() else ""
+	var pts_connus: bool = not ligne_a.is_empty() and not bool(ligne_a.get("points_inconnus", false))
+	v["pts"] = _points(_entier(ligne_a.get("points"))) if pts_connus else ""
 	v["joues"] = "%d match%s" % [_entier(ligne_a.get("played")), "" if _entier(ligne_a.get("played")) <= 1 else "s"] if not ligne_a.is_empty() else ""
 	var corps: Array = []
 	var titre := ""
@@ -852,7 +916,8 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 		var angle_ok: bool = theme in THEMES_ANGLE and sit.ends_with("_v")
 		titre = _suivant(c, "titre:" + (theme if angle_ok else sit), TITRES_ANGLE[theme] if angle_ok else TITRES_SIT[sit])
 		chapo = _suivant(c, "chapo:" + sit, CHAPO_SIT[sit])
-		if not ligne_a.is_empty(): chapo += " " + (_suivant(c, "suite", CHAPO_SUITE) if rang_n > 0 else _suivant(c, "suite-sans-rang", CHAPO_SUITE_SANS_RANG))
+		if pts_connus: chapo += " " + (_suivant(c, "suite", CHAPO_SUITE) if rang_n > 0 else _suivant(c, "suite-sans-rang", CHAPO_SUITE_SANS_RANG))
+		elif not ligne_a.is_empty() and rang_n > 0: chapo += " " + _suivant(c, "suite-rang", CHAPO_SUITE_RANG)
 		# Corps : le match, les essais par période, la possession, la conquête, la discipline, la forme et la suite.
 		var stat_f: Dictionary = r.stats[k] if r.get("stats") is Array and (r.stats as Array).size() == 2 and r.stats[k] is Dictionary else {}
 		var stat_a: Dictionary = r.stats[1 - k] if r.get("stats") is Array and (r.stats as Array).size() == 2 and r.stats[1 - k] is Dictionary else {}
@@ -902,7 +967,7 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 			if jf > 0 and ja > 0: cart = " {A} a reçu %s, {B} %s." % [_cartons(jf), _cartons(ja)]
 			elif jf > 0: cart = " {A} a reçu %s." % _cartons(jf)
 			elif ja > 0: cart = " {B} a reçu %s." % _cartons(ja)
-			corps.append(_remplir(_suivant(c, "p-disc", ["L'arbitre a sifflé %s contre {A} et %s contre {B}.%s", "Discipline : %s pour {A}, %s pour {B}.%s"]) % [_penalites(pf), _penalites(pa), cart], v))
+			corps.append(_remplir(_suivant(c, "p-disc", ["L'arbitre a sifflé %s contre {A} et %s contre {B}.%s", "Côté discipline, l'arbitre a sifflé %s contre {A} et %s contre {B}.%s"]) % [_penalites(pf), _penalites(pa), cart], v))
 		var fin := ""
 		var forme_a: String = contexte.forme
 		if not forme_a.is_empty(): fin = _suivant(c, "p-forme", ["Après ce match, {A} compte %s sur ses derniers matchs.", "Sur ses derniers matchs, {A} totalise %s."]) % forme_a
@@ -983,6 +1048,10 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 				var n2 := 3
 				for p2: Variant in a.get("pastilles", []):
 					if str(p2[0]).contains("défaite"): n2 = int(str(p2[0]).split(" ")[0])
+				# La pastille du moteur est plafonnée à ses cinq lettres de forme : la vraie série se lit dans les résultats publiés.
+				if id_a != null:
+					var serie := _serie_defaites(c, id_a)
+					if int(serie.n) > 0: n2 = int(serie.n) if bool(serie.rompue) else maxi(n2, int(serie.n))
 				v["n"] = n2
 				titre = _suivant(c, "titre:serie", ["{A} dans le dur : {n} défaites de suite", "{A} doit réagir", "{A} cherche la sortie ({n} revers de suite)", "Série noire pour {A}", "{A} au pied du mur après {n} défaites"])
 				chapo = _suivant(c, "chapo:serie", ["{A} reste sur {n} défaites de suite.", "La série noire se poursuit pour {A} : {n} défaites consécutives.", "{A} doit réagir après {n} revers."])
