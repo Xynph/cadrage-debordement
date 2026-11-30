@@ -749,7 +749,7 @@ static func _wrap_text(value: Variant, size: int, color: Color) -> Label:
 # --- Réactions en pastilles colorées, ligne de chaque joueur teintée après la parole. ---
 
 ## État de réaction (moteur, PILOTAGE_ETATS) : couleur franche et symbole ; le mot reste toujours écrit.
-const REACTIONS := {"galvanise": [Charte.VERT_CLAIR, "▲▲"], "motive": [Charte.GAIN, "▲"], "serein": [Charte.MORAL, "●"],
+const REACTIONS := {"galvanise": [Charte.REPOS, "▲▲"], "motive": [Charte.GAIN, "▲"], "serein": [Charte.MORAL, "●"],
 	"indifferent": [Charte.GRIS_VERT, "–"], "tendu": [Charte.INTENSIF, "▼"], "vexe": [Charte.PERTE, "▼"], "relache": [Charte.CONFIANCE, "▼"]}
 
 static func couleur_reaction(reaction: Dictionary) -> Color:

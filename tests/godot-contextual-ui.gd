@@ -255,6 +255,11 @@ func run() -> void:
 		if button.text == "REVENIR AU COURRIER" or button.name.begins_with("ConversationChoice_"):
 			check(Rect2(Vector2.ZERO,host.size).encloses(button.get_global_rect()), "office action visible at 720p")
 			check(button.get_global_rect().size.y >= 24, "office target at least 24 px at 720p")
+	await photographier("entretien-1280x720")
+	await taille(Vector2i(1920,1080)); await photographier("entretien-1920x1080")
+	await taille(Vector2i(2560,1440)); await photographier("entretien-2560x1440")
+	await taille(Vector2i(1280,720))
+	buttons = director.view.find_children("*", "Button", true, false)
 	var gold := buttons.filter(func(b: Button) -> bool: return (b.get_theme_stylebox("normal") as StyleBoxFlat) != null and (b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.is_equal_approx(Charte.DORE))
 	check(gold.is_empty(), "no gold action before the answer")
 	var sent_before := host.sent.size()
@@ -266,6 +271,7 @@ func run() -> void:
 	check(name_link != null and name_link.find_child("CarteJoueurInfo_*", true, false) != null, "the player's name is a link with its (i) card")
 	host.model.clubLife.sceneInvitations.active = {"id":"test:invitation", "kind":"private_player", "participantId":participants[0].id, "available":true, "title":"Un entretien", "reason":"Une invitation réelle projetée par le domaine.", "options":options, "decision":{"choiceId":options[2].id, "nextStep":"relationships", "summary":"Entretien enregistré."}}
 	director.sync(); await settle()
+	await photographier("entretien-recu-1280x720")
 	var after: Array = director.view.find_children("*", "Button", true, false)
 	var gold_after := after.filter(func(b: Button) -> bool: return (b.get_theme_stylebox("normal") as StyleBoxFlat) != null and (b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.is_equal_approx(Charte.DORE))
 	check(gold_after.size() == 1 and gold_after[0].name == "ConversationContinue", "after the answer, the exit is the single gold action")

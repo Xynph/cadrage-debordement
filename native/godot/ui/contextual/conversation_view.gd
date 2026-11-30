@@ -88,6 +88,8 @@ func _draw() -> void:
 	surface.name = "ConversationPanel"
 	surface.add_theme_constant_override("separation", px(10))
 	surface.get_parent().get_parent().custom_minimum_size.x = px(560)
+	# Le panneau épouse son contenu, centré en hauteur sur la salle (pas de grand vide sous les réponses).
+	surface.get_parent().get_parent().size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_personne(surface)
 	var decision: Variant = invitation.get("decision")
 	if decision is Dictionary: _recu(surface, decision)
@@ -121,8 +123,8 @@ func _personne(parent: VBoxContainer) -> void:
 		nom.add_theme_font_override("font", Charte.TITRE_GRAS)
 		nom.add_theme_font_size_override("font_size", px(24))
 		# Lien sobre : pas de pilule au repos, un fond léger au survol (le nom se lit comme un nom, il reste cliquable).
-		for state in ["normal", "disabled"]: nom.add_theme_stylebox_override(state, Charte.style_pilule(Color.TRANSPARENT, Color.TRANSPARENT, px(6), px(2)))
-		for state in ["hover", "pressed"]: nom.add_theme_stylebox_override(state, Charte.style_pilule(Charte.PANNEAU_2, Color.TRANSPARENT, px(6), px(2)))
+		for state in ["normal", "disabled"]: nom.add_theme_stylebox_override(state, Charte.style_pilule(Color.TRANSPARENT, Color.TRANSPARENT, 0, px(2)))
+		for state in ["hover", "pressed"]: nom.add_theme_stylebox_override(state, Charte.style_pilule(Charte.PANNEAU_2, Color.TRANSPARENT, 0, px(2)))
 		nom.add_theme_color_override("font_color", S.TEXT)
 		nom_ligne.add_child(nom)
 		CarteSurvol.lier_info(app, nom, str(person.get("id", "")), "squad")
