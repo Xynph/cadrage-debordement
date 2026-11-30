@@ -4,7 +4,7 @@ extends "res://ui/immersive08/recruitment_entete.gd"
 func _filters(positions: Array) -> void:
 	var recherche := LineEdit.new()
 	recherche.name = "MarketSearch"
-	recherche.placeholder_text = "Rechercher une piste…"
+	recherche.placeholder_text = "Rechercher…" if C.dense() else "Rechercher une piste…"
 	recherche.text = str(state.get("search", ""))
 	recherche.clear_button_enabled = true
 	recherche.accessibility_name = "Rechercher une piste par nom ou poste"
@@ -23,58 +23,89 @@ func _filters(positions: Array) -> void:
 		state.search = value
 		state.navigation_id = ""
 		_filter_changed())
-	var k := 1.3 if C.density < .75 else 1.0
-	var x := l_rech + 16.0 + Bandeau.MARGE
-	position_filter = _choice(Rect2(x, Y_FILTRES, 270, 38), "MarketPosition", "Poste", positions, state.position, func(value: String): state.position = value; state.position_libre = true; _filter_changed())
-	x += 282
-	_choice(Rect2(x, Y_FILTRES, 190, 38), "MarketAge", "Âge", ["Tous", "≤ 22 ans", "23–28 ans", "≥ 29 ans"], state.get("age_filter", "Tous"), func(value: String): state.age_filter = value; _filter_changed())
-	x += 202
-	_choice(Rect2(x, Y_FILTRES, 210, 38), "MarketAvailability", "Offres", ["Tous", "Disponibles", "Indisponibles"], state.available, func(value: String): state.available = value; _filter_changed())
-	x += 222
-	_choice(Rect2(x, Y_FILTRES, 250 * k, 38), "MarketBudget", "Indemnité", ["Toutes", "≤ 100 k€", "≤ 400 k€", "≤ 1 M€"], state.get("budget_filter", "Toutes"), func(value: String): state.budget_filter = value; _filter_changed())
-	x += 262 * k
-	_choice(Rect2(x, Y_FILTRES, 290, 38), "MarketObservation", "Observation", ["Toutes", "Observées", "Non observées"], state.get("observation", "Toutes"), func(value: String): state.observation = value; _filter_changed())
-	x += 302
-	var reset := Kit.lien(self, Rect2(x, Y_FILTRES + 4, 0, 32), "Réinitialiser", func():
-		app.management_ui.market = U.defaults()
-		app.management_ui.market.immersive_tab = tab
-		app.management_ui.market.followed = tab == 2
-		app.management_ui.market.focus = "MarketReset"
-		app._render(false), "MarketReset", 18)
-	reset.tooltip_text = ""
-	# Liens d'action, de droite à gauche : « Comparer », puis ceux de la ligne des onglets qui n'y tenaient pas.
+	# Barre des rapports (onglet Rapports) : les filtres de la liste n'y servent pas, une pastille vers les missions.
+	if tab == 3:
+		recherche.visible = false
+		_pastille(self, Bandeau.MARGE, Y_FILTRES + 2, "Missions", "calendar", "OpenRecruitmentMissions", Charte.IVOIRE_2, func(): _staff(1))
+	else:
+		# Filtres en pastilles (charte du 21/11, plus de listes déroulantes) : valeurs lisibles d'un coup d'œil, un clic
+		# applique, un clic sur la pastille active la retire ; pastille active = aplat crème avec coche.
+		var x := l_rech + 24.0 + Bandeau.MARGE
+		var groupes: Array = [
+			["MarketAge", "age_filter", "Tous", "calendar", ["≤ 22 ans", "23–28 ans", "≥ 29 ans"], ["≤ 22 ans", "23–28", "≥ 29"]],
+			["MarketBudget", "budget_filter", "Toutes", "money", ["≤ 100 k€", "≤ 400 k€", "≤ 1 M€"], ["≤ 100 k€", "≤ 400 k€", "≤ 1 M€"]],
+			["MarketAvailability", "available", "Tous", "check", ["Disponibles", "Indisponibles"], ["Disponibles", "Bloqués"]],
+			["MarketObservation", "observation", "Toutes", "search", ["Observées", "Non observées"], ["Observées", "Non observées"]],
+		]
+		var actifs := 0
+		# « Poste » fusionné avec les pastilles de groupe : un poste précis (venu d'un besoin du club) est une pastille
+		# active ; un clic revient à tous les postes (les groupes de poste sont sur la rangée suivante).
+		var poste := str(state.get("position", "Tous"))
+		if poste != "Tous":
+			actifs += 1
+			var p := _pastille(self, x, Y_FILTRES + 2, poste, "", "MarketPosition", Charte.IVOIRE, func():
+				state.position = "Tous"
+				state.position_libre = true
+				state.page = 0
+				state.scroll = 0
+				state.focus = "PostePastille_tous"
+				app._render(false), true)
+			p.tooltip_text = "Poste : %s" % poste
+			x += p.size.x / C.density + 24.0
+		for groupe: Array in groupes:
+			var cle := str(groupe[1])
+			var courant := str(state.get(cle, groupe[2]))
+			if courant != str(groupe[2]): actifs += 1
+			# Icône de la famille de filtre devant ses valeurs (pas d'étiquette rédigée).
+			var famille := C.icon(str(groupe[3]), 20, Charte.IVOIRE_3)
+			famille.name = str(groupe[0])
+			famille.tooltip_text = {"MarketAge": "Âge", "MarketBudget": "Indemnité", "MarketAvailability": "Offres", "MarketObservation": "Observation"}[str(groupe[0])]
+			famille.mouse_filter = Control.MOUSE_FILTER_STOP
+			add_child(famille)
+			D.place(famille, Rect2(x, Y_FILTRES + 9, 20, 20))
+			x += 28.0
+			for i in (groupe[4] as Array).size():
+				var valeur: String = groupe[4][i]
+				var actif := courant == valeur
+				var defaut: String = groupe[2]
+				var nom_pastille := "%s_%d" % [groupe[0], i]
+				var b := _pastille(self, x, Y_FILTRES + 2, str(groupe[5][i]), "", nom_pastille, Charte.IVOIRE, func():
+					state[cle] = defaut if str(state.get(cle, defaut)) == valeur else valeur
+					state.page = 0
+					state.scroll = 0
+					state.focus = nom_pastille
+					app._render(false), actif)
+				b.tooltip_text = "%s : %s" % [famille.tooltip_text, valeur]
+				b.set_meta("filtre", [cle, valeur])
+				x += b.size.x / C.density + 6.0
+			x += 18.0
+		var reset := _pastille(self, x, Y_FILTRES + 2, "Réinitialiser", "renew", "MarketReset", Charte.IVOIRE_2, func():
+			app.management_ui.market = U.defaults()
+			app.management_ui.market.immersive_tab = tab
+			app.management_ui.market.followed = tab == 2
+			app.management_ui.market.focus = "MarketReset"
+			app._render(false))
+		reset.accessibility_name = "Réinitialiser les filtres · %d actifs" % actifs
+		# Compteur de filtres actifs, collé à « Réinitialiser » : pastille d'état neutre (pas l'apparence d'un bouton, aucun
+		# clic), le nombre et l'icône ; le détail en infobulle.
+		if actifs > 0:
+			Pieces.pastille(self, x + reset.size.x / C.density + 6.0, Y_FILTRES + 2, str(actifs), "settings", "MarketFiltresActifs", P.plural(actifs, "filtre actif", "filtres actifs"), Charte.IVOIRE_2, Color.TRANSPARENT)
+	# Pastilles d'action, de droite à gauche sur la rangée des postes : « Comparer », « Recherche ciblée », puis celles de
+	# la ligne des onglets qui n'y tenaient pas.
+	var y_actions := Y_FILTRES + (2.0 if tab == 3 else 49.0)
 	var droite := float(WIDTH) - Bandeau.MARGE
-	var comparer := Kit.lien(self, Rect2(droite, Y_FILTRES + 4, 0, 32), "Comparer →", func(): _compare(), "CompareMarket", 18, true)
+	var comparer := _pastille(self, droite, y_actions, "Comparer", "rating", "CompareMarket", Charte.IVOIRE_2, func(): _compare(), false, true)
 	comparer.accessibility_name = "Comparer deux pistes de recrutement"
-	droite -= comparer.size.x / C.density + 18
+	droite -= comparer.size.x / C.density + 8.0
 	# Recherche ciblée du recruteur (revue FM27, idée 26).
-	var ciblee := Kit.lien(self, Rect2(droite, Y_FILTRES + 4, 0, 32), "Recherche ciblée →", func(): _recherche(), "RechercheCibleeOuvrir", 18, true)
-	droite -= ciblee.size.x / C.density + 18
+	var ciblee := _pastille(self, droite, y_actions, "Ciblée", "target", "RechercheCibleeOuvrir", Charte.IVOIRE_2, func(): _recherche(), false, true)
+	ciblee.tooltip_text = "Recherche ciblée du recruteur"
+	ciblee.accessibility_name = "Recherche ciblée du recruteur"
+	droite -= ciblee.size.x / C.density + 8.0
 	for lien: Array in _liens_filtre:
-		var bouton := Kit.lien(self, Rect2(droite, Y_FILTRES + 4, 0, 32), str(lien[1]), lien[2], str(lien[0]), 18, true)
-		bouton.tooltip_text = ""
-		if lien[3]: bouton.add_theme_font_override("font", Charte.TITRE_GRAS)
-		droite -= bouton.size.x / C.density + 18	# Barre des rapports (onglet Rapports) : les filtres de la liste n'y servent pas.
-	for nom in ["MarketPosition", "MarketAge", "MarketAvailability", "MarketBudget", "MarketObservation", "MarketSearch"]:
-		var champ := get_node_or_null(nom) as Control
-		if champ != null: champ.visible = tab != 3
-	reset.visible = tab != 3
-	var missions := Kit.lien(self, Rect2(Bandeau.MARGE, Y_FILTRES + 4, 0, 32), "Missions et échéances →", func(): _staff(1), "OpenRecruitmentMissions", 18)
-	missions.visible = tab == 3
-
-func _choice(zone: Rect2, id: String, caption: String, values: Array, current: Variant, change: Callable) -> OptionButton:
-	var champ := OptionButton.new()
-	champ.name = id
-	champ.fit_to_longest_item = false
-	champ.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	champ.accessibility_name = caption
-	for valeur in values: champ.add_item(caption + " : " + str(valeur))
-	champ.select(maxi(0, values.find(current)))
-	champ.item_selected.connect(func(index: int): change.call(str(values[index])))
-	add_child(champ)
-	D.place(champ, zone)
-	Kit.styler_liste(champ)
-	return champ
+		var bouton := _pastille(self, droite, y_actions, str(lien[1]), str(lien[4]), str(lien[0]), lien[5], lien[2], false, true)
+		bouton.tooltip_text = str(lien[6])
+		droite -= bouton.size.x / C.density + 8.0
 
 func _filter_changed() -> void:
 	state.page = 0
@@ -88,9 +119,9 @@ func _filter_changed() -> void:
 
 func _choisir_groupe(id: String) -> void:
 	state.poste_groupe = id
-	if not id.is_empty():
-		state.position = "Tous"
-		state.position_libre = true
+	# Un groupe ou « Tous postes » remplace le poste précis venu d'un besoin du club.
+	state.position = "Tous"
+	state.position_libre = true
 	state.scroll = 0
 	state.focus = "PostePastille_" + (id if not id.is_empty() else "tous")
 	app._render(false)
@@ -103,4 +134,17 @@ func _pastilles_postes() -> void:
 	Bandeau.poser(self, Rect2(0, Y_BANDEAU, WIDTH, bas - Y_BANDEAU))
 	if tab == 3: return
 	var marche: Array = app.model.get("market", [])
-	Listes.pastilles_postes(self, Vector2(Bandeau.MARGE, Y_FILTRES + 46.0), Listes.compter_groupes(marche), marche.size(), str(state.get("poste_groupe", "")), _choisir_groupe)
+	# Pastilles propres au Recrutement (pastille commune `_pastille`, cible ≥ 24 px à 720p) ; celles de l'Effectif
+	# (Listes.pastilles_postes) ne changent pas. « Tous postes » n'est allumé que si aucun poste ni groupe n'est filtré.
+	var comptes := Listes.compter_groupes(marche)
+	var groupe := str(state.get("poste_groupe", ""))
+	var poste_libre := str(state.get("position", "Tous")) == "Tous"
+	var definitions: Array = [["", "Tous postes", marche.size()]]
+	for g: Array in Listes.GROUPES: definitions.append([g[0], g[1], comptes.get(g[0], 0)])
+	var x := Bandeau.MARGE
+	for d: Array in definitions:
+		var id: String = d[0]
+		var est := id == groupe and (not id.is_empty() or poste_libre)
+		var b := _pastille(self, x, Y_FILTRES + 49.0, "%s %d" % [str(d[1]), int(d[2])], "", "PostePastille_" + (id if not id.is_empty() else "tous"), Charte.IVOIRE, func(): _choisir_groupe(id), est)
+		b.accessibility_name = "%s, %d%s" % [str(d[1]), int(d[2]), " · actif" if est else ""]
+		x += b.size.x / C.density + 8.0

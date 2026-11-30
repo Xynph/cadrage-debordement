@@ -271,7 +271,8 @@ static func _sujet(app: Control, page: Control, f: Control, zone: Rect2, d: Dict
 	visage.position = Vector2.ZERO
 	visage.size = Vector2(84, 84) * C.density
 	var lien := Pieces.rendre_cliquable(cadre, Vector2(84, 84), fiche, "AgentJoueurPortrait", str(d.p.get("name", "")), "", Charte.RAYON_PETIT)
-	CarteSurvol.lier(app, lien, str(d.id), "market")
+	# Survol du portrait = rien ; la carte joueur vient du « i » posé dans son coin (règle de Léo du 25/11).
+	CarteSurvol.lier_info(app, lien, str(d.id), "market", Callable(), true)
 	var xn := x0 + 102
 	var l := zone.size.x - 116
 	var nom := Link.styled_button(f, Rect2(xn, y - 2, l - 200, 42), Kit.casse(str(d.p.get("name", "—"))), 28, Charte.IVOIRE, "AgentJoueurNom")

@@ -232,14 +232,16 @@ func tuiles_cliquables() -> void:
 		await settle(10)
 	check(windows().is_empty(), "Aucune fenêtre ouverte par les tuiles et pastilles")
 
-## Clic sur le nom = fiche complète ; survol = carte joueur ; jamais de fenêtre.
+## Clic sur le nom = fiche complète ; survol du nom ou du portrait = rien ; carte joueur seulement par le « i » (0,5 s) ;
+## jamais de fenêtre. Accord de Léo via le directeur, 30/11 : la valeur attendue au survol devient « rien ».
 func names_open_sheets() -> void:
 	var noms: Array = app.root_content.find_children("MarketEntity_*", "Button", true, false)
 	check(not noms.is_empty(), "Chaque nom de piste est un lien")
 	if noms.is_empty(): return
 	var lien := noms[0] as Button
 	var carte = load("res://ui/carte_joueur_survol.gd")
-	check(lien.has_meta("carte_joueur") and carte.montrer(app, str(lien.get_meta("carte_joueur")), "market", lien) != null, "Survol du nom : carte joueur")
+	var portraits: Array = app.root_content.find_children("MarketPortrait_*", "Button", true, false)
+	check(not lien.has_meta("carte_info") and portraits.all(func(p: Button): return not p.has_meta("carte_joueur")) and lien.has_meta("carte_joueur") and carte.montrer(app, str(lien.get_meta("carte_joueur")), "market", lien) != null, "Survol du nom et du portrait : rien (carte par le « i » ou focus + I seulement)")
 	carte.cacher(app)
 	await settle(3)
 	check(carte.actuelle(app) == null, "La souris part : la carte disparaît")
@@ -503,9 +505,13 @@ func listes() -> void:
 	if bandeau != null and tableau != null:
 		check(absf(bandeau.position.x - tableau.position.x) < 1.0 and absf(bandeau.size.x - tableau.size.x) < 1.0, "Bandeau à la largeur du tableau")
 		check(bandeau.get_rect().end.y < tableau.position.y, "Bandeau au-dessus du tableau, séparé de la 1re ligne")
-		for nom in ["MarketSearch", "MarketPosition", "PostePastille_tous"]:
+		# Filtres en pastilles (accord de Léo via le directeur, 30/11) : « Poste » fusionné avec les pastilles de groupe ; le
+		# poste précis n'existe en pastille (MarketPosition) que s'il est choisi ; plus aucune liste déroulante.
+		var poste_choisi := str(app.management_ui.market.get("position", "Tous")) != "Tous"
+		for nom in ["MarketSearch", "MarketAge_0", "MarketBudget_0", "MarketAvailability_0", "MarketObservation_0", "MarketReset", "PostePastille_tous"] + (["MarketPosition"] if poste_choisi else []):
 			var c := node(nom) as Control
 			check(c != null and bandeau.get_global_rect().encloses(c.get_global_rect()), "%s dans le bandeau" % nom)
+		check(marche.find_children("*", "OptionButton", true, false).is_empty(), "Filtres : aucune liste déroulante")
 		var entete := node("MarketHeader") as Panel
 		check(entete != null and (entete.get_theme_stylebox("panel") as StyleBoxFlat).bg_color == Charte.BANDEAU_ENTETE, "En-têtes : bande de la famille du bandeau")
 	# « Entre clubs » : forme compacte du moteur ([note × 10, semaine, adversaire, pour, contre]) → cases de forme.
@@ -571,16 +577,19 @@ func dossier_page() -> void:
 	check(page_kind() == "releve", "Retour du dossier : la relève")
 	await back_to_list()
 
-## Observation payante : « Observer → » ouvre une confirmation EN PLACE (5 000 €), rien ne part avant « Lancer l'observation ».
+## Observation payante en clic direct (règle du 23/11, accord de Léo via le directeur, 30/11) : l'enjeu (frais, délai)
+## est sur la pastille AVANT le clic ; un clic envoie la mission, sans bloc « Confirmer / Annuler » ni fenêtre.
 func observation_confirmation() -> void:
 	var lien := node("ObserveRecruitment") as Button
 	if lien == null or lien.disabled: return
 	var commandes := int(app.bridge._next_id)
+	check(lien.text.contains("€") and lien.tooltip_text.contains("€") and lien.tooltip_text.contains("semaine"), "Observer : frais et délai lisibles avant le clic (%s · %s)" % [lien.text, lien.tooltip_text])
+	check(int(app.bridge._next_id) == commandes and windows().is_empty(), "Observer : aucune commande ni fenêtre avant le clic")
 	lien.pressed.emit()
 	await settle(6)
-	check(node("ObservationConfirmation") != null and node("ObservationConfirmationOk") != null, "Observer : confirmation en place")
-	check(int(app.bridge._next_id) == commandes and windows().is_empty(), "Observer : aucune commande ni fenêtre avant confirmation")
-	var non := node("ObservationConfirmationAnnuler") as Button
-	if non != null: non.pressed.emit()
-	await settle(4)
-	check(node("ObservationConfirmation") == null, "Annuler referme la confirmation d'observation")
+	check(node("ObservationConfirmation") == null and node("ObservationConfirmationOk") == null, "Observer : plus de confirmation en place")
+	check(int(app.bridge._next_id) == commandes + 1 and windows().is_empty(), "Observer : un clic envoie la mission, sans fenêtre")
+	await wait_engine()
+	await settle(6)
+	var apres := node("ObserveRecruitment") as Button
+	check(apres == null or apres.text.begins_with("En cours") or apres.disabled, "Après le clic : pastille « En cours » (%s)" % (apres.text if apres != null else "absente"))

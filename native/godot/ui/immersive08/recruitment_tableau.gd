@@ -11,25 +11,29 @@ func _columns_for(players: Array) -> Array:
 			{"id":"date", "titre":"RAPPORT", "tri":"Date du rapport", "x":1040, "w":520, "align":0},
 			{"id":"obs", "titre":"OBSERVATION", "tri":"Avis", "x":1600, "w":420, "align":0}]
 	var avec_club := players.any(func(p: Dictionary): return not _club(p).is_empty())
-	var avec_attributs := C.density >= .75 and players.any(func(p: Dictionary): return not Attributs.detail(p, false).is_empty())
-	var avec_fin := C.density >= .75 and players.any(func(p: Dictionary): return p.get("contractEnd") is int or p.get("contractEnd") is float)
+	# Attributs et fin de contrat toujours visibles (charte : attributs visibles par défaut) ; à 720p (texte au plancher de
+	# 12 px), ce sont le club, la forme et les noms qui se resserrent.
+	var avec_attributs := players.any(func(p: Dictionary): return not Attributs.detail(p, false).is_empty())
+	var avec_fin := players.any(func(p: Dictionary): return p.get("contractEnd") is int or p.get("contractEnd") is float)
 	# Forme récente (5 dernières notes de match) dès qu'une piste a joué un match noté.
 	var avec_forme := players.any(func(p: Dictionary): return p.get("formeRecente") is Dictionary)
-	var definitions: Array = [["nom", "JOUEUR", "Nom", 330, 0], ["poste", "POSTE", "Poste", 190, 0]]
-	if avec_club: definitions.append(["club", "CLUB", "", 280, 0])
-	definitions.append_array([["age", "ÂGE", "Âge", 60, 2], ["niveau", "NIV.", "Niveau", 80, 2], ["potentiel", "POT.", "Potentiel", 120, 2]])
-	if avec_forme: definitions.append(["forme", "FORME", "", 196, 0])
+	var dense := C.dense()
+	var definitions: Array = [["nom", "JOUEUR", "Nom", 280, 0], ["poste", "POSTE", "Poste", 170, 0]]
+	if avec_club: definitions.append(["club", "CLUB", "", 140 if dense else 180, 0])
+	definitions.append_array([["age", "ÂGE", "Âge", 64 if dense else 54, 2], ["niveau", "NIV.", "Niveau", 74, 2], ["potentiel", "POT.", "Potentiel", 96, 2]])
+	if avec_forme: definitions.append(["forme", "FORME", "", 110 if dense else 150, 0])
 	if avec_attributs:
-		for attribut: Array in [["touche", "TOUCHE"], ["melee", "MÊLÉE"], ["gratt", "GRATT."], ["plaq", "PLAQ."]]: definitions.append([attribut[0], attribut[1], "", 66 if avec_forme else 84, 2])
-	if avec_fin: definitions.append(["fin", "FIN CTR", "", 100, 2])
-	definitions.append_array([["indemnite", "INDEMNITÉ", "Prime", 160, 2], ["salaire", "SALAIRE / SEM.", "Salaire", 170, 2]])
+		for attribut: Array in [["touche", "TOUCHE"], ["melee", "MÊLÉE"], ["gratt", "GRATT."], ["plaq", "PLAQ."]]: definitions.append([attribut[0], attribut[1], "", 80 if dense else 70, 2])
+	if avec_fin: definitions.append(["fin", "FIN", "", 76, 2])
+	definitions.append_array([["indemnite", "INDEMN." if dense else "INDEMNITÉ", "Prime", 116 if dense else 140, 2], ["salaire", "SAL. / SEM." if dense else "SALAIRE / SEM.", "Salaire", 146 if dense else 150, 2]])
 	var colonnes: Array = [{"id":"suivi", "titre":"★", "tri":"Suivi", "x":8.0, "w":44.0, "align":0}]
 	var x := 128.0
+	var ecart := 14.0
 	for definition: Array in definitions:
 		colonnes.append({"id":definition[0], "titre":definition[1], "tri":definition[2], "x":x, "w":float(definition[3]), "align":definition[4]})
-		x += float(definition[3]) + 22
-	var action := 150.0
-	colonnes.append({"id":"obs", "titre":"OBSERVATION", "tri":"Avis", "x":x, "w":WIDTH - x - action - 22, "align":0})
+		x += float(definition[3]) + ecart
+	var action := 140.0
+	colonnes.append({"id":"obs", "titre":"OBS." if dense else "OBSERVATION", "tri":"Avis", "x":x + 6.0, "w":maxf(60.0, WIDTH - x - 6.0 - action - ecart), "align":0})
 	colonnes.append({"id":"action", "titre":"ACTION", "tri":"", "x":WIDTH - action, "w":action, "align":1})
 	return colonnes
 
@@ -37,7 +41,9 @@ func _table() -> void:
 	var panel := D.rect(self, Rect2(0, TABLE_TOP + _dy, WIDTH, HEADER_H + ROWS_H - _dy + 4), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	panel.name = "ImmersiveMarketTable"
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	var entete := D.rect(panel, Rect2(0, 0, WIDTH, HEADER_H), Color.TRANSPARENT, 0)
+	# Bande des en-têtes : 32 unités, portée à 24 px affichés au moins à 720p ; la liste perd d'autant (panneau inchangé).
+	var h_entete := _h_entete()
+	var entete := D.rect(panel, Rect2(0, 0, WIDTH, h_entete), Color.TRANSPARENT, 0)
 	entete.name = "MarketHeader"
 	Bandeau.peindre_entete(entete)
 	entete.set_meta("rows_origin", Vector2(0, TABLE_TOP + _dy))
@@ -47,7 +53,7 @@ func _table() -> void:
 	table_scroll.mouse_force_pass_scroll_events = false
 	table_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(table_scroll)
-	D.place(table_scroll, Rect2(0, HEADER_H, WIDTH, ROWS_H - _dy))
+	D.place(table_scroll, Rect2(0, h_entete, WIDTH, ROWS_H - _dy - (h_entete - HEADER_H)))
 	table_scroll.get_v_scroll_bar().value_changed.connect(func(value: float): state.scroll = int(value))
 	table_rows = Control.new()
 	table_rows.name = "ImmersiveMarketRows"
@@ -65,10 +71,15 @@ func _entetes() -> void:
 		entete.remove_child(enfant)
 		enfant.queue_free()
 	sort_headers.clear()
+	# Ligne de base des en-têtes sans tri : 22 dès 1080p ; à 720p (bande portée à 24 px) elle suit le texte centré des boutons de tri.
+	var base := 22.0
+	if C.dense():
+		var taille_texte := maxi(12, C.px(16))
+		base = ((float(C.px(_h_entete())) - Charte.TITRE_GRAS.get_height(taille_texte)) / 2.0 + Charte.TITRE_GRAS.get_ascent(taille_texte)) / C.density
 	for col: Dictionary in columns:
 		if str(col.tri) == "":
-			if col.id == "action": D.text(entete, col.x + col.w - 4, 22, "ACTION", 16, Charte.IVOIRE_2, 700, col.w, HORIZONTAL_ALIGNMENT_RIGHT)
-			else: D.text(entete, col.x + (col.w if col.align == 2 else 0), 22, str(col.titre), 16, Charte.IVOIRE_2, 700, col.w, HORIZONTAL_ALIGNMENT_RIGHT if col.align == 2 else HORIZONTAL_ALIGNMENT_LEFT)
+			if col.id == "action": D.text(entete, col.x + col.w - 4, base, "ACTION", 16, Charte.IVOIRE_2, 700, col.w, HORIZONTAL_ALIGNMENT_RIGHT)
+			else: D.text(entete, col.x + (col.w if col.align == 2 else 0), base, str(col.titre), 16, Charte.IVOIRE_2, 700, col.w, HORIZONTAL_ALIGNMENT_RIGHT if col.align == 2 else HORIZONTAL_ALIGNMENT_LEFT)
 			continue
 		var tri := Button.new()
 		tri.name = "MarketSort_" + str(col.tri)
@@ -95,11 +106,12 @@ func _entetes() -> void:
 			state["report_sort" if tab == 3 else "sort"] = cle
 			_filter_changed())
 		entete.add_child(tri)
-		D.place(tri, Rect2(col.x - 8, 0, col.w + 16, HEADER_H))
+		D.place(tri, Rect2(col.x - 8, 0, col.w + 16, _h_entete()))
 		# En-tête souligné à la largeur de son texte, comme sur l'Effectif (choix de Léo du 21/11/2026).
 		var lt := Kit.largeur(str(col.titre) + " ▼", 16) + 30.0
 		tri.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		D.place(tri, Rect2((col.x + col.w - lt + 12.0) if col.align == 2 else col.x - 12.0, 1, lt, HEADER_H - 2))
+		D.place(tri, Rect2((col.x + col.w - lt + 12.0) if col.align == 2 else col.x - 12.0, 1, lt, _h_entete() - 2))
+		_cible(tri)
 
 func _pied() -> void:
 	D.line(self, Vector2(0, HAUTEUR - 52), Vector2(WIDTH, HAUTEUR - 52), Charte.FILET)
@@ -108,13 +120,14 @@ func _pied() -> void:
 	count.name = "MarketCount"
 	add_child(count)
 	D.place(count, Rect2(0, HAUTEUR - 46, 900, 36))
-	direction = Kit.lien(self, Rect2(1010, HAUTEUR - 46, 0, 34), "↓ Décroissant", func():
+	# Sens du tri : ▼ / ▲ comme les en-têtes (plus de flèche →).
+	direction = _pastille(self, 1010, HAUTEUR - 45, "▼ Décroissant", "", "MarketDirection", Charte.IVOIRE_2, func():
 		state["report_descending" if tab == 3 else "descending"] = not _sort_descending()
-		_filter_changed(), "MarketDirection", 17)
-	direction.tooltip_text = ""
+		_filter_changed())
+	direction.tooltip_text = "Sens du tri"
 	_refresh_count()
 	# Raccourcis clavier : un « ? » en bas à droite, la liste des touches au survol.
-	Pieces.info(self, WIDTH - 30, HAUTEUR - 42, "Raccourcis : ↑ ↓ choisir une piste · A approcher · I aperçu · Échap menu", "Raccourcis", "?")
+	_cible(Pieces.info(self, WIDTH - 30, HAUTEUR - 42, "Raccourcis : ↑ ↓ choisir une piste · A approcher · I aperçu · Échap menu", "Raccourcis", "?"))
 
 
 func _refresh_count() -> void:
@@ -133,7 +146,10 @@ func _refresh_count() -> void:
 		var vers_suivis := Callable(self, "_ouvrir_onglet").bind(2) if tab != 2 else Callable()
 		x += Pieces.pastille(count, x, 1, "%d / %d pistes" % [_results_count, total], "", "MarketCountTracks", "", Pieces.BLEU if tab != 1 else Charte.IVOIRE, Charte.PANNEAU_3, vers_recherche) + 8.0
 		x += Pieces.pastille(count, x, 1, P.plural(suivies, "suivie", "suivies"), "", "MarketCountFollowed", "", Pieces.TURQUOISE if tab != 2 else Charte.IVOIRE, Charte.PANNEAU_3, vers_suivis) + 8.0
-	direction.text = "↓ Décroissant" if _sort_descending() else "↑ Croissant"
+		_cible_pastille(count, "MarketCountTracks")
+		_cible_pastille(count, "MarketCountFollowed")
+	direction.text = "▼ Décroissant" if _sort_descending() else "▲ Croissant"
+	direction.size.x = C.px(_largeur_pastille(direction.text, false))
 	direction.position.x = C.px(x + 16)
 
 func _filtered() -> Array:
@@ -191,7 +207,7 @@ func _refresh() -> void:
 	_ids_affiches = results.map(func(p: Dictionary): return str(p.get("playerId", p.id)))
 	columns = _columns_for(results if tab != 3 else [])
 	_entetes()
-	table_rows.custom_minimum_size = Vector2(0, C.px(maxi(80, results.size() * ROW_HEIGHT) + BAS_TABLEAU))
+	table_rows.custom_minimum_size = Vector2(0, C.px(maxf(80.0, results.size() * _h_ligne()) + BAS_TABLEAU))
 	var current := str(state.get("report_id" if tab == 3 else "player_id", ""))
 	if not results.is_empty() and not results.any(func(p: Dictionary): return str(p.id) == current):
 		current = str(results[0].id)
@@ -215,12 +231,12 @@ func _refresh() -> void:
 		if tab == 0 and str(state.get("position", "Tous")) != "Tous": caption = "Aucune piste pour ce poste"
 		Kit.texte(table_rows, 24, 40, caption, Charte.IVOIRE_2, WIDTH - 50, 20)
 		if tab == 0 and str(state.get("position", "Tous")) != "Tous":
-			var tout := Kit.lien(table_rows, Rect2(20, 56, 0, 34), "Voir tout le marché →", func():
+			var tout := _pastille(table_rows, 20, 60, "Tout le marché", "globe", "MarketShowAll", Charte.IVOIRE_2, func():
 				state.immersive_tab = 1
 				state.position = "Tous"
 				state.position_libre = true
-				app._render(false), "MarketShowAll", 19)
-			tout.tooltip_text = ""
+				app._render(false))
+			tout.tooltip_text = "Voir tout le marché"
 	_tuiles()
 	_cout()
 	table_scroll.set_deferred("scroll_vertical", scroll)
