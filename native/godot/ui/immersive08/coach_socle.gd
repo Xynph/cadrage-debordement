@@ -109,6 +109,8 @@ var _file_message := ""
 var _humeur_cle := ""
 var _jour_spontane := ""
 var _spontanes := 0
+## Dernière place connue du bouton de Continuer : la bulle ouverte se replace dès qu'elle change.
+var _continuer_vu := Rect2()
 var _ecartes: Dictionary = {}
 
 ## Contexte de carrière déjà examiné une fois le bandeau de Gabi en place (moment clé au premier écran).
@@ -321,17 +323,23 @@ func _maj_indice() -> void:
 		_bandeau.tooltip_text = ("Gabi a un mot pour toi · clic pour le lire" if waiting else "Gabi, ton adjoint · clic : son avis sur cet écran") + " · F1 : l'aide"
 	_maj_remarque()
 
+## Rectangle global du bouton de Continuer (vide s'il n'est pas à l'écran).
+func _rect_continuer() -> Rect2:
+	var bouton: Variant = app.get("primary_button")
+	if bouton is Control and is_instance_valid(bouton) and (bouton as Control).is_visible_in_tree(): return (bouton as Control).get_global_rect()
+	return Rect2()
+
 func _layout_bulle() -> void:
 	if not is_instance_valid(_bulle) or not _bulle.visible: return
 	if not is_instance_valid(_bandeau) or not _bandeau.is_inside_tree(): return
 	var zone := _bandeau.get_global_rect()
 	var face := _visage.get_global_rect() if is_instance_valid(_visage) else zone
 	var topbar := (_bandeau.get_parent() as Control).get_global_rect() if _bandeau.get_parent() is Control else zone
-	# Courrier obligatoire en attente : la bulle ne couvre jamais le bouton rouge « ACTION À FAIRE » (elle se pose sous lui).
-	var continuer: Variant = app.get("primary_button")
-	if is_instance_valid(continuer) and continuer is Control and (continuer as Control).is_visible_in_tree() and app.has_method("actions_obligatoires") and not app.actions_obligatoires().is_empty():
-		var bas_rouge: float = (continuer as Control).get_global_rect().end.y
-		if bas_rouge > topbar.end.y: topbar.size.y += bas_rouge - topbar.end.y
+	# La bulle ne couvre jamais le bouton de Continuer (ni le bouton rouge « ACTION À FAIRE » à la même place) : elle se pose sous lui.
+	var rect_continuer := _rect_continuer()
+	var continuer_change := rect_continuer != _continuer_vu
+	_continuer_vu = rect_continuer
+	if rect_continuer.size.y > 0.0 and rect_continuer.end.y > topbar.end.y: topbar.size.y += rect_continuer.end.y - topbar.end.y
 	var px := clampi(roundi(app.size.y / 1080.0 * 17.0), 14, 24)
 	_bulle_texte.add_theme_font_size_override("font_size", px)
 	_bulle_titre.add_theme_font_size_override("font_size", px - 1)
@@ -374,6 +382,10 @@ func _layout_bulle() -> void:
 	# Générique : la bulle ne recouvre aucun contrôle interactif de l'écran (boutons, champs, curseurs).
 	var libre := Vector2(x, y) if en_colonne else _position_libre(Vector2(x, y), Vector2(width, height), topbar.end.y + 12.0)
 	x = libre.x; y = libre.y
+	# Le bouton a bougé ou changé de taille pendant la descente : la bulle se replace tout de suite, sans finir l'animation vers l'ancienne place.
+	if continuer_change and _bulle_tween != null and _bulle_tween.is_running():
+		_bulle_tween.kill()
+		_bulle.modulate.a = 1.0
 	if _bulle_tween == null or not _bulle_tween.is_running(): _bulle.global_position = Vector2(x, y)
 	else: _bulle.global_position.x = x
 	_bulle.pointe_x = clampf(face.get_center().x - x, 24.0, width - 24.0)
