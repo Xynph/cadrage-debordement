@@ -102,8 +102,11 @@ budget() {
     tests/intensite-auto.cjs) echo 420s ;;
     # Continuer jusqu'au prochain événement et retouches de cohérence : carrières Monde, plus de 180 s sur le runner (délai dépassé en CI sur main, Suites 6/7 et 7/7, après #720 et #722) ; assertions inchangées.
     tests/continuer-evenement-monde.cjs|tests/retouches-coherence.cjs) echo 600s ;;
-    # Dilemmes de presse (#727) : carrière Monde, 146 s sur le runner sur main (shard 7) et délai de 180 s dépassé sur la PR #730 (shard 4, même code) ; budget ≈ 3 fois.
-    tests/presse-dilemmes-monde.cjs) echo 420s ;;
+    # Dilemmes de presse (#727) : carrière Monde, 146 s sur le runner avant la conférence obligatoire (budget ≈ 3 fois : 420 s). Depuis la cadence de 3 à 5 semaines
+    # (PR #1421, 30/11/2026), les cinq conférences de l'échantillon demandent ~26 semaines de saison au lieu de ~8 : 171 s -> 690 s en local, même code
+    # de test, même charge (4 fois), soit ~590 s sur le runner ; 420 s dépassées deux fois en CI (Suites 10/10). Budget ≈ 2 fois la mesure, les contrôles
+    # et les seuils sont inchangés (l'échantillon de cinq conférences est le contrôle).
+    tests/presse-dilemmes-monde.cjs) echo 1200s ;;
     # Noms de compétitions du pack dans les textes générés : carrière Monde, 64 s en local mais 181 s sur le runner (délai de 180 s dépassé sur la PR #1191, suite non touchée) ; budget ≈ 3 fois.
     tests/pack-noms-competitions-textes.cjs) echo 420s ;;
     # Rubrique talents du pack : création de carrières, 179 s sur le runner (délai de 180 s atteint sur la PR #1217, suite non touchée) ; budget ≈ 2 fois.
