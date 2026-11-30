@@ -1,4 +1,4 @@
-extends "res://ui/immersive08/office_priorites_groupe.gd"
+﻿extends "res://ui/immersive08/office_priorites_groupe.gd"
 ## Écran Bureau : CLASSEMENT complet de la ligue (extrait autour du club si la hauteur manque) et sa légende, COURRIER (cinq premières lettres de la Réception), prochains matchs (ancienne colonne de Gabi, gardés tant qu'ils sont appelés).
 
 # ---------------------------------------------------------------------------------------------------------
@@ -25,9 +25,12 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 	var toutes := _lignes_ligue(model)
 	var haut := 112.0
 	var legende_h := 44.0
-	var complet := not toutes.is_empty() and (hauteur - haut - legende_h) / toutes.size() >= 34.0
+	# Ligne cliquable d'au moins 24 px réels en petite fenêtre (C.reach).
+	var stride_min := C.reach(34.0)
+	var complet := not toutes.is_empty() and (hauteur - haut - legende_h) / toutes.size() >= stride_min
 	var rows: Array = toutes if complet else short_rows(P.standings(model), model.club.get("id"), STANDINGS_ROWS if w >= 900 else 6)
-	var stride := clampf(floorf((hauteur - haut - legende_h) / maxf(1.0, rows.size())), 34.0, 44.0) if complet else 34.0
+	# L'extrait (bloc réduit, hors du Bureau d'aujourd'hui qui montre toujours la ligue entière) garde son pas d'origine.
+	var stride := clampf(floorf((hauteur - haut - legende_h) / maxf(1.0, rows.size())), stride_min, maxf(44.0, stride_min)) if complet else 34.0
 	if not complet: haut = 104.0
 	var zones := Zones.visible(rows)
 	var adversaire_id: Variant = null
@@ -42,14 +45,36 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 	var pas_forme := maxf(29.0, 21.0 / maxf(C.density, .1))
 	var forme_h := maxf(22.0, 15.0 / maxf(C.density, .1))
 	var forme_x := w - 24.0 - (pas_forme * 5.0 - 3.0) if avec_forme else w - 8.0
-	var pts_x := forme_x - 18.0
-	var diff_x := pts_x - 62.0
-	var vnd_x := diff_x - 86.0
-	var played_x := (vnd_x - 60.0) if avec_vnd else (diff_x - 92.0)
+	# Colonnes chiffrées à la largeur réelle de leur contenu (en-tête compris, corps réel au plancher de 12 px) : toute la
+	# place restante va au nom du club, jamais tronqué.
+	var taille_col := 21 if stride >= 40.0 else 20
+	var mesure := func(textes: Array, corps: int, poids: int) -> float:
+		var plus := 0.0
+		for t: Variant in textes: plus = maxf(plus, C.font(poids).get_string_size(str(t), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(corps))).x / C.density)
+		return plus
+	var textes_pts: Array = ["PTS"]
+	var textes_diff: Array = ["DIFF."]
+	var textes_vnd: Array = ["V-N-D"]
+	var textes_j: Array = ["J"]
+	for club: Dictionary in rows:
+		var e := int(club.get("pf", 0)) - int(club.get("pa", 0))
+		textes_pts.append(G.n(club.get("points", 0)))
+		textes_diff.append("%+d" % e if e != 0 else "0")
+		textes_vnd.append("%s-%s-%s" % [G.n(club.get("won", 0)), G.n(club.get("drawn", 0)), G.n(club.get("lost", 0))])
+		textes_j.append(G.n(club.get("played", 0)))
+	var g := maxf(12.0, 9.0 / maxf(C.density, .1))
+	var w_pts := maxf(mesure.call(textes_pts.slice(1), taille_col + 1, 800), mesure.call(["PTS"], 16, 700))
+	var w_diff := maxf(mesure.call(textes_diff.slice(1), taille_col - 1, 600), mesure.call(["DIFF."], 16, 700))
+	var w_vnd := maxf(mesure.call(textes_vnd.slice(1), taille_col - 1, 500), mesure.call(["V-N-D"], 16, 700))
+	var w_j := maxf(mesure.call(textes_j.slice(1), taille_col - 1, 500), mesure.call(["J"], 16, 700))
+	var pts_x := forme_x - g
+	var diff_x := pts_x - w_pts - g
+	var vnd_x := diff_x - w_diff - g - w_vnd / 2.0
+	var played_x := (vnd_x - w_vnd / 2.0 - g - w_j / 2.0) if avec_vnd else (diff_x - w_diff - g - w_j / 2.0)
 	var rank_x := 72.0 if not zones.is_empty() else 44.0
 	var crest_x := rank_x + 26.0
 	var name_x := crest_x + 36.0
-	var name_w := played_x - 24.0 - name_x
+	var name_w := played_x - w_j / 2.0 - g - name_x
 	_lien(card, w - 20, 14, "Complet →", func(): app._navigate("Classements"), "OfficeStandingsAction", 20, true)
 	_badge_ligue(card, app, 24.0 + _largeur_titre(card, "CLASSEMENT") + 14.0, w - 20.0 - _largeur("Complet →", 20) - 30.0)
 	D.rect(card, Rect2(16, 68, w - 32, 34), Color(Charte.NUIT, .22), Charte.RAYON_PETIT).mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -84,7 +109,8 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 		var ecrit := Charte.club_texte(app.accent) if own else Charte.club_texte(_couleur_club(club)) if rival else Charte.IVOIRE
 		D.text(card, rank_x, base, G.n(club.get("rank", "—")) if ouvert else "–", taille, Charte.IVOIRE, 700, 40, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_blason_couleurs(card, club, Rect2(crest_x, y + (stride - 26.0) / 2.0, 26, 26))
-		var nom := _ajuste_texte(D.text(card, name_x, base, G.club_name(club), taille, ecrit, 700 if own or rival else 600, name_w), name_w, 15)
+		# Nom entier : le corps descend jusqu'au plancher de 12 px réels plutôt que de couper.
+		var nom := _ajuste_texte(D.text(card, name_x, base, G.club_name(club), taille, ecrit, 700 if own or rival else 600, name_w), name_w, 1)
 		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(card, played_x, base, G.n(club.get("played", 0)), taille - 1, Charte.IVOIRE_2, 500, 40, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var ecart := int(club.get("pf", 0)) - int(club.get("pa", 0))
@@ -224,10 +250,17 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 		# Vignette à droite : XV de la journée (clic = XV type), sinon l'image du thème du courrier.
 		var vw := minf(108.0, (pas - 12.0) * 1.6)
 		var vignette_zone := Rect2(w - 20 - vw, y + 6, vw, pas - 12)
+		# Objet entier avant tout : sans place au plus petit corps (16, plancher 12 px), la vignette photo s'efface.
+		var objet_plein := place_info(app.model, titre, 16, C.BODY)
+		var mesure_objet := func(t: String) -> float: return C.BODY.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(16))).x / C.density
+		# Objet trop long même sur toute la largeur : pas de (i) (le nom reste cliquable), plutôt qu'un objet coupé.
+		var avec_info: bool = mesure_objet.call(objet_plein) <= w - 26.0 - x_texte
+		if not avec_info: objet_plein = titre
+		var objet_tient: bool = mesure_objet.call(objet_plein) <= vignette_zone.position.x - 14.0 - x_texte
 		var vignette := _vignette_xv(app, texte, vignette_zone)
 		var avec_vignette := vignette != null
 		if vignette != null: card.add_child(vignette)
-		elif BanqueImages != null: avec_vignette = _vignette_photo(card, BanqueImages.texture(reception.photo_resultat(texte)), vignette_zone)
+		elif BanqueImages != null and objet_tient: avec_vignette = _vignette_photo(card, BanqueImages.texture(reception.photo_resultat(texte)), vignette_zone)
 		var droite := (vignette_zone.position.x - 14.0) if avec_vignette else (w - 26.0)
 		# Ligne 1 : expéditeur puis catégorie en pastille ; ligne 2 : objet (ou blessé + durée).
 		var expediteur := str(reception._sender(app, message))
@@ -242,7 +275,8 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 			var nom := blessure.get_string(1)
 			var largeur_nom := minf(_largeur(nom, 21, C.BODY), droite - x_texte - 130)
 			D.text(card, x_texte, ligne2, nom, 21, Charte.IVOIRE, 700 if non_lu else 600, largeur_nom + 4, HORIZONTAL_ALIGNMENT_LEFT, true).name = "OfficeJournalTitre" + rang
-			var marque := R.pastille(card, x_texte + largeur_nom + 16, ligne2, "✚ %s sem." % blessure.get_string(2), R.ROUGE, "", "OfficeJournalBlessure" + rang, 18)
+			# La pastille laisse la place du (i) posé juste après le nom.
+			var marque := R.pastille(card, x_texte + largeur_nom + 16 + info_px() / C.density, ligne2, "✚ %s sem." % blessure.get_string(2), R.ROUGE, "", "OfficeJournalBlessure" + rang, 18)
 			var blesses := names_in(app.model, nom)
 			if not blesses.is_empty() and blesses[0] is Dictionary and blesses[0].has("id"):
 				var cible := {"kind": "player", "id": str(blesses[0].id)}
@@ -250,10 +284,11 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 					R.cliquable(marque, func(): app.navigation_controller.open_entity(cible), "OfficeJournalBlessureOuvrir" + rang, "Fiche de " + nom)
 			noms_cliquables(app, card, Rect2(x_texte, ligne2 - 22, largeur_nom + 4, 30), nom, 21, C.BODY)
 			continue
+		titre = objet_plein
 		var objet := _ajuste_texte(D.text(card, x_texte, ligne2, titre, 21, Charte.IVOIRE if non_lu else Color(Charte.IVOIRE, .78), 700 if non_lu else 500, droite - x_texte, HORIZONTAL_ALIGNMENT_LEFT, true), droite - x_texte, 16)
 		objet.name = "OfficeJournalTitre" + rang
 		objet.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		noms_cliquables(app, card, Rect2(x_texte, ligne2 - 22, droite - x_texte, 30), titre, roundi(objet.get_theme_font_size("font_size") / C.density), C.BODY)
+		noms_cliquables(app, card, Rect2(x_texte, ligne2 - 22, droite - x_texte, 30), titre, roundi(objet.get_theme_font_size("font_size") / C.density), C.BODY, avec_info)
 
 ## Visage de l'expéditeur : joueur du club qui signe, agent nommé, sinon icône du service dans sa couleur.
 static func _expediteur(card: Panel, app: Control, message: Dictionary, zone: Rect2, teinte: Color, service: String) -> void:

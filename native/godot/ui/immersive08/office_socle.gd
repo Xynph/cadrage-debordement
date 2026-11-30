@@ -1,4 +1,4 @@
-extends RefCounted
+﻿extends RefCounted
 ## Écran Bureau, socle (découpe de office_canvas.gd, sans changement) : préloads, constantes, petites aides de dessin
 ## en statiques (plaque, titre, liens, zones cliquables, pastilles, forme), lignes du classement court, noms de joueurs cliquables.
 ## Chaîne d’héritage : socle ← affiche du prochain match ← priorités et groupe ← rangée du bas (classement, courrier, prochains matchs) ← office_canvas.gd (fichier public).
@@ -226,9 +226,26 @@ static func names_in(model: Dictionary, texte: String) -> Array:
 static func _lettre(c: String) -> bool:
 	return c.to_lower() != c.to_upper() or c.is_valid_int()
 
+## Texte d'une ligne dont les noms de joueurs deviendront cliquables (`noms_cliquables`) : après chaque nom, des espaces
+## insécables gardent la place du (i) de la mini-fiche, posé juste après le nom, pour qu'il ne morde pas le mot suivant.
+## `mini` : plus petit corps que le texte peut prendre (`_ajuste_texte`), la place reste suffisante à ce corps.
+static func place_info(model: Dictionary, texte: String, mini: int, police: Font) -> String:
+	var trouves := names_in(model, texte)
+	if trouves.is_empty(): return texte
+	var espace := maxf(1.0, police.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(mini))).x)
+	var bourrage := String.chr(0x00A0).repeat(ceili((info_px() + 3.0) / espace))
+	var sortie := texte
+	for i in range(trouves.size() - 1, -1, -1):
+		var fin := int(trouves[i].end)
+		sortie = sortie.substr(0, fin) + bourrage + sortie.substr(fin)
+	return sortie
+
+## Côté du (i) de mini-fiche en pixels réels (CarteSurvol.lier_info : icône 18 unités, 14 px au moins).
+static func info_px() -> float: return maxf(14.0, float(C.px(18)))
+
 ## Pose, sur chaque nom de joueur du texte écrit dans `zone` (unités de la page), un bouton transparent : clic = fiche
 ## du joueur, survol = mini-fiche. `zone` est le rectangle du texte (largeur de retour à la ligne comprise).
-static func noms_cliquables(app: Control, parent: Control, zone: Rect2, texte: String, taille: int, police: Font) -> void:
+static func noms_cliquables(app: Control, parent: Control, zone: Rect2, texte: String, taille: int, police: Font, info: bool = true) -> void:
 	if app.get("navigation_controller") == null or not is_instance_valid(app.get("navigation_controller")): return
 	var trouves := names_in(app.model, texte)
 	if trouves.is_empty(): return
@@ -251,5 +268,6 @@ static func noms_cliquables(app: Control, parent: Control, zone: Rect2, texte: S
 			lien.accessibility_name = "Ouvrir la fiche · " + texte.substr(int(trouve.start), int(trouve.end) - int(trouve.start))
 			lien.pressed.connect(func(): app.navigation_controller.open_entity(cible))
 			lien.set_meta("info_dehors", true)
-			CarteSurvol.lier_info(app, lien, str(trouve.id), "squad", Callable(), true)
+			# Sans (i) (objet trop long pour sa place) : le nom reste un lien vers la fiche, rien au survol.
+			if info: CarteSurvol.lier_info(app, lien, str(trouve.id), "squad", Callable(), true)
 			break

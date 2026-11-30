@@ -1,4 +1,4 @@
-extends "res://ui/immersive08/office_socle.gd"
+﻿extends "res://ui/immersive08/office_socle.gd"
 ## Écran Bureau : compte à rebours et carte du prochain match pleine largeur (aux couleurs de l'adversaire, bande des derniers résultats ; semaine sans match, direct).
 
 ## « SAMEDI, DANS 4 JOURS » depuis la date du jour du moteur et celle du match ; vide si l'une manque.
@@ -277,7 +277,7 @@ static func _vignette_resultat(card: Panel, app: Control, r: Dictionary, x: floa
 	if not adversaire.is_empty():
 		_ecusson_nu(card, adversaire, Rect2(cx, y + 9, 34, 34))
 		if not cle.is_empty():
-			var lien := Office.reading_overlay(app, card, Rect2(cx - 4, y, 42, 52), Office.club_reading_target(app, adversaire), "OfficeRecentClubCrest_" + cle, G.club_name(adversaire))
+			var lien := Office.reading_overlay(app, card, Rect2(cx - 8, y, maxf(50.0, C.reach(42.0)), 52), Office.club_reading_target(app, adversaire), "OfficeRecentClubCrest_" + cle, G.club_name(adversaire))
 			if lien != null: lien.set_meta("opponent_id", adversaire.get("id"))
 		cx += 42.0
 	_pastille_pleine(card, cx, y + 13, str(r.issue))
@@ -422,7 +422,8 @@ static func _rangee_pilules(card: Control, pilules: Array, cx: float, y: float, 
 
 ## Bouton transparent sur une zone de la carte : clic direct, léger voile au survol.
 static func _zone_simple(parent: Control, rectangle: Rect2, action: Callable, id: String, aide: String) -> Button:
-	var bouton := Link.styled_button(parent, rectangle, "", 20, Charte.IVOIRE, id)
+	# Cible d'au moins 24 px réels en petite fenêtre (agrandie autour de son centre).
+	var bouton := Link.styled_button(parent, C.reach_rect(rectangle), "", 20, Charte.IVOIRE, id)
 	for etat in ["hover", "pressed"]:
 		var style := bouton.get_theme_stylebox(etat) as StyleBoxFlat
 		if style != null: style.bg_color = Color(Charte.IVOIRE, .08)

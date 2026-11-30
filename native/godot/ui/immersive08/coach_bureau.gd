@@ -71,25 +71,30 @@ func _disposer_bureau(zone: Control) -> void:
 	bulle.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU_2))
 	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zone.add_child(bulle)
-	var bulle_h := minf(buste_h - 30.0, 170.0)
+	var detail := str(action.get("detail", "")) if not action.is_empty() else ""
+	if detail.is_empty(): detail = "Je suis là si tu as besoin d’un avis."
+	# La bulle épouse sa parole (3 lignes au plus) et son bouton : pas de grand vide sous une seule ligne.
+	var inc := Charte.decalage(minf(buste_h - 30.0, 170.0))
+	var corps := maxi(12, C.px(19))
+	var parole_w := bulle_w - inc - 36.0
+	var texte_h := C.BODY.get_multiline_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(parole_w)), corps, 3).y / C.density
+	var bulle_h := minf(buste_h - 10.0, texte_h + 26.0 + (48.0 if not action.is_empty() else 0.0))
 	D.place(bulle, Rect2(pad, h - 8 - buste_h + (buste_h - bulle_h) / 2.0, bulle_w, bulle_h))
+	inc = Charte.decalage(bulle_h)
 	var filet := Polygon2D.new()
-	var inc := Charte.decalage(bulle_h)
 	filet.polygon = PackedVector2Array([Vector2(inc, 0) * C.density, Vector2(inc + 5, 0) * C.density, Vector2(5, bulle_h) * C.density, Vector2(0, bulle_h) * C.density])
 	filet.color = Charte.club_trait(app.accent)
 	bulle.add_child(filet)
-	var detail := str(action.get("detail", "")) if not action.is_empty() else ""
-	if detail.is_empty(): detail = "Je suis là si tu as besoin d’un avis."
 	var parole := Label.new()
 	parole.name = "GabiBureauParole"
 	parole.text = detail
 	parole.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parole.add_theme_font_override("font", C.BODY)
-	parole.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+	parole.add_theme_font_size_override("font_size", corps)
 	parole.add_theme_color_override("font_color", Charte.IVOIRE)
 	parole.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bulle.add_child(parole)
-	D.place(parole, Rect2(inc + 20, 12, bulle_w - inc - 36, bulle_h - 56))
+	D.place(parole, Rect2(inc + 20, 12, parole_w, texte_h + 4.0))
 	parole.max_lines_visible = 3
 	if not action.is_empty():
 		_bureau_suivre = Link.styled_button(bulle, Rect2(inc + 14, bulle_h - 44, bulle_w - inc - 28, 36), str(action.get("libelle", "Suivre le conseil")), 20, Charte.IVOIRE, "GabiBureauSuivre")

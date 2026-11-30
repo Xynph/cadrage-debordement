@@ -95,7 +95,9 @@ static func _jauge(parent: Control, app: Control, j: Dictionary, zone: Rect2, se
 	valeur.position = Vector2(C.px(x), C.px(base) - Charte.TITRE_FICHE.get_ascent(pixels))
 	var large := Charte.TITRE_FICHE.get_string_size(valeur.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
 	valeur.size = Vector2(large + 2, Charte.TITRE_FICHE.get_height(pixels))
-	valeur.name = str(j.id) + "Value"
+	# L'objectif du conseil garde son nom historique (lu par les tests et l'accessibilité) : il n'est plus qu'ici.
+	valeur.name = "OfficeBoardObjective" if str(j.id) == "OfficeSeasonObjective" else str(j.id) + "Value"
+	valeur.tooltip_text = str(j.aide)
 	if not str(j.suffixe).is_empty():
 		D.text(parent, x + large / C.density + 8, base - 2, str(j.suffixe), 17, Charte.IVOIRE_2, 700, maxf(20, l - large / C.density - 8))
 	var part := float(j.part)

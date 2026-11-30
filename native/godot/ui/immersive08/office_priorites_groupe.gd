@@ -1,4 +1,4 @@
-extends "res://ui/immersive08/office_affiche.gd"
+﻿extends "res://ui/immersive08/office_affiche.gd"
 ## Écran Bureau : aides de dessin des colonnes, ACTION À FAIRE (obligations + priorités), LE GROUPE (chiffres clés, joueurs en forme, infirmerie) ; ancien bloc des priorités gardé tant qu'il est appelé.
 
 # ---------------------------------------------------------------------------------------------------------
@@ -156,7 +156,7 @@ static func _actions(card: Panel, app: Control, largeur: Variant = 740.0, hauteu
 	if not tasks.any(func(item: Dictionary): return item.id == "OfficeTrainingAction") and not model.get("meta", {}).get("canAdvanceSeason", false) and model.get("meta", {}).get("phase", "") != "ended" and not model.is_empty():
 		var entrainement := _lien(card, w - 20, 14, "Entraînement →", func(): app.Immersive.open_training(app), "OfficeTrainingAction", 20, true)
 		fin = entrainement.position.x / C.density - 12.0
-	_objectif_pastille(card, app, x, fin)
+	# L'objectif du conseil n'est plus répété ici : il est dans le bloc SAISON (OfficeBoardObjective).
 	var lignes: Array = []
 	for action: Dictionary in obligations: lignes.append({"obligation": true, "item": action})
 	for item: Dictionary in tasks: lignes.append({"obligation": false, "item": item})
@@ -222,10 +222,12 @@ static func _ligne_priorite(card: Panel, app: Control, item: Dictionary, zone: R
 		R.tuile(card, Rect2(tx, zone.position.y + (zone.size.y - 40) / 2.0, tw, 40), G.n(compte), unite, R.ROUGE if item.id == "OfficeMedicalPriorityAction" else R.ORANGE, "OfficePriorityTile" + str(rang), 26, true)
 		droite = tx - 12.0
 	if tuile_seule: return
-	var titre := _ajuste_texte(D.text(card, x_titre, base, str(item.title), 22, Charte.IVOIRE, 700, droite - x_titre), droite - x_titre, 16)
+	var ecrit := place_info(app.model, str(item.title), 16, C.font(700))
+	var titre := _ajuste_texte(D.text(card, x_titre, base, ecrit, 22, Charte.IVOIRE, 700, droite - x_titre), droite - x_titre, 16)
 	titre.name = "OfficePriorityTitle" + str(rang)
 	titre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	noms_cliquables(app, card, Rect2(x_titre, base - 22, droite - x_titre, 30), str(item.title), roundi(titre.get_theme_font_size("font_size") / C.density), C.font(700))
+	titre.tooltip_text = str(item.title)
+	noms_cliquables(app, card, Rect2(x_titre, base - 22, droite - x_titre, 30), ecrit, roundi(titre.get_theme_font_size("font_size") / C.density), C.font(700))
 
 ## Ligne d'une action obligatoire (courrier ou rendez-vous) : en rouge, même voie que le bouton rouge de la barre.
 static func _ligne_obligation(card: Panel, app: Control, action: Dictionary, zone: Rect2, rang: int) -> void:
@@ -296,7 +298,7 @@ static func _fleche_ligne(card: Control, zone: Rect2) -> void:
 # Le groupe : chiffres clés, joueurs en forme, infirmerie
 # ---------------------------------------------------------------------------------------------------------
 
-## Joueurs en forme : moyenne des notes récentes (clubLife.matchNotes, au moins 2 matchs), les meilleurs d'abord,
+## Joueurs en forme : moyenne des notes récentes (clubLife.matchNotes, dès un match noté), les meilleurs d'abord,
 ## blessés exclus (ils sont à l'infirmerie). [{player, note, matchs}]
 static func joueurs_en_forme(model: Dictionary, nombre: int = 4) -> Array:
 	var liste: Array = []
@@ -306,7 +308,7 @@ static func joueurs_en_forme(model: Dictionary, nombre: int = 4) -> Array:
 		var donnees := NotesMatch.joueur(model, id)
 		if donnees.is_empty(): continue
 		var notes: Array = NotesMatch.forme(donnees).filter(func(v: Variant): return v != null)
-		if notes.size() < 2: continue
+		if notes.is_empty(): continue
 		var somme := 0.0
 		for v: Variant in notes: somme += float(v)
 		liste.append({"player": player, "note": somme / notes.size(), "matchs": notes.size()})
@@ -364,43 +366,83 @@ static func _group(card: Panel, app: Control, largeur: int = 740, hauteur: int =
 		_exemple_surveille(card, app, x_pastille, y + 24, w - 20 - x_pastille)
 		alerte = true
 	if alerte: y += 44.0
-	# Joueurs en forme : portraits en grand, note moyenne colorée (rien avant deux matchs notés).
+	# Joueurs en forme (dès un match noté) : portraits en grand, note moyenne colorée ; avant le premier match noté, les
+	# cadres de l'effectif (meilleur Niveau montré, lettre du staff) à la même place : le bloc n'est jamais vide.
 	var forme := joueurs_en_forme(model, 4)
+	var titre_portraits := "EN FORME"
+	if forme.is_empty():
+		forme = cadres(model, 4)
+		titre_portraits = "CADRES"
 	var blesses: Array = model.get("squad", []).filter(func(p: Dictionary): return float(p.get("injury", 0)) > 0 and not str(p.get("id", "")).is_empty())
 	blesses.sort_custom(func(a: Dictionary, b: Dictionary): return float(a.injury) > float(b.injury))
-	var hauteur_forme := 196.0
-	var place_infirmerie := 42.0 + (58.0 if not blesses.is_empty() else 0.0)
-	if not forme.is_empty() and y + hauteur_forme + place_infirmerie <= h:
-		_en_forme(card, app, forme, y, w)
-		y += hauteur_forme
+	var par_ligne := 3 if w >= 600 else 2
+	var lignes_infirmerie := mini(2, ceili(blesses.size() / float(par_ligne)))
+	var place_infirmerie := 42.0 + lignes_infirmerie * _pas_infirmerie() + 6.0
+	# Les portraits passent avant la 2e rangée de l'infirmerie (le reste des blessés : « +N → »).
+	if lignes_infirmerie > 1 and h - y - place_infirmerie < 172.0: place_infirmerie -= (lignes_infirmerie - 1) * _pas_infirmerie()
+	var cw := (w - 40.0) / 4.0
+	var reste := h - y - place_infirmerie
+	# Portraits aussi grands que la place le permet (96 à la largeur de colonne), l'espace restant réparti autour.
+	var cote := clampf(reste - 100.0, 72.0, minf(150.0, cw - 30.0))
+	var hauteur_forme := cote + 100.0
+	if not forme.is_empty() and reste >= 172.0:
+		var marge := maxf(0.0, (reste - hauteur_forme) / 2.0)
+		_en_forme(card, app, forme, y + marge, w, cote, titre_portraits)
+		y += hauteur_forme + marge
 	_infirmerie(card, app, blesses, y, w, h)
 
-## Bloc « EN FORME » : jusqu'à quatre portraits ronds, nom (fiche), (i) mini-fiche, poste et note moyenne.
-static func _en_forme(card: Panel, app: Control, forme: Array, y: float, w: float) -> void:
-	D.text(card, 24, y + 22, "EN FORME", 16, Charte.IVOIRE_2, 700, 200).name = "OfficeFormHeading"
-	D.text(card, w - 24, y + 22, "NOTE MOY.", 16, Charte.IVOIRE_3, 700, 160, HORIZONTAL_ALIGNMENT_RIGHT)
+## Cadres de l'effectif (avant le premier match noté) : les joueurs disponibles au meilleur Niveau montré (lettre du
+## staff, jamais le chiffre caché ; à lettre égale, ordre du nom). [{player, lettre}]
+static func cadres(model: Dictionary, nombre: int = 4) -> Array:
+	var Notation: Script = load("res://ui/notation_staff.gd")
+	var liste: Array = []
+	for player: Dictionary in model.get("squad", []):
+		if str(player.get("id", "")).is_empty() or float(player.get("injury", 0)) > 0: continue
+		var lettre: Dictionary = Notation.lettre_champ(player, "rating", true, model)
+		var rang: float = Notation.rang_lettre(lettre)
+		if rang < 0.0: continue
+		liste.append({"player": player, "lettre": lettre, "rang": rang})
+	liste.sort_custom(func(a: Dictionary, b: Dictionary): return a.rang > b.rang or (a.rang == b.rang and str(a.player.get("name", "")) < str(b.player.get("name", ""))))
+	return liste.slice(0, nombre)
+
+## Bloc « EN FORME » (note moyenne) ou « CADRES » (Niveau en lettre) : jusqu'à quatre portraits ronds, nom (fiche),
+## (i) mini-fiche, poste.
+static func _en_forme(card: Panel, app: Control, forme: Array, y: float, w: float, cote: float = 96.0, titre: String = "EN FORME") -> void:
+	var cadres_seuls := titre != "EN FORME"
+	D.text(card, 24, y + 22, titre, 16, Charte.IVOIRE_2, 700, 200).name = "OfficeFormHeading"
+	D.text(card, w - 24, y + 22, "NIVEAU" if cadres_seuls else "NOTE MOY.", 16, Charte.IVOIRE_3, 700, 160, HORIZONTAL_ALIGNMENT_RIGHT)
+	var Notation: Script = load("res://ui/notation_staff.gd")
 	var colonnes := forme.size()
 	var cw := (w - 40.0) / 4.0
 	var depart := 20.0 + (w - 40.0 - cw * colonnes) / 2.0
-	var cote := minf(96.0, cw - 40.0)
 	for i in colonnes:
 		var ligne: Dictionary = forme[i]
 		var player: Dictionary = ligne.player
 		var cx := depart + i * cw + cw / 2.0
 		var haut := y + 36.0
 		var cle := str(player.get("id", "")).validate_node_name()
-		_portrait_cercle(card, Rect2(cx - cote / 2.0, haut, cote, cote), player, Charte.couleur_note(float(ligne.note)))
-		_note_match(card, Rect2(cx + cote / 2.0 - 36, haut + cote - 26, 52, 32), float(ligne.note)).name = "OfficeFormNote_" + cle
-		var nom := _ajuste_texte(D.text(card, cx, haut + cote + 30, _nom_court(str(player.get("name", ""))), 21, Charte.IVOIRE, 800, cw - 34, HORIZONTAL_ALIGNMENT_CENTER), cw - 34, 15)
+		if cadres_seuls:
+			_portrait_cercle(card, Rect2(cx - cote / 2.0, haut, cote, cote), player, Charte.IVOIRE_3)
+			var pastille: Control = Notation.pastille_note(card, cx + cote / 2.0 - 30, haut + cote - 12, ligne.lettre, 38, "OfficeCadreNiveau_" + cle)
+			pastille.tooltip_text = "Niveau · " + str(Notation.texte_note(ligne.lettre))
+		else:
+			_portrait_cercle(card, Rect2(cx - cote / 2.0, haut, cote, cote), player, Charte.couleur_note(float(ligne.note)))
+			_note_match(card, Rect2(cx + cote / 2.0 - 36, haut + cote - 26, 52, 32), float(ligne.note)).name = "OfficeFormNote_" + cle
+		# Nom + (i) centrés ensemble dans la colonne : le (i) ne déborde jamais sur la colonne voisine.
+		var info_u := info_px() / C.density + 4.0
+		var nom_max := cw - 24.0 - info_u
+		var nom := D.text(card, cx, haut + cote + 30, _nom_court(str(player.get("name", ""))), 21, Charte.IVOIRE, 800, nom_max, HORIZONTAL_ALIGNMENT_CENTER)
 		nom.add_theme_font_override("font", Charte.TITRE_GRAS_ITALIQUE)
+		_ajuste_texte(nom, nom_max, 15)
+		var texte_w := minf(nom_max, Charte.TITRE_GRAS_ITALIQUE.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x / C.density)
+		nom.position.x -= C.px(info_u / 2.0)
 		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var poste := D.text(card, cx, haut + cote + 54, _poste_joueur(player), 17, Charte.IVOIRE_2, 500, cw - 12, HORIZONTAL_ALIGNMENT_CENTER, true)
 		poste.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		poste.tooltip_text = "%s · %s matchs notés" % [_poste_joueur(player, false), G.n(ligne.matchs)]
+		poste.tooltip_text = _poste_joueur(player, false) if cadres_seuls else "%s · %s match%s noté%s" % [_poste_joueur(player, false), G.n(ligne.matchs), "s" if int(ligne.matchs) > 1 else "", "s" if int(ligne.matchs) > 1 else ""]
 		# Portrait et nom ouvrent la fiche ; le (i) au bout du nom ouvre la mini-fiche.
-		var texte_w := minf(cw - 34, _largeur(nom.text, 21, Charte.TITRE_GRAS_ITALIQUE))
 		_lien_joueur(app, card, Rect2(cx - cote / 2.0, haut, cote, cote), player, "OfficeFormPortrait_" + cle, false)
-		_lien_joueur(app, card, Rect2(cx - texte_w / 2.0 - 2, haut + cote + 8, texte_w + 4, 30), player, "OfficeFormPlayer_" + cle)
+		_lien_joueur(app, card, C.reach_rect(Rect2(cx - info_u / 2.0 - texte_w / 2.0 - 2, haut + cote + 8, texte_w + 4, 30)), player, "OfficeFormPlayer_" + cle)
 
 ## Infirmerie : en-tête cliquable (effectif filtré sur les blessés, « +N → » au bout s'ils ne tiennent pas tous), puis
 ## les blessés côte à côte, trois par ligne (portrait cerclé, nom, semaines restantes en pastille, blessure).
@@ -416,11 +458,13 @@ static func _infirmerie(card: Panel, app: Control, blesses: Array, y: float, w: 
 	var titre := D.text(card, 24, y + 30, entete, 17, teinte, 700, w - 60)
 	titre.name = "OfficeInjuredHeading"
 	titre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bouton := _zone(card, Rect2(16, y + 8, _largeur(entete, 17, C.font(700)) + 24, 32), "", vers_blesses, "OfficeGroupInjured", 16)
+	var bouton := _zone(card, C.reach_rect(Rect2(16, y + 8, _largeur(entete, 17, C.font(700)) + 24, 32)), "", vers_blesses, "OfficeGroupInjured", 16)
 	bouton.tooltip_text = "Voir les %s joueurs blessés" % G.n(blesses.size())
 	bouton.accessibility_name = bouton.tooltip_text
 	var haut := y + 42.0
-	var pas := 58.0
+	# Petite fenêtre : rangées agrandies (portrait, nom et cible d'au moins 24 px réels).
+	var k := _pas_infirmerie() / 58.0
+	var pas := _pas_infirmerie()
 	var par_ligne := 3 if w >= 600 else 2
 	var cw := (w - 40.0) / par_ligne
 	var capacite := int(maxf(0.0, h - 6.0 - haut) / pas) * par_ligne
@@ -436,13 +480,16 @@ static func _infirmerie(card: Panel, app: Control, blesses: Array, y: float, w: 
 		var cle := str(player.get("id", "")).validate_node_name()
 		var semaines := int(ceil(float(player.get("injury", 0))))
 		var couleur: Color = R.ROUGE if semaines >= 3 else R.ORANGE
-		_portrait_cercle(card, Rect2(x + 4, ly + 6, 44, 44), player, couleur)
-		var texte_x := x + 58.0
-		var texte_w := cw - 62.0
-		var nom := _ajuste_texte(D.text(card, texte_x, ly + 24, _nom_court(str(player.get("name", ""))), 19, Charte.IVOIRE, 800, texte_w - 24), texte_w - 24, 14)
+		_portrait_cercle(card, Rect2(x + 4, ly + 6, 44 * k, 44 * k), player, couleur)
+		var texte_x := x + 14.0 + 44.0 * k
+		var texte_w := cw - 18.0 - 44.0 * k
+		# Le nom laisse la place de son (i) avant la colonne voisine.
+		var nom_max := texte_w - 8.0 - info_px() / C.density
+		var nom := D.text(card, texte_x, ly + 24 * k, _nom_court(str(player.get("name", ""))), 19, Charte.IVOIRE, 800, nom_max)
 		nom.add_theme_font_override("font", Charte.TITRE_GRAS_ITALIQUE)
+		_ajuste_texte(nom, nom_max, 14)
 		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var pastille := R.pastille(card, texte_x, ly + 48, "%s sem." % G.n(semaines), couleur, "hourglass", "OfficeInjuredWeeks_" + cle, 15)
+		var pastille := R.pastille(card, texte_x, ly + 48 * k, "%s sem." % G.n(semaines), couleur, "hourglass", "OfficeInjuredWeeks_" + cle, 15)
 		pastille.tooltip_text = "Indisponible encore %s semaine%s" % [G.n(semaines), "s" if semaines > 1 else ""]
 		var x_type := texte_x + pastille.size.x / C.density + 8.0
 		var genre := str(player.get("injuryType", "")) if not str(player.get("injuryType", "")).is_empty() else _poste_joueur(player)
@@ -450,10 +497,13 @@ static func _infirmerie(card: Panel, app: Control, blesses: Array, y: float, w: 
 		# Nature de la blessure seulement si elle tient entière (sinon elle reste dans l'infobulle de la pastille).
 		var place := x + cw - 6.0 - x_type
 		if place > 30.0 and C.BODY.get_string_size(genre, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(13))).x / C.density <= place:
-			_ajuste_texte(D.text(card, x_type, ly + 47, genre, 15, Charte.IVOIRE_2, 500, place, HORIZONTAL_ALIGNMENT_LEFT, true), place, 13).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var nom_w := minf(texte_w - 24, _largeur(nom.text, 19, Charte.TITRE_GRAS_ITALIQUE))
-		_lien_joueur(app, card, Rect2(x + 2, ly + 4, 48, 48), player, "OfficeInjuredPortrait_" + cle, false)
-		_lien_joueur(app, card, Rect2(texte_x - 2, ly + 2, nom_w + 4, 28), player, "OfficeInjured_" + cle)
+			_ajuste_texte(D.text(card, x_type, ly + 48 * k - 1, genre, 15, Charte.IVOIRE_2, 500, place, HORIZONTAL_ALIGNMENT_LEFT, true), place, 13).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var nom_w := minf(nom_max, Charte.TITRE_GRAS_ITALIQUE.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x / C.density)
+		_lien_joueur(app, card, Rect2(x + 2, ly + 4, 48 * k, 48 * k), player, "OfficeInjuredPortrait_" + cle, false)
+		_lien_joueur(app, card, C.reach_rect(Rect2(texte_x - 2, ly + 2, nom_w + 4, 28 * k)), player, "OfficeInjured_" + cle)
+
+## Hauteur d'une rangée de l'infirmerie (agrandie en petite fenêtre).
+static func _pas_infirmerie() -> float: return 58.0 * (1.3 if C.dense() else 1.0)
 
 ## Premier joueur surveillé (« nom · raison ») : ouvre sa fiche, mini-fiche au survol.
 static func _exemple_surveille(card: Panel, app: Control, x: float, baseline: float, largeur: float) -> void:
@@ -462,12 +512,17 @@ static func _exemple_surveille(card: Panel, app: Control, x: float, baseline: fl
 		var reason := U.watch_reason(player)
 		if reason.is_empty(): continue
 		var contenu := str(player.name) + " · " + reason
-		var exemple := D.text(card, x, baseline, contenu, 19, Charte.IVOIRE_2, 500, largeur)
+		var exemple := D.text(card, x, baseline, contenu, 19, Charte.IVOIRE_2, 500, largeur - info_px() / C.density - 8.0)
 		# Zone cliquable à la largeur réelle du texte : le (i) se pose juste après, pas au bout du bloc.
 		exemple.size.x = minf(exemple.size.x, exemple.get_theme_font("font").get_string_size(contenu, HORIZONTAL_ALIGNMENT_LEFT, -1, exemple.get_theme_font_size("font_size")).x + C.px(4))
 		exemple.tooltip_text = exemple.text
 		var lien_exemple := _label_reading(app, card, exemple, {"kind": "player", "id": str(player.id)}, "OfficeWatchedPlayer_" + str(player.id).validate_node_name(), str(player.name))
-		if lien_exemple != null: CarteSurvol.lier_info(app, lien_exemple, str(player.id), "squad", Callable(), false)
+		if lien_exemple != null:
+			# Cible d'au moins 24 px réels en petite fenêtre, centrée sur la ligne du texte.
+			var haut_reel := maxf(lien_exemple.size.y, C.TARGET_MIN)
+			lien_exemple.position.y -= (haut_reel - lien_exemple.size.y) / 2.0
+			lien_exemple.size.y = haut_reel
+			CarteSurvol.lier_info(app, lien_exemple, str(player.id), "squad", Callable(), false)
 		return
 
 ## Blessés : « ! Blessés : nom, nom » ; chaque nom ouvre la fiche (mini-fiche au survol). Rien sans blessé.
@@ -507,7 +562,7 @@ static func _pastille_action(card: Panel, x: float, baseline: float, texte: Stri
 	style.set_border_width_all(1)
 	fond.add_theme_stylebox_override("panel", style)
 	var zone := Rect2(fond.position / C.density, fond.size / C.density)
-	var bouton := _zone(card, zone, "", action, id, 20)
+	var bouton := _zone(card, C.reach_rect(zone), "", action, id, 20)
 	bouton.tooltip_text = aide
 	bouton.accessibility_name = aide
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
