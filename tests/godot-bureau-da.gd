@@ -157,6 +157,7 @@ func carte_et_classement(taille: Vector2i) -> void:
 	var a_un_match: bool = app.model.get("next") is Dictionary and not app.model.next.is_empty()
 	check(carte != null and a_un_match, "%s : carte du prochain match affichée" % nom)
 	if carte == null or not a_un_match: return
+	lignes_du_haut(nom)
 	var cadre := carte.get_global_rect().grow(1.0)
 	var bande := page().find_child("OfficeFaceAFace", true, false) as Control
 	var rects: Array[Rect2] = []
@@ -208,6 +209,38 @@ func carte_et_classement(taille: Vector2i) -> void:
 		if zone != null: cote = cote.max(zone.size * zone.get_global_transform_with_canvas().get_scale())
 		check(minf(cote.x, cote.y) >= 24.0, "%s : (i) %s cliquable sur au moins 24 px (%.1f × %.1f)" % [nom, icone.name, cote.x, cote.y])
 
+## Encre réelle d'une ligne en Anton : du haut des capitales (accent compris, É/Û à 2254/2048 du corps, sinon 1776/2048)
+## à la ligne de base (rondes : 16/2048 dessous), sur la largeur du texte.
+func encre_anton(label: Label) -> Rect2:
+	var police: Font = label.get_theme_font("font")
+	var corps := label.get_theme_font_size("font_size")
+	var echelle := label.get_global_transform_with_canvas().get_scale()
+	var r := label.get_global_rect()
+	var base := r.position.y + police.get_ascent(corps) * echelle.y
+	var accent := RegEx.create_from_string("[ÉÈÊËÛÙÔÎÏÀÂ]").search(label.text) != null
+	var haut := corps * (2254.0 if accent else 1776.0) / 2048.0 * echelle.y
+	var large := police.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x * echelle.x
+	var x := r.position.x
+	if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER: x += (r.size.x * echelle.x - large) / 2.0
+	elif label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: x += r.size.x * echelle.x - large
+	return Rect2(x, base - haut, large, haut + corps * 16.0 / 2048.0 * echelle.y)
+
+## Accord de Léo via le directeur (30/11) : les trois lignes du haut de la carte (pastille de compétition, « JOURNÉE … ·
+## PROCHAIN MATCH », date) ne se chevauchent ni ne se touchent (au moins 1 px entre leurs encres).
+func lignes_du_haut(nom: String) -> void:
+	var badge := page().find_child("OfficeFixtureCompetition", true, false) as Control
+	var journee := page().find_child("OfficeFixtureCaption", true, false) as Label
+	var date := page().find_child("OfficeFixtureDate", true, false) as Label
+	check(badge != null and journee != null and date != null, "%s : pastille, journée et date présentes en haut de la carte" % nom)
+	if badge == null or journee == null or date == null: return
+	var zones := {"pastille": badge.get_global_rect(), "journée": encre_anton(journee), "date": encre_anton(date)}
+	var cles: Array = zones.keys()
+	for i in cles.size():
+		for j in range(i + 1, cles.size()):
+			var a: Rect2 = zones[cles[i]]
+			var b: Rect2 = zones[cles[j]]
+			check(not a.grow(1.0).intersects(b), "%s : %s et %s du haut de la carte sans chevauchement ni contact (%s / %s)" % [nom, cles[i], cles[j], a, b])
+
 ## Teintes de la carte pour des paires de clubs réelles du jeu (couleurs du monde) : adversaire aux couleurs proches des
 ## nôtres (Meadowbridge contre Alder Fen), adversaire ardoise (Greycliff), bleu profond, gris neutre : jamais un gris,
 ## contraste ≥ 3 avec le fond de page et encre lisible (≥ 3).
@@ -254,6 +287,14 @@ func run() -> void:
 	# Jour du premier match (carte complète) : boutons de la carte et classement, de 1920 à 1280.
 	check(await ContextualFlow.prepare_match_day(app, self, check), "Jour du premier match atteint")
 	for taille in [Vector2i(1920, 1080), Vector2i(1600, 900), Vector2i(1440, 900), Vector2i(1366, 768), Vector2i(1280, 720)]: await carte_et_classement(taille)
+	# Après un match joué (bande des derniers résultats présente, haut de carte resserré) : les trois lignes du haut.
+	var semaine := int(app.model.get("meta", {}).get("week", -1))
+	if await ContextualFlow.play_to_result(app, self, check) and await ContextualFlow.finish_match_week(app, self, check, semaine) and await ContextualFlow.prepare_match_day(app, self, check):
+		for taille in [Vector2i(1920, 1080), Vector2i(1440, 900), Vector2i(1366, 768), Vector2i(1280, 720)]:
+			root.size = taille
+			await settle()
+			await bureau()
+			if page() != null and page().find_child("OfficeFixture", true, false) != null: lignes_du_haut("%dx%d après un match" % [taille.x, taille.y])
 	print("BUREAU DA : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop(); app.queue_free(); await settle()
 	quit(0 if failures.is_empty() else 1)

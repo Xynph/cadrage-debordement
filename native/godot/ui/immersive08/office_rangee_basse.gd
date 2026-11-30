@@ -121,7 +121,9 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 		var box := Rect2(16, y, w - 32, stride)
 		if i > 0 and not own and not rows[i - 1].get("id") == model.club.get("id"): D.line(card, Vector2(16, y), Vector2(w - 16, y), Charte.FILET)
 		if own: D.rect(card, box, Charte.SELECTION, 8)
-		elif rival: D.rect(card, box, Color(Charte.club_trait(_couleur_club(club)), .16), 8).name = "OfficeStandingOpponent"
+		# Ligne de l'adversaire : voile à sa couleur ; son texte garde au moins 4,5:1 sur ce voile (pas seulement sur le panneau).
+		var voile_rival := Charte.PANNEAU.lerp(Charte.club_trait(_couleur_club(club)), .16)
+		if rival: D.rect(card, box, voile_rival, 8).name = "OfficeStandingOpponent"
 		var hit := Office.standing_action(app, club)
 		card.add_child(hit)
 		D.place(hit, box)
@@ -136,7 +138,7 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 			D.rect(hit, Rect2(0, 3, 4, stride - 6), Charte.club_trait(app.accent))
 		var base := y + stride / 2.0 + 8.0
 		var ouvert := P.standings_open(club)
-		var ecrit := Charte.club_texte(app.accent) if own else Charte.club_texte(_couleur_club(club)) if rival else Charte.IVOIRE
+		var ecrit := Charte.club_texte(app.accent) if own else Charte._eclaircir(_couleur_club(club), voile_rival, 4.5) if rival else Charte.IVOIRE
 		D.text(card, rank_x, base, G.n(club.get("rank", "—")) if ouvert else "–", taille, Charte.IVOIRE, 700, 40, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_blason_couleurs(card, club, Rect2(crest_x, y + (stride - 26.0) / 2.0, 26, 26))
 		# Nom entier : le corps descend jusqu'au plancher de 12 px réels plutôt que de couper.

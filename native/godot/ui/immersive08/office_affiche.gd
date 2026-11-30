@@ -151,30 +151,44 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var couleur_ligue: Color = CouleursLigues.couleur(str(next.get("competitionId", next.get("leagueId", model.get("meta", {}).get("leagueId", "")))))
 	var encre_ligue := Charte.NUIT if Charte.contraste(Charte.NUIT, couleur_ligue) >= Charte.contraste(Charte.IVOIRE, couleur_ligue) else Charte.IVOIRE
 	var badge_w := minf(largeur_centre, _largeur(competition, 22, C.font(700)) + 84)
-	var badge := D.rect(card, Rect2(centre - badge_w / 2.0, 24 * k, badge_w, 42), couleur_ligue, 21)
+	var etape := Office.fixture_stage(model, next, match_label)
+	var journee := "JOURNÉE " + etape.substr(1) if etape.length() > 1 and etape.begins_with("J") and etape.substr(1).is_valid_int() else etape.to_upper()
+	var texte_journee := ("%s · PROCHAIN MATCH" % journee) if not journee.is_empty() else "PROCHAIN MATCH"
+	var date_iso := str(next.get("date", ""))
+	var grande := _date_affiche(date_iso)
+	if grande.is_empty(): grande = "SEMAINE %d" % [int(next.get("week", 0)) + 1]
+	# Trois lignes du haut (pastille, « JOURNÉE … », date) placées sur les vraies proportions d'Anton, plancher de 12 px
+	# compris : jamais de contact. Si l'empilement ne laisse plus une date d'au moins DATE_MIN, la pastille et la journée
+	# passent côte à côte sur une seule ligne.
+	var haut := 24 * k
+	var base_date := 222 * k
+	var t_journee := 32
+	var base_journee := maxf(haut + 42 + 48 * k, haut + 42 + ECART_LIGNES + _corps(t_journee) * ACCENTS_ANTON)
+	var x_badge := centre - badge_w / 2.0
+	var cote_a_cote := _taille_date_max(grande, _taille_anton(grande, roundi(104 * k), 56, largeur_centre), base_date, base_journee + ECART_LIGNES) < DATE_MIN
+	if cote_a_cote:
+		t_journee = _taille_anton(texte_journee, 32, 20, largeur_centre - badge_w - 16)
+		x_badge = centre - (badge_w + 16 + _largeur_anton(texte_journee, t_journee)) / 2.0
+		base_journee = haut + 21 + _corps(t_journee) * CAPITALES_ANTON / 2.0
+	var bas_lignes := maxf(haut + 42, base_journee) if cote_a_cote else base_journee
+	# Badge de compétition : couleur fixe de la ligue ; clic = calendrier.
+	var badge := D.rect(card, Rect2(x_badge, haut, badge_w, 42), couleur_ligue, 21)
 	badge.name = "OfficeFixtureCompetition"
 	var trophee := C.icon("trophy", 24, encre_ligue)
 	badge.add_child(trophee)
 	D.place(trophee, Rect2(22, 9, 24, 24))
 	D.text(badge, 54, 29, competition, 22, encre_ligue, 700, badge_w - 70)
-	_zone_simple(card, Rect2(centre - badge_w / 2.0, 24 * k + 21 - atteinte(42) / 2.0, badge_w, atteinte(42)), func(): app._navigate("Calendrier"), "OfficeCalendarAction", "Calendrier · " + competition)
-	if P.is_derby(model): D.derby_chip(card, Rect2(centre + badge_w / 2.0 + 12, 24 * k + 6, 98, 30))
+	_zone_simple(card, Rect2(x_badge, haut + 21 - atteinte(42) / 2.0, badge_w, atteinte(42)), func(): app._navigate("Calendrier"), "OfficeCalendarAction", "Calendrier · " + competition)
 	# Journée et date en très grand (Anton) : clic sur la date = la date au calendrier.
-	var etape := Office.fixture_stage(model, next, match_label)
-	var journee := "JOURNÉE " + etape.substr(1) if etape.length() > 1 and etape.begins_with("J") and etape.substr(1).is_valid_int() else etape.to_upper()
-	var caption := _anton(card, centre, 24 * k + 42 + 48 * k, ("%s · PROCHAIN MATCH" % journee) if not journee.is_empty() else "PROCHAIN MATCH", 32, Color(encre, .86), largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
+	var caption: Label
+	if cote_a_cote: caption = _anton(card, x_badge + badge_w + 16, base_journee, texte_journee, t_journee, Color(encre, .86))
+	else: caption = _anton(card, centre, base_journee, texte_journee, t_journee, Color(encre, .86), largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
 	caption.name = "OfficeFixtureCaption"
 	Office.describe_fixture(caption, match_label + " · " + location)
-	var date_iso := str(next.get("date", ""))
-	var grande := _date_affiche(date_iso)
-	if grande.is_empty(): grande = "SEMAINE %d" % [int(next.get("week", 0)) + 1]
-	var taille_date := _taille_anton(grande, roundi(104 * k), 56, largeur_centre)
-	# Carte resserrée (k < .7) : les capitales de la date restent sous la ligne de la journée.
-	taille_date = mini(taille_date, maxi(40, floori((222 * k - (72 * k + 42) - 4.0) / CAPITALES_ANTON)))
-	# Majuscule accentuée (AOÛT, DÉC.) : la date baisse jusqu'à ce que l'accent passe sous la ligne « JOURNÉE … ».
-	if RegEx.create_from_string("[ÉÈÊËÛÙÔÎÏÀÂ]").search(grande) != null:
-		while taille_date > 40 and 222 * k - Charte.TITRE_FICHE.get_ascent(maxi(C.plancher, C.px(taille_date))) / C.density < 24 * k + 42 + 48 * k + 3: taille_date -= 2
-	var date := _anton(card, centre, 222 * k, grande, taille_date, encre, largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
+	var fin_ligne := x_badge + badge_w + 16 + _largeur_anton(texte_journee, t_journee) if cote_a_cote else centre + badge_w / 2.0
+	if P.is_derby(model): D.derby_chip(card, Rect2(fin_ligne + 12, haut + 6, 98, 30))
+	var taille_date := _taille_date_max(grande, _taille_anton(grande, roundi(104 * k), 56, largeur_centre), base_date, bas_lignes + ECART_LIGNES)
+	var date := _anton(card, centre, base_date, grande, taille_date, encre, largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
 	date.name = "OfficeFixtureDate"
 	date.tooltip_text = P.fixture_date(next, true) + " · " + competition
 	_label_reading(app, card, date, Office.date_reading_target(app, next), "OfficeNextDate", date.tooltip_text)
@@ -368,8 +382,25 @@ static func _forme_h_pleine() -> float:
 ## Échelle verticale minimale du haut de la carte (journée, date, écussons) quand elle cède de la hauteur au classement ;
 ## sous .7, la date en très grand baisse d'autant pour rester sous la ligne « JOURNÉE … · PROCHAIN MATCH ».
 const K_CARTE_MIN := .62
-## Hauteur des capitales d'Anton (titre de fiche) rapportée au corps.
-const CAPITALES_ANTON := .8
+## Hauteur des capitales d'Anton (titre de fiche) rapportée au corps (1776 / 2048, rondes comprises), et des capitales
+## accentuées (É, Û : 2254 / 2048).
+const CAPITALES_ANTON := .87
+const ACCENTS_ANTON := 1.11
+## Écart minimal (unités) entre deux lignes du haut de la carte, et plus petite date avant de mettre pastille et journée
+## côte à côte.
+const ECART_LIGNES := 6.0
+const DATE_MIN := 56
+
+## Corps réel (unités) d'un texte de taille `taille`, plancher de 12 px compris.
+static func _corps(taille: int) -> float:
+	return maxi(C.plancher, C.px(taille)) / C.density
+
+## Plus grande taille (≤ `taille`) de la date posée sur `base` dont le haut (accent compris) reste sous `limite`.
+static func _taille_date_max(texte: String, taille: int, base: float, limite: float) -> int:
+	var facteur := ACCENTS_ANTON if RegEx.create_from_string("[ÉÈÊËÛÙÔÎÏÀÂ]").search(texte) != null else CAPITALES_ANTON
+	var t := taille
+	while t > 20 and base - _corps(t) * facteur < limite: t -= 1
+	return t
 
 ## Hauteur minimale (unités) de la carte qui garde l'échelle K_CARTE_MIN (même calcul que `_prochain`), pour céder de
 ## la hauteur au classement sans rien serrer de plus.
