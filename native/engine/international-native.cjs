@@ -236,12 +236,13 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       clubPlayerIds,notifyActive});
     const messages = mergeWaves(profile,groupWaves(dutyMail(profile.career,moved.state,moved.mail,clubPlayerIds),moved.state,players,clubPlayerIds));
     messages.push(...matchMail(moved.state,players,managed.nation));
-    return {...profile,career:moved.state,mail:append({...profile,mail:syncMailDates(profile,moved.state)},messages)};
+    return announceOffers({...profile,career:moved.state,mail:append({...profile,mail:syncMailDates(profile,moved.state)},messages)});
   }
 
   function validate(profile) {
     if (profile === null) return;
-    if (!profile || Object.keys(profile).length !== 3 || !profile.career || !Array.isArray(profile.mail) || profile.mail.length > limit ||
+    if (!profile || Object.keys(profile).length !== (profile.offersAnnounced === undefined ? 3 : 4) || !profile.career || !Array.isArray(profile.mail) ||
+      (profile.offersAnnounced !== undefined && !(Array.isArray(profile.offersAnnounced) && profile.offersAnnounced.length <= 40 && profile.offersAnnounced.every(key => typeof key === 'string' && key.length <= 20))) || profile.mail.length > limit ||
       !manager.validateManagerRole(profile.role, { supportedNations: teamIds, date: profile.career.date }) ||
       profile.mail.some(mail => !mail || typeof mail.id !== 'string' || !mail.id.length || mail.id.length > 240 ||
         Object.keys(mail).some(key => !mailKeys.includes(key)) ||
@@ -363,6 +364,23 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     }
     if (current && !model.live) model.meta.nationalMatchToday=true;
     if (!managedClub) { model.next=null; model.calendar=[]; }
+  }
+  // Offres de poste (30/11/2026) : un courrier par offre et par saison, mémorisé dans `offersAnnounced`
+  // (la liste des courriers est plafonnée, la mémoire non). Facultatif : ne bloque rien.
+  // Appelé à chaque avance de la carrière (jamais à la projection, qui reste en lecture seule).
+  function announceOffers(profile) {
+    const jobs = board(profile,reputation());
+    const year = Number(profile.career.date.slice(0,4)) - (Number(profile.career.date.slice(5,7)) < 7 ? 1 : 0);
+    const known = new Set(profile.offersAnnounced ?? []);
+    const fresh = jobs.filter(job => job.status === 'offre' && !known.has(year + '/' + job.nation));
+    if (!fresh.length) return profile;
+    const messages = fresh.map(job => ({id:`national-offer/${year}/${job.nation}`,kind:'international_job',date:profile.career.date,
+      title:`${job.name} te veut comme sélectionneur`,
+      body:`Poste de sélectionneur : ${job.salaryMin} à ${job.salaryMax} k€ par an, ${job.contractMin} à ${job.contractMax} ans.`,
+      action:'national_job',nation:job.nation}));
+    const next = {...profile,offersAnnounced:[...known,...fresh.map(job => year + '/' + job.nation)].filter(key => key.startsWith(year + '/')),
+      mail:append(profile,messages)};
+    return next;
   }
   // Réputation du manager (0-100) : profil de mobilité du club (manager-mobility, déjà corrigé par la presse) ;
   // 50 sans club dirigé.

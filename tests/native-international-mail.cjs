@@ -87,7 +87,7 @@ test('international mail explains the camp and records the club return exactly o
  const afterReturn = JSON.parse(JSON.stringify(reopened.read()));
  const again = bridge({ date: afterReturn.career.date, profile: afterReturn });
  assert.deepEqual(again.project().international.mail.filter(mail => mail.kind === 'international_return'), returns);
- again.advance();
+ again.advance(); again.advance();
  assert.deepEqual(again.project().international.mail.filter(mail => mail.kind === 'international_return'), returns);
 });
 
@@ -146,3 +146,29 @@ test('one call-up wave with several nations produces a single club mail listing 
  assert.equal(released[0].nation, undefined, 'plusieurs sélections : pas de pays unique');
 });
 
+
+test('a job offer reaches the mailbox once per offer and season, never for a post already held', () => {
+ const first = bridge();
+ first.advance(); const model = first.project();
+ const offers = model.international.jobs.filter(job => job.status === 'offre');
+ assert.ok(offers.length > 0);
+ const mailsOf = profile => profile.mail.filter(mail => mail.id.startsWith('national-offer/'));
+ const sent = mailsOf(first.read());
+ assert.deepEqual(sent.map(mail => mail.nation).sort(), offers.map(job => job.nation).sort());
+ for (const mail of sent) {
+  assert.equal(mail.action, 'national_job');
+  assert.equal(mail.title, `${offers.find(job => job.nation === mail.nation).name} te veut comme sélectionneur`);
+  assert.ok(!sent.some(other => other !== mail && other.id === mail.id));
+ }
+ assert.ok(!sent.some(mail => mail.nation === 'FRA'));
+ first.advance(); first.project();
+ const profile = first.read();
+ assert.equal(mailsOf(profile).length, offers.length);
+ assert.equal(first.project().international.mail.filter(mail => mail.id.startsWith('national-offer/')).length, offers.length);
+ const reloaded = bridge({ profile, date: profile.career.date });
+ reloaded.project();
+ assert.deepEqual(reloaded.read(), profile);
+ const again = bridge();
+ again.advance(); again.advance();
+ assert.deepEqual(again.read(), profile);
+});
