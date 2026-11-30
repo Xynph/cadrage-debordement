@@ -103,9 +103,9 @@ func reussie() -> Dictionary:
 		var score := [24, 18] if res == "V" else ([15, 15] if res == "N" else [16, 22])
 		rounds.append({"round":i + 1, "opponent":clubs[adversaires[i]], "home":i % 2 == 0, "score":score, "result":res, "rank":rangs[i]})
 	var xv_l := [[1,"Pilier gauche","Tomas HARGREAVE",0,24,7.1],[2,"Talonneur","Dewi PRICHARD",1,23,7.2],[3,"Pilier droit","Mosese TUILAGI-ROSS",3,22,7.0],
-		[4,"2e ligne","Gareth OKONJO",0,25,7.2],[5,"2e ligne","Fraser McKEOWN",4,24,7.1],[6,"3e ligne aile","Liam ASHCROFT",1,23,7.3],
-		[7,"3e ligne aile","Callum BRENNARD",0,22,7.2],[8,"3e ligne centre","Linden NORTH",2,26,7.2],[9,"Demi de mêlée","Ruairi DONNELLY",0,24,7.3],
-		[10,"Ouvreur","Rhys PENDLETON",2,27,7.4],[11,"Ailier","Callum REDFERN",2,25,7.1],[12,"Centre","Shaun BOWKER",2,28,7.0],
+		[4,"Deuxième ligne","Jean-Baptiste OKONJO",0,25,7.2],[5,"2e ligne","Fraser McKEOWN",4,24,7.1],[6,"3e ligne aile","Liam ASHCROFT",1,23,7.3],
+		[7,"Troisième ligne aile","Jonathan BRENNARD",0,22,7.2],[8,"3e ligne centre","Linden NORTH",2,26,7.2],[9,"Demi de mêlée","Ruairi DONNELLY",0,24,7.3],
+		[10,"Demi d’ouverture","Rhys PENDLETON",2,27,7.4],[11,"Ailier","Callum REDFERN",2,25,7.1],[12,"Centre","Shaun BOWKER",2,28,7.0],
 		[13,"Centre","Kofi MENSAH-LEE",1,21,7.1],[14,"Ailier","Josh WETHERALL",5,20,7.2],[15,"Arrière","Elliot STRANGE",3,23,7.3]]
 	var xv_j: Array = []
 	for x: Array in xv_l:
@@ -155,7 +155,7 @@ func reussie() -> Dictionary:
 ## Saison ratée : relégué, sans phases finales, sans joueur de la saison, sans XV de la saison, nom de club long.
 func ratee() -> Dictionary:
 	var r := reussie()
-	var long := club(3, "Kingsey Forge Athletic Rugby Football Club XV", "VMX", "#1f5e8c")
+	var long := club(3, "Parme Émilie Athletic Rugby Football Club XV", "VMX", "#1f5e8c")
 	r.club = long
 	r.verdict = {"code":"relegated", "word":"RELÉGUÉ", "regularRank":13}
 	r.highlight = {"label":"Plus large victoire", "opponent":r.standings[13].club, "home":true, "neutral":false, "score":[41, 10], "won":true, "venue":""}
@@ -169,7 +169,7 @@ func ratee() -> Dictionary:
 		r.rounds[i].score = [24, 18] if r.rounds[i].result == "V" else ([12, 12] if r.rounds[i].result == "N" else [13, 30])
 	r.rankBest = {"rank":7, "from":1, "to":1}
 	r.rankWorst = {"rank":14, "round":12}
-	r.winStreak = null
+	r.winStreak = {"n":2, "from":1, "to":2}
 	r.knockouts = []
 	for s: Dictionary in r.standings:
 		s.champion = false
@@ -190,7 +190,7 @@ func ratee() -> Dictionary:
 	r.xv = null
 	r.players.seasonPlayer = null
 	r.trophies = []
-	r.youth = {"launched":[r.players.list[9]], "progressions":[r.players.list[9], r.players.list[7], r.players.list[8]]}
+	r.youth = {"launched":[], "progressions":[r.players.list[9], r.players.list[7], r.players.list[8]]}
 	r.injuries = {"count":29, "weeks":97, "longest":joueur("north", "Linden NORTH", "Troisième ligne centre", 29, {"weeks":14}), "mostHit":[]}
 	r.finances = {"cashStart":450000, "cashEnd":-120000, "result":-570000, "revenue":2100000, "charges":2670000, "wages":1650000,
 		"cashHistory":[{"week":1, "cash":450000}, {"week":10, "cash":220000}, {"week":20, "cash":40000}, {"week":30, "cash":-120000}],
@@ -203,10 +203,10 @@ func ratee() -> Dictionary:
 	r.quotes = {"res":"Une saison à oublier.", "jou":"Personne dans le XV.", "rel":"Un jeune a percé.", "fin":"Les comptes plongent.", "sup":"Le stade s’est vidé.", "con":"La confiance est rompue.", "gen":"Tout est à reconstruire."}
 	return r
 
-func modele(recap: Variant) -> Dictionary:
+func modele(recap: Variant, medecin: String = "Médecin") -> Dictionary:
 	return {"meta":{"hasCareer":true, "phase":"ended", "season":2026, "canAdvanceSeason":true}, "live":null,
 		"club":{"id":3, "name":"Alder Fen XV", "color":"#71322f"}, "seasonRecap":recap,
-		"staff":{"teams":[{"id":3, "members":[{"id":"st-medecin", "name":"Dr Marlowe", "role":"medical", "roleLabel":"Médecin"},
+		"staff":{"teams":[{"id":3, "members":[{"id":"st-medecin", "name":"Dr Marlowe", "role":"medical", "roleLabel":medecin},
 			{"id":"st-recruteur", "name":"Ewan Castell", "role":"recruiter", "roleLabel":"Recruteur"}]}]}}
 
 # --- Contrôles de mise en page ---
@@ -232,7 +232,8 @@ func police_mini(vue: Control) -> Array:
 	for l: Label in labels(vue):
 		if l.text.strip_edges().is_empty(): continue
 		var t := l.get_theme_font_size("font_size")
-		if t < 13: fautes.append("%dpx : %s" % [t, l.text])
+		# 13 px à 1080p, à l’échelle de l’écran (17 px en 2560 × 1440, comme la sonde du vrai jeu).
+		if t < 13 or t * 1080.0 / maxf(1.0, float(root.size.y)) < 12.99: fautes.append("%dpx : %s" % [t, l.text])
 	return fautes
 
 ## Libellés visibles contenant un entier écrit avec « .0 » (« 40.0 », « 84.0 ») ; les décimales voulues s'écrivent avec une virgule.
@@ -248,6 +249,10 @@ func pluriels_faux(vue: Control) -> Array:
 	var fautes: Array = []
 	for l: Label in labels(vue):
 		if re.search(l.text) != null: fautes.append(l.text)
+	# Pluriel en minuscule collé à un mot en capitales (« VICTOIREs ») : jamais.
+	var casse := RegEx.create_from_string(r"[A-ZÀ-Ý]{3,}s\b")
+	for l: Label in labels(vue):
+		if casse.search(l.text) != null: fautes.append(l.text)
 	return fautes
 
 ## Sigles d'écussons recolorés plus larges que le rond (bords touchés) : jamais.
@@ -259,6 +264,52 @@ func sigles_debordent(vue: Control) -> Array:
 		var larg := Outils.largeur_sigle(l)
 		if larg > parent.size.x * 0.45: fautes.append("%s : sigle %.0f px dans un écusson de %.0f px" % [l.text, larg, parent.size.x])
 	return fautes
+
+## Textes coupés par une ellipse : jamais dans le récap (prénom court, poste abrégé, taille commune à la place).
+func ellipses(vue: Control) -> Array:
+	return labels(vue).filter(func(l: Label) -> bool: return l.text.strip_edges().ends_with("…") or l.text.ends_with("...")).map(func(l: Label) -> String: return l.text)
+
+## Nombre de matchs d'un joueur sans son périmètre (« champ. » ou « toutes compét. ») : jamais. Contextes joueur : cartes du
+## XV, joueur de la saison, lignes du mur, jeunes, progressions, contrats, listes et petite fenêtre du joueur.
+const CONTEXTES_JOUEUR := ["RecapXv_", "RecapJoueur", "RecapJeune", "RecapProgress", "RecapContrat", "RecapListe_", "RecapFenetre_Joueur", "RecapBlesse"]
+func matchs_sans_perimetre(vue: Control) -> Array:
+	var re := RegEx.create_from_string(r"(?i)(\d+\s*(m\.|matchs?)(?![a-z])|^m\.?$|^matchs?$)")
+	var fautes: Array = []
+	for l: Label in labels(vue):
+		var n: Node = l
+		var joueur := false
+		while n != null and n != vue:
+			for c: String in CONTEXTES_JOUEUR:
+				if str(n.name).begins_with(c): joueur = true
+			n = n.get_parent()
+		if not joueur or re.search(l.text.strip_edges()) == null: continue
+		var bas := l.text.to_lower()
+		if not ("champ." in bas or "toutes compét." in bas): fautes.append(l.text)
+	return fautes
+
+## Pastilles pleines (forme de bouton) qui ne se cliquent pas : jamais (règle de Léo : sans destination, apparence neutre).
+func pastilles_inertes(vue: Control) -> Array:
+	var k: float = vue.o.k
+	var fautes: Array = []
+	for pnl: Panel in vue.find_children("*", "Panel", true, false):
+		if not pnl.is_visible_in_tree(): continue
+		var st := pnl.get_theme_stylebox("panel") as StyleBoxFlat
+		if st == null or not st.draw_center or st.bg_color.a <= 0.02: continue
+		if pnl.size.y < 30.0 * k or pnl.size.x < pnl.size.y * 1.3 or st.corner_radius_top_left < pnl.size.y * 0.5 - 1.0: continue
+		var n: Node = pnl.get_parent()
+		var cliquable := false
+		while n != null and n != vue:
+			if n is BaseButton: cliquable = true
+			n = n.get_parent()
+		if not cliquable:
+			var txt := ""
+			for l: Label in labels(pnl.get_parent()):
+				if pnl.get_global_rect().grow(2).encloses(l.get_global_rect()): txt += l.text + " "
+			fautes.append(txt.strip_edges() if not txt.is_empty() else str(pnl.get_path()))
+	return fautes
+
+func idx_res_page(vue: Control) -> int:
+	return vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find("res")
 
 func aplats_dores(vue: Control) -> int:
 	var n := 0
@@ -334,7 +385,7 @@ func run() -> void:
 func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	var recap := reussie() if variante == "reussie" else ratee()
 	# Le vrai jeu transmet le model par JSON : tous les nombres y arrivent en flottants (24 devient 24.0).
-	app.model = modele(JSON.parse_string(JSON.stringify(recap)))
+	app.model = modele(JSON.parse_string(JSON.stringify(recap)), "Medico" if variante == "ratee" else "Médecin")
 	app.confirms.clear()
 	app.commands.clear()
 	await taille(app, Vector2i(2560, 1440))
@@ -369,6 +420,12 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 			check(petites.is_empty(), "%s %s écran %d : aucune police sous 13 px %s" % [variante, res, i + 1, str(petites.slice(0, 4))])
 			var pluriels := pluriels_faux(vue)
 			check(pluriels.is_empty(), "%s %s écran %d : « 1 » reste au singulier %s" % [variante, res, i + 1, str(pluriels.slice(0, 4))])
+			var elli := ellipses(vue)
+			check(elli.is_empty(), "%s %s écran %d : aucun texte coupé par « … » %s" % [variante, res, i + 1, str(elli.slice(0, 4))])
+			var sans_p := matchs_sans_perimetre(vue)
+			check(sans_p.is_empty(), "%s %s écran %d : matchs d'un joueur toujours avec leur périmètre %s" % [variante, res, i + 1, str(sans_p.slice(0, 4))])
+			var inertes := pastilles_inertes(vue)
+			check(inertes.is_empty(), "%s %s écran %d : aucune pastille pleine sans clic %s" % [variante, res, i + 1, str(inertes.slice(0, 4))])
 			var sig := sigles_debordent(vue)
 			check(sig.is_empty(), "%s %s écran %d : sigles contenus dans les écussons %s" % [variante, res, i + 1, str(sig.slice(0, 3))])
 			var suivant: Button = vue.find_child("RecapSuivant", true, false)
@@ -391,6 +448,79 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 					if t in ["HCX", "MDS", "PMT"]: vues += 1
 			check(seules.is_empty(), "%s %s : aucune étiquette de club réduite à un article %s" % [variante, res, str(seules)])
 			check(vues > 0, "%s %s : les clubs à article du XV sont nommés (abréviation)" % [variante, res])
+	# 2d. Contrôles ciblés des défauts vus sur le vrai jeu, aux deux tailles.
+	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		await taille(app, res)
+		var kk: float = res.y / 1440.0
+		# XV : une seule taille de police par texte sur les quinze cartes ; sous-titre entier (poste abrégé, jamais « … »).
+		if idx_xv >= 0:
+			vue.aller(idx_xv)
+			await settle(3)
+			var t_noms := {}
+			var t_details := {}
+			for z: Node in vue.find_children("RecapXv_*", "", true, false):
+				var nm: Node = z.find_child("RecapXvNom_*", false, false)
+				for l: Label in labels(z):
+					var sz := l.get_theme_font_size("font_size")
+					if nm != null and l.get_parent() == nm: t_noms[sz] = true
+					elif " · " in l.text: t_details[sz] = true
+			check(t_noms.size() == 1 and t_details.size() == 1, "%s %s : XV, une seule taille pour les noms %s et les sous-titres %s" % [variante, res, str(t_noms.keys()), str(t_details.keys())])
+			var carte4: Node = vue.find_child("RecapXv_4", true, false)
+			var sous4: Array = labels(carte4).map(func(l: Label) -> String: return l.text).filter(func(t: String) -> bool: return " · " in t)
+			check(not sous4.is_empty() and not str(sous4[0]).ends_with("…") and "ligne" in str(sous4[0]), "%s %s : sous-titre de la carte 4 entier %s" % [variante, res, str(sous4)])
+			# Petite fenêtre d'un de nos joueurs du XV : matchs du championnat ET toutes compétitions, chacun étiqueté.
+			await cliquer(vue.find_child("RecapXv_8", true, false))
+			var lf: Array = labels(vue.find_child("RecapFenetre_Joueur", true, false)).map(func(l: Label) -> String: return l.text)
+			check("M. CHAMP." in lf and "M. TOUTES COMPÉT." in lf and "26" in lf and "26" in lf, "%s %s : fenêtre du joueur du XV, les deux périmètres %s" % [variante, res, str(lf)])
+			await touche(KEY_ESCAPE)
+		# Écran 1 : sous-libellés séparés des grands chiffres ; accents du nom du club loin du pied du verdict.
+		vue.aller(0)
+		await settle(3)
+		for nom_col: String in ["RecapSaisonReguliere", "RecapToutesCompetitions", "RecapPointsMarques", "RecapEssais"]:
+			var col: Node = vue.find_child(nom_col, true, false)
+			if col == null: continue
+			var ls: Array = labels(col)
+			var grand: Label = null
+			var sous: Label = null
+			for l: Label in ls:
+				if grand == null or l.get_theme_font_size("font_size") > grand.get_theme_font_size("font_size"): grand = l
+			for l: Label in ls:
+				if l.global_position.y > grand.global_position.y + 4.0: sous = l
+			if grand == null or sous == null: continue
+			var base_grand := grand.global_position.y + grand.get_theme_font("font").get_ascent(grand.get_theme_font_size("font_size"))
+			var haut_sous := sous.global_position.y + sous.get_theme_font("font").get_ascent(sous.get_theme_font_size("font_size")) * 0.3
+			check(haut_sous - base_grand >= 10.0 * kk, "%s %s : %s, sous-libellé détaché du chiffre (%.1f px)" % [variante, res, nom_col, haut_sous - base_grand])
+		var lv: Label = vue.find_child("RecapVerdict", true, false)
+		var ln: Label = vue.find_child("RecapNomClub", true, false)
+		check(ln != null, variante + " : nom du club sous le verdict")
+		if ln != null:
+			var pied := lv.global_position.y + lv.get_theme_font("font").get_ascent(lv.get_theme_font_size("font_size"))
+			var t_nom := ln.get_theme_font_size("font_size")
+			# Haut des accents d'une capitale accentuée : environ 1,05 × la hauteur des capitales au-dessus de la ligne de base.
+			var accent := ln.global_position.y + ln.get_theme_font("font").get_ascent(t_nom) - t_nom * 1.05
+			check(accent - pied >= 16.0 * kk, "%s %s : accents du nom du club loin du verdict (%.1f px)" % [variante, res, accent - pied])
+		# Rôle du staff toujours en français (« Medico » des données → « Médecin »).
+		var idx_rel2: int = vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find("rel")
+		vue.aller(idx_rel2)
+		await settle(3)
+		var sig_rel: Array = labels(vue.find_child("RecapSignature_rel", true, false)).map(func(l: Label) -> String: return l.text)
+		check("Médecin" in sig_rel and not "Medico" in sig_rel, "%s %s : rôle du staff en français %s" % [variante, res, str(sig_rel)])
+		# Relève sans jeune lancé : la moitié gauche est remplie (progresseurs ou infirmerie en grand), jamais vide.
+		if recap.youth.launched.is_empty():
+			var rempli := not vue.find_children("RecapProgresseur_*", "", true, false).is_empty() or vue.find_child("RecapReleveVide", true, false) != null
+			check(rempli, "%s %s : relève sans jeune, moitié gauche remplie" % [variante, res])
+		# Série : affichée seulement à partir de 3 victoires, au-dessus de la frise (jamais sur les écussons ni les numéros).
+		vue.aller(idx_res_page(vue))
+		await settle(3)
+		var serie: Control = vue.find_child("RecapSerie", true, false)
+		var nv := int(recap.winStreak.n) if recap.winStreak is Dictionary else 0
+		check((serie != null) == (nv >= 3), "%s %s : série affichée seulement dès 3 victoires (%d)" % [variante, res, nv])
+		if serie != null:
+			var j1: Control = vue.find_child("RecapJournee_%d" % int(recap.winStreak.from), true, false)
+			var j2: Control = vue.find_child("RecapJournee_%d" % int(recap.winStreak.to), true, false)
+			var rs := serie.get_global_rect()
+			check(rs.end.y <= j1.get_global_rect().position.y, "%s %s : série au-dessus de la frise" % [variante, res])
+			check(rs.get_center().x >= j1.get_global_rect().position.x - rs.size.x and rs.get_center().x <= j2.get_global_rect().end.x + rs.size.x, "%s %s : série alignée sur ses journées" % [variante, res])
 	# 2c. Écran 1, bandeau du bas : points et essais sur la même base (toutes compétitions), dite en toutes lettres.
 	await taille(app, Vector2i(2560, 1440))
 	vue.aller(0)

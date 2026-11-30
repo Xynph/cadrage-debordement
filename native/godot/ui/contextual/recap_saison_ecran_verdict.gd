@@ -40,12 +40,16 @@ static func verdict(v: Control, p: Control) -> void:
 	var titre := o.texte(p, mot, Outils.ANTON, 330, Charte.CREME, 430, 290, 1700, HORIZONTAL_ALIGNMENT_CENTER, 26)
 	titre.name = "RecapVerdict"
 	o.ombre_texte(titre)
+	# Nom du club sous le verdict, assez bas pour que ses accents (« ÉMILIE ») ne touchent jamais le pied des lettres du verdict.
 	var nom := str(club.get("name", "")).to_upper()
 	var wn := minf(o.largeur(nom, Outils.ANTON, 92, 16), 1300.0)
-	o.ombre_texte(o.texte(p, nom, Outils.ANTON, 92, Charte.CREME, 1280 - wn * 0.5, 662, wn, HORIZONTAL_ALIGNMENT_CENTER, 16))
+	var y_nom := NOM_Y
+	var nom_l := o.texte(p, nom, Outils.ANTON, 92, Charte.CREME, 1280 - wn * 0.5, y_nom, wn, HORIZONTAL_ALIGNMENT_CENTER, 16)
+	nom_l.name = "RecapNomClub"
+	o.ombre_texte(nom_l)
 	for cote: int in [-1, 1]:
 		var cx := 1280.0 + cote * (wn * 0.5 + 76.0)
-		var z := o.zone(p, cx - 40, 672, 80, 92, func() -> void: Fenetres.club(v, club), "RecapEcussonVerdict%d" % cote)
+		var z := o.zone(p, cx - 40, y_nom + 10, 80, 92, func() -> void: Fenetres.club(v, club), "RecapEcussonVerdict%d" % cote)
 		o.ecusson(z, 4, 6, 72, club)
 	# Trophée (seulement si la saison en a gagné un).
 	var trophees := _a(r, "trophies")
@@ -71,11 +75,15 @@ static func verdict(v: Control, p: Control) -> void:
 		o.ombre_texte(o.texte(zg, str(mentions.get("gen", "")).to_upper(), Outils.ANTON, 58, Outils.couleur_lettre(g), 0, 275, 340, HORIZONTAL_ALIGNMENT_CENTER))
 	_bas_verdict(v, p)
 
+## Haut du nom du club (sous le verdict) et des sous-libellés des colonnes du bas (espace sous les grands chiffres, maquette).
+const NOM_Y := 704.0
+const SOUS_Y := 136.0
+
 static func _colonne(o: Outils, p: Control, cx: float, titre: String, valeur: String, couleur: Color, sous: String, sous_couleur: Color, action: Callable, nom: String) -> void:
-	var z := o.zone(p, cx - 130, 1140, 260, 160, action, nom)
+	var z := o.zone(p, cx - 130, 1130, 260, 186, action, nom)
 	o.texte(z, titre, Outils.BARLOW_GRAS, 22, Charte.CREME, 0, 18, 260, HORIZONTAL_ALIGNMENT_CENTER, 1)
 	o.texte(z, valeur, Outils.ANTON, 70, couleur, 0, 38, 260, HORIZONTAL_ALIGNMENT_CENTER)
-	if not sous.is_empty(): o.texte(z, sous, Outils.BARLOW_GRAS, 22, sous_couleur, 0, 118, 260, HORIZONTAL_ALIGNMENT_CENTER)
+	if not sous.is_empty(): o.texte(z, sous, Outils.BARLOW_GRAS, 22, sous_couleur, 0, SOUS_Y, 260, HORIZONTAL_ALIGNMENT_CENTER)
 
 static func _bas_verdict(v: Control, p: Control) -> void:
 	var o: Outils = v.o
@@ -89,12 +97,12 @@ static func _bas_verdict(v: Control, p: Control) -> void:
 		func() -> void: Fenetres.chiffres(v, "SaisonReguliere", "SAISON RÉGULIÈRE", [[rang_txt, "Rang", Charte.CREME],
 			["%d-%d-%d" % [Outils.ent(rec.get("won", 0)), Outils.ent(rec.get("drawn", 0)), Outils.ent(rec.get("lost", 0))], "V-N-D", Charte.CREME],
 			[str(rec.get("points", 0)), "Points", Charte.CREME], [str(rec.get("bonus", 0)), "Bonus", Charte.CONFIANCE]]), "RecapSaisonReguliere")
-	var zb := o.zone(p, 611, 1140, 260, 160, func() -> void: Fenetres.chiffres(v, "Toutes", "TOUTES COMPÉTITIONS", [[str(t.won), "Victoires", Charte.GAIN],
+	var zb := o.zone(p, 611, 1130, 260, 186, func() -> void: Fenetres.chiffres(v, "Toutes", "TOUTES COMPÉTITIONS", [[str(t.won), "Victoires", Charte.GAIN],
 		[str(t.drawn), "Nuls", Charte.GRIS_VERT], [str(t.lost), "Défaites", Charte.PERTE], [str(t.played), "Matchs", Charte.CREME]]), "RecapToutesCompetitions")
 	o.texte(zb, "TOUTES COMPÉT.", Outils.BARLOW_GRAS, 22, Charte.CREME, 0, 18, 260, HORIZONTAL_ALIGNMENT_CENTER, 1)
 	var wb := o.largeur("%d-%d-%d" % [t.won, t.drawn, t.lost], Outils.ANTON, 70) + 8.0
 	bilan(o, zb, 130 - wb * 0.5, 38, t.won, t.drawn, t.lost, Outils.ANTON, 70)
-	o.texte(zb, Outils.accord(t.played, "match"), Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 0, 118, 260, HORIZONTAL_ALIGNMENT_CENTER)
+	o.texte(zb, Outils.accord(t.played, "match"), Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 0, SOUS_Y, 260, HORIZONTAL_ALIGNMENT_CENTER)
 	o.aplat(p, 888, 1140, 2, 150, Charte.FILET)
 	o.aplat(p, 1676, 1140, 2, 150, Charte.FILET)
 	var h := _d(r, "highlight")

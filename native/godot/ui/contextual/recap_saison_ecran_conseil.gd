@@ -34,6 +34,7 @@ static func conseil(v: Control, p: Control) -> void:
 		o.aplat(z, 10 + 1180 * clampf(a / 100.0, 0.0, 1.0) - 1, 414, 3, 44, Charte.CREME)
 		o.texte(z, "0", Outils.BARLOW, 22, Charte.CREME, 6, 460)
 		o.texte(z, "100", Outils.BARLOW, 22, Charte.CREME, 1130, 460, 64, HORIZONTAL_ALIGNMENT_RIGHT)
+	if not b.has("trustEnd"): _gauche_sans_confiance(v, p, b)
 	var d := _droite(v, p, "con", "LE CONSEIL")
 	var y := 262.0
 	var objectifs := _a(b, "objectives")
@@ -44,7 +45,7 @@ static func conseil(v: Control, p: Control) -> void:
 			var total_ob := Outils.ent(b.get("total", 0))
 			var ton := Charte.GAIN if tenus >= total_ob else (Charte.PERTE if tenus == 0 else Charte.ATTRIBUT_55)
 			var icone_ob := "check" if tenus >= total_ob else ("fermer" if tenus == 0 else "alerte")
-			o.pilule(d, 1108, y + 4, "%d / %d atteint%s" % [tenus, total_ob, "s" if tenus > 1 else ""], Color(ton, 0.16), ton, 22, icone_ob, 44, true)
+			o.etiquette(d, 1108, y + 4, "%d / %d atteint%s" % [tenus, total_ob, "s" if tenus > 1 else ""], ton, 22, icone_ob, 44, true)
 		var n := maxi(2, _a(r, "standings").size())
 		var hl := clampf(330.0 / objectifs.size(), 62.0, 80.0)
 		y += 56.0
@@ -54,6 +55,16 @@ static func conseil(v: Control, p: Control) -> void:
 		y += 16.0
 	y = _supporters(v, d, y)
 	_contrats(v, d, y)
+
+## Sans confiance chiffrée : les objectifs tenus en grand sur la photo (jamais une moitié vide).
+static func _gauche_sans_confiance(v: Control, p: Control, b: Dictionary) -> void:
+	var o: Outils = v.o
+	var tenus := Outils.ent(b.get("met", 0))
+	var total_ob := Outils.ent(b.get("total", 0))
+	var z := o.zone(p, 56, 690, 1240, 500, func() -> void: Fenetres.note(v, "con"), "RecapConfiance")
+	o.ombre_texte(o.texte(z, "OBJECTIFS DU CONSEIL", Outils.BARLOW, 28, Charte.CREME, 20, 14, 0, HORIZONTAL_ALIGNMENT_LEFT, 1))
+	var txt := "%d / %d" % [tenus, total_ob] if total_ob > 0 else "—"
+	o.ombre_texte(o.texte(z, txt, Outils.ANTON, 330, Charte.GAIN if total_ob > 0 and tenus >= total_ob else (Charte.PERTE if tenus == 0 else Charte.ATTRIBUT_55), 14, -12))
 
 static func _ligne_objectif(v: Control, d: Control, ob: Dictionary, y: float, hl: float, n: int) -> void:
 	var o: Outils = v.o
@@ -129,16 +140,20 @@ static func _supporters(v: Control, d: Control, y: float) -> float:
 static func _contrats(v: Control, d: Control, y: float) -> void:
 	var o: Outils = v.o
 	var contrats := _a(v.recap, "contracts")
-	if contrats.is_empty() or y + 120.0 > 1220.0: return
+	if y + 120.0 > 1220.0: return
+	if contrats.is_empty():
+		_titre_section(o, d, y, "CONTRATS QUI EXPIRENT")
+		Fenetres.tuile(o, d, 44, y + 56, 1064, minf(150.0, 1220.0 - y - 56.0), "0", "Contrat à renouveler", Charte.GAIN, 70.0)
+		return
 	_titre_section(o, d, y, "CONTRATS QUI EXPIRENT")
 	var zt := o.zone(d, 700, y, 408, 52, func() -> void: Fenetres.liste_joueurs(v, "Contrats", "CONTRATS QUI EXPIRENT", contrats, Charte.MORAL), "RecapContratsListe", 999)
 	var mot_nb := "%d joueur%s" % [contrats.size(), "s" if contrats.size() > 1 else ""]
 	o.pilule(zt, 408, 4, mot_nb, Charte.PANNEAU_3, Charte.CREME, 22, "gens", 44, true)
 	y += 56.0
-	var visibles := int((1220.0 - y) / 54.0)
+	var visibles := int((1220.0 - y) / 66.0)
 	var cache := maxi(0, contrats.size() - visibles)
 	if cache > 0: visibles -= 1
-	var hl := clampf((1220.0 - y) / (visibles + (1 if cache > 0 else 0)), 54.0, 80.0)
+	var hl := clampf((1220.0 - y) / (visibles + (1 if cache > 0 else 0)), 66.0, 80.0)
 	var n_ligne := 0
 	for j: Variant in contrats:
 		if not j is Dictionary: continue
@@ -155,11 +170,11 @@ static func _contrats(v: Control, d: Control, y: float) -> void:
 		var z := o.zone(d, 44, y, 1064, hl, func() -> void: Fenetres.joueur(v, jj), "RecapContrat_" + str(jj.get("id", "")), 6)
 		o.filet(z, 0, hl - 1, 1064)
 		o.portrait(z, 0, (hl - minf(62.0, hl - 10)) * 0.5, minf(62.0, hl - 10), jj)
-		var zn := o.zone(z, 70, 2, 460, hl * 0.5, func() -> void: v.nom_joueur(jj), "RecapContratNom_" + str(jj.get("id", "")), 6)
-		o.texte(zn, str(jj.get("name", "")), Outils.BARLOW, minf(25.0, hl * 0.34), Charte.CREME, 4, hl * 0.5 - o.hauteur(Outils.BARLOW, minf(25.0, hl * 0.34)) - 2, 450)
-		o.texte(z, _poste_age(jj), Outils.DM, minf(20.0, hl * 0.27), Charte.GRIS_VERT, 74, hl * 0.5 + 2, 450)
+		var zn := o.zone(z, 70, 2, 430, hl * 0.5, func() -> void: v.nom_joueur(jj), "RecapContratNom_" + str(jj.get("id", "")), 6)
+		o.texte(zn, str(jj.get("name", "")), Outils.BARLOW, minf(25.0, hl * 0.34), Charte.CREME, 4, hl * 0.5 - o.hauteur(Outils.BARLOW, minf(25.0, hl * 0.34)) - 2, 420)
+		o.texte(z, _poste_age(jj), Outils.DM, minf(20.0, hl * 0.27), Charte.GRIS_VERT, 74, hl * 0.5 + 2, 420)
 		var wp := o.largeur("Fin de contrat", Outils.DM, 21) + 32.0 + 21.0 * 1.35
 		o.pilule(z, 1064, hl * 0.5 - 18, "Fin de contrat", Color(Charte.MORAL, 0.18), Charte.MORAL, 21, "contrat", 36, true)
-		o.texte(z, Outils.accord(jj.get("matchs", 0), "match"), Outils.BARLOW, 24, Charte.CREME, 1064 - wp - 160, hl * 0.5 - o.hauteur(Outils.BARLOW, 24) * 0.5, 140, HORIZONTAL_ALIGNMENT_RIGHT)
-		o.note_match(z, 1064 - wp - 240, hl * 0.5 - 17, jj.get("moyenne"), 56, 34, 22)
+		o.texte(z, Outils.matchs(jj.get("matchs", 0), "tout", true), Outils.BARLOW, 24, Charte.CREME, 1064 - wp - 262, hl * 0.5 - o.hauteur(Outils.BARLOW, 24) * 0.5, 246, HORIZONTAL_ALIGNMENT_RIGHT)
+		o.note_match(z, 1064 - wp - 334, hl * 0.5 - 17, jj.get("moyenne"), 56, 34, 22)
 		y += hl

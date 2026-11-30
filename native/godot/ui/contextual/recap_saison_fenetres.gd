@@ -78,7 +78,8 @@ static func joueur(v: Control, j: Dictionary) -> void:
 	if j.is_empty(): return
 	var o: Outils = v.o
 	var liste: Array = []
-	if Outils.a(j, "matchs"): liste.append([str(Outils.ent(j.matchs)), "Matchs", Charte.CREME])
+	# Matchs toujours avec leur périmètre, les deux quand les deux sont connus (championnat, toutes compétitions).
+	for m: Array in Outils.matchs_connus(j): liste.append([str(m[0]), Outils.legende_matchs(str(m[1])), Charte.CREME])
 	if Outils.a(j, "moyenne") or Outils.a(j, "noteMatch"):
 		var n := Outils.nb(j.get("moyenne", j.get("noteMatch")))
 		liste.append([Outils.virgule(n), "Moyenne", Charte.couleur_note(n)])
@@ -115,13 +116,14 @@ static func liste_joueurs(v: Control, nom: String, titre: String, joueurs: Array
 	var colonnes := maxi(1, ceili(n / 10.0))
 	var lignes := ceili(float(n) / colonnes)
 	var lh := 96.0
-	var cw := 800.0
+	var deux := joueurs.any(func(j: Variant) -> bool: return j is Dictionary and Outils.matchs_connus(j).size() > 1)
+	var cw := 940.0 if deux else 800.0
 	var li := cw - 20.0
 	var w := 100.0 + colonnes * cw
 	var h := 190.0 + lignes * lh
 	var construire := func(c: Control) -> void:
 		o.texte(c, titre, Outils.ANTON, 46, Charte.CREME, 50, 40, w - 340)
-		o.pilule(c, w - 90, 52, "%d" % n, Color(teinte, 0.18), teinte, 24, "gens", 44, true, Outils.BARLOW)
+		o.etiquette(c, w - 90, 52, "%d" % n, teinte, 24, "gens", 44, true, Outils.BARLOW)
 		for i in n:
 			var j: Variant = joueurs[i]
 			if not j is Dictionary: continue
@@ -131,19 +133,21 @@ static func liste_joueurs(v: Control, nom: String, titre: String, joueurs: Array
 			var z := o.zone(c, x, y, li, lh - 6.0, func() -> void: joueur(v, jj), "RecapListe_" + str(jj.get("id", "")), 8)
 			o.aplat(z, 0, 0, li, lh - 6.0, Charte.PANNEAU_2, 8, true)
 			o.portrait(z, 10, 9, 66, jj)
-			o.texte(z, str(jj.get("name", "")), Outils.BARLOW, 26, Charte.CREME, 92, 12, li - 400)
+			o.texte(z, str(jj.get("name", "")), Outils.BARLOW, 26, Charte.CREME, 92, 12, (li - 560) if deux else (li - 430))
 			var detail: Array = []
 			if not str(jj.get("pos", "")).is_empty(): detail.append(str(jj.pos))
 			if Outils.a(jj, "age"): detail.append("%d ans" % Outils.ent(jj.age))
-			o.texte(z, " · ".join(detail), Outils.DM, 21, Charte.GRIS_VERT, 92, 50, li - 400)
+			o.texte(z, " · ".join(detail), Outils.DM, 21, Charte.GRIS_VERT, 92, 50, (li - 560) if deux else (li - 430))
 			if jj.has("ratingStart") and jj.has("rating") and not jj.has("matchs"):
 				# Progression (pas de matchs ici) : note de début → note de fin et variation.
 				var dl := Outils.ent(jj.rating) - Outils.ent(jj.ratingStart)
 				var tc := Charte.GAIN if dl >= 0 else Charte.PERTE
-				o.texte(z, "%d → %d" % [Outils.ent(jj.ratingStart), Outils.ent(jj.rating)], Outils.BARLOW, 26, Charte.CREME, li - 390, 28, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+				o.texte(z, "%d → %d" % [Outils.ent(jj.ratingStart), Outils.ent(jj.rating)], Outils.BARLOW, 26, Charte.CREME, li - 330, 28, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 				o.pilule(z, li - 110, 22, Outils.signe(dl) if dl != 0 else "=", Color(tc, 0.2), tc, 22, "", 40, true, Outils.BARLOW)
 			else:
-				o.texte(z, Outils.accord(Outils.ent(jj.get("matchs", 0)), "match"), Outils.BARLOW, 24, Charte.CREME, li - 290, 28, 160, HORIZONTAL_ALIGNMENT_RIGHT)
+				var mc := Outils.matchs_connus(jj)
+				var m_txt := " · ".join(mc.map(func(m: Array) -> String: return Outils.matchs(m[0], str(m[1]), true))) if not mc.is_empty() else Outils.matchs(0, "tout", true)
+				o.texte(z, m_txt, Outils.BARLOW, 22, Charte.CREME, (li - 460) if deux else (li - 330), 30, (340.0 if deux else 210.0), HORIZONTAL_ALIGNMENT_RIGHT)
 				o.note_match(z, li - 110, 20, jj.get("moyenne"), 90, 42, 26)
 	v.ouvrir_fenetre(nom, w, h, construire)
 
@@ -198,5 +202,51 @@ static func match(v: Control, m: Dictionary) -> void:
 		bas.append("Neutre" if bool(m.get("neutral", false)) else ("Domicile" if dom else "Extérieur"))
 		if m.has("rank"): bas.append(Outils.rang(m.rank) + " après la journée")
 		o.texte(c, " · ".join(bas), Outils.BARLOW, 30, Charte.CREME, 60, 340, 980, HORIZONTAL_ALIGNMENT_CENTER)
-		o.pilule(c, 550 - (o.largeur(res, Outils.BARLOW, 26) + 40.0) * 0.5, 410, res, Outils.voile(teinte, 0.2), teinte, 26, "", 50, false, Outils.BARLOW)
+		var mot_res: String = {"V":"Victoire", "N":"Nul", "D":"Défaite"}.get(res, res)
+		o.etiquette(c, 550 - (o.largeur(mot_res, Outils.BARLOW, 26) + 40.0) * 0.5, 410, mot_res, teinte, 26, "", 50, false, Outils.BARLOW)
 	v.ouvrir_fenetre("Match", 1100, 520, construire)
+
+## Phases finales : les affiches (écussons, score, lieu), une carte par match, et le bilan.
+static func phases(v: Control) -> void:
+	var o: Outils = v.o
+	var ko: Array = v.recap.get("knockouts", []) if v.recap.get("knockouts") is Array else []
+	if ko.is_empty(): return
+	var nous: Dictionary = v.recap.get("club", {}) if v.recap.get("club") is Dictionary else {}
+	var n := ko.size()
+	var cw := 330.0
+	var w := maxf(900.0, 100.0 + n * cw + (n - 1) * 20.0)
+	var construire := func(c: Control) -> void:
+		o.texte(c, "PHASES FINALES", Outils.ANTON, 46, Charte.CREME, 50, 40, w - 140)
+		var x := (w - (n * cw + (n - 1) * 20.0)) * 0.5
+		for k: Variant in ko:
+			if not k is Dictionary: continue
+			var m: Dictionary = k
+			var s: Array = m.get("score", [0, 0])
+			var teinte := Outils.LETTRE_A if bool(m.get("won", false)) else (Charte.CREME if int(s[0]) == int(s[1]) else Charte.PERTE)
+			var z := o.zone(c, x, 140, cw, 300, func() -> void: load("res://ui/contextual/recap_saison_fenetres.gd").match(v, m), "RecapAffiche_" + str(m.get("phase", "")))
+			o.aplat(z, 0, 0, cw, 300, Charte.PANNEAU_2, 12, true)
+			o.texte(z, str(m.get("label", "")).to_upper(), Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 10, 18, cw - 20, HORIZONTAL_ALIGNMENT_CENTER, 1)
+			o.ecusson(z, cw * 0.5 - 100, 60, 70, nous)
+			o.texte(z, "VS", Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, cw * 0.5 - 30, 82, 60, HORIZONTAL_ALIGNMENT_CENTER)
+			o.ecusson(z, cw * 0.5 + 30, 60, 70, m.get("opponent", {}) if m.get("opponent") is Dictionary else {})
+			o.texte(z, "%d - %d" % [int(s[0]), int(s[1])], Outils.ANTON, 70, teinte, 10, 140, cw - 20, HORIZONTAL_ALIGNMENT_CENTER)
+			var lieu := "Neutre" if bool(m.get("neutral", false)) else ("Domicile" if bool(m.get("home", false)) else "Extérieur")
+			o.texte(z, lieu, Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 10, 250, cw - 20, HORIZONTAL_ALIGNMENT_CENTER)
+			x += cw + 20.0
+	v.ouvrir_fenetre("Phases", w, 500, construire)
+
+## Quelques journées (meilleure place, série) : une carte par match (journée, score, lieu), un clic ouvre le match.
+static func journees(v: Control, titre: String, tours: Array) -> void:
+	var o: Outils = v.o
+	var liste: Array = tours.filter(func(t: Variant) -> bool: return t is Dictionary)
+	if liste.is_empty(): return
+	var n := mini(liste.size(), 12)
+	var w := maxf(800.0, 120.0 + n * 166.0)
+	var construire := func(c: Control) -> void:
+		o.texte(c, titre, Outils.ANTON, 46, Charte.CREME, 50, 40, w - 140)
+		var x := (w - (n * 166.0 - 16.0)) * 0.5
+		for t: Dictionary in liste.slice(0, n):
+			var z := o.zone(c, x, 140, 150, 120, func() -> void: load("res://ui/contextual/recap_saison_fenetres.gd").match(v, t), "RecapJourneeCarte_%d" % Outils.ent(t.get("round", 0)), 12)
+			_mini_match(o, z, 0, 0, t)
+			x += 166.0
+	v.ouvrir_fenetre("Journees", w, 320, construire)

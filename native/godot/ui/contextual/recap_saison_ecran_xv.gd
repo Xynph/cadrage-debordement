@@ -15,7 +15,7 @@ static func xv(v: Control, p: Control) -> void:
 	o.ombre_texte(o.texte(p, "XV DE LA", Outils.ANTON, 140, Charte.CREME, 72, 110))
 	o.ombre_texte(o.texte(p, "SAISON", Outils.ANTON, 140, Charte.CREME, 72, 242))
 	var ligue := _d(r, "league")
-	if not ligue.is_empty(): o.pilule(p, 70, 426, str(ligue.get("name", "")), Outils.sur_photo(Charte.CONFIANCE), Charte.CONFIANCE, 23, "trophee", 44, false, Outils.BARLOW_GRAS)
+	if not ligue.is_empty(): o.etiquette(p, 56, 426, str(ligue.get("name", "")), Charte.CONFIANCE, 23, "trophee", 44, false, Outils.BARLOW_GRAS)
 	# Répartition par club.
 	var par_club := {}
 	var clubs := {}
@@ -55,10 +55,24 @@ static func xv(v: Control, p: Control) -> void:
 	p.add_child(trace)
 	for ly: float in [605.0, 765.0, 1115.0]:
 		trace.tirets.append([Vector2(o.pf(812), o.pf(ly)), Vector2(o.pf(2468), o.pf(ly)), Color(0.949, 0.925, 0.863, 0.2), maxf(1.0, o.pf(2)), o.pf(14)])
+	# Une seule taille par texte pour les quinze cartes (jamais une carte en police réduite), sous-titres abrégés pour tenir.
+	var cartes: Array = []
 	for j: Variant in joueurs:
-		if j is Dictionary and PLACES.has(Outils.ent(j.get("numero", 0))): _carte_xv(v, p, j, PLACES[int(j.numero)], trait_club)
+		if j is Dictionary and PLACES.has(Outils.ent(j.get("numero", 0))): cartes.append(j)
+	var noms: Array = cartes.map(func(j: Dictionary) -> String: return Outils.nom_famille(str(j.get("name", ""))))
+	var tailles := {"nom":o.taille_commune(noms, Outils.BARLOW, 28, NOM_W), "detail":TAILLE_DETAIL}
+	for j: Dictionary in cartes: _carte_xv(v, p, j, PLACES[int(j.numero)], trait_club, tailles)
 
-static func _carte_xv(v: Control, p: Control, j: Dictionary, place: Array, trait_club: Color) -> void:
+const NOM_W := 164.0
+const DETAIL_W := 216.0
+const TAILLE_DETAIL := 20.0
+
+## Sous-titre « prénom · poste » entier : poste abrégé (table des postes), puis prénom en initiales, puis poste seul.
+static func sous_titre(o: Outils, j: Dictionary) -> String:
+	var formes := Outils.formes_prenom_poste(Outils.prenom(str(j.get("name", ""))), str(j.get("poste", j.get("pos", ""))))
+	return o.premier_qui_tient(formes, Outils.DM, TAILLE_DETAIL, DETAIL_W)
+
+static func _carte_xv(v: Control, p: Control, j: Dictionary, place: Array, trait_club: Color, tailles: Dictionary = {}) -> void:
 	var o: Outils = v.o
 	var x := float(place[0])
 	var y := float(place[1])
@@ -72,11 +86,9 @@ static func _carte_xv(v: Control, p: Control, j: Dictionary, place: Array, trait
 	o.rond(z, 147, 31, 38, Charte.CREME)
 	o.texte(z, str(j.get("numero", "")), Outils.ANTON, 22, Charte.ENCRE, 128, 31 - o.hauteur(Outils.ANTON, 22) * 0.5, 38, HORIZONTAL_ALIGNMENT_CENTER)
 	var zn := o.zone(z, 172, 10, 172, 42, func() -> void: v.nom_joueur(j), "RecapXvNom_%d" % Outils.ent(j.get("numero", 0)), 6)
-	o.texte(zn, Outils.nom_famille(str(j.get("name", ""))), Outils.BARLOW, 28, Charte.CREME, 4, 4, 164)
-	var detail := Outils.prenom(str(j.get("name", "")))
-	var poste := str(j.get("poste", j.get("pos", "")))
-	if not poste.is_empty(): detail = (detail + " · " + poste) if not detail.is_empty() else poste
-	o.texte(z, detail, Outils.DM, 20, Charte.GRIS_VERT, 128, 54, 216)
+	var tn: float = tailles.get("nom", 28.0)
+	o.texte(zn, Outils.nom_famille(str(j.get("name", ""))), Outils.BARLOW, tn, Charte.CREME, 4, 4 + (28.0 - tn) * 0.5, NOM_W)
+	o.texte(z, sous_titre(o, j), Outils.DM, TAILLE_DETAIL, Charte.GRIS_VERT, 128, 54, DETAIL_W)
 	var c := _d(j, "club")
 	o.ecusson(z, 128, 84, 24, c)
 	o.texte(z, _etiquette_club(c), Outils.BARLOW, 22, Charte.CREME, 160, 82, 184)
@@ -85,7 +97,7 @@ static func _carte_xv(v: Control, p: Control, j: Dictionary, place: Array, trait
 
 ## Matchs du XV de la saison : ceux du championnat seulement (la liste des joueurs compte toutes les compétitions).
 static func _matchs_champ(j: Dictionary) -> String:
-	return "%d m. champ." % Outils.ent(j.get("matchs", 0))
+	return Outils.matchs(j.get("matchsChamp", j.get("matchs", 0)), "champ", true)
 
 ## Étiquette d'un club sur une carte : son abréviation (jamais un premier mot, « Le », « La »), sinon le nom entier.
 static func _etiquette_club(c: Dictionary) -> String:

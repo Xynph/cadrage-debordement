@@ -22,7 +22,7 @@ static func joueurs(v: Control, p: Control) -> void:
 		o.portrait(zp, 8, 8, 474, sp, anneau, 6)
 		var y := 250.0
 		if distingue:
-			o.pilule(p, 600, y, "Joueur de la saison", Outils.sur_photo(Charte.CONFIANCE), Charte.CONFIANCE, 22, "etoile", 42)
+			o.etiquette(p, 586, y, "Joueur de la saison", Charte.CONFIANCE, 22, "etoile", 42)
 		var zn := o.zone(p, 594, 300, 790, 260, func() -> void: v.nom_joueur(sp), "RecapJoueurSaisonNom")
 		var prenom := Outils.prenom(str(sp.get("name", ""))).to_upper()
 		if not prenom.is_empty(): o.ombre_texte(o.texte(zn, prenom, Outils.ANTON, 90, Charte.CREME, 6, 0, 770))
@@ -30,7 +30,8 @@ static func joueurs(v: Control, p: Control) -> void:
 		o.ombre_texte(o.texte(p, _poste_age(sp), Outils.BARLOW_GRAS, 30, Charte.CREME, 600, 574, 760))
 		var x := 600.0
 		if xv.has(str(sp.get("id", ""))):
-			x += o.pilule(p, x, 622, "XV de la saison", Outils.sur_photo(Charte.CONFIANCE), Charte.CONFIANCE, 22, "trophee", 42) + 14.0
+			var zx := o.zone(p, x, 622, o.largeur("XV de la saison", Outils.DM, 22) + 22.0 * 1.35 + 34.0, 42, func() -> void: Fenetres.liste_joueurs(v, "XvClub", "NOS JOUEURS DU XV", _nos_xv(v), Charte.CONFIANCE), "RecapJoueurSaisonXv", 999)
+			x += o.pilule(zx, 0, 0, "XV de la saison", Outils.sur_photo(Charte.CONFIANCE), Charte.CONFIANCE, 22, "trophee", 42) + 14.0
 		if sp.has("ratingStart") and sp.has("rating"):
 			o.note_cent(p, x, 623, sp.ratingStart, 56, 40, 24)
 			o.icone(p, "droite", x + 66, 629, 28, Charte.CREME)
@@ -38,11 +39,11 @@ static func joueurs(v: Control, p: Control) -> void:
 			var dlt := int(sp.rating) - int(sp.ratingStart)
 			o.texte(p, ("▲ " if dlt >= 0 else "▼ ") + Outils.signe(dlt), Outils.BARLOW, 26, Charte.GAIN if dlt >= 0 else Charte.PERTE, x + 172, 626)
 		var moy := Outils.nb(sp.get("moyenne", 0.0))
-		var zm := o.zone(p, 70, 700, 560, 340, func() -> void: Fenetres.joueur(v, sp), "RecapJoueurSaisonMoyenne")
+		var zm := o.zone(p, 70, 700, 1300, 340, func() -> void: Fenetres.joueur(v, sp), "RecapJoueurSaisonMoyenne")
 		var wm := o.largeur(Outils.virgule(moy), Outils.ANTON, 330)
 		o.ombre_texte(o.texte(zm, Outils.virgule(moy), Outils.ANTON, 330, Charte.couleur_note(moy), 10, -40))
 		o.ombre_texte(o.texte(zm, "MOYENNE", Outils.BARLOW, 28, Charte.CREME, 30 + wm, 200, 0, HORIZONTAL_ALIGNMENT_LEFT, 1))
-		o.ombre_texte(o.texte(zm, Outils.accord(sp.get("matchs", 0), "match"), Outils.BARLOW_GRAS, 28, Charte.CREME, 30 + wm, 240))
+		o.ombre_texte(o.texte(zm, Outils.matchs(sp.get("matchs", 0), "tout"), Outils.BARLOW_GRAS, 28, Charte.CREME, 30 + wm, 240, 1300 - 34 - wm))
 		var tuiles: Array = []
 		if sp.has("points"): tuiles.append([str(sp.points), "POINTS", Charte.ATTRIBUT_55])
 		if sp.has("essais"): tuiles.append([str(sp.essais), "ESSAIS", Charte.REPOS])
@@ -58,20 +59,39 @@ static func joueurs(v: Control, p: Control) -> void:
 				if i > 0: o.aplat(p, 70 + i * tw, 1145, 2, 100, Charte.FILET)
 	var d := _droite(v, p, "jou", "JOUEURS")
 	_titre_section(o, d, 262, "MUR DES JOUEURS")
+	# Pastilles cliquables : jeunes lancés (portraits), nos joueurs du XV de la saison.
 	var px := 1108.0
-	var lances := _a(_d(r, "youth"), "launched").size()
-	if lances > 0: px -= o.pilule(d, px, 266, "%d jeune%s" % [lances, "s" if lances > 1 else ""], Color(Charte.REPOS, 0.18), Charte.REPOS, 22, "toque", 44, true) + 12.0
+	var jeunes := _a(_d(r, "youth"), "launched")
+	var lances := jeunes.size()
+	if lances > 0:
+		var mot := "%d jeune%s" % [lances, "s" if lances > 1 else ""]
+		var wj := o.largeur(mot, Outils.DM, 22) + 44.0 * 0.8 + 22.0 * 1.35
+		var zj := o.zone(d, px - wj, 266, wj, 44, func() -> void: Fenetres.liste_joueurs(v, "Jeunes", "JEUNES LANCÉS", jeunes, Charte.REPOS), "RecapJeunesLances", 999)
+		o.pilule(zj, wj, 0, mot, Color(Charte.REPOS, 0.18), Charte.REPOS, 22, "toque", 44, true)
+		px -= wj + 12.0
 	var dans_xv := int(_d(r, "xv").get("mine", 0)) if r.get("xv") is Dictionary else 0
-	if dans_xv > 0: o.pilule(d, px, 266, "%d dans le XV" % dans_xv, Color(Charte.CONFIANCE, 0.2), Charte.CONFIANCE, 22, "trophee", 44, true)
+	if dans_xv > 0:
+		var mot_xv := "%d dans le XV" % dans_xv
+		var wx := o.largeur(mot_xv, Outils.DM, 22) + 44.0 * 0.8 + 22.0 * 1.35
+		var zx2 := o.zone(d, px - wx, 266, wx, 44, func() -> void: Fenetres.liste_joueurs(v, "XvClub", "NOS JOUEURS DU XV", _nos_xv(v), Charte.CONFIANCE), "RecapDansLeXv", 999)
+		o.pilule(zx2, wx, 0, mot_xv, Color(Charte.CONFIANCE, 0.2), Charte.CONFIANCE, 22, "trophee", 44, true)
+	# Les chiffres du mur comptent toutes les compétitions : périmètre écrit au-dessus des colonnes.
+	var perimetre := o.texte(d, Outils.PERIMETRES.tout.to_upper(), Outils.BARLOW_GRAS, 19, Charte.CREME, 606, 318, 414, HORIZONTAL_ALIGNMENT_CENTER, 1)
+	perimetre.name = "RecapMurPerimetre"
+	o.aplat(d, 610, 345, 406, 2, Charte.FILET)
 	var cols := [["M", 636], ["MOY.", 706], ["ESS.", 782], ["PTS", 852], ["HDM", 920], ["PROG.", 990]]
-	for c: Array in cols: o.texte(d, str(c[0]), Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, float(c[1]) - 30, 322, 60, HORIZONTAL_ALIGNMENT_CENTER, 1)
-	o.texte(d, "JOUEUR", Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, 130, 322, 0, HORIZONTAL_ALIGNMENT_LEFT, 1)
-	var hl := clampf(860.0 / maxf(1.0, liste.size()), 56.0, 84.0)
-	var y := 352.0
+	for c: Array in cols: o.texte(d, str(c[0]), Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, float(c[1]) - 30, 350, 60, HORIZONTAL_ALIGNMENT_CENTER, 1)
+	o.texte(d, "JOUEUR", Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, 130, 350, 0, HORIZONTAL_ALIGNMENT_LEFT, 1)
+	var hl := clampf(840.0 / maxf(1.0, liste.size()), 56.0, 84.0)
+	var y := 382.0
 	for j: Variant in liste:
 		if not j is Dictionary or y + hl > 1226.0: continue
 		_ligne_joueur(v, d, j, y, hl, str(j.get("id", "")) == str(sp.get("id", "")), xv.has(str(j.get("id", ""))))
 		y += hl
+
+## Nos joueurs du XV de la saison (matchs du championnat et, connus, de toutes les compétitions).
+static func _nos_xv(v: Control) -> Array:
+	return v.xv_joueurs().filter(func(j: Variant) -> bool: return j is Dictionary and bool(j.get("mine", false)))
 
 static func _ligne_joueur(v: Control, d: Control, j: Dictionary, y: float, hl: float, choisi: bool, dans_xv: bool) -> void:
 	var o: Outils = v.o

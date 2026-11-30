@@ -247,6 +247,93 @@ static func accord(n: Variant, mot: String) -> String:
 	var k := absi(int(n))
 	return "%d %s%s" % [int(n), mot, "s" if k > 1 else ""]
 
+## Nombre de matchs d'un joueur, toujours avec son périmètre (règle unique du récap) : « champ » (championnat, XV de la
+## saison) ou « tout » (toutes compétitions, feuilles de match). Long : « 35 matchs · toutes compét. » ; court : « 26 m. champ. ».
+const PERIMETRES := {"champ":"champ.", "tout":"toutes compét."}
+static func matchs(n: Variant, perimetre: String, court: bool = false) -> String:
+	var p: String = PERIMETRES.get(perimetre, PERIMETRES.tout)
+	if court: return "%d m. %s" % [ent(n), p]
+	return accord(ent(n), "match") + " · " + p
+
+## Légende d'une tuile de matchs d'un joueur (« M. CHAMP. », « M. TOUTES COMPÉT. »).
+static func legende_matchs(perimetre: String) -> String:
+	return "M. " + str(PERIMETRES.get(perimetre, PERIMETRES.tout))
+
+## Matchs connus d'un joueur, chacun avec son périmètre : [[n, "champ"], [n, "tout"]] (les deux quand les deux existent).
+## `matchsChamp` : XV de la saison (championnat) ; `matchs` : liste des joueurs (toutes compétitions).
+static func matchs_connus(j: Dictionary) -> Array:
+	var sortie: Array = []
+	if a(j, "matchsChamp"): sortie.append([ent(j.matchsChamp), "champ"])
+	if a(j, "matchs"): sortie.append([ent(j.matchs), "tout"])
+	return sortie
+
+## Postes abrégés (table des postes) pour tenir sans ellipse : du plus long au plus court.
+const POSTES_COURTS := {"Pilier gauche":["Pilier G.", "Pil. G."], "Pilier droit":["Pilier D.", "Pil. D."], "Deuxième ligne":["2e ligne", "2e l."],
+	"Troisième ligne aile":["3e ligne aile", "3e ligne", "3e l."], "Troisième ligne centre":["3e ligne centre", "Numéro 8", "N° 8"],
+	"Troisième ligne":["3e ligne", "3e l."], "Numéro 8":["N° 8"], "Demi de mêlée":["Demi mêlée", "Mêlée"], "Demi d’ouverture":["Ouvreur"],
+	"Demi d'ouverture":["Ouvreur"], "Talonneur":["Talon."], "Arrière":["Arr."], "2e ligne":["2e l."], "3e ligne aile":["3e ligne", "3e l."],
+	"3e ligne centre":["Numéro 8", "N° 8"]}
+
+static func postes_possibles(poste: String) -> Array:
+	var sortie: Array = [poste]
+	for p: Variant in POSTES_COURTS.get(poste, []): sortie.append(str(p))
+	return sortie
+
+## Prénom court : « Jean-Baptiste » → « J.-B. », « Marc » → « M. ».
+static func initiales(prenom_txt: String) -> String:
+	var morceaux: Array = []
+	for mot: String in prenom_txt.split(" ", false):
+		var parts: Array = []
+		for p: String in mot.split("-", false): parts.append(p.left(1) + ".")
+		morceaux.append("-".join(parts))
+	return " ".join(morceaux)
+
+## Formes d'un sous-titre « prénom · poste », de la plus complète à la plus courte : poste abrégé d'abord, puis prénom en initiales.
+static func formes_prenom_poste(prenom_txt: String, poste: String, suite: String = "") -> Array:
+	var postes := postes_possibles(poste)
+	var prenoms: Array = [prenom_txt, initiales(prenom_txt)] if not prenom_txt.is_empty() else [""]
+	var ordre: Array = []
+	for i in mini(2, postes.size()): ordre.append([0, i])
+	if prenoms.size() > 1:
+		for i in mini(2, postes.size()): ordre.append([1, i])
+	for i in range(2, postes.size()):
+		for pi in prenoms.size(): ordre.append([pi, i])
+	var sortie: Array = []
+	for o_: Array in ordre:
+		var pre: String = prenoms[o_[0]]
+		var po: String = postes[o_[1]]
+		var morceaux: Array = []
+		for m: String in [pre, po, suite]:
+			if not m.is_empty(): morceaux.append(m)
+		sortie.append(" · ".join(morceaux))
+	return sortie
+
+## Première forme qui tient en entier dans `w` à la taille donnée (jamais d'ellipse) ; la plus courte sinon.
+func premier_qui_tient(formes: Array, base: Font, taille: float, w: float) -> String:
+	for f: Variant in formes:
+		if largeur(str(f), base, taille) <= w: return str(f)
+	return str(formes[-1]) if not formes.is_empty() else ""
+
+## Plus grande taille (≤ `taille`) où tous les textes tiennent dans `w` : une seule taille pour une série de cartes.
+func taille_commune(textes: Array, base: Font, taille: float, w: float) -> float:
+	var t := taille
+	var plancher := float(PLANCHER_PX) / k
+	while t > plancher:
+		var ok := true
+		for s: Variant in textes:
+			if largeur(str(s), base, t) > w:
+				ok = false
+				break
+		if ok: return t
+		t -= 1.0
+	return plancher
+
+## Étiquette neutre (pictogramme + texte, sans fond) : l'apparence d'une information, pas d'un bouton (règle de Léo :
+## une pastille pleine se clique ; sans destination, apparence neutre).
+func etiquette(parent: Node, x: float, y: float, txt: String, encre: Color, taille: float = 21.0, icone_nom: String = "",
+		h: float = 40.0, droite: bool = false, base: Font = DM) -> float:
+	return pilule(parent, x, y, txt, Color.TRANSPARENT, encre, taille, icone_nom, h, droite, base)
+
 const PLURIELS := ["matchs", "essais", "points", "blessures", "semaines", "minutes", "victoires", "défaites", "nuls", "hommes"]
 
 ## Légende d'un chiffre (« MATCHS », « Blessures ») : au singulier quand le chiffre vaut 0 ou 1.

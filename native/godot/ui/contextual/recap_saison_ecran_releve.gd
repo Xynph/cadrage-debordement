@@ -14,28 +14,71 @@ static func releve(v: Control, p: Control) -> void:
 	lances.sort_custom(func(a: Variant, b: Variant) -> bool: return (Outils.ent(a.get("rating", 0)) - Outils.ent(a.get("ratingStart", 0))) > (Outils.ent(b.get("rating", 0)) - Outils.ent(b.get("ratingStart", 0))))
 	o.photo(p, 0, 100, 1408, 1236, "res://art/immersive08/lockerroom.png", "normal", 0.45, 0.35)
 	var t := o.ombre_texte(o.texte(p, "LA RELÈVE", Outils.ANTON, 150, Charte.CREME, 72, 112))
+	var tx := 72 + t.size.x / o.k + 30
 	if not lances.is_empty():
-		o.pilule(p, 72 + t.size.x / o.k + 30, 212, "%d jeune%s lancé%s" % [lances.size(), "s" if lances.size() > 1 else "", "s" if lances.size() > 1 else ""], Outils.sur_photo(Charte.REPOS), Charte.REPOS, 24, "toque", 46)
-	var n := mini(3, lances.size())
-	for i in n:
-		var j: Dictionary = lances[i]
-		var cx := 704.0 + (i - (n - 1) * 0.5) * 454.0
-		var z := o.zone(p, cx - 220, 410, 440, 680, func() -> void: Fenetres.joueur(v, j), "RecapJeune_" + str(j.get("id", "")))
-		o.portrait(z, 90, 16, 260, j, Charte.REPOS, 5)
-		var zn := o.zone(z, 10, 296, 420, 84, func() -> void: v.nom_joueur(j), "RecapJeuneNom_" + str(j.get("id", "")))
-		o.ombre_texte(o.texte(zn, Outils.nom_famille(str(j.get("name", ""))), Outils.ANTON, 66, Charte.CREME, 0, 0, 420, HORIZONTAL_ALIGNMENT_CENTER))
-		var detail := Outils.prenom(str(j.get("name", "")))
-		detail = (detail + " · " if not detail.is_empty() else "") + _poste_age(j)
-		o.ombre_texte(o.texte(z, detail, Outils.BARLOW_GRAS, 26, Charte.CREME, 0, 384, 440, HORIZONTAL_ALIGNMENT_CENTER))
-		var mt := Outils.accord(j.get("matchs", 0), "match")
-		var wp := o.largeur(mt, Outils.DM, 22) + 32.0 + 22.0 * 1.35
-		o.pilule(z, 220 - wp * 0.5, 430, mt, Outils.sur_photo(Charte.REPOS), Charte.REPOS, 22, "calendrier", 44)
-		if j.has("ratingStart") and j.has("rating"):
-			o.note_cent(z, 120, 498, j.ratingStart)
-			o.icone(z, "droite", 202, 504, 28, Charte.CREME)
-			o.note_cent(z, 254, 498, j.rating)
-			var dlt := int(j.rating) - int(j.ratingStart)
-			o.ombre_texte(o.texte(z, Outils.signe(dlt), Outils.ANTON, 120, Charte.GAIN if dlt >= 0 else Charte.PERTE, 0, 528, 440, HORIZONTAL_ALIGNMENT_CENTER))
+		var mot := "%d jeune%s lancé%s" % [lances.size(), "s" if lances.size() > 1 else "", "s" if lances.size() > 1 else ""]
+		var wj := o.largeur(mot, Outils.DM, 24) + 46.0 * 0.8 + 24.0 * 1.35
+		var zj := o.zone(p, tx, 212, wj, 46, func() -> void: Fenetres.liste_joueurs(v, "Jeunes", "JEUNES LANCÉS", lances, Charte.REPOS), "RecapJeunesLances", 999)
+		o.pilule(zj, 0, 0, mot, Outils.sur_photo(Charte.REPOS), Charte.REPOS, 24, "toque", 46)
+		var n := mini(3, lances.size())
+		for i in n: _carte_jeune(v, p, lances[i], 704.0 + (i - (n - 1) * 0.5) * 454.0, Charte.REPOS, "RecapJeune_")
+		_droite_releve(v, p)
+		return
+	# Aucun jeune lancé : la moitié gauche montre les plus fortes progressions de l'effectif, sinon l'infirmerie en grand (jamais vide).
+	var hausses: Array = _a(jeunesse, "progressions").filter(func(j: Variant) -> bool: return j is Dictionary and Outils.ent(j.get("rating", 0)) > Outils.ent(j.get("ratingStart", 0)))
+	if not hausses.is_empty():
+		o.etiquette(p, tx, 212, "0 jeune lancé", Charte.REPOS, 24, "toque", 46)
+		var n2 := mini(3, hausses.size())
+		# Matchs (toutes compétitions) sur toutes les cartes ou sur aucune : jamais une carte qui en montre et sa voisine non.
+		var cartes: Array = []
+		for i in n2: cartes.append(_avec_matchs(v, hausses[i]))
+		if not cartes.all(func(c: Dictionary) -> bool: return Outils.a(c, "matchs")):
+			for c: Dictionary in cartes: c.erase("matchs")
+		for i in n2: _carte_jeune(v, p, cartes[i], 704.0 + (i - (n2 - 1) * 0.5) * 454.0, Charte.GAIN, "RecapProgresseur_")
+	else:
+		var b := _d(r, "injuries")
+		var nb := Outils.ent(b.get("count", 0))
+		var sem := Outils.ent(b.get("weeks", 0))
+		var z := o.zone(p, 60, 560, 1300, 480, func() -> void: Fenetres.chiffres(v, "Blessures", "INFIRMERIE", [[str(nb), "Blessures", Charte.PERTE], [str(sem), "Semaines", Charte.CREME]]), "RecapReleveVide")
+		o.ombre_texte(o.texte(z, "0 JEUNE LANCÉ", Outils.BARLOW, 30, Charte.CREME, 16, 0, 0, HORIZONTAL_ALIGNMENT_LEFT, 2))
+		var wn := o.largeur(str(nb), Outils.ANTON, 330)
+		o.ombre_texte(o.texte(z, str(nb), Outils.ANTON, 330, Charte.PERTE if nb > 0 else Charte.GAIN, 10, 20))
+		o.ombre_texte(o.texte(z, Outils.legende(nb, "BLESSURES"), Outils.BARLOW, 30, Charte.CREME, 40 + wn, 250, 0, HORIZONTAL_ALIGNMENT_LEFT, 1))
+		o.ombre_texte(o.texte(z, Outils.accord(sem, "semaine") + " d’absence", Outils.BARLOW_GRAS, 30, Charte.CREME, 40 + wn, 296))
+	_droite_releve(v, p)
+
+## Matchs d'un joueur de l'effectif (liste des joueurs, toutes compétitions) ajoutés à une progression qui n'en porte pas.
+static func _avec_matchs(v: Control, j: Dictionary) -> Dictionary:
+	var c := j.duplicate()
+	for x: Variant in _a(_d(v.recap, "players"), "list") + _a(v.recap, "contracts"):
+		if x is Dictionary and str(x.get("id", "")) == str(j.get("id", "")) and Outils.a(x, "matchs"): c["matchs"] = x.matchs
+	return c
+
+## Carte d'un jeune (ou d'un progresseur) sur la photo : portrait, nom, prénom · poste · âge, matchs, note de début → de fin.
+static func _carte_jeune(v: Control, p: Control, j: Dictionary, cx: float, anneau: Color, prefixe: String) -> void:
+	var o: Outils = v.o
+	var z := o.zone(p, cx - 220, 410, 440, 680, func() -> void: Fenetres.joueur(v, j), prefixe + str(j.get("id", "")))
+	o.portrait(z, 90, 16, 260, j, anneau, 5)
+	var zn := o.zone(z, 10, 296, 420, 84, func() -> void: v.nom_joueur(j), prefixe + "Nom_" + str(j.get("id", "")))
+	o.ombre_texte(o.texte(zn, Outils.nom_famille(str(j.get("name", ""))), Outils.ANTON, 66, Charte.CREME, 0, 0, 420, HORIZONTAL_ALIGNMENT_CENTER))
+	var prenom := Outils.prenom(str(j.get("name", "")))
+	var formes := Outils.formes_prenom_poste(prenom, str(j.get("pos", "")), ("%d ans" % Outils.ent(j.age)) if Outils.a(j, "age") else "")
+	o.ombre_texte(o.texte(z, o.premier_qui_tient(formes, Outils.BARLOW_GRAS, 26, 440), Outils.BARLOW_GRAS, 26, Charte.CREME, 0, 384, 440, HORIZONTAL_ALIGNMENT_CENTER))
+	if Outils.a(j, "matchs"):
+		var mt := Outils.matchs(j.matchs, "tout")
+		var wp := o.largeur(mt, Outils.DM, 22) + 44.0 * 0.8 + 22.0 * 1.35
+		o.pilule(z, 220 - wp * 0.5, 430, mt, Outils.sur_photo(anneau), anneau, 22, "calendrier", 44)
+	if j.has("ratingStart") and j.has("rating"):
+		o.note_cent(z, 120, 498, j.ratingStart)
+		o.icone(z, "droite", 202, 504, 28, Charte.CREME)
+		o.note_cent(z, 254, 498, j.rating)
+		var dlt := int(j.rating) - int(j.ratingStart)
+		o.ombre_texte(o.texte(z, Outils.signe(dlt), Outils.ANTON, 120, Charte.GAIN if dlt >= 0 else Charte.PERTE, 0, 528, 440, HORIZONTAL_ALIGNMENT_CENTER))
+
+static func _droite_releve(v: Control, p: Control) -> void:
+	var o: Outils = v.o
+	var r: Dictionary = v.recap
+	var jeunesse := _d(r, "youth")
 	var d := _droite(v, p, "rel", "RELÈVE ET SANTÉ")
 	var prog_tout := _a(jeunesse, "progressions")
 	var prog := prog_tout.slice(0, MAX_PROG)
@@ -89,6 +132,11 @@ static func releve(v: Control, p: Control) -> void:
 			o.pilule(zp, 532 - wp * 0.5, 0, mot_plus, Color(Charte.REPOS, 0.18), Charte.REPOS, 22, "gens", 40, false, Outils.BARLOW)
 			ly += 46.0
 		y = ly + 24.0
+	else:
+		# Aucune note qui bouge : la section reste, en un chiffre (jamais de trou).
+		_titre_section(o, d, y, "NOTE GÉNÉRALE")
+		Fenetres.tuile(o, d, 44, y + 56, 1064, 150, "=", "Notes stables", Charte.GRIS_VERT, 76.0)
+		y += 230.0
 	_infirmerie(v, d, y)
 
 ## Blessures de la saison (compteur du moteur, décision de Léo du 30/11) : nombre, semaines, moyenne, la plus longue.

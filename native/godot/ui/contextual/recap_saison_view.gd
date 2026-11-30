@@ -71,9 +71,30 @@ func _etapes() -> Array:
 	for cle in ["jou", "rel", "fin", "con"]: liste.append({"cle":cle, "libelle":MATIERES[cle][1], "note":str(notes.get(cle, ""))})
 	return liste
 
+## Joueurs du XV de la saison, chacun avec ses matchs dits par périmètre : `matchsChamp` (championnat, celui du XV)
+## et, pour nos joueurs présents dans la liste de l'effectif, `matchs` (toutes compétitions) et leurs chiffres de la saison.
 func xv_joueurs() -> Array:
 	var xv: Variant = recap.get("xv")
-	return xv.get("players", []) if xv is Dictionary and xv.get("players") is Array else []
+	if not (xv is Dictionary and xv.get("players") is Array): return []
+	var effectif := {}
+	var bloc: Variant = recap.get("players")
+	if bloc is Dictionary and bloc.get("list") is Array:
+		for j: Variant in bloc.list:
+			if j is Dictionary: effectif[str(j.get("id", ""))] = j
+	var sortie: Array = []
+	for j: Variant in xv.players:
+		if not j is Dictionary:
+			continue
+		var c: Dictionary = j.duplicate()
+		if c.has("matchs"):
+			c["matchsChamp"] = c.matchs
+			c.erase("matchs")
+		var connu: Variant = effectif.get(str(c.get("id", "")))
+		if bool(c.get("mine", false)) and connu is Dictionary:
+			for cle: String in ["matchs", "moyenne", "essais", "points"]:
+				if Outils.a(connu, cle): c[cle] = connu[cle]
+		sortie.append(c)
+	return sortie
 
 func cle_page() -> String:
 	return str(etapes[page].cle) if page < etapes.size() else ""
@@ -236,18 +257,41 @@ func signature(cle: String) -> Dictionary:
 	elif str(sortie.nom).is_empty(): sortie.nom = str(m[3])
 	return sortie
 
-## Libellé de rôle en français : les rôles anglais connus sont traduits, un rôle inconnu garde le rôle générique de la matière.
-const ROLES_EN := [["physio", "Kinésithérapeute"], ["sport scien", "Préparateur physique"], ["strength", "Préparateur physique"], ["doctor", "Médecin"],
-	["analyst", "Analyste"], ["scout", "Recruteur"], ["recruit", "Recruteur"], ["director", "Directeur"], ["head coach", "Entraîneur principal"], ["coach", "Entraîneur"]]
+## Libellé de rôle en français, toujours tiré de cette table (rôles des données en français, anglais ou italien :
+## « Medico », « Fisioterapista », « Head of S&C »…) ; un rôle inconnu prend le rôle générique de la matière, jamais le
+## libellé brut des données. Ordre : du plus précis au plus général.
+const ROLES := [
+	[["nutrition"], "Nutritionniste"],
+	[["ostéo", "osteo"], "Ostéopathe"],
+	[["kiné", "kine", "physio", "fisioterap", "rehab", "rééduc", "reeduc", "massag", "masseur", "massaggi"], "Kinésithérapeute"],
+	[["médec", "medec", "doctor", "medico", "médico", "dottor", "docteur"], "Médecin"],
+	[["médical", "medical", "medica", "paramédical", "santé"], "Staff médical"],
+	[["prépar", "prepar", "strength", "s&c", "conditioning", "athletic", "sport scien", "fitness", "physique", "atletic"], "Préparateur physique"],
+	[["recrut", "recruit", "scout", "osservator"], "Recruteur"],
+	[["analy", "vidéo", "video", "data"], "Analyste"],
+	[["présiden", "presiden"], "Président"],
+	[["secrétaire", "secretaire", "segretari"], "Secrétaire général"],
+	[["financ", "trésor", "tresor"], "Directeur financier"],
+	[["logisti", "intendan", "magazzin"], "Intendant"],
+	[["director of rugby", "directeur du rugby", "directeur sportif", "direttore sportivo", "general manager", "manager sportif", "head of rugby"], "Directeur sportif"],
+	[["performance"], "Responsable de la performance"],
+	[["head coach", "entraîneur principal", "entraineur principal", "senior coach", "first team coach", "allenatore capo", "capo allenatore"], "Entraîneur principal"],
+	[["forwards", "avants", "scrum", "mêlée", "melee", "mischia", "lineout", "touche"], "Entraîneur des avants"],
+	[["defen", "défense", "difesa"], "Entraîneur de la défense"],
+	[["attack", "attaque", "attacco"], "Entraîneur de l’attaque"],
+	[["backs", "arrières", "trois-quarts", "3/4", "skills", "kicking", "jeu au pied", "trequarti"], "Entraîneur des arrières"],
+	[["academy", "académie", "academie", "espoirs", "pathway", "development", "accademia"], "Responsable de la formation"],
+	[["coach", "entraîneur", "entraineur", "allenatore", "intervenant"], "Entraîneur"],
+	[["manager"], "Manager"],
+	[["assistant", "assistente"], "Assistant"],
+]
 static func role_fr(membre: Dictionary, defaut: String) -> String:
-	var etiquette := str(membre.get("roleLabel", membre.get("role", ""))).strip_edges()
-	if etiquette.is_empty(): return defaut
-	var bas := etiquette.to_lower()
-	for paire: Array in ROLES_EN:
-		if str(paire[0]) in bas: return str(paire[1])
-	for mot: String in [" intern", "assistant ", "manager", "officer", "lead", "senior", "junior", "head of", "therapy", "nutrition "]:
-		if mot in " " + bas + " ": return defaut
-	return etiquette
+	var bas := (str(membre.get("roleLabel", "")) + " " + str(membre.get("role", ""))).strip_edges().to_lower()
+	if bas.is_empty(): return defaut
+	for ligne: Array in ROLES:
+		for mot: String in ligne[0]:
+			if mot in bas: return str(ligne[1])
+	return defaut
 
 func _staff(mots: Array) -> Dictionary:
 	if mots.is_empty(): return {}

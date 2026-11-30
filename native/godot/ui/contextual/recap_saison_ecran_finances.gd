@@ -42,7 +42,13 @@ static func _courbe_tresorerie(v: Control, d: Control, f: Dictionary) -> void:
 	var o: Outils = v.o
 	var hist := _a(f, "cashHistory")
 	_titre_section(o, d, 262, "TRÉSORERIE")
-	if hist.size() < 2: return
+	if hist.size() < 2:
+		# Pas de relevés : le début et la fin de saison en tuiles (jamais une zone vide).
+		var ouvrir := func() -> void: _fenetre_tresorerie(v, f)
+		var z := o.zone(d, 44, 330, 1064, 300, ouvrir, "RecapTresorerieTuiles")
+		Fenetres.tuiles(o, z, 40, 1064, [[Outils.euros(f.get("cashStart", 0)), "Début", Charte.GRIS_VERT], [Outils.euros(f.get("cashEnd", 0)), "Fin", Charte.GAIN if Outils.nb(f.get("cashEnd", 0)) >= 0 else Charte.PERTE],
+			[Outils.euros(f.get("result", 0), true), "Résultat", Charte.GAIN if Outils.nb(f.get("result", 0)) >= 0 else Charte.PERTE]], 220)
+		return
 	var valeurs: Array = []
 	for h: Variant in hist: valeurs.append(Outils.nb(h.get("cash", 0)) if h is Dictionary else 0.0)
 	var mini_v: float = valeurs.min()
@@ -51,13 +57,22 @@ static func _courbe_tresorerie(v: Control, d: Control, f: Dictionary) -> void:
 	var x := 1108.0
 	var debut := float(valeurs[0])
 	var teinte := Charte.GAIN if float(valeurs[-1]) >= debut else Charte.PERTE
+	# Pastilles cliquables : la trésorerie de la saison en chiffres.
+	var ouvrir_t := func() -> void: _fenetre_tresorerie(v, f)
 	if mini_v < debut and mini_v < float(valeurs[-1]):
-		x -= o.pilule(d, x, 266, "Creux " + Outils.euros(mini_v), Color(Charte.PERTE, 0.18), Charte.PERTE, 22, "", 44, true) + 12.0
+		var mot_c := "Creux " + Outils.euros(mini_v)
+		var wc := o.largeur(mot_c, Outils.DM, 22) + 35.2
+		var zc := o.zone(d, x - wc, 266, wc, 44, ouvrir_t, "RecapTresorerieCreux", 999)
+		o.pilule(zc, wc, 0, mot_c, Color(Charte.PERTE, 0.18), Charte.PERTE, 22, "", 44, true)
+		x -= wc + 12.0
 	# Mêmes bornes que le grand chiffre de gauche (trésorerie de départ → de fin), pour ne jamais lire deux débuts différents.
 	var depart_saison := Outils.nb(f.get("cashStart", debut))
 	var fin_saison := Outils.nb(f.get("cashEnd", valeurs[-1]))
 	var teinte_pilule := Charte.GAIN if fin_saison >= depart_saison else Charte.PERTE
-	o.pilule(d, x, 266, Outils.euros(depart_saison).replace(" k€", "") + " → " + Outils.euros(fin_saison), Color(teinte_pilule, 0.16), teinte_pilule, 22, "piece", 44, true)
+	var mot_t := Outils.euros(depart_saison).replace(" k€", "") + " → " + Outils.euros(fin_saison)
+	var wt := o.largeur(mot_t, Outils.DM, 22) + 35.2 + 22.0 * 1.35
+	var zt := o.zone(d, x - wt, 266, wt, 44, ouvrir_t, "RecapTresorerieBilan", 999)
+	o.pilule(zt, wt, 0, mot_t, Color(teinte_pilule, 0.16), teinte_pilule, 22, "piece", 44, true)
 	var haut := maxf(maxi_v, cible) if cible > 0 else maxi_v
 	var bas := minf(mini_v, 0.0) if mini_v < 0 else mini_v * 0.7
 	if haut - bas < 1.0: haut = bas + 1.0
@@ -101,6 +116,11 @@ static func _courbe_tresorerie(v: Control, d: Control, f: Dictionary) -> void:
 		o.texte(d, Outils.euros(mini_v).replace(" k€", ""), Outils.BARLOW, 24, Charte.PERTE, x_de.call(i_min) - 50, y_de.call(mini_v) + 14, 100, HORIZONTAL_ALIGNMENT_CENTER)
 	o.texte(d, "DÉBUT", Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, gx, gy + gh + 14, 0, HORIZONTAL_ALIGNMENT_LEFT, 1)
 	o.texte(d, "FIN", Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, gx + gw - 60, gy + gh + 14, 60, HORIZONTAL_ALIGNMENT_RIGHT, 1)
+
+static func _fenetre_tresorerie(v: Control, f: Dictionary) -> void:
+	Fenetres.chiffres(v, "Tresorerie", "TRÉSORERIE", [[Outils.euros(f.get("cashStart", 0)), "Début", Charte.GRIS_VERT],
+		[Outils.euros(f.get("cashEnd", 0)), "Fin", Charte.GAIN if Outils.nb(f.get("cashEnd", 0)) >= 0 else Charte.PERTE],
+		[Outils.euros(f.get("result", 0), true), "Résultat", Charte.GAIN if Outils.nb(f.get("result", 0)) >= 0 else Charte.PERTE]])
 
 ## Graduation de l'axe de trésorerie, en k€ (ou M€ pour une grande échelle), sans unité.
 static func _graduation(val: float, etendue: float) -> String:

@@ -3,6 +3,9 @@ extends "res://ui/contextual/recap_saison_ecran.gd"
 
 ## Fin du tracé de la courbe de place (x de la maquette) : au-delà, la marge droite porte les étiquettes de zone.
 const X_FIN := 1180.0
+## Haut de la frise des journées (numéros) ; série affichée à partir de 3 victoires de suite.
+const FRISE_Y := 1075.0
+const SERIE_MIN := 3
 
 static func resultats(v: Control, p: Control) -> void:
 	var o: Outils = v.o
@@ -12,9 +15,11 @@ static func resultats(v: Control, p: Control) -> void:
 	var t := o.ombre_texte(o.texte(p, "LA SAISON", Outils.ANTON, 150, Charte.CREME, 72, 112))
 	var x := 72.0 + t.size.x / o.k + 30.0
 	x += bilan(o, p, x, 196, Outils.ent(rec.get("won", 0)), Outils.ent(rec.get("drawn", 0)), Outils.ent(rec.get("lost", 0)), Outils.BARLOW, 54) + 16.0
-	o.pilule(p, x, 202, "%d pts" % Outils.ent(rec.get("points", 0)), Charte.PANNEAU_3, Charte.CREME, 24, "", 50, false, Outils.BARLOW)
-	x = 76.0
-	x += o.pilule(p, x, 302, "CHAMPIONNAT", Charte.PANNEAU_3, Charte.CREME, 22, "", 44, false, Outils.BARLOW_GRAS) + 24.0
+	var mot_pts := "%d pts" % Outils.ent(rec.get("points", 0))
+	var zpts := o.zone(p, x, 202, o.largeur(mot_pts, Outils.BARLOW, 24) + 40.0, 50, func() -> void: _chiffres_saison(v), "RecapPointsSaison", 999)
+	o.pilule(zpts, 0, 0, mot_pts, Charte.PANNEAU_3, Charte.CREME, 24, "", 50, false, Outils.BARLOW)
+	x = 62.0
+	x += o.etiquette(p, x, 302, "CHAMPIONNAT", Charte.CREME, 22, "", 44, false, Outils.BARLOW_GRAS) + 10.0
 	for cote: Array in [["maison", "DOMICILE", _d(rec, "home")], ["bus", "EXTÉRIEUR", _d(rec, "away")]]:
 		var bl: Dictionary = cote[2]
 		if bl.is_empty(): continue
@@ -24,9 +29,21 @@ static func resultats(v: Control, p: Control) -> void:
 		x += bilan(o, p, x, 306, Outils.ent(bl.get("won", 0)), Outils.ent(bl.get("drawn", 0)), Outils.ent(bl.get("lost", 0)), Outils.BARLOW, 34) + 30.0
 	if rec.has("diff"):
 		var dif := int(rec.diff)
-		o.pilule(p, x, 306, Outils.signe(dif) + " diff.", Outils.voile(Charte.GAIN if dif >= 0 else Charte.PERTE, 0.18), Charte.GAIN if dif >= 0 else Charte.PERTE, 22)
+		var mot_dif := Outils.signe(dif) + " diff."
+		var zd := o.zone(p, x, 306, o.largeur(mot_dif, Outils.DM, 22) + 32.0, 40, func() -> void: Fenetres.chiffres(v, "PointsChampionnat", "CHAMPIONNAT",
+			[[str(rec.get("pf", 0)), "Marqués", Charte.GAIN], [str(rec.get("pa", 0)), "Encaissés", Charte.PERTE], [Outils.signe(dif), "Différence", Charte.GAIN if dif >= 0 else Charte.PERTE]]), "RecapDiff", 999)
+		o.pilule(zd, 0, 0, mot_dif, Outils.voile(Charte.GAIN if dif >= 0 else Charte.PERTE, 0.18), Charte.GAIN if dif >= 0 else Charte.PERTE, 22)
 	_courbe(v, p)
 	_droite_resultats(v, p)
+
+## Saison régulière en chiffres (même fenêtre que l'écran 1).
+static func _chiffres_saison(v: Control) -> void:
+	var rec := _d(v.recap, "record")
+	var ve := _d(v.recap, "verdict")
+	var rang_txt := Outils.rang(ve.get("regularRank", 0)) if ve.has("regularRank") else "—"
+	Fenetres.chiffres(v, "SaisonReguliere", "SAISON RÉGULIÈRE", [[rang_txt, "Rang", Charte.CREME],
+		["%d-%d-%d" % [Outils.ent(rec.get("won", 0)), Outils.ent(rec.get("drawn", 0)), Outils.ent(rec.get("lost", 0))], "V-N-D", Charte.CREME],
+		[str(rec.get("points", 0)), "Points", Charte.CREME], [str(rec.get("bonus", 0)), "Bonus", Charte.CONFIANCE]])
 
 ## Couleur d'une zone du classement (qualification, barrage, relégation), toujours doublée de son libellé.
 static func couleur_zone(zone: Dictionary, rang_zone: int) -> Color:
@@ -96,9 +113,29 @@ static func _courbe(v: Control, p: Control) -> void:
 		var txt := "MEILLEURE · %s · J%d" % [Outils.rang(meilleure.get("rank", 1)), de + 1] + ("-J%d" % (a + 1) if a > de else "")
 		var w := o.largeur(txt, Outils.BARLOW, 24) + 52.0
 		var y0 := maxf(370.0, yb - 92.0)
-		o.aplat(p, cadre_x.call(cx, w), y0, w, 46, Color("1d3a2b"), 999)
-		o.texte(p, txt, Outils.BARLOW, 24, Charte.GAIN, cadre_x.call(cx, w), y0 + 23 - o.hauteur(Outils.BARLOW, 24) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
+		var zm := o.zone(p, cadre_x.call(cx, w), y0, w, 46, func() -> void: Fenetres.journees(v, "MEILLEURE PLACE", tours.slice(de, a + 1)), "RecapMeilleure", 999)
+		o.aplat(zm, 0, 0, w, 46, Color("1d3a2b"), 999)
+		o.texte(zm, txt, Outils.BARLOW, 24, Charte.GAIN, 0, 23 - o.hauteur(Outils.BARLOW, 24) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
 		trace.grille.append([Vector2(o.pf(cx), o.pf(y0 + 46)), Vector2(o.pf(cx), o.pf(yb - 14)), Charte.GAIN, maxf(1.0, o.pf(2))])
+	# Série de victoires (3 au moins) : accolade sur les journées de la série et étiquette juste au-dessus de la frise
+	# (jamais sur les écussons ni sur les numéros des journées).
+	var serie_cadre := Rect2()
+	var serie := _d(r, "winStreak")
+	if not serie.is_empty() and Outils.ent(serie.get("n", 0)) >= SERIE_MIN:
+		var de := Outils.ent(serie.get("from", 1)) - 1
+		var a := Outils.ent(serie.get("to", de + 1)) - 1
+		var x1: float = x_de.call(de)
+		var x2: float = x_de.call(a)
+		var y_acc := FRISE_Y - 12.0
+		trace.traits.append([PackedVector2Array([Vector2(o.pf(x1 - 14), o.pf(y_acc + 8)), Vector2(o.pf(x1 - 14), o.pf(y_acc)), Vector2(o.pf(x2 + 14), o.pf(y_acc)), Vector2(o.pf(x2 + 14), o.pf(y_acc + 8))]), Charte.GAIN, maxf(1.0, o.pf(3))])
+		var txt := "SÉRIE · " + Outils.accord(serie.n, "victoire").to_upper()
+		var w := o.largeur(txt, Outils.BARLOW, 22) + 44.0
+		var sx: float = cadre_x.call((x1 + x2) * 0.5, w)
+		var sy := y_acc - 6.0 - 40.0
+		serie_cadre = Rect2(sx, sy, w, 40)
+		var zs := o.zone(p, sx, sy, w, 40, func() -> void: Fenetres.journees(v, "SÉRIE DE VICTOIRES", tours.slice(de, a + 1)), "RecapSerie", 999)
+		o.aplat(zs, 0, 0, w, 40, Color("1d3a2b"), 999)
+		o.texte(zs, txt, Outils.BARLOW, 22, Charte.GAIN, 0, 20 - o.hauteur(Outils.BARLOW, 22) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
 	var pire_cadre := Rect2()
 	var pire := _d(r, "rankWorst")
 	if not pire.is_empty():
@@ -108,48 +145,19 @@ static func _courbe(v: Control, p: Control) -> void:
 		var w := o.largeur(txt, Outils.BARLOW, 24) + 52.0
 		var y0 := yp + 28.0 if yp + 28.0 + 46.0 < 1072.0 else yp - 76.0
 		var px_essai: float = clampf(x_de.call(i) + 30.0, 130.0, X_FIN + 20.0 - w)
-		if not _libre(Rect2(px_essai, y0, w, 46), trace_dessin) and _libre(Rect2(px_essai, yp - 76.0, w, 46), trace_dessin): y0 = yp - 76.0
+		if (not _libre(Rect2(px_essai, y0, w, 46), trace_dessin) and _libre(Rect2(px_essai, yp - 76.0, w, 46), trace_dessin)) or serie_cadre.grow(10.0).intersects(Rect2(px_essai, y0, w, 46)): y0 = yp - 76.0
 		var px0: float = clampf(x_de.call(i) + 30.0, 130.0, X_FIN + 20.0 - w)
 		pire_cadre = Rect2(px0, y0, w, 46)
-		o.aplat(p, px0, y0, w, 46, Color("3d201c"), 999)
-		o.texte(p, txt, Outils.BARLOW, 24, Charte.PERTE, px0, y0 + 23 - o.hauteur(Outils.BARLOW, 24) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
-	var serie := _d(r, "winStreak")
-	if not serie.is_empty() and Outils.ent(serie.get("n", 0)) >= 2:
-		var de := Outils.ent(serie.get("from", 1)) - 1
-		var a := Outils.ent(serie.get("to", de + 1)) - 1
-		var y_bas := 0.0
-		for i in range(de, a + 1):
-			if i < tours.size() and tours[i] is Dictionary: y_bas = maxf(y_bas, y_de.call(Outils.nb(tours[i].get("rank", n))))
-		y_bas = minf(y_bas + 60.0, 1010.0)
-		var x1: float = x_de.call(de)
-		var x2: float = x_de.call(a)
-		# L'accolade de la série passe sous l'étiquette « pire place » quand elles se rencontrent, jamais dessous.
-		if pire_cadre.size.x > 0.0 and pire_cadre.position.x < maxf(x1, x2) + 8.0 and pire_cadre.end.x > minf(x1, x2) - 8.0 and y_bas > pire_cadre.position.y - 14.0 and y_bas - 12.0 < pire_cadre.end.y + 8.0:
-			y_bas = pire_cadre.end.y + 24.0
-		trace.traits.append([PackedVector2Array([Vector2(o.pf(x1), o.pf(y_bas - 12)), Vector2(o.pf(x1), o.pf(y_bas)), Vector2(o.pf(x2), o.pf(y_bas)), Vector2(o.pf(x2), o.pf(y_bas - 12))]), Charte.GAIN, maxf(1.0, o.pf(3))])
-		var txt := "SÉRIE · " + Outils.accord(serie.n, "VICTOIRE")
-		var w := o.largeur(txt, Outils.BARLOW, 24) + 52.0
-		var sx: float = cadre_x.call((x1 + x2) * 0.5, w)
-		# Étiquette au plus près de l'accolade, décalée d'abord de côté puis vers le bas tant qu'elle toucherait la courbe.
-		var y_pilule := y_bas + 10.0
-		var trouve := false
-		while not trouve and y_pilule < 1020.0:
-			for dx: float in [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0, 90.0, -90.0, 120.0, -120.0, 160.0, -160.0, 200.0, -200.0, 260.0, -260.0, 320.0, -320.0]:
-				var sx_essai: float = clampf(sx + dx, 130.0, X_FIN + 20.0 - w)
-				if _libre(Rect2(sx_essai, y_pilule, w, 46), trace_dessin) and (pire_cadre.size.x == 0.0 or not pire_cadre.grow(8.0).intersects(Rect2(sx_essai, y_pilule, w, 46))):
-					sx = sx_essai
-					trouve = true
-					break
-			if not trouve: y_pilule += 24.0
-		if not trouve: y_pilule = y_bas + 10.0
-		o.aplat(p, sx, y_pilule, w, 46, Color("1d3a2b"), 999)
-		o.texte(p, txt, Outils.BARLOW, 24, Charte.GAIN, sx, y_pilule + 23 - o.hauteur(Outils.BARLOW, 24) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
+		var tour_pire: Dictionary = tours[i] if i >= 0 and i < tours.size() and tours[i] is Dictionary else {}
+		var zp := o.zone(p, px0, y0, w, 46, func() -> void: Fenetres.match(v, tour_pire), "RecapPire", 999)
+		o.aplat(zp, 0, 0, w, 46, Color("3d201c"), 999)
+		o.texte(zp, txt, Outils.BARLOW, 24, Charte.PERTE, 0, 23 - o.hauteur(Outils.BARLOW, 24) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
 	# Frise de toutes les journées.
 	var cw: float = minf(47.0, (X_FIN - 150.0) / float(maxi(1, tours.size() - 1)))
 	for i in tours.size():
 		var t: Dictionary = tours[i] if tours[i] is Dictionary else {}
 		var cx: float = x_de.call(i)
-		var z := o.zone(p, cx - cw * 0.5, 1075, cw, 150, func() -> void: Fenetres.match(v, t), "RecapJournee_%d" % (i + 1), 6)
+		var z := o.zone(p, cx - cw * 0.5, FRISE_Y, cw, 150, func() -> void: Fenetres.match(v, t), "RecapJournee_%d" % (i + 1), 6)
 		o.texte(z, str(t.get("round", i + 1)), Outils.BARLOW, 21, Charte.GRIS_VERT, 0, 4, cw, HORIZONTAL_ALIGNMENT_CENTER)
 		var ec := minf(34.0, cw - 6.0)
 		o.ecusson(z, (cw - ec) * 0.5, 36, ec, _d(t, "opponent"))
@@ -209,8 +217,13 @@ static func _droite_resultats(v: Control, p: Control) -> void:
 				gagnes += 1 if bool(k.get("won", false)) else 0
 				pour += int(k.get("score", [0, 0])[0])
 				contre += int(k.get("score", [0, 0])[1])
-		var wsc := o.pilule(d, 1108, y + 4, "%d-%d" % [pour, contre], Charte.PANNEAU_3, Charte.CREME, 22, "", 44, true)
-		o.pilule(d, 1108 - wsc - 12, y + 4, "%d victoire%s" % [gagnes, "s" if gagnes > 1 else ""], Outils.voile(Charte.GAIN, 0.16), Charte.GAIN, 22, "check", 44, true)
+		var mot_sc := "%d-%d" % [pour, contre]
+		var mot_v := "%d victoire%s" % [gagnes, "s" if gagnes > 1 else ""]
+		var w_sc := o.largeur(mot_sc, Outils.DM, 22) + 35.2
+		var w_v := o.largeur(mot_v, Outils.DM, 22) + 35.2 + 22.0 * 1.35
+		var zph := o.zone(d, 1108 - w_sc - 12 - w_v, y + 4, w_sc + 12 + w_v, 44, func() -> void: Fenetres.phases(v), "RecapPhasesBilan", 999)
+		o.pilule(zph, w_sc + 12 + w_v, 0, mot_sc, Charte.PANNEAU_3, Charte.CREME, 22, "", 44, true)
+		o.pilule(zph, w_v, 0, mot_v, Outils.voile(Charte.GAIN, 0.16), Charte.GAIN, 22, "check", 44, true)
 		var n := mini(ko.size(), 4)
 		var cw := (1064.0 - 16.0 * (n - 1)) / n
 		for i in n:
@@ -239,7 +252,7 @@ static func _classement(v: Control, d: Control, y: float) -> void:
 	var lignes := _a(r, "standings")
 	o.texte(d, "CLASSEMENT FINAL", Outils.ANTON, 38, Charte.CREME, 44, y)
 	var ligue := _d(r, "league")
-	if not ligue.is_empty(): o.pilule(d, 1108, y + 6, str(ligue.get("name", "")), Outils.voile(Charte.CONFIANCE, 0.2), Charte.CONFIANCE, 21, "trophee", 40, true, Outils.BARLOW_GRAS)
+	if not ligue.is_empty(): o.etiquette(d, 1108, y + 6, str(ligue.get("name", "")), Charte.CONFIANCE, 21, "trophee", 40, true, Outils.BARLOW_GRAS)
 	if lignes.is_empty(): return
 	var zs := zones(r)
 	var couleur_rang := func(rg: int) -> Color:
