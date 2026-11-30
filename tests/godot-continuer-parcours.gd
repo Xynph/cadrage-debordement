@@ -2,7 +2,8 @@ extends SceneTree
 ## Parcours de « Continuer » dans le vrai jeu (Godot réel + worker réel, carrière Monde) : du 13/07 au premier jour de match,
 ## chaque clic arrive là où `ui/continuer_arrivee.gd` l'a décidé ; le bouton garde son libellé fixe, sans flèche ni destination ;
 ## l'arrivée varie (plusieurs écrans, jamais un écran inconnu de la table) ; un arrêt obligatoire n'est jamais détourné.
-## CD_CONTINUER_CLUB=<id> : club de la carrière (défaut 102, les « graines » de la vérification : 102, 29, 7).
+## CD_CONTINUER_CLUBS=<ids séparés par des virgules> : clubs parcourus l'un après l'autre dans le même processus (défaut 29,7,102 : les « graines » de la
+## vérification) ; CD_CONTINUER_CLUB=<id> pour un seul club (la répartition d'ensemble n'est alors pas jugée).
 ## CD_CONTINUER_SEQUENCE=<fichier> : écrit la suite des arrivées (comparaison entre deux lancements : même sauvegarde, même suite).
 ## Accord de Léo via le directeur, 30/11/2026. Vitesse maximale : aucune attente en temps réel.
 const Flow = preload("helpers/contextual_flow.gd")
@@ -129,18 +130,53 @@ func run() -> void:
 	var until := Time.get_ticks_msec() + 120000
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
-	club = int(OS.get_environment("CD_CONTINUER_CLUB")) if not OS.get_environment("CD_CONTINUER_CLUB").is_empty() else 102
+	for ligne: Dictionary in Arrivee.DESTINATIONS: table.append(str(ligne.route))
+	var clubs := (OS.get_environment("CD_CONTINUER_CLUBS") if not OS.get_environment("CD_CONTINUER_CLUBS").is_empty() else OS.get_environment("CD_CONTINUER_CLUB") if not OS.get_environment("CD_CONTINUER_CLUB").is_empty() else "29,7,102").split(",")
+	var tous: Array = []
+	var premier := true
+	for identifiant: String in clubs:
+		club = int(identifiant)
+		suite = []
+		tirages = []
+		ordinaires = []
+		for cle: String in [Arrivee.META_DERNIER, Arrivee.META_SERIE_BUREAU, Arrivee.META_RAISON]:
+			if app.has_meta(cle): app.remove_meta(cle)
+		await un_club(premier)
+		premier = false
+		tous.append_array(ordinaires)
+		var part_club := float(ordinaires.count("Bureau")) / maxf(1.0, float(ordinaires.size()))
+		print("CD_ARRIVEE_VARIETE ", JSON.stringify({"club": club, "clics": suite.size(), "ordinaires": ordinaires, "part_bureau": part_club, "tirages": tirages}))
+		check(suite.size() >= 8, "Parcours assez long pour juger la variété (%d clics, club %d)" % [suite.size(), club])
+		var sortie := OS.get_environment("CD_CONTINUER_SEQUENCE")
+		if not sortie.is_empty() and clubs.size() == 1:
+			var fichier := FileAccess.open(sortie, FileAccess.WRITE)
+			if fichier != null: fichier.store_string("
+".join(suite))
+	# Variété (décision de Léo via le directeur, 30/11/2026), comme dans Football Manager : après Continuer, le Bureau environ une
+	# fois sur deux (entre 40 % et 60 % des arrivées ordinaires sur l'ensemble des clubs), au moins cinq écrans occasionnels
+	# différents. Sans les trois clubs, le test ne juge pas la répartition (une seule carrière est trop courte).
+	var autres := {}
+	for ecran: String in tous:
+		if ecran != "Bureau": autres[ecran] = true
+	var part_bureau := float(tous.count("Bureau")) / maxf(1.0, float(tous.size()))
+	print("CD_ARRIVEE_REPARTITION ", JSON.stringify({"clubs": clubs, "arrivees": tous.size(), "part_bureau": part_bureau, "autres": autres.keys()}))
+	if clubs.size() >= 3:
+		check(part_bureau >= 0.4 and part_bureau <= 0.6, "Bureau : %.0f %% des %d arrivées ordinaires (entre 40 %% et 60 %%)" % [part_bureau * 100.0, tous.size()])
+		check(autres.size() >= 5, "Au moins 5 écrans occasionnels différents : %s" % str(autres.keys()))
+	finish()
+
+## Un club : carrière neuve, clics jusqu'au match, match joué, clics après (et match suivant si le calendrier est serré).
+func un_club(avec_balayage: bool) -> void:
 	await command("new_career", {"mode": "world-champ", "club": club, "start": "premiers-clubs"})
 	await Flow.settle_club_meetings(app, self, check)
 	if is_instance_valid(app.coach): app.coach.close()
 	app._navigate("Bureau")
 	await settle()
-	await balayage("ordinaire")
-	for ligne: Dictionary in Arrivee.DESTINATIONS: table.append(str(ligne.route))
+	if avec_balayage: await balayage("ordinaire")
 	await parcours(MAX_CLICS, true)
 	if app.model.meta.get("calendarCadence", {}).get("matchReady", false):
 		check(app.continue_name() == "PRÉPARATION", "Jour de match : le bouton nomme la préparation (" + app.continue_name() + ")")
-		await balayage("jour de match")
+		if avec_balayage: await balayage("jour de match")
 		# Le match est joué (délégué, résultat validé), puis dix clics de plus : la variété se mesure aussi après le match.
 		check(await Flow.play_to_result(app, self, check), "Match du jour joué jusqu'au résultat")
 		await Flow.settle_club_meetings(app, self, check)
@@ -154,24 +190,6 @@ func run() -> void:
 			app._navigate("Bureau")
 			await settle()
 			await parcours(POST_MATCH, true)
-	check(suite.size() >= 8, "Parcours assez long pour juger la variété (%d clics)" % suite.size())
-	# Variété (décision de Léo via le directeur, 30/11/2026) : on se retrouve la plupart du temps sur le Bureau après Continuer
-	# (au moins 60 % des arrivées ordinaires) ; les autres écrans restent occasionnels (au moins un autre écran par parcours ;
-	# au moins deux sur l'ensemble des trois clubs 102 / 29 / 7, mesuré par `CD_ARRIVEE_VARIETE`).
-	var distincts := {}
-	for ecran: String in ordinaires: distincts[ecran] = true
-	var autres := distincts.keys().filter(func(e: String): return e != "Bureau")
-	var part_bureau := float(ordinaires.count("Bureau")) / maxf(1.0, float(ordinaires.size()))
-	var part_reception := float(ordinaires.count("Réception")) / maxf(1.0, float(ordinaires.size()))
-	check(part_bureau >= 0.6, "Bureau : %.0f %% des %d arrivées ordinaires (≥ 60 %%) : %s" % [part_bureau * 100.0, ordinaires.size(), str(ordinaires)])
-	check(autres.size() >= 1, "Les autres écrans restent occasionnels : %s" % str(autres))
-	check(tirages.size() >= 1, "Au moins une arrivée tirée parmi les écrans neufs (%s)" % str(tirages))
-	print("CD_ARRIVEE_VARIETE ", JSON.stringify({"club": club, "clics": suite.size(), "ordinaires": ordinaires, "part_bureau": part_bureau, "part_reception": part_reception, "tirages": tirages}))
-	var sortie := OS.get_environment("CD_CONTINUER_SEQUENCE")
-	if not sortie.is_empty():
-		var fichier := FileAccess.open(sortie, FileAccess.WRITE)
-		if fichier != null: fichier.store_string("\n".join(suite))
-	finish()
 
 func finish() -> void:
 	if failures.is_empty(): print("Parcours de Continuer · %d contrôles réussis" % checks)

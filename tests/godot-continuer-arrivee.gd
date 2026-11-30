@@ -62,8 +62,15 @@ func _initialize() -> void:
 		"Finances": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"finance": {"ledger": [{"id": 1}]}}),
 		"Classements": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, classement_ouvert),
 		"Centre": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"clubLife": {"press": {"journal": {"x": 0}, "history": [], "lastOutcome": null}, "youthMatches": {"results": {"a": 1}}}}),
+		"Calendrier": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"next": {"id": "f2", "date": "2026-09-09"}}),
 		"Club": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"clubLife": {"press": {"journal": {"x": 0}, "history": [], "lastOutcome": null}, "clubSupport": {"medical": {"players": [{"id": "p1"}]}}}}),
 	}
+	var cas_monde := modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"monde": {"transferts": [{"id": "t1"}]}})
+	check(Array(Arrivee.choisir(base, cas_monde, "", "").get("candidats", [])).any(func(c: Dictionary): return c.cle == "monde" and c.route == "Classements" and c.onglet == "monde"), "Transfert entre clubs adverses : Compétitions › Dans le monde candidate")
+	var cas_forme := modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"squad": [{"id": "p1", "injury": 0, "condition": 60}]})
+	check(Array(Arrivee.choisir(modele(1, "p1", "2026-09-01", {"kind": "reprise"}, {"squad": [{"id": "p1", "injury": 0, "condition": 90}]}), cas_forme, "", "").get("candidats", [])).any(func(c: Dictionary): return c.route == "Effectif"), "Condition physique passée sous 70 % : Effectif candidat")
+	var cas_courrier := modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"clubLife": {"press": {"journal": {"x": 0}, "history": [], "lastOutcome": null}, "clubMail": {"mails": [{"id": "mail-77", "status": "pending", "ecran": "Réception"}]}}})
+	check(Array(Arrivee.choisir(base, cas_courrier, "", "").get("candidats", [])).any(func(c: Dictionary): return c.route == "Réception"), "Courrier du club neuf non lu : Réception candidate")
 	for route: String in cas:
 		var choix: Dictionary = Arrivee.choisir(base, cas[route], "", "")
 		var routes: Array = Array(choix.get("candidats", [])).map(func(c: Dictionary): return c.route)
@@ -128,8 +135,14 @@ func _initialize() -> void:
 			dernier_occasionnel = str(a.get("route", "")) if a.get("route", "") != "Bureau" else dernier_occasionnel
 		check(stable, "Sauvegarde %s : même jour, même mémoire, même destination" % str(sauvegarde[0]))
 	var part_bureau := float(bureau_total) / float(essais)
-	check(part_bureau >= 0.65 and part_bureau <= 0.9, "Le Bureau reçoit la plupart des arrivées, même avec du neuf partout (%.0f %% sur %d essais)" % [part_bureau * 100.0, essais])
-	check(occasionnels_vus.size() >= 3, "Les écrans occasionnels restent variés (%d : %s)" % [occasionnels_vus.size(), str(occasionnels_vus.keys())])
+	check(part_bureau >= 0.3 and part_bureau <= 0.6, "Avec du neuf partout, le Bureau reçoit environ la moitié des arrivées (%.0f %% sur %d essais)" % [part_bureau * 100.0, essais])
+	# Jamais trois Bureau d'affilée : après deux arrivées de suite au Bureau, un écran occasionnel (s'il y en a un).
+	var jamais_trois := true
+	for jour in 28:
+		var apres_serie := modele(11, "p-a", "2026-10-%02d" % (jour + 1), {"kind": "info", "type": "lendemain"}, tout_neuf)
+		if Arrivee.choisir(base, apres_serie, "", "Bureau", 2).get("route", "Bureau") == "Bureau": jamais_trois = false
+	check(jamais_trois, "Deux arrivées de suite au Bureau : la troisième est un écran occasionnel")
+	check(occasionnels_vus.size() >= 5, "Les écrans occasionnels restent variés (%d : %s)" % [occasionnels_vus.size(), str(occasionnels_vus.keys())])
 	# 5. Le libellé : « CONTINUER » seul pour une avance ordinaire ; le nom de l'écran obligatoire et la flèche sinon.
 	var etats: Array[Dictionary] = []
 	var fixture := {"date": "2026-09-05"}
