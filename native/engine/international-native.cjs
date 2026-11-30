@@ -395,5 +395,13 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return { international: model.international, date, current: !!current, managedClub: !!managed.club };
   }
 
-  return { initialize, validate, advance, checkSeason, command, project, isNationalOnly, read };
+  // Effets de project() sur le calendrier du manager (même règle) : date du jour de la sélection quand la saison du club
+  // est close, calendrier vidé sans club dirigé. Lecture seule, sans le calcul lourd de la carrière internationale :
+  // sert au programme de la semaine (worker.cjs, programmeDeLaCarriere). null sans carrière internationale.
+  function calendarOverride() {
+    const profile = read();
+    if (!profile) return null;
+    return { today: ended() ? profile.career.date : null, empty: !role(profile).club };
+  }
+  return { initialize, validate, advance, checkSeason, command, project, isNationalOnly, read, calendarOverride };
 };

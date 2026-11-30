@@ -414,8 +414,44 @@ function createBridge(options={}){
   const creation=(mode='common')=>store[creationKey(mode)]||'base';
   const edition=mode=>{if(mode==='common')return legacyDatabase.id;const e=worldEditions.forMode(mode);if(!e)throw Error('Édition de pack invalide.');return e.id;};
   const currentEdition=()=>run("CDWorldCareer.edition(S)?.mode||'common'");
+  // Programme de la semaine en vigueur (séances, risque de blessure, moral : calendar-planning.cjs weekEffects), lu par
+  // trainWeek dans la VM (programme-semaine.cjs, entrainement-cible.cjs) pour le club du manager, seulement pour cette
+  // saison et cette semaine. Fonction de la carrière seule, même calcul que la projection du calendrier (projectCalendar),
+  // mais sans construire le modèle : le programme est posé au début de chaque commande qui peut modifier la carrière
+  // (handleCommand, chaque jour d'une avance « Continuer »), jamais par la présentation. Avant le 30/11/2026, la
+  // projection le posait : une semaine jouée sans affichage (jours d'une avance, simulations) s'entraînait sans lui, et
+  // un simple snapshot changeait la suite de la carrière (blessures, progression, résultats).
+  // Contexte du calendrier lu dans la VM : les champs du modèle Monde (world-model.cjs, avant-saison.cjs) dont
+  // calendarContext, calendarPlanning et calendarMail ont besoin ; null hors carrière Monde.
+  const PROGRAMME_CONTEXTE=`(()=>{if(typeof S==='undefined'||!S||typeof CDWorldCareer==='undefined'||!CDWorldCareer.active(S))return null;
+   const W=CDWorldCareer,confirmed=S.worldMode.resultConfirmed?S.live:null,joues=new Set(S.history.map(r=>r.fixtureId));
+   if(confirmed?.worldContext)joues.add(confirmed.worldContext.id);
+   const id=x=>({id:x});
+   let today=W.calendarToday(S);
+   if(typeof CDPreseason!=='undefined'&&CDPreseason.pending(S))today=CDPreseason.pending(S).today;
+   const calendar=S.worldMode.fixtures.filter(f=>f.homeId===S.club||f.awayId===S.club).map(f=>({id:f.id,week:f.week,date:f.date,home:id(f.homeId),away:id(f.awayId),played:joues.has(f.id),phase:f.phase,neutral:f.neutral}))
+    .sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+   return {club:id(S.club),live:S.live&&!confirmed?true:null,calendar,meta:{mode:'world',season:S.season??null,week:S.round,calendarToday:today,date:W.userFixture(S)?.date||null}};
+  })()`;
+  function programmeDeLaCarriere(){
+   const model=peek('!!S')?JSON.parse(run('JSON.stringify('+PROGRAMME_CONTEXTE+')')):null;
+   if(!model)return null;
+   {const over=national.calendarOverride();if(over){if(over.today)model.meta.calendarToday=over.today;if(over.empty)model.calendar=[];}}
+   const {fixtures,today,simulatedDates}=calendarContext(model);
+   if(simulatedDates)return null;
+   const stored=calendarState();
+   const mail=today?calendarMail.observe(fixtures,stored.mail,{today,clubId:model.club.id,season:model.meta.season}):stored.mail;
+   const semaine=calendarPlanning.project({...model,calendar:fixtures},stored.planning,today,{anchors:calendarMail.anchors(mail)}).week;
+   return semaine?JSON.parse(JSON.stringify({...semaine,season:model.meta.season,round:model.meta.week})):null;
+  }
+  // Ancien comportement (avant le 30/11/2026), pour les tests seulement (testVm, ancienProgrammeSemaine) : programme posé
+  // par la projection, jamais au début d'une commande. Sert à écrire un journal tel que l'ancien jeu l'écrivait (jours
+  // d'un « Continuer » avec les séances d'une semaine passée), repris ensuite par le moteur actuel.
+  const ancienProgramme=options.testVm===true&&options.ancienProgrammeSemaine===true;
+  // Échec du calcul : aucun programme (semaine standard) dans le jeu ; erreur levée dans les tests (testVm).
+  const poserProgrammeCourant=()=>{if(ancienProgramme)return;try{ctx.nativeProgrammeEffets=programmeDeLaCarriere();}catch(error){ctx.nativeProgrammeEffets=null;if(options.testVm===true)throw error;}};
   function projectCalendar(model, operation){
-   ctx.nativeProgrammeEffets=null;
+   if(ancienProgramme)ctx.nativeProgrammeEffets=null;
    if(!model.club)return;
    const {fixtures,today,simulatedDates}=calendarContext(model);
    const stored=calendarState();
@@ -444,10 +480,8 @@ function createBridge(options={}){
     ...(fixtures===model.calendar ? {} : {fixtures}),simulatedDates
    };
    model.calendarMail=calendarMail.project(mail);
-   // Effets des séances de la semaine en cours (calendar-planning.cjs weekEffects) : lus par trainWeek dans la VM
-   // (programme-semaine.cjs) pour le club du manager, seulement pour cette saison et cette semaine.
-   const semaine=model.calendarPlanning.week;
-   ctx.nativeProgrammeEffets=semaine&&!simulatedDates?JSON.parse(JSON.stringify({...semaine,season:model.meta?.season,round:model.meta?.week})):null;
+   // Programme de la semaine (séances) : posé par la carrière (programmeDeLaCarriere), jamais par la présentation.
+   if(ancienProgramme){const semaine=model.calendarPlanning.week;ctx.nativeProgrammeEffets=semaine&&!simulatedDates?JSON.parse(JSON.stringify({...semaine,season:model.meta?.season,round:model.meta?.week})):null;}
    if(operation&&(JSON.stringify(mail)!==JSON.stringify(stored.mail)||JSON.stringify(planning)!==JSON.stringify(stored.planning))){
     validateCalendarState({planning,mail});
     ctx.nativeCalendarState=JSON.parse(JSON.stringify({planning,mail}));
@@ -843,18 +877,19 @@ function createBridge(options={}){
    persist();
   }
   // Ligne du journal pour la commande qui vient de réussir (graine avant/après, horloge utilisée).
-  // Séances de la semaine (nativeProgrammeEffets) : posées dans la VM par la projection du calendrier (projectCalendar),
-  // hors de l'état S, et lues par la séance du club (programme-semaine.cjs, entrainement-cible.cjs : progression,
-  // fatigue, moral, tirage de blessure). Dans le jeu, la commande s'exécute donc avec celles de la dernière projection.
-  // Un rejeu (journal, avance « Continuer » reprise) ne projette pas : chaque action garde celles qu'elle a trouvées
-  // (`w`), reposées avant de la rejouer. Ligne d'un ancien journal, sans `w` : la projection qui la précédait dans le
-  // jeu est refaite (sinon la séance du coup d'envoi tirait autrement et la reprise s'arrêtait sur « résultat différent »).
+  // Séances de la semaine (nativeProgrammeEffets) : posées dans la VM au début de chaque commande d'après la carrière
+  // (programmeDeLaCarriere), hors de l'état S, et lues par la séance du club (programme-semaine.cjs,
+  // entrainement-cible.cjs : progression, fatigue, moral, tirage de blessure).
+  // Un rejeu (journal, avance « Continuer » reprise) garde celles que chaque action a trouvées (`w`), reposées avant de la
+  // rejouer. Ligne d'un ancien journal, sans `w` : celles de la carrière avant la commande (même calcul que la projection
+  // qui la précédait dans le jeu ; sinon la séance du coup d'envoi tirait autrement et la reprise s'arrêtait sur
+  // « résultat différent »).
   const programmeEnVigueur=()=>ctx.nativeProgrammeEffets?JSON.parse(JSON.stringify(ctx.nativeProgrammeEffets)):null;
   const poserProgramme=action=>{
    if(Object.hasOwn(action,'w')){ctx.nativeProgrammeEffets=action.w?JSON.parse(JSON.stringify(action.w)):null;return;}
    // Pendant un match, aucune séance ne se joue (faite avant le coup d'envoi) : projection inutile (direct compris).
    if(peek('!!S?.live'))return;
-   try{projectionCache.clear();snapshotRaw();}catch{ctx.nativeProgrammeEffets=null;}finally{projectionCache.clear();}
+   poserProgrammeCourant();
   };
   // `w` : séances de la semaine en vigueur au début de la commande (programmeEnVigueur).
   const journalAppend=(command,payload,priorSeed,programme)=>{if(preMatch)return;try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);journal.append({c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme});}catch(e){const failure=Error('Décision non notée dans le journal de sauvegarde : '+e.message);failure.storageFailure=true;throw failure;}};
@@ -998,7 +1033,9 @@ function createBridge(options={}){
     // y compris le premier snapshot en lecture seule après une reprise (plancher et prévision).
     if(!ctx.nativeClubBudget){ctx.nativeClubBudget=require('./club-budget.cjs');ctx.nativeStartingSalaries=require('./starting-salaries.cjs');ctx.nativeLeagueEconomy=require('./league-economy.cjs');run(ctx.nativeClubBudget.BRANCHEMENT);ctx.nativeClubHealth=require('./club-finance-health.cjs');run(ctx.nativeClubHealth.BRANCHEMENT);ctx.nativeClubOwner=require('./club-owner.cjs');run(ctx.nativeClubOwner.BRANCHEMENT);ctx.nativeClubInvestments=require('./club-investments.cjs');run(ctx.nativeClubInvestments.BRANCHEMENT);run(ctx.nativeProlongations.BRANCHEMENT);run(ctx.nativeStaffRenouvellement.BRANCHEMENT);ctx.nativeA2R=require('./a2r.cjs');run(ctx.nativeA2R.BRANCHEMENT);ctx.nativePresidentReprise=require('./president-reprise.cjs');run(ctx.nativePresidentReprise.BRANCHEMENT);ctx.nativeBudgetTransferts=require('./budget-transferts.cjs');run(ctx.nativeBudgetTransferts.BRANCHEMENT);ctx.nativeVenteJoueurs=require('./vente-joueurs.cjs');run(ctx.nativeVenteJoueurs.BRANCHEMENT);ctx.nativeCalendrierMutations=require('./calendrier-mutations.cjs');run(ctx.nativeCalendrierMutations.BRANCHEMENT);}
     const syncedAtStart=versionsSynced;
-    if(!READ_ONLY.has(command)){peek('nativeSectionsFresh=false');stateEpoch++;versionsSynced=false;}
+    // Programme de la semaine de la carrière telle qu'elle est au début de la commande (jamais pendant le direct : aucune
+    // séance ne s'y joue) ; un rejeu repose celui noté dans son journal (poserProgramme).
+    if(!READ_ONLY.has(command)){peek('nativeSectionsFresh=false');stateEpoch++;versionsSynced=false;if(!replay&&!peek('!!S?.live'))poserProgrammeCourant();}
     if(command==='snapshot')return {id,ok:true,model:snapshot()};
     if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');const backup=path.join(dataDir,'donnees-endommagees-'+randomUUID()+'.json');fs.copyFileSync(file,backup,fs.constants.COPYFILE_EXCL);recoveryBackup=backup;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
     if(profileError&&!['snapshot','shutdown'].includes(command))throw Error(profileError+' Confirme la récupération du profil.');
@@ -1563,7 +1600,7 @@ function createBridge(options={}){
    // sans rien écrire ; « Jour suivant », lui, la confie au staff.
    if(current.days===0&&before?.decisions?.length)return {id,ok:false,model:snapshot(),error:continuer.decisionText(before.decisions)};
    for(;;){
-    const seedBefore=seed,programmeJour=programmeEnVigueur(),r=handleCommand({id,command:'advance_day',payload:{fromDate:today}},true);
+    poserProgrammeCourant();const seedBefore=seed,programmeJour=programmeEnVigueur(),r=handleCommand({id,command:'advance_day',payload:{fromDate:today}},true);
     if(!r.ok){
      // Jour différé en échec après modification (sans copie d'annulation) : retour au début de l'avance et rejeu des
      // jours déjà passés, puis comme avant.
@@ -1765,7 +1802,7 @@ function createBridge(options={}){
    try{run('S=JSON.parse(nativeRepriseTexte);pendingSave=null;nativeSaveSections=null;nativeSectionsFresh=false;nativeSystems.clearTransient(false);if(typeof nativeStateVersions!=="undefined")nativeStateVersions.reset();'+MEMOS_REPRISE+'.poser(nativeRepriseMemos);');}finally{delete ctx.nativeRepriseTexte;delete ctx.nativeRepriseMemos;}
    projectionCache.clear();sectionMemo.abort();knowledgeMemo.clear();projectionState=null;versionsSynced=false;stateEpoch++;
   };
-  if(options.testVm===true)return {handle,close,flush,pending,vm:{ctx,run:(source,timeout=180000)=>vm.runInContext(source,ctx,{timeout}),seed:()=>seed,setSeed:value=>{seed=value>>>0;},store:()=>store,etat:etatReprise,reprendre}};
+  if(options.testVm===true)return {handle,close,flush,pending,programme:()=>programmeDeLaCarriere(),vm:{ctx,run:(source,timeout=180000)=>vm.runInContext(source,ctx,{timeout}),seed:()=>seed,setSeed:value=>{seed=value>>>0;},store:()=>store,etat:etatReprise,reprendre}};
   return {handle,close};
  }catch(e){close();throw e;}
 }
