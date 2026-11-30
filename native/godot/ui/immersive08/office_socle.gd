@@ -1,4 +1,4 @@
-extends RefCounted
+﻿extends RefCounted
 ## Écran Bureau, socle (découpe de office_canvas.gd, sans changement) : préloads, constantes, petites aides de dessin
 ## en statiques (plaque, titre, liens, zones cliquables, pastilles, forme), lignes du classement court, noms de joueurs cliquables.
 ## Chaîne d’héritage : socle ← affiche du prochain match ← priorités et groupe ← rangée du bas (classement, courrier, prochains matchs) ← office_canvas.gd (fichier public).
@@ -27,12 +27,41 @@ const GAP := 16
 const TOP := 0
 ## Bandeau d'illustration voilé de l'affiche (≤ 160 px réels : 170 unités ≈ 124 px à 1920).
 const BAND := 118
-const FIXTURE_H := 430
+## Carte du prochain match pleine largeur (refonte du 30/11/2026) et sa bande « nos 5 / dernier duel / leurs 5 » en bas.
+const FIXTURE_H := 500
+const FORME_H := 104
+## Trois colonnes sous la carte (classement ; action à faire + groupe ; courrier + saison) : largeurs et hauteurs.
+const COL_W := [740, 740, 736]
+const COL_H := 760
+const ACTIONS_H := 230
+const JOURNAL_H := 420
+## Hauteur d'une ligne du classement complet, pour adapter la colonne aux grandes ligues.
+const STANDING_ROW_H := 40
 const ROW2_H := 430
 const ROW3_H := 295
 ## Lignes du classement court (notre club et ses voisines).
 const STANDINGS_ROWS := 4
 const TIMELINE_H := 190
+## Page tenue sur un écran (consigne de Léo du 30/11/2026) : échelle réelle (pixels d'écran par pixel de coque) de la
+## zone de contenu, posée par office_canvas.gd avant la construction ; hauteur de la carte du prochain match (unités).
+static var echelle := 0.9736
+static var fixture_h := float(FIXTURE_H)
+## Aucun résultat ni duel à montrer (avant le 1er match) : la bande du bas de la carte disparaît, la carte rend sa hauteur.
+static var forme_vide := false
+
+## Hauteur (unités) d'une cible cliquable d'au moins 24 px réels à l'écran.
+static func atteinte(hauteur: float) -> float:
+	return maxf(hauteur, ceilf(24.5 / maxf(.1, C.density * echelle)))
+
+## Rectangle de commande agrandi verticalement autour de son centre jusqu'à 24 px réels (voir atteinte).
+static func _cible_24(rectangle: Rect2) -> Rect2:
+	var h := atteinte(rectangle.size.y)
+	return Rect2(rectangle.position.x, rectangle.position.y - (h - rectangle.size.y) / 2.0, rectangle.size.x, h)
+
+## Corps minimal (unités) d'un texte de 12 px réels.
+static func corps_min() -> float:
+	return float(C.plancher) / maxf(.1, C.density)
+
 const JOURS := ["DIMANCHE", "LUNDI", "MARDI", "MERCREDI", "JEUDI", "VENDREDI", "SAMEDI"]
 
 # ---------------------------------------------------------------------------------------------------------
@@ -72,7 +101,7 @@ static func _ex(label: Label) -> Label:
 
 static func _largeur(texte: String, taille: int, police: Font = null) -> float:
 	var font: Font = police if police != null else Charte.texte_moyen()
-	return font.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return font.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 ## Lien texte avec flèche (« Réception → ») : bouton plat DM Sans, focus visible ; `droite` : bord droit à x.
 static func _lien(parent: Control, x: float, y: float, texte: String, action: Callable, id: String, taille: int = 20, droite: bool = false) -> Button:
@@ -87,7 +116,7 @@ static func _lien(parent: Control, x: float, y: float, texte: String, action: Ca
 static func _principal(parent: Control, rectangle: Rect2, caption: String, action: Callable, id: String, accent: Color, icone: String = "arrow") -> Button:
 	var bouton := D.button(parent, rectangle, caption, action, true, icone, false, accent, id)
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS_ITALIQUE)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(25)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(25)))
 	# Continuer (coque) porte l'unique aplat doré de l'écran : ce bouton est une pilule à contour `LINE`, texte crème.
 	var pilule := Charte.RAYON_PILULE
 	var etats := {"normal": C.box(Color.TRANSPARENT, C.LINE, pilule, 18), "hover": C.box(C.RAISED, C.FAINT, pilule, 18),
@@ -130,7 +159,7 @@ static func _crest(parent: Node, club: Dictionary, rectangle: Rect2) -> void:
 	D.place(image, rectangle)
 
 static func _label_reading(app: Control, parent: Node, label: Label, target: Dictionary, id: String, caption: String) -> Button:
-	return Office.reading_overlay(app, parent, Rect2(label.position / C.density, label.size / C.density), target, id, caption)
+	return Office.reading_overlay(app, parent, _cible_24(Rect2(label.position / C.density, label.size / C.density)), target, id, caption)
 
 static func _scheduled_reading(app: Control, parent: Node, fixture: Dictionary, opponent: Label, timing: Label) -> void:
 	var club := Office.fixture_opponent(app.model, fixture)
@@ -217,13 +246,30 @@ static func names_in(model: Dictionary, texte: String) -> Array:
 static func _lettre(c: String) -> bool:
 	return c.to_lower() != c.to_upper() or c.is_valid_int()
 
+## Texte d'une ligne dont les noms de joueurs deviendront cliquables (`noms_cliquables`) : après chaque nom, des espaces
+## insécables gardent la place du (i) de la mini-fiche, posé juste après le nom, pour qu'il ne morde pas le mot suivant.
+## `mini` : plus petit corps que le texte peut prendre (`_ajuste_texte`), la place reste suffisante à ce corps.
+static func place_info(model: Dictionary, texte: String, mini: int, police: Font) -> String:
+	var trouves := names_in(model, texte)
+	if trouves.is_empty(): return texte
+	var espace := maxf(1.0, police.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(mini))).x)
+	var bourrage := String.chr(0x00A0).repeat(ceili((info_px() + 3.0) / espace))
+	var sortie := texte
+	for i in range(trouves.size() - 1, -1, -1):
+		var fin := int(trouves[i].end)
+		sortie = sortie.substr(0, fin) + bourrage + sortie.substr(fin)
+	return sortie
+
+## Côté du (i) de mini-fiche en pixels réels (CarteSurvol.lier_info : icône 18 unités, 14 px au moins).
+static func info_px() -> float: return maxf(14.0, float(C.px(18)))
+
 ## Pose, sur chaque nom de joueur du texte écrit dans `zone` (unités de la page), un bouton transparent : clic = fiche
 ## du joueur, survol = mini-fiche. `zone` est le rectangle du texte (largeur de retour à la ligne comprise).
-static func noms_cliquables(app: Control, parent: Control, zone: Rect2, texte: String, taille: int, police: Font) -> void:
+static func noms_cliquables(app: Control, parent: Control, zone: Rect2, texte: String, taille: int, police: Font, info: bool = true) -> void:
 	if app.get("navigation_controller") == null or not is_instance_valid(app.get("navigation_controller")): return
 	var trouves := names_in(app.model, texte)
 	if trouves.is_empty(): return
-	var px := maxi(12, C.px(taille))
+	var px := maxi(C.plancher, C.px(taille))
 	var paragraphe := TextParagraph.new()
 	paragraphe.add_string(texte, police, px)
 	paragraphe.width = C.px(zone.size.x)
@@ -241,6 +287,8 @@ static func noms_cliquables(app: Control, parent: Control, zone: Rect2, texte: S
 			var lien := Link.styled_button(parent, Rect2(zone.position.x + avant - 2, zone.position.y + ligne * haut, large + 4, hauteur), "", taille, Charte.IVOIRE, "OfficeNom_%s_%d" % [str(trouve.id).validate_node_name(), int(trouve.start)])
 			lien.accessibility_name = "Ouvrir la fiche · " + texte.substr(int(trouve.start), int(trouve.end) - int(trouve.start))
 			lien.pressed.connect(func(): app.navigation_controller.open_entity(cible))
-			lien.set_meta("info_dehors", true)
-			CarteSurvol.lier_info(app, lien, str(trouve.id), "squad", Callable(), true)
+			# Hauteur de la ligne en pixels : le (i) se centre sur elle, même si la cible est agrandie à 24 px.
+			lien.set_meta("info_dehors", float(paragraphe.get_line_size(ligne).y))
+			# Sans (i) (objet trop long pour sa place) : le nom reste un lien vers la fiche, rien au survol.
+			if info: CarteSurvol.lier_info(app, lien, str(trouve.id), "squad", Callable(), true)
 			break

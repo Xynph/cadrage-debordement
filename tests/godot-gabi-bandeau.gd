@@ -11,7 +11,7 @@ extends SceneTree
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const ROUTES := ["Réception", "Bureau", "Effectif", "Composition", "Préparation", "Recrutement", "Club", "Finances", "Classements", "Formation"]
-const OFFICE_CARDS := ["OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal", "OfficeRecruitment", "OfficeTimeline", "OfficeRecentResults"]
+const OFFICE_CARDS := ["OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal", "OfficeRecruitment"]
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -319,26 +319,34 @@ func bureau() -> void:
 	var rect := zone.get_global_rect()
 	var body: Rect2 = app.body_scroll.get_global_rect()
 	check(rect.position.x >= body.position.x - 1 and rect.end.x <= body.end.x + 1, "Zone de Gabi dans la largeur de l'écran")
-	check(rect.size.y >= rect.size.x * 1.1, "Zone de Gabi en hauteur (semaine, prochains matchs, buste)")
+	# Refonte du 30/11 : Gabi est dans le bloc Saison (plus une colonne haute) ; la zone garde la hauteur de son buste.
+	check(rect.size.y >= 150.0 * app.size.y / 1080.0, "Zone de Gabi à la hauteur de son buste (saison, bilan, buste)")
 	for id: String in OFFICE_CARDS:
 		var card: Control = app.root_content.find_child(id, true, false)
 		# La frise « Prochains matchs » est dans la colonne de Gabi (choix de Léo) : elle n'est pas à côté mais dedans.
 		if card == null or zone.is_ancestor_of(card): continue
 		check(not card.get_global_rect().intersects(rect), "Zone de Gabi sans chevauchement : " + id)
-	var carnet: Control = zone.find_child("GabiCarnet", true, false)
+	# Le carnet de la semaine n'est plus au Bureau (30/11) : le bilan de la saison (objectif du conseil) et le lien « Mon carnet » le remplacent.
+	var carnet: Control = zone.find_child("OfficeBoardObjective", true, false)
 	var figure: Control = zone.find_child("GabiBureauFigure", true, false)
-	check(carnet != null and figure != null, "Carnet de la semaine et buste de Gabi")
+	check(carnet != null and zone.find_child("OpenCoachNotebook", true, false) != null and figure != null, "Bilan de la saison, lien du carnet et buste de Gabi")
 	if carnet != null and figure != null:
-		check(not carnet.get_global_rect().intersects(figure.get_global_rect()), "Buste de Gabi sous son carnet, sans chevauchement")
-		check(rect.grow(1).encloses(carnet.get_global_rect()) and rect.grow(1).encloses(figure.get_global_rect()), "Carnet et figure dans la zone")
+		check(not carnet.get_global_rect().intersects(figure.get_global_rect()), "Buste de Gabi sans chevauchement du bilan de la saison")
+		check(rect.grow(1).encloses(carnet.get_global_rect()) and rect.grow(1).encloses(figure.get_global_rect()), "Bilan et figure dans la zone")
 		check((figure as TextureRect).texture != null, "Buste de Gabi rendu")
 		check(figure.get_global_rect().size.y >= app.size.y * .14 and figure.get_global_rect().size.y <= app.size.y * .22, "Buste de Gabi de 160 à 200 px (%d px de haut)" % figure.get_global_rect().size.y)
-	# Carnet allégé (21/11) : la phrase du match et le conseil ; le groupe et l'alerte sont dans l'État du groupe.
-	for key in ["groupe", "alerte"]: check(zone.find_child("GabiLigne_" + key, true, false) == null, "Carnet sans doublon de l'État du groupe : " + key)
-	for key in ["match", "conseil"]:
-		var line: Label = zone.find_child("GabiLigne_" + key, true, false)
-		check(line != null and not line.text.strip_edges().is_empty(), "Synthèse de la semaine : " + key)
-		if line != null and carnet != null: check(carnet.get_global_rect().grow(1).encloses(line.get_global_rect()), "Ligne dans le carnet : " + key)
+	# Plus de carnet de la semaine (30/11) : pas de doublon de l'État du groupe, la parole de Gabi (bulle fixe) porte le conseil.
+	for key in ["groupe", "alerte"]: check(zone.find_child("GabiLigne_" + key, true, false) == null, "Pas de doublon de l'État du groupe : " + key)
+	var parole: Label = zone.find_child("GabiBureauParole", true, false)
+	check(parole != null and not parole.text.strip_edges().is_empty(), "Synthèse de la semaine : conseil")
+	if parole != null: check(rect.grow(1).encloses(parole.get_global_rect()), "Parole de Gabi dans la zone : conseil")
+	var legende: Label = app.root_content.find_child("OfficeFixtureCaption", true, false)
+	# Avant la programmation des amicaux (début de carrière) il n'y a pas de prochain match : la carte dit alors où en est la semaine.
+	var carte_match: Control = app.root_content.find_child("OfficeFixture", true, false)
+	var dit_le_match: bool = legende != null and not legende.text.strip_edges().is_empty()
+	if not dit_le_match and carte_match != null:
+		dit_le_match = carte_match.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.is_visible_in_tree() and not l.text.strip_edges().is_empty())
+	check(dit_le_match, "Synthèse de la semaine : match (carte du prochain match)")
 	var follow: Button = zone.find_child("GabiBureauSuivre", true, false)
 	check(follow != null and follow.text == "Suivre le conseil", "Conseil avec action au Bureau")
 	if is_instance_valid(coach._pied):
@@ -405,7 +413,7 @@ func coupe() -> void:
 	check(zone == null or not zone.is_visible_in_tree(), "Gabi coupé : plus de Gabi dans le bandeau")
 	check(app.root_content.find_child("GabiBureau", true, false) == null, "Gabi coupé : Bureau classique")
 	var fixture: Control = app.root_content.find_child("OfficeFixture", true, false)
-	check(fixture != null and absf(fixture.size.x - 1496 * C.density) <= 1.5, "Gabi coupé : la colonne de droite garde les prochains matchs, les blocs ne bougent pas")
+	check(fixture != null and absf(fixture.size.x - 2248 * C.density) <= 1.5, "Gabi coupé : la carte du prochain match garde sa pleine largeur, les blocs ne bougent pas")
 	coach.open_help(); await settle()
 	coach.close(); await settle()
 	zone = app.root_content.find_child("GabiBandeau", true, false)

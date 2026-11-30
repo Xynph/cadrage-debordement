@@ -15,7 +15,7 @@ const VIOLET := Color("a88bd6")     ## confiance
 const TURQUOISE := Color("4fb3a9")  ## repos
 
 static func largeur(texte: String, taille: int, poids: int = 700) -> float:
-	return C.font(poids).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return C.font(poids).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 ## Pastille d'état : voile de la couleur, coins 6 px, icône (id de icon-paths.json) ou symbole en tête, texte de la
 ## couleur. `baseline` : ligne de base du texte. Le libellé porte le nom `id` (lisible par les tests), le fond `id + "Fond"`.

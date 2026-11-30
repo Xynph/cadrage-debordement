@@ -1,0 +1,812 @@
+{
+ "source": "Classement mondial masculin World Rugby, publication publique effective au 30/11/2026 (positions et points). Noms français, codes de drapeaux flag-icons.",
+ "date": "2026-11-30",
+ "rules": {
+  "gapCap": 10,
+  "homeAdvantage": 0,
+  "bigWinMargin": 15,
+  "bigWinFactor": 1.5,
+  "worldCupFactor": 2,
+  "newNationPoints": 30
+ },
+ "nations": [
+  {
+   "pos": 1,
+   "id": "FRA",
+   "name": "France",
+   "flag": "fr",
+   "points": 90.58
+  },
+  {
+   "pos": 2,
+   "id": "IRE",
+   "name": "Irlande",
+   "flag": "ie",
+   "points": 90.43
+  },
+  {
+   "pos": 3,
+   "id": "NZL",
+   "name": "Nouvelle-Zélande",
+   "flag": "nz",
+   "points": 90.17
+  },
+  {
+   "pos": 4,
+   "id": "RSA",
+   "name": "Afrique du Sud",
+   "flag": "za",
+   "points": 89.17
+  },
+  {
+   "pos": 5,
+   "id": "ENG",
+   "name": "Angleterre",
+   "flag": "gb-eng",
+   "points": 87.48
+  },
+  {
+   "pos": 6,
+   "id": "SCO",
+   "name": "Écosse",
+   "flag": "gb-sct",
+   "points": 83.91
+  },
+  {
+   "pos": 7,
+   "id": "ARG",
+   "name": "Argentine",
+   "flag": "ar",
+   "points": 83
+  },
+  {
+   "pos": 8,
+   "id": "AUS",
+   "name": "Australie",
+   "flag": "au",
+   "points": 82.51
+  },
+  {
+   "pos": 9,
+   "id": "WAL",
+   "name": "Pays de Galles",
+   "flag": "gb-wls",
+   "points": 79.65
+  },
+  {
+   "pos": 10,
+   "id": "FIJ",
+   "name": "Fidji",
+   "flag": "fj",
+   "points": 77.24
+  },
+  {
+   "pos": 11,
+   "id": "ITA",
+   "name": "Italie",
+   "flag": "it",
+   "points": 76.39
+  },
+  {
+   "pos": 12,
+   "id": "GEO",
+   "name": "Géorgie",
+   "flag": "ge",
+   "points": 74.86
+  },
+  {
+   "pos": 13,
+   "id": "JPN",
+   "name": "Japon",
+   "flag": "jp",
+   "points": 74.26
+  },
+  {
+   "pos": 14,
+   "id": "SAM",
+   "name": "Samoa",
+   "flag": "ws",
+   "points": 68.94
+  },
+  {
+   "pos": 15,
+   "id": "POR",
+   "name": "Portugal",
+   "flag": "pt",
+   "points": 68.24
+  },
+  {
+   "pos": 16,
+   "id": "USA",
+   "name": "États-Unis",
+   "flag": "us",
+   "points": 67.77
+  },
+  {
+   "pos": 17,
+   "id": "CHI",
+   "name": "Chili",
+   "flag": "cl",
+   "points": 67.07
+  },
+  {
+   "pos": 18,
+   "id": "TGA",
+   "name": "Tonga",
+   "flag": "to",
+   "points": 66.01
+  },
+  {
+   "pos": 19,
+   "id": "ESP",
+   "name": "Espagne",
+   "flag": "es",
+   "points": 65.19
+  },
+  {
+   "pos": 20,
+   "id": "URU",
+   "name": "Uruguay",
+   "flag": "uy",
+   "points": 65.17
+  },
+  {
+   "pos": 21,
+   "id": "CAN",
+   "name": "Canada",
+   "flag": "ca",
+   "points": 64.15
+  },
+  {
+   "pos": 22,
+   "id": "BEL",
+   "name": "Belgique",
+   "flag": "be",
+   "points": 62
+  },
+  {
+   "pos": 23,
+   "id": "ROU",
+   "name": "Roumanie",
+   "flag": "ro",
+   "points": 60.36
+  },
+  {
+   "pos": 24,
+   "id": "HKG",
+   "name": "Hong Kong Chine",
+   "flag": "hk",
+   "points": 58.03
+  },
+  {
+   "pos": 25,
+   "id": "ZIM",
+   "name": "Zimbabwe",
+   "flag": "zw",
+   "points": 57.64
+  },
+  {
+   "pos": 26,
+   "id": "NED",
+   "name": "Pays-Bas",
+   "flag": "nl",
+   "points": 56.44
+  },
+  {
+   "pos": 27,
+   "id": "NAM",
+   "name": "Namibie",
+   "flag": "na",
+   "points": 56.03
+  },
+  {
+   "pos": 28,
+   "id": "CZE",
+   "name": "Tchéquie",
+   "flag": "cz",
+   "points": 55.42
+  },
+  {
+   "pos": 29,
+   "id": "SUI",
+   "name": "Suisse",
+   "flag": "ch",
+   "points": 53.48
+  },
+  {
+   "pos": 30,
+   "id": "POL",
+   "name": "Pologne",
+   "flag": "pl",
+   "points": 52.84
+  },
+  {
+   "pos": 31,
+   "id": "PAR",
+   "name": "Paraguay",
+   "flag": "py",
+   "points": 52.15
+  },
+  {
+   "pos": 32,
+   "id": "RUS",
+   "name": "Russie",
+   "flag": "ru",
+   "points": 52.06
+  },
+  {
+   "pos": 33,
+   "id": "BRA",
+   "name": "Brésil",
+   "flag": "br",
+   "points": 51.5
+  },
+  {
+   "pos": 34,
+   "id": "KEN",
+   "name": "Kenya",
+   "flag": "ke",
+   "points": 50.09
+  },
+  {
+   "pos": 35,
+   "id": "MEX",
+   "name": "Mexique",
+   "flag": "mx",
+   "points": 49.97
+  },
+  {
+   "pos": 36,
+   "id": "GER",
+   "name": "Allemagne",
+   "flag": "de",
+   "points": 49.83
+  },
+  {
+   "pos": 37,
+   "id": "SWE",
+   "name": "Suède",
+   "flag": "se",
+   "points": 49.54
+  },
+  {
+   "pos": 38,
+   "id": "MLT",
+   "name": "Malte",
+   "flag": "mt",
+   "points": 49.34
+  },
+  {
+   "pos": 39,
+   "id": "KOR",
+   "name": "Corée du Sud",
+   "flag": "kr",
+   "points": 49.29
+  },
+  {
+   "pos": 40,
+   "id": "TUN",
+   "name": "Tunisie",
+   "flag": "tn",
+   "points": 49.25
+  },
+  {
+   "pos": 41,
+   "id": "MAR",
+   "name": "Maroc",
+   "flag": "ma",
+   "points": 47.54
+  },
+  {
+   "pos": 42,
+   "id": "UAE",
+   "name": "Émirats arabes unis",
+   "flag": "ae",
+   "points": 47.45
+  },
+  {
+   "pos": 43,
+   "id": "COL",
+   "name": "Colombie",
+   "flag": "co",
+   "points": 47.11
+  },
+  {
+   "pos": 44,
+   "id": "CAY",
+   "name": "Îles Caïmans",
+   "flag": "ky",
+   "points": 46.52
+  },
+  {
+   "pos": 45,
+   "id": "PHI",
+   "name": "Philippines",
+   "flag": "ph",
+   "points": 46.35
+  },
+  {
+   "pos": 46,
+   "id": "ALG",
+   "name": "Algérie",
+   "flag": "dz",
+   "points": 45.82
+  },
+  {
+   "pos": 47,
+   "id": "MAD",
+   "name": "Madagascar",
+   "flag": "mg",
+   "points": 45.76
+  },
+  {
+   "pos": 48,
+   "id": "SEN",
+   "name": "Sénégal",
+   "flag": "sn",
+   "points": 45.72
+  },
+  {
+   "pos": 49,
+   "id": "SRI",
+   "name": "Sri Lanka",
+   "flag": "lk",
+   "points": 45.53
+  },
+  {
+   "pos": 50,
+   "id": "UGA",
+   "name": "Ouganda",
+   "flag": "ug",
+   "points": 45.12
+  },
+  {
+   "pos": 51,
+   "id": "UKR",
+   "name": "Ukraine",
+   "flag": "ua",
+   "points": 44.99
+  },
+  {
+   "pos": 52,
+   "id": "TTO",
+   "name": "Trinité-et-Tobago",
+   "flag": "tt",
+   "points": 44.27
+  },
+  {
+   "pos": 53,
+   "id": "CRO",
+   "name": "Croatie",
+   "flag": "hr",
+   "points": 43.59
+  },
+  {
+   "pos": 54,
+   "id": "LUX",
+   "name": "Luxembourg",
+   "flag": "lu",
+   "points": 43.09
+  },
+  {
+   "pos": 55,
+   "id": "MAS",
+   "name": "Malaisie",
+   "flag": "my",
+   "points": 42.93
+  },
+  {
+   "pos": 56,
+   "id": "LTU",
+   "name": "Lituanie",
+   "flag": "lt",
+   "points": 42.37
+  },
+  {
+   "pos": 57,
+   "id": "MDA",
+   "name": "Moldavie",
+   "flag": "md",
+   "points": 41.11
+  },
+  {
+   "pos": 58,
+   "id": "KAZ",
+   "name": "Kazakhstan",
+   "flag": "kz",
+   "points": 40.49
+  },
+  {
+   "pos": 59,
+   "id": "ISR",
+   "name": "Israël",
+   "flag": "il",
+   "points": 40.49
+  },
+  {
+   "pos": 60,
+   "id": "BAR",
+   "name": "Barbade",
+   "flag": "bb",
+   "points": 40.43
+  },
+  {
+   "pos": 61,
+   "id": "TPE",
+   "name": "Taipei chinois",
+   "flag": "tw",
+   "points": 40.27
+  },
+  {
+   "pos": 62,
+   "id": "DEN",
+   "name": "Danemark",
+   "flag": "dk",
+   "points": 40.11
+  },
+  {
+   "pos": 63,
+   "id": "JAM",
+   "name": "Jamaïque",
+   "flag": "jm",
+   "points": 40
+  },
+  {
+   "pos": 64,
+   "id": "AUT",
+   "name": "Autriche",
+   "flag": "at",
+   "points": 39.65
+  },
+  {
+   "pos": 65,
+   "id": "LAT",
+   "name": "Lettonie",
+   "flag": "lv",
+   "points": 39.63
+  },
+  {
+   "pos": 66,
+   "id": "ZAM",
+   "name": "Zambie",
+   "flag": "zm",
+   "points": 39.24
+  },
+  {
+   "pos": 67,
+   "id": "COK",
+   "name": "Îles Cook",
+   "flag": "ck",
+   "points": 39.11
+  },
+  {
+   "pos": 68,
+   "id": "CIV",
+   "name": "Côte d’Ivoire",
+   "flag": "ci",
+   "points": 39.06
+  },
+  {
+   "pos": 69,
+   "id": "BER",
+   "name": "Bermudes",
+   "flag": "bm",
+   "points": 37.74
+  },
+  {
+   "pos": 70,
+   "id": "SRB",
+   "name": "Serbie",
+   "flag": "rs",
+   "points": 37.66
+  },
+  {
+   "pos": 71,
+   "id": "THA",
+   "name": "Thaïlande",
+   "flag": "th",
+   "points": 37.55
+  },
+  {
+   "pos": 72,
+   "id": "SGP",
+   "name": "Singapour",
+   "flag": "sg",
+   "points": 37.3
+  },
+  {
+   "pos": 73,
+   "id": "BOT",
+   "name": "Botswana",
+   "flag": "bw",
+   "points": 36.93
+  },
+  {
+   "pos": 74,
+   "id": "GUY",
+   "name": "Guyana",
+   "flag": "gy",
+   "points": 36.85
+  },
+  {
+   "pos": 75,
+   "id": "NGR",
+   "name": "Nigeria",
+   "flag": "ng",
+   "points": 36.82
+  },
+  {
+   "pos": 76,
+   "id": "VEN",
+   "name": "Venezuela",
+   "flag": "ve",
+   "points": 36.78
+  },
+  {
+   "pos": 77,
+   "id": "BUL",
+   "name": "Bulgarie",
+   "flag": "bg",
+   "points": 36.75
+  },
+  {
+   "pos": 78,
+   "id": "FIN",
+   "name": "Finlande",
+   "flag": "fi",
+   "points": 36.35
+  },
+  {
+   "pos": 79,
+   "id": "PER",
+   "name": "Pérou",
+   "flag": "pe",
+   "points": 35.75
+  },
+  {
+   "pos": 80,
+   "id": "AND",
+   "name": "Andorre",
+   "flag": "ad",
+   "points": 34.63
+  },
+  {
+   "pos": 81,
+   "id": "GHA",
+   "name": "Ghana",
+   "flag": "gh",
+   "points": 34.38
+  },
+  {
+   "pos": 82,
+   "id": "VIN",
+   "name": "Saint-Vincent-et-les-Grenadines",
+   "flag": "vc",
+   "points": 33.62
+  },
+  {
+   "pos": 83,
+   "id": "SLO",
+   "name": "Slovénie",
+   "flag": "si",
+   "points": 33.52
+  },
+  {
+   "pos": 84,
+   "id": "TUR",
+   "name": "Turquie",
+   "flag": "tr",
+   "points": 32.66
+  },
+  {
+   "pos": 85,
+   "id": "IND",
+   "name": "Inde",
+   "flag": "in",
+   "points": 31.83
+  },
+  {
+   "pos": 86,
+   "id": "HUN",
+   "name": "Hongrie",
+   "flag": "hu",
+   "points": 31.29
+  },
+  {
+   "pos": 87,
+   "id": "BUR",
+   "name": "Burkina Faso",
+   "flag": "bf",
+   "points": 31.05
+  },
+  {
+   "pos": 88,
+   "id": "GUM",
+   "name": "Guam",
+   "flag": "gu",
+   "points": 30.51
+  },
+  {
+   "pos": 89,
+   "id": "LES",
+   "name": "Lesotho",
+   "flag": "ls",
+   "points": 30.26
+  },
+  {
+   "pos": 90,
+   "id": "IRI",
+   "name": "Iran",
+   "flag": "ir",
+   "points": 30
+  },
+  {
+   "pos": 91,
+   "id": "CRC",
+   "name": "Costa Rica",
+   "flag": "cr",
+   "points": 29.04
+  },
+  {
+   "pos": 92,
+   "id": "CHN",
+   "name": "Chine",
+   "flag": "cn",
+   "points": 28.91
+  },
+  {
+   "pos": 93,
+   "id": "BIH",
+   "name": "Bosnie-Herzégovine",
+   "flag": "ba",
+   "points": 28.36
+  },
+  {
+   "pos": 94,
+   "id": "PNG",
+   "name": "Papouasie-Nouvelle-Guinée",
+   "flag": "pg",
+   "points": 27.68
+  },
+  {
+   "pos": 95,
+   "id": "LCA",
+   "name": "Sainte-Lucie",
+   "flag": "lc",
+   "points": 27.58
+  },
+  {
+   "pos": 96,
+   "id": "BAH",
+   "name": "Bahamas",
+   "flag": "bs",
+   "points": 27.46
+  },
+  {
+   "pos": 97,
+   "id": "QAT",
+   "name": "Qatar",
+   "flag": "qa",
+   "points": 25.31
+  },
+  {
+   "pos": 98,
+   "id": "UZB",
+   "name": "Ouzbékistan",
+   "flag": "uz",
+   "points": 25.28
+  },
+  {
+   "pos": 99,
+   "id": "SWZ",
+   "name": "Eswatini",
+   "flag": "sz",
+   "points": 25.07
+  },
+  {
+   "pos": 100,
+   "id": "RWA",
+   "name": "Rwanda",
+   "flag": "rw",
+   "points": 24.74
+  },
+  {
+   "pos": 101,
+   "id": "MRI",
+   "name": "Maurice",
+   "flag": "mu",
+   "points": 24.56
+  },
+  {
+   "pos": 102,
+   "id": "NOR",
+   "name": "Norvège",
+   "flag": "no",
+   "points": 24.5
+  },
+  {
+   "pos": 103,
+   "id": "PAK",
+   "name": "Pakistan",
+   "flag": "pk",
+   "points": 24.13
+  },
+  {
+   "pos": 104,
+   "id": "NEP",
+   "name": "Népal",
+   "flag": "np",
+   "points": 24
+  },
+  {
+   "pos": 105,
+   "id": "LAO",
+   "name": "Laos",
+   "flag": "la",
+   "points": 23.38
+  },
+  {
+   "pos": 106,
+   "id": "CMR",
+   "name": "Cameroun",
+   "flag": "cm",
+   "points": 23.12
+  },
+  {
+   "pos": 107,
+   "id": "NIU",
+   "name": "Niue",
+   "flag": "nu",
+   "points": 22.63
+  },
+  {
+   "pos": 108,
+   "id": "BDI",
+   "name": "Burundi",
+   "flag": "bi",
+   "points": 19.2
+  },
+  {
+   "pos": 109,
+   "id": "SOL",
+   "name": "Îles Salomon",
+   "flag": "sb",
+   "points": 17.97
+  },
+  {
+   "pos": 110,
+   "id": "INA",
+   "name": "Indonésie",
+   "flag": "id",
+   "points": 15.95
+  },
+  {
+   "pos": 111,
+   "id": "MON",
+   "name": "Monaco",
+   "flag": "mc",
+   "points": 11.17
+  },
+  {
+   "pos": 112,
+   "id": "GRE",
+   "name": "Grèce",
+   "flag": "gr",
+   "points": 10.55
+  },
+  {
+   "pos": 113,
+   "id": "VAN",
+   "name": "Vanuatu",
+   "flag": "vu",
+   "points": 9.29
+  },
+  {
+   "pos": 114,
+   "id": "ASA",
+   "name": "Samoa américaines",
+   "flag": "as",
+   "points": 7.53
+  }
+ ]
+}

@@ -28,6 +28,9 @@ const BOLD = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
 const EXTRA_BOLD = preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
 const BODY = preload("res://fonts/DMSans.ttf")
 static var density := 1.0
+## Plancher des corps de texte, en pixels de la coque (12 partout ; le Bureau le relève pendant sa construction pour
+## garder 12 px réels une fois la zone de contenu mise à l'échelle).
+static var plancher := 12
 static var _textures: Dictionary = {}
 
 class ArtTexture extends TextureRect:
@@ -56,7 +59,7 @@ static func px(value: float) -> int:
 
 ## Taille de police avec le plancher commun de 12 px (même règle que label et D.text).
 static func font_px(value: float) -> int:
-	return maxi(12, px(value))
+	return maxi(plancher, px(value))
 
 ## Cible minimale d'une commande, en pixels de fenêtre : 25 px, soit ≈ 24 px affichés une fois le gabarit
 ## ajusté au pied de page (shell._fit_layout, facteur ≥ 0,977 dès 1280 × 720).
@@ -175,7 +178,7 @@ static func label(text: Variant, font_size: int = 22, color: Color = IVORY, disp
 	var control := Label.new()
 	control.text = Base.n(text) if text is float or text is int else Base.Accord.texte(str(text))
 	control.add_theme_font_override("font", font(weight) if display else BODY)
-	control.add_theme_font_size_override("font_size", maxi(12, px(font_size)))
+	control.add_theme_font_size_override("font_size", maxi(plancher, px(font_size)))
 	control.add_theme_color_override("font_color", color)
 	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	control.set_meta("immersive_style_applied",true)
@@ -224,7 +227,7 @@ static func style_bouton_lien(bouton: BaseButton, taille: int = 19, souligne_au_
 		bouton.add_theme_color_override(key, Charte.IVOIRE)
 	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
 	bouton.add_theme_font_override("font", BOLD)
-	bouton.add_theme_font_size_override("font_size", maxi(12, px(taille)))
+	bouton.add_theme_font_size_override("font_size", maxi(plancher, px(taille)))
 	bouton.custom_minimum_size.y = 0
 	if bouton is Button:
 		(bouton as Button).alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -256,7 +259,7 @@ static func style_bouton_ivoire_plein(bouton: BaseButton, taille: int = 21) -> v
 		bouton.add_theme_color_override(key, Charte.PANNEAU)
 	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
 	bouton.add_theme_font_override("font", BOLD)
-	bouton.add_theme_font_size_override("font_size", maxi(12, px(taille)))
+	bouton.add_theme_font_size_override("font_size", maxi(plancher, px(taille)))
 	if bouton is Button:
 		(bouton as Button).icon = null
 
@@ -277,7 +280,7 @@ static func style_bouton_contour(bouton: BaseButton, taille: int = 21) -> void:
 		bouton.add_theme_color_override(key, Charte.IVOIRE)
 	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
 	bouton.add_theme_font_override("font", BOLD)
-	bouton.add_theme_font_size_override("font_size", maxi(12, px(taille)))
+	bouton.add_theme_font_size_override("font_size", maxi(plancher, px(taille)))
 	if bouton is Button:
 		(bouton as Button).icon = null
 

@@ -73,7 +73,8 @@ func cliquables(large: bool = true) -> void:
 		for id in ["OfficeFixture", "OfficeDecisions", "OfficeStandings", "OfficeJournal", "GabiBureau"]:
 			var bloc := page().find_child(id, true, false) as Control
 			if bloc != null: check(bloc.get_global_rect().end.y <= app.body_scroll.get_global_rect().end.y + 2.0, "Le Bureau tient sans défiler : %s finit à %d / %d" % [id, bloc.get_global_rect().end.y, app.body_scroll.get_global_rect().end.y])
-	if large: check(noms.any(func(n: String): return n.begins_with("OfficeTimelineTile")), "Chaque prochain match est cliquable")
+	# La frise « Prochains matchs » n'existe plus (30/11) : le prochain match reste cliquable par le badge de compétition de la carte (calendrier).
+	if large: check(noms.has("OfficeCalendarAction") and (not a_un_match or ancre("OfficeFixtureCompetition")), "Chaque prochain match est cliquable")
 	var messages: Array = app.model.get("messages", [])
 	if not messages.is_empty(): check(noms.any(func(n: String): return n.begins_with("OfficeJournalMessage")), "Chaque message du courrier est cliquable")
 	var fenetres_de_base := fenetres().size()
@@ -144,6 +145,116 @@ func bandeau_et_gabi() -> void:
 		check(fond != null and fond.bg_color.is_equal_approx(Charte.PANNEAU_2), "Bulle de Gabi en panneau-2")
 	if app.model.get("next") is Dictionary and not app.model.next.is_empty(): check(ancre("OfficeFaceAFace"), "Face-à-face chiffré des deux clubs présent")
 
+## Carte du prochain match (accord de Léo via le directeur, 30/11) : « Préparer le match » et « Dossier adverse » tiennent
+## entiers dans la carte, au-dessus de la bande des résultats, sans se chevaucher ; la carte est aux couleurs franches de
+## l'adversaire (jamais un gris, nettement distincte du fond de page) ; le classement ne perd aucun club sans le dire.
+func carte_et_classement(taille: Vector2i) -> void:
+	root.size = taille
+	await settle()
+	await bureau()
+	var nom := "%dx%d" % [taille.x, taille.y]
+	var carte := page().find_child("OfficeFixture", true, false) as Control if page() != null else null
+	var a_un_match: bool = app.model.get("next") is Dictionary and not app.model.next.is_empty()
+	check(carte != null and a_un_match, "%s : carte du prochain match affichée" % nom)
+	if carte == null or not a_un_match: return
+	lignes_du_haut(nom)
+	var cadre := carte.get_global_rect().grow(1.0)
+	var bande := page().find_child("OfficeFaceAFace", true, false) as Control
+	var rects: Array[Rect2] = []
+	for id in ["OfficePreparationAction", "OfficeOpponentFileAction"]:
+		var bouton := page().find_child(id, true, false) as Button
+		check(bouton != null and bouton.is_visible_in_tree(), "%s : bouton %s présent" % [nom, id])
+		if bouton == null: continue
+		var r := bouton.get_global_rect()
+		check(cadre.encloses(r), "%s : %s entier dans la carte (%s dans %s)" % [nom, id, r, cadre])
+		if bande != null: check(r.end.y <= bande.get_global_rect().position.y + .5, "%s : %s au-dessus de la bande des résultats (%d > %d)" % [nom, id, r.end.y, bande.get_global_rect().position.y])
+		for autre in rects: check(not autre.intersects(r), "%s : %s ne chevauche pas l'autre bouton" % [nom, id])
+		rects.append(r)
+	var style := carte.get_theme_stylebox("panel") as StyleBoxFlat
+	if style != null:
+		var fond := style.bg_color
+		check(fond.s >= .2, "%s : carte aux couleurs de l'adversaire, pas un gris (saturation %.2f)" % [nom, fond.s])
+		check(Charte.contraste(fond, Charte.FOND) >= 3.0, "%s : carte nettement distincte du fond de page (contraste %.2f)" % [nom, Charte.contraste(fond, Charte.FOND)])
+	var classement := page().find_child("OfficeStandings", true, false) as Control
+	if classement != null:
+		var lignes := classement.find_children("OfficeStandingRow_*", "Button", true, false).size()
+		var masques := 0
+		for trou: Node in classement.find_children("OfficeStandingsGap_*", "Button", true, false): masques += int(trou.get_meta("masques", 0))
+		var total := 0
+		for league: Dictionary in app.model.get("leagues", []):
+			if league.get("id") == app.model.get("meta", {}).get("leagueId"): total = league.get("rows", []).size()
+		if total > 0: check(lignes + masques == total, "%s : chaque club du classement est affiché ou compté dans « … +N » (%d + %d / %d)" % [nom, lignes, masques, total])
+		# Accord de Léo via le directeur (30/11) : aucun club d'une zone (qualification, barrage, relégation) caché, ni notre
+		# club, ni l'adversaire, ni le premier ; dès 1366 × 768, aucun club caché du tout.
+		var Zones: Script = load("res://ui/immersive08/standings_zones.gd")
+		var G: Script = load("res://ui/game_skin.gd")
+		var adverse: Variant = app.model.next.get("away", {}).get("id") if app.model.next.get("home", {}).get("id") == app.model.club.get("id") else app.model.next.get("home", {}).get("id")
+		var caches: Array[String] = []
+		for league: Dictionary in app.model.get("leagues", []):
+			if league.get("id") != app.model.get("meta", {}).get("leagueId"): continue
+			var rangs: Array = league.get("rows", [])
+			for i in rangs.size():
+				var ligne: Dictionary = rangs[i]
+				if classement.find_child("OfficeStandingRow_" + str(G.n(ligne.get("id", ""))), true, false) != null: continue
+				caches.append(str(ligne.get("name", ligne.get("id", ""))))
+				check(Zones.of(ligne).is_empty(), "%s : club de zone jamais caché (%s)" % [nom, str(ligne.get("name", ""))])
+				check(i > 0 and ligne.get("id") != app.model.club.get("id") and ligne.get("id") != adverse, "%s : premier, notre club et l'adversaire toujours visibles (%s caché)" % [nom, str(ligne.get("name", ""))])
+		if taille.y >= 768: check(caches.is_empty(), "%s : aucun club caché derrière « … +N » (%s)" % [nom, ", ".join(caches)])
+	# Les (i) de mini-fiche : zone cliquable d'au moins 24 px réels, 720p compris (accord de Léo via le directeur, 30/11).
+	for info: Node in page().find_children("CarteJoueurInfo_*", "Control", true, false):
+		var icone := info as Control
+		if not icone.is_visible_in_tree(): continue
+		var zone := icone.get_node_or_null("CarteJoueurInfoZone") as Control
+		var cote := icone.size * icone.get_global_transform_with_canvas().get_scale()
+		if zone != null: cote = cote.max(zone.size * zone.get_global_transform_with_canvas().get_scale())
+		check(minf(cote.x, cote.y) >= 24.0, "%s : (i) %s cliquable sur au moins 24 px (%.1f × %.1f)" % [nom, icone.name, cote.x, cote.y])
+
+## Encre réelle d'une ligne en Anton : du haut des capitales (accent compris, É/Û à 2254/2048 du corps, sinon 1776/2048)
+## à la ligne de base (rondes : 16/2048 dessous), sur la largeur du texte.
+func encre_anton(label: Label) -> Rect2:
+	var police: Font = label.get_theme_font("font")
+	var corps := label.get_theme_font_size("font_size")
+	var echelle := label.get_global_transform_with_canvas().get_scale()
+	var r := label.get_global_rect()
+	var base := r.position.y + police.get_ascent(corps) * echelle.y
+	var accent := RegEx.create_from_string("[ÉÈÊËÛÙÔÎÏÀÂ]").search(label.text) != null
+	var haut := corps * (2254.0 if accent else 1776.0) / 2048.0 * echelle.y
+	var large := police.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x * echelle.x
+	var x := r.position.x
+	if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER: x += (r.size.x * echelle.x - large) / 2.0
+	elif label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: x += r.size.x * echelle.x - large
+	return Rect2(x, base - haut, large, haut + corps * 16.0 / 2048.0 * echelle.y)
+
+## Accord de Léo via le directeur (30/11) : les trois lignes du haut de la carte (pastille de compétition, « JOURNÉE … ·
+## PROCHAIN MATCH », date) ne se chevauchent ni ne se touchent (au moins 1 px entre leurs encres).
+func lignes_du_haut(nom: String) -> void:
+	var badge := page().find_child("OfficeFixtureCompetition", true, false) as Control
+	var journee := page().find_child("OfficeFixtureCaption", true, false) as Label
+	var date := page().find_child("OfficeFixtureDate", true, false) as Label
+	check(badge != null and journee != null and date != null, "%s : pastille, journée et date présentes en haut de la carte" % nom)
+	if badge == null or journee == null or date == null: return
+	var zones := {"pastille": badge.get_global_rect(), "journée": encre_anton(journee), "date": encre_anton(date)}
+	var cles: Array = zones.keys()
+	for i in cles.size():
+		for j in range(i + 1, cles.size()):
+			var a: Rect2 = zones[cles[i]]
+			var b: Rect2 = zones[cles[j]]
+			check(not a.grow(1.0).intersects(b), "%s : %s et %s du haut de la carte sans chevauchement ni contact (%s / %s)" % [nom, cles[i], cles[j], a, b])
+
+## Teintes de la carte pour des paires de clubs réelles du jeu (couleurs du monde) : adversaire aux couleurs proches des
+## nôtres (Meadowbridge contre Alder Fen), adversaire ardoise (Greycliff), bleu profond, gris neutre : jamais un gris,
+## contraste ≥ 3 avec le fond de page et encre lisible (≥ 3).
+func teintes_carte() -> void:
+	var Affiche: Script = load("res://ui/immersive08/office_affiche.gd")
+	var nous := {"club": {"color": "#844b46", "color2": "#d4b340"}}
+	for eux: Dictionary in [{"color": "#a46e44", "color2": "#1b1d20"}, {"color": "#496b69", "color2": "#1b1d20"}, {"color": "#1e3a8a", "color2": "#1b1d20"}, {"color": "#596368", "color2": "#596368"}, {"color": "#d4b340", "color2": "#1b1d20"}]:
+		var t: Dictionary = Affiche._teintes(nous, eux)
+		var fond: Color = t.fond
+		check(fond.s >= .2, "Carte contre %s : couleur franche, pas un gris (saturation %.2f)" % [eux.color, fond.s])
+		check(Charte.contraste(fond, Charte.FOND) >= 3.0, "Carte contre %s : nettement distincte du fond de page (%.2f)" % [eux.color, Charte.contraste(fond, Charte.FOND)])
+		check(Charte.contraste(t.encre, fond) >= 3.0, "Carte contre %s : texte lisible (%.2f)" % [eux.color, Charte.contraste(t.encre, fond)])
+		check(not Charte._proche_de_l_or(fond), "Carte contre %s : jamais dorée" % eux.color)
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate(); root.add_child(app)
@@ -161,15 +272,29 @@ func run() -> void:
 	await cliquables()
 	await pas_d_or()
 	await bandeau_et_gabi()
+	teintes_carte()
 	# Bureau étroit (< 1600 px) : plus aucune fenêtre, tout ce qui a l'air cliquable ouvre quelque chose, pas d'aplat doré.
 	root.size = Vector2i(1280, 720)
 	await settle()
 	await cliquables(false)
 	await pas_d_or()
 	var interdits: Array[String] = []
-	for nom in ["OpenCoachNotebook", "OfficeManagerPlanning"]:
+	for nom in ["OfficeManagerPlanning"]:
 		if ancre(nom): interdits.append(nom)
-	check(interdits.is_empty(), "Le Bureau étroit n'ouvre plus de fenêtre carnet / planning : " + str(interdits))
+	check(interdits.is_empty(), "Le Bureau étroit n'ouvre plus de fenêtre planning : " + str(interdits))
+	# « Mon carnet → » est désormais dans le bloc Saison à toutes les tailles (30/11).
+	check(ancre("OpenCoachNotebook"), "Le lien « Mon carnet » existe aussi au Bureau étroit")
+	# Jour du premier match (carte complète) : boutons de la carte et classement, de 1920 à 1280.
+	check(await ContextualFlow.prepare_match_day(app, self, check), "Jour du premier match atteint")
+	for taille in [Vector2i(1920, 1080), Vector2i(1600, 900), Vector2i(1440, 900), Vector2i(1366, 768), Vector2i(1280, 720)]: await carte_et_classement(taille)
+	# Après un match joué (bande des derniers résultats présente, haut de carte resserré) : les trois lignes du haut.
+	var semaine := int(app.model.get("meta", {}).get("week", -1))
+	if await ContextualFlow.play_to_result(app, self, check) and await ContextualFlow.finish_match_week(app, self, check, semaine) and await ContextualFlow.prepare_match_day(app, self, check):
+		for taille in [Vector2i(1920, 1080), Vector2i(1440, 900), Vector2i(1366, 768), Vector2i(1280, 720)]:
+			root.size = taille
+			await settle()
+			await bureau()
+			if page() != null and page().find_child("OfficeFixture", true, false) != null: lignes_du_haut("%dx%d après un match" % [taille.x, taille.y])
 	print("BUREAU DA : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop(); app.queue_free(); await settle()
 	quit(0 if failures.is_empty() else 1)
