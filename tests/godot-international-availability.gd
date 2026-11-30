@@ -15,6 +15,15 @@ func check(value: bool, message: String) -> void:
 		failures.append(message)
 		printerr("FAIL: ", message)
 
+## Jauge de réputation et pastille Chances ne se contredisent jamais : mêmes seuils (±5) que le moteur
+## (élevées si réputation − exigence ≥ 5, moyennes si ≥ −5, faibles sinon).
+func verifier_couleur_jauge() -> void:
+	var visuel = load("res://ui/selections_visuel.gd")
+	var charte = load("res://ui/charte.gd")
+	for ecart in range(-20, 21):
+		var attendue = charte.CONDITION if ecart >= 5 else (charte.INTENSIF if ecart >= -5 else charte.PERTE)
+		check(visuel.couleur_jauge(50.0 - ecart, 50.0) == attendue, "Jauge de réputation · couleur = chances pour un écart de %d" % ecart)
+
 func settle() -> void:
 	for index in 8: await process_frame
 
@@ -317,6 +326,7 @@ func run() -> void:
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
 	check(await ready_for_input(), "Démarrage du vrai moteur")
+	verifier_couleur_jauge()
 	app.timer.stop()
 	app._command("new_career", {"mode":"world-champ", "club":102})
 	check(await ready_for_input(), "Création d’une carrière club")

@@ -598,6 +598,11 @@ static func _fourchette(a: Variant, b: Variant, suffixe: String) -> String:
 	if int(a) == int(b): return "%d %s" % [int(a), suffixe]
 	return "%d–%d %s" % [int(a), int(b), suffixe]
 
+## Couleur de la jauge : mêmes seuils (±5) que les chances du moteur, pour que jauge et pastille ne se contredisent jamais.
+static func couleur_jauge(requise: float, mienne: float) -> Color:
+	if mienne < 0: return Charte.IVOIRE_2
+	return Charte.CONDITION if requise <= mienne - 5 else (Charte.INTENSIF if requise <= mienne + 5 else Charte.PERTE)
+
 ## Jauge de réputation : capsule à la hauteur demandée, trait crème à celle du manager (sans chiffre).
 static func _jauge(requise: float, mienne: float, tip: String) -> Control:
 	var j := Control.new()
@@ -610,8 +615,7 @@ static func _jauge(requise: float, mienne: float, tip: String) -> Control:
 		var w := j.size.x
 		var h := j.size.y
 		_boite(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PILULE, 0).draw(j.get_canvas_item(), Rect2(0, h * .5 - C.px(5), w, C.px(10)))
-		var couleur := Charte.IVOIRE_2
-		if mienne >= 0: couleur = Charte.CONDITION if requise <= mienne - 10 else (Charte.INTENSIF if requise <= mienne + 10 else Charte.PERTE)
+		var couleur := couleur_jauge(requise, mienne)
 		var cw := maxf(C.px(26), w * .14)
 		var x := clampf(requise / 100.0 * w - cw * .5, 0, w - cw)
 		_boite(couleur, Color.TRANSPARENT, Charte.RAYON_PILULE, 0).draw(j.get_canvas_item(), Rect2(x, h * .5 - C.px(6), cw, C.px(12)))
