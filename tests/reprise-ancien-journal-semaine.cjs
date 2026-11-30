@@ -22,7 +22,7 @@ const dossier = dir => path.join(dir, 'PrototypeGodot');
 const lignes = dir => fs.readFileSync(path.join(dossier(dir), J.FILE), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
 // testVm : plafond de la VM à 600 s au lieu des 15 s du jeu (seul effet sans leanModel, worker.cjs) ; l'avance de deux
 // semaines cherchée ici dépassait 15 s sur un runner chargé (run 46161229425, 28/11), comme les sondes de saison.
-const ouvrir = dataDir => M.ouvrir({ dataDir, journal: true, deferredCommits: true, testVm: true });
+const ouvrir = (dataDir, extra = {}) => M.ouvrir({ dataDir, journal: true, deferredCommits: true, testVm: true, ...extra });
 // Empreinte SHA-256 du texte de l'état exporté (preuve du moteur) : pas de copie de ~22 Mo.
 const exporter = jeu => { const p = jeu.call('export', { proof: true }).meta.exportRoundTripSha256; assert.match(p, /^[a-f0-9]{64}$/); return p; };
 const lundi = date => { const d = new Date(Date.parse(date)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
@@ -35,7 +35,10 @@ after(() => { if (racine) fs.rmSync(racine, { recursive: true, force: true }); }
 test('Ancien journal : un « Continuer » qui franchit une semaine est repris en entier, carrière identique', { timeout: 1500000 }, () => {
   racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-reprise-semaine-'));
   const partie = path.join(racine, 'partie');
-  const jeu = ouvrir(partie);
+  // Partie écrite par l'ancien moteur (ancienProgrammeSemaine : programme de la semaine posé par la projection, comme
+  // avant le 30/11/2026) : seul il notait des jours de « Continuer » avec les séances d'une semaine passée. La reprise
+  // plus bas se fait avec le moteur actuel, comme celle d'une vraie ancienne sauvegarde.
+  const jeu = ouvrir(partie, { ancienProgrammeSemaine: true });
   let coupure, etat, lignesAvance, perimees;
   try {
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102 }));
