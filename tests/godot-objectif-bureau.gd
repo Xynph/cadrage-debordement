@@ -74,12 +74,9 @@ func geometrie_bureau(taille: Vector2i) -> void:
 			await poser(2)
 			verifier(zone.encloses(bouton.get_global_rect()), "Bureau %s : ligne du classement %s lisible en entier" % [taille, bouton.name])
 	app.body_scroll.scroll_vertical = 0
-	var hauteurs: Array = []
-	for tuile: Node in app.find_children("OfficeTimelineTile*", "PanelContainer", true, false):
-		hauteurs.append(snappedf((tuile as Control).size.y, 0.5))
-	if not hauteurs.is_empty():
-		verifier(hauteurs.min() == hauteurs.max(), "Bureau %s : tuiles « Prochains matchs » à hauteur fixe %s" % [taille, hauteurs])
-		verifier(float(hauteurs.min()) <= C.px(Office.TIMELINE_TILE_JAPAN) + 1.0, "Bureau %s : tuiles « Prochains matchs » sans étirement %s" % [taille, hauteurs])
+	# La frise « Prochains matchs » n'existe plus (30/11) : le calendrier reste ouvrable depuis la carte du prochain match.
+	var calendrier := app.find_child("OfficeCalendarAction", true, false) as Control
+	verifier(calendrier != null and calendrier.is_visible_in_tree() and zone.encloses(calendrier.get_global_rect()), "Bureau %s : le calendrier reste ouvrable depuis la carte du prochain match" % taille)
 	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(sortie.path_join("bureau-%d.png" % taille.x))
@@ -121,18 +118,21 @@ func executer() -> void:
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
 	if app.timer: app.timer.stop()
 	app._navigate("Bureau"); await poser(20)
-	var carte := app.find_child("OfficeDecisions", true, false) as Control
-	verifier(carte != null, "carte des priorités")
+	# Refonte du 30/11 : l'objectif du conseil est dans le bloc SAISON (OfficeSeason, ou GabiBureau quand Gabi y est), pas dans OfficeDecisions.
+	var carte := (app.find_child("OfficeSeason", true, false) if app.find_child("OfficeSeason", true, false) != null else app.find_child("GabiBureau", true, false)) as Control
+	verifier(carte != null, "carte de la saison")
 	var texte := ""
 	if carte != null:
-		# L'objectif du conseil se lit sous le titre « Tes trois priorités » : « Top 6 · 4e · en avance ».
+		# L'objectif du conseil se lit sous le titre « Saison » : « Top 6 · 4e · en avance » (valeur, rang à côté, tendance en infobulle).
 		var objectif := carte.find_child("OfficeBoardObjective", true, false) as Label
 		verifier(objectif != null, "objectif du conseil")
 		if objectif != null:
-			texte = objectif.text
+			var suivant := objectif.get_parent().get_child(objectif.get_index() + 1) as Label
+			var tendance := objectif.tooltip_text.get_slice(" · ", 1)
+			texte = objectif.text + (" " + suivant.text if suivant != null else "") + " · " + tendance
 			verifier(carte.get_global_rect().encloses(objectif.get_global_rect()), "objectif dans la carte")
 			var titre := carte.find_child("CardTitle", true, false) as Label
-			verifier(titre != null and titre.text.begins_with("TES TROIS") and titre.get_global_rect().end.y <= objectif.get_global_rect().position.y + 1.0, "objectif sous le titre, sans le chevaucher")
+			verifier(titre != null and titre.text.begins_with("SAISON") and titre.get_global_rect().end.y <= objectif.get_global_rect().position.y + 1.0, "objectif sous le titre, sans le chevaucher")
 	await poser(14)
 	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
 		verifier(root.get_texture().get_image().save_png(sortie.path_join("bureau-objectif.png")) == OK, "capture")

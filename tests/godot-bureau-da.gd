@@ -73,7 +73,8 @@ func cliquables(large: bool = true) -> void:
 		for id in ["OfficeFixture", "OfficeDecisions", "OfficeStandings", "OfficeJournal", "GabiBureau"]:
 			var bloc := page().find_child(id, true, false) as Control
 			if bloc != null: check(bloc.get_global_rect().end.y <= app.body_scroll.get_global_rect().end.y + 2.0, "Le Bureau tient sans défiler : %s finit à %d / %d" % [id, bloc.get_global_rect().end.y, app.body_scroll.get_global_rect().end.y])
-	if large: check(noms.any(func(n: String): return n.begins_with("OfficeTimelineTile")), "Chaque prochain match est cliquable")
+	# La frise « Prochains matchs » n'existe plus (30/11) : le prochain match reste cliquable par le badge de compétition de la carte (calendrier).
+	if large: check(noms.has("OfficeCalendarAction") and (not a_un_match or ancre("OfficeFixtureCompetition")), "Chaque prochain match est cliquable")
 	var messages: Array = app.model.get("messages", [])
 	if not messages.is_empty(): check(noms.any(func(n: String): return n.begins_with("OfficeJournalMessage")), "Chaque message du courrier est cliquable")
 	var fenetres_de_base := fenetres().size()
@@ -167,9 +168,11 @@ func run() -> void:
 	await cliquables(false)
 	await pas_d_or()
 	var interdits: Array[String] = []
-	for nom in ["OpenCoachNotebook", "OfficeManagerPlanning"]:
+	for nom in ["OfficeManagerPlanning"]:
 		if ancre(nom): interdits.append(nom)
-	check(interdits.is_empty(), "Le Bureau étroit n'ouvre plus de fenêtre carnet / planning : " + str(interdits))
+	check(interdits.is_empty(), "Le Bureau étroit n'ouvre plus de fenêtre planning : " + str(interdits))
+	# « Mon carnet → » est désormais dans le bloc Saison à toutes les tailles (30/11).
+	check(ancre("OpenCoachNotebook"), "Le lien « Mon carnet » existe aussi au Bureau étroit")
 	print("BUREAU DA : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop(); app.queue_free(); await settle()
 	quit(0 if failures.is_empty() else 1)

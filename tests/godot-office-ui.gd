@@ -53,7 +53,7 @@ func export_state() -> String:
 	await command("export"); return app.model.meta.exportText
 func sections() -> void:
 	check(named("ImmersiveOffice")!=null,"Le Bureau utilise le canevas de carrière actuel")
-	for id in ["OfficeFixture","OfficeDecisions","OfficeGroup","OfficeStandings","OfficeJournal","OfficeTimeline"]:
+	for id in ["OfficeFixture","OfficeDecisions","OfficeGroup","OfficeStandings","OfficeJournal"]:
 		check(named(id)!=null,"Section réelle disponible : "+id)
 	var tasks:=Office.priorities(app.model)
 	for index in tasks.size():
@@ -129,7 +129,9 @@ func projections() -> void:
 	projected=base.duplicate(true);projected.next=null;projected.calendar=[];projected.messages=[];projected.meta.canAdvanceSeason=true
 	app.model=projected;await render()
 	check(texts(named("OfficeFixture")).contains("La saison se termine"),"Intersaison sans rencontre inventée")
-	check(texts(named("OfficeTimeline")).contains("Aucune rencontre"),"Chronologie vide honnête")
+	# La frise n'existe plus (30/11) : sans rencontre, la carte garde le lien du calendrier et n'invente aucun match.
+	check(named("OfficeCalendarAction")!=null and named("OfficeFixtureCompetition")==null,"Calendrier ouvrable sans rencontre inventée")
+	print("DBGJ ",texts(named("OfficeJournal")))
 	check(texts(named("OfficeJournal")).contains("journal s’ouvrira"),"Journal vide honnête")
 	projected.meta.canAdvanceSeason=false;app.model=projected;await render()
 	check(texts(named("OfficeFixture")).contains("Le travail continue"),"Semaine sans rencontre distincte de l’intersaison")
@@ -143,6 +145,7 @@ func palette() -> void:
 			if label.text.is_empty():continue
 			var ink:=label.get_theme_color("font_color")
 			var a:=ink.srgb_to_linear().get_luminance();var b:=Color("151b1e").srgb_to_linear().get_luminance()
+			if (maxf(a,b)+.05)/(minf(a,b)+.05)<4.5: print("DBGL ",label.name," ",label.text," ",ink.to_html())
 			check((maxf(a,b)+.05)/(minf(a,b)+.05)>=4.5,"Classement lisible avec la couleur identitaire "+color.to_html())
 		await capture("bureau-palette-"+color.to_html())
 	app.accent=original;await render()
@@ -164,7 +167,7 @@ func live_round() -> void:
 	await command("finish_round");await ContextualFlow.finish_match_week(app,self,check,previous_week)
 	await render()
 	check(not app.contextual_director.active() and app.route=="Bureau","Le Bureau revient après validation et rendez-vous")
-	check(named("OfficeRecentResults")!=null or named("OfficeFixtureBody")!=null,"Le résultat réellement joué apparaît dans le Bureau (au Calendrier pour la composition large)")
+	check(named("OfficeRecentScore")!=null or named("OfficeFixtureBody")!=null,"Le résultat réellement joué apparaît dans le Bureau (au Calendrier pour la composition large)")
 	await capture("bureau-resultat-reel")
 func run() -> void:
 	root.size=Vector2i(1920,1080)
