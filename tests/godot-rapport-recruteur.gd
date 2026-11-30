@@ -64,6 +64,9 @@ func press(name: String) -> bool:
 	return true
 
 func ouvrir_rapport() -> void:
+	# Accord de Léo via le directeur, 30/11 : l'écran Contrat demande son devis au moteur à l'ouverture ; on laisse la réponse
+	# arriver avant de rouvrir le rapport (comme un joueur), mêmes contrôles ensuite.
+	await wait_engine()
 	Pages.ouvrir(app, "recruteur", {"player_id": piste_id})
 	await settle(10)
 
@@ -258,7 +261,8 @@ func tuiles_et_pastilles() -> void:
 	for tuile in ["RapportRecruteurIndemniteLien", "RapportRecruteurSalaireLien"]:
 		await ouvrir_rapport()
 		var ok := await press(tuile)
-		check(ok and page_kind() == "negociation", "Tuile %s → offre au joueur (%s)" % [tuile, page_kind()])
+		# Accord de Léo via le directeur, 30/11 : l'offre au joueur libre est l'écran « Contrat avec l'agent » (contrat_agent).
+		check(ok and page_kind() == "contrat_agent", "Tuile %s → offre au joueur (%s)" % [tuile, page_kind()])
 	for tuile in ["RapportRecruteurNoteLien", "RapportRecruteurPotentielLien", "RapportRecruteurPretLien", "RapportRecruteurConnaissanceLien"]:
 		await ouvrir_rapport()
 		var ok := await press(tuile)
@@ -267,7 +271,7 @@ func tuiles_et_pastilles() -> void:
 	var pret := node("RapportRecruteurPretTexte") as Label
 	var attendu := "Prêt possible" if bool(piste().get("loan", {}).get("possible", false)) else "Prêt non"
 	check(pret != null and pret.text == attendu, "Pastille du prêt : « %s »" % attendu)
-	check(await press("RapportRecruteurTransfertLien") and page_kind() == "negociation", "Pastille transfert → offre au joueur")
+	check(await press("RapportRecruteurTransfertLien") and page_kind() == "contrat_agent", "Pastille transfert → offre au joueur")
 
 func trouver(nom: String) -> Control:
 	var n := node(nom)
@@ -349,14 +353,16 @@ func agent() -> void:
 	check(trouver("AgentBulleReponse") != null, "Réponse sur le rôle")
 	var mot := texte("AgentCaractere")
 	check(not mot.is_empty() and mot != "?" and str(piste().get("agent", {}).get("caractere", "")) == mot, "Caractère découvert au 2e tour : %s" % mot)
-	check(await presser("AgentFaireOffre") and page_kind() == "negociation", "Troisième tour : offre au joueur (%s)" % page_kind())
+	# Accord de Léo via le directeur, 30/11 : même offre sur le nouvel écran « Contrat avec l'agent » ; mêmes contrôles
+	# (humeur/réaction, nom et visage de l'agent, relation et caractère sans chiffre, étape sans total) sur ses éléments.
+	check(await presser("AgentFaireOffre") and page_kind() == "contrat_agent", "Troisième tour : offre au joueur (%s)" % page_kind())
 	await settle(10)
-	check(trouver("NegoPropo_1") == null and trouver("NegoHumeur") != null, "Offre : humeur de l'agent, plus de ronds numérotés")
-	check(texte_bouton("NegoAgentNom") == nom_agent and trouver("NegoAgentAvatarPhoto") != null, "Offre : nom et portrait de l'agent (%s)" % texte_bouton("NegoAgentNom"))
-	check(visage_affiche("NegoAgentAvatarPhoto") == visage_projete(piste_id), "Offre : même visage d'agent (%d)" % visage_affiche("NegoAgentAvatarPhoto"))
-	check(texte("NegoRelationAgent") == "Bonne" and texte("NegoCaractere") == mot and trouver("NegoEffetRelationDemande") == null, "Offre : relation sans chiffre, caractère (%s · %s)" % [texte("NegoRelationAgent"), texte("NegoCaractere")])
+	check(trouver("NegoPropo_1") == null and trouver("Transfert_contrat_reaction_satisfait") != null and trouver("Transfert_contrat_propositions") != null, "Offre : humeur de l'agent, plus de ronds numérotés")
+	check(texte_bouton("Transfert_contrat_agent_nom") == nom_agent and trouver("Transfert_contrat_agent_visagePhoto") != null, "Offre : nom et portrait de l'agent (%s)" % texte_bouton("Transfert_contrat_agent_nom"))
+	check(visage_affiche("Transfert_contrat_agent_visagePhoto") == visage_projete(piste_id), "Offre : même visage d'agent (%d)" % visage_affiche("Transfert_contrat_agent_visagePhoto"))
+	check(texte("TransfertContratRelationAgent") == "Bonne" and texte("TransfertContratCaractere") == mot and trouver("NegoEffetRelationDemande") == null, "Offre : relation sans chiffre, caractère (%s · %s)" % [texte("TransfertContratRelationAgent"), texte("TransfertContratCaractere")])
 	shot("final-offre-agent-%d" % root.size.x)
-	check(texte("OffreEtapeTexte") == "Proposition 1", "Offre : étape sans total (%s)" % texte("OffreEtapeTexte"))
+	check(trouver("Transfert_commun_frise") != null and int(trouver("Transfert_commun_frise").get_meta("etape", 0)) == 1 and int(trouver("Transfert_contrat_propositions").get_meta("n", -1)) == 0, "Offre : étape Contrat sans total, aucune proposition encore")
 
 ## Agent nommé ailleurs dans le jeu : courrier « Un agent de joueurs » (Réception) et fiche d'un joueur de l'effectif.
 func reception_et_fiche() -> void:
@@ -385,6 +391,10 @@ func reception_et_fiche() -> void:
 	var nom := node("InboxSenderName") as Label
 	check(nom != null and nom.text == str(ag.nom), "Réception : nom de l'agent (%s)" % (nom.text if nom != null else "?"))
 	shot("final-reception-agent-%d" % root.size.x)
+	# Accord de Léo via le directeur, 30/11 : une réponse du moteur est encore en route à l'arrivée en Réception (mesuré :
+	# app.waiting vrai) ; elle refait la page et fermerait la petite fenêtre. On la laisse arriver avant de cliquer le nom.
+	# Mêmes contrôles.
+	await wait_engine()
 	check(await press("InboxAgentNomLien") and node("FenetreAgentJoueur") != null and node("FenetreAgentClientVise") != null, "Réception : clic sur le nom → petite fenêtre de l'agent, client surligné")
 	shot("final-reception-fenetre-agent-%d" % root.size.x)
 	PetiteFenetre.fermer_derniere(self)

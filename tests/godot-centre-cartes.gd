@@ -80,8 +80,10 @@ func run() -> void:
 	var b := lien("CentreOfferDetectionLien")
 	if b != null:
 		b.pressed.emit(); await settle(12)
-		check(app.route == "Recrutement" and str(app.management_ui.get("recrutement_page", {}).get("kind", "")) == "releve", "Détection ouvre Recrutement › Relève")
-		check(app.root_content.find_child("RecrutementRetour", true, false) != null, "Relève : bouton retour présent")
+		# Accord de Léo via le directeur, 30/11 (D7) : la relève est la source « Relève » du tableau (plus de sous-page) ;
+		# le retour vers la liste du marché est la pastille « Marché joueurs ».
+		check(app.route == "Recrutement" and str(app.management_ui.get("market", {}).get("source", "")) == "releve", "Détection ouvre Recrutement › Relève")
+		check(app.root_content.find_child("MarketSourcePlayers", true, false) != null, "Relève : bouton retour présent")
 		destinations.append("Carte Détection -> Recrutement › Relève (%s)" % app.route)
 		load("res://ui/immersive08/recruitment_pages.gd").fermer(app); await settle(4)
 	# Mentorat → Staff › Mentorat

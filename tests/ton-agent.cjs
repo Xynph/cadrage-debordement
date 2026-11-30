@@ -110,6 +110,36 @@ test('Projection sans chiffres, humeur qui se tend, caractère gardé', () => {
   });
 });
 
+// Affaire d'un joueur libre (affaires-transferts.cjs, 30/11/2026) : askingWage et reservationWage d'une piste du marché
+// portent déjà l'écart de l'agent ; l'affaire ne doit pas rappeler tonAgentDemandeAffaire / tonAgentSeuilAffaire.
+test('Joueur libre en affaire : pas de double écart de l’agent (demande et minimum)', { timeout: 600000 }, () => {
+  const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
+  const jeu = ouvrir({ testVm: true, hebdomadaire: true });
+  const lire = code => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + code + ')'));
+  try {
+    const model = creer(jeu);
+    jeu.bridge.vm.run('S.budgetTransferts.enveloppe=8e6;club().cash=3e7');jeu.call('save');
+    const plancher = lire("typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():1000");
+    // Pistes où l'écart de l'agent ne s'annule pas : un double comptage changerait la demande ET le minimum.
+    const ids = model.market.filter(p => p.available && p.agent && p.salary >= plancher * 3).map(p => p.id);
+    const mesures = lire(`${JSON.stringify(ids)}.map(id=>{const p=S.market.find(x=>x.id===id),ask=askingWage(p,'recruit');
+      clausesPreparer(p,'recruit',{years:2});let min;try{min=reservationWage(p,'recruit',2);}finally{clausesFin();}
+      return {id,ask,min,ask2:tonAgentDemandeAffaire(ask,id),min2:tonAgentSeuilAffaire(min,id),cf:careerContractYears(p)};}).filter(x=>x.cf>=2&&x.ask2!==x.ask&&x.min2!==x.min)`);
+    assert.ok(mesures.length >= 1, 'une piste avec un écart d’agent non nul');
+    const m = mesures[0];
+    const devis = jeu.call('affaire_devis_contrat', { playerId: m.id }).meta.devis;
+    assert.equal(devis.agent.demande.salaire, m.ask, 'demande = askingWage du marché, sans second écart');
+    assert.notEqual(devis.agent.demande.salaire, m.ask2);
+    // Contre-demande de l'agent = minimum de negotiateContract (même enveloppe), pas le minimum ré-écarté.
+    const salaire = Math.max(plancher, Math.ceil(m.ask * 0.76 / 100) * 100);
+    assert.ok(salaire < m.min, 'proposition sous le minimum');
+    const a = jeu.call('affaire_contrat', { playerId: m.id, salaire, saisons: 2 }).meta.affaire;
+    assert.equal(a.statut, 'a_traiter'); assert.equal(a.etape, 3);
+    assert.equal(a.agent.demande.salaire, m.min, 'minimum révélé = reservationWage du marché');
+    assert.notEqual(a.agent.demande.salaire, m.min2);
+  } finally { jeu.fermer(); }
+});
+
 test('Carrière Monde : ton, découverte, patience cachée, relation selon l’issue', { timeout: 600000 }, () => {
   const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
   const jeu = ouvrir({ testVm: true, hebdomadaire: true, simulation: true });

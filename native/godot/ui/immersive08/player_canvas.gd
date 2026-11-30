@@ -226,6 +226,29 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 		reserve = largeur_note + 28.0 + largeur_comparer + 28.0
 		# Comparateur pleine page : cette fiche rejoint la mémoire (trois joueurs au plus) puis l'écran s'ouvre.
 		_lien(page,Rect2(2248-largeur_note-28-largeur_comparer,4,largeur_comparer,38),comparer,func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app,str(player.id)),"FullPlayerCompare")
+	elif source == "market":
+		# Piste de la relève : son dossier (Profil, Observation, Contrat, Ton effectif) reste à un clic depuis la fiche.
+		var vivier: Dictionary = (app.model.get("clubLife",{}) as Dictionary).get("regenScouting",{}) if app.model.get("clubLife") is Dictionary else {}
+		var source_dossier := ""
+		for cle in ["candidates","shortlist"]:
+			for p: Variant in (vivier.get(cle,[]) if vivier.get(cle) is Array else []):
+				if source_dossier.is_empty() and p is Dictionary and str(p.get("playerId",p.get("id",""))) == id and str(p.get("name","")) != "": source_dossier = "regen-" + cle
+		if not source_dossier.is_empty():
+			# Pastille commune (icône dossier + un mot, jamais un lien à flèche : charte) ; la commande garde le nom FicheDossierPiste.
+			var largeur_dossier: float = Pieces.largeur_pastille("Dossier","folder")
+			# Écartée de la barre de défilement (24 px de marge à droite, comme une colonne de liste).
+			var marge_droite := 24.0
+			reserve = largeur_dossier + 28.0 + marge_droite
+			Pieces.pastille(page,2248.0-marge_droite-largeur_dossier,2,"Dossier","folder","FicheDossierPisteForme","",Charte.IVOIRE,Charte.PANNEAU_3)
+			var forme := page.get_node("FicheDossierPisteForme") as Control
+			# Icône du dossier agrandie (28 px de conception, 14 px à 1280) dans la même pilule : le mot ne bouge pas.
+			for icone: Node in forme.get_children():
+				if icone is TextureRect: D.place(icone as TextureRect, Rect2(5, 3, 28, 28))
+			var vers_dossier := Pieces.rendre_cliquable(forme,Vector2(largeur_dossier,34),func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir_dossier(app,source_dossier,id),"FicheDossierPiste","Dossier de la piste","Dossier de la piste",Charte.RAYON_PILULE)
+			vers_dossier.tooltip_text = "Dossier de la piste"
+			# Petite fenêtre : zone cliquable portée à 24 px (le dessin de la pastille ne bouge pas).
+			vers_dossier.set_meta("cible_posee", true)
+			C.cible(vers_dossier)
 	# Affaire de transfert ouverte pour ce joueur : bandeau cliquable vers la page de son étape (écrans de transfert).
 	var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
 	var affaire: Dictionary = Transfert.affaire_du_joueur(app,id)

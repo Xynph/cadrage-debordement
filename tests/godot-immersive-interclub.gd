@@ -78,8 +78,10 @@ func run() -> void:
 		# Le marché entre clubs est une sous-page du Recrutement (jamais une fenêtre) : même contenu, retour et Échap.
 		var page_market: Variant = app.management_ui.get("recrutement_page")
 		check(page_market is Dictionary and page_market.get("kind") == "interclub", "Clic réel ouvre la sous-page du marché " + str(resolution))
-		var dialog := app.get_node_or_null("InterclubMarket") as AcceptDialog
-		check(dialog != null and not dialog.visible, "Aucune fenêtre : le marché est dans la page " + str(resolution))
+		# Accord de Léo via le directeur, 30/11 : la page est construite en direct (marche_entre_clubs.gd), plus de fenêtre adoptée ;
+		# même contrôle : aucune fenêtre, le contenu (recherche, candidats) est dans la page.
+		var dialog := app.root_content.find_child("InterclubMarket", true, false) as Control
+		check(dialog != null and dialog.is_visible_in_tree() and app.get_node_or_null("InterclubMarket") == null, "Aucune fenêtre : le marché est dans la page " + str(resolution))
 		if dialog != null:
 			check(app.find_child("InterclubSearch", true, false) != null, "Recherche du vrai contenu")
 			check(not app.model.clubLife.interclubMarket.candidates.is_empty(), "Candidats du vrai worker présents")
@@ -90,9 +92,11 @@ func run() -> void:
 		await settle()
 		check(app.find_child("CarnetMarket", true, false) != null and app.find_child("OpenRegenScouting", true, false) != null, "Retour sur la liste " + str(resolution))
 		await click(app.find_child("OpenRegenScouting", true, false) as Button)
-		var page_youth: Variant = app.management_ui.get("recrutement_page")
-		check(page_youth is Dictionary and page_youth.get("kind") == "releve" and app.find_child("RegenScoutSearch", true, false) != null, "Clic réel conserve la relève " + str(resolution))
-		var retour_youth := app.find_child("RecrutementRetour", true, false) as Button
+		# Accord de Léo via le directeur, 30/11 (D7) : la relève est la source « Relève » du tableau (plus de sous-page) ;
+		# même contrôle : le clic réel garde la relève et son contenu (recherche, filtres), le retour mène à la liste.
+		var source_youth := app.find_child("OpenRegenScouting", true, false) as Button
+		check(str(app.management_ui.market.get("source", "")) == "releve" and source_youth != null and source_youth.accessibility_name.ends_with("· actif") and app.find_child("MarketSearch", true, false) != null and app.find_child("ReleveOrigine_0", true, false) != null, "Clic réel conserve la relève " + str(resolution))
+		var retour_youth := app.find_child("MarketSourcePlayers", true, false) as Button
 		if retour_youth != null: retour_youth.pressed.emit()
 		await settle()
 	await command("export")

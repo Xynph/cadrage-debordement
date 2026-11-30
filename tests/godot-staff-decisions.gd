@@ -138,9 +138,12 @@ func run() -> void:
 		var needs: Button = app.body.find_child("OpenScoutMission", true, false)
 		check(needs != null, "Besoins et missions accessibles (« Lancer une mission »)")
 		needs.pressed.emit(); await settle()
-		# Missions et besoins : sous-page du Recrutement (la fenêtre d'origine est adoptée, masquée).
+		# Accord de Léo via le directeur, 30/11 : la sous-page « Missions et besoins » (RecrutementSubpage_missions, CreateScoutMission)
+		# est supprimée ; « Lancer une mission » ouvre la Recherche ciblée (RechercheCibleeFenetre, action RechercheLancer), toujours
+		# sans fenêtre d'ancien style (RecruitmentNeeds absente).
 		dialog = app.find_child("RecruitmentNeeds", true, false)
-		check(dialog != null and not dialog.visible and app.find_child("RecrutementSubpage_missions", true, false) != null and app.find_child("CreateScoutMission", true, false) != null, "Missions et besoins réels dans le carnet")
+		var recherche_staff := app.find_child("RechercheCibleeFenetre", true, false) as Control
+		check(dialog == null and recherche_staff != null and recherche_staff.is_visible_in_tree() and app.find_child("RecrutementSubpage_missions", true, false) == null and app.find_child("RechercheLancer", true, false) != null, "Missions et besoins réels dans le carnet")
 		app._clear_dialogs(); await settle()
 	await command("export")
 	check(app.model.meta.exportText == before and bytes == FileAccess.get_file_as_bytes(file), "Navigation des quatre nouveaux parcours sans mutation état/RNG/disque")

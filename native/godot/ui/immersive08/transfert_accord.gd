@@ -51,15 +51,19 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var seller_id: int = int(float(str(a.get("clubId", club.get("id", -1)))))
 	var nom_club := str(club.get("nom", ""))
 	# Clubs écartés : lus dans le devis de l'offre (la consultation reste valable avant la signature).
+	# Joueur libre : ni club vendeur ni rivaux (pas de devis d'offre : il n'y a pas de club à qui le demander) ; « Prime ».
+	var libre := T.libre(a)
 	var rivaux: Variant = null
-	var devis: Dictionary = T.cache(app).dernier.get("offre|" + player_id, {}) if conclu else T.devis_offre(app, player_id, seller_id)
+	var devis: Dictionary = {} if libre else T.cache(app).dernier.get("offre|" + player_id, {}) if conclu else T.devis_offre(app, player_id, seller_id)
 	if not devis.is_empty() and devis.get("rivaux") is Array: rivaux = devis.rivaux
-	var zones := T.squelette(app, cadre, titre, "Accord conclu" if conclu else "Accord de principe", 5 if conclu else 4, a, joueur, player_id, club.get("id", seller_id), nom_club)
+	var zones := T.squelette(app, cadre, titre, "Accord conclu" if conclu else "Accord de principe", 5 if conclu else 4, a, joueur, player_id, -1 if libre else club.get("id", seller_id), "" if libre else nom_club)
 	var corps: Rect2 = zones.corps
 	_bandeau(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 84), a, joueur, conclu)
-	var fond := D.rect(cadre, Rect2(corps.position.x, corps.position.y + 100, corps.size.x, 7.0 * LIGNE + 12.0), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	var rangees := [["money", "Prime à la signature" if libre else "Indemnité"], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", "Budget de transferts"], ["rating", "Masse salariale"], ["flag", "Clubs écartés"], ["people", "Effectif"]]
+	if libre: rangees.remove_at(5)
+	var fond := D.rect(cadre, Rect2(corps.position.x, corps.position.y + 100, corps.size.x, float(rangees.size()) * LIGNE + 12.0), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_accord_recap"
-	var rangees := [["money", "Indemnité"], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", "Budget de transferts"], ["rating", "Masse salariale"], ["flag", "Clubs écartés"], ["people", "Effectif"]]
+	fond.set_meta("libre", libre)
 	for i in rangees.size():
 		var y := 6.0 + i * LIGNE
 		if i > 0: D.line(fond, Vector2(20, y), Vector2(corps.size.x - 20, y), Charte.FILET)
@@ -67,13 +71,13 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		fond.add_child(icone)
 		D.place(icone, Rect2(24, y + 24, 22, 22))
 		T.legende(fond, 60, y + 43, str(rangees[i][1]), 300)
-	_indemnite(app, fond, 6.0, accord, club, seller_id, nom_club)
+	_indemnite(app, fond, 6.0, accord, club, seller_id, nom_club, libre)
 	_contrat(fond, 6.0 + LIGNE, accord, joueur, conclu)
 	_arrivee(app, fond, 6.0 + 2 * LIGNE, accord, conclu)
 	_budget(app, fond, 6.0 + 3 * LIGNE, accord)
 	_masse(app, fond, 6.0 + 4 * LIGNE, accord)
-	_ecartes(app, fond, 6.0 + 5 * LIGNE, rivaux)
-	_effectif(app, fond, 6.0 + 6 * LIGNE, accord, joueur, player_id)
+	if not libre: _ecartes(app, fond, 6.0 + 5 * LIGNE, rivaux)
+	_effectif(app, fond, 6.0 + (5 if libre else 6) * LIGNE, accord, joueur, player_id)
 	_pied(app, cadre, a, accord, conclu, id, player_id)
 	cadre.set_meta("page", {"etape": "accord", "joueur": player_id, "conclu": conclu})
 
@@ -96,9 +100,9 @@ static func _bandeau(app: Control, cadre: Control, zone: Rect2, a: Dictionary, j
 static func nom_casse(nom: String) -> String:
 	return load("res://ui/immersive08/tactics_kit.gd").casse(nom)
 
-static func _indemnite(app: Control, fond: Control, y: float, accord: Dictionary, club: Dictionary, seller_id: int, nom_club: String) -> void:
+static func _indemnite(app: Control, fond: Control, y: float, accord: Dictionary, club: Dictionary, seller_id: int, nom_club: String, libre: bool = false) -> void:
 	var x := 380.0
-	x += T.club(app, fond, x, y + 14, club.get("id", seller_id), nom_club if not nom_club.is_empty() else "—", 40, 22, "Transfert_accord_vendeur") + 24
+	if not libre: x += T.club(app, fond, x, y + 14, club.get("id", seller_id), nom_club if not nom_club.is_empty() else "—", 40, 22, "Transfert_accord_vendeur") + 24
 	var montant := T.chiffre(fond, x, y + 52, T.argent(accord.get("indemnite", 0)), Charte.IVOIRE, 38, 300)
 	montant.name = "Transfert_accord_indemnite"
 	T.pastille(fond, x + 270, y + 18, "Payée à la signature", Pieces.VERT, "check", "Transfert_accord_paiement")

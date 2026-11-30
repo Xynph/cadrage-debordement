@@ -19,7 +19,8 @@ func _columns_for(players: Array) -> Array:
 	var avec_forme := players.any(func(p: Dictionary): return p.get("formeRecente") is Dictionary)
 	var dense := C.dense()
 	var definitions: Array = [["nom", "JOUEUR", "Nom", 280, 0], ["poste", "POSTE", "Poste", 170, 0]]
-	if avec_club: definitions.append(["club", "CLUB", "", 140 if dense else 180, 0])
+	# Relève : la colonne du club dit l'origine (« Centre <club> » ou « Petits clubs »).
+	if avec_club: definitions.append(["club", "ORIGINE" if _releve() else "CLUB", "", 140 if dense else 180, 0])
 	definitions.append_array([["age", "ÂGE", "Âge", 64 if dense else 54, 2], ["niveau", "NIV.", "Niveau", 74, 2], ["potentiel", "POT.", "Potentiel", 96, 2]])
 	if avec_forme: definitions.append(["forme", "FORME", "", 110 if dense else 150, 0])
 	if avec_attributs:
@@ -135,7 +136,7 @@ func _refresh_count() -> void:
 	for ancien in count.get_children():
 		count.remove_child(ancien)
 		ancien.queue_free()
-	var total: int = app.model.get("market", []).size()
+	var total: int = (Releve.donnees(app).get("candidates", []) as Array).size() if _releve() else app.model.get("market", []).size()
 	var suivies: int = app.management_ui.shortlist.size()
 	var x := 0.0
 	if tab == 3:
@@ -158,7 +159,10 @@ func _filtered() -> Array:
 		return Sort.sorted(archive, _sort_column(), _sort_descending(), report_by_player, true)
 	var query_state := state.duplicate()
 	query_state.search = ""
-	var players := U.players(app.model.get("market", []), query_state, int(app.model.meta.get("season", 1)), true, app.management_ui.shortlist, false)
+	var releve := _releve()
+	# Relève : les candidats du vivier (recruitment_releve.gd), puis les mêmes filtres que le marché (l'indemnité exceptée).
+	var players: Array = Releve.lignes(app, state) if releve else U.players(app.model.get("market", []), query_state, int(app.model.meta.get("season", 1)), true, app.management_ui.shortlist, false)
+	if releve and str(state.get("position", "Tous")) != "Tous": players = players.filter(func(p: Dictionary): return str(p.get("pos", "")) == str(state.position))
 	var terms: PackedStringArray = []
 	if str(state.get("navigation_id", "")).is_empty():
 		terms = U.fold(str(state.get("search", ""))).split(" ", false)
@@ -175,8 +179,9 @@ func _filtered() -> Array:
 		for term in terms:
 			if not searchable.contains(term): return false
 		if state.available == "Indisponibles" and p.get("available", false): return false
+		if releve and state.available == "Disponibles" and not p.get("available", false): return false
 		if state.get("age_filter", "Tous") != "Tous" and (not age_known or float(raw_age) < ages.x or float(raw_age) > ages.y): return false
-		if state.get("budget_filter", "Toutes") != "Toutes" and (not fee_known or float(raw_fee) > fee): return false
+		if not releve and state.get("budget_filter", "Toutes") != "Toutes" and (not fee_known or float(raw_fee) > fee): return false
 		var observe: bool = _observed(p)
 		if observation == "Observées" and not observe: return false
 		if observation == "Non observées" and observe: return false
@@ -184,8 +189,8 @@ func _filtered() -> Array:
 	if _sort_column() == "Suivi":
 		# Suivies d'abord (ou en dernier), puis l'ordre des postes.
 		var base: Array = Sort.sorted(filtered, "Poste", false, report_by_player)
-		var suivies: Array = base.filter(func(p: Dictionary): return str(p.id) in app.management_ui.shortlist)
-		var autres: Array = base.filter(func(p: Dictionary): return str(p.id) not in app.management_ui.shortlist)
+		var suivies: Array = base.filter(func(p: Dictionary): return Releve.suivi(p) if releve else str(p.id) in app.management_ui.shortlist)
+		var autres: Array = base.filter(func(p: Dictionary): return not (Releve.suivi(p) if releve else str(p.id) in app.management_ui.shortlist))
 		return suivies + autres if _sort_descending() else autres + suivies
 	return Sort.sorted(filtered, _sort_column(), _sort_descending(), report_by_player)
 

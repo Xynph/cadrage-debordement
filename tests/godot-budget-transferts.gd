@@ -96,44 +96,56 @@ func executer() -> void:
 	verifier(not hors_budget.is_empty(), "au moins une piste refusée pour le budget de transferts (prime > disponible)")
 	if not hors_budget.is_empty():
 		verifier(not bool(hors_budget.get("available", true)), "devis indisponible pour " + str(hors_budget.get("name", "")))
+		# Accord de Léo via le directeur, 30/11 : l'offre au joueur libre est l'écran « Contrat avec l'agent » ; mêmes contrôles
+		# (envoi impossible, raison écrite et visible, budget restant, rallonge en un clic, réponse du conseil, offre possible après).
 		app.SquadViews.contract(app, hors_budget, true); await poser(12)
-		var dialogue := app.find_child("ContractOffer", true, false) as ConfirmationDialog
-		verifier(dialogue != null, "fenêtre d'offre ouverte")
-		if dialogue != null:
-			verifier(dialogue.get_ok_button().disabled, "bouton d'envoi grisé hors budget")
-			verifier(texte("ContractBlockedReason") == str(hors_budget.get("reason", "")), "raison écrite : « %s »" % texte("ContractBlockedReason"))
-			verifier(visible_a_l_ecran("ContractBlockedReason"), "raison visible dans la fenêtre")
-			verifier(texte("ContractTransferBudget").contains(reste), "part du budget restant sous le formulaire : " + texte("ContractTransferBudget"))
+		for essai in 20:
+			if app.find_child("Transfert_contrat_refus_budget", true, false) != null: break
+			await attendre_moteur(); await poser(4)
+		var page: Variant = app.management_ui.get("recrutement_page")
+		verifier(page is Dictionary and str(page.get("kind", "")) == "contrat_agent", "écran d'offre ouvert (Contrat avec l'agent)")
+		var refus := app.find_child("Transfert_contrat_refus_budget", true, false) as Control
+		# Le refus de budget DOIT être affiché : son absence fait échouer le test (les contrôles suivants ne sont jamais sautés en silence).
+		verifier(refus != null, "refus de budget affiché sur l'écran d'offre (Transfert_contrat_refus_budget)")
+		if refus != null:
+			# Rôle promis d'abord : la grille reste sans clic tant que le budget refuse.
+			for role in ["rotation", "titulaire", "espoir", "appoint"]:
+				var carte := app.find_child("Transfert_contrat_role_%sLien" % role, true, false) as Button
+				if carte != null:
+					carte.pressed.emit()
+					break
+			for essai in 10:
+				await attendre_moteur(); await poser(4)
+				if app.find_child("Transfert_contrat_refus_budget", true, false) != null and app.find_child("Transfert_contrat_role_rotation", true, false) != null: break
+			refus = app.find_child("Transfert_contrat_refus_budget", true, false) as Control
+			verifier(app.root_content.find_children("Transfert_contrat_case_*", "Button", true, false).is_empty(), "bouton d'envoi grisé hors budget (aucune case cliquable)")
+			verifier(refus != null and refus.tooltip_text == str(hors_budget.get("reason", "")), "raison écrite : « %s »" % (refus.tooltip_text if refus != null else "—"))
+			verifier(visible_a_l_ecran("Transfert_contrat_refus_budget"), "raison visible dans l'écran")
+			verifier(texte("Transfert_commun_budget_disponible").contains(reste), "part du budget restant au-dessus de l'offre : " + texte("Transfert_commun_budget_disponible"))
 			await capturer("budget-offre-refusee.png")
-			# Rallonge (R3 bis) : refus d’enveloppe, caisse suffisante → bouton de demande au conseil.
+			# Rallonge (R3 bis) : refus d'enveloppe, caisse suffisante → pastille de demande au conseil.
 			var montant := Budget.extension_amount(budget, hors_budget.get("fee"))
 			verifier(montant > 0 and montant == int(ceil((float(hors_budget.get("fee")) - float(budget.get("reste", 0))) / 1000.0)) * 1000, "rallonge possible et arrondie au millier : " + str(montant))
-			var demande := app.find_child("ContractTransferBudgetExtension", true, false) as Button
+			var demande := app.find_child("Transfert_contrat_rallongeLien", true, false) as Button
 			verifier(demande != null and demande.is_visible_in_tree() and not demande.disabled, "bouton de rallonge visible sur un refus de budget")
 			if demande != null:
-				verifier(demande.text == Budget.extension_button(montant), "libellé « %s »" % demande.text)
-				verifier(not demande.text.contains("confiance") and not demande.tooltip_text.contains("confiance"), "aucun coût en confiance annoncé avant la demande")
+				verifier(texte("Transfert_contrat_rallongeTexte") == Budget.extension_button(montant), "libellé « %s »" % texte("Transfert_contrat_rallongeTexte"))
+				verifier(not texte("Transfert_contrat_rallongeTexte").contains("confiance") and not demande.tooltip_text.contains("confiance"), "aucun coût en confiance annoncé avant la demande")
 				demande.pressed.emit()
 				# Clic direct : aucune confirmation, la demande part tout de suite.
 				verifier(app.find_child("TransferBudgetExtensionConfirm", true, false) == null, "aucun bloc de confirmation")
-				if true:
-					await poser(2); await attendre_moteur(); await poser(12)
-					var rouvert := app.find_child("ContractOffer", true, false) as ConfirmationDialog
-					verifier(rouvert != null and not is_instance_valid(dialogue), "devis rouvert après la réponse du conseil")
-					verifier(texte("ContractTransferBudgetAnswer").begins_with("Le conseil accorde une rallonge de " + G.euros(montant)), "réponse du conseil : « %s »" % texte("ContractTransferBudgetAnswer"))
-					# Négociation avec l'agent (idée 18) : la signature attend un rôle promis ; un clic sur une carte le promet.
-					for role in ["rotation", "titulaire", "espoir", "appoint"]:
-						var carte := app.find_child("NegoRole_" + role, true, false) as Button
-						if carte != null:
-							carte.pressed.emit()
-							break
-					await poser(4)
-					if rouvert != null: verifier(not rouvert.get_ok_button().disabled, "offre possible après la rallonge accordée (rôle promis)")
-					var apres: Variant = app.model.get("finance", {}).get("transferBudget")
-					verifier(apres is Dictionary and int(apres.get("rallonge", 0)) == montant, "rallonge inscrite au budget : " + str(apres))
-					await capturer("budget-rallonge-accordee.png")
-					if rouvert != null: rouvert.queue_free()
-			if is_instance_valid(dialogue): dialogue.queue_free()
+				await poser(2); await attendre_moteur(); await poser(12)
+				for essai in 10:
+					if app.root_content.find_children("Transfert_contrat_case_*", "Button", true, false).size() > 0: break
+					await attendre_moteur(); await poser(4)
+				var reponse := app.find_child("Transfert_contrat_rallonge_reponse", true, false) as Control
+				verifier(page is Dictionary and str(app.management_ui.get("recrutement_page", {}).get("kind", "")) == "contrat_agent" and app.find_child("Transfert_contrat_grille", true, false) != null, "devis rouvert après la réponse du conseil")
+				verifier(reponse != null and reponse.tooltip_text.begins_with("Le conseil accorde une rallonge de " + G.euros(montant)), "réponse du conseil : « %s »" % (reponse.tooltip_text if reponse != null else "—"))
+				verifier(not app.root_content.find_children("Transfert_contrat_case_*", "Button", true, false).is_empty(), "offre possible après la rallonge accordée (rôle promis)")
+				var apres: Variant = app.model.get("finance", {}).get("transferBudget")
+				verifier(apres is Dictionary and int(apres.get("rallonge", 0)) == montant, "rallonge inscrite au budget : " + str(apres))
+				await capturer("budget-rallonge-accordee.png")
+
 	print("BUDGET ", JSON.stringify({"controles": controles, "failures": echecs, "disponible": budget.get("disponible"), "joueur": str(hors_budget.get("name", ""))}))
 	app.closing = true
 	app.bridge.stop()

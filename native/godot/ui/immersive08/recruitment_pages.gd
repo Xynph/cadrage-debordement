@@ -1,15 +1,15 @@
 extends RefCounted
 ## Sous-pages du Recrutement (décision de Léo du 19/11/2026 : jamais de petite fenêtre, un clic change d'écran) :
-## « Repérer la relève », « Marché entre clubs », « Offres reçues », « Missions et rapports », « Offre au joueur »
+## « Repérer la relève », « Marché entre clubs », « Offre au joueur »
 ## (négociation du contrat) et « Rapport d'observation ». Chacune garde la coque, un retour « ← Retour au recrutement »
 ## (Échap) et une étape d'historique Précédent / Suivant (`management_ui.recrutement_page`, voir navigation_controller.gd).
 ##
-## Les vues existantes (regen_scouting_view, interclub_market_view, player_sales_view, contract_negotiation,
+## Les vues existantes (regen_scouting_view, interclub_market_view, contract_negotiation,
 ## decision_views) construisent encore leur contenu dans une fenêtre. Ici, la fenêtre est construite puis ADOPTÉE : elle est
 ## masquée (jamais affichée), son contenu passe dans la page, et ses boutons « valider / annuler » deviennent ceux de la page.
 ## Le contenu survit aux rendus de l'écran (il retourne dans un hôte caché de l'application, puis dans la page suivante) ;
 ## la fermeture de la fenêtre d'origine (`queue_free` après une action) ferme la page. Aucune commande n'est dupliquée.
-## Exemple : `Pages.ouvrir(app, "releve")`, `Pages.ouvrir(app, "negociation", {"player_id": id})`.
+## Exemple : `Pages.ouvrir(app, "releve")`, `Pages.ouvrir(app, "contrat_agent", {"player_id": id, "libre": true})`.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -17,8 +17,9 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const HOTE := "RecrutementHote"
 ## Écrans de transfert « un écran par offre » (transfert_kit.gd) : liste des affaires, A1 à A4 de l'achat, V1 de la vente.
 const TRANSFERTS := ["affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
-const PAGES := ["releve", "interclub", "offres", "missions", "negociation", "rapport", "dossier", "recruteur", "affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
-const TITRES := {"releve":"Repérer la relève", "interclub":"Marché entre clubs", "offres":"Offres reçues", "missions":"Besoins, missions et rapports", "negociation":"Offre au joueur", "rapport":"Rapport d’observation", "dossier":"Dossier", "recruteur":"Rapport du recruteur", "affaires":"Affaires en cours", "offre_club":"Faire une offre", "reponse_club":"Réponse du club", "contrat_agent":"Contrat avec l’agent", "accord":"Accord", "offre_recue":"Offre reçue"}
+## Relève : plus une sous-page (D7, accord de Léo via le directeur, 30/11) mais une source du tableau (recruitment_releve.gd).
+const PAGES := ["interclub", "rapport", "dossier", "recruteur", "affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
+const TITRES := {"interclub":"Marché entre clubs", "rapport":"Rapport d’observation", "dossier":"Dossier", "recruteur":"Rapport du recruteur", "affaires":"Affaires en cours", "offre_club":"Faire une offre", "reponse_club":"Réponse du club", "contrat_agent":"Contrat avec l’agent", "accord":"Accord", "offre_recue":"Offre reçue"}
 const LARGEUR := 1560.0
 
 ## Sous-page demandée (sinon "").
@@ -34,6 +35,9 @@ static func etat(app: Control) -> Dictionary:
 
 ## Ouvre une sous-page : `args` = {player_id, tab, role, report_id} selon la page.
 static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
+	if page == "releve":
+		load("res://ui/immersive08/recruitment_releve.gd").ouvrir(app)
+		return
 	if page not in PAGES: return
 	_vider_hote(app)
 	var contenu := {"kind": page}
@@ -43,12 +47,18 @@ static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
 	app.management_ui.erase("fiche_joueur")
 	app._navigate("Recrutement", true, true)
 	var cible := app.root_content.find_child("RecrutementRetour", true, false) as Control
-	if cible != null and page != "negociation": _focus_id.call_deferred(cible.get_instance_id())
+	if cible != null: _focus_id.call_deferred(cible.get_instance_id())
 
 ## Focus rendu en différé, par identifiant : la page a pu être reconstruite entre-temps (nœud libéré ou sorti de l'arbre).
 static func _focus_id(id: int) -> void:
 	var cible := instance_from_id(id) as Control
 	if cible != null and cible.is_inside_tree() and cible.is_visible_in_tree(): cible.grab_focus()
+
+static func _focus_si_libre(id: int) -> void:
+	var cible := instance_from_id(id) as Control
+	if cible == null or not cible.is_inside_tree(): return
+	var tenant := cible.get_viewport().gui_get_focus_owner()
+	if tenant == null or tenant.is_queued_for_deletion() or not tenant.is_visible_in_tree(): _focus_id(id)
 
 static func fermer(app: Control) -> void:
 	_vider_hote(app)
@@ -65,11 +75,19 @@ static func retour(app: Control) -> void:
 			# Revenir d'où l'on vient (Recrutement, fiche, courrier) ; sans étape d'historique, le Recrutement.
 			var navigation: Variant = app.get("navigation_controller")
 			if not (navigation != null and navigation.revenir()): fermer(app)
+		elif retour_page is Dictionary and str(retour_page.get("kind", "")) == "fiche" and retour_page.get("fiche") is Dictionary:
+			# Approché depuis la fiche complète d'une piste : retour à cette fiche (lien et Échap).
+			var fiche: Dictionary = (retour_page.fiche as Dictionary).duplicate(true)
+			_vider_hote(app)
+			app.management_ui.erase("recrutement_page")
+			app.management_ui.fiche_joueur = fiche
+			if app.management_ui.get("market") is Dictionary: app.management_ui.market.player_id = str(fiche.get("id", ""))
+			app._navigate("Recrutement", true, true)
 		elif retour_page is Dictionary and str(retour_page.get("kind", "")) in PAGES:
 			var args: Dictionary = (retour_page as Dictionary).duplicate()
 			args.erase("kind")
 			ouvrir(app, str(retour_page.kind), args)
-		elif genre == "affaires": fermer(app)
+		elif genre == "affaires" or bool(courant.get("libre", false)): fermer(app)
 		else: ouvrir(app, "affaires")
 		return
 	if str(courant.get("kind", "")) == "dossier" and str(courant.get("retour", "")) in ["releve", "interclub"]: ouvrir(app, str(courant.retour))
@@ -117,12 +135,18 @@ static func build(app: Control, page: Control, kind: String) -> void:
 	var libelle_retour := "← Retour au recrutement"
 	if kind in TRANSFERTS and kind != "affaires":
 		var genre_retour := str(courant.get("retour_page", {}).get("kind", ""))
-		libelle_retour = "← Retour au dossier" if genre_retour == "dossier" else "← Retour aux affaires"
+		# Libellé = destination réelle du retour (lien comme Échap) : marché entre clubs, dossier, rapport, fiche, affaires.
+		libelle_retour = {"dossier": "← Retour au dossier", "interclub": "← Retour au marché entre clubs", "recruteur": "← Retour au rapport du recruteur", "rapport": "← Retour au rapport", "fiche": "← Retour à la fiche"}.get(genre_retour, "← Retour aux affaires")
+		# Joueur libre approché depuis le Recrutement (sans page de retour) : le retour ferme la page, vers le Recrutement.
+		if genre_retour.is_empty() and bool(courant.get("libre", false)): libelle_retour = "← Retour au recrutement"
 		if genre_retour == "origine": libelle_retour = {"Recrutement": "← Retour au recrutement", "Effectif": "← Retour à la fiche"}.get(str(courant.retour_page.get("route", "")), "← Retour")
 	if kind == "dossier": libelle_retour = "← Retour " + ("au marché entre clubs" if str(courant.get("retour", "")) == "interclub" else "à la relève")
 	var lien_retour := Kit.lien(page, Rect2(0, 4, 0, 38), libelle_retour, func(): retour(app), "RecrutementRetour", 20)
 	lien_retour.tooltip_text = ""
 	Kit.focus_clavier(lien_retour)
+	# Page reconstruite (réponse d'un devis, rôle promis…) : le focus clavier tenu par l'ancienne page est perdu ; le retour,
+	# sans effet, le reprend (action la plus sûre par défaut, comme l'Annuler de l'ancienne fenêtre).
+	_focus_si_libre.call_deferred(lien_retour.get_instance_id())
 	Kit.touche(page, lien_retour.size.x / C.density + 10, 32, "Échap")
 	var titre := Kit.titre_page(page, 0, 98, str(TITRES.get(kind, "")), 38, 1400)
 	titre.name = "RecrutementSubpageTitle"
@@ -136,6 +160,10 @@ static func build(app: Control, page: Control, kind: String) -> void:
 		return
 	if kind == "recruteur":
 		load("res://ui/immersive08/rapport_recruteur.gd").construire(app, cadre, titre, courant)
+		return
+	# Marché entre clubs : liste à lignes construite dans la page (plus de fenêtre adoptée, 30/11/2026).
+	if kind == "interclub":
+		load("res://ui/immersive08/marche_entre_clubs.gd").construire(app, cadre, titre, courant)
 		return
 	if kind in TRANSFERTS:
 		load("res://ui/immersive08/transfert_%s.gd" % {"affaires": "affaires", "offre_club": "offre", "reponse_club": "reponse", "contrat_agent": "contrat", "accord": "accord", "offre_recue": "vente"}[kind]).construire(app, cadre, titre, courant)
@@ -341,33 +369,6 @@ static func _derniere_fenetre(app: Control) -> AcceptDialog:
 static func _creer(app: Control, kind: String) -> AcceptDialog:
 	var args := etat(app)
 	match kind:
-		"releve":
-			return load("res://ui/regen_scouting_view.gd").open(app)
-		"interclub":
-			return load("res://ui/interclub_market_view.gd").open(app)
-		"offres":
-			return load("res://ui/player_sales_view.gd").open(app)
-		"missions":
-			load("res://ui/decision_views.gd").recruitment(app)
-			var fenetre := _derniere_fenetre(app)
-			if fenetre == null: return null
-			var onglets := fenetre.find_child("ScoutTabs", true, false) as TabContainer
-			if onglets != null: onglets.current_tab = clampi(int(args.get("tab", 0)), 0, maxi(0, onglets.get_tab_count() - 1))
-			var famille := fenetre.find_child("ScoutFamily", true, false) as OptionButton
-			var role := str(args.get("role", ""))
-			if famille != null and not role.is_empty():
-				var familles := [["Pilier"], ["Talonneur"], ["Deuxième"], ["Troisième", "Flanker", "Numéro 8"], ["Demi de mêlée"], ["Ouvreur", "Ouverture", "Demi d’ouverture"], ["Ailier"], ["Centre"], ["Arrière"]]
-				for i in familles.size():
-					for prefixe: String in familles[i]:
-						if role.begins_with(prefixe): famille.select(i)
-			return fenetre
-		"negociation":
-			var joueur := {}
-			for candidat: Variant in app.model.get("market", []):
-				if candidat is Dictionary and str(candidat.get("id", "")) == str(args.get("player_id", "")): joueur = candidat
-			if joueur.is_empty(): return null
-			load("res://ui/contract_negotiation.gd").open(app, joueur, true, str(args.get("answer", "")))
-			return _derniere_fenetre(app)
 		"rapport":
 			var Recruitment: Variant = load("res://ui/immersive08/recruitment_canvas.gd")
 			if not Recruitment.open_report(app, str(args.get("report_id", ""))): return null
@@ -415,7 +416,7 @@ static func _relais(app: Variant, kind: String, essai: int, fenetre_avant: Varia
 	if essai == 0: fenetre_avant = hote.get_meta("fenetre", null)
 	elif hote.get_meta("fenetre", null) != fenetre_avant: return
 	var suivante := _derniere_fenetre(app)
-	if suivante != null and (kind == "negociation" or not suivante is ConfirmationDialog):
+	if suivante != null and not suivante is ConfirmationDialog:
 		for ancien: Variant in hote.get_meta("contenu", []):
 			if is_instance_valid(ancien):
 				if ancien.get_parent() != null: ancien.get_parent().remove_child(ancien)
@@ -423,23 +424,4 @@ static func _relais(app: Variant, kind: String, essai: int, fenetre_avant: Varia
 		_prendre(app, kind, hote, suivante)
 		app._navigate("Recrutement", true, true)
 		return
-	# Réponse du moteur attendue (offre envoyée, rallonge demandée) : on laisse jusqu'à 6 s à la vue pour se rouvrir.
-	var attente: bool = bool(app.get("waiting")) or (essai < 4 and str(app.get("last_command")) == "transfer_budget_extension")
-	if kind == "negociation" and essai < 24 and attente:
-		# Références faibles : la coque ou l'ancienne fenêtre peuvent être libérées pendant les 0,25 s (même erreur
-		# « Lambda capture … was freed » que la carte de changement du direct).
-		var app_ref: WeakRef = weakref(app)
-		var avant_ref: WeakRef = weakref(fenetre_avant) if fenetre_avant is Object else null
-		app.get_tree().create_timer(.25).timeout.connect(func():
-			var a: Variant = app_ref.get_ref()
-			if a is Control: _relais(a, kind, essai + 1, avant_ref.get_ref() if avant_ref != null else fenetre_avant))
-		return
-	# Contre-offre reçue : l'offre se rouvre avec la contre-offre en pastille (jamais un retour muet à la liste).
-	if kind == "negociation" and str(app.get("last_command")) == "recruit":
-		var reponse: Variant = app.model.get("meta", {}).get("negotiation")
-		if reponse is Dictionary and str(reponse.get("status", "")) == "counter":
-			var id := str(reponse.get("playerId", ""))
-			if app.model.get("market", []).any(func(m): return m is Dictionary and str(m.get("id", "")) == id):
-				ouvrir(app, "negociation", {"player_id": id})
-				return
 	fermer(app)

@@ -13,7 +13,7 @@ func _cout() -> void:
 	Kit.etiquette(cost, 24, 34, "Ce que coûte l’offre", 330)
 	if player.is_empty():
 		# Aucune piste choisie : pas de phrase, une pastille vers les besoins, missions et rapports.
-		_pastille(cost, 24, 70, "Missions", "target", "OpenEmptyRecruitmentNeeds", Charte.IVOIRE_2, func(): _staff(0))
+		_pastille(cost, 24, 70, "Missions", "target", "OpenEmptyRecruitmentNeeds", Charte.IVOIRE_2, func(): _recherche())
 		return
 	var player_id := str(player.get("id", ""))
 	var nom := D.text(cost, 24, 82, str(player.get("name", "—")).to_upper(), 36, Charte.IVOIRE, 800, 420)

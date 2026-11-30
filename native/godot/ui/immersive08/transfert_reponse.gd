@@ -51,7 +51,7 @@ static func _demande(app: Control, cadre: Control, zone: Rect2, a: Dictionary, c
 	var x_offre := 760.0
 	if demande != null and statut != "refuse":
 		T.legende(fond, 184, 76, "%s demande au moins" % nom_club, 700)
-		var montant_demande := T.chiffre(fond, 184, 176, T.argent(demande), Charte.OR, 92, 720)
+		var montant_demande := T.chiffre(fond, 184, 176, T.argent(demande), Pieces.ORANGE, 92, 720)
 		montant_demande.name = "Transfert_reponse_demande_montant"
 	else:
 		T.legende(fond, 184, 76, nom_club, 700)
