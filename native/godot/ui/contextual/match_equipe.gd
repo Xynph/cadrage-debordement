@@ -65,8 +65,9 @@ func _process(_delta: float) -> void:
 		# Match du manager : le changement attend le prochain arrêt de jeu (file du moteur, match-arrets.cjs).
 		var meta: Variant = app.model.get("meta", {}) if app.get("model") is Dictionary else {}
 		var file: Variant = meta.get("fileArret") if meta is Dictionary else null
-		if erreur.is_empty() and file is Dictionary and bool(file.get("enAttente", false)): _message = "⧗ Au prochain arrêt de jeu : " + _succes.left(1).to_lower() + _succes.substr(1)
+		if erreur.is_empty() and file is Dictionary and bool(file.get("enAttente", false)): _message = "⧗ Au prochain arrêt de jeu : " + (_succes if _succes_nom else _succes.left(1).to_lower() + _succes.substr(1))
 		_message_teinte = C.ALERT if not erreur.is_empty() else C.MINT
+		_succes_nom = false
 		_attente = ""
 		_cle = ""
 		if visible: _rafraichir()
@@ -83,7 +84,7 @@ func _rafraichir() -> void:
 	Pilotage.confirmer(p, envois)
 	# Plus rien en attente : un cran non confirmé a été refusé, le modèle reprend la main.
 	if not bool(app.waiting): envois.clear()
-	var cle := JSON.stringify([onglet, poste_choisi, entrant_choisi, taille, live.get("lineup"), live.get("reserves"), live.get("substitutions"), live.get("paused"),
+	var cle := JSON.stringify([onglet, poste_choisi, entrant_choisi, taille, live.get("lineup"), live.get("reserves"), live.get("substitutions"), live.get("remplacementsRestants"), live.get("retoursTactiquesRestants"), live.get("paused"),
 		live.get("finished"), p, envois, _direct().get("notes"), _direct().get("cartons"), _model.get("tactics"), _message, _conseil_ecarte, _horloge(), _score(), live.get("teams")])
 	if cle == _cle: return
 	_cle = cle

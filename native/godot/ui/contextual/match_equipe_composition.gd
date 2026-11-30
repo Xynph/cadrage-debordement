@@ -226,8 +226,11 @@ func _banc(p: Dictionary) -> void:
 	tete.add_child(titre)
 	var reserves := _reserves()
 	var restants: Variant = _live().get("remplacementsRestants", _live().get("substitutionsLeft"))
+	# « N changements restants » (le moteur fournit `remplacementsRestants` = 8 − changements faits).
 	var precision := ("%d changement%s restant%s" % [int(restants), "s" if int(restants) > 1 else "", "s" if int(restants) > 1 else ""]) if restants is int or restants is float else "%d remplaçant%s" % [reserves.size(), "s" if reserves.size() > 1 else ""]
-	tete.add_child(_texte(precision, 12, C.MUTED))
+	var compte := _texte(precision, 14, C.IVORY if restants is int or restants is float else C.MUTED)
+	compte.name = "TeamBenchCount"
+	tete.add_child(compte)
 	colonne.add_child(tete)
 	var grille := GridContainer.new()
 	grille.name = "TeamBenchGrid"
@@ -248,6 +251,7 @@ func _banc(p: Dictionary) -> void:
 		if not joueur is Dictionary: continue
 		var id := str(joueur.get("id", ""))
 		var eligible: bool = autorises.has(id) if poste_choisi >= 0 else tous.has(id)
+		eligible = eligible and _peut_entrer(id) # indisponible (blessé, choc, carton, déjà sorti) ou plus aucun changement : jamais en clair
 		var choisi := entrant_choisi == id
 		var conseille := not conseil.is_empty() and str(conseil.get("inId", "")) == id
 		grille.add_child(_tuile(joueur, MenuJoueur.numero_feuille(_live(), id, 16 + n), eligible, choisi, conseille))
@@ -255,6 +259,12 @@ func _banc(p: Dictionary) -> void:
 
 func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conseille: bool) -> Button:
 	var id := str(joueur.get("id", ""))
+	var complet := _joueur_complet(joueur)
+	var dispo := Pastilles.etat_dispo(joueur, _live())
+	var indisponible := not bool(dispo.peut_entrer)
+	# « Au poste » : le poste choisi sur le terrain (les médaillons cibles disent la même chose quand un entrant est choisi).
+	var maillot := poste_choisi + 1 if poste_choisi >= 0 else -1
+	var au_poste := Pastilles.niveau_au_poste(complet, maillot) if maillot > 0 else -1
 	var tuile := Button.new()
 	tuile.name = "TeamBench%d" % numero
 	tuile.focus_mode = Control.FOCUS_ALL
@@ -262,7 +272,7 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	tuile.custom_minimum_size = Vector2(0, px(68))
 	tuile.clip_contents = false # le contenu est à 8 px du bord ; rogner couperait l'ombre de la carte
 	# Un seul filet, à gauche (charte §3 : aucun cadre complet). Remplaçant choisi : fond sombre relevé, filet épais
-	# ivoire et coche ; autorisé : filet menthe (et « en vert sur le banc » écrit sous le terrain) ; conseillé par
+	# ivoire et coche ; autorisé : filet menthe ; conseillé par
 	# Gabi : filet ivoire (sa carte le nomme). Jamais d'or ni d'ivoire plein.
 	var bord := C.MINT if eligible and poste_choisi >= 0 else (C.IVORY if choisi or conseille else C.LINE)
 	var normal := Charte.ombrer_droit(_boite(C.SELECTED if choisi else C.PANEL, bord, Charte.RAYON_PETIT, 4 if choisi else 2, 8, true, "left")) # carte du banc : ombre de la charte
@@ -279,9 +289,14 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	rangee.offset_top = px(8)
 	rangee.offset_bottom = -px(8)
 	tuile.add_child(rangee)
+	var gauche := _v(3)
+	gauche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	gauche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var portrait := _portrait(joueur, px(52), px(58))
-	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	rangee.add_child(portrait)
+	gauche.add_child(portrait)
+	# Fraîcheur : jauge colorée (condition) sous le portrait ; les minutes jouées sont écrites près de l'état.
+	gauche.add_child(Pastilles.jauge_fraicheur(joueur, k, px(52)))
+	rangee.add_child(gauche)
 	var mots := _v(2)
 	mots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -294,9 +309,13 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	pousse.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	haut.add_child(pousse)
 	var niveau := _niveau(joueur)
+	var l_niv := _lettre_niveau(joueur)
+	if maillot > 0:
+		# Poste choisi : la lettre devient la note à CE poste (rien si le staff ne sait pas).
+		l_niv = Notation.lettre_poste(_model, complet, maillot, true)
+		niveau = Notation.texte_note(l_niv) if int(l_niv.bas) >= 0 else ""
 	if not niveau.is_empty():
 		# Lettre du staff dans une pastille à sa couleur (comme l'Effectif), jamais le chiffre du moteur.
-		var l_niv := _lettre_niveau(joueur)
 		var badge := _titre(niveau, 16, Notation.couleur_texte(int(l_niv.haut) if int(l_niv.bas) == int(l_niv.haut) else int(l_niv.bas)), 800)
 		badge.name = "TeamBenchLevel"
 		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -313,28 +332,36 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	if choisi: haut.add_child(_coche(14))
 	mots.add_child(haut)
 	mots.add_child(_coupe(_texte(str(joueur.get("pos", "")), 12, C.MUTED)))
-	var condition := roundi(float(joueur.get("condition", 100)))
+	# Disponibilité : pastille (icône + un mot) ; poste choisi : le marqueur (✓ au poste vert, ◐ dépanne orange,
+	# ✕ hors poste rouge) prend sa place pour un disponible ; puis les minutes jouées.
+	var ligne_etat := _h(5)
+	# Un seul pictogramme par ligne : le marqueur de poste REMPLACE « Prêt » (un disponible n'a rien d'autre à dire) ;
+	# les autres états (Blessé, Choc, Carton, Exclu, Déjà sorti) restent écrits et un indisponible n'a pas de marqueur.
+	var marque_au_poste := au_poste >= 0 and not indisponible
+	if not (marque_au_poste and str(dispo.id) == "dispo"): ligne_etat.add_child(Pastilles.pastille_dispo(joueur, _live(), k))
+	if marque_au_poste: ligne_etat.add_child(Pastilles.marqueur_poste(au_poste, k, str(dispo.id) == "dispo"))
+	var minutes := Pastilles.minutes_jouees(joueur, k)
+	if minutes != null: ligne_etat.add_child(minutes)
+	mots.add_child(ligne_etat)
+	# Remarque du staff sur le joueur (ex. « Veut se montrer »), seulement s'il y en a une.
 	var info := ""
-	var teinte := C.MUTED
 	for cle: String in ["conseil", "info", "hint", "note"]:
 		if joueur.get(cle) is String and not str(joueur.get(cle)).is_empty():
 			info = str(joueur.get(cle))
-			teinte = C.IVORY
+			mots.add_child(_coupe(_texte(info, 12, C.IVORY)))
 			break
-	if int(joueur.get("injury", 0)) > 0:
-		info = "Blessé"
-		teinte = C.ALERT
-	elif info.is_empty():
-		info = "Prêt · %d %%" % condition if condition >= 95 else "Énergie %d %%" % condition
-		teinte = C.MINT if condition >= 75 else C.IVORY
-	mots.add_child(_coupe(_texte(info, 12, teinte)))
 	rangee.add_child(mots)
 	tuile.custom_minimum_size.y = maxf(px(72), rangee.get_combined_minimum_size().y + px(16))
-	tuile.tooltip_text = "%d · %s · %s\n%s" % [numero, str(joueur.get("pos", "")), str(joueur.get("name", "")), info]
-	if not eligible and not choisi: tuile.modulate.a = 0.4
+	tuile.tooltip_text = "%d · %s · %s\n%s%s" % [numero, str(joueur.get("pos", "")), str(joueur.get("name", "")), dispo.aide, ("\n" + info) if not info.is_empty() else ""]
+	# Indisponible (blessé, choc, carton, déjà sorti, plus de changement) : visible, estompé, on ne peut pas le choisir.
+	if (not eligible and not choisi) or indisponible: tuile.modulate.a = 0.4
+	tuile.disabled = indisponible
 	tuile.set_meta("eligible", eligible)
+	tuile.set_meta("indisponible", indisponible)
+	tuile.set_meta("dispo", str(dispo.id))
+	tuile.set_meta("au_poste", au_poste)
 	tuile.pressed.connect(func(): choisir_entrant(id))
-	tuile.set_drag_forwarding(_glisser.bind(joueur, tuile), Callable(), Callable())
+	if not indisponible: tuile.set_drag_forwarding(_glisser.bind(joueur, tuile), Callable(), Callable())
 	tuiles[id] = tuile
 	return tuile
 

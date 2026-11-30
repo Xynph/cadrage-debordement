@@ -718,6 +718,8 @@ static func carte_changement(zone: Control, sortant: Dictionary, entrant: Dictio
 		var lettre: Dictionary = p.get("lettre_poste", {}) if p.get("lettre_poste") is Dictionary else {}
 		if k == 1 and int(lettre.get("bas", -1)) >= 0: morceaux.append(lettre)
 		morceaux.append(["%d %%" % roundi(float(p.energie)), 20, teinte_energie(float(p.energie))])
+		# Entrant hors de son poste ou qui dépanne : le marqueur (icône + mot, posé par l'écran) ferme la carte.
+		var marqueur: Variant = p.get("marqueur") if k == 1 else null
 		for m: Variant in morceaux:
 			if m is Dictionary:
 				var cote := 34.0
@@ -735,6 +737,7 @@ static func carte_changement(zone: Control, sortant: Dictionary, entrant: Dictio
 			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			ligne.add_child(l)
+		if marqueur is Control: ligne.add_child(marqueur)
 		if k == 0:
 			var fleche := C.label("⇄", 32, Charte.DORE, true, 800)
 			fleche.size_flags_vertical = Control.SIZE_SHRINK_CENTER

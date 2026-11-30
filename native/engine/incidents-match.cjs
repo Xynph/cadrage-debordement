@@ -74,7 +74,7 @@ function factory(){
   if(kind==='blessure')x.semaines=severity(draw('gravite|'+key+'|'+l.minute+'|'+p.id));
   else{x.until=l.minute+INCIDENTS.soinMin+Math.min(INCIDENTS.soinMax-INCIDENTS.soinMin,Math.floor(draw('soins|'+key+'|'+l.minute+'|'+p.id)*(INCIDENTS.soinMax-INCIDENTS.soinMin+1)));x.etat='en_cours';}
   l.incidents.push(x);
-  addEvent(l,kind==='blessure'?`${abbrOf(l,side)} · Blessure : ${p.name} doit quitter le terrain, ${repl.name} le remplace.`:`${abbrOf(l,side)} · Saignement : ${p.name} sort se faire soigner, ${repl.name} le remplace temporairement.`,'sub',{team:side,actor:p.id,incident:kind});
+  addEvent(l,kind==='blessure'?`${abbrOf(l,side)} · Blessure : ${p.name} doit quitter le terrain, ${repl.name} le remplace${typeof subPoste==='function'?subPoste(slot,repl):''}.`:`${abbrOf(l,side)} · Saignement : ${p.name} sort se faire soigner, ${repl.name} le remplace temporairement${typeof subPoste==='function'?subPoste(slot,repl):''}.`,'sub',{team:side,actor:p.id,incident:kind});
   offer(l,{type:'entrant',kind,side,slot,sortant:p.id,entrant:repl.id,options:options.map(q=>q.id)});
   return x;
  }
@@ -147,7 +147,7 @@ function factory(){
    rec.in=id;rec.returning=before;
    const list=c.kind==='hia'||c.kind==='commotion'?l.hia||[]:l.incidents;
    const x=list.find(h=>h.side===c.side&&h.id===c.sortant&&h.repl===auto&&h.minute===rec.minute);if(x)x.repl=id;
-   addEvent(l,`${abbr} · Choix du manager : ${nameOf(l,c.side,id)} entre à la place de ${nameOf(l,c.side,auto)}.`,'sub',{team:c.side,actor:id});
+   addEvent(l,`${abbr} · Choix du manager : ${nameOf(l,c.side,id)} entre à la place de ${nameOf(l,c.side,auto)}${typeof subPoste==='function'?subPoste(c.slot,matchPlayer(l,c.side,id)):''}.`,'sub',{team:c.side,actor:id});
    return;
   }
   const held=st.held,from=sh.on.indexOf(id),donor=c.sortant;

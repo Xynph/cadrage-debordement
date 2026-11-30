@@ -50,6 +50,7 @@ class Medaillon extends Button:
 	var niveau_haut := -1
 	var choisi := false
 	var cible := false
+	var au_poste := -1 ## Familiarité (0-4) de l'entrant choisi à CE poste ; -1 hors choix : marqueur ✓ ◐ ✕ sous le visage.
 	var calque: Control
 	func _init() -> void:
 		flat = true
@@ -86,6 +87,8 @@ class Medaillon extends Button:
 		calque.draw_arc(rond, 13.0 * k, 0, TAU, 32, C.IVORY, 2.0 * k, true)
 		var largeur := police.get_string_size(numero, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
 		calque.draw_string(police, rond + Vector2(-largeur / 2.0, (police.get_ascent(corps) - police.get_descent(corps)) / 2.0), numero, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, C.IVORY)
+		# Entrant choisi : au poste (✓ vert), dépanne (◐ orange) ou hors poste (✕ rouge), en bas à droite du visage.
+		if au_poste >= 0: load("res://ui/contextual/match_banc_pastilles.gd").dessiner_marqueur(calque, c + Vector2(R - 6.0, R - 8.0) * k, 14.0 * k, au_poste)
 		if niveau.is_empty(): return
 		var corps_n := maxi(12, roundi(17.0 * k))
 		var l := police.get_string_size(niveau, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n).x
@@ -148,6 +151,7 @@ func _terrain(centre: VBoxContainer) -> void:
 		medaillon.numero = str(MenuJoueur.numero_feuille(_live(), str(joueur.get("id", "")), slot + 1) if joueur is Dictionary else slot + 1)
 		medaillon.choisi = poste_choisi == slot
 		medaillon.cible = slot in cibles
+		if medaillon.cible and joueur is Dictionary: medaillon.au_poste = Pastilles.niveau_au_poste(_joueur_complet(_reserve(entrant_choisi)), slot + 1)
 		medaillon.custom_minimum_size.x = px(128)
 		var pile := _v(3)
 		pile.alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -248,10 +252,10 @@ func _terrain(centre: VBoxContainer) -> void:
 		texte_aide = _message
 		teinte_aide = _message_teinte
 	elif poste_choisi >= 0 and poste_choisi < lineup.size() and lineup[poste_choisi] is Dictionary:
-		var n := _entrants(poste_choisi).size()
-		texte_aide = "%s choisi : %s" % [nom_court(str(lineup[poste_choisi].get("name", ""))), ("%d remplaçant%s possible%s, en vert sur le banc" % [n, "s" if n > 1 else "", "s" if n > 1 else ""]) if n > 0 else ("aucun remplaçant autorisé à ce poste" if bool(_live().get("paused", false)) else "les changements se font match arrêté")]
+		var n := _entrants(poste_choisi).filter(func(x: Variant) -> bool: return _peut_entrer(str(x))).size() # les indisponibles (blessé, choc, carton…) ne comptent pas
+		texte_aide = "%s choisi : %s" % [nom_court(str(lineup[poste_choisi].get("name", ""))), ("%d remplaçant%s possible%s" % [n, "s" if n > 1 else "", "s" if n > 1 else ""]) if n > 0 else ("aucun remplaçant autorisé à ce poste" if bool(_live().get("paused", false)) else "les changements se font match arrêté")]
 	elif not entrant_choisi.is_empty():
-		texte_aide = "%s prêt à entrer : clique le joueur à remplacer (cerclé de vert)" % nom_court(str(_reserve(entrant_choisi).get("name", "")))
+		texte_aide = "%s prêt à entrer : clique le joueur à remplacer" % nom_court(str(_reserve(entrant_choisi).get("name", "")))
 	var ligne_aide := _texte(texte_aide, 12, teinte_aide)
 	ligne_aide.name = "TeamStatus"
 	aide.add_child(ligne_aide)

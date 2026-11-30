@@ -935,6 +935,7 @@ func update_frame(model: Dictionary, live: Dictionary, direct: Dictionary, appli
 	_remplir_fil()
 	_remplir_chiffres(direct, live)
 	_remplir_xv(passe.lineup, direct)
+	_remplir_banc(live) # une 2e fois : le titulaire désigné comme sortant vient d'être recalculé avec Mon XV
 	_remplir_compos_fm(passe.lineup, direct)
 	_remplir_adjoint(conseil, live, direct, appliquer)
 	if bulles != null: bulles.apres_adjoint()
