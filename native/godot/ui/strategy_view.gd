@@ -23,7 +23,7 @@ const Supporters = preload("res://ui/supporters_camembert.gd")
 const Billetterie = preload("res://ui/billetterie_vue.gd")
 
 const PRIX := {"accessible":"Accessible", "equilibree":"Équilibrée", "premium":"Premium"}
-const STATUTS := {"pending":["À suivre", "clock", Charte.GRIS_VERT], "met":["Atteint", "check", Charte.V], "missed":["Manqué", "warning", Charte.D], "unverified":["Non vérifiable", "info", Charte.GRIS_VERT]}
+const STATUTS := {"pending":["À suivre", "clock", Charte.GRIS_VERT], "met":["Atteint", "check", Charte.V], "missed":["Manqué", "warning", Charte.PERTE], "unverified":["Non vérifiable", "info", Charte.GRIS_VERT]}
 
 ## Clic direct : la commande part tout de suite. `engage` : décision d'argent, le moteur la reçoit déjà acceptée
 ## (le coût était affiché dans la tuile ou la pilule avant le clic).
