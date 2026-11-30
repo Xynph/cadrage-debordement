@@ -312,6 +312,10 @@ static func _meilleur_par_sujet(liste: Array) -> Array:
 
 static func _habiller(a: Dictionary, c: Dictionary) -> void:
 	a["rubrique"] = RUBRIQUES.get(str(a.theme), "Le club")
+	# Un article d'affiche est publié aujourd'hui : sa date est celle du jour du jeu, la date du match reste dans le texte.
+	if str(a.theme) == "stade":
+		if not a.has("date_match"): a["date_match"] = str(a.get("date", ""))
+		a["date"] = c.aujourdhui
 	var r: Dictionary = a.get("resultat", {})
 	if not r.is_empty() and str(r.get("date", "")) != "":
 		a["date"] = str(r.date)
@@ -573,7 +577,7 @@ static func _essais(n: int) -> String:
 	return "aucun essai" if n <= 0 else ("un essai" if n == 1 else "%d essais" % n)
 
 static func _essais_chiffre(n: int) -> String:
-	return "%d essai%s" % [n, "" if n <= 1 else "s"]
+	return "aucun essai" if n <= 0 else ("1 essai" if n == 1 else "%d essais" % n)
 
 static func _penalites(n: int) -> String:
 	return "%d pénalité%s" % [n, "" if n <= 1 else "s"]
@@ -634,6 +638,13 @@ static func _avant(x: Dictionary, y: Dictionary, criteres: Array) -> bool:
 ## départage `criteres` : id → {rang (0 si égalité parfaite avec un autre club), rang_min, rang_max, points, played}.
 static func _tableau(c: Dictionary, date: String, regle: Array, criteres: Array, sans_provisoire: bool = false) -> Dictionary:
 	var tab := {}
+	# Tous les clubs de la compétition comptent, même ceux qui n'ont pas encore joué (0 point, 0 match) : ils sont devant un club qui vient de
+	# perdre 20-57 et n'a toujours aucun point.
+	for l: Dictionary in c.ligs:
+		if l.id != c.lid: continue
+		for x: Dictionary in l.rows:
+			var id0 := A._cle_id(x.get("id"))
+			tab[id0] = {"id": id0, "points": 0, "played": 0, "won": 0, "pf": 0, "pa": 0}
 	for r: Dictionary in c.resultats:
 		if date != "" and str(r.date) > date: break
 		# Le match joué ce soir mais pas encore archivé n'est pas dans le classement affiché (il sert à lire le barème, pas à le comparer).
@@ -661,7 +672,26 @@ static func _tableau(c: Dictionary, date: String, regle: Array, criteres: Array,
 		for k in range(i, fin + 1):
 			out[liste[k].id] = {"rang": (i + 1) if fin == i else 0, "rang_min": i + 1, "rang_max": fin + 1, "points": liste[k].points, "played": liste[k].played}
 		i = fin + 1
+	# Journée incomplète (des clubs ont joué moins de matchs que les autres : leur match n'est pas encore joué) : la place d'un club qui
+	# dépend d'eux n'est pas connue. Un retardataire peut rejoindre ou dépasser un club à moins de MAX_POINTS_MATCH points derrière lui
+	# (ou à égalité) ; il reste devant un club qui a moins de points, et loin derrière un club qui en a plus de MAX_POINTS_MATCH de plus.
+	var max_joues := 0
+	for e: Dictionary in liste: max_joues = maxi(max_joues, int(e.played))
+	var retardataires: Array = liste.filter(func(e): return int(e.played) < max_joues)
+	if not retardataires.is_empty():
+		for e: Dictionary in liste:
+			var sur: bool = int(e.played) >= max_joues
+			if sur:
+				for u: Dictionary in retardataires:
+					var ecart := int(e.points) - int(u.points)
+					if ecart >= 0 and ecart <= MAX_POINTS_MATCH:
+						sur = false
+						break
+			if not sur: out[e.id]["rang"] = 0
 	return out
+
+## Maximum de points d'un match (victoire 4 + bonus offensif 1) : au-delà, un club qui n'a pas encore joué ne peut plus rejoindre.
+const MAX_POINTS_MATCH := 5
 
 static func _meme_rang(x: Dictionary, y: Dictionary, criteres: Array) -> bool:
 	for crit: Variant in criteres:
@@ -895,7 +925,7 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 					corps.append(_remplir("Le score final : {A} %d, {B} %d." % [_entier(r.score[kk]), _entier(r.score[1 - kk])], v))
 				citation = _suivant(c, "cit:foule", ["Le public a répondu présent.", "Rien ne remplace une tribune qui chante.", "Un rendez-vous qui compte pour les supporters."])
 			"stade":
-				var date: String = str(a.get("date", ""))
+				var date: String = str(a.get("date_match", a.get("date", "")))
 				titre = _suivant(c, "titre:stade", ["{A} reçoit {B}", "Choc à venir : {A} – {B}", "{A} attend {B} de pied ferme", "{A} – {B}, au programme", "Tous les yeux sur {A} – {B}", "Rendez-vous pris entre {A} et {B}"])
 				chapo = _suivant(c, "chapo:stade", ["{A} reçoit {B} : au programme de la semaine.", "{A} – {B} : tous les regards se tournent vers cette rencontre.", "Rendez-vous est pris : {A} reçoit {B}.", "{B} se déplace pour défier {A}."])
 				var ligne_b := _ligne(c, str(a.ligue), id_b) if id_b != null else {}

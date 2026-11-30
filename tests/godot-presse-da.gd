@@ -168,7 +168,7 @@ func controles_donnees() -> void:
 	# Aucun fait de déroulé sans donnée : phrases tirées au sort retirées, essais par période conformes aux minutes du moteur.
 	var interdits := ["break", "sans trembler", "bout en bout", "du début à la fin", "toute la rencontre", "a poussé", "a cru à l'exploit", "suspense", "au finish", "fait la différence", "fait le plein", "de la semaine"]
 	var re := RegEx.new()
-	re.compile("[0-9]+")
+	re.compile("[0-9]+|aucun")
 	var avec_periode := 0
 	for s: Dictionary in archives:
 		for a: Dictionary in s.articles:
@@ -306,6 +306,12 @@ func controles_soir_de_match() -> void:
 		for x: Dictionary in extras:
 			if str(x.theme) == "stade": affiche_stade = str(x.date)
 		check(affiche_stade == "2026-11-13", "Soir de match (%s) : l'affiche annoncée est celle du 13 novembre, pas le match qu'on vient de jouer (%s)" % [etat, affiche_stade])
+		# L'article d'affiche est publié aujourd'hui (6 novembre) : signé du jour du jeu, le match du 13 reste dans le texte.
+		for x: Dictionary in extras:
+			if str(x.theme) != "stade": continue
+			D._habiller(x, ctx)
+			var ta := texte_article(x)
+			check(str(x.date) == "2026-11-06" and str(x.date_courte) == D.date_courte("2026-11-06") and ta.contains("vendredi 13 novembre 2026"), "Soir de match (%s) : l'article d'affiche est signé du jour du jeu (%s), le match du 13 est dans le texte : %s" % [etat, str(x.date), ta.substr(0, 300)])
 		# La une parle du match du soir (pas de celui du 30 octobre), avec ses points exacts et sans place.
 		var numero: Dictionary = D.numero(m)
 		var une: Dictionary = numero.une
@@ -318,7 +324,7 @@ func controles_soir_de_match() -> void:
 		var periode := ""
 		for p: Variant in une.corps:
 			if str(p).contains("période"): periode = str(p).replace(char(160), " ")
-		check(periode.contains("Première période : Alpha XV 3 essais, Delta XV 4 essais. Seconde période : Alpha XV 2 essais, Delta XV 0 essai.") or periode.contains("première période, Alpha XV 3 essais et Delta XV 4 essais ; en seconde, Alpha XV 2 essais et Delta XV 0 essai."), "Soir de match (%s) : essais par période coupés à la 42e minute : %s" % [etat, periode])
+		check(periode.contains("Première période : Alpha XV 3 essais, Delta XV 4 essais. Seconde période : Alpha XV 2 essais, Delta XV aucun essai.") or periode.contains("première période, Alpha XV 3 essais et Delta XV 4 essais ; en seconde, Alpha XV 2 essais et Delta XV aucun essai."), "Soir de match (%s) : essais par période coupés à la 42e minute : %s" % [etat, periode])
 		# Dans les archives : seul le dernier article du club annonce un prochain rendez-vous ; le match du 30 octobre n'en annonce aucun.
 		var annonces := 0
 		for s: Dictionary in D.archives(m):
@@ -339,6 +345,58 @@ func controles_soir_de_match() -> void:
 	for s: Dictionary in D.archives(m3):
 		for a: Dictionary in s.articles:
 			for p: Variant in a.corps: check(not str(p).contains("période"), "Mi-temps inconnue : aucun paragraphe par période (%s)" % str(a.titre))
+
+## Première journée partielle : Alpha a battu Beta (30-10, 5 points) le 2 octobre, Gamma - Delta n'est pas encore joué. Classement du moteur :
+## Alpha 1er, puis Gamma et Delta (0 point, 0 match : égalité parfaite, rangs 2 et 3), Beta 4e (0 point, différence de -20).
+func modele_partiel() -> Dictionary:
+	var m := modele_synthetique()
+	var premier: Dictionary = m.history[0]
+	m["history"] = [premier]
+	m["decisions"] = {}
+	var lignes: Array = [
+		{"id": 1, "name": "Alpha XV", "points": 5, "played": 1, "pf": 30, "pa": 10, "won": 1, "rank": 1, "form": []},
+		{"id": 3, "name": "Gamma XV", "points": 0, "played": 0, "pf": 0, "pa": 0, "won": 0, "rank": 2, "form": []},
+		{"id": 4, "name": "Delta XV", "points": 0, "played": 0, "pf": 0, "pa": 0, "won": 0, "rank": 3, "form": []},
+		{"id": 2, "name": "Beta XV", "points": 0, "played": 1, "pf": 10, "pa": 30, "won": 0, "rank": 4, "form": []}]
+	m["leagues"] = [{"id": "t1", "name": "Ligue d'essai", "rows": lignes}]
+	m["meta"]["calendarToday"] = "2026-10-02"
+	return m
+
+func controles_journee_partielle() -> void:
+	var D := load("res://ui/immersive08/revue_de_presse_donnees.gd")
+	var m := modele_partiel()
+	var ctx: Dictionary = D._contexte(m)
+	check(bool(D._recalcul_fiable(ctx)), "Journée partielle : le recalcul (tous les clubs de la ligue, même ceux qui n'ont pas joué) retrouve le classement affiché")
+	var tableau: Dictionary = D._classement_au(ctx, "2026-10-02")
+	check(tableau.size() == 4 and int(tableau.get("3", {}).get("played", -1)) == 0, "Journée partielle : les quatre clubs sont dans le classement à la date, Gamma à 0 match (%s)" % str(tableau))
+	# Aucune place pour un club dont le rang dépend de ceux qui n'ont pas joué (Gamma peut rejoindre Alpha à 5 points, devancer Beta).
+	check(int(tableau.get("1", {}).get("rang", -1)) == 0 and int(tableau.get("2", {}).get("rang", -1)) == 0, "Journée partielle : aucune place pour Alpha ni pour Beta (%s)" % str(tableau))
+	check(int(tableau.get("1", {}).get("points", -1)) == 5 and int(tableau.get("1", {}).get("played", -1)) == 1, "Journée partielle : les points d'Alpha restent exacts (5 points, 1 match)")
+	var archives: Array = D.archives(m)
+	var t := texte_article(article_de(archives, "t1:1"))
+	check(t.contains("5 points en 1 match") and not t.contains(" place") and not t.contains("position") and not t.contains("1re") and not t.contains("2e") and not t.contains("3e") and not t.contains("4e"), "Journée partielle : l'article cite les points sans place : " + t.substr(0, 400))
+	# Journée complète (les deux matchs joués le même jour) : la place est écrite, comme avant.
+	var complet: Dictionary = D._classement_au(D._contexte(modele_synthetique()), "2026-10-02")
+	check(int(complet.get("1", {}).get("rang", 0)) == 1, "Journée complète : Alpha 1er (%s)" % str(complet))
+
+## Sujets suivis d'un journaliste : tous ceux de la banque de presse ont un libellé accentué dans la table de la fiche.
+func controles_specialites() -> void:
+	var R := load("res://ui/immersive08/revue_de_presse.gd")
+	var chemin := ProjectSettings.globalize_path("res://").path_join("../../dist/press-question-bank.js").simplify_path()
+	check(FileAccess.file_exists(chemin), "Banque de presse lisible pour le contrôle des sujets suivis (%s)" % chemin)
+	var source := FileAccess.get_file_as_string(chemin)
+	var re_liste := RegEx.new()
+	re_liste.compile('"specialties":\\[([^\\]]*)\\]')
+	var re_mot := RegEx.new()
+	re_mot.compile('"([a-z_]+)"')
+	var sujets := {}
+	for m in re_liste.search_all(source):
+		for mot in re_mot.search_all(m.get_string(1)): sujets[mot.get_string(1)] = true
+	check(sujets.size() >= 20, "Les sujets suivis de la banque de presse sont lus (%d)" % sujets.size())
+	for sujet: String in sujets.keys():
+		var libelle := str(R.SPECIALITES.get(sujet, ""))
+		check(libelle != "" and libelle.substr(0, 1) == libelle.substr(0, 1).to_upper(), "Sujet suivi « %s » : libellé en toutes lettres dans la table (%s)" % [sujet, libelle])
+	check(R.SPECIALITES.get("defaite") == "Défaite" and R.SPECIALITES.get("phase_finale") == "Phase finale" and R.SPECIALITES.get("classement") == "Classement" and R.SPECIALITES.get("victoire") == "Victoire" and R.SPECIALITES.get("conquete") == "Conquête", "Sujets accentués et en minuscules de phrase : Défaite, Phase finale, Conquête")
 
 ## Accords du singulier et du pluriel (0 et 1) : « 1 point sépare », « 1 victoire et 4 défaites », « 1 essai ».
 func controles_accords() -> void:
@@ -366,7 +424,7 @@ func controles_accords() -> void:
 	var t_stade := " ".join(PackedStringArray(stade[2])).replace(char(160), " ")
 	check(t_stade.contains("Beta XV affiche 1 victoire et 4 défaites sur ses derniers matchs") and not t_stade.contains(" en compte "), "Bilan d'un adversaire : « affiche 1 victoire et 4 défaites » : " + t_stade)
 	check(D._forme_de(["D", "D", "D"]) == "3 défaites" and D._forme_de(["N"]) == "1 nul" and D._forme_de(["V", "N", "D"]) == "1 victoire, 1 nul et 1 défaite", "Bilans : accord à 0 et à 1 (« 3 défaites », « 1 nul »)")
-	check(D._points(0) == "0 point" and D._points(1) == "1 point" and D._points(2) == "2 points" and D._essais_chiffre(0) == "0 essai" and D._essais_chiffre(1) == "1 essai" and D._penalites(1) == "1 pénalité" and D._cartons(1) == "un carton jaune", "Points, essais, pénalités et cartons : accord à 0 et à 1")
+	check(D._points(0) == "0 point" and D._points(1) == "1 point" and D._points(2) == "2 points" and D._essais_chiffre(0) == "aucun essai" and D._essais_chiffre(1) == "1 essai" and D._penalites(1) == "1 pénalité" and D._cartons(1) == "un carton jaune", "Points, essais, pénalités et cartons : accord à 0 et à 1")
 
 func click(button: Button) -> void:
 	var nom := str(button.name)
@@ -399,6 +457,8 @@ func check_tailles(label: String) -> void:
 func run() -> void:
 	controles_donnees()
 	controles_soir_de_match()
+	controles_journee_partielle()
+	controles_specialites()
 	controles_accords()
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()

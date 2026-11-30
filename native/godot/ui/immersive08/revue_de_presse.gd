@@ -25,7 +25,7 @@ const ENCRE_2 := Charte.ENCRE_2
 const FILET := Color("8d8672")
 const CRAIE := Color("cdc5b0")
 const COULEURS_JAUGES := {"medias": Charte.REPOS, "supporters": Charte.CONDITION, "pression": Charte.INTENSIF, "direction": Charte.CONFIANCE}
-const SPECIALITES := {"defense": "Défense", "conquete": "Conquête", "avant_match": "Avant-match", "attaque": "Attaque", "discipline": "Discipline", "blessures": "Blessures", "rotation": "Rotation", "recrutement": "Recrutement", "formation": "Formation", "supporters": "Supporters", "finances": "Finances", "tactique": "Tactique"}
+const SPECIALITES := {"attaque": "Attaque", "defense": "Défense", "conquete": "Conquête", "rotation": "Rotation", "avant_match": "Avant-match", "classement": "Classement", "phase_finale": "Phase finale", "direction": "Direction", "carriere": "Carrière", "serie": "Série", "recrutement": "Recrutement", "contrats": "Contrats", "joueurs": "Joueurs", "vestiaire": "Vestiaire", "medias": "Médias", "crise": "Crise", "derby": "Derby", "discipline": "Discipline", "finances": "Finances", "calendrier": "Calendrier", "blessures": "Blessures", "victoire": "Victoire", "defaite": "Défaite", "supporters": "Supporters", "formation": "Formation", "tactique": "Tactique"}
 const STYLES := {"technique": "Technique", "analyse": "Analyse", "interview": "Interview", "enquete": "Enquête", "editorial": "Éditorial"}
 const CIBLES_FEUILLE := 24.0
 
@@ -927,7 +927,8 @@ static func _ouvrir_journaliste(ctx: Dictionary, jn: Dictionary) -> void:
 	var etiquettes: Array[String] = []
 	if STYLES.has(str(g.style)): etiquettes.append(str(STYLES[str(g.style)]))
 	for s: Variant in g.get("specialites", []):
-		var lab: String = SPECIALITES.get(str(s), str(s).replace("_", " ").capitalize())
+		var brut := str(s).replace("_", " ")
+		var lab: String = SPECIALITES.get(str(s), brut.substr(0, 1).to_upper() + brut.substr(1))
 		if not etiquettes.has(lab) and etiquettes.size() < 5: etiquettes.append(lab)
 	var px := 214.0
 	for e: String in etiquettes:
