@@ -162,7 +162,55 @@ func run() -> void:
 		shot("reception-medicale-" + tag)
 		await crop(table, "reception-medicale-infirmerie-" + tag)
 		await crop(node("InboxConcernedName"),"reception-medicale-concerne-" + tag)
+	await compte_rendu_info()
 	finish(mail)
+
+## Carte du compte rendu (article du dernier match) : le (i) de la carte joueur reste dans la carte et ne recouvre ni l'écusson,
+## ni une pastille d'origine, ni une autre étiquette de la frise (0 chevauchement, 1280, 1920 et 2560).
+func compte_rendu_info() -> void:
+	var article := ""
+	for courrier: Dictionary in ClubMail.mails(app.model):
+		if str(courrier.get("type", "")) == "article":
+			article = str(courrier.id)
+			break
+	if article.is_empty(): return
+	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(2560, 1440)]:
+		root.size = size
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(size)
+		app._reset_reception(article)
+		app._navigate("Réception", false)
+		await settle(10)
+		app._render()
+		await settle(8)
+		var tag := "%dx%d" % [size.x, size.y]
+		var carte := node("CompteRenduCarte")
+		for attente in 8:
+			if carte != null: break
+			await settle(10)
+			carte = node("CompteRenduCarte")
+		# Seul le dernier article du match porte la carte (et pas un match sans adversaire connu) : sans carte dans cette partie, rien à mesurer ici ;
+		# la mesure fixe est celle de l'écran filmé « compte-rendu » (outil ecrans-filmes, carrière de graine fixe).
+		if carte == null: continue
+		var infos := carte.find_children("CarteJoueurInfo_*", "", true, false)
+		check(infos.size() > 0, "Des (i) sur les noms de nos joueurs dans la carte du compte rendu · " + tag)
+		var voisins: Array[Control] = []
+		for candidat: Node in carte.find_children("*", "Control", true, false):
+			var c := candidat as Control
+			if not c.is_visible_in_tree() or c.size.x < 2.0 or c.size.y < 2.0 or str(c.name).begins_with("CarteJoueurInfo_"): continue
+			if c is TextureRect or c is Button or (c is Panel and c.size.y <= 60.0 * (size.y / 1440.0) + 30.0): voisins.append(c)
+		var dehors := 0
+		var chevauche: Array[String] = []
+		for info: Node in infos:
+			var zone := (info as Control).get_global_rect()
+			if not carte.get_global_rect().grow(1.0).encloses(zone): dehors += 1
+			# Dans son étiquette de la frise ou sa ligne d'essai : le (i) ne déborde pas du cadre qui porte le nom.
+			var cadre := (info as Control).get_parent().get_parent() as Control
+			if cadre != null and (str(cadre.name).begins_with("CompteRenduFriseEtiquette") or str(cadre.name).begins_with("CompteRenduEssai")) and not cadre.get_global_rect().grow(1.0).encloses(zone): dehors += 1
+			for voisin: Control in voisins:
+				if voisin.is_ancestor_of(info) or (info as Control).get_parent().is_ancestor_of(voisin) or voisin == (info as Control).get_parent(): continue
+				if voisin.get_global_rect().intersects(zone.grow(-1.0)): chevauche.append("%s/%s" % [info.name, voisin.name])
+		check(dehors == 0, "Aucun (i) ne sort de la carte du compte rendu (%d) · %s" % [dehors, tag])
+		check(chevauche.is_empty(), "Aucun (i) ne recouvre un voisin dans la carte du compte rendu : %s · %s" % [str(chevauche.slice(0, 6)), tag])
 
 func finish(mail: Dictionary) -> void:
 	print("RECEPTION_MEDICALE ", JSON.stringify({"checks": checks, "failures": failures, "mail": str(mail.get("sujet", ""))}))

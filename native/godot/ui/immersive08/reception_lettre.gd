@@ -105,7 +105,7 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	var due := Canvas._deadline(app, message, true)
 	if not due.is_empty():
 		# Pastille icône + mot court + date limite (jamais une phrase).
-		var caption := _deadline_pill("À FAIRE · " + due)
+		var caption := _deadline_pill("À FAIRE · " + due, bool(Reading.status(message, app.model).get("urgent", false)))
 		column.add_child(caption)
 		total += caption.get_combined_minimum_size().y
 		children += 1
@@ -403,12 +403,12 @@ static func _column_height(column: Control, width: float) -> float:
 		else: total += (block as Control).get_combined_minimum_size().y
 	return total + C.px(6)
 
-## Pastille d'échéance sur papier : voile d'encre dorée, pictogramme horloge et « À FAIRE · avant le … ».
-static func _deadline_pill(words: String) -> PanelContainer:
+## Pastille d'échéance sur papier : voile orange (intensif) ou rouge (perte) si urgent, jamais doré ; horloge, mot et date en encre.
+static func _deadline_pill(words: String, urgent: bool = false) -> PanelContainer:
 	var pill := PanelContainer.new()
 	pill.name = "InboxDeadline"
 	pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var style := C.box(Color(C.Charte.OR_ENCRE, .14), Color.TRANSPARENT, C.Charte.RAYON_PETIT, 0)
+	var style := C.box(Color(C.Charte.PERTE if urgent else C.Charte.INTENSIF, .35), Color.TRANSPARENT, C.Charte.RAYON_PETIT, 0)
 	style.content_margin_left = C.px(10)
 	style.content_margin_right = C.px(12)
 	style.content_margin_top = C.px(3)
@@ -417,10 +417,10 @@ static func _deadline_pill(words: String) -> PanelContainer:
 	pill.add_theme_stylebox_override("panel", style)
 	var inner := C.h(8)
 	pill.add_child(inner)
-	var icon := C.icon("clock", 20, C.Charte.OR_ENCRE)
+	var icon := C.icon("clock", 20, C.Charte.ENCRE)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	inner.add_child(icon)
-	inner.add_child(C.label(words, 19, C.Charte.OR_ENCRE, true, 700))
+	inner.add_child(C.label(words, 19, C.Charte.ENCRE, true, 700))
 	return pill
 
 static func _label_height(label: Label, width: float) -> float:

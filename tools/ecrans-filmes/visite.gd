@@ -571,6 +571,23 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			await stabiliser()
 			var carte_cr := app.find_child("CompteRenduCarte", true, false) as Control
 			if carte_cr == null: return {"statut": "echec", "note": "carte du compte rendu absente"}
+			# Le (i) de la carte joueur reste dans son cadre et ne recouvre aucun voisin (écusson, pastille d'origine, autre étiquette).
+			var infos_cr := carte_cr.find_children("CarteJoueurInfo_*", "", true, false)
+			var voisins_cr: Array[Control] = []
+			for candidat: Node in carte_cr.find_children("*", "Control", true, false):
+				var cc := candidat as Control
+				if not cc.is_visible_in_tree() or cc.size.x < 2.0 or cc.size.y < 2.0 or str(cc.name).begins_with("CarteJoueurInfo_"): continue
+				if cc is TextureRect or cc is Button or (cc is Panel and cc.size.y <= 90.0): voisins_cr.append(cc)
+			var fautes_cr: Array[String] = []
+			for info_cr: Node in infos_cr:
+				var zone_cr := (info_cr as Control).get_global_rect()
+				if not carte_cr.get_global_rect().grow(1.0).encloses(zone_cr): fautes_cr.append(str(info_cr.name) + " hors carte")
+				var cadre_cr := (info_cr as Control).get_parent().get_parent() as Control
+				if cadre_cr != null and (str(cadre_cr.name).begins_with("CompteRenduFriseEtiquette") or str(cadre_cr.name).begins_with("CompteRenduEssai")) and not cadre_cr.get_global_rect().grow(1.0).encloses(zone_cr): fautes_cr.append("%s hors cadre %s / %s (bouton %s)" % [str(info_cr.name).right(4), zone_cr, cadre_cr.get_global_rect(), (info_cr as Control).get_parent().get_global_rect()])
+				for voisin_cr: Control in voisins_cr:
+					if voisin_cr.is_ancestor_of(info_cr) or (info_cr as Control).get_parent().is_ancestor_of(voisin_cr) or voisin_cr == (info_cr as Control).get_parent(): continue
+					if voisin_cr.get_global_rect().intersects(zone_cr.grow(-1.0)): fautes_cr.append("%s sur %s" % [info_cr.name, voisin_cr.name])
+			if not fautes_cr.is_empty(): return {"statut": "echec", "note": "(i) mal placé dans la carte du compte rendu : " + str(fautes_cr.slice(0, 5))}
 			# La carte entière à l'écran : la lecture défile jusqu'à elle (le titre du journal passe au-dessus).
 			var lecture := app.find_child("InboxReadingScroll", true, false) as ScrollContainer
 			if lecture != null:
