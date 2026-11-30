@@ -145,6 +145,7 @@ func verify_club() -> void:
 	if not await click("ImmersiveCalendarDate"): return
 	await capture("04-calendrier-proche")
 	await verify_host()
+	await verify_offer()
 
 func verify_host() -> void:
 	var host_edition := edition("qa-tournament-2027", "Tournoi de recette", 2027, [])
@@ -189,6 +190,30 @@ func verify_host() -> void:
 	check(not text.contains("estim") and not text.contains("déterminer") and not text.contains("<null>"),
 		"Présentation sans marque d’estimation ni valeur fictive de remplacement")
 	await capture("06-accueil-edition")
+
+## Offre de poste (30/11/2026) : le courrier « La fédération de … te veut » ouvre Sélections > Offres.
+func verify_offer() -> void:
+	var mails: Array = app.model.international.mail
+	var event: Dictionary = {}
+	for m: Variant in mails:
+		if m is Dictionary and str(m.get("id", "")).begins_with("national-offer/"):
+			event = m
+			break
+	if event.is_empty():
+		var nation := str((app.model.international.teams as Array)[1].id)
+		event = {"id":"national-offer/2026/" + nation, "kind":"international_job", "title":"Nation te veut comme sélectionneur",
+			"body":"Poste de sélectionneur.", "date":"2026-11-30", "action":"national_job", "nation":nation}
+		app.model.international.mail.push_front(event)
+	app.management_ui.international_section = "callups"
+	app._reset_reception("international:" + str(event.id))
+	app._navigate("Réception", false)
+	await settle()
+	var action := control("InboxOpenInternational")
+	if not check(action != null and action.text.contains("offres"), "Le courrier d’offre propose les offres de sélection"): return
+	await capture("07-courrier-offre")
+	if not await click("InboxOpenInternational"): return
+	check(app.route == "Sélections" and app.management_ui.international_section == "offers", "Le courrier d’offre ouvre l’onglet Offres")
+	check(str(app.management_ui.international_nation) == str(event.nation), "Le courrier d’offre porte la bonne nation")
 
 func finish() -> void:
 	var file := FileAccess.open(output.path_join("report.json"), FileAccess.WRITE)

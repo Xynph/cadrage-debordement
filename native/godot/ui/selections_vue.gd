@@ -475,7 +475,7 @@ static func _bandes(donnees: Dictionary) -> Array:
 		var du := str(w.get("from", ""))
 		if nom.is_empty() or du.is_empty(): continue
 		var matchs: Array = []
-		bandes.append({"libelle": _sans_annee(nom), "couleur": iv.couleur_competition(cle + " " + nom), "from": du, "through": str(w.get("through", du)), "matchs": matchs, "etat": _etat_texte(w.get("status", "")), "cle": cle})
+		bandes.append({"libelle": _sans_annee(nom), "couleur": iv.couleur_competition(cle + " " + nom), "from": du, "through": str(w.get("through", du)), "matchs": matchs, "etat": _etat_texte(w.get("status", "")), "cle": cle, "nations": w.get("nations", [])})
 	return bandes
 
 static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Control:
@@ -683,17 +683,10 @@ static func _maj_plus_frise(colonne: Control) -> void:
 
 ## Petite fenêtre « toutes les lignes » de la frise : une bande datée par fenêtre, cliquable vers les éditions.
 static func _fenetre_lignes_frise(app: Control, bandes: Array) -> void:
-	load("res://ui/selections_visuel.gd").fenetre(app, "FENÊTRES INTERNATIONALES", "", Charte.DORE, func(col: VBoxContainer):
-		var tries: Array = bandes.duplicate()
-		tries.sort_custom(func(a: Dictionary, b: Dictionary): return str(a["from"]) < str(b["from"]))
-		for b: Dictionary in tries:
-			var ligne := C.h(10)
-			ligne.name = "InternationalFriseFenetreLigne_" + str(b.libelle).validate_node_name() + str(b["from"]).validate_node_name()
-			col.add_child(ligne)
-			var nom := _anton(str(b.libelle), 20, b.couleur)
-			C.fill(nom)
-			ligne.add_child(nom)
-			ligne.add_child(_texte_ligne(_plage(str(b["from"]), str(b.through)), Charte.IVOIRE, 20)))
+	var tries: Array = bandes.duplicate()
+	tries.sort_custom(func(a: Dictionary, b: Dictionary): return str(a["from"]) < str(b["from"]))
+	var lignes: Array = tries.map(func(b: Dictionary): return {"libelle": b.libelle, "couleur": b.couleur, "from": b["from"], "through": b.through, "nations": b.get("nations", []), "nom": b.cle})
+	load("res://ui/selections_visuel.gd").fenetre_lignes(app, "FENÊTRES INTERNATIONALES", "InternationalFriseFenetreLigne_", lignes)
 
 # ---------------------------------------------------------------- pressentis (si le moteur les fournit)
 

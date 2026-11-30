@@ -147,10 +147,18 @@ func verifier_frise() -> void:
 			for r: Node in app.find_children("InternationalFriseRang_*", "HBoxContainer", true, false):
 				if not (r as Control).visible: cachees += 1
 			check((plus != null and plus.visible and plus.text == "+%d" % cachees) if cachees > 0 else (plus == null or not plus.visible), etiquette + " · « +N » = lignes masquées (%d)" % cachees)
-			if plus != null and plus.visible:
+			if plus != null and (plus.visible or date == "2026-11-21"):
 				plus.pressed.emit()
 				await settle()
+				if date == "2026-11-21": await capture("international-frise-plus-%d" % taille.x)
 				check(app.find_children("InternationalFriseFenetreLigne_*", "HBoxContainer", true, false).size() >= app.find_children("InternationalFriseRang_*", "HBoxContainer", true, false).size(), etiquette + " · « +N » ouvre toutes les lignes")
+				var sans_drapeau := 0
+				for l: Node in app.find_children("InternationalFriseFenetreLigne_*", "HBoxContainer", true, false):
+					var drapeaux := l.find_children("OpenNation_*", "Button", true, false)
+					if drapeaux.is_empty(): sans_drapeau += 1
+				check(sans_drapeau == 0, etiquette + " · chaque ligne de la petite fenêtre « +N » a au moins un drapeau de nation (%d sans)" % sans_drapeau)
+				var cadre := app.find_child("SelectionsPetiteFenetreCadre", true, false) as Control
+				check(cadre != null and cadre.get_global_rect().end.y <= root.size.y and cadre.get_global_rect().position.y >= 0, etiquette + " · la petite fenêtre « +N » tient dans l'écran")
 				await fermer("echap", etiquette)
 	intl.availability = sauve_dispo
 	app.model.meta.calendarToday = sauve_date
@@ -239,6 +247,18 @@ func verifier_clics() -> void:
 		(titres[0] as Button).pressed.emit()
 		await settle()
 		await fermer("a_cote", "Titre de fenêtre")
+	var plus_dispo := app.find_child("DispoFrisePlus", true, false) as Button
+	if plus_dispo != null and plus_dispo.is_visible_in_tree():
+		plus_dispo.pressed.emit()
+		await settle()
+		await capture("international-fenetres-plus-" + str(root.size.x))
+		var lignes_plus := app.find_children("DispoFriseFenetreLigne_*", "HBoxContainer", true, false)
+		check(not lignes_plus.is_empty(), "« +N fenêtres » des disponibilités · une ligne par fenêtre")
+		var sans_drapeau_dispo := 0
+		for l: Node in lignes_plus:
+			if l.find_children("OpenNation_*", "Button", true, false).is_empty(): sans_drapeau_dispo += 1
+		check(sans_drapeau_dispo == 0, "« +N fenêtres » des disponibilités · chaque ligne a au moins un drapeau de nation (%d sans)" % sans_drapeau_dispo)
+		await fermer("echap", "Plus des disponibilités")
 	var drapeaux := app.find_children("DispoDrapeau_*", "Button", true, false)
 	check(not drapeaux.is_empty(), "Drapeaux de la frise cliquables")
 	for tuile: String in ["DispoTuileConvoques", "DispoTuileRetour", "DispoTuileFenetre"]:
