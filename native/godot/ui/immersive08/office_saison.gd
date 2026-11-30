@@ -16,6 +16,10 @@ static func _saison(parent: Control, app: Control, w: float, h: float, compacte:
 	var ecart := 16.0
 	if compacte or h < 260.0:
 		var largeur := (w - pad * 2 - ecart * (jauges.size() - 1)) / jauges.size()
+		# Petite fenêtre : les jauges de finances (salaires, puis trésorerie) s'effacent plutôt qu'un libellé coupé.
+		while jauges.size() > 2 and jauges.any(func(j: Dictionary): return _largeur(str(j.libelle), 15, C.font(700)) > largeur):
+			jauges.pop_back()
+			largeur = (w - pad * 2 - ecart * (jauges.size() - 1)) / jauges.size()
 		for i in jauges.size(): _jauge(parent, app, jauges[i], Rect2(pad + i * (largeur + ecart), 66, largeur, 86), jauges.size() > 3)
 		return 156.0
 	var colonnes := 2
@@ -85,7 +89,7 @@ static func _jauge(parent: Control, app: Control, j: Dictionary, zone: Rect2, se
 	var valeur := Label.new()
 	valeur.text = str(j.valeur)
 	valeur.add_theme_font_override("font", Charte.TITRE_FICHE)
-	var pixels := maxi(12, C.px(taille))
+	var pixels := maxi(C.plancher, C.px(taille))
 	while pixels > 12 and Charte.TITRE_FICHE.get_string_size(valeur.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > C.px(l * (.62 if not str(j.suffixe).is_empty() else 1.0)): pixels -= 1
 	valeur.add_theme_font_size_override("font_size", pixels)
 	valeur.add_theme_color_override("font_color", Charte.IVOIRE)

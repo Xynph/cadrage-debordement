@@ -42,6 +42,24 @@ const ROW3_H := 295
 ## Lignes du classement court (notre club et ses voisines).
 const STANDINGS_ROWS := 4
 const TIMELINE_H := 190
+## Page tenue sur un écran (consigne de Léo du 30/11/2026) : échelle réelle (pixels d'écran par pixel de coque) de la
+## zone de contenu, posée par office_canvas.gd avant la construction ; hauteur de la carte du prochain match (unités).
+static var echelle := 0.9736
+static var fixture_h := float(FIXTURE_H)
+
+## Hauteur (unités) d'une cible cliquable d'au moins 24 px réels à l'écran.
+static func atteinte(hauteur: float) -> float:
+	return maxf(hauteur, ceilf(24.5 / maxf(.1, C.density * echelle)))
+
+## Rectangle de commande agrandi verticalement autour de son centre jusqu'à 24 px réels (voir atteinte).
+static func _cible_24(rectangle: Rect2) -> Rect2:
+	var h := atteinte(rectangle.size.y)
+	return Rect2(rectangle.position.x, rectangle.position.y - (h - rectangle.size.y) / 2.0, rectangle.size.x, h)
+
+## Corps minimal (unités) d'un texte de 12 px réels.
+static func corps_min() -> float:
+	return float(C.plancher) / maxf(.1, C.density)
+
 const JOURS := ["DIMANCHE", "LUNDI", "MARDI", "MERCREDI", "JEUDI", "VENDREDI", "SAMEDI"]
 
 # ---------------------------------------------------------------------------------------------------------
@@ -81,7 +99,7 @@ static func _ex(label: Label) -> Label:
 
 static func _largeur(texte: String, taille: int, police: Font = null) -> float:
 	var font: Font = police if police != null else Charte.texte_moyen()
-	return font.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return font.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 ## Lien texte avec flèche (« Réception → ») : bouton plat DM Sans, focus visible ; `droite` : bord droit à x.
 static func _lien(parent: Control, x: float, y: float, texte: String, action: Callable, id: String, taille: int = 20, droite: bool = false) -> Button:
@@ -96,7 +114,7 @@ static func _lien(parent: Control, x: float, y: float, texte: String, action: Ca
 static func _principal(parent: Control, rectangle: Rect2, caption: String, action: Callable, id: String, accent: Color, icone: String = "arrow") -> Button:
 	var bouton := D.button(parent, rectangle, caption, action, true, icone, false, accent, id)
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS_ITALIQUE)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(25)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(25)))
 	# Continuer (coque) porte l'unique aplat doré de l'écran : ce bouton est une pilule à contour `LINE`, texte crème.
 	var pilule := Charte.RAYON_PILULE
 	var etats := {"normal": C.box(Color.TRANSPARENT, C.LINE, pilule, 18), "hover": C.box(C.RAISED, C.FAINT, pilule, 18),
@@ -139,7 +157,7 @@ static func _crest(parent: Node, club: Dictionary, rectangle: Rect2) -> void:
 	D.place(image, rectangle)
 
 static func _label_reading(app: Control, parent: Node, label: Label, target: Dictionary, id: String, caption: String) -> Button:
-	return Office.reading_overlay(app, parent, Rect2(label.position / C.density, label.size / C.density), target, id, caption)
+	return Office.reading_overlay(app, parent, _cible_24(Rect2(label.position / C.density, label.size / C.density)), target, id, caption)
 
 static func _scheduled_reading(app: Control, parent: Node, fixture: Dictionary, opponent: Label, timing: Label) -> void:
 	var club := Office.fixture_opponent(app.model, fixture)
@@ -232,7 +250,7 @@ static func _lettre(c: String) -> bool:
 static func place_info(model: Dictionary, texte: String, mini: int, police: Font) -> String:
 	var trouves := names_in(model, texte)
 	if trouves.is_empty(): return texte
-	var espace := maxf(1.0, police.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(mini))).x)
+	var espace := maxf(1.0, police.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(mini))).x)
 	var bourrage := String.chr(0x00A0).repeat(ceili((info_px() + 3.0) / espace))
 	var sortie := texte
 	for i in range(trouves.size() - 1, -1, -1):
@@ -249,7 +267,7 @@ static func noms_cliquables(app: Control, parent: Control, zone: Rect2, texte: S
 	if app.get("navigation_controller") == null or not is_instance_valid(app.get("navigation_controller")): return
 	var trouves := names_in(app.model, texte)
 	if trouves.is_empty(): return
-	var px := maxi(12, C.px(taille))
+	var px := maxi(C.plancher, C.px(taille))
 	var paragraphe := TextParagraph.new()
 	paragraphe.add_string(texte, police, px)
 	paragraphe.width = C.px(zone.size.x)

@@ -101,8 +101,6 @@ const EXTRAS := [
 	{"id": "analyste-match-domination", "libelle": "Réception · analyse vidéo, petite fenêtre de la domination", "type": "reception_analyse", "verdict": "domination"},
 	{"id": "analyste-match-joueurs", "libelle": "Réception · analyse vidéo, onglet Nos joueurs", "type": "reception_analyse", "onglet": "joueurs"},
 	{"id": "preparation-bas", "libelle": "Préparation · leur XV probable (bas de page)", "type": "preparation_bas"},
-	{"id": "bureau-milieu", "libelle": "Bureau · milieu de page", "type": "bureau_defile", "part": 0.5},
-	{"id": "bureau-bas", "libelle": "Bureau · bas de page", "type": "bureau_defile", "part": 1.0},
 	{"id": "preparation-consignes", "libelle": "Préparation · onglet Consignes", "type": "preparation_onglet", "onglet": 1},
 	{"id": "preparation-conseils", "libelle": "Préparation · conseils détaillés (sous-page)", "type": "preparation_sous", "sous": "conseils"},
 	{"id": "preparation-reperes", "libelle": "Préparation · tous les repères (sous-page)", "type": "preparation_sous", "sous": "reperes"},
@@ -1140,13 +1138,6 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				if onglet == null: return {"statut": "echec", "note": "onglet %d de la fiche du club absent" % int(ecran.onglet)}
 				onglet.pressed.emit()
 				await stabiliser()
-		"bureau_defile":
-			app._navigate("Bureau")
-			await stabiliser()
-			if app.body_scroll != null:
-				var barre: ScrollBar = app.body_scroll.get_v_scroll_bar()
-				app.body_scroll.scroll_vertical = int((barre.max_value - barre.page) * float(ecran.part))
-			await stabiliser()
 		"preparation_bas":
 			app._navigate("Préparation")
 			await stabiliser()

@@ -25,24 +25,29 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 	var toutes := _lignes_ligue(model)
 	var haut := 112.0
 	var legende_h := 44.0
-	# Ligne cliquable d'au moins 24 px réels en petite fenêtre (C.reach).
-	var stride_min := C.reach(34.0)
-	var complet := not toutes.is_empty() and (hauteur - haut - legende_h) / toutes.size() >= stride_min
-	var rows: Array = toutes if complet else short_rows(P.standings(model), model.club.get("id"), STANDINGS_ROWS if w >= 900 else 6)
-	# L'extrait (bloc réduit, hors du Bureau d'aujourd'hui qui montre toujours la ligue entière) garde son pas d'origine.
-	var stride := clampf(floorf((hauteur - haut - legende_h) / maxf(1.0, rows.size())), stride_min, maxf(44.0, stride_min)) if complet else 34.0
-	if not complet: haut = 104.0
-	var zones := Zones.visible(rows)
+	# Ligne cliquable d'au moins 24 px réels à l'écran.
+	var stride_min := atteinte(C.reach(34.0)) if hauteur_bloc > 0 else C.reach(34.0)
+	var places := int((hauteur - haut - legende_h) / stride_min)
+	var complet := not toutes.is_empty() and toutes.size() <= places
 	var adversaire_id: Variant = null
 	var prochain := P.next_fixture(model)
 	if not prochain.is_empty():
 		var adverse := Office.fixture_opponent(model, prochain)
 		if not adverse.is_empty(): adversaire_id = adverse.get("id")
+	# Page tenue sur un écran : sans la place de toute la ligue, une fenêtre autour de notre club et de l'adversaire
+	# (1er et dernier si possible) ; « Complet → » ouvre le classement entier.
+	var fenetre := hauteur_bloc > 0 and not complet and places >= 4 and toutes.size() > places
+	var rows: Array = toutes if complet else _fenetre_classement(toutes, model.club.get("id"), adversaire_id, places) if fenetre else short_rows(P.standings(model), model.club.get("id"), STANDINGS_ROWS if w >= 900 else 6)
+	if fenetre: complet = true
+	# L'extrait (bloc réduit, hors du Bureau d'aujourd'hui qui montre toujours la ligue entière) garde son pas d'origine.
+	var stride := clampf(floorf((hauteur - haut - legende_h) / maxf(1.0, rows.size())), stride_min, maxf(44.0, stride_min)) if complet else 34.0
+	if not complet: haut = 104.0
+	var zones := Zones.visible(rows)
 	# Colonnes (unités), de droite à gauche ; la forme et V-N-D disparaissent seulement sur un bloc étroit.
 	var avec_forme := w >= 680
 	var avec_vnd := w >= 600
 	# Pastilles de forme : au moins 18 × 15 px réels (lettre lisible au plancher de 12 px) ; la colonne s'élargit d'autant.
-	var pas_forme := maxf(29.0, 21.0 / maxf(C.density, .1))
+	var pas_forme := maxf(29.0, (21.0 if C.density >= .6 else 18.0) / maxf(C.density, .1))
 	var forme_h := maxf(22.0, 15.0 / maxf(C.density, .1))
 	var forme_x := w - 24.0 - (pas_forme * 5.0 - 3.0) if avec_forme else w - 8.0
 	# Colonnes chiffrées à la largeur réelle de leur contenu (en-tête compris, corps réel au plancher de 12 px) : toute la
@@ -50,7 +55,7 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 	var taille_col := 21 if stride >= 40.0 else 20
 	var mesure := func(textes: Array, corps: int, poids: int) -> float:
 		var plus := 0.0
-		for t: Variant in textes: plus = maxf(plus, C.font(poids).get_string_size(str(t), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(corps))).x / C.density)
+		for t: Variant in textes: plus = maxf(plus, C.font(poids).get_string_size(str(t), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(corps))).x / C.density)
 		return plus
 	var textes_pts: Array = ["PTS"]
 	var textes_diff: Array = ["DIFF."]
@@ -90,6 +95,8 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 		var rival: bool = adversaire_id != null and club.get("id") == adversaire_id
 		var box := Rect2(16, y, w - 32, stride)
 		if i > 0 and not own and not rows[i - 1].get("id") == model.club.get("id"): D.line(card, Vector2(16, y), Vector2(w - 16, y), Charte.FILET)
+		# Rangs sautés (fenêtre) : filet plus marqué au raccord.
+		if i > 0 and int(club.get("rank", 0)) - int(rows[i - 1].get("rank", 0)) > 1: D.line(card, Vector2(16, y), Vector2(w - 16, y), Charte.IVOIRE_3, 2.0)
 		if own: D.rect(card, box, Charte.SELECTION, 8)
 		elif rival: D.rect(card, box, Color(Charte.club_trait(_couleur_club(club)), .16), 8).name = "OfficeStandingOpponent"
 		var hit := Office.standing_action(app, club)
@@ -124,6 +131,35 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 			for k in dernieres.size(): _pastille_forme(card, Rect2(forme_x + k * pas_forme, y + (stride - forme_h) / 2.0, pas_forme - 3.0, forme_h), str(dernieres[k]))
 	var bas := haut + rows.size() * stride
 	if not zones.is_empty(): _zone_legend(card, zones, _zone_note(model), 26, bas + 26, w - 52)
+
+## Fenêtre de `nombre` lignes (ordre du classement) : notre club et l'adversaire, le 1er et le dernier si la place le
+## permet, puis les voisins des deux clubs, alternativement.
+static func _fenetre_classement(toutes: Array, own_id: Variant, adversaire_id: Variant, nombre: int) -> Array:
+	var index := func(id: Variant) -> int:
+		for i in toutes.size():
+			if id != null and toutes[i].get("id") == id: return i
+		return -1
+	var choisis: Array[int] = []
+	var centres: Array[int] = []
+	for id: Variant in [own_id, adversaire_id]:
+		var i: int = index.call(id)
+		if i >= 0 and not choisis.has(i):
+			choisis.append(i)
+			centres.append(i)
+	if centres.is_empty(): centres.append(0)
+	if nombre >= choisis.size() + 4:
+		for i in [0, toutes.size() - 1]:
+			if not choisis.has(i): choisis.append(i)
+	var ecart := 1
+	while choisis.size() < mini(nombre, toutes.size()) and ecart < toutes.size():
+		for c in centres:
+			for i in [c + ecart, c - ecart]:
+				if choisis.size() < nombre and i >= 0 and i < toutes.size() and not choisis.has(i): choisis.append(i)
+		ecart += 1
+	choisis.sort()
+	var sortie: Array = []
+	for i in choisis: sortie.append(toutes[i])
+	return sortie
 
 ## Pastille de forme pleine (V vert, N gris-vert, D rouge), lettre à l'encre sombre : la couleur dit le résultat, la lettre le confirme.
 static func _pastille_forme(parent: Control, zone: Rect2, lettre: String) -> void:
@@ -175,7 +211,7 @@ static func _zone_legend(card: Panel, zones: Array, note: String, x: float, base
 	var spoken := Zones.legend_text(zones)
 	if not note.is_empty():
 		var room := width - cursor - 20
-		if C.font(500).get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(18))).x / C.density <= room:
+		if C.font(500).get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(18))).x / C.density <= room:
 			var written := D.text(group, cursor + 20, 18, note, 18, Charte.IVOIRE_2, 500)
 			written.name = "StandingsZoneNote"
 			spoken += ". " + note
@@ -226,7 +262,10 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 		pastille.tooltip_text = "Courriers non lus"
 	var haut := 68.0
 	var nombre := mini(5, lettres.size())
-	var pas := clampf(floorf((h - haut - 10.0) / nombre), 56.0, 76.0)
+	# Petite densité : de quoi écrire l'objet sur deux lignes (jamais coupé).
+	var deux_lignes := C.density < .6
+	var pas_min := maxf(56.0, corps_min() * (3.0 if deux_lignes else 2.0) + 14.0)
+	var pas := clampf(floorf((h - haut - 10.0) / nombre), pas_min, maxf(76.0, pas_min))
 	nombre = mini(nombre, int((h - haut - 6.0) / pas))
 	var Messages: Script = load("res://ui/immersive08/reception_messages.gd")
 	var BanqueImages: Script = load("res://ui/banque_images.gd")
@@ -252,7 +291,7 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 		var vignette_zone := Rect2(w - 20 - vw, y + 6, vw, pas - 12)
 		# Objet entier avant tout : sans place au plus petit corps (16, plancher 12 px), la vignette photo s'efface.
 		var objet_plein := place_info(app.model, titre, 16, C.BODY)
-		var mesure_objet := func(t: String) -> float: return C.BODY.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(16))).x / C.density
+		var mesure_objet := func(t: String) -> float: return C.BODY.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(16))).x / C.density
 		# Objet trop long même sur toute la largeur : pas de (i) (le nom reste cliquable), plutôt qu'un objet coupé.
 		var avec_info: bool = mesure_objet.call(objet_plein) <= w - 26.0 - x_texte
 		if not avec_info: objet_plein = titre
@@ -268,6 +307,10 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 		var nom_w := minf(_largeur(expediteur, 17, C.font(700)) + 2.0, droite - x_texte - pill_w - 12.0)
 		var ligne1 := y + pas / 2.0 - 6.0
 		var ligne2 := y + pas / 2.0 + 22.0
+		var long_objet: bool = deux_lignes and mesure_objet.call(objet_plein) > droite - x_texte
+		if deux_lignes:
+			ligne1 = y + 4.0 + corps_min() * .8
+			ligne2 = ligne1 + corps_min() + 2.0
 		_ajuste_texte(D.text(card, x_texte, ligne1, expediteur, 17, Charte.IVOIRE_2, 700, maxf(40.0, nom_w)), maxf(40.0, nom_w), 14).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if U.fold(expediteur) != U.fold(service): R.pastille(card, x_texte + nom_w + 12.0, ligne1, service, teinte, "", "OfficeJournalCategory" + rang, 15)
 		var blessure := RegEx.create_from_string("^(.+?) (?:s’est blessée?|est blessée?|se blesse) .*?(\\d+) semaine").search(texte.get_slice(char(10), 0))
@@ -286,6 +329,12 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 			continue
 		titre = objet_plein
 		var objet := _ajuste_texte(D.text(card, x_texte, ligne2, titre, 21, Charte.IVOIRE if non_lu else Color(Charte.IVOIRE, .78), 700 if non_lu else 500, droite - x_texte, HORIZONTAL_ALIGNMENT_LEFT, true), droite - x_texte, 16)
+		if long_objet:
+			# Objet trop long pour une ligne au plancher : deux lignes, sans points de suspension.
+			objet.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			objet.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			objet.max_lines_visible = 2
+			objet.size.y = objet.get_theme_font("font").get_height(objet.get_theme_font_size("font_size")) * 2.0
 		objet.name = "OfficeJournalTitre" + rang
 		objet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		noms_cliquables(app, card, Rect2(x_texte, ligne2 - 22, droite - x_texte, 30), titre, roundi(objet.get_theme_font_size("font_size") / C.density), C.BODY, avec_info)

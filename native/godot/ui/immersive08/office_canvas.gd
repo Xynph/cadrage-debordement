@@ -43,74 +43,122 @@ static func _saison(parent: Control, app: Control, w: float, h: float, compacte:
 # Page
 # ---------------------------------------------------------------------------------------------------------
 
+## Le Bureau tient sur une page, quelle que soit la résolution (consigne de Léo du 30/11/2026) : la page est calée sur
+## la place réelle de la zone de contenu (hauteur et largeur), la carte du prochain match d'abord, puis les trois
+## colonnes qui se partagent la hauteur restante. Aucun défilement : quand la place baisse, tailles et interlignes
+## descendent jusqu'au plancher de 12 px réels, puis les éléments les moins importants s'effacent dans l'ordre (Gabi,
+## vignettes du courrier, lettres au-delà de 3, jauges de finances, joueurs en forme, infirmerie détaillée, lignes du
+## classement, résultats de la bande) ; tout reste accessible par les liens des blocs.
 static func build(app: Control) -> Control:
 	var page := Control.new()
 	page.name = "ImmersiveOffice"
 	C.fill(page, true)
+	var place := _place_estimee(app)
+	_composer(page, app, place)
+	# La place exacte n'est connue qu'après la mise en page de la coque (première image) : une seule recomposition si
+	# l'estimation déborde ou laisse un vide ; les redimensionnements suivants gardent les mêmes contrôles (mise à l'échelle).
+	var scroll: Variant = app.get("body_scroll")
+	if scroll is ScrollContainer:
+		var ajuster := func():
+			if not is_instance_valid(page) or page.get_meta("place_mesuree", false) or not is_instance_valid(scroll): return
+			var mesure := Vector2(scroll.size) / maxf(.1, C.density)
+			if mesure.y < 200.0: return
+			page.set_meta("place_mesuree", true)
+			_PLACES[_cle_place(app)] = mesure.y
+			if mesure.y < place.y - 1.0 or mesure.y > place.y + 24.0:
+				for enfant in page.get_children():
+					page.remove_child(enfant)
+					enfant.queue_free()
+				_composer(page, app, mesure)
+		scroll.resized.connect(ajuster, CONNECT_DEFERRED)
+	return page
+
+## Corrections mesurées de l'estimation (unités), par taille de fenêtre : la 2e visite tombe juste du premier coup.
+static var _PLACES := {}
+
+static func _cle_place(app: Control) -> String:
+	return str(app.get_window().size) if app.is_inside_tree() and app.get_window() != null else ""
+
+## Place de la page (unités) déduite de la coque : hauteur du gabarit moins barre du haut, titre et pied de page.
+static func _place_estimee(app: Control) -> Vector2:
+	var d := maxf(.1, C.density)
+	var layout: Control = app.root_content.get_node_or_null("ImmersiveLayout") if is_instance_valid(app.get("root_content")) else null
+	var facteur := layout.scale.y if layout != null and layout.scale.y > 0.0 else 1.0
+	var haut_u := layout.size.y / d if layout != null and layout.size.y > 0.0 else 1440.0
+	var h := (haut_u - 189.0) / .9736 - 58.0 / (d * facteur) - 10.0
+	if _PLACES.has(_cle_place(app)): h = float(_PLACES[_cle_place(app)])
+	return Vector2(PAGE_WIDTH, maxf(700.0, h))
+
+static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var gabi: bool = is_instance_valid(app.get("coach")) and app.coach.has_method("bureau_disponible") and app.coach.bureau_disponible()
-	var compact := compacte(app)
-	# Petite fenêtre : la page laisse la place de la barre de défilement (rien de rogné à droite).
-	var largeur := PAGE_WIDTH - COMPACT_MARGE if compact else PAGE_WIDTH
-	var y := TOP
-	var fixture := _plate(page, Rect2(0, y, largeur, FIXTURE_H), "OfficeFixture")
+	var largeur := int(minf(PAGE_WIDTH, place.x))
+	var hauteur := floorf(place.y)
+	# Échelle réelle de la zone de contenu (inset × gabarit) et plancher des corps : 12 px réels à l'écran.
+	var layout: Control = app.root_content.get_node_or_null("ImmersiveLayout") if is_instance_valid(app.get("root_content")) else null
+	Socle.echelle = (layout.scale.y if layout != null and layout.scale.y > 0.0 else 1.0) * .9736
+	var plancher_avant := C.plancher
+	C.plancher = maxi(12, ceili(12.0 / Socle.echelle - .02))
+	# Carte du prochain match : un tiers de la hauteur (430 à 500 unités).
+	Socle.fixture_h = clampf(roundf(hauteur * .34), 400.0, float(FIXTURE_H))
+	var y := 0.0
+	var fixture := _plate(page, Rect2(0, y, largeur, Socle.fixture_h), "OfficeFixture")
 	_fixture(fixture, app, largeur)
-	y += FIXTURE_H + GAP
-	# Classement complet : une ligne par club, assez haute pour rester une cible de 24 px en petite fenêtre.
-	var ligne_h := maxf(STANDING_ROW_H, C.reach(34.0) + 2.0)
-	var h := maxi(COL_H, 150 + int(_clubs_de_la_ligue(app.model) * ligne_h))
-	var saison: Rect2
-	if compact:
-		# Petite fenêtre (moins de 1600 px de large) : deux colonnes larges au lieu de trois (textes plus grands, rien de
-		# serré) : CLASSEMENT | ACTION À FAIRE + LE GROUPE, puis COURRIER | SAISON ; la page défile (un seul défilement).
-		var demi := (largeur - GAP) / 2
-		var actions_h := ACTIONS_COMPACT_H
-		_standings(_titree(page, Rect2(0, y, demi, h), "CLASSEMENT", "OfficeStandings"), app, demi, h)
-		_actions(_titree(page, Rect2(demi + GAP, y, demi, actions_h), "ACTION À FAIRE", "OfficeDecisions"), app, demi, actions_h)
-		_group(_titree(page, Rect2(demi + GAP, y + actions_h + GAP, demi, h - actions_h - GAP), "LE GROUPE", "OfficeGroup"), app, demi, h - actions_h - GAP)
-		y += h + GAP
-		_journal(_titree(page, Rect2(0, y, demi, BAS_COMPACT_H), "COURRIER", "OfficeJournal"), app, demi, BAS_COMPACT_H)
-		saison = Rect2(demi + GAP, y, demi, BAS_COMPACT_H)
-		h = BAS_COMPACT_H
-	else:
-		# Trois colonnes de même hauteur ; le classement complet fixe la hauteur dans les grandes ligues.
-		var x := 0
-		var gauche: int = COL_W[0]
-		_standings(_titree(page, Rect2(x, y, gauche, h), "CLASSEMENT", "OfficeStandings"), app, gauche, h)
-		x += gauche + GAP
-		var milieu: int = COL_W[1]
-		_actions(_titree(page, Rect2(x, y, milieu, ACTIONS_H), "ACTION À FAIRE", "OfficeDecisions"), app, milieu, ACTIONS_H)
-		var groupe_h := h - ACTIONS_H - GAP
-		_group(_titree(page, Rect2(x, y + ACTIONS_H + GAP, milieu, groupe_h), "LE GROUPE", "OfficeGroup"), app, milieu, groupe_h)
-		x += milieu + GAP
-		var droite: int = COL_W[2]
-		_journal(_titree(page, Rect2(x, y, droite, JOURNAL_H), "COURRIER", "OfficeJournal"), app, droite, JOURNAL_H)
-		saison = Rect2(x, y + JOURNAL_H + GAP, droite, h - JOURNAL_H - GAP)
-	var droite := int(saison.size.x)
+	y += Socle.fixture_h + GAP
+	var hc := floorf(hauteur - y)
+	# Petite densité : le classement s'élargit (noms entiers au plancher de 12 px), le milieu et le courrier se resserrent.
+	var cols: Array = ([860, 690, 666] if C.density < .6 else [820, 700, 696]) if C.density < .7 else COL_W
+	var x := 0
+	_standings(_titree(page, Rect2(x, y, cols[0], hc), "CLASSEMENT", "OfficeStandings"), app, cols[0], int(hc))
+	x += int(cols[0]) + GAP
+	# Milieu : ACTION À FAIRE (trois lignes, deux si la place manque) puis LE GROUPE.
+	var pas_action := atteinte(56.0 if C.density >= .75 else 52.0)
+	var actions_h := 76.0 + pas_action * (3 if hc - (76.0 + pas_action * 3) - GAP >= _groupe_min() else 2)
+	_actions(_titree(page, Rect2(x, y, cols[1], actions_h), "ACTION À FAIRE", "OfficeDecisions"), app, cols[1], actions_h)
+	var groupe_h := hc - actions_h - GAP
+	_group(_titree(page, Rect2(x, y + actions_h + GAP, cols[1], groupe_h), "LE GROUPE", "OfficeGroup"), app, cols[1], int(groupe_h))
+	x += int(cols[1]) + GAP
+	# Droite : COURRIER puis SAISON (Gabi en petite zone dessous s'il reste sa place, sinon il s'efface le premier).
+	var droite: int = cols[2]
+	var pas_lettre := maxf(60.0, corps_min() * (3.0 if C.density < .6 else 2.0) + 14.0)
+	var saison_min := 200.0 if gabi else 164.0
+	var buste_min := 150.0 * (float(app.size.y) / 1080.0) / maxf(.1, C.density * Socle.echelle) + 2.0
+	var saison_gabi := 176.0 + buste_min
+	var lettres_max := 5
+	var avec_gabi := gabi and buste_min <= 270.0 and 78.0 + pas_lettre * lettres_max + GAP + saison_gabi <= hc
+	var lettres := lettres_max if avec_gabi else clampi(int((hc - GAP - saison_min - 78.0) / pas_lettre), 3, lettres_max)
+	var journal_h := 78.0 + pas_lettre * lettres
+	_journal(_titree(page, Rect2(x, y, droite, journal_h), "COURRIER", "OfficeJournal"), app, droite, journal_h)
+	var saison := Rect2(x, y + journal_h + GAP, droite, hc - journal_h - GAP)
 	if gabi:
-		# Gabi en petite zone dans le bloc SAISON : portrait et bulle en bas, bilan de saison au-dessus (son carnet de la
-		# semaine n'est plus au Bureau : `extra` le retire et place le bilan à la place).
+		# Gabi en petite zone dans le bloc SAISON : portrait et bulle en bas s'il en a la place (sinon la zone ne garde
+		# que le bilan), bilan de saison au-dessus (son carnet de la semaine n'est plus au Bureau).
 		var zone := D.panel(page, saison, "", "", "", "GabiBureau")
 		zone.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.PANNEAU, maxi(3, C.px(24)), 0))
 		zone.clip_contents = true
 		zone.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 		Charte.ombre_derriere(zone)
+		var plancher_saison := C.plancher
 		var extra := func(parent: Control, haut: float, large: float) -> float:
 			var carnet := parent.get_node_or_null("GabiCarnet")
 			if carnet != null:
 				parent.remove_child(carnet)
 				carnet.queue_free()
+			var avant := C.plancher
+			C.plancher = plancher_saison
 			var bas := _saison(parent, app, large, SAISON_COMPACTE_H, true)
+			C.plancher = avant
+			# Sans la place du buste (petite fenêtre), Gabi s'efface : le bilan prend toute la zone.
+			if not avec_gabi: return parent.size.y / C.density
 			return bas - haut - 12.0
 		app.coach.installer_bureau(zone, extra)
 	else:
 		_saison(_plate(page, saison, "OfficeSeason"), app, droite, saison.size.y, false)
-	y += h + GAP
-	# Premiers pas de Gabi (début de carrière) : carte pleine largeur sous les trois colonnes, sans chevauchement.
-	if gabi and app.coach.has_method("carte_premiers_pas"):
-		var haut: float = app.coach.carte_premiers_pas(page, Rect2(0, y, largeur, 128))
-		if haut > 0.0: y += int(haut) + GAP
-	page.custom_minimum_size = Vector2(largeur, y) * C.density
-	return page
+	C.plancher = plancher_avant
+	page.custom_minimum_size = Vector2(largeur, hauteur) * C.density
+
+## Hauteur minimale utile du GROUPE (unités) : titre, tuiles, alertes, une rangée de portraits, en-tête de l'infirmerie.
+static func _groupe_min() -> float:
+	return 70.0 + 110.0 + 44.0 + 72.0 + 100.0 + atteinte(42.0) + 8.0
 
 ## Nombre de clubs de notre ligue (lignes du classement complet).
 static func _clubs_de_la_ligue(model: Dictionary) -> int:

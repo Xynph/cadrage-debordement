@@ -44,16 +44,16 @@ static func _fixture(card: Panel, app: Control, w: int = PAGE_WIDTH) -> void:
 		var photo := D.photo(card, P.fixture_ground(app.model.meta, "office-hero"), Rect2(0, 0, w, BAND), .53)
 		photo.name = "OfficeFixturePhoto"
 		D.rect(card, Rect2(0, 0, w, BAND), Color(Charte.FOND, .74)).name = "OfficeFixtureVeil"
-		D.rect(card, Rect2(0, 0, 5, FIXTURE_H), Charte.club_trait(_accent(app)))
+		D.rect(card, Rect2(0, 0, 5, fixture_h), Charte.club_trait(_accent(app)))
 		var body := Control.new()
 		body.name = "OfficeFixtureBody"
 		body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(body)
-		D.place(body, Rect2(0, BAND, w, FIXTURE_H - BAND))
+		D.place(body, Rect2(0, BAND, w, fixture_h - BAND))
 		if not match_info.is_empty(): _live_content(body, app, match_info)
 		else: _sans_prochain(card, body, app)
 		# Le calendrier reste à un clic (la frise « Prochains matchs » n'est plus au Bureau).
-		_lien(card, w - 24, FIXTURE_H - 64, "Calendrier →", func(): app._navigate("Calendrier"), "OfficeCalendarAction", 20, true)
+		_lien(card, w - 24, fixture_h - 64, "Calendrier →", func(): app._navigate("Calendrier"), "OfficeCalendarAction", 20, true)
 		return
 	_prochain(card, app, next, w)
 
@@ -92,11 +92,13 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 		style.set_border_width_all(maxi(2, C.px(3)))
 	card.add_theme_stylebox_override("panel", style)
 	# Photo de stade voilée : une texture sur la couleur du club, jamais un aplat qui la masque.
-	var photo := D.photo(card, P.fixture_ground(model.meta, "office-hero"), Rect2(0, 0, w, FIXTURE_H), .5)
+	# Hauteur de la carte réglée par la page (tient sur un écran) : positions verticales à l'échelle k, cibles d'au moins 24 px.
+	var k := fixture_h / float(FIXTURE_H)
+	var photo := D.photo(card, P.fixture_ground(model.meta, "office-hero"), Rect2(0, 0, w, fixture_h), .5)
 	photo.name = "OfficeFixturePhoto"
 	photo.modulate = Color(1, 1, 1, .2 if encre == Charte.IVOIRE else .12)
 	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var voile := D.rect(card, Rect2(0, 0, w, FIXTURE_H - FORME_H), Color(Charte.NUIT, .16 if encre == Charte.IVOIRE else .0))
+	var voile := D.rect(card, Rect2(0, 0, w, fixture_h - _forme_h()), Color(Charte.NUIT, .16 if encre == Charte.IVOIRE else .0))
 	voile.name = "OfficeFixtureVeil"
 	var match_label := str(next.get("label", P.league_name(model)))
 	var location := "NEUTRE" if next.get("neutral", false) else "À DOMICILE" if home.get("id") == own else "À L’EXTÉRIEUR"
@@ -107,24 +109,24 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var couleur_ligue: Color = CouleursLigues.couleur(str(next.get("competitionId", next.get("leagueId", model.get("meta", {}).get("leagueId", "")))))
 	var encre_ligue := Charte.NUIT if Charte.contraste(Charte.NUIT, couleur_ligue) >= Charte.contraste(Charte.IVOIRE, couleur_ligue) else Charte.IVOIRE
 	var badge_w := minf(largeur_centre, _largeur(competition, 22, C.font(700)) + 84)
-	var badge := D.rect(card, Rect2(centre - badge_w / 2.0, 24, badge_w, 42), couleur_ligue, 21)
+	var badge := D.rect(card, Rect2(centre - badge_w / 2.0, 24 * k, badge_w, 42), couleur_ligue, 21)
 	badge.name = "OfficeFixtureCompetition"
 	var trophee := C.icon("trophy", 24, encre_ligue)
 	badge.add_child(trophee)
 	D.place(trophee, Rect2(22, 9, 24, 24))
 	D.text(badge, 54, 29, competition, 22, encre_ligue, 700, badge_w - 70)
-	_zone_simple(card, Rect2(centre - badge_w / 2.0, 24, badge_w, 42), func(): app._navigate("Calendrier"), "OfficeCalendarAction", "Calendrier · " + competition)
-	if P.is_derby(model): D.derby_chip(card, Rect2(centre + badge_w / 2.0 + 12, 30, 98, 30))
+	_zone_simple(card, Rect2(centre - badge_w / 2.0, 24 * k + 21 - atteinte(42) / 2.0, badge_w, atteinte(42)), func(): app._navigate("Calendrier"), "OfficeCalendarAction", "Calendrier · " + competition)
+	if P.is_derby(model): D.derby_chip(card, Rect2(centre + badge_w / 2.0 + 12, 24 * k + 6, 98, 30))
 	# Journée et date en très grand (Anton) : clic sur la date = la date au calendrier.
 	var etape := Office.fixture_stage(model, next, match_label)
 	var journee := "JOURNÉE " + etape.substr(1) if etape.length() > 1 and etape.begins_with("J") and etape.substr(1).is_valid_int() else etape.to_upper()
-	var caption := _anton(card, centre, 114, ("%s · PROCHAIN MATCH" % journee) if not journee.is_empty() else "PROCHAIN MATCH", 32, Color(encre, .86), largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
+	var caption := _anton(card, centre, 24 * k + 42 + 48 * k, ("%s · PROCHAIN MATCH" % journee) if not journee.is_empty() else "PROCHAIN MATCH", 32, Color(encre, .86), largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
 	caption.name = "OfficeFixtureCaption"
 	Office.describe_fixture(caption, match_label + " · " + location)
 	var date_iso := str(next.get("date", ""))
 	var grande := _date_affiche(date_iso)
 	if grande.is_empty(): grande = "SEMAINE %d" % [int(next.get("week", 0)) + 1]
-	var date := _anton(card, centre, 222, grande, _taille_anton(grande, 104, 56, largeur_centre), encre, largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
+	var date := _anton(card, centre, 222 * k, grande, _taille_anton(grande, roundi(104 * k), 56, largeur_centre), encre, largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
 	date.name = "OfficeFixtureDate"
 	date.tooltip_text = P.fixture_date(next, true) + " · " + competition
 	_label_reading(app, card, date, Office.date_reading_target(app, next), "OfficeNextDate", date.tooltip_text)
@@ -135,7 +137,7 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	pilules.append([C.fixture_location_icon(P.fixture_location_kind(next, own)), location, "OfficeFixtureLocation"])
 	var terrain := P.fixture_venue(next, false)
 	if not terrain.is_empty(): pilules.append(["globe", terrain, "OfficeFixtureVenue"])
-	_rangee_pilules(card, pilules, centre, 246, 46, largeur_centre)
+	_rangee_pilules(card, pilules, centre, 246 * k, maxf(46 * k, atteinte(40)), largeur_centre)
 	# J-x, feuille de match, préparation, dossier adverse.
 	var aujourd := str(model.get("meta", {}).get("calendarToday", ""))
 	var jours := ReboursMatch.jours(aujourd, date_iso) if not aujourd.is_empty() else -1
@@ -149,29 +151,30 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	for a: Array in actions: total += float(a[1])
 	total += 14.0 * (actions.size() - 1)
 	var x := centre - total / 2.0
-	var y := 312.0
+	var y := 246 * k + maxf(46 * k, atteinte(40)) + 20 * k
+	var ah := maxf(54 * k, atteinte(46))
 	for a: Array in actions:
 		var large := float(a[1])
 		match str(a[0]):
 			"jx":
-				D.rect(card, Rect2(x, y, large, 54), Color(Charte.NUIT, .55), 8)
-				var jx := _anton(card, x + large / 2.0, y + 39, ReboursMatch.texte(jours), 30, Charte.IVOIRE, large, HORIZONTAL_ALIGNMENT_CENTER)
+				D.rect(card, Rect2(x, y, large, ah), Color(Charte.NUIT, .55), 8)
+				var jx := _anton(card, x + large / 2.0, y + ah / 2.0 + 12, ReboursMatch.texte(jours), 30, Charte.IVOIRE, large, HORIZONTAL_ALIGNMENT_CENTER)
 				jx.name = "OfficeFixtureCountdown"
 				jx.tooltip_text = compte_a_rebours(app, next).capitalize()
 				jx.mouse_filter = Control.MOUSE_FILTER_PASS
 			"feuille":
 				# Feuille de match : coche verte si complète, sinon alerte ; clic = composition (les 23).
-				D.rect(card, Rect2(x, y, large, 54), Color(Charte.NUIT, .55), 27)
+				D.rect(card, Rect2(x, y, large, ah), Color(Charte.NUIT, .55), 27)
 				var signe := C.icon("check" if valide else "warning", 28, Charte.V if valide else Charte.INTENSIF)
 				card.add_child(signe)
-				D.place(signe, Rect2(x + large / 2.0 - 14, y + 13, 28, 28))
-				_zone_simple(card, Rect2(x, y, large, 54), func(): app._navigate("Composition"), "OfficeSelectionAction", "Feuille de match complète" if valide else "Feuille de match à préparer")
+				D.place(signe, Rect2(x + large / 2.0 - 14, y + ah / 2.0 - 14, 28, 28))
+				_zone_simple(card, Rect2(x, y, large, ah), func(): app._navigate("Composition"), "OfficeSelectionAction", "Feuille de match complète" if valide else "Feuille de match à préparer")
 			"preparer":
-				D.rect(card, Rect2(x, y, large, 54), Color(Charte.NUIT, .55), 27)
-				_contour_clair(_principal(card, Rect2(x, y, large, 54), "Préparer le match", func(): app._navigate("Préparation"), "OfficePreparationAction", _accent(app), ""))
+				D.rect(card, Rect2(x, y, large, ah), Color(Charte.NUIT, .55), 27)
+				_contour_clair(_principal(card, Rect2(x, y, large, ah), "Préparer le match", func(): app._navigate("Préparation"), "OfficePreparationAction", _accent(app), ""))
 			"dossier":
-				D.rect(card, Rect2(x, y, large, 54), Color(Charte.NUIT, .55), 27)
-				_contour_clair(_principal(card, Rect2(x, y, large, 54), "Dossier adverse", func(): _dossier_adverse(app, adversaire), "OfficeOpponentFileAction", _accent(app), ""))
+				D.rect(card, Rect2(x, y, large, ah), Color(Charte.NUIT, .55), 27)
+				_contour_clair(_principal(card, Rect2(x, y, large, ah), "Dossier adverse", func(): _dossier_adverse(app, adversaire), "OfficeOpponentFileAction", _accent(app), ""))
 		x += large + 14.0
 	# Les deux clubs : grand écusson (initiales gardées), nom en Anton sans troncature, rang · points · forme.
 	for cote in 2:
@@ -179,12 +182,12 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 		var cle := "Home" if cote == 0 else "Away"
 		var cx := 24.0 + BLOC_CLUB / 2.0 if cote == 0 else w - 24.0 - BLOC_CLUB / 2.0
 		var cible := Office.club_reading_target(app, club)
-		_crest(card, club, Rect2(cx - 85, 22, 170, 170))
-		Office.reading_overlay(app, card, Rect2(cx - 85, 22, 170, 170), cible, "OfficeNext%sClubCrest" % cle, G.club_name(club))
+		_crest(card, club, Rect2(cx - 85 * k, 22 * k, 170 * k, 170 * k))
+		Office.reading_overlay(app, card, Rect2(cx - 85 * k, 22 * k, 170 * k, 170 * k), cible, "OfficeNext%sClubCrest" % cle, G.club_name(club))
 		var nom_texte := G.club_name(club).to_upper()
-		var nom := _anton(card, cx, 262, nom_texte, _taille_anton(nom_texte, 60, 26, BLOC_CLUB), encre, BLOC_CLUB, HORIZONTAL_ALIGNMENT_CENTER)
+		var nom := _anton(card, cx, 262 * k, nom_texte, _taille_anton(nom_texte, roundi(60 * k), 26, BLOC_CLUB), encre, BLOC_CLUB, HORIZONTAL_ALIGNMENT_CENTER)
 		_label_reading(app, card, nom, cible, "OfficeNext%sClubName" % cle, nom_texte)
-		_rang_forme(card, app, club, cx, 282)
+		_rang_forme(card, app, club, cx, 282 * k)
 	_bande_forme(card, app, next, home, away, w)
 
 ## Pilule sombre « 3e · 16 pts · ●●●●● » sous le nom d'un club (rang, points, cinq derniers résultats) ; clic = classement.
@@ -203,23 +206,25 @@ static func _rang_forme(card: Control, app: Control, club: Dictionary, cx: float
 	var l_points := _largeur(points, 20, C.font(700)) if not points.is_empty() else 0.0
 	var largeur := 48.0 + (l_rang + 10.0 + l_points if not rang.is_empty() else 0.0) + (18.0 + forme.size() * 34.0 - 4.0 if not forme.is_empty() else 0.0)
 	var x := cx - largeur / 2.0
-	D.rect(card, Rect2(x, y, largeur, 48), Color(Charte.NUIT, .55), 8)
+	var rh := atteinte(48.0 * fixture_h / float(FIXTURE_H))
+	D.rect(card, Rect2(x, y, largeur, rh), Color(Charte.NUIT, .55), 8)
 	var cx2 := x + 24.0
 	if not rang.is_empty():
-		_anton(card, cx2, y + 38, rang, 34, Charte.IVOIRE, l_rang + 4)
+		_anton(card, cx2, y + rh / 2.0 + 14, rang, 34, Charte.IVOIRE, l_rang + 4)
 		cx2 += l_rang + 10.0
-		D.text(card, cx2, y + 34, points, 20, Charte.IVOIRE_2, 700, l_points + 4)
+		D.text(card, cx2, y + rh / 2.0 + 10, points, 20, Charte.IVOIRE_2, 700, l_points + 4)
 		cx2 += l_points + 18.0
-	for i in forme.size(): _pastille_pleine(card, cx2 + i * 34.0, y + 11, str(forme[i]))
-	_zone_simple(card, Rect2(x, y, largeur, 48), func(): Office.open_current_standings(app), "OfficeFixtureRank_" + G.n(club.get("id", "")).validate_node_name(), "Classement · " + G.club_name(club))
+	for i in forme.size(): _pastille_pleine(card, cx2 + i * 34.0, y + rh / 2.0 - 13, str(forme[i]))
+	_zone_simple(card, Rect2(x, y, largeur, rh), func(): Office.open_current_standings(app), "OfficeFixtureRank_" + G.n(club.get("id", "")).validate_node_name(), "Classement · " + G.club_name(club))
 
 # ---- Bande du bas : nos 5 derniers, dernier duel, leurs 5 derniers -------------------------------------------------
 
 static func _bande_forme(card: Panel, app: Control, next: Dictionary, home: Dictionary, away: Dictionary, w: int) -> void:
 	var model: Dictionary = app.model
 	var own: Variant = model.get("club", {}).get("id")
-	var y0 := float(FIXTURE_H - FORME_H)
-	var bande := D.rect(card, Rect2(0, y0, w, FORME_H), Color(Charte.NUIT, .5))
+	var fh := _forme_h()
+	var y0 := fixture_h - fh
+	var bande := D.rect(card, Rect2(0, y0, w, fh), Color(Charte.NUIT, .5))
 	bande.name = "OfficeFaceAFace"
 	var avant: Dictionary = model.get("clubLife", {}).get("avantMatch") if model.get("clubLife", {}).get("avantMatch") is Dictionary else {}
 	var formes: Array = avant.get("formeMatchs", []) if avant.get("formeMatchs") is Array else []
@@ -229,12 +234,16 @@ static func _bande_forme(card: Panel, app: Control, next: Dictionary, home: Dict
 		var gauche := cote == 0
 		var mots := ["NOS 5", "DERNIERS"] if nous else ["LEURS 5", "DERNIERS"]
 		for i in 2:
-			var etiquette := _anton(card, 32.0 if gauche else w - 32.0, y0 + 48 + i * 24, mots[i], 18, Charte.IVOIRE_2, 110, HORIZONTAL_ALIGNMENT_LEFT if gauche else HORIZONTAL_ALIGNMENT_RIGHT)
+			var etiquette := _anton(card, 32.0 if gauche else w - 32.0, y0 + fh / 2.0 - 2.0 + i * maxf(24.0, corps_min() + 2.0), mots[i], 18, Charte.IVOIRE_2, 110, HORIZONTAL_ALIGNMENT_LEFT if gauche else HORIZONTAL_ALIGNMENT_RIGHT)
 			etiquette.name = "OfficeFormeTitre%d_%d" % [cote, i]
 		var resultats := _nos_resultats(model) if nous else _leurs_resultats(model, formes, club, next)
-		var pas := 148.0
+		# Vignettes à la largeur de leur contenu (corps minimal compris) ; sans place (petite fenêtre), les plus anciennes
+		# s'effacent (trois au moins de chaque côté).
+		var vw := _largeur_vignette(resultats)
+		var pas := vw + 8.0
+		resultats = resultats.slice(maxi(0, resultats.size() - maxi(3, int((w / 2.0 - 150.0 - 190.0) / pas))))
 		var depart := 150.0 if gauche else w - 150.0 - resultats.size() * pas + 8.0
-		for i in resultats.size(): _vignette_resultat(card, app, resultats[i], depart + i * pas, y0 + 26)
+		for i in resultats.size(): _vignette_resultat(card, app, resultats[i], depart + i * pas, y0 + (fh - 52.0) / 2.0, vw)
 	_dernier_duel(card, app, avant, w / 2.0, y0)
 
 ## Nos cinq derniers matchs joués (calendrier du club), du plus ancien au plus récent.
@@ -268,10 +277,10 @@ static func _leurs_resultats(model: Dictionary, formes: Array, club: Dictionary,
 	return sortie
 
 ## Vignette d'un résultat : petit écusson adverse (sans lettres), pastille V/N/D, score ; écusson -> club, score -> match.
-static func _vignette_resultat(card: Panel, app: Control, r: Dictionary, x: float, y: float) -> void:
+static func _vignette_resultat(card: Panel, app: Control, r: Dictionary, x: float, y: float, vw: float = 140.0) -> void:
 	var cle := str(r.id).validate_node_name()
 	var adversaire: Dictionary = r.adversaire
-	var fond := D.rect(card, Rect2(x, y, 140, 52), Color(Charte.IVOIRE, .07), 8)
+	var fond := D.rect(card, Rect2(x, y, vw, 52), Color(Charte.IVOIRE, .07), 8)
 	fond.tooltip_text = (G.club_name(adversaire) + " · " if not adversaire.is_empty() else "") + str(r.score)
 	var cx := x + 10.0
 	if not adversaire.is_empty():
@@ -283,11 +292,21 @@ static func _vignette_resultat(card: Panel, app: Control, r: Dictionary, x: floa
 	_pastille_pleine(card, cx, y + 13, str(r.issue))
 	cx += 36.0
 	if not str(r.score).is_empty():
-		var score := _anton(card, cx, y + 37, str(r.score), 24, Charte.IVOIRE, x + 136 - cx)
+		var score := _anton(card, cx, y + 37, str(r.score), 24, Charte.IVOIRE, x + vw - 4 - cx)
 		score.name = "OfficeRecentScore"
 		var fixture: Dictionary = r.fixture
 		var cible := Office.score_reading_target(app, fixture) if fixture.has("home") else _cible_match(app, str(fixture.get("id", "")))
-		Office.reading_overlay(app, card, Rect2(cx - 4, y, x + 140 - cx + 4, 52), cible, "OfficeRecentFixture_" + cle, "Rencontre · " + str(r.score))
+		Office.reading_overlay(app, card, Rect2(cx - 4, y, x + vw - cx + 4, 52), cible, "OfficeRecentFixture_" + cle, "Rencontre · " + str(r.score))
+
+## Hauteur de la bande des derniers résultats (unités), à l'échelle de la carte, jamais sous une cible de 24 px.
+static func _forme_h() -> float:
+	return maxf(FORME_H * fixture_h / float(FIXTURE_H), atteinte(52.0) + 24.0)
+
+## Largeur d'une vignette de résultat : écusson, pastille, score le plus large au corps réel.
+static func _largeur_vignette(resultats: Array) -> float:
+	var score := 0.0
+	for r: Dictionary in resultats: score = maxf(score, _largeur_anton(str(r.score), 24))
+	return maxf(140.0, 10.0 + 42.0 + 36.0 + score + 10.0)
 
 static func _cible_match(app: Control, id: String) -> Dictionary:
 	if id.is_empty(): return {}
@@ -337,7 +356,7 @@ static func _dernier_duel(card: Panel, app: Control, avant: Dictionary, cx: floa
 static func _anton(parent: Node, x: float, baseline: float, texte: String, taille: int, couleur: Color, largeur: float = 0.0, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var label := Label.new()
 	label.text = texte
-	var pixels := maxi(12, C.px(taille))
+	var pixels := maxi(C.plancher, C.px(taille))
 	var police: Font = Charte.TITRE_FICHE
 	label.add_theme_font_override("font", police)
 	label.add_theme_font_size_override("font_size", pixels)
@@ -351,11 +370,17 @@ static func _anton(parent: Node, x: float, baseline: float, texte: String, taill
 	parent.add_child(label)
 	label.position = Vector2(C.px(gauche), C.px(baseline) - police.get_ascent(pixels))
 	label.size = Vector2(C.px(large), police.get_height(pixels))
+	# Le Label ne descend pas sous sa largeur minimale : s'il la dépasse, il déborde du côté opposé à l'ancrage
+	# (étiquette alignée à droite coupée par le bord de la carte) ; on recale alors le bord d'ancrage.
+	var minimum := label.get_combined_minimum_size().x
+	if minimum > label.size.x:
+		label.position.x -= (minimum - label.size.x) * (1.0 if align == HORIZONTAL_ALIGNMENT_RIGHT else .5 if align == HORIZONTAL_ALIGNMENT_CENTER else 0.0)
+		label.size.x = minimum
 	label.tooltip_text = texte
 	return label
 
 static func _largeur_anton(texte: String, taille: int) -> float:
-	return Charte.TITRE_FICHE.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return Charte.TITRE_FICHE.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 ## Plus grande taille (≤ `taille`, ≥ `mini`) à laquelle `texte` tient dans `largeur` unités.
 static func _taille_anton(texte: String, taille: int, mini: int, largeur: float) -> int:

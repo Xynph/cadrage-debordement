@@ -70,7 +70,7 @@ static func _ajuste_texte(label: Label, largeur: float, mini: int = 14) -> Label
 	var taille: int = label.get_theme_font_size("font_size")
 	var depart := taille
 	var cible := C.px(largeur)
-	while taille > maxi(12, C.px(mini)) and police.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > cible: taille -= 1
+	while taille > maxi(C.plancher, C.px(mini)) and police.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > cible: taille -= 1
 	if taille != depart:
 		label.add_theme_font_size_override("font_size", taille)
 		label.position.y += police.get_ascent(depart) - police.get_ascent(taille)
@@ -166,7 +166,7 @@ static func _actions(card: Panel, app: Control, largeur: Variant = 740.0, hauteu
 		var fait := R.pastille(card, 24, haut + 40, "✓  À jour", R.VERT, "", "OfficeActionsClear", 21)
 		fait.tooltip_text = "Aucune action en attente"
 		return
-	var pas := clampf(dispo / lignes.size(), 48.0, 64.0)
+	var pas := clampf(dispo / lignes.size(), atteinte(48.0), maxf(64.0, atteinte(48.0)))
 	var nombre := mini(lignes.size(), maxi(1, int(dispo / pas)))
 	if nombre < lignes.size():
 		var reste := D.text(card, fin, 40, "+%d" % (lignes.size() - nombre), 19, Charte.IVOIRE_2, 700, 60, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -215,6 +215,16 @@ static func _ligne_priorite(card: Panel, app: Control, item: Dictionary, zone: R
 	var x_titre := zone.position.x + 66.0
 	var compte: Variant = item.get("count")
 	var tuile_seule: bool = bool(item.get("tile_only", false)) and compte != null
+	# Titre entier avant tout (page tenue sur un écran) : sans sa place au plancher, le compteur s'efface (il est dans LE
+	# GROUPE et à l'écran ouvert), puis l'échéance (gardée dans l'infobulle de la ligne).
+	var ecrit := place_info(app.model, str(item.title), 16, C.font(700))
+	var besoin := _largeur(ecrit, 16, C.font(700)) + 4.0
+	if compte != null and not tuile_seule:
+		var tw0 := 14.0 + R.largeur(G.n(compte), 26, 800) + 12.0 + R.largeur(str(item.get("unit", "")).to_upper(), 17) + 16.0
+		if droite - x_titre - tw0 - 12.0 < besoin: compte = null
+	if compte == null and droite - x_titre < besoin:
+		pastille.visible = false
+		droite = zone.end.x - 40.0
 	if compte != null:
 		var unite := str(item.get("unit", ""))
 		var tw := minf(droite - x_titre, 14.0 + R.largeur(G.n(compte), 26, 800) + 12.0 + R.largeur(unite.to_upper(), 17) + 16.0)
@@ -222,7 +232,6 @@ static func _ligne_priorite(card: Panel, app: Control, item: Dictionary, zone: R
 		R.tuile(card, Rect2(tx, zone.position.y + (zone.size.y - 40) / 2.0, tw, 40), G.n(compte), unite, R.ROUGE if item.id == "OfficeMedicalPriorityAction" else R.ORANGE, "OfficePriorityTile" + str(rang), 26, true)
 		droite = tx - 12.0
 	if tuile_seule: return
-	var ecrit := place_info(app.model, str(item.title), 16, C.font(700))
 	var titre := _ajuste_texte(D.text(card, x_titre, base, ecrit, 22, Charte.IVOIRE, 700, droite - x_titre), droite - x_titre, 16)
 	titre.name = "OfficePriorityTitle" + str(rang)
 	titre.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -342,7 +351,9 @@ static func _group(card: Panel, app: Control, largeur: int = 740, hauteur: int =
 		var zone := Rect2(20 + i * (tw + ecart), 70, tw, th)
 		var fond := D.rect(card, zone, Charte.PANNEAU_3.lerp(t[2], .14), Charte.RAYON_CARTE)
 		fond.name = str(t[5]) + "Tuile"
-		D.text(fond, 14, 28, t[0], 16, t[2], 700, tw - 24)
+		# Libellé entier ou abrégé (petite fenêtre), jamais coupé.
+		var libelle := str(t[0]) if _largeur(str(t[0]), 16, C.font(700)) <= tw - 24 else str({"DISPONIBLES": "DISPO.", "CONDITION": "FORME"}.get(t[0], t[0]))
+		D.text(fond, 14, 28, libelle, 16, t[2], 700, tw - 24)
 		var chiffre := D.text(fond, 14, 74, t[1], 44, Charte.IVOIRE, 800, tw - 24)
 		chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 		_ajuste_texte(chiffre, tw - 24, 28)
@@ -373,9 +384,13 @@ static func _group(card: Panel, app: Control, largeur: int = 740, hauteur: int =
 	if forme.is_empty():
 		forme = cadres(model, 4)
 		titre_portraits = "CADRES"
+	# Petite fenêtre : au-delà de 3 puis de 2 joueurs, ils s'effacent plutôt qu'un nom coupé (l'Effectif les garde).
+	var info_u := info_px() / C.density + 4.0
+	while forme.size() > 2 and forme.any(func(l: Dictionary): return _largeur(_nom_court(str(l.player.get("name", ""))), 15, Charte.TITRE_GRAS_ITALIQUE) > (w - 40.0) / forme.size() - 24.0 - info_u - 10.0):
+		forme = forme.slice(0, forme.size() - 1)
 	var blesses: Array = model.get("squad", []).filter(func(p: Dictionary): return float(p.get("injury", 0)) > 0 and not str(p.get("id", "")).is_empty())
 	blesses.sort_custom(func(a: Dictionary, b: Dictionary): return float(a.injury) > float(b.injury))
-	var par_ligne := 3 if w >= 600 else 2
+	var par_ligne := 3 if w >= 600 and C.density >= .6 else 2
 	var lignes_infirmerie := mini(2, ceili(blesses.size() / float(par_ligne)))
 	var place_infirmerie := 42.0 + lignes_infirmerie * _pas_infirmerie() + 6.0
 	# Les portraits passent avant la 2e rangée de l'infirmerie (le reste des blessés : « +N → »).
@@ -413,7 +428,7 @@ static func _en_forme(card: Panel, app: Control, forme: Array, y: float, w: floa
 	D.text(card, w - 24, y + 22, "NIVEAU" if cadres_seuls else "NOTE MOY.", 16, Charte.IVOIRE_3, 700, 160, HORIZONTAL_ALIGNMENT_RIGHT)
 	var Notation: Script = load("res://ui/notation_staff.gd")
 	var colonnes := forme.size()
-	var cw := (w - 40.0) / 4.0
+	var cw := (w - 40.0) / maxf(1.0, colonnes)
 	var depart := 20.0 + (w - 40.0 - cw * colonnes) / 2.0
 	for i in colonnes:
 		var ligne: Dictionary = forme[i]
@@ -442,7 +457,7 @@ static func _en_forme(card: Panel, app: Control, forme: Array, y: float, w: floa
 		poste.tooltip_text = _poste_joueur(player, false) if cadres_seuls else "%s · %s match%s noté%s" % [_poste_joueur(player, false), G.n(ligne.matchs), "s" if int(ligne.matchs) > 1 else "", "s" if int(ligne.matchs) > 1 else ""]
 		# Portrait et nom ouvrent la fiche ; le (i) au bout du nom ouvre la mini-fiche.
 		_lien_joueur(app, card, Rect2(cx - cote / 2.0, haut, cote, cote), player, "OfficeFormPortrait_" + cle, false)
-		_lien_joueur(app, card, C.reach_rect(Rect2(cx - info_u / 2.0 - texte_w / 2.0 - 2, haut + cote + 8, texte_w + 4, 30)), player, "OfficeFormPlayer_" + cle)
+		_lien_joueur(app, card, _cible_24(Rect2(cx - info_u / 2.0 - texte_w / 2.0 - 2, haut + cote + 8, texte_w + 4, 30)), player, "OfficeFormPlayer_" + cle)
 
 ## Infirmerie : en-tête cliquable (effectif filtré sur les blessés, « +N → » au bout s'ils ne tiennent pas tous), puis
 ## les blessés côte à côte, trois par ligne (portrait cerclé, nom, semaines restantes en pastille, blessure).
@@ -458,14 +473,14 @@ static func _infirmerie(card: Panel, app: Control, blesses: Array, y: float, w: 
 	var titre := D.text(card, 24, y + 30, entete, 17, teinte, 700, w - 60)
 	titre.name = "OfficeInjuredHeading"
 	titre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bouton := _zone(card, C.reach_rect(Rect2(16, y + 8, _largeur(entete, 17, C.font(700)) + 24, 32)), "", vers_blesses, "OfficeGroupInjured", 16)
+	var bouton := _zone(card, _cible_24(Rect2(16, y + 8, _largeur(entete, 17, C.font(700)) + 24, 32)), "", vers_blesses, "OfficeGroupInjured", 16)
 	bouton.tooltip_text = "Voir les %s joueurs blessés" % G.n(blesses.size())
 	bouton.accessibility_name = bouton.tooltip_text
 	var haut := y + 42.0
 	# Petite fenêtre : rangées agrandies (portrait, nom et cible d'au moins 24 px réels).
 	var k := _pas_infirmerie() / 58.0
 	var pas := _pas_infirmerie()
-	var par_ligne := 3 if w >= 600 else 2
+	var par_ligne := 3 if w >= 600 and C.density >= .6 else 2
 	var cw := (w - 40.0) / par_ligne
 	var capacite := int(maxf(0.0, h - 6.0 - haut) / pas) * par_ligne
 	var nombre := mini(blesses.size(), capacite)
@@ -496,11 +511,11 @@ static func _infirmerie(card: Panel, app: Control, blesses: Array, y: float, w: 
 		pastille.tooltip_text += " · " + genre
 		# Nature de la blessure seulement si elle tient entière (sinon elle reste dans l'infobulle de la pastille).
 		var place := x + cw - 6.0 - x_type
-		if place > 30.0 and C.BODY.get_string_size(genre, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(13))).x / C.density <= place:
+		if place > 30.0 and C.BODY.get_string_size(genre, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(13))).x / C.density <= place:
 			_ajuste_texte(D.text(card, x_type, ly + 48 * k - 1, genre, 15, Charte.IVOIRE_2, 500, place, HORIZONTAL_ALIGNMENT_LEFT, true), place, 13).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var nom_w := minf(nom_max, Charte.TITRE_GRAS_ITALIQUE.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x / C.density)
 		_lien_joueur(app, card, Rect2(x + 2, ly + 4, 48 * k, 48 * k), player, "OfficeInjuredPortrait_" + cle, false)
-		_lien_joueur(app, card, C.reach_rect(Rect2(texte_x - 2, ly + 2, nom_w + 4, 28 * k)), player, "OfficeInjured_" + cle)
+		_lien_joueur(app, card, _cible_24(Rect2(texte_x - 2, ly + 2, nom_w + 4, 28 * k)), player, "OfficeInjured_" + cle)
 
 ## Hauteur d'une rangée de l'infirmerie (agrandie en petite fenêtre).
 static func _pas_infirmerie() -> float: return 58.0 * (1.3 if C.dense() else 1.0)
@@ -562,7 +577,7 @@ static func _pastille_action(card: Panel, x: float, baseline: float, texte: Stri
 	style.set_border_width_all(1)
 	fond.add_theme_stylebox_override("panel", style)
 	var zone := Rect2(fond.position / C.density, fond.size / C.density)
-	var bouton := _zone(card, C.reach_rect(zone), "", action, id, 20)
+	var bouton := _zone(card, _cible_24(zone), "", action, id, 20)
 	bouton.tooltip_text = aide
 	bouton.accessibility_name = aide
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
