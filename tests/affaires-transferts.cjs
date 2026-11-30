@@ -29,7 +29,7 @@ test('Règles pures : fichier de réglages, réponses du domaine, réaction en t
  assert.equal(A.REGLAGES.propositionsMax, 3);
  assert.equal(A.REGLAGES.vendeur.paliers.length, 5);
  assert.equal(A.REGLAGES.agent.paliers.length, 5);
- assert.deepEqual([...A.commands], ['affaire_devis', 'affaire_offre', 'affaire_accepter_demande', 'affaire_devis_contrat', 'affaire_contrat', 'affaire_signer', 'affaire_abandonner']);
+ assert.deepEqual([...A.commands], ['affaire_devis', 'affaire_offre', 'affaire_accepter_demande', 'affaire_devis_contrat', 'affaire_contrat', 'affaire_signer', 'affaire_abandonner', 'affaire_surencherir']);
  // Sans carrière : projection neutre, état absent valide.
  const d = A.factory();
  assert.deepEqual(d.project(), { available: false, affaires: [] });

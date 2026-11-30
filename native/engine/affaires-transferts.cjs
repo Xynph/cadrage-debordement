@@ -12,20 +12,24 @@
 // le résultat réel se découvre en `delta` up/down dans les échanges.
 // Valeurs de jeu : affaires-transferts.json (injecté dans la VM par native-systems.cjs : nativeAffairesReglages).
 // Commandes : affaire_devis, affaire_offre, affaire_accepter_demande, affaire_devis_contrat, affaire_contrat, affaire_signer,
-// affaire_abandonner. Réponses dans meta.affaire (une ligne de la vue), meta.affaires (liste) et meta.devis (devis).
+// affaire_abandonner, affaire_surencherir. Réponses dans meta.affaire (une ligne de la vue), meta.affaires (liste) et meta.devis (devis).
 // Joueur libre (S.market, 30/11/2026) : affaire_devis_contrat {playerId, role?, prime?, clause?} (consultation, devis.refus),
 // affaire_contrat {playerId, salaire, saisons, role?, prime?, clause?} crée l'affaire (libre:true, clubId -1, étape 3) à la
 // première proposition ; affaire_signer {id} signe par la logique de recruit (gestion.cjs, nativeContratSigner).
 // Projection : clubLife.affairesTransferts = {available, affaires:[ligne]}.
 const REGLAGES = require('./affaires-transferts.json');
 const files = Object.freeze([]);
-const commands = Object.freeze(['affaire_devis', 'affaire_offre', 'affaire_accepter_demande', 'affaire_devis_contrat', 'affaire_contrat', 'affaire_signer', 'affaire_abandonner']);
+// Concurrence (option A du directeur, 30/11/2026) : un club rival peut surgir quand le vendeur accepte notre indemnité ou
+// quand l'agent accepte notre contrat (achat entre clubs seulement : le moteur n'a pas de signature IA d'un joueur libre
+// réutilisable proprement). affaire_surencherir {id, palier:'leger'|'fort'} ; affaire_abandonner avec un rival en lice = perdu.
+// L'offre du rival reste cachée (rival.offre, rival.transfert) : la vue ne montre que nos montants et des pastilles bruitées.
+const commands = Object.freeze(['affaire_devis', 'affaire_offre', 'affaire_accepter_demande', 'affaire_devis_contrat', 'affaire_contrat', 'affaire_signer', 'affaire_abandonner', 'affaire_surencherir']);
 const prelude = 'const nativeAffairesReglages=' + JSON.stringify(REGLAGES) + ';';
 
 function factory() {
  const SENS = ['achat', 'vente', 'prolongation', 'precontrat'];
- const STATUTS = ['a_traiter', 'en_attente', 'reserve', 'conclu', 'refuse', 'abandonne'];
- const ORDRE = { a_traiter: 0, en_attente: 1, reserve: 2, conclu: 3, refuse: 4, abandonne: 5 };
+ const STATUTS = ['a_traiter', 'en_attente', 'reserve', 'conclu', 'perdu', 'refuse', 'abandonne'];
+ const ORDRE = { a_traiter: 0, en_attente: 1, reserve: 2, conclu: 3, perdu: 4, refuse: 5, abandonne: 6 };
  const REACTIONS = ['satisfait', 'reserve', 'agace'];
  const HUMEUR_NIVEAU = { calme: 0, agace: 1, tendu: 2, rompu: 2 };
  const R = () => typeof nativeAffairesReglages !== 'undefined' ? nativeAffairesReglages : null;
@@ -40,7 +44,7 @@ function factory() {
  const IM = () => nativeSystems.domain('interclubMarket');
  const euros = n => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
  // ------------------------------------------------------------------ état
- const echangeValide = e => obj(e) && typeof e.jour === 'string' && ['nous', 'club', 'agent'].includes(e.de) && ['offre', 'contre', 'demande', 'accord', 'refus', 'signature'].includes(e.kind)
+ const echangeValide = e => obj(e) && typeof e.jour === 'string' && ['nous', 'club', 'agent'].includes(e.de) && ['offre', 'contre', 'demande', 'accord', 'refus', 'signature', 'rival'].includes(e.kind)
   && Number.isFinite(e.montant) && ['eur', 'eur_sem'].includes(e.unite) && [null, 'ok', 'contre', 'non'].includes(e.verdict) && (e.delta === undefined || [null, 'up', 'down'].includes(e.delta))
   && (e.saisons === undefined || entier(e.saisons));
  const affaireValide = (a, id) => obj(a) && a.id === id && typeof id === 'string' && id.length <= 80 && SENS.includes(a.sens) && typeof a.playerId === 'string' && entier(a.clubId)
@@ -49,7 +53,13 @@ function factory() {
   && (a.reaction === null || REACTIONS.includes(a.reaction)) && obj(a.club) && (a.club.demandeMin === null || Number.isFinite(a.club.demandeMin)) && obj(a.agent)
   && (a.agent.demande === null || obj(a.agent.demande) && Number.isFinite(a.agent.demande.salaire) && entier(a.agent.demande.saisons)) && (a.accord === null || obj(a.accord))
   // Joueur libre (S.market) : pas de club vendeur, étapes 3 (contrat) et 4 (accord), journée de l'affaire.
-  && (a.libre === undefined || a.libre === true && a.sens === 'achat' && a.clubId === -1 && a.etape >= 3 && typeof a.journee === 'string');
+  && (a.libre === undefined || a.libre === true && a.sens === 'achat' && a.clubId === -1 && a.etape >= 3 && typeof a.journee === 'string')
+  // Concurrence (champs facultatifs : une ancienne sauvegarde n'en a pas).
+  && (a.rival === undefined || rivalValide(a.rival)) && (a.surprises === undefined || entier(a.surprises) && a.surprises >= 0 && a.surprises <= 9);
+ const fini = x => Number.isFinite(x);
+ const rivalValide = r => obj(r) && entier(r.clubId) && typeof r.nom === 'string' && r.nom.length <= 120 && ['club', 'contrat'].includes(r.etape) && ['en_lice', 'ecarte', 'gagne'].includes(r.statut)
+  && (r.notre === undefined || fini(r.notre)) && (r.offre === undefined || fini(r.offre)) && (r.saisons === undefined || entier(r.saisons))
+  && (r.transfert === undefined || obj(r.transfert) && entier(r.transfert.fee) && entier(r.transfert.salary));
  const etatValide = e => obj(e) && e.version === 1 && entier(e.suivant) && e.suivant >= 1 && obj(e.affaires) && Object.keys(e.affaires).length <= 400 && Object.entries(e.affaires).every(([id, a]) => affaireValide(a, id));
  function etat(ecrire) {
   const s = vm();
@@ -101,6 +111,98 @@ function factory() {
  const RANG = { ok: 2, contre: 1, non: 0 };
  const VERDICT_ACCUEIL = { bon: 'ok', incertain: 'contre', mal: 'non' };
  const delta = (reel, estime) => RANG[reel] > RANG[estime] ? 'up' : RANG[reel] < RANG[estime] ? 'down' : null;
+ // ------------------------------------------------------------------ concurrence : un club rival surgit dans l'affaire
+ // Attractivité d'un club : sa réputation (monde, comme club-transfers.cjs et club-directions.cjs), sinon sa base.
+ const K = () => R().concurrence;
+ const RIVAL_EN_LICE = 'un club rival est en lice : surenchéris ou retire-toi';
+ const reputation = c => { const w = typeof worldClub === 'function' ? worldClub(c.id) : null; return fini(w?.reputation) ? w.reputation : fini(c?.base) ? c.base : 60; };
+ const attrait = (s, id) => s.clubs[id] ? reputation(s.clubs[id]) / Math.max(1, reputation(s.clubs[s.club])) : 1;
+ const tirage = (s, cle) => hache(graine(s) + ':' + cle) % 10000 / 10000;
+ // Rivaux éligibles (marché entre clubs : période ouverte, besoin au poste, moyens) ; aucun pour un joueur libre.
+ function eligibles(a) {
+  if (a.libre === true || a.clubId < 0) return [];
+  try { const dv = IM().devisVendeur(a.playerId, a.clubId); return dv.releaseReason ? [] : IM().rivauxDetail(dv); } catch (e) { return []; }
+ }
+ // Tirage déterministe (graine, affaire, étape, joueur) : surprise ou non, puis quel rival (pondéré par besoin et attractivité).
+ function surpriseTirage(a, etape) {
+  const s = vm(), C = K(), liste = C ? eligibles(a) : [];
+  if (!C || (a.surprises || 0) >= C.surprisesMax || !liste.length || a.rival?.etape === etape) return null;
+  const besoin = o => Math.max(1, Math.min(5, o.need)), A = C.attractivite, cle = 'rival:' + a.id + ':' + etape + ':' + a.playerId;
+  const poids = liste.map(o => besoin(o) * Math.pow(attrait(s, o.clubId), A.kTirage));
+  const p = Math.min(C.probaMax, (C.probaBase[etape] + C.probaParRival * Math.min(C.rivauxCompte, liste.length - 1) + C.probaParBesoin * (Math.max(...liste.map(besoin)) - 1))
+   * Math.pow(Math.max(...liste.map(o => attrait(s, o.clubId))), A.kProba));
+  if (tirage(s, cle) >= p) return null;
+  let x = tirage(s, cle + ':qui') * poids.reduce((n, w) => n + w, 0), i = 0;
+  while (i < liste.length - 1 && x >= poids[i]) { x -= poids[i]; i++; }
+  return { rival: liste[i], besoin: besoin(liste[i]) };
+ }
+ // Pose la surprise (rien si le tirage ne la donne pas) : offre du rival cachée, au-dessus de notre montant.
+ function surprendre(a, etape, montant, saisons) {
+  const t = surpriseTirage(a, etape);
+  if (!t) return false;
+  const s = vm(), C = K(), o = t.rival, club = etape === 'club';
+  const u = C.ecartMin + (C.ecartMax - C.ecartMin) * tirage(s, 'rival-offre:' + a.id + ':' + etape) + C.ecartParBesoin * t.besoin;
+  const offre = club ? Math.round(montant * (1 + u)) : Math.min(100000, Math.round(montant * (1 + u)));
+  const transfert = club ? { fee: Math.max(1, offre), salary: Math.max(1000, Math.min(100000, Math.round(o.salary))) } : { fee: Math.max(1, Math.round(a.indemnite || o.fee)), salary: Math.max(1000, offre) };
+  a.rival = { clubId: o.clubId, nom: o.club, etape, statut: 'en_lice', notre: montant, ...(saisons ? { saisons } : {}), offre, transfert };
+  a.surprises = (a.surprises || 0) + 1;
+  ouvrirEchange(a, { de: club ? 'club' : 'agent', kind: 'rival', montant, unite: club ? 'eur' : 'eur_sem', ...(saisons ? { saisons } : {}), verdict: null });
+  return true;
+ }
+ // Notre nouvelle offre au palier choisi (connue : c'est la nôtre), arrondie comme les paliers de l'étape.
+ function montantSurenchere(a, palier) {
+  const r = a.rival, m = r.notre * K().paliers[palier];
+  if (r.etape === 'club') { const pas = R().vendeur.arrondi; return Math.max(r.notre + pas, Math.ceil(m / pas) * pas); }
+  return Math.min(100000, Math.max(r.notre + 100, Math.ceil(m / 100) * 100));
+ }
+ const facteurAttrait = (s, r) => Math.pow(1 / attrait(s, r.clubId), K().attractivite.kResolution);
+ // Issue réelle (cachée) : notre offre face à celle du rival, attractivité des deux clubs et part de hasard déterministe.
+ const scoreRival = (s, a, montant) => montant / a.rival.offre * facteurAttrait(s, a.rival) * (1 + ((hache(graine(s) + ':rival-issue:' + a.id + ':' + a.rival.etape) % 2001) - 1000) / 1000 * K().bruitResolution);
+ // Estimation du staff (bruitée selon le recruteur) : bon / incertain / mal, jamais de chiffre.
+ function estimationRival(s, a, montant) {
+  const E = K().estimation, r = a.rival, x = montant / (r.offre * (1 + bruit(s, 'rival:' + a.id + ':' + r.etape))) * facteurAttrait(s, r);
+  return x >= E.bon ? 'bon' : x >= E.incertain ? 'incertain' : 'mal';
+ }
+ function refusSurenchere(s, a, montant) {
+  if (a.rival.etape === 'club') {
+   const hb = horsBudget(montant); if (hb) return hb;
+   return s.clubs[s.club].cash - montant < 400000 ? 'Réserve financière insuffisante.' : null;
+  }
+  if (montant <= a.rival.notre) return 'Plafond salarial de 100 000 € atteint.';
+  return typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(montant) || null : null;
+ }
+ // Vue du rival : sans son offre ni l'exécution prévue ; nos montants et les pastilles du staff seulement.
+ function rivalVue(a) {
+  const r = a.rival;
+  if (!obj(r)) return null;
+  const s = vm(), vue = { clubId: r.clubId, nom: r.nom, etape: r.etape, statut: r.statut, estimation: null, montants: null, refus: null };
+  if (r.statut !== 'en_lice' || a.statut !== 'a_traiter' || !fini(r.offre)) return vue;
+  const montants = { leger: montantSurenchere(a, 'leger'), fort: montantSurenchere(a, 'fort') };
+  return { ...vue, montants, estimation: { leger: estimationRival(s, a, montants.leger), fort: estimationRival(s, a, montants.fort) },
+   refus: { leger: refusSurenchere(s, a, montants.leger), fort: refusSurenchere(s, a, montants.fort) } };
+ }
+ // Le joueur d'une affaire ouverte a été pris ailleurs (club géré : transfert, accord ou pré-contrat) : affaire perdue.
+ function perteExterieure(a, s) {
+  if (a.sens !== 'achat' || a.libre === true || a.statut !== 'a_traiter' || !s.clubs?.[a.clubId]) return null;
+  if (s.clubs[a.clubId].players.some(x => x.id === a.playerId)) {
+   const acc = typeof calIAAccord === 'function' ? calIAAccord(a.playerId) : null, pre = typeof calIAPre === 'function' ? calIAPre(a.playerId) : null, x = acc || pre;
+   return x && entier(x.acheteurId) && x.acheteurId !== s.club && s.clubs[x.acheteurId] ? { clubId: x.acheteurId, nom: s.clubs[x.acheteurId].name } : null;
+  }
+  const c = s.clubs.find(x => x.id !== s.club && x.id !== a.clubId && x.players.some(y => y.id === a.playerId));
+  return c ? { clubId: c.id, nom: c.name } : null;
+ }
+ const avecPerte = (a, pe) => ({ ...a, statut: 'perdu', rival: { clubId: pe.clubId, nom: pe.nom, etape: a.etape <= 2 ? 'club' : 'contrat', statut: 'gagne' } });
+ function constater(e) {
+  const s = vm();
+  for (const [id, a] of Object.entries(e.affaires)) { const pe = perteExterieure(a, s); if (pe) { e.affaires[id] = avecPerte(a, pe); e.affaires[id].perdu = jour(); } }
+ }
+ // Affaire perdue au profit du rival en lice : le rival prend le joueur (même exécution que l'ancienne enchère).
+ function perdre(a) {
+  const r = a.rival, club = r.etape === 'club';
+  ouvrirEchange(a, { de: club ? 'club' : 'agent', kind: 'refus', montant: r.notre ?? 0, unite: club ? 'eur' : 'eur_sem', verdict: null });
+  r.statut = 'gagne'; a.statut = 'perdu'; a.perdu = jour();
+  try { IM().rivalPrend({ playerId: a.playerId, sellerId: a.clubId, buyerId: r.clubId, fee: r.transfert.fee, salary: r.transfert.salary }); } catch (e) { /* joueur déjà parti ou rival sans place : l'affaire reste perdue */ }
+ }
  // ------------------------------------------------------------------ vues
  const libelle = a => R().etapes[a.libre === true ? 'libre' : a.sens === 'achat' ? 'achat' : 'vente'][a.etape] || '';
  function classement(s, c) {
@@ -110,7 +212,7 @@ function factory() {
   const s = vm(), t = a.libre === true ? trouverLibre(a.playerId) : trouver(a.playerId, a.clubId), c = a.clubId >= 0 ? s.clubs[a.clubId] : null;
   const fourchette = s.qualitesJoueurs?.mode === 'fourchette' && t && (!t.club || t.club.id !== s.club);
   const p = t?.p;
-  return { ...a, libre: a.libre === true, etapeLibelle: libelle(a),
+  return { ...a, libre: a.libre === true, etapeLibelle: libelle(a), rival: rivalVue(a),
    joueur: { id: a.playerId, nom: p?.name ?? a.nom ?? '', poste: p?.pos ?? a.poste ?? '', age: p?.age ?? a.age ?? null, note: p && !fourchette ? Math.round(Number(p.rating) || 0) : null, contratFin: p?.contractEnd ?? null },
    club: { ...a.club, id: a.clubId, nom: c?.name ?? '', classement: c ? classement(s, c) : null } };
  }
@@ -133,6 +235,8 @@ function factory() {
   for (const [id, a] of Object.entries(res)) if (a.sens === 'vente' && a.statut === 'a_traiter' && a.offerId && !offres.has(a.offerId)) res[id] = { ...a, statut: 'abandonne' };
   // Affaire libre d'une journée passée : abandonnée à l'affichage (écrite à la prochaine commande, expirer()).
   for (const [id, a] of Object.entries(res)) if (perimee(a, s)) res[id] = { ...a, statut: 'abandonne' };
+  // Joueur pris ailleurs par un club géré : perdue à l'affichage (écrite à la prochaine commande, constater()).
+  for (const [id, a] of Object.entries(res)) { const pe = perteExterieure(a, s); if (pe) res[id] = avecPerte(a, pe); }
   return res;
  }
  function lignes() {
@@ -184,7 +288,7 @@ function factory() {
   return { devis: { playerId: dv.player.id, sellerId: dv.seller.id, joueur: { nom: dv.player.name, poste: dv.player.pos, age: dv.player.age, contratFin: dv.contractEnd },
    club: { id: dv.seller.id, nom: dv.seller.name, classement: classement(s, dv.seller) },
    valeur: { estimee: Math.max(E.valeur.arrondi, arrondi(valeur, E.valeur.arrondi)), pastille: rapport < E.valeur.bonneAffaire ? 'bonne_affaire' : rapport > E.valeur.chere ? 'chere' : 'prix_juste' },
-   paliers, rivaux, periode: { immediate: per.immediate, arrivee: arrivee(per), date: per.date, ouverte: per.ouverte, rouvre: per.reopens },
+   paliers, rivaux, embuscade: rivaux.length > 0, periode: { immediate: per.immediate, arrivee: arrivee(per), date: per.date, ouverte: per.ouverte, rouvre: per.reopens },
    budget: { ...budgetVue(), caisse: Math.round(s.clubs[s.club].cash) }, propositions: { n: ouverte ? ouverte.propositions.n : 0, max: R().propositionsMax }, affaireId: ouverte ? ouverte.id : null } };
  }
  // ------------------------------------------------------------------ achat : offre au club
@@ -197,6 +301,7 @@ function factory() {
   const e = etat(true), max = R().propositionsMax;
   let a = Object.values(e.affaires).find(x => x.sens === 'achat' && x.playerId === p.playerId && x.clubId === p.sellerId && x.statut === 'a_traiter');
   if (a && a.etape >= 3) fail('un accord est déjà trouvé avec le club');
+  if (a && a.rival?.statut === 'en_lice') fail(RIVAL_EN_LICE);
   if (a && a.propositions.n >= max) fail('trois propositions déjà faites');
   const hb = horsBudget(p.fee); if (hb) throw Error(hb);
   const avantPalier = palierIndemnite(s, dv, p.fee).accueil, reel = verdictVendeur(dv, p.fee);
@@ -208,7 +313,9 @@ function factory() {
   }
   a.propositions.n++;
   ouvrirEchange(a, { de: 'nous', kind: 'offre', montant: p.fee, unite: 'eur', verdict: reel, delta: delta(reel, VERDICT_ACCUEIL[avantPalier]) });
-  if (reel === 'ok') {
+  if (reel === 'ok' && surprendre(a, 'club', p.fee)) {
+   a.etape = 2;
+  } else if (reel === 'ok') {
    ouvrirEchange(a, { de: 'club', kind: 'accord', montant: p.fee, unite: 'eur', verdict: null });
    a.indemnite = p.fee; a.etape = 3; a.propositions = { n: 0, max };
   } else if (reel === 'non' || a.propositions.n >= max) {
@@ -223,11 +330,13 @@ function factory() {
  function accepterDemande(p) {
   if (Object.keys(p).length !== 1 || typeof p.id !== 'string') fail('affaire invalide');
   const e = etat(true), a = e.affaires[p.id];
+  if (a?.rival?.statut === 'en_lice') fail(RIVAL_EN_LICE);
   if (!a || a.sens !== 'achat' || a.statut !== 'a_traiter' || a.etape !== 2 || a.club.demandeMin === null) fail('aucune demande du club à accepter');
   const dv = IM().devisVendeur(a.playerId, a.clubId);
   if (dv.releaseReason) throw Error(dv.releaseReason + '.');
   const fee = a.club.demandeMin, hb = horsBudget(fee); if (hb) throw Error(hb);
   ouvrirEchange(a, { de: 'nous', kind: 'accord', montant: fee, unite: 'eur', verdict: 'ok', delta: null });
+  if (surprendre(a, 'club', fee)) return reponse(a);
   a.indemnite = fee; a.etape = 3; a.propositions = { n: 0, max: R().propositionsMax };
   return reponse(a);
  }
@@ -235,6 +344,7 @@ function factory() {
  function affaireContrat(id, etape) {
   const a = etat(false).affaires[id];
   if (!a || a.sens !== 'achat') fail('affaire inconnue');
+  if (a.statut === 'perdu') fail('le joueur a rejoint ' + (a.rival?.nom || 'un autre club'));
   if (a.statut !== 'a_traiter' || a.etape !== etape) fail('cette étape n’est pas ouverte');
   return a;
  }
@@ -281,14 +391,16 @@ function factory() {
   if (!t) fail('joueur introuvable');
   const pl = t.p, max = R().propositionsMax;
   if (p.saisons > saisonsMax(pl)) fail('cette durée dépasse la retraite prévue du joueur');
+  if (a.rival?.statut === 'en_lice') fail(RIVAL_EN_LICE);
   if (a.propositions.n >= max) fail('trois propositions déjà faites');
   const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire) : ''; if (a2r) throw Error(a2r);
   const { ask, min } = salaires(pl, p.saisons);
-  repondreAgent(s, a, pl, p, ask, min, () => {
-   const per = IM().periode(), v = budgetVue();
-   return { indemnite: a.indemnite, salaire: p.salaire, saisons: p.saisons, arrivee: arrivee(per), budgetApres: v.actif ? Math.max(0, v.disponible - a.indemnite) : Math.max(0, Math.round(s.clubs[s.club].cash) - a.indemnite), masseApres: masse() + p.salaire };
-  });
+  repondreAgent(s, a, pl, p, ask, min, () => accordAchat(s, a, p.salaire, p.saisons));
   return reponse(a);
+ }
+ function accordAchat(s, a, salaire, saisons) {
+  const per = IM().periode(), v = budgetVue();
+  return { indemnite: a.indemnite, salaire, saisons, arrivee: arrivee(per), budgetApres: v.actif ? Math.max(0, v.disponible - a.indemnite) : Math.max(0, Math.round(s.clubs[s.club].cash) - a.indemnite), masseApres: masse() + salaire };
  }
  // Réponse de l'agent à une proposition (achat entre clubs et joueur libre) : accord, refus ou contre-demande, réaction en
  // trois mots, patience et relation (ton-agent.cjs). `accord()` rend l'accord de principe propre au sens de l'affaire.
@@ -302,7 +414,10 @@ function factory() {
   ouvrirEchange(a, { de: 'nous', kind: 'offre', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: reel, delta: delta(reel, VERDICT_ACCUEIL[avant]) });
   const humeur = typeof tonAgentHumeurN === 'function' ? tonAgentHumeurN(pl.id, n) : 'calme';
   const relation = d => { if (typeof tonAgentRelationAffaire === 'function') tonAgentRelationAffaire(pl.id, d); };
-  if (reel === 'ok') {
+  if (reel === 'ok' && a.libre !== true && surprendre(a, 'contrat', p.salaire, p.saisons)) {
+   // L'agent accepte mais annonce une autre offre : l'affaire reste à l'étape 3, rival en lice.
+   a.reaction = 'satisfait'; a.agent.demande = null; relation(1);
+  } else if (reel === 'ok') {
    ouvrirEchange(a, { de: 'agent', kind: 'accord', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: null });
    a.reaction = 'satisfait'; a.contrat = { salaire: p.salaire, saisons: p.saisons }; a.agent.demande = null; a.etape = 4; relation(1);
    a.accord = accord();
@@ -460,7 +575,31 @@ function factory() {
   const a = etat(true).affaires[p.id];
   if (!a || a.sens !== 'achat') fail('affaire inconnue');
   if (a.statut !== 'a_traiter') fail('cette affaire est déjà close');
-  a.statut = 'abandonne';
+  // Se retirer face à un rival en lice : il prend le joueur.
+  if (a.rival?.statut === 'en_lice') perdre(a); else a.statut = 'abandonne';
+  return reponse(a);
+ }
+ // Surenchère face au rival en lice (clic direct) : notre nouvelle offre au palier choisi ; gagnée, l'étape suivante s'ouvre,
+ // perdue, le rival prend le joueur. Budget, réserve de trésorerie et A2R vérifiés avant toute écriture.
+ function surencherir(p) {
+  if (Object.keys(p).length !== 2 || typeof p.id !== 'string' || !['leger', 'fort'].includes(p.palier)) fail('surenchère invalide');
+  const s = vm(), a = etat(true).affaires[p.id];
+  if (!a || a.sens !== 'achat') fail('affaire inconnue');
+  if (a.statut !== 'a_traiter' || a.rival?.statut !== 'en_lice' || !fini(a.rival.offre)) fail('aucun club rival en lice');
+  const r = a.rival, club = r.etape === 'club', montant = montantSurenchere(a, p.palier), refus = refusSurenchere(s, a, montant);
+  if (refus) throw Error(refus);
+  const avant = estimationRival(s, a, montant), reel = scoreRival(s, a, montant) >= 1 ? 'ok' : 'non';
+  ouvrirEchange(a, { de: 'nous', kind: 'rival', montant, unite: club ? 'eur' : 'eur_sem', ...(club ? {} : { saisons: r.saisons }), verdict: reel, delta: delta(reel, VERDICT_ACCUEIL[avant]) });
+  r.notre = montant;
+  if (reel !== 'ok') { perdre(a); return reponse(a); }
+  r.statut = 'ecarte';
+  if (club) {
+   ouvrirEchange(a, { de: 'club', kind: 'accord', montant, unite: 'eur', verdict: null });
+   a.indemnite = montant; a.etape = 3; a.propositions = { n: 0, max: R().propositionsMax };
+  } else {
+   ouvrirEchange(a, { de: 'agent', kind: 'accord', montant, unite: 'eur_sem', saisons: r.saisons, verdict: null });
+   a.contrat = { salaire: montant, saisons: r.saisons }; a.etape = 4; a.accord = accordAchat(s, a, montant, r.saisons);
+  }
   return reponse(a);
  }
  // ------------------------------------------------------------------ vente : sale_answer reste la vérité
@@ -502,6 +641,14 @@ function factory() {
   return Object.values(s.affairesTransferts.affaires).filter(a => a.libre === true && a.statut === 'conclu')
    .map(a => ({ key: 'sig:' + a.id, player: a.playerId, club: -1, affaire: a.id, vars: { joueur: a.nom || '', montant: euros(a.indemnite || 0) } }));
  }
+ // Courrier « [joueur] rejoint [rival] » (club-mail.json, affaire_perdue) : sans montant du rival. Perte constatée à
+ // l'affichage comprise (joueur pris ailleurs, écrite à la prochaine commande) : même clé, un seul courrier.
+ function courriersPerdus(s) {
+  if (!s?.worldMode || !etatValide(s.affairesTransferts)) return [];
+  return Object.values(s.affairesTransferts.affaires).map(a => { const pe = s === vm() ? perteExterieure(a, s) : null; return pe ? avecPerte(a, pe) : a; })
+   .filter(a => a.sens === 'achat' && a.statut === 'perdu' && obj(a.rival))
+   .map(a => ({ key: 'perdu:' + a.id, player: a.playerId, club: a.rival.clubId, affaire: a.id, vars: { joueur: a.nom || '', rival: a.rival.nom || '' } }));
+ }
  // ------------------------------------------------------------------ domaine
  function execute(command, p) {
   const s = vm();
@@ -511,7 +658,9 @@ function factory() {
   if (command === 'affaire_devis') return { ...devisAchat(p), affaires: lignes() };
   if (command === 'affaire_devis_contrat') return { ...devisContrat(p), affaires: lignes() };
   if (s.live && !s.live.finished) fail('indisponible pendant un match');
+  if (etatValide(s.affairesTransferts)) constater(s.affairesTransferts);
   if (command === 'affaire_offre') return offrir(p);
+  if (command === 'affaire_surencherir') return surencherir(p);
   if (command === 'affaire_accepter_demande') return accepterDemande(p);
   if (command === 'affaire_contrat') return contrat(p);
   if (command === 'affaire_signer') return signer(p);
@@ -526,8 +675,10 @@ function factory() {
   globalThis.affairesVenteReponse = (p, fn) => venteReponse(p, fn);
   globalThis.affairesTransfertsCourriers = s => courriers(s);
   globalThis.affairesTransfertsCourriersLibres = s => courriersLibres(s);
+  globalThis.affairesTransfertsCourriersPerdus = s => courriersPerdus(s);
   return true;
  }
- return { project, validate, execute, installHooks, etatValide, courriers, courriersLibres, niveauReaction, ampleur };
+ // surpriseTirage : lecture pure (tests de déterminisme), rien d'écrit.
+ return { project, validate, execute, installHooks, etatValide, courriers, courriersLibres, courriersPerdus, niveauReaction, ampleur, surpriseTirage: (a, etape) => { const t = surpriseTirage(a, etape); return t ? t.rival.clubId : null; } };
 }
 module.exports = { files, commands, factory, prelude, REGLAGES };

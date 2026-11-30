@@ -614,6 +614,8 @@ function factory() {
     // Affaires de transfert (affaires-transferts.cjs) : « [joueur] a signé » ; ouvre l'écran de l'affaire (affaireId).
     affaire_signature(F) { return typeof affairesTransfertsCourriers === 'function' ? affairesTransfertsCourriers(F.s) : []; },
     affaire_signature_libre(F) { return typeof affairesTransfertsCourriersLibres === 'function' ? affairesTransfertsCourriersLibres(F.s) : []; },
+    // Affaire perdue : un club rival a pris le joueur (sans montant du rival).
+    affaire_perdue(F) { return typeof affairesTransfertsCourriersPerdus === 'function' ? affairesTransfertsCourriersPerdus(F.s) : []; },
     vente_executee(F) { return typeof venteCourriersAccords === 'function' ? venteCourriersAccords(F.s, 'executee', F.d) : []; },
     vente_annulee(F) { return typeof venteCourriersAccords === 'function' ? venteCourriersAccords(F.s, 'annulee', F.d) : []; },
     // Pré-contrats (calendrier-mutations.cjs) : un autre club approche un joueur en fin de contrat, puis il signe ailleurs.

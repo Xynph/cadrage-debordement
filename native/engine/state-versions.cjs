@@ -44,7 +44,9 @@ const UNTOUCHED = Object.freeze({
   // Affaires de transfert (affaires-transferts.cjs) : S.affairesTransferts et S.tonAgent (sections légères) ; la signature relit tout.
   // affaire_contrat d'un joueur libre crée l'affaire (section légère). affaire_signer (absent : tout est relu) couvre l'achat
   // entre clubs (deux clubs, accords) et le joueur libre, signé par la logique de recruit (clubs, aiRoster, potentialEvolution).
-  affaire_devis: NONE, affaire_devis_contrat: NONE, affaire_offre: NONE, affaire_accepter_demande: NONE, affaire_contrat: NONE, affaire_abandonner: NONE,
+  // Concurrence (30/11/2026) : affaire_abandonner face à un rival en lice et affaire_surencherir perdue font passer le joueur
+  // chez le rival (clubs, accords IA) : absentes, tout est relu. Offre, demande acceptée et contrat ne font que poser le rival.
+  affaire_devis: NONE, affaire_devis_contrat: NONE, affaire_offre: NONE, affaire_accepter_demande: NONE, affaire_contrat: NONE,
   // Décisions sur les joueurs du club : la section des clubs est relue.
   set_player_load: except('clubs'), appliquer_avis_kine: except('clubs'), set_development_focus: except('clubs'), training_plan: except('clubs'),
   // Poste à apprendre (familiarite-poste.cjs) : un champ du joueur du club, appliqué aux prochaines séances.

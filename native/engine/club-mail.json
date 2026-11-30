@@ -541,6 +541,15 @@
       ],
       "reponses": []
     },
+    "affaire_perdue": {
+      "categorie": "transferts", "declencheur": "affaire_perdue", "priorite": 18, "nature": "info", "ecran": "affaire",
+      "expediteur": "Le directeur sportif",
+      "formulations": [
+        {"sujet":"{joueur} rejoint {rival}","corps":"Coach, on a perdu la main : {joueur} rejoint {rival}. Ils sont passés devant nous.\n\nOn regarde d’autres pistes au même poste ?"},
+        {"sujet":"{joueur} nous échappe","corps":"Coach, {rival} a emporté le morceau : {joueur} signe chez eux.\n\nLe dossier est clos, d’autres profils existent au même poste."}
+      ],
+      "reponses": []
+    },
     "vente_executee": {
       "categorie": "transferts", "declencheur": "vente_executee", "priorite": 18, "nature": "info", "ecran": "Effectif",
       "expediteur": "Le directeur sportif",

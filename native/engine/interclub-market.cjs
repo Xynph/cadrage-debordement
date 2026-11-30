@@ -277,9 +277,27 @@ function factory(){
   return {immediate:!d,date:d?d.reouverture:null,bascule:!!d?.bascule,ouverte:!!f.ouverte,reopens:f.reouverture||null,note:d?d.raison||'':f.raison||''};
  }
  // Clubs rivaux qui enchériraient pour ce joueur (négociation pure) : noms seulement.
- function rivaux(dv){
-  const r=negotiate({playerId:dv.player.id,sellerId:dv.seller.id,fee:dv.fee,salary:Math.max(1000,dv.salary),sourceSalary:dv.sourceSalary,contractEnd:dv.contractEnd,context:context()});
-  return r.offers.filter(o=>!o.human).map(o=>({clubId:o.clubId,club:o.club}));
+ function rivaux(dv){return rivauxDetail(dv).map(o=>({clubId:o.clubId,club:o.club}));}
+ // Détail des rivaux (concurrence dans l'affaire, affaires-transferts.cjs) : besoin, indemnité et salaire qu'ils proposeraient.
+ // Lecture interne au moteur : jamais renvoyé à l'écran.
+ function rivauxDetail(dv){
+  const r=negotiate({playerId:dv.player.id,sellerId:dv.seller.id,fee:dv.fee,salary:Math.max(1000,Math.min(100000,dv.salary)),sourceSalary:dv.sourceSalary,contractEnd:dv.contractEnd,context:context()});
+  return r.offers.filter(o=>!o.human).map(o=>({clubId:o.clubId,club:o.club,need:o.need,fee:o.fee,salary:o.salary}));
+ }
+ // Un club rival l'emporte dans une affaire du manager : même exécution que l'ancienne clôture d'enchère (auction) pour un
+ // club géré gagnant (accord IA à la bascule, sinon transfert immédiat). Rien n'est écrit si le transfert est impossible.
+ function rivalPrend(p){
+  const seller=S.clubs[p.sellerId],buyer=S.clubs[p.buyerId],player=seller?.players.find(q=>q.id===p.playerId);
+  check(player&&buyer&&buyer.id!==S.club&&buyer.id!==seller.id&&integer(p.fee,0,1000000000)&&integer(p.salary,1000,100000),'transfert du rival impossible');
+  check(!(typeof calAccordAchat==='function'&&calAccordAchat(player.id))&&!(typeof calIAReserve==='function'&&calIAReserve(player.id)),'joueur déjà engagé');
+  const d=differe();
+  if(d&&d.bascule){calIANouvelAccord(buyer,seller,player,p.fee,p.salary,Math.max(1,player.contractEnd-S.season));return {deferred:true,buyerId:buyer.id};}
+  seller.players=seller.players.filter(q=>q.id!==player.id);buyer.players.push(player);seller.cash+=p.fee;buyer.cash-=p.fee;
+  player.salary=p.salary;player.joinedSeason=S.season;player.joinedRound=S.round;
+  delete S.economy.listings[player.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==player.id);S.market=S.market.filter(x=>x.id!==player.id);S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==player.id);
+  if(typeof aiRosterEvent==='function'){aiRosterEvent(seller.id,'sell',player,p.fee);aiRosterEvent(buyer.id,'recruit',player,p.fee);}
+  transferEvent(player.name+' rejoint '+buyer.name+' depuis '+seller.name+' après concurrence, pour '+money(p.fee)+'.');
+  return {deferred:false,buyerId:buyer.id};
  }
  // Conclusion d'un achat négocié (affaire signée) : indemnité acceptée par le vendeur, salaire et durée négociés avec l'agent ;
  // mêmes gardes d'argent, de budget et de place que l'accord direct, même exécution (immédiate ou différée à la période).
@@ -308,6 +326,6 @@ function factory(){
  }
  // releasePolicy : même effectif minimum pour la vente de joueurs du club joué (vente-joueurs.cjs).
  // executerAchat : accords d'achat différés (calendrier-mutations.cjs), exécutés à l'ouverture par vente-joueurs.cjs.
- return {project,execute,validate:()=>true,installHooks:()=>true,releasePolicy,executerAchat,devisVendeur,periode,rivaux,conclure};
+ return {project,execute,validate:()=>true,installHooks:()=>true,releasePolicy,executerAchat,devisVendeur,periode,rivaux,rivauxDetail,rivalPrend,conclure};
 }
 module.exports={files:[],commands:['interclub_transfer','interclub_negotiate','interclub_auction'],factory};
