@@ -242,8 +242,14 @@ static func _ouvrir_attente(app: Control, data: Dictionary, attente: Dictionary,
 		"resultats": app._navigate("Calendrier")
 		"classement": app._navigate("Classements")
 		"formation": app._navigate("Centre")
-		"prix": if public.is_valid(): public.call()
-		_: pass
+		"image": app._navigate("Presse")
+		"proximite", "accueil":
+			# Le territoire et le stade : Club › Territoire (même chemin que les liens du stade des Infrastructures).
+			app.management_ui.erase("club_page")
+			app.management_ui["immersive08_club_tab"] = "territory"
+			app.management_ui.club_tab = 0
+			app._navigate("Club")
+		_: if public.is_valid(): public.call()
 
 ## Petite fenêtre d'un groupe : anneau avec sa tranche, part, nombre, attente (importance) et réaction ; un clic sur
 ## l'attente ouvre l'écran qui la juge (ou « Le public » pour le prix des billets).
@@ -305,7 +311,8 @@ static func tribunes(app: Control, page: Container, data: Dictionary, public: Ca
 	tableau.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tableau.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	corps.add_child(tableau)
-	tableau.add_child(entete([["Groupe", 0], ["Part", 200], ["Attente", 380], ["Importance", 170], ["Réaction", 180]]))
+	# Attente en colonne extensible (le libellé entier tient en 1280), groupe en largeur fixe.
+	tableau.add_child(entete([["Groupe", 330], ["Part", 200], ["Attente", 0], ["Importance", 170], ["Réaction", 180]]))
 	for s: Dictionary in segments:
 		var id := str(s.id)
 		var e := _attente(data, id)
@@ -319,7 +326,9 @@ static func tribunes(app: Control, page: Container, data: Dictionary, public: Ca
 		var attente := C.h(10)
 		attente.add_child(C.icon(ICONES.get(str(e.get("kind", "")), "target"), 24, Charte.IVOIRE_2))
 		attente.add_child(_texte(str(e.get("label", "—")), 19, Charte.IVOIRE))
-		tableau.add_child(ligne("SupportersGroupe_" + id, [[nom, 0], [part, 200], [attente, 380], [importance(int(e.get("importance", 0)), 130), 170], [pastille_reaction(e.get("reaction")), 180]], func(): fenetre_groupe(app, data, id, public), 60))
+		var rangee := ligne("SupportersGroupe_" + id, [[nom, 330], [part, 200], [attente, 0], [importance(int(e.get("importance", 0)), 130), 170], [pastille_reaction(e.get("reaction")), 180]], func(): fenetre_groupe(app, data, id, public), 60)
+		rangee.tooltip_text = "%s · %s" % [str(s.label), str(e.get("label", "—"))]
+		tableau.add_child(rangee)
 
 ## Barre horizontale de la part d'un groupe (rail sombre, remplissage de la couleur du groupe).
 class _BarrePart extends Control:

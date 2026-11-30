@@ -162,7 +162,8 @@ func run() -> void:
 	await wait_model()
 	check(app.model.clubLife.clubStrategy.board.priority == "finances", "Priorité enregistrée depuis le contrôle réel")
 	await open_tab(1)
-	await click(find("BoardObjectiveAdd") as Button)
+	# Jalon en clic direct : un clic sur une cible pose le jalon, plus de bouton « Fixer le jalon » (accord de Léo via le directeur, 30/11).
+	await click(find("BoardObjectiveTarget_1") as Button)
 	await wait_model()
 	check(app.model.clubLife.clubStrategy.board.objectives.size() == 1, "Jalon enregistré")
 	await open_tab(1)
