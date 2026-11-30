@@ -9,7 +9,33 @@ const Sheet = preload("res://ui/national_sheet.gd")
 const Availability = preload("res://ui/international_availability.gd")
 const Visuel = preload("res://ui/selections_visuel.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
+const SelVue = preload("res://ui/selections_vue.gd")
 const FIXTURES_PER_PAGE := 10
+
+## Mise en page de la vue d'ensemble : "A" = cartes, puis [groupe + frise | calendrier], puis la liste des 24 sélections
+## en pleine largeur dessous (la page défile) ; "B" = cartes, puis [groupe + frise + calendrier | liste défilante dans sa colonne].
+const MISE_EN_PAGE := "A"
+
+## Couleur franche de chaque compétition internationale (jamais de doré), lisible aussi par les pages Offres et
+## Disponibilités : `International.couleur_competition(titre_ou_id)`. Clés cherchées dans le titre ou l'identifiant
+## (minuscules, sans année, espaces et tirets confondus), de la plus précise à la plus générale.
+const COULEURS_COMPETITIONS := {
+	"world-rugby-nations-cup": Color("a88bd6"),
+	"nations-championship": Color("4fb3a9"),
+	"six-nations": Color("5b9bd5"),
+	"rugby-championship": Color("7fbf7a"),
+	"rugby-world-cup": Color("d98aa6"),
+	"pacific-nations-cup": Color("8fa3b8"),
+	"tournee": Color("e0a04a"),
+	"lions": Color("d9634f"),
+}
+const COULEUR_COMPETITION_AUTRE := Color("8fa3b8")
+
+static func couleur_competition(titre: String) -> Color:
+	var cle := RegEx.create_from_string("[\\s_·]+").sub(titre.to_lower(), "-", true)
+	for nom: String in COULEURS_COMPETITIONS:
+		if cle.contains(nom): return COULEURS_COMPETITIONS[nom]
+	return COULEUR_COMPETITION_AUTRE
 
 const MONTHS_FR := ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]
 
@@ -272,125 +298,34 @@ static func build(app: Control) -> Control:
 	G.fill(page, true)
 	var international: Dictionary = app.model.get("international", {})
 	var names := _team_names(international)
-	var nation := str(international.get("nation", ""))
 	var role: String = international.get("role", "club")
-	page.add_child(_hero(names, role, nation))
-	page.add_child(_key_figures(international))
-	# Corps de page : les onglets à gauche, le calendrier international et l'annuaire des sélections à droite.
-	var body := G.h(14)
-	body.name = "InternationalBody"
-	G.fill(body, true)
-	page.add_child(body)
-	var main := G.v(8)
-	G.fill(main, true, 1.8)
-	body.add_child(main)
-	_add_play_button(app, main, international, names)
-	var side := C.card("Le calendrier international")
-	side.name = "InternationalUpcoming"
-	C.fill(side, true)
-	body.add_child(side)
-	_upcoming(app, C.content(side), international, names)
-	Visuel.annuaire(app, C.content(side), international)
 	var tabs := TabContainer.new()
 	tabs.name = "InternationalTabs"
+	tabs.tabs_visible = false
 	G.fill(tabs, true)
-	main.add_child(tabs)
-	# Onglets lisibles : même corps que les boutons de la page, jamais sous 14 px.
-	tabs.add_theme_font_size_override("font_size", maxi(14, C.px(20)))
-	tabs.add_child(_callups(app, international, names))
+	var sections := ["callups", "editions", "offers", "availability"]
+	var titres := ["Convocations", "Compétitions", "Offres", "Disponibilités"]
+	var aller := func(section: String): tabs.current_tab = maxi(0, sections.find(section))
+	tabs.add_child(SelVue.apercu(app, international, names, MISE_EN_PAGE, aller))
 	tabs.add_child(_editions(app, international, names))
 	tabs.add_child(Visuel.offres(app, international, role))
-	var sections := ["callups", "editions", "offers"]
-	sections.append("availability")
 	tabs.add_child(Visuel.disponibilites(app))
 	var fixture := _editable_fixture(app.model)
 	var available := Sheet.slots(international)
 	if not fixture.is_empty() and not available.is_empty():
 		sections.append("sheet")
+		titres.append("Feuille de match")
 		tabs.add_child(Sheet.build(app, international, fixture, available))
 	tabs.current_tab = maxi(0, sections.find(app.management_ui.get("international_section", "")))
 	tabs.tab_changed.connect(func(index: int):
 		app.management_ui.international_section = sections[index])
+	# En-tête : onglets en pastilles (le TabContainer garde son nom et son ordre, sa barre est cachée).
+	var pastilles := SelVue.pastilles_onglets(tabs, sections, titres)
+	Visuel.marquer(pastilles)
+	page.add_child(pastilles)
+	_add_play_button(app, page, international, names)
+	page.add_child(tabs)
 	return page
-
-## En-tête de la page : photo de la banque, rôle du manager et ce que la page permet de suivre.
-static func _hero(names: Dictionary, role: String, nation: String) -> Control:
-	var card := C.card()
-	card.name = "InternationalHero"
-	var row := C.h(18)
-	C.content(card).add_child(row)
-	var picture := C.photo("mail-selection-nationale", Vector2(320, 120), true, .35)
-	picture.name = "InternationalHeroPhoto"
-	picture.tooltip_text = "Rassemblement international"
-	row.add_child(picture)
-	var words := C.v(4)
-	C.fill(words)
-	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(words)
-	var nation_name := str(names.get(nation, nation))
-	var overline := "CLUB ET SÉLECTION · " + nation_name.to_upper() if role == "dual" else "SÉLECTION · " + nation_name.to_upper() if role == "nation" else "TA CARRIÈRE EN CLUB"
-	words.add_child(C.label(overline, 19, C.GOLD, true, 700))
-	var title := C.label("Tes internationaux" if role != "nation" else "Le groupe de " + nation_name, 44, C.IVORY, true, 800)
-	title.name = "InternationalHeroTitle"
-	words.add_child(title)
-	return card
-
-## Chiffres clés tirés de la projection internationale (aucun calcul sportif côté interface).
-static func _key_figures(international: Dictionary) -> Control:
-	var row := C.h(12)
-	row.name = "InternationalKeyFigures"
-	var availability: Dictionary = international.get("availability", {}) if international.get("availability") is Dictionary else {}
-	var called := 0
-	for callup: Dictionary in international.get("callups", []): called += callup.get("players", []).size()
-	if availability.get("clubManaged", false): called = int(availability.get("absentCount", called))
-	var next_return := Availability._date(availability.get("nextReturn")) if called > 0 else "Groupe au complet"
-	var jobs: int = international.get("jobs", []).size()
-	var figures := [
-		["JOUEURS CONVOQUÉS", G.n(called), C.GOLD if called > 0 else C.MINT, "InternationalFigureCalled"],
-		["PROCHAIN RETOUR AU CLUB", next_return, C.MINT, "InternationalFigureReturn"],
-		["COMPÉTITIONS SUIVIES", G.n(international.get("editions", []).size()), C.IVORY, "InternationalFigureEditions"],
-		["POSTES DE SÉLECTIONNEUR", G.n(jobs) if jobs > 0 else "Aucun ouvert", C.GOLD if jobs > 0 else C.MUTED, "InternationalFigureJobs"],
-	]
-	for figure: Array in figures:
-		var card := C.card()
-		card.name = figure[3]
-		C.fill(card)
-		row.add_child(card)
-		var content := C.content(card)
-		content.add_child(C.label(figure[0], 16, C.MUTED, true, 700))
-		var value := C.label(figure[1], 30, figure[2], true, 700)
-		value.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		value.tooltip_text = str(figure[1])
-		content.add_child(value)
-	return row
-
-## Les prochaines rencontres internationales (toutes sélections), les plus proches d'abord.
-static func _upcoming(app: Control, parent: Control, international: Dictionary, names: Dictionary) -> void:
-	var today := _today(app.model)
-	var coming: Array = []
-	for edition: Dictionary in international.get("editions", []):
-		for fixture: Dictionary in edition.get("fixtures", []):
-			var date := str(fixture.get("date", ""))
-			if date.is_empty() or date < today or fixture.get("result") is Dictionary: continue
-			coming.append({"fixture":fixture, "competition":_edition_title(edition, _edition_year(edition))})
-	coming.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.fixture.get("date", "")) < str(b.fixture.get("date", "")))
-	if coming.is_empty():
-		parent.add_child(PastillesClub.pastille("Aucune rencontre annoncée", PastillesClub.BLEU, "calendar", "", 20, "InternationalUpcomingNone"))
-	for index in mini(4, coming.size()):
-		var entry: Dictionary = coming[index]
-		var line := C.v(1)
-		line.name = "InternationalUpcoming_%d" % index
-		parent.add_child(line)
-		var rencontre := C.wrap(_fixture_row(entry.fixture, names), 19, C.IVORY, true, 600)
-		var gras := FontVariation.new()
-		gras.base_font = Charte.TEXTE
-		gras.variation_embolden = .44
-		rencontre.add_theme_font_override("font", gras)
-		line.add_child(rencontre)
-		var competition := C.wrap(str(entry.competition), 16, C.MUTED)
-		competition.add_theme_font_override("font", Charte.TEXTE)
-		line.add_child(competition)
-	parent.add_child(C.rule())
 
 static func _callups(app: Control, international: Dictionary, names: Dictionary) -> Control:
 	var view := G.v()
