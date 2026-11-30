@@ -27,6 +27,8 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 	var legende_h := 44.0
 	# Ligne cliquable d'au moins 24 px réels à l'écran.
 	var stride_min := atteinte(C.reach(34.0)) if hauteur_bloc > 0 else C.reach(34.0)
+	# Sans zone à légender (début de saison), la place de la légende revient aux lignes.
+	if Zones.visible(toutes).is_empty(): legende_h = 10.0
 	var places := int((hauteur - haut - legende_h) / stride_min)
 	var complet := not toutes.is_empty() and toutes.size() <= places
 	var adversaire_id: Variant = null
@@ -62,6 +64,7 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 	var textes_vnd: Array = ["V-N-D"]
 	var textes_j: Array = ["J"]
 	for club: Dictionary in rows:
+		if club.has("ecart"): continue
 		var e := int(club.get("pf", 0)) - int(club.get("pa", 0))
 		textes_pts.append(G.n(club.get("points", 0)))
 		textes_diff.append("%+d" % e if e != 0 else "0")
@@ -91,12 +94,17 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 	for i in rows.size():
 		var club: Dictionary = rows[i]
 		var y := haut + i * stride
+		if club.has("ecart"):
+			# Clubs masqués (fenêtre) : une ligne « … +N » à leur place, clic = classement complet.
+			if i > 0: D.line(card, Vector2(16, y), Vector2(w - 16, y), Charte.FILET)
+			var masques := int(club.ecart)
+			D.text(card, name_x, y + stride / 2.0 + 8.0, "… +%d" % masques, taille, Charte.IVOIRE_2, 700, name_w).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_zone_simple(card, Rect2(16, y, w - 32, stride), func(): app._navigate("Classements"), "OfficeStandingsGap_%d" % i, "Classement complet · %d clubs" % masques).set_meta("masques", masques)
+			continue
 		var own: bool = club.get("id") == model.club.get("id")
 		var rival: bool = adversaire_id != null and club.get("id") == adversaire_id
 		var box := Rect2(16, y, w - 32, stride)
 		if i > 0 and not own and not rows[i - 1].get("id") == model.club.get("id"): D.line(card, Vector2(16, y), Vector2(w - 16, y), Charte.FILET)
-		# Rangs sautés (fenêtre) : filet plus marqué au raccord.
-		if i > 0 and int(club.get("rank", 0)) - int(rows[i - 1].get("rank", 0)) > 1: D.line(card, Vector2(16, y), Vector2(w - 16, y), Charte.IVOIRE_3, 2.0)
 		if own: D.rect(card, box, Charte.SELECTION, 8)
 		elif rival: D.rect(card, box, Color(Charte.club_trait(_couleur_club(club)), .16), 8).name = "OfficeStandingOpponent"
 		var hit := Office.standing_action(app, club)
@@ -132,34 +140,49 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 	var bas := haut + rows.size() * stride
 	if not zones.is_empty(): _zone_legend(card, zones, _zone_note(model), 26, bas + 26, w - 52)
 
-## Fenêtre de `nombre` lignes (ordre du classement) : notre club et l'adversaire, le 1er et le dernier si la place le
-## permet, puis les voisins des deux clubs, alternativement.
+## Fenêtre de `nombre` lignes (ordre du classement) : notre club, l'adversaire et le haut du classement, puis les
+## voisins de ces trois repères, alternativement. Chaque trou de deux clubs ou plus devient une ligne « … +N » (marqueur
+## {"ecart": N}) qui prend une des `nombre` places ; un trou d'un seul club montre ce club à la place du marqueur.
 static func _fenetre_classement(toutes: Array, own_id: Variant, adversaire_id: Variant, nombre: int) -> Array:
+	if toutes.size() <= nombre: return toutes.duplicate()
 	var index := func(id: Variant) -> int:
 		for i in toutes.size():
 			if id != null and toutes[i].get("id") == id: return i
 		return -1
-	var choisis: Array[int] = []
 	var centres: Array[int] = []
-	for id: Variant in [own_id, adversaire_id]:
-		var i: int = index.call(id)
-		if i >= 0 and not choisis.has(i):
-			choisis.append(i)
-			centres.append(i)
-	if centres.is_empty(): centres.append(0)
-	if nombre >= choisis.size() + 4:
-		for i in [0, toutes.size() - 1]:
-			if not choisis.has(i): choisis.append(i)
-	var ecart := 1
-	while choisis.size() < mini(nombre, toutes.size()) and ecart < toutes.size():
+	for i: int in [index.call(own_id), index.call(adversaire_id), 0]:
+		if i >= 0 and not centres.has(i): centres.append(i)
+	var m := nombre
+	while m >= 1:
+		var choisis: Array[int] = []
 		for c in centres:
-			for i in [c + ecart, c - ecart]:
-				if choisis.size() < nombre and i >= 0 and i < toutes.size() and not choisis.has(i): choisis.append(i)
-		ecart += 1
-	choisis.sort()
-	var sortie: Array = []
-	for i in choisis: sortie.append(toutes[i])
-	return sortie
+			if choisis.size() < m: choisis.append(c)
+		var ecart := 1
+		while choisis.size() < m and ecart < toutes.size():
+			for c in centres:
+				for i in [c + ecart, c - ecart]:
+					if choisis.size() < m and i >= 0 and i < toutes.size() and not choisis.has(i): choisis.append(i)
+			ecart += 1
+		choisis.sort()
+		# Trous d'un seul club : le club lui-même (même place que le marqueur).
+		var bornes: Array = Array(choisis)
+		bornes.append(toutes.size())
+		var complets: Array = []
+		var precedent := -1
+		for i: int in bornes:
+			if i - precedent == 2: complets.append(precedent + 1)
+			if i < toutes.size(): complets.append(i)
+			precedent = i
+		var sortie: Array = []
+		precedent = -1
+		complets.append(toutes.size())
+		for i: int in complets:
+			if i - precedent > 1: sortie.append({"ecart": i - precedent - 1})
+			if i < toutes.size(): sortie.append(toutes[i])
+			precedent = i
+		if sortie.size() <= nombre: return sortie
+		m -= 1
+	return toutes.slice(0, nombre)
 
 ## Pastille de forme pleine (V vert, N gris-vert, D rouge), lettre à l'encre sombre : la couleur dit le résultat, la lettre le confirme.
 static func _pastille_forme(parent: Control, zone: Rect2, lettre: String) -> void:

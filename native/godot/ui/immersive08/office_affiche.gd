@@ -23,8 +23,8 @@ static func compte_a_rebours(app: Control, fixture: Dictionary) -> String:
 const IdentiteClub = preload("res://ui/contextual/rooms/room_identity.gd")
 const ReboursMatch = preload("res://ui/rebours_match.gd")
 const CouleursLigues = preload("res://ui/immersive08/dans_le_monde_actus.gd")
-## Deux couleurs de club plus proches que ce seuil (distance RVB) : la carte passe en fond sombre cerclé de crème,
-## comme les plaques d'équipe de l'avant-match (match_avant_affiche.gd, CLUBS_PROCHES).
+## Deux couleurs de club plus proches que ce seuil (distance RVB, comme match_avant_affiche.gd) : la carte prend la
+## couleur secondaire de l'adversaire si elle est franche, sinon garde sa primaire ravivée (jamais un gris).
 const CLUBS_PROCHES := 0.22
 const MOIS_COURTS := ["JANV.", "FÉVR.", "MARS", "AVR.", "MAI", "JUIN", "JUIL.", "AOÛT", "SEPT.", "OCT.", "NOV.", "DÉC."]
 const MOIS_MINUSCULES := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
@@ -62,17 +62,45 @@ static func _fixture(card: Panel, app: Control, w: int = PAGE_WIDTH) -> void:
 static func _accent(app: Control) -> Color:
 	return app.get("accent") if app.get("accent") is Color else Charte.CLUB
 
-## Couleurs de la carte : fond = couleur primaire de l'adversaire ; encre crème ou nuit selon le contraste ; anneau
-## (fond sombre cerclé de crème) si l'adversaire porte presque nos couleurs. Jamais d'aplat doré (réservé à Continuer).
+## Couleurs de la carte, toujours celles de l'adversaire (jamais un gris par défaut) : sa couleur primaire, ou sa
+## secondaire si la primaire est presque la nôtre ou se perd sur le fond de page ; teinte ravivée (saturation et clarté)
+## pour se détacher nettement de l'ardoise ; encre crème ou nuit selon le contraste. Jamais d'aplat doré (Continuer).
 static func _teintes(model: Dictionary, adversaire: Dictionary) -> Dictionary:
-	var eux := IdentiteClub.primary(G.identity(adversaire))
+	var identite := G.identity(adversaire)
+	var eux := IdentiteClub.primary(identite)
 	var nous := IdentiteClub.primary(G.identity(model.get("club", {})))
-	var anneau := not adversaire.is_empty() and _distance(eux, nous) < CLUBS_PROCHES
+	var candidates: Array[Color] = [eux, IdentiteClub.secondary(identite, eux)]
 	var fond := eux
-	if Charte._proche_de_l_or(fond): fond = fond.darkened(.45)
-	if anneau: fond = Charte.PANNEAU_3
-	var encre := Charte.IVOIRE if anneau or Charte.contraste(Charte.IVOIRE, fond) >= 3.0 else Charte.NUIT
-	return {"fond": fond, "encre": encre, "anneau": anneau}
+	var choisie := false
+	for c in candidates:
+		if _franche(c) and _distance(c, nous) >= CLUBS_PROCHES:
+			fond = c
+			choisie = true
+			break
+	if not choisie:
+		for c in candidates:
+			if _franche(c):
+				fond = c
+				break
+	fond = _vive(fond)
+	var encre := Charte.IVOIRE if Charte.contraste(Charte.IVOIRE, fond) >= 3.0 or Charte.contraste(Charte.IVOIRE, fond) >= Charte.contraste(Charte.NUIT, fond) else Charte.NUIT
+	return {"fond": fond, "encre": encre}
+
+## Couleur de club utilisable en aplat de carte : colorée (pas un gris ni un quasi-noir), pas dorée (réservé à Continuer).
+static func _franche(c: Color) -> bool:
+	return c.s >= .2 and c.v >= .25 and not Charte._proche_de_l_or(c)
+
+## Ravive une couleur de club : saturation et clarté relevées jusqu'à un contraste net avec le fond de page (≥ 3).
+static func _vive(c: Color) -> Color:
+	var sortie := c
+	if Charte._proche_de_l_or(sortie): sortie = sortie.darkened(.45)
+	if sortie.s >= .08: sortie.s = maxf(sortie.s, .42)
+	var garde := 0
+	while Charte.contraste(sortie, Charte.FOND) < 3.0 and sortie.v < .9 and garde < 30:
+		sortie.v = minf(.9, sortie.v + .03)
+		garde += 1
+	if Charte._proche_de_l_or(sortie): sortie = sortie.darkened(.3)
+	return sortie
 
 static func _distance(a: Color, b: Color) -> float:
 	return sqrt(pow(a.r - b.r, 2.0) + pow(a.g - b.g, 2.0) + pow(a.b - b.b, 2.0))
@@ -90,18 +118,22 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var encre: Color = teintes.encre
 	var style := (card.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
 	style.bg_color = teintes.fond
-	if teintes.anneau:
-		style.border_color = Charte.IVOIRE
-		style.set_border_width_all(maxi(2, C.px(3)))
 	card.add_theme_stylebox_override("panel", style)
 	# Photo de stade voilée : une texture sur la couleur du club, jamais un aplat qui la masque.
 	# Hauteur de la carte réglée par la page (tient sur un écran) : positions verticales à l'échelle k, cibles d'au moins 24 px.
-	var k := fixture_h / float(FIXTURE_H)
+	# Les boutons du bas (J-x, feuille, Préparer, Dossier adverse) gardent toujours leur hauteur entière dans la carte, au-dessus
+	# de la bande des résultats : quand la place manque, c'est le haut (journée, date, écussons) qui se resserre (échelle k).
+	var k_page := fixture_h / float(FIXTURE_H)
+	var ph := maxf(46 * k_page, atteinte(40))
+	var ah := maxf(54 * k_page, atteinte(46))
+	var marge_bas := maxf(12.0, 14 * k_page)
+	var haut_utile := carte_h() - _forme_h()
+	var k := k_page * clampf((haut_utile - marge_bas - ah - ph) / (266.0 * k_page), .55, 1.0)
 	var photo := D.photo(card, P.fixture_ground(model.meta, "office-hero"), Rect2(0, 0, w, carte_h()), .5)
 	photo.name = "OfficeFixturePhoto"
-	photo.modulate = Color(1, 1, 1, .2 if encre == Charte.IVOIRE else .12)
+	photo.modulate = Color(1, 1, 1, .14 if encre == Charte.IVOIRE else .1)
 	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var voile := D.rect(card, Rect2(0, 0, w, carte_h() - _forme_h()), Color(Charte.NUIT, .16 if encre == Charte.IVOIRE else .0))
+	var voile := D.rect(card, Rect2(0, 0, w, carte_h() - _forme_h()), Color(Charte.NUIT, .08 if encre == Charte.IVOIRE else .0))
 	voile.name = "OfficeFixtureVeil"
 	var match_label := str(next.get("label", P.league_name(model)))
 	var location := "NEUTRE" if next.get("neutral", false) else "À DOMICILE" if home.get("id") == own else "À L’EXTÉRIEUR"
@@ -144,22 +176,22 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	pilules.append([C.fixture_location_icon(P.fixture_location_kind(next, own)), location, "OfficeFixtureLocation"])
 	var terrain := P.fixture_venue(next, false)
 	if not terrain.is_empty(): pilules.append(["globe", terrain, "OfficeFixtureVenue"])
-	_rangee_pilules(card, pilules, centre, 246 * k, maxf(46 * k, atteinte(40)), largeur_centre)
+	_rangee_pilules(card, pilules, centre, 246 * k, ph, largeur_centre)
 	# J-x, feuille de match, préparation, dossier adverse.
 	var aujourd := str(model.get("meta", {}).get("calendarToday", ""))
 	var jours := ReboursMatch.jours(aujourd, date_iso) if not aujourd.is_empty() else -1
 	var valide: bool = model.get("selection", {}).get("valid", false)
 	var actions: Array = []
 	if jours >= 0: actions.append(["jx", 92.0])
-	actions.append(["feuille", 70.0])
+	# Feuille de match : icône et mot (« Feuille »), jamais un signe seul.
+	actions.append(["feuille", 28.0 + 8.0 + _largeur("Feuille", 20, C.font(700)) + 40.0])
 	actions.append(["preparer", 300.0])
 	actions.append(["dossier", 290.0])
 	var total := 0.0
 	for a: Array in actions: total += float(a[1])
 	total += 14.0 * (actions.size() - 1)
 	var x := centre - total / 2.0
-	var y := 246 * k + maxf(46 * k, atteinte(40)) + 20 * k
-	var ah := maxf(54 * k, atteinte(46))
+	var y := minf(246 * k + ph + 20 * k, haut_utile - marge_bas - ah)
 	for a: Array in actions:
 		var large := float(a[1])
 		match str(a[0]):
@@ -174,7 +206,8 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 				D.rect(card, Rect2(x, y, large, ah), Color(Charte.NUIT, .55), 27)
 				var signe := C.icon("check" if valide else "warning", 28, Charte.V if valide else Charte.INTENSIF)
 				card.add_child(signe)
-				D.place(signe, Rect2(x + large / 2.0 - 14, y + ah / 2.0 - 14, 28, 28))
+				D.place(signe, Rect2(x + 20, y + ah / 2.0 - 14, 28, 28))
+				D.text(card, x + 56, y + ah / 2.0 + 7, "Feuille", 20, Charte.V if valide else Charte.INTENSIF, 700, large - 60).name = "OfficeSelectionLabel"
 				_zone_simple(card, Rect2(x, y, large, ah), func(): app._navigate("Composition"), "OfficeSelectionAction", "Feuille de match complète" if valide else "Feuille de match à préparer")
 			"preparer":
 				D.rect(card, Rect2(x, y, large, ah), Color(Charte.NUIT, .55), 27)
@@ -516,6 +549,15 @@ static func _contour_clair(bouton: Button) -> void:
 		style.border_color = Color(Charte.IVOIRE, .8 if mode != "disabled" else .35)
 		style.set_border_width_all(maxi(1, C.px(2)))
 		if mode == "hover": style.bg_color = Color(Charte.IVOIRE, .12)
+		bouton.add_theme_stylebox_override(mode, style)
+	# Marges verticales nulles (tous les états) : la hauteur minimale du bouton reste celle du texte, il garde la hauteur
+	# réservée dans la carte au lieu de grandir vers la bande des résultats.
+	for mode in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		var style := bouton.get_theme_stylebox(mode) as StyleBoxFlat
+		if style == null: continue
+		style = style.duplicate() as StyleBoxFlat
+		style.content_margin_top = 0
+		style.content_margin_bottom = 0
 		bouton.add_theme_stylebox_override(mode, style)
 	bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
 

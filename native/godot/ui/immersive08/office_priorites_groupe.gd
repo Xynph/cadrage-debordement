@@ -87,14 +87,50 @@ static func _blason_couleurs(parent: Control, club: Dictionary, zone: Rect2) -> 
 
 ## Portrait rond cerclé (comme centre_visuel.portrait en mode rond).
 static func _portrait_cercle(parent: Control, zone: Rect2, joueur: Dictionary, bord: Color = Color.TRANSPARENT) -> Control:
-	var cadre := D.rect(parent, zone, Charte.PANNEAU_3, 999, bord)
-	if bord != Color.TRANSPARENT: (cadre.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(2, C.px(3)))
+	var cadre := D.rect(parent, zone, Charte.PANNEAU_3, 999)
 	cadre.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	var image: Control = G.portrait_lazy(int(joueur.get("portraitIndex", 0)), C.px(zone.size.x), joueur)
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.add_child(image)
-	D.place(image, Rect2(0, zone.size.y * .04, zone.size.x, zone.size.y * 1.12))
+	# Photo calée en haut du cercle (pas de liseré de fond au-dessus de la tête), un peu plus grande vers le bas.
+	D.place(image, Rect2(-zone.size.x * .04, 0, zone.size.x * 1.08, zone.size.y * 1.12))
+	# Fond homogène : un voile radial sombre gagne le bord du cercle, quelle que soit la couleur du fond de la photo.
+	var voile := TextureRect.new()
+	voile.name = "PortraitVoile"
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	voile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	voile.stretch_mode = TextureRect.STRETCH_SCALE
+	voile.texture = _voile_portrait()
+	cadre.add_child(voile)
+	D.place(voile, Rect2(0, 0, zone.size.x, zone.size.y))
+	# Anneau posé PAR-DESSUS la photo : un cercle entier, centré, jamais un arc qui dépasse au-dessus de la tête.
+	if bord != Color.TRANSPARENT:
+		var anneau := D.rect(parent, zone, Color.TRANSPARENT, 999, bord)
+		anneau.name = "PortraitAnneau"
+		anneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var style := anneau.get_theme_stylebox("panel") as StyleBoxFlat
+		if style != null:
+			style.set_border_width_all(maxi(2, C.px(3)))
+			style.shadow_size = 0
 	return cadre
+
+static var _voile_portrait_cache: GradientTexture2D
+
+## Dégradé radial (transparent au centre, panneau sombre au bord) partagé par tous les portraits ronds du Bureau.
+static func _voile_portrait() -> GradientTexture2D:
+	if _voile_portrait_cache != null: return _voile_portrait_cache
+	var degrade := Gradient.new()
+	degrade.offsets = PackedFloat32Array([0.0, .55, .82, 1.0])
+	degrade.colors = PackedColorArray([Color(Charte.PANNEAU_3, 0.0), Color(Charte.PANNEAU_3, 0.0), Color(Charte.PANNEAU_3, .55), Color(Charte.PANNEAU_3, .92)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = degrade
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(.5, .5)
+	texture.fill_to = Vector2(1.0, .5)
+	texture.width = 128
+	texture.height = 128
+	_voile_portrait_cache = texture
+	return texture
 
 ## Pastille de note de match (barème unique de la charte), chiffre écrit dedans.
 static func _note_match(parent: Control, zone: Rect2, note: float) -> Panel:
@@ -345,7 +381,9 @@ static func _group(card: Panel, app: Control, largeur: int = 740, hauteur: int =
 	]
 	var ecart := 12.0
 	var tw := (w - 40.0 - ecart * 3.0) / 4.0
-	var th := 96.0
+	# Grande fenêtre : la place en trop sous les portraits fait d'abord grandir les tuiles (jusqu'à 126, comme la maquette)
+	# au lieu de laisser un grand vide entre elles et les portraits.
+	var th := 96.0 + clampf(_surplus_groupe(app, group, w, h) * .5, 0.0, 30.0)
 	for i in tuiles.size():
 		var t: Array = tuiles[i]
 		var zone := Rect2(20 + i * (tw + ecart), 70, tw, th)
@@ -354,7 +392,7 @@ static func _group(card: Panel, app: Control, largeur: int = 740, hauteur: int =
 		# Libellé entier ou abrégé (petite fenêtre), jamais coupé.
 		var libelle := str(t[0]) if _largeur(str(t[0]), 16, C.font(700)) <= tw - 24 else str({"DISPONIBLES": "DISPO.", "CONDITION": "FORME"}.get(t[0], t[0]))
 		D.text(fond, 14, 28, libelle, 16, t[2], 700, tw - 24)
-		var chiffre := D.text(fond, 14, 74, t[1], 44, Charte.IVOIRE, 800, tw - 24)
+		var chiffre := D.text(fond, 14, th - 22, t[1], 44, Charte.IVOIRE, 800, tw - 24)
 		chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 		_ajuste_texte(chiffre, tw - 24, 28)
 		if float(t[3]) >= 0.0: D.bar(fond, Rect2(14, th - 14, tw - 28, 5), float(t[3]), t[2])
@@ -370,10 +408,10 @@ static func _group(card: Panel, app: Control, largeur: int = 740, hauteur: int =
 	var alerte := false
 	if titulaires > 0:
 		var texte_fatigue := "%d titulaire%s du prochain match sous %d %%" % [titulaires, "s" if titulaires > 1 else "", int(fatigue.seuil)]
-		x_pastille += _pastille_action(card, x_pastille, y + 24, "%d < %d %%" % [titulaires, int(fatigue.seuil)], R.ORANGE, "warning", func(): app._navigate("Composition"), "OfficeFatigueAction", texte_fatigue + " · ouvrir la composition") + 12
+		x_pastille += _pastille_action(card, x_pastille, y + 24, "%d fatigué%s < %d %%" % [titulaires, "s" if titulaires > 1 else "", int(fatigue.seuil)], R.ORANGE, "warning", func(): app._navigate("Composition"), "OfficeFatigueAction", texte_fatigue + " · ouvrir la composition") + 12
 		alerte = true
 	if int(group.watched) > 0 and nav != null:
-		x_pastille += _pastille_action(card, x_pastille, y + 24, G.n(group.watched), R.ORANGE, "flag", nav.open_watched_roster, "OfficeWatchedAction", U.watch_caption(group.watched)) + 14
+		x_pastille += _pastille_action(card, x_pastille, y + 24, "%s surveillé%s" % [G.n(group.watched), "s" if int(group.watched) > 1 else ""], R.ORANGE, "flag", nav.open_watched_roster, "OfficeWatchedAction", U.watch_caption(group.watched)) + 14
 		_exemple_surveille(card, app, x_pastille, y + 24, w - 20 - x_pastille)
 		alerte = true
 	if alerte: y += 44.0
@@ -399,15 +437,34 @@ static func _group(card: Panel, app: Control, largeur: int = 740, hauteur: int =
 	var cw := (w - 40.0) / 4.0
 	var reste := h - y - place_infirmerie
 	# Portraits aussi grands que la place le permet (96 à la largeur de colonne), l'espace restant réparti autour.
-	var cote := clampf(reste - 100.0, 72.0, minf(150.0, cw - 30.0))
+	var cote := clampf(reste - 100.0, 72.0, _cote_max_portrait(cw))
 	var hauteur_forme := cote + 100.0
 	if not forme.is_empty() and reste >= 172.0:
+		# Place en trop : un peu moins au-dessus des portraits (collés aux tuiles), le reste sous les noms.
 		var marge := maxf(0.0, (reste - hauteur_forme) / 2.0)
-		_en_forme(card, app, forme, y + marge, w, cote, titre_portraits)
-		y += hauteur_forme + marge
+		_en_forme(card, app, forme, y + marge * .6, w, cote, titre_portraits)
+		y += hauteur_forme + marge * 1.6
 		_infirmerie(card, app, blesses, y, w, y + place_infirmerie + .5)
 		return
 	_infirmerie(card, app, blesses, y, w, h)
+
+## Plus grand portrait de la rangée EN FORME / CADRES (unités) pour une colonne de `cw`.
+static func _cote_max_portrait(cw: float) -> float:
+	return minf(162.0, cw - 14.0)
+
+## Place verticale (unités) qui resterait autour des portraits du GROUPE avec des tuiles de 96 : mêmes règles que _group.
+static func _surplus_groupe(app: Control, group: Dictionary, w: float, h: float) -> float:
+	var model: Dictionary = app.model
+	var y := 70.0 + 96.0 + 14.0
+	if int(Avis.fatigue_resume(model).count) > 0 or (int(group.watched) > 0 and app.get("navigation_controller") != null): y += 44.0
+	if joueurs_en_forme(model, 4).is_empty() and cadres(model, 4).is_empty(): return 0.0
+	var blesses: Array = model.get("squad", []).filter(func(p: Dictionary): return float(p.get("injury", 0)) > 0 and not str(p.get("id", "")).is_empty())
+	var lignes := mini(2, ceili(blesses.size() / float(_par_ligne_infirmerie(blesses, w))))
+	while lignes > 0 and h - y - _place_infirmerie(lignes) < 172.0: lignes -= 1
+	var reste := h - y - _place_infirmerie(lignes)
+	if reste < 172.0: return 0.0
+	var cote := clampf(reste - 100.0, 72.0, _cote_max_portrait((w - 40.0) / 4.0))
+	return maxf(0.0, reste - cote - 100.0)
 
 ## Hauteur (unités) de l'infirmerie : en-tête cliquable puis ses rangées de blessés.
 static func _place_infirmerie(lignes: int) -> float:
@@ -548,6 +605,8 @@ static func _exemple_surveille(card: Panel, app: Control, x: float, baseline: fl
 		var reason := U.watch_reason(player)
 		if reason.is_empty(): continue
 		var contenu := str(player.name) + " · " + reason
+		# Jamais coupé : sans la place du texte entier (et de son (i)), l'exemple s'efface ; la pastille reste.
+		if _largeur(contenu, 19, C.font(500)) > largeur - info_px() / C.density - 8.0: return
 		var exemple := D.text(card, x, baseline, contenu, 19, Charte.IVOIRE_2, 500, largeur - info_px() / C.density - 8.0)
 		# Zone cliquable à la largeur réelle du texte : le (i) se pose juste après, pas au bout du bloc.
 		exemple.size.x = minf(exemple.size.x, exemple.get_theme_font("font").get_string_size(contenu, HORIZONTAL_ALIGNMENT_LEFT, -1, exemple.get_theme_font_size("font_size")).x + C.px(4))

@@ -110,10 +110,14 @@ static func lier_info(app: Control, controle: Control, player_id: String, source
 	controle.add_child(info)
 	var poser := func():
 		if not is_instance_valid(info) or not is_instance_valid(controle): return
-		# Zone cliquable posée sur un nom dans une phrase : le (i) se met juste après le nom, en exposant, sans mordre sur ses lettres.
+		# Zone cliquable posée sur un nom dans une phrase : le (i) se met juste après le nom, sans mordre sur ses lettres.
 		var dehors: bool = dedans and controle.has_meta("info_dehors")
 		var x := controle.size.x + 1.0 if dehors else (controle.size.x - taille - 2.0 if dedans else controle.size.x + 4.0)
-		var y := -2.0 if dehors else (2.0 if dedans else (controle.size.y - taille) / 2.0)
+		# Après un nom dans une phrase : centré sur la ligne du texte (hauteur donnée par la méta, en pixels), pas en exposant.
+		var ligne_h := controle.size.y
+		var meta: Variant = controle.get_meta("info_dehors") if dehors else 0.0
+		if (meta is float or meta is int) and float(meta) > taille: ligne_h = float(meta)
+		var y := (ligne_h - taille) / 2.0 if dehors else (2.0 if dedans else (controle.size.y - taille) / 2.0)
 		info.position = Vector2(x, y)
 	controle.resized.connect(poser)
 	poser.call()

@@ -61,8 +61,8 @@ func _disposer_bureau(zone: Control) -> void:
 	var bas := carnet_h + 12
 	# Bulle trop étroite pour dire sa parole en trois lignes (petite fenêtre) : Gabi s'efface, le bilan prend la zone.
 	var action_bulle: Dictionary = conseil.get("action", {}) if conseil.get("action") is Dictionary else {}
-	var parole_bulle := str(action_bulle.get("detail", "")) if not action_bulle.is_empty() else ""
-	if parole_bulle.is_empty(): parole_bulle = "Je suis là si tu as besoin d’un avis."
+	# Parole de la bulle : le détail de l'action, sinon le texte du conseil ; sans conseil réel, ni phrase ni bouton.
+	var parole_bulle := _parole_conseil(conseil)
 	var corps_bulle := maxi(C.plancher, C.px(19))
 	var largeur_bulle := w - pad * 2 - 270.0 * .92 - 20 - Charte.decalage(260.0) - 36.0
 	var lignes_bulle := C.BODY.get_multiline_string_size(parole_bulle, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(largeur_bulle)), corps_bulle).y / C.BODY.get_height(corps_bulle)
@@ -75,13 +75,15 @@ func _disposer_bureau(zone: Control) -> void:
 	var buste_w := buste_h * .92
 	var bulle_w := w - pad * 2 - buste_w - 20
 	var action: Dictionary = conseil.get("action", {}) if conseil.get("action") is Dictionary else {}
+	var detail := _parole_conseil(conseil)
+	if detail.is_empty():
+		_poser_figure_bureau(zone, w, h, pad, buste_w, buste_h)
+		return
 	var bulle := Panel.new()
 	bulle.name = "GabiBureauBulle"
 	bulle.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU_2))
 	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zone.add_child(bulle)
-	var detail := str(action.get("detail", "")) if not action.is_empty() else ""
-	if detail.is_empty(): detail = "Je suis là si tu as besoin d’un avis."
 	# La bulle épouse sa parole (3 lignes au plus) et son bouton : pas de grand vide sous une seule ligne.
 	var inc := Charte.decalage(minf(buste_h - 30.0, 170.0))
 	var corps := maxi(C.plancher, C.px(19))
@@ -100,6 +102,8 @@ func _disposer_bureau(zone: Control) -> void:
 	parole.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parole.add_theme_font_override("font", C.BODY)
 	parole.add_theme_font_size_override("font_size", corps)
+	# Interligne nul : la hauteur mesurée (texte_h) est celle du Label, la 3e ligne n'est jamais rognée.
+	parole.add_theme_constant_override("line_spacing", 0)
 	parole.add_theme_color_override("font_color", Charte.IVOIRE)
 	parole.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bulle.add_child(parole)
@@ -116,6 +120,18 @@ func _disposer_bureau(zone: Control) -> void:
 		_bureau_suivre.pressed.connect(suivre_conseil.bind(action))
 		_bureau_suivre.tooltip_text = str(action.get("detail", "Applique la proposition de Gabi (tu peux toujours la défaire)"))
 		_bureau_suivre.disabled = app.waiting or not app._live().is_empty()
+	_poser_figure_bureau(zone, w, h, pad, buste_w, buste_h)
+
+## Ce que Gabi dit dans sa bulle du Bureau : le détail de l'action proposée, sinon le texte du conseil ; vide sans conseil.
+func _parole_conseil(conseil: Dictionary) -> String:
+	if conseil.is_empty(): return ""
+	var action: Dictionary = conseil.get("action", {}) if conseil.get("action") is Dictionary else {}
+	var parole := str(action.get("detail", "")).strip_edges()
+	if parole.is_empty(): parole = str(conseil.get("texte", "")).strip_edges()
+	return parole
+
+## Buste de Gabi en bas à droite de sa zone du Bureau (clic : son avis).
+func _poser_figure_bureau(zone: Control, w: float, h: float, pad: float, buste_w: float, buste_h: float) -> void:
 	_bureau_figure = TextureRect.new()
 	_bureau_figure.name = "GabiBureauFigure"
 	_bureau_figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

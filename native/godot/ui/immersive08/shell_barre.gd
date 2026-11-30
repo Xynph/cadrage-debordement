@@ -273,7 +273,7 @@ static func _page_caption(app: Control) -> String:
 	if app.route == "Recherche":
 		var query := str(app.management_ui.get("search_query", "")).strip_edges()
 		return "« %s »" % query if not query.is_empty() else "Résultats"
-	return {"Effectif":"Vue d'ensemble", "Composition":"Composition", "Classements":"Classements", "Réception":"Courrier", "Bureau":"Ta semaine"}.get(app.route, app.route)
+	return {"Effectif":"Vue d'ensemble", "Composition":"Composition", "Classements":"Classements", "Réception":"Courrier"}.get(app.route, app.route)
 
 static func _crumbs_width(crumbs: Array) -> float:
 	var total := 0.0
