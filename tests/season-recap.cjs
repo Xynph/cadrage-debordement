@@ -1,0 +1,203 @@
+'use strict';
+// Récap de la saison passée (model.seasonRecap, native/engine/season-recap.cjs) et compteur des blessures de la saison
+// (S.blessuresSaison, native/engine/blessures-saison.cjs) sur de vraies saisons Monde jouées jusqu'à l'arrêt :
+// une saison réussie (club 40, titre en URC, graine 4242) et une saison ratée (club 13, relégué du Top 14).
+// Contrôles : absent avant l'arrêt, cohérence des chiffres, barème recalculé ici, verdict, citations, déterminisme,
+// S intact après le calcul, sauvegarde exportée puis importée (même récap, même compteur), ancienne sauvegarde sans
+// compteur acceptée (compteur à zéro), blessure comptée, compteur remis à zéro à la saison suivante.
+// Les deux saisons tournent en parallèle (un processus par club, vitesse maximale : cadence hebdomadaire, simulation).
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const { spawn } = require('node:child_process');
+const M = require('./helpers/carriere-monde.cjs');
+const { signerExport } = require('./helpers/signature-export.cjs');
+
+const GRAINE = 4242;
+const CLUBS = [{ club: 40, attendu: 'reussie' }, { club: 13, attendu: 'ratee' }];
+const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D'];
+const MENTION = { 'A+': 'Exceptionnel', A: 'Excellent', 'A-': 'Très bien', 'B+': 'Bien', B: 'Assez bien', 'B-': 'Correct', 'C+': 'Passable', C: 'Moyen', 'C-': 'Fragile', D: 'Insuffisant' };
+const borne = i => Math.max(0, Math.min(9, i));
+
+// Barème du contrat (temp/recap-saison-contrat.md), réécrit indépendamment du moteur.
+function bareme(r) {
+  const n = r.standings.length, rang = r.verdict.regularRank, v = r.verdict.code;
+  const res = v === 'champion' ? (rang === 1 ? 0 : 1) : v === 'finalist' || v === 'promoted' ? 2 : v === 'semi' ? 3
+    : v === 'quarter' || v === 'playoff' ? 4 : v === 'relegated' ? 9 : rang <= n / 3 ? 5 : rang <= 2 * n / 3 ? 6 : 7;
+  const k = r.xv ? r.xv.mine : 0;
+  let jou = k >= 4 ? 1 : k === 3 ? 2 : k === 2 ? 3 : k === 1 ? 4 : 7;
+  if (!r.players.seasonPlayer || !(r.players.seasonPlayer.moyenne >= 7)) jou++;
+  const l = r.youth.launched;
+  let rel = l.length >= 3 ? 1 : l.length === 2 ? 3 : l.length === 1 ? 4 : 7;
+  if (l.some(p => p.ratingStart != null && p.rating != null && p.rating < p.ratingStart)) rel++;
+  if (r.injuries.count >= 12) rel += 2; else if (r.injuries.count >= 8) rel++;
+  const f = r.finances, fin = f.targetMet ? (f.result < 0 ? 2 : 1) : (f.result > 0 ? 4 : 7);
+  const h = r.fans.mood;
+  let sup = h == null ? 8 : h >= 70 ? 1 : h >= 55 ? 3 : h >= 40 ? 5 : 8;
+  if (r.fans.moraleStart != null && r.fans.moraleEnd != null && r.fans.moraleEnd < r.fans.moraleStart) sup++;
+  if (f.attendance.fill != null && f.attendance.fill < 0.8) sup++;
+  const b = r.board, ratio = b.total ? b.met / b.total : null;
+  let con = ratio === null ? 4 : ratio === 1 ? 1 : ratio >= 0.75 ? 4 : ratio >= 0.5 ? 6 : ratio >= 0.25 ? 8 : 9;
+  if (b.trustStart != null && b.trustEnd != null) { const d = b.trustEnd - b.trustStart; if (d >= 10) con--; else if (d <= -10) con++; }
+  const g = { res, jou: borne(jou), rel: borne(rel), fin, sup: borne(sup), con: borne(con) };
+  g.gen = borne(Math.round((2 * g.res + g.jou + g.rel + g.fin + g.sup + g.con) / 7));
+  return Object.fromEntries(Object.entries(g).map(([key, i]) => [key, GRADES[i]]));
+}
+
+function coherence(r, model, club, attendu) {
+  const league = model.leagues.find(l => l.id === model.meta.leagueId);
+  assert.equal(r.season, model.meta.season);
+  assert.equal(r.club.id, club);
+  assert.equal(r.league.id, league.id);
+  const rec = r.record;
+  assert.equal(rec.won + rec.drawn + rec.lost, rec.played, 'V+N+D = joués');
+  assert.equal(rec.diff, rec.pf - rec.pa, 'diff = pf - pa');
+  const row = league.rows.find(x => x.id === club);
+  assert.equal(rec.points, row.points, 'points du classement');
+  assert.equal(rec.played, row.played);
+  assert.equal(r.rounds.length, rec.played, 'une ligne par journée jouée');
+  const compte = res => r.rounds.filter(x => x.result === res).length;
+  assert.deepEqual([compte('V'), compte('N'), compte('D')], [rec.won, rec.drawn, rec.lost], 'journées = bilan');
+  assert.equal(r.rounds.reduce((n, x) => n + x.score[0], 0), rec.pf, 'points marqués');
+  assert.equal(r.rounds.reduce((n, x) => n + x.score[1], 0), rec.pa, 'points encaissés');
+  for (const x of r.rounds) assert.equal(x.result, x.score[0] > x.score[1] ? 'V' : x.score[0] < x.score[1] ? 'D' : 'N');
+  const rang = league.rows.findIndex(x => x.id === club) + 1;
+  assert.equal(r.verdict.regularRank, rang, 'rang final de la saison régulière');
+  assert.equal(r.rounds.at(-1).rank, rang, 'rang de la dernière journée = rang final');
+  assert.ok(r.rounds.every(x => x.rank >= 1 && x.rank <= league.rows.length));
+  assert.equal(r.rankBest.rank, Math.min(...r.rounds.map(x => x.rank)));
+  assert.equal(r.rankWorst.rank, Math.max(...r.rounds.map(x => x.rank)));
+  assert.equal(rec.home.won + rec.away.won, rec.won); assert.equal(rec.home.lost + rec.away.lost, rec.lost);
+  assert.equal(r.standings.length, league.rows.length);
+  assert.equal(r.standings.filter(s => s.mine).length, 1);
+  assert.equal(r.standings.find(s => s.mine).points, rec.points);
+  if (r.winStreak) assert.equal(r.winStreak.to - r.winStreak.from + 1 >= r.winStreak.n, true);
+  // XV de la saison et joueurs.
+  assert.ok(r.xv, 'XV de la saison publié');
+  assert.equal(r.xv.players.length, 15);
+  assert.equal(r.xv.mine, r.xv.players.filter(p => p.mine).length, 'xv.mine = joueurs du club');
+  assert.ok(r.xv.players.every(p => p.club && Number.isInteger(p.numero) && p.poste));
+  if (r.players.seasonPlayer) assert.ok(r.players.seasonPlayer.matchs >= 10);
+  assert.ok(r.players.list.length <= 12);
+  for (let i = 1; i < r.players.list.length; i++) assert.ok(r.players.list[i - 1].matchs >= r.players.list[i].matchs, 'tri par matchs');
+  assert.ok(r.youth.launched.every(p => p.age <= 21 && p.matchs >= 1));
+  assert.equal('injuredNow' in r.youth, false, 'plus d’infirmerie du moment dans le récap');
+  assert.ok(r.youth.progressions.length <= 8);
+  // Blessures de la saison.
+  assert.equal(r.injuries.count > 0, true, 'blessures survenues dans une saison complète');
+  assert.ok(r.injuries.weeks >= r.injuries.count);
+  assert.ok(r.injuries.longest && r.injuries.longest.weeks >= 1);
+  assert.ok(r.injuries.mostHit.length >= 1 && r.injuries.mostHit.length <= 3);
+  // Finances.
+  assert.equal(r.finances.result, r.finances.cashEnd - r.finances.cashStart);
+  assert.ok(r.finances.cashHistory.length > 0);
+  // Verdict.
+  const zone = league.rows.find(x => x.id === club).zone;
+  if (league.champion && league.champion.id === club) assert.equal(r.verdict.code, 'champion');
+  else assert.notEqual(r.verdict.code, 'champion');
+  if (league.finalist && league.finalist.id === club) assert.equal(r.verdict.code, 'finalist');
+  if (r.verdict.code === 'relegated') assert.ok(rang > league.rows.length / 2 && (!zone || /relegation/.test(zone.kind)), 'relégué depuis la zone basse');
+  if (attendu === 'reussie') assert.ok(['champion', 'finalist', 'promoted'].includes(r.verdict.code), 'saison réussie : ' + r.verdict.code);
+  else assert.ok(['maintained', 'relegated', 'eliminated'].includes(r.verdict.code) && rang > (2 * league.rows.length) / 3, 'saison ratée : ' + r.verdict.code + ' ' + rang);
+  if (r.verdict.code === 'champion') assert.ok(r.trophies.length >= 1 && r.highlight && r.highlight.phase === 'final' && r.highlight.won);
+  else assert.equal(r.trophies.length, 0);
+  // Barème, mentions, citations.
+  assert.deepEqual(r.grades, bareme(r), 'notes = barème appliqué aux faits');
+  for (const [k, g] of Object.entries(r.grades)) assert.equal(r.mentions[k], MENTION[g]);
+  for (const [k, q] of Object.entries(r.quotes)) {
+    assert.ok(typeof q === 'string' && q.length > 0, 'citation ' + k);
+    assert.ok(q.trim().split(/\s+/).length <= 8, 'citation de 8 mots au plus : ' + q);
+    if (r.verdict.code !== 'champion') assert.equal(/titre|champion|sacr[ée]s?\b/i.test(q), false, 'pas de titre sans titre : ' + q);
+  }
+  assert.deepEqual(Object.keys(r.quotes).sort(), ['con', 'fin', 'gen', 'jou', 'rel', 'res', 'sup']);
+}
+
+function scenario(club, attendu) {
+  const jeu = M.ouvrir({ testVm: true, hebdomadaire: true, simulation: true, seed: GRAINE });
+  const run = src => jeu.bridge.vm.run(src, 900000);
+  const compteur = () => JSON.parse(run('JSON.stringify(S.blessuresSaison??null)'));
+  try {
+    let model = M.creer(jeu, club);
+    assert.equal(model.seasonRecap, null, 'pas de récap en début de saison');
+    run('while(S.round<15&&S.phase!=="ended")finishRound();""');
+    model = jeu.call('snapshot');
+    assert.equal(model.seasonRecap, null, 'pas de récap en cours de saison');
+    const mi = compteur();
+    assert.ok(mi && mi.saison === 1 && mi.nombre >= 0);
+    run('while(S.phase!=="ended")finishRound();""');
+    model = jeu.call('snapshot');
+    assert.equal(model.meta.phase, 'ended');
+    const r = model.seasonRecap;
+    assert.ok(r, 'récap à l’arrêt de fin de saison');
+    const fin = compteur();
+    assert.ok(fin.nombre > mi.nombre && fin.semaines > mi.semaines, 'les blessures de la fin de saison sont comptées');
+    assert.equal(r.injuries.count, fin.nombre);
+    assert.equal(r.injuries.weeks, fin.semaines);
+    coherence(r, model, club, attendu);
+    // Déterminisme et S intact.
+    assert.deepEqual(jeu.call('snapshot').seasonRecap, r, 'deux snapshots, même récap');
+    assert.equal(run('(()=>{const a=JSON.stringify(S);nativeSeasonRecap.reset();const m=nativeModel();return m.seasonRecap!==null&&a===JSON.stringify(S);})()'), true, 'calcul sans écriture dans S');
+    // Sauvegarde exportée puis importée : même récap, même compteur.
+    const fichier = JSON.parse(jeu.call('export').meta.exportText);
+    assert.deepEqual(fichier.state.blessuresSaison, fin, 'compteur dans la sauvegarde');
+    model = jeu.call('import', { text: signerExport(fichier, jeu.bridge.vm) });
+    assert.deepEqual(model.seasonRecap, r, 'même sauvegarde, même récap');
+    assert.deepEqual(compteur(), fin, 'compteur identique après chargement');
+    // Ancienne sauvegarde sans compteur : chargée, compteur à zéro (rien d'inventé), le reste du récap inchangé.
+    const ancien = JSON.parse(JSON.stringify(fichier));
+    delete ancien.state.blessuresSaison;
+    model = jeu.call('import', { text: signerExport(ancien, jeu.bridge.vm) });
+    assert.equal(model.seasonRecap.injuries.count, 0);
+    assert.equal(model.seasonRecap.injuries.longest, null);
+    const sans = x => { const { injuries, grades, mentions, quotes, ...reste } = x; return reste; };
+    assert.deepEqual(sans(model.seasonRecap), sans(r));
+    assert.equal(compteur().nombre, 0);
+    model = jeu.call('import', { text: signerExport(fichier, jeu.bridge.vm) });
+    assert.deepEqual(model.seasonRecap, r);
+    // Une blessure survient (joueur valide du club) : comptée une fois, avec ses semaines, par les relevés posés autour
+    // de l'entraînement de la semaine et de l'application des blessures d'une rencontre.
+    const [id1, id2] = JSON.parse(run(`(()=>{const ps=S.clubs[S.club].players.filter(p=>!(p.injury>0)),trained=S.trained;
+     ps[0].injury=3;S.trained=true;try{trainWeek();}finally{S.trained=trained;}
+     ps[1].injury=2;applyMatchInjuries({pair:[S.club,-1],injuriesApplied:true});return JSON.stringify([ps[0].id,ps[1].id]);})()`));
+    assert.equal(compteur().nombre, fin.nombre + 2, 'blessures comptées (entraînement, rencontre)');
+    assert.equal(compteur().semaines, fin.semaines + 5);
+    assert.deepEqual(compteur().ouvertes[String(id1)], [3, 3]);
+    assert.deepEqual(compteur().ouvertes[String(id2)], [2, 2]);
+    model = jeu.call('snapshot');
+    assert.equal(model.seasonRecap.injuries.count, fin.nombre + 2, 'récap à jour');
+    model = jeu.call('save');
+    assert.equal(compteur().nombre, fin.nombre + 2, 'pas comptées deux fois');
+    // Nouvelle saison : plus de récap, compteur remis à zéro.
+    model = jeu.regler(jeu.call('next_season', { confirmed: true }));
+    assert.equal(model.meta.season, 2);
+    assert.equal(model.seasonRecap, null);
+    const neuf = compteur();
+    assert.equal(neuf.saison, 2);
+    assert.equal(neuf.nombre, 0);
+    assert.equal(neuf.semaines, 0);
+    return r;
+  } finally { jeu.fermer(); }
+}
+
+const arg = process.argv.indexOf('--club');
+if (arg >= 0) {
+  const club = Number(process.argv[arg + 1]), attendu = CLUBS.find(c => c.club === club)?.attendu;
+  test('Récap de la saison · club ' + club + ' (' + attendu + ')', { timeout: 1200000 }, () => {
+    const r = scenario(club, attendu);
+    console.log('# club ' + club + ' : ' + r.verdict.word + ' ' + JSON.stringify(r.grades) + ' blessures ' + r.injuries.count);
+  });
+} else {
+  test('Récap de la saison passée : saison réussie et saison ratée (deux processus)', { timeout: 1500000 }, async () => {
+    const enfants = CLUBS.map(({ club }) => new Promise(resolve => {
+      const p = spawn(process.execPath, [__filename, '--club', String(club)], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+      let sortie = '';
+      p.stdout.on('data', d => { sortie += d; }); p.stderr.on('data', d => { sortie += d; });
+      p.on('close', code => resolve({ club, code, sortie }));
+    }));
+    const resultats = await Promise.all(enfants);
+    for (const r of resultats) {
+      const ligne = r.sortie.split('\n').find(l => l.includes('# club '));
+      if (ligne) console.log(ligne.trim());
+      assert.equal(r.code, 0, 'club ' + r.club + ' :\n' + r.sortie.slice(-4000));
+    }
+  });
+}

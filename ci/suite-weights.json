@@ -517,6 +517,7 @@
       "tests/godot-rapport-recruteur.cjs": 36,
       "tests/godot-reactivite-interface.cjs": 53,
       "tests/godot-reader-history.cjs": 94,
+      "tests/godot-recap-saison.cjs": 25,
       "tests/godot-reception-da.cjs": 37,
       "tests/godot-reception-tout-lu.cjs": 35,
       "tests/godot-recruitment06.cjs": 10,

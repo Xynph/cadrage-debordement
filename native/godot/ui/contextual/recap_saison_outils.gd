@@ -1,0 +1,234 @@
+extends "res://ui/contextual/recap_saison_socle.gd"
+## Récap de la saison passée : outils de pose, suite du socle (recap_saison_socle.gd) : écussons, portraits, photos
+## voilées, zones cliquables et formats (montants, rangs, noms). Mêmes unités de la maquette (2560 × 1440).
+
+# --- Images ---
+
+## Écusson du club (sans lettres sous 140 px, règle de la charte).
+func ecusson(parent: Node, x: float, y: float, taille: float, club: Variant) -> Control:
+	var donnees: Dictionary = club if club is Dictionary else {}
+	var sans_lettres := _badge_sans_lettres(donnees, px(taille)) if taille < 140.0 else null
+	var c: Control
+	if sans_lettres != null:
+		var r := TextureRect.new()
+		r.texture = sans_lettres
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.tooltip_text = str(donnees.get("name", ""))
+		c = r
+	else: c = G.crest(donnees, px(taille), 1000000.0 if taille < 140.0 else 11.0)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.position = Vector2(pf(x), pf(y))
+	c.size = Vector2(pf(taille), pf(taille))
+	parent.add_child(c)
+	return c
+
+## Écusson officiel du championnat (svg) sans ses initiales, pour les petites tailles ; null sans svg lisible.
+static var _badges := {}
+static func _badge_sans_lettres(club: Dictionary, cote: int) -> Texture2D:
+	var slug := str(G.identity(club).get("slug", ""))
+	var dossier := ""
+	for prefixe: String in ["srp-", "jlo-", "nat-", "champ-"]:
+		if slug.begins_with(prefixe): dossier = {"srp-":"pacific", "jlo-":"japan", "nat-":"nationale", "champ-":"champ"}[prefixe]
+	if dossier.is_empty() or not str(G.identity(club).get("logoPath", club.get("logoPath", ""))).is_empty(): return null
+	var cle := "%s|%d" % [slug, cote]
+	if _badges.has(cle): return _badges[cle]
+	var chemin := "res://art/%s/badges/%s.svg" % [dossier, slug]
+	var svg := FileAccess.get_file_as_string(chemin) if FileAccess.file_exists(chemin) else ""
+	var tex: Texture2D = null
+	if not svg.is_empty():
+		var re := RegEx.create_from_string(r"<text[\s\S]*?</text>")
+		svg = re.sub(svg, "", true)
+		var hauteur := 110.0
+		var vb := RegEx.create_from_string(r'viewBox="[\d.\s-]+ ([\d.]+)"').search(svg)
+		if vb != null: hauteur = float(vb.get_string(1))
+		var img := Image.new()
+		if img.load_svg_from_string(svg, maxf(0.5, cote * 2.0 / hauteur)) == OK: tex = ImageTexture.create_from_image(img)
+	_badges[cle] = tex
+	return tex
+
+static func _shader(nom: String, code: String) -> Shader:
+	if not _shaders.has(nom):
+		var s := Shader.new()
+		s.code = code
+		_shaders[nom] = s
+	return _shaders[nom]
+
+## Masque rond sur une image (tient compte d'une planche découpée).
+static func arrondir(image: TextureRect) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = _shader("masque", MASQUE)
+	var atlas := image.texture as AtlasTexture
+	if atlas != null and atlas.atlas != null:
+		var tout := atlas.atlas.get_size()
+		m.set_shader_parameter("region", Vector4(atlas.region.position.x / tout.x, atlas.region.position.y / tout.y, atlas.region.size.x / tout.x, atlas.region.size.y / tout.y))
+	image.material = m
+
+## Portrait rond d'un joueur (anneau facultatif), en (x, y) coin haut gauche du visage.
+func portrait(parent: Node, x: float, y: float, taille: float, joueur: Dictionary, anneau: Color = Color.TRANSPARENT, ep: float = 0.0) -> Control:
+	if anneau.a > 0.0 and ep > 0.0: rond(parent, x + taille * 0.5, y + taille * 0.5, taille + ep * 2.0, anneau)
+	rond(parent, x + taille * 0.5, y + taille * 0.5, taille, Charte.PANNEAU_3)
+	var index := int(joueur.get("portraitIndex", posmod(hash(str(joueur.get("id", ""))), 32)))
+	var r := G.portrait(index, px(taille), joueur)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.position = Vector2(pf(x), pf(y))
+	r.size = Vector2(pf(taille), pf(taille))
+	arrondir(r)
+	parent.add_child(r)
+	return r
+
+## Photo de la banque (id) ou ressource (res://…), rond, avec anneau.
+func photo_ronde(parent: Node, x: float, y: float, taille: float, source: String, anneau: Color = Color.TRANSPARENT, ep: float = 0.0) -> void:
+	if anneau.a > 0.0 and ep > 0.0: rond(parent, x + taille * 0.5, y + taille * 0.5, taille + ep * 2.0, anneau)
+	rond(parent, x + taille * 0.5, y + taille * 0.5, taille, Charte.PANNEAU_3)
+	var tex := image(source)
+	if tex == null: return
+	var r := TextureRect.new()
+	r.texture = tex
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.position = Vector2(pf(x), pf(y))
+	r.size = Vector2(pf(taille), pf(taille))
+	arrondir(r)
+	parent.add_child(r)
+
+## Image de la banque (id) ou d'une ressource (chemin res://) ; null si absente (repli sans image).
+static func image(source: String) -> Texture2D:
+	if source.is_empty(): return null
+	if source.begins_with("res://"): return load(source) as Texture2D if ResourceLoader.exists(source) else null
+	return Banque.texture(source)
+
+## Plan photo plein cadre, peu voilé (désaturé selon la maquette, jamais teinté) ; sans image : fond nuit uni.
+func photo(parent: Node, x: float, y: float, w: float, h: float, source: String, voile_kind: String = "normal",
+		saturation: float = 0.85, cadrage_y: float = 0.5, nom: String = "RecapPhoto") -> Control:
+	var cadre := boite(parent, x, y, w, h, nom)
+	cadre.clip_contents = true
+	var fond := ColorRect.new()
+	fond.color = NUIT_PHOTO
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fond.size = cadre.size
+	cadre.add_child(fond)
+	var tex := image(source)
+	if tex != null:
+		var r := TextureRect.new()
+		r.texture = tex
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_SCALE
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var t := tex.get_size()
+		var echelle := maxf(cadre.size.x / t.x, cadre.size.y / t.y)
+		r.size = t * echelle
+		r.position = Vector2((cadre.size.x - r.size.x) * 0.5, (cadre.size.y - r.size.y) * cadrage_y)
+		var m := ShaderMaterial.new()
+		m.shader = _shader("photo", PHOTO)
+		m.set_shader_parameter("saturation", saturation)
+		r.material = m
+		cadre.add_child(r)
+	var arrets: Array = {
+		"normal": [[0.0, 0.55], [0.28, 0.12], [0.6, 0.18], [1.0, 0.86]],
+		"leger": [[0.0, 0.55], [0.3, 0.18], [0.7, 0.18], [1.0, 0.55]],
+		"mi": [[0.0, 0.5], [0.45, 0.3], [1.0, 0.55]],
+	}.get(voile_kind, [[0.0, 0.55], [1.0, 0.86]])
+	_degrade(cadre, arrets, true)
+	if voile_kind == "normal": _degrade(cadre, [[0.0, 0.5], [0.55, 0.0], [1.0, 0.0]], false)
+	elif voile_kind == "mi": _degrade(cadre, [[0.0, 0.8], [0.3, 0.35], [1.0, 0.2]], false)
+	return cadre
+
+func _degrade(cadre: Control, arrets: Array, vertical: bool) -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([])
+	g.colors = PackedColorArray([])
+	for a: Array in arrets: g.add_point(float(a[0]), Color(NUIT_PHOTO, float(a[1])))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.width = 4 if vertical else 256
+	tex.height = 256 if vertical else 4
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(0, 1) if vertical else Vector2(1, 0)
+	var r := TextureRect.new()
+	r.texture = tex
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.size = cadre.size
+	cadre.add_child(r)
+
+# --- Zones cliquables ---
+
+## Zone cliquable transparente (le contenu se pose dedans, en coordonnées locales) ; survol : léger éclaircissement.
+func zone(parent: Node, x: float, y: float, w: float, h: float, action: Callable, nom: String, rayon: float = 12.0,
+		survol: Color = Color(0.949, 0.925, 0.863, 0.07)) -> Button:
+	var b := Button.new()
+	b.name = nom
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	for etat in ["hover", "pressed", "hover_pressed"]:
+		var st := StyleBoxFlat.new()
+		st.bg_color = survol
+		st.set_corner_radius_all(px(rayon) if rayon < 900 else 9999)
+		b.add_theme_stylebox_override(etat, st)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.position = Vector2(pf(x), pf(y))
+	b.size = Vector2(pf(w), pf(h))
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b
+
+# --- Formats ---
+
+
+## Montant court : « 612 k€ », « 4,82 M€ », « 850 € » ; `signe` : « +310 k€ ».
+static func euros(valeur: Variant, signe: bool = false) -> String:
+	var v := float(valeur) if valeur is float or valeur is int else 0.0
+	var a := absf(v)
+	var corps := ""
+	if a >= 1000000.0: corps = virgule(a / 1000000.0, 2) + " M€"
+	elif a >= 1000.0: corps = str(int(round(a / 1000.0))) + " k€"
+	else: corps = str(int(round(a))) + " €"
+	if v < 0.0: return "−" + corps
+	return ("+" if signe and v > 0.0 else "") + corps
+
+## Nombre avec espaces des milliers (« 3 850 »).
+static func milliers(valeur: Variant) -> String:
+	var chiffres := str(absi(int(valeur)))
+	var sortie := ""
+	for i in chiffres.length():
+		if i > 0 and (chiffres.length() - i) % 3 == 0: sortie += " "
+		sortie += chiffres[i]
+	return ("−" if int(valeur) < 0 else "") + sortie
+
+static func signe(valeur: int) -> String:
+	return ("+" if valeur > 0 else ("−" if valeur < 0 else "")) + str(absi(valeur))
+
+static func rang(r: Variant) -> String:
+	var n := int(r)
+	return "1er" if n == 1 else str(n) + "e"
+
+## Nom de famille (dernier mot en capitales, sinon le dernier mot) et prénom.
+## Mot écrit surtout en capitales (« PENDLETON », « McKEOWN ») : le nom de famille.
+static func _capitales(mot: String) -> bool:
+	var hautes := 0
+	var basses := 0
+	for c in mot:
+		if c != c.to_lower(): hautes += 1
+		elif c != c.to_upper(): basses += 1
+	return hautes >= 2 and hautes > basses
+
+static func nom_famille(nom: String) -> String:
+	var mots := nom.strip_edges().split(" ", false)
+	if mots.is_empty(): return nom
+	var capitales: Array = []
+	for m in mots:
+		if _capitales(m): capitales.append(m)
+	return " ".join(capitales) if not capitales.is_empty() else str(mots[-1]).to_upper()
+
+static func prenom(nom: String) -> String:
+	var mots := nom.strip_edges().split(" ", false)
+	var restes: Array = []
+	for m in mots:
+		if not _capitales(m): restes.append(m)
+	if restes.size() == mots.size() and mots.size() > 1: restes = Array(mots).slice(0, mots.size() - 1)
+	return " ".join(restes)

@@ -175,6 +175,8 @@ domains.conseilJeu=require('./conseil-jeu.cjs');
 domains.testsPhysiques=require('./tests-physiques.cjs');
 // Rôle choisi par le club (p.roleId) et Niveau du match au rôle (niveauMatch) : native/engine/role-joueur.cjs.
 domains.roleJoueur=require('./role-joueur.cjs');
+// Blessures survenues pendant la saison du club (compteur persisté, récap de fin de saison) : native/engine/blessures-saison.cjs.
+domains.blessuresSaison=require('./blessures-saison.cjs');
 const allFiles=Object.freeze([...new Set([...files,...domains.managerPlanning.files,...domains.clubSheet.files,...domains.pressPromises.files,...domains.clubMail.files,...domains.multiplex.files,...domains.avantMatch.files,...domains.doublons.files,...domains.matchIncidents.files,...domains.weekProgram.files])]);
 const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.roleJoueur.commands]);
 if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives de domaine en double.');

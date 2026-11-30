@@ -199,6 +199,8 @@ module.exports=function worldModel(base,publishedVenue,clubHistory){
    if(m.meta.leagueId==='champ'&&!m.next&&!confirmedResult){const upcoming=m.calendar.find(x=>!x.played&&x.week>S.round);if(upcoming)m.meta.champPreparation={nextWeek:upcoming.week,nextDate:upcoming.date,weeksUntil:upcoming.week-S.round};}
   }
   m.archives={limit:15,seasons:S.worldMode.yearbook.map(y=>({...copy(y),champions:Object.entries(y.champions).map(([leagueId,clubId])=>({leagueId,clubId}))}))};m.finance.notice='La saison couvre '+W.sizing(S).rounds+' semaines de gestion.';
+  // Récap de la saison passée (season-recap.cjs) : à l'arrêt de fin de saison seulement, calculé depuis S sans rien y écrire.
+  m.seasonRecap=S.phase==='ended'&&!S.live&&typeof nativeSeasonRecap!=='undefined'?nativeSeasonRecap.project(m,id=>{let c;try{c=clubSummary(id);}catch(e){const x=S.clubs[id]||{};c={id,name:x.name,abbr:x.abbr,color:x.color,presentation:null};}return {id:c.id,name:c.name,abbr:c.abbr,color:c.color,presentation:c.presentation};}):null;
   if(m.live)m.live.teams=m.live.pair.map(clubSummary);
   return m;
  };

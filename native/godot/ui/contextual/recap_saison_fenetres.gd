@@ -1,0 +1,159 @@
+extends RefCounted
+## Récap de saison : petites fenêtres visuelles (portraits, écussons, chiffres, couleurs ; jamais un bloc de texte)
+## ouvertes par un clic sur un écusson, un portrait, une ligne, un chiffre ou une note-lettre. `v` : la vue du récap.
+
+const Charte = preload("res://ui/charte.gd")
+const Outils = preload("res://ui/contextual/recap_saison_outils.gd")
+const LIBELLES := {"res":"Résultats", "jou":"Joueurs", "rel":"Relève", "fin":"Finances", "sup":"Supporters", "con":"Conseil"}
+const BAREME := ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D"]
+
+## Tuile chiffre (fond de carte, valeur colorée, légende).
+static func tuile(o: Outils, parent: Control, x: float, y: float, w: float, h: float, valeur: String, legende: String, couleur: Color, taille: float = 70.0) -> void:
+	o.aplat(parent, x, y, w, h, Charte.PANNEAU_2, 12, true)
+	o.texte(parent, valeur, Outils.ANTON, taille, couleur, x + 16, y + h * 0.5 - o.hauteur(Outils.ANTON, taille) * 0.62, w - 32, HORIZONTAL_ALIGNMENT_CENTER)
+	o.texte(parent, legende.to_upper(), Outils.BARLOW_GRAS, 21, Charte.GRIS_VERT, x + 12, y + h - 44, w - 24, HORIZONTAL_ALIGNMENT_CENTER, 1)
+
+## Rangée de tuiles [[valeur, légende, couleur], …] centrée dans une fenêtre de largeur w.
+static func tuiles(o: Outils, parent: Control, y: float, w: float, liste: Array, h: float = 180.0) -> void:
+	if liste.is_empty(): return
+	var n := liste.size()
+	var tw := minf(250.0, (w - 80.0 - (n - 1) * 20.0) / n)
+	var x := (w - (n * tw + (n - 1) * 20.0)) * 0.5
+	for t: Array in liste:
+		tuile(o, parent, x, y, tw, h, str(t[0]), str(t[1]), t[2], 64.0 if tw >= 200.0 else 52.0)
+		x += tw + 20.0
+
+static func chiffres(v: Control, nom: String, titre: String, liste: Array) -> void:
+	var w := clampf(160.0 + liste.size() * 270.0, 700.0, 1700.0)
+	var construire := func(c: Control) -> void:
+		var o: Outils = v.o
+		o.texte(c, titre, Outils.ANTON, 46, Charte.CREME, 50, 40, w - 140)
+		tuiles(o, c, 150, w, liste)
+	v.ouvrir_fenetre(nom, w, 380, construire)
+
+## Club : écusson en grand, sa ligne du classement en tuiles, ses matchs contre nous.
+static func club(v: Control, club_data: Dictionary) -> void:
+	if club_data.is_empty(): return
+	var o: Outils = v.o
+	var ligne: Dictionary = {}
+	for r: Variant in v.recap.get("standings", []):
+		if r is Dictionary and r.get("club") is Dictionary and str(r.club.get("id", "")) == str(club_data.get("id", "")): ligne = r
+	var matchs: Array = []
+	for r: Variant in v.recap.get("rounds", []):
+		if r is Dictionary and r.get("opponent") is Dictionary and str(r.opponent.get("id", "")) == str(club_data.get("id", "")): matchs.append(r)
+	for r: Variant in v.recap.get("knockouts", []):
+		if r is Dictionary and r.get("opponent") is Dictionary and str(r.opponent.get("id", "")) == str(club_data.get("id", "")): matchs.append(r)
+	var h := 300.0 + (210.0 if not ligne.is_empty() else 0.0) + (140.0 if not matchs.is_empty() else 0.0)
+	var construire := func(c: Control) -> void:
+		o.ecusson(c, 50, 50, 170, club_data)
+		o.texte(c, str(club_data.get("name", "")), Outils.ANTON, 60, Charte.CREME, 250, 80, 760)
+		if not ligne.is_empty():
+			o.texte(c, Outils.rang(ligne.get("rank", 0)) + " · " + str(ligne.get("points", 0)) + " pts", Outils.BARLOW, 32, Charte.GRIS_VERT, 252, 170, 760)
+		var y := 260.0
+		if not ligne.is_empty():
+			tuiles(o, c, y, 1100, [[Outils.rang(ligne.get("rank", 0)), "Rang", Charte.CREME],
+				["%d-%d-%d" % [int(ligne.get("won", 0)), int(ligne.get("drawn", 0)), int(ligne.get("lost", 0))], "V-N-D", Charte.CREME],
+				[Outils.signe(int(ligne.get("diff", 0))), "Diff.", Charte.GAIN if int(ligne.get("diff", 0)) >= 0 else Charte.PERTE],
+				[str(ligne.get("bonus", 0)), "Bonus", Charte.CONFIANCE], [str(ligne.get("points", 0)), "Points", Charte.CREME]])
+			y += 210.0
+		var x := 60.0
+		for m: Dictionary in matchs.slice(0, 6):
+			_mini_match(o, c, x, y, m)
+			x += 166.0
+	v.ouvrir_fenetre("Club", 1100, h, construire)
+
+static func _mini_match(o: Outils, c: Control, x: float, y: float, m: Dictionary) -> void:
+	var score: Array = m.get("score", [0, 0])
+	var res := str(m.get("result", "V" if bool(m.get("won", false)) else "D"))
+	var teinte := Charte.GAIN if res == "V" else (Charte.GRIS_VERT if res == "N" else Charte.PERTE)
+	o.aplat(c, x, y, 150, 120, Charte.PANNEAU_2, 12, true)
+	var titre := ("J%d" % int(m.round)) if m.has("round") else str(m.get("label", ""))
+	o.texte(c, titre, Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, x + 8, y + 10, 134, HORIZONTAL_ALIGNMENT_CENTER)
+	o.texte(c, "%d-%d" % [int(score[0]), int(score[1])], Outils.ANTON, 40, teinte, x + 8, y + 40, 134, HORIZONTAL_ALIGNMENT_CENTER)
+	o.icone(c, "maison" if bool(m.get("home", false)) else "bus", x + 63, y + 92, 24, Charte.GRIS_VERT)
+
+## Joueur : portrait, poste, âge, et ses chiffres de la saison connus.
+static func joueur(v: Control, j: Dictionary) -> void:
+	if j.is_empty(): return
+	var o: Outils = v.o
+	var liste: Array = []
+	if j.has("matchs"): liste.append([str(j.matchs), "Matchs", Charte.CREME])
+	if j.has("moyenne") or j.has("noteMatch"):
+		var n := float(j.get("moyenne", j.get("noteMatch", 0.0)))
+		liste.append([Outils.virgule(n), "Moyenne", Charte.couleur_note(n)])
+	if j.has("essais"): liste.append([str(j.essais), "Essais", Charte.REPOS])
+	if j.has("points"): liste.append([str(j.points), "Points", Charte.ATTRIBUT_55])
+	if j.has("count"): liste.append([str(j.count), "Blessures", Charte.PERTE])
+	if j.has("weeks"): liste.append([str(j.weeks), "Semaines", Charte.PERTE])
+	if j.has("ratingStart") and j.has("rating"):
+		var d := int(j.rating) - int(j.ratingStart)
+		liste.append(["%d → %d" % [int(j.ratingStart), int(j.rating)], "Note " + Outils.signe(d), Charte.GAIN if d >= 0 else Charte.PERTE])
+	var w := clampf(160.0 + liste.size() * 250.0, 1000.0, 1700.0)
+	var construire := func(c: Control) -> void:
+		o.portrait(c, 56, 56, 190, j, Charte.CREME, 4)
+		o.texte(c, Outils.nom_famille(str(j.get("name", ""))), Outils.ANTON, 70, Charte.CREME, 290, 66, w - 380)
+		var detail: Array = []
+		var prenom := Outils.prenom(str(j.get("name", "")))
+		if not prenom.is_empty(): detail.append(prenom)
+		if not str(j.get("poste", j.get("pos", ""))).is_empty(): detail.append(str(j.get("poste", j.get("pos", ""))))
+		if j.has("age"): detail.append("%d ans" % int(j.age))
+		o.texte(c, " · ".join(detail), Outils.BARLOW, 32, Charte.GRIS_VERT, 292, 170, w - 380)
+		if j.get("club") is Dictionary:
+			o.ecusson(c, 292, 222, 34, j.club)
+			o.texte(c, str(j.club.get("name", "")), Outils.BARLOW, 28, Charte.CREME, 336, 222, w - 430)
+		tuiles(o, c, 300, w, liste)
+	v.ouvrir_fenetre("Joueur", w, 520 if not liste.is_empty() else 320, construire)
+
+## Note-lettre d'une matière : la lettre en grand, la mention, le staff, et la place sur le barème.
+static func note(v: Control, cle: String) -> void:
+	var o: Outils = v.o
+	var notes: Dictionary = v.recap.get("grades", {}) if v.recap.get("grades") is Dictionary else {}
+	var mentions: Dictionary = v.recap.get("mentions", {}) if v.recap.get("mentions") is Dictionary else {}
+	var n := str(notes.get(cle, ""))
+	if n.is_empty(): return
+	var titre := "MENTION GÉNÉRALE" if cle == "gen" else str(LIBELLES.get(cle, cle)).to_upper()
+	var construire := func(c: Control) -> void:
+		o.lettre(c, 170, 190, 220, n, true)
+		o.texte(c, titre, Outils.ANTON, 50, Charte.CREME, 330, 90, 380)
+		o.texte(c, str(mentions.get(cle, "")).to_upper(), Outils.ANTON, 50, Outils.couleur_lettre(n), 330, 160, 380)
+		if cle != "gen": v.carte_signature(c, 760, 100, 420, 150, cle)
+		var y := 400.0
+		if cle == "gen":
+			var x := 120.0
+			for m: String in ["res", "jou", "rel", "fin", "sup", "con"]:
+				if not notes.has(m): continue
+				o.lettre(c, x + 40, y + 20, 74, str(notes[m]))
+				o.texte(c, str(LIBELLES[m]).to_upper(), Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, x - 30, y + 66, 140, HORIZONTAL_ALIGNMENT_CENTER)
+				x += 175.0
+		else:
+			var x := 95.0
+			for b: String in BAREME:
+				var actif := b == n
+				var d := 92.0 if actif else 66.0
+				o.lettre(c, x + 46, y + 40, d, b, actif, Color.TRANSPARENT if actif else Charte.PANNEAU_3)
+				x += 106.0
+	v.ouvrir_fenetre("Note_" + cle, 1240, 560, construire)
+
+## Journée ou match de phase finale : écussons, score, lieu, place après la journée.
+static func match(v: Control, m: Dictionary) -> void:
+	var o: Outils = v.o
+	var score: Array = m.get("score", [0, 0])
+	var res := str(m.get("result", "V" if bool(m.get("won", false)) else "D"))
+	var teinte := Charte.GAIN if res == "V" else (Charte.GRIS_VERT if res == "N" else Charte.PERTE)
+	var titre := ("JOURNÉE %d" % int(m.round)) if m.has("round") else str(m.get("label", "")).to_upper()
+	var nous: Dictionary = v.recap.get("club", {}) if v.recap.get("club") is Dictionary else {}
+	var eux: Dictionary = m.get("opponent", {}) if m.get("opponent") is Dictionary else {}
+	var dom := bool(m.get("home", false))
+	var construire := func(c: Control) -> void:
+		o.texte(c, titre, Outils.BARLOW_GRAS, 30, Charte.GRIS_VERT, 60, 44, 900, HORIZONTAL_ALIGNMENT_CENTER, 6)
+		o.ecusson(c, 90, 140, 150, nous if dom else eux)
+		o.ecusson(c, 860, 140, 150, eux if dom else nous)
+		var gauche := int(score[0]) if dom else int(score[1])
+		var droite := int(score[1]) if dom else int(score[0])
+		o.texte(c, "%d - %d" % [gauche, droite], Outils.ANTON, 130, teinte, 270, 120, 560, HORIZONTAL_ALIGNMENT_CENTER)
+		var bas: Array = [str(eux.get("name", ""))]
+		bas.append("Neutre" if bool(m.get("neutral", false)) else ("Domicile" if dom else "Extérieur"))
+		if m.has("rank"): bas.append(Outils.rang(m.rank) + " après la journée")
+		o.texte(c, " · ".join(bas), Outils.BARLOW, 30, Charte.CREME, 60, 340, 980, HORIZONTAL_ALIGNMENT_CENTER)
+		o.pilule(c, 550 - (o.largeur(res, Outils.BARLOW, 26) + 40.0) * 0.5, 410, res, Outils.voile(teinte, 0.2), teinte, 26, "", 50, false, Outils.BARLOW)
+	v.ouvrir_fenetre("Match", 1100, 520, construire)

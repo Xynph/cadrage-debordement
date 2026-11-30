@@ -1,0 +1,380 @@
+extends SceneTree
+## Récap de la saison passée (ui/contextual/recap_saison_view.gd) : ouverture depuis « Continuer » à l'arrêt de fin de
+## saison, navigation (Suivant, Précédent, pastilles, ← → Espace), Échap qui ne fait pas sortir, petite fenêtre au clic
+## (Échap la ferme), « Nouvelle saison → » = confirmation existante de la coque, textes jamais coupés, un seul aplat
+## doré par écran, aux tailles 2560 × 1440 et 1920 × 1080, pour une saison réussie et une saison ratée.
+## Captures (lancement avec fenêtre) : CD_RECAP_CAPTURES=<dossier>.
+
+const MainNavigation = preload("res://main_navigation.gd")
+const Director = preload("res://ui/contextual/director.gd")
+const Charte = preload("res://ui/charte.gd")
+const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const TEXTE_CONFIRMATION := "Les contrats arrivés à échéance sont réglés et les mouvements de division sont appliqués. Commencer la saison suivante ?"
+var failures: Array[String] = []
+var checks := 0
+var captures := OS.get_environment("CD_RECAP_CAPTURES")
+
+class FakeBridge extends RefCounted:
+	var child_pid := 4242
+
+class FakeApp extends Control:
+	var model: Dictionary = {}
+	var waiting := false
+	var closing := false
+	var last_command := ""
+	var queued_action: Dictionary = {}
+	var connection_error := false
+	var last_error := ""
+	var bridge := FakeBridge.new()
+	var contextual_director: Node
+	var root_content: Control
+	var coach: Control
+	var route := "Bureau"
+	var timer := Timer.new()
+	var match_screen: Control
+	var confirms: Array = []
+	var commands: Array = []
+	func _live() -> Dictionary:
+		return model.live if model.get("live") is Dictionary else {}
+	func confirm(title: String, text: String, callback: Callable, _focus_cancel := false) -> void:
+		confirms.append({"title":title, "text":text, "callback":callback})
+	func _command(command: String, payload: Dictionary = {}, _target := "") -> bool:
+		commands.append({"command":command, "payload":payload})
+		return true
+	func _render(_remember := true) -> void: pass
+	func _navigate(_target: String, _remember := true, _keep := false) -> void: pass
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures.append(message)
+		printerr("RECAP FAIL: ", message)
+
+func settle(n: int = 4) -> void:
+	for i in n: await process_frame
+
+# --- Données au format du contrat (temp/recap-saison-contrat.md), chiffres de la maquette ---
+
+## Écussons officiels du championnat (art/champ/badges) : même rendu que les clubs du mode Monde.
+const BADGES := {"SCX":115, "MBR":113, "AFN":102, "HCX":111, "MDS":108, "PMT":107, "RGK":109, "KGF":106, "WTX":110, "FVT":114,
+	"GCR":105, "BTB":104, "TWA":112, "NMB":103}
+
+func club(id: int, nom: String, abbr: String, couleur: String) -> Dictionary:
+	var c := {"id":id, "name":nom, "abbr":abbr, "color":couleur}
+	if BADGES.has(abbr): c["slug"] = "champ-club-%d" % BADGES[abbr]
+	return c
+
+func joueur(id: String, nom: String, pos: String, age: int, extra: Dictionary = {}) -> Dictionary:
+	var j := {"id":id, "name":nom, "pos":pos, "age":age}
+	j.merge(extra)
+	return j
+
+func reussie() -> Dictionary:
+	var noms := [["Severn Crown XV", "SCX", "#2f4d7a"], ["Meadowbridge Rovers", "MBR", "#8a5a2b"], ["Alder Fen XV", "AFN", "#71322f"],
+		["Hawthorn College XV", "HCX", "#7a2f3a"], ["Midland Spires", "MDS", "#3a4f8a"], ["Penmar Tides", "PMT", "#6b3040"],
+		["Rosegate Knights", "RGK", "#4a5a7a"], ["Kingsey Forge", "KGF", "#3a6a4a"], ["Westmoor Trail XV", "WTX", "#2f6a5a"],
+		["Forge Valley Titans", "FVT", "#7a3a3a"], ["Greycliff Ravens", "GCR", "#3a5a4a"], ["Blackthorn Borough", "BTB", "#5a3a3a"],
+		["Trentwood Archers", "TWA", "#2f5a4a"], ["Northmere Blues", "NMB", "#2f4a7a"]]
+	var clubs: Array = []
+	for i in noms.size(): clubs.append(club(i + 1, noms[i][0], noms[i][1], noms[i][2]))
+	var nous: Dictionary = clubs[2]
+	var stats := [[20,1,5,293,9,91],[18,1,7,276,15,89],[17,1,8,263,12,82],[16,0,10,169,9,73],[15,3,8,104,7,73],[15,0,11,90,11,71],
+		[13,0,13,54,5,57],[11,2,13,-90,5,53],[11,0,15,-54,6,50],[10,1,15,-102,7,49],[9,4,13,-148,5,49],[10,2,14,-166,3,47],[5,0,21,-231,4,24],[4,1,21,-458,2,20]]
+	var standings: Array = []
+	for i in 14:
+		var s: Array = stats[i]
+		var zone: Variant = null
+		if i < 2: zone = {"kind":"semi", "label":"Demies"}
+		elif i < 6: zone = {"kind":"quarter", "label":"Quarts"}
+		elif i == 13: zone = {"kind":"relegation", "label":"Relégation"}
+		standings.append({"rank":i + 1, "club":clubs[i], "won":s[0], "drawn":s[1], "lost":s[2], "diff":s[3], "bonus":s[4], "points":s[5],
+			"zone":zone, "champion":i == 2, "finalist":i == 0, "mine":i == 2})
+	var resultats := "DNDVVVVDVVVVVDVDVDVVVDVDVV"
+	var rangs := [9, 11, 9, 9, 8, 5, 4, 6, 5, 5, 5, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+	var adversaires := [13, 11, 1, 6, 9, 8, 0, 12, 5, 7, 10, 3, 4, 0, 1, 9, 6, 11, 8, 13, 12, 10, 7, 5, 3, 4]
+	var rounds: Array = []
+	for i in 26:
+		var res := resultats[i]
+		var score := [24, 18] if res == "V" else ([15, 15] if res == "N" else [16, 22])
+		rounds.append({"round":i + 1, "opponent":clubs[adversaires[i]], "home":i % 2 == 0, "score":score, "result":res, "rank":rangs[i]})
+	var xv_l := [[1,"Pilier gauche","Tomas HARGREAVE",0,24,7.1],[2,"Talonneur","Dewi PRICHARD",1,23,7.2],[3,"Pilier droit","Mosese TUILAGI-ROSS",3,22,7.0],
+		[4,"2e ligne","Gareth OKONJO",0,25,7.2],[5,"2e ligne","Fraser McKEOWN",4,24,7.1],[6,"3e ligne aile","Liam ASHCROFT",1,23,7.3],
+		[7,"3e ligne aile","Callum BRENNARD",0,22,7.2],[8,"3e ligne centre","Linden NORTH",2,26,7.2],[9,"Demi de mêlée","Ruairi DONNELLY",0,24,7.3],
+		[10,"Ouvreur","Rhys PENDLETON",2,27,7.4],[11,"Ailier","Callum REDFERN",2,25,7.1],[12,"Centre","Shaun BOWKER",2,28,7.0],
+		[13,"Centre","Kofi MENSAH-LEE",1,21,7.1],[14,"Ailier","Josh WETHERALL",5,20,7.2],[15,"Arrière","Elliot STRANGE",3,23,7.3]]
+	var xv_j: Array = []
+	for x: Array in xv_l:
+		var ids_club := {8:"north", 10:"pendleton", 11:"redfern", 12:"bowker"}
+		xv_j.append(joueur(str(ids_club.get(x[0], "xv%d" % x[0])), x[2], x[1], 26, {"numero":x[0], "poste":x[1], "matchs":x[4], "noteMatch":x[5], "club":clubs[x[3]], "mine":x[3] == 2}))
+	var liste := [joueur("pendleton", "Rhys PENDLETON", "Ouvreur", 27, {"matchs":27, "moyenne":7.4, "essais":6, "points":214, "minutes":2010, "hommeDuMatch":4, "ratingStart":74, "rating":77}),
+		joueur("north", "Linden NORTH", "3e ligne centre", 29, {"matchs":26, "moyenne":7.2, "essais":5, "points":25, "minutes":1930, "hommeDuMatch":3, "ratingStart":72, "rating":72}),
+		joueur("redfern", "Callum REDFERN", "Ailier", 24, {"matchs":25, "moyenne":7.1, "essais":15, "points":75, "minutes":1850, "hommeDuMatch":3, "ratingStart":70, "rating":71}),
+		joueur("bowker", "Shaun BOWKER", "Centre", 25, {"matchs":28, "moyenne":7.0, "essais":9, "points":45, "minutes":2100, "hommeDuMatch":2, "ratingStart":68, "rating":71}),
+		joueur("fairclough", "Kyle FAIRCLOUGH", "Pilier gauche", 28, {"matchs":24, "moyenne":6.9, "essais":2, "points":10, "minutes":1500, "hommeDuMatch":1, "ratingStart":66, "rating":66}),
+		joueur("treharne", "Owen TREHARNE", "2e ligne", 20, {"matchs":18, "moyenne":6.8, "essais":1, "points":5, "minutes":1100, "hommeDuMatch":1, "ratingStart":58, "rating":66}),
+		joueur("collett", "Jamie COLLETT", "Demi de mêlée", 19, {"matchs":11, "moyenne":6.7, "essais":2, "points":10, "minutes":700, "hommeDuMatch":0, "ratingStart":54, "rating":61}),
+		joueur("gannon", "Donal GANNON", "Demi de mêlée", 33, {"matchs":19, "moyenne":6.6, "essais":3, "points":15, "minutes":1200, "hommeDuMatch":0, "ratingStart":71, "rating":68}),
+		joueur("jowett", "Brodie JOWETT", "Pilier droit", 32, {"matchs":17, "moyenne":6.5, "essais":0, "points":0, "minutes":1000, "hommeDuMatch":0, "ratingStart":70, "rating":67}),
+		joueur("morcombe", "Ilan MORCOMBE", "Ailier", 18, {"matchs":3, "moyenne":5.9, "essais":1, "points":5, "minutes":150, "hommeDuMatch":0, "ratingStart":52, "rating":55})]
+	var sp: Dictionary = (liste[0] as Dictionary).duplicate()
+	var cash := [302, 288, 251, 236, 262, 298, 341, 372, 405, 446, 497, 612]
+	var historique: Array = []
+	for i in cash.size(): historique.append({"week":i * 4 + 1, "cash":cash[i] * 1000})
+	return {"season":2026, "label":"2026-2027", "club":nous, "league":{"id":"eng2", "name":"Division d’accession anglaise", "rounds":26},
+		"verdict":{"code":"champion", "word":"CHAMPION", "regularRank":3},
+		"highlight":{"label":"Finale", "opponent":clubs[0], "home":false, "neutral":true, "score":[24, 22], "won":true, "venue":"Crownfield Park"},
+		"record":{"played":26, "won":17, "drawn":1, "lost":8, "pf":718, "pa":455, "diff":263, "points":82, "bonus":12, "tries":84,
+			"home":{"won":11, "drawn":0, "lost":2}, "away":{"won":6, "drawn":1, "lost":6}},
+		"rounds":rounds, "rankBest":{"rank":2, "from":13, "to":15}, "rankWorst":{"rank":11, "round":2}, "winStreak":{"n":5, "from":9, "to":13},
+		"knockouts":[{"phase":"quarter", "label":"Quart de finale", "opponent":clubs[5], "home":true, "neutral":false, "score":[31, 19], "won":true},
+			{"phase":"semi", "label":"Demi-finale", "opponent":clubs[1], "home":false, "neutral":false, "score":[23, 20], "won":true},
+			{"phase":"final", "label":"Finale", "opponent":clubs[0], "home":false, "neutral":true, "score":[24, 22], "won":true}],
+		"standings":standings, "xv":{"players":xv_j, "mine":4},
+		"players":{"seasonPlayer":sp, "list":liste, "totals":{"points":718, "tries":84}},
+		"youth":{"launched":[liste[5], liste[6], liste[9]], "progressions":[liste[5], liste[6], liste[0], liste[3], liste[9], liste[7], liste[8]]},
+		"injuries":{"count":14, "weeks":61, "longest":joueur("jowett", "Brodie JOWETT", "Pilier droit", 32, {"weeks":6}),
+			"mostHit":[joueur("jowett", "Brodie JOWETT", "Pilier droit", 32, {"count":3, "weeks":9}), joueur("gannon", "Donal GANNON", "Demi de mêlée", 33, {"count":2, "weeks":5})]},
+		"finances":{"cashStart":302000, "cashEnd":612000, "result":310000, "revenue":4820000, "charges":4510000, "wages":2050000,
+			"cashHistory":historique, "cashTarget":700000, "targetMet":false, "attendance":{"average":3850, "capacity":4200, "fill":0.92, "homeMatches":14}},
+		"board":{"objectives":[{"type":"rank", "label":"Rang", "target":6, "achieved":3, "status":"met"}, {"type":"wins", "label":"Victoires", "target":15, "achieved":17, "status":"met"},
+			{"type":"points", "label":"Points", "target":70, "achieved":82, "status":"met"}, {"type":"cash", "label":"Trésorerie", "target":700000, "achieved":612000, "status":"missed"}],
+			"met":3, "total":4, "trustStart":68, "trustEnd":84},
+		"fans":{"mood":81, "moraleStart":74, "moraleEnd":86},
+		"contracts":[liste[7], liste[8], liste[4]], "trophies":["Champion de Division d’accession anglaise"],
+		"grades":{"res":"A", "jou":"A", "rel":"B+", "fin":"B", "sup":"A", "con":"B+", "gen":"A-"},
+		"mentions":{"res":"Excellent", "jou":"Excellent", "rel":"Bien", "fin":"Assez bien", "sup":"Excellent", "con":"Bien", "gen":"Très bien"},
+		"quotes":{"res":"De la 11e place au titre.", "jou":"Quatre des nôtres dans le XV.", "rel":"Trop de blessures, belle relève.",
+			"fin":"Bénéfice net, objectif manqué.", "sup":"Le stade a vibré.", "con":"Trois objectifs sur quatre, c’est bien.", "gen":"Une saison historique."}}
+
+## Saison ratée : relégué, sans phases finales, sans joueur de la saison, sans XV de la saison, nom de club long.
+func ratee() -> Dictionary:
+	var r := reussie()
+	var long := club(3, "Kingsey Forge Athletic Rugby Football Club XV", "KFA", "#1f5e8c")
+	r.club = long
+	r.verdict = {"code":"relegated", "word":"RELÉGUÉ", "regularRank":13}
+	r.highlight = {"label":"Plus large victoire", "opponent":r.standings[13].club, "home":true, "neutral":false, "score":[41, 10], "won":true, "venue":""}
+	r.record = {"played":26, "won":6, "drawn":1, "lost":19, "pf":402, "pa":688, "diff":-286, "points":31, "bonus":5, "tries":44,
+		"home":{"won":5, "drawn":1, "lost":7}, "away":{"won":1, "drawn":0, "lost":12}}
+	var rangs := [7, 9, 10, 11, 12, 12, 13, 13, 12, 13, 13, 14, 14, 13, 13, 13, 12, 13, 13, 13, 14, 13, 13, 13, 13, 13]
+	for i in 26:
+		r.rounds[i].rank = rangs[i]
+		r.rounds[i].result = "V" if i in [0, 3, 8, 16, 19, 24] else ("N" if i == 11 else "D")
+		r.rounds[i].score = [24, 18] if r.rounds[i].result == "V" else ([12, 12] if r.rounds[i].result == "N" else [13, 30])
+	r.rankBest = {"rank":7, "from":1, "to":1}
+	r.rankWorst = {"rank":14, "round":12}
+	r.winStreak = null
+	r.knockouts = []
+	for s: Dictionary in r.standings:
+		s.champion = false
+		s.finalist = false
+		s.mine = false
+	var mien: Dictionary = r.standings[2]
+	r.standings.remove_at(2)
+	mien.club = long
+	mien.mine = true
+	mien.won = 6; mien.drawn = 1; mien.lost = 19; mien.diff = -286; mien.bonus = 5; mien.points = 31
+	r.standings.insert(12, mien)
+	for i in r.standings.size():
+		r.standings[i].rank = i + 1
+		r.standings[i].zone = {"kind":"relegation", "label":"Relégation"} if i >= 12 else ({"kind":"quarter", "label":"Quarts"} if i < 6 else null)
+	r.xv = null
+	r.players.seasonPlayer = null
+	r.trophies = []
+	r.youth = {"launched":[r.players.list[9]], "progressions":[r.players.list[9], r.players.list[7], r.players.list[8]]}
+	r.injuries = {"count":22, "weeks":97, "longest":joueur("north", "Linden NORTH", "Troisième ligne centre", 29, {"weeks":14}), "mostHit":[]}
+	r.finances = {"cashStart":450000, "cashEnd":-120000, "result":-570000, "revenue":2100000, "charges":2670000, "wages":1650000,
+		"cashHistory":[{"week":1, "cash":450000}, {"week":10, "cash":220000}, {"week":20, "cash":40000}, {"week":30, "cash":-120000}],
+		"cashTarget":0, "targetMet":false, "attendance":{"average":1640, "capacity":4200, "fill":0.39, "homeMatches":13}}
+	r.board = {"objectives":[{"type":"rank", "label":"Rang", "target":10, "achieved":13, "status":"missed"}, {"type":"cash", "label":"Trésorerie", "target":0, "achieved":-120000, "status":"missed"}],
+		"met":0, "total":2, "trustStart":61, "trustEnd":38}
+	r.fans = {"mood":34, "moraleStart":66, "moraleEnd":41}
+	r.grades = {"res":"D", "jou":"C", "rel":"B", "fin":"C", "sup":"C-", "con":"D", "gen":"C-"}
+	r.mentions = {"res":"Insuffisant", "jou":"Moyen", "rel":"Assez bien", "fin":"Moyen", "sup":"Fragile", "con":"Insuffisant", "gen":"Fragile"}
+	r.quotes = {"res":"Une saison à oublier.", "jou":"Personne dans le XV.", "rel":"Un jeune a percé.", "fin":"Les comptes plongent.", "sup":"Le stade s’est vidé.", "con":"La confiance est rompue.", "gen":"Tout est à reconstruire."}
+	return r
+
+func modele(recap: Variant) -> Dictionary:
+	return {"meta":{"hasCareer":true, "phase":"ended", "season":2026, "canAdvanceSeason":true}, "live":null,
+		"club":{"id":3, "name":"Alder Fen XV", "color":"#71322f"}, "seasonRecap":recap,
+		"staff":{"teams":[{"id":3, "members":[{"id":"st-medecin", "name":"Dr Marlowe", "role":"medical", "roleLabel":"Médecin"},
+			{"id":"st-recruteur", "name":"Ewan Castell", "role":"recruiter", "roleLabel":"Recruteur"}]}]}}
+
+# --- Contrôles de mise en page ---
+
+func labels(n: Node) -> Array:
+	return n.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree())
+
+func textes_coupes(vue: Control, toile: Rect2) -> Array:
+	var fautes: Array = []
+	for l: Label in labels(vue):
+		if l.text.strip_edges().is_empty(): continue
+		var f := l.get_theme_font("font")
+		var t := l.get_theme_font_size("font_size")
+		var r := l.get_global_rect()
+		if l.autowrap_mode == TextServer.AUTOWRAP_OFF and f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > r.size.x + 1.5: fautes.append("trop large : " + l.text)
+		elif l.autowrap_mode != TextServer.AUTOWRAP_OFF and l.get_line_count() > l.get_visible_line_count(): fautes.append("lignes cachées : " + l.text)
+		if not toile.grow(1.5).encloses(r): fautes.append("hors écran : " + l.text + " " + str(r))
+	return fautes
+
+func aplats_dores(vue: Control) -> int:
+	var n := 0
+	for c: Control in vue.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree(): continue
+		var st: StyleBox = null
+		if c is Button: st = c.get_theme_stylebox("normal")
+		elif c is Panel or c is PanelContainer: st = c.get_theme_stylebox("panel")
+		if st is StyleBoxFlat and (st as StyleBoxFlat).draw_center and (st as StyleBoxFlat).bg_color.is_equal_approx(Charte.DORE): n += 1
+	return n
+
+func taille(app: FakeApp, res: Vector2i) -> void:
+	root.content_scale_size = res
+	root.size = res
+	DisplayServer.window_set_size(res)
+	app.size = Vector2(res)
+	await settle(6)
+
+func capturer(nom: String) -> void:
+	if captures.is_empty() or DisplayServer.get_name() == "headless": return
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(captures.path_join(nom + ".png"))
+
+func touche(code: Key) -> void:
+	for appui in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = appui
+		Input.parse_input_event(e)
+		await process_frame
+	await settle(2)
+
+func cliquer(b: BaseButton) -> void:
+	b.pressed.emit()
+	await settle(2)
+
+# --- Déroulé ---
+
+func run() -> void:
+	if not captures.is_empty(): DirAccess.make_dir_recursive_absolute(captures)
+	var app := FakeApp.new()
+	app.name = "FakeApp"
+	app.root_content = Control.new()
+	app.coach = Control.new()
+	app.add_child(app.root_content)
+	app.add_child(app.coach)
+	app.add_child(app.timer)
+	root.add_child(app)
+	var director: Node = Director.new()
+	director.setup(app)
+	app.contextual_director = director
+	root.add_child(director)
+	for variante: String in ["reussie", "ratee"]:
+		await parcours(app, director, variante)
+	# Vieux moteur sans récap : la confirmation s'ouvre directement, comme avant.
+	app.model = modele(null)
+	app.confirms.clear()
+	MainNavigation.primary_action(app)
+	await settle()
+	check(not director.recap_ouvert() and app.confirms.size() == 1 and app.confirms[0].text == TEXTE_CONFIRMATION, "sans seasonRecap : confirmation directe")
+	app.free()
+	director.free()
+	print("RECAP_SAISON_CHECKS ", JSON.stringify({"checks":checks, "failures":failures}))
+	quit(0 if failures.is_empty() else 1)
+
+func parcours(app: FakeApp, director: Node, variante: String) -> void:
+	var recap := reussie() if variante == "reussie" else ratee()
+	app.model = modele(recap)
+	app.confirms.clear()
+	app.commands.clear()
+	await taille(app, Vector2i(2560, 1440))
+	# 1. « Continuer » à l'arrêt de fin de saison ouvre le récap (et pas la confirmation).
+	MainNavigation.primary_action(app)
+	await settle()
+	check(director.recap_ouvert(), variante + " : Continuer ouvre le récap")
+	check(app.confirms.is_empty(), variante + " : pas de confirmation avant le récap")
+	check(director.active_meeting(), variante + " : la coque est bloquée (navigation, raccourcis)")
+	check(not app.root_content.visible, variante + " : la coque est cachée")
+	var vue: Control = director.view
+	check(vue != null and vue.name == "ContextualRecapSaison", variante + " : vue du récap")
+	if vue == null: return
+	var nb := 7 if variante == "reussie" else 6
+	check(vue.etapes.size() == nb, variante + " : %d écrans (XV sauté sans XV de la saison)" % nb)
+	check(vue.find_child("RecapPrecedent", true, false).disabled, variante + " : Précédent grisé au 1er écran")
+	var verdict: Label = vue.find_child("RecapVerdict", true, false)
+	check(verdict != null and verdict.text == recap.verdict.word, variante + " : verdict lu dans le moteur")
+	# 2. Les écrans, aux deux tailles : textes entiers, un seul aplat doré, captures.
+	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		await taille(app, res)
+		for i in vue.etapes.size():
+			vue.aller(i)
+			await settle(3)
+			var toile: Control = vue.find_child("RecapToile", true, false)
+			var fautes := textes_coupes(vue, toile.get_global_rect())
+			check(fautes.is_empty(), "%s %s écran %d : aucun texte coupé %s" % [variante, res, i + 1, str(fautes.slice(0, 4))])
+			check(aplats_dores(vue) == 1, "%s %s écran %d : un seul aplat doré (%d)" % [variante, res, i + 1, aplats_dores(vue)])
+			var suivant: Button = vue.find_child("RecapSuivant", true, false)
+			check(Rect2(Vector2.ZERO, Vector2(res)).encloses(suivant.get_global_rect()), "%s %s écran %d : Suivant visible" % [variante, res, i + 1])
+			await capturer("recap-%s-%d-%s-%dx%d" % [variante, i + 1, vue.cle_page(), res.x, res.y])
+	# 3. Navigation : Suivant, pastilles, touches.
+	vue.aller(0)
+	await settle()
+	await cliquer(vue.find_child("RecapSuivant", true, false))
+	check(vue.page == 1, variante + " : Suivant avance")
+	await touche(KEY_RIGHT)
+	check(vue.page == 2, variante + " : → avance")
+	await touche(KEY_LEFT)
+	check(vue.page == 1, variante + " : ← recule")
+	await cliquer(vue.find_child("RecapPrecedent", true, false))
+	check(vue.page == 0, variante + " : Précédent recule")
+	await cliquer(vue.find_child("RecapPoint_4", true, false))
+	check(vue.page == 3, variante + " : pastille 4")
+	await touche(KEY_SPACE)
+	check(vue.page == 4, variante + " : Espace avance")
+	# 4. Échap ne fait pas sortir.
+	await touche(KEY_ESCAPE)
+	check(director.recap_ouvert() and vue.page == 4, variante + " : Échap ne quitte pas la scène")
+	# 5. Petite fenêtre au clic (classement, joueur), Échap la ferme, la scène reste.
+	vue.aller(1)
+	await settle()
+	await cliquer(vue.find_child("RecapClassement_1", true, false))
+	check(PetiteFenetre.ouverte(self) != null and vue.find_child("RecapFenetre_Club", true, false) != null, variante + " : clic sur une ligne = petite fenêtre du club")
+	await capturer("recap-%s-fenetre-club-1920x1080" % variante)
+	await touche(KEY_ESCAPE)
+	await settle()
+	check(PetiteFenetre.ouverte(self) == null and director.recap_ouvert() and vue.page == 1, variante + " : Échap ferme la petite fenêtre, la scène reste")
+	await touche(KEY_RIGHT)
+	var page_joueur: int = vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find("jou")
+	vue.aller(page_joueur)
+	await settle()
+	var ligne: Button = vue.find_child("RecapJoueur_redfern", true, false)
+	check(ligne != null, variante + " : ligne du joueur cliquable")
+	if ligne != null:
+		await cliquer(ligne)
+		check(vue.find_child("RecapFenetre_Joueur", true, false) != null, variante + " : clic sur un joueur = petite fenêtre")
+		await capturer("recap-%s-fenetre-joueur-1920x1080" % variante)
+		await touche(KEY_ESCAPE)
+	await cliquer(vue.find_child("RecapNote_jou", true, false))
+	check(vue.find_child("RecapFenetre_Note_jou", true, false) != null, variante + " : clic sur la note-lettre = petite fenêtre")
+	await touche(KEY_ESCAPE)
+	check(PetiteFenetre.ouverte(self) == null, variante + " : Échap referme la note")
+	# 6. « Nouvelle saison → » = la confirmation existante, puis la commande next_season confirmée.
+	vue.aller(vue.etapes.size() - 1)
+	await settle()
+	var dernier: Button = vue.find_child("RecapSuivant", true, false)
+	var libelles := labels(dernier).map(func(l: Label) -> String: return l.text)
+	check("Nouvelle saison" in libelles, variante + " : dernier bouton « Nouvelle saison »")
+	await cliquer(dernier)
+	check(app.confirms.size() == 1 and app.confirms[0].title == "Une nouvelle saison" and app.confirms[0].text == TEXTE_CONFIRMATION, variante + " : confirmation existante, textes identiques")
+	check(director.recap_ouvert(), variante + " : annuler la confirmation laisse le récap ouvert")
+	if not app.confirms.is_empty():
+		(app.confirms[0].callback as Callable).call()
+		check(app.commands.size() == 1 and app.commands[0] == {"command":"next_season", "payload":{"confirmed":true}}, variante + " : commande next_season confirmée")
+	# 7. Nouvelle saison commencée : la scène se referme et la coque revient.
+	app.model.meta.canAdvanceSeason = false
+	app.model.seasonRecap = null
+	director.sync()
+	await settle()
+	check(not director.recap_ouvert() and not director.active_meeting() and app.root_content.visible, variante + " : la nouvelle saison referme le récap")
