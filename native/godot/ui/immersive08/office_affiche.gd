@@ -220,7 +220,7 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 				_zone_simple(card, Rect2(x, y, large, ah), func(): app._navigate("Composition"), "OfficeSelectionAction", "Feuille de match complète" if valide else "Feuille de match à préparer")
 			"preparer":
 				D.rect(card, Rect2(x, y, large, ah), Color(Charte.NUIT, .55), 27)
-				_contour_clair(_principal(card, Rect2(x, y, large, ah), app.match_day_caption("Préparer le match").trim_suffix("  →"), func(): app._navigate("Préparation"), "OfficePreparationAction", _accent(app), ""))
+				_contour_clair(_principal(card, Rect2(x, y, large, ah), _libelle_preparer(app), func(): app._navigate("Préparation"), "OfficePreparationAction", _accent(app), ""))
 			"dossier":
 				D.rect(card, Rect2(x, y, large, ah), Color(Charte.NUIT, .55), 27)
 				_contour_clair(_principal(card, Rect2(x, y, large, ah), "Dossier adverse", func(): _dossier_adverse(app, adversaire), "OfficeOpponentFileAction", _accent(app), ""))
@@ -238,6 +238,10 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 		_label_reading(app, card, nom, cible, "OfficeNext%sClubName" % cle, nom_texte)
 		_rang_forme(card, app, club, cx, 282 * k)
 	_bande_forme(card, app, next, home, away, w)
+
+## « Préparer le match », ou le nom de la barre le jour de match (« PRÉPARATION », #1416) ; hôte sans barre : le libellé fixe.
+static func _libelle_preparer(app: Control) -> String:
+	return app.match_day_caption("Préparer le match").trim_suffix("  →") if app.has_method("match_day_caption") else "Préparer le match"
 
 ## Pilule sombre « 3e · 16 pts · ●●●●● » sous le nom d'un club (rang, points, cinq derniers résultats) ; clic = classement.
 static func _rang_forme(card: Control, app: Control, club: Dictionary, cx: float, y: float) -> void:
