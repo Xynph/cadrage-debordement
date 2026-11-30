@@ -77,6 +77,19 @@ static func reach_rect(rectangle: Rect2) -> Rect2:
 static func dense() -> bool:
 	return density < .75
 
+## Zone cliquable déjà placée (pixels) portée à la cible minimale (reach) autour de son centre, en petite fenêtre
+## seulement (densité < 0,75) : le dessin voisin ne bouge pas, seule la zone de clic grandit. Sans effet à 1920/2560.
+static func cible(zone: Control) -> void:
+	if zone == null or not dense(): return
+	var h := float(px(reach(zone.size.y / density)))
+	if h > zone.size.y:
+		zone.position.y -= (h - zone.size.y) / 2.0
+		zone.size.y = h
+	var w := float(px(reach(zone.size.x / density)))
+	if w > zone.size.x:
+		zone.position.x -= (w - zone.size.x) / 2.0
+		zone.size.x = w
+
 ## Toutes les commandes d'une vue métier (thème Legacy) gardent la cible minimale en petite fenêtre.
 static func reach_controls(root: Node) -> void:
 	if not dense(): return

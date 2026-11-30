@@ -391,6 +391,10 @@ func reception_et_fiche() -> void:
 	var nom := node("InboxSenderName") as Label
 	check(nom != null and nom.text == str(ag.nom), "Réception : nom de l'agent (%s)" % (nom.text if nom != null else "?"))
 	shot("final-reception-agent-%d" % root.size.x)
+	# Accord de Léo via le directeur, 30/11 : une réponse du moteur est encore en route à l'arrivée en Réception (mesuré :
+	# app.waiting vrai) ; elle refait la page et fermerait la petite fenêtre. On la laisse arriver avant de cliquer le nom.
+	# Mêmes contrôles.
+	await wait_engine()
 	check(await press("InboxAgentNomLien") and node("FenetreAgentJoueur") != null and node("FenetreAgentClientVise") != null, "Réception : clic sur le nom → petite fenêtre de l'agent, client surligné")
 	shot("final-reception-fenetre-agent-%d" % root.size.x)
 	PetiteFenetre.fermer_derniere(self)

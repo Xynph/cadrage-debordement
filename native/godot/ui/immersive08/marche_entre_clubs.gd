@@ -109,6 +109,20 @@ static func _cible(parent: Node, id: String) -> void:
 		bouton.position.y -= manque / 2.0
 		bouton.size.y = 24.0
 
+static func _milliers(valeur: int) -> String:
+	var chiffres := str(absi(valeur))
+	var sortie := ""
+	while chiffres.length() > 3:
+		sortie = " " + chiffres.right(3) + sortie
+		chiffres = chiffres.left(chiffres.length() - 3)
+	return ("-" if valeur < 0 else "") + chiffres + sortie
+
+## Nom de club tenant dans `largeur` (unités) à la taille `taille` : mots entiers retirés depuis la fin, jamais un mot coupé.
+static func nom_club_court(nom: String, largeur: float, taille: int) -> String:
+	var mots := nom.split(" ", false)
+	while mots.size() > 1 and Kit.largeur(" ".join(mots), taille) > largeur: mots.remove_at(mots.size() - 1)
+	return " ".join(mots)
+
 static func _pastille_filtre(app: Control, racine: Control, x: float, y: float, mot: String, actif: bool, id: String, action: Callable, forme: String = "") -> float:
 	var largeur := T.pastille(racine, x, y, mot, Charte.IVOIRE if actif else Charte.IVOIRE_3, forme if not forme.is_empty() else ("check" if actif else ""), id, func():
 		action.call()
@@ -160,7 +174,8 @@ static func _filtres(app: Control, racine: Control) -> void:
 		x += _pastille_filtre(app, racine, x, 154, str(age[1]), str(e.age) == str(age[0]), "InterclubFiltreAge_" + str(age[0]), func(): e.age = str(age[0])) + 8
 	x += 20
 	var fins := tous.filter(func(p: Variant): return p is Dictionary and p.get("preContract") is Dictionary and _garde(p, e, "fins")).size()
-	x += _pastille_filtre(app, racine, x, 154, "Fins de contrat %d" % fins, bool(e.fins), "InterclubPreContractFilter", func(): e.fins = not bool(e.fins), "calendar") + 8
+	# Compteur de joueurs en fin de contrat (milliers séparés : « 2 052 » ne se lit pas comme une année).
+	x += _pastille_filtre(app, racine, x, 154, "Fins de contrat · %s" % _milliers(fins), bool(e.fins), "InterclubPreContractFilter", func(): e.fins = not bool(e.fins), "calendar") + 8
 	# Période des mutations (calendrier-mutations.cjs) : ouverte (vert) ou fermée (orange) ; la date est en infobulle.
 	var periode: Dictionary = donnees(app).get("window", {}) if donnees(app).get("window") is Dictionary else {}
 	if not periode.is_empty():
@@ -278,7 +293,12 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, rang: int, lar
 	# Club : écusson et nom cliquable (fiche du club), coupé à la largeur de la colonne.
 	T.ecusson(app, ligne, Rect2(500, 12, 36, 36), p.get("clubId"), str(p.get("club", "")))
 	var club_id: Variant = p.get("clubId")
-	var lien_club := Kit.lien(ligne, Rect2(546, 10, 300, 40), str(p.get("club", "")), func(): T.ouvrir_club(app, club_id), "InterclubClub_" + cle, 19)
+	# Nom trop long pour la colonne (petite fenêtre) : mots entiers retirés depuis la fin, nom complet en infobulle.
+	var nom_club := str(p.get("club", ""))
+	var court := nom_club_court(nom_club, 300.0 - 14.0, 19)
+	var lien_club := Kit.lien(ligne, Rect2(546, 10, 300, 40), court, func(): T.ouvrir_club(app, club_id), "InterclubClub_" + cle, 19)
+	if court != nom_club: lien_club.tooltip_text = nom_club
+	lien_club.accessibility_name = nom_club
 	lien_club.clip_text = true
 	lien_club.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	lien_club.add_theme_color_override("font_color", Charte.IVOIRE)

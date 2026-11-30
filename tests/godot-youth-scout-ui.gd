@@ -413,6 +413,14 @@ func counter_on_page() -> void:
 	var Pages=load("res://ui/immersive08/recruitment_pages.gd")
 	var candidates: Array=app.model.get("clubLife",{}).get("regenScouting",{}).get("candidates",[]).filter(func(c):return c.has("name") and c.get("available",false))
 	var seen_counter := false
+	# Accord de Léo via le directeur, 30/11 : scénario seul adapté (même contrôle, même seuil). Une piste qui demande le
+	# plancher (1 000 €) accepte d'emblée la case la plus basse ; on prend d'abord les pistes dont la demande dépasse le
+	# plancher (salaire demandé lu sur le marché), et la base proposée (case la plus basse) reste sous leur demande.
+	var demande_de := func(c: Dictionary) -> int:
+		for m: Variant in app.model.get("market",[]):
+			if m is Dictionary and str(m.get("id",""))==str(c.id): return int(num(m.get("salary",0),0))
+		return 0
+	candidates.sort_custom(func(a: Dictionary,b: Dictionary): return int(demande_de.call(a))>int(demande_de.call(b)))
 	for person: Dictionary in candidates.slice(0,10):
 		app.management_ui.erase("recrutement_page");app.management_ui.erase("recherche_ciblee");app._clear_dialogs();app._navigate("Recrutement");await settle()
 		# Accord de Léo via le directeur, 30/11 (D7) : la relève est la source « Relève » du tableau, toutes origines.

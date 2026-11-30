@@ -119,6 +119,7 @@ static func visage(a: Dictionary, cote: float, id: String = "") -> Control:
 ## Nom de l'agent cliquable (petite fenêtre de l'agent).
 static func lien_nom(app: Control, page: Control, parent: Control, zone: Rect2, a: Dictionary, taille: int, id: String, couleur: Color = Charte.IVOIRE, joueur_id: String = "", ligne: Array = []) -> Button:
 	var b := Link.styled_button(parent, zone, str(a.get("nom", "Agent")), taille, couleur, id)
+	if not (parent is Container): C.cible(b)
 	b.tooltip_text = str(a.get("agence", ""))
 	b.accessibility_name = "Agent " + str(a.get("nom", ""))
 	var ag := str(a.get("id", ""))
