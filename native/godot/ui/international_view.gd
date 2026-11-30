@@ -320,6 +320,7 @@ static func build(app: Control) -> Control:
 		tabs.add_child(Sheet.build(app, international, fixture, available))
 	tabs.current_tab = maxi(0, sections.find(app.management_ui.get("international_section", "")))
 	tabs.tab_changed.connect(func(index: int):
+		Visuel._fermer_fenetre(app)
 		app.management_ui.international_section = sections[index])
 	# En-tête : onglets en pastilles (le TabContainer garde son nom et son ordre, sa barre est cachée).
 	var pastilles := SelVue.pastilles_onglets(tabs, sections, titres)
