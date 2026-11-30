@@ -9,6 +9,7 @@ const MainNavigation = preload("res://main_navigation.gd")
 const Director = preload("res://ui/contextual/director.gd")
 const Charte = preload("res://ui/charte.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const Outils = preload("res://ui/contextual/recap_saison_outils.gd")
 const TEXTE_CONFIRMATION := "Les contrats arrivés à échéance sont réglés et les mouvements de division sont appliqués. Commencer la saison suivante ?"
 var failures: Array[String] = []
 var checks := 0
@@ -219,6 +220,21 @@ func textes_coupes(vue: Control, toile: Rect2) -> Array:
 		if not toile.grow(1.5).encloses(r): fautes.append("hors écran : " + l.text + " " + str(r))
 	return fautes
 
+## Libellés visibles contenant un entier écrit avec « .0 » (« 40.0 », « 84.0 ») ; les décimales voulues s'écrivent avec une virgule.
+func entiers_decimaux(vue: Control) -> Array:
+	var re := RegEx.create_from_string(r"\d\.0(?!\d)")
+	var fautes: Array = []
+	for l: Label in labels(vue):
+		if re.search(l.text) != null: fautes.append(l.text)
+	return fautes
+
+func pluriels_faux(vue: Control) -> Array:
+	var re := RegEx.create_from_string(r"(^|[^0-9,.])1 (matchs|semaines|blessures|essais|points|joueurs|jeunes|victoires|défaites|nuls)")
+	var fautes: Array = []
+	for l: Label in labels(vue):
+		if re.search(l.text) != null: fautes.append(l.text)
+	return fautes
+
 func aplats_dores(vue: Control) -> int:
 	var n := 0
 	for c: Control in vue.find_children("*", "Control", true, false):
@@ -273,6 +289,11 @@ func run() -> void:
 	root.add_child(director)
 	for variante: String in ["reussie", "ratee"]:
 		await parcours(app, director, variante)
+	# Accords et entiers : « 1 match », « 2 matchs », légendes au singulier, flottants entiers redevenus entiers.
+	check(Outils.accord(1, "match") == "1 match" and Outils.accord(0, "match") == "0 match" and Outils.accord(14.0, "match") == "14 matchs", "accord : 1 match, 14 matchs")
+	check(Outils.legende(1, "BLESSURES") == "BLESSURE" and Outils.legende("1", "Hommes du match") == "Homme du match" and Outils.legende(3, "ESSAIS") == "ESSAIS", "légende au singulier pour 1")
+	var norm: Variant = Outils.entiers({"a":24.0, "b":[7.0, 7.5], "c":{"d":-3.0}, "e":"x"})
+	check(typeof(norm.a) == TYPE_INT and typeof(norm.b[0]) == TYPE_INT and typeof(norm.b[1]) == TYPE_FLOAT and typeof(norm.c.d) == TYPE_INT, "entiers : 24.0 redevient 24, 7.5 reste décimal")
 	# Vieux moteur sans récap : la confirmation s'ouvre directement, comme avant.
 	app.model = modele(null)
 	app.confirms.clear()
@@ -286,7 +307,8 @@ func run() -> void:
 
 func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	var recap := reussie() if variante == "reussie" else ratee()
-	app.model = modele(recap)
+	# Le vrai jeu transmet le model par JSON : tous les nombres y arrivent en flottants (24 devient 24.0).
+	app.model = modele(JSON.parse_string(JSON.stringify(recap)))
 	app.confirms.clear()
 	app.commands.clear()
 	await taille(app, Vector2i(2560, 1440))
@@ -315,6 +337,10 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 			var fautes := textes_coupes(vue, toile.get_global_rect())
 			check(fautes.is_empty(), "%s %s écran %d : aucun texte coupé %s" % [variante, res, i + 1, str(fautes.slice(0, 4))])
 			check(aplats_dores(vue) == 1, "%s %s écran %d : un seul aplat doré (%d)" % [variante, res, i + 1, aplats_dores(vue)])
+			var decimaux := entiers_decimaux(vue)
+			check(decimaux.is_empty(), "%s %s écran %d : aucun entier écrit « .0 » %s" % [variante, res, i + 1, str(decimaux.slice(0, 6))])
+			var pluriels := pluriels_faux(vue)
+			check(pluriels.is_empty(), "%s %s écran %d : « 1 » reste au singulier %s" % [variante, res, i + 1, str(pluriels.slice(0, 4))])
 			var suivant: Button = vue.find_child("RecapSuivant", true, false)
 			check(Rect2(Vector2.ZERO, Vector2(res)).encloses(suivant.get_global_rect()), "%s %s écran %d : Suivant visible" % [variante, res, i + 1])
 			await capturer("recap-%s-%d-%s-%dx%d" % [variante, i + 1, vue.cle_page(), res.x, res.y])

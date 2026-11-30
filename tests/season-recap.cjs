@@ -29,7 +29,7 @@ function bareme(r) {
   const l = r.youth.launched;
   let rel = l.length >= 3 ? 1 : l.length === 2 ? 3 : l.length === 1 ? 4 : 7;
   if (l.some(p => p.ratingStart != null && p.rating != null && p.rating < p.ratingStart)) rel++;
-  if (r.injuries.count >= 12) rel += 2; else if (r.injuries.count >= 8) rel++;
+  if (r.injuries.count >= 35) rel += 2; else if (r.injuries.count >= 28) rel++;
   const f = r.finances, fin = f.targetMet ? (f.result < 0 ? 2 : 1) : (f.result > 0 ? 4 : 7);
   const h = r.fans.mood;
   let sup = h == null ? 8 : h >= 70 ? 1 : h >= 55 ? 3 : h >= 40 ? 5 : 8;
@@ -108,7 +108,8 @@ function coherence(r, model, club, attendu) {
     assert.ok(q.trim().split(/\s+/).length <= 8, 'citation de 8 mots au plus : ' + q);
     if (r.verdict.code !== 'champion') assert.equal(/titre|champion|sacr[ée]s?\b/i.test(q), false, 'pas de titre sans titre : ' + q);
   }
-  assert.deepEqual(Object.keys(r.quotes).sort(), ['con', 'fin', 'gen', 'jou', 'rel', 'res', 'sup']);
+  if (r.verdict.code === 'champion' && r.board.total && r.board.met === 0) assert.equal(/Aucun objectif/.test(r.quotes.con), false, 'la citation du conseil tient compte du titre');
+  assert.deepEqual(Object.keys(r.quotes).sort(),['con', 'fin', 'gen', 'jou', 'rel', 'res', 'sup']);
 }
 
 function scenario(club, attendu) {

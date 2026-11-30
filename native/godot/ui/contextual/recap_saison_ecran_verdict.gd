@@ -94,7 +94,7 @@ static func _bas_verdict(v: Control, p: Control) -> void:
 	o.texte(zb, "TOUTES COMPÉT.", Outils.BARLOW_GRAS, 22, Charte.CREME, 0, 18, 260, HORIZONTAL_ALIGNMENT_CENTER, 1)
 	var wb := o.largeur("%d-%d-%d" % [t.won, t.drawn, t.lost], Outils.ANTON, 70) + 8.0
 	bilan(o, zb, 130 - wb * 0.5, 38, t.won, t.drawn, t.lost, Outils.ANTON, 70)
-	o.texte(zb, "%d matchs" % t.played, Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 0, 118, 260, HORIZONTAL_ALIGNMENT_CENTER)
+	o.texte(zb, Outils.accord(t.played, "match"), Outils.BARLOW_GRAS, 22, Charte.GRIS_VERT, 0, 118, 260, HORIZONTAL_ALIGNMENT_CENTER)
 	o.aplat(p, 888, 1140, 2, 150, Charte.FILET)
 	o.aplat(p, 1676, 1140, 2, 150, Charte.FILET)
 	var h := _d(r, "highlight")

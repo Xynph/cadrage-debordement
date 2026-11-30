@@ -22,7 +22,7 @@ static func releve(v: Control, p: Control) -> void:
 		var detail := Outils.prenom(str(j.get("name", "")))
 		detail = (detail + " · " if not detail.is_empty() else "") + _poste_age(j)
 		o.ombre_texte(o.texte(z, detail, Outils.BARLOW_GRAS, 26, Charte.CREME, 0, 384, 440, HORIZONTAL_ALIGNMENT_CENTER))
-		var mt := "%d matchs" % int(j.get("matchs", 0))
+		var mt := Outils.accord(j.get("matchs", 0), "match")
 		var wp := o.largeur(mt, Outils.DM, 22) + 32.0 + 22.0 * 1.35
 		o.pilule(z, 220 - wp * 0.5, 430, mt, Outils.sur_photo(Charte.REPOS), Charte.REPOS, 22, "calendrier", 44)
 		if j.has("ratingStart") and j.has("rating"):
@@ -97,7 +97,7 @@ static func _infirmerie(v: Control, d: Control, y: float) -> void:
 		var z := o.zone(d, x, y + 56, tw, 138, ouvrir, "RecapBlessures_%d" % i)
 		o.aplat(z, 0, 0, tw, 138, Charte.PANNEAU_2, 12, true)
 		o.texte(z, str(t[0]), Outils.ANTON, 76, t[2], 22, 8, tw - 44)
-		o.texte(z, str(t[1]), Outils.BARLOW, 22, Charte.GRIS_VERT, 22, 100, tw - 44, HORIZONTAL_ALIGNMENT_LEFT, 1)
+		o.texte(z, Outils.legende(t[0], str(t[1])), Outils.BARLOW, 22, Charte.GRIS_VERT, 22, 100, tw - 44, HORIZONTAL_ALIGNMENT_LEFT, 1)
 	var longue := _d(b, "longest")
 	if longue.is_empty() or y + 330.0 > 1236.0: return
 	var zl := o.zone(d, 44, y + 212, 1064, 104, func() -> void: Fenetres.joueur(v, longue), "RecapBlessureLongue")

@@ -53,12 +53,16 @@ static func _courbe_tresorerie(v: Control, d: Control, f: Dictionary) -> void:
 	var teinte := Charte.GAIN if float(valeurs[-1]) >= debut else Charte.PERTE
 	if mini_v < debut and mini_v < float(valeurs[-1]):
 		x -= o.pilule(d, x, 266, "Creux " + Outils.euros(mini_v), Color(Charte.PERTE, 0.18), Charte.PERTE, 22, "", 44, true) + 12.0
-	o.pilule(d, x, 266, Outils.euros(debut).replace(" k€", "") + " → " + Outils.euros(valeurs[-1]), Color(teinte, 0.16), teinte, 22, "piece", 44, true)
+	# Mêmes bornes que le grand chiffre de gauche (trésorerie de départ → de fin), pour ne jamais lire deux débuts différents.
+	var depart_saison := float(f.get("cashStart", debut))
+	var fin_saison := float(f.get("cashEnd", valeurs[-1]))
+	var teinte_pilule := Charte.GAIN if fin_saison >= depart_saison else Charte.PERTE
+	o.pilule(d, x, 266, Outils.euros(depart_saison).replace(" k€", "") + " → " + Outils.euros(fin_saison), Color(teinte_pilule, 0.16), teinte_pilule, 22, "piece", 44, true)
 	var haut := maxf(maxi_v, cible) if cible > 0 else maxi_v
 	var bas := minf(mini_v, 0.0) if mini_v < 0 else mini_v * 0.7
 	if haut - bas < 1.0: haut = bas + 1.0
 	var gx := 110.0
-	var gw := 970.0
+	var gw := 850.0  # le tracé s'arrête avant la marge droite, où se lit le solde de fin
 	var gy := 350.0
 	var gh := 270.0
 	var y_de := func(val: float) -> float: return gy + gh - (val - bas) / (haut - bas) * gh
@@ -91,8 +95,7 @@ static func _courbe_tresorerie(v: Control, d: Control, f: Dictionary) -> void:
 	aire.append(Vector2(o.pf(gx + gw), o.pf(gy + gh)))
 	trace.aires.append([aire, Color(teinte, 0.14)])
 	trace.traits.append([ligne, teinte, maxf(2.0, o.pf(4))])
-	o.texte(d, Outils.euros(debut).replace(" k€", ""), Outils.BARLOW, 24, Charte.CREME, gx + 16, maxf(gy - 24.0, y_de.call(debut) - 44))
-	o.texte(d, Outils.euros(valeurs[-1]).replace(" k€", ""), Outils.BARLOW, 24, teinte, gx + gw - 120, maxf(gy - 24.0, y_de.call(valeurs[-1]) - 44), 100, HORIZONTAL_ALIGNMENT_RIGHT)
+	o.texte(d, Outils.euros(valeurs[-1]).replace(" k€", ""), Outils.BARLOW, 24, teinte, gx + gw + 22, y_de.call(valeurs[-1]) - o.hauteur(Outils.BARLOW, 24) * 0.5, 1100.0 - (gx + gw + 22))
 	if i_min > 0 and i_min < valeurs.size() - 1:
 		o.texte(d, Outils.euros(mini_v).replace(" k€", ""), Outils.BARLOW, 24, Charte.PERTE, x_de.call(i_min) - 50, y_de.call(mini_v) + 14, 100, HORIZONTAL_ALIGNMENT_CENTER)
 	o.texte(d, "DÉBUT", Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, gx, gy + gh + 14, 0, HORIZONTAL_ALIGNMENT_LEFT, 1)

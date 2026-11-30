@@ -42,7 +42,7 @@ static func joueurs(v: Control, p: Control) -> void:
 		var wm := o.largeur(Outils.virgule(moy), Outils.ANTON, 330)
 		o.ombre_texte(o.texte(zm, Outils.virgule(moy), Outils.ANTON, 330, Charte.couleur_note(moy), 10, -40))
 		o.ombre_texte(o.texte(zm, "MOYENNE", Outils.BARLOW, 28, Charte.CREME, 30 + wm, 200, 0, HORIZONTAL_ALIGNMENT_LEFT, 1))
-		o.ombre_texte(o.texte(zm, "%d matchs" % int(sp.get("matchs", 0)), Outils.BARLOW_GRAS, 28, Charte.CREME, 30 + wm, 240))
+		o.ombre_texte(o.texte(zm, Outils.accord(sp.get("matchs", 0), "match"), Outils.BARLOW_GRAS, 28, Charte.CREME, 30 + wm, 240))
 		var tuiles: Array = []
 		if sp.has("points"): tuiles.append([str(sp.points), "POINTS", Charte.ATTRIBUT_55])
 		if sp.has("essais"): tuiles.append([str(sp.essais), "ESSAIS", Charte.REPOS])
@@ -54,7 +54,7 @@ static func joueurs(v: Control, p: Control) -> void:
 			for i in tuiles.size():
 				var t: Array = tuiles[i]
 				o.texte(p, str(t[0]), Outils.ANTON, 76, t[2], 70 + i * tw, 1124, tw, HORIZONTAL_ALIGNMENT_CENTER)
-				o.texte(p, str(t[1]), Outils.BARLOW, 22, Charte.GRIS_VERT, 70 + i * tw, 1226, tw, HORIZONTAL_ALIGNMENT_CENTER, 1)
+				o.texte(p, Outils.legende(t[0], str(t[1])), Outils.BARLOW, 22, Charte.GRIS_VERT, 70 + i * tw, 1226, tw, HORIZONTAL_ALIGNMENT_CENTER, 1)
 				if i > 0: o.aplat(p, 70 + i * tw, 1145, 2, 100, Charte.FILET)
 	var d := _droite(v, p, "jou", "JOUEURS")
 	_titre_section(o, d, 262, "MUR DES JOUEURS")

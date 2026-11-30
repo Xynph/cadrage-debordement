@@ -9,6 +9,7 @@ const BAREME := ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D"]
 
 ## Tuile chiffre (fond de carte, valeur colorée, légende).
 static func tuile(o: Outils, parent: Control, x: float, y: float, w: float, h: float, valeur: String, legende: String, couleur: Color, taille: float = 70.0) -> void:
+	legende = Outils.legende(valeur, legende)
 	o.aplat(parent, x, y, w, h, Charte.PANNEAU_2, 12, true)
 	o.texte(parent, valeur, Outils.ANTON, taille, couleur, x + 16, y + h * 0.5 - o.hauteur(Outils.ANTON, taille) * 0.62, w - 32, HORIZONTAL_ALIGNMENT_CENTER)
 	o.texte(parent, legende.to_upper(), Outils.BARLOW_GRAS, 21, Charte.GRIS_VERT, x + 12, y + h - 44, w - 24, HORIZONTAL_ALIGNMENT_CENTER, 1)

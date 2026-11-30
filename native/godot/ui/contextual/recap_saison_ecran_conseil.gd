@@ -140,6 +140,6 @@ static func _contrats(v: Control, d: Control, y: float) -> void:
 		o.texte(z, _poste_age(jj), Outils.DM, minf(20.0, hl * 0.27), Charte.GRIS_VERT, 74, hl * 0.5 + 2, 450)
 		var wp := o.largeur("Fin de contrat", Outils.DM, 21) + 32.0 + 21.0 * 1.35
 		o.pilule(z, 1064, hl * 0.5 - 18, "Fin de contrat", Color(Charte.MORAL, 0.18), Charte.MORAL, 21, "contrat", 36, true)
-		o.texte(z, "%d matchs" % int(jj.get("matchs", 0)), Outils.BARLOW, 24, Charte.CREME, 1064 - wp - 160, hl * 0.5 - o.hauteur(Outils.BARLOW, 24) * 0.5, 140, HORIZONTAL_ALIGNMENT_RIGHT)
+		o.texte(z, Outils.accord(jj.get("matchs", 0), "match"), Outils.BARLOW, 24, Charte.CREME, 1064 - wp - 160, hl * 0.5 - o.hauteur(Outils.BARLOW, 24) * 0.5, 140, HORIZONTAL_ALIGNMENT_RIGHT)
 		o.note_match(z, 1064 - wp - 240, hl * 0.5 - 17, jj.get("moyenne"), 56, 34, 22)
 		y += hl

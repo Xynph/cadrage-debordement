@@ -191,6 +191,38 @@ static func euros(valeur: Variant, signe: bool = false) -> String:
 	if v < 0.0: return "−" + corps
 	return ("+" if signe and v > 0.0 else "") + corps
 
+## Entiers du model : le vrai jeu les transmet par JSON, donc en flottants (24 devient 24.0 et s'écrirait « 24.0 »).
+## Tout nombre sans partie décimale redevient entier, dans tout le récap (dictionnaires et tableaux imbriqués).
+static func entiers(valeur: Variant) -> Variant:
+	if valeur is float:
+		var f: float = valeur
+		return int(f) if is_finite(f) and f == floorf(f) and absf(f) < 9.0e15 else f
+	if valeur is Dictionary:
+		var d: Dictionary = {}
+		for k: Variant in valeur: d[k] = entiers(valeur[k])
+		return d
+	if valeur is Array:
+		var a: Array = []
+		for x: Variant in valeur: a.append(entiers(x))
+		return a
+	return valeur
+
+## Nombre suivi de son nom, accordé : « 0 match », « 1 match », « 2 matchs » (singulier donné).
+static func accord(n: Variant, mot: String) -> String:
+	var k := absi(int(n))
+	return "%d %s%s" % [int(n), mot, "s" if k > 1 else ""]
+
+const PLURIELS := ["matchs", "essais", "points", "blessures", "semaines", "minutes", "victoires", "défaites", "nuls", "hommes"]
+
+## Légende d'un chiffre (« MATCHS », « Blessures ») : au singulier quand le chiffre vaut 0 ou 1.
+static func legende(valeur: Variant, texte: String) -> String:
+	var v := str(valeur).strip_edges()
+	if not (v == "1" or v == "0"): return texte
+	var mots := texte.split(" ")
+	if mots.is_empty() or not PLURIELS.has(mots[0].to_lower()): return texte
+	mots[0] = mots[0].substr(0, mots[0].length() - 1)
+	return " ".join(mots)
+
 ## Nombre avec espaces des milliers (« 3 850 »).
 static func milliers(valeur: Variant) -> String:
 	var chiffres := str(absi(int(valeur)))

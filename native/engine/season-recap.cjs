@@ -39,7 +39,7 @@ module.exports=function nativeSeasonRecapFactory(){
   const n=f.launched.length;let i=n>=3?1:n===2?3:n===1?4:7;
   if(f.launched.some(p=>num(p.ratingStart)&&num(p.rating)&&p.rating<p.ratingStart))i++;
   // Blessures survenues pendant la saison (compteur persisté, blessures-saison.cjs) : ≥ 12 → deux crans, ≥ 8 → un cran.
-  if(f.injuries>=12)i+=2;else if(f.injuries>=8)i++;
+  if(f.injuries>=35)i+=2;else if(f.injuries>=28)i++;
   return clamp(i);
  }
  function gradeFinances(f){return f.targetMet?(f.result<0?2:1):(f.result>0?4:7);}
@@ -82,13 +82,14 @@ module.exports=function nativeSeasonRecapFactory(){
   else if(g.jou<=5)q.jou=f.xvMine>0?pick([f.xvMine===1?'Un seul des nôtres au XV de la saison.':f.xvMine+' des nôtres au XV de la saison.','Des individualités, mais peu de leaders.'],key+':jou'):pick(['Un effectif solide, sans vraie star.','Du collectif, mais personne au-dessus.'],key+':jou');
   else q.jou=f.xvMine===0?pick(['Aucun des nôtres au XV de la saison.','Trop peu de joueurs à leur niveau.'],key+':jou'):'Trop peu de joueurs à leur niveau.';
   const nl=f.launched.length,regress=f.launched.some(p=>num(p.ratingStart)&&num(p.rating)&&p.rating<p.ratingStart);
-  q.rel=f.injuries>=12&&g.rel>=4?'L’infirmerie a freiné la relève.':nl===0?pick(['Aucun jeune lancé cette saison.','La relève attend toujours sa chance.'],key+':rel'):regress?'Des jeunes lancés, mais encore fragiles.':nl===1?'Un jeune lancé dans le grand bain.':pick([nl+' jeunes lancés, l’avenir est là.','La relève a pris sa place.'],key+':rel');
+  q.rel=f.injuries>=28&&g.rel>=4?'L’infirmerie a freiné la relève.':nl===0?pick(['Aucun jeune lancé cette saison.','La relève attend toujours sa chance.'],key+':rel'):regress?'Des jeunes lancés, mais encore fragiles.':nl===1?'Un jeune lancé dans le grand bain.':pick([nl+' jeunes lancés, l’avenir est là.','La relève a pris sa place.'],key+':rel');
   q.fin=f.targetMet?(f.result>=0?pick(['Comptes sains, trésorerie en hausse.','Des finances tenues de bout en bout.'],key+':fin'):'Objectif tenu, mais la réserve fond.'):(f.result>0?'Objectif financier manqué malgré un bénéfice.':pick(['Les finances inquiètent le conseil.','Les caisses se vident, il faut réagir.'],key+':fin'));
   if(num(f.fill)&&f.fill<0.8&&g.sup>=4)q.sup='Des tribunes trop souvent clairsemées.';
   else if(num(f.moraleStart)&&num(f.moraleEnd)&&f.moraleEnd<f.moraleStart&&g.sup>=4)q.sup='Le vestiaire a perdu de sa confiance.';
   else q.sup=g.sup<=2?pick(['Les tribunes ont vibré toute la saison.','Un public conquis, un vestiaire uni.'],key+':sup'):g.sup<=5?pick(['Un public fidèle, mais exigeant.','Des tribunes fidèles, sans folie.'],key+':sup'):'Le public gronde, il faut le reconquérir.';
-  q.con=!f.total?'Le conseil n’a fixé aucun cap chiffré.':f.met===f.total?pick(['Le conseil salue une saison maîtrisée.','Objectifs tenus, le conseil est satisfait.'],key+':con'):f.met===0?'Aucun objectif tenu, le conseil s’impatiente.':'Le conseil attend davantage la saison prochaine.';
+  q.con=!f.total?'Le conseil n’a fixé aucun cap chiffré.':f.met===f.total?pick(['Le conseil salue une saison maîtrisée.','Objectifs tenus, le conseil est satisfait.'],key+':con'):f.met===0?(v==='champion'?'Le titre, mais l’objectif de rang manqué.':'Aucun objectif tenu, le conseil s’impatiente.'):'Le conseil attend davantage la saison prochaine.';
   if(v==='champion'&&g.gen<=2)q.gen='Une saison historique pour le club.';
+  else if(v==='champion')q.gen='Le titre, mais des chantiers restent ouverts.';
   else if(v==='relegated')q.gen=g.gen<=5?'Relégués, malgré des signaux encourageants.':'Une saison noire, tout est à revoir.';
   else q.gen=g.gen<=2?pick(['Une saison réussie, à prolonger.','Le club avance dans le bon sens.'],key+':gen'):g.gen<=5?pick(['Une saison correcte, des bases à consolider.','Du bon et du moins bon.'],key+':gen'):g.gen<=7?'Une saison décevante, il faut réagir.':'Une saison noire, tout est à revoir.';
   return q;

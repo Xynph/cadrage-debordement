@@ -52,7 +52,7 @@ func _taille_changee() -> void:
 func update_frame(value: Dictionary, _data: Dictionary = {}) -> void:
 	model = value
 	var r: Variant = value.get("seasonRecap")
-	recap = r if r is Dictionary else {}
+	recap = Outils.entiers(r) if r is Dictionary else {}
 	_rafraichir()
 
 func _rafraichir() -> void:

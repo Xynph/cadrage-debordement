@@ -1,6 +1,9 @@
 extends "res://ui/contextual/recap_saison_ecran.gd"
 ## Récap de saison, écran 2 : la saison (bilan, courbe de place, frise des journées, phases finales, classement).
 
+## Fin du tracé de la courbe de place (x de la maquette) : au-delà, la marge droite porte les étiquettes de zone.
+const X_FIN := 1180.0
+
 static func resultats(v: Control, p: Control) -> void:
 	var o: Outils = v.o
 	var r: Dictionary = v.recap
@@ -55,7 +58,7 @@ static func _courbe(v: Control, p: Control) -> void:
 	var n := maxi(2, _a(r, "standings").size())
 	if tours.is_empty(): return
 	var y_de := func(rg: float) -> float: return 430.0 + (rg - 1.0) * (990.0 - 430.0) / float(n - 1)
-	var x_de := func(i: int) -> float: return 150.0 + float(i) * (1330.0 - 150.0) / float(maxi(1, tours.size() - 1))
+	var x_de := func(i: int) -> float: return 150.0 + float(i) * (X_FIN - 150.0) / float(maxi(1, tours.size() - 1))
 	var trace := Trace.new()
 	trace.position = Vector2.ZERO
 	trace.size = p.size
@@ -65,7 +68,7 @@ static func _courbe(v: Control, p: Control) -> void:
 		var haut: float = y_de.call(float(z[0])) - pas * 0.5
 		var bas: float = y_de.call(float(z[1])) + pas * 0.5
 		trace.bandes.append([Rect2(o.pf(124), o.pf(haut), o.pf(1232), o.pf(bas - haut)), Color(z[2], 0.17)])
-		o.texte(p, str(z[3]).to_upper(), Outils.BARLOW, 22, z[2], 950, (haut + bas) * 0.5 - 14, 400, HORIZONTAL_ALIGNMENT_RIGHT)
+		_etiquette_zone(o, p, str(z[3]).to_upper(), z[2], haut, bas)
 	var reperes: Array = []
 	for rg: int in [1, 3, 6, 9, 12, n]:
 		if rg <= n and not reperes.has(rg): reperes.append(rg)
@@ -74,13 +77,15 @@ static func _courbe(v: Control, p: Control) -> void:
 		trace.grille.append([Vector2(o.pf(124), o.pf(y)), Vector2(o.pf(1356), o.pf(y)), Color(1, 1, 1, 0.07), maxf(1.0, o.pf(1))])
 		o.texte(p, Outils.rang(rg), Outils.BARLOW, 22, Charte.GRIS_VERT, 60, y - 15, 54, HORIZONTAL_ALIGNMENT_RIGHT)
 	var ligne := PackedVector2Array()
+	var trace_dessin: Array = []  # le tracé en unités de la maquette, pour garder les étiquettes hors de la courbe
 	for i in tours.size():
 		var t: Dictionary = tours[i] if tours[i] is Dictionary else {}
 		var pt := Vector2(o.pf(x_de.call(i)), o.pf(y_de.call(float(t.get("rank", n)))))
 		ligne.append(pt)
+		trace_dessin.append(Vector2(x_de.call(i), y_de.call(float(t.get("rank", n)))))
 		trace.points.append([pt, o.pf(12), couleur_resultat(str(t.get("result", ""))), Color(0.02, 0.04, 0.045), o.pf(3)])
 	trace.traits.append([ligne, Charte.CREME, maxf(2.0, o.pf(4))])
-	var cadre_x := func(cx: float, w: float) -> float: return clampf(cx - w * 0.5, 130.0, 1350.0 - w)
+	var cadre_x := func(cx: float, w: float) -> float: return clampf(cx - w * 0.5, 130.0, X_FIN + 20.0 - w)
 	var meilleure := _d(r, "rankBest")
 	if not meilleure.is_empty():
 		var de := int(meilleure.get("from", 1)) - 1
@@ -93,6 +98,7 @@ static func _courbe(v: Control, p: Control) -> void:
 		o.aplat(p, cadre_x.call(cx, w), y0, w, 46, Color("1d3a2b"), 999)
 		o.texte(p, txt, Outils.BARLOW, 24, Charte.GAIN, cadre_x.call(cx, w), y0 + 23 - o.hauteur(Outils.BARLOW, 24) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
 		trace.grille.append([Vector2(o.pf(cx), o.pf(y0 + 46)), Vector2(o.pf(cx), o.pf(yb - 14)), Charte.GAIN, maxf(1.0, o.pf(2))])
+	var pire_cadre := Rect2()
 	var pire := _d(r, "rankWorst")
 	if not pire.is_empty():
 		var i := int(pire.get("round", 1)) - 1
@@ -100,7 +106,10 @@ static func _courbe(v: Control, p: Control) -> void:
 		var txt := "PIRE PLACE · %s · J%d" % [Outils.rang(pire.get("rank", n)), i + 1]
 		var w := o.largeur(txt, Outils.BARLOW, 24) + 52.0
 		var y0 := yp + 28.0 if yp + 28.0 + 46.0 < 1072.0 else yp - 76.0
-		var px0: float = clampf(x_de.call(i) + 30.0, 130.0, 1350.0 - w)
+		var px_essai: float = clampf(x_de.call(i) + 30.0, 130.0, X_FIN + 20.0 - w)
+		if not _libre(Rect2(px_essai, y0, w, 46), trace_dessin) and _libre(Rect2(px_essai, yp - 76.0, w, 46), trace_dessin): y0 = yp - 76.0
+		var px0: float = clampf(x_de.call(i) + 30.0, 130.0, X_FIN + 20.0 - w)
+		pire_cadre = Rect2(px0, y0, w, 46)
 		o.aplat(p, px0, y0, w, 46, Color("3d201c"), 999)
 		o.texte(p, txt, Outils.BARLOW, 24, Charte.PERTE, px0, y0 + 23 - o.hauteur(Outils.BARLOW, 24) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
 	var serie := _d(r, "winStreak")
@@ -113,14 +122,29 @@ static func _courbe(v: Control, p: Control) -> void:
 		y_bas = minf(y_bas + 60.0, 1010.0)
 		var x1: float = x_de.call(de)
 		var x2: float = x_de.call(a)
+		# L'accolade de la série passe sous l'étiquette « pire place » quand elles se rencontrent, jamais dessous.
+		if pire_cadre.size.x > 0.0 and pire_cadre.position.x < maxf(x1, x2) + 8.0 and pire_cadre.end.x > minf(x1, x2) - 8.0 and y_bas > pire_cadre.position.y - 14.0 and y_bas - 12.0 < pire_cadre.end.y + 8.0:
+			y_bas = pire_cadre.end.y + 24.0
 		trace.traits.append([PackedVector2Array([Vector2(o.pf(x1), o.pf(y_bas - 12)), Vector2(o.pf(x1), o.pf(y_bas)), Vector2(o.pf(x2), o.pf(y_bas)), Vector2(o.pf(x2), o.pf(y_bas - 12))]), Charte.GAIN, maxf(1.0, o.pf(3))])
-		var txt := "SÉRIE · %d VICTOIRES" % int(serie.n)
+		var txt := "SÉRIE · " + Outils.accord(serie.n, "VICTOIRE")
 		var w := o.largeur(txt, Outils.BARLOW, 24) + 52.0
 		var sx: float = cadre_x.call((x1 + x2) * 0.5, w)
-		o.aplat(p, sx, y_bas + 10, w, 46, Color("1d3a2b"), 999)
-		o.texte(p, txt, Outils.BARLOW, 24, Charte.GAIN, sx, y_bas + 33 - o.hauteur(Outils.BARLOW, 24) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
+		# Étiquette au plus près de l'accolade, décalée d'abord de côté puis vers le bas tant qu'elle toucherait la courbe.
+		var y_pilule := y_bas + 10.0
+		var trouve := false
+		while not trouve and y_pilule < 1020.0:
+			for dx: float in [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0, 90.0, -90.0, 120.0, -120.0, 160.0, -160.0, 200.0, -200.0, 260.0, -260.0, 320.0, -320.0]:
+				var sx_essai: float = clampf(sx + dx, 130.0, X_FIN + 20.0 - w)
+				if _libre(Rect2(sx_essai, y_pilule, w, 46), trace_dessin) and (pire_cadre.size.x == 0.0 or not pire_cadre.grow(8.0).intersects(Rect2(sx_essai, y_pilule, w, 46))):
+					sx = sx_essai
+					trouve = true
+					break
+			if not trouve: y_pilule += 24.0
+		if not trouve: y_pilule = y_bas + 10.0
+		o.aplat(p, sx, y_pilule, w, 46, Color("1d3a2b"), 999)
+		o.texte(p, txt, Outils.BARLOW, 24, Charte.GAIN, sx, y_pilule + 23 - o.hauteur(Outils.BARLOW, 24) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
 	# Frise de toutes les journées.
-	var cw: float = minf(47.0, (1330.0 - 150.0) / float(maxi(1, tours.size() - 1)))
+	var cw: float = minf(47.0, (X_FIN - 150.0) / float(maxi(1, tours.size() - 1)))
 	for i in tours.size():
 		var t: Dictionary = tours[i] if tours[i] is Dictionary else {}
 		var cx: float = x_de.call(i)
@@ -132,6 +156,39 @@ static func _courbe(v: Control, p: Control) -> void:
 		var res := str(t.get("result", ""))
 		o.rond(z, cw * 0.5, 124, ec, couleur_resultat(res))
 		o.texte(z, res, Outils.BARLOW, 20, Charte.ENCRE, 0, 124 - o.hauteur(Outils.BARLOW, 20) * 0.5, cw, HORIZONTAL_ALIGNMENT_CENTER)
+
+## Vrai si le rectangle ne touche ni les points ni les segments de la courbe (marge de 10).
+static func _libre(rect: Rect2, trace_dessin: Array) -> bool:
+	var zone := rect.grow(10.0)
+	for k in trace_dessin.size():
+		var a: Vector2 = trace_dessin[k]
+		if zone.has_point(a): return false
+		if k + 1 < trace_dessin.size():
+			var b: Vector2 = trace_dessin[k + 1]
+			for s in range(1, 20):
+				if zone.has_point(a.lerp(b, s / 20.0)): return false
+	return true
+
+## Étiquette de zone dans la marge droite du tracé (jamais sur la courbe) : deux lignes quand le libellé est long.
+static func _etiquette_zone(o: Outils, p: Control, texte: String, couleur: Color, haut: float, bas: float) -> void:
+	var x := X_FIN + 22.0
+	var largeur := 1350.0 - x
+	var milieu := (haut + bas) * 0.5
+	var mots := texte.split(" ", false)
+	if texte.length() > 11 and mots.size() > 1 and bas - haut >= 52.0:
+		var meilleur := 1
+		var ecart := 999
+		for k in range(1, mots.size()):
+			var gauche := " ".join(Array(mots).slice(0, k)).length()
+			var droite := " ".join(Array(mots).slice(k)).length()
+			if absi(gauche - droite) < ecart:
+				ecart = absi(gauche - droite)
+				meilleur = k
+		var h := o.hauteur(Outils.BARLOW, 21)
+		o.texte(p, " ".join(Array(mots).slice(0, meilleur)), Outils.BARLOW, 21, couleur, x, milieu - h, largeur)
+		o.texte(p, " ".join(Array(mots).slice(meilleur)), Outils.BARLOW, 21, couleur, x, milieu, largeur)
+	else:
+		o.texte(p, texte, Outils.BARLOW, 21, couleur, x, milieu - o.hauteur(Outils.BARLOW, 21) * 0.5, largeur)
 
 static func _droite_resultats(v: Control, p: Control) -> void:
 	var o: Outils = v.o
