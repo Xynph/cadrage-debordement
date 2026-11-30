@@ -19,6 +19,7 @@ const PlayerAttributes = preload("res://ui/player_attributes.gd")
 const Roster = preload("res://ui/immersive08/squad_canvas.gd")
 const NotesMatch = preload("res://ui/notes_match.gd")
 const Charte = preload("res://ui/charte.gd")
+const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const Identity = preload("res://ui/player_identity.gd")
 const Link = preload("res://ui/entity_link.gd")
@@ -215,14 +216,23 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 	x += _largeur(rang_texte,19) + 10
 	x += voisin.call(suivant,"›",x,"FicheSuivant") + 8
 	_touche(page,x,32,"Maj ← →")
+	var reserve := 0.0
 	if source == "squad":
 		var note := "Ma note →"
 		var largeur_note := _largeur(note,21)
 		_lien(page,Rect2(2248-largeur_note,4,largeur_note,38),note,func():Notes.open(app,str(player.id)),"OpenPlayerCoachNote")
 		var comparer := "Comparer →"
 		var largeur_comparer := _largeur(comparer,21)
+		reserve = largeur_note + 28.0 + largeur_comparer + 28.0
 		# Comparateur pleine page : cette fiche rejoint la mémoire (trois joueurs au plus) puis l'écran s'ouvre.
 		_lien(page,Rect2(2248-largeur_note-28-largeur_comparer,4,largeur_comparer,38),comparer,func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app,str(player.id)),"FullPlayerCompare")
+	# Affaire de transfert ouverte pour ce joueur : bandeau cliquable vers la page de son étape (écrans de transfert).
+	var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
+	var affaire: Dictionary = Transfert.affaire_du_joueur(app,id)
+	if not affaire.is_empty():
+		var mot := "Affaire · " + str(affaire.get("etapeLibelle", "en cours"))
+		var largeur_pastille: float = Pieces.largeur_pastille(mot, "mail")
+		Pieces.pastille(page,2248.0-reserve-largeur_pastille,2,mot,"mail","FicheAffaireTransfert","",Pieces.ORANGE,Charte.PANNEAU_3,func(): Transfert.ouvrir_affaire(app,affaire,Transfert.origine(app)))
 
 ## Joueur voisin de la liste d'origine (Maj+← / Maj+→) : même historique que tout lien joueur.
 static func _ouvrir(app: Control, id: String, source: String) -> void:
@@ -826,8 +836,15 @@ static func _sale(card:Panel,app:Control,player:Dictionary,width:float) -> void:
 	toggle.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
 	toggle.disabled = not Nego.disponibilite_possible(app,player) or not app._live().is_empty()
 	if toggle.disabled: toggle.tooltip_text = blocked if not blocked.is_empty() else status
-	var offers := D.button(card,Rect2(36+half,162,half,52),Sales.caption(app.model),func(): Sales.open(app),false,"arrow",false,app.accent,"PlayerSaleOffers")
+	var offers := D.button(card,Rect2(36+half,162,half,52),Sales.caption(app.model),func(): _ouvrir_offres(app,player),false,"arrow",false,app.accent,"PlayerSaleOffers")
 	offers.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
+
+## « Offres reçues » de la fiche : le flux des affaires. Une offre ouverte pour CE joueur : son écran Offre reçue ; sinon la liste des ventes.
+static func _ouvrir_offres(app:Control,player:Dictionary) -> void:
+	var Transfert := load("res://ui/immersive08/transfert_kit.gd")
+	var ouverte: Dictionary = Transfert.affaire_du_joueur(app,str(player.get("id","")))
+	if not ouverte.is_empty() and Transfert.vente(ouverte): Transfert.ouvrir_affaire(app,ouverte,Transfert.origine(app))
+	else: Transfert.ouvrir_liste(app,"vente")
 
 ## Suivi individuel dans la fiche (plus de fenêtre « Progression ») : bilans annuels, progression de la saison et
 ## spécialisation (commande `set_development_focus` du moteur, comme l'ancienne fenêtre).

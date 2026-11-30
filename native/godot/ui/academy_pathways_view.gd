@@ -20,9 +20,20 @@ static func _send(app: Control, data: Dictionary, command: String, payload: Dict
 		preload("res://ui/immersive08/formation_pages.gd").confirmer(app, title, detail, func(): app._command(command, args))
 
 static func _action(parent: Node, app: Control, data: Dictionary, label: String, command: String, payload: Dictionary = {}, cost: int = -1, disabled: bool = false) -> Button:
-	var title := label if cost >= 0 else ""
-	var detail := "Confirmer cette décision ?" if cost == 0 else "Dépense de %s pour le centre. Confirmer ?" % G.euros(cost)
-	var b := G.button(label, func(): _send(app, data, command, payload, title, detail))
+	# Décision sans dépense (activer les parcours) : un clic choisit et valide (règle de Léo du 23/11/2026), sans
+	# fenêtre « Confirmer ». Seule une dépense garde sa confirmation chiffrée.
+	var title := label if cost > 0 else ""
+	var detail := "Dépense de %s pour le centre. Confirmer ?" % G.euros(cost)
+	var envoi := payload.duplicate()
+	if cost == 0: envoi.confirmed = true
+	var tenu: Array = []
+	var b := G.button(label, func():
+		# Retour visible tout de suite, avant que la page ne se reconstruise avec les parcours actifs.
+		if cost == 0 and not tenu.is_empty() and is_instance_valid(tenu[0]):
+			(tenu[0] as Button).text = "✓  ACTIVÉ"
+			(tenu[0] as Button).disabled = true
+		_send(app, data, command, envoi, title, detail))
+	tenu.append(b)
 	b.name = command + "_" + str(payload.get("playerId", payload.get("centerId", "action"))).replace(":", "_")
 	b.disabled = data.get("locked", false) or disabled
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

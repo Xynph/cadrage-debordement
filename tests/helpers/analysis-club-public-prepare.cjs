@@ -14,7 +14,7 @@ const started = Date.now();
 const actions = [];
 const receipt = { method: 'production createBridge/public commands', mode: 'world-champ', club: 29,
   node: process.version, worker_sha256: sha(path.resolve(__dirname, '../../native/engine/worker.cjs')),
-  flags: { dailyCalendar: true, mandatoryPress: true, internationalCareer: true }, actions };
+  flags: { dailyCalendar: true, internationalCareer: true }, actions };
 function sha(file) { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); }
 let bridge;
 let model;

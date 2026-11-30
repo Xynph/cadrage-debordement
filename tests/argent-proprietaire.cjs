@@ -65,7 +65,7 @@ test('Changements de propriétaire : rares, deux au plus par saison, motifs lisi
 });
 
 test('Moteur Monde : prêt du club joué, remboursement hebdomadaire, courrier du président et vente proposée', { timeout: 600000 }, () => {
-  const jeu = M.ouvrir({ testVm: true, mandatoryPress: false });
+  const jeu = M.ouvrir({ testVm: true });
   try {
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 19, start: 'veille' }));
     const lire = s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
@@ -130,7 +130,7 @@ test('Moteur Monde : prêt du club joué, remboursement hebdomadaire, courrier d
 });
 
 test('Moteur Monde : changement de propriétaire du club joué, courrier et confiance', { timeout: 600000 }, () => {
-  const jeu = M.ouvrir({ testVm: true, mandatoryPress: false });
+  const jeu = M.ouvrir({ testVm: true });
   try {
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 19, start: 'veille' }));
     const lire = s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));

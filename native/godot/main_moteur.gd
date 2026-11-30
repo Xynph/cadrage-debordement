@@ -49,6 +49,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	# Décision suivante déjà en file et déjà affichée : elle reste affichée jusqu'à sa propre réponse.
 	if response_ok and m.queued_action.get("optimistic") is Array: m.model = Optimistic.apply(m.model, m.queued_action.optimistic)
 	if m.model.get("meta", {}).has("seasonStartYear"): SeasonLabel.start_year = int(m.model.meta.seasonStartYear)
+	# Écrans de transfert : l'affaire change d'étape, la page suit (rien ne s'affiche ici, le rendu qui suit la lit).
+	if response_ok and (received_command.begins_with("affaire_") or received_command in ["transfer_budget_extension", "sale_answer"]): load("res://ui/immersive08/transfert_kit.gd").apres_reponse(m, received_command, response_ok)
 	if m.decision_feedback != null: m.decision_feedback.complete(received_command, response_ok, value)
 	if not m.preferences_loaded and not str(m.model.get("meta", {}).get("dataDir", "")).is_empty():
 		m.preferences_loaded = true
@@ -58,8 +60,6 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	SquadViews.U.sync(m, m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"])
 	if m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"]:
 		if is_instance_valid(m.navigation_controller): m.navigation_controller.reset()
-		for key in ["press_draft_context", "press_draft_choices", "press_mail_origin"]:
-			if m.has_meta(key): m.remove_meta(key)
 	if m.model.get("meta", {}).get("catalogue") is Array:
 		m.catalogue = m.model.meta.catalogue.duplicate(true)
 	m.waiting = false
@@ -77,11 +77,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		m.pending_route = ""
 		if m._has_career() and (received_command in ["new_career", "next_season", "finish_round", "restore_checkpoint"] or not reception_id.is_empty()):
 			m._reset_reception(reception_id)
-			if m.has_meta("press_mail_origin"): m.remove_meta("press_mail_origin")
 			m.route = "Réception"
-			# Après-match façon FM (18/11/2026) : la conférence courte s'ouvre dès la validation du résultat, sans
-			# arrêt de « Continuer » en plus.
-			if received_command == "finish_round" and m._press_required(): m.call_deferred("_open_postmatch_press")
 		# Arrêt « À noter » de « Continuer » (façon FM) : tous les éléments du jour sont en Réception, le plus récent en tête.
 		elif received_command == CareerProgression.CONTINUE_COMMAND and m._stop_kind(m.model) == "a_noter":
 			m._reset_reception()

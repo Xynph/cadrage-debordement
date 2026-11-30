@@ -36,7 +36,7 @@ test('Les images seules ne réécrivent ni la carrière ni son secours', () => {
   // Écriture du direct à chaque minute : chemin des carrières enregistrées en plein match par une version précédente,
   // toujours suivi pour elles (matchResume:false) ; une carrière actuelle n'écrit plus rien pendant le match
   // (tests/reprise-avant-match.cjs).
-  bridge = createBridge({dataDir, seed: 411, dailyCalendar: true, mandatoryPress: true, internationalCareer: true, matchResume: false});
+  bridge = createBridge({dataDir, seed: 411, dailyCalendar: true, internationalCareer: true, matchResume: false});
   let career = settleClubMeetings(good('new_career', {mode: 'world-champ', club: 0}), good);
   for (let day = 0; !(career.meta.calendarCadence?.matchReady && career.next); day++) {
    assert.ok(day < 150, 'Aucun jour de match en 150 journées');

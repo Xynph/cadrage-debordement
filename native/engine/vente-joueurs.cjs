@@ -374,7 +374,7 @@ function venteCourriers(s){
  for(const o of s.economy.offers||[]){
   if(o.expires<s.economy.week)continue;
   const p=own.players.find(x=>x.id===o.playerId),buyer=s.clubs[o.buyer];if(!p||!buyer||!p.dev)continue;
-  out.push({key:o.id,player:p.id,club:buyer.id,vars:{joueur:p.name,acheteur:buyer.name,montant:venteEuros(o.fee),valeur:venteEuros(transferValue(p)),
+  out.push({key:o.id,player:p.id,club:buyer.id,affaire:'v:'+o.id,vars:{joueur:p.name,acheteur:buyer.name,montant:venteEuros(o.fee),valeur:venteEuros(transferValue(p)),
    delai:o.expires>s.economy.week?'jusqu’à la fin de la semaine prochaine':'jusqu’à la fin de la semaine',
    origine:o.spontaneous?'Nous ne l’avions pas proposé : ils sont venus le chercher.':'Il fait partie des joueurs que tu as proposés aux autres clubs.'}});
  }

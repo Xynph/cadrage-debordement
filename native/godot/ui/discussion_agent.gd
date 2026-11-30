@@ -128,7 +128,7 @@ static func _conclure(app: Control, page: Control, d: Dictionary) -> void:
 static func _offre(app: Control, page: Control, id: String) -> Callable:
 	return func():
 		Fenetre.fermer(page, NOM)
-		_pages().ouvrir(app, "negociation", {"player_id": id})
+		load("res://ui/immersive08/transfert_kit.gd").approcher(app, id)
 
 static func _fiche(app: Control, page: Control, id: String) -> Callable:
 	return func():

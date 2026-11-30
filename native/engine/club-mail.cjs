@@ -611,6 +611,8 @@ function factory() {
       section(vars, 'monde', titre('monde_saison', vars), parMontant(monde).slice(0, MK.point?.monde ?? 3), MK.point?.monde ?? 3);
       return [{ key: P.fin.slice(0, 4), vars, vus: [...offres, ...accords, ...monde].map(x => x.id) }];
     },
+    // Affaires de transfert (affaires-transferts.cjs) : « [joueur] a signé » ; ouvre l'écran de l'affaire (affaireId).
+    affaire_signature(F) { return typeof affairesTransfertsCourriers === 'function' ? affairesTransfertsCourriers(F.s) : []; },
     vente_executee(F) { return typeof venteCourriersAccords === 'function' ? venteCourriersAccords(F.s, 'executee', F.d) : []; },
     vente_annulee(F) { return typeof venteCourriersAccords === 'function' ? venteCourriersAccords(F.s, 'annulee', F.d) : []; },
     // Pré-contrats (calendrier-mutations.cjs) : un autre club approche un joueur en fin de contrat, puis il signe ailleurs.
@@ -897,7 +899,7 @@ function factory() {
       counts[cat] = (counts[cat] || 0) + 1;
       if (c.player) players.add(c.player);
       received++;
-      st.mails.push({ id: 'mail-' + (++st.seq), type: c.type, date: d, f, vars: sanitize(c.vars || {}), player: c.player ? String(c.player) : null, ...(c.club != null && c.club !== '' ? { club: c.club } : {}), status: (t.reponses || []).length ? 'nouveau' : 'info', choice: null });
+      st.mails.push({ id: 'mail-' + (++st.seq), type: c.type, date: d, f, vars: sanitize(c.vars || {}), player: c.player ? String(c.player) : null, ...(c.club != null && c.club !== '' ? { club: c.club } : {}), ...(typeof c.affaire === 'string' && c.affaire ? { affaire: c.affaire } : {}), status: (t.reponses || []).length ? 'nouveau' : 'info', choice: null });
       // Mercato : faits annoncés dans ce courrier, ni répétés au suivant ni redonnés seuls.
       if (Array.isArray(c.vus) && c.vus.length) voir(st, s, c.vus);
     }
@@ -1110,7 +1112,7 @@ function factory() {
         const t = TYPES[m.type] || {}, r = render(m), cat = D.categories?.[t.categorie] || {};
         const chosen = (t.reponses || []).find(x => x.id === m.choice);
         const mail = { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
-          arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, status: m.status, choice: m.choice, resultat: chosen ? (m.verdict ? chosen.resultat + ' ' + m.verdict : chosen.resultat) : null,
+          arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? (m.verdict ? chosen.resultat + ' ' + m.verdict : chosen.resultat) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
         const agent = agentDuMail(m);
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
@@ -1236,6 +1238,7 @@ function factory() {
       check(m.verdict === undefined || text(m.verdict, 200), 'verdict invalide');
       check(m.delegue === undefined || (m.delegue === true && m.status === 'repondu'), 'délégation invalide');
       check(m.club === undefined || int(m.club, 0, 1e9) || text(m.club, 40), 'club du mail invalide');
+      check(m.affaire === undefined || text(m.affaire, 80), 'affaire du mail invalide');
       for (const v of Object.values(m.vars)) check(typeof v === 'number' ? Number.isFinite(v) : text(v, 400), 'variable invalide');
       ids.add(m.id);
     }

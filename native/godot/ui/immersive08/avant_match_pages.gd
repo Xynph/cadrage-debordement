@@ -11,7 +11,7 @@ const Charte = preload("res://ui/charte.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const Delegation = preload("res://ui/delegation_dialog.gd")
 const P = preload("res://ui/immersive08/projection.gd")
-const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
+const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 
 ## Page demandée (« delegation » ou « espoir »), prête à être ajoutée sous le bandeau.
 static func construire(ecran, app: Control, model: Dictionary, page: String) -> Control:
@@ -189,6 +189,6 @@ static func _joueurs_proposes(ecran, app: Control, corps: VBoxContainer, model: 
 			if identifiant.is_empty() or vus.has(identifiant): continue
 			vus[identifiant] = true
 			var lien: Button = ecran._bouton_lien(str(candidat.get("name", "Jeune")), func(): app.navigation_controller.open_entity({"kind": "academy", "id": identifiant}), "FeuilleJeune_" + identifiant.validate_node_name(), 15)
-			MiniFiche.lier(app, lien, identifiant, "academy")
+			CarteSurvol.lier_info(app, lien, identifiant, "academy", Callable(), false)
 			ligne.add_child(lien)
 	corps.add_child(ligne)

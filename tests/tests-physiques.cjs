@@ -73,7 +73,7 @@ test('Branchements : après le match et pendant (incident), courrier du médecin
 
 test('Carrière Monde : historique, tests de reprise, message du médecin, sauvegarde, ancienne carrière', { timeout: 900000 }, () => {
   const M = require('./helpers/carriere-monde.cjs');
-  const jeu = M.ouvrir({ testVm: true, mandatoryPress: false });
+  const jeu = M.ouvrir({ testVm: true });
   try {
     const vm = jeu.bridge.vm;
     const val = src => JSON.parse(vm.run(`JSON.stringify(${src})`));

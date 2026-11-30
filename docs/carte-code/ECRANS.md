@@ -41,10 +41,10 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Réception : lettre ouverte (texte à liens, fil de lecture, mesures) | `ui/immersive08/reception_lettre.gd` | `_detail`, `_letter`, `entities` |
 | Réception : coupure de presse et infirmerie | `ui/immersive08/reception_coupure_infirmerie.gd` | `_clipping`, `_infirmary`, `infirmary_rows` |
 | Réception : panneau « Concerné » et pièces jointes | `ui/immersive08/reception_concerne.gd` | `_concerned_row`, `_attachments` |
-| Réception : cartes d'action (réponses, ouvertures, politique de presse) | `ui/immersive08/reception_reponses.gd` | `_actions` |
+| Réception : cartes d'action (réponses, ouvertures) | `ui/immersive08/reception_reponses.gd` | `_actions` |
 | Réception : tuiles de réponse, statuts de lecture | `ui/immersive08/reception_messages.gd`, `reception_reading.gd` | `bande`, `status` |
 | Compte rendu de match (carte) | `ui/immersive08/compte_rendu_carte.gd` | `carte` L28 |
-| Presse, conférence | `ui/immersive08/press_canvas.gd`, `conference_presse.gd` | `build` L65 / `construire` L75 |
+| Presse (Journal, Historique, Portraits) | `ui/immersive08/press_canvas.gd`, `ui/press_view.gd` | `build` L65 |
 
 ## Équipe
 | Écran | Fichier(s) | Entrée |
@@ -105,6 +105,14 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Négociation contrat, offres | `ui/contract_negotiation.gd`, `negociation_agent.gd`, `offre_guidee.gd`, `offre_visuelle.gd` | `open` L71 |
 | Marché inter-clubs | `ui/interclub_market_view.gd` | `open` L44 |
 | Budget transferts | `ui/transfer_budget.gd` | — |
+| Recrutement : sous-pages plein écran (relève, marché entre clubs, offres reçues, négociation, dossier, rapport du recruteur) ; ajouter une page = `PAGES`/`TITRES`/`build`/`cle` | `ui/immersive08/recruitment_pages.gd` | `ouvrir` L34, `build` L91, `_creer` L291 |
+| Transferts « un écran par offre » : kit commun (bandeaux budget et joueur, frise, fil des échanges, paliers cliquables, pastilles) et pages `affaires`, `offre_club` (A1), `reponse_club` (A2), `contrat_agent` (A3), `accord` (A4), `offre_recue` (V1) | `ui/immersive08/transfert_kit.gd`, `transfert_affaires.gd`, `transfert_offre.gd`, `transfert_reponse.gd`, `transfert_contrat.gd`, `transfert_accord.gd`, `transfert_vente.gd` | `squelette`, `apres_reponse` (appelé par `main_moteur.gd`) |
+| Rapport du recruteur, discussion avec l'agent (modèle de page construite en direct) | `ui/immersive08/rapport_recruteur.gd`, `ui/discussion_agent.gd` | `construire` L209 / `ouvrir` L100 |
+| Courrier du club : bouton « Ouvrir » vers un écran (`ecran` : ventes, fiche, prolongation, affaire ; un courrier portant `affaireId` ouvre l'écran de l'affaire, jamais la liste des ventes) | `ui/club_mail.gd` (+ `native/engine/club-mail.json`, `club-mail.cjs`) | `prepare`, `open_screen`, `caption` |
+| · A3 Contrat avec l'agent : agent (visage, nom), demande, grille durées × salaires à un clic, propositions n/3, réaction en trois mots, masse salariale ; rupture = état fermé | `ui/immersive08/transfert_contrat.gd` | `construire`, `_agent`, `_grille`, `_masse`, `_ferme` |
+| · A4 Accord : récapitulatif de l'enjeu avant le clic « Signer », puis « Accord conclu » (▲/▼ réels) | `ui/immersive08/transfert_accord.gd` | `construire`, `_bandeau`, `_pied` |
+| · V1 Offre reçue (vente, 3 étapes) : acheteur, montant, budget, effectif après, climat, période ; Accepter / Demander plus (+5/+10/+15 %) / Refuser ; états relevée, retirée, conclue | `ui/immersive08/transfert_vente.gd` | `construire`, `etat_de`, `_actions` |
+| · Aiguillage des entrées (joueur d'un autre club → « Faire une offre ») : `transfert_kit.approcher`, `candidat_interclub` ; appelé par le rapport du recruteur, la ligne du Recrutement, la discussion avec l'agent, `squad_views_socle.contract` et le marché entre clubs (`InterclubTransfertOffre`) | `ui/immersive08/transfert_kit.gd` | `approcher`, `ouvrir_affaire` |
 
 ## Formation
 | Écran | Fichier(s) | Entrée |
@@ -151,7 +159,6 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Après-match | `ui/contextual/apres_match.gd` (fichier public : `_ready`, `update_frame`, `_reconstruire`, `_ajuster`, `_input`) ; chaîne d’héritage, du bas vers le haut : `apres_match_socle.gd` (préchargements, `Trace`, variables, lecture du modèle du direct, formats) ← `_outils.gd` (échelle, textes, fonds, liens, écussons, pastilles V/N/D) ← `_joueurs.gd` (noms liés, mini-fiche adverse) ← `_bandeau.gd` (bandeau vestiaire, score, lignes d’info) ← `_verdict.gd` (« Pourquoi », fil du score, Gabi, « Voir plus ») ← `_classement.gd` (classement, ta place, autres matchs, « Valider le résultat ») | `_ready` L3 |
 | Consignes / banc / équipe en direct | `ui/contextual/match_consignes_fenetre.gd`, `match_banc_fm.gd`, `match_equipe.gd` | `ouvrir_fenetre_consignes` (live_view_fenetres L246) |
 | Chef de scène (pièces, direct) | `ui/contextual/director.gd` | `open_room` L254 |
-| Presse après match | `ui/immersive08/conference_presse.gd` | `main_navigation.gd` `open_postmatch_press` L72 |
 
 ## Hors coque
 | Écran | Fichier(s) | Entrée |

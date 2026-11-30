@@ -8,18 +8,9 @@ function settleClubMeetings(model,sendModel){
  for(let count=0;model.clubLife?.clubMeetings?.scene;count++){
   assert.ok(count<85,'The real bounded club meeting queue must terminate');
   const scene=model.clubLife.clubMeetings.scene;
-  assert.ok(scene.id&&['press','medical','board'].includes(scene.kind),'Known projected club meeting required');
+  assert.ok(scene.id&&['medical','board'].includes(scene.kind),'Known projected club meeting required');
   if(!scene.completed){
-   if(scene.kind==='press'){
-    const press=model.clubLife.press;
-    assert.ok(press?.conference?.available&&press.conference.questions.length,'A mandatory conference needs its actual questions');
-    const answers=press.conference.questions.map(question=>{
-     assert.ok(question.answers?.length,'The actual question must offer answers');
-     const answer=[...question.answers].sort((a,b)=>impact(a)-impact(b)||(a.id<b.id?-1:a.id>b.id?1:0))[0];
-     return {questionId:question.id,answerId:answer.id};
-    });
-    model=sendModel('press_conference',{context:press.context,answers,...(typeof press.conference.invitationId==='string'?{invitationId:press.conference.invitationId}:{})});
-   }else if(scene.ackAllowed){
+   if(scene.ackAllowed){
     model=sendModel('club_meeting_ack',{meetingId:scene.id});
    }else{
     assert.equal(scene.kind,'medical','Only a medical protocol can remain mandatory without acknowledgement');

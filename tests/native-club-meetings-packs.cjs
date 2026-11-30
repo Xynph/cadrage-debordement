@@ -17,17 +17,17 @@ function bad(command,payload={}){const r=call(command,payload);assert.equal(r.ok
 const exported=()=>good('export').meta.exportText,state=()=>JSON.parse(exported()).state;
 const withoutPack=s=>{const v=structuredClone(s);delete v.identityPack;return v;};
 const room=()=>model.clubLife.clubMeetings.scene,meetings=()=>JSON.stringify(model.clubLife.clubMeetings);
-const names=()=>model.squad.map(p=>p.name),questions=()=>model.clubLife.press.conference.questions.map(q=>({id:q.id,answers:q.answers.map(a=>a.id)}));
-// Le refus nomme le rendez-vous qui attend (ici la conférence de presse d'arrivée) et le bouton qui l'ouvre.
-const refusal=/Rendez-vous du club : la conférence de presse t’attend ; ouvre-la avec le bouton « Conf\. de presse » .*avant de poursuivre\./;
+const names=()=>model.squad.map(p=>p.name),priority=()=>model.clubLife.clubStrategy.board.priority;
+// Le refus nomme le rendez-vous qui attend (ici le point avec la direction, plus de conférence depuis le 29/11/2026).
+const refusal=/Rendez-vous du club : le rendez-vous avec la direction t’attend en Réception, avant de poursuivre\./;
 try{
  bridge=createBridge({dataDir:path.join(root,'carriere'),seed:321,now:1700000000000});
  good('new_career',{mode:'world-champ',club:1});
- // Le rendez-vous en attente est la conférence de presse, ouverte dès la création de la carrière.
- assert.equal(room().kind,'press');assert.equal(room().completed,false);
+ // Le rendez-vous en attente est le point avec la direction, ouvert dès la création de la carrière.
+ assert.equal(room().kind,'board');assert.equal(room().completed,false);
  // Pack d'identités de l'édition Monde : base de données et références de joueurs lues dans la carrière Monde créée.
  const manifest={schema:'cd-identity-pack-v1',id:'rdv-test',name:'Rendez-vous test',version:'1',databaseId:model.meta.champDatabase.id,rightsStatus:'test-local',clubs:model.meta.champCatalogue.map(c=>({id:c.id,name:'Club témoin '+c.id,abbr:'T'+c.id})),players:model.squad.map((p,i)=>({id:p.id,name:'Joueur témoin '+i})),assets:[]};
- const before={meetings:meetings(),state:withoutPack(state()),names:names(),questions:questions(),roomId:room().id};
+ const before={meetings:meetings(),state:withoutPack(state()),names:names(),priority:priority(),roomId:room().id};
  const file=path.join(model.meta.dataDir,'donnees.json'),seedBefore=JSON.parse(fs.readFileSync(file)).seed;
 
  // 1. Toute la gestion des packs est acceptée pendant le rendez-vous.
@@ -38,7 +38,7 @@ try{
 
  // 2. Le rendez-vous et la carrière sont intacts : seule la présentation change.
  assert.equal(meetings(),before.meetings,'Le rendez-vous en cours ne change pas');assert.equal(room().id,before.roomId);assert.equal(room().completed,false);
- assert.deepEqual(questions(),before.questions,'Mêmes questions et mêmes réponses de conférence');
+ assert.equal(priority(),before.priority,'Même priorité de la direction');
  assert.deepEqual(withoutPack(state()),before.state,'Aucun effet sur la carrière enregistrée (effectif, finances, temps, rendez-vous)');
  assert.equal(JSON.parse(fs.readFileSync(file)).seed,seedBefore,'Le tirage aléatoire enregistré ne bouge pas');
  assert.notDeepEqual(names(),before.names);assert.ok(names().some(n=>n.startsWith('Joueur témoin')),'Les noms du pack sont affichés');
@@ -54,13 +54,12 @@ try{
  good('pack_select',{id:'base',scope:'career'});
  assert.deepEqual(names(),before.names,'Retour exact aux noms de base');assert.equal(meetings(),before.meetings);assert.deepEqual(withoutPack(state()),before.state);
 
- // 5. Conférence terminée mais pas encore refermée : le pack peut encore changer, la conférence enregistrée reste identique.
+ // 5. Point terminé mais pas encore refermé : le pack peut encore changer, la décision enregistrée reste identique.
  good('pack_select',{id:preview.id,scope:'career'});const withPack=exported();
- const p=model.clubLife.press;
- good('press_conference',{context:p.context,answers:p.conference.questions.map(q=>({questionId:q.id,answerId:q.answers[0].id}))});
+ good('club_meeting_ack',{meetingId:room().id});
  assert.equal(room().completed,true);const done=meetings(),doneState=withoutPack(state());
  good('pack_select',{id:preview.id,scope:'career'});
- assert.equal(meetings(),done);assert.deepEqual(withoutPack(state()),doneState,'Conférence archivée : texte enregistré inchangé');
+ assert.equal(meetings(),done);assert.deepEqual(withoutPack(state()),doneState,'Point archivé : décision enregistrée inchangée');
  bad('train',{});
  good('club_meeting_continue',{meetingId:room().id});
 
@@ -69,7 +68,7 @@ try{
  const other=createBridge({dataDir:path.join(root,'autre-poste')});
  try{
   const r=other.handle({id:++seq,command:'import',payload:{text:withPack}});assert.equal(r.ok,true,r.error);
-  assert.equal(r.model.packs.missing.length,1,'Pack absent signalé');assert.equal(r.model.clubLife.clubMeetings.scene.kind,'press');
+  assert.equal(r.model.packs.missing.length,1,'Pack absent signalé');assert.equal(r.model.clubLife.clubMeetings.scene.kind,'board');
   const t=other.handle({id:++seq,command:'train',payload:{}});assert.equal(t.ok,false);assert.match(t.error,refusal);
   const s=other.handle({id:++seq,command:'pack_select',payload:{id:'base',scope:'career'}});assert.equal(s.ok,true,s.error);
   assert.equal(s.model.packs.missing.length,0,'Plus de pack absent après le retour au pack de base');

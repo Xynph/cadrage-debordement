@@ -1,6 +1,6 @@
 'use strict';
 // Carrière Monde (`world-champ`, seul mode autorisé) pour les tests : mêmes options que le vrai jeu
-// (calendrier journalier, presse obligatoire, carrière internationale), mêmes commandes publiques.
+// (calendrier journalier, carrière internationale), mêmes commandes publiques.
 // Le calendrier du Monde avance JOUR PAR JOUR (`advance_day`) : le coup d'envoi n'est possible que
 // le jour de la rencontre (`meta.calendarCadence.matchReady`), et un match délégué n'est clos
 // qu'après la causerie d'après-match ; sans ces gestes le moteur répond « Aucun nouveau match
@@ -25,14 +25,14 @@ function ouvrir(options = {}) {
   const simulation = autres.simulation || rapide;
   delete autres.simulation;
   if (rapide) autres.leanModel = true;
-  options = hebdomadaire ? { dailyCalendar: false, mandatoryPress: false, internationalCareer: false, ...autres } : autres;
+  options = hebdomadaire ? { dailyCalendar: false, internationalCareer: false, ...autres } : autres;
   // simulation : mesures et sondes multi-saisons. Écritures différées, journal, sauvegarde mensuelle et aucune sauvegarde
   // du jeu à chaque commande (le texte complet de la carrière, ~25 Mo, était reconstruit et validé chaque semaine) :
   // même carrière au bit près (empreinte des clubs identique), un tiers de temps en moins (mesure du 20/11/2026).
   if (simulation) options = { deferredCommits: true, journal: true, savePolicy: 'mois', ...options };
   const dataDir = options.dataDir || fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-notes-monde-'));
   const { dataDir: ignore, ...reste } = options;
-  const bridge = createBridge({ dataDir, seed: 4242, now: 1794315600000, dailyCalendar: true, mandatoryPress: true, internationalCareer: true, matchHighlights: 'dynamique', ...reste });
+  const bridge = createBridge({ dataDir, seed: 4242, now: 1794315600000, dailyCalendar: true, internationalCareer: true, matchHighlights: 'dynamique', ...reste });
   let id = 0;
   if (simulation) bridge.vm.run('save=()=>{}');
   const brut = (command, payload = {}) => bridge.handle({ id: ++id, command, payload });
@@ -40,35 +40,10 @@ function ouvrir(options = {}) {
   // Rendez-vous du jour réglés, puis décisions de la préparation dues ce jour (reprise.cjs) confiées à Gabi
   // (choix prudent, sans effet) : « Continuer » refuse de repartir tant qu'elles attendent.
   const confier = model => { for (const decision of model?.clubLife?.reprise?.due || []) model = call('reprise_decide', { decision, option: 'staff' }); return model; };
-  // Conférence d'après-match (créneau 'apres', 18/11/2026) : réponse la plus neutre, comme les rendez-vous de presse.
-  const apresMatch = model => {
-    const press = model?.clubLife?.press, c = press?.conference;
-    if (!c?.available || press.context?.slot !== 'apres' || !c.questions?.length) return model;
-    return call('press_conference', { context: press.context, answers: c.questions.map(q => ({ questionId: q.id, answerId: (q.answers.find(a => a.tone === 'cautious') || q.answers[0]).id })), ...(typeof c.invitationId === 'string' ? { invitationId: c.invitationId } : {}) });
-  };
-  const regler = model => confier(settleClubMeetings(apresMatch(model), call));
-  // Comme `regler`, mais laisse intacte la conférence de presse (ouverte ou en rendez-vous) : pour les tests qui
-  // doivent la tenir eux-mêmes. Règle les décisions de reprise et les rendez-vous direction / médical qui la précèdent.
-  const reglerSaufPresse = model => {
-    for (let n = 0; n < 40; n++) {
-      model = confier(model);
-      const scene = model?.clubLife?.clubMeetings?.scene;
-      if (!scene || scene.kind === 'press') return model;
-      if (!scene.completed) {
-        if (scene.ackAllowed) model = call('club_meeting_ack', { meetingId: scene.id });
-        else {
-          const medical = model.clubLife.clubSupport?.medical, player = medical?.players.find(row => row.id === scene.playerId);
-          assert.ok(medical?.available && player, 'rendez-vous médical : joueur blessé attendu');
-          model = call('medical_protocol', { context: scene.context, id: player.id, protocol: player.protocol });
-        }
-      }
-      const fait = model.clubLife?.clubMeetings?.scene;
-      if (fait?.completed) model = call('club_meeting_continue', { meetingId: fait.id });
-    }
-    assert.fail('rendez-vous du club hors presse : file trop longue');
-  };
+  // Plus de conférence de presse (29/11/2026) : les rendez-vous du club se règlent sans étape presse.
+  const regler = model => confier(settleClubMeetings(model, call));
   return {
-    brut, call, regler, reglerSaufPresse, dataDir, bridge,
+    brut, call, regler, dataDir, bridge,
     fermer: () => { try { bridge.close(); } catch (e) { /* déjà fermé */ } if (!options.dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); },
   };
 }

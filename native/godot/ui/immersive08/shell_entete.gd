@@ -228,7 +228,7 @@ static func _position_footer(row: Control) -> void:
 		shortcuts.position=Vector2(shortcuts_x,C.px(36-Shell.FOOTER_RISE)-shortcut_font.get_ascent(shortcut_px))
 		shortcuts.size=Vector2(C.px(800),shortcut_height)
 
-## Ligne d'état du pied de page (« Conférence tenue · Moral collectif : 75 → 87 / 100 », erreurs, sauvegarde) :
+## Ligne d'état du pied de page (« Entretien tenu · Moral collectif : 75 → 87 / 100 », erreurs, sauvegarde) :
 ## toujours sur une seule ligne et entière. Si le texte dépasse la place libre, on réduit la taille jusqu'à
 ## `smallest` (≈ 11 px écran) ; seulement ensuite le bout est remplacé par « … » (texte complet en infobulle).
 static func _fit_status(status: Label, pixels: int, smallest: int) -> void:

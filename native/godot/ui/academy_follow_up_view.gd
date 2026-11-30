@@ -1,12 +1,16 @@
 extends RefCounted
-# Page « Centre de formation » en lecture seule : suivre les jeunes sans les gérer.
-# Toutes les valeurs viennent de la projection native clubLife.academyFollowUp (niveau exact
-# pour nos jeunes, potentiel en fourchette par la frontière de connaissance). Les résultats et
-# classements des compétitions de jeunes s'affichent dès que leur chantier alimente la projection.
+# Page « Suivi des jeunes » (Formation › onglet) en lecture seule : suivre les jeunes sans les gérer.
+# Toutes les valeurs viennent de la projection native clubLife.academyFollowUp. Refonte du 29/11/2026 (Léo : « pas de
+# tuiles ») : une LIGNE par jeune façon Effectif (visage, nom + (i), lettres du staff, tendance ▲▼=, temps de jeu,
+# plafond en mini-barre, pastilles infirmerie / JIFF / suivi), en-têtes triables, filtres en pastilles, défilement au
+# lieu de pages ; à gauche des chiffres colorés au lieu des phrases, compétitions en pastilles cliquables.
 const G = preload("res://ui/carnet_skin.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const K = preload("res://ui/player_knowledge_text.gd")
-const PAGE_SIZE := 8
+const Charte = preload("res://ui/charte.gd")
+const P = preload("res://ui/immersive08/pastilles_club.gd")
+const L = preload("res://ui/immersive08/centre_compact_listes.gd")
+const Juniors = preload("res://ui/immersive08/centre_juniors.gd")
 
 static func build(app: Control) -> Control:
 	var page := G.h(16)
@@ -16,136 +20,282 @@ static func build(app: Control) -> Control:
 	if not app.management_ui.get("academy_follow_up") is Dictionary: app.management_ui["academy_follow_up"] = {"mode": "crabos"}
 	var state: Dictionary = app.management_ui["academy_follow_up"]
 	var mode := str(state.get("mode", "crabos"))
-	var notes := G.panel(page, .72)
-	G.chapter(notes, "13", "Centre de formation", "Suivre la progression, sans rien décider ici.", app.accent)
+	var ctx := {"app": app, "state": state, "hote": null, "page": null}
+	ctx.reconstruire = func(): app._render()
+	var notes := G.panel(page, .55)
+	G.chapter(notes, "13", "Centre de formation", "", app.accent, "Suivre la progression, sans rien décider ici. Génération, promotions et premiers contrats : Formation et Centre.")
 	var text := G.scroll(notes)
 	if not data.get("available", false):
-		text.add_child(G.wrap("Le suivi des Crabos et des Espoirs s’ouvre avec les groupes du centre de formation.", 16))
+		text.add_child(P.pastille("Centre à ouvrir", P.ORANGE, "lock", "Le suivi des Crabos et des Espoirs s’ouvre avec les groupes du centre de formation."))
 		text.add_child(G.button("LE CENTRE DE FORMATION →", func(): app._navigate("Formation")))
 		return page
-	_summary(text, data)
+	_summary(text, data, ctx)
 	text.add_child(G.separator())
-	_competitions(text, data.get("competitions", {}))
+	_competitions(ctx, text, data.get("competitions", {}))
 	text.add_child(G.separator())
-	for option: Array in [["crabos", "LES CRABOS · 16-17 ANS"], ["espoirs", "LES ESPOIRS · 18-21 ANS"]]:
-		var key: String = option[0]
-		var b := G.button(option[1], func():
-			state.mode = key
-			app._render())
-		b.name = "FollowUp" + key.capitalize()
-		if mode == key: G.selected(b, app.accent)
-		text.add_child(b)
-	text.add_child(G.wrap("Choix de la génération, promotions et premiers contrats restent dans les pages Formation et Centre.", 13))
-	text.add_child(G.button("GÉRER LA FORMATION →", func(): app._navigate("Formation")))
+	var gerer := G.button("GÉRER LA FORMATION →", func(): app._navigate("Formation"))
+	gerer.name = "FollowUpGererFormation"
+	gerer.clip_text = false
+	text.add_child(gerer)
 	var body := G.panel(page, 1.9)
 	var title := "Les Crabos" if mode == "crabos" else "Les Espoirs"
-	G.chapter(body, "14", title, "Niveau, progression, temps de jeu et infirmerie.", app.accent)
+	G.chapter(body, "14", title, "", app.accent)
+	var groupes := {"crabos": 0, "espoirs": 0}
 	var people: Array = []
 	for person: Dictionary in data.get("players", []):
-		if str(person.get("group", "")) == mode: people.append(person)
+		var g := str(person.get("group", ""))
+		if groupes.has(g): groupes[g] = int(groupes[g]) + 1
+		if g == mode: people.append(person)
 	var list := G.scroll(body)
 	list.get_parent().name = "FollowUpList"
-	if people.is_empty(): list.add_child(G.wrap("Aucun jeune dans ce groupe pour le moment.", 17))
-	var bounds := Vector2i(0, people.size())
-	if people.size() > PAGE_SIZE:
-		bounds = app.ClubViews._paged(app, body, "FollowUpPagination", people.size(), PAGE_SIZE, "academy_follow_up_" + mode)
-	for index: int in range(bounds.x, bounds.y):
-		_card(list, app, people[index], index, data)
+	_liste(ctx, list, people, data, mode, groupes)
 	return page
 
-static func _summary(parent: Node, data: Dictionary) -> void:
+static func _summary(parent: Node, data: Dictionary, ctx: Dictionary) -> void:
 	var crabos: Dictionary = data.get("crabos", {})
 	var espoirs: Dictionary = data.get("espoirs", {})
 	var summary: Dictionary = data.get("summary", {})
-	var groups := G.h(12)
-	parent.add_child(groups)
-	groups.add_child(G.metric("%s / %s" % [G.n(crabos.get("count", 0)), G.n(crabos.get("cap", 35))], "Crabos"))
-	groups.add_child(G.metric(G.n(espoirs.get("count", 0)), "Espoirs"))
-	groups.add_child(G.metric("%s / %s" % [G.n(data.get("total", 0)), G.n(data.get("capacity", 75))], "au centre"))
-	var watch := G.h(12)
-	parent.add_child(watch)
+	# Lignes « icône, libellé, chiffre coloré » façon bloc Groupe de l'Effectif (Moral / Confiance), jamais de phrase.
+	var lignes := G.v(2)
+	lignes.name = "FollowUpChiffres"
+	parent.add_child(lignes)
+	var s := clampf(L.C.density * 2.0, 1.0, 2.0)
+	var count_c := int(crabos.get("count", 0))
+	var cap_c := int(crabos.get("cap", 35))
+	var total := int(data.get("total", 0))
+	var capacity := int(data.get("capacity", 75))
 	var average: float = float(summary.get("progression", 0))
-	# Notation façon FM : sens de la progression, jamais l'écart chiffré du Niveau.
-	watch.add_child(G.metric(Notation.sens(average), "progression moyenne", G.GOOD if average > 0 else G.ALERT if average < 0 else G.INK))
-	watch.add_child(G.metric(G.n(summary.get("injured", 0)), "à l’infirmerie", G.ALERT if int(summary.get("injured", 0)) > 0 else G.INK))
-	watch.add_child(G.metric(G.n(summary.get("cracks", 0)), "cracks repérés", G.POTENTIAL_COLOR))
-	var lines: Array[String] = []
-	if int(summary.get("ending", 0)) > 0: lines.append("%s Espoir(s) en fin de contrat ou en dernière saison au centre." % G.n(summary.ending))
-	if int(summary.get("jiff", 0)) > 0: lines.append("%s jeune(s) déjà JIFF." % G.n(summary.jiff))
+	var injured := int(summary.get("injured", 0))
+	var ending := int(summary.get("ending", 0))
 	var report: Variant = summary.get("lastReport")
-	if report != null: lines.append("Dernier rapport du responsable de la formation : semaine %s." % G.n(report))
-	else: lines.append("Le responsable de la formation remet son rapport toutes les quatre semaines.")
-	parent.add_child(G.wrap("\n".join(lines), 13))
+	# Notation façon FM : sens de la progression, jamais l'écart chiffré du Niveau.
+	for t: Array in [
+		["%s / %s" % [G.n(count_c), G.n(cap_c)], "Crabos", P.ORANGE if count_c >= cap_c else P.BLEU, "Crabos", "people"],
+		[G.n(espoirs.get("count", 0)), "Espoirs", P.TURQUOISE, "Espoirs", "school"],
+		["%s / %s" % [G.n(total), G.n(capacity)], "Au centre", P.ORANGE if total >= capacity else Charte.IVOIRE, "Centre", "home"],
+		[Notation.sens(average), "Progression", P.VERT if average > 0 else P.ROUGE if average < 0 else Charte.IVOIRE, "Progression", "rating"],
+		[G.n(injured), "Infirmerie", P.ROUGE if injured > 0 else P.VERT, "Infirmerie", "heart"],
+		[G.n(summary.get("cracks", 0)), "Cracks", P.VIOLET, "Cracks", "star"],
+		[G.n(ending), "Fin de contrat", P.ORANGE if ending > 0 else Charte.IVOIRE, "FinContrat", "hourglass", "Espoirs en fin de contrat ou en dernière saison au centre"],
+		[G.n(summary.get("jiff", 0)), "JIFF", P.VERT, "Jiff", "flag"],
+		["S%s" % G.n(report) if report != null else "—", "Rapport", P.BLEU, "Rapport", "calendar", "Rapport du responsable de la formation toutes les quatre semaines"],
+	]:
+		# Crabos / Espoirs : la liste montre ce groupe ; Infirmerie et Cracks : la liste se trie sur leur colonne ;
+		# Au centre : page Centre. Les autres lignes restent neutres (aucun survol).
+		var action := Callable()
+		var cle := str(t[3])
+		match cle:
+			"Crabos", "Espoirs":
+				var groupe := cle.to_lower()
+				action = func():
+					ctx.state.mode = groupe
+					ctx.app._render()
+			"Infirmerie", "Cracks":
+				var tri := "infirmerie" if cle == "Infirmerie" else "suivi"
+				action = func():
+					ctx.state["tri_FollowUpListe"] = [tri, true]
+					ctx.app._render()
+			"Centre": action = func(): ctx.app._navigate("Centre")
+		_ligne_chiffre(lignes, str(t[4]), str(t[1]), str(t[0]), t[2], action, "FollowUpChiffre" + cle, str(t[5]) if t.size() > 5 else "", s)
 
-static func _competitions(parent: Node, data: Dictionary) -> void:
-	var box := G.section("Compétitions de jeunes", "Résultats et classements des Crabos et des Espoirs.")
+## Ligne de chiffre du panneau gauche : icône, libellé, valeur colorée à droite ; toute la ligne mène à `action`.
+static func _ligne_chiffre(parent: Node, icone: String, libelle: String, valeur: String, couleur: Color, action: Callable, id: String, bulle: String, s: float) -> void:
+	var haut := roundf(26.0 + 6.0 * s)
+	var h: HBoxContainer
+	var racine: Control
+	if action.is_valid():
+		var b := L._zone(action, id, libelle, 8, haut)
+		h = L._dans(b, 6, 10)
+		racine = b
+	else:
+		h = L._rangee(null, 10)
+		h.name = id
+		h.custom_minimum_size.y = haut
+		racine = h
+	L._icone(h, icone, roundi(14.0 + 4.0 * s), couleur)
+	L._txt(h, libelle, roundi(12.0 + 5.0 * s), Charte.IVOIRE, L.C.BOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	L._chiffre(h, valeur, roundi(16.0 + 8.0 * s), couleur, HORIZONTAL_ALIGNMENT_RIGHT)
+	if not bulle.is_empty():
+		racine.tooltip_text = bulle
+		if racine.mouse_filter == Control.MOUSE_FILTER_IGNORE: racine.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(racine)
+	L._marquer(racine)
+
+## Compétitions de jeunes : une pastille par compétition ; clic = petite fenêtre « Compétition junior » du Centre.
+static func _competitions(ctx: Dictionary, parent: Node, data: Dictionary) -> void:
+	var box := G.v(6)
 	box.name = "FollowUpCompetitions"
 	parent.add_child(box)
-	if not data.get("available", false):
-		box.add_child(G.wrap("Les résultats et les classements apparaîtront ici dès les premières rencontres de la saison.", 13))
+	box.add_child(G.label("Compétitions de jeunes", 17, G.INK, true))
+	var flux := L._flux(box, 6)
+	var taille := roundi((11.0 + 3.0 * clampf(L.C.density * 2.0, 1.0, 2.0)) / L.C.density)
+	var ouvrir := L._fenetre(ctx, func():
+		Juniors.ouvrir(ctx.app, ctx.page)
+		_voile_plein_ecran(ctx.page))
+	var liste: Array = data.get("competitions", []) if data.get("available", false) else []
+	if liste.is_empty():
+		for cat: Array in [["Crabos", P.BLEU], ["Espoirs", P.TURQUOISE]]:
+			flux.add_child(P.pastille(str(cat[0]), cat[1], "trophy", "Résultats et classements", taille, "FollowUpCompetition" + str(cat[0]), ouvrir))
 		return
-	for competition: Dictionary in data.get("competitions", []):
-		box.add_child(G.label(str(competition.get("name", "Compétition")), 17, G.INK, true))
+	for i: int in liste.size():
+		var competition: Dictionary = liste[i]
 		var standings: Array = competition.get("standings", [])
-		for position: int in mini(standings.size(), 6):
+		var bulle: Array[String] = []
+		for position: int in mini(standings.size(), 3):
 			var line: Dictionary = standings[position]
-			box.add_child(G.wrap("%d. %s · %s pts · %s matchs" % [position + 1, str(line.get("club", "—")), G.n(line.get("points", 0)), G.n(line.get("played", 0))], 13, G.INK))
-		var results: Array = competition.get("results", [])
-		for result: Variant in results.slice(maxi(0, results.size() - 3)):
-			if result is Dictionary and result.has("text"): box.add_child(G.wrap(str(result.text), 12))
-			elif result is String: box.add_child(G.wrap(result, 12))
+			bulle.append("%d. %s · %s pts" % [position + 1, str(line.get("club", "—")), G.n(line.get("points", 0))])
+		var nom := str(competition.get("name", "Compétition"))
+		flux.add_child(P.pastille(nom, P.TURQUOISE if nom.to_lower().contains("espoir") else P.BLEU, "trophy", "\n".join(bulle) if not bulle.is_empty() else nom, taille, "FollowUpCompetition%d" % i, ouvrir))
 
-static func _card(parent: Node, app: Control, person: Dictionary, index: int, data: Dictionary) -> void:
-	var tone: Color = G.POTENTIAL_COLOR if person.get("crack", false) else G.ALERT if int(person.get("injury", 0)) > 0 else G.accent_ink(app.accent)
-	var card := G.card(parent, tone)
-	card.set_meta("follow_up_id", person.get("id", ""))
-	var row := G.h(16)
-	card.add_child(row)
-	row.add_child(G.portrait(int(person.get("portraitIndex", index)), 48, person))
-	var identity := G.v(3)
-	G.fill(identity)
-	row.add_child(identity)
-	identity.add_child(G.wrap(str(person.get("name", "")), 23, G.INK))
-	identity.add_child(G.wrap("%s · %s ans" % [str(person.get("pos", "")), G.n(person.get("age", 0))], 13))
-	# Niveau et Potentiel : pastilles rondes des lettres du staff, comme l'Effectif (jamais un chiffre du moteur).
-	var notre := K.owned(person, true)
-	row.add_child(_lettre(Notation.lettre_champ(person, "rating", notre), "niveau", "FollowUpNiveau"))
-	row.add_child(_lettre(Notation.lettre_champ(person, "potential", K.owned(person)), "potentiel", "FollowUpPotentiel"))
-	var progression: Dictionary = person.get("progression", {})
-	var season_gain := int(progression.get("season", 0))
-	row.add_child(G.metric(Notation.sens(season_gain), "cette saison", G.GOOD if season_gain > 0 else G.ALERT if season_gain < 0 else G.INK))
-	var details: Array[String] = []
-	var month: Variant = progression.get("month")
-	if month != null: details.append("%s depuis le dernier rapport" % Notation.sens(int(month)))
-	details.append("%s min · %s match(s) en équipe première" % [G.n(person.get("minutes", 0)), G.n(person.get("appearances", 0))])
-	var junior: Variant = person.get("juniorMinutes")
-	if junior != null: details.append("%s min chez les jeunes" % G.n(junior))
-	card.add_child(G.wrap(" · ".join(details), 13))
-	var flags: Array[String] = []
-	if person.get("crack", false): flags.append("PRODIGE" if person.get("prodigy", false) else "CRACK")
-	var injury := int(person.get("injury", 0))
-	if injury > 0: flags.append("BLESSÉ · %s SEM." % G.n(injury))
-	var jiff: Variant = person.get("jiff")
-	if jiff is Dictionary:
-		if jiff.get("status", false): flags.append("JIFF")
-		else: flags.append("JIFF · %s / 3 SAISONS" % G.n(jiff.get("centreSeasons", 0)))
-	var contract_end: Variant = person.get("contractEnd")
+## Cette page n'a pas la toile 2248 × 1230 du Centre : le voile de la petite fenêtre est recalé sur tout l'écran de jeu
+## (menu, bandeau, pied), et le reste à chaque changement de taille. La fenêtre elle-même ne bouge pas (centrée).
+static func _voile_plein_ecran(page: Control) -> void:
+	var calque := page.find_child(Juniors.NOM, false, false) as Control
+	var voile := calque.find_child(Juniors.NOM + "Voile", false, false) as Control if calque != null else null
+	if voile == null or not voile.is_inside_tree(): return
+	var caler := func():
+		if not is_instance_valid(voile) or not voile.is_inside_tree(): return
+		var ecran := voile.get_viewport_rect()
+		voile.global_position = ecran.position
+		voile.size = ecran.size
+	caler.call()
+	var fenetre := voile.get_viewport()
+	fenetre.size_changed.connect(caler)
+	voile.tree_exiting.connect(func(): if is_instance_valid(fenetre) and fenetre.size_changed.is_connected(caler): fenetre.size_changed.disconnect(caler))
+	var toile := page
+	toile.item_rect_changed.connect(caler)
+	voile.tree_exiting.connect(func(): if is_instance_valid(toile) and toile.item_rect_changed.is_connected(caler): toile.item_rect_changed.disconnect(caler))
+
+## Liste à lignes façon Effectif (liste commune du Centre : bandeau de filtres en pastilles, en-têtes triables, survol de
+## ligne). Clic sur la ligne ou le nom = fiche complète ; (i) après le nom = mini-fiche après 0,5 s.
+static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionary, mode: String, groupes: Dictionary) -> void:
+	var app: Control = ctx.app
 	var season := int(data.get("season", 0))
-	if contract_end != null:
-		flags.append("CONTRAT ESPOIR · FIN DE SAISON" if int(contract_end) <= season else "CONTRAT ESPOIR · SAISON %s" % G.season_label(contract_end))
-	if person.get("lastSeason", false): flags.append("DERNIÈRE SAISON AU CENTRE")
-	var cap: Variant = person.get("matchCap")
-	if cap is Dictionary:
-		var count := int(cap.get("count", 0))
-		var limit := int(cap.get("limit", 30))
-		flags.append("%s / %s MATCHS" % [G.n(count), G.n(limit)])
-		G.gauge(card, "Plafond de matchs", float(count), float(limit), G.ALERT if count >= int(data.get("matchCap", {}).get("warning", 25)) else G.GOOD)
-	if not flags.is_empty(): card.add_child(G.label("  ·  ".join(flags), 12, tone, true))
+	var warning := int(data.get("matchCap", {}).get("warning", 25))
+	# La page carnet est en pixels réels : colonnes, corps et pastilles suivent la fenêtre (gabarit 1280 → ×2 en 2560),
+	# pour garder des lignes lisibles façon Effectif à toutes les tailles.
+	var s := clampf(L.C.density * 2.0, 1.0, 2.0)
+	var f := roundi(13.0 + (s - 1.0) * 6.0)
+	var w := func(base: float) -> int: return roundi(base * s)
+	var colonnes := [
+		{"k": "nom", "t": "JOUEUR", "tri": true, "desc": false},
+		{"k": "poste", "t": "POSTE", "w": w.call(114), "tri": true, "desc": false},
+		{"k": "age", "t": "ÂGE", "w": w.call(30), "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
+		{"k": "niv", "t": "NIV.", "w": w.call(36), "a": HORIZONTAL_ALIGNMENT_CENTER, "tri": true},
+		{"k": "pot", "t": "POT.", "w": w.call(36), "a": HORIZONTAL_ALIGNMENT_CENTER, "tri": true},
+		{"k": "saison", "t": "SAISON", "w": w.call(48), "a": HORIZONTAL_ALIGNMENT_CENTER, "tri": true},
+		{"k": "min", "t": "MIN.", "w": w.call(40), "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
+		{"k": "plafond", "t": "MATCHS", "w": w.call(84), "tri": true},
+		{"k": "infirmerie", "t": "INFIRMERIE", "w": w.call(68), "tri": true},
+		{"k": "jiff", "t": "JIFF", "w": w.call(42), "tri": true},
+		{"k": "suivi", "t": "SUIVI", "w": w.call(66), "tri": true},
+	]
+	var lettre := (16.0 + 4.0 * s) / L.C.density
+	var cellule := func(cel: Control, col: Dictionary, e: Dictionary):
+		var progression: Dictionary = e.get("progression", {})
+		var al: HorizontalAlignment = col.get("a", HORIZONTAL_ALIGNMENT_LEFT)
+		match str(col.k):
+			"nom": _joueur(app, cel, e, f, roundi(22.0 + 3.0 * s))
+			"poste": L._txt(cel, e.get("pos", "—"), f, Charte.IVOIRE_2, null, al, true)
+			"age": L._txt(cel, G.n(e.get("age", "—")), f, Charte.IVOIRE, null, al, true)
+			# Niveau et Potentiel : pastilles rondes des lettres du staff, comme l'Effectif (jamais un chiffre du moteur).
+			"niv": cel.add_child(Notation.porte_pastille(Notation.lettre_champ(e, "rating", K.owned(e, true)), lettre, "FollowUpNiveau"))
+			"pot": cel.add_child(Notation.porte_pastille(Notation.lettre_champ(e, "potential", K.owned(e)), lettre, "FollowUpPotentiel"))
+			"saison":
+				var gain := int(progression.get("season", 0))
+				L._txt(cel, Notation.sens(gain), f + 2, P.VERT if gain > 0 else P.ROUGE if gain < 0 else Charte.IVOIRE_2, Charte.TITRE_EXTRA, al, true).name = "FollowUpSaison"
+			"min": L._txt(cel, G.n(e.get("minutes", 0)), f, P.BLEU if int(e.get("minutes", 0)) > 0 else Charte.IVOIRE_3, null, al, true)
+			"plafond":
+				# Matchs en équipe première et plafond de la saison : mini-barre + « 4/30 ».
+				var cap: Variant = e.get("matchCap")
+				if not cap is Dictionary:
+					L._txt(cel, G.n(e.get("appearances", 0)), f, Charte.IVOIRE_2, null, al, true)
+					return
+				var count := int(cap.get("count", e.get("appearances", 0)))
+				var limit := maxi(1, int(cap.get("limit", 30)))
+				var teinte: Color = P.ROUGE if count >= limit else P.ORANGE if count >= warning else P.VERT
+				var barre := L._barre(cel, float(count) / float(limit), teinte, roundf(4.0 + s * 2.0))
+				barre.name = "FollowUpPlafond"
+				barre.custom_minimum_size.x = w.call(32)
+				L._txt(cel, "%d/%d" % [count, limit], f - 1, teinte, L.C.BOLD)
+			"infirmerie":
+				var injury := int(e.get("injury", 0))
+				if injury > 0: _pastille(cel, "✕ %d sem." % injury, P.ROUGE, f - 1).name = "FollowUpBlesse"
+				else: L._txt(cel, "—", f, Charte.IVOIRE_3, null, al, true)
+			"jiff":
+				var jiff: Variant = e.get("jiff")
+				if not jiff is Dictionary: L._txt(cel, "—", f, Charte.IVOIRE_3, null, al, true)
+				elif jiff.get("status", false): _pastille(cel, "JIFF", P.VERT, f - 1).name = "FollowUpJiff"
+				else: _pastille(cel, "%s/3" % G.n(jiff.get("centreSeasons", 0)), P.BLEU, f - 1).name = "FollowUpJiff"
+			"suivi":
+				if e.get("crack", false): _pastille(cel, "★ " + ("Prodige" if e.get("prodigy", false) else "Crack"), P.VIOLET, f - 1).name = "FollowUpCrack"
+				var fin: Variant = e.get("contractEnd")
+				if fin != null and int(fin) <= season: _pastille(cel, "Fin", P.ORANGE, f - 1).name = "FollowUpFinContrat"
+				elif e.get("lastSeason", false): _pastille(cel, "Dernière", P.ORANGE, f - 1).name = "FollowUpDerniere"
+				elif not e.get("crack", false): L._txt(cel, "—", f, Charte.IVOIRE_3, null, al, true)
+	var cle := func(e: Dictionary, k: String) -> Variant:
+		match k:
+			"nom": return str(e.get("name", ""))
+			"poste": return str(e.get("pos", ""))
+			"age": return int(e.get("age", 0))
+			"niv": return Notation.tri_champ(e, "rating", K.owned(e, true))
+			"pot": return Notation.tri_champ(e, "potential", K.owned(e))
+			"saison": return signi(int(e.get("progression", {}).get("season", 0)))
+			"min": return int(e.get("minutes", 0))
+			"plafond": return int(e.get("matchCap", {}).get("count", 0)) if e.get("matchCap") is Dictionary else int(e.get("appearances", 0))
+			"infirmerie": return int(e.get("injury", 0))
+			"jiff": return (10 if e.jiff.get("status", false) else int(e.jiff.get("centreSeasons", 0))) if e.get("jiff") is Dictionary else null
+			"suivi": return (2 if e.get("prodigy", false) else 1) if e.get("crack", false) else 0
+		return null
+	var au_clic := func(e: Dictionary, _l: Control):
+		var id := str(e.get("id", ""))
+		if id.is_empty(): return
+		var cible := {"kind": "academy", "id": id}
+		if not app.navigation_controller.entity_available(cible): cible = {"kind": "player", "id": id, "section": ""}
+		app.navigation_controller.open_entity(cible)
+	var filtres := func(fl: Control):
+		for d: Array in [["crabos", "Crabos · 16-17 ans", P.BLEU], ["espoirs", "Espoirs · 18-21 ans", P.TURQUOISE]]:
+			var valeur := str(d[0])
+			var b := L._pilule(fl, str(d[1]), d[2], mode == valeur, func():
+				ctx.state.mode = valeur
+				app._render(), "FollowUp" + valeur.capitalize(), G.n(groupes.get(valeur, 0)))
+			b.set_meta("follow_up_mode", valeur)
+	var bloc := L._liste(ctx, parent, colonnes, people, cellule, cle, au_clic, func(e: Dictionary, _r: int): return "FollowUpLigne_" + str(e.get("id", "")).validate_node_name(), "FollowUpListe", filtres, [], ["niv", true])
+	# En-têtes à la taille du corps ; la feuille carnet ne repeint pas ces contrôles (déjà à la charte).
+	var entete := bloc.find_child("FollowUpListeEntete", true, false)
+	if entete != null:
+		for b: Node in entete.get_children():
+			if b is Button: (b as Button).add_theme_font_size_override("font_size", f - 1)
+	L._marquer(bloc)
 
-## Colonne d'une lettre : pastille ronde (taille de l'Effectif) puis sa légende.
-static func _lettre(l: Dictionary, legende: String, nom: String) -> VBoxContainer:
-	var c := G.v(4)
-	G.fill(c)
-	c.add_child(Notation.porte_pastille(l, 40.0, nom))
-	c.add_child(G.wrap(legende, 13))
-	return c
+## Cellule « joueur » : visage, nom, (i) juste après le nom (mini-fiche après 0,5 s) ; clic = fiche complète (ligne).
+static func _joueur(app: Control, cel: Control, e: Dictionary, f: int, cote: int) -> void:
+	L._portrait(cel, e, cote)
+	var nom := L._txt(cel, e.get("name", ""), f, Charte.IVOIRE, L.C.BODY)
+	nom.name = "FollowUpNom"
+	nom.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var id := str(e.get("id", ""))
+	if id.is_empty(): return
+	var info := L.CarteSurvol.lier_info(app, nom, id, "academy")
+	# Le (i) reste au niveau de la liste : une petite fenêtre ouverte par-dessus le recouvre (pas de z-index propre).
+	if info != null: info.z_index = 0
+	# Nom long : tronqué avec « … », le (i) reste entier juste à côté (place gardée dans la cellule).
+	# (Texte raccourci à la main : un Label à clip_text couperait aussi le (i), qui est son enfant.)
+	var complet := nom.text
+	var reserve := float(cote) + 6.0 + (info.size.x + 8.0 if info != null else 0.0)
+	nom.text = complet.left(3) + "…" if complet.length() > 4 else complet
+	var ajuster := func():
+		if not is_instance_valid(nom) or not is_instance_valid(cel) or cel.size.x <= 0.0: return
+		var place := cel.size.x - reserve
+		var t := complet
+		if L._mesure(t, f, L.C.BODY) > place:
+			while t.length() > 3 and L._mesure(t + "…", f, L.C.BODY) > place: t = t.left(t.length() - 1)
+			t = t.strip_edges() + "…"
+		if nom.text != t: nom.text = t
+	cel.resized.connect(ajuster)
+
+## Pastille d'état d'une cellule (voile de la couleur + mot), au corps de la liste.
+static func _pastille(parent: Node, texte: String, couleur: Color, taille: int) -> PanelContainer:
+	var p := L._pastille(parent, texte, couleur)
+	for l: Node in p.find_children("*", "Label", true, false): (l as Label).add_theme_font_size_override("font_size", taille)
+	return p

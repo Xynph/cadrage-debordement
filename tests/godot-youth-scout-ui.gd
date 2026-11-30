@@ -68,6 +68,23 @@ func confirm_action() -> void:
 	check(windows.size()==1 or en_place.size()==1,"Confirmation publique réellement ouverte")
 	if windows.size()==1: await press(windows[0].get_ok_button());await response("confirmation")
 	elif en_place.size()==1: en_place[0].pressed.emit();await response("confirmation")
+## Suivi des jeunes : un clic choisit et valide (règle de Léo, accord de la direction 29/11) ; aucune confirmation ne
+## s'ouvre, la vraie commande part tout de suite.
+func direct_action(id: String) -> void:
+	var windows:=app.find_children("*","ConfirmationDialog",true,false).filter(func(d):return d.visible)
+	var en_place:=app.find_children("*ConfirmationOk","Button",true,false).filter(func(b):return b.is_visible_in_tree())
+	check(windows.is_empty() and en_place.is_empty(),"Clic direct, sans confirmation : "+id)
+	await response(id)
+## Pastille d'enjeu « progression ciblée remise à zéro » : visible seulement si l'objectif choisi change la qualité
+## réellement travaillée alors qu'une progression ciblée est en cours (même règle que le moteur).
+func reset_badge_matches(view: Node,person: Dictionary) -> void:
+	var plan:=view.find_child("YouthPlan",true,false) as OptionButton
+	var focus:=view.find_child("YouthFocus",true,false) as OptionButton
+	var key: String=str(plan.get_item_metadata(plan.selected)) if plan!=null and plan.item_count>0 else ""
+	var target: String=str(focus.get_item_metadata(focus.selected)) if focus!=null and key in ["specialist","integration"] and focus.item_count>0 else "equilibre"
+	var expected: bool=person.get("model","")!="annual-v11" and num(person.get("current",{}).get("focusedXP",0),0.0)>0.0 and person.get("activeFocus")!=null and target!=str(person.activeFocus)
+	var badge:=view.find_child("YouthPlanReset",true,false) as Control
+	check(badge!=null and badge.is_visible_in_tree()==expected,"Pastille d'enjeu avant le clic (attendue : %s)"%expected)
 func open_scout() -> AcceptDialog:
 	app._clear_dialogs();app._navigate("Recrutement");await settle()
 	var tabs=app.body.find_child("MarketTabs",true,false)
@@ -258,7 +275,7 @@ func run() -> void:
 			await press(player_button("RegenScoutWatch",signed_id));await response("retirer joueur signé")
 			check(not app.model.clubLife.regenScouting.shortlist.any(func(p):return p.id==signed_id),"Archive du joueur signé retirable")
 	# Opt-in creates the reference; changing the plan grants no immediate growth.
-	young=await open_youth();await press(button("YouthDevelopmentEnable"));await confirm_action()
+	young=await open_youth();await press(button("YouthDevelopmentEnable"));await direct_action("suivi démarré")
 	check(app.model.clubLife.youthDevelopment.enabled,"Activation explicite persistante")
 	young=await open_youth()
 	var xp: Dictionary={};var annual: Dictionary={}
@@ -276,7 +293,8 @@ func run() -> void:
 			if plan.get_item_metadata(i)=="integration":await choose(young,"YouthPlan",i)
 		var quality:=young.find_child("YouthFocus",true,false) as OptionButton
 		check(quality.visible and quality.item_count>0,"Plan intégration XP cible une qualité publique")
-		await press(button("YouthPlanSave"));await confirm_action()
+		reset_badge_matches(young,xp)
+		await press(button("YouthPlanSave"));await direct_action("objectif appliqué")
 		var actual: Dictionary=app.model.clubLife.youthDevelopment.players.filter(func(p):return p.id==xp.id)[0]
 		check(actual.plan=="integration" and actual.focus!=null,"Plan XP réel enregistré")
 		check(actual.rating==xp.rating and actual.current.attributes==xp.current.attributes,"Changer objectif n’ajoute aucun gain immédiat")
@@ -298,10 +316,10 @@ func run() -> void:
 	var annual_focus:=young.find_child("YouthFocus",true,false) as OptionButton
 	check(annual_focus.item_count==0 and not annual_focus.visible,"Profil annuel : aucune qualité ciblée inventée")
 	var annual_requests: int=app.bridge._next_id
-	await press(button("YouthPlanSave"))
-	var confirmations:=app.find_children("*","ConfirmationDialog",true,false).filter(func(d):return d.visible)
-	check(confirmations.size()==1,"Profil annuel : confirmation explicite avant tout objectif")
-	if confirmations.size()==1: await press(confirmations[0].get_cancel_button())
+	# Clic direct (accord de la direction 29/11) : choisir un objectif sans l'appliquer ne commande rien ; un profil
+	# annuel n'a jamais de progression ciblée à perdre, donc jamais de pastille d'enjeu.
+	reset_badge_matches(young,annual)
+	check(button("YouthPlanSave")!=null,"Profil annuel : objectif applicable d'un clic")
 	check(app.bridge._next_id==annual_requests,"Annuler la projection annuelle ne commande aucun changement")
 	app._clear_dialogs();app.model=annual_model
 	app._clear_dialogs();await command("snapshot")

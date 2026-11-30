@@ -25,15 +25,15 @@ test('Sauvegarde mondiale : les seuls face-à-face bénéficient de la borne de 
  h.run("delete S.interclubWorld.pairs['0:116']");
  assert.throws(()=>h.run("S.interclubWorld.pairs['0:1'].games++;validateCareer(S)"),/face-à-face/);
 });
-test('Domaines monde : note et conférence semaine35, quatre classements distincts',()=>{
+test('Domaines monde : note semaine35, journal de presse en lecture, quatre classements distincts',()=>{
  const h=world();h.run('S.round=35;S.worldMode.week=35');
  // Contrôle des domaines sur une horloge de fixture. Aucune saison jouée n'est revendiquée.
  h.run(`const notes35=(${require('../native/engine/coach-notes.cjs').factory.toString()})();notes35.execute('coach_note_save',{context:{season:S.season,week:35,club:S.club},target:'career',text:'Préparer les prochaines rencontres.'});notes35.validate(S);`);
  assert.equal(h.run('S.coachNotebook.entries[0].week'),35);
  h.run(`const press35=(${require('../native/engine/press.cjs').factory.toString()})();var journal35=press35.project();`);
  const ids=JSON.parse(h.run('JSON.stringify(journal35.journal.divisions.map(d=>d.id))'));for(const id of ['elite','accession','prem','urc'])assert.ok(ids.includes(id),id);
- h.run(`press35.execute('press_conference',{context:{season:S.season,week:35,club:S.club},answers:journal35.conference.questions.map(q=>({questionId:q.id,answerId:q.answers[0].id}))});press35.validate(S);`);
- assert.ok(h.run('S.pressConference.history.every(h=>h.week===35)'));
+ assert.equal(h.run('journal35.conference.available'),false,'Plus de conférence de presse (29/11/2026)');assert.ok(h.run('press35.validate(S)'));
+ assert.equal(h.run('journal35.context.week'),35);
  const before=h.run('JSON.stringify(S.coachNotebook)');assert.throws(()=>h.run("notes35.execute('coach_note_save',{context:{season:S.season,week:34,club:S.club},target:'career',text:'Contexte périmé.'})"));assert.equal(h.run('JSON.stringify(S.coachNotebook)'),before);
  assert.throws(()=>h.run('S.coachNotebook.entries[0].week=47;notes35.validate(S)'),/note|carnet/i);
 });

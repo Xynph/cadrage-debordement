@@ -1,7 +1,7 @@
 extends RefCounted
 ## Préparation › onglet « Consignes » et sous-page « Le plan proposé par le staff » (option A de la revue visuelle du
-## 21/11/2026, n° 5, choisie par Léo) : une tuile par intention, petit schéma de terrain dessiné, titre et pastilles
-## d'effet ▲/▼ ; le plan du staff montre les barres du rapport de force qui le fondent. Aucune phrase à l'écran :
+## 21/11/2026, n° 5, choisie par Léo ; listes à lignes depuis le 29/11/2026) : une ligne par intention, miniature du
+## schéma de terrain dessiné, nom et pastilles d'effet ▲/▼ ; le plan du staff montre les barres du rapport de force qui le fondent. Aucune phrase à l'écran :
 ## les explications vont dans les ronds « i » et les infobulles. Commande inchangée : `set_tactics`.
 ## `page` : le canevas de la Préparation (preparation_canvas.gd), dont on réutilise les aides (_titre, _zone, _marque…).
 const C = preload("res://ui/immersive08/components.gd")
@@ -100,7 +100,7 @@ class Schema extends Control:
 		for x in [.27, .73]: draw_line(Vector2(w * x, h * .06), Vector2(w * x, h * .94), Color(ligne, .18), e)
 		var nous := Charte.IVOIRE
 		var eux := Color(R.ORANGE, .9)
-		var r := h * .045
+		var r := maxf(3.2, h * .045)  # miniature des listes : joueurs encore lisibles
 		var epais := maxf(2.0, h * .028)
 		if cote == "attack":
 			var porteur := Vector2(w * .38, h * .5)
@@ -288,43 +288,53 @@ static func consignes(page) -> void:
 			zone.custom_minimum_size = Vector2(C.px(1063), C.px(60))
 			D.text(zone, 6, 40, "—", 26, C.MUTED, 600)
 			continue
-		_tuiles_schema(page, zone, pair, options, choisie)
+		_lignes_schema(page, zone, pair, options, choisie)
 	var foot := D.panel(section, Rect2(0, 871, 2248, 95), "", "", "", "PreparationPlaybookNote")
 	D.text(foot, 23, 58, "Consignes par zone", 30, C.IVORY, 700, 600)
 	R.rond(foot, 23 + R.largeur("Consignes par zone", 30) + 18, 47, "Les consignes locales et les phases arrêtées se règlent dans le carnet de jeu.", "i", "PreparationZonesInfo")
 	page._bouton(foot, Rect2(1702, 20, 523, 55), "Consignes par zone et phases arrêtées", func(): page.app._navigate("Plan de jeu"), "lien", "arrow", "PreparationOpenZones")
 
-## Grille de tuiles (deux colonnes) : schéma de terrain dessiné, titre, pastilles d'effet ; la tuile entière choisit.
-static func _tuiles_schema(page, zone: Control, pair: Array, options: Array, choisie: String) -> void:
-	var colonnes := 2
-	var ecart := 16.0
-	var lignes := ceili(options.size() / float(colonnes))
-	var w := (1063.0 - ecart) / colonnes
-	var h := clampf((751.0 - ecart * (lignes - 1)) / lignes, 300.0, 345.0)
-	zone.custom_minimum_size = Vector2(C.px(1063), C.px(lignes * h + (lignes - 1) * ecart))
+## Liste à lignes (Léo, 29/11/2026 : « pas de tuiles », référence Effectif) : une ligne par intention — rond du côté
+## (ballon bleu / bouclier violet), miniature du schéma (un clic l'agrandit en petite fenêtre), nom, pastilles d'effet,
+## pastille « Choisie » ; la ligne entière choisit.
+static func _lignes_schema(page, zone: Control, pair: Array, options: Array, choisie: String) -> void:
+	var w := 1063.0
+	var h := 104.0
+	var ecart := 8.0
+	var couleur: Color = R.BLEU if pair[0] == "attack" else R.VIOLET
+	zone.custom_minimum_size = Vector2(C.px(w), C.px(options.size() * (h + ecart) - ecart))
 	for n in options.size():
 		var option: Dictionary = options[n]
 		var choisi := str(option.id) == choisie
-		var x := (n % colonnes) * (w + ecart)
-		var y := floorf(n / float(colonnes)) * (h + ecart)
 		var tuile := Control.new()
 		tuile.name = "Tuile_" + str(option.id)
 		tuile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		zone.add_child(tuile)
-		D.place(tuile, Rect2(x, y, w, h))
-		bouton_carte(page, tuile, Rect2(0, 0, w, h), pair, option, choisi, Charte.PANNEAU_3 if choisi else Charte.PANNEAU_2)
-		var effets: Array = EFFETS.get(pair[0], {}).get(str(option.id), [])
+		D.place(tuile, Rect2(0, n * (h + ecart), w, h))
+		var fond: Color = Charte.PANNEAU_2.lerp(couleur, .16) if choisi else (Charte.PANNEAU_2 if n % 2 == 0 else Charte.PANNEAU_2.lerp(Charte.IVOIRE, .03))
+		var bouton := bouton_carte(page, tuile, Rect2(0, 0, w, h), pair, option, choisi, fond)
+		if choisi:
+			for etat in ["normal", "disabled", "hover"]:
+				var style := _style_carte(fond, couleur, 2)
+				style.border_width_left = 7
+				bouton.add_theme_stylebox_override(etat, style)
+		var rond := D.rect(tuile, Rect2(18, (h - 44) / 2.0, 44, 44), couleur if choisi else Color(couleur, .2), Charte.RAYON_PILULE)
+		var icone := C.icon(str(pair[4]), 24, Charte.PANNEAU if choisi else couleur)
+		rond.add_child(icone)
+		D.place(icone, Rect2(10, 10, 24, 24))
+		# Miniature du schéma dans la ligne (le grand schéma s'ouvre depuis Tactique › Consignes) : la liste garde une seule
+		# commande par ligne, comme les tests de focus et de défilement de la Préparation l'exigent.
 		var schema := Schema.new()
 		schema.name = "Schema_" + str(option.id)
 		schema.cote = pair[0]
 		schema.id = str(option.id)
-		schema.accent = R.VERT if pair[0] == "attack" else R.BLEU
-		schema.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		schema.accent = couleur
 		tuile.add_child(schema)
-		D.place(schema, Rect2(14, 14, w - 28, h - 150))
-		page._titre(tuile, 18, h - 98, str(option.label).to_upper(), 30, Charte.IVOIRE, w - 36)
-		pastilles(page, tuile, 18, h - 78, w - 36, effets, 18)
-		if choisi: coche(tuile, w - 24, 26)
+		D.place(schema, Rect2(78, 10, 150, h - 20))
+		page._titre(tuile, 248, 44, str(option.label).to_upper(), 28, couleur if choisi else Charte.IVOIRE, 520)
+		var effets: Array = EFFETS.get(pair[0], {}).get(str(option.id), [])
+		pastilles(page, tuile, 248, 56, w - 248 - 24, effets, 16)
+		if choisi: coche(tuile, w - 20, 14)
 		_ignorer(tuile)
 
 ## ---- Sous-page « Le plan proposé par le staff » --------------------------------------------------------

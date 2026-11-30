@@ -3,6 +3,10 @@ const Copy = preload("res://ui/management_copy.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Charte = preload("res://ui/charte.gd")
+const C = preload("res://ui/immersive08/components.gd")
+## Couleurs communes (Consignes, en-tête Tactique) : attaque bleue, défense violette.
+const ATTAQUE := Pastilles.BLEU
+const DEFENSE := Pastilles.VIOLET
 
 static func _choose(app: Control, key: String, value: String, zone: String = "", staff: bool = false) -> void:
 	var payload := {"context":app.model.clubLife.playbook.context.duplicate(true), "key":key, "value":value}
@@ -100,31 +104,60 @@ static func _advice(app: Control, parent: Container, data: Dictionary, available
 		# Avant le match : la lecture arrive au coup d'envoi ; d'ici là, zones et phases arrêtées se préparent (un clic y mène).
 		var attente := _rangee(parent)
 		attente.name = "PlaybookAdviceAttente"
-		attente.add_child(Pastilles.pastille("Pendant le match", Pastilles.BLEU, "clock", "La lecture du rapport de force apparaîtra pendant le match ; ajustable en pause.", 20, "PlaybookAdvicePendant"))
+		# « Pendant le match » n'ouvre rien : teinte neutre ; Zones et Phases arrêtées mènent à leur onglet.
+		attente.add_child(Pastilles.pastille("Pendant le match", Charte.IVOIRE_2, "clock", "La lecture du rapport de force apparaîtra pendant le match ; ajustable en pause.", 20, "PlaybookAdvicePendant"))
 		attente.add_child(Pastilles.pastille("Zones", Pastilles.VERT, "flag", "Préparer les quatre zones", 20, "PlaybookAdviceZones", func(): _onglet(app, 0)))
 		attente.add_child(Pastilles.pastille("Phases arrêtées", Pastilles.VERT, "ball", "Préparer les phases arrêtées", 20, "PlaybookAdvicePhases", func(): _onglet(app, 1)))
-		# Ce qui est prêt pour le coup d'envoi : une tuile par zone (attaque appliquée) et par phase arrêtée.
-		var zones := _rangee(parent)
+		_egaliser.call_deferred(attente)
+		# Ce qui est prêt pour le coup d'envoi, en lignes façon Effectif : une ligne par zone (attaque, défense, état)
+		# et par phase arrêtée ; un clic sur la ligne ouvre l'onglet où la régler.
+		var zones := C.v(6)
 		zones.name = "PlaybookAdvicePretZones"
+		parent.add_child(zones)
+		zones.add_child(C.label("ZONES", 18, Charte.IVOIRE_3, true, 700))
+		var numero := 0
 		for zone: Dictionary in data.get("zones", []):
-			zones.add_child(Pastilles.tuile(_libelle(data.get("attackOptions", []), str(zone.get("effectiveAttack", ""))), str(zone.get("label", "")), Pastilles.VERT if zone.get("attack") != "inherit" else Charte.IVOIRE, Charte.PANNEAU_2, 24, "PlaybookAdvicePret_" + str(zone.get("id", "")), false, func(): _onglet(app, 0)))
-		var phases := _rangee(parent)
+			numero += 1
+			var ligne := _ligne(zones, "PlaybookAdvicePret_" + str(zone.get("id", "")), func(): _onglet(app, 0))
+			ligne.add_child(_cellule(C.label("%02d" % numero, 24, Charte.IVOIRE_3, true, 800), 50))
+			ligne.add_child(_cellule(C.label(str(zone.get("label", "")), 24, Charte.IVOIRE, true, 700), 300))
+			ligne.add_child(_cellule(Pastilles.pastille(_libelle(data.get("attackOptions", []), str(zone.get("effectiveAttack", ""))), ATTAQUE, "ball", "Attaque", 20), 300))
+			ligne.add_child(_cellule(Pastilles.pastille(_libelle(data.get("defenceOptions", []), str(zone.get("effectiveDefence", ""))), DEFENSE, "shield", "Défense", 20), 300))
+			var locale: bool = zone.get("attack") != "inherit" or zone.get("defence") != "inherit"
+			ligne.add_child(Pastilles.pastille("Consigne locale" if locale else "Plan principal", Pastilles.TURQUOISE if locale else Charte.IVOIRE_2, "flag-solid" if locale else "renew", "", 17))
+			_fin(ligne)
+		var phases := C.v(6)
 		phases.name = "PlaybookAdvicePretPhases"
+		parent.add_child(phases)
+		phases.add_child(C.label("PHASES ARRÊTÉES", 18, Charte.IVOIRE_3, true, 700))
+		var icones := {"scrum": "people", "lineout": "flag", "kickoff": "ball"}
 		for phase: Dictionary in data.get("setPieces", []):
-			phases.add_child(Pastilles.tuile(_libelle(phase.get("options", []), str(phase.get("selected", ""))), str(phase.get("label", "")), Charte.IVOIRE, Charte.PANNEAU_2, 24, "PlaybookAdvicePret_" + str(phase.get("key", "")), false, func(): _onglet(app, 1)))
+			var ligne := _ligne(phases, "PlaybookAdvicePret_" + str(phase.get("key", "")), func(): _onglet(app, 1))
+			ligne.add_child(_cellule(C.icon(icones.get(str(phase.get("key", "")), "flag"), 24, Charte.IVOIRE_3), 50))
+			ligne.add_child(_cellule(C.label(str(phase.get("label", "")), 24, Charte.IVOIRE, true, 700), 300))
+			ligne.add_child(Pastilles.pastille(_libelle(phase.get("options", []), str(phase.get("selected", ""))), Pastilles.ORANGE, icones.get(str(phase.get("key", "")), "flag"), "", 20))
+			_fin(ligne)
 		return
 	var advice: Dictionary = data.staffAdvice
 	var card := G.panel(parent)
 	var tete := _rangee(card)
 	tete.add_child(G.label("Ce que voit l’adjoint", 19, G.INK, true))
 	tete.add_child(Pastilles.info("Un conseil de situation, jamais un changement automatique.", "i", "PlaybookAdviceInfo"))
-	# Rapport de force : tuiles chiffrées et pastilles (score, météo, exclusions).
-	var terrain := _rangee(card)
+	# Rapport de force en lignes : libellé + chiffre en pastille ; puis pastilles (score, météo, exclusions).
+	var terrain := C.v(6)
 	terrain.name = "PlaybookAdviceTerrain"
+	card.add_child(terrain)
 	if advice.has("ours") and advice.has("theirs"):
 		var ecart := int(advice.ours) - int(advice.theirs)
-		terrain.add_child(Pastilles.tuile("%d / %d" % [int(advice.ours), int(advice.theirs)], "joueurs sur le terrain", Pastilles.VERT if ecart > 0 else Pastilles.ROUGE if ecart < 0 else Charte.IVOIRE, Charte.PANNEAU_2, 30, "PlaybookAdviceJoueurs"))
-	if advice.has("remaining"): terrain.add_child(Pastilles.tuile(str(int(advice.remaining)), "min restantes", Pastilles.TURQUOISE, Charte.PANNEAU_2, 30, "PlaybookAdviceMinutes"))
+		var joueurs := _ligne(terrain, "PlaybookAdviceJoueurs", Callable())
+		joueurs.add_child(_cellule(C.label("Joueurs sur le terrain", 22, Charte.IVOIRE_2, true, 600), 340))
+		joueurs.add_child(Pastilles.pastille("%d / %d" % [int(advice.ours), int(advice.theirs)], Pastilles.VERT if ecart > 0 else Pastilles.ROUGE if ecart < 0 else Charte.IVOIRE_2, "people", "", 22))
+		_fin(joueurs)
+	if advice.has("remaining"):
+		var minutes := _ligne(terrain, "PlaybookAdviceMinutes", Callable())
+		minutes.add_child(_cellule(C.label("Minutes restantes", 22, Charte.IVOIRE_2, true, 600), 340))
+		minutes.add_child(Pastilles.pastille(str(int(advice.remaining)), Pastilles.TURQUOISE, "clock", "", 22))
+		_fin(minutes)
 	var etats := _rangee(card)
 	var score := str(advice.get("scoreNote", ""))
 	if not score.is_empty(): etats.add_child(Pastilles.pastille(score.left(1).to_upper() + score.substr(1), Pastilles.BLEU, "trophy", "", 18, "PlaybookAdviceScore"))
@@ -144,7 +177,7 @@ static func _advice(app: Control, parent: Container, data: Dictionary, available
 			if option.id == suggestion.value: label = str(option.label)
 		var conseil := _rangee(card)
 		var attaque: bool = suggestion.kind == "attack"
-		conseil.add_child(Pastilles.pastille(("Attaque · " if attaque else "Défense · ") + label, Pastilles.VERT if attaque else Pastilles.BLEU, "tactic" if attaque else "shield", str(suggestion.get("reason", "")), 19, "PlaybookAdviceConseil_" + str(suggestion.kind)))
+		conseil.add_child(Pastilles.pastille(("Attaque · " if attaque else "Défense · ") + label, ATTAQUE if attaque else DEFENSE, "ball" if attaque else "shield", str(suggestion.get("reason", "")), 19, "PlaybookAdviceConseil_" + str(suggestion.kind)))
 		for zone: Dictionary in data.zones:
 			if zone[suggestion.kind] == "inherit" or zone[suggestion.kind] == suggestion.value: continue
 			var button := G.button("ADAPTER « %s » → %s" % [zone.label, label], func(): _choose(app, str(suggestion.kind), str(suggestion.value), str(zone.id), true))
@@ -170,6 +203,77 @@ static func _onglet(app: Control, index: int) -> void:
 	app.management_ui.playbook_tab = index
 	var onglets := app.find_child("PlaybookTabs", true, false) as TabContainer
 	if onglets != null: onglets.current_tab = index
+
+## Ligne de liste façon Effectif : fond de ligne, survol qui se démarque, toute la ligne cliquable si `action` est donnée.
+## Rend la rangée (HBox) où poser les cellules ; appeler _fin(rangée) une fois remplie.
+static func _ligne(parent: Node, id: String, action: Callable) -> HBoxContainer:
+	var bouton := Button.new()
+	bouton.name = id
+	bouton.set_meta("immersive_style_applied", true)
+	bouton.custom_minimum_size.y = C.px(66)
+	bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var fond := C.box(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
+	Charte.sans_ombre(fond)
+	var survol := C.box(Charte.PANNEAU_2.lerp(Charte.IVOIRE, .06), Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
+	Charte.sans_ombre(survol)
+	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 0)
+	Charte.sans_ombre(focus)
+	focus.set_border_width_all(2)
+	for etat in ["normal", "disabled"]: bouton.add_theme_stylebox_override(etat, fond)
+	for etat in ["hover", "pressed"]: bouton.add_theme_stylebox_override(etat, survol)
+	bouton.add_theme_stylebox_override("focus", focus)
+	if action.is_valid():
+		bouton.focus_mode = Control.FOCUS_ALL
+		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		bouton.pressed.connect(action)
+	else:
+		bouton.disabled = true
+		bouton.focus_mode = Control.FOCUS_NONE
+		bouton.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rangee := C.h(16)
+	rangee.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rangee.offset_left = C.px(16)
+	rangee.offset_right = -C.px(16)
+	rangee.alignment = BoxContainer.ALIGNMENT_BEGIN
+	bouton.add_child(rangee)
+	parent.add_child(bouton)
+	return rangee
+
+## Ligne remplie : contenu transparent à la souris (la ligne seule réagit) et laissé tel quel par le style hérité.
+static func _fin(rangee: Control) -> void:
+	for enfant in rangee.get_children(): (enfant as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Pastilles._ignorer(rangee)
+	Pastilles._marquer(rangee.get_parent())
+
+## Rangée de pastilles une fois dans l'arbre : même hauteur pour toutes, et chaque pastille cliquable reprend la largeur
+## réelle de son contenu (calculée avant l'entrée dans l'arbre, elle pouvait être trop courte et coller sa voisine).
+static func _egaliser(rangee: Container) -> void:
+	if not is_instance_valid(rangee): return
+	var hauteur := maxf(30.0, float(C.px(40)))
+	for enfant in rangee.get_children():
+		var contenu := enfant.find_child("Contenu", false, false) as Control if enfant is Button else null
+		if contenu != null:
+			var minimum := contenu.get_combined_minimum_size()
+			(enfant as Control).custom_minimum_size = Vector2(minimum.x, hauteur)
+			contenu.position = Vector2.ZERO
+			contenu.size = Vector2(minimum.x, hauteur)
+		elif enfant is Control:
+			(enfant as Control).custom_minimum_size.y = hauteur
+	for mot: Node in rangee.find_children("*", "Label", true, false): (mot as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+## Cellule de largeur fixe (unités du gabarit), contenu centré verticalement.
+static func _cellule(contenu: Control, largeur: float) -> Control:
+	var cellule := CenterContainer.new()
+	cellule.use_top_left = false
+	cellule.custom_minimum_size.x = C.px(largeur)
+	cellule.size_flags_vertical = Control.SIZE_FILL
+	contenu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var gauche := HBoxContainer.new()
+	gauche.custom_minimum_size.x = C.px(largeur)
+	gauche.alignment = BoxContainer.ALIGNMENT_BEGIN
+	gauche.add_child(contenu)
+	cellule.add_child(gauche)
+	return cellule
 
 static func _rangee(parent: Node) -> HFlowContainer:
 	var rangee := HFlowContainer.new()

@@ -27,8 +27,6 @@ try{
  const profileFile=path.join(root,'profile','PrototypeGodot','donnees.json');
  refuseSavePublication(profileFile,()=>act('set_tactics',{attack:model.tactics.attacks.find(o=>o.id!==model.tactics.attack).id,defense:model.tactics.defense},false));
  act('new_career',{club:0,mode:'common'});
- // This real conference is a receipt case: publish it before other decisions.
- const press=model.clubLife.press;act('press_conference',{context:press.context,answers:press.conference.questions.map(q=>({questionId:q.id,answerId:q.answers[0].id}))});
  model=settleClubMeetings(model,baseline);
  for(let i=0;i<12;i++)act('set_tactics',{attack:model.tactics.attacks[(i+1)%model.tactics.attacks.length].id,defense:model.tactics.defense});
  const ctx=model.clubLife.clubSupport.context;

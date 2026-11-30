@@ -14,6 +14,7 @@ if(new Set(commands).size!==commands.length)throw Error('Commandes natives de do
 function bootstrap(){
  const definitions=Object.entries(domains).map(([key,d])=>JSON.stringify(key)+':('+d.factory.toString()+')()').join(',');
  return `${domains.clubMail.prelude}
+ ${domains.affairesTransferts.prelude}
  const nativeStaffCareerSources=(()=>{const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;};return freeze(typeof nativeStaffCareerSourcesText==='string'?JSON.parse(nativeStaffCareerSourcesText):{});})();
  let nativeStaffTransition=null;
  const CDNiveauCalcule=(()=>{const module={exports:{}};${niveauCalculeSource}
@@ -128,7 +129,7 @@ function bootstrap(){
 domains.managerPlanning=require('./manager-planning.cjs');
 // Fiche d'un club (XV type, effectif, clubs suivis) : native/engine/club-sheet.cjs.
 domains.clubSheet=require('./club-sheet.cjs');
-// Promesses publiques en conférence de presse (native/engine/press-promises.cjs), servies par le domaine press.
+// Promesses publiques déjà annoncées, soldées seulement (native/engine/press-promises.cjs), servies par le domaine press.
 domains.pressPromises=require('./press-promises.cjs');
 // Courrier du club avec réponses (native/engine/club-mail.cjs) ; ses données sont injectées dans la VM par le prélude.
 domains.clubMail=require('./club-mail.cjs');
@@ -164,6 +165,8 @@ domains.rechercheCiblee=require('./recherche-ciblee.cjs');
 domains.agentsJoueurs=require('./agents-joueurs.cjs');
 // Discussion avec l'agent : ton (demande, propositions) et relation gardée (native/engine/ton-agent.cjs).
 domains.tonAgent=require('./ton-agent.cjs');
+// Affaires de transfert, un écran par offre : devis, offre, contrat, signature, ventes (native/engine/affaires-transferts.cjs).
+domains.affairesTransferts=require('./affaires-transferts.cjs');
 // File « prochain arrêt de jeu », rôles du poste et consignes individuelles en direct (native/engine/match-arrets.cjs).
 domains.matchArrets=require('./match-arrets.cjs');
 // Avis du conseil sur notre jeu : chiffres de la saison, attentes du club, note du jeu au bilan (native/engine/conseil-jeu.cjs).
@@ -173,6 +176,6 @@ domains.testsPhysiques=require('./tests-physiques.cjs');
 // Rôle choisi par le club (p.roleId) et Niveau du match au rôle (niveauMatch) : native/engine/role-joueur.cjs.
 domains.roleJoueur=require('./role-joueur.cjs');
 const allFiles=Object.freeze([...new Set([...files,...domains.managerPlanning.files,...domains.clubSheet.files,...domains.pressPromises.files,...domains.clubMail.files,...domains.multiplex.files,...domains.avantMatch.files,...domains.doublons.files,...domains.matchIncidents.files,...domains.weekProgram.files])]);
-const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.roleJoueur.commands]);
+const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.roleJoueur.commands]);
 if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives de domaine en double.');
 module.exports={files:allFiles,commands:allCommands,bootstrap};

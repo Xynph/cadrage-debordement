@@ -163,7 +163,6 @@ func _repere_court(check: Dictionary) -> String:
 		"sheet": return "Feuille OK"
 		"selection": return "Feuille incomplète"
 		"tactics": return "Consignes OK"
-		"press": return "Presse"
 		"international":
 			var nombre := RegEx.create_from_string("^(\\d+)").search(str(check.detail))
 			return (nombre.get_string(1) + " absents") if nombre != null else "Absences"
@@ -174,7 +173,7 @@ func _repere_court(check: Dictionary) -> String:
 		"ended": return "Saison close"
 	return str(check.title)
 
-const REPERES := {"press":"PRESSE", "selection":"FEUILLE", "day":"JOUR J", "international":"ABSENCES", "injuries":"INFIRMERIE", "sheet":"FEUILLE", "calendar":"RENDEZ-VOUS", "tactics":"CONSIGNES", "live":"MATCH", "ended":"SAISON"}
+const REPERES := {"selection":"FEUILLE", "day":"JOUR J", "international":"ABSENCES", "injuries":"INFIRMERIE", "sheet":"FEUILLE", "calendar":"RENDEZ-VOUS", "tactics":"CONSIGNES", "live":"MATCH", "ended":"SAISON"}
 
 ## Résultat V / N / D de l'adversaire pour une rencontre listée (point de vue du club adverse).
 func _issue(resultat: Dictionary) -> String:

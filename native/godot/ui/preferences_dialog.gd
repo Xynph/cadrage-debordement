@@ -29,7 +29,7 @@ static func open(app: Control, profile: RefCounted) -> AcceptDialog:
 	if footer is BoxContainer: (footer as BoxContainer).alignment = BoxContainer.ALIGNMENT_END
 	dialog.get_ok_button().custom_minimum_size = Vector2(maxi(150,C.px(240)),maxi(36,C.px(52)))
 	# Dans le pied, à côté de FERMER : la réinitialisation vaut pour tous les onglets et reste visible quand
-	# l'onglet Confort s'allonge en carrière (vitesse du monde, conférences ordinaires).
+	# l'onglet Confort s'allonge en carrière (vitesse du monde).
 	var reset := dialog.add_button("Réinitialiser ces préférences")
 	reset.name = "PreferencesReset"
 	reset.custom_minimum_size.y = dialog.get_ok_button().custom_minimum_size.y
@@ -135,8 +135,6 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	comfort.add_child(C.label("SAUVEGARDE",20,C.GOLD,true,700))
 	var autosave := _choice(comfort,"Sauvegarde automatique",["Chaque jour","Chaque semaine","Chaque mois"],"PreferencesAutosave")
 	autosave.tooltip_text = "Sauvegarde complète à la fin d’une avance du calendrier. Chaque décision est notée aussitôt ; la fermeture et « Sauvegarder » enregistrent toujours tout."
-	# Carrière : le réglage « Conférences ordinaires » (commande press_policy) n'existait que dans la salle de presse.
-	var press_policy := _press_policy(app, comfort)
 	var sound_profile: RefCounted = app.soundscape.preferences if is_instance_valid(app.soundscape) else null
 	_titre_info(sound,"MIXAGE DE L’INTERFACE ET DU STADE","Les sons d’interface et l’ambiance du stade ont chacun leur volume. 0 coupe le canal. L’ambiance accompagne le direct visible. Le volume global garde son réglage.")
 	var interface_volume := _volume(sound,"Sons d’interface","PreferencesInterfaceVolume")
@@ -204,7 +202,6 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 			interface_volume.set_value_no_signal(sound_profile.get_value("interface_volume"))
 			stadium_volume.set_value_no_signal(sound_profile.get_value("stadium_volume"))
 			match_sounds.set_pressed_no_signal(sound_profile.get_flag("match_sounds"))
-		if press_policy.is_valid(): press_policy.call()
 		var reasons: Array[String] = []
 		if not profile.last_error.is_empty(): reasons.append(profile.last_error)
 		if sound_profile != null and not sound_profile.last_error.is_empty(): reasons.append(sound_profile.last_error)
@@ -311,60 +308,3 @@ static func _option(row: Node, values: Array, id: String) -> OptionButton:
 	for value in values: option.add_item(value)
 	row.add_child(option)
 	return option
-
-## Rubrique « Carrière et club » de l'onglet Confort : « Conférences ordinaires : y aller / envoyer l'adjoint ».
-## Même commande moteur que la salle de presse (press_policy) ; préférence de carrière, permise pendant un rendez-vous.
-## Retourne la fonction qui relit le modèle (vide hors carrière de club).
-static func _press_policy(app: Control, parent: Node) -> Callable:
-	var policy: Variant = app.model.get("clubLife", {}).get("press", {}).get("policy", {})
-	if not policy is Dictionary or policy.is_empty() or app.model.get("international", {}).get("role") == "nation": return Callable()
-	var section := G.v(6)
-	section.name = "PreferencesPressSection"
-	parent.add_child(section)
-	section.add_child(C.label("CARRIÈRE ET CLUB",20,C.GOLD,true,700))
-	var row := G.h(12)
-	section.add_child(row)
-	var caption := G.label("Conférences ordinaires",14)
-	G.fill(caption)
-	row.add_child(caption)
-	var choices := G.h(8)
-	choices.name = "PreferencesPressPolicy"
-	row.add_child(choices)
-	# L'explication du réglage passe derrière un « i » (infobulle) à droite des deux choix.
-	var explanation := PastillesClub.info("","i","PreferencesPressNotice")
-	explanation.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(explanation)
-	var refresh := _press_refresh.bind(app, choices, explanation)
-	refresh.call()
-	return refresh
-
-## Les boutons sont reconstruits à chaque lecture du modèle ; aucune fermeture ne se référence elle-même.
-static func _press_refresh(app: Control, choices: HBoxContainer, explanation: Button) -> void:
-	var now := _press_current(app)
-	for child in choices.get_children():
-		choices.remove_child(child)
-		child.queue_free()
-	for option: Array in [["moi", "Y aller"], ["adjoint", "Envoyer l’adjoint"]]:
-		var key: String = option[0]
-		var button := G.button(option[1], func(): _press_choose(app, key, choices, explanation), key == now)
-		button.name = "PreferencesPressPolicy_" + key
-		button.custom_minimum_size = Vector2(190,36)
-		button.tooltip_text = "Réglage actuel." if key == now else "Choisir ce réglage."
-		choices.add_child(button)
-	explanation.tooltip_text = "Gabi répond à la presse lors des conférences ordinaires ; tu restes convoqué aux grands rendez-vous (arrivée, phase finale, bilan de saison, derby, crise). Gabi s’exprime sur un ton prudent : ni moral ni confiance gagnés, un léger coût auprès des médias." if now == "adjoint" else "Tu réponds toi-même à chaque conférence : « Continuer » s’arrête sur la conférence de la semaine. Choisis l’adjoint pour que Gabi tienne les conférences ordinaires ; tu restes convoqué aux grands rendez-vous."
-	explanation.accessibility_name = "Légende · " + explanation.tooltip_text
-
-static func _press_current(app: Control) -> String:
-	return "adjoint" if str(app.model.get("clubLife", {}).get("press", {}).get("policy", {}).get("ordinary", "moi")) == "adjoint" else "moi"
-
-static func _press_choose(app: Control, key: String, choices: HBoxContainer, explanation: Button) -> void:
-	if _press_current(app) == key: return
-	app._command("press_policy", {"ordinary":key})
-	_press_refresh(app, choices, explanation)
-	# Un refus du moteur ramène le modèle à l'ancien réglage : relire un instant plus tard (le minuteur meurt avec la boîte).
-	var later := Timer.new()
-	later.one_shot = true
-	later.wait_time = 0.8
-	explanation.add_child(later)
-	later.timeout.connect(_press_refresh.bind(app, choices, explanation))
-	later.start()

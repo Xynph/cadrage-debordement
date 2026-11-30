@@ -9,7 +9,7 @@ const M=require('./helpers/carriere-monde.cjs');
 const exe=process.env.CD_GODOT_EXE||process.env.CD_GODOT_EXECUTABLE;if(!exe){console.log('SKIP native-academy-ui.cjs : SDK Godot absent (CD_GODOT_EXE ou CD_GODOT_EXECUTABLE) ; réception native non exécutée.');process.exit(0);}
 const folder=fs.mkdtempSync(path.join(os.tmpdir(),'native-academy-ui-')),script=path.join(folder,'academy-ui.gd'),profil=path.join(folder,'profile');
 fs.mkdirSync(profil,{recursive:true});
-{const jeu=M.ouvrir({dataDir:profil,mandatoryPress:false});try{M.creer(jeu,5);jeu.call('save');}finally{jeu.fermer();}}
+{const jeu=M.ouvrir({dataDir:profil});try{M.creer(jeu,5);jeu.call('save');}finally{jeu.fermer();}}
 fs.writeFileSync(script,`extends SceneTree
 var app: Control
 var failures: Array[String] = []
@@ -66,7 +66,7 @@ func run() -> void:
  await preload("res://qa_runner.gd").settle_club_meetings(app,self,check)
  app._navigate("Centre");await settle()
  check(named("CentreVisuel")==null,"Parcours inactifs : pas encore les pages du Centre")
- await enter(named("academy_activate_action") as Control);await confirm()
+ await enter(named("academy_activate_action") as Control);await response() # clic direct, sans fenêtre Confirmer (règle de Léo, accord de la direction 29/11)
  check(app.model.clubLife.academyPathways.active,"Activation depuis le vrai bouton")
  app._navigate("Centre");await settle()
  check(named("CentreVisuel")!=null and named("CentreHero")==null,"Pages du Centre en pleine largeur, sans héros")

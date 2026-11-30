@@ -60,7 +60,7 @@ static func build(app: Control, data: Dictionary = {}) -> Control:
 		detail.add_child(G.wrap("%s · relation %+.0f / 100 · %d %s" % [person.relationLabel, person.score, person.encounters, "échange" if int(person.encounters) <= 1 else "échanges"], 13, G.INK))
 		detail.add_child(G.wrap("De −100 à +100. L’accueil dépend du style du journaliste, du ton et du sujet.", 12))
 		if person.memory.is_empty():
-			detail.add_child(G.wrap("Aucun échange individuel conservé. Les anciennes conférences sans identité ne créent pas de souvenir.", 13))
+			detail.add_child(G.wrap("Aucun échange individuel conservé.", 13))
 		else:
 			detail.add_child(G.section("Les trois derniers échanges"))
 			var memory: Array = person.memory.duplicate()

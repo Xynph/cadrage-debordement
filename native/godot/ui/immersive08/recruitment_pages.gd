@@ -15,8 +15,10 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const HOTE := "RecrutementHote"
-const PAGES := ["releve", "interclub", "offres", "missions", "negociation", "rapport", "dossier", "recruteur"]
-const TITRES := {"releve":"Repérer la relève", "interclub":"Marché entre clubs", "offres":"Offres reçues", "missions":"Besoins, missions et rapports", "negociation":"Offre au joueur", "rapport":"Rapport d’observation", "dossier":"Dossier", "recruteur":"Rapport du recruteur"}
+## Écrans de transfert « un écran par offre » (transfert_kit.gd) : liste des affaires, A1 à A4 de l'achat, V1 de la vente.
+const TRANSFERTS := ["affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
+const PAGES := ["releve", "interclub", "offres", "missions", "negociation", "rapport", "dossier", "recruteur", "affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
+const TITRES := {"releve":"Repérer la relève", "interclub":"Marché entre clubs", "offres":"Offres reçues", "missions":"Besoins, missions et rapports", "negociation":"Offre au joueur", "rapport":"Rapport d’observation", "dossier":"Dossier", "recruteur":"Rapport du recruteur", "affaires":"Affaires en cours", "offre_club":"Faire une offre", "reponse_club":"Réponse du club", "contrat_agent":"Contrat avec l’agent", "accord":"Accord", "offre_recue":"Offre reçue"}
 const LARGEUR := 1560.0
 
 ## Sous-page demandée (sinon "").
@@ -41,7 +43,12 @@ static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
 	app.management_ui.erase("fiche_joueur")
 	app._navigate("Recrutement", true, true)
 	var cible := app.root_content.find_child("RecrutementRetour", true, false) as Control
-	if cible != null and page != "negociation": cible.grab_focus.call_deferred()
+	if cible != null and page != "negociation": _focus_id.call_deferred(cible.get_instance_id())
+
+## Focus rendu en différé, par identifiant : la page a pu être reconstruite entre-temps (nœud libéré ou sorti de l'arbre).
+static func _focus_id(id: int) -> void:
+	var cible := instance_from_id(id) as Control
+	if cible != null and cible.is_inside_tree() and cible.is_visible_in_tree(): cible.grab_focus()
 
 static func fermer(app: Control) -> void:
 	_vider_hote(app)
@@ -51,6 +58,20 @@ static func fermer(app: Control) -> void:
 ## « ← Retour » : un dossier revient au catalogue d'où il vient (relève ou marché entre clubs), le reste à la liste.
 static func retour(app: Control) -> void:
 	var courant := etat(app)
+	var genre := str(courant.get("kind", ""))
+	if genre in TRANSFERTS:
+		var retour_page: Variant = courant.get("retour_page")
+		if retour_page is Dictionary and str(retour_page.get("kind", "")) == "origine":
+			# Revenir d'où l'on vient (Recrutement, fiche, courrier) ; sans étape d'historique, le Recrutement.
+			var navigation: Variant = app.get("navigation_controller")
+			if not (navigation != null and navigation.revenir()): fermer(app)
+		elif retour_page is Dictionary and str(retour_page.get("kind", "")) in PAGES:
+			var args: Dictionary = (retour_page as Dictionary).duplicate()
+			args.erase("kind")
+			ouvrir(app, str(retour_page.kind), args)
+		elif genre == "affaires": fermer(app)
+		else: ouvrir(app, "affaires")
+		return
 	if str(courant.get("kind", "")) == "dossier" and str(courant.get("retour", "")) in ["releve", "interclub"]: ouvrir(app, str(courant.retour))
 	else: fermer(app)
 
@@ -67,11 +88,14 @@ static func ouvrir_dossier(app: Control, source: String, id: String) -> bool:
 static func cle(courant: Dictionary) -> String:
 	var kind := str(courant.get("kind", ""))
 	if kind == "recruteur": return "recruteur|" + str(courant.get("player_id", ""))
+	if kind in TRANSFERTS: return "%s|%s|%s|%s" % [kind, str(courant.get("id", "")), str(courant.get("player_id", "")), str(courant.get("seller_id", ""))]
 	if kind != "dossier": return kind
 	return "dossier|%s|%s|%s" % [str(courant.get("source", "")), str(courant.get("id", "")), str(courant.get("retour", ""))]
 
 static func depuis_cle(valeur: String) -> Dictionary:
 	if valeur.begins_with("recruteur|"): return {"kind": "recruteur", "player_id": valeur.substr(10)}
+	var champs := valeur.split("|")
+	if champs[0] in TRANSFERTS: return {"kind": champs[0], "id": champs[1] if champs.size() > 1 else "", "player_id": champs[2] if champs.size() > 2 else "", "seller_id": champs[3] if champs.size() > 3 else ""}
 	if not valeur.begins_with("dossier|"): return {"kind": valeur}
 	var morceaux := valeur.split("|")
 	return {"kind": "dossier", "source": morceaux[1] if morceaux.size() > 1 else "", "id": morceaux[2] if morceaux.size() > 2 else "", "retour": morceaux[3] if morceaux.size() > 3 else "releve"}
@@ -91,9 +115,14 @@ static func _vider_hote(app: Control) -> void:
 static func build(app: Control, page: Control, kind: String) -> void:
 	var courant := etat(app)
 	var libelle_retour := "← Retour au recrutement"
+	if kind in TRANSFERTS and kind != "affaires":
+		var genre_retour := str(courant.get("retour_page", {}).get("kind", ""))
+		libelle_retour = "← Retour au dossier" if genre_retour == "dossier" else "← Retour aux affaires"
+		if genre_retour == "origine": libelle_retour = {"Recrutement": "← Retour au recrutement", "Effectif": "← Retour à la fiche"}.get(str(courant.retour_page.get("route", "")), "← Retour")
 	if kind == "dossier": libelle_retour = "← Retour " + ("au marché entre clubs" if str(courant.get("retour", "")) == "interclub" else "à la relève")
 	var lien_retour := Kit.lien(page, Rect2(0, 4, 0, 38), libelle_retour, func(): retour(app), "RecrutementRetour", 20)
 	lien_retour.tooltip_text = ""
+	Kit.focus_clavier(lien_retour)
 	Kit.touche(page, lien_retour.size.x / C.density + 10, 32, "Échap")
 	var titre := Kit.titre_page(page, 0, 98, str(TITRES.get(kind, "")), 38, 1400)
 	titre.name = "RecrutementSubpageTitle"
@@ -107,6 +136,9 @@ static func build(app: Control, page: Control, kind: String) -> void:
 		return
 	if kind == "recruteur":
 		load("res://ui/immersive08/rapport_recruteur.gd").construire(app, cadre, titre, courant)
+		return
+	if kind in TRANSFERTS:
+		load("res://ui/immersive08/transfert_%s.gd" % {"affaires": "affaires", "offre_club": "offre", "reponse_club": "reponse", "contrat_agent": "contrat", "accord": "accord", "offre_recue": "vente"}[kind]).construire(app, cadre, titre, courant)
 		return
 	var hote := _hote(app, kind)
 	if hote == null:
@@ -156,7 +188,8 @@ static func build(app: Control, page: Control, kind: String) -> void:
 				if is_instance_valid(annuler):
 					annuler.pressed.emit(), "RecrutementPageAnnuler", 20)
 		lien.set_meta("source", annuler)
-		(lien as Control).grab_focus.call_deferred()
+		Kit.focus_clavier(lien)
+		_focus_id.call_deferred((lien as Control).get_instance_id())
 		# Rallonge au conseil (offre refusée par l'enveloppe) : le bouton de la vue adoptée finit sous la zone défilante, hors de
 		# vue ; il est repris dans le pied, à côté de « Fermer ». Un clic envoie la demande (aucune confirmation) ; après un
 		# refus il est grisé avec la date de réouverture.
@@ -180,6 +213,11 @@ static func _teinte(couleur: Color, fond: bool = false) -> Color:
 	if couleur.r > .7 and couleur.g > .5 and couleur.b < .55: return Charte.FILET if fond else Charte.IVOIRE
 	if couleur.g > couleur.r + .04 and couleur.g > couleur.b + .02: return Charte.PANNEAU_3 if fond and couleur.v < .5 else Charte.V
 	return couleur
+
+## Par identifiant : un nœud libéré avant l'appel différé (page reconstruite) ne doit pas lever d'erreur moteur.
+static func _teindre_id(id: int) -> void:
+	var noeud := instance_from_id(id) as Node
+	if noeud != null: _teindre(noeud)
 
 static func _teindre(noeud: Node) -> void:
 	if not is_instance_valid(noeud) or not noeud is Control: return
@@ -214,7 +252,7 @@ static func _suivre_ajouts(zone: Control) -> void:
 	var arbre := zone.get_tree()
 	if arbre == null: return
 	var accroche := func(ajout: Node):
-		if is_instance_valid(zone) and zone.is_ancestor_of(ajout): _teindre.call_deferred(ajout)
+		if is_instance_valid(zone) and zone.is_ancestor_of(ajout): _teindre_id.call_deferred(ajout.get_instance_id())
 	arbre.node_added.connect(accroche)
 	zone.tree_exiting.connect(func():
 		if arbre.node_added.is_connected(accroche): arbre.node_added.disconnect(accroche))
@@ -246,8 +284,20 @@ static func _dossier(app: Control, cadre: Control, titre: Label, courant: Dictio
 		nom_label.name = "ProspectProfileName"
 	Kit.texte(cadre, 148, 104, "%s · %s ans" % [str(personne.get("pos", "—")), G.n(personne.get("age", "—"))], Charte.IVOIRE_2, 800, 19)
 	if sur_le_marche:
-		var fiche := Kit.lien(cadre, Rect2(1180, 36, 0, 38), "Ouvrir la fiche complète →", func(): app.navigation_controller.open_entity({"kind":"market", "id":id}), "ProspectOpenSheet", 19, true)
+		var fiche := Kit.lien(cadre, Rect2(1180, 98 if source == "interclub" else 36, 0, 38), "Ouvrir la fiche complète →", func(): app.navigation_controller.open_entity({"kind":"market", "id":id}), "ProspectOpenSheet", 19, true)
 		fiche.tooltip_text = ""
+	# Joueur d'un autre club : « Faire une offre » ouvre l'écran de l'offre au club (ou de l'affaire déjà ouverte).
+	if source == "interclub" and personne.get("clubId") != null:
+		var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
+		var ouverte: Dictionary = Transfert.affaire_du_joueur(app, id)
+		var retour := {"kind": "dossier", "source": source, "id": id, "retour": str(courant.get("retour", "interclub"))}
+		# Vrai bouton (contour ivoire marqué, grand), dans la tête du dossier près du nom et du contrat : l'entrée de l'achat.
+		var offrir: Button = Transfert.action(cadre, Rect2(LARGEUR - 24 - 400, 28, 400, 64), "Suivre l’affaire" if not ouverte.is_empty() else "Faire une offre", "TransfertFaireUneOffre", func():
+				if ouverte.is_empty(): Transfert.ouvrir(app, "offre_club", {"player_id": id, "seller_id": int(float(str(personne.clubId))), "retour_page": retour})
+				else: Transfert.ouvrir_affaire(app, ouverte, retour), true)
+		offrir.add_theme_font_size_override("font_size", maxi(16, C.px(25)))
+		offrir.set_meta("style_charte", true)
+		offrir.tooltip_text = ""
 	var onglets := TabContainer.new()
 	onglets.name = "ProspectProfileTabs"
 	cadre.add_child(onglets)

@@ -555,7 +555,6 @@ static func priority_color(item: Dictionary) -> Color:
 
 static func open_priority(app: Control, item: Dictionary) -> void:
 	match item.action:
-		"press": app._show_press_inbox()
 		"match": app._navigate("Match")
 		"standings": open_current_standings(app)
 		"selection": app._navigate("Composition")
