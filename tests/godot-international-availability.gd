@@ -101,14 +101,16 @@ func verifier_clics() -> void:
 		await fermer("a_cote", "Titre de fenêtre")
 	var drapeaux := app.find_children("DispoDrapeau_*", "Button", true, false)
 	check(not drapeaux.is_empty(), "Drapeaux de la frise cliquables")
-	for tuile: String in ["DispoTuileConvoques", "DispoTuileRetour", "DispoTuilePostes"]:
+	for tuile: String in ["DispoTuileConvoques", "DispoTuileRetour", "DispoTuileFenetre"]:
 		check(app.find_child(tuile, true, false) is Button, "Chiffre cliquable " + tuile)
 	# Offres : une puce drapeau par poste, rangées par compétition ; la petite fenêtre porte les deux choix.
 	app.management_ui.international_section = "offers"
 	app._navigate("Sélections")
 	await settle()
 	var pays := app.find_children("OffrePays_*", "Button", true, false)
-	check(pays.size() == app.model.international.get("jobs", []).size(), "Offres · une puce par poste ouvert (%d)" % pays.size())
+	await capture("international-offres-" + str(root.size.x))
+	var postes_a_prendre: Array = app.model.international.get("jobs", []).filter(func(job): return str(job.get("status", "")) != "en_place")
+	check(pays.size() == postes_a_prendre.size(), "Offres · une action par poste à prendre (%d)" % pays.size())
 	check(not app.find_children("OffresGroupe_*", "PanelContainer", true, false).is_empty(), "Offres rangées par compétition")
 	for index in mini(3, pays.size()):
 		(pays[index] as Button).pressed.emit()
@@ -173,16 +175,18 @@ func run() -> void:
 	check(app.route == "Sélections" and app.management_ui.international_section == "availability", "Le calendrier ouvre le bon onglet")
 	await capture("international-disponibilites-reelles-" + str(root.size.x))
 	# Sélections vivantes : en-tête illustré, chiffres clés, calendrier international ; aucun grand vide, titre lisible.
-	var hero_title := app.find_child("InternationalHeroTitle", true, false) as Label
-	check(hero_title != null and hero_title.is_visible_in_tree() and not hero_title.text.is_empty(), "Sélections · titre de l’en-tête visible")
+	app.management_ui.international_section = "callups"
+	app._navigate("Sélections")
+	await settle()
+	var onglet := app.find_child("InternationalTab_availability", true, false) as Button
+	check(onglet != null and onglet.is_visible_in_tree() and not onglet.text.is_empty(), "Sélections · onglets en pastilles visibles")
 	check(app.heading != null and app.heading.is_visible_in_tree(), "Sélections · titre de la page visible")
-	var hero_photo := app.find_child("InternationalHeroPhoto", true, false) as TextureRect
-	check(hero_photo != null and hero_photo.texture != null, "Sélections · photo de la banque d’images")
-	for id: String in ["InternationalFigureCalled", "InternationalFigureReturn", "InternationalFigureEditions", "InternationalFigureJobs", "InternationalUpcoming", "InternationalNationLinks"]:
+	for id: String in ["InternationalFigureCalled", "InternationalFigureReturn", "InternationalFigureEditions", "InternationalFigureJobs", "InternationalUpcoming", "InternationalSelectionsListe", "InternationalTabPastilles"]:
 		var block := app.find_child(id, true, false) as Control
 		check(block != null and block.is_visible_in_tree(), "Sélections · bloc visible " + id)
 	var selections_void := void_ratio(app.find_child("InternationalSelections", true, false) as Control)
 	check(selections_void <= .30, "Sélections sans vide > 30 %% de la hauteur (%d %%)" % roundi(selections_void * 100))
+	app.management_ui.international_section = "availability"
 	var profile: String = app.model.meta.dataDir.path_join("donnees.json")
 	var before := FileAccess.get_sha256(profile)
 	var own: Array = app.model.squad

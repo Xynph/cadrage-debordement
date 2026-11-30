@@ -6,6 +6,8 @@ const C = preload("res://ui/immersive08/components.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const SurvolLigne = preload("res://ui/survol_ligne.gd")
+const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const PALETTE := [Charte.MORAL, Charte.CONFIANCE, Charte.REPOS, Charte.INTENSIF, Charte.CONDITION, Charte.PERTE]
@@ -222,20 +224,259 @@ static func annuaire(app: Control, parent: Control, international: Dictionary) -
 		flux.add_child(puce_nation(app, str(team.id), str(team.name), 26))
 	marquer(flux)
 
+
+# ---------------------------------------------------------------- liste à lignes (façon Effectif)
+
+const FAMILLES_COULEURS := {"six-nations": Charte.CONFIANCE, "rugby-world-cup": Charte.INTENSIF, "nations-championship": Charte.REPOS, "rugby-championship": Charte.CONDITION, "tournee-ete": Charte.MORAL}
+
+## Clé d'une compétition sans suffixe d'année (six-nations-2027 → six-nations).
+static func _cle_comp(identifiant: String) -> String:
+	var r := RegEx.new()
+	r.compile("-\\d{4}$")
+	return r.sub(identifiant.to_lower(), "")
+
+## Couleur fixe d'une compétition : table de la vue d'ensemble si elle existe, sinon table locale provisoire.
+static func _couleur_comp(identifiant: String, nom: String = "") -> Color:
+	var iv := _iv()
+	if iv.has_method("couleur_competition"):
+		var c: Variant = iv.call("couleur_competition", nom if not nom.is_empty() else identifiant)
+		if c is Color: return c
+	var cle := _cle_comp(identifiant)
+	return FAMILLES_COULEURS[cle] if FAMILLES_COULEURS.has(cle) else _couleur(cle)
+
+static func _etat(app: Control, ns: String) -> Dictionary:
+	var cle := "selections_" + ns
+	if not (app.management_ui.get(cle) is Dictionary): app.management_ui[cle] = {"filtre": "tous", "tri": "", "asc": true}
+	return app.management_ui[cle]
+
+static func _txt(texte: String, taille: int, couleur: Color, poids: int = 700) -> Label:
+	var l := C.label(texte, taille, couleur, true, poids)
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	C.fill(l)
+	return l
+
+## Petite étiquette non cliquable (mot + pictogramme), taille réduite pour les cellules.
+static func _puce(texte: String, couleur: Color, icone: String = "", taille: int = 18) -> PanelContainer:
+	var p := PanelContainer.new()
+	var s := _boite(Charte.PANNEAU_3.lerp(couleur, .2), Color.TRANSPARENT, Charte.RAYON_PETIT, 4)
+	s.content_margin_left = C.px(10); s.content_margin_right = C.px(10)
+	p.add_theme_stylebox_override("panel", s)
+	var r := C.h(6)
+	p.add_child(r)
+	if not icone.is_empty(): r.add_child(C.icon(icone, taille, couleur))
+	var l := C.label(texte, taille, couleur.lerp(Charte.IVOIRE, .2), true, 700)
+	r.add_child(l)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return p
+
+## Tuile de chiffre cliquable (bouton) : légende en haut, gros chiffre en couleur.
+static func _tuile_bouton(valeur: String, legende: String, couleur: Color, action: Callable, id: String) -> Button:
+	var b := Button.new()
+	b.name = id
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.custom_minimum_size = Vector2(C.px(210), maxi(24, C.px(88)))
+	var normal := _boite(Charte.PANNEAU_2.lerp(couleur, .14), Color.TRANSPARENT, Charte.RAYON_CARTE, 12)
+	var survol := _boite(Charte.PANNEAU_2.lerp(couleur, .28), Color.TRANSPARENT, Charte.RAYON_CARTE, 12)
+	b.add_theme_stylebox_override("normal", normal)
+	for etat in ["hover", "pressed", "hover_pressed"]: b.add_theme_stylebox_override(etat, survol)
+	b.add_theme_stylebox_override("focus", _boite(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_CARTE))
+	var col := C.v(0)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(col)
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, C.px(12))
+	col.add_child(C.label(legende.to_upper(), 14, Charte.IVOIRE_2, true, 700))
+	var chiffre := C.label(valeur, 36, couleur, true, 800)
+	chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
+	col.add_child(chiffre)
+	b.accessibility_name = "%s %s" % [valeur, legende]
+	b.pressed.connect(action)
+	return b
+
+## Pastille de filtre (nom + effectif) ; la pastille choisie porte un contour crème.
+static func _filtre_pastille(app: Control, etat: Dictionary, ns: String, cle: String, texte: String, n: int, couleur: Color, icone: String = "") -> Button:
+	var agir := func():
+		etat.filtre = cle
+		app._render(false)
+	var b := _pilule("%s  %d" % [texte, n], couleur, agir, "Filtre_%s_%s" % [ns, cle.validate_node_name()], icone, 19)
+	b.custom_minimum_size.y = maxi(24, C.px(36))
+	if str(etat.filtre) == cle:
+		var s: StyleBoxFlat = (b.get_theme_stylebox("normal") as StyleBoxFlat).duplicate()
+		s.bg_color = Charte.PANNEAU_3.lerp(couleur, .45)
+		s.border_color = Charte.IVOIRE
+		s.set_border_width_all(2)
+		for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, s)
+	return b
+
+static func _barre_filtres(pastilles: Array) -> PanelContainer:
+	var barre := PanelContainer.new()
+	barre.name = "SelectionsFiltres"
+	var s := _boite(Charte.BANDEAU, Charte.BANDEAU_BORD, Charte.RAYON_PETIT, 10)
+	barre.add_theme_stylebox_override("panel", s)
+	var flux := HFlowContainer.new()
+	flux.add_theme_constant_override("h_separation", C.px(8))
+	flux.add_theme_constant_override("v_separation", C.px(8))
+	barre.add_child(flux)
+	for p: Control in pastilles: flux.add_child(p)
+	return barre
+
+## En-têtes de colonnes triables. colonnes : [{t, k (clé de tri, vide = non triable), r (poids)}].
+static func _entetes(app: Control, etat: Dictionary, colonnes: Array) -> PanelContainer:
+	var bande := PanelContainer.new()
+	bande.name = "SelectionsEntetes"
+	var s := _boite(Charte.BANDEAU_ENTETE, Color.TRANSPARENT, 0, 0)
+	s.content_margin_left = C.px(12); s.content_margin_right = C.px(12)
+	s.content_margin_top = C.px(4); s.content_margin_bottom = C.px(4)
+	bande.add_theme_stylebox_override("panel", s)
+	var rang := C.h(8)
+	bande.add_child(rang)
+	for col: Dictionary in colonnes:
+		var k := str(col.get("k", ""))
+		var cadre := HBoxContainer.new()
+		cadre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cadre.size_flags_stretch_ratio = float(col.r)
+		cadre.custom_minimum_size.x = 1
+		rang.add_child(cadre)
+		if k.is_empty():
+			cadre.add_child(_txt(str(col.t), 16, Charte.IVOIRE_3))
+			continue
+		var b := Button.new()
+		b.name = "Tri_" + k.validate_node_name()
+		var actif := str(etat.tri) == k
+		b.text = str(col.t) + ((" ▲" if etat.asc else " ▼") if actif else "")
+		b.flat = true
+		b.clip_text = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size.y = maxi(24, C.px(30))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.add_theme_font_override("font", C.BOLD)
+		b.add_theme_font_size_override("font_size", maxi(12, C.px(16)))
+		for etat_c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(etat_c, Charte.IVOIRE if actif else Charte.IVOIRE_3)
+		for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		b.accessibility_name = "Trier par " + str(col.t).to_lower()
+		b.pressed.connect(func():
+			if str(etat.tri) == k: etat.asc = not etat.asc
+			else:
+				etat.tri = k
+				etat.asc = true
+			app._render(false))
+		cadre.add_child(b)
+	return bande
+
+## Ligne de liste : [conteneur, cellules]. Survol et rayures par SurvolLigne.
+static func _ligne(ratios: Array) -> Array:
+	var ligne := PanelContainer.new()
+	var s := StyleBoxEmpty.new()
+	s.content_margin_left = C.px(12); s.content_margin_right = C.px(12)
+	s.content_margin_top = C.px(5); s.content_margin_bottom = C.px(5)
+	ligne.add_theme_stylebox_override("panel", s)
+	ligne.custom_minimum_size.y = C.px(58)
+	var rang := C.h(8)
+	ligne.add_child(rang)
+	var cellules: Array = []
+	for r: float in ratios:
+		var c := HBoxContainer.new()
+		c.add_theme_constant_override("separation", C.px(8))
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		c.size_flags_stretch_ratio = r
+		c.custom_minimum_size.x = 1
+		c.clip_contents = true
+		rang.add_child(c)
+		cellules.append(c)
+	SurvolLigne.poser(ligne)
+	return [ligne, cellules]
+
+static func _centre(cellule: Control, noeud: Control) -> void:
+	noeud.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cellule.add_child(noeud)
+
+static func _bandeau_groupe(texte: String, n: int, couleur: Color, id: String) -> PanelContainer:
+	var carte := PanelContainer.new()
+	carte.name = id
+	var s := _boite(Charte.PANNEAU, Color.TRANSPARENT, 0, 0)
+	s.content_margin_left = C.px(12); s.content_margin_top = C.px(6); s.content_margin_bottom = C.px(6)
+	carte.add_theme_stylebox_override("panel", s)
+	var r := C.h(10)
+	carte.add_child(r)
+	var barre := ColorRect.new()
+	barre.color = couleur
+	barre.custom_minimum_size = Vector2(C.px(5), C.px(26))
+	barre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.add_child(barre)
+	var t := C.label(texte, 26, Charte.IVOIRE, true, 800)
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.add_child(t)
+	var nb := C.label(str(n), 26, couleur, true, 800)
+	nb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.add_child(nb)
+	return carte
+
+static func _habiller_liste(col: VBoxContainer) -> PanelContainer:
+	var cadre := PanelContainer.new()
+	cadre.name = "SelectionsListeCadre"
+	cadre.add_theme_stylebox_override("panel", Charte.ombrer(_boite(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_CARTE, 0), Charte.RAYON_CARTE))
+	cadre.add_child(col)
+	return cadre
+
+## Bouton plat drapeau + nom, mène à la fiche de la sélection.
+static func _nom_nation(app: Control, nation_id: String, nom: String, id: String, taille: int = 24) -> Button:
+	var b := Button.new()
+	b.name = id
+	b.text = nom
+	b.flat = true
+	b.clip_text = true
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size.y = maxi(24, C.px(36))
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_override("font", C.BOLD)
+	b.add_theme_font_size_override("font_size", maxi(13, C.px(taille)))
+	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(etat, Charte.IVOIRE)
+	for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("focus", _boite(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 2))
+	var code := str(_iv().team_by_id(app.model, nation_id).get("flagCode", "")).to_lower()
+	var chemin := "res://art/flags/%s.svg" % code
+	if not code.is_empty() and ResourceLoader.exists(chemin):
+		b.icon = load(chemin)
+		b.add_theme_constant_override("icon_max_width", C.px(38))
+		b.add_theme_constant_override("h_separation", C.px(10))
+	b.accessibility_name = "Consulter la sélection · " + nom
+	b.tooltip_text = b.accessibility_name
+	b.set_meta("entity_kind", "nation")
+	b.set_meta("entity_id", nation_id)
+	b.pressed.connect(_ouvrir_nation.bind(app, nation_id))
+	return b
+
+static func _trier(lignes: Array, etat: Dictionary) -> void:
+	if str(etat.tri).is_empty(): return
+	var k := "s_" + str(etat.tri)
+	var asc: bool = etat.asc
+	lignes.sort_custom(func(a: Dictionary, b: Dictionary):
+		var x: Variant = a.get(k, 0)
+		var y: Variant = b.get(k, 0)
+		if x == y: return str(a.get("nom", "")) < str(b.get("nom", ""))
+		return (x < y) if asc else (x > y))
+
+static func _plage(a: String, b: String) -> String:
+	var pa := a.split("-")
+	var pb := b.split("-")
+	if pa.size() != 3 or pb.size() != 3 or not pa[1].is_valid_int() or not pb[1].is_valid_int(): return _date(a) if pa.size() == 3 else "—"
+	if a == b: return _date(a)
+	if pa[1] == pb[1]: return "%d–%d %s" % [int(pa[2]), int(pb[2]), MOIS[clampi(int(pa[1]) - 1, 0, 11)]]
+	return "%s–%s" % [_date(a), _date(b)]
+
 # ---------------------------------------------------------------- Offres
 
-static func _prendre(app: Control, nation: String, nom: String, role: String) -> void:
+## Clic direct : le choix du rôle (Club + sélection / Sélection seule) est le clic final, sans seconde confirmation.
+static func _prendre(app: Control, nation: String, _nom: String, role: String) -> void:
 	_fermer_fenetre(app)
-	_iv()._take(app, nation, nom, role)
+	app._command("national_take_job", {"nation": nation, "role": role, "confirmed": true})
 
-static func _boutons_offre(app: Control, parent: Control, job: Dictionary, role: String, taille: int = 17) -> void:
-	var nation := str(job.nation)
-	var nom := str(job.get("name", nation))
-	if role != "nation":
-		var dual := _pilule("Club + sélection", DUAL, _prendre.bind(app, nation, nom, "dual"), "NationalJobDual_" + nation, "shield", taille)
-		parent.add_child(dual)
-	var seule := _pilule("Sélection seule", SEULE, _prendre.bind(app, nation, nom, "nation"), "NationalJobOnly_" + nation, "flag", taille)
-	parent.add_child(seule)
+static func _quitter(app: Control) -> void:
+	app._command("national_leave_job", {"confirmed": true})
 
 static func _jobs(app: Control, international: Dictionary) -> Array:
 	var jobs: Array = international.get("jobs", []).duplicate()
@@ -246,16 +487,24 @@ static func _jobs(app: Control, international: Dictionary) -> Array:
 			break
 	return jobs
 
+static func _boutons_offre(app: Control, parent: Control, job: Dictionary, role: String, taille: int = 17) -> void:
+	var nation := str(job.nation)
+	var nom := str(job.get("name", nation))
+	if role != "nation":
+		var dual := _pilule("Club + sélection", DUAL, _prendre.bind(app, nation, nom, "dual"), "NationalJobDual_" + nation, "shield", taille)
+		parent.add_child(dual)
+	var seule := _pilule("Sélection seule", SEULE, _prendre.bind(app, nation, nom, "nation"), "NationalJobOnly_" + nation, "flag", taille)
+	parent.add_child(seule)
+
 static func _pied_offres(app: Control, view: Control, role: String) -> void:
 	if role != "dual": return
 	var current: Dictionary = _iv().managed_team(app.model)
 	var ligne := C.h(10)
 	view.add_child(ligne)
 	if not current.is_empty():
-		var plein := _pilule("Se consacrer à la sélection", SEULE, _iv()._take.bind(app, current.id, current.name, "nation"), "NationalJobCurrentOnly", "flag")
+		var plein := _pilule("Se consacrer à la sélection", SEULE, _prendre.bind(app, current.id, current.name, "nation"), "NationalJobCurrentOnly", "flag")
 		ligne.add_child(plein)
-	ligne.add_child(_pilule("Quitter la sélection", Charte.PERTE, func():
-		app.confirm("Quitter la sélection", "Ta carrière en club continue.", func(): app._command("national_leave_job", {"confirmed": true})), "NationalJobLeave", "arrow"))
+	ligne.add_child(_pilule("Quitter la sélection", Charte.PERTE, _quitter.bind(app), "NationalJobLeave", "arrow"))
 
 ## Compétition à venir d'une nation (fenêtre des 90 jours, sinon première rencontre annoncée).
 static func _competition_de(international: Dictionary, nation: String, today: String) -> Dictionary:
@@ -273,67 +522,230 @@ static func _competition_de(international: Dictionary, nation: String, today: St
 				meilleur = {"cle": str(edition.get("id", "")), "nom": str(edition.get("name", edition.get("id", ""))), "from": d, "through": ""}
 	return meilleur
 
-## Offres rangées par compétition, un drapeau par pays ; le choix se fait dans une petite fenêtre.
+## Prochaine rencontre d'une sélection (date et adversaire), vide si aucune n'est annoncée.
+static func _prochain_match(international: Dictionary, nation: String, today: String) -> Dictionary:
+	var m := {}
+	for edition: Dictionary in international.get("editions", []):
+		for f: Dictionary in edition.get("fixtures", []):
+			if f.get("homeId") != nation and f.get("awayId") != nation: continue
+			var d := str(f.get("date", "")).substr(0, 10)
+			if d < today or f.get("result") is Dictionary: continue
+			if m.is_empty() or d < str(m.date): m = {"date": d, "adv": str(f.get("awayId", "")) if f.get("homeId") == nation else str(f.get("homeId", ""))}
+	return m
+
+static func _rang(international: Dictionary, nation: String) -> int:
+	var classement: Variant = international.get("rankings")
+	if classement is Array:
+		for r: Variant in classement:
+			if r is Dictionary and str(r.get("nation", "")) == nation and r.has("rank"): return int(r.rank)
+	return -1
+
+const STATUTS := ["offre", "vacant", "interim", "en_place"]
+const STATUT_TEXTE := {"offre": "Offre reçue", "vacant": "Poste vacant", "interim": "Intérim", "en_place": "En place"}
+const STATUT_GROUPE := {"offre": "OFFRES REÇUES", "vacant": "POSTES VACANTS", "interim": "INTÉRIM", "en_place": "EN PLACE"}
+const STATUT_ICONE := {"offre": "mail", "vacant": "flag", "interim": "hourglass", "en_place": "shield"}
+const STATUT_ACTION := {"offre": "Ouvrir", "vacant": "Postuler", "interim": "Se proposer"}
+
+static func _couleur_statut(statut: String) -> Color:
+	match statut:
+		"offre": return Charte.CONDITION
+		"vacant": return Charte.MORAL
+		"interim": return Charte.INTENSIF
+	return Charte.IVOIRE_2
+
+static func _fourchette(a: Variant, b: Variant, suffixe: String) -> String:
+	if not (a is int or a is float) or not (b is int or b is float): return ""
+	if int(a) == int(b): return "%d %s" % [int(a), suffixe]
+	return "%d–%d %s" % [int(a), int(b), suffixe]
+
+## Jauge de réputation : capsule à la hauteur demandée, trait crème à celle du manager (sans chiffre).
+static func _jauge(requise: float, mienne: float, tip: String) -> Control:
+	var j := Control.new()
+	j.custom_minimum_size = Vector2(C.px(60), maxi(24, C.px(26)))
+	j.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	j.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	j.tooltip_text = tip
+	j.mouse_filter = Control.MOUSE_FILTER_PASS
+	j.draw.connect(func():
+		var w := j.size.x
+		var h := j.size.y
+		_boite(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PILULE, 0).draw(j.get_canvas_item(), Rect2(0, h * .5 - C.px(5), w, C.px(10)))
+		var couleur := Charte.IVOIRE_2
+		if mienne >= 0: couleur = Charte.CONDITION if requise <= mienne - 10 else (Charte.INTENSIF if requise <= mienne + 10 else Charte.PERTE)
+		var cw := maxf(C.px(26), w * .14)
+		var x := clampf(requise / 100.0 * w - cw * .5, 0, w - cw)
+		_boite(couleur, Color.TRANSPARENT, Charte.RAYON_PILULE, 0).draw(j.get_canvas_item(), Rect2(x, h * .5 - C.px(6), cw, C.px(12)))
+		if mienne >= 0:
+			var tx := clampf(mienne / 100.0 * w, 1, w - 1)
+			j.draw_line(Vector2(tx, 2), Vector2(tx, h - 2), Charte.IVOIRE, maxf(2, C.px(3))))
+	return j
+
+## Offres : liste à lignes groupée par statut (ou liste unique tant que le moteur n'en fournit pas).
 static func offres(app: Control, international: Dictionary, role: String) -> Control:
 	var view := C.v(12)
 	view.name = "Offres"
 	var jobs := _jobs(app, international)
 	var today: String = _iv()._today(app.model)
-	var groupes := {}
-	var ordre: Array = []
+	var etat := _etat(app, "offres")
+	var reputation: float = float(international.get("managerReputation", -1)) if international.get("managerReputation") is int or international.get("managerReputation") is float else -1.0
+	var avec_statut := false
+	var lignes: Array = []
+	var comps := {}
 	for job: Dictionary in jobs:
-		var comp := _competition_de(international, str(job.nation), today)
-		var cle := str(comp.get("cle", "")) if not comp.is_empty() else "_"
-		if not groupes.has(cle):
-			groupes[cle] = {"comp": comp, "jobs": []}
-			ordre.append(cle)
-		groupes[cle].jobs.append(job)
-	ordre.sort_custom(func(a: String, b: String):
-		var fa := str(groupes[a].comp.get("from", "9999")) if a != "_" else "9999"
-		var fb := str(groupes[b].comp.get("from", "9999")) if b != "_" else "9999"
-		return fa < fb)
-	for cle: String in ordre:
-		var comp: Dictionary = groupes[cle].comp
-		var couleur := _couleur(cle) if cle != "_" else Charte.IVOIRE_2
-		var carte := PanelContainer.new()
-		carte.name = "OffresGroupe_" + cle.validate_node_name()
-		carte.add_theme_stylebox_override("panel", _boite(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_CARTE, 12))
-		view.add_child(carte)
-		var rang := C.h(14)
-		carte.add_child(rang)
-		var barre := ColorRect.new()
-		barre.color = couleur
-		barre.custom_minimum_size.x = C.px(6)
-		rang.add_child(barre)
-		var col := C.v(8)
-		C.fill(col)
-		rang.add_child(col)
-		var tete := C.h(10)
-		col.add_child(tete)
-		tete.add_child(C.icon("trophy" if cle != "_" else "calendar", 24, couleur))
-		tete.add_child(C.label(str(comp.get("nom", "Sans match annoncé")) if cle != "_" else "Sans match annoncé", 24, couleur.lerp(Charte.IVOIRE, .2), true, 800))
-		if cle != "_" and not str(comp.get("from", "")).is_empty():
-			var dates := _date(comp.from) + ((" → " + _date(comp.through)) if not str(comp.get("through", "")).is_empty() else "")
-			tete.add_child(_pastille(dates, couleur, "calendar"))
-		tete.add_child(_pastille(str(groupes[cle].jobs.size()), Charte.IVOIRE_2, "flag"))
-		var flux := HFlowContainer.new()
-		flux.add_theme_constant_override("h_separation", C.px(8))
-		flux.add_theme_constant_override("v_separation", C.px(8))
-		col.add_child(flux)
-		for job: Dictionary in groupes[cle].jobs:
-			var nation := str(job.nation)
-			var nom := str(job.get("name", nation))
-			var b := puce_nation(app, nation, nom, 36)
-			b.name = "OffrePays_" + nation.validate_node_name()
-			for c in b.pressed.get_connections(): b.pressed.disconnect(c.callable)
-			b.add_theme_font_size_override("font_size", maxi(13, C.px(21)))
-			b.accessibility_name = "Poste de sélectionneur · " + nom
-			b.tooltip_text = b.accessibility_name
-			b.pressed.connect(_fenetre_offre.bind(app, job, role, comp, couleur))
-			flux.add_child(b)
-	if jobs.is_empty(): view.add_child(_pastille("Aucun poste ouvert", Charte.IVOIRE_2, "flag"))
+		var nation := str(job.nation)
+		var comp := _competition_de(international, nation, today)
+		var statut := str(job.get("status", ""))
+		if statut in STATUTS: avec_statut = true
+		var cle := _cle_comp(str(comp.get("cle", ""))) if not comp.is_empty() else "_"
+		if cle != "_" and not comps.has(cle): comps[cle] = {"nom": str(comp.get("nom", cle)), "id": str(comp.get("cle", cle)), "n": 0}
+		if comps.has(cle): comps[cle].n += 1
+		var proch := _prochain_match(international, nation, today)
+		var rang := _rang(international, nation)
+		var salaire: Variant = job.get("salaryMin")
+		var chance := str(job.get("chance", "")) if job.get("chance") != null else ""
+		lignes.append({"job": job, "nation": nation, "nom": str(job.get("name", nation)), "comp": comp, "cle": cle, "statut": statut, "proch": proch, "rang": rang,
+			"s_rang": rang if rang > 0 else 999, "s_nom": str(job.get("name", nation)), "s_comp": str(comp.get("nom", "~")), "s_statut": STATUTS.find(statut) if statut in STATUTS else 9,
+			"s_rep": float(job.get("reputationRequired", -1)) if job.get("reputationRequired") is int or job.get("reputationRequired") is float else 999.0,
+			"s_salaire": float(salaire) if salaire is int or salaire is float else 99999.0,
+			"s_contrat": float(job.get("contractMin", 99)) if job.get("contractMin") is int or job.get("contractMin") is float else 99.0,
+			"s_chance": ["elevees", "moyennes", "faibles"].find(chance) if chance in ["elevees", "moyennes", "faibles"] else 9,
+			"s_match": str(proch.get("date", "9999"))})
+	var a_rang := lignes.any(func(l): return l.rang > 0)
+	var a_match := lignes.any(func(l): return not l.proch.is_empty())
+	var a_rep := lignes.any(func(l): return l.job.get("reputationRequired") is int or l.job.get("reputationRequired") is float)
+	var a_salaire := lignes.any(func(l): return l.job.get("salaryMin") is int or l.job.get("salaryMin") is float)
+	var a_contrat := lignes.any(func(l): return l.job.get("contractMin") is int or l.job.get("contractMin") is float)
+	var a_chance := lignes.any(func(l): return str(l.job.get("chance", "")) in ["elevees", "moyennes", "faibles"])
+	var comptes := {}
+	for s in STATUTS: comptes[s] = lignes.filter(func(l): return l.statut == s).size()
+	# Tuiles de chiffres.
+	var tuiles := C.h(10)
+	view.add_child(tuiles)
+	if avec_statut:
+		for s: String in STATUTS:
+			var action := func():
+				etat.filtre = "st:" + s
+				app._render(false)
+			tuiles.add_child(_tuile_bouton(str(comptes[s]), STATUT_GROUPE[s], _couleur_statut(s), action, "OffresTuile_" + s))
+	else:
+		var tout := func():
+			etat.filtre = "tous"
+			app._render(false)
+		tuiles.add_child(_tuile_bouton(str(lignes.size()), "Postes ouverts", Charte.MORAL, tout, "OffresTuile_ouverts"))
+	var actuelle: Dictionary = _iv().managed_team(app.model)
+	if not actuelle.is_empty():
+		tuiles.add_child(_tuile_bouton(str(actuelle.get("name", "")), "En poste", Charte.CONDITION, _ouvrir_nation.bind(app, str(actuelle.id)), "OffresTuile_enposte"))
+	# Filtres en pastilles.
+	var pastilles: Array = [_filtre_pastille(app, etat, "offres", "tous", "Toutes", lignes.size(), Charte.IVOIRE)]
+	if avec_statut:
+		for s: String in STATUTS:
+			if int(comptes[s]) > 0: pastilles.append(_filtre_pastille(app, etat, "offres", "st:" + s, STATUT_GROUPE[s].capitalize(), int(comptes[s]), _couleur_statut(s), STATUT_ICONE[s]))
+	for cle: String in comps:
+		pastilles.append(_filtre_pastille(app, etat, "offres", "co:" + cle, str(comps[cle].nom), int(comps[cle].n), _couleur_comp(str(comps[cle].id), str(comps[cle].nom)), "trophy"))
+	var filtre := str(etat.filtre)
+	var visibles := lignes.filter(func(l): return filtre == "tous" or (filtre.begins_with("st:") and l.statut == filtre.substr(3)) or (filtre.begins_with("co:") and l.cle == filtre.substr(3)))
+	# Colonnes.
+	var colonnes: Array = []
+	if a_rang: colonnes.append({"t": "N°", "k": "rang", "r": .55})
+	colonnes.append({"t": "SÉLECTION", "k": "nom", "r": 2.3})
+	colonnes.append({"t": "COMPÉTITION", "k": "comp", "r": 2.5})
+	if avec_statut: colonnes.append({"t": "POSTE", "k": "statut", "r": 1.5})
+	if a_rep: colonnes.append({"t": "RÉPUTATION DEMANDÉE", "k": "rep", "r": 2.0})
+	if a_salaire: colonnes.append({"t": "SALAIRE", "k": "salaire", "r": 1.3})
+	if a_contrat: colonnes.append({"t": "CONTRAT", "k": "contrat", "r": 1.0})
+	if a_chance: colonnes.append({"t": "CHANCES", "k": "chance", "r": 1.4})
+	if a_match: colonnes.append({"t": "PROCHAIN MATCH", "k": "match", "r": 1.4})
+	colonnes.append({"t": "", "k": "", "r": 1.6})
+	var ratios: Array = colonnes.map(func(c): return float(c.r))
+	var liste := C.v(0)
+	liste.name = "SelectionsListe"
+	liste.add_child(_barre_filtres(pastilles))
+	liste.add_child(_entetes(app, etat, colonnes))
+	# Groupes.
+	var groupes: Array = []
+	if avec_statut:
+		for s: String in STATUTS:
+			var g := visibles.filter(func(l): return l.statut == s)
+			if not g.is_empty(): groupes.append({"cle": s, "titre": STATUT_GROUPE[s], "couleur": _couleur_statut(s), "lignes": g})
+		var sans := visibles.filter(func(l): return not (l.statut in STATUTS))
+		if not sans.is_empty(): groupes.append({"cle": "ouverts", "titre": "POSTES OUVERTS", "couleur": Charte.MORAL, "lignes": sans})
+	elif not visibles.is_empty():
+		groupes.append({"cle": "ouverts", "titre": "POSTES OUVERTS", "couleur": Charte.MORAL, "lignes": visibles})
+	for g: Dictionary in groupes:
+		var rangs: Array = g.lignes
+		_trier(rangs, etat)
+		if str(etat.tri).is_empty() and a_rang: rangs.sort_custom(func(a, b): return a.s_rang < b.s_rang)
+		liste.add_child(_bandeau_groupe(str(g.titre), rangs.size(), g.couleur, "OffresGroupe_" + str(g.cle)))
+		for l: Dictionary in rangs: liste.add_child(_ligne_offre(app, l, ratios, colonnes, role, reputation, today))
+	if lignes.is_empty(): liste.add_child(_pilule("Aucun poste ouvert", Charte.IVOIRE_2, func(): app._navigate("Calendrier"), "OffresAucun", "flag"))
+	view.add_child(_habiller_liste(liste))
 	_pied_offres(app, view, role)
 	return marquer(view)
+
+static func _ligne_offre(app: Control, l: Dictionary, ratios: Array, colonnes: Array, role: String, reputation: float, _today: String) -> Control:
+	var duo := _ligne(ratios)
+	var ligne: Control = duo[0]
+	var cellules: Array = duo[1]
+	var job: Dictionary = l.job
+	var comp: Dictionary = l.comp
+	var nation: String = l.nation
+	var statut: String = l.statut
+	var couleur_comp := _couleur_comp(str(comp.get("cle", "")), str(comp.get("nom", ""))) if not comp.is_empty() else Charte.IVOIRE_2
+	var i := 0
+	for col: Dictionary in colonnes:
+		var c: HBoxContainer = cellules[i]
+		i += 1
+		match str(col.t):
+			"N°": _centre(c, _txt(str(l.rang) if l.rang > 0 else "—", 22, Charte.IVOIRE_2, 800))
+			"SÉLECTION": c.add_child(_nom_nation(app, nation, l.nom, "OpenNation_" + nation.validate_node_name()))
+			"COMPÉTITION":
+				var v := C.v(2)
+				v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				c.add_child(v)
+				if comp.is_empty(): v.add_child(_puce("Sans match annoncé", Charte.IVOIRE_2, "calendar", 17))
+				else:
+					v.add_child(_puce(str(comp.nom), couleur_comp, "trophy", 17))
+					var t := _plage(str(comp.from), str(comp.through) if not str(comp.get("through", "")).is_empty() else str(comp.from))
+					v.add_child(_txt(t, 15, Charte.IVOIRE_3, 600))
+			"POSTE":
+				if statut in STATUTS: _centre(c, _puce(STATUT_TEXTE.get(statut, "—"), _couleur_statut(statut), STATUT_ICONE.get(statut, ""), 17))
+				else: c.add_child(_txt("—", 20, Charte.IVOIRE_3))
+			"RÉPUTATION DEMANDÉE":
+				var requise: Variant = job.get("reputationRequired")
+				if requise is int or requise is float: c.add_child(_jauge(float(requise), reputation, "Réputation demandée"))
+				else: c.add_child(_txt("—", 20, Charte.IVOIRE_3))
+			"SALAIRE":
+				var f := _fourchette(job.get("salaryMin"), job.get("salaryMax"), "k€")
+				c.add_child(_txt(f if not f.is_empty() else "—", 20, Charte.MORAL, 800))
+			"CONTRAT":
+				var f2 := _fourchette(job.get("contractMin"), job.get("contractMax"), "ans")
+				c.add_child(_txt(f2 if not f2.is_empty() else "—", 20, Charte.CONFIANCE, 800))
+			"CHANCES":
+				match str(job.get("chance", "")):
+					"elevees": _centre(c, _puce("▲ Élevées", Charte.GAIN, "", 17))
+					"moyennes": _centre(c, _puce("= Moyennes", Charte.INTENSIF, "", 17))
+					"faibles": _centre(c, _puce("▼ Faibles", Charte.PERTE, "", 17))
+					_: c.add_child(_txt("—", 20, Charte.IVOIRE_3))
+			"PROCHAIN MATCH":
+				if l.proch.is_empty(): c.add_child(_txt("—", 20, Charte.IVOIRE_3))
+				else:
+					var adv: Control = _drapeau(app, str(l.proch.adv), 30)
+					adv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+					var jour := _txt(_date(l.proch.date), 19, Charte.IVOIRE, 700)
+					jour.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+					c.add_child(jour)
+					c.add_child(adv)
+			"":
+				if statut == "en_place": c.add_child(_txt("—", 20, Charte.IVOIRE_3))
+				else:
+					var libelle: String = STATUT_ACTION.get(statut, "Prendre le poste")
+					var b := _pilule(libelle, Charte.IVOIRE, _fenetre_offre.bind(app, job, role, comp, couleur_comp), "OffrePays_" + nation.validate_node_name(), "arrow", 18)
+					b.custom_minimum_size.y = maxi(24, C.px(36))
+					b.accessibility_name = "Poste de sélectionneur · " + str(l.nom)
+					b.tooltip_text = b.accessibility_name
+					_centre(c, b)
+	return ligne
 
 static func _fenetre_offre(app: Control, job: Dictionary, role: String, comp: Dictionary, couleur: Color) -> void:
 	var nation := str(job.nation)
@@ -356,68 +768,141 @@ static func _fenetre_offre(app: Control, job: Dictionary, role: String, comp: Di
 
 # ---------------------------------------------------------------- Disponibilités
 
-static func _chiffres(app: Control, state: Dictionary) -> Array:
-	var count := int(state.get("absentCount", 0))
-	var ouvrir_convocations := func():
-		app.management_ui.international_section = "callups"
-		app._render(false)
-	return [
-		[str(count), "Joueurs en sélection", Charte.INTENSIF if count > 0 else Charte.CONDITION, "people", ouvrir_convocations, "DispoTuileConvoques"],
-		[_date(state.get("nextReturn")) if count > 0 else "Au complet", "Prochain retour", Charte.CONDITION, "calendar", func(): app._navigate("Calendrier"), "DispoTuileRetour"],
-		[str(state.get("positions", []).size()), "Postes concernés", Charte.MORAL, "shield", func(): app._navigate("Composition"), "DispoTuilePostes"],
-	]
+const CHANCES := {"probable": "Probable", "possible": "Possible", "peu_probable": "Peu probable"}
 
-## Carte d'un joueur (absent ou revenu) : portrait, drapeau, pastilles ; toute la carte mène à sa fiche.
-static func _carte_joueur(app: Control, player: Dictionary, revenu: bool) -> Control:
-	var carte := PanelContainer.new()
-	carte.name = "InternationalAbsence_" + str(player.id).replace(":", "_")
-	carte.add_theme_stylebox_override("panel", _boite(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_CARTE, 12))
-	var rang := C.h(14)
-	carte.add_child(rang)
-	var connu: Dictionary = player
+## Durée d'absence calculée depuis les dates.
+static func _duree(de: Variant, jusqua: Variant) -> int:
+	var a := str(de)
+	var b := str(jusqua)
+	if a.length() < 10 or b.length() < 10: return -1
+	return int(_jours(b.substr(0, 10)) - _jours(a.substr(0, 10))) + 1
+
+static func _duree_texte(jours: int) -> String:
+	if jours < 0: return "—"
+	if jours < 14: return "%d j" % jours
+	return "%d sem." % roundi(jours / 7.0)
+
+## Rôle au club depuis la feuille de match de l'effectif (même règle que l'Effectif).
+static func _role_club(app: Control, id: String) -> String:
 	for p: Variant in app.model.get("squad", []):
-		if p is Dictionary and str(p.get("id", "")) == str(player.get("id", "")): connu = p
-	var visage := G.portrait(posmod(str(player.get("id", player.name)).hash(), 32), C.px(72), connu)
-	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rang.add_child(visage)
-	var col := C.v(6)
-	C.fill(col)
-	rang.add_child(col)
-	var ligne := C.h(10)
-	col.add_child(ligne)
-	ligne.add_child(C.label(str(player.name), 26, Charte.IVOIRE, true, 800))
-	ligne.add_child(_pastille(str(player.pos), Charte.IVOIRE_2))
-	var etats := C.h(8)
-	col.add_child(etats)
-	var drap := _drapeau(app, str(player.get("nation", "")), 34)
-	drap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	etats.add_child(drap)
-	etats.add_child(_pastille(str(player.get("nationName", "")), Charte.IVOIRE))
-	etats.add_child(_pastille(str(player.get("competitionName", "")), _couleur(str(player.get("competitionId", ""))), "trophy"))
-	if revenu: etats.add_child(_pastille("De retour · " + _date(player.get("returnDate")), Charte.CONDITION, "check"))
-	else: etats.add_child(_pastille("Retour · " + _date(player.get("returnDate")), Charte.INTENSIF, "clock"))
-	_cliquable(carte, func():
-		app.selected_player = str(player.id)
-		app._navigate("Effectif"), "InternationalAbsencePlayer_" + str(player.id).replace(":", "_"), "Voir la fiche · " + str(player.name))
-	return carte
+		if not (p is Dictionary) or str(p.get("id", "")) != id: continue
+		var numero: Variant = p.get("shirtNumber")
+		var statut := str(p.get("status", ""))
+		if statut in ["Titulaire", "Remplaçant"]: return statut
+		if numero is int or numero is float: return "Titulaire" if int(numero) <= 15 else "Remplaçant"
+		return "Hors groupe"
+	return ""
 
-static func _joueurs(app: Control, view: Control, state: Dictionary) -> void:
-	if not state.get("clubManaged", false): return
-	if int(state.get("absentCount", 0)) > 0:
-		for player: Dictionary in state.get("players", []): view.add_child(_carte_joueur(app, player, false))
-		var postes := C.h(10)
-		postes.name = "InternationalPositionCoverage"
-		view.add_child(postes)
-		for position: Dictionary in state.get("positions", []):
-			var couleur := Charte.PERTE if int(position.available) == 0 else Charte.CONDITION
-			var t := _tuile("%d / %d" % [position.available, position.total], str(position.position), couleur, "people", func(): app._navigate("Composition"), "DispoPoste_" + str(position.position).validate_node_name())
-			postes.add_child(t)
-		var compo := _pilule("Composition", Charte.MORAL, func(): app._navigate("Composition"), "InternationalAvailabilityLineup", "tactic", 23)
-		compo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		postes.add_child(compo)
-	if not state.get("returned", []).is_empty():
-		view.add_child(C.label("RETOURS · 7 JOURS", 20, Charte.IVOIRE_2, true, 700))
-		for player: Dictionary in state.returned: view.add_child(_carte_joueur(app, player, true))
+static func _ouvrir_joueur(app: Control, id: String) -> void:
+	app.selected_player = id
+	app._navigate("Effectif")
+
+static func _lignes_dispo(app: Control, state: Dictionary) -> Array:
+	var lignes: Array = []
+	var international: Dictionary = app.model.get("international", {})
+	var ajouter := func(p: Dictionary, genre: String):
+		var comp_id := str(p.get("competitionId", p.get("competition", "")))
+		var comp_nom := str(p.get("competitionName", p.get("competition", comp_id)))
+		var jours := _duree(p.get("from"), p.get("through"))
+		var semaines: Variant = p.get("absenceWeeks")
+		var abs_txt := _duree_texte(jours)
+		if semaines is Array and semaines.size() == 2:
+			abs_txt = ("%d sem." % int(semaines[0])) if int(semaines[0]) == int(semaines[1]) else ("%d-%d sem." % [int(semaines[0]), int(semaines[1])])
+			jours = int(semaines[0]) * 7
+		var retour := str(p.get("returnDate", p.get("returnFrom", "")))
+		var retour_txt := _date(retour) if retour.length() >= 10 else "—"
+		if p.has("returnFrom") and p.has("returnThrough") and str(p.returnFrom) != str(p.returnThrough): retour_txt = _plage(str(p.returnFrom), str(p.returnThrough))
+		var id := str(p.get("id", p.get("playerId", "")))
+		var nation := str(p.get("nation", ""))
+		var nom_nation := str(p.get("nationName", ""))
+		if nom_nation.is_empty(): nom_nation = str(_iv().team_by_id(app.model, nation).get("name", nation))
+		var chance := str(p.get("chance", ""))
+		var role := _role_club(app, id)
+		lignes.append({"genre": genre, "id": id, "nom": str(p.get("name", "")), "pos": str(p.get("pos", "")), "nation": nation, "nom_nation": nom_nation,
+			"comp_id": comp_id, "comp_nom": comp_nom, "cle": _cle_comp(comp_id), "abs": abs_txt, "retour": retour_txt, "chance": chance, "role": role,
+			"s_nom": str(p.get("name", "")), "s_sel": nom_nation, "s_comp": comp_nom, "s_abs": jours, "s_retour": retour if retour.length() >= 10 else "9999", "s_role": role, "s_chance": ["probable", "possible", "peu_probable"].find(chance)})
+	for p: Dictionary in state.get("players", []): ajouter.call(p, "convoque")
+	var pressentis: Variant = international.get("pressentis")
+	if pressentis is Array:
+		for p: Variant in pressentis:
+			if p is Dictionary: ajouter.call(p, "pressenti")
+	for p: Dictionary in state.get("returned", []): ajouter.call(p, "revenu")
+	return lignes
+
+static func _ligne_joueur(app: Control, l: Dictionary, ratios: Array, colonnes: Array) -> Control:
+	var duo := _ligne(ratios)
+	var ligne: Control = duo[0]
+	var cellules: Array = duo[1]
+	ligne.name = "InternationalAbsence_" + str(l.id).replace(":", "_")
+	var couleur_comp := _couleur_comp(str(l.comp_id), str(l.comp_nom))
+	var i := 0
+	for col: Dictionary in colonnes:
+		var c: HBoxContainer = cellules[i]
+		i += 1
+		match str(col.t):
+			"JOUEUR":
+				var connu: Dictionary = {}
+				for p: Variant in app.model.get("squad", []):
+					if p is Dictionary and str(p.get("id", "")) == str(l.id): connu = p
+				var visage := G.portrait(posmod(str(l.id).hash(), 32), C.px(44), connu)
+				visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				visage.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				c.add_child(visage)
+				var v := C.v(0)
+				v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				c.add_child(v)
+				var nom := Button.new()
+				nom.name = "InternationalAbsencePlayer_" + str(l.id).replace(":", "_")
+				nom.text = str(l.nom)
+				nom.flat = true
+				nom.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				nom.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+				nom.custom_minimum_size.y = maxi(24, C.px(30))
+				nom.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+				nom.add_theme_font_override("font", C.EXTRA_BOLD)
+				nom.add_theme_font_size_override("font_size", maxi(13, C.px(24)))
+				for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: nom.add_theme_color_override(etat, Charte.IVOIRE)
+				for st in ["normal", "hover", "pressed"]: nom.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+				nom.add_theme_stylebox_override("focus", _boite(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 2))
+				nom.accessibility_name = "Voir la fiche · " + str(l.nom)
+				nom.pressed.connect(_ouvrir_joueur.bind(app, str(l.id)))
+				v.add_child(nom)
+				v.add_child(C.label(str(l.pos), 16, Charte.IVOIRE_2, true, 700))
+				CarteSurvol.lier_info(app, nom, str(l.id), "squad")
+			"SÉLECTION": c.add_child(_nom_nation(app, str(l.nation), str(l.nom_nation), "DispoSelection_%s_%s" % [str(l.nation).validate_node_name(), str(l.id).validate_node_name()], 22))
+			"COMPÉTITION":
+				if str(l.comp_nom).is_empty(): c.add_child(_txt("—", 20, Charte.IVOIRE_3))
+				else: _centre(c, _puce(str(l.comp_nom), couleur_comp, "trophy", 17))
+			"CONVOCATION":
+				match str(l.genre):
+					"convoque": _centre(c, _puce("Confirmé", Charte.CONDITION, "check", 17))
+					"pressenti":
+						var coul := Charte.CONDITION if l.chance == "probable" else (Charte.INTENSIF if l.chance == "possible" else Charte.IVOIRE_2)
+						_centre(c, _puce(CHANCES.get(l.chance, "—"), coul, "check" if l.chance == "probable" else ("hourglass" if l.chance == "possible" else "lock"), 17))
+					_: c.add_child(_txt("—", 20, Charte.IVOIRE_3))
+			"ABSENCE": c.add_child(_txt(("absent " + str(l.abs)) if str(l.abs) != "—" else "—", 20, Charte.IVOIRE, 800))
+			"RETOUR":
+				if str(l.retour) == "—": c.add_child(_txt("—", 20, Charte.IVOIRE_3))
+				elif l.genre == "revenu": _centre(c, _puce("De retour · " + str(l.retour), Charte.CONDITION, "check", 17))
+				else: _centre(c, _puce("Retour " + str(l.retour), Charte.INTENSIF, "clock", 17))
+			"RÔLE AU CLUB":
+				if str(l.role).is_empty(): c.add_child(_txt("—", 20, Charte.IVOIRE_3))
+				else: _centre(c, _puce(str(l.role), Charte.ROLE_TITULAIRE if l.role == "Titulaire" else (Charte.ROLE_ROTATION if l.role == "Remplaçant" else Charte.IVOIRE_2), "", 17))
+	return ligne
+
+static func _postes(app: Control, view: Control, state: Dictionary) -> void:
+	if int(state.get("absentCount", 0)) <= 0: return
+	var postes := HFlowContainer.new()
+	postes.name = "InternationalPositionCoverage"
+	postes.add_theme_constant_override("h_separation", C.px(8))
+	postes.add_theme_constant_override("v_separation", C.px(8))
+	view.add_child(postes)
+	for position: Dictionary in state.get("positions", []):
+		var couleur := Charte.PERTE if int(position.available) == 0 else Charte.CONDITION
+		postes.add_child(_pilule("%s  %d / %d" % [position.position, position.available, position.total], couleur, func(): app._navigate("Composition"), "DispoPoste_" + str(position.position).validate_node_name(), "people", 19))
+	var compo := _pilule("Composition", Charte.MORAL, func(): app._navigate("Composition"), "InternationalAvailabilityLineup", "tactic", 21)
+	postes.add_child(compo)
 
 static func _fenetre_window(app: Control, w: Dictionary, couleur: Color) -> void:
 	fenetre(app, str(w.competitionName), "", couleur, func(col: VBoxContainer):
@@ -433,18 +918,69 @@ static func _fenetre_window(app: Control, w: Dictionary, couleur: Color) -> void
 		for n: Dictionary in w.nations: flux.add_child(puce_nation(app, str(n.id), str(n.name), 34))
 		col.add_child(_pastille("Convocations à venir", Charte.INTENSIF, "clock")))
 
-## Disponibilités : frise des 90 jours, une bande par fenêtre, drapeaux des nations engagées au bout.
+## Disponibilités : tuiles de chiffres, frise des 90 jours, puis liste à lignes (convoqués, pressentis, revenus).
 static func disponibilites(app: Control) -> Control:
 	var view := C.v(14)
 	view.name = "Disponibilités"
 	var state: Dictionary = load("res://ui/international_availability.gd").data(app.model)
 	if state.is_empty(): return view
-	var chiffres := C.h(10)
-	view.add_child(chiffres)
-	for c: Array in _chiffres(app, state):
-		chiffres.add_child(_pilule("%s · %s" % [c[0], c[1]], c[2], c[4], c[5], c[3], 23))
+	var etat := _etat(app, "dispo")
+	var windows: Array = state.get("windows", [])
+	var count := int(state.get("absentCount", 0))
+	var tuiles := C.h(10)
+	view.add_child(tuiles)
+	var ouvrir_convocations := func():
+		app.management_ui.international_section = "callups"
+		app._render(false)
+	tuiles.add_child(_tuile_bouton(str(count), "Convoqués", Charte.INTENSIF if count > 0 else Charte.CONDITION, ouvrir_convocations, "DispoTuileConvoques"))
+	if not windows.is_empty():
+		var w0: Dictionary = windows[0]
+		tuiles.add_child(_tuile_bouton(_date(w0.from), "Prochaine fenêtre", _couleur_comp(str(w0.competitionId), str(w0.competitionName)), _fenetre_window.bind(app, w0, _couleur_comp(str(w0.competitionId), str(w0.competitionName))), "DispoTuileFenetre"))
+	tuiles.add_child(_tuile_bouton(_date(state.get("nextReturn")) if count > 0 else "—", "Retour attendu", Charte.CONDITION, func(): app._navigate("Calendrier"), "DispoTuileRetour"))
 	view.add_child(_frise(app, state))
-	_joueurs(app, view, state)
+	if not state.get("clubManaged", false): return marquer(view)
+	var toutes := _lignes_dispo(app, state)
+	var a_pressentis := toutes.any(func(l): return l.genre == "pressenti")
+	# Filtres : tous, compétitions, pressentis, revenus.
+	var comps := {}
+	for l: Dictionary in toutes:
+		if str(l.comp_id).is_empty(): continue
+		if not comps.has(l.cle): comps[l.cle] = {"nom": l.comp_nom, "id": l.comp_id, "n": 0}
+		comps[l.cle].n += 1
+	var nb_revenus: int = toutes.filter(func(l): return l.genre == "revenu").size()
+	var nb_pressentis: int = toutes.filter(func(l): return l.genre == "pressenti").size()
+	var pastilles: Array = [_filtre_pastille(app, etat, "dispo", "tous", "Tous", toutes.size(), Charte.IVOIRE)]
+	for cle: String in comps: pastilles.append(_filtre_pastille(app, etat, "dispo", "co:" + cle, str(comps[cle].nom), int(comps[cle].n), _couleur_comp(str(comps[cle].id), str(comps[cle].nom)), "trophy"))
+	if nb_pressentis > 0: pastilles.append(_filtre_pastille(app, etat, "dispo", "pressentis", "Pressentis", nb_pressentis, Charte.INTENSIF, "hourglass"))
+	if nb_revenus > 0: pastilles.append(_filtre_pastille(app, etat, "dispo", "revenus", "Revenus", nb_revenus, Charte.CONDITION, "check"))
+	var filtre := str(etat.filtre)
+	var visibles := toutes.filter(func(l): return filtre == "tous" or (filtre.begins_with("co:") and l.cle == filtre.substr(3)) or (filtre == "pressentis" and l.genre == "pressenti") or (filtre == "revenus" and l.genre == "revenu"))
+	var colonnes: Array = [{"t": "JOUEUR", "k": "nom", "r": 3.0}, {"t": "SÉLECTION", "k": "sel", "r": 2.0}, {"t": "COMPÉTITION", "k": "comp", "r": 2.4}]
+	if a_pressentis: colonnes.append({"t": "CONVOCATION", "k": "chance", "r": 1.6})
+	colonnes.append_array([{"t": "ABSENCE", "k": "abs", "r": 1.3}, {"t": "RETOUR", "k": "retour", "r": 1.9}, {"t": "RÔLE AU CLUB", "k": "role", "r": 1.5}])
+	var ratios: Array = colonnes.map(func(c): return float(c.r))
+	var liste := C.v(0)
+	liste.name = "SelectionsListe"
+	liste.add_child(_barre_filtres(pastilles))
+	liste.add_child(_entetes(app, etat, colonnes))
+	var groupes := [["convoque", "CONVOQUÉS", Charte.INTENSIF, "DispoGroupeConvoques"], ["pressenti", "PRESSENTIS", Charte.MORAL, "DispoGroupePressentis"], ["revenu", "REVENUS", Charte.CONDITION, "DispoGroupeRevenus"]]
+	for g: Array in groupes:
+		var rangs: Array = visibles.filter(func(l): return l.genre == g[0])
+		_trier(rangs, etat)
+		if rangs.is_empty() and not (g[0] == "convoque" and filtre == "tous"): continue
+		if g[0] == "pressenti" and rangs.is_empty(): continue
+		liste.add_child(_bandeau_groupe(g[1], rangs.size(), g[2], g[3]))
+		if rangs.is_empty():
+			var complet := _pilule("Groupe au complet", Charte.CONDITION, func(): app._navigate("Composition"), "DispoGroupeComplet", "check", 20)
+			var marge := MarginContainer.new()
+			marge.add_theme_constant_override("margin_left", C.px(12)); marge.add_theme_constant_override("margin_top", C.px(6)); marge.add_theme_constant_override("margin_bottom", C.px(8))
+			complet.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			marge.add_child(complet)
+			liste.add_child(marge)
+			continue
+		for l: Dictionary in rangs: liste.add_child(_ligne_joueur(app, l, ratios, colonnes))
+	view.add_child(_habiller_liste(liste))
+	_postes(app, view, state)
 	return marquer(view)
 
 static func _frise(app: Control, state: Dictionary) -> Control:
@@ -466,7 +1002,7 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 	var lignes: Array = []
 	for i in windows.size():
 		var w: Dictionary = windows[i]
-		var couleur := _couleur(str(w.competitionId))
+		var couleur := _couleur_comp(str(w.competitionId), str(w.competitionName))
 		var id := (str(w.competitionId) + str(w.from)).validate_node_name()
 		# Colonne de gauche : compétition et dates, cliquable (petite fenêtre).
 		var titre := C.v(0)
