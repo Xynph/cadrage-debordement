@@ -515,7 +515,8 @@ func _remplir_banc(live: Dictionary) -> void:
 		var etat := Pastilles.etat_dispo(joueur, live)
 		var numero := _numero(id_banc, 16 + n)
 		ligne.add_child(_cellule(str(numero), 30, DOUX, 19, true))
-		var visage := _visage(joueur, px(32), 0, clampf(float(joueur.get("condition", 100)), 0.0, 100.0))
+		# Visage de 26 (pas 32) : la ligne tient à la hauteur de sa pastille, la colonne garde la place des événements.
+		var visage := _visage(joueur, px(26), 0, clampf(float(joueur.get("condition", 100)), 0.0, 100.0))
 		visage.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		ligne.add_child(visage)
 		ligne.add_child(_nom_joueur(str(joueur.get("name", "")), str(joueur.get("id", ""))))
@@ -540,7 +541,8 @@ func _remplir_banc(live: Dictionary) -> void:
 		ligne.add_child(_cellule_banc(fraicheur, Pastilles.largeur_fraicheur(k, 20.0)))
 		# La ligne est au moins aussi haute que ce qu'elle porte (visage, pastille, minutes) : la zone du banc annonce sa vraie
 		# hauteur à la colonne, qui la lui garde (relevé à 2560 × 1440 : lignes de 22 px sous un visage de 32, 8e ligne rognée).
-		case.custom_minimum_size.y = maxi(case.custom_minimum_size.y, ceili(maxf(visage.get_combined_minimum_size().y, maxf(piece.get_combined_minimum_size().y, fraicheur.get_combined_minimum_size().y))) + 2)
+		# La pastille est mesurée par sa police, pas par son minimum avant d'entrer dans l'arbre (23 px au lieu de 18).
+		case.custom_minimum_size.y = maxi(case.custom_minimum_size.y, ceili(maxf(visage.get_combined_minimum_size().y, float(Pastilles.hauteur_pilule(k)))))
 		# Indisponible (blessé, choc, carton, exclu, déjà sorti sans retour, plus aucun changement) : la ligne s'estompe,
 		# sauf la pastille qui dit pourquoi. Le clic ne change pas.
 		if not bool(etat.peut_entrer):

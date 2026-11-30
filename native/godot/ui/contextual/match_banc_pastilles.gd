@@ -129,6 +129,10 @@ static func _police_gras() -> Font:
 static func taille_mot(k: float = 1.0) -> int:
 	return maxi(13, roundi(13.0 * k))
 
+## Hauteur réelle (px) d'une pastille ou des minutes : une ligne de texte de la taille du mot (marges verticales nulles).
+static func hauteur_pilule(k: float = 1.0) -> int:
+	return ceili(_police_gras().get_height(taille_mot(k)))
+
 ## Mot d'une pastille : jamais sous 13 px réels (plancher de la charte au corps de 1080p), et 13 px × k au-delà.
 static func _etiquette(texte: String, couleur: Color, k: float, poids: int = 700) -> Label:
 	var l := Label.new()
@@ -166,8 +170,8 @@ static func _pilule(couleur: Color, k: float) -> PanelContainer:
 	style.set_corner_radius_all(Charte.RAYON_PILULE)
 	style.content_margin_left = 4.0 * k
 	style.content_margin_right = 5.0 * k
-	style.content_margin_top = 1.0 * k
-	style.content_margin_bottom = 1.0 * k
+	style.content_margin_top = 0.0
+	style.content_margin_bottom = 0.0
 	pilule.add_theme_stylebox_override("panel", style)
 	return pilule
 
