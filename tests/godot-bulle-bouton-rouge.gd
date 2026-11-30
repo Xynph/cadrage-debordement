@@ -1,0 +1,97 @@
+extends SceneTree
+## Bulle de Gabi (spontanée ou ouverte à la main) et bouton rouge « ACTION À FAIRE » : la bulle ne recouvre jamais le bouton de
+## Continuer, sur plusieurs écrans et à 2560x1440, 1920x1080 et 1280x720. Mesure sur les rectangles du vrai jeu (carrière du monde).
+## Cas relevé par le contrôle du 30/11/2026 : bulle spontanée « GABI · CONTRATS » posée sur la moitié basse du bouton, écran Calendrier, 2560.
+const Flow = preload("helpers/contextual_flow.gd")
+const ECRANS := ["Bureau", "Calendrier", "Réception", "Sélections", "Effectif", "Finances"]
+const TAILLES := [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]
+var app: Control
+var checks := 0
+var failures: Array[String] = []
+
+func _initialize() -> void: call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures.append(message)
+		printerr("FAIL: ", message)
+
+func settle(frames := 4) -> void:
+	for frame in frames: await process_frame
+
+func wait_idle(limit_ms := 240000) -> void:
+	var until := Time.get_ticks_msec() + limit_ms
+	while app.waiting and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	await settle()
+
+func attente(nombre: int) -> void:
+	var file: Array = []
+	for index in nombre: file.append({"id": "club-meeting:test:%d" % index, "kind": "board", "reason": "x", "completed": false})
+	app.model.clubLife.clubMeetings.scene = null
+	app.model.clubLife.clubMeetings.queue = file
+	app._update_live_bar()
+	await settle(3)
+
+func bouton() -> Button:
+	return app.find_child("ImmersiveContinue", true, false) as Button
+
+## Bulle visible de Gabi et bouton de Continuer ne se recouvrent pas (rectangles globaux, mesurés après l'animation).
+func mesure(tag: String) -> void:
+	var b := bouton()
+	var coach: Variant = app.coach
+	if b == null or not is_instance_valid(coach): check(false, tag + " : bouton ou Gabi absent"); return
+	var bulle: Variant = coach.get("_bulle")
+	if bulle == null or not is_instance_valid(bulle) or not bulle.is_visible_in_tree(): return
+	var rb := b.get_global_rect()
+	var r: Rect2 = bulle.get_global_rect()
+	check(not r.intersects(rb), "%s : la bulle %s ne recouvre pas le bouton %s" % [tag, str(r), str(rb)])
+
+func run() -> void:
+	root.size = Vector2i(1920, 1080)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	var until := Time.get_ticks_msec() + 120000
+	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
+	app._command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
+	await wait_idle()
+	await Flow.settle_club_meetings(app, self, check)
+	await attente(1)
+	check(app.primary_text() == "ACTION À FAIRE", "Le bouton rouge est affiché (« %s »)" % app.primary_text())
+	var dossier := OS.get_environment("CD_BULLE_CAPTURES")
+	for taille: Vector2i in TAILLES:
+		root.size = taille
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+		await settle(10)
+		for route: String in ECRANS:
+			# Bulle spontanée : message de contexte comme à l'arrivée sur un écran, avec le même chemin que Gabi (_montrer).
+			if is_instance_valid(app.coach): app.coach.fermer_bulle()
+			app._navigate(route)
+			await settle(40)
+			mesure("%d %s (arrivée)" % [taille.x, route])
+			if is_instance_valid(app.coach) and app.coach.has_method("_montrer"):
+				app.coach._montrer({"genre": "contexte", "titre": "GABI · CONTRATS", "texte": "Coach, des contrats arrivent à échéance : on en parle avant la fin du mois ?", "categorie": "mise_en_garde", "action": {"libelle": "Ouvrir l'effectif", "route": "Effectif"}})
+				for frame in 3:
+					await settle(2)
+					mesure("%d %s (spontanée, image %d)" % [taille.x, route, frame])
+				await settle(40)
+				mesure("%d %s (spontanée, après l'animation)" % [taille.x, route])
+				if not dossier.is_empty() and route in ["Calendrier", "Réception", "Sélections"]:
+					await settle(8)
+					root.get_texture().get_image().save_png("%s/%d-%s-spontanee.png" % [dossier, taille.x, route.to_lower()])
+				# Redimensionnement bulle ouverte : elle se replace, toujours hors du bouton.
+				await settle(4)
+				mesure("%d %s (spontanée, replacée)" % [taille.x, route])
+				app.coach.fermer_bulle()
+				# Bulle ouverte à la main (« Ton avis, Gabi ? »).
+				app.coach._montrer({"genre": "menu", "titre": "TON AVIS, GABI ?", "texte": "Coach, le match arrive : la liste doit partir aujourd'hui, regardons-la ensemble avant d'avancer.", "categorie": "question"})
+				await settle(40)
+				mesure("%d %s (manuelle)" % [taille.x, route])
+				app.coach.fermer_bulle()
+	await attente(0)
+	if failures.is_empty(): print("Bulle et bouton rouge Godot · %d contrôles réussis" % checks)
+	else: printerr("Bulle et bouton rouge Godot · %d échec(s) sur %d" % [failures.size(), checks])
+	quit(0 if failures.is_empty() else 1)

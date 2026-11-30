@@ -45,7 +45,7 @@ func button(id: String) -> Button:
 ## Clic sur « Continuer » ; renvoie le résumé d'arrêt du moteur (meta.advanceUntilEvent).
 func continuer(capture := "") -> Dictionary:
 	var action := button("ImmersiveContinue")
-	check(action != null and action.text == "Continuer" and not action.disabled, "Bouton principal « Continuer » (" + (action.text if action != null else "absent") + ")")
+	check(action != null and action.text == "CONTINUER" and not action.disabled, "Bouton principal « Continuer » (" + (action.text if action != null else "absent") + ")")
 	if action == null: return {}
 	var progress = app.continue_progress
 	var dates: Array[String] = []
@@ -97,6 +97,10 @@ func run() -> void:
 	await settle(2)
 	check(app.continue_progress.visible and not app.continue_progress.running and app.continue_progress.title.text == str(stop.get("label", "")), "Le panneau affiche le motif d'arrêt")
 	check(not app.continue_progress.stop_button.visible, "« Arrêter » disparaît à l'arrêt")
+	# Arrivée de « Continuer » (ui/continuer_arrivee.gd) : sur un arrêt ordinaire, l'écran atteint est celui qui a été choisi ;
+	# sur un arrêt obligatoire, la mécanique d'avant s'applique sans mémoire neuve.
+	var arrivee = load("res://ui/continuer_arrivee.gd")
+	check(arrivee.obligatoire(app.model) or not app.has_meta(arrivee.META_DERNIER) or app.route == str(app.get_meta(arrivee.META_DERNIER)), "Arrivée de Continuer : l'écran atteint est l'écran choisi (" + app.route + ")")
 	await create_timer(3.4).timeout
 	check(not app.continue_progress.visible, "Le panneau s'efface de lui-même")
 	await Flow.settle_club_meetings(app, self, check)
@@ -145,8 +149,8 @@ func run() -> void:
 	await settle()
 	var tip := button("ImmersiveContinue").tooltip_text if button("ImmersiveContinue") != null else ""
 	var plan: Variant = app.model.get("meta", {}).get("continuePlan")
-	check(tip.begins_with("Continuer jusqu’au prochain événement."), "Info-bulle de « Continuer » : " + tip)
-	check(not plan is Dictionary or tip.contains("Prochain arrêt prévu"), "Info-bulle : prochain arrêt annoncé (" + JSON.stringify(plan) + ")")
+	check(tip.begins_with("Jour suivant") and not tip.contains("Continuer jusqu"), "Info-bulle de « Continuer » : " + tip)
+	check(not tip.contains("Prochain arrêt") and not tip.contains("prévu"), "Info-bulle : aucun prochain arrêt annoncé (" + JSON.stringify(plan) + ")")
 	# 5. Moteur arrêté en cours de partie (processus tué, mémoire saturée : étude du 16/11/2026, « Continuer »
 	# rouvrait en boucle la conférence de presse) : le bouton principal devient « Relancer » et la carrière
 	# reprend à sa dernière sauvegarde.
@@ -156,13 +160,13 @@ func run() -> void:
 	while (app.bridge.child_pid > 0 or not app.connection_error) and Time.get_ticks_msec() < kill_limit: await process_frame
 	await settle(4)
 	check(app.connection_error and app.bridge.child_pid <= 0, "Moteur arrêté détecté")
-	check(app.primary_text().begins_with("RELANCER LE MOTEUR"), "Bouton principal : relancer le moteur (" + app.primary_text() + ")")
+	check(app.primary_text() == "CONTINUER" and app.continue_block() == "Moteur arrêté", "Bouton principal : libellé fixe, état « moteur arrêté » (" + app.primary_text() + " / " + app.continue_block() + ")")
 	app._clear_dialogs()
 	app.primary_action()
 	await wait_idle()
 	check(not app.connection_error and app.bridge.child_pid > 0, "Moteur relancé par le bouton principal")
 	check(today() == saved, "Carrière reprise à sa date (" + saved + " → " + today() + ")")
-	check(app.primary_text() != "RELANCER LE MOTEUR  →", "Le bouton principal redevient « Continuer » ou l’action du jour")
+	check(app.continue_block() != "Moteur arrêté", "L’état « moteur arrêté » disparaît une fois le moteur relancé")
 	finish()
 
 func mesure() -> void:

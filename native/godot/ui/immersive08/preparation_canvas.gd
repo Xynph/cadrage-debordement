@@ -159,7 +159,7 @@ func _heading() -> void:
 	# Commandes d'en-tête : lien « Revoir la composition » puis l'action principale (un seul ivoire plein).
 	var droite := 2248.0
 	if not preparation.is_empty():
-		var avancer := _bouton(hero, Rect2(droite - 420, 50, 420, 54), app.primary_text().trim_suffix("  →"), app.primary_action, "ivoire", "arrow", "JapanPreparationDossierAdvance")
+		var avancer := _bouton(hero, Rect2(droite - 420, 50, 420, 54), app.primary_text().trim_suffix("  →"), app.primary_action, "ivoire", app.continue_icon(), "JapanPreparationDossierAdvance")
 		avancer.disabled = app.waiting
 		droite -= 440
 	elif voir_match:

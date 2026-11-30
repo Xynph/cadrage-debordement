@@ -349,8 +349,24 @@ func polish() -> void:
 	app._update_live_bar()
 	block = app.continue_block()
 	check(hint.text == ("Espace" if block.is_empty() else "! " + block) and block.length() <= 22, "Continuer bloqué : « ! » + raison courte (%s)" % hint.text)
+	check((continuer.get_node_or_null("ContinueLabel") as Label).text == "LA REPRISE  →" and block.is_empty(), "Décision attendue : le bouton nomme « La reprise », sans pastille redondante")
 	for label: Label in [hint, continuer.get_node_or_null("ContinueLabel") as Label]:
 		check(label.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x + 1.0, "Continuer : « %s » entier" % label.text)
+	# Pastille d'état : seulement quand rien ne nomme l'écran (avance refusée, déjà sur le calendrier).
+	app.model.meta.decisionsDue = []
+	var cadence: Variant = app.model.meta.get("calendarCadence")
+	app._navigate("Calendrier"); await settle()
+	app.model.meta.calendarCadence = {"matchReady": false, "canAdvance": false}
+	app._update_live_bar()
+	continuer = named("ImmersiveContinue") as Button
+	hint = continuer.get_node_or_null("ContinueHint") as Label
+	block = app.continue_block()
+	check(block == "Avance indisponible" and hint.text == "! " + block and block.length() <= 22, "Continuer bloqué sur le calendrier : « ! » + raison courte (%s)" % hint.text)
+	for label: Label in [hint, continuer.get_node_or_null("ContinueLabel") as Label]:
+		check(label.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x + 1.0, "Continuer : « %s » entier" % label.text)
+	if cadence == null: app.model.meta.erase("calendarCadence")
+	else: app.model.meta.calendarCadence = cadence
+	app._navigate("Effectif"); await settle()
 	if due == null: app.model.meta.erase("decisionsDue")
 	else: app.model.meta.decisionsDue = due
 	app._update_live_bar()

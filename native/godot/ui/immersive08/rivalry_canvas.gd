@@ -86,7 +86,7 @@ func _hero() -> void:
 		var section := "ChampPreparation" if champ else "JapanPreparation" if japan else "PacificPreparation"
 		var card := D.panel(hero,Rect2(1484,28,735,256),title,"calendar","",section)
 		D.text(card,24,110,World.preparation_note(preparation),33,C.IVORY,700,685)
-		var advance := D.button(card,Rect2(24,182,687,53),app.primary_text().trim_suffix("  →"),app.primary_action,false,"arrow",false,app.accent,section+"Advance")
+		var advance := D.button(card,Rect2(24,182,687,53),app.primary_text().trim_suffix("  →"),app.primary_action,false,app.continue_icon(),false,app.accent,section+"Advance")
 		advance.disabled = app.waiting
 
 ## Tuile du bandeau : mène à l'onglet qui détaille le chiffre (duels du club : filtre « Notre club »).

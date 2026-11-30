@@ -78,6 +78,9 @@ budget() {
     # Lot 01 (Monde) : native-match-talks 779 s sous forte charge locale (deux carrières, plusieurs semaines).
     tests/native-match-talks.cjs) echo 900s ;;
     tests/native-club-support-season.cjs) echo 1200s ;;
+    # Lecture pure du modèle : 3 graines × 2 carrières de 14 semaines (avec et sans snapshots) + programme jour par jour :
+    # 379 s en local sous charge (30/11/2026).
+    tests/model-lecture-pure.cjs) echo 1200s ;;
     tests/native-club-world-worker.cjs) echo 900s ;;
     # Saison Monde complète dans le harnais VM puis next_season par le worker (borne 20 s) : 327 s en local sous charge.
     tests/world-nouvelle-saison-rapide.cjs) echo 900s ;;
