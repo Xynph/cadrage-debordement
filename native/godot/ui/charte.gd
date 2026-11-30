@@ -164,15 +164,23 @@ static func ombre_derriere(panneau: Control) -> Control:
 	panneau.add_theme_stylebox_override("panel", sans_ombre(style.duplicate()))
 	parent.add_child(ombre)
 	parent.move_child(ombre, panneau.get_index())
+	# Références faibles : panneau et calque sont détruits ensemble avec leur page ; une lambda qui capture l'un des deux
+	# lève « Lambda capture was freed » quand l'autre signale encore (sortie de l'arbre, visibilité).
+	var ombre_faible: WeakRef = weakref(ombre)
+	var panneau_faible: WeakRef = weakref(panneau)
 	var suivre := func() -> void:
-		if not is_instance_valid(ombre) or not is_instance_valid(panneau): return
-		ombre.position = panneau.position
-		ombre.size = panneau.size
-		ombre.scale = panneau.scale
-		ombre.visible = panneau.visible
+		var calque := ombre_faible.get_ref() as Panel
+		var plat := panneau_faible.get_ref() as Control
+		if calque == null or plat == null: return
+		calque.position = plat.position
+		calque.size = plat.size
+		calque.scale = plat.scale
+		calque.visible = plat.visible
 	panneau.item_rect_changed.connect(suivre)
 	panneau.visibility_changed.connect(suivre)
-	panneau.tree_exiting.connect(func() -> void: if is_instance_valid(ombre): ombre.queue_free())
+	panneau.tree_exiting.connect(func() -> void:
+		var calque := ombre_faible.get_ref() as Panel
+		if calque != null: calque.queue_free())
 	suivre.call()
 	return ombre
 

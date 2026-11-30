@@ -222,11 +222,10 @@ func office_card_readable(card: Control) -> bool:
 
 func office_reading(resolution: Vector2i) -> void:
 	await navigate("Bureau")
-	var tiles := ["OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal", "OfficeRecruitment", "OfficeTimeline"]
+	# Refonte du 30/11 : ni « Le profil à suivre » (OfficeRecruitment) ni la frise (OfficeTimeline) au Bureau, à aucune taille.
+	var tiles := ["OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal"]
 	# Sous 1600 de large, le Bureau en conteneurs défile d'un seul tenant : chaque tuile est amenée à l'écran avant lecture.
 	var scrolling := resolution.x < 1600
-	# Dès 1600 px de large, le Bureau dessiné (avec Gabi) n'a plus « Le profil à suivre » : il est au Recrutement.
-	if not scrolling: tiles.erase("OfficeRecruitment")
 	for id: String in tiles:
 		var tile := named(id)
 		var readable := inside(tile,app.body_scroll)

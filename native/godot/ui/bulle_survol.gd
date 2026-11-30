@@ -69,7 +69,11 @@ static func montrer(ancre: Control) -> Control:
 		if n is Control and not (n as Control).tooltip_text.is_empty():
 			n.set_meta("bulle_infobulle", (n as Control).tooltip_text)
 			(n as Control).tooltip_text = ""
-			bulle.tree_exiting.connect(func(): if is_instance_valid(n): (n as Control).tooltip_text = str(n.get_meta("bulle_infobulle", "")))
+			# Référence faible : le parent peut être détruit avant la bulle (« Lambda capture was freed » sinon).
+			var parent_faible: WeakRef = weakref(n)
+			bulle.tree_exiting.connect(func():
+				var parent_vivant := parent_faible.get_ref() as Control
+				if parent_vivant != null: parent_vivant.tooltip_text = str(parent_vivant.get_meta("bulle_infobulle", "")))
 		n = n.get_parent()
 	return bulle
 

@@ -53,7 +53,7 @@ func export_state() -> String:
 	await command("export"); return app.model.meta.exportText
 func sections() -> void:
 	check(named("ImmersiveOffice")!=null,"Le Bureau utilise le canevas de carrière actuel")
-	for id in ["OfficeFixture","OfficeDecisions","OfficeGroup","OfficeStandings","OfficeJournal","OfficeTimeline"]:
+	for id in ["OfficeFixture","OfficeDecisions","OfficeGroup","OfficeStandings","OfficeJournal"]:
 		check(named(id)!=null,"Section réelle disponible : "+id)
 	var tasks:=Office.priorities(app.model)
 	for index in tasks.size():
@@ -127,9 +127,15 @@ func projections() -> void:
 	check(texts(app.root_content).contains("Pack de carrière absent"),"Avertissement du vrai pack manquant conservé")
 	await capture("bureau-projection-neutre-pack")
 	projected=base.duplicate(true);projected.next=null;projected.calendar=[];projected.messages=[];projected.meta.canAdvanceSeason=true
+	# Le Courrier reflète la Réception (courrier du club, invitations, avis de date, sélections) : pour un vrai courrier vide, toutes ces sources sont vidées.
+	projected.calendarMail=[]
+	if projected.get("clubLife") is Dictionary:
+		projected.clubLife.clubMail={"mails":[]};projected.clubLife.sceneInvitations={"invitations":[]}
+	if projected.get("international") is Dictionary: projected.international.mail=[]
 	app.model=projected;await render()
 	check(texts(named("OfficeFixture")).contains("La saison se termine"),"Intersaison sans rencontre inventée")
-	check(texts(named("OfficeTimeline")).contains("Aucune rencontre"),"Chronologie vide honnête")
+	# La frise n'existe plus (30/11) : sans rencontre, la carte garde le lien du calendrier et n'invente aucun match.
+	check(named("OfficeCalendarAction")!=null and named("OfficeFixtureCompetition")==null,"Calendrier ouvrable sans rencontre inventée")
 	check(texts(named("OfficeJournal")).contains("journal s’ouvrira"),"Journal vide honnête")
 	projected.meta.canAdvanceSeason=false;app.model=projected;await render()
 	check(texts(named("OfficeFixture")).contains("Le travail continue"),"Semaine sans rencontre distincte de l’intersaison")
@@ -164,7 +170,7 @@ func live_round() -> void:
 	await command("finish_round");await ContextualFlow.finish_match_week(app,self,check,previous_week)
 	await render()
 	check(not app.contextual_director.active() and app.route=="Bureau","Le Bureau revient après validation et rendez-vous")
-	check(named("OfficeRecentResults")!=null or named("OfficeFixtureBody")!=null,"Le résultat réellement joué apparaît dans le Bureau (au Calendrier pour la composition large)")
+	check(named("OfficeRecentScore")!=null or named("OfficeFixtureBody")!=null,"Le résultat réellement joué apparaît dans le Bureau (au Calendrier pour la composition large)")
 	await capture("bureau-resultat-reel")
 func run() -> void:
 	root.size=Vector2i(1920,1080)

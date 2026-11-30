@@ -351,6 +351,12 @@ func _layout_bulle() -> void:
 				button.add_theme_font_size_override("font_size", px - (2 if row == _bulle_menu else 0))
 				button.custom_minimum_size.y = roundf(px * 2.0)
 	var width := clampf(app.size.x * 0.3, 380.0, 660.0)
+	# Bureau : la bulle tient dans la zone de Gabi, à gauche de son buste (la page est pleine de commandes, aucune autre place libre).
+	var colonne := Rect2()
+	var dans_zone := _bandeau_masque and is_instance_valid(_bureau_figure) and _bureau_figure.is_inside_tree() and _bureau_figure.get_parent() is Control
+	if dans_zone:
+		colonne = (_bureau_figure.get_parent() as Control).get_global_rect()
+		width = minf(width, maxf(_bureau_figure.get_global_rect().position.x - colonne.position.x - 16.0, 300.0))
 	width = maxf(width, _bulle_actions.get_combined_minimum_size().x + 40.0)
 	width = maxf(width, _bulle_menu.get_combined_minimum_size().x + 40.0)
 	_bulle_texte.custom_minimum_size.x = width - 36.0
@@ -363,9 +369,9 @@ func _layout_bulle() -> void:
 	var x := clampf(face.position.x - 22.0, 8.0, app.size.x - width - 8.0)
 	var y := topbar.end.y + 12.0
 	var en_colonne := false
-	if _bandeau_masque and is_instance_valid(_bureau_figure) and _bureau_figure.is_inside_tree():
+	var tete_y := 0.0
+	if dans_zone:
 		# Visage masqué : la bulle sort de la colonne de Gabi, à sa gauche, sans pointe vers le bandeau.
-		var colonne: Rect2 = (_bureau_figure.get_parent() as Control).get_global_rect()
 		# DA du Bureau (19/11/2026) : la colonne de Gabi occupe tout le côté droit et le reste de l'écran est plein de commandes ;
 		# la bulle s'ouvre donc dans la colonne, à gauche du buste, au-dessus de la bulle fixe du conseil.
 		var buste: Rect2 = _bureau_figure.get_global_rect()
@@ -373,15 +379,20 @@ func _layout_bulle() -> void:
 		# À hauteur de la tête de Gabi (elle parle), pas en haut de l'écran où elle cacherait les priorités.
 		var tete := _bureau_figure.get_global_rect().position.y + _bureau_figure.get_global_rect().size.y * 0.16
 		y = clampf(minf(tete - 56.0, colonne.end.y - height - 12.0), y, maxf(y, app.size.y - height - 12.0))
+		# Dans la zone de Gabi dès qu'elle y tient : ni les courriers ni les blocs voisins ne sont cachés.
+		if height <= colonne.size.y - 16.0: y = clampf(y, colonne.position.y + 8.0, colonne.end.y - height - 8.0)
 		# Trop large pour tenir à gauche du buste : elle se pose juste au-dessus de lui, sans cacher son visage.
 		if x + width > buste.position.x - 4.0: y = clampf(buste.position.y - height - 8.0, topbar.end.y + 12.0, maxf(topbar.end.y + 12.0, app.size.y - height - 12.0))
 		en_colonne = true
 		_bulle.vers_droite = true
-		_bulle.pointe_y = clampf(tete - y, 24.0, height - 24.0)
+		tete_y = tete
 	else: _bulle.vers_droite = false
 	# Générique : la bulle ne recouvre aucun contrôle interactif de l'écran (boutons, champs, curseurs).
-	var libre := Vector2(x, y) if en_colonne else _position_libre(Vector2(x, y), Vector2(width, height), topbar.end.y + 12.0)
+	# 30/11/2026 : la zone de Gabi est un petit bloc Saison au milieu des commandes, la bulle en colonne cherche donc aussi une place libre.
+	var libre := Vector2(x, y)
+	if not (en_colonne and colonne.grow(1.0).encloses(Rect2(libre, Vector2(width, height)))): libre = _position_libre(libre, Vector2(width, height), topbar.end.y + 12.0)
 	x = libre.x; y = libre.y
+	if en_colonne: _bulle.pointe_y = clampf(tete_y - y, 24.0, height - 24.0)
 	# Le bouton a bougé ou changé de taille pendant la descente : la bulle se replace tout de suite, sans finir l'animation vers l'ancienne place.
 	if continuer_change and _bulle_tween != null and _bulle_tween.is_running():
 		_bulle_tween.kill()
