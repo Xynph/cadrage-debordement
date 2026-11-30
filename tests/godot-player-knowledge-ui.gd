@@ -120,15 +120,12 @@ func run() -> void:
 	var button: Button=app.find_child("ObserveRecruitment",true,false)
 	check(button!=null and button.visible and not button.disabled,"Action Observer issue de l’API réelle")
 	if button!=null:
-		button.pressed.emit();await settle()
-		var bloc: Control=app.find_child("ObservationConfirmation",true,false)
-		var phrase: Label=app.find_child("ObservationConfirmPhrase",true,false)
-		check(bloc!=null and phrase!=null and phrase.text.contains("5 000") and phrase.text.contains(G.n(target.scouting.workCycles)+" semaine"),"Confirmation en place : frais et délai réels")
-		check(FileAccess.get_sha256(profile)==before and app.bridge._next_id==commands,"Ouvrir l’observation ne change ni argent ni connaissance")
+		# Clic direct (règle du 23/11, accord de Léo via le directeur, 30/11) : l'enjeu est lu sur la pastille avant le clic ;
+		# le clic lui-même est vérifié dans godot-recrutement-da.gd (ici, la carrière doit rester intacte pour l'export).
+		check(button.tooltip_text.contains("5 000") and button.tooltip_text.contains(G.n(target.scouting.workCycles)+" semaine") and button.text.contains("k€"),"Pastille d’observation : frais et délai réels avant le clic")
+		check(FileAccess.get_sha256(profile)==before and app.bridge._next_id==commands,"Afficher l’observation ne change ni argent ni connaissance")
 		await capture("observation-confirmation-modele-reel-1440")
-		var annuler: Button=app.find_child("ObservationConfirmationAnnuler",true,false)
-		if annuler!=null:annuler.pressed.emit();await settle()
-	check(FileAccess.get_sha256(profile)==before and app.bridge._next_id==commands,"Consultation et annulation sans mutation")
+	check(FileAccess.get_sha256(profile)==before and app.bridge._next_id==commands,"Consultation sans mutation")
 	for scenario: String in ["missing","own","pending","unavailable","waiting","live"]:
 		var person: Dictionary=target.duplicate(true)
 		if scenario=="missing":person.erase("scouting")

@@ -12,9 +12,8 @@ func _cout() -> void:
 	var report: Dictionary = _selected if tab == 3 else report_by_player.get(str(_selected.get("id", "")), {})
 	Kit.etiquette(cost, 24, 34, "Ce que coûte l’offre", 330)
 	if player.is_empty():
-		Kit.texte(cost, 24, 84, "Aucune piste sélectionnée", Charte.IVOIRE_2, 1100, 19).name = "RecruitmentCostEmpty"
-		var besoins := Kit.lien(cost, Rect2(24, 108, 0, 36), "Besoins, missions et rapports →", func(): _staff(0), "OpenEmptyRecruitmentNeeds", 19)
-		besoins.tooltip_text = ""
+		# Aucune piste choisie : pas de phrase, une pastille vers les besoins, missions et rapports.
+		_pastille(cost, 24, 70, "Missions", "target", "OpenEmptyRecruitmentNeeds", Charte.IVOIRE_2, func(): _staff(0))
 		return
 	var player_id := str(player.get("id", ""))
 	var nom := D.text(cost, 24, 82, str(player.get("name", "—")).to_upper(), 36, Charte.IVOIRE, 800, 420)
@@ -87,38 +86,55 @@ func _cout() -> void:
 	if not frais_valeur.is_empty():
 		var tuile_observation := Pieces.tuile(cost, Rect2(1644, tuile_y, 112, 62), frais_valeur, frais_delai, Pieces.TURQUOISE, "RecruitmentCostObservation", 24, "", "search")
 		tuile_observation.tooltip_text = "Observer : %s · %s" % [G.euros(scouting.get("cost", 0)), frais_delai]
-	# Actions : principale (ivoire plein), puis liens.
-	# Actions : principale (ivoire plein, un seul par écran), puis liens à la suite.
+	# Actions : principale (ivoire plein, un seul aplat par écran hors « Continuer »), puis pastilles icône + mot court.
 	var consultation: bool = player.get("negotiation", {}).get("status", "") == "withdrawn" if player.get("negotiation") is Dictionary else false
 	var observable := player.get("scouting") is Dictionary and not Observation.reason(app, player) == "Joueur de ton club"
-	var principal := Kit.bouton_ivoire(cost, Rect2(1790, 20, 440, 44), "Consulter la discussion" if consultation else "Approcher le joueur", func(): _approcher(player), "OfferRecruitment")
+	var principal := Kit.bouton_ivoire(cost, C.reach_rect(Rect2(1790, 14, 410, 44)), "Consulter la discussion" if consultation else "Approcher le joueur", func(): _approcher(player), "OfferRecruitment")
 	principal.set_meta("player_id", player_id)
 	principal.disabled = app.waiting or (not player.get("available", false) and not consultation) or not app._live().is_empty()
 	principal.tooltip_text = str(player.get("reason", "")) if not player.is_empty() else ""
+	# Approche bloquée : la pilule est grisée, la raison est derrière le « i » (pas de phrase à l'écran).
 	if principal.disabled and not str(player.get("reason", "")).is_empty():
-		Kit.texte(cost, 1790, 92, str(player.get("reason", "")), Charte.D, 440, 17).name = "RecruitmentCostBlocked"
-	var liens: Array = []
-	if observable: liens.append(["Observer →" if Observation.caption(player) == "Observer" else Observation.caption(player) + " →", "ObserveRecruitment", func(): _confirmer_observation(player), not Observation.reason(app, player).is_empty()])
-	liens.append(["Rapport du recruteur →", "OpenRecruiterReport", func(): Pages.ouvrir(app, "recruteur", {"player_id": player_id}), false])
-	liens.append(["Parler à l’agent →", "OpenAgentTalk", func(): Pages.ouvrir(app, "recruteur", {"player_id": player_id, "agent": true}), false])
-	liens.append(["Ouvrir la fiche →", "OpenRecruitmentPlayer", func(): app.navigation_controller.open_entity({"kind":"market", "id":player_id}), false])
+		Pieces.info(cost, 2210, 23, str(player.get("reason", "")), "RecruitmentCostBlocked")
+	var pastilles: Array = []
+	if observable:
+		# Observation payante en clic direct (règle du 23/11) : l'enjeu (frais, délai) est sur la pastille AVANT le clic ;
+		# en cours, la pastille dit les semaines restantes.
+		var suivi_obs: Dictionary = player.get("scouting", {})
+		var refus := Observation.reason(app, player)
+		var texte_obs := Observation.caption(player)
+		var icone_obs := "search"
+		if suivi_obs.get("pending", false):
+			icone_obs = "hourglass"
+			var job: Variant = suivi_obs.get("job")
+			texte_obs = "En cours" + (" · %s sem." % G.n(job.remainingWeeks) if job is Dictionary and job.get("remainingWeeks") != null else "")
+		elif not frais_valeur.is_empty():
+			texte_obs += " · " + frais_valeur
+		var bulle_obs := refus if not refus.is_empty() else "%s · %s" % [G.euros(suivi_obs.get("cost", 0)), Observation.delay(suivi_obs)]
+		pastilles.append([texte_obs, icone_obs, "ObserveRecruitment", Charte.REPOS, func(): _observer(player), not refus.is_empty(), bulle_obs])
+	pastilles.append(["Recruteur", "rating", "OpenRecruiterReport", Charte.IVOIRE_2, func(): Pages.ouvrir(app, "recruteur", {"player_id": player_id}), false, "Rapport du recruteur"])
+	pastilles.append(["Agent", "people", "OpenAgentTalk", Charte.IVOIRE_2, func(): Pages.ouvrir(app, "recruteur", {"player_id": player_id, "agent": true}), false, "Parler à l’agent"])
+	pastilles.append(["Fiche", "flag", "OpenRecruitmentPlayer", Charte.IVOIRE_2, func(): app.navigation_controller.open_entity({"kind":"market", "id":player_id}), false, "Fiche complète"])
 	var context_suivi: Variant = app.model.get("clubLife", {}).get("managerCareer", {}).get("context")
 	var peut_suivre: bool = not app.waiting and app._live().is_empty() and app.model.meta.get("phase", "") != "ended" and context_suivi is Dictionary
-	liens.append(["Retirer du suivi" if player_id in app.management_ui.shortlist else "Suivre cette piste", "Follow" + player_id.replace(":", "_"), func(): app._command("manager_recruitment_watch", {"context": context_suivi.duplicate(true), "playerId": player_id}), not peut_suivre])
-	if tab == 3 or not report.is_empty(): liens.append(["Lire le rapport complet →", "OpenScoutReport", func(): _report_page(report), false])
-	var lx2 := 1790.0
-	var ly := 100.0
-	for lien: Array in liens:
-		var largeur := Kit.largeur(str(lien[0]), 18) + 12
-		if lx2 + largeur > 2240 and lx2 > 1790:
-			lx2 = 1790.0
-			ly += 30
-		var bouton := Kit.lien(cost, Rect2(lx2, ly, largeur, 30), str(lien[0]), lien[2], str(lien[1]), 18)
-		bouton.tooltip_text = ""
-		bouton.disabled = lien[3]
-		if str(lien[1]).begins_with("Follow"): bouton.set_meta("follow_id", player_id)
-		lx2 += largeur + 18
-	# La tuile des frais d'observation est cliquable comme le lien « Observer » : même confirmation en place.
+	var suivi: bool = player_id in app.management_ui.shortlist
+	pastilles.append(["Suivie" if suivi else "Suivre", "star", "Follow" + player_id.replace(":", "_"), Charte.IVOIRE if suivi else Charte.IVOIRE_2, func(): app._command("manager_recruitment_watch", {"context": context_suivi.duplicate(true), "playerId": player_id}), not peut_suivre, "Retirer du suivi" if suivi else "Suivre cette piste"])
+	if tab == 3 or not report.is_empty(): pastilles.append(["Rapport", "mail", "OpenScoutReport", Charte.IVOIRE_2, func(): _report_page(report), false, "Rapport d’observation complet"])
+	var h_pastille := _h_pastille()
+	var px2 := 1790.0
+	var py := 68.0 + (h_pastille - 34.0) / 2.0
+	for p: Array in pastilles:
+		var largeur := _largeur_pastille(str(p[0]), true)
+		if px2 + largeur > 2240 and px2 > 1790:
+			px2 = 1790.0
+			py += h_pastille + 6.0
+		var bouton := _pastille(cost, px2, py, str(p[0]), str(p[1]), str(p[2]), p[3], p[4])
+		bouton.disabled = p[5]
+		bouton.tooltip_text = str(p[6])
+		bouton.accessibility_name = "%s · %s" % [str(p[6]), str(p[0])]
+		if str(p[2]).begins_with("Follow"): bouton.set_meta("follow_id", player_id)
+		px2 += largeur + 8.0
+	# La tuile des frais d'observation est cliquable comme la pastille « Observer » : même clic direct.
 	var tuile_observation := cost.find_child("RecruitmentCostObservation", false, false) as Control
 	if tuile_observation != null and observable and Observation.reason(app, player).is_empty():
 		var clic := Button.new()
@@ -136,21 +152,13 @@ func _cout() -> void:
 		clic.add_theme_stylebox_override("focus", focus_clic)
 		clic.accessibility_name = "Observer %s" % str(player.get("name", ""))
 		clic.tooltip_text = tuile_observation.tooltip_text
-		clic.pressed.connect(func(): _confirmer_observation(player))
+		clic.pressed.connect(func(): _observer(player))
 		tuile_observation.add_child(clic)
 		D.place(clic, Rect2(0, 0, 112, 62))
 
-## Observation payante : confirmation EN PLACE (deux temps, aucune fenêtre), sur la partie droite du bloc de coût.
-func _confirmer_observation(player: Dictionary) -> void:
-	if Observation.reason(app, player) != "" or not player.get("scouting") is Dictionary: return
-	var scouting: Dictionary = player.scouting
-	var phrase := "Frais : %s · délai : %s. Le rapport arrive à la fin de la mission." % [G.euros(scouting.get("cost", 0)), G.n(scouting.get("workCycles", 0)) + (" semaines" if scouting.get("workUnit") == "week" else " cycles")]
-	var envoyer := func(): _observer(player)
-	var bloc := EnPlace.ouvrir(app, cost, "ObservationConfirmation", "Observer " + str(player.get("name", "")), [{"id":"ObservationConfirmPhrase", "text":phrase}], "Lancer l’observation · " + G.euros(scouting.get("cost", 0)), envoyer)
-	D.place(bloc, Rect2(1100, 0, WIDTH - 1100, 10))
-
+## Observation payante en clic direct (règle de Léo du 23/11) : les frais et le délai sont sur la pastille et sur la
+## tuile avant le clic ; le clic lance la mission, la pastille passe « En cours · n sem. ».
 func _observer(player: Dictionary) -> void:
-	# Le coût et le délai sont écrits à côté du bouton : cliquer vaut confirmation (aucune fenêtre).
 	if Observation.reason(app, player) != "" or not player.get("scouting") is Dictionary: return
 	var context: Variant = player.scouting.get("context")
 	if not context is Dictionary: return

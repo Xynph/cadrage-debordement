@@ -66,8 +66,8 @@ func _tuiles() -> void:
 		if fee is int or fee is float: apres = "%s après l’offre" % G.euros(int(budget.get("disponible", 0)) - int(fee))
 		var restant := _tuile(1700, 380, "Restant", Budget.remaining(budget), apres, "RecruitmentTransferBudget", true, Budget.LABEL)
 		restant.tooltip_text = Budget.detail(budget, cash)
-	var finances := Kit.lien(tiles, Rect2(2248, 100, 0, 36), "Finances →", func(): app.navigation_controller.open_entity({"kind":"finance", "id":"summary"}), "RecruitmentFinances", 19, true)
-	finances.tooltip_text = ""
+	var finances := _pastille(tiles, 2248, 88, "Finances", "money", "RecruitmentFinances", Charte.IVOIRE_2, func(): app.navigation_controller.open_entity({"kind":"finance", "id":"summary"}), false, true)
+	finances.tooltip_text = "Finances du club"
 
 func _tuile(x: float, largeur: float, etiquette: String, montant: String, suite: String, id: String, marque: bool, libelle: String) -> Button:
 	var tuile := Button.new()
@@ -75,11 +75,11 @@ func _tuile(x: float, largeur: float, etiquette: String, montant: String, suite:
 	tuile.flat = true
 	tuile.focus_mode = Control.FOCUS_ALL
 	tuile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var fond := C.box(Charte.PANNEAU, Color.TRANSPARENT, 16, 0)
+	var fond := C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_CARTE, 0)
 	tuile.add_theme_stylebox_override("normal", fond)
-	tuile.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, 16, 0))
-	tuile.add_theme_stylebox_override("pressed", C.box(Charte.PANNEAU_3, Color.TRANSPARENT, 16, 0))
-	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, 16, 0)
+	tuile.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_CARTE, 0))
+	tuile.add_theme_stylebox_override("pressed", C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_CARTE, 0))
+	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_CARTE, 0)
 	focus.set_border_width_all(2)
 	tuile.add_theme_stylebox_override("focus", focus)
 	tiles.add_child(tuile)
@@ -134,7 +134,8 @@ func _needs() -> void:
 		needs.append(need)
 		if needs.size() == 3: break
 	if needs.is_empty():
-		Kit.texte(self, 0, 168, "Les besoins de l’effectif ne sont pas renseignés.", Charte.IVOIRE_2, 1400, 19).name = "RecruitmentNoNeeds"
+		# Besoins non renseignés : pas de phrase, une pastille vers les besoins et missions du recruteur.
+		_pastille(self, 0, 160, "Besoins", "target", "RecruitmentNoNeeds", Charte.IVOIRE_2, func(): _staff(0)).tooltip_text = "Besoins de l’effectif à définir"
 		return
 	var largeur := (WIDTH - 2 * 14.0) / 3.0
 	for i in mini(3, needs.size()):
@@ -150,10 +151,10 @@ func _needs() -> void:
 			bouton_carte.flat = true
 			bouton_carte.focus_mode = Control.FOCUS_ALL
 			bouton_carte.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			bouton_carte.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_3 if choisi else Charte.PANNEAU, Color.TRANSPARENT, 16, 0))
-			bouton_carte.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_3, Color.TRANSPARENT, 16, 0))
-			bouton_carte.add_theme_stylebox_override("pressed", C.box(Charte.PANNEAU_3, Color.TRANSPARENT, 16, 0))
-			var focus_carte := C.box(Color.TRANSPARENT, Charte.IVOIRE, 16, 0)
+			bouton_carte.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_3 if choisi else Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_CARTE, 0))
+			bouton_carte.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_CARTE, 0))
+			bouton_carte.add_theme_stylebox_override("pressed", C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_CARTE, 0))
+			var focus_carte := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_CARTE, 0)
 			focus_carte.set_border_width_all(2)
 			bouton_carte.add_theme_stylebox_override("focus", focus_carte)
 			bouton_carte.accessibility_name = "Filtrer sur %s" % role
@@ -163,7 +164,7 @@ func _needs() -> void:
 			carte = bouton_carte
 		else:
 			# Aucune piste pour ce poste : la carte n'est pas un lien vers une liste vide, elle propose une mission.
-			carte = D.rect(self, Rect2(x, 136, largeur, 90), Charte.PANNEAU, 16)
+			carte = D.rect(self, Rect2(x, 136, largeur, 90), Charte.PANNEAU, Charte.RAYON_CARTE)
 			carte.mouse_filter = Control.MOUSE_FILTER_PASS
 		carte.name = "MarketNeed_" + str(i)
 		Kit.marqueur(carte, Rect2(18, 16, 8, 58), Charte.IVOIRE if i == 0 else Charte.IVOIRE_2)
@@ -189,10 +190,9 @@ func _needs() -> void:
 		for enfant in carte.get_children():
 			if enfant is Control: (enfant as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if stock == 0:
-			var libelle_mission := "Lancer une mission pour ce poste →"
-			var largeur_mission := Kit.largeur(libelle_mission, 18) + 14
-			var lien_mission := Kit.lien(self, Rect2(x + largeur - 20 - largeur_mission, 136 + 50, largeur_mission, 34), libelle_mission, func(): _recherche(role), "MarketNeedMission_" + str(i), 18)
-			lien_mission.tooltip_text = ""
+			# Aucune piste au poste : pastille « Mission » (recherche ciblée du recruteur pour ce poste).
+			var lien_mission := _pastille(self, x + largeur - 20, 136 + 50, "Mission", "target", "MarketNeedMission_" + str(i), Charte.IVOIRE_2, func(): _recherche(role), false, true)
+			lien_mission.tooltip_text = "Lancer une mission pour ce poste"
 
 
 func _tabs() -> void:
@@ -234,51 +234,45 @@ func _tabs() -> void:
 	var droite := float(WIDTH) - 8.0
 	var sources :=[["Relève", "releve", "OpenRegenScouting", "Repérer la relève : agents libres majeurs, centres de formation et petits clubs"], ["Entre clubs", "interclub", "OpenInterclubMarket", ""], ["Marché joueurs %d" % app.model.get("market", []).size(), "", "MarketSourcePlayers", ""]]
 	var calendrier: Dictionary = app.model.get("mutations", {}) if app.model.get("mutations") is Dictionary else {}
+	# Sources en pastilles (icône + mot court) : la source affichée (le marché) est active (aplat crème, coche).
+	var icones_source := {"OpenRegenScouting": "school", "OpenInterclubMarket": "shield", "MarketSourcePlayers": "globe"}
 	for source: Array in sources:
 		var actif: bool = str(source[1]).is_empty()
-		var largeur := Kit.largeur(str(source[0]), 18) + 40
-		droite -= largeur
-		var bouton := Button.new()
-		bouton.name = str(source[2])
-		bouton.text = str(source[0])
-		bouton.focus_mode = Control.FOCUS_ALL
-		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		C.style_bouton_lien(bouton, 20, actif)
-		bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var action: Callable
 		if actif:
-			bouton.pressed.connect(func():
+			action = func():
 				state.immersive_tab = 1
 				state.followed = false
 				state.navigation_id = ""
 				state.focus = "MarketSearch"
-				app._render(false))
+				app._render(false)
 		else:
 			var page: String = source[1]
-			bouton.pressed.connect(func(): Pages.ouvrir(app, page))
+			action = func(): Pages.ouvrir(app, page)
+		var bouton := _pastille(self, droite, 250, str(source[0]), str(icones_source.get(str(source[2]), "")), str(source[2]), Charte.IVOIRE_2, action, actif, true)
 		if str(source[2]) == "OpenInterclubMarket": bouton.tooltip_text = str(calendrier.get("interclub", {}).get("note", ""))
 		elif not str(source[3]).is_empty(): bouton.tooltip_text = str(source[3])
-		add_child(bouton)
-		D.place(bouton, Rect2(droite, 248, largeur, 38))
-		droite -= 8
+		droite -= bouton.size.x / C.density + 8
 	var etiquette := Kit.etiquette(self, droite - 8, 274, "Source", 90, true)
 	etiquette.name = "RecruitmentSourceLabel"
-	# Liens d'action de la ligne des onglets, de droite à gauche ; ce qui ne tient pas passe sur la ligne des filtres.
+	# Pastilles d'action de la ligne des onglets (icône + mot court + compteur, couleur de donnée : orange = à traiter),
+	# de droite à gauche ; ce qui ne tient pas passe sur la rangée des postes.
 	var limite := droite - 8 - Kit.largeur("SOURCE", 16) - 40
 	var libre := x + 24
 	var offres := (SalesView.sales(app.model).get("offers", []) as Array).size()
 	var expirant: int = (data.get("expiring", []) as Array).size()
-	var liens: Array = [["OpenScoutMission", "Lancer une mission →", func(): _staff(1), false]]
-	liens.append(["OpenPlayerSales", SalesView.caption(app.model) + " →", func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente"), offres > 0])
+	# [id, mot, action, à traiter, icône, couleur, infobulle]
+	var liens: Array = [["OpenScoutMission", "Mission", func(): _staff(1), false, "target", Charte.IVOIRE_2, "Lancer une mission"]]
+	liens.append(["OpenPlayerSales", SalesView.caption(app.model),func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente"), offres > 0, "mail", Charte.INTENSIF if offres > 0 else Charte.IVOIRE_2, SalesView.caption(app.model)])
 	var en_cours: int = (load("res://ui/immersive08/transfert_kit.gd").affaires(app) as Array).filter(func(a: Variant): return a is Dictionary and str(a.get("statut", "")) in ["a_traiter", "en_attente", "reserve"]).size()
-	liens.append(["OpenTransferAffairs", "Affaires en cours" + (" · %d" % en_cours if en_cours > 0 else "") + " →", func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "tous"), en_cours > 0])
-	if expirant > 0: liens.append(["OpenExpiringContracts", P.plural(expirant, "fin de contrat", "fins de contrat") + " →", func(): _fins_de_contrat(), false])
+	liens.append(["OpenTransferAffairs", "Affaires" + (" %d" % en_cours if en_cours > 0 else ""), func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "tous"), en_cours > 0, "clock", Charte.INTENSIF if en_cours > 0 else Charte.IVOIRE_2, "Affaires en cours"])
+	if expirant > 0: liens.append(["OpenExpiringContracts", "Fins %d" % expirant, func(): _fins_de_contrat(), false, "calendar", Charte.INTENSIF, P.plural(expirant, "fin de contrat", "fins de contrat") + " cette saison"])
 	for lien: Array in liens:
-		var largeur_lien := Kit.largeur(str(lien[1]), 18) + 12
+		var largeur_lien := _largeur_pastille(str(lien[1]), true)
 		if limite - largeur_lien < libre:
 			_liens_filtre.append(lien)
 			continue
-		var bouton := Kit.lien(self, Rect2(limite - largeur_lien, 250, largeur_lien, 36), str(lien[1]), lien[2], str(lien[0]), 18)
-		bouton.tooltip_text = ""
-		if lien[0] == "OpenPlayerSales": bouton.accessibility_name = bouton.text
-		if lien[0] == "OpenExpiringContracts": bouton.accessibility_name = "Voir les fins de contrat de la saison dans l'effectif"
-		limite -= largeur_lien + 18
+		var bouton := _pastille(self, limite, 250, str(lien[1]), str(lien[4]), str(lien[0]), lien[5], lien[2], false, true)
+		bouton.tooltip_text = str(lien[6])
+		bouton.accessibility_name = "%s · %s" % [str(lien[6]), str(lien[1])]
+		limite -= largeur_lien + 8
