@@ -151,7 +151,10 @@ static func guetteur(app: Control) -> Guetteur:
 	g.name = GUETTEUR
 	g.app = app
 	app.set_meta("carte_guetteur", g)
-	app.tree_exiting.connect(func(): if is_instance_valid(g): g.queue_free())
+	var g_faible: WeakRef = weakref(g)
+	app.tree_exiting.connect(func():
+		var vivant := g_faible.get_ref() as Node
+		if vivant != null: vivant.queue_free())
 	if app.is_inside_tree(): app.get_tree().root.add_child.call_deferred(g)
 	else: app.add_child(g)
 	return g

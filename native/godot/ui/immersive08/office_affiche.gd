@@ -250,9 +250,10 @@ static func _bande_forme(card: Panel, app: Control, next: Dictionary, home: Dict
 		# Vignettes à la largeur de leur contenu (corps minimal compris) ; sans place (petite fenêtre), les plus anciennes
 		# s'effacent (trois au moins de chaque côté).
 		var vw := _largeur_vignette(resultats)
-		var pas := vw + 8.0
-		resultats = resultats.slice(maxi(0, resultats.size() - maxi(3, int((w / 2.0 - 150.0 - 190.0) / pas))))
-		var depart := 150.0 if gauche else w - 150.0 - resultats.size() * pas + 8.0
+		# Cinq vignettes tiennent entre l'étiquette et le dernier duel, même avec des scores à cinq signes (« 34-21 »).
+		var pas := vw + 6.0
+		resultats = resultats.slice(maxi(0, resultats.size() - maxi(3, int((w / 2.0 - 140.0 - 130.0 + 6.0) / pas))))
+		var depart := 140.0 if gauche else w - 140.0 - resultats.size() * pas + 6.0
 		for i in resultats.size(): _vignette_resultat(card, app, resultats[i], depart + i * pas, y0 + (fh - 52.0) / 2.0, vw)
 	_dernier_duel(card, app, avant, w / 2.0, y0)
 
@@ -338,7 +339,7 @@ static func bande_vide(app: Control) -> bool:
 static func _largeur_vignette(resultats: Array) -> float:
 	var score := 0.0
 	for r: Dictionary in resultats: score = maxf(score, _largeur_anton(str(r.score), 24))
-	return maxf(140.0, 10.0 + 42.0 + 36.0 + score + 10.0)
+	return maxf(132.0, 8.0 + 42.0 + 36.0 + score + 8.0)
 
 static func _cible_match(app: Control, id: String) -> Dictionary:
 	if id.is_empty(): return {}

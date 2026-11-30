@@ -59,18 +59,24 @@ static func build(app: Control) -> Control:
 	# l'estimation déborde ou laisse un vide ; les redimensionnements suivants gardent les mêmes contrôles (mise à l'échelle).
 	var scroll: Variant = app.get("body_scroll")
 	if scroll is ScrollContainer:
+		# Référence faible : la page est détruite à chaque changement d'écran alors que le défilement de la coque reste ;
+		# une lambda qui capture la page elle-même lèverait « Lambda capture was freed » au redimensionnement suivant.
+		var page_faible: WeakRef = weakref(page)
 		var ajuster := func():
-			if not is_instance_valid(page) or page.get_meta("place_mesuree", false) or not is_instance_valid(scroll): return
+			var cible := page_faible.get_ref() as Control
+			if cible == null or cible.get_meta("place_mesuree", false) or not is_instance_valid(scroll): return
 			var mesure := Vector2(scroll.size) / maxf(.1, C.density)
 			if mesure.y < 200.0: return
-			page.set_meta("place_mesuree", true)
+			cible.set_meta("place_mesuree", true)
 			_PLACES[_cle_place(app)] = mesure.y
 			if mesure.y < place.y - 1.0 or mesure.y > place.y + 24.0:
-				for enfant in page.get_children():
-					page.remove_child(enfant)
+				for enfant in cible.get_children():
+					cible.remove_child(enfant)
 					enfant.queue_free()
-				_composer(page, app, mesure)
+				_composer(cible, app, mesure)
 		scroll.resized.connect(ajuster, CONNECT_DEFERRED)
+		# La page partie, la lambda ne reste pas branchée sur le défilement (une par visite sinon).
+		page.tree_exiting.connect(func(): if is_instance_valid(scroll) and scroll.resized.is_connected(ajuster): scroll.resized.disconnect(ajuster))
 	return page
 
 ## Corrections mesurées de l'estimation (unités), par taille de fenêtre : la 2e visite tombe juste du premier coup.
@@ -154,7 +160,7 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 			return bas - haut - 12.0
 		app.coach.installer_bureau(zone, extra)
 	else:
-		_saison(_plate(page, saison, "OfficeSeason"), app, droite, saison.size.y, false)
+		_saison(_plate(page, saison, "OfficeSeasonCard"), app, droite, saison.size.y, false)
 	C.plancher = plancher_avant
 	page.custom_minimum_size = Vector2(largeur, hauteur) * C.density
 
