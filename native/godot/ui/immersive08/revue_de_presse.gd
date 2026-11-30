@@ -592,6 +592,8 @@ static func _historique(page: Control, ctx: Dictionary) -> float:
 	champ.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_3)
 	var sc := StyleBoxFlat.new()
 	sc.bg_color = Charte.PANNEAU_3
+	sc.border_color = Color(Charte.IVOIRE, 0.22)
+	sc.set_border_width_all(maxi(1, C.px(2)))
 	sc.set_corner_radius_all(Charte.RAYON_PILULE)
 	sc.content_margin_left = C.px(22)
 	sc.content_margin_right = C.px(16)
@@ -754,13 +756,14 @@ static func _article(ctx: Dictionary, a: Dictionary, lecture: Array) -> void:
 	var jn: Dictionary = a.get("journaliste", {})
 	var fond := Fenetre.ouvrir(page, "RevueArticle", str(a.rubrique).to_upper(), "globe", lw, lh)
 	_composer_article(fond, ctx, a, lecture, lw, lh, true)
+	_voile_plein(page, "RevueArticle")
 	# Média à droite, à côté de la croix
 	var genre := Donnees.genre_du_media(str(jn.get("outlet", "")))
 	var nom_media := str(jn.get("outlet", "")).to_upper()
 	var f_media: Font = C.BOLD if genre == "radio" else _police_titre(700)
 	var tm := 26.0
 	var wm := f_media.get_string_size(nom_media, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(tm))).x / C.density
-	var mx := lw - 96.0 - wm
+	var mx := lw - 128.0 - wm
 	_marque(fond, genre, mx - 52.0, 26, 30, Charte.IVOIRE)
 	_t(fond, mx, 28, wm + 10, nom_media, f_media, tm, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "ArticleMedia")
 
@@ -833,6 +836,11 @@ static func _composer_article(fond: Control, ctx: Dictionary, a: Dictionary, lec
 			lx -= 14.0
 	return bas
 
+## Le voile de la petite fenêtre couvre toute la page (la feuille dépasse le gabarit 2248 × 1230 en petites fenêtres).
+static func _voile_plein(page: Control, nom: String) -> void:
+	var voile := page.find_child(nom + "Voile", true, false) as Control
+	if voile != null: voile.size = Vector2(maxf(voile.size.x, page.size.x), maxf(voile.size.y, page.size.y))
+
 static func _lettrine_sombre(parent: Control, x: float, y: float, w: float, texte: String, taille: float) -> float:
 	# Même mise en page que la feuille, en crème sur l'anthracite.
 	var avant := parent.get_child_count()
@@ -884,6 +892,7 @@ static func _ouvrir_journaliste(ctx: Dictionary, jn: Dictionary) -> void:
 	var lignes := mini(siens.size(), 6)
 	var lh := 330.0 + maxf(1.0, float(lignes)) * 74.0
 	var fond := Fenetre.ouvrir(page, "RevueJournaliste", "LA PLUME", "people", lw, lh)
+	_voile_plein(page, "RevueJournaliste")
 	_silhouette(fond, g, Rect2(36, 96, 150, 150), true)
 	var nom_h := _t(fond, 214, 98, lw - 250, str(g.name).to_upper(), Charte.TITRE_FICHE, 50, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.1, "JournalisteNom")
 	_t(fond, 214, 104 + nom_h, lw - 250, str(g.outlet), _police_texte(450), 26, Charte.IVOIRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "JournalisteMedia")

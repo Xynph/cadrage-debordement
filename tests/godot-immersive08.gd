@@ -250,6 +250,7 @@ func pacific() -> void:
 	await settle()
 	var press_subhead := app.find_child("CompetitionSubhead",true,false) as Label
 	check(app.find_child("RevuePapier",true,false)!=null and press_subhead!=null and press_subhead.text.begins_with("Super Rugby Pacific"),"Presse 1440p reprend le vrai nom de la compétition depuis le classement (Revue de presse, accord de Léo via le directeur, 30/11)")
+	if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
 	app._navigate("Bureau")
 	await settle()
 	var office := app.find_child("OfficePreparationAction",true,false) as Button
@@ -312,6 +313,7 @@ func pacific() -> void:
 	await settle()
 	press_subhead=app.find_child("CompetitionSubhead",true,false) as Label
 	check(app.find_child("RevuePapier",true,false)!=null and press_subhead!=null and press_subhead.text.begins_with("Super Rugby Pacific"),"Le vrai nom du Pacifique est conservé dans le journal compact (Revue de presse, accord de Léo via le directeur, 30/11)")
+	if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
 
 func edition_action(id: String) -> bool:
 	var button := app.find_child(id,true,false) as Button
@@ -992,6 +994,8 @@ func desktop_1080() -> void:
 			for id in ["MarketSort_Niveau","MarketSort_Âge"]:
 				check(caption_fits(app.find_child(id,true,false)),"Libellé de tri entier en 1080p · "+id)
 		if item[0] in ["Club","Recrutement"]: await capture(item[2]+"-1920x1080")
+		# « Presse » ouvre l'onglet Revue de presse de Compétitions (accord de Léo via le directeur, 30/11) : Classements reprend son tableau.
+		if item[0]=="Presse" and app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
 	app.Immersive.open_training(app)
 	await settle()
 	check(app.find_child("ImmersiveTraining",true,false)!=null,"Entraînement ouvre son gabarit à 1080p")
