@@ -33,12 +33,17 @@ func _reconstruire() -> void:
 		enfant.queue_free()
 	bouton_valider = null
 	_ta_place = null
+	_fil_cadre = null
+	_fil_flux = null
+	_fil_court = false
 	_autres = null
+	# Anthracite satiné, comme toutes les fenêtres du match 2D (accord de Léo via le directeur, 30/11).
 	var fond := ColorRect.new()
-	fond.color = Charte.FOND
+	fond.color = MenuJoueur.PAL.fond
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
+	MenuJoueur.fond_plein(fond)
 	var colonne := _v(16)
 	colonne.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(colonne)
@@ -52,9 +57,10 @@ func _reconstruire() -> void:
 	marge.add_child(corps)
 	var gauche := _v(12)
 	gauche.name = "ApresMatchGauche"
+	_gauche = gauche
 	C.fill(gauche, true, 1116)
 	corps.add_child(gauche)
-	_droite = _v(10)
+	_droite = _v(10 if _e >= 0.8 else 5)
 	_droite.name = "ApresMatchDroite"
 	C.fill(_droite, true, 732)
 	corps.add_child(_droite)
@@ -95,6 +101,75 @@ func _ajuster() -> void:
 		if not is_instance_valid(_droite): return
 	if is_instance_valid(_autres) and not bool(_autres.get_meta("sigles", false)) and _droite.get_combined_minimum_size().y > dispo + 1.0:
 		_remplacer(_autres, _autres_matchs(true))
+		await get_tree().process_frame
+	# Dernier recours (petites hauteurs) : la colonne de gauche a de la place libre, les autres matchs y passent ; le bouton doré
+	# garde ainsi sa marge basse. Rien n'est retiré.
+	if not detail and is_instance_valid(_droite) and is_instance_valid(_gauche) and is_instance_valid(_autres) and _autres.get_parent() == _droite and _droite.get_combined_minimum_size().y > dispo + 1.0:
+		var besoin := _autres.get_combined_minimum_size().y + float(_d(12))
+		if _gauche.get_combined_minimum_size().y + besoin <= dispo:
+			_droite.remove_child(_autres)
+			_gauche.add_child(_autres)
+			_gauche.move_child(_autres, maxi(0, _gauche.get_child_count() - 3))
+			if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
+	# Toujours trop haut : la légende des zones s'efface (chaque ligne garde son symbole, le nom de la zone reste en infobulle).
+	await get_tree().process_frame
+	var legende := find_child("ApresMatchLegende", true, false) as Control
+	if legende != null and is_instance_valid(_droite) and _droite.get_combined_minimum_size().y > dispo + 1.0: legende.visible = false
+	await _ajuster_gauche(dispo)
+
+## Colonne de gauche trop haute (match chargé : trois raisons, fil du score de seize lignes) : le fil écrit ses natures en
+## court, puis, si cela ne suffit pas, défile dans la place qui reste. Le bouton doré et Gabi restent entiers dans l'écran.
+func _ajuster_gauche(dispo: float) -> void:
+	if detail or not is_instance_valid(_gauche) or not is_instance_valid(_fil_cadre): return
+	var exces := _gauche.get_combined_minimum_size().y - dispo
+	if exces > 1.0 and not _fil_court:
+		_fil_court = true
+		var index := _fil_cadre.get_index()
+		_gauche.remove_child(_fil_cadre)
+		_fil_cadre.queue_free()
+		_fil_du_score(_gauche)
+		_gauche.move_child(_fil_cadre, index)
+		await get_tree().process_frame
+		if not is_instance_valid(_gauche) or not is_instance_valid(_fil_flux): return
+		exces = _gauche.get_combined_minimum_size().y - dispo
+	if exces <= 1.0 or not is_instance_valid(_fil_flux) or _fil_flux.get_parent() is ScrollContainer: return
+	var haut := _fil_flux.get_combined_minimum_size().y
+	var defile := ScrollContainer.new()
+	defile.name = "ApresMatchFilDefile"
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	defile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var cible := maxf(float(_d(56)), haut - exces - 2.0)
+	defile.custom_minimum_size.y = cible
+	var parent := _fil_flux.get_parent()
+	var place := _fil_flux.get_index()
+	parent.remove_child(_fil_flux)
+	_fil_flux.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	defile.add_child(_fil_flux)
+	parent.add_child(defile)
+	parent.move_child(defile, place)
+	# La zone se cale sur un nombre entier de rangées (jamais une rangée coupée à mi-hauteur en bas) : on mesure les rangées
+	# une fois la largeur définitive (la barre de défilement la réduit un peu).
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_caler_defile(defile, cible)
+	if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
+
+## Hauteur de la zone de défilement du fil : le bas de la dernière rangée entière qui tient dans `cible` (au moins la première).
+func _caler_defile(defile: ScrollContainer, cible: float) -> void:
+	if not is_instance_valid(defile) or not is_instance_valid(_fil_flux): return
+	var bas := {}
+	for enfant: Node in _fil_flux.get_children():
+		var c := enfant as Control
+		if c == null or not c.visible: continue
+		var cle := roundi(c.position.y)
+		bas[cle] = maxf(float(bas.get(cle, 0.0)), c.position.y + c.size.y)
+	var tops: Array = bas.keys()
+	tops.sort()
+	var choisi := -1.0
+	for t: Variant in tops:
+		if float(bas[t]) <= cible + 0.5: choisi = float(bas[t])
+	if choisi < 0.0 and not tops.is_empty(): choisi = float(bas[tops[0]])
+	if choisi > 0.0: defile.custom_minimum_size.y = choisi
 
 func _remplacer(ancien: Control, nouveau: Control) -> void:
 	if not is_instance_valid(ancien) or nouveau == null: return
@@ -114,3 +189,12 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed: clavier = true
 	elif event is InputEventMouseButton and event.pressed: clavier = false
 	if avant != clavier: _maj_focus_clavier()
+	# Mini-fiche d'un adversaire inconnu du jeu : Échap ou un clic ailleurs que sur son nom la range.
+	var fiche := get_node_or_null("MiniFicheAdverse") as Control
+	if fiche == null: return
+	var ancre := fiche.get_meta("ancre", null) as Control
+	if event is InputEventKey and event.pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
+		cacher_fiche_adverse()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed and not (is_instance_valid(ancre) and ancre.get_global_rect().has_point((event as InputEventMouseButton).global_position)):
+		cacher_fiche_adverse()

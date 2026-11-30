@@ -23,7 +23,6 @@ func _pourquoi(parent: VBoxContainer) -> void:
 	var titre := _texte({"victoire": "Pourquoi on a gagné", "defaite": "Pourquoi on a perdu", "nul": "Pourquoi ce nul"}.get(issue(), "Pourquoi ce résultat").to_upper(), 28, Charte.IVOIRE, Charte.TITRE_EXTRA)
 	titre.name = "ApresMatchPourquoiTitre"
 	titre_ligne.add_child(titre)
-	titre_ligne.add_child(_texte("de la plus décisive à la moins · chaque lien s’ouvre, Espace te ramène ici", 13, Charte.IVOIRE_2))
 	var bloc: Variant = _direct().get("pourquoi")
 	var raisons: Array = bloc.get("raisons", []) if bloc is Dictionary and bloc.get("raisons") is Array else []
 	var cadre := _panneau(Charte.PANNEAU, 0, 0)
@@ -39,7 +38,7 @@ func _pourquoi(parent: VBoxContainer) -> void:
 		ligne.name = "ApresMatchRaison%d" % int(raison.get("rang", n))
 		var style := _fond(Color(0, 0, 0, 0), 20, 8 if serre else 26)
 		style.border_width_top = 1
-		style.border_color = Charte.FILET
+		style.border_color = MenuJoueur.teinte_bloc(Charte.FILET)
 		ligne.add_theme_stylebox_override("panel", style)
 		liste.add_child(ligne)
 		var r := _h(14)
@@ -74,7 +73,7 @@ func _pourquoi(parent: VBoxContainer) -> void:
 		action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		r.add_child(action)
 	if n == 0:
-		var vide := _texte("Match trop équilibré pour désigner une cause : les statistiques complètes sont dans « Voir plus ».", 16, Charte.IVOIRE_2, Charte.TEXTE, true)
+		var vide := _texte("Match trop équilibré : aucune cause nette", 16, Charte.IVOIRE_2, Charte.TEXTE, true)
 		vide.name = "ApresMatchSansRaison"
 		var m := MarginContainer.new()
 		for bord: String in ["left", "right", "top", "bottom"]: m.add_theme_constant_override("margin_" + bord, _d(20))
@@ -91,6 +90,7 @@ func _fil_du_score(parent: VBoxContainer) -> void:
 	if not marques is Array or marques.is_empty(): return
 	var cadre := _panneau(Charte.PANNEAU, 16, 10)
 	cadre.name = "ApresMatchFil"
+	_fil_cadre = cadre
 	parent.add_child(cadre)
 	var col := _v(4)
 	cadre.add_child(col)
@@ -99,6 +99,7 @@ func _fil_du_score(parent: VBoxContainer) -> void:
 	flux.add_theme_constant_override("h_separation", _d(18))
 	flux.add_theme_constant_override("v_separation", _d(4))
 	col.add_child(flux)
+	_fil_flux = flux
 	var equipes: Array = _live().get("teams", [])
 	for m: Variant in marques:
 		if not m is Dictionary: continue
@@ -110,7 +111,7 @@ func _fil_du_score(parent: VBoxContainer) -> void:
 		item.mouse_filter = Control.MOUSE_FILTER_PASS
 		item.add_child(_sigle(club, 28, 20, 12))
 		item.add_child(_texte(str(m.get("horloge", m.get("minute", ""))).trim_suffix("′").trim_suffix("'") + "′", 15, Charte.IVOIRE, Charte.TITRE_GRAS))
-		var nature := nature_marque(m, _e < 0.8)
+		var nature := nature_marque(m, _e < 0.8 or _fil_court)
 		var mot := _texte(nature, 12, Charte.IVOIRE_2, Charte.TITRE)
 		mot.name = "Nature"
 		item.add_child(mot)
@@ -264,6 +265,7 @@ func _sous_page(parent: VBoxContainer) -> void:
 			if p is Dictionary and str(p.get("id", "")) == l[0]: nom = str(p.get("name", ""))
 		var lien := _lien_joueur(l[0], nom, _camp(), 13)
 		C.fill(lien)
+		if lien is Button: _lien_adaptatif(lien as Button, nom, _nom_initiale(nom))
 		ligne.add_child(lien)
 		ligne.add_child(_cellule_stat(note_texte(l[1])))
 		col_notes.add_child(ligne)

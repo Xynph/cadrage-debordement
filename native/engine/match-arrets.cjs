@@ -381,7 +381,7 @@ function factory(){
  }
  function libelle(l,e){
   const nom=id=>matchPlayer(l,l.userSide,id)?.name||'';
-  if(e.type==='remplacement')return `${nom(e.inId)} remplace ${nom(e.outId)||'le joueur exclu'}`;
+  if(e.type==='remplacement')return `${nom(e.inId)} remplace ${nom(e.outId)||'le joueur exclu'}${typeof subPoste==='function'?subPoste(e.slot,matchPlayer(l,l.userSide,e.inId)):''}`;
   if(e.type==='role')return `${nom(e.id)} : ${ROLE.get(e.role)?.[2]||'rôle naturel'}`;
   if(e.type==='consignes'){const fam=CONSIGNES_INDIV[famillePoste(Math.max(0,l.sheets[l.userSide].on.indexOf(e.id)))]||[];return `${nom(e.id)} : ${e.valeurs.map(v=>fam.find(x=>x[0]===v)?.[1]||v).join(', ')||'sans consigne'}`;}
   if(e.type==='responsabilite')return `${PLAYER_ROLES[e.role]?.[0]||e.role} : ${e.id?nom(e.id):'choix du staff'}`;
