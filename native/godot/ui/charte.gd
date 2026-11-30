@@ -228,7 +228,7 @@ const INCLINAISON_DEGRES := 0.0
 static func decalage(hauteur: float) -> float:
 	return hauteur * tan(deg_to_rad(INCLINAISON_DEGRES))
 
-## Polices : Barlow Condensed (sous-titres, cartes, chiffres, droits) et DM Sans (texte). Pas de troisième famille, sauf Anton (TITRE_FICHE) : fiche joueur et grands titres de tous les écrans (titre de page en haut, bandeau de héros).
+## Polices : Barlow Condensed (sous-titres, cartes, chiffres, droits) et DM Sans (texte). Pas de troisième famille, sauf Anton (TITRE_FICHE) : fiche joueur et grands titres de tous les écrans (titre de page en haut, bandeau de héros) ; seconde exception : Playfair Display et Source Serif 4 (JOURNAL_TITRE, JOURNAL_TEXTE) pour l'onglet Revue de presse de Compétitions seulement.
 ## Les anciens noms *_ITALIQUE pointent sur les coupes droites : titres droits partout sans toucher aux écrans.
 const TITRE = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
 const TITRE_GRAS = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
@@ -239,6 +239,13 @@ const TITRE_EXTRA_ITALIQUE = TITRE_EXTRA
 ## Anton, choix de Léo du 20/11/2026 (fiche joueur : nom, numéro, niveau, potentiel, titres de blocs), élargi le 21/11/2026 aux grands titres de tous les écrans (« LE BUREAU », « RÉGLAGES », « SÉLECTIONS »…) ; droite, jamais inclinée. Titres de cartes, noms de club et chiffres restent en Barlow Condensed.
 const TITRE_FICHE = preload("res://ui/immersive08/fonts/Anton-Regular.ttf")
 const TEXTE = preload("res://fonts/DMSans.ttf")
+## Choix de Léo du 30/11/2026 : onglet Revue de presse de Compétitions seulement (titres Playfair Display, corps Source Serif 4), 3e et 4e familles hors Barlow/DM Sans/Anton.
+const JOURNAL_TITRE = preload("res://ui/immersive08/fonts/PlayfairDisplay.ttf")
+const JOURNAL_TEXTE = preload("res://ui/immersive08/fonts/SourceSerif4.ttf")
+## Étiquette OpenType « wght » en entier : la clé texte « wght » est ignorée par FontVariation (vérifié sur Godot 4.7.2).
+const TAG_GRAISSE := 2003265652
+static var _journal_titre: Dictionary = {}
+static var _journal_texte: Dictionary = {}
 static var _texte_moyen: FontVariation
 
 ## DM Sans graisse 500 (dernier morceau du fil d'Ariane, entrée active du rail).
@@ -248,6 +255,24 @@ static func texte_moyen() -> Font:
 		_texte_moyen.base_font = TEXTE
 		_texte_moyen.variation_opentype = {"wght": 500}
 	return _texte_moyen
+
+## Playfair Display (titres de la Revue de presse), graisse variable 400 à 900.
+static func journal_titre(graisse: int = 800) -> Font:
+	if not _journal_titre.has(graisse):
+		var f := FontVariation.new()
+		f.base_font = JOURNAL_TITRE
+		f.variation_opentype = {TAG_GRAISSE: graisse}
+		_journal_titre[graisse] = f
+	return _journal_titre[graisse]
+
+## Source Serif 4 (corps de la Revue de presse), graisse variable.
+static func journal_texte(graisse: int = 400) -> Font:
+	if not _journal_texte.has(graisse):
+		var f := FontVariation.new()
+		f.base_font = JOURNAL_TEXTE
+		f.variation_opentype = {TAG_GRAISSE: graisse}
+		_journal_texte[graisse] = f
+	return _journal_texte[graisse]
 
 ## Contraste WCAG 2.x entre deux couleurs opaques.
 static func contraste(a: Color, b: Color) -> float:

@@ -13,7 +13,7 @@ const Shell = preload("res://ui/immersive08/shell.gd")
 
 ## Section du rail qui contient la route (fil d'Ariane, entrée active).
 static func rail_section(route: String) -> Array:
-	for entry: Array in Shell.RAIL_SECTIONS + [["Presse", "Presse", ["Presse"]], ["Sélections", "Sélections", ["Sélections"]], ["Carrière", "Carrière", ["Carrière"]], ["Réglages", "Réglages", ["Réglages"]], ["Recherche", "Recherche", ["Recherche"]]]:
+	for entry: Array in Shell.RAIL_SECTIONS + [["Sélections", "Sélections", ["Sélections"]], ["Carrière", "Carrière", ["Carrière"]], ["Réglages", "Réglages", ["Réglages"]], ["Recherche", "Recherche", ["Recherche"]]]:
 		if route in entry[2]: return entry
 	return [route, route, [route]]
 
@@ -63,7 +63,6 @@ static func _sidebar(parent: Node, app: Control) -> void:
 	var sections: Array = _rail_entries(app)
 	var secondary: Array = []
 	if not national:
-		secondary.append(["Presse", "Presse", ["Presse"]])
 		if app.model.get("international") is Dictionary: secondary.append(["Sélections", "Sélections", ["Sélections"]])
 	# Lignes de 59 (44 px à 1920, pilule de 40 px) compressibles jusqu'à 55 ; au-delà, le groupe central défile, le pied
 	# reste fixe.

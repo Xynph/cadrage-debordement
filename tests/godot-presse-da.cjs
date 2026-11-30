@@ -9,7 +9,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
-test('Presse : synthèse à gauche, liens partout, aucune fenêtre (carrière Monde)', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' }, () => {
+test('Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' }, () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-presse-da-'));
   const result = spawnSync(process.env.CD_GODOT_EXECUTABLE, [
     '--headless', '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'),
@@ -20,7 +20,7 @@ test('Presse : synthèse à gauche, liens partout, aucune fenêtre (carrière Mo
   });
   const output = (result.stdout || '') + (result.stderr || '');
   fs.writeFileSync(path.join(profile, 'godot.log'), output);
-  console.log(output.trim().split('\n').filter(l => /PRESSE DA|FAIL|ERROR/.test(l)).join('\n'));
+  console.log(output.trim().split('\n').filter(l => /REVUE DE PRESSE|FAIL|ERROR/.test(l)).join('\n'));
   if (result.error) throw result.error;
   assert.equal(result.status, 0, output.slice(-6000));
   assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error|ERROR:/);

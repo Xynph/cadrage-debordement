@@ -44,7 +44,6 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Réception : cartes d'action (réponses, ouvertures) | `ui/immersive08/reception_reponses.gd` | `_actions` |
 | Réception : tuiles de réponse, statuts de lecture | `ui/immersive08/reception_messages.gd`, `reception_reading.gd` | `bande`, `status` |
 | Compte rendu de match (carte) | `ui/immersive08/compte_rendu_carte.gd` | `carte` L28 |
-| Presse (Journal, Historique, Portraits) | `ui/immersive08/press_canvas.gd`, `ui/press_view.gd` | `build` L65 |
 
 ## Équipe
 | Écran | Fichier(s) | Entrée |
@@ -144,6 +143,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | · Classements (tableau) | `ui/immersive08/competition_classement.gd` (tri, tableau, menu de compétition, zones, plaque) | `_classement` |
 | · Calendrier, phases, stats | `ui/immersive08/competition_calendrier.gd` | `_calendar`, `_playoffs`, `_stats` |
 | · Colonne de droite, bande du bas | `ui/immersive08/competition_colonne.gd` | `_colonne_droite`, `_bas_gauche` |
+| · Revue de presse (onglet après « Dans le monde » ; remplace l'écran Presse, 30/11) | `ui/immersive08/revue_de_presse.gd` (feuille de journal, petites fenêtres article et journaliste), `revue_de_presse_donnees.gd` (numéro, archives, textes), `canvas_presse_trame_papier.gdshader` (trame des photos) | `construire`, `numero`, `archives` |
 | Rivalités | `ui/immersive08/rivalry_canvas.gd` | `build` L35 |
 | Europe | `ui/immersive08/europe_canvas.gd` | `build` L40 |
 | Sélections / nationale | `ui/international_view.gd`, `ui/national_sheet.gd` | `build`, `calendar` |

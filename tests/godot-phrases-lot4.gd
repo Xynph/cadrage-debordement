@@ -30,13 +30,13 @@ func windows() -> Array:
 func signature() -> String:
 	var historique := int(app.navigation_controller.history.size()) if app.navigation_controller != null and "history" in app.navigation_controller else 0
 	var rivalite: Dictionary = app.management_ui.get("rivalry", {}) if app.management_ui.get("rivalry") is Dictionary else {}
-	return "%s|%s|%s|%s|%s|%s|%d" % [app.route, str(app.management_ui.get("immersive08_career_tab", "")), str(app.management_ui.get("press_tab", "")), str(rivalite.get("tab", "")), str(rivalite.get("only_club", "")), str(app.management_ui.get("international_section", "")), historique]
+	return "%s|%s|%s|%s|%s|%s|%d" % [app.route, str(app.management_ui.get("immersive08_career_tab", "")), str(app.management_ui.get("revue", {}).get("vue", "")), str(rivalite.get("tab", "")), str(rivalite.get("only_club", "")), str(app.management_ui.get("international_section", "")), historique]
 
 func ouvrir(ecran: String) -> void:
 	match ecran:
 		"carriere": app.management_ui["immersive08_career_tab"] = "summary"; app._navigate("Carrière")
 		"carriere-plan": app.management_ui["immersive08_career_tab"] = "plan"; app._navigate("Carrière")
-		"presse": app.management_ui["press_tab"] = 0; app._navigate("Presse")
+		"presse": app.management_ui["revue"] = {"vue": "journal", "page": 0, "filtre": "", "recherche": ""}; app._navigate("Presse")
 		"rivalites": app.management_ui["rivalry"] = {"tab": 1}; app._navigate("Rivalités")
 		"classements": app._navigate("Classements")
 		"calendrier": app._navigate("Calendrier")
@@ -85,7 +85,7 @@ func run() -> void:
 	await wait_engine()
 	await Flow.settle_club_meetings(app, self, check)
 	await parcourir("carriere", ["CareerMetricLien*", "CareerWeeks*", "CareerThin*"])
-	await parcourir("presse", ["OpenPressHistory", "OpenPressPeople"])
+	await parcourir("presse", ["RevueVueHistorique"])
 	await parcourir("rivalites", ["RivalryHeroTileLien*"])
 	await parcourir("calendrier", ["InternationalAvailabilityOpen"])
 	await sans_phrases("carriere", ["Une carrière à écrire", "seront consignés ici", "devis indicatifs"])

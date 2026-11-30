@@ -213,6 +213,8 @@ func run() -> void:
 		for route: String in ROUTES:
 			var wanted_routes := OS.get_environment("CD_GEOMETRY_ROUTES")
 			if not wanted_routes.is_empty() and not route in wanted_routes.split(","): continue
+			# « Presse » ouvre désormais l'onglet Revue de presse de Compétitions (accord de Léo via le directeur, 30/11) : Classements reprend son tableau.
+			if route == "Classements" and app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab = "league"
 			app._navigate(route); await settle()
 			if is_instance_valid(app.coach): app.coach.close()
 			var record := measure(route)
