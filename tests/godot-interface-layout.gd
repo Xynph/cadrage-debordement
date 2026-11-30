@@ -83,6 +83,21 @@ func press_page() -> bool:
 	if historique!=null: historique.pressed.emit()
 	await settle();await settle()
 	return app.route == "Classements" and named("RevueArchives") != null
+
+func press_from_mail() -> bool:
+	app._navigate("Réception"); await settle(); app.coach.close()
+	for id in ["InboxActivity_todo","InboxPressInvitation","InboxOpenPressInvitation"]:
+		var action := named(id) as Button
+		var available := action != null and action.is_visible_in_tree() and not action.disabled
+		check(available,"Accès public à la conférence : "+id)
+		if not available: return false
+		await enter(action)
+	# Conférence obligatoire (Léo, 30/11/2026 ; adaptation : accord de Léo via le directeur, 30/11/2026) : « Ouvrir la
+	# conférence » du courrier ouvre la salle de presse en plein écran ; l'écran Presse reste en lecture.
+	await settle();await settle()
+	var room_open:bool=app.contextual_director.active() and app.contextual_director.kind=="press"
+	check(room_open,"Le courrier ouvre la salle de presse")
+	return room_open
 func density_contract() -> void:
 	# Catches the old 1080p cap: a 1440p desktop must gain canvas space,
 	# rather than enlarge the same controls by 4/3.
@@ -128,8 +143,8 @@ func run() -> void:
 		finish()
 		return
 	await command("import",{"text":FileAccess.get_file_as_string(proof.path_join("career.json"))})
-	# Rendez-vous du club réglés comme le joueur avant les écrans (plus de conférence de présentation).
-	await ContextualFlow.settle_club_meetings(app, self, check)
+	# Carrière Monde : la conférence de présentation (rendez-vous du club) reste à ouvrir depuis son courrier (press_from_mail).
+	await ContextualFlow.settle_club_meetings(app, self, check, "press")
 	app._navigate("Composition");await settle();app.coach.close()
 	density_contract()
 	await capture("composition-native-"+str(root.size.x))
@@ -289,10 +304,18 @@ func run() -> void:
 		check(app.route=="Classements" and named("RevueArchives")!=null and str(app.management_ui.get("revue",{}).get("vue",""))=="historique","Vue Historique de la Revue de presse conservée après les changements de taille")
 		if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
 
+	if await press_from_mail():
+		var answers:Array=app.contextual_director.view.find_children("PressAnswer_*","BaseButton",true,false).filter(func(b:BaseButton):return b.is_visible_in_tree() and not b.disabled)
+		if not answers.is_empty():
+			await enter(answers[0])
+			var draft:Variant=app.get_meta("press_draft_choices",{}).duplicate(true)
+			for resolution in [Vector2i(2560,1440),Vector2i(1920,1080),Vector2i(1280,720)]:await resize_to(resolution)
+			check(app.get_meta("press_draft_choices",{})==draft and draft.size()==1 and app.contextual_director.active() and app.contextual_director.kind=="press","Brouillon et salle de presse conservés")
+		else:check(false,"Fixture dispose de réponses Presse")
 	check(FileAccess.get_file_as_bytes(disk)==bytes,"Resize et lecture : disque inchangé")
 	await command("export")
 	check(app.model.meta.exportText==before,"Resize et lecture : export S/RNG identique")
-	# Rendez-vous du club éventuels réglés ici, après les invariants de lecture.
+	# Carrière Monde : la conférence obligatoire bloque les ordres tant qu’elle attend ; elle est publiée ici, après les invariants de lecture.
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	# A real command creates the N10 receipt, outside the read-only invariant.
 	var attack:String=app.model.tactics.attacks.filter(func(v):return v.id!=app.model.tactics.attack)[0].id

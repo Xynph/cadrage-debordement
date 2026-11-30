@@ -67,7 +67,7 @@ function auditState(campaign, state, previous = null) {
 
 async function clubCampaign(campaign, options, profiles) {
  const {createBridge} = engine('worker.cjs');
- const bridgeOptions = {dataDir:path.join(profiles, campaign.id), seed:options.seed, now:1794315600000};
+ const bridgeOptions = {dataDir:path.join(profiles, campaign.id), seed:options.seed, now:1794315600000, mandatoryPress:true};
  let bridge = createBridge(bridgeOptions), requestId = 0, model, previous = null, played = 0;
  const good = (command, payload = {}) => {
   const result = bridge.handle({id:++requestId, command, payload});
@@ -76,6 +76,12 @@ async function clubCampaign(campaign, options, profiles) {
   return model;
  };
  const exported = () => good('export').meta.exportText;
+ const press = () => {
+  const conference = model.clubLife?.press?.conference;
+  if (conference?.required) good('press_conference', {context:model.clubLife.press.context,
+   invitationId:conference.invitationId,
+   answers:conference.questions.map(question => ({questionId:question.id, answerId:question.answers[0].id}))});
+ };
  const checkpoint = label => {
   const text = exported(), state = JSON.parse(text).state;
   const counts = auditState(campaign, state, previous);
@@ -106,6 +112,7 @@ async function clubCampaign(campaign, options, profiles) {
    let guard = 0;
    while (!model.meta.canAdvanceSeason) {
     campaign.check(++guard <= 60, 'La saison se termine dans la borne de journées');
+    press();
     if (model.next) {
      if (!model.selection.valid) good('auto_lineup');
      if (!model.selection.valid) good('promote_cover', {confirmed:true, expectedSlots:model.selection.coverage?.slots});
@@ -117,12 +124,12 @@ async function clubCampaign(campaign, options, profiles) {
    }
    checkpoint('Saison ' + season + ' · clôture');
    if (season < options.seasons) {
-    good('next_season', {confirmed:true});
+    press(); good('next_season', {confirmed:true});
     campaign.check(model.meta.season === season + 1, 'Transition vers la saison suivante');
     checkpoint('Saison ' + (season + 1) + ' · ouverture');
    }
   }
-  campaign.note = `${options.seasons} saisons de club via le worker réel, ${played} matchs du club délégués ; calendrier hebdomadaire. Aucun achat ni injection financière.`;
+  campaign.note = `${options.seasons} saisons de club via le worker réel, ${played} matchs du club délégués ; calendrier hebdomadaire, presse obligatoire. Aucun achat ni injection financière.`;
  } finally { bridge.close(); }
 }
 
@@ -219,7 +226,7 @@ async function run(options) {
   'Une seule graine et un club ne démontrent pas la robustesse de toutes les trajectoires possibles. Un échec stoppe la campagne concernée et reste rouge.'
  ]};
  const definitions = [
-  ['club', 'Club · Accession française', 'Worker complet · trois saisons par défaut · vrais exports/imports et redémarrages', () => clubCampaign(report.campaigns.at(-1), options, profileRoot)],
+  ['club', 'Club · Accession française', 'Worker complet · trois saisons par défaut · presse obligatoire · vrais exports/imports et redémarrages', () => clubCampaign(report.campaigns.at(-1), options, profileRoot)],
   ['international', 'International · jusqu’au Mondial 2031', 'Module de carrière natif · fenêtres, convocations, résultats, annonces et archives', () => internationalCampaign(report.campaigns.at(-1), options)]
  ];
  for (const [id, name, scope, execute] of definitions) {

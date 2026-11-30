@@ -64,7 +64,7 @@ function scenario(vm, cible) {
 
 test('Carrière Monde : échos en routine, point mercato regroupé, temps forts une fois, rejeu identique', { timeout: 600000 }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-courrier-mercato-'));
-  const jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, journal: true, savePolicy: 'semaine' });
+  const jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false, journal: true, savePolicy: 'semaine' });
   try {
     jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
     const vm = jeu.bridge.vm;

@@ -180,19 +180,129 @@ func capture_room(kind: String, continue_name: String) -> void:
 	root.size = dimensions_to_check[0]
 	await settle()
 
+## Conférence en un clic par question (choix A de Léo, 23/11/2026, #1202) : chaque réponse est dite au clic et la
+## dernière publie. On répond à toutes les questions sauf la dernière ; la dernière reste à cliquer par l'appelant.
+func answer_press() -> Dictionary:
+	var data: Dictionary = app.model.clubLife.press
+	var answers: Array = []
+	var questions: Array = data.conference.questions
+	for index in questions.size():
+		var question: Dictionary = questions[index]
+		check(not str(question.journalist.id).is_empty() and not str(question.journalist.name).is_empty(),"Question has its actual projected journalist")
+		director.view._select_question(index)
+		await settle()
+		var shown: Label = director.view.find_child("PressQuestion", true, false)
+		check(shown != null and str(shown.text).contains(str(question.question)),"Current full question is the real worker projection")
+		var answer: Dictionary = question.answers[0]
+		answers.append({"questionId":question.id,"answerId":answer.id})
+		if index < questions.size() - 1:
+			press_button("PressAnswer_" + str(question.id) + "_" + str(answer.id))
+			await settle()
+	check(director.view.choices.size() == questions.size() - 1,"Every real question but the last has one said answer")
+	return {"context":data.context.duplicate(true),"answers":answers,"invitationId":data.conference.invitationId}
+
 func visible_confirmation() -> ConfirmationDialog:
 	for dialog in app.find_children("*","ConfirmationDialog",true,false):
 		if dialog.visible: return dialog
 	return null
 
-## Plus de conférence de presse (29/11/2026) : le premier rendez-vous d'une carrière est celui de la direction.
-func first_meeting() -> bool:
+func open_press_mail(invitation_id: String, completed: bool = false) -> bool:
+	if app.route == "Accueil":
+		var resume: Button = app.root_content.find_child("EntryResume", true, false)
+		check(resume != null and resume.is_visible_in_tree() and not resume.disabled, "A saved career has a visible Resume action")
+		if resume == null or resume.disabled or not resume.is_visible_in_tree(): return false
+		resume.pressed.emit()
+		await settle()
+	var inbox_visible: bool = app.route == "Réception" and not director.active() and app.root_content.is_visible_in_tree()
+	check(inbox_visible, "A pending or published press appointment leaves Réception visible until its mail is opened")
+	if not inbox_visible: return false
+	# L'ancienne route Presse ouvre la Revue de presse de Compétitions (accord de Léo via le directeur, 30/11 : #1420), mais la
+	# conférence reste derrière son courrier.
+	app._navigate("Presse")
+	await settle()
+	check(app.route == "Classements" and not director.active(), "Direct navigation to Presse opens the press review without starting the meeting")
+	check(app.body.find_child("PressSubmit", true, false) == null and app.body.find_child("PressAnswer_*", true, false) == null, "Direct navigation to Presse cannot bypass its mail")
+	app._navigate("Réception")
+	await settle()
+	check(app.body.find_child("InboxOpenPressInvitation", true, false) == null, "The conference action is absent before opening the mail")
+	var mail: Button
+	for row: Button in app.body.find_children("*", "Button", true, false):
+		if row.get_meta("message_id", "") == invitation_id:
+			mail = row
+			break
+	check(mail != null and mail.is_visible_in_tree() and not mail.disabled, "Réception contains the exact persisted press mail")
+	if mail == null or mail.disabled or not mail.is_visible_in_tree(): return false
+	mail.pressed.emit()
+	await settle()
+	check(app.route == "Réception" and not director.active(), "Reading the press mail still leaves Réception visible")
+	var action: Button = app.body.find_child("InboxOpenPressInvitation", true, false)
+	check(action != null and action.is_visible_in_tree() and not action.disabled, "Reading the press mail exposes its enabled conference action")
+	if action == null or action.disabled or not action.is_visible_in_tree(): return false
+	action.pressed.emit()
+	await settle()
+	var opened: bool = director.active() and director.kind == "press"
+	check(opened and app.route == "Réception", "Only the mail action opens the press room over Réception")
+	if opened: check_continue("PressReturn", completed)
+	return opened
+
+func press_flow() -> bool:
 	await ask("new_career",{"mode":"common","club":29})
-	check(meeting().get("kind") == "board" and not meeting().completed,"New career records its real board appointment first")
-	check(director.active() and director.kind == "board","The board appointment opens by itself as the first full-screen meeting")
-	var queued: Array = app.model.clubLife.clubMeetings.get("queue", [])
-	check(queued.all(func(row: Dictionary): return str(row.get("kind", "")) != "press"),"No press appointment is queued behind it")
-	return meeting().get("kind") == "board"
+	check(meeting().get("kind") == "press" and not meeting().completed,"New career records its real press appointment")
+	var id := str(meeting().id)
+	var invitation_id := str(app.model.clubLife.press.conference.invitationId)
+	if not await open_press_mail(invitation_id): return false
+	await capture_room("press","PressAnswer_" + str(app.model.clubLife.press.conference.questions[0].id) + "_" + str(app.model.clubLife.press.conference.questions[0].answers[0].id))
+	var before := await checkpoint()
+	await ask("snapshot")
+	await same_checkpoint(before,"Viewing/reading the press room")
+	await pending_guards("press")
+	await refused("club_meeting_ack",{"meetingId":id})
+	await restart_meeting(id,false)
+	if not await open_press_mail(invitation_id): return false
+	var original := await checkpoint()
+	var payload := await answer_press()
+	await same_checkpoint(original,"Selecting local press answers")
+	var stale: Dictionary = payload.duplicate(true)
+	stale.context.week = int(stale.context.week) + 1
+	await refused("press_conference",stale)
+	check(director.view.choices.size() == payload.answers.size() - 1,"Worker refusal preserves the prepared answers")
+	var last: Dictionary = payload.answers[payload.answers.size() - 1]
+	# Envoi fiable (Léo, 24/11/2026) : disque réellement bloqué au premier envoi ; le jeu relance seul les mêmes
+	# réponses dès que le disque répond, sans bouton, et la conférence n'est publiée qu'une fois.
+	var history_before: int = app.model.clubLife.press.history.size()
+	var blocked := block_disk()
+	press_button("PressAnswer_" + str(last.questionId) + "_" + str(last.answerId))
+	check(app.waiting and app.last_command == "press_conference","Publish uses actual public command bookkeeping")
+	var all_disabled := true
+	for control in director.overlay.find_children("*","BaseButton",true,false):
+		if control.has_meta("contextual_enabled") and not control.disabled: all_disabled = false
+	check(all_disabled,"Conference actions disable while the real worker is pending")
+	await wait_command("press_conference", true)
+	check(not app.bridge.last_response_ok and not meeting().completed,"Real disk failure refuses the first send")
+	var answer_enabled := false
+	for control in director.view.find_children("PressAnswer_*","BaseButton",true,false):
+		if not control.disabled: answer_enabled = true
+	check(director.view._request_in_flight and not answer_enabled,"Refused send stays pending, with no button to press")
+	unblock_disk(blocked)
+	var retry_deadline := Time.get_ticks_msec() + 20000
+	while not (meeting().get("completed", false) and not app.waiting) and Time.get_ticks_msec() < retry_deadline: await process_frame
+	await settle()
+	check(app.bridge.last_response_ok and app.last_command == "press_conference","The game resends the conference by itself")
+	check(app.model.clubLife.press.history.size() == history_before + payload.answers.size(),"Answers are published exactly once")
+	check(str(director.error_label.text).is_empty() or not director.error_label.is_visible_in_tree(),"No refusal phrase remains after the automatic resend")
+	check(str(meeting().id) == id and meeting().completed,"Accepted conference authoritatively completes the persisted press appointment")
+	check(app.model.clubLife.press.lastOutcome.context == payload.context,"Outcome is from this real career context")
+	var history_size: int = app.model.clubLife.press.history.size()
+	check_continue("PressReturn",true)
+	await refused("press_conference",payload)
+	await restart_meeting(id,true)
+	if not await open_press_mail(invitation_id,true): return false
+	check(app.model.clubLife.press.history.size() == history_size,"Completed restart does not replay any journalist answer")
+	press_button("PressReturn")
+	await wait_command("club_meeting_continue")
+	check(meeting().get("kind") == "board" and str(meeting().get("id")) != id,"Continue advances to the next actual initial board appointment")
+	await refused("club_meeting_continue",{"meetingId":id})
+	return true
 
 func board_flow() -> void:
 	check(meeting().get("kind") == "board" and not meeting().completed,"Board appointment is automatically required")
@@ -363,7 +473,8 @@ func priorities_and_context() -> void:
 	await ask("import",{"text":fixture_text("board")})
 	var prior_id := str(meeting().id)
 	await ask("new_career",{"mode":"common","club":28})
-	check(meeting().get("kind") == "board" and int(meeting().context.club) == 28 and str(meeting().id) != prior_id,"New career invalidates the previous club's appointment and records its own conversation")
+	check(meeting().get("kind") == "press" and int(meeting().context.club) == 28 and str(meeting().id) != prior_id,"New career invalidates the previous club's appointment and records its own conversation")
+	check(app.route == "Réception" and not director.active(),"Changing clubs requires opening the new press mail")
 	await ask("import",{"text":fixture_text("baseline")})
 	check(meeting().is_empty() and not director.active(),"Import restores exactly the saved completed meetings without an old ghost room")
 	# Current-match priority is tested with a real pending pre-match scene.
@@ -375,7 +486,7 @@ func priorities_and_context() -> void:
 	await ask("begin_match")
 	check(director.kind == "locker" and app.model.clubLife.matchTalks.scene.phase == "pre","Actual match talk remains above all three management rooms")
 	var before := await checkpoint()
-	for kind in ["medical","board"]: director.open_room(kind)
+	for kind in ["press","medical","board"]: director.open_room(kind)
 	await settle()
 	check(director.kind == "locker" and not app.root_content.is_visible_in_tree(),"No room navigation can replace the real match immersion")
 	await same_checkpoint(before,"Room attempts during real match")
@@ -395,6 +506,14 @@ func room_check(kind: String, resolution: Vector2i) -> void:
 	check(not app.root_content.is_visible_in_tree(), "Management shell hidden during " + kind)
 	check(not app.coach.is_visible_in_tree(), "Coach hidden during " + kind)
 	check(director.overlay.get_global_rect().size.distance_to(Vector2(resolution)) < 1.0, "Meeting covers the full application")
+	if kind == "press":
+		# Salle de presse : la photo de la page Presse, plein cadre, sans salle 3D (Léo, 25/11/2026).
+		var photo: TextureRect = director.view.find_child("PressRoomPhoto", true, false)
+		check(photo != null and photo.texture != null and photo.get_meta("immersive_art", "") == "press-room", "Press meeting stands on the press-room photograph")
+		if photo != null: check(photo.get_global_rect().position.distance_to(Vector2.ZERO) < 1.0 and photo.size.distance_to(Vector2(resolution)) < 1.0, "Press photograph covers the full client area")
+		check(director.view.find_children("*", "SubViewport", true, false).is_empty(), "No 3D room behind the press conference")
+		no_global_modal()
+		return
 	var container: SubViewportContainer = director.view.find_child("ContextualRoomViewport", true, false)
 	check(container != null and container.stretch, "Meeting renders an actual native room viewport")
 	if container != null:
@@ -455,10 +574,31 @@ func run() -> void:
 			await medical_follow_up(patient)
 		await finish()
 		return
-	if not await first_meeting():
+	if not await press_flow():
 		await finish()
 		return
 	await board_flow()
 	await medical_flow()
 	await priorities_and_context()
 	await finish()
+
+## Disque bloqué pour de vrai : dossiers à la place du secours et du journal d'actions (originaux mis à l'abri).
+func block_disk() -> Dictionary:
+	var dir := str(app.model.meta.dataDir)
+	var saved := {}
+	for name in ["donnees-precedentes.json", "journal-actions.jsonl"]:
+		var path := dir.path_join(name)
+		if FileAccess.file_exists(path):
+			saved[path] = FileAccess.get_file_as_bytes(path)
+			check(DirAccess.remove_absolute(path) == OK, "Disk fixture sets aside " + name)
+		check(DirAccess.make_dir_absolute(path) == OK, "Disk fixture blocks " + name)
+	return {"dir":dir, "saved":saved}
+
+func unblock_disk(blocked: Dictionary) -> void:
+	for name in ["donnees-precedentes.json", "journal-actions.jsonl"]:
+		var path := str(blocked.dir).path_join(name)
+		check(DirAccess.remove_absolute(path) == OK, "Disk fixture unblocks " + name)
+		if blocked.saved.has(path):
+			var file := FileAccess.open(path, FileAccess.WRITE)
+			file.store_buffer(blocked.saved[path])
+			file.close()

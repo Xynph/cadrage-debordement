@@ -44,6 +44,8 @@ func scenario() -> Dictionary:
 	if m.get("clubLife") is Dictionary:
 		m.clubLife.clubMail = {"mails": []}
 		m.clubLife.sceneInvitations = {"invitations": []}
+	if m.get("clubLife") is Dictionary and m.clubLife.get("press") is Dictionary and m.clubLife.press.get("conference") is Dictionary: m.clubLife.press.conference.required = false
+	if m.get("clubLife") is Dictionary and m.clubLife.get("press") is Dictionary: m.clubLife.press.mandatoryMail = null
 	return m
 
 func ecran(route: String, famille: String = "Tous") -> void:

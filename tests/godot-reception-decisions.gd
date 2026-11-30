@@ -60,14 +60,11 @@ func logic() -> void:
 	check(Reading.status(info,{}).key == "info", "Un texte alarmant ne crée pas une décision inventée")
 	var press := {"id":"press-1","press_invitation":{"id":"press-1","status":"pending","context":{"club":2,"season":1,"week":3}}}
 	var model := {"clubLife":{"press":{"conference":{"invitationId":"press-1","available":true,"required":true}}}}
-	# Plus de conférence (29/11/2026) : une ancienne invitation de presse, même « requise » dans une vieille projection, n'est qu'une information.
-	check(Reading.status(press,model).key == "info" and not Reading.status(press,model).get("urgent", false), "Ancienne invitation de presse : information, jamais urgente")
+	check(Reading.status(press,model).key == "todo" and Reading.status(press,model).urgent, "Conférence réellement requise classée urgente")
 	model.clubLife.press.conference.available = false
 	model.clubLife.press.conference.reason = "La conférence ouvrira au prochain rendez-vous."
-	check(Reading.status(press,model).key == "info", "Un ancien motif d'indisponibilité ne crée pas d'état « en attente »")
+	check(Reading.status(press,model).key == "waiting", "Indisponibilité explicite : en attente avec son motif")
 	check(Reading.status(press,{}).key == "info", "Une invitation sans disponibilité vérifiable reste informative")
-	var press_next := {"id":"press-2","press_invitation":{"id":"press-2","status":"pending","context":{"club":2,"season":1,"week":3}}}
-	check(Reading.groups([press,press_next]).size() == 2, "Anciennes invitations d'une même semaine : plus regroupées en un fil de presse")
 	var notice := {"id":"notice","calendar_notice":{"fixtureId":"match-42","status":"pending"}}
 	check(Reading.status(notice,{}).key == "todo", "Avis calendrier en attente : choix à faire")
 	notice.calendar_notice.status = "kept"
@@ -78,7 +75,7 @@ func logic() -> void:
 	check(Reading.groups([host,guide,another]).size() == 2, "Annonce et guide d'une même édition regroupés, années séparées")
 	check(Reading.groups([info,{"id":"other","text":info.text}]).size() == 2, "Textes identiques sans lien explicite jamais fusionnés")
 	var counts := Reading.counts([info,press,notice],model)
-	check(counts.all == 3 and counts.waiting == 0 and counts.info == 3 and counts.todo == 0, "Compteurs issus seulement des courriers fournis")
+	check(counts.all == 3 and counts.waiting == 1 and counts.info == 2 and counts.todo == 0, "Compteurs issus seulement des courriers fournis")
 
 func run() -> void:
 	logic()
@@ -87,8 +84,6 @@ func run() -> void:
 	await wait_worker(); app.timer.stop()
 	app._command("new_career",{"mode":"common","club":0})
 	await wait_worker()
-	# Plus de conférence d'arrivée : le premier rendez-vous (direction) s'ouvre seul ; on le règle comme le joueur avant la Réception.
-	await ContextualFlow.settle_club_meetings(app,self,check)
 	app._navigate("Réception"); await settle()
 	var file := str(app.model.meta.dataDir).path_join("donnees.json")
 	var before := FileAccess.get_sha256(file)
@@ -97,17 +92,11 @@ func run() -> void:
 	await activate("InboxActivity_todo")
 	var state: Dictionary = app.Immersive.Reception._state(app)
 	check(state.activity_filter == "todo", "Filtre À faire activé au clavier")
-	check(app.find_child("InboxPressInvitation",true,false) == null, "Plus d'invitation de presse dans À faire")
-	await activate("InboxFolder0")
-	var all_rows := app.find_child("InboxMessageRows",true,false)
-	var first_rows: Array = all_rows.get_children().filter(func(node): return node is Button and node.has_meta("message_id"))
-	check(not first_rows.is_empty(), "Courriers réels présents dans Tous")
-	if not first_rows.is_empty():
-		first_rows[0].grab_focus(); await key(KEY_ENTER)
+	await activate("InboxPressInvitation")
 	var selected := str(state.selected)
-	check(not selected.is_empty(), "Courrier sélectionné explicitement")
-	await capture("02-decision-courrier")
-	check(not app.contextual_director.active(), "Lire un courrier ne déclenche aucun rendez-vous")
+	check(not selected.is_empty(), "Invitation sélectionnée explicitement")
+	await capture("02-decision-presse")
+	check(not app.contextual_director.active(), "Lire l’invitation ne déclenche pas encore le rendez-vous")
 	await choose_subject("Infos")
 	var rows := app.find_child("InboxMessageRows",true,false)
 	var buttons: Array = rows.get_children().filter(func(node): return node is Button and node.has_meta("message_id"))
@@ -118,7 +107,7 @@ func run() -> void:
 		check(state.selected == next_id, "Flèche bas sélectionne le courrier suivant sans commande")
 	await capture("03-informations")
 	await choose_subject("En attente")
-	check(app.find_child("InboxOpenPressInvitation",true,false) == null, "Aucune conférence inventée dans En attente")
+	check(app.find_child("InboxOpenPressInvitation",true,false) == null, "Aucune conférence disponible inventée dans En attente")
 	await activate("InboxFolder0")
 	var expiry: Array = app.Immersive.Reception._messages(app).filter(func(message: Dictionary): return message.get("season_expiry",false))
 	check(not expiry.is_empty(), "Courrier réel d'échéance disponible dans la carrière témoin")
@@ -156,10 +145,27 @@ func run() -> void:
 	check(state.activity_filter == "all" and state.expanded_threads.is_empty() and not state.return_focus, "Nouvelle réception : aucun filtre ou groupe hérité de la carrière précédente")
 	check(FileAccess.get_sha256(file) == before, "Lecture, filtres, ouverture et retour : profil sportif inchangé")
 	check(app.bridge._next_id == sequence, "Parcours de lecture sans commande moteur supplémentaire")
-	# Plus de rendez-vous de presse : la Réception ne propose plus d'ouvrir de conférence, et les rendez-vous restants
-	# du club (médical, direction) se règlent ensuite comme avant.
+	# Opening the mandatory appointment locks navigation until the real answers
+	# are published and its persisted continuation is acknowledged.
 	await activate("InboxActivity_todo")
-	check(app.find_child("InboxOpenPressInvitation",true,false) == null and app.find_child("ContextualOpenPress",true,false) == null, "Aucune action de conférence nulle part en À faire")
+	await activate("InboxPressInvitation")
+	var press_selected := str(state.selected)
+	await activate("InboxOpenPressInvitation")
+	check(app.contextual_director.active() and app.contextual_director.kind == "press", "La décision ouvre la conférence existante")
+	check(FileAccess.get_sha256(file) == before and app.bridge._next_id == sequence, "Entrer dans la salle ne commande et ne sauvegarde rien")
+	await key(KEY_ESCAPE)
+	app._navigate("Bureau"); await settle()
+	check(app.contextual_director.active() and app.contextual_director.kind == "press", "Le rendez-vous requis reste ouvert après Échap et navigation")
+	var questions: Array = app.model.clubLife.press.conference.questions
+	for index in questions.size():
+		# Un clic par question : la suivante s'affiche d'elle-même (conférence rapide).
+		await activate("PressAnswer_"+str(questions[index].id)+"_r4")
+	# La dernière réponse publie d'elle-même (aucun bouton Publier, Léo 23/11/2026).
+	await wait_worker()
+	check(app.model.clubLife.clubMeetings.scene.completed, "Publication réelle termine la décision avant de continuer")
+	await activate("PressReturn"); await wait_worker()
+	check(not app.contextual_director.active() or app.contextual_director.kind!="press", "Continuer acquitte et ferme la salle de presse")
+	check(state.selected == press_selected and state.activity_filter == "todo", "Sélection et filtre conservés après le rendez-vous")
 	await ContextualFlow.settle_club_meetings(app,self,check)
 	check(not app.contextual_director.active() and app.route=="Réception", "La Réception revient après les rendez-vous restants du club")
 	var report := FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)

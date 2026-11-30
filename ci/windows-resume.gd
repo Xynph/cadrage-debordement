@@ -111,7 +111,7 @@ func restored_state_matches(document: Dictionary, stored_text: String, original:
 
 func citations(state: Dictionary) -> Dictionary:
 	var result := {}
-	for key: String in ["pressPeople","pressRelations"]:
+	for key: String in ["pressConference","pressPeople","pressRelations"]:
 		if state.has(key): result[key] = state[key]
 	return result
 
@@ -192,6 +192,18 @@ func run() -> void:
 	if not failures.is_empty(): await finish(); return
 	var original_state: Dictionary = JSON.parse_string(stored.store["bdt-v1"])
 	check(int(original_state.get("season",0)) >= 2, "Fresh receipt reached season two")
+	var fresh_file := OS.get_environment("CD_GODOT_FRESH_REPORT")
+	check(fresh_file.is_absolute_path() and FileAccess.file_exists(fresh_file), "Exact fresh receipt supplied for literal quote comparison")
+	if not failures.is_empty(): await finish(); return
+	var fresh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(fresh_file))
+	var literals: Array = fresh.get("press_literals",[])
+	check(literals.size() >= 2, "Fresh run contains nonempty selected literal statements")
+	var press_matches := literals.size() >= 2
+	var qa_script: Script = load("res://qa_runner.gd")
+	for proof: Dictionary in literals:
+		var actual: Dictionary = qa_script._find_literal(original_state.get("pressConference",{}).get("history",[]), proof.expected)
+		press_matches = press_matches and actual == proof.expected and actual == proof.archived
+	check(press_matches, "Restart preserves the exact selected question, answer, journalist and context")
 	var scene: PackedScene = load("res://main.tscn")
 	check(scene != null, "Packaged main.tscn loads from the exported resources")
 	if scene == null: await finish(); return
@@ -212,7 +224,7 @@ func run() -> void:
 	report.before = {"state_matches":round_trip_matches,"export_version":exported.get("exportVersion"),"round_trip_sha256":str(app.model.meta.get("exportRoundTripSha256","")),"stored_state_sha256":str(stored.store["bdt-v1"]).sha256_text(),"citations_match":citations(exported.get("state",{})) == citations(original_state),"profile_bytes_match":FileAccess.get_file_as_bytes(file) == original_bytes,"rng_file_unchanged":after_read.get("seed") == stored.seed,"seed_loaded":stored.seed,"clock_loaded":stored.get("clock"),"profile_sha256_loaded":original_hash}
 	report.before.citations_sha256_loaded = JSON.stringify(citations(original_state)).sha256_text()
 	report.before.citations_sha256_exported = JSON.stringify(citations(exported.get("state",{}))).sha256_text()
-	report.before.press_data_match = report.before.citations_match
+	report.before.press_literals_match = press_matches
 	check(report.before.state_matches and report.before.citations_match and report.before.profile_bytes_match and report.before.rng_file_unchanged, "Pure loaded state, citations, profile bytes and durable RNG match before mutations")
 	if not failures.is_empty(): await finish(); return
 	# First declared mutation: persist the live runtime cursor after the pure

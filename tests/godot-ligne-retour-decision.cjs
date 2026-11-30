@@ -3,7 +3,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{spawnSync}=require('node:child_process');
 const godot=process.env.CD_GODOT_EXECUTABLE||process.env.CD_GODOT_EXE;
-test('Ligne de retour d’action (« Consignes modifiées ») sur une ligne à 1920×1080 et 1280×720, tous écrans du pied de page',{skip:!godot&&'SDK Godot requis'},()=>{
+test('Ligne de retour d’action (« Conférence tenue ») sur une ligne à 1920×1080 et 1280×720, tous écrans du pied de page',{skip:!godot&&'SDK Godot requis'},()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cd-ligne-retour-')),source=path.resolve(__dirname,'../native/godot'),base=source,project=path.join(dir,'native/godot'),engine=path.join(dir,'native/engine');
  assert.ok(fs.existsSync(path.join(base,'assets/clubs.json')),'Staging requis avec build-godot-prototype.py --stage-only');
  fs.mkdirSync(project,{recursive:true});

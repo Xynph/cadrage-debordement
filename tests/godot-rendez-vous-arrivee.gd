@@ -1,9 +1,8 @@
 extends SceneTree
-## Début de carrière Monde (world-champ) avec le rendez-vous d'arrivée de la direction en attente (recette native du 16/11/2026) ;
-## plus de conférence de presse d'arrivée depuis le 29/11/2026 :
-## 1. une décision refusée nomme le rendez-vous et n'allume pas « Stockage à vérifier » ;
-## 2. les invitations du club disent qu'elles viennent après ce rendez-vous, sans « OUVRIR » voué au refus ;
-## 3. aucun bouton ni salle de conférence de presse n'apparaît ;
+## Début de carrière Monde (world-champ) avec la conférence de presse d'arrivée en attente (recette native du 16/11/2026) :
+## 1. une décision refusée nomme la conférence et n'allume pas « Stockage à vérifier » ;
+## 2. les invitations du club disent qu'elles viennent après la conférence et y mènent, sans « OUVRIR » voué au refus ;
+## 3. le bouton rouge « ACTION À FAIRE » ouvre la vraie salle de presse ;
 ## 4. un libellé long du bouton principal (« Décision attendue ») n'est jamais rogné.
 var app: Control
 var checks := 0
@@ -66,6 +65,9 @@ func check_readable_invitations(invitations: Node, expected: int) -> void:
 		var panel := card.get_theme_stylebox("panel") as StyleBoxFlat
 		check(panel != null and contrast(reason.get_theme_color("font_color"), panel.bg_color) >= 4.5, "Contraste de la raison >= 4,5:1")
 		check(panel != null and contrast(title.get_theme_color("font_color"), panel.bg_color) >= 4.5, "Contraste du titre >= 4,5:1")
+	var banner := invitations.find_child("ContextualInvitationsBlocked", true, false) as Control
+	var press := invitations.find_child("ContextualOpenPress", true, false) as Control
+	if banner != null and press != null: check(banner.get_global_rect().grow(1.0).encloses(press.get_global_rect()), "Le bouton de la conférence est dans le bandeau d'information")
 	check(invitations.get_global_rect().end.y <= root.size.y * 0.35, "La zone des invitations ne pousse pas les courriers hors de l'écran")
 
 func run() -> void:
@@ -74,11 +76,13 @@ func run() -> void:
 	root.add_child(app)
 	var until := Time.get_ticks_msec() + 60000
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
+	# Presse façon FM (18/11/2026) : la conférence d'arrivée est celle de la rentrée, la semaine du 1er match ; le départ
+	# « veille de la 1re journée » l'ouvre dès la création.
 	app._command("new_career", {"mode": "world-champ", "club": 0, "start": "veille"})
 	await idle()
 	if is_instance_valid(app.coach): app.coach.close()
 	var meeting: Variant = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
-	check(meeting is Dictionary and meeting.get("kind") == "board", "Rendez-vous d'arrivée avec la direction en attente")
+	check(meeting is Dictionary and meeting.get("kind") == "press", "Conférence de presse d'arrivée en attente")
 
 	# 1. Décision refusée : message explicite, aucun voyant de stockage.
 	app._navigate("Tactique")
@@ -87,40 +91,37 @@ func run() -> void:
 	var attacks: Array = tactics.get("attacks", [])
 	app._command("set_tactics", {"attack": attacks[1].id if attacks.size() > 1 else tactics.get("attack"), "defense": tactics.get("defense")})
 	await idle()
-	check(str(app.last_error).contains("rendez-vous avec la direction"), "Le refus nomme le rendez-vous avec la direction : " + str(app.last_error))
-	check(not str(app.last_error).contains("conférence"), "Le refus ne parle plus de conférence : " + str(app.last_error))
+	check(str(app.last_error).contains("conférence de presse"), "Le refus nomme la conférence de presse : " + str(app.last_error))
 	check(app.has_method("_storage_has_error") and not app._storage_has_error(), "Une décision refusée n'est pas un problème de stockage")
-	# Le rendez-vous d'arrivée de la direction occupe tout l'écran (plus de conférence derrière un courrier) : on le règle
-	# comme le joueur, par les commandes publiques, avant de lire la coque et la Réception.
-	for step in 6:
-		var scene: Variant = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
-		if not scene is Dictionary: break
-		if not scene.get("completed", false) and scene.get("ackAllowed", false):
-			app._command("club_meeting_ack", {"meetingId": scene.get("id")})
-			await idle()
-			scene = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
-		if scene is Dictionary and scene.get("completed", false):
-			app._command("club_meeting_continue", {"meetingId": scene.get("id")})
-			await idle()
-		else: break
 	app._clear_dialogs()
-	app._navigate("Réception")
-	await frames(10)
+	app._render()
+	await frames()
 	var dock_texts := texts(app)
 	# Coque commune : la ligne de sauvegarde du rail dit « Sauvegardé <date> ».
 	var saved_line := dock_texts.any(func(t): return str(t).begins_with("Sauvegardé"))
 	check(not dock_texts.has("Stockage à vérifier") and saved_line, "Barre latérale : « Sauvegardé … », pas « Stockage à vérifier »")
 
-	# 2. Plus d'invitation de presse ni de notice menant à une conférence ; les invitations du club ne sont plus bloquées.
-	check(app.find_child("InboxMessageRows", true, false) != null, "Liste des messages affichée en Réception")
-	check(app.find_child("ContextualOpenPress", true, false) == null and app.find_child("InboxOpenPressInvitation", true, false) == null, "Aucun accès à une conférence en Réception")
-	check(app.find_child("ContextualInvitationsBlocked", true, false) == null, "Plus de notice d'invitations bloquées une fois le rendez-vous réglé")
+	# 2. Invitations du club pendant la conférence.
+	app._show_press_inbox()
+	await frames(10)
+	# Disposition façon FM (#813) : plus de bande d'invitations, la notice ouvre la liste des messages.
+	var inbox := app.find_child("InboxMessageRows", true, false)
+	var pending: Array = app.model.get("clubLife", {}).get("sceneInvitations", {}).get("invitations", []).filter(func(item: Dictionary): return item.get("status") == "pending" and item.get("available", false))
+	if not pending.is_empty():
+		check(inbox != null, "Liste des messages affichée en Réception")
+		var blocked: Node = inbox.find_child("ContextualInvitationsBlocked", true, false) if inbox != null else null
+		check(blocked != null and blocked.get_index() == 0, "En tête de la Réception : les invitations viennent après la conférence")
+		if blocked != null:
+			check(blocked.find_child("ContextualOpenPress", true, false) != null, "Accès direct à la conférence depuis la notice")
+		var enabled := app.find_children("InboxOpenSceneInvitation", "Button", true, false).filter(func(b: Button): return not b.disabled)
+		check(enabled.is_empty(), "Aucune invitation du club ouvrable pendant la conférence")
 
-	# 3. Plus de bouton principal « Conf. de presse », plus de salle de presse.
-	check(is_instance_valid(app.primary_button), "Bouton principal présent")
-	if is_instance_valid(app.primary_button):
-		check(not str(app.primary_button.text).contains("onf. de presse") and not str(app.primary_button.text).contains("CONFÉRENCE"), "Bouton principal sans conférence de presse (" + str(app.primary_button.text) + ")")
-	check(not (app.contextual_director.active() and app.contextual_director.kind == "press"), "Aucune salle de presse ouverte")
+	# 3. Bouton principal : le bouton rouge « ACTION À FAIRE » (accord de Léo via le directeur, 30/11) remplace « Conf. de presse »
+	# et ouvre la vraie salle de presse par son courrier.
+	check(str(app.primary_button.text) == "ACTION À FAIRE", "Bouton principal « ACTION À FAIRE » (" + str(app.primary_button.text) + ")")
+	app.primary_action()
+	await frames(10)
+	check(app.contextual_director.active() and app.contextual_director.kind == "press", "« ACTION À FAIRE » ouvre la salle de presse (route " + str(app.route) + ")")
 
 	# 4. Libellé long du bouton principal entièrement lisible.
 	var button: Button = app.primary_button

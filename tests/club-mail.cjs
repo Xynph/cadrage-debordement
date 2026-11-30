@@ -59,7 +59,7 @@ const CHOIX = { temps_de_jeu: 'plus_tard', relance_temps_de_jeu: 'promettre', ag
 const DELEGUES = ['tests_physiques', 'article', 'serie', 'rumeur', 'jalon', 'anniversaire', 'arbitre', 'meteo', 'une_derby', 'tour_championnats', 'recrue', 'bilan_match'];
 const FIN = '2026-10-21';
 const sha = text => crypto.createHash('sha256').update(text, 'utf8').digest('hex');
-const ouvrir = dir => M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, journal: true, savePolicy: 'semaine' });
+const ouvrir = dir => M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false, journal: true, savePolicy: 'semaine' });
 const etat = jeu => ({ texte: sha(jeu.bridge.vm.run('JSON.stringify(S)')), graine: jeu.bridge.vm.seed() });
 
 test('Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique', { timeout: 900000 }, () => {

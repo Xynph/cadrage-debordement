@@ -14,8 +14,11 @@ try{
  for(let i=0;i<3;i++)call('snapshot');
  assert.equal(call('export').meta.exportText,before);assert.deepEqual(fs.readFileSync(profile),bytes);
  const conference=m.clubLife.press.conference;
- assert.equal(conference.available,false,'Plus de conférence de presse (29/11/2026)');assert.deepEqual(conference.questions,[]);assert.deepEqual(m.clubLife.press.invitations,[]);assert.ok(Array.isArray(m.clubLife.press.people)&&m.clubLife.press.journal&&m.clubLife.press.metrics,'La lecture de la presse (journal, portraits, jauges) reste raccordée');
+ assert.ok(conference.available);assert.ok(conference.questions.length>=2);
+ const answers=conference.questions.map(q=>({questionId:q.id,answerId:q.answers[0].id}));
+ m=call('press_conference',{context:m.clubLife.press.context,answers});
+ assert.equal(m.clubLife.press.conference.available,false);
  const saved=call('export').meta.exportText;call('shutdown');
  bridge=createBridge({dataDir:root});assert.equal(call('export').meta.exportText,saved,'Les API presse doivent être disponibles avant validation du profil.');
- console.log('Systèmes natifs : manifeste, presse en lecture seule, projections pures et reprise PASS.');
+ console.log('Systèmes natifs : manifeste, vraie conférence, projections pures et reprise PASS.');
 }finally{bridge?.close();}

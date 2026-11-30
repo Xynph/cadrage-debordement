@@ -14,7 +14,7 @@ const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
 const professionalDepth = require('../native/engine/professional-depth.cjs');
 
 const CLUB = 102;
-const ouvrir = () => M.ouvrir({ testVm: true });
+const ouvrir = () => M.ouvrir({ testVm: true, mandatoryPress: false });
 const vm = (jeu, source) => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + source + ')'));
 const effectifs = jeu => vm(jeu, 'S.clubs.map(c=>({id:c.id,n:c.players.length,depth:c.players.filter(p=>p.id.startsWith("depth-")).length}))');
 

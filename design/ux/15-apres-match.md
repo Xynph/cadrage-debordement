@@ -88,10 +88,8 @@ Décisions de Léo du 19/11/2026 intégrées : densité « Football Manager » (
 Direct 3D (13) → coup de sifflet → Après-match (15)
    ├── Levier → écran concerné (Composition, Entraînement, Tactique, Discipline, Préparation)
    ├── Voir plus → Statistiques / Journal (PLUS)
-   └── Continuer → Bureau
+   └── Continuer → Conférence de presse (si annoncée) → Bureau
 ```
-> Retiré le 29/11/2026 : l'étape « Conférence de presse (si annoncée) » après Continuer. Les interviews arrivent par le courrier de la Réception.
-
 **Mode** : overlay du match fini ; non modal, pas de piège. Le résultat « reste à valider » tant que le joueur n'a pas cliqué Continuer (le texte d'infobulle des leviers le dit déjà).
 
 | Entrée | Déclencheur |
@@ -102,7 +100,7 @@ Direct 3D (13) → coup de sifflet → Après-match (15)
 
 | Sortie | Destination | Donnée |
 |---|---|---|
-| Continuer (libellé du moteur « VALIDER LE RÉSULTAT », puis « SEMAINE SUIVANTE » ; « OUVRIR LA CONFÉRENCE DE PRESSE → » retiré le 29/11/2026) | Bureau | résultat validé |
+| Continuer (libellé du moteur « VALIDER LE RÉSULTAT », puis « OUVRIR LA CONFÉRENCE DE PRESSE → » ou « SEMAINE SUIVANTE ») | Presse, sinon Bureau | résultat validé |
 | Clic sur un levier | écran du levier, avec retour à l'après-match | route |
 | Échap | **ne ferme pas** ; focus sur le bouton principal | décision 16/11 |
 
@@ -130,7 +128,7 @@ Direct 3D (13) → coup de sifflet → Après-match (15)
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ [Gabi] « Pas de panique : le talonneur de remplacement n'a pas été utilisé. »│
 ├──────────────────────────────────────────────────────────────────────────────┤
-│                                  [ SEMAINE SUIVANTE → ]  ●focus              │
+│                              [ OUVRIR LA CONFÉRENCE DE PRESSE → ]  ●focus    │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 Les valeurs ci-dessus sont des exemples de mise en page, pas des données du jeu.

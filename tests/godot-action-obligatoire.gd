@@ -82,6 +82,15 @@ func run() -> void:
 	var position_avant := b.get_global_rect().position
 	check(Action.en_attente(app.model).is_empty() and app.actions_obligatoires().is_empty(), "Aucun courrier obligatoire en attente au départ")
 	check(app.primary_text() == "CONTINUER" and plaque().couleur == Color(Charte.OR) and b.get_node_or_null("ContinueMail") == null, "Départ : « CONTINUER » doré, sans enveloppe")
+	# Conférence de presse obligatoire (30/11) : `clubLife.press.mandatoryMail` déclenche le bouton rouge, sans doublon avec le
+	# rendez-vous d'arrivée, jamais en carrière de sélectionneur seul.
+	var invitation := {"clubLife": {"press": {"mandatoryMail": {"id": "press-v1:1:9:102", "kind": "presse", "route": "Réception"}}}}
+	var conference: Array = Action.en_attente(invitation)
+	check(conference.size() == 1 and str(conference[0].type) == "conference" and str(conference[0].id) == "press-v1:1:9:102" and str(conference[0].ouvrir) == "conference" and Action.conference_en_attente(invitation), "Une invitation de conférence (mandatoryMail) déclenche le bouton rouge")
+	var arrivee := {"clubLife": {"press": {"mandatoryMail": {"id": "press-v1:1:4:102"}}, "clubMeetings": {"scene": {"id": "club-meeting:1:4:102:2", "kind": "press"}}}}
+	check(Action.en_attente(arrivee).size() == 1 and Action.conference_en_attente(arrivee), "La conférence d'arrivée n'est comptée qu'une fois")
+	check(Action.en_attente({"clubLife": {"press": {"mandatoryMail": null}}}).is_empty() and not Action.conference_en_attente({"clubLife": {"press": {"mandatoryMail": null}}}), "Sans invitation, aucune conférence en attente")
+	check(Action.en_attente({"international": {"role": "nation"}, "clubLife": invitation.clubLife}).is_empty(), "Jamais de conférence en carrière de sélectionneur seul")
 	# 2. Un courrier obligatoire attend : bouton rouge, même place et même taille, « Espace » conservé, pas d'aplat doré.
 	await attente(1)
 	b = bouton()

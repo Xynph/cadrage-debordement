@@ -1,5 +1,5 @@
 extends RefCounted
-## Coque du jeu (main.gd) : changement d'écran (routes) et bouton
+## Coque du jeu (main.gd) : changement d'écran (routes), salle de presse ouverte depuis son courrier et bouton
 ## principal « Continuer » (libellé, info-bulle, action, jour suivant).
 ## Fonctions statiques ; `m` est la coque (main.gd), qui garde l’état et les noms appelés de l’extérieur.
 const CareerProgression = preload("res://ui/career_progression.gd")
@@ -20,6 +20,9 @@ static func navigate(m: Control, target: String, remember_ui: bool, keep_subview
 	# Une petite fenêtre de Sélections ne survit à aucun changement d'écran ni d'onglet (touches 1 à 9 comprises).
 	load("res://ui/selections_visuel.gd")._fermer_fenetre(m)
 	if is_instance_valid(m.navigation_controller): m.navigation_controller.capture_current()
+	# La salle de presse ne s'ouvre que depuis son courrier (open_press_invitation) : changer d'écran oublie l'origine.
+	for key in ["press_mail_origin", "press_compte_rendu"]:
+		if m.has_meta(key): m.remove_meta(key)
 	if not keep_subview: forget_subpages(m, target)
 	m.route = target
 	for chapter: Dictionary in m.NAV_CHAPTERS:
@@ -62,7 +65,36 @@ static func arrive_at(m: Control, target: String) -> void:
 
 static func reset_reception(m: Control, selected: String) -> void:
 	var inbox: Dictionary = Immersive.Reception._state(m)
-	inbox.merge({"folder":0, "category":"Tous", "selected":selected, "oldest_first":false, "scroll":0, "activity_filter":"all", "expanded_threads":{}, "return_focus":false}, true)
+	inbox.merge({"folder":0, "category":"Tous", "selected":selected, "oldest_first":false, "scroll":0, "press_opened":"", "activity_filter":"all", "expanded_threads":{}, "return_focus":false}, true)
+
+## « Continuer » arrêté sur la conférence obligatoire (et le rendez-vous de presse bloquant en Réception) : passe par son
+## courrier, sélectionné et lu en Réception, qui ouvre la salle de presse. Sans conférence ouverte : la Réception.
+static func open_press_conference(m: Control) -> void:
+	var id: String = m._pending_press_invitation()
+	if id.is_empty():
+		m._show_press_inbox()
+		return
+	# Le refus « Rendez-vous du club : … » demandait justement cette conférence : il ne reste pas affiché dans la salle.
+	if str(m.last_error).begins_with("Rendez-vous du club"): m.last_error = ""
+	m._reset_reception(id)
+	var inbox: Dictionary = Immersive.Reception._state(m)
+	inbox.press_opened = id
+	m._navigate("Réception", false)
+	m._open_press_invitation(id)
+
+static func open_press_invitation(m: Control, id: String) -> void:
+	var inbox: Dictionary = m.management_ui.get("reception", {})
+	if m.route != "Réception" or m.waiting or inbox.get("press_opened") != id: return
+	var press: Dictionary = m.model.get("clubLife", {}).get("press", {})
+	var conference: Dictionary = press.get("conference", {})
+	var outcome: Variant = press.get("lastOutcome")
+	var active: bool = conference.get("available", false) and conference.get("invitationId") == id
+	if not active and not (outcome is Dictionary and outcome.get("invitationId") == id): return
+	# Conférence obligatoire (30/11/2026) : la salle de presse s'ouvre en plein écran par-dessus la Réception, depuis
+	# ce seul courrier ; l'écran Presse reste en lecture.
+	m.set_meta("press_mail_origin", id)
+	if not active: m.set_meta("press_compte_rendu", id)
+	if is_instance_valid(m.contextual_director): m.contextual_director.sync()
 
 ## « Jour suivant » (petit bouton du bandeau, Ctrl+J) : un seul jour, mêmes priorités que « Continuer ».
 static func next_day_available(m: Control) -> bool:
@@ -73,8 +105,13 @@ static func next_day_available(m: Control) -> bool:
 	var daily: Dictionary = m._daily_progression()
 	return daily.has("command") and not bool(daily.get("disabled", false))
 
+## Salle de presse ouverte (plein écran obligatoire) : ni « Continuer » ni « Jour suivant » n'agissent, même appelés
+## directement par le code ; on en sort seulement par son « Continuer » une fois le compte rendu affiché.
+static func press_room_open(m: Control) -> bool:
+	return is_instance_valid(m.contextual_director) and m.contextual_director.active() and m.contextual_director.kind == "press"
+
 static func next_day_action(m: Control) -> void:
-	if m.waiting: return
+	if m.waiting or press_room_open(m): return
 	if not m.next_day_available():
 		m.primary_action()
 		return
@@ -131,6 +168,7 @@ const ACTION_A_FAIRE := "ACTION À FAIRE"
 
 static func primary_action(m: Control) -> void:
 	if m.waiting and (m.last_command != "tick" or not m.queued_action.is_empty()): return
+	if press_room_open(m): return
 	# Moteur arrêté (processus tué, mémoire saturée…) : « Continuer » le relance au lieu de rouvrir en boucle
 	# l'écran de l'événement en attente, dont aucune décision ne pourrait être enregistrée.
 	if m.connection_error and m.bridge.child_pid <= 0:

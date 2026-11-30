@@ -8,7 +8,7 @@ const temp=fs.realpathSync(os.tmpdir());
 const root=fs.mkdtempSync(path.join(temp,'oval-nationale-22-'));
 const now=Date.UTC(2026,9,16);
 // Carrière Monde (world-champ), cadence hebdomadaire : un match = begin_match, delegate, finish_round.
-const open=dir=>createBridge({dataDir:dir,seed:410,now,dailyCalendar:false,internationalCareer:false,testVm:true});
+const open=dir=>createBridge({dataDir:dir,seed:410,now,dailyCalendar:false,mandatoryPress:false,internationalCareer:false,testVm:true});
 const issue=(b,command,payload={})=>b.handle({id:1,command,payload});
 function good(b,command,payload){
  const result=issue(b,command,payload);

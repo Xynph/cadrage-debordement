@@ -62,6 +62,7 @@ function context({seed:initialSeed=827381,now=1700000000000,dataDir='',beforePos
   const previousStore={...store},previousSeed=seed,previousCalls=calls;
   ctx.nativeCommand=name;ctx.nativePayload=JSON.parse(JSON.stringify(payload));
   ctx.nativeReferenceAttributeBaseline=name==='new_career'?null:run('S?nativeAttributeStore.before(S,'+(['tick','delegate'].includes(name))+'):null');
+  ctx.nativeReferencePressPrevious=['begin_match','finish_round'].includes(name)?run('nativeSystems.domain("press").context(S)'):null;
   ctx.nativeReferenceCreationSeed=previousSeed;
   const operations={
    new_career:"if(nativePayload.mode==='common')CDCommonCareer.start(nativePayload.club);else if(nativePayload.mode==='france')CDFranceCareer.start(nativePayload.club);else start(nativePayload.club,nativePayload.mode??'fiction');if(typeof aiRosterPopulationActive==='function'&&aiRosterPopulationActive(S))CDStaffCareer.initialize(S);",
@@ -86,7 +87,8 @@ function context({seed:initialSeed=827381,now=1700000000000,dataDir='',beforePos
   try{
    run('nativeReferenceGuard(nativeCommand,nativePayload)');
    run(source??operations[name]??'nativeSystems.execute(nativeCommand,nativePayload)');
-   if(name==='new_career')run('CDNativeAcademyGroups.start(S);nativeProfessionalDepth.fill(S);nativeCareerVariation.apply(S,{version:1,seed:nativeReferenceCreationSeed,varyCurrent:nativePayload.varyCurrent??true});nativeAttributeStore.complete(S);autoLineup();');
+   if(name==='new_career')run('CDNativeAcademyGroups.start(S);nativeProfessionalDepth.fill(S);nativeCareerVariation.apply(S,{version:1,seed:nativeReferenceCreationSeed,varyCurrent:nativePayload.varyCurrent??true});nativeAttributeStore.complete(S);autoLineup();nativeSystems.domain("press").observeInvitation(null,true);');
+   else if(['begin_match','finish_round'].includes(name))run('nativeSystems.domain("press").observeInvitation(nativeReferencePressPrevious,false);');
    run('nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S,nativeReferenceAttributeBaseline,'+(['tick','delegate'].includes(name))+');');
    run('nativeReferenceObserve(nativeCommand,nativePayload);save();validateCareer(S)');
    return project();
@@ -96,7 +98,7 @@ function context({seed:initialSeed=827381,now=1700000000000,dataDir='',beforePos
    ctx.nativeReferencePrior=JSON.parse(previous);
    run('nativeSystems.clearTransient();S=nativeReferencePrior.state;if(S?.live&&nativeReferencePrior.playback)MATCH_PLAYBACK.set(S.live,nativeReferencePrior.playback);pendingSave=null;lastSaveError=nativeReferencePrior.saveError;');
    throw error;
-  }finally{delete ctx.nativePayload;delete ctx.nativeCommand;delete ctx.nativeReferencePrior;delete ctx.nativeReferenceAttributeBaseline;delete ctx.nativeReferenceCreationSeed;}
+  }finally{delete ctx.nativePayload;delete ctx.nativeCommand;delete ctx.nativeReferencePrior;delete ctx.nativeReferenceAttributeBaseline;delete ctx.nativeReferencePressPrevious;delete ctx.nativeReferenceCreationSeed;}
  }
  return {ctx,store,run,project,command,randomState:()=>({seed,calls})};
 }

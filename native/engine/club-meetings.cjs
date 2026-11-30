@@ -1,8 +1,6 @@
 'use strict';
 // Serialized in the career VM. This domain records obligations only; the existing
-// medical and strategy controllers retain every actual career effect.
-// Presse (29/11/2026) : plus aucun rendez-vous de presse n'est créé. Le type `press` reste connu des validateurs
-// (reçus déjà terminés d'anciennes sauvegardes) et dropLegacyPress() purge les rendez-vous de presse non terminés.
+// press, medical and strategy controllers retain every actual career effect.
 module.exports={
  files:[],
  commands:['club_meeting_ack','club_meeting_continue'],
@@ -18,7 +16,7 @@ module.exports={
   const hasClub=(s=S)=>s?.national?.role?.club!==false;
   const roster=(s=S)=>s.clubs[s.club].players;
   const reasons={press:'Une conférence de presse est disponible pour cette semaine.',injury:'Une blessure enregistrée appelle un point médical.',reprise:'Une reprise est enregistrée pour ce joueur.',intro:'Prendre connaissance des priorités et du bilan actuels du club.',periodic:'Faire le bilan des quatre dernières semaines simulées.',objective:'Un objectif enregistré a changé de statut de bilan.',finance:'La projection financière du club présente un montant négatif.'};
-  const rank={press:0,medical:1,board:2};// `press` : reçus d'anciennes sauvegardes seulement
+  const rank={press:0,medical:1,board:2};
   let installed=false,advanceFrom=null;
   const readCommands=['snapshot','export','save','load','import','shutdown','list_profiles','profile_list'];
   // Réglages de présentation des packs d'identités : ni temps, ni effectif, ni finances, ni décision de club.
@@ -31,12 +29,14 @@ module.exports={
   function pending(st,e){
    if(!st.current)return 'termine d’abord l’entretien ouvert, puis le rendez-vous qui t’attend en Réception';
    if(e.completed)return 'le rendez-vous est terminé : clique sur « Continuer » dans sa salle pour le clore avant de poursuivre';
+   if(e.kind==='press')return 'la conférence de presse t’attend en Réception, avant de poursuivre';
    if(e.kind==='medical'){const p=roster().find(p=>p.id===e.playerId);return 'le point médical'+(p?.name?' de '+p.name:'')+' t’attend en Réception, avant de poursuivre';}
    return 'le rendez-vous avec la direction t’attend en Réception, avant de poursuivre';
   }
   const stage=p=>p.medicalV68?.stage||null;
   const medicalAvailable=s=>!s.live&&!s.trained&&s.phase==='league';
   const priority=s=>s.v105to110?.priority||'stabilite';
+  const pressAvailableState=s=>typeof CDV60RichPress!=='undefined'?!!CDV60RichPress.prepare(s):!s.live&&!same(s.pressConference?.lastOutcome?.context,context(s))&&!(s.pressConference?.history||[]).some(h=>h.season===s.season&&h.week===context(s).week&&(h.club===undefined||h.club===s.club));
   const medicalDecisionRequired=(e,s=S)=>e.kind==='medical'&&medicalAvailable(s)&&roster(s).some(p=>p.id===e.playerId&&p.injury>0);
   const ackAllowed=(e,s=S)=>!!e&&!e.completed&&(e.kind==='board'||e.kind==='medical'&&!medicalDecisionRequired(e,s));
   const projectDomain=id=>nativeSystems.domain(id)?.project()||null;
@@ -90,6 +90,7 @@ module.exports={
     const match=/^club-meeting:(\d+):(\d+):(\d+):(\d+)$/.exec(e.id);
     check(match&&e.id==='club-meeting:'+e.context.season+':'+e.context.week+':'+e.context.club+':'+Number(match[4])&&+match[1]===e.context.season&&+match[2]===e.context.week&&+match[3]===e.context.club&&integer(+match[4],1,st.serial)&&!ids.has(e.id)&&!sources.has(e.sourceKey),'identifiant ou doublon');ids.add(e.id);sources.add(e.sourceKey);
     check((e.kind==='medical'?playerId(e.playerId):e.playerId===undefined)&&sourceValid(e),'source de réunion invalide');
+    if(active&&e.kind==='press'&&!e.completed)check(pressAvailableState(s),'conférence déjà réalisée ou indisponible');
     if(live){check(same(e.context,context(s))&&!s.live&&!s.sceneInvitations?.activeId,'contexte de réunion périmé');if(e.kind==='medical'){const p=roster(s).find(p=>p.id===e.playerId);check(p,'joueur médical absent');if(!e.completed)check(p.injury>0||stage(p)==='reprise','suivi médical sans blessure ni reprise');}}
     if(receipt)check(e.completed,'reçu incomplet');
     if(e.decision)decision(e,live);
@@ -133,6 +134,7 @@ module.exports={
    if(st){
     const e=st.current;
     if(e&&!e.completed&&same(e.context,context())){
+     if(e.kind==='press'&&['press_conference','press_delegate'].includes(command)&&same(payload.context,e.context)&&same(S.pressConference?.lastOutcome?.context,e.context))complete(e,command,null);
      if(e.kind==='medical'&&payload.id===e.playerId&&same(payload.context,e.context)){
       const p=roster().find(p=>p.id===e.playerId);
       if(command==='medical_protocol'&&p?.medicalV68?.protocol===payload.protocol&&stage(p)==='blesse')complete(e,command,payload.protocol);
@@ -155,7 +157,11 @@ module.exports={
    // The hook captures only a real clock transition, never a guessed advance.
    const previous=st.observed||(transition?{context:transition.from,players:[],objectives:[],warning:'none'}:null),c=context(),scope=previous&&previous.context.season===c.season&&previous.context.club===c.club;
    const advanced=!!previous&&!same(previous.context,c),fresh=command==='new_career'||!!previous&&!scope;
-   const strategy=projectDomain('clubStrategy');
+   // Presse projetée seulement quand elle peut ouvrir un rendez-vous (création, jour qui avance) : projection pure,
+   // inutile pour une consigne ou un réglage (~5 ms par commande).
+   // Presse façon FM (18/11/2026) : avant-match et événements s'ouvrent aussi en milieu de semaine (jour suivant).
+   const pressDue=command==='new_career'||advanced||command==='advance_day'&&!!S.pressInvitations?.entries?.some(e=>e.status==='pending'),press=pressDue?projectDomain('press'):null,strategy=projectDomain('clubStrategy');
+   if(pressDue&&press?.conference?.available&&same(press.context,c))add(st,'press',reasons.press,'press:'+c.season+':'+c.club+':'+c.week);
    const oldPlayers=new Map((scope?previous.players:[]).map(p=>[p.id,p]));
    const players=roster().map(p=>{const old=oldPlayers.get(p.id),injured=p.injury>0;return {id:p.id,injured,stage:stage(p),episode:(old?.episode||0)+(injured&&!old?.injured?1:0)};});
    const support=nativeSystems.domain('clubSupport');
@@ -188,6 +194,7 @@ module.exports={
    if(['club_meeting_ack','club_meeting_continue'].includes(command))return true;
    if(!st.current||e.completed)check(false,pending(st,e));
    check(!S.live&&same(e.context,context()),'contexte périmé');
+   if(e.kind==='press'&&['press_conference','press_delegate'].includes(command)){check(same(payload.context,e.context),'contexte de presse périmé');return true;}
    if(e.kind==='medical'&&['medical_protocol','medical_return'].includes(command)){
     check(payload.id===e.playerId&&same(payload.context,e.context),'décision médicale pour un autre joueur ou contexte');
     const p=roster().find(p=>p.id===e.playerId);
@@ -227,17 +234,7 @@ module.exports={
    }
    return true;
   }
-  // Migration de sauvegarde (29/11/2026) : les rendez-vous de presse non terminés (en cours ou en file) sont retirés ;
-  // si l'en cours disparaît, le suivant de la file est présenté. Les reçus de presse déjà terminés restent tolérés.
-  function dropLegacyPress(s){
-   const st=s?.clubMeetings;if(!st||!Array.isArray(st.queue))return false;
-   const stale=e=>!!e&&e.kind==='press'&&!e.completed;let changed=false;
-   if(st.queue.some(stale)){st.queue=st.queue.filter(e=>!stale(e));changed=true;}
-   if(stale(st.current)){st.current=null;changed=true;}
-   if(changed&&!st.current&&!s.live&&!s.sceneInvitations?.activeId)st.current=st.queue.shift()||null;
-   return changed;
-  }
   function clearTransient(){advanceFrom=null;}
-  return {project,validate,execute,observe,guard,installHooks,clearTransient,dropLegacyPress};
+  return {project,validate,execute,observe,guard,installHooks,clearTransient};
  }
 };

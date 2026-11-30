@@ -55,7 +55,7 @@ Légende : « 5 s » = ce que le joueur doit pouvoir faire ou comprendre en 5 se
 | 03 | Chargement / attente | Pendant « Continuer » (calcul de la semaine) | Comprendre que le jeu travaille et ne plante pas ; voir une progression ou un message vivant ; la sauvegarde discrète ne distrait pas |
 | 04 | Bureau | Après chargement, retour au centre à tout moment | Voir le prochain match, ce qui est urgent (3 priorités), et lancer l'action suggérée ; lire l'avis de Gabi |
 | 05 | Réception | Badge de courrier du bureau ; chaque semaine | Repérer les messages qui demandent une réponse, ouvrir le premier, répondre ; filtrer par dossier |
-| 06 | Presse | Quand le joueur veut lire la presse (entrée par le rail ou le Bureau) | Lire le journal du jour, l'historique et les portraits. Retiré le 29/11/2026 : voir s'il y a une conférence à donner et la lancer (les interviews arrivent par le courrier de la Réception) |
+| 06 | Presse | Après un match, ou quand une conférence est annoncée | Voir s'il y a une conférence à donner ; la lancer ; lire le journal du jour |
 | 07 | Effectif | Depuis la barre latérale ; depuis une alerte du bureau | Trouver un joueur (recherche, filtres, tri), voir ses points forts et son état ; ouvrir sa fiche |
 | 08 | Fiche joueur | Clic sur un joueur depuis l'effectif, la composition, le recrutement | Comprendre qui il est (poste, niveau, potentiel, état, contrat) ; agir : prolonger, comparer, retour |
 | 09 | Recrutement / contrats | Alerte de contrats, profil à suivre, fenêtre de transferts | Voir les pistes prioritaires, comparer deux profils, ouvrir une négociation ; voir l'argent disponible |

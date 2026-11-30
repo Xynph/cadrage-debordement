@@ -5,6 +5,14 @@ const ClubMail = preload("res://ui/club_mail.gd")
 const LABELS := {"all":"Tous les états", "todo":"À faire", "waiting":"En attente", "info":"Informations"}
 
 static func status(message: Dictionary, model: Dictionary) -> Dictionary:
+	var invitation: Dictionary = message.get("press_invitation", {})
+	if invitation.get("status") == "pending":
+		var conference: Dictionary = model.get("clubLife", {}).get("press", {}).get("conference", {})
+		if conference.get("invitationId") == invitation.get("id"):
+			if conference.get("available", false):
+				return {"key":"todo", "label":"À faire", "urgent":bool(conference.get("required", false)), "reason":"Tes réponses sont attendues."}
+			if conference.has("available") and conference.available == false and not str(conference.get("reason", "")).is_empty():
+				return {"key":"waiting", "label":"En attente", "urgent":false, "reason":str(conference.reason)}
 	var mail: Dictionary = message.get("club_mail", {})
 	# Bulletin météo : information seulement (ni « À faire », ni urgence, ni échéance), même s'il propose une réponse.
 	if str(mail.get("categorie", "")) == "meteo":
@@ -31,6 +39,10 @@ static func thread_key(message: Dictionary) -> String:
 	if event.get("kind") == "international_host":
 		for prefix in ["host/", "host-guide/"]:
 			if id.begins_with(prefix): return "host/" + id.trim_prefix(prefix)
+	var invitation: Dictionary = message.get("press_invitation", {})
+	var context: Dictionary = invitation.get("context", {})
+	if context.has_all(["club", "season", "week"]):
+		return "press/%s/%s/%s" % [context.club, context.season, context.week]
 	return "message/" + str(message.get("id", ""))
 
 static func groups(messages: Array) -> Array[Dictionary]:

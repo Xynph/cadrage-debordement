@@ -62,13 +62,47 @@ func revenir_apres_match() -> void:
 	if not en_consultation(): return
 	app._navigate("Match")
 
+## Scène obligatoire ouverte (rendez-vous du club, ou salle de presse ouverte depuis son courrier) : on n'en sort pas
+## en changeant d'écran, seulement par son « Continuer » une fois l'action finie.
+## Un compte rendu rouvert depuis son courrier déjà traité reste une simple consultation : on en sort librement.
 func active_meeting() -> bool:
-	return not _meeting().is_empty()
+	if not _meeting().is_empty(): return true
+	var press := postmatch_press()
+	return not press.is_empty() and str(app.get_meta("press_compte_rendu", "")) != str(press.get("invitationId", ""))
 
 func _meeting() -> Dictionary:
 	var club_life: Dictionary = app.model.get("clubLife", {})
 	var value: Variant = club_life.get("clubMeetings", {}).get("scene")
-	return value if value is Dictionary else {}
+	if not value is Dictionary: return {}
+	if value.get("kind") != "press": return value
+	# The appointment remains mandatory in the worker. Only its mail opens the room.
+	var origin := str(app.get_meta("press_mail_origin", ""))
+	if origin.is_empty(): return {}
+	var press: Dictionary = club_life.get("press", {})
+	if value.get("completed", false):
+		var outcome: Variant = press.get("lastOutcome")
+		return value if outcome is Dictionary and outcome.get("invitationId") == origin and outcome.get("context") == value.get("context") else {}
+	return value if press.get("context") == value.get("context") and press.get("conference", {}).get("invitationId") == origin else {}
+
+## Conférence convoquée par courrier (décision de Léo, 30/11/2026) : écran obligatoire en plein écran, ouvert
+## seulement depuis son courrier (bouton du courrier ou « Continuer » arrêté dessus), quel que soit le créneau
+## (rentrée, affiche, après-match, recrue…) ; la conférence d'arrivée garde son rendez-vous du club (_meeting).
+## Vide sinon. `postmatch` : créneau d'après-match. `completed` : réponses publiées, la salle attend « Continuer ».
+func postmatch_press() -> Dictionary:
+	var origin := str(app.get_meta("press_mail_origin", ""))
+	if origin.is_empty(): return {}
+	var press: Dictionary = app.model.get("clubLife", {}).get("press", {})
+	var context: Variant = press.get("context")
+	var conference: Dictionary = press.get("conference", {})
+	if conference.get("available", false) and conference.get("invitationId") == origin:
+		return {"postmatch":context is Dictionary and context.get("slot") == "apres", "invited":true, "completed":false, "invitationId":origin}
+	# Réponses publiées : la salle ouverte depuis ce courrier garde son compte rendu jusqu'à « Continuer » ; un courrier
+	# déjà traité rouvre le compte rendu seulement par son bouton (« Consulter le compte rendu »).
+	var outcome: Variant = press.get("lastOutcome")
+	var room_open := kind == "press" and scene_key.begins_with("press:courrier:")
+	if outcome is Dictionary and outcome.get("invitationId") == origin and (room_open or str(app.get_meta("press_compte_rendu", "")) == origin):
+		return {"postmatch":outcome.get("context", {}).get("slot") == "apres", "invited":true, "completed":true, "invitationId":origin}
+	return {}
 
 ## Rendez-vous du club obligatoire qui bloque les autres actions (en cours ou premier de la file), vide sinon.
 func blocking_meeting() -> Dictionary:
@@ -78,9 +112,10 @@ func blocking_meeting() -> Dictionary:
 	var queue: Array = meetings.get("queue", [])
 	return queue[0] if not queue.is_empty() and queue[0] is Dictionary else {}
 
-## Nom d'un rendez-vous du club pour le joueur : « le point médical », « le rendez-vous avec la direction »…
+## Nom d'un rendez-vous du club pour le joueur : « la conférence de presse », « le point médical »…
 static func meeting_label(meeting: Dictionary) -> String:
 	match str(meeting.get("kind", "")):
+		"press": return "la conférence de presse"
 		"medical": return "le point médical"
 		"board": return "le rendez-vous avec la direction"
 	return "le rendez-vous du club"
@@ -126,13 +161,17 @@ func sync(_received_command: String = "", _response_ok: bool = true) -> bool:
 		data = meeting.duplicate(true)
 		data["meetingId"] = meeting.get("id")
 		key = next + ":" + str(meeting.get("id", ""))
+	elif not postmatch_press().is_empty():
+		next = "press"
+		data = postmatch_press()
+		key = "press:courrier:" + str(data.get("invitationId", ""))
 	elif training_open and app.model.get("club") is Dictionary:
 		next = "training"
 		key = "training"
 	if next.is_empty():
 		_close()
 		return false
-	if next in ["medical", "board", "conversation"]: training_open = false
+	if next in ["press", "medical", "board", "conversation"]: training_open = false
 	if next in ["locker", "live"]:
 		training_open = false
 		app.route = "Match"
@@ -172,6 +211,7 @@ func _open(value: String, key: String, data: Dictionary) -> void:
 		"live": view = Live.new()
 		"conversation": view = Conversation.new()
 		"training": view = Training.new()
+		"press": view = load("res://ui/contextual/press_room_view.gd").new()
 		"medical": view = load("res://ui/contextual/medical_room_view.gd").new()
 		"board": view = load("res://ui/contextual/board_room_view.gd").new()
 	view.director = self
@@ -225,8 +265,21 @@ func open_room(room_kind: String, _data: Dictionary = {}) -> void:
 	if not app.waiting and str(_meeting().get("kind", "")) == room_kind: sync()
 
 func close_room() -> void:
+	var postmatch := postmatch_press() if _meeting().is_empty() else {}
+	if not postmatch.is_empty():
+		if app.waiting or not postmatch.get("completed", false): return
+		app.remove_meta("press_mail_origin")
+		if app.has_meta("press_compte_rendu"): app.remove_meta("press_compte_rendu")
+		_close()
+		app.route = "Réception"
+		app._render(false)
+		return
 	var meeting := _meeting()
 	if app.waiting or not meeting.get("completed", false): return
+	# Rendez-vous de presse rangé : son courrier ne rouvre pas la salle derrière lui.
+	if meeting.get("kind") == "press":
+		for key in ["press_mail_origin", "press_compte_rendu"]:
+			if app.has_meta(key): app.remove_meta(key)
 	command("club_meeting_continue", {"meetingId":meeting.get("id")})
 
 func close_training() -> void:
@@ -248,10 +301,12 @@ func _process(_delta: float) -> void:
 func _refresh_controls() -> void:
 	if not active(): return
 	_waiting = bool(app.waiting)
+	# Une salle qui envoie encore sa décision (conférence relancée seule) garde ses actions grisées entre deux envois.
+	var sending: bool = is_instance_valid(view) and view.has_method("envoi_en_cours") and view.envoi_en_cours()
 	for control in overlay.find_children("*", "BaseButton", true, false):
 		if control.has_meta("contextual_enabled"):
 			# La pause du direct reste cliquable pendant une réponse du moteur (clic mémorisé par la vue).
-			var occupe := _waiting and not control.has_meta("toujours_cliquable")
+			var occupe := (_waiting or sending) and not control.has_meta("toujours_cliquable")
 			control.disabled = occupe or not bool(control.get_meta("contextual_enabled"))
 
 func _input(event: InputEvent) -> void:

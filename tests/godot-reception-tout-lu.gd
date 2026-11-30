@@ -50,8 +50,8 @@ func counts() -> Dictionary:
 		var read: bool = state.marks.get(message.id, {}).get("read", false)
 		if read: continue
 		all_unread += 1
-		# Avis de calendrier en attente, courriers de sélection : jamais marqués en bloc.
-		var priority: bool = message.get("calendar_notice", {}).get("status") == "pending" or message.has("international_event")
+		# Invitations de presse et avis de calendrier en attente, courriers de sélection : jamais marqués en bloc.
+		var priority: bool = message.get("press_invitation", {}).get("status") == "pending" or message.get("calendar_notice", {}).get("status") == "pending" or message.has("international_event")
 		if Reading.status(message, app.model).key == "info" and not priority: info_unread += 1
 		else: todo_unread += 1; todo_ids.append(str(message.id))
 	return {"info":info_unread, "todo":todo_unread, "todo_ids":todo_ids, "unread":all_unread}

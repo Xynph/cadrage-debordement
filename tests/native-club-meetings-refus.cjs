@@ -1,7 +1,7 @@
 'use strict';
 // Rendez-vous du club obligatoires (carrière Monde, world-champ) : un refus dit QUEL rendez-vous attend et OÙ le trouver.
 // Recette native du 16/11/2026 : en début de carrière, toutes les décisions (et l'ouverture des invitations) étaient
-// refusées par « terminez le rendez-vous en attente » sans nommer le rendez-vous. Depuis le 29/11/2026 (fin de la conférence de presse), le premier rendez-vous est le point avec la direction.
+// refusées par « terminez le rendez-vous en attente » sans nommer la conférence de presse d'arrivée.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {createBridge}=require('../native/engine/worker.cjs');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'cd-meeting-refus-'));let seq=0,bridge,model;
@@ -12,29 +12,32 @@ const room=()=>model.clubLife.clubMeetings.scene;
 try{
  bridge=createBridge({dataDir:path.join(root,'carriere'),seed:321,now:1700000000000});
  good('new_career',{mode:'world-champ',club:1});
- assert.equal(room().kind,'board','Le premier rendez-vous est le point avec la direction');assert.equal(model.clubLife.press.conference.available,false);
+ assert.equal(room().kind,'press','Le premier rendez-vous est la conférence de presse d’arrivée');
 
- // 1. Point avec la direction en attente : le refus le nomme.
+ // 1. Conférence de presse en attente : le refus la nomme et dit où elle attend (Réception ; le bouton rouge « ACTION À FAIRE » l'ouvre : plus aucune phrase d'interface côté joueur, accord de Léo via le directeur, 30/11).
  const tactics=model.tactics,invitation=(model.clubLife.sceneInvitations?.invitations||[]).find(e=>e.status==='pending');
- const attente=refused('set_tactics',{attack:tactics.attacks[1]?.id||tactics.attack,defense:tactics.defense});
- assert.match(attente,/^Rendez-vous du club : /,attente);
- assert.match(attente,/direction/i,'Le refus nomme le rendez-vous avec la direction : '+attente);
- assert.doesNotMatch(attente,/termine le rendez-vous en attente/,'Plus de message générique');
+ const press=refused('set_tactics',{attack:tactics.attacks[1]?.id||tactics.attack,defense:tactics.defense});
+ assert.match(press,/^Rendez-vous du club : /,press);
+ assert.match(press,/conférence de presse/i,'Le refus nomme la conférence de presse : '+press);
+ assert.match(press,/en Réception/,'Le refus dit où la conférence attend : '+press);
+ assert.doesNotMatch(press,/termine le rendez-vous en attente/,'Plus de message générique');
  if(invitation){
   const open=refused('scene_invitation_open',{id:invitation.id});
-  assert.match(open,/direction/i,'Ouvrir une invitation est refusé avec le même rendez-vous nommé : '+open);
+  assert.match(open,/conférence de presse/i,'Ouvrir une invitation est refusé avec le même rendez-vous nommé : '+open);
  }
 
- // 2. Point tenu mais salle pas refermée : le refus demande « Continuer ».
- good('club_meeting_ack',{meetingId:room().id});
+ // 2. Conférence tenue mais salle pas refermée : le refus demande « Continuer ».
+ const p=model.clubLife.press;
+ good('press_conference',{context:p.context,answers:p.conference.questions.map(q=>({questionId:q.id,answerId:q.answers[0].id}))});
  assert.equal(room().completed,true);
  const pending=refused('auto_lineup');
  assert.match(pending,/Continuer/,'Rendez-vous terminé : le refus demande de cliquer sur « Continuer » : '+pending);
  good('club_meeting_continue',{meetingId:room().id});
 
- // 3. Plus aucun rendez-vous derrière : l'action n'est plus refusée.
- assert.equal(room(),null,'Plus de rendez-vous de presse derrière le point avec la direction');
- good('auto_lineup');
+ // 3. Rendez-vous suivant (direction) : le refus le nomme.
+ assert.equal(room()?.kind,'board','Puis le point avec la direction');
+ const board=refused('auto_lineup');
+ assert.match(board,/direction/i,'Le refus nomme le rendez-vous avec la direction : '+board);
 
- console.log('Refus des rendez-vous du club : direction nommée, « Continuer » demandé, plus de presse PASS.');
+ console.log('Refus des rendez-vous du club : presse, « Continuer » et direction nommés PASS.');
 }finally{bridge?.close();fs.rmSync(root,{recursive:true,force:true});}

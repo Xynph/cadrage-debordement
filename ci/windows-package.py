@@ -224,13 +224,21 @@ def validate_qa_report(report, expected_executable, expected_mode):
             require(type(journey.get(key)) is int and journey[key] >= minimum, "Full-season journey evidence missing: " + key)
         require(journey.get("interseason_reached") is True and journey.get("season_two_reached") is True, "Actual season transition evidence required")
         require(report.get("systems", {}).get("passed") is True and report.get("native06", {}).get("passed") is True, "Integrated systems and UI receipt required")
+        literals = report.get("press_literals", [])
+        require(isinstance(literals, list) and len(literals) >= 2, "Nonempty selected literal press statements required")
+        for row in literals:
+            expected, archived = row.get("expected", {}), row.get("archived", {})
+            require(expected == archived and set(expected) == {"id", "season", "week", "club", "answerId", "questionText", "answerText", "journalist"}, "Selected press statement differs from its literal archive")
+            require(all(isinstance(expected.get(k), str) and expected[k].strip() for k in ("id", "answerId", "questionText", "answerText")), "Empty selected press text refused")
+            journalist = expected.get("journalist", {})
+            require(set(journalist) == {"id", "name", "outlet"} and all(isinstance(v, str) and v.strip() for v in journalist.values()), "Selected journalist identity required")
     else:
         graphics = report.get("graphics", {})
         require(report.get("native_display") == "Windows" and graphics.get("passed") is True and graphics.get("window") == [2560, 1440], "Real Windows graphics receipt required")
         validate_driver_ack(report.get("driver_ack"), expected_executable, "resume", report["pid"], report["data_dir"])
         require(report.get("platform") == "Windows" and report.get("audio_driver") == "Dummy", "Windows/Dummy runtime required")
         before = report.get("before", {})
-        require(all(before.get(k) is True for k in ("state_matches", "citations_match", "rng_file_unchanged", "profile_bytes_match", "press_data_match")), "Pure initial resume proof missing")
+        require(all(before.get(k) is True for k in ("state_matches", "citations_match", "rng_file_unchanged", "profile_bytes_match", "press_literals_match")), "Pure initial resume proof missing")
         probe = report.get("save_probe", {})
         mutations = report.get("first_mutations", [])
         require(probe.get("state_matches") is True and probe.get("rng_matches_loaded") is True and

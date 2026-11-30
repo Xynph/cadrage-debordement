@@ -1,6 +1,6 @@
 'use strict';
-// Début de carrière Monde, rendez-vous d'arrivée de la direction en attente (recette native du 16/11/2026) : refus nommé,
-// pas de faux « Stockage à vérifier », invitations venant après le rendez-vous, plus de conférence de presse,
+// Début de carrière Monde, conférence de presse d'arrivée en attente (recette native du 16/11/2026) : refus nommé,
+// pas de faux « Stockage à vérifier », invitations menant à la conférence, « ACTION À FAIRE » qui ouvre la salle de presse,
 // libellé du bouton principal jamais rogné. Exécution native Godot, sautée sans SDK (CD_GODOT_EXE ou CD_GODOT_EXECUTABLE).
 const fs = require('node:fs');
 const os = require('node:os');

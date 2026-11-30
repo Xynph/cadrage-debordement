@@ -10,6 +10,7 @@ const G = preload("res://ui/game_skin.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const CommandWaitOverlay = preload("res://ui/command_wait_overlay.gd")
+const CareerProgression = preload("res://ui/career_progression.gd")
 const ContinueProgress = preload("res://ui/continue_progress.gd")
 const SaveIndicator = preload("res://ui/save_indicator.gd")
 const Optimistic = preload("res://ui/optimistic_decisions.gd")
@@ -254,6 +255,22 @@ func _failed(message: String) -> void:
 
 func _reset_reception(selected: String = "") -> void:
 	MainNavigation.reset_reception(self, selected)
+
+func _show_press_inbox() -> void:
+	_reset_reception()
+	_navigate("Réception", false)
+
+func _open_press_conference() -> void:
+	MainNavigation.open_press_conference(self)
+
+## Identifiant du courrier de la conférence de presse ouverte cette semaine, vide s'il n'y en a pas.
+func _pending_press_invitation() -> String:
+	var conference: Dictionary = model.get("clubLife", {}).get("press", {}).get("conference", {})
+	if not conference.get("available", false): return ""
+	return str(conference.get("invitationId", "")) if conference.get("invitationId") != null else ""
+
+func _open_press_invitation(id: String) -> void:
+	MainNavigation.open_press_invitation(self, id)
 
 func _navigate(target: String, remember_ui: bool = true, keep_subview: bool = false) -> void:
 	# L'écran Presse n'existe plus (décision de Léo du 30/11/2026) : toute ancienne route « Presse » (courrier, raccourci,

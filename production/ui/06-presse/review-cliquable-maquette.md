@@ -1,7 +1,5 @@
 # Relecture adverse : écran 06 Presse (cliquabilité, fenêtres, fidélité maquette)
 
-> Retiré le 29/11/2026 : l'onglet Conférence, la barre « conférence tenue », les réponses et la bascule « conférences ordinaires » n'existent plus (décision du créateur). Les constats ci-dessous qui les concernent sont historiques ; restent d'actualité ceux sur Journal, Historique et Portraits.
-
 Lecture seule : `ui/immersive08/press_canvas.gd` (+ `ui/press_view.gd` pour le repli), `entity_link.gd`, `mini_fiche.gd`, `components.gd`, `shell.gd`, captures v3 (1920) et v4 (1280). Le Godot n'a pas été lancé. La conférence « questions ouvertes » n'a jamais été capturée : jugée sur le code seul.
 
 ## A. Cliquabilité

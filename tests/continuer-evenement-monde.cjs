@@ -23,17 +23,14 @@ const enregistre = dir => JSON.parse(fs.readFileSync(fichier(dir), 'utf8')).stor
 const FACULTATIFS = Object.keys(C.STOPS).filter(k => !C.STOPS[k].mandatory);
 
 test('Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures', () => {
-  const base = { today: '2026-09-01', matchReady: false, canAdvance: true, ended: false, live: false, meeting: null,
+  const base = { today: '2026-09-01', matchReady: false, canAdvance: true, ended: false, live: false, meeting: null, press: false, pressIds: [],
     sceneActive: null, sceneIds: [], serial: 3, inbox: [], national: [], nationalTitles: {}, fixtures: 'f', next: { date: '2026-09-05', opponent: 'Rivaux' },
     starters: ['t1'], injured: [], names: { t1: 'Titulaire', r1: 'Remplaçant' }, tired: [], squad: 't1,r1', window: null, preseason: false };
   const o = C.validate({ fromDate: '2026-09-01' });
   assert.equal(C.detect(base, { ...base, today: '2026-09-02' }, o), null, 'jour sans événement');
   assert.equal(C.detect(base, { ...base, matchReady: true }, C.validate({ fromDate: '2026-09-01', stops: { ignorer: FACULTATIFS } })).kind, 'match');
   assert.equal(C.detect(base, { ...base, meeting: { kind: 'medical', id: 'm' } }, o).kind, 'rendez_vous');
-  // Plus de conférence de presse (29/11/2026) : la presse n'arrête plus « Continuer » ; les anciens réglages restent acceptés.
-  assert.equal(C.detect(base, { ...base, press: true, pressIds: ['p'] }, o), null, 'la presse n’arrête plus');
-  assert.ok(!Object.hasOwn(C.STOPS, 'conference') && !Object.hasOwn(C.STOPS, 'invitation'), 'arrêts de presse retirés');
-  assert.doesNotThrow(() => C.validate({ fromDate: '2026-09-01', stops: { ignorer: ['conference', 'invitation'] } }), 'anciennes préférences tolérées');
+  assert.equal(C.detect(base, { ...base, press: true }, o).kind, 'conference');
   assert.equal(C.detect(base, { ...base, fixtures: 'g' }, o).kind, 'calendrier', 'une rencontre déplacée arrête toujours (courrier de calendrier)');
   for (const kind of Object.keys(C.STOPS).filter(k => C.STOPS[k].mandatory))
     assert.throws(() => C.validate({ fromDate: '2026-09-01', stops: { ignorer: [kind] } }), /obligatoire/, kind + ' ne peut pas être ignoré');
@@ -130,8 +127,9 @@ const avancer = (jeu, model, extra = {}) => jeu.call('advance_until_event', { fr
 
 test('Une seule commande : du 13/07 au jour du premier match', { timeout: 1500000 }, () => {
   const dir = copie();
-  // Rendez-vous du club coupés (comme tests/monde-harness.cjs) : seul le calendrier peut arrêter l'avance.
-  const jeu = ouvrir(dir, {});
+  // Presse non obligatoire (option du pont) et rendez-vous du club coupés (comme tests/monde-harness.cjs) : seul le
+  // calendrier peut arrêter l'avance.
+  const jeu = ouvrir(dir, { mandatoryPress: false });
   try {
     // Rendez-vous du club coupés (comme tests/monde-harness.cjs) : seul le calendrier peut arrêter l'avance.
     jeu.bridge.vm.run("{const d=nativeSystems.domain('clubMeetings');d.observe=()=>{};delete S.clubMeetings;}");

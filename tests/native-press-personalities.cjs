@@ -1,5 +1,4 @@
 'use strict';
-// Banque de cinq choix, personnalités et mémoire personnelle des journalistes (la conférence n'existe plus depuis le 29/11/2026 : les échanges sont posés dans l'état comme l'écrivait l'ancienne conférence).
 // Missing fifth choice, fabricated memories and unbounded personality effects break this contract.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const press=require('../native/engine/press.cjs'),bank=require('../dist/press-question-bank.js'),relations=require('../dist/press-relations.js');
@@ -12,10 +11,9 @@ for(const f of press.files)run(fs.readFileSync(path.join(__dirname,'../dist',f),
 run(`S={season:2,round:0,club:0,morale:65,trust:65,live:null,clubs:Array.from({length:30},(_,id)=>({id,players:[]})),history:[],franceMode:{version:1,week:34,leagues:{elite:{members:[0]},accession:{members:[29]}}}};const p=(${press.factory.toString()})();`);
 const initial=run('JSON.stringify(S)'),projection=()=>JSON.parse(run('JSON.stringify(p.project())'));
 let m=projection();assert.equal(m.people.length,30);assert.ok(m.people.every(j=>j.encounters===0&&j.memory.length===0&&j.personality.length>15));assert.equal(run('JSON.stringify(S)'),initial);
-assert.equal(m.conference.available,false,'Plus de conférence de presse');assert.deepEqual(m.conference.questions,[]);
-const archiver=(season,week,club,answerId)=>run(`{const bank=CDPressQuestionBank;S.pressConference={version:1,history:[0,1,2].map(i=>{const j=bank.journalists[i],q=bank.questions[(i+1)*17],a=q.answers.find(x=>x.id===${JSON.stringify(answerId)});return {id:q.id,season:${season},week:${week},club:${club},answerId:a.id,questionText:q.variants[0],answerText:a.text,journalist:{id:j.id,name:j.name,outlet:j.outlet}};})};S.pressPeople=undefined;for(const h of S.pressConference.history){const j=bank.journalists.find(x=>x.id===h.journalist.id);S.pressPeople=CDPressRelations.recordDialogue(S.pressPeople,j,{season:h.season,week:h.week,club:h.club,questionId:h.id,answerId:h.answerId},1);}}p.validate(S)`);
-archiver(2,0,0,'r4');
-m=projection();assert.equal(m.people.filter(j=>j.encounters===1).length,3);assert.ok(m.history.every(h=>h.journalist&&h.journalist.id&&h.answerId==='r4'));
+assert.ok(m.conference.questions.every(q=>q.answers.length===5&&q.answers.every(a=>a.effects&&a.consequence&&a.toneLabel)));
+ctx.payload={context:m.context,answers:m.conference.questions.map(q=>({questionId:q.id,answerId:'r4'}))};run("p.execute('press_conference',payload)");
+m=projection();assert.ok(m.people.some(j=>j.encounters===1));assert.ok(m.history.every(h=>h.journalist&&h.journalist.id&&h.answerId==='r4'));
 const saved=run('JSON.stringify(S)');run('S=JSON.parse('+JSON.stringify(saved)+');p.validate(S)');assert.equal(run('JSON.stringify(S)'),saved);
 run('S.club=29;S.franceMode.week=0;S.season=3');assert.deepEqual(projection().people,m.people,'Relation personnelle conservée après mobilité');
 run('S='+saved);for(const change of ["S.pressPeople.version=9","S.pressPeople.contacts.unknown={score:0,encounters:0,memory:[]}","S.pressPeople.contacts[Object.keys(S.pressPeople.contacts)[0]].score=101","S.pressPeople.contacts[Object.keys(S.pressPeople.contacts)[0]].memory.push({})"]){run('S='+saved);run(change);assert.throws(()=>run('p.validate(S)'),/journaliste|relation|presse/i);}
@@ -36,4 +34,4 @@ for(const j of bank.journalists)for(let week=0;week<3;week++)allContacts=relatio
 assert.equal(Object.keys(allContacts.contacts).length,bank.journalists.length);assert.ok(Buffer.byteLength(JSON.stringify(allContacts))<1000*bank.journalists.length);
 console.log('Mémoire '+bank.journalists.length+' contacts / '+3*bank.journalists.length+' échanges : '+Buffer.byteLength(JSON.stringify(allContacts))+' octets.');
 run('S='+initial);run('delete S.franceMode;S.clubs=S.clubs.slice(0,14);S.season=2;S.round=0;p.validate(S)');
-m=projection();assert.equal(m.context.week,0);archiver(2,0,0,'r4');assert.ok(projection().history.length>0&&projection().history.every(h=>h.season===2&&h.week===0),'Calendrier historique saison2 : échanges et mémoire datés dans la bonne saison');
+m=projection();assert.equal(m.context.week,0);ctx.payload={context:m.context,answers:m.conference.questions.map(q=>({questionId:q.id,answerId:'r4'}))};run("p.execute('press_conference',payload);p.validate(S)");assert.equal(projection().lastOutcome.context.season,2,'Calendrier historique saison2 : décision et mémoire datées dans la bonne saison');

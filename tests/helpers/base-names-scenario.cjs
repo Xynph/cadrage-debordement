@@ -3,7 +3,7 @@ process.env.CD_MODES_HERITES='1'; // Anciens modes de carrière (non-Monde) : te
 // Shared by the base-names worker suites: new careers carry the base names; an identity
 // pack still applies by identifier; a career started on an earlier table of names loads
 // and keeps its names.
-const {settleClubMeetings}=require('./club-meetings.cjs'),{ajouterArchive}=require('./archive-presse.cjs');
+const {settleClubMeetings}=require('./club-meetings.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const media=require('../../native/engine/media-packs.cjs'),{createBridge}=require('../../native/engine/worker.cjs'),{signerExport}=require('./signature-export.cjs'),baseNames=require('../../scripts/base-names.cjs');
 let root=null,seq=0;
@@ -67,9 +67,7 @@ function scenario(directory,mode,club,expectedPlayers){
   for(const p of references(earlier.state))rename(p,p.sourceStaffId,'Ancien Staff');
   const formerPlayer=renamed.get(player.id),formerStaff=renamed.get(member.sourceStaffId),quote=formerPlayer+' reprend l’entraînement collectif.';
   earlier.state.news.unshift(quote);
-  // Plus de conférence de presse (29/11/2026) : l'archive de réponses est celle qu'écrivait l'ancienne conférence (tests/helpers/archive-presse.cjs).
-  ajouterArchive(earlier.state);
-  const press=clone(earlier.state.pressConference);
+  const press=clone(earlier.state.pressConference);assert.ok(press.history.length>0,'des réponses de presse déjà archivées');
   m=settled('import',{text:sign(earlier,b.vm)});
   assert.deepEqual(exported().state,earlier.state,'la carrière se charge et garde ses noms, ses identifiants et ses archives');
   assert.deepEqual(exported().state.pressConference,press,'questions et réponses de presse archivées intactes');

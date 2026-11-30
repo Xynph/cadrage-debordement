@@ -11,7 +11,7 @@ const {settleClubMeetings}=require('./club-meetings.cjs');
 const {jusquAuMatch}=require('./carriere-monde.cjs');
 const root=process.argv[2];assert.ok(root,'dossier de données requis');fs.mkdirSync(root,{recursive:true});
 // Mêmes options que le vrai jeu : calendrier journalier, presse obligatoire, carrière internationale.
-const b=createBridge({dataDir:root,seed:410,now:1700000000000,dailyCalendar:true,internationalCareer:true,matchHighlights:'dynamique',testVm:true});
+const b=createBridge({dataDir:root,seed:410,now:1700000000000,dailyCalendar:true,mandatoryPress:true,internationalCareer:true,matchHighlights:'dynamique',testVm:true});
 let n=0;const req=(command,payload={})=>{const r=b.handle({id:++n,command,payload});assert.equal(r.ok,true,command+' : '+r.error);return r.model;};
 try{
  const jeu={call:req,regler:model=>settleClubMeetings(model,req)};
