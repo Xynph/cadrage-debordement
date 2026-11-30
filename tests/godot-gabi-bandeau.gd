@@ -341,7 +341,12 @@ func bureau() -> void:
 	check(parole != null and not parole.text.strip_edges().is_empty(), "Synthèse de la semaine : conseil")
 	if parole != null: check(rect.grow(1).encloses(parole.get_global_rect()), "Parole de Gabi dans la zone : conseil")
 	var legende: Label = app.root_content.find_child("OfficeFixtureCaption", true, false)
-	check(legende != null and not legende.text.strip_edges().is_empty(), "Synthèse de la semaine : match (carte du prochain match)")
+	# Avant la programmation des amicaux (début de carrière) il n'y a pas de prochain match : la carte dit alors où en est la semaine.
+	var carte_match: Control = app.root_content.find_child("OfficeFixture", true, false)
+	var dit_le_match: bool = legende != null and not legende.text.strip_edges().is_empty()
+	if not dit_le_match and carte_match != null:
+		dit_le_match = carte_match.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.is_visible_in_tree() and not l.text.strip_edges().is_empty())
+	check(dit_le_match, "Synthèse de la semaine : match (carte du prochain match)")
 	var follow: Button = zone.find_child("GabiBureauSuivre", true, false)
 	check(follow != null and follow.text == "Suivre le conseil", "Conseil avec action au Bureau")
 	if is_instance_valid(coach._pied):

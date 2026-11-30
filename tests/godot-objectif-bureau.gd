@@ -118,8 +118,8 @@ func executer() -> void:
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
 	if app.timer: app.timer.stop()
 	app._navigate("Bureau"); await poser(20)
-	# Refonte du 30/11 : l'objectif du conseil est dans le bloc SAISON (OfficeSeason, ou GabiBureau quand Gabi y est), pas dans OfficeDecisions.
-	var carte := (app.find_child("OfficeSeason", true, false) if app.find_child("OfficeSeason", true, false) != null else app.find_child("GabiBureau", true, false)) as Control
+	# Refonte du 30/11 : l'objectif du conseil est dans le bloc SAISON (OfficeSeasonCard, ou GabiBureau quand Gabi y est), pas dans OfficeDecisions.
+	var carte := (app.find_child("OfficeSeasonCard", true, false) if app.find_child("OfficeSeasonCard", true, false) != null else app.find_child("GabiBureau", true, false)) as Control
 	verifier(carte != null, "carte de la saison")
 	var texte := ""
 	if carte != null:

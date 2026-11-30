@@ -845,13 +845,18 @@ func recent_office_results() -> void:
 	# La frise « Prochains matchs » n'existe plus (30/11) : la carte du prochain match montre l'écusson et le nom de l'adversaire.
 	var side := "Home" if fixtures[6].home.id == next_opponent.id else "Away"
 	var next_crest := card.find_child("OfficeNext%sClubCrest" % side,true,false)
-	var next_name := card.find_child("OfficeNext%sClubName" % side,true,false) as Label
-	check(next_crest!=null and next_name!=null and next_name.text.contains(str(next_opponent.name).to_upper()),"La carte du prochain match affiche le blason et le nom de l'adversaire")
+	# Le nom en grand est un Label de la carte ; le lien du nom (bouton transparent posé dessus) porte « Ouvrir · NOM ».
+	var next_name := card.find_child("OfficeNext%sClubName" % side,true,false) as Control
+	var nom_adverse := str(next_opponent.name).to_upper()
+	var nom_ecrit := card.find_children("*","Label",true,false).any(func(label: Label): return label.text.contains(nom_adverse))
+	check(next_crest!=null and next_name!=null and next_name.accessibility_name.contains(nom_adverse) and nom_ecrit,"La carte du prochain match affiche le blason et le nom de l'adversaire")
 	# Maison / bus / drapeau : la pastille de lieu de la carte (une seule rencontre à la fois).
 	var place := card.find_child("OfficeFixtureLocation",true,false)
-	check(place!=null and place.find_children("*","TextureRect",true,false).size() + place.find_children("*","Label",true,false).size() > 0,"Le lieu du prochain match est affiché sur la carte")
+	# Le lieu est un libellé (« À DOMICILE ») précédé de son icône (maison, bus, drapeau), frères dans la carte.
+	var icone_lieu := place != null and place.get_index() > 0 and card.get_child(place.get_index() - 2) is Panel and card.get_child(place.get_index() - 1) is TextureRect
+	check(place is Label and not (place as Label).text.strip_edges().is_empty() and icone_lieu,"Le lieu du prochain match est affiché sur la carte")
 	if band != null:
-		var scores := card.find_children("OfficeRecentScore","Label",true,false)
+		var scores := card.find_children("OfficeRecentScore*","Label",true,false)
 		check(scores.size()==5 and scores[scores.size()-1].text=="20-21","Cinq résultats du plus ancien au plus récent, score du club à gauche · "+str(scores.map(func(label: Label): return label.text)))
 		var crests := card.find_children("OfficeRecentClubCrest_*","Control",true,false)
 		var last_opponent: Dictionary = fixtures[5].away if fixtures[5].home.id == app.model.club.id else fixtures[5].home

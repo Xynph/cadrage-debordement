@@ -127,11 +127,15 @@ func projections() -> void:
 	check(texts(app.root_content).contains("Pack de carrière absent"),"Avertissement du vrai pack manquant conservé")
 	await capture("bureau-projection-neutre-pack")
 	projected=base.duplicate(true);projected.next=null;projected.calendar=[];projected.messages=[];projected.meta.canAdvanceSeason=true
+	# Le Courrier reflète la Réception (courrier du club, invitations, avis de date, sélections) : pour un vrai courrier vide, toutes ces sources sont vidées.
+	projected.calendarMail=[]
+	if projected.get("clubLife") is Dictionary:
+		projected.clubLife.clubMail={"mails":[]};projected.clubLife.sceneInvitations={"invitations":[]}
+	if projected.get("international") is Dictionary: projected.international.mail=[]
 	app.model=projected;await render()
 	check(texts(named("OfficeFixture")).contains("La saison se termine"),"Intersaison sans rencontre inventée")
 	# La frise n'existe plus (30/11) : sans rencontre, la carte garde le lien du calendrier et n'invente aucun match.
 	check(named("OfficeCalendarAction")!=null and named("OfficeFixtureCompetition")==null,"Calendrier ouvrable sans rencontre inventée")
-	print("DBGJ ",texts(named("OfficeJournal")))
 	check(texts(named("OfficeJournal")).contains("journal s’ouvrira"),"Journal vide honnête")
 	projected.meta.canAdvanceSeason=false;app.model=projected;await render()
 	check(texts(named("OfficeFixture")).contains("Le travail continue"),"Semaine sans rencontre distincte de l’intersaison")
@@ -145,7 +149,6 @@ func palette() -> void:
 			if label.text.is_empty():continue
 			var ink:=label.get_theme_color("font_color")
 			var a:=ink.srgb_to_linear().get_luminance();var b:=Color("151b1e").srgb_to_linear().get_luminance()
-			if (maxf(a,b)+.05)/(minf(a,b)+.05)<4.5: print("DBGL ",label.name," ",label.text," ",ink.to_html())
 			check((maxf(a,b)+.05)/(minf(a,b)+.05)>=4.5,"Classement lisible avec la couleur identitaire "+color.to_html())
 		await capture("bureau-palette-"+color.to_html())
 	app.accent=original;await render()
