@@ -113,6 +113,23 @@ func run() -> void:
 			reading.scroll_vertical = maxi(0, int(table.get_global_rect().position.y - reading.get_global_rect().position.y) + reading.scroll_vertical - 40)
 			await settle(4)
 		check(node("InboxInfirmaryRow_0") != null, "Au moins une ligne dans le tableau de l'infirmerie · " + tag)
+		# En-têtes triables (liste à lignes, visages) : un clic trie la colonne, la flèche ▲/▼ suit, le second clic inverse.
+		check(node("InboxInfirmaryFace_0") != null, "Visage du joueur sur chaque ligne de l'infirmerie · " + tag)
+		var tri_nom := node("InboxInfirmarySort_name") as Button
+		check(tri_nom != null and tri_nom.get_global_rect().size.y >= 24.0, "En-tête « Joueur » cliquable, au moins 24 px · " + tag)
+		if tri_nom != null:
+			tri_nom.pressed.emit()
+			await settle(4)
+			var noms: Array = []
+			for ligne: Node in app.root_content.find_children("InboxInfirmaryPlayer_*", "Button", true, false): noms.append((ligne as Button).text)
+			var tries := noms.duplicate()
+			tries.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
+			check(noms.size() > 0 and noms == tries and tri_nom.text.ends_with("▲"), "Clic sur « Joueur » : tri A→Z avec ▲ · " + tag)
+			tri_nom.pressed.emit()
+			await settle(4)
+			check(tri_nom.text.ends_with("▼"), "Second clic : sens inverse avec ▼ · " + tag)
+			(node("InboxInfirmarySort_back") as Button).pressed.emit()
+			await settle(4)
 		for reply: Node in app.root_content.find_children("InboxClubMailReply_*", "Button", true, false):
 			for part: Node in reply.find_children("*", "Label", true, false):
 				check(not (part as Label).clip_text and (part as Label).text_overrun_behavior != TextServer.OVERRUN_TRIM_ELLIPSIS, "Carte de réponse sans ellipse : " + (part as Label).text + " · " + tag)

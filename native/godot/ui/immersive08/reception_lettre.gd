@@ -4,7 +4,6 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Press = preload("res://ui/press_view.gd")
 const Link = preload("res://ui/entity_link.gd")
-const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const Reading = preload("res://ui/immersive08/reception_reading.gd")
 const Messages = preload("res://ui/immersive08/reception_messages.gd")
 const Analyste = preload("res://ui/immersive08/analyste_match.gd")
@@ -137,15 +136,7 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	body.custom_minimum_size.y = lines * (line_height + C.px(9))
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.text = linked_text(plain, entities(app, plain))
-	body.meta_hover_started.connect(func(meta: Variant):
-		var parts := str(meta).split(":", true, 1)
-		if parts.size() < 2 or parts[0] != "player": return
-		var fiche := MiniFiche.montrer(app, parts[1], "squad", body)
-		if fiche != null:
-			var screen := app.get_viewport_rect().size
-			var spot := app.get_viewport().get_mouse_position() + Vector2(12, 20)
-			fiche.position = Vector2(clampf(spot.x, 8.0, maxf(8.0, screen.x - fiche.size.x - 8.0)), clampf(spot.y, 8.0, maxf(8.0, screen.y - fiche.size.y - 8.0))))
-	body.meta_hover_ended.connect(func(_meta: Variant): MiniFiche.cacher(app, body))
+	# Survol d'un nom = rien (règle de Léo) ; le clic ouvre la fiche complète.
 	body.meta_clicked.connect(func(meta: Variant):
 		var parts := str(meta).split(":", true, 1)
 		if parts.size() < 2 or not is_instance_valid(app.navigation_controller): return
@@ -320,7 +311,6 @@ static func _mail_context(card: Panel, app: Control, message: Dictionary, when: 
 	D.line(box, Vector2(0, 0), Vector2(width, 0), Color(C.LINE, .7))
 	var reading := Reading.status(message, app.model)
 	var state := str(reading.get("label", "Information"))
-	if reading.get("key") != "info" and not str(reading.get("reason", "")).is_empty(): state += " · " + str(reading.reason)
 	var rows := [
 		["Expéditeur", Canvas._sender(app, message), .34],
 		["Reçu", when if not when.is_empty() else "Date non précisée", .26],

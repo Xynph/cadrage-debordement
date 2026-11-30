@@ -54,7 +54,7 @@ static func _concerned_row(card: Panel, app: Control, message: Dictionary, layou
 		link.accessibility_name = "Ouvrir la fiche de " + str(player.get("name", ""))
 		CarteSurvol.lier_info(app, link, player_id, "squad", Callable(), false)
 		cursor += 296.0
-		var state_label := D.text(card, cursor, y + 27, str(layout.availability), 18, C.ALERT if float(player.get("injury", 0) if (player.get("injury") is int or player.get("injury") is float) else 0) > 0 else C.MUTED, 600, minf(280.0, limit - cursor - 10.0), HORIZONTAL_ALIGNMENT_LEFT, true)
+		var state_label := D.text(card, cursor, y + 27, str(layout.availability), 18, C.Charte.PERTE if float(player.get("injury", 0) if (player.get("injury") is int or player.get("injury") is float) else 0) > 0 else C.MUTED, 600, minf(280.0, limit - cursor - 10.0), HORIZONTAL_ALIGNMENT_LEFT, true)
 		state_label.name = "InboxConcernedAvailability"
 		state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		state_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING

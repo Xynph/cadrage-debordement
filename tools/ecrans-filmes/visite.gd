@@ -89,6 +89,7 @@ const EXTRAS := [
 	{"id": "avant-match-tests", "libelle": "Avant-match · tests physiques des joueurs revenus de blessure", "type": "avant_tests"},
 	{"id": "fiche-blessures", "libelle": "Fiche joueur · onglet Blessures (joueur testé avant le match)", "type": "fiche_blessures"},
 	{"id": "message-medecin", "libelle": "Réception · tests de reprise du médecin", "type": "reception_tests"},
+	{"id": "message-infirmerie", "libelle": "Réception · bilan de l'infirmerie (liste à lignes sous le courrier médical)", "type": "reception_infirmerie"},
 	{"id": "compte-rendu", "libelle": "Réception · article du dernier match (carte du compte rendu)", "type": "reception_article"},
 	{"id": "analyste-match", "libelle": "Réception · message « Analyse vidéo » du dernier match", "type": "reception_analyse"},
 	{"id": "analyste-match-domination", "libelle": "Réception · analyse vidéo, petite fenêtre de la domination", "type": "reception_analyse", "verdict": "domination"},
@@ -1304,6 +1305,20 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			app._navigate("Réception", false)
 			await stabiliser()
 			if app.find_child("TestsPhysiquesMail", true, false) == null: return {"statut": "echec", "note": "liste des tests absente du message"}
+		"reception_infirmerie":
+			var infirmerie_id := ""
+			for courrier: Dictionary in load("res://ui/club_mail.gd").mails(app.model):
+				if str(courrier.get("categorie", "")) in ["infirmerie", "commotion"] or str(courrier.get("type", "")) == "blessure": infirmerie_id = str(courrier.id)
+			if infirmerie_id.is_empty(): return {"statut": "indisponible", "note": "aucun courrier médical dans la carrière filmée"}
+			app._reset_reception(infirmerie_id)
+			app._navigate("Réception", false)
+			await stabiliser()
+			var tableau_inf := app.find_child("InboxInfirmary", true, false) as Control
+			if tableau_inf == null: return {"statut": "echec", "note": "bilan de l'infirmerie absent du courrier"}
+			var lecture_inf := app.find_child("InboxReadingScroll", true, false) as ScrollContainer
+			if lecture_inf != null:
+				lecture_inf.scroll_vertical = int(tableau_inf.global_position.y - lecture_inf.global_position.y) + lecture_inf.scroll_vertical - 24
+				await stabiliser()
 		"avant_bilan":
 			# Bilan de la dernière rencontre : pastille du bandeau → petite fenêtre.
 			app._navigate("Match")

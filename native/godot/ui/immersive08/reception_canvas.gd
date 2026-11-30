@@ -19,7 +19,7 @@ const Coupure = preload("res://ui/immersive08/reception_coupure_infirmerie.gd")
 
 const CATEGORIES = ["Tous", "Staff", "Médical", "Conseil", "Transferts", "Compétitions"]
 const ICONS = {"Staff":"train", "Médical":"heart", "Conseil":"shield", "Transferts":"search", "Formation":"school", "Compétitions":"trophy", "Club":"mail", "Météo":"cloud"}
-const COLORS = {"Staff":C.MINT, "Médical":C.ALERT, "Conseil":C.GOLD, "Transferts":C.BLUE, "Formation":C.MINT, "Compétitions":C.GOLD, "Club":C.MUTED, "Presse":C.GOLD, "Sélections":C.GOLD, "Calendrier":C.GOLD, "Invitation":C.GOLD, "Météo":C.BLUE}
+## Les couleurs des catégories de courrier (jetons de la charte) vivent dans reception_messages.gd (`couleur`).
 const ROUTES = {"Staff":"Préparation", "Médical":"Effectif", "Conseil":"Club", "Transferts":"Recrutement", "Formation":"Formation", "Compétitions":"Calendrier", "Club":"Bureau", "Météo":"Composition"}
 ## Expéditeur affiché dans la liste et en tête du mail ouvert (le moteur ne signe que le courrier du club).
 const SENDERS = {"Staff":"Staff technique", "Médical":"Service médical", "Conseil":"Direction du club", "Transferts":"Cellule de recrutement", "Formation":"Centre de formation", "Compétitions":"Organisateur des compétitions", "Club":"Secrétariat du club", "Météo":"Intendance du club"}
@@ -401,7 +401,7 @@ static func heading(row: Control, app: Control) -> Label:
 	D.text(row,x,56,line,19,C.MUTED,500,560).name = "InboxPageCounts"
 	if counts.urgent > 0:
 		var after := x + C.font(500).get_string_size(line + " · ", HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density
-		D.text(row,after,56,"! %d urgent%s" % [counts.urgent, "" if counts.urgent == 1 else "s"],19,C.ALERT,700,260).name = "InboxPageUrgent"
+		D.text(row,after,56,"! %d urgent%s" % [counts.urgent, "" if counts.urgent == 1 else "s"],19,C.Charte.PERTE,700,260).name = "InboxPageUrgent"
 	# En haut à droite : volume de la semaine, archives et « Tout lu » (agit sur les courriers d'information).
 	var today := _unix(_today(app))
 	var week := messages.filter(func(message: Dictionary) -> bool:
@@ -665,7 +665,7 @@ static func consequences(effets: String) -> Array:
 		# Risque de rechute : la flèche suit le sens du risque (▲ hausse, en alerte ; ▼ baisse, favorable).
 		if folded.begins_with("risque"):
 			var up := text.contains(" +")
-			result.append(["▲" if up else "▼", text, C.ALERT if up else C.MINT])
+			result.append(["▲" if up else "▼", text, C.Charte.PERTE if up else C.Charte.GAIN])
 			continue
 		var direction := 0
 		if folded.begins_with("retour avance"): direction = 1
@@ -679,8 +679,8 @@ static func consequences(effets: String) -> Array:
 				direction = 1 if rise else -1
 				if folded.begins_with("pression") or folded.begins_with("charge"): direction = -direction
 		match direction:
-			1: result.append(["▲", text, C.MINT])
-			-1: result.append(["▼", text, C.ALERT])
+			1: result.append(["▲", text, C.Charte.GAIN])
+			-1: result.append(["▼", text, C.Charte.PERTE])
 			_: result.append(["=", text, C.MUTED])
 	if result.is_empty(): result.append(["=", "Sans effet chiffré", C.MUTED])
 	return result

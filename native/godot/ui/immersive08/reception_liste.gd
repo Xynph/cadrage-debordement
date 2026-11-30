@@ -132,7 +132,6 @@ static func _list(card: Panel, app: Control, state: Dictionary, messages: Array,
 	scroll.add_child(rows)
 	if messages.is_empty():
 		D.text(card,26,top+52,"Aucun message dans cette vue.",24,C.MUTED,600,Canvas.LIST_WIDTH-52)
-		D.text(card,26,top+90,"Choisis un autre filtre.",19,C.MUTED,400,Canvas.LIST_WIDTH-52,HORIZONTAL_ALIGNMENT_LEFT,true)
 	var section := ""
 	var sections := 0
 	for entry: Dictionary in entries:
@@ -276,7 +275,7 @@ static func _blocking_notice(rows: Control, app: Control) -> void:
 	if blocking.is_empty(): return
 	var notice := C.v(6)
 	notice.name = "ContextualInvitationsBlocked"
-	var why := C.wrap("Rendez-vous obligatoire : termine " + app.contextual_director.meeting_label(blocking) + " avant d'avancer et d'ouvrir les invitations du club.",17,C.GOLD)
+	var why := C.wrap("Rendez-vous obligatoire : " + app.contextual_director.meeting_label(blocking),17,C.GOLD)
 	C.fill(why)
 	notice.add_child(why)
 	rows.add_child(notice)
@@ -291,7 +290,7 @@ static func _sender_badge(parent: Control, app: Control, message: Dictionary, ar
 		parent.add_child(portrait); D.place(portrait,area)
 		return
 	var service := Canvas._service(message)
-	var color: Color = Canvas.COLORS.get(service, C.GOLD if service in ["Presse", "Sélections", "Calendrier", "Invitation"] else C.MUTED)
+	var color: Color = Messages.couleur(service)
 	var tile := D.rect(parent,area,Color(color,.12),8,Color(color,.5))
 	tile.name = "SenderIcon"
 	tile.tooltip_text = Canvas._sender(app, message)
