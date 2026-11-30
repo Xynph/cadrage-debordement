@@ -360,7 +360,7 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 	var delai := ""
 	if not proche.is_empty():
 		var jours := int(ceil(_jours(str(proche.from)) - _jours(today)))
-		delai = "dans %d sem." % maxi(1, int(ceil(jours / 7.0)))
+		delai = "demain" if jours <= 1 else "dans %d j" % jours if jours < 14 else "dans %d sem." % int(round(jours / 7.0))
 	var postes: Array = international.get("jobs", []) if international.get("jobs") is Array else []
 	var offres := 0
 	for job: Variant in postes:
@@ -844,12 +844,15 @@ static func _remplir(app: Control, col: VBoxContainer, donnees: Dictionary, defi
 	filtres.add_theme_constant_override("v_separation", C.px(6))
 	col.add_child(filtres)
 	var compte_avenir := 0
+	var compte_encours := 0
 	var compte_fin := 0
 	for l: Dictionary in lignes:
-		if l.etat == "avenir" or l.etat == "encours": compte_avenir += 1
+		if l.etat == "avenir": compte_avenir += 1
+		elif l.etat == "encours": compte_encours += 1
 		elif l.etat == "terminee": compte_fin += 1
 	var defs: Array = [["all", "Toutes", lignes.size(), "", Charte.IVOIRE]]
 	for f: Dictionary in donnees.familles: defs.append(["c:" + str(f.cle), str(f.titre), int(f.n), "trophy", iv.couleur_competition(str(f.cle) + " " + str(f.titre))])
+	defs.append(["encours", "En cours", compte_encours, "clock", Charte.CONDITION])
 	defs.append(["avenir", "À venir", compte_avenir, "hourglass", PastillesClub.ORANGE])
 	defs.append(["terminee", "Terminée", compte_fin, "check", Charte.IVOIRE_2])
 	if str(etat.filtre) != "all" and not defs.any(func(d: Array): return str(d[0]) == str(etat.filtre) and int(d[2]) > 0): etat.filtre = "all"
@@ -921,7 +924,7 @@ static func _remplir(app: Control, col: VBoxContainer, donnees: Dictionary, defi
 	var visibles: Array = []
 	for l: Dictionary in lignes:
 		var f := str(etat.filtre)
-		if f == "all" or (f.begins_with("c:") and str(l.cle) == f.substr(2)) or (f == "avenir" and (l.etat == "avenir" or l.etat == "encours")) or (f == "terminee" and l.etat == "terminee"): visibles.append(l)
+		if f == "all" or (f.begins_with("c:") and str(l.cle) == f.substr(2)) or (f == "avenir" and l.etat == "avenir") or (f == "encours" and l.etat == "encours") or (f == "terminee" and l.etat == "terminee"): visibles.append(l)
 	visibles.sort_custom(func(a: Dictionary, b: Dictionary): return _comparer(str(etat.tri), a, b, bool(etat.asc)))
 	var corps := C.v(0)
 	corps.name = "InternationalSelectionsLignes"
