@@ -21,8 +21,8 @@ const ICONES_TONS := {
 	"assertive": "M6 21.5V3M6 4H18L15.5 8L18 12H6",
 }
 ## Couleur franche de chaque ton (retour de Léo du 21/11 : « plus en couleurs ») ; jamais seule : le mot reste écrit.
-const COULEURS_TONS := {"calm": Color("5b9bd5"), "warm": Color("7fbf7a"), "protective": Color("4fb3a9"),
-	"demanding": Color("a88bd6"), "assertive": Color("e0a04a"), "furious": Color("d9634f")}
+const COULEURS_TONS := {"calm": Charte.MORAL, "warm": Charte.GAIN, "protective": Charte.REPOS,
+	"demanding": Charte.CONFIANCE, "assertive": Charte.INTENSIF, "furious": Charte.PERTE}
 const STARTER_POSITIONS = ["Pilier gauche", "Talonneur", "Pilier droit", "Deuxième ligne", "Deuxième ligne", "Troisième ligne aile", "Troisième ligne aile", "Troisième ligne centre", "Demi de mêlée", "Demi d’ouverture", "Ailier", "Centre", "Centre", "Ailier", "Arrière"]
 ## Poste abrégé sur les tuiles (le poste complet reste en infobulle et en métadonnée « position »).
 const POSTES_COURTS := {"Pilier gauche": "Pilier G.", "Pilier droit": "Pilier D.", "Deuxième ligne": "2e ligne",
@@ -118,7 +118,7 @@ func _layout(column: VBoxContainer, live: Dictionary, phase: String) -> void:
 	var body := S.G.h(px(14))
 	S.G.fill(body, true)
 	column.add_child(body)
-	var liste := S.panel(body, px(10))
+	var liste := S.panel(body, px(8))
 	liste.name = "TalkList"
 	liste.add_theme_constant_override("separation", 0)
 	S.G.fill(liste.get_parent().get_parent(), true)
@@ -136,7 +136,7 @@ func _layout(column: VBoxContainer, live: Dictionary, phase: String) -> void:
 	var rang := 0
 	for g: Array in [["AVANTS", range(1, 9)], ["ARRIÈRES", range(9, 16)], ["REMPLAÇANTS", range(16, 24)]]:
 		var st := _text(str(g[0]), px(11), Charte.D, Charte.TITRE_GRAS)
-		st.custom_minimum_size.y = px(15)
+		st.custom_minimum_size.y = px(13)
 		st.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		liste.add_child(st)
 		for n: int in g[1]:
@@ -381,13 +381,22 @@ func _choice_card(option: Dictionary, enabled: bool = true) -> Button:
 	var sentence := _text(str(option.get("text", "")), px(13), S.MUTED)
 	sentence.name = "TalkChoiceText"
 	sentence.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sentence.max_lines_visible = 3
 	S.G.fill(sentence)
 	words.add_child(sentence)
-	# La carte grandit avec sa phrase (jamais de texte qui dépasse en bas).
-	var hauteur := px(88)
-	margin.minimum_size_changed.connect(func(): if is_instance_valid(card): card.custom_minimum_size.y = maxf(hauteur, margin.get_combined_minimum_size().y))
+	# La phrase entière, jamais coupée : toutes les cartes prennent la hauteur de la plus longue (grille régulière).
+	card.set_meta("contenu", margin)
+	margin.minimum_size_changed.connect(_egaliser_cartes)
 	return card
+
+## Hauteur commune des six cartes de ton : celle du contenu le plus haut (au moins 88 px de 720p).
+func _egaliser_cartes() -> void:
+	if not is_instance_valid(options_grid): return
+	var hauteur := float(px(88))
+	for card: Node in options_grid.get_children():
+		var contenu: Variant = card.get_meta("contenu", null)
+		if contenu is Control and is_instance_valid(contenu): hauteur = maxf(hauteur, (contenu as Control).get_combined_minimum_size().y)
+	for card: Node in options_grid.get_children():
+		if card is Control and not is_equal_approx((card as Control).custom_minimum_size.y, hauteur): (card as Control).custom_minimum_size.y = hauteur
 
 ## Bouton commun aux tuiles de ton : nom, métadonnées (id, ton, phrase), fond de carte.
 func _tone_button(option: Dictionary, enabled: bool) -> Button:
@@ -726,11 +735,30 @@ func _meteo(parent: Control, live: Dictionary, phase: String) -> void:
 	var cadre := S.panel(parent, px(12))
 	cadre.name = "TalkWeather"
 	cadre.add_theme_constant_override("separation", px(4))
-	cadre.add_child(_text("LA MÉTÉO  ·  " + titre.to_upper(), px(14), Color("8fc1e8"), Charte.TITRE_GRAS))
-	var vent := Meteo.phrase_vent(live, phase)
-	if not vent.is_empty(): cadre.add_child(_wrap_text(vent, px(14), S.TEXT))
+	# Pas de phrase à l'écran (charte) : le conseil du staff passe en infobulle du titre, la phrase du vent en infobulle
+	# de sa pastille courte « VENT ▶ sigle du camp qui l'a dans le dos ».
 	var conseil := Meteo.conseil(live)
-	if not conseil.is_empty(): cadre.add_child(_wrap_text(conseil, px(13), S.MUTED))
+	var entete := _text("LA MÉTÉO  ·  " + titre.to_upper(), px(14), Charte.MORAL, Charte.TITRE_GRAS)
+	entete.name = "TalkWeatherTitle"
+	if not conseil.is_empty():
+		entete.tooltip_text = conseil
+		entete.mouse_filter = Control.MOUSE_FILTER_PASS
+	cadre.add_child(entete)
+	var periode := 2 if phase == "half" else 1
+	var camp := Meteo.camp_vent(live, periode)
+	var equipes: Array = live.get("teams", [])
+	if camp >= 0:
+		var vent := PanelContainer.new()
+		vent.name = "TalkWind"
+		vent.mouse_filter = Control.MOUSE_FILTER_PASS
+		vent.tooltip_text = Meteo.phrase_vent(live, phase)
+		vent.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		vent.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.PANNEAU_2.lerp(Charte.MORAL, .22), Color.TRANSPARENT, px(10), px(4)))
+		var sigle := S.G.club_abbr(equipes[camp]) if camp < equipes.size() and equipes[camp] is Dictionary else ""
+		var mot := _text("VENT  ▶  " + sigle.to_upper(), px(13), Charte.MORAL.lerp(Charte.CREME, .35), Charte.TITRE_GRAS)
+		mot.name = "TalkWindLabel"
+		vent.add_child(mot)
+		cadre.add_child(vent)
 
 static func _wrap_text(value: Variant, size: int, color: Color) -> Label:
 	var label := _text(value, size, color)
@@ -740,8 +768,8 @@ static func _wrap_text(value: Variant, size: int, color: Color) -> Label:
 # --- Réactions en pastilles colorées, ligne de chaque joueur teintée après la parole. ---
 
 ## État de réaction (moteur, PILOTAGE_ETATS) : couleur franche et symbole ; le mot reste toujours écrit.
-const REACTIONS := {"galvanise": [Color("3debb4"), "▲▲"], "motive": [Color("7fbf7a"), "▲"], "serein": [Color("5b9bd5"), "●"],
-	"indifferent": [Color("abb7b1"), "–"], "tendu": [Color("e0a04a"), "▼"], "vexe": [Color("d9634f"), "▼"], "relache": [Color("a88bd6"), "▼"]}
+const REACTIONS := {"galvanise": [Charte.REPOS, "▲▲"], "motive": [Charte.GAIN, "▲"], "serein": [Charte.MORAL, "●"],
+	"indifferent": [Charte.GRIS_VERT, "–"], "tendu": [Charte.INTENSIF, "▼"], "vexe": [Charte.PERTE, "▼"], "relache": [Charte.CONFIANCE, "▼"]}
 
 static func couleur_reaction(reaction: Dictionary) -> Color:
 	var defaut: Array = [reaction_color(reaction), ""]
@@ -815,7 +843,7 @@ func _pastille_note(id: Variant) -> Control:
 	return p
 
 ## Colonnes de la liste (largeurs en px de 720p ; -1 = le nom prend la place restante).
-const COLONNES := [["", 26], ["N°", 34], ["", 36], ["JOUEUR", -1], ["POSTE", 104], ["COND.", 54], ["MORAL", 54], ["RÉACTION", 150], ["NOTE", 50]]
+const COLONNES := [["", 26], ["N°", 34], ["", 36], ["JOUEUR", -1], ["POSTE", 104], ["COND.", 54], ["MORAL", 54], ["RÉACTION", 150], ["NOTE", 50], ["", 22]]
 
 func _fond_ligne(fond: Color, contour: Color = Color.TRANSPARENT) -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()
@@ -838,7 +866,7 @@ func _ligne(participant: Dictionary, rang: int) -> Button:
 	var ligne := S.button("", func(): _on_player_pressed(id))
 	ligne.name = "Participant_%d" % number
 	ligne.set_meta("participant_id", id)
-	ligne.custom_minimum_size.y = px(22)
+	ligne.custom_minimum_size.y = px(24)
 	var in_audience: bool = audience in ["group", "players"] or participant.get("group") == audience
 	var targeted: bool = audience == "players" and id in selected_ids
 	if not decision.is_empty():
@@ -853,7 +881,12 @@ func _ligne(participant: Dictionary, rang: int) -> Button:
 	for etat in ["hover", "pressed"]: ligne.add_theme_stylebox_override(etat, _fond_ligne(fond.lerp(Charte.CREME, .10)))
 	ligne.add_theme_stylebox_override("focus", _fond_ligne(Color.TRANSPARENT, Charte.CREME))
 	if not player.is_empty():
-		CarteSurvol.lier_info(app, ligne, str(id), "squad", Callable(), true)
+		var info := CarteSurvol.lier_info(app, ligne, str(id), "squad", Callable(), true)
+		# Le (i) a sa propre colonne (réservée en fin de ligne) et se centre en hauteur sur la ligne.
+		if info != null:
+			var centrer := func(): if is_instance_valid(info) and is_instance_valid(ligne): info.position.y = roundf((ligne.size.y - info.size.y) / 2.0)
+			ligne.resized.connect(centrer)
+			centrer.call()
 		ligne.mouse_entered.connect(_mini_fiche_devant)
 	if not in_audience: ligne.modulate = Color(1, 1, 1, .45)
 	var row := S.G.h(px(8))
@@ -926,9 +959,13 @@ func _ligne(participant: Dictionary, rang: int) -> Button:
 	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	note.custom_minimum_size.x = px(50)
 	note.add_child(_pastille_note(id))
+	var place_info := Control.new()
+	place_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place_info.custom_minimum_size.x = px(22)
 	row.add_child(note)
+	row.add_child(place_info)
 	ligne.tooltip_text = "%d · %s · %s" % [number, full_name, poste_long] + (" · " + str(reaction.label) if reaction.has("label") else "")
 	# La ligne tient tout son contenu (numéro en Anton, pastilles), quelle que soit l'échelle.
-	var hauteur := px(22)
+	var hauteur := px(24)
 	row.minimum_size_changed.connect(func(): if is_instance_valid(ligne): ligne.custom_minimum_size.y = maxf(hauteur, row.get_combined_minimum_size().y))
 	return ligne

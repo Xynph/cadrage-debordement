@@ -248,7 +248,25 @@ func run() -> void:
 		await wait_command("scene_invitation_open")
 		immersive_check("conversation")
 		await capture("office-real-career")
-		await ask("scene_invitation_close", {"id":entries[0].id, "dismiss":true})
+		var ouverte := str(entries[0].id)
+		# Entretien d'un joueur : clic sur son nom = sa fiche posée sur la scène ; Échap la ferme sans quitter l'entretien.
+		var joueur: Array = entries.filter(func(e: Dictionary) -> bool: return e.kind == "private_player" and e.status == "pending")
+		check(not joueur.is_empty(), "New career has a private player interview")
+		if not joueur.is_empty():
+			if str(joueur[0].id) != ouverte:
+				await ask("scene_invitation_close", {"id":ouverte, "dismiss":true})
+				ouverte = str(joueur[0].id)
+				director.open_invitation(ouverte)
+				await wait_command("scene_invitation_open")
+				immersive_check("conversation")
+			var name_link: Button = director.view.find_child("ConversationPersonName", true, false)
+			check(name_link != null, "Interview shows the player's name as a link")
+			if name_link != null: name_link.pressed.emit()
+			await settle()
+			check(director.kind == "conversation" and director.view.find_child("ConversationPlayerSheet", true, false) != null, "Clicking the name opens the sheet over the interview")
+			await press_escape()
+			check(director.kind == "conversation" and director.view.find_child("ConversationPlayerSheet", true, false) == null, "Escape closes the sheet and stays in the interview")
+		await ask("scene_invitation_close", {"id":ouverte, "dismiss":true})
 	# Visiting training is pure: it uses actual condition/load and does not train.
 	await ask("export")
 	var prior: String = app.model.meta.exportText

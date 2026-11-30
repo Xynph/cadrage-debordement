@@ -417,7 +417,10 @@ func executer() -> void:
 		var cadre: Node = director.view.find_child("TalkWeather", true, false)
 		verifier(cadre != null, "vestiaire d'avant-match : cadre météo")
 		if cadre != null:
+			# Charte (accord de Léo via le directeur, 30/11) : vent et conseil en infobulles des pastilles, mêmes contrôles sur leur texte.
 			var lignes: Array = cadre.find_children("*", "Label", true, false).map(func(l: Label): return l.text)
+			for noeud: Node in cadre.find_children("*", "Control", true, false):
+				if not (noeud as Control).tooltip_text.is_empty(): lignes.append((noeud as Control).tooltip_text)
 			textes.avant = lignes
 			verifier(" ".join(lignes).contains("GRAND VENT"), "avant-match : ciel nommé")
 			verifier(" ".join(lignes).contains("dans le dos de") and " ".join(lignes).contains("première période"), "avant-match : camp favorisé en 1re période")
