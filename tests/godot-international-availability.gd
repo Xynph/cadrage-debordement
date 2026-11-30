@@ -45,6 +45,42 @@ func capture(name: String) -> void:
 	check(image.get_size() == viewport_size, "Définition native de la capture " + name)
 	check(image.save_png(file) == OK, "Capture " + name)
 
+## Garde-fou « page fixe » (règle de Léo du 30/11/2026) : aucune page de Sélections ne défile ; seule la liste de lignes
+## (SelectionsListeDefile) a le droit de défiler, dans son propre cadre. À 1280×720, 1920×1080 et 2560×1440.
+func verifier_pages_fixes(contexte: String) -> void:
+	var origine := root.size
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		root.size = taille
+		await settle()
+		for section: String in ["callups", "offers", "availability"]:
+			app.management_ui.international_section = section
+			app._navigate("Sélections")
+			await settle()
+			await settle()
+			var etiquette := "%s · %s · %dx%d" % [contexte, section, taille.x, taille.y]
+			var espace: ScrollContainer = app.body_scroll
+			check(is_instance_valid(espace), etiquette + " · espace de travail présent")
+			if not is_instance_valid(espace): continue
+			var barre := espace.get_v_scroll_bar()
+			check(barre.max_value <= espace.size.y + 1.0, etiquette + " · la page ne défile pas (contenu %d / visible %d)" % [barre.max_value, espace.size.y])
+			var onglets := app.find_child("InternationalTabs", true, false) as Control
+			if onglets != null: check(onglets.get_combined_minimum_size().y <= onglets.size.y + 1.0, etiquette + " · l'onglet tient dans sa hauteur (minimum %d / hauteur %d)" % [onglets.get_combined_minimum_size().y, onglets.size.y])
+			var page := app.find_child("InternationalSelections", true, false) as Control
+			if page == null: continue
+			for defile: Node in page.find_children("*", "ScrollContainer", true, false):
+				var sc := defile as ScrollContainer
+				if not sc.is_visible_in_tree() or defile.name == "SelectionsListeDefile": continue
+				check(sc.get_v_scroll_bar().max_value <= sc.size.y + 1.0, etiquette + " · seule la liste défile (%s : contenu %d / visible %d)" % [defile.name, sc.get_v_scroll_bar().max_value, sc.size.y])
+			if section == "callups":
+				var calendrier := app.find_child("InternationalUpcoming", true, false) as Control
+				var lignes: int = app.find_children("InternationalUpcoming_*", "HBoxContainer", true, false).filter(func(n): return (n as Control).is_visible_in_tree()).size()
+				var attendu := 3 if taille.x >= 1920 else 2
+				check(calendrier != null and lignes >= mini(attendu, app.model.get("international", {}).get("editions", []).size()), etiquette + " · calendrier : %d rencontres visibles (au moins %d)" % [lignes, attendu])
+				var colonne := app.find_child("InternationalColonneGauche", true, false) as Control
+				if colonne != null and calendrier != null: check(calendrier.get_global_rect().end.y <= colonne.get_global_rect().end.y + 1.0, etiquette + " · calendrier jamais coupé")
+	root.size = origine
+	await settle()
+
 func fenetre() -> Control:
 	var calque := app.get_node_or_null("SelectionsPetiteFenetre") as Control
 	return calque if calque != null and not calque.is_queued_for_deletion() else null
@@ -186,6 +222,7 @@ func run() -> void:
 		check(block != null and block.is_visible_in_tree(), "Sélections · bloc visible " + id)
 	var selections_void := void_ratio(app.find_child("InternationalSelections", true, false) as Control)
 	check(selections_void <= .30, "Sélections sans vide > 30 %% de la hauteur (%d %%)" % roundi(selections_void * 100))
+	await verifier_pages_fixes("Carrière réelle")
 	app.management_ui.international_section = "availability"
 	var profile: String = app.model.meta.dataDir.path_join("donnees.json")
 	var before := FileAccess.get_sha256(profile)
@@ -213,6 +250,10 @@ func run() -> void:
 			"competitionId":"six-nations-2027","competition":"Tournoi des Six Nations 2027","from":"2027-02-20","through":"2027-03-01",
 			"chance":["probable", "possible", "peu_probable"][index],"absenceWeeks":[1,2],"returnFrom":"2027-02-27","returnThrough":"2027-03-08"})
 	app.model.international.pressentis = pressentis
+	app._navigate("Sélections")
+	await settle()
+	await verifier_pages_fixes("Projection contrôlée")
+	app.management_ui.international_section = "availability"
 	app._navigate("Sélections")
 	await settle()
 	var coverage := app.find_child("InternationalPositionCoverage", true, false) as Control
