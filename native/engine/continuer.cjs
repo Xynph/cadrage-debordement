@@ -23,9 +23,14 @@ const STOPS = Object.freeze({
   // Décisions de la préparation (reprise.cjs) : le jour dû, « Continuer » s'arrête ; tant qu'elles ne sont pas
   // prises ou confiées à Gabi, il refuse de repartir (comme un rendez-vous). « Jour suivant » les confie au staff.
   decision: { mandatory: true, label: 'Décision attendue' },
+  // Conférence de presse (décision de Léo, 30/11/2026) : écran obligatoire qui arrive de temps en temps par son
+  // courrier ; « Continuer » s'arrête dessus et refuse de repartir tant que les réponses ne sont pas publiées.
+  // Plus aucune délégation à l'adjoint (réglage « Conférences ordinaires » et après-match tenu par Gabi retirés).
+  conference: { mandatory: true, label: 'Conférence de presse obligatoire' },
   conversation: { mandatory: true, label: 'Un joueur demande à te parler' },
   calendrier: { mandatory: true, label: 'Calendrier modifié' },
   blocage: { mandatory: true, label: 'Avance impossible' },
+  invitation: { mandatory: false, label: 'Invitation de presse' },
   international: { mandatory: false, label: 'Courrier international' },
   blessure: { mandatory: false, label: 'Blessure' },
   effectif: { mandatory: false, label: 'Mouvement dans l’effectif' },
@@ -71,11 +76,13 @@ const SIGNAL_SOURCE = `(function(){
  const club=s.clubs?.[s.club],players=club?.players||[],byId=new Map(players.map(p=>[p.id,p]));
  const starters=(s.lineup||[]).slice(0,15).map(id=>byId.get(id)).filter(Boolean);
  const cm=s.clubMeetings,meeting=cm?.current||cm?.queue?.[0]||null;
+ let press=false;try{press=!!nativeSystems.domain('press').requiresConference();}catch(e){press=false;}
  const fixtures=world?(s.worldMode.fixtures||[]).filter(f=>f.homeId===s.club||f.awayId===s.club):[];
  const next=fixtures.filter(f=>today&&f.date>=today).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)[0]||null;
  const name=id=>s.clubs?.[id]?.name||'';
  return {today,matchReady:!!d?.matchReady,canAdvance:d?d.canAdvance!==false:false,ended:s.phase==='ended',live:!!s.live&&!(d?.resultConfirmed===true),
-  meeting:meeting&&!meeting.completed?{kind:meeting.kind,id:meeting.id}:meeting?{kind:meeting.kind,id:meeting.id,completed:true}:null,
+  meeting:meeting&&!meeting.completed?{kind:meeting.kind,id:meeting.id}:meeting?{kind:meeting.kind,id:meeting.id,completed:true}:null,press,
+  pressIds:(s.pressInvitations?.entries||[]).filter(e=>e.status==='pending').map(e=>e.id),
   sceneActive:s.sceneInvitations?.activeId||null,
   sceneIds:(s.sceneInvitations?.invitations||[]).filter(e=>e.status==='pending').map(e=>e.id),
   serial:s.manager?.serial??0,
@@ -148,9 +155,7 @@ function options(payload = {}) {
   const messages = stops.messages ?? 'importants', blessures = stops.blessures ?? 'titulaires';
   if (!MESSAGE_MODES.includes(messages) || !INJURY_MODES.includes(blessures) || (stops.flux !== undefined && typeof stops.flux !== 'string')) throw Error('Réglages d’arrêt invalides.');
   // Arrêts facultatifs ignorés (outils, essais, réglage avancé) : jamais un arrêt obligatoire.
-  // Anciennes préférences : les arrêts « invitation » et « conference » (presse) n'existent plus, on les ignore sans erreur.
-  const LEGACY_PRESS = ['invitation', 'conference'];
-  const ignorer = Array.isArray(stops.ignorer) ? stops.ignorer.filter(k => !LEGACY_PRESS.includes(k)) : (stops.ignorer ?? []);
+  const ignorer = stops.ignorer ?? [];
   if (!Array.isArray(ignorer) || ignorer.length > 20 || ignorer.some(k => !STOPS[k] || STOPS[k].mandatory)) throw Error('Arrêt obligatoire ou inconnu : il ne peut pas être ignoré.');
   return { messages, blessures, ignorer: [...new Set(ignorer)] };
 }
@@ -215,11 +220,13 @@ function detect(before, after, settings, repriseDate = null) {
   const ignored = new Set(settings.ignorer || []);
   const checks = [
     ['match', () => after.matchReady && (after.next ? 'Rencontre contre ' + after.next.opponent + ' aujourd’hui.' : 'Rencontre prévue aujourd’hui.')],
-    ['rendez_vous', () => after.meeting && !after.meeting.completed && (({ medical: 'Point médical', board: 'Rendez-vous avec la direction' })[after.meeting.kind] || 'Rendez-vous du club')],
+    ['rendez_vous', () => after.meeting && !after.meeting.completed && (({ press: 'Conférence de presse', medical: 'Point médical', board: 'Rendez-vous avec la direction' })[after.meeting.kind] || 'Rendez-vous du club')],
     ['decision', () => added(before.decisions || [], after.decisions || []).length && decisionText(after.decisions)],
+    ['conference', () => after.press && 'La presse t’attend avant de continuer.'],
     ['conversation', () => (after.sceneActive || added(before.sceneIds, after.sceneIds).length) && 'Une demande d’entretien t’attend en Réception.'],
     ['calendrier', () => after.fixtures !== before.fixtures && 'Une rencontre du club a été ajoutée ou déplacée.'],
     ['blocage', () => (after.ended || after.live || !after.canAdvance) && (after.ended ? 'La saison est terminée.' : 'Le moteur n’autorise pas le jour suivant.')],
+    ['invitation', () => added(before.pressIds, after.pressIds).length && 'Une invitation de presse est arrivée en Réception.'],
     ['international', () => { const intl = added(before.national, after.national); return intl.length && (after.nationalTitles[intl[0]] || 'Un courrier international est arrivé.'); }],
     ['blessure', () => {
       const pool = settings.blessures === 'effectif' ? null : new Set(after.starters);
@@ -412,7 +419,7 @@ function plan(after, repriseDate = null, ignorer = []) {
   if (note) candidates.push({ kind: 'a_noter', date: note.date, detail: note.detail });
   if (repriseDate && repriseDate > after.today) candidates.push({ kind: 'reprise', date: repriseDate });
   if (after.meeting && !after.meeting.completed) {
-    const label = ({ medical: 'Point médical', board: 'Rendez-vous avec la direction' })[after.meeting.kind] || 'Rendez-vous du club';
+    const label = ({ press: 'Conférence de presse', medical: 'Point médical', board: 'Rendez-vous avec la direction' })[after.meeting.kind] || 'Rendez-vous du club';
     candidates.push({ kind: 'rendez_vous', date: new Date(Date.parse(after.today) + 86400000).toISOString().slice(0, 10), detail: label });
   }
   candidates.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));

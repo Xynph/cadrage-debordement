@@ -87,7 +87,7 @@ budget() {
     # Bulletin médical en vraie carrière Monde (coupe d'Europe + entraînement, jour par jour) : ~160 s en local ; 180 s dépassées en CI.
     tests/blessure-bulletin-coupe-monde.cjs) echo 600s ;;
     # 169 s en CI sur 180 (Suites 2/7, run de #947) : au ras du cap.
-    tests/club-mail.cjs) echo 400s ;;
+    tests/club-mail.cjs|tests/presse-rapide-monde.cjs) echo 400s ;;
     # Notes de match + XV type (carrière Monde) : une seule carrière jouée par le pont (4 journées) + deux comparaisons
     # dans le harnais VM, au lieu de 7 carrières et 16 journées : 17 min en CI avant (1031 s, 1074 s de CPU), ~385 s de CPU
     # en local après (2,2 fois moins) donc ~8 min estimées en CI ; budget ≈ 3 fois.
@@ -99,10 +99,14 @@ budget() {
     tests/intensite-auto.cjs) echo 420s ;;
     # Continuer jusqu'au prochain événement et retouches de cohérence : carrières Monde, plus de 180 s sur le runner (délai dépassé en CI sur main, Suites 6/7 et 7/7, après #720 et #722) ; assertions inchangées.
     tests/continuer-evenement-monde.cjs|tests/retouches-coherence.cjs) echo 600s ;;
+    # Dilemmes de presse (#727) : carrière Monde, 146 s sur le runner sur main (shard 7) et délai de 180 s dépassé sur la PR #730 (shard 4, même code) ; budget ≈ 3 fois.
+    tests/presse-dilemmes-monde.cjs) echo 420s ;;
     # Noms de compétitions du pack dans les textes générés : carrière Monde, 64 s en local mais 181 s sur le runner (délai de 180 s dépassé sur la PR #1191, suite non touchée) ; budget ≈ 3 fois.
     tests/pack-noms-competitions-textes.cjs) echo 420s ;;
     # Rubrique talents du pack : création de carrières, 179 s sur le runner (délai de 180 s atteint sur la PR #1217, suite non touchée) ; budget ≈ 2 fois.
     tests/pack-talents.cjs) echo 420s ;;
+    # Presse rapide (#928) : carrière Monde, 192 s en local sur main (19/11) et délai de 180 s dépassé dans le train 20261118-2307 ; budget ≈ 2 fois.
+    tests/presse-rapide-monde.cjs) echo 420s ;;
     # Homme du match par poste : carrière Monde hebdomadaire jusqu'à 150 matchs notés, 135 s en local sous charge.
     tests/homme-du-match-postes.cjs) echo 600s ;;
     # Fiche club : carrière Monde hebdomadaire, 3 journées (293 s en local sous forte charge).
@@ -161,8 +165,9 @@ budget() {
     tests/match-pilotage.cjs) echo 1500s ;;
     # Cris à un joueur et permutation des ailes (idée FM27 n° 34) : carrière Monde + 5 séries de 300 matchs, ~150 s en local.
     tests/match-cris-joueur.cjs) echo 480s ;;
-    # Test de charge natif (#925, 18/11/2026) : 71 s en local, 180 s dépassées sur le runner.
-    tests/v63-2-stress-native.cjs) echo 420s ;;
+    # Dilemmes rugby (#925, 18/11/2026) : la presse rapide en carrière Monde passe de 149 à 172 s en local (commotions, doublons, relâchement
+    # calculés chaque jour) ; 180 s dépassées en CI. Même cause pour le test de charge natif (71 s en local, 180 s dépassées sur le runner).
+    tests/presse-rapide-monde.cjs|tests/v63-2-stress-native.cjs) echo 420s ;;
     # Zones de classement (montées, maintiens, Japon) : 179 s en CI sur main (Tests JavaScript 44770921709, 20/11/2026), 100 s en local ;
     # 180 s dépassées sur la PR #1057 (102 s en local). Au ras du cap par défaut ; budget ≈ 2 fois.
     tests/world-zones-classement.cjs) echo 360s ;;
@@ -183,6 +188,7 @@ budget() {
     # starting-salaries : quatre carrières réelles (commun et mondial, drapeau éteint et allumé), 176 s en local.
     tests/world-roster-stability.cjs) echo 900s ;;
     tests/starting-salaries.cjs) echo 600s ;;
+    tests/native-press-season.cjs|tests/native-press-personalities-worker.cjs) echo 900s ;;
     # Mesurés aussi sur main (indépendants de la branche) : native-press-worker 220-240 s, potential-evolution-worker 166 s en CI / 196-255 s sous charge locale.
     tests/native-press-worker.cjs) echo 420s ;;
     tests/potential-evolution-worker.cjs) echo 360s ;;
@@ -224,6 +230,8 @@ budget() {
     tests/native-club-support-training-forecast.cjs) echo 900s ;;
     # Passé au Monde (lot 00), 364 s en CI sous charge (run 43483, Suites 5/7) ; délai de 420 s dépassé sur deux runs de PR, 900 s, assertions inchangées.
     tests/integration-cloud-complete.cjs) echo 900s ;;
+    # Presse/recrutement06 en carrière Monde, 172 s seul en local et 180 s dépassé en CI (Suites 5/7) ; 420 s, assertions inchangées.
+    tests/native-press-followups06-worker.cjs) echo 420s ;;
     # Programme d'entraînement (séance remplacée, effets) : 51 s en local, 180 s dépassées sur le runner (PR #1200, Suites 7/10) ; intensité automatique : 179,9 s sur 180 au ras du cap. Budget ≈ 2-3 fois, assertions inchangées.
     tests/programme-entrainement.cjs|tests/intensite-auto.cjs) echo 420s ;;
     # Recherche ciblée (carrière Monde, recrutement) : 83 s en local, 180 s dépassées sur le runner (PR #1201, Suites 1/10) ; budget ≈ 5 fois, assertions inchangées.
@@ -246,6 +254,8 @@ budget() {
     # Réactivité du moteur (lot 19) : deux carrières Monde par test (projection d'avant et par sections), 130 à 170 s
     # mesurées ; 180 s dépassées au hasard en CI le 16/11 (#788, #790, #796, #801). Budget ≈ 3 fois, assertions inchangées.
     tests/reactivite-projection-verification.cjs|tests/reactivite-projection-rapide.cjs|tests/reactivite-projection-decisions.cjs) echo 540s ;;
+    # Presse rapide Monde (#928) : carrière Monde + matchs joués au worker, 194 s de mur sur main (Tests JavaScript 44419838338) et 180 s dépassées sur main (44413663397, 44404301884) comme sur la PR #943 ; limite par défaut trop juste, sans lien avec le lot. Budget ≈ 3 fois, assertions inchangées.
+    tests/presse-rapide-monde.cjs) echo 540s ;;
     # Courrier du club (carrière Monde, plusieurs semaines) : 136-140 s sur main (runs 44419838338, 44424700419), 3 à 4 fois sous la limite
     # de 180 s seulement ; sur la PR #943 le même shard tourne ~1,5 fois plus lentement (finitions-critiques 179 s contre 123-129 s,
     # lifecycle-native 210 s contre 141 s), d'où 180 s dépassées. Bonus de fin de match : 150 s sur main. Budget ≈ 3 fois, assertions inchangées.

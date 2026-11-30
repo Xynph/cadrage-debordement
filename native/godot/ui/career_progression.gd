@@ -1,5 +1,8 @@
 extends RefCounted
 
+static func press_required(model: Dictionary) -> bool:
+	return bool(model.get("clubLife", {}).get("press", {}).get("conference", {}).get("required", false))
+
 static func kickoff_allowed(meta: Dictionary) -> bool:
 	var cadence: Dictionary = meta.get("calendarCadence", {})
 	return cadence.is_empty() or (bool(cadence.get("matchReady", false)) and not bool(cadence.get("resultConfirmed", false)))

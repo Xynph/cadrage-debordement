@@ -63,6 +63,7 @@ const GABI_TIPS := [
 	"La composition automatique propose un XV cohérent ; tu gardes la main poste par poste ensuite.",
 	"Une observation ciblée affine la fourchette de niveau d’un joueur avant de lui faire une offre.",
 	"Le centre de formation récompense la patience : suis la progression des jeunes semaine après semaine.",
+	"En conférence de presse, tes réponses pèsent sur le moral du vestiaire et sur la confiance de la direction.",
 	"Le calendrier signale les jours de match : avance jour par jour pour ne rien manquer du courrier.",
 	"Les contrats qui arrivent à échéance apparaissent au Bureau : anticipe les prolongations."
 ]

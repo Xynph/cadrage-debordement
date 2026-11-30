@@ -151,7 +151,7 @@ func update_frame(value: Dictionary) -> void:
 		var espoir := not Espoir.offer(value).is_empty()
 		opening.refresh(value,play)
 		if not is_instance_valid(opening.delegate): return
-		# Déléguer le match : mêmes conditions que le coup d'envoi (jour de match). Feuille à 22 :
+		# Déléguer le match : mêmes conditions que le coup d'envoi (jour de match, presse réglée). Feuille à 22 :
 		# la délégation reste possible, la sous-page demande la confirmation du match à 22.
 		opening.delegate.tooltip_text=play.tooltip_text if play.disabled else "Feuille incomplète : la page te propose d’appeler un espoir du centre ou, quand la règle le permet, de jouer à 22." if espoir else "L’adjoint joue le match à 22 joueurs (%s) : la page te demande de le confirmer." % Present.reduced_bench_vacancy(Present.reduced_bench_number(value)).trim_suffix(".").to_lower() if reduced else "L’adjoint joue le match ; tu peux lui confier aussi la composition."
 		return
@@ -194,7 +194,7 @@ func _side() -> void:
 ## Coup d'envoi (ou « Jouer à 22 ») : feuille incomplète = sous-page « Feuille incomplète » de l'avant-match, plus de fenêtre.
 func _act() -> void:
 	var live:Dictionary=model.live if model.get("live") is Dictionary else {}
-	if live.is_empty() and is_instance_valid(opening) and CareerProgression.kickoff_allowed(model.meta):
+	if live.is_empty() and is_instance_valid(opening) and not CareerProgression.press_required(model) and CareerProgression.kickoff_allowed(model.meta):
 		if Present.reduced_bench_number(model) != 0 or not Espoir.offer(model).is_empty():
 			opening.ouvrir_page("espoir")
 			return

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Réception, colonne de gauche : filtres (catégorie, sujet, état), liste groupée par jour et ligne d'un courrier.
 const C = preload("res://ui/immersive08/components.gd")
+const SeasonLabel = preload("res://ui/season_label.gd")
 const Portraits = preload("res://ui/game_skin.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Reading = preload("res://ui/immersive08/reception_reading.gd")
@@ -147,6 +148,8 @@ static func _list(card: Panel, app: Control, state: Dictionary, messages: Array,
 			var title: String = str(linked[0].get("subject",linked[0].category))
 			var notice: Dictionary = linked[0].get("calendar_notice",{})
 			if not str(notice.get("opponent","")).is_empty(): title += " · " + str(notice.opponent)
+			var context: Dictionary = linked[0].get("press_invitation",{}).get("context",{})
+			if context.has_all(["season","week"]): title += " · %s / sem. %d" % [SeasonLabel.label(context.season),int(context.week)+1]
 			var group_id := "InboxThread_" + str(entry.key).sha256_text().left(12)
 			var key: String = entry.key
 			var toggle := C.button(("▾ " if opened else "▸ ") + "%s · %d courriers" % [title,linked.size()], func():
@@ -159,7 +162,7 @@ static func _list(card: Panel, app: Control, state: Dictionary, messages: Array,
 			toggle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			toggle.name = group_id
 			toggle.set_meta("thread_key", key)
-			toggle.tooltip_text = "Déplier ou réduire les courriers de la même rencontre ou édition"
+			toggle.tooltip_text = "Déplier ou réduire les courriers de la même rencontre, édition ou conférence"
 			toggle.add_theme_stylebox_override("normal", C.box(Color(C.PANEL, 0), Color(C.LINE, .35), 0, 16))
 			rows.add_child(toggle)
 			if not opened: continue
@@ -199,6 +202,7 @@ static func _row(rows: Control, app: Control, state: Dictionary, message: Dictio
 	var height := 110.0 if tagged or repondu else 86.0
 	var row := C.button("", func():
 		state.selected = message.id
+		state.press_opened = message.id if message.has("press_invitation") else ""
 		if state.folder != 1: Canvas._mark_members(state, message, "read", true)
 		Canvas._redraw(app, id), false, app.accent)
 	row.name = id
@@ -279,6 +283,11 @@ static func _blocking_notice(rows: Control, app: Control) -> void:
 	var why := C.wrap("Rendez-vous obligatoire : termine " + app.contextual_director.meeting_label(blocking) + " avant d'avancer et d'ouvrir les invitations du club.",17,C.GOLD)
 	C.fill(why)
 	notice.add_child(why)
+	if blocking.get("kind") == "press" and not blocking.get("completed", false):
+		var go := C.button("OUVRIR LA CONFÉRENCE DE PRESSE", func(): app._open_press_conference(), false, app.accent)
+		go.name = "ContextualOpenPress"
+		go.add_theme_font_size_override("font_size", C.px(17))
+		notice.add_child(go)
 	rows.add_child(notice)
 	rows.move_child(notice, 0)
 

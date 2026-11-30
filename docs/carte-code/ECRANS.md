@@ -41,10 +41,10 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Réception : lettre ouverte (texte à liens, fil de lecture, mesures) | `ui/immersive08/reception_lettre.gd` | `_detail`, `_letter`, `entities` |
 | Réception : coupure de presse et infirmerie | `ui/immersive08/reception_coupure_infirmerie.gd` | `_clipping`, `_infirmary`, `infirmary_rows` |
 | Réception : panneau « Concerné » et pièces jointes | `ui/immersive08/reception_concerne.gd` | `_concerned_row`, `_attachments` |
-| Réception : cartes d'action (réponses, ouvertures) | `ui/immersive08/reception_reponses.gd` | `_actions` |
+| Réception : cartes d'action (réponses, ouvertures, politique de presse) | `ui/immersive08/reception_reponses.gd` | `_actions` |
 | Réception : tuiles de réponse, statuts de lecture | `ui/immersive08/reception_messages.gd`, `reception_reading.gd` | `bande`, `status` |
 | Compte rendu de match (carte) | `ui/immersive08/compte_rendu_carte.gd` | `carte` L28 |
-| Presse (Journal, Historique, Portraits) | `ui/immersive08/press_canvas.gd`, `ui/press_view.gd` | `build` L65 |
+| Presse, conférence | `ui/immersive08/press_canvas.gd`, `conference_presse.gd` | `build` L65 / `construire` L75 |
 
 ## Équipe
 | Écran | Fichier(s) | Entrée |
@@ -159,6 +159,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Après-match | `ui/contextual/apres_match.gd` (fichier public : `_ready`, `update_frame`, `_reconstruire`, `_ajuster`, `_input`) ; chaîne d’héritage, du bas vers le haut : `apres_match_socle.gd` (préchargements, `Trace`, variables, lecture du modèle du direct, formats) ← `_outils.gd` (échelle, textes, fonds, liens, écussons, pastilles V/N/D) ← `_joueurs.gd` (noms liés, mini-fiche adverse) ← `_bandeau.gd` (bandeau vestiaire, score, lignes d’info) ← `_verdict.gd` (« Pourquoi », fil du score, Gabi, « Voir plus ») ← `_classement.gd` (classement, ta place, autres matchs, « Valider le résultat ») | `_ready` L3 |
 | Consignes / banc / équipe en direct | `ui/contextual/match_consignes_fenetre.gd`, `match_banc_fm.gd`, `match_equipe.gd` | `ouvrir_fenetre_consignes` (live_view_fenetres L246) |
 | Chef de scène (pièces, direct) | `ui/contextual/director.gd` | `open_room` L254 |
+| Presse après match | `ui/immersive08/conference_presse.gd` | `main_navigation.gd` `open_postmatch_press` L72 |
 
 ## Hors coque
 | Écran | Fichier(s) | Entrée |

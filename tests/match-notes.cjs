@@ -512,7 +512,7 @@ test('Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde s
 const { context } = require('./monde-harness.cjs');
 const SEMAINES = 8;
 function harnais(notes) {
-  return context(4242, { club: 0, bridge: { dailyCalendar: false, internationalCareer: false, notesEffets: false, ...(notes ? {} : { notes: false }) } });
+  return context(4242, { club: 0, bridge: { dailyCalendar: false, mandatoryPress: false, internationalCareer: false, notesEffets: false, ...(notes ? {} : { notes: false }) } });
 }
 function releveVm(h) {
   return JSON.parse(h.run(`JSON.stringify({ resultats: S.history.map(r => [r.fixtureId ?? null, r.score, r.pair, r.competitionId ?? null]),

@@ -46,13 +46,14 @@ function context(seed=827381,options={}){
   run('CDFranceCareer.ensureAISheet(S.clubs[S.club],{allowAnchor:true})');
  }
  // Avance rapide : finishRound() du moteur (journée complète, match du club compris), puis les
- // observations du worker (rendez-vous, connaissance, profondeur pro, attributs).
+ // observations du worker (presse, rendez-vous, connaissance, profondeur pro, attributs).
  function week(n=1,{validate=true}={}){
   for(let i=0;i<n;i++){
    if(run("S.phase==='ended'"))break;
    avancerSelections();
-   run(`{const knowledgeBefore=nativeKnowledge.before(S),attributes=nativeAttributeStore.before(S,false);
+   run(`{const pressBefore=nativeSystems.domain('press').context(S),knowledgeBefore=nativeKnowledge.before(S),attributes=nativeAttributeStore.before(S,false);
     finishRound();
+    nativeSystems.domain('press').observeInvitation(pressBefore,false);
     nativeKnowledge.observe(S,knowledgeBefore,'finish_round',{},{observedPlayerIds:[]});
     nativeSystems.domain('matchTalks').observe('finish_round');nativeSystems.domain('sceneInvitations').observe('finish_round');${meetings?"nativeSystems.domain('clubMeetings').observe('finish_round',{});":''}
     budgetAvantProfondeur();nativeProfessionalDepth.fill(S);budgetProfondeur();nativeAttributeStore.complete(S,attributes,false);}`);

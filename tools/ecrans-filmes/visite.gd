@@ -65,8 +65,14 @@ const EXTRAS := [
 	{"id": "salle-conseil", "libelle": "Salle du conseil", "type": "salle_conseil"},
 	{"id": "salle-conseil-fenetre", "libelle": "Salle du conseil · petite fenêtre", "type": "salle_conseil", "fenetre": true},
 	{"id": "salle-conseil-match", "libelle": "Salle du conseil · fenêtre d'un match", "type": "salle_conseil", "ballon": true},
-	{"id": "presse-historique", "libelle": "Presse : Historique", "type": "presse_onglet", "onglet": 1},
-	{"id": "presse-portraits", "libelle": "Presse : Portraits", "type": "presse_onglet", "onglet": 2},
+	{"id": "presse-ouverte", "libelle": "Presse : conférence avec questions ouvertes", "type": "presse_ouverte"},
+	{"id": "presse-conference-fm", "libelle": "Presse : conférence de presse (salle, une question à la fois)", "type": "presse_ouverte", "fm": true},
+	{"id": "presse-conference-fm-suite", "libelle": "Presse : conférence après une réponse (réaction en flèches)", "type": "presse_ouverte", "fm": true, "repondre": true},
+	{"id": "presse-conference-fm-compte-rendu", "libelle": "Presse : compte-rendu après la dernière réponse (même photo)", "type": "presse_ouverte", "fm": true, "tout": true},
+	{"id": "presse-conference-fm-joueur", "libelle": "Presse : conférence, petite fenêtre du joueur concerné", "type": "presse_ouverte", "fm": true, "clic": "PressPlayerOpen"},
+	{"id": "presse-conference", "libelle": "Presse : Conférence", "type": "presse_onglet", "onglet": 1},
+	{"id": "presse-historique", "libelle": "Presse : Historique", "type": "presse_onglet", "onglet": 2},
+	{"id": "presse-portraits", "libelle": "Presse : Portraits", "type": "presse_onglet", "onglet": 3},
 	{"id": "v2-recrutement-offre", "libelle": "Recrutement : écran Offre au joueur", "type": "recrutement_etape", "etape": "offre"},
 	{"id": "v2-recrutement-offre-fenetre", "libelle": "Recrutement : petite fenêtre du salaire sur l'offre", "type": "recrutement_etape", "etape": "offre_fenetre", "puis": ["NegoRole_rotation"]},
 	{"id": "negociation-promesses", "libelle": "Négociation avec l'agent : rôle promis à choisir", "type": "recrutement_etape", "etape": "offre"},
@@ -513,6 +519,15 @@ func club_adverse() -> String:
 		if entree is Dictionary and not ident(entree.get("id")).is_empty() and ident(entree.get("id")) != propre: return ident(entree.get("id"))
 	return ""
 
+## La Presse ne s'ouvre que depuis un courrier (main._navigate) : la conférence de la semaine si elle
+## existe, sinon le courrier du club comme origine (ui/club_mail.gd).
+func preparer_presse() -> void:
+	var conference: Dictionary = app.model.get("clubLife", {}).get("press", {}).get("conference", {})
+	if conference.get("available", false) and conference.get("invitationId") is String:
+		app.set_meta("press_mail_origin", conference.invitationId)
+		app.management_ui.press_tab = 1
+	elif not app.has_meta("press_mail_origin"): app.set_meta("press_mail_origin", "courrier-club")
+
 ## Ouvre un écran hors direct. Renvoie {"statut": ok|redirige|indisponible|echec, "route", "note"}.
 func ouvrir(ecran: Dictionary) -> Dictionary:
 	fermer_fenetres()
@@ -526,6 +541,7 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 	match str(ecran.type):
 		"route":
 			var route := str(ecran.route)
+			if route == "Presse": preparer_presse()
 			app._navigate(route)
 			await stabiliser()
 			# CD_FILM_COURRIER_REPONSES=1 : la Réception s'ouvre sur un courrier du club qui attend une réponse (bande « RÉPONSE REQUISE » et ses tuiles).
@@ -722,6 +738,60 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				var vue_m: Control = app.contextual_director.view
 				if vue_m.find_child("BoardMatchWindow", true, false) == null: return {"statut": "echec", "note": "le ballon n'a pas ouvert la fenêtre du match"}
 				if app.contextual_director.kind != "board": return {"statut": "echec", "note": "la réunion s'est fermée"}
+		"presse_ouverte":
+			# Même recette que tests/godot-presse-da.gd : carrière neuve, avance jusqu'à la conférence d'arrivée,
+			# puis page Presse avec l'origine du courrier (questions ouvertes sous les yeux).
+			var recette := GDScript.new()
+			recette.source_code = FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../../tests/helpers/contextual_flow.gd"))
+			if recette.reload() != OK: return {"statut": "indisponible", "note": "recette de conférence illisible"}
+			var muet := func(_ok: bool, _message: String) -> void: pass
+			if not app._command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"}): return {"statut": "echec", "note": "carrière neuve refusée"}
+			while app.waiting: await process_frame
+			app.timer.stop()
+			var ouverte: bool = await recette.reach_press_conference(app, self, muet)
+			if not ouverte: return {"statut": "echec", "note": "aucune conférence ouverte atteinte"}
+			var conference: Dictionary = app.model.clubLife.press.conference
+			# La salle 3D prend la main si l'origine est posée avant la navigation : page d'abord, origine ensuite.
+			app.management_ui.press_tab = 0
+			if app.has_meta("press_mail_origin"): app.remove_meta("press_mail_origin")
+			app._navigate("Presse")
+			await stabiliser()
+			if app.route != "Presse": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
+			var canvas := app.find_child("CarnetPresse", true, false)
+			if canvas == null: return {"statut": "echec", "note": "page Presse absente"}
+			app.set_meta("press_mail_origin", conference.invitationId)
+			canvas._select(1)
+			await stabiliser()
+			if ecran.get("fm", false):
+				# Salle de presse (vue contextuelle) : la conférence s'y tient, une question à la fois.
+				app.contextual_director.sync()
+				await stabiliser()
+				if app.contextual_director.kind != "press": return {"statut": "indisponible", "note": "salle de presse non ouverte (%s)" % app.contextual_director.kind}
+				await stabiliser()
+				if app.find_child("PressQuestionBubble", true, false) == null: return {"statut": "echec", "note": "conférence FM absente"}
+				if ecran.get("repondre", false):
+					var reponses: Array = app.contextual_director.view.find_children("PressAnswer_*", "Button", true, false)
+					if reponses.is_empty(): return {"statut": "echec", "note": "aucune réponse"}
+					(reponses[0] as Button).pressed.emit()
+					await stabiliser()
+				if ecran.get("tout", false):
+					# Toutes les questions répondues (première réponse) : la dernière publie, le compte-rendu s'affiche.
+					for tour in 8:
+						var vue: Control = app.contextual_director.view
+						if vue == null or not vue._available(): break
+						var restantes: Array = vue.find_children("PressAnswer_*", "Button", true, false)
+						if restantes.is_empty(): break
+						(restantes[0] as Button).pressed.emit()
+						while app.waiting: await process_frame
+						await stabiliser()
+					app.contextual_director.sync()
+					await stabiliser()
+					if app.find_child("PressOutcomeHeadline", true, false) == null: return {"statut": "echec", "note": "compte-rendu absent"}
+				if ecran.has("clic"):
+					var cible: Button = app.contextual_director.view.find_child(str(ecran.clic), true, false) as Button
+					if cible == null: return {"statut": "echec", "note": "%s absent" % ecran.clic}
+					cible.pressed.emit()
+					await stabiliser()
 		"strategie_onglet":
 			app.management_ui.immersive08_strategy_tab = int(ecran.onglet)
 			app._navigate("Stratégie")
@@ -739,6 +809,7 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				zone.gui_input.emit(clic)
 				await stabiliser()
 		"presse_onglet":
+			preparer_presse()
 			app.management_ui.press_tab = int(ecran.onglet)
 			app._navigate("Presse")
 			await stabiliser()

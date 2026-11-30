@@ -1,5 +1,5 @@
 extends RefCounted
-## Réception, cartes d'action du courrier : réponses du club, ouvertures d'écrans liés et choix de calendrier.
+## Réception, cartes d'action du courrier : réponses du club, ouvertures d'écrans liés (dont la salle de presse, depuis sa convocation) et choix de calendrier.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const U = preload("res://ui/management_state.gd")
@@ -11,7 +11,19 @@ static func _action_rect(index: int, top: int) -> Rect2:
 	return Rect2(Canvas.PAD + index * (width + 18), top, width, Canvas._h(46))
 
 static func _actions(card: Panel, app: Control, state: Dictionary, message: Dictionary, top: int) -> void:
-	if message.has("scene_invitation"):
+	if message.has("press_invitation"):
+		var invitation: Dictionary = message.press_invitation
+		if state.get("press_opened") == invitation.id:
+			var press: Dictionary = app.model.get("clubLife", {}).get("press", {})
+			var conference: Dictionary = press.get("conference", {})
+			var outcome: Variant = press.get("lastOutcome")
+			var receipt: bool = invitation.status == "published" and outcome is Dictionary and outcome.get("invitationId") == invitation.id
+			if invitation.status == "pending" or receipt:
+				var caption := "Consulter le compte rendu" if receipt else "Ouvrir la conférence"
+				var action := D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, app._open_press_invitation.bind(invitation.id)),true,"arrow",false,app.accent,"InboxOpenPressInvitation")
+				action.disabled = app.waiting or (not receipt and (not conference.get("available", false) or conference.get("invitationId") != invitation.id))
+				if action.disabled: action.tooltip_text = str(conference.get("reason", ""))
+	elif message.has("scene_invitation"):
 		var scene: Dictionary = message.scene_invitation
 		var open := D.button(card,_action_rect(0,top),Canvas.scene_invitation_caption(scene),func():
 			if is_instance_valid(app.contextual_director): app.contextual_director.open_invitation(str(scene.id)),true,"arrow",false,app.accent,"InboxOpenSceneInvitation")

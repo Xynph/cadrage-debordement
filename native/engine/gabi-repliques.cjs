@@ -58,12 +58,17 @@ function candidats(model) {
   const squad = liste(model.squad), parId = new Map(squad.map(p => [p.id, p]));
   const proche = jours !== null && jours <= JOURS_ALERTE;
 
-  // 1. Courrier important : changement de date en attente.
+  // 1. Courrier important : changement de date en attente, conférence de presse en attente.
   const courrier = liste(model.calendarMail).filter(m => m?.status === 'pending');
   if (courrier.length) {
     const m = courrier[courrier.length - 1];
     sorties.push({ cle: 'courrier:' + m.id, genre: 'courrier', priorite: 100, route: 'Réception', libelle: 'Ouvrir le courrier',
       texte: `Un courrier t’attend : la date de ${m.opponent ? 'ton match contre ' + m.opponent : 'ton prochain match'} a changé. Dis-moi si on recale la préparation.` });
+  }
+  const invitations = liste(model.clubLife?.press?.invitations).filter(i => i?.status === 'pending');
+  if (invitations.length) {
+    sorties.push({ cle: 'presse:' + invitations[0].id, genre: 'courrier', priorite: 70, route: 'Réception', libelle: 'Ouvrir le courrier',
+      texte: `La presse t’attend : ${invitations.length > 1 ? invitations.length + ' invitations' : 'une invitation'} en attente dans ton courrier.` });
   }
 
   // 2. Feuille de match incomplète à l'approche du match.

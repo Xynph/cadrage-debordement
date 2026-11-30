@@ -2,11 +2,9 @@
 
 Décision de Léo (11 novembre 2026) : le blocage de la gestion des packs par un rendez-vous obligatoire n'était pas voulu.
 
-> Retiré le 29/11/2026 : la conférence de presse n'existe plus (décision du créateur) ; ce document reste pour mémoire. Les rendez-vous restants sont la direction et le point médical, et la garde `guard()` s'applique à eux comme décrit ici.
-
 ## Constat
 
-- Une conférence de presse est en attente dès la création d'une carrière (retiré le 29/11/2026). Tant qu'un rendez-vous est en attente, `guard()` de `native/engine/club-meetings.cjs` refuse toute commande d'écriture, sauf les lectures (`snapshot`, `export`, `save`, `import`, `shutdown`…), la décision attendue et `new_career`.
+- Une conférence de presse est en attente dès la création d'une carrière. Tant qu'un rendez-vous est en attente, `guard()` de `native/engine/club-meetings.cjs` refuse toute commande d'écriture, sauf les lectures (`snapshot`, `export`, `save`, `import`, `shutdown`…), la décision attendue et `new_career`.
 - Dans la pratique, seule `pack_select` avec `scope: "career"` était concernée. `pack_inspect`, `pack_install` et `pack_select` avec `scope: "creation"` sont traitées par le worker avant la garde et passaient déjà. Il n'existe aucune commande de suppression de pack.
 - Scénario gênant : reprise d'une carrière dont le pack d'identités est absent. L'avertissement invite à gérer les packs, mais le retour au pack de base était refusé jusqu'à la fin de la conférence.
 

@@ -1,7 +1,5 @@
 # V60 — Presse, personnalités et relations personnelles
 
-> Retiré le 29/11/2026 : la conférence de presse (questions, cinq réponses, relations avec les journalistes créées par la conférence, brouillon) n'existe plus (décision du créateur). Ce document est conservé comme historique. L'écran Presse ne garde que Journal, Historique et Portraits en lecture ; les interviews arrivent par le courrier de la Réception.
-
 Le catalogue est conservé : **30 identités**, dont 10 journalistes référencés avec URL publique et 20 personnages fictifs, réparties entre quatre groupes de médias réels et six fictifs. Les cinq styles (technique, analyse, entretien, enquête, éditorial) décrivent des **personnalités de jeu**, jamais une biographie ou une citation réelle.
 
 La conférence interactive prépare deux à quatre questions parmi 500 IDs stables, 25 thèmes et 1 500 formulations. Chaque question propose maintenant cinq réponses : **Affirmé, Honnête, Agressif, Prudent, Humour**. Les IDs `r0` à `r3` sont préservés ; `r4` porte le ton ASCII `humour`. Les 500 reparties humoristiques sont adaptées au thème et au sujet, sans insulte ni citation empruntée. Les sujets médicaux et de crise gardent une réponse respectueuse. Les anciens libellés archivés ne sont jamais régénérés depuis la banque actuelle.

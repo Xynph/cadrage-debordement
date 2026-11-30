@@ -10,7 +10,7 @@ Décisions de Léo du 19/11/2026 intégrées : densité « Football Manager » (
 > **Plateforme** : PC Windows, souris + clavier, 1280×720 à 2560×1440
 > **Palier d'accessibilité** : Standard
 > **Entrées liées** : `player-journey.md` (écran 05), `interaction-patterns.md` (E2, E4, E5, F8, N5), `accessibility-requirements.md` (T1, C1, D1, K1, K2, M6, G3)
-> **Écrans liés** : `04-bureau.md`, `06-presse.md` (lecture seule), écrans cibles des courriers
+> **Écrans liés** : `04-bureau.md`, `06-presse.md` (bascule conférences), écrans cibles des courriers
 > **Sans style visuel** : couleurs et polices relèvent du directeur artistique.
 
 ## 1. But
@@ -23,7 +23,7 @@ Décisions de Léo du 19/11/2026 intégrées : densité « Football Manager » (
 
 1. **Principal** : le courrier **à traiter en priorité** ouvert dans le volet de lecture, avec ce qu'on attend (échéance, action).
 2. **Secondaires (3)** : la liste groupée par jour ; les filtres (Tous / Non lus / À faire) ; les actions du courrier (Favori, Lu, Archiver).
-3. **Le reste** : filtre Sujet, dossier du courrier (expéditeur, service, reçu). (Retiré le 29/11/2026 : bascule vers conférences.)
+3. **Le reste** : filtre Sujet, dossier du courrier (expéditeur, service, reçu), bascule vers conférences.
 
 ## 3. Navigation
 
@@ -31,9 +31,8 @@ Décisions de Léo du 19/11/2026 intégrées : densité « Football Manager » (
 Rail > RÉCEPTION (1)  <-- cet écran  (ouvert aussi par Espace « prochain non lu »)
   ├── Courrier > action « Ouvrir les sélections / la composition / ... »  --> écran cible
   ├── Courrier du club > carte de réponse  --> commande (réponse envoyée)
-  └── Courrier de presse (article, rumeur, critique, une de derby) > carte de réponse  --> commande
+  └── Courrier de presse > « Ouvrir la conférence » --> Presse
 ```
-> Décision du créateur 29/11/2026 : plus de conférence. Les interviews arrivent seulement comme courriers de presse ; plus d'invitation presse ni de bouton « Ouvrir la conférence ».
 
 Entrées : rail, touche 1, Bureau « Courrier », Espace sur un écran racine, lien d'un message.
 Sorties : Échap ferme d'abord la fenêtre ou la fiche ouverte ; sans rien d'ouvert, il fait ce que fait Échap sur tout écran racine (menu pause, annoncé au pied « Échap Menu » : règle unique décidée par Léo le 19/11/2026, alignée sur 04 ; le bouton « Menu » de la coque l'ouvre aussi). Jamais de menu pause juste après la fermeture d'un courrier ou d'une fiche.
@@ -149,7 +148,7 @@ Déviation aux motifs : E4 (les flèches marquent lu après 1 s) ; E5 (deux temp
 | 40 courriers non lus au départ d'une carrière : pourquoi autant ? Regrouper ou archiver d'office les infos ? | game-designer | à trancher |
 | « Tout marquer comme lu » : acceptable ou on rate des décisions ? | Léo | à trancher |
 | Les raccourcis lettre (F, L, A) entrent-ils en conflit avec la recherche (K5) ? | ui-programmer | à vérifier |
-| Retiré le 29/11/2026 : bascule vers les conférences (l'invitation de presse ouvrait l'onglet Conférence de Presse avec « REVENIR AU COURRIER ») ; plus de conférence | ux-designer | sans objet |
+| Bascule vers les conférences : relevée dans le code (`press_view.gd`) : l'invitation de presse ouvre l'onglet Conférence de Presse avec un bouton « REVENIR AU COURRIER » ; à reprendre dans l'action principale du courrier de presse | ux-designer | résolu (reprise dans §3 : « Ouvrir la conférence ») |
 | Échap sur écran racine (Réception comprise) : menu pause ou rien ? | Léo | **Résolue le 19/11/2026** : menu pause, plus bouton « Menu » dans la coque |
 | Réponses en deux temps, marquage lu après 1 s, filtre jamais remis à « Tous » en silence : changements de comportement proposés | Léo | à valider |
 
@@ -164,7 +163,7 @@ Déviation aux motifs : E4 (les flèches marquent lu après 1 s) ; E5 (deux temp
 | Annuler (avant l'envoi) | aucun événement : l'état de choix est local à l'interface |
 | Tout marquer comme lu | commande groupée, après confirmation (libellé et nombre) |
 | Filtres, tri, Sujet, repli de fil | état d'interface : aucun événement moteur |
-| Ouvrir l'écran cible, Courrier suivant non lu | navigation : aucun événement moteur |
+| Ouvrir l'écran cible, Ouvrir la conférence, Courrier suivant non lu | navigation : aucun événement moteur |
 
 ### Transitions et animations
 - Changement de courrier : volet de lecture remplacé sans animation (instantané).
@@ -191,7 +190,7 @@ Déviation aux motifs : E4 (les flèches marquent lu après 1 s) ; E5 (deux temp
 ### Critères supplémentaires
 - [ ] L'écran est affiché et la liste de 40 courriers utilisable ≤ 500 ms après navigation.
 - [ ] Rendu vérifié à 1280×720, 1920×1080, 2560×1440 et 21:9, y compris à 130 % de taille de texte.
-- [ ] Un courrier de presse propose ses réponses dans le volet de lecture (plus de « Ouvrir la conférence » depuis le 29/11/2026).
+- [ ] Un courrier de presse propose « Ouvrir la conférence » ; depuis Presse, « Revenir au courrier » rend la même sélection.
 
 ## 13. Direction artistique (choix de Léo, 19/11/2026)
 

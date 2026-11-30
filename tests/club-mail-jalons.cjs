@@ -20,7 +20,7 @@ test('Données : type jalon_carriere complet', () => {
 
 test('Carrière Monde : cap de matchs en carrière franchi → un courrier, une seule fois', { timeout: 600000 }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-jalons-'));
-  const jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, journal: true, savePolicy: 'semaine' });
+  const jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false, journal: true, savePolicy: 'semaine' });
   try {
     jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
     const vm = jeu.bridge.vm;

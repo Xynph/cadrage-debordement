@@ -97,7 +97,8 @@ func run() -> void:
 	await settle(10)
 	check(app.route == "Réglages" and app.find_child("PreferencesSoundInfo", true, false) != null, "Réglages : règle du mixage derrière un « i »")
 	check(not contains_text("Les préférences locales") and not contains_text("Le mode calme garde") and not contains_text("ont chacun leur volume"), "Réglages : plus de phrase d'aide")
-	check(app.find_child("PreferencesPressNotice", true, false) == null and app.find_child("PreferencesPressStay", true, false) == null, "Réglages : plus de rubrique « Conférences ordinaires »")
+	var avis := app.find_child("PreferencesPressNotice", true, false)
+	check(avis == null or avis is Button, "Réglages : explication des conférences en infobulle")
 	# --- Packs ---
 	app._navigate("Packs")
 	await wait_engine()

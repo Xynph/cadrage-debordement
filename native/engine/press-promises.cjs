@@ -242,8 +242,6 @@ function factory(){
   if(typeof managerMobilityProfile==='function'){const previous=managerMobilityProfile;managerMobilityProfile=function(){const base=previous.apply(this,arguments);return Number.isFinite(base)?clamp(base+reputationShift(typeof S==='undefined'?null:S),0,100):base;};}
   return true;
  }
- // Mode « solde seulement » (29/11/2026) : plus de conférence, donc plus aucune promesse créée. offer, assertChoice et
- // announce ne sont plus exposés ; les promesses déjà annoncées restent suivies (observeWeek) et soldées (settleSeason, settleDraw).
- return {project,validate,execute(){throw Error('Commande de promesse inconnue.');},installHooks,settleSeason,settleDraw,observeWeek,progress,reputationShift};
+ return {project,validate,execute(){throw Error('Commande de promesse inconnue.');},installHooks,offer,assertChoice,announce,settleSeason,settleDraw,observeWeek,progress,reputationShift};
 }
 module.exports={files,commands,factory};

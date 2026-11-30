@@ -15,8 +15,8 @@ const {skipMatchTalk}=require('./helpers/scene-match-talks.cjs');
 const {settleClubMeetings}=require('./helpers/club-meetings.cjs');
 assert.ok(fs.existsSync(path.resolve(__dirname,'../native/godot/engine_bridge.gd')),'Le pont Godot asynchrone doit exister');
 const MONDE={mode:'world-champ',club:102};
-// Cadence hebdomadaire (comme tests/helpers/carriere-monde.cjs, `hebdomadaire`) : un match par semaine.
-const HEBDO={dailyCalendar:false,internationalCareer:false};
+// Cadence hebdomadaire (comme tests/helpers/carriere-monde.cjs, `hebdomadaire`) : un match par semaine, sans presse obligatoire.
+const HEBDO={dailyCalendar:false,mandatoryPress:false,internationalCareer:false};
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'cd-godot-test-'));
 let count=0,liveExportFile=null;const bridges=[];
 function bridge(name,extra={}){const b=createBridge({dataDir:path.join(root,name),seed:827381,now:1794315600000,...HEBDO,...extra});bridges.push(b);return b;}
@@ -49,7 +49,7 @@ try{
   assert.equal(call(b,'train').ok,false,'Le worker garde le rendez-vous obligatoire avant progression');
   assert.equal(good(b,'export').meta.exportText,before,'Le garde conserve la carrière');
   const afterMeetings=both(x=>settle(x));
-  same('Mêmes décisions des rendez-vous initiaux');
+  same('Mêmes vraies réponses de presse et décisions des rendez-vous initiaux');
   assert.ok(afterMeetings.clubLife.clubMeetings.receipts.length>=1,'Les décisions initiales sont réellement enregistrées');
   both(x=>toMatch(x));same('Semaines de préparation identiques');
   both(x=>good(x,'train',{mode:'normal'}));assert.equal(good(b,'train').meta.trained,true);good(twin,'train');
@@ -240,7 +240,7 @@ func _process(_delta):
  try{assert.equal(code,0,output+'\n'+errors);assert.ok(output.includes('GODOT_TRANSPORT_PASS '+mode));assert.doesNotMatch(errors,/SCRIPT ERROR|Parse Error|ERROR:/);console.log(output.trim());}finally{fs.rmSync(temp,{recursive:true,force:true});}
 }
 
-// Vrai pont Godot (worker lancé comme par le jeu : calendrier journalier) : carrière Monde,
+// Vrai pont Godot (worker lancé comme par le jeu : calendrier journalier, presse obligatoire) : carrière Monde,
 // export de ~20 Mo réimporté par le pont, refus d'un import trop volumineux, rendez-vous réels, puis import
 // d'un export en direct réel (LIVE_EXPORT, produit plus haut) et scène de match.
 async function godotTest(liveExport){
@@ -259,6 +259,17 @@ func _settle_club_meetings(model: Dictionary) -> bool:
  if not meeting is Dictionary: return false
  if meeting.completed:
   bridge.send("club_meeting_continue",{"meetingId":meeting.id})
+ elif meeting.kind == "press":
+  var press: Dictionary = model.clubLife.press
+  var answers: Array = []
+  for question: Dictionary in press.conference.questions:
+   if question.answers.is_empty():
+    _failed("Question réelle sans réponse autorisée")
+    return true
+   answers.append({"questionId":question.id,"answerId":question.answers[0].id})
+  var payload := {"context":press.context,"answers":answers}
+  if press.conference.get("invitationId") is String: payload.invitationId = press.conference.invitationId
+  bridge.send("press_conference",payload)
  elif meeting.ackAllowed:
   bridge.send("club_meeting_ack",{"meetingId":meeting.id})
  else:

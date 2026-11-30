@@ -60,6 +60,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	SquadViews.U.sync(m, m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"])
 	if m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"]:
 		if is_instance_valid(m.navigation_controller): m.navigation_controller.reset()
+		for key in ["press_draft_context", "press_draft_choices", "press_mail_origin"]:
+			if m.has_meta(key): m.remove_meta(key)
 	if m.model.get("meta", {}).get("catalogue") is Array:
 		m.catalogue = m.model.meta.catalogue.duplicate(true)
 	m.waiting = false
@@ -77,6 +79,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		m.pending_route = ""
 		if m._has_career() and (received_command in ["new_career", "next_season", "finish_round", "restore_checkpoint"] or not reception_id.is_empty()):
 			m._reset_reception(reception_id)
+			if m.has_meta("press_mail_origin"): m.remove_meta("press_mail_origin")
 			m.route = "Réception"
 		# Arrêt « À noter » de « Continuer » (façon FM) : tous les éléments du jour sont en Réception, le plus récent en tête.
 		elif received_command == CareerProgression.CONTINUE_COMMAND and m._stop_kind(m.model) == "a_noter":

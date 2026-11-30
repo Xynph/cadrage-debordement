@@ -234,7 +234,7 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 	# répondu, bande de la réponse donnée (par toi ou par Gabi).
 	var bande := Messages.hauteur_bande(app, message)
 	if bande > 0.0: hint_base = height - bande + 8.0
-	var focused := message.has("calendar_notice") or message.has("club_mail") or message.has("scene_invitation") or message.has("international_event")
+	var focused := message.has("press_invitation") or message.has("calendar_notice") or message.has("club_mail") or message.has("scene_invitation") or message.has("international_event")
 	var body_top := 106.0
 	var concerned := Concerne._concerned_layout(app, message, reading_width)
 	var footer := Canvas._h(46) + (float(concerned.height) + 14.0 if not concerned.is_empty() else 0.0)

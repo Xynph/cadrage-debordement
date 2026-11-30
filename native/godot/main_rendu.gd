@@ -370,7 +370,9 @@ static func update_live_bar(m: Control) -> void:
 		primary_button.text = "Continuer" if primary_button.name == "ImmersiveContinue" else action
 		primary_button.disabled = false
 		if live.is_empty():
-			if not Immersive.Selections.current_fixture(m.model).is_empty():
+			if m._press_required():
+				if primary_button.name == "ImmersiveContinue": primary_button.text = "Conférence de presse"
+			elif not Immersive.Selections.current_fixture(m.model).is_empty():
 				if primary_button.name == "ImmersiveContinue": primary_button.text = "Courrier match"
 			elif not m.model.meta.get("canAdvanceSeason", false):
 				var daily: Dictionary = m._daily_progression()

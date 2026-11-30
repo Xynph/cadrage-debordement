@@ -221,6 +221,12 @@ func run() -> void:
 	# Le mode hebdomadaire fictif permet un vrai coup d'envoi sans avancer le calendrier commun.
 	app._command("new_career",{"mode":"fiction","club":0});await worker()
 	if not await Rooms.settle_club_meetings(app,self,check):await app._close(1);return
+	var press:Dictionary=app.model.get("clubLife",{}).get("press",{})
+	var conference:Dictionary=press.get("conference",{})
+	if conference.get("available",false):
+		var answers:Array=[]
+		for question:Dictionary in conference.get("questions",[]):answers.append({"questionId":question.id,"answerId":question.answers[0].id})
+		app._command("press_conference",{"context":press.get("context"),"invitationId":conference.get("invitationId"),"answers":answers});await worker()
 	app._command("begin_match");await worker()
 	if not await Rooms.continue_match_phase(app,self,check,"pre"):await app._close(1);return
 	app._navigate("Composition");await settle()

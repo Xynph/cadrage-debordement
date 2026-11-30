@@ -283,16 +283,17 @@ func update_frame(value:Dictionary) -> void:
 		score.text="— / —"
 		clock.text="AVANT-MATCH"
 		play.text="Jouer à 22" if vacant != 0 and Espoir.offer(value).is_empty() else "COUP D'ENVOI"
+		var press_due := CareerProgression.press_required(value)
 		var kickoff_today := CareerProgression.kickoff_allowed(value.meta)
-		play.disabled=next.is_empty() or not kickoff_today
-		play.tooltip_text = "Le coup d’envoi s’ouvre le jour de la rencontre." if not kickoff_today else ""
+		play.disabled=next.is_empty() or press_due or not kickoff_today
+		play.tooltip_text = "Ouvre l’invitation dans la Réception." if press_due else "Le coup d’envoi s’ouvre le jour de la rencontre." if not kickoff_today else ""
 		var season_done:bool=value.meta.get("canAdvanceSeason",false) or (value.meta.get("mode") not in ["france30","common"] and value.meta.get("phase")=="ended")
 		finish.disabled=not next.is_empty() or season_done
 		if next.is_empty():
 			clock.text="SAISON TERMINÉE" if season_done else "SANS RENCONTRE"
 		finish.text=app.primary_text()
 		var daily := CareerProgression.daily(value.meta, value.get("next"), "Match")
-		if not season_done and daily.has("command"): finish.disabled = false
+		if press_due or (not season_done and daily.has("command")): finish.disabled = false
 		elif daily.has("disabled"): finish.disabled = true
 		if value.meta.get("calendarCadence", {}).get("resultConfirmed", false): clock.text="RÉSULTAT VALIDÉ"
 	else:
@@ -542,7 +543,7 @@ func _bench(live:Dictionary) -> void:
 func _act() -> void:
 	var live:Dictionary=model.live if model.get("live") is Dictionary else {}
 	if live.is_empty():
-		if not CareerProgression.kickoff_allowed(model.meta): return
+		if CareerProgression.press_required(model) or not CareerProgression.kickoff_allowed(model.meta): return
 		# Feuille incomplète : « Appeler un espoir » (défaut) ou « Jouer à 22 », au choix, avant le coup d'envoi.
 		# Jamais de fenêtre (décision de Léo, 19/11/2026) : un espoir à appeler se choisit dans la sous-page de la Composition ;
 		# sans espoir disponible, le match à 22 (seul choix restant) se lance directement.

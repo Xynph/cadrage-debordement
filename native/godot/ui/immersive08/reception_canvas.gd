@@ -6,10 +6,12 @@ const Copy = preload("res://ui/management_copy.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const RoomIdentityCouleurs = preload("res://ui/contextual/rooms/room_identity.gd")
 const C = preload("res://ui/immersive08/components.gd")
+const SeasonLabel = preload("res://ui/season_label.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const U = preload("res://ui/management_state.gd")
+const Press = preload("res://ui/press_view.gd")
 const Reading = preload("res://ui/immersive08/reception_reading.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
@@ -83,6 +85,8 @@ static func international_mail(model: Dictionary) -> Array[Dictionary]:
 static func _priority_ids(model: Dictionary) -> Array[String]:
 	var ids: Array[String] = []
 	if model.get("international", {}).get("role") != "nation":
+		for invitation: Dictionary in model.get("clubLife", {}).get("press", {}).get("invitations", []):
+			if invitation.status == "pending": ids.append(invitation.id)
 		for notice: Dictionary in model.get("calendarMail", []):
 			if notice.status == "pending": ids.append(notice.id)
 	for event: Dictionary in international_mail(model): ids.append("international:" + event.id)
@@ -146,6 +150,26 @@ static func _messages(app: Control) -> Array[Dictionary]:
 				"text":reason if not reason.is_empty() else "Le club t'invite à un moment de rencontre.",
 				"category":"Club", "route":"Bureau", "position":200000 + index, "scene_invitation":scene
 			})
+	var press: Dictionary = app.model.get("clubLife", {}).get("press", {})
+	var invitations: Array = [] if national else press.get("invitations", [])
+	for index in range(invitations.size() - 1, -1, -1):
+		var invitation: Dictionary = invitations[index]
+		var context: Dictionary = invitation.context
+		var subject: String = {
+			"arrival":"Présentation à la presse", "knockout":"Conférence de phase finale",
+			"season_review":"Conférence de bilan", "weekly":"Conférence de la semaine",
+			"prematch":"Conférence d’avant-match", "postmatch":"Conférence d’après-match",
+			"recrue":"Conférence : la recrue", "rumeur":"Conférence : rumeur de départ"
+		}.get(invitation.kind, "Invitation de presse")
+		var detail := "%s · Saison %s · Semaine %d." % [Press._club(app, context.club), SeasonLabel.label(context.season), int(context.week) + 1]
+		match invitation.status:
+			"pending": detail += "\n\nLes journalistes t’attendent. Publie tes réponses pour poursuivre."
+			"published": detail += "\n\nTes réponses ont été publiées."
+			"expired": detail += "\n\nCe rendez-vous est passé."
+		messages.push_front({
+			"id":invitation.id, "subject":subject, "text":detail, "category":"Compétitions",
+			"route":"Presse", "position":messages.size() + 1, "press_invitation":invitation
+		})
 	var events := international_mail(app.model)
 	for index in range(events.size() - 1, -1, -1):
 		var event := events[index]
@@ -255,15 +279,17 @@ static func _section(app: Control, message: Dictionary, pinned: bool) -> String:
 	if today.length() >= 10 and day == _shift(today, -1): return "HIER"
 	return _short_date(day, today).to_upper()
 
-## Ordre d'affichage de la boîte (et du raccourci Espace) : urgences épinglées, puis le reste
+## Ordre d'affichage de la boîte (et du raccourci Espace) : rendez-vous de presse et urgences épinglés, puis le reste
 ## groupé par jour (plus récent d'abord, ou plus ancien avec le tri inverse), ordre d'arrivée conservé dans un jour,
 ## messages sans date à la fin. `pinned` : nombre de messages épinglés en tête.
 static func _display_order(app: Control, visible: Array, state: Dictionary) -> Dictionary:
 	var marks: Dictionary = state.marks
 	var priority := _priority_ids(app.model)
-	var pinned: Array = visible.filter(func(message: Dictionary):
-		return (message.id in priority
+	var mandatory := visible.filter(func(message: Dictionary): return message.has("press_invitation") and message.id in priority)
+	var urgent := visible.filter(func(message: Dictionary):
+		return (message.id in priority and not message.has("press_invitation")
 			and (not message.has("international_event") or not marks.get(message.id, {}).get("read", false))))
+	var pinned: Array = mandatory + urgent
 	var buckets := {}
 	var undated: Array = []
 	for message: Dictionary in visible:
@@ -347,6 +373,7 @@ static func open_next_unread(app: Control, skip_id: String = "") -> bool:
 	state.category = "Tous"
 	state.activity_filter = "all"
 	state.selected = message.id
+	state.press_opened = message.id if message.has("press_invitation") else ""
 	state.expanded_threads[Reading.thread_key(message)] = true
 	state.scroll = 0
 	_mark_members(state, message, "read", true)
@@ -355,14 +382,14 @@ static func open_next_unread(app: Control, skip_id: String = "") -> bool:
 	return true
 
 ## Courriers d'information non lus parmi `messages` : jamais une décision (« À faire », « En attente »),
-## ni une priorité (avis de calendrier en attente, courrier de sélection).
+## ni une priorité (invitation de presse ou avis de calendrier en attente, courrier de sélection).
 static func markable_read(app: Control, messages: Array) -> Array[Dictionary]:
 	var marks: Dictionary = _state(app).marks
 	var priority := _priority_ids(app.model)
 	var result: Array[Dictionary] = []
 	for message: Dictionary in messages:
 		if marks.get(message.id, {}).get("read", false) or message.id in priority: continue
-		if message.get("calendar_notice", {}).get("status") == "pending": continue
+		if message.get("press_invitation", {}).get("status") == "pending" or message.get("calendar_notice", {}).get("status") == "pending": continue
 		if Reading.status(message, app.model).key == "info": result.append(message)
 	return result
 
@@ -458,7 +485,8 @@ static func build(app: Control) -> Control:
 		visible.append_array(entry.messages)
 		if entry.collapsed and state.selected in entry.messages[0].members: state.selected = entry.messages[0].id
 	if not visible.any(func(message: Dictionary): return message.id == state.selected):
-		state.selected = "" if visible.is_empty() else visible[0].id
+		var ordinary := visible.filter(func(message: Dictionary): return not message.has("press_invitation"))
+		state.selected = "" if ordinary.is_empty() else ordinary[0].id
 	var current: Dictionary = {}
 	for message: Dictionary in visible:
 		if message.id == state.selected: current=message; break
@@ -517,6 +545,8 @@ static func _deadline(app: Control, message: Dictionary, long: bool = false) -> 
 	if notice.get("status") == "pending" and str(notice.get("toDate", "")).length() >= 10:
 		return ("Décide avant la rencontre du %s." if long else "avant le %s") % _short_date(str(notice.toDate), today, long)
 	var reading := Reading.status(message, app.model)
+	if reading.key == "todo" and message.has("press_invitation") and reading.urgent:
+		return "Rendez-vous obligatoire : à tenir avant de continuer." if long else "avant de continuer"
 	if reading.key == "todo" and message.has("international_event") and reading.urgent:
 		return "Jour de match : la rencontre de ta sélection attend ta décision." if long else "jour de match"
 	return ""
@@ -579,13 +609,13 @@ static func _restore_reading(page: Control, state: Dictionary) -> void:
 			if scroll != null: scroll.set_deferred("scroll_vertical", int(state.scroll))
 			return
 
-## Rendez-vous obligatoire du club en cours (médical, direction), vide sinon.
+## Rendez-vous obligatoire du club en cours (conférence de presse d'arrivée…), vide sinon.
 static func _blocking(app: Control) -> Dictionary:
 	return app.contextual_director.blocking_meeting() if is_instance_valid(app.contextual_director) else {}
 
 ## Service expéditeur (clé de SERVICE_ICONS) : presse, sélections, calendrier, invitation ou catégorie du courrier.
 static func _service(message: Dictionary) -> String:
-	if str(message.get("club_mail", {}).get("categorie", "")) == "presse": return "Presse"
+	if message.has("press_invitation") or str(message.get("club_mail", {}).get("categorie", "")) == "presse": return "Presse"
 	if message.has("international_event"): return "Sélections"
 	if message.has("calendar_notice"): return "Calendrier"
 	if message.has("scene_invitation"): return "Invitation"
@@ -616,6 +646,7 @@ static func _inbox_page(noeud: Node) -> Control:
 static func _sender(app: Control, message: Dictionary) -> String:
 	if message.has("club_mail"): return str(message.club_mail.get("expediteur", SENDERS.Club))
 	if message.has("scene_invitation"): return SENDERS.Club
+	if message.has("press_invitation"): return "Service de presse"
 	if message.has("international_event"): return "Sélections" if not app.Immersive.Selections.nation_only(app.model) else "Fédération"
 	if message.has("calendar_notice"): return "Calendrier des compétitions"
 	return SENDERS.get(message.get("category","Club"), SENDERS.Club)
@@ -624,11 +655,15 @@ static func _sender(app: Control, message: Dictionary) -> String:
 static func _date(message: Dictionary) -> String:
 	if message.has("club_mail"): return P.fixture_date({"date":message.club_mail.get("date")})
 	if message.has("international_event"): return P.fixture_date({"date":message.international_event.get("date")})
+	var context: Dictionary = message.get("press_invitation",{}).get("context",{})
+	if context.has_all(["season","week"]): return "Sem. %d" % (int(context.week)+1)
 	return ""
 
 static func _row_id(message: Dictionary) -> String:
 	if message.has("club_mail"): return "InboxClubMail_" + str(message.id).replace("-", "_")
 	if message.has("scene_invitation"): return "InboxSceneInvitation_" + str(message.scene_invitation.id).replace("-", "_").replace(":", "_")
+	if message.get("press_invitation", {}).get("status") == "pending": return "InboxPressInvitation"
+	if message.has("press_invitation"): return "InboxPressMessage_" + str(message.position)
 	return "InboxMessage_" + str(message.position)
 
 ## Joueurs et clubs cités dans un texte, prêts à devenir des liens : [{start, end, kind, id}], sans chevauchement,

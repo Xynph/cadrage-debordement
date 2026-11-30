@@ -17,7 +17,6 @@ Tirées de ses consignes dans les conversations, de novembre 2026. Elles priment
 - **Images : uniquement l'état après** (18/11). Plus jamais d'avant/après ni de côte à côte, sauf comparatif d'options à choisir.
 - **Conversations qui obéissent à la direction** (27/11) : le créateur ne veut pas servir de relais entre conversations. Pendant son absence, le directeur du développement tranche à sa place ; si une conversation de chantier refuse encore de modifier un test sans l'accord tapé du créateur, ne pas contourner : le noter dans [decisions-a-valider.md](decisions-a-valider.md).
 - **Ménage disque automatique** (26/11) : le disque local est tombé à zéro en plein travail. Chaque conversation supprime ses films dès le GO (garder rapports et une dizaine d'images) et son worktree dès la fusion de la PR. Ne jamais toucher aux PR ouvertes ni au travail sans PR.
-- **Pas d'écran conférence** (29/11) : plus de conférence de presse, les interviews arrivent dans le courrier. L'écran Presse garde Journal, Historique et Portraits (lecture).
 - **Jamais de `git stash`** (20/11) : la pile est commune à tous les worktrees. Un worktree par chantier, commits locaux à la place.
 - **Fusion auto en squash** à chaque PR prête (16/11), sans demander. Exception : changement visuel (voir validation).
 - **Rappels fréquents plutôt qu'un seul gros rappel** (19/11) : suivre une PR par de petits rappels courts (environ toutes les 15 à 20 minutes), chacun autonome et idempotent.

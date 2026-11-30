@@ -19,7 +19,7 @@ const API = "nativeSystems.domain('clubSupport').commotion";
 let jeu = null, vm = null;
 test.after(() => jeu?.fermer());
 const ouvrir = () => {
-  if (!jeu) { jeu = M.ouvrir({ testVm: true }); vm = jeu.bridge.vm; }
+  if (!jeu) { jeu = M.ouvrir({ testVm: true, mandatoryPress: false }); vm = jeu.bridge.vm; }
   return jeu;
 };
 const run = source => vm.run(source);

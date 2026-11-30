@@ -74,10 +74,20 @@ func shared_hit(first: Button, second: Button) -> bool:
 			var point := Vector2(x,y)
 			if hits(first,point) and hits(second,point):return true
 	return false
-func press_page() -> bool:
-	# Plus de conférence (29/11/2026) : la page Presse à trois onglets (Journal, Historique, Portraits) s'ouvre depuis le menu.
+func press_from_mail() -> bool:
+	app._navigate("Réception"); await settle(); app.coach.close()
+	for id in ["InboxActivity_todo","InboxPressInvitation","InboxOpenPressInvitation"]:
+		var action := named(id) as Button
+		var available := action != null and action.is_visible_in_tree() and not action.disabled
+		check(available,"Accès public à la conférence : "+id)
+		if not available: return false
+		if id != "InboxOpenPressInvitation": await enter(action)
+	# Carrière Monde : « Ouvrir la conférence » mène à la salle de presse (rendez-vous du club) ; la page Presse à onglets
+	# s'ouvre depuis le menu (comme godot-presse-da). Le courrier est donc vérifié jusqu'à son bouton, puis la page ouverte du menu.
 	app._navigate("Presse"); await settle(); await settle()
 	check(app.route == "Presse" and named("PressTabs") != null,"La page Presse s'ouvre depuis le menu")
+	# Origine du courrier posée après l'ouverture de la page (sinon la salle prend la main), comme godot-presse-da.
+	app.set_meta("press_mail_origin",str(app.model.clubLife.press.conference.get("invitationId","")))
 	var page:=app.find_child("CarnetPresse",true,false)
 	if page!=null: page._select(1)
 	await settle();await settle()
@@ -127,8 +137,8 @@ func run() -> void:
 		finish()
 		return
 	await command("import",{"text":FileAccess.get_file_as_string(proof.path_join("career.json"))})
-	# Rendez-vous du club réglés comme le joueur avant les écrans (plus de conférence de présentation).
-	await ContextualFlow.settle_club_meetings(app, self, check)
+	# Carrière Monde : la conférence de présentation (rendez-vous du club) reste à ouvrir depuis son courrier (press_from_mail).
+	await ContextualFlow.settle_club_meetings(app, self, check, "press")
 	app._navigate("Composition");await settle();app.coach.close()
 	density_contract()
 	await capture("composition-native-"+str(root.size.x))
@@ -282,18 +292,20 @@ func run() -> void:
 			check(bounds.position.x>=lane.position.x and bounds.end.x<=lane.end.x,"Commande entraînement entière en largeur "+str(button.name)+" "+str(resolution))
 			check(minf(bounds.size.x,bounds.size.y)>=24.0,"Commande entraînement d’au moins 24 px "+str(button.name)+" "+str(resolution)+" "+str(bounds.size))
 	await capture("preparation-1280")
-	if await press_page():
+	if await press_from_mail():
 		var tabs:TabContainer=named("PressTabs")
 		tabs.current_tab=1
-		await settle()
-		for resolution in [Vector2i(2560,1440),Vector2i(1920,1080),Vector2i(1280,720)]:await resize_to(resolution)
-		var tabs_after:TabContainer=named("PressTabs")
-		check(app.route=="Presse" and tabs_after!=null and tabs_after.get_tab_count()==3 and tabs_after.current_tab==1,"Onglet Presse conservé après les changements de taille")
-
+		var answers:Array=app.body.find_children("PressAnswer_*","Button",true,false)
+		if not answers.is_empty():
+			await enter(answers[0])
+			var draft:Variant=app.get_meta("press_draft_choices",{}).duplicate(true)
+			for resolution in [Vector2i(2560,1440),Vector2i(1920,1080),Vector2i(1280,720)]:await resize_to(resolution)
+			check(app.get_meta("press_draft_choices",{})==draft and tabs.current_tab==1 and answers[0].button_pressed,"Brouillon et onglet Presse conservés")
+		else:check(false,"Fixture dispose de réponses Presse")
 	check(FileAccess.get_file_as_bytes(disk)==bytes,"Resize et lecture : disque inchangé")
 	await command("export")
 	check(app.model.meta.exportText==before,"Resize et lecture : export S/RNG identique")
-	# Rendez-vous du club éventuels réglés ici, après les invariants de lecture.
+	# Carrière Monde : la conférence obligatoire bloque les ordres tant qu’elle attend ; elle est publiée ici, après les invariants de lecture.
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	# A real command creates the N10 receipt, outside the read-only invariant.
 	var attack:String=app.model.tactics.attacks.filter(func(v):return v.id!=app.model.tactics.attack)[0].id

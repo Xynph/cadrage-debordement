@@ -54,6 +54,7 @@ func _pick(id: String) -> bool:
 	return true
 
 func _ask(command: String, body: Dictionary = {}, route: String = "") -> bool:
+	if command in ["begin_match","next_season"] and not await qa._publish_press_invitation(): return false
 	app._command(command,body,route)
 	if not await _wait(): return false
 	return _check(app.bridge.last_response_ok, "commande : "+command)

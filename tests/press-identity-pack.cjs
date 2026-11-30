@@ -2,7 +2,6 @@
 // Rubrique facultative `press` des packs d'identités : journalistes et
 // rédactions par identifiant stable. Identités de test manifestement inventées.
 const {settleClubMeetings}=require('./helpers/club-meetings.cjs');
-const {ajouterArchive}=require('./helpers/archive-presse.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),vm=require('node:vm');
 const media=require('../native/engine/media-packs.cjs'),pressIds=require('../native/engine/press-identities.cjs');
 const db=require('../dist/rugby-common-rosters.js'),staff=require('../native/engine/staff.cjs'),{createBridge,CORE_FILES}=require('../native/engine/worker.cjs'),{signerExport}=require('./helpers/signature-export.cjs');
@@ -86,7 +85,7 @@ const legacyId='ancien-journaliste-test',distDir=path.join(root,'dist');fs.mkdir
 const sourceDist=path.join(__dirname,'../dist');
 // Copie des seuls modules du moteur, comme l'exécutable : aucun lien symbolique (Windows).
 for(const entry of CORE_FILES)if(entry!=='press-question-bank.js'){fs.mkdirSync(path.dirname(path.join(distDir,entry)),{recursive:true});fs.copyFileSync(path.join(sourceDist,entry),path.join(distDir,entry));}
-let target;// identifiant réel de l'archive choisie, fixé après l'injection de l'archive
+let target;// identifiant réel de l'archive choisie, fixé après la première conférence
 const writeBank=id=>{const src=fs.readFileSync(path.join(sourceDist,'press-question-bank.js'),'utf8'),marker='legacyJournalistIds:Object.freeze({';assert.equal(src.split(marker).length,2);fs.writeFileSync(path.join(distDir,'press-question-bank.js'),src.replace(marker,marker+JSON.stringify(fnv(legacyId))+':'+JSON.stringify(id)+','));};
 
 let b;const profile=path.join(root,'career');
@@ -104,9 +103,8 @@ try{
  writeBank('presse-0');
  b=createBridge({testVm:true,dataDir:profile,seed:4242,now:1700000000000,distDir});
  let m=good('new_career',{mode:'world-champ',club:3});
- // Plus de conférence (29/11/2026) : l'archive d'échanges est injectée dans une sauvegarde exportée puis réimportée, comme le ferait une ancienne partie.
- {const doc=JSON.parse(good('export').meta.exportText);ajouterArchive(doc.state);signerExport(doc,b.vm);m=good('import',{text:JSON.stringify(doc)});}
- m=settle(m);assert.ok(m.clubLife.press.history.length>0,'au moins un échange de presse archivé');assert.deepEqual(m.clubLife.press.conference.questions,[],'aucune question de conférence');
+ if(m.clubLife.press.conference.available)m=good('press_conference',{context:m.clubLife.press.context,answers:m.clubLife.press.conference.questions.map(q=>({questionId:q.id,answerId:'r0'}))});
+ m=settle(m);assert.ok(m.clubLife.press.history.length>0,'au moins une conférence archivée');
  expectBase(m,'jeu de base');
  const before=state();assert.ok(!JSON.stringify(before).includes('Journaliste Test'));
 
@@ -120,8 +118,12 @@ try{
  const zip=archive(worldPress),preview=good('pack_inspect',{path:zip,mode}).packs.preview;assert.equal(preview.counts.journalists,10);
  good('pack_install',{path:zip,digest:preview.digest,mode});m=settle(good('pack_select',{id:preview.id,scope:'career',mode}));
  expectPack(m,'pack actif');
+ for(const q of m.clubLife.press.conference.questions)if(renamed.includes(q.journalist.id))assert.equal(q.journalist.name,pressRubric.journalists.find(j=>j.id===q.journalist.id).name,'question signée');
  for(const h of m.clubLife.press.history)if(renamed.includes(h.journalist?.id))assert.ok(h.journalist.name.startsWith('Journaliste Test '),'archive présentée avec le pack');
  const packed=state();assert.deepEqual(withoutPack(packed),withoutPack(before),'la sauvegarde ne reçoit aucun nom du pack');assert.ok(!JSON.stringify(packed).includes('Journaliste Test'));
+ // Une conférence tenue sous le pack archive la signature de base.
+ m=settle(good('snapshot'));
+ if(m.clubLife.press.conference.available){m=good('press_conference',{context:m.clubLife.press.context,answers:m.clubLife.press.conference.questions.map(q=>({questionId:q.id,answerId:'r1'}))});expectPack(m,'après conférence sous pack');assert.ok(!good('export').meta.exportText.includes('Journaliste Test'));}
 
  // Bascule pack → base → pack, puis reprise du worker.
  m=settle(good('pack_select',{id:'base',scope:'career',mode}));expectBase(m,'retour à la base');

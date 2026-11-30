@@ -46,7 +46,7 @@ func projections() -> void:
 	model.live={"finished":false}
 	model.clubLife.press={"conference":{"required":true}}
 	model.finance={"cash":-1}
-	check(Priorities.select(model).map(func(item: Dictionary):return item.action)==["match","finance","training"],"Urgences conservées avant le suivi (plus de priorité presse)")
+	check(Priorities.select(model).map(func(item: Dictionary):return item.action)==["match","press","finance"],"Urgences conservées avant le suivi")
 	model=base();model.next={"date":"2026-11-12"};model.selection.valid=false
 	check(Priorities.select(model)[0].action=="selection","Une feuille invalide reste prioritaire")
 	model=base();model.clubLife.youthDevelopment.players[0].review.shortTermObjective.value=null

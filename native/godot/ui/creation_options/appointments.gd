@@ -1,7 +1,7 @@
 extends RefCounted
-## Écran « Options de carrière » · « Les rendez-vous qui t'attendent » : point avec la direction,
-## puis les repères fixes de la saison (reprise des premiers clubs, retour des
-## internationaux après la fenêtre d'été, tests de novembre). Le départ choisi estompe la reprise des premiers clubs.
+## Écran « Options de carrière » · « Les rendez-vous qui t'attendent » : conférence de presse d'arrivée,
+## point avec la direction, puis les repères fixes de la saison (reprise des premiers clubs, retour des
+## internationaux après la fenêtre d'été, tests de novembre). La date d'arrivée suit le départ choisi.
 const C = preload("res://ui/immersive08/components.gd")
 const Editorial = preload("res://ui/entry_editorial.gd")
 const Kit = preload("res://ui/creation_options/kit.gd")
@@ -22,7 +22,19 @@ static func build(app: Control, parent: Node, selected: Dictionary, choosable: b
 	refresh.call(str(app.management_ui.get("creation_start", "premiers-clubs")))
 	return refresh
 
+static func _arrival(app: Control, selected: Dictionary, start: String, data: Dictionary) -> String:
+	var reprise: Dictionary = data.get("reprise", {}) if data.get("reprise") is Dictionary else {}
+	match start:
+		"premiers-clubs": return str(reprise.get("firstClubs", FIRST_CLUBS))
+		"club":
+			var known: Dictionary = app.model.get("meta", {}).get("repriseCreation", {}).get(str(selected.get("division", "")), {})
+			return str(reprise.get("club", known.get(str(int(selected.get("id", -1))), "")))
+		"veille": return str(reprise.get("eve", ""))
+	return ""
+
 static func _fill(app: Control, list: VBoxContainer, selected: Dictionary, start: String, data: Dictionary) -> void:
+	var arrival := _arrival(app, selected, start, data)
+	_row(list, "press", arrival, "Ton arrivée", "mail", "Conférence de presse d’arrivée", "Les journalistes t’attendent dès ton premier jour.", false)
 	_row(list, "board", "", "1re semaine", "shield", "Point avec la direction", "Selon le club, le président fixe le cap avec toi.", false)
 	var late := not start.is_empty() and start != "premiers-clubs"
 	_row(list, "first_clubs", FIRST_CLUBS, "", "calendar", "Reprise des premiers clubs", "Avant ton arrivée : le championnat se remet au travail." if late else "Le championnat se remet au travail, toi avec.", late)
@@ -36,7 +48,7 @@ static func _row(list: VBoxContainer, key: String, iso: String, fallback: String
 	list.add_child(row)
 	var chip := PanelContainer.new()
 	chip.set_meta("immersive_style_applied", true)
-	var style := C.box(Kit.DEEP, Color(Editorial.RAIL_GOLD, .7) if key == "board" else Editorial.LINE, 0, 4)
+	var style := C.box(Kit.DEEP, Color(Editorial.RAIL_GOLD, .7) if key == "press" else Editorial.LINE, 0, 4)
 	style.set_corner_radius_all(0)
 	chip.add_theme_stylebox_override("panel", style)
 	chip.custom_minimum_size = Vector2(C.px(92), C.px(46))
@@ -47,7 +59,7 @@ static func _row(list: VBoxContainer, key: String, iso: String, fallback: String
 	chip.add_child(stamp)
 	var date := Kit.parse(iso)
 	if date.is_empty():
-		var word := C.label(fallback if not fallback.is_empty() else "—", 18, Editorial.RAIL_GOLD if key == "board" else C.IVORY, true, 700)
+		var word := C.label(fallback if not fallback.is_empty() else "—", 18, Editorial.RAIL_GOLD if key == "press" else C.IVORY, true, 700)
 		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		word.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		stamp.add_child(word)
@@ -60,7 +72,7 @@ static func _row(list: VBoxContainer, key: String, iso: String, fallback: String
 		stamp.add_child(month)
 		chip.tooltip_text = Kit.short_date(iso)
 		chip.mouse_filter = Control.MOUSE_FILTER_PASS
-	var pictogram := C.icon(icon, 22, Editorial.RAIL_GOLD if key == "board" else C.MUTED)
+	var pictogram := C.icon(icon, 22, Editorial.RAIL_GOLD if key == "press" else C.MUTED)
 	pictogram.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(pictogram)
 	var text := C.v(0)

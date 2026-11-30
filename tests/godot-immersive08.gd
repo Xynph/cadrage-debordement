@@ -643,9 +643,9 @@ func reception() -> void:
 	var list: VBoxContainer = app.find_child("InboxMessageRows", true, false)
 	check(app.route == "Réception" and list != null, "La Réception ouvre un écran propre")
 	if list == null: return
-	# Les courriers d'une même rencontre sont groupés sous un en-tête repliable : on déplie chaque
+	# Les courriers d'une même rencontre ou conférence sont groupés sous un en-tête repliable : on déplie chaque
 	# groupe pour que tous les messages du moteur soient consultables, puis on ne compte que les lignes de message.
-	# La boîte regroupe les messages du moteur, les avis du calendrier : le total attendu est
+	# La boîte regroupe les messages du moteur, les avis du calendrier et les invitations de presse : le total attendu est
 	# celui que la Réception construit elle-même, et il couvre au moins chaque message du moteur.
 	var expected_total: int = preload("res://ui/immersive08/reception_canvas.gd")._messages(app).size()
 	check(expected_total >= app.model.messages.size(), "La boîte contient au moins chaque message du moteur")
@@ -673,7 +673,7 @@ func reception() -> void:
 	app.find_child("InboxFolder0", true, false).pressed.emit()
 	await settle()
 	list = app.find_child("InboxMessageRows", true, false)
-	# Les avis du calendrier précèdent désormais l'alerte contrat et n'offrent pas de traitement :
+	# Les avis du calendrier et les invitations de presse précèdent désormais l'alerte contrat et n'offrent pas de traitement :
 	# on sélectionne le premier message traitable qui ouvre l'effectif (alerte contrat).
 	original = await select_actionable()
 	check(lettre_texte() == original,"La sélection affiche le texte complet reçu")
@@ -908,6 +908,8 @@ func families() -> void:
 		await settle()
 		check(app.route=="Préparation" and app.management_ui.preparation.tab==0,"Retour au dossier de préparation")
 	for item: Array in FAMILIES:
+		# « Presse » ne s'ouvre que depuis un courrier de la Réception (main.gd : press_mail_origin) ; la recette pose la même origine.
+		if item[0]=="Presse": app.set_meta("press_mail_origin","qa-presse")
 		app._navigate(item[0])
 		await settle()
 		var view: Control = app.find_child(item[1],true,false)
@@ -963,21 +965,21 @@ func families() -> void:
 
 func press_panes() -> void:
 	var tabs := app.find_child("PressTabs",true,false) as TabContainer
-	check(tabs!=null and tabs.get_tab_count()==3 and tabs.get_tab_control(1).get_child_count()==0,"Presse ouvre le journal sans construire les onglets masqués (3 onglets)")
+	check(tabs!=null and tabs.get_tab_count()==4 and tabs.get_tab_control(1).get_child_count()==0,"Presse ouvre le journal sans construire les onglets masqués")
 	if tabs==null: return
 	await click(app.find_child("PressCanvasTab1",true,false))
 	await settle()
-	var historique := tabs.get_tab_control(1).get_child(0) as Control
-	check(historique!=null and tabs.current_tab==1 and historique.is_visible_in_tree(),"Le clic monte le contenu réel de l'historique")
-	await capture("50-presse-historique-2560x1440")
-	await click(app.find_child("PressCanvasTab2",true,false))
+	var conference := tabs.get_tab_control(1).get_child(0) as Control
+	check(conference!=null and tabs.current_tab==1 and conference.is_visible_in_tree(),"Le clic monte le contenu réel de la conférence")
+	await capture("50-presse-conference-2560x1440")
+	await click(app.find_child("PressCanvasTab3",true,false))
 	await settle()
 	var people := tabs.find_children("PressPerson_*","Button",true,false)
-	check(tabs.current_tab==2 and people.size()>0,"Le carnet de portraits charge le vrai annuaire de Presse")
+	check(tabs.current_tab==3 and people.size()>0,"Le carnet de portraits charge le vrai annuaire de Presse")
 	await capture("51-presse-portraits-2560x1440")
 	await click(app.find_child("PressCanvasTab1",true,false))
 	await settle()
-	check(tabs.get_tab_control(1).get_child(0)==historique,"Revenir à l'historique réutilise les mêmes contrôles")
+	check(tabs.get_tab_control(1).get_child(0)==conference,"Revenir à la conférence réutilise les mêmes contrôles")
 	await click(app.find_child("PressCanvasTab0",true,false))
 	await settle()
 
@@ -986,6 +988,8 @@ func desktop_1080() -> void:
 	if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 	await settle()
 	for item: Array in FAMILIES:
+		# « Presse » ne s'ouvre que depuis un courrier de la Réception (main.gd : press_mail_origin) ; la recette pose la même origine.
+		if item[0]=="Presse": app.set_meta("press_mail_origin","qa-presse")
 		app._navigate(item[0])
 		await settle()
 		var view: Control = app.find_child("ImmersiveFinance" if item[0]=="Finances" else item[1],true,false)
@@ -1023,6 +1027,7 @@ func desktop_1080() -> void:
 	if app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation.tab = 0
 	for route: String in ["Finances","Calendrier","Formation","Plan de jeu","Centre","Préparation","Recrutement",
 		"Classements","Club","Staff","Travail du club","Stratégie","Presse","Rivalités","Vestiaire","Carrière"]:
+		if route=="Presse": app.set_meta("press_mail_origin","qa-presse")
 		app._navigate(route)
 		await settle()
 		if route!="Rivalités" and rich_720.has(route):
