@@ -36,9 +36,15 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var demande: Variant = club.get("demandeMin")
 	var offre := notre_offre(a)
 	_demande(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 250), a, club_id, nom_club, demande, offre, statut)
-	# Autres clubs et période : lus dans le devis (consultation, rien n'est écrit).
-	var d := T.devis_offre(app, player_id, int(float(str(club_id))))
-	if not d.is_empty(): _contexte(app, cadre, Rect2(corps.position.x, corps.position.y + 266, corps.size.x, 150), d, str(a.get("id", "")))
+	var zone_bas := Rect2(corps.position.x, corps.position.y + 266, corps.size.x, 300)
+	cadre.set_meta("page", {"etape": "reponse", "affaire": str(a.get("id", "")), "statut": statut, "rival": str(T.rival_de(a).get("statut", ""))})
+	# Rival en lice : surenchérir (léger / fort) ou se retirer ; perdue : état fermé avec l'écusson du rival.
+	if T.rival_en_lice(a): T.bandeau_rival(app, cadre, zone_bas, a, "reponse")
+	elif statut == "perdu": T.ferme_perdu(app, cadre, Rect2(zone_bas.position, Vector2(zone_bas.size.x, 200)), a, "reponse")
+	else:
+		# Autres clubs et période : lus dans le devis (consultation, rien n'est écrit).
+		var d := T.devis_offre(app, player_id, int(float(str(club_id))))
+		if not d.is_empty(): _contexte(app, cadre, Rect2(corps.position.x, corps.position.y + 266, corps.size.x, 150), d, str(a.get("id", "")))
 	_pied(app, cadre, a, demande, statut, etape)
 
 static func _demande(app: Control, cadre: Control, zone: Rect2, a: Dictionary, club_id: Variant, nom_club: String, demande: Variant, offre: Dictionary, statut: String) -> void:
@@ -53,6 +59,10 @@ static func _demande(app: Control, cadre: Control, zone: Rect2, a: Dictionary, c
 		T.legende(fond, 184, 76, "%s demande au moins" % nom_club, 700)
 		var montant_demande := T.chiffre(fond, 184, 176, T.argent(demande), Pieces.ORANGE, 92, 720)
 		montant_demande.name = "Transfert_reponse_demande_montant"
+	elif not T.rival_de(a).is_empty() and statut != "refuse":
+		# Le club a accepté notre offre, puis un rival a surgi.
+		T.legende(fond, 184, 76, nom_club, 700)
+		T.pastille(fond, 184, 100, "Acceptée", Pieces.VERT, "check", "Transfert_reponse_acceptee")
 	else:
 		T.legende(fond, 184, 76, nom_club, 700)
 		T.pastille(fond, 184, 100, "Offre refusée", Pieces.ROUGE, "glyphe:×", "Transfert_reponse_refus")
@@ -83,17 +93,19 @@ static func _contexte(app: Control, cadre: Control, zone: Rect2, d: Dictionary, 
 		fond.add_child(icone)
 		D.place(icone, Rect2(24, y + 24, 22, 22))
 		T.legende(fond, 60, y + 42, rangees[i][1], 300)
-	var rivaux: Array = d.get("rivaux", []) if d.get("rivaux") is Array else []
-	var gauche := 380.0
-	if rivaux.is_empty(): T.pastille(fond, gauche, 24, "Aucun", Charte.IVOIRE_3, "", "Transfert_reponse_rivaux_aucun")
-	for rival: Variant in rivaux:
-		gauche += T.club(app, fond, gauche, 18, rival.get("clubId"), str(rival.get("club", "")), 40, 21, "Transfert_reponse_rival_%s" % str(rival.get("clubId", ""))) + 26
-	if not rivaux.is_empty(): T.pastille(fond, gauche, 24, "Toujours en lice", Pieces.ORANGE, "clock", "Transfert_reponse_en_lice")
+	T.embuscade(app, fond, 380, 17, d, "reponse")
 	T.pastilles_periode(fond, 380, 94, d.get("periode", {}) if d.get("periode") is Dictionary else {}, "Transfert_reponse_periode")
 
 static func _pied(app: Control, cadre: Control, a: Dictionary, demande: Variant, statut: String, etape: int) -> void:
 	var id := str(a.get("id", ""))
 	var prop: Dictionary = a.get("propositions", {"n": 0, "max": 3}) if a.get("propositions") is Dictionary else {"n": 0, "max": 3}
+	if statut == "perdu":
+		T.pied(app, cadre, "reponse", func(): Pages.retour(app))
+		return
+	# Rival en lice : seules les surenchères (bandeau) et « Se retirer » ; offre, demande et revoir attendent.
+	if T.rival_en_lice(a):
+		T.pied(app, cadre, "reponse", func(): Pages.retour(app), func(): T.envoyer(app, "affaire_abandonner", {"id": id}), "Se retirer")
+		return
 	var gauche := T.pied(app, cadre, "reponse", func(): Pages.retour(app), func(): T.envoyer(app, "affaire_abandonner", {"id": id}))
 	if etape >= 3 or statut in ["conclu", "abandonne"]:
 		var suite := T.action(cadre, Rect2(gauche - 340, T.PIED_Y, 320, 52), "Suivre l’affaire", "Transfert_reponse_suite", func(): T.ouvrir_affaire(app, a), true)
