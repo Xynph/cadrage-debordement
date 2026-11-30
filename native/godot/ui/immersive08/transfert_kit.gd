@@ -148,7 +148,7 @@ static func envoyer(app: Control, commande: String, payload: Dictionary) -> bool
 	if bool(app.get("waiting")):
 		var file: Variant = app.get("queued_action")
 		var en_file := file is Dictionary and not (file as Dictionary).is_empty()
-		if en_file or str(app.get("last_command")) not in DEVIS: return false
+		if en_file or (str(app.get("last_command")) not in DEVIS and str(app.get("last_command")) != "club_sheet"): return false
 	return app._command(commande, payload)
 
 ## Devis d'une consultation du moteur (rien n'est écrit) : lu dans la réponse la plus récente, gardé pour les rendus
