@@ -1,4 +1,4 @@
-extends RefCounted
+﻿extends RefCounted
 ## Coque commune. Ce fichier garde les constantes, `render`, la mise à l'échelle, le choix de la page, les fonds d'écran et les passerelles publiques ; le reste est dans shell_outils.gd (briques), shell_rail.gd (rail), shell_barre.gd (sauvegarde, barre haute) et shell_entete.gd (en-tête de page, onglets, pied de page).
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -54,7 +54,9 @@ const Entete = preload("res://ui/immersive08/shell_entete.gd")
 ## Titre de page = nom de l'écran en capitales : plus de slogan de héros (revue « phrases à retirer » du 21/11/2026).
 const RICH_MIN_SIZE := Vector2i(1280,720)
 ## Largeur physique à partir de laquelle le Bureau est dessiné (OfficeCanvas, avec la colonne de Gabi en pied).
-const OFFICE_CANVAS_MIN_WIDTH := 1600
+## Toutes les largeurs depuis le 30/11/2026 : sous 1600 px, OfficeCanvas prend sa disposition compacte (l'ancien Bureau
+## d'office.gd ne sert plus que par ses fonctions partagées).
+const OFFICE_CANVAS_MIN_WIDTH := 0
 const RICH_FROM_720P := ["Rivalités","Classements","Finances","Recrutement","Club","Staff","Travail du club","Stratégie",
 	"Carrière","Vestiaire","Formation","Préparation","Plan de jeu","Centre"]
 

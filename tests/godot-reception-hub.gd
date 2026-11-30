@@ -79,7 +79,15 @@ func run() -> void:
 	await settle()
 	var tabs := app.find_child("InternationalTabs", true, false) as TabContainer
 	check(tabs != null and tabs.current_tab == 2 and tabs.get_tab_title(2) == "Offres", "Le courrier d’offre ouvre les offres")
+	# Le choix du rôle est derrière l'action de la ligne du poste (accord de Léo via le directeur, 30/11) ; un poste « en place » n'en a pas.
+	var poste := app.find_child("OffrePays_FRA", true, false) as Button
+	if poste != null:
+		poste.pressed.emit()
+		await settle()
 	check(app.find_child("NationalJobDual_FRA", true, false) != null, "L’offre expose la prise de poste mixte")
+	var calque_offre := app.get_node_or_null("SelectionsPetiteFenetre")
+	if calque_offre != null: calque_offre.queue_free()
+	await settle()
 	next = next.duplicate(true)
 	next.international.role = "nation"
 	next.international.nation = "FRA"

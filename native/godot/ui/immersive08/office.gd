@@ -18,7 +18,7 @@ const UPCOMING_BORDER = C.LINE
 const TIMELINE_TILE := 156
 const TIMELINE_TILE_JAPAN := 182
 ## Blocs principaux du Bureau, dans l'ordre de la page : rien ne doit se chevaucher.
-const PAGE_BLOCKS := ["OfficeFixture","OfficeDecisions","OfficeGroup","OfficeStandings","OfficeJournal","OfficeRecruitment","OfficeTimeline","OfficeRecentResults","GabiPremiersPasCarte","GabiBureau"]
+const PAGE_BLOCKS := ["OfficeFixture","OfficeDecisions","OfficeGroup","OfficeStandings","OfficeJournal","OfficeRecruitment","OfficeTimeline","OfficeRecentResults","OfficeSeasonCard","GabiPremiersPasCarte","GabiBureau"]
 
 static func _live_fixture(model: Dictionary, pair: Array, include_next: bool = true) -> Dictionary:
 	if pair.size() != 2: return {}
@@ -496,7 +496,7 @@ static func _fixture(frame: PanelContainer, app: Control) -> void:
 		primary.name="OfficePreparationAction"
 		actions.add_child(primary)
 		C.fill(primary)
-	else: C.fill(_link(actions, "OfficePreparationAction", app.match_day_caption("PRÉPARER LE MATCH  →"), app, "Préparation", true))
+	else: C.fill(_link(actions, "OfficePreparationAction", app.match_day_caption("PRÉPARER LE MATCH  →") if app.has_method("match_day_caption") else "PRÉPARER LE MATCH  →", app, "Préparation", true))
 	if match_info.is_empty():
 		C.fill(_link(actions, "OfficeSelectionAction", "Vérifier les 23", app, "Composition"))
 	else:

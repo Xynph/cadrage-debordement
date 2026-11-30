@@ -71,7 +71,7 @@ static func text(parent: Node, x: float, baseline: float, value: Variant, font_s
 	control.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	control.horizontal_alignment = align
 	var chosen: Font = C.BODY if body else C.font(weight)
-	var pixels := maxi(12,C.px(font_size))
+	var pixels := maxi(C.plancher,C.px(font_size))
 	var left := x-width if align == HORIZONTAL_ALIGNMENT_RIGHT else x-width/2 if align == HORIZONTAL_ALIGNMENT_CENTER else x
 	parent.add_child(control)
 	control.position = Vector2(C.px(left),C.px(baseline)-chosen.get_ascent(pixels))
@@ -86,7 +86,7 @@ static func text(parent: Node, x: float, baseline: float, value: Variant, font_s
 static func fit_title(label: Label, width: float, max_height: float, max_lines: int = 2, min_size: int = 13) -> Label:
 	var font: Font = label.get_theme_font("font")
 	var requested := label.get_theme_font_size("font_size")
-	var smallest := mini(requested, maxi(12, C.px(min_size)))
+	var smallest := mini(requested, maxi(C.plancher, C.px(min_size)))
 	var bottom := label.position.y + label.size.y
 	var room := Vector2(C.px(width), C.px(max_height))
 	var chosen := smallest
@@ -160,7 +160,7 @@ static func button(parent: Node, rectangle: Rect2, caption: String, callback: Ca
 	control.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	control.clip_text = true
 	control.custom_minimum_size = Vector2.ZERO
-	control.add_theme_font_size_override("font_size",maxi(12,C.px(21 if small else 25)))
+	control.add_theme_font_size_override("font_size",maxi(C.plancher,C.px(21 if small else 25)))
 	# Charte finale : pilule. Secondaire = contour FILET, texte crème ; principal (demandé par l'appelant) = aplat doré,
 	# texte PANNEAU. Les styles viennent de `C.button` ; `accent` (couleur du club, ancien vert) n'habille plus le bouton
 	# et reste dans la signature pour les appelants.

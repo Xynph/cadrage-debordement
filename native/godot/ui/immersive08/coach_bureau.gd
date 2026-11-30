@@ -59,40 +59,65 @@ func _disposer_bureau(zone: Control) -> void:
 	var carnet_h := y + 4
 	D.place(carnet, Rect2(0, 0, w, carnet_h))
 	var bas := carnet_h + 12
+	# Bulle trop étroite (petite fenêtre) : Gabi s'efface, le bilan prend la zone. Décision tirée de la seule largeur, jamais
+	# de la longueur de la phrase du jour (la page ne change pas de forme d'un jour à l'autre).
+	var largeur_bulle := w - pad * 2 - 270.0 * .92 - 20 - Charte.decalage(260.0) - 36.0
+	zone.set_meta("sans_gabi", largeur_bulle < 120.0)
 	if _bureau_extra.is_valid(): bas += float(_bureau_extra.call(zone, bas, w)) + 12
+	if zone.get_meta("sans_gabi", false): return
 	# Buste de Gabi (160-200 px, du côté opposé au texte) et sa bulle : panneau-2, filet gauche incliné au trait du club.
 	var buste_h := minf(270.0, h - bas - 8)
 	if buste_h < 150.0: return
 	var buste_w := buste_h * .92
 	var bulle_w := w - pad * 2 - buste_w - 20
 	var action: Dictionary = conseil.get("action", {}) if conseil.get("action") is Dictionary else {}
+	var detail := _parole_conseil(conseil)
+	if detail.is_empty():
+		_poser_figure_bureau(zone, w, h, pad, buste_w, buste_h)
+		return
 	var bulle := Panel.new()
 	bulle.name = "GabiBureauBulle"
 	bulle.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU_2))
 	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zone.add_child(bulle)
-	var bulle_h := minf(buste_h - 30.0, 170.0)
+	# La bulle épouse sa parole (3 lignes au plus) et son bouton : pas de grand vide sous une seule ligne.
+	var inc := Charte.decalage(minf(buste_h - 30.0, 170.0))
+	var corps := maxi(C.plancher, C.px(19))
+	var parole_w := bulle_w - inc - 36.0
+	# Autant de lignes que la hauteur du buste en laisse (bouton compris) : une parole longue allonge la bulle au lieu
+	# d'effacer Gabi ; au-delà (cas extrême), points de suspension et phrase entière au survol.
+	var ligne_h := C.BODY.get_height(corps) / C.density
+	var lignes_max := maxi(1, floori((buste_h - 10.0 - 26.0 - (48.0 if not action.is_empty() else 0.0)) / maxf(1.0, ligne_h)))
+	var lignes_parole := roundi(C.BODY.get_multiline_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(parole_w)), corps).y / maxf(1.0, C.BODY.get_height(corps)))
+	var texte_h := C.BODY.get_multiline_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(parole_w)), corps, lignes_max).y / C.density
+	var bulle_h := minf(buste_h - 10.0, texte_h + 26.0 + (48.0 if not action.is_empty() else 0.0))
 	D.place(bulle, Rect2(pad, h - 8 - buste_h + (buste_h - bulle_h) / 2.0, bulle_w, bulle_h))
+	inc = Charte.decalage(bulle_h)
 	var filet := Polygon2D.new()
-	var inc := Charte.decalage(bulle_h)
 	filet.polygon = PackedVector2Array([Vector2(inc, 0) * C.density, Vector2(inc + 5, 0) * C.density, Vector2(5, bulle_h) * C.density, Vector2(0, bulle_h) * C.density])
 	filet.color = Charte.club_trait(app.accent)
 	bulle.add_child(filet)
-	var detail := str(action.get("detail", "")) if not action.is_empty() else ""
-	if detail.is_empty(): detail = "Je suis là si tu as besoin d’un avis."
 	var parole := Label.new()
 	parole.name = "GabiBureauParole"
 	parole.text = detail
 	parole.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parole.add_theme_font_override("font", C.BODY)
-	parole.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+	parole.add_theme_font_size_override("font_size", corps)
+	# Interligne nul : la hauteur mesurée (texte_h) est celle du Label, la 3e ligne n'est jamais rognée.
+	parole.add_theme_constant_override("line_spacing", 0)
 	parole.add_theme_color_override("font_color", Charte.IVOIRE)
 	parole.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bulle.add_child(parole)
-	D.place(parole, Rect2(inc + 20, 12, bulle_w - inc - 36, bulle_h - 56))
-	parole.max_lines_visible = 3
+	parole.max_lines_visible = lignes_max
+	if lignes_parole > lignes_max:
+		parole.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
+		parole.tooltip_text = detail
+		parole.mouse_filter = Control.MOUSE_FILTER_PASS
+	# Hauteur bornée à son texte : sans clip, l'autowrap pose d'abord un minimum de 17 lignes (354 px) avant la largeur.
+	parole.clip_text = true
+	D.place(parole, Rect2(inc + 20, 12, parole_w, minf(texte_h + 4.0, bulle_h - 12.0)))
 	if not action.is_empty():
-		_bureau_suivre = Link.styled_button(bulle, Rect2(inc + 14, bulle_h - 44, bulle_w - inc - 28, 36), str(action.get("libelle", "Suivre le conseil")), 20, Charte.IVOIRE, "GabiBureauSuivre")
+		_bureau_suivre = Link.styled_button(bulle, Rect2(inc + 14, bulle_h - 8 - maxf(36.0, ceilf(25.5 / (C.density * .95))), bulle_w - inc - 28, maxf(36.0, ceilf(25.5 / (C.density * .95)))), str(action.get("libelle", "Suivre le conseil")), 20, Charte.IVOIRE, "GabiBureauSuivre")
 		_bureau_suivre.add_theme_font_override("font", Charte.texte_moyen())
 		_bureau_suivre.icon = C.icon_texture("arrow", Charte.IVOIRE)
 		_bureau_suivre.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -100,6 +125,18 @@ func _disposer_bureau(zone: Control) -> void:
 		_bureau_suivre.pressed.connect(suivre_conseil.bind(action))
 		_bureau_suivre.tooltip_text = str(action.get("detail", "Applique la proposition de Gabi (tu peux toujours la défaire)"))
 		_bureau_suivre.disabled = app.waiting or not app._live().is_empty()
+	_poser_figure_bureau(zone, w, h, pad, buste_w, buste_h)
+
+## Ce que Gabi dit dans sa bulle du Bureau : le détail de l'action proposée, sinon le texte du conseil ; vide sans conseil.
+func _parole_conseil(conseil: Dictionary) -> String:
+	if conseil.is_empty(): return ""
+	var action: Dictionary = conseil.get("action", {}) if conseil.get("action") is Dictionary else {}
+	var parole := str(action.get("detail", "")).strip_edges()
+	if parole.is_empty(): parole = str(conseil.get("texte", "")).strip_edges()
+	return parole
+
+## Buste de Gabi en bas à droite de sa zone du Bureau (clic : son avis).
+func _poser_figure_bureau(zone: Control, w: float, h: float, pad: float, buste_w: float, buste_h: float) -> void:
 	_bureau_figure = TextureRect.new()
 	_bureau_figure.name = "GabiBureauFigure"
 	_bureau_figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

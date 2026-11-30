@@ -36,7 +36,16 @@ func scenario() -> Dictionary:
 	var messages: Array = m.get("messages", [])
 	messages.insert(0, "%s s’est blessé pendant la rencontre : 2 semaines d’indisponibilité." % str(m.squad[0].name))
 	m.messages = messages
+	# Le Courrier du Bureau montre les premières lettres de la Réception, triées par jour (courrier du club, avis de date,
+	# invitations, sélections) : seule la lettre de blessure injectée reste, elle est donc la 1re lettre du Courrier.
+	m.messages = [messages[0]]
+	m.calendarMail = []
+	if m.get("international") is Dictionary: m.international.mail = []
+	if m.get("clubLife") is Dictionary:
+		m.clubLife.clubMail = {"mails": []}
+		m.clubLife.sceneInvitations = {"invitations": []}
 	if m.get("clubLife") is Dictionary and m.clubLife.get("press") is Dictionary and m.clubLife.press.get("conference") is Dictionary: m.clubLife.press.conference.required = false
+	if m.get("clubLife") is Dictionary and m.clubLife.get("press") is Dictionary: m.clubLife.press.mandatoryMail = null
 	return m
 
 func ecran(route: String, famille: String = "Tous") -> void:

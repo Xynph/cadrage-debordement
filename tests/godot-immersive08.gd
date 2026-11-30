@@ -104,7 +104,7 @@ func reference_rects(expected: Dictionary) -> void:
 		var source: Rect2 = approved_rect(expected[id])
 		# Frise et Gabi en pied descendent jusqu'au pied de page : la barre haute plus basse (64 au lieu de 78) leur
 		# laisse quelques pixels de plus en hauteur ; largeur et position restent celles du gabarit.
-		var height_ok := actual.size.y>=source.size.y-1.5 if id in ["OfficeTimeline","GabiBureau"] else absf(actual.size.y-source.size.y)<=1.5
+		var height_ok := actual.size.y>=source.size.y-1.5 if id in ["GabiBureau"] else absf(actual.size.y-source.size.y)<=1.5
 		check(node!=null and actual.position.distance_to(source.position)<=1.5 and absf(actual.size.x-source.size.x)<=1.5 and height_ok,
 			"Rectangle du gabarit approuvé · %s · %s / %s" % [id,str(actual),str(source)])
 
@@ -586,9 +586,9 @@ func champ(compact: bool) -> void:
 	if app.model.calendar.is_empty(): return
 	var first: Dictionary = app.model.calendar.front()
 	check(app.model.get("next")==null and first.date=="2026-09-19" and first.timezone=="Europe/London" and str(first.scheduleSource).begins_with("rfu-published"),"La préparation précède le vrai premier match publié")
-	var timeline := app.find_child("OfficeTimeline", true, false)
-	var dates := timeline.find_children("OfficeTimelineDate*","Label",true,false) if timeline!=null else []
-	check(dates.size()==(3 if app.find_child("OfficeFixtureBody",true,false) != null else 7) and dates[0].text.contains("19/09/2026") and dates[0].text.contains(first.kickoffLocal),"Le fil du Bureau affiche les sept échéances et l’heure du premier match")
+	# La frise des échéances n'existe plus (30/11) : la carte du Bureau affiche la date et l'heure du premier match publié.
+	var when := app.find_child("UpcomingWhen", true, false) as Label
+	check(when!=null and when.text.contains("19/09/2026") and when.text.contains(first.kickoffLocal),"La carte du Bureau affiche la date et l’heure du premier match")
 	await capture(("73" if compact else "72")+"-champ-bureau-"+dimensions)
 	# Recrutement, aide de Gabi ouverte (mode grand, bandeau en service) : « Approcher le joueur » reste dégagé.
 	var market_ids: Array = app.model.get("market",[]).filter(func(player: Dictionary): return player.get("available",false)).map(func(player: Dictionary): return str(player.id))
@@ -771,9 +771,7 @@ func resize_shell() -> void:
 	await settle()
 	var fixture: Control = app.find_child("OfficeFixture",true,false)
 	var journal: Control = app.find_child("OfficeJournal",true,false)
-	var timeline: Control = app.find_child("OfficeTimeline",true,false)
-	var ground: Label = app.find_child("OfficeTimelineGround0",true,false)
-	check(app.find_child("OfficeRecentResults",true,false)==null,"Les résultats attendent le premier match joué")
+	check(app.find_child("OfficeRecentScore",true,false)==null,"Les résultats attendent le premier match joué")
 	var action: Button = app.find_child("ImmersiveContinue",true,false)
 	var history: Array = app.navigation_controller.history.duplicate(true)
 	for size in [Vector2i(1920,1080),Vector2i(1600,900),Vector2i(1280,720),Vector2i(1440,900),Vector2i(2560,1440)]:
@@ -784,13 +782,12 @@ func resize_shell() -> void:
 		var screen := Rect2(Vector2.ZERO,Vector2(root.size))
 		check(root.size==size and app.size==Vector2(size),"Fenêtre et canvas natif redimensionnés à "+str(size))
 		check(app.find_child("OfficeFixture",true,false)==fixture and app.navigation_controller.history==history,"Le resize conserve contrôles et navigation à "+str(size))
-		for control: Control in [fixture,journal,timeline,action]:
+		for control: Control in [fixture,journal,action]:
 			var box := control.get_global_transform()*Rect2(Vector2.ZERO,control.size)
 			# Composition large « Affiche et Gabi » (≥ 1600 px) : la page défile ; seule la largeur doit tenir dans l'écran.
 			var defile: bool = app.find_child("OfficeFixtureBody",true,false) != null and control.name != "ImmersiveContinue"
 			check(screen.grow(1).encloses(box) or (defile and box.position.x >= -1.0 and box.end.x <= screen.end.x + 1.0),"%s entièrement visible à %s" % [control.name,str(size)])
 		if size in [Vector2i(1280,720),Vector2i(1440,900)]:
-			check(ground == null or ground.is_visible_in_tree() == (size.y == 900),"Le terrain apparaît lorsque le fil de saison dispose d'assez de hauteur à "+str(size))
 			await capture("06-bureau-redimensionne-%dx%d" % [size.x,size.y])
 	root.size = Vector2i(1440,900)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
@@ -842,29 +839,33 @@ func recent_office_results() -> void:
 	root.size = Vector2i(1440,900)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	await settle()
-	var results: Control = app.find_child("OfficeRecentResults",true,false)
-	var timeline: Control = app.find_child("OfficeTimeline",true,false)
-	var upcoming_crests := timeline.find_children("OfficeOpponentCrest*","Control",true,false)
+	var card: Control = app.find_child("OfficeFixture",true,false)
+	var band: Control = app.find_child("OfficeFaceAFace",true,false)
 	var next_opponent: Dictionary = fixtures[6].away if fixtures[6].home.id == app.model.club.id else fixtures[6].home
-	# À côté de la zone de Gabi (14/11/2026), la frise montre les cinq prochaines rencontres (sept sans Gabi).
-	var shown := 3 if app.find_child("OfficeFixtureBody",true,false) != null else 7
-	check(upcoming_crests.size()==shown and upcoming_crests[0].get_meta("opponent_id")==next_opponent.id,"Les prochaines rencontres affichent les blasons adverses (%d)" % shown)
-	var markers := app.find_children("OfficeVenueIcon*","TextureRect",true,false)
-	var icons := markers.map(func(marker): return marker.texture)
-	check(icons.size() >= 3 and icons[0] != null and icons[1] != null and icons[2] != null
-		and icons[0] != icons[1] and icons[0] != icons[2] and icons[1] != icons[2],"Maison, bus et drapeau affichés dans le fil · icônes=%d" % icons.size())
-	if results != null:
-		var scores := results.find_children("OfficeRecentScore","Label",true,false)
-		check(scores.size()==5 and scores[0].text=="20 – 21","Cinq résultats du plus récent au plus ancien, score du club à gauche · "+str(scores.map(func(label: Label): return label.text)))
-		var crests := results.find_children("OfficeOpponentCrest","Control",true,false)
+	# La frise « Prochains matchs » n'existe plus (30/11) : la carte du prochain match montre l'écusson et le nom de l'adversaire.
+	var side := "Home" if fixtures[6].home.id == next_opponent.id else "Away"
+	var next_crest := card.find_child("OfficeNext%sClubCrest" % side,true,false)
+	# Le nom en grand est un Label de la carte ; le lien du nom (bouton transparent posé dessus) porte « Ouvrir · NOM ».
+	var next_name := card.find_child("OfficeNext%sClubName" % side,true,false) as Control
+	var nom_adverse := str(next_opponent.name).to_upper()
+	var nom_ecrit := card.find_children("*","Label",true,false).any(func(label: Label): return label.text.contains(nom_adverse))
+	check(next_crest!=null and next_name!=null and next_name.accessibility_name.contains(nom_adverse) and nom_ecrit,"La carte du prochain match affiche le blason et le nom de l'adversaire")
+	# Maison / bus / drapeau : la pastille de lieu de la carte (une seule rencontre à la fois).
+	var place := card.find_child("OfficeFixtureLocation",true,false)
+	# Le lieu est un libellé (« À DOMICILE ») précédé de son icône (maison, bus, drapeau), frères dans la carte.
+	var icone_lieu := place != null and place.get_index() > 0 and card.get_child(place.get_index() - 2) is Panel and card.get_child(place.get_index() - 1) is TextureRect
+	check(place is Label and not (place as Label).text.strip_edges().is_empty() and icone_lieu,"Le lieu du prochain match est affiché sur la carte")
+	if band != null:
+		var scores := card.find_children("OfficeRecentScore*","Label",true,false)
+		check(scores.size()==5 and scores[scores.size()-1].text=="20-21","Cinq résultats du plus ancien au plus récent, score du club à gauche · "+str(scores.map(func(label: Label): return label.text)))
+		var crests := card.find_children("OfficeRecentClubCrest_*","Control",true,false)
 		var last_opponent: Dictionary = fixtures[5].away if fixtures[5].home.id == app.model.club.id else fixtures[5].home
-		check(crests.size()==5 and crests[0].get_meta("opponent_id")==last_opponent.id,"Les cinq derniers résultats affichent les blasons adverses")
+		check(crests.size()==5 and crests[crests.size()-1].get_meta("opponent_id")==last_opponent.id,"Les cinq derniers résultats affichent les blasons adverses")
 		var viewport: Control = app.body_scroll
-		viewport.ensure_control_visible(results)
+		viewport.ensure_control_visible(band)
 		await settle()
-		check(viewport.get_global_rect().grow(1).encloses(results.get_global_rect()),"Cinq résultats entièrement visibles à 1440 × 900 une fois amenés à l'écran")
-	# Composition large : les résultats ne sont plus au Bureau (Calendrier) ; le Bureau étroit les garde.
-	check(results!=null or app.find_child("OfficeFixtureBody",true,false)!=null,"La bande des résultats apparaît après des matchs joués")
+		check(viewport.get_global_rect().grow(1).encloses(band.get_global_rect()),"Cinq résultats entièrement visibles à 1440 × 900 une fois amenés à l'écran")
+	check(band!=null,"La bande des résultats apparaît après des matchs joués")
 	await capture("48-bureau-cinq-resultats-1440x900")
 	app.model = original
 	root.size = Vector2i(2560,1440)
@@ -1104,6 +1105,15 @@ func rich_720_subpages() -> void:
 		check(playbook!=null and playbook.is_visible_in_tree(),"Plan de jeu riche en 720p · onglet %d" % tab)
 		rich_720_readable(playbook,"Plan de jeu · onglet %d" % tab)
 	app.management_ui.playbook_tab = 0
+	# Sélections (30/11/2026, accord de Léo via le directeur, 30/11) : mêmes fonctions, même seuil de 24 px.
+	for section: String in ["callups", "offers", "availability"]:
+		app.management_ui.international_section = section
+		app._navigate("Sélections")
+		await settle()
+		var selections := app.find_child("InternationalSelections",true,false) as Control
+		check(selections!=null and selections.is_visible_in_tree(),"Sélections riche en 720p · %s" % section)
+		rich_720_readable(selections,"Sélections · %s" % section)
+	app.management_ui.international_section = "callups"
 
 func navigation_flow() -> void:
 	app._navigate("Bureau")
@@ -1463,26 +1473,26 @@ func run() -> void:
 		var bytes := FileAccess.get_file_as_bytes(disk)
 		check(shell.render(app), "Rendu natif du Bureau pris en charge")
 		await settle()
-		for id in ["ImmersiveShell", "ImmersiveSidebar", "ImmersiveTopbar", "OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal", "OfficeTimeline"]:
+		for id in ["ImmersiveShell", "ImmersiveSidebar", "ImmersiveTopbar", "OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal"]:
 			check(app.find_child(id, true, false) != null, "Élément réel : " + id)
 		check(app.size.x >= 2500, "2560p exploités sans agrandir un canvas 1600p")
-		for id in ["OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal", "OfficeTimeline"]:
+		for id in ["OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal"]:
 			var tile: Control = app.find_child(id, true, false)
 			if tile == null: continue
 			check(tile.get_global_rect().end.x <= app.size.x + 1, "Tuile dans la largeur : " + id)
 			check(tile.size.x >= 300, "Largeur utile en 1440p : " + id)
 			# La page défile : seuls l'affiche, les priorités et le groupe tiennent dans le premier écran.
 			if id in ["OfficeFixture", "OfficeDecisions", "OfficeGroup"]: check(tile.get_global_rect().end.y <= app.body_scroll.get_global_rect().end.y + 1, "Tuile entièrement visible en 1440p : " + id)
-		var city := app.find_child("OfficeCityPreview", true, false)
-		var stadium := app.find_child("OfficeStadiumPreview", true, false)
-		check(city != null and city.get_meta("photo_kind", "") == "generated" and stadium != null and stadium.get_meta("photo_kind", "") == "generated", "Le Bureau de base affiche les illustrations de ville et de stade")
-		# Composition « Affiche et Gabi » (19/11/2026) : affiche et colonne de droite en haut, priorités et groupe dessous,
-		# puis classement et courrier, puis le profil à suivre ; colonne de Gabi (ou prochains matchs seuls) à droite.
-		var rects := {"OfficeFixture":Rect2(280,196,1496,430), "OfficeDecisions":Rect2(280,642,900,430),
-			"OfficeGroup":Rect2(1196,642,580,430), "OfficeStandings":Rect2(280,1088,1100,295),
-			"OfficeJournal":Rect2(1396,1088,1132,295)}
-		if app.coach.bureau_disponible(): rects["GabiBureau"] = Rect2(1792,196,736,876)
-		else: rects["OfficeTimeline"] = Rect2(1792,196,736,876)
+		# Refonte du 30/11 (accord de Léo via le directeur) : la carte du prochain match porte la photo du stade ; les aperçus
+		# ville / stade de l'ancien Bureau compact ne sont plus affichés.
+		var stadium := app.find_child("OfficeFixturePhoto", true, false) as TextureRect
+		check(stadium != null and stadium.texture != null, "Le Bureau de base affiche la photo du stade sur la carte du prochain match")
+		# Composition du 30/11/2026 (rectangles mesurés dans le vrai jeu à 2560x1440, avant le 1er match : sans bande du bas) :
+		# carte du prochain match pleine largeur, puis trois colonnes (classement ; action à faire et groupe ; courrier et saison).
+		var rects := {"OfficeFixture":Rect2(280,196,2248,330.3), "OfficeStandings":Rect2(280,542.3,740,880),
+			"OfficeDecisions":Rect2(1036,542.3,740,244), "OfficeGroup":Rect2(1036,802.3,740,620),
+			"OfficeJournal":Rect2(1792,542.3,736,378)}
+		if app.coach.bureau_disponible(): rects["GabiBureau"] = Rect2(1792,936.3,736,486)
 		reference_rects(rects)
 		await capture("01-bureau-2560x1440")
 		app._navigate("Effectif")

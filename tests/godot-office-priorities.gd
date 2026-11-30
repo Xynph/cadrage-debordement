@@ -108,8 +108,8 @@ func run() -> void:
 			check(action.has_focus(),"Focus clavier " + str(tasks[index].id))
 			var due := app.find_child("OfficePriorityDeadline"+str(index+1),true,false) as Label
 			check(due != null and due.text.begins_with(str(tasks[index].deadline)),"Échéance affichée")
-		# Composition large : le carnet de la semaine est celui de Gabi (plus de lien vers une fenêtre « carnet personnel »).
-		check(app.find_child("OpenCoachNotebook",true,false) == null,"Plus de lien vers une fenêtre « carnet personnel » au Bureau")
+		# Refonte du 30/11 : « Mon carnet → » (carnet de carrière) est dans le bloc Saison à toutes les tailles.
+		check(app.find_child("OpenCoachNotebook",true,false) != null,"Le lien « Mon carnet » est au Bureau (bloc Saison)")
 		check(app.find_child("OfficeTrainingAction",true,false) != null,"Entraînement reste accessible hors top trois")
 		await capture("bureau-priorites-"+str(dimensions.x))
 		var press := app.find_child("OfficePressPriorityAction",true,false) as Button

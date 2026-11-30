@@ -63,6 +63,8 @@ static func ecusson(club: Dictionary, largeur: int = 56, seuil_initiales: float 
 	var rect := image("ecusson-%s" % forme_ecusson(club), c[0], c[1], Vector2(largeur, largeur))
 	if rect == null: return null
 	rect.name = "ClubCrestRecolored"
+	# Écusson sans initiales (seuil démesuré, ex. Bureau : moins de 140 px) : aucun Label créé, pas seulement masqué.
+	if seuil_initiales >= 1.0e8: return rect
 	var initiales := Label.new()
 	initiales.text = str(_identite(club).get("abbr", "XV"))
 	initiales.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -76,9 +78,13 @@ static func ecusson(club: Dictionary, largeur: int = 56, seuil_initiales: float 
 	rect.add_child(initiales)
 	# Écusson réduit (tableaux, fiches à 1280) : des initiales sous 11 px seraient illisibles ; l'écusson garde
 	# alors ses seules couleurs, le nom du club étant toujours écrit à côté.
+	# Référence faible : une lambda qui capture le Label lui-même lève « Lambda capture was freed » si l'écusson est
+	# détruit entre l'appel différé et son exécution (écran reconstruit dans la même image).
+	var faible: WeakRef = weakref(initiales)
 	var lisible := func() -> void:
-		if is_instance_valid(initiales) and initiales.is_inside_tree():
-			initiales.visible = float(initiales.get_theme_font_size("font_size")) * initiales.get_global_transform().get_scale().y >= seuil_initiales
+		var etiquette := faible.get_ref() as Label
+		if etiquette != null and etiquette.is_inside_tree():
+			etiquette.visible = float(etiquette.get_theme_font_size("font_size")) * etiquette.get_global_transform().get_scale().y >= seuil_initiales
 	initiales.ready.connect(func() -> void: lisible.call_deferred())
 	rect.item_rect_changed.connect(func() -> void: lisible.call_deferred())
 	return rect
