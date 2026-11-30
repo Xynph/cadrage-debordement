@@ -209,6 +209,139 @@ test('Refus insultant, trois propositions au plus, abandon, budget et rallonge',
  } finally { jeu.fermer(); }
 });
 
+const REACTIONS_OK = r => ['satisfait', 'reserve', 'agace'].includes(r);
+// Pistes du marché (joueurs libres avec un agent), signables : prime dans la caisse et le budget, au moins deux saisons.
+const pistesLibres = (jeu, lire, n) => {
+ const plancher = lire("typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():1000");
+ const ids = jeu.call('snapshot').market.filter(p => p.available && p.agent && p.salary >= plancher * 3).map(p => p.id);
+ return lire(`${JSON.stringify(ids)}.filter(id=>{const p=S.market.find(x=>x.id===id),f=p&&contractFee(p,'recruit');
+  return p&&careerContractYears(p)>=2&&club().cash>=f&&!(typeof budgetTransfertsRefus==='function'&&budgetTransfertsRefus(f));}).slice(0,${n})`);
+};
+
+test('Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages', { timeout: 900000 }, () => {
+ const jeu = ouvrir({ testVm: true, hebdomadaire: true }), temoin = ouvrir({ testVm: true, hebdomadaire: true });
+ try {
+  creer(jeu, CLUB); creer(temoin, CLUB);
+  const { lire, run, refus } = outils(jeu), T = outils(temoin);
+  const riche = 'S.budgetTransferts.enveloppe=8e6;club().cash=3e7';
+  run(riche); T.run(riche);
+  const [p1, p2, p3, p4] = pistesLibres(jeu, lire, 4);
+  assert.ok(p4, 'quatre joueurs libres signables');
+  const marche = id => `S.market.find(p=>p.id===${JSON.stringify(id)})`;
+
+  // 1. Devis par joueur : consultation pure (rien d'écrit), prime = contractFee, aucun refus, pastilles seulement.
+  const etatAvant = lire('JSON.stringify(S)');
+  const devis = jeu.call('affaire_devis_contrat', { playerId: p1 }).meta.devis;
+  assert.equal(lire('JSON.stringify(S)'), etatAvant, 'le devis par joueur n’écrit rien');
+  assert.equal(lire('S.affairesTransferts===undefined'), true);
+  assert.equal(devis.id, null); assert.equal(devis.libre, true); assert.equal(devis.playerId, p1);
+  assert.equal(devis.prime, lire(`${marche(p1)}.price`), 'prime à la signature = prix du marché');
+  assert.equal(devis.indemnite, devis.prime);
+  assert.deepEqual(devis.refus, []); assert.deepEqual(devis.propositions, { n: 0, max: 3 });
+  assert.equal(devis.paliers.length, 5);
+  for (const p of devis.paliers) for (const y of devis.saisons) assert.ok(ACCUEIL.includes(p.accueil[y]), JSON.stringify(p));
+  assert.equal(devis.agent.demande.salaire, lire(`askingWage(${marche(p1)},'recruit')`), 'demande publique du marché');
+  assert.doesNotMatch(JSON.stringify(devis), INTERDIT, 'ni minimum ni probabilité dans le devis libre');
+  assert.doesNotMatch(JSON.stringify(devis), /%/);
+  assert.deepEqual(jeu.call('affaire_devis_contrat', { playerId: p1 }).meta.devis, devis, 'même jour, même devis');
+  // Rôle promis facultatif : accepté par le devis ; un rôle inconnu est refusé.
+  assert.equal(jeu.call('affaire_devis_contrat', { playerId: p1, role: 'rotation' }).meta.devis.options.role, 'rotation');
+  assert.match(refus('affaire_devis_contrat', { playerId: p1, role: 'star' }), /rôle/);
+
+  // 2. Première proposition sous la demande : l'affaire naît (libre, sans club, étape 3), contre-demande de l'agent.
+  const saisons = 2, ask = devis.agent.demande.salaire;
+  let salaire = Math.max(devis.paliers[0].salaire, arrondiHaut(ask * 0.76, 100));
+  const m1 = jeu.call('affaire_contrat', { playerId: p1, salaire, saisons }), a1 = m1.meta.affaire;
+  assert.equal(a1.libre, true); assert.equal(a1.clubId, -1); assert.equal(a1.sens, 'achat'); assert.equal(a1.club.nom, '');
+  assert.equal(a1.indemnite, devis.prime); assert.equal(a1.propositions.n, 1);
+  assert.ok(m1.meta.affaires.some(x => x.id === a1.id) && m1.clubLife.affairesTransferts.affaires.some(x => x.id === a1.id), 'affaire listée');
+  assert.equal(a1.etape, 3, 'contre-demande à la première proposition : ' + JSON.stringify(a1.echanges));
+  assert.equal(a1.etapeLibelle, 'Contrat du joueur');
+  assert.ok(REACTIONS_OK(a1.reaction));
+  assert.ok(a1.agent.demande.salaire > salaire && a1.agent.demande.saisons === saisons);
+  assert.deepEqual(a1.echanges.map(e => [e.de, e.kind]), [['nous', 'offre'], ['agent', 'contre']]);
+  assert.doesNotMatch(JSON.stringify(m1.clubLife.affairesTransferts), INTERDIT);
+  // Le devis par l'affaire garde la contre-demande ; par joueur, il retrouve l'affaire ouverte.
+  assert.equal(jeu.call('affaire_devis_contrat', { playerId: p1 }).meta.devis.id, a1.id);
+  assert.deepEqual(jeu.call('affaire_devis_contrat', { id: a1.id }).meta.devis.agent.demande, a1.agent.demande);
+
+  // 3. Contre-proposition au minimum révélé (par joueur : même affaire) : accord de principe, prime et arrivée immédiate.
+  salaire = a1.agent.demande.salaire;
+  const a2 = jeu.call('affaire_contrat', { playerId: p1, salaire, saisons }).meta.affaire;
+  assert.equal(a2.id, a1.id, 'même affaire');
+  assert.equal(a2.etape, 4); assert.equal(a2.statut, 'a_traiter'); assert.equal(a2.reaction, 'satisfait'); assert.equal(a2.etapeLibelle, 'Accord de principe');
+  assert.deepEqual(Object.keys(a2.accord).sort(), ['arrivee', 'budgetApres', 'indemnite', 'masseApres', 'saisons', 'salaire']);
+  assert.equal(a2.accord.indemnite, devis.prime); assert.equal(a2.accord.salaire, salaire); assert.equal(a2.accord.saisons, saisons); assert.equal(a2.accord.arrivee, 'immediate');
+  assert.match(refus('affaire_contrat', { playerId: p1, salaire, saisons }), /accord est déjà trouvé/);
+
+  // 4. Signature par la logique de recruit : mêmes effets que la commande recruit directe (carrière témoin, même graine).
+  const effets = L => L.lire(`(()=>{const p=club().players.find(x=>x.id===${JSON.stringify(p1)});return {cash:club().cash,ledger:S.ledger.slice(0,3),
+   joueur:p?{salary:p.salary,contractEnd:p.contractEnd,joinedSeason:p.joinedSeason,joinedRound:p.joinedRound,clause:p.clauseLiberatoire??null}:null,effectif:club().players.length,
+   marche:S.market.some(x=>x.id===${JSON.stringify(p1)}),budget:S.budgetTransferts.depense,talk:S.economy.talks[talkKey(${JSON.stringify(p1)},'recruit')]?.status};})()`);
+  assert.equal(effets({ lire }).joueur, null, 'pas encore signé');
+  const m4 = jeu.call('affaire_signer', { id: a1.id }), s4 = m4.meta.affaire;
+  assert.equal(s4.statut, 'conclu'); assert.equal(s4.echanges.at(-1).kind, 'signature'); assert.equal(s4.echanges.at(-1).montant, devis.prime);
+  assert.equal(m4.meta.negotiation.status, 'signed', 'negotiateContract accepte le minimum de l’affaire');
+  const direct = temoin.call('recruit', { playerId: p1, salary: salaire, years: saisons, confirmed: true });
+  assert.equal(direct.meta.negotiation.status, 'signed');
+  const ea = effets({ lire }), eb = effets(T);
+  assert.deepEqual(ea, eb, 'affaire_signer libre = recruit direct (solde, grand livre, effectif, budget)');
+  assert.equal(ea.marche, false); assert.equal(ea.joueur.salary, salaire); assert.equal(ea.joueur.contractEnd, lire('S.season') + saisons - 1);
+  assert.equal(s4.accord.budgetApres >= 0 && s4.accord.masseApres > 0, true);
+  // Relation avec l'agent : comptée une fois (+1 à l'accord), pas une seconde fois à la signature.
+  const rel = L => L.lire(`(()=>{const v=tonAgentVue(${JSON.stringify(p1)});return S.tonAgent?.relations?.[v.agent]??0;})()`);
+  assert.equal(rel({ lire }), rel(T), 'relation : +1 à l’accord, comme recruit, sans doublon');
+  assert.match(refus('affaire_signer', { id: a1.id }), /pas ouverte/);
+  const lettres = lire('affairesTransfertsCourriersLibres(S)');
+  assert.equal(lettres.length, 1); assert.equal(lettres[0].affaire, a1.id); assert.equal(lettres[0].vars.montant.length > 0, true);
+  assert.equal(lire('affairesTransfertsCourriers(S)').length, 0, 'pas de courrier « indemnité réglée à un vendeur » pour un libre');
+  assert.equal(lire('(validateCareer(S),true)'), true);
+
+  // 5. Rupture : proposition insultante, l'agent coupe court ; joueur fermé jusqu'à la journée suivante.
+  const ask2 = jeu.call('affaire_devis_contrat', { playerId: p2 }).meta.devis.agent.demande.salaire;
+  const r2 = jeu.call('affaire_contrat', { playerId: p2, salaire: Math.max(lire("typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():1000"), arrondiHaut(ask2 * 0.4, 100)), saisons: 1 }).meta.affaire;
+  assert.equal(r2.statut, 'refuse'); assert.equal(r2.reaction, 'agace'); assert.equal(r2.echanges.at(-1).kind, 'refus');
+  assert.match(refus('affaire_contrat', { playerId: p2, salaire: ask2, saisons: 1 }), /prochaine journée/);
+  assert.deepEqual(jeu.call('affaire_devis_contrat', { playerId: p2 }).meta.devis.refus.map(x => x.code), ['ferme']);
+  // Affaire ouverte puis laissée : abandonnée à la journée suivante ; le joueur fermé se rouvre.
+  const o3 = jeu.call('affaire_contrat', { playerId: p3, salaire: arrondiHaut(jeu.call('affaire_devis_contrat', { playerId: p3 }).meta.devis.agent.demande.salaire * 0.76, 100), saisons: 1 }).meta.affaire;
+  assert.equal(o3.statut, 'a_traiter');
+  const semaine = lire('S.economy.week');
+  run('S.economy.week++');
+  try {
+   assert.equal(jeu.call('snapshot').clubLife.affairesTransferts.affaires.find(x => x.id === o3.id).statut, 'abandonne', 'affaire de la veille abandonnée');
+   assert.deepEqual(jeu.call('affaire_devis_contrat', { playerId: p2 }).meta.devis.refus, [], 'journée suivante : le joueur négocie de nouveau');
+   assert.match(refus('affaire_contrat', { id: o3.id, salaire: 5000, saisons: 1 }), /pas ouverte/);
+  } finally { run(`S.economy.week=${semaine}`); }
+
+  // 6. Refus du marché en pastilles (devis.refus) et à la proposition : calendrier, places, budget, A2R.
+  const sous = (code, fn) => { jeu.bridge.vm.run(`globalThis.__sauve=${code.split('=')[0]};${code}`); try { fn(); } finally { jeu.bridge.vm.run(`${code.split('=')[0]}=globalThis.__sauve`); } };
+  const offre4 = { playerId: p4, salaire: arrondiHaut(ask2, 100), saisons: 1 };
+  sous("calendrierRefusRecrue=()=>'Marché des joueurs libres fermé.'", () => {
+   assert.deepEqual(jeu.call('affaire_devis_contrat', { playerId: p4 }).meta.devis.refus, [{ code: 'calendrier', raison: 'Marché des joueurs libres fermé.' }]);
+   assert.match(refus('affaire_contrat', offre4), /fermé/);
+  });
+  sous('professionalPlaces=()=>0', () => {
+   assert.deepEqual(jeu.call('affaire_devis_contrat', { playerId: p4 }).meta.devis.refus.map(x => x.code), ['places']);
+   assert.match(refus('affaire_contrat', offre4), /complet/);
+  });
+  sous("a2rRefusRecrue=w=>w>=2000?'L’A2R n’homologue pas ce contrat.':''", () => {
+   assert.ok(jeu.call('affaire_devis_contrat', { playerId: p4 }).meta.devis.paliers.every(p => p.a2r === p.salaire >= 2000));
+   assert.match(refus('affaire_contrat', { ...offre4, salaire: Math.max(2000, offre4.salaire) }), /A2R/);
+  });
+  assert.equal(lire('budgetTransfertsVue().actif'), true, 'budget de transferts actif');
+  const depense = lire('S.budgetTransferts.depense');
+  run('S.budgetTransferts.depense=S.budgetTransferts.enveloppe+S.budgetTransferts.report+(S.budgetTransferts.rallonge||0)+S.budgetTransferts.reconstitue');
+  const hb = jeu.call('affaire_devis_contrat', { playerId: p4 }).meta.devis.refus;
+  assert.deepEqual(hb.map(x => x.code), ['budget']); assert.ok(Number.isFinite(hb[0].rallonge));
+  assert.match(refus('affaire_contrat', offre4), /budget/i);
+  run(`S.budgetTransferts.depense=${depense}`);
+  assert.equal(lire('S.affairesTransferts.affaires').constructor, Object);
+  assert.equal(Object.values(lire('S.affairesTransferts.affaires')).filter(a => a.playerId === p4).length, 0, 'aucune affaire créée par une proposition refusée');
+  assert.equal(lire('(validateCareer(S),true)'), true);
+ } finally { jeu.fermer(); temoin.fermer(); }
+});
+
 test('Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité', { timeout: 600000 }, () => {
  const jeu = ouvrir({ testVm: true, hebdomadaire: true });
  try {

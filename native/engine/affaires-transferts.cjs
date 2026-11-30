@@ -13,6 +13,9 @@
 // Valeurs de jeu : affaires-transferts.json (injecté dans la VM par native-systems.cjs : nativeAffairesReglages).
 // Commandes : affaire_devis, affaire_offre, affaire_accepter_demande, affaire_devis_contrat, affaire_contrat, affaire_signer,
 // affaire_abandonner. Réponses dans meta.affaire (une ligne de la vue), meta.affaires (liste) et meta.devis (devis).
+// Joueur libre (S.market, 30/11/2026) : affaire_devis_contrat {playerId, role?, prime?, clause?} (consultation, devis.refus),
+// affaire_contrat {playerId, salaire, saisons, role?, prime?, clause?} crée l'affaire (libre:true, clubId -1, étape 3) à la
+// première proposition ; affaire_signer {id} signe par la logique de recruit (gestion.cjs, nativeContratSigner).
 // Projection : clubLife.affairesTransferts = {available, affaires:[ligne]}.
 const REGLAGES = require('./affaires-transferts.json');
 const files = Object.freeze([]);
@@ -44,7 +47,9 @@ function factory() {
   && entier(a.etape) && a.etape >= 1 && a.etape <= 4 && STATUTS.includes(a.statut) && typeof a.ouverteJour === 'string' && (a.echeanceJour === null || typeof a.echeanceJour === 'string') && (a.reponseJour === null || typeof a.reponseJour === 'string')
   && Array.isArray(a.echanges) && a.echanges.length <= 80 && a.echanges.every(echangeValide) && obj(a.propositions) && entier(a.propositions.n) && entier(a.propositions.max)
   && (a.reaction === null || REACTIONS.includes(a.reaction)) && obj(a.club) && (a.club.demandeMin === null || Number.isFinite(a.club.demandeMin)) && obj(a.agent)
-  && (a.agent.demande === null || obj(a.agent.demande) && Number.isFinite(a.agent.demande.salaire) && entier(a.agent.demande.saisons)) && (a.accord === null || obj(a.accord));
+  && (a.agent.demande === null || obj(a.agent.demande) && Number.isFinite(a.agent.demande.salaire) && entier(a.agent.demande.saisons)) && (a.accord === null || obj(a.accord))
+  // Joueur libre (S.market) : pas de club vendeur, étapes 3 (contrat) et 4 (accord), journée de l'affaire.
+  && (a.libre === undefined || a.libre === true && a.sens === 'achat' && a.clubId === -1 && a.etape >= 3 && typeof a.journee === 'string');
  const etatValide = e => obj(e) && e.version === 1 && entier(e.suivant) && e.suivant >= 1 && obj(e.affaires) && Object.keys(e.affaires).length <= 400 && Object.entries(e.affaires).every(([id, a]) => affaireValide(a, id));
  function etat(ecrire) {
   const s = vm();
@@ -53,7 +58,13 @@ function factory() {
   if (ecrire && s) s.affairesTransferts = neuf;
   return neuf;
  }
+ // Joueur libre : l'accord de l'agent ne tient que la journée (comme les talks du marché, dist/economy.js) ; une affaire
+ // libre « à traiter » d'une journée passée est abandonnée (écrite ici, simulée à l'affichage dans toutes()).
+ const journee = s => String(s.season) + ':' + String(s.economy?.week ?? '');
+ const perimee = (a, s) => a.libre === true && a.statut === 'a_traiter' && a.journee !== journee(s);
+ function expirer(e) { const s = vm(); for (const a of Object.values(e.affaires)) if (perimee(a, s)) a.statut = 'abandonne'; }
  function purger(e) {
+  expirer(e);
   const max = R().gardeAffaires, ids = Object.keys(e.affaires);
   if (ids.length <= max) return;
   const finies = ids.filter(id => ORDRE[e.affaires[id].statut] >= ORDRE.conclu);
@@ -64,7 +75,15 @@ function factory() {
   const s = vm(), ordre = [clubId, s.club].filter(entier);
   for (const c of ordre) { const p = s.clubs[c]?.players.find(x => x.id === id); if (p) return { p, club: s.clubs[c] }; }
   for (const c of s.clubs) { const p = c.players.find(x => x.id === id); if (p) return { p, club: c }; }
+  const m = trouverMarche(id); if (m) return { p: m, club: null };
   return null;
+ }
+ // Joueur libre : sur le marché (S.market), puis dans le club après la signature.
+ const trouverMarche = id => (Array.isArray(vm().market) ? vm().market : []).find(x => x && x.id === id) || null;
+ function trouverLibre(id) {
+  const s = vm(), m = trouverMarche(id); if (m) return { p: m, club: null };
+  const p = s.clubs[s.club]?.players.find(x => x.id === id);
+  return p ? { p, club: s.clubs[s.club] } : null;
  }
  function niveauRecruteur(s) {
   const l = (s.staffCareer?.people || []).flat().filter(p => p && p.role === 'scout' && p.clubId === s.club && Number.isFinite(p.level) && p.contractEnd >= s.season).map(p => p.level);
@@ -83,15 +102,15 @@ function factory() {
  const VERDICT_ACCUEIL = { bon: 'ok', incertain: 'contre', mal: 'non' };
  const delta = (reel, estime) => RANG[reel] > RANG[estime] ? 'up' : RANG[reel] < RANG[estime] ? 'down' : null;
  // ------------------------------------------------------------------ vues
- const libelle = a => R().etapes[a.sens === 'achat' ? 'achat' : 'vente'][a.etape] || '';
+ const libelle = a => R().etapes[a.libre === true ? 'libre' : a.sens === 'achat' ? 'achat' : 'vente'][a.etape] || '';
  function classement(s, c) {
   try { if (typeof ranked !== 'function') return null; const i = ranked().findIndex(x => x.id === c.id); return i >= 0 ? i + 1 : null; } catch (e) { return null; }
  }
  function ligne(a) {
-  const s = vm(), t = trouver(a.playerId, a.clubId), c = s.clubs[a.clubId];
-  const fourchette = s.qualitesJoueurs?.mode === 'fourchette' && t && t.club.id !== s.club;
+  const s = vm(), t = a.libre === true ? trouverLibre(a.playerId) : trouver(a.playerId, a.clubId), c = a.clubId >= 0 ? s.clubs[a.clubId] : null;
+  const fourchette = s.qualitesJoueurs?.mode === 'fourchette' && t && (!t.club || t.club.id !== s.club);
   const p = t?.p;
-  return { ...a, etapeLibelle: libelle(a),
+  return { ...a, libre: a.libre === true, etapeLibelle: libelle(a),
    joueur: { id: a.playerId, nom: p?.name ?? a.nom ?? '', poste: p?.pos ?? a.poste ?? '', age: p?.age ?? a.age ?? null, note: p && !fourchette ? Math.round(Number(p.rating) || 0) : null, contratFin: p?.contractEnd ?? null },
    club: { ...a.club, id: a.clubId, nom: c?.name ?? '', classement: c ? classement(s, c) : null } };
  }
@@ -112,6 +131,8 @@ function factory() {
   // Offre disparue sans réponse (expirée) : affaire abandonnée à l'affichage.
   const offres = new Set((s.economy?.offers || []).filter(o => o.expires >= s.economy.week).map(o => o.id));
   for (const [id, a] of Object.entries(res)) if (a.sens === 'vente' && a.statut === 'a_traiter' && a.offerId && !offres.has(a.offerId)) res[id] = { ...a, statut: 'abandonne' };
+  // Affaire libre d'une journée passée : abandonnée à l'affichage (écrite à la prochaine commande, expirer()).
+  for (const [id, a] of Object.entries(res)) if (perimee(a, s)) res[id] = { ...a, statut: 'abandonne' };
   return res;
  }
  function lignes() {
@@ -225,7 +246,10 @@ function factory() {
   return { ask: typeof tonAgentDemandeAffaire === 'function' ? tonAgentDemandeAffaire(ask, pl.id) : ask,
    min: years ? (typeof tonAgentSeuilAffaire === 'function' ? tonAgentSeuilAffaire(reservationWage(pl, 'recruit', years), pl.id) : reservationWage(pl, 'recruit', years)) : null };
  }
+ // Devis par joueur libre ({playerId}) ou affaire libre ({id}) : devisLibre ; sinon l'achat entre clubs, inchangé.
+ const demandeLibre = p => typeof p.playerId === 'string' && p.id === undefined || typeof p.id === 'string' && etat(false).affaires[p.id]?.libre === true;
  function devisContrat(p) {
+  if (demandeLibre(p)) return devisLibre(p);
   if (Object.keys(p).length !== 1 || typeof p.id !== 'string') fail('affaire invalide');
   const s = vm(), a = affaireContrat(p.id, 3), t = trouver(a.playerId, a.clubId);
   if (!t) fail('joueur introuvable');
@@ -248,14 +272,25 @@ function factory() {
   return REACTIONS[Math.max(ecart, HUMEUR_NIVEAU[humeur] ?? 0)];
  }
  function contrat(p) {
+  if (demandeLibre(p)) return contratLibre(p);
   if (Object.keys(p).length !== 3 || typeof p.id !== 'string' || !entier(p.salaire) || p.salaire < 1000 || p.salaire > 100000 || ![1, 2, 3].includes(p.saisons)) fail('proposition de contrat invalide');
   const s = vm(), e = etat(true), a = affaireContrat(p.id, 3), t = trouver(a.playerId, a.clubId);
   if (!t) fail('joueur introuvable');
-  const pl = t.p, G = R().agent, max = R().propositionsMax;
+  const pl = t.p, max = R().propositionsMax;
   if (p.saisons > saisonsMax(pl)) fail('cette durée dépasse la retraite prévue du joueur');
   if (a.propositions.n >= max) fail('trois propositions déjà faites');
   const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire) : ''; if (a2r) throw Error(a2r);
-  const { ask, min } = salaires(pl, p.saisons), estime = min * (1 + bruit(s, 'contrat:' + pl.id + ':' + p.saisons));
+  const { ask, min } = salaires(pl, p.saisons);
+  repondreAgent(s, a, pl, p, ask, min, () => {
+   const per = IM().periode(), v = budgetVue();
+   return { indemnite: a.indemnite, salaire: p.salaire, saisons: p.saisons, arrivee: arrivee(per), budgetApres: v.actif ? Math.max(0, v.disponible - a.indemnite) : Math.max(0, Math.round(s.clubs[s.club].cash) - a.indemnite), masseApres: masse() + p.salaire };
+  });
+  return reponse(a);
+ }
+ // Réponse de l'agent à une proposition (achat entre clubs et joueur libre) : accord, refus ou contre-demande, réaction en
+ // trois mots, patience et relation (ton-agent.cjs). `accord()` rend l'accord de principe propre au sens de l'affaire.
+ function repondreAgent(s, a, pl, p, ask, min, accord) {
+  const G = R().agent, max = R().propositionsMax, estime = min * (1 + bruit(s, 'contrat:' + pl.id + ':' + p.saisons));
   const ratioEstime = p.salaire / estime, avant = ratioEstime >= G.accueil.bon ? 'bon' : ratioEstime >= G.accueil.incertain ? 'incertain' : 'mal';
   const reel = p.salaire >= min ? 'ok' : p.salaire < ask * G.insultant ? 'non' : 'contre';
   const n = a.propositions.n + 1, patience = typeof tonAgentPatience === 'function' ? Math.min(max, tonAgentPatience(pl.id)) : max;
@@ -267,8 +302,7 @@ function factory() {
   if (reel === 'ok') {
    ouvrirEchange(a, { de: 'agent', kind: 'accord', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: null });
    a.reaction = 'satisfait'; a.contrat = { salaire: p.salaire, saisons: p.saisons }; a.agent.demande = null; a.etape = 4; relation(1);
-   const per = IM().periode(), v = budgetVue();
-   a.accord = { indemnite: a.indemnite, salaire: p.salaire, saisons: p.saisons, arrivee: arrivee(per), budgetApres: v.actif ? Math.max(0, v.disponible - a.indemnite) : Math.max(0, Math.round(s.clubs[s.club].cash) - a.indemnite), masseApres: masse() + p.salaire };
+   a.accord = accord();
   } else if (reel === 'non' || n >= patience) {
    ouvrirEchange(a, { de: 'agent', kind: 'refus', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: null });
    a.reaction = 'agace'; a.statut = 'refuse'; relation(reel === 'non' ? -2 : -1);
@@ -277,11 +311,131 @@ function factory() {
    ouvrirEchange(a, { de: 'agent', kind: 'contre', montant: min, unite: 'eur_sem', saisons: p.saisons, verdict: null });
    a.reaction = niveauReaction(p.salaire / min, humeur);
   }
+ }
+ // ------------------------------------------------------------------ joueur libre (S.market) : affaire sans club vendeur
+ // Même objet affaire (sens 'achat', libre:true, clubId -1), étapes 3 (contrat) puis 4 (accord) ; indemnite = prime à la
+ // signature (contractFee). Pas d'écart de l'agent en plus : askingWage et reservationWage d'une piste du marché sont déjà
+ // enveloppés par ton-agent.cjs (demande, seuil) ; rôle promis, prime en plus et clause (facultatifs) sont actifs le temps
+ // du calcul, comme à la signature (gestion.cjs, nativeContratSigner) : le minimum de l'affaire est celui de negotiateContract.
+ const CLES_OFFRE = ['role', 'prime', 'clause'];
+ function optionsOffre(p) {
+  const o = {};
+  if (p.role !== undefined) { if (!['titulaire', 'rotation', 'espoir', 'appoint'].includes(p.role)) fail('rôle inconnu'); o.role = p.role; }
+  if (p.prime !== undefined) { if (!entier(p.prime) || p.prime < 0) fail('prime invalide'); o.prime = p.prime; }
+  if (p.clause !== undefined) { if (!['sans', 'haute', 'moyenne', 'basse'].includes(p.clause)) fail('clause invalide'); o.clause = p.clause; }
+  return o;
+ }
+ function avecOffre(pl, o, saisons, fn) {
+  const charge = { years: saisons };
+  if (o.prime !== undefined) charge.prime = o.prime;
+  if (o.clause !== undefined) charge.clause = o.clause;
+  const extras = typeof clausesPreparer === 'function' ? clausesPreparer(pl, 'recruit', charge) : null;
+  try { return o.role && typeof roleContratAvec === 'function' ? roleContratAvec(pl, o.role, fn) : fn(); }
+  finally { if (extras && typeof clausesFin === 'function') clausesFin(); }
+ }
+ const libreOuverte = (e, id) => Object.values(e.affaires).find(a => a.libre === true && a.playerId === id && a.statut === 'a_traiter' && !perimee(a, vm())) || null;
+ // Rupture avec l'agent (« coupe court ») : joueur fermé jusqu'à la journée suivante, par l'affaire ou par l'ancienne négociation.
+ function fermeLibre(id) {
+  const s = vm(), j = journee(s);
+  if (Object.values(etat(false).affaires).some(a => a.libre === true && a.playerId === id && a.statut === 'refuse' && a.journee === j)) return true;
+  const t = typeof talkKey === 'function' ? s.economy?.talks?.[talkKey(id, 'recruit')] : null;
+  return !!t && (t.status === 'withdrawn' || t.status === 'counter' && t.attempts >= 3);
+ }
+ // Refus du marché (pastilles de l'écran) : {code, raison} ; mêmes gardes que la commande recruit (gestion.cjs).
+ function refusLibre(pl, prime, o) {
+  const s = vm(), r = [], cal = typeof calendrierRefusRecrue === 'function' ? calendrierRefusRecrue() : '';
+  if (s.live && !s.live.finished) r.push({ code: 'match', raison: 'Indisponible pendant un match.' });
+  if (cal) r.push({ code: 'calendrier', raison: cal });
+  if (fermeLibre(pl.id)) r.push({ code: 'ferme', raison: 'Le joueur ne négociera plus avant la prochaine journée.' });
+  if (typeof professionalPlaces === 'function' && professionalPlaces() <= 0) r.push({ code: 'places', raison: 'Effectif complet.' });
+  if (s.clubs[s.club].cash < prime) r.push({ code: 'caisse', raison: 'Trésorerie insuffisante pour la prime.' });
+  const hb = horsBudget(prime); if (hb) r.push({ code: 'budget', raison: hb, rallonge: rallongePour(prime) });
+  if (saisonsMax(pl) < 1) r.push({ code: 'retraite', raison: 'Sa carrière ne permet plus de contrat.' });
+  const role = o.role && typeof roleContratRefus === 'function' ? roleContratRefus(pl, o.role) : ''; if (role) r.push({ code: 'role', raison: role });
+  return r;
+ }
+ // Affaire libre visée par {id} (étape donnée) ou ouverte cette journée pour {playerId} (null si aucune).
+ function affaireLibre(p, etape) {
+  if (p.id === undefined) return libreOuverte(etat(false), p.playerId);
+  const a = etat(false).affaires[p.id];
+  if (!a || a.libre !== true || (p.playerId !== undefined && p.playerId !== a.playerId)) fail('affaire inconnue');
+  if (a.statut !== 'a_traiter' || perimee(a, vm()) || a.etape !== etape) fail(a.statut === 'a_traiter' && a.etape === 4 && etape === 3 ? 'un accord est déjà trouvé avec l’agent' : 'cette étape n’est pas ouverte');
+  return a;
+ }
+ function devisLibre(p) {
+  if (Object.keys(p).some(k => !['id', 'playerId', ...CLES_OFFRE].includes(k))) fail('affaire invalide');
+  const s = vm(), o = optionsOffre(p), ouverte = affaireLibre(p, 3), id = ouverte ? ouverte.playerId : p.playerId, pl = trouverMarche(id);
+  if (!pl) fail('joueur absent du marché');
+  const G = R().agent, max = saisonsMax(pl), saisons = [1, 2, 3].filter(y => y <= max), voulues = Math.min(saisonsVoulues(pl), max);
+  return avecOffre(pl, o, saisons.at(-1) || 1, () => {
+   const base = askingWage(pl, 'recruit'), prime = contractFee(pl, 'recruit'), vu = new Set();
+   const paliersSalaire = G.paliers.map(r => Math.max(1000, arrondi(base * r, G.arrondi))).filter(f => !vu.has(f) && vu.add(f)), grille = {};
+   for (const y of saisons) {
+    const estime = reservationWage(pl, 'recruit', y) * (1 + bruit(s, 'contrat:' + pl.id + ':' + y));
+    grille[y] = paliersSalaire.map(w => { const r = w / estime; return r >= G.accueil.bon ? 'bon' : r >= G.accueil.incertain ? 'incertain' : 'mal'; });
+   }
+   const actuelle = masse(), nom = typeof tonAgentNom === 'function' ? tonAgentNom(pl.id) : 'L’agent';
+   return { devis: { id: ouverte ? ouverte.id : null, libre: true, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age },
+    agent: { nom, demande: ouverte?.agent.demande || { salaire: base, saisons: voulues }, saisonsVoulues: voulues },
+    saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
+    masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, prime, indemnite: prime, refus: refusLibre(pl, prime, o),
+    budget: { ...budgetVue(), caisse: Math.round(s.clubs[s.club].cash) }, options: o,
+    propositions: ouverte ? { ...ouverte.propositions } : { n: 0, max: R().propositionsMax } } };
+  });
+ }
+ function contratLibre(p) {
+  const plancher = typeof budgetActif === 'function' && budgetActif() ? budgetPlancherHebdo() : 1000;
+  if (Object.keys(p).some(k => !['id', 'playerId', 'salaire', 'saisons', ...CLES_OFFRE].includes(k)) || !entier(p.salaire) || p.salaire < plancher || p.salaire > 100000 || ![1, 2, 3].includes(p.saisons)) fail('proposition de contrat invalide');
+  const s = vm(), e = etat(true);
+  expirer(e);
+  let a = affaireLibre(p, 3);
+  if (a && a.etape !== 3) fail('un accord est déjà trouvé avec l’agent');
+  const id = a ? a.playerId : p.playerId, pl = trouverMarche(id), o = optionsOffre(p), max = R().propositionsMax;
+  if (!pl) fail('joueur absent du marché');
+  if (p.saisons > saisonsMax(pl)) fail('cette durée dépasse la retraite prévue du joueur');
+  if (a && a.propositions.n >= max) fail('trois propositions déjà faites');
+  const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire) : ''; if (a2r) throw Error(a2r);
+  avecOffre(pl, o, p.saisons, () => {
+   const prime = contractFee(pl, 'recruit'), refus = refusLibre(pl, prime, o);
+   if (refus.length) throw Error(refus[0].raison);
+   const ask = askingWage(pl, 'recruit'), min = reservationWage(pl, 'recruit', p.saisons);
+   if (!a) {
+    const nid = 'a' + e.suivant++;
+    a = e.affaires[nid] = { id: nid, sens: 'achat', libre: true, playerId: pl.id, clubId: -1, etape: 3, statut: 'a_traiter', ouverteJour: jour(), journee: journee(s), echeanceJour: null, reponseJour: null, echanges: [],
+     propositions: { n: 0, max }, reaction: null, club: { demandeMin: null }, agent: { demande: null }, accord: null, nom: pl.name, poste: pl.pos, age: pl.age, indemnite: prime, contrat: null };
+    purger(e);
+   }
+   a.indemnite = prime;
+   repondreAgent(s, a, pl, p, ask, min, () => {
+    Object.assign(a.contrat, o);
+    const v = budgetVue();
+    return { indemnite: prime, salaire: p.salaire, saisons: p.saisons, arrivee: 'immediate', budgetApres: v.actif ? Math.max(0, v.disponible - prime) : Math.max(0, Math.round(s.clubs[s.club].cash) - prime), masseApres: masse() + p.salaire };
+   });
+  });
   return reponse(a);
+ }
+ // Signature d'un libre : la logique de la commande recruit (gestion.cjs), sans recompter l'essai ni la relation (déjà
+ // comptés par l'affaire). L'accord ne tient que la journée ; negotiateContract retrouve le minimum de l'affaire.
+ function signerLibre(p) {
+  const s = vm(), a = affaireLibre(p, 4);
+  if (!a || !a.contrat || !entier(a.indemnite)) fail('accord incomplet');
+  if (typeof nativeContratSigner !== 'function') fail('signature indisponible');
+  const charge = { playerId: a.playerId, salary: a.contrat.salaire, years: a.contrat.saisons, confirmed: true };
+  for (const k of CLES_OFFRE) if (a.contrat[k] !== undefined) charge[k] = a.contrat[k];
+  const res = nativeContratSigner('recruit', charge, { sansTon: true });
+  if (res?.negotiation?.status !== 'signed') throw Error(res?.negotiation?.message || 'L’accord ne tient plus.');
+  a.indemnite = res.negotiation.fee;
+  ouvrirEchange(a, { de: 'nous', kind: 'signature', montant: a.indemnite, unite: 'eur', verdict: 'ok', delta: null });
+  a.statut = 'conclu';
+  const v = budgetVue();
+  a.accord = { ...a.accord, indemnite: a.indemnite, arrivee: 'immediate', budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), masseApres: masse() };
+  a.conclu = jour();
+  return reponse(a, res);
  }
  // ------------------------------------------------------------------ signature et abandon
  function signer(p) {
   if (Object.keys(p).length !== 1 || typeof p.id !== 'string') fail('affaire invalide');
+  if (etat(false).affaires[p.id]?.libre === true) return signerLibre(p);
   const s = vm(), e = etat(true), a = affaireContrat(p.id, 4);
   if (!a.contrat || !entier(a.indemnite)) fail('accord incomplet');
   const res = IM().conclure({ playerId: a.playerId, sellerId: a.clubId, fee: a.indemnite, salary: a.contrat.salaire, years: a.contrat.saisons });
@@ -328,10 +482,16 @@ function factory() {
  // ------------------------------------------------------------------ courrier « [joueur] a signé »
  function courriers(s) {
   if (!s?.worldMode || !etatValide(s.affairesTransferts)) return [];
-  return Object.values(s.affairesTransferts.affaires).filter(a => a.sens === 'achat' && a.statut === 'conclu').map(a => {
+  return Object.values(s.affairesTransferts.affaires).filter(a => a.sens === 'achat' && a.statut === 'conclu' && a.libre !== true).map(a => {
    const c = s.clubs[a.clubId];
    return { key: 'sig:' + a.id, player: a.playerId, club: a.clubId, affaire: a.id, vars: { joueur: a.nom || '', vendeur: c?.name || '', montant: euros(a.indemnite || 0), arrivee: a.accord?.arrivee === 'immediate' ? 'tout de suite' : a.accord?.arrivee === '1er mai' ? 'le 1er mai' : 'le 1er juillet' } };
   });
+ }
+ // Joueur libre : gabarit sans vendeur (club-mail.json, affaire_signature_libre), prime à la signature.
+ function courriersLibres(s) {
+  if (!s?.worldMode || !etatValide(s.affairesTransferts)) return [];
+  return Object.values(s.affairesTransferts.affaires).filter(a => a.libre === true && a.statut === 'conclu')
+   .map(a => ({ key: 'sig:' + a.id, player: a.playerId, club: -1, affaire: a.id, vars: { joueur: a.nom || '', montant: euros(a.indemnite || 0) } }));
  }
  // ------------------------------------------------------------------ domaine
  function execute(command, p) {
@@ -356,8 +516,9 @@ function factory() {
  function installHooks() {
   globalThis.affairesVenteReponse = (p, fn) => venteReponse(p, fn);
   globalThis.affairesTransfertsCourriers = s => courriers(s);
+  globalThis.affairesTransfertsCourriersLibres = s => courriersLibres(s);
   return true;
  }
- return { project, validate, execute, installHooks, etatValide, courriers, niveauReaction, ampleur };
+ return { project, validate, execute, installHooks, etatValide, courriers, courriersLibres, niveauReaction, ampleur };
 }
 module.exports = { files, commands, factory, prelude, REGLAGES };
