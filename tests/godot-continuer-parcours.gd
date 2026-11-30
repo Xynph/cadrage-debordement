@@ -2,7 +2,7 @@ extends SceneTree
 ## Parcours de « Continuer » dans le vrai jeu (Godot réel + worker réel, carrière Monde) : du 13/07 au premier jour de match,
 ## chaque clic arrive là où `ui/continuer_arrivee.gd` l'a décidé ; le bouton garde son libellé fixe, sans flèche ni destination ;
 ## l'arrivée varie (plusieurs écrans, jamais un écran inconnu de la table) ; un arrêt obligatoire n'est jamais détourné.
-## CD_CONTINUER_CLUBS=<ids séparés par des virgules> : clubs parcourus l'un après l'autre dans le même processus (défaut 29,7,102 : les « graines » de la
+## CD_CONTINUER_CLUBS=<ids séparés par des virgules> : clubs parcourus l'un après l'autre dans le même processus (défaut 29,7,102,55 : les « graines » de la
 ## vérification) ; CD_CONTINUER_CLUB=<id> pour un seul club (la répartition d'ensemble n'est alors pas jugée).
 ## CD_CONTINUER_SEQUENCE=<fichier> : écrit la suite des arrivées (comparaison entre deux lancements : même sauvegarde, même suite).
 ## Accord de Léo via le directeur, 30/11/2026. Vitesse maximale : aucune attente en temps réel.
@@ -46,6 +46,19 @@ func command(id: String, payload: Dictionary = {}) -> bool:
 	check(app.bridge.last_response_ok, "Worker réel · " + id + " · " + app.last_error)
 	return app.bridge.last_response_ok
 
+## Textes « rien à voir » (écran vide) visibles à l'écran : un écran d'arrivée tiré ne doit en montrer aucun.
+const TEXTES_VIDES := ["Aucun résultat", "Aucun fait sportif", "Infirmerie vide", "Pas encore de classement", "Aucune offre", "Aucun message", "Aucun courrier", "Aucune rencontre", "Aucun joueur"]
+func textes_vides() -> Array:
+	var trouves: Array = []
+	for noeud: Node in app.find_children("*", "Label", true, false):
+		var etiquette := noeud as Label
+		if etiquette == null or not etiquette.is_visible_in_tree(): continue
+		for vide: String in TEXTES_VIDES:
+			# Le Calendrier garde son encart de classement même fermé : son contenu neuf est l'affiche, pas le classement.
+			if app.route == "Calendrier" and vide == "Pas encore de classement": continue
+			if etiquette.text.contains(vide): trouves.append(etiquette.text)
+	return trouves
+
 ## Tous les boutons qui reprennent l'action principale (Continuer de la barre et ses doublons dans les écrans).
 func boutons_continuer() -> Array[Button]:
 	var out: Array[Button] = []
@@ -80,7 +93,7 @@ func balayage(etat: String) -> void:
 	check(trouves >= 3, "%s : au moins 3 boutons Continuer repérés sur les écrans (%d)" % [etat, trouves])
 	# Le jour de match, les boutons qui mènent au même écran portent le même nom que la barre.
 	if etat == "jour de match":
-		for paire: Array in [["Classements", "CompetitionPrepareMatch", "PRÉPARATION"], ["Calendrier", "CompetitionFixturePrepare", "PRÉPARATION"], ["Préparation", "PreparationGoMatch", "AVANT-MATCH"]]:
+		for paire: Array in [["Bureau", "OfficePreparationAction", "PRÉPARATION"], ["Classements", "CompetitionPrepareMatch", "PRÉPARATION"], ["Calendrier", "CompetitionFixturePrepare", "PRÉPARATION"], ["Préparation", "PreparationGoMatch", "AVANT-MATCH"]]:
 			app._navigate(paire[0])
 			await settle(3)
 			var doublon := app.find_child(paire[1], true, false) as Button
@@ -107,7 +120,7 @@ func parcours(limite: int, jusqu_au_match: bool) -> void:
 		var date_apres := str(app.model.meta.get("calendarToday", ""))
 		var arret: Dictionary = app.model.meta.get("advanceUntilEvent", {}).get("stop", {}) if app.model.meta.get("advanceUntilEvent") is Dictionary else {}
 		var obligatoire: bool = Arrivee.obligatoire(app.model)
-		print("CD_ARRIVEE ", JSON.stringify({"du": date_avant, "au": date_apres, "arret": str(arret.get("kind", "")) + "/" + str(arret.get("type", "")), "ecran": app.route, "obligatoire": obligatoire, "detail": str(arret.get("detail", "")).left(70)}))
+		print("CD_ARRIVEE ", JSON.stringify({"du": date_avant, "au": date_apres, "arret": str(arret.get("kind", "")) + "/" + str(arret.get("type", "")), "ecran": app.route, "obligatoire": obligatoire, "raison": str(app.get_meta(Arrivee.META_RAISON, "")), "candidats": app.get_meta(Arrivee.META_CANDIDATS, []), "detail": str(arret.get("detail", "")).left(70)}))
 		suite.append(date_apres + " " + str(arret.get("kind", "")) + " " + app.route)
 		check(date_apres >= date_avant, "Continuer ne recule jamais le calendrier (" + date_avant + " → " + date_apres + ")")
 		check(app.route in table or app.route in ["Bureau", "Préparation", "Match", "Réception", "Composition", "Classements", "Recrutement", "Formation", "Centre", "Club", "Presse", "Finances", "Effectif", "infirmerie", "fiche"], "Écran d'arrivée connu : " + app.route)
@@ -118,6 +131,11 @@ func parcours(limite: int, jusqu_au_match: bool) -> void:
 			tirages.append(app.route)
 		# Arrivée ordinaire : ni arrêt obligatoire ni arrêt imposé par le moteur (courrier prioritaire, écran désigné).
 		if libre: ordinaires.append(app.route)
+		# Jamais un écran vide : l'écran où l'on arrive par tirage ne montre aucun des textes « rien à voir ».
+		if libre and app.route != "Bureau":
+			await settle(3)
+			var vides := textes_vides()
+			check(vides.is_empty(), "Écran d'arrivée sans rien de neuf (%s, %s) : %s" % [app.route, str(arret.get("kind", "")), str(vides)])
 		# Un arrêt obligatoire n'est jamais détourné : rendez-vous / décision / entretien => la scène ou La reprise s'ouvre.
 		if str(arret.get("kind", "")) in ["rendez_vous", "decision", "conversation"]:
 			check(obligatoire, "Arrêt obligatoire reconnu : " + str(arret.get("kind", "")))
@@ -131,7 +149,7 @@ func run() -> void:
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
 	for ligne: Dictionary in Arrivee.DESTINATIONS: table.append(str(ligne.route))
-	var clubs := (OS.get_environment("CD_CONTINUER_CLUBS") if not OS.get_environment("CD_CONTINUER_CLUBS").is_empty() else OS.get_environment("CD_CONTINUER_CLUB") if not OS.get_environment("CD_CONTINUER_CLUB").is_empty() else "29,7,102").split(",")
+	var clubs := (OS.get_environment("CD_CONTINUER_CLUBS") if not OS.get_environment("CD_CONTINUER_CLUBS").is_empty() else OS.get_environment("CD_CONTINUER_CLUB") if not OS.get_environment("CD_CONTINUER_CLUB").is_empty() else "29,7,102,55").split(",")
 	var tous: Array = []
 	var premier := true
 	for identifiant: String in clubs:
@@ -153,16 +171,24 @@ func run() -> void:
 			if fichier != null: fichier.store_string("
 ".join(suite))
 	# Variété (décision de Léo via le directeur, 30/11/2026), comme dans Football Manager : après Continuer, le Bureau environ une
-	# fois sur deux (entre 40 % et 60 % des arrivées ordinaires sur l'ensemble des clubs), au moins cinq écrans occasionnels
-	# différents. Sans les trois clubs, le test ne juge pas la répartition (une seule carrière est trop courte).
+	# fois sur deux (entre 40 % et 60 % des arrivées ordinaires sur l'ensemble des clubs), la Réception au plus 45 % des
+	# arrivées occasionnelles, au moins cinq écrans occasionnels différents et au moins 25 % des clics ailleurs qu'au Bureau ou
+	# à la Réception. Sans les trois clubs, le test ne juge pas la répartition (une seule carrière est trop courte).
 	var autres := {}
 	for ecran: String in tous:
 		if ecran != "Bureau": autres[ecran] = true
 	var part_bureau := float(tous.count("Bureau")) / maxf(1.0, float(tous.size()))
 	print("CD_ARRIVEE_REPARTITION ", JSON.stringify({"clubs": clubs, "arrivees": tous.size(), "part_bureau": part_bureau, "autres": autres.keys()}))
+	var occasionnelles := tous.filter(func(e: String): return e != "Bureau")
+	var part_reception := float(occasionnelles.count("Réception")) / maxf(1.0, float(occasionnelles.size()))
+	var ailleurs := occasionnelles.filter(func(e: String): return e != "Réception")
+	var part_ailleurs := float(ailleurs.size()) / maxf(1.0, float(tous.size()))
+	print("CD_ARRIVEE_REPARTITION2 ", JSON.stringify({"reception_dans_occasionnelles": part_reception, "ailleurs_dans_tous": part_ailleurs}))
 	if clubs.size() >= 3:
 		check(part_bureau >= 0.4 and part_bureau <= 0.6, "Bureau : %.0f %% des %d arrivées ordinaires (entre 40 %% et 60 %%)" % [part_bureau * 100.0, tous.size()])
+		check(part_reception <= 0.45, "Réception : %.0f %% des %d arrivées occasionnelles (≤ 45 %%)" % [part_reception * 100.0, occasionnelles.size()])
 		check(autres.size() >= 5, "Au moins 5 écrans occasionnels différents : %s" % str(autres.keys()))
+		check(part_ailleurs >= 0.25, "Au moins 25 %% des clics ailleurs qu'au Bureau ou à la Réception : %.0f %%" % [part_ailleurs * 100.0])
 	finish()
 
 ## Un club : carrière neuve, clics jusqu'au match, match joué, clics après (et match suivant si le calendrier est serré).

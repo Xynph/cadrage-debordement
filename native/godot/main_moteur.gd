@@ -78,6 +78,10 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	if m.bridge.last_response_ok and received_command not in ["epcr_preview", "competition_editor_preview"]: m.last_error = ""
 	if response_ok:
 		var arrivee: Dictionary = {}
+		# Raison de l'arrivée de ce clic, remise à jour à TOUS les arrêts (obligatoire, imposée, libre) ; candidats du tirage effacés.
+		if received_command == CareerProgression.CONTINUE_COMMAND:
+			m.set_meta(ContinuerArrivee.META_RAISON, ContinuerArrivee.raison(value, reception_id))
+			m.set_meta(ContinuerArrivee.META_CANDIDATS, [])
 		if m.pending_route.is_empty() and received_command == CareerProgression.CONTINUE_COMMAND: arrivee = ContinuerArrivee.arrivee(m, model_before, value, reception_id)
 		if not m.pending_route.is_empty(): m.route = m.pending_route
 		m.pending_route = ""

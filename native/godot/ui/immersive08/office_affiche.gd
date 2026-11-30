@@ -102,7 +102,7 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 		D.text(card, 66, y + 60, terrain, 21, Charte.IVOIRE_2, 500, 640, HORIZONTAL_ALIGNMENT_LEFT, true).name = "OfficeFixtureVenue"
 	var valide: bool = app.model.get("selection", {}).get("valid", false)
 	D.text(card, 28, y + 98, "Feuille complète" if valide else "Feuille à préparer", 21, Charte.V if valide else Charte.IVOIRE, 700, 330)
-	_principal(card, Rect2(28, y + 118, 340, 54), "PRÉPARER LE MATCH", func(): app._navigate("Préparation"), "OfficePreparationAction", app.accent)
+	_principal(card, Rect2(28, y + 118, 340, 54), app.match_day_caption("PRÉPARER LE MATCH").trim_suffix("  →"), func(): app._navigate("Préparation"), "OfficePreparationAction", app.accent)
 	_lien(card, 392, y + 129, "Vérifier les 23 →", func(): app._navigate("Composition"), "OfficeSelectionAction", 21)
 	_face_a_face(card, app, home, away, Rect2(demi + 40, y - 8, demi - 68, 190))
 

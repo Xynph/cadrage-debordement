@@ -98,8 +98,23 @@ func _initialize() -> void:
 	# Sujet du courrier : l'écran que le courrier concerne devient candidat (jamais un écran de décision ni une négociation).
 	var avec_sujet := func(ecran: String, affaire: Variant) -> Dictionary:
 		return modele(1, "p1", "2026-09-02", {"kind": "info", "type": "courrier", "ecran": "Réception", "mail": "mail-9"}, {"clubLife": {"press": {"journal": {"x": 0}, "history": [], "lastOutcome": null}, "clubMail": {"mails": [{"id": "mail-9", "ecran": ecran, "affaireId": affaire, "joueur": null}]}}})
-	var sujet_finances: Dictionary = Arrivee.choisir(base, avec_sujet.call("Finances", null), "", "")
-	check(Array(sujet_finances.get("candidats", [])).any(func(c: Dictionary): return c.cle == "sujet" and c.route == "Finances") and Array(sujet_finances.candidats).any(func(c: Dictionary): return c.route == "Réception"), "Courrier sur les finances : Finances et Réception candidates")
+	var avec_blesse := func(ecran: String) -> Dictionary:
+		var m: Dictionary = avec_sujet.call(ecran, null)
+		m.squad = [{"id": "p1", "injury": 3}]
+		return m
+	var sujet_infirmerie: Dictionary = Arrivee.choisir(base, avec_blesse.call("infirmerie"), "", "")
+	check(Array(sujet_infirmerie.get("candidats", [])).any(func(c: Dictionary): return c.cle == "sujet" and c.route == "Effectif"), "Courrier d'infirmerie avec un blessé : Effectif (infirmerie) candidate")
+	check(not Array(Arrivee.choisir(base, avec_sujet.call("infirmerie", null), "", "").get("candidats", [])).any(func(c: Dictionary): return c.cle == "sujet"), "Courrier d'infirmerie sans blessé : jamais candidat (infirmerie vide)")
+	for general: String in ["Finances", "Presse", "Club", "Classements", "Calendrier", "Formation"]:
+		check(not Array(Arrivee.choisir(base, avec_sujet.call(general, null), "", "").get("candidats", [])).any(func(c: Dictionary): return c.cle == "sujet"), "Courrier sur un écran général (" + general + ") : jamais candidat, son contenu neuf n'est pas garanti")
+	# Plafond de la Réception : au plus 40 % des arrivées occasionnelles de la session.
+	var seule_reception := modele(1, "p1", "2026-09-02", {"kind": "message"})
+	check(Arrivee.choisir(base, seule_reception, "", "", 0, 10, 4).get("route", "") == "Bureau", "Réception au plafond (5 sur 11) : le Bureau")
+	var allait := false
+	for jour in 20:
+		var m := modele(1, "p1", "2026-09-%02d" % (jour + 1), {"kind": "message"})
+		if Arrivee.choisir(base, m, "", "", 0, 10, 3).get("route", "") == "Réception": allait = true
+	check(allait, "Réception sous le plafond (4 sur 11) : encore possible")
 	for ecran_decision: String in ["Préparation", "Composition", "Vestiaire", "prolongation", "affaire", "tests"]:
 		check(not Array(Arrivee.choisir(base, avec_sujet.call(ecran_decision, null), "", "").get("candidats", [])).any(func(c: Dictionary): return c.cle == "sujet"), "Courrier sur un écran de décision (" + ecran_decision + ") : jamais candidat")
 	check(not Array(Arrivee.choisir(base, avec_sujet.call("ventes", "affaire-1"), "", "").get("candidats", [])).any(func(c: Dictionary): return c.cle == "sujet"), "Courrier portant une négociation : jamais candidat")
@@ -135,7 +150,7 @@ func _initialize() -> void:
 			dernier_occasionnel = str(a.get("route", "")) if a.get("route", "") != "Bureau" else dernier_occasionnel
 		check(stable, "Sauvegarde %s : même jour, même mémoire, même destination" % str(sauvegarde[0]))
 	var part_bureau := float(bureau_total) / float(essais)
-	check(part_bureau >= 0.3 and part_bureau <= 0.6, "Avec du neuf partout, le Bureau reçoit environ la moitié des arrivées (%.0f %% sur %d essais)" % [part_bureau * 100.0, essais])
+	check(part_bureau <= 0.15, "Avec du neuf partout, un écran occasionnel presque toujours (Bureau %.0f %% sur %d essais ; la répartition réelle, avec les arrêts sans neuf, est jugée par le parcours)" % [part_bureau * 100.0, essais])
 	# Jamais trois Bureau d'affilée : après deux arrivées de suite au Bureau, un écran occasionnel (s'il y en a un).
 	var jamais_trois := true
 	for jour in 28:

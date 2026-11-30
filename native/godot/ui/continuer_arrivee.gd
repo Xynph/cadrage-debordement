@@ -25,7 +25,7 @@ extends RefCounted
 ## Revue de presse : l'onglet « Revue de presse » de Compétitions remplacera l'écran « Presse » ; ce jour-là, changer
 ## uniquement la route de la ligne « presse » (et l'onglet à ouvrir si besoin).
 const DESTINATIONS := [
-	{"route": "Réception", "cle": "courrier", "poids": 3, "plafond": 1},
+	{"route": "Réception", "cle": "courrier", "poids": 1, "plafond": 1},
 	{"route": "Presse", "cle": "presse", "poids": 2},
 	{"route": "Effectif", "cle": "effectif", "poids": 2},
 	{"route": "Recrutement", "cle": "recrutement", "poids": 2},
@@ -41,22 +41,29 @@ const DESTINATIONS := [
 ## « conference » et « invitation » : la conférence de presse rétablie (arrêt non sautable) ; le moteur ne les émet pas encore.
 const OBLIGATOIRES := ["match", "rendez_vous", "decision", "conversation", "calendrier", "blocage", "limite", "arret", "conference", "invitation"]
 ## Part des arrivées ordinaires (avec du neuf visible ailleurs) qui vont dans un écran occasionnel ; le reste, le Bureau.
-const P_OCCASIONNEL := 0.62
+const P_OCCASIONNEL := 0.95
 const BUREAU := "Bureau"
 const PLAFOND_NEUF := 3
 const SUJET_POIDS := 3
-## Écrans de courrier qu'on peut ouvrir sans décision lourde (champ `ecran` du courrier du club, club-mail.cjs).
-const ECRANS_SUJET := ["Finances", "infirmerie", "contrats", "Effectif", "ventes", "Presse", "fiche", "Formation", "Club", "Classements", "Calendrier", "Recrutement"]
+## Écrans de courrier qu'on peut ouvrir sur L'ÉLÉMENT du courrier (champ `ecran` du courrier du club, club-mail.cjs) : une liste
+## filtrée ou une fiche, jamais un écran général dont le contenu neuf n'est pas garanti (Presse, Club, Classements, Finances…).
+const ECRANS_SUJET := ["infirmerie", "contrats", "fiche", "ventes"]
 const META_DERNIER := "continuer_dernier_ecran"
 ## Pourquoi Continuer est arrivé là au dernier clic : "obligatoire", "imposee" (écran du moteur) ou "libre" (Bureau ou tirage).
 const META_RAISON := "continuer_raison"
 ## Nombre d'arrivées de suite au Bureau (mémoire anti-série).
 const META_SERIE_BUREAU := "continuer_serie_bureau"
+## Arrivées occasionnelles de la session (total et dont Réception) : la Réception ne dépasse pas `PART_RECEPTION_MAX` d'entre elles.
+const META_OCC_TOTAL := "continuer_occasionnelles"
+const META_OCC_RECEPTION := "continuer_occasionnelles_reception"
+const PART_RECEPTION_MAX := 0.4
+## Candidats du dernier tirage (routes) : lecture des tests et du diagnostic.
+const META_CANDIDATS := "continuer_candidats"
 
 ## Écran d'arrivée choisi, ou {} (mécanique d'avant : rester où l'on est, ou l'écran propre à l'arrêt).
 ## avant / apres : modèles avant et après l'avance ; dernier : écran précédent de Continuer ("" au début).
 ## Rend {"route": String, "cle": String, "candidats": Array}.
-static func choisir(avant: Dictionary, apres: Dictionary, reception_id: String, dernier: String, serie_bureau: int = 0) -> Dictionary:
+static func choisir(avant: Dictionary, apres: Dictionary, reception_id: String, dernier: String, serie_bureau: int = 0, occasionnelles: int = 0, dont_reception: int = 0) -> Dictionary:
 	if obligatoire(apres) or imposee(apres, reception_id): return {}
 	var arret: Dictionary = _arret(apres)
 	# Offre reçue pour un joueur : toujours le Recrutement, sur la page des offres (l'élément concerné), sans tirage.
@@ -73,6 +80,9 @@ static func choisir(avant: Dictionary, apres: Dictionary, reception_id: String, 
 	# Mémoire : pas deux fois de suite le même écran occasionnel si un autre existe.
 	var occasionnels: Array = candidats
 	if occasionnels.size() > 1: occasionnels = occasionnels.filter(func(c: Dictionary): return str(c.route) != dernier)
+	# Plafond de la Réception : au plus `PART_RECEPTION_MAX` des arrivées occasionnelles de la session ; au-delà, elle n'est pas tirée.
+	if float(dont_reception + 1) / float(occasionnelles + 1) > PART_RECEPTION_MAX:
+		occasionnels = occasionnels.filter(func(c: Dictionary): return str(c.route) != "Réception")
 	var base := graine(apres)
 	# Par défaut le Bureau ; un écran occasionnel seulement avec du neuf visible, une fois sur `P_OCCASIONNEL` environ.
 	# Jamais trois arrivées de suite au Bureau s'il existe un écran occasionnel.
@@ -135,10 +145,10 @@ static func _neuf(cle: String, avant: Dictionary, apres: Dictionary, arret: Dict
 			if genre in ["message", "international", "a_noter"]: n += 1
 			if genre == "info" and (str(arret.get("ecran", "")) == "Réception" or not str(arret.get("mail", "")).is_empty()): n += 1
 			return n
-		# Presse : la coupure et les résultats du Journal (résultats des divisions), ou un échange neuf à l'Historique.
+		# Presse : un résultat NEUF dans la division que le Journal affiche (celle du championnat du manager), ou un échange neuf à
+		# l'Historique ; jamais « Aucun résultat ».
 		"presse":
-			var n := 0
-			if _empreinte(_resultats_presse(avant)) != _empreinte(_resultats_presse(apres)): n += 1
+			var n := _nouveaux_resultats_presse(avant, apres)
 			n += maxi(0, _taille(_presse(apres, "history")) - _taille(_presse(avant, "history")))
 			return n
 		# Effectif : un joueur blessé ou revenu (le statut se lit sur sa ligne).
@@ -178,18 +188,29 @@ static func _neuf(cle: String, avant: Dictionary, apres: Dictionary, arret: Dict
 			var suivant_apres: Variant = apres.get("next")
 			if not suivant_apres is Dictionary or suivant_apres.is_empty(): return 0
 			return 1 if _empreinte([suivant_avant.get("id"), suivant_avant.get("date")] if suivant_avant is Dictionary else null) != _empreinte([suivant_apres.get("id"), suivant_apres.get("date")]) else 0
-		# Club : la cellule médicale (nombre de suivis, affiché sur la ligne des installations).
+		# Club : un suivi médical NEUF (la ligne « Cellule médicale » affiche le nombre de suivis) ; jamais « 0 suivi ».
 		"club":
-			return 1 if _taille(_suivis_medicaux(avant)) != _taille(_suivis_medicaux(apres)) else 0
+			return 1 if _taille(_suivis_medicaux(apres)) > _taille(_suivis_medicaux(avant)) else 0
 	return 0
 
+## Résultats de la division que le Journal de la Presse affiche (celle du championnat du manager, sinon la première).
 static func _resultats_presse(modele: Dictionary) -> Array:
-	var divisions: Variant = _presse(modele, "journal")
-	var out: Array = []
-	if divisions is Dictionary and divisions.get("divisions") is Array:
-		for division: Variant in divisions.divisions:
-			if division is Dictionary: out.append(division.get("results", []))
-	return out
+	var journal: Variant = _presse(modele, "journal")
+	if not journal is Dictionary or not journal.get("divisions") is Array or journal.divisions.is_empty(): return []
+	var choisie: Variant = journal.divisions[0]
+	var ligue := str(modele.get("meta", {}).get("leagueId", ""))
+	for division: Variant in journal.divisions:
+		if division is Dictionary and str(division.get("id", "")) == ligue: choisie = division
+	return choisie.get("results", []) if choisie is Dictionary and choisie.get("results") is Array else []
+
+## Résultats affichés par le Journal et absents du modèle d'avant (identifiant ou empreinte).
+static func _nouveaux_resultats_presse(avant: Dictionary, apres: Dictionary) -> int:
+	var connus := {}
+	for resultat: Variant in _resultats_presse(avant): connus[_empreinte(resultat)] = true
+	var n := 0
+	for resultat: Variant in _resultats_presse(apres):
+		if not connus.has(_empreinte(resultat)): n += 1
+	return n
 
 static func _suivis_medicaux(modele: Dictionary) -> Variant:
 	return modele.get("clubLife", {}).get("clubSupport", {}).get("medical", {}).get("players")
@@ -220,6 +241,8 @@ static func _sujet(apres: Dictionary, arret: Dictionary) -> Dictionary:
 		if not courrier is Dictionary or str(courrier.get("id", "")) != id: continue
 		var ecran := str(courrier.get("ecran", ""))
 		if ecran not in ECRANS_SUJET or courrier.get("affaireId") is String and not str(courrier.affaireId).is_empty(): return {}
+		# L'infirmerie filtrée n'est montrée que si quelqu'un est blessé ; « ventes » que s'il y a des offres ou des mises en vente.
+		if ecran == "infirmerie" and _blesses(apres).is_empty(): return {}
 		return {"route": load("res://ui/club_mail.gd").route_of(ecran), "ecran": ecran, "joueur": str(courrier.get("joueur", "")) if courrier.get("joueur") is String else ""}
 	return {}
 
@@ -237,19 +260,25 @@ static func _nouveaux_courriers(avant: Dictionary, apres: Dictionary) -> int:
 		if courrier is Dictionary and not connus.has(str(courrier.get("id", ""))) and str(courrier.get("status", "")) != "lu": n += 1
 	return n
 
-## Joueurs dont la condition physique a franchi le seuil d'alerte (70 %), visible sur leur ligne de l'effectif.
+## Changement de forme visible dans l'effectif : joueurs dont la condition physique (chiffre coloré de leur ligne) a franchi le
+## seuil d'alerte (70 %) ou changé de dizaine ; au moins quatre joueurs pour que l'écart se voie d'un coup d'œil.
 static func _ecart_forme(avant: Dictionary, apres: Dictionary) -> int:
 	var anciens := {}
 	var effectif: Variant = avant.get("squad")
 	if effectif is Array:
 		for joueur: Variant in effectif:
-			if joueur is Dictionary: anciens[str(joueur.get("id", ""))] = float(joueur.get("condition", 100)) < 70.0
-	var n := 0
+			if joueur is Dictionary: anciens[str(joueur.get("id", ""))] = float(joueur.get("condition", 100))
+	var seuil := 0
+	var dizaine := 0
 	var nouveaux: Variant = apres.get("squad")
 	if nouveaux is Array:
 		for joueur: Variant in nouveaux:
-			if joueur is Dictionary and anciens.has(str(joueur.get("id", ""))) and (float(joueur.get("condition", 100)) < 70.0) != anciens[str(joueur.get("id", ""))]: n += 1
-	return n
+			if not joueur is Dictionary or not anciens.has(str(joueur.get("id", ""))): continue
+			var avant_c: float = anciens[str(joueur.get("id", ""))]
+			var apres_c := float(joueur.get("condition", 100))
+			if (apres_c < 70.0) != (avant_c < 70.0): seuil += 1
+			elif int(apres_c / 10.0) != int(avant_c / 10.0): dizaine += 1
+	return seuil + (1 if seuil + dizaine >= 4 else 0)
 
 ## Résultats des autres ligues (classements de `leagues`) : le journal du monde les affiche.
 static func _resultats_ligues(modele: Dictionary) -> Array:
@@ -335,6 +364,11 @@ static func tirage_graine(valeur: int) -> float:
 # ---------------------------------------------------------------------------------------------------------------------
 # Côté coque (main_moteur.gd) : applique le choix à l'application.
 
+## Raison de l'arrivée de ce clic, mise à jour à TOUS les arrêts : "obligatoire", "imposee" (écran du moteur) ou "libre" (Bureau ou tirage).
+static func raison(apres: Dictionary, reception_id: String) -> String:
+	if obligatoire(apres): return "obligatoire"
+	return "imposee" if imposee(apres, reception_id) or str(_arret(apres).get("kind", "")) == "offre" else "libre"
+
 ## Appelé à la réponse de « Continuer » (avance ordinaire seulement). Rend {"route", "oublier"} (écran où arriver ; `oublier` :
 ## refermer d'abord les sous-pages mémorisées) ou {} (mécanique d'avant : rester où l'on est, ou l'écran imposé par le moteur).
 ## `avant` : modèle d'avant la réponse ; `apres` : modèle reçu ; `reception_id` : courrier prioritaire neuf, s'il y en a un.
@@ -347,9 +381,9 @@ static func arrivee(app: Control, avant: Dictionary, apres: Dictionary, receptio
 	if is_instance_valid(directeur) and (directeur.active() or directeur.active_meeting() or directeur.match_immersed()): return {}
 	if app.route in ["Match", "Accueil", "Création"]: return {}
 	var dernier := str(app.get_meta(META_DERNIER, ""))
-	var choix := choisir(avant, apres, reception_id, dernier, int(app.get_meta(META_SERIE_BUREAU, 0)))
-	app.set_meta(META_RAISON, "obligatoire" if obligatoire(apres) else "imposee" if imposee(apres, reception_id) or str(_arret(apres).get("kind", "")) == "offre" else "libre")
+	var choix := choisir(avant, apres, reception_id, dernier, int(app.get_meta(META_SERIE_BUREAU, 0)), int(app.get_meta(META_OCC_TOTAL, 0)), int(app.get_meta(META_OCC_RECEPTION, 0)))
 	if choix.is_empty(): return {}
+	app.set_meta(META_CANDIDATS, Array(choix.get("candidats", [])).map(func(c: Dictionary): return str(c.route) + ("/" + str(c.cle) if str(c.cle) != str(c.route).to_lower() else "")))
 	var route := str(choix.route)
 	var oublier := true
 	if str(choix.cle) == "bureau":
@@ -376,6 +410,10 @@ static func arrivee(app: Control, avant: Dictionary, apres: Dictionary, receptio
 		# L'offre reçue : la page des ventes du Recrutement, pas sa liste d'accueil.
 		route = load("res://ui/club_mail.gd").prepare(app, "ventes", "", false)
 		oublier = false
+	# Arrivée occasionnelle tirée : comptée pour le plafond de la Réception (la page des offres d'une offre reçue n'est pas un tirage).
+	if str(choix.cle) != "bureau" and str(_arret(apres).get("kind", "")) != "offre":
+		app.set_meta(META_OCC_TOTAL, int(app.get_meta(META_OCC_TOTAL, 0)) + 1)
+		if route == "Réception": app.set_meta(META_OCC_RECEPTION, int(app.get_meta(META_OCC_RECEPTION, 0)) + 1)
 	app.set_meta(META_DERNIER, route)
 	app.set_meta(META_SERIE_BUREAU, int(app.get_meta(META_SERIE_BUREAU, 0)) + 1 if route == BUREAU else 0)
 	return {"route": route, "oublier": oublier}
