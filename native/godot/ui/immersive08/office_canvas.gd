@@ -108,13 +108,17 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	Socle.fixture_h = clampf(roundf(hauteur * .34), 400.0, float(FIXTURE_H))
 	var y := 0.0
 	Socle.forme_vide = bande_vide(app)
+	# Petite densité : le classement s'élargit (noms entiers au plancher de 12 px), le milieu et le courrier se resserrent.
+	var cols: Array = ([860, 690, 666] if C.density < .6 else [820, 700, 696]) if C.density < .7 else COL_W
+	# Toute la ligue au classement avant tout : si elle ne tient pas, la carte du match cède de sa hauteur (jusqu'à
+	# l'échelle minimale de son haut) ; ce qui manque encore passe en « … +N », jamais un club de zone.
+	var manque := Bas.classement_complet_h(app.model, float(cols[0])) + 1.0 - (hauteur - carte_h() - GAP)
+	if manque > 0.0: Socle.fixture_h = maxf(minf(Socle.fixture_h, Affiche.fixture_h_min()), Socle.fixture_h - manque)
 	var carte_h := carte_h()
 	var fixture := _plate(page, Rect2(0, y, largeur, carte_h), "OfficeFixture")
 	_fixture(fixture, app, largeur)
 	y += carte_h + GAP
 	var hc := floorf(hauteur - y)
-	# Petite densité : le classement s'élargit (noms entiers au plancher de 12 px), le milieu et le courrier se resserrent.
-	var cols: Array = ([860, 690, 666] if C.density < .6 else [820, 700, 696]) if C.density < .7 else COL_W
 	var x := 0
 	_standings(_titree(page, Rect2(x, y, cols[0], hc), "CLASSEMENT", "OfficeStandings"), app, cols[0], int(hc))
 	x += int(cols[0]) + GAP
@@ -132,9 +136,20 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var buste_min := 150.0 * (float(app.size.y) / 1080.0) / maxf(.1, C.density * Socle.echelle) + 2.0
 	var saison_gabi := 176.0 + buste_min
 	var lettres_max := 5
-	var avec_gabi := gabi and buste_min <= 270.0 and 78.0 + pas_l * lettres_max + GAP + saison_gabi <= hc
-	var lettres := lettres_max if avec_gabi else clampi(int((hc - GAP - saison_min - 78.0) / pas_l), 3, lettres_max)
+	# Gabi garde sa place si son buste tient sous le bilan avec cinq lettres, sinon avec quatre ; la décision ne dépend
+	# que de la géométrie (jamais de la longueur de sa phrase). Sans lui, le bilan reste compact et toute la hauteur libre
+	# revient au COURRIER (lettres plus aérées, une ou deux de plus) : jamais de grand vide dans le bloc SAISON.
+	var bulle_tient := droite - 48.0 - 270.0 * .92 - 20.0 - Charte.decalage(260.0) - 36.0 >= 120.0
+	var lettres_gabi := 0
+	if gabi and bulle_tient and buste_min <= 270.0:
+		for n: int in [lettres_max, lettres_max - 1]:
+			if 78.0 + pas_l * n + GAP + saison_gabi <= hc:
+				lettres_gabi = n
+				break
+	var avec_gabi := lettres_gabi > 0
+	var lettres := lettres_gabi if avec_gabi else clampi(int((hc - GAP - saison_min - 78.0) / pas_l), 3, lettres_max)
 	var journal_h := 78.0 + pas_l * lettres
+	if not avec_gabi: journal_h = maxf(journal_h, hc - GAP - saison_min)
 	_journal(_titree(page, Rect2(x, y, droite, journal_h), "COURRIER", "OfficeJournal"), app, droite, journal_h)
 	var saison := Rect2(x, y + journal_h + GAP, droite, hc - journal_h - GAP)
 	if gabi:

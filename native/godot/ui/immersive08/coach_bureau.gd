@@ -59,14 +59,10 @@ func _disposer_bureau(zone: Control) -> void:
 	var carnet_h := y + 4
 	D.place(carnet, Rect2(0, 0, w, carnet_h))
 	var bas := carnet_h + 12
-	# Bulle trop étroite pour dire sa parole en trois lignes (petite fenêtre) : Gabi s'efface, le bilan prend la zone.
-	var action_bulle: Dictionary = conseil.get("action", {}) if conseil.get("action") is Dictionary else {}
-	# Parole de la bulle : le détail de l'action, sinon le texte du conseil ; sans conseil réel, ni phrase ni bouton.
-	var parole_bulle := _parole_conseil(conseil)
-	var corps_bulle := maxi(C.plancher, C.px(19))
+	# Bulle trop étroite (petite fenêtre) : Gabi s'efface, le bilan prend la zone. Décision tirée de la seule largeur, jamais
+	# de la longueur de la phrase du jour (la page ne change pas de forme d'un jour à l'autre).
 	var largeur_bulle := w - pad * 2 - 270.0 * .92 - 20 - Charte.decalage(260.0) - 36.0
-	var lignes_bulle := C.BODY.get_multiline_string_size(parole_bulle, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(largeur_bulle)), corps_bulle).y / C.BODY.get_height(corps_bulle)
-	zone.set_meta("sans_gabi", largeur_bulle < 120.0 or lignes_bulle > 3.05)
+	zone.set_meta("sans_gabi", largeur_bulle < 120.0)
 	if _bureau_extra.is_valid(): bas += float(_bureau_extra.call(zone, bas, w)) + 12
 	if zone.get_meta("sans_gabi", false): return
 	# Buste de Gabi (160-200 px, du côté opposé au texte) et sa bulle : panneau-2, filet gauche incliné au trait du club.
@@ -88,7 +84,12 @@ func _disposer_bureau(zone: Control) -> void:
 	var inc := Charte.decalage(minf(buste_h - 30.0, 170.0))
 	var corps := maxi(C.plancher, C.px(19))
 	var parole_w := bulle_w - inc - 36.0
-	var texte_h := C.BODY.get_multiline_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(parole_w)), corps, 3).y / C.density
+	# Autant de lignes que la hauteur du buste en laisse (bouton compris) : une parole longue allonge la bulle au lieu
+	# d'effacer Gabi ; au-delà (cas extrême), points de suspension et phrase entière au survol.
+	var ligne_h := C.BODY.get_height(corps) / C.density
+	var lignes_max := maxi(1, floori((buste_h - 10.0 - 26.0 - (48.0 if not action.is_empty() else 0.0)) / maxf(1.0, ligne_h)))
+	var lignes_parole := roundi(C.BODY.get_multiline_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(parole_w)), corps).y / maxf(1.0, C.BODY.get_height(corps)))
+	var texte_h := C.BODY.get_multiline_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(parole_w)), corps, lignes_max).y / C.density
 	var bulle_h := minf(buste_h - 10.0, texte_h + 26.0 + (48.0 if not action.is_empty() else 0.0))
 	D.place(bulle, Rect2(pad, h - 8 - buste_h + (buste_h - bulle_h) / 2.0, bulle_w, bulle_h))
 	inc = Charte.decalage(bulle_h)
@@ -107,7 +108,11 @@ func _disposer_bureau(zone: Control) -> void:
 	parole.add_theme_color_override("font_color", Charte.IVOIRE)
 	parole.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bulle.add_child(parole)
-	parole.max_lines_visible = 3
+	parole.max_lines_visible = lignes_max
+	if lignes_parole > lignes_max:
+		parole.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
+		parole.tooltip_text = detail
+		parole.mouse_filter = Control.MOUSE_FILTER_PASS
 	# Hauteur bornée à son texte : sans clip, l'autowrap pose d'abord un minimum de 17 lignes (354 px) avant la largeur.
 	parole.clip_text = true
 	D.place(parole, Rect2(inc + 20, 12, parole_w, minf(texte_h + 4.0, bulle_h - 12.0)))

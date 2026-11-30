@@ -1,4 +1,4 @@
-﻿extends "res://ui/immersive08/office_priorites_groupe.gd"
+extends "res://ui/immersive08/office_priorites_groupe.gd"
 ## Écran Bureau : CLASSEMENT complet de la ligue (extrait autour du club si la hauteur manque) et sa légende, COURRIER (cinq premières lettres de la Réception), prochains matchs (ancienne colonne de Gabi, gardés tant qu'ils sont appelés).
 
 # ---------------------------------------------------------------------------------------------------------
@@ -26,10 +26,22 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 	var haut := 112.0
 	var legende_h := 44.0
 	# Ligne cliquable d'au moins 24 px réels à l'écran.
-	var stride_min := atteinte(C.reach(34.0)) if hauteur_bloc > 0 else C.reach(34.0)
+	var stride_min := pas_classement_min(hauteur_bloc > 0)
+	var zones_ligue := Zones.visible(toutes)
 	# Sans zone à légender (début de saison), la place de la légende revient aux lignes.
-	if Zones.visible(toutes).is_empty(): legende_h = 10.0
+	if zones_ligue.is_empty(): legende_h = 10.0
 	var places := int((hauteur - haut - legende_h) / stride_min)
+	# Toute la ligue ne tient pas : en-têtes de colonnes collés au filet du titre et légende des zones sur la ligne du titre
+	# (à la place de la pastille de la ligue, déjà sur la carte du match) avant de cacher le moindre club.
+	var serre := false
+	var legende_en_titre := false
+	if hauteur_bloc > 0 and not toutes.is_empty() and toutes.size() > places:
+		serre = true
+		haut = HAUT_CLASSEMENT_SERRE
+		legende_en_titre = not zones_ligue.is_empty() and _legende_tient_en_titre(card, zones_ligue, w)
+		if zones_ligue.is_empty() or legende_en_titre: legende_h = LEGENDE_SERREE_H
+		# Tolérance d'arrondi (taille du panneau en pixels) : la place calculée par la page suffit à la ligne près.
+		places = int((hauteur - haut - legende_h) / stride_min + .05)
 	var complet := not toutes.is_empty() and toutes.size() <= places
 	var adversaire_id: Variant = null
 	var prochain := P.next_fixture(model)
@@ -84,12 +96,15 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 	var name_x := crest_x + 36.0
 	var name_w := played_x - w_j / 2.0 - g - name_x
 	_lien(card, w - 20, 14, "Complet →", func(): app._navigate("Classements"), "OfficeStandingsAction", 20, true)
-	_badge_ligue(card, app, 24.0 + _largeur_titre(card, "CLASSEMENT") + 14.0, w - 20.0 - _largeur("Complet →", 20) - 30.0)
-	D.rect(card, Rect2(16, 68, w - 32, 34), Color(Charte.NUIT, .22), Charte.RAYON_PETIT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var titre_x := 24.0 + _largeur_titre(card, "CLASSEMENT") + 14.0
+	var titre_fin := w - 20.0 - _largeur("Complet →", 20) - 30.0
+	if legende_en_titre: _zone_legend(card, zones_ligue, _zone_note(model), titre_x, 43, titre_fin - titre_x)
+	else: _badge_ligue(card, app, titre_x, titre_fin)
+	D.rect(card, Rect2(16, 58 if serre else 68, w - 32, 26 if serre else 34), Color(Charte.NUIT, .22), Charte.RAYON_PETIT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var entetes: Array = [["RG", rank_x, HORIZONTAL_ALIGNMENT_CENTER], ["CLUB", name_x, HORIZONTAL_ALIGNMENT_LEFT], ["J", played_x, HORIZONTAL_ALIGNMENT_CENTER], ["DIFF.", diff_x, HORIZONTAL_ALIGNMENT_RIGHT], ["PTS", pts_x, HORIZONTAL_ALIGNMENT_RIGHT]]
 	if avec_vnd: entetes.append(["V-N-D", vnd_x, HORIZONTAL_ALIGNMENT_CENTER])
 	if avec_forme: entetes.append(["FORME", forme_x, HORIZONTAL_ALIGNMENT_LEFT])
-	for entete: Array in entetes: D.text(card, entete[1], 92, entete[0], 16, Charte.IVOIRE_3, 700, 90, entete[2]).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for entete: Array in entetes: D.text(card, entete[1], 78 if serre else 92, entete[0], 16, Charte.IVOIRE_3, 700, 90, entete[2]).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var taille := 21 if stride >= 40.0 else 20
 	for i in rows.size():
 		var club: Dictionary = rows[i]
@@ -138,7 +153,33 @@ static func _standings(card: Panel, app: Control, largeur: int = 740, hauteur_bl
 			var dernieres: Array = forme.slice(maxi(0, forme.size() - 5))
 			for k in dernieres.size(): _pastille_forme(card, Rect2(forme_x + k * pas_forme, y + (stride - forme_h) / 2.0, pas_forme - 3.0, forme_h), str(dernieres[k]))
 	var bas := haut + rows.size() * stride
-	if not zones.is_empty(): _zone_legend(card, zones, _zone_note(model), 26, bas + 26, w - 52)
+	if not zones.is_empty() and not legende_en_titre: _zone_legend(card, zones, _zone_note(model), 26, bas + 26, w - 52)
+
+## Classement resserré (toute la ligue ne tient pas sinon) : haut du tableau (titre, filet, en-têtes) et marge du bas
+## quand la légende passe sur la ligne du titre.
+const HAUT_CLASSEMENT_SERRE := 86.0
+const LEGENDE_SERREE_H := 8.0
+
+## Pas minimal (unités) d'une ligne du classement : cible cliquable d'au moins 24 px réels.
+static func pas_classement_min(page: bool = true) -> float:
+	return atteinte(C.reach(34.0)) if page else C.reach(34.0)
+
+## Hauteur de bloc (unités) qui montre toute la ligue en disposition resserrée (légende sur la ligne du titre si elle y tient).
+static func classement_complet_h(model: Dictionary, largeur: float) -> float:
+	var toutes := _lignes_ligue(model)
+	var zones := Zones.visible(toutes)
+	var legende := LEGENDE_SERREE_H if zones.is_empty() or _legende_tient_en_titre(null, zones, largeur) else 44.0
+	return HAUT_CLASSEMENT_SERRE + toutes.size() * pas_classement_min() + legende
+
+## Vrai si la légende des zones (symboles et libellés courts) tient entre le titre CLASSEMENT et « Complet → ».
+static func _legende_tient_en_titre(card: Control, zones: Array, w: float) -> bool:
+	var titre := _largeur_titre(card, "CLASSEMENT") if card != null else _largeur("CLASSEMENT", 26, Charte.TITRE_EXTRA_ITALIQUE)
+	var place := w - 20.0 - _largeur("Complet →", 20) - 30.0 - (24.0 + titre + 14.0)
+	var side := Zones.mark_side(Zones.BUREAU_MARK_PX)
+	var besoin := 0.0
+	for i in zones.size():
+		besoin += (20.0 if i > 0 else 0.0) + side + 5.0 + _largeur(Zones.short_label(zones[i]), 18, C.font(600)) + 4.0
+	return besoin <= place
 
 ## Fenêtre de `nombre` lignes (ordre du classement) : notre club, l'adversaire et le haut du classement, puis les
 ## voisins de ces trois repères, alternativement. Chaque trou de deux clubs ou plus devient une ligne « … +N » (marqueur
@@ -152,6 +193,9 @@ static func _fenetre_classement(toutes: Array, own_id: Variant, adversaire_id: V
 	var centres: Array[int] = []
 	for i: int in [index.call(own_id), index.call(adversaire_id), 0]:
 		if i >= 0 and not centres.has(i): centres.append(i)
+	# Clubs d'une zone (qualification, barrage, relégation) : jamais cachés derrière « … +N ».
+	for i in toutes.size():
+		if not Zones.of(toutes[i]).is_empty() and not centres.has(i): centres.append(i)
 	var m := nombre
 	while m >= 1:
 		var choisis: Array[int] = []
@@ -289,8 +333,14 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 	# sur deux lignes), avec la hauteur réelle des polices (jamais coupé ni chevauché ; moins de lettres s'il le faut).
 	var deux_lignes := _objets_deux_lignes(app, lettres, w)
 	var pas_min := pas_lettre(app, w)
+	# Bloc plus haut que cinq lettres (Gabi effacé du bloc Saison) : une ou deux lettres de plus, chacune gardant au
+	# moins le pas minimal et un objet qui tient dans sa hauteur.
+	while nombre < mini(7, lettres.size()) and (h - haut - 10.0) / (nombre + 1) >= maxf(64.0, pas_min) and (deux_lignes or not _objets_deux_lignes(app, lettres.slice(nombre, nombre + 1), w)):
+		nombre += 1
 	var pas := clampf(floorf((h - haut - 10.0) / nombre), pas_min, maxf(76.0, pas_min))
 	nombre = mini(nombre, int((h - haut - 6.0) / pas))
+	# Lettres réparties sur toute la hauteur du bloc (un quart de pas en plus au plus) : pas de vide sous la dernière.
+	if nombre > 0: pas = clampf(floorf((h - haut - 10.0) / nombre), pas_min, maxf(76.0, pas_min * 1.25))
 	var Messages: Script = load("res://ui/immersive08/reception_messages.gd")
 	var BanqueImages: Script = load("res://ui/banque_images.gd")
 	for i in nombre:

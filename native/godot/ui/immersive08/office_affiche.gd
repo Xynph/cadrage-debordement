@@ -169,6 +169,8 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var grande := _date_affiche(date_iso)
 	if grande.is_empty(): grande = "SEMAINE %d" % [int(next.get("week", 0)) + 1]
 	var taille_date := _taille_anton(grande, roundi(104 * k), 56, largeur_centre)
+	# Carte resserrée (k < .7) : les capitales de la date restent sous la ligne de la journée.
+	taille_date = mini(taille_date, maxi(40, floori((222 * k - (72 * k + 42) - 4.0) / CAPITALES_ANTON)))
 	# Majuscule accentuée (AOÛT, DÉC.) : la date baisse jusqu'à ce que l'accent passe sous la ligne « JOURNÉE … ».
 	if RegEx.create_from_string("[ÉÈÊËÛÙÔÎÏÀÂ]").search(grande) != null:
 		while taille_date > 40 and 222 * k - Charte.TITRE_FICHE.get_ascent(maxi(C.plancher, C.px(taille_date))) / C.density < 24 * k + 42 + 48 * k + 3: taille_date -= 2
@@ -218,7 +220,7 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 				_zone_simple(card, Rect2(x, y, large, ah), func(): app._navigate("Composition"), "OfficeSelectionAction", "Feuille de match complète" if valide else "Feuille de match à préparer")
 			"preparer":
 				D.rect(card, Rect2(x, y, large, ah), Color(Charte.NUIT, .55), 27)
-				_contour_clair(_principal(card, Rect2(x, y, large, ah), "Préparer le match", func(): app._navigate("Préparation"), "OfficePreparationAction", _accent(app), ""))
+				_contour_clair(_principal(card, Rect2(x, y, large, ah), app.match_day_caption("Préparer le match").trim_suffix("  →"), func(): app._navigate("Préparation"), "OfficePreparationAction", _accent(app), ""))
 			"dossier":
 				D.rect(card, Rect2(x, y, large, ah), Color(Charte.NUIT, .55), 27)
 				_contour_clair(_principal(card, Rect2(x, y, large, ah), "Dossier adverse", func(): _dossier_adverse(app, adversaire), "OfficeOpponentFileAction", _accent(app), ""))
@@ -280,19 +282,21 @@ static func _bande_forme(card: Panel, app: Control, next: Dictionary, home: Dict
 		var club: Dictionary = home if cote == 0 else away
 		var nous: bool = club.get("id") == own
 		var gauche := cote == 0
-		var mots := ["NOS 5", "DERNIERS"] if nous else ["LEURS 5", "DERNIERS"]
 		var resultats := _nos_resultats(model) if nous else _leurs_resultats(model, formes, club, next)
 		# Aucun résultat de ce côté : ni étiquette ni vignette.
 		if resultats.is_empty(): continue
-		for i in 2:
-			var etiquette := _anton(card, 32.0 if gauche else w - 32.0, y0 + fh / 2.0 - 2.0 + i * maxf(24.0, corps_min() + 2.0), mots[i], 18, Charte.IVOIRE_2, 110, HORIZONTAL_ALIGNMENT_LEFT if gauche else HORIZONTAL_ALIGNMENT_RIGHT)
-			etiquette.name = "OfficeFormeTitre%d_%d" % [cote, i]
 		# Vignettes à la largeur de leur contenu (corps minimal compris) ; sans place (petite fenêtre), les plus anciennes
 		# s'effacent (trois au moins de chaque côté).
 		var vw := _largeur_vignette(resultats)
 		# Cinq vignettes tiennent entre l'étiquette et le dernier duel, même avec des scores à cinq signes (« 34-21 »).
 		var pas := vw + 6.0
 		resultats = resultats.slice(maxi(0, resultats.size() - maxi(3, int((w / 2.0 - 140.0 - 130.0 + 6.0) / pas))))
+		# L'étiquette dit le nombre de résultats réellement montrés (« NOS 4 DERNIERS » après quatre matchs).
+		var n := resultats.size()
+		var mots := (["NOTRE", "DERNIER"] if nous else ["LEUR", "DERNIER"]) if n == 1 else ["NOS %d" % n if nous else "LEURS %d" % n, "DERNIERS"]
+		for i in 2:
+			var etiquette := _anton(card, 32.0 if gauche else w - 32.0, y0 + fh / 2.0 - 2.0 + i * maxf(24.0, corps_min() + 2.0), mots[i], 18, Charte.IVOIRE_2, 110, HORIZONTAL_ALIGNMENT_LEFT if gauche else HORIZONTAL_ALIGNMENT_RIGHT)
+			etiquette.name = "OfficeFormeTitre%d_%d" % [cote, i]
 		var depart := 140.0 if gauche else w - 140.0 - resultats.size() * pas + 6.0
 		for i in resultats.size(): _vignette_resultat(card, app, resultats[i], depart + i * pas, y0 + (fh - 52.0) / 2.0, vw)
 	_dernier_duel(card, app, avant, w / 2.0, y0)
@@ -355,7 +359,22 @@ static func _forme_h() -> float:
 	return _forme_h_pleine()
 
 static func _forme_h_pleine() -> float:
-	return maxf(FORME_H * fixture_h / float(FIXTURE_H), atteinte(52.0) + 24.0)
+	return maxf(FORME_H * fixture_h / float(FIXTURE_H), atteinte(52.0) + 16.0)
+
+## Échelle verticale minimale du haut de la carte (journée, date, écussons) quand elle cède de la hauteur au classement ;
+## sous .7, la date en très grand baisse d'autant pour rester sous la ligne « JOURNÉE … · PROCHAIN MATCH ».
+const K_CARTE_MIN := .62
+## Hauteur des capitales d'Anton (titre de fiche) rapportée au corps.
+const CAPITALES_ANTON := .8
+
+## Hauteur minimale (unités) de la carte qui garde l'échelle K_CARTE_MIN (même calcul que `_prochain`), pour céder de
+## la hauteur au classement sans rien serrer de plus.
+static func fixture_h_min() -> float:
+	var k_page := fixture_h / float(FIXTURE_H)
+	var ph := maxf(46 * k_page, atteinte(40))
+	var ah := maxf(54 * k_page, atteinte(46))
+	var marge_bas := maxf(12.0, 14 * k_page)
+	return ceilf(266.0 * K_CARTE_MIN + marge_bas + ah + ph + _forme_h_pleine())
 
 ## Hauteur réelle de la carte : sans bande du bas, elle rend sa hauteur à la page.
 static func carte_h() -> float:

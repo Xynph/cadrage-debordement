@@ -23,6 +23,8 @@ const NOM := "CarteJoueurSurvol"
 const GUETTEUR := "CarteJoueurSurvolGuetteur"
 ## Délai avant l'apparition (secondes) : un passage rapide de la souris n'ouvre rien.
 const DELAI := 0.5
+## Côté minimal, en pixels réels à l'écran, de la zone cliquable d'un (i) (règle des cibles de 24 px à 720p).
+const CIBLE_INFO_PX := 24.5
 const MARGE := 8.0
 ## Échelle de la carte par rapport au gabarit 2560 × 1440 (choix de Léo : 75 % de la taille d'essai).
 const ECHELLE := 0.75
@@ -108,8 +110,21 @@ static func lier_info(app: Control, controle: Control, player_id: String, source
 	info.size = Vector2(taille, taille)
 	info.z_index = 1
 	controle.add_child(info)
+	# Cible de clic et de survol d'au moins 24 px réels (720p compris) : zone transparente centrée sur l'icône, qui garde
+	# son dessin ; le guetteur remonte d'elle jusqu'au (i) (méta `carte_info`).
+	var cible := Control.new()
+	cible.name = "CarteJoueurInfoZone"
+	cible.mouse_filter = Control.MOUSE_FILTER_STOP
+	cible.mouse_default_cursor_shape = Control.CURSOR_HELP
+	info.add_child(cible)
 	var poser := func():
 		if not is_instance_valid(info) or not is_instance_valid(controle): return
+		var echelle := 1.0
+		if info.is_inside_tree():
+			echelle = absf(info.get_global_transform_with_canvas().get_scale().y) * absf(info.get_viewport().get_final_transform().get_scale().y)
+		var cote := maxf(taille * 1.8, CIBLE_INFO_PX / maxf(.05, echelle))
+		cible.size = Vector2(cote, cote)
+		cible.position = Vector2(taille - cote, taille - cote) / 2.0
 		# Zone cliquable posée sur un nom dans une phrase : le (i) se met juste après le nom, sans mordre sur ses lettres.
 		var dehors: bool = dedans and controle.has_meta("info_dehors")
 		var x := controle.size.x + 1.0 if dehors else (controle.size.x - taille - 2.0 if dedans else controle.size.x + 4.0)
@@ -120,7 +135,10 @@ static func lier_info(app: Control, controle: Control, player_id: String, source
 		var y := (ligne_h - taille) / 2.0 if dehors else (2.0 if dedans else (controle.size.y - taille) / 2.0)
 		info.position = Vector2(x, y)
 	controle.resized.connect(poser)
+	# L'échelle réelle n'est connue qu'une fois dans l'arbre : la zone est recalée à l'entrée.
+	info.tree_entered.connect(poser, CONNECT_DEFERRED)
 	poser.call()
+	poser.call_deferred()
 	lier(app, info, player_id, source, direct)
 	info.set_meta("carte_info", true)
 	return info
