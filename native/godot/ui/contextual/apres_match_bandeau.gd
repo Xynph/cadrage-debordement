@@ -7,11 +7,11 @@ func _bandeau() -> Control:
 	bandeau.name = "ApresMatchBandeau"
 	bandeau.custom_minimum_size.y = _d(324)
 	bandeau.clip_contents = true
-	var photo := C.photo("lockerroom", Vector2.ZERO, true, 0.35)
+	var photo := C.photo("lockerroom", Vector2.ZERO, true, 0.30)
 	photo.tooltip_text = ""
 	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bandeau.add_child(photo)
-	C.veil(bandeau)
+	_voile_anthracite(bandeau)
 	var marge := MarginContainer.new()
 	marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	marge.add_theme_constant_override("margin_left", _d(48))
@@ -49,6 +49,25 @@ func _bandeau() -> Control:
 	col.add_child(_ligne_score())
 	for ligne: HBoxContainer in _meta(): col.add_child(ligne)
 	return bandeau
+
+## Voile du bandeau : même dégradé que `C.veil`, mais neutre (anthracite du fond de l'écran, aucune teinte verte).
+func _voile_anthracite(parent: Control) -> void:
+	var base := MenuJoueur.teinte_bloc(Charte.FOND)
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(base, 1.0))
+	gradient.set_color(1, Color(base, 0.0))
+	gradient.add_point(.48, Color(base, .97))
+	gradient.add_point(.73, Color(base, .4))
+	var image := GradientTexture2D.new()
+	image.gradient = gradient
+	image.fill_from = Vector2.ZERO
+	image.fill_to = Vector2.RIGHT
+	var voile := TextureRect.new()
+	voile.name = "ApresMatchVoile"
+	voile.texture = image
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(voile)
 
 func _menu_plus() -> MenuButton:
 	var plus := MenuButton.new()

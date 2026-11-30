@@ -31,7 +31,7 @@ func _v(ecart: float = 8) -> VBoxContainer:
 ## (RAYON_PANNEAU, RAYON_CARTE, RAYON_PETIT, RAYON_PILULE).
 func _fond(couleur: Color, gauche: float = 0, haut: float = 0, droite: float = -1, bas: float = -1, rayon: int = 0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = couleur
+	s.bg_color = MenuJoueur.teinte_bloc(couleur)
 	if rayon > 0:
 		s.set_corner_radius_all(rayon if rayon >= Charte.RAYON_PILULE else _d(rayon))
 		s.anti_aliasing = true
@@ -72,6 +72,38 @@ func _lien(texte: String, cible: Dictionary, taille: float = 13, souligne := fal
 		b.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
 	b.pressed.connect(func(): ouvrir(cible))
 	return b
+
+## « Finn BUSH » → « F. BUSH » : les mots qui ne sont pas tout en capitales (prénoms) deviennent des initiales (même règle
+## que le match, match_between_outils.gd `abreger_prenom`). Jamais de nom de famille coupé.
+func _nom_initiale(nom: String) -> String:
+	var mots := nom.strip_edges().split(" ", false)
+	if mots.size() < 2: return nom
+	var famille_debut := mots.size() - 1
+	for k in mots.size():
+		if mots[k] == mots[k].to_upper() and mots[k].to_lower() != mots[k]:
+			famille_debut = k
+			break
+	if famille_debut == 0: return nom
+	var sortie: Array[String] = []
+	for k in mots.size(): sortie.append(mots[k].substr(0, 1) + "." if k < famille_debut else mots[k])
+	return " ".join(PackedStringArray(sortie))
+
+## Lien dont le texte s'adapte à sa place : le nom entier, sinon sa forme courte (initiale du prénom, sigle d'un club),
+## jamais un texte coupé par « … ». `clip_text` ne sert qu'à laisser la rangée libre de se resserrer.
+func _lien_adaptatif(b: Button, complet: String, court: String) -> void:
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	b.text = complet
+	b.set_meta("nom_entier", complet)
+	var ajuster := func():
+		if not is_instance_valid(b) or b.size.x <= 1.0: return
+		var police: Font = b.get_theme_font("font")
+		var taille := b.get_theme_font_size("font_size")
+		var dispo := b.size.x - b.get_theme_stylebox("normal").get_minimum_size().x - 1.0
+		var voulu := complet if police.get_string_size(complet, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x <= dispo else court
+		if b.text != voulu: b.text = voulu
+	b.resized.connect(ajuster)
+	ajuster.call_deferred()
 
 ## Raison écrite quand `cible` ne peut pas s'ouvrir (navigation_controller.entity_available), "" sinon.
 func indisponible(cible: Dictionary) -> String:

@@ -167,6 +167,8 @@ func run() -> void:
 	check(dores == ["ApresMatchValiderFond"], "Un seul aplat doré, Valider le résultat : " + str(dores))
 	var fond_valider := ecran.find_child("ApresMatchValiderFond", true, false)
 	check(fond_valider != null and float(fond_valider.get("rayon")) < 0.0, "Valider le résultat : pilule dorée")
+	var valider_1080 := ecran.find_child("ApresMatchValider", true, false) as Control
+	check(valider_1080 != null and valider_1080.get_global_rect().end.y <= 1080.0 - 16.0, "1920×1080 : Valider le résultat garde une marge basse d'au moins 16 px (%s)" % (str(valider_1080.get_global_rect()) if valider_1080 != null else "absent"))
 	var texte_valider := ecran.find_child("ApresMatchValiderTexte", true, false) as Label
 	check(texte_valider != null and texte_valider.get_theme_color("font_color") == Charte.PANNEAU, "Valider le résultat : texte PANNEAU sur le doré")
 	# Panneaux arrondis à 18, sans bordure ; aucun cadre complet hors focus et pilules.
@@ -304,6 +306,7 @@ func run() -> void:
 	check(valider != null and valider.get_global_rect().end.y <= 721.0 and valider.get_global_rect().end.x <= 1281.0, "1280×720 : Valider le résultat dans l’écran (%s)" % (str(valider.get_global_rect()) if valider != null else "absent"))
 	var petits := ecran.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and l.get_theme_font_size("font_size") < 12)
 	check(petits.is_empty(), "1280×720 : aucun texte sous 12 px (%d)" % petits.size())
+	check(valider != null and valider.get_global_rect().end.y <= 720.0 - 12.0, "1280×720 : Valider le résultat garde une marge basse d'au moins 12 px")
 	var gabi_720 := ecran.find_child("ApresMatchGabi", true, false) as Control
 	check(gabi_720 != null and gabi_720.get_global_rect().end.y <= 721.0, "1280×720 : Gabi dans l'écran")
 	var place_720 := ecran.find_child("ApresMatchTaPlace", true, false) as Control

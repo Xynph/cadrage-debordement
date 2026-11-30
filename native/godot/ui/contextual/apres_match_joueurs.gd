@@ -24,7 +24,12 @@ func _lien_joueur(id: String, nom: String, camp: int, taille: float = 13, police
 		for source: String in ["adverse", "market"]:
 			if source_fiche.is_empty() and not (commune.trouver(app, id, source) as Dictionary).is_empty(): source_fiche = source
 	if not source_fiche.is_empty():
-		CarteSurvol.lier_info(app, b, id, source_fiche, Callable(), false)
+		# Le (i) a sa place réservée à droite du nom (marge du bouton) : il ne recouvre plus le mot qui suit.
+		var marge_info := maxf(14.0, 18.0 * C.density) + _d(4)
+		for look in ["normal", "hover", "pressed", "focus", "disabled"]:
+			var s := b.get_theme_stylebox(look) as StyleBoxFlat
+			if s != null: s.content_margin_right = marge_info
+		CarteSurvol.lier_info(app, b, id, source_fiche, Callable(), true)
 		# La mini-fiche se pose sur l'application : au-dessus de la scène du match (z 100).
 		b.mouse_entered.connect(func():
 			var fiche := MiniFiche.actuelle(app)

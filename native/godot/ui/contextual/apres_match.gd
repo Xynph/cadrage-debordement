@@ -34,11 +34,13 @@ func _reconstruire() -> void:
 	bouton_valider = null
 	_ta_place = null
 	_autres = null
+	# Anthracite satiné, comme toutes les fenêtres du match 2D (accord de Léo via le directeur, 30/11).
 	var fond := ColorRect.new()
-	fond.color = Charte.FOND
+	fond.color = MenuJoueur.PAL.fond
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
+	MenuJoueur.fond_plein(fond)
 	var colonne := _v(16)
 	colonne.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(colonne)
@@ -52,9 +54,10 @@ func _reconstruire() -> void:
 	marge.add_child(corps)
 	var gauche := _v(12)
 	gauche.name = "ApresMatchGauche"
+	_gauche = gauche
 	C.fill(gauche, true, 1116)
 	corps.add_child(gauche)
-	_droite = _v(10)
+	_droite = _v(10 if _e >= 0.8 else 5)
 	_droite.name = "ApresMatchDroite"
 	C.fill(_droite, true, 732)
 	corps.add_child(_droite)
@@ -95,6 +98,20 @@ func _ajuster() -> void:
 		if not is_instance_valid(_droite): return
 	if is_instance_valid(_autres) and not bool(_autres.get_meta("sigles", false)) and _droite.get_combined_minimum_size().y > dispo + 1.0:
 		_remplacer(_autres, _autres_matchs(true))
+		await get_tree().process_frame
+	# Dernier recours (petites hauteurs) : la colonne de gauche a de la place libre, les autres matchs y passent ; le bouton doré
+	# garde ainsi sa marge basse. Rien n'est retiré.
+	if not detail and is_instance_valid(_droite) and is_instance_valid(_gauche) and is_instance_valid(_autres) and _autres.get_parent() == _droite and _droite.get_combined_minimum_size().y > dispo + 1.0:
+		var besoin := _autres.get_combined_minimum_size().y + float(_d(12))
+		if _gauche.get_combined_minimum_size().y + besoin <= dispo:
+			_droite.remove_child(_autres)
+			_gauche.add_child(_autres)
+			_gauche.move_child(_autres, maxi(0, _gauche.get_child_count() - 3))
+			if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
+	# Toujours trop haut : la légende des zones s'efface (chaque ligne garde son symbole, le nom de la zone reste en infobulle).
+	await get_tree().process_frame
+	var legende := find_child("ApresMatchLegende", true, false) as Control
+	if legende != null and is_instance_valid(_droite) and _droite.get_combined_minimum_size().y > dispo + 1.0: legende.visible = false
 
 func _remplacer(ancien: Control, nouveau: Control) -> void:
 	if not is_instance_valid(ancien) or nouveau == null: return
