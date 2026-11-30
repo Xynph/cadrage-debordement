@@ -231,10 +231,23 @@ func signature(cle: String) -> Dictionary:
 	var membre := _staff(m[4])
 	if not membre.is_empty():
 		sortie.nom = str(membre.get("name", sortie.nom))
-		sortie.role = str(membre.get("roleLabel", sortie.role))
+		sortie.role = role_fr(membre, str(m[3]))
 		sortie["joueur"] = membre
 	elif str(sortie.nom).is_empty(): sortie.nom = str(m[3])
 	return sortie
+
+## Libellé de rôle en français : les rôles anglais connus sont traduits, un rôle inconnu garde le rôle générique de la matière.
+const ROLES_EN := [["physio", "Kinésithérapeute"], ["sport scien", "Préparateur physique"], ["strength", "Préparateur physique"], ["doctor", "Médecin"],
+	["analyst", "Analyste"], ["scout", "Recruteur"], ["recruit", "Recruteur"], ["director", "Directeur"], ["head coach", "Entraîneur principal"], ["coach", "Entraîneur"]]
+static func role_fr(membre: Dictionary, defaut: String) -> String:
+	var etiquette := str(membre.get("roleLabel", membre.get("role", ""))).strip_edges()
+	if etiquette.is_empty(): return defaut
+	var bas := etiquette.to_lower()
+	for paire: Array in ROLES_EN:
+		if str(paire[0]) in bas: return str(paire[1])
+	for mot: String in [" intern", "assistant ", "manager", "officer", "lead", "senior", "junior", "head of", "therapy", "nutrition "]:
+		if mot in " " + bas + " ": return defaut
+	return etiquette
 
 func _staff(mots: Array) -> Dictionary:
 	if mots.is_empty(): return {}
@@ -314,33 +327,18 @@ func fermer_fenetre() -> void:
 	if is_instance_valid(_fenetre): _fenetre.queue_free()
 	_fenetre = null
 
-## Clic sur le nom d'un joueur : fiche complète posée sur la scène pour un joueur du club, sinon petite fenêtre.
+## Clic sur le nom d'un joueur : toujours une petite fenêtre visuelle par-dessus la scène (jamais de fiche plein écran ni de lien
+## qui quitte le récap). Les infos du joueur connues du jeu (note, âge, poste) complètent celles du récap.
 func nom_joueur(joueur: Dictionary) -> void:
 	var id := str(joueur.get("id", ""))
-	var trouve: Dictionary = load("res://ui/immersive08/fiche_commune.gd").trouver(app, id, "squad") if not id.is_empty() else {}
-	if trouve.is_empty():
-		Fenetres.joueur(self, joueur)
-		return
-	fermer_fenetre()
-	var page_fiche := Control.new()
-	page_fiche.name = "RecapFicheJoueur"
-	page_fiche.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ui.add_child(page_fiche)
-	var fond := ColorRect.new()
-	fond.color = Charte.FOND
-	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	page_fiche.add_child(fond)
-	var defile := ScrollContainer.new()
-	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	defile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	defile.offset_top = o.pf(96)
-	page_fiche.add_child(defile)
-	var fiche: Control = load("res://ui/immersive08/player_canvas.gd").build(app, trouve.joueur, "squad")
-	defile.add_child(fiche)
-	load("res://ui/contextual/live_view.gd").neutraliser(fiche)
-	var retour := o.zone(page_fiche, 24, 20, 330, 60, fermer_fenetre, "RecapFicheRetour", 999)
-	o.aplat(retour, 0, 0, 330, 60, Color.TRANSPARENT, 999, false, Outils.CONTOUR, 2)
-	o.icone(retour, "gauche", 26, 16, 28, Charte.CREME, 2.2)
-	o.texte(retour, "Retour au récap", Outils.BARLOW, 28, Charte.CREME, 66, 30 - o.hauteur(Outils.BARLOW, 28) * 0.5)
-	_fenetre = page_fiche
-	PetiteFenetre.enregistrer(page_fiche, fermer_fenetre)
+	var complet := joueur.duplicate()
+	if not id.is_empty():
+		var trouve: Dictionary = load("res://ui/immersive08/fiche_commune.gd").trouver(app, id, "squad")
+		var connu: Variant = trouve.get("joueur", {}) if not trouve.is_empty() else {}
+		if connu is Dictionary:
+			for cle: String in ["age", "pos", "poste"]:
+				if not Outils.a(complet, cle) and Outils.a(connu, cle): complet[cle] = connu[cle]
+			if not Outils.a(complet, "rating"):
+				var note: Variant = connu.get("rating")
+				if note is float or note is int: complet["rating"] = int(note)
+	Fenetres.joueur(self, complet)

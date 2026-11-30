@@ -128,7 +128,8 @@ func reussie() -> Dictionary:
 		"verdict":{"code":"champion", "word":"CHAMPION", "regularRank":3},
 		"highlight":{"label":"Finale", "opponent":clubs[0], "home":false, "neutral":true, "score":[24, 22], "won":true, "venue":"Crownfield Park"},
 		"record":{"played":26, "won":17, "drawn":1, "lost":8, "pf":718, "pa":455, "diff":263, "points":82, "bonus":12, "tries":84,
-			"home":{"won":11, "drawn":0, "lost":2}, "away":{"won":6, "drawn":1, "lost":6}},
+			"home":{"won":11, "drawn":0, "lost":2}, "away":{"won":6, "drawn":1, "lost":6},
+			"overall":{"played":30, "won":20, "drawn":1, "lost":9, "pf":790, "pa":496, "tries":93, "homeMatches":14}},
 		"rounds":rounds, "rankBest":{"rank":2, "from":13, "to":15}, "rankWorst":{"rank":11, "round":2}, "winStreak":{"n":5, "from":9, "to":13},
 		"knockouts":[{"phase":"quarter", "label":"Quart de finale", "opponent":clubs[5], "home":true, "neutral":false, "score":[31, 19], "won":true},
 			{"phase":"semi", "label":"Demi-finale", "opponent":clubs[1], "home":false, "neutral":false, "score":[23, 20], "won":true},
@@ -144,7 +145,7 @@ func reussie() -> Dictionary:
 			{"type":"points", "label":"Points", "target":70, "achieved":82, "status":"met"}, {"type":"cash", "label":"Trésorerie", "target":700000, "achieved":612000, "status":"missed"}],
 			"met":3, "total":4, "trustStart":68, "trustEnd":84},
 		"fans":{"mood":81, "moraleStart":74, "moraleEnd":86},
-		"contracts":[liste[7], liste[8], liste[4]], "trophies":["Champion de Division d’accession anglaise"],
+		"contracts":[liste[7], liste[8], liste[4], joueur("zero", "Ewan ZEROMATCH", "Ailier", 22, {"matchs":0, "moyenne":null, "essais":0, "points":0, "minutes":0, "hommeDuMatch":0, "ratingStart":50, "rating":52})], "trophies":["Champion de Division d’accession anglaise"],
 		"grades":{"res":"A", "jou":"A", "rel":"B+", "fin":"B", "sup":"A", "con":"B+", "gen":"A-"},
 		"mentions":{"res":"Excellent", "jou":"Excellent", "rel":"Bien", "fin":"Assez bien", "sup":"Excellent", "con":"Bien", "gen":"Très bien"},
 		"quotes":{"res":"De la 11e place au titre.", "jou":"Quatre des nôtres dans le XV.", "rel":"Trop de blessures, belle relève.",
@@ -158,7 +159,8 @@ func ratee() -> Dictionary:
 	r.verdict = {"code":"relegated", "word":"RELÉGUÉ", "regularRank":13}
 	r.highlight = {"label":"Plus large victoire", "opponent":r.standings[13].club, "home":true, "neutral":false, "score":[41, 10], "won":true, "venue":""}
 	r.record = {"played":26, "won":6, "drawn":1, "lost":19, "pf":402, "pa":688, "diff":-286, "points":31, "bonus":5, "tries":44,
-		"home":{"won":5, "drawn":1, "lost":7}, "away":{"won":1, "drawn":0, "lost":12}}
+		"home":{"won":5, "drawn":1, "lost":7}, "away":{"won":1, "drawn":0, "lost":12},
+		"overall":{"played":28, "won":7, "drawn":1, "lost":20, "pf":430, "pa":720, "tries":47, "homeMatches":13}}
 	var rangs := [7, 9, 10, 11, 12, 12, 13, 13, 12, 13, 13, 14, 14, 13, 13, 13, 12, 13, 13, 13, 14, 13, 13, 13, 13, 13]
 	for i in 26:
 		r.rounds[i].rank = rangs[i]
@@ -181,11 +183,14 @@ func ratee() -> Dictionary:
 	for i in r.standings.size():
 		r.standings[i].rank = i + 1
 		r.standings[i].zone = {"kind":"relegation", "label":"Relégation"} if i >= 12 else ({"kind":"quarter", "label":"Quarts"} if i < 6 else null)
+	var nombreux: Array = []
+	for i in 22: nombreux.append(joueur("ctr%d" % i, "Prénom%d NOM%d" % [i, i], "Ailier", 20 + i % 12, {"matchs":i % 9, "moyenne":(6.0 + i * 0.1) if i % 5 != 0 else null}))
+	r.contracts = nombreux
 	r.xv = null
 	r.players.seasonPlayer = null
 	r.trophies = []
 	r.youth = {"launched":[r.players.list[9]], "progressions":[r.players.list[9], r.players.list[7], r.players.list[8]]}
-	r.injuries = {"count":22, "weeks":97, "longest":joueur("north", "Linden NORTH", "Troisième ligne centre", 29, {"weeks":14}), "mostHit":[]}
+	r.injuries = {"count":29, "weeks":97, "longest":joueur("north", "Linden NORTH", "Troisième ligne centre", 29, {"weeks":14}), "mostHit":[]}
 	r.finances = {"cashStart":450000, "cashEnd":-120000, "result":-570000, "revenue":2100000, "charges":2670000, "wages":1650000,
 		"cashHistory":[{"week":1, "cash":450000}, {"week":10, "cash":220000}, {"week":20, "cash":40000}, {"week":30, "cash":-120000}],
 		"cashTarget":0, "targetMet":false, "attendance":{"average":1640, "capacity":4200, "fill":0.39, "homeMatches":13}}
@@ -218,6 +223,15 @@ func textes_coupes(vue: Control, toile: Rect2) -> Array:
 		if l.autowrap_mode == TextServer.AUTOWRAP_OFF and f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > r.size.x + 1.5: fautes.append("trop large : " + l.text)
 		elif l.autowrap_mode != TextServer.AUTOWRAP_OFF and l.get_line_count() > l.get_visible_line_count(): fautes.append("lignes cachées : " + l.text)
 		if not toile.grow(1.5).encloses(r): fautes.append("hors écran : " + l.text + " " + str(r))
+	return fautes
+
+## Plus petite police visible (px réels) : jamais sous 13 px à 1080p.
+func police_mini(vue: Control) -> Array:
+	var fautes: Array = []
+	for l: Label in labels(vue):
+		if l.text.strip_edges().is_empty(): continue
+		var t := l.get_theme_font_size("font_size")
+		if t < 13: fautes.append("%dpx : %s" % [t, l.text])
 	return fautes
 
 ## Libellés visibles contenant un entier écrit avec « .0 » (« 40.0 », « 84.0 ») ; les décimales voulues s'écrivent avec une virgule.
@@ -339,6 +353,8 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 			check(aplats_dores(vue) == 1, "%s %s écran %d : un seul aplat doré (%d)" % [variante, res, i + 1, aplats_dores(vue)])
 			var decimaux := entiers_decimaux(vue)
 			check(decimaux.is_empty(), "%s %s écran %d : aucun entier écrit « .0 » %s" % [variante, res, i + 1, str(decimaux.slice(0, 6))])
+			var petites := police_mini(vue)
+			check(petites.is_empty(), "%s %s écran %d : aucune police sous 13 px %s" % [variante, res, i + 1, str(petites.slice(0, 4))])
 			var pluriels := pluriels_faux(vue)
 			check(pluriels.is_empty(), "%s %s écran %d : « 1 » reste au singulier %s" % [variante, res, i + 1, str(pluriels.slice(0, 4))])
 			var suivant: Button = vue.find_child("RecapSuivant", true, false)
@@ -386,6 +402,46 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	check(vue.find_child("RecapFenetre_Note_jou", true, false) != null, variante + " : clic sur la note-lettre = petite fenêtre")
 	await touche(KEY_ESCAPE)
 	check(PetiteFenetre.ouverte(self) == null, variante + " : Échap referme la note")
+	# 5b. Un clic sur un nom (ou une ligne) ouvre toujours la petite fenêtre du joueur : jamais la fiche plein écran, jamais d'erreur.
+	var cibles: Array = []
+	if variante == "reussie":
+		cibles = [["jou", "RecapJoueurNom_redfern"], ["jou", "RecapJoueurSaisonPortrait"], ["xv", "RecapXvNom_8"], ["xv", "RecapXv_8"], ["con", "RecapContratNom_zero"], ["con", "RecapContrat_zero"]]
+	else:
+		cibles = [["jou", "RecapJoueurNom_pendleton"], ["con", "RecapContratNom_ctr0"], ["con", "RecapContrat_ctr3"]]
+	for res: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await taille(app, res)
+		for cible: Array in cibles:
+			var idx: int = vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find(cible[0])
+			if idx < 0: continue
+			vue.aller(idx)
+			await settle(3)
+			var bouton: BaseButton = vue.find_child(cible[1], true, false)
+			check(bouton != null, "%s : %s existe" % [variante, cible[1]])
+			if bouton == null: continue
+			await cliquer(bouton)
+			check(vue.find_child("RecapFenetre_Joueur", true, false) != null, "%s %s : %s ouvre la petite fenêtre du joueur" % [variante, res, cible[1]])
+			check(vue.find_child("RecapFicheJoueur", true, false) == null, "%s %s : %s n'ouvre jamais la fiche plein écran" % [variante, res, cible[1]])
+			var fautes_fenetre := textes_coupes(vue, vue.find_child("RecapToile", true, false).get_global_rect()) + police_mini(vue)
+			check(fautes_fenetre.is_empty(), "%s %s : petite fenêtre propre %s" % [variante, res, str(fautes_fenetre.slice(0, 3))])
+			if cible[1] in ["RecapContratNom_zero", "RecapContratNom_ctr0", "RecapJoueurNom_redfern"]: await capturer("recap-%s-fenetre-joueur-nom-%dx%d" % [variante, res.x, res.y])
+			await touche(KEY_ESCAPE)
+			check(director.recap_ouvert(), variante + " : la scène reste après la petite fenêtre")
+	# Contrats nombreux : « +N » ouvre la liste complète.
+	if variante == "ratee":
+		await taille(app, Vector2i(1920, 1080))
+		vue.aller(vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find("con"))
+		await settle(3)
+		var plus: BaseButton = vue.find_child("RecapContratsPlus", true, false)
+		check(plus != null, "ratee : « +N autres » présent pour 22 contrats")
+		if plus != null:
+			await cliquer(plus)
+			check(vue.find_child("RecapFenetre_Contrats", true, false) != null, "ratee : « +N » ouvre la liste des contrats")
+			check(vue.find_children("RecapListe_*", "", true, false).size() == 22, "ratee : les 22 joueurs sont dans la liste (%d)" % vue.find_children("RecapListe_*", "", true, false).size())
+			var fl := textes_coupes(vue, vue.find_child("RecapToile", true, false).get_global_rect()) + police_mini(vue)
+			check(fl.is_empty(), "ratee : liste des contrats propre " + str(fl.slice(0, 3)))
+			await capturer("recap-ratee-liste-contrats-1920x1080")
+			await touche(KEY_ESCAPE)
+	await taille(app, Vector2i(2560, 1440))
 	# 6. « Nouvelle saison → » = la confirmation existante, puis la commande next_season confirmée.
 	vue.aller(vue.etapes.size() - 1)
 	await settle()

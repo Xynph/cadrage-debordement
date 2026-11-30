@@ -85,9 +85,9 @@ static func _bas_verdict(v: Control, p: Control) -> void:
 	o.aplat(p, 0, 1095, 2560, 241, Color(Outils.NUIT_PHOTO, 0.9))
 	var ve := _d(r, "verdict")
 	var rang_txt := Outils.rang(ve.get("regularRank", 0)) if ve.has("regularRank") else "—"
-	_colonne(o, p, 513, "SAISON RÉGULIÈRE", rang_txt, Charte.CREME, "%d pts" % int(rec.get("points", 0)), Charte.GRIS_VERT,
+	_colonne(o, p, 513, "SAISON RÉGULIÈRE", rang_txt, Charte.CREME, "%d pts" % Outils.ent(rec.get("points", 0)), Charte.GRIS_VERT,
 		func() -> void: Fenetres.chiffres(v, "SaisonReguliere", "SAISON RÉGULIÈRE", [[rang_txt, "Rang", Charte.CREME],
-			["%d-%d-%d" % [int(rec.get("won", 0)), int(rec.get("drawn", 0)), int(rec.get("lost", 0))], "V-N-D", Charte.CREME],
+			["%d-%d-%d" % [Outils.ent(rec.get("won", 0)), Outils.ent(rec.get("drawn", 0)), Outils.ent(rec.get("lost", 0))], "V-N-D", Charte.CREME],
 			[str(rec.get("points", 0)), "Points", Charte.CREME], [str(rec.get("bonus", 0)), "Bonus", Charte.CONFIANCE]]), "RecapSaisonReguliere")
 	var zb := o.zone(p, 611, 1140, 260, 160, func() -> void: Fenetres.chiffres(v, "Toutes", "TOUTES COMPÉTITIONS", [[str(t.won), "Victoires", Charte.GAIN],
 		[str(t.drawn), "Nuls", Charte.GRIS_VERT], [str(t.lost), "Défaites", Charte.PERTE], [str(t.played), "Matchs", Charte.CREME]]), "RecapToutesCompetitions")

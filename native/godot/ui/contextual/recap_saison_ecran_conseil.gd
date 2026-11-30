@@ -16,7 +16,7 @@ static func conseil(v: Control, p: Control) -> void:
 	o.photo(p, 0, 100, 1408, 1236, "mail-supporters", "normal", 0.25, 0.4)
 	o.ombre_texte(o.texte(p, "LE CLUB", Outils.ANTON, 150, Charte.CREME, 72, 112))
 	if b.has("trustEnd"):
-		var a := int(b.get("trustStart", b.trustEnd))
+		var a := Outils.ent(b.get("trustStart", b.trustEnd))
 		var f := int(b.trustEnd)
 		var z := o.zone(p, 56, 690, 1240, 500, func() -> void: Fenetres.chiffres(v, "Confiance", "CONFIANCE DU CONSEIL",
 			[[str(a), "Début", Charte.CONFIANCE.darkened(0.2)], [str(f), "Fin", Charte.CONFIANCE], [Outils.signe(f - a), "Écart", Charte.GAIN if f >= a else Charte.PERTE]]), "RecapConfiance")
@@ -39,7 +39,12 @@ static func conseil(v: Control, p: Control) -> void:
 	var objectifs := _a(b, "objectives")
 	if not objectifs.is_empty():
 		_titre_section(o, d, y, "OBJECTIFS")
-		if b.has("total"): o.pilule(d, 1108, y + 4, "%d / %d atteints" % [int(b.get("met", 0)), int(b.total)], Color(Charte.GAIN, 0.16), Charte.GAIN, 22, "check", 44, true)
+		if b.has("total"):
+			var tenus := Outils.ent(b.get("met", 0))
+			var total_ob := Outils.ent(b.get("total", 0))
+			var ton := Charte.GAIN if tenus >= total_ob else (Charte.PERTE if tenus == 0 else Charte.ATTRIBUT_55)
+			var icone_ob := "check" if tenus >= total_ob else ("fermer" if tenus == 0 else "alerte")
+			o.pilule(d, 1108, y + 4, "%d / %d atteint%s" % [tenus, total_ob, "s" if tenus > 1 else ""], Color(ton, 0.16), ton, 22, icone_ob, 44, true)
 		var n := maxi(2, _a(r, "standings").size())
 		var hl := clampf(330.0 / objectifs.size(), 62.0, 80.0)
 		y += 56.0
@@ -62,8 +67,8 @@ static func _ligne_objectif(v: Control, d: Control, ob: Dictionary, y: float, hl
 	o.icone(z, ICONES_OBJECTIF.get(type, "etoile"), 12, hl * 0.5 - 13, 26, teinte)
 	o.texte(z, str(ob.get("label", "")), Outils.BARLOW, 25, Charte.CREME, 68, hl * 0.5 - 32, 180)
 	o.texte(z, "Cible " + _valeur_objectif(type, ob.get("target")), Outils.DM, 20, Charte.GRIS_VERT, 68, hl * 0.5 + 2, 200)
-	var t := float(ob.get("target", 0)) if (ob.get("target") is float or ob.get("target") is int) else 0.0
-	var a := float(ob.get("achieved", 0)) if (ob.get("achieved") is float or ob.get("achieved") is int) else 0.0
+	var t := Outils.nb(ob.get("target", 0)) if (ob.get("target") is float or ob.get("target") is int) else 0.0
+	var a := Outils.nb(ob.get("achieved", 0)) if (ob.get("achieved") is float or ob.get("achieved") is int) else 0.0
 	var frac := 0.0
 	var repere := 0.0
 	if type == "rank":
@@ -98,7 +103,7 @@ static func _supporters(v: Control, d: Control, y: float) -> float:
 	y += 66.0
 	var lignes: Array = []
 	if fans.has("mood"): lignes.append(["gens", "Supporters", -1, int(fans.mood), Charte.REPOS])
-	if fans.has("moraleEnd"): lignes.append(["bouclier", "Vestiaire", int(fans.get("moraleStart", fans.moraleEnd)), int(fans.moraleEnd), Charte.MORAL])
+	if fans.has("moraleEnd"): lignes.append(["bouclier", "Vestiaire", Outils.ent(fans.get("moraleStart", fans.moraleEnd)), int(fans.moraleEnd), Charte.MORAL])
 	for l: Array in lignes:
 		var vals: Array = l
 		var z := o.zone(d, 44, y, 1064, 64, func() -> void: Fenetres.chiffres(v, "Groupe", str(vals[1]).to_upper(),
@@ -126,11 +131,26 @@ static func _contrats(v: Control, d: Control, y: float) -> void:
 	var contrats := _a(v.recap, "contracts")
 	if contrats.is_empty() or y + 120.0 > 1220.0: return
 	_titre_section(o, d, y, "CONTRATS QUI EXPIRENT")
-	o.pilule(d, 1108, y + 4, "%d joueur%s" % [contrats.size(), "s" if contrats.size() > 1 else ""], Charte.PANNEAU_3, Charte.CREME, 22, "gens", 44, true)
+	var zt := o.zone(d, 700, y, 408, 52, func() -> void: Fenetres.liste_joueurs(v, "Contrats", "CONTRATS QUI EXPIRENT", contrats, Charte.MORAL), "RecapContratsListe", 999)
+	var mot_nb := "%d joueur%s" % [contrats.size(), "s" if contrats.size() > 1 else ""]
+	o.pilule(zt, 408, 4, mot_nb, Charte.PANNEAU_3, Charte.CREME, 22, "gens", 44, true)
 	y += 56.0
-	var hl := clampf((1220.0 - y) / contrats.size(), 54.0, 80.0)
+	var visibles := int((1220.0 - y) / 54.0)
+	var cache := maxi(0, contrats.size() - visibles)
+	if cache > 0: visibles -= 1
+	var hl := clampf((1220.0 - y) / (visibles + (1 if cache > 0 else 0)), 54.0, 80.0)
+	var n_ligne := 0
 	for j: Variant in contrats:
-		if not j is Dictionary or y + hl > 1226.0: continue
+		if not j is Dictionary: continue
+		n_ligne += 1
+		if n_ligne > visibles:
+			if n_ligne == visibles + 1 and cache > 0:
+				var zp := o.zone(d, 44, y, 1064, hl, func() -> void: Fenetres.liste_joueurs(v, "Contrats", "CONTRATS QUI EXPIRENT", contrats, Charte.MORAL), "RecapContratsPlus", 6)
+				o.aplat(zp, 0, 4, 1064, hl - 8, Charte.PANNEAU_2, 10, true)
+				var mot_plus := "+%d autres" % (contrats.size() - visibles)
+				var wp2 := o.largeur(mot_plus, Outils.BARLOW, 24) + 32.0 + 24.0 * 1.35
+				o.pilule(zp, 532 - wp2 * 0.5, hl * 0.5 - 20, mot_plus, Color(Charte.MORAL, 0.18), Charte.MORAL, 24, "gens", 40, false, Outils.BARLOW)
+			continue
 		var jj: Dictionary = j
 		var z := o.zone(d, 44, y, 1064, hl, func() -> void: Fenetres.joueur(v, jj), "RecapContrat_" + str(jj.get("id", "")), 6)
 		o.filet(z, 0, hl - 1, 1064)

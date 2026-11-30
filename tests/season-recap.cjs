@@ -134,6 +134,17 @@ function scenario(club, attendu) {
     assert.equal(r.injuries.count, fin.nombre);
     assert.equal(r.injuries.weeks, fin.semaines);
     coherence(r, model, club, attendu);
+    // Bilan toutes compétitions = les matchs du club dans l'historique de la saison ; recoupe joueurs et affluence.
+    const hist = JSON.parse(run(`JSON.stringify(S.history.filter(h=>h.season===S.season&&Array.isArray(h.pair)&&h.pair.includes(S.club)).map(h=>({pair:h.pair,score:h.score,neutral:!!h.neutral,aff:Number.isInteger(h.affluence)})))`));
+    const tout = r.record.overall;
+    assert.equal(tout.played, hist.length, 'bilan toutes compétitions = matchs du club dans S.history');
+    assert.equal(tout.won + tout.drawn + tout.lost, tout.played);
+    assert.ok(tout.played >= r.record.played, 'toutes compétitions ≥ championnat');
+    assert.equal(tout.pf, hist.reduce((n, h) => n + h.score[h.pair[0] === club ? 0 : 1], 0));
+    assert.ok(tout.played >= Math.max(...r.players.list.map(p => p.matchs)), 'toutes compétitions ≥ maximum de matchs d' + 'un joueur');
+    const dom = hist.filter(h => h.pair[0] === club && !h.neutral && h.aff).length;
+    assert.equal(tout.homeMatches, dom, 'matchs à domicile = base de l' + 'affluence');
+    assert.equal(tout.homeMatches, r.finances.attendance.homeMatches);
     // Déterminisme et S intact.
     assert.deepEqual(jeu.call('snapshot').seasonRecap, r, 'deux snapshots, même récap');
     assert.equal(run('(()=>{const a=JSON.stringify(S);nativeSeasonRecap.reset();const m=nativeModel();return m.seasonRecap!==null&&a===JSON.stringify(S);})()'), true, 'calcul sans écriture dans S');

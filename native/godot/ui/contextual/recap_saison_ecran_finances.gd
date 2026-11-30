@@ -13,7 +13,7 @@ static func finances(v: Control, p: Control) -> void:
 		var fin := float(f.cashEnd)
 		var z := o.zone(p, 60, 650, 1300, 500, func() -> void: Fenetres.chiffres(v, "Tresorerie", "TRÉSORERIE",
 			[[Outils.euros(f.get("cashStart", 0)), "Début", Charte.GRIS_VERT], [Outils.euros(fin), "Fin", Charte.GAIN if fin >= 0 else Charte.PERTE],
-			[Outils.euros(f.get("result", 0), true), "Résultat", Charte.GAIN if float(f.get("result", 0)) >= 0 else Charte.PERTE]]), "RecapTresorerie")
+			[Outils.euros(f.get("result", 0), true), "Résultat", Charte.GAIN if Outils.nb(f.get("result", 0)) >= 0 else Charte.PERTE]]), "RecapTresorerie")
 		o.ombre_texte(o.texte(z, "TRÉSORERIE", Outils.BARLOW, 28, Charte.CREME, 16, 16, 0, HORIZONTAL_ALIGNMENT_LEFT, 1))
 		var montant := Outils.euros(fin)
 		var unite := montant.substr(montant.rfind(" ") + 1)
@@ -44,18 +44,18 @@ static func _courbe_tresorerie(v: Control, d: Control, f: Dictionary) -> void:
 	_titre_section(o, d, 262, "TRÉSORERIE")
 	if hist.size() < 2: return
 	var valeurs: Array = []
-	for h: Variant in hist: valeurs.append(float(h.get("cash", 0)) if h is Dictionary else 0.0)
+	for h: Variant in hist: valeurs.append(Outils.nb(h.get("cash", 0)) if h is Dictionary else 0.0)
 	var mini_v: float = valeurs.min()
 	var maxi_v: float = valeurs.max()
-	var cible := float(f.get("cashTarget", 0))
+	var cible := Outils.nb(f.get("cashTarget", 0))
 	var x := 1108.0
 	var debut := float(valeurs[0])
 	var teinte := Charte.GAIN if float(valeurs[-1]) >= debut else Charte.PERTE
 	if mini_v < debut and mini_v < float(valeurs[-1]):
 		x -= o.pilule(d, x, 266, "Creux " + Outils.euros(mini_v), Color(Charte.PERTE, 0.18), Charte.PERTE, 22, "", 44, true) + 12.0
 	# Mêmes bornes que le grand chiffre de gauche (trésorerie de départ → de fin), pour ne jamais lire deux débuts différents.
-	var depart_saison := float(f.get("cashStart", debut))
-	var fin_saison := float(f.get("cashEnd", valeurs[-1]))
+	var depart_saison := Outils.nb(f.get("cashStart", debut))
+	var fin_saison := Outils.nb(f.get("cashEnd", valeurs[-1]))
 	var teinte_pilule := Charte.GAIN if fin_saison >= depart_saison else Charte.PERTE
 	o.pilule(d, x, 266, Outils.euros(depart_saison).replace(" k€", "") + " → " + Outils.euros(fin_saison), Color(teinte_pilule, 0.16), teinte_pilule, 22, "piece", 44, true)
 	var haut := maxf(maxi_v, cible) if cible > 0 else maxi_v
@@ -77,6 +77,7 @@ static func _courbe_tresorerie(v: Control, d: Control, f: Dictionary) -> void:
 		trace.grille.append([Vector2(o.pf(gx), o.pf(yy)), Vector2(o.pf(gx + gw), o.pf(yy)), Color(1, 1, 1, 0.06), maxf(1.0, o.pf(1))])
 		o.texte(d, _graduation(val, haut - bas), Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, 30, yy - 14, 70, HORIZONTAL_ALIGNMENT_RIGHT)
 		val += pas
+	o.texte(d, _unite_axe(haut - bas), Outils.BARLOW_GRAS, 20, Charte.CREME, 30, gy - 40, 70, HORIZONTAL_ALIGNMENT_RIGHT)
 	if cible > 0:
 		var yc: float = y_de.call(cible)
 		var tc := Charte.GAIN if bool(f.get("targetMet", false)) else Charte.PERTE
@@ -104,7 +105,11 @@ static func _courbe_tresorerie(v: Control, d: Control, f: Dictionary) -> void:
 ## Graduation de l'axe de trésorerie, en k€ (ou M€ pour une grande échelle), sans unité.
 static func _graduation(val: float, etendue: float) -> String:
 	if etendue >= 3000000.0: return Outils.virgule(val / 1000000.0, 1)
-	return ("−" if val < 0 else "") + str(int(round(absf(val) / 1000.0)))
+	return ("−" if val < 0 else "") + Outils.milliers(int(round(absf(val) / 1000.0)))
+
+## Unité de l'axe, écrite une fois en tête de l'échelle (les graduations n'en portent pas).
+static func _unite_axe(etendue: float) -> String:
+	return "M€" if etendue >= 3000000.0 else "k€"
 
 ## Pas « rond » d'une échelle (1, 2, 2,5, 5 × 10^n) proche de `brut`.
 static func _pas_rond(brut: float) -> float:
@@ -145,7 +150,7 @@ static func _tribunes(v: Control, d: Control, a: Dictionary) -> void:
 		var w := o.largeur(t, Outils.BARLOW_GRAS, 22)
 		o.texte(d, t, Outils.BARLOW_GRAS, 22, Charte.CREME, 1108 - w, y + 12)
 		o.icone(d, "maison", 1108 - w - 34, y + 12, 26, Charte.CREME)
-	var remplissage := clampf(float(a.get("fill", 0.0)), 0.0, 1.0)
+	var remplissage := clampf(Outils.nb(a.get("fill", 0.0)), 0.0, 1.0)
 	var z := o.zone(d, 44, y + 56, 1064, 210, func() -> void: Fenetres.chiffres(v, "Tribunes", "TRIBUNES",
 		[[Outils.milliers(a.get("average", 0)), "Moyenne", Charte.REPOS], ["%d %%" % int(round(remplissage * 100.0)), "Remplissage", Charte.REPOS],
 		[str(a.get("homeMatches", 0)), "Matchs", Charte.CREME]]), "RecapTribunes")

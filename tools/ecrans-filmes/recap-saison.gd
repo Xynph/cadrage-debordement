@@ -65,6 +65,27 @@ func vue() -> Control:
 	if d == null or not d.recap_ouvert(): return null
 	return d.get("view") if d.get("view") != null else null
 
+## Petites fenêtres au clic : le nom d'un joueur (écran Joueurs, écran Le club) et la liste complète des contrats (« +N »).
+func fenetres(v: Control, suf: String) -> void:
+	var cles: Array = v.etapes.map(func(e: Dictionary) -> String: return e.cle)
+	var plan := [["jou", "RecapJoueurNom_", "fenetre-joueur"], ["con", "RecapContratNom_", "fenetre-contrat"], ["con", "RecapContratsPlus", "liste-contrats"]]
+	for etape: Array in plan:
+		var idx := cles.find(etape[0])
+		if idx < 0: continue
+		v.aller(idx)
+		await stabiliser()
+		var cibles := v.find_children(str(etape[1]) + "*", "BaseButton", true, false)
+		if cibles.is_empty():
+			print("RECAP_FENETRE_ABSENTE ", etape[2])
+			continue
+		(cibles[0] as BaseButton).pressed.emit()
+		await stabiliser()
+		await photo("%s-%s-%s" % [prefixe, etape[2], suf])
+		v.fermer_fenetre()
+		await stabiliser()
+	v.aller(cles.size() - 1)
+	await stabiliser()
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var export_chemin := ""
@@ -150,6 +171,7 @@ func run() -> void:
 				var s: Node = v.find_child("RecapSuivant", true, false)
 				(s as BaseButton).pressed.emit()
 				await stabiliser()
+		await fenetres(v, suf)
 		# Dernier écran : « Nouvelle saison → » ouvre la confirmation de la coque.
 		var dernier: Node = v.find_child("RecapSuivant", true, false)
 		(dernier as BaseButton).pressed.emit()

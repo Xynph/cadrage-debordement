@@ -37,6 +37,7 @@ const ICONES := {
 	"bouclier": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M8.5 12l2.5 2.5 4.5-4.5",
 	"alerte": "M12 3 2 20h20z M12 9v5 M12 17h.01",
 	"croix": "M12 5v14 M5 12h14",
+	"fermer": "M6 6l12 12 M18 6L6 18",
 	"calendrier": "M4 6h16v15H4z M4 10h16 M8 3v5 M16 3v5",
 	"toque": "M2 9l10-5 10 5-10 5z M6 11v5c3 2 9 2 12 0v-5",
 	"contrat": "M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5",
@@ -76,6 +77,9 @@ func pf(v: float) -> float:
 
 # --- Polices et textes ---
 
+## Plus petite police affichée, en pixels réels (13 px à 1080p : décision de Léo, lisibilité).
+const PLANCHER_PX := 13
+
 ## Police avec espacement des lettres (px réels) et/ou italique simulé ; mise en cache.
 static func police(base: Font, espacement: int = 0, italique: bool = false) -> Font:
 	if espacement == 0 and not italique: return base
@@ -103,10 +107,14 @@ func texte(parent: Node, txt: String, base: Font, taille: float, couleur: Color,
 		align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, esp: float = 0.0, italique: bool = false) -> Label:
 	var l := Label.new()
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var t := maxi(1, px(taille))
+	var t := maxi(PLANCHER_PX, px(taille))
 	var f := police(base, px(esp), italique)
 	if w > 0.0:
-		while t > 6 and f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > pf(w): t -= 1
+		while t > PLANCHER_PX and f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > pf(w): t -= 1
+		# Au plancher et toujours trop long : coupé proprement par « … » (jamais une police illisible).
+		if f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > pf(w):
+			while txt.length() > 1 and f.get_string_size(txt + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > pf(w): txt = txt.substr(0, txt.length() - 1)
+			txt = txt.strip_edges() + "…"
 	# Police posée avant le texte : sinon la taille minimale est calculée avec la police par défaut et le Label grandit.
 	l.add_theme_font_override("font", f)
 	l.add_theme_font_size_override("font_size", t)
@@ -116,7 +124,7 @@ func texte(parent: Node, txt: String, base: Font, taille: float, couleur: Color,
 	var large := pf(w) if w > 0.0 else f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x + 2.0
 	var y_reel := pf(y)
 	# Texte centré verticalement sur une hauteur de ligne voulue quand la taille a baissé.
-	if t < px(taille): y_reel += (f.get_height(px(taille)) - f.get_height(t)) * 0.5
+	if t != px(taille): y_reel += (f.get_height(px(taille)) - f.get_height(t)) * 0.5
 	l.position = Vector2(pf(x), y_reel)
 	l.size = Vector2(large, f.get_height(t))
 	parent.add_child(l)
@@ -138,8 +146,8 @@ func paragraphe(parent: Node, txt: String, base: Font, taille: float, couleur: C
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var f := police(base, 0, italique)
-	var t := maxi(1, px(taille))
-	while t > 8 and f.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, pf(w), t).y > f.get_height(t) * lignes + 1.0: t -= 1
+	var t := maxi(PLANCHER_PX, px(taille))
+	while t > PLANCHER_PX and f.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, pf(w), t).y > f.get_height(t) * lignes + 1.0: t -= 1
 	l.add_theme_font_override("font", f)
 	l.add_theme_font_size_override("font_size", t)
 	l.add_theme_color_override("font_color", couleur)

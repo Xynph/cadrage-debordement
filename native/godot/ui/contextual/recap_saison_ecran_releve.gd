@@ -6,7 +6,7 @@ static func releve(v: Control, p: Control) -> void:
 	var r: Dictionary = v.recap
 	var jeunesse := _d(r, "youth")
 	var lances := _a(jeunesse, "launched").duplicate()
-	lances.sort_custom(func(a: Variant, b: Variant) -> bool: return (int(a.get("rating", 0)) - int(a.get("ratingStart", 0))) > (int(b.get("rating", 0)) - int(b.get("ratingStart", 0))))
+	lances.sort_custom(func(a: Variant, b: Variant) -> bool: return (Outils.ent(a.get("rating", 0)) - Outils.ent(a.get("ratingStart", 0))) > (Outils.ent(b.get("rating", 0)) - Outils.ent(b.get("ratingStart", 0))))
 	o.photo(p, 0, 100, 1408, 1236, "res://art/immersive08/lockerroom.png", "normal", 0.45, 0.35)
 	var t := o.ombre_texte(o.texte(p, "LA RELÈVE", Outils.ANTON, 150, Charte.CREME, 72, 112))
 	if not lances.is_empty():
@@ -44,8 +44,8 @@ static func releve(v: Control, p: Control) -> void:
 		var haut := 0.0
 		for j: Variant in prog:
 			if j is Dictionary:
-				bas = minf(bas, minf(float(j.get("ratingStart", 50)), float(j.get("rating", 50))))
-				haut = maxf(haut, maxf(float(j.get("ratingStart", 50)), float(j.get("rating", 50))))
+				bas = minf(bas, minf(Outils.nb(j.get("ratingStart", 50)), Outils.nb(j.get("rating", 50))))
+				haut = maxf(haut, maxf(Outils.nb(j.get("ratingStart", 50)), Outils.nb(j.get("rating", 50))))
 		var lo := floorf((bas - 5.0) / 10.0) * 10.0
 		var hi := maxf(lo + 20.0, ceilf((haut + 5.0) / 10.0) * 10.0)
 		var bx := 308.0
@@ -62,10 +62,10 @@ static func releve(v: Control, p: Control) -> void:
 			var jj: Dictionary = j
 			var z := o.zone(d, 44, ly, 1064, hl, func() -> void: Fenetres.joueur(v, jj), "RecapProgression_" + str(jj.get("id", "")), 6)
 			o.filet(z, 0, hl - 1, 1064)
-			o.portrait(z, 0, (hl - 50) * 0.5, 50, jj, Charte.REPOS if int(jj.get("age", 99)) <= 21 else Color.TRANSPARENT, 2)
+			o.portrait(z, 0, (hl - 50) * 0.5, 50, jj, Charte.REPOS if Outils.ent(jj.get("age", 99)) <= 21 else Color.TRANSPARENT, 2)
 			o.texte(z, Outils.nom_famille(str(jj.get("name", ""))), Outils.BARLOW, 24, Charte.CREME, 62, hl * 0.5 - o.hauteur(Outils.BARLOW, 24) * 0.5, 190)
-			var a := float(jj.get("ratingStart", 0))
-			var b := float(jj.get("rating", 0))
+			var a := Outils.nb(jj.get("ratingStart", 0))
+			var b := Outils.nb(jj.get("rating", 0))
 			o.barre(z, 264, hl * 0.5 - 13, v_x.call(a) - bx, 9, 1.0, Color(Charte.GRIS_VERT, 0.55), Color.TRANSPARENT)
 			o.barre(z, 264, hl * 0.5 + 2, v_x.call(b) - bx, 13, 1.0, Charte.couleur_attribut(b), Color.TRANSPARENT)
 			o.texte(z, "%d → %d" % [int(a), int(b)], Outils.BARLOW, 24, Charte.CREME, 750, hl * 0.5 - o.hauteur(Outils.BARLOW, 24) * 0.5, 150, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -81,11 +81,13 @@ static func _infirmerie(v: Control, d: Control, y: float) -> void:
 	var o: Outils = v.o
 	var b := _d(v.recap, "injuries")
 	if b.is_empty(): return
-	var nb := int(b.get("count", 0))
-	var semaines := int(b.get("weeks", 0))
+	var nb := Outils.ent(b.get("count", 0))
+	var semaines := Outils.ent(b.get("weeks", 0))
 	_titre_section(o, d, y, "INFIRMERIE")
-	for i in mini(nb, 16):
-		o.icone(d, "croix", 1088 - i * 28.0, y + 12, 24, Charte.PERTE, 2.4)
+	var pas := minf(28.0, 780.0 / maxf(1.0, nb))
+	var cote := minf(24.0, pas - 3.0)
+	for i in nb:
+		o.icone(d, "croix", 1108 - cote - i * pas, y + 12 + (24.0 - cote) * 0.5, cote, Charte.PERTE, 2.4)
 	var plus_touches := _a(b, "mostHit")
 	var tuiles: Array = [[str(nb), "BLESSURES", Charte.PERTE], [str(semaines), "SEMAINES", Charte.CREME]]
 	if nb > 0: tuiles.append([Outils.virgule(float(semaines) / nb), "SEM. / BLESSURE", Charte.CREME])
@@ -94,13 +96,13 @@ static func _infirmerie(v: Control, d: Control, y: float) -> void:
 	for i in tuiles.size():
 		var t: Array = tuiles[i]
 		var x := 44.0 + i * (tw + 16.0)
-		var z := o.zone(d, x, y + 56, tw, 138, ouvrir, "RecapBlessures_%d" % i)
-		o.aplat(z, 0, 0, tw, 138, Charte.PANNEAU_2, 12, true)
-		o.texte(z, str(t[0]), Outils.ANTON, 76, t[2], 22, 8, tw - 44)
-		o.texte(z, Outils.legende(t[0], str(t[1])), Outils.BARLOW, 22, Charte.GRIS_VERT, 22, 100, tw - 44, HORIZONTAL_ALIGNMENT_LEFT, 1)
+		var z := o.zone(d, x, y + 56, tw, 150, ouvrir, "RecapBlessures_%d" % i)
+		o.aplat(z, 0, 0, tw, 150, Charte.PANNEAU_2, 12, true)
+		o.texte(z, str(t[0]), Outils.ANTON, 76, t[2], 22, 2, tw - 44)
+		o.texte(z, Outils.legende(t[0], str(t[1])), Outils.BARLOW, 22, Charte.GRIS_VERT, 22, 112, tw - 44, HORIZONTAL_ALIGNMENT_LEFT, 1)
 	var longue := _d(b, "longest")
-	if longue.is_empty() or y + 330.0 > 1236.0: return
-	var zl := o.zone(d, 44, y + 212, 1064, 104, func() -> void: Fenetres.joueur(v, longue), "RecapBlessureLongue")
+	if longue.is_empty() or y + 342.0 > 1236.0: return
+	var zl := o.zone(d, 44, y + 224, 1064, 104, func() -> void: Fenetres.joueur(v, longue), "RecapBlessureLongue")
 	o.aplat(zl, 0, 0, 1064, 104, Charte.PANNEAU_2, 12, true)
 	o.portrait(zl, 22, 12, 80, longue, Charte.PERTE, 3)
 	o.texte(zl, "LA PLUS LONGUE", Outils.BARLOW_GRAS, 21, Charte.GRIS_VERT, 124, 20, 0, HORIZONTAL_ALIGNMENT_LEFT, 1)

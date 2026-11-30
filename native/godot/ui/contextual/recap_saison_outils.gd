@@ -180,6 +180,17 @@ func zone(parent: Node, x: float, y: float, w: float, h: float, action: Callable
 # --- Formats ---
 
 
+## Lectures sûres face à null (le moteur donne null pour une moyenne sans match, etc.).
+static func nb(valeur: Variant, defaut: float = 0.0) -> float:
+	return float(valeur) if valeur is float or valeur is int else defaut
+
+static func ent(valeur: Variant, defaut: int = 0) -> int:
+	return int(valeur) if valeur is float or valeur is int else defaut
+
+## Le champ existe et n'est pas null.
+static func a(d: Dictionary, cle: String) -> bool:
+	return d.get(cle) != null
+
 ## Montant court : « 612 k€ », « 4,82 M€ », « 850 € » ; `signe` : « +310 k€ ».
 static func euros(valeur: Variant, signe: bool = false) -> String:
 	var v := float(valeur) if valeur is float or valeur is int else 0.0

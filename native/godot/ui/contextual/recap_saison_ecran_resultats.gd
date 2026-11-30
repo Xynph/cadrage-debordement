@@ -11,16 +11,17 @@ static func resultats(v: Control, p: Control) -> void:
 	o.photo(p, 0, 100, 1408, 1236, "res://art/immersive08/champ-ground.png", "normal", 0.85, 0.6)
 	var t := o.ombre_texte(o.texte(p, "LA SAISON", Outils.ANTON, 150, Charte.CREME, 72, 112))
 	var x := 72.0 + t.size.x / o.k + 30.0
-	x += bilan(o, p, x, 196, int(rec.get("won", 0)), int(rec.get("drawn", 0)), int(rec.get("lost", 0)), Outils.BARLOW, 54) + 16.0
-	o.pilule(p, x, 202, "%d pts" % int(rec.get("points", 0)), Charte.PANNEAU_3, Charte.CREME, 24, "", 50, false, Outils.BARLOW)
+	x += bilan(o, p, x, 196, Outils.ent(rec.get("won", 0)), Outils.ent(rec.get("drawn", 0)), Outils.ent(rec.get("lost", 0)), Outils.BARLOW, 54) + 16.0
+	o.pilule(p, x, 202, "%d pts" % Outils.ent(rec.get("points", 0)), Charte.PANNEAU_3, Charte.CREME, 24, "", 50, false, Outils.BARLOW)
 	x = 76.0
+	x += o.pilule(p, x, 302, "CHAMPIONNAT", Charte.PANNEAU_3, Charte.CREME, 22, "", 44, false, Outils.BARLOW_GRAS) + 24.0
 	for cote: Array in [["maison", "DOMICILE", _d(rec, "home")], ["bus", "EXTÉRIEUR", _d(rec, "away")]]:
 		var bl: Dictionary = cote[2]
 		if bl.is_empty(): continue
 		o.icone(p, str(cote[0]), x, 312, 30, Charte.CREME)
 		o.texte(p, str(cote[1]), Outils.BARLOW_GRAS, 24, Charte.GRIS_VERT, x + 40, 312, 0, HORIZONTAL_ALIGNMENT_LEFT, 1)
 		x += 40.0 + o.largeur(str(cote[1]), Outils.BARLOW_GRAS, 24, 1) + 12.0
-		x += bilan(o, p, x, 306, int(bl.get("won", 0)), int(bl.get("drawn", 0)), int(bl.get("lost", 0)), Outils.BARLOW, 34) + 30.0
+		x += bilan(o, p, x, 306, Outils.ent(bl.get("won", 0)), Outils.ent(bl.get("drawn", 0)), Outils.ent(bl.get("lost", 0)), Outils.BARLOW, 34) + 30.0
 	if rec.has("diff"):
 		var dif := int(rec.diff)
 		o.pilule(p, x, 306, Outils.signe(dif) + " diff.", Outils.voile(Charte.GAIN if dif >= 0 else Charte.PERTE, 0.18), Charte.GAIN if dif >= 0 else Charte.PERTE, 22)
@@ -45,9 +46,9 @@ static func zones(r: Dictionary) -> Array:
 		if cle.is_empty():
 			courante = ""
 			continue
-		if cle == courante: sortie[-1][1] = int(ligne.get("rank", 0))
+		if cle == courante: sortie[-1][1] = Outils.ent(ligne.get("rank", 0))
 		else:
-			sortie.append([int(ligne.get("rank", 0)), int(ligne.get("rank", 0)), couleur_zone(z, sortie.size()), str(z.get("label", ""))])
+			sortie.append([Outils.ent(ligne.get("rank", 0)), Outils.ent(ligne.get("rank", 0)), couleur_zone(z, sortie.size()), str(z.get("label", ""))])
 			courante = cle
 	return sortie
 
@@ -80,18 +81,18 @@ static func _courbe(v: Control, p: Control) -> void:
 	var trace_dessin: Array = []  # le tracé en unités de la maquette, pour garder les étiquettes hors de la courbe
 	for i in tours.size():
 		var t: Dictionary = tours[i] if tours[i] is Dictionary else {}
-		var pt := Vector2(o.pf(x_de.call(i)), o.pf(y_de.call(float(t.get("rank", n)))))
+		var pt := Vector2(o.pf(x_de.call(i)), o.pf(y_de.call(Outils.nb(t.get("rank", n)))))
 		ligne.append(pt)
-		trace_dessin.append(Vector2(x_de.call(i), y_de.call(float(t.get("rank", n)))))
+		trace_dessin.append(Vector2(x_de.call(i), y_de.call(Outils.nb(t.get("rank", n)))))
 		trace.points.append([pt, o.pf(12), couleur_resultat(str(t.get("result", ""))), Color(0.02, 0.04, 0.045), o.pf(3)])
 	trace.traits.append([ligne, Charte.CREME, maxf(2.0, o.pf(4))])
 	var cadre_x := func(cx: float, w: float) -> float: return clampf(cx - w * 0.5, 130.0, X_FIN + 20.0 - w)
 	var meilleure := _d(r, "rankBest")
 	if not meilleure.is_empty():
-		var de := int(meilleure.get("from", 1)) - 1
-		var a := int(meilleure.get("to", de + 1)) - 1
+		var de := Outils.ent(meilleure.get("from", 1)) - 1
+		var a := Outils.ent(meilleure.get("to", de + 1)) - 1
 		var cx: float = (x_de.call(de) + x_de.call(a)) * 0.5
-		var yb: float = y_de.call(float(meilleure.get("rank", 1)))
+		var yb: float = y_de.call(Outils.nb(meilleure.get("rank", 1)))
 		var txt := "MEILLEURE · %s · J%d" % [Outils.rang(meilleure.get("rank", 1)), de + 1] + ("-J%d" % (a + 1) if a > de else "")
 		var w := o.largeur(txt, Outils.BARLOW, 24) + 52.0
 		var y0 := maxf(370.0, yb - 92.0)
@@ -101,8 +102,8 @@ static func _courbe(v: Control, p: Control) -> void:
 	var pire_cadre := Rect2()
 	var pire := _d(r, "rankWorst")
 	if not pire.is_empty():
-		var i := int(pire.get("round", 1)) - 1
-		var yp: float = y_de.call(float(pire.get("rank", n)))
+		var i := Outils.ent(pire.get("round", 1)) - 1
+		var yp: float = y_de.call(Outils.nb(pire.get("rank", n)))
 		var txt := "PIRE PLACE · %s · J%d" % [Outils.rang(pire.get("rank", n)), i + 1]
 		var w := o.largeur(txt, Outils.BARLOW, 24) + 52.0
 		var y0 := yp + 28.0 if yp + 28.0 + 46.0 < 1072.0 else yp - 76.0
@@ -113,12 +114,12 @@ static func _courbe(v: Control, p: Control) -> void:
 		o.aplat(p, px0, y0, w, 46, Color("3d201c"), 999)
 		o.texte(p, txt, Outils.BARLOW, 24, Charte.PERTE, px0, y0 + 23 - o.hauteur(Outils.BARLOW, 24) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
 	var serie := _d(r, "winStreak")
-	if not serie.is_empty() and int(serie.get("n", 0)) >= 2:
-		var de := int(serie.get("from", 1)) - 1
-		var a := int(serie.get("to", de + 1)) - 1
+	if not serie.is_empty() and Outils.ent(serie.get("n", 0)) >= 2:
+		var de := Outils.ent(serie.get("from", 1)) - 1
+		var a := Outils.ent(serie.get("to", de + 1)) - 1
 		var y_bas := 0.0
 		for i in range(de, a + 1):
-			if i < tours.size() and tours[i] is Dictionary: y_bas = maxf(y_bas, y_de.call(float(tours[i].get("rank", n))))
+			if i < tours.size() and tours[i] is Dictionary: y_bas = maxf(y_bas, y_de.call(Outils.nb(tours[i].get("rank", n))))
 		y_bas = minf(y_bas + 60.0, 1010.0)
 		var x1: float = x_de.call(de)
 		var x2: float = x_de.call(a)
@@ -263,7 +264,7 @@ static func _classement(v: Control, d: Control, y: float) -> void:
 		elif i > 0: o.filet(z, 8, 0, 1064)
 		var ty := hl * 0.5 - o.hauteur(Outils.BARLOW, taille) * 0.5
 		o.texte(z, str(l.get("rank", i + 1)), Outils.BARLOW, taille, Charte.CREME, 8, ty, 44, HORIZONTAL_ALIGNMENT_CENTER)
-		o.aplat(z, 68, hl * 0.5 - hl * 0.3, 5, hl * 0.6, couleur_rang.call(int(l.get("rank", i + 1))), 3)
+		o.aplat(z, 68, hl * 0.5 - hl * 0.3, 5, hl * 0.6, couleur_rang.call(Outils.ent(l.get("rank", i + 1))), 3)
 		o.ecusson(z, 86, hl * 0.5 - hl * 0.36, hl * 0.72, club)
 		var tag := ""
 		var tag_c := Charte.GAIN
@@ -278,8 +279,8 @@ static func _classement(v: Control, d: Control, y: float) -> void:
 			nom.queue_free()
 			nom = o.texte(z, str(club.get("name", "")), Outils.BARLOW, taille, Charte.CREME, 124, ty, wnom)
 		if not tag.is_empty(): o.pilule(z, 124 + wnom + 12, hl * 0.5 - hl * 0.36, tag, Outils.voile(tag_c, 0.18), tag_c, taille * 0.85, "trophee" if tag == "Champion" else "", hl * 0.72, false, Outils.BARLOW_GRAS)
-		o.texte(z, "%d-%d-%d" % [int(l.get("won", 0)), int(l.get("drawn", 0)), int(l.get("lost", 0))], Outils.BARLOW, taille, Charte.CREME, 790 - 36, ty, 90, HORIZONTAL_ALIGNMENT_RIGHT)
-		var dif := int(l.get("diff", 0))
+		o.texte(z, "%d-%d-%d" % [Outils.ent(l.get("won", 0)), Outils.ent(l.get("drawn", 0)), Outils.ent(l.get("lost", 0))], Outils.BARLOW, taille, Charte.CREME, 790 - 36, ty, 90, HORIZONTAL_ALIGNMENT_RIGHT)
+		var dif := Outils.ent(l.get("diff", 0))
 		o.texte(z, Outils.signe(dif), Outils.BARLOW, taille, Charte.GAIN if dif >= 0 else Charte.PERTE, 844, ty, 80, HORIZONTAL_ALIGNMENT_RIGHT)
 		o.texte(z, str(l.get("bonus", 0)), Outils.BARLOW, taille, Charte.CONFIANCE, 924, ty, 60, HORIZONTAL_ALIGNMENT_RIGHT)
 		o.texte(z, str(l.get("points", 0)), Outils.BARLOW, taille, Charte.CREME, 1002, ty, 70, HORIZONTAL_ALIGNMENT_RIGHT)

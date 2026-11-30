@@ -12,7 +12,7 @@ static func joueurs(v: Control, p: Control) -> void:
 	if sp.is_empty():
 		# Sans joueur de la saison : le meilleur de la liste, sans distinction.
 		for j: Variant in liste:
-			if j is Dictionary and (sp.is_empty() or float(j.get("moyenne", 0)) > float(sp.get("moyenne", 0))): sp = j
+			if j is Dictionary and (sp.is_empty() or Outils.nb(j.get("moyenne", 0)) > Outils.nb(sp.get("moyenne", 0))): sp = j
 	for j: Variant in liste:
 		if j is Dictionary and str(j.get("id", "")) == str(sp.get("id", "")): sp = sp.merged(j)
 	o.photo(p, 0, 100, 1408, 1236, "res://art/immersive08/match-tunnel.png", "normal", 0.85, 0.4)
@@ -37,7 +37,7 @@ static func joueurs(v: Control, p: Control) -> void:
 			o.note_cent(p, x + 104, 623, sp.rating, 56, 40, 24)
 			var dlt := int(sp.rating) - int(sp.ratingStart)
 			o.texte(p, ("▲ " if dlt >= 0 else "▼ ") + Outils.signe(dlt), Outils.BARLOW, 26, Charte.GAIN if dlt >= 0 else Charte.PERTE, x + 172, 626)
-		var moy := float(sp.get("moyenne", 0.0))
+		var moy := Outils.nb(sp.get("moyenne", 0.0))
 		var zm := o.zone(p, 70, 700, 560, 340, func() -> void: Fenetres.joueur(v, sp), "RecapJoueurSaisonMoyenne")
 		var wm := o.largeur(Outils.virgule(moy), Outils.ANTON, 330)
 		o.ombre_texte(o.texte(zm, Outils.virgule(moy), Outils.ANTON, 330, Charte.couleur_note(moy), 10, -40))
@@ -80,7 +80,7 @@ static func _ligne_joueur(v: Control, d: Control, j: Dictionary, y: float, hl: f
 		o.aplat(z, 0, 2, 1064, hl - 4, Charte.SELECTION, 6)
 		o.aplat(z, 0, 2, 5, hl - 4, Charte.VERT_CLAIR, 3)
 	o.filet(z, 0, hl - 1, 1064)
-	var jeune := int(j.get("age", 99)) <= 21
+	var jeune := Outils.ent(j.get("age", 99)) <= 21
 	var pt := hl - 18.0
 	o.portrait(z, 14, 9, pt, j, Charte.REPOS if jeune else Color.TRANSPARENT, 3)
 	var zn := o.zone(z, 30 + pt, 4, 480, hl * 0.5, func() -> void: v.nom_joueur(j), "RecapJoueurNom_" + str(j.get("id", "")), 6)

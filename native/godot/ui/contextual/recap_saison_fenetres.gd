@@ -53,8 +53,8 @@ static func club(v: Control, club_data: Dictionary) -> void:
 		var y := 260.0
 		if not ligne.is_empty():
 			tuiles(o, c, y, 1100, [[Outils.rang(ligne.get("rank", 0)), "Rang", Charte.CREME],
-				["%d-%d-%d" % [int(ligne.get("won", 0)), int(ligne.get("drawn", 0)), int(ligne.get("lost", 0))], "V-N-D", Charte.CREME],
-				[Outils.signe(int(ligne.get("diff", 0))), "Diff.", Charte.GAIN if int(ligne.get("diff", 0)) >= 0 else Charte.PERTE],
+				["%d-%d-%d" % [Outils.ent(ligne.get("won", 0)), Outils.ent(ligne.get("drawn", 0)), Outils.ent(ligne.get("lost", 0))], "V-N-D", Charte.CREME],
+				[Outils.signe(Outils.ent(ligne.get("diff", 0))), "Diff.", Charte.GAIN if Outils.ent(ligne.get("diff", 0)) >= 0 else Charte.PERTE],
 				[str(ligne.get("bonus", 0)), "Bonus", Charte.CONFIANCE], [str(ligne.get("points", 0)), "Points", Charte.CREME]])
 			y += 210.0
 		var x := 60.0
@@ -78,17 +78,19 @@ static func joueur(v: Control, j: Dictionary) -> void:
 	if j.is_empty(): return
 	var o: Outils = v.o
 	var liste: Array = []
-	if j.has("matchs"): liste.append([str(j.matchs), "Matchs", Charte.CREME])
-	if j.has("moyenne") or j.has("noteMatch"):
-		var n := float(j.get("moyenne", j.get("noteMatch", 0.0)))
+	if Outils.a(j, "matchs"): liste.append([str(Outils.ent(j.matchs)), "Matchs", Charte.CREME])
+	if Outils.a(j, "moyenne") or Outils.a(j, "noteMatch"):
+		var n := Outils.nb(j.get("moyenne", j.get("noteMatch")))
 		liste.append([Outils.virgule(n), "Moyenne", Charte.couleur_note(n)])
-	if j.has("essais"): liste.append([str(j.essais), "Essais", Charte.REPOS])
-	if j.has("points"): liste.append([str(j.points), "Points", Charte.ATTRIBUT_55])
-	if j.has("count"): liste.append([str(j.count), "Blessures", Charte.PERTE])
-	if j.has("weeks"): liste.append([str(j.weeks), "Semaines", Charte.PERTE])
-	if j.has("ratingStart") and j.has("rating"):
-		var d := int(j.rating) - int(j.ratingStart)
-		liste.append(["%d → %d" % [int(j.ratingStart), int(j.rating)], "Note " + Outils.signe(d), Charte.GAIN if d >= 0 else Charte.PERTE])
+	elif j.has("moyenne"): liste.append(["–", "Moyenne", Charte.GRIS_VERT])
+	if Outils.a(j, "essais"): liste.append([str(Outils.ent(j.essais)), "Essais", Charte.REPOS])
+	if Outils.a(j, "points"): liste.append([str(Outils.ent(j.points)), "Points", Charte.ATTRIBUT_55])
+	if Outils.a(j, "count"): liste.append([str(Outils.ent(j.count)), "Blessures", Charte.PERTE])
+	if Outils.a(j, "weeks"): liste.append([str(Outils.ent(j.weeks)), "Semaines", Charte.PERTE])
+	if Outils.a(j, "ratingStart") and Outils.a(j, "rating"):
+		var d := Outils.ent(j.rating) - Outils.ent(j.ratingStart)
+		liste.append(["%d → %d" % [Outils.ent(j.ratingStart), Outils.ent(j.rating)], "Note " + Outils.signe(d), Charte.GAIN if d >= 0 else Charte.PERTE])
+	elif Outils.a(j, "rating"): liste.append([str(Outils.ent(j.rating)), "Note", Charte.CREME])
 	var w := clampf(160.0 + liste.size() * 250.0, 1000.0, 1700.0)
 	var construire := func(c: Control) -> void:
 		o.portrait(c, 56, 56, 190, j, Charte.CREME, 4)
@@ -97,13 +99,46 @@ static func joueur(v: Control, j: Dictionary) -> void:
 		var prenom := Outils.prenom(str(j.get("name", "")))
 		if not prenom.is_empty(): detail.append(prenom)
 		if not str(j.get("poste", j.get("pos", ""))).is_empty(): detail.append(str(j.get("poste", j.get("pos", ""))))
-		if j.has("age"): detail.append("%d ans" % int(j.age))
+		if Outils.a(j, "age"): detail.append("%d ans" % Outils.ent(j.age))
 		o.texte(c, " · ".join(detail), Outils.BARLOW, 32, Charte.GRIS_VERT, 292, 170, w - 380)
 		if j.get("club") is Dictionary:
 			o.ecusson(c, 292, 222, 34, j.club)
 			o.texte(c, str(j.club.get("name", "")), Outils.BARLOW, 28, Charte.CREME, 336, 222, w - 430)
 		tuiles(o, c, 300, w, liste)
 	v.ouvrir_fenetre("Joueur", w, 520 if not liste.is_empty() else 320, construire)
+
+## Liste complète de joueurs (portrait, nom, poste, matchs, moyenne), en colonnes : fenêtre visuelle, sans texte explicatif.
+static func liste_joueurs(v: Control, nom: String, titre: String, joueurs: Array, teinte: Color) -> void:
+	var o: Outils = v.o
+	var n := joueurs.size()
+	if n == 0: return
+	var colonnes := maxi(1, ceili(n / 10.0))
+	var lignes := ceili(float(n) / colonnes)
+	var lh := 96.0
+	var cw := 800.0
+	var li := cw - 20.0
+	var w := 100.0 + colonnes * cw
+	var h := 190.0 + lignes * lh
+	var construire := func(c: Control) -> void:
+		o.texte(c, titre, Outils.ANTON, 46, Charte.CREME, 50, 40, w - 340)
+		o.pilule(c, w - 90, 52, "%d" % n, Color(teinte, 0.18), teinte, 24, "gens", 44, true, Outils.BARLOW)
+		for i in n:
+			var j: Variant = joueurs[i]
+			if not j is Dictionary: continue
+			var jj: Dictionary = j
+			var x := 50.0 + floori(float(i) / lignes) * cw
+			var y := 150.0 + (i % lignes) * lh
+			var z := o.zone(c, x, y, li, lh - 6.0, func() -> void: joueur(v, jj), "RecapListe_" + str(jj.get("id", "")), 8)
+			o.aplat(z, 0, 0, li, lh - 6.0, Charte.PANNEAU_2, 8, true)
+			o.portrait(z, 10, 9, 66, jj)
+			o.texte(z, str(jj.get("name", "")), Outils.BARLOW, 26, Charte.CREME, 92, 12, li - 400)
+			var detail: Array = []
+			if not str(jj.get("pos", "")).is_empty(): detail.append(str(jj.pos))
+			if Outils.a(jj, "age"): detail.append("%d ans" % Outils.ent(jj.age))
+			o.texte(z, " · ".join(detail), Outils.DM, 21, Charte.GRIS_VERT, 92, 50, li - 400)
+			o.texte(z, Outils.accord(Outils.ent(jj.get("matchs", 0)), "match"), Outils.BARLOW, 24, Charte.CREME, li - 290, 28, 160, HORIZONTAL_ALIGNMENT_RIGHT)
+			o.note_match(z, li - 110, 20, jj.get("moyenne"), 90, 42, 26)
+	v.ouvrir_fenetre(nom, w, h, construire)
 
 ## Note-lettre d'une matière : la lettre en grand, la mention, le staff, et la place sur le barème.
 static func note(v: Control, cle: String) -> void:

@@ -29,7 +29,13 @@ static func bilan(o: Outils, p: Control, x: float, y: float, v_: int, n_: int, d
 ## Bilan toutes compétitions : saison régulière + phases finales.
 static func total(r: Dictionary) -> Dictionary:
 	var rec := _d(r, "record")
-	var t := {"won":int(rec.get("won", 0)), "drawn":int(rec.get("drawn", 0)), "lost":int(rec.get("lost", 0)), "pf":int(rec.get("pf", 0)), "pa":int(rec.get("pa", 0))}
+	var tout := _d(rec, "overall")
+	if not tout.is_empty():
+		var g := {}
+		for k: String in ["won", "drawn", "lost", "pf", "pa", "tries", "homeMatches"]: g[k] = Outils.ent(tout.get(k, 0))
+		g["played"] = g.won + g.drawn + g.lost
+		return g
+	var t := {"won":Outils.ent(rec.get("won", 0)), "drawn":Outils.ent(rec.get("drawn", 0)), "lost":Outils.ent(rec.get("lost", 0)), "pf":Outils.ent(rec.get("pf", 0)), "pa":Outils.ent(rec.get("pa", 0))}
 	for k: Variant in _a(r, "knockouts"):
 		if not k is Dictionary: continue
 		var s: Array = k.get("score", [0, 0])
@@ -50,7 +56,7 @@ static func _droite(v: Control, p: Control, cle: String, titre: String) -> Contr
 static func _poste_age(j: Dictionary) -> String:
 	var morceaux: Array = []
 	if not str(j.get("pos", "")).is_empty(): morceaux.append(str(j.pos))
-	if j.has("age"): morceaux.append("%d ans" % int(j.age))
+	if Outils.a(j, "age"): morceaux.append("%d ans" % Outils.ent(j.age))
 	return " · ".join(morceaux)
 
 static func _ids_xv(v: Control) -> Dictionary:

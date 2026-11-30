@@ -142,6 +142,10 @@ module.exports=function nativeSeasonRecapFactory(){
   const split={home:{won:0,drawn:0,lost:0},away:{won:0,drawn:0,lost:0}};let tries=0;
   for(const r of regular){const s=side(r),sc=scoreOf(r),b=split[s===0&&!r.neutral?'home':'away'];b[sc[0]>sc[1]?'won':sc[0]<sc[1]?'lost':'drawn']++;if(Array.isArray(r.tries))tries+=Number(r.tries[s])||0;}
   const record={played:myRow.played|0,won:myRow.won|0,drawn:myRow.drawn|0,lost:myRow.lost|0,pf:myRow.pf|0,pa:myRow.pa|0,diff:(myRow.pf|0)-(myRow.pa|0),points:myRow.points|0,bonus:myRow.bonus|0,tries,home:split.home,away:split.away};
+  // Bilan toutes compétitions de la saison (championnat, phases finales, coupes d'Europe) : mêmes matchs que les feuilles de match.
+  const overall={played:0,won:0,drawn:0,lost:0,pf:0,pa:0,tries:0,homeMatches:0};
+  for(const r of mine){const s=side(r),sc=scoreOf(r);overall.played++;overall[sc[0]>sc[1]?'won':sc[0]<sc[1]?'lost':'drawn']++;overall.pf+=sc[0];overall.pa+=sc[1];if(Array.isArray(r.tries))overall.tries+=Number(r.tries[s])||0;if(s===0&&!r.neutral&&Number.isInteger(r.affluence))overall.homeMatches++;}
+  record.overall=overall;
   let rankBest=null,rankWorst=null,streak=null,cur=null;
   rounds.forEach((r,i)=>{
    if(!rankBest||r.rank<rankBest.rank)rankBest={rank:r.rank,from:r.round,to:r.round};

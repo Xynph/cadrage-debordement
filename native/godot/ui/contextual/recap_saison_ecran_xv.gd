@@ -23,7 +23,7 @@ static func xv(v: Control, p: Control) -> void:
 		if not j is Dictionary: continue
 		var c := _d(j, "club")
 		var id := str(c.get("id", ""))
-		par_club[id] = int(par_club.get(id, 0)) + 1
+		par_club[id] = Outils.ent(par_club.get(id, 0)) + 1
 		clubs[id] = c
 	var ids: Array = par_club.keys()
 	ids.sort_custom(func(a: String, b: String) -> bool: return par_club[a] > par_club[b] or (par_club[a] == par_club[b] and a == str(club.get("id", ""))))
@@ -56,14 +56,14 @@ static func xv(v: Control, p: Control) -> void:
 	for ly: float in [605.0, 765.0, 1115.0]:
 		trace.tirets.append([Vector2(o.pf(812), o.pf(ly)), Vector2(o.pf(2468), o.pf(ly)), Color(0.949, 0.925, 0.863, 0.2), maxf(1.0, o.pf(2)), o.pf(14)])
 	for j: Variant in joueurs:
-		if j is Dictionary and PLACES.has(int(j.get("numero", 0))): _carte_xv(v, p, j, PLACES[int(j.numero)], trait_club)
+		if j is Dictionary and PLACES.has(Outils.ent(j.get("numero", 0))): _carte_xv(v, p, j, PLACES[int(j.numero)], trait_club)
 
 static func _carte_xv(v: Control, p: Control, j: Dictionary, place: Array, trait_club: Color) -> void:
 	var o: Outils = v.o
 	var x := float(place[0])
 	var y := float(place[1])
 	var mine := bool(j.get("mine", false))
-	var z := o.zone(p, x, y, 352, 150, func() -> void: Fenetres.joueur(v, j), "RecapXv_%d" % int(j.get("numero", 0)))
+	var z := o.zone(p, x, y, 352, 150, func() -> void: Fenetres.joueur(v, j), "RecapXv_%d" % Outils.ent(j.get("numero", 0)))
 	if mine:
 		o.aplat(z, -6, -6, 364, 162, Color(trait_club, 0.22), 16)
 		o.aplat(z, 0, 0, 352, 150, Color(trait_club.darkened(0.55), 0.92), 12, true, trait_club, 3)
@@ -71,7 +71,7 @@ static func _carte_xv(v: Control, p: Control, j: Dictionary, place: Array, trait
 	o.portrait(z, 12, 25, 100, j, trait_club if mine else Color.TRANSPARENT, 3)
 	o.rond(z, 147, 31, 38, Charte.CREME)
 	o.texte(z, str(j.get("numero", "")), Outils.ANTON, 22, Charte.ENCRE, 128, 31 - o.hauteur(Outils.ANTON, 22) * 0.5, 38, HORIZONTAL_ALIGNMENT_CENTER)
-	var zn := o.zone(z, 172, 10, 172, 42, func() -> void: v.nom_joueur(j), "RecapXvNom_%d" % int(j.get("numero", 0)), 6)
+	var zn := o.zone(z, 172, 10, 172, 42, func() -> void: v.nom_joueur(j), "RecapXvNom_%d" % Outils.ent(j.get("numero", 0)), 6)
 	o.texte(zn, Outils.nom_famille(str(j.get("name", ""))), Outils.BARLOW, 28, Charte.CREME, 4, 4, 164)
 	var detail := Outils.prenom(str(j.get("name", "")))
 	var poste := str(j.get("poste", j.get("pos", "")))
@@ -85,4 +85,4 @@ static func _carte_xv(v: Control, p: Control, j: Dictionary, place: Array, trait
 
 ## Matchs du XV de la saison : ceux du championnat seulement (la liste des joueurs compte toutes les compétitions).
 static func _matchs_champ(j: Dictionary) -> String:
-	return "%d m. champ." % int(j.get("matchs", 0))
+	return "%d m. champ." % Outils.ent(j.get("matchs", 0))
