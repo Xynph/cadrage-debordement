@@ -364,6 +364,18 @@ func continue_block() -> String:
 func primary_text() -> String:
 	return MainNavigation.primary_text(self)
 
+## Nom de l'écran obligatoire où mène Continuer ("" pour une avance ordinaire) ; icône flèche des boutons qui reprennent l'action
+## principale : seulement quand le libellé nomme un écran (décision de Léo via le directeur, 30/11/2026).
+func continue_name() -> String:
+	return MainNavigation.continue_name(self)
+
+## Courriers obligatoires en attente (ui/action_obligatoire.gd) : Continuer devient le bouton rouge « ACTION À FAIRE ».
+func actions_obligatoires() -> Array:
+	return load("res://ui/action_obligatoire.gd").en_attente(model)
+
+func continue_icon() -> String:
+	return "arrow" if continue_name() != "" and actions_obligatoires().is_empty() else ""
+
 func primary_action() -> void:
 	MainNavigation.primary_action(self)
 

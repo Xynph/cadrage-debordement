@@ -16,6 +16,7 @@ const Rythme = preload("res://match_rythme.gd")
 const Etat = preload("res://main_etat.gd")
 const MainNavigation = preload("res://main_navigation.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
+const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
@@ -96,6 +97,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		elif received_command == CareerProgression.CONTINUE_COMMAND and m._stop_kind(m.model) == "info":
 			var info_route := ClubMail.stop_route(m, m.model.meta.advanceUntilEvent.stop)
 			if not info_route.is_empty(): m.route = info_route
+		# Mémoire de « Continuer » : le dernier écran où il a mené (tirage varié ou écran imposé par le moteur).
+		if received_command == CareerProgression.CONTINUE_COMMAND and m.route != route_before: m.set_meta(ContinuerArrivee.META_DERNIER, m.route)
 	if m.bridge.last_response_ok and m.last_command in ["new_career","next_season","import","restore_checkpoint"] and m._has_career():
 		m.table_division = str(m.model.meta.get("leagueId", "elite"))
 	if response_ok and received_command == "match_talk_continue" and m._live().is_empty():
@@ -167,6 +170,8 @@ static func decision_due(value: Dictionary, ok: bool) -> bool:
 
 static func send_command(m: Control, command: String, payload: Dictionary, target_route: String) -> bool:
 	if m.closing: return false
+	# Courrier obligatoire en attente : aucune avance (jour, avance jusqu'à l'événement), le courrier s'ouvre à la place.
+	if command in ["advance_until_event", "advance_day"] and ActionObligatoire.ouvrir(m, m.model): return false
 	if m.waiting:
 		if command == "tick": return false
 		# Bascule ou sélection simple : affichée tout de suite, envoyée après la réponse en cours. Une nouvelle

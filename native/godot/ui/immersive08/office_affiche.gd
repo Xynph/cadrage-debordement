@@ -197,7 +197,7 @@ static func _sans_prochain(card: Panel, body: Control, app: Control) -> void:
 		D.text(body, 27, 121, "Préparation · " + World.name_for(app.model, str(app.model.meta.get("leagueId", "srp"))), 58, Charte.IVOIRE, 800, 920)
 		D.text(body, 27, 183, World.preparation_note(preparation), 30, Charte.IVOIRE, 600, 720)
 		D.text(body, 27, 223, "Avance de quatre semaines au plus, jusqu’à la prochaine rencontre.", 21, Charte.IVOIRE_2, 400, 735, HORIZONTAL_ALIGNMENT_LEFT, true)
-	_principal(body, Rect2(27, 244, 420, 54), app.primary_text().trim_suffix("  →"), app.primary_action, "OfficePreparationAction", app.accent)
+	_principal(body, Rect2(27, 244, 420, 54), app.primary_text().trim_suffix("  →"), app.primary_action, "OfficePreparationAction", app.accent, app.continue_icon())
 
 static func _live_content(body: Control, app: Control, match_info: Dictionary) -> void:
 	D.text(body, 27, 28, match_info.heading, 22, Charte.IVOIRE, 700, 400).name = "OfficeLiveHeading"
@@ -213,6 +213,6 @@ static func _live_content(body: Control, app: Control, match_info: Dictionary) -
 	D.text(body, 188, 198, match_info.state, 24, Charte.IVOIRE, 650, 490).name = "OfficeLiveState"
 	if not match_info.detail.is_empty():
 		D.text(body, 27, 232, match_info.detail, 21, Charte.IVOIRE_2, 400, 638, HORIZONTAL_ALIGNMENT_LEFT, true).name = "OfficeLiveFixtureDetail"
-	_principal(body, Rect2(27, 244, 358, 54), app.primary_text().trim_suffix("  →"), app.primary_action, "OfficePreparationAction", app.accent)
+	_principal(body, Rect2(27, 244, 358, 54), app.primary_text().trim_suffix("  →"), app.primary_action, "OfficePreparationAction", app.accent, app.continue_icon())
 	var review := _lien(body, 410, 255, "Revoir le match →", func(): app._navigate("Match"), "OfficeMatchReviewAction", 21)
 	review.visible = match_info.finished

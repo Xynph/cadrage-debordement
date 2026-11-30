@@ -367,9 +367,9 @@ static func update_live_bar(m: Control) -> void:
 	if is_instance_valid(m.primary_button):
 		var primary_button: Button = m.primary_button
 		var action: String = m.primary_text()
-		# Libellé fixe : Continuer ne dit jamais où il mène (décision de Léo via le directeur, 30/11/2026) ; l'état éventuel
-		# (« Décision attendue », « Résultat à valider »…) est la pastille de `Immersive.sync_continue`.
-		primary_button.text = "Continuer" if primary_button.name == "ImmersiveContinue" else action
+		# Avance ordinaire : « CONTINUER » seul ; arrêt obligatoire : le nom de l'écran (décisions de Léo via le directeur,
+		# 30/11/2026). La pastille d'état de `Immersive.sync_continue` ne reste que sans nom d'écran.
+		primary_button.text = action
 		primary_button.disabled = false
 		if live.is_empty() and Immersive.Selections.current_fixture(m.model).is_empty() and not m.model.meta.get("canAdvanceSeason", false):
 			# Coque commune : Continuer bloqué reste actif (pastille d'état, clic = écran qui bloque).

@@ -2,6 +2,7 @@
 // « Continuer » jusqu'au prochain événement : interface Godot réelle + worker réel, carrière Monde au 13/07/2026.
 //   0. tests/godot-continuer-arrivee.gd : où arrive Continuer (règles pures, 3 sauvegardes) ; libellé fixe, sans destination.
 //   0b. tests/godot-continuer-parcours.gd : parcours réel jusqu'au premier match, arrivées variées.
+//   0c. tests/godot-action-obligatoire.gd : bouton rouge « ACTION À FAIRE » et avance bloquée tant qu'un courrier obligatoire attend.
 //   1. tests/godot-career-progression.gd : choix du bouton principal (« Continuer »), « Jour suivant » d'un seul
 //      jour, jamais le jour d'un match, réglages d'arrêt transmis au moteur.
 //   2. tests/godot-continuer.gd : clic sur « Continuer », panneau de progression, arrêt motivé, « + 1 j » et
@@ -42,6 +43,14 @@ test('« Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arr�
   try {
     const output = lancer('godot-continuer-parcours.gd', { CD_GODOT_DATA_DIR: profile, CD_CONTINUER_CLUB: '29' }, 480000);
     assert.match(output, /Parcours de Continuer · \d+ contrôles réussis/);
+  } finally { fs.rmSync(profile, { recursive: true, force: true }); }
+});
+
+test('Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 600000 }, () => {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-continuer-'));
+  try {
+    const output = lancer('godot-action-obligatoire.gd', { CD_GODOT_DATA_DIR: profile }, 480000);
+    assert.match(output, /Action obligatoire Godot · \d+ contrôles réussis/);
   } finally { fs.rmSync(profile, { recursive: true, force: true }); }
 });
 

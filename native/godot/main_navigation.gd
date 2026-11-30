@@ -5,6 +5,7 @@ extends RefCounted
 const CareerProgression = preload("res://ui/career_progression.gd")
 const Immersive = preload("res://ui/immersive08/shell.gd")
 const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
+const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 
 static func navigate(m: Control, target: String, remember_ui: bool, keep_subview: bool) -> void:
 	if is_instance_valid(m.contextual_director) and m.contextual_director.active_meeting():
@@ -63,6 +64,8 @@ static func reset_reception(m: Control, selected: String) -> void:
 static func next_day_available(m: Control) -> bool:
 	if not m._has_career() or not m._live().is_empty(): return false
 	if not Immersive.Selections.current_fixture(m.model).is_empty() or m.model.get("meta",{}).get("canAdvanceSeason",false): return false
+	# Courrier obligatoire en attente : aucune avance (même d'un jour), le bouton rouge ouvre le courrier.
+	if not ActionObligatoire.en_attente(m.model).is_empty(): return false
 	var daily: Dictionary = m._daily_progression()
 	return daily.has("command") and not bool(daily.get("disabled", false))
 
@@ -79,29 +82,48 @@ static func daily_progression(m: Control) -> Dictionary:
 	var fixture: Variant = null if Immersive.Selections.nation_only(m.model) else m.model.get("next")
 	return CareerProgression.daily(m.model.get("meta", {}), fixture, m.route)
 
-## Info-bulle du bouton principal : jamais de destination ni de « prochain arrêt » (décision de Léo via le directeur,
-## 30/11/2026). Seul le rappel du pas d'un jour ; pour une avance refusée, la raison du calendrier.
+## Nom de l'écran OBLIGATOIRE où mène le prochain clic de Continuer, avec son nom dans le jeu (décision de Léo via le directeur,
+## 30/11/2026), ou "" pour une avance ordinaire (destination variée et cachée) et pour le moteur arrêté (relance, pas un écran).
+static func continue_name(m: Control) -> String:
+	if m.connection_error and m.bridge.child_pid <= 0: return ""
+	var live: Dictionary = m._live()
+	if not live.is_empty(): return "APRÈS-MATCH" if live.get("finished", false) else "DIRECT"
+	# Courrier obligatoire en attente (match de sélection, rendez-vous, conférence…) : bouton rouge « ACTION À FAIRE », pas d'écran nommé.
+	if not ActionObligatoire.en_attente(m.model).is_empty(): return ""
+	if m.model.get("meta", {}).get("canAdvanceSeason", false): return "NOUVELLE SAISON"
+	var daily: Dictionary = m._daily_progression()
+	if not daily.is_empty(): return str(daily.get("nom", ""))
+	if not SeasonPreparation.data(m.model.get("meta", {})).is_empty(): return ""
+	if m.model.get("next") == null: return ""
+	return "AVANT-MATCH" if m.route == "Préparation" else "PRÉPARATION"
+
+## Info-bulle du bouton principal : pour une avance ordinaire, jamais de destination ni de « prochain arrêt » ; pour un arrêt
+## obligatoire, le nom de l'écran ; pour une avance refusée, la raison du calendrier.
 static func primary_tooltip(m: Control) -> String:
 	if m.connection_error and m.bridge.child_pid <= 0: return "Moteur arrêté : un clic le relance, la carrière reprend à sa dernière sauvegarde."
+	if not ActionObligatoire.en_attente(m.model).is_empty(): return "Courrier"
+	var nom := CareerProgression.tooltip_for(continue_name(m))
+	if not nom.is_empty(): return nom
 	if m._live().is_empty() and Immersive.Selections.current_fixture(m.model).is_empty() and not m.model.get("meta", {}).get("canAdvanceSeason", false):
 		var daily: Dictionary = m._daily_progression()
 		if daily.has("tooltip") and not str(daily.tooltip).is_empty(): return str(daily.tooltip)
 	return "Jour suivant : Ctrl+J"
 
-## État qui arrête ou oriente Continuer, en pastille courte (22 caractères au plus), ou "" quand il avance. Jamais le nom d'un
-## écran : seulement l'état (« Décision attendue », « Résultat à valider »…). Ne dépend pas de l'état désactivé du bouton.
+## État en pastille courte (22 caractères au plus) quand rien ne nomme l'écran : « Moteur arrêté », « Avance indisponible ».
+## Vide dès que le libellé nomme déjà l'écran (la pastille serait redondante). Ne dépend pas de l'état désactivé du bouton.
 static func continue_block(m: Control) -> String:
 	if m.connection_error and m.bridge.child_pid <= 0: return "Moteur arrêté"
-	var live: Dictionary = m._live()
-	if not live.is_empty(): return "Résultat à valider" if live.get("finished", false) else "Match en cours"
-	if not Immersive.Selections.current_fixture(m.model).is_empty(): return "Match de sélection"
-	if m.model.get("meta", {}).get("canAdvanceSeason", false): return "Fin de saison"
+	if not continue_name(m).is_empty(): return ""
 	var daily: Dictionary = m._daily_progression()
 	return str(daily.get("state", ""))
 
-## Libellé du bouton principal : toujours « CONTINUER », jamais de flèche ni de destination.
-static func primary_text(_m: Control) -> String:
-	return CareerProgression.LABEL
+## Libellé du bouton principal : « CONTINUER » pour une avance ordinaire, le nom de l'écran obligatoire suivi de la flèche sinon.
+static func primary_text(m: Control) -> String:
+	if not ActionObligatoire.en_attente(m.model).is_empty(): return ACTION_A_FAIRE
+	return CareerProgression.label_for(continue_name(m))
+
+## Libellé du bouton ROUGE qui remplace Continuer tant qu'un courrier obligatoire attend (ui/action_obligatoire.gd).
+const ACTION_A_FAIRE := "ACTION À FAIRE"
 
 static func primary_action(m: Control) -> void:
 	if m.waiting and (m.last_command != "tick" or not m.queued_action.is_empty()): return
@@ -116,11 +138,8 @@ static func primary_action(m: Control) -> void:
 		elif m._live().get("finished",false): m._command("finish_round")
 		else: m._navigate("Match")
 		return
-	var international_fixture := Immersive.Selections.current_fixture(m.model)
-	if not international_fixture.is_empty():
-		m._reset_reception("international:match-day/" + str(international_fixture.id))
-		m._navigate("Réception", false)
-		return
+	# Courrier obligatoire en attente : on l'ouvre (le plus ancien d'abord), aucune avance possible tant qu'il n'est pas traité.
+	if ActionObligatoire.ouvrir(m, m.model): return
 	if m.model.meta.get("canAdvanceSeason",false):
 		m.confirm("Une nouvelle saison", "Les contrats arrivés à échéance sont réglés et les mouvements de division sont appliqués. Commencer la saison suivante ?", func(): m._command("next_season",{"confirmed":true}))
 		return

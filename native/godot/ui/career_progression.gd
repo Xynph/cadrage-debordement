@@ -4,25 +4,40 @@ static func kickoff_allowed(meta: Dictionary) -> bool:
 	var cadence: Dictionary = meta.get("calendarCadence", {})
 	return cadence.is_empty() or (bool(cadence.get("matchReady", false)) and not bool(cadence.get("resultConfirmed", false)))
 
-## Libellé unique du bouton principal (décision de Léo via le directeur, 30/11/2026) : « Continuer » ne dit jamais où il
-## mène, ni dans son texte ni dans son info-bulle. Seul un ÉTAT court peut s'afficher à côté (`main.continue_block`).
+## Libellé du bouton principal (décisions de Léo via le directeur, 30/11/2026) : pour une avance ordinaire, « CONTINUER » seul,
+## sans flèche ni destination. Quand le prochain clic mène à un écran OBLIGATOIRE (jour de match, direct, après-match, courrier
+## de match de sélection, fin de saison, décision attendue, calendrier d'une avance refusée), le libellé nomme cet écran avec
+## son nom dans le jeu, en capitales et avec la flèche : « AVANT-MATCH  → ». Voir `main_navigation.continue_name`.
 const LABEL := "CONTINUER"
+const ARROW := "  →"
+
+## Libellé d'un bouton : le nom de l'écran obligatoire, ou « CONTINUER » quand il n'y en a pas.
+static func label_for(nom: String) -> String:
+	return LABEL if nom.is_empty() else nom + ARROW
+
+## Nom d'écran en minuscules sauf l'initiale, pour l'info-bulle (« Avant-match »).
+static func tooltip_for(nom: String) -> String:
+	return "" if nom.is_empty() else nom.substr(0, 1) + nom.substr(1).to_lower()
 
 static func daily(meta: Dictionary, fixture: Variant, route: String) -> Dictionary:
 	var cadence: Dictionary = meta.get("calendarCadence", {})
 	if cadence.is_empty(): return {}
 	if kickoff_allowed(meta) and fixture is Dictionary:
+		# Jour de match : la préparation, puis l'avant-match (route « Match »), où l'on lance la rencontre.
 		if route == "Préparation":
-			return {"route": "Match", "label": LABEL, "short": "Continuer", "state": "Jour de match"}
-		return {"route": "Préparation", "label": LABEL, "short": "Continuer", "state": "Jour de match"}
+			return {"route": "Match", "nom": "AVANT-MATCH", "label": label_for("AVANT-MATCH"), "short": "Continuer"}
+		return {"route": "Préparation", "nom": "PRÉPARATION", "label": label_for("PRÉPARATION"), "short": "Continuer"}
 	# « Doit répondre » (façon FM) : une décision de la préparation attend ; Continuer ouvre « La reprise » au lieu
 	# d'avancer (reprise.cjs, meta.decisionsDue).
 	var due: Array = meta.get("decisionsDue", []) if meta.get("decisionsDue") is Array else []
 	if not due.is_empty():
-		return {"open": "reprise", "label": LABEL, "short": "Continuer", "state": "Décision attendue"}
+		return {"open": "reprise", "nom": "LA REPRISE", "label": label_for("LA REPRISE"), "short": "Continuer"}
 	var today := str(meta.get("calendarToday", ""))
 	if today.is_empty() or not bool(cadence.get("canAdvance", false)):
-		return {"disabled": true, "label": LABEL, "short": "Continuer", "state": "Avance indisponible", "tooltip": str(cadence.get("reason", ""))}
+		# Avance refusée par le calendrier : Continuer ouvre le calendrier du jour ; déjà dessus, il ne mène nulle part
+		# et seule la pastille d'état le dit.
+		var nom := "" if route == "Calendrier" else "CALENDRIER"
+		return {"disabled": true, "nom": nom, "label": label_for(nom), "short": "Continuer", "state": "" if not nom.is_empty() else "Avance indisponible", "tooltip": str(cadence.get("reason", ""))}
 	# « Continuer » (façon Football Manager) : le moteur avance jour après jour jusqu'au prochain événement
 	# (match, rendez-vous, presse, courrier, blessure…), avant-saison comprise ; voir native/engine/continuer.cjs.
 	return {"command": CONTINUE_COMMAND, "payload": {"fromDate": today}, "label": LABEL, "short": "Continuer"}

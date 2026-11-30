@@ -75,7 +75,7 @@ func run() -> void:
 	check(not app.contextual_director.active(), "La scène du match se ferme pendant la consultation")
 	check(app.route == app.Immersive.ClubSheet.ROUTE, "Fiche du club ouverte : " + app.route)
 	check(app.model.get("live") is Dictionary, "Résultat toujours à valider")
-	check(app.primary_text() == "CONTINUER" and app.continue_block() == "Résultat à valider", "Continuer reste « Continuer » (état : résultat à valider) : " + app.primary_text() + " / " + app.continue_block())
+	check(app.primary_text() == "APRÈS-MATCH  →", "Continuer nomme l'après-match : " + app.primary_text())
 	# Levier « Composition » ouvert depuis la fiche ? non : retour par Continuer.
 	# La fiche du club se lit par une commande du moteur (« club_sheet ») : tant qu'elle attend sa réponse, Continuer
 	# est ignoré par le jeu (primary_action). On attend la fin de cette lecture, comme un joueur.

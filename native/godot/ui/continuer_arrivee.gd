@@ -2,18 +2,21 @@ extends RefCounted
 ## Où arrive « Continuer » quand l'avance ordinaire se termine (décision de Léo via le directeur, 30/11/2026) :
 ## un écran choisi parmi ceux où il y a du NOUVEAU depuis l'avance qui vient de finir, jamais un écran sans rien de neuf.
 ##
-## Les arrêts obligatoires (match, jour de match, rendez-vous, décision, entretien, calendrier modifié, avance refusée,
-## match en cours ou à valider, courrier de match de sélection, fin de saison) ne passent JAMAIS par ici : `choisir`
-## rend {} et la mécanique d'avant (main_moteur.gd, main_navigation.gd) s'applique telle quelle.
+## Ne passent JAMAIS par ici (`choisir` rend {} et la mécanique d'avant de main_moteur.gd / main_navigation.gd s'applique telle
+## quelle) : les arrêts obligatoires (match, jour de match, rendez-vous, décision, entretien, calendrier modifié, avance
+## refusée, match en cours ou à valider, courrier de match de sélection, fin de saison, conférence de presse) ET tout arrêt
+## du moteur qui désigne un écran précis (courrier prioritaire neuf -> Réception, « À noter », arrêt d'information avec écran :
+## Composition à la veille d'un match, infirmerie, fiche…), imposés comme avant (décision du directeur, 30/11/2026).
+## Le tirage varié ne s'applique qu'aux arrêts qui ne désignent aucun écran.
 ##
 ## Choix pondéré et DÉTERMINISTE : la graine est faite de la sauvegarde (club, premier joueur) et de la date du calendrier ;
 ## même sauvegarde, même jour, même mémoire => même destination. Mémoire : le dernier écran où Continuer a mené
 ## (jamais deux fois de suite au même endroit si un autre candidat existe). Rien de neuf => {} (on reste où l'on est).
 
 ## TABLE DES DESTINATIONS : l'unique endroit à modifier pour ajouter, retirer ou repondérer une destination.
-##  - route : écran de la coque (clé de `shell.gd`) ; "@arret" = l'écran que le moteur désigne pour l'arrêt (ex. Composition à la
-##    veille d'un match), seulement s'il existe ; une destination sans route valable est ignorée.
-##  - cle : détecteur de nouveauté (`_neuf`) ; le nombre de choses neuves (plafonné à 3) multiplie le poids.
+##  - route : écran de la coque (clé de `shell.gd`).
+##  - cle : détecteur de nouveauté (`_neuf`) : ce que l'écran AFFICHE de neuf, jamais un changement invisible ; le nombre
+##    de choses neuves (plafonné à 3) multiplie le poids.
 ##  - poids : poids de base du tirage.
 ## Revue de presse : l'onglet « Revue de presse » de Compétitions remplacera l'écran « Presse » ; ce jour-là, changer
 ## uniquement la route de la ligne « presse » (et l'onglet à ouvrir si besoin).
@@ -27,25 +30,24 @@ const DESTINATIONS := [
 	{"route": "Formation", "cle": "formation", "poids": 2},
 	{"route": "Club", "cle": "club", "poids": 1},
 	{"route": "Bureau", "cle": "bureau", "poids": 1},
-	{"route": "@arret", "cle": "arret", "poids": 3},
 ]
 
 ## Arrêts du moteur qui ne se détournent jamais (native/engine/continuer.cjs, STOPS[...].mandatory).
-const OBLIGATOIRES := ["match", "rendez_vous", "decision", "conversation", "calendrier", "blocage", "limite", "arret"]
+## « conference » et « invitation » : la conférence de presse rétablie (arrêt non sautable) ; le moteur ne les émet pas encore.
+const OBLIGATOIRES := ["match", "rendez_vous", "decision", "conversation", "calendrier", "blocage", "limite", "arret", "conference", "invitation"]
 const PLAFOND_NEUF := 3
 const META_DERNIER := "continuer_dernier_ecran"
 
 ## Écran d'arrivée choisi, ou {} (mécanique d'avant : rester où l'on est, ou l'écran propre à l'arrêt).
 ## avant / apres : modèles avant et après l'avance ; dernier : écran précédent de Continuer ("" au début).
-## Rend {"route": String, "cle": String, "candidats": Array} ; la route peut être "@arret".
+## Rend {"route": String, "cle": String, "candidats": Array}.
 static func choisir(avant: Dictionary, apres: Dictionary, reception_id: String, dernier: String) -> Dictionary:
-	if obligatoire(apres): return {}
+	if obligatoire(apres) or imposee(apres, reception_id): return {}
 	var arret: Dictionary = _arret(apres)
 	var candidats: Array = []
 	for ligne: Dictionary in DESTINATIONS:
 		var neuf := mini(_neuf(str(ligne.cle), avant, apres, arret, reception_id), PLAFOND_NEUF)
 		if neuf <= 0: continue
-		if str(ligne.route) == "@arret" and _ecran_arret(arret).is_empty(): continue
 		candidats.append({"route": str(ligne.route), "cle": str(ligne.cle), "poids": int(ligne.poids) * neuf})
 	# Mémoire : pas deux fois de suite au même endroit si un autre candidat existe.
 	if candidats.size() > 1: candidats = candidats.filter(func(c: Dictionary): return str(c.route) != dernier)
@@ -82,62 +84,90 @@ static func _arret(modele: Dictionary) -> Dictionary:
 	var avance: Variant = modele.get("meta", {}).get("advanceUntilEvent")
 	return avance.get("stop", {}) if avance is Dictionary and avance.get("stop") is Dictionary else {}
 
-## Écran que le moteur désigne pour un arrêt informatif, hors Réception (traitée à part) ; "" sinon.
-static func _ecran_arret(arret: Dictionary) -> String:
-	if str(arret.get("kind", "")) != "info": return ""
-	var ecran := str(arret.get("ecran", ""))
-	return "" if ecran == "Réception" else ecran
+## Vrai quand l'arrêt du moteur désigne lui-même l'écran d'arrivée : courrier prioritaire neuf (Réception), « À noter »
+## (Réception), arrêt d'information avec écran ou courrier (Composition à la veille d'un match, infirmerie, fiche…). La
+## mécanique d'avant s'applique alors, sans tirage ni mémoire anti-répétition.
+static func imposee(apres: Dictionary, reception_id: String) -> bool:
+	if not reception_id.is_empty(): return true
+	var arret := _arret(apres)
+	var genre := str(arret.get("kind", ""))
+	return genre == "a_noter" or (genre == "info" and (not str(arret.get("ecran", "")).is_empty() or not str(arret.get("mail", "")).is_empty()))
 
 ## Nombre de choses neuves pour un détecteur, entre l'avance qui finit (avant -> apres).
 static func _neuf(cle: String, avant: Dictionary, apres: Dictionary, arret: Dictionary, reception_id: String) -> int:
 	var genre := str(arret.get("kind", ""))
 	var type := str(arret.get("type", ""))
 	match cle:
+		# Réception : courrier affiché neuf (textes de la liste, avis de calendrier) ou arrêt « message » / « international ».
 		"courrier":
-			var n := 0
-			if not reception_id.is_empty(): n += 1
-			n += _nouveaux_textes(avant.get("messages"), apres.get("messages"))
+			var n := _nouveaux_textes(avant.get("messages"), apres.get("messages"))
 			n += maxi(0, _taille(apres.get("calendarMail")) - _taille(avant.get("calendarMail")))
-			if genre in ["message", "a_noter", "international"]: n += 1
-			if genre == "info" and (str(arret.get("ecran", "")) == "Réception" or not str(arret.get("mail", "")).is_empty()): n += 1
+			if genre in ["message", "international"]: n += 1
 			return n
+		# Presse : la coupure et les résultats du Journal (résultats des divisions), ou un échange neuf à l'Historique.
 		"presse":
 			var n := 0
-			if _empreinte(_presse(avant, "journal")) != _empreinte(_presse(apres, "journal")): n += 1
+			if _empreinte(_resultats_presse(avant)) != _empreinte(_resultats_presse(apres)): n += 1
 			n += maxi(0, _taille(_presse(apres, "history")) - _taille(_presse(avant, "history")))
-			if _empreinte(_presse(avant, "lastOutcome")) != _empreinte(_presse(apres, "lastOutcome")): n += 1
 			return n
+		# Effectif : un joueur blessé ou revenu (le statut se lit sur sa ligne).
 		"effectif":
 			var n := _ecart_blesses(avant, apres)
-			if genre in ["blessure", "effectif"] or type == "medical": n += 1
+			if genre in ["blessure", "effectif"] and n == 0: n += 1
 			return n
+		# Recrutement : offre reçue, ou fenêtre des transferts ouverte ou fermée.
 		"recrutement":
 			var n := _offres_nouvelles(avant, apres)
-			if genre in ["offre", "marche"] or type in ["mercato", "recruteur"]: n += 1
 			if _fenetre(avant) != _fenetre(apres): n += 1
+			if genre in ["offre", "marche"] and n == 0: n += 1
 			return n
+		# Finances : écritures neuves au journal du club.
 		"finances":
 			return maxi(0, _taille(apres.get("finance", {}).get("ledger")) - _taille(avant.get("finance", {}).get("ledger")))
+		# Classements : seulement si un classement est ouvert (au moins un match joué) et que le tableau affiché a changé.
 		"classements":
-			var n := 0
-			if _taille(apres.get("history")) > _taille(avant.get("history")): n += 1
-			if type in ["lendemain", "fin_phase", "mi_saison"]: n += 1
-			return n
+			var club: Variant = apres.get("club")
+			if not club is Dictionary or not _classement_ouvert(club): return 0
+			return 1 if _empreinte(_classement(avant)) != _empreinte(_classement(apres)) else 0
+		# Formation : résultats des jeunes ou arrivée au centre changés.
 		"formation":
 			var n := 0
-			for section: String in ["youthMatches", "academyIntake"]:
-				if _empreinte(avant.get("clubLife", {}).get(section)) != _empreinte(apres.get("clubLife", {}).get(section)): n += 1
+			if _empreinte(avant.get("clubLife", {}).get("youthMatches", {}).get("results")) != _empreinte(apres.get("clubLife", {}).get("youthMatches", {}).get("results")): n += 1
+			if _empreinte(avant.get("clubLife", {}).get("academyIntake")) != _empreinte(apres.get("clubLife", {}).get("academyIntake")): n += 1
 			return n
+		# Club : la cellule médicale (nombre de suivis, affiché sur la ligne des installations).
 		"club":
-			var n := 0
-			if _empreinte(avant.get("clubLife", {}).get("clubSupport")) != _empreinte(apres.get("clubLife", {}).get("clubSupport")): n += 1
-			if _empreinte(avant.get("staff")) != _empreinte(apres.get("staff")): n += 1
-			return n
+			return 1 if _taille(_suivis_medicaux(avant)) != _taille(_suivis_medicaux(apres)) else 0
+		# Bureau : le dernier résultat du club, cliquable sur la page, vient de changer (arrêt « lendemain de match »).
 		"bureau":
-			return 1 if genre in ["reprise", "ouverture", "fatigue"] else 0
-		"arret":
-			return 1
+			return 1 if type == "lendemain" else 0
 	return 0
+
+static func _resultats_presse(modele: Dictionary) -> Array:
+	var divisions: Variant = _presse(modele, "journal")
+	var out: Array = []
+	if divisions is Dictionary and divisions.get("divisions") is Array:
+		for division: Variant in divisions.divisions:
+			if division is Dictionary: out.append(division.get("results", []))
+	return out
+
+static func _suivis_medicaux(modele: Dictionary) -> Variant:
+	return modele.get("clubLife", {}).get("clubSupport", {}).get("medical", {}).get("players")
+
+## Classement visible : un tour de jeu au moins joué par le club (même règle que l'écran : « Pas encore de classement »).
+static func _classement_ouvert(club: Dictionary) -> bool:
+	if club.has("standingsOpen"): return bool(club.get("standingsOpen"))
+	if club.has("played"): return int(club.get("played", 0)) > 0
+	return true
+
+## Tableau affiché : rang, points et matchs joués de chaque club de la division.
+static func _classement(modele: Dictionary) -> Array:
+	var out: Array = []
+	var ligues: Variant = modele.get("league")
+	if ligues is Array:
+		for club: Variant in ligues:
+			if club is Dictionary: out.append([club.get("id"), club.get("rank"), club.get("points"), club.get("played")])
+	return out
 
 static func _presse(modele: Dictionary, section: String) -> Variant:
 	return modele.get("clubLife", {}).get("press", {}).get(section)
@@ -211,7 +241,7 @@ static func tirage_graine(valeur: int) -> float:
 # Côté coque (main_moteur.gd) : applique le choix à l'application.
 
 ## Appelé à la réponse de « Continuer » (avance ordinaire seulement). Rend {"route", "oublier"} (écran où arriver ; `oublier` :
-## refermer d'abord les sous-pages mémorisées) ou {} (mécanique d'avant).
+## refermer d'abord les sous-pages mémorisées) ou {} (mécanique d'avant : rester où l'on est, ou l'écran imposé par le moteur).
 ## `avant` : modèle d'avant la réponse ; `apres` : modèle reçu ; `reception_id` : courrier prioritaire neuf, s'il y en a un.
 static func arrivee(app: Control, avant: Dictionary, apres: Dictionary, reception_id: String) -> Dictionary:
 	if not app._has_career(): return {}
@@ -225,13 +255,6 @@ static func arrivee(app: Control, avant: Dictionary, apres: Dictionary, receptio
 	var choix := choisir(avant, apres, reception_id, dernier)
 	if choix.is_empty(): return {}
 	var route := str(choix.route)
-	var oublier := true
-	if route == "@arret":
-		# L'écran du moteur prépare son propre état (joueur choisi, offre ouverte) : on ne le referme pas.
-		route = load("res://ui/club_mail.gd").stop_route(app, _arret(apres))
-		if route.is_empty(): return {}
-		oublier = false
-	elif route == "Réception":
-		app._reset_reception(reception_id if not reception_id.is_empty() else str(_arret(apres).get("mail", "")))
+	if route == "Réception": app._reset_reception()
 	app.set_meta(META_DERNIER, route)
-	return {"route": route, "oublier": oublier}
+	return {"route": route, "oublier": true}

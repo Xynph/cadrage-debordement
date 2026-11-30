@@ -45,7 +45,7 @@ func button(id: String) -> Button:
 ## Clic sur « Continuer » ; renvoie le résumé d'arrêt du moteur (meta.advanceUntilEvent).
 func continuer(capture := "") -> Dictionary:
 	var action := button("ImmersiveContinue")
-	check(action != null and action.text == "Continuer" and not action.disabled, "Bouton principal « Continuer » (" + (action.text if action != null else "absent") + ")")
+	check(action != null and action.text == "CONTINUER" and not action.disabled, "Bouton principal « Continuer » (" + (action.text if action != null else "absent") + ")")
 	if action == null: return {}
 	var progress = app.continue_progress
 	var dates: Array[String] = []

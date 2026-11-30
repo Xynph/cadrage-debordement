@@ -398,13 +398,16 @@ static func sync_continue(app: Control) -> void:
 	var hint := button.get_node_or_null("ContinueHint") as Label
 	var rule := button.get_node_or_null("ContinueRule") as ColorRect
 	if label == null or hint == null or rule == null: return
-	# Libellé fixe, jamais une destination (décision de Léo via le directeur, 30/11/2026).
-	label.text = "Continuer"
-	# « Espace » au repos ; « ! » + état court seulement quand quelque chose arrête ou oriente Continuer (main.continue_block),
-	# jamais d'après l'état désactivé ni d'après la prochaine étape ordinaire.
+	# « CONTINUER » seul pour une avance ordinaire ; le nom de l'écran obligatoire et la flèche sinon (main.primary_text).
+	label.text = str(button.text).strip_edges()
+	# Courrier obligatoire en attente : Continuer devient le bouton ROUGE « ACTION À FAIRE » (ui/action_obligatoire.gd).
+	var actions: Array = app.actions_obligatoires() if app.has_method("actions_obligatoires") else []
+	var rouge := not actions.is_empty()
+	# « Espace » au repos ; « ! » + état court seulement quand rien ne nomme l'écran (main.continue_block : moteur arrêté,
+	# avance indisponible), jamais d'après l'état désactivé ni d'après la prochaine étape ordinaire.
 	var block: String = str(app.continue_block()) if app.has_method("continue_block") else ""
 	hint.text = "Espace" if block.is_empty() else "! " + block
-	button.accessibility_name = label.text.capitalize() + " · " + (block + " (clic : l'écran qui bloque)" if not block.is_empty() else "touche Espace")
+	button.accessibility_name = label.text.capitalize() + " · " + (block + " (clic : l'écran qui bloque)" if not block.is_empty() else ("courrier obligatoire, " if rouge else "") + "touche Espace")
 	var width_ref := button.size.x / C.density if button.size.x > 0 else Shell.CONTINUE_WIDTH
 	var height_ref := button.size.y / C.density if button.size.y > 0 else Shell.TOPBAR_HEIGHT - 16
 	# Jamais de « … » : le libellé et la raison se resserrent jusqu'au plancher de 12 px pour tenir entiers.
@@ -413,7 +416,10 @@ static func sync_continue(app: Control) -> void:
 	var hint_right := width_ref - 35.0
 	while hint_size > 1.0 and Outils._fpx(hint_size) > Outils._coque_floor and Outils._rw(C.BODY, hint.text, hint_size) + 4.0 > width_ref * .55: hint_size -= 1.0
 	var hint_width := Outils._rw(C.BODY, hint.text, hint_size) + 4.0
-	var label_room := hint_right - hint_width - 37.0 - 24.0
+	# Rouge : place pour l'enveloppe à gauche, et pour la pastille du nombre d'actions à droite du libellé.
+	var gauche := ENVELOPPE_LARGEUR if rouge else 0.0
+	var pastille := PASTILLE_LARGEUR if rouge and actions.size() > 1 else 0.0
+	var label_room := hint_right - hint_width - 37.0 - 24.0 - gauche - pastille
 	while label_size > 1.0 and Outils._fpx(label_size) > Outils._coque_floor and Outils._rw(C.BOLD, label.text, label_size) > label_room: label_size -= 1.0
 	hint.add_theme_font_size_override("font_size", Outils._fpx(hint_size))
 	label.add_theme_font_size_override("font_size", Outils._fpx(label_size))
@@ -422,4 +428,79 @@ static func sync_continue(app: Control) -> void:
 	hint.tooltip_text = hint.text
 	D.place(hint, Rect2(hint_right - hint_width, 0, hint_width, height_ref))
 	D.place(rule, Rect2(hint_right - hint_width - 13.0, height_ref * .28, 1.0 / C.density, height_ref * .44))
-	D.place(label, Rect2(24, 0, maxf(40.0, label_room), height_ref))
+	D.place(label, Rect2(24 + gauche, 0, maxf(40.0, label_room), height_ref))
+	_habiller_action(button, label, rouge, actions.size(), 24.0 + gauche + minf(Outils._rw(C.BOLD, label.text, label_size), maxf(40.0, label_room)) + 10.0, height_ref, app)
+
+const ENVELOPPE_LARGEUR := 40.0
+const PASTILLE_LARGEUR := 34.0
+
+## Habille Continuer : aplat doré (avance) ou aplat rouge « perte » de la charte (courrier obligatoire en attente) avec
+## enveloppe + point d'exclamation, pastille du nombre d'actions s'il y en a plusieurs, pulsation douce (jamais avec le
+## mouvement réduit ni sous script de test). Même place, même taille ; « Espace » conservé.
+static func _habiller_action(button: Button, label: Label, rouge: bool, nombre: int, x_pastille: float, hauteur: float, app: Control) -> void:
+	var plate: Variant = button.get_node_or_null("ContinuePlate")
+	if plate != null:
+		plate.couleur = Charte.PERTE if rouge else C.OR
+		plate.couleur_survol = Charte.PERTE.lightened(.12) if rouge else C.OR_VIF
+		plate.queue_redraw()
+	for nom: String in ["ContinueMail", "ContinueAlert", "ContinueCount"]:
+		var ancien := button.get_node_or_null(nom)
+		if ancien != null and not rouge:
+			button.remove_child(ancien)
+			ancien.queue_free()
+	if not rouge:
+		_pulsation(button, plate, false)
+		return
+	var taille := hauteur * .52
+	var enveloppe := button.get_node_or_null("ContinueMail") as TextureRect
+	if enveloppe == null:
+		enveloppe = TextureRect.new()
+		enveloppe.name = "ContinueMail"
+		enveloppe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		enveloppe.texture = C.icon_texture("mail", Charte.PANNEAU)
+		enveloppe.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		enveloppe.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		button.add_child(enveloppe)
+	D.place(enveloppe, Rect2(20.0, (hauteur - taille) / 2.0, taille, taille))
+	# Point d'exclamation : petit disque sombre au coin de l'enveloppe.
+	var alerte := button.get_node_or_null("ContinueAlert") as Control
+	if alerte == null:
+		alerte = Outils._aplat(button, Rect2(0, 0, 10, 10), Charte.PANNEAU, 99)
+		alerte.name = "ContinueAlert"
+		var point := Outils._label(alerte, Rect2(0, 0, 10, 10), "!", 17, Charte.PERTE, C.BOLD, HORIZONTAL_ALIGNMENT_CENTER)
+		point.name = "ContinueAlertMark"
+	var disque := taille * .68
+	D.place(alerte, Rect2(20.0 + taille - disque * .62, (hauteur - taille) / 2.0 - disque * .30, disque, disque))
+	var marque := alerte.get_node_or_null("ContinueAlertMark") as Label
+	if marque != null: D.place(marque, Rect2(0, 0, disque, disque))
+	var compte := button.get_node_or_null("ContinueCount") as Control
+	if nombre > 1:
+		if compte == null:
+			compte = Outils._aplat(button, Rect2(0, 0, 10, 10), Charte.PANNEAU, 99)
+			compte.name = "ContinueCount"
+			var chiffre := Outils._label(compte, Rect2(0, 0, 10, 10), "", 17, Charte.PERTE, C.BOLD, HORIZONTAL_ALIGNMENT_CENTER)
+			chiffre.name = "ContinueCountText"
+		var rond := hauteur * .5
+		D.place(compte, Rect2(x_pastille, (hauteur - rond) / 2.0, rond, rond))
+		var texte := compte.get_node_or_null("ContinueCountText") as Label
+		if texte != null:
+			texte.text = str(nombre)
+			D.place(texte, Rect2(0, 0, rond, rond))
+	elif compte != null:
+		button.remove_child(compte)
+		compte.queue_free()
+	_pulsation(button, plate, not load("res://ui/entree_page.gd").mouvement_reduit(app) and not load("res://ui/entree_page.gd").sous_script())
+
+## Pulsation douce de l'aplat rouge (transparence entre 100 % et 80 %, 2,4 s) ; une seule animation à la fois.
+static func _pulsation(button: Button, plate: Variant, active: bool) -> void:
+	var courante: Variant = button.get_meta("pulsation") if button.has_meta("pulsation") else null
+	if not active:
+		if courante is Tween and courante.is_valid(): courante.kill()
+		if button.has_meta("pulsation"): button.remove_meta("pulsation")
+		if plate != null: plate.modulate.a = 1.0
+		return
+	if courante is Tween and courante.is_valid() or plate == null: return
+	var tween := button.create_tween().set_loops()
+	tween.tween_property(plate, "modulate:a", .8, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(plate, "modulate:a", 1.0, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	button.set_meta("pulsation", tween)
