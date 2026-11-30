@@ -257,15 +257,14 @@ func medical_flow() -> void:
 	await pending_guards("medical")
 	await restart_meeting(id,false)
 	await refused("club_meeting_ack",{"meetingId":id})
-	var picker: OptionButton = director.view.find_child("MedicalPlayerPicker",true,false)
-	check(picker != null and picker.disabled,"The assigned patient cannot be switched away to bypass the meeting")
+	var rows: Array = director.view.find_children("MedicalPlayerRow_*","BaseButton",true,false)
+	check(not rows.is_empty() and rows.all(func(row: BaseButton): return row.disabled),"The assigned patient cannot be switched away to bypass the meeting")
 	var portrait: TextureRect = director.view.find_child("MedicalPlayerPortrait",true,false)
 	check(portrait != null and str(portrait.get_meta("person_id")) == patient,"Medical portrait belongs to the actual assigned player")
 	var before_player := player(patient).duplicate(true)
-	var before := await checkpoint()
+	# Charte du 30/11 (accord de Léo via le directeur) : le clic sur le suivi l'applique, plus de « Confirmer ».
+	check(director.view.find_child("MedicalConfirmProtocol",true,false) == null,"No separate protocol confirmation button")
 	press_button("MedicalProtocol_prudent")
-	await same_checkpoint(before,"Previewing the allowed medical protocol")
-	press_button("MedicalConfirmProtocol")
 	await wait_command("medical_protocol")
 	check(medical_row(patient).protocol == "prudent" and meeting().completed,"Real protocol confirmation completes the correct patient's appointment")
 	check(player(patient).injury == before_player.injury and player(patient).condition == before_player.condition and player(patient).physicalLoad == before_player.physicalLoad,"Confirming a protocol does not invent immediate recovery or conditioning")
@@ -282,19 +281,19 @@ func medical_follow_up(patient: String) -> void:
 	await ask("train",{"mode":"repos"})
 	check(meeting().get("kind") == "medical" and meeting().ackAllowed,"Actual completed training schedules a read-only factual medical follow-up")
 	check(not app.model.clubLife.clubSupport.medical.available,"Worker medical decision flags are unavailable after real training")
-	var confirm: Button = director.view.find_child("MedicalConfirmProtocol",true,false)
+	var confirm: Button = director.view.find_child("MedicalProtocol_standard",true,false)
 	check(confirm == null or confirm.disabled,"Protocol cannot be changed when actual medical flags forbid it")
 	var id := str(meeting().id)
 	await refused("medical_protocol",{"context":app.model.clubLife.clubSupport.context,"id":patient,"protocol":"standard"})
 	var readonly := await checkpoint()
-	press_button("MedicalAcknowledge")
+	# La prise de connaissance se fait à la sortie : « CONTINUER » l'enregistre puis referme la salle.
+	press_button("MedicalClose")
 	await wait_command("club_meeting_ack")
-	check(meeting().completed,"Explicit acknowledgement completes the actual read-only follow-up")
+	await wait_medical_left(id)
+	check(str(meeting().get("id","")) != id,"Explicit acknowledgement completes the actual read-only follow-up")
 	var acknowledged := await saved_state()
 	var prior: Dictionary = JSON.parse_string(readonly.text).state
 	check(acknowledged.clubs == prior.clubs,"Acknowledging facts gives no injury, condition or load gain")
-	press_button("MedicalClose")
-	await wait_command("club_meeting_continue")
 	# A recorded return stage allows acknowledging the actual current plan.
 	await ask("import",{"text":fixture_text("return")})
 	await ask("auto_lineup")
@@ -304,12 +303,20 @@ func medical_follow_up(patient: String) -> void:
 	await wait_command("set_player_load")
 	check(player(patient).loadPlan == "repos" and not meeting().completed,"Actual reprise load choice is applied but does not bypass the required conversation acknowledgement")
 	check(player(patient).injury == return_player.injury and player(patient).condition == return_player.condition and player(patient).physicalLoad == return_player.physicalLoad,"Changing a return load plan alone gives no physical recovery gain")
-	await refused("club_meeting_continue",{"meetingId":meeting().id})
-	press_button("MedicalAcknowledge")
-	await wait_command("club_meeting_ack")
-	check(meeting().completed,"Return plan acknowledgement is persisted by the worker")
+	var return_id := str(meeting().id)
+	await refused("club_meeting_continue",{"meetingId":return_id})
 	press_button("MedicalClose")
-	await wait_command("club_meeting_continue")
+	await wait_command("club_meeting_ack")
+	await wait_medical_left(return_id)
+	check(str(meeting().get("id","")) != return_id,"Return plan acknowledgement is persisted by the worker")
+
+## « CONTINUER » sur un suivi à prendre en compte : le moteur enregistre la prise de connaissance, puis la salle se
+## referme d'elle-même (club_meeting_continue, refusé par le moteur tant que l'échange n'est pas terminé).
+func wait_medical_left(id: String) -> void:
+	var deadline := Time.get_ticks_msec() + 30000
+	while (app.waiting or str(meeting().get("id", "")) == id) and Time.get_ticks_msec() < deadline:
+		await process_frame
+	check(not app.waiting and str(meeting().get("id", "")) != id,"Real worker answered club_meeting_continue after acknowledgement")
 
 func priorities_and_context() -> void:
 	await ask("import",{"text":fixture_text("board")})
