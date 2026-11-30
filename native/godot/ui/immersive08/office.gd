@@ -496,7 +496,7 @@ static func _fixture(frame: PanelContainer, app: Control) -> void:
 		primary.name="OfficePreparationAction"
 		actions.add_child(primary)
 		C.fill(primary)
-	else: C.fill(_link(actions, "OfficePreparationAction", app.match_day_caption("PRÉPARER LE MATCH  →"), app, "Préparation", true))
+	else: C.fill(_link(actions, "OfficePreparationAction", app.match_day_caption("PRÉPARER LE MATCH  →") if app.has_method("match_day_caption") else "PRÉPARER LE MATCH  →", app, "Préparation", true))
 	if match_info.is_empty():
 		C.fill(_link(actions, "OfficeSelectionAction", "Vérifier les 23", app, "Composition"))
 	else:
