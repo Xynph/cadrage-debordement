@@ -276,7 +276,13 @@ static func fenetre_groupe(app: Control, data: Dictionary, id: String, public: C
 static func tribunes(app: Control, page: Container, data: Dictionary, public: Callable) -> void:
 	var segments: Array = data.get("segments", [])
 	if segments.is_empty(): return
-	var carte := G.panel(page)
+	# Panneau de la charte (PANNEAU, rayon 18, ombre) : plus la feuille papier, depuis l'ossature de la Stratégie (30/11).
+	var cadre := PanelContainer.new()
+	C.fill(cadre)
+	cadre.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PANNEAU, 22))
+	page.add_child(cadre)
+	var carte := C.v(14)
+	cadre.add_child(carte)
 	carte.name = "SupportersTribunes"
 	var tete := C.h(14)
 	carte.add_child(tete)

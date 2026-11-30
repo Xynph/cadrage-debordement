@@ -148,13 +148,6 @@ static func _staff_detail(app: Control, canvas: Control) -> void:
 		if is_instance_valid(bouton): bouton.custom_minimum_size.y = maxf(bouton.custom_minimum_size.y, float(hauteurs[bouton]))
 
 static func _direction(app: Control, corps: Control) -> void:
-	_lien(corps, Rect2(0, 220, 0, 34), "Ouvrir les finances →", func(): app._navigate("Finances"), "ClubDirectionFinance")
-	var detail: Control = app.StrategyViews.build(app)
-	var tabs: TabContainer = detail.find_child("StrategyTabs", true, false)
-	if tabs != null:
-		tabs.current_tab = clampi(int(app.management_ui.get("immersive08_strategy_tab", 1)), 0, 2)
-		tabs.tab_changed.connect(func(index: int): app.management_ui.immersive08_strategy_tab = index)
-	U.place_detail(corps, Rect2(0, 262, W, 960), detail)
-	Legacy.apply(detail, app.accent)
-	Habillage._charte(detail)
-	Habillage._suivre_ajouts(detail)
+	# Vue construite à la charte (strategy_view.gd : titre Anton, onglets en pilules, pastille de trésorerie vers les
+	# Finances, onglet retenu dans management_ui) : plus de rhabillage Legacy / Habillage à l'exécution (30/11/2026).
+	U.place_detail(corps, Rect2(0, 220, W, 1002), app.StrategyViews.build(app))
