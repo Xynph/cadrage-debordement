@@ -143,12 +143,13 @@ func run() -> void:
 		var zones: Array = []
 		if node("InboxMailContext") != null: zones.append_array(node("InboxMailContext").find_children("*", "Label", true, false))
 		if node("InboxSenderName") != null: zones.append(node("InboxSenderName"))
+		zones.append_array(app.root_content.find_children("InboxRowSender", "Label", true, false))
 		for zone: Node in zones:
 			var texte := zone as Label
 			var police := texte.get_theme_font("font")
 			var largeur := police.get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.get_theme_font_size("font_size")).x
 			if largeur > texte.size.x + 1.0: coupes.append(texte.text)
-		check(coupes.is_empty(), "En-tête et pied du courrier sans texte coupé : %s · %s" % [str(coupes), tag])
+		check(coupes.is_empty(), "En-tête, pied du courrier et expéditeurs de la liste sans texte coupé : %s · %s" % [str(coupes), tag])
 		# « Concerné » et infirmerie disent la même disponibilité pour le joueur cité.
 		var disponibilite := node("InboxConcernedAvailability") as Label
 		for ligne: Node in app.root_content.find_children("InboxInfirmaryRow_*", "HBoxContainer", true, false):

@@ -234,7 +234,11 @@ static func _row(rows: Control, app: Control, state: Dictionary, message: Dictio
 	if not agent.is_empty():
 		AgentJoueur.poser_portrait(row, Rect2(sender_x, 12, 30, 30), agent, "InboxRowAgentFace").mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sender_x += 40
-	D.text(row, sender_x, 33, Canvas._sender(app, message), 17, C.MUTED, 500, width - (sender_x - 36) - 48 - 20 - meta_width)
+	var sender_full := Canvas._sender(app, message)
+	var sender_room := width - (sender_x - 36) - 48 - 20 - meta_width
+	var sender_label := D.text(row, sender_x, 33, _short_sender(sender_full, sender_room), 17, C.MUTED, 500, sender_room)
+	sender_label.name = "InboxRowSender"
+	sender_label.tooltip_text = sender_full
 	var meta_x := width - 18
 	if not hour.is_empty():
 		D.text(row, meta_x, 33, hour, 16, C.FAINT.lightened(.2), 500, 80, HORIZONTAL_ALIGNMENT_RIGHT, true).name = "InboxRowHour"
@@ -280,6 +284,31 @@ static func _blocking_notice(rows: Control, app: Control) -> void:
 	notice.add_child(why)
 	rows.add_child(notice)
 	rows.move_child(notice, 0)
+
+## Expéditeur qui tient dans la place de la ligne (largeur en unités du gabarit) : le nom entier, sinon sans article,
+## sinon avec « commission » en « comm. » et les mots longs abrégés ; jamais coupé par des points de suspension.
+static func _short_sender(sender: String, room: float) -> String:
+	var font := C.font(500)
+	var size := C.font_px(17)
+	var fits := func(text: String) -> bool: return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x / C.density <= room
+	if fits.call(sender): return sender
+	var words := sender.split(" ")
+	var bare := sender
+	if words.size() > 1 and words[0].to_lower() in ["le", "la", "les", "l'"]: bare = " ".join(words.slice(1)); bare = bare.left(1).to_upper() + bare.substr(1)
+	if fits.call(bare): return bare
+	var abbreviations := {"commission":"Comm.", "directeur":"Dir.", "directrice":"Dir.", "entraîneur":"Entr.", "formation":"form.", "responsable":"Resp.", "préparateur":"Prép.", "médecin":"Méd."}
+	var short: PackedStringArray = []
+	for word in bare.split(" "):
+		if abbreviations.has(word.to_lower()): short.append(str(abbreviations[word.to_lower()]))
+		elif word.length() > 9: short.append(word.left(5) + ".")
+		else: short.append(word)
+	var result := " ".join(short)
+	if fits.call(result): return result
+	# Dernier recours : les petits mots de liaison tombent (« Dir. centre form. »).
+	var kept: PackedStringArray = []
+	for word in short:
+		if kept.is_empty() or not word.to_lower() in ["du", "de", "des", "d'", "la", "le", "les", "l'"]: kept.append(word)
+	return " ".join(kept)
 
 ## Pastille de l'expéditeur : icône du service dans la palette du jeu, ou vrai portrait d'une personne identifiée.
 static func _sender_badge(parent: Control, app: Control, message: Dictionary, area: Rect2) -> void:
