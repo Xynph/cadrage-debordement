@@ -45,6 +45,146 @@ func capture(name: String) -> void:
 	check(image.get_size() == viewport_size, "Définition native de la capture " + name)
 	check(image.save_png(file) == OK, "Capture " + name)
 
+## Garde-fou « page fixe » (règle de Léo du 30/11/2026) : aucune page de Sélections ne défile ; seule la liste de lignes
+## (SelectionsListeDefile) a le droit de défiler, dans son propre cadre. À 1280×720, 1920×1080 et 2560×1440.
+func verifier_pages_fixes(contexte: String) -> void:
+	var origine := root.size
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		root.size = taille
+		await settle()
+		for section: String in ["callups", "offers", "availability"]:
+			app.management_ui.international_section = section
+			app._navigate("Sélections")
+			await settle()
+			await settle()
+			var etiquette := "%s · %s · %dx%d" % [contexte, section, taille.x, taille.y]
+			var espace: ScrollContainer = app.body_scroll
+			check(is_instance_valid(espace), etiquette + " · espace de travail présent")
+			if not is_instance_valid(espace): continue
+			var barre := espace.get_v_scroll_bar()
+			check(barre.max_value <= espace.size.y + 1.0, etiquette + " · la page ne défile pas (contenu %d / visible %d)" % [barre.max_value, espace.size.y])
+			var onglets := app.find_child("InternationalTabs", true, false) as Control
+			if onglets != null: check(onglets.get_combined_minimum_size().y <= onglets.size.y + 1.0, etiquette + " · l'onglet tient dans sa hauteur (minimum %d / hauteur %d)" % [onglets.get_combined_minimum_size().y, onglets.size.y])
+			var page := app.find_child("InternationalSelections", true, false) as Control
+			if page == null: continue
+			for defile: Node in page.find_children("*", "ScrollContainer", true, false):
+				var sc := defile as ScrollContainer
+				if not sc.is_visible_in_tree() or defile.name == "SelectionsListeDefile": continue
+				check(sc.get_v_scroll_bar().max_value <= sc.size.y + 1.0, etiquette + " · seule la liste défile (%s : contenu %d / visible %d)" % [defile.name, sc.get_v_scroll_bar().max_value, sc.size.y])
+			if section == "callups":
+				var calendrier := app.find_child("InternationalUpcoming", true, false) as Control
+				var lignes: int = app.find_children("InternationalUpcoming_*", "HBoxContainer", true, false).filter(func(n): return (n as Control).is_visible_in_tree()).size()
+				var attendu := 3 if taille.x >= 1920 else 2
+				check(calendrier != null and lignes >= mini(attendu, app.model.get("international", {}).get("editions", []).size()), etiquette + " · calendrier : %d rencontres visibles (au moins %d)" % [lignes, attendu])
+				var colonne := app.find_child("InternationalColonneGauche", true, false) as Control
+				if colonne != null and calendrier != null: check(calendrier.get_global_rect().end.y <= colonne.get_global_rect().end.y + 1.0, etiquette + " · calendrier jamais coupé")
+	root.size = origine
+	await settle()
+
+## Saison contrôlée pour les garde-fous de la frise et de la fenêtre en cours (dates fixes, indépendantes de la carrière).
+func saison_controlee(equipe: String) -> Array:
+	var f := func(id: String, nom: String, du: String, au: String) -> Dictionary:
+		return {"competitionId": id, "competitionName": nom, "from": du, "through": au, "status": "a_venir", "nations": [{"id": equipe, "name": equipe}]}
+	return [
+		f.call("tests-automne", "Tests internationaux 2026", "2026-11-07", "2026-11-29"),
+		f.call("pacific", "Pacific Nations Cup 2026", "2026-11-01", "2026-11-10"),
+		f.call("europe", "Rugby Europe Championship 2026", "2026-11-05", "2026-11-15"),
+		f.call("nations-b", "Nations Cup 2026", "2026-11-08", "2026-11-12"),
+		f.call("six-nations-2027", "Tournoi des Six Nations 2027", "2027-02-05", "2027-03-20"),
+		f.call("tournee-ete", "Tournée d'été 2027", "2027-06-26", "2027-07-10"),
+		f.call("rugby-championship-2027", "Rugby Championship 2027", "2027-07-03", "2027-08-14")]
+
+## Garde-fous de la frise « Fenêtres internationales » (30/11/2026, 2e vérification) : aux trois tailles et à quatre dates,
+## (a) les noms de mois ne se chevauchent pas, restent chacun dans l'intervalle de SON mois et correspondent au bon mois ;
+## (c) la PROCHAINE fenêtre reste visible à 1280 et le « +N » compte exactement les lignes masquées.
+func verifier_frise() -> void:
+	var intl: Dictionary = app.model.international
+	var sauve_dispo: Variant = intl.get("availability")
+	var sauve_date: String = str(app.model.meta.get("calendarToday", ""))
+	var equipe := str((intl.get("teams", [{"id": "FRA"}]) as Array)[0].get("id", "FRA"))
+	var vue := load("res://ui/selections_vue.gd")
+	var origine := root.size
+	for date: String in ["2026-09-26", "2026-11-21", "2026-12-26", "2027-01-31"]:
+		app.model.meta.calendarToday = date
+		if app.model.get("calendarPlanning") is Dictionary: app.model.calendarPlanning.today = date
+		var saison := saison_controlee(equipe)
+		intl.availability = {"date": date, "clubManaged": true, "absentCount": 0, "players": [], "returned": [], "windows": [], "seasonWindows": saison}
+		var prochaine := ""
+		var meilleur := "9999-99-99"
+		for w: Dictionary in saison:
+			if str(w.from) > date and str(w.from) < meilleur:
+				meilleur = str(w.from)
+				prochaine = str(vue._sans_annee(str(w.competitionName)))
+		for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+			root.size = taille
+			app.management_ui.international_section = "callups"
+			app._navigate("Sélections")
+			await settle()
+			await settle()
+			await settle()
+			var etiquette := "Frise · %s · %dx%d" % [date, taille.x, taille.y]
+			var axe := app.find_child("InternationalFriseAxe", true, false) as Control
+			check(axe != null and axe.is_visible_in_tree(), etiquette + " · axe des mois présent")
+			if axe == null: continue
+			var rects: Array = axe.get_meta("mois_rects", [])
+			check(rects.size() >= 3, etiquette + " · au moins 3 noms de mois dessinés (%d)" % rects.size())
+			var max_chevauche := 0
+			for i in rects.size():
+				var r: Rect2 = rects[i].rect
+				check(r.position.x >= float(rects[i].debut) - 0.5 and r.end.x <= float(rects[i].fin) + 0.5, etiquette + " · « %s » reste dans l'intervalle de son mois (%.0f-%.0f dans %.0f-%.0f)" % [rects[i].mot, r.position.x, r.end.x, rects[i].debut, rects[i].fin])
+				var attendu: String = str(vue.MOIS[int(rects[i].mois) - 1])
+				check(str(rects[i].mot) == attendu or str(rects[i].mot) == attendu.left(1).to_upper(), etiquette + " · « %s » correspond au mois %d" % [rects[i].mot, rects[i].mois])
+				if i > 0:
+					var ecart: float = r.position.x - (rects[i - 1].rect as Rect2).end.x
+					if ecart < 2.0: max_chevauche += 1
+			check(max_chevauche == 0, etiquette + " · aucune étiquette ne touche la précédente (%d)" % max_chevauche)
+			var frise := app.find_child("InternationalFrise", true, false) as Control
+			check(frise != null and str(frise.get_meta("prochaine", "")) == prochaine, etiquette + " · prochaine fenêtre identifiée (« %s » attendue)" % prochaine)
+			var rang := app.find_child("InternationalFriseRang_" + prochaine.validate_node_name(), true, false) as Control
+			check(rang != null and rang.is_visible_in_tree(), etiquette + " · la prochaine fenêtre (« %s ») reste visible dans la frise" % prochaine)
+			var plus := app.find_child("InternationalFrisePlus", true, false) as Button
+			var cachees := 0
+			for r: Node in app.find_children("InternationalFriseRang_*", "HBoxContainer", true, false):
+				if not (r as Control).visible: cachees += 1
+			check((plus != null and plus.visible and plus.text == "+%d" % cachees) if cachees > 0 else (plus == null or not plus.visible), etiquette + " · « +N » = lignes masquées (%d)" % cachees)
+			if plus != null and plus.visible:
+				plus.pressed.emit()
+				await settle()
+				check(app.find_children("InternationalFriseFenetreLigne_*", "HBoxContainer", true, false).size() >= app.find_children("InternationalFriseRang_*", "HBoxContainer", true, false).size(), etiquette + " · « +N » ouvre toutes les lignes")
+				await fermer("echap", etiquette)
+	intl.availability = sauve_dispo
+	app.model.meta.calendarToday = sauve_date
+	if app.model.get("calendarPlanning") is Dictionary: app.model.calendarPlanning.today = sauve_date
+	root.size = origine
+	await settle()
+
+## Garde-fou (b) : pendant une fenêtre, les nations qui jouent sont « En cours » et leur RETOUR est la fin de la fenêtre en
+## cours + 1 jour (jamais celle de la fenêtre suivante) ; les Offres affichent la même fin de fenêtre.
+func verifier_fenetre_en_cours() -> void:
+	var intl: Dictionary = app.model.international
+	var sauve_dispo: Variant = intl.get("availability")
+	var sauve_date: String = str(app.model.meta.get("calendarToday", ""))
+	var equipe := str((intl.get("teams", [{"id": "FRA"}]) as Array)[0].get("id", "FRA"))
+	var date := "2026-11-21"
+	app.model.meta.calendarToday = date
+	if app.model.get("calendarPlanning") is Dictionary: app.model.calendarPlanning.today = date
+	var en_cours := {"competitionId": "tests-automne", "competitionName": "Tests internationaux 2026", "from": "2026-11-14", "through": "2026-11-29", "status": "en_cours", "nations": [{"id": equipe, "name": equipe}]}
+	var suivante := {"competitionId": "six-nations-2027", "competitionName": "Tournoi des Six Nations 2027", "from": "2027-02-05", "through": "2027-03-20", "status": "a_venir", "nations": [{"id": equipe, "name": equipe}]}
+	intl.availability = {"date": date, "clubManaged": true, "absentCount": 0, "players": [], "returned": [], "windows": [en_cours, suivante], "seasonWindows": [en_cours, suivante],
+		"nationWindows": {equipe: {"competitionId": "tests-automne", "competition": "Tests internationaux 2026", "from": "2026-11-14", "through": "2026-11-29"}}}
+	var donnees: Dictionary = load("res://ui/selections_vue.gd").donnees(app, intl, {})
+	var ligne := {}
+	for l: Dictionary in donnees.lignes:
+		if str(l.id) == equipe: ligne = l
+	check(not ligne.is_empty() and str(ligne.etat) == "encours", "Fenêtre en cours · la nation qui joue est « En cours » (état : %s)" % [str(ligne.get("etat", "?"))])
+	check(str(ligne.get("retour", "")) == "2026-11-30", "Fenêtre en cours · RETOUR = fin de la fenêtre en cours + 1 j (%s, attendu 2026-11-30)" % [str(ligne.get("retour", "?"))])
+	check(str(ligne.get("fin", "")) == "2026-11-29", "Fenêtre en cours · fin de fenêtre = celle de la fenêtre en cours (%s)" % [str(ligne.get("fin", "?"))])
+	var comp: Dictionary = load("res://ui/selections_visuel.gd")._competition_de(intl, equipe, date)
+	check(str(comp.get("through", "")) == "2026-11-29", "Fenêtre en cours · les Offres montrent la même fin de fenêtre (%s)" % [str(comp.get("through", "?"))])
+	intl.availability = sauve_dispo
+	app.model.meta.calendarToday = sauve_date
+	if app.model.get("calendarPlanning") is Dictionary: app.model.calendarPlanning.today = sauve_date
+
 func fenetre() -> Control:
 	var calque := app.get_node_or_null("SelectionsPetiteFenetre") as Control
 	return calque if calque != null and not calque.is_queued_for_deletion() else null
@@ -101,14 +241,16 @@ func verifier_clics() -> void:
 		await fermer("a_cote", "Titre de fenêtre")
 	var drapeaux := app.find_children("DispoDrapeau_*", "Button", true, false)
 	check(not drapeaux.is_empty(), "Drapeaux de la frise cliquables")
-	for tuile: String in ["DispoTuileConvoques", "DispoTuileRetour", "DispoTuilePostes"]:
+	for tuile: String in ["DispoTuileConvoques", "DispoTuileRetour", "DispoTuileFenetre"]:
 		check(app.find_child(tuile, true, false) is Button, "Chiffre cliquable " + tuile)
 	# Offres : une puce drapeau par poste, rangées par compétition ; la petite fenêtre porte les deux choix.
 	app.management_ui.international_section = "offers"
 	app._navigate("Sélections")
 	await settle()
 	var pays := app.find_children("OffrePays_*", "Button", true, false)
-	check(pays.size() == app.model.international.get("jobs", []).size(), "Offres · une puce par poste ouvert (%d)" % pays.size())
+	await capture("international-offres-" + str(root.size.x))
+	var postes_a_prendre: Array = app.model.international.get("jobs", []).filter(func(job): return str(job.get("status", "")) != "en_place")
+	check(pays.size() == postes_a_prendre.size(), "Offres · une action par poste à prendre (%d)" % pays.size())
 	check(not app.find_children("OffresGroupe_*", "PanelContainer", true, false).is_empty(), "Offres rangées par compétition")
 	for index in mini(3, pays.size()):
 		(pays[index] as Button).pressed.emit()
@@ -173,16 +315,19 @@ func run() -> void:
 	check(app.route == "Sélections" and app.management_ui.international_section == "availability", "Le calendrier ouvre le bon onglet")
 	await capture("international-disponibilites-reelles-" + str(root.size.x))
 	# Sélections vivantes : en-tête illustré, chiffres clés, calendrier international ; aucun grand vide, titre lisible.
-	var hero_title := app.find_child("InternationalHeroTitle", true, false) as Label
-	check(hero_title != null and hero_title.is_visible_in_tree() and not hero_title.text.is_empty(), "Sélections · titre de l’en-tête visible")
+	app.management_ui.international_section = "callups"
+	app._navigate("Sélections")
+	await settle()
+	var onglet := app.find_child("InternationalTab_availability", true, false) as Button
+	check(onglet != null and onglet.is_visible_in_tree() and not onglet.text.is_empty(), "Sélections · onglets en pastilles visibles")
 	check(app.heading != null and app.heading.is_visible_in_tree(), "Sélections · titre de la page visible")
-	var hero_photo := app.find_child("InternationalHeroPhoto", true, false) as TextureRect
-	check(hero_photo != null and hero_photo.texture != null, "Sélections · photo de la banque d’images")
-	for id: String in ["InternationalFigureCalled", "InternationalFigureReturn", "InternationalFigureEditions", "InternationalFigureJobs", "InternationalUpcoming", "InternationalNationLinks"]:
+	for id: String in ["InternationalFigureCalled", "InternationalFigureReturn", "InternationalFigureEditions", "InternationalFigureJobs", "InternationalUpcoming", "InternationalSelectionsListe", "InternationalTabPastilles"]:
 		var block := app.find_child(id, true, false) as Control
 		check(block != null and block.is_visible_in_tree(), "Sélections · bloc visible " + id)
 	var selections_void := void_ratio(app.find_child("InternationalSelections", true, false) as Control)
 	check(selections_void <= .30, "Sélections sans vide > 30 %% de la hauteur (%d %%)" % roundi(selections_void * 100))
+	await verifier_pages_fixes("Carrière réelle")
+	app.management_ui.international_section = "availability"
 	var profile: String = app.model.meta.dataDir.path_join("donnees.json")
 	var before := FileAccess.get_sha256(profile)
 	var own: Array = app.model.squad
@@ -201,6 +346,20 @@ func run() -> void:
 		"returned":[{"id":second.id,"name":second.name,"pos":second.pos,"nation":"FRA","nationName":"France","competitionName":"Rassemblement de recette","from":"2027-01-20","through":"2027-01-29","returnDate":"2027-01-30"}],
 		"windows":[{"competitionId":"six-nations-2027","competitionName":"Tournoi des Six Nations 2027","from":"2027-02-20","through":"2027-03-01","nations":[{"id":"FRA","name":"France"}]}]
 	}
+	# Pressentis cohérents avec la date forcée du 31/01/2027 (le moteur les a calculés à la date réelle de la carrière).
+	var pressentis: Array = []
+	for index in mini(3, own.size() - 2):
+		var autre: Dictionary = own[index + 2]
+		pressentis.append({"playerId":autre.id,"name":autre.name,"pos":autre.pos,"age":autre.get("age", 25),"nation":"FRA","nationName":"France",
+			"competitionId":"six-nations-2027","competition":"Tournoi des Six Nations 2027","from":"2027-02-20","through":"2027-03-01",
+			"chance":["probable", "possible", "peu_probable"][index],"absenceWeeks":[1,2],"returnFrom":"2027-02-27","returnThrough":"2027-03-08"})
+	app.model.international.pressentis = pressentis
+	app._navigate("Sélections")
+	await settle()
+	await verifier_pages_fixes("Projection contrôlée")
+	await verifier_frise()
+	await verifier_fenetre_en_cours()
+	app.management_ui.international_section = "availability"
 	app._navigate("Sélections")
 	await settle()
 	var coverage := app.find_child("InternationalPositionCoverage", true, false) as Control

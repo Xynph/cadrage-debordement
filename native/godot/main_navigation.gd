@@ -17,6 +17,8 @@ static func navigate(m: Control, target: String, remember_ui: bool, keep_subview
 		return
 	if target == "Sélections" and not m.model.get("international") is Dictionary: return
 	if not Immersive.Selections.navigation_allowed(m.model, target): return
+	# Une petite fenêtre de Sélections ne survit à aucun changement d'écran ni d'onglet (touches 1 à 9 comprises).
+	load("res://ui/selections_visuel.gd")._fermer_fenetre(m)
 	if is_instance_valid(m.navigation_controller): m.navigation_controller.capture_current()
 	if not keep_subview: forget_subpages(m, target)
 	m.route = target

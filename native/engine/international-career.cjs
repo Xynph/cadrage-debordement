@@ -1,6 +1,7 @@
 'use strict';
 
 const { hostDossier } = require('./international-hosts.cjs');
+const worldRanking = require('./classement-mondial.json');
 
 function createInternationalCareer(competitions, callups, playerFacts = {}) {
  const facts = playerFacts.players ?? playerFacts;
@@ -115,6 +116,33 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
 
  function storeResult(state, edition, fixtureId, result) {
   (state.results[edition.year] ??= {})[fixtureId] = result;
+ }
+
+ // Classement mondial World Rugby (30/11/2026, classement-mondial.json : 114 nations, points publics au
+ // 30/11/2026 valables au début de la carrière). Méthode officielle d'échange de points à chaque test joué :
+ // écart plafonné à 10, plus d'avantage du terrain depuis le 1er juillet 2026, x1,5 au-delà de 15 points
+ // d'écart au score, x2 en Coupe du monde ; nation absente de la liste : 30 points. Les Lions ne sont pas
+ // classés. L'historique simulé à la création ne compte pas (la liste réelle vaut au début de la carrière).
+ // `state.rankings` ne garde que les nations qui ont joué depuis ; les autres restent à leurs points de départ.
+ const startPoints = new Map(worldRanking.nations.map(row => [row.id, row.points]));
+ const rules = worldRanking.rules;
+ const basePoints = nation => startPoints.get(nation) ?? rules.newNationPoints;
+ const pointsOf = (state, nation) => state.rankings && Object.hasOwn(state.rankings, nation) ? state.rankings[nation] : basePoints(nation);
+ function rate(state, edition, fixture, result) {
+  if (!state.rankings || !fixture?.homeId || !fixture.awayId || [fixture.homeId, fixture.awayId].includes(lions)) return;
+  const home = pointsOf(state, fixture.homeId), away = pointsOf(state, fixture.awayId);
+  const cap = rules.gapCap;
+  const gap = Math.max(-cap, Math.min(cap, home + (fixture.neutralVenue ? 0 : rules.homeAdvantage) - away));
+  const outcome = Math.sign(result.home - result.away);
+  let change = outcome > 0 ? 1 - gap / cap : outcome < 0 ? -1 - gap / cap : -gap / cap;
+  if (Math.abs(result.home - result.away) > rules.bigWinMargin) change *= rules.bigWinFactor;
+  if (worldCup(edition.id)) change *= rules.worldCupFactor;
+  const round = value => Math.round(Math.max(0, Math.min(150, value)) * 100) / 100;
+  state.rankings[fixture.homeId] = round(home + change);
+  state.rankings[fixture.awayId] = round(away - change);
+ }
+ function rankingPoints(state, ids) {
+  return Object.fromEntries(ids.map(id => [id, pointsOf(state, id)]));
  }
 
  function pastThreshold(state, edition) {
@@ -292,12 +320,14 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
    fixtureId: fixture.id, date: fixture.date, nation, ...sheet, playedIds, completed: true,
   });
   storeResult(state, edition, fixture.id, result);
+  state.rankings ??= {};
+  rate(state, edition, updated.fixtures.find(row => row.id === fixture.id), result);
   return updated;
  }
 
  function initial(today, seed = 0) {
   check(validDate(today) && Number.isSafeInteger(seed), 'Date ou graine internationale invalide.');
-  const state = { version: 3, date: today, historyBefore: today, recurringFrom: today, extendedFrom: today, seed, results: {}, appearances: [], callups: [], archivedCaps: {} };
+  const state = { version: 3, date: today, historyBefore: today, recurringFrom: today, extendedFrom: today, seed, results: {}, appearances: [], callups: [], archivedCaps: {}, rankings: {} };
   seedHistory(state, calendar(state, 2026, yearOf(today)), today);
   return state;
  }
@@ -328,7 +358,10 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   const legacy = state?.version === 1;
   const extended = state?.version === 3;
   const keys = ['version', 'date', 'historyBefore', 'seed', 'results', 'appearances', 'callups'];
-  check(shape(state, legacy ? keys : keys.concat('recurringFrom', 'archivedCaps', ...(extended ? ['extendedFrom'] : []))) &&
+  check(shape(state, legacy ? keys : keys.concat('recurringFrom', 'archivedCaps', ...(extended ? ['extendedFrom'] : []),
+   ...(!legacy && Object.hasOwn(state, 'rankings') ? ['rankings'] : []))) &&
+   (!Object.hasOwn(state, 'rankings') || object(state.rankings) && Object.keys(state.rankings).length <= 400 &&
+    Object.entries(state.rankings).every(([id, points]) => (nations.has(id) || startPoints.has(id)) && Number.isFinite(points) && points >= 0 && points <= 150)) &&
    (!extended || validDate(state.extendedFrom) && state.historyBefore <= state.extendedFrom && state.extendedFrom <= state.date) &&
    (legacy || [2, 3].includes(state.version) && validDate(state.recurringFrom) &&
     state.historyBefore <= state.recurringFrom && state.recurringFrom <= state.date && object(state.archivedCaps)) &&
@@ -496,7 +529,29 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   return { state: next, mail };
  }
 
- function project(state, { date = state.date, players = [], managedNation = null } = {}) {
+ // Pressentis (30/11/2026) : pour la prochaine fenêtre (premières périodes qui commencent dans les 14 jours
+ // suivant la plus proche), rang de chaque joueur du club dans la liste que le moteur choisirait aujourd'hui
+ // (même tri que les convocations réelles : feuille de match puis forme, mêmes règles d'éligibilité).
+ function prospects(state, editions, date, players, clubPlayerIds) {
+  const club = new Set(clubPlayerIds);
+  const future = windows(editions).filter(camp => camp.from > date && !state.callups.some(row => campKey(row) === campKey(camp)));
+  if (!club.size || !future.length) return [];
+  const limitDate = shift(future[0].from, 13);
+  const represented = representedNations(state);
+  const rows = [];
+  for (const camp of future.filter(row => row.from <= limitDate)) {
+   const unavailableIds = state.callups.filter(row => overlap(row, camp)).flatMap(row => row.playerIds);
+   const ids = callups.selectCallups({
+    players: [...players, ...pool(camp.nation)], nation: camp.nation, date, size: 33, unavailableIds,
+    isEligible: (player, nation) => knownEligibility(player.id, nation) && mayRepresent(represented, player.id, nation),
+   });
+   ids.forEach((id, rank) => { if (club.has(id)) rows.push({ playerId: id, nation: camp.nation, competitionId: camp.competitionId,
+    from: camp.from, through: camp.through, rank, size: campSize(camp.competitionId), worldCup: worldCup(camp.competitionId) }); });
+  }
+  return rows;
+ }
+
+ function project(state, { date = state.date, players = [], managedNation = null, clubPlayerIds = [] } = {}) {
   const snapshot = copy(upgrade(state));
   const year = yearOf(date);
   const announced = calendar(snapshot, year + 2, year + 4)
@@ -530,7 +585,8 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   }
   return {
    date, competitions: competitionViews, fixtures: fixtureList, callups: snapshot.callups,
-   releaseWindows: windows(editions),
+   releaseWindows: windows(editions), rankingPoints: rankingPoints(snapshot, [...new Set([...startPoints.keys(), ...nations.keys()])].filter(id => id !== lions)),
+   prospects: prospects(snapshot, editions, date, players, clubPlayerIds),
    appearances: snapshot.appearances, currentFixture, nextFixture, squad: squad.map(player => ({
     id: player.id, name: player.name, pos: player.pos, fam: player.fam, age: player.age,
     rating: player.rating, condition: player.condition, injury: player.injury,
@@ -547,7 +603,8 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
    .find(fixture => fixture.date === state.date && !fixture.result && involves(fixture, nation)) ?? null;
  }
 
- return Object.freeze({ initial, upgrade, validate, advance, play, project, currentFixture });
+ return Object.freeze({ initial, upgrade, validate, advance, play, project, currentFixture,
+  rankingPoints: (state, ids) => rankingPoints(state, ids) });
 }
 
 module.exports = { createInternationalCareer };
