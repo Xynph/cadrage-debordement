@@ -69,19 +69,19 @@ func _ta_place(y: float) -> float:
 func _rendez_vous_sans_match() -> Dictionary:
 	var upcoming := P.next_nationale_fixture(app.model)
 	if not upcoming.is_empty():
-		return {"chip": "SEMAINE EXEMPTE", "title": Office.scheduled_opponent(app, upcoming), "when": Office.scheduled_when(app, upcoming), "venue": Office.scheduled_venue(app, upcoming), "button": app.primary_text().trim_suffix("  →"), "action": app.primary_action, "id": "CompetitionAdvanceWeek", "title_name": "UpcomingOpponent"}
+		return {"chip": "SEMAINE EXEMPTE", "title": Office.scheduled_opponent(app, upcoming), "when": Office.scheduled_when(app, upcoming), "venue": Office.scheduled_venue(app, upcoming), "button": app.primary_text().trim_suffix("  →"), "continue": true, "action": app.primary_action, "id": "CompetitionAdvanceWeek", "title_name": "UpcomingOpponent"}
 	var japan := SeasonPreparation.is_japan(app.model.meta)
 	var preparation := SeasonPreparation.data(app.model.meta)
 	if not preparation.is_empty():
 		if SeasonPreparation.is_champ(app.model.meta):
 			var fixture := P.next_scheduled_fixture(app.model)
 			if fixture.is_empty():
-				return {"chip": "", "title": "Préparation · " + World.name_for(app.model, "champ"), "when": World.preparation_note(preparation), "venue": "", "button": app.primary_text().trim_suffix("  →"), "action": app.primary_action, "id": "CompetitionChampAdvance", "title_name": "UpcomingOpponent"}
-			return {"chip": "PRÉPARATION", "title": Office.scheduled_opponent(app, fixture), "when": Office.scheduled_when(app, fixture), "venue": Office.scheduled_venue(app, fixture), "button": app.primary_text().trim_suffix("  →"), "action": app.primary_action, "id": "CompetitionChampAdvance", "title_name": "UpcomingOpponent"}
+				return {"chip": "", "title": "Préparation · " + World.name_for(app.model, "champ"), "when": World.preparation_note(preparation), "venue": "", "button": app.primary_text().trim_suffix("  →"), "continue": true, "action": app.primary_action, "id": "CompetitionChampAdvance", "title_name": "UpcomingOpponent"}
+			return {"chip": "PRÉPARATION", "title": Office.scheduled_opponent(app, fixture), "when": Office.scheduled_when(app, fixture), "venue": Office.scheduled_venue(app, fixture), "button": app.primary_text().trim_suffix("  →"), "continue": true, "action": app.primary_action, "id": "CompetitionChampAdvance", "title_name": "UpcomingOpponent"}
 		return {"chip": "", "title": "Préparation · " + World.name_for(app.model, str(app.model.meta.get("leagueId", "srp"))), "when": World.preparation_note(preparation), "venue": "", "button": "Ouvrir le dossier de préparation", "action": func(): app.Immersive.open_preparation(app, 0), "id": "CompetitionJapanLink" if japan else "CompetitionPacificLink", "title_name": "UpcomingOpponent"}
 	var scheduled := P.next_fixture(app.model)
 	if not scheduled.is_empty():
-		return {"chip": "PROCHAINE RENCONTRE", "title": Office.scheduled_opponent(app, scheduled), "when": Office.scheduled_when(app, scheduled), "venue": Office.scheduled_venue(app, scheduled), "button": app.primary_text().trim_suffix("  →"), "action": app.primary_action, "id": "CompetitionScheduledAdvance", "title_name": "UpcomingOpponent"}
+		return {"chip": "PROCHAINE RENCONTRE", "title": Office.scheduled_opponent(app, scheduled), "when": Office.scheduled_when(app, scheduled), "venue": Office.scheduled_venue(app, scheduled), "button": app.primary_text().trim_suffix("  →"), "continue": true, "action": app.primary_action, "id": "CompetitionScheduledAdvance", "title_name": "UpcomingOpponent"}
 	return {"chip": "", "title": "Aucune rencontre programmée", "when": str(app.model.meta.get("roundLabel", "")), "venue": "", "button": "Voir le calendrier du club", "action": func(): _switch("calendar"), "id": "CompetitionCalendarLink", "title_name": ""}
 
 func _prochain(y: float) -> float:
@@ -95,7 +95,7 @@ func _prochain(y: float) -> float:
 		var moment := D.text(card, 24, 184, str(info["when"]), 24, C.IVORY, 600, RIGHT - 48)
 		if info.title_name == "UpcomingOpponent": moment.name = "UpcomingWhen"
 		if not str(info.venue).is_empty(): D.text(card, 24, 222, "Lieu · " + str(info.venue), 20, C.MUTED, 500, RIGHT - 48, HORIZONTAL_ALIGNMENT_LEFT, true)
-		_principal(card, Rect2(24, 262, RIGHT - 48, 52), str(info.button).to_upper() + "  →", info.action, str(info.id))
+		_principal(card, Rect2(24, 262, RIGHT - 48, 52), str(info.button).to_upper() + ("" if info.get("continue", false) and app.continue_name().is_empty() else "  →"), info.action, str(info.id))
 		return y + 330
 	var home: Dictionary = next_fixture.get("home", {})
 	var away: Dictionary = next_fixture.get("away", {})
@@ -143,7 +143,7 @@ func _prochain(y: float) -> float:
 			meeting.tooltip_text = "Voir la rencontre"
 		else: D.text(card, 24, 346, text, 19, C.MUTED, 500, RIGHT - 48, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var live: bool = not app._live().is_empty()
-	var action := _principal(card, Rect2(24, 368, 330, 52), ("Rejoindre le match" if live else "Préparer le match").to_upper() + "  →", func(): app._navigate("Match" if live else "Préparation"), "CompetitionPrepareMatch")
+	var action := _principal(card, Rect2(24, 368, 330, 52), app.match_day_caption(("Rejoindre le match" if live else "Préparer le match").to_upper() + "  →"), func(): app._navigate("Match" if live else "Préparation"), "CompetitionPrepareMatch")
 	action.tooltip_text = "Préparer le match"
 	if target_available(app, "club", opponent.get("id", "")):
 		_lien(card, Rect2(380, 374, 320, 40), "Dossier adverse →", func(): open_target(app, "club", str(opponent.id)), "CompetitionOpponentFile", 20)

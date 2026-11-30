@@ -5,6 +5,8 @@ extends RefCounted
 const CareerProgression = preload("res://ui/career_progression.gd")
 const Immersive = preload("res://ui/immersive08/shell.gd")
 const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
+const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
+const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 
 static func navigate(m: Control, target: String, remember_ui: bool, keep_subview: bool) -> void:
 	if is_instance_valid(m.contextual_director) and m.contextual_director.active_meeting():
@@ -16,33 +18,45 @@ static func navigate(m: Control, target: String, remember_ui: bool, keep_subview
 	if target == "Sélections" and not m.model.get("international") is Dictionary: return
 	if not Immersive.Selections.navigation_allowed(m.model, target): return
 	if is_instance_valid(m.navigation_controller): m.navigation_controller.capture_current()
-	if not keep_subview:
-		if target == "Effectif": m.set_meta("immersive08_full_player",false)
-		# Fiche joueur d'une piste ou d'un Espoir : le menu rouvre l'écran lui-même.
-		m.management_ui.erase("fiche_joueur")
-		# Sous-page de la Composition (tireurs, espoir, renforts) : le menu rouvre l'écran lui-même.
-		m.management_ui.erase("composition_page")
-		# Onglet de la Tactique (Consignes, Phases arrêtées, Entraînement) : le menu rouvre la Composition.
-		m.management_ui.erase("tactique_onglet")
-		# Sous-page de Classements (rencontre, archives) : le menu rouvre l'écran lui-même.
-		m.management_ui.erase("competition_page")
-		# Sous-page du Recrutement (relève, entre clubs, offres, missions, négociation, rapport) : le menu rouvre l'écran lui-même.
-		if m.management_ui.has("recrutement_page"): load("res://ui/immersive08/recruitment_canvas.gd").oublier_page(m)
-		# Sous-page de la Formation (suivi des jeunes, revue d'effectif) : le menu rouvre l'écran lui-même.
-		if m.management_ui.has("formation_page"): load("res://ui/immersive08/formation_pages.gd").oublier(m)
-		# Sous-page du Staff (contrat, mentorat, engagements) : refermée en changeant d'écran.
-		m.management_ui.erase("club_page")
-		m.management_ui.erase("charge_joueur")
-		# Sous-page de l'avant-match (délégation, espoir) : refermée dès qu'on change d'écran.
-		m.management_ui.erase("avant_page")
-		if m.management_ui.get("preparation") is Dictionary: m.management_ui.preparation.sub = ""
-		if target == "Préparation" and m.management_ui.get("preparation", {}).get("tab", 0) == 2:
-			m.management_ui.preparation.tab = 0
+	if not keep_subview: forget_subpages(m, target)
 	m.route = target
 	for chapter: Dictionary in m.NAV_CHAPTERS:
 		if target in chapter.routes: m.chapter_routes[chapter.label] = target
+	ContinuerArrivee.marquer_vu(m, target)
 	m._render(remember_ui)
 	if is_instance_valid(m.soundscape): m.soundscape.refresh_visibility(m.route,m._match_visible())
+
+## Referme les sous-pages mémorisées (fiche joueur, onglets, pages de Recrutement, Formation, Staff…) : le menu rouvre l'écran lui-même.
+static func forget_subpages(m: Control, target: String) -> void:
+	if target == "Effectif": m.set_meta("immersive08_full_player",false)
+	# Fiche joueur d'une piste ou d'un Espoir : le menu rouvre l'écran lui-même.
+	m.management_ui.erase("fiche_joueur")
+	# Sous-page de la Composition (tireurs, espoir, renforts) : le menu rouvre l'écran lui-même.
+	m.management_ui.erase("composition_page")
+	# Onglet de la Tactique (Consignes, Phases arrêtées, Entraînement) : le menu rouvre la Composition.
+	m.management_ui.erase("tactique_onglet")
+	# Sous-page de Classements (rencontre, archives) : le menu rouvre l'écran lui-même.
+	m.management_ui.erase("competition_page")
+	# Sous-page du Recrutement (relève, entre clubs, offres, missions, négociation, rapport) : le menu rouvre l'écran lui-même.
+	if m.management_ui.has("recrutement_page"): load("res://ui/immersive08/recruitment_canvas.gd").oublier_page(m)
+	# Sous-page de la Formation (suivi des jeunes, revue d'effectif) : le menu rouvre l'écran lui-même.
+	if m.management_ui.has("formation_page"): load("res://ui/immersive08/formation_pages.gd").oublier(m)
+	# Sous-page du Staff (contrat, mentorat, engagements) : refermée en changeant d'écran.
+	m.management_ui.erase("club_page")
+	m.management_ui.erase("charge_joueur")
+	# Sous-page de l'avant-match (délégation, espoir) : refermée dès qu'on change d'écran.
+	m.management_ui.erase("avant_page")
+	if m.management_ui.get("preparation") is Dictionary: m.management_ui.preparation.sub = ""
+	if target == "Préparation" and m.management_ui.get("preparation", {}).get("tab", 0) == 2:
+		m.management_ui.preparation.tab = 0
+
+## Arrivée d'« Continuer » à la fin d'une avance ordinaire (ui/continuer_arrivee.gd) : même état que `navigate`, sans rendu
+## (le rendu complet suit la réponse du moteur).
+static func arrive_at(m: Control, target: String) -> void:
+	forget_subpages(m, target)
+	m.route = target
+	for chapter: Dictionary in m.NAV_CHAPTERS:
+		if target in chapter.routes: m.chapter_routes[chapter.label] = target
 
 static func reset_reception(m: Control, selected: String) -> void:
 	var inbox: Dictionary = Immersive.Reception._state(m)
@@ -52,6 +66,8 @@ static func reset_reception(m: Control, selected: String) -> void:
 static func next_day_available(m: Control) -> bool:
 	if not m._has_career() or not m._live().is_empty(): return false
 	if not Immersive.Selections.current_fixture(m.model).is_empty() or m.model.get("meta",{}).get("canAdvanceSeason",false): return false
+	# Courrier obligatoire en attente : aucune avance (même d'un jour), le bouton rouge ouvre le courrier.
+	if not ActionObligatoire.en_attente(m.model).is_empty(): return false
 	var daily: Dictionary = m._daily_progression()
 	return daily.has("command") and not bool(daily.get("disabled", false))
 
@@ -68,42 +84,48 @@ static func daily_progression(m: Control) -> Dictionary:
 	var fixture: Variant = null if Immersive.Selections.nation_only(m.model) else m.model.get("next")
 	return CareerProgression.daily(m.model.get("meta", {}), fixture, m.route)
 
-## Info-bulle du bouton principal : pour « Continuer », le prochain arrêt prévu (career_progression.gd).
+## Nom de l'écran OBLIGATOIRE où mène le prochain clic de Continuer, avec son nom dans le jeu (décision de Léo via le directeur,
+## 30/11/2026), ou "" pour une avance ordinaire (destination variée et cachée) et pour le moteur arrêté (relance, pas un écran).
+static func continue_name(m: Control) -> String:
+	if m.connection_error and m.bridge.child_pid <= 0: return ""
+	var live: Dictionary = m._live()
+	if not live.is_empty(): return "APRÈS-MATCH" if live.get("finished", false) else "DIRECT"
+	# Courrier obligatoire en attente (match de sélection, rendez-vous, conférence…) : bouton rouge « ACTION À FAIRE », pas d'écran nommé.
+	if not ActionObligatoire.en_attente(m.model).is_empty(): return ""
+	if m.model.get("meta", {}).get("canAdvanceSeason", false): return "NOUVELLE SAISON"
+	var daily: Dictionary = m._daily_progression()
+	if not daily.is_empty(): return str(daily.get("nom", ""))
+	if not SeasonPreparation.data(m.model.get("meta", {})).is_empty(): return ""
+	if m.model.get("next") == null: return ""
+	return "AVANT-MATCH" if m.route == "Préparation" else "PRÉPARATION"
+
+## Info-bulle du bouton principal : pour une avance ordinaire, jamais de destination ni de « prochain arrêt » ; pour un arrêt
+## obligatoire, le nom de l'écran ; pour une avance refusée, la raison du calendrier.
 static func primary_tooltip(m: Control) -> String:
-	if m.connection_error and m.bridge.child_pid <= 0: return "Le moteur du jeu s’est arrêté. Clique pour le relancer : la carrière reprend à sa dernière sauvegarde."
+	if m.connection_error and m.bridge.child_pid <= 0: return "Moteur arrêté : un clic le relance, la carrière reprend à sa dernière sauvegarde."
+	if not ActionObligatoire.en_attente(m.model).is_empty(): return "Courrier"
+	var nom := CareerProgression.tooltip_for(continue_name(m))
+	if not nom.is_empty(): return nom
 	if m._live().is_empty() and Immersive.Selections.current_fixture(m.model).is_empty() and not m.model.get("meta", {}).get("canAdvanceSeason", false):
 		var daily: Dictionary = m._daily_progression()
-		if daily.has("tooltip"): return str(daily.tooltip)
-	return m.primary_text()
+		if daily.has("tooltip") and not str(daily.tooltip).is_empty(): return str(daily.tooltip)
+	return "Jour suivant : Ctrl+J"
 
-## Ce qui arrête Continuer, en raison courte (22 caractères au plus), ou "" quand il avance (ou passe au direct, au
-## résultat, à la préparation du jour de match). Ne dépend pas de l'état désactivé du bouton : un clic ou Espace
-## ouvre l'écran qui bloque (primary_action).
+## État en pastille courte (22 caractères au plus) quand rien ne nomme l'écran : « Moteur arrêté », « Avance indisponible ».
+## Vide dès que le libellé nomme déjà l'écran (la pastille serait redondante). Ne dépend pas de l'état désactivé du bouton.
 static func continue_block(m: Control) -> String:
-	if m.connection_error and m.bridge.child_pid <= 0: return ""
-	if not m._live().is_empty(): return ""
-	if not Immersive.Selections.current_fixture(m.model).is_empty(): return "Courrier de match"
-	if m.model.get("meta", {}).get("canAdvanceSeason", false): return ""
+	if m.connection_error and m.bridge.child_pid <= 0: return "Moteur arrêté"
+	if not continue_name(m).is_empty(): return ""
 	var daily: Dictionary = m._daily_progression()
-	if daily.has("open"): return "Décision attendue"
-	if bool(daily.get("disabled", false)): return "Avance indisponible"
-	return ""
+	return str(daily.get("state", ""))
 
+## Libellé du bouton principal : « CONTINUER » pour une avance ordinaire, le nom de l'écran obligatoire suivi de la flèche sinon.
 static func primary_text(m: Control) -> String:
-	if m.connection_error and m.bridge.child_pid <= 0: return "RELANCER LE MOTEUR  →"
-	var live: Dictionary = m._live()
-	if not live.is_empty():
-		if live.get("finished",false) and is_instance_valid(m.contextual_director) and m.contextual_director.en_consultation(): return "RETOUR À L’APRÈS-MATCH  →"
-		if live.get("finished",false): return "VALIDER LE RÉSULTAT  →"
-		if m.route == "Préparation" and live.get("paused",false): return "RETOUR AU MATCH  →"
-		return "RETOUR AU DIRECT  →"
-	if not Immersive.Selections.current_fixture(m.model).is_empty(): return "OUVRIR LE COURRIER DE MATCH  →"
-	if m.model.get("meta",{}).get("canAdvanceSeason",false): return "SAISON SUIVANTE  →"
-	var daily: Dictionary = m._daily_progression()
-	if not daily.is_empty(): return daily.label
-	if not SeasonPreparation.data(m.model.get("meta",{})).is_empty(): return "AVANCER LA PRÉPARATION  →"
-	if m.model.get("next") == null: return "AVANCER LA SEMAINE  →"
-	return "ALLER AU JOUR DE MATCH  →" if m.route == "Préparation" else "PRÉPARER LE MATCH  →"
+	if not ActionObligatoire.en_attente(m.model).is_empty(): return ACTION_A_FAIRE
+	return CareerProgression.label_for(continue_name(m))
+
+## Libellé du bouton ROUGE qui remplace Continuer tant qu'un courrier obligatoire attend (ui/action_obligatoire.gd).
+const ACTION_A_FAIRE := "ACTION À FAIRE"
 
 static func primary_action(m: Control) -> void:
 	if m.waiting and (m.last_command != "tick" or not m.queued_action.is_empty()): return
@@ -118,11 +140,8 @@ static func primary_action(m: Control) -> void:
 		elif m._live().get("finished",false): m._command("finish_round")
 		else: m._navigate("Match")
 		return
-	var international_fixture := Immersive.Selections.current_fixture(m.model)
-	if not international_fixture.is_empty():
-		m._reset_reception("international:match-day/" + str(international_fixture.id))
-		m._navigate("Réception", false)
-		return
+	# Courrier obligatoire en attente : on l'ouvre (le plus ancien d'abord), aucune avance possible tant qu'il n'est pas traité.
+	if ActionObligatoire.ouvrir(m, m.model): return
 	if m.model.meta.get("canAdvanceSeason",false):
 		m.confirm("Une nouvelle saison", "Les contrats arrivés à échéance sont réglés et les mouvements de division sont appliqués. Commencer la saison suivante ?", func(): m._command("next_season",{"confirmed":true}))
 		return

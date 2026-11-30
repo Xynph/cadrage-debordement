@@ -84,8 +84,8 @@ static func _lien(parent: Control, x: float, y: float, texte: String, action: Ca
 	return bouton
 
 ## Action principale de la page : pilule à contour, texte crème, Barlow italique (l'aplat doré reste à Continuer).
-static func _principal(parent: Control, rectangle: Rect2, caption: String, action: Callable, id: String, accent: Color) -> Button:
-	var bouton := D.button(parent, rectangle, caption, action, true, "arrow", false, accent, id)
+static func _principal(parent: Control, rectangle: Rect2, caption: String, action: Callable, id: String, accent: Color, icone: String = "arrow") -> Button:
+	var bouton := D.button(parent, rectangle, caption, action, true, icone, false, accent, id)
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS_ITALIQUE)
 	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(25)))
 	# Continuer (coque) porte l'unique aplat doré de l'écran : ce bouton est une pilule à contour `LINE`, texte crème.
@@ -103,7 +103,7 @@ static func _principal(parent: Control, rectangle: Rect2, caption: String, actio
 	bouton.add_theme_stylebox_override("focus", focus)
 	for couleur in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton.add_theme_color_override(couleur, Charte.IVOIRE)
 	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
-	bouton.icon = C.icon_texture("arrow", Charte.IVOIRE)
+	if not icone.is_empty(): bouton.icon = C.icon_texture("arrow", Charte.IVOIRE)
 	return bouton
 
 ## Bouton transparent qui couvre une zone entière (ligne, compteur) : texte en haut à gauche si `marge_bas` > 0.

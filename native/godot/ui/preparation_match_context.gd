@@ -91,9 +91,10 @@ func _on_model_changed(model: Dictionary) -> void:
 	phase_applied = true
 	current_phase = phase
 	tactics_available = available
-	var caption := "Aller au jour de match"
-	if phase == Phase.FINISHED: caption = "Voir le résultat"
-	elif phase in [Phase.RUNNING, Phase.PAUSED, Phase.HALFTIME]: caption = "Retour au direct"
+	# Mêmes noms que le bouton Continuer de la barre (décision de Léo via le directeur, 30/11/2026).
+	var caption := "Avant-match"
+	if phase == Phase.FINISHED: caption = "Après-match"
+	elif phase in [Phase.RUNNING, Phase.PAUSED, Phase.HALFTIME]: caption = "Direct"
 	if match_button != null:
 		match_button.text = caption.to_upper() + "  →" if status_row != null else caption
 	if return_button != null: return_button.text = caption
