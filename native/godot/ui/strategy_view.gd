@@ -1,10 +1,11 @@
 extends RefCounted
 ## Club › Direction (« Les moyens de tes ambitions »), choix de Léo du 21/11/2026 sur la revue visuelle n° 2 :
 ## Finances = règle à trois crans pour la relève + tuiles des partenaires avec mini-histogramme semaine / avance /
-## victoire ; Projet sportif = plan des dirigeants sur 5 saisons en tableau + tuiles d'offre des projets ; Supporters =
+## victoire ; Projet sportif = plan des dirigeants sur 5 saisons en tableau + lignes des projets ; Supporters =
 ## les tribunes (anneau de l'humeur unique des supporters, une ligne par groupe ; supporters_camembert.gd, option B de
-## Léo du 23/11/2026), billetterie (affluence prévue, abonnés, effet de l'humeur sur le public, prix) puis tuiles des
-## actions, appliquées au clic. Explications derrière un « i » ; chaque chiffre ou jauge ouvre son écran ou une petite
+## Léo du 23/11/2026), billetterie (affluence prévue, abonnés, effet de l'humeur sur le public, prix) puis les actions,
+## appliquées au clic. Projets et actions en LISTES À LIGNES façon Effectif (accord de Léo via le directeur, 30/11 :
+## plus de grille de tuiles ; `_ligne_offre`). Explications derrière un « i » ; chaque chiffre ou jauge ouvre son écran ou une petite
 ## fenêtre visuelle ; chaque tuile agit comme sa pilule.
 ## Ossature de la charte (30/11/2026) : titre Anton « STRATÉGIE », trois onglets en pilules (actif = aplat crème), panneaux
 ## rayon 18 sans bordure avec ombre ; plus de carnet papier ni de rhabillage à l'exécution. Décisions en CLIC DIRECT
@@ -57,6 +58,8 @@ static func _panneau(parent: Node) -> VBoxContainer:
 static func _jauge(parent: Node, caption: String, value: float, maximum: float, color: Color) -> Control:
 	var bloc := C.v(6)
 	C.fill(bloc)
+	# Cible ≥ 24 px affichés à 1280 × 720 quand la jauge est un lien (C.reach) ; inchangée dès 1920.
+	bloc.custom_minimum_size.y = C.px(C.reach(48))
 	parent.add_child(bloc)
 	var ligne := C.h(10)
 	bloc.add_child(ligne)
@@ -363,12 +366,12 @@ static func _board(app: Control, page: Container, data: Dictionary, locked: bool
 	LienZone.relier(card.get_child(card.get_child_count() - 1), "DirectionLien_Jauge", "Effectif", _go(app, "Effectif"))
 	var projects := _panneau(page)
 	projects.add_child(Tuile.titre_bloc("Structurer le club", "Projets d’organisation, sans bonus de match automatique."))
-	var cards := C.h(12)
-	projects.add_child(cards)
+	var organisation := func(): _organisation(app, b)
 	for project: Dictionary in b.projectOptions:
 		var short: bool = data.finance.cash < project.cost
 		var state: Control = Tuile.pastille("Engagé", Charte.V, "check") if project.used else _short(app, "DirectionLien_Projet_" + str(project.id)) if short else null
-		Visuel.tuile_offre(cards, {"video":"video", "medical":"croix", "logistique":"camion"}.get(project.id, "settings"), project.label, G.euros(project.cost), "paiement unique", _choice(app, "club_board_project", {"kind":project.id}, locked or project.used or short, true, "Engager", "Déjà engagé" if project.used else "Trésorerie insuffisante" if short else ""), state)
+		var pilule := _choice(app, "club_board_project", {"kind":project.id}, locked or project.used or short, true, "Engager", "Déjà engagé" if project.used else "Trésorerie insuffisante" if short else "")
+		_ligne_offre(projects, "StrategieProjet_" + str(project.id), {"video":"video", "medical":"croix", "logistique":"camion"}.get(project.id, "settings"), project.label, G.euros(project.cost), short, state, pilule, _go(app, "Finances") if short else organisation)
 	var objectives := _panneau(page)
 	var empty := "Fixe un premier jalon. Les objectifs servent au suivi du projet ; la confiance du président dépend du bilan du club."
 	var plan: Array = b.get("plan", [])
@@ -525,13 +528,29 @@ static func _fans(app: Control, page: Container, data: Dictionary, locked: bool)
 	for category: Dictionary in [{"title":"Faire venir","key":"campaigns","command":"club_fans_campaign","icon":"people"},{"title":"Tisser des liens","key":"community","command":"club_fans_community","icon":"heart"},{"title":"Accueillir au stade","key":"services","command":"club_fans_service","icon":"home"}]:
 		var actions := _panneau(page)
 		actions.add_child(Tuile.titre_bloc(category.title, "Dépenses prévues, sans nouvelle recette automatique."))
-		var cards := C.h(12)
-		actions.add_child(cards)
 		for option: Dictionary in f[category.key]:
 			var short: bool = data.finance.cash < option.cost
-			var state: Control = Tuile.pastille("Déjà engagé", Charte.V, "check") if option.used else _short(app, "DirectionLien_%s_%s" % [category.key, option.id]) if short else null
+			var state: Control = Tuile.pastille("Engagé", Charte.V, "check") if option.used else _short(app, "DirectionLien_%s_%s" % [category.key, option.id]) if short else null
 			# Clic = appliqué (règle de Léo du 23/11/2026) : ni confirmation ni bouton Valider.
-			Visuel.tuile_offre(cards, category.icon, option.label, G.euros(option.cost), "", _choice(app, category.command, {"key":option.id, "confirmed":true}, locked or option.used or short, true, "Choisir", "Déjà engagé" if option.used else "Trésorerie insuffisante" if short else ""), state)
+			var pilule := _choice(app, category.command, {"key":option.id, "confirmed":true}, locked or option.used or short, true, "Choisir", "Déjà engagé" if option.used else "Trésorerie insuffisante" if short else "")
+			_ligne_offre(actions, "StrategieOffre_%s_%s" % [category.key, option.id], category.icon, option.label, G.euros(option.cost), short, state, pilule, _go(app, "Finances") if short else open)
+
+## Offre en ligne façon Effectif (accord de Léo via le directeur, 30/11 : plus de grille de tuiles) : picto teinté de sa
+## famille, nom, coût lisible avant le clic, pastille d'état, pilule. Clic sur la ligne = clic sur la pilule ; pilule
+## grisée : la ligne ouvre la page liée (`ouvrir`). La pilule est petite-fille de la ligne (boîte de colonne, contenu).
+static func _ligne_offre(parent: Container, nom: String, icone: String, titre: String, cout: String, court: bool, etat: Control, pilule: Button, ouvrir: Callable) -> Button:
+	var cellule_etat: Control = etat if etat != null else Control.new()
+	# Coût collé à la pilule (aligné à droite) ; l'état, souvent vide, avant lui : pas de trou entre prix et action.
+	var montant := C.label(cout, 30, Visuel.ORANGE if court else Charte.IVOIRE, true, 700)
+	montant.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var ligne := Supporters.ligne(nom, [[Visuel.picto(icone, 36, Visuel.teinte(icone)), 48], [Supporters._texte(titre, 24), 0],
+		[cellule_etat, 300], [montant, 180], [pilule, 150]], func():
+			if not pilule.disabled: pilule.pressed.emit()
+			elif ouvrir.is_valid(): ouvrir.call(), 72)
+	# La pilule active reste un vrai bouton (survol, clic, clavier) ; grisée, le clic passe à la ligne.
+	if not pilule.disabled: pilule.mouse_filter = Control.MOUSE_FILTER_STOP
+	parent.add_child(ligne)
+	return ligne
 
 ## Tuile du territoire (S8) : photo de la ville, nom de la ville et chiffre clé (places du stade) ; un clic ouvre
 ## Club › Territoire, comme les liens du stade des Infrastructures. Ni surtitre ni légende.
@@ -604,7 +623,7 @@ static func _public(app: Control, f: Dictionary) -> void:
 	ring.name = "PublicHumeur"
 	var capacity: Variant = f.get("capacity")
 	var estime := f.has("ticketing")
-	var first: Array = [ring, Visuel.tuile_chiffre("heart", _pourcent(int(f.get("humeurPublic", 0))), "Public · humeur", Billetterie.teinte_humeur(int(f.get("humeurPublic", 0)))), Visuel.tuile_chiffre("people", ("≈ " if estime else "") + G.n(f.expectedAttendance) + ("" if capacity == null else " / " + G.n(capacity)), ("Affluence estimée" if estime else "Affluence prévue") + ("" if capacity == null else " / places"))]
+	var first: Array = [ring, Visuel.tuile_chiffre("heart", _pourcent(int(f.get("humeurPublic", 0))), "Public · humeur", Billetterie.teinte_humeur(int(f.get("humeurPublic", 0))), true), Visuel.tuile_chiffre("people", ("≈ " if estime else "") + G.n(f.expectedAttendance) + ("" if capacity == null else " / " + G.n(capacity)), ("Affluence estimée" if estime else "Affluence prévue") + ("" if capacity == null else " / places"))]
 	if f.has("demand"): first.append(Visuel.tuile_chiffre("target", "%d %%" % int(f.demand), "Demande"))
 	var second: Array = []
 	if estime:

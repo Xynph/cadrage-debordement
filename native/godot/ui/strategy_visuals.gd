@@ -117,7 +117,8 @@ static func chiffre_picto(parent: Container, icone: String, valeur: String, lege
 
 ## Tuile chiffrée d'une petite fenêtre : pictogramme teinté, gros chiffre, légende ; voile de la couleur.
 ## `teinte_donnee` : couleur propre à la donnée (une couleur par donnée, la même que dans la Billetterie) ; par défaut, celle du pictogramme.
-static func tuile_chiffre(icone: String, valeur: String, legende: String, teinte_donnee: Color = Color(0, 0, 0, 0)) -> PanelContainer:
+## `chiffre_teinte` : le chiffre prend aussi la couleur de la donnée (même donnée = même couleur que dans la Billetterie).
+static func tuile_chiffre(icone: String, valeur: String, legende: String, teinte_donnee: Color = Color(0, 0, 0, 0), chiffre_teinte: bool = false) -> PanelContainer:
 	var couleur := teinte_donnee if teinte_donnee.a > 0.0 else teinte(icone)
 	var cadre := PanelContainer.new()
 	cadre.add_theme_stylebox_override("panel", Charte.ombrer(C.box(Charte.PANNEAU_2.lerp(couleur, .12), Color.TRANSPARENT, Charte.RAYON_CARTE, 18), Charte.RAYON_CARTE))
@@ -127,7 +128,7 @@ static func tuile_chiffre(icone: String, valeur: String, legende: String, teinte
 	ligne.add_child(picto(icone, 40, couleur))
 	var colonne := C.v(2)
 	ligne.add_child(colonne)
-	colonne.add_child(C.label(valeur, 40, Charte.IVOIRE, true, 700))
+	colonne.add_child(C.label(valeur, 40, couleur if chiffre_teinte else Charte.IVOIRE, true, 700))
 	colonne.add_child(C.label(legende.to_upper(), 16, Charte.IVOIRE_2, true, 600))
 	return cadre
 

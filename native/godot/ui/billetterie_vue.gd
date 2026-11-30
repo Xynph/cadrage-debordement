@@ -52,7 +52,7 @@ class BarreStade extends Control:
 		for k in range(1, 12):
 			draw_line(Vector2(size.x * k / 12.0, 0), Vector2(size.x * k / 12.0, size.y), Color(0, 0, 0, 0.18), 2.0)
 
-## Piste d'un prix : dégradé bon marché (vert) → cher (orange, puis rouge), poignée au prix choisi, repère doré du conseil.
+## Piste d'un prix : dégradé bon marché (vert) → cher (orange, puis rouge), poignée au prix choisi, repère du conseil (couleur du moral, pas de doré).
 ## Un clic sur la piste choisit le prix à cet endroit ; un clic sur le repère applique le conseil.
 class Piste extends Control:
 	var minimum := 1
@@ -149,7 +149,10 @@ static func construire(parent: Container, f: Dictionary, locked: bool, envoyer: 
 	parent.add_child(legende)
 	for item: Array in [["Abonnés", abonnes, ABONNES, "DirectionLien_Abonnes"], ["Billets vendus", billets, BILLETS, ""], ["Places vides", maxi(0, capacite - abonnes - billets), VIDES, ""]]:
 		var puce := G.h(8)
+		# Cible ≥ 24 px affichés à 1280 × 720 (C.reach) pour le lien « Abonnés » ; mêmes hauteurs pour les trois puces.
+		puce.custom_minimum_size.y = C.px(C.reach(36))
 		var carre := ColorRect.new()
+		carre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		carre.color = item[2]
 		carre.custom_minimum_size = Vector2(18, 18)
 		puce.add_child(carre)
@@ -187,11 +190,16 @@ static func construire(parent: Container, f: Dictionary, locked: bool, envoyer: 
 		montant.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		rangee.add_child(montant)
 		var choisir := func(v: int): envoyer.call("club_ticket_price", {"kind": kind, "prix": v})
-		rangee.add_child(Tuile.pilule("−", "BilletMoins_" + kind, not locked and valeur > pas, "", func(): choisir.call(maxi(1, valeur - pas))))
+		# − / + au moins aussi larges que hauts (≥ 24 px affichés à 1280 × 720).
+		var moins := Tuile.pilule("−", "BilletMoins_" + kind, not locked and valeur > pas, "", func(): choisir.call(maxi(1, valeur - pas)))
+		moins.custom_minimum_size.x = maxf(moins.custom_minimum_size.y, float(C.px(C.reach(56))))
+		rangee.add_child(moins)
 		var piste := Piste.new(int(r.get("min", 1)), int(r.get("max", 100)), pas, valeur, int(conseils.get(kind, -1)) if conseils is Dictionary else -1, choisir, not locked)
 		piste.name = "BilletPiste_" + kind
 		rangee.add_child(piste)
-		rangee.add_child(Tuile.pilule("+", "BilletPlus_" + kind, not locked, "", func(): choisir.call(valeur + pas)))
+		var plus := Tuile.pilule("+", "BilletPlus_" + kind, not locked, "", func(): choisir.call(valeur + pas))
+		plus.custom_minimum_size.x = moins.custom_minimum_size.x
+		rangee.add_child(plus)
 		var tendance: Array = TENDANCES.get(int(tendances.get(kind, 0)), TENDANCES[0])
 		var effet := G.v(0)
 		effet.custom_minimum_size.x = 130
