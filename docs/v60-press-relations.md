@@ -1,6 +1,6 @@
 # V60 — Presse, personnalités et relations personnelles
 
-> 30/11/2026 (décision du créateur) : la conférence existe de nouveau (retirée par erreur le 29/11), comme écran obligatoire en plein écran qui n'arrive que par son courrier de convocation en Réception, de temps en temps (rentrée, derby, phase finale et bilan toujours ; autre affiche, après-match marquant, recrue ou rumeur au plus une fois toutes les trois semaines). Plus aucune délégation à l'adjoint ; l'écran Presse reste en lecture.
+> 30/11/2026 (décision du créateur) : la conférence existe de nouveau (retirée par erreur le 29/11), comme écran obligatoire en plein écran qui n'arrive que par son courrier de convocation en Réception, de temps en temps (rentrée, derby, phase finale et bilan toujours ; autre affiche, après-match marquant, recrue marquante ou rumeur après un écart irrégulier de 3 à 5 semaines, jamais la semaine qui précède un grand moment ; 8 à 12 par saison mesurées). Plus aucune délégation à l'adjoint ; l'écran Presse reste en lecture.
 
 Le catalogue est conservé : **30 identités**, dont 10 journalistes référencés avec URL publique et 20 personnages fictifs, réparties entre quatre groupes de médias réels et six fictifs. Les cinq styles (technique, analyse, entretien, enquête, éditorial) décrivent des **personnalités de jeu**, jamais une biographie ou une citation réelle.
 
