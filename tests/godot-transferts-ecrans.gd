@@ -648,6 +648,29 @@ func role_libre() -> String:
 
 var libre_signe := ""
 
+## Reprise de la géométrie « recrutement » de small-window-contracts.gd (accord de Léo via le directeur, 30/11) : l'offre au
+## joueur libre est l'écran Contrat ; la page entière tient dans la fenêtre (à 1 px près, même seuil) aux cinq tailles de
+## l'ancien contrôle, et les pièces de l'offre (rôles, prime, clause, grille, retour) restent dans la fenêtre.
+func libre_geometrie() -> void:
+	var taille_initiale := root.size
+	for resolution in [Vector2i(1280,720),Vector2i(1366,768),Vector2i(1440,900),Vector2i(1920,1080),Vector2i(2560,1440)]:
+		root.size = resolution
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(resolution)
+		app._render()
+		await settle(10)
+		await wait_engine()
+		var vue := Rect2(Vector2.ZERO, Vector2(root.get_visible_rect().size)).grow(1)
+		var page := node("RecrutementSubpage_contrat_agent")
+		check(page != null and vue.encloses(page.get_global_rect()), "Libre : écran Contrat dans la fenêtre %s (%s)" % [str(resolution), str(page.get_global_rect()) if page != null else "absent"])
+		for id in ["Transfert_contrat_role_rotation", "Transfert_contrat_prime_0", "Transfert_contrat_clause_sans", "Transfert_contrat_grille", "Transfert_contrat_retour"]:
+			var piece := node(id)
+			check(piece != null and vue.encloses(piece.get_global_rect()), "Libre : %s dans la fenêtre %s" % [id, str(resolution)])
+	root.size = taille_initiale
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille_initiale)
+	app._render()
+	await settle(10)
+	await wait_engine()
+
 func libre_contrat_et_accord() -> void:
 	var m := joueur_libre()
 	check(not m.is_empty(), "Libre : une piste disponible sur le marché")
@@ -670,6 +693,7 @@ func libre_contrat_et_accord() -> void:
 	check(case_cliquable(0) == null and case_cliquable(4) == null, "Libre : rôle à promettre avant toute proposition (grille sans clic)")
 	sans_effet_exact("Libre · contrat avant d'agir")
 	shot("transferts-libre-contrat-debut")
+	await libre_geometrie()
 	var role := role_libre()
 	check(not role.is_empty() and await press("Transfert_contrat_role_%sLien" % role), "Libre : un clic promet le rôle (%s)" % role)
 	await attendre("Transfert_contrat_case_1_0", 15)

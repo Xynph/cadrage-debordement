@@ -17,8 +17,9 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const HOTE := "RecrutementHote"
 ## Écrans de transfert « un écran par offre » (transfert_kit.gd) : liste des affaires, A1 à A4 de l'achat, V1 de la vente.
 const TRANSFERTS := ["affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
-const PAGES := ["releve", "interclub", "rapport", "dossier", "recruteur", "affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
-const TITRES := {"releve":"Repérer la relève", "interclub":"Marché entre clubs", "rapport":"Rapport d’observation", "dossier":"Dossier", "recruteur":"Rapport du recruteur", "affaires":"Affaires en cours", "offre_club":"Faire une offre", "reponse_club":"Réponse du club", "contrat_agent":"Contrat avec l’agent", "accord":"Accord", "offre_recue":"Offre reçue"}
+## Relève : plus une sous-page (D7, accord de Léo via le directeur, 30/11) mais une source du tableau (recruitment_releve.gd).
+const PAGES := ["interclub", "rapport", "dossier", "recruteur", "affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
+const TITRES := {"interclub":"Marché entre clubs", "rapport":"Rapport d’observation", "dossier":"Dossier", "recruteur":"Rapport du recruteur", "affaires":"Affaires en cours", "offre_club":"Faire une offre", "reponse_club":"Réponse du club", "contrat_agent":"Contrat avec l’agent", "accord":"Accord", "offre_recue":"Offre reçue"}
 const LARGEUR := 1560.0
 
 ## Sous-page demandée (sinon "").
@@ -34,6 +35,9 @@ static func etat(app: Control) -> Dictionary:
 
 ## Ouvre une sous-page : `args` = {player_id, tab, role, report_id} selon la page.
 static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
+	if page == "releve":
+		load("res://ui/immersive08/recruitment_releve.gd").ouvrir(app)
+		return
 	if page not in PAGES: return
 	_vider_hote(app)
 	var contenu := {"kind": page}
@@ -49,6 +53,12 @@ static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
 static func _focus_id(id: int) -> void:
 	var cible := instance_from_id(id) as Control
 	if cible != null and cible.is_inside_tree() and cible.is_visible_in_tree(): cible.grab_focus()
+
+static func _focus_si_libre(id: int) -> void:
+	var cible := instance_from_id(id) as Control
+	if cible == null or not cible.is_inside_tree(): return
+	var tenant := cible.get_viewport().gui_get_focus_owner()
+	if tenant == null or tenant.is_queued_for_deletion() or not tenant.is_visible_in_tree(): _focus_id(id)
 
 static func fermer(app: Control) -> void:
 	_vider_hote(app)
@@ -125,6 +135,9 @@ static func build(app: Control, page: Control, kind: String) -> void:
 	var lien_retour := Kit.lien(page, Rect2(0, 4, 0, 38), libelle_retour, func(): retour(app), "RecrutementRetour", 20)
 	lien_retour.tooltip_text = ""
 	Kit.focus_clavier(lien_retour)
+	# Page reconstruite (réponse d'un devis, rôle promis…) : le focus clavier tenu par l'ancienne page est perdu ; le retour,
+	# sans effet, le reprend (action la plus sûre par défaut, comme l'Annuler de l'ancienne fenêtre).
+	_focus_si_libre.call_deferred(lien_retour.get_instance_id())
 	Kit.touche(page, lien_retour.size.x / C.density + 10, 32, "Échap")
 	var titre := Kit.titre_page(page, 0, 98, str(TITRES.get(kind, "")), 38, 1400)
 	titre.name = "RecrutementSubpageTitle"
@@ -347,8 +360,6 @@ static func _derniere_fenetre(app: Control) -> AcceptDialog:
 static func _creer(app: Control, kind: String) -> AcceptDialog:
 	var args := etat(app)
 	match kind:
-		"releve":
-			return load("res://ui/regen_scouting_view.gd").open(app)
 		"rapport":
 			var Recruitment: Variant = load("res://ui/immersive08/recruitment_canvas.gd")
 			if not Recruitment.open_report(app, str(args.get("report_id", ""))): return null

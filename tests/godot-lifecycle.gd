@@ -89,6 +89,12 @@ func run() -> void:
 		check(recherche != null and recherche.is_visible_in_tree() and app.find_child("RechercheLancer", true, false) != null, "Recherche ciblée ouverte depuis les besoins du club")
 		load("res://ui/immersive08/fenetre_visuelle.gd").fermer(app, "RechercheCibleeFenetre")
 		app._clear_dialogs(); await settle()
+		# Accord de Léo via le directeur, 30/11 (D7) : « Le vivier de joueurs » revient dans la vue Relève du Recrutement.
+		app.management_ui.erase("recherche_ciblee")
+		load("res://ui/immersive08/recruitment_releve.gd").ouvrir(app); await settle()
+		var vivier := app.find_child("PopulationOverview", true, false) as Control
+		check(vivier != null and vivier.is_visible_in_tree(), "Vivier de joueurs visible")
+		app._clear_dialogs(); await settle()
 	await command("export")
 	check(app.model.meta.exportText == before and FileAccess.get_file_as_bytes(profile) == bytes, "Navigation et portraits sans mutation état/RNG/disque")
 	var skin = load("res://ui/game_skin.gd")
@@ -162,7 +168,16 @@ func run() -> void:
 	check(open_needs != null, "Accès à la recherche depuis le Recrutement")
 	var population_ancienne: Dictionary = app.model.meta.population
 	check(bool(population_ancienne.get("canEnable", false)), "Renouvellement activable sur l’ancienne population")
-	await command("population_enable", {"confirmed":true, "context":{"season":int(app.model.meta.season), "week":int(app.model.meta.get("week", app.model.meta.get("round", 0))), "club":int(app.model.club.id)}})
+	# Accord de Léo via le directeur, 30/11 (D7) : le bouton revient en pastille « Renouveler » de la vue Relève (clic direct,
+	# enjeu en pastilles à côté) ; il envoie la même commande, avec les mêmes arguments.
+	app.management_ui.erase("recherche_ciblee")
+	load("res://ui/immersive08/recruitment_releve.gd").ouvrir(app); await settle()
+	var activer := button("EnablePopulation")
+	check(activer != null and app.find_child("VivierEnjeuEffectif", true, false) != null, "Bouton de renouvellement disponible, enjeu visible")
+	if activer != null:
+		activer.pressed.emit()
+		await response("population_enable")
+	check(app.last_command == "population_enable", "Commande de renouvellement envoyée par le clic")
 	check(app.model.meta.population.active and app.model.clubLife.staffCareer.active, "Vivier activé en conservant le staff déjà actif")
 	await command("export")
 	check(JSON.stringify(JSON.parse_string(app.model.meta.exportText).state.clubs) == old_clubs, "Activations sans changer joueurs, clubs et trésoreries")

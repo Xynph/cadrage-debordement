@@ -211,7 +211,7 @@ func _lettre(parent: Control, cx: float, cy: float, p: Dictionary, champ: String
 ## matchs Crabos et Espoirs.
 func _destination(offre: String) -> Callable:
 	match offre:
-		"Detection": return func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "releve")
+		"Detection": return func(): load("res://ui/immersive08/recruitment_releve.gd").ouvrir(app)
 		"Mentoring": return func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "mentorat")
 	return func(): Juniors.ouvrir(app, self)
 

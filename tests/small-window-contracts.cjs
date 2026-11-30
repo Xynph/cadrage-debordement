@@ -18,10 +18,11 @@ function run(shared){
  assert.doesNotMatch(log,/SCRIPT ERROR|Parse Error|ERROR:/);
  const report=JSON.parse(fs.readFileSync(path.join(destination,'report.json'),'utf8'));
  assert.deepEqual(report.failures,[]);
- assert.equal(report.reports.length,shared?0:10);
+ // Accord de Léo via le directeur, 30/11 : 5 résolutions × prolongation seule (l'offre de recrutement est l'écran Contrat, voir le .gd).
+ assert.equal(report.reports.length,shared?0:5);
  assert.equal(report.shared_reports.length,resizing?3:(shared?27:0));
  if(resizing){assert.equal(report.resize_report.stages.length,3);assert.equal(new Set(report.resize_report.stages.map(stage=>stage.dialog_id)).size,1);}
- if(graphics){assert.equal(report.display,'X11');assert.equal(fs.readdirSync(destination).filter(name=>name.endsWith('.png')).length,resizing?0:(shared?27:10));}
+ if(graphics){assert.equal(report.display,'X11');assert.equal(fs.readdirSync(destination).filter(name=>name.endsWith('.png')).length,resizing?0:(shared?27:5));}
 }
 test('Contract dialogs fit supported windows and essential controls remain reachable',{skip:!godot&&'SDK Godot requis'},()=>run(false));
 test('Shared dialog fitting preserves confirmations, file pickers, preferences and resizing',{skip:(!godot&&'SDK Godot requis')||(process.env.CD_SMALL_CONTRACT_SHARED==='0'&&'contrats seuls demandés')},()=>run(true));

@@ -142,6 +142,8 @@ func promettre() -> void:
 	check(false,"Un rôle promis au moins est proposé")
 ## Petite fenêtre « La discussion » (pastille des propositions) : valeur d'une tuile, puis fermeture par ✕.
 func discussion_contrat(index: int) -> String:
+	# Réponse d'un devis en cours = page reconstruite : on la laisse arriver avant le clic, comme un joueur.
+	await wait_engine()
 	var link := visible_node("Transfert_contrat_etapeLien") as Button
 	check(link != null,"Pastille d'étape de la discussion cliquable")
 	if link == null: return ""
@@ -189,7 +191,9 @@ func run() -> void:
 	# Accord de Léo via le directeur, 30/11 : carrière Monde (les affaires de transfert n'existent qu'en Monde) ; le recrutement
 	# d'une piste du marché passe par l'écran « Contrat avec l'agent » (affaire libre). Mêmes contrôles et mêmes seuils sur
 	# ses éléments ; la partie prolongation (fenêtre commune) ne change pas.
-	await command("new_career",{"mode":"world-champ","club":102,"start":"veille"})
+	# Club 29 (élite, salaires de l'effectif au-dessus de 2 000 €/sem. comme le club 0 de l'ancien mode) : la prolongation
+	# garde son critère « salaire > 2 000 » ; au club 102 aucun joueur ne l'atteint (1 820 € au plus, mesuré le 30/11).
+	await command("new_career",{"mode":"world-champ","club":29,"start":"veille"})
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	app._navigate("Recrutement");await settle()
 	var target: Dictionary={}
@@ -269,8 +273,9 @@ func run() -> void:
 	var reuse := visible_node("Transfert_contrat_demande_colonne")
 	check(reuse != null,"Contre-offre cliquable")
 	var reprise: Node = null
+	# Durée d'une case lue dans son nom (Transfert_contrat_case_<saisons>_<palier>), comme dans godot-recrutement-da.
 	for c: Node in cases():
-		if int(c.get_meta("saisons",0)) == int(counter.get("saisons",0)): reprise = c
+		if int(str(c.name).get_slice("_",3)) == int(counter.get("saisons",0)) and not str(c.name).ends_with("_carte"): reprise = c
 	var proche := -1
 	for c: Node in app.root_content.find_children("Transfert_contrat_case_%d_*_carte" % int(counter.get("saisons",0)),"",true,false):
 		if proche < 0 or absi(int(c.get_meta("salaire",0)) - int(counter.get("salaire",0))) < absi(proche - int(counter.get("salaire",0))): proche = int(c.get_meta("salaire",0))

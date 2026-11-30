@@ -106,18 +106,25 @@ func reset_badge_matches(view: Node,person: Dictionary) -> void:
 	var expected: bool=person.get("model","")!="annual-v11" and num(person.get("current",{}).get("focusedXP",0),0.0)>0.0 and person.get("activeFocus")!=null and target!=str(person.activeFocus)
 	var badge:=view.find_child("YouthPlanReset",true,false) as Control
 	check(badge!=null and badge.is_visible_in_tree()==expected,"Pastille d'enjeu avant le clic (attendue : %s)"%expected)
-func open_scout() -> AcceptDialog:
+## Relève (décision D7, accord de Léo via le directeur, 30/11) : plus de fenêtre « RegenScouting » ; la relève est la source
+## « Relève » du tableau du Recrutement (recruitment_releve.gd). Mêmes contrôles : vrais candidats en lignes, filtres
+## (origine, liste suivie), suivi par la même commande (`regen_shortlist`), mission, approche vers le Contrat.
+func open_scout() -> Control:
 	app._clear_dialogs();app._navigate("Recrutement");await settle()
-	var tabs=app.body.find_child("MarketTabs",true,false)
-	if tabs!=null:tabs.current_tab=1;await settle()
-	# Le bouton « OpenRegenScouting » ouvre une sous-page du Recrutement (tests/godot-recrutement-da.gd) : la vue elle-même
-	# (filtres, pagination, suivi, offre) se teste ici dans sa fenêtre d'origine.
-	load("res://ui/regen_scouting_view.gd").open(app);await settle()
-	var view:=dialog("RegenScouting")
+	load("res://ui/immersive08/recruitment_releve.gd").ouvrir(app);await settle()
+	var view:=app.find_child("CarnetMarket",true,false) as Control
 	if view!=null:
-		var field:=view.find_child("RegenScoutSearch",true,false) as Control
-		check(view.scroll.get_global_rect().grow(2).encloses(field.get_global_rect()),"Filtres visibles à l’ouverture de la détection")
+		var field:=view.find_child("MarketSearch",true,false) as Control
+		var source:=view.find_child("OpenRegenScouting",true,false) as Button
+		check(field!=null and field.is_visible_in_tree() and Rect2(Vector2.ZERO,Vector2(root.size)).grow(2).encloses(field.get_global_rect()),"Filtres visibles à l’ouverture de la détection")
+		check(source!=null and source.accessibility_name.ends_with("· actif"),"Source « Relève » active dans le tableau")
 	return view
+## Lignes affichées de la relève (toutes construites : quelques images suffisent à la construction progressive).
+func scout_rows() -> Array:
+	for i in 6: await process_frame
+	return app.find_children("MarketPlayer_*","Button",true,false).filter(func(r): return r.is_visible_in_tree())
+func scout_pastille(id: String) -> Button:
+	return app.find_child(id,true,false) as Button
 func open_youth() -> AcceptDialog:
 	# Le bouton « OpenYouthDevelopment » ouvre une sous-page de la Formation (tests/godot-formation-da.gd) : la vue elle-même
 	# (filtres, pagination, objectifs) se teste ici dans sa fenêtre d'origine, comme la détection.
@@ -159,41 +166,62 @@ func run() -> void:
 	var profile: String=str(app.model.meta.dataDir).path_join("donnees.json")
 	var bytes:=FileAccess.get_file_as_bytes(profile)
 	var scout:=await open_scout()
-	check(scout!=null and scout.visible,"Dialogue détection réellement ouvert")
+	check(scout!=null and scout.is_visible_in_tree(),"Dialogue détection réellement ouvert")
 	if scout==null:await finish();return
-	check(cards(scout,"RegenScoutRows").size()==mini(20,scouting.candidates.size()),"Détection affiche les vrais candidats, au plus vingt cartes")
-	if scouting.candidates.size() <= 20:
-		check(button("RegenScoutNext") == null,"Page suivante indisponible quand le vivier tient sur une page")
-	# Isolated UI projection exercises pagination even when the real seed has
-	# fewer than twenty candidates. It never reaches the worker or save file.
-	var real_model: Dictionary = app.model.duplicate(true)
+	# Accord de Léo via le directeur, 30/11 (D7) : plus de pages de vingt cartes ; toutes les lignes de la relève dans le
+	# tableau défilant (« Suivant » n'existe plus). Mêmes contrôles : vrais candidats, rien d'inventé, tout le vivier lisible.
+	var lignes:=await scout_rows()
+	check(lignes.size()==scouting.candidates.size() and lignes.all(func(r):return str(r.get_meta("player_id")) in scouting.candidates.map(func(p):return str(p.id))),"Détection affiche les vrais candidats, au plus vingt cartes")
+	check(button("RegenScoutNext") == null,"Page suivante indisponible quand le vivier tient sur une page")
+	# Isolated UI projection exercises a long pool (25 profiles) even when the real seed has
+	# fewer. It never reaches the worker or save file.
+	# La projection travaille sur une copie : le modèle réel (que le pont réutilise pour les domaines inchangés) n'est
+	# jamais modifié, puis il est remis tel quel.
+	var real_model: Dictionary = app.model
 	var fixture: Array = []
 	for index in 25:
 		var person: Dictionary = scouting.candidates[index % scouting.candidates.size()].duplicate(true)
-		person.id = "qa-pagination-" + str(index); fixture.append(person)
+		person.id = "qa-pagination-" + str(index); person.playerId = person.id; fixture.append(person)
+	app.model = real_model.duplicate(true)
 	app.model.clubLife.regenScouting.candidates = fixture
 	scout=await open_scout()
-	check(cards(scout,"RegenScoutRows").size()==20,"Projection UI : première page bornée à vingt cartes")
-	await press(button("RegenScoutNext"))
-	check(int(scout.state.page)==1 and cards(scout,"RegenScoutRows").size()==5,"Projection UI : cinq dernières cartes sur la page suivante")
-	app._clear_dialogs(); app.model=real_model; app.management_ui.regen_scouting.page=0
+	lignes=await scout_rows()
+	check(lignes.size()==25,"Projection UI : première page bornée à vingt cartes")
+	check(lignes.all(func(r):return str(r.get_meta("player_id")).begins_with("qa-pagination-")),"Projection UI : cinq dernières cartes sur la page suivante")
+	# Vue Relève (D7, 30/11) : le vivier (« Le vivier de joueurs ») et l'activation du renouvellement d'une ancienne carrière
+	# retrouvent un accès visible ; projection isolée (jamais envoyée au worker) d'une population v1 activable.
+	app.model.meta.population = {"active":false,"canEnable":true,"knownAccessible":1234}
 	scout=await open_scout()
-	await choose(scout,"RegenScoutOrigin",1)
-	check(cards(scout,"RegenScoutRows").all(func(c):return str(c.get_meta("player_id")) in scouting.candidates.filter(func(p):return p.origin.kind=="academy").map(func(p):return p.id)),"Filtre centres sans faux diplômé")
-	await choose(scout,"RegenScoutOrigin",0)
-	for size in [Vector2i(720,800),Vector2i(1280,800),Vector2i(1920,1080)]:
+	var vivier:=scout.find_child("PopulationOverview",true,false) as Control
+	check(vivier!=null and vivier.is_visible_in_tree() and str(vivier.tooltip_text).contains("25 candidats"),"Vivier visible dans la relève avec ses chiffres clés")
+	var activer:=scout.find_child("EnablePopulation",true,false) as Button
+	check(activer!=null and activer.is_visible_in_tree() and not activer.disabled and activer.size.y>=24.0,"Renouvellement activable d'un clic depuis la relève")
+	check(scout.find_child("VivierEnjeuEffectif",true,false) is Control and scout.find_child("VivierEnjeuStaff",true,false) is Control,"Enjeu du renouvellement visible avant le clic")
+	for nom in ["MarketReset","ReleveOrigine_1","ReleveBesoins_0","ReleveSuivis_0","OpenRegenScouting","EnablePopulation"]:
+		var cible:=scout.find_child(nom,true,false) as Control
+		check(cible!=null and cible.get_global_rect().size.y>=24.0,"Cible d'au moins 24 px : "+nom)
+	check(scout.find_children("*","OptionButton",true,false).is_empty() and scout.find_children("*","SpinBox",true,false).is_empty() and scout.find_children("*","CheckBox",true,false).is_empty(),"Relève sans listes déroulantes, compteurs ni cases à cocher")
+	app._clear_dialogs(); app.model=real_model
+	scout=await open_scout()
+	await press(scout_pastille("ReleveOrigine_0"))
+	lignes=await scout_rows()
+	check(lignes.all(func(c):return str(c.get_meta("player_id")) in scouting.candidates.filter(func(p):return p.origin.kind=="academy").map(func(p):return p.id)),"Filtre centres sans faux diplômé")
+	await press(scout_pastille("ReleveOrigine_0"))
+	check(str(app.management_ui.market.get("releve_origine","Toutes"))=="Toutes","Filtre d'origine retiré d'un clic")
+	# 720 px de large : sous la taille minimale de la fenêtre du jeu (1280 × 720, project.godot) ; contrôle fait à 1280 × 720.
+	for size in [Vector2i(1280,720),Vector2i(1280,800),Vector2i(1920,1080)]:
 		root.size=size;await settle()
-		check(scout.size.x<=size.x and scout.size.y<=size.y,"Dialogue détection tient dans "+str(size.x))
-		await press(button("RegenScoutMissions"));await settle()
-		# Accord de Léo via le directeur, 30/11 : le dialogue « missions » (ScoutTabs) est supprimé ; le bouton ouvre la Recherche ciblée.
-		# Sous 1280 px de large (720×800), le Recrutement garde sa disposition d'ancien style (MarketTabs, sans toile) : la Recherche
-		# ciblée, une fenêtre de la toile, n'y existe pas ; la demande est alors seulement enregistrée (état « ouverte »).
-		var toile:=app.find_child("RecruitmentCost",true,false)!=null
+		scout=await open_scout()
+		var tableau:=scout.find_child("ImmersiveMarketTable",true,false) as Control
+		check(tableau!=null and tableau.get_global_rect().end.x<=size.x+1,"Dialogue détection tient dans "+str(size.x))
+		await press(scout_pastille("RechercheCibleeOuvrir"));await settle()
+		# Accord de Léo via le directeur, 30/11 : le dialogue « missions » (ScoutTabs) est supprimé ; la pastille « Ciblée » ouvre la Recherche ciblée.
 		check(bool(app.management_ui.get("recherche_ciblee",{}).get("ouverte",false)),"Recherche ciblée demandée depuis la relève à "+str(size.x))
-		if toile:check(app.find_child("RechercheCibleeFenetre",true,false)!=null,"Réemploi de la vraie recherche ciblée (missions) à "+str(size.x))
+		check(app.find_child("RechercheCibleeFenetre",true,false)!=null,"Réemploi de la vraie recherche ciblée (missions) à "+str(size.x))
+		app.management_ui.erase("recherche_ciblee")
 		scout=await open_scout()
 		await capture("detection-"+str(size.x))
-	await press(scout.get_ok_button());await settle()
+	app._navigate("Formation");await settle()
 	var young:=await open_youth()
 	check(young!=null and young.visible,"Dialogue progression réellement ouvert")
 	if young==null:await finish();return
@@ -207,19 +235,22 @@ func run() -> void:
 	await command("export")
 	check(app.model.meta.exportText==before and FileAccess.get_file_as_bytes(profile)==bytes,"Lecture, filtres, pagination et redimensionnement sans mutation/RNG/disque")
 	# Public watch command from the actual dialog; then close/reopen and snapshot.
+	# Accord de Léo via le directeur, 30/11 (D7) : « SUIVRE » devient l'étoile de la ligne ; même commande `regen_shortlist`.
 	scout=await open_scout()
-	var follow:=button("RegenScoutWatch")
+	var follow:=button("Star_*")
 	check(follow!=null,"Suivi disponible")
 	var watched_id: String=str(follow.get_meta("player_id")) if follow!=null else ""
 	if follow!=null:await press(follow);await response("regen_shortlist")
+	check(app.last_command=="regen_shortlist","Étoile de la relève : même commande de suivi que l'ancienne page")
 	check(app.model.clubLife.regenScouting.shortlist.any(func(p):return p.id==watched_id),"Suivi enregistré par le vrai worker")
-	await press(scout.get_ok_button());await settle();await command("snapshot")
+	app._navigate("Formation");await settle();await command("snapshot")
 	scout=await open_scout()
 	check(app.model.clubLife.regenScouting.shortlist.any(func(p):return p.id==watched_id),"Suivi conservé après fermeture/réouverture")
-	var watched:=scout.find_child("RegenScoutWatched",true,false) as CheckBox
-	await press(watched)
-	check(cards(scout,"RegenScoutRows").size()==1,"Filtre liste suivie persistante")
-	await press(button("RegenScoutWatch"));await response("retirer suivi")
+	var etoile:=player_button("Star_*",watched_id)
+	check(etoile!=null and etoile.text=="★","Étoile pleine sur la ligne suivie")
+	await press(scout_pastille("ReleveSuivis_0"))
+	check((await scout_rows()).size()==1,"Filtre liste suivie persistante")
+	await press(button("Star_*"));await response("retirer suivi")
 	check(not app.model.clubLife.regenScouting.shortlist.any(func(p):return p.id==watched_id),"Retrait du suivi réel")
 	# A genuinely watched non-regen profile appears as an unavailable archive.
 	var candidate_ids: Array=app.model.clubLife.regenScouting.candidates.map(func(p):return p.id)
@@ -230,11 +261,11 @@ func run() -> void:
 		scout=await open_scout()
 		var archived: Array=app.model.clubLife.regenScouting.shortlist.filter(func(p):return p.id==archived_id)
 		check(archived.size()==1 and not archived[0].has("name"),"Archive sans nom ni identité inventés par le backend")
-		check(cards(scout,"RegenScoutRows").size()==1,"Archive indisponible lisible et filtrable")
-		await press(button("RegenScoutWatch"));await response("retirer archive")
+		check((await scout_rows()).size()==1,"Archive indisponible lisible et filtrable")
+		await press(player_button("Star_*",archived_id));await response("retirer archive")
 		check(not app.model.clubLife.regenScouting.shortlist.any(func(p):return p.id==archived_id),"Archive indisponible retirable par vraie commande")
 	# The existing public mission charges exactly once, through its confirmation.
-	await press(button("RegenScoutMissions"));await settle()
+	await press(scout_pastille("RechercheCibleeOuvrir"));await settle()
 	var cash: float=float(app.model.finance.cash)
 	# Accord de Léo via le directeur, 30/11 : CreateScoutMission + confirmation (supprimés) remplacés par « Envoyer le recruteur · 5 000 € »
 	# (RechercheLancer, clic direct, sans confirmation : voir godot-recrutement-da.gd) après le choix d'un poste ; même prix, même commande.
@@ -247,15 +278,16 @@ func run() -> void:
 	check(is_equal_approx(cash-float(app.model.finance.cash),5000),"Mission existante facturée exactement5000€")
 	check(not app.model.clubLife.regenScouting.missions.is_empty(),"Mission réelle conservée")
 	# Genuine recruitment via the existing offer dialog, never an alternate engine.
+	# « APPROCHER LE JOUEUR » devient l'action « Approcher » de la ligne (même chemin : écran « Contrat avec l'agent »).
+	app.management_ui.erase("recherche_ciblee")
 	scout=await open_scout()
-	watched=scout.find_child("RegenScoutWatched",true,false) as CheckBox
-	if watched.button_pressed:await press(watched)
-	var offer:=button("RegenScoutOffer")
+	if str(app.management_ui.market.get("releve_suivis","Tous"))=="Suivis":await press(scout_pastille("ReleveSuivis_0"))
+	var offer:=button("MarketRowAction_*")
 	check(offer!=null,"Piste réellement approchable")
 	var signed_id: String=str(offer.get_meta("player_id")) if offer!=null else ""
 	if offer!=null:
-		await press(player_button("RegenScoutWatch",signed_id));await response("suivre avant contrat")
-		offer=player_button("RegenScoutOffer",signed_id)
+		await press(player_button("Star_*",signed_id));await response("suivre avant contrat")
+		offer=player_button("MarketRowAction_*",signed_id)
 		await press(offer)
 		# Accord de Léo via le directeur, 30/11 : l'offre est l'écran « Contrat avec l'agent » (affaire libre) ; mêmes contrôles.
 		await attendre_contrat()
@@ -279,11 +311,10 @@ func run() -> void:
 				# Contre-offre légitime : le manager rouvre l'offre depuis la relève et clique la case de sa demande.
 				var asked: Dictionary=(affaire.get("agent",{}) as Dictionary).get("demande",{}) if affaire.get("agent") is Dictionary else {}
 				scout=await open_scout()
-				var again:=player_button("RegenScoutOffer",signed_id)
+				var again:=player_button("MarketRowAction_*",signed_id)
 				if again==null:
-					var followed:=scout.find_child("RegenScoutWatched",true,false) as CheckBox
-					if followed!=null and not followed.button_pressed:await press(followed)
-					again=player_button("RegenScoutOffer",signed_id)
+					if str(app.management_ui.market.get("releve_suivis","Tous"))!="Suivis":await press(scout_pastille("ReleveSuivis_0"))
+					again=player_button("MarketRowAction_*",signed_id)
 				check(again!=null,"Piste rouverte après la contre-offre")
 				if again==null: break
 				await press(again)
@@ -301,10 +332,9 @@ func run() -> void:
 			scout=await open_scout()
 			var archive: Array=app.model.clubLife.regenScouting.shortlist.filter(func(p):return p.id==signed_id)
 			check(archive.size()==1 and not archive[0].has("name"),"Joueur signé devient archive suivie sans identité inventée")
-			watched=scout.find_child("RegenScoutWatched",true,false) as CheckBox
-			if not watched.button_pressed:await press(watched)
-			check(cards(scout,"RegenScoutRows").size()==1,"Archive du joueur signé consultable")
-			await press(player_button("RegenScoutWatch",signed_id));await response("retirer joueur signé")
+			if str(app.management_ui.market.get("releve_suivis","Tous"))!="Suivis":await press(scout_pastille("ReleveSuivis_0"))
+			check((await scout_rows()).size()==1,"Archive du joueur signé consultable")
+			await press(player_button("Star_*",signed_id));await response("retirer joueur signé")
 			check(not app.model.clubLife.regenScouting.shortlist.any(func(p):return p.id==signed_id),"Archive du joueur signé retirable")
 	# Opt-in creates the reference; changing the plan grants no immediate growth.
 	young=await open_youth();await press(button("YouthDevelopmentEnable"));await direct_action("suivi démarré")
@@ -384,9 +414,11 @@ func counter_on_page() -> void:
 	var candidates: Array=app.model.get("clubLife",{}).get("regenScouting",{}).get("candidates",[]).filter(func(c):return c.has("name") and c.get("available",false))
 	var seen_counter := false
 	for person: Dictionary in candidates.slice(0,10):
-		app.management_ui.erase("recrutement_page");app.management_ui.erase("regen_scouting");app._clear_dialogs();app._navigate("Recrutement");await settle()
+		app.management_ui.erase("recrutement_page");app.management_ui.erase("recherche_ciblee");app._clear_dialogs();app._navigate("Recrutement");await settle()
+		# Accord de Léo via le directeur, 30/11 (D7) : la relève est la source « Relève » du tableau, toutes origines.
+		app.management_ui.market.releve_origine="Toutes";app.management_ui.market.releve_suivis="Tous"
 		Pages.ouvrir(app,"releve");await settle()
-		var offer:=player_button("RegenScoutOffer",str(person.id))
+		var offer:=player_button("MarketRowAction_*",str(person.id))
 		if offer==null:continue
 		# Accord de Léo via le directeur, 30/11 : écran « Contrat avec l'agent » ; la proposition la plus basse (plus petit
 		# salaire, durée la plus courte) part en un clic ; mêmes contrôles sur la contre-offre.

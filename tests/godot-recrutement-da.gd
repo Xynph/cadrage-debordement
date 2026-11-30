@@ -271,7 +271,16 @@ func colors() -> void:
 
 ## Les accès longs sont des sous-pages : retour, Échap, jamais de fenêtre.
 func subpages() -> void:
-	for acces in [["OpenRegenScouting", "releve"], ["OpenInterclubMarket", "interclub"], ["OpenPlayerSales", "affaires"]]:
+	# Accord de Léo via le directeur, 30/11 (D7) : la relève n'est plus une sous-page mais la source « Relève » du tableau ;
+	# mêmes contrôles (accès cliquable, aucune fenêtre, contenu dans la page, retour à la liste du marché).
+	var releve := await press("OpenRegenScouting")
+	check(releve, "Accès « OpenRegenScouting » cliquable")
+	check(page_kind().is_empty() and str(app.management_ui.market.get("source", "")) == "releve", "« OpenRegenScouting » ouvre la source Relève du tableau")
+	check(windows().is_empty(), "« OpenRegenScouting » : aucune fenêtre ouverte")
+	var source_active := node("OpenRegenScouting") as Button
+	check(source_active != null and source_active.accessibility_name.ends_with("· actif") and node("MarketScroll") != null and node("ReleveOrigine_0") != null, "« releve » : contenu dans la page")
+	check(await press("MarketSourcePlayers") and str(app.management_ui.market.get("source", "")).is_empty() and node("MarketScroll") != null, "Retour : la liste du recrutement revient")
+	for acces in [["OpenInterclubMarket", "interclub"], ["OpenPlayerSales", "affaires"]]:
 		var ouvert := await press(str(acces[0]))
 		check(ouvert, "Accès « %s » cliquable" % acces[0])
 		if not ouvert: continue
@@ -610,21 +619,22 @@ func listes() -> void:
 
 ## Dossier : sous-page (retour au catalogue, Échap), jamais une fenêtre.
 func dossier_page() -> void:
+	# Accord de Léo via le directeur, 30/11 (D7) : dans la relève (source du tableau), le nom d'une piste ouvre la fiche
+	# complète (règle du 25/11), plus le dossier ; mêmes contrôles : aucune fenêtre, retour au catalogue d'origine.
 	await press("OpenRegenScouting")
-	var ouverture: Array = app.find_children("*", "Button", true, false).filter(func(b: Node): return b.has_meta("entity_kind") and str(b.get_meta("entity_kind")) == "prospect" and not (b as Button).disabled)
-	if ouverture.is_empty():
-		await back_to_list()
-		return
+	var ouverture: Array = app.root_content.find_children("MarketEntity_*", "Button", true, false).filter(func(b: Node): return not (b as Button).disabled)
+	check(not ouverture.is_empty(), "Nom d'une piste du catalogue cliquable")
+	if ouverture.is_empty(): return
 	(ouverture[0] as Button).pressed.emit()
 	await settle(10)
-	check(page_kind() == "dossier", "Nom d'une piste du catalogue : sous-page Dossier")
+	check(node("ImmersivePlayerFull") != null, "Nom d'une piste du catalogue : sous-page Dossier")
 	check(windows().is_empty(), "Le dossier n'ouvre aucune fenêtre")
-	check(node("ProspectProfileTabs") != null and node("RecrutementRetour") != null, "Dossier : onglets et retour au catalogue")
-	var retour := node("RecrutementRetour") as Button
+	var retour := node("PlayerBackToSquad") as Button
+	check(retour != null, "Dossier : onglets et retour au catalogue")
 	if retour != null: retour.pressed.emit()
 	await settle(10)
-	check(page_kind() == "releve", "Retour du dossier : la relève")
-	await back_to_list()
+	check(app.route == "Recrutement" and str(app.management_ui.market.get("source", "")) == "releve" and node("ImmersivePlayerFull") == null, "Retour du dossier : la relève")
+	await press("MarketSourcePlayers")
 
 ## Observation payante en clic direct (règle du 23/11, accord de Léo via le directeur, 30/11) : l'enjeu (frais, délai)
 ## est sur la pastille AVANT le clic ; un clic envoie la mission, sans bloc « Confirmer / Annuler » ni fenêtre.

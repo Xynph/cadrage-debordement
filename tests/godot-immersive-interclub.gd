@@ -92,9 +92,11 @@ func run() -> void:
 		await settle()
 		check(app.find_child("CarnetMarket", true, false) != null and app.find_child("OpenRegenScouting", true, false) != null, "Retour sur la liste " + str(resolution))
 		await click(app.find_child("OpenRegenScouting", true, false) as Button)
-		var page_youth: Variant = app.management_ui.get("recrutement_page")
-		check(page_youth is Dictionary and page_youth.get("kind") == "releve" and app.find_child("RegenScoutSearch", true, false) != null, "Clic réel conserve la relève " + str(resolution))
-		var retour_youth := app.find_child("RecrutementRetour", true, false) as Button
+		# Accord de Léo via le directeur, 30/11 (D7) : la relève est la source « Relève » du tableau (plus de sous-page) ;
+		# même contrôle : le clic réel garde la relève et son contenu (recherche, filtres), le retour mène à la liste.
+		var source_youth := app.find_child("OpenRegenScouting", true, false) as Button
+		check(str(app.management_ui.market.get("source", "")) == "releve" and source_youth != null and source_youth.accessibility_name.ends_with("· actif") and app.find_child("MarketSearch", true, false) != null and app.find_child("ReleveOrigine_0", true, false) != null, "Clic réel conserve la relève " + str(resolution))
+		var retour_youth := app.find_child("MarketSourcePlayers", true, false) as Button
 		if retour_youth != null: retour_youth.pressed.emit()
 		await settle()
 	await command("export")

@@ -37,6 +37,17 @@ func _filters(positions: Array) -> void:
 			["MarketAvailability", "available", "Tous", "check", ["Disponibles", "Indisponibles"], ["Disponibles", "Bloqués"]],
 			["MarketObservation", "observation", "Toutes", "search", ["Observées", "Non observées"], ["Observées", "Non observées"]],
 		]
+		# Relève (D7, accord de Léo via le directeur, 30/11) : l'indemnité cède la place à l'origine, aux besoins du club et à
+		# la liste suivie (archives comprises) ; mêmes pastilles, un clic applique, un clic sur l'active la retire.
+		if _releve():
+			var r := Releve.donnees(app)
+			var suivis := "Suivis %d/%d" % [(r.get("shortlist", []) as Array).size(), int(r.get("shortlistLimit", 30))]
+			groupes.remove_at(1)
+			groupes.append_array([
+				["ReleveOrigine", "releve_origine", "Toutes", "school", Releve.ORIGINES, ["Centres", "Petits clubs"]],
+				["ReleveBesoins", "releve_besoins", "Tous", "target", ["Besoins"], ["Besoins"]],
+				["ReleveSuivis", "releve_suivis", "Tous", "star", ["Suivis"], [suivis]],
+			])
 		var actifs := 0
 		# « Poste » fusionné avec les pastilles de groupe : un poste précis (venu d'un besoin du club) est une pastille
 		# active ; un clic revient à tous les postes (les groupes de poste sont sur la rangée suivante).
@@ -59,7 +70,7 @@ func _filters(positions: Array) -> void:
 			# Icône de la famille de filtre devant ses valeurs (pas d'étiquette rédigée).
 			var famille := C.icon(str(groupe[3]), 20, Charte.IVOIRE_3)
 			famille.name = str(groupe[0])
-			famille.tooltip_text = {"MarketAge": "Âge", "MarketBudget": "Indemnité", "MarketAvailability": "Offres", "MarketObservation": "Observation"}[str(groupe[0])]
+			famille.tooltip_text = {"MarketAge": "Âge", "MarketBudget": "Indemnité", "MarketAvailability": "Offres", "MarketObservation": "Observation", "ReleveOrigine": "Origine", "ReleveBesoins": "Besoins du club", "ReleveSuivis": "Liste suivie"}.get(str(groupe[0]), "")
 			famille.mouse_filter = Control.MOUSE_FILTER_STOP
 			add_child(famille)
 			D.place(famille, Rect2(x, Y_FILTRES + 9, 20, 20))
@@ -80,7 +91,9 @@ func _filters(positions: Array) -> void:
 				x += b.size.x / C.density + 6.0
 			x += 18.0
 		var reset := _pastille(self, x, Y_FILTRES + 2, "Réinitialiser", "renew", "MarketReset", Charte.IVOIRE_2, func():
+			var source_gardee := str(state.get("source", ""))
 			app.management_ui.market = U.defaults()
+			app.management_ui.market.source = source_gardee
 			app.management_ui.market.immersive_tab = tab
 			app.management_ui.market.followed = tab == 2
 			app.management_ui.market.focus = "MarketReset"
@@ -106,6 +119,8 @@ func _filters(positions: Array) -> void:
 		var bouton := _pastille(self, droite, y_actions, str(lien[1]), str(lien[4]), str(lien[0]), lien[5], lien[2], false, true)
 		bouton.tooltip_text = str(lien[6])
 		droite -= bouton.size.x / C.density + 8.0
+	# Relève : le vivier (chiffres clés) et, pour une ancienne carrière, l'activation du renouvellement (clic direct).
+	if _releve(): droite = Releve.pastilles_vivier(self, droite, y_actions)
 
 func _filter_changed() -> void:
 	state.page = 0
@@ -133,7 +148,7 @@ func _pastilles_postes() -> void:
 	_dy = bas + Bandeau.ECART_LIGNES - TABLE_TOP
 	Bandeau.poser(self, Rect2(0, Y_BANDEAU, WIDTH, bas - Y_BANDEAU))
 	if tab == 3: return
-	var marche: Array = app.model.get("market", [])
+	var marche: Array = Releve.lignes(app, state) if _releve() else app.model.get("market", [])
 	# Pastilles propres au Recrutement (pastille commune `_pastille`, cible ≥ 24 px à 720p) ; celles de l'Effectif
 	# (Listes.pastilles_postes) ne changent pas. « Tous postes » n'est allumé que si aucun poste ni groupe n'est filtré.
 	var comptes := Listes.compter_groupes(marche)

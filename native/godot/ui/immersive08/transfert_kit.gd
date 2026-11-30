@@ -146,9 +146,19 @@ static func devis(app: Control, cle: String, commande: String, payload: Dictiona
 	if etat.devis.has(cle): return etat.devis[cle]
 	if not etat.demande.has(cle):
 		etat.demande[cle] = true
-		app.call_deferred("_command", commande, payload)
+		_demander.call_deferred(app, cle, commande, payload)
 	# En attendant la réponse (rafraîchie à chaque étape) : le dernier devis reste affiché, la page ne clignote pas.
 	return etat.dernier.get(cle, {})
+
+## Consultation envoyée hors de toute réponse en cours : un clic rapide (prime puis clause) pendant le devis précédent
+## ne doit pas ouvrir la fenêtre « Une décision est déjà en cours » ; la demande est oubliée et le rendu qui suit la
+## réponse en cours la renvoie.
+static func _demander(app: Control, cle: String, commande: String, payload: Dictionary) -> void:
+	if not is_instance_valid(app): return
+	if bool(app.get("waiting")):
+		cache(app).demande.erase(cle)
+		return
+	app._command(commande, payload)
 
 static func devis_offre(app: Control, player_id: String, seller_id: int) -> Dictionary:
 	return devis(app, "offre|" + player_id, "affaire_devis", {"playerId": player_id, "sellerId": seller_id},

@@ -227,6 +227,7 @@ func _tabs() -> void:
 		bouton.pressed.connect(func():
 			state.immersive_tab = i
 			state.navigation_id = ""
+			state.source = ""
 			state.followed = i == 2
 			state.page = 0
 			state.focus = "MarketSearch" if i == 1 else id
@@ -234,21 +235,31 @@ func _tabs() -> void:
 		add_child(bouton)
 		D.place(bouton, Rect2(x, 266 - h_onglet / 2.0, largeur, h_onglet))
 		x += largeur + 8
-	# Sources : le marché des joueurs (cette liste), les autres clubs et la relève sont des écrans à part.
+	# Sources : le marché des joueurs et la relève (décision D7, accord de Léo via le directeur, 30/11) sont deux sources
+	# de ce tableau ; les autres clubs restent un écran à part.
 	var droite := float(WIDTH) - 8.0
-	var sources :=[["Relève", "releve", "OpenRegenScouting", "Repérer la relève : agents libres majeurs, centres de formation et petits clubs"], ["Entre clubs", "interclub", "OpenInterclubMarket", ""], ["Marché joueurs %d" % app.model.get("market", []).size(), "", "MarketSourcePlayers", ""]]
+	var releve := _releve()
+	var sources :=[["Relève %d" % (Releve.donnees(app).get("candidates", []) as Array).size(), "@releve", "OpenRegenScouting", "Agents libres majeurs : centres de formation et petits clubs"], ["Entre clubs", "interclub", "OpenInterclubMarket", ""], ["Marché joueurs %d" % app.model.get("market", []).size(), "", "MarketSourcePlayers", ""]]
 	var calendrier: Dictionary = app.model.get("mutations", {}) if app.model.get("mutations") is Dictionary else {}
 	# Sources en pastilles (icône + mot court) : la source affichée (le marché) est active (aplat crème, coche).
 	var icones_source := {"OpenRegenScouting": "school", "OpenInterclubMarket": "shield", "MarketSourcePlayers": "globe"}
 	for source: Array in sources:
-		var actif: bool = str(source[1]).is_empty()
+		var actif: bool = (str(source[1]).is_empty() and not releve) or (str(source[1]) == "@releve" and releve)
 		var action: Callable
-		if actif:
+		if str(source[1]).is_empty() or str(source[1]) == "@releve":
+			var vers_releve := str(source[1]) == "@releve"
+			var id_source := str(source[2])
 			action = func():
+				state.source = "releve" if vers_releve else ""
+				if vers_releve:
+					state.position = "Tous"
+					state.position_libre = true
 				state.immersive_tab = 1
 				state.followed = false
 				state.navigation_id = ""
-				state.focus = "MarketSearch"
+				state.page = 0
+				state.scroll = 0
+				state.focus = id_source
 				app._render(false)
 		else:
 			var page: String = source[1]

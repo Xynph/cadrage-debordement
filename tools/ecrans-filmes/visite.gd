@@ -117,6 +117,7 @@ const EXTRAS := [
 	## Bandeau des filtres et restes des listes (21/11/2026) : courbe au survol, calendrier en tableau, « Entre clubs ».
 	{"id": "effectif-courbe", "libelle": "Effectif · mini-courbe au survol de la condition", "type": "effectif_onglet", "onglet": 0, "survol": "TotalTuileOuvrir_Condition"},
 	{"id": "classements-calendrier", "libelle": "Classements · onglet Calendrier (tableau)", "type": "classements_onglet", "onglet": "calendar"},
+	{"id": "recrutement-releve", "libelle": "Recrutement · source Relève du tableau (origine, besoins, suivis, vivier)", "type": "recrutement_sous", "page": "releve"},
 	{"id": "recrutement-entre-clubs", "libelle": "Recrutement · sous-page Marché entre clubs", "type": "recrutement_sous", "page": "interclub"},
 	{"id": "recrutement-entre-clubs-offre", "libelle": "Recrutement · Marché entre clubs, pré-contrat en clic direct", "type": "recrutement_sous", "page": "interclub", "offre": true},
 	{"id": "recherche-ciblee", "libelle": "Recrutement · recherche ciblée (poste, rôle, critères, joueurs observés)", "type": "recherche_ciblee"},
@@ -880,7 +881,10 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, str(ecran.page))
 			await stabiliser()
 			await stabiliser()
-			if app.find_child("RecrutementSubpage_" + str(ecran.page), true, false) == null: return {"statut": "echec", "note": "sous-page non ouverte"}
+			# Relève (D7, 30/11) : source du tableau, plus une sous-page.
+			if str(ecran.page) == "releve":
+				if str(app.management_ui.get("market", {}).get("source", "")) != "releve" or app.find_child("ReleveOrigine_0", true, false) == null: return {"statut": "echec", "note": "source Relève non ouverte"}
+			elif app.find_child("RecrutementSubpage_" + str(ecran.page), true, false) == null: return {"statut": "echec", "note": "sous-page non ouverte"}
 			if ecran.has("presser"):
 				var ouvre := app.find_child(str(ecran.presser), true, false) as Button
 				if ouvre == null: return {"statut": "echec", "note": "bouton %s absent" % ecran.presser}
@@ -1460,6 +1464,8 @@ func refermer(ecran: Dictionary) -> void:
 	if str(ecran.type) == "creation_options":
 		app.management_ui.erase("creation_step")
 		app.management_ui.erase("creation_selection")
+	if str(ecran.type) == "recrutement_sous" and str(ecran.get("page", "")) == "releve" and app.management_ui.get("market") is Dictionary:
+		app.management_ui.market.source = ""
 	if str(ecran.type) == "recrutement_sous" and ecran.has("presser"):
 		load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
 		app.management_ui.erase("agent_tons")
