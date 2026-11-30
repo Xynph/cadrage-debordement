@@ -70,22 +70,28 @@ func check_buttons(label: String) -> void:
 # ---- Données de la revue de presse (modèle synthétique : calculs vérifiés à la main, hors moteur) -----------------------------
 ## Quatre clubs, six semaines. RESULTATS_SYN : [identifiant, date, semaine, club domicile, club extérieur, points d, points e, essais d,
 ## essais e, essais [minute, côté, origine, joueur]]. LIGNES_SYN : classement final calculé à part (barème 4/2/0, bonus offensif à
-## quatre essais, bonus défensif à sept points ou moins) : [club, points, matchs, pour, contre, victoires, nuls, défaites].
+## quatre essais, bonus défensif à sept points ou moins) : [club, points, matchs, pour, contre, victoires, rang du moteur : points, puis victoires,
+## puis différence, puis points marqués]. Delta et Beta finissent à 13 points : le moteur met Beta (3 victoires) devant Delta, un tri par la
+## seule différence de points les inverserait. Dernier élément de chaque résultat : possession brute [domicile, extérieur] (ne fait pas 100).
 const NOMS_SYN := {1: "Alpha XV", 2: "Beta XV", 3: "Gamma XV", 4: "Delta XV"}
-const RESULTATS_SYN := [["t1:1", "2026-10-02", 0, 1, 2, 30, 10, 4, 1, [[9, 0, "j", 1], [12, 0, "j", 1], [15, 0, "j", 1], [49, 1, "j", 2], [71, 0, "j", 1]]], ["t1:2", "2026-10-02", 0, 3, 4, 20, 20, 2, 2, [[7, 0, "j", 1], [14, 0, "j", 1], [56, 1, "j", 2], [58, 1, "j", 2]]], ["t1:3", "2026-10-09", 1, 1, 3, 0, 11, 0, 1, [[57, 1, "j", 2]]], ["t1:4", "2026-10-09", 1, 2, 4, 0, 20, 0, 4, [[10, 1, "j", 2], [76, 1, "j", 2], [77, 1, "j", 2], [77, 1, "j", 2]]], ["t1:5", "2026-10-16", 2, 1, 4, 15, 0, 3, 0, [[20, 0, "j", 1], [40, 0, "j", 1], [74, 0, "j", 1]]], ["t1:6", "2026-10-16", 2, 2, 3, 21, 5, 3, 1, [[26, 1, "j", 2], [42, 0, "j", 1], [74, 0, "j", 1], [76, 0, "j", 1]]], ["t1:7", "2026-10-23", 3, 2, 1, 6, 26, 0, 4, [[15, 1, "j", 2], [27, 1, "j", 2], [50, 1, "j", 2], [73, 1, "j", 2]]], ["t1:8", "2026-10-23", 3, 4, 3, 31, 0, 5, 0, [[29, 0, "j", 1], [43, 0, "j", 1], [57, 0, "j", 1], [66, 0, "j", 1], [71, 0, "j", 1]]], ["t1:9", "2026-10-30", 4, 3, 1, 18, 23, 3, 4, [[13, 1, "j", 2], [26, 0, "j", 1], [34, 0, "j", 1], [34, 1, "j", 2], [41, 0, "j", 1], [41, 1, "j", 2], [76, 1, "j", 2]]], ["t1:10", "2026-10-30", 4, 4, 2, 23, 21, 4, 3, [[12, 0, "j", 1], [18, 0, "j", 1], [24, 1, "j", 2], [39, 0, "j", 1], [56, 1, "j", 2], [60, 0, "j", 1], [68, 1, "j", 2]]], ["t1:11", "2026-11-06", 5, 4, 1, 13, 8, 2, 1, [[8, 0, "j", 1], [12, 0, "j", 1], [74, 1, "j", 2]]], ["t1:12", "2026-11-06", 5, 3, 2, 23, 16, 4, 2, [[11, 1, "j", 2], [47, 0, "j", 1], [61, 1, "j", 2], [66, 0, "j", 1], [77, 0, "j", 1], [79, 0, "j", 1]]]]
-const LIGNES_SYN := [[4, 21, 6, 107, 64, 4, 1, 1], [1, 20, 6, 102, 58, 4, 0, 2], [3, 12, 6, 77, 111, 2, 1, 3], [2, 6, 6, 74, 127, 1, 0, 5]]
+const RESULTATS_SYN := [["t1:1", "2026-10-02", 0, 1, 2, 30, 10, 4, 1, [[3, 0, "j", 1], [13, 0, "j", 1], [25, 0, "j", 1], [34, 1, "j", 2], [67, 0, "j", 1]], [40, 36]], ["t1:2", "2026-10-02", 0, 3, 4, 20, 20, 2, 2, [[37, 1, "j", 2], [49, 0, "j", 1], [72, 1, "j", 2], [74, 0, "j", 1]], [38, 38]], ["t1:3", "2026-10-09", 1, 1, 3, 3, 23, 0, 4, [[34, 1, "j", 2], [47, 1, "j", 2], [52, 1, "j", 2], [53, 1, "j", 2]], [20, 30]], ["t1:4", "2026-10-09", 1, 2, 4, 15, 11, 3, 1, [[29, 0, "j", 1], [40, 1, "j", 2], [66, 0, "j", 1], [70, 0, "j", 1]], [44, 41]], ["t1:5", "2026-10-16", 2, 1, 4, 11, 21, 1, 3, [[3, 1, "j", 2], [24, 1, "j", 2], [44, 0, "j", 1], [73, 1, "j", 2]], [39, 39]], ["t1:6", "2026-10-16", 2, 2, 3, 23, 15, 4, 3, [[7, 1, "j", 2], [29, 0, "j", 1], [30, 0, "j", 1], [35, 1, "j", 2], [50, 0, "j", 1], [56, 0, "j", 1], [66, 1, "j", 2]], [28, 35]], ["t1:7", "2026-10-23", 3, 2, 1, 11, 28, 1, 5, [[13, 1, "j", 2], [33, 1, "j", 2], [40, 1, "j", 2], [41, 1, "j", 2], [60, 1, "j", 2], [67, 0, "j", 1]], [33, 33]], ["t1:8", "2026-10-23", 3, 4, 3, 5, 20, 1, 4, [[11, 0, "j", 1], [33, 1, "j", 2], [50, 1, "j", 2], [58, 1, "j", 2], [72, 1, "j", 2]], [47, 31]], ["t1:9", "2026-10-30", 4, 3, 1, 3, 23, 0, 4, [[24, 1, "j", 2], [65, 1, "j", 2], [71, 1, "j", 2], [75, 1, "j", 2]], [36, 40]], ["t1:10", "2026-10-30", 4, 4, 2, 25, 10, 5, 2, [[20, 1, "j", 2], [21, 0, "j", 1], [26, 1, "j", 2], [29, 0, "j", 1], [31, 0, "j", 1], [48, 0, "j", 1], [61, 0, "j", 1]], [50, 50]], ["t1:11", "2026-11-06", 5, 4, 1, 20, 28, 4, 5, [[3, 0, "j", 1], [10, 1, "j", 2], [38, 0, "j", 1], [38, 0, "j", 1], [40, 0, "j", 1], [41, 1, "j", 2], [41, 1, "j", 2], [72, 1, "j", 2], [74, 1, "j", 2]], [42, 43]], ["t1:12", "2026-11-06", 5, 3, 2, 6, 15, 0, 3, [[18, 1, "j", 2], [41, 1, "j", 2], [51, 1, "j", 2]], [41, 34]]]
+const LIGNES_SYN := [[1, 20, 6, 123, 88, 4, 1], [2, 13, 6, 84, 115, 3, 2], [4, 13, 6, 102, 104, 2, 3], [3, 12, 6, 87, 89, 2, 4]]
 
 func modele_synthetique(fausser_classement: bool = false) -> Dictionary:
 	var historique: Array = []
 	for r: Array in RESULTATS_SYN:
 		historique.append({"pair": [r[3], r[4]], "score": [r[5], r[6]], "tries": [r[7], r[8]], "essais": r[9], "fixtureId": r[0], "competitionId": "t1",
-			"leagueId": "t1", "season": 1, "week": r[2], "date": r[1], "phase": "league", "affluence": 2340})
+			"leagueId": "t1", "season": 1, "week": r[2], "date": r[1], "phase": "league", "affluence": 2340,
+			"stats": [stats_syn(r[10][0]), stats_syn(r[10][1])]})
 	var lignes: Array = []
 	for l: Array in LIGNES_SYN:
-		lignes.append({"id": l[0], "name": NOMS_SYN[l[0]], "points": l[1] + (3 if fausser_classement and l[0] == 1 else 0), "played": l[2], "pf": l[3], "pa": l[4], "won": l[5], "drawn": l[6], "lost": l[7], "form": []})
+		lignes.append({"id": l[0], "name": NOMS_SYN[l[0]], "points": l[1] + (3 if fausser_classement and l[0] == 1 else 0), "played": l[2], "pf": l[3], "pa": l[4], "won": l[5], "rank": l[6], "form": []})
 	return {"meta": {"leagueId": "t1", "calendarToday": "2026-11-07", "season": 1, "week": 6}, "club": {"id": 1, "name": "Alpha XV"},
 		"leagues": [{"id": "t1", "name": "Ligue d'essai", "rows": lignes}], "history": historique, "clubNext": {}, "catalogue": [],
 		"monde": {"presse": {"t1": [{"id": "p1", "name": "Ana Test", "outlet": "Radio Test", "style": "analyse"}, {"id": "p2", "name": "Bob Test", "outlet": "Journal Test", "style": "technique"}]}}}
+
+func stats_syn(possession: int) -> Dictionary:
+	return {"possession": possession, "territory": 50, "scrums": 3, "scrumsWon": 2, "lineouts": 5, "lineoutsWon": 4, "penalties": 7, "yellows": 0}
 
 func texte_article(a: Dictionary) -> String:
 	var morceaux: Array[String] = [str(a.titre), str(a.chapo), str(a.citation)]
@@ -111,7 +117,25 @@ func controles_donnees() -> void:
 	check(not t1.contains("avec 20 points") and not t1.contains("(20 points)") and not t1.contains("2e ") and not t1.contains("6 matchs"), "Article de la semaine 1 : rien du classement d'aujourd'hui (2e, 20 points, 6 matchs) : " + t1.substr(0, 400))
 	var dernier := article_de(archives, "t1:11")
 	var t11 := texte_article(dernier)
-	check(not dernier.is_empty() and t11.contains("2e") and t11.contains("20 points"), "Article de la semaine 6 : classement de la semaine 6 (Alpha 2e avec 20 points) : " + t11.substr(0, 400))
+	check(not dernier.is_empty() and t11.contains("1re") and t11.contains("20 points"), "Article de la semaine 6 : classement de la semaine 6 (Alpha 1re avec 20 points) : " + t11.substr(0, 400))
+	# Rang du MOTEUR (points, puis victoires, puis différence) : Beta et Delta à 13 points, Beta (3 victoires) 2e, Delta 3e ; un tri par la
+	# seule différence les inverserait. Le recalcul est comparé au rang du moteur, pas à son propre tri.
+	var ctx: Dictionary = D._contexte(modele_synthetique())
+	var tableau: Dictionary = D._classement_au(ctx, "2026-11-06")
+	check(bool(D._recalcul_fiable(ctx)) and int(tableau.get("2", {}).get("rang", 0)) == 2 and int(tableau.get("4", {}).get("rang", 0)) == 3, "Classement recalculé : Beta 2e, Delta 3e comme le moteur (%s)" % str(tableau))
+	check(int(D._ligne(ctx, "t1", 2).get("rang", 0)) == 2 and int(D._ligne(ctx, "t1", 4).get("rang", 0)) == 3, "Rang courant lu sur le moteur : Beta 2e, Delta 3e")
+	# Le recalcul s'aligne sur le moteur : si le moteur classait Delta devant Beta (tri par la différence), c'est ce tri-là qui serait retenu ;
+	# et un classement du moteur qu'aucun tri connu n'explique rend le recalcul non fiable (aucun rang d'article ancien).
+	var inverse := modele_synthetique()
+	for ligne: Dictionary in inverse.leagues[0].rows:
+		if int(ligne.id) == 2: ligne["rank"] = 3
+		elif int(ligne.id) == 4: ligne["rank"] = 2
+	var ctx_inverse: Dictionary = D._contexte(inverse)
+	check(bool(D._recalcul_fiable(ctx_inverse)) and ctx_inverse.criteres == ["points", "diff", "pf"] and int(D._classement_au(ctx_inverse, "2026-11-06").get("4", {}).get("rang", 0)) == 2, "Rang du moteur inversé : le tri retenu est celui du moteur (différence), Delta 2e")
+	var inexplique := modele_synthetique()
+	for ligne: Dictionary in inexplique.leagues[0].rows:
+		if int(ligne.id) == 3: ligne["rank"] = 1
+	check(not D._recalcul_fiable(D._contexte(inexplique)), "Un classement du moteur qu'aucun tri connu n'explique rend le recalcul non fiable")
 	# Recalcul non fiable (classement affiché qui ne correspond pas aux résultats) : aucun rang dans les articles anciens.
 	var douteux: Array = D.archives(modele_synthetique(true))
 	var td := texte_article(article_de(douteux, "t1:1"))
@@ -120,6 +144,14 @@ func controles_donnees() -> void:
 	for s: Dictionary in archives:
 		for a: Dictionary in s.articles:
 			check(not texte_article(a).contains("Prochain rendez-vous"), "Aucune prochaine affiche dans un article d'archive (%s)" % str(a.titre))
+	# Égalité parfaite (Gamma et Delta : 2 points, 0 victoire, même différence, mêmes points marqués après la 1re journée) : aucun rang net.
+	var egal := texte_article(article_de(archives, "t1:2"))
+	check(egal.contains("2 points") and not egal.contains(" place") and not egal.contains("position") and not egal.contains("2e") and not egal.contains("3e"), "Égalité parfaite : les points sans rang net : " + egal.substr(0, 300))
+	# Le rang ne s'accorde pas avec le club : « à la 1re place », jamais « est 1re ».
+	for s: Dictionary in archives:
+		for a: Dictionary in s.articles:
+			var tr := texte_article(a)
+			check(not (" est 1re" in tr) and not (" est 1er" in tr) and not (" est 2e" in tr) and not ("est 3e" in tr), "Rang accordé avec « place » (%s)" % str(a.titre))
 	# Un nul s'écrit comme un nul.
 	var nul := article_de(archives, "t1:2")
 	var titre_nul := str(nul.get("titre", ""))
@@ -144,6 +176,36 @@ func controles_donnees() -> void:
 				for m in re.search_all(str(p).replace(" ", " ")): lus.append(int(m.get_string()))
 				check(lus == attendu, "Essais par période conformes aux minutes du moteur : %s (lus %s, attendus %s)" % [str(a.titre), str(lus), str(attendu)])
 	check(avec_periode >= 6, "Des paragraphes d'essais par période sont écrits quand les minutes existent (%d)" % avec_periode)
+	# Possession : exactement le chiffre de l'écran des statistiques du même match (part du total a / (a + b), arrondi du domicile), jamais
+	# les nombres bruts du moteur ; « avantage » seulement sur un écart net, le club cité est le dominant.
+	var CR := load("res://ui/immersive08/compte_rendu_carte.gd")
+	var re_pct := RegEx.new()
+	re_pct.compile("[0-9]+ %")
+	var phrases_possession := 0
+	for s: Dictionary in archives:
+		for a: Dictionary in s.articles:
+			for p: Variant in a.corps:
+				var ph := str(p).replace(char(160), " ")
+				if not ph.to_lower().contains("possession"): continue
+				phrases_possession += 1
+				var res: Dictionary = a.resultat
+				var ecran := 0
+				var gauche := 0
+				for ligne: Array in CR._stats({"report": res, "essais": []}):
+					if str(ligne[0]) == "Possession": gauche = int(ligne[1])
+				var k := 0 if str(res.pair[0]) == str(a.clubs[0]) else 1
+				var part_a := gauche if k == 0 else 100 - gauche
+				var lus: Array[int] = []
+				for m in re_pct.search_all(ph): lus.append(int(m.get_string().replace(" %", "")))
+				lus.sort()
+				var attendus: Array[int] = [mini(part_a, 100 - part_a), maxi(part_a, 100 - part_a)]
+				check(lus == attendus, "Possession exacte (écran des statistiques) : %s (lus %s, écran %s)" % [str(a.titre), str(lus), str(attendus)])
+				var net := absi(2 * part_a - 100) >= 4
+				var cite_a := ph.contains(str(a.noms[0]))
+				var cite_b := ph.contains(str(a.noms[1]))
+				if net: check(cite_a != cite_b and cite_a == (part_a > 50), "Le club cité pour la possession est le dominant (%s)" % ph)
+				else: check(cite_a and cite_b and not ph.contains("avantage") and not ph.contains("penché") and not ph.contains("plus longtemps"), "Pas d'« avantage » sur une possession équilibrée (%s)" % ph)
+	check(phrases_possession >= 10, "Des phrases de possession sont écrites (%d)" % phrases_possession)
 	# Numérotation unique : la semaine d'un article est celle de sa colonne.
 	for s: Dictionary in archives:
 		for a: Dictionary in s.articles: check(int(a.semaine) == int(s.numero), "Même numéro de semaine dans la fenêtre et dans l'historique (%s : %s / %s)" % [str(a.titre), str(a.semaine), str(s.numero)])
@@ -177,7 +239,10 @@ func controles_donnees() -> void:
 func click(button: Button) -> void:
 	var nom := str(button.name)
 	button.pressed.emit()
-	await settle(8)
+	# Attente d'état, jamais de durée fixe : le moteur a fini de répondre (une fiche de club ouverte lance ses propres commandes dont la
+	# réponse reconstruit la page) avant de lire l'écran.
+	await wait_idle()
+	await settle(4)
 	check(windows(app).is_empty(), "Aucune fenêtre système après le clic sur " + nom)
 
 func petite_fenetre(nom: String) -> Control:
@@ -217,6 +282,7 @@ func run() -> void:
 	check(app.find_child("Nav_Presse", true, false) == null, "Aucune entrée Presse dans le menu de gauche")
 	app.management_ui.erase("revue")
 	app._navigate("Presse")
+	await wait_idle()
 	await settle(10)
 	check(app.route == "Classements", "L'ancienne route Presse ouvre Compétitions (%s)" % app.route)
 	check(page() != null and page().find_child("CompetitionRevue", true, false) != null, "L'onglet « Revue de presse » existe dans Compétitions")
@@ -237,6 +303,7 @@ func run() -> void:
 		await click(clubs[0])
 		check(app.route != "Classements", "Clic sur un club : on change d'écran (" + str(app.route) + ")")
 		app._navigate("Presse")
+		await wait_idle()
 		await settle(10)
 	# Rien ne dit à quoi touche un article : ni mot de tonalité, ni pastille d'effet, ni relation.
 	var interdits := ["Tendue", "Neutre", "Fraîche", "Relation", "Portraits", "Effet", "Direction +", "Médias +", "Pression +", "Supporters +"]
@@ -292,12 +359,14 @@ func run() -> void:
 	# Fenêtre réduite sans reconstruction de la page : les cibles (onglets, pastilles, liens de l'en-tête) restent d'au moins 24 px.
 	if page() != null: check_tailles("Journal 720p (fenêtre réduite)")
 	app._navigate("Presse")
+	await wait_idle()
 	await settle(10)
 	check(page() != null and page().find_child("RevuePapier", true, false) != null, "1280x720 : la feuille de journal est affichée")
 	if page() != null: check_tailles("Journal 720p")
 	root.size = Vector2i(1920, 1080)
 	await settle(10)
 	app._navigate("Presse")
+	await wait_idle()
 	await settle(10)
 	check_tailles("Journal 1080p (retour)")
 	app.management_ui.competition.tab = "league"

@@ -80,7 +80,7 @@ static func _contexte(model: Dictionary) -> Dictionary:
 		for k in 2: derniers[A._cle_id(r.pair[k])] = str(r.get("fixtureId", "?"))
 	return {"model": model, "lid": lid, "nous": A._cle_id(club.get("id", "-")),
 		"ligs": A.ligues(model), "clubs": A.index_clubs(model), "aujourdhui": A._aujourdhui(model), "compteurs": {},
-		"resultats": resultats, "derniers": derniers, "cache_classement": {}, "fiable": null, "regle": []}
+		"resultats": resultats, "derniers": derniers, "cache_classement": {}, "fiable": null, "regle": [], "criteres": []}
 
 static func _ligne(c: Dictionary, lid: String, id: Variant) -> Dictionary:
 	for l: Dictionary in c.ligs:
@@ -90,9 +90,18 @@ static func _ligne(c: Dictionary, lid: String, id: Variant) -> Dictionary:
 			rang += 1
 			if A._cle_id(x.get("id")) == A._cle_id(id):
 				var out := x.duplicate()
-				out["rang"] = rang
+				# Rang du moteur (le même que l'onglet Classements : il départage à égalité de points par les victoires, etc.) ;
+				# rang 0 quand un autre club est à égalité parfaite (points, victoires, différence, points marqués).
+				var rang_moteur := _entier(x.get("rank")) if x.get("rank") != null and _entier(x.get("rank")) > 0 else rang
+				out["rang"] = 0 if _egalite_parfaite(l.rows, x) else rang_moteur
 				return out
 	return {}
+
+static func _egalite_parfaite(rows: Array, x: Dictionary) -> bool:
+	for y: Dictionary in rows:
+		if A._cle_id(y.get("id")) == A._cle_id(x.get("id")): continue
+		if _entier(y.get("points")) == _entier(x.get("points")) and _entier(y.get("won")) == _entier(x.get("won")) and _entier(y.get("pf")) - _entier(y.get("pa")) == _entier(x.get("pf")) - _entier(x.get("pa")) and _entier(y.get("pf")) == _entier(x.get("pf")): return true
+	return false
 
 static func _nom(c: Dictionary, id: Variant) -> String:
 	return A._nom(c.clubs, id)
@@ -135,7 +144,7 @@ static func _extras(c: Dictionary) -> Array:
 	if not ligne.is_empty() and _entier(ligne.get("played")) > 0 and int(ligne.rang) > 1:
 		var cle2 := "rang:" + nous + ":" + str(ligne.rang) + ":" + str(_entier(ligne.get("points")))
 		var jn2 := _signature(c, lid, "presse", cle2)
-		out.append({"cle": cle2, "prio": 4, "theme": "presse", "titre": "%s, %s du classement" % [club_nom, _ordinal(int(ligne.rang))],
+		out.append({"cle": cle2, "prio": 4, "theme": "presse", "titre": "%s à %s du classement" % [club_nom, _place(int(ligne.rang))],
 			"ligue": lid, "resultat": {}, "clubs": [nous], "personne": {}, "journaliste": jn2, "pastilles": [], "cible": {"kind": "competition", "id": lid}})
 	var presse: Dictionary = c.model.get("clubLife", {}).get("press", {}) if c.model.get("clubLife") is Dictionary else {}
 	var nb := 0
@@ -462,56 +471,93 @@ static func _points_match(sf: int, sa: int, ef: int, ea: int, regle: Array) -> i
 	if bool(regle[1]) and sf < sa and sa - sf <= 7: p += 1
 	return p
 
-## Classement après les rencontres jouées jusqu'à `date` incluse (« » : toutes) selon le barème `regle` : id → {rang, points, played}.
-static func _tableau(c: Dictionary, date: String, regle: Array) -> Dictionary:
+## Critères de départage essayés, dans l'ordre (le moteur de la compétition du club : points, victoires, différence, points marqués).
+const CRITERES_TRI := [["points", "won", "diff", "pf"], ["points", "diff", "pf"], ["points", "won", "diff"], ["points", "diff"]]
+
+static func _valeur_critere(e: Dictionary, critere: String) -> int:
+	match critere:
+		"points": return int(e.points)
+		"won": return int(e.won)
+		"diff": return int(e.pf) - int(e.pa)
+		_: return int(e.pf)
+
+static func _avant(x: Dictionary, y: Dictionary, criteres: Array) -> bool:
+	for crit: Variant in criteres:
+		var vx := _valeur_critere(x, str(crit))
+		var vy := _valeur_critere(y, str(crit))
+		if vx != vy: return vx > vy
+	var ix := int(x.id) if str(x.id).is_valid_int() else 0
+	var iy := int(y.id) if str(y.id).is_valid_int() else 0
+	return ix < iy
+
+## Classement après les rencontres jouées jusqu'à `date` incluse (« » : toutes) selon le barème de bonus `regle` et les critères de
+## départage `criteres` : id → {rang (0 si égalité parfaite avec un autre club), rang_min, rang_max, points, played}.
+static func _tableau(c: Dictionary, date: String, regle: Array, criteres: Array) -> Dictionary:
 	var tab := {}
 	for r: Dictionary in c.resultats:
 		if date != "" and str(r.date) > date: break
 		var t: Array = r.get("tries", [0, 0]) if r.get("tries") is Array else [0, 0]
 		for k in 2:
 			var id := A._cle_id(r.pair[k])
-			var e: Dictionary = tab.get(id, {"id": id, "points": 0, "played": 0, "pf": 0, "pa": 0})
+			var e: Dictionary = tab.get(id, {"id": id, "points": 0, "played": 0, "won": 0, "pf": 0, "pa": 0})
 			var sf := _entier(r.score[k])
 			var sa := _entier(r.score[1 - k])
 			e.points += _points_match(sf, sa, _entier(t[k]), _entier(t[1 - k]), regle)
 			e.played += 1
+			if sf > sa: e.won += 1
 			e.pf += sf
 			e.pa += sa
 			tab[id] = e
 	var liste := tab.values()
-	liste.sort_custom(func(x, y): return int(x.points) > int(y.points) or (int(x.points) == int(y.points) and int(x.pf) - int(x.pa) > int(y.pf) - int(y.pa)) or (int(x.points) == int(y.points) and int(x.pf) - int(x.pa) == int(y.pf) - int(y.pa) and str(x.id) < str(y.id)))
+	liste.sort_custom(func(x, y): return _avant(x, y, criteres))
 	var out := {}
-	for i in liste.size(): out[liste[i].id] = {"rang": i + 1, "points": liste[i].points, "played": liste[i].played}
+	var i := 0
+	while i < liste.size():
+		# Groupe d'égalité parfaite : mêmes valeurs sur tous les critères.
+		var fin := i
+		while fin + 1 < liste.size() and _meme_rang(liste[i], liste[fin + 1], criteres): fin += 1
+		for k in range(i, fin + 1):
+			out[liste[k].id] = {"rang": (i + 1) if fin == i else 0, "rang_min": i + 1, "rang_max": fin + 1, "points": liste[k].points, "played": liste[k].played}
+		i = fin + 1
 	return out
+
+static func _meme_rang(x: Dictionary, y: Dictionary, criteres: Array) -> bool:
+	for crit: Variant in criteres:
+		if _valeur_critere(x, str(crit)) != _valeur_critere(y, str(crit)): return false
+	return true
 
 static func _classement_au(c: Dictionary, date: String) -> Dictionary:
 	if not _recalcul_fiable(c): return {}
 	var caches: Dictionary = c.cache_classement
-	if not caches.has(date): caches[date] = _tableau(c, date, c.regle)
+	if not caches.has(date): caches[date] = _tableau(c, date, c.regle, c.criteres)
 	return caches[date]
 
-## Le recalcul retrouve-t-il exactement le classement affiché aujourd'hui (rang, points, matchs de chaque club) avec l'un des
-## barèmes connus ? Sinon aucun rang d'un article ancien n'est écrit : mieux vaut se taire que se tromper.
+## Le recalcul retrouve-t-il exactement le classement affiché aujourd'hui (points, matchs et RANG DU MOTEUR de chaque club, un club à
+## égalité parfaite pouvant occuper n'importe quelle place de son groupe) avec l'un des barèmes de bonus et l'un des critères de
+## départage connus ? Sinon aucun rang d'un article ancien n'est écrit : mieux vaut se taire que se tromper.
 static func _recalcul_fiable(c: Dictionary) -> bool:
 	if c.fiable != null: return bool(c.fiable)
 	c["fiable"] = false
 	if (c.resultats as Array).is_empty(): return false
 	for regle: Array in REGLES_BONUS:
-		var tab := _tableau(c, "", regle)
-		var ok := true
-		for l: Dictionary in c.ligs:
-			if l.id != c.lid: continue
-			var rang := 0
-			for x: Dictionary in l.rows:
-				rang += 1
-				var e: Dictionary = tab.get(A._cle_id(x.get("id")), {})
-				var joues := _entier(e.get("played", 0))
-				if joues != _entier(x.get("played")) or _entier(e.get("points", 0)) != _entier(x.get("points")): ok = false
-				elif joues > 0 and int(e.get("rang", 0)) != rang: ok = false
-		if ok:
-			c["regle"] = regle
-			c["fiable"] = true
-			return true
+		for criteres: Array in CRITERES_TRI:
+			var tab := _tableau(c, "", regle, criteres)
+			var ok := true
+			for l: Dictionary in c.ligs:
+				if l.id != c.lid: continue
+				var index := 0
+				for x: Dictionary in l.rows:
+					index += 1
+					var e: Dictionary = tab.get(A._cle_id(x.get("id")), {})
+					var joues := _entier(e.get("played", 0))
+					var rang_moteur := _entier(x.get("rank")) if x.get("rank") != null and _entier(x.get("rank")) > 0 else index
+					if joues != _entier(x.get("played")) or _entier(e.get("points", 0)) != _entier(x.get("points")): ok = false
+					elif joues > 0 and (rang_moteur < int(e.rang_min) or rang_moteur > int(e.rang_max)): ok = false
+			if ok:
+				c["regle"] = regle
+				c["criteres"] = criteres
+				c["fiable"] = true
+				return true
 	return false
 
 ## Lettres V/N/D des cinq dernières rencontres du club jusqu'à `date` incluse.
@@ -571,7 +617,9 @@ const CHAPO_SIT := {
 	"nul": ["{A} et {B} se quittent sur un nul, {sf} partout.", "Rien pour personne : {A} et {B} font match nul ({sf}-{sa}).", "{A} et {B} se neutralisent {lieu} ({sf}-{sa}).", "Le partage des points entre {A} et {B}, {sf} partout.", "{A} accroche {B} {lieu} : {sf}-{sa}."],
 }
 
-const CHAPO_SUITE := ["Au classement, {A} est {rang_t} avec {pts}.", "Cela place {A} en {rang} position avec {pts}.", "{A} pointe à {place} du championnat ({pts}).", "{A} occupe {place} avec {pts} en {joues}."]
+const CHAPO_SUITE := ["Au classement, {A} est à {place} avec {pts}.", "Cela place {A} en {rang} position avec {pts}.", "{A} pointe à {place} du championnat ({pts}).", "{A} occupe {place} avec {pts} en {joues}."]
+## Sans rang net (égalité parfaite avec un autre club) : les points seulement.
+const CHAPO_SUITE_SANS_RANG := ["{A} compte {pts} en {joues}.", "{A} totalise {pts} après {joues}."]
 
 ## Citations : des réflexions de journaliste, jamais un fait du match.
 const CITATIONS := {
@@ -599,7 +647,6 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 		ligne_a = contexte.ligne
 	var rang_n := int(ligne_a.get("rang", 0))
 	v["rang"] = _ordinal(rang_n) if rang_n > 0 else ""
-	v["rang_t"] = ("1re" if rang_n == 1 else "%de" % rang_n) if rang_n > 0 else ""
 	v["place"] = _place(rang_n) if rang_n > 0 else ""
 	v["pts"] = _points(_entier(ligne_a.get("points"))) if not ligne_a.is_empty() else ""
 	v["joues"] = "%d match%s" % [_entier(ligne_a.get("played")), "" if _entier(ligne_a.get("played")) <= 1 else "s"] if not ligne_a.is_empty() else ""
@@ -629,7 +676,7 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 		var angle_ok: bool = theme in THEMES_ANGLE and sit.ends_with("_v")
 		titre = _suivant(c, "titre:" + (theme if angle_ok else sit), TITRES_ANGLE[theme] if angle_ok else TITRES_SIT[sit])
 		chapo = _suivant(c, "chapo:" + sit, CHAPO_SIT[sit])
-		if not ligne_a.is_empty(): chapo += " " + _suivant(c, "suite", CHAPO_SUITE)
+		if not ligne_a.is_empty(): chapo += " " + (_suivant(c, "suite", CHAPO_SUITE) if rang_n > 0 else _suivant(c, "suite-sans-rang", CHAPO_SUITE_SANS_RANG))
 		# Corps : le match, les essais par période, la possession, la conquête, la discipline, la forme et la suite.
 		var stat_f: Dictionary = r.stats[k] if r.get("stats") is Array and (r.stats as Array).size() == 2 and r.stats[k] is Dictionary else {}
 		var stat_a: Dictionary = r.stats[1 - k] if r.get("stats") is Array and (r.stats as Array).size() == 2 and r.stats[1 - k] is Dictionary else {}
@@ -654,14 +701,17 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 			if par_periode[0] + par_periode[1] + par_periode[2] + par_periode[3] == ess_f + ess_a:
 				corps.append(_remplir(_suivant(c, "p-periode", ["Première période : {A} %s, {B} %s. Seconde période : {A} %s, {B} %s.", "En première période, {A} %s et {B} %s ; en seconde, {A} %s et {B} %s."]) % _args_periode(par_periode, c), v))
 		if not stat_f.is_empty() and not stat_a.is_empty() and stat_f.has("possession"):
-			var poss := _entier(stat_f.get("possession"))
-			var texte_poss := ""
-			if poss == 50: texte_poss = "La possession a été partagée : 50 % partout."
-			else:
-				var maitre: String = "{A}" if poss > 50 else "{B}"
-				var haut := maxi(poss, 100 - poss)
-				texte_poss = _suivant(c, "p-poss", ["La possession a penché du côté de %s : %d %% contre %d %%.", "%s a gardé le ballon plus longtemps : %d %% de possession contre %d %%.", "Au rayon de la possession, %s a eu l'avantage (%d %% - %d %%)."]) % [maitre, haut, 100 - haut]
-			corps.append(_remplir(texte_poss, v))
+			var poss := _possession_part(r, k)
+			if poss >= 0:
+				# Écart net (au moins 4 points de part) : « avantage » ; en deçà (et à 50-50) : possession équilibrée.
+				var texte_poss := ""
+				if absi(2 * poss - 100) < POSSESSION_ECART_NET:
+					texte_poss = _suivant(c, "p-poss-eq", ["La possession a été équilibrée : {A} %d %%, {B} %d %%.", "Possession partagée entre {A} (%d %%) et {B} (%d %%)."]) % [poss, 100 - poss]
+				else:
+					var maitre: String = "{A}" if poss > 50 else "{B}"
+					var haut := maxi(poss, 100 - poss)
+					texte_poss = _suivant(c, "p-poss", ["La possession a penché du côté de %s : %d %% contre %d %%.", "%s a gardé le ballon plus longtemps : %d %% de possession contre %d %%.", "Au rayon de la possession, %s a eu l'avantage (%d %% - %d %%)."]) % [maitre, haut, 100 - haut]
+				corps.append(_remplir(texte_poss, v))
 			var conq_f := "%s et %s" % [_part(_entier(stat_f.get("scrumsWon")), _entier(stat_f.get("scrums")), "mêlée"), _part(_entier(stat_f.get("lineoutsWon")), _entier(stat_f.get("lineouts")), "touche")]
 			var conq_a := "%s et %s" % [_part(_entier(stat_a.get("scrumsWon")), _entier(stat_a.get("scrums")), "mêlée"), _part(_entier(stat_a.get("lineoutsWon")), _entier(stat_a.get("lineouts")), "touche")]
 			corps.append(_remplir(_suivant(c, "p-conq", ["En conquête, {A} a gagné %s ; {B}, %s.", "Devant, {A} a conservé %s, contre %s pour {B}."]) % [conq_f, conq_a], v))
@@ -701,7 +751,7 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 				chapo = _suivant(c, "chapo:stade", ["{A} reçoit {B} : au programme de la semaine.", "{A} – {B} : tous les regards se tournent vers cette rencontre.", "Rendez-vous est pris : {A} reçoit {B}.", "{B} se déplace pour défier {A}."])
 				var ligne_b := _ligne(c, str(a.ligue), id_b) if id_b != null else {}
 				var rangs := ""
-				if not ligne_a.is_empty() and not ligne_b.is_empty(): rangs = " {A} est %s au classement, {B} %s." % [_ordinal(int(ligne_a.rang)), _ordinal(int(ligne_b.rang))]
+				if int(ligne_a.get("rang", 0)) > 0 and int(ligne_b.get("rang", 0)) > 0: rangs = " {A} est à %s, {B} à %s." % [_place(int(ligne_a.rang)), _place(int(ligne_b.rang))]
 				corps.append(_remplir("Le coup d'envoi est prévu %s.%s" % [date_longue(date).to_lower(), rangs], v))
 				var forme := _forme(ligne_a)
 				if not forme.is_empty(): corps.append(_remplir("{A} compte %s sur ses derniers matchs." % forme, v))
@@ -710,8 +760,9 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 				citation = _suivant(c, "cit:stade", ["Une affiche à ne pas manquer.", "Ce genre de rencontre se prépare toute la semaine.", "Tout le monde attend ce rendez-vous."])
 			"presse":
 				var leader := rang_n == 1
-				titre = _suivant(c, "titre:" + ("leader" if leader else "rang"), ["{A} en tête avec {pts}", "{A} tient la corde ({pts})", "{A}, patron du championnat", "{A} en tête du classement", "{A} leader avec {pts}"] if leader else ["{A}, {rang} du classement", "{A} occupe {place}", "{A} : {pts} et {place}", "Classement : {A} {rang_t}", "{A} pointe à {place}"])
-				chapo = _suivant(c, "chapo:presse", ["{A} occupe {place} avec {pts} après {joues}.", "Au classement, {A} est {rang_t} : {pts} en {joues}.", "{A}, {rang_t} du championnat avec {pts}.", "{pts} en {joues} : {A} pointe à {place}."])
+				var pool_titre: Array = ["{A} en tête avec {pts}", "{A} tient la corde ({pts})", "{A}, patron du championnat", "{A} en tête du classement", "{A} leader avec {pts}"] if leader else (["{A} occupe {place}", "{A} : {pts} et {place}", "{A} pointe à {place}", "Classement : {A} à {place}", "{A} à {place} du classement"] if rang_n > 0 else ["{A} : {pts} en {joues}", "{A} compte {pts}", "{A} totalise {pts}"])
+				titre = _suivant(c, "titre:" + ("leader" if leader else ("rang" if rang_n > 0 else "sans-rang")), pool_titre)
+				chapo = _suivant(c, "chapo:presse" if rang_n > 0 else "chapo:presse-sans-rang", ["{A} occupe {place} avec {pts} après {joues}.", "Au classement, {A} est à {place} : {pts} en {joues}.", "{A}, à {place} du championnat avec {pts}.", "{pts} en {joues} : {A} pointe à {place}."] if rang_n > 0 else ["{A} compte {pts} après {joues}.", "{A} totalise {pts} en {joues}."])
 				if not ligne_a.is_empty():
 					corps.append(_remplir("%s, %s, %s : le bilan de la saison à ce stade, pour %d points marqués et %d encaissés." % [_pluriel(_entier(ligne_a.get("won")), "victoire", "victoires"), _pluriel(_entier(ligne_a.get("drawn")), "nul", "nuls"), _pluriel(_entier(ligne_a.get("lost")), "défaite", "défaites"), _entier(ligne_a.get("pf")), _entier(ligne_a.get("pa"))], v))
 					var f2 := _forme(ligne_a)
@@ -754,7 +805,7 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 				v["n"] = n2
 				titre = _suivant(c, "titre:serie", ["{A} dans le dur : {n} défaites de suite", "{A} doit réagir", "{A} cherche la sortie ({n} revers de suite)", "Série noire pour {A}", "{A} au pied du mur après {n} défaites"])
 				chapo = _suivant(c, "chapo:serie", ["{A} reste sur {n} défaites de suite.", "La série noire se poursuit pour {A} : {n} défaites consécutives.", "{A} doit réagir après {n} revers."])
-				if not ligne_a.is_empty(): corps.append(_remplir("{A} est {rang_t} du classement avec {pts} en {joues}.", v))
+				if not ligne_a.is_empty(): corps.append(_remplir("{A} est à {place} du classement avec {pts} en {joues}." if rang_n > 0 else "{A} compte {pts} en {joues}.", v))
 				citation = _suivant(c, "cit:serie", ["Les séries se brisent d'abord à l'entraînement.", "Un déclic est attendu.", "Le groupe devra se serrer les coudes."])
 			_:
 				titre = str(a.get("titre", ""))
@@ -763,6 +814,20 @@ static func rediger(a: Dictionary, c: Dictionary) -> Array:
 	var texte_corps: Array = []
 	for paragraphe: Variant in corps: texte_corps.append(_typo(str(paragraphe)))
 	return [_typo(_remplir(titre, v)), _typo(_remplir(chapo, v)), texte_corps, citation]
+
+## Écart de possession (en points de part du total, 2 × part − 100) à partir duquel on parle d'avantage : 4 points, soit une part de 52 % ou plus ;
+## en deçà, la différence est dans l'arrondi des chiffres affichés et on écrit « équilibrée ».
+const POSSESSION_ECART_NET := 4
+
+## Part de possession du côté `k` du match, CALCULÉE COMME L'ÉCRAN DES STATISTIQUES (compte_rendu_carte.gd : arrondi de 100 × a / (a + b)
+## pour le domicile, 100 moins cela pour l'extérieur) : le moteur stocke des nombres bruts qui ne font pas 100. -1 sans donnée.
+static func _possession_part(r: Dictionary, k: int) -> int:
+	var s: Variant = r.get("stats")
+	if not s is Array or (s as Array).size() != 2 or not s[0] is Dictionary or not s[1] is Dictionary: return -1
+	var total := float(A._n(s[0].get("possession")) + A._n(s[1].get("possession")))
+	if total <= 0.0: return -1
+	var domicile := roundi(100.0 * A._n(s[0].get("possession")) / total)
+	return domicile if k == 0 else 100 - domicile
 
 ## Arguments de la phrase « essais par période » dans l'ordre de ses deux gabarits (essais de {A} puis de {B}, période après période).
 static func _args_periode(p: Array, _c: Dictionary) -> Array:
