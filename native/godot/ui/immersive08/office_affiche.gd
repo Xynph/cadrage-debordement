@@ -93,13 +93,17 @@ static func _franche(c: Color) -> bool:
 ## Ravive une couleur de club : saturation et clarté relevées jusqu'à un contraste net avec le fond de page (≥ 3).
 static func _vive(c: Color) -> Color:
 	var sortie := c
-	if Charte._proche_de_l_or(sortie): sortie = sortie.darkened(.45)
 	if sortie.s >= .08: sortie.s = maxf(sortie.s, .42)
+	# Club jaune ou or : sa teinte gardée mais adoucie (saturation .3), jamais l'aplat doré réservé à Continuer.
+	if Charte._proche_de_l_or(sortie): sortie.s = .3
 	var garde := 0
 	while Charte.contraste(sortie, Charte.FOND) < 3.0 and sortie.v < .9 and garde < 30:
 		sortie.v = minf(.9, sortie.v + .03)
 		garde += 1
-	if Charte._proche_de_l_or(sortie): sortie = sortie.darkened(.3)
+	# Bleu profond ou violet encore trop sombre au maximum de clarté : la teinte s'éclaircit vers le blanc.
+	while Charte.contraste(sortie, Charte.FOND) < 3.0 and garde < 60:
+		sortie = sortie.lerp(Color.WHITE, .06)
+		garde += 1
 	return sortie
 
 static func _distance(a: Color, b: Color) -> float:

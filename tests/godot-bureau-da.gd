@@ -145,6 +145,59 @@ func bandeau_et_gabi() -> void:
 		check(fond != null and fond.bg_color.is_equal_approx(Charte.PANNEAU_2), "Bulle de Gabi en panneau-2")
 	if app.model.get("next") is Dictionary and not app.model.next.is_empty(): check(ancre("OfficeFaceAFace"), "Face-à-face chiffré des deux clubs présent")
 
+## Carte du prochain match (accord de Léo via le directeur, 30/11) : « Préparer le match » et « Dossier adverse » tiennent
+## entiers dans la carte, au-dessus de la bande des résultats, sans se chevaucher ; la carte est aux couleurs franches de
+## l'adversaire (jamais un gris, nettement distincte du fond de page) ; le classement ne perd aucun club sans le dire.
+func carte_et_classement(taille: Vector2i) -> void:
+	root.size = taille
+	await settle()
+	await bureau()
+	var nom := "%dx%d" % [taille.x, taille.y]
+	var carte := page().find_child("OfficeFixture", true, false) as Control if page() != null else null
+	var a_un_match: bool = app.model.get("next") is Dictionary and not app.model.next.is_empty()
+	check(carte != null and a_un_match, "%s : carte du prochain match affichée" % nom)
+	if carte == null or not a_un_match: return
+	var cadre := carte.get_global_rect().grow(1.0)
+	var bande := page().find_child("OfficeFaceAFace", true, false) as Control
+	var rects: Array[Rect2] = []
+	for id in ["OfficePreparationAction", "OfficeOpponentFileAction"]:
+		var bouton := page().find_child(id, true, false) as Button
+		check(bouton != null and bouton.is_visible_in_tree(), "%s : bouton %s présent" % [nom, id])
+		if bouton == null: continue
+		var r := bouton.get_global_rect()
+		check(cadre.encloses(r), "%s : %s entier dans la carte (%s dans %s)" % [nom, id, r, cadre])
+		if bande != null: check(r.end.y <= bande.get_global_rect().position.y + .5, "%s : %s au-dessus de la bande des résultats (%d > %d)" % [nom, id, r.end.y, bande.get_global_rect().position.y])
+		for autre in rects: check(not autre.intersects(r), "%s : %s ne chevauche pas l'autre bouton" % [nom, id])
+		rects.append(r)
+	var style := carte.get_theme_stylebox("panel") as StyleBoxFlat
+	if style != null:
+		var fond := style.bg_color
+		check(fond.s >= .2, "%s : carte aux couleurs de l'adversaire, pas un gris (saturation %.2f)" % [nom, fond.s])
+		check(Charte.contraste(fond, Charte.FOND) >= 3.0, "%s : carte nettement distincte du fond de page (contraste %.2f)" % [nom, Charte.contraste(fond, Charte.FOND)])
+	var classement := page().find_child("OfficeStandings", true, false) as Control
+	if classement != null:
+		var lignes := classement.find_children("OfficeStandingRow_*", "Button", true, false).size()
+		var masques := 0
+		for trou: Node in classement.find_children("OfficeStandingsGap_*", "Button", true, false): masques += int(trou.get_meta("masques", 0))
+		var total := 0
+		for league: Dictionary in app.model.get("leagues", []):
+			if league.get("id") == app.model.get("meta", {}).get("leagueId"): total = league.get("rows", []).size()
+		if total > 0: check(lignes + masques == total, "%s : chaque club du classement est affiché ou compté dans « … +N » (%d + %d / %d)" % [nom, lignes, masques, total])
+
+## Teintes de la carte pour des paires de clubs réelles du jeu (couleurs du monde) : adversaire aux couleurs proches des
+## nôtres (Meadowbridge contre Alder Fen), adversaire ardoise (Greycliff), bleu profond, gris neutre : jamais un gris,
+## contraste ≥ 3 avec le fond de page et encre lisible (≥ 3).
+func teintes_carte() -> void:
+	var Affiche: Script = load("res://ui/immersive08/office_affiche.gd")
+	var nous := {"club": {"color": "#844b46", "color2": "#d4b340"}}
+	for eux: Dictionary in [{"color": "#a46e44", "color2": "#1b1d20"}, {"color": "#496b69", "color2": "#1b1d20"}, {"color": "#1e3a8a", "color2": "#1b1d20"}, {"color": "#596368", "color2": "#596368"}, {"color": "#d4b340", "color2": "#1b1d20"}]:
+		var t: Dictionary = Affiche._teintes(nous, eux)
+		var fond: Color = t.fond
+		check(fond.s >= .2, "Carte contre %s : couleur franche, pas un gris (saturation %.2f)" % [eux.color, fond.s])
+		check(Charte.contraste(fond, Charte.FOND) >= 3.0, "Carte contre %s : nettement distincte du fond de page (%.2f)" % [eux.color, Charte.contraste(fond, Charte.FOND)])
+		check(Charte.contraste(t.encre, fond) >= 3.0, "Carte contre %s : texte lisible (%.2f)" % [eux.color, Charte.contraste(t.encre, fond)])
+		check(not Charte._proche_de_l_or(fond), "Carte contre %s : jamais dorée" % eux.color)
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate(); root.add_child(app)
@@ -162,6 +215,7 @@ func run() -> void:
 	await cliquables()
 	await pas_d_or()
 	await bandeau_et_gabi()
+	teintes_carte()
 	# Bureau étroit (< 1600 px) : plus aucune fenêtre, tout ce qui a l'air cliquable ouvre quelque chose, pas d'aplat doré.
 	root.size = Vector2i(1280, 720)
 	await settle()
@@ -173,6 +227,9 @@ func run() -> void:
 	check(interdits.is_empty(), "Le Bureau étroit n'ouvre plus de fenêtre planning : " + str(interdits))
 	# « Mon carnet → » est désormais dans le bloc Saison à toutes les tailles (30/11).
 	check(ancre("OpenCoachNotebook"), "Le lien « Mon carnet » existe aussi au Bureau étroit")
+	# Jour du premier match (carte complète) : boutons de la carte et classement, de 1920 à 1280.
+	check(await ContextualFlow.prepare_match_day(app, self, check), "Jour du premier match atteint")
+	for taille in [Vector2i(1920, 1080), Vector2i(1600, 900), Vector2i(1440, 900), Vector2i(1366, 768), Vector2i(1280, 720)]: await carte_et_classement(taille)
 	print("BUREAU DA : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop(); app.queue_free(); await settle()
 	quit(0 if failures.is_empty() else 1)
