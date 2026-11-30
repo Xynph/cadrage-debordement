@@ -26,7 +26,7 @@ func _filters(positions: Array) -> void:
 	# Barre des rapports (onglet Rapports) : les filtres de la liste n'y servent pas, une pastille vers les missions.
 	if tab == 3:
 		recherche.visible = false
-		_pastille(self, Bandeau.MARGE, Y_FILTRES + 2, "Missions", "calendar", "OpenRecruitmentMissions", Charte.IVOIRE_2, func(): _staff(1))
+		_pastille(self, Bandeau.MARGE, Y_FILTRES + 2, "Missions", "calendar", "OpenRecruitmentMissions", Charte.IVOIRE_2, func(): _recherche())
 	else:
 		# Filtres en pastilles (charte du 21/11, plus de listes déroulantes) : valeurs lisibles d'un coup d'œil, un clic
 		# applique, un clic sur la pastille active la retire ; pastille active = aplat crème avec coche.
@@ -37,6 +37,17 @@ func _filters(positions: Array) -> void:
 			["MarketAvailability", "available", "Tous", "check", ["Disponibles", "Indisponibles"], ["Disponibles", "Bloqués"]],
 			["MarketObservation", "observation", "Toutes", "search", ["Observées", "Non observées"], ["Observées", "Non observées"]],
 		]
+		# Relève (D7, accord de Léo via le directeur, 30/11) : l'indemnité cède la place à l'origine, aux besoins du club et à
+		# la liste suivie (archives comprises) ; mêmes pastilles, un clic applique, un clic sur l'active la retire.
+		if _releve():
+			var r := Releve.donnees(app)
+			var suivis := "Suivis %d/%d" % [(r.get("shortlist", []) as Array).size(), int(r.get("shortlistLimit", 30))]
+			groupes.remove_at(1)
+			groupes.append_array([
+				["ReleveOrigine", "releve_origine", "Toutes", "school", Releve.ORIGINES, ["Centres", "Petits clubs"]],
+				["ReleveBesoins", "releve_besoins", "Tous", "target", ["Besoins"], ["Besoins"]],
+				["ReleveSuivis", "releve_suivis", "Tous", "star", ["Suivis"], [suivis]],
+			])
 		var actifs := 0
 		# « Poste » fusionné avec les pastilles de groupe : un poste précis (venu d'un besoin du club) est une pastille
 		# active ; un clic revient à tous les postes (les groupes de poste sont sur la rangée suivante).
@@ -59,7 +70,7 @@ func _filters(positions: Array) -> void:
 			# Icône de la famille de filtre devant ses valeurs (pas d'étiquette rédigée).
 			var famille := C.icon(str(groupe[3]), 20, Charte.IVOIRE_3)
 			famille.name = str(groupe[0])
-			famille.tooltip_text = {"MarketAge": "Âge", "MarketBudget": "Indemnité", "MarketAvailability": "Offres", "MarketObservation": "Observation"}[str(groupe[0])]
+			famille.tooltip_text = {"MarketAge": "Âge", "MarketBudget": "Indemnité", "MarketAvailability": "Offres", "MarketObservation": "Observation", "ReleveOrigine": "Origine", "ReleveBesoins": "Besoins du club", "ReleveSuivis": "Liste suivie"}.get(str(groupe[0]), "")
 			famille.mouse_filter = Control.MOUSE_FILTER_STOP
 			add_child(famille)
 			D.place(famille, Rect2(x, Y_FILTRES + 9, 20, 20))
@@ -80,7 +91,9 @@ func _filters(positions: Array) -> void:
 				x += b.size.x / C.density + 6.0
 			x += 18.0
 		var reset := _pastille(self, x, Y_FILTRES + 2, "Réinitialiser", "renew", "MarketReset", Charte.IVOIRE_2, func():
+			var source_gardee := str(state.get("source", ""))
 			app.management_ui.market = U.defaults()
+			app.management_ui.market.source = source_gardee
 			app.management_ui.market.immersive_tab = tab
 			app.management_ui.market.followed = tab == 2
 			app.management_ui.market.focus = "MarketReset"
@@ -106,6 +119,8 @@ func _filters(positions: Array) -> void:
 		var bouton := _pastille(self, droite, y_actions, str(lien[1]), str(lien[4]), str(lien[0]), lien[5], lien[2], false, true)
 		bouton.tooltip_text = str(lien[6])
 		droite -= bouton.size.x / C.density + 8.0
+	# Relève : le vivier (chiffres clés) et, pour une ancienne carrière, l'activation du renouvellement (clic direct).
+	if _releve(): droite = Releve.pastilles_vivier(self, droite, y_actions)
 
 func _filter_changed() -> void:
 	state.page = 0
@@ -126,6 +141,19 @@ func _choisir_groupe(id: String) -> void:
 	state.focus = "PostePastille_" + (id if not id.is_empty() else "tous")
 	app._render(false)
 
+## Petite fenêtre (1280) : le champ « Rechercher… » ne touche ni la rangée des postes (agrandie à 24 px) ni le bord de sa
+## pilule : il remonte au-dessus de « Tous postes » et son texte s'écarte de l'arrondi. Sans effet à 1920/2560.
+func _degager_recherche(tous: Control) -> void:
+	if not C.dense(): return
+	var rech := get_node_or_null("MarketSearch") as LineEdit
+	if rech == null or not rech.visible: return
+	var bas_voulu := tous.position.y - float(C.px(4))
+	if rech.position.y + rech.size.y > bas_voulu: rech.position.y = bas_voulu - rech.size.y
+	for etat: String in ["normal", "focus"]:
+		var style := rech.get_theme_stylebox(etat).duplicate() as StyleBox
+		style.content_margin_left = maxf(style.get_margin(SIDE_LEFT), rech.size.y / 2.0)
+		rech.add_theme_stylebox_override(etat, style)
+
 func _pastilles_postes() -> void:
 	# Le bandeau des filtres finit au-dessus du tableau ; Rapports : filtres seuls, sans pastilles de poste.
 	var bas := Y_FILTRES + 38.0 + 10.0
@@ -133,7 +161,7 @@ func _pastilles_postes() -> void:
 	_dy = bas + Bandeau.ECART_LIGNES - TABLE_TOP
 	Bandeau.poser(self, Rect2(0, Y_BANDEAU, WIDTH, bas - Y_BANDEAU))
 	if tab == 3: return
-	var marche: Array = app.model.get("market", [])
+	var marche: Array = Releve.lignes(app, state) if _releve() else app.model.get("market", [])
 	# Pastilles propres au Recrutement (pastille commune `_pastille`, cible ≥ 24 px à 720p) ; celles de l'Effectif
 	# (Listes.pastilles_postes) ne changent pas. « Tous postes » n'est allumé que si aucun poste ni groupe n'est filtré.
 	var comptes := Listes.compter_groupes(marche)
@@ -147,4 +175,5 @@ func _pastilles_postes() -> void:
 		var est := id == groupe and (not id.is_empty() or poste_libre)
 		var b := _pastille(self, x, Y_FILTRES + 49.0, "%s %d" % [str(d[1]), int(d[2])], "", "PostePastille_" + (id if not id.is_empty() else "tous"), Charte.IVOIRE, func(): _choisir_groupe(id), est)
 		b.accessibility_name = "%s, %d%s" % [str(d[1]), int(d[2]), " · actif" if est else ""]
+		if id.is_empty(): _degager_recherche(b)
 		x += b.size.x / C.density + 8.0

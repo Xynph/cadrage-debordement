@@ -64,7 +64,8 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 	D.place(row, Rect2(0, index * h, WIDTH, h))
 	D.line(row, Vector2(0, h - 1), Vector2(WIDTH, h - 1), Color(Charte.FILET, .5))
 	var assessment: Dictionary = report.get("assessment", {})
-	var suivi: bool = player_id in app.management_ui.shortlist
+	var releve := _releve()
+	var suivi: bool = Releve.suivi(item) if releve else player_id in app.management_ui.shortlist
 	_portrait(row, Rect2(56, 2 + dy, 28, 28), player, player_id)
 	var drapeau := Identity.flag_texture(str(player.get("playerFacts", {}).get("flagCode", "")) if player.get("playerFacts") is Dictionary else "")
 	var x_nom := 128.0
@@ -107,7 +108,9 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		var indemnite: Variant = item.get("fee")
 		_cellule(row, "indemnite", _compact(int(indemnite)) if C.dense() and (indemnite is int or indemnite is float) else _money(indemnite), Charte.IVOIRE, true)
 		_cellule(row, "salaire", G.salary(item.get("salary")), Charte.IVOIRE_2)
-		_pastille_observation(row, _observation_text(item, report))
+		# Relève : un candidat bloqué dit pourquoi (effectif complet, trésorerie, match en cours…) à la place de l'observation.
+		var blocage := str(item.get("reason", "")) if releve else ""
+		_pastille_observation(row, ["warning", blocage, Charte.PERTE, blocage] if not blocage.is_empty() else _observation_text(item, report))
 	# Étoile : suivre / ne plus suivre (l'état est dit en mots dans l'infobulle et le nom accessible).
 	if tab != 3 and not player.is_empty():
 		var etoile := Button.new()
@@ -125,8 +128,14 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		etoile.accessibility_name = ("Retirer du suivi : " if suivi else "Suivre cette piste : ") + str(item.get("name", ""))
 		etoile.tooltip_text = ""
 		var context: Variant = app.model.get("clubLife", {}).get("managerCareer", {}).get("context")
-		etoile.disabled = app.waiting or not app._live().is_empty() or app.model.meta.get("phase", "") == "ended" or not context is Dictionary
-		etoile.pressed.connect(func(): app._command("manager_recruitment_watch", {"context": context.duplicate(true), "playerId": player_id}))
+		if releve:
+			# Relève : la commande de suivi de l'ancienne page (`regen_shortlist`), même liste suivie partagée.
+			etoile.disabled = Releve.suivi_bloque(app, item)
+			etoile.pressed.connect(func(): Releve.suivre(app, item))
+		else:
+			etoile.disabled = app.waiting or not app._live().is_empty() or app.model.meta.get("phase", "") == "ended" or not context is Dictionary
+			etoile.pressed.connect(func(): app._command("manager_recruitment_watch", {"context": context.duplicate(true), "playerId": player_id}))
+		etoile.set_meta("player_id", player_id)
 		row.add_child(etoile)
 		# 48 unités de large, portées à 24 px affichés au moins à 720p (C.reach), sans mordre sur le portrait (x 56).
 		D.place(etoile, Rect2(2, 0, maxf(48.0, C.reach(48.0)), h))
@@ -134,7 +143,7 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 	if tab != 3 and not player.is_empty():
 		var col := _col("action")
 		var en_cours: bool = item.get("scouting", {}).get("pending", false) if item.get("scouting") is Dictionary else false
-		var approcher: bool = _observed(item) and not en_cours
+		var approcher: bool = (_observed(item) or releve) and not en_cours
 		var libelle := "En cours" if en_cours else "Approcher" if approcher else "Observer"
 		var action := Button.new()
 		action.name = "MarketRowAction_" + player_id.replace(":", "_")
@@ -144,7 +153,9 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		C.style_bouton_lien(action, 17)
 		action.add_theme_color_override("font_color", Charte.IVOIRE if approcher else Charte.IVOIRE_2)
 		action.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		action.disabled = en_cours
+		# Relève : « Approcher » comme sur l'ancienne page, sans observation préalable, fermé si le candidat est bloqué.
+		action.disabled = en_cours or (releve and (app.waiting or not bool(item.get("available", false))))
+		action.set_meta("player_id", player_id)
 		action.accessibility_name = "%s : %s" % [libelle, item.get("name", "")]
 		action.pressed.connect(func():
 			if approcher: _approcher(item)

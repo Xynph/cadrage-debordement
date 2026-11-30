@@ -532,6 +532,15 @@
       ],
       "reponses": []
     },
+    "affaire_signature_libre": {
+      "categorie": "transferts", "declencheur": "affaire_signature_libre", "priorite": 18, "nature": "info", "ecran": "affaire",
+      "expediteur": "Le directeur sportif",
+      "formulations": [
+        {"sujet":"{joueur} a signé","corps":"Coach, c’est officiel : {joueur} a signé avec nous. Prime à la signature réglée : {montant}. Il est à ta disposition tout de suite.\n\nPense à vérifier ta feuille à 23."},
+        {"sujet":"Signature de {joueur}","corps":"Coach, {joueur} a signé. Sa prime de {montant} est réglée et il rejoint le groupe dès maintenant.\n\nRegarde ta feuille à 23 avant le prochain match."}
+      ],
+      "reponses": []
+    },
     "vente_executee": {
       "categorie": "transferts", "declencheur": "vente_executee", "priorite": 18, "nature": "info", "ecran": "Effectif",
       "expediteur": "Le directeur sportif",

@@ -108,7 +108,7 @@ static func _profile(app:Control,parent:VBoxContainer,p:Dictionary) -> void:
 		Sales.lisible(line)
 		Sales.lisible(sell)
 		if sale.get("offerId") is String or planned:
-			var offers:=G.button(Sales.caption(app.model).to_upper()+" →",func(): Sales.open(app))
+			var offers:=G.button(Sales.caption(app.model).to_upper()+" →",func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente"))
 			offers.name = "ProfileSaleOffers"
 			contracts.add_child(offers)
 			Sales.lisible(offers)

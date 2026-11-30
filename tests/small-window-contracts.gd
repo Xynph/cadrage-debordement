@@ -47,7 +47,16 @@ func contracts(host: Host) -> void:
 		root.content_scale_size=resolution
 		C.configure(resolution.y,resolution.x)
 		await settle()
-		for recruiting in [true,false]:
+		# Accord de Léo via le directeur, 30/11 : l'offre de recrutement n'est plus cette fenêtre mais l'écran « Contrat avec
+		# l'agent » (transfert_contrat.gd), qu'un hôte réduit ne sait pas construire (route, coque, moteur). Ses contrôles de
+		# géométrie sont repris sur le vrai jeu, mêmes seuils (page entière dans la fenêtre, à 1 px près) :
+		# - godot-transferts-ecrans « Libre : écran Contrat dans la fenêtre » aux cinq mêmes tailles (1280x720 à 2560x1440),
+		#   avec rôles, prime, clause, grille et retour dans la fenêtre ;
+		# - godot-gestion-carnet « Vraie offre bornée » à 1280x800, 1440x900 et 1920x1080 (+ pièces de l'offre) ;
+		# - godot-contract-negotiation « Surface de négociation conçue pour 1440p » (page dans la fenêtre, grille visible) ;
+		# - godot-recrutement-da « Négociation : pièce … affichée » et cibles ≥ 24 px de la page.
+		# La boucle prolongation (recruiting=false) reste inchangée.
+		for recruiting in [false]:
 			var quote := {"available":true,"salary":14200,"fee":125000,"minYears":1,"maxYears":3,"negotiation":{"status":"counter","attempts":1,"salary":14800,"years":3}}
 			var player := {"id":"geometry-contract","name":"Alexandre de Saint-Martin","salary":13500,"contractEnd":2,"renewal":quote}
 			if recruiting: player.merge(quote)
@@ -229,8 +238,11 @@ func open_contract_resize(host: Host) -> void:
 	root.size=Vector2i(2560,1440);root.content_scale_size=root.size
 	C.configure(1440,2560)
 	await settle()
-	var player := {"id":"geometry-resize-contract","name":"Alexandre de Saint-Martin","salary":14200,"available":true,"fee":125000,"minYears":1,"maxYears":3,"negotiation":{"status":"counter","attempts":1,"salary":14800,"years":3}}
-	Negotiation.open(host,player,true)
+	# Accord de Léo via le directeur, 30/11 : la fenêtre de contrat ne sert plus qu'à la prolongation (le recrutement passe par
+	# l'écran « Contrat avec l'agent ») ; même fenêtre, mêmes champs, même devis, mêmes contrôles de redimensionnement.
+	var quote := {"available":true,"salary":14200,"fee":125000,"minYears":1,"maxYears":3,"negotiation":{"status":"counter","attempts":1,"salary":14800,"years":3}}
+	var player := {"id":"geometry-resize-contract","name":"Alexandre de Saint-Martin","salary":13500,"contractEnd":2,"renewal":quote}
+	Negotiation.open(host,player,false)
 	await settle()
 	var dialog := host.find_child("ContractOffer",true,false) as ConfirmationDialog
 	var salary := dialog.find_child("OfferSalary",true,false) as SpinBox
@@ -276,5 +288,8 @@ func open_contract_resize(host: Host) -> void:
 			edit.grab_focus()
 			await type_salary(dialog,"19100")
 			expected_value=18900;expected_text="19100"
-	if dialog.size.x!=1540 or dialog.min_size.x!=1540: failures.append("open contract preferred width not restored")
+	# Largeur préférée de la fenêtre de prolongation (Nego.LARGEUR × densité + 70, 1 570 px en 2560×1440) au lieu des 1 540 px
+	# de l'ancienne offre de recrutement (accord de Léo via le directeur, 30/11) : même contrôle, retrouvée exactement.
+	var preferred := roundi(load("res://ui/negociation_agent.gd").LARGEUR * C.density) + 70
+	if dialog.size.x!=preferred or dialog.min_size.x!=preferred: failures.append("open contract preferred width not restored")
 	dialog.queue_free();await settle()

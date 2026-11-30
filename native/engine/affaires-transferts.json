@@ -5,6 +5,7 @@
   "gardeEchanges": 30,
   "etapes": {
     "achat": { "1": "Offre au club", "2": "Réponse du club", "3": "Contrat du joueur", "4": "Accord de principe" },
+    "libre": { "3": "Contrat du joueur", "4": "Accord de principe" },
     "vente": { "1": "Offre reçue", "2": "Offre reçue", "3": "Offre reçue", "4": "Vente conclue" }
   },
   "vendeur": {

@@ -24,6 +24,7 @@ const EnPlace = preload("res://ui/confirmation_en_place.gd")
 const Attributs = preload("res://ui/player_attributes.gd")
 const Listes = preload("res://ui/immersive08/listes_joueurs.gd")
 const Bandeau = preload("res://ui/bandeau_filtres.gd")
+const Releve = preload("res://ui/immersive08/recruitment_releve.gd")
 const ROW_HEIGHT := 32
 # Construction progressive de la liste : les premières lignes tout de suite, le reste sur les images suivantes.
 const FIRST_ROWS := 26
@@ -87,7 +88,14 @@ func _col(id: String) -> Dictionary:
 		if col.id == id: return col
 	return {}
 
+## Source « Relève » du tableau (recruitment_releve.gd).
+func _releve() -> bool:
+	return tab != 3 and Releve.active(state)
+
 func _approcher(player: Dictionary) -> void:
+	if _releve():
+		Releve.approcher(app, player)
+		return
 	load("res://ui/immersive08/transfert_kit.gd").approcher(app, str(player.get("id", "")))
 
 # --- Divers -----------------------------------------------------------------------------------------------------
@@ -95,9 +103,6 @@ func _approcher(player: Dictionary) -> void:
 ## Recherche ciblée du recruteur (petite fenêtre) : poste pré-choisi d'après un besoin.
 func _recherche(role: String = "") -> void:
 	load("res://ui/immersive08/recherche_ciblee.gd").ouvrir(app, self, role)
-
-func _staff(index: int, role: String = "") -> void:
-	Pages.ouvrir(app, "missions", {"tab": index, "role": role})
 
 func _fins_de_contrat() -> void:
 	var lecture: Dictionary = app.management_ui.roster

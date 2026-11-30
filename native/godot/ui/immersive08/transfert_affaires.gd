@@ -12,7 +12,7 @@ const T = preload("res://ui/immersive08/transfert_kit.gd")
 const LIGNE := 96.0
 const HAUT_LISTE := 186.0
 const MAX_LIGNES := 8
-const COULEUR_STATUT := {"a_traiter": Charte.OR, "en_attente": Charte.IVOIRE_2, "reserve": Pieces.ORANGE, "conclu": Pieces.VERT, "refuse": Pieces.ROUGE, "abandonne": Charte.IVOIRE_3}
+const COULEUR_STATUT := {"a_traiter": Pieces.BLEU, "en_attente": Charte.IVOIRE_2, "reserve": Pieces.ORANGE, "conclu": Pieces.VERT, "refuse": Pieces.ROUGE, "abandonne": Charte.IVOIRE_3}
 const FORME_STATUT := {"a_traiter": "clock", "en_attente": "hourglass", "reserve": "glyphe:~", "conclu": "check", "refuse": "glyphe:×", "abandonne": "glyphe:×"}
 
 ## Texte court de l'affaire : qui a la main et avec quel club (aucune explication).
@@ -82,7 +82,7 @@ static func _filtres(app: Control, cadre: Control, toutes: Array, sens: String, 
 			var actif: bool = (sens if groupe[0] == "sens" else statut) == cle
 			var compte := toutes.filter(func(a: Variant): return a is Dictionary and _garde(a, cle if groupe[0] == "sens" else sens, statut if groupe[0] == "sens" else cle)).size()
 			var mot := "%s %d" % [choix[1], compte]
-			var largeur := T.pastille(cadre, x, 96, mot, Charte.OR if actif else Charte.IVOIRE_2, "", "Transfert_affaires_filtre_%s_%s" % [groupe[0], cle], func():
+			var largeur := T.pastille(cadre, x, 96, mot, Pieces.BLEU if actif else Charte.IVOIRE_2, "", "Transfert_affaires_filtre_%s_%s" % [groupe[0], cle], func():
 				etat[groupe[0]] = cle
 				app._render(false))
 			x += largeur + 10
@@ -119,10 +119,12 @@ static func _ligne(app: Control, cadre: Control, a: Dictionary, rang: int) -> vo
 	var achat := not T.vente(a)
 	T.pastille(ligne, 616, 29, "Achat" if achat else "Vente", Pieces.VERT if achat else Pieces.ORANGE, "arrow", "Transfert_affaires_sens_%s" % id.validate_node_name())
 	_etapes(ligne, 820, a)
-	# Affaire : écusson du club et résumé.
+	# Affaire : écusson du club et résumé ; joueur libre (sans club) : pastille « Libre » à la place de l'écusson.
 	var club: Dictionary = a.get("club", {}) if a.get("club") is Dictionary else {}
-	T.ecusson(app, ligne, Rect2(1176, 28, 40, 40), a.get("clubId", club.get("id")), str(club.get("nom", "")))
-	T.texte(ligne, 1230, 56, resume(a), Charte.IVOIRE, 20, 500, HORIZONTAL_ALIGNMENT_LEFT, 600).name = "Transfert_affaires_resume_%s" % id.validate_node_name()
+	var x_resume := 1230.0
+	if T.libre(a): x_resume = 1176.0 + T.pastille(ligne, 1176, 29, "Libre", Pieces.TURQUOISE, "people", "Transfert_affaires_libre_%s" % id.validate_node_name()) + 14.0
+	else: T.ecusson(app, ligne, Rect2(1176, 28, 40, 40), a.get("clubId", club.get("id")), str(club.get("nom", "")))
+	T.texte(ligne, x_resume, 56, resume(a), Charte.IVOIRE, 20, 500, HORIZONTAL_ALIGNMENT_LEFT, 600).name = "Transfert_affaires_resume_%s" % id.validate_node_name()
 	# Échéance.
 	var echeance: Variant = a.get("reponseJour", a.get("echeanceJour"))
 	var texte := "—"
@@ -150,8 +152,9 @@ static func _ligne(app: Control, cadre: Control, a: Dictionary, rang: int) -> vo
 
 ## Étape en pastilles : un rond par étape (cochée, en cours pleine, suivante grise), puis « ÉTAPE 2 · RÉPONSE ».
 static func _etapes(ligne: Control, x: float, a: Dictionary) -> void:
-	var nombre := 3 if T.vente(a) else 4
-	var etape := clampi(int(a.get("etape", 1)), 1, nombre)
+	var noms: Array = T.ETAPES_VENTE if T.vente(a) else T.etapes_de(a)
+	var nombre := noms.size()
+	var etape := clampi(T.rang_frise(a, int(a.get("etape", 1))) if not T.vente(a) else int(a.get("etape", 1)), 1, nombre)
 	# Vente refusée : la page de l'offre est à l'étape 2 (« Offre refusée »).
 	if T.vente(a) and str(a.get("statut", "")) == "refuse": etape = maxi(etape, 2)
 	var conclu := str(a.get("statut", "")) == "conclu"
@@ -169,6 +172,5 @@ static func _etapes(ligne: Control, x: float, a: Dictionary) -> void:
 		elif courant:
 			var numero := D.text(rond, 12, 18, str(rang), 17, Charte.ENCRE, 800, 24, HORIZONTAL_ALIGNMENT_CENTER)
 			numero.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var noms: Array = T.ETAPES_VENTE if T.vente(a) else T.ETAPES_ACHAT
 	var libelle := "Étape %d · %s" % [etape, str(noms[etape - 1]).to_upper()]
 	T.texte(ligne, x, 74, libelle, Charte.IVOIRE_3, 17, 320, HORIZONTAL_ALIGNMENT_LEFT, 600)

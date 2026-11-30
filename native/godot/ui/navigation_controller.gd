@@ -793,7 +793,8 @@ func inspect_entity(target: Dictionary, owner_window: Window) -> bool:
 	if not is_instance_valid(owner_window) or owner_window.is_queued_for_deletion() or not owner_window.visible: return false
 	if app == null or not app.is_ancestor_of(owner_window): return false
 	var source := str(target.get("source", ""))
-	var expected := "RegenScouting" if source in ["regen-candidates", "regen-shortlist"] else "InterclubMarket" if source == "interclub" else ""
+	# Relève (D7, 30/11) : plus de fenêtre « RegenScouting » ; ses lignes ouvrent la fiche complète du joueur.
+	var expected := "InterclubMarket" if source == "interclub" else ""
 	if expected.is_empty() or str(owner_window.name) != expected: return false
 	var source_role := "regen" if source.begins_with("regen-") else "interclub"
 	if owner_window.get_meta("navigation_inspection_source", "") != source_role: return false

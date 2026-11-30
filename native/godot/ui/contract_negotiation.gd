@@ -69,6 +69,11 @@ static func _spin(parent: Node, id: String, title: String, minimum: float, maxim
 
 ## `answer` : réponse du conseil à une demande de rallonge, affichée en tête quand le devis est rouvert après elle.
 static func open(app: Control, player: Dictionary, recruiting: bool, answer: String = "") -> void:
+	# Recrutement (30/11/2026) : plus de fenêtre « Offre au joueur » ; les écrans de transfert (Contrat avec l'agent, Accord)
+	# prennent le relais. Cette fenêtre ne sert plus qu'à la prolongation.
+	if recruiting:
+		load("res://ui/immersive08/transfert_kit.gd").approcher(app, str(player.get("id", "")))
+		return
 	U.remember(app)
 	app._clear_dialogs()
 	var dialog := ConfirmationDialog.new()

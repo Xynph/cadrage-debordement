@@ -8,6 +8,7 @@ extends SceneTree
 ## - tout ce qui ressemble à un lien ou à un bouton de l'écran change d'écran ou agit : aucune petite fenêtre ouverte.
 ## Imprime une ligne RECRUTEMENT_DA {checks, failures}. Captures (rendu graphique) : CD_RECRUTEMENT_DA_CAPTURES=<dossier>.
 const Flow = preload("helpers/contextual_flow.gd")
+const T = preload("res://ui/immersive08/transfert_kit.gd")
 const Charte = preload("res://ui/charte.gd")
 const Listes = preload("res://ui/immersive08/listes_joueurs.gd")
 const G = preload("res://ui/game_skin.gd")
@@ -220,7 +221,8 @@ func tuiles_cliquables() -> void:
 	if salaire != null:
 		salaire.pressed.emit()
 		await settle(10)
-		check(node("RecrutementSubpage_negociation") != null or app.find_child("RecrutementSubpage_negociation", true, false) != null, "Tuile salaire → offre au joueur (sous-page)")
+		# Accord de Léo via le directeur, 30/11 : l'offre au joueur est la sous-page « Contrat avec l'agent ».
+		check(node("RecrutementSubpage_contrat_agent") != null or app.find_child("RecrutementSubpage_contrat_agent", true, false) != null, "Tuile salaire → offre au joueur (sous-page)")
 		app._navigate("Recrutement", false)
 		await settle(10)
 	var masse := node("RecruitmentCostPayrollLien") as Button
@@ -269,7 +271,16 @@ func colors() -> void:
 
 ## Les accès longs sont des sous-pages : retour, Échap, jamais de fenêtre.
 func subpages() -> void:
-	for acces in [["OpenRegenScouting", "releve"], ["OpenInterclubMarket", "interclub"], ["OpenPlayerSales", "affaires"], ["OpenScoutMission", "missions"]]:
+	# Accord de Léo via le directeur, 30/11 (D7) : la relève n'est plus une sous-page mais la source « Relève » du tableau ;
+	# mêmes contrôles (accès cliquable, aucune fenêtre, contenu dans la page, retour à la liste du marché).
+	var releve := await press("OpenRegenScouting")
+	check(releve, "Accès « OpenRegenScouting » cliquable")
+	check(page_kind().is_empty() and str(app.management_ui.market.get("source", "")) == "releve", "« OpenRegenScouting » ouvre la source Relève du tableau")
+	check(windows().is_empty(), "« OpenRegenScouting » : aucune fenêtre ouverte")
+	var source_active := node("OpenRegenScouting") as Button
+	check(source_active != null and source_active.accessibility_name.ends_with("· actif") and node("MarketScroll") != null and node("ReleveOrigine_0") != null, "« releve » : contenu dans la page")
+	check(await press("MarketSourcePlayers") and str(app.management_ui.market.get("source", "")).is_empty() and node("MarketScroll") != null, "Retour : la liste du recrutement revient")
+	for acces in [["OpenInterclubMarket", "interclub"], ["OpenPlayerSales", "affaires"]]:
 		var ouvert := await press(str(acces[0]))
 		check(ouvert, "Accès « %s » cliquable" % acces[0])
 		if not ouvert: continue
@@ -278,10 +289,19 @@ func subpages() -> void:
 		check(page_kind() in attendues, "« %s » ouvre la sous-page %s" % [acces[0], acces[1]])
 		check(windows().is_empty(), "« %s » : aucune fenêtre ouverte" % acces[0])
 		# Les écrans de transfert (affaires, offre reçue) sont construits dans la page même ; les autres adoptent une ancienne vue (RecrutementAdopte).
-		var contenu := node("RecrutementSubpage_" + page_kind()) if page_kind() in ["affaires", "offre_recue"] else node("RecrutementAdopte")
+		# Accord de Léo via le directeur, 30/11 : le marché entre clubs est construit dans la page (liste à lignes), plus adopté.
+		var contenu := node("RecrutementSubpage_" + page_kind()) if page_kind() in ["affaires", "offre_recue", "interclub"] else node("RecrutementAdopte")
 		check(node("RecrutementSubpageTitle") != null and contenu != null and contenu.get_child_count() > 0, "« %s » : contenu dans la page" % acces[1])
 		# Le lien de retour est aussi la cible d'Échap (raccourcis_clavier.gd).
 		await back_to_list()
+	# Accord de Léo via le directeur, 30/11 : l'accès « Mission » (OpenScoutMission) ne mène plus à la sous-page « missions »
+	# (supprimée) mais à la Recherche ciblée : petite fenêtre visuelle, ni sous-page ni fenêtre d'ancien style.
+	var mission := await press("OpenScoutMission")
+	check(mission, "Accès « OpenScoutMission » cliquable")
+	check(page_kind().is_empty() and app.find_child("RechercheCibleeFenetre", true, false) != null, "« OpenScoutMission » ouvre la Recherche ciblée (%s)" % page_kind())
+	check(windows().is_empty(), "« OpenScoutMission » : aucune fenêtre ouverte")
+	load("res://ui/immersive08/fenetre_visuelle.gd").fermer(app, "RechercheCibleeFenetre")
+	await settle(6)
 
 ## Recherche ciblée (idée FM27 n° 26, option B) : une page en petite fenêtre ; liste = joueurs déjà observés seulement ;
 ## chaque clic s'applique ; « Envoyer le recruteur · 5 000 € » débite et lance la recherche (pastille « en cours »).
@@ -351,62 +371,73 @@ func recherche_ciblee() -> void:
 	load("res://ui/immersive08/fenetre_visuelle.gd").fermer(app, "RechercheCibleeFenetre")
 	await settle(6)
 
-## Approcher : l'offre est un écran (valider en ivoire plein, annuler en lien), rien ne s'ouvre en fenêtre.
-## Négociation avec l'agent (idée 18, choix A de Léo du 23/11/2026) : rôle promis obligatoire avant le contrat ; la
-## signature part en un seul clic (règle du 23/11 : pas de confirmation en place).
+## Approcher (accord de Léo via le directeur, 30/11) : l'offre au joueur libre est l'écran « Contrat avec l'agent » des
+## affaires de transfert ; rien ne s'ouvre en fenêtre, ni Valider ni Annuler ; ← Retour ferme sans rien écrire.
 func offer_page() -> void:
 	var bouton := node("OfferRecruitment") as Button
 	check(bouton != null, "Action principale présente")
 	if bouton == null or bouton.disabled:
 		check(bouton != null and bouton.tooltip_text != "", "Approcher grisé : la raison est écrite")
 		return
+	var pid := str(bouton.get_meta("player_id", ""))
 	bouton.pressed.emit()
 	await settle(12)
-	check(page_kind() == "negociation", "Approcher ouvre l'écran « Offre au joueur »")
-	await offer_pieces()
-	check(windows().is_empty(), "L'offre n'ouvre aucune fenêtre")
-	check(node("RecrutementPageValider") != null and node("RecrutementPageAnnuler") != null, "Valider et annuler sont ceux de la page")
+	for essai in 20:
+		if node("Transfert_contrat_grille") != null: break
+		await wait_engine()
+	check(page_kind() == "contrat_agent", "Approcher ouvre l'écran « Contrat avec l'agent » (%s)" % page_kind())
+	await offer_pieces(pid)
+	check(windows().is_empty(), "L'offre n'ouvre aucune fenêtre %s" % str(windows().map(func(w): return "%s:%s" % [w.name, w.get_class()])))
+	check(node("RecrutementPageValider") == null and node("RecrutementPageAnnuler") == null and node("Transfert_contrat_retour") != null, "Ni Valider ni Annuler : ← Retour")
 	shot("recrutement-offre-1920x1080")
-	var annuler := node("RecrutementPageAnnuler") as Button
-	if annuler != null:
-		annuler.pressed.emit()
+	var retour := node("Transfert_contrat_retour") as Button
+	if retour != null:
+		retour.pressed.emit()
 		await settle(12)
-	check(page_kind().is_empty(), "Annuler ferme l'écran d'offre sans rien envoyer")
+	check(page_kind().is_empty(), "← Retour ferme l'écran d'offre sans rien envoyer")
+	check(T.affaire_du_joueur(app, pid).is_empty(), "Aucune affaire écrite sans proposition")
+	await conseil_clic(pid)
 
-## Trois colonnes : budgets à gauche, rôle promis puis lignes du contrat au centre, bulles de l'agent à droite ; chaque
-## chiffre ou carte ouvre une petite fenêtre visuelle, fermée tour à tour par ✕, Échap et un clic à côté.
-func offer_pieces() -> void:
+## Pièces de l'écran « Contrat avec l'agent » (accord de Léo via le directeur, 30/11 : mêmes contrôles que l'ancienne page
+## « Offre au joueur », seule la page change) : identité, masse, transferts, contrat, agent, rôles, demande (salaire, durée),
+## prime, réaction de l'agent ; chaque chiffre ou pièce ouvre une petite fenêtre visuelle, fermée tour à tour par ✕, Échap et
+## un clic à côté.
+func offer_pieces(pid: String) -> void:
 	var PetiteFenetre: Variant = load("res://ui/petite_fenetre.gd")
-	for id in ["NegoIdentite", "NegoMasse", "NegoTransferts", "NegoContrat", "NegoAgent", "NegoRoleCarte_titulaire", "NegoRoleCarte_appoint", "NegoLigneSalaire", "NegoLigneDuree", "NegoLignePrime", "NegoBulle_0"]:
+	for id in ["Transfert_commun_joueur", "Transfert_contrat_masse", "Transfert_commun_budget", "Transfert_contrat_grille", "Transfert_contrat_agent", "Transfert_contrat_role_titulaire", "Transfert_contrat_role_appoint", "Transfert_contrat_demande_salaire", "Transfert_contrat_demande_saisons", "Transfert_contrat_prime_0", "Transfert_contrat_reaction_satisfait"]:
 		check(node(id) != null, "Négociation : pièce %s affichée" % id)
 	check(node("ContractTransferBudget") == null or not node("ContractTransferBudget").is_visible_in_tree(), "Offre au joueur : plus de phrase « Disponible pour les transferts »")
-	# Rôle promis obligatoire : contrat fermé, signature grisée.
+	# Rôle promis obligatoire : contrat fermé (aucune case cliquable), donc rien à signer.
 	await create_timer(.3).timeout
-	var signer := node("RecrutementPageValider") as Button
-	check(not node("OfferSalary").is_visible_in_tree() and (node("NegoLigneSalaire") as Control).get_meta("etat", "") == "attente", "Sans rôle promis : contrat fermé")
-	check(signer != null and signer.disabled, "Sans rôle promis : signature grisée")
-	var commandes := int(app.bridge._next_id)
+	var cases := func() -> Array: return app.root_content.find_children("Transfert_contrat_case_*", "Button", true, false)
+	check(node("Transfert_contrat_grille") != null and cases.call().is_empty(), "Sans rôle promis : contrat fermé")
+	check(cases.call().is_empty() and node("RecrutementPageValider") == null, "Sans rôle promis : signature grisée (aucune case cliquable)")
 	var promis := ""
+	# Journal des commandes réellement envoyées au moteur (engine_bridge.sent_commands) à partir d'ici.
+	var envoyees_avant := int(app.bridge._next_id)
 	for role in ["rotation", "titulaire", "espoir", "appoint"]:
-		var carte := node("NegoRole_" + role) as Button
+		var carte := node("Transfert_contrat_role_%sLien" % role) as Button
 		if carte != null:
 			carte.pressed.emit()
 			promis = role
 			break
-	await settle(3)
+	for essai in 20:
+		await wait_engine()
+		if not cases.call().is_empty(): break
 	await create_timer(.3).timeout
-	check(not promis.is_empty() and node("NegoRoleChoisi") != null, "Un clic promet le rôle (%s)" % promis)
-	check(node("OfferSalary").is_visible_in_tree() and node("OfferYears").is_visible_in_tree(), "Rôle promis : champs salaire et durée visibles")
-	signer = node("RecrutementPageValider") as Button
-	check(signer != null and not signer.disabled and signer.text.to_lower().begins_with("signer"), "Rôle promis : « Signer si accord » en un clic (%s)" % (signer.text if signer != null else "—"))
-	var liens := ["OffreEtapeLien", "NegoLigneSalaireLien", "NegoLigneDureeLien", "NegoLignePrimeLien", "NegoMasseLien", "NegoTransfertsLien", "NegoAgentLien", "NegoCoutSaisonLien"]
+	check(not promis.is_empty() and node("Transfert_contrat_role_" + promis) != null and bool(node("Transfert_contrat_role_" + promis).get_meta("choisi", false)), "Un clic promet le rôle (%s)" % promis)
+	var durees := {}
+	for b: Node in cases.call(): durees[str(b.name).get_slice("_", 3)] = true
+	check(not durees.is_empty() and durees.size() == app.root_content.find_children("Transfert_contrat_duree_*", "", true, false).size(), "Rôle promis : champs salaire et durée visibles (une case cliquable par durée : %s)" % str(durees.keys()))
+	var premiere: Button = cases.call()[0] if not cases.call().is_empty() else null
+	check(premiere != null and not premiere.disabled and premiere.accessibility_name.contains("saison"), "Rôle promis : la proposition part en un clic (%s)" % (premiere.accessibility_name if premiere != null else "—"))
+	var liens := ["Transfert_contrat_etapeLien", "Transfert_contrat_demande_salaireLien", "Transfert_contrat_demande_saisonsLien", "Transfert_contrat_primeLien", "Transfert_contrat_masseLien", "Transfert_contrat_transfertsLien", "Transfert_contrat_agentLien"]
 	var manieres := ["croix", "echap", "a_cote"]
 	var vus := 0
 	for i in liens.size():
 		var lien := node(liens[i]) as Button
 		if lien == null:
-			# Offre guidée absente (devis sans crans) : pas de tuiles de coût.
-			check(liens[i] in ["NegoCoutSaisonLien"], "Négociation : %s cliquable" % liens[i])
+			check(false, "Négociation : %s cliquable" % liens[i])
 			continue
 		vus += 1
 		lien.pressed.emit()
@@ -431,44 +462,86 @@ func offer_pieces() -> void:
 		await settle(3)
 		check(node("OffrePetiteFenetre") == null and PetiteFenetre.ouverte(self) == null, "%s : petite fenêtre fermée (%s)" % [liens[i], maniere])
 	check(vus >= 7, "Négociation : au moins sept pièces cliquables (%d)" % vus)
-	check(int(app.bridge._next_id) == commandes, "Promettre un rôle et régler l'offre n'envoie aucune commande")
-	await offre_guidee()
+	# Le rôle se règle par des consultations du moteur (devis, rien d'écrit) : aucune affaire ni proposition envoyée.
+	# Accord de Léo via le directeur, 30/11 : seules les consultations « affaire_devis_contrat » (devis, rien d'écrit) sont
+	# permises ; le nombre de commandes d'écriture envoyées est exactement 0 (journal complet des envois depuis la promesse).
+	var nb_envoyees := int(app.bridge._next_id) - envoyees_avant
+	var journal: Array = app.bridge.sent_commands
+	var envoyees: Array = journal.slice(maxi(0, journal.size() - nb_envoyees)) if nb_envoyees > 0 else []
+	var ecritures := envoyees.filter(func(c: Variant): return str(c) != "affaire_devis_contrat")
+	check(T.affaire_du_joueur(app, pid).is_empty() and envoyees.size() == nb_envoyees and ecritures.size() == 0, "Promettre un rôle et régler l'offre n'envoie aucune commande (%d écriture(s) : %s)" % [ecritures.size(), str(ecritures)])
+	await offre_guidee(pid)
 
-## Offre guidée (idée 17) dans les lignes du contrat : crans de prime et niveaux de clause, conseil du recruteur entouré,
-## conseils posés sur le salaire et la durée ; un clic applique ; rien n'est envoyé avant la signature.
-func offre_guidee() -> void:
+## Offre guidée (idée 17) sur l'écran Contrat : crans de prime et niveaux de clause en pastilles, conseil du recruteur
+## entouré, coûts immédiat et total (petite fenêtre de la prime) ; un clic sur un cran ou une clause l'applique.
+func offre_guidee(pid: String) -> void:
 	var commandes := int(app.bridge._next_id)
-	for id in ["NegoLigneClause", "NegoPrimeCran_0", "NegoClause_sans", "NegoClause_basse", "NegoCoutImmediat", "NegoCoutTotal"]:
+	for id in ["Transfert_contrat_clause_sans", "Transfert_contrat_prime_0", "Transfert_contrat_clause_basse"]:
 		check(node(id) != null, "Offre guidée : %s affiché" % id)
+	var prime_lien := node("Transfert_contrat_primeLien") as Button
+	check(prime_lien != null, "Offre guidée : prime cliquable (coûts)")
+	if prime_lien != null:
+		prime_lien.pressed.emit()
+		await settle(3)
+		for i in [1, 2]: check(node("Transfert_contrat_primeFenetreTuile_%d" % i) != null, "Offre guidée : coût %s affiché" % ["immédiat", "total"][i - 1])
+		load("res://ui/petite_fenetre.gd").fermer_derniere(self)
+		await settle(3)
 	check(node("OffreGuideeCarte") == null and node("OffreRegle") == null, "Ancienne présentation de l'offre retirée")
 	var conseils := 0
-	for n: Node in app.find_children("Nego*", "Panel", true, false):
-		if n.get_meta("conseil", false): conseils += 1
+	for n: Node in app.root_content.find_children("Transfert_contrat_conseil_*", "Panel", true, false):
+		if n.get_meta("conseil", false) and not str(n.name).ends_with("salaire"): conseils += 1
 	check(conseils >= 1, "Offre guidée : conseil du recruteur entouré sur la prime ou la clause (%d)" % conseils)
-	var montant := node("NegoLignePrimeValeur") as Label
-	var avant := montant.text if montant != null else ""
-	var cran := node("NegoPrimeCran_1Lien") as Button
+	var avant: Variant = T.charge_libre(app, pid).get("prime", -1)
+	var cran := node("Transfert_contrat_prime_1Lien") as Button
 	if cran != null:
 		cran.pressed.emit()
-		await settle(3)
-		montant = node("NegoLignePrimeValeur") as Label
-		check(montant != null and montant.text != avant, "Prime : un clic sur un cran change la prime (%s → %s)" % [avant, montant.text if montant != null else "—"])
-	var basse := node("NegoClause_basseLien") as Button
+		await wait_engine()
+		var apres: Variant = T.charge_libre(app, pid).get("prime", -1)
+		check(str(apres) != str(avant) and node("Transfert_contrat_prime_1") != null and bool(node("Transfert_contrat_prime_1").get_meta("choisi", false)), "Prime : un clic sur un cran change la prime (%s → %s)" % [str(avant), str(apres)])
+	var basse := node("Transfert_contrat_clause_basseLien") as Button
 	check(basse != null, "Clause basse cliquable")
 	if basse != null:
 		basse.pressed.emit()
-		await settle(3)
-		var clause := node("NegoLigneClauseValeur") as Label
-		check(clause != null and clause.text != "Sans", "Clause : un clic choisit la clause basse (%s)" % (clause.text if clause != null else "—"))
-	var salaire := node("OfferSalary") as SpinBox
-	var conseil := node("NegoConseilSalaireLien") as Button
+		await wait_engine()
+		check(str(T.charge_libre(app, pid).get("clause", "sans")) != "sans" and node("Transfert_contrat_clause_basse") != null and bool(node("Transfert_contrat_clause_basse").get_meta("choisi", false)), "Clause : un clic choisit la clause basse (%s)" % str(T.charge_libre(app, pid).get("clause", "sans")))
+	for essai in 10:
+		if node("Transfert_contrat_conseil_salaire") != null: break
+		await wait_engine()
+	var conseil := node("Transfert_contrat_conseil_salaire")
 	check(conseil != null, "Conseil du recruteur posé sur le salaire")
-	if salaire != null and conseil != null:
-		var texte := str((node("NegoConseilSalaireTexte") as Label).text)
-		conseil.pressed.emit()
-		await settle(3)
-		check(texte.ends_with(G.salary_amount(Salary.input_weekly(salaire))), "Conseil de salaire : un clic l'applique (%s, %s)" % [texte, G.salary_amount(Salary.input_weekly(salaire))])
-	check(int(app.bridge._next_id) == commandes, "Offre guidée : aucun envoi avant la signature")
+	# Accord de Léo via le directeur, 30/11 : comme l'origine (compte des commandes envoyées), mais les consultations
+	# « affaire_devis_contrat » (devis, rien d'écrit) sont permises : exactement 0 écriture envoyée et aucune affaire créée.
+	var nb_envoyees := int(app.bridge._next_id) - commandes
+	var journal: Array = app.bridge.sent_commands
+	var envoyees: Array = journal.slice(maxi(0, journal.size() - nb_envoyees)) if nb_envoyees > 0 else []
+	var ecritures := envoyees.filter(func(c: Variant): return str(c) != "affaire_devis_contrat")
+	check(T.affaire_du_joueur(app, pid).is_empty() and envoyees.size() == nb_envoyees and ecritures.size() == 0, "Offre guidée : aucun envoi avant la signature (%d écriture(s) : %s)" % [ecritures.size(), str(ecritures)])
+
+## Conseil de salaire (offre guidée) : un clic sur la case conseillée envoie la proposition au salaire conseillé ; l'affaire
+## créée est abandonnée ensuite (le joueur reste libre pour la suite du test).
+func conseil_clic(pid: String) -> void:
+	T.approcher(app, pid)
+	for essai in 20:
+		await wait_engine()
+		if node("Transfert_contrat_conseil_salaire") != null: break
+	var conseil := node("Transfert_contrat_conseil_salaire")
+	check(conseil != null, "Conseil du recruteur posé sur le salaire (écran rouvert)")
+	if conseil != null:
+		var case_conseil := node(str(conseil.get_meta("case", ""))) as Button
+		check(case_conseil != null and not case_conseil.disabled, "Conseil de salaire : case conseillée cliquable (%s)" % str(conseil.get_meta("case", "")))
+		var salaire_conseil := int(conseil.get_meta("salaire", -1))
+		if case_conseil != null:
+			case_conseil.pressed.emit()
+			var envoyee := {}
+			for essai in 30:
+				await wait_engine()
+				envoyee = T.affaire_du_joueur(app, pid)
+				if not envoyee.is_empty() and int(envoyee.get("propositions", {}).get("n", 0)) >= 1: break
+			var echanges: Array = envoyee.get("echanges", []) if envoyee.get("echanges") is Array else []
+			var nous := echanges.filter(func(e): return e is Dictionary and str(e.get("de", "")) == "nous")
+			check(not nous.is_empty() and int(nous[0].get("montant", 0)) == salaire_conseil, "Conseil de salaire : un clic l'applique (%s, %s)" % [str(salaire_conseil), str(nous[0].get("montant", "—")) if not nous.is_empty() else "—"])
+			if not envoyee.is_empty(): T.envoyer(app, "affaire_abandonner", {"id": str(envoyee.get("id", ""))})
+			await wait_engine()
 
 ## Besoins du club : arrive filtré sur le poste du besoin n° 1 ; une carte sans piste propose une mission ; « ★ » trie.
 func needs_and_sort() -> void:
@@ -561,21 +634,33 @@ func listes() -> void:
 
 ## Dossier : sous-page (retour au catalogue, Échap), jamais une fenêtre.
 func dossier_page() -> void:
+	# Accord de Léo via le directeur, 30/11 (D7) : dans la relève (source du tableau), le nom d'une piste ouvre la fiche
+	# complète (règle du 25/11), plus le dossier ; mêmes contrôles : aucune fenêtre, retour au catalogue d'origine.
 	await press("OpenRegenScouting")
-	var ouverture: Array = app.find_children("*", "Button", true, false).filter(func(b: Node): return b.has_meta("entity_kind") and str(b.get_meta("entity_kind")) == "prospect" and not (b as Button).disabled)
-	if ouverture.is_empty():
-		await back_to_list()
-		return
+	var ouverture: Array = app.root_content.find_children("MarketEntity_*", "Button", true, false).filter(func(b: Node): return not (b as Button).disabled)
+	check(not ouverture.is_empty(), "Nom d'une piste du catalogue cliquable")
+	if ouverture.is_empty(): return
 	(ouverture[0] as Button).pressed.emit()
 	await settle(10)
-	check(page_kind() == "dossier", "Nom d'une piste du catalogue : sous-page Dossier")
+	check(node("ImmersivePlayerFull") != null, "Nom d'une piste du catalogue : sous-page Dossier")
 	check(windows().is_empty(), "Le dossier n'ouvre aucune fenêtre")
-	check(node("ProspectProfileTabs") != null and node("RecrutementRetour") != null, "Dossier : onglets et retour au catalogue")
+	# Accord de Léo via le directeur, 30/11 : le nom ouvre la fiche complète ; le dossier d'origine de la piste (sous-page,
+	# mêmes quatre onglets Profil / Observation / Contrat / Ton effectif que sur origin/main) reste à un clic depuis la fiche.
+	var vers_dossier := node("FicheDossierPiste") as Button
+	check(vers_dossier != null and vers_dossier.is_visible_in_tree() and not vers_dossier.disabled, "Fiche d'une piste : lien vers son dossier")
+	if vers_dossier != null: vers_dossier.pressed.emit()
+	await settle(10)
+	check(page_kind() == "dossier" and windows().is_empty(), "Dossier de la piste : sous-page Dossier, aucune fenêtre (%s)" % page_kind())
+	var onglets := node("ProspectProfileTabs") as TabContainer
+	var noms: Array = []
+	if onglets != null:
+		for i in onglets.get_tab_count(): noms.append(onglets.get_tab_title(i))
 	var retour := node("RecrutementRetour") as Button
+	check(onglets != null and noms == ["Profil", "Observation", "Contrat", "Ton effectif"] and retour != null, "Dossier : onglets et retour au catalogue (%s)" % str(noms))
 	if retour != null: retour.pressed.emit()
 	await settle(10)
-	check(page_kind() == "releve", "Retour du dossier : la relève")
-	await back_to_list()
+	check(app.route == "Recrutement" and str(app.management_ui.market.get("source", "")) == "releve" and node("ImmersivePlayerFull") == null, "Retour du dossier : la relève")
+	await press("MarketSourcePlayers")
 
 ## Observation payante en clic direct (règle du 23/11, accord de Léo via le directeur, 30/11) : l'enjeu (frais, délai)
 ## est sur la pastille AVANT le clic ; un clic envoie la mission, sans bloc « Confirmer / Annuler » ni fenêtre.

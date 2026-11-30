@@ -47,18 +47,43 @@ func current_target(id: String) -> Dictionary:
 	for player: Dictionary in app.model.market:
 		if str(player.id)==id:return player
 	return {}
-## Négociation avec l'agent (idée 18) : rôle promis obligatoire ; on promet le rôle attendu (sa demande reste celle du
-## devis), sinon le premier proposé.
+## Offre à une piste (accord de Léo via le directeur, 30/11) : écran « Contrat avec l'agent » ; rôle promis obligatoire ; on
+## promet le rôle attendu (drapeau), sinon le premier proposé.
+const Transfert = preload("res://ui/immersive08/transfert_kit.gd")
+const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
+func engine_idle() -> void:
+	var deadline := Time.get_ticks_msec()+45000
+	while (app.waiting or not app.queued_action.is_empty()) and Time.get_ticks_msec()<deadline: await process_frame
+	await settle()
+func ouvrir_contrat(id: String) -> void:
+	Transfert.approcher(app,id)
+	for essai in 20:
+		await engine_idle()
+		if app.root_content.find_child("Transfert_contrat_grille",true,false) != null: break
 func promise() -> void:
 	var cible: Button = null
 	for role in ["titulaire","rotation","espoir","appoint"]:
-		var carte := app.find_child("NegoRoleCarte_"+role,true,false)
-		var lien := app.find_child("NegoRole_"+role,true,false) as Button
+		var lien := app.root_content.find_child("Transfert_contrat_role_%sLien" % role,true,false) as Button
 		if lien == null: continue
 		if cible == null: cible = lien
-		if carte != null and carte.find_child("NegoRoleAttendu",true,false) != null: cible = lien;break
 	check(cible != null,"Rôle promis disponible")
-	if cible != null: cible.pressed.emit();await settle()
+	if cible != null:
+		cible.pressed.emit()
+		for essai in 20:
+			await engine_idle()
+			if app.root_content.find_child("Transfert_contrat_case_1_0",true,false) is Button: break
+func contrat_carte(duree: int, colonne: int) -> Control:
+	return app.root_content.find_child("Transfert_contrat_case_%d_%d_carte" % [duree, colonne],true,false) as Control
+## Montant entier, sans décimales (espaces de milliers permis).
+func is_valid_amount(texte: String) -> bool:
+	var chiffres := texte.replace(" ","").replace(" ","").replace(" ","").replace("€","").strip_edges()
+	return chiffres.is_valid_int()
+func attendre_affaire(id: String, n: int) -> void:
+	for essai in 30:
+		await engine_idle()
+		var a := Transfert.affaire_du_joueur(app,id)
+		if int(a.get("propositions",{}).get("n",0)) >= n or (not a.is_empty() and int(a.get("etape",0)) == 4): break
+
 func check_salary_input(input: SpinBox,unit: String) -> void:
 	var number := input.get_line_edit().text.trim_suffix(input.suffix).strip_edges().replace(" ","")
 	check(number.is_valid_int(),"Vrai formulaire sans décimales "+unit+" : "+input.get_line_edit().text)
@@ -70,7 +95,8 @@ func run() -> void:
 	while app.model.is_empty() and Time.get_ticks_msec()<deadline:await process_frame
 	check(not app.model.is_empty(),"Vraie application prête")
 	app.timer.stop()
-	app._command("new_career",{"mode":"common","club":0});await wait_response()
+	# Accord de Léo via le directeur, 30/11 : carrière Monde (l'offre à une piste passe par les affaires, réservées au Monde).
+	app._command("new_career",{"mode":"world-champ","club":102,"start":"veille"});await wait_response()
 	if not await Rooms.settle_club_meetings(app,self,check):await app._close(1);return
 	var person: Dictionary=app.model.squad[0]
 	app.selected_player=str(person.id);app._navigate("Effectif");await settle()
@@ -109,62 +135,106 @@ func run() -> void:
 		check(tuiles[1].contains(Salary.amount(b.salary)) and tuiles[0].to_lower().contains(unite) and tuiles[1].to_lower().contains(unite),"Salaires des deux pistes comparables dans la même unité sans précision perdue : "+unit+" ("+tuiles[1]+")")
 		app.selected_player=str(person.id);app._navigate("Effectif");await settle()
 		await capture("salaire-joueur-"+unit+"-1440")
+	# Accord de Léo via le directeur, 30/11 : l'offre à une piste est l'écran « Contrat avec l'agent » (cases de salaire, un clic
+	# = la proposition part). Mêmes contrôles sur ses cases : montants dans l'unité choisie, entiers en centaines, source
+	# hebdomadaire exacte, rien d'écrit avant le clic, proposition basse sans débit, montant hebdomadaire persisté, signature.
 	var target: Dictionary={}
 	for candidate: Dictionary in app.model.market:
-		if candidate.available and candidate.salary>1000 and candidate.salary<10000:target=candidate;break
+		if candidate.available and candidate.salary>2000 and candidate.salary<10000:target=candidate;break
 	check(not target.is_empty(),"Piste réelle pour vérifier commande")
 	if target.is_empty():await app._close(1);return
 	var id := str(target.id)
 	for unit in Salary.PERIODS:
 		await choose_unit(unit)
-		app.SquadViews.contract(app,target,true);await settle()
+		await ouvrir_contrat(id)
 		await promise()
-		var offer := app.find_child("ContractOffer",true,false) as ConfirmationDialog
-		var wage := offer.find_child("OfferSalary",true,false) as SpinBox
-		check_salary_input(wage,unit)
-		check(Salary.input_weekly(wage)==int(target.salary),"Formulaire inchangé conserve source exacte "+unit)
+		var carte := contrat_carte(1, 0)
+		var montant := app.root_content.find_child(str(carte.name).trim_suffix("_carte")+"_montant",true,false) as Label if carte != null else null
+		check(montant != null and is_valid_amount(montant.text),"Vrai formulaire sans décimales "+unit+" : "+(montant.text if montant != null else "—"))
+		check(montant != null and montant.text == Salary.amount(int(carte.get_meta("salaire",0))),"Vrai formulaire en centaines "+unit)
+		# Accord de Léo via le directeur, 30/11 : plus de champ prérempli ; la case de sa demande (colonne « DEMANDE », durée
+		# voulue) porte EXACTEMENT le salaire hebdomadaire du moteur (demande du devis, jamais sous finance.salaryFloor) et
+		# l'affiche dans l'unité choisie.
+		var devis: Dictionary = Transfert.devis_libre(app,"",id)
+		var demande_moteur: Dictionary = (devis.get("agent",{}) as Dictionary).get("demande",{}) if devis.get("agent") is Dictionary else {}
+		var source := maxi(int(demande_moteur.get("salaire",-1)), int(app.model.get("finance",{}).get("salaryFloor",1000)))
+		var case_source: Control = null
+		for c: Node in app.root_content.find_children("Transfert_contrat_case_%d_*_carte" % int(demande_moteur.get("saisons",0)),"",true,false):
+			if int(c.get_meta("salaire",-1)) == source: case_source = c
+		var montant_source := app.root_content.find_child(str(case_source.name).trim_suffix("_carte")+"_montant",true,false) as Label if case_source != null else null
+		check(not demande_moteur.is_empty() and case_source != null and montant_source != null and montant_source.text == Salary.amount(source),"Formulaire inchangé conserve source exacte "+unit+" (%d €/sem.)" % source)
 		await capture("offre-salaire-"+unit+"-1440")
-		offer.canceled.emit();await settle()
+		Pages.fermer(app);await settle()
 		check(FileAccess.get_sha256(profile)==before,"Annuler formulaire ne modifie pas carrière "+unit)
 	await choose_unit("monthly")
-	app.SquadViews.contract(app,target,true);await settle()
+	await ouvrir_contrat(id)
 	await promise()
-	var dialog := app.find_child("ContractOffer",true,false) as ConfirmationDialog
-	var input := dialog.find_child("OfferSalary",true,false) as SpinBox
-	check(Salary.input_weekly(input)==int(target.salary),"Montant moteur exact sans édition en mensuel")
-	check(input.suffix.contains("mois"),"Saisie dans unité choisie")
-	check_salary_input(input,"monthly commande réelle")
-	Salary.set_input_weekly(input,1000)
-	check_salary_input(input,"monthly contre-offre")
-	var years := dialog.find_child("OfferYears",true,false) as SpinBox;years.value=years.min_value
+	var basse := contrat_carte(1, 0)
+	# Accord de Léo via le directeur, 30/11 : plus de champ de saisie ; même exactitude que l'ancien contrôle
+	# (affiché = snappedf(hebdomadaire moteur × 52/12, 100)) sur le montant mensuel de la case, hebdomadaire moteur en méta.
+	var hebdo_moteur := int(basse.get_meta("salaire",0)) if basse != null else 0
+	var montant_case := app.root_content.find_child(str(basse.name).trim_suffix("_carte")+"_montant",true,false) as Label if basse != null else null
+	var affiche := montant_case.text.replace(" ","").replace(" ","").replace(" ","").replace("€","").strip_edges() if montant_case != null else ""
+	check(hebdo_moteur > 0 and affiche.is_valid_int() and int(affiche) == int(snappedf(float(hebdo_moteur)*52.0/12.0,100.0)),"Montant moteur exact sans édition en mensuel (%d €/sem. → %s)" % [hebdo_moteur, montant_case.text if montant_case != null else "—"])
+	var periode: Node = app.root_content.find_child("Transfert_contrat_grille",true,false)
+	check(periode != null and " | ".join(texts(periode)).contains("mois"),"Saisie dans unité choisie")
+	var montant_bas := app.root_content.find_child(str(basse.name).trim_suffix("_carte")+"_montant",true,false) as Label if basse != null else null
+	check(montant_bas != null and is_valid_amount(montant_bas.text),"Vrai formulaire sans décimales monthly commande réelle")
+	check(montant_bas != null and montant_bas.text == Salary.amount(int(basse.get_meta("salaire",0))),"Vrai formulaire en centaines monthly contre-offre")
 	var cash: Variant=app.model.finance.cash
 	var roster_count: int=app.model.squad.size()
 	check(FileAccess.get_sha256(profile)==before,"Modifier saisie mensuelle sans débit ni écriture")
-	dialog.confirmed.emit();await wait_response()
-	check(app.model.meta.negotiation.status=="counter" and app.model.finance.cash==cash,"Offre mensuelle basse devient vraie contre-offre sans débit")
+	var hebdo_bas := int(basse.get_meta("salaire",0)) if basse != null else 0
+	var bouton := app.root_content.find_child("Transfert_contrat_case_1_0",true,false) as Button
+	if bouton != null: bouton.pressed.emit()
+	await attendre_affaire(id, 1)
+	var a := Transfert.affaire_du_joueur(app,id)
+	# Accord de Léo via le directeur, 30/11 : l'ancien status == "counter" devient l'affaire ouverte à l'étape 3 (pas d'accord,
+	# étape 4) avec au moins une contre-demande de l'agent dans le fil des échanges.
+	var echanges: Array = a.get("echanges",[]) if a.get("echanges") is Array else []
+	var contre := echanges.any(func(e: Variant): return e is Dictionary and str(e.get("de","")) == "agent" and str(e.get("kind","")) == "contre")
+	check(str(a.get("statut","")) == "a_traiter" and int(a.get("etape",0)) == 3 and contre and app.model.finance.cash==cash,"Offre mensuelle basse devient vraie contre-offre sans débit")
 	app._command("export");await wait_response()
 	var exported: Dictionary=JSON.parse_string(app.model.meta.exportText)
 	var found := false
-	for talk: Dictionary in exported.state.economy.talks.values():
-		if talk.id==id and talk.kind=="recruit":found=int(talk.salary)==1000
-	check(found,"Commande persistée conserve1000euros HEBDO, pas4333euros")
+	for affaire: Variant in (exported.state.get("affairesTransferts",{}).get("affaires",{}) as Dictionary).values():
+		if affaire is Dictionary and str(affaire.get("playerId","")) == id:
+			for e: Variant in affaire.get("echanges",[]):
+				if e is Dictionary and str(e.get("de","")) == "nous": found = found or int(e.get("montant",0)) == hebdo_bas
+	check(found,"Commande persistée conserve %d euros HEBDO, pas le mensuel" % hebdo_bas)
 	await choose_unit("annual")
-	app.SquadViews.contract(app,current_target(id),true);await settle()
-	await promise()
-	dialog=app.find_child("ContractOffer",true,false)
-	input=dialog.find_child("OfferSalary",true,false)
-	Salary.set_input_weekly(input,100000)
-	check_salary_input(input,"annual commande réelle")
-	check(is_equal_approx(input.value,5200000),"100000hebdo affichés5200000annuels")
-	years=dialog.find_child("OfferYears",true,false);years.value=years.min_value
-	var fee: Variant=current_target(id).fee
-	dialog.confirmed.emit();await wait_response()
-	check(app.model.meta.negotiation.status=="signed","Signature autorisée depuis saisie annuelle")
+	await ouvrir_contrat(id)
+	var haute: Control = null
+	var colonne_haute := 0
+	for colonne in range(4,-1,-1):
+		haute = contrat_carte(1, colonne)
+		colonne_haute = colonne
+		if haute != null and app.root_content.find_child("Transfert_contrat_case_1_%d" % colonne,true,false) != null: break
+	var montant_haut := app.root_content.find_child(str(haute.name).trim_suffix("_carte")+"_montant",true,false) as Label if haute != null else null
+	check(montant_haut != null and is_valid_amount(montant_haut.text),"annual commande réelle : "+(montant_haut.text if montant_haut != null else "—"))
+	check(montant_haut != null and montant_haut.text == Salary.amount(int(haute.get_meta("salaire",0))),"%d hebdo affichés en annuels" % (int(haute.get_meta("salaire",0)) if haute != null else 0))
+	var hebdo_haut := int(haute.get_meta("salaire",0)) if haute != null else 0
+	for essai in 3:
+		var case_haute := app.root_content.find_child("Transfert_contrat_case_1_%d" % colonne_haute,true,false) as Button
+		if case_haute == null: break
+		var n := int(Transfert.affaire_du_joueur(app,id).get("propositions",{}).get("n",0))
+		case_haute.pressed.emit()
+		await attendre_affaire(id, n + 1)
+		if app.root_content.find_child("Transfert_accord_signer",true,false) != null: break
+	var fee: Variant=Transfert.affaire_du_joueur(app,id).get("accord",{}).get("indemnite",current_target(id).get("fee",0))
+	var signer := app.root_content.find_child("Transfert_accord_signer",true,false) as Button
+	if signer != null: signer.pressed.emit()
+	await wait_response()
+	var conclue := false
+	for affaire: Variant in Transfert.affaires(app):
+		if affaire is Dictionary and str(affaire.get("playerId","")) == id and str(affaire.get("statut","")) == "conclu": conclue = true
+	check(conclue,"Signature autorisée depuis saisie annuelle")
 	check(app.model.finance.cash==cash-fee,"Prime unique inchangée par unité")
 	var signed_salary: Variant=null
 	for player: Dictionary in app.model.squad:
 		if str(player.id)==id:signed_salary=player.salary
-	check(signed_salary==100000 and app.model.squad.size()==roster_count+1,"Moteur signe100000hebdo, pas5200000")
+	check(signed_salary==hebdo_haut and app.model.squad.size()==roster_count+1,"Moteur signe %d hebdo, pas l'annuel" % hebdo_haut)
+
 	var result := FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)
 	result.store_string(JSON.stringify({"checks":checks,"failures":failures,"display":DisplayServer.get_name(),"resolution":[2560,1440]},"  "));result.close()
 	print("SALAIRES GLOBAUX : %d contrôles ; %d échecs" % [checks,failures.size()])

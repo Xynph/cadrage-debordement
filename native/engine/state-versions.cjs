@@ -42,6 +42,8 @@ const UNTOUCHED = Object.freeze({
   // Ton donné à l'agent d'une piste (ton-agent.cjs) : section légère tonAgent seulement.
   agent_ton: NONE, agent_question: NONE,
   // Affaires de transfert (affaires-transferts.cjs) : S.affairesTransferts et S.tonAgent (sections légères) ; la signature relit tout.
+  // affaire_contrat d'un joueur libre crée l'affaire (section légère). affaire_signer (absent : tout est relu) couvre l'achat
+  // entre clubs (deux clubs, accords) et le joueur libre, signé par la logique de recruit (clubs, aiRoster, potentialEvolution).
   affaire_devis: NONE, affaire_devis_contrat: NONE, affaire_offre: NONE, affaire_accepter_demande: NONE, affaire_contrat: NONE, affaire_abandonner: NONE,
   // Décisions sur les joueurs du club : la section des clubs est relue.
   set_player_load: except('clubs'), appliquer_avis_kine: except('clubs'), set_development_focus: except('clubs'), training_plan: except('clubs'),

@@ -118,4 +118,14 @@ function jobBoard({ teams, rankings, managedNation = null, seed = 0, date, reput
  return rows.sort((a, b) => JOB_STATUSES.indexOf(a.status) - JOB_STATUSES.indexOf(b.status) || a.tier - b.tier);
 }
 
-module.exports = { worldRankings, seasonWindows, nationWindows, pressentis, jobBoard, baseStatus, seasonBounds, CHANCES, JOB_STATUSES, hash };
+// Article français de chaque sélection jouable : [article, pluriel]. Hong Kong n'en prend pas.
+const ARTICLES = { ENG:["L'",0], FRA:['La ',0], IRE:["L'",0], ITA:["L'",0], SCO:["L'",0], WAL:['Le ',0], NZL:['La ',0], AUS:["L'",0], CHI:['Le ',0],
+ HKG:['',0], RSA:["L'",0], GEO:['La ',0], ROU:['La ',0], ARG:["L'",0], FIJ:['Les ',1], ESP:["L'",0], CAN:['Le ',0], URU:["L'",0], POR:['Le ',0],
+ JPN:['Le ',0], USA:['Les ',1], SAM:['Les ',1], TGA:['Les ',1], ZIM:['Le ',0] };
+// « Le Japon te veut comme sélectionneur », « Les États-Unis te veulent… » : article et accord selon la nation.
+function offerTitle(nation, name) {
+ const [article, plural] = ARTICLES[nation] ?? ['', 0];
+ return `${article}${name} te ${plural ? 'veulent' : 'veut'} comme sélectionneur`;
+}
+
+module.exports = { offerTitle, ARTICLES, worldRankings, seasonWindows, nationWindows, pressentis, jobBoard, baseStatus, seasonBounds, CHANCES, JOB_STATUSES, hash };

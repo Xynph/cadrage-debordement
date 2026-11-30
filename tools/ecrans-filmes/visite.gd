@@ -78,6 +78,8 @@ const EXTRAS := [
 	{"id": "v2-recrutement-offre", "libelle": "Recrutement : écran Offre au joueur", "type": "recrutement_etape", "etape": "offre"},
 	{"id": "v2-recrutement-offre-fenetre", "libelle": "Recrutement : petite fenêtre du salaire sur l'offre", "type": "recrutement_etape", "etape": "offre_fenetre", "puis": ["NegoRole_rotation"]},
 	{"id": "negociation-promesses", "libelle": "Négociation avec l'agent : rôle promis à choisir", "type": "recrutement_etape", "etape": "offre"},
+	{"id": "libre-contrat", "libelle": "Joueur libre : contrat avec l'agent (rôle, prime, clause en pastilles)", "type": "recrutement_etape", "etape": "libre_contrat"},
+	{"id": "libre-accord", "libelle": "Joueur libre : accord à signer (prime, sans club ni rivaux)", "type": "recrutement_etape", "etape": "libre_accord"},
 	{"id": "negociation-contrat", "libelle": "Négociation avec l'agent : contrat après une contre-offre", "type": "recrutement_etape", "etape": "offre_contre"},
 	{"id": "negociation-disponibilite", "libelle": "Fiche joueur : petite fenêtre Disponibilité", "type": "joueur", "onglet": 3, "presser": "PlayerSaleToggle"},
 	{"id": "v2-recrutement-observation", "libelle": "Recrutement : confirmation en place de l'observation", "type": "recrutement_etape", "etape": "observation"},
@@ -123,8 +125,9 @@ const EXTRAS := [
 	## Bandeau des filtres et restes des listes (21/11/2026) : courbe au survol, calendrier en tableau, « Entre clubs ».
 	{"id": "effectif-courbe", "libelle": "Effectif · mini-courbe au survol de la condition", "type": "effectif_onglet", "onglet": 0, "survol": "TotalTuileOuvrir_Condition"},
 	{"id": "classements-calendrier", "libelle": "Classements · onglet Calendrier (tableau)", "type": "classements_onglet", "onglet": "calendar"},
+	{"id": "recrutement-releve", "libelle": "Recrutement · source Relève du tableau (origine, besoins, suivis, vivier)", "type": "recrutement_sous", "page": "releve"},
 	{"id": "recrutement-entre-clubs", "libelle": "Recrutement · sous-page Marché entre clubs", "type": "recrutement_sous", "page": "interclub"},
-	{"id": "recrutement-entre-clubs-offre", "libelle": "Recrutement · Marché entre clubs, offre guidée par le recruteur", "type": "recrutement_sous", "page": "interclub", "offre": true},
+	{"id": "recrutement-entre-clubs-offre", "libelle": "Recrutement · Marché entre clubs, pré-contrat en clic direct", "type": "recrutement_sous", "page": "interclub", "offre": true},
 	{"id": "recherche-ciblee", "libelle": "Recrutement · recherche ciblée (poste, rôle, critères, joueurs observés)", "type": "recherche_ciblee"},
 	{"id": "recrutement-comparer", "libelle": "Recrutement · pastille Comparer (page Comparateur : mon joueur contre la piste)", "type": "recrutement_comparer"},
 	{"id": "recrutement-rapport-recruteur", "libelle": "Recrutement · Rapport du recruteur", "type": "recrutement_sous", "page": "recruteur"},
@@ -839,8 +842,77 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			var etape := str(ecran.etape)
 			var cible := liste.find_child("ObserveRecruitment" if etape == "observation" else "OfferRecruitment", true, false) as Button
 			if cible == null or cible.disabled: return {"statut": "indisponible", "note": "action absente ou grisée pour la piste choisie"}
+			var pid := str(cible.get_meta("player_id", ""))
 			cible.pressed.emit()
 			await stabiliser()
+			if etape in ["libre_contrat", "libre_accord"]:
+				# Joueur libre (30/11) : « Approcher le joueur » ouvre le Contrat avec l'agent ; rôle promis (clic direct), puis
+				# pour l'accord, la case la plus haute jusqu'à l'accord de l'agent (3 propositions au plus).
+				# Piste dont la demande dépasse 2 000 €/sem. (sinon tous les paliers tombent au plancher : une seule colonne).
+				var Tk: Script = load("res://ui/immersive08/transfert_kit.gd")
+				var choisie := {}
+				# CD_FILM_LIBRE_BAS=1 : piste dont la demande est la plus basse (sous le plancher : la case DEMANDE montre le plancher).
+				var bas := OS.get_environment("CD_FILM_LIBRE_BAS") == "1"
+				# CD_FILM_LIBRE_DEMANDE=1 : piste à petite demande non multiple de 100 (290 € de préférence) ; l'accord se fait
+				# par un seul clic sur la case « DEMANDE » (durée voulue).
+				var par_demande := OS.get_environment("CD_FILM_LIBRE_DEMANDE") == "1"
+				if par_demande:
+					for m: Variant in app.model.get("market", []):
+						if m is Dictionary and bool(m.get("available", false)) and int(m.get("salary", 0)) % 100 != 0 and int(m.get("salary", 0)) < 1000 and Tk.affaire_du_joueur(app, str(m.id)).is_empty():
+							if choisie.is_empty() or absi(int(m.get("salary", 0)) - 290) < absi(int(choisie.get("salary", 0)) - 290): choisie = m
+				for m: Variant in ([] if par_demande else app.model.get("market", [])):
+					if m is Dictionary and bool(m.get("available", false)) and (bas or int(m.get("salary", 0)) >= 2000) and Tk.affaire_du_joueur(app, str(m.id)).is_empty():
+						if bas:
+							if choisie.is_empty() or int(m.get("salary", 0)) < int(choisie.get("salary", 0)): choisie = m
+						elif choisie.is_empty() or int(m.get("fee", 0)) < int(choisie.get("fee", 0)): choisie = m
+				if not choisie.is_empty():
+					pid = str(choisie.id)
+					Tk.approcher(app, pid)
+					await stabiliser()
+				for attente in 40:
+					if app.find_child("Transfert_contrat_role_rotationLien", true, false) != null: break
+					while app.waiting: await process_frame
+					await stabiliser()
+				for role in ["rotation", "titulaire", "espoir", "appoint"]:
+					var pastille := app.find_child("Transfert_contrat_role_%sLien" % role, true, false) as Button
+					if pastille != null:
+						pastille.pressed.emit()
+						break
+				for attente in 40:
+					if app.find_child("Transfert_contrat_case_1_0", true, false) != null: break
+					while app.waiting: await process_frame
+					await stabiliser()
+				if etape == "libre_accord" and par_demande:
+					var voulue: Dictionary = Tk.devis_libre(app, "", pid).get("agent", {}).get("demande", {})
+					var grille := app.find_child("Transfert_contrat_grille", true, false)
+					var montant := maxi(int(voulue.get("salaire", 0)), int(grille.get_meta("plancher", 0)) if grille != null else 0)
+					for carte: Node in app.find_children("Transfert_contrat_case_%d_*_carte" % int(voulue.get("saisons", 0)), "", true, false):
+						var bouton := carte.find_child(str(carte.name).trim_suffix("_carte"), true, false) as Button
+						if bouton == null: bouton = app.find_child(str(carte.name).trim_suffix("_carte"), true, false) as Button
+						if int(carte.get_meta("salaire", -1)) == montant and bouton != null:
+							print("FILM_DEMANDE ", pid, " demande ", montant, " envoi ", JSON.stringify(carte.get_meta("envoi", {})))
+							bouton.pressed.emit()
+							break
+					for attente in 40:
+						while app.waiting: await process_frame
+						await stabiliser()
+						if app.find_child("Transfert_accord_recap", true, false) != null: break
+					if app.find_child("Transfert_accord_recap", true, false) == null: return {"statut": "indisponible", "note": "pas d'accord au premier clic pour " + pid}
+				elif etape == "libre_accord":
+					for tour in 3:
+						var case_haute: Button = null
+						for duree in [3, 2, 1]:
+							case_haute = app.find_child("Transfert_contrat_case_%d_4" % duree, true, false) as Button
+							if case_haute != null: break
+						if case_haute == null: break
+						case_haute.pressed.emit()
+						for attente in 40:
+							while app.waiting: await process_frame
+							await stabiliser()
+							if app.find_child("Transfert_contrat_case_1_0", true, false) != null or app.find_child("Transfert_accord_recap", true, false) != null: break
+						if app.find_child("Transfert_accord_recap", true, false) != null: break
+					if app.find_child("Transfert_accord_recap", true, false) == null: return {"statut": "indisponible", "note": "pas d'accord de l'agent pour " + pid}
+				await stabiliser()
 			if etape == "offre_contre":
 				# Proposition basse envoyée au moteur (rôle promis d'abord, obligatoire), puis l'offre rouverte : l'agent a
 				# répondu par une contre-offre ; le rôle promis reste promis.
@@ -900,7 +972,10 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, str(ecran.page))
 			await stabiliser()
 			await stabiliser()
-			if app.find_child("RecrutementSubpage_" + str(ecran.page), true, false) == null: return {"statut": "echec", "note": "sous-page non ouverte"}
+			# Relève (D7, 30/11) : source du tableau, plus une sous-page.
+			if str(ecran.page) == "releve":
+				if str(app.management_ui.get("market", {}).get("source", "")) != "releve" or app.find_child("ReleveOrigine_0", true, false) == null: return {"statut": "echec", "note": "source Relève non ouverte"}
+			elif app.find_child("RecrutementSubpage_" + str(ecran.page), true, false) == null: return {"statut": "echec", "note": "sous-page non ouverte"}
 			if ecran.has("presser"):
 				var ouvre := app.find_child(str(ecran.presser), true, false) as Button
 				if ouvre == null: return {"statut": "echec", "note": "bouton %s absent" % ecran.presser}
@@ -912,19 +987,19 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 					suite.pressed.emit()
 					await stabiliser()
 			if ecran.get("offre", false):
-				# Offre guidée entre clubs : premier joueur proposable du catalogue.
-				var vue: Node = null
-				for fenetre: Node in app.find_children("InterclubMarket", "", true, false):
-					if fenetre.has_method("_offer"): vue = fenetre
-				var personne: Dictionary = {}
-				for candidat: Variant in app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", []):
-					if candidat is Dictionary and candidat.get("available", false) and int(candidat.get("clause", 0)) > 0 and int(candidat.get("fee", 0)) >= 100000:
-						personne = candidat
-						break
-				if vue == null or personne.is_empty(): return {"statut": "indisponible", "note": "aucun joueur proposable"}
-				vue._offer(personne)
+				# Marché entre clubs (page à lignes, 30/11/2026) : vue du pré-contrat en clic direct du premier joueur en fin de
+				# contrat (pré-contrat possible de préférence, sinon fermé avec sa raison).
+				var Marche: Variant = load("res://ui/immersive08/marche_entre_clubs.gd")
+				var choisi := ""
+				for candidat: Variant in Marche.candidats(app):
+					if candidat is Dictionary and candidat.get("preContract") is Dictionary:
+						if choisi.is_empty() or candidat.preContract.get("available", false): choisi = str(candidat.get("id", ""))
+						if candidat.preContract.get("available", false): break
+				if choisi.is_empty(): return {"statut": "indisponible", "note": "aucun joueur en fin de contrat"}
+				Marche.ouvrir_precontrat(app, choisi)
+				app._render(false)
 				await stabiliser()
-				if app.find_child("InterclubGuidee", true, false) == null: return {"statut": "echec", "note": "bande du recruteur absente"}
+				if app.find_child("PreContractRetour", true, false) == null: return {"statut": "echec", "note": "vue du pré-contrat absente"}
 		"classements_page":
 			# Sous-pages de Classements (décision de Léo du 19/11/2026 : plus de petite fenêtre) : une rencontre du calendrier du club, les archives.
 			app.management_ui.erase("competition_page")
@@ -1480,6 +1555,8 @@ func refermer(ecran: Dictionary) -> void:
 	if str(ecran.type) == "creation_options":
 		app.management_ui.erase("creation_step")
 		app.management_ui.erase("creation_selection")
+	if str(ecran.type) == "recrutement_sous" and str(ecran.get("page", "")) == "releve" and app.management_ui.get("market") is Dictionary:
+		app.management_ui.market.source = ""
 	if str(ecran.type) == "recrutement_sous" and ecran.has("presser"):
 		load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
 		app.management_ui.erase("agent_tons")

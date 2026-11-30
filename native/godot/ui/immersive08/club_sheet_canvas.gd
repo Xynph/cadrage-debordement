@@ -366,13 +366,10 @@ func _calendar() -> void:
 	dialog.popup_centered(Vector2i(C.px(1180), C.px(900)))
 
 func _recruit(name_filter: String) -> void:
-	var market: Variant = preload("res://ui/interclub_market_view.gd").open(app)
-	if not is_instance_valid(market): return
-	var term := name_filter if not name_filter.is_empty() else str(data.get("name", ""))
-	market.search_field.text = term
-	market.query = term
-	market.page = 0
-	market._redraw()
+	# Page « Marché entre clubs » filtrée sur ce club (ou sur un nom de joueur).
+	var args := {"nom": name_filter} if not name_filter.is_empty() else {"club_id": int(float(str(data.get("id", -1))))}
+	if not name_filter.is_empty() or int(args.get("club_id", -1)) < 0: args = {"nom": name_filter if not name_filter.is_empty() else str(data.get("name", ""))}
+	preload("res://ui/interclub_market_view.gd").open(app, args)
 
 func _compare() -> void:
 	var own: Dictionary = app.model.get("club", {})
@@ -638,11 +635,8 @@ func _player_link(parent: Control, rect: Rect2, p: Dictionary, font_size: int, c
 	return button
 
 func _open_dossier(p: Dictionary) -> void:
-	_recruit(str(p.get("name", "")))
-	var market := app.get_node_or_null("InterclubMarket") as Window
-	var adapter := preload("res://ui/prospect_profile.gd")
-	if market != null and adapter.target_available(app, "interclub", str(p.get("id", ""))):
-		adapter.open_target(app, "interclub", str(p.get("id", "")), market)
+	# Dossier du joueur (sous-page du Recrutement), sinon le marché entre clubs filtré sur son nom.
+	if not preload("res://ui/dossier_adverse.gd").ouvrir(app, str(p.get("id", "")), str(p.get("name", ""))): _recruit(str(p.get("name", "")))
 
 # ---- Effectif -----------------------------------------------------------------------------------
 

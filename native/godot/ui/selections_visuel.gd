@@ -494,7 +494,7 @@ static func _quitter(app: Control) -> void:
 
 static func _jobs(app: Control, international: Dictionary) -> Array:
 	var jobs: Array = international.get("jobs", []).duplicate()
-	var demande := str(app.management_ui.get("international_nation", ""))
+	var demande := str(app.management_ui.get("international_cible", ""))
 	for i in jobs.size():
 		if str(jobs[i].nation) == demande:
 			jobs.push_front(jobs.pop_at(i))
@@ -598,6 +598,11 @@ static func _fourchette(a: Variant, b: Variant, suffixe: String) -> String:
 	if int(a) == int(b): return "%d %s" % [int(a), suffixe]
 	return "%d–%d %s" % [int(a), int(b), suffixe]
 
+## Couleur de la jauge : mêmes seuils (±5) que les chances du moteur, pour que jauge et pastille ne se contredisent jamais.
+static func couleur_jauge(requise: float, mienne: float) -> Color:
+	if mienne < 0: return Charte.IVOIRE_2
+	return Charte.CONDITION if requise <= mienne - 5 else (Charte.INTENSIF if requise <= mienne + 5 else Charte.PERTE)
+
 ## Jauge de réputation : capsule à la hauteur demandée, trait crème à celle du manager (sans chiffre).
 static func _jauge(requise: float, mienne: float, tip: String) -> Control:
 	var j := Control.new()
@@ -610,8 +615,7 @@ static func _jauge(requise: float, mienne: float, tip: String) -> Control:
 		var w := j.size.x
 		var h := j.size.y
 		_boite(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PILULE, 0).draw(j.get_canvas_item(), Rect2(0, h * .5 - C.px(5), w, C.px(10)))
-		var couleur := Charte.IVOIRE_2
-		if mienne >= 0: couleur = Charte.CONDITION if requise <= mienne - 10 else (Charte.INTENSIF if requise <= mienne + 10 else Charte.PERTE)
+		var couleur := couleur_jauge(requise, mienne)
 		var cw := maxf(C.px(26), w * .14)
 		var x := clampf(requise / 100.0 * w - cw * .5, 0, w - cw)
 		_boite(couleur, Color.TRANSPARENT, Charte.RAYON_PILULE, 0).draw(j.get_canvas_item(), Rect2(x, h * .5 - C.px(6), cw, C.px(12)))
@@ -727,6 +731,29 @@ static func offres(app: Control, international: Dictionary, role: String) -> Con
 	_pied_offres(app, view, role)
 	return marquer(view)
 
+## Ligne de la nation du courrier : fond de survol permanent renforcé, défilée jusqu'à l'écran.
+static func _mettre_en_avant(app: Control, ligne: Control) -> void:
+	ligne.name = "OffreLigneCible"
+	var fond := Panel.new()
+	fond.name = "OffreLigneCibleFond"
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := _boite(SurvolLigne.BANDE, Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
+	# Fond seul, un cran plus clair que le survol : aucun trait qui puisse couper le rang, la pastille ou les dates.
+	style.bg_color = Color(SurvolLigne.BANDE, .27)
+	fond.add_theme_stylebox_override("panel", style)
+	ligne.add_child(fond)
+	ligne.move_child(fond, 0)
+	(func():
+		await app.get_tree().process_frame
+		await app.get_tree().process_frame
+		if not is_instance_valid(ligne): return
+		var a := ligne.get_parent()
+		while a != null:
+			if a is ScrollContainer:
+				(a as ScrollContainer).ensure_control_visible(ligne)
+				break
+			a = a.get_parent()).call()
+
 static func _ligne_offre(app: Control, l: Dictionary, ratios: Array, colonnes: Array, role: String, reputation: float, _today: String) -> Control:
 	var duo := _ligne(ratios)
 	var ligne: Control = duo[0]
@@ -735,6 +762,7 @@ static func _ligne_offre(app: Control, l: Dictionary, ratios: Array, colonnes: A
 	var comp: Dictionary = l.comp
 	var nation: String = l.nation
 	var statut: String = l.statut
+	if nation == str(app.management_ui.get("international_cible", "")): _mettre_en_avant(app, ligne)
 	var couleur_comp := _couleur_comp(str(comp.get("cle", "")), str(comp.get("nom", ""))) if not comp.is_empty() else Charte.IVOIRE_2
 	var i := 0
 	for col: Dictionary in colonnes:
@@ -952,6 +980,93 @@ static func _postes(app: Control, view: Control, state: Dictionary) -> void:
 	var compo := _pilule("Composition", Charte.MORAL, func(): app._navigate("Composition"), "InternationalAvailabilityLineup", "tactic", 21)
 	postes.add_child(compo)
 
+## Petite fenêtre « +N fenêtres » (frise de la vue d'ensemble et des Disponibilités) : une ligne par fenêtre = pastille de
+## la compétition, dates, drapeaux des nations concernées. lignes : [{libelle, couleur, from, through, nations[{id,name}], nom}].
+static func fenetre_lignes(app: Control, titre: String, prefixe: String, lignes: Array) -> Control:
+	var vue := app.get_viewport_rect().size
+	var largeur := clampf(vue.x * .45, float(C.px(560)), minf(vue.x * .8, float(C.px(1100))))
+	var haut_max := vue.y * .6
+	var calque := fenetre(app, titre, "", Charte.DORE, func(col: VBoxContainer):
+		var defile := ScrollContainer.new()
+		defile.name = "SelectionsFenetreLignesDefilement"
+		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		# Hauteur estimée d'après la largeur (drapeaux par rangée), corrigée sur la mesure réelle dès la mise en page :
+		# jamais moins d'une ligne complète (pastille, dates, drapeaux), jamais rognée.
+		var haut_entete := float(maxi(C.px(44), 30))
+		var par_rangee := maxi(1, int((largeur - C.px(80)) / float(maxi(C.px(46), 30) + C.px(6))))
+		var estimee := 0.0
+		var une_ligne := 0.0
+		for l: Dictionary in lignes:
+			var rangees := ceili(float((l.get("nations", []) as Array).size()) / float(par_rangee))
+			var h := haut_entete + C.px(6) + rangees * (maxi(24, C.px(32)) + C.px(6))
+			if une_ligne == 0.0: une_ligne = h
+			estimee += h + C.px(14)
+		defile.custom_minimum_size.y = clampf(estimee, une_ligne, haut_max)
+		col.add_child(defile)
+		var liste := C.v(14)
+		C.fill(liste)
+		defile.add_child(liste)
+		for l: Dictionary in lignes:
+			var bloc := C.v(6)
+			bloc.name = prefixe + str(l.nom).validate_node_name() + str(l["from"]).validate_node_name()
+			liste.add_child(bloc)
+			var entete := C.h(12)
+			bloc.add_child(entete)
+			var vers_editions := func():
+				_fermer_fenetre(app)
+				app.management_ui.international_section = "editions"
+				app._render(false)
+			var comp := _pilule(str(l.libelle), l.couleur, vers_editions, "SelectionsFenetreLigneCompetition", "", 18)
+			comp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			entete.add_child(comp)
+			var dates := C.label("%s → %s" % [_date(str(l["from"])), _date(str(l.through))], 19, Charte.IVOIRE, true, 700)
+			dates.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			entete.add_child(dates)
+			var flux := HFlowContainer.new()
+			flux.name = "SelectionsFenetreLigneDrapeaux"
+			flux.add_theme_constant_override("h_separation", C.px(6))
+			flux.add_theme_constant_override("v_separation", C.px(6))
+			C.fill(flux)
+			bloc.add_child(flux)
+			for n: Variant in l.get("nations", []):
+				if n is Dictionary: flux.add_child(_drapeau_bouton(app, str(n.get("id", "")), str(n.get("name", ""))))
+		(func():
+			await app.get_tree().process_frame
+			await app.get_tree().process_frame
+			if not is_instance_valid(defile) or not is_instance_valid(liste): return
+			defile.custom_minimum_size.y = clampf(liste.get_combined_minimum_size().y + C.px(4), une_ligne, haut_max)).call())
+	var cadre := calque.find_child("SelectionsPetiteFenetreCadre", true, false) as Control
+	if cadre != null: cadre.custom_minimum_size.x = largeur
+	return calque
+
+## Drapeau cliquable seul (fiche de la sélection), cible d'au moins 24 px.
+static func _drapeau_bouton(app: Control, nation_id: String, nom: String) -> Button:
+	var b := Button.new()
+	b.name = "OpenNation_" + nation_id.validate_node_name()
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var cadre := _boite(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PILULE, 4)
+	var survol: StyleBoxFlat = cadre.duplicate()
+	survol.bg_color = Charte.SELECTION
+	b.add_theme_stylebox_override("normal", cadre)
+	b.add_theme_stylebox_override("hover", survol)
+	b.add_theme_stylebox_override("pressed", survol)
+	b.add_theme_stylebox_override("focus", _boite(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PILULE))
+	var code := str(_iv().team_by_id(app.model, nation_id).get("flagCode", "")).to_lower()
+	var chemin := "res://art/flags/%s.svg" % code
+	if not code.is_empty() and ResourceLoader.exists(chemin):
+		b.icon = load(chemin)
+		b.add_theme_constant_override("icon_max_width", C.px(34))
+	else:
+		b.text = nation_id
+		b.add_theme_font_override("font", C.BOLD)
+	b.custom_minimum_size = Vector2(maxi(C.px(46), 30), maxi(24, C.px(32)))
+	b.accessibility_name = "Consulter la sélection · " + nom
+	b.tooltip_text = nom
+	b.set_meta("entity_kind", "nation")
+	b.set_meta("entity_id", nation_id)
+	b.pressed.connect(_ouvrir_nation.bind(app, nation_id))
+	return b
+
 static func _fenetre_window(app: Control, w: Dictionary, couleur: Color) -> void:
 	fenetre(app, str(w.competitionName), "", couleur, func(col: VBoxContainer):
 		var tuiles := C.h(10)
@@ -1165,7 +1280,11 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 	if visibles < windows.size():
 		var suite: Dictionary = windows[visibles]
 		var c_suite := _couleur_comp(str(suite.competitionId), str(suite.competitionName))
-		var plus := _pilule(("+%d fenêtre" if windows.size() - visibles == 1 else "+%d fenêtres") % (windows.size() - visibles),c_suite, _fenetre_window.bind(app, suite, c_suite), "DispoFrisePlus", "calendar", 16)
+		var restantes: Array = []
+		for k in range(visibles, windows.size()):
+			var wk: Dictionary = windows[k]
+			restantes.append({"libelle": str(wk.competitionName), "couleur": _couleur_comp(str(wk.competitionId), str(wk.competitionName)), "from": str(wk["from"]), "through": str(wk.through), "nations": wk.get("nations", []), "nom": str(wk.competitionId)})
+		var plus := _pilule(("+%d fenêtre" if windows.size() - visibles == 1 else "+%d fenêtres") % (windows.size() - visibles),c_suite, fenetre_lignes.bind(app, "FENÊTRES À VENIR", "DispoFriseFenetreLigne_", restantes), "DispoFrisePlus", "calendar", 16)
 		plus.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		contenu_frise.add_child(plus)
 	return carte

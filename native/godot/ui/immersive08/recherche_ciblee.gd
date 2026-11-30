@@ -47,6 +47,16 @@ static func ouvrir(app: Control, page: Control, besoin: String = "") -> void:
 	e.ouverte = true
 	_rendre(app, page)
 
+## Ouvre la recherche depuis un autre écran (relève, résumé du marché) : l'état « ouverte » est posé, puis le Recrutement se
+## reconstruit (page éventuelle fermée) et `rouvrir` dessine la fenêtre. Remplace l'ancienne page « Besoins, missions et rapports ».
+static func demander(app: Control, besoin: String = "") -> void:
+	var e := _etat(app)
+	if not besoin.is_empty():
+		for i in Plan.POSTES.size():
+			if besoin.to_lower().begins_with(str(Plan.POSTES[i].nom).to_lower().substr(0, 5)): e.poste = i
+	e.ouverte = true
+	load("res://ui/immersive08/recruitment_pages.gd").fermer(app)
+
 ## Écran du Recrutement reconstruit (réponse du moteur, retour depuis une fiche) : la recherche restée ouverte revient.
 static func rouvrir(app: Control, page: Control) -> void:
 	var e: Variant = app.management_ui.get("recherche_ciblee")
