@@ -101,7 +101,7 @@ func run() -> void:
 	await settle()
 	check(app.find_child("Nav_Bureau", true, false) == null and app.find_child("Nav_Effectif", true, false) == null,
 		"Une carrière de sélectionneur masque le club simulé")
-	check(app.primary_button.text == "Courrier match", "Le match international du jour pilote l’action principale")
+	check(app.primary_button.text == "Continuer" and app.continue_block() == "Match de sélection", "Le match international du jour pilote l’action principale (état « match de sélection », libellé fixe)")
 	app._navigate("Calendrier")
 	await settle()
 	check(app.find_child("InternationalCalendar", true, false) != null, "Le calendrier de sélection affiche les échéances internationales")

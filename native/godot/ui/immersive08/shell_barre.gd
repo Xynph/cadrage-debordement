@@ -398,11 +398,10 @@ static func sync_continue(app: Control) -> void:
 	var hint := button.get_node_or_null("ContinueHint") as Label
 	var rule := button.get_node_or_null("ContinueRule") as ColorRect
 	if label == null or hint == null or rule == null: return
-	var state := str(button.text).strip_edges()
-	var own_head: bool = state in ["Relancer", "Retour au direct", "Valider le résultat", "Après-match"]
-	label.text = state if own_head else "Continuer"
-	# « Espace » au repos ; « ! » + raison courte seulement quand quelque chose arrête Continuer (main.continue_block),
-	# jamais d'après l'état désactivé ni d'après la prochaine étape ordinaire (« Préparer »).
+	# Libellé fixe, jamais une destination (décision de Léo via le directeur, 30/11/2026).
+	label.text = "Continuer"
+	# « Espace » au repos ; « ! » + état court seulement quand quelque chose arrête ou oriente Continuer (main.continue_block),
+	# jamais d'après l'état désactivé ni d'après la prochaine étape ordinaire.
 	var block: String = str(app.continue_block()) if app.has_method("continue_block") else ""
 	hint.text = "Espace" if block.is_empty() else "! " + block
 	button.accessibility_name = label.text.capitalize() + " · " + (block + " (clic : l'écran qui bloque)" if not block.is_empty() else "touche Espace")

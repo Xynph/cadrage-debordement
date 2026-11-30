@@ -16,33 +16,44 @@ static func navigate(m: Control, target: String, remember_ui: bool, keep_subview
 	if target == "Sélections" and not m.model.get("international") is Dictionary: return
 	if not Immersive.Selections.navigation_allowed(m.model, target): return
 	if is_instance_valid(m.navigation_controller): m.navigation_controller.capture_current()
-	if not keep_subview:
-		if target == "Effectif": m.set_meta("immersive08_full_player",false)
-		# Fiche joueur d'une piste ou d'un Espoir : le menu rouvre l'écran lui-même.
-		m.management_ui.erase("fiche_joueur")
-		# Sous-page de la Composition (tireurs, espoir, renforts) : le menu rouvre l'écran lui-même.
-		m.management_ui.erase("composition_page")
-		# Onglet de la Tactique (Consignes, Phases arrêtées, Entraînement) : le menu rouvre la Composition.
-		m.management_ui.erase("tactique_onglet")
-		# Sous-page de Classements (rencontre, archives) : le menu rouvre l'écran lui-même.
-		m.management_ui.erase("competition_page")
-		# Sous-page du Recrutement (relève, entre clubs, offres, missions, négociation, rapport) : le menu rouvre l'écran lui-même.
-		if m.management_ui.has("recrutement_page"): load("res://ui/immersive08/recruitment_canvas.gd").oublier_page(m)
-		# Sous-page de la Formation (suivi des jeunes, revue d'effectif) : le menu rouvre l'écran lui-même.
-		if m.management_ui.has("formation_page"): load("res://ui/immersive08/formation_pages.gd").oublier(m)
-		# Sous-page du Staff (contrat, mentorat, engagements) : refermée en changeant d'écran.
-		m.management_ui.erase("club_page")
-		m.management_ui.erase("charge_joueur")
-		# Sous-page de l'avant-match (délégation, espoir) : refermée dès qu'on change d'écran.
-		m.management_ui.erase("avant_page")
-		if m.management_ui.get("preparation") is Dictionary: m.management_ui.preparation.sub = ""
-		if target == "Préparation" and m.management_ui.get("preparation", {}).get("tab", 0) == 2:
-			m.management_ui.preparation.tab = 0
+	if not keep_subview: forget_subpages(m, target)
 	m.route = target
 	for chapter: Dictionary in m.NAV_CHAPTERS:
 		if target in chapter.routes: m.chapter_routes[chapter.label] = target
 	m._render(remember_ui)
 	if is_instance_valid(m.soundscape): m.soundscape.refresh_visibility(m.route,m._match_visible())
+
+## Referme les sous-pages mémorisées (fiche joueur, onglets, pages de Recrutement, Formation, Staff…) : le menu rouvre l'écran lui-même.
+static func forget_subpages(m: Control, target: String) -> void:
+	if target == "Effectif": m.set_meta("immersive08_full_player",false)
+	# Fiche joueur d'une piste ou d'un Espoir : le menu rouvre l'écran lui-même.
+	m.management_ui.erase("fiche_joueur")
+	# Sous-page de la Composition (tireurs, espoir, renforts) : le menu rouvre l'écran lui-même.
+	m.management_ui.erase("composition_page")
+	# Onglet de la Tactique (Consignes, Phases arrêtées, Entraînement) : le menu rouvre la Composition.
+	m.management_ui.erase("tactique_onglet")
+	# Sous-page de Classements (rencontre, archives) : le menu rouvre l'écran lui-même.
+	m.management_ui.erase("competition_page")
+	# Sous-page du Recrutement (relève, entre clubs, offres, missions, négociation, rapport) : le menu rouvre l'écran lui-même.
+	if m.management_ui.has("recrutement_page"): load("res://ui/immersive08/recruitment_canvas.gd").oublier_page(m)
+	# Sous-page de la Formation (suivi des jeunes, revue d'effectif) : le menu rouvre l'écran lui-même.
+	if m.management_ui.has("formation_page"): load("res://ui/immersive08/formation_pages.gd").oublier(m)
+	# Sous-page du Staff (contrat, mentorat, engagements) : refermée en changeant d'écran.
+	m.management_ui.erase("club_page")
+	m.management_ui.erase("charge_joueur")
+	# Sous-page de l'avant-match (délégation, espoir) : refermée dès qu'on change d'écran.
+	m.management_ui.erase("avant_page")
+	if m.management_ui.get("preparation") is Dictionary: m.management_ui.preparation.sub = ""
+	if target == "Préparation" and m.management_ui.get("preparation", {}).get("tab", 0) == 2:
+		m.management_ui.preparation.tab = 0
+
+## Arrivée d'« Continuer » à la fin d'une avance ordinaire (ui/continuer_arrivee.gd) : même état que `navigate`, sans rendu
+## (le rendu complet suit la réponse du moteur).
+static func arrive_at(m: Control, target: String) -> void:
+	forget_subpages(m, target)
+	m.route = target
+	for chapter: Dictionary in m.NAV_CHAPTERS:
+		if target in chapter.routes: m.chapter_routes[chapter.label] = target
 
 static func reset_reception(m: Control, selected: String) -> void:
 	var inbox: Dictionary = Immersive.Reception._state(m)
@@ -68,42 +79,29 @@ static func daily_progression(m: Control) -> Dictionary:
 	var fixture: Variant = null if Immersive.Selections.nation_only(m.model) else m.model.get("next")
 	return CareerProgression.daily(m.model.get("meta", {}), fixture, m.route)
 
-## Info-bulle du bouton principal : pour « Continuer », le prochain arrêt prévu (career_progression.gd).
+## Info-bulle du bouton principal : jamais de destination ni de « prochain arrêt » (décision de Léo via le directeur,
+## 30/11/2026). Seul le rappel du pas d'un jour ; pour une avance refusée, la raison du calendrier.
 static func primary_tooltip(m: Control) -> String:
-	if m.connection_error and m.bridge.child_pid <= 0: return "Le moteur du jeu s’est arrêté. Clique pour le relancer : la carrière reprend à sa dernière sauvegarde."
+	if m.connection_error and m.bridge.child_pid <= 0: return "Moteur arrêté : un clic le relance, la carrière reprend à sa dernière sauvegarde."
 	if m._live().is_empty() and Immersive.Selections.current_fixture(m.model).is_empty() and not m.model.get("meta", {}).get("canAdvanceSeason", false):
 		var daily: Dictionary = m._daily_progression()
-		if daily.has("tooltip"): return str(daily.tooltip)
-	return m.primary_text()
+		if daily.has("tooltip") and not str(daily.tooltip).is_empty(): return str(daily.tooltip)
+	return "Jour suivant : Ctrl+J"
 
-## Ce qui arrête Continuer, en raison courte (22 caractères au plus), ou "" quand il avance (ou passe au direct, au
-## résultat, à la préparation du jour de match). Ne dépend pas de l'état désactivé du bouton : un clic ou Espace
-## ouvre l'écran qui bloque (primary_action).
+## État qui arrête ou oriente Continuer, en pastille courte (22 caractères au plus), ou "" quand il avance. Jamais le nom d'un
+## écran : seulement l'état (« Décision attendue », « Résultat à valider »…). Ne dépend pas de l'état désactivé du bouton.
 static func continue_block(m: Control) -> String:
-	if m.connection_error and m.bridge.child_pid <= 0: return ""
-	if not m._live().is_empty(): return ""
-	if not Immersive.Selections.current_fixture(m.model).is_empty(): return "Courrier de match"
-	if m.model.get("meta", {}).get("canAdvanceSeason", false): return ""
-	var daily: Dictionary = m._daily_progression()
-	if daily.has("open"): return "Décision attendue"
-	if bool(daily.get("disabled", false)): return "Avance indisponible"
-	return ""
-
-static func primary_text(m: Control) -> String:
-	if m.connection_error and m.bridge.child_pid <= 0: return "RELANCER LE MOTEUR  →"
+	if m.connection_error and m.bridge.child_pid <= 0: return "Moteur arrêté"
 	var live: Dictionary = m._live()
-	if not live.is_empty():
-		if live.get("finished",false) and is_instance_valid(m.contextual_director) and m.contextual_director.en_consultation(): return "RETOUR À L’APRÈS-MATCH  →"
-		if live.get("finished",false): return "VALIDER LE RÉSULTAT  →"
-		if m.route == "Préparation" and live.get("paused",false): return "RETOUR AU MATCH  →"
-		return "RETOUR AU DIRECT  →"
-	if not Immersive.Selections.current_fixture(m.model).is_empty(): return "OUVRIR LE COURRIER DE MATCH  →"
-	if m.model.get("meta",{}).get("canAdvanceSeason",false): return "SAISON SUIVANTE  →"
+	if not live.is_empty(): return "Résultat à valider" if live.get("finished", false) else "Match en cours"
+	if not Immersive.Selections.current_fixture(m.model).is_empty(): return "Match de sélection"
+	if m.model.get("meta", {}).get("canAdvanceSeason", false): return "Fin de saison"
 	var daily: Dictionary = m._daily_progression()
-	if not daily.is_empty(): return daily.label
-	if not SeasonPreparation.data(m.model.get("meta",{})).is_empty(): return "AVANCER LA PRÉPARATION  →"
-	if m.model.get("next") == null: return "AVANCER LA SEMAINE  →"
-	return "ALLER AU JOUR DE MATCH  →" if m.route == "Préparation" else "PRÉPARER LE MATCH  →"
+	return str(daily.get("state", ""))
+
+## Libellé du bouton principal : toujours « CONTINUER », jamais de flèche ni de destination.
+static func primary_text(_m: Control) -> String:
+	return CareerProgression.LABEL
 
 static func primary_action(m: Control) -> void:
 	if m.waiting and (m.last_command != "tick" or not m.queued_action.is_empty()): return

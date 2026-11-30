@@ -8,7 +8,8 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Coque : état, noms publics (façades) | `main.gd` (NAV_CHAPTERS ~L59, variables ~L67) | façades d'une ligne vers les modules `main_*.gd` |
 | Routes, historique | `main_navigation.gd` | `navigate` L9 (façade `main.gd` `_navigate`) |
 | Rendu d'un écran, rail, en-tête | `main_rendu.gd` | `render_screen` L37, `build_sidebar` L271, `update_live_bar` L343 |
-| Bouton principal « Continuer » | `main_navigation.gd` | `primary_text` L133, `primary_action` L150 |
+| Bouton principal « Continuer » (libellé fixe, état en pastille, jamais de destination) | `main_navigation.gd`, `ui/career_progression.gd` | `primary_text`, `continue_block`, `primary_action` |
+| Où arrive « Continuer » après une avance ordinaire (table des destinations, nouveautés, graine, mémoire) | `ui/continuer_arrivee.gd` | `DESTINATIONS`, `choisir`, `arrivee` (appelée par `main_moteur.gd` `receive`) |
 | Commandes et réponses du moteur | `main_moteur.gd` | `receive` L23, `send_command` L161, `failed` L290, `live_tick` L354 |
 | Panneau d'attente, ligne d'état | `main_etat.gd` | `command_wait_context` L109, `settled_status_text` L170 |
 | Démarrage de la coque | `main_demarrage.gd` | `ready` L14 |

@@ -14,6 +14,8 @@ const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
 const SquadViews = preload("res://ui/squad_views.gd")
 const Rythme = preload("res://match_rythme.gd")
 const Etat = preload("res://main_etat.gd")
+const MainNavigation = preload("res://main_navigation.gd")
+const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
@@ -31,6 +33,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var received_command: String = m.last_command
 	var response_ok: bool = m.bridge.last_response_ok
 	var route_before: String = m.route
+	var model_before: Dictionary = m.model
 	var reception_id := ""
 	if received_command == CareerProgression.CONTINUE_COMMAND and is_instance_valid(m.continue_progress):
 		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary: m.continue_progress.finish(value.meta.advanceUntilEvent)
@@ -73,9 +76,15 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		return
 	if m.bridge.last_response_ok and received_command not in ["epcr_preview", "competition_editor_preview"]: m.last_error = ""
 	if response_ok:
+		var arrivee: Dictionary = {}
+		if m.pending_route.is_empty() and received_command == CareerProgression.CONTINUE_COMMAND: arrivee = ContinuerArrivee.arrivee(m, model_before, value, reception_id)
 		if not m.pending_route.is_empty(): m.route = m.pending_route
 		m.pending_route = ""
-		if m._has_career() and (received_command in ["new_career", "next_season", "finish_round", "restore_checkpoint"] or not reception_id.is_empty()):
+		# Avance ordinaire terminée de « Continuer » : écran choisi parmi ceux où il y a du neuf (ui/continuer_arrivee.gd).
+		if not arrivee.is_empty():
+			if bool(arrivee.get("oublier", true)): MainNavigation.arrive_at(m, str(arrivee.route))
+			else: m.route = str(arrivee.route)
+		elif m._has_career() and (received_command in ["new_career", "next_season", "finish_round", "restore_checkpoint"] or not reception_id.is_empty()):
 			m._reset_reception(reception_id)
 			m.route = "Réception"
 		# Arrêt « À noter » de « Continuer » (façon FM) : tous les éléments du jour sont en Réception, le plus récent en tête.

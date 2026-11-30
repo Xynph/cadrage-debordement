@@ -367,21 +367,14 @@ static func update_live_bar(m: Control) -> void:
 	if is_instance_valid(m.primary_button):
 		var primary_button: Button = m.primary_button
 		var action: String = m.primary_text()
+		# Libellé fixe : Continuer ne dit jamais où il mène (décision de Léo via le directeur, 30/11/2026) ; l'état éventuel
+		# (« Décision attendue », « Résultat à valider »…) est la pastille de `Immersive.sync_continue`.
 		primary_button.text = "Continuer" if primary_button.name == "ImmersiveContinue" else action
 		primary_button.disabled = false
-		if live.is_empty():
-			if not Immersive.Selections.current_fixture(m.model).is_empty():
-				if primary_button.name == "ImmersiveContinue": primary_button.text = "Courrier match"
-			elif not m.model.meta.get("canAdvanceSeason", false):
-				var daily: Dictionary = m._daily_progression()
-				if primary_button.name == "ImmersiveContinue": primary_button.text = daily.get("short", "Continuer")
-				# Coque commune : Continuer bloqué reste actif (« ! » + raison, clic = écran qui bloque).
-				primary_button.disabled = bool(daily.get("disabled", false)) and primary_button.name != "ImmersiveContinue"
-		if office_status and not live.is_empty():
-			primary_button.text = "Valider le résultat" if live.get("finished",false) else "Retour au direct"
-		if primary_button.name == "ImmersiveContinue" and live.get("finished",false) and is_instance_valid(m.contextual_director) and m.contextual_director.en_consultation():
-			primary_button.text = "Après-match"
-		if m.connection_error and m.bridge.child_pid <= 0 and primary_button.name == "ImmersiveContinue": primary_button.text = "Relancer"
+		if live.is_empty() and Immersive.Selections.current_fixture(m.model).is_empty() and not m.model.meta.get("canAdvanceSeason", false):
+			# Coque commune : Continuer bloqué reste actif (pastille d'état, clic = écran qui bloque).
+			var daily: Dictionary = m._daily_progression()
+			primary_button.disabled = bool(daily.get("disabled", false)) and primary_button.name != "ImmersiveContinue"
 		primary_button.tooltip_text = m.primary_tooltip()
 		if primary_button.name == "ImmersiveContinue": Immersive.sync_continue(m)
 		else: fit_button_text(primary_button)
