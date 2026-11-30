@@ -183,7 +183,7 @@ static func primary_action(m: Control) -> void:
 	# Courrier obligatoire en attente : on l'ouvre (le plus ancien d'abord), aucune avance possible tant qu'il n'est pas traité.
 	if ActionObligatoire.ouvrir(m, m.model): return
 	if m.model.meta.get("canAdvanceSeason",false):
-		m.confirm("Une nouvelle saison", "Les contrats arrivés à échéance sont réglés et les mouvements de division sont appliqués. Commencer la saison suivante ?", func(): m._command("next_season",{"confirmed":true}))
+		if not (is_instance_valid(m.contextual_director) and m.contextual_director.open_recap()): confirmer_nouvelle_saison(m)
 		return
 	var daily: Dictionary = m._daily_progression()
 	if not daily.is_empty():
@@ -196,3 +196,8 @@ static func primary_action(m: Control) -> void:
 	if not SeasonPreparation.data(m.model.meta).is_empty(): m._command(SeasonPreparation.command(m.model.meta),{"fromWeek":int(m.model.meta.get("week",0))})
 	elif m.model.get("next") == null: m._command("finish_round")
 	else: m._navigate("Match" if m.route == "Préparation" else "Préparation")
+
+## Confirmation de la nouvelle saison : après le récap de la saison passée (« Nouvelle saison → », director.gd), ou
+## directement quand le moteur ne fournit pas de récap.
+static func confirmer_nouvelle_saison(m: Control) -> void:
+	m.confirm("Une nouvelle saison", "Les contrats arrivés à échéance sont réglés et les mouvements de division sont appliqués. Commencer la saison suivante ?", func(): m._command("next_season",{"confirmed":true}))

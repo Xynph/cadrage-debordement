@@ -107,6 +107,8 @@ budget() {
     # de test, même charge (4 fois), soit ~590 s sur le runner ; 420 s dépassées deux fois en CI (Suites 10/10). Budget ≈ 2 fois la mesure, les contrôles
     # et les seuils sont inchangés (l'échantillon de cinq conférences est le contrôle).
     tests/presse-dilemmes-monde.cjs) echo 1200s ;;
+    # Récap de la saison passée (30/11/2026) : 5 sous-tests (clubs réussi / raté, deux processus), carrière Monde ; 214 s en local (meilleur de 2 passes : 214 s et 258 s), délai de 180 s dépassé en CI (PR #1423). Délai relevé après mesure : 214 s ; budget ≈ 2,8 fois (runner plus lent), contrôles et seuils inchangés.
+    tests/season-recap.cjs) echo 600s ;;
     # Noms de compétitions du pack dans les textes générés : carrière Monde, 64 s en local mais 181 s sur le runner (délai de 180 s dépassé sur la PR #1191, suite non touchée) ; budget ≈ 3 fois.
     tests/pack-noms-competitions-textes.cjs) echo 420s ;;
     # Rubrique talents du pack : création de carrières, 179 s sur le runner (délai de 180 s atteint sur la PR #1217, suite non touchée) ; budget ≈ 2 fois.

@@ -62,13 +62,35 @@ func revenir_apres_match() -> void:
 	if not en_consultation(): return
 	app._navigate("Match")
 
-## Scène obligatoire ouverte (rendez-vous du club, ou salle de presse ouverte depuis son courrier) : on n'en sort pas
-## en changeant d'écran, seulement par son « Continuer » une fois l'action finie.
+## Scène obligatoire ouverte (rendez-vous du club, salle de presse ouverte depuis son courrier, ou récap de la saison
+## passée : ui/contextual/recap_saison_view.gd, dont on ne sort que par « Nouvelle saison → ») : on n'en sort pas en
+## changeant d'écran, seulement par son « Continuer » une fois l'action finie.
 ## Un compte rendu rouvert depuis son courrier déjà traité reste une simple consultation : on en sort librement.
 func active_meeting() -> bool:
-	if not _meeting().is_empty(): return true
+	if not _meeting().is_empty() or recap_ouvert(): return true
 	var press := postmatch_press()
 	return not press.is_empty() and str(app.get_meta("press_compte_rendu", "")) != str(press.get("invitationId", ""))
+
+## Récap de la saison passée (drapeau client, comme l'entraînement) : ouvert par « Continuer » à l'arrêt de fin de
+## saison (main_navigation.primary_action), refermé dès que la nouvelle saison commence.
+var recap_open := false
+
+func recap_ouvert() -> bool:
+	return active() and kind == "recap"
+
+func _recap_disponible() -> bool:
+	return app != null and bool(app.model.get("meta", {}).get("canAdvanceSeason", false)) and app.model.get("seasonRecap") is Dictionary
+
+## Ouvre le récap ; faux si rien à montrer (vieux moteur sans `seasonRecap`) : l'appelant confirme alors directement.
+func open_recap() -> bool:
+	if app == null or not _recap_disponible() or match_immersed() or not _meeting().is_empty(): return false
+	recap_open = true
+	return sync()
+
+## « Nouvelle saison → » du dernier écran : exactement la confirmation de la coque (mêmes textes, même commande).
+func nouvelle_saison() -> void:
+	if app == null or app.waiting: return
+	load("res://main_navigation.gd").confirmer_nouvelle_saison(app)
 
 func _meeting() -> Dictionary:
 	var club_life: Dictionary = app.model.get("clubLife", {})
@@ -161,6 +183,9 @@ func sync(_received_command: String = "", _response_ok: bool = true) -> bool:
 		data = meeting.duplicate(true)
 		data["meetingId"] = meeting.get("id")
 		key = next + ":" + str(meeting.get("id", ""))
+	elif recap_open and _recap_disponible():
+		next = "recap"
+		key = "recap"
 	elif not postmatch_press().is_empty():
 		next = "press"
 		data = postmatch_press()
@@ -168,6 +193,7 @@ func sync(_received_command: String = "", _response_ok: bool = true) -> bool:
 	elif training_open and app.model.get("club") is Dictionary:
 		next = "training"
 		key = "training"
+	if next != "recap": recap_open = false
 	if next.is_empty():
 		_close()
 		return false
@@ -214,6 +240,7 @@ func _open(value: String, key: String, data: Dictionary) -> void:
 		"press": view = load("res://ui/contextual/press_room_view.gd").new()
 		"medical": view = load("res://ui/contextual/medical_room_view.gd").new()
 		"board": view = load("res://ui/contextual/board_room_view.gd").new()
+		"recap": view = load("res://ui/contextual/recap_saison_view.gd").new()
 	view.director = self
 	S.full(view)
 	overlay.add_child(view)
