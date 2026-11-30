@@ -89,6 +89,9 @@ const EXTRAS := [
 	{"id": "avant-match-tests", "libelle": "Avant-match · tests physiques des joueurs revenus de blessure", "type": "avant_tests"},
 	{"id": "fiche-blessures", "libelle": "Fiche joueur · onglet Blessures (joueur testé avant le match)", "type": "fiche_blessures"},
 	{"id": "message-medecin", "libelle": "Réception · tests de reprise du médecin", "type": "reception_tests"},
+	{"id": "message-infirmerie", "libelle": "Réception · bilan de l'infirmerie (liste à lignes sous le courrier médical)", "type": "reception_infirmerie"},
+	{"id": "message-urgent", "libelle": "Réception · lettre urgente (pastille d'échéance rouge)", "type": "reception_echeance", "categorie": "infirmerie"},
+	{"id": "message-echeance", "libelle": "Réception · lettre qui attend une réponse (pastille « À FAIRE · avant le … »)", "type": "reception_echeance"},
 	{"id": "compte-rendu", "libelle": "Réception · article du dernier match (carte du compte rendu)", "type": "reception_article"},
 	{"id": "analyste-match", "libelle": "Réception · message « Analyse vidéo » du dernier match", "type": "reception_analyse"},
 	{"id": "analyste-match-domination", "libelle": "Réception · analyse vidéo, petite fenêtre de la domination", "type": "reception_analyse", "verdict": "domination"},
@@ -572,6 +575,23 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			await stabiliser()
 			var carte_cr := app.find_child("CompteRenduCarte", true, false) as Control
 			if carte_cr == null: return {"statut": "echec", "note": "carte du compte rendu absente"}
+			# Le (i) de la carte joueur reste dans son cadre et ne recouvre aucun voisin (écusson, pastille d'origine, autre étiquette).
+			var infos_cr := carte_cr.find_children("CarteJoueurInfo_*", "", true, false)
+			var voisins_cr: Array[Control] = []
+			for candidat: Node in carte_cr.find_children("*", "Control", true, false):
+				var cc := candidat as Control
+				if not cc.is_visible_in_tree() or cc.size.x < 2.0 or cc.size.y < 2.0 or str(cc.name).begins_with("CarteJoueurInfo_"): continue
+				if cc is TextureRect or cc is Button or (cc is Panel and cc.size.y <= 90.0): voisins_cr.append(cc)
+			var fautes_cr: Array[String] = []
+			for info_cr: Node in infos_cr:
+				var zone_cr := (info_cr as Control).get_global_rect()
+				if not carte_cr.get_global_rect().grow(1.0).encloses(zone_cr): fautes_cr.append(str(info_cr.name) + " hors carte")
+				var cadre_cr := (info_cr as Control).get_parent().get_parent() as Control
+				if cadre_cr != null and (str(cadre_cr.name).begins_with("CompteRenduFriseEtiquette") or str(cadre_cr.name).begins_with("CompteRenduEssai")) and not cadre_cr.get_global_rect().grow(1.0).encloses(zone_cr): fautes_cr.append("%s hors cadre %s / %s (bouton %s)" % [str(info_cr.name).right(4), zone_cr, cadre_cr.get_global_rect(), (info_cr as Control).get_parent().get_global_rect()])
+				for voisin_cr: Control in voisins_cr:
+					if voisin_cr.is_ancestor_of(info_cr) or (info_cr as Control).get_parent().is_ancestor_of(voisin_cr) or voisin_cr == (info_cr as Control).get_parent(): continue
+					if voisin_cr.get_global_rect().intersects(zone_cr.grow(-1.0)): fautes_cr.append("%s sur %s" % [info_cr.name, voisin_cr.name])
+			if not fautes_cr.is_empty(): return {"statut": "echec", "note": "(i) mal placé dans la carte du compte rendu : " + str(fautes_cr.slice(0, 5))}
 			# La carte entière à l'écran : la lecture défile jusqu'à elle (le titre du journal passe au-dessus).
 			var lecture := app.find_child("InboxReadingScroll", true, false) as ScrollContainer
 			if lecture != null:
@@ -1334,6 +1354,29 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			app._navigate("Réception", false)
 			await stabiliser()
 			if app.find_child("TestsPhysiquesMail", true, false) == null: return {"statut": "echec", "note": "liste des tests absente du message"}
+		"reception_echeance":
+			var echeance_id := ""
+			for courrier: Dictionary in load("res://ui/club_mail.gd").mails(app.model):
+				if str(courrier.get("categorie", "")) == str(ecran.get("categorie", "competition")): echeance_id = str(courrier.id)
+			if echeance_id.is_empty(): return {"statut": "indisponible", "note": "aucune lettre en attente de réponse dans la carrière filmée"}
+			app._reset_reception(echeance_id)
+			app._navigate("Réception", false)
+			await stabiliser()
+			if app.find_child("InboxDeadline", true, false) == null: return {"statut": "echec", "note": "pastille d'échéance absente"}
+		"reception_infirmerie":
+			var infirmerie_id := ""
+			for courrier: Dictionary in load("res://ui/club_mail.gd").mails(app.model):
+				if str(courrier.get("categorie", "")) in ["infirmerie", "commotion"] or str(courrier.get("type", "")) == "blessure": infirmerie_id = str(courrier.id)
+			if infirmerie_id.is_empty(): return {"statut": "indisponible", "note": "aucun courrier médical dans la carrière filmée"}
+			app._reset_reception(infirmerie_id)
+			app._navigate("Réception", false)
+			await stabiliser()
+			var tableau_inf := app.find_child("InboxInfirmary", true, false) as Control
+			if tableau_inf == null: return {"statut": "echec", "note": "bilan de l'infirmerie absent du courrier"}
+			var lecture_inf := app.find_child("InboxReadingScroll", true, false) as ScrollContainer
+			if lecture_inf != null:
+				lecture_inf.scroll_vertical = int(tableau_inf.global_position.y - lecture_inf.global_position.y) + lecture_inf.scroll_vertical - 24
+				await stabiliser()
 		"avant_bilan":
 			# Bilan de la dernière rencontre : pastille du bandeau → petite fenêtre.
 			app._navigate("Match")
