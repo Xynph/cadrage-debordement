@@ -188,16 +188,19 @@ function factory(){
   if(!world(s))return false;
   const own=ownId(s),w=weekOf(s);
   const mine=(s.worldMode?.fixtures||[]).filter(f=>(f.season===undefined||f.season===s.season)&&([own,s.club].includes(f.homeId)||[own,s.club].includes(f.awayId)));
-  if(!mine.some(f=>f.week>w+1))return true;
+  // Plus de match de championnat ou de poule après la semaine suivante : phases finales (pas encore tirées) ou bilan.
+  if(!mine.some(f=>f.week>w+1&&['league','pool'].includes(f.phase)))return true;
   return mine.filter(f=>f.week===w+1).some(f=>!['league','pool'].includes(f.phase)||derbyAgainst(s,opponentOf(s,f)));
  }
  const ordinaryAllowed=s=>spaced(s)&&!beforeMajor(s);
  // Après-match marquant : affiche (derby, coupe d'Europe, gros adversaire, phase finale), écart d'au moins 20 points,
- // série de 4 victoires ou de 3 défaites, ou climat de crise.
+ // série de 4 victoires ou de 3 défaites, climat de crise, ou six semaines sans conférence (la presse revient aux
+ // nouvelles après un long silence).
+ const QUIET_WEEKS=6;
  function notableResult(s){
   const r=liveResult(s);if(!r)return false;
   const run=streak(s);
-  if(affiche(s)||Math.abs(r.for-r.against)>=20||run>=4||run<=-3)return true;
+  if(affiche(s)||Math.abs(r.for-r.against)>=20||run>=4||run<=-3||weekOf(s)-lastPressWeek(s)>=QUIET_WEEKS)return true;
   return (s.trust??50)<35||(s.pressRelations?.boardPressure??0)>=75;
  }
  function invitationKind(s,previous,current,created){
