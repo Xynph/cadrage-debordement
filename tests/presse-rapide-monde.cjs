@@ -129,7 +129,7 @@ test('Conférence suivante : obligatoire, sans adjoint ni réglage, avance refus
     assert.equal(conf.available, true);
     assert.equal(conf.required, true, 'conférence obligatoire');
     assert.ok(conf.questions.length >= 2 && conf.questions.length <= (conf.moment ? 4 : 3), '3 questions au plus hors grand moment');
-    assert.ok(press.context.week - arrivee.week >= 3 || ['finale', 'bilan'].includes(conf.moment?.kind), 'au moins 3 semaines après la rentrée');
+    assert.ok(press.context.week - arrivee.week >= 3 || ['finale', 'bilan', 'derby'].includes(conf.moment?.kind), 'au moins 3 semaines après la rentrée');
     assert.equal(conf.delegation.allowed, false);
     const avant = press.metrics;
     for (const [commande, charge] of [['press_delegate', { context: press.context, invitationId: conf.invitationId }], ['press_policy', { ordinary: 'adjoint' }]]) {

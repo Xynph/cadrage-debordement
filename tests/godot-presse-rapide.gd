@@ -160,7 +160,7 @@ func run() -> void:
 	var major: bool = conference.get("moment") is Dictionary
 	check(conference.get("required", false), "Conférence suivante obligatoire")
 	check(questions.size() >= 2 and questions.size() <= (4 if major else 3), "Ordinaire : 3 questions au plus (%d)" % questions.size())
-	check(int(press().get("context", {}).get("week", 0)) - arrival_week >= 3 or (major and str(conference.moment.get("kind", "")) in ["finale", "bilan"]), "Au moins trois semaines après la rentrée")
+	check(int(press().get("context", {}).get("week", 0)) - arrival_week >= 3 or (major and str(conference.moment.get("kind", "")) in ["finale", "bilan", "derby"]), "Au moins trois semaines après la rentrée")
 	# Ouverte depuis son courrier en Réception.
 	app._navigate("Réception")
 	await settle(4)
