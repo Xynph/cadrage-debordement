@@ -155,7 +155,7 @@ function factory() {
   if (r.etape === 'club') { const pas = R().vendeur.arrondi; return Math.max(r.notre + pas, Math.ceil(m / pas) * pas); }
   return Math.min(100000, Math.max(r.notre + 100, Math.ceil(m / 100) * 100));
  }
- const facteurAttrait = (s, r) => Math.pow(1 / attrait(s, r.clubId), K().attractivite.kResolution);
+ const facteurAttrait = (s, r) => { const A = K().attractivite, b = A.bornesResolution; return Math.pow(1 / Math.min(b[1], Math.max(b[0], attrait(s, r.clubId))), A.kResolution); };
  // Issue réelle (cachée) : notre offre face à celle du rival, attractivité des deux clubs et part de hasard déterministe.
  const scoreRival = (s, a, montant) => montant / a.rival.offre * facteurAttrait(s, a.rival) * (1 + ((hache(graine(s) + ':rival-issue:' + a.id + ':' + a.rival.etape) % 2001) - 1000) / 1000 * K().bruitResolution);
  // Estimation du staff (bruitée selon le recruteur) : bon / incertain / mal, jamais de chiffre.

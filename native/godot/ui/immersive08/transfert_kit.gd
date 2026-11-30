@@ -450,7 +450,7 @@ static func bandeau_rival(app: Control, cadre: Control, zone: Rect2, a: Dictiona
 	var gauche := zone.size.x - 24.0 - 2.0 * carte_l - 20.0
 	# Colonne du rival : écusson (fiche du club) et « RIVAL » à sa droite, nom cliquable dessous.
 	var cote := minf(120.0, zone.size.y - 130.0)
-	ecusson_lien(app, fond, Rect2(28, 24, cote, cote), r.get("clubId"), nom_rival, "Transfert_%s_rival_ecusson" % page)
+	ecusson_lien(app, fond, Rect2(28, 24, cote, cote), r.get("clubId"), nom_rival, "Transfert_%s_rival_ecusson" % page, false)
 	pastille(fond, 28 + cote + 20, 24 + (cote - 34) / 2.0, "RIVAL", Pieces.ORANGE, "warning", "Transfert_%s_rival_mot" % page)
 	var nom_l := minf(Kit.largeur(nom_rival, 26) + 16, gauche - 52.0)
 	var lien := Kit.lien(fond, Rect2(28, 24 + cote + 16, nom_l, 52), nom_rival, func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_rival_nom" % page, 26)
@@ -497,7 +497,7 @@ static func ferme_perdu(app: Control, cadre: Control, zone: Rect2, a: Dictionary
 		pastille(fond, 32, 32, "Perdu", Charte.PERTE, "glyphe:×", "Transfert_%s_perdu_etat" % page)
 		return fond
 	# Écusson du club qui a pris le joueur, son nom (fiche du club), puis « PERDU » en grand, couleur perte.
-	ecusson_lien(app, fond, Rect2(32, 24, cote, cote), r.get("clubId"), str(r.get("nom", "")), "Transfert_%s_perdu_ecusson" % page)
+	ecusson_lien(app, fond, Rect2(32, 24, cote, cote), r.get("clubId"), str(r.get("nom", "")), "Transfert_%s_perdu_ecusson" % page, false)
 	var nom_rival := str(r.get("nom", ""))
 	var x_nom := 32.0 + cote + 32.0
 	var lien := Kit.lien(fond, Rect2(x_nom, 24, minf(Kit.largeur(nom_rival, 30) + 16, zone.size.x - x_nom - 24), 52), nom_rival, func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_perdu_nom" % page, 30)
