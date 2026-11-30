@@ -17,6 +17,10 @@ const readableDate = date => dateFormatter.format(new Date(date));
 const campKey = camp => [camp.competitionId, camp.nation, camp.from].join('/');
 const mailKeys = ['id','kind','title','body','date','action','nation','players'];
 const limit = 45;
+const frozenFields = ['salaryMin','salaryMax','contractMin','contractMax','tier','reputationRequired'];
+// Chances d'une offre figée : estimation du jour (réputation actuelle face à l'exigence figée), jamais en contradiction avec la jauge.
+const chanceFor = gap => gap >= 5 ? 'elevees' : gap >= -5 ? 'moyennes' : 'faibles';
+const pick = offer => Object.fromEntries(frozenFields.map(field => [field,offer[field]]));
 
 // Expression VM : joueurs de tous les clubs tels que les sélections les voient.
 const ROSTER = `(()=>{const liste=typeof nativeSystems!=='undefined'?nativeSystems.domain('doublons').idSet(S):new Set();return S.clubs.flatMap(club=>club.players.map(p=>({
@@ -236,12 +240,14 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       clubPlayerIds,notifyActive});
     const messages = mergeWaves(profile,groupWaves(dutyMail(profile.career,moved.state,moved.mail,clubPlayerIds),moved.state,players,clubPlayerIds));
     messages.push(...matchMail(moved.state,players,managed.nation));
-    return {...profile,career:moved.state,mail:append({...profile,mail:syncMailDates(profile,moved.state)},messages)};
+    return announceOffers({...profile,career:moved.state,mail:append({...profile,mail:syncMailDates(profile,moved.state)},messages)});
   }
 
   function validate(profile) {
     if (profile === null) return;
-    if (!profile || Object.keys(profile).length !== 3 || !profile.career || !Array.isArray(profile.mail) || profile.mail.length > limit ||
+    if (!profile || Object.keys(profile).length !== (profile.offersAnnounced === undefined ? 3 : 4) || !profile.career || !Array.isArray(profile.mail) ||
+      (profile.offersAnnounced !== undefined && !(Array.isArray(profile.offersAnnounced) && profile.offersAnnounced.length <= 40 && profile.offersAnnounced.every(offer => typeof offer === 'string' ? offer.length <= 20 :
+        offer && typeof offer.key === 'string' && offer.key.length <= 20 && typeof offer.nation === 'string' && frozenFields.every(field => field in offer)))) || profile.mail.length > limit ||
       !manager.validateManagerRole(profile.role, { supportedNations: teamIds, date: profile.career.date }) ||
       profile.mail.some(mail => !mail || typeof mail.id !== 'string' || !mail.id.length || mail.id.length > 240 ||
         Object.keys(mail).some(key => !mailKeys.includes(key)) ||
@@ -354,6 +360,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const managerReputation = reputation();
     model.international = {...out.international, managerReputation,
       jobs:board(profile,managerReputation,out.international.rankings)};
+    if (Array.isArray(model.international.mail)) model.international.mail = model.international.mail.map(mail => offerMail(profile,mail,model.international.jobs));
     const { date, current, managedClub } = out;
     if (ended()) {
       const waiting = date < nextOpening();
@@ -364,6 +371,41 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     if (current && !model.live) model.meta.nationalMatchToday=true;
     if (!managedClub) { model.next=null; model.calendar=[]; }
   }
+  // Offres de poste (30/11/2026) : un courrier par offre et par saison, mémorisé dans `offersAnnounced`
+  // (la liste des courriers est plafonnée, la mémoire non). Facultatif : ne bloque rien.
+  // Appelé à chaque avance de la carrière (jamais à la projection, qui reste en lecture seule).
+  function announceOffers(profile) {
+    const jobs = board(profile,reputation());
+    const year = seasonYear(profile);
+    // Anciennes sauvegardes : une offre annoncée sans valeurs figées prend celles du poste d'aujourd'hui.
+    const legacy = (profile.offersAnnounced ?? []).filter(offer => typeof offer === 'string' && offer.startsWith(year + '/'));
+    if (legacy.length) {
+      const upgraded = legacy.map(key => jobs.find(job => job.nation === key.slice(key.indexOf('/') + 1))).filter(Boolean)
+        .map(job => ({key:year + '/' + job.nation,nation:job.nation,...Object.fromEntries(frozenFields.map(field => [field,job[field]]))}));
+      profile = {...profile,offersAnnounced:[...profile.offersAnnounced.filter(offer => typeof offer !== 'string' || !offer.startsWith(year + '/')),
+        ...legacy.filter(key => !upgraded.some(item => item.key === key)),...upgraded]};
+    }
+    const known = new Set((profile.offersAnnounced ?? []).map(offer => offer.key ?? offer));
+    const fresh = jobs.filter(job => job.status === 'offre' && !known.has(year + '/' + job.nation));
+    if (!fresh.length) return profile;
+    const messages = fresh.map(job => ({id:`national-offer/${year}/${job.nation}`,kind:'international_job',date:profile.career.date,
+      title:selections.offerTitle(job.nation,job.name),body:offerBody(job),action:'national_job',nation:job.nation}));
+    // Valeurs annoncées figées : l'offre reste la même jusqu'à la fin de la saison (le poste s'affiche toujours « offre »).
+    const frozen = fresh.map(job => ({key:year + '/' + job.nation,nation:job.nation,...Object.fromEntries(frozenFields.map(field => [field,job[field]]))}));
+    return {...profile,offersAnnounced:[...(profile.offersAnnounced ?? []),...frozen].filter(offer => (offer.key ?? offer).startsWith(year + '/')),
+      mail:append(profile,messages)};
+  }
+  function seasonYear(profile) {
+    return Number(profile.career.date.slice(0,4)) - (Number(profile.career.date.slice(5,7)) < 7 ? 1 : 0);
+  }
+  const offerBody = job => `Poste de sélectionneur : ${job.salaryMin} à ${job.salaryMax} k€ par an, ${job.contractMin} à ${job.contractMax} ans.`;
+  // Courrier d'offre : tant que l'offre tient, titre et conditions sont lus sur le poste affiché dans Offres ;
+  // offre expirée (saison suivante, poste pris) : le courrier garde le texte reçu ce jour-là.
+  function offerMail(profile, mail, jobs) {
+    if (!mail.id.startsWith('national-offer/')) return mail;
+    const job = jobs.find(item => item.nation === mail.nation);
+    return job && job.status === 'offre' ? {...mail,title:selections.offerTitle(job.nation,job.name),body:offerBody(job)} : mail;
+  }
   // Réputation du manager (0-100) : profil de mobilité du club (manager-mobility, déjà corrigé par la presse) ;
   // 50 sans club dirigé.
   function reputation() {
@@ -373,9 +415,23 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   function board(profile, managerReputation, rankings) {
     const ids = [...new Set([...worldRanking.nations.map(row => row.id), ...teamIds])];
     const ranks = rankings ?? selections.worldRankings(worldRanking.nations, career.rankingPoints(profile.career, ids), teams);
-    return selections.jobBoard({teams,rankings:ranks,managedNation:role(profile).nation,seed:profile.career.seed,
-      date:profile.career.date,reputation:managerReputation})
-      .filter(job => manager.nationalOffers(profile.role,teamIds).includes(job.nation));
+    const open = manager.nationalOffers(profile.role,teamIds);
+    const rows = selections.jobBoard({teams,rankings:ranks,managedNation:role(profile).nation,seed:profile.career.seed,
+      date:profile.career.date,reputation:managerReputation}).filter(job => open.includes(job.nation));
+    // Offres déjà annoncées (cette saison) : même statut, mêmes chances, même salaire et même contrat jusqu'à la fin de la saison.
+    const year = seasonYear(profile);
+    // (ancienne sauvegarde : l'offre sans valeurs figées prend celles du poste d'aujourd'hui)
+    const frozen = new Map((profile.offersAnnounced ?? []).filter(offer => (offer.key ?? offer).startsWith(year + '/'))
+      .map(offer => typeof offer === 'object' ? [offer.nation,offer] : [offer.slice(offer.indexOf('/') + 1),rows.find(job => job.nation === offer.slice(offer.indexOf('/') + 1))])
+      .filter(([,offer]) => offer));
+    if (!frozen.size) return rows;
+    const kept = rows.map(job => frozen.has(job.nation) ? {...job,...pick(frozen.get(job.nation)),chance:chanceFor(managerReputation - frozen.get(job.nation).reputationRequired),status:'offre',offerReceived:true} : job);
+    for (const [nation,offer] of frozen) {
+      if (!kept.some(job => job.nation === nation) && open.includes(nation) && nation !== role(profile).nation) {
+        kept.push({nation,name:teamNames[nation],rank:null,tier:offer.tier,reputationRequired:offer.reputationRequired,...pick(offer),chance:chanceFor(managerReputation - offer.reputationRequired),status:'offre',offerReceived:true});
+      }
+    }
+    return kept.sort((a,b) => selections.JOB_STATUSES.indexOf(a.status) - selections.JOB_STATUSES.indexOf(b.status) || a.tier - b.tier);
   }
   // Partie lourde de project : {international, date, current (rencontre dirigée du jour), managedClub}.
   function projectCareer(profile, options) {

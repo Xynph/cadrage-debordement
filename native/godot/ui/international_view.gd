@@ -73,6 +73,7 @@ static func open_target(app: Control, nation_id: String) -> bool:
 	if not target_available(app, nation_id): return false
 	var reading: Dictionary = app.management_ui.get("international", {})
 	reading.navigation_id = nation_id
+	app.management_ui.international_cible = ""
 	app.management_ui.international = reading
 	return true
 
@@ -293,6 +294,15 @@ static func _add_play_button(app: Control, parent: Control, international: Dicti
 		parent.add_child(G.wrap("Prochain match · %s · %s" % [P.fixture_date(next), _fixture_name(next, names)]))
 
 static func build(app: Control) -> Control:
+	# Arrivée depuis un courrier (nation demandée) : on affiche toujours les onglets, jamais une fiche nation restée ouverte ;
+	# en section Offres la nation demandée est mise en avant (une seule fois).
+	var demande := str(app.management_ui.get("international_nation", ""))
+	if not demande.is_empty():
+		app.management_ui.international_nation = ""
+		app.management_ui.international_cible = demande if str(app.management_ui.get("international_section", "")) == "offers" else ""
+		var lecture: Dictionary = app.management_ui.get("international", {})
+		lecture.navigation_id = ""
+		app.management_ui.international = lecture
 	var target := team_by_id(app.model, str(app.management_ui.get("international", {}).get("navigation_id", "")))
 	if not target.is_empty(): return _nation_details(app, target)
 	var page := G.v(10)
@@ -319,8 +329,10 @@ static func build(app: Control) -> Control:
 		titres.append("Feuille de match")
 		tabs.add_child(Sheet.build(app, international, fixture, available))
 	tabs.current_tab = maxi(0, sections.find(app.management_ui.get("international_section", "")))
+	var depart := maxi(0, sections.find(app.management_ui.get("international_section", "")))
 	tabs.tab_changed.connect(func(index: int):
 		Visuel._fermer_fenetre(app)
+		if index != depart: app.management_ui.international_cible = ""
 		app.management_ui.international_section = sections[index])
 	# En-tête : onglets en pastilles (le TabContainer garde son nom et son ordre, sa barre est cachée).
 	var pastilles := SelVue.pastilles_onglets(tabs, sections, titres)
