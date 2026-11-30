@@ -403,12 +403,12 @@ static func _column_height(column: Control, width: float) -> float:
 		else: total += (block as Control).get_combined_minimum_size().y
 	return total + C.px(6)
 
-## Pastille d'échéance sur papier : voile orange (intensif) ou rouge (perte) si urgent, jamais doré ; horloge, mot et date en encre.
+## Pastille d'échéance sur papier : aplat franc orange (intensif) ou rouge (perte) si urgent, jamais doré ; horloge, mot et date en encre.
 static func _deadline_pill(words: String, urgent: bool = false) -> PanelContainer:
 	var pill := PanelContainer.new()
 	pill.name = "InboxDeadline"
 	pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var style := C.box(Color(C.Charte.PERTE if urgent else C.Charte.INTENSIF, .35), Color.TRANSPARENT, C.Charte.RAYON_PETIT, 0)
+	var style := C.box(C.Charte.PERTE if urgent else C.Charte.INTENSIF, Color.TRANSPARENT, C.Charte.RAYON_PETIT, 0)
 	style.content_margin_left = C.px(10)
 	style.content_margin_right = C.px(12)
 	style.content_margin_top = C.px(3)
