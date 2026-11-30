@@ -67,6 +67,8 @@ const EXTRAS := [
 	{"id": "salle-conseil-match", "libelle": "Salle du conseil · fenêtre d'un match", "type": "salle_conseil", "ballon": true},
 	{"id": "revue-de-presse", "libelle": "Compétitions · Revue de presse (Journal)", "type": "classements_onglet", "onglet": "revue"},
 	{"id": "revue-de-presse-historique", "libelle": "Compétitions · Revue de presse (Historique)", "type": "revue_vue", "vue": "historique"},
+	{"id": "revue-de-presse-historique-page2", "libelle": "Compétitions · Revue de presse (Historique, page 2)", "type": "revue_vue", "vue": "historique", "page": 1},
+	{"id": "revue-de-presse-recherche", "libelle": "Compétitions · Revue de presse (Historique, recherche d'un titre)", "type": "revue_vue", "vue": "historique", "page": 0, "recherche": "Rosegate"},
 	{"id": "revue-de-presse-article", "libelle": "Compétitions · Revue de presse, article ouvert", "type": "revue_vue", "vue": "journal", "ouvrir": "RevueUne"},
 	{"id": "revue-de-presse-journaliste", "libelle": "Compétitions · Revue de presse, fiche d'un journaliste", "type": "revue_vue", "vue": "journal", "ouvrir": "RevueSignature_*"},
 	{"id": "v2-recrutement-offre", "libelle": "Recrutement : écran Offre au joueur", "type": "recrutement_etape", "etape": "offre"},
@@ -767,7 +769,7 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			app.management_ui.erase("competition_page")
 			if not app.management_ui.get("competition") is Dictionary: app.management_ui.competition = {}
 			app.management_ui.competition.tab = "revue"
-			app.management_ui["revue"] = {"vue": str(ecran.vue), "page": 0, "filtre": "", "recherche": ""}
+			app.management_ui["revue"] = {"vue": str(ecran.vue), "page": int(ecran.get("page", 0)), "filtre": "", "recherche": str(ecran.get("recherche", ""))}
 			app._navigate("Classements")
 			await stabiliser()
 			if app.route != "Classements": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}

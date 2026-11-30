@@ -660,21 +660,11 @@ static func _jour_mois(d: String) -> String:
 	var morceaux := Donnees.date_courte(d).split(" ")
 	return " ".join(morceaux.slice(1)) if morceaux.size() > 1 else ""
 
-static func _articles_filtres(ctx: Dictionary, semaine: Dictionary) -> Array:
-	var etat: Dictionary = ctx.etat
-	var filtre := str(etat.get("filtre", ""))
-	var q := str(etat.get("recherche", "")).strip_edges().to_lower()
-	var out: Array = []
-	for a: Dictionary in semaine.articles:
-		if filtre != "" and str(a.get("journaliste", {}).get("outlet", "")) != filtre: continue
-		if q != "" and not str(a.titre).to_lower().contains(q): continue
-		out.append(a)
-	return out
-
 ## Dessine l'en-tête et les colonnes de semaines dans `tenir` (vidé avant) ; rend la hauteur de la feuille.
 static func _dessiner_archives(feuille: Control, tenir: Control, ctx: Dictionary) -> float:
 	var etat: Dictionary = ctx.etat
-	var archives: Array = ctx.archives
+	# Recherche et filtre de média portent sur toutes les archives ; la pagination vient après (semaines vides retirées).
+	var archives: Array = Donnees.filtrer(ctx.archives, str(etat.get("filtre", "")), str(etat.get("recherche", "")))
 	var page_i := clampi(int(etat.get("page", 0)), 0, maxi(0, (archives.size() - 1) / Donnees.SEMAINES_PAR_PAGE))
 	etat["page"] = page_i
 	var pages := maxi(1, int(ceil(archives.size() / float(Donnees.SEMAINES_PAR_PAGE))))
@@ -682,7 +672,7 @@ static func _dessiner_archives(feuille: Control, tenir: Control, ctx: Dictionary
 	var total := 0
 	var visibles: Array = []
 	for s: Dictionary in semaines:
-		var liste := _articles_filtres(ctx, s)
+		var liste: Array = s.articles
 		visibles.append(liste)
 		total += liste.size()
 	var saison := G.season_label(ctx.numero.saison) if str(ctx.numero.saison) != "" else ""
