@@ -295,6 +295,7 @@
       "tests/save-sections-incremental.cjs": 61,
       "tests/saves.cjs": 14,
       "tests/season-label.cjs": 13,
+      "tests/season-recap.cjs": 246,
       "tests/srp-world-calendar.cjs": 16,
       "tests/staff-career.cjs": 2,
       "tests/staff-contract-quality-audit.cjs": 2,
