@@ -245,13 +245,16 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 	var conditions := _conditions(app, fond, zone, d, player_id) if libre else {}
 	var bloquee := not refus.is_empty() or bool(conditions.get("role_manquant", false))
 	if libre: _refus(app, fond, zone, refus)
-	var hauteur := 100.0 if libre else 134.0
+	# Petite fenêtre (densité < 0,75) : cases un peu moins hautes, pour que les trois rangées de conditions (cibles de 24 px)
+	# tiennent sans toucher la grille ni la masse salariale (montants inchangés, 22 px).
+	var serre := libre and C.dense()
+	var hauteur := (92.0 if serre else 100.0) if libre else 134.0
 	var y0 := 104.0 if libre else 112.0
-	var pas := 10.0 if libre else 14.0
+	var pas := (8.0 if serre else 10.0) if libre else 14.0
 	# Joueur libre : montant lisible en 1440p dans la borne des anciens champs de saisie (18 à 22 px).
 	var base_montant := 44.0 if libre else 62.0
 	var taille_montant := 22 if libre else 44
-	var y_pastille := 58.0 if libre else 80.0
+	var y_pastille := (54.0 if serre else 58.0) if libre else 80.0
 	var voulue := demande(a, d).duplicate()
 	# Une case ne propose jamais moins que le plancher hebdomadaire accepté par le moteur (devis.plancher) :
 	# une demande sous ce plancher se lit et part au plancher, une demande au-dessus reste exacte.
@@ -385,7 +388,8 @@ static func _conditions(app: Control, fond: Control, zone: Rect2, d: Dictionary,
 	# Petite fenêtre : rangées Rôle / Prime / Clause espacées pour que les cibles de 24 px ne se touchent pas (44 à 1920/2560) ;
 	# le bloc remonte d'une partie de l'écart pour que la clause reste au-dessus de la masse salariale.
 	var pas := maxf(44.0, C.reach(34.0) + 2.0)
-	var y := 434.0 - (pas - 44.0) * 1.5
+	# Grille (cases de 92 px en petite fenêtre) finie à 396 ; trois rangées espacées de `pas` finies avant la masse (558).
+	var y := 412.0 if C.dense() else 434.0
 	var redessiner := func(): app._render()
 	# Rôle promis : rôles que le club peut tenir (les autres barrés, raison en bulle) ; le rôle attendu porte un drapeau.
 	var roles: Dictionary = {}

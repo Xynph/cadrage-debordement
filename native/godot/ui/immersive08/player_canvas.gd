@@ -234,10 +234,16 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 			for p: Variant in (vivier.get(cle,[]) if vivier.get(cle) is Array else []):
 				if source_dossier.is_empty() and p is Dictionary and str(p.get("playerId",p.get("id",""))) == id and str(p.get("name","")) != "": source_dossier = "regen-" + cle
 		if not source_dossier.is_empty():
-			var dossier := "Dossier de la piste →"
-			var largeur_dossier := _largeur(dossier,21)
+			# Pastille commune (icône dossier + un mot, jamais un lien à flèche : charte) ; la commande garde le nom FicheDossierPiste.
+			var largeur_dossier: float = Pieces.largeur_pastille("Dossier","folder")
 			reserve = largeur_dossier + 28.0
-			_lien(page,Rect2(2248-largeur_dossier,4,largeur_dossier,38),dossier,func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir_dossier(app,source_dossier,id),"FicheDossierPiste")
+			Pieces.pastille(page,2248.0-largeur_dossier,2,"Dossier","folder","FicheDossierPisteForme","",Charte.IVOIRE,Charte.PANNEAU_3)
+			var forme := page.get_node("FicheDossierPisteForme") as Control
+			var vers_dossier := Pieces.rendre_cliquable(forme,Vector2(largeur_dossier,34),func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir_dossier(app,source_dossier,id),"FicheDossierPiste","Dossier de la piste","Dossier de la piste",Charte.RAYON_PILULE)
+			vers_dossier.tooltip_text = "Dossier de la piste"
+			# Petite fenêtre : zone cliquable portée à 24 px (le dessin de la pastille ne bouge pas).
+			vers_dossier.set_meta("cible_posee", true)
+			C.cible(vers_dossier)
 	# Affaire de transfert ouverte pour ce joueur : bandeau cliquable vers la page de son étape (écrans de transfert).
 	var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
 	var affaire: Dictionary = Transfert.affaire_du_joueur(app,id)
