@@ -88,6 +88,17 @@ func cliquables(large: bool = true) -> void:
 		var avant := str(app.route)
 		bouton.pressed.emit()
 		await settle()
+		# « Mon carnet → » (#1397, demande de Léo) est l'unique fenêtre voulue du Bureau large : le carnet de carrière. Accord
+		# de Léo via le directeur, 30/11 : le contrôle attend cette fenêtre-là et la ferme, pour que les suivants restent exacts.
+		if nom == "OpenCoachNotebook":
+			var carnet := app.get_node_or_null("CoachNotebook") as Window
+			check(carnet != null and carnet.visible and fenetres().size() == fenetres_de_base + 1, "« Mon carnet » ouvre le carnet de carrière, une seule fenêtre")
+			if carnet != null:
+				carnet.hide()
+				carnet.queue_free()
+			await settle()
+			check(fenetres().size() <= fenetres_de_base, "Le carnet fermé ne laisse aucune fenêtre")
+			continue
 		check(fenetres().size() <= fenetres_de_base, "Aucune fenêtre ouverte par « %s »" % nom)
 		var ouvert := ouvre_quelque_chose()
 		# « Suivre le conseil » peut présélectionner sans quitter l'écran si Gabi n'a rien à proposer : alors le bouton n'existe pas.
