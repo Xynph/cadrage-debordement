@@ -27,7 +27,16 @@ const GAP := 16
 const TOP := 0
 ## Bandeau d'illustration voilé de l'affiche (≤ 160 px réels : 170 unités ≈ 124 px à 1920).
 const BAND := 118
-const FIXTURE_H := 430
+## Carte du prochain match pleine largeur (refonte du 30/11/2026) et sa bande « nos 5 / dernier duel / leurs 5 » en bas.
+const FIXTURE_H := 500
+const FORME_H := 104
+## Trois colonnes sous la carte (classement ; action à faire + groupe ; courrier + saison) : largeurs et hauteurs.
+const COL_W := [740, 740, 736]
+const COL_H := 760
+const ACTIONS_H := 230
+const JOURNAL_H := 420
+## Hauteur d'une ligne du classement complet, pour adapter la colonne aux grandes ligues.
+const STANDING_ROW_H := 40
 const ROW2_H := 430
 const ROW3_H := 295
 ## Lignes du classement court (notre club et ses voisines).

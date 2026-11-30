@@ -1,5 +1,5 @@
 extends "res://ui/immersive08/office_socle.gd"
-## Écran Bureau : compte à rebours et affiche du prochain match (bandeau, face-à-face, semaine sans match, direct ; découpe de office_canvas.gd, sans changement).
+## Écran Bureau : compte à rebours et carte du prochain match pleine largeur (aux couleurs de l'adversaire, bande des derniers résultats ; semaine sans match, direct).
 
 ## « SAMEDI, DANS 4 JOURS » depuis la date du jour du moteur et celle du match ; vide si l'une manque.
 static func compte_a_rebours(app: Control, fixture: Dictionary) -> String:
@@ -17,142 +17,447 @@ static func compte_a_rebours(app: Control, fixture: Dictionary) -> String:
 	return "%s, DANS %d JOURS" % [nom, jours]
 
 # ---------------------------------------------------------------------------------------------------------
-# Affiche du prochain match
+# Affiche du prochain match (refonte du 30/11/2026, maquette « bureau-opt1 » validée par Léo)
 # ---------------------------------------------------------------------------------------------------------
 
-static func _fixture(card: Panel, app: Control, w: int = 1496) -> void:
+const IdentiteClub = preload("res://ui/contextual/rooms/room_identity.gd")
+const ReboursMatch = preload("res://ui/rebours_match.gd")
+const CouleursLigues = preload("res://ui/immersive08/dans_le_monde_actus.gd")
+## Deux couleurs de club plus proches que ce seuil (distance RVB) : la carte passe en fond sombre cerclé de crème,
+## comme les plaques d'équipe de l'avant-match (match_avant_affiche.gd, CLUBS_PROCHES).
+const CLUBS_PROCHES := 0.22
+const MOIS_COURTS := ["JANV.", "FÉVR.", "MARS", "AVR.", "MAI", "JUIN", "JUIL.", "AOÛT", "SEPT.", "OCT.", "NOV.", "DÉC."]
+const MOIS_MINUSCULES := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+const JOURS_COURTS := ["DIM.", "LUN.", "MAR.", "MER.", "JEU.", "VEN.", "SAM."]
+## Bloc d'un club (écusson, nom, rang) à gauche et à droite de la carte ; colonne centrale entre les deux.
+const BLOC_CLUB := 590.0
+
+static func _fixture(card: Panel, app: Control, w: int = PAGE_WIDTH) -> void:
 	card.clip_contents = true
-	# Photo et liseré de club suivent les coins arrondis du panneau.
+	# Photo et fond suivent les coins arrondis du panneau.
 	card.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	Charte.ombre_derriere(card)
-	var photo := D.photo(card, P.fixture_ground(app.model.meta, "office-hero"), Rect2(0, 0, w, BAND), .53)
-	photo.name = "OfficeFixturePhoto"
-	D.rect(card, Rect2(0, 0, w, BAND), Color(Charte.FOND, .74)).name = "OfficeFixtureVeil"
-	var territory := Office.territory_art(app.model.club, true)
-	if territory != null:
-		card.add_child(territory)
-		D.place(territory, Rect2(w - 700, 10, 684, BAND - 20))
-		# Les vignettes du club ouvrent l'écran Club (jamais une tuile légendée qui ne fait rien).
-		var ouvrir := _zone(card, Rect2(w - 700, 10, 684, BAND - 20), "", func(): app._navigate("Club"), "OfficeTerritoryOpen", 20)
-		ouvrir.tooltip_text = "Ouvrir l'écran Club"
-		ouvrir.accessibility_name = "Ouvrir l'écran Club"
-	var signature: Color = Charte.club_trait(app.accent)
-	D.rect(card, Rect2(0, 0, 5, FIXTURE_H), signature)
-	var body := Control.new()
-	body.name = "OfficeFixtureBody"
-	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(body)
-	D.place(body, Rect2(0, BAND, w, FIXTURE_H - BAND))
 	var match_info := Office.live_match(app.model)
-	if not match_info.is_empty():
-		_live_content(body, app, match_info)
-		return
 	var next: Dictionary = app.model.next if app.model.get("next") is Dictionary else {}
-	if next.is_empty():
-		_sans_prochain(card, body, app)
+	if not match_info.is_empty() or next.is_empty():
+		# Direct, semaine exempte, préparation, intersaison : bandeau photo voilé, puis le contenu dessous.
+		var photo := D.photo(card, P.fixture_ground(app.model.meta, "office-hero"), Rect2(0, 0, w, BAND), .53)
+		photo.name = "OfficeFixturePhoto"
+		D.rect(card, Rect2(0, 0, w, BAND), Color(Charte.FOND, .74)).name = "OfficeFixtureVeil"
+		D.rect(card, Rect2(0, 0, 5, FIXTURE_H), Charte.club_trait(_accent(app)))
+		var body := Control.new()
+		body.name = "OfficeFixtureBody"
+		body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(body)
+		D.place(body, Rect2(0, BAND, w, FIXTURE_H - BAND))
+		if not match_info.is_empty(): _live_content(body, app, match_info)
+		else: _sans_prochain(card, body, app)
+		# Le calendrier reste à un clic (la frise « Prochains matchs » n'est plus au Bureau).
+		_lien(card, w - 24, FIXTURE_H - 64, "Calendrier →", func(): app._navigate("Calendrier"), "OfficeCalendarAction", 20, true)
 		return
 	_prochain(card, app, next, w)
 
-## Rencontre à venir : bandeau (caption + compte à rebours), clubs, date, lieu, feuille, face-à-face, actions.
+static func _accent(app: Control) -> Color:
+	return app.get("accent") if app.get("accent") is Color else Charte.CLUB
+
+## Couleurs de la carte : fond = couleur primaire de l'adversaire ; encre crème ou nuit selon le contraste ; anneau
+## (fond sombre cerclé de crème) si l'adversaire porte presque nos couleurs. Jamais d'aplat doré (réservé à Continuer).
+static func _teintes(model: Dictionary, adversaire: Dictionary) -> Dictionary:
+	var eux := IdentiteClub.primary(G.identity(adversaire))
+	var nous := IdentiteClub.primary(G.identity(model.get("club", {})))
+	var anneau := not adversaire.is_empty() and _distance(eux, nous) < CLUBS_PROCHES
+	var fond := eux
+	if Charte._proche_de_l_or(fond): fond = fond.darkened(.45)
+	if anneau: fond = Charte.PANNEAU_3
+	var encre := Charte.IVOIRE if anneau or Charte.contraste(Charte.IVOIRE, fond) >= 3.0 else Charte.NUIT
+	return {"fond": fond, "encre": encre, "anneau": anneau}
+
+static func _distance(a: Color, b: Color) -> float:
+	return sqrt(pow(a.r - b.r, 2.0) + pow(a.g - b.g, 2.0) + pow(a.b - b.b, 2.0))
+
+## Rencontre à venir : fond aux couleurs de l'adversaire, deux grands écussons et noms, compétition, journée, date en
+## très grand, heure / lieu / stade, rang, points et forme des deux clubs, J-x, préparation ; bande des derniers résultats.
 static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> void:
-	var match_label := str(next.get("label", P.league_name(app.model)))
-	var competition := Office.fixture_stage(app.model, next, match_label)
-	var location := "NEUTRE" if next.get("neutral", false) else "DOMICILE" if next.get("home", {}).get("id") == app.model.club.id else "EXTÉRIEUR"
-	var caption := D.text(card, 28, 62, "PROCHAIN MATCH · %s · %s" % [competition.to_upper(), location], 20, Charte.IVOIRE, 700, w - 780)
-	caption.name = "OfficeFixtureCaption"
-	Office.describe_fixture(caption, match_label + " · " + location)
-	var reste := compte_a_rebours(app, next)
-	if not reste.is_empty(): _ex(D.text(card, 28, 104, reste, 34, Charte.IVOIRE, 800, w - 780)).name = "OfficeFixtureCountdown"
-	if P.is_derby(app.model): D.derby_chip(card, Rect2(minf(28 + _largeur(caption.text, 20, C.font(700)) + 18, w - 900), 38, 98, 29))
+	var model: Dictionary = app.model
 	var home: Dictionary = next.get("home", {})
 	var away: Dictionary = next.get("away", {})
-	var demi := w / 2.0
-	var y0 := BAND + 16
-	# Les deux clubs classés : le rang est déjà dans la ligne « Classement » du face-à-face, juste dessous. Le répéter sous
-	# le nom du club de droite le collait aux en-têtes du tableau ; on ne le garde que si le face-à-face ne l'a pas.
-	var rang_sous_nom := not (home.has("rank") and home.has("points") and away.has("rank") and away.has("points"))
+	var own: Variant = model.get("club", {}).get("id")
+	var adversaire: Dictionary = away if home.get("id") == own else home
+	var teintes := _teintes(model, adversaire)
+	var encre: Color = teintes.encre
+	var style := (card.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	style.bg_color = teintes.fond
+	if teintes.anneau:
+		style.border_color = Charte.IVOIRE
+		style.set_border_width_all(maxi(2, C.px(3)))
+	card.add_theme_stylebox_override("panel", style)
+	# Photo de stade voilée : une texture sur la couleur du club, jamais un aplat qui la masque.
+	var photo := D.photo(card, P.fixture_ground(model.meta, "office-hero"), Rect2(0, 0, w, FIXTURE_H), .5)
+	photo.name = "OfficeFixturePhoto"
+	photo.modulate = Color(1, 1, 1, .2 if encre == Charte.IVOIRE else .12)
+	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var voile := D.rect(card, Rect2(0, 0, w, FIXTURE_H - FORME_H), Color(Charte.NUIT, .16 if encre == Charte.IVOIRE else .0))
+	voile.name = "OfficeFixtureVeil"
+	var match_label := str(next.get("label", P.league_name(model)))
+	var location := "NEUTRE" if next.get("neutral", false) else "À DOMICILE" if home.get("id") == own else "À L’EXTÉRIEUR"
+	var centre := w / 2.0
+	var largeur_centre := w - 2.0 * (BLOC_CLUB + 24.0)
+	# Badge de compétition : couleur fixe de la ligue ; clic = calendrier.
+	var competition := Office.fixture_competition(model, next)
+	var couleur_ligue: Color = CouleursLigues.couleur(str(next.get("competitionId", next.get("leagueId", model.get("meta", {}).get("leagueId", "")))))
+	var encre_ligue := Charte.NUIT if Charte.contraste(Charte.NUIT, couleur_ligue) >= Charte.contraste(Charte.IVOIRE, couleur_ligue) else Charte.IVOIRE
+	var badge_w := minf(largeur_centre, _largeur(competition, 22, C.font(700)) + 84)
+	var badge := D.rect(card, Rect2(centre - badge_w / 2.0, 24, badge_w, 42), couleur_ligue, 21)
+	badge.name = "OfficeFixtureCompetition"
+	var trophee := C.icon("trophy", 24, encre_ligue)
+	badge.add_child(trophee)
+	D.place(trophee, Rect2(22, 9, 24, 24))
+	D.text(badge, 54, 29, competition, 22, encre_ligue, 700, badge_w - 70)
+	_zone_simple(card, Rect2(centre - badge_w / 2.0, 24, badge_w, 42), func(): app._navigate("Calendrier"), "OfficeCalendarAction", "Calendrier · " + competition)
+	if P.is_derby(model): D.derby_chip(card, Rect2(centre + badge_w / 2.0 + 12, 30, 98, 30))
+	# Journée et date en très grand (Anton) : clic sur la date = la date au calendrier.
+	var etape := Office.fixture_stage(model, next, match_label)
+	var journee := "JOURNÉE " + etape.substr(1) if etape.length() > 1 and etape.begins_with("J") and etape.substr(1).is_valid_int() else etape.to_upper()
+	var caption := _anton(card, centre, 114, ("%s · PROCHAIN MATCH" % journee) if not journee.is_empty() else "PROCHAIN MATCH", 32, Color(encre, .86), largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
+	caption.name = "OfficeFixtureCaption"
+	Office.describe_fixture(caption, match_label + " · " + location)
+	var date_iso := str(next.get("date", ""))
+	var grande := _date_affiche(date_iso)
+	if grande.is_empty(): grande = "SEMAINE %d" % [int(next.get("week", 0)) + 1]
+	var date := _anton(card, centre, 222, grande, _taille_anton(grande, 104, 56, largeur_centre), encre, largeur_centre, HORIZONTAL_ALIGNMENT_CENTER)
+	date.name = "OfficeFixtureDate"
+	date.tooltip_text = P.fixture_date(next, true) + " · " + competition
+	_label_reading(app, card, date, Office.date_reading_target(app, next), "OfficeNextDate", date.tooltip_text)
+	# Heure, domicile / extérieur / neutre, stade : pilules sombres (lisibles sur toutes les couleurs de club).
+	var pilules: Array = []
+	var heure := str(next.get("kickoffLocal", ""))
+	if not heure.is_empty(): pilules.append(["clock", heure + (" (heure locale)" if next.get("timezone") == "Europe/London" else ""), "OfficeFixtureKickoff"])
+	pilules.append([C.fixture_location_icon(P.fixture_location_kind(next, own)), location, "OfficeFixtureLocation"])
+	var terrain := P.fixture_venue(next, false)
+	if not terrain.is_empty(): pilules.append(["globe", terrain, "OfficeFixtureVenue"])
+	_rangee_pilules(card, pilules, centre, 246, 46, largeur_centre)
+	# J-x, feuille de match, préparation, dossier adverse.
+	var aujourd := str(model.get("meta", {}).get("calendarToday", ""))
+	var jours := ReboursMatch.jours(aujourd, date_iso) if not aujourd.is_empty() else -1
+	var valide: bool = model.get("selection", {}).get("valid", false)
+	var actions: Array = []
+	if jours >= 0: actions.append(["jx", 92.0])
+	actions.append(["feuille", 70.0])
+	actions.append(["preparer", 300.0])
+	actions.append(["dossier", 290.0])
+	var total := 0.0
+	for a: Array in actions: total += float(a[1])
+	total += 14.0 * (actions.size() - 1)
+	var x := centre - total / 2.0
+	var y := 312.0
+	for a: Array in actions:
+		var large := float(a[1])
+		match str(a[0]):
+			"jx":
+				D.rect(card, Rect2(x, y, large, 54), Color(Charte.NUIT, .55), 8)
+				var jx := _anton(card, x + large / 2.0, y + 39, ReboursMatch.texte(jours), 30, Charte.IVOIRE, large, HORIZONTAL_ALIGNMENT_CENTER)
+				jx.name = "OfficeFixtureCountdown"
+				jx.tooltip_text = compte_a_rebours(app, next).capitalize()
+				jx.mouse_filter = Control.MOUSE_FILTER_PASS
+			"feuille":
+				# Feuille de match : coche verte si complète, sinon alerte ; clic = composition (les 23).
+				D.rect(card, Rect2(x, y, large, 54), Color(Charte.NUIT, .55), 27)
+				var signe := C.icon("check" if valide else "warning", 28, Charte.V if valide else Charte.INTENSIF)
+				card.add_child(signe)
+				D.place(signe, Rect2(x + large / 2.0 - 14, y + 13, 28, 28))
+				_zone_simple(card, Rect2(x, y, large, 54), func(): app._navigate("Composition"), "OfficeSelectionAction", "Feuille de match complète" if valide else "Feuille de match à préparer")
+			"preparer":
+				D.rect(card, Rect2(x, y, large, 54), Color(Charte.NUIT, .55), 27)
+				_contour_clair(_principal(card, Rect2(x, y, large, 54), "Préparer le match", func(): app._navigate("Préparation"), "OfficePreparationAction", _accent(app), ""))
+			"dossier":
+				D.rect(card, Rect2(x, y, large, 54), Color(Charte.NUIT, .55), 27)
+				_contour_clair(_principal(card, Rect2(x, y, large, 54), "Dossier adverse", func(): _dossier_adverse(app, adversaire), "OfficeOpponentFileAction", _accent(app), ""))
+		x += large + 14.0
+	# Les deux clubs : grand écusson (initiales gardées), nom en Anton sans troncature, rang · points · forme.
 	for cote in 2:
 		var club: Dictionary = home if cote == 0 else away
-		var x0 := 28.0 if cote == 0 else demi + 40.0
-		var base := y0 + 52
-		_crest(card, club, Rect2(x0, y0, 64, 64))
-		Office.reading_overlay(app, card, Rect2(x0, y0, 64, 64), Office.club_reading_target(app, club), "OfficeNext%sClubCrest" % ["Home" if cote == 0 else "Away"], G.club_name(club))
-		var nom := _ex(D.text(card, x0 + 84, base, G.club_name(club).to_upper(), 44, Charte.IVOIRE, 800, demi - 160))
-		_label_reading(app, card, nom, Office.club_reading_target(app, club), "OfficeNext%sClubName" % ["Home" if cote == 0 else "Away"], nom.text)
-		if rang_sous_nom and club.has("rank") and club.has("points"):
-			var rang := G.n(club.rank)
-			var texte := "%s%s · %s pts" % [rang, "er" if rang == "1" else "e", G.n(club.points)] if P.standings_open(club) else "Pas encore classé · %s pts" % G.n(club.points)
-			D.text(card, x0 + 84, base + 28, texte, 20, Charte.club_texte(app.accent) if club.get("id") == app.model.club.id else Charte.IVOIRE_2, 600, demi - 160)
-	D.text(card, demi, y0 + 46, "CONTRE", 20, Charte.IVOIRE_2, 700, 120, HORIZONTAL_ALIGNMENT_CENTER)
-	# Colonne de gauche : quand, où, feuille, actions.
-	var y := y0 + 90
-	var calendrier := C.icon("calendar", 25, Charte.IVOIRE_2)
-	card.add_child(calendrier)
-	D.place(calendrier, Rect2(28, y + 4, 25, 25))
-	var date := P.fixture_date(next, true)
-	if date.is_empty(): date = "SEMAINE %d" % [int(next.get("week", 0)) + 1]
-	var quand := D.text(card, 66, y + 26, date + " · " + Office.fixture_competition(app.model, next), 21, Charte.IVOIRE, 600, 740, HORIZONTAL_ALIGNMENT_LEFT, true)
-	quand.name = "OfficeFixtureDate"
-	_label_reading(app, card, quand, Office.date_reading_target(app, next), "OfficeNextDate", quand.text)
-	var terrain := P.fixture_venue(next, false)
-	if not terrain.is_empty():
-		var maison := C.icon("home", 23, Charte.IVOIRE_2)
-		card.add_child(maison)
-		D.place(maison, Rect2(29, y + 40, 23, 23))
-		D.text(card, 66, y + 60, terrain, 21, Charte.IVOIRE_2, 500, 640, HORIZONTAL_ALIGNMENT_LEFT, true).name = "OfficeFixtureVenue"
-	var valide: bool = app.model.get("selection", {}).get("valid", false)
-	D.text(card, 28, y + 98, "Feuille complète" if valide else "Feuille à préparer", 21, Charte.V if valide else Charte.IVOIRE, 700, 330)
-	_principal(card, Rect2(28, y + 118, 340, 54), app.match_day_caption("PRÉPARER LE MATCH").trim_suffix("  →"), func(): app._navigate("Préparation"), "OfficePreparationAction", app.accent)
-	_lien(card, 392, y + 129, "Vérifier les 23 →", func(): app._navigate("Composition"), "OfficeSelectionAction", 21)
-	_face_a_face(card, app, home, away, Rect2(demi + 40, y - 8, demi - 68, 190))
+		var cle := "Home" if cote == 0 else "Away"
+		var cx := 24.0 + BLOC_CLUB / 2.0 if cote == 0 else w - 24.0 - BLOC_CLUB / 2.0
+		var cible := Office.club_reading_target(app, club)
+		_crest(card, club, Rect2(cx - 85, 22, 170, 170))
+		Office.reading_overlay(app, card, Rect2(cx - 85, 22, 170, 170), cible, "OfficeNext%sClubCrest" % cle, G.club_name(club))
+		var nom_texte := G.club_name(club).to_upper()
+		var nom := _anton(card, cx, 262, nom_texte, _taille_anton(nom_texte, 60, 26, BLOC_CLUB), encre, BLOC_CLUB, HORIZONTAL_ALIGNMENT_CENTER)
+		_label_reading(app, card, nom, cible, "OfficeNext%sClubName" % cle, nom_texte)
+		_rang_forme(card, app, club, cx, 282)
+	_bande_forme(card, app, next, home, away, w)
 
-## Face-à-face chiffré (emprunt à la variante 3) : une ligne par donnée connue des deux clubs, jamais inventée.
-static func _face_a_face(card: Control, app: Control, home: Dictionary, away: Dictionary, zone: Rect2) -> void:
-	var lignes: Array = []
-	var rows: Array[Dictionary] = [_ligne_club(app.model, home.get("id")), _ligne_club(app.model, away.get("id"))]
-	var equipes: Array[Dictionary] = [home, away]
-	var rang: Array[String] = ["", ""]
-	for i in 2:
-		var equipe: Dictionary = equipes[i]
-		var ligne: Dictionary = rows[i]
-		var source: Dictionary = equipe if equipe.has("rank") and equipe.has("points") else ligne
-		if source.has("rank") and source.has("points"):
-			var r := G.n(source.rank)
-			rang[i] = "%s%s · %s pts" % [r, "er" if r == "1" else "e", G.n(source.points)] if P.standings_open(source) else "Pas encore classé"
-	if not rang[0].is_empty() and not rang[1].is_empty(): lignes.append(["Classement", rang[0], rang[1]])
-	if rows.all(func(r: Dictionary): return r.get("form") is Array and not r.form.is_empty()): lignes.append(["5 derniers", rows[0].form, rows[1].form])
-	if rows.all(func(r: Dictionary): return r.has("won") and r.has("drawn") and r.has("lost") and int(r.get("played", 0)) > 0):
-		lignes.append(["Bilan", "%sV · %sN · %sD" % [G.n(rows[0].won), G.n(rows[0].drawn), G.n(rows[0].lost)], "%sV · %sN · %sD" % [G.n(rows[1].won), G.n(rows[1].drawn), G.n(rows[1].lost)]])
-	if rows.all(func(r: Dictionary): return r.has("pf") and r.has("pa") and int(r.get("played", 0)) > 0):
-		lignes.append(["Différence de points", "%+d" % (int(rows[0].pf) - int(rows[0].pa)), "%+d" % (int(rows[1].pf) - int(rows[1].pa))])
-	var panneau := D.rect(card, zone, Color(Charte.PANNEAU_2, .0))
-	panneau.name = "OfficeFaceAFace"
-	var l := zone.size.x
-	var tete_g := D.text(card, zone.position.x, zone.position.y + 16, G.club_name(home).to_upper(), 17, Charte.IVOIRE_2, 700, l * .36)
-	Office.reading_overlay(app, card, Rect2(tete_g.position.x / C.density, tete_g.position.y / C.density - 6, tete_g.size.x / C.density, 32), Office.club_reading_target(app, home), "OfficeFaceHomeClub", tete_g.text)
-	D.text(card, zone.position.x + l / 2.0, zone.position.y + 16, "FACE À FACE", 17, Charte.IVOIRE, 700, l * .28, HORIZONTAL_ALIGNMENT_CENTER)
-	var tete_d := D.text(card, zone.position.x + l, zone.position.y + 16, G.club_name(away).to_upper(), 17, Charte.IVOIRE_2, 700, l * .36, HORIZONTAL_ALIGNMENT_RIGHT)
-	Office.reading_overlay(app, card, Rect2(tete_d.position.x / C.density, tete_d.position.y / C.density - 6, tete_d.size.x / C.density, 32), Office.club_reading_target(app, away), "OfficeFaceAwayClub", tete_d.text)
-	if lignes.is_empty():
-		D.text(card, zone.position.x + l / 2.0, zone.position.y + 70, "Début de saison : aucun match joué.", 20, Charte.IVOIRE_2, 500, l, HORIZONTAL_ALIGNMENT_CENTER, true)
+## Pilule sombre « 3e · 16 pts · ●●●●● » sous le nom d'un club (rang, points, cinq derniers résultats) ; clic = classement.
+static func _rang_forme(card: Control, app: Control, club: Dictionary, cx: float, y: float) -> void:
+	var ligne := _ligne_club(app.model, club.get("id"))
+	var source: Dictionary = club if club.has("rank") and club.has("points") else ligne
+	var forme: Array = ligne.get("form", []) if ligne.get("form") is Array else []
+	forme = forme.slice(maxi(0, forme.size() - 5))
+	var rang := ""
+	var points := ""
+	if source.has("rank") and source.has("points"):
+		rang = _ordinal(source.rank) if P.standings_open(source) else "—"
+		points = "%s pts" % G.n(source.points)
+	if rang.is_empty() and forme.is_empty(): return
+	var l_rang := _largeur_anton(rang, 34) if not rang.is_empty() else 0.0
+	var l_points := _largeur(points, 20, C.font(700)) if not points.is_empty() else 0.0
+	var largeur := 48.0 + (l_rang + 10.0 + l_points if not rang.is_empty() else 0.0) + (18.0 + forme.size() * 34.0 - 4.0 if not forme.is_empty() else 0.0)
+	var x := cx - largeur / 2.0
+	D.rect(card, Rect2(x, y, largeur, 48), Color(Charte.NUIT, .55), 8)
+	var cx2 := x + 24.0
+	if not rang.is_empty():
+		_anton(card, cx2, y + 38, rang, 34, Charte.IVOIRE, l_rang + 4)
+		cx2 += l_rang + 10.0
+		D.text(card, cx2, y + 34, points, 20, Charte.IVOIRE_2, 700, l_points + 4)
+		cx2 += l_points + 18.0
+	for i in forme.size(): _pastille_pleine(card, cx2 + i * 34.0, y + 11, str(forme[i]))
+	_zone_simple(card, Rect2(x, y, largeur, 48), func(): Office.open_current_standings(app), "OfficeFixtureRank_" + G.n(club.get("id", "")).validate_node_name(), "Classement · " + G.club_name(club))
+
+# ---- Bande du bas : nos 5 derniers, dernier duel, leurs 5 derniers -------------------------------------------------
+
+static func _bande_forme(card: Panel, app: Control, next: Dictionary, home: Dictionary, away: Dictionary, w: int) -> void:
+	var model: Dictionary = app.model
+	var own: Variant = model.get("club", {}).get("id")
+	var y0 := float(FIXTURE_H - FORME_H)
+	var bande := D.rect(card, Rect2(0, y0, w, FORME_H), Color(Charte.NUIT, .5))
+	bande.name = "OfficeFaceAFace"
+	var avant: Dictionary = model.get("clubLife", {}).get("avantMatch") if model.get("clubLife", {}).get("avantMatch") is Dictionary else {}
+	var formes: Array = avant.get("formeMatchs", []) if avant.get("formeMatchs") is Array else []
+	for cote in 2:
+		var club: Dictionary = home if cote == 0 else away
+		var nous: bool = club.get("id") == own
+		var gauche := cote == 0
+		var mots := ["NOS 5", "DERNIERS"] if nous else ["LEURS 5", "DERNIERS"]
+		for i in 2:
+			var etiquette := _anton(card, 32.0 if gauche else w - 32.0, y0 + 48 + i * 24, mots[i], 18, Charte.IVOIRE_2, 110, HORIZONTAL_ALIGNMENT_LEFT if gauche else HORIZONTAL_ALIGNMENT_RIGHT)
+			etiquette.name = "OfficeFormeTitre%d_%d" % [cote, i]
+		var resultats := _nos_resultats(model) if nous else _leurs_resultats(model, formes, club, next)
+		var pas := 148.0
+		var depart := 150.0 if gauche else w - 150.0 - resultats.size() * pas + 8.0
+		for i in resultats.size(): _vignette_resultat(card, app, resultats[i], depart + i * pas, y0 + 26)
+	_dernier_duel(card, app, avant, w / 2.0, y0)
+
+## Nos cinq derniers matchs joués (calendrier du club), du plus ancien au plus récent.
+static func _nos_resultats(model: Dictionary) -> Array:
+	var own: Variant = model.get("club", {}).get("id")
+	var joues: Array = model.get("calendar", []).filter(func(f: Dictionary): return f.get("played", false) and f.get("score") is Array and f.score.size() == 2)
+	var sortie: Array = []
+	for f: Dictionary in joues.slice(maxi(0, joues.size() - 5)):
+		var cote := 0 if f.get("home", {}).get("id") == own else 1
+		var adversaire: Dictionary = f.get("away", {}) if cote == 0 else f.get("home", {})
+		var pour := int(f.score[cote])
+		var contre := int(f.score[1 - cote])
+		var issue := "V" if pour > contre else "D" if pour < contre else "N"
+		if pour == contre and f.get("winner") != null: issue = "V" if f.winner == own else "D"
+		sortie.append({"fixture": f, "adversaire": adversaire, "issue": issue, "score": "%d-%d" % [pour, contre], "id": str(f.get("id", f.get("date", "")))})
+	return sortie
+
+## Leurs cinq derniers (moteur avant-match : adversaire et score) ; à défaut, la forme V/N/D du classement seule.
+static func _leurs_resultats(model: Dictionary, formes: Array, club: Dictionary, next: Dictionary) -> Array:
+	var cote := 0 if next.get("home", {}).get("id") == club.get("id") else 1
+	var sortie: Array = []
+	var liste: Array = formes[cote] if formes.size() == 2 and formes[cote] is Array else []
+	for m: Dictionary in liste:
+		var adversaire := _club_par_id(model, m.get("adversaire"))
+		var score := "%d-%d" % [int(m.pour), int(m.contre)] if m.has("pour") and m.has("contre") else ""
+		sortie.append({"fixture": {"id": str(m.get("fixtureId", "")), "date": m.get("date")}, "adversaire": adversaire, "issue": str(m.get("issue", "")), "score": score, "id": str(m.get("fixtureId", m.get("date", "")))})
+	if not sortie.is_empty(): return sortie
+	var ligne := _ligne_club(model, club.get("id"))
+	var forme: Array = ligne.get("form", []) if ligne.get("form") is Array else []
+	for lettre in forme.slice(maxi(0, forme.size() - 5)): sortie.append({"fixture": {}, "adversaire": {}, "issue": str(lettre), "score": "", "id": ""})
+	return sortie
+
+## Vignette d'un résultat : petit écusson adverse (sans lettres), pastille V/N/D, score ; écusson -> club, score -> match.
+static func _vignette_resultat(card: Panel, app: Control, r: Dictionary, x: float, y: float) -> void:
+	var cle := str(r.id).validate_node_name()
+	var adversaire: Dictionary = r.adversaire
+	var fond := D.rect(card, Rect2(x, y, 140, 52), Color(Charte.IVOIRE, .07), 8)
+	fond.tooltip_text = (G.club_name(adversaire) + " · " if not adversaire.is_empty() else "") + str(r.score)
+	var cx := x + 10.0
+	if not adversaire.is_empty():
+		_ecusson_nu(card, adversaire, Rect2(cx, y + 9, 34, 34))
+		if not cle.is_empty():
+			var lien := Office.reading_overlay(app, card, Rect2(cx - 4, y, 42, 52), Office.club_reading_target(app, adversaire), "OfficeRecentClubCrest_" + cle, G.club_name(adversaire))
+			if lien != null: lien.set_meta("opponent_id", adversaire.get("id"))
+		cx += 42.0
+	_pastille_pleine(card, cx, y + 13, str(r.issue))
+	cx += 36.0
+	if not str(r.score).is_empty():
+		var score := _anton(card, cx, y + 37, str(r.score), 24, Charte.IVOIRE, x + 136 - cx)
+		score.name = "OfficeRecentScore"
+		var fixture: Dictionary = r.fixture
+		var cible := Office.score_reading_target(app, fixture) if fixture.has("home") else _cible_match(app, str(fixture.get("id", "")))
+		Office.reading_overlay(app, card, Rect2(cx - 4, y, x + 140 - cx + 4, 52), cible, "OfficeRecentFixture_" + cle, "Rencontre · " + str(r.score))
+
+static func _cible_match(app: Control, id: String) -> Dictionary:
+	if id.is_empty(): return {}
+	var cible := {"kind": "fixture", "id": id}
+	return cible if Office.reading_available(app, cible) else {}
+
+## Dernier face-à-face (avant-match du moteur) : issue, score de notre point de vue, date ; rien s'il n'y en a pas.
+static func _dernier_duel(card: Panel, app: Control, avant: Dictionary, cx: float, y0: float) -> void:
+	var conf: Dictionary = avant.get("confrontations", {}) if avant.get("confrontations") is Dictionary else {}
+	var derniers: Array = conf.get("derniers", []) if conf.get("derniers") is Array else []
+	if derniers.is_empty(): return
+	var d: Dictionary = derniers[0]
+	var issue := str(d.get("issue", ""))
+	var pour := -1
+	var contre := -1
+	if d.has("pour") and d.has("contre"):
+		pour = int(d.pour)
+		contre = int(d.contre)
+	elif d.get("score") is Array and d.score.size() == 2:
+		var a := int(d.score[0])
+		var b := int(d.score[1])
+		if d.get("neutre", false): pour = maxi(a, b) if issue == "V" else mini(a, b)
+		elif d.get("domicile", false): pour = a
+		else: pour = b
+		contre = a + b - pour
+	if pour < 0: return
+	var titre := _anton(card, cx, y0 + 36, "DERNIER DUEL", 18, Charte.IVOIRE_2, 300, HORIZONTAL_ALIGNMENT_CENTER)
+	titre.name = "OfficeLastDuelTitle"
+	var score := "%d-%d" % [pour, contre]
+	var quand := _mois_annee(str(d.get("date", "")))
+	var l_score := _largeur_anton(score, 30)
+	var l_quand := _largeur(quand, 18) if not quand.is_empty() else 0.0
+	var largeur := 36.0 + l_score + (12.0 + l_quand if not quand.is_empty() else 0.0)
+	var x := cx - largeur / 2.0
+	_pastille_pleine(card, x, y0 + 52, issue)
+	var s := _anton(card, x + 36, y0 + 77, score, 30, Charte.IVOIRE, l_score + 4)
+	s.name = "OfficeLastDuelScore"
+	Office.reading_overlay(app, card, Rect2(x - 4, y0 + 44, 36 + l_score + 8, 48), _cible_match(app, str(d.get("fixtureId", ""))), "OfficeLastDuelFixture", "Dernier duel · " + score)
+	if not quand.is_empty():
+		var date := D.text(card, x + 36 + l_score + 12, y0 + 75, quand, 18, Charte.IVOIRE_2, 500, l_quand + 4, HORIZONTAL_ALIGNMENT_LEFT, true)
+		date.name = "OfficeLastDuelDate"
+		_label_reading(app, card, date, Office.date_reading_target(app, {"date": str(d.get("date", ""))}), "OfficeLastDuelDateLink", quand)
+
+# ---- Petites aides de la carte -------------------------------------------------------------------------------------
+
+## Texte en Anton posé sur sa ligne de base (comme D.text), sans points de suspension : la taille est choisie avant.
+static func _anton(parent: Node, x: float, baseline: float, texte: String, taille: int, couleur: Color, largeur: float = 0.0, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var label := Label.new()
+	label.text = texte
+	var pixels := maxi(12, C.px(taille))
+	var police: Font = Charte.TITRE_FICHE
+	label.add_theme_font_override("font", police)
+	label.add_theme_font_size_override("font_size", pixels)
+	label.add_theme_color_override("font_color", couleur)
+	label.horizontal_alignment = align
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mesure := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x / C.density
+	# Marge de quelques pixels : la taille minimale du Label dépasse parfois la mesure de la police (arrondis).
+	var large := maxf(largeur, mesure + 6.0 / C.density) if largeur > 0 else mesure + 6.0 / C.density
+	var gauche := x - large if align == HORIZONTAL_ALIGNMENT_RIGHT else x - large / 2.0 if align == HORIZONTAL_ALIGNMENT_CENTER else x
+	parent.add_child(label)
+	label.position = Vector2(C.px(gauche), C.px(baseline) - police.get_ascent(pixels))
+	label.size = Vector2(C.px(large), police.get_height(pixels))
+	label.tooltip_text = texte
+	return label
+
+static func _largeur_anton(texte: String, taille: int) -> float:
+	return Charte.TITRE_FICHE.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+
+## Plus grande taille (≤ `taille`, ≥ `mini`) à laquelle `texte` tient dans `largeur` unités.
+static func _taille_anton(texte: String, taille: int, mini: int, largeur: float) -> int:
+	var t := taille
+	while t > mini and _largeur_anton(texte, t) > largeur: t -= 1
+	return t
+
+## « SAM. 24 OCT. » depuis « AAAA-MM-JJ ».
+static func _date_affiche(iso: String) -> String:
+	var parts := iso.substr(0, 10).split("-")
+	if parts.size() != 3 or not parts[1].is_valid_int() or not parts[2].is_valid_int(): return ""
+	var unix := Time.get_unix_time_from_datetime_string(iso.substr(0, 10) + "T12:00:00")
+	var jour: int = Time.get_datetime_dict_from_unix_time(unix).weekday
+	return "%s %d %s" % [JOURS_COURTS[jour], int(parts[2]), MOIS_COURTS[clampi(int(parts[1]) - 1, 0, 11)]]
+
+## « avr. 2026 ».
+static func _mois_annee(iso: String) -> String:
+	var parts := iso.substr(0, 10).split("-")
+	if parts.size() != 3 or not parts[1].is_valid_int(): return ""
+	return "%s %s" % [MOIS_MINUSCULES[clampi(int(parts[1]) - 1, 0, 11)], parts[0]]
+
+static func _ordinal(rang: Variant) -> String:
+	var r := G.n(rang)
+	return r + ("er" if r == "1" else "e")
+
+## Club d'un identifiant, cherché dans les classements publiés (ligues suivies et coupes), puis dans notre calendrier.
+static func _club_par_id(model: Dictionary, id: Variant) -> Dictionary:
+	if id == null: return {}
+	var cle := G.n(id)
+	for league: Dictionary in model.get("leagues", []):
+		for row: Dictionary in league.get("rows", []):
+			if G.n(row.get("id", "")) == cle: return row
+	for f: Dictionary in model.get("calendar", []):
+		for side: String in ["home", "away"]:
+			if f.get(side) is Dictionary and G.n(f[side].get("id", "")) == cle: return f[side]
+	return {}
+
+## Écusson sans initiales (couleurs seules), pour les écussons de moins de ~140 px.
+static func _ecusson_nu(parent: Node, club: Dictionary, rectangle: Rect2) -> void:
+	var image := G.crest(club, C.px(rectangle.size.x), 9999.0)
+	parent.add_child(image)
+	D.place(image, rectangle)
+
+## Pilules sombres centrées sur `cx` (icône + texte crème) ; le texte de chaque pilule porte l'id donné.
+static func _rangee_pilules(card: Control, pilules: Array, cx: float, y: float, h: float, largeur_max: float) -> void:
+	var largeurs: Array[float] = []
+	var total := 0.0
+	for p: Array in pilules:
+		var l := 58.0 + _largeur(str(p[1]), 24) + 24.0
+		largeurs.append(l)
+		total += l
+	total += 12.0 * (pilules.size() - 1)
+	var echelle := minf(1.0, largeur_max / total) if total > 0 else 1.0
+	var x := cx - total * echelle / 2.0
+	for i in pilules.size():
+		var p: Array = pilules[i]
+		var l := largeurs[i] * echelle
+		D.rect(card, Rect2(x, y, l, h), Color(Charte.NUIT, .55), int(h / 2.0))
+		var icone := C.icon(str(p[0]), 24, Charte.IVOIRE_2)
+		card.add_child(icone)
+		D.place(icone, Rect2(x + 20, y + (h - 24) / 2.0, 24, 24))
+		D.text(card, x + 54, y + h / 2.0 + 9, str(p[1]), 24, Charte.IVOIRE, 500, l - 70, HORIZONTAL_ALIGNMENT_LEFT, true).name = str(p[2])
+		x += l + 12.0
+
+## Bouton transparent sur une zone de la carte : clic direct, léger voile au survol.
+static func _zone_simple(parent: Control, rectangle: Rect2, action: Callable, id: String, aide: String) -> Button:
+	var bouton := Link.styled_button(parent, rectangle, "", 20, Charte.IVOIRE, id)
+	for etat in ["hover", "pressed"]:
+		var style := bouton.get_theme_stylebox(etat) as StyleBoxFlat
+		if style != null: style.bg_color = Color(Charte.IVOIRE, .08)
+	bouton.pressed.connect(action)
+	bouton.tooltip_text = aide
+	bouton.accessibility_name = aide
+	return bouton
+
+## Pastille V / N / D pleine (lettre sombre sur la couleur du résultat) : lisible sur toutes les couleurs de club.
+static func _pastille_pleine(parent: Control, x: float, y: float, lettre: String, taille: float = 26.0) -> void:
+	var couleur: Color = Charte.PERTE if lettre == "D" else Charte.N if lettre == "N" else Charte.V
+	var rond := D.rect(parent, Rect2(x, y, taille, taille), couleur, int(taille / 2.0))
+	rond.name = "OfficeFormePastille"
+	rond.tooltip_text = {"V": "Victoire", "N": "Nul", "D": "Défaite"}.get(lettre, lettre)
+	D.text(rond, taille / 2.0, taille / 2.0 + 6, lettre, 16, Charte.NUIT, 800, taille, HORIZONTAL_ALIGNMENT_CENTER)
+
+## Pilule à contour crème (et non `LINE`) : lisible sur le fond aux couleurs du club ; jamais un aplat.
+static func _contour_clair(bouton: Button) -> void:
+	for mode in ["normal", "hover", "disabled"]:
+		var style := bouton.get_theme_stylebox(mode) as StyleBoxFlat
+		if style == null: continue
+		style = style.duplicate() as StyleBoxFlat
+		style.border_color = Color(Charte.IVOIRE, .8 if mode != "disabled" else .35)
+		style.set_border_width_all(maxi(1, C.px(2)))
+		if mode == "hover": style.bg_color = Color(Charte.IVOIRE, .12)
+		bouton.add_theme_stylebox_override(mode, style)
+	bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+## « Dossier adverse » : le rapport d'analyse de la Préparation ; sans Préparation, la fiche du club adverse.
+static func _dossier_adverse(app: Control, adversaire: Dictionary) -> void:
+	if app.get("management_ui") is Dictionary and app.has_method("_navigate"):
+		load("res://ui/immersive08/preparation_canvas.gd").ouvrir_sous_page(app, "adversaire")
 		return
-	for i in lignes.size():
-		var ligne: Array = lignes[i]
-		var y := zone.position.y + 28 + i * 38
-		if i > 0: D.line(card, Vector2(zone.position.x - 8, y), Vector2(zone.position.x + l + 8, y), Charte.FILET)
-		# La ligne « Classement » ouvre le classement complet ; les autres lignes sont des chiffres lus.
-		if str(ligne[0]) == "Classement":
-			var vers := _zone(card, Rect2(zone.position.x - 8, y, l + 16, 36), "", func(): Office.open_current_standings(app), "OfficeFaceClassement", 20)
-			vers.tooltip_text = "Ouvrir le classement complet"
-			vers.accessibility_name = "Ouvrir le classement complet"
-		D.text(card, zone.position.x + l / 2.0, y + 25, str(ligne[0]), 18, Charte.IVOIRE_2, 500, l * .34, HORIZONTAL_ALIGNMENT_CENTER, true)
-		for cote in 2:
-			var valeur: Variant = ligne[1 + cote]
-			var gauche: bool = cote == 0
-			if valeur is Array:
-				_forme(card, zone.position.x if gauche else zone.position.x + l, y + 6, valeur, not gauche)
-			else:
-				D.text(card, zone.position.x if gauche else zone.position.x + l, y + 25, str(valeur), 21, Charte.IVOIRE, 600, l * .34, HORIZONTAL_ALIGNMENT_LEFT if gauche else HORIZONTAL_ALIGNMENT_RIGHT, true)
+	var cible := Office.club_reading_target(app, adversaire)
+	if not cible.is_empty(): app.navigation_controller.open_entity(cible)
 
 ## États sans « prochain match » (semaine exempte, préparation, intersaison) : texte sous le bandeau.
 static func _sans_prochain(card: Panel, body: Control, app: Control) -> void:

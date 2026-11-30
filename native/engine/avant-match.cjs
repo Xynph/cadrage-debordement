@@ -54,7 +54,7 @@ function factory(){
   const face=(s.history||[]).filter(r=>valide(r)&&r.pair.includes(own)&&r.pair.includes(adv)).sort(ordre);
   const lignes=face.slice(-5).reverse().map(r=>{
    const domicile=r.pair[0]===own&&!r.neutral;
-   return {date:r.date??null,saison:r.season??s.season,domicile,neutre:!!r.neutral,stade:r.neutral?null:s.clubs[r.pair[0]]?.stadium||null,score:r.score.slice(),issue:issue(r,own)};
+   return {fixtureId:r.fixtureId==null?null:String(r.fixtureId),date:r.date??null,saison:r.season??s.season,domicile,neutre:!!r.neutral,stade:r.neutral?null:s.clubs[r.pair[0]]?.stadium||null,score:r.score.slice(),pour:Number(r.score[r.pair.indexOf(own)])||0,contre:Number(r.score[1-r.pair.indexOf(own)])||0,issue:issue(r,own)};
   });
   return {joues:face.length,victoires:face.filter(r=>issue(r,own)==='V').length,nuls:face.filter(r=>issue(r,own)==='N').length,defaites:face.filter(r=>issue(r,own)==='D').length,derniers:lignes};
  }
@@ -264,8 +264,8 @@ function factory(){
   const own=s.club,pair=[f.homeId,f.awayId];if(!pair.includes(own))return null;
   const adv=pair.find(id=>id!==own);
   const data={fixtureId:f.id,forme:pair.map(id=>forme(s,id)),forces:forces(s,pair),confrontations:confrontations(s,own,adv),aSurveiller:aSurveiller(s,adv),rangs:rangs(s,pair)};
-  // Les cinq derniers matchs de chaque club avec leur identifiant et leur date : chaque pastille de forme ouvre son match.
-  data.formeMatchs=pair.map(id=>matchs(s,id,s.season).slice(-5).map(r=>({fixtureId:r.fixtureId==null?null:String(r.fixtureId),date:r.date||null,issue:issue(r,id)})));
+  // Les cinq derniers matchs de chaque club : identifiant, date, adversaire et score de son point de vue (pour, contre) ; chaque pastille de forme ouvre son match.
+  data.formeMatchs=pair.map(id=>matchs(s,id,s.season).slice(-5).map(r=>{const i=r.pair.indexOf(id);return {fixtureId:r.fixtureId==null?null:String(r.fixtureId),date:r.date||null,issue:issue(r,id),adversaire:r.pair[1-i],pour:Number(r.score[i])||0,contre:Number(r.score[1-i])||0,domicile:i===0&&!r.neutral,neutre:!!r.neutral};}));
   data.arbitre=arbitre(f);
   data.planAdverse=planAdverse(s,f);
   data.gabi=gabi(s,f,own,adv,data);
