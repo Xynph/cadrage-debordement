@@ -101,11 +101,12 @@ static func tuile_offre(parent: Container, icone: String, titre: String, chiffre
 	return tuile
 
 ## Chiffre clé avec pictogramme teinté (onglet Supporters) ; renvoie la ligne pour y brancher sa petite fenêtre.
-static func chiffre_picto(parent: Container, icone: String, valeur: String, legende: String) -> HBoxContainer:
+## `couleur` : teinte propre à la donnée (la même partout sur l'écran) ; par défaut, celle du pictogramme.
+static func chiffre_picto(parent: Container, icone: String, valeur: String, legende: String, couleur: Color = Color(0, 0, 0, 0)) -> HBoxContainer:
 	var ligne := C.h(12)
 	ligne.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	parent.add_child(ligne)
-	ligne.add_child(picto(icone, 44, teinte(icone)))
+	ligne.add_child(picto(icone, 44, couleur if couleur.a > 0.0 else teinte(icone)))
 	var colonne := C.v(2)
 	colonne.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(colonne)
@@ -115,8 +116,9 @@ static func chiffre_picto(parent: Container, icone: String, valeur: String, lege
 	return ligne
 
 ## Tuile chiffrée d'une petite fenêtre : pictogramme teinté, gros chiffre, légende ; voile de la couleur.
-static func tuile_chiffre(icone: String, valeur: String, legende: String) -> PanelContainer:
-	var couleur := teinte(icone)
+## `teinte_donnee` : couleur propre à la donnée (une couleur par donnée, la même que dans la Billetterie) ; par défaut, celle du pictogramme.
+static func tuile_chiffre(icone: String, valeur: String, legende: String, teinte_donnee: Color = Color(0, 0, 0, 0)) -> PanelContainer:
+	var couleur := teinte_donnee if teinte_donnee.a > 0.0 else teinte(icone)
 	var cadre := PanelContainer.new()
 	cadre.add_theme_stylebox_override("panel", Charte.ombrer(C.box(Charte.PANNEAU_2.lerp(couleur, .12), Color.TRANSPARENT, Charte.RAYON_CARTE, 18), Charte.RAYON_CARTE))
 	cadre.size_flags_horizontal = Control.SIZE_EXPAND_FILL

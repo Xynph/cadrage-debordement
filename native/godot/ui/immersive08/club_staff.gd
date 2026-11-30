@@ -150,4 +150,6 @@ static func _staff_detail(app: Control, canvas: Control) -> void:
 static func _direction(app: Control, corps: Control) -> void:
 	# Vue construite à la charte (strategy_view.gd : titre Anton, onglets en pilules, pastille de trésorerie vers les
 	# Finances, onglet retenu dans management_ui) : plus de rhabillage Legacy / Habillage à l'exécution (30/11/2026).
-	U.place_detail(corps, Rect2(0, 220, W, 1002), app.StrategyViews.build(app))
+	# Hauteur : jusqu'au pied utile de la toile (HAUT = 1244 en repère du corps, remonté de 82 sous les onglets), pas 1002 :
+	# la zone qui défile s'arrêtait ~185 px au-dessus du bas de l'écran (correction du 30/11/2026).
+	U.place_detail(corps, Rect2(0, 220, W, HAUT - (TOP - 214.0) - 220.0 - 8.0), app.StrategyViews.build(app))

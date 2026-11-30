@@ -16,12 +16,21 @@ const Visuel = preload("res://ui/strategy_visuals.gd")
 const ABONNES := Color("a88bd6")   ## violet : abonnés
 const BILLETS := Color("7fbf7a")   ## vert : billets vendus
 const VIDES := Color("3a4644")     ## gris : places vides
+## Une couleur franche par donnée, la même partout sur l'écran Stratégie (fenêtre « Le public » comprise) : billet bleu,
+## grosse affiche orange, abonnés violet (calendrier, jamais le cœur de l'humeur), humeur selon son signe.
+const BILLET := Color("5b9bd5")
+const AFFICHE := Color("e0a04a")
+const ICONE_ABONNES := "calendar"
 const LIGNES := [
 	["base", "Billet", "money", Color("5b9bd5"), "Affluence"],
-	["abonnement", "Abonnement saison", "heart", Color("a88bd6"), "Abonnés"],
+	["abonnement", "Abonnement saison", ICONE_ABONNES, Color("a88bd6"), "Abonnés"],
 	["affiche", "Grosse affiche", "star", Color("e0a04a"), "Affluence"],
 ]
 const TENDANCES := {2: ["▲▲", Color("7fbf7a")], 1: ["▲", Color("7fbf7a")], 0: ["=", Color("abb7b1")], -1: ["▼", Color("e0a04a")], -2: ["▼▼", Color("d9634f")]}
+
+## Couleur de l'effet du public sur l'humeur : vert s'il monte, orange s'il baisse, gris-vert à l'équilibre.
+static func teinte_humeur(humeur: int) -> Color:
+	return Visuel.VERT if humeur > 0 else Visuel.ORANGE if humeur < 0 else Charte.GRIS_VERT
 
 ## Barre de tribune : trois parts colorées sur toute la largeur.
 class BarreStade extends Control:
@@ -70,9 +79,9 @@ class Piste extends Control:
 			draw_rect(Rect2(14.0 + (size.x - 28.0) * t, y - 5, (size.x - 28.0) / etapes + 1, 10), couleur)
 		if conseil > 0:
 			var xc := _x(conseil)
-			draw_colored_polygon(PackedVector2Array([Vector2(xc, y - 9), Vector2(xc - 9, y - 22), Vector2(xc + 9, y - 22)]), Charte.DORE)
+			draw_colored_polygon(PackedVector2Array([Vector2(xc, y - 9), Vector2(xc - 9, y - 22), Vector2(xc + 9, y - 22)]), Charte.MORAL)
 			var police := get_theme_default_font()
-			draw_string(police, Vector2(xc - 40, y - 28), "Conseil", HORIZONTAL_ALIGNMENT_CENTER, 80, 17, Charte.DORE)
+			draw_string(police, Vector2(xc - 40, y - 28), "Conseil", HORIZONTAL_ALIGNMENT_CENTER, 80, 17, Charte.MORAL)
 		var xp := _x(prix)
 		draw_circle(Vector2(xp, y), 13.0, Charte.CREME)
 		draw_circle(Vector2(xp, y), 7.0, Charte.NOIR_PANNEAU)
@@ -123,7 +132,7 @@ static func construire(parent: Container, f: Dictionary, locked: bool, envoyer: 
 	espace.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tete.add_child(espace)
 	var humeur := int(f.get("humeurPublic", 0))
-	var teinte := Visuel.VERT if humeur > 0 else Visuel.ORANGE if humeur < 0 else Charte.GRIS_VERT
+	var teinte := teinte_humeur(humeur)
 	var bulle := G.h(10)
 	var coeur := Visuel.picto("heart", 34, teinte)
 	coeur.size_flags_vertical = Control.SIZE_SHRINK_CENTER

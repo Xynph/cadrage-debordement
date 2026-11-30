@@ -170,7 +170,7 @@ static func build(app: Control) -> Control:
 		return page
 	# Trésorerie en pastille (pièces + chiffre, couleur gain / perte) : un clic ouvre les Finances.
 	var cash: float = float(data.finance.cash)
-	var tresorerie := Tuile.pastille(G.euros(cash), Charte.GAIN if cash >= 0 else Charte.PERTE, "money")
+	var tresorerie := _pastille_tresorerie(cash)
 	entete.add_child(LienZone.relier(tresorerie, "ClubDirectionFinance", "Finances", _go(app, "Finances")))
 	var onglets := C.h(10)
 	onglets.name = "StrategyTabs"
@@ -202,6 +202,30 @@ static func build(app: Control) -> Control:
 	_fans(app, fans, data, locked)
 	montrer(app, page, actuel)
 	return page
+
+## Pastille de trésorerie de l'en-tête : hauteur et police au gabarit (plancher de cible C.reach, ≥ 24 px à 720p),
+## pièces + chiffre dans la couleur gain / perte. Un clic ouvre les Finances (LienZone, nom ClubDirectionFinance).
+static func _pastille_tresorerie(cash: float) -> Control:
+	var couleur: Color = Charte.GAIN if cash >= 0 else Charte.PERTE
+	var cadre := PanelContainer.new()
+	var fond := C.box(Color(couleur, .15), Color.TRANSPARENT, Charte.RAYON_PETIT, 8)
+	fond.content_margin_left = C.px(16)
+	fond.content_margin_right = C.px(16)
+	fond.content_margin_top = C.px(4)
+	fond.content_margin_bottom = C.px(4)
+	cadre.add_theme_stylebox_override("panel", fond)
+	cadre.custom_minimum_size.y = C.px(C.reach(46))
+	cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var ligne := C.h(8)
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadre.add_child(ligne)
+	var piece := C.icon("money", 30, couleur)
+	piece.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(piece)
+	var montant := C.label(G.euros(cash), 30, couleur, true, 700)
+	montant.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ligne.add_child(montant)
+	return cadre
 
 static func _finance(app: Control, page: Container, data: Dictionary, locked: bool) -> void:
 	var f: Dictionary = data.finance
@@ -489,8 +513,8 @@ static func _fans(app: Control, page: Container, data: Dictionary, locked: bool)
 			Tuile.proteger(box)
 			return box
 		LienZone.relier(Visuel.chiffre_picto(cell.call(), "people", G.n(f.expectedAttendance), "AFFLUENCE PRÉVUE"), "DirectionLien_Affluence", "Le public", open)
-		LienZone.relier(Visuel.chiffre_picto(cell.call(), "heart", _pourcent(int(f.get("humeurPublic", 0))), "PUBLIC · HUMEUR"), "DirectionLien_Humeur", "Le public", open)
-		LienZone.relier(Visuel.chiffre_picto(cell.call(), "star", G.n(f.subscribers), "ABONNÉS"), "DirectionLien_Abonnes", "Le public", open)
+		LienZone.relier(Visuel.chiffre_picto(cell.call(), "heart", _pourcent(int(f.get("humeurPublic", 0))), "PUBLIC · HUMEUR", Billetterie.teinte_humeur(int(f.get("humeurPublic", 0)))), "DirectionLien_Humeur", "Le public", open)
+		LienZone.relier(Visuel.chiffre_picto(cell.call(), Billetterie.ICONE_ABONNES, G.n(f.subscribers), "ABONNÉS", Billetterie.ABONNES), "DirectionLien_Abonnes", "Le public", open)
 		var price_row := C.h(10)
 		card.add_child(price_row)
 		for price: Dictionary in f.prices:
@@ -514,10 +538,34 @@ static func _fans(app: Control, page: Container, data: Dictionary, locked: bool)
 static func _territoire(app: Control, page: Container, f: Dictionary) -> void:
 	var photo := G.club_picture(app.model.club, "city")
 	photo.custom_minimum_size.y = C.px(150)
-	page.add_child(photo)
+	# Cadre à coins de carte de la charte (RAYON_CARTE) qui découpe la photo ; le clic et le nom de nœud restent sur lui.
+	var cadre := PanelContainer.new()
+	cadre.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	cadre.add_theme_stylebox_override("panel", Charte.sans_ombre(C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_CARTE, 0)))
+	page.add_child(cadre)
+	cadre.add_child(photo)
 	var content: VBoxContainer = photo.get_meta("content")
 	content.add_theme_constant_override("separation", C.px(2))
 	for edge in ["left", "right", "top", "bottom"]: content.get_parent().add_theme_constant_override("margin_" + edge, C.px(16))
+	# Voile sombre dégradé (gauche → droite) sous le texte : contraste net du chiffre crème sur une photo claire.
+	var degrade := Gradient.new()
+	degrade.set_color(0, Color(0.03, 0.06, 0.07, 0.92))
+	degrade.set_color(1, Color(0.03, 0.06, 0.07, 0.0))
+	degrade.add_point(0.30, Color(0.03, 0.06, 0.07, 0.80))
+	degrade.add_point(0.55, Color(0.03, 0.06, 0.07, 0.30))
+	var voile_texture := GradientTexture2D.new()
+	voile_texture.gradient = degrade
+	voile_texture.fill_from = Vector2(0, 0.5)
+	voile_texture.fill_to = Vector2(1, 0.5)
+	var voile := TextureRect.new()
+	voile.name = "SupportersTerritoireVoile"
+	voile.texture = voile_texture
+	voile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	voile.stretch_mode = TextureRect.STRETCH_SCALE
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	photo.add_child(voile)
+	photo.move_child(voile, content.get_parent().get_index())
 	var vide := Control.new()
 	C.fill(vide, true)
 	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -534,7 +582,7 @@ static func _territoire(app: Control, page: Container, f: Dictionary) -> void:
 	colonne.add_child(C.label(G.euros(capacite).replace("€", "").strip_edges() + " places" if capacite != null else "—", 34, Charte.IVOIRE, true, 700))
 	if not ville.is_empty(): colonne.add_child(C.label(ville.to_upper(), 17, Charte.IVOIRE_2, true, 600))
 	for enfant in photo.find_children("*", "Control", true, false): (enfant as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	LienZone.relier(photo, "SupportersTerritoire", "Club › Territoire", func(): _club(app, "territory"))
+	LienZone.relier(cadre, "SupportersTerritoire", "Club › Territoire", func(): _club(app, "territory"))
 
 ## Saison lisible d'une entrée d'historique (saison, sinon semaine).
 static func _when(entry: Dictionary) -> String:
@@ -556,18 +604,21 @@ static func _public(app: Control, f: Dictionary) -> void:
 	ring.name = "PublicHumeur"
 	var capacity: Variant = f.get("capacity")
 	var estime := f.has("ticketing")
-	var first: Array = [ring, Visuel.tuile_chiffre("heart", _pourcent(int(f.get("humeurPublic", 0))), "Public · humeur"), Visuel.tuile_chiffre("people", ("≈ " if estime else "") + G.n(f.expectedAttendance) + ("" if capacity == null else " / " + G.n(capacity)), ("Affluence estimée" if estime else "Affluence prévue") + ("" if capacity == null else " / places"))]
+	var first: Array = [ring, Visuel.tuile_chiffre("heart", _pourcent(int(f.get("humeurPublic", 0))), "Public · humeur", Billetterie.teinte_humeur(int(f.get("humeurPublic", 0)))), Visuel.tuile_chiffre("people", ("≈ " if estime else "") + G.n(f.expectedAttendance) + ("" if capacity == null else " / " + G.n(capacity)), ("Affluence estimée" if estime else "Affluence prévue") + ("" if capacity == null else " / places"))]
 	if f.has("demand"): first.append(Visuel.tuile_chiffre("target", "%d %%" % int(f.demand), "Demande"))
 	var second: Array = []
 	if estime:
 		var t: Dictionary = f.ticketing
-		second.append(Visuel.tuile_chiffre("money", G.euros(f.price), "Grosse affiche" if t.get("bigMatch", false) else "Billet"))
+		if t.get("bigMatch", false):
+			second.append(Visuel.tuile_chiffre("star", G.euros(f.price), "Grosse affiche", Billetterie.AFFICHE))
+		else:
+			second.append(Visuel.tuile_chiffre("money", G.euros(f.price), "Billet", Billetterie.BILLET))
 		second.append(Visuel.tuile_chiffre("money", "≈ " + G.euros(f.expectedTicketRevenue), "Recette estimée · prochain match"))
-		second.append(Visuel.tuile_chiffre("star", "≈ " + G.n(t.get("expectedSubscribers", f.subscribers)), "Abonnés"))
+		second.append(Visuel.tuile_chiffre(Billetterie.ICONE_ABONNES, "≈ " + G.n(t.get("expectedSubscribers", f.subscribers)), "Abonnés", Billetterie.ABONNES))
 	else:
-		if f.has("price"): second.append(Visuel.tuile_chiffre("money", G.euros(f.price), "Billet · " + str(PRIX.get(f.policy, f.policy))))
+		if f.has("price"): second.append(Visuel.tuile_chiffre("money", G.euros(f.price), "Billet · " + str(PRIX.get(f.policy, f.policy)), Billetterie.BILLET))
 		if f.has("expectedTicketRevenue"): second.append(Visuel.tuile_chiffre("money", G.euros(f.expectedTicketRevenue), "Recette prévue par match"))
-		second.append(Visuel.tuile_chiffre("star", G.n(f.subscribers), "Abonnés"))
+		second.append(Visuel.tuile_chiffre(Billetterie.ICONE_ABONNES, G.n(f.subscribers), "Abonnés", Billetterie.ABONNES))
 	var blocks: Array = [Visuel.rangee(first), Visuel.rangee(second)]
 	var history: Array = f.get("history", [])
 	if not history.is_empty():
