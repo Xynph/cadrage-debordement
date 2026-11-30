@@ -166,6 +166,8 @@ static func _fermer_fenetre(app: Control) -> void:
 	var ancien := app.get_node_or_null("SelectionsPetiteFenetre")
 	if ancien != null:
 		ancien.remove_from_group(PetiteFenetre.GROUPE)
+		# Retirée de l'arbre tout de suite : jamais deux petites fenêtres empilées, même dans la même image.
+		app.remove_child(ancien)
 		ancien.queue_free()
 
 ## Petite fenêtre centrée : titre (drapeau éventuel), ✕, contenu fourni par `remplir(conteneur)`. Échap, ✕, clic à côté la ferment.
@@ -414,9 +416,20 @@ static func _bandeau_groupe(texte: String, n: int, couleur: Color, id: String) -
 	r.add_child(nb)
 	return carte
 
+## Seules les LISTES défilent (page fixe) : les lignes vivent dans leur propre cadre, filtres et en-têtes restent en place.
+static func _defilant(corps: Control) -> ScrollContainer:
+	var defile := ScrollContainer.new()
+	defile.name = "SelectionsListeDefile"
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	defile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	defile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	defile.add_child(corps)
+	return defile
+
 static func _habiller_liste(col: VBoxContainer) -> PanelContainer:
 	var cadre := PanelContainer.new()
 	cadre.name = "SelectionsListeCadre"
+	cadre.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cadre.add_theme_stylebox_override("panel", Charte.ombrer(_boite(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_CARTE, 0), Charte.RAYON_CARTE))
 	cadre.add_child(col)
 	return cadre
@@ -506,6 +519,23 @@ static func _pied_offres(app: Control, view: Control, role: String) -> void:
 		var plein := _pilule("Se consacrer à la sélection", SEULE, _prendre.bind(app, current.id, current.name, "nation"), "NationalJobCurrentOnly", "flag")
 		ligne.add_child(plein)
 	ligne.add_child(_pilule("Quitter la sélection", Charte.PERTE, _quitter.bind(app), "NationalJobLeave", "arrow"))
+	# L'enjeu se lit AVANT le clic (un seul clic, sans confirmation) : pastilles icône + couleur, sans chiffre exact ni phrase.
+	var poste := _pastille("Quitte le poste", Charte.PERTE)
+	poste.name = "NationalJobLeaveEnjeuPoste"
+	var nation_id := str(app.model.get("international", {}).get("nation", ""))
+	if not nation_id.is_empty():
+		var drapeau := _drapeau(app, nation_id, 28)
+		drapeau.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var rangee_poste := poste.get_child(0)
+		rangee_poste.add_child(drapeau)
+		rangee_poste.move_child(drapeau, 0)
+	poste.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(poste)
+	var reputation := _pastille("Réputation ▼", Charte.PERTE, "arrow")
+	reputation.name = "NationalJobLeaveEnjeuReputation"
+	reputation.tooltip_text = "Réputation"
+	reputation.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(reputation)
 
 ## Compétition à venir d'une nation (fenêtre des 90 jours, sinon première rencontre annoncée).
 static func _competition_de(international: Dictionary, nation: String, today: String) -> Dictionary:
@@ -513,6 +543,10 @@ static func _competition_de(international: Dictionary, nation: String, today: St
 	for w: Dictionary in dispo.get("windows", []):
 		for n: Dictionary in w.get("nations", []):
 			if str(n.get("id", "")) == nation: return {"cle": str(w.competitionId), "nom": str(w.competitionName), "from": str(w.from), "through": str(w.through)}
+	# Fenêtre au-delà des 90 jours : début ET fin viennent du moteur (availability.nationWindows).
+	var nw: Variant = dispo.get("nationWindows", {}).get(nation) if dispo.get("nationWindows") is Dictionary else null
+	if nw is Dictionary and not str(nw.get("through", "")).is_empty():
+		return {"cle": str(nw.competitionId), "nom": str(nw.get("competition", nw.competitionId)), "from": str(nw.from), "through": str(nw.through)}
 	var meilleur := {}
 	for edition: Dictionary in international.get("editions", []):
 		for f: Dictionary in edition.get("fixtures", []):
@@ -583,8 +617,9 @@ static func _jauge(requise: float, mienne: float, tip: String) -> Control:
 
 ## Offres : liste à lignes groupée par statut (ou liste unique tant que le moteur n'en fournit pas).
 static func offres(app: Control, international: Dictionary, role: String) -> Control:
-	var view := C.v(12)
+	var view := C.v(C.px(8))
 	view.name = "Offres"
+	C.fill(view, true)
 	var jobs := _jobs(app, international)
 	var today: String = _iv()._today(app.model)
 	var etat := _etat(app, "offres")
@@ -662,6 +697,9 @@ static func offres(app: Control, international: Dictionary, role: String) -> Con
 	liste.name = "SelectionsListe"
 	liste.add_child(_barre_filtres(pastilles))
 	liste.add_child(_entetes(app, etat, colonnes))
+	var corps := C.v(0)
+	corps.name = "SelectionsListeLignes"
+	C.fill(corps)
 	# Groupes.
 	var groupes: Array = []
 	if avec_statut:
@@ -676,9 +714,10 @@ static func offres(app: Control, international: Dictionary, role: String) -> Con
 		var rangs: Array = g.lignes
 		_trier(rangs, etat)
 		if str(etat.tri).is_empty() and a_rang: rangs.sort_custom(func(a, b): return a.s_rang < b.s_rang)
-		liste.add_child(_bandeau_groupe(str(g.titre), rangs.size(), g.couleur, "OffresGroupe_" + str(g.cle)))
-		for l: Dictionary in rangs: liste.add_child(_ligne_offre(app, l, ratios, colonnes, role, reputation, today))
-	if lignes.is_empty(): liste.add_child(_pilule("Aucun poste ouvert", Charte.IVOIRE_2, func(): app._navigate("Calendrier"), "OffresAucun", "flag"))
+		corps.add_child(_bandeau_groupe(str(g.titre), rangs.size(), g.couleur, "OffresGroupe_" + str(g.cle)))
+		for l: Dictionary in rangs: corps.add_child(_ligne_offre(app, l, ratios, colonnes, role, reputation, today))
+	if lignes.is_empty(): corps.add_child(_pilule("Aucun poste ouvert", Charte.IVOIRE_2, func(): app._navigate("Calendrier"), "OffresAucun", "flag"))
+	liste.add_child(_defilant(corps))
 	view.add_child(_habiller_liste(liste))
 	_pied_offres(app, view, role)
 	return marquer(view)
@@ -924,8 +963,9 @@ static func _fenetre_window(app: Control, w: Dictionary, couleur: Color) -> void
 
 ## Disponibilités : tuiles de chiffres, frise des 90 jours, puis liste à lignes (convoqués, pressentis, revenus).
 static func disponibilites(app: Control) -> Control:
-	var view := C.v(14)
+	var view := C.v(C.px(8))
 	view.name = "Disponibilités"
+	C.fill(view, true)
 	var state: Dictionary = load("res://ui/international_availability.gd").data(app.model)
 	if state.is_empty(): return view
 	var etat := _etat(app, "dispo")
@@ -967,22 +1007,26 @@ static func disponibilites(app: Control) -> Control:
 	liste.name = "SelectionsListe"
 	liste.add_child(_barre_filtres(pastilles))
 	liste.add_child(_entetes(app, etat, colonnes))
+	var corps := C.v(0)
+	corps.name = "SelectionsListeLignes"
+	C.fill(corps)
 	var groupes := [["convoque", "CONVOQUÉS", Charte.INTENSIF, "DispoGroupeConvoques"], ["pressenti", "PRESSENTIS", Charte.MORAL, "DispoGroupePressentis"], ["revenu", "REVENUS", Charte.CONDITION, "DispoGroupeRevenus"]]
 	for g: Array in groupes:
 		var rangs: Array = visibles.filter(func(l): return l.genre == g[0])
 		_trier(rangs, etat)
 		if rangs.is_empty() and not (g[0] == "convoque" and filtre == "tous"): continue
 		if g[0] == "pressenti" and rangs.is_empty(): continue
-		liste.add_child(_bandeau_groupe(g[1], rangs.size(), g[2], g[3]))
+		corps.add_child(_bandeau_groupe(g[1], rangs.size(), g[2], g[3]))
 		if rangs.is_empty():
 			var complet := _pilule("Groupe au complet", Charte.CONDITION, func(): app._navigate("Composition"), "DispoGroupeComplet", "check", 20)
 			var marge := MarginContainer.new()
 			marge.add_theme_constant_override("margin_left", C.px(12)); marge.add_theme_constant_override("margin_top", C.px(6)); marge.add_theme_constant_override("margin_bottom", C.px(8))
 			complet.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			marge.add_child(complet)
-			liste.add_child(marge)
+			corps.add_child(marge)
 			continue
-		for l: Dictionary in rangs: liste.add_child(_ligne_joueur(app, l, ratios, colonnes))
+		for l: Dictionary in rangs: corps.add_child(_ligne_joueur(app, l, ratios, colonnes))
+	liste.add_child(_defilant(corps))
 	view.add_child(_habiller_liste(liste))
 	_postes(app, view, state)
 	return marquer(view)
@@ -999,13 +1043,22 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 	var toile := Control.new()
 	toile.name = "DispoFriseToile"
 	var hmin := maxi(25, C.px(C.reach(30)))
-	var rangee := maxi(C.px(80), 2 * hmin + C.px(22))
-	var haut_axe := C.px(40)
+	var haut_axe := maxi(C.px(40), 28)
 	var gauche := C.px(340)
-	toile.custom_minimum_size.y = haut_axe + rangee * maxi(1, windows.size())
-	carte.add_child(toile)
+	# Hauteur plafonnée (page fixe) : au-delà du budget, lignes fines sans drapeaux, et les dernières fenêtres passent derrière « +N ».
+	var budget := app.get_viewport_rect().size.y * .27
+	var rangee := maxi(C.px(80), 2 * hmin + C.px(22))
+	var compact := haut_axe + rangee * windows.size() > budget
+	var visibles := windows.size()
+	if compact:
+		rangee = maxi(hmin + C.px(6), C.font_px(17) + C.font_px(15) + 8)
+		visibles = mini(windows.size(), clampi(int((budget - haut_axe) / rangee), 1, 99))
+	toile.custom_minimum_size.y = haut_axe + rangee * maxi(1, visibles)
+	var contenu_frise := C.v(C.px(4))
+	carte.add_child(contenu_frise)
+	contenu_frise.add_child(toile)
 	var lignes: Array = []
-	for i in windows.size():
+	for i in visibles:
 		var w: Dictionary = windows[i]
 		var couleur := _couleur_comp(str(w.competitionId), str(w.competitionName))
 		var id := (str(w.competitionId) + str(w.from)).validate_node_name()
@@ -1019,9 +1072,9 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 		contenu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var l1 := C.h(6)
 		contenu.add_child(l1)
-		l1.add_child(C.icon("trophy", 20, couleur))
-		l1.add_child(C.label(str(w.competitionName), 20, couleur.lerp(Charte.IVOIRE, .2), true, 800))
-		contenu.add_child(C.label("%s → %s" % [_date(w.from), _date(w.through)], 18, Charte.IVOIRE_2, true, 700))
+		l1.add_child(C.icon("trophy", 17 if compact else 20, couleur))
+		l1.add_child(C.label(str(w.competitionName), 17 if compact else 20, couleur.lerp(Charte.IVOIRE, .2), true, 800))
+		contenu.add_child(C.label("%s → %s" % [_date(w.from), _date(w.through)], 15 if compact else 18, Charte.IVOIRE_2, true, 700))
 		_cliquable(titre, _fenetre_window.bind(app, w, couleur), titre.name + "Lien", str(w.competitionName))
 		# Bande datée sur la frise.
 		var bande := PanelContainer.new()
@@ -1034,7 +1087,7 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 		var drapeaux := C.h(4)
 		drapeaux.name = "DispoBande_" + id + "Drapeaux"
 		toile.add_child(drapeaux)
-		for k in mini(7, w.nations.size()):
+		for k in mini(0 if compact else 7, w.nations.size()):
 			var n: Dictionary = w.nations[k]
 			var d := Button.new()
 			d.name = "DispoDrapeau_" + str(n.id).validate_node_name()
@@ -1049,7 +1102,7 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 			image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			d.pressed.connect(_ouvrir_nation.bind(app, str(n.id)))
 			drapeaux.add_child(d)
-		if w.nations.size() > 7:
+		if w.nations.size() > 7 and not compact:
 			drapeaux.add_child(_pilule("+%d" % (w.nations.size() - 7), couleur, _fenetre_window.bind(app, w, couleur), "DispoBande_" + id + "Plus", "", 16))
 		lignes.append({"w": w, "titre": titre, "bande": bande, "drapeaux": drapeaux})
 	var placer := func():
@@ -1057,14 +1110,16 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 		for i in lignes.size():
 			var e: Dictionary = lignes[i]
 			var y := haut_axe + i * rangee
-			e.titre.position = Vector2(0, y + C.px(10))
-			e.titre.size = Vector2(gauche - C.px(16), rangee - C.px(20))
+			e.titre.position = Vector2(0, y + (2 if compact else C.px(10)))
+			e.titre.size = Vector2(gauche - C.px(16), rangee - (4 if compact else C.px(20)))
+			var y_bande: float = y + ((rangee - hmin) * .5 if compact else C.px(12))
 			var a := clampf((_jours(str(e.w.from)) - j0) / (j1 - j0), 0, 1) * zone
 			var b := clampf((_jours(str(e.w.through)) - j0 + 1) / (j1 - j0), 0, 1) * zone
-			e.bande.position = Vector2(gauche + a, y + C.px(12))
+			e.bande.position = Vector2(gauche + a, y_bande)
 			e.bande.size = Vector2(maxf(b - a, hmin), hmin)
 			var largeur_d: float = e.drapeaux.get_combined_minimum_size().x
-			e.drapeaux.position = Vector2(gauche + clampf(a, 0, maxf(0, zone - largeur_d)), y + C.px(12) + hmin + C.px(6))
+			e.drapeaux.visible = not compact
+			e.drapeaux.position = Vector2(gauche + clampf(a, 0, maxf(0, zone - largeur_d)), y_bande + hmin + C.px(6))
 			e.drapeaux.size = Vector2(largeur_d, hmin)
 		toile.queue_redraw()
 	toile.resized.connect(placer)
@@ -1102,4 +1157,10 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 		toile.draw_string(police, Vector2(toile.size.x - lf, y_axe - C.px(8)), fin_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Charte.IVOIRE_2))
 	if windows.is_empty():
 		toile.add_child(_pastille("Aucune fenêtre", Charte.CONDITION, "check"))
+	if visibles < windows.size():
+		var suite: Dictionary = windows[visibles]
+		var c_suite := _couleur_comp(str(suite.competitionId), str(suite.competitionName))
+		var plus := _pilule("+%d fenêtres" % (windows.size() - visibles), c_suite, _fenetre_window.bind(app, suite, c_suite), "DispoFrisePlus", "calendar", 16)
+		plus.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		contenu_frise.add_child(plus)
 	return carte
