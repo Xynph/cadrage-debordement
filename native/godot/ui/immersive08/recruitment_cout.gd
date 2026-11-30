@@ -21,19 +21,25 @@ func _cout() -> void:
 	nom.name = "RecruitmentCostName"
 	var bouton_nom := _reading_area(cost, Rect2(20, 44, 430, 50), {"kind":"market", "id":player_id}, "RecruitmentNameLink", str(player.get("name", "Dossier")))
 	var info_nom := CarteSurvol.lier_info(app, bouton_nom, player_id, "market") if bouton_nom != null else null
-	if info_nom != null and C.dense():
-		# (i) porté à 24 px affichés au moins à 720p (C.reach), centré sur la hauteur du nom ; il reste juste à droite.
-		var t := float(C.px(C.reach(24.0)))
-		info_nom.custom_minimum_size = Vector2(t, t)
-		info_nom.size = Vector2(t, t)
-		# Le lien se resserre sur le nom (et non 430 unités) : le (i) le suit de près et s'arrête avant la barre du budget (x = 500).
-		var largeur_nom := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(36))).x / C.density
-		bouton_nom.size.x = C.px(minf(430.0, minf(largeur_nom + 12.0, 474.0 - (t + 4.0) / C.density)))
-		var centrer := func(): if is_instance_valid(info_nom) and is_instance_valid(bouton_nom): info_nom.position.y = (bouton_nom.size.y - t) / 2.0
-		bouton_nom.resized.connect(centrer)
-		centrer.call()
+	if info_nom != null:
+		# Le lien se resserre sur le nom réellement affiché (police du Label, taille posée, coupe à 420 unités) : le (i) le suit
+		# de près à toutes les tailles et s'arrête avant la barre du budget (x = 500).
+		var t := maxf(info_nom.size.x, info_nom.custom_minimum_size.x)
+		if C.dense():
+			# (i) porté à 24 px affichés au moins à 720p (C.reach), centré sur la hauteur du nom ; il reste juste à droite.
+			t = float(C.px(C.reach(24.0)))
+			info_nom.custom_minimum_size = Vector2(t, t)
+			info_nom.size = Vector2(t, t)
+			var centrer := func(): if is_instance_valid(info_nom) and is_instance_valid(bouton_nom): info_nom.position.y = (bouton_nom.size.y - t) / 2.0
+			bouton_nom.resized.connect(centrer)
+		var largeur_nom := nom.get_theme_font("font").get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x / C.density
+		bouton_nom.size.x = C.px(minf(430.0, minf(minf(largeur_nom, 420.0) + 8.0, 474.0 - (t + 4.0) / C.density)))
+		if C.dense(): info_nom.position.y = (bouton_nom.size.y - t) / 2.0
 	var statut: String = {"counter":"contre-offre reçue", "withdrawn":"discussion rompue", "signed":"contrat signé"}.get(str(player.get("negotiation", {}).get("status", "")) if player.get("negotiation") is Dictionary else "", "avant négociation")
 	var detail := "%s · %s ans · %s" % [str(player.get("pos", "—")), G.n(player.get("age", "—")), statut]
+	# Poste long à petite taille : « avant négociation » (l'état par défaut) s'efface plutôt que de couper la ligne.
+	if statut == "avant négociation" and Kit.largeur(detail, 18 if C.density >= .75 else 16) > 466.0:
+		detail = "%s · %s ans" % [str(player.get("pos", "—")), G.n(player.get("age", "—"))]
 	Kit.texte(cost, 24, 116, detail, Charte.IVOIRE_2, 470, 18 if C.density >= .75 else 16)
 	# Budget de transferts : déjà engagé, cette indemnité, reste.
 	var budget := Budget.data(app.model)
