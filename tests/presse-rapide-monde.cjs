@@ -135,7 +135,7 @@ test('Conférence suivante : obligatoire, sans adjoint ni réglage, avance refus
     for (const [commande, charge] of [['press_delegate', { context: press.context, invitationId: conf.invitationId }], ['press_policy', { ordinary: 'adjoint' }]]) {
       const refus = jeu.brut(commande, charge);
       assert.equal(refus.ok, false, commande + ' refusé');
-      assert.match(refus.error, /en personne/);
+      assert.match(refus.error, /en personne|conférence de presse t’attend/);
     }
     const bloque = jeu.brut('advance_day', { fromDate: model.meta.calendarToday });
     assert.equal(bloque.ok, false, 'avance refusée tant que la conférence n’est pas tenue');

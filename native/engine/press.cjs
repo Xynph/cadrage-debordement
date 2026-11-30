@@ -165,8 +165,8 @@ function factory(){
  }
  // Conférence obligatoire « de temps en temps » (décision de Léo, 30/11/2026) : elle arrive par un courrier et arrête
  // « Continuer » jusqu'aux réponses, sans délégation. Pour ne pas en avoir à chaque match, seuls l'arrivée (ou la
- // rentrée), la phase finale et le bilan de saison sont toujours convoqués ; une affiche, un après-match marquant, une
- // recrue ou une rumeur ne le sont que si aucune conférence n'a été convoquée depuis PRESS_GAP semaines de la saison.
+ // rentrée), le derby, la phase finale et le bilan de saison sont toujours convoqués ; une autre affiche, un après-match
+ // marquant, une recrue ou une rumeur ne le sont que si aucune conférence n'a été convoquée depuis PRESS_GAP semaines.
  const PRESS_GAP=3;
  function lastPressWeek(s){
   let last=-Infinity;
@@ -192,7 +192,7 @@ function factory(){
   if(f&&!playedThisSeason(s)&&!heldThisSeason(s))return 'arrival';
   if(!heldThisSeason(s))return null;
   const a=affiche(s);
-  if(a){const d=daysToFixture(s,f);return d>=0&&d<=2&&(a.kind==='finale'||spaced(s))?(a.kind==='finale'?'knockout':'prematch'):null;}
+  if(a){const d=daysToFixture(s,f);return d>=0&&d<=2&&(['finale','derby'].includes(a.kind)||spaced(s))?(a.kind==='finale'?'knockout':'prematch'):null;}
   if(!spaced(s))return null;
   if(freshSigning(s))return 'recrue';
   if(rumour(s))return 'rumeur';
