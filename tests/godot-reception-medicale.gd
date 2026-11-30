@@ -130,6 +130,31 @@ func run() -> void:
 			check(tri_nom.text.ends_with("▼"), "Second clic : sens inverse avec ▼ · " + tag)
 			(node("InboxInfirmarySort_back") as Button).pressed.emit()
 			await settle(4)
+		# Le (i) après le nom ne recouvre ni le poste ni la colonne suivante (toutes tailles).
+		var recouvre := 0
+		for ligne: Node in app.root_content.find_children("InboxInfirmaryRow_*", "HBoxContainer", true, false):
+			var info := ligne.find_child("CarteJoueurInfo_*", true, false) as Control
+			var etiquettes := ligne.find_children("*", "Label", false, false)
+			var poste := (etiquettes[0] if not etiquettes.is_empty() else null) as Control
+			if info != null and poste != null and info.get_global_rect().intersects(poste.get_global_rect().grow(-0.5)) and info.get_global_rect().size.x > 0.0: recouvre += 1
+		check(recouvre == 0, "Le (i) du nom ne recouvre pas le poste (%d lignes) · %s" % [recouvre, tag])
+		# Pied et en-tête du courrier : aucun texte coupé (largeur réelle du texte <= largeur allouée).
+		var coupes: Array[String] = []
+		var zones: Array = []
+		if node("InboxMailContext") != null: zones.append_array(node("InboxMailContext").find_children("*", "Label", true, false))
+		if node("InboxSenderName") != null: zones.append(node("InboxSenderName"))
+		for zone: Node in zones:
+			var texte := zone as Label
+			var police := texte.get_theme_font("font")
+			var largeur := police.get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.get_theme_font_size("font_size")).x
+			if largeur > texte.size.x + 1.0: coupes.append(texte.text)
+		check(coupes.is_empty(), "En-tête et pied du courrier sans texte coupé : %s · %s" % [str(coupes), tag])
+		# « Concerné » et infirmerie disent la même disponibilité pour le joueur cité.
+		var disponibilite := node("InboxConcernedAvailability") as Label
+		for ligne: Node in app.root_content.find_children("InboxInfirmaryRow_*", "HBoxContainer", true, false):
+			if str(ligne.get_meta("player_id")) != str(mail.get("joueur", "")) or disponibilite == null: continue
+			var statut := (ligne.find_child("InboxInfirmaryStatus", true, false) as Label).text
+			check((statut == "Incertain") == disponibilite.text.begins_with("Incertain") and (statut != "Apte" or disponibilite.text == "Apte"), "Même disponibilité dans « Concerné » (%s) et l'infirmerie (%s) · %s" % [disponibilite.text, statut, tag])
 		for reply: Node in app.root_content.find_children("InboxClubMailReply_*", "Button", true, false):
 			for part: Node in reply.find_children("*", "Label", true, false):
 				check(not (part as Label).clip_text and (part as Label).text_overrun_behavior != TextServer.OVERRUN_TRIM_ELLIPSIS, "Carte de réponse sans ellipse : " + (part as Label).text + " · " + tag)

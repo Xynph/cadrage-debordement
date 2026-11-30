@@ -104,10 +104,10 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	children += 1
 	var due := Canvas._deadline(app, message, true)
 	if not due.is_empty():
-		var caption := C.wrap("À FAIRE · " + due, 20, C.Charte.OR_ENCRE, true, 700)
-		caption.name = "InboxDeadline"
+		# Pastille icône + mot court + date limite (jamais une phrase).
+		var caption := _deadline_pill("À FAIRE · " + due)
 		column.add_child(caption)
-		total += _label_height(caption, inner)
+		total += caption.get_combined_minimum_size().y
 		children += 1
 	var rule := ColorRect.new()
 	rule.color = Color(C.Charte.ENCRE_2, .5)
@@ -185,12 +185,12 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		D.text(card,hx,56,sender,23,C.IVORY,700,head_width).name = "InboxSenderName"
 	else:
 		var caps := service.to_upper()
-		var caps_width := C.font(700).get_string_size(caps, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 12.0
+		var caps_width := C.font(700).get_string_size(caps, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(16)).x / C.density + 12.0
 		D.text(card,hx,56,caps,16,C.MUTED,700,caps_width)
 		var nom := D.text(card,hx+caps_width,56,sender,23,C.IVORY,700,head_width-caps_width)
 		nom.name = "InboxSenderName"
 		if not agent.is_empty():
-			var largeur_nom := C.font(700).get_string_size(sender, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 8.0
+			var largeur_nom := C.font(700).get_string_size(sender, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(23)).x / C.density + 8.0
 			Pieces.rendre_cliquable(nom, Vector2(minf(largeur_nom, head_width - caps_width), 32), func(): AgentJoueur.ouvrir(app, Canvas._inbox_page(card), str(agent.id), str(message.get("club_mail", {}).get("joueur", ""))), "InboxAgentNomLien", sender, str(agent.get("agence", "")), 6)
 	D.text(card,hx,86,when + ("" if agent.is_empty() else "  ·  " + str(agent.get("agence", ""))),19,C.MUTED,500,head_width)
 	# Une coupure de presse n'a pas de lettre : l'échéance s'écrit alors dans l'en-tête (mot « À FAIRE », jamais la couleur seule).
@@ -198,9 +198,6 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 	if not _press_mail(message).is_empty() and not press_due.is_empty():
 		var place := Canvas._w-2*Canvas.PAD-420-tools_width-20
 		var phrase := "À FAIRE · " + press_due
-		# Trop long pour la place (720p, plancher de 12 px) : on garde l'essentiel, « À FAIRE · avant le … ».
-		if C.font(700).get_string_size(phrase,HORIZONTAL_ALIGNMENT_LEFT,-1,C.font_px(19)).x / C.density > place:
-			phrase = "À FAIRE · " + Canvas._deadline(app, message)
 		D.text(card,Canvas.PAD+420,86,phrase,19,C.IVORY,700,place).name = "InboxDeadline"
 	var x := Canvas._w - Canvas.PAD - tools_width
 	var favorite := D.button(card,Rect2(x,40,150,Canvas._h(44)),"Favori" if not mark.get("favorite",false) else "Favori ★",func():
@@ -323,7 +320,7 @@ static func _mail_context(card: Panel, app: Control, message: Dictionary, when: 
 	var cursor := 0.0
 	for index in rows.size():
 		var cell := room * float(rows[index][2])
-		var caption_width := C.font(600).get_string_size(rows[index][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 10.0
+		var caption_width := C.font(600).get_string_size(rows[index][0], HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(16)).x / C.density + 10.0
 		D.text(box, cursor, 36, rows[index][0], 16, C.MUTED, 600, caption_width)
 		D.text(box, cursor + caption_width, 36, rows[index][1], 18, C.IVORY, 700, cell - caption_width - 12).name = "InboxMailContext_%d" % index
 		cursor += cell
@@ -405,6 +402,26 @@ static func _column_height(column: Control, width: float) -> float:
 			total += float(block.get_child(0).get_meta("hauteur_px")) + float(block.get_theme_constant("margin_top") + block.get_theme_constant("margin_bottom"))
 		else: total += (block as Control).get_combined_minimum_size().y
 	return total + C.px(6)
+
+## Pastille d'échéance sur papier : voile d'encre dorée, pictogramme horloge et « À FAIRE · avant le … ».
+static func _deadline_pill(words: String) -> PanelContainer:
+	var pill := PanelContainer.new()
+	pill.name = "InboxDeadline"
+	pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var style := C.box(Color(C.Charte.OR_ENCRE, .14), Color.TRANSPARENT, C.Charte.RAYON_PETIT, 0)
+	style.content_margin_left = C.px(10)
+	style.content_margin_right = C.px(12)
+	style.content_margin_top = C.px(3)
+	style.content_margin_bottom = C.px(3)
+	C.Charte.sans_ombre(style)
+	pill.add_theme_stylebox_override("panel", style)
+	var inner := C.h(8)
+	pill.add_child(inner)
+	var icon := C.icon("clock", 20, C.Charte.OR_ENCRE)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	inner.add_child(icon)
+	inner.add_child(C.label(words, 19, C.Charte.OR_ENCRE, true, 700))
+	return pill
 
 static func _label_height(label: Label, width: float) -> float:
 	if label.autowrap_mode == TextServer.AUTOWRAP_OFF: return label.get_minimum_size().y

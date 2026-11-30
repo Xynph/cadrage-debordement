@@ -512,13 +512,13 @@ static func _deadline(app: Control, message: Dictionary, long: bool = false) -> 
 	var mail: Dictionary = message.get("club_mail", {})
 	if not mail.is_empty() and ClubMail.awaiting(app.model, mail) and str(mail.get("categorie", "")) != "meteo" and str(mail.get("date", "")).length() >= 10:
 		var limit := _shift(str(mail.date).left(10), DELAI_REPONSE)
-		return ("Réponds avant le %s : sans réponse, le dossier sera classé." if long else "avant le %s") % _short_date(limit, today, long)
+		return "avant le %s" % _short_date(limit, today, false)
 	var notice: Dictionary = message.get("calendar_notice", {})
 	if notice.get("status") == "pending" and str(notice.get("toDate", "")).length() >= 10:
-		return ("Décide avant la rencontre du %s." if long else "avant le %s") % _short_date(str(notice.toDate), today, long)
+		return ("avant la rencontre du %s" if long else "avant le %s") % _short_date(str(notice.toDate), today, false)
 	var reading := Reading.status(message, app.model)
 	if reading.key == "todo" and message.has("international_event") and reading.urgent:
-		return "Jour de match : la rencontre de ta sélection attend ta décision." if long else "jour de match"
+		return "jour de match"
 	return ""
 
 static func _height(state: Dictionary) -> float:

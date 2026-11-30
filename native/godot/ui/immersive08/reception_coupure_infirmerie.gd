@@ -138,6 +138,12 @@ static func infirmary_rows(model: Dictionary) -> Array[Dictionary]:
 	result.sort_custom(func(a: Dictionary, b: Dictionary): return float(a.weeks) > float(b.weeks))
 	return result
 
+## Disponibilité d'un joueur ni blessé ni en reprise : « Incertain · condition N % » sous le seuil du tableau de l'infirmerie, sinon « Apte »
+## (même règle que `infirmary_rows`, pour que le panneau « Concerné » et le tableau disent la même chose).
+static func condition_label(player: Dictionary) -> String:
+	var condition := float(player.get("condition", 100)) if (player.get("condition") is int or player.get("condition") is float) else 100.0
+	return ("Incertain · %d %%" % roundi(condition)) if condition < Canvas.INCERTAIN else "Apte"
+
 ## Hauteur (px) d'un libellé à retour à la ligne, à sa largeur minimale : lignes réelles de la police, sans coupure.
 static func wrapped_height(label: Label) -> float:
 	var font := label.get_theme_font("font")
@@ -258,6 +264,8 @@ static func _line(app: Control, data: Dictionary, index: int, widths: Array) -> 
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(gap)
 	var target := C.reach(48)
+	# Place du (i), en pixels réels : sa taille (14 px au moins) + son décalage de 4 px + une marge ; jamais moins que le gabarit.
+	var reserve_px := maxi(C.px(INFIRMARY_INFO), maxi(14, C.px(18)) + 10)
 	if Link.available(app, "player", data.id):
 		var name_button := C.button(str(data.name), func(): pass)
 		Link.bind(name_button, app, Link.target("player", data.id), str(data.name))
@@ -268,11 +276,11 @@ static func _line(app: Control, data: Dictionary, index: int, widths: Array) -> 
 		name_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		name_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		# Le (i) de la carte joueur se pose juste à droite du nom : on réserve sa place pour qu'il ne morde pas la colonne suivante.
-		name_button.custom_minimum_size = Vector2(C.px(float(widths[0]) - INFIRMARY_FACE - 10.0 - INFIRMARY_INFO), C.px(target))
+		name_button.custom_minimum_size = Vector2(C.px(float(widths[0]) - INFIRMARY_FACE - 10.0) - reserve_px, C.px(target))
 		name_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		row.add_child(name_button)
 		var reserve := Control.new()
-		reserve.custom_minimum_size = Vector2(C.px(INFIRMARY_INFO), 0)
+		reserve.custom_minimum_size = Vector2(reserve_px, 0)
 		reserve.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(reserve)
 		line.gui_input.connect(func(event: InputEvent):

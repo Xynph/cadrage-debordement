@@ -90,6 +90,7 @@ const EXTRAS := [
 	{"id": "fiche-blessures", "libelle": "Fiche joueur · onglet Blessures (joueur testé avant le match)", "type": "fiche_blessures"},
 	{"id": "message-medecin", "libelle": "Réception · tests de reprise du médecin", "type": "reception_tests"},
 	{"id": "message-infirmerie", "libelle": "Réception · bilan de l'infirmerie (liste à lignes sous le courrier médical)", "type": "reception_infirmerie"},
+	{"id": "message-echeance", "libelle": "Réception · lettre qui attend une réponse (pastille « À FAIRE · avant le … »)", "type": "reception_echeance"},
 	{"id": "compte-rendu", "libelle": "Réception · article du dernier match (carte du compte rendu)", "type": "reception_article"},
 	{"id": "analyste-match", "libelle": "Réception · message « Analyse vidéo » du dernier match", "type": "reception_analyse"},
 	{"id": "analyste-match-domination", "libelle": "Réception · analyse vidéo, petite fenêtre de la domination", "type": "reception_analyse", "verdict": "domination"},
@@ -1305,6 +1306,15 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			app._navigate("Réception", false)
 			await stabiliser()
 			if app.find_child("TestsPhysiquesMail", true, false) == null: return {"statut": "echec", "note": "liste des tests absente du message"}
+		"reception_echeance":
+			var echeance_id := ""
+			for courrier: Dictionary in load("res://ui/club_mail.gd").mails(app.model):
+				if str(courrier.get("categorie", "")) == "competition": echeance_id = str(courrier.id)
+			if echeance_id.is_empty(): return {"statut": "indisponible", "note": "aucune lettre en attente de réponse dans la carrière filmée"}
+			app._reset_reception(echeance_id)
+			app._navigate("Réception", false)
+			await stabiliser()
+			if app.find_child("InboxDeadline", true, false) == null: return {"statut": "echec", "note": "pastille d'échéance absente"}
 		"reception_infirmerie":
 			var infirmerie_id := ""
 			for courrier: Dictionary in load("res://ui/club_mail.gd").mails(app.model):

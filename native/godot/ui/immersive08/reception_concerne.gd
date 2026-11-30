@@ -18,7 +18,7 @@ static func _concerned_layout(app: Control, message: Dictionary, width: float) -
 	if data.has("player"):
 		var player: Dictionary = data.player
 		var weeks := float(player.get("injury", 0)) if (player.get("injury") is int or player.get("injury") is float) else 0.0
-		availability = ("%s · %d sem." % [ClubMail.injury_label(app.model, player), ceili(weeks)]) if weeks > 0 else ("En reprise" if P.player_in_recovery(app.model, str(player.get("id", ""))) else "Apte")
+		availability = ("%s · %d sem." % [ClubMail.injury_label(app.model, player), ceili(weeks)]) if weeks > 0 else ("En reprise" if P.player_in_recovery(app.model, str(player.get("id", ""))) else Canvas.Coupure.condition_label(player))
 	var lines := Canvas.wrapped_lines(availability, 18, minf(280.0, width - 446.0)) if not availability.is_empty() else 1
 	return {"data":data, "availability":availability, "lines":lines, "height":maxf(Canvas._h(40), 24.0 * lines + 10.0)}
 
@@ -54,7 +54,7 @@ static func _concerned_row(card: Panel, app: Control, message: Dictionary, layou
 		link.accessibility_name = "Ouvrir la fiche de " + str(player.get("name", ""))
 		CarteSurvol.lier_info(app, link, player_id, "squad", Callable(), false)
 		cursor += 296.0
-		var state_label := D.text(card, cursor, y + 27, str(layout.availability), 18, C.Charte.PERTE if float(player.get("injury", 0) if (player.get("injury") is int or player.get("injury") is float) else 0) > 0 else C.MUTED, 600, minf(280.0, limit - cursor - 10.0), HORIZONTAL_ALIGNMENT_LEFT, true)
+		var state_label := D.text(card, cursor, y + 27, str(layout.availability), 18, C.Charte.PERTE if float(player.get("injury", 0) if (player.get("injury") is int or player.get("injury") is float) else 0) > 0 else C.Charte.INTENSIF if str(layout.availability).begins_with("Incertain") else C.MUTED, 600, minf(280.0, limit - cursor - 10.0), HORIZONTAL_ALIGNMENT_LEFT, true)
 		state_label.name = "InboxConcernedAvailability"
 		state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		state_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
