@@ -27,7 +27,6 @@ const FinanceCanvas = preload("res://ui/immersive08/finance_canvas.gd")
 const Preparation = preload("res://ui/immersive08/preparation_canvas.gd")
 const Playbook = preload("res://ui/immersive08/playbook_canvas.gd")
 const Centre = preload("res://ui/immersive08/centre_canvas.gd")
-const Press = preload("res://ui/immersive08/press_canvas.gd")
 const Rivalry = preload("res://ui/immersive08/rivalry_canvas.gd")
 const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const Comparateur = preload("res://ui/immersive08/comparateur_canvas.gd")
@@ -57,7 +56,7 @@ const RICH_MIN_SIZE := Vector2i(1280,720)
 ## Largeur physique à partir de laquelle le Bureau est dessiné (OfficeCanvas, avec la colonne de Gabi en pied).
 const OFFICE_CANVAS_MIN_WIDTH := 1600
 const RICH_FROM_720P := ["Rivalités","Classements","Finances","Recrutement","Club","Staff","Travail du club","Stratégie",
-	"Carrière","Presse","Vestiaire","Formation","Préparation","Plan de jeu","Centre"]
+	"Carrière","Vestiaire","Formation","Préparation","Plan de jeu","Centre"]
 
 const FOOTER_RISE := 14
 
@@ -78,7 +77,7 @@ const COMPACT_ART = {
 	"Finances":"finance-hospitality", "Calendrier":"stadium", "Formation":"academy-training",
 	"Plan de jeu":"lineout-analysis", "Centre":"academy-training", "Suivi des jeunes":"academy-training", "Préparation":"analysis-room",
 	"Recrutement":"scouting", "Classements":"trophy", "Club":"club-forest", "Staff":"mail-staff",
-	"Travail du club":"analysis-room", "Stratégie":"club-forest", "Presse":"press-room",
+	"Travail du club":"analysis-room", "Stratégie":"club-forest",
 	"Rivalités":"trophy", "Vestiaire":"lockerroom", "Carrière":"entry-ground",
 }
 
@@ -357,7 +356,6 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 		"Centre": return Centre
 		"Recrutement": return Recruitment
 		"Classements", "Calendrier": return Competition
-		"Presse": return Press
 		"Rivalités": return Rivalry
 		"Club", "Staff", "Travail du club", "Stratégie": return ClubCanvas
 		"Finances": return FinanceCanvas
@@ -407,7 +405,7 @@ const RAIL_TEXT := 29.0
 const RAYON_PETIT_REF := Charte.RAYON_PETIT / 0.75
 ## Icônes du rail (famille au trait d'icon-paths.json), gris-vert au repos, PANNEAU sur l'entrée active.
 const RAIL_ICONS := {"Bureau":"home", "Réception":"mail", "Effectif":"people", "Tactique":"tactic", "Recrutement":"search",
-	"Club":"shield", "Finances":"money", "Compétitions":"trophy", "Formation":"school", "Presse":"globe", "Sélections":"flag",
+	"Club":"shield", "Finances":"money", "Compétitions":"trophy", "Formation":"school", "Sélections":"flag",
 	"Calendrier":"calendar"}
 const TOPBAR_HEIGHT := 64.0
 const TOPBAR_WIDTH := 2560.0 - RAIL_WIDTH
@@ -449,12 +447,6 @@ static func _existing_page(app: Control, immersive_match: bool) -> void:
 		"Recrutement": app.body.add_child(app.SquadViews.market(app))
 		"Staff": app.body.add_child(app.StaffViews.build(app))
 		"Formation": app.body.add_child(app.DevelopmentViews.build(app))
-		"Presse":
-			# Plus d'ancienne vue (papier, or, arrondis) : la page Presse de la direction artistique sert à toutes les tailles.
-			var hote := Control.new()
-			hote.custom_minimum_size = Vector2(0, Press.HEIGHT * C.density)
-			app.body.add_child(hote)
-			Press.build(app, hote)
 		"Vestiaire": app.body.add_child(app.RelationshipsViews.build(app))
 		"Rivalités": app.body.add_child(app.WorldViews.build(app))
 		"Stratégie": app.body.add_child(app.StrategyViews.build(app))
@@ -488,7 +480,7 @@ const FONDS := {"Bureau":"fond-bureau", "Réception":"mail-finances", "Effectif"
 	"Plan de jeu":"mail-meteo-alerte", "Recrutement":"fond-transferts", "Club":"tribune-vide", "Stratégie":"mail-sponsor",
 	"Travail du club":"fond-medical", "Finances":"fond-finances", "Calendrier":"fond-calendrier",
 	"Classements":"fond-classements", "Rivalités":"mail-rivalite", "Formation":"fond-jeunes", "Centre":"mail-jeunes",
-	"Suivi des jeunes":"chargement-08", "Presse":"fond-presse", "Sélections":"voyage-aeroport",
+	"Suivi des jeunes":"chargement-08", "Sélections":"voyage-aeroport",
 	"Carrière":"titre-nouvelle-carriere", "Réglages":"fond-reglages", "Recherche":"fond-recherche"}
 ## Onglets qui changent de thème dans une même route : Entraînement (Préparation, onglet 2), Club › Infrastructures
 ## et Club › Histoire.

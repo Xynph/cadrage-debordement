@@ -139,7 +139,9 @@ func reply_and_open() -> void:
 	var expected := ClubMail.route_of(str(mail.ecran))
 	open.pressed.emit()
 	await settle()
-	if str(mail.ecran) != "fiche": check(app.route == expected, "Écran concerné ouvert : " + expected + " (actuel : " + app.route + ")")
+	# « Presse » ouvre l'onglet Revue de presse de Compétitions (accord de Léo via le directeur, 30/11) : l'écran affiché est Classements.
+	if expected == "Presse": check(app.route == "Classements" and str(app.management_ui.get("competition", {}).get("tab", "")) == "revue", "Écran concerné ouvert : onglet Revue de presse de Compétitions (actuel : " + app.route + ")")
+	elif str(mail.ecran) != "fiche": check(app.route == expected, "Écran concerné ouvert : " + expected + " (actuel : " + app.route + ")")
 
 ## « Déléguer à Gabi » (choix de Léo du 23/11/2026) : un clic, Gabi répond à ta place avec une des réponses du mail
 ## (celle que le moteur annonce dans `adjoint`), affichée dès le clic, confirmée par le moteur, puis « GABI A RÉPONDU ».

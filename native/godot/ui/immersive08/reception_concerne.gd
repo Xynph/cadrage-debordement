@@ -3,7 +3,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
-const Press = preload("res://ui/press_view.gd")
+const GameSkin = preload("res://ui/game_skin.gd")
 const Link = preload("res://ui/entity_link.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Competition = preload("res://ui/immersive08/competition_canvas.gd")
@@ -161,7 +161,7 @@ static func _league_row(model: Dictionary, id: Variant) -> Dictionary:
 		for index in rows.size():
 			var row: Dictionary = rows[index]
 			if str(row.get("id", "")).to_int() == str(id).to_int() and str(id).is_valid_int():
-				return {"id":str(id), "name":Press.G.club_name(row), "rank":index + 1, "division":str(division.get("name", division.get("label", "")))}
+				return {"id":str(id), "name":GameSkin.club_name(row), "rank":index + 1, "division":str(division.get("name", division.get("label", "")))}
 	return {}
 
 static func _open_club(app: Control, club_id: String) -> void:

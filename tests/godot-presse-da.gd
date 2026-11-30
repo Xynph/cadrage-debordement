@@ -1,7 +1,8 @@
 extends SceneTree
-# Presse (variante 3 « Synthèse à gauche », décision de Léo du 19/11/2026), carrière Monde réelle :
-# verdict de pression à trois paliers (mot + symbole), tout ce qui ressemble à un lien en est un, aucune fenêtre ouverte
-# par un clic, aucun aplat doré hors Continuer (qui porte le seul), clubs et journalistes cliquables.
+# Revue de presse (onglet de Compétitions après « Dans le monde », décision de Léo du 30/11/2026, accord de Léo via le directeur ;
+# elle remplace l'écran Presse), carrière Monde réelle : aucun aplat doré hors Continuer (qui porte le seul), aucun bouton sans
+# effet, tout est cliquable (article = petite fenêtre, journaliste = sa fiche), Échap ferme la petite fenêtre avant le menu,
+# plus d'entrée Presse ni d'onglet Portraits, aucune pastille d'effet ni mot de tonalité rattaché à un article.
 const Flow = preload("helpers/contextual_flow.gd")
 const Charte = preload("res://ui/charte.gd")
 var app: Control
@@ -27,7 +28,7 @@ func wait_idle(limit_ms := 240000) -> void:
 	await settle()
 
 func finish() -> void:
-	print("PRESSE DA : ", checks, " contrôles ; ", failures.size(), " échec(s)")
+	print("REVUE DE PRESSE : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	if app != null: app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)
 
@@ -39,7 +40,7 @@ func windows(node: Node) -> Array:
 	return found
 
 func page() -> Control:
-	return app.find_child("CarnetPresse", true, false) as Control
+	return app.find_child("CarnetStandings", true, false) as Control
 
 func visible_buttons() -> Array:
 	var found: Array = []
@@ -70,7 +71,26 @@ func click(button: Button) -> void:
 	var nom := str(button.name)
 	button.pressed.emit()
 	await settle(8)
-	check(windows(app).is_empty(), "Aucune fenêtre après le clic sur " + nom)
+	check(windows(app).is_empty(), "Aucune fenêtre système après le clic sur " + nom)
+
+func petite_fenetre(nom: String) -> Control:
+	var f := app.find_child(nom, true, false) as Control
+	return f if f != null and f.is_inside_tree() and not f.is_queued_for_deletion() else null
+
+func fermer_petite_fenetre() -> bool:
+	return load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
+
+## Contrôles de lisibilité : cibles d'au moins 24 px et textes d'au moins 11 px (720p compris).
+func check_tailles(label: String) -> void:
+	var trop_petits: Array[String] = []
+	for button: Button in visible_buttons():
+		var r := button.get_global_rect()
+		if r.size.y < 24.0 or r.size.x < 24.0: trop_petits.append("%s %s" % [button.name, str(r.size)])
+	check(trop_petits.is_empty(), label + " : cibles cliquables d'au moins 24 px " + str(trop_petits.slice(0, 4)))
+	var mini := 99
+	for etiquette: Label in page().find_children("*", "Label", true, false):
+		if etiquette.is_visible_in_tree(): mini = mini if etiquette.get_theme_font_size("font_size") >= mini else etiquette.get_theme_font_size("font_size")
+	check(mini >= 11, label + " : textes d'au moins 11 px (%d)" % mini)
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -84,67 +104,81 @@ func run() -> void:
 	await wait_idle()
 	await Flow.settle_club_meetings(app, self, check)
 	if is_instance_valid(app.coach): app.coach.close()
-	app.management_ui.press_tab = 0
+
+	# Plus d'écran Presse : ni entrée dans le menu, ni onglet Portraits ; l'ancienne route ouvre l'onglet de Compétitions.
+	check(app.find_child("Nav_Presse", true, false) == null, "Aucune entrée Presse dans le menu de gauche")
+	app.management_ui.erase("revue")
 	app._navigate("Presse")
 	await settle(10)
-	check(page() != null, "La page Presse est affichée")
+	check(app.route == "Classements", "L'ancienne route Presse ouvre Compétitions (%s)" % app.route)
+	check(page() != null and page().find_child("CompetitionRevue", true, false) != null, "L'onglet « Revue de presse » existe dans Compétitions")
 	if page() == null: return finish()
-
-	# Verdict de pression : un mot parmi trois, jamais la couleur seule (symbole et chiffre à côté).
-	var verdict := page().find_child("PressPressureVerdict", true, false) as Label
-	check(verdict != null and verdict.text in ["CALME", "SOUS TENSION", "TEMPÊTE"], "Pression : verdict à trois paliers en toutes lettres")
-	check(page().find_child("PressMetricMedia", true, false) != null and page().find_child("PressMetricFans", true, false) != null, "Médias et supporters affichés")
-	check(page().find_child("PressDivision", true, false) != null, "Sélecteur de division du journal")
+	var monde := page().find_child("CompetitionMonde", true, false) as Control
+	var revue := page().find_child("CompetitionRevue", true, false) as Control
+	check(monde != null and revue != null and revue.position.x > monde.position.x, "« Revue de presse » vient après « Dans le monde »")
+	check(page().find_child("RevuePapier", true, false) != null, "La feuille de journal est affichée")
+	check(page().find_child("PressTabs", true, false) == null and page().find_child("PressCanvasTab2", true, false) == null and page().find_children("PressPerson_*", "Button", true, false).is_empty(), "Plus d'onglet Portraits ni de relations avec les journalistes")
 	check_buttons("Journal")
+	check_tailles("Journal 1080p")
+	# Rien ne dit à quoi touche un article : ni mot de tonalité, ni pastille d'effet, ni relation.
+	var interdits := ["Tendue", "Neutre", "Fraîche", "Relation", "Portraits", "Effet", "Direction +", "Médias +", "Pression +", "Supporters +"]
+	for etiquette: Label in page().find_children("*", "Label", true, false):
+		for mot: String in interdits: check(not etiquette.text.contains(mot), "Aucun mot d'effet ou de relation « %s » (%s)" % [mot, etiquette.text])
+	check(page().find_children("*Confirm*", "Button", true, false).is_empty() and page().find_children("*Valider*", "Button", true, false).is_empty(), "Aucun bouton Confirmer ni Valider")
 
-	# Journal : un score choisit la coupure ; un club ouvre sa fiche.
-	var scores := page().find_children("PressResult_*", "Button", true, false)
-	if scores.size() >= 2:
-		await click(scores[scores.size() - 1])
-		var apres := page().find_child("PressHeadline", true, false) as Label
-		check(apres != null, "La coupure reste affichée après le choix d'un score")
-	var clubs: Array = []
-	for bouton: Button in visible_buttons():
-		if str(bouton.get_meta("entity_kind", "")) == "club": clubs.append(bouton)
-	# Début de carrière : aucun résultat encore, donc aucun nom de club à lier.
-	check(not clubs.is_empty() or scores.is_empty(), "Les noms de clubs du journal sont des liens")
-	if not clubs.is_empty():
-		await click(clubs[0])
-		check(app.route != "Presse", "Clic sur un club : on change d'écran (" + str(app.route) + ")")
-		app._navigate("Presse")
-		await settle(10)
-
-	# Onglets : Journal, Historique, Portraits (plus d'onglet Conférence).
-	var tabs_count := (page().find_child("PressTabs", true, false) as TabContainer).get_tab_count()
-	check(tabs_count == 3, "Trois onglets : Journal, Historique, Portraits (%d)" % tabs_count)
-	check(page().find_child("PressCanvasTab3", true, false) == null, "Aucun quatrième onglet")
-	check(page().find_child("PressSubmit", true, false) == null and page().find_child("PressDelegate", true, false) == null, "Aucune publication ni délégation de conférence dans la page")
-	for index in [1, 2, 0]:
-		var onglet := page().find_child("PressCanvasTab" + str(index), true, false) as Button
-		check(onglet != null, "Onglet " + str(index))
-		if onglet == null: continue
-		await click(onglet)
-		var tabs := page().find_child("PressTabs", true, false) as TabContainer
-		check(tabs.current_tab == index, "Onglet " + str(index) + " ouvert")
-		check_buttons("Onglet " + str(index))
-	# Portraits : un autre journaliste change le détail.
-	await click(page().find_child("PressCanvasTab2", true, false))
-	var gens := page().find_children("PressPerson_*", "Button", true, false)
-	check(gens.size() > 1, "Portraits : plusieurs journalistes cliquables")
-	if gens.size() > 1:
-		await click(gens[1])
-		check(page().find_child("PressCanvasTab2", true, false) != null and (page().find_child("PressTabs", true, false) as TabContainer).current_tab == 2, "Portraits : le choix reste sur l'onglet")
-	# Liens de la colonne de gauche.
-	await click(page().find_child("OpenPressHistory", true, false))
-	check((page().find_child("PressTabs", true, false) as TabContainer).current_tab == 1, "« Historique » ouvre l'onglet Historique")
-	await click(page().find_child("OpenPressPeople", true, false))
-	check((page().find_child("PressTabs", true, false) as TabContainer).current_tab == 2, "« Portraits » ouvre l'onglet Portraits")
-	# Plus d'ancienne vue : 1280 × 720 affiche la page de la direction artistique.
+	# Un article : petite fenêtre ; Échap la ferme et laisse l'écran (pas de menu) ; la fiche du journaliste s'ouvre depuis la fenêtre.
+	var une := page().find_child("RevueUne", true, false) as Button
+	check(une != null, "La une est cliquable")
+	if une != null:
+		await click(une)
+		check(petite_fenetre("RevueArticle") != null, "Le clic sur la une ouvre la petite fenêtre de l'article")
+		var fenetre := petite_fenetre("RevueArticle")
+		check(fenetre != null and fenetre.find_child("ArticleJournaliste", true, false) != null, "Le nom du journaliste est cliquable dans l'article")
+		var suivant := fenetre.find_child("ArticleSuivant", true, false) as Button if fenetre != null else null
+		if suivant != null:
+			await click(suivant)
+			check(petite_fenetre("RevueArticle") != null, "L'article suivant remplace la fenêtre")
+		var nom := petite_fenetre("RevueArticle").find_child("ArticleJournaliste", true, false) as Button if petite_fenetre("RevueArticle") != null else null
+		if nom != null:
+			await click(nom)
+			check(petite_fenetre("RevueJournaliste") != null, "Le nom du journaliste ouvre sa fiche")
+			check(fermer_petite_fenetre(), "Échap ferme la fiche du journaliste")
+			await settle(4)
+			check(petite_fenetre("RevueJournaliste") == null, "La fiche est fermée")
+		fermer_petite_fenetre()
+		await settle(4)
+		check(petite_fenetre("RevueArticle") == null and app.route == "Classements", "Échap ferme l'article sans quitter l'écran")
+	# Signatures : chaque nom ouvre la fiche du journaliste.
+	var signatures := page().find_children("RevueSignature_*", "Button", true, false)
+	check(signatures.size() >= 2, "Les signatures sont cliquables (%d)" % signatures.size())
+	if not signatures.is_empty():
+		await click(signatures[0])
+		check(petite_fenetre("RevueJournaliste") != null, "Une signature ouvre la fiche du journaliste")
+		fermer_petite_fenetre()
+		await settle(4)
+	# Historique : archives par semaine, article cliquable.
+	await click(page().find_child("RevueVueHistorique", true, false))
+	check(page().find_child("RevueArchives", true, false) != null, "L'Historique affiche les archives du club")
+	check_buttons("Historique")
+	check_tailles("Historique 1080p")
+	var archives := page().find_children("RevueArchive_*", "Button", true, false)
+	if not archives.is_empty():
+		await click(archives[0])
+		check(petite_fenetre("RevueArticle") != null, "Un article des archives ouvre sa petite fenêtre")
+		fermer_petite_fenetre()
+		await settle(4)
+	# Retour au Journal ; 1280 × 720 : même feuille, cibles de 24 px.
+	await click(page().find_child("RevueVueJournal", true, false))
 	root.size = Vector2i(1280, 720)
 	await settle(10)
 	app._navigate("Presse")
 	await settle(10)
-	check(page() != null and page().find_child("PressCanvasTab0", true, false) != null and page().find_child("PressImage", true, false) != null, "1280x720 : la page Presse de la DA (onglets, Ton image)")
+	check(page() != null and page().find_child("RevuePapier", true, false) != null, "1280x720 : la feuille de journal est affichée")
+	if page() != null: check_tailles("Journal 720p")
 	root.size = Vector2i(1920, 1080)
 	await settle(10)
+	app._navigate("Presse")
+	await settle(10)
+	check_tailles("Journal 1080p (retour)")
+	app.management_ui.competition.tab = "league"
 	finish()

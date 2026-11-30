@@ -248,8 +248,8 @@ func pacific() -> void:
 	check(app.find_child("TacticsNoReport",true,false)!=null and app.find_child("TacticsVigilance",true,false)!=null,"Tactique reste complète sans rapport sur le prochain adversaire")
 	app._navigate("Presse")
 	await settle()
-	var press_division := app.find_child("PressDivision",true,false) as OptionButton
-	check(press_division!=null and press_division.selected>=0 and press_division.get_item_text(press_division.selected)=="Super Rugby Pacific","Presse 1440p reprend le vrai nom de la compétition depuis le classement")
+	var press_subhead := app.find_child("CompetitionSubhead",true,false) as Label
+	check(app.find_child("RevuePapier",true,false)!=null and press_subhead!=null and press_subhead.text.begins_with("Super Rugby Pacific"),"Presse 1440p reprend le vrai nom de la compétition depuis le classement (Revue de presse, accord de Léo via le directeur, 30/11)")
 	app._navigate("Bureau")
 	await settle()
 	var office := app.find_child("OfficePreparationAction",true,false) as Button
@@ -310,8 +310,8 @@ func pacific() -> void:
 	await capture("48-pacifique-premier-match-1280x720")
 	app._navigate("Presse")
 	await settle()
-	press_division=app.find_child("PressDivision",true,false) as OptionButton
-	check(press_division!=null and press_division.selected>=0 and press_division.get_item_text(press_division.selected)=="Super Rugby Pacific","Le vrai nom du Pacifique est conservé dans le journal compact")
+	press_subhead=app.find_child("CompetitionSubhead",true,false) as Label
+	check(app.find_child("RevuePapier",true,false)!=null and press_subhead!=null and press_subhead.text.begins_with("Super Rugby Pacific"),"Le vrai nom du Pacifique est conservé dans le journal compact (Revue de presse, accord de Léo via le directeur, 30/11)")
 
 func edition_action(id: String) -> bool:
 	var button := app.find_child(id,true,false) as Button
@@ -884,7 +884,7 @@ const FAMILIES = [
 		["Préparation","ImmersivePreparation","20-preparation"],
 		["Plan de jeu","ImmersivePlaybook","21-plan-de-jeu"],
 		["Centre","ImmersiveCentre","22-centre"],
-		["Presse","PressDeskTitle","23-presse"],
+		["Presse","RevuePapier","23-presse"],
 		["Rivalités","RivalryWorkspace","24-rivalites"],
 		["Vestiaire","ImmersiveLockerRoom","25-vestiaire"],
 		["Carrière","ImmersiveManagerCareer","26-carriere"]
@@ -962,24 +962,17 @@ func families() -> void:
 	await capture("38-plan-de-jeu-phases-2560x1440")
 
 func press_panes() -> void:
-	var tabs := app.find_child("PressTabs",true,false) as TabContainer
-	check(tabs!=null and tabs.get_tab_count()==3 and tabs.get_tab_control(1).get_child_count()==0,"Presse ouvre le journal sans construire les onglets masqués (3 onglets)")
-	if tabs==null: return
-	await click(app.find_child("PressCanvasTab1",true,false))
+	# Revue de presse, onglet de Compétitions (accord de Léo via le directeur, 30/11) : Journal puis Historique ; plus d'onglet Portraits.
+	check(app.find_child("RevueVueJournal",true,false)!=null and app.find_child("RevueVueHistorique",true,false)!=null and app.find_child("PressCanvasTab2",true,false)==null,"La Revue de presse ouvre le journal avec ses deux vues (Journal, Historique), sans Portraits")
+	if app.find_child("RevueVueHistorique",true,false)==null: return
+	await click(app.find_child("RevueVueHistorique",true,false))
 	await settle()
-	var historique := tabs.get_tab_control(1).get_child(0) as Control
-	check(historique!=null and tabs.current_tab==1 and historique.is_visible_in_tree(),"Le clic monte le contenu réel de l'historique")
+	check(app.find_child("RevueArchives",true,false)!=null and app.find_child("RevueArchives",true,false).is_visible_in_tree(),"Le clic monte le contenu réel de l'historique")
 	await capture("50-presse-historique-2560x1440")
-	await click(app.find_child("PressCanvasTab2",true,false))
+	await click(app.find_child("RevueVueJournal",true,false))
 	await settle()
-	var people := tabs.find_children("PressPerson_*","Button",true,false)
-	check(tabs.current_tab==2 and people.size()>0,"Le carnet de portraits charge le vrai annuaire de Presse")
-	await capture("51-presse-portraits-2560x1440")
-	await click(app.find_child("PressCanvasTab1",true,false))
-	await settle()
-	check(tabs.get_tab_control(1).get_child(0)==historique,"Revenir à l'historique réutilise les mêmes contrôles")
-	await click(app.find_child("PressCanvasTab0",true,false))
-	await settle()
+	check(app.find_child("RevuePapier",true,false)!=null,"Revenir au journal réaffiche la feuille")
+	if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
 
 func desktop_1080() -> void:
 	root.size=Vector2i(1920,1080)
@@ -1025,7 +1018,8 @@ func desktop_1080() -> void:
 		"Classements","Club","Staff","Travail du club","Stratégie","Presse","Rivalités","Vestiaire","Carrière"]:
 		app._navigate(route)
 		await settle()
-		if route!="Rivalités" and rich_720.has(route):
+		# « Presse » est l'onglet Revue de presse de Compétitions (famille Classements, accord de Léo via le directeur, 30/11) : mêmes contrôles de gabarit riche.
+		if route!="Rivalités" and rich_720.has("Classements" if route=="Presse" else route):
 			var family: Array = FAMILIES.filter(func(item: Array): return item[0]==route)[0]
 			var rich_view: Control = app.find_child("ImmersiveFinance" if route=="Finances" else family[1],true,false)
 			check(rich_view!=null and rich_view.is_visible_in_tree(),"Gabarit riche ouvert en 720p · "+route)

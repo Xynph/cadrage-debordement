@@ -683,10 +683,14 @@ func _systems_reception() -> void:
 	await _capture("centre-parcours-s2")
 	app._navigate("Presse")
 	await _settle()
-	var press_tabs: TabContainer = app.root_content.find_child("PressTabs",true,false)
-	_check(press_tabs != null and press_tabs.get_tab_count() >= 3, "Exported press exposes Journal, History and Relations")
-	if press_tabs != null: press_tabs.current_tab = press_tabs.get_tab_count() - 1
-	await _capture("presse-relations-s2")
+	# L'écran Presse est devenu l'onglet Revue de presse de Compétitions (accord de Léo via le directeur, 30/11).
+	var revue_papier: Control = app.root_content.find_child("RevuePapier",true,false)
+	var revue_historique: Button = app.root_content.find_child("RevueVueHistorique",true,false) as Button
+	_check(revue_papier != null and revue_historique != null, "Exported press exposes the Revue de presse tab (Journal and History)")
+	if revue_historique != null: revue_historique.pressed.emit()
+	await _settle()
+	await _capture("revue-de-presse-historique-s2")
+	if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab = "league"
 	var support: Dictionary = app.model.clubLife.clubSupport
 	await _ask("staff_meeting", {"context":support.context,"plan":"cohesion"})
 	_check(app.model.clubLife.clubSupport.meeting.lastDecision != null, "Bundled staff meeting records its weekly decision")

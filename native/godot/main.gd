@@ -46,7 +46,6 @@ const Rythme = preload("res://match_rythme.gd")
 const PackViews = preload("res://ui/pack_views.gd")
 const StaffViews = preload("res://ui/staff_view.gd")
 const DevelopmentViews = preload("res://ui/development_view.gd")
-const PressViews = preload("res://ui/press_view.gd")
 const RelationshipsViews = preload("res://ui/relationships_view.gd")
 const WorldViews = preload("res://ui/world_view.gd")
 const StrategyViews = preload("res://ui/strategy_view.gd")
@@ -257,6 +256,13 @@ func _reset_reception(selected: String = "") -> void:
 	MainNavigation.reset_reception(self, selected)
 
 func _navigate(target: String, remember_ui: bool = true, keep_subview: bool = false) -> void:
+	# L'écran Presse n'existe plus (décision de Léo du 30/11/2026) : toute ancienne route « Presse » (courrier, raccourci,
+	# recherche) ouvre l'onglet « Revue de presse » de Compétitions.
+	if target == "Presse":
+		if not management_ui.get("competition") is Dictionary: management_ui.competition = {}
+		management_ui.competition.tab = "revue"
+		management_ui.erase("competition_page")
+		target = "Classements"
 	MainNavigation.navigate(self, target, remember_ui, keep_subview)
 
 func _match_visible() -> bool:
