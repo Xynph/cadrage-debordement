@@ -64,8 +64,11 @@ func revenir_apres_match() -> void:
 
 ## Scène obligatoire ouverte (rendez-vous du club, ou salle de presse ouverte depuis son courrier) : on n'en sort pas
 ## en changeant d'écran, seulement par son « Continuer » une fois l'action finie.
+## Un compte rendu rouvert depuis son courrier déjà traité reste une simple consultation : on en sort librement.
 func active_meeting() -> bool:
-	return not _meeting().is_empty() or not postmatch_press().is_empty()
+	if not _meeting().is_empty(): return true
+	var press := postmatch_press()
+	return not press.is_empty() and str(app.get_meta("press_compte_rendu", "")) != str(press.get("invitationId", ""))
 
 func _meeting() -> Dictionary:
 	var club_life: Dictionary = app.model.get("clubLife", {})
@@ -93,8 +96,11 @@ func postmatch_press() -> Dictionary:
 	var conference: Dictionary = press.get("conference", {})
 	if conference.get("available", false) and conference.get("invitationId") == origin:
 		return {"postmatch":context is Dictionary and context.get("slot") == "apres", "invited":true, "completed":false, "invitationId":origin}
+	# Réponses publiées : la salle ouverte depuis ce courrier garde son compte rendu jusqu'à « Continuer » ; un courrier
+	# déjà traité rouvre le compte rendu seulement par son bouton (« Consulter le compte rendu »).
 	var outcome: Variant = press.get("lastOutcome")
-	if outcome is Dictionary and outcome.get("invitationId") == origin:
+	var room_open := kind == "press" and scene_key.begins_with("press:courrier:")
+	if outcome is Dictionary and outcome.get("invitationId") == origin and (room_open or str(app.get_meta("press_compte_rendu", "")) == origin):
 		return {"postmatch":outcome.get("context", {}).get("slot") == "apres", "invited":true, "completed":true, "invitationId":origin}
 	return {}
 
@@ -263,12 +269,17 @@ func close_room() -> void:
 	if not postmatch.is_empty():
 		if app.waiting or not postmatch.get("completed", false): return
 		app.remove_meta("press_mail_origin")
+		if app.has_meta("press_compte_rendu"): app.remove_meta("press_compte_rendu")
 		_close()
 		app.route = "Réception"
 		app._render(false)
 		return
 	var meeting := _meeting()
 	if app.waiting or not meeting.get("completed", false): return
+	# Rendez-vous de presse rangé : son courrier ne rouvre pas la salle derrière lui.
+	if meeting.get("kind") == "press":
+		for key in ["press_mail_origin", "press_compte_rendu"]:
+			if app.has_meta(key): app.remove_meta(key)
 	command("club_meeting_continue", {"meetingId":meeting.get("id")})
 
 func close_training() -> void:

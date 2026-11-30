@@ -372,7 +372,7 @@ func _candidates() -> Array[Dictionary]:
 		if app.model.get("international") is Dictionary:
 			candidates.append({"kind":"menu", "route":"Sélections", "label":"Menu · Sélections internationales"})
 		candidates.append({"kind":"training","route":"Préparation","label":"Menu · Entraînement · Équipe"})
-		for extra: Array in [["Presse", "Menu · Presse · journal et conférences"], ["Réglages", "Menu · Réglages · confort de jeu"]]:
+		for extra: Array in [["Presse", "Menu · Presse · journal de presse"], ["Réglages", "Menu · Réglages · confort de jeu"]]:
 			candidates.append({"kind":"menu", "route":extra[0], "label":extra[1]})
 		for team: Dictionary in app.model.get("staff", {}).get("teams", []):
 			for person: Dictionary in team.get("members", []):
@@ -486,7 +486,7 @@ func _allowed_route(route: String) -> bool:
 	if not app.Immersive.Selections.navigation_allowed(app.model, route): return false
 	if route == "Sélections": return app.model.get("international") is Dictionary
 	if route == app.Immersive.ClubSheet.ROUTE: return not app.Immersive.Selections.nation_only(app.model)
-	# Écrans de la coque hors chapitres : Recherche et Réglages ; Presse s'ouvre aussi hors conférence.
+	# Écrans de la coque hors chapitres : Recherche et Réglages ; Presse s'ouvre depuis le menu.
 	if route in app.Immersive.SHELL_ROUTES: return true
 	if route == "Presse": return not app.Immersive.Selections.nation_only(app.model)
 	for chapter: Dictionary in app.NAV_CHAPTERS:

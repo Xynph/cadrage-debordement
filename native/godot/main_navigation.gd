@@ -17,7 +17,8 @@ static func navigate(m: Control, target: String, remember_ui: bool, keep_subview
 	if not Immersive.Selections.navigation_allowed(m.model, target): return
 	if is_instance_valid(m.navigation_controller): m.navigation_controller.capture_current()
 	# La salle de presse ne s'ouvre que depuis son courrier (open_press_invitation) : changer d'écran oublie l'origine.
-	if m.has_meta("press_mail_origin"): m.remove_meta("press_mail_origin")
+	for key in ["press_mail_origin", "press_compte_rendu"]:
+		if m.has_meta(key): m.remove_meta(key)
 	if not keep_subview:
 		if target == "Effectif": m.set_meta("immersive08_full_player",false)
 		# Fiche joueur d'une piste ou d'un Espoir : le menu rouvre l'écran lui-même.
@@ -76,6 +77,7 @@ static func open_press_invitation(m: Control, id: String) -> void:
 	# Conférence obligatoire (30/11/2026) : la salle de presse s'ouvre en plein écran par-dessus la Réception, depuis
 	# ce seul courrier ; l'écran Presse reste en lecture.
 	m.set_meta("press_mail_origin", id)
+	if not active: m.set_meta("press_compte_rendu", id)
 	if is_instance_valid(m.contextual_director): m.contextual_director.sync()
 
 ## « Jour suivant » (petit bouton du bandeau, Ctrl+J) : un seul jour, mêmes priorités que « Continuer ».
@@ -128,7 +130,7 @@ static func primary_text(m: Control) -> String:
 		if live.get("finished",false): return "VALIDER LE RÉSULTAT  →"
 		if m.route == "Préparation" and live.get("paused",false): return "RETOUR AU MATCH  →"
 		return "RETOUR AU DIRECT  →"
-	if m._press_required(): return "CONFÉRENCE DE PRESSE  →" if not m._pending_press_invitation().is_empty() else "OUVRIR LA RÉCEPTION  →"
+	if m._press_required(): return "OUVRIR LA CONFÉRENCE DE PRESSE  →" if not m._pending_press_invitation().is_empty() else "OUVRIR LA RÉCEPTION  →"
 	if not Immersive.Selections.current_fixture(m.model).is_empty(): return "OUVRIR LE COURRIER DE MATCH  →"
 	if m.model.get("meta",{}).get("canAdvanceSeason",false): return "SAISON SUIVANTE  →"
 	var daily: Dictionary = m._daily_progression()

@@ -81,17 +81,13 @@ func press_from_mail() -> bool:
 		var available := action != null and action.is_visible_in_tree() and not action.disabled
 		check(available,"Accès public à la conférence : "+id)
 		if not available: return false
-		if id != "InboxOpenPressInvitation": await enter(action)
-	# Carrière Monde : « Ouvrir la conférence » mène à la salle de presse (rendez-vous du club) ; la page Presse à onglets
-	# s'ouvre depuis le menu (comme godot-presse-da). Le courrier est donc vérifié jusqu'à son bouton, puis la page ouverte du menu.
-	app._navigate("Presse"); await settle(); await settle()
-	check(app.route == "Presse" and named("PressTabs") != null,"La page Presse s'ouvre depuis le menu")
-	# Origine du courrier posée après l'ouverture de la page (sinon la salle prend la main), comme godot-presse-da.
-	app.set_meta("press_mail_origin",str(app.model.clubLife.press.conference.get("invitationId","")))
-	var page:=app.find_child("CarnetPresse",true,false)
-	if page!=null: page._select(1)
+		await enter(action)
+	# Conférence obligatoire (Léo, 30/11/2026 ; adaptation : accord de Léo via le directeur, 30/11/2026) : « Ouvrir la
+	# conférence » du courrier ouvre la salle de presse en plein écran ; l'écran Presse reste en lecture.
 	await settle();await settle()
-	return app.route == "Presse" and named("PressTabs") != null
+	var room_open:bool=app.contextual_director.active() and app.contextual_director.kind=="press"
+	check(room_open,"Le courrier ouvre la salle de presse")
+	return room_open
 func density_contract() -> void:
 	# Catches the old 1080p cap: a 1440p desktop must gain canvas space,
 	# rather than enlarge the same controls by 4/3.
@@ -293,14 +289,12 @@ func run() -> void:
 			check(minf(bounds.size.x,bounds.size.y)>=24.0,"Commande entraînement d’au moins 24 px "+str(button.name)+" "+str(resolution)+" "+str(bounds.size))
 	await capture("preparation-1280")
 	if await press_from_mail():
-		var tabs:TabContainer=named("PressTabs")
-		tabs.current_tab=1
-		var answers:Array=app.body.find_children("PressAnswer_*","Button",true,false)
+		var answers:Array=app.contextual_director.view.find_children("PressAnswer_*","BaseButton",true,false).filter(func(b:BaseButton):return b.is_visible_in_tree() and not b.disabled)
 		if not answers.is_empty():
 			await enter(answers[0])
 			var draft:Variant=app.get_meta("press_draft_choices",{}).duplicate(true)
 			for resolution in [Vector2i(2560,1440),Vector2i(1920,1080),Vector2i(1280,720)]:await resize_to(resolution)
-			check(app.get_meta("press_draft_choices",{})==draft and tabs.current_tab==1 and answers[0].button_pressed,"Brouillon et onglet Presse conservés")
+			check(app.get_meta("press_draft_choices",{})==draft and draft.size()==1 and app.contextual_director.active() and app.contextual_director.kind=="press","Brouillon et salle de presse conservés")
 		else:check(false,"Fixture dispose de réponses Presse")
 	check(FileAccess.get_file_as_bytes(disk)==bytes,"Resize et lecture : disque inchangé")
 	await command("export")

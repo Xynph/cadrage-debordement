@@ -65,14 +65,12 @@ const EXTRAS := [
 	{"id": "salle-conseil", "libelle": "Salle du conseil", "type": "salle_conseil"},
 	{"id": "salle-conseil-fenetre", "libelle": "Salle du conseil · petite fenêtre", "type": "salle_conseil", "fenetre": true},
 	{"id": "salle-conseil-match", "libelle": "Salle du conseil · fenêtre d'un match", "type": "salle_conseil", "ballon": true},
-	{"id": "presse-ouverte", "libelle": "Presse : conférence avec questions ouvertes", "type": "presse_ouverte"},
 	{"id": "presse-conference-fm", "libelle": "Presse : conférence de presse (salle, une question à la fois)", "type": "presse_ouverte", "fm": true},
 	{"id": "presse-conference-fm-suite", "libelle": "Presse : conférence après une réponse (réaction en flèches)", "type": "presse_ouverte", "fm": true, "repondre": true},
 	{"id": "presse-conference-fm-compte-rendu", "libelle": "Presse : compte-rendu après la dernière réponse (même photo)", "type": "presse_ouverte", "fm": true, "tout": true},
 	{"id": "presse-conference-fm-joueur", "libelle": "Presse : conférence, petite fenêtre du joueur concerné", "type": "presse_ouverte", "fm": true, "clic": "PressPlayerOpen"},
-	{"id": "presse-conference", "libelle": "Presse : Conférence", "type": "presse_onglet", "onglet": 1},
-	{"id": "presse-historique", "libelle": "Presse : Historique", "type": "presse_onglet", "onglet": 2},
-	{"id": "presse-portraits", "libelle": "Presse : Portraits", "type": "presse_onglet", "onglet": 3},
+	{"id": "presse-historique", "libelle": "Presse : Historique", "type": "presse_onglet", "onglet": 1},
+	{"id": "presse-portraits", "libelle": "Presse : Portraits", "type": "presse_onglet", "onglet": 2},
 	{"id": "v2-recrutement-offre", "libelle": "Recrutement : écran Offre au joueur", "type": "recrutement_etape", "etape": "offre"},
 	{"id": "v2-recrutement-offre-fenetre", "libelle": "Recrutement : petite fenêtre du salaire sur l'offre", "type": "recrutement_etape", "etape": "offre_fenetre", "puis": ["NegoRole_rotation"]},
 	{"id": "negociation-promesses", "libelle": "Négociation avec l'agent : rôle promis à choisir", "type": "recrutement_etape", "etape": "offre"},
@@ -519,14 +517,9 @@ func club_adverse() -> String:
 		if entree is Dictionary and not ident(entree.get("id")).is_empty() and ident(entree.get("id")) != propre: return ident(entree.get("id"))
 	return ""
 
-## La Presse ne s'ouvre que depuis un courrier (main._navigate) : la conférence de la semaine si elle
-## existe, sinon le courrier du club comme origine (ui/club_mail.gd).
+## Presse (30/11/2026) : écran en lecture, ouvert du menu ; la conférence n'a plus d'onglet (salle ouverte par son courrier).
 func preparer_presse() -> void:
-	var conference: Dictionary = app.model.get("clubLife", {}).get("press", {}).get("conference", {})
-	if conference.get("available", false) and conference.get("invitationId") is String:
-		app.set_meta("press_mail_origin", conference.invitationId)
-		app.management_ui.press_tab = 1
-	elif not app.has_meta("press_mail_origin"): app.set_meta("press_mail_origin", "courrier-club")
+	app.management_ui.press_tab = 0
 
 ## Ouvre un écran hors direct. Renvoie {"statut": ok|redirige|indisponible|echec, "route", "note"}.
 func ouvrir(ecran: Dictionary) -> Dictionary:

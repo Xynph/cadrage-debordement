@@ -1,14 +1,14 @@
 'use strict';
 // Calendrier de presse façon FM (décision de Léo, 18/11/2026) : plus de conférence chaque lundi. Une rentrée la semaine
-// du 1er match ; un après-match court (2 ou 3 questions) ouvert dès la validation du résultat, dans un créneau à part ;
-// s'il reste sans réponse quand le manager poursuit, Gabi le tient (pas d'arrêt de « Continuer » en plus).
+// du 1er match ; depuis le 30/11/2026, la conférence est obligatoire et convoquée de temps en temps : pas d'après-match
+// juste après la rentrée, jamais de conférence tenue par Gabi.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const Monde = require('./helpers/carriere-monde.cjs');
 const { settleClubMeetings } = require('./helpers/club-meetings.cjs');
 const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
 
-test('Champ Rugby : une seule conférence avant le 1er match, puis un après-match court', { timeout: 400000 }, () => {
+test('Champ Rugby : une seule conférence avant le 1er match, pas d’après-match juste derrière', { timeout: 400000 }, () => {
   const jeu = Monde.ouvrir();
   try {
     let model = jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' });
@@ -35,18 +35,15 @@ test('Champ Rugby : une seule conférence avant le 1er match, puis un après-mat
     model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
     model = skipMatchTalk(jeu.call('delegate'), jeu.call);
     if (model.live) model = skipMatchTalk(jeu.call('finish_round'), jeu.call);
+    // Conférence obligatoire de temps en temps (décision de Léo, 30/11/2026 ; adaptation : accord de Léo via le
+    // directeur, 30/11/2026) : la rentrée vient d'être tenue cette semaine, pas d'après-match convoqué derrière, et rien
+    // n'est tenu par Gabi : la journée avance sans conférence.
     const press = model.clubLife.press, apres = press.conference;
     assert.equal(press.context.slot, 'apres', 'créneau après-match');
-    assert.ok(apres.available && apres.questions.length >= 2 && apres.questions.length <= 4, 'après-match ouvert : ' + apres.questions.length + ' questions');
-    if (!apres.moment) assert.ok(apres.questions.length <= 3, 'après-match ordinaire court');
-
-    // Le manager poursuit sans répondre : Gabi prend l'après-match ordinaire, la journée avance.
-    if (!apres.moment) {
-      const r = jeu.brut('advance_day', { fromDate: model.meta.calendarToday });
-      assert.ok(r.ok, 'avance permise : ' + r.error);
-      const last = r.model.clubLife.press.lastOutcome;
-      assert.equal(last?.delegated, true, 'après-match tenu par Gabi');
-      assert.equal(last.context.slot, 'apres');
-    }
+    assert.equal(apres.available, false, 'pas d’après-match la semaine de la rentrée');
+    assert.equal(apres.required, false);
+    const r = jeu.brut('advance_day', { fromDate: model.meta.calendarToday });
+    assert.ok(r.ok, 'avance permise : ' + r.error);
+    assert.notEqual(r.model.clubLife.press.lastOutcome?.delegated, true, 'rien tenu par Gabi');
   } finally { jeu.fermer(); }
 });

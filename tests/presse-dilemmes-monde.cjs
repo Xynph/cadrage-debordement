@@ -4,9 +4,9 @@
 //      direction, relation) dans plus de ~30 % des questions, quel que soit le style du journaliste et le contexte
 //      (neutre, série de défaites, série de victoires, derby).
 //   2. Échantillon de vraies conférences (carrière `world-champ`, calendrier de presse façon FM du 18/11/2026 : rentrée
-//      la semaine du 1er match, puis après-matchs et conférences d'événement) : même exigence sur les aperçus affichés, puis la
-//      délégation à Gabi ne donne jamais de moral ni de confiance de la direction ; à partir de la 3e conférence de
-//      suite déléguée, la confiance de la direction baisse ; une conférence en personne remet la série à zéro.
+//      la semaine du 1er match, puis après-matchs et conférences d'événement) : même exigence sur les aperçus affichés.
+//      Conférence obligatoire (décision de Léo, 30/11/2026 ; adaptation : accord de Léo via le directeur, 30/11/2026) :
+//      plus de délégation à Gabi ; chaque conférence de l'échantillon refuse l'adjoint et se tient en personne.
 //   3. Compatibilité : archives (identifiants de réponse et textes cités) inchangées par le rééquilibrage.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -127,7 +127,7 @@ function jusquALaConference(jeu, model, garde = 150) {
 }
 const apercu = conf => conf.questions.map(q => Object.fromEntries(q.answers.map(a => [a.tone, a.effects])));
 
-test('Échantillon de conférences : aucun ton dominant, délégation sans gain, malus de la série', { timeout: 3000000 }, () => {
+test('Échantillon de conférences : aucun ton dominant, toujours en personne', { timeout: 3000000 }, () => {
   const dir = path.join(racine, 'jeu');
   fs.cpSync(origine, dir, { recursive: true });
   fs.rmSync(path.join(dir, 'PrototypeGodot', 'profil.lock'), { force: true });
@@ -144,49 +144,26 @@ test('Échantillon de conférences : aucun ton dominant, délégation sans gain,
     model = jeu.call('press_conference', { context: model.clubLife.press.context, invitationId: conf.invitationId,
       answers: conf.questions.map(q => ({ questionId: q.id, answerId: q.answers.find(a => a.tone === 'honest').id })) });
     assert.equal(model.clubLife.press.history.filter(h => h.delegated).length, 0);
-    // Conférences ordinaires (après-matchs, recrues, rumeurs) déléguées de suite jusqu'à ce que la série coûte, puis une en
-    // personne (la série repart de zéro), puis une déléguée. Les grands moments (affiche, crise) se tiennent en personne.
+    // Cinq conférences convoquées après l'arrivée (autant qu'en demandait l'ancienne série déléguée) : l'adjoint est refusé,
+    // chacune se tient en personne (ton prudent pour un grand moment, honnête sinon).
     const resultats = [];
-    let enPersonneFaite = false, apresPersonne = false;
-    for (let n = 0; n < 24 && !apresPersonne; n++) {
+    for (let n = 0; n < 5; n++) {
       model = jeu.regler(model);
       model = jusquALaConference(jeu, model);
       const press = model.clubLife.press;
       conf = press.conference;
-      const enPersonne = !!conf.moment || (!enPersonneFaite && resultats.some(r => r.delegue && r.malus >= 1));
-      if (enPersonne) { // grand moment, ou conférence ordinaire en personne : remet la série à zéro
-        echantillon.push(...apercu(conf));
-        model = jeu.call('press_conference', { context: press.context, invitationId: conf.invitationId,
-          answers: conf.questions.map(q => ({ questionId: q.id, answerId: q.answers.find(a => a.tone === (conf.moment ? 'cautious' : 'honest')).id })) });
-        resultats.push({ n, enPersonne: true, moment: !!conf.moment });
-        if (!conf.moment) enPersonneFaite = true;
-      } else {
-        echantillon.push(...apercu(conf));
-        const avant = press.metrics;
-        assert.equal(conf.delegation.allowed, true);
-        const serie = conf.delegation.streak;
-        if (enPersonneFaite) assert.equal(serie, 0, 'la conférence en personne remet la série à zéro');
-        model = jeu.call('press_delegate', { context: press.context, invitationId: conf.invitationId });
-        const issue = model.clubLife.press.lastOutcome;
-        assert.equal(issue.delegated, true);
-        // Coût fixe et annoncé (18/11/2026) : médias −2, relation −1 par journaliste, rien d'autre.
-        assert.equal(issue.delta.morale, 0, `Gabi ne change pas le moral (${issue.delta.morale})`);
-        assert.equal(issue.delta.fanTrust, 0, `Gabi ne change pas l'opinion des supporters (${issue.delta.fanTrust})`);
-        assert.equal(issue.delta.mediaTrust, Math.max(-2, -avant.mediaTrust), 'coût médias exactement −2');
-        for (const e of issue.exchanges) assert.equal(e.delta, e.before > -100 ? -1 : 0, 'relation −1 par journaliste');
-        const malus = serie >= 3 ? 2 : serie === 2 ? 1 : 0;
-        assert.equal(issue.delta.trust, malus ? -malus : 0, `confiance de la direction : ${-malus} (série précédente ${serie})`);
-        assert.equal(model.clubLife.press.metrics.boardPressure, Math.min(100, avant.boardPressure + malus), 'pression du conseil : seul le malus de série');
-        resultats.push({ n, delegue: true, serie, malus });
-        if (enPersonneFaite) apresPersonne = true;
-      }
+      echantillon.push(...apercu(conf));
+      assert.equal(conf.delegation.allowed, false, 'plus de délégation à Gabi');
+      const refus = jeu.brut('press_delegate', { context: press.context, invitationId: conf.invitationId });
+      assert.equal(refus.ok, false, 'press_delegate refusé');
+      model = jeu.call('press_conference', { context: press.context, invitationId: conf.invitationId,
+        answers: conf.questions.map(q => ({ questionId: q.id, answerId: q.answers.find(a => a.tone === (conf.moment ? 'cautious' : 'honest')).id })) });
+      assert.notEqual(model.clubLife.press.lastOutcome.delegated, true, 'tenue en personne');
+      resultats.push({ n, semaine: press.context.week, moment: conf.moment?.kind || null });
       if (model.clubLife?.clubMeetings?.scene?.completed) model = jeu.call('club_meeting_continue', { meetingId: model.clubLife.clubMeetings.scene.id });
     }
-    assert.ok(apresPersonne, 'série déléguée, conférence en personne, puis délégation : ' + JSON.stringify(resultats));
-    console.log('séries de délégations :', JSON.stringify(resultats.map(r => r.delegue ? 'D' + r.serie + (r.malus ? '(−' + r.malus + ')' : '') : 'P')));
-    const gabi = resultats.filter(r => r.delegue);
-    assert.ok(gabi.some(r => r.malus >= 1), 'la série déléguée finit par coûter');
-    assert.ok(gabi.filter(r => r.serie < 2).every(r => r.malus === 0), 'pas de malus avant la 3e');
+    console.log('conférences tenues :', JSON.stringify(resultats));
+    assert.equal(model.clubLife.press.history.filter(h => h.delegated).length, 0, 'aucune archive tenue par l’adjoint');
     // Échantillon réel : aucun ton dominant.
     const p = parts(echantillon);
     console.log('échantillon de', echantillon.length, 'questions :', TONS.map(t => t + ' ' + Math.round(p[t] * 100) + ' %').join(' · '));

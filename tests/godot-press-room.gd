@@ -160,8 +160,8 @@ func run() -> void:
 	check(sent.payload.answers.size() == questions.size() and not sent.payload.has("tone"), "complete ordered answers and no tone parameter")
 	for index in questions.size():
 		check(sent.payload.answers[index] == {"questionId":questions[index].id,"answerId":questions[index].answers[1].id}, "actual question order preserved in payload")
-	# Pendant l'envoi, tout ce qui agit est grisé, adjoint et réglage compris (Léo, 24/11/2026). Projection de rendu où
-	# l'adjoint est proposé, pour voir ses deux pastilles pendant l'envoi.
+	# Pendant l'envoi, tout ce qui agit est grisé (Léo, 24/11/2026). Conférence obligatoire (30/11/2026 ; adaptation :
+	# accord de Léo via le directeur) : même une ancienne projection qui propose l'adjoint et le réglage n'en affiche plus.
 	var with_delegate := career.duplicate(true)
 	with_delegate.clubLife.press.conference.delegation = {"allowed":true}
 	with_delegate.clubLife.press.policy = {"ordinary":"moi"}
@@ -169,7 +169,7 @@ func run() -> void:
 	await settle()
 	for name_: String in ["PressDelegate", "PressPolicy_adjoint"]:
 		var grey: BaseButton = view.find_child(name_, true, false)
-		check(grey != null and grey.disabled, name_ + " greyed while the conference is being sent")
+		check(grey == null, name_ + " absent from the mandatory conference")
 	for button: BaseButton in view.find_children("*", "BaseButton", true, false):
 		if button.has_meta("contextual_enabled"): check(button.disabled, "in-flight request disables " + button.name)
 		if not button.name.ends_with("Open"): button.pressed.emit()

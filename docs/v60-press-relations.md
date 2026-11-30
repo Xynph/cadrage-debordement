@@ -1,5 +1,7 @@
 # V60 — Presse, personnalités et relations personnelles
 
+> 30/11/2026 (décision du créateur) : la conférence existe de nouveau (retirée par erreur le 29/11), comme écran obligatoire en plein écran qui n'arrive que par son courrier de convocation en Réception, de temps en temps (rentrée, phase finale et bilan toujours ; affiche, après-match marquant, recrue ou rumeur au plus une fois toutes les trois semaines). Plus aucune délégation à l'adjoint ; l'écran Presse reste en lecture.
+
 Le catalogue est conservé : **30 identités**, dont 10 journalistes référencés avec URL publique et 20 personnages fictifs, réparties entre quatre groupes de médias réels et six fictifs. Les cinq styles (technique, analyse, entretien, enquête, éditorial) décrivent des **personnalités de jeu**, jamais une biographie ou une citation réelle.
 
 La conférence interactive prépare deux à quatre questions parmi 500 IDs stables, 25 thèmes et 1 500 formulations. Chaque question propose maintenant cinq réponses : **Affirmé, Honnête, Agressif, Prudent, Humour**. Les IDs `r0` à `r3` sont préservés ; `r4` porte le ton ASCII `humour`. Les 500 reparties humoristiques sont adaptées au thème et au sujet, sans insulte ni citation empruntée. Les sujets médicaux et de crise gardent une réponse respectueuse. Les anciens libellés archivés ne sont jamais régénérés depuis la banque actuelle.

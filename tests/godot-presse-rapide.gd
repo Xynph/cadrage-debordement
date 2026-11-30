@@ -5,9 +5,9 @@ extends SceneTree
 ##    chacune sur un vrai joueur de l'effectif ; tons visibles mais AUCUN effet avant de répondre (choix de Léo du
 ##    23/11/2026) ; petites fenêtres du joueur et du journaliste ; adjoint refusé ; un clic par question dit la réponse
 ##    (la suivante s'affiche, la réaction se découvre en flèches), la dernière publie ; bilan en flèches, « Continuer ».
-## 2. Conférence ordinaire : l'après-match du 1er match (3 questions au plus, salle de presse ouverte par le jeu dès le
-##    résultat), cinq tons aux conséquences différentes, réglage « Envoyer l'adjoint », « Envoyer mon adjoint » d'un
-##    clic, bilan, « Continuer » qui ramène en Réception.
+## 2. Conférence suivante (obligatoire de temps en temps, 30/11/2026) : aucun après-match juste derrière la rentrée ; la
+##    suivante arrive par son courrier au moins trois semaines plus tard, cinq tons aux conséquences différentes, ni
+##    réglage ni adjoint, réponses en personne, bilan, « Continuer » qui ramène en Réception.
 ## CD_PRESSE_CAPTURES=<dossier> : captures 1920×1080 (rendu fenêtré requis).
 const Flow = preload("helpers/contextual_flow.gd")
 var app: Control
@@ -101,7 +101,8 @@ func run() -> void:
 	if not await open_room(): return finish()
 	check(node("PressMoment") != null, "Pastille « grand moment » visible")
 	check(node("PressDelegate") == null, "Grand moment : l'adjoint n'est pas proposé")
-	check(node("PressDelegateReason") != null, "Pastille « En personne » affichée")
+	# Conférence obligatoire (30/11/2026) : plus de délégation, donc plus de pastille « En personne » à expliquer.
+	check(node("PressDelegateReason") == null, "Aucune pastille de délégation affichée")
 	check(questions.all(func(q: Dictionary): return q.get("player") is Dictionary and not str(q.player.get("name", "")).is_empty()), "Chaque question vise un vrai joueur de l'effectif")
 	var ids := {}
 	for q: Dictionary in questions: ids[str(q.get("player", {}).get("id", ""))] = true
@@ -144,21 +145,26 @@ func run() -> void:
 	if await click("PressReturn"): clicks += 1
 	check(clicks == questions.size() + 1, "Parcours complet en %d clics (questions + continuer)" % clicks)
 	print("CD_PRESSE grand moment : ", clicks, " clics pour ", questions.size(), " questions")
-	# 2. Conférence ordinaire : l'après-match du 1er match, ouvert dès la validation du résultat.
+	# 2. Conférence suivante (30/11/2026 ; adaptation : accord de Léo via le directeur, 30/11/2026) : pas d'après-match
+	# juste derrière la rentrée ; la conférence suivante arrive par son courrier quelques semaines plus tard, obligatoire.
 	var played: bool = await Flow.play_to_result(app, self, check)
 	check(played, "Le 1er match est joué jusqu'au résultat (" + str(app.model.get("meta", {}).get("calendarToday", "")) + ")")
 	if not played: return finish()
+	check(not press().get("conference", {}).get("available", false), "Pas de conférence d'après-match la semaine de la rentrée")
+	var arrival_week := int(press().get("lastOutcome", {}).get("context", {}).get("week", 0))
+	var reached: bool = await Flow.reach_next_press_conference(app, self, check)
+	check(reached, "La conférence suivante est convoquée (" + str(app.model.get("meta", {}).get("calendarToday", "")) + ")")
+	if not reached: return finish()
 	conference = press().get("conference", {})
-	check(conference.get("available", false) and str(press().get("context", {}).get("slot", "")) == "apres", "Une conférence d'après-match s'ouvre (" + str(app.model.get("meta", {}).get("calendarToday", "")) + ")")
-	if not conference.get("available", false): return finish()
 	questions = conference.get("questions", [])
-	check(not conference.get("moment") is Dictionary and questions.size() >= 2 and questions.size() <= 3, "Ordinaire : 3 questions au plus (%d)" % questions.size())
-	# L'après-match s'ouvre de lui-même dans la salle de presse dès la validation du résultat (18/11/2026), sans
-	# passer par la Réception ni par un arrêt de « Continuer ».
-	await settle(8)
-	await wait_idle()
-	check(view() != null, "Après-match : la salle de presse s'ouvre d'elle-même")
-	if view() == null: return finish()
+	var major: bool = conference.get("moment") is Dictionary
+	check(conference.get("required", false), "Conférence suivante obligatoire")
+	check(questions.size() >= 2 and questions.size() <= (4 if major else 3), "Ordinaire : 3 questions au plus (%d)" % questions.size())
+	check(int(press().get("context", {}).get("week", 0)) - arrival_week >= 3 or (major and str(conference.moment.get("kind", "")) in ["finale", "bilan"]), "Au moins trois semaines après la rentrée")
+	# Ouverte depuis son courrier en Réception.
+	app._navigate("Réception")
+	await settle(4)
+	if not await open_room(): return finish()
 	await capture("presse-apres-ordinaire")
 	# Dilemmes : les cinq tons n'ont pas les mêmes conséquences, et aucun n'est meilleur sur tous les axes.
 	var shown_q: Dictionary = questions[view().question_index]
@@ -178,28 +184,22 @@ func run() -> void:
 		if better_than_all: best += 1
 	check(best == 0, "Aucun ton n'est meilleur ou égal sur tous les axes")
 	await capture("presse-dilemmes")
-	# Réglage de carrière depuis la salle : il vaut pour les prochains après-matchs.
-	var toggle := node("PressPolicy_adjoint") as Button
-	check(toggle != null and toggle.is_visible_in_tree(), "Réglage « Envoyer l'adjoint » proposé dans la salle")
-	if toggle != null:
-		toggle.pressed.emit()
-		await settle(3)
-		await wait_idle()
-		check(press().get("policy", {}).get("ordinary") == "adjoint", "Réglage « envoyer l'adjoint » enregistré")
-	check(press().get("conference", {}).get("available", false), "La conférence en cours reste à traiter après le réglage")
-	# Après-match ordinaire : « Envoyer mon adjoint » d'un clic, puis « Continuer » referme la salle.
-	var send := node("PressDelegate") as Button
-	check(send != null and not send.disabled, "Après-match : l'adjoint est proposé")
-	await click("PressDelegate")
+	# Plus de réglage ni d'adjoint dans la salle : la conférence obligatoire se tient en personne, un clic par question.
+	check(node("PressPolicy_adjoint") == null and node("PressPolicy_moi") == null, "Aucun réglage « Envoyer l'adjoint » dans la salle")
+	check(node("PressDelegate") == null, "L'adjoint n'est pas proposé")
+	check(press().get("conference", {}).get("available", false), "La conférence en cours reste à traiter")
+	for index in questions.size():
+		var asked: Dictionary = questions[view().question_index]
+		await click("PressAnswer_%s_%s" % [asked.id, "r1"])
 	await settle(8)
 	var outcome: Dictionary = press().get("lastOutcome", {})
-	check(outcome.get("delegated", false), "Conférence tenue par Gabi")
-	check(str(outcome.get("context", {}).get("slot", "")) == "apres", "Après-match tenu par Gabi")
+	check(not outcome.get("delegated", false), "Conférence tenue par le manager")
+	check(outcome.get("context", {}) == press().get("context", {}), "Compte rendu de cette conférence")
 	check(view() != null and node("PressReturn") != null, "Bilan affiché, « Continuer » proposé")
-	await capture("presse-apres-adjoint")
+	await capture("presse-apres-en-personne")
 	await click("PressReturn")
 	await settle(8)
-	check(app.route == "Réception", "Retour en Réception après l'après-match")
+	check(app.route == "Réception", "Retour en Réception après la conférence")
 	check(view() == null, "Aucune salle de presse restée ouverte")
 	finish()
 

@@ -2,12 +2,13 @@
 // Conférence de presse rapide (consolidation du 14/11/2026, calendrier façon FM du 18/11/2026), carrière Monde
 // (`world-champ`) démarrée le lundi 13 juillet 2026, presse obligatoire comme dans le jeu. Plus de conférence à la création
 // ni chaque lundi : une rentrée s'ouvre le lundi de la semaine du 1er match, puis des conférences d'événement.
+// Conférence obligatoire (décision de Léo, 30/11/2026 ; adaptation des contrôles de délégation : accord de Léo via le
+// directeur, 30/11/2026) : la conférence arrive par son courrier de temps en temps et se tient toujours en personne.
 //   1. Grand moment (arrivée, atteinte en avançant) : 4 questions, en personne ; l'adjoint est refusé.
-//   2. Conférence ordinaire (l'après-match du 1er match, 2 ou 3 questions) : « Envoyer mon adjoint » (press_delegate)
-//      répond sur le ton prudent au coût fixe annoncé (médias −2, relation −1 avec chaque journaliste, rien d'autre), archive et reçu.
-//   3. Réglage « Conférences ordinaires : envoyer l'adjoint » (press_policy) : l'après-match est tenu par Gabi dès la
-//      validation du résultat, « Continuer » ne s'arrête plus dessus, compte rendu de routine en Réception ; avec le
-//      réglage « y aller », l'après-match laissé sans réponse est pris par Gabi quand le manager poursuit.
+//   2. Conférence suivante (convoquée après l'arrivée) : 2 à 4 questions, l'adjoint et l'ancien réglage sont refusés,
+//      l'avance est refusée tant que les réponses ne sont pas publiées ; archive tenue en personne.
+//   3. Plus de réglage « Conférences ordinaires » : sur quatre matchs, « Continuer » s'arrête sur chaque conférence
+//      convoquée (jamais tenue par Gabi), et il n'y en a pas après chaque match.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -62,7 +63,7 @@ function tenirLArrivee(jeu, model) {
   model = jeu.call('press_conference', { context: press.context, invitationId: conf.invitationId, answers: prudentes(conf) });
   return jeu.regler(model);
 }
-// Grand moment ouvert (crise après trois défaites) : tenu en personne, ton prudent.
+// Conférence ouverte : tenue en personne, ton prudent.
 function tenirEnPersonne(jeu, model) {
   const press = model.clubLife.press, conf = press.conference;
   model = jeu.call('press_conference', { context: press.context, invitationId: conf.invitationId, answers: prudentes(conf) });
@@ -80,6 +81,17 @@ function jouerSansRegler(jeu, model) {
 function jusquAuResultat(jeu, model) {
   return jouerSansRegler(jeu, M.jusquAuMatch(jeu, model));
 }
+// Avance (« Continuer », matchs joués) jusqu'à la prochaine conférence convoquée.
+function jusquALaConference(jeu, model, garde = 40) {
+  for (let i = 0; i < garde; i++) {
+    if (conferenceOuverte(model)) return model;
+    model = jeu.regler(model);
+    if (conferenceOuverte(model)) return model;
+    model = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'importants', ignorer: FACULTATIFS } });
+    if (model.meta.advanceUntilEvent?.stop?.kind === 'match') model = jouerSansRegler(jeu, model);
+  }
+  assert.fail('aucune conférence convoquée après l’arrivée');
+}
 
 test('Arrivée : grand moment, 4 questions, en personne', { timeout: 900000 }, () => {
   const { jeu, fermer } = ouvrir();
@@ -92,44 +104,51 @@ test('Arrivée : grand moment, 4 questions, en personne', { timeout: 900000 }, (
     assert.ok(scenePresse(model), 'le rendez-vous de presse est ouvert');
     assert.equal(conf.questions.length, 4, 'un grand moment garde 4 questions');
     assert.equal(conf.delegation.allowed, false);
-    assert.match(conf.delegation.reason, /Arrivée au club/);
+    assert.match(conf.delegation.reason, /en personne/);
     const refus = jeu.brut('press_delegate', { context: model.clubLife.press.context, invitationId: conf.invitationId });
     assert.equal(refus.ok, false);
     assert.match(refus.error, /en personne/);
-    // Chaque réponse annonce son ton et ses effets (moral, médias, relation).
+    // Chaque réponse porte son ton et ses effets (moral, médias, relation), découverts après la réponse à l'écran.
     for (const q of conf.questions) for (const a of q.answers) {
-      assert.ok(a.toneLabel && a.effects && Number.isFinite(a.effects.relation), 'ton et effets visibles');
+      assert.ok(a.toneLabel && a.effects && Number.isFinite(a.effects.relation), 'ton et effets projetés');
     }
   } finally { fermer(); }
 });
 
-test('Conférence ordinaire (après-match) : 3 questions au plus, adjoint au léger coût', { timeout: 1500000 }, () => {
+test('Conférence suivante : obligatoire, sans adjoint ni réglage, avance refusée avant les réponses', { timeout: 1500000 }, () => {
   const { jeu, fermer } = ouvrir();
   try {
     let model = tenirLArrivee(jeu, jeu.call('snapshot'));
+    const arrivee = model.clubLife.press.lastOutcome.context;
     model = jusquAuResultat(jeu, model);
+    // Rentrée tenue la semaine du 1er match : pas d'après-match convoqué juste derrière.
+    assert.equal(conferenceOuverte(model), false, 'pas de conférence d’après-match la semaine de la rentrée');
+    model = jusquALaConference(jeu, model);
     const press = model.clubLife.press, conf = press.conference;
-    console.log('après-match le', model.meta.calendarToday, ':', conf.questions.length, 'questions, moment', JSON.stringify(conf.moment));
-    assert.equal(press.context.slot, 'apres', 'créneau après-match');
+    console.log('conférence suivante le', model.meta.calendarToday, ':', conf.questions.length, 'questions, moment', JSON.stringify(conf.moment));
     assert.equal(conf.available, true);
-    assert.equal(conf.moment, null, 'conférence ordinaire');
-    assert.ok(conf.questions.length >= 2 && conf.questions.length <= 3, '3 questions au plus');
-    assert.equal(conf.delegation.allowed, true);
-    // Coût fixe et annoncé de la délégation (18/11/2026) : médias −2, relation −1 par journaliste, rien d'autre.
+    assert.equal(conf.required, true, 'conférence obligatoire');
+    assert.ok(conf.questions.length >= 2 && conf.questions.length <= (conf.moment ? 4 : 3), '3 questions au plus hors grand moment');
+    assert.ok(press.context.week - arrivee.week >= 3 || ['finale', 'bilan'].includes(conf.moment?.kind), 'au moins 3 semaines après la rentrée');
+    assert.equal(conf.delegation.allowed, false);
     const avant = press.metrics;
-    model = jeu.call('press_delegate', { context: press.context, invitationId: conf.invitationId });
+    for (const [commande, charge] of [['press_delegate', { context: press.context, invitationId: conf.invitationId }], ['press_policy', { ordinary: 'adjoint' }]]) {
+      const refus = jeu.brut(commande, charge);
+      assert.equal(refus.ok, false, commande + ' refusé');
+      assert.match(refus.error, /en personne/);
+    }
+    const bloque = jeu.brut('advance_day', { fromDate: model.meta.calendarToday });
+    assert.equal(bloque.ok, false, 'avance refusée tant que la conférence n’est pas tenue');
+    assert.match(bloque.error, /Réception/);
+    model = jeu.call('press_conference', { context: press.context, invitationId: conf.invitationId, answers: prudentes(conf) });
     const issue = model.clubLife.press.lastOutcome;
-    assert.equal(issue.delegated, true);
-    assert.equal(issue.after.mediaTrust, Math.max(0, avant.mediaTrust - 2), 'médias : exactement −2');
-    assert.equal(issue.delta.fanTrust, 0, 'supporters inchangés');
-    assert.equal(issue.delta.morale, 0, 'moral inchangé');
-    for (const e of issue.exchanges) assert.equal(e.delta, e.before > -100 ? -1 : 0, 'relation : exactement −1');
-    // Archive : les réponses prudentes de l'après-match, marquées comme tenues par l'adjoint.
-    const archives = model.clubLife.press.history.filter(h => h.season === press.context.season && h.week === press.context.week && h.slot === 'apres');
+    assert.notEqual(issue.delegated, true, 'tenue par le manager');
+    assert.ok(Number.isFinite(issue.after.mediaTrust) && Number.isFinite(avant.mediaTrust));
+    // Archive : les réponses du manager, jamais marquées comme tenues par l'adjoint.
+    const archives = model.clubLife.press.history.filter(h => h.season === press.context.season && h.week === press.context.week && (h.slot || null) === (press.context.slot || null));
     assert.equal(archives.length, conf.questions.length);
-    assert.ok(archives.every(h => h.delegated === true && h.answerId === 'r3'));
-    // L'après-match est réglé par la délégation ; « Continuer » range le rendez-vous.
-    assert.equal(model.clubLife.press.conference.available, false, 'après-match clos');
+    assert.ok(archives.every(h => h.delegated !== true && h.answerId === 'r3'));
+    assert.equal(model.clubLife.press.conference.available, false, 'conférence close');
     const scene = model.clubLife.clubMeetings.scene;
     if (scene) {
       assert.equal(scene.kind, 'press');
@@ -140,56 +159,42 @@ test('Conférence ordinaire (après-match) : 3 questions au plus, adjoint au lé
   } finally { fermer(); }
 });
 
-test('Réglage « envoyer l’adjoint » : Continuer ne s’arrête plus sur l’après-match', { timeout: 2400000 }, () => {
+test('Plus de réglage « envoyer l’adjoint » : Continuer s’arrête sur chaque conférence, pas après chaque match', { timeout: 2400000 }, () => {
   const { jeu, fermer } = ouvrir();
   try {
     let model = tenirLArrivee(jeu, jeu.call('snapshot'));
-    assert.equal(model.clubLife.press.policy.ordinary, 'moi', 'réglage « y aller » par défaut');
-    // Réglage « y aller » : l'après-match du 1er match reste à tenir ; si le manager poursuit, Gabi le prend.
-    model = jusquAuResultat(jeu, model);
-    assert.equal(model.clubLife.press.conference.available, true, 'après-match ouvert avec le réglage « y aller »');
-    assert.equal(model.clubLife.press.conference.moment, null);
-    model = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'importants', ignorer: FACULTATIFS } });
-    assert.ok(model.meta.advanceUntilEvent.pressDelegated >= 1, 'le manager poursuit : Gabi prend l’après-match');
-    assert.equal(model.clubLife.press.lastOutcome?.delegated, true);
-    // Réglage « envoyer l'adjoint » : l'après-match est tenu par Gabi dès la validation du résultat.
-    model = jeu.call('press_policy', { ordinary: 'adjoint' });
-    assert.equal(model.clubLife.press.policy.ordinary, 'adjoint');
-    let delegues = 0, arretsPresse = 0, jours = 0, matchs = 1, immediats = 0;
+    assert.equal(model.clubLife.press.policy, undefined, 'plus de réglage « Conférences ordinaires »');
+    let arretsPresse = 0, jours = 0, matchs = 0, apresMatchs = 0;
     for (let i = 0; i < 40 && matchs < 4; i++) {
       model = jeu.regler(model);
       model = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'importants', ignorer: FACULTATIFS } });
       const a = model.meta.advanceUntilEvent;
       jours += a.days;
-      delegues += a.pressDelegated;
+      assert.equal(a.pressDelegated, undefined, 'aucune conférence tenue par Gabi pendant l’avance');
       if (a.stop.kind === 'conference' || (a.stop.kind === 'rendez_vous' && a.stop.meeting === 'press')) {
         arretsPresse++;
-        assert.ok(model.clubLife.press.conference.moment, 'seul un grand moment arrête l’avance : ' + JSON.stringify(a.stop));
+        assert.equal(model.clubLife.press.conference.required, true, 'l’arrêt presse est une conférence obligatoire : ' + JSON.stringify(a.stop));
+        model = tenirEnPersonne(jeu, model);
       }
       if (a.stop.kind === 'match') {
-        // Le match du jour est joué (délégué) : l'après-match est pris par Gabi sans arrêt.
         model = jouerSansRegler(jeu, model);
         matchs++;
-        if (model.clubLife.press.conference.available) { // série de défaites : la crise est un grand moment, jamais délégué
-          assert.equal(model.clubLife.press.conference.moment?.kind, 'crise', 'seule une crise reste à tenir');
-          model = tenirEnPersonne(jeu, model);
-        } else {
+        if (model.clubLife.press.conference.available) {
           assert.equal(model.clubLife.press.context.slot, 'apres');
-          assert.equal(model.clubLife.press.lastOutcome?.delegated, true, 'après-match du match ' + matchs + ' tenu par Gabi');
-          immediats++;
+          assert.equal(model.clubLife.press.conference.required, true, 'après-match convoqué : obligatoire');
+          apresMatchs++;
+          const refus = jeu.brut('advance_day', { fromDate: model.meta.calendarToday });
+          assert.equal(refus.ok, false, 'pas d’après-match tenu par Gabi quand le manager poursuit');
+          model = tenirEnPersonne(jeu, model);
         }
       }
     }
-    // Avec l'adjoint, l'après-match est tenu dès la validation du résultat : l'avance n'a rien à déléguer ni à arrêter.
-    console.log('conférences déléguées pendant l’avance :', delegues, '· après-matchs immédiats :', immediats, '· arrêts presse (grands moments) :', arretsPresse, '·', jours, 'jours');
-    assert.ok(immediats >= 1, 'au moins un après-match tenu par Gabi dès le résultat');
+    console.log('arrêts presse :', arretsPresse, '· après-matchs :', apresMatchs, '·', matchs, 'matchs ·', jours, 'jours');
+    assert.ok(matchs >= 4, 'quatre matchs joués');
+    assert.ok(apresMatchs < matchs, 'pas de conférence après chaque match');
     const tenues = model.clubLife.press.history.filter(h => h.delegated);
-    assert.ok(tenues.length >= 2, 'archives marquées');
+    assert.equal(tenues.length, 0, 'aucune archive tenue par l’adjoint');
     const export_ = jeu.call('export');
-    assert.ok(export_.meta.exportText.includes('"pressDelegation"'), 'réglage et délégations sauvegardés');
-    assert.ok(export_.meta.exportText.includes('Après-match : Gabi a répondu'), 'compte rendu de Gabi en Réception');
-    // Retour au réglage « y aller ».
-    model = jeu.call('press_policy', { ordinary: 'moi' });
-    assert.equal(model.clubLife.press.policy.ordinary, 'moi');
+    assert.ok(!export_.meta.exportText.includes('Après-match : Gabi a répondu'), 'aucun compte rendu de Gabi en Réception');
   } finally { fermer(); }
 });

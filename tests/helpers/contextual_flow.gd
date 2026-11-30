@@ -132,6 +132,18 @@ static func play_to_result(app: Control, tree: SceneTree, check: Callable) -> bo
 		await _skip_scene_talk(app, tree, check)
 	return true
 
+# Conférence obligatoire de temps en temps (30/11/2026) : avance avec « Continuer » et joue les matchs (délégués) jusqu'à
+# la prochaine conférence convoquée, laissée à tenir. Les autres rendez-vous du club sont réglés en chemin.
+static func reach_next_press_conference(app: Control, tree: SceneTree, check: Callable, attempts: int = 60) -> bool:
+	for attempt in attempts:
+		if not await settle_club_meetings(app, tree, check, "press"): return false
+		if app.model.get("clubLife", {}).get("press", {}).get("conference", {}).get("available", false): return true
+		if app.model.get("meta", {}).get("calendarCadence", {}).get("matchReady", false):
+			if not await play_to_result(app, tree, check): return false
+			continue
+		if not await command_wait(app, tree, check, "advance_until_event", {"fromDate": str(app.model.get("meta", {}).get("calendarToday", ""))}): return false
+	return false
+
 static func _skip_scene_talk(app: Control, tree: SceneTree, check: Callable) -> void:
 	var value: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
 	if value is Dictionary: await skip_talk(app, tree, str(value.get("phase", "")), check)
