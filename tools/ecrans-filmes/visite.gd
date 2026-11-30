@@ -803,7 +803,14 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				var choisie := {}
 				# CD_FILM_LIBRE_BAS=1 : piste dont la demande est la plus basse (sous le plancher : la case DEMANDE montre le plancher).
 				var bas := OS.get_environment("CD_FILM_LIBRE_BAS") == "1"
-				for m: Variant in app.model.get("market", []):
+				# CD_FILM_LIBRE_DEMANDE=1 : piste à petite demande non multiple de 100 (290 € de préférence) ; l'accord se fait
+				# par un seul clic sur la case « DEMANDE » (durée voulue).
+				var par_demande := OS.get_environment("CD_FILM_LIBRE_DEMANDE") == "1"
+				if par_demande:
+					for m: Variant in app.model.get("market", []):
+						if m is Dictionary and bool(m.get("available", false)) and int(m.get("salary", 0)) % 100 != 0 and int(m.get("salary", 0)) < 1000 and Tk.affaire_du_joueur(app, str(m.id)).is_empty():
+							if choisie.is_empty() or absi(int(m.get("salary", 0)) - 290) < absi(int(choisie.get("salary", 0)) - 290): choisie = m
+				for m: Variant in ([] if par_demande else app.model.get("market", [])):
 					if m is Dictionary and bool(m.get("available", false)) and (bas or int(m.get("salary", 0)) >= 2000) and Tk.affaire_du_joueur(app, str(m.id)).is_empty():
 						if bas:
 							if choisie.is_empty() or int(m.get("salary", 0)) < int(choisie.get("salary", 0)): choisie = m
@@ -825,7 +832,23 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 					if app.find_child("Transfert_contrat_case_1_0", true, false) != null: break
 					while app.waiting: await process_frame
 					await stabiliser()
-				if etape == "libre_accord":
+				if etape == "libre_accord" and par_demande:
+					var voulue: Dictionary = Tk.devis_libre(app, "", pid).get("agent", {}).get("demande", {})
+					var grille := app.find_child("Transfert_contrat_grille", true, false)
+					var montant := maxi(int(voulue.get("salaire", 0)), int(grille.get_meta("plancher", 0)) if grille != null else 0)
+					for carte: Node in app.find_children("Transfert_contrat_case_%d_*_carte" % int(voulue.get("saisons", 0)), "", true, false):
+						var bouton := carte.find_child(str(carte.name).trim_suffix("_carte"), true, false) as Button
+						if bouton == null: bouton = app.find_child(str(carte.name).trim_suffix("_carte"), true, false) as Button
+						if int(carte.get_meta("salaire", -1)) == montant and bouton != null:
+							print("FILM_DEMANDE ", pid, " demande ", montant, " envoi ", JSON.stringify(carte.get_meta("envoi", {})))
+							bouton.pressed.emit()
+							break
+					for attente in 40:
+						while app.waiting: await process_frame
+						await stabiliser()
+						if app.find_child("Transfert_accord_recap", true, false) != null: break
+					if app.find_child("Transfert_accord_recap", true, false) == null: return {"statut": "indisponible", "note": "pas d'accord au premier clic pour " + pid}
+				elif etape == "libre_accord":
 					for tour in 3:
 						var case_haute: Button = null
 						for duree in [3, 2, 1]:

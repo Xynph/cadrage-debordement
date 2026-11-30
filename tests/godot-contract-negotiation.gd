@@ -180,6 +180,44 @@ func low_offer_contrat(id: String) -> void:
 		await wait_engine()
 		var a := affaire_libre(id)
 		if int(a.get("propositions",{}).get("n",0)) > n_avant or str(a.get("statut","")) != "a_traiter": break
+## Défaut du 30/11 (accord de Léo via le directeur) : la demande d'un agent de piste est arrondie à la dizaine (290 €), son
+## minimum à la centaine supérieure (300 €) ; la case « DEMANDE » envoyait 290 € et l'agent contre-proposait 300 €.
+## Pistes dont la demande brute n'est pas un multiple de 100 : la case DEMANDE (durée voulue) envoie exactement la demande
+## affichée par l'agent, et cette proposition conclut l'accord (étape 4) au premier clic.
+func demande_exacte_premier_clic(deja: String) -> void:
+	var plancher := float(app.model.get("finance",{}).get("salaryFloor",1000))
+	var pistes: Array = []
+	for player: Dictionary in app.model.market:
+		if str(player.id) != deja and player.available and int(player.salary) % 100 != 0 and float(player.salary) > plancher: pistes.append(str(player.id))
+	check(pistes.size() >= 3,"Pistes à demande non multiple de 100 : %d" % pistes.size())
+	var essais := 0
+	for pid: String in pistes.slice(0, 8):
+		if contrat_page() != null: Pages.fermer(app);await settle()
+		await approcher(pid)
+		if str(T.charge_libre(app,pid).get("role","")).is_empty(): await promettre()
+		var d := T.devis_libre(app,"",pid)
+		var voulue: Dictionary = (d.get("agent",{}) as Dictionary).get("demande",{}) if d.get("agent") is Dictionary else {}
+		var grille_node := visible_node("Transfert_contrat_grille")
+		var attendu := maxi(int(voulue.get("salaire",0)), int(grille_node.get_meta("plancher",0)) if grille_node != null else 0)
+		var carte: Node = null
+		for c: Node in app.root_content.find_children("Transfert_contrat_case_%d_*_carte" % int(voulue.get("saisons",0)),"",true,false):
+			if int(c.get_meta("salaire",-1)) == attendu: carte = c
+		var bouton := visible_node(str(carte.name).trim_suffix("_carte")) as Button if carte != null else null
+		var envoi: Dictionary = carte.get_meta("envoi",{}) if carte != null else {}
+		var etiquette := visible_node("Transfert_contrat_demande_salaire") as Label
+		check(bouton != null and not voulue.is_empty() and int(envoi.get("salaire",-1)) == attendu and int(envoi.get("saisons",-1)) == int(voulue.get("saisons",0)) and etiquette != null and etiquette.text.contains(Salary.amount(attendu)),"Case DEMANDE de %s : affiche et envoie %d € (%s)" % [pid, attendu, JSON.stringify(envoi)])
+		if bouton == null: continue
+		bouton.pressed.emit()
+		for essai in 30:
+			await wait_engine()
+			if int(affaire_libre(pid).get("propositions",{}).get("n",0)) >= 1: break
+		var a := affaire_libre(pid)
+		var echanges: Array = a.get("echanges",[]) if a.get("echanges") is Array else []
+		var contre := echanges.any(func(e: Variant): return e is Dictionary and str(e.get("de","")) == "agent" and str(e.get("kind","")) == "contre")
+		check(int(a.get("etape",0)) == 4 and int(a.get("propositions",{}).get("n",0)) == 1 and not contre,"Piste %s (demande %d €) : accord au premier clic sur DEMANDE (étape %d, %d proposition(s), contre %s, %s, échanges %s)" % [pid, attendu, int(a.get("etape",0)), int(a.get("propositions",{}).get("n",0)), str(contre), str(a.get("statut","")), JSON.stringify(echanges)])
+		essais += 1
+	check(essais >= 3,"Demande exacte vérifiée sur au moins 3 pistes : %d" % essais)
+	if contrat_page() != null: Pages.fermer(app);await settle()
 func run() -> void:
 
 	root.size=Vector2i(2560,1440)
@@ -356,6 +394,7 @@ func run() -> void:
 		check(app.model.finance.cash==before_withdrawal,"Trois refus de prolongation sans débit")
 		await capture("contrat-prolongation-retrait-1440")
 		dialog.canceled.emit();await settle()
+	await demande_exacte_premier_clic(id)
 	var final := FileAccess.open(output.path_join("report.json"),FileAccess.WRITE)
 	final.store_string(JSON.stringify({"checks":checks,"failures":failures,"display":DisplayServer.get_name(),"resolution":[2560,1440]},"  "));final.close()
 	print("NÉGOCIATIONS CONTRACTUELLES1440 : %d contrôles ; %d échecs" % [checks,failures.size()])

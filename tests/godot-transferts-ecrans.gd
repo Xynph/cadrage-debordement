@@ -713,7 +713,10 @@ var libre_signe := ""
 ## joueur » → écran Contrat ; « ← Retour » puis Échap ramènent à CETTE fiche, jamais au tableau du Recrutement.
 func libre_retour_fiche() -> void:
 	var m := joueur_libre()
-	if m.is_empty(): return
+	# Accord de Léo via le directeur, 30/11 : plus de sortie silencieuse, aucune piste libre = échec explicite.
+	if m.is_empty():
+		check(false, "Retour fiche : une piste libre du marché disponible")
+		return
 	var id := str(m.id)
 	var Fiche: Script = load("res://ui/immersive08/fiche_page.gd")
 	for touche_echap: bool in [false, true]:
@@ -879,13 +882,19 @@ func libre_contrat_et_accord() -> void:
 ## Rupture avec l'agent (propositions les plus basses) : le joueur est fermé jusqu'au lendemain (D4), en pastille.
 func libre_rupture() -> void:
 	var m := joueur_libre([libre_signe])
-	if m.is_empty(): return
+	# Accord de Léo via le directeur, 30/11 : plus de sortie silencieuse ; chaque cas manquant est un échec explicite, pour que
+	# la pastille « Fermé jusqu'à demain » soit toujours contrôlée (3 propositions au plus, patience ≤ 3 : la rupture est sûre).
+	if m.is_empty():
+		check(false, "Libre rupture : une deuxième piste libre du marché disponible")
+		return
 	var id := str(m.id)
 	T.approcher(app, id)
 	await wait_engine()
 	await attendre("Transfert_contrat_grille")
 	var role := role_libre()
-	if role.is_empty() or not await press("Transfert_contrat_role_%sLien" % role): return
+	if role.is_empty() or not await press("Transfert_contrat_role_%sLien" % role):
+		check(false, "Libre rupture : un rôle promis cliquable (%s)" % role)
+		return
 	await attendre("Transfert_contrat_case_1_0", 15)
 	for tour in 3:
 		if page_kind() != "contrat_agent" or node("Transfert_contrat_grille") == null: break
@@ -893,7 +902,9 @@ func libre_rupture() -> void:
 		await wait_engine()
 	var fin := affaire_de(id)
 	print("ETAPE   libre rupture : statut %s · propositions %s" % [str(fin.get("statut", "")), str(fin.get("propositions", {}))])
-	if str(fin.get("statut", "")) != "refuse": return
+	if str(fin.get("statut", "")) != "refuse":
+		check(false, "Libre rupture : l'agent rompt après les propositions basses (statut %s)" % str(fin.get("statut", "")))
+		return
 	check(node("Transfert_contrat_ferme_etat") != null and node("Transfert_contrat_refus_ferme") != null, "Libre rupture : « Fermé jusqu'à demain » en pastille")
 	shot("transferts-libre-rupture")
 	# Nouvelle approche le même jour : la page s'ouvre, le refus « fermé » en pastille, aucune case cliquable.

@@ -262,7 +262,10 @@ function factory() {
    grille[y] = paliersSalaire.map(w => { const r = w / estime; return r >= G.accueil.bon ? 'bon' : r >= G.accueil.incertain ? 'incertain' : 'mal'; });
   }
   const actuelle = masse(), nom = typeof tonAgentNom === 'function' ? tonAgentNom(pl.id) : 'L’agent';
-  const demande = a.agent.demande || { salaire: base, saisons: Math.min(saisonsVoulues(pl), max) };
+  // Demande d'ouverture jamais sous le minimum de l'agent pour la durée voulue (demande arrondie à la dizaine, minimum à la
+  // centaine supérieure) : la reprendre telle quelle conclut l'accord au premier clic.
+  const voulues = Math.min(saisonsVoulues(pl), max);
+  const demande = a.agent.demande || { salaire: Math.max(base, salaires(pl, voulues).min), saisons: voulues };
   return { devis: { id: a.id, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age }, agent: { nom, demande, saisonsVoulues: Math.min(saisonsVoulues(pl), max) },
    saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w * 1, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
    masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, indemnite: a.indemnite, propositions: { ...a.propositions } } };
@@ -369,6 +372,9 @@ function factory() {
   const s = vm(), o = optionsOffre(p), ouverte = affaireLibre(p, 3), id = ouverte ? ouverte.playerId : p.playerId, pl = trouverMarche(id);
   if (!pl) fail('joueur absent du marché');
   const G = R().agent, max = saisonsMax(pl), saisons = [1, 2, 3].filter(y => y <= max), voulues = Math.min(saisonsVoulues(pl), max), plancher = plancherLibre();
+  // Minimum de l'agent sur la durée voulue, calculé comme contratLibre (mêmes options) : la demande d'ouverture n'est jamais
+  // en dessous (demande arrondie à la dizaine, minimum à la centaine supérieure : 290 demandés, 300 exigés).
+  const minVoulu = voulues >= 1 ? avecOffre(pl, o, voulues, () => reservationWage(pl, 'recruit', voulues)) : 0;
   return avecOffre(pl, o, saisons.at(-1) || 1, () => {
    const base = askingWage(pl, 'recruit'), prime = contractFee(pl, 'recruit'), vu = new Set();
    // Paliers jamais sous le plancher hebdomadaire que contratLibre exige (une case sous le plancher serait refusée).
@@ -379,7 +385,7 @@ function factory() {
    }
    const actuelle = masse(), nom = typeof tonAgentNom === 'function' ? tonAgentNom(pl.id) : 'L’agent';
    return { devis: { id: ouverte ? ouverte.id : null, libre: true, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age },
-    agent: { nom, demande: ouverte?.agent.demande || { salaire: base, saisons: voulues }, saisonsVoulues: voulues },
+    agent: { nom, demande: ouverte?.agent.demande || { salaire: Math.max(base, minVoulu), saisons: voulues }, saisonsVoulues: voulues },
     saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
     masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, prime, indemnite: prime, refus: refusLibre(pl, prime, o),
     budget: { ...budgetVue(), caisse: Math.round(s.clubs[s.club].cash) }, options: o,

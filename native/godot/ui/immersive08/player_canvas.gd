@@ -236,9 +236,14 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 		if not source_dossier.is_empty():
 			# Pastille commune (icône dossier + un mot, jamais un lien à flèche : charte) ; la commande garde le nom FicheDossierPiste.
 			var largeur_dossier: float = Pieces.largeur_pastille("Dossier","folder")
-			reserve = largeur_dossier + 28.0
-			Pieces.pastille(page,2248.0-largeur_dossier,2,"Dossier","folder","FicheDossierPisteForme","",Charte.IVOIRE,Charte.PANNEAU_3)
+			# Écartée de la barre de défilement (24 px de marge à droite, comme une colonne de liste).
+			var marge_droite := 24.0
+			reserve = largeur_dossier + 28.0 + marge_droite
+			Pieces.pastille(page,2248.0-marge_droite-largeur_dossier,2,"Dossier","folder","FicheDossierPisteForme","",Charte.IVOIRE,Charte.PANNEAU_3)
 			var forme := page.get_node("FicheDossierPisteForme") as Control
+			# Icône du dossier agrandie (28 px de conception, 14 px à 1280) dans la même pilule : le mot ne bouge pas.
+			for icone: Node in forme.get_children():
+				if icone is TextureRect: D.place(icone as TextureRect, Rect2(5, 3, 28, 28))
 			var vers_dossier := Pieces.rendre_cliquable(forme,Vector2(largeur_dossier,34),func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir_dossier(app,source_dossier,id),"FicheDossierPiste","Dossier de la piste","Dossier de la piste",Charte.RAYON_PILULE)
 			vers_dossier.tooltip_text = "Dossier de la piste"
 			# Petite fenêtre : zone cliquable portée à 24 px (le dessin de la pastille ne bouge pas).

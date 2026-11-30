@@ -475,6 +475,7 @@ func offer_pieces(pid: String) -> void:
 ## Offre guidée (idée 17) sur l'écran Contrat : crans de prime et niveaux de clause en pastilles, conseil du recruteur
 ## entouré, coûts immédiat et total (petite fenêtre de la prime) ; un clic sur un cran ou une clause l'applique.
 func offre_guidee(pid: String) -> void:
+	var commandes := int(app.bridge._next_id)
 	for id in ["Transfert_contrat_clause_sans", "Transfert_contrat_prime_0", "Transfert_contrat_clause_basse"]:
 		check(node(id) != null, "Offre guidée : %s affiché" % id)
 	var prime_lien := node("Transfert_contrat_primeLien") as Button
@@ -508,7 +509,13 @@ func offre_guidee(pid: String) -> void:
 		await wait_engine()
 	var conseil := node("Transfert_contrat_conseil_salaire")
 	check(conseil != null, "Conseil du recruteur posé sur le salaire")
-	check(T.affaire_du_joueur(app, pid).is_empty(), "Offre guidée : aucun envoi avant la signature")
+	# Accord de Léo via le directeur, 30/11 : comme l'origine (compte des commandes envoyées), mais les consultations
+	# « affaire_devis_contrat » (devis, rien d'écrit) sont permises : exactement 0 écriture envoyée et aucune affaire créée.
+	var nb_envoyees := int(app.bridge._next_id) - commandes
+	var journal: Array = app.bridge.sent_commands
+	var envoyees: Array = journal.slice(maxi(0, journal.size() - nb_envoyees)) if nb_envoyees > 0 else []
+	var ecritures := envoyees.filter(func(c: Variant): return str(c) != "affaire_devis_contrat")
+	check(T.affaire_du_joueur(app, pid).is_empty() and envoyees.size() == nb_envoyees and ecritures.size() == 0, "Offre guidée : aucun envoi avant la signature (%d écriture(s) : %s)" % [ecritures.size(), str(ecritures)])
 
 ## Conseil de salaire (offre guidée) : un clic sur la case conseillée envoie la proposition au salaire conseillé ; l'affaire
 ## créée est abandonnée ensuite (le joueur reste libre pour la suite du test).

@@ -189,7 +189,11 @@ func run() -> void:
 	if bouton != null: bouton.pressed.emit()
 	await attendre_affaire(id, 1)
 	var a := Transfert.affaire_du_joueur(app,id)
-	check(str(a.get("statut","")) == "a_traiter" and app.model.finance.cash==cash,"Offre mensuelle basse devient vraie contre-offre sans débit")
+	# Accord de Léo via le directeur, 30/11 : l'ancien status == "counter" devient l'affaire ouverte à l'étape 3 (pas d'accord,
+	# étape 4) avec au moins une contre-demande de l'agent dans le fil des échanges.
+	var echanges: Array = a.get("echanges",[]) if a.get("echanges") is Array else []
+	var contre := echanges.any(func(e: Variant): return e is Dictionary and str(e.get("de","")) == "agent" and str(e.get("kind","")) == "contre")
+	check(str(a.get("statut","")) == "a_traiter" and int(a.get("etape",0)) == 3 and contre and app.model.finance.cash==cash,"Offre mensuelle basse devient vraie contre-offre sans débit")
 	app._command("export");await wait_response()
 	var exported: Dictionary=JSON.parse_string(app.model.meta.exportText)
 	var found := false

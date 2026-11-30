@@ -244,6 +244,9 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 	var refus: Array = d.get("refus", []) if libre and d.get("refus") is Array else []
 	var conditions := _conditions(app, fond, zone, d, player_id) if libre else {}
 	var bloquee := not refus.is_empty() or bool(conditions.get("role_manquant", false))
+	# Devis encore celui des anciennes conditions (rôle, prime ou clause qui vient de changer, réponse en route) : ses
+	# montants (dont « DEMANDE ») ne sont plus ceux de l'agent ; la grille reste lisible, sans clic, jusqu'au nouveau devis.
+	if libre and not T.memes_options(d.get("options", {}), T.charge_libre(app, player_id)): bloquee = true
 	if libre: _refus(app, fond, zone, refus)
 	# Petite fenêtre (densité < 0,75) : cases un peu moins hautes, pour que les trois rangées de conditions (cibles de 24 px)
 	# tiennent sans toucher la grille ni la masse salariale (montants inchangés, 22 px).
