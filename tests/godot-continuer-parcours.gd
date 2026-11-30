@@ -2,7 +2,7 @@ extends SceneTree
 ## Parcours de « Continuer » dans le vrai jeu (Godot réel + worker réel, carrière Monde) : du 13/07 au premier jour de match,
 ## chaque clic arrive là où `ui/continuer_arrivee.gd` l'a décidé ; le bouton garde son libellé fixe, sans flèche ni destination ;
 ## l'arrivée varie (plusieurs écrans, jamais un écran inconnu de la table) ; un arrêt obligatoire n'est jamais détourné.
-## CD_CONTINUER_CLUBS=<ids séparés par des virgules> : clubs parcourus l'un après l'autre dans le même processus (défaut 29,7,102,55 : les « graines » de la
+## CD_CONTINUER_CLUBS=<ids séparés par des virgules> : clubs parcourus l'un après l'autre dans le même processus (défaut 29,7,102,55,77,13,41,17 : les « graines » de la
 ## vérification) ; CD_CONTINUER_CLUB=<id> pour un seul club (la répartition d'ensemble n'est alors pas jugée).
 ## CD_CONTINUER_SEQUENCE=<fichier> : écrit la suite des arrivées (comparaison entre deux lancements : même sauvegarde, même suite).
 ## Accord de Léo via le directeur, 30/11/2026. Vitesse maximale : aucune attente en temps réel.
@@ -149,7 +149,7 @@ func run() -> void:
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
 	for ligne: Dictionary in Arrivee.DESTINATIONS: table.append(str(ligne.route))
-	var clubs := (OS.get_environment("CD_CONTINUER_CLUBS") if not OS.get_environment("CD_CONTINUER_CLUBS").is_empty() else OS.get_environment("CD_CONTINUER_CLUB") if not OS.get_environment("CD_CONTINUER_CLUB").is_empty() else "29,7,102,55").split(",")
+	var clubs := (OS.get_environment("CD_CONTINUER_CLUBS") if not OS.get_environment("CD_CONTINUER_CLUBS").is_empty() else OS.get_environment("CD_CONTINUER_CLUB") if not OS.get_environment("CD_CONTINUER_CLUB").is_empty() else "29,7,102,55,77,13,41,17").split(",")
 	var tous: Array = []
 	var premier := true
 	for identifiant: String in clubs:
@@ -173,7 +173,7 @@ func run() -> void:
 	# Variété (décision de Léo via le directeur, 30/11/2026), comme dans Football Manager : après Continuer, le Bureau environ une
 	# fois sur deux (entre 40 % et 60 % des arrivées ordinaires sur l'ensemble des clubs), la Réception au plus 45 % des
 	# arrivées occasionnelles, au moins cinq écrans occasionnels différents et au moins 25 % des clics ailleurs qu'au Bureau ou
-	# à la Réception. Sans les trois clubs, le test ne juge pas la répartition (une seule carrière est trop courte).
+	# à la Réception. En dessous de six clubs, le test ne juge pas la répartition (l'échantillon est trop court : les mesures varient d'un lancement à l'autre).
 	var autres := {}
 	for ecran: String in tous:
 		if ecran != "Bureau": autres[ecran] = true
@@ -184,15 +184,27 @@ func run() -> void:
 	var ailleurs := occasionnelles.filter(func(e: String): return e != "Réception")
 	var part_ailleurs := float(ailleurs.size()) / maxf(1.0, float(tous.size()))
 	print("CD_ARRIVEE_REPARTITION2 ", JSON.stringify({"reception_dans_occasionnelles": part_reception, "ailleurs_dans_tous": part_ailleurs}))
-	if clubs.size() >= 3:
+	if clubs.size() >= 6:
 		check(part_bureau >= 0.4 and part_bureau <= 0.6, "Bureau : %.0f %% des %d arrivées ordinaires (entre 40 %% et 60 %%)" % [part_bureau * 100.0, tous.size()])
 		check(part_reception <= 0.45, "Réception : %.0f %% des %d arrivées occasionnelles (≤ 45 %%)" % [part_reception * 100.0, occasionnelles.size()])
 		check(autres.size() >= 5, "Au moins 5 écrans occasionnels différents : %s" % str(autres.keys()))
 		check(part_ailleurs >= 0.25, "Au moins 25 %% des clics ailleurs qu'au Bureau ou à la Réception : %.0f %%" % [part_ailleurs * 100.0])
 	finish()
 
+## Huit carrières de suite dans le même profil atteignent la limite des copies de sécurité (8) : le joueur les supprime, le test aussi.
+func vider_copies() -> void:
+	var dossier := str(app.model.get("meta", {}).get("dataDir", "")).path_join("Copies-securite")
+	if dossier.length() <= "Copies-securite".length() + 1 or not DirAccess.dir_exists_absolute(dossier): return
+	for sous: String in DirAccess.get_directories_at(dossier): supprimer_dossier(dossier.path_join(sous))
+
+func supprimer_dossier(chemin: String) -> void:
+	for sous: String in DirAccess.get_directories_at(chemin): supprimer_dossier(chemin.path_join(sous))
+	for fichier: String in DirAccess.get_files_at(chemin): DirAccess.remove_absolute(chemin.path_join(fichier))
+	DirAccess.remove_absolute(chemin)
+
 ## Un club : carrière neuve, clics jusqu'au match, match joué, clics après (et match suivant si le calendrier est serré).
 func un_club(avec_balayage: bool) -> void:
+	vider_copies()
 	await command("new_career", {"mode": "world-champ", "club": club, "start": "premiers-clubs"})
 	await Flow.settle_club_meetings(app, self, check)
 	if is_instance_valid(app.coach): app.coach.close()

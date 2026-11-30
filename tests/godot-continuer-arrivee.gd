@@ -67,8 +67,6 @@ func _initialize() -> void:
 	}
 	var cas_monde := modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"monde": {"transferts": [{"id": "t1"}]}})
 	check(Array(Arrivee.choisir(base, cas_monde, "", "").get("candidats", [])).any(func(c: Dictionary): return c.cle == "monde" and c.route == "Classements" and c.onglet == "monde"), "Transfert entre clubs adverses : Compétitions › Dans le monde candidate")
-	var cas_forme := modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"squad": [{"id": "p1", "injury": 0, "condition": 60}]})
-	check(Array(Arrivee.choisir(modele(1, "p1", "2026-09-01", {"kind": "reprise"}, {"squad": [{"id": "p1", "injury": 0, "condition": 90}]}), cas_forme, "", "").get("candidats", [])).any(func(c: Dictionary): return c.route == "Effectif"), "Condition physique passée sous 70 % : Effectif candidat")
 	var cas_courrier := modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"clubLife": {"press": {"journal": {"x": 0}, "history": [], "lastOutcome": null}, "clubMail": {"mails": [{"id": "mail-77", "status": "pending", "ecran": "Réception"}]}}})
 	check(Array(Arrivee.choisir(base, cas_courrier, "", "").get("candidats", [])).any(func(c: Dictionary): return c.route == "Réception"), "Courrier du club neuf non lu : Réception candidate")
 	for route: String in cas:
@@ -113,8 +111,20 @@ func _initialize() -> void:
 	var allait := false
 	for jour in 20:
 		var m := modele(1, "p1", "2026-09-%02d" % (jour + 1), {"kind": "message"})
-		if Arrivee.choisir(base, m, "", "", 0, 10, 3).get("route", "") == "Réception": allait = true
-	check(allait, "Réception sous le plafond (4 sur 11) : encore possible")
+		if Arrivee.choisir(base, m, "", "", 0, 10, 2).get("route", "") == "Réception": allait = true
+	check(allait, "Réception sous le plafond (3 sur 11) : encore possible")
+	# Série de Bureau : la règle « jamais trois Bureau d'affilée » passe avant le plafond de la Réception (candidat unique, plafond atteint).
+	var casse_serie := true
+	for jour in 20:
+		var m2 := modele(1, "p1", "2026-09-%02d" % (jour + 1), {"kind": "message"})
+		if Arrivee.choisir(base, m2, "", "Bureau", 2, 10, 5).get("route", "") != "Réception": casse_serie = false
+	check(casse_serie, "Réception seule et au plafond, deux Bureau de suite : la Réception casse la série")
+	# La Réception n'est jamais tirée quand un autre écran a du neuf.
+	var jamais_reception := true
+	for jour in 20:
+		var m3 := modele(1, "p1", "2026-09-%02d" % (jour + 1), {"kind": "message"}, {"finance": {"ledger": [{"id": 1}]}})
+		if Arrivee.choisir(base, m3, "", "", 0, 10, 0).get("route", "") == "Réception": jamais_reception = false
+	check(jamais_reception, "Un autre écran a du neuf : la Réception n'est jamais tirée")
 	for ecran_decision: String in ["Préparation", "Composition", "Vestiaire", "prolongation", "affaire", "tests"]:
 		check(not Array(Arrivee.choisir(base, avec_sujet.call(ecran_decision, null), "", "").get("candidats", [])).any(func(c: Dictionary): return c.cle == "sujet"), "Courrier sur un écran de décision (" + ecran_decision + ") : jamais candidat")
 	check(not Array(Arrivee.choisir(base, avec_sujet.call("ventes", "affaire-1"), "", "").get("candidats", [])).any(func(c: Dictionary): return c.cle == "sujet"), "Courrier portant une négociation : jamais candidat")
@@ -150,7 +160,7 @@ func _initialize() -> void:
 			dernier_occasionnel = str(a.get("route", "")) if a.get("route", "") != "Bureau" else dernier_occasionnel
 		check(stable, "Sauvegarde %s : même jour, même mémoire, même destination" % str(sauvegarde[0]))
 	var part_bureau := float(bureau_total) / float(essais)
-	check(part_bureau <= 0.15, "Avec du neuf partout, un écran occasionnel presque toujours (Bureau %.0f %% sur %d essais ; la répartition réelle, avec les arrêts sans neuf, est jugée par le parcours)" % [part_bureau * 100.0, essais])
+	check(part_bureau >= 0.3 and part_bureau <= 0.65, "Avec du neuf partout, le Bureau reçoit environ la moitié des arrivées (%.0f %% sur %d essais ; `P_OCCASIONNEL` = 0,5)" % [part_bureau * 100.0, essais])
 	# Jamais trois Bureau d'affilée : après deux arrivées de suite au Bureau, un écran occasionnel (s'il y en a un).
 	var jamais_trois := true
 	for jour in 28:

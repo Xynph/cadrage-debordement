@@ -327,6 +327,11 @@ func _layout_bulle() -> void:
 	var zone := _bandeau.get_global_rect()
 	var face := _visage.get_global_rect() if is_instance_valid(_visage) else zone
 	var topbar := (_bandeau.get_parent() as Control).get_global_rect() if _bandeau.get_parent() is Control else zone
+	# Courrier obligatoire en attente : la bulle ne couvre jamais le bouton rouge « ACTION À FAIRE » (elle se pose sous lui).
+	var continuer: Variant = app.get("primary_button")
+	if is_instance_valid(continuer) and continuer is Control and (continuer as Control).is_visible_in_tree() and app.has_method("actions_obligatoires") and not app.actions_obligatoires().is_empty():
+		var bas_rouge: float = (continuer as Control).get_global_rect().end.y
+		if bas_rouge > topbar.end.y: topbar.size.y += bas_rouge - topbar.end.y
 	var px := clampi(roundi(app.size.y / 1080.0 * 17.0), 14, 24)
 	_bulle_texte.add_theme_font_size_override("font_size", px)
 	_bulle_titre.add_theme_font_size_override("font_size", px - 1)

@@ -6,6 +6,7 @@ const CareerProgression = preload("res://ui/career_progression.gd")
 const Immersive = preload("res://ui/immersive08/shell.gd")
 const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
+const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 
 static func navigate(m: Control, target: String, remember_ui: bool, keep_subview: bool) -> void:
 	if is_instance_valid(m.contextual_director) and m.contextual_director.active_meeting():
@@ -21,6 +22,7 @@ static func navigate(m: Control, target: String, remember_ui: bool, keep_subview
 	m.route = target
 	for chapter: Dictionary in m.NAV_CHAPTERS:
 		if target in chapter.routes: m.chapter_routes[chapter.label] = target
+	ContinuerArrivee.marquer_vu(m, target)
 	m._render(remember_ui)
 	if is_instance_valid(m.soundscape): m.soundscape.refresh_visibility(m.route,m._match_visible())
 

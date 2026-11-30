@@ -38,10 +38,10 @@ test('Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulem
   assert.match(output, /Arrivée de Continuer · contrôles réussis/);
 });
 
-test('« Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 2500000 }, () => {
+test('« Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 4900000 }, () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-continuer-'));
   try {
-    const output = lancer('godot-continuer-parcours.gd', { CD_GODOT_DATA_DIR: profile, CD_CONTINUER_CLUBS: '29,7,102,55' }, 2400000);
+    const output = lancer('godot-continuer-parcours.gd', { CD_GODOT_DATA_DIR: profile, CD_CONTINUER_CLUBS: '29,7,102,55,77,13,41,17' }, 4800000);
     assert.match(output, /Parcours de Continuer · \d+ contrôles réussis/);
   } finally { fs.rmSync(profile, { recursive: true, force: true }); }
 });
