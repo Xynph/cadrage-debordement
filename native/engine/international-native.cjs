@@ -17,7 +17,9 @@ const readableDate = date => dateFormatter.format(new Date(date));
 const campKey = camp => [camp.competitionId, camp.nation, camp.from].join('/');
 const mailKeys = ['id','kind','title','body','date','action','nation','players'];
 const limit = 45;
-const frozenFields = ['salaryMin','salaryMax','contractMin','contractMax','chance','tier','reputationRequired'];
+const frozenFields = ['salaryMin','salaryMax','contractMin','contractMax','tier','reputationRequired'];
+// Chances d'une offre figée : estimation du jour (réputation actuelle face à l'exigence figée), jamais en contradiction avec la jauge.
+const chanceFor = gap => gap >= 5 ? 'elevees' : gap >= -5 ? 'moyennes' : 'faibles';
 const pick = offer => Object.fromEntries(frozenFields.map(field => [field,offer[field]]));
 
 // Expression VM : joueurs de tous les clubs tels que les sélections les voient.
@@ -397,11 +399,12 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return Number(profile.career.date.slice(0,4)) - (Number(profile.career.date.slice(5,7)) < 7 ? 1 : 0);
   }
   const offerBody = job => `Poste de sélectionneur : ${job.salaryMin} à ${job.salaryMax} k€ par an, ${job.contractMin} à ${job.contractMax} ans.`;
-  // Courrier d'offre : titre (article de la nation) et conditions toujours lus sur le poste affiché dans Offres.
+  // Courrier d'offre : tant que l'offre tient, titre et conditions sont lus sur le poste affiché dans Offres ;
+  // offre expirée (saison suivante, poste pris) : le courrier garde le texte reçu ce jour-là.
   function offerMail(profile, mail, jobs) {
     if (!mail.id.startsWith('national-offer/')) return mail;
     const job = jobs.find(item => item.nation === mail.nation);
-    return job ? {...mail,title:selections.offerTitle(job.nation,job.name),body:offerBody(job)} : mail;
+    return job && job.status === 'offre' ? {...mail,title:selections.offerTitle(job.nation,job.name),body:offerBody(job)} : mail;
   }
   // Réputation du manager (0-100) : profil de mobilité du club (manager-mobility, déjà corrigé par la presse) ;
   // 50 sans club dirigé.
@@ -422,10 +425,10 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       .map(offer => typeof offer === 'object' ? [offer.nation,offer] : [offer.slice(offer.indexOf('/') + 1),rows.find(job => job.nation === offer.slice(offer.indexOf('/') + 1))])
       .filter(([,offer]) => offer));
     if (!frozen.size) return rows;
-    const kept = rows.map(job => frozen.has(job.nation) ? {...job,...pick(frozen.get(job.nation)),status:'offre',offerReceived:true} : job);
+    const kept = rows.map(job => frozen.has(job.nation) ? {...job,...pick(frozen.get(job.nation)),chance:chanceFor(managerReputation - frozen.get(job.nation).reputationRequired),status:'offre',offerReceived:true} : job);
     for (const [nation,offer] of frozen) {
       if (!kept.some(job => job.nation === nation) && open.includes(nation) && nation !== role(profile).nation) {
-        kept.push({nation,name:teamNames[nation],rank:null,tier:offer.tier,reputationRequired:offer.reputationRequired,...pick(offer),status:'offre',offerReceived:true});
+        kept.push({nation,name:teamNames[nation],rank:null,tier:offer.tier,reputationRequired:offer.reputationRequired,...pick(offer),chance:chanceFor(managerReputation - offer.reputationRequired),status:'offre',offerReceived:true});
       }
     }
     return kept.sort((a,b) => selections.JOB_STATUSES.indexOf(a.status) - selections.JOB_STATUSES.indexOf(b.status) || a.tier - b.tier);

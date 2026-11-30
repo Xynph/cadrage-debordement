@@ -195,18 +195,21 @@ test('an announced offer stays an offer with the same conditions for weeks and a
  first.advance();
  const offers = first.project().international.jobs.filter(job => job.status === 'offre');
  assert.ok(offers.length > 0);
- const snapshot = offers.map(job => [job.nation, job.salaryMin, job.salaryMax, job.contractMin, job.contractMax, job.chance]);
+ const snapshot = offers.map(job => [job.nation, job.salaryMin, job.salaryMax, job.contractMin, job.contractMax]);
  for (let week = 0; week < 6; week++) first.advance();
  const later = first.project().international;
  for (const [nation, ...conditions] of snapshot) {
   const job = later.jobs.find(item => item.nation === nation);
   assert.equal(job.status, 'offre');
-  assert.deepEqual([job.salaryMin, job.salaryMax, job.contractMin, job.contractMax, job.chance], conditions);
+  assert.deepEqual([job.salaryMin, job.salaryMax, job.contractMin, job.contractMax], conditions);
+  // Chances : estimation du jour, toujours cohérente avec la jauge (réputation actuelle face à l'exigence figée).
+  const gap = later.managerReputation - job.reputationRequired;
+  assert.equal(job.chance, gap >= 5 ? 'elevees' : gap >= -5 ? 'moyennes' : 'faibles');
   const mail = later.mail.find(item => item.id.startsWith('national-offer/') && item.nation === nation);
   assert.ok(mail.body.includes(`${job.salaryMin} à ${job.salaryMax} k€`));
  }
  const profile = first.read();
  const reloaded = bridge({ profile, date: profile.career.date });
- const again = reloaded.project().international.jobs.filter(job => job.status === 'offre').map(job => [job.nation, job.salaryMin, job.salaryMax, job.contractMin, job.contractMax, job.chance]);
+ const again = reloaded.project().international.jobs.filter(job => job.status === 'offre').map(job => [job.nation, job.salaryMin, job.salaryMax, job.contractMin, job.contractMax]);
  assert.deepEqual(snapshot.every(row => again.some(other => JSON.stringify(other) === JSON.stringify(row))), true);
 });

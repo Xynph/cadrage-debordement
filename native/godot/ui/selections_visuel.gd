@@ -727,18 +727,15 @@ static func offres(app: Control, international: Dictionary, role: String) -> Con
 	_pied_offres(app, view, role)
 	return marquer(view)
 
-## Ligne de la nation du courrier : fond de survol permanent, contour fin, défilée jusqu'à l'écran.
+## Ligne de la nation du courrier : fond de survol permanent renforcé, défilée jusqu'à l'écran.
 static func _mettre_en_avant(app: Control, ligne: Control) -> void:
 	ligne.name = "OffreLigneCible"
 	var fond := Panel.new()
 	fond.name = "OffreLigneCibleFond"
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := _boite(SurvolLigne.BANDE, Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
-	# Contour fin tout autour, dessiné en marge extérieure : il ne mord jamais sur le rang ni le texte.
-	style.set_border_width_all(maxi(1, C.px(2)))
-	style.border_color = SurvolLigne.accent_lisible(Charte.IVOIRE)
-	style.expand_margin_left = maxi(2, C.px(3))
-	style.expand_margin_right = maxi(2, C.px(3))
+	# Fond seul, un cran plus clair que le survol : aucun trait qui puisse couper le rang, la pastille ou les dates.
+	style.bg_color = Color(SurvolLigne.BANDE, .27)
 	fond.add_theme_stylebox_override("panel", style)
 	ligne.add_child(fond)
 	ligne.move_child(fond, 0)
