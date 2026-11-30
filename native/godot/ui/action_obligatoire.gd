@@ -1,0 +1,77 @@
+extends RefCounted
+## Courriers OBLIGATOIRES (décision de Léo via le directeur, 30/11/2026) : tant qu'un courrier exige une action avant d'avancer,
+## « Continuer » est remplacé, au même endroit et à la même taille, par un bouton ROUGE « ACTION À FAIRE » ; un clic ou Espace
+## ouvre ce courrier (le plus ancien d'abord), AUCUNE avance n'est possible (Continuer, Espace, Ctrl+J, commandes d'avance) tant
+## que l'action n'est pas faite ; le bouton Continuer revient dès que le courrier est traité.
+##
+## Une action = {"type": String, "id": String, "ouvrir": "reception" | "rendez_vous" | "conference"} : `id` est l'identifiant du courrier
+## en Réception ("reception") ; "rendez_vous" rouvre la scène du rendez-vous obligatoire du moteur ; "conference" ouvre le courrier
+## d'invitation de la conférence de presse puis sa salle.
+##
+## BRANCHER UN NOUVEAU TYPE D'ACTION OBLIGATOIRE EN UNE LIGNE : l'ajouter à `TYPES` (son identifiant) et faire rendre ses actions
+## par `_trouver` (une branche `match`). La conférence de presse obligatoire (30/11/2026, sans accès libre) lit
+## `clubLife.press.mandatoryMail` ({id, kind: "presse", route: "Réception"}, null sinon) : son courrier d'invitation s'ouvre en
+## Réception, puis la salle de presse en plein écran ([{"type": "conference", "id": "<invitation>", "ouvrir": "conference"}]).
+const TYPES := ["rendez_vous", "selection", "conference"]
+
+## Actions obligatoires en attente dans le modèle, la plus ancienne d'abord ([] = Continuer disponible).
+static func en_attente(model: Dictionary) -> Array:
+	var out: Array = []
+	for type: String in TYPES: out.append_array(_trouver(type, model))
+	return out
+
+static func _trouver(type: String, model: Dictionary) -> Array:
+	match type:
+		# Rendez-vous obligatoire du club (point médical, direction) : le moteur refuse d'avancer tant qu'il n'est pas clos.
+		"rendez_vous":
+			var reunions: Variant = model.get("clubLife", {}).get("clubMeetings")
+			var out: Array = []
+			if reunions is Dictionary:
+				if reunions.get("scene") is Dictionary: out.append(_reunion(type, reunions.scene))
+				if reunions.get("queue") is Array:
+					for reunion: Variant in reunions.queue:
+						if reunion is Dictionary: out.append(_reunion(type, reunion))
+			return out
+		# Courrier de match de sélection du jour (carrière de sélectionneur) : le match se prépare depuis la Réception.
+		"selection":
+			var Immersive = load("res://ui/immersive08/shell.gd")
+			var match_du_jour: Dictionary = Immersive.Selections.current_fixture(model)
+			return [] if match_du_jour.is_empty() else [{"type": type, "id": "international:match-day/" + str(match_du_jour.get("id", "")), "ouvrir": "reception"}]
+		# Conférence de presse obligatoire (30/11/2026) : le moteur signale son courrier d'invitation (`mandatoryMail`) tant que
+		# la salle de presse n'a pas publié les réponses ; jamais en carrière de sélectionneur seul (pas de club à interroger).
+		"conference":
+			var Immersive = load("res://ui/immersive08/shell.gd")
+			if Immersive.Selections.nation_only(model): return []
+			# Conférence d'arrivée : déjà comptée par son rendez-vous du club (même conférence, même courrier).
+			for action: Dictionary in _trouver("rendez_vous", model):
+				if str(action.ouvrir) == "conference": return []
+			var presse: Variant = model.get("clubLife", {}).get("press")
+			var courrier: Variant = presse.get("mandatoryMail") if presse is Dictionary else null
+			if courrier is Dictionary: return [{"type": type, "id": str(courrier.get("id", "")), "ouvrir": "conference"}]
+			return []
+	return []
+
+## Rendez-vous du club obligatoire : celui de la presse (conférence d'arrivée) passe par son courrier comme la conférence convoquée.
+static func _reunion(type: String, reunion: Dictionary) -> Dictionary:
+	return {"type": type, "id": str(reunion.get("id", "")), "ouvrir": "conference" if str(reunion.get("kind", "")) == "press" else "rendez_vous"}
+
+## Vrai quand une conférence de presse obligatoire attend (coup d'envoi et avance refusés, bouton rouge).
+static func conference_en_attente(model: Dictionary) -> bool:
+	for action: Dictionary in en_attente(model):
+		if str(action.type) == "conference" or str(action.ouvrir) == "conference": return true
+	return false
+
+## Ouvre l'action la plus ancienne (sans rien avancer). Rend vrai quand quelque chose a été ouvert.
+static func ouvrir(app: Control, model: Dictionary) -> bool:
+	var actions := en_attente(model)
+	if actions.is_empty(): return false
+	var action: Dictionary = actions[0]
+	if str(action.ouvrir) == "conference":
+		app._open_press_conference()
+	elif str(action.ouvrir) == "rendez_vous":
+		var directeur: Variant = app.get("contextual_director")
+		if is_instance_valid(directeur): directeur.render_if_needed()
+	else:
+		app._reset_reception(str(action.id))
+		app._navigate("Réception", false)
+	return true

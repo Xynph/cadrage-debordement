@@ -47,7 +47,6 @@ const Rythme = preload("res://match_rythme.gd")
 const PackViews = preload("res://ui/pack_views.gd")
 const StaffViews = preload("res://ui/staff_view.gd")
 const DevelopmentViews = preload("res://ui/development_view.gd")
-const PressViews = preload("res://ui/press_view.gd")
 const RelationshipsViews = preload("res://ui/relationships_view.gd")
 const WorldViews = preload("res://ui/world_view.gd")
 const StrategyViews = preload("res://ui/strategy_view.gd")
@@ -274,6 +273,13 @@ func _open_press_invitation(id: String) -> void:
 	MainNavigation.open_press_invitation(self, id)
 
 func _navigate(target: String, remember_ui: bool = true, keep_subview: bool = false) -> void:
+	# L'écran Presse n'existe plus (décision de Léo du 30/11/2026) : toute ancienne route « Presse » (courrier, raccourci,
+	# recherche) ouvre l'onglet « Revue de presse » de Compétitions.
+	if target == "Presse":
+		if not management_ui.get("competition") is Dictionary: management_ui.competition = {}
+		management_ui.competition.tab = "revue"
+		management_ui.erase("competition_page")
+		target = "Classements"
 	MainNavigation.navigate(self, target, remember_ui, keep_subview)
 
 func _match_visible() -> bool:
@@ -369,9 +375,6 @@ func _update_live_bar() -> void:
 static func fit_button_text(button: Button) -> void:
 	MainRendu.fit_button_text(button)
 
-func _press_required() -> bool:
-	return not Immersive.Selections.nation_only(model) and CareerProgression.press_required(model)
-
 func _daily_progression() -> Dictionary:
 	return MainNavigation.daily_progression(self)
 
@@ -383,6 +386,23 @@ func continue_block() -> String:
 
 func primary_text() -> String:
 	return MainNavigation.primary_text(self)
+
+## Nom de l'écran obligatoire où mène Continuer ("" pour une avance ordinaire) ; icône flèche des boutons qui reprennent l'action
+## principale : seulement quand le libellé nomme un écran (décision de Léo via le directeur, 30/11/2026).
+func continue_name() -> String:
+	return MainNavigation.continue_name(self)
+
+## Courriers obligatoires en attente (ui/action_obligatoire.gd) : Continuer devient le bouton rouge « ACTION À FAIRE ».
+func actions_obligatoires() -> Array:
+	return load("res://ui/action_obligatoire.gd").en_attente(model)
+
+## Libellé d'un bouton qui mène au même écran que Continuer le jour de match : celui de la barre (« PRÉPARATION → », « AVANT-MATCH → »,
+## « DIRECT → », « APRÈS-MATCH → ») ; hors jour de match, le libellé habituel du bouton.
+func match_day_caption(habituel: String) -> String:
+	return primary_text() if continue_name() in ["PRÉPARATION", "AVANT-MATCH", "DIRECT", "APRÈS-MATCH"] else habituel
+
+func continue_icon() -> String:
+	return "arrow" if continue_name() != "" and actions_obligatoires().is_empty() else ""
 
 func primary_action() -> void:
 	MainNavigation.primary_action(self)

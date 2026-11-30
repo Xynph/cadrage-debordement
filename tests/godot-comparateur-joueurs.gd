@@ -92,21 +92,23 @@ func close_dialogs() -> void:
 	app._clear_dialogs()
 	await settle(6)
 
-## Nombre de valeurs mises en vert (« meilleur des deux ») dans le comparateur ouvert.
+## Nombre de valeurs marquées « meilleur des deux » (▲) dans le comparateur ouvert.
+## Accord de Léo via le directeur, 30/11 : l'ancienne fenêtre « MarketComparison » est remplacée par la page plein écran
+## « Comparateur » (ImmersiveComparateur) ; mêmes contrôles, seule la page attendue change.
 func green_count() -> int:
-	var dialog := app.find_child("MarketComparison",true,false)
+	var page := app.find_child("ImmersiveComparateur",true,false)
 	var total := 0
-	if dialog==null: return 0
-	for node: Node in dialog.find_children("*","Label",true,false):
-		if node.is_visible_in_tree() and node.has_theme_color_override("font_color") and node.get_theme_color("font_color")==preload("res://ui/immersive08/components.gd").MINT: total+=1
+	if page==null: return 0
+	for node: Node in page.find_children("*","Label",true,false):
+		if node.is_visible_in_tree() and str(node.text).contains("▲"): total+=1
 	return total
 
 func long_name_fits(label: String) -> void:
-	var dialog := app.find_child("MarketComparison",true,false)
-	check(dialog!=null,label+" : comparateur ouvert")
-	if dialog==null: return
+	var page := app.find_child("ImmersiveComparateur",true,false)
+	check(page!=null and app.route=="Comparateur",label+" : comparateur ouvert")
+	if page==null: return
 	for slot in 2:
-		var card := dialog.find_child("MarketComparisonCard"+str(slot),true,false) as Control
+		var card := page.find_child("ComparateurNom"+str(slot),true,false) as Control
 		check(card!=null and card.is_visible_in_tree(),label+" : fiche "+["A","B"][slot]+" visible")
 	print("DIAG ",label," : fenêtre=",root.size," vert=",green_count())
 
@@ -142,12 +144,14 @@ func run_captures() -> void:
 		finish()
 		return
 	# Mon joueur : le mieux classé de l’effectif ; joueur du marché : un poste que mon effectif occupe, noms longs des deux.
+	# Niveau du marché parfois absent (null) en carrière Monde : 0 pour le choix du joueur, jamais float(null).
+	var niveau := func(p: Dictionary) -> float: return float(p.get("rating")) if Comparison.numeric(p.get("rating")) else 0.0
 	var mine: Dictionary = squad[0]
 	for player: Dictionary in squad:
-		if float(player.get("rating",0))>float(mine.get("rating",0)): mine=player
+		if niveau.call(player)>niveau.call(mine): mine=player
 	var target: Dictionary = market[0]
 	for player: Dictionary in market:
-		if str(player.get("pos",""))==str(mine.get("pos","")) and float(player.get("rating",0))>=float(target.get("rating",0)): target=player
+		if str(player.get("pos",""))==str(mine.get("pos","")) and niveau.call(player)>=niveau.call(target): target=player
 	mine["name"]=LONG_NAME
 	target["name"]=LONG_NAME+" II"
 	for size: Vector2i in [Vector2i(2560,1440),Vector2i(1280,720)]:
@@ -178,10 +182,14 @@ func run_captures() -> void:
 		await close_dialogs()
 		app.set_meta("immersive08_full_player",false)
 		# 3. Joueur du marché contre mon joueur (entrée du Recrutement : premier choix = le joueur du marché).
-		app.management_ui.compare=[]
+		# Accord de Léo via le directeur, 30/11 : pastille « Comparer » du Recrutement (page Comparateur), plus l'ancienne fenêtre.
+		app.management_ui.compare=[str(mine.id)]
+		app.management_ui.market.player_id=str(target.id)
 		app._navigate("Recrutement")
 		await settle(24)
-		preload("res://ui/immersive08/recruitment_comparison.gd").open(app,str(target.id),{})
+		var compare_market := app.find_child("CompareMarket",true,false) as Button
+		check(compare_market!=null,"Pastille Comparer du Recrutement "+tag)
+		if compare_market!=null: compare_market.pressed.emit()
 		await settle(24)
 		long_name_fits("Marché contre effectif "+tag)
 		await capture("comparateur-marche-"+tag)

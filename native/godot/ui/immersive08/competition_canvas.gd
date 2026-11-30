@@ -71,6 +71,10 @@ func _build() -> void:
 	if mode == "monde":
 		content_bottom = load("res://ui/immersive08/dans_le_monde.gd").construire(self)
 		return
+	# « Revue de presse » (décision de Léo du 30/11/2026, remplace l'écran Presse) : le quotidien du club, onglet de Compétitions.
+	if mode == "revue":
+		content_bottom = load("res://ui/immersive08/revue_de_presse.gd").construire(self)
+		return
 	match mode:
 		"calendar": _calendar()
 		"playoffs": _playoffs()
@@ -115,10 +119,11 @@ func _header() -> void:
 	_onglet(Rect2(x, 78, 230, 52), "Rivalités", false, func(): app._navigate("Rivalités"), "Section_Rivalités")
 	if international:
 		_onglet(Rect2(x + 234, 78, 280, 52), "Dans le monde", mode == "monde", func(): _switch("monde"), "CompetitionMonde")
-	var archives := _lien(self, Rect2(WIDTH - 340, 86, 340, 40), "Archives des saisons →", func(): Club.season_archives(app), "OpenArchives", 20, false, HORIZONTAL_ALIGNMENT_RIGHT)
+		_onglet(Rect2(x + 518, 78, 290, 52), "Revue de presse", mode == "revue", func(): _switch("revue"), "CompetitionRevue")
+	var archives := _lien(self, Rect2(WIDTH - 260, 80, 260, 52), "Archives des saisons →", func(): Club.season_archives(app), "OpenArchives", 20, false, HORIZONTAL_ALIGNMENT_RIGHT)
 	archives.tooltip_text = "Les saisons passées : champions, montées, descentes"
 	if EquipeType.disponible(app.model):
-		_lien(self, Rect2(WIDTH - 540, 86, 190, 40), "XV type →", func(): EquipeType.ouvrir(app, league.id if league.get("id") else "", "journee"), "CompetitionEquipeType", 20, false, HORIZONTAL_ALIGNMENT_RIGHT)
+		_lien(self, Rect2(WIDTH - 398, 80, 130, 52), "XV type →", func(): EquipeType.ouvrir(app, league.id if league.get("id") else "", "journee"), "CompetitionEquipeType", 20, false, HORIZONTAL_ALIGNMENT_RIGHT)
 	D.line(self, Vector2(0, 132), Vector2(WIDTH, 132), Charte.FILET)
 
 ## Championnat suivi de loin (Réglages › Championnats suivis, carrière Monde configurée).
@@ -311,7 +316,7 @@ func _page_rencontre(fixture: Dictionary) -> void:
 			var live: bool = not app._live().is_empty()
 			var prepare := Button.new()
 			prepare.name = "CompetitionFixturePrepare"
-			prepare.text = ("Rejoindre le match" if live else "Préparer le match").to_upper() + "  →"
+			prepare.text = app.match_day_caption(("Rejoindre le match" if live else "Préparer le match").to_upper() + "  →")
 			prepare.set_meta("immersive_style_applied", true)
 			C.style_bouton_contour(prepare, 22)
 			prepare.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

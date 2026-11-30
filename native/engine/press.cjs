@@ -20,7 +20,7 @@ function factory(){
  // « weekly » reste lisible pour les carrières commencées avant le 18/11/2026 ; il n'est plus créé.
  const invitationKinds=['arrival','weekly','knockout','season_review','prematch','postmatch','recrue','rumeur'];
  const baseThemes={arrival:['carriere','recrutement','joueurs','direction','supporters'],knockout:['phase_finale','avant_match'],season_review:['classement','carriere','supporters'],recrue:['recrutement','joueurs','contrats'],rumeur:['contrats','joueurs','carriere']};
- const requiredReason='Ouvre l’invitation dans Réception et publie tes réponses avant de poursuivre.';
+ const requiredReason='La conférence de presse t’attend en Réception, avant de poursuivre.';
  const mandatory=()=>typeof nativeMandatoryPress!=='undefined'&&nativeMandatoryPress;
  // Promesses publiques (press-promises.cjs) : la question d'objectif s'ajoute à une conférence tenue en personne.
  const promises=()=>typeof nativeSystems!=='undefined'?nativeSystems.domain('pressPromises'):null;

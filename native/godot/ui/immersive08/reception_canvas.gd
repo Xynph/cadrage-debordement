@@ -11,7 +11,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const U = preload("res://ui/management_state.gd")
-const Press = preload("res://ui/press_view.gd")
+const GameSkin = preload("res://ui/game_skin.gd")
 const Reading = preload("res://ui/immersive08/reception_reading.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
@@ -21,7 +21,7 @@ const Coupure = preload("res://ui/immersive08/reception_coupure_infirmerie.gd")
 
 const CATEGORIES = ["Tous", "Staff", "Médical", "Conseil", "Transferts", "Compétitions"]
 const ICONS = {"Staff":"train", "Médical":"heart", "Conseil":"shield", "Transferts":"search", "Formation":"school", "Compétitions":"trophy", "Club":"mail", "Météo":"cloud"}
-const COLORS = {"Staff":C.MINT, "Médical":C.ALERT, "Conseil":C.GOLD, "Transferts":C.BLUE, "Formation":C.MINT, "Compétitions":C.GOLD, "Club":C.MUTED, "Presse":C.GOLD, "Sélections":C.GOLD, "Calendrier":C.GOLD, "Invitation":C.GOLD, "Météo":C.BLUE}
+## Les couleurs des catégories de courrier (jetons de la charte) vivent dans reception_messages.gd (`couleur`).
 const ROUTES = {"Staff":"Préparation", "Médical":"Effectif", "Conseil":"Club", "Transferts":"Recrutement", "Formation":"Formation", "Compétitions":"Calendrier", "Club":"Bureau", "Météo":"Composition"}
 ## Expéditeur affiché dans la liste et en tête du mail ouvert (le moteur ne signe que le courrier du club).
 const SENDERS = {"Staff":"Staff technique", "Médical":"Service médical", "Conseil":"Direction du club", "Transferts":"Cellule de recrutement", "Formation":"Centre de formation", "Compétitions":"Organisateur des compétitions", "Club":"Secrétariat du club", "Météo":"Intendance du club"}
@@ -161,7 +161,7 @@ static func _messages(app: Control) -> Array[Dictionary]:
 			"prematch":"Conférence d’avant-match", "postmatch":"Conférence d’après-match",
 			"recrue":"Conférence : la recrue", "rumeur":"Conférence : rumeur de départ"
 		}.get(invitation.kind, "Invitation de presse")
-		var detail := "%s · Saison %s · Semaine %d." % [Press._club(app, context.club), SeasonLabel.label(context.season), int(context.week) + 1]
+		var detail := "%s · Saison %s · Semaine %d." % [_club_name(app, context.club), SeasonLabel.label(context.season), int(context.week) + 1]
 		match invitation.status:
 			"pending": detail += "\n\nLes journalistes t’attendent. Publie tes réponses pour poursuivre."
 			"published": detail += "\n\nTes réponses ont été publiées."
@@ -428,7 +428,7 @@ static func heading(row: Control, app: Control) -> Label:
 	D.text(row,x,56,line,19,C.MUTED,500,560).name = "InboxPageCounts"
 	if counts.urgent > 0:
 		var after := x + C.font(500).get_string_size(line + " · ", HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density
-		D.text(row,after,56,"! %d urgent%s" % [counts.urgent, "" if counts.urgent == 1 else "s"],19,C.ALERT,700,260).name = "InboxPageUrgent"
+		D.text(row,after,56,"! %d urgent%s" % [counts.urgent, "" if counts.urgent == 1 else "s"],19,C.Charte.PERTE,700,260).name = "InboxPageUrgent"
 	# En haut à droite : volume de la semaine, archives et « Tout lu » (agit sur les courriers d'information).
 	var today := _unix(_today(app))
 	var week := messages.filter(func(message: Dictionary) -> bool:
@@ -540,15 +540,15 @@ static func _deadline(app: Control, message: Dictionary, long: bool = false) -> 
 	var mail: Dictionary = message.get("club_mail", {})
 	if not mail.is_empty() and ClubMail.awaiting(app.model, mail) and str(mail.get("categorie", "")) != "meteo" and str(mail.get("date", "")).length() >= 10:
 		var limit := _shift(str(mail.date).left(10), DELAI_REPONSE)
-		return ("Réponds avant le %s : sans réponse, le dossier sera classé." if long else "avant le %s") % _short_date(limit, today, long)
+		return "avant le %s" % _short_date(limit, today, false)
 	var notice: Dictionary = message.get("calendar_notice", {})
 	if notice.get("status") == "pending" and str(notice.get("toDate", "")).length() >= 10:
-		return ("Décide avant la rencontre du %s." if long else "avant le %s") % _short_date(str(notice.toDate), today, long)
+		return ("avant la rencontre du %s" if long else "avant le %s") % _short_date(str(notice.toDate), today, false)
 	var reading := Reading.status(message, app.model)
 	if reading.key == "todo" and message.has("press_invitation") and reading.urgent:
 		return "Rendez-vous obligatoire : à tenir avant de continuer." if long else "avant de continuer"
 	if reading.key == "todo" and message.has("international_event") and reading.urgent:
-		return "Jour de match : la rencontre de ta sélection attend ta décision." if long else "jour de match"
+		return "jour de match"
 	return ""
 
 static func _height(state: Dictionary) -> float:
@@ -700,7 +700,7 @@ static func consequences(effets: String) -> Array:
 		# Risque de rechute : la flèche suit le sens du risque (▲ hausse, en alerte ; ▼ baisse, favorable).
 		if folded.begins_with("risque"):
 			var up := text.contains(" +")
-			result.append(["▲" if up else "▼", text, C.ALERT if up else C.MINT])
+			result.append(["▲" if up else "▼", text, C.Charte.PERTE if up else C.Charte.GAIN])
 			continue
 		var direction := 0
 		if folded.begins_with("retour avance"): direction = 1
@@ -714,8 +714,8 @@ static func consequences(effets: String) -> Array:
 				direction = 1 if rise else -1
 				if folded.begins_with("pression") or folded.begins_with("charge"): direction = -direction
 		match direction:
-			1: result.append(["▲", text, C.MINT])
-			-1: result.append(["▼", text, C.ALERT])
+			1: result.append(["▲", text, C.Charte.GAIN])
+			-1: result.append(["▼", text, C.Charte.PERTE])
 			_: result.append(["=", text, C.MUTED])
 	if result.is_empty(): result.append(["=", "Sans effet chiffré", C.MUTED])
 	return result
@@ -779,3 +779,10 @@ static func portrait_expediteur(expediteur: String) -> String:
 		for mot: String in paire[0]:
 			if id.is_empty() and mot in f: id = paire[1]
 	return id if not id.is_empty() and BanqueImages.texture(id) != null else "mail-staff"
+
+## Nom du club d'une invitation de presse, lu dans les classements.
+static func _club_name(app: Control, id: Variant) -> String:
+	for division: Dictionary in app.model.get("leagues", []):
+		for row: Dictionary in division.get("rows", []):
+			if int(row.id) == int(id): return GameSkin.club_name(row)
+	return "Club %s" % id

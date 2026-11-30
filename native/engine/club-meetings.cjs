@@ -29,7 +29,7 @@ module.exports={
   function pending(st,e){
    if(!st.current)return 'termine d’abord l’entretien ouvert, puis le rendez-vous qui t’attend en Réception';
    if(e.completed)return 'le rendez-vous est terminé : clique sur « Continuer » dans sa salle pour le clore avant de poursuivre';
-   if(e.kind==='press')return 'la conférence de presse t’attend ; ouvre-la avec le bouton « Conf. de presse » (en haut à droite) ou depuis son courrier en Réception, avant de poursuivre';
+   if(e.kind==='press')return 'la conférence de presse t’attend en Réception, avant de poursuivre';
    if(e.kind==='medical'){const p=roster().find(p=>p.id===e.playerId);return 'le point médical'+(p?.name?' de '+p.name:'')+' t’attend en Réception, avant de poursuivre';}
    return 'le rendez-vous avec la direction t’attend en Réception, avant de poursuivre';
   }

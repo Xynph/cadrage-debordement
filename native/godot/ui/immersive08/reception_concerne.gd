@@ -3,7 +3,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
-const Press = preload("res://ui/press_view.gd")
+const GameSkin = preload("res://ui/game_skin.gd")
 const Link = preload("res://ui/entity_link.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Competition = preload("res://ui/immersive08/competition_canvas.gd")
@@ -18,7 +18,7 @@ static func _concerned_layout(app: Control, message: Dictionary, width: float) -
 	if data.has("player"):
 		var player: Dictionary = data.player
 		var weeks := float(player.get("injury", 0)) if (player.get("injury") is int or player.get("injury") is float) else 0.0
-		availability = ("%s · %d sem." % [ClubMail.injury_label(app.model, player), ceili(weeks)]) if weeks > 0 else ("En reprise" if P.player_in_recovery(app.model, str(player.get("id", ""))) else "Apte")
+		availability = ("%s · %d sem." % [ClubMail.injury_label(app.model, player), ceili(weeks)]) if weeks > 0 else ("En reprise" if P.player_in_recovery(app.model, str(player.get("id", ""))) else Canvas.Coupure.condition_label(player))
 	var lines := Canvas.wrapped_lines(availability, 18, minf(280.0, width - 446.0)) if not availability.is_empty() else 1
 	return {"data":data, "availability":availability, "lines":lines, "height":maxf(Canvas._h(40), 24.0 * lines + 10.0)}
 
@@ -50,15 +50,22 @@ static func _concerned_row(card: Panel, app: Control, message: Dictionary, layou
 	if data.has("player"):
 		var player: Dictionary = data.player
 		var player_id := str(player.get("id", ""))
-		var link := _nom_lien(app, card, Rect2(cursor, y, 260, Canvas._h(40)), "player", player_id, str(player.get("name", "")), 20, C.IVORY, "InboxConcernedName")
+		# Le nom prend sa largeur réelle (260 au plus) ; le (i) de la carte joueur et la disponibilité viennent après, sans se toucher.
+		var nom_largeur := minf(260.0, C.font(700).get_string_size(str(player.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(20)).x / C.density + 14.0)
+		var link := _nom_lien(app, card, Rect2(cursor, y, nom_largeur, Canvas._h(40)), "player", player_id, str(player.get("name", "")), 20, C.IVORY, "InboxConcernedName")
 		link.accessibility_name = "Ouvrir la fiche de " + str(player.get("name", ""))
 		CarteSurvol.lier_info(app, link, player_id, "squad", Callable(), false)
-		cursor += 296.0
-		var state_label := D.text(card, cursor, y + 27, str(layout.availability), 18, C.ALERT if float(player.get("injury", 0) if (player.get("injury") is int or player.get("injury") is float) else 0) > 0 else C.MUTED, 600, minf(280.0, limit - cursor - 10.0), HORIZONTAL_ALIGNMENT_LEFT, true)
+		cursor += nom_largeur + (float(maxi(14, C.px(18))) + 8.0) / C.density + 12.0
+		var state_label := D.text(card, cursor, y + 27, str(layout.availability), 18, C.Charte.PERTE if float(player.get("injury", 0) if (player.get("injury") is int or player.get("injury") is float) else 0) > 0 else C.Charte.INTENSIF if str(layout.availability).begins_with("Incertain") else C.MUTED, 600, minf(280.0, limit - cursor - 10.0), HORIZONTAL_ALIGNMENT_LEFT, true)
 		state_label.name = "InboxConcernedAvailability"
 		state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		state_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		state_label.size.y = C.px(24.0 * int(layout.lines))
+		# Sur une ligne, le texte est centré sur la hauteur du nom (et du (i)).
+		if int(layout.lines) == 1:
+			var hauteur_ligne := C.BODY.get_height(C.font_px(18))
+			state_label.size.y = hauteur_ligne
+			state_label.position.y = C.px(y) + (C.px(Canvas._h(40)) - hauteur_ligne) / 2.0
 		cursor += minf(280.0, limit - cursor - 10.0) + 14.0
 	if data.has("club") and cursor + 300.0 <= limit:
 		var club: Dictionary = data.club
@@ -154,7 +161,7 @@ static func _league_row(model: Dictionary, id: Variant) -> Dictionary:
 		for index in rows.size():
 			var row: Dictionary = rows[index]
 			if str(row.get("id", "")).to_int() == str(id).to_int() and str(id).is_valid_int():
-				return {"id":str(id), "name":Press.G.club_name(row), "rank":index + 1, "division":str(division.get("name", division.get("label", "")))}
+				return {"id":str(id), "name":GameSkin.club_name(row), "rank":index + 1, "division":str(division.get("name", division.get("label", "")))}
 	return {}
 
 static func _open_club(app: Control, club_id: String) -> void:

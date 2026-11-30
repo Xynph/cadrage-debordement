@@ -69,8 +69,12 @@ const EXTRAS := [
 	{"id": "presse-conference-fm-suite", "libelle": "Presse : conférence après une réponse (réaction en flèches)", "type": "presse_ouverte", "fm": true, "repondre": true},
 	{"id": "presse-conference-fm-compte-rendu", "libelle": "Presse : compte-rendu après la dernière réponse (même photo)", "type": "presse_ouverte", "fm": true, "tout": true},
 	{"id": "presse-conference-fm-joueur", "libelle": "Presse : conférence, petite fenêtre du joueur concerné", "type": "presse_ouverte", "fm": true, "clic": "PressPlayerOpen"},
-	{"id": "presse-historique", "libelle": "Presse : Historique", "type": "presse_onglet", "onglet": 1},
-	{"id": "presse-portraits", "libelle": "Presse : Portraits", "type": "presse_onglet", "onglet": 2},
+	{"id": "revue-de-presse", "libelle": "Compétitions · Revue de presse (Journal)", "type": "classements_onglet", "onglet": "revue"},
+	{"id": "revue-de-presse-historique", "libelle": "Compétitions · Revue de presse (Historique)", "type": "revue_vue", "vue": "historique"},
+	{"id": "revue-de-presse-historique-page2", "libelle": "Compétitions · Revue de presse (Historique, page 2)", "type": "revue_vue", "vue": "historique", "page": 1},
+	{"id": "revue-de-presse-recherche", "libelle": "Compétitions · Revue de presse (Historique, recherche d'un titre)", "type": "revue_vue", "vue": "historique", "page": 0, "recherche": "Rosegate"},
+	{"id": "revue-de-presse-article", "libelle": "Compétitions · Revue de presse, article ouvert", "type": "revue_vue", "vue": "journal", "ouvrir": "RevueUne"},
+	{"id": "revue-de-presse-journaliste", "libelle": "Compétitions · Revue de presse, fiche d'un journaliste", "type": "revue_vue", "vue": "journal", "ouvrir": "RevueSignature_*"},
 	{"id": "v2-recrutement-offre", "libelle": "Recrutement : écran Offre au joueur", "type": "recrutement_etape", "etape": "offre"},
 	{"id": "v2-recrutement-offre-fenetre", "libelle": "Recrutement : petite fenêtre du salaire sur l'offre", "type": "recrutement_etape", "etape": "offre_fenetre", "puis": ["NegoRole_rotation"]},
 	{"id": "negociation-promesses", "libelle": "Négociation avec l'agent : rôle promis à choisir", "type": "recrutement_etape", "etape": "offre"},
@@ -93,6 +97,9 @@ const EXTRAS := [
 	{"id": "avant-match-tests", "libelle": "Avant-match · tests physiques des joueurs revenus de blessure", "type": "avant_tests"},
 	{"id": "fiche-blessures", "libelle": "Fiche joueur · onglet Blessures (joueur testé avant le match)", "type": "fiche_blessures"},
 	{"id": "message-medecin", "libelle": "Réception · tests de reprise du médecin", "type": "reception_tests"},
+	{"id": "message-infirmerie", "libelle": "Réception · bilan de l'infirmerie (liste à lignes sous le courrier médical)", "type": "reception_infirmerie"},
+	{"id": "message-urgent", "libelle": "Réception · lettre urgente (pastille d'échéance rouge)", "type": "reception_echeance", "categorie": "infirmerie"},
+	{"id": "message-echeance", "libelle": "Réception · lettre qui attend une réponse (pastille « À FAIRE · avant le … »)", "type": "reception_echeance"},
 	{"id": "compte-rendu", "libelle": "Réception · article du dernier match (carte du compte rendu)", "type": "reception_article"},
 	{"id": "analyste-match", "libelle": "Réception · message « Analyse vidéo » du dernier match", "type": "reception_analyse"},
 	{"id": "analyste-match-domination", "libelle": "Réception · analyse vidéo, petite fenêtre de la domination", "type": "reception_analyse", "verdict": "domination"},
@@ -119,6 +126,7 @@ const EXTRAS := [
 	{"id": "recrutement-entre-clubs", "libelle": "Recrutement · sous-page Marché entre clubs", "type": "recrutement_sous", "page": "interclub"},
 	{"id": "recrutement-entre-clubs-offre", "libelle": "Recrutement · Marché entre clubs, offre guidée par le recruteur", "type": "recrutement_sous", "page": "interclub", "offre": true},
 	{"id": "recherche-ciblee", "libelle": "Recrutement · recherche ciblée (poste, rôle, critères, joueurs observés)", "type": "recherche_ciblee"},
+	{"id": "recrutement-comparer", "libelle": "Recrutement · pastille Comparer (page Comparateur : mon joueur contre la piste)", "type": "recrutement_comparer"},
 	{"id": "recrutement-rapport-recruteur", "libelle": "Recrutement · Rapport du recruteur", "type": "recrutement_sous", "page": "recruteur"},
 	{"id": "agent-discussion", "libelle": "Recrutement · discussion avec l'agent", "type": "recrutement_sous", "page": "recruteur", "presser": "RapportAgentOuvrirLien"},
 	{"id": "agent-ton", "libelle": "Recrutement · discussion avec l'agent, ton à tout prix puis rôle attendu", "type": "recrutement_sous", "page": "recruteur", "presser": "RapportAgentOuvrirLien", "puis": ["AgentTon_tout_prix", "AgentQuestion_role"]},
@@ -517,10 +525,6 @@ func club_adverse() -> String:
 		if entree is Dictionary and not ident(entree.get("id")).is_empty() and ident(entree.get("id")) != propre: return ident(entree.get("id"))
 	return ""
 
-## Presse (30/11/2026) : écran en lecture, ouvert du menu ; la conférence n'a plus d'onglet (salle ouverte par son courrier).
-func preparer_presse() -> void:
-	app.management_ui.press_tab = 0
-
 ## Ouvre un écran hors direct. Renvoie {"statut": ok|redirige|indisponible|echec, "route", "note"}.
 func ouvrir(ecran: Dictionary) -> Dictionary:
 	fermer_fenetres()
@@ -534,7 +538,6 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 	match str(ecran.type):
 		"route":
 			var route := str(ecran.route)
-			if route == "Presse": preparer_presse()
 			app._navigate(route)
 			await stabiliser()
 			# CD_FILM_COURRIER_REPONSES=1 : la Réception s'ouvre sur un courrier du club qui attend une réponse (bande « RÉPONSE REQUISE » et ses tuiles).
@@ -569,7 +572,8 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 						if courrier_lu.id == attend or jour.is_empty() or jour < veille: reception_film.marks[courrier_lu.id] = {"read": true}
 				app._navigate("Réception", false)
 				await stabiliser()
-			if app.route != route: return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
+			# « Presse » ouvre l'onglet Revue de presse de Compétitions (30/11/2026) : la route affichée est Classements.
+			if app.route != ("Classements" if route == "Presse" else route): return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
 		"reception_article":
 			var article := ""
 			for courrier: Dictionary in load("res://ui/club_mail.gd").mails(app.model):
@@ -580,6 +584,23 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			await stabiliser()
 			var carte_cr := app.find_child("CompteRenduCarte", true, false) as Control
 			if carte_cr == null: return {"statut": "echec", "note": "carte du compte rendu absente"}
+			# Le (i) de la carte joueur reste dans son cadre et ne recouvre aucun voisin (écusson, pastille d'origine, autre étiquette).
+			var infos_cr := carte_cr.find_children("CarteJoueurInfo_*", "", true, false)
+			var voisins_cr: Array[Control] = []
+			for candidat: Node in carte_cr.find_children("*", "Control", true, false):
+				var cc := candidat as Control
+				if not cc.is_visible_in_tree() or cc.size.x < 2.0 or cc.size.y < 2.0 or str(cc.name).begins_with("CarteJoueurInfo_"): continue
+				if cc is TextureRect or cc is Button or (cc is Panel and cc.size.y <= 90.0): voisins_cr.append(cc)
+			var fautes_cr: Array[String] = []
+			for info_cr: Node in infos_cr:
+				var zone_cr := (info_cr as Control).get_global_rect()
+				if not carte_cr.get_global_rect().grow(1.0).encloses(zone_cr): fautes_cr.append(str(info_cr.name) + " hors carte")
+				var cadre_cr := (info_cr as Control).get_parent().get_parent() as Control
+				if cadre_cr != null and (str(cadre_cr.name).begins_with("CompteRenduFriseEtiquette") or str(cadre_cr.name).begins_with("CompteRenduEssai")) and not cadre_cr.get_global_rect().grow(1.0).encloses(zone_cr): fautes_cr.append("%s hors cadre %s / %s (bouton %s)" % [str(info_cr.name).right(4), zone_cr, cadre_cr.get_global_rect(), (info_cr as Control).get_parent().get_global_rect()])
+				for voisin_cr: Control in voisins_cr:
+					if voisin_cr.is_ancestor_of(info_cr) or (info_cr as Control).get_parent().is_ancestor_of(voisin_cr) or voisin_cr == (info_cr as Control).get_parent(): continue
+					if voisin_cr.get_global_rect().intersects(zone_cr.grow(-1.0)): fautes_cr.append("%s sur %s" % [info_cr.name, voisin_cr.name])
+			if not fautes_cr.is_empty(): return {"statut": "echec", "note": "(i) mal placé dans la carte du compte rendu : " + str(fautes_cr.slice(0, 5))}
 			# La carte entière à l'écran : la lecture défile jusqu'à elle (le titre du journal passe au-dessus).
 			var lecture := app.find_child("InboxReadingScroll", true, false) as ScrollContainer
 			if lecture != null:
@@ -733,7 +754,7 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				if app.contextual_director.kind != "board": return {"statut": "echec", "note": "la réunion s'est fermée"}
 		"presse_ouverte":
 			# Même recette que tests/godot-presse-da.gd : carrière neuve, avance jusqu'à la conférence d'arrivée,
-			# puis page Presse avec l'origine du courrier (questions ouvertes sous les yeux).
+			# puis salle de presse ouverte par l'origine du courrier (questions ouvertes sous les yeux).
 			var recette := GDScript.new()
 			recette.source_code = FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../../tests/helpers/contextual_flow.gd"))
 			if recette.reload() != OK: return {"statut": "indisponible", "note": "recette de conférence illisible"}
@@ -744,16 +765,8 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			var ouverte: bool = await recette.reach_press_conference(app, self, muet)
 			if not ouverte: return {"statut": "echec", "note": "aucune conférence ouverte atteinte"}
 			var conference: Dictionary = app.model.clubLife.press.conference
-			# La salle 3D prend la main si l'origine est posée avant la navigation : page d'abord, origine ensuite.
-			app.management_ui.press_tab = 0
-			if app.has_meta("press_mail_origin"): app.remove_meta("press_mail_origin")
-			app._navigate("Presse")
-			await stabiliser()
-			if app.route != "Presse": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
-			var canvas := app.find_child("CarnetPresse", true, false)
-			if canvas == null: return {"statut": "echec", "note": "page Presse absente"}
+			# La salle ne s'ouvre que depuis son courrier : l'origine posée, le directeur de scène la présente.
 			app.set_meta("press_mail_origin", conference.invitationId)
-			canvas._select(1)
 			await stabiliser()
 			if ecran.get("fm", false):
 				# Salle de presse (vue contextuelle) : la conférence s'y tient, une question à la fois.
@@ -801,12 +814,20 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				clic.pressed = true
 				zone.gui_input.emit(clic)
 				await stabiliser()
-		"presse_onglet":
-			preparer_presse()
-			app.management_ui.press_tab = int(ecran.onglet)
-			app._navigate("Presse")
+		"revue_vue":
+			# Revue de presse (onglet de Compétitions) : vue Journal ou Historique, puis un clic (article, journaliste).
+			app.management_ui.erase("competition_page")
+			if not app.management_ui.get("competition") is Dictionary: app.management_ui.competition = {}
+			app.management_ui.competition.tab = "revue"
+			app.management_ui["revue"] = {"vue": str(ecran.vue), "page": int(ecran.get("page", 0)), "filtre": "", "recherche": str(ecran.get("recherche", ""))}
+			app._navigate("Classements")
 			await stabiliser()
-			if app.route != "Presse": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
+			if app.route != "Classements": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
+			if ecran.has("ouvrir"):
+				var cibles := app.find_children(str(ecran.ouvrir), "Button", true, false)
+				if cibles.is_empty(): return {"statut": "echec", "note": "%s absent" % ecran.ouvrir}
+				(cibles[0] as Button).pressed.emit()
+				await stabiliser()
 		"recrutement_etape":
 			# Étapes du Recrutement (relecture du 20/11) : écran d'offre, confirmation en place de l'offre, de l'observation.
 			app.management_ui.erase("recrutement_page")
@@ -1122,6 +1143,19 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app)
 			await stabiliser()
 			if app.route != "Comparateur": return {"statut": "echec", "note": "comparateur non ouvert"}
+		"recrutement_comparer":
+			var effectif_rc: Array = app.model.get("squad", [])
+			if effectif_rc.is_empty() or app.model.get("market", []).is_empty(): return {"statut": "indisponible", "note": "effectif ou marché vide"}
+			app.management_ui.compare = [ident(effectif_rc[0].get("id"))]
+			app.management_ui.erase("recrutement_page")
+			app._navigate("Recrutement")
+			await stabiliser()
+			if app.route != "Recrutement": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
+			var comparer_rc := app.find_child("CompareMarket", true, false) as Button
+			if comparer_rc == null: return {"statut": "echec", "note": "pastille Comparer absente"}
+			comparer_rc.pressed.emit()
+			await stabiliser()
+			if app.route != "Comparateur": return {"statut": "echec", "note": "comparateur non ouvert"}
 		"comparateur_radar":
 			var effectif_r: Array = app.model.get("squad", [])
 			if effectif_r.size() < 2: return {"statut": "indisponible", "note": "effectif trop court"}
@@ -1384,6 +1418,29 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			app._navigate("Réception", false)
 			await stabiliser()
 			if app.find_child("TestsPhysiquesMail", true, false) == null: return {"statut": "echec", "note": "liste des tests absente du message"}
+		"reception_echeance":
+			var echeance_id := ""
+			for courrier: Dictionary in load("res://ui/club_mail.gd").mails(app.model):
+				if str(courrier.get("categorie", "")) == str(ecran.get("categorie", "competition")): echeance_id = str(courrier.id)
+			if echeance_id.is_empty(): return {"statut": "indisponible", "note": "aucune lettre en attente de réponse dans la carrière filmée"}
+			app._reset_reception(echeance_id)
+			app._navigate("Réception", false)
+			await stabiliser()
+			if app.find_child("InboxDeadline", true, false) == null: return {"statut": "echec", "note": "pastille d'échéance absente"}
+		"reception_infirmerie":
+			var infirmerie_id := ""
+			for courrier: Dictionary in load("res://ui/club_mail.gd").mails(app.model):
+				if str(courrier.get("categorie", "")) in ["infirmerie", "commotion"] or str(courrier.get("type", "")) == "blessure": infirmerie_id = str(courrier.id)
+			if infirmerie_id.is_empty(): return {"statut": "indisponible", "note": "aucun courrier médical dans la carrière filmée"}
+			app._reset_reception(infirmerie_id)
+			app._navigate("Réception", false)
+			await stabiliser()
+			var tableau_inf := app.find_child("InboxInfirmary", true, false) as Control
+			if tableau_inf == null: return {"statut": "echec", "note": "bilan de l'infirmerie absent du courrier"}
+			var lecture_inf := app.find_child("InboxReadingScroll", true, false) as ScrollContainer
+			if lecture_inf != null:
+				lecture_inf.scroll_vertical = int(tableau_inf.global_position.y - lecture_inf.global_position.y) + lecture_inf.scroll_vertical - 24
+				await stabiliser()
 		"avant_bilan":
 			# Bilan de la dernière rencontre : pastille du bandeau → petite fenêtre.
 			app._navigate("Match")
@@ -1440,7 +1497,9 @@ func refermer(ecran: Dictionary) -> void:
 		if ecran.has("presser"): load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
 		app.management_ui.erase("discussion")
 		app.management_ui[str(ecran.cle)] = str(ecran.repos)
-	if str(ecran.type) == "classements_onglet" and app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab = "league"
+	if str(ecran.type) in ["classements_onglet", "revue_vue"] and app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab = "league"
+	if str(ecran.type) == "revue_vue": app.management_ui.erase("revue")
+	if app.management_ui.get("competition") is Dictionary and str(app.management_ui.competition.get("tab", "")) == "revue": app.management_ui.competition.tab = "league"
 	if str(ecran.type) == "formation_suivi": load("res://ui/immersive08/formation_pages.gd").oublier(app)
 	if str(ecran.type) == "equilibre_postes": app.find_child("EffectifTuileAptes", true, false).mouse_exited.emit()
 	fermer_fenetres()

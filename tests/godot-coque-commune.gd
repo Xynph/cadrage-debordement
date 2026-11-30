@@ -12,7 +12,7 @@ const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const ORDRE := ["Bureau", "Réception", "Effectif", "Tactique", "Recrutement", "Club", "Finances", "Compétitions", "Formation"]
 const DESTINATIONS := {"Bureau":"Bureau", "Réception":"Réception", "Effectif":"Effectif", "Tactique":"Composition", "Recrutement":"Recrutement",
-	"Club":"Club", "Finances":"Finances", "Compétitions":"Classements", "Formation":"Formation", "Presse":"Presse", "Sélections":"Sélections"}
+	"Club":"Club", "Finances":"Finances", "Compétitions":"Classements", "Formation":"Formation", "Sélections":"Sélections"}
 var app: Control
 var failures: Array[String] = []
 var checks := 0
@@ -102,7 +102,7 @@ func run() -> void:
 func rail() -> void:
 	var entries: Array = app.root_content.find_children("Nav_*", "Button", true, false)
 	var captions: Array = entries.map(func(b: Button): return b.text)
-	var expected: Array = ORDRE + ["Presse"] + (["Sélections"] if app.model.get("international") is Dictionary else [])
+	var expected: Array = ORDRE + (["Sélections"] if app.model.get("international") is Dictionary else [])
 	check(captions == expected, "Rail dans l'ordre exact : " + ", ".join(captions))
 	var rail_node: Control = named("ImmersiveSidebar")
 	for button: Button in rail_node.find_children("*", "Button", true, false):
@@ -121,7 +121,7 @@ func rail() -> void:
 		# Charte finale §7.1 : entrée active = pilule aplat crème, texte et icône PANNEAU (plus de filet incliné).
 		var active_style := active.get_theme_stylebox("normal") as StyleBoxFlat if active != null else null
 		check(active != null and active.has_meta("rail_actif") and active_style != null and active_style.bg_color.is_equal_approx(Charte.IVOIRE) and active_style.corner_radius_top_left * 2 >= int(active.size.y) and active.get_theme_color("font_color").is_equal_approx(Charte.PANNEAU) and active.find_child("RailIcon", true, false) != null, "Entrée « %s » marquée active (pilule crème, texte PANNEAU)" % caption)
-	check(app.route == "Presse" or app.route == "Sélections", "Presse s'ouvre depuis le rail, hors conférence")
+	check(named("Nav_Presse") == null, "Plus d'entrée Presse dans le rail : la revue de presse est un onglet de Compétitions (accord de Léo via le directeur, 30/11)")
 	app._navigate("Composition"); await settle()
 	check(await press("TacticsTab4") and app.route == "Composition" and int(app.management_ui.get("tactique_onglet", 0)) == 4 and named("TacticsTabTitle") != null, "Tactique → onglet Entraînement (même page)")
 	check((named("Nav_Tactique") as Button).has_meta("rail_actif"), "Entraînement garde Tactique active dans le rail")
@@ -349,8 +349,24 @@ func polish() -> void:
 	app._update_live_bar()
 	block = app.continue_block()
 	check(hint.text == ("Espace" if block.is_empty() else "! " + block) and block.length() <= 22, "Continuer bloqué : « ! » + raison courte (%s)" % hint.text)
+	check((continuer.get_node_or_null("ContinueLabel") as Label).text == "LA REPRISE  →" and block.is_empty(), "Décision attendue : le bouton nomme « La reprise », sans pastille redondante")
 	for label: Label in [hint, continuer.get_node_or_null("ContinueLabel") as Label]:
 		check(label.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x + 1.0, "Continuer : « %s » entier" % label.text)
+	# Pastille d'état : seulement quand rien ne nomme l'écran (avance refusée, déjà sur le calendrier).
+	app.model.meta.decisionsDue = []
+	var cadence: Variant = app.model.meta.get("calendarCadence")
+	app._navigate("Calendrier"); await settle()
+	app.model.meta.calendarCadence = {"matchReady": false, "canAdvance": false}
+	app._update_live_bar()
+	continuer = named("ImmersiveContinue") as Button
+	hint = continuer.get_node_or_null("ContinueHint") as Label
+	block = app.continue_block()
+	check(block == "Avance indisponible" and hint.text == "! " + block and block.length() <= 22, "Continuer bloqué sur le calendrier : « ! » + raison courte (%s)" % hint.text)
+	for label: Label in [hint, continuer.get_node_or_null("ContinueLabel") as Label]:
+		check(label.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x + 1.0, "Continuer : « %s » entier" % label.text)
+	if cadence == null: app.model.meta.erase("calendarCadence")
+	else: app.model.meta.calendarCadence = cadence
+	app._navigate("Effectif"); await settle()
 	if due == null: app.model.meta.erase("decisionsDue")
 	else: app.model.meta.decisionsDue = due
 	app._update_live_bar()

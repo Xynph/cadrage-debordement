@@ -2,9 +2,8 @@ extends RefCounted
 ## Réception, colonne centrale : lettre ouverte (en-tête, texte avec liens, fil de lecture, courrier suivant) et mesures de hauteur.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
-const Press = preload("res://ui/press_view.gd")
+const GameSkin = preload("res://ui/game_skin.gd")
 const Link = preload("res://ui/entity_link.gd")
-const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const Reading = preload("res://ui/immersive08/reception_reading.gd")
 const Messages = preload("res://ui/immersive08/reception_messages.gd")
 const Analyste = preload("res://ui/immersive08/analyste_match.gd")
@@ -41,7 +40,7 @@ static func entities(app: Control, text: String) -> Array:
 	if own.has("id") and str(own.get("name", "")).length() >= 4: candidates.append([str(own.name), "club", str(own.id)])
 	for division: Dictionary in app.model.get("leagues", []):
 		for row: Dictionary in division.get("rows", []):
-			var club := str(Press.G.club_name(row))
+			var club := str(GameSkin.club_name(row))
 			if club.length() >= 4: candidates.append([club, "club", str(row.get("id", ""))])
 	candidates.sort_custom(func(a: Array, b: Array) -> bool: return str(a[0]).length() > str(b[0]).length())
 	var taken: Array = []
@@ -105,10 +104,10 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	children += 1
 	var due := Canvas._deadline(app, message, true)
 	if not due.is_empty():
-		var caption := C.wrap("À FAIRE · " + due, 20, C.Charte.OR_ENCRE, true, 700)
-		caption.name = "InboxDeadline"
+		# Pastille icône + mot court + date limite (jamais une phrase).
+		var caption := _deadline_pill("À FAIRE · " + due, bool(Reading.status(message, app.model).get("urgent", false)))
 		column.add_child(caption)
-		total += _label_height(caption, inner)
+		total += caption.get_combined_minimum_size().y
 		children += 1
 	var rule := ColorRect.new()
 	rule.color = Color(C.Charte.ENCRE_2, .5)
@@ -137,15 +136,7 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	body.custom_minimum_size.y = lines * (line_height + C.px(9))
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.text = linked_text(plain, entities(app, plain))
-	body.meta_hover_started.connect(func(meta: Variant):
-		var parts := str(meta).split(":", true, 1)
-		if parts.size() < 2 or parts[0] != "player": return
-		var fiche := MiniFiche.montrer(app, parts[1], "squad", body)
-		if fiche != null:
-			var screen := app.get_viewport_rect().size
-			var spot := app.get_viewport().get_mouse_position() + Vector2(12, 20)
-			fiche.position = Vector2(clampf(spot.x, 8.0, maxf(8.0, screen.x - fiche.size.x - 8.0)), clampf(spot.y, 8.0, maxf(8.0, screen.y - fiche.size.y - 8.0))))
-	body.meta_hover_ended.connect(func(_meta: Variant): MiniFiche.cacher(app, body))
+	# Survol d'un nom = rien (règle de Léo) ; le clic ouvre la fiche complète.
 	body.meta_clicked.connect(func(meta: Variant):
 		var parts := str(meta).split(":", true, 1)
 		if parts.size() < 2 or not is_instance_valid(app.navigation_controller): return
@@ -194,12 +185,12 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		D.text(card,hx,56,sender,23,C.IVORY,700,head_width).name = "InboxSenderName"
 	else:
 		var caps := service.to_upper()
-		var caps_width := C.font(700).get_string_size(caps, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 12.0
+		var caps_width := C.font(700).get_string_size(caps, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(16)).x / C.density + 12.0
 		D.text(card,hx,56,caps,16,C.MUTED,700,caps_width)
 		var nom := D.text(card,hx+caps_width,56,sender,23,C.IVORY,700,head_width-caps_width)
 		nom.name = "InboxSenderName"
 		if not agent.is_empty():
-			var largeur_nom := C.font(700).get_string_size(sender, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 8.0
+			var largeur_nom := C.font(700).get_string_size(sender, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(23)).x / C.density + 8.0
 			Pieces.rendre_cliquable(nom, Vector2(minf(largeur_nom, head_width - caps_width), 32), func(): AgentJoueur.ouvrir(app, Canvas._inbox_page(card), str(agent.id), str(message.get("club_mail", {}).get("joueur", ""))), "InboxAgentNomLien", sender, str(agent.get("agence", "")), 6)
 	D.text(card,hx,86,when + ("" if agent.is_empty() else "  ·  " + str(agent.get("agence", ""))),19,C.MUTED,500,head_width)
 	# Une coupure de presse n'a pas de lettre : l'échéance s'écrit alors dans l'en-tête (mot « À FAIRE », jamais la couleur seule).
@@ -207,9 +198,6 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 	if not _press_mail(message).is_empty() and not press_due.is_empty():
 		var place := Canvas._w-2*Canvas.PAD-420-tools_width-20
 		var phrase := "À FAIRE · " + press_due
-		# Trop long pour la place (720p, plancher de 12 px) : on garde l'essentiel, « À FAIRE · avant le … ».
-		if C.font(700).get_string_size(phrase,HORIZONTAL_ALIGNMENT_LEFT,-1,C.font_px(19)).x / C.density > place:
-			phrase = "À FAIRE · " + Canvas._deadline(app, message)
 		D.text(card,Canvas.PAD+420,86,phrase,19,C.IVORY,700,place).name = "InboxDeadline"
 	var x := Canvas._w - Canvas.PAD - tools_width
 	var favorite := D.button(card,Rect2(x,40,150,Canvas._h(44)),"Favori" if not mark.get("favorite",false) else "Favori ★",func():
@@ -320,7 +308,6 @@ static func _mail_context(card: Panel, app: Control, message: Dictionary, when: 
 	D.line(box, Vector2(0, 0), Vector2(width, 0), Color(C.LINE, .7))
 	var reading := Reading.status(message, app.model)
 	var state := str(reading.get("label", "Information"))
-	if reading.get("key") != "info" and not str(reading.get("reason", "")).is_empty(): state += " · " + str(reading.reason)
 	var rows := [
 		["Expéditeur", Canvas._sender(app, message), .34],
 		["Reçu", when if not when.is_empty() else "Date non précisée", .26],
@@ -333,7 +320,7 @@ static func _mail_context(card: Panel, app: Control, message: Dictionary, when: 
 	var cursor := 0.0
 	for index in rows.size():
 		var cell := room * float(rows[index][2])
-		var caption_width := C.font(600).get_string_size(rows[index][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 10.0
+		var caption_width := C.font(600).get_string_size(rows[index][0], HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(16)).x / C.density + 10.0
 		D.text(box, cursor, 36, rows[index][0], 16, C.MUTED, 600, caption_width)
 		D.text(box, cursor + caption_width, 36, rows[index][1], 18, C.IVORY, 700, cell - caption_width - 12).name = "InboxMailContext_%d" % index
 		cursor += cell
@@ -415,6 +402,26 @@ static func _column_height(column: Control, width: float) -> float:
 			total += float(block.get_child(0).get_meta("hauteur_px")) + float(block.get_theme_constant("margin_top") + block.get_theme_constant("margin_bottom"))
 		else: total += (block as Control).get_combined_minimum_size().y
 	return total + C.px(6)
+
+## Pastille d'échéance sur papier : aplat franc orange (intensif) ou rouge (perte) si urgent, jamais doré ; horloge, mot et date en encre.
+static func _deadline_pill(words: String, urgent: bool = false) -> PanelContainer:
+	var pill := PanelContainer.new()
+	pill.name = "InboxDeadline"
+	pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var style := C.box(C.Charte.PERTE if urgent else C.Charte.INTENSIF, Color.TRANSPARENT, C.Charte.RAYON_PETIT, 0)
+	style.content_margin_left = C.px(10)
+	style.content_margin_right = C.px(12)
+	style.content_margin_top = C.px(3)
+	style.content_margin_bottom = C.px(3)
+	C.Charte.sans_ombre(style)
+	pill.add_theme_stylebox_override("panel", style)
+	var inner := C.h(8)
+	pill.add_child(inner)
+	var icon := C.icon("clock", 20, C.Charte.ENCRE)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	inner.add_child(icon)
+	inner.add_child(C.label(words, 19, C.Charte.ENCRE, true, 700))
+	return pill
 
 static func _label_height(label: Label, width: float) -> float:
 	if label.autowrap_mode == TextServer.AUTOWRAP_OFF: return label.get_minimum_size().y

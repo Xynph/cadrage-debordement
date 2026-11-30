@@ -74,6 +74,16 @@ func shared_hit(first: Button, second: Button) -> bool:
 			var point := Vector2(x,y)
 			if hits(first,point) and hits(second,point):return true
 	return false
+func press_page() -> bool:
+	# La Presse est l'onglet Revue de presse de Compétitions (accord de Léo via le directeur, 30/11), avec ses deux vues (Journal, Historique) : l'ancienne route l'ouvre.
+	app.management_ui.erase("revue")
+	app._navigate("Presse"); await settle(); await settle()
+	check(app.route == "Classements" and named("RevuePapier") != null,"La Revue de presse s'ouvre depuis l'ancienne route Presse")
+	var historique:=named("RevueVueHistorique") as Button
+	if historique!=null: historique.pressed.emit()
+	await settle();await settle()
+	return app.route == "Classements" and named("RevueArchives") != null
+
 func press_from_mail() -> bool:
 	app._navigate("Réception"); await settle(); app.coach.close()
 	for id in ["InboxActivity_todo","InboxPressInvitation","InboxOpenPressInvitation"]:
@@ -288,6 +298,12 @@ func run() -> void:
 			check(bounds.position.x>=lane.position.x and bounds.end.x<=lane.end.x,"Commande entraînement entière en largeur "+str(button.name)+" "+str(resolution))
 			check(minf(bounds.size.x,bounds.size.y)>=24.0,"Commande entraînement d’au moins 24 px "+str(button.name)+" "+str(resolution)+" "+str(bounds.size))
 	await capture("preparation-1280")
+	if await press_page():
+		await settle()
+		for resolution in [Vector2i(2560,1440),Vector2i(1920,1080),Vector2i(1280,720)]:await resize_to(resolution)
+		check(app.route=="Classements" and named("RevueArchives")!=null and str(app.management_ui.get("revue",{}).get("vue",""))=="historique","Vue Historique de la Revue de presse conservée après les changements de taille")
+		if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
+
 	if await press_from_mail():
 		var answers:Array=app.contextual_director.view.find_children("PressAnswer_*","BaseButton",true,false).filter(func(b:BaseButton):return b.is_visible_in_tree() and not b.disabled)
 		if not answers.is_empty():

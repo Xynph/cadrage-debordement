@@ -162,5 +162,108 @@ static func _portrait(parent: Node, area: Rect2, player: Dictionary, player_id: 
 	parent.add_child(photo)
 	D.place(photo, area)
 
+## Hauteur (unités) d'une ligne du tableau : 32, portée à 24 px affichés au moins sous la densité 0,75 (C.reach).
+static func _h_ligne() -> float:
+	return C.reach(float(ROW_HEIGHT))
+
+## Hauteur (unités) d'une pastille d'action : 34, portée à 24 px affichés au moins sous la densité 0,75 (C.reach).
+static func _h_pastille() -> float:
+	return C.reach(34.0)
+
+## Hauteur (unités) de la bande des en-têtes de tri : 32, portée à 24 px affichés au moins sous la densité 0,75.
+static func _h_entete() -> float:
+	return C.reach(HEADER_H)
+
+## Zone cliquable déjà placée (pixels) portée à 24 px affichés au moins sous la densité 0,75 (C.reach), autour de son
+## centre : liens des pastilles d'état (`Pieces.pastille`, « …Lien »), étoile de suivi. Rien ne change dès 1080p.
+static func _cible(zone: Control) -> void:
+	if zone == null or not C.dense(): return
+	var h := float(C.px(C.reach(zone.size.y / C.density)))
+	if h > zone.size.y:
+		zone.position.y -= (h - zone.size.y) / 2.0
+		zone.size.y = h
+	var w := float(C.px(C.reach(zone.size.x / C.density)))
+	if w > zone.size.x:
+		zone.position.x -= (w - zone.size.x) / 2.0
+		zone.size.x = w
+
+## Agrandit le lien (« <id>Lien ») d'une pastille d'état posée par `Pieces.pastille` sous `parent`.
+static func _cible_pastille(parent: Node, id: String) -> void:
+	if parent == null: return
+	_cible(parent.find_child(id + "Lien", true, false) as Control)
+
+## Glyphe d'un (i) réduit sous la densité 0,75 : la zone cliquable (le contrôle) garde ses 24 px affichés, seul le cercle
+## dessiné rétrécit (marge transparente autour, centré). `ratio` = part de la zone occupée par le dessin.
+static func _glyphe_reduit(info: Control, ratio: float = .68) -> void:
+	var image_rect := info as TextureRect
+	if image_rect == null or image_rect.texture == null or not C.dense(): return
+	var clef := "glyphe-reduit:%d:%d" % [image_rect.texture.get_instance_id(), int(ratio * 100.0)]
+	if not C._textures.has(clef):
+		var source := image_rect.texture.get_image()
+		if source == null: return
+		var cote := source.get_width()
+		var petit := roundi(cote * ratio)
+		source.resize(petit, petit, Image.INTERPOLATE_LANCZOS)
+		var toile := Image.create(cote, cote, false, Image.FORMAT_RGBA8)
+		toile.blit_rect(source, Rect2i(0, 0, petit, petit), Vector2i((cote - petit) / 2, (cote - petit) / 2))
+		C._textures[clef] = ImageTexture.create_from_image(toile)
+	image_rect.texture = C._textures[clef]
+
+## Largeur (unités) d'une pastille d'action portant ce mot (avec ou sans icône).
+static func _largeur_pastille(texte: String, icone: bool) -> float:
+	var mot := C.font(600).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(18)).x / C.density if not texte.is_empty() else 0.0
+	return mot + (26.0 if icone else 0.0) + (28.0 if not texte.is_empty() else 16.0)
+
+## Pastille d'action (charte du 21/11 : icône + mot court + compteur, pas de lien à flèche) : pilule sans ombre, icône et
+## mot à la couleur de la donnée, fond légèrement teinté ; actif = aplat crème avec coche. Le bouton porte `id` (noms lus
+## par les tests) et son texte (lu par l'accessibilité). `y` = haut d'une pastille de 34 : sous la densité 0,75, elle
+## grandit autour de son centre jusqu'à 24 px affichés. `droite` : `x` est son bord droit.
+func _pastille(parent: Node, x: float, y: float, texte: String, icone: String, id: String, couleur: Color = Charte.IVOIRE_2, action: Callable = Callable(), actif: bool = false, droite: bool = false) -> Button:
+	var h := _h_pastille()
+	var avec_icone := actif or not icone.is_empty()
+	var largeur := _largeur_pastille(texte, avec_icone)
+	var encre: Color = Charte.PANNEAU if actif else couleur
+	var neutre: bool = couleur == Charte.IVOIRE or couleur == Charte.IVOIRE_2
+	var fond: Color = Charte.IVOIRE if actif else (Charte.PANNEAU_3 if neutre else Charte.PANNEAU_3.lerp(couleur, .16))
+	var b := Button.new()
+	b.name = id
+	b.text = texte
+	b.focus_mode = Control.FOCUS_ALL
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_theme_font_override("font", C.font(700 if actif else 600))
+	b.add_theme_font_size_override("font_size", C.font_px(18))
+	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(etat, encre)
+	b.add_theme_color_override("font_disabled_color", Color(encre, .45))
+	if avec_icone:
+		b.icon = C.icon_texture("check" if actif else icone, encre)
+		b.add_theme_constant_override("icon_max_width", C.px(18))
+		b.add_theme_constant_override("h_separation", C.px(8))
+		b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, .45))
+	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var s := StyleBoxFlat.new()
+		s.set_corner_radius_all(999)
+		s.anti_aliasing = true
+		s.content_margin_left = C.px(12 if avec_icone else 14)
+		s.content_margin_right = C.px(14)
+		s.bg_color = fond
+		if etat in ["hover", "pressed"]: s.bg_color = fond.lerp(Charte.IVOIRE, .12) if not actif else Charte.IVOIRE.darkened(.06)
+		elif etat == "disabled": s.bg_color = Color(fond, .5)
+		# Pastille neutre au repos : contour fin, comme les pastilles de poste (sinon elle se lit comme du texte).
+		if neutre and not actif and etat != "focus":
+			s.border_color = Charte.IVOIRE_3 if etat in ["hover", "pressed"] else Charte.FILET.lightened(.12)
+			s.set_border_width_all(maxi(1, C.px(1)))
+		elif etat == "focus":
+			s.bg_color = Color.TRANSPARENT
+			s.border_color = Charte.IVOIRE
+			s.set_border_width_all(maxi(1, C.px(2)))
+			s.set_expand_margin_all(2)
+		b.add_theme_stylebox_override(etat, s)
+	b.accessibility_name = texte + (" · actif" if actif else "")
+	if action.is_valid(): b.pressed.connect(action)
+	parent.add_child(b)
+	D.place(b, Rect2(x - largeur if droite else x, y + 17.0 - h / 2.0, largeur, h))
+	return b
+
 ## Reconstruit la liste, les tuiles et le coût : défini dans recruitment_tableau.gd ; ce vide laisse les couches du dessous l'appeler.
 func _refresh() -> void: pass

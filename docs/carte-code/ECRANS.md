@@ -8,7 +8,9 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Coque : état, noms publics (façades) | `main.gd` (NAV_CHAPTERS ~L59, variables ~L67) | façades d'une ligne vers les modules `main_*.gd` |
 | Routes, historique | `main_navigation.gd` | `navigate` L9 (façade `main.gd` `_navigate`) |
 | Rendu d'un écran, rail, en-tête | `main_rendu.gd` | `render_screen` L37, `build_sidebar` L271, `update_live_bar` L343 |
-| Bouton principal « Continuer » | `main_navigation.gd` | `primary_text` L133, `primary_action` L150 |
+| Bouton principal « Continuer » (libellé fixe, état en pastille, jamais de destination) | `main_navigation.gd`, `ui/career_progression.gd` | `primary_text`, `continue_block`, `primary_action` |
+| Courriers obligatoires : bouton rouge « ACTION À FAIRE » à la place de Continuer, avance bloquée (un type = une ligne dans `TYPES` + une branche de `_trouver`) | `ui/action_obligatoire.gd`, `ui/immersive08/shell_barre.gd` | `en_attente`, `ouvrir`, `_habiller_action` |
+| Où arrive « Continuer » après une avance ordinaire (table des destinations, nouveautés, graine, mémoire) | `ui/continuer_arrivee.gd` | `DESTINATIONS`, `choisir`, `arrivee` (appelée par `main_moteur.gd` `receive`) |
 | Commandes et réponses du moteur | `main_moteur.gd` | `receive` L23, `send_command` L161, `failed` L290, `live_tick` L354 |
 | Panneau d'attente, ligne d'état | `main_etat.gd` | `command_wait_context` L109, `settled_status_text` L170 |
 | Démarrage de la coque | `main_demarrage.gd` | `ready` L14 |
@@ -44,7 +46,6 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Réception : cartes d'action (réponses, ouvertures, convocation de presse) | `ui/immersive08/reception_reponses.gd` | `_actions` |
 | Réception : tuiles de réponse, statuts de lecture | `ui/immersive08/reception_messages.gd`, `reception_reading.gd` | `bande`, `status` |
 | Compte rendu de match (carte) | `ui/immersive08/compte_rendu_carte.gd` | `carte` L28 |
-| Presse (Journal, Historique, Portraits, en lecture) | `ui/immersive08/press_canvas.gd`, `ui/press_view.gd` | `build` L65 |
 | Conférence de presse (plein écran obligatoire, ouverte seulement depuis son courrier) | `ui/contextual/press_room_view.gd`, `ui/immersive08/conference_presse.gd`, `compte_rendu_presse.gd` | `director.gd` `postmatch_press` / `main_navigation.gd` `open_press_invitation` |
 
 ## Équipe
@@ -144,6 +145,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | · Classements (tableau) | `ui/immersive08/competition_classement.gd` (tri, tableau, menu de compétition, zones, plaque) | `_classement` |
 | · Calendrier, phases, stats | `ui/immersive08/competition_calendrier.gd` | `_calendar`, `_playoffs`, `_stats` |
 | · Colonne de droite, bande du bas | `ui/immersive08/competition_colonne.gd` | `_colonne_droite`, `_bas_gauche` |
+| · Revue de presse (onglet après « Dans le monde » ; remplace l'écran Presse, 30/11) | `ui/immersive08/revue_de_presse.gd` (feuille de journal, petites fenêtres article et journaliste), `revue_de_presse_donnees.gd` (numéro, archives, textes), `canvas_presse_trame_papier.gdshader` (trame des photos) | `construire`, `numero`, `archives` |
 | Rivalités | `ui/immersive08/rivalry_canvas.gd` | `build` L35 |
 | Europe | `ui/immersive08/europe_canvas.gd` | `build` L40 |
 | Sélections / nationale | `ui/international_view.gd`, `ui/national_sheet.gd` | `build`, `calendar` |

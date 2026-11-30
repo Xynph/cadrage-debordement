@@ -5,22 +5,48 @@ func _cellule(row: Control, id: String, valeur: String, couleur: Color = Charte.
 	var col := _col(id)
 	if col.is_empty(): return null
 	var droite: bool = col.align == 2
-	var texte := D.text(row, col.x + (col.w if droite else 0), 22, valeur, 20 if gras else 18, couleur, 700 if gras else 600, col.w, HORIZONTAL_ALIGNMENT_RIGHT if droite else HORIZONTAL_ALIGNMENT_LEFT)
+	var texte := D.text(row, col.x + (col.w if droite else 0), 22 + _dy_ligne(), valeur, 20 if gras else 18, couleur, 700 if gras else 600, col.w, HORIZONTAL_ALIGNMENT_RIGHT if droite else HORIZONTAL_ALIGNMENT_LEFT)
 	texte.tooltip_text = ""
 	return texte
 
+## Décalage vertical du contenu d'une ligne plus haute que 32 (720p) : le contenu reste centré.
+static func _dy_ligne() -> float:
+	return (_h_ligne() - ROW_HEIGHT) / 2.0
+
+## Observation d'une piste en pastille (charte : icône + chiffre, pas de phrase) : [icône, mot court, couleur, infobulle].
+## En cours = sablier + semaines restantes ; rapport ou observée = œil + mot du rapport ; non observée = œil éteint + « — ».
 func _observation_text(item: Dictionary, report: Dictionary) -> Array:
 	var scouting: Dictionary = item.get("scouting", {}) if item.get("scouting") is Dictionary else {}
 	if scouting.get("pending", false):
 		var job: Variant = scouting.get("job")
-		var reste := ""
-		if job is Dictionary and job.get("remainingWeeks") != null: reste = " · " + P.plural(int(job.remainingWeeks), "semaine restante", "semaines restantes")
-		return ["◷ Observation en cours" + reste, Charte.IVOIRE]
+		if job is Dictionary and job.get("remainingWeeks") != null:
+			return ["hourglass", "%s sem." % G.n(job.remainingWeeks), Charte.REPOS, "Observation en cours · " + P.plural(int(job.remainingWeeks), "semaine restante", "semaines restantes")]
+		return ["hourglass", "…", Charte.REPOS, "Observation en cours"]
 	if not report.is_empty():
 		var source := str(report.get("assessment", {}).get("source", ""))
-		return [source if not source.is_empty() else "Rapport conservé", Charte.IVOIRE]
-	if _observed(item): return [Sort.report_label(item), Charte.IVOIRE_2]
-	return ["Non observé", Charte.IVOIRE_3]
+		return ["search", _report_label(report), Charte.IVOIRE, source if not source.is_empty() else "Rapport conservé"]
+	if _observed(item): return ["search", Sort.report_label(item), Charte.IVOIRE_2, "Observé"]
+	return ["search", "—", Charte.IVOIRE_3, "Non observé"]
+
+## Pastille d'observation dans la cellule « obs » (non cliquable par elle-même : le lien du rapport la recouvre).
+func _pastille_observation(row: Control, observation: Array) -> void:
+	var col := _col("obs")
+	if col.is_empty(): return
+	var texte := str(observation[1])
+	var largeur := minf(col.w, _largeur_pastille(texte, true) - 6.0)
+	var pilule := D.rect(row, Rect2(col.x, _dy_ligne() + 4, largeur, 24), Charte.PANNEAU_3.lerp(observation[2], .14) if observation[2] != Charte.IVOIRE_3 else Color.TRANSPARENT, Charte.RAYON_PILULE)
+	pilule.name = "MarketObservationPastille"
+	pilule.tooltip_text = str(observation[3])
+	pilule.mouse_filter = Control.MOUSE_FILTER_PASS
+	var image := TextureRect.new()
+	image.texture = C.icon_texture(str(observation[0]), observation[2])
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pilule.add_child(image)
+	D.place(image, Rect2(8, 4, 16, 16))
+	var mot := D.text(pilule, 30, 18, texte, 16, observation[2], 700, largeur - 34)
+	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _row(item: Dictionary, index: int, selected: bool) -> void:
 	var player := item if tab != 3 else _market_player(str(item.get("playerId", "")))
@@ -32,11 +58,14 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 	row.accessibility_name = "%s, %s" % [item.get("name", "Joueur inconnu"), item.get("pos", "Poste inconnu")]
 	load("res://ui/survol_ligne.gd").appliquer(row, selected, Color.TRANSPARENT, app.accent)
 	table_rows.add_child(row)
-	D.place(row, Rect2(0, index * ROW_HEIGHT, WIDTH, ROW_HEIGHT))
-	D.line(row, Vector2(0, ROW_HEIGHT - 1), Vector2(WIDTH, ROW_HEIGHT - 1), Color(Charte.FILET, .5))
+	# Hauteur de ligne : 32 unités, portée à 24 px affichés au moins à 720p (cible de clic) ; contenu centré.
+	var h := _h_ligne()
+	var dy := _dy_ligne()
+	D.place(row, Rect2(0, index * h, WIDTH, h))
+	D.line(row, Vector2(0, h - 1), Vector2(WIDTH, h - 1), Color(Charte.FILET, .5))
 	var assessment: Dictionary = report.get("assessment", {})
 	var suivi: bool = player_id in app.management_ui.shortlist
-	_portrait(row, Rect2(56, 2, 28, 28), player, player_id)
+	_portrait(row, Rect2(56, 2 + dy, 28, 28), player, player_id)
 	var drapeau := Identity.flag_texture(str(player.get("playerFacts", {}).get("flagCode", "")) if player.get("playerFacts") is Dictionary else "")
 	var x_nom := 128.0
 	if drapeau != null:
@@ -47,9 +76,9 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(image)
-		D.place(image, Rect2(92, 7, 26, 18))
+		D.place(image, Rect2(92, 7 + dy, 26, 18))
 		x_nom = 128.0
-	var ligne_nom := D.text(row, x_nom, 22, str(item.get("name", "—")), 20, Charte.IVOIRE, 700, 300)
+	var ligne_nom := D.text(row, x_nom, 22 + dy, str(item.get("name", "—")), 20, Charte.IVOIRE, 700, _col("nom").get("w", 300.0) - 26.0 if tab != 3 else 300.0)
 	ligne_nom.name = "MarketName"
 	if tab == 3:
 		_cellule(row, "poste", str(item.get("pos", "—")))
@@ -65,7 +94,8 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		_cellule(row, "potentiel", G.potential_text(item if not item.is_empty() else report), Charte.IVOIRE_2, true)
 		var forme := _col("forme")
 		if not forme.is_empty() and item.get("formeRecente") is Dictionary:
-			Listes.dessiner_forme(self, row, Rect2(forme.x, 1, forme.w, ROW_HEIGHT - 2), item.formeRecente, str(item.get("name", "")), 34.0).name = "MarketForm"
+			# Cinq cases à la largeur de la colonne (plus étroite à 720p, où les attributs restent visibles).
+			Listes.dessiner_forme(self, row, Rect2(forme.x, 1 + dy, forme.w, ROW_HEIGHT - 2), item.formeRecente, str(item.get("name", "")), minf(34.0, (forme.w + 6.0) / 5.0 - 6.0)).name = "MarketForm"
 		var attributs := Attributs.detail(item, false)
 		if not attributs.is_empty():
 			for pair: Array in [["touche", "lineoutThrow"], ["melee", "scrumTechnique"], ["gratt", "jackal"], ["plaq", "tackling"]]:
@@ -73,10 +103,11 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 				if valeur is int or valeur is float: _cellule(row, pair[0], G.n(valeur), Charte.couleur_attribut(valeur), true)
 		var fin: Variant = item.get("contractEnd")
 		if fin is int or fin is float: _cellule(row, "fin", G.contract_year(fin), Charte.IVOIRE_2)
-		_cellule(row, "indemnite", _money(item.get("fee")), Charte.IVOIRE, true)
+		# Indemnité : montant entier dès 1080p, court (« 1,2 M€ ») à 720p pour tenir dans la colonne.
+		var indemnite: Variant = item.get("fee")
+		_cellule(row, "indemnite", _compact(int(indemnite)) if C.dense() and (indemnite is int or indemnite is float) else _money(indemnite), Charte.IVOIRE, true)
 		_cellule(row, "salaire", G.salary(item.get("salary")), Charte.IVOIRE_2)
-		var observation := _observation_text(item, report)
-		_cellule(row, "obs", str(observation[0]), observation[1])
+		_pastille_observation(row, _observation_text(item, report))
 	# Étoile : suivre / ne plus suivre (l'état est dit en mots dans l'infobulle et le nom accessible).
 	if tab != 3 and not player.is_empty():
 		var etoile := Button.new()
@@ -97,7 +128,8 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		etoile.disabled = app.waiting or not app._live().is_empty() or app.model.meta.get("phase", "") == "ended" or not context is Dictionary
 		etoile.pressed.connect(func(): app._command("manager_recruitment_watch", {"context": context.duplicate(true), "playerId": player_id}))
 		row.add_child(etoile)
-		D.place(etoile, Rect2(8, 0, 44, ROW_HEIGHT))
+		# 48 unités de large, portées à 24 px affichés au moins à 720p (C.reach), sans mordre sur le portrait (x 56).
+		D.place(etoile, Rect2(2, 0, maxf(48.0, C.reach(48.0)), h))
 	# Action de la ligne : Observer (choisit la piste, le coût s'affiche en bas), En cours, Approcher (écran d'offre).
 	if tab != 3 and not player.is_empty():
 		var col := _col("action")
@@ -111,7 +143,6 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		action.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		C.style_bouton_lien(action, 17)
 		action.add_theme_color_override("font_color", Charte.IVOIRE if approcher else Charte.IVOIRE_2)
-		action.text = "Approcher →" if approcher else libelle
 		action.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		action.disabled = en_cours
 		action.accessibility_name = "%s : %s" % [libelle, item.get("name", "")]
@@ -123,21 +154,29 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 				var bloc := cost.find_child("ObserveRecruitment", true, false) as Control
 				if bloc != null: bloc.grab_focus.call_deferred())
 		row.add_child(action)
-		D.place(action, Rect2(col.x + 14, 3, col.w - 44, ROW_HEIGHT - 6))
-	# Nom et portrait : survol (ou focus + I) = carte joueur, clic = fiche complète ; « i » juste après le nom.
+		# Toute la hauteur de la ligne (≥ 24 px affichés à 720p).
+		D.place(action, Rect2(col.x + 6, 0, col.w - 12, h))
+	# Nom et portrait : survol = rien, clic = fiche complète ; la carte joueur vient seulement du « i » juste après le nom
+	# (0,5 s de survol, ou focus + I) : règle de Léo du 25/11.
 	var entity_target := {"kind":"report", "id":str(item.id)} if tab == 3 else {"kind":"market", "id":player_id}
 	if tab != 3 and not player.is_empty():
-		var portrait_lien := _reading_area(row, Rect2(52, 0, 72, ROW_HEIGHT), entity_target, "MarketPortrait_" + str(item.id).validate_node_name(), str(item.get("name", "Dossier")))
-		if portrait_lien != null: CarteSurvol.lier(app, portrait_lien, player_id, "market")
-	var nom_lien := _reading_area(row, Rect2(x_nom - 4, 0, 330, ROW_HEIGHT), entity_target, "MarketEntity_" + str(item.id).validate_node_name(), str(item.get("name", "Dossier")))
+		_reading_area(row, Rect2(52, 0, 72, h), entity_target, "MarketPortrait_" + str(item.id).validate_node_name(), str(item.get("name", "Dossier")))
+	var largeur_nom: float = _col("nom").get("w", 330.0) if tab != 3 else 330.0
+	var nom_lien := _reading_area(row, Rect2(x_nom - 4, 0, largeur_nom, h), entity_target, "MarketEntity_" + str(item.id).validate_node_name(), str(item.get("name", "Dossier")))
 	if tab != 3 and nom_lien != null and not player.is_empty():
+		# Liaison clavier seulement (focus + I) : sans « carte_info », le guetteur n'ouvre rien au survol du nom.
 		CarteSurvol.lier(app, nom_lien, player_id, "market")
 		var police: Font = C.font(700)
-		var largeur := minf(300.0, police.get_string_size(str(item.get("name", "—")), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density)
-		CarteSurvol.icone(app, row, Rect2(x_nom + largeur + 8, 7, 18, 18), player_id, "market")
+		# (i) : 18 unités dès 1080p ; à 720p, porté à 24 px affichés (C.reach), toujours juste après le nom.
+		var ti := C.reach(24.0) if C.dense() else 18.0
+		var largeur := minf(largeur_nom - 26.0 - ti, police.get_string_size(str(item.get("name", "—")), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density)
+		# À 720p la zone reste de 24 px mais le cercle dessiné rétrécit (centré) : on rapproche la zone du nom d'autant.
+		var marge := ti * .16 if C.dense() else 0.0
+		var info_ligne := CarteSurvol.icone(app, row, Rect2(x_nom + largeur + 6 - marge, (h - ti) / 2.0, ti, ti), player_id, "market")
+		_glyphe_reduit(info_ligne, .68)
 	if tab != 3 and not report.is_empty():
 		var col := _col("obs")
-		if not col.is_empty(): _reading_area(row, Rect2(col.x - 4, 0, mini(col.w, 360), ROW_HEIGHT), {"kind":"report", "id":str(report.get("id", ""))}, "MarketReportLink_" + str(report.get("id", "")).validate_node_name(), "Rapport d’observation · " + str(item.get("name", "")))
+		if not col.is_empty(): _reading_area(row, Rect2(col.x - 4, 0, mini(col.w, 360), h), {"kind":"report", "id":str(report.get("id", ""))}, "MarketReportLink_" + str(report.get("id", "")).validate_node_name(), "Rapport d’observation · " + str(item.get("name", "")))
 	row.pressed.connect(func():
 		state["report_id" if tab == 3 else "player_id"] = str(item.id)
 		var target := str(row.name)

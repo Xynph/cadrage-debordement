@@ -14,6 +14,9 @@ const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
 const SquadViews = preload("res://ui/squad_views.gd")
 const Rythme = preload("res://match_rythme.gd")
 const Etat = preload("res://main_etat.gd")
+const MainNavigation = preload("res://main_navigation.gd")
+const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
+const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
@@ -31,6 +34,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var received_command: String = m.last_command
 	var response_ok: bool = m.bridge.last_response_ok
 	var route_before: String = m.route
+	var model_before: Dictionary = m.model
 	var reception_id := ""
 	if received_command == CareerProgression.CONTINUE_COMMAND and is_instance_valid(m.continue_progress):
 		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary: m.continue_progress.finish(value.meta.advanceUntilEvent)
@@ -75,9 +79,19 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		return
 	if m.bridge.last_response_ok and received_command not in ["epcr_preview", "competition_editor_preview"]: m.last_error = ""
 	if response_ok:
+		var arrivee: Dictionary = {}
+		# Raison de l'arrivée de ce clic, remise à jour à TOUS les arrêts (obligatoire, imposée, libre) ; candidats du tirage effacés.
+		if received_command == CareerProgression.CONTINUE_COMMAND:
+			m.set_meta(ContinuerArrivee.META_RAISON, ContinuerArrivee.raison(value, reception_id))
+			m.set_meta(ContinuerArrivee.META_CANDIDATS, [])
+		if m.pending_route.is_empty() and received_command == CareerProgression.CONTINUE_COMMAND: arrivee = ContinuerArrivee.arrivee(m, model_before, value, reception_id)
 		if not m.pending_route.is_empty(): m.route = m.pending_route
 		m.pending_route = ""
-		if m._has_career() and (received_command in ["new_career", "next_season", "finish_round", "restore_checkpoint"] or not reception_id.is_empty()):
+		# Avance ordinaire terminée de « Continuer » : écran choisi parmi ceux où il y a du neuf (ui/continuer_arrivee.gd).
+		if not arrivee.is_empty():
+			if bool(arrivee.get("oublier", true)): MainNavigation.arrive_at(m, str(arrivee.route))
+			else: m.route = str(arrivee.route)
+		elif m._has_career() and (received_command in ["new_career", "next_season", "finish_round", "restore_checkpoint"] or not reception_id.is_empty()):
 			m._reset_reception(reception_id)
 			if m.has_meta("press_mail_origin"): m.remove_meta("press_mail_origin")
 			m.route = "Réception"
@@ -90,6 +104,10 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		elif received_command == CareerProgression.CONTINUE_COMMAND and m._stop_kind(m.model) == "info":
 			var info_route := ClubMail.stop_route(m, m.model.meta.advanceUntilEvent.stop)
 			if not info_route.is_empty(): m.route = info_route
+		# Mémoire de « Continuer » : le dernier écran où il a mené (tirage varié ou écran imposé par le moteur).
+		if received_command == CareerProgression.CONTINUE_COMMAND and m.route != route_before:
+			m.set_meta(ContinuerArrivee.META_DERNIER, m.route)
+			if m.route != ContinuerArrivee.BUREAU: m.set_meta(ContinuerArrivee.META_SERIE_BUREAU, 0)
 	if m.bridge.last_response_ok and m.last_command in ["new_career","next_season","import","restore_checkpoint"] and m._has_career():
 		m.table_division = str(m.model.meta.get("leagueId", "elite"))
 	if response_ok and received_command == "match_talk_continue" and m._live().is_empty():
@@ -161,6 +179,8 @@ static func decision_due(value: Dictionary, ok: bool) -> bool:
 
 static func send_command(m: Control, command: String, payload: Dictionary, target_route: String) -> bool:
 	if m.closing: return false
+	# Courrier obligatoire en attente : aucune avance (jour, avance jusqu'à l'événement), le courrier s'ouvre à la place.
+	if command in ["advance_until_event", "advance_day"] and ActionObligatoire.ouvrir(m, m.model): return false
 	if m.waiting:
 		if command == "tick": return false
 		# Bascule ou sélection simple : affichée tout de suite, envoyée après la réponse en cours. Une nouvelle

@@ -139,7 +139,9 @@ func reply_and_open() -> void:
 	var expected := ClubMail.route_of(str(mail.ecran))
 	open.pressed.emit()
 	await settle()
-	if str(mail.ecran) != "fiche": check(app.route == expected, "Écran concerné ouvert : " + expected + " (actuel : " + app.route + ")")
+	# « Presse » ouvre l'onglet Revue de presse de Compétitions (accord de Léo via le directeur, 30/11) : l'écran affiché est Classements.
+	if expected == "Presse": check(app.route == "Classements" and str(app.management_ui.get("competition", {}).get("tab", "")) == "revue", "Écran concerné ouvert : onglet Revue de presse de Compétitions (actuel : " + app.route + ")")
+	elif str(mail.ecran) != "fiche": check(app.route == expected, "Écran concerné ouvert : " + expected + " (actuel : " + app.route + ")")
 
 ## « Déléguer à Gabi » (choix de Léo du 23/11/2026) : un clic, Gabi répond à ta place avec une des réponses du mail
 ## (celle que le moteur annonce dans `adjoint`), affichée dès le clic, confirmée par le moteur, puis « GABI A RÉPONDU ».
@@ -587,7 +589,7 @@ func direction_a(mail: Dictionary) -> void:
 	check(effects.has("▲ Supporters +2") and effects.has("▼ Moral −1"), "Conséquences de la réponse : " + str(effects))
 	check(node("InboxReplyBandTitle") != null and node("InboxSpaceHint") == null, "Bande « RÉPONSE REQUISE », sans rappel Espace (Espace = Continuer dans toute la coque)")
 	check(Reception.consequences("Pression +2")[0][0] == "▼" and Reception.consequences("Coût 1 000 €")[0][0] == "▼" and Reception.consequences("Charge individuelle : allégée")[0][0] == "=" and Reception.consequences("")[0][1] == "Sans effet chiffré", "Sens des conséquences (pression, coût, neutre)")
-	check(Reception.consequences("Risque de rechute +15 (27 %)")[0][0] == "▲" and Reception.consequences("Risque de rechute +15 (27 %)")[0][2] == C.ALERT and Reception.consequences("Risque de rechute −8 (4 %)")[0][0] == "▼" and Reception.consequences("Retour avancé au 04/10")[0][0] == "▲" and Reception.consequences("Retour retardé au 18/10")[0][0] == "▼", "Sens des conséquences médicales (rechute, retour)")
+	check(Reception.consequences("Risque de rechute +15 (27 %)")[0][0] == "▲" and Reception.consequences("Risque de rechute +15 (27 %)")[0][2] == C.Charte.PERTE and Reception.consequences("Risque de rechute −8 (4 %)")[0][0] == "▼" and Reception.consequences("Retour avancé au 04/10")[0][0] == "▲" and Reception.consequences("Retour retardé au 18/10")[0][0] == "▼", "Sens des conséquences médicales (rechute, retour)")
 	if not capture_dir.is_empty() and DisplayServer.get_name() != "headless":
 		check(root.get_texture().get_image().save_png(capture_dir.path_join("reception-presse-1920x1080.png")) == OK, "Capture presse")
 	# Courrier sans élément lié : panneau masqué et mail élargi.
@@ -620,7 +622,7 @@ func direction_a(mail: Dictionary) -> void:
 	for row: Node in app.root_content.find_children("InboxInfirmaryRow_*", "", true, false):
 		var status := row.find_child("InboxInfirmaryStatus", true, false) as Label
 		var labels: String = " ".join(PackedStringArray(row.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)))
-		if str(row.get_meta("player_id")) == str(hurt.id) and status != null and status.text == "Forfait" and status.get_theme_color("font_color") == C.ALERT and labels.contains("ischio"): forfeit = true
+		if str(row.get_meta("player_id")) == str(hurt.id) and status != null and status.text == "Forfait" and status.get_theme_color("font_color") == C.Charte.PERTE and labels.contains("ischio"): forfeit = true
 		if not doubtful.is_empty() and str(row.get_meta("player_id")) == str(doubtful.id) and status != null and status.text == "Incertain": uncertain = true
 	check(forfeit, "Joueur blessé : type de blessure et forfait en rouge, d'après les blessures de la partie")
 	if not doubtful.is_empty(): check(uncertain, "Joueur à condition basse : incertain dans le tableau")

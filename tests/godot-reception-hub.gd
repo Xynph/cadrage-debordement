@@ -56,7 +56,7 @@ func run() -> void:
 		return message.get("international_event", {}).get("id") == mail.id)
 	check(rows.size() == 1, "La convocation apparaît une seule fois")
 	check(app.find_child("InboxOpenInternational", true, false) != null, "Le courrier de convocation propose son lien")
-	check(app.primary_button.text == "Continuer" and not app.primary_button.disabled, "La convocation laisse l’avance disponible")
+	check(app.primary_button.text == "CONTINUER" and not app.primary_button.disabled, "La convocation laisse l’avance disponible")
 	var action := app.find_child("InboxOpenInternational", true, false) as Button
 	if action != null: action.pressed.emit()
 	await settle()
@@ -90,7 +90,7 @@ func run() -> void:
 	await settle()
 	check(app.find_child("Nav_Bureau", true, false) == null and app.find_child("Nav_Effectif", true, false) == null,
 		"Une carrière de sélectionneur masque le club simulé")
-	check(app.primary_button.text == "Courrier match", "Le match international du jour pilote l’action principale")
+	check(app.primary_button.text == "ACTION À FAIRE" and app.continue_block().is_empty(), "Le match international du jour pilote l’action principale (courrier obligatoire : bouton rouge « ACTION À FAIRE »)")
 	app._navigate("Calendrier")
 	await settle()
 	check(app.find_child("InternationalCalendar", true, false) != null, "Le calendrier de sélection affiche les échéances internationales")
