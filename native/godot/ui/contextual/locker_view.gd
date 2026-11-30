@@ -381,13 +381,22 @@ func _choice_card(option: Dictionary, enabled: bool = true) -> Button:
 	var sentence := _text(str(option.get("text", "")), px(13), S.MUTED)
 	sentence.name = "TalkChoiceText"
 	sentence.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sentence.max_lines_visible = 3
 	S.G.fill(sentence)
 	words.add_child(sentence)
-	# La carte grandit avec sa phrase (jamais de texte qui dépasse en bas).
-	var hauteur := px(88)
-	margin.minimum_size_changed.connect(func(): if is_instance_valid(card): card.custom_minimum_size.y = maxf(hauteur, margin.get_combined_minimum_size().y))
+	# La phrase entière, jamais coupée : toutes les cartes prennent la hauteur de la plus longue (grille régulière).
+	card.set_meta("contenu", margin)
+	margin.minimum_size_changed.connect(_egaliser_cartes)
 	return card
+
+## Hauteur commune des six cartes de ton : celle du contenu le plus haut (au moins 88 px de 720p).
+func _egaliser_cartes() -> void:
+	if not is_instance_valid(options_grid): return
+	var hauteur := float(px(88))
+	for card: Node in options_grid.get_children():
+		var contenu: Variant = card.get_meta("contenu", null)
+		if contenu is Control and is_instance_valid(contenu): hauteur = maxf(hauteur, (contenu as Control).get_combined_minimum_size().y)
+	for card: Node in options_grid.get_children():
+		if card is Control and not is_equal_approx((card as Control).custom_minimum_size.y, hauteur): (card as Control).custom_minimum_size.y = hauteur
 
 ## Bouton commun aux tuiles de ton : nom, métadonnées (id, ton, phrase), fond de carte.
 func _tone_button(option: Dictionary, enabled: bool) -> Button:

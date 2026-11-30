@@ -75,6 +75,8 @@ func run() -> void:
 	# Six tons, un par déclaration (match-pilotage.js) : calme, exigeant, encourageant, furieux, rassurant, affirmé.
 	var tones := [["calm","Calme"],["demanding","Exigeant"],["warm","Encourageant"],["furious","Furieux"],["protective","Rassurant"],["assertive","Affirmé"]]
 	for i in 6: options.append({"id":"test:choice:%d" % i,"text":"Une déclaration courte %d." % i,"tone":tones[i][0],"toneLabel":tones[i][1],"intent":"focus"})
+	# Une phrase longue (comme la vraie déclaration furieuse à l'extérieur) : jamais coupée sur sa carte.
+	options[4].text = "On se déplace pour gagner, pas pour subir. Soyez durs dès le coup d'envoi et ne lâchez rien jusqu'au bout."
 	var scene := {"key":"test:fixture","phase":"pre","context":{"score":[0,0]},"participants":participants,"options":options,"decision":null}
 	host.model = {"club":{"id":0,"name":"Club de test","color":"#234e53"},"squad":squad,"meta":{"trained":false},"clubLife":{"matchTalks":{"scene":scene},"sceneInvitations":{"active":null}}}
 	var director := Director.new(); host.add_child(director); director.setup(host)
@@ -170,6 +172,9 @@ func run() -> void:
 		await settle()
 		for card in director.view.options_grid.get_children():
 			check(Rect2(Vector2.ZERO, host.size).encloses(card.get_global_rect()), "choice fits " + str(resolution))
+			var phrase: Label = card.find_child("TalkChoiceText", true, false)
+			check(phrase != null and phrase.get_visible_line_count() == phrase.get_line_count() and card.get_global_rect().grow(1).encloses(phrase.get_global_rect()), "tone card sentence is never cut at " + str(resolution))
+			check(is_equal_approx(card.size.y, director.view.options_grid.get_child(0).size.y), "six tone cards share one height at " + str(resolution))
 	host.waiting = true; director._refresh_controls()
 	check(director.view.options_grid.get_child(0).disabled, "pending response disables duplicate command")
 	host.waiting = false
