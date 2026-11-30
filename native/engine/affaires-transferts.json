@@ -34,5 +34,20 @@
     "indemnite": { "prudent": 0.94, "genereux": 1.06 },
     "accueil": { "bon": 1.0, "incertain": 0.86 },
     "valeur": { "bonneAffaire": 0.92, "chere": 1.08, "arrondi": 50000 }
+  },
+  "concurrence": {
+    "surprisesMax": 2,
+    "probaBase": { "club": 0.0275, "contrat": 0.024 },
+    "probaParRival": 0.0018,
+    "rivauxCompte": 10,
+    "probaParBesoin": 0.005,
+    "probaMax": 0.35,
+    "attractivite": { "kProba": 1.0, "kTirage": 2.0, "kResolution": 0.5, "bornesResolution": [0.75, 1.33] },
+    "ecartMin": 0.02,
+    "ecartMax": 0.10,
+    "ecartParBesoin": 0.006,
+    "paliers": { "leger": 1.10, "fort": 1.20 },
+    "bruitResolution": 0.05,
+    "estimation": { "bon": 1.04, "incertain": 0.97 }
   }
 }

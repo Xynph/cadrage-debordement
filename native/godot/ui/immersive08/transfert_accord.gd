@@ -50,12 +50,8 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var id := str(a.get("id", ""))
 	var seller_id: int = int(float(str(a.get("clubId", club.get("id", -1)))))
 	var nom_club := str(club.get("nom", ""))
-	# Clubs écartés : lus dans le devis de l'offre (la consultation reste valable avant la signature).
-	# Joueur libre : ni club vendeur ni rivaux (pas de devis d'offre : il n'y a pas de club à qui le demander) ; « Prime ».
+	# Club écarté : le rival battu à la surenchère (affaire.rival). Joueur libre : ni club vendeur ni rival ; « Prime ».
 	var libre := T.libre(a)
-	var rivaux: Variant = null
-	var devis: Dictionary = {} if libre else T.cache(app).dernier.get("offre|" + player_id, {}) if conclu else T.devis_offre(app, player_id, seller_id)
-	if not devis.is_empty() and devis.get("rivaux") is Array: rivaux = devis.rivaux
 	var zones := T.squelette(app, cadre, titre, "Accord conclu" if conclu else "Accord de principe", 5 if conclu else 4, a, joueur, player_id, -1 if libre else club.get("id", seller_id), "" if libre else nom_club)
 	var corps: Rect2 = zones.corps
 	_bandeau(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 84), a, joueur, conclu)
@@ -76,7 +72,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	_arrivee(app, fond, 6.0 + 2 * LIGNE, accord, conclu)
 	_budget(app, fond, 6.0 + 3 * LIGNE, accord)
 	_masse(app, fond, 6.0 + 4 * LIGNE, accord)
-	if not libre: _ecartes(app, fond, 6.0 + 5 * LIGNE, rivaux)
+	if not libre: _ecartes(app, fond, 6.0 + 5 * LIGNE, a)
 	_effectif(app, fond, 6.0 + (5 if libre else 6) * LIGNE, accord, joueur, player_id)
 	_pied(app, cadre, a, accord, conclu, id, player_id)
 	cadre.set_meta("page", {"etape": "accord", "joueur": player_id, "conclu": conclu})
@@ -151,20 +147,15 @@ static func _masse(app: Control, fond: Control, y: float, accord: Dictionary) ->
 		D.rect(barre, Rect2(0, 0, maxf(12.0, 300.0 * clampf(apres / total, 0.0, 1.0)), 12), Pieces.VERT if plafond >= apres else Pieces.ROUGE, Charte.RAYON_PILULE)
 		T.texte(fond, 1300, y + 43, "Plafond " + G.salary_amount(plafond), Charte.IVOIRE_2, 19, 260)
 
-static func _ecartes(app: Control, fond: Control, y: float, rivaux: Variant) -> void:
-	if not rivaux is Array:
-		T.pastille(fond, 380, y + 18, "—", Charte.IVOIRE_3, "", "Transfert_accord_ecartes_inconnu")
+## Club écarté : seul le rival battu à la surenchère l'est vraiment (les clubs « en embuscade » du devis n'ont rien tenté).
+static func _ecartes(app: Control, fond: Control, y: float, a: Dictionary) -> void:
+	var r := T.rival_de(a)
+	if str(r.get("statut", "")) != "ecarte":
+		T.pastille(fond, 380, y + 18, "Aucun", Charte.IVOIRE_3, "", "Transfert_accord_ecartes_aucun")
 		return
-	if (rivaux as Array).is_empty():
-		T.pastille(fond, 380, y + 18, "Aucun autre club", Charte.IVOIRE_3, "", "Transfert_accord_ecartes_aucun")
-		return
-	var x := 380.0
-	for rival: Variant in rivaux:
-		var nom := str(rival.get("club", ""))
-		T.ecusson(app, fond, Rect2(x, y + 15, 40, 40), rival.get("clubId"), nom)
-		var largeur := Pieces.largeur_pastille(nom.to_upper(), "x") + 6.0
-		T.pastille(fond, x + 50, y + 18, nom, Pieces.ROUGE, "glyphe:×", "Transfert_accord_ecarte_%s" % str(rival.get("clubId", "")))
-		x += 50.0 + largeur + 24.0
+	var nom := str(r.get("nom", ""))
+	T.ecusson_lien(app, fond, Rect2(380, y + 10, 50, 50), r.get("clubId"), nom, "Transfert_accord_ecarte_ecusson_%s" % str(r.get("clubId", "")))
+	T.pastille(fond, 444, y + 18, nom, Pieces.ROUGE, "glyphe:×", "Transfert_accord_ecarte_%s" % str(r.get("clubId", "")))
 
 static func _effectif(app: Control, fond: Control, y: float, accord: Dictionary, joueur: Dictionary, player_id: String) -> void:
 	var taille: int = (app.model.get("squad", []) as Array).size()

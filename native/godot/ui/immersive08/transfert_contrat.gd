@@ -73,7 +73,9 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		joueur = {"nom": p.get("name", ""), "poste": p.get("pos", ""), "age": p.get("age"), "contratFin": null}
 	var statut := str(a.get("statut", "a_traiter"))
 	var etape := int(a.get("etape", 3))
-	var ouvert := statut == "a_traiter" and etape == 3
+	# Rival en lice (l'agent a reçu une autre offre) : la grille attend, surenchérir ou se retirer.
+	var en_lice := T.rival_en_lice(a)
+	var ouvert := statut == "a_traiter" and etape == 3 and not en_lice
 	var id := str(a.get("id", ""))
 	var d := (T.devis_libre(app, id, player_id) if libre else T.devis_contrat(app, id)) if ouvert else {}
 	var ag := Agent.de_joueur(app, player_id)
@@ -91,6 +93,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		[T.argent(prime_t), "Cette prime", Pieces.TURQUOISE, "money"],
 		[T.argent(int(budget_t.get("disponible", 0)) - prime_t) if budget_t.has("disponible") else "—", "Reste", Pieces.VERT if int(budget_t.get("disponible", 0)) >= prime_t else Pieces.ROUGE, "check"]], Pieces.TURQUOISE)
 	var reaction := str(a.get("reaction", "")) if a.get("reaction") != null else ""
+	if str(a.get("statut", "")) == "perdu": reaction = ""
 	# Sans affaire : la colonne de l'agent lit le joueur et les propositions du devis (0 / 3).
 	var vue_agent: Dictionary = a if not a.is_empty() else {"playerId": player_id, "propositions": d.get("propositions", {"n": 0, "max": 3})}
 	_agent(app, cadre, Rect2(corps.position.x, corps.position.y, GAUCHE_L, corps.size.y), vue_agent, d, ag, nom_agent, reaction, joueur)
@@ -103,14 +106,18 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 			else: T.pastille(cadre, droite.position.x, droite.position.y + 8, "Estimation du staff", Pieces.BLEU, "clock", "Transfert_contrat_attente")
 		else:
 			cases = _grille(app, cadre, droite, a, d, libre, player_id)
+	elif en_lice:
+		T.bandeau_rival(app, cadre, Rect2(droite.position.x, droite.position.y, droite.size.x, 240), a, "contrat")
+	elif statut == "perdu":
+		T.ferme_perdu(app, cadre, Rect2(droite.position.x, droite.position.y, droite.size.x, 200), a, "contrat")
 	else:
 		_ferme(app, cadre, droite, a, statut)
 	var abandon: Callable = (func(): T.envoyer(app, "affaire_abandonner", {"id": id})) if statut == "a_traiter" and not id.is_empty() else Callable()
-	var gauche := T.pied(app, cadre, "contrat", func(): Pages.retour(app), abandon)
-	if etape >= 4 or statut == "conclu":
+	var gauche := T.pied(app, cadre, "contrat", func(): Pages.retour(app), abandon, "Se retirer" if en_lice else "Abandonner")
+	if (etape >= 4 or statut == "conclu") and statut != "perdu":
 		T.action(cadre, Rect2(gauche - 340, T.PIED_Y, 320, 52), "Accord à signer →", "Transfert_contrat_suite", func(): T.ouvrir_affaire(app, a), true)
 	var refus: Array = d.get("refus", []) if d.get("refus") is Array else []
-	cadre.set_meta("page", {"etape": "contrat", "joueur": player_id, "cases": cases, "reaction": reaction, "statut": statut, "libre": libre, "affaire": id,
+	cadre.set_meta("page", {"etape": "contrat", "joueur": player_id, "cases": cases, "reaction": reaction, "statut": statut, "libre": libre, "affaire": id, "rival": str(T.rival_de(a).get("statut", "")),
 		"refus": refus.map(func(r): return str((r as Dictionary).get("code", "")) if r is Dictionary else ""), "conditions": T.charge_libre(app, player_id) if libre else {}})
 
 # --- Colonne de l'agent ---------------------------------------------------------------------------------------------------

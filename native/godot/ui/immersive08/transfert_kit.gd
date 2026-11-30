@@ -43,7 +43,11 @@ const MOT_REACTION := {"satisfait": "Satisfait", "reserve": "Réservé", "agace"
 const FORME_REACTION := {"satisfait": "check", "reserve": "glyphe:~", "agace": "glyphe:×"}
 const COULEUR_VALEUR := {"bonne_affaire": Pieces.VERT, "prix_juste": Pieces.BLEU, "chere": Pieces.ORANGE}
 const MOT_VALEUR := {"bonne_affaire": "Bonne affaire", "prix_juste": "Prix juste", "chere": "Chère"}
-const MOT_STATUT := {"a_traiter": "À traiter", "en_attente": "En attente", "reserve": "Réservé", "conclu": "Conclu", "refuse": "Refusé", "abandonne": "Abandonné"}
+const MOT_STATUT := {"a_traiter": "À traiter", "en_attente": "En attente", "reserve": "Réservé", "conclu": "Conclu", "perdu": "Perdu", "refuse": "Refusé", "abandonne": "Abandonné"}
+## Estimation du staff face au rival (bruitée, jamais un chiffre) : bien placé (vert), incertain (orange), mal placé (perte).
+const COULEUR_ESTIMATION := {"bon": Pieces.VERT, "incertain": Pieces.ORANGE, "mal": Charte.PERTE}
+const MOT_ESTIMATION := {"bon": "Bien placé", "incertain": "Incertain", "mal": "Mal placé"}
+const FORME_ESTIMATION := {"bon": "check", "incertain": "glyphe:~", "mal": "glyphe:×"}
 
 # --- Lecture des données --------------------------------------------------------------------------------------------------
 
@@ -99,6 +103,8 @@ static func rang_frise(a: Dictionary, etape: int) -> int:
 static func page_de(a: Dictionary) -> String:
 	if vente(a): return "offre_recue"
 	var etape := clampi(int(a.get("etape", 1)), 1, 4)
+	# Perdue (un rival a pris le joueur) : l'état fermé vit sur la page de l'étape où l'affaire s'est jouée.
+	if str(a.get("statut", "")) == "perdu": return "reponse_club" if etape <= 2 else "contrat_agent"
 	if etape == 1 and not (a.get("echanges", []) as Array).is_empty(): etape = 2
 	return PAGES_ACHAT[etape - 1]
 
@@ -142,7 +148,7 @@ static func envoyer(app: Control, commande: String, payload: Dictionary) -> bool
 	if bool(app.get("waiting")):
 		var file: Variant = app.get("queued_action")
 		var en_file := file is Dictionary and not (file as Dictionary).is_empty()
-		if en_file or str(app.get("last_command")) not in DEVIS: return false
+		if en_file or (str(app.get("last_command")) not in DEVIS and str(app.get("last_command")) != "club_sheet"): return false
 	return app._command(commande, payload)
 
 ## Devis d'une consultation du moteur (rien n'est écrit) : lu dans la réponse la plus récente, gardé pour les rendus
@@ -234,9 +240,11 @@ static func apres_reponse(app: Control, commande: String, ok: bool) -> void:
 	var etat: Variant = app.management_ui.get("recrutement_page")
 	if not etat is Dictionary or str(etat.get("kind", "")) not in load("res://ui/immersive08/recruitment_pages.gd").TRANSFERTS: return
 	var recue: Variant = app.model.get("meta", {}).get("affaire")
-	if commande == "affaire_abandonner":
+	# Se retirer face à un rival en lice = affaire perdue : on reste sur l'état fermé (écusson du rival, « Perdu »).
+	var perdue := recue is Dictionary and str((recue as Dictionary).get("statut", "")) == "perdu"
+	if commande == "affaire_abandonner" and not perdue:
 		app.management_ui.recrutement_page = {"kind": "affaires"}
-	elif commande in ["affaire_offre", "affaire_accepter_demande", "affaire_contrat", "affaire_signer"] and recue is Dictionary:
+	elif commande in ["affaire_offre", "affaire_accepter_demande", "affaire_contrat", "affaire_signer", "affaire_surencherir", "affaire_abandonner"] and recue is Dictionary:
 		var courant: Dictionary = (etat as Dictionary)
 		var suite := {"kind": page_de(recue), "id": str(recue.get("id", "")), "player_id": str(recue.get("playerId", "")), "seller_id": int(float(str(recue.get("clubId", -1))))}
 		if courant.has("retour_page"): suite["retour_page"] = courant.retour_page
@@ -393,6 +401,112 @@ static func pastille_reaction(parent: Node, x: float, y: float, cle: String, id:
 ## Valeur du joueur estimée par le staff : bonne affaire (vert) / prix juste (bleu) / chère (orange), jamais un prix.
 static func pastille_valeur(parent: Node, x: float, y: float, cle: String, id: String = "") -> float:
 	return pastille(parent, x, y, str(MOT_VALEUR.get(cle, "—")), COULEUR_VALEUR.get(cle, Charte.IVOIRE_2), "money", id)
+
+# --- Concurrence : club rival dans l'affaire (option A du directeur, 30/11/2026) -------------------------------------------
+
+## Le rival : {clubId, nom, etape 'club'|'contrat', statut 'en_lice'|'ecarte'|'gagne', estimation, montants, refus} ou {}.
+static func rival_de(a: Dictionary) -> Dictionary:
+	return a.get("rival") if a.get("rival") is Dictionary else {}
+
+## Rival en lice : les actions de l'étape (offre, demande, contrat) attendent ; surenchérir ou se retirer.
+static func rival_en_lice(a: Dictionary) -> bool:
+	return str(rival_de(a).get("statut", "")) == "en_lice" and str(a.get("statut", "")) == "a_traiter"
+
+static func pastille_estimation(parent: Node, x: float, y: float, cle: String, id: String = "") -> float:
+	return pastille(parent, x, y, str(MOT_ESTIMATION.get(cle, "—")), COULEUR_ESTIMATION.get(cle, Charte.IVOIRE_3), str(FORME_ESTIMATION.get(cle, "")), id)
+
+## Écusson cliquable vers la fiche du club (cible ≥ 48 unités : 24 px en 1280 × 720) ; `lettres` faux : sans initiales (petits écussons).
+static func ecusson_lien(app: Control, parent: Control, zone: Rect2, id: Variant, nom_club: String, nom_noeud: String, lettres: bool = true) -> Button:
+	var blason: Control = G.crest(club_vue(app, id, nom_club), C.px(zone.size.x), 7.5 if lettres else 999.0)
+	blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(blason)
+	D.place(blason, zone)
+	var bouton := Pieces.rendre_cliquable(blason, zone.size, func(): ouvrir_club(app, id), nom_noeud, nom_club, nom_club, Charte.RAYON_PILULE)
+	bouton.set_meta("club", id)
+	return bouton
+
+## « En embuscade » + écussons des clubs gérés qui pourraient surgir (devis.embuscade) ; « Aucun » sinon. Jamais de montant.
+static func embuscade(app: Control, parent: Control, x: float, y: float, d: Dictionary, prefixe: String) -> void:
+	var rivaux: Array = d.get("rivaux", []) if d.get("rivaux") is Array else []
+	if not bool(d.get("embuscade", not rivaux.is_empty())) or rivaux.is_empty():
+		pastille(parent, x, y + 7, "Aucun", Charte.IVOIRE_3, "", "Transfert_%s_rivaux_aucun" % prefixe)
+		return
+	x += pastille(parent, x, y + 7, "En embuscade", Pieces.ORANGE, "target", "Transfert_%s_embuscade" % prefixe) + 18.0
+	for rival: Variant in rivaux:
+		if not rival is Dictionary: continue
+		ecusson_lien(app, parent, Rect2(x, y - 1, 50, 50), rival.get("clubId"), str(rival.get("club", "")), "Transfert_%s_rival_%s" % [prefixe, str(rival.get("clubId", ""))], false)
+		x += 62.0
+
+## Bandeau du rival en lice : écusson et nom (fiche du club), « RIVAL », deux surenchères en clic direct (notre montant et
+## l'estimation du staff ; refus = carte grisée avec infobulle). Jamais l'offre du rival. `page` : reponse | contrat.
+static func bandeau_rival(app: Control, cadre: Control, zone: Rect2, a: Dictionary, page: String) -> Control:
+	var r := rival_de(a)
+	var id := str(a.get("id", ""))
+	var fond := D.rect(cadre, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE, Pieces.ORANGE)
+	fond.name = "Transfert_%s_rival" % page
+	fond.set_meta("rival", r.get("clubId"))
+	var nom_rival := str(r.get("nom", "—"))
+	var carte_l := clampf((zone.size.x - 380.0) / 2.0 - 20.0, 300.0, 420.0)
+	var gauche := zone.size.x - 24.0 - 2.0 * carte_l - 20.0
+	# Colonne du rival : écusson (fiche du club) et « RIVAL » à sa droite, nom cliquable dessous.
+	var cote := minf(120.0, zone.size.y - 130.0)
+	ecusson_lien(app, fond, Rect2(28, 24, cote, cote), r.get("clubId"), nom_rival, "Transfert_%s_rival_ecusson" % page)
+	pastille(fond, 28 + cote + 20, 24 + (cote - 34) / 2.0, "RIVAL", Pieces.ORANGE, "warning", "Transfert_%s_rival_mot" % page)
+	var nom_l := minf(Kit.largeur(nom_rival, 26) + 16, gauche - 52.0)
+	var lien := Kit.lien(fond, Rect2(28, 24 + cote + 16, nom_l, 52), nom_rival, func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_rival_nom" % page, 26)
+	lien.add_theme_color_override("font_color", Charte.IVOIRE)
+	var contrat := str(r.get("etape", "club")) == "contrat"
+	var montants: Dictionary = r.get("montants", {}) if r.get("montants") is Dictionary else {}
+	var estimation: Dictionary = r.get("estimation", {}) if r.get("estimation") is Dictionary else {}
+	var refus: Dictionary = r.get("refus", {}) if r.get("refus") is Dictionary else {}
+	for i in 2:
+		var palier := "leger" if i == 0 else "fort"
+		var zone_carte := Rect2(gauche + i * (carte_l + 20.0), 24, carte_l, zone.size.y - 48)
+		var carte := D.rect(fond, zone_carte, Charte.PANNEAU_3, Charte.RAYON_CARTE)
+		var nom_carte := "Transfert_%s_surencherir_%s" % [page, palier]
+		carte.name = nom_carte + "_carte"
+		var bloque: Variant = refus.get(palier)
+		var actif := bloque == null or str(bloque).is_empty()
+		carte.set_meta("palier", palier)
+		carte.set_meta("estimation", str(estimation.get(palier, "")))
+		carte.set_meta("refus", "" if actif else str(bloque))
+		legende(carte, 22, 40, "Surenchérir · " + ("léger" if palier == "leger" else "fort"), carte_l - 40)
+		var somme := int(montants.get(palier, 0))
+		var mot_somme := G.salary(somme) if contrat else argent(somme)
+		chiffre(carte, 22, 104, mot_somme, Charte.IVOIRE if actif else Charte.IVOIRE_3, 46, carte_l - 40).name = nom_carte + "_montant"
+		var y_pastille := minf(124.0, zone_carte.size.y - 46.0)
+		if actif:
+			pastille_estimation(carte, 18, y_pastille, str(estimation.get(palier, "")), nom_carte + "_estimation")
+			var bouton := Pieces.rendre_cliquable(carte, zone_carte.size, func(): envoyer(app, "affaire_surencherir", {"id": id, "palier": palier}), nom_carte, "Surenchérir · " + mot_somme, "", Charte.RAYON_CARTE)
+			bouton.set_meta("palier", palier)
+		else:
+			carte.modulate = Color(1, 1, 1, .72)
+			carte.tooltip_text = str(bloque)
+			carte.mouse_filter = Control.MOUSE_FILTER_STOP
+			pastille(carte, 18, y_pastille, "Bloqué", Pieces.ROUGE, "lock", nom_carte + "_bloque", Callable(), str(bloque))
+	return fond
+
+## Affaire perdue (le rival a pris le joueur) : état fermé à la façon de `_ferme`, écusson du rival et « Perdu ».
+static func ferme_perdu(app: Control, cadre: Control, zone: Rect2, a: Dictionary, page: String) -> Control:
+	var r := rival_de(a)
+	var fond := D.rect(cadre, zone, Charte.BANDEAU_ENTETE, Charte.RAYON_CARTE)
+	fond.name = "Transfert_%s_perdu" % page
+	fond.set_meta("rival", r.get("clubId"))
+	var cote := minf(136.0, zone.size.y - 48.0)
+	if r.is_empty():
+		pastille(fond, 32, 32, "Perdu", Charte.PERTE, "glyphe:×", "Transfert_%s_perdu_etat" % page)
+		return fond
+	# Écusson du club qui a pris le joueur, son nom (fiche du club), puis « PERDU » en grand, couleur perte.
+	ecusson_lien(app, fond, Rect2(32, 24, cote, cote), r.get("clubId"), str(r.get("nom", "")), "Transfert_%s_perdu_ecusson" % page)
+	var nom_rival := str(r.get("nom", ""))
+	var x_nom := 32.0 + cote + 32.0
+	var lien := Kit.lien(fond, Rect2(x_nom, 24, minf(Kit.largeur(nom_rival, 30) + 16, zone.size.x - x_nom - 24), 52), nom_rival, func(): ouvrir_club(app, r.get("clubId")), "Transfert_%s_perdu_nom" % page, 30)
+	lien.add_theme_color_override("font_color", Charte.IVOIRE)
+	var etat := D.rect(fond, Rect2(x_nom, 24 + cote - 64, 220, 64), Charte.PANNEAU_3.lerp(Charte.PERTE, .18), Charte.RAYON_PILULE)
+	etat.name = "Transfert_%s_perdu_etat" % page
+	D.text(etat, 26, 47, "×", 34, Charte.PERTE, 800, 0)
+	D.text(etat, 62, 46, "PERDU", 32, Charte.PERTE, 800, 150).name = etat.name + "Texte"
+	return fond
 
 ## Période des mutations : « Ouvertes jusqu'au 30 juin » ou « Fermées », puis l'arrivée du joueur. Renvoie la largeur posée.
 static func pastilles_periode(parent: Node, x: float, y: float, periode: Dictionary, id: String = "Transfert_commun_periode") -> float:
@@ -641,10 +755,11 @@ static func fil(app: Control, cadre: Control, zone: Rect2, a: Dictionary, nom_cl
 		var point := D.rect(fond, Rect2(30, y + 12, 14, 14), couleur, Charte.RAYON_PILULE)
 		point.name = "Transfert_commun_fil_point_%d" % i
 		if i < echanges.size() - 1: D.line(fond, Vector2(36, y + 28), Vector2(37.5, y + hauteur_ligne + 8), Charte.FILET, 1.5)
-		var qui := "Nous" if de == "nous" else (nom_club if not nom_club.is_empty() else "—") if de == "club" else nom_agent
+		var annonce_rival := kind == "rival" and de != "nous"
+		var qui := "Nous" if de == "nous" else str(rival_de(a).get("nom", "—")) if annonce_rival else (nom_club if not nom_club.is_empty() else "—") if de == "club" else nom_agent
 		var ligne := D.text(fond, 64, y + 20, "%s · %s" % [date_courte(e.get("jour")), qui], 17, Charte.IVOIRE_2, 600, zone.size.x - 200, HORIZONTAL_ALIGNMENT_LEFT, true)
 		ligne.name = "Transfert_commun_fil_qui_%d" % i
-		var somme := chiffre(fond, 64, y + 62, montant(e), couleur, 32, 300)
+		var somme := chiffre(fond, 64, y + 62, "—" if annonce_rival else montant(e), couleur, 32, 300)
 		somme.name = "Transfert_commun_fil_montant_%d" % i
 		var delta := str(e.get("delta", ""))
 		if delta == "up" or delta == "down":
@@ -681,7 +796,22 @@ static func fil(app: Control, cadre: Control, zone: Rect2, a: Dictionary, nom_cl
 			mot = "Signé"
 			teinte = Pieces.VERT
 			forme = "check"
-		else:
+		if kind == "rival":
+			# Annonce d'un rival (club ou agent) ; notre surenchère : rival écarté (▲/▼ du staff) ou perdu.
+			mot = "Rival" if de != "nous" else "Rival écarté" if verdict == "ok" else "Perdu"
+			teinte = Pieces.ORANGE if de != "nous" else Pieces.VERT if verdict == "ok" else Charte.PERTE
+			forme = "warning" if de != "nous" else "check" if verdict == "ok" else "glyphe:×"
+			point.self_modulate = teinte
+			somme.add_theme_color_override("font_color", Charte.IVOIRE)
+			var r := rival_de(a)
+			if not r.is_empty() and (str(r.get("etape", "")) == "contrat") == (str(e.get("unite", "")) == "eur_sem"):
+				var blason: Control = G.crest(club_vue(app, r.get("clubId"), str(r.get("nom", ""))), C.px(34), 7.5)
+				blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				blason.name = "Transfert_commun_fil_rival_%d" % i
+				blason.tooltip_text = str(r.get("nom", ""))
+				fond.add_child(blason)
+				D.place(blason, Rect2(zone.size.x - Pieces.largeur_pastille(mot, "x") - 66, y + 30, 34, 34))
+		elif mot.is_empty():
 			mot = "Reçue" if de == "club" else "Envoyée"
 		var largeur := Pieces.largeur_pastille(mot, "x")
 		pastille(fond, zone.size.x - largeur - 20, y + 30, mot, teinte, forme, "Transfert_commun_fil_verdict_%d" % i)

@@ -12,8 +12,9 @@ const T = preload("res://ui/immersive08/transfert_kit.gd")
 const LIGNE := 96.0
 const HAUT_LISTE := 186.0
 const MAX_LIGNES := 8
-const COULEUR_STATUT := {"a_traiter": Pieces.BLEU, "en_attente": Charte.IVOIRE_2, "reserve": Pieces.ORANGE, "conclu": Pieces.VERT, "refuse": Pieces.ROUGE, "abandonne": Charte.IVOIRE_3}
-const FORME_STATUT := {"a_traiter": "clock", "en_attente": "hourglass", "reserve": "glyphe:~", "conclu": "check", "refuse": "glyphe:×", "abandonne": "glyphe:×"}
+const COULEUR_STATUT := {"a_traiter": Pieces.BLEU, "en_attente": Charte.IVOIRE_2, "reserve": Pieces.ORANGE, "conclu": Pieces.VERT, "perdu": Charte.PERTE, "refuse": Pieces.ROUGE, "abandonne": Charte.IVOIRE_3}
+## Perdu (un rival a pris le joueur) : drapeau plein, forme propre (ni la croix du refus ni celle de l'abandon).
+const FORME_STATUT := {"a_traiter": "clock", "en_attente": "hourglass", "reserve": "glyphe:~", "conclu": "check", "perdu": "flag-solid", "refuse": "glyphe:×", "abandonne": "glyphe:×"}
 
 ## Texte court de l'affaire : qui a la main et avec quel club (aucune explication).
 static func resume(a: Dictionary) -> String:
@@ -22,6 +23,8 @@ static func resume(a: Dictionary) -> String:
 	var statut := str(a.get("statut", ""))
 	var etape := int(a.get("etape", 1))
 	if statut == "abandonne": return "Abandonnée"
+	if statut == "perdu": return "Rejoint " + str(T.rival_de(a).get("nom", "—"))
+	if T.rival_en_lice(a): return "Rival · " + str(T.rival_de(a).get("nom", "—"))
 	if T.vente(a):
 		if statut == "conclu": return "Vendu à " + nom_club
 		return "Offre de " + nom_club if etape <= 1 else "Réponse de " + nom_club
@@ -123,6 +126,9 @@ static func _ligne(app: Control, cadre: Control, a: Dictionary, rang: int) -> vo
 	var club: Dictionary = a.get("club", {}) if a.get("club") is Dictionary else {}
 	var x_resume := 1230.0
 	if T.libre(a): x_resume = 1176.0 + T.pastille(ligne, 1176, 29, "Libre", Pieces.TURQUOISE, "people", "Transfert_affaires_libre_%s" % id.validate_node_name()) + 14.0
+	elif str(a.get("statut", "")) == "perdu" and not T.rival_de(a).is_empty():
+		# Perdue : l'écusson du club qui a pris le joueur, avec « Rejoint … ».
+		T.ecusson(app, ligne, Rect2(1176, 28, 40, 40), T.rival_de(a).get("clubId"), str(T.rival_de(a).get("nom", "")))
 	else: T.ecusson(app, ligne, Rect2(1176, 28, 40, 40), a.get("clubId", club.get("id")), str(club.get("nom", "")))
 	T.texte(ligne, x_resume, 56, resume(a), Charte.IVOIRE, 20, 500, HORIZONTAL_ALIGNMENT_LEFT, 600).name = "Transfert_affaires_resume_%s" % id.validate_node_name()
 	# Échéance.

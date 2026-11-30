@@ -14,6 +14,7 @@
     "weights": {
       "tests/a2r-president.cjs": 49,
       "tests/academy-follow-up-career.cjs": 79,
+      "tests/affaires-concurrence.cjs": 45,
       "tests/affaires-transferts.cjs": 45,
       "tests/agents-joueurs.cjs": 25,
       "tests/ai-merit-promotions.cjs": 26,

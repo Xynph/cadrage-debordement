@@ -68,12 +68,8 @@ static func _lignes(app: Control, cadre: Control, corps: Rect2, d: Dictionary, c
 	T.texte(fond, 380, 8 + 76 + 44, "Staff", Charte.IVOIRE_2, 19)
 	T.pastille_valeur(fond, 450, 8 + 76 + 21, str(valeur.get("pastille", "")), "Transfert_offre_valeur")
 	# Autres clubs intéressés.
-	var rivaux: Array = d.get("rivaux", []) if d.get("rivaux") is Array else []
-	var gauche := 380.0
-	var y_rivaux := 8.0 + 2 * 76.0
-	if rivaux.is_empty(): T.pastille(fond, gauche, y_rivaux + 21, "Aucun", Charte.IVOIRE_3, "", "Transfert_offre_rivaux_aucun")
-	for rival: Variant in rivaux:
-		gauche += T.club(app, fond, gauche, y_rivaux + 18, rival.get("clubId"), str(rival.get("club", "")), 40, 21, "Transfert_offre_rival_%s" % str(rival.get("clubId", ""))) + 26
+	# Clubs gérés qui pourraient surgir dans l'affaire : « En embuscade » et leurs écussons (jamais de montant).
+	T.embuscade(app, fond, 380, 8.0 + 2 * 76.0 + 14, d, "offre")
 	# Mutations : période et arrivée.
 	var periode: Dictionary = d.get("periode", {}) if d.get("periode") is Dictionary else {}
 	T.pastilles_periode(fond, 380, 8 + 3 * 76 + 21, periode, "Transfert_offre_periode")
