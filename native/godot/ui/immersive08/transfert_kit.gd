@@ -509,7 +509,6 @@ static func bandeau_budget(app: Control, cadre: Control, zone: Rect2, rallonge: 
 ## Nom cliquable (fiche) et (i) (mini-fiche après 0,5 s) : même geste que partout, pour un joueur de chez nous ou d'ailleurs.
 static func nom(app: Control, parent: Control, zone: Rect2, valeur: String, player_id: String, id: String, taille: int = 18, couleur: Color = Charte.IVOIRE, police: Font = null) -> Button:
 	var bouton := Link.styled_button(parent, zone, valeur, taille, couleur, id)
-	C.cible(bouton)
 	bouton.add_theme_font_override("font", police if police != null else Charte.texte_moyen())
 	var plat := C.box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0)
 	plat.content_margin_left = 0

@@ -64,6 +64,8 @@ static func build(owner_app: Control, canvas: Control) -> void:
 
 func _build() -> void:
 	name = "CarnetMarket"
+	# Petite fenêtre : cibles de 24 px sur le Recrutement et ses sous-pages (transferts, marché entre clubs) seulement.
+	C.cibles_suivies(self)
 	state = app.management_ui.market
 	data = app.model.get("decisions", {}).get("recruitment", {})
 	var sous := Pages.actuelle(app)

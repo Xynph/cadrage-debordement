@@ -107,7 +107,6 @@ static func lien(parent: Control, zone: Rect2, valeur: String, action: Callable,
 		zone.size.x = largeur(valeur, taille) + 12
 		if droite: zone.position.x -= zone.size.x
 	var bouton := _bouton_lien(parent, zone, valeur, taille, id)
-	if not (parent is Container): C.cible(bouton)
 	bouton.pressed.connect(action)
 	# Pas d'info-bulle qui répète le libellé (une info-bulle est une fenêtre système).
 	bouton.tooltip_text = ""

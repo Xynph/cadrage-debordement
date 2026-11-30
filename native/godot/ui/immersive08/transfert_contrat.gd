@@ -366,7 +366,10 @@ static func _conditions(app: Control, fond: Control, zone: Rect2, d: Dictionary,
 	var p := T.personne(app, player_id)
 	var x0 := 172.0
 	var largeur := (zone.size.x - x0 - 26.0 - 12.0 * float(COLONNES - 1)) / float(COLONNES)
-	var y := 434.0
+	# Petite fenêtre : rangées Rôle / Prime / Clause espacées pour que les cibles de 24 px ne se touchent pas (44 à 1920/2560) ;
+	# le bloc remonte d'une partie de l'écart pour que la clause reste au-dessus de la masse salariale.
+	var pas := maxf(44.0, C.reach(34.0) + 2.0)
+	var y := 434.0 - (pas - 44.0) * 1.5
 	var redessiner := func(): app._render()
 	# Rôle promis : rôles que le club peut tenir (les autres barrés, raison en bulle) ; le rôle attendu porte un drapeau.
 	var roles: Dictionary = {}
@@ -399,7 +402,7 @@ static func _conditions(app: Control, fond: Control, zone: Rect2, d: Dictionary,
 			pilule.set_meta("choisi", choisi)
 			pilule.modulate = Color.WHITE if choisi or (manque and not refuse) else Color(1, 1, 1, .5)
 	# Prime à la signature : la prime de base puis les crans en plus (montant de notre engagement, exact).
-	y += 44.0
+	y += pas
 	T.legende(fond, 26, y + 24, "Prime", 140)
 	var offre: Dictionary = p.get("offre", {}) if p.get("offre") is Dictionary else {}
 	var crans: Array = [0]
@@ -431,7 +434,7 @@ static func _conditions(app: Control, fond: Control, zone: Rect2, d: Dictionary,
 			pilule.set_meta("montant", montant)
 			pilule.modulate = Color.WHITE if int(c.cran) == i else Color(1, 1, 1, .5)
 	# Clause libératoire : sans, haute, moyenne, basse (montant en bulle).
-	y += 44.0
+	y += pas
 	T.legende(fond, 26, y + 24, "Clause", 140)
 	var niveaux: Array = []
 	for cl: Variant in offre.get("clauses", []) if offre.get("clauses") is Array else []:

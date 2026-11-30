@@ -203,6 +203,21 @@ func offre_depuis_le_dossier() -> void:
 	# Marché entre clubs : « Faire une offre » principal sur chaque carte, l'ancien accord en lien discret mais présent.
 	Pages.ouvrir(app, "interclub")
 	await settle(10)
+	# Colonne Niv. (accord de Léo via le directeur, 30/11) : la lettre du staff est lue sans la fiche du club vendeur, et le tri
+	# par niveau change l'ordre des lignes.
+	var ordre := func() -> Array:
+		var ids: Array = []
+		for ligne: Node in app.root_content.find_children("InterclubLigne_*", "Button", true, false): ids.append(str(ligne.get_meta("player_id", "")))
+		return ids
+	var lettres := 0
+	for etiquette: Node in app.root_content.find_children("InterclubNiveau_*", "Label", true, false):
+		if str((etiquette as Label).text) not in ["—", ""]: lettres += 1
+	check(lettres >= 1, "Marché entre clubs : au moins une ligne porte la lettre de niveau du staff (%d)" % lettres)
+	var avant: Array = ordre.call()
+	check(await press("InterclubTri_niveau"), "Marché entre clubs : en-tête Niv. cliquable")
+	await settle(10)
+	var apres: Array = ordre.call()
+	check(not apres.is_empty() and apres != avant, "Marché entre clubs : le tri par niveau change l'ordre des lignes")
 	# La carte du candidat (recherche par son nom) : joueur achetable, donc boutons actifs.
 	var recherche := node("InterclubSearch") as LineEdit
 	if recherche != null:

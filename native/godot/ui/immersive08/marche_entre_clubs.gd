@@ -118,6 +118,24 @@ static func _milliers(valeur: int) -> String:
 	return ("-" if valeur < 0 else "") + chiffres + sortie
 
 ## Nom de club tenant dans `largeur` (unités) à la taille `taille` : mots entiers retirés depuis la fin, jamais un mot coupé.
+## Petite fenêtre : la colonne Club s'élargit jusqu'au nom complet le plus long (unités), prises sur les marges des
+## colonnes Poste, Âge, Niv. et Indemnité (décalées d'autant) ; 0 à 1920/2560 quand tout tient dans les 300 unités.
+const CLUB_L := 300.0
+const CLUB_PLUS_MAX := 80.0
+static func decalage_club(app: Control) -> float:
+	var vus := {}
+	var plus := 0.0
+	for p: Variant in candidats(app):
+		if not p is Dictionary: continue
+		var nom := str(p.get("club", ""))
+		if vus.has(nom): continue
+		vus[nom] = true
+		plus = maxf(plus, Kit.largeur(nom, 19) + 14.0 - CLUB_L)
+	return clampf(ceilf(plus), 0.0, CLUB_PLUS_MAX)
+
+static func _x_colonne(cle: String, x: float, d: float) -> float:
+	return x + d if cle in ["poste", "age", "niveau", "fee"] else x
+
 static func nom_club_court(nom: String, largeur: float, taille: int) -> String:
 	var mots := nom.split(" ", false)
 	while mots.size() > 1 and Kit.largeur(" ".join(mots), taille) > largeur: mots.remove_at(mots.size() - 1)
@@ -188,9 +206,10 @@ static func _entete(app: Control, racine: Control) -> void:
 	var e := etat(app)
 	var bande := D.rect(racine, Rect2(24, 206, LARGEUR - 48, 42), Charte.BANDEAU_ENTETE, Charte.RAYON_PETIT)
 	bande.name = "InterclubEntete"
+	var d := decalage_club(app)
 	for col: Array in COLONNES:
 		var cle := str(col[0])
-		var x := float(col[2])
+		var x := _x_colonne(cle, float(col[2]), d)
 		if cle.is_empty():
 			T.legende(bande, x, 28, str(col[1]))
 			continue
@@ -206,10 +225,27 @@ static func _entete(app: Control, racine: Control) -> void:
 
 # --- Lignes ---------------------------------------------------------------------------------------------------------------
 
-static func _niveau(app: Control, p: Dictionary) -> String:
+## Lettre du staff : le candidat porte son Niveau calculé (interclub-market.cjs, option « Précises ») ou sa fourchette
+## d'observation ; la fiche du club vendeur, si elle est chargée, l'affine. Plus besoin de la fiche pour voir la lettre.
+static func _personne_niveau(app: Control, p: Dictionary) -> Dictionary:
 	var enrichi: Dictionary = load("res://ui/prospect_profile.gd").projected_person(app, "interclub", str(p.get("id", "")))
-	if enrichi.is_empty() or (enrichi.get("niveauCalcule") == null and enrichi.get("rating") == null): return "—"
-	return Staff.texte_note(Staff.lettre_niveau(app.model, enrichi, false))
+	if not enrichi.is_empty() and (enrichi.get("niveauCalcule") is Dictionary or enrichi.get("rating") != null or enrichi.get("ratingRange") is Dictionary): return enrichi
+	return p
+
+static func _connu(q: Dictionary) -> bool:
+	return q.get("niveauCalcule") is Dictionary or q.get("rating") != null or q.get("ratingRange") is Dictionary
+
+static func _niveau(app: Control, p: Dictionary) -> String:
+	var q := _personne_niveau(app, p)
+	if not _connu(q): return "—"
+	return Staff.texte_note(Staff.lettre_niveau(app.model, q, false))
+
+## Valeur de tri de la colonne Niv. : l'estimation du staff (jamais la valeur cachée) ; inconnu en dernier.
+## (Données du candidat seules : des milliers de lignes, pas de recherche de fiche par ligne.)
+static func _niveau_tri(app: Control, p: Dictionary) -> float:
+	if not _connu(p): return -1.0
+	var n: Variant = load("res://ui/notation_staff.gd").estimation(app.model, p, false).get("niveau")
+	return float(n) if n != null else -1.0
 
 static func _valeur_tri(p: Dictionary, cle: String) -> Variant:
 	match cle:
@@ -227,7 +263,15 @@ static func liste(app: Control) -> Array:
 	var visibles := candidats(app).filter(func(p: Variant): return p is Dictionary and _garde(p, e))
 	var cle := str(e.tri)
 	var desc := bool(e.desc)
-	if cle != "niveau":
+	if cle == "niveau":
+		var niveaux := {}
+		for p: Variant in visibles: niveaux[str(p.get("id", ""))] = _niveau_tri(app, p)
+		visibles.sort_custom(func(a: Dictionary, b: Dictionary):
+			var na := float(niveaux.get(str(a.get("id", "")), -1.0))
+			var nb := float(niveaux.get(str(b.get("id", "")), -1.0))
+			if na == nb: return str(a.get("name", "")) < str(b.get("name", ""))
+			return na > nb if desc else na < nb)
+	else:
 		visibles.sort_custom(func(a: Dictionary, b: Dictionary):
 			var va: Variant = _valeur_tri(a, cle)
 			var vb: Variant = _valeur_tri(b, cle)
@@ -245,21 +289,12 @@ static func _lignes(app: Control, racine: Control) -> void:
 	var e := etat(app)
 	var visibles := liste(app)
 	var montrees := mini(visibles.size(), int(e.limite))
-	# Tri par niveau : sur les lignes montrées seulement (lettre lue dans la fiche du club vendeur, quand elle est chargée ;
-	# « A » avant « B » ; « — » inconnu en dernier).
+	# Tri par niveau : fait sur toute la liste (liste(), estimation du staff ; inconnu en dernier).
 	var lot := visibles.slice(0, montrees)
-	if str(e.tri) == "niveau":
-		var lettres := {}
-		for p: Dictionary in lot: lettres[str(p.id)] = _niveau(app, p)
-		var rang := func(l: String) -> String: return "~" if l == "—" else l
-		lot.sort_custom(func(a: Dictionary, b: Dictionary):
-			var la: String = rang.call(str(lettres[str(a.id)]))
-			var lb: String = rang.call(str(lettres[str(b.id)]))
-			if la == lb: return str(a.get("name", "")) < str(b.get("name", ""))
-			return la < lb if bool(e.desc) else la > lb)
 	var largeur := LARGEUR - 48 - 24
 	var budget := Budget.data(app.model)
-	for i in lot.size(): _ligne(app, contenu, lot[i], i, largeur, budget)
+	var d := decalage_club(app)
+	for i in lot.size(): _ligne(app, contenu, lot[i], i, largeur, budget, d)
 	var hauteur := lot.size() * LIGNE
 	if visibles.size() > montrees:
 		var reste := visibles.size() - montrees
@@ -274,7 +309,7 @@ static func _lignes(app: Control, racine: Control) -> void:
 	contenu.custom_minimum_size = Vector2(C.px(largeur), C.px(hauteur))
 	racine.set_meta("page", {"total": candidats(app).size(), "visibles": visibles.size(), "lignes": lot.size()})
 
-static func _ligne(app: Control, contenu: Control, p: Dictionary, rang: int, largeur: float, budget: Dictionary) -> void:
+static func _ligne(app: Control, contenu: Control, p: Dictionary, rang: int, largeur: float, budget: Dictionary, d: float = 0.0) -> void:
 	var id := str(p.get("id", ""))
 	var cle := id.validate_node_name()
 	var ligne := Button.new()
@@ -295,26 +330,26 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, rang: int, lar
 	var club_id: Variant = p.get("clubId")
 	# Nom trop long pour la colonne (petite fenêtre) : mots entiers retirés depuis la fin, nom complet en infobulle.
 	var nom_club := str(p.get("club", ""))
-	var court := nom_club_court(nom_club, 300.0 - 14.0, 19)
-	var lien_club := Kit.lien(ligne, Rect2(546, 10, 300, 40), court, func(): T.ouvrir_club(app, club_id), "InterclubClub_" + cle, 19)
+	var court := nom_club_court(nom_club, CLUB_L + d - 14.0, 19)
+	var lien_club := Kit.lien(ligne, Rect2(546, 10, CLUB_L + d, 40), court, func(): T.ouvrir_club(app, club_id), "InterclubClub_" + cle, 19)
 	if court != nom_club: lien_club.tooltip_text = nom_club
 	lien_club.accessibility_name = nom_club
 	lien_club.clip_text = true
 	lien_club.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	lien_club.add_theme_color_override("font_color", Charte.IVOIRE)
-	T.texte(ligne, 860, 38, str(p.get("pos", "—")), Charte.IVOIRE_2, 19, 220)
-	T.texte(ligne, 1090, 38, G.n(p.get("age", "—")), Charte.IVOIRE, 19, 70)
+	T.texte(ligne, 860 + d, 38, str(p.get("pos", "—")), Charte.IVOIRE_2, 19, 220)
+	T.texte(ligne, 1090 + d, 38, G.n(p.get("age", "—")), Charte.IVOIRE, 19, 70)
 	var lettre := _niveau(app, p)
-	T.chiffre(ligne, 1160, 42, lettre, Charte.IVOIRE if lettre != "—" else Charte.IVOIRE_3, 26, 70).name = "InterclubNiveau_" + cle
+	T.chiffre(ligne, 1160 + d, 42, lettre, Charte.IVOIRE if lettre != "—" else Charte.IVOIRE_3, 26, 70).name = "InterclubNiveau_" + cle
 	# Indemnité : vert dans le budget, rouge (cadenas) au-delà ; la clause libératoire seule libère un joueur « non vendable ».
 	var montant := int(_valeur_tri(p, "fee"))
 	var hors := not budget.is_empty() and montant > int(budget.get("disponible", 0))
-	T.chiffre(ligne, 1240, 42, G.euros(montant), Pieces.ROUGE if hors else Pieces.VERT, 28, 180).name = "InterclubIndemnite_" + cle
+	T.chiffre(ligne, 1240 + d, 42, G.euros(montant), Pieces.ROUGE if hors else Pieces.VERT, 28, 180.0 - minf(d, 50.0)).name = "InterclubIndemnite_" + cle
 	if hors:
 		var cadenas := C.icon("lock", 22, Pieces.ROUGE)
 		cadenas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ligne.add_child(cadenas)
-		D.place(cadenas, Rect2(1212, 20, 22, 22))
+		D.place(cadenas, Rect2(1212 + d, 20, 22, 22))
 	T.texte(ligne, 1460, 38, G.salary(p.get("salary", 0)), Charte.IVOIRE_2, 18, 200)
 	T.texte(ligne, 1650, 38, G.contract_year(p.get("contractEnd", 0)), Charte.IVOIRE_3 if p.get("preContract") == null else Pieces.ORANGE, 18, 90)
 	_etat(app, ligne, p, cle)

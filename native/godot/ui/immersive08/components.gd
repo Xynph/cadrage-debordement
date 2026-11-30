@@ -79,16 +79,69 @@ static func dense() -> bool:
 
 ## Zone cliquable déjà placée (pixels) portée à la cible minimale (reach) autour de son centre, en petite fenêtre
 ## seulement (densité < 0,75) : le dessin voisin ne bouge pas, seule la zone de clic grandit. Sans effet à 1920/2560.
+## Opt-in (accord de Léo via le directeur, 30/11) : appelée seulement par les écrans du chantier transferts / recrutement
+## (cibles_suivies), jamais par les briques partagées. Le dessin et le texte restent à leur place : les styles du bouton
+## reçoivent des marges de contenu égales à l'agrandissement et une marge d'extension négative (fond, soulignement).
 static func cible(zone: Control) -> void:
 	if zone == null or not dense(): return
+	var dy := 0.0
+	var dx := 0.0
 	var h := float(px(reach(zone.size.y / density)))
 	if h > zone.size.y:
-		zone.position.y -= (h - zone.size.y) / 2.0
+		dy = (h - zone.size.y) / 2.0
+		zone.position.y -= dy
 		zone.size.y = h
 	var w := float(px(reach(zone.size.x / density)))
 	if w > zone.size.x:
-		zone.position.x -= (w - zone.size.x) / 2.0
+		dx = (w - zone.size.x) / 2.0
+		zone.position.x -= dx
 		zone.size.x = w
+	if (dx > 0.0 or dy > 0.0) and zone is Button: _garder_dessin(zone as Button, dx, dy)
+
+static func _garder_dessin(bouton: Button, dx: float, dy: float) -> void:
+	for etat: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled", "normal_mirrored", "hover_mirrored", "pressed_mirrored", "hover_pressed_mirrored", "disabled_mirrored"]:
+		if not bouton.has_theme_stylebox(etat): continue
+		var style := bouton.get_theme_stylebox(etat).duplicate() as StyleBox
+		style.content_margin_left = style.get_margin(SIDE_LEFT) + dx
+		style.content_margin_right = style.get_margin(SIDE_RIGHT) + dx
+		style.content_margin_top = style.get_margin(SIDE_TOP) + dy
+		style.content_margin_bottom = style.get_margin(SIDE_BOTTOM) + dy
+		if style is StyleBoxFlat or style is StyleBoxTexture:
+			style.set("expand_margin_left", float(style.get("expand_margin_left")) - dx)
+			style.set("expand_margin_right", float(style.get("expand_margin_right")) - dx)
+			style.set("expand_margin_top", float(style.get("expand_margin_top")) - dy)
+			style.set("expand_margin_bottom", float(style.get("expand_margin_bottom")) - dy)
+		bouton.add_theme_stylebox_override(etat, style)
+
+## Écrans du chantier transferts / recrutement (petite fenêtre) : toute commande posée à la main (hors conteneur) sous
+## `racine`, maintenant ou ajoutée plus tard (rafraîchissement, tri), reçoit la cible minimale (cible) après son placement.
+static func cibles_suivies(racine: Control) -> void:
+	if racine == null or not dense() or racine.has_meta("cibles_suivies"): return
+	racine.set_meta("cibles_suivies", true)
+	if not racine.is_inside_tree():
+		racine.tree_entered.connect(func(): racine.remove_meta("cibles_suivies"); cibles_suivies(racine), CONNECT_ONE_SHOT)
+		return
+	var arbre := racine.get_tree()
+	_cibles_sous.call_deferred(racine.get_instance_id())
+	var accroche := func(ajout: Node):
+		if ajout is BaseButton and is_instance_valid(racine) and racine.is_ancestor_of(ajout): _cible_id.call_deferred(ajout.get_instance_id())
+	arbre.node_added.connect(accroche)
+	racine.tree_exiting.connect(func():
+		racine.remove_meta("cibles_suivies")
+		if arbre.node_added.is_connected(accroche): arbre.node_added.disconnect(accroche), CONNECT_ONE_SHOT)
+
+static func _cibles_sous(id: int) -> void:
+	var racine := instance_from_id(id) as Control
+	if racine == null: return
+	for n: Node in racine.find_children("*", "BaseButton", true, false): _cible_id(n.get_instance_id())
+
+static func _cible_id(id: int) -> void:
+	var bouton := instance_from_id(id) as BaseButton
+	if bouton == null or not bouton.is_inside_tree() or bouton.mouse_filter == Control.MOUSE_FILTER_IGNORE: return
+	if bouton.get_parent() is Container or bouton.has_meta("cible_posee"): return
+	if bouton.size.x <= 0.0 or bouton.size.y <= 0.0: return
+	bouton.set_meta("cible_posee", true)
+	cible(bouton)
 
 ## Toutes les commandes d'une vue métier (thème Legacy) gardent la cible minimale en petite fenêtre.
 static func reach_controls(root: Node) -> void:

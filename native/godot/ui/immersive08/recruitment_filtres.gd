@@ -141,6 +141,19 @@ func _choisir_groupe(id: String) -> void:
 	state.focus = "PostePastille_" + (id if not id.is_empty() else "tous")
 	app._render(false)
 
+## Petite fenêtre (1280) : le champ « Rechercher… » ne touche ni la rangée des postes (agrandie à 24 px) ni le bord de sa
+## pilule : il remonte au-dessus de « Tous postes » et son texte s'écarte de l'arrondi. Sans effet à 1920/2560.
+func _degager_recherche(tous: Control) -> void:
+	if not C.dense(): return
+	var rech := get_node_or_null("MarketSearch") as LineEdit
+	if rech == null or not rech.visible: return
+	var bas_voulu := tous.position.y - float(C.px(4))
+	if rech.position.y + rech.size.y > bas_voulu: rech.position.y = bas_voulu - rech.size.y
+	for etat: String in ["normal", "focus"]:
+		var style := rech.get_theme_stylebox(etat).duplicate() as StyleBox
+		style.content_margin_left = maxf(style.get_margin(SIDE_LEFT), rech.size.y / 2.0)
+		rech.add_theme_stylebox_override(etat, style)
+
 func _pastilles_postes() -> void:
 	# Le bandeau des filtres finit au-dessus du tableau ; Rapports : filtres seuls, sans pastilles de poste.
 	var bas := Y_FILTRES + 38.0 + 10.0
@@ -162,4 +175,5 @@ func _pastilles_postes() -> void:
 		var est := id == groupe and (not id.is_empty() or poste_libre)
 		var b := _pastille(self, x, Y_FILTRES + 49.0, "%s %d" % [str(d[1]), int(d[2])], "", "PostePastille_" + (id if not id.is_empty() else "tous"), Charte.IVOIRE, func(): _choisir_groupe(id), est)
 		b.accessibility_name = "%s, %d%s" % [str(d[1]), int(d[2]), " · actif" if est else ""]
+		if id.is_empty(): _degager_recherche(b)
 		x += b.size.x / C.density + 8.0
