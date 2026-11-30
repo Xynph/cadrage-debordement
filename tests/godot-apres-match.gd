@@ -118,6 +118,24 @@ func cadres_complets(ecran: Control) -> Array[String]:
 			trouves.append("%s.%s" % [ecran.get_path_to(n), cle])
 	return trouves
 
+## Fil du score qui défile : la zone doit finir exactement sur le bord bas d'une rangée (aucune rangée coupée en bas).
+## Renvoie les défauts ([] si pas de défilement ou zone calée à 1 px près).
+func rangees_coupees(ecran: Control) -> Array[String]:
+	var defauts: Array[String] = []
+	var defile := ecran.find_child("ApresMatchFilDefile", true, false) as ScrollContainer
+	if defile == null: return defauts
+	var flux := defile.get_child(0) as Control
+	var haut := defile.size.y
+	var cale := false
+	for e: Node in flux.get_children():
+		var c := e as Control
+		if c == null or not c.visible: continue
+		var bas := c.position.y + c.size.y
+		if absf(bas - haut) <= 1.0: cale = true
+		if c.position.y < haut - 1.0 and bas > haut + 1.0: defauts.append("rangée coupée (haut %.1f, bas %.1f, zone %.1f)" % [c.position.y, bas, haut])
+	if not cale: defauts.append("zone %.1f px : le bas ne tombe sur aucune rangée" % haut)
+	return defauts
+
 func run() -> void:
 	# Comme la coque du jeu (shell.gd) : pas d'étirement, un pixel de l'écran = un pixel réel.
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
@@ -346,6 +364,20 @@ func run() -> void:
 	var gabi_720c := ecran.find_child("ApresMatchGabi", true, false) as Control
 	check(valider_720c != null and valider_720c.get_global_rect().end.y <= 720.0 - 12.0, "1280×720 chargé : Valider le résultat garde une marge basse d'au moins 12 px (%s)" % (str(valider_720c.get_global_rect()) if valider_720c != null else "absent"))
 	check(gabi_720c != null and gabi_720c.get_global_rect().end.y <= 720.0 - 12.0, "1280×720 chargé : Gabi entière dans l'écran (%s)" % (str(gabi_720c.get_global_rect()) if gabi_720c != null else "absent"))
+	# Match chargé à toutes les tailles : Valider et Gabi dans l'écran, fil du score jamais coupé en bas de sa zone.
+	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(2560, 1440)]:
+		for marques_n in [14, 16]:
+			root.size = taille
+			ecran.update_frame(modele("victoire" if marques_n == 14 else "defaite", true, marques_n))
+			for i in 20: await process_frame
+			var marge := 16.0 if taille.y >= 1080 else 12.0
+			var etiquette := "%d×%d chargé (%d marques)" % [taille.x, taille.y, marques_n]
+			var v := ecran.find_child("ApresMatchValider", true, false) as Control
+			var g := ecran.find_child("ApresMatchGabi", true, false) as Control
+			check(v != null and v.get_global_rect().end.y <= taille.y - marge, "%s : Valider le résultat garde une marge basse d'au moins %d px (%s)" % [etiquette, int(marge), str(v.get_global_rect()) if v != null else "absent"])
+			check(g != null and g.get_global_rect().end.y <= taille.y - marge, "%s : Gabi entière dans l'écran" % etiquette)
+			var coupees := rangees_coupees(ecran)
+			check(coupees.is_empty(), "%s : aucune rangée du fil du score coupée en bas de sa zone : %s" % [etiquette, str(coupees)])
 	if failures.is_empty(): print("Après-match Godot · %d contrôles réussis" % checks)
 	else: printerr("Après-match Godot · %d échec(s) sur %d" % [failures.size(), checks])
 	quit(0 if failures.is_empty() else 1)

@@ -138,7 +138,8 @@ func _ajuster_gauche(dispo: float) -> void:
 	defile.name = "ApresMatchFilDefile"
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	defile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	defile.custom_minimum_size.y = maxf(float(_d(56)), haut - exces - 2.0)
+	var cible := maxf(float(_d(56)), haut - exces - 2.0)
+	defile.custom_minimum_size.y = cible
 	var parent := _fil_flux.get_parent()
 	var place := _fil_flux.get_index()
 	parent.remove_child(_fil_flux)
@@ -146,7 +147,29 @@ func _ajuster_gauche(dispo: float) -> void:
 	defile.add_child(_fil_flux)
 	parent.add_child(defile)
 	parent.move_child(defile, place)
+	# La zone se cale sur un nombre entier de rangées (jamais une rangée coupée à mi-hauteur en bas) : on mesure les rangées
+	# une fois la largeur définitive (la barre de défilement la réduit un peu).
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_caler_defile(defile, cible)
 	if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
+
+## Hauteur de la zone de défilement du fil : le bas de la dernière rangée entière qui tient dans `cible` (au moins la première).
+func _caler_defile(defile: ScrollContainer, cible: float) -> void:
+	if not is_instance_valid(defile) or not is_instance_valid(_fil_flux): return
+	var bas := {}
+	for enfant: Node in _fil_flux.get_children():
+		var c := enfant as Control
+		if c == null or not c.visible: continue
+		var cle := roundi(c.position.y)
+		bas[cle] = maxf(float(bas.get(cle, 0.0)), c.position.y + c.size.y)
+	var tops: Array = bas.keys()
+	tops.sort()
+	var choisi := -1.0
+	for t: Variant in tops:
+		if float(bas[t]) <= cible + 0.5: choisi = float(bas[t])
+	if choisi < 0.0 and not tops.is_empty(): choisi = float(bas[tops[0]])
+	if choisi > 0.0: defile.custom_minimum_size.y = choisi
 
 func _remplacer(ancien: Control, nouveau: Control) -> void:
 	if not is_instance_valid(ancien) or nouveau == null: return
