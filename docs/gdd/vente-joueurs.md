@@ -5,7 +5,7 @@
 > **Mode** : carrière Monde (`world-champ`) uniquement
 > **Cap** : consolider — brancher le mécanisme de vente déjà présent dans le moteur, ne rien inventer de lourd
 > **Liés** : `docs/gdd/budget-transferts.md` (PR #1001, R4 « ventes : reconstitution partielle »), fiches UX 07, 08, 09, 05
-> **Code** : `native/engine/vente-joueurs.cjs` + `vente-joueurs.json` (réglages), commandes dans `gestion.cjs`, vue dans `model.cjs`, courriers dans `club-mail.json` ; Godot `ui/player_sales_view.gd` ; tests `tests/vente-joueurs.cjs`, `tests/godot-vente-joueurs.{cjs,gd}`
+> **Code** : `native/engine/vente-joueurs.cjs` + `vente-joueurs.json` (réglages), commandes dans `gestion.cjs`, vue dans `model.cjs`, courriers dans `club-mail.json` ; Godot `ui/player_sales_view.gd` (lectures partagées seulement : la fenêtre est supprimée, écrans `ui/immersive08/transfert_vente.gd` et `transfert_affaires.gd`) ; tests `tests/vente-joueurs.cjs`, `tests/godot-vente-joueurs.{cjs,gd}`
 
 ## 1. Vue d'ensemble
 

@@ -26,7 +26,7 @@ func _filters(positions: Array) -> void:
 	# Barre des rapports (onglet Rapports) : les filtres de la liste n'y servent pas, une pastille vers les missions.
 	if tab == 3:
 		recherche.visible = false
-		_pastille(self, Bandeau.MARGE, Y_FILTRES + 2, "Missions", "calendar", "OpenRecruitmentMissions", Charte.IVOIRE_2, func(): _staff(1))
+		_pastille(self, Bandeau.MARGE, Y_FILTRES + 2, "Missions", "calendar", "OpenRecruitmentMissions", Charte.IVOIRE_2, func(): _recherche())
 	else:
 		# Filtres en pastilles (charte du 21/11, plus de listes déroulantes) : valeurs lisibles d'un coup d'œil, un clic
 		# applique, un clic sur la pastille active la retire ; pastille active = aplat crème avec coche.

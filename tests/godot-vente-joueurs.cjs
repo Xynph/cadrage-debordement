@@ -69,7 +69,7 @@ test('Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courri
     assert.deepEqual(rapport.failures, []);
     assert.ok(rapport.controles >= 30, 'contrôles : ' + rapport.controles);
     assert.equal(r.status, 0, journal.slice(-3000));
-    if (graphique) for (const f of ['vente-recrutement.png', 'vente-offres.png', 'vente-confirmation.png', 'vente-fiche.png', 'vente-fiche-accord.png', 'vente-effectif.png', 'vente-courrier.png']) assert.ok(fs.existsSync(path.join(sortie, f)), 'capture ' + f);
+    if (graphique) for (const f of ['vente-recrutement.png', 'vente-offres.png', 'vente-fiche.png', 'vente-fiche-accord.png', 'vente-effectif.png', 'vente-courrier.png']) assert.ok(fs.existsSync(path.join(sortie, f)), 'capture ' + f);
     console.log('Captures : ' + sortie);
   } finally { fs.rmSync(profil, { recursive: true, force: true }); }
 });

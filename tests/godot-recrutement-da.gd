@@ -269,7 +269,7 @@ func colors() -> void:
 
 ## Les accès longs sont des sous-pages : retour, Échap, jamais de fenêtre.
 func subpages() -> void:
-	for acces in [["OpenRegenScouting", "releve"], ["OpenInterclubMarket", "interclub"], ["OpenPlayerSales", "affaires"], ["OpenScoutMission", "missions"]]:
+	for acces in [["OpenRegenScouting", "releve"], ["OpenInterclubMarket", "interclub"], ["OpenPlayerSales", "affaires"]]:
 		var ouvert := await press(str(acces[0]))
 		check(ouvert, "Accès « %s » cliquable" % acces[0])
 		if not ouvert: continue
@@ -282,6 +282,14 @@ func subpages() -> void:
 		check(node("RecrutementSubpageTitle") != null and contenu != null and contenu.get_child_count() > 0, "« %s » : contenu dans la page" % acces[1])
 		# Le lien de retour est aussi la cible d'Échap (raccourcis_clavier.gd).
 		await back_to_list()
+	# Accord de Léo via le directeur, 30/11 : l'accès « Mission » (OpenScoutMission) ne mène plus à la sous-page « missions »
+	# (supprimée) mais à la Recherche ciblée : petite fenêtre visuelle, ni sous-page ni fenêtre d'ancien style.
+	var mission := await press("OpenScoutMission")
+	check(mission, "Accès « OpenScoutMission » cliquable")
+	check(page_kind().is_empty() and app.find_child("RechercheCibleeFenetre", true, false) != null, "« OpenScoutMission » ouvre la Recherche ciblée (%s)" % page_kind())
+	check(windows().is_empty(), "« OpenScoutMission » : aucune fenêtre ouverte")
+	load("res://ui/immersive08/fenetre_visuelle.gd").fermer(app, "RechercheCibleeFenetre")
+	await settle(6)
 
 ## Recherche ciblée (idée FM27 n° 26, option B) : une page en petite fenêtre ; liste = joueurs déjà observés seulement ;
 ## chaque clic s'applique ; « Envoyer le recruteur · 5 000 € » débite et lance la recherche (pastille « en cours »).

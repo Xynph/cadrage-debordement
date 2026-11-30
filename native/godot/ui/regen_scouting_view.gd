@@ -3,7 +3,6 @@ extends AcceptDialog
 const Copy = preload("res://ui/management_copy.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const U = preload("res://ui/management_state.gd")
-const Decisions = preload("res://ui/decision_views.gd")
 const Dialogs = preload("res://ui/immersive08/dialogs.gd")
 const Prospect = preload("res://ui/prospect_profile.gd")
 const PAGE_SIZE := 20
@@ -75,7 +74,7 @@ func _build() -> void:
 	for option in [["needs","Besoins du club"],["watched","Liste suivie (archives comprises)"]]:
 		var flag := CheckBox.new(); flag.name = "RegenScout"+str(option[0]).capitalize(); flag.text = option[1]; flag.button_pressed = bool(state[option[0]]); flags.add_child(flag)
 		flag.toggled.connect(func(value: bool): state[option[0]] = value; state.page = 0; _redraw())
-	var mission := G.button("BESOINS, MISSIONS ET RAPPORTS · mission à 5 000 €",_missions)
+	var mission := G.button("RECHERCHE CIBLÉE · 5 000 €",_missions)
 	mission.name = "RegenScoutMissions"; body.add_child(mission)
 	counter = G.wrap("",13); counter.name = "RegenScoutCount"; body.add_child(counter)
 	list = G.v(8); list.name = "RegenScoutRows"; body.add_child(list)
@@ -168,10 +167,9 @@ func _watch(person: Dictionary,watched: bool) -> void:
 	app._command("regen_shortlist",{"playerId":str(person.get("playerId",person.id)),"watched":watched,"context":_data().get("context",{}).duplicate(true)})
 	_redraw()
 
+## Accord de Léo via le directeur, 30/11 : plus de page « Besoins, missions et rapports » ; la Recherche ciblée du Recrutement la remplace.
 func _missions() -> void:
-	Decisions.recruitment(app)
-	var tabs := app.find_child("ScoutTabs",true,false) as TabContainer
-	if tabs != null: tabs.current_tab = 1
+	load("res://ui/immersive08/recherche_ciblee.gd").call_deferred("demander", app)
 
 static func _interval(low: Variant,high: Variant) -> String:
 	return "non observé" if low == null or high == null else "%s–%s" % [G.n(low),G.n(high)]

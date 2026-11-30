@@ -136,7 +136,7 @@ func _needs() -> void:
 		if needs.size() == 3: break
 	if needs.is_empty():
 		# Besoins non renseignés : pas de phrase, une pastille vers les besoins et missions du recruteur.
-		_pastille(self, 0, 160, "Besoins", "target", "RecruitmentNoNeeds", Charte.IVOIRE_2, func(): _staff(0)).tooltip_text = "Besoins de l’effectif à définir"
+		_pastille(self, 0, 160, "Besoins", "target", "RecruitmentNoNeeds", Charte.IVOIRE_2, func(): _recherche()).tooltip_text = "Besoins de l’effectif à définir"
 		return
 	var largeur := (WIDTH - 2 * 14.0) / 3.0
 	for i in mini(3, needs.size()):
@@ -266,7 +266,7 @@ func _tabs() -> void:
 	var offres := (SalesView.sales(app.model).get("offers", []) as Array).size()
 	var expirant: int = (data.get("expiring", []) as Array).size()
 	# [id, mot, action, à traiter, icône, couleur, infobulle]
-	var liens: Array = [["OpenScoutMission", "Mission", func(): _staff(1), false, "target", Charte.IVOIRE_2, "Lancer une mission"]]
+	var liens: Array = [["OpenScoutMission", "Mission", func(): _recherche(), false, "target", Charte.IVOIRE_2, "Lancer une mission"]]
 	liens.append(["OpenPlayerSales", SalesView.caption(app.model),func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "vente"), offres > 0, "mail", Charte.INTENSIF if offres > 0 else Charte.IVOIRE_2, SalesView.caption(app.model)])
 	var en_cours: int = (load("res://ui/immersive08/transfert_kit.gd").affaires(app) as Array).filter(func(a: Variant): return a is Dictionary and str(a.get("statut", "")) in ["a_traiter", "en_attente", "reserve"]).size()
 	liens.append(["OpenTransferAffairs", "Affaires" + (" %d" % en_cours if en_cours > 0 else ""), func(): load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "tous"), en_cours > 0, "clock", Charte.INTENSIF if en_cours > 0 else Charte.IVOIRE_2, "Affaires en cours"])

@@ -40,6 +40,15 @@ func capturer(nom: String) -> void:
 func noeud(parent: Node, nom: String) -> Node:
 	return parent.find_child(nom, true, false) if parent != null else null
 
+## Tous les textes (Label, Button) d'un sous-arbre, séparés par un espace.
+func textes_de(parent: Node) -> String:
+	if parent == null: return ""
+	var morceaux := PackedStringArray()
+	for n in [parent] + parent.find_children("*", "Label", true, false) + parent.find_children("*", "Button", true, false):
+		if n is Label: morceaux.append((n as Label).text)
+		elif n is Button: morceaux.append((n as Button).text)
+	return " ".join(morceaux)
+
 func texte(parent: Node, nom: String) -> String:
 	var n := noeud(parent, nom)
 	if n is Label: return (n as Label).text
@@ -50,12 +59,15 @@ func taille(control: Control) -> int:
 	return control.get_theme_font_size("font_size")
 
 ## Tous les textes visibles d'un sous-arbre font au moins TAILLE_MIN px.
-func textes_lisibles(parent: Node, contexte: String) -> void:
+## `ecussons` : écrans refaits (accord de Léo via le directeur, 30/11) dont les écussons de club portent des initiales à 8 px par
+## construction (transfert_kit.ecusson) : ces initiales (4 lettres majuscules au plus, à 8 px ou plus) ne comptent pas comme texte à lire.
+func textes_lisibles(parent: Node, contexte: String, ecussons := false) -> void:
 	var petits: Array[String] = []
 	for n in parent.find_children("*", "Label", true, false) + parent.find_children("*", "Button", true, false):
 		var c := n as Control
 		if c == null or not c.is_visible_in_tree() or (c is Label and (c as Label).text.is_empty()) or (c is Button and (c as Button).text.is_empty()): continue
-		if taille(c) < TAILLE_MIN: petits.append("%s (%d px)" % [c.name, taille(c)])
+		if ecussons and c is Label and (c as Label).text.length() <= 4 and (c as Label).text == (c as Label).text.to_upper() and taille(c) >= 8: continue
+		if taille(c) < TAILLE_MIN: petits.append("%s «%s» (%d px)" % [c.name, (c as Label).text if c is Label else (c as Button).text, taille(c)])
 	verifier(petits.is_empty(), contexte + " : textes sous %d px : %s" % [TAILLE_MIN, ", ".join(petits)])
 
 ## Rectangles sans chevauchement deux à deux, tous dans le cadre.
@@ -104,48 +116,50 @@ func executer() -> void:
 		verifier(page_ouverte in ["affaires", "offre_recue"] and noeud(app, "RecrutementSubpage_offres") == null, "« Offres reçues → » : flux des affaires (%s)" % page_ouverte)
 		load("res://ui/immersive08/recruitment_pages.gd").fermer(app)
 		await poser(6)
-	# 2 bis. Boîte des offres : période des mutations, offres, raisons écrites, vente en attente.
-	load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "offres")
-	await poser(12)
-	var boite := noeud(app, "PlayerSales") as AcceptDialog
-	verifier(boite != null and not boite.visible and noeud(app, "RecrutementSubpage_offres") != null, "« Offres reçues » : sous-page du Recrutement, aucune fenêtre")
-	if boite != null:
-		verifier(texte(app, "SalesWindow").contains("changement de saison") and texte(app, "SalesWindow").contains("1er juillet") and not texte(app, "SalesWindow").contains("1er mai"), "effet au changement de saison écrit : " + texte(app, "SalesWindow"))
-		var carte := noeud(app, "SaleOffer_" + str(offre.id).validate_node_name())
-		verifier(carte != null, "offre « %s » affichée" % str(offre.id))
-		if carte != null:
-			verifier(texte(carte, "SaleOfferFee").contains(G.euros(offre.fee)) and texte(carte, "SaleOfferFee").contains(str(offre.buyer)), "montant et acheteur : " + texte(carte, "SaleOfferFee"))
-			var oui := noeud(carte, "SaleAccept") as Button
-			verifier(oui != null and not oui.disabled, "« Conclure l’accord » disponible")
-			verifier(texte(carte, "SaleDeferredNote").contains("1er juillet"), "accord effectif au changement de saison : " + texte(carte, "SaleDeferredNote"))
-			for pct in [5, 10, 15]: verifier(noeud(carte, "SaleCounter%d" % pct) != null, "« Demander +%d %% »" % pct)
-			verifier(noeud(carte, "SaleDecline") != null, "« Refuser »")
-		var bloquee := noeud(app, "SaleOffer_" + str(fauche.id).validate_node_name())
-		if bloquee != null:
-			verifier(texte(bloquee, "SaleAcceptReason") == str(fauche.accept.reason), "raison écrite en clair : « %s »" % texte(bloquee, "SaleAcceptReason"))
-			verifier((noeud(bloquee, "SaleAccept") as Button).disabled, "« Accepter » grisé quand l’acheteur n’a plus les moyens")
-		else: verifier(false, "offre bloquée affichée")
-		verifier(texte(app, "SalePending_" + str(accord.id).validate_node_name()).begins_with("Vente en attente : départ pour"), "vente en attente : " + texte(app, "SalePending_" + str(accord.id).validate_node_name()))
-		textes_lisibles(noeud(app, "RecrutementAdopte"), "page des offres")
+	# 2 bis. Écran « Offre reçue » (V1) de chaque offre : montant, acheteur, échéance, période des mutations et date d'effet,
+	# ce que la vente rend au budget, effectif après, réponses (Accepter, Demander plus, Refuser), raison écrite d'un blocage.
+	# Accord de Léo via le directeur, 30/11 : la fenêtre « Offres reçues » (PlayerSales : cartes SaleOffer_*, SalesWindow, SaleAccept,
+	# SaleCounter*, SaleDecline, SaleAcceptReason, SalePending_*, confirmation SaleConfirmation) est supprimée ; mêmes contrôles
+	# rejoués sur l'écran refait (noms Transfert_vente_*). Retirés : la confirmation en deux temps (plus de bouton Confirmer : un clic
+	# répond, voir godot-transferts-ecrans.gd) dont les lignes caisse / effectif / budget sont lues AVANT le clic (Transfert_vente_caisse,
+	# _effectif_apres, _budget_apres), et la ligne « vente en attente » (SalePending_*), qui n'existe plus que sur la fiche du joueur
+	# (PlayerSaleStatus « Vente en attente : départ pour », contrôlé plus bas, § 4).
+	var Kit = load("res://ui/immersive08/transfert_kit.gd")
+	var Pages = load("res://ui/immersive08/recruitment_pages.gd")
+	var affaire_offre: Dictionary = Kit.affaire(app, "v:" + str(offre.id))
+	verifier(not affaire_offre.is_empty(), "offre « %s » dans les affaires" % str(offre.id))
+	if not affaire_offre.is_empty():
+		Kit.ouvrir_affaire(app, affaire_offre, {"kind": "affaires"})
+		await poser(14)
+		verifier(str(app.management_ui.get("recrutement_page", {}).get("kind", "")) == "offre_recue" and noeud(app, "RecrutementSubpage_offre_recue") != null, "« Offres reçues » : écran Offre reçue (sous-page du Recrutement)")
+		var boite := noeud(app, "PlayerSales") as AcceptDialog
+		verifier(boite == null or not boite.visible, "« Offres reçues » : aucune fenêtre")
+		var mutations := textes_de(noeud(app, "Transfert_vente_mutations")) + " " + textes_de(noeud(app, "Transfert_vente_depart"))
+		verifier(mutations.contains("1er juil") and not mutations.contains("1er mai"), "effet au changement de saison écrit : " + mutations)
+		var montant := noeud(app, "Transfert_vente_offre") as Label
+		verifier(montant != null and montant.text == Kit.argent(offre.fee), "montant : " + (montant.text if montant != null else "absent"))
+		verifier(textes_de(noeud(app, "Transfert_vente_acheteur")).contains(str(offre.buyer)), "acheteur : " + textes_de(noeud(app, "Transfert_vente_acheteur")))
+		var oui := noeud(app, "Transfert_vente_accepter") as Button
+		verifier(oui != null and not oui.disabled, "« Accepter » disponible")
+		verifier(noeud(app, "Transfert_vente_echeance") != null, "échéance de l'offre")
+		for pct in [5, 10, 15]: verifier(noeud(app, "Transfert_vente_plus_%d" % pct) != null, "« Demander +%d %% »" % pct)
+		verifier(noeud(app, "Transfert_vente_refuser") != null, "« Refuser »")
+		verifier(noeud(app, "Transfert_vente_caisse") != null and noeud(app, "Transfert_vente_effectif_apres") != null and noeud(app, "Transfert_vente_budget_apres") != null, "caisse, effectif après et budget lus avant de répondre")
+		verifier(noeud(app, "Transfert_vente_confirmer") == null, "aucun bouton Confirmer : un clic répond")
+		textes_lisibles(noeud(app, "RecrutementSubpage_offre_recue"), "écran Offre reçue", true)
 		await capturer("vente-offres.png")
-		# 3. Confirmation (W1) : libellé = action, focus sur Annuler ; caisse, effectif, budget.
-		if carte != null and noeud(carte, "SaleAccept") != null:
-			(noeud(carte, "SaleAccept") as Button).pressed.emit()
-			await poser(10)
-			var confirmation := noeud(app, "SaleConfirmation") as Control
-			verifier(confirmation != null and confirmation.is_visible_in_tree() and (app.find_children("*", "ConfirmationDialog", true, false).filter(func(d): return d.visible)).is_empty(), "confirmation EN PLACE (deux temps, aucune fenêtre)")
-			if confirmation != null:
-				verifier((noeud(app, "SaleConfirmationOk") as Button).text.begins_with("CONCLURE L’ACCORD AVEC"), "libellé = action : " + (noeud(app, "SaleConfirmationOk") as Button).text)
-				verifier((noeud(app, "SaleConfirmationAnnuler") as Button).text == "Annuler", "bouton Annuler")
-				verifier(root.gui_get_focus_owner() == noeud(app, "SaleConfirmationAnnuler"), "focus sur Annuler")
-				verifier(texte(confirmation, "SaleConfirmCash").contains("+" + G.euros(offre.fee) + " tout de suite") and texte(confirmation, "SaleConfirmCash").contains("le joueur part le 1er juillet"), "caisse : " + texte(confirmation, "SaleConfirmCash"))
-				verifier(texte(confirmation, "SaleConfirmSquad").contains("Effectif après la vente : %d" % int(offre.squadAfter)), "effectif après vente : " + texte(confirmation, "SaleConfirmSquad"))
-				verifier(texte(confirmation, "SaleConfirmBudget").begins_with("Budget de transferts"), "part rendue au budget : " + texte(confirmation, "SaleConfirmBudget"))
-				textes_lisibles(confirmation, "confirmation")
-				await capturer("vente-confirmation.png")
-				(noeud(app, "SaleConfirmationAnnuler") as Button).pressed.emit()
-				await poser(6)
-		(noeud(app, "RecrutementRetour") as Button).pressed.emit()
+		Pages.fermer(app)
+		await poser(6)
+	var affaire_fauche: Dictionary = Kit.affaire(app, "v:" + str(fauche.id))
+	verifier(not affaire_fauche.is_empty(), "offre bloquée « %s » dans les affaires" % str(fauche.id))
+	if not affaire_fauche.is_empty():
+		Kit.ouvrir_affaire(app, affaire_fauche, {"kind": "affaires"})
+		await poser(14)
+		var bloque := noeud(app, "Transfert_vente_accepter") as Button
+		verifier(bloque != null and bloque.disabled, "« Accepter » grisé quand l’acheteur n’a plus les moyens")
+		var pastille_bloque := noeud(app, "Transfert_vente_bloque") as Control
+		verifier(pastille_bloque != null and pastille_bloque.tooltip_text == str(fauche.accept.reason), "raison écrite en clair : « %s »" % (pastille_bloque.tooltip_text if pastille_bloque != null else "absente"))
+		Pages.fermer(app)
 		await poser(6)
 
 	# 4. Fiche joueur, onglet Contrat : carte « Marché des transferts ».

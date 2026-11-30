@@ -96,9 +96,6 @@ func _approcher(player: Dictionary) -> void:
 func _recherche(role: String = "") -> void:
 	load("res://ui/immersive08/recherche_ciblee.gd").ouvrir(app, self, role)
 
-func _staff(index: int, role: String = "") -> void:
-	Pages.ouvrir(app, "missions", {"tab": index, "role": role})
-
 func _fins_de_contrat() -> void:
 	var lecture: Dictionary = app.management_ui.roster
 	lecture.immersive_tab = 2

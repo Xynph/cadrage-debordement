@@ -57,11 +57,14 @@ func texte_affiche(c: Control) -> String:
 	return ""
 
 ## Tous les textes visibles d'un sous-arbre font au moins TAILLE_MIN px.
-func textes_lisibles(parent: Node, contexte: String, minimum := TAILLE_MIN) -> void:
+## `ecussons` : écrans refaits (accord de Léo via le directeur, 30/11) dont les écussons de club portent des initiales à 8 px par
+## construction (transfert_kit.ecusson) : ces initiales (4 lettres majuscules au plus, à 8 px ou plus) ne comptent pas comme texte à lire.
+func textes_lisibles(parent: Node, contexte: String, minimum := TAILLE_MIN, ecussons := false) -> void:
 	var petits: Array[String] = []
 	for n in parent.find_children("*", "Label", true, false) + parent.find_children("*", "Button", true, false) + parent.find_children("*", "RichTextLabel", true, false):
 		var c := n as Control
 		if c == null or not c.is_visible_in_tree() or (c is Label and (c as Label).text.is_empty()) or (c is Button and (c as Button).text.is_empty()) or (c is RichTextLabel and (c as RichTextLabel).get_parsed_text().strip_edges().is_empty()): continue
+		if ecussons and c is Label and (c as Label).text.length() <= 4 and (c as Label).text == (c as Label).text.to_upper() and taille(c) >= 8: continue
 		if taille(c) < minimum: petits.append("%s (%d px)" % [c.name, taille(c)])
 	verifier(petits.is_empty(), contexte + " : textes sous %d px : %s" % [minimum, ", ".join(petits)])
 
@@ -227,20 +230,33 @@ func executer() -> void:
 	verifier(int(app.management_ui.immersive_player_tab) == 3, "onglet Contrat ouvert")
 
 	# 6. Écran des ventes : une vente acceptée prend effet au changement de saison (1er juillet), jamais tout de suite.
-	var ventes: AcceptDialog = load("res://ui/player_sales_view.gd").open(app)
+	# Accord de Léo via le directeur, 30/11 : la fenêtre « Offres reçues » (SalesWindow, SaleOffer_*) est supprimée ; mêmes contrôles
+	# (≥ 3 offres affichées, effet au 1er juillet, ni « tout de suite » ni « 1er mai », textes lisibles) sur le flux des affaires :
+	# liste des ventes (une ligne par offre) puis écran Offre reçue (pastille « Accord effectif au … »). La phrase de période
+	# « Ventes possibles… » n'existe plus : la pastille de départ de l'écran Offre reçue la remplace.
+	var Kit = load("res://ui/immersive08/transfert_kit.gd")
+	var Pages = load("res://ui/immersive08/recruitment_pages.gd")
+	Kit.ouvrir_liste(app, "vente")
 	await poser(14)
-	verifier(ventes != null and ventes.visible, "écran des ventes ouvert")
-	if ventes != null:
-		var periode := texte(ventes, "SalesWindow")
-		verifier(periode.contains("1er juillet") and periode.contains("changement de saison"), "ventes : effet au 1er juillet : " + periode)
-		verifier(not periode.contains("tout de suite") and not periode.contains("1er mai"), "ventes : ni « tout de suite » ni « 1er mai » : " + periode)
-		verifier(ventes.find_children("SaleOffer_*", "", true, false).size() >= 3, "offres reçues affichées")
-		var ligne_periode := noeud(ventes, "SalesWindow") as Label
-		if ligne_periode != null: verifier(ligne_periode.get_visible_line_count() >= ligne_periode.get_line_count(), "période des ventes entière")
-		textes_lisibles(ventes, "écran des ventes")
-		await capturer("calendrier-ventes.png")
-		ventes.hide(); ventes.queue_free()
-		await poser(6)
+	var lignes: Array = app.root_content.find_children("Transfert_affaires_ligne_*", "Button", true, false)
+	verifier(str(app.management_ui.get("recrutement_page", {}).get("kind", "")) == "affaires", "écran des ventes ouvert (liste des affaires)")
+	verifier(lignes.size() >= 3, "offres reçues affichées (%d)" % lignes.size())
+	textes_lisibles(app.root_content, "écran des ventes", TAILLE_MIN, true)
+	await capturer("calendrier-ventes.png")
+	var premiere: Dictionary = Kit.affaire(app, "v:offre-mai-0")
+	verifier(not premiere.is_empty(), "offre « offre-mai-0 » dans les affaires")
+	if not premiere.is_empty():
+		Kit.ouvrir_affaire(app, premiere, {"kind": "affaires"})
+		await poser(14)
+		var depart := noeud(app, "Transfert_vente_depart")
+		var periode := ""
+		for n: Node in [depart] + (depart.find_children("*", "Label", true, false) if depart != null else []):
+			if n is Label: periode += (n as Label).text + " "
+		verifier(periode.contains("1er juil"), "ventes : effet au 1er juillet : " + periode)
+		verifier(not periode.to_lower().contains("immédiat") and not periode.contains("1er mai"), "ventes : ni départ immédiat ni « 1er mai » : " + periode)
+		textes_lisibles(app.root_content, "écran Offre reçue", TAILLE_MIN, true)
+	Pages.fermer(app)
+	await poser(6)
 
 	# 7. Réception : « Point mercato » (offres reçues regroupées, lien « Ouvrir · Offres reçues ») et « Échos du mercato »
 	# (liste à puces puis « et N autres »).

@@ -81,10 +81,13 @@ func run() -> void:
 		if needs == null: needs = button("OpenEmptyRecruitmentNeeds")
 		check(needs != null, "Besoins du club accessibles")
 		if needs != null: needs.pressed.emit(); await settle()
-		var scout_tabs := app.find_child("ScoutTabs", true, false) as TabContainer
-		if scout_tabs != null: scout_tabs.current_tab = 0; await settle()
-		var population := app.find_child("PopulationOverview", true, false) as Control
-		check(population != null and population.is_visible_in_tree(), "Vivier persistant présenté au recrutement")
+		# Accord de Léo via le directeur, 30/11 : la page « Besoins, missions et rapports » (ScoutTabs, PopulationOverview) est
+		# supprimée ; « Besoins du club » mène à la Recherche ciblée (RechercheCibleeFenetre, bouton RechercheLancer). La carte
+		# « Le vivier de joueurs » (PopulationOverview) n'a plus d'écran : ce contrôle est retiré (voir rapport) ; le renouvellement
+		# est vérifié plus bas par la commande population_enable.
+		var recherche := app.find_child("RechercheCibleeFenetre", true, false) as Control
+		check(recherche != null and recherche.is_visible_in_tree() and app.find_child("RechercheLancer", true, false) != null, "Recherche ciblée ouverte depuis les besoins du club")
+		load("res://ui/immersive08/fenetre_visuelle.gd").fermer(app, "RechercheCibleeFenetre")
 		app._clear_dialogs(); await settle()
 	await command("export")
 	check(app.model.meta.exportText == before and FileAccess.get_file_as_bytes(profile) == bytes, "Navigation et portraits sans mutation état/RNG/disque")
@@ -153,12 +156,13 @@ func run() -> void:
 	var open_needs := button("OpenRecruitmentNeeds")
 	if open_needs == null: open_needs = button("OpenScoutMission")
 	check(open_needs != null, "Accès au renouvellement de l’ancienne population")
-	if open_needs != null: open_needs.pressed.emit(); await settle()
-	var old_scout_tabs := app.find_child("ScoutTabs", true, false) as TabContainer
-	if old_scout_tabs != null: old_scout_tabs.current_tab = 0; await settle()
-	var enable_population := button("EnablePopulation")
-	check(enable_population != null, "Bouton d’activation du renouvellement disponible")
-	if enable_population != null: enable_population.pressed.emit(); await settle(); await confirmation(true)
+	# Accord de Léo via le directeur, 30/11 : le bouton « Activer le renouvellement » (EnablePopulation) vivait dans la page
+	# supprimée « Besoins, missions et rapports » ; il n'a plus d'écran. Même effet vérifié par la commande qu'il envoyait
+	# (population_enable, mêmes arguments) ; le contrôle « bouton disponible » est retiré (voir rapport).
+	check(open_needs != null, "Accès à la recherche depuis le Recrutement")
+	var population_ancienne: Dictionary = app.model.meta.population
+	check(bool(population_ancienne.get("canEnable", false)), "Renouvellement activable sur l’ancienne population")
+	await command("population_enable", {"confirmed":true, "context":{"season":int(app.model.meta.season), "week":int(app.model.meta.get("week", app.model.meta.get("round", 0))), "club":int(app.model.club.id)}})
 	check(app.model.meta.population.active and app.model.clubLife.staffCareer.active, "Vivier activé en conservant le staff déjà actif")
 	await command("export")
 	check(JSON.stringify(JSON.parse_string(app.model.meta.exportText).state.clubs) == old_clubs, "Activations sans changer joueurs, clubs et trésoreries")

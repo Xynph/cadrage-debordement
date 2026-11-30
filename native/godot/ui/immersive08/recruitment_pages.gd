@@ -1,10 +1,10 @@
 extends RefCounted
 ## Sous-pages du Recrutement (décision de Léo du 19/11/2026 : jamais de petite fenêtre, un clic change d'écran) :
-## « Repérer la relève », « Marché entre clubs », « Offres reçues », « Missions et rapports », « Offre au joueur »
+## « Repérer la relève », « Marché entre clubs », « Offre au joueur »
 ## (négociation du contrat) et « Rapport d'observation ». Chacune garde la coque, un retour « ← Retour au recrutement »
 ## (Échap) et une étape d'historique Précédent / Suivant (`management_ui.recrutement_page`, voir navigation_controller.gd).
 ##
-## Les vues existantes (regen_scouting_view, interclub_market_view, player_sales_view, contract_negotiation,
+## Les vues existantes (regen_scouting_view, interclub_market_view, contract_negotiation,
 ## decision_views) construisent encore leur contenu dans une fenêtre. Ici, la fenêtre est construite puis ADOPTÉE : elle est
 ## masquée (jamais affichée), son contenu passe dans la page, et ses boutons « valider / annuler » deviennent ceux de la page.
 ## Le contenu survit aux rendus de l'écran (il retourne dans un hôte caché de l'application, puis dans la page suivante) ;
@@ -17,8 +17,8 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const HOTE := "RecrutementHote"
 ## Écrans de transfert « un écran par offre » (transfert_kit.gd) : liste des affaires, A1 à A4 de l'achat, V1 de la vente.
 const TRANSFERTS := ["affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
-const PAGES := ["releve", "interclub", "offres", "missions", "negociation", "rapport", "dossier", "recruteur", "affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
-const TITRES := {"releve":"Repérer la relève", "interclub":"Marché entre clubs", "offres":"Offres reçues", "missions":"Besoins, missions et rapports", "negociation":"Offre au joueur", "rapport":"Rapport d’observation", "dossier":"Dossier", "recruteur":"Rapport du recruteur", "affaires":"Affaires en cours", "offre_club":"Faire une offre", "reponse_club":"Réponse du club", "contrat_agent":"Contrat avec l’agent", "accord":"Accord", "offre_recue":"Offre reçue"}
+const PAGES := ["releve", "interclub", "negociation", "rapport", "dossier", "recruteur", "affaires", "offre_club", "reponse_club", "contrat_agent", "accord", "offre_recue"]
+const TITRES := {"releve":"Repérer la relève", "interclub":"Marché entre clubs", "negociation":"Offre au joueur", "rapport":"Rapport d’observation", "dossier":"Dossier", "recruteur":"Rapport du recruteur", "affaires":"Affaires en cours", "offre_club":"Faire une offre", "reponse_club":"Réponse du club", "contrat_agent":"Contrat avec l’agent", "accord":"Accord", "offre_recue":"Offre reçue"}
 const LARGEUR := 1560.0
 
 ## Sous-page demandée (sinon "").
@@ -345,22 +345,6 @@ static func _creer(app: Control, kind: String) -> AcceptDialog:
 			return load("res://ui/regen_scouting_view.gd").open(app)
 		"interclub":
 			return load("res://ui/interclub_market_view.gd").open(app)
-		"offres":
-			return load("res://ui/player_sales_view.gd").open(app)
-		"missions":
-			load("res://ui/decision_views.gd").recruitment(app)
-			var fenetre := _derniere_fenetre(app)
-			if fenetre == null: return null
-			var onglets := fenetre.find_child("ScoutTabs", true, false) as TabContainer
-			if onglets != null: onglets.current_tab = clampi(int(args.get("tab", 0)), 0, maxi(0, onglets.get_tab_count() - 1))
-			var famille := fenetre.find_child("ScoutFamily", true, false) as OptionButton
-			var role := str(args.get("role", ""))
-			if famille != null and not role.is_empty():
-				var familles := [["Pilier"], ["Talonneur"], ["Deuxième"], ["Troisième", "Flanker", "Numéro 8"], ["Demi de mêlée"], ["Ouvreur", "Ouverture", "Demi d’ouverture"], ["Ailier"], ["Centre"], ["Arrière"]]
-				for i in familles.size():
-					for prefixe: String in familles[i]:
-						if role.begins_with(prefixe): famille.select(i)
-			return fenetre
 		"negociation":
 			var joueur := {}
 			for candidat: Variant in app.model.get("market", []):

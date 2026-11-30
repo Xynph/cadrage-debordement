@@ -162,8 +162,13 @@ func run() -> void:
 	for size in [Vector2i(720,800),Vector2i(1280,800),Vector2i(1920,1080)]:
 		root.size=size;await settle()
 		check(scout.size.x<=size.x and scout.size.y<=size.y,"Dialogue détection tient dans "+str(size.x))
-		await press(button("RegenScoutMissions"))
-		check(app.find_child("ScoutTabs",true,false)!=null,"Réemploi vrai dialogue missions")
+		await press(button("RegenScoutMissions"));await settle()
+		# Accord de Léo via le directeur, 30/11 : le dialogue « missions » (ScoutTabs) est supprimé ; le bouton ouvre la Recherche ciblée.
+		# Sous 1280 px de large (720×800), le Recrutement garde sa disposition d'ancien style (MarketTabs, sans toile) : la Recherche
+		# ciblée, une fenêtre de la toile, n'y existe pas ; la demande est alors seulement enregistrée (état « ouverte »).
+		var toile:=app.find_child("RecruitmentCost",true,false)!=null
+		check(bool(app.management_ui.get("recherche_ciblee",{}).get("ouverte",false)),"Recherche ciblée demandée depuis la relève à "+str(size.x))
+		if toile:check(app.find_child("RechercheCibleeFenetre",true,false)!=null,"Réemploi de la vraie recherche ciblée (missions) à "+str(size.x))
 		scout=await open_scout()
 		await capture("detection-"+str(size.x))
 	await press(scout.get_ok_button());await settle()
@@ -207,9 +212,16 @@ func run() -> void:
 		await press(button("RegenScoutWatch"));await response("retirer archive")
 		check(not app.model.clubLife.regenScouting.shortlist.any(func(p):return p.id==archived_id),"Archive indisponible retirable par vraie commande")
 	# The existing public mission charges exactly once, through its confirmation.
-	await press(button("RegenScoutMissions"))
+	await press(button("RegenScoutMissions"));await settle()
 	var cash: float=float(app.model.finance.cash)
-	await press(button("CreateScoutMission"));await confirm_action()
+	# Accord de Léo via le directeur, 30/11 : CreateScoutMission + confirmation (supprimés) remplacés par « Envoyer le recruteur · 5 000 € »
+	# (RechercheLancer, clic direct, sans confirmation : voir godot-recrutement-da.gd) après le choix d'un poste ; même prix, même commande.
+	var poste_cible:=app.find_child("RecherchePosteChoisir_8",true,false) as Button
+	check(poste_cible!=null,"Poste cliquable dans la recherche ciblée")
+	if poste_cible!=null:poste_cible.pressed.emit();await settle()
+	var lancer_recherche:=app.find_child("RechercheLancer",true,false) as Button
+	check(lancer_recherche!=null and not lancer_recherche.disabled,"Envoi du recruteur possible")
+	if lancer_recherche!=null and not lancer_recherche.disabled:lancer_recherche.pressed.emit();await response("scout_mission")
 	check(is_equal_approx(cash-float(app.model.finance.cash),5000),"Mission existante facturée exactement5000€")
 	check(not app.model.clubLife.regenScouting.missions.is_empty(),"Mission réelle conservée")
 	# Genuine recruitment via the existing offer dialog, never an alternate engine.
