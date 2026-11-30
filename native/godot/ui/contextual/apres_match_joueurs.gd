@@ -2,8 +2,8 @@ extends "res://ui/contextual/apres_match_outils.gd"
 ## Après-match (apres_match.gd), morceau : noms de joueurs liés (fiche, mini-fiche) et mini-fiche d'un joueur adverse.
 ## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← classement ← apres_match.gd.
 
-## Nom d'un joueur : notre effectif = fiche complète au clic, mini-fiche au survol. Adversaire : clic = XV type de son
-## club (fiche du club), survol = mini-fiche de ce que le jeu en connaît (celle du marché s'il y est suivi).
+## Nom d'un joueur : notre effectif = fiche complète au clic ; adversaire = mini-fiche au clic (celle du jeu s'il le connaît,
+## sinon ce que ce match en dit). Survol du nom = rien ; le (i) à côté du nom ouvre la mini-fiche après 0,5 s.
 func _lien_joueur(id: String, nom: String, camp: int, taille: float = 13, police: Font = null) -> Control:
 	var nous := camp == _camp()
 	var a_nous := nous and _dans_effectif(id)
@@ -11,9 +11,10 @@ func _lien_joueur(id: String, nom: String, camp: int, taille: float = 13, police
 	var club: Dictionary = equipes[camp] if camp >= 0 and camp < equipes.size() and equipes[camp] is Dictionary else {}
 	var cible: Dictionary = {}
 	if a_nous: cible = {"kind": "player", "id": id}
-	elif club.get("id") != null: cible = {"kind": "club", "id": _cle_id(club.get("id")), "onglet": 2}
-	if nom.is_empty() or cible.is_empty(): return _texte(nom, taille, Charte.IVOIRE_2)
-	var b := _lien(nom, cible, taille)
+	elif club.get("id") == null: return _texte(nom, taille, Charte.IVOIRE_2)
+	if nom.is_empty(): return _texte(nom, taille, Charte.IVOIRE_2)
+	# Adversaire : le clic ne quitte pas l'écran, il ouvre la mini-fiche (aucune cible d'écran).
+	var b := _lien(nom, cible, taille, false, a_nous)
 	if police != null: b.add_theme_font_override("font", police)
 	b.name = "ApresMatchJoueur_" + id.validate_node_name()
 	# Mini-fiche commune (mini_fiche.gd) : notre effectif, sinon l'adversaire lu dans la fiche de son club déjà chargée
@@ -23,35 +24,62 @@ func _lien_joueur(id: String, nom: String, camp: int, taille: float = 13, police
 		var commune: Script = load("res://ui/immersive08/fiche_commune.gd")
 		for source: String in ["adverse", "market"]:
 			if source_fiche.is_empty() and not (commune.trouver(app, id, source) as Dictionary).is_empty(): source_fiche = source
+	# Le (i) a sa place réservée à droite du nom (marge du bouton) : il ne recouvre plus le mot qui suit.
+	var marge_info := maxf(14.0, 18.0 * C.density) + _d(4)
+	for look in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var st := b.get_theme_stylebox(look) as StyleBoxFlat
+		if st != null: st.content_margin_right = marge_info
 	if not source_fiche.is_empty():
-		# Le (i) a sa place réservée à droite du nom (marge du bouton) : il ne recouvre plus le mot qui suit.
-		var marge_info := maxf(14.0, 18.0 * C.density) + _d(4)
-		for look in ["normal", "hover", "pressed", "focus", "disabled"]:
-			var s := b.get_theme_stylebox(look) as StyleBoxFlat
-			if s != null: s.content_margin_right = marge_info
 		CarteSurvol.lier_info(app, b, id, source_fiche, Callable(), true)
-		# La mini-fiche se pose sur l'application : au-dessus de la scène du match (z 100).
-		b.mouse_entered.connect(func():
-			var fiche := MiniFiche.actuelle(app)
-			if fiche != null: fiche.z_index = 200)
+		# Adversaire : le clic sur le nom ouvre aussi la mini-fiche (bascule, comme `CarteSurvol.lier_clic`), jamais la fiche du club.
+		if not a_nous:
+			b.set_meta("carte_clic", true)
+			b.pressed.connect(func():
+				var fermee: Variant = app.get_meta("carte_fermee_clic") if app.has_meta("carte_fermee_clic") else null
+				if fermee is Dictionary and fermee.get("ancre", null) == b and Time.get_ticks_msec() - int(fermee.get("t", 0)) < 250:
+					app.remove_meta("carte_fermee_clic")
+					return
+				var ouverte := CarteSurvol.actuelle(app)
+				if ouverte != null and ouverte.get_meta("ancre", null) == b: CarteSurvol.cacher(app)
+				else: CarteSurvol.montrer(app, id, source_fiche, b, {}))
 	else: _lier_fiche_adverse(b, id, nom, club, camp)
 	return b
 
-## Survol (ou focus puis touche I) du nom d'un adversaire : poste, club, match du jour ; niveau et attributs « — »
-## tant que le joueur n'est pas observé. Un Control posé dans l'écran, jamais une fenêtre.
+## Adversaire inconnu du jeu : la mini-fiche de ce match (poste, club, niveau et attributs « — » tant que le joueur n'est
+## pas observé) s'ouvre au clic sur le nom (bascule) ou après 0,5 s sur le (i) ; rien au survol du nom. Un Control posé dans
+## l'écran, jamais une fenêtre.
 func _lier_fiche_adverse(b: Button, id: String, nom: String, club: Dictionary, camp: int) -> void:
 	b.tooltip_text = ""
 	b.set_meta("fiche_adverse", id)
-	b.mouse_entered.connect(func(): montrer_fiche_adverse(b, id, nom, club, camp))
-	b.mouse_exited.connect(cacher_fiche_adverse)
+	b.set_meta("carte_clic", true)
+	var basculer := func():
+		var ouverte := get_node_or_null("MiniFicheAdverse")
+		if ouverte != null and ouverte.get_meta("ancre", null) == b: cacher_fiche_adverse()
+		else: montrer_fiche_adverse(b, id, nom, club, camp)
+	b.pressed.connect(basculer)
 	b.focus_exited.connect(cacher_fiche_adverse)
 	b.tree_exiting.connect(cacher_fiche_adverse)
 	b.gui_input.connect(func(event: InputEvent):
 		var touche := event as InputEventKey
 		if touche == null or not touche.pressed or touche.echo or touche.keycode != KEY_I: return
-		if is_instance_valid(get_node_or_null("MiniFicheAdverse")): cacher_fiche_adverse()
-		else: montrer_fiche_adverse(b, id, nom, club, camp)
+		basculer.call()
 		b.accept_event())
+	# (i) à droite du nom : survol d'une demi-seconde = mini-fiche.
+	var info := C.icon("info", 18, Charte.IVOIRE_2)
+	var taille := maxf(14.0, info.custom_minimum_size.x)
+	info.name = "CarteJoueurInfo_" + id.validate_node_name()
+	info.mouse_filter = Control.MOUSE_FILTER_STOP
+	info.mouse_default_cursor_shape = Control.CURSOR_HELP
+	info.custom_minimum_size = Vector2(taille, taille)
+	info.size = Vector2(taille, taille)
+	info.z_index = 1
+	info.set_meta("carte_info", true)
+	b.add_child(info)
+	b.resized.connect(func(): if is_instance_valid(info): info.position = Vector2(b.size.x - taille - 2.0, 2.0))
+	info.mouse_entered.connect(func():
+		await get_tree().create_timer(CarteSurvol.DELAI).timeout
+		if is_instance_valid(info) and info.is_inside_tree() and info.get_global_rect().has_point(info.get_global_mouse_position()): montrer_fiche_adverse(b, id, nom, club, camp))
+	info.mouse_exited.connect(cacher_fiche_adverse)
 
 func _adversaire(id: String) -> Dictionary:
 	for j: Variant in (_direct().get("adversaire", []) if _direct().get("adversaire") is Array else []):

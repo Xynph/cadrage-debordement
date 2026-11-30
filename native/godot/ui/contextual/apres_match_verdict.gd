@@ -90,6 +90,7 @@ func _fil_du_score(parent: VBoxContainer) -> void:
 	if not marques is Array or marques.is_empty(): return
 	var cadre := _panneau(Charte.PANNEAU, 16, 10)
 	cadre.name = "ApresMatchFil"
+	_fil_cadre = cadre
 	parent.add_child(cadre)
 	var col := _v(4)
 	cadre.add_child(col)
@@ -98,6 +99,7 @@ func _fil_du_score(parent: VBoxContainer) -> void:
 	flux.add_theme_constant_override("h_separation", _d(18))
 	flux.add_theme_constant_override("v_separation", _d(4))
 	col.add_child(flux)
+	_fil_flux = flux
 	var equipes: Array = _live().get("teams", [])
 	for m: Variant in marques:
 		if not m is Dictionary: continue
@@ -109,7 +111,7 @@ func _fil_du_score(parent: VBoxContainer) -> void:
 		item.mouse_filter = Control.MOUSE_FILTER_PASS
 		item.add_child(_sigle(club, 28, 20, 12))
 		item.add_child(_texte(str(m.get("horloge", m.get("minute", ""))).trim_suffix("′").trim_suffix("'") + "′", 15, Charte.IVOIRE, Charte.TITRE_GRAS))
-		var nature := nature_marque(m, _e < 0.8)
+		var nature := nature_marque(m, _e < 0.8 or _fil_court)
 		var mot := _texte(nature, 12, Charte.IVOIRE_2, Charte.TITRE)
 		mot.name = "Nature"
 		item.add_child(mot)

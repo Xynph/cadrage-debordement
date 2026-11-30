@@ -48,7 +48,8 @@ func _panneau(couleur: Color = Charte.PANNEAU, gauche: float = 16, haut: float =
 	return p
 
 ## Lien de la charte (texte ivoire, souligné au survol) qui ouvre `cible` (navigation_controller.open_entity).
-func _lien(texte: String, cible: Dictionary, taille: float = 13, souligne := false) -> Button:
+## `ouvre` faux : le lien n'ouvre aucun écran (l'appelant branche son propre clic, ex. une mini-fiche).
+func _lien(texte: String, cible: Dictionary, taille: float = 13, souligne := false, ouvre := true) -> Button:
 	var b := Button.new()
 	b.text = texte
 	C.style_bouton_lien(b, 17, souligne)
@@ -61,7 +62,7 @@ func _lien(texte: String, cible: Dictionary, taille: float = 13, souligne := fal
 		s.content_margin_top = _d(2)
 		s.content_margin_bottom = _d(2)
 		b.add_theme_stylebox_override(look, s)
-	b.set_meta("cible", cible)
+	if ouvre: b.set_meta("cible", cible)
 	b.focus_mode = Control.FOCUS_ALL
 	# Jamais de clic silencieux : une destination indisponible donne un lien grisé et sa raison écrite (infobulle).
 	var raison := indisponible(cible)
@@ -70,7 +71,7 @@ func _lien(texte: String, cible: Dictionary, taille: float = 13, souligne := fal
 		b.disabled = true
 		b.set_meta("indisponible", raison)
 		b.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
-	b.pressed.connect(func(): ouvrir(cible))
+	if ouvre: b.pressed.connect(func(): ouvrir(cible))
 	return b
 
 ## « Finn BUSH » → « F. BUSH » : les mots qui ne sont pas tout en capitales (prénoms) deviennent des initiales (même règle

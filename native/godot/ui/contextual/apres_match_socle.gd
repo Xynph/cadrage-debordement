@@ -60,6 +60,10 @@ var _e := 1.0
 var _clubs: Dictionary = {}
 var _droite: VBoxContainer
 var _gauche: VBoxContainer
+## Fil du score : son cadre, sa rangée de marques, et s'il écrit les natures en court (colonne de gauche à l'étroit).
+var _fil_cadre: Control
+var _fil_flux: HFlowContainer
+var _fil_court := false
 var _ta_place: Control
 var _autres: Control
 static var _gras: FontVariation

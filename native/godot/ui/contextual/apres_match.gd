@@ -33,6 +33,9 @@ func _reconstruire() -> void:
 		enfant.queue_free()
 	bouton_valider = null
 	_ta_place = null
+	_fil_cadre = null
+	_fil_flux = null
+	_fil_court = false
 	_autres = null
 	# Anthracite satiné, comme toutes les fenêtres du match 2D (accord de Léo via le directeur, 30/11).
 	var fond := ColorRect.new()
@@ -112,6 +115,38 @@ func _ajuster() -> void:
 	await get_tree().process_frame
 	var legende := find_child("ApresMatchLegende", true, false) as Control
 	if legende != null and is_instance_valid(_droite) and _droite.get_combined_minimum_size().y > dispo + 1.0: legende.visible = false
+	await _ajuster_gauche(dispo)
+
+## Colonne de gauche trop haute (match chargé : trois raisons, fil du score de seize lignes) : le fil écrit ses natures en
+## court, puis, si cela ne suffit pas, défile dans la place qui reste. Le bouton doré et Gabi restent entiers dans l'écran.
+func _ajuster_gauche(dispo: float) -> void:
+	if detail or not is_instance_valid(_gauche) or not is_instance_valid(_fil_cadre): return
+	var exces := _gauche.get_combined_minimum_size().y - dispo
+	if exces > 1.0 and not _fil_court:
+		_fil_court = true
+		var index := _fil_cadre.get_index()
+		_gauche.remove_child(_fil_cadre)
+		_fil_cadre.queue_free()
+		_fil_du_score(_gauche)
+		_gauche.move_child(_fil_cadre, index)
+		await get_tree().process_frame
+		if not is_instance_valid(_gauche) or not is_instance_valid(_fil_flux): return
+		exces = _gauche.get_combined_minimum_size().y - dispo
+	if exces <= 1.0 or not is_instance_valid(_fil_flux) or _fil_flux.get_parent() is ScrollContainer: return
+	var haut := _fil_flux.get_combined_minimum_size().y
+	var defile := ScrollContainer.new()
+	defile.name = "ApresMatchFilDefile"
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	defile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	defile.custom_minimum_size.y = maxf(float(_d(56)), haut - exces - 2.0)
+	var parent := _fil_flux.get_parent()
+	var place := _fil_flux.get_index()
+	parent.remove_child(_fil_flux)
+	_fil_flux.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	defile.add_child(_fil_flux)
+	parent.add_child(defile)
+	parent.move_child(defile, place)
+	if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
 
 func _remplacer(ancien: Control, nouveau: Control) -> void:
 	if not is_instance_valid(ancien) or nouveau == null: return
@@ -131,3 +166,12 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed: clavier = true
 	elif event is InputEventMouseButton and event.pressed: clavier = false
 	if avant != clavier: _maj_focus_clavier()
+	# Mini-fiche d'un adversaire inconnu du jeu : Échap ou un clic ailleurs que sur son nom la range.
+	var fiche := get_node_or_null("MiniFicheAdverse") as Control
+	if fiche == null: return
+	var ancre := fiche.get_meta("ancre", null) as Control
+	if event is InputEventKey and event.pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
+		cacher_fiche_adverse()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed and not (is_instance_valid(ancre) and ancre.get_global_rect().has_point((event as InputEventMouseButton).global_position)):
+		cacher_fiche_adverse()

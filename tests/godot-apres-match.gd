@@ -41,7 +41,8 @@ func check(ok: bool, message: String) -> void:
 
 const NOMS := ["Alder Test", "Brook Test", "Cobalt Test", "Dune Test", "Elm Test", "Fern Test", "Glen Test", "Heath Test", "Iris Test", "Juniper Test", "Kestrel Test", "Larch Test"]
 
-func modele(issue: String, raisons: bool) -> Dictionary:
+## `nb_marques` : marques du fil du score (2 par défaut ; 16 pour un match chargé).
+func modele(issue: String, raisons: bool, nb_marques: int = 2) -> Dictionary:
 	var lignes: Array = []
 	var classement: Array = []
 	for k in 12:
@@ -60,10 +61,16 @@ func modele(issue: String, raisons: bool) -> Dictionary:
 			{"rang": 2, "levier": "tactique", "levierLabel": "Tactique", "sens": "positif", "texte": "Deux essais sur trois attaques au large.", "action": "Ajuster la tactique", "route": "Composition"},
 			{"rang": 3, "levier": "discipline", "levierLabel": "Discipline", "sens": "negatif", "texte": "Onze pénalités concédées, dont six dans nos 22 mètres.", "action": "Travailler la discipline", "route": "Composition"}]
 	var score := [24, 21] if issue == "victoire" else [17, 24]
+	var marques: Array = [{"horloge": "12′", "minute": 12, "kind": "goal", "nature": "penalite", "equipe": 0, "joueur": "p9", "nom": "T. Harlow", "buteur": null, "score": [3, 0], "texte": "Pénalité réussie."},
+		{"horloge": "19′", "minute": 19, "kind": "try", "nature": "essai-transforme", "equipe": 1, "joueur": "x4", "nom": "J. Pell", "buteur": {"joueur": "x10", "nom": "R. Howell"}, "score": [3, 7], "texte": "Essai."}]
+	for k in range(2, nb_marques):
+		var notre := k % 2 == 0
+		marques.append({"horloge": "%d′" % (20 + k * 3), "minute": 20 + k * 3, "kind": "try", "nature": "essai-transforme", "equipe": 0 if notre else 1, "joueur": "p9" if notre else "x4",
+			"nom": "Thomas Harlow-Bellamy" if notre else "Jonathan Pell-Whitcombe", "buteur": {"joueur": "p10" if notre else "x10", "nom": "Benjamin Amos" if notre else "Raymond Howell"},
+			"score": [3 + 7 * k, 7 + 3 * k], "texte": "Essai."})
 	var direct := {"camp": 0, "score": score, "pourquoi": pourquoi,
 		"hommeDuMatch": {"joueur": "p9", "camp": 0, "nom": "T. Harlow", "note": 8.1, "essais": 1, "plaquages": 9, "metres": 64},
-		"marques": [{"horloge": "12′", "minute": 12, "kind": "goal", "nature": "penalite", "equipe": 0, "joueur": "p9", "nom": "T. Harlow", "buteur": null, "score": [3, 0], "texte": "Pénalité réussie."},
-			{"horloge": "19′", "minute": 19, "kind": "try", "nature": "essai-transforme", "equipe": 1, "joueur": "x4", "nom": "J. Pell", "buteur": {"joueur": "x10", "nom": "R. Howell"}, "score": [3, 7], "texte": "Essai."}],
+		"marques": marques,
 		"adversaire": [{"joueur": "x4", "nom": "J. Pell", "poste": "Ailier", "note": 7.0, "essais": 1, "plaquages": 4, "metres": 58}],
 		"notes": {"p9": {"cote": 0, "note": 8.1}, "p10": {"cote": 0, "note": 6.4}, "x4": {"cote": 1, "note": 7.0}},
 		"journee": {"minute": 80, "matchs": matchs, "classement": classement}}
@@ -221,6 +228,7 @@ func run() -> void:
 			b.pressed.emit()
 			check(directeur.commandes == ["finish_round"], "Valider le résultat envoie finish_round")
 			continue
+		if b.has_meta("carte_clic"): continue
 		var cible: Dictionary = b.get_meta("cible", {})
 		if str(cible.get("kind", "")) == "detail" or b.disabled: continue
 		directeur.cibles.clear()
@@ -233,11 +241,22 @@ func run() -> void:
 		var b := ecran.find_child("ApresMatchLevier_" + levier, true, false) as Button
 		check(b != null and b.get_meta("cible", {}) == attendus[levier], "Levier %s : %s" % [levier, str(b.get_meta("cible", {}) if b != null else "absent")])
 	check(ApresMatch.cible_levier({"levier": "composition"}).cible == {"kind": "menu", "route": "Composition"}, "Levier composition : Composition")
-	# Joueur adverse : clic = XV type de son club, survol = mini-fiche « ce que le jeu connaît » (pas une fenêtre).
+	# Joueur adverse (règle de Léo, accord via le directeur 30/11) : survol du nom = rien, clic = mini-fiche (pas une fenêtre,
+	# pas la fiche du club), (i) = mini-fiche après 0,5 s.
 	var adverse := ecran.find_child("ApresMatchJoueur_x4", true, false) as Button
-	check(adverse != null and adverse.get_meta("cible", {}) == {"kind": "club", "id": "100", "onglet": 2}, "Joueur adverse : XV type de son club")
-	check(adverse != null and adverse.has_meta("fiche_adverse"), "Joueur adverse : mini-fiche au survol")
+	check(adverse != null and adverse.has_meta("fiche_adverse") and not adverse.has_meta("cible"), "Joueur adverse : lien de mini-fiche, aucun écran visé")
 	if adverse != null:
+		directeur.cibles.clear()
+		adverse.mouse_entered.emit()
+		await process_frame
+		check(ecran.get_node_or_null("MiniFicheAdverse") == null, "Joueur adverse : rien au survol du nom")
+		adverse.pressed.emit()
+		await process_frame
+		check(ecran.get_node_or_null("MiniFicheAdverse") != null and directeur.cibles.is_empty(), "Joueur adverse : le clic ouvre la mini-fiche (aucun écran)")
+		adverse.pressed.emit()
+		await process_frame
+		check(ecran.get_node_or_null("MiniFicheAdverse") == null, "Joueur adverse : re-clic range la mini-fiche")
+		check(adverse.find_child("CarteJoueurInfo_x4", true, false) != null, "Joueur adverse : bouton (i) à côté du nom")
 		var fiche: Control = ecran.montrer_fiche_adverse(adverse, "x4", "J. Pell", {"id": 100, "name": NOMS[0]}, 1)
 		var textes: Array = fiche.find_children("*", "Label", true, false).map(func(l: Label): return l.text) if fiche != null else []
 		check(fiche != null and not fiche.is_class("Window") and ("Ailier · " + NOMS[0]) in textes and "—" in textes, "Mini-fiche adverse : poste, club, niveau inconnu : " + str(textes))
@@ -298,6 +317,14 @@ func run() -> void:
 	check(verdict != null and verdict.text == "DÉFAITE", "Défaite en mots")
 	check(ecran.find_child("ApresMatchPastilleD", true, false) != null, "Pastille D")
 	check(ecran.find_child("ApresMatchSansRaison", true, false) != null, "Aucune raison : message affiché")
+	# Match chargé (défaite, 3 raisons, 16 marques) : le bouton doré et Gabi restent entiers à 1920×1080 (même seuil).
+	ecran.update_frame(modele("defaite", true, 16))
+	for i in 16: await process_frame
+	var valider_charge := ecran.find_child("ApresMatchValider", true, false) as Control
+	var gabi_charge := ecran.find_child("ApresMatchGabi", true, false) as Control
+	check(valider_charge != null and valider_charge.get_global_rect().end.y <= 1080.0 - 16.0, "1920×1080 chargé : Valider le résultat garde une marge basse d'au moins 16 px (%s)" % (str(valider_charge.get_global_rect()) if valider_charge != null else "absent"))
+	check(gabi_charge != null and gabi_charge.get_global_rect().end.y <= 1080.0 - 16.0, "1920×1080 chargé : Gabi entière dans l'écran (%s)" % (str(gabi_charge.get_global_rect()) if gabi_charge != null else "absent"))
+	check(ecran.find_children("Nature", "Label", true, false).size() == 16, "1920×1080 chargé : les 16 marques restent accessibles")
 	# 1280×720 : tout tient, rien sous 12 px.
 	root.size = Vector2i(1280, 720)
 	ecran.update_frame(modele("victoire", true))
@@ -313,6 +340,12 @@ func run() -> void:
 	check(place_720 != null and place_720.is_visible_in_tree(), "1280×720 : Ta place reste (ligne condensée)")
 	var derniere_ligne := ecran.find_child("ApresMatchLigne12", true, false) as Control
 	check(derniere_ligne != null and derniere_ligne.get_global_rect().end.y <= 721.0, "1280×720 : classement complet visible")
+	ecran.update_frame(modele("defaite", true, 16))
+	for i in 16: await process_frame
+	var valider_720c := ecran.find_child("ApresMatchValider", true, false) as Control
+	var gabi_720c := ecran.find_child("ApresMatchGabi", true, false) as Control
+	check(valider_720c != null and valider_720c.get_global_rect().end.y <= 720.0 - 12.0, "1280×720 chargé : Valider le résultat garde une marge basse d'au moins 12 px (%s)" % (str(valider_720c.get_global_rect()) if valider_720c != null else "absent"))
+	check(gabi_720c != null and gabi_720c.get_global_rect().end.y <= 720.0 - 12.0, "1280×720 chargé : Gabi entière dans l'écran (%s)" % (str(gabi_720c.get_global_rect()) if gabi_720c != null else "absent"))
 	if failures.is_empty(): print("Après-match Godot · %d contrôles réussis" % checks)
 	else: printerr("Après-match Godot · %d échec(s) sur %d" % [failures.size(), checks])
 	quit(0 if failures.is_empty() else 1)
