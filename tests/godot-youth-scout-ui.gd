@@ -24,13 +24,34 @@ func command(id: String,payload: Dictionary={}) -> void:
 	check(accepted,"Commande publique acceptée : "+id)
 	if not accepted:return
 	await response(id)
-## Négociation avec l'agent (idée 18) : un rôle promis est obligatoire avant le contrat ; un clic sur sa carte le promet.
+## Négociation avec l'agent (accord de Léo via le directeur, 30/11 : écran « Contrat avec l'agent ») : un rôle promis est
+## obligatoire avant le contrat ; un clic sur sa pastille le promet, puis les cases de salaire deviennent cliquables.
 func promettre() -> void:
 	for role in ["rotation","titulaire","espoir","appoint"]:
-		for carte: Button in app.find_children("NegoRole_"+role,"Button",true,false):
-			if carte.is_visible_in_tree():
-				carte.pressed.emit();await settle()
+		for lien: Button in app.find_children("Transfert_contrat_role_%sLien" % role,"Button",true,false):
+			if lien.is_visible_in_tree():
+				lien.pressed.emit()
+				for essai in 20:
+					await settle()
+					while app.waiting: await process_frame
+					if app.root_content.find_child("Transfert_contrat_case_1_0",true,false) is Button: break
 				return
+## Case de la grille la plus proche d'un salaire, sur une durée (un clic = la proposition part).
+func case_proche(salaire: int, saisons: int) -> Button:
+	var meilleure: Button = null
+	var ecart := INF
+	for carte: Node in app.root_content.find_children("Transfert_contrat_case_%d_*_carte" % saisons,"",true,false):
+		var bouton := app.root_content.find_child(str(carte.name).trim_suffix("_carte"),true,false) as Button
+		if bouton == null: continue
+		var d := absf(float(carte.get_meta("salaire",0)) - float(salaire))
+		if d < ecart: ecart = d;meilleure = bouton
+	return meilleure
+func attendre_contrat() -> void:
+	for essai in 20:
+		await settle()
+		while app.waiting: await process_frame
+		if app.root_content.find_child("Transfert_contrat_grille",true,false) != null or app.root_content.find_child("Transfert_accord_recap",true,false) != null: break
+
 func button(id: String) -> Button:
 	for item: Button in app.find_children(id,"Button",true,false):
 		if item.is_visible_in_tree() and not item.disabled:return item
@@ -115,7 +136,8 @@ func capture(id: String) -> void:
 func run() -> void:
 	root.size=Vector2i(1280,800)
 	app=load("res://main.tscn").instantiate();root.add_child(app)
-	await response("snapshot initial");await command("new_career",{"mode":"common","club":0})
+	# Accord de Léo via le directeur, 30/11 : carrière Monde (l'offre passe par les affaires, réservées au Monde).
+	await response("snapshot initial");await command("new_career",{"mode":"world-champ","club":102,"start":"veille"})
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	app._navigate("Formation");await settle()
 	check(button("OpenYouthDevelopment")!=null,"Entrée progression jeunes compacte")
@@ -235,19 +257,27 @@ func run() -> void:
 		await press(player_button("RegenScoutWatch",signed_id));await response("suivre avant contrat")
 		offer=player_button("RegenScoutOffer",signed_id)
 		await press(offer)
-		var contract:=dialog("ContractOffer")
-		check(contract!=null,"Réemploi vrai dialogue contrat")
-		if contract!=null:
-			# Demande du joueur, durée proposée par défaut : une saison seule relève son salaire de réserve (+8 %),
-			# d'où une contre-offre légitime selon le joueur tiré.
-			var years:=app.find_child("OfferYears",true,false) as SpinBox
-			check(years!=null and years.value>=years.min_value,"Durée du contrat proposée")
+		# Accord de Léo via le directeur, 30/11 : l'offre est l'écran « Contrat avec l'agent » (affaire libre) ; mêmes contrôles.
+		await attendre_contrat()
+		var page_contrat: Variant = app.management_ui.get("recrutement_page")
+		check(page_contrat is Dictionary and str(page_contrat.get("kind","")) == "contrat_agent","Réemploi vrai dialogue contrat")
+		if page_contrat is Dictionary and str(page_contrat.get("kind","")) == "contrat_agent":
+			# Demande du joueur, durée qu'il veut : une saison seule relève son salaire de réserve (+8 %), d'où une
+			# contre-offre légitime selon le joueur tiré.
+			check(not app.root_content.find_children("Transfert_contrat_duree_*","",true,false).is_empty(),"Durée du contrat proposée")
 			await promettre()
-			contract.get_ok_button().pressed.emit();await response("recruit")
-			if str(app.model.meta.get("negotiation",{}).get("status",""))=="counter":
-				# Contre-offre légitime (salaire de réserve propre à chaque joueur) : le manager rouvre l'offre, saisit le
-				# salaire et la durée demandés dans les champs visibles, puis envoie.
-				var asked: Dictionary=app.model.meta.negotiation.duplicate()
+			var demande_label := app.root_content.find_child("Transfert_contrat_demande_saisons",true,false) as Label
+			var voulues := int(demande_label.text) if demande_label != null and demande_label.text.is_valid_int() else 1
+			var premiere := case_proche(int(app.model.market.filter(func(p):return str(p.id)==signed_id).map(func(p):return p.salary).front()) if app.model.market.any(func(p):return str(p.id)==signed_id) else 0, voulues)
+			if premiere != null:
+				premiere.pressed.emit();await response("affaire_contrat")
+			await attendre_contrat()
+			for tour in 2:
+				if app.root_content.find_child("Transfert_accord_signer",true,false) != null: break
+				var affaire: Dictionary=load("res://ui/immersive08/transfert_kit.gd").affaire_du_joueur(app,signed_id)
+				if affaire.is_empty(): break
+				# Contre-offre légitime : le manager rouvre l'offre depuis la relève et clique la case de sa demande.
+				var asked: Dictionary=(affaire.get("agent",{}) as Dictionary).get("demande",{}) if affaire.get("agent") is Dictionary else {}
 				scout=await open_scout()
 				var again:=player_button("RegenScoutOffer",signed_id)
 				if again==null:
@@ -255,29 +285,19 @@ func run() -> void:
 					if followed!=null and not followed.button_pressed:await press(followed)
 					again=player_button("RegenScoutOffer",signed_id)
 				check(again!=null,"Piste rouverte après la contre-offre")
-				if again!=null:
-					await press(again)
-					await promettre()
-					var salary_field: SpinBox=null
-					var years_field: SpinBox=null
-					for item: SpinBox in app.find_children("OfferSalary","SpinBox",true,false):
-						if item.is_visible_in_tree():salary_field=item
-					for item: SpinBox in app.find_children("OfferYears","SpinBox",true,false):
-						if item.is_visible_in_tree():years_field=item
-					check(salary_field!=null and salary_field.editable and years_field!=null and years_field.editable,"Champs salaire et durée visibles et modifiables")
-					if salary_field!=null and years_field!=null:
-						load("res://ui/salary_display.gd").set_input_weekly(salary_field,float(asked.salary))
-						years_field.value=float(asked.years)
-						await settle()
-					# Offre en fenêtre (détection ouverte) ou en page « Offre au joueur » (signature en un clic).
-					var send:=button("RecrutementPageValider")
-					if send!=null:
-						send.pressed.emit();await response("recruit contre-offre")
-					else:
-						var shown: Array=app.find_children("ContractOffer*","ConfirmationDialog",true,false).filter(func(d):return d.visible)
-						check(shown.size()==1,"Offre rouverte en fenêtre")
-						if shown.size()==1:shown[0].get_ok_button().pressed.emit();await response("recruit contre-offre")
+				if again==null: break
+				await press(again)
+				await attendre_contrat()
+				var case_demande := case_proche(int(asked.get("salaire",0)), int(asked.get("saisons",voulues)))
+				check(case_demande!=null and not case_demande.disabled,"Champs salaire et durée visibles et modifiables")
+				if case_demande!=null:
+					case_demande.pressed.emit();await response("affaire_contrat contre-offre")
+					await attendre_contrat()
+			var signer := app.root_content.find_child("Transfert_accord_signer",true,false) as Button
+			if signer != null:
+				signer.pressed.emit();await response("affaire_signer")
 			check(app.model.squad.any(func(p):return p.id==signed_id),"Recrutement réel dans effectif")
+
 			scout=await open_scout()
 			var archive: Array=app.model.clubLife.regenScouting.shortlist.filter(func(p):return p.id==signed_id)
 			check(archive.size()==1 and not archive[0].has("name"),"Joueur signé devient archive suivie sans identité inventée")
@@ -368,22 +388,19 @@ func counter_on_page() -> void:
 		Pages.ouvrir(app,"releve");await settle()
 		var offer:=player_button("RegenScoutOffer",str(person.id))
 		if offer==null:continue
-		offer.pressed.emit();await settle()
+		# Accord de Léo via le directeur, 30/11 : écran « Contrat avec l'agent » ; la proposition la plus basse (plus petit
+		# salaire, durée la plus courte) part en un clic ; mêmes contrôles sur la contre-offre.
+		offer.pressed.emit();await attendre_contrat()
 		await promettre()
-		var salary:=app.find_child("OfferSalary",true,false) as SpinBox
-		var years:=app.find_child("OfferYears",true,false) as SpinBox
-		if salary==null or years==null:continue
-		load("res://ui/salary_display.gd").set_input_weekly(salary,float(salary.min_value));years.value=years.min_value;await settle()
-		var send:=button("RecrutementPageValider")
-		if send==null:continue
-		await create_timer(.3).timeout
-		if send.disabled:continue
+		var send:=app.root_content.find_child("Transfert_contrat_case_1_0",true,false) as Button
+		if send==null or send.disabled:continue
 		send.pressed.emit();await response("offre depuis la relève")
-		await settle()
-		if str(app.model.meta.get("negotiation",{}).get("status",""))=="counter":
+		await attendre_contrat()
+		var affaire: Dictionary=load("res://ui/immersive08/transfert_kit.gd").affaire_du_joueur(app,str(person.id))
+		if str(affaire.get("statut",""))=="a_traiter" and int(affaire.get("etape",0))==3 and int(affaire.get("propositions",{}).get("n",0))>=1:
 			seen_counter=true
-			check(str(app.management_ui.get("recrutement_page",{}).get("kind",""))=="negociation","Contre-offre : l'écran « Offre au joueur » reste ouvert")
-			var chip:=app.find_child("OffreContreOffre",true,false)
+			check(str(app.management_ui.get("recrutement_page",{}).get("kind",""))=="contrat_agent","Contre-offre : l'écran « Offre au joueur » reste ouvert")
+			var chip: Node = app.root_content.find_child("Transfert_contrat_derniere_reaction",true,false)
 			check(chip!=null and chip.is_visible_in_tree(),"Contre-offre affichée dans l'offre faite depuis la relève")
 			break
 	check(seen_counter,"Une contre-offre a pu être observée depuis la relève")

@@ -147,14 +147,13 @@ static func comparison(app:Control) -> void:
 	load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app)
 
 static func contract(app:Control,p:Dictionary,recruiting:bool) -> void:
-	# Joueur sous contrat d'un autre club : l'écran « Faire une offre » (écrans de transfert), jamais l'ancienne fenêtre.
-	if recruiting and app.route == "Recrutement" and not app.get_children().any(func(c): return c is AcceptDialog and c.visible) and not load("res://ui/immersive08/transfert_kit.gd").candidat_interclub(app, str(p.get("id",""))).is_empty():
-		load("res://ui/immersive08/transfert_kit.gd").approcher(app, str(p.id))
+	# Recrutement (joueur d'un autre club ou joueur libre), d'où que l'on vienne : les écrans de transfert (« Faire une offre »
+	# ou « Contrat avec l'agent »), jamais une fenêtre ; le retour remonte vers l'écran d'origine (fiche, Recrutement…).
+	if recruiting:
+		var T: Script = load("res://ui/immersive08/transfert_kit.gd")
+		T.approcher(app, str(p.get("id","")), {} if app.route == "Recrutement" else T.origine(app))
 		return
-	# Offre à une piste du marché : un écran du Recrutement (sous-page « Offre au joueur »), jamais une fenêtre.
-	if recruiting and app.route == "Recrutement" and not app.get_children().any(func(c): return c is AcceptDialog and c.visible) and not str(p.get("id","")).is_empty() and app.model.get("market",[]).any(func(m): return m is Dictionary and str(m.get("id","")) == str(p.id)):
-		load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app,"negociation",{"player_id":str(p.id)})
-		return
+	# Prolongation : la fenêtre de négociation (inchangée).
 	preload("res://ui/contract_negotiation.gd").open(app,p,recruiting)
 
 static func _context_text(parent:Node,text:String,id:String="") -> Label:

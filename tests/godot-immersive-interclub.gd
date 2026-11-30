@@ -78,8 +78,10 @@ func run() -> void:
 		# Le marché entre clubs est une sous-page du Recrutement (jamais une fenêtre) : même contenu, retour et Échap.
 		var page_market: Variant = app.management_ui.get("recrutement_page")
 		check(page_market is Dictionary and page_market.get("kind") == "interclub", "Clic réel ouvre la sous-page du marché " + str(resolution))
-		var dialog := app.get_node_or_null("InterclubMarket") as AcceptDialog
-		check(dialog != null and not dialog.visible, "Aucune fenêtre : le marché est dans la page " + str(resolution))
+		# Accord de Léo via le directeur, 30/11 : la page est construite en direct (marche_entre_clubs.gd), plus de fenêtre adoptée ;
+		# même contrôle : aucune fenêtre, le contenu (recherche, candidats) est dans la page.
+		var dialog := app.root_content.find_child("InterclubMarket", true, false) as Control
+		check(dialog != null and dialog.is_visible_in_tree() and app.get_node_or_null("InterclubMarket") == null, "Aucune fenêtre : le marché est dans la page " + str(resolution))
 		if dialog != null:
 			check(app.find_child("InterclubSearch", true, false) != null, "Recherche du vrai contenu")
 			check(not app.model.clubLife.interclubMarket.candidates.is_empty(), "Candidats du vrai worker présents")

@@ -10,11 +10,8 @@ static func disponible(app: Control, id: String) -> bool:
 ## Vrai si le dossier s'est ouvert ; faux sinon (l'appelant ouvre alors le club).
 static func ouvrir(app: Control, id: String, nom: String) -> bool:
 	if not disponible(app, id): return false
-	var marche: Variant = preload("res://ui/interclub_market_view.gd").open(app)
-	if not is_instance_valid(marche): return false
-	marche.search_field.text = nom
-	marche.query = nom
-	marche.page = 0
-	marche._redraw()
-	var fenetre := app.get_node_or_null("InterclubMarket") as Window
-	return fenetre != null and Profil.open_target(app, "interclub", id, fenetre)
+	# Page du dossier (sous-page du Recrutement) ; son retour mène au marché entre clubs filtré sur ce nom.
+	var etat: Dictionary = load("res://ui/immersive08/marche_entre_clubs.gd").etat(app)
+	etat.nom = nom
+	etat.club = -1
+	return load("res://ui/immersive08/recruitment_pages.gd").ouvrir_dossier(app, "interclub", id)

@@ -103,7 +103,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | · Tableau, tri, rafraîchissement | `ui/immersive08/recruitment_tableau.gd` | `_table`, `_columns_for`, `_entetes`, `_filtered`, `_refresh`, `_input` |
 | Fiche piste / Espoir | `ui/immersive08/fiche_page.gd` | `build` L19 |
 | Négociation contrat, offres | `ui/contract_negotiation.gd`, `negociation_agent.gd`, `offre_guidee.gd`, `offre_visuelle.gd` | `open` L71 |
-| Marché inter-clubs | `ui/interclub_market_view.gd` | `open` L44 |
+| Marché inter-clubs : page à lignes (filtres, tri, pré-contrat en clic direct) ; entrées `open` | `ui/immersive08/marche_entre_clubs.gd`, `ui/interclub_market_view.gd` | `construire`, `_lignes`, `_vue_precontrat` / `open` |
 | Budget transferts | `ui/transfer_budget.gd` | — |
 | Recrutement : sous-pages plein écran (relève, marché entre clubs, offres reçues, négociation, dossier, rapport du recruteur) ; ajouter une page = `PAGES`/`TITRES`/`build`/`cle` | `ui/immersive08/recruitment_pages.gd` | `ouvrir` L34, `build` L91, `_creer` L291 |
 | Transferts « un écran par offre » : kit commun (bandeaux budget et joueur, frise, fil des échanges, paliers cliquables, pastilles) et pages `affaires`, `offre_club` (A1), `reponse_club` (A2), `contrat_agent` (A3), `accord` (A4), `offre_recue` (V1) | `ui/immersive08/transfert_kit.gd`, `transfert_affaires.gd`, `transfert_offre.gd`, `transfert_reponse.gd`, `transfert_contrat.gd`, `transfert_accord.gd`, `transfert_vente.gd` | `squelette`, `apres_reponse` (appelé par `main_moteur.gd`) |

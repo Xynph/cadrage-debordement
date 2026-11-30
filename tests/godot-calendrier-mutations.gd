@@ -1,8 +1,8 @@
 extends SceneTree
 ## Calendrier du recrutement dans le vrai jeu (profil préparé par tests/godot-calendrier-mutations.cjs, vrai moteur),
-## fenêtre 1280×720 : Recrutement (RecruitmentWindow), Marché entre clubs (InterclubWindow, InterclubPreContractFilter,
-## InterclubPreContractStatus, fenêtre du pré-contrat PreContractNote/PreContractSalary/PreContractYears/
-## PreContractPremium/PreContractSubmit, confirmation PreContractConfirmation : libellé = action, focus sur Annuler), fiche
+## fenêtre 1280×720 : Recrutement (RecruitmentWindow), page Marché entre clubs (InterclubWindow, InterclubPreContractFilter,
+## pastille d'état InterclubEtat_<id>, vue du pré-contrat PreContractArrivee/PreContractAnnees_n/PreContractCran_n, clic
+## direct sur un cran : PreContractStatus), fiche
 ## joueur onglet Contrat (PlayerPreContract) et lien du courrier « precontrat_approche » (« Proposer une prolongation »,
 ## fiche du joueur sur l'onglet Contrat). Textes ≥ 13 px, aucun chevauchement.
 const G = preload("res://ui/carnet_skin.gd")
@@ -121,6 +121,19 @@ func courrier(info: Dictionary, capture: String, contexte: String) -> String:
 	await capturer(capture)
 	return affiche
 
+## Vue du pré-contrat du devis préparé : attend la lecture (fiche du club vendeur) puis remet le devis dans le modèle affiché.
+func afficher_devis() -> void:
+	app._render(false)
+	await poser(10)
+	var limite := Time.get_ticks_msec() + 20000
+	while app.waiting and Time.get_ticks_msec() < limite: await process_frame
+	await poser(4)
+	var candidats: Array = app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", [])
+	for i in candidats.size():
+		if candidats[i] is Dictionary and str(candidats[i].get("id", "")) == str(attendu.devis.id): candidats[i] = (attendu.devis as Dictionary).duplicate(true)
+	app._render(false)
+	await poser(10)
+
 func executer() -> void:
 	attendu = JSON.parse_string(OS.get_environment("CD_CALENDRIER_ATTENDU"))
 	var demande := OS.get_environment("CD_CALENDRIER_SIZE").split("x")
@@ -148,57 +161,52 @@ func executer() -> void:
 	await capturer("calendrier-recrutement.png")
 
 	# 2. Marché entre clubs : période des mutations, filtre des fins de contrat, pré-contrat signé.
-	var marche: AcceptDialog = load("res://ui/interclub_market_view.gd").open(app)
+	# Accord de Léo via le directeur, 30/11 : l'ancienne fenêtre est remplacée par la page à lignes (marche_entre_clubs.gd).
+	# Mêmes contrôles : période écrite (pastille, date en infobulle), filtre des fins de contrat, pré-contrat signé visible
+	# avec son arrivée au 1er juillet, textes lisibles.
+	var Marche = load("res://ui/immersive08/marche_entre_clubs.gd")
+	var nom_signe := ""
+	for person: Dictionary in Marche.candidats(app):
+		if str(person.id) == str(attendu.signe.id): nom_signe = str(person.name)
+	load("res://ui/interclub_market_view.gd").open(app, {"nom": nom_signe})
 	await poser(12)
-	verifier(marche != null and marche.visible, "marché entre clubs ouvert")
+	var marche := noeud(app, "InterclubMarket") as Control
+	verifier(marche != null and marche.is_visible_in_tree(), "marché entre clubs ouvert (page)")
 	if marche != null:
-		verifier(texte(marche, "InterclubWindow") == str(attendu.interclubNote) and texte(marche, "InterclubWindow").contains("1er mai"), "période des mutations écrite : " + texte(marche, "InterclubWindow"))
-		var filtre := noeud(marche, "InterclubPreContractFilter") as CheckButton
+		var periode := noeud(marche, "InterclubWindow") as Control
+		verifier(periode != null and periode.tooltip_text == str(attendu.interclubNote) and periode.tooltip_text.contains("1er mai"), "période des mutations : " + ("" if periode == null else periode.tooltip_text))
+		var filtre := noeud(marche, "InterclubPreContractFilterLien") as Button
 		verifier(filtre != null, "filtre des fins de contrat")
-		if filtre != null: filtre.button_pressed = true
-		await poser(6)
-		# Recherche sur le nom du joueur signé (pré-contrat) : sa carte affiche l'arrivée au 1er juillet.
-		var nom := ""
-		for person: Dictionary in marche._data().get("candidates", []):
-			if str(person.id) == str(attendu.signe.id): nom = str(person.name)
-		marche.search_field.text = nom
-		marche.search_field.text_changed.emit(nom)
+		if filtre != null: filtre.pressed.emit()
 		await poser(8)
-		verifier(texte(marche, "InterclubPreContractStatus") == str(attendu.signe.label), "pré-contrat signé : " + texte(marche, "InterclubPreContractStatus"))
+		marche = noeud(app, "InterclubMarket") as Control
+		verifier(bool(Marche.etat(app).fins), "filtre des fins de contrat actif")
+		var etat_signe := noeud(marche, "InterclubEtat_" + str(attendu.signe.id).validate_node_name()) as Control
+		verifier(etat_signe != null and str(etat_signe.get_meta("etat", "")) == "signe" and etat_signe.tooltip_text == str(attendu.signe.label), "pré-contrat signé : " + ("" if etat_signe == null else etat_signe.tooltip_text))
 		verifier(str(attendu.signe.label).contains("1er juillet"), "arrivée au 1er juillet")
 		textes_lisibles(marche, "marché entre clubs")
 		await capturer("calendrier-marche.png")
 
-		# 3. Fenêtre « Proposer un pré-contrat » (devis du moteur) et confirmation W1.
-		marche._precontract(attendu.devis)
-		await poser(10)
+		# 3. Vue du pré-contrat (devis du moteur) : arrivée, sans indemnité, durée en pastilles, salaire en crans avec la prime.
+		# Accord de Léo via le directeur, 30/11 : plus de champs à saisir ni de confirmation « Annuler » (clic direct) ; mêmes
+		# contrôles sur l'arrivée, la prime du devis et l'absence de commande tant que rien n'est cliqué. Comme l'ancien test
+		# (qui donnait `attendu.devis` à la fenêtre), la vue lit le devis préparé par le .cjs (règle « 12 mois avant la fin »
+		# posée seulement dans la préparation) : il est remis dans le modèle affiché, après la lecture de la fiche du club vendeur.
+		Marche.ouvrir_precontrat(app, str(attendu.devis.id))
+		await afficher_devis()
 		var devis: Dictionary = attendu.devis.preContract
-		verifier(texte(marche, "PreContractNote").contains("1er juillet"), "arrivée écrite : " + texte(marche, "PreContractNote"))
-		verifier(noeud(marche, "PreContractSalary") is SpinBox and noeud(marche, "PreContractYears") is SpinBox, "salaire et durée")
-		verifier(texte(marche, "PreContractPremium").contains(G.euros(devis.premium)), "prime à la signature : " + texte(marche, "PreContractPremium"))
-		var envoyer := noeud(marche, "PreContractSubmit") as Button
-		verifier(envoyer != null and not envoyer.disabled, "« Proposer le pré-contrat » disponible")
-		textes_lisibles(marche, "fenêtre du pré-contrat")
+		verifier(texte(app, "PreContractArriveeTexte").contains("1er juillet"), "arrivée écrite : " + texte(app, "PreContractArriveeTexte"))
+		verifier(noeud(app, "PreContractSansIndemnite") != null, "sans indemnité")
+		verifier(noeud(app, "PreContractAnnees_1") != null, "durée en pastilles")
+		var cran := noeud(app, "PreContractCran_0") as Button
+		var carte := noeud(app, "PreContractCran_0_carte") as Control
+		verifier(cran != null and carte != null and int(carte.get_meta("prime", -1)) == int(devis.premium), "prime à la signature du devis sur le premier cran : %s" % ("—" if carte == null else str(carte.get_meta("prime", -1))))
+		if cran != null: verifier(cran.size.y >= 24.0, "cran cliquable ≥ 24 px (%d)" % int(cran.size.y))
+		textes_lisibles(app.root_content, "vue du pré-contrat")
 		await capturer("calendrier-precontrat.png")
-		if envoyer != null:
-			envoyer.pressed.emit()
-			await poser(10)
-			var confirmation := noeud(app, "PreContractConfirmation") as Control
-			verifier(confirmation != null and confirmation.is_visible_in_tree(), "confirmation EN PLACE ouverte (aucune fenêtre)")
-			if confirmation != null:
-				verifier((noeud(app, "PreContractConfirmationOk") as Button).text.begins_with("SIGNER LE PRÉ-CONTRAT AVEC"), "libellé = action : " + (noeud(app, "PreContractConfirmationOk") as Button).text)
-				verifier((noeud(app, "PreContractConfirmationAnnuler") as Button).text == "Annuler", "bouton Annuler")
-				verifier(marche.gui_get_focus_owner() == noeud(app, "PreContractConfirmationAnnuler") or root.gui_get_focus_owner() == noeud(app, "PreContractConfirmationAnnuler"), "focus sur Annuler")
-				verifier(texte(confirmation, "PreContractConfirmHeading").contains("Aucune indemnité"), "sans indemnité : " + texte(confirmation, "PreContractConfirmHeading"))
-				verifier(texte(confirmation, "PreContractConfirmPremium").contains(G.euros(devis.premium)), "prime : " + texte(confirmation, "PreContractConfirmPremium"))
-				textes_lisibles(confirmation, "confirmation du pré-contrat")
-				await capturer("calendrier-confirmation.png")
-				(noeud(app, "PreContractConfirmationAnnuler") as Button).pressed.emit()
-				await poser(6)
-		verifier(not app.waiting, "Annuler n’envoie rien au moteur")
-		marche.hide(); marche.queue_free()
+		verifier(app.last_command != "precontract_offer", "rien n’est proposé au moteur sans clic")
+		load("res://ui/immersive08/recruitment_pages.gd").fermer(app)
 		await poser(6)
-
 	# 4. Fiche joueur, onglet Contrat : approche d'un autre club.
 	app.selected_player = str(attendu.approche.playerId)
 	app.management_ui.immersive_player_tab = 3
@@ -302,6 +310,33 @@ func executer() -> void:
 		await capturer("calendrier-effectif-court.png")
 		progression.dismiss()
 
+	# 9. Pré-contrat en clic direct (décision du directeur D6 = A, 30/11) : un clic sur le premier cran envoie
+	# `precontract_offer` (mêmes paramètres que l'ancienne fenêtre), sans confirmation ; la vue d'un pré-contrat signé (signé par
+	# la préparation, données réelles du moteur) montre l'état et la prime payée après coup. La signature elle-même est vérifiée
+	# côté moteur (tests/calendrier-mutations.cjs) : ici les règles du jeu ferment les pré-contrats en septembre.
+	var Marche9 = load("res://ui/immersive08/marche_entre_clubs.gd")
+	load("res://ui/interclub_market_view.gd").open(app)
+	Marche9.ouvrir_precontrat(app, str(attendu.signe.id))
+	app._render(false)
+	await poser(12)
+	var statut := noeud(app, "PreContractStatus") as Control
+	verifier(statut != null and statut.is_visible_in_tree() and statut.tooltip_text == str(attendu.signe.label), "état « Pré-contrat signé » : " + ("" if statut == null else statut.tooltip_text))
+	verifier(noeud(app, "PreContractPrimePayee") != null, "prime payée (▼) affichée après coup")
+	verifier(noeud(app, "PreContractCran_0") == null, "plus de crans une fois signé")
+	await capturer("calendrier-precontrat-signe.png")
+	Marche9.ouvrir_precontrat(app, str(attendu.devis.id))
+	await afficher_devis()
+	var cran9 := noeud(app, "PreContractCran_0") as Button
+	verifier(cran9 != null and not cran9.disabled, "premier cran cliquable")
+	if cran9 != null:
+		cran9.pressed.emit()
+		var limite := Time.get_ticks_msec() + 30000
+		while Time.get_ticks_msec() < limite and (app.waiting or app.last_command != "precontract_offer"): await process_frame
+		await poser(8)
+		verifier(app.last_command == "precontract_offer", "un clic envoie precontract_offer (aucune étape de plus)")
+		verifier(noeud(app, "PreContractConfirmation") == null and noeud(app, "PreContractConfirmationAnnuler") == null, "aucune confirmation")
+	load("res://ui/immersive08/recruitment_pages.gd").fermer(app)
+	await poser(6)
 	print("CALENDRIER ", JSON.stringify({"controles": controles, "failures": echecs}))
 	app.closing = true
 	app.bridge.stop()

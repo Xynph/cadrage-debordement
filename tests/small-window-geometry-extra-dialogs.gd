@@ -27,8 +27,9 @@ func dialogs() -> void:
 	await dialog_measure("regen-scouting")
 	load("res://ui/youth_development_view.gd").open(app)
 	await dialog_measure("youth-development")
-	load("res://ui/interclub_market_view.gd").open(app)
-	await dialog_measure("interclub-market")
+	# Accord de Léo via le directeur, 30/11 : le marché entre clubs n'est plus une fenêtre mais une page du Recrutement
+	# (marche_entre_clubs.gd) ; rien à mesurer comme fenêtre, la page est contrôlée par godot-transferts-ecrans et godot-calendrier-mutations.
+	records.append({"label":"interclub-market","resolution":[root.size.x,root.size.y],"status":"page_not_dialog"})
 	load("res://ui/competition_editor_view.gd").open(app)
 	await dialog_measure("competition-editor")
 	if app.model.get("epcrPreparation") is Dictionary:

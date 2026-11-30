@@ -30,6 +30,8 @@ const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août
 const ETAPES_ACHAT := ["Offre", "Réponse", "Contrat", "Accord"]
 const ETAPES_VENTE := ["Offre reçue", "Réponse", "Vente conclue"]
 const PAGES_ACHAT := ["offre_club", "reponse_club", "contrat_agent", "accord"]
+## Joueur libre (sans club, marché des pistes) : pas d'offre au club, l'affaire commence au contrat (étape 3 du moteur).
+const ETAPES_LIBRE := ["Contrat", "Accord"]
 const COULEUR_INDEMNITE := {"prudent": Pieces.TURQUOISE, "equitable": Pieces.VERT, "genereux": Pieces.BLEU}
 const MOT_INDEMNITE := {"prudent": "Prudent", "equitable": "Équitable", "genereux": "Généreux"}
 const ICONE_INDEMNITE := {"prudent": "shield", "equitable": "rating", "genereux": "money"}
@@ -82,6 +84,17 @@ static func affaire_du_joueur(app: Control, player_id: String) -> Dictionary:
 static func vente(a: Dictionary) -> bool:
 	return str(a.get("sens", "achat")) == "vente"
 
+## Affaire d'un joueur libre (pas de club vendeur ni de rivaux ; « Prime » à la signature, jamais « indemnité »).
+static func libre(a: Dictionary) -> bool:
+	return bool(a.get("libre", false)) or (not a.is_empty() and int(float(str(a.get("clubId", 0)))) < 0 and not vente(a))
+
+## Frise d'une affaire : 2 étapes pour un libre (étape moteur 3 → 1), 4 pour un achat entre clubs.
+static func etapes_de(a: Dictionary) -> Array:
+	return ETAPES_LIBRE if libre(a) else ETAPES_ACHAT
+
+static func rang_frise(a: Dictionary, etape: int) -> int:
+	return etape - 2 if libre(a) else etape
+
 ## Page de l'étape où en est l'affaire (refus à l'étape 1 : la réponse du club).
 static func page_de(a: Dictionary) -> String:
 	if vente(a): return "offre_recue"
@@ -115,6 +128,7 @@ static func ouvrir_liste(app: Control, sens: String = "vente") -> void:
 
 static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
 	oublier_devis(app)
+	cache(app).erase("rallonge")
 	load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, page, args)
 
 static func envoyer(app: Control, commande: String, payload: Dictionary) -> bool:
@@ -144,6 +158,54 @@ static func devis_contrat(app: Control, id: String) -> Dictionary:
 	return devis(app, "contrat|" + id, "affaire_devis_contrat", {"id": id},
 		func(d: Dictionary): return str(d.get("id", "")) == id and d.get("paliers") is Array and not (d.paliers as Array).is_empty() and (d.paliers[0] as Dictionary).has("salaire"))
 
+## Conditions de l'offre à un joueur libre (rôle promis, cran de prime, clause), gardées par joueur le temps de l'affaire :
+## {role: "" | titulaire…, cran: int, clause: "sans" | haute | moyenne | basse}.
+static func conditions_libre(app: Control, player_id: String) -> Dictionary:
+	var etat := cache(app)
+	if not etat.has("libre"): etat["libre"] = {}
+	if not (etat.libre as Dictionary).has(player_id): etat.libre[player_id] = {"role": "", "cran": 0, "clause": "sans"}
+	return etat.libre[player_id]
+
+## Charge utile des conditions (rôle, prime totale si un cran est choisi, clause hors « sans ») ajoutée au devis et à la proposition.
+static func charge_libre(app: Control, player_id: String, saisons: int = 3) -> Dictionary:
+	var c := conditions_libre(app, player_id)
+	var out := {}
+	if str(c.role) != "": out["role"] = str(c.role)
+	var offre: Variant = personne(app, player_id).get("offre")
+	if offre is Dictionary and int(c.cran) > 0:
+		var crans: Variant = (offre as Dictionary).get("crans", {}).get(str(clampi(saisons, 1, 3))) if (offre as Dictionary).get("crans") is Dictionary else null
+		if crans is Array and int(c.cran) < (crans as Array).size(): out["prime"] = int((offre as Dictionary).get("primeBase", 0)) + int(crans[int(c.cran)])
+	if str(c.clause) != "sans": out["clause"] = str(c.clause)
+	return out
+
+## Devis d'un joueur libre : par affaire si elle existe, sinon par joueur (rien n'est écrit tant qu'aucune proposition ne part).
+static func devis_libre(app: Control, id: String, player_id: String, saisons: int = 3) -> Dictionary:
+	var charge := charge_libre(app, player_id, saisons)
+	var payload := charge.duplicate()
+	if id.is_empty(): payload["playerId"] = player_id
+	else: payload["id"] = id
+	var cle := "libre|%s|%s|%s" % [id, player_id, JSON.stringify(charge)]
+	# Le temps que le devis des nouvelles conditions arrive, le dernier devis du joueur reste affiché (pas de clignotement :
+	# les pastilles restent cliquables, l'accueil estimé se met à jour à la réponse).
+	var recu := _devis_libre(app, cle, payload, id, player_id, charge)
+	var etat := cache(app)
+	if not recu.is_empty(): etat.dernier["libre_joueur|" + player_id] = recu
+	return recu if not recu.is_empty() else etat.dernier.get("libre_joueur|" + player_id, {})
+
+static func _devis_libre(app: Control, cle: String, payload: Dictionary, id: String, player_id: String, charge: Dictionary) -> Dictionary:
+	return devis(app, cle, "affaire_devis_contrat", payload,
+		func(d: Dictionary): return bool(d.get("libre", false)) and str(d.get("playerId", "")) == player_id and (id.is_empty() or str(d.get("id", "")) == id) 			and memes_options(d.get("options", {}), charge) and d.get("paliers") is Array and not (d.paliers as Array).is_empty())
+
+## Options rendues par le moteur (nombres relus en flottants) comparées à celles demandées.
+static func memes_options(recues: Variant, voulues: Dictionary) -> bool:
+	if not recues is Dictionary or (recues as Dictionary).size() != voulues.size(): return false
+	for cle: String in voulues:
+		if not (recues as Dictionary).has(cle): return false
+		var v: Variant = voulues[cle]
+		if (v is int or v is float) and int(float(str(recues[cle]))) != int(v): return false
+		if v is String and str(recues[cle]) != v: return false
+	return true
+
 ## Après une réponse du moteur (appelé par main_moteur.gd avant le rendu) : l'affaire change d'étape, la page suit ;
 ## un abandon revient à la liste ; les devis gardés sont oubliés (le jour, le budget et le vendeur ont pu changer).
 static func apres_reponse(app: Control, commande: String, ok: bool) -> void:
@@ -158,6 +220,7 @@ static func apres_reponse(app: Control, commande: String, ok: bool) -> void:
 		var courant: Dictionary = (etat as Dictionary)
 		var suite := {"kind": page_de(recue), "id": str(recue.get("id", "")), "player_id": str(recue.get("playerId", "")), "seller_id": int(float(str(recue.get("clubId", -1))))}
 		if courant.has("retour_page"): suite["retour_page"] = courant.retour_page
+		if bool(courant.get("libre", false)): suite["libre"] = true
 		app.management_ui.recrutement_page = suite
 
 ## Personne (notre effectif, marché, marché entre clubs) : sert au visage, à la lettre du staff et à l'ouverture de la fiche.
@@ -190,15 +253,15 @@ static func candidat_interclub(app: Control, id: String) -> Dictionary:
 	return {}
 
 ## « Approcher le joueur » : un joueur d'un autre club ouvre l'écran « Faire une offre » (le chemin normal), un joueur libre
-## garde sa négociation avec l'agent (page « Offre au joueur »). L'ancienne fenêtre du marché entre clubs reste appelable en code.
+## l'écran « Contrat avec l'agent » (affaire libre, créée à la première proposition). Une affaire ouverte reprend où elle en est.
 static func approcher(app: Control, id: String, retour: Dictionary = {}) -> void:
 	var candidat := candidat_interclub(app, id)
-	var Pages: Script = load("res://ui/immersive08/recruitment_pages.gd")
-	if candidat.is_empty():
-		Pages.ouvrir(app, "negociation", {"player_id": id})
-		return
 	var ouverte := affaire_du_joueur(app, id)
 	if not ouverte.is_empty(): ouvrir_affaire(app, ouverte, retour)
+	elif candidat.is_empty():
+		var args := {"player_id": id, "libre": true}
+		if not retour.is_empty(): args["retour_page"] = retour
+		ouvrir(app, "contrat_agent", args)
 	else:
 		var args := {"player_id": id, "seller_id": int(float(str(candidat.get("clubId", -1))))}
 		if not retour.is_empty(): args["retour_page"] = retour
@@ -497,8 +560,11 @@ static func bandeau_joueur(app: Control, cadre: Control, zone: Rect2, id: String
 	# Colonnes alignées sur la droite : club, contrat, potentiel, niveau, âge.
 	var x_club := droite - 400.0
 	legende(fond, x_club, 40, "Club")
-	if club_nom.is_empty(): club_nom = "—"
-	club(app, fond, x_club, 48, club_id, club_nom, 44, 21, "Transfert_commun_club")
+	if club_id == null or int(float(str(club_id))) < 0:
+		pastille(fond, x_club, 56, "Libre", Pieces.TURQUOISE, "people", "Transfert_commun_libre")
+	else:
+		if club_nom.is_empty(): club_nom = "—"
+		club(app, fond, x_club, 48, club_id, club_nom, 44, 21, "Transfert_commun_club")
 	var x_contrat := x_club - 240.0
 	legende(fond, x_contrat, 40, "Contrat")
 	var fin: Variant = base.get("contratFin", base.get("contractEnd"))
@@ -555,7 +621,7 @@ static func fil(app: Control, cadre: Control, zone: Rect2, a: Dictionary, nom_cl
 		var point := D.rect(fond, Rect2(30, y + 12, 14, 14), couleur, Charte.RAYON_PILULE)
 		point.name = "Transfert_commun_fil_point_%d" % i
 		if i < echanges.size() - 1: D.line(fond, Vector2(36, y + 28), Vector2(37.5, y + hauteur_ligne + 8), Charte.FILET, 1.5)
-		var qui := "Nous" if de == "nous" else nom_club if de == "club" else nom_agent
+		var qui := "Nous" if de == "nous" else (nom_club if not nom_club.is_empty() else "—") if de == "club" else nom_agent
 		var ligne := D.text(fond, 64, y + 20, "%s · %s" % [date_courte(e.get("jour")), qui], 17, Charte.IVOIRE_2, 600, zone.size.x - 200, HORIZONTAL_ALIGNMENT_LEFT, true)
 		ligne.name = "Transfert_commun_fil_qui_%d" % i
 		var somme := chiffre(fond, 64, y + 62, montant(e), couleur, 32, 300)
@@ -656,6 +722,10 @@ static func action(cadre: Control, zone: Rect2, libelle: String, id: String, app
 static func squelette(app: Control, cadre: Control, titre: Label, libelle_titre: String, courante: int, a: Dictionary, joueur: Dictionary, player_id: String, club_id: Variant, club_nom: String, nom_agent: String = "Agent", rallonge: int = 0, etapes: Array = ETAPES_ACHAT, nom_fil: String = "") -> Dictionary:
 	D.place(cadre, Rect2(0, 146, LARGEUR, HAUTEUR))
 	titre.text = libelle_titre.to_upper()
+	# Joueur libre : frise à 2 étapes (Contrat, Accord), rang décalé de l'étape du moteur.
+	if etapes == ETAPES_ACHAT and libre(a):
+		etapes = ETAPES_LIBRE
+		courante = rang_frise(a, courante)
 	frise(cadre.get_parent() as Control, etapes, courante)
 	bandeau_budget(app, cadre, Rect2(24, 18, LARGEUR - 48, 62), rallonge)
 	fil(app, cadre, FIL, a, club_nom if nom_fil.is_empty() else nom_fil, nom_agent)

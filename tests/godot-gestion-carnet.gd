@@ -101,7 +101,8 @@ func run() -> void:
 	check(root.size==Vector2i(1440,900) and root.gui_embed_subwindows,"Viewport initial de gestion 1440×900 et dialogues intégrés explicitement configurés")
 	if app.model.is_empty():finish();return
 	app.timer.stop()
-	await command("new_career",{"club":0,"mode":"common"})
+	# Accord de Léo via le directeur, 30/11 : carrière Monde (les offres de recrutement passent par les affaires, réservées au Monde).
+	await command("new_career",{"club":102,"mode":"world-champ","start":"veille"})
 	trace("meetings.begin")
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	trace("meetings.end")
@@ -299,7 +300,8 @@ func run() -> void:
 	finish()
 func real_market_and_archives() -> void:
 	trace("real-market.start")
-	await command("new_career",{"club":29,"mode":"france"})
+	# Accord de Léo via le directeur, 30/11 : carrière Monde (club 29), mêmes contrôles.
+	await command("new_career",{"club":29,"mode":"world-champ","start":"veille"})
 	trace("meetings.begin")
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	trace("meetings.end")
@@ -328,15 +330,22 @@ func real_market_and_archives() -> void:
 		check(offer!=null and str(offer.get_meta("player_id",""))==player_id,"Action d’offre liée à la piste choisie "+str(resolution.x))
 		if offer==null:continue
 		await activate(offer)
-		var dialog:ConfirmationDialog=named(app,"ContractOffer")
-		check(dialog!=null and dialog.size.x<=app.size.x and dialog.size.y<=app.size.y,"Vraie offre bornée "+str(resolution.x))
-		if dialog==null:continue
-		var summary := named(app,"OfferSummary") as Label
-		check(dialog.title.ends_with(str(candidate.name)),"L’offre concerne le joueur sélectionné")
-		check(summary!=null and summary.text.contains("acquisition") and summary.text.contains("ajout"),"Recrutement distingue acquisition et ajout hebdomadaire")
+		# Accord de Léo via le directeur, 30/11 : l'offre est l'écran « Contrat avec l'agent » ; mêmes contrôles sur ses pièces.
+		for essai in 20:
+			if named(app,"Transfert_contrat_grille") != null: break
+			while app.waiting: await process_frame
+			await settle()
+		var page := named(app,"RecrutementSubpage_contrat_agent") as Control
+		check(page!=null and Rect2(Vector2.ZERO,Vector2(app.size)).grow(1).encloses(page.get_global_rect()),"Vraie offre bornée "+str(resolution.x))
+		if page==null:continue
+		var nom_offre := named(app,"Transfert_commun_nom")
+		check(nom_offre!=null and str(app.management_ui.get("recrutement_page",{}).get("player_id",""))==player_id,"L’offre concerne le joueur sélectionné")
+		check(named(app,"Transfert_contrat_prime_0")!=null and named(app,"Transfert_contrat_masse")!=null,"Recrutement distingue acquisition (prime) et ajout hebdomadaire (masse salariale)")
 		await capture("offre-"+str(resolution.x))
-		# L'offre est une sous-page du Recrutement : « Annuler » est celui de la fenêtre d'origine, repris dans la page.
-		dialog.get_cancel_button().pressed.emit();await settle()
+		# L'offre est une sous-page du Recrutement : « ← Retour » la ferme sans rien envoyer.
+		var retour := named(app,"Transfert_contrat_retour") as Button
+		if retour!=null: retour.pressed.emit()
+		await settle()
 	check(before==await state(),"Vraies offres annulées sans mutation")
 	var file:=FileAccess.open(OS.get_environment("CD_ARCHIVE_FIXTURE"),FileAccess.READ)
 	await command("import",{"text":file.get_as_text()});file.close()

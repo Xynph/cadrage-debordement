@@ -121,7 +121,8 @@ test('Calendrier du recrutement : périodes, pré-contrats et courrier d’appro
     assert.deepEqual(rapport.failures, []);
     assert.ok(rapport.controles >= 25, 'contrôles : ' + rapport.controles);
     assert.equal(r.status, 0, journal.slice(-3000));
-    if (graphique) for (const f of ['calendrier-recrutement.png', 'calendrier-marche.png', 'calendrier-precontrat.png', 'calendrier-confirmation.png', 'calendrier-fiche.png',
+    // Accord de Léo via le directeur, 30/11 : plus de confirmation du pré-contrat (clic direct) ; la capture de l'état signé la remplace.
+    if (graphique) for (const f of ['calendrier-recrutement.png', 'calendrier-marche.png', 'calendrier-precontrat.png', 'calendrier-precontrat-signe.png', 'calendrier-fiche.png',
       'calendrier-ventes.png', 'calendrier-point-mercato.png', 'calendrier-echos-mercato.png', 'calendrier-effectif-court.png']) assert.ok(fs.existsSync(path.join(sortie, f)), 'capture ' + f);
     console.log('Captures : ' + sortie);
   } finally { fs.rmSync(profil, { recursive: true, force: true }); }
