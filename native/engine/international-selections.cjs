@@ -45,6 +45,20 @@ function seasonWindows(releaseWindows, date, names = {}, competitionNames = {}) 
  return rows;
 }
 
+// Prochaine fenêtre de chaque sélection (début et FIN), au-delà des 90 jours et de la saison en cours : l'écran Sélections
+// en tire la colonne RETOUR et la fin de fenêtre des Offres. Une fenêtre en cours compte (through >= date).
+function nationWindows(releaseWindows, date, competitionNames = {}) {
+ const next = {};
+ for (const window of releaseWindows) {
+  if (window.through < date) continue;
+  const known = next[window.nation];
+  if (known && (known.from < window.from || (known.from === window.from && known.through <= window.through))) continue;
+  next[window.nation] = { competitionId: window.competitionId, competition: competitionNames[window.competitionId] ?? window.competitionId,
+   from: window.from, through: window.through };
+ }
+ return next;
+}
+
 // Pressentis : rang du joueur dans la liste que le moteur choisirait aujourd'hui, bruité de ±2 places de façon stable.
 // Probable = nettement dans le groupe (sous 70 % de sa taille), possible = jusqu'à la limite, peu probable = juste derrière.
 function pressentis(prospects, { date, seed = 0, players = [], names = {}, competitionNames = {} }) {
@@ -104,4 +118,4 @@ function jobBoard({ teams, rankings, managedNation = null, seed = 0, date, reput
  return rows.sort((a, b) => JOB_STATUSES.indexOf(a.status) - JOB_STATUSES.indexOf(b.status) || a.tier - b.tier);
 }
 
-module.exports = { worldRankings, seasonWindows, pressentis, jobBoard, baseStatus, seasonBounds, CHANCES, JOB_STATUSES, hash };
+module.exports = { worldRankings, seasonWindows, nationWindows, pressentis, jobBoard, baseStatus, seasonBounds, CHANCES, JOB_STATUSES, hash };

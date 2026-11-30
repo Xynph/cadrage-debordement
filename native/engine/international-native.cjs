@@ -405,6 +405,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       pressentis:selections.pressentis(overview.prospects,{date,seed:profile.career.seed,players,names:teamNames,competitionNames}),
     };
     model.international.availability.seasonWindows = selections.seasonWindows(overview.releaseWindows,date,teamNames,competitionNames);
+    model.international.availability.nationWindows = selections.nationWindows(overview.releaseWindows,date,competitionNames);
     // Tournée d'été (reprise.cjs) : mêmes internationaux et mêmes dates de retour que « La reprise ».
     if (model.international.availability.clubManaged && run("typeof CDReprise!=='undefined'")) {
       const tour = JSON.parse(run('JSON.stringify(CDReprise.absentees(S))'));
