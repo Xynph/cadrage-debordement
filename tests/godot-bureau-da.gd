@@ -183,6 +183,30 @@ func carte_et_classement(taille: Vector2i) -> void:
 		for league: Dictionary in app.model.get("leagues", []):
 			if league.get("id") == app.model.get("meta", {}).get("leagueId"): total = league.get("rows", []).size()
 		if total > 0: check(lignes + masques == total, "%s : chaque club du classement est affiché ou compté dans « … +N » (%d + %d / %d)" % [nom, lignes, masques, total])
+		# Accord de Léo via le directeur (30/11) : aucun club d'une zone (qualification, barrage, relégation) caché, ni notre
+		# club, ni l'adversaire, ni le premier ; dès 1366 × 768, aucun club caché du tout.
+		var Zones: Script = load("res://ui/immersive08/standings_zones.gd")
+		var G: Script = load("res://ui/game_skin.gd")
+		var adverse: Variant = app.model.next.get("away", {}).get("id") if app.model.next.get("home", {}).get("id") == app.model.club.get("id") else app.model.next.get("home", {}).get("id")
+		var caches: Array[String] = []
+		for league: Dictionary in app.model.get("leagues", []):
+			if league.get("id") != app.model.get("meta", {}).get("leagueId"): continue
+			var rangs: Array = league.get("rows", [])
+			for i in rangs.size():
+				var ligne: Dictionary = rangs[i]
+				if classement.find_child("OfficeStandingRow_" + str(G.n(ligne.get("id", ""))), true, false) != null: continue
+				caches.append(str(ligne.get("name", ligne.get("id", ""))))
+				check(Zones.of(ligne).is_empty(), "%s : club de zone jamais caché (%s)" % [nom, str(ligne.get("name", ""))])
+				check(i > 0 and ligne.get("id") != app.model.club.get("id") and ligne.get("id") != adverse, "%s : premier, notre club et l'adversaire toujours visibles (%s caché)" % [nom, str(ligne.get("name", ""))])
+		if taille.y >= 768: check(caches.is_empty(), "%s : aucun club caché derrière « … +N » (%s)" % [nom, ", ".join(caches)])
+	# Les (i) de mini-fiche : zone cliquable d'au moins 24 px réels, 720p compris (accord de Léo via le directeur, 30/11).
+	for info: Node in page().find_children("CarteJoueurInfo_*", "Control", true, false):
+		var icone := info as Control
+		if not icone.is_visible_in_tree(): continue
+		var zone := icone.get_node_or_null("CarteJoueurInfoZone") as Control
+		var cote := icone.size * icone.get_global_transform_with_canvas().get_scale()
+		if zone != null: cote = cote.max(zone.size * zone.get_global_transform_with_canvas().get_scale())
+		check(minf(cote.x, cote.y) >= 24.0, "%s : (i) %s cliquable sur au moins 24 px (%.1f × %.1f)" % [nom, icone.name, cote.x, cote.y])
 
 ## Teintes de la carte pour des paires de clubs réelles du jeu (couleurs du monde) : adversaire aux couleurs proches des
 ## nôtres (Meadowbridge contre Alder Fen), adversaire ardoise (Greycliff), bleu profond, gris neutre : jamais un gris,
