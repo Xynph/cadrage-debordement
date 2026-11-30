@@ -46,6 +46,8 @@ const TIMELINE_H := 190
 ## zone de contenu, posée par office_canvas.gd avant la construction ; hauteur de la carte du prochain match (unités).
 static var echelle := 0.9736
 static var fixture_h := float(FIXTURE_H)
+## Aucun résultat ni duel à montrer (avant le 1er match) : la bande du bas de la carte disparaît, la carte rend sa hauteur.
+static var forme_vide := false
 
 ## Hauteur (unités) d'une cible cliquable d'au moins 24 px réels à l'écran.
 static func atteinte(hauteur: float) -> float:

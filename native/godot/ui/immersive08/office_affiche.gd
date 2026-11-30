@@ -85,6 +85,7 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	var away: Dictionary = next.get("away", {})
 	var own: Variant = model.get("club", {}).get("id")
 	var adversaire: Dictionary = away if home.get("id") == own else home
+	forme_vide = bande_vide(app)
 	var teintes := _teintes(model, adversaire)
 	var encre: Color = teintes.encre
 	var style := (card.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
@@ -96,11 +97,11 @@ static func _prochain(card: Panel, app: Control, next: Dictionary, w: int) -> vo
 	# Photo de stade voilée : une texture sur la couleur du club, jamais un aplat qui la masque.
 	# Hauteur de la carte réglée par la page (tient sur un écran) : positions verticales à l'échelle k, cibles d'au moins 24 px.
 	var k := fixture_h / float(FIXTURE_H)
-	var photo := D.photo(card, P.fixture_ground(model.meta, "office-hero"), Rect2(0, 0, w, fixture_h), .5)
+	var photo := D.photo(card, P.fixture_ground(model.meta, "office-hero"), Rect2(0, 0, w, carte_h()), .5)
 	photo.name = "OfficeFixturePhoto"
 	photo.modulate = Color(1, 1, 1, .2 if encre == Charte.IVOIRE else .12)
 	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var voile := D.rect(card, Rect2(0, 0, w, fixture_h - _forme_h()), Color(Charte.NUIT, .16 if encre == Charte.IVOIRE else .0))
+	var voile := D.rect(card, Rect2(0, 0, w, carte_h() - _forme_h()), Color(Charte.NUIT, .16 if encre == Charte.IVOIRE else .0))
 	voile.name = "OfficeFixtureVeil"
 	var match_label := str(next.get("label", P.league_name(model)))
 	var location := "NEUTRE" if next.get("neutral", false) else "À DOMICILE" if home.get("id") == own else "À L’EXTÉRIEUR"
@@ -228,8 +229,9 @@ static func _rang_forme(card: Control, app: Control, club: Dictionary, cx: float
 static func _bande_forme(card: Panel, app: Control, next: Dictionary, home: Dictionary, away: Dictionary, w: int) -> void:
 	var model: Dictionary = app.model
 	var own: Variant = model.get("club", {}).get("id")
+	if forme_vide: return
 	var fh := _forme_h()
-	var y0 := fixture_h - fh
+	var y0 := carte_h() - fh
 	var bande := D.rect(card, Rect2(0, y0, w, fh), Color(Charte.NUIT, .5))
 	bande.name = "OfficeFaceAFace"
 	var avant: Dictionary = model.get("clubLife", {}).get("avantMatch") if model.get("clubLife", {}).get("avantMatch") is Dictionary else {}
@@ -239,10 +241,12 @@ static func _bande_forme(card: Panel, app: Control, next: Dictionary, home: Dict
 		var nous: bool = club.get("id") == own
 		var gauche := cote == 0
 		var mots := ["NOS 5", "DERNIERS"] if nous else ["LEURS 5", "DERNIERS"]
+		var resultats := _nos_resultats(model) if nous else _leurs_resultats(model, formes, club, next)
+		# Aucun résultat de ce côté : ni étiquette ni vignette.
+		if resultats.is_empty(): continue
 		for i in 2:
 			var etiquette := _anton(card, 32.0 if gauche else w - 32.0, y0 + fh / 2.0 - 2.0 + i * maxf(24.0, corps_min() + 2.0), mots[i], 18, Charte.IVOIRE_2, 110, HORIZONTAL_ALIGNMENT_LEFT if gauche else HORIZONTAL_ALIGNMENT_RIGHT)
 			etiquette.name = "OfficeFormeTitre%d_%d" % [cote, i]
-		var resultats := _nos_resultats(model) if nous else _leurs_resultats(model, formes, club, next)
 		# Vignettes à la largeur de leur contenu (corps minimal compris) ; sans place (petite fenêtre), les plus anciennes
 		# s'effacent (trois au moins de chaque côté).
 		var vw := _largeur_vignette(resultats)
@@ -306,7 +310,29 @@ static func _vignette_resultat(card: Panel, app: Control, r: Dictionary, x: floa
 
 ## Hauteur de la bande des derniers résultats (unités), à l'échelle de la carte, jamais sous une cible de 24 px.
 static func _forme_h() -> float:
+	if forme_vide: return 0.0
+	return _forme_h_pleine()
+
+static func _forme_h_pleine() -> float:
 	return maxf(FORME_H * fixture_h / float(FIXTURE_H), atteinte(52.0) + 24.0)
+
+## Hauteur réelle de la carte : sans bande du bas, elle rend sa hauteur à la page.
+static func carte_h() -> float:
+	return fixture_h - (_forme_h_pleine() if forme_vide else 0.0)
+
+## Vrai si la bande du bas n'aurait rien à montrer : ni résultat de l'un ou l'autre club, ni dernier duel (direct, semaine
+## exempte : pas de bande non plus, la carte garde alors sa hauteur normale).
+static func bande_vide(app: Control) -> bool:
+	var model: Dictionary = app.model
+	var next: Dictionary = model.next if model.get("next") is Dictionary else {}
+	if next.is_empty() or not Office.live_match(model).is_empty(): return false
+	var own: Variant = model.get("club", {}).get("id")
+	var avant: Dictionary = model.get("clubLife", {}).get("avantMatch") if model.get("clubLife", {}).get("avantMatch") is Dictionary else {}
+	var formes: Array = avant.get("formeMatchs", []) if avant.get("formeMatchs") is Array else []
+	for club: Dictionary in [next.get("home", {}), next.get("away", {})]:
+		var nous: bool = club.get("id") == own
+		if not (_nos_resultats(model) if nous else _leurs_resultats(model, formes, club, next)).is_empty(): return false
+	return _duel_donnees(avant).is_empty()
 
 ## Largeur d'une vignette de résultat : écusson, pastille, score le plus large au corps réel.
 static func _largeur_vignette(resultats: Array) -> float:
@@ -320,10 +346,10 @@ static func _cible_match(app: Control, id: String) -> Dictionary:
 	return cible if Office.reading_available(app, cible) else {}
 
 ## Dernier face-à-face (avant-match du moteur) : issue, score de notre point de vue, date ; rien s'il n'y en a pas.
-static func _dernier_duel(card: Panel, app: Control, avant: Dictionary, cx: float, y0: float) -> void:
+static func _duel_donnees(avant: Dictionary) -> Dictionary:
 	var conf: Dictionary = avant.get("confrontations", {}) if avant.get("confrontations") is Dictionary else {}
 	var derniers: Array = conf.get("derniers", []) if conf.get("derniers") is Array else []
-	if derniers.is_empty(): return
+	if derniers.is_empty(): return {}
 	var d: Dictionary = derniers[0]
 	var issue := str(d.get("issue", ""))
 	var pour := -1
@@ -338,7 +364,16 @@ static func _dernier_duel(card: Panel, app: Control, avant: Dictionary, cx: floa
 		elif d.get("domicile", false): pour = a
 		else: pour = b
 		contre = a + b - pour
-	if pour < 0: return
+	if pour < 0: return {}
+	return {"d": d, "issue": issue, "pour": pour, "contre": contre}
+
+static func _dernier_duel(card: Panel, app: Control, avant: Dictionary, cx: float, y0: float) -> void:
+	var donnees := _duel_donnees(avant)
+	if donnees.is_empty(): return
+	var d: Dictionary = donnees.d
+	var issue: String = donnees.issue
+	var pour: int = donnees.pour
+	var contre: int = donnees.contre
 	var titre := _anton(card, cx, y0 + 36, "DERNIER DUEL", 18, Charte.IVOIRE_2, 300, HORIZONTAL_ALIGNMENT_CENTER)
 	titre.name = "OfficeLastDuelTitle"
 	var score := "%d-%d" % [pour, contre]

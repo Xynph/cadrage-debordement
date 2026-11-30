@@ -101,9 +101,11 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	# Carte du prochain match : un tiers de la hauteur (430 à 500 unités).
 	Socle.fixture_h = clampf(roundf(hauteur * .34), 400.0, float(FIXTURE_H))
 	var y := 0.0
-	var fixture := _plate(page, Rect2(0, y, largeur, Socle.fixture_h), "OfficeFixture")
+	Socle.forme_vide = bande_vide(app)
+	var carte_h := carte_h()
+	var fixture := _plate(page, Rect2(0, y, largeur, carte_h), "OfficeFixture")
 	_fixture(fixture, app, largeur)
-	y += Socle.fixture_h + GAP
+	y += carte_h + GAP
 	var hc := floorf(hauteur - y)
 	# Petite densité : le classement s'élargit (noms entiers au plancher de 12 px), le milieu et le courrier se resserrent.
 	var cols: Array = ([860, 690, 666] if C.density < .6 else [820, 700, 696]) if C.density < .7 else COL_W

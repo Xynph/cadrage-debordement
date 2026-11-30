@@ -104,6 +104,8 @@ func _disposer_bureau(zone: Control) -> void:
 	parole.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bulle.add_child(parole)
 	parole.max_lines_visible = 3
+	# Hauteur bornée à son texte : sans clip, l'autowrap pose d'abord un minimum de 17 lignes (354 px) avant la largeur.
+	parole.clip_text = true
 	D.place(parole, Rect2(inc + 20, 12, parole_w, minf(texte_h + 4.0, bulle_h - 12.0)))
 	if not action.is_empty():
 		_bureau_suivre = Link.styled_button(bulle, Rect2(inc + 14, bulle_h - 8 - maxf(36.0, ceilf(25.5 / (C.density * .95))), bulle_w - inc - 28, maxf(36.0, ceilf(25.5 / (C.density * .95)))), str(action.get("libelle", "Suivre le conseil")), 20, Charte.IVOIRE, "GabiBureauSuivre")
