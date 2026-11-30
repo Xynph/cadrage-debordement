@@ -176,13 +176,24 @@ func run() -> void:
 		fixture.append(p)
 	app.model.market=fixture
 	app.management_ui.compare=[str(fixture[0].id),str(fixture[1].id)]
-	Comparison.open(app,str(fixture[0].id),{});await settle()
-	var comparison: AcceptDialog=app.find_child("MarketComparison",true,false)
-	var rating_row: HBoxContainer=comparison.find_child("MarketComparisonRow_rating",true,false)
-	var potential_row: HBoxContainer=comparison.find_child("MarketComparisonRow_potential",true,false)
-	check(rating_row.get_child(1).text==Notation.texte_champ(fixture[0],"rating",false,app.model) and rating_row.get_child(2).text==Notation.texte_champ(fixture[1],"rating",false,app.model) and not rating_row.get_child(1).text.contains("7"),"Comparateur : lettres du staff tirées des intervalles, scalaires étrangers ignorés")
-	check(RegEx.create_from_string("^(Même lettre|[+-]?\\d+ crans?)$").search(comparison.find_child("MarketComparisonDelta_rating",true,false).text)!=null,"Comparateur : écart en crans de lettre, jamais en points")
-	check(potential_row.get_child(1).text==Notation.texte_champ(fixture[0],"potential",false,app.model) and potential_row.get_child(1).get_theme_color("font_color")==G.POTENTIAL_COLOR,"Comparateur : potentiel orange")
+	# Accord de Léo via le directeur, 30/11 : l'ancienne fenêtre « MarketComparison » est remplacée par la page plein écran
+	# « Comparateur » (pastille « Comparer » du Recrutement) ; mêmes contrôles, seule la page attendue change : lettres du
+	# staff en pastilles (méta « lettre »), écart montré par ▲ sur les lettres, jamais en points.
+	app.management_ui.market.player_id=str(fixture[0].id);app._navigate("Recrutement");await settle()
+	var compare_market: Button=app.find_child("CompareMarket",true,false)
+	check(compare_market!=null,"Pastille Comparer du Recrutement")
+	if compare_market!=null:compare_market.pressed.emit();await settle()
+	var comparison: Control=app.find_child("ImmersiveComparateur",true,false)
+	check(comparison!=null and app.route=="Comparateur","Comparateur plein écran ouvert depuis le Recrutement")
+	var lettre := func(nom: String) -> String:
+		var n: Node=comparison.find_child(nom,true,false) if comparison!=null else null
+		return str(n.get_meta("lettre","")) if n!=null else "<absent>"
+	var valeur := func(nom: String) -> String:
+		var n: Label=comparison.find_child(nom,true,false) as Label if comparison!=null else null
+		return n.text if n!=null else "<absent>"
+	check(lettre.call("RadarSynthese0_NiveauLettre")==Notation.texte_champ(fixture[0],"rating",false,app.model) and lettre.call("RadarSynthese1_NiveauLettre")==Notation.texte_champ(fixture[1],"rating",false,app.model) and not lettre.call("RadarSynthese0_NiveauLettre").contains("7"),"Comparateur : lettres du staff tirées des intervalles, scalaires étrangers ignorés")
+	check(RegEx.create_from_string("\\d").search(valeur.call("RadarSynthese0_Niveau")+valeur.call("RadarSynthese1_Niveau"))==null and valeur.call("RadarSynthese0_Niveau")!="<absent>","Comparateur : écart en lettres (▲), jamais en points")
+	check(lettre.call("RadarSynthese0_PotentielLettre")==Notation.texte_champ(fixture[0],"potential",false,app.model),"Comparateur : potentiel en lettre du staff")
 	check(Comparison.value(fixture[0],"attribute:tackling",{})==null,"Attributs contrôlés masqués au premier suivi")
 	await capture("comparaison-fourchettes-cas-ui-controle-1440")
 	await clear_dialogs()

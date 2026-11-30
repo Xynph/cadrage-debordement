@@ -86,12 +86,10 @@ func _filters(positions: Array) -> void:
 			app.management_ui.market.focus = "MarketReset"
 			app._render(false))
 		reset.accessibility_name = "Réinitialiser les filtres · %d actifs" % actifs
-		# Compteur de filtres actifs, collé à « Réinitialiser ».
+		# Compteur de filtres actifs, collé à « Réinitialiser » : pastille d'état neutre (pas l'apparence d'un bouton, aucun
+		# clic), le nombre et l'icône ; le détail en infobulle.
 		if actifs > 0:
-			var compte := _pastille(self, x + reset.size.x / C.density + 6.0, Y_FILTRES + 2, str(actifs), "settings", "MarketFiltresActifs", Charte.IVOIRE, Callable())
-			compte.tooltip_text = P.plural(actifs, "filtre actif", "filtres actifs")
-			compte.focus_mode = Control.FOCUS_NONE
-			compte.mouse_default_cursor_shape = Control.CURSOR_ARROW
+			Pieces.pastille(self, x + reset.size.x / C.density + 6.0, Y_FILTRES + 2, str(actifs), "settings", "MarketFiltresActifs", P.plural(actifs, "filtre actif", "filtres actifs"), Charte.IVOIRE_2, Color.TRANSPARENT)
 	# Pastilles d'action, de droite à gauche sur la rangée des postes : « Comparer », « Recherche ciblée », puis celles de
 	# la ligne des onglets qui n'y tenaient pas.
 	var y_actions := Y_FILTRES + (2.0 if tab == 3 else 49.0)
@@ -121,9 +119,9 @@ func _filter_changed() -> void:
 
 func _choisir_groupe(id: String) -> void:
 	state.poste_groupe = id
-	if not id.is_empty():
-		state.position = "Tous"
-		state.position_libre = true
+	# Un groupe ou « Tous postes » remplace le poste précis venu d'un besoin du club.
+	state.position = "Tous"
+	state.position_libre = true
 	state.scroll = 0
 	state.focus = "PostePastille_" + (id if not id.is_empty() else "tous")
 	app._render(false)
@@ -136,4 +134,17 @@ func _pastilles_postes() -> void:
 	Bandeau.poser(self, Rect2(0, Y_BANDEAU, WIDTH, bas - Y_BANDEAU))
 	if tab == 3: return
 	var marche: Array = app.model.get("market", [])
-	Listes.pastilles_postes(self, Vector2(Bandeau.MARGE, Y_FILTRES + 46.0), Listes.compter_groupes(marche), marche.size(), str(state.get("poste_groupe", "")), _choisir_groupe)
+	# Pastilles propres au Recrutement (pastille commune `_pastille`, cible ≥ 24 px à 720p) ; celles de l'Effectif
+	# (Listes.pastilles_postes) ne changent pas. « Tous postes » n'est allumé que si aucun poste ni groupe n'est filtré.
+	var comptes := Listes.compter_groupes(marche)
+	var groupe := str(state.get("poste_groupe", ""))
+	var poste_libre := str(state.get("position", "Tous")) == "Tous"
+	var definitions: Array = [["", "Tous postes", marche.size()]]
+	for g: Array in Listes.GROUPES: definitions.append([g[0], g[1], comptes.get(g[0], 0)])
+	var x := Bandeau.MARGE
+	for d: Array in definitions:
+		var id: String = d[0]
+		var est := id == groupe and (not id.is_empty() or poste_libre)
+		var b := _pastille(self, x, Y_FILTRES + 49.0, "%s %d" % [str(d[1]), int(d[2])], "", "PostePastille_" + (id if not id.is_empty() else "tous"), Charte.IVOIRE, func(): _choisir_groupe(id), est)
+		b.accessibility_name = "%s, %d%s" % [str(d[1]), int(d[2]), " · actif" if est else ""]
+		x += b.size.x / C.density + 8.0

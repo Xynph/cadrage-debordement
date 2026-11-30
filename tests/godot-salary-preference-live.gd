@@ -83,15 +83,31 @@ func run() -> void:
 		var reopened := Prefs.new()
 		check(reopened.load_profile(str(app.model.meta.dataDir)) and reopened.data.salary_period==unit,"Choix réellement relu sur disque : "+unit)
 		check(FileAccess.get_sha256(profile)==before,"Préférence ne modifie pas carrière : "+unit)
-		var comparison_holder := VBoxContainer.new()
-		var a: Dictionary=app.model.market[0]
-		var b: Dictionary=app.model.market[-1]
-		preload("res://ui/immersive08/recruitment_comparison.gd")._row(comparison_holder,"Salaire","salary",[a,b],{}," €")
-		var row := comparison_holder.get_child(0)
-		check(row.get_child(1).text==Salary.amount(a.salary),"Comparateur montant salarial dans unité "+unit)
-		var delta := float(b.salary)-float(a.salary)
-		check(row.get_child(3).text==("+" if delta>0 else "")+Salary.amount(delta),"Écart salarial comparable sans précision perdue : "+unit)
-		comparison_holder.free()
+		# Accord de Léo via le directeur, 30/11 : l'ancienne fenêtre « Comparer » (ligne Salaire) est supprimée ; le Comparateur
+		# plein écran ne montre plus de salaire. Mêmes contrôles sur l'écran qui montre le salaire des deux pistes côte à
+		# côte : la tuile « Salaire demandé » du Recrutement, piste A puis piste B, dans l'unité choisie.
+		# Pistes A et B : la première et la dernière ligne de la liste (onglet Recherche, sans filtre).
+		app.management_ui.market.merge({"immersive_tab":1,"followed":false,"position":"Tous","poste_groupe":"","search":""},true)
+		app._navigate("Recrutement");await settle()
+		var lignes: Array=app.root_content.find_children("MarketPlayer_*","Button",true,false)
+		check(lignes.size()>=2,"Deux pistes dans la liste du Recrutement")
+		if lignes.size()<2:await app._close(1);return
+		var marche := func(id: String) -> Dictionary:
+			for p: Dictionary in app.model.market:
+				if str(p.id)==id:return p
+			return {}
+		var a: Dictionary=marche.call(str(lignes[0].get_meta("player_id")))
+		var b: Dictionary=marche.call(str(lignes[-1].get_meta("player_id")))
+		var tuiles: Array[String]=[]
+		for piste: Dictionary in [a,b]:
+			app.management_ui.market.player_id=str(piste.id)
+			app._navigate("Recrutement");await settle()
+			var tuile: Node=app.root_content.find_child("RecruitmentCostSalary",true,false)
+			tuiles.append(" | ".join(texts(tuile)) if tuile!=null else "<absente>")
+		check(tuiles[0].contains(Salary.amount(a.salary)),"Recrutement : montant salarial dans unité "+unit+" ("+tuiles[0]+")")
+		var unite := Salary.period_label(false).to_lower()
+		check(tuiles[1].contains(Salary.amount(b.salary)) and tuiles[0].to_lower().contains(unite) and tuiles[1].to_lower().contains(unite),"Salaires des deux pistes comparables dans la même unité sans précision perdue : "+unit+" ("+tuiles[1]+")")
+		app.selected_player=str(person.id);app._navigate("Effectif");await settle()
 		await capture("salaire-joueur-"+unit+"-1440")
 	var target: Dictionary={}
 	for candidate: Dictionary in app.model.market:

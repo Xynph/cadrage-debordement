@@ -25,6 +25,7 @@ func _header() -> void:
 		var libres: Dictionary = calendrier.get("freeAgents", {}) if calendrier.get("freeAgents") is Dictionary else {}
 		var ouvert: bool = libres.get("open", true)
 		Pieces.pastille(self, 0, 58, fenetre_courte(str(calendrier.get("summary", ""))), "check" if ouvert else "clock", "RecruitmentWindow", str(calendrier.get("detail", "")), Pieces.VERT if ouvert else Pieces.ROUGE, Charte.PANNEAU_3, func(): _ouvrir_onglet(1))
+		_cible_pastille(self, "RecruitmentWindow")
 
 const MOIS_COURTS := {"janvier": "janv.", "février": "févr.", "mars": "mars", "avril": "avr.", "mai": "mai", "juin": "juin", "juillet": "juil.", "août": "août", "septembre": "sept.", "octobre": "oct.", "novembre": "nov.", "décembre": "déc."}
 
@@ -186,6 +187,7 @@ func _needs() -> void:
 			var largeur_pastille := minf(Pieces.largeur_pastille(str(pastilles[k][0])), 300.0)
 			droite_pastille -= largeur_pastille
 			Pieces.pastille(carte, droite_pastille, 28, str(pastilles[k][0]), "", str(pastilles[k][1]), str(pastilles[k][2]), pastilles[k][3], Charte.FILET if choisi else Charte.PANNEAU_3, pastilles[k][4])
+			_cible_pastille(carte, str(pastilles[k][1]))
 			droite_pastille -= 8.0
 		for enfant in carte.get_children():
 			if enfant is Control: (enfant as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -212,7 +214,9 @@ func _tabs() -> void:
 		# Charte §7.1 : onglet en pilule ; actif = aplat crème, texte PANNEAU.
 		bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
 		bouton.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
-		D.tab_state(bouton, Vector2(largeur, 44), choisi, "")
+		# Pilule de 44 unités, portée à 24 px affichés au moins à 720p (C.reach), centrée sur la même ligne.
+		var h_onglet := C.reach(44.0)
+		D.tab_state(bouton, Vector2(largeur, h_onglet), choisi, "")
 		bouton.icon = null
 		var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PILULE, 18)
 		focus.set_border_width_all(2)
@@ -228,7 +232,7 @@ func _tabs() -> void:
 			state.focus = "MarketSearch" if i == 1 else id
 			app._render(false))
 		add_child(bouton)
-		D.place(bouton, Rect2(x, 244, largeur, 44))
+		D.place(bouton, Rect2(x, 266 - h_onglet / 2.0, largeur, h_onglet))
 		x += largeur + 8
 	# Sources : le marché des joueurs (cette liste), les autres clubs et la relève sont des écrans à part.
 	var droite := float(WIDTH) - 8.0

@@ -20,7 +20,15 @@ func _cout() -> void:
 	nom.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 	nom.name = "RecruitmentCostName"
 	var bouton_nom := _reading_area(cost, Rect2(20, 44, 430, 50), {"kind":"market", "id":player_id}, "RecruitmentNameLink", str(player.get("name", "Dossier")))
-	if bouton_nom != null: CarteSurvol.lier_info(app, bouton_nom, player_id, "market")
+	var info_nom := CarteSurvol.lier_info(app, bouton_nom, player_id, "market") if bouton_nom != null else null
+	if info_nom != null and C.dense():
+		# (i) porté à 24 px affichés au moins à 720p (C.reach), centré sur la hauteur du nom ; il reste juste à droite.
+		var t := float(C.px(C.reach(24.0)))
+		info_nom.custom_minimum_size = Vector2(t, t)
+		info_nom.size = Vector2(t, t)
+		var centrer := func(): if is_instance_valid(info_nom) and is_instance_valid(bouton_nom): info_nom.position.y = (bouton_nom.size.y - t) / 2.0
+		bouton_nom.resized.connect(centrer)
+		centrer.call()
 	var statut: String = {"counter":"contre-offre reçue", "withdrawn":"discussion rompue", "signed":"contrat signé"}.get(str(player.get("negotiation", {}).get("status", "")) if player.get("negotiation") is Dictionary else "", "avant négociation")
 	var detail := "%s · %s ans · %s" % [str(player.get("pos", "—")), G.n(player.get("age", "—")), statut]
 	Kit.texte(cost, 24, 116, detail, Charte.IVOIRE_2, 470, 18 if C.density >= .75 else 16)

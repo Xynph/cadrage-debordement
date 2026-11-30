@@ -41,7 +41,9 @@ func _table() -> void:
 	var panel := D.rect(self, Rect2(0, TABLE_TOP + _dy, WIDTH, HEADER_H + ROWS_H - _dy + 4), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	panel.name = "ImmersiveMarketTable"
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	var entete := D.rect(panel, Rect2(0, 0, WIDTH, HEADER_H), Color.TRANSPARENT, 0)
+	# Bande des en-têtes : 32 unités, portée à 24 px affichés au moins à 720p ; la liste perd d'autant (panneau inchangé).
+	var h_entete := _h_entete()
+	var entete := D.rect(panel, Rect2(0, 0, WIDTH, h_entete), Color.TRANSPARENT, 0)
 	entete.name = "MarketHeader"
 	Bandeau.peindre_entete(entete)
 	entete.set_meta("rows_origin", Vector2(0, TABLE_TOP + _dy))
@@ -51,7 +53,7 @@ func _table() -> void:
 	table_scroll.mouse_force_pass_scroll_events = false
 	table_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(table_scroll)
-	D.place(table_scroll, Rect2(0, HEADER_H, WIDTH, ROWS_H - _dy))
+	D.place(table_scroll, Rect2(0, h_entete, WIDTH, ROWS_H - _dy - (h_entete - HEADER_H)))
 	table_scroll.get_v_scroll_bar().value_changed.connect(func(value: float): state.scroll = int(value))
 	table_rows = Control.new()
 	table_rows.name = "ImmersiveMarketRows"
@@ -99,11 +101,12 @@ func _entetes() -> void:
 			state["report_sort" if tab == 3 else "sort"] = cle
 			_filter_changed())
 		entete.add_child(tri)
-		D.place(tri, Rect2(col.x - 8, 0, col.w + 16, HEADER_H))
+		D.place(tri, Rect2(col.x - 8, 0, col.w + 16, _h_entete()))
 		# En-tête souligné à la largeur de son texte, comme sur l'Effectif (choix de Léo du 21/11/2026).
 		var lt := Kit.largeur(str(col.titre) + " ▼", 16) + 30.0
 		tri.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		D.place(tri, Rect2((col.x + col.w - lt + 12.0) if col.align == 2 else col.x - 12.0, 1, lt, HEADER_H - 2))
+		D.place(tri, Rect2((col.x + col.w - lt + 12.0) if col.align == 2 else col.x - 12.0, 1, lt, _h_entete() - 2))
+		_cible(tri)
 
 func _pied() -> void:
 	D.line(self, Vector2(0, HAUTEUR - 52), Vector2(WIDTH, HAUTEUR - 52), Charte.FILET)
@@ -112,13 +115,14 @@ func _pied() -> void:
 	count.name = "MarketCount"
 	add_child(count)
 	D.place(count, Rect2(0, HAUTEUR - 46, 900, 36))
-	direction = _pastille(self, 1010, HAUTEUR - 45, "Décroissant", "arrow", "MarketDirection", Charte.IVOIRE_2, func():
+	# Sens du tri : ▼ / ▲ comme les en-têtes (plus de flèche →).
+	direction = _pastille(self, 1010, HAUTEUR - 45, "▼ Décroissant", "", "MarketDirection", Charte.IVOIRE_2, func():
 		state["report_descending" if tab == 3 else "descending"] = not _sort_descending()
 		_filter_changed())
 	direction.tooltip_text = "Sens du tri"
 	_refresh_count()
 	# Raccourcis clavier : un « ? » en bas à droite, la liste des touches au survol.
-	Pieces.info(self, WIDTH - 30, HAUTEUR - 42, "Raccourcis : ↑ ↓ choisir une piste · A approcher · I aperçu · Échap menu", "Raccourcis", "?")
+	_cible(Pieces.info(self, WIDTH - 30, HAUTEUR - 42, "Raccourcis : ↑ ↓ choisir une piste · A approcher · I aperçu · Échap menu", "Raccourcis", "?"))
 
 
 func _refresh_count() -> void:
@@ -137,8 +141,10 @@ func _refresh_count() -> void:
 		var vers_suivis := Callable(self, "_ouvrir_onglet").bind(2) if tab != 2 else Callable()
 		x += Pieces.pastille(count, x, 1, "%d / %d pistes" % [_results_count, total], "", "MarketCountTracks", "", Pieces.BLEU if tab != 1 else Charte.IVOIRE, Charte.PANNEAU_3, vers_recherche) + 8.0
 		x += Pieces.pastille(count, x, 1, P.plural(suivies, "suivie", "suivies"), "", "MarketCountFollowed", "", Pieces.TURQUOISE if tab != 2 else Charte.IVOIRE, Charte.PANNEAU_3, vers_suivis) + 8.0
-	direction.text = "Décroissant" if _sort_descending() else "Croissant"
-	direction.size.x = C.px(_largeur_pastille(direction.text, true))
+		_cible_pastille(count, "MarketCountTracks")
+		_cible_pastille(count, "MarketCountFollowed")
+	direction.text = "▼ Décroissant" if _sort_descending() else "▲ Croissant"
+	direction.size.x = C.px(_largeur_pastille(direction.text, false))
 	direction.position.x = C.px(x + 16)
 
 func _filtered() -> Array:

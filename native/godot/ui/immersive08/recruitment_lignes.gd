@@ -128,7 +128,8 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		etoile.disabled = app.waiting or not app._live().is_empty() or app.model.meta.get("phase", "") == "ended" or not context is Dictionary
 		etoile.pressed.connect(func(): app._command("manager_recruitment_watch", {"context": context.duplicate(true), "playerId": player_id}))
 		row.add_child(etoile)
-		D.place(etoile, Rect2(4, 0, 48, h))
+		# 48 unités de large, portées à 24 px affichés au moins à 720p (C.reach), sans mordre sur le portrait (x 56).
+		D.place(etoile, Rect2(2, 0, maxf(48.0, C.reach(48.0)), h))
 	# Action de la ligne : Observer (choisit la piste, le coût s'affiche en bas), En cours, Approcher (écran d'offre).
 	if tab != 3 and not player.is_empty():
 		var col := _col("action")
@@ -153,7 +154,8 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 				var bloc := cost.find_child("ObserveRecruitment", true, false) as Control
 				if bloc != null: bloc.grab_focus.call_deferred())
 		row.add_child(action)
-		D.place(action, Rect2(col.x + 6, 2, col.w - 12, h - 4))
+		# Toute la hauteur de la ligne (≥ 24 px affichés à 720p).
+		D.place(action, Rect2(col.x + 6, 0, col.w - 12, h))
 	# Nom et portrait : survol = rien, clic = fiche complète ; la carte joueur vient seulement du « i » juste après le nom
 	# (0,5 s de survol, ou focus + I) : règle de Léo du 25/11.
 	var entity_target := {"kind":"report", "id":str(item.id)} if tab == 3 else {"kind":"market", "id":player_id}
@@ -165,7 +167,8 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		# Liaison clavier seulement (focus + I) : sans « carte_info », le guetteur n'ouvre rien au survol du nom.
 		CarteSurvol.lier(app, nom_lien, player_id, "market")
 		var police: Font = C.font(700)
-		var ti := 24.0 if C.dense() else 18.0
+		# (i) : 18 unités dès 1080p ; à 720p, porté à 24 px affichés (C.reach), toujours juste après le nom.
+		var ti := C.reach(24.0) if C.dense() else 18.0
 		var largeur := minf(largeur_nom - 26.0 - ti, police.get_string_size(str(item.get("name", "—")), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density)
 		CarteSurvol.icone(app, row, Rect2(x_nom + largeur + 6, (h - ti) / 2.0, ti, ti), player_id, "market")
 	if tab != 3 and not report.is_empty():

@@ -170,6 +170,28 @@ static func _h_ligne() -> float:
 static func _h_pastille() -> float:
 	return C.reach(34.0)
 
+## Hauteur (unités) de la bande des en-têtes de tri : 32, portée à 24 px affichés au moins sous la densité 0,75.
+static func _h_entete() -> float:
+	return C.reach(HEADER_H)
+
+## Zone cliquable déjà placée (pixels) portée à 24 px affichés au moins sous la densité 0,75 (C.reach), autour de son
+## centre : liens des pastilles d'état (`Pieces.pastille`, « …Lien »), étoile de suivi. Rien ne change dès 1080p.
+static func _cible(zone: Control) -> void:
+	if zone == null or not C.dense(): return
+	var h := float(C.px(C.reach(zone.size.y / C.density)))
+	if h > zone.size.y:
+		zone.position.y -= (h - zone.size.y) / 2.0
+		zone.size.y = h
+	var w := float(C.px(C.reach(zone.size.x / C.density)))
+	if w > zone.size.x:
+		zone.position.x -= (w - zone.size.x) / 2.0
+		zone.size.x = w
+
+## Agrandit le lien (« <id>Lien ») d'une pastille d'état posée par `Pieces.pastille` sous `parent`.
+static func _cible_pastille(parent: Node, id: String) -> void:
+	if parent == null: return
+	_cible(parent.find_child(id + "Lien", true, false) as Control)
+
 ## Largeur (unités) d'une pastille d'action portant ce mot (avec ou sans icône).
 static func _largeur_pastille(texte: String, icone: bool) -> float:
 	var mot := C.font(600).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(18)).x / C.density if not texte.is_empty() else 0.0
