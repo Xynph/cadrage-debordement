@@ -167,11 +167,12 @@ function factory(){
  }
  // Conférence obligatoire « de temps en temps » (décision de Léo, 30/11/2026) : elle arrive par un courrier et arrête
  // « Continuer » jusqu'aux réponses, sans délégation. Pour ne pas en avoir à chaque match, seuls l'arrivée (ou la
- // rentrée), le derby, la phase finale et le bilan de saison sont toujours convoqués ; une conférence ordinaire (autre
- // affiche, après-match marquant, recrue marquante, rumeur) exige un vrai événement, un écart irrégulier de 3 à 5
- // semaines depuis la précédente (déterministe : club, saison, rang de la conférence dans la saison) et n'est jamais
- // placée la semaine qui précède un derby, une phase finale ou la fin de saison (bilan).
- const PRESS_GAP_MIN=3,PRESS_GAP_MAX=5;
+ // rentrée), le derby, les demi-finales et finales et le bilan de saison sont toujours convoqués ; une conférence
+ // ordinaire (autre affiche ou tour de phase finale, après-match marquant, recrue marquante, rumeur) exige un vrai
+ // événement, un écart irrégulier de 3 à 5 semaines depuis la précédente (déterministe : club, saison, rang de la
+ // conférence dans la saison) et n'est jamais placée dans les deux semaines qui précèdent un derby, une demi-finale ou
+ // une finale, ni la semaine qui précède la fin du championnat ou un tour de phase finale pas encore tiré.
+ const PRESS_GAP_MIN=3,PRESS_GAP_MAX=5,MAJOR_STAGES=['semi','final'];
  const hash32=t=>{let h=2166136261;for(const ch of String(t)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
  const seasonEntries=s=>(s.pressInvitations?.entries||[]).filter(e=>e.context.season===s.season&&e.context.club===s.club);
  function lastPressWeek(s){
@@ -190,8 +191,17 @@ function factory(){
   const mine=(s.worldMode?.fixtures||[]).filter(f=>(f.season===undefined||f.season===s.season)&&([own,s.club].includes(f.homeId)||[own,s.club].includes(f.awayId)));
   // Plus de match de championnat ou de poule après la semaine suivante : phases finales (pas encore tirées) ou bilan.
   if(!mine.some(f=>f.week>w+1&&['league','pool'].includes(f.phase)))return true;
-  return mine.filter(f=>f.week===w+1).some(f=>!['league','pool'].includes(f.phase)||derbyAgainst(s,opponentOf(s,f)));
+  // Parcours en phase finale en cours (un tour joué ces trois dernières semaines) : le tour suivant (demi-finale ou
+  // finale, pas encore tiré) peut tomber la semaine suivante.
+  if(mine.some(f=>!['league','pool'].includes(f.phase)&&f.week<=w&&f.week>=w-3))return true;
+  return nextWeekMajor(s,mine);
  }
+ // Grand moment déjà tiré dans les deux semaines qui suivent : derby, demi-finale ou finale.
+ function nextWeekMajor(s,mine){
+  const w=weekOf(s);
+  return mine.filter(f=>f.week===w+1||f.week===w+2).some(f=>MAJOR_STAGES.includes(f.phase)||derbyAgainst(s,opponentOf(s,f)));
+ }
+ const ownFixtures=s=>{const own=ownId(s);return (s.worldMode?.fixtures||[]).filter(f=>(f.season===undefined||f.season===s.season)&&([own,s.club].includes(f.homeId)||[own,s.club].includes(f.awayId)));};
  const ordinaryAllowed=s=>spaced(s)&&!beforeMajor(s);
  // Après-match marquant : affiche (derby, coupe d'Europe, gros adversaire, phase finale), écart d'au moins 20 points,
  // série de 4 victoires ou de 3 défaites, climat de crise, ou six semaines sans conférence (la presse revient aux
@@ -213,9 +223,15 @@ function factory(){
   if(f&&!playedThisSeason(s)&&!heldThisSeason(s))return 'arrival';
   if(!heldThisSeason(s))return null;
   const a=affiche(s);
-  // Derby : toujours convoqué. Phase finale : toujours, sauf une conférence déjà tenue la semaine précédente (deux tours
-  // de suite ne donnent pas deux conférences d'affilée).
-  if(a){const d=daysToFixture(s,f),always=a.kind==='derby'||a.kind==='finale'&&weekOf(s)-lastPressWeek(s)>=2;return d>=0&&d<=2&&(always||a.kind!=='finale'&&ordinaryAllowed(s))?(a.kind==='finale'?'knockout':'prematch'):null;}
+  // Derby, demi-finale et finale : toujours convoqués (décision du directeur, 30/11/2026), même une semaine après une
+  // autre conférence. Les autres tours de phase finale sont des conférences ordinaires (écart et semaine suivante),
+  // sans la règle de fin de championnat qui les empêcherait toutes.
+  if(a){
+   const d=daysToFixture(s,f);if(!(d>=0&&d<=2))return null;
+   if(a.kind==='derby')return 'prematch';
+   if(a.kind==='finale')return MAJOR_STAGES.includes(f.phase)||spaced(s)&&!nextWeekMajor(s,ownFixtures(s))?'knockout':null;
+   return ordinaryAllowed(s)?'prematch':null;
+  }
   if(!ordinaryAllowed(s))return null;
   if(freshSigning(s))return 'recrue';
   if(rumour(s))return 'rumeur';
