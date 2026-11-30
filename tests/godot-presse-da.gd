@@ -120,6 +120,16 @@ func run() -> void:
 	check(page().find_child("PressTabs", true, false) == null and page().find_child("PressCanvasTab2", true, false) == null and page().find_children("PressPerson_*", "Button", true, false).is_empty(), "Plus d'onglet Portraits ni de relations avec les journalistes")
 	check_buttons("Journal")
 	check_tailles("Journal 1080p")
+	# Les noms de clubs de la feuille sont des liens (fiche du club) : même contrôle que l'ancien journal, sur la nouvelle page.
+	var clubs: Array = []
+	for bouton: Button in visible_buttons():
+		if str(bouton.get_meta("entity_kind", "")) == "club": clubs.append(bouton)
+	check(not clubs.is_empty(), "Les noms de clubs du journal sont des liens")
+	if not clubs.is_empty():
+		await click(clubs[0])
+		check(app.route != "Classements", "Clic sur un club : on change d'écran (" + str(app.route) + ")")
+		app._navigate("Presse")
+		await settle(10)
 	# Rien ne dit à quoi touche un article : ni mot de tonalité, ni pastille d'effet, ni relation.
 	var interdits := ["Tendue", "Neutre", "Fraîche", "Relation", "Portraits", "Effet", "Direction +", "Médias +", "Pression +", "Supporters +"]
 	for etiquette: Label in page().find_children("*", "Label", true, false):
@@ -171,6 +181,8 @@ func run() -> void:
 	await click(page().find_child("RevueVueJournal", true, false))
 	root.size = Vector2i(1280, 720)
 	await settle(10)
+	# Fenêtre réduite sans reconstruction de la page : les cibles (onglets, pastilles, liens de l'en-tête) restent d'au moins 24 px.
+	if page() != null: check_tailles("Journal 720p (fenêtre réduite)")
 	app._navigate("Presse")
 	await settle(10)
 	check(page() != null and page().find_child("RevuePapier", true, false) != null, "1280x720 : la feuille de journal est affichée")

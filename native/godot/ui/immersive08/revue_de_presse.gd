@@ -112,6 +112,7 @@ static func _t(parent: Node, x: float, y: float, w: float, texte: String, police
 	etiquette.add_theme_constant_override("line_spacing", int(pas - police.get_height(px)))
 	var largeur := float(C.px(w))
 	var n := _lignes(police, texte, px, largeur)
+	if align == HORIZONTAL_ALIGNMENT_FILL and n <= 2: etiquette.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if max_lignes > 0:
 		n = mini(n, max_lignes)
 		etiquette.max_lines_visible = max_lignes
@@ -288,8 +289,8 @@ static func _sous_barre(page: Control, ctx: Dictionary) -> void:
 		etat["vue"] = v
 		etat["page"] = 0
 		page.app._render(false)
-	_pilule(page, Rect2(0, HAUT + 4, 190, 48), "Journal", vue == "journal", func(): changer.call("journal"), "RevueVueJournal")
-	_pilule(page, Rect2(198, HAUT + 4, 230, 48), "Historique", vue == "historique", func(): changer.call("historique"), "RevueVueHistorique")
+	_pilule(page, Rect2(0, HAUT + 4, 190, 52), "Journal", vue == "journal", func(): changer.call("journal"), "RevueVueJournal")
+	_pilule(page, Rect2(198, HAUT + 4, 230, 52), "Historique", vue == "historique", func(): changer.call("historique"), "RevueVueHistorique")
 	var x0 := 1120.0
 	var i := 0
 	for j: Dictionary in Donnees.jauges(ctx.app.model):
@@ -377,8 +378,15 @@ static func _journal(page: Control, ctx: Dictionary) -> float:
 	y += ht + 4
 	var hc := _t(feuille, MARGE, y, 1640, str(une.chapo), _police_texte(650), 25, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.28, "UneChapo")
 	var hs := _signature(feuille, ctx, une, W - MARGE - 420, y, 48, "une", 420)
-	_filet_v(feuille, W - MARGE - 440, y, maxf(hc, hs))
-	var h_une := maxf(hc, hs)
+	# Écussons et noms des deux clubs de l'article, sous le chapeau : clic = fiche du club.
+	var hcl := 0.0
+	var cx_club := MARGE
+	for kc in mini(2, une.clubs.size()):
+		var hh_club := _club_lien(feuille, ctx, une.clubs[kc], cx_club, y + hc + 2, 360.0)
+		hcl = maxf(hcl, hh_club)
+		cx_club += 380.0
+	_filet_v(feuille, W - MARGE - 440, y, maxf(hc + hcl, hs))
+	var h_une := maxf(hc + hcl, hs)
 	_zone(feuille, Rect2(MARGE, y - ht - 4, 1640, ht + 4 + hc), func(): _ouvrir(ctx, une), "RevueUne", "Ouvrir l'article : " + str(une.titre))
 	y += h_une + 12
 	# Trois colonnes
@@ -396,11 +404,19 @@ static func _journal(page: Control, ctx: Dictionary) -> float:
 	hy += 10
 	var corps: Array = une.corps
 	if corps.size() > 0: hy += _lettrine(feuille, x1, hy, col_w, str(corps[0]), 19.0)
+	if corps.size() > 1: hy += _t(feuille, x1, hy, col_w, str(corps[1]), _police_texte(400), 19, ENCRE, HORIZONTAL_ALIGNMENT_FILL, 0, 1.34, "UneCorps2") + 10
 	var bas1 := hy
+	# Colonne 3 : article du terrain avec photo
+	var sep3 := _filet_v(feuille, x3 - 12, haut_cols, 380)
+	var t3: Dictionary = n.terrain
+	var ty := y
+	if not t3.is_empty():
+		ty += _article_papier(feuille, ctx, t3, x3, ty, col_w, true, "terrain")
+	var bas3 := ty
 	# Colonne 2 : suite du texte, citation, en bref
 	var sep2 := _filet_v(feuille, x2 - 12, haut_cols, 380)
 	var cy := y
-	for k in range(1, corps.size()):
+	for k in range(2, mini(corps.size(), 4)):
 		cy += _t(feuille, x2, cy, col_w, str(corps[k]), _police_texte(400), 19, ENCRE, HORIZONTAL_ALIGNMENT_FILL, 0, 1.34, "UneCorps%d" % (k + 1)) + 10
 	var jn: Dictionary = une.get("journaliste", {})
 	var cit_h := _t(feuille, x2 + 18, cy + 14, col_w - 36, "« %s »" % str(une.citation), _police_titre(700), 25, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.15, "UneCitation")
@@ -425,20 +441,15 @@ static func _journal(page: Control, ctx: Dictionary) -> float:
 		cy += _t(feuille, x2, cy, col_w, "EN BREF", C.BOLD, 16, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2) + 4
 		for k in breves.size():
 			var b: Dictionary = breves[k]
+			# Les brèves comblent la place laissée par les autres colonnes, sans la dépasser (au moins une).
+			if k > 0 and cy + 56.0 > maxf(bas1, bas3) + 16.0: break
 			var hb := _t(feuille, x2, cy + 6, col_w, "%s  %s" % [str(b.date_courte).to_upper(), str(b.titre)], _police_texte(450), 17, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 2, 1.25, "Breve%d" % k)
-			var pas_b := maxf(hb + 14.0, 52.0)
+			var pas_b := maxf(hb + 14.0, 56.0)
 			_filet(feuille, x2, cy + pas_b - 2, col_w, 1, FILET)
 			var cible := b
 			_zone(feuille, Rect2(x2, cy, col_w, pas_b - 3), func(): _ouvrir(ctx, cible), "RevueBreve%d" % k, "Ouvrir l'article : " + str(b.titre))
 			cy += pas_b
 	var bas2 := cy
-	# Colonne 3 : article du terrain avec photo
-	var sep3 := _filet_v(feuille, x3 - 12, haut_cols, 380)
-	var t3: Dictionary = n.terrain
-	var ty := y
-	if not t3.is_empty():
-		ty += _article_papier(feuille, ctx, t3, x3, ty, col_w, true, "terrain")
-	var bas3 := ty
 	y = maxf(bas1, maxf(bas2, bas3)) + 6.0
 	sep2.size.y = C.px(y - haut_cols)
 	sep3.size.y = C.px(y - haut_cols)
@@ -480,13 +491,33 @@ static func _manchette_media(feuille: Control, ctx: Dictionary, j: Dictionary, x
 	var nom := str(j.nom).to_upper()
 	var taille := 30.0 if genre == "radio" else 25.0
 	var largeur := police.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
-	var marque := 36.0 + 10.0
-	var gx := x if not droite else x + 440.0 - largeur - marque
-	_marque(feuille, genre, gx, y + 24, 34, ENCRE)
-	_t(feuille, gx + marque + (14 if genre == "radio" else 0), y + 20, 440, nom, police, taille, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "Media_" + str(j.nom).validate_node_name())
-	var zone := Rect2(gx - 6, y - 4, largeur + marque + 24, 62)
+	var h_marque := 34.0
+	var l_marque := h_marque * (1.7 if genre == "radio" else 1.0)
+	var total := l_marque + 14.0 + largeur + 6.0
+	var gx := x if not droite else x + 440.0 - total
+	_marque(feuille, genre, gx, y + 24, h_marque, ENCRE)
+	_t(feuille, gx + l_marque + 14.0, y + 20, largeur + 8.0, nom, police, taille, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "Media_" + str(j.nom).validate_node_name())
+	var zone := Rect2(gx - 6, y - 4, total + 12, 62)
 	var nom_media := str(j.nom)
 	_zone(feuille, zone, func(): _ouvrir_media(ctx, nom_media), "RevueMedia_" + nom_media.validate_node_name(), "Média : " + nom_media)
+
+## Écusson et nom d'un club de l'article : clic = fiche du club (même navigation que « Dans le monde »).
+static func _club_lien(feuille: Control, ctx: Dictionary, id: Variant, x: float, y: float, w: float, sombre: bool = false) -> float:
+	var page: Control = ctx.page
+	var club: Dictionary = page._target_club(page.app, A._cle_id(id))
+	if club.is_empty(): return 0.0
+	var h := 52.0
+	var nom := G.club_name(club)
+	var cr := G.crest(club, C.px(36))
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	feuille.add_child(cr)
+	D.place(cr, Rect2(x + 4, y + 8, 36, 36))
+	var couleur := Charte.IVOIRE if sombre else ENCRE
+	_t(feuille, x + 50, y + 13, w - 56, nom, C.BOLD, 19, couleur, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15, "ClubNom")
+	var cle := A._cle_id(id)
+	var bouton := _zone(feuille, Rect2(x, y, w, h), func(): page.open_target(page.app, "club", cle), "RevueClub_" + ("fen_" if sombre else "") + cle.validate_node_name(), "Fiche du club : " + nom, sombre)
+	bouton.set_meta("entity_kind", "club")
+	return h
 
 static func _legende(a: Dictionary) -> String:
 	var noms: Array = a.get("noms", [])
@@ -502,7 +533,7 @@ static func _article_papier(feuille: Control, ctx: Dictionary, a: Dictionary, x:
 	if avec_image:
 		_image(feuille, str(a.image), Rect2(x, y + h, w, 160), true, "Image_" + cle)
 		h += 168
-	h += _t(feuille, x, y + h, w, str(a.chapo), _police_texte(450), 18.5, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 4, 1.32, "Chapo_" + cle) + 8
+	h += _t(feuille, x, y + h, w, str(a.chapo), _police_texte(450), 18.5, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 6, 1.32, "Chapo_" + cle) + 8
 	var hs := _signature(feuille, ctx, a, x, y + h + 4, 42, cle, w)
 	var bloc := Rect2(x, y, w, h)
 	_zone(feuille, bloc, func(): _ouvrir(ctx, a), "RevueArticle_" + cle, "Ouvrir l'article : " + str(a.titre))
@@ -510,7 +541,9 @@ static func _article_papier(feuille: Control, ctx: Dictionary, a: Dictionary, x:
 
 ## Premier paragraphe à lettrine : grande initiale sur trois lignes, texte justifié autour puis pleine largeur.
 static func _lettrine(parent: Control, x: float, y: float, w: float, texte: String, taille: float) -> float:
-	if texte.length() < 2: return _t(parent, x, y, w, texte, _police_texte(400), taille, ENCRE, HORIZONTAL_ALIGNMENT_FILL, 0, 1.34)
+	var premier := texte.substr(0, 1)
+	# Pas de lettrine devant un chiffre ou un signe : un « 4 » géant ne se lit pas comme une initiale.
+	if texte.length() < 2 or premier.to_upper() == premier.to_lower(): return _t(parent, x, y, w, texte, _police_texte(400), taille, ENCRE, HORIZONTAL_ALIGNMENT_FILL, 0, 1.34) + 10.0
 	var police := _police_texte(400)
 	var px := maxi(12, C.px(taille))
 	var pas := roundi(px * 1.34)
@@ -572,14 +605,14 @@ static func _historique(page: Control, ctx: Dictionary) -> float:
 	# Un seul média parmi les archives : les filtres n'apportent rien, seul le champ de recherche reste.
 	if noms.size() < 2: noms = []
 	else:
-		_pilule(page, Rect2(fx, y, wp, 50), lab, filtre == "", func(): choisir.call(""), "RevueFiltreTous")
+		_pilule(page, Rect2(fx, y, wp, 52), lab, filtre == "", func(): choisir.call(""), "RevueFiltreTous")
 		fx += wp + 10.0
 	for o: Variant in noms:
 		if str(o).is_empty(): continue
 		var nom := str(o)
 		var lb := "%s  %d" % [nom, int(compte[o])]
 		var wf := _largeur_bold(lb) + 44.0
-		_pilule(page, Rect2(fx, y, wf, 50), lb, filtre == nom, func(): choisir.call(nom), "RevueFiltre_" + nom.validate_node_name())
+		_pilule(page, Rect2(fx, y, wf, 52), lb, filtre == nom, func(): choisir.call(nom), "RevueFiltre_" + nom.validate_node_name())
 		fx += wf + 10.0
 	var champ := LineEdit.new()
 	champ.name = "RevueRecherche"
@@ -599,7 +632,7 @@ static func _historique(page: Control, ctx: Dictionary) -> float:
 	sc.content_margin_right = C.px(16)
 	for etat_s: String in ["normal", "focus", "read_only"]: champ.add_theme_stylebox_override(etat_s, sc)
 	page.add_child(champ)
-	D.place(champ, C.reach_rect(Rect2(W - 380, y, 380, 50)))
+	D.place(champ, C.reach_rect(Rect2(W - 380, y, 380, 52)))
 	var feuille_y := y + 62.0
 	var feuille := _feuille(page, feuille_y, "RevueArchives")
 	var tenir := Control.new()
@@ -663,8 +696,8 @@ static func _dessiner_archives(feuille: Control, tenir: Control, ctx: Dictionary
 	var tourner := func(d: int):
 		etat["page"] = clampi(page_i + d, 0, pages - 1)
 		ctx.app._render(false)
-	var precedent := _fleche(tenir, Rect2(W - MARGE - 118, y + 15, 52, 50), "‹", page_i > 0, func(): tourner.call(-1), "RevueArchivesRecentes", "Semaines plus récentes")
-	var suivant := _fleche(tenir, Rect2(W - MARGE - 58, y + 15, 52, 50), "›", page_i < pages - 1, func(): tourner.call(1), "RevueArchivesAnciennes", "Semaines plus anciennes")
+	var precedent := _fleche(tenir, Rect2(W - MARGE - 118, y + 14, 52, 52), "‹", page_i > 0, func(): tourner.call(-1), "RevueArchivesRecentes", "Semaines plus récentes")
+	var suivant := _fleche(tenir, Rect2(W - MARGE - 58, y + 14, 52, 52), "›", page_i < pages - 1, func(): tourner.call(1), "RevueArchivesAnciennes", "Semaines plus anciennes")
 	precedent.set_meta("revue_fleche", true)
 	suivant.set_meta("revue_fleche", true)
 	y += 92
@@ -694,7 +727,7 @@ static func _dessiner_archives(feuille: Control, tenir: Control, ctx: Dictionary
 			var h := 0.0
 			h += _t(tenir, cx, cy + h, col_w, ("%s · %s" % [str(a.rubrique), str(a.date_courte)]).to_upper(), C.BOLD, 14, ENCRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "ArchRubrique_" + kk) + 2
 			h += _t(tenir, cx, cy + h, col_w, str(a.titre), _police_titre(800), 26, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 3, 1.1, "ArchTitre_" + kk) + 4
-			h += _t(tenir, cx, cy + h, col_w, str(a.chapo), _police_texte(400), 17, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 3, 1.3, "ArchChapo_" + kk) + 4
+			h += _t(tenir, cx, cy + h, col_w, str(a.chapo), _police_texte(400), 17, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 6, 1.3, "ArchChapo_" + kk) + 4
 			var hh := _signature(tenir, ctx, a, cx, cy + h + 4, 36, "arch_" + kk, col_w)
 			_zone(tenir, Rect2(cx, cy, col_w, h), func(): _ouvrir(ctx, a), "RevueArchive_" + kk, "Ouvrir l'article : " + str(a.titre))
 			cy += h + 4.0 + hh + 8.0
@@ -752,7 +785,7 @@ static func _article(ctx: Dictionary, a: Dictionary, lecture: Array) -> void:
 	var essai := Control.new()
 	var bas := _composer_article(essai, ctx, a, lecture, lw, 0.0, false)
 	essai.free()
-	var lh := clampf(bas + 118.0, 600.0, 880.0)
+	var lh := clampf(bas + 150.0, 620.0, 1060.0)
 	var jn: Dictionary = a.get("journaliste", {})
 	var fond := Fenetre.ouvrir(page, "RevueArticle", str(a.rubrique).to_upper(), "globe", lw, lh)
 	_composer_article(fond, ctx, a, lecture, lw, lh, true)
@@ -805,13 +838,17 @@ static func _composer_article(fond: Control, ctx: Dictionary, a: Dictionary, lec
 	if corps.size() > 0: cy += _lettrine_sombre(fond, cx, cy, cw, str(corps[0]), 22.0)
 	for k in range(1, corps.size()):
 		cy += _t(fond, cx, cy, cw, str(corps[k]), _police_texte(400), 22, Color("ebe6d6"), HORIZONTAL_ALIGNMENT_LEFT, 0, 1.4) + 10
-	var bas := maxf(cy, y + h_image + 6 + h_leg)
+	var yc := maxf(cy, y + h_image + 6.0 + h_leg) + 6.0
+	var h_club := 0.0
+	for kc in mini(2, a.clubs.size()):
+		h_club = maxf(h_club, _club_lien(fond, ctx, a.clubs[kc], marge + kc * 400.0, yc, 380.0, true))
+	var bas := yc + h_club
 	if not avec_nav: return bas
 	# Navigation : précédent, suivant, rang ; à lire aussi
 	var idx := -1
 	for k in lecture.size():
 		if lecture[k].cle == a.cle: idx = k
-	var by := lh - 78.0
+	var by := lh - 100.0
 	if idx >= 0 and lecture.size() > 1:
 		var aller := func(d: int): _article(ctx, lecture[posmod(idx + d, lecture.size())], lecture)
 		_bouton_nav(fond, Rect2(marge, by, 60, 52), "‹", func(): aller.call(-1), "ArticlePrecedent", "Article précédent")

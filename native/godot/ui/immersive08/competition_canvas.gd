@@ -120,10 +120,10 @@ func _header() -> void:
 	if international:
 		_onglet(Rect2(x + 234, 78, 280, 52), "Dans le monde", mode == "monde", func(): _switch("monde"), "CompetitionMonde")
 		_onglet(Rect2(x + 518, 78, 290, 52), "Revue de presse", mode == "revue", func(): _switch("revue"), "CompetitionRevue")
-	var archives := _lien(self, C.reach_rect(Rect2(WIDTH - 260, 86, 260, 40)), "Archives des saisons →", func(): Club.season_archives(app), "OpenArchives", 20, false, HORIZONTAL_ALIGNMENT_RIGHT)
+	var archives := _lien(self, Rect2(WIDTH - 260, 80, 260, 52), "Archives des saisons →", func(): Club.season_archives(app), "OpenArchives", 20, false, HORIZONTAL_ALIGNMENT_RIGHT)
 	archives.tooltip_text = "Les saisons passées : champions, montées, descentes"
 	if EquipeType.disponible(app.model):
-		_lien(self, C.reach_rect(Rect2(WIDTH - 398, 86, 130, 40)), "XV type →", func(): EquipeType.ouvrir(app, league.id if league.get("id") else "", "journee"), "CompetitionEquipeType", 20, false, HORIZONTAL_ALIGNMENT_RIGHT)
+		_lien(self, Rect2(WIDTH - 398, 80, 130, 52), "XV type →", func(): EquipeType.ouvrir(app, league.id if league.get("id") else "", "journee"), "CompetitionEquipeType", 20, false, HORIZONTAL_ALIGNMENT_RIGHT)
 	D.line(self, Vector2(0, 132), Vector2(WIDTH, 132), Charte.FILET)
 
 ## Championnat suivi de loin (Réglages › Championnats suivis, carrière Monde configurée).
