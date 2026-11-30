@@ -132,10 +132,13 @@ try {
   const pied = serie('l.pilotage.consignes.piedJeu="plus";');
   const garder = serie('l.pilotage.consignes.piedJeu="moins";');
   const toucheSure = serie('l.pilotage.consignes.touche="sure";');
-  // 480 matchs : depuis le recalage des cartons (19/11/2026), l'écart galvanisés / vexés tombe de ~3,1 à ~2 points (plus de
-  // cartons des deux côtés) ; sur 160 matchs l'erreur type (~1,5 point) le rendait illisible.
-  const galvanises = serie('for(const id of l.sheets[l.userSide].initial)l.pilotage.etats[id]={etat:"galvanise",phase:"pre"};', 480);
-  const vexes = serie('for(const id of l.sheets[l.userSide].initial)l.pilotage.etats[id]={etat:"vexe",phase:"pre"};', 480);
+  // 960 matchs (480 avant le 30/11/2026) : depuis le recalage des cartons (19/11/2026), l'écart galvanisés / vexés tombe de ~3,1
+  // à ~2 points (plus de cartons des deux côtés) ; sur 160 matchs l'erreur type (~1,5 point) le rendait illisible. À 480 matchs
+  // elle reste ~1,1 point : un changement sans rapport (presse, #1410) faisait passer le tirage de 2,2 à 1,47 sous le seuil de 1,5
+  // alors que le moteur n'a pas bougé (mesuré +3,58 sur 1 440 matchs). Seuil et graines inchangés, comme pour l'aile faible.
+  // Même méthode que l'aile faible (accord de Léo, 27/11 : plus de matchs, même seuil, mêmes graines).
+  const galvanises = serie('for(const id of l.sheets[l.userSide].initial)l.pilotage.etats[id]={etat:"galvanise",phase:"pre"};', 960);
+  const vexes = serie('for(const id of l.sheets[l.userSide].initial)l.pilotage.etats[id]={etat:"vexe",phase:"pre"};', 960);
   // Banc adverse aux consignes neutres et immobile : exactement le match d'avant (mêmes graines, mêmes chiffres).
   const avant = mesurer(neutre + seed('(i*7919+17)>>>0'), 20);
   const neutresAdverses = mesurer(neutre + 'l.pilotage.consignesAdverses={piedJeu:"normal",rucks:"normale",discipline:"normale",rythme:"normal",touche:"normale"};' + seed('(i*7919+17)>>>0'), 20);

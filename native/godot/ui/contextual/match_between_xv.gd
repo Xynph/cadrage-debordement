@@ -1,4 +1,5 @@
 extends "res://ui/contextual/match_between_journee.gd"
+const Pastilles = preload("res://ui/contextual/match_banc_pastilles.gd")
 ## Mon XV, banc et changements de l'écran intermédiaire du match.
 
 ## Colonne de gauche (Gabi, événements, enjeu, bonus, banc) : le banc garde la hauteur de ses 8 lignes tant qu'il y a la
@@ -215,6 +216,9 @@ func _montrer_changement(live: Dictionary, direct: Dictionary, montre: Array) ->
 			entrant.energie = float(j.get("condition", 100))
 			var complet: Dictionary = Commune.trouver(_app(), str(j.id), "squad").get("joueur", {}) if _app() is Control else {}
 			if not complet.is_empty(): entrant.lettre_poste = Notation.lettre_poste(_app().get("model"), complet, int(dernier.get("slot", 0)) + 1, true)
+			# Entrant hors de son poste ou qui dépanne : marqueur icône + mot sur la carte (rien s'il est au poste).
+			var niveau := Pastilles.niveau_au_poste(_joueur_banc_complet(j), int(dernier.get("slot", 0)) + 1)
+			if Pastilles.classe_poste(niveau) in ["depanne", "hors"]: entrant.marqueur = Pastilles.marqueur_poste(niveau, 1.6, true)
 	MenuJoueur.carte_changement(zone, sortant, entrant)
 
 ## Vues de la colonne Mon XV : « tableau » (Mon XV et le banc) ou « adverse » (le XV adverse).
@@ -460,11 +464,35 @@ func _remplir_changement(infos: Array) -> void:
 	var urgent := choisi >= 0 and (bool(infos[choisi].blesse) or float(infos[choisi].energie) < FATIGUE)
 	changement_poste = choisi if urgent else -1
 
+## Titulaire désigné comme sortant (le plus usé ou blessé, `changement_poste`) : {id, numero} ; {} s'il n'y en a pas.
+func _sortant_designe() -> Dictionary:
+	if changement_poste < 0 or _xv_donnees.is_empty() or not _xv_donnees[0] is Array: return {}
+	var titulaires: Array = _xv_donnees[0]
+	if changement_poste >= titulaires.size() or not titulaires[changement_poste] is Dictionary: return {}
+	return {"id": str(titulaires[changement_poste].get("id", "")), "numero": changement_poste + 1}
+
+## Joueur du banc fusionné avec sa fiche d'effectif (familiarité aux postes), comme dans la fenêtre Équipe.
+func _joueur_banc_complet(joueur: Dictionary) -> Dictionary:
+	var complet: Dictionary = Commune.trouver(_app(), str(joueur.get("id", "")), "squad").get("joueur", {}).duplicate() if _app() is Control else {}
+	complet.merge(joueur, true)
+	return complet
+
+## Cellule de largeur fixe (colonnes alignées d'une ligne à l'autre) qui porte une pièce du banc, calée à gauche.
+func _cellule_banc(piece: Control, largeur: int) -> Control:
+	var cadre := HBoxContainer.new()
+	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadre.custom_minimum_size.x = largeur
+	cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	piece.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	cadre.add_child(piece)
+	return cadre
+
 func _remplir_banc(live: Dictionary) -> void:
 	if not is_instance_valid(banc): return
 	var reserves: Array = live.get("reserves", []) if live.get("reserves") is Array else []
 	var restants: Variant = live.get("remplacementsRestants", live.get("substitutionsLeft"))
-	var cle := JSON.stringify([reserves.map(func(j: Variant): return [j.get("id"), j.get("name"), j.get("pos")] if j is Dictionary else null), restants, _densite, live.get("numeros")])
+	var sortant := _sortant_designe()
+	var cle := JSON.stringify([reserves.map(func(j: Variant): return [j.get("id"), j.get("name"), j.get("pos"), j.get("dispo"), j.get("minutes"), roundi(float(j.get("condition", 100))), j.get("injury")] if j is Dictionary else null), restants, live.get("retoursTactiquesRestants"), sortant, _densite, live.get("numeros")])
 	if cle == _banc_cle: return
 	_banc_cle = cle
 	S.clear(banc)
@@ -475,6 +503,7 @@ func _remplir_banc(live: Dictionary) -> void:
 		vide_banc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		banc.add_child(vide_banc)
 		return
+	var k := maxf(1.0, _densite * 1.35)
 	for n in reserves.size():
 		var joueur: Variant = reserves[n]
 		if not joueur is Dictionary: continue
@@ -483,17 +512,46 @@ func _remplir_banc(live: Dictionary) -> void:
 		case.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		var ligne: HBoxContainer = case.get_child(0)
 		case.custom_minimum_size.y = maxi(20, px(22))
+		var etat := Pastilles.etat_dispo(joueur, live)
 		var numero := _numero(id_banc, 16 + n)
 		ligne.add_child(_cellule(str(numero), 30, DOUX, 19, true))
-		var visage := _visage(joueur, px(32), 0, clampf(float(joueur.get("condition", 100)), 0.0, 100.0))
+		# Visage de 26 (pas 32) : la ligne tient à la hauteur de sa pastille, la colonne garde la place des événements.
+		var visage := _visage(joueur, px(26), 0, clampf(float(joueur.get("condition", 100)), 0.0, 100.0))
 		visage.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		ligne.add_child(visage)
 		ligne.add_child(_nom_joueur(str(joueur.get("name", "")), str(joueur.get("id", ""))))
-		var poste := _cellule(poste_court(str(joueur.get("pos", ""))), 40, DOUX, 17)
+		var poste := _cellule(poste_court(str(joueur.get("pos", ""))), 28, DOUX, 17)
 		poste.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		ligne.add_child(poste)
-		case.tooltip_text = "%d · %s · %s\nClic : l'écran Équipe, pour le faire entrer." % [numero, str(joueur.get("pos", "")), str(joueur.get("name", ""))]
+		# Un titulaire est désigné comme sortant : « au poste / dépanne / hors poste » de chaque remplaçant à sa place.
+		# Un seul pictogramme par ligne : ce marqueur REMPLACE « Prêt » d'un disponible ; les autres états (Blessé, Choc,
+		# Carton, Exclu, Déjà sorti) restent écrits, sans marqueur de poste.
+		var marque: Control = null
+		var marque_poste := ""
+		if not sortant.is_empty() and str(etat.id) == "dispo" and bool(etat.peut_entrer) and str(joueur.get("id", "")) != str(sortant.id):
+			var niveau := Pastilles.niveau_au_poste(_joueur_banc_complet(joueur), int(sortant.numero))
+			marque = Pastilles.marqueur_poste(niveau, k, true)
+			if marque.get_child_count() > 0: marque_poste = Pastilles.mot_poste(niveau)
+		var dispo: Control = Pastilles.pastille_dispo(joueur, live, k)
+		var piece: Control = marque if not marque_poste.is_empty() else dispo
+		for inutile: Control in [dispo, marque]:
+			if inutile != null and inutile != piece: inutile.free()
+		ligne.add_child(_cellule_banc(piece, Pastilles.largeur_pilule(k)))
+		var fraicheur := Pastilles.fraicheur(joueur, k, 20.0)
+		ligne.add_child(_cellule_banc(fraicheur, Pastilles.largeur_fraicheur(k, 20.0)))
+		# La ligne est au moins aussi haute que ce qu'elle porte (visage, pastille, minutes) : la zone du banc annonce sa vraie
+		# hauteur à la colonne, qui la lui garde (relevé à 2560 × 1440 : lignes de 22 px sous un visage de 32, 8e ligne rognée).
+		# La pastille est mesurée par sa police, pas par son minimum avant d'entrer dans l'arbre (23 px au lieu de 18).
+		case.custom_minimum_size.y = maxi(case.custom_minimum_size.y, ceili(maxf(visage.get_combined_minimum_size().y, float(Pastilles.hauteur_pilule(k)))))
+		# Indisponible (blessé, choc, carton, exclu, déjà sorti sans retour, plus aucun changement) : la ligne s'estompe,
+		# sauf la pastille qui dit pourquoi. Le clic ne change pas.
+		if not bool(etat.peut_entrer):
+			for cellule: Node in ligne.get_children():
+				if cellule is CanvasItem and cellule != piece.get_parent(): (cellule as CanvasItem).modulate.a = 0.5
+			case.set_meta("indisponible", true)
+		case.tooltip_text = "%d · %s · %s\n%s%s" % [numero, str(joueur.get("pos", "")), str(joueur.get("name", "")), str(etat.aide), (" " + marque_poste + " au n° %d." % int(sortant.numero)) if not marque_poste.is_empty() else ""]
 		case.set_meta("player_id", str(joueur.get("id", "")))
+		case.set_meta("etat_dispo", str(etat.id))
 		banc.add_child(case)
 
 ## Ligne « Équipe » sous un XV : plaquages de toute l'équipe (feuille de statistiques), remplaçants sortis

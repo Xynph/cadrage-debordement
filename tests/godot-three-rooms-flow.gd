@@ -254,18 +254,18 @@ func medical_flow() -> void:
 	var id := str(meeting().id)
 	check(not meeting().ackAllowed and not meeting().completed,"Available injured case requires an actual medical protocol")
 	await capture_room("medical","MedicalClose")
+	await medical_names_whole()
 	await pending_guards("medical")
 	await restart_meeting(id,false)
 	await refused("club_meeting_ack",{"meetingId":id})
-	var picker: OptionButton = director.view.find_child("MedicalPlayerPicker",true,false)
-	check(picker != null and picker.disabled,"The assigned patient cannot be switched away to bypass the meeting")
+	var rows: Array = director.view.find_children("MedicalPlayerRow_*","BaseButton",true,false)
+	check(not rows.is_empty() and rows.all(func(row: BaseButton): return row.disabled),"The assigned patient cannot be switched away to bypass the meeting")
 	var portrait: TextureRect = director.view.find_child("MedicalPlayerPortrait",true,false)
 	check(portrait != null and str(portrait.get_meta("person_id")) == patient,"Medical portrait belongs to the actual assigned player")
 	var before_player := player(patient).duplicate(true)
-	var before := await checkpoint()
+	# Charte du 30/11 (accord de Léo via le directeur) : le clic sur le suivi l'applique, plus de « Confirmer ».
+	check(director.view.find_child("MedicalConfirmProtocol",true,false) == null,"No separate protocol confirmation button")
 	press_button("MedicalProtocol_prudent")
-	await same_checkpoint(before,"Previewing the allowed medical protocol")
-	press_button("MedicalConfirmProtocol")
 	await wait_command("medical_protocol")
 	check(medical_row(patient).protocol == "prudent" and meeting().completed,"Real protocol confirmation completes the correct patient's appointment")
 	check(player(patient).injury == before_player.injury and player(patient).condition == before_player.condition and player(patient).physicalLoad == before_player.physicalLoad,"Confirming a protocol does not invent immediate recovery or conditioning")
@@ -282,19 +282,19 @@ func medical_follow_up(patient: String) -> void:
 	await ask("train",{"mode":"repos"})
 	check(meeting().get("kind") == "medical" and meeting().ackAllowed,"Actual completed training schedules a read-only factual medical follow-up")
 	check(not app.model.clubLife.clubSupport.medical.available,"Worker medical decision flags are unavailable after real training")
-	var confirm: Button = director.view.find_child("MedicalConfirmProtocol",true,false)
+	var confirm: Button = director.view.find_child("MedicalProtocol_standard",true,false)
 	check(confirm == null or confirm.disabled,"Protocol cannot be changed when actual medical flags forbid it")
 	var id := str(meeting().id)
 	await refused("medical_protocol",{"context":app.model.clubLife.clubSupport.context,"id":patient,"protocol":"standard"})
 	var readonly := await checkpoint()
-	press_button("MedicalAcknowledge")
+	# La prise de connaissance se fait à la sortie : « CONTINUER » l'enregistre puis referme la salle.
+	press_button("MedicalClose")
 	await wait_command("club_meeting_ack")
-	check(meeting().completed,"Explicit acknowledgement completes the actual read-only follow-up")
+	await wait_medical_left(id)
+	check(str(meeting().get("id","")) != id,"Explicit acknowledgement completes the actual read-only follow-up")
 	var acknowledged := await saved_state()
 	var prior: Dictionary = JSON.parse_string(readonly.text).state
 	check(acknowledged.clubs == prior.clubs,"Acknowledging facts gives no injury, condition or load gain")
-	press_button("MedicalClose")
-	await wait_command("club_meeting_continue")
 	# A recorded return stage allows acknowledging the actual current plan.
 	await ask("import",{"text":fixture_text("return")})
 	await ask("auto_lineup")
@@ -304,12 +304,60 @@ func medical_follow_up(patient: String) -> void:
 	await wait_command("set_player_load")
 	check(player(patient).loadPlan == "repos" and not meeting().completed,"Actual reprise load choice is applied but does not bypass the required conversation acknowledgement")
 	check(player(patient).injury == return_player.injury and player(patient).condition == return_player.condition and player(patient).physicalLoad == return_player.physicalLoad,"Changing a return load plan alone gives no physical recovery gain")
-	await refused("club_meeting_continue",{"meetingId":meeting().id})
-	press_button("MedicalAcknowledge")
-	await wait_command("club_meeting_ack")
-	check(meeting().completed,"Return plan acknowledgement is persisted by the worker")
+	var return_id := str(meeting().id)
+	await refused("club_meeting_continue",{"meetingId":return_id})
 	press_button("MedicalClose")
-	await wait_command("club_meeting_continue")
+	await wait_command("club_meeting_ack")
+	await wait_medical_left(return_id)
+	check(str(meeting().get("id","")) != return_id,"Return plan acknowledgement is persisted by the worker")
+
+## Vraie salle, vrai effectif, de 720p à 1440p : chaque nom de la liste et du dossier est écrit en entier (jamais rogné
+## ni remplacé par « … »), son (i) reste dans sa ligne.
+func medical_names_whole() -> void:
+	var sizes: Array[Vector2i] = []
+	sizes.append_array(dimensions_to_check)
+	for extra in [Vector2i(1920,1080), Vector2i(2560,1440)]:
+		if not sizes.has(extra): sizes.append(extra)
+	for resolution in sizes:
+		root.size = resolution
+		await settle()
+		var names: Array = director.view.find_children("MedicalPlayerName_*","Button",true,false)
+		check(names.size() == app.model.squad.size(),"Every real squad player has a name in the medical list at " + str(resolution))
+		var whole := true
+		for button: Button in names:
+			var row: Control = button.get_parent()
+			while row != null and not str(row.name).begins_with("MedicalPlayerRow_"): row = row.get_parent()
+			var info: Control = null
+			for child in button.get_children():
+				if str(child.name).begins_with("CarteJoueurInfo_"): info = child
+			var fits := not button.clip_text and button.text.length() > 0 and button.size.x + 0.5 >= button.get_minimum_size().x
+			if row != null: fits = fits and button.get_global_rect().end.x <= row.get_global_rect().end.x + 0.5 and (info == null or info.get_global_rect().end.x <= row.get_global_rect().end.x + 0.5)
+			if not fits:
+				whole = false
+				printerr("MEDICAL NAME CUT: ", button.text, " at ", resolution)
+		check(whole,"No medical list name is clipped at " + str(resolution))
+		var dossier: Button = director.view.find_child("MedicalDossierName",true,false)
+		check(dossier != null and not dossier.clip_text and dossier.size.x + 0.5 >= dossier.get_minimum_size().x,"Dossier name is whole at " + str(resolution))
+		if resolution.x >= 1920: await capture("medical-" + str(resolution.x))
+	root.size = dimensions_to_check[0]
+	await settle()
+	# Clic sur un nom = fiche complète posée sur la salle ; Échap la referme et l'on reste à l'infirmerie.
+	var first_name: Button = director.view.find_child("MedicalDossierName",true,false)
+	if first_name != null:
+		first_name.pressed.emit()
+		await settle()
+		check(director.view.find_child("MedicalPlayerSheetCanvas",true,false) != null and director.active() and director.kind == "medical","Name click opens the full sheet over the medical room")
+		check(preload("res://ui/petite_fenetre.gd").fermer_derniere(self),"Escape closes the full sheet first")
+		await settle()
+		check(director.view.find_child("MedicalPlayerSheet",true,false) == null and director.active() and director.kind == "medical","Closing the sheet keeps the medical room open")
+
+## « CONTINUER » sur un suivi à prendre en compte : le moteur enregistre la prise de connaissance, puis la salle se
+## referme d'elle-même (club_meeting_continue, refusé par le moteur tant que l'échange n'est pas terminé).
+func wait_medical_left(id: String) -> void:
+	var deadline := Time.get_ticks_msec() + 30000
+	while (app.waiting or str(meeting().get("id", "")) == id) and Time.get_ticks_msec() < deadline:
+		await process_frame
+	check(not app.waiting and str(meeting().get("id", "")) != id,"Real worker answered club_meeting_continue after acknowledgement")
 
 func priorities_and_context() -> void:
 	await ask("import",{"text":fixture_text("board")})

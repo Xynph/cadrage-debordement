@@ -253,8 +253,10 @@ func _summary() -> void:
 		zone.name = "CentreSaison%sZone" % cat[0]
 		zone.mouse_filter = Control.MOUSE_FILTER_PASS
 		panel.add_child(zone)
-		D.place(zone, Rect2(p.position / C.density, p.size / C.density))
-		Pieces.rendre_cliquable(zone, p.size / C.density, func(): Juniors.ouvrir(app, self), "CentreSaison%sLien" % cat[0], "Saison junior, %s" % cat[0], "", 8)
+		# Zone de clic plus haute que la pastille (30 unités) : au moins 24 px affichés en 1280 × 720 (50 unités).
+		var zone_taille := Vector2(p.size.x / C.density, 50.0)
+		D.place(zone, Rect2(p.position / C.density - Vector2(0, 10), zone_taille))
+		Pieces.rendre_cliquable(zone, zone_taille, func(): Juniors.ouvrir(app, self), "CentreSaison%sLien" % cat[0], "Saison junior, %s" % cat[0], "", 8)
 		x += p.size.x / C.density + 12
 	D.button(panel, Rect2(21, 378, 676, 55), "Consulter les Espoirs", func(): app._navigate("Formation"), false, "arrow", false, ACCENT, "CentreOpenAcademy")
 	# De l'académie à l'équipe première : mêmes lignes (places pro libres, effectif pro, retours de prêt), sans photo.
@@ -280,7 +282,9 @@ func _summary() -> void:
 		ligne.accessibility_name = str(p.get("name", ""))
 		survol.appliquer(ligne, false, Color.TRANSPARENT, app.accent)
 		lower.add_child(ligne)
-		D.place(ligne, Rect2(14, 252 + i * 46.0, 689, 42))
+		# Ligne cliquable plus haute que la ligne dessinée (42 unités, pas de 46) : au moins 24 px affichés en 1280 × 720 (50 unités) ;
+		# la ligne suivante, ajoutée après, reprend la main sur son propre haut.
+		D.place(ligne, Rect2(14, 252 + i * 46.0, 689, 50))
 		var id := str(p.get("id", ""))
 		ligne.pressed.connect(func(): _fiche(id))
 		_nom_lie(ligne, 8, 42, 28, p, 330)
@@ -296,5 +300,7 @@ func _rangee(parent: Control, y: float, icone_id: String, libelle: String, valeu
 	D.place(ic, Rect2(16, 10, 22, 22))
 	D.text(fond, 50, 29, libelle, 20, C.IVORY, 600, 420)
 	D.text(fond, 675, 31, valeur, 26, couleur, 800, 200, HORIZONTAL_ALIGNMENT_RIGHT)
-	Pieces.rendre_cliquable(fond, Vector2(689, 42), action, id, "%s %s" % [libelle, valeur], "", 8)
+	# Zone de clic plus haute que la ligne (42 unités) : au moins 24 px affichés en 1280 × 720 (50 unités), centrée sur la ligne.
+	var zone := Pieces.rendre_cliquable(fond, Vector2(689, 50), action, id, "%s %s" % [libelle, valeur], "", 8)
+	D.place(zone, Rect2(0, -4, 689, 50))
 	return fond

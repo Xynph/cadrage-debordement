@@ -87,6 +87,10 @@ function preparer(profil, { journees = 3, fixture = null, pack = false } = {}) {
       fs.writeFileSync(fichier, zip([{ name: 'pack.json', data: JSON.stringify(manifest) }, { name: 'médias/image.png', data: pixel }]));
       try { const apercu = call('pack_inspect', { path: fichier, mode: 'world-champ' }).packs.preview; call('pack_install', { path: fichier, digest: apercu.digest }); call('pack_select', { id: apercu.id, scope: 'career', mode: 'world-champ' }); } finally { fs.rmSync(fichier, { force: true }); }
     }
+    // Plus de conférence de presse (décision de Léo du 29/11, #1410) : elle ne passe plus devant les autres rendez-vous du club.
+    // Un point médical ou la direction peut donc rester ouvert à la sauvegarde et bloque alors la navigation du jeu (Compétitions).
+    // Réglé ici par les vraies commandes, comme le joueur. Accord de Léo via le directeur, 30/11 : test périmé, mêmes contrôles.
+    model = settleClubMeetings(model, call) || model;
     call('save');
     return model;
   } finally { bridge.close(); }

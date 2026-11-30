@@ -14,7 +14,7 @@ func _zone(rang: int) -> Dictionary:
 func _colonne_classement(parent: VBoxContainer) -> void:
 	var classement := _classement()
 	if not classement.is_empty():
-		var cadre := _panneau(Charte.PANNEAU, 16, 10)
+		var cadre := _panneau(Charte.PANNEAU, 16, 6 if _e < 0.8 else 10)
 		cadre.name = "ApresMatchClassement"
 		parent.add_child(cadre)
 		var col := _v(0)
@@ -57,7 +57,7 @@ func _ligne_table(entetes: Array, entete: bool) -> PanelContainer:
 	var ligne := PanelContainer.new()
 	var style := _fond(Color(0, 0, 0, 0), 0, 0)
 	style.border_width_bottom = 1
-	style.border_color = Charte.FILET
+	style.border_color = MenuJoueur.teinte_bloc(Charte.FILET)
 	ligne.add_theme_stylebox_override("panel", style)
 	ligne.custom_minimum_size.y = _d(24)
 	var r := _h(6)
@@ -79,7 +79,7 @@ func _ligne_club(r: Dictionary, total: int) -> PanelContainer:
 	var style := _fond(Charte.SELECTION if nous else Color(0, 0, 0, 0), 0, 0, -1, -1, Charte.RAYON_PETIT if nous else 0)
 	if not nous and rang < total:
 		style.border_width_bottom = 1
-		style.border_color = Charte.FILET
+		style.border_color = MenuJoueur.teinte_bloc(Charte.FILET)
 	# Fin de zone : filet plus marqué sous la dernière ligne de la zone.
 	if not zone.is_empty() and rang < total and _zone(rang + 1).get("kind") != zone.get("kind"):
 		style.border_width_bottom = 1
@@ -115,8 +115,8 @@ func _ligne_club(r: Dictionary, total: int) -> PanelContainer:
 	var lien := _lien(nom, {"kind": "club", "id": _cle_id(r.get("clubId"))}, 13)
 	lien.name = "ApresMatchClubLigne%d" % rang
 	if nous: lien.add_theme_font_override("font", C.BOLD)
-	lien.clip_text = true
-	lien.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# Nom trop long pour sa colonne : le sigle du club, jamais un nom coupé (le nom entier reste en infobulle).
+	_lien_adaptatif(lien, nom, G.club_abbr(club) if not club.is_empty() else str(r.get("abbr", nom)))
 	lien.tooltip_text = nom
 	C.fill(lien)
 	case_club.add_child(lien)
@@ -201,7 +201,9 @@ func _place(classement: Array, condense: bool = false) -> Control:
 		for v: Dictionary in voisins:
 			var club_v := _club(v.get("clubId"))
 			var nom_v := G.club_name(club_v) if not club_v.is_empty() else str(v.get("nom", ""))
-			var lien := _lien(ecart_texte(int(nous.get("points", 0)) - int(v.get("points", 0)), int(v.get("rang", 0))) + ", " + nom_v, {"kind": "club", "id": _cle_id(v.get("clubId"))}, 12)
+			# Une seule ligne : le sigle du club (le nom entier reste en infobulle), jamais un nom coupé.
+			var court_v := G.club_abbr(club_v) if not club_v.is_empty() else str(v.get("abbr", nom_v))
+			var lien := _lien(ecart_texte(int(nous.get("points", 0)) - int(v.get("points", 0)), int(v.get("rang", 0))) + ", " + court_v, {"kind": "club", "id": _cle_id(v.get("clubId"))}, 12)
 			lien.name = "ApresMatchEcart%d" % int(v.get("rang", 0))
 			_aide(lien, "%s · %d pts" % [nom_v, int(v.get("points", 0))])
 			flux.add_child(lien)
@@ -246,7 +248,7 @@ func _place(classement: Array, condense: bool = false) -> Control:
 func _autres_matchs(sigles: bool = false) -> Control:
 	var matchs: Variant = _journee().get("matchs")
 	if not matchs is Array or matchs.is_empty(): return null
-	var cadre := _panneau(Charte.PANNEAU, 16, 10)
+	var cadre := _panneau(Charte.PANNEAU, 16, 6 if _e < 0.8 else 10)
 	cadre.name = "ApresMatchAutresMatchs"
 	cadre.set_meta("sigles", sigles)
 	var col := _v(4)
@@ -305,11 +307,6 @@ func _bloc_valider() -> Control:
 	var col := _v(10)
 	col.name = "ApresMatchSuite"
 	col.alignment = BoxContainer.ALIGNMENT_END
-	var aide := _texte("Valide le résultat · la suite de ta semaine s’ouvre ensuite", 13, Charte.IVOIRE_2)
-	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	# Petites hauteurs : le libellé du bouton suffit, la colonne de droite garde le classement entier.
-	aide.visible = _e >= 0.8
-	col.add_child(aide)
 	var b := Button.new()
 	b.name = "ApresMatchValider"
 	b.text = ""

@@ -159,6 +159,8 @@ const EXTRAS := [
 	## Causerie d'avant-match (coup d'envoi donné : à filmer en dernier, une taille par lancement).
 	{"id": "causerie", "libelle": "Vestiaire · causerie d'avant-match", "type": "causerie"},
 	{"id": "causerie-reactions", "libelle": "Vestiaire · causerie, réactions des joueurs", "type": "causerie", "reactions": true},
+	## Entretien (scène) : à filmer sans la causerie (le coup d'envoi ferme les invitations).
+	{"id": "entretien", "libelle": "Vestiaire · entretien individuel (scène)", "type": "entretien"},
 ]
 ## Écrans du match en direct : le coup d'envoi est donné une fois, après tous les autres écrans.
 const EN_DIRECT := [
@@ -744,8 +746,9 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			app._navigate("Stratégie")
 			await stabiliser()
 			if app.route != "Stratégie": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
-			var onglets := app.find_child("StrategyTabs", true, false) as TabContainer
-			if onglets == null or onglets.current_tab != int(ecran.onglet): return {"statut": "echec", "note": "onglet de Direction non affiché"}
+			# Onglets en pilules (30/11) : StrategyTabs = rangée de pilules, StrategyPages = une page visible à la fois.
+			var pages := app.find_child("StrategyPages", true, false) as Control
+			if pages == null or int(ecran.onglet) >= pages.get_child_count() or not (pages.get_child(int(ecran.onglet)) as Control).visible: return {"statut": "echec", "note": "onglet de Direction non affiché"}
 			if ecran.has("zone"):
 				var zone := app.find_child(str(ecran.zone), true, false) as Control
 				if zone == null: return {"statut": "echec", "note": "zone %s absente" % ecran.zone}
@@ -1299,6 +1302,19 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				app._command("match_talk_decide", {"key": scene_v.key, "phase": scene_v.phase, "choiceId": options[2 if options.size() > 2 else 0].get("id"), "audience": "group", "playerIds": []})
 				var limite_d := Time.get_ticks_msec() + 60000
 				while Time.get_ticks_msec() < limite_d and not app.model.get("clubLife", {}).get("matchTalks", {}).get("scene", {}).get("decision") is Dictionary: await process_frame
+			await stabiliser()
+			await stabiliser()
+		"entretien":
+			# Ouverture réelle d'une invitation du club (de préférence l'entretien d'un joueur), comme le bouton du courrier.
+			var invitations: Array = app.model.get("clubLife", {}).get("sceneInvitations", {}).get("invitations", [])
+			var cible := ""
+			for inv: Variant in invitations:
+				if inv is Dictionary and inv.get("available", false) and (cible.is_empty() or inv.get("kind") == "private_player"): cible = str(inv.id)
+			if cible.is_empty(): return {"statut": "indisponible", "note": "aucune invitation ouverte dans la carrière filmée"}
+			app.contextual_director.open_invitation(cible)
+			var limite_e := Time.get_ticks_msec() + 30000
+			while Time.get_ticks_msec() < limite_e and (app.waiting or app.contextual_director.kind != "conversation"): await process_frame
+			if app.contextual_director.kind != "conversation": return {"statut": "echec", "note": "entretien non ouvert : " + str(app.last_error)}
 			await stabiliser()
 			await stabiliser()
 		"avant_tests":
