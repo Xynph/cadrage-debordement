@@ -175,7 +175,7 @@ Calculés à la main avec la formule WCAG 2.x sur les hex ci-dessus (aucun inter
 **Typographie** (OFL, dans le jeu) :
 - **Barlow Condensed**, **droite** (SemiBold, Bold, ExtraBold ; plus de fichiers italiques) : sous-titres, cartes, en-têtes, menus, onglets, boutons, chiffres d'affiche. C'est la police des titres retenue par Léo (écart : la charte prévoit une police d'affiche distincte, abandonnée).
 - **DM Sans** : texte courant et cellules ; chiffres tabulaires (`tnum`, à vérifier).
-- Pas de troisième famille. Exception (Léo, 20/11/2026) : Anton (OFL) pour le nom, le numéro, le niveau, le potentiel et les titres de blocs de la fiche joueur. Élargie le 21/11/2026 (Léo) à **tous les grands titres d’écran** (titre de page en haut : « LE BUREAU », « RÉGLAGES », « SÉLECTIONS », « LE VESTIAIRE »…), toujours droite, jamais inclinée (`Charte.TITRE_FICHE`). Les titres de cartes, noms de club et chiffres restent en Barlow Condensed.
+- Pas de troisième famille. Exception (Léo, 20/11/2026) : Anton (OFL) pour le nom, le numéro, le niveau, le potentiel et les titres de blocs de la fiche joueur. Élargie le 21/11/2026 (Léo) à **tous les grands titres d’écran** (titre de page en haut : « LE BUREAU », « RÉGLAGES », « SÉLECTIONS », « LE VESTIAIRE »…), toujours droite, jamais inclinée (`Charte.TITRE_FICHE`). Les titres de cartes, noms de club et chiffres restent en Barlow Condensed. Seconde exception (Léo, 30/11/2026) : Playfair Display (titres) et Source Serif 4 (corps), OFL, pour l’onglet Revue de presse de Compétitions seulement (`Charte.journal_titre()`, `Charte.journal_texte()`).
 
 | Niveau | Police | Taille / interligne | Casse |
 |---|---|---|---|

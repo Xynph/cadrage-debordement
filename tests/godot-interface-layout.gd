@@ -75,13 +75,14 @@ func shared_hit(first: Button, second: Button) -> bool:
 			if hits(first,point) and hits(second,point):return true
 	return false
 func press_page() -> bool:
-	# Plus de conférence (29/11/2026) : la page Presse à trois onglets (Journal, Historique, Portraits) s'ouvre depuis le menu.
+	# La Presse est l'onglet Revue de presse de Compétitions (accord de Léo via le directeur, 30/11), avec ses deux vues (Journal, Historique) : l'ancienne route l'ouvre.
+	app.management_ui.erase("revue")
 	app._navigate("Presse"); await settle(); await settle()
-	check(app.route == "Presse" and named("PressTabs") != null,"La page Presse s'ouvre depuis le menu")
-	var page:=app.find_child("CarnetPresse",true,false)
-	if page!=null: page._select(1)
+	check(app.route == "Classements" and named("RevuePapier") != null,"La Revue de presse s'ouvre depuis l'ancienne route Presse")
+	var historique:=named("RevueVueHistorique") as Button
+	if historique!=null: historique.pressed.emit()
 	await settle();await settle()
-	return app.route == "Presse" and named("PressTabs") != null
+	return app.route == "Classements" and named("RevueArchives") != null
 func density_contract() -> void:
 	# Catches the old 1080p cap: a 1440p desktop must gain canvas space,
 	# rather than enlarge the same controls by 4/3.
@@ -283,12 +284,10 @@ func run() -> void:
 			check(minf(bounds.size.x,bounds.size.y)>=24.0,"Commande entraînement d’au moins 24 px "+str(button.name)+" "+str(resolution)+" "+str(bounds.size))
 	await capture("preparation-1280")
 	if await press_page():
-		var tabs:TabContainer=named("PressTabs")
-		tabs.current_tab=1
 		await settle()
 		for resolution in [Vector2i(2560,1440),Vector2i(1920,1080),Vector2i(1280,720)]:await resize_to(resolution)
-		var tabs_after:TabContainer=named("PressTabs")
-		check(app.route=="Presse" and tabs_after!=null and tabs_after.get_tab_count()==3 and tabs_after.current_tab==1,"Onglet Presse conservé après les changements de taille")
+		check(app.route=="Classements" and named("RevueArchives")!=null and str(app.management_ui.get("revue",{}).get("vue",""))=="historique","Vue Historique de la Revue de presse conservée après les changements de taille")
+		if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
 
 	check(FileAccess.get_file_as_bytes(disk)==bytes,"Resize et lecture : disque inchangé")
 	await command("export")

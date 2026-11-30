@@ -2,7 +2,7 @@ extends RefCounted
 ## Réception, colonne centrale : lettre ouverte (en-tête, texte avec liens, fil de lecture, courrier suivant) et mesures de hauteur.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
-const Press = preload("res://ui/press_view.gd")
+const GameSkin = preload("res://ui/game_skin.gd")
 const Link = preload("res://ui/entity_link.gd")
 const Reading = preload("res://ui/immersive08/reception_reading.gd")
 const Messages = preload("res://ui/immersive08/reception_messages.gd")
@@ -40,7 +40,7 @@ static func entities(app: Control, text: String) -> Array:
 	if own.has("id") and str(own.get("name", "")).length() >= 4: candidates.append([str(own.name), "club", str(own.id)])
 	for division: Dictionary in app.model.get("leagues", []):
 		for row: Dictionary in division.get("rows", []):
-			var club := str(Press.G.club_name(row))
+			var club := str(GameSkin.club_name(row))
 			if club.length() >= 4: candidates.append([club, "club", str(row.get("id", ""))])
 	candidates.sort_custom(func(a: Array, b: Array) -> bool: return str(a[0]).length() > str(b[0]).length())
 	var taken: Array = []

@@ -65,8 +65,12 @@ const EXTRAS := [
 	{"id": "salle-conseil", "libelle": "Salle du conseil", "type": "salle_conseil"},
 	{"id": "salle-conseil-fenetre", "libelle": "Salle du conseil · petite fenêtre", "type": "salle_conseil", "fenetre": true},
 	{"id": "salle-conseil-match", "libelle": "Salle du conseil · fenêtre d'un match", "type": "salle_conseil", "ballon": true},
-	{"id": "presse-historique", "libelle": "Presse : Historique", "type": "presse_onglet", "onglet": 1},
-	{"id": "presse-portraits", "libelle": "Presse : Portraits", "type": "presse_onglet", "onglet": 2},
+	{"id": "revue-de-presse", "libelle": "Compétitions · Revue de presse (Journal)", "type": "classements_onglet", "onglet": "revue"},
+	{"id": "revue-de-presse-historique", "libelle": "Compétitions · Revue de presse (Historique)", "type": "revue_vue", "vue": "historique"},
+	{"id": "revue-de-presse-historique-page2", "libelle": "Compétitions · Revue de presse (Historique, page 2)", "type": "revue_vue", "vue": "historique", "page": 1},
+	{"id": "revue-de-presse-recherche", "libelle": "Compétitions · Revue de presse (Historique, recherche d'un titre)", "type": "revue_vue", "vue": "historique", "page": 0, "recherche": "Rosegate"},
+	{"id": "revue-de-presse-article", "libelle": "Compétitions · Revue de presse, article ouvert", "type": "revue_vue", "vue": "journal", "ouvrir": "RevueUne"},
+	{"id": "revue-de-presse-journaliste", "libelle": "Compétitions · Revue de presse, fiche d'un journaliste", "type": "revue_vue", "vue": "journal", "ouvrir": "RevueSignature_*"},
 	{"id": "v2-recrutement-offre", "libelle": "Recrutement : écran Offre au joueur", "type": "recrutement_etape", "etape": "offre"},
 	{"id": "v2-recrutement-offre-fenetre", "libelle": "Recrutement : petite fenêtre du salaire sur l'offre", "type": "recrutement_etape", "etape": "offre_fenetre", "puis": ["NegoRole_rotation"]},
 	{"id": "negociation-promesses", "libelle": "Négociation avec l'agent : rôle promis à choisir", "type": "recrutement_etape", "etape": "offre"},
@@ -564,7 +568,8 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 						if courrier_lu.id == attend or jour.is_empty() or jour < veille: reception_film.marks[courrier_lu.id] = {"read": true}
 				app._navigate("Réception", false)
 				await stabiliser()
-			if app.route != route: return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
+			# « Presse » ouvre l'onglet Revue de presse de Compétitions (30/11/2026) : la route affichée est Classements.
+			if app.route != ("Classements" if route == "Presse" else route): return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
 		"reception_article":
 			var article := ""
 			for courrier: Dictionary in load("res://ui/club_mail.gd").mails(app.model):
@@ -759,11 +764,20 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				clic.pressed = true
 				zone.gui_input.emit(clic)
 				await stabiliser()
-		"presse_onglet":
-			app.management_ui.press_tab = int(ecran.onglet)
-			app._navigate("Presse")
+		"revue_vue":
+			# Revue de presse (onglet de Compétitions) : vue Journal ou Historique, puis un clic (article, journaliste).
+			app.management_ui.erase("competition_page")
+			if not app.management_ui.get("competition") is Dictionary: app.management_ui.competition = {}
+			app.management_ui.competition.tab = "revue"
+			app.management_ui["revue"] = {"vue": str(ecran.vue), "page": int(ecran.get("page", 0)), "filtre": "", "recherche": str(ecran.get("recherche", ""))}
+			app._navigate("Classements")
 			await stabiliser()
-			if app.route != "Presse": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
+			if app.route != "Classements": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
+			if ecran.has("ouvrir"):
+				var cibles := app.find_children(str(ecran.ouvrir), "Button", true, false)
+				if cibles.is_empty(): return {"statut": "echec", "note": "%s absent" % ecran.ouvrir}
+				(cibles[0] as Button).pressed.emit()
+				await stabiliser()
 		"recrutement_etape":
 			# Étapes du Recrutement (relecture du 20/11) : écran d'offre, confirmation en place de l'offre, de l'observation.
 			app.management_ui.erase("recrutement_page")
@@ -1433,7 +1447,9 @@ func refermer(ecran: Dictionary) -> void:
 		if ecran.has("presser"): load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
 		app.management_ui.erase("discussion")
 		app.management_ui[str(ecran.cle)] = str(ecran.repos)
-	if str(ecran.type) == "classements_onglet" and app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab = "league"
+	if str(ecran.type) in ["classements_onglet", "revue_vue"] and app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab = "league"
+	if str(ecran.type) == "revue_vue": app.management_ui.erase("revue")
+	if app.management_ui.get("competition") is Dictionary and str(app.management_ui.competition.get("tab", "")) == "revue": app.management_ui.competition.tab = "league"
 	if str(ecran.type) == "formation_suivi": load("res://ui/immersive08/formation_pages.gd").oublier(app)
 	if str(ecran.type) == "equilibre_postes": app.find_child("EffectifTuileAptes", true, false).mouse_exited.emit()
 	fermer_fenetres()

@@ -106,6 +106,8 @@ func run() -> void:
 		await taille(t)
 		for route: String in ROUTES:
 			fermer_gabi()
+			# « Presse » ouvre désormais l'onglet Revue de presse de Compétitions (accord de Léo via le directeur, 30/11) : Classements reprend son tableau.
+			if route == "Classements" and app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab = "league"
 			app._navigate(route); await settle()
 			fermer_gabi(); await settle()
 			verifier(route, t)

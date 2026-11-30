@@ -72,7 +72,8 @@ func send(id: String, payload: Dictionary = {}, target: String = "") -> bool:
 	return await wait_model()
 func navigate(route: String) -> bool:
 	app._navigate(route);await settle()
-	var reached: bool=app.route==route
+	# « Presse » ouvre l'onglet Revue de presse de Compétitions (accord de Léo via le directeur, 30/11) : la route affichée est Classements.
+	var reached: bool=app.route==("Classements" if route=="Presse" else route)
 	check(reached,"Route réellement affichée : "+route+" → "+app.route)
 	return reached
 func select_development(group: String) -> void:
