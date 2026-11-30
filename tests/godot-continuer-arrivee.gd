@@ -47,8 +47,9 @@ func _initialize() -> void:
 	var direct := modele(1, "p1", "2026-09-02", calme, {"history": [1], "live": {"finished": false}})
 	check(Arrivee.choisir(base, direct, "", "").is_empty(), "Match en cours ou à valider : jamais détourné")
 	# 2. Rien de neuf : on reste (rend {}).
-	check(Arrivee.choisir(base, modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {}), "", "").is_empty(), "Reprise sans autre nouveauté visible : on reste où l'on est")
-	check(Arrivee.choisir(base, modele(1, "p1", "2026-09-02", {"kind": "inconnu"}, {}), "", "").is_empty(), "Rien de neuf : on reste où l'on est")
+	for genre_sans_neuf: String in ["reprise", "inconnu", "ouverture"]:
+		var sans_neuf: Dictionary = Arrivee.choisir(base, modele(1, "p1", "2026-09-02", {"kind": genre_sans_neuf}, {}), "", "")
+		check(sans_neuf.get("route", "") == "Bureau" and sans_neuf.get("candidats", ["x"]).is_empty(), "Rien de neuf (« %s ») : le Bureau, écran d'accueil" % genre_sans_neuf)
 	check(Arrivee.choisir(base, modele(1, "p1", "2026-09-02", {"kind": "limite"}), "", "").is_empty(), "Sans arrêt ordinaire : rien")
 	# 3. Chaque détecteur n'envoie que là où il y a du neuf.
 	var presse_neuve := {"clubLife": {"press": {"journal": {"divisions": [{"results": [{"score": "20-10"}]}]}, "history": [], "lastOutcome": null}}}
@@ -60,53 +61,75 @@ func _initialize() -> void:
 		"Recrutement": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"sales": {"offers": [{"id": "o1"}], "window": {"open": false}}}),
 		"Finances": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"finance": {"ledger": [{"id": 1}]}}),
 		"Classements": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, classement_ouvert),
-		"Formation": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"clubLife": {"press": {"journal": {"x": 0}, "history": [], "lastOutcome": null}, "youthMatches": {"results": {"a": 1}}}}),
+		"Centre": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"clubLife": {"press": {"journal": {"x": 0}, "history": [], "lastOutcome": null}, "youthMatches": {"results": {"a": 1}}}}),
 		"Club": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"clubLife": {"press": {"journal": {"x": 0}, "history": [], "lastOutcome": null}, "clubSupport": {"medical": {"players": [{"id": "p1"}]}}}}),
-		"Bureau": modele(1, "p1", "2026-09-02", {"kind": "info", "type": "lendemain"}),
 	}
 	for route: String in cas:
 		var choix: Dictionary = Arrivee.choisir(base, cas[route], "", "")
 		var routes: Array = Array(choix.get("candidats", [])).map(func(c: Dictionary): return c.route)
 		check(not choix.is_empty() and route in routes, "Nouveauté « %s » : écran candidat (%s)" % [route, str(routes)])
-		check(choix.get("route", "") in routes, "Le choix est toujours un candidat neuf (%s)" % str(choix.get("route", "")))
+		check(choix.get("route", "") in routes or choix.get("route", "") == "Bureau", "L'arrivée est le Bureau ou un écran qui montre du neuf (%s)" % str(choix.get("route", "")))
 	# Un seul neuf : l'écran n'est jamais un autre.
 	var seul := modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"finance": {"ledger": [{"id": 1}]}})
 	var tour: Dictionary = Arrivee.choisir(base, seul, "", "")
-	check(tour.get("route", "") == "Finances", "Seule nouveauté (finances) : jamais un écran sans neuf (" + str(tour.get("route", "")) + ")")
+	check(tour.get("route", "") in ["Finances", "Bureau"] and Array(tour.get("candidats", [])).size() == 1, "Seule nouveauté (finances) : Finances ou le Bureau, jamais un autre écran (" + str(tour.get("route", "")) + ")")
 	# Un écran qui ne montre rien de neuf n'est jamais choisi : classement encore fermé (« Pas encore de classement »).
 	var ferme := modele(1, "p1", "2026-09-02", {"kind": "info", "type": "lendemain"}, {"club": {"id": 1, "standingsOpen": false}, "league": [{"id": 1, "rank": 1, "points": 0, "played": 0}]})
 	var tour_ferme: Dictionary = Arrivee.choisir(base, ferme, "", "")
 	check(not Array(tour_ferme.get("candidats", [])).any(func(c: Dictionary): return c.route == "Classements"), "Classement fermé : jamais l'écran Classements (" + str(tour_ferme.get("route", "")) + ")")
 	var inchange := modele(1, "p1", "2026-09-02", {"kind": "reprise"}, classement_ouvert)
-	check(Arrivee.choisir(inchange, inchange, "", "").is_empty(), "Classement inchangé : rien de neuf, on reste")
-	check(Arrivee.choisir(base, modele(1, "p1", "2026-09-02", {"kind": "reprise"}), "", "").is_empty(), "Reprise sans rien de neuf à l'écran : on reste où l'on est")
+	check(Arrivee.choisir(inchange, inchange, "", "").get("route", "") == "Bureau", "Classement inchangé : rien de neuf, le Bureau")
 	# Arrêts du moteur qui désignent un écran : imposés comme avant, jamais de tirage ni de mémoire.
 	var designe := modele(1, "p1", "2026-09-02", {"kind": "info", "type": "veille", "ecran": "Composition"}, classement_ouvert)
 	check(Arrivee.imposee(designe, "") and Arrivee.choisir(base, designe, "", "").is_empty(), "Veille de match : la Composition reste imposée par le moteur")
-	var courrier := modele(1, "p1", "2026-09-02", {"kind": "info", "type": "courrier", "ecran": "Réception", "mail": "mail-1"}, classement_ouvert)
-	check(Arrivee.imposee(courrier, "") and Arrivee.choisir(base, courrier, "", "Réception").is_empty(), "Courrier du club : Réception imposée, même après un passage en Réception")
+	# Courrier du club et « À noter » ORDINAIRES : candidats du tirage (Réception, poids le plus fort), soumis à la mémoire.
+	var courrier := modele(1, "p1", "2026-09-02", {"kind": "info", "type": "courrier", "ecran": "Réception", "mail": "mail-1"})
+	var tirage_courrier: Dictionary = Arrivee.choisir(base, courrier, "", "")
+	check(not Arrivee.imposee(courrier, "") and Array(tirage_courrier.get("candidats", [])).any(func(c: Dictionary): return c.route == "Réception") and tirage_courrier.get("route", "") in ["Réception", "Bureau"], "Courrier ordinaire : Réception candidate occasionnelle, plus imposée (" + str(tirage_courrier.get("route", "")) + ")")
+	var courrier_et_finances := modele(1, "p1", "2026-09-02", {"kind": "info", "type": "courrier", "ecran": "Réception", "mail": "mail-1"}, {"finance": {"ledger": [{"id": 1}]}})
+	check(Arrivee.choisir(base, courrier_et_finances, "", "Réception").get("route", "") in ["Finances", "Bureau"], "Courrier ordinaire après un passage en Réception : la mémoire écarte la Réception")
+	# Sujet du courrier : l'écran que le courrier concerne devient candidat (jamais un écran de décision ni une négociation).
+	var avec_sujet := func(ecran: String, affaire: Variant) -> Dictionary:
+		return modele(1, "p1", "2026-09-02", {"kind": "info", "type": "courrier", "ecran": "Réception", "mail": "mail-9"}, {"clubLife": {"press": {"journal": {"x": 0}, "history": [], "lastOutcome": null}, "clubMail": {"mails": [{"id": "mail-9", "ecran": ecran, "affaireId": affaire, "joueur": null}]}}})
+	var sujet_finances: Dictionary = Arrivee.choisir(base, avec_sujet.call("Finances", null), "", "")
+	check(Array(sujet_finances.get("candidats", [])).any(func(c: Dictionary): return c.cle == "sujet" and c.route == "Finances") and Array(sujet_finances.candidats).any(func(c: Dictionary): return c.route == "Réception"), "Courrier sur les finances : Finances et Réception candidates")
+	for ecran_decision: String in ["Préparation", "Composition", "Vestiaire", "prolongation", "affaire", "tests"]:
+		check(not Array(Arrivee.choisir(base, avec_sujet.call(ecran_decision, null), "", "").get("candidats", [])).any(func(c: Dictionary): return c.cle == "sujet"), "Courrier sur un écran de décision (" + ecran_decision + ") : jamais candidat")
+	check(not Array(Arrivee.choisir(base, avec_sujet.call("ventes", "affaire-1"), "", "").get("candidats", [])).any(func(c: Dictionary): return c.cle == "sujet"), "Courrier portant une négociation : jamais candidat")
+	var offre := modele(1, "p1", "2026-09-02", {"kind": "offre"}, {"finance": {"ledger": [{"id": 1}]}, "squad": [{"id": "p1", "injury": 3}]})
+	check(Arrivee.choisir(base, offre, "", "Recrutement").get("route", "") == "Recrutement" and Arrivee.choisir(base, offre, "", "").get("candidats", []).size() == 1, "Offre reçue : toujours le Recrutement (la page des offres), jamais un autre écran")
+	var a_noter := modele(1, "p1", "2026-09-02", {"kind": "a_noter"})
+	check(not Arrivee.imposee(a_noter, "") and Array(Arrivee.choisir(base, a_noter, "", "").get("candidats", [])).any(func(c: Dictionary): return c.route == "Réception"), "« À noter » ordinaire : Réception candidate occasionnelle, plus imposée")
 	var prioritaire := modele(1, "p1", "2026-09-02", {"kind": "international"}, classement_ouvert)
-	check(Arrivee.imposee(prioritaire, "id-prioritaire") and Arrivee.choisir(base, prioritaire, "id-prioritaire", "Réception").is_empty(), "Courrier prioritaire neuf : Réception imposée, sans tirage ni mémoire")
-	check(Arrivee.imposee(modele(1, "p1", "2026-09-02", {"kind": "a_noter"}), "") and not Arrivee.imposee(modele(1, "p1", "2026-09-02", {"kind": "message"}), ""), "« À noter » imposé ; un simple message laisse le tirage varié")
+	check(Arrivee.imposee(prioritaire, "id-prioritaire") and Arrivee.choisir(base, prioritaire, "id-prioritaire", "Réception").is_empty(), "Courrier PRIORITAIRE neuf : Réception imposée, sans tirage ni mémoire")
+	check(not Arrivee.imposee(modele(1, "p1", "2026-09-02", {"kind": "message"}), ""), "Un simple message laisse le tirage varié")
 	# 4. Déterminisme sur 3 sauvegardes : même entrée, même sortie ; plusieurs destinations selon la date.
 	var tout_neuf := {"finance": {"ledger": [1]}, "squad": [{"id": "p1", "injury": 2}], "sales": {"offers": [{"id": "o"}], "window": {"open": true}}, "messages": ["a", "n"], "club": {"id": 1, "standingsOpen": true}, "league": [{"id": 1, "rank": 1, "points": 4, "played": 1}], "clubLife": {"press": {"journal": {"divisions": [{"results": [1]}]}, "history": [1], "lastOutcome": "r"}, "youthMatches": {"results": {"a": 2}}, "clubSupport": {"medical": {"players": [1]}}}}
+	var bureau_total := 0
+	var occasionnels_vus := {}
+	var essais := 0
 	for sauvegarde: Array in [[11, "p-a"], [22, "p-b"], [33, "p-c"]]:
-		var vus := {}
 		var stable := true
-		for jour in 28:
-			var date := "2026-10-%02d" % (jour + 1)
+		var dernier_occasionnel := ""
+		for jour in 56:
+			var date := "2026-10-%02d" % (jour % 28 + 1) if jour < 28 else "2026-11-%02d" % (jour % 28 + 1)
 			var extra: Dictionary = tout_neuf.duplicate(true)
 			extra.club = {"id": sauvegarde[0], "standingsOpen": true}
 			extra.squad = [{"id": sauvegarde[1], "injury": 2}]
 			var apres := modele(sauvegarde[0], sauvegarde[1], date, {"kind": "info", "type": "lendemain"}, extra)
-			var a: Dictionary = Arrivee.choisir(base, apres, "", "")
-			var b: Dictionary = Arrivee.choisir(base, apres, "", "")
+			var a: Dictionary = Arrivee.choisir(base, apres, "", dernier_occasionnel)
+			var b: Dictionary = Arrivee.choisir(base, apres, "", dernier_occasionnel)
 			if a.get("route", "") != b.get("route", "") or a.is_empty(): stable = false
-			vus[str(a.get("route", ""))] = true
-			var suivant: Dictionary = Arrivee.choisir(base, apres, "", str(a.get("route", "")))
-			check(suivant.get("route", "") != a.get("route", ""), "Mémoire : jamais deux fois de suite au même endroit (%s, %s)" % [date, str(a.get("route", ""))])
+			essais += 1
+			if a.get("route", "") == "Bureau": bureau_total += 1
+			else:
+				occasionnels_vus[str(a.get("route", ""))] = true
+				check(a.get("route", "") != dernier_occasionnel, "Mémoire : jamais deux fois de suite le même écran occasionnel (%s, %s)" % [date, str(a.get("route", ""))])
+			dernier_occasionnel = str(a.get("route", "")) if a.get("route", "") != "Bureau" else dernier_occasionnel
 		check(stable, "Sauvegarde %s : même jour, même mémoire, même destination" % str(sauvegarde[0]))
-		check(vus.size() >= 4, "Sauvegarde %s : Continuer varie (%d destinations en 28 jours : %s)" % [str(sauvegarde[0]), vus.size(), str(vus.keys())])
+	var part_bureau := float(bureau_total) / float(essais)
+	check(part_bureau >= 0.65 and part_bureau <= 0.9, "Le Bureau reçoit la plupart des arrivées, même avec du neuf partout (%.0f %% sur %d essais)" % [part_bureau * 100.0, essais])
+	check(occasionnels_vus.size() >= 3, "Les écrans occasionnels restent variés (%d : %s)" % [occasionnels_vus.size(), str(occasionnels_vus.keys())])
 	# 5. Le libellé : « CONTINUER » seul pour une avance ordinaire ; le nom de l'écran obligatoire et la flèche sinon.
 	var etats: Array[Dictionary] = []
 	var fixture := {"date": "2026-09-05"}

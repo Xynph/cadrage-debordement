@@ -95,6 +95,18 @@ func run() -> void:
 	check(not b.tooltip_text.contains("→") and b.tooltip_text == "Courrier", "Info-bulle : seulement « courrier » (« %s »)" % b.tooltip_text)
 	check(etiquette.get_theme_font("font").get_string_size(etiquette.text, HORIZONTAL_ALIGNMENT_LEFT, -1, etiquette.get_theme_font_size("font_size")).x <= etiquette.size.x + 1.0, "« ACTION À FAIRE » tient entier dans le bouton")
 	check(not b.has_meta("pulsation"), "Aucune pulsation sous script de test (et jamais avec le mouvement réduit)")
+	# Pied de page : « Espace Courrier » tant que le bouton est rouge ; les doublons de Continuer dans les écrans disparaissent.
+	var pied := app.find_child("ImmersiveShortcuts", true, false) as Label
+	check(pied == null or (pied.text.contains("Espace Courrier") and not pied.text.contains("Espace Continuer")), "Pied de page : « Espace Courrier » quand le bouton est rouge (« %s »)" % (pied.text if pied != null else "absent"))
+	var doublons := 0
+	for noeud: Node in app.find_children("*", "Button", true, false):
+		var autre := noeud as Button
+		if autre == null or autre == b: continue
+		for connexion: Dictionary in autre.pressed.get_connections():
+			if connexion.callable == Callable(app, "primary_action"):
+				doublons += 1
+				check(not autre.visible, "Doublon de Continuer masqué pendant l'action à faire : " + str(autre.name))
+				break
 	# 3. Aucune avance possible : clic, Espace, Ctrl+J, commandes d'avance, bouton « +1 j ».
 	var identifiant: int = app.bridge._next_id
 	var date_avant := str(app.model.meta.calendarToday)
@@ -122,6 +134,8 @@ func run() -> void:
 	await attente(0)
 	b = bouton()
 	check(app.primary_text() == "CONTINUER" and plaque().couleur == Color(Charte.OR) and b.get_node_or_null("ContinueMail") == null and b.get_node_or_null("ContinueCount") == null, "Courrier traité : « CONTINUER » doré revenu, enveloppe retirée")
+	var pied_normal := app.find_child("ImmersiveShortcuts", true, false) as Label
+	check(pied_normal == null or pied_normal.text.contains("Espace Continuer"), "Pied de page : « Espace Continuer » revenu")
 	identifiant = app.bridge._next_id
 	app.primary_action()
 	check(app.waiting or app.bridge._next_id > identifiant, "Continuer repart (commande d'avance envoyée)")

@@ -429,7 +429,27 @@ static func sync_continue(app: Control) -> void:
 	D.place(hint, Rect2(hint_right - hint_width, 0, hint_width, height_ref))
 	D.place(rule, Rect2(hint_right - hint_width - 13.0, height_ref * .28, 1.0 / C.density, height_ref * .44))
 	D.place(label, Rect2(24 + gauche, 0, maxf(40.0, label_room), height_ref))
+	_masquer_doublons(app, button, rouge)
+	_habiller_pied(app, rouge)
 	_habiller_action(button, label, rouge, actions.size(), 24.0 + gauche + minf(Outils._rw(C.BOLD, label.text, label_size), maxf(40.0, label_room)) + 10.0, height_ref, app)
+
+## Courrier obligatoire en attente : les doublons de Continuer dans les écrans (Bureau, Compétitions, Rivalités…) disparaissent,
+## le seul bouton rouge est celui de la barre.
+static func _masquer_doublons(app: Control, barre: Button, rouge: bool) -> void:
+	for noeud: Node in app.find_children("*", "Button", true, false):
+		var doublon := noeud as Button
+		if doublon == null or doublon == barre: continue
+		for connexion: Dictionary in doublon.pressed.get_connections():
+			if connexion.callable == Callable(app, "primary_action"):
+				doublon.visible = not rouge
+				break
+
+## Pied de page : « Espace Continuer » devient « Espace Courrier » tant que le bouton est rouge.
+static func _habiller_pied(app: Control, rouge: bool) -> void:
+	var pied := app.find_child("ImmersiveShortcuts", true, false) as Label
+	if pied == null: return
+	var normal: String = load("res://ui/raccourcis_clavier.gd").pied_de_page()
+	pied.text = normal.replace("Espace Continuer", "Espace Courrier") if rouge else normal
 
 const ENVELOPPE_LARGEUR := 40.0
 const PASTILLE_LARGEUR := 34.0

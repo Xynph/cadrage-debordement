@@ -373,6 +373,11 @@ func continue_name() -> String:
 func actions_obligatoires() -> Array:
 	return load("res://ui/action_obligatoire.gd").en_attente(model)
 
+## Libellé d'un bouton qui mène au même écran que Continuer le jour de match : celui de la barre (« PRÉPARATION → », « AVANT-MATCH → »,
+## « DIRECT → », « APRÈS-MATCH → ») ; hors jour de match, le libellé habituel du bouton.
+func match_day_caption(habituel: String) -> String:
+	return primary_text() if continue_name() in ["PRÉPARATION", "AVANT-MATCH", "DIRECT", "APRÈS-MATCH"] else habituel
+
 func continue_icon() -> String:
 	return "arrow" if continue_name() != "" and actions_obligatoires().is_empty() else ""
 

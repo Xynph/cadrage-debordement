@@ -311,7 +311,7 @@ func _page_rencontre(fixture: Dictionary) -> void:
 			var live: bool = not app._live().is_empty()
 			var prepare := Button.new()
 			prepare.name = "CompetitionFixturePrepare"
-			prepare.text = ("Rejoindre le match" if live else "Préparer le match").to_upper() + "  →"
+			prepare.text = app.match_day_caption(("Rejoindre le match" if live else "Préparer le match").to_upper() + "  →")
 			prepare.set_meta("immersive_style_applied", true)
 			C.style_bouton_contour(prepare, 22)
 			prepare.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

@@ -143,7 +143,7 @@ func _prochain(y: float) -> float:
 			meeting.tooltip_text = "Voir la rencontre"
 		else: D.text(card, 24, 346, text, 19, C.MUTED, 500, RIGHT - 48, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var live: bool = not app._live().is_empty()
-	var action := _principal(card, Rect2(24, 368, 330, 52), ("Rejoindre le match" if live else "Préparer le match").to_upper() + "  →", func(): app._navigate("Match" if live else "Préparation"), "CompetitionPrepareMatch")
+	var action := _principal(card, Rect2(24, 368, 330, 52), app.match_day_caption(("Rejoindre le match" if live else "Préparer le match").to_upper() + "  →"), func(): app._navigate("Match" if live else "Préparation"), "CompetitionPrepareMatch")
 	action.tooltip_text = "Préparer le match"
 	if target_available(app, "club", opponent.get("id", "")):
 		_lien(card, Rect2(380, 374, 320, 40), "Dossier adverse →", func(): open_target(app, "club", str(opponent.id)), "CompetitionOpponentFile", 20)
