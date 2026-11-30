@@ -15,6 +15,7 @@ const BanqueImages = preload("res://ui/banque_images.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Pastilles = preload("res://ui/contextual/match_banc_pastilles.gd")
 ## Taille de la maquette : tout est écrit pour 1600×900 et mis à l'échelle (k) de la fenêtre.
 const REF := Vector2(1600, 900)
 ## Place de chaque numéro sur le terrain (% de la largeur, % de la hauteur), avants à gauche, attaque ▸.
@@ -44,6 +45,8 @@ var _veut_reprise := false
 ## Commande envoyée depuis la fenêtre, en attente de la réponse du moteur, et message à montrer ensuite.
 var _attente := ""
 var _succes := ""
+## Le message commence par un nom d'équipe en majuscules : on n'en met jamais la 1re lettre en minuscule.
+var _succes_nom := false
 var _message := ""
 var _message_teinte := C.MUTED
 var _conseil_ecarte := ""
@@ -126,6 +129,11 @@ func _poste_de(id: String) -> int:
 		if lineup[n] is Dictionary and str(lineup[n].get("id", "")) == id: return n
 	return -1
 
+## Le remplaçant peut-il entrer (disponible, ou retour tactique permis, et il reste des changements) ?
+func _peut_entrer(id: String) -> bool:
+	var joueur := _reserve(id)
+	return joueur.is_empty() or bool(Pastilles.etat_dispo(joueur, _live()).peut_entrer)
+
 func _reserve(id: String) -> Dictionary:
 	for joueur: Variant in _reserves():
 		if joueur is Dictionary and str(joueur.get("id", "")) == id: return joueur
@@ -155,6 +163,7 @@ func choisir_poste(slot: int) -> void:
 	_rafraichir()
 
 func choisir_entrant(id: String) -> void:
+	if not _peut_entrer(id): return # blessé, choc, carton, déjà sorti ou plus aucun changement : on ne peut pas le choisir
 	if poste_choisi >= 0 and _autorise(poste_choisi, id):
 		remplacer(poste_choisi, id)
 		return
@@ -175,7 +184,14 @@ func remplacer(slot: int, in_id: String) -> void:
 	entrant_choisi = ""
 	if app._command("substitute", payload):
 		_attente = "substitute"
-		_succes = "%s entre à la place de %s." % [nom_court(str(entrant.get("name", "Le remplaçant"))), nom_court(str(sortant.get("name", "")) if sortant is Dictionary else "poste vacant")]
+		# « au poste de talonneur », avec « (dépanne) » ou « (hors poste) » quand le remplaçant n'y est pas à l'aise.
+		var poste := ""
+		for option: Variant in _live().get("substitutions", []):
+			if option is Dictionary and int(option.get("slot", -1)) == slot: poste = str(option.get("label", "")).to_lower()
+		var classe := Pastilles.classe_poste(Pastilles.niveau_au_poste(_joueur_complet(entrant), slot + 1)) if not entrant.is_empty() else ""
+		var au_poste := (" au poste de %s" % poste if not poste.is_empty() else "") + (" (hors poste)" if classe == "hors" else " (dépanne)" if classe == "depanne" else "")
+		_succes = "%s entre à la place de %s%s." % [nom_court(str(entrant.get("name", "Le remplaçant"))), nom_court(str(sortant.get("name", "")) if sortant is Dictionary else "poste vacant"), au_poste]
+		_succes_nom = not entrant.is_empty()
 		_message = "Changement demandé…"
 		_message_teinte = C.MUTED
 	_cle = ""

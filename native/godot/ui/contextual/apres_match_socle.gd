@@ -8,6 +8,7 @@ const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Zones = preload("res://ui/immersive08/standings_zones.gd")
+const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const PORTRAIT = preload("res://guide/assets/coach-poses.png")
@@ -31,8 +32,13 @@ class Trace extends Control:
 		var r := Rect2(Vector2.ZERO, size)
 		if r.size.x < 1 or r.size.y < 1: return
 		match forme:
-			"haut": draw_colored_polygon(PackedVector2Array([Vector2(r.size.x / 2.0, 0), r.end, Vector2(0, r.end.y)]), couleur)
-			"bas": draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(r.end.x, 0), Vector2(r.size.x / 2.0, r.end.y)]), couleur)
+			"haut", "bas":
+				var pointes := PackedVector2Array([Vector2(r.size.x / 2.0, 0), r.end, Vector2(0, r.end.y)]) if forme == "haut" else PackedVector2Array([Vector2.ZERO, Vector2(r.end.x, 0), Vector2(r.size.x / 2.0, r.end.y)])
+				draw_colored_polygon(pointes, couleur)
+				# Contour facultatif : un triangle de la couleur du panneau reste lisible grâce à lui.
+				if bord.a > 0.0:
+					pointes.append(pointes[0])
+					draw_polyline(pointes, bord, maxf(1.5, epaisseur), true)
 			_:
 				var s := StyleBoxFlat.new()
 				s.bg_color = couleur
@@ -53,6 +59,11 @@ var _cle := ""
 var _e := 1.0
 var _clubs: Dictionary = {}
 var _droite: VBoxContainer
+var _gauche: VBoxContainer
+## Fil du score : son cadre, sa rangée de marques, et s'il écrit les natures en court (colonne de gauche à l'étroit).
+var _fil_cadre: Control
+var _fil_flux: HFlowContainer
+var _fil_court := false
 var _ta_place: Control
 var _autres: Control
 static var _gras: FontVariation

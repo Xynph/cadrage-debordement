@@ -89,6 +89,9 @@ const EXTRAS := [
 	{"id": "avant-match-tests", "libelle": "Avant-match · tests physiques des joueurs revenus de blessure", "type": "avant_tests"},
 	{"id": "fiche-blessures", "libelle": "Fiche joueur · onglet Blessures (joueur testé avant le match)", "type": "fiche_blessures"},
 	{"id": "message-medecin", "libelle": "Réception · tests de reprise du médecin", "type": "reception_tests"},
+	{"id": "message-infirmerie", "libelle": "Réception · bilan de l'infirmerie (liste à lignes sous le courrier médical)", "type": "reception_infirmerie"},
+	{"id": "message-urgent", "libelle": "Réception · lettre urgente (pastille d'échéance rouge)", "type": "reception_echeance", "categorie": "infirmerie"},
+	{"id": "message-echeance", "libelle": "Réception · lettre qui attend une réponse (pastille « À FAIRE · avant le … »)", "type": "reception_echeance"},
 	{"id": "compte-rendu", "libelle": "Réception · article du dernier match (carte du compte rendu)", "type": "reception_article"},
 	{"id": "analyste-match", "libelle": "Réception · message « Analyse vidéo » du dernier match", "type": "reception_analyse"},
 	{"id": "analyste-match-domination", "libelle": "Réception · analyse vidéo, petite fenêtre de la domination", "type": "reception_analyse", "verdict": "domination"},
@@ -115,6 +118,7 @@ const EXTRAS := [
 	{"id": "recrutement-entre-clubs", "libelle": "Recrutement · sous-page Marché entre clubs", "type": "recrutement_sous", "page": "interclub"},
 	{"id": "recrutement-entre-clubs-offre", "libelle": "Recrutement · Marché entre clubs, offre guidée par le recruteur", "type": "recrutement_sous", "page": "interclub", "offre": true},
 	{"id": "recherche-ciblee", "libelle": "Recrutement · recherche ciblée (poste, rôle, critères, joueurs observés)", "type": "recherche_ciblee"},
+	{"id": "recrutement-comparer", "libelle": "Recrutement · pastille Comparer (page Comparateur : mon joueur contre la piste)", "type": "recrutement_comparer"},
 	{"id": "recrutement-rapport-recruteur", "libelle": "Recrutement · Rapport du recruteur", "type": "recrutement_sous", "page": "recruteur"},
 	{"id": "agent-discussion", "libelle": "Recrutement · discussion avec l'agent", "type": "recrutement_sous", "page": "recruteur", "presser": "RapportAgentOuvrirLien"},
 	{"id": "agent-ton", "libelle": "Recrutement · discussion avec l'agent, ton à tout prix puis rôle attendu", "type": "recrutement_sous", "page": "recruteur", "presser": "RapportAgentOuvrirLien", "puis": ["AgentTon_tout_prix", "AgentQuestion_role"]},
@@ -157,6 +161,8 @@ const EXTRAS := [
 	## Causerie d'avant-match (coup d'envoi donné : à filmer en dernier, une taille par lancement).
 	{"id": "causerie", "libelle": "Vestiaire · causerie d'avant-match", "type": "causerie"},
 	{"id": "causerie-reactions", "libelle": "Vestiaire · causerie, réactions des joueurs", "type": "causerie", "reactions": true},
+	## Entretien (scène) : à filmer sans la causerie (le coup d'envoi ferme les invitations).
+	{"id": "entretien", "libelle": "Vestiaire · entretien individuel (scène)", "type": "entretien"},
 ]
 ## Écrans du match en direct : le coup d'envoi est donné une fois, après tous les autres écrans.
 const EN_DIRECT := [
@@ -569,6 +575,23 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			await stabiliser()
 			var carte_cr := app.find_child("CompteRenduCarte", true, false) as Control
 			if carte_cr == null: return {"statut": "echec", "note": "carte du compte rendu absente"}
+			# Le (i) de la carte joueur reste dans son cadre et ne recouvre aucun voisin (écusson, pastille d'origine, autre étiquette).
+			var infos_cr := carte_cr.find_children("CarteJoueurInfo_*", "", true, false)
+			var voisins_cr: Array[Control] = []
+			for candidat: Node in carte_cr.find_children("*", "Control", true, false):
+				var cc := candidat as Control
+				if not cc.is_visible_in_tree() or cc.size.x < 2.0 or cc.size.y < 2.0 or str(cc.name).begins_with("CarteJoueurInfo_"): continue
+				if cc is TextureRect or cc is Button or (cc is Panel and cc.size.y <= 90.0): voisins_cr.append(cc)
+			var fautes_cr: Array[String] = []
+			for info_cr: Node in infos_cr:
+				var zone_cr := (info_cr as Control).get_global_rect()
+				if not carte_cr.get_global_rect().grow(1.0).encloses(zone_cr): fautes_cr.append(str(info_cr.name) + " hors carte")
+				var cadre_cr := (info_cr as Control).get_parent().get_parent() as Control
+				if cadre_cr != null and (str(cadre_cr.name).begins_with("CompteRenduFriseEtiquette") or str(cadre_cr.name).begins_with("CompteRenduEssai")) and not cadre_cr.get_global_rect().grow(1.0).encloses(zone_cr): fautes_cr.append("%s hors cadre %s / %s (bouton %s)" % [str(info_cr.name).right(4), zone_cr, cadre_cr.get_global_rect(), (info_cr as Control).get_parent().get_global_rect()])
+				for voisin_cr: Control in voisins_cr:
+					if voisin_cr.is_ancestor_of(info_cr) or (info_cr as Control).get_parent().is_ancestor_of(voisin_cr) or voisin_cr == (info_cr as Control).get_parent(): continue
+					if voisin_cr.get_global_rect().intersects(zone_cr.grow(-1.0)): fautes_cr.append("%s sur %s" % [info_cr.name, voisin_cr.name])
+			if not fautes_cr.is_empty(): return {"statut": "echec", "note": "(i) mal placé dans la carte du compte rendu : " + str(fautes_cr.slice(0, 5))}
 			# La carte entière à l'écran : la lecture défile jusqu'à elle (le titre du journal passe au-dessus).
 			var lecture := app.find_child("InboxReadingScroll", true, false) as ScrollContainer
 			if lecture != null:
@@ -725,8 +748,9 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			app._navigate("Stratégie")
 			await stabiliser()
 			if app.route != "Stratégie": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
-			var onglets := app.find_child("StrategyTabs", true, false) as TabContainer
-			if onglets == null or onglets.current_tab != int(ecran.onglet): return {"statut": "echec", "note": "onglet de Direction non affiché"}
+			# Onglets en pilules (30/11) : StrategyTabs = rangée de pilules, StrategyPages = une page visible à la fois.
+			var pages := app.find_child("StrategyPages", true, false) as Control
+			if pages == null or int(ecran.onglet) >= pages.get_child_count() or not (pages.get_child(int(ecran.onglet)) as Control).visible: return {"statut": "echec", "note": "onglet de Direction non affiché"}
 			if ecran.has("zone"):
 				var zone := app.find_child(str(ecran.zone), true, false) as Control
 				if zone == null: return {"statut": "echec", "note": "zone %s absente" % ecran.zone}
@@ -1055,6 +1079,19 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app)
 			await stabiliser()
 			if app.route != "Comparateur": return {"statut": "echec", "note": "comparateur non ouvert"}
+		"recrutement_comparer":
+			var effectif_rc: Array = app.model.get("squad", [])
+			if effectif_rc.is_empty() or app.model.get("market", []).is_empty(): return {"statut": "indisponible", "note": "effectif ou marché vide"}
+			app.management_ui.compare = [ident(effectif_rc[0].get("id"))]
+			app.management_ui.erase("recrutement_page")
+			app._navigate("Recrutement")
+			await stabiliser()
+			if app.route != "Recrutement": return {"statut": "redirige", "note": "le jeu affiche « %s » à la place" % app.route}
+			var comparer_rc := app.find_child("CompareMarket", true, false) as Button
+			if comparer_rc == null: return {"statut": "echec", "note": "pastille Comparer absente"}
+			comparer_rc.pressed.emit()
+			await stabiliser()
+			if app.route != "Comparateur": return {"statut": "echec", "note": "comparateur non ouvert"}
 		"comparateur_radar":
 			var effectif_r: Array = app.model.get("squad", [])
 			if effectif_r.size() < 2: return {"statut": "indisponible", "note": "effectif trop court"}
@@ -1282,6 +1319,19 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				while Time.get_ticks_msec() < limite_d and not app.model.get("clubLife", {}).get("matchTalks", {}).get("scene", {}).get("decision") is Dictionary: await process_frame
 			await stabiliser()
 			await stabiliser()
+		"entretien":
+			# Ouverture réelle d'une invitation du club (de préférence l'entretien d'un joueur), comme le bouton du courrier.
+			var invitations: Array = app.model.get("clubLife", {}).get("sceneInvitations", {}).get("invitations", [])
+			var cible := ""
+			for inv: Variant in invitations:
+				if inv is Dictionary and inv.get("available", false) and (cible.is_empty() or inv.get("kind") == "private_player"): cible = str(inv.id)
+			if cible.is_empty(): return {"statut": "indisponible", "note": "aucune invitation ouverte dans la carrière filmée"}
+			app.contextual_director.open_invitation(cible)
+			var limite_e := Time.get_ticks_msec() + 30000
+			while Time.get_ticks_msec() < limite_e and (app.waiting or app.contextual_director.kind != "conversation"): await process_frame
+			if app.contextual_director.kind != "conversation": return {"statut": "echec", "note": "entretien non ouvert : " + str(app.last_error)}
+			await stabiliser()
+			await stabiliser()
 		"avant_tests":
 			app._navigate("Match")
 			await stabiliser()
@@ -1304,6 +1354,29 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			app._navigate("Réception", false)
 			await stabiliser()
 			if app.find_child("TestsPhysiquesMail", true, false) == null: return {"statut": "echec", "note": "liste des tests absente du message"}
+		"reception_echeance":
+			var echeance_id := ""
+			for courrier: Dictionary in load("res://ui/club_mail.gd").mails(app.model):
+				if str(courrier.get("categorie", "")) == str(ecran.get("categorie", "competition")): echeance_id = str(courrier.id)
+			if echeance_id.is_empty(): return {"statut": "indisponible", "note": "aucune lettre en attente de réponse dans la carrière filmée"}
+			app._reset_reception(echeance_id)
+			app._navigate("Réception", false)
+			await stabiliser()
+			if app.find_child("InboxDeadline", true, false) == null: return {"statut": "echec", "note": "pastille d'échéance absente"}
+		"reception_infirmerie":
+			var infirmerie_id := ""
+			for courrier: Dictionary in load("res://ui/club_mail.gd").mails(app.model):
+				if str(courrier.get("categorie", "")) in ["infirmerie", "commotion"] or str(courrier.get("type", "")) == "blessure": infirmerie_id = str(courrier.id)
+			if infirmerie_id.is_empty(): return {"statut": "indisponible", "note": "aucun courrier médical dans la carrière filmée"}
+			app._reset_reception(infirmerie_id)
+			app._navigate("Réception", false)
+			await stabiliser()
+			var tableau_inf := app.find_child("InboxInfirmary", true, false) as Control
+			if tableau_inf == null: return {"statut": "echec", "note": "bilan de l'infirmerie absent du courrier"}
+			var lecture_inf := app.find_child("InboxReadingScroll", true, false) as ScrollContainer
+			if lecture_inf != null:
+				lecture_inf.scroll_vertical = int(tableau_inf.global_position.y - lecture_inf.global_position.y) + lecture_inf.scroll_vertical - 24
+				await stabiliser()
 		"avant_bilan":
 			# Bilan de la dernière rencontre : pastille du bandeau → petite fenêtre.
 			app._navigate("Match")

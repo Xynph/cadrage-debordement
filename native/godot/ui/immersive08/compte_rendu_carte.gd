@@ -107,6 +107,11 @@ static func _joueur(ctx: Dictionary, id: String, nom: String) -> Dictionary:
 		if p is Dictionary and str(p.get("id", "")) == id: return p
 	return {"id": id, "name": nom}
 
+## Place du (i) de la carte joueur à droite d'un nom (unités du gabarit) : son côté réel (14 px au moins), son décalage de 4 px et une marge.
+## Réservée dans la carte, jamais prise sur le voisin (écusson, pastille d'origine, bord de la carte).
+static func _place_info(ctx: Dictionary, id: String) -> float:
+	return (float(maxi(14, C.px(18))) + 8.0) / C.density if _a_nous(ctx, id) else 0.0
+
 static func _a_nous(ctx: Dictionary, id: String) -> bool:
 	for p: Variant in ctx.model.get("squad", []):
 		if p is Dictionary and str(p.get("id", "")) == id: return true
@@ -171,7 +176,16 @@ static func _titre(parent: Control, x: float, baseline: float, texte: String, ic
 # ---- La carte : bandeau, frise 0-80', puis trois colonnes (deux en version réduite) -------------------------------
 
 const H_BANDEAU := 112.0
-const H_FRISE := 150.0
+## Hauteur d'une étiquette de la frise et d'une ligne d'essai (unités du gabarit) : 30 et 36, portées à 32 px réels dès que la fenêtre
+## est petite (le nom est un lien de 30 px au moins, le (i) doit tenir dans le cadre qui le porte).
+static func _hf() -> float:
+	return 30.0 if C.density >= .75 else ceilf(32.0 / C.density)
+
+static func _hl() -> float:
+	return 36.0 if C.density >= .75 else ceilf(32.0 / C.density)
+
+static func _h_frise() -> float:
+	return 150.0 + 2.0 * (_hf() - 30.0)
 
 static func _milliers(n: int) -> String:
 	var t := str(absi(n))
@@ -183,9 +197,9 @@ static func _milliers(n: int) -> String:
 
 static func _carte(racine: Control, ctx: Dictionary, W: float, reduite: bool) -> float:
 	var stats := _stats(ctx)
-	var corps_h := maxf(64.0 + stats.size() * 38.0, 44.0 + 2 * 54.0 + maxf(1, ctx.essais.size()) * 38.0 + 38.0)
+	var corps_h := maxf(64.0 + stats.size() * 38.0, 44.0 + 2 * 54.0 + maxf(1, ctx.essais.size()) * (_hl() + 2.0) + 38.0)
 	if not reduite: corps_h = maxf(corps_h, 330.0)
-	var H := H_BANDEAU + H_FRISE + 16.0 + corps_h + 16.0
+	var H := H_BANDEAU + _h_frise() + 16.0 + corps_h + 16.0
 	var fond := D.rect(racine, Rect2(0, 0, W, H), Charte.PANNEAU, Charte.RAYON_CARTE)
 	fond.name = "CompteRenduFond"
 	fond.add_theme_stylebox_override("panel", Charte.ombrer(fond.get_theme_stylebox("panel") as StyleBoxFlat, Charte.RAYON_CARTE))
@@ -205,9 +219,9 @@ static func _carte(racine: Control, ctx: Dictionary, W: float, reduite: bool) ->
 		var lien := D.text(bandeau, 28, 100, str(ctx.competition).to_upper(), 17, Charte.IVOIRE_2, 700, m - 360)
 		lien.name = "CompteRenduCompetition"
 	_frise(fond, ctx, W, H_BANDEAU)
-	D.line(fond, Vector2(0, H_BANDEAU + H_FRISE), Vector2(W, H_BANDEAU + H_FRISE), Charte.FILET)
+	D.line(fond, Vector2(0, H_BANDEAU + _h_frise()), Vector2(W, H_BANDEAU + _h_frise()), Charte.FILET)
 	# Colonnes : le match et l'homme du match (carte complète) · stats en barres miroir · marqueurs.
-	var y := H_BANDEAU + H_FRISE + 16.0
+	var y := H_BANDEAU + _h_frise() + 16.0
 	var c1 := 32.0
 	var w1 := 0.0 if reduite else W * .27
 	var c2 := c1 + (0.0 if reduite else w1 + 32.0)
@@ -222,10 +236,10 @@ static func _carte(racine: Control, ctx: Dictionary, W: float, reduite: bool) ->
 
 ## Frise 0-80' : mi-temps marquée ; essais du club qui reçoit au-dessus, des visiteurs dessous (minute, marqueur, origine).
 static func _frise(fond: Control, ctx: Dictionary, W: float, y_haut: float) -> void:
-	var zone := D.rect(fond, Rect2(0, y_haut, W, H_FRISE), Color.TRANSPARENT, 0)
+	var zone := D.rect(fond, Rect2(0, y_haut, W, _h_frise()), Color.TRANSPARENT, 0)
 	zone.name = "CompteRenduFrise"
 	zone.mouse_filter = Control.MOUSE_FILTER_PASS
-	var y0 := H_FRISE / 2.0 + 4
+	var y0 := _h_frise() / 2.0 + 4
 	var gx := 90.0
 	var gw := W - 180.0
 	var fin := 80.0
@@ -246,8 +260,9 @@ static func _frise(fond: Control, ctx: Dictionary, W: float, y_haut: float) -> v
 		var camp := clampi(_n(essai.get("side")), 0, 1)
 		var nom := str(essai.get("name")) if essai.get("name") != null else "—"
 		var o: Array = ORIGINES.get(str(essai.get("origin", "j")), ORIGINES.j)
-		var lw := R.largeur(nom, 17) + 64 + (22.0 if o[1] != "ball" else 0.0)
-		rangees[camp].append({"essai": essai, "ex": gx + gw * float(_n(essai.get("minute"))) / fin, "nom": nom, "o": o, "lw": lw})
+		var lw := R.largeur(nom, 17) + 64 + (22.0 if o[1] != "ball" else 0.0) + _place_info(ctx, str(essai.get("id", "")))
+		rangees[camp].append({"essai": essai, "ex": gx + gw * float(_n(essai.get("minute"))) / fin, "nom": nom, "o": o, "lw": lw,
+			"mini": 48.0 + 24.0 + _place_info(ctx, str(essai.get("id", ""))) + (22.0 if o[1] != "ball" else 0.0)})
 	# « MT » est écrit sous la frise, à droite du repère de la 40e : la rangée du dessous le contourne.
 	var mt_x := gx + gw * 40.0 / fin
 	var mt := Vector2(mt_x + 2.0, mt_x + 14.0 + R.largeur("MT", 15))
@@ -260,14 +275,14 @@ static func _frise(fond: Control, ctx: Dictionary, W: float, y_haut: float) -> v
 				var mots := str(e.nom).split(" ", false)
 				if mots.size() > 1:
 					e.nom = mots[mots.size() - 1]
-					e.lw = R.largeur(str(e.nom), 17) + 64 + (22.0 if e.o[1] != "ball" else 0.0)
+					e.lw = R.largeur(str(e.nom), 17) + 64 + (22.0 if e.o[1] != "ball" else 0.0) + _place_info(ctx, str(e.essai.get("id", "")))
 			# Encore trop longue : les plus longues étiquettes raccourcies (nom coupé « … », entier en infobulle),
 			# jusqu'à la minute et l'initiale.
 			var plafond := 0.0
 			for e: Dictionary in rangee: plafond = maxf(plafond, float(e.lw))
 			while not _placer(rangee, W, contourne) and plafond > LARGEUR_ETIQUETTE_MIN:
 				plafond = maxf(LARGEUR_ETIQUETTE_MIN, floorf(plafond * .92))
-				for e: Dictionary in rangee: e.lw = minf(float(e.lw), plafond)
+				for e: Dictionary in rangee: e.lw = maxf(float(e.mini), minf(float(e.lw), plafond))
 	var compte := [0, 0]
 	for e: Dictionary in rangees[0] + rangees[1]:
 		var essai: Dictionary = e.essai
@@ -288,18 +303,19 @@ static func _frise(fond: Control, ctx: Dictionary, W: float, y_haut: float) -> v
 		var ball := C.icon("ball", C.px(16), Charte.ENCRE)
 		pastille.add_child(ball)
 		D.place(ball, Rect2(5, 5, 16, 16))
-		var haut := y0 + sens * tige + (-30.0 if sens < 0 else 0.0)
-		var cadre := D.rect(zone, Rect2(lx, haut, lw, 30), Charte.PANNEAU_2, 6, Color(couleur, .5))
+		var hf := _hf()
+		var haut := y0 + sens * tige + (-hf if sens < 0 else 0.0)
+		var cadre := D.rect(zone, Rect2(lx, haut, lw, hf), Charte.PANNEAU_2, 6, Color(couleur, .5))
 		cadre.name = "CompteRenduFriseEtiquette%d_%d" % [camp, compte[camp]]
-		D.text(cadre, 8, 22, "%d'" % _n(essai.get("minute")), 17, couleur, 800, 44)
-		var largeur_nom := minf(R.largeur(nom, 17) + 12, lw - 52.0 - (22.0 if o[1] != "ball" else 0.0))
-		_nom_joueur(cadre, ctx, str(essai.get("id", "")), nom, Rect2(48, -3, maxf(0.0, largeur_nom), 30), 17, Charte.IVOIRE, "CompteRenduFriseNom%d_%d" % [camp, compte[camp]])
+		D.text(cadre, 8, hf * .73, "%d'" % _n(essai.get("minute")), 17, couleur, 800, 44)
+		var largeur_nom := maxf(0.0, minf(R.largeur(nom, 17) + 12, lw - 52.0 - (22.0 if o[1] != "ball" else 0.0) - _place_info(ctx, str(essai.get("id", "")))))
+		_nom_joueur(cadre, ctx, str(essai.get("id", "")), nom, Rect2(48, -3.0 if hf <= 30.0 else 0.0, maxf(0.0, largeur_nom), 30.0 if hf <= 30.0 else hf), 17, Charte.IVOIRE, "CompteRenduFriseNom%d_%d" % [camp, compte[camp]])
 		if o[1] != "ball":
 			var io := C.icon(str(o[1]), C.px(16), R.TURQUOISE)
 			io.tooltip_text = str(o[0])
 			io.mouse_filter = Control.MOUSE_FILTER_STOP
 			cadre.add_child(io)
-			D.place(io, Rect2(lw - 26, 7, 16, 16))
+			D.place(io, Rect2(lw - 26, (hf - 16.0) / 2.0, 16, 16))
 		compte[camp] += 1
 
 ## Étiquette la plus courte de la frise : la minute et l'initiale du nom.
@@ -352,7 +368,7 @@ static func _colonne_match(fond: Control, ctx: Dictionary, c1: float, w1: float,
 		var camp := 0 if _n(hdm.get("club")) == _n(ctx.report.teams[0].get("id")) else 1
 		var joueur := _joueur(ctx, id, str(hdm.get("nom", "")))
 		_portrait(fond, ctx, Rect2(c1, yy + 20, 92, 92), joueur, _couleur_camp(ctx, camp))
-		_nom_joueur(fond, ctx, id, str(hdm.get("nom", "")), Rect2(c1 + 106, yy + 24, w1 - 160, 34), 22, Charte.IVOIRE, "CompteRenduHdm")
+		_nom_joueur(fond, ctx, id, str(hdm.get("nom", "")), Rect2(c1 + 106, yy + 24, minf(R.largeur(str(hdm.get("nom", "")), 22) + 12, w1 - 106 - 46 - _place_info(ctx, id)), 34), 22, Charte.IVOIRE, "CompteRenduHdm")
 		var mini := G.crest(ctx.clubs[camp], C.px(26))
 		fond.add_child(mini)
 		D.place(mini, Rect2(c1 + w1 - 40, yy + 28, 26, 26))
@@ -403,16 +419,28 @@ static func _colonne_essais(fond: Control, ctx: Dictionary, c3: float, w3: float
 		var n := 0
 		for essai: Variant in ctx.essais:
 			if not essai is Dictionary or _n(essai.get("side")) != camp: continue
-			var ligne := D.rect(fond, Rect2(c3, ye, w3, 36), Charte.PANNEAU_2 if n % 2 == 0 else Color.TRANSPARENT, 6)
+			var ligne := D.rect(fond, Rect2(c3, ye, w3, _hl()), Charte.PANNEAU_2 if n % 2 == 0 else Color.TRANSPARENT, 6)
 			ligne.name = "CompteRenduEssai%d_%d" % [camp, n]
 			_survol(ligne)
-			D.text(ligne, 10, 25, "%d'" % _n(essai.get("minute")), 19, _couleur_camp(ctx, camp), 800, 46)
+			D.text(ligne, 10, _hl() * .69, "%d'" % _n(essai.get("minute")), 19, _couleur_camp(ctx, camp), 800, 46)
 			var nom := str(essai.get("name")) if essai.get("name") != null else "—"
-			_nom_joueur(ligne, ctx, str(essai.get("id", "")), nom, Rect2(56, 2, w3 - 56 - 150, 32), 18, Charte.IVOIRE, "CompteRenduMarqueur%d_%d" % [camp, n])
 			var o: Array = ORIGINES.get(str(essai.get("origin", "j")), ORIGINES.j)
-			var po := R.pastille(ligne, 0, 24, str(o[0]), R.TURQUOISE if o[1] != "ball" else Charte.IVOIRE_2, str(o[1]), "", 15)
+			var po := R.pastille(ligne, 0, _hl() * .67, str(o[0]), R.TURQUOISE if o[1] != "ball" else Charte.IVOIRE_2, str(o[1]), "", 15)
 			po.position.x = C.px(w3 - 8) - po.size.x
-			ye += 38.0
+			# Le nom s'arrête avant la pastille d'origine, la place du (i) comprise.
+			var libre := po.position.x / C.density - 56.0 - 6.0 - _place_info(ctx, str(essai.get("id", "")))
+			# Nom trop long pour la place avant la pastille d'origine : l'initiale du prénom (« T. TURNBULL »), jamais un nom coupé.
+			if R.largeur(nom, 18) + 12 > libre and nom.contains(" "): nom = nom.left(1) + ". " + nom.substr(nom.find(" ") + 1)
+			# Encore trop long (petite fenêtre) : la pastille d'origine ne garde que son pictogramme (le mot reste en infobulle) et rend sa place au nom.
+			if R.largeur(nom, 18) + 12 > libre:
+				po.free()
+				po = R.pastille(ligne, 0, _hl() * .67, "", R.TURQUOISE if o[1] != "ball" else Charte.IVOIRE_2, str(o[1]), "", 15)
+				po.position.x = C.px(w3 - 8) - po.size.x
+				po.tooltip_text = str(o[0])
+				po.mouse_filter = Control.MOUSE_FILTER_PASS
+				libre = po.position.x / C.density - 56.0 - 6.0 - _place_info(ctx, str(essai.get("id", "")))
+			_nom_joueur(ligne, ctx, str(essai.get("id", "")), nom, Rect2(56, 2.0 if _hl() <= 36.0 else 0.0, minf(R.largeur(nom, 18) + 12, maxf(40.0, libre)), 32.0 if _hl() <= 36.0 else _hl()), 18, Charte.IVOIRE, "CompteRenduMarqueur%d_%d" % [camp, n])
+			ye += _hl() + 2.0
 			n += 1
 		if n == 0:
 			D.text(fond, c3 + 10, ye + 22, "—", 19, Charte.IVOIRE_2, 700, 40)

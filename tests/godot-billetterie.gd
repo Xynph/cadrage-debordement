@@ -30,10 +30,11 @@ func trouver(nom: String) -> Control:
 func onglet_supporters() -> void:
 	app._navigate("Stratégie")
 	await poser(12)
-	var onglets: Array = app.body.find_children("*", "TabContainer", true, false)
-	verifier(not onglets.is_empty(), "onglets de la Stratégie")
-	if onglets.is_empty(): return
-	(onglets[0] as TabContainer).current_tab = 2
+	# Onglets en pilules (ossature de la charte, 30/11) : « Supporters » = StrategyTab_2.
+	var onglet := trouver("StrategyTab_2") as Button
+	verifier(onglet != null, "onglets de la Stratégie")
+	if onglet == null: return
+	onglet.pressed.emit()
 	await poser(12)
 
 func capturer(nom: String, taille: Vector2i) -> void:

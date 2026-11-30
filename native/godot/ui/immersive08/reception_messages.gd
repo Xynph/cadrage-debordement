@@ -11,19 +11,26 @@ const Charte = preload("res://ui/charte.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 
 ## Couleur franche par catégorie (jetons de la charte) ; le mot et l'icône accompagnent toujours la couleur.
-const COULEURS := {"Médical":Charte.PERTE, "Staff":Charte.INTENSIF, "Conseil":Charte.CONFIANCE, "Transferts":Charte.MORAL,
-	"Formation":Charte.REPOS, "Compétitions":Charte.CONDITION, "Presse":Color("d4e35c"), "Sélections":Charte.CREME,
-	"Calendrier":Charte.CONDITION, "Invitation":Charte.CONFIANCE, "Club":Charte.GRIS_VERT, "Météo":Color("8fc6e8")}
+## Huit teintes de données existent dans la charte pour douze catégories : quatre sont des mélanges calculés de
+## deux jetons (pas de couleur en dur), chacune restant doublée du mot et du pictogramme. Le citron est réservé aux
+## notes 55-64 : « Presse » prend la framboise (perte et confiance mêlées).
+static var FRAMBOISE := Charte.PERTE.lerp(Charte.CONFIANCE, .5)
+static var INDIGO := Charte.MORAL.lerp(Charte.CONFIANCE, .5)
+static var VERT_EAU := Charte.REPOS.lerp(Charte.GAIN, .5)
+static var CIEL := Charte.MORAL.lightened(.45)
+static var COULEURS := {"Médical":Charte.PERTE, "Staff":Charte.INTENSIF, "Conseil":Charte.CONFIANCE, "Transferts":Charte.MORAL,
+	"Formation":Charte.REPOS, "Compétitions":Charte.GAIN, "Presse":FRAMBOISE, "Sélections":Charte.CREME,
+	"Calendrier":VERT_EAU, "Invitation":INDIGO, "Club":Charte.GRIS_VERT, "Météo":CIEL}
 ## Famille d'une réponse (moteur : club-mail.cjs, genre) -> [couleur franche, pictogramme] ; pictogramme "" = ✕ écrit.
-const GENRES := {
-	"ecran":[Color("5aa9e6"), "arrow"], "soin":[Charte.REPOS, "heart"], "effort":[Charte.INTENSIF, "train"],
-	"jeu":[Charte.CONDITION, "tactic"], "promesse":[Color("f28fb1"), "star"], "direction":[Charte.CONFIANCE, "shield"],
-	"competition":[Color("8fc6e8"), "trophy"], "argent":[Color("e8c547"), "money"], "presse":[Color("d4e35c"), "globe"],
-	"groupe":[Charte.MORAL, "people"], "attente":[Color("b9a6e0"), "hourglass"], "refus":[Charte.PERTE, ""],
+static var GENRES := {
+	"ecran":[Charte.MORAL, "arrow"], "soin":[Charte.REPOS, "heart"], "effort":[Charte.INTENSIF, "train"],
+	"jeu":[Charte.GAIN, "tactic"], "promesse":[FRAMBOISE, "star"], "direction":[Charte.CONFIANCE, "shield"],
+	"competition":[VERT_EAU, "trophy"], "argent":[Charte.INTENSIF.lerp(Charte.CREME, .45), "money"], "presse":[Charte.GRIS_VERT, "globe"],
+	"groupe":[CIEL, "people"], "attente":[INDIGO, "hourglass"], "refus":[Charte.PERTE, ""],
 	"neutre":[Charte.GRIS_VERT, "check"]}
 ## Tuile « Déléguer » : Gabi, l'adjoint, en crème (couleur à part des familles de réponses).
 const GABI := Charte.CREME
-const ROUGE_BANDE := Color("d9634f")
+const ROUGE_BANDE := Charte.PERTE
 ## Tuiles « remplies » (retouche de Léo du 23/11) : libellé à la taille du corps du message, effets lisibles, grande icône.
 const TUILE_H := 124.0
 const TAILLE_TITRE := 24
@@ -92,7 +99,7 @@ static func bande(card: Panel, app: Control, message: Dictionary, largeur: float
 	var ouverte := attend(app, message)
 	var zone := Panel.new()
 	zone.name = "InboxReplyBand" if ouverte else "InboxReplyDone"
-	var fond := C.box(Color("3a1d1a") if ouverte and requise else C.PANEL.darkened(.25), Color.TRANSPARENT, 0, 0)
+	var fond := C.box(Charte.PANNEAU.lerp(Charte.PERTE, .2) if ouverte and requise else C.PANEL.darkened(.25), Color.TRANSPARENT, 0, 0)
 	Charte.sans_ombre(fond)
 	zone.add_theme_stylebox_override("panel", fond)
 	card.add_child(zone)

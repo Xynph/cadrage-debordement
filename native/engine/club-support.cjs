@@ -132,7 +132,7 @@ function factory(){
   swap(l,side,slot,repl.id,evident?'commotion':'hia');
   const h={side,id:p.id,slot,minute:l.minute,kind:evident?'evident':'hia1',repl:repl.id,until:evident?null:l.minute+COMMOTION.evaluation,etat:evident?'definitif':'en_cours'};
   l.hia.push(h);
-  addEvent(l,evident?`${abbrOf(l,side)} · Choc à la tête : ${p.name} présente des signes évidents de commotion. Sortie définitive, ${repl.name} le remplace.`:`${abbrOf(l,side)} · Choc à la tête : ${p.name} sort pour une évaluation HIA, ${repl.name} le remplace temporairement.`,'sub',{team:side,actor:p.id});
+  addEvent(l,evident?`${abbrOf(l,side)} · Choc à la tête : ${p.name} présente des signes évidents de commotion. Sortie définitive, ${repl.name} le remplace${typeof subPoste==='function'?subPoste(slot,repl):''}.`:`${abbrOf(l,side)} · Choc à la tête : ${p.name} sort pour une évaluation HIA, ${repl.name} le remplace temporairement${typeof subPoste==='function'?subPoste(slot,repl):''}.`,'sub',{team:side,actor:p.id});
   // Équipe du manager : il peut choisir un autre remplaçant que celui du staff (native/engine/incidents-match.cjs).
   if(typeof nativeSystems!=='undefined')nativeSystems.domain('matchIncidents')?.offer(l,{type:'entrant',kind:evident?'commotion':'hia',side,slot,sortant:p.id,entrant:repl.id,options:options.map(q=>q.id)});
   return h;

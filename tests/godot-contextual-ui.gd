@@ -75,6 +75,8 @@ func run() -> void:
 	# Six tons, un par déclaration (match-pilotage.js) : calme, exigeant, encourageant, furieux, rassurant, affirmé.
 	var tones := [["calm","Calme"],["demanding","Exigeant"],["warm","Encourageant"],["furious","Furieux"],["protective","Rassurant"],["assertive","Affirmé"]]
 	for i in 6: options.append({"id":"test:choice:%d" % i,"text":"Une déclaration courte %d." % i,"tone":tones[i][0],"toneLabel":tones[i][1],"intent":"focus"})
+	# Une phrase longue (comme la vraie déclaration furieuse à l'extérieur) : jamais coupée sur sa carte.
+	options[4].text = "On se déplace pour gagner, pas pour subir. Soyez durs dès le coup d'envoi et ne lâchez rien jusqu'au bout."
 	var scene := {"key":"test:fixture","phase":"pre","context":{"score":[0,0]},"participants":participants,"options":options,"decision":null}
 	host.model = {"club":{"id":0,"name":"Club de test","color":"#234e53"},"squad":squad,"meta":{"trained":false},"clubLife":{"matchTalks":{"scene":scene},"sceneInvitations":{"active":null}}}
 	var director := Director.new(); host.add_child(director); director.setup(host)
@@ -115,6 +117,9 @@ func run() -> void:
 		await settle()
 		for role: Label in director.view.find_children("ParticipantPosition", "Label", true, false):
 			check(Rect2(Vector2.ZERO, host.size).encloses(role.get_global_rect()), "position label stays visible at " + str(resolution))
+		for number in range(1, 24):
+			var row: Control = director.view.find_child("Participant_%d" % number, true, false)
+			check(row != null and row.get_global_rect().size.y >= 24 and Rect2(Vector2.ZERO, host.size).encloses(row.get_global_rect()), "player row %d is a 24 px target on screen at %s" % [number, str(resolution)])
 	# Toute tuile agit. Onglet Groupe : un clic sur chaque joueur ouvre sa petite fenêtre (numéro, tuiles d'état, fiche).
 	var windows := 0
 	for number in range(1, 24):
@@ -167,6 +172,9 @@ func run() -> void:
 		await settle()
 		for card in director.view.options_grid.get_children():
 			check(Rect2(Vector2.ZERO, host.size).encloses(card.get_global_rect()), "choice fits " + str(resolution))
+			var phrase: Label = card.find_child("TalkChoiceText", true, false)
+			check(phrase != null and phrase.get_visible_line_count() == phrase.get_line_count() and card.get_global_rect().grow(1).encloses(phrase.get_global_rect()), "tone card sentence is never cut at " + str(resolution))
+			check(is_equal_approx(card.size.y, director.view.options_grid.get_child(0).size.y), "six tone cards share one height at " + str(resolution))
 	host.waiting = true; director._refresh_controls()
 	check(director.view.options_grid.get_child(0).disabled, "pending response disables duplicate command")
 	host.waiting = false
@@ -242,11 +250,45 @@ func run() -> void:
 	host.model.clubLife.sceneInvitations.active = {"id":"test:invitation", "kind":"private_player", "participantId":participants[0].id, "available":true, "title":"Un entretien", "reason":"Une invitation réelle projetée par le domaine.", "options":options}
 	director.sync(); await settle()
 	check(director.kind == "conversation", "typed invitation opens office")
+	# Entretien à la charte (accord de Léo via le directeur, 30/11) : un clic sur une réponse l'envoie, plus de
+	# « Confirmer » ; six réponses du serveur, le nom du joueur (fiche) et deux sorties neutres.
 	var buttons := director.view.find_children("*", "Button", true, false)
-	check(buttons.size() == 9, "server invitation choices and three explicit actions")
+	check(buttons.size() == 9, "server invitation choices, the name link and two explicit exits")
+	check(director.view.find_children("ConversationChoice_*", "Button", true, false).size() == options.size(), "one card per server answer")
 	for button in buttons:
-		if button.text == "CONFIRMER LA RÉPONSE" or button.text == "REVENIR AU COURRIER":
+		check(not button.text.contains("CONFIRMER"), "no confirmation button in the interview")
+		if button.text == "REVENIR AU COURRIER" or button.name.begins_with("ConversationChoice_"):
 			check(Rect2(Vector2.ZERO,host.size).encloses(button.get_global_rect()), "office action visible at 720p")
+			check(button.get_global_rect().size.y >= 24, "office target at least 24 px at 720p")
+	var mots: Array = director.view.find_children("ConversationChoiceApproach", "", true, false).map(func(p: Node) -> String: return (p.find_child("PillText", true, false) as Label).text)
+	var distincts := {}
+	for mot: String in mots: distincts[mot] = true
+	check(mots.size() == options.size() and distincts.size() == mots.size(), "one distinct approach word per answer " + str(mots))
+	var panneau: Control = director.view.find_child("ConversationPanel", true, false)
+	check(panneau != null and panneau.get_parent().get_parent().get_global_rect().size.x <= host.size.x * 0.42, "interview panel leaves the room visible at 720p")
+	await photographier("entretien-1280x720")
+	await taille(Vector2i(1920,1080)); await photographier("entretien-1920x1080")
+	await taille(Vector2i(2560,1440)); await photographier("entretien-2560x1440")
+	panneau = director.view.find_child("ConversationPanel", true, false)
+	check(panneau != null and panneau.get_parent().get_parent().get_global_rect().size.x <= host.size.x * 0.42, "interview panel leaves the room visible at 1440p")
+	await taille(Vector2i(1280,720))
+	buttons = director.view.find_children("*", "Button", true, false)
+	var gold := buttons.filter(func(b: Button) -> bool: return (b.get_theme_stylebox("normal") as StyleBoxFlat) != null and (b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.is_equal_approx(Charte.DORE))
+	check(gold.is_empty(), "no gold action before the answer")
+	var sent_before := host.sent.size()
+	var first_card: Button = director.view.find_child("ConversationChoice_" + str(options[2].id).validate_node_name(), true, false)
+	if first_card != null: first_card.pressed.emit()
+	check(host.sent.size() == sent_before + 1 and host.sent.back()[0] == "scene_invitation_reply" and host.sent.back()[1].choiceId == options[2].id, "one click on an answer sends it without confirmation")
+	# Nom cliquable (fiche posée sur la scène : vérifiée sur la vraie carrière, contextual-flow) et son (i).
+	var name_link: Button = director.view.find_child("ConversationPersonName", true, false)
+	check(name_link != null and name_link.find_child("CarteJoueurInfo_*", true, false) != null, "the player's name is a link with its (i) card")
+	host.model.clubLife.sceneInvitations.active = {"id":"test:invitation", "kind":"private_player", "participantId":participants[0].id, "available":true, "title":"Un entretien", "reason":"Une invitation réelle projetée par le domaine.", "options":options, "decision":{"choiceId":options[2].id, "nextStep":"relationships", "summary":"Entretien enregistré."}}
+	director.sync(); await settle()
+	await photographier("entretien-recu-1280x720")
+	var after: Array = director.view.find_children("*", "Button", true, false)
+	var gold_after := after.filter(func(b: Button) -> bool: return (b.get_theme_stylebox("normal") as StyleBoxFlat) != null and (b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.is_equal_approx(Charte.DORE))
+	check(gold_after.size() == 1 and gold_after[0].name == "ConversationContinue", "after the answer, the exit is the single gold action")
+	if not gold_after.is_empty(): check(Rect2(Vector2.ZERO,host.size).encloses(gold_after[0].get_global_rect()), "office exit visible at 720p")
 	host.last_error = "Refus explicite du moteur"
 	await settle()
 	check(director.error_label.visible and director.error_label.get_parent().visible and director.error_label.text == host.last_error, "server errors remain visible in immersion")
