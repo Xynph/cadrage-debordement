@@ -94,8 +94,11 @@ static func _franche(c: Color) -> bool:
 static func _vive(c: Color) -> Color:
 	var sortie := c
 	if sortie.s >= .08: sortie.s = maxf(sortie.s, .42)
-	# Club jaune ou or : sa teinte gardée mais adoucie (saturation .3), jamais l'aplat doré réservé à Continuer.
-	if Charte._proche_de_l_or(sortie): sortie.s = .3
+	# Teinte voisine de l'or (jamais l'aplat doré réservé à Continuer) : un orange ou un brun glisse vers la rouille, un
+	# jaune s'adoucit (saturation .3) ; la couleur reste franche et chaude.
+	if Charte._proche_de_l_or(sortie):
+		if sortie.h < Charte.OR.h: sortie.h = wrapf(Charte.OR.h - .075, 0.0, 1.0)
+		else: sortie.s = .3
 	var garde := 0
 	while Charte.contraste(sortie, Charte.FOND) < 3.0 and sortie.v < .9 and garde < 30:
 		sortie.v = minf(.9, sortie.v + .03)

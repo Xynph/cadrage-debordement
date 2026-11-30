@@ -120,8 +120,8 @@ static var _voile_portrait_cache: GradientTexture2D
 static func _voile_portrait() -> GradientTexture2D:
 	if _voile_portrait_cache != null: return _voile_portrait_cache
 	var degrade := Gradient.new()
-	degrade.offsets = PackedFloat32Array([0.0, .55, .82, 1.0])
-	degrade.colors = PackedColorArray([Color(Charte.PANNEAU_3, 0.0), Color(Charte.PANNEAU_3, 0.0), Color(Charte.PANNEAU_3, .55), Color(Charte.PANNEAU_3, .92)])
+	degrade.offsets = PackedFloat32Array([0.0, .46, .74, 1.0])
+	degrade.colors = PackedColorArray([Color(Charte.PANNEAU_3, 0.0), Color(Charte.PANNEAU_3, 0.0), Color(Charte.PANNEAU_3, .7), Color(Charte.PANNEAU_3, .96)])
 	var texture := GradientTexture2D.new()
 	texture.gradient = degrade
 	texture.fill = GradientTexture2D.FILL_RADIAL
@@ -440,10 +440,10 @@ static func _group(card: Panel, app: Control, largeur: int = 740, hauteur: int =
 	var cote := clampf(reste - 100.0, 72.0, _cote_max_portrait(cw))
 	var hauteur_forme := cote + 100.0
 	if not forme.is_empty() and reste >= 172.0:
-		# Place en trop : un peu moins au-dessus des portraits (collés aux tuiles), le reste sous les noms.
+		# Place en trop répartie : un quart au-dessus des portraits, un quart avant l'infirmerie, la moitié sous elle.
 		var marge := maxf(0.0, (reste - hauteur_forme) / 2.0)
-		_en_forme(card, app, forme, y + marge * .6, w, cote, titre_portraits)
-		y += hauteur_forme + marge * 1.6
+		_en_forme(card, app, forme, y + marge * .5, w, cote, titre_portraits)
+		y += hauteur_forme + marge
 		_infirmerie(card, app, blesses, y, w, y + place_infirmerie + .5)
 		return
 	_infirmerie(card, app, blesses, y, w, h)
