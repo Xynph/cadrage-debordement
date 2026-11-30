@@ -87,8 +87,17 @@ func modele_synthetique(fausser_classement: bool = false) -> Dictionary:
 	for l: Array in LIGNES_SYN:
 		lignes.append({"id": l[0], "name": NOMS_SYN[l[0]], "points": l[1] + (3 if fausser_classement and l[0] == 1 else 0), "played": l[2], "pf": l[3], "pa": l[4], "won": l[5], "rank": l[6], "form": []})
 	return {"meta": {"leagueId": "t1", "calendarToday": "2026-11-07", "season": 1, "week": 6}, "club": {"id": 1, "name": "Alpha XV"},
+		"decisions": {"report": rapport_syn(RESULTATS_SYN[10], 42)},
 		"leagues": [{"id": "t1", "name": "Ligue d'essai", "rows": lignes}], "history": historique, "clubNext": {}, "catalogue": [],
 		"monde": {"presse": {"t1": [{"id": "p1", "name": "Ana Test", "outlet": "Radio Test", "style": "analyse"}, {"id": "p2", "name": "Bob Test", "outlet": "Journal Test", "style": "technique"}]}}}
+
+## Rapport du dernier match du club tel que le moteur le donne (`decisions.report`) : essais détaillés, statistiques et analyse avec la
+## minute de mi-temps réelle du match (le temps additionnel de la 1re période la repousse souvent après la 40e).
+func rapport_syn(r: Array, mi_temps: int) -> Dictionary:
+	var essais: Array = []
+	for e: Array in r[9]: essais.append({"minute": e[0], "side": e[1], "origin": e[2], "zone": 0, "id": null, "name": null})
+	return {"pair": [r[3], r[4]], "score": [r[5], r[6]], "side": 0 if r[3] == 1 else 1, "teams": [{"id": r[3], "name": NOMS_SYN[r[3]]}, {"id": r[4], "name": NOMS_SYN[r[4]]}],
+		"stats": [stats_syn(r[10][0]), stats_syn(r[10][1])], "essais": essais, "affluence": 2340, "weather": "Sec", "analyse": {"miTemps": mi_temps}}
 
 func stats_syn(possession: int) -> Dictionary:
 	return {"possession": possession, "territory": 50, "scrums": 3, "scrumsWon": 2, "lineouts": 5, "lineoutsWon": 4, "penalties": 7, "yellows": 0}
@@ -165,17 +174,23 @@ func controles_donnees() -> void:
 		for a: Dictionary in s.articles:
 			var texte := texte_article(a)
 			for mot: String in interdits: check(not texte.to_lower().contains(mot.to_lower()), "Aucune affirmation sans donnée « %s » (%s)" % [mot, str(a.titre)])
+			var res: Dictionary = a.resultat
+			var dernier_du_club := str(res.get("fixtureId", "")) == "t1:11"
+			var paragraphes_periode := 0
 			for p: Variant in a.corps:
 				if not str(p).contains("période"): continue
+				paragraphes_periode += 1
 				avec_periode += 1
-				var res: Dictionary = a.resultat
 				var k := 0 if str(res.pair[0]) == str(a.clubs[0]) else 1
 				var attendu: Array[int] = [0, 0, 0, 0]
-				for e: Array in res.essais: attendu[(0 if int(e[0]) <= 40 else 2) + (0 if int(e[1]) == k else 1)] += 1
+				# Coupe à la mi-temps du moteur (42e minute dans le rapport du match), jamais à la 40e supposée.
+				for e: Array in res.essais: attendu[(0 if int(e[0]) <= 42 else 2) + (0 if int(e[1]) == k else 1)] += 1
 				var lus: Array[int] = []
-				for m in re.search_all(str(p).replace(" ", " ")): lus.append(int(m.get_string()))
-				check(lus == attendu, "Essais par période conformes aux minutes du moteur : %s (lus %s, attendus %s)" % [str(a.titre), str(lus), str(attendu)])
-	check(avec_periode >= 6, "Des paragraphes d'essais par période sont écrits quand les minutes existent (%d)" % avec_periode)
+				for m in re.search_all(str(p).replace(char(160), " ")): lus.append(int(m.get_string()))
+				check(lus == attendu, "Essais par période conformes à la mi-temps du moteur (42e) : %s (lus %s, attendus %s)" % [str(a.titre), str(lus), str(attendu)])
+			# Sans mi-temps connue (l'historique ne la garde pas), aucun paragraphe par période.
+			check(dernier_du_club or paragraphes_periode == 0, "Pas de paragraphe par période sans mi-temps connue (%s)" % str(a.titre))
+	check(avec_periode >= 1, "Un paragraphe d'essais par période est écrit pour le match dont la mi-temps est connue (%d)" % avec_periode)
 	# Possession : exactement le chiffre de l'écran des statistiques du même match (part du total a / (a + b), arrondi du domicile), jamais
 	# les nombres bruts du moteur ; « avantage » seulement sur un écart net, le club cité est le dominant.
 	var CR := load("res://ui/immersive08/compte_rendu_carte.gd")
@@ -236,6 +251,123 @@ func controles_donnees() -> void:
 	check(D._typo("Lourde défaite de Alder Fen XV et privé de Arthur") == "Lourde défaite d'Alder Fen XV et privé d'Arthur", "Élisions « de » devant une voyelle")
 	check(D._nom_joueur("Arthur BLOOMFIELD") == "Arthur Bloomfield" and D._nom_joueur("Tom KINGSLEY-ROWE") == "Tom Kingsley-Rowe", "Noms de joueurs en minuscules sauf l'initiale")
 
+## Le soir d'un match (la journée n'est pas clôturée) : le classement et l'historique ne contiennent pas encore le match du club, le moteur
+## donne le rapport du match (`decisions.report`) et le calendrier du club le marque joué ; la prochaine affiche du moteur saute ce match.
+## `confirme` : résultat validé (calendrier : joué, affiche suivante = Beta le 13 novembre) ; sinon match terminé mais pas validé (calendrier :
+## pas encore joué, la « prochaine affiche » du moteur est le match qu'on vient de jouer).
+const LIGNES_SOIR := [[1, 15, 5, 95, 68, 3, 1], [3, 12, 5, 81, 74, 2, 2], [4, 12, 5, 82, 76, 2, 3], [2, 9, 5, 69, 109, 2, 4]]
+
+func entree_calendrier(id: String, date: String, semaine: int, dom: int, ext: int, score: Variant, joue: bool) -> Dictionary:
+	return {"id": id, "date": date, "week": semaine, "home": {"id": dom, "name": NOMS_SYN[dom]}, "away": {"id": ext, "name": NOMS_SYN[ext]}, "score": score, "played": joue,
+		"leagueId": "t1", "competitionId": "t1", "phase": "league", "competitionRound": semaine, "neutral": false}
+
+func modele_soir(confirme: bool, avec_calendrier: bool = true) -> Dictionary:
+	var m := modele_synthetique()
+	var historique: Array = []
+	for r: Dictionary in m.history:
+		if int(r.week) <= 4: historique.append(r)
+	m["history"] = historique
+	var lignes: Array = []
+	for l: Array in LIGNES_SOIR: lignes.append({"id": l[0], "name": NOMS_SYN[l[0]], "points": l[1], "played": l[2], "pf": l[3], "pa": l[4], "won": l[5], "rank": l[6], "form": []})
+	m["leagues"] = [{"id": "t1", "name": "Ligue d'essai", "rows": lignes}]
+	m["meta"]["calendarToday"] = "2026-11-06"
+	m["meta"]["week"] = 5
+	var calendrier: Array = []
+	for r: Array in RESULTATS_SYN:
+		if r[3] != 1 and r[4] != 1: continue
+		var joue: bool = int(r[2]) <= 4 or (confirme and str(r[0]) == "t1:11")
+		calendrier.append(entree_calendrier(str(r[0]), str(r[1]), int(r[2]), int(r[3]), int(r[4]), [r[5], r[6]] if joue else null, joue))
+	calendrier.append(entree_calendrier("t1:13", "2026-11-13", 6, 1, 2, null, false))
+	calendrier.append(entree_calendrier("t1:15", "2026-11-20", 7, 3, 1, null, false))
+	var beta := {"id": 2, "name": "Beta XV"}
+	var delta := {"id": 4, "name": "Delta XV"}
+	m["clubNext"] = {"1": {"opponent": beta, "home": true, "neutral": false, "date": "2026-11-13", "week": 6}} if confirme else {"1": {"opponent": delta, "home": false, "neutral": false, "date": "2026-11-06", "week": 5}}
+	if avec_calendrier: m["calendar"] = calendrier
+	return m
+
+func controles_soir_de_match() -> void:
+	var D := load("res://ui/immersive08/revue_de_presse_donnees.gd")
+	for confirme: bool in [true, false]:
+		var etat := "résultat validé" if confirme else "match terminé, résultat non validé"
+		var m := modele_soir(confirme)
+		var ctx: Dictionary = D._contexte(m)
+		check(bool(D._recalcul_fiable(ctx)), "Soir de match (%s) : le recalcul retrouve le classement affiché sans le match du soir" % etat)
+		# Le match du soir est ajouté à l'historique vu par la revue, marqué provisoire.
+		var provisoires := 0
+		for r: Dictionary in ctx.model.history:
+			if bool(r.get("provisoire", false)): provisoires += 1
+		check(provisoires == 1 and ctx.provisoires.has("1") and ctx.provisoires.has("4"), "Soir de match (%s) : le match du soir est repris du rapport (%d)" % [etat, provisoires])
+		# La prochaine rencontre : la première du calendrier après l'article, pas encore jouée ; jamais le match du soir ni celui d'avant.
+		check(str(D._suite(ctx, 1).get("date", "")) == "2026-11-13", "Soir de match (%s) : la prochaine rencontre du club est le 13 novembre (%s)" % [etat, str(D._suite(ctx, 1))])
+		check(str(D._suite(ctx, 1, "2026-11-06").get("date", "")) == "2026-11-13" and bool(D._suite(ctx, 1, "2026-11-06").get("domicile", false)), "Soir de match (%s) : après le 6 novembre, réception de Beta le 13" % etat)
+		check(D._suite(ctx, 1, "2026-10-30").is_empty(), "Soir de match (%s) : après le 30 octobre la rencontre suivante (6 novembre) est déjà jouée, aucun rendez-vous annoncé" % etat)
+		var extras: Array = D._extras(ctx)
+		var affiche_stade := ""
+		for x: Dictionary in extras:
+			if str(x.theme) == "stade": affiche_stade = str(x.date)
+		check(affiche_stade == "2026-11-13", "Soir de match (%s) : l'affiche annoncée est celle du 13 novembre, pas le match qu'on vient de jouer (%s)" % [etat, affiche_stade])
+		# La une parle du match du soir (pas de celui du 30 octobre), avec ses points exacts et sans place.
+		var numero: Dictionary = D.numero(m)
+		var une: Dictionary = numero.une
+		var tu := texte_article(une)
+		check(str(une.get("resultat", {}).get("fixtureId", "")) == "t1:11", "Soir de match (%s) : la une est le match du soir (%s)" % [etat, str(une.get("titre", ""))])
+		check(tu.contains("28") and tu.contains("20 points") and tu.contains("6 matchs"), "Soir de match (%s) : la une cite le score du soir et 20 points en 6 matchs : %s" % [etat, tu.substr(0, 400)])
+		check(not tu.contains(" place") and not tu.contains("position"), "Soir de match (%s) : aucune place écrite tant que la journée n'est pas close : %s" % [etat, tu.substr(0, 300)])
+		check(tu.contains("Prochain rendez-vous : réception de Beta XV, vendredi 13 novembre 2026"), "Soir de match (%s) : prochain rendez-vous = réception de Beta XV le 13 novembre : %s" % [etat, tu.substr(0, 600)])
+		# Essais par période : la mi-temps du moteur (42e) place les essais des 41e et 42e minutes en 1re période.
+		var periode := ""
+		for p: Variant in une.corps:
+			if str(p).contains("période"): periode = str(p).replace(char(160), " ")
+		check(periode.contains("Première période : Alpha XV 3 essais, Delta XV 4 essais. Seconde période : Alpha XV 2 essais, Delta XV 0 essai.") or periode.contains("première période, Alpha XV 3 essais et Delta XV 4 essais ; en seconde, Alpha XV 2 essais et Delta XV 0 essai."), "Soir de match (%s) : essais par période coupés à la 42e minute : %s" % [etat, periode])
+		# Dans les archives : seul le dernier article du club annonce un prochain rendez-vous ; le match du 30 octobre n'en annonce aucun.
+		var annonces := 0
+		for s: Dictionary in D.archives(m):
+			for a: Dictionary in s.articles:
+				var contient := texte_article(a).contains("Prochain rendez-vous")
+				if contient: annonces += 1
+				check(not contient or str(a.get("resultat", {}).get("fixtureId", "")) == "t1:11", "Soir de match (%s) : seul l'article du dernier match annonce un rendez-vous (%s, %s)" % [etat, str(a.titre), str(a.get("resultat", {}).get("fixtureId", ""))])
+		check(annonces >= 1, "Soir de match (%s) : le dernier match annonce son rendez-vous dans les archives" % etat)
+	# Sans calendrier (doute) : aucun rendez-vous pour le club, ni sur la une ni dans les archives.
+	var m2 := modele_soir(true, false)
+	var ctx2: Dictionary = D._contexte(m2)
+	check(D._suite(ctx2, 1, "2026-10-30").is_empty() and D._suite(ctx2, 1, "2026-11-06").is_empty(), "Sans calendrier du club, aucun « prochain rendez-vous » vérifiable")
+	for s: Dictionary in D.archives(m2):
+		for a: Dictionary in s.articles: check(not texte_article(a).contains("Prochain rendez-vous"), "Sans calendrier : aucun rendez-vous annoncé (%s)" % str(a.titre))
+	# Sans mi-temps connue (rapport sans analyse) : aucune coupe supposée, pas de paragraphe par période.
+	var m3 := modele_soir(true)
+	m3["decisions"]["report"].erase("analyse")
+	for s: Dictionary in D.archives(m3):
+		for a: Dictionary in s.articles:
+			for p: Variant in a.corps: check(not str(p).contains("période"), "Mi-temps inconnue : aucun paragraphe par période (%s)" % str(a.titre))
+
+## Accords du singulier et du pluriel (0 et 1) : « 1 point sépare », « 1 victoire et 4 défaites », « 1 essai ».
+func controles_accords() -> void:
+	var D := load("res://ui/immersive08/revue_de_presse_donnees.gd")
+	var gabarits: Array = []
+	for famille: Variant in [D.TITRES_SIT, D.CHAPO_SIT]:
+		for cle: Variant in (famille as Dictionary).keys(): gabarits.append_array((famille as Dictionary)[cle])
+	for t: Variant in D.TITRES_ANGLE["essai"]: gabarits.append(t)
+	for t: Variant in gabarits:
+		var un := str(t).replace("{pe}", "1 point").replace("{essn}", "1 essai")
+		check(not un.contains("séparent") and not un.contains("ont manqué") and not un.contains("1 points") and not un.contains("1 essais") and not str(t).contains("{ess} essais"), "Accord à 1 point et 1 essai : " + un)
+	# Écart d'un point : le verbe s'accorde (ou n'existe pas).
+	var v := {"A": "Alpha XV", "B": "Beta XV", "sf": 21, "sa": 20, "pe": D._points(1), "lieu": "à domicile", "deA": "d'Alpha XV", "essn": D._essais_chiffre(1)}
+	for sit: String in ["serre_v", "serre_d"]:
+		for t: Variant in D.CHAPO_SIT[sit]:
+			var phrase := str(D._remplir(str(t), v))
+			check(not phrase.contains("séparent") and not phrase.contains("ont manqué"), "Un point d'écart : verbe accordé (%s)" % phrase)
+	# Bilan des derniers matchs d'un adversaire (« affiche 1 victoire et 4 défaites ») : plus de « en compte ».
+	var m := modele_synthetique()
+	for ligne: Dictionary in m.leagues[0].rows:
+		if int(ligne.id) == 2: ligne["form"] = ["V", "D", "D", "D", "D"]
+		if int(ligne.id) == 1: ligne["form"] = ["V", "V", "V", "V", "V"]
+	var c2: Dictionary = D._contexte(m)
+	var stade: Array = D.rediger({"theme": "stade", "ligue": "t1", "clubs": [1, 2], "date": "2026-11-13", "resultat": {}}, c2)
+	var t_stade := " ".join(PackedStringArray(stade[2])).replace(char(160), " ")
+	check(t_stade.contains("Beta XV affiche 1 victoire et 4 défaites sur ses derniers matchs") and not t_stade.contains(" en compte "), "Bilan d'un adversaire : « affiche 1 victoire et 4 défaites » : " + t_stade)
+	check(D._forme_de(["D", "D", "D"]) == "3 défaites" and D._forme_de(["N"]) == "1 nul" and D._forme_de(["V", "N", "D"]) == "1 victoire, 1 nul et 1 défaite", "Bilans : accord à 0 et à 1 (« 3 défaites », « 1 nul »)")
+	check(D._points(0) == "0 point" and D._points(1) == "1 point" and D._points(2) == "2 points" and D._essais_chiffre(0) == "0 essai" and D._essais_chiffre(1) == "1 essai" and D._penalites(1) == "1 pénalité" and D._cartons(1) == "un carton jaune", "Points, essais, pénalités et cartons : accord à 0 et à 1")
+
 func click(button: Button) -> void:
 	var nom := str(button.name)
 	button.pressed.emit()
@@ -266,6 +398,8 @@ func check_tailles(label: String) -> void:
 
 func run() -> void:
 	controles_donnees()
+	controles_soir_de_match()
+	controles_accords()
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
