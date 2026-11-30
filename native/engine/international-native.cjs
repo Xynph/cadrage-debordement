@@ -5,6 +5,8 @@ const callups = require('./international-callups.cjs');
 const manager = require('./international-manager.cjs');
 const { createInternationalCareer } = require('./international-career.cjs');
 const { projectAvailability } = require('./international-availability.cjs');
+const selections = require('./international-selections.cjs');
+const worldRanking = require('./classement-mondial.json');
 
 const dateAfter = date => new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
 const referenceEditions = competitions.COMPETITION_IDS.map(id => competitions.createEdition(id));
@@ -318,6 +320,10 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const mode = leaving ? 'club' : payload.role;
     if (!leaving && !['dual','nation'].includes(mode)) throw Error('Mandat de sélectionneur invalide.');
     const nation = leaving ? null : payload.nation;
+    // Postes de sélectionneur (30/11/2026) : un poste occupé (« en_place ») ne peut pas être pris.
+    if (!leaving && nation && board(profile,reputation()).find(job => job.nation === nation)?.status === 'en_place') {
+      throw Error('Ce poste de sélectionneur est occupé.');
+    }
     const offer = manager.nationalOffers(profile.role,teamIds).includes(nation) ? nation : null;
     const next = manager.applyManagerRole(profile.role,{mode,nation,date,fromMode:before.mode,fromNation:before.nation},
       {supportedNations:teamIds,date,nationalOffer:offer,matchInProgress:false});
@@ -344,7 +350,10 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     }
     const compute = () => projectCareer(profile, options);
     const out = options.memo ? options.memo(compute) : compute();
-    model.international = out.international;
+    // Postes et réputation du manager : hors mémoire (la réputation suit le club, la confiance et la presse).
+    const managerReputation = reputation();
+    model.international = {...out.international, managerReputation,
+      jobs:board(profile,managerReputation,out.international.rankings)};
     const { date, current, managedClub } = out;
     if (ended()) {
       const waiting = date < nextOpening();
@@ -355,14 +364,29 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     if (current && !model.live) model.meta.nationalMatchToday=true;
     if (!managedClub) { model.next=null; model.calendar=[]; }
   }
+  // Réputation du manager (0-100) : profil de mobilité du club (manager-mobility, déjà corrigé par la presse) ;
+  // 50 sans club dirigé.
+  function reputation() {
+    const value = run("typeof managerMobilityProfile==='function'&&S&&Number.isInteger(S.club)&&S.national?.role?.club!==false?managerMobilityProfile():null");
+    return Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : 50;
+  }
+  function board(profile, managerReputation, rankings) {
+    const ids = [...new Set([...worldRanking.nations.map(row => row.id), ...teamIds])];
+    const ranks = rankings ?? selections.worldRankings(worldRanking.nations, career.rankingPoints(profile.career, ids), teams);
+    return selections.jobBoard({teams,rankings:ranks,managedNation:role(profile).nation,seed:profile.career.seed,
+      date:profile.career.date,reputation:managerReputation})
+      .filter(job => manager.nationalOffers(profile.role,teamIds).includes(job.nation));
+  }
   // Partie lourde de project : {international, date, current (rencontre dirigée du jour), managedClub}.
   function projectCareer(profile, options) {
     const model = {};
     const date = profile.career.date;
     const managed = role(profile);
     const players = options.roster ? options.roster() : roster();
-    const overview = career.project(profile.career,{date,players,managedNation:managed.nation});
     const clubId = run('S.club');
+    const clubPlayerIds = managed.club ? players.filter(p => p.clubId === clubId).map(p => p.id) : [];
+    const overview = career.project(profile.career,{date,players,managedNation:managed.nation,clubPlayerIds});
+    const competitionNames = Object.fromEntries(overview.competitions.map(item => [item.id,item.name]));
     const relevant = new Map(players.filter(p => managed.club && p.clubId === clubId).concat(overview.squad).map(p => [p.id,p]));
     const current = overview.currentFixture?.result === null ? overview.currentFixture : null;
     model.international = {
@@ -376,7 +400,11 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       choicesBySlot:overview.choicesBySlot,
       availability:projectAvailability({date,clubManaged:managed.club,clubId,players,callups:overview.callups,
         releaseWindows:overview.releaseWindows,editions:overview.competitions,teams:[...teams,lionsTeam]}),
+      // Écran Sélections (30/11/2026) : rang mondial, pressentis de mon club pour la prochaine fenêtre.
+      rankings:selections.worldRankings(worldRanking.nations,overview.rankingPoints,teams),
+      pressentis:selections.pressentis(overview.prospects,{date,seed:profile.career.seed,players,names:teamNames,competitionNames}),
     };
+    model.international.availability.seasonWindows = selections.seasonWindows(overview.releaseWindows,date,teamNames,competitionNames);
     // Tournée d'été (reprise.cjs) : mêmes internationaux et mêmes dates de retour que « La reprise ».
     if (model.international.availability.clubManaged && run("typeof CDReprise!=='undefined'")) {
       const tour = JSON.parse(run('JSON.stringify(CDReprise.absentees(S))'));

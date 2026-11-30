@@ -130,7 +130,14 @@ test('public worker: selector creation, role exit with queued club work, legacy 
   const beforeRejected=exported(),rejected=call('national_take_job',{role:'nation',nation:'XXX',confirmed:true});
   assert.equal(rejected.ok,false);good('snapshot');assert.equal(room().scene.kind,'board','Rejected role changes keep the club obligation');
   sameExport(exported(),beforeRejected,'A rejected role change cannot expire club work');
-  good('national_take_job',{role:'nation',nation:'FRA',confirmed:true});
+  // Postes de sélectionneur (30/11/2026, accord de Léo via le directeur) : seul un poste ouvert (offre, vacant,
+  // intérim) se prend ; la nation prise n'est plus figée sur FRA, mêmes contrôles ensuite.
+  const occupied=model.international.jobs.find(job=>job.status==='en_place');
+  if(occupied){const refused=call('national_take_job',{role:'nation',nation:occupied.nation,confirmed:true});
+   assert.equal(refused.ok,false);assert.match(refused.error,/occupé/);good('snapshot');}
+  const open=model.international.jobs.find(job=>job.status!=='en_place');
+  assert.ok(open,'At least one national post is open');
+  good('national_take_job',{role:'nation',nation:open.nation,confirmed:true});
   assert.equal(model.international.role,'nation');noRooms();
   assert.deepEqual(room().receipts,oldWork.receipts,'Taking national office keeps completed club receipts');
   const legacy=JSON.parse(exported());legacy.state.clubMeetings=oldWork;
