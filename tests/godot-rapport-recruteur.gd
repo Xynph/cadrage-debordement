@@ -15,6 +15,7 @@ const Flow = preload("helpers/contextual_flow.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
 const Rapport = preload("res://ui/immersive08/rapport_recruteur.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Familiarite = preload("res://ui/familiarite_poste.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 var app: Control
 var checks := 0
@@ -111,6 +112,10 @@ func run() -> void:
 	var until := Time.get_ticks_msec() + 120000
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
+	if OS.get_environment("CD_RAPPORT_RECRUTEUR_AVIS") == "1":
+		check(await avis_avant_signature(), "Scénario Monde joué jusqu’à la reprise et aux quatre dimensions · " + str(app.last_error))
+		finish()
+		return
 	await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"})
 	await Flow.settle_club_meetings(app, self, check)
 	await moteur_pret()
@@ -125,6 +130,111 @@ func run() -> void:
 	await ouvrir_rapport()
 	shot("rapport-recruteur-1920x1080")
 	finish()
+
+func texte_avis(auteur: String) -> String:
+	var texte := node("RapportRecruteurAvis" + auteur + "Texte") as Label
+	return texte.text if texte != null else ""
+
+func observer_piste(stade_attendu: String) -> bool:
+	if not await Flow.settle_club_meetings(app, self, check): return false
+	var suivi: Dictionary = piste().get("scouting", {})
+	if not await command("observe_player", {"playerId": piste_id, "confirmed": true, "context": suivi.get("context", {})}):
+		check(false, "Mission d’observation refusée · " + str(app.last_error))
+		return false
+	for _jour in 22:
+		if not await Flow.settle_club_meetings(app, self, check): return false
+		var p := piste()
+		if p.is_empty():
+			check(false, "La piste reste sur le marché pendant la mission")
+			return false
+		if not p.get("scouting", {}).get("pending", false):
+			# La réponse d'un match ou d'un rendez-vous peut être partielle. Recharger la projection du marché.
+			if not await command("snapshot"): return false
+			p = piste()
+			if p.get("knowledge", {}).get("stage") == stade_attendu: return true
+		if app.model.get("meta", {}).get("calendarCadence", {}).get("matchReady", false):
+			if not await Flow.play_to_result(app, self, check): return false
+		elif not await command("advance_day", {"fromDate": app.model.meta.calendarToday}):
+			check(false, "Avance pendant le suivi refusée · " + str(app.last_error))
+			return false
+	check(false, "Mission terminée au stade %s dans le délai de la recette · %s" % [stade_attendu, piste().get("knowledge", {})])
+	return false
+
+func verifier_fourchettes() -> void:
+	var valeurs: Array[Node] = app.root_content.find_children("RapportRecruteurQualite_*", "Label", true, false)
+	check(valeurs.size() > 0, "Les qualités observées sont présentes")
+	var plages: Dictionary = piste().get("attributesV2Range", {})
+	var avis := texte_avis("Recruteur")
+	var avis_sans_fourchette := avis
+	for valeur: Label in valeurs:
+		var cle := str(valeur.name).trim_prefix("RapportRecruteurQualite_")
+		var plage: Dictionary = plages.get(cle, {})
+		check(not plage.is_empty() and valeur.text == "%d–%d" % [plage.get("min", 0), plage.get("max", 0)], "Intervalle publié entier · " + cle)
+		check(valeur.tooltip_text == valeur.text, "Infobulle sans note exacte · " + cle)
+		avis_sans_fourchette = avis_sans_fourchette.replace(valeur.text, "")
+	check(avis_sans_fourchette != avis and RegEx.create_from_string("[0-9]").search(avis_sans_fourchette) == null, "L’avis cite une fourchette affichée et ne révèle aucun chiffre exact")
+
+func avis_avant_signature() -> bool:
+	if not await command("new_career", {"mode": "world-champ", "club": 4, "start": "veille", "qualites": "fourchette"}): return false
+	if not await Flow.settle_club_meetings(app, self, check): return false
+	app._navigate("Recrutement", false)
+	var besoins: Array = app.model.get("decisions", {}).get("recruitment", {}).get("needs", [])
+	piste_id = ""
+	for besoin: Dictionary in besoins:
+		if not besoin.get("need", false): continue
+		for p: Dictionary in app.model.get("market", []):
+			if p.get("scouting", {}).get("available", false) and p.get("knowledge", {}).get("stage") == "unobserved" and Familiarite.niveau(p, int(besoin.slot) + 1) >= Familiarite.CONFIRME:
+				piste_id = str(p.id)
+				break
+		if not piste_id.is_empty(): break
+	check(not piste_id.is_empty(), "Piste extérieure peu connue adaptée à un besoin réel de notre club (besoins : %s, marché : %d)" % [
+		besoins.filter(func(b: Dictionary) -> bool: return bool(b.get("need", false))).map(func(b: Dictionary) -> Variant: return b.get("pos")),
+		app.model.get("market", []).size()])
+	if piste_id.is_empty(): return false
+	await ouvrir_rapport()
+	var recruteur := texte_avis("Recruteur")
+	var adjoint := texte_avis("Adjoint")
+	check(recruteur.contains("Pas encore observé") and adjoint.contains("Piste à suivre"), "Désaccord : un besoin réel du club, une piste encore à observer")
+	check(node("RapportRecruteurQualitesInconnues") != null, "Qualités masquées avant la première observation")
+	shot("avis-piste-a-observer")
+	if not await observer_piste("observed"): return false
+	await ouvrir_rapport()
+	check(piste().get("knowledge", {}).get("stage") == "observed" and texte_avis("Recruteur").contains("Première observation"), "Première observation ciblée publiée dans le rapport")
+	verifier_fourchettes()
+	shot("avis-premiere-observation")
+	var premier_avis := [texte_avis("Recruteur"), texte_avis("Adjoint")]
+	var premiere_largeur := int(piste().get("knowledge", {}).get("qualitesLargeur", 0))
+	if not await observer_piste("deep"): return false
+	await ouvrir_rapport()
+	recruteur = texte_avis("Recruteur")
+	adjoint = texte_avis("Adjoint")
+	check(piste().get("knowledge", {}).get("stage") == "deep" and recruteur.contains("Suivi approfondi"), "Le second rapport passe au suivi approfondi")
+	var convergence := false
+	for avis: Array in [premier_avis, [recruteur, adjoint]]:
+		if avis[0].contains("Point fort relevé") and (avis[1].contains("Piste à suivre") or avis[1].contains("Option au poste")):
+			convergence = true
+	check(convergence, "Convergence sur une qualité établie et un poste pertinent · %s puis %s" % [premier_avis, [recruteur, adjoint]])
+	check(int(piste().get("knowledge", {}).get("qualitesLargeur", 0)) < premiere_largeur, "Les intervalles se resserrent au fil des observations")
+	verifier_fourchettes()
+	if not await command("save") or not await command("export"): return false
+	var texte: String = app.model.meta.exportText
+	if not await command("import", {"text": texte}): return false
+	app._navigate("Recrutement", false)
+	await ouvrir_rapport()
+	check(texte_avis("Recruteur") == recruteur and texte_avis("Adjoint") == adjoint and not adjoint.is_empty(), "Les deux avis restent identiques après reprise de la sauvegarde")
+	verifier_fourchettes()
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		root.size = taille
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+		await settle(12)
+		for auteur in ["Recruteur", "Adjoint"]:
+			var libelle := node("RapportRecruteurAvis" + auteur + "Texte") as Label
+			check(libelle != null and libelle.is_visible_in_tree() and libelle.get_visible_line_count() == libelle.get_line_count()
+				and (libelle.get_parent() as Control).get_global_rect().encloses(libelle.get_global_rect())
+				and Rect2(Vector2.ZERO, Vector2(taille)).encloses(libelle.get_global_rect())
+				and libelle.get_theme_font_size("font_size") >= 12, "Avis %s entier et lisible à %s" % [auteur, taille])
+		shot("avis-suivi-%dx%d" % [taille.x, taille.y])
+	return true
 
 func finish() -> void:
 	print("RAPPORT_RECRUTEUR ", JSON.stringify({"checks": checks, "failures": failures}))
@@ -152,6 +262,10 @@ func lien_depuis_la_liste() -> void:
 	await settle(10)
 	check(page_kind() == "recruteur" and node("RecrutementSubpage_recruteur") != null, "Lien → sous-page Rapport du recruteur")
 	check(node("RapportRecruteurNom") != null and str((node("RapportRecruteurNom") as Button).text) == str(piste().get("name", "")), "Le rapport suit la piste choisie")
+	var valeurs: Array[Node] = app.root_content.find_children("RapportRecruteurQualite_*", "Label", true, false)
+	check(not valeurs.is_empty(), "Qualités présentes en mode Précises")
+	for valeur: Label in valeurs:
+		check(valeur.text.is_valid_int(), "En mode Précises, la qualité s’affiche en clair")
 	check(await press("RecrutementRetour") and page_kind().is_empty(), "Retour : la liste du recrutement")
 
 ## Recrue pas encore observée (note au poste jamais publiée) : la piste choisie si elle l'est, sinon une autre du marché

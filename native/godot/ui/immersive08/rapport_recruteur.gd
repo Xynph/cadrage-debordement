@@ -21,6 +21,7 @@ const Familiarite = preload("res://ui/familiarite_poste.gd")
 
 const LARGEUR := 2248.0
 const HAUTEUR := 1000.0
+const SEUIL_POINT_FORT := 70.0
 const POSTES := ["Pilier gauche", "Talonneur", "Pilier droit", "2e ligne", "2e ligne", "3e ligne aile", "3e ligne aile",
 	"Numéro 8", "Demi de mêlée", "Demi d’ouverture", "Ailier", "Centre", "Centre", "Ailier", "Arrière"]
 ## Qualités clés par poste (clés attributesV2), les plus utiles d'abord.
@@ -71,8 +72,8 @@ static func piste(app: Control, id: String) -> Dictionary:
 static func _poste(p: Dictionary) -> int:
 	if p.is_empty(): return 0
 	var principaux: Variant = p.get("primaryPositions")
-	if principaux is Array and not principaux.is_empty() and _nombre(principaux[0]): return int(principaux[0])
-	if _nombre(p.get("primaryPosition")): return int(p.primaryPosition)
+	var maillot: Variant = principaux[0] if principaux is Array and not principaux.is_empty() else p.get("primaryPosition")
+	if _nombre(maillot) and int(maillot) >= 1 and int(maillot) <= 15: return int(maillot)
 	var nom := str(p.get("pos", ""))
 	for i in POSTES.size():
 		if nom.begins_with(str(POSTES[i]).substr(0, 6)): return i + 1
@@ -132,14 +133,9 @@ static func lire(app: Control, p: Dictionary) -> Dictionary:
 	var ecart := note - meilleur if note >= 0 else -999.0
 	var notation := Notation.resume(app.model, p, false)
 	var indice := int(notation.niveau)
-	var qualites: Array = []
-	var attributs: Variant = p.get("attributesV2")
-	if K.attributes_known(p) and attributs is Dictionary:
-		for cle: String in QUALITES.get(FAMILLE_QUALITES.get(numero, 0), []):
-			if _nombre(attributs.get(cle)): qualites.append([cle, float(attributs.get(cle))])
 	var r := {"piste": p, "numero": numero, "poste": POSTES[numero - 1] if numero > 0 else str(p.get("pos", "—")), "note": note,
 		"lettre_poste": lettre_piste, "rang": rang, "total": autres.size() + 1, "ecart": ecart, "indice": indice, "lettre": Notation.texte_lettre(indice),
-		"couleur": Notation.couleur(indice), "notation": notation, "autres": autres, "qualites": qualites}
+		"couleur": Notation.couleur(indice), "notation": notation, "autres": autres, "qualites": _qualites_publiees(p, numero)}
 	r.pour = _pour(app, r)
 	r.contre = _contre(app, r)
 	return r
@@ -154,16 +150,87 @@ const NOMS_QUALITES := {"passing": "Passe", "receiving": "Réception", "offload"
 	"ruckClearout": "Nettoyage", "scrumTechnique": "Mêlée", "hooking": "Talonnage", "lineoutThrow": "Lancer en touche",
 	"lineoutJump": "Saut en touche", "lineoutLift": "Lift en touche", "maul": "Maul"}
 
+## Une qualité exacte a deux bornes identiques. En fourchettes, « attributesV2 » contient des milieux
+## destinés au modèle de jeu. Le rapport utilise les seules bornes publiées.
+static func _qualites_publiees(p: Dictionary, numero: int) -> Array:
+	if not K.qualities_visible(p): return []
+	var plages: Variant = p.get("attributesV2Range")
+	var attributs: Variant = p.get("attributesV2")
+	var exact := K.exact(p)
+	var qualites: Array = []
+	for cle: String in QUALITES.get(FAMILLE_QUALITES.get(numero, 0), []):
+		var plage: Variant = plages.get(cle) if plages is Dictionary else null
+		if plage is Dictionary and _nombre(plage.get("min")) and _nombre(plage.get("max")) and float(plage.min) < float(plage.max):
+			qualites.append([cle, float(plage.min), float(plage.max)])
+		elif exact and attributs is Dictionary and _nombre(attributs.get(cle)):
+			var valeur := float(attributs.get(cle))
+			qualites.append([cle, valeur, valeur])
+	return qualites
+
+static func _texte_qualite(q: Array) -> String:
+	return G.n(q[1]) if q[1] == q[2] else "%s–%s" % [G.n(q[1]), G.n(q[2])]
+
+static func _avis_recruteur(model: Dictionary, r: Dictionary) -> String:
+	var p: Dictionary = r.piste
+	var connaissance: Dictionary = p.get("knowledge", {}) if p.get("knowledge") is Dictionary else {}
+	var date: Variant = connaissance.get("observedAt")
+	var meta: Dictionary = model.get("meta", {})
+	var cles: Array = QUALITES.get(FAMILLE_QUALITES.get(r.numero, 0), [])
+	var point_a_voir := "le rendement au poste"
+	if cles.size() >= 2:
+		point_a_voir = "%s et %s" % [str(NOMS_QUALITES[cles[0]]).to_lower(), str(NOMS_QUALITES[cles[1]]).to_lower()]
+	if date is Dictionary and _nombre(date.get("season")) and _nombre(meta.get("season")):
+		var meme_saison := int(date.season) == int(meta.season)
+		var ancien := meme_saison and _nombre(date.get("week")) and _nombre(meta.get("week")) and int(meta.week) - int(date.week) > 13
+		if int(date.season) < int(meta.season) or ancien:
+			return "Observation à actualiser. À revoir en match : %s." % point_a_voir
+	match str(connaissance.get("stage", "")):
+		"deep":
+			for q: Array in r.qualites:
+				if float(q[1]) >= SEUIL_POINT_FORT:
+					return "Suivi approfondi. Point fort relevé : %s (%s). Régularité à confirmer en match." % [str(NOMS_QUALITES[q[0]]).to_lower(), _texte_qualite(q)]
+			return "Suivi approfondi. Les qualités du poste sont mieux connues. À revoir en match : %s." % point_a_voir
+		"observed":
+			if not r.qualites.is_empty():
+				var q: Array = r.qualites[0]
+				var constat := "Point fort relevé : " if float(q[1]) >= SEUIL_POINT_FORT else ""
+				return "Première observation. %s%s (%s). À confirmer sur une autre sortie." % [constat, str(NOMS_QUALITES[q[0]]).to_lower(), _texte_qualite(q)]
+			return "Première observation. À confirmer sur une autre sortie : %s." % point_a_voir
+		_:
+			return "Pas encore observé par le staff. À voir en match : %s." % point_a_voir
+
+static func _avis_adjoint(model: Dictionary, r: Dictionary) -> String:
+	var besoins: Array = model.get("decisions", {}).get("recruitment", {}).get("needs", [])
+	var premier := 0
+	for besoin: Variant in besoins:
+		if not besoin is Dictionary or not besoin.get("need", false) or not _nombre(besoin.get("slot")): continue
+		var numero := int(besoin.slot) + 1
+		if numero < 1 or numero > POSTES.size(): continue
+		if premier == 0: premier = numero
+		var niveau := Familiarite.niveau(r.piste, numero)
+		if niveau >= Familiarite.CONFIRME:
+			return "Piste à suivre (%s, poste à renforcer). Familiarité : %s. Rôle dans notre jeu à vérifier." % [POSTES[numero - 1], Familiarite.mot(niveau).to_lower()]
+	var familiarite := Familiarite.niveau(r.piste, int(r.numero))
+	if familiarite < 0:
+		return "Familiarité au poste à confirmer avant de lui envisager un rôle."
+	if premier > 0:
+		return "Pas prioritaire. Notre premier besoin est au poste « %s ». Le poste de la piste : %s." % [POSTES[premier - 1], r.poste]
+	if besoins.is_empty():
+		return "Poste connu : %s. Le besoin du club et le rôle restent à préciser." % r.poste
+	if familiarite >= Familiarite.CONFIRME:
+		return "Option au poste (%s, %s). Aucun besoin prioritaire. Rôle dans notre jeu à vérifier." % [r.poste, Familiarite.mot(familiarite).to_lower()]
+	return "Poste connu : %s. Aucun besoin signalé à ce poste. Rôle dans notre jeu à vérifier." % r.poste
+
 ## Points forts : [icône, mot court, chiffre ou détail, action].
 static func _pour(app: Control, r: Dictionary) -> Array:
 	var p: Dictionary = r.piste
 	var id := str(p.get("id", ""))
 	var fiche := func(): app.navigation_controller.open_entity({"kind": "market", "id": id})
 	var liste: Array = []
-	if r.rang == 1 and r.total > 1: liste.append(["rating", "Titulaire chez nous", "n° 1", fiche])
-	elif r.rang <= 2 and r.total > 2: liste.append(["rating", "Dans les 23", "n° %d" % r.rang, fiche])
+	if r.note >= 0 and r.rang == 1 and r.total > 1: liste.append(["rating", "Titulaire chez nous", "n° 1", fiche])
+	elif r.note >= 0 and r.rang <= 2 and r.total > 2: liste.append(["rating", "Dans les 23", "n° %d" % r.rang, fiche])
 	for q: Array in r.qualites:
-		if float(q[1]) >= 70.0 and liste.size() < 4: liste.append(["target", str(NOMS_QUALITES.get(q[0], q[0])), G.n(q[1]), fiche])
+		if float(q[1]) >= SEUIL_POINT_FORT and liste.size() < 4: liste.append(["target", str(NOMS_QUALITES.get(q[0], q[0])), _texte_qualite(q), fiche])
 	# Potentiel : phrase du staff (jamais l'écart chiffré entre niveau et potentiel).
 	var phrase: Dictionary = r.notation.phrase
 	if str(phrase.cran) in ["beaucoup", "marge"]: liste.append(["renew", str(phrase.texte), "", fiche])
@@ -184,9 +251,9 @@ static func _contre(app: Control, r: Dictionary) -> Array:
 	var fiche := func(): app.navigation_controller.open_entity({"kind": "market", "id": id})
 	var finances := func(): app.navigation_controller.open_entity({"kind": "finance", "id": "transfers"})
 	var liste: Array = []
-	if r.rang > 2: liste.append(["people", "Hors des 23", "n° %d" % r.rang, fiche])
+	if r.note >= 0 and r.rang > 2: liste.append(["people", "Hors des 23", "n° %d" % r.rang, fiche])
 	for q: Array in r.qualites:
-		if float(q[1]) < 55.0 and liste.size() < 3: liste.append(["warning", str(NOMS_QUALITES.get(q[0], q[0])), G.n(q[1]), fiche])
+		if float(q[2]) < 55.0 and liste.size() < 3: liste.append(["warning", str(NOMS_QUALITES.get(q[0], q[0])), _texte_qualite(q), fiche])
 	if _nombre(p.get("age")) and int(p.age) >= 31: liste.append(["hourglass", "Fin de carrière", "%d ans" % int(p.age), fiche])
 	var raison := str(p.get("reason", ""))
 	if not raison.is_empty() and not bool(p.get("available", false)):
@@ -388,7 +455,7 @@ static func _raisons(cadre: Control, x: float, y: float, l: float, titre: String
 		ly += pas
 	return ly
 
-## Qualités clés du poste : nom, barre, chiffre au barème des attributs.
+## Qualités clés : barre pleine en Précises, segment et bornes en fourchettes.
 static func _qualites(cadre: Control, r: Dictionary, x: float, y: float, l: float) -> float:
 	Kit.etiquette(cadre, x, y + 20, "QUALITÉS CLÉS · " + str(r.poste).to_upper(), l)
 	var ly := y + 40
@@ -396,11 +463,16 @@ static func _qualites(cadre: Control, r: Dictionary, x: float, y: float, l: floa
 		Pieces.pastille(cadre, x, ly, "À observer", "search", "RapportRecruteurQualitesInconnues", "", Pieces.ORANGE)
 		return ly + 50
 	for q: Array in r.qualites:
-		var couleur := Charte.couleur_attribut(q[1])
+		var plage: bool = q[1] != q[2]
+		var couleur := Charte.IVOIRE_2 if plage else Charte.couleur_attribut(q[1])
 		Kit.texte(cadre, x, ly + 26, str(NOMS_QUALITES.get(q[0], q[0])), Charte.IVOIRE, 250, 20)
-		D.rect(cadre, Rect2(x + 260, ly + 12, l - 340, 12), Charte.PANNEAU_3, Charte.RAYON_PILULE)
-		D.rect(cadre, Rect2(x + 260, ly + 12, maxf(10.0, (l - 340) * clampf(float(q[1]) / 100.0, 0, 1)), 12), couleur, Charte.RAYON_PILULE)
-		var chiffre := D.text(cadre, x + l, ly + 30, G.n(q[1]), 28, couleur, 800, 70, HORIZONTAL_ALIGNMENT_RIGHT)
+		var largeur := l - 370.0
+		var debut := largeur * clampf(float(q[1]) / 100.0, 0.0, 1.0) if plage else 0.0
+		var fin := largeur * clampf(float(q[2]) / 100.0, 0.0, 1.0)
+		D.rect(cadre, Rect2(x + 260, ly + 12, largeur, 12), Charte.PANNEAU_3, Charte.RAYON_PILULE)
+		D.rect(cadre, Rect2(x + 260 + debut, ly + 12, fin - debut, 12), couleur, Charte.RAYON_PILULE)
+		var chiffre := D.text(cadre, x + l, ly + 30, _texte_qualite(q), 28, couleur, 800, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+		chiffre.name = "RapportRecruteurQualite_" + str(q[0])
 		chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 		ly += 58
 	return ly
@@ -441,7 +513,7 @@ static func _liste(app: Control, cadre: Control, r: Dictionary, zone: Rect2, col
 		load("res://ui/carte_joueur_survol.gd").lier_info(app, bouton, id, "market" if est_piste else "squad", Callable(), true)
 		if est_piste: Kit.marqueur(bouton, Rect2(0, 6, 6, hauteur_ligne - 16), Charte.VERT_CLAIR)
 		var base := (hauteur_ligne - 4) / 2.0 + 8
-		var rg := D.text(bouton, 14, base + 1, str(i + 1), 24, Charte.VERT_CLAIR if est_piste else Charte.IVOIRE_2, 800, 40)
+		var rg := D.text(bouton, 14, base + 1, "—" if est_piste and r.note < 0 else str(i + 1), 24, Charte.VERT_CLAIR if est_piste else Charte.IVOIRE_2, 800, 40)
 		rg.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 		var visage: Control = load("res://ui/carnet_skin.gd").portrait(0, int((hauteur_ligne - 10) * C.density), joueur)
 		visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -506,21 +578,35 @@ static func _cellule(colonne: Array, j: Dictionary, l: Dictionary, p: bool) -> A
 
 # --- Mise en page (option A de la planche) ------------------------------------------------------------------------
 
+static func _avis(cadre: Control, y: float, auteur: String, titre: String, texte: String) -> void:
+	var carte := D.rect(cadre, Rect2(28, y, 600, 154), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	carte.name = "RapportRecruteurAvis" + auteur
+	Kit.etiquette(carte, 18, 30, titre, 564)
+	var libelle := D.text(carte, 18, 63, texte, 24, Charte.IVOIRE, 500, 564, HORIZONTAL_ALIGNMENT_LEFT, true)
+	libelle.name = str(carte.name) + "Texte"
+	libelle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	libelle.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	libelle.size.y = C.px(104)
+	libelle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 static func _mise_en_page(app: Control, cadre: Control, r: Dictionary) -> void:
 	# Notation façon FM (choix B de Léo, 24/11) : la grande lettre est le Niveau estimé par le staff (E- à S+, relatif à
 	# notre effectif) avec le palier écrit ; la tuile Potentiel donne la lettre et la phrase du staff.
 	var note: Dictionary = r.notation
 	_identite(app, cadre, r, 28, 24, 110)
 	_lettre(app, cadre, r, Rect2(760, 22, 116, 116), 70)
-	Kit.etiquette(cadre, 900, 50, "NIVEAU · AVIS n° %d / %d" % [r.rang, r.total], 300)
+	var rang := "RANG À ÉTABLIR" if r.note < 0 else "RANG n° %d / %d" % [r.rang, r.total]
+	Kit.etiquette(cadre, 900, 50, "NIVEAU · " + rang, 300)
 	Notation.poser_palier(cadre, 900, 86, note.palier, 21, 400, "RapportRecruteurPalier")
 	_transfert(app, cadre, r, 900, 116)
 	_connaissance(app, cadre, r, 160, 124)
 	_tuiles(app, cadre, r, 1310, 28, 220, 112, false)
 	_tuile_potentiel(app, cadre, r, Rect2(1310 + 232, 28, 220, 112))
 	D.line(cadre, Vector2(28, 172), Vector2(LARGEUR - 28, 172), Charte.FILET)
-	# Colonne 1 : qualités clés.
-	_qualites(cadre, r, 28, 196, 600)
+	# Colonne 1 : les deux lectures du staff, puis les qualités clés.
+	_avis(cadre, 192, "Recruteur", "AVIS DU RECRUTEUR", _avis_recruteur(app.model, r))
+	_avis(cadre, 360, "Adjoint", "AVIS DE L’ADJOINT", _avis_adjoint(app.model, r))
+	_qualites(cadre, r, 28, 538, 600)
 	# Colonne 2 : pour / contre.
 	var y := _raisons(cadre, 680, 206, 640, "POUR", "check", Pieces.VERT, r.pour, "RapportRecruteurPour", 62, 6)
 	_raisons(cadre, 680, y + 30, 640, "CONTRE", "warning", Pieces.ROUGE, r.contre, "RapportRecruteurContre", 62, 4)
