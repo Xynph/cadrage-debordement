@@ -337,8 +337,9 @@ static func _colonne_ajustee(colonne: VBoxContainer) -> Control:
 				optionnels.append(n)
 		optionnels.sort_custom(func(x: Control, y: Control): return float(x.get_meta("opt")) > float(y.get_meta("opt")))
 		await cadre.get_tree().process_frame
-		for n: Control in optionnels:
-			if not is_instance_valid(cadre) or int(cadre.get_meta("essai", 0)) != essai or not cadre.is_inside_tree(): return
+		for n: Variant in optionnels:
+			# Un élément peut avoir été libéré pendant l'image attendue (écran quitté entre-temps) : on s'arrête sans y toucher.
+			if not is_instance_valid(n) or not is_instance_valid(cadre) or int(cadre.get_meta("essai", 0)) != essai or not cadre.is_inside_tree(): return
 			colonne.size = Vector2(cadre.size.x - marge * 2.0, 0)
 			if colonne.get_combined_minimum_size().y <= cadre.size.y - marge * 2.0: break
 			n.visible = false

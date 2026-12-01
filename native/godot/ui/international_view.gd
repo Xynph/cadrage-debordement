@@ -80,15 +80,6 @@ static func open_target(app: Control, nation_id: String) -> bool:
 static func target_available(app: Control, nation_id: String) -> bool:
 	return not nation_id.is_empty() and not team_by_id(app.model, nation_id).is_empty()
 
-static func _nation_link(app: Control, nation_id: String, caption: String) -> Button:
-	var link := G.button(caption, func(): app.navigation_controller.open_entity({"kind":"nation", "id":nation_id}))
-	link.name = "OpenNation_" + nation_id.validate_node_name()
-	link.accessibility_name = "Consulter la sélection · " + caption
-	link.tooltip_text = link.accessibility_name
-	link.set_meta("entity_kind", "nation")
-	link.set_meta("entity_id", nation_id)
-	return link
-
 static func _projected_reading(app: Control, content: Control, target: Dictionary, control_name: String, caption: String) -> Control:
 	if not app.navigation_controller.entity_available(target): return content
 	var destination := target.duplicate(true)
@@ -118,71 +109,7 @@ static func _projected_reading(app: Control, content: Control, target: Dictionar
 	return link
 
 static func _nation_details(app: Control, team: Dictionary) -> Control:
-	# TEMPORAIRE (captures des trois options de la fiche nationale) : CD_OPTION_NATION=A|B|C ; sans variable, page d'origine.
-	var option := OS.get_environment("CD_OPTION_NATION")
-	if option in ["A", "B", "C"]: return load("res://ui/selections_nation.gd").page(app, team, option)
-	var page := G.v(8)
-	page.name = "InternationalNationDetails"
-	G.fill(page, true)
-	page.set_meta("nation_id", str(team.id))
-	var heading := G.h(12)
-	page.add_child(heading)
-	heading.add_child(nation_badge(team, 60))
-	var title := G.label(str(team.name), 27, G.INK, true)
-	title.name = "InternationalNationName"
-	heading.add_child(title)
-	var back := G.button("Toutes les sélections", func():
-		app.management_ui.international.navigation_id = ""
-		app._render(false))
-	back.name = "InternationalNationDirectory"
-	page.add_child(back)
-	var list := G.scroll(page)
-	var international: Dictionary = app.model.get("international", {})
-	var names := _team_names(international)
-	var nation_id := str(team.id)
-	for callup: Dictionary in international.get("callups", []):
-		if str(callup.get("nation", "")) != nation_id or callup.get("players", []).is_empty(): continue
-		var camp := G.panel(list)
-		camp.add_child(G.section("Convocations connues", _period(callup.get("from", ""), callup.get("through", ""))))
-		for player: Dictionary in callup.get("players", []):
-			var known := false
-			for source: String in ["squad", "market"]:
-				if app.model.get(source, []).any(func(person: Dictionary): return str(person.get("id", "")) == str(player.get("id", ""))): known = true
-			var caption := "%s · %s" % [player.get("name", ""), player.get("pos", "")]
-			if known:
-				var player_id := str(player.id)
-				var link := G.button(caption, func(): app.navigation_controller.open_entity({"kind":"player", "id":player_id}))
-				link.accessibility_name = "Consulter la fiche · " + str(player.name)
-				link.set_meta("entity_kind", "player")
-				link.set_meta("entity_id", player_id)
-				camp.add_child(link)
-			else: camp.add_child(G.wrap(caption, 15, G.INK))
-	var found := false
-	for edition: Dictionary in international.get("editions", []):
-		var fixtures: Array = edition.get("fixtures", []).filter(func(fixture: Dictionary):
-			return fixture.get("homeId") == nation_id or fixture.get("awayId") == nation_id)
-		if fixtures.is_empty(): continue
-		found = true
-		var card := G.panel(list)
-		card.add_child(G.section(_edition_title(edition, _edition_year(edition))))
-		for table: Dictionary in edition.get("tables", []):
-			for standing: Dictionary in table.get("rows", []):
-				if str(standing.get("teamId", "")) == nation_id:
-					card.add_child(G.wrap("Classement · %s · %s J · %s pts" % [G.n(standing.get("rank")), G.n(standing.get("played")), G.n(standing.get("points"))], 15, G.INK))
-		for fixture: Dictionary in fixtures:
-			var line := G.h(8)
-			card.add_child(line)
-			line.add_child(G.label(P.fixture_date(fixture), 14, G.MUTED))
-			for side: String in ["homeId", "awayId"]:
-				var id := str(fixture.get(side, ""))
-				var caption := str(names.get(id, id)) if not id.is_empty() else "À déterminer"
-				if not team_by_id(app.model, id).is_empty(): line.add_child(_nation_link(app, id, caption))
-				else: line.add_child(G.label(caption, 15, G.INK))
-				if side == "homeId": line.add_child(G.label("–", 15, G.MUTED))
-			var result: Variant = fixture.get("result")
-			if result is Dictionary: line.add_child(G.label("%s – %s" % [G.n(result.get("home")), G.n(result.get("away"))], 15, G.INK))
-	if not found: list.add_child(G.wrap("Aucune rencontre annoncée pour cette sélection."))
-	return page
+	return load("res://ui/selections_nation.gd").page(app, team)
 
 static func nation_badge(team: Dictionary, width: int) -> Control:
 	var code := str(team.get("flagCode", "")).to_lower()

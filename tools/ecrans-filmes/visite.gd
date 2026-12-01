@@ -529,10 +529,11 @@ func club_adverse() -> String:
 		if entree is Dictionary and not ident(entree.get("id")).is_empty() and ident(entree.get("id")) != propre: return ident(entree.get("id"))
 	return ""
 
-## Sélection filmée : CD_FILM_NATION s'il est posé, sinon celle qui a le plus de joueurs convoqués puis de rencontres.
+## Sélection filmée : CD_FILM_NATION s'il est posé (un identifiant, ou « sans » = une sélection sans joueur du club convoqué,
+## « peu » = celle qui a le moins de rencontres, « aucune » = une sélection sans rencontre), sinon celle qui a le plus de joueurs convoqués puis de rencontres.
 func nation_filmee() -> String:
 	var voulue := OS.get_environment("CD_FILM_NATION")
-	if not voulue.is_empty(): return voulue
+	if not voulue.is_empty() and not voulue in ["sans", "peu", "aucune"]: return voulue
 	var international: Dictionary = app.model.get("international", {}) if app.model.get("international") is Dictionary else {}
 	var meilleure := ""
 	var meilleur_score := -1
@@ -546,7 +547,10 @@ func nation_filmee() -> String:
 			for rencontre: Dictionary in edition.get("fixtures", []):
 				if ident(rencontre.get("homeId")) == id or ident(rencontre.get("awayId")) == id: rencontres += 1
 		var score := appeles * 1000 + rencontres
-		if rencontres > 0 and score > meilleur_score:
+		if voulue == "sans": score = -1 if appeles > 0 else rencontres
+		elif voulue == "peu": score = 100000 - rencontres
+		elif voulue == "aucune": score = 1 if rencontres == 0 else -1
+		if (rencontres > 0 or voulue == "aucune") and score > meilleur_score:
 			meilleur_score = score
 			meilleure = id
 	return meilleure
