@@ -33,14 +33,14 @@ func _disposer_bureau(zone: Control) -> void:
 	if w < 120 or h < 200: return
 	var pad := 24.0
 	var text_w := w - pad * 2
-	# Carnet de la semaine : un panneau plat, titre italique, une note par sujet (libellé en capitales, texte ivoire).
+	# Carnet de la semaine : un panneau de la charte, titre Anton droit, une note par sujet (libellé en capitales, texte ivoire).
 	var carnet := Carnet.new()
 	carnet.name = "GabiCarnet"
 	carnet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zone.add_child(carnet)
 	var y := 40.0
 	var titre := D.text(carnet, pad, y, "TA SEMAINE, VUE PAR GABI", 26, Charte.IVOIRE, 800, w - pad * 2)
-	titre.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
+	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 	titre.name = "GabiCarnetTitre"
 	y += 16
 	D.line(carnet, Vector2(pad - 4, y), Vector2(w - pad + 4, y), Color(Charte.FILET, .9))
@@ -65,7 +65,7 @@ func _disposer_bureau(zone: Control) -> void:
 	zone.set_meta("sans_gabi", largeur_bulle < 120.0)
 	if _bureau_extra.is_valid(): bas += float(_bureau_extra.call(zone, bas, w)) + 12
 	if zone.get_meta("sans_gabi", false): return
-	# Buste de Gabi (160-200 px, du côté opposé au texte) et sa bulle : panneau-2, filet gauche incliné au trait du club.
+	# Buste de Gabi (160-200 px, du côté opposé au texte) et sa bulle : panneau-2, sans filet ni angle.
 	var buste_h := minf(270.0, h - bas - 8)
 	if buste_h < 150.0: return
 	var buste_w := buste_h * .92
@@ -93,10 +93,6 @@ func _disposer_bureau(zone: Control) -> void:
 	var bulle_h := minf(buste_h - 10.0, texte_h + 26.0 + (48.0 if not action.is_empty() else 0.0))
 	D.place(bulle, Rect2(pad, h - 8 - buste_h + (buste_h - bulle_h) / 2.0, bulle_w, bulle_h))
 	inc = Charte.decalage(bulle_h)
-	var filet := Polygon2D.new()
-	filet.polygon = PackedVector2Array([Vector2(inc, 0) * C.density, Vector2(inc + 5, 0) * C.density, Vector2(5, bulle_h) * C.density, Vector2(0, bulle_h) * C.density])
-	filet.color = Charte.club_trait(app.accent)
-	bulle.add_child(filet)
 	var parole := Label.new()
 	parole.name = "GabiBureauParole"
 	parole.text = detail
@@ -256,7 +252,7 @@ func _ligne_carnet(parent: Control, pad: float, y: float, text_w: float, libelle
 		zone.pressed.connect(ouvrir)
 		zone.tooltip_text = "Ouvrir · " + libelle.capitalize()
 		zone.accessibility_name = zone.tooltip_text
-	D.text(parent, x0, y + 17, libelle, 16, Charte.IVOIRE_2 if couleur != Charte.D else couleur, 700, text_w).name = id + "_libelle"
+	D.text(parent, x0, y + 17, libelle, 18, Charte.IVOIRE_2 if couleur != Charte.D else couleur, 700, text_w).name = id + "_libelle"
 	var label := Label.new()
 	label.name = id
 	label.text = texte
@@ -279,7 +275,7 @@ func _conseil_changements(parent: Control, pad: float, y: float, text_w: float, 
 	zone.pressed.connect(func(): if not app.waiting and app._live().is_empty(): app._navigate("Composition"))
 	zone.tooltip_text = str(conseil.get("texte", ""))
 	zone.accessibility_name = "Mon conseil · " + zone.tooltip_text
-	D.text(parent, pad, y + 17, "MON CONSEIL", 16, Charte.IVOIRE_2, 700, text_w).name = "GabiLigne_conseil_libelle"
+	D.text(parent, pad, y + 17, "MON CONSEIL", 18, Charte.IVOIRE_2, 700, text_w).name = "GabiLigne_conseil_libelle"
 	var premier: Dictionary = changements[0]
 	var entrant := str(Avis._nom(Avis.joueur(app.model, str(premier.get("playerId", "")))))
 	var sortant := str(Avis._nom(Avis.joueur(app.model, str(premier.get("sortant", "")))))

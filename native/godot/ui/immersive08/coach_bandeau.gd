@@ -35,7 +35,7 @@ func installer_bandeau(zone: Control) -> void:
 	_bandeau_titre = Label.new()
 	_bandeau_titre.name = "GabiBandeauTitre"
 	_bandeau_titre.add_theme_font_override("font", C.BOLD)
-	_bandeau_titre.add_theme_color_override("font_color", C.GOLD)
+	_bandeau_titre.add_theme_color_override("font_color", C.IVORY)
 	_bandeau_titre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bandeau_titre.clip_text = true
 	zone.add_child(_bandeau_titre)
@@ -88,9 +88,7 @@ func installer_bandeau(zone: Control) -> void:
 func _style_pastille() -> void:
 	if not is_instance_valid(_pastille): return
 	var style := StyleBoxFlat.new()
-	style.bg_color = FOND.lightened(.06) if _survol else FOND
-	style.border_color = Color(C.GOLD, .7 if _survol else .38)
-	style.set_border_width_all(1)
+	style.bg_color = Charte.PANNEAU_3 if _survol else Charte.PANNEAU
 	style.set_corner_radius_all(maxi(4, roundi(_pastille.size.y * .5)))
 	_pastille.add_theme_stylebox_override("panel", style)
 	if is_instance_valid(_visage): _visage.set_hover(_survol)
@@ -115,7 +113,7 @@ func _disposer_bandeau() -> void:
 	_pastille.size = Vector2(maxf(0.0, s.x - d * 0.5), h * 0.8)
 	_style_pastille()
 	var left := d + h * 0.2
-	var title_px := maxi(12, roundi(h * 0.235))
+	var title_px := maxi(13, roundi(h * 0.235))
 	var line_px := maxi(13, roundi(h * 0.31))
 	_bandeau_titre.add_theme_font_size_override("font_size", title_px)
 	_fil_texte.add_theme_font_size_override("font_size", line_px)

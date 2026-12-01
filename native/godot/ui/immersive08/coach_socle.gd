@@ -15,8 +15,8 @@ const Medaillon = preload("res://guide/gabi_medaillon.gd")
 const PremiersPas = preload("res://guide/gabi_premiers_pas.gd")
 const Accueil = preload("res://guide/gabi_accueil.gd")
 const R = preload("res://ui/immersive08/reperes.gd")
-const ACCENT = Color("176e49")
-const FOND = Color("10241b")
+const ACCENT = Charte.VERT_FRANC
+const FOND = Charte.PANNEAU
 
 ## Bulle spontanée (première visite d'un écran, conseil de composition) : au plus une par jour de jeu.
 ## Les autres attendent sous l'indice du bandeau (point or et carnet, remarque dans le fil).
@@ -160,31 +160,9 @@ func _button(parent: Node, text: String, id: String, action: Callable) -> Button
 func _primary(button: Button, active: bool) -> void:
 	_skin_button(button,active)
 
+## Pilule de la charte, sans bordure (repos noir panneau, actif crème) : voir `_habiller` dans le guide.
 func _skin_button(button: Button, active: bool) -> void:
-	var color := ACCENT.darkened(.29) if active else C.PANEL
-	var edge := C.MINT if active else C.LINE
-	button.add_theme_stylebox_override("normal",_surface(color,edge))
-	button.add_theme_stylebox_override("hover",_surface(color.lightened(.12),C.GOLD))
-	button.add_theme_stylebox_override("pressed",_surface(color.darkened(.16),edge))
-	button.add_theme_stylebox_override("disabled",_surface(C.BG,C.LINE))
-	var focus := _surface(Color.TRANSPARENT,C.GOLD)
-	focus.set_border_width_all(2)
-	button.add_theme_stylebox_override("focus",focus)
-	for state in ["font_color","font_hover_color","font_focus_color","font_pressed_color"]:
-		button.add_theme_color_override(state,C.IVORY)
-	button.add_theme_color_override("font_disabled_color",C.MUTED)
-
-func _surface(color: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color=color
-	style.border_color=Color(border,.65)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.content_margin_left=7
-	style.content_margin_right=7
-	style.content_margin_top=3
-	style.content_margin_bottom=3
-	return style
+	_habiller(button,active)
 
 ## Bandeau de Gabi en service : carrière ouverte, Gabi activé, zone du bandeau construite par shell.gd.
 func _adjoint_actif() -> bool:
@@ -487,11 +465,14 @@ static func _plus_proches(valeurs: Array, cible: float, n: int) -> Array[float]:
 	for v in tri.slice(0, n): sortie.append(float(v))
 	return sortie
 
-## Panneau du carnet : surface plate `panneau`, rayon 0 (charte : ni cadre complet, ni ombre).
+## Panneau du carnet : panneau de la charte (rayon 18 à 1920, sans bordure, ombre 4 px noir 50 %).
 class Carnet extends Control:
 	var pointe_x := 0.0
+	var _fond := Charte.style_panneau(Charte.PANNEAU, 18, 0)
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Charte.PANNEAU_2)
+		var rayon := maxi(6, C.px(24))
+		_fond.set_corner_radius_all(rayon)
+		_fond.draw(get_canvas_item(), Rect2(Vector2.ZERO, size))
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_RESIZED: queue_redraw()
 
@@ -505,23 +486,10 @@ class Sol extends Control:
 			draw_circle(Vector2.ZERO, size.x * 0.5 * k, Color(0, 0, 0, 0.09))
 		draw_set_transform(Vector2.ZERO)
 
-## Bulle du bandeau : panneau vert sombre cerclé d'or, pointe vers le visage de Gabi (en haut).
+## Bulle du bandeau : panneau de la charte, sans cerclage ni pointe en angle (elle se pose sous le visage de Gabi) ;
+## `pointe_x` et `pointe_y` ne servent plus qu'à situer son attache.
 class Bulle extends PanelContainer:
 	var pointe_x := 40.0
-	## Au Bureau (visage du bandeau masqué), la bulle sort à gauche de Gabi en pied : pointe vers la droite.
+	## Au Bureau (visage du bandeau masqué), la bulle sort à gauche de Gabi en pied.
 	var vers_droite := false
 	var pointe_y := 40.0
-	func _draw() -> void:
-		var style := get_theme_stylebox("panel") as StyleBoxFlat
-		if style == null: return
-		var w := 13.0
-		if vers_droite:
-			var cote := PackedVector2Array([Vector2(size.x - 1, pointe_y - w), Vector2(size.x + 12, pointe_y), Vector2(size.x - 1, pointe_y + w)])
-			draw_colored_polygon(cote, style.bg_color)
-			draw_polyline(cote, style.border_color, 1.0, true)
-			draw_line(cote[0] + Vector2(-0.5, 1), cote[2] + Vector2(-0.5, -1), style.bg_color, 2.0)
-			return
-		var points := PackedVector2Array([Vector2(pointe_x - w, 1), Vector2(pointe_x, -12), Vector2(pointe_x + w, 1)])
-		draw_colored_polygon(points, style.bg_color)
-		draw_polyline(points, style.border_color, 1.0, true)
-		draw_line(points[0] + Vector2(1, 0.5), points[2] + Vector2(-1, 0.5), style.bg_color, 2.0)

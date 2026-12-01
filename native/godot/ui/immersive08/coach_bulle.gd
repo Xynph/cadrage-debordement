@@ -7,10 +7,8 @@ func _build() -> void:
 	super._build()
 	_title.add_theme_font_override("font",C.BOLD)
 	_title.add_theme_font_size_override("font_size",17)
-	_title.add_theme_color_override("font_color",C.GOLD)
-	_title.add_theme_stylebox_override("normal",_surface(C.BG,C.GOLD))
-	_settings_panel.add_theme_stylebox_override("panel",_surface(C.PANEL,C.LINE))
-	_error_panel.add_theme_stylebox_override("panel",_surface(Color("282020"),C.ALERT))
+	_title.add_theme_stylebox_override("normal",Charte.style_pilule(Charte.PANNEAU_3,Color.TRANSPARENT,12,3))
+	_title.add_theme_color_override("font_color",C.IVORY)
 	_build_adjoint()
 
 func _build_adjoint() -> void:
@@ -26,14 +24,12 @@ func _build_adjoint() -> void:
 	_bulle.mouse_filter = Control.MOUSE_FILTER_STOP
 	var style := StyleBoxFlat.new()
 	style.bg_color = Charte.PANNEAU_3
-	style.set_corner_radius_all(Charte.RAYON_CARTE)
-	style.shadow_color = Color(0, 0, 0, .45)
-	style.shadow_size = 10
-	style.shadow_offset = Vector2(0, 4)
+	style.set_corner_radius_all(Charte.RAYON_PANNEAU)
+	style.anti_aliasing = true
 	for side in [SIDE_LEFT, SIDE_RIGHT]: style.set_content_margin(side, 18)
 	style.set_content_margin(SIDE_TOP, 12)
 	style.set_content_margin(SIDE_BOTTOM, 14)
-	_bulle.add_theme_stylebox_override("panel", Charte.ombrer(style))
+	_bulle.add_theme_stylebox_override("panel", Charte.ombrer(style, Charte.RAYON_PANNEAU))
 	add_child(_bulle)
 	var column := VBoxContainer.new(); column.add_theme_constant_override("separation", 8)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -41,15 +37,15 @@ func _build_adjoint() -> void:
 	var head := HBoxContainer.new(); head.mouse_filter = Control.MOUSE_FILTER_IGNORE; column.add_child(head)
 	_bulle_titre = Label.new(); _bulle_titre.name = "GabiBulleTitre"
 	_bulle_titre.add_theme_font_override("font", C.BOLD)
-	_bulle_titre.add_theme_color_override("font_color", C.GOLD)
+	_bulle_titre.add_theme_color_override("font_color", C.IVORY)
 	_bulle_titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_bulle_titre.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	head.add_child(_bulle_titre)
-	var fermer := Button.new(); fermer.name = "GabiBulleFermer"; fermer.text = "×"; fermer.flat = true
+	var fermer := Button.new(); fermer.name = "GabiBulleFermer"; fermer.text = "×"
 	fermer.tooltip_text = "Fermer la bulle"
 	fermer.focus_mode = Control.FOCUS_NONE
-	fermer.add_theme_color_override("font_color", C.MUTED)
-	fermer.add_theme_color_override("font_hover_color", C.IVORY)
+	fermer.custom_minimum_size = Vector2(32, 30)
+	_habiller(fermer, false, Charte.PANNEAU)
 	fermer.pressed.connect(fermer_bulle)
 	head.add_child(fermer)
 	_bulle_texte = Label.new(); _bulle_texte.name = "GabiBulleTexte"
@@ -68,7 +64,7 @@ func _build_adjoint() -> void:
 	_bulle_actions.add_theme_constant_override("separation", 8)
 	_bulle_actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_bulle_actions)
-	var trait_ := ColorRect.new(); trait_.name = "GabiBulleTrait"; trait_.color = Color(C.GOLD, .22)
+	var trait_ := ColorRect.new(); trait_.name = "GabiBulleTrait"; trait_.color = Charte.FILET
 	trait_.custom_minimum_size.y = 1; trait_.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(trait_)
 	_bulle_menu = HBoxContainer.new(); _bulle_menu.name = "GabiBulleMenu"
@@ -135,6 +131,10 @@ func _montrer(contenu: Dictionary) -> void:
 			_button(_bulle_menu, "Ton avis, Gabi ?", "GabiMenuAvis", demander_avis)
 		_button(_bulle_menu, "Aide de l'écran", "GabiMenuAide", func(): fermer_bulle(); open_help())
 		_button(_bulle_menu, "Visite guidée", "GabiMenuVisite", func(): fermer_bulle(); open_tour())
+	# Sur la bulle (PANNEAU_3), les pilules de repos sont noires (l'action principale reste crème).
+	for row in [_bulle_actions, _bulle_menu]:
+		for pilule in row.get_children():
+			if pilule is Button: _habiller(pilule, bool(pilule.get_meta("actif", false)), Charte.PANNEAU)
 	_bulle_menu.visible = _bulle_menu.get_child_count() > 0
 	_bulle_menu.get_parent().get_node("GabiBulleTrait").visible = _bulle_menu.visible and _bulle_actions.visible
 	var was_open := _bulle.visible
