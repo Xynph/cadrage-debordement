@@ -99,9 +99,8 @@ var _pause_clic := false
 var _cle_bande := ""
 
 ## Met le match en pause s'il joue (une seule fois) ; retient qu'il faudra le relancer.
-## Une reprise demandée par la fermeture d’une fenêtre est encore en route (moteur occupé) : l’état, pas l’horloge. Retombe
-## dès que le moteur est libre.
-var _reprise_en_route := false
+## Instant de la dernière reprise demandée par la fermeture d'une fenêtre (ms).
+var _reprise_ms := -100000
 
 ## Axe montré et l'envoi de la régie (`set_consignes` : file du prochain arrêt de jeu).
 var consignes_axe := ""
