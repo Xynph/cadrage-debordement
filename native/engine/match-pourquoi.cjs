@@ -46,7 +46,7 @@ function faits(direct, extra = {}) {
     .map(([id, n]) => ({ id, note: n.note, nom: extra.noms?.[id] || n.nom || '' })).sort((a, b) => a.note - b.note || (a.id < b.id ? -1 : 1));
   return {
     score, possession: paire('possession'), occupation: paire('occupation'), penalites: paire('penalites'), cartons: paire('cartons'),
-    manques: paire('plaquages_manques'), touches: paire('touches'), touchesSur: sur('touches'), melees: paire('melees'), meleesSur: sur('melees'),
+    manques: paire('plaquages_manques'), touches: paire('touches'), touchesSur: sur('touches'), lancersJoues: rang('touches')?.lancersJoues===true, melees: paire('melees'), meleesSur: sur('melees'),
     energie: Array.isArray(extra.energie) && extra.energie.every(Number.isFinite) ? extra.energie.map(Math.round) : null, notes,
   };
 }
@@ -75,14 +75,18 @@ function candidats(f) {
       ? pluriel(nous, 'plaquage manqué', 'plaquages manqués') + ' contre ' + eux + ' : notre défense a laissé trop d’espaces.'
       : 'Défense solide : ' + pluriel(nous, 'plaquage manqué', 'plaquages manqués') + ' seulement, contre ' + eux + ' pour eux.');
   }
-  const conquete = (nom, gagnes, lances) => {
+  const conquete = (nom, gagnes, lances, lancersJoues = false) => {
     if (!gagnes || !lances) return;
     const perdus = [lances[0] - gagnes[0], lances[1] - gagnes[1]], poids = (perdus[0] - perdus[1]) * POIDS.conquete;
+    if (nom === 'Touche' && lancersJoues) {
+      add('preparation', poids, 'Touche : ' + gagnes[0] + '/' + lances[0] + ' ballons conservés sur nos lancers joués (' + gagnes[1] + '/' + lances[1] + ' en face).');
+      return;
+    }
     add('preparation', poids, poids > 0
-      ? nom + ' : ' + gagnes[0] + ' gagnée' + (gagnes[0] > 1 ? 's' : '') + ' sur ' + lances[0] + ' introductions. Notre conquête nous a privés de ballons.'
-      : nom + ' : ' + gagnes[0] + ' sur ' + lances[0] + ' pour nous, ' + gagnes[1] + ' sur ' + lances[1] + ' pour eux. La conquête a fait la différence.');
+      ? nom + ' : ' + gagnes[0] + ' gagnée' + (gagnes[0] > 1 ? 's' : '') + ' sur ' + lances[0] + (nom === 'Touche' ? ' phases de touche comptées.' : ' introductions.') + ' Notre conquête nous a privés de ballons.'
+      : nom + ' : ' + gagnes[0] + ' sur ' + lances[0] + ' pour nous, ' + gagnes[1] + ' sur ' + lances[1] + (nom === 'Touche' ? ' pour eux (phases comptées).' : ' pour eux.') + ' La conquête a fait la différence.');
   };
-  conquete('Touche', f.touches, f.touchesSur);
+  conquete('Touche', f.touches, f.touchesSur, f.lancersJoues);
   conquete('Mêlée', f.melees, f.meleesSur);
   if (f.energie) {
     const [nous, eux] = f.energie, poids = (eux - nous) * POIDS.energie;

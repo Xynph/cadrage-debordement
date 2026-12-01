@@ -76,6 +76,7 @@ static func _max_axe(data: Dictionary, axe: String) -> int:
 static func ouvrir(page: Control, date: String, id: String) -> void:
 	page.state.seance_cible = {"date": date, "id": id}
 	page.state.erase("seance_famille")
+	page.state.erase("seance_touche")
 	rendre(page)
 
 ## Rend la fenêtre si une séance est visée (appelé aussi après chaque réponse du moteur : l'onglet est reconstruit).
@@ -90,9 +91,11 @@ static func rendre(page: Control) -> void:
 		if source(du_jour[i]) == str(cible.get("id", "")): rang = i
 	if rang < 0:
 		page.state.erase("seance_cible")
+		page.state.erase("seance_touche")
 		return
 	var fermeture := func():
 		page.state.erase("seance_cible")
+		page.state.erase("seance_touche")
 		page._open_tab(page.active_tab)
 	_fenetre(page, data, date, rang, du_jour[rang], fermeture)
 
@@ -236,11 +239,19 @@ static func _fenetre(page: Control, data: Dictionary, date: String, rang: int, a
 	for col: Array in [[560.0, "FATIGUE"], [662.0, "RISQUE"]]:
 		D.text(entete, col[0], 29, col[1], 16, Charte.IVOIRE_3, 700, 100).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var lignes := tout.filter(func(s: Dictionary): return s.famille == famille)
+	var pour_la_touche := bool(page.state.get("seance_touche", false))
+	var option_touche: Dictionary = {}
+	if pour_la_touche and famille == "technique":
+		var rang_touche := lignes.find_custom(func(s: Dictionary): return s.label == "Atelier touche")
+		if rang_touche >= 0:
+			option_touche = lignes[rang_touche]
+			lignes.push_front(lignes.pop_at(rang_touche))
 	for i in lignes.size():
 		var s: Dictionary = lignes[i]
 		var en_place: bool = s.kind == str(actuelle.get("kind", "")) and s.label == str(actuelle.get("label", ""))
+		var propose: bool = pour_la_touche and s.label == "Atelier touche"
 		var r := Rect2(12, 54 + i * 70, 736, 62)
-		var ligne := D.rect(liste, r, Color(couleur_f, .26) if en_place else (Color(Charte.IVOIRE, .03) if i % 2 == 1 else Color.TRANSPARENT), Charte.RAYON_PETIT)
+		var ligne := D.rect(liste, r, Color(couleur_f, .26) if en_place else (Color(Charte.IVOIRE, .03) if i % 2 == 1 else Color.TRANSPARENT), Charte.RAYON_PETIT, couleur_f if propose else Color.TRANSPARENT)
 		ligne.name = "TrainingSessionRow%d" % i
 		D.rect(ligne, Rect2(0, 0, 6, 62), couleur_f if en_place else Color(couleur_f, .45), 3).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var icone: TextureRect = Mois.icone_seance(s.kind, 36)
@@ -255,30 +266,40 @@ static func _fenetre(page: Control, data: Dictionary, date: String, rang: int, a
 		var cible_survol: Control = ligne
 		if ouvert_au_choix and not en_place:
 			var choix_s := s
-			cible_survol = Pieces.rendre_cliquable(ligne, r.size, func(): _choisir(page, actuelle, choix_s), "TrainingSessionPick%d" % i, s.label, "", Charte.RAYON_PETIT)
+			cible_survol = Pieces.rendre_cliquable(ligne, r.size, func(): _choisir(page, actuelle, choix_s), "TrainingSessionPickTouche" if propose else "TrainingSessionPick%d" % i, s.label, "", Charte.RAYON_PETIT)
 		var groupe_s: Dictionary = s.get("qualites", {})
 		var titre_s := str(s.label)
 		var couleur_s := couleur_f
 		Bulle.lier(cible_survol, "seance:%s|%s" % [s.kind, s.label], func(): return _bulle_qualites(titre_s, groupe_s, couleur_s))
-	# Fiche de la séance en place (droite) : nom, famille, intensité du jour, effets en jauges vert = gain / rouge = coût.
+	# Depuis le débrief, montrer la séance proposée sans modifier celle qui est en place.
+	var apercu: bool = not option_touche.is_empty() and option_touche.label != actuelle.get("label")
+	var affichee: Dictionary = option_touche if apercu else actuelle
 	var fiche := D.rect(fond, Rect2(814, 378, 1116, 700), Color(Charte.PANNEAU_3, .45), Charte.RAYON_CARTE)
 	fiche.name = "TrainingSessionSheet"
-	var fam_a: Array = Mois.FAMILLES[famille_actuelle]
+	var fam_a: Array = Mois.FAMILLES[option_touche.famille if apercu else famille_actuelle]
 	D.rect(fiche, Rect2(0, 0, 1116, 96), Color(fam_a[1], .3), Charte.RAYON_CARTE).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var grande: TextureRect = Mois.icone_seance(str(actuelle.get("kind", "")), 60)
+	var grande: TextureRect = Mois.icone_seance(str(affichee.get("kind", "")), 60)
 	grande.modulate = fam_a[1]
 	fiche.add_child(grande)
 	D.place(grande, Rect2(26, 18, 60, 60))
-	var titre := D.text(fiche, 104, 64, str(actuelle.get("label", "")).to_upper(), 44, Charte.IVOIRE, 800, 640)
+	var nom_affiche := ("Aperçu · " if apercu else "") + str(affichee.get("label", ""))
+	var titre := D.text(fiche, 104, 64, nom_affiche.to_upper(), 44, Charte.IVOIRE, 800, 640)
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 	titre.name = "TrainingSessionSheetTitle"
 	Pieces.pastille(fiche, 880, 30, str(fam_a[0]), str(fam_a[2]), "TrainingSessionSheetFamily", "", fam_a[1])
 	var it := intensite(data, date)
 	var xp := 104.0
-	xp += Pieces.pastille(fiche, xp, 112, "Jour : " + str(it[0]), "train", "TrainingSessionDayIntensity", "", it[1]) + 12
-	if bool(actuelle.get("swapped", false)): xp += Pieces.pastille(fiche, xp, 112, "Changée", "renew", "TrainingSessionChanged", "", Charte.DORE) + 12
-	if not ouvert_au_choix: Pieces.pastille(fiche, xp, 112, "Faite" if bool(actuelle.get("completed", false)) else "Verrouillée", "lock", "TrainingSessionLocked", "", Charte.IVOIRE_3)
-	var effets_a: Dictionary = data.par_seance.get(str(actuelle.get("kind", "")), {})
+	if not apercu:
+		xp += Pieces.pastille(fiche, xp, 112, "Jour : " + str(it[0]), "train", "TrainingSessionDayIntensity", "", it[1]) + 12
+	if not apercu and bool(actuelle.get("swapped", false)): xp += Pieces.pastille(fiche, xp, 112, "Changée", "renew", "TrainingSessionChanged", "", Charte.DORE) + 12
+	if not ouvert_au_choix: Pieces.pastille(fiche, xp, 112, "Faite" if not apercu and bool(actuelle.get("completed", false)) else "Verrouillée", "lock", "TrainingSessionLocked", "", Charte.IVOIRE_3)
+	if pour_la_touche and bool(page.app._live().get("finished", false)) and is_instance_valid(page.app.contextual_director):
+		var valider := C.button("Valider le résultat pour pouvoir choisir l’atelier", func():
+			page.app.contextual_director.valider_avant_atelier(page.state.get("seance_cible", {})), false, Charte.IVOIRE)
+		valider.name = "TrainingSessionValiderPourTouche"
+		liste.add_child(valider)
+		D.place(valider, Rect2(16, 580, 728, 54))
+	var effets_a: Dictionary = data.par_seance.get(str(affichee.get("kind", "")), {})
 	for a in AXES.size():
 		var axe: Array = AXES[a]
 		var v := int(effets_a.get(axe[0], 0))
@@ -288,9 +309,10 @@ static func _fenetre(page: Control, data: Dictionary, date: String, rang: int, a
 		var mot := _signe(v) + (str(axe[3]) if v != 0 else "")
 		D.text(fiche, 890, y + 34, mot, 32, _couleur(v, axe[2]), 800, 180).add_theme_font_override("font", Charte.TITRE_FICHE)
 		D.line(fiche, Vector2(40, y + 46), Vector2(1076, y + 46), Charte.FILET)
-	# Qualités travaillées par la séance en place (avants / arrières), sans chiffre.
+	# Qualités de la séance affichée (avants / arrières), sans chiffre.
 	var par_id: Variant = page.app.model.get("calendarPlanning", {}).get("sessionQualities", {})
-	_qualites(fiche, Rect2(40, 510, 1036, 184), par_id.get(str(actuelle.get("id", "")), {}) if par_id is Dictionary else {}, "TrainingSessionQualities")
+	var qualites: Variant = option_touche.get("qualites", {}) if apercu else (par_id.get(str(actuelle.get("id", "")), {}) if par_id is Dictionary else {})
+	_qualites(fiche, Rect2(40, 510, 1036, 184), qualites, "TrainingSessionQualities")
 
 # --- Qualités travaillées ---------------------------------------------------------------------------------------------
 

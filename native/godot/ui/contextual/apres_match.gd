@@ -24,7 +24,7 @@ func _reconstruire() -> void:
 	var vue := get_viewport_rect().size
 	_e = clampf(minf(vue.x / 1920.0, vue.y / 1080.0), 0.5, 2.0)
 	var cle := JSON.stringify([vue, detail, _live().get("score"), _live().get("finished"), _direct().get("pourquoi"), _direct().get("hommeDuMatch"), _direct().get("marques"),
-		_journee(), _direct().get("notes"), _direct().get("statsRows"), _live().get("events", []).size(), _fixture().get("label")])
+		_journee(), _direct().get("notes"), _direct().get("statsRows"), _live().get("events", []).size(), _fixture().get("label"), bilan_touche()])
 	if cle == _cle: return
 	_cle = cle
 	_indexer_clubs()
