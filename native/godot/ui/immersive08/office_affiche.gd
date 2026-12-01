@@ -42,16 +42,20 @@ static func _fixture(card: Panel, app: Control, w: int = PAGE_WIDTH) -> void:
 	if not match_info.is_empty() or next.is_empty():
 		# Direct, semaine exempte, préparation, intersaison : bandeau photo voilé, puis le contenu dessous.
 		# Bandeau photo raccourci en petite fenêtre : le contenu dessous (bouton compris) tient dans la carte.
-		var bande := minf(float(BAND), fixture_h - 306.0)
-		var photo := D.photo(card, P.fixture_ground(app.model.meta, "office-hero"), Rect2(0, 0, w, bande), .53)
-		photo.name = "OfficeFixturePhoto"
-		D.rect(card, Rect2(0, 0, w, bande), Color(Charte.FOND, .74)).name = "OfficeFixtureVeil"
+		# Carte basse (petite fenêtre, guide posé au-dessus) : le bandeau photo s'efface puis le contenu monte d'autant
+		# (jusqu'à CARTE_SOMBRE_MONTEE), le bouton reste entier dans la carte.
+		var bande := maxf(0.0, minf(float(BAND), fixture_h - CARTE_SOMBRE_H))
+		var monte := clampf(CARTE_SOMBRE_H - fixture_h, 0.0, CARTE_SOMBRE_MONTEE)
+		if bande > 0.0:
+			var photo := D.photo(card, P.fixture_ground(app.model.meta, "office-hero"), Rect2(0, 0, w, bande), .53)
+			photo.name = "OfficeFixturePhoto"
+			D.rect(card, Rect2(0, 0, w, bande), Color(Charte.FOND, .74)).name = "OfficeFixtureVeil"
 		D.rect(card, Rect2(0, 0, 5, fixture_h), Charte.club_trait(_accent(app)))
 		var body := Control.new()
 		body.name = "OfficeFixtureBody"
 		body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(body)
-		D.place(body, Rect2(0, bande, w, fixture_h - bande))
+		D.place(body, Rect2(0, bande - monte, w, fixture_h - bande + monte))
 		if not match_info.is_empty(): _live_content(body, app, match_info)
 		else: _sans_prochain(card, body, app)
 		# Le calendrier reste à un clic (la frise « Prochains matchs » n'est plus au Bureau).
@@ -402,9 +406,21 @@ static func _taille_date_max(texte: String, taille: int, base: float, limite: fl
 	while t > 20 and base - _corps(t) * facteur < limite: t -= 1
 	return t
 
+## Carte « sombre » (sans prochain match programmé, semaine exempte, préparation, direct) : hauteur qui loge le titre,
+## la date, le lieu et le bouton (244 + 54 + 8), et plus grande montée du contenu quand la carte est plus basse.
+const CARTE_SOMBRE_H := 306.0
+const CARTE_SOMBRE_MONTEE := 20.0
+## Vrai quand la carte du match est la variante sombre (même condition que `_fixture`) ; posé par la composition.
+static var sombre := false
+
+static func est_sombre(app: Control) -> bool:
+	var next: Dictionary = app.model.next if app.model.get("next") is Dictionary else {}
+	return not Office.live_match(app.model).is_empty() or next.is_empty()
+
 ## Hauteur minimale (unités) de la carte qui garde l'échelle K_CARTE_MIN (même calcul que `_prochain`), pour céder de
 ## la hauteur au classement sans rien serrer de plus.
 static func fixture_h_min() -> float:
+	if sombre: return CARTE_SOMBRE_H - CARTE_SOMBRE_MONTEE
 	var k_page := fixture_h / float(FIXTURE_H)
 	var ph := maxf(46 * k_page, atteinte(40))
 	var ah := maxf(54 * k_page, atteinte(46))
@@ -673,7 +689,17 @@ static func _sans_prochain(card: Panel, body: Control, app: Control) -> void:
 		D.text(body, 27, 121, "Préparation · " + World.name_for(app.model, str(app.model.meta.get("leagueId", "srp"))), 58, Charte.IVOIRE, 800, 920)
 		D.text(body, 27, 183, World.preparation_note(preparation), 30, Charte.IVOIRE, 600, 720)
 		D.text(body, 27, 223, "Avance de quatre semaines au plus, jusqu’à la prochaine rencontre.", 21, Charte.IVOIRE_2, 400, 735, HORIZONTAL_ALIGNMENT_LEFT, true)
-	_principal(body, Rect2(27, 244, 420, 54), app.primary_text().trim_suffix("  →"), app.primary_action, "OfficePreparationAction", app.accent, app.continue_icon())
+	_bouton_carte_sombre(body, Rect2(27, 244, 420, 54), app)
+
+## Bouton « Continuer » de la carte sombre : marges verticales réduites pour que la pilule garde la hauteur de son
+## rectangle (sinon elle grandit sous le bas de la carte, contour tronqué, aux petites tailles comme en grand).
+static func _bouton_carte_sombre(body: Control, rectangle: Rect2, app: Control) -> void:
+	var bouton := _principal(body, rectangle, app.primary_text().trim_suffix("  →"), app.primary_action, "OfficePreparationAction", app.accent, app.continue_icon())
+	for mode: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var style := bouton.get_theme_stylebox(mode) as StyleBoxFlat
+		if style == null: continue
+		style.content_margin_top = C.px(5)
+		style.content_margin_bottom = C.px(5)
 
 static func _live_content(body: Control, app: Control, match_info: Dictionary) -> void:
 	D.text(body, 27, 28, match_info.heading, 22, Charte.IVOIRE, 700, 400).name = "OfficeLiveHeading"
@@ -689,6 +715,6 @@ static func _live_content(body: Control, app: Control, match_info: Dictionary) -
 	D.text(body, 188, 198, match_info.state, 24, Charte.IVOIRE, 650, 490).name = "OfficeLiveState"
 	if not match_info.detail.is_empty():
 		D.text(body, 27, 232, match_info.detail, 21, Charte.IVOIRE_2, 400, 638, HORIZONTAL_ALIGNMENT_LEFT, true).name = "OfficeLiveFixtureDetail"
-	_principal(body, Rect2(27, 244, 358, 54), app.primary_text().trim_suffix("  →"), app.primary_action, "OfficePreparationAction", app.accent, app.continue_icon())
+	_bouton_carte_sombre(body, Rect2(27, 244, 358, 54), app)
 	var review := _lien(body, 410, 255, "Revoir le match →", func(): app._navigate("Match"), "OfficeMatchReviewAction", 21)
 	review.visible = match_info.finished
