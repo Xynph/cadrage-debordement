@@ -101,7 +101,7 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var largeur := int(minf(PAGE_WIDTH, place.x))
 	var hauteur := floorf(place.y)
 	# Premiers pas de Gabi (pré-saison) : bandeau pleine largeur en tête de page, pris sur la hauteur de la carte du match
-	# (les colonnes, Gabi compris, gardent leur place ; jamais de défilement) ; sans la place, le bandeau n'est pas posé.
+	# (les colonnes, Gabi compris, gardent leur place ; jamais de défilement) ; il est posé à toutes les tailles, y compris 1280×720.
 	var pas_h := PREMIERS_PAS_H if is_instance_valid(app.get("coach")) and app.coach.has_method("premiers_pas_visibles") and app.coach.premiers_pas_visibles() else 0.0
 	# Échelle réelle de la zone de contenu (inset × gabarit) et plancher des corps : 12 px réels à l'écran.
 	var layout: Control = app.root_content.get_node_or_null("ImmersiveLayout") if is_instance_valid(app.get("root_content")) else null
@@ -112,6 +112,7 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	Socle.fixture_h = clampf(roundf(hauteur * .34), 400.0, float(FIXTURE_H))
 	var y := 0.0
 	Socle.forme_vide = bande_vide(app)
+	Affiche.sombre = Affiche.est_sombre(app)
 	# Petite densité : le classement s'élargit (noms entiers au plancher de 12 px), le milieu et le courrier se resserrent.
 	var cols: Array = ([860, 690, 666] if C.density < .6 else [820, 700, 696]) if C.density < .7 else COL_W
 	# Toute la ligue au classement avant tout : si elle ne tient pas, la carte du match cède de sa hauteur (jusqu'à
@@ -119,11 +120,9 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var manque: float = Bas.classement_complet_h(app.model, float(cols[0])) + 1.0 - (hauteur - carte_h() - GAP)
 	if manque > 0.0: Socle.fixture_h = maxf(minf(Socle.fixture_h, Affiche.fixture_h_min()), Socle.fixture_h - manque)
 	if pas_h > 0.0:
-		var avant_pas: float = Socle.fixture_h
-		Socle.fixture_h = avant_pas - pas_h - GAP
-		if Socle.fixture_h < Affiche.fixture_h_min():
-			Socle.fixture_h = avant_pas
-			pas_h = 0.0
+		# Le guide est toujours posé, y compris en petite fenêtre : la carte du match cède sa hauteur jusqu'à son minimum,
+		# le reste vient des colonnes du dessous (le classement montre alors quelques lignes de moins, « … +N »).
+		Socle.fixture_h = maxf(Socle.fixture_h - pas_h - GAP, minf(Socle.fixture_h, Affiche.fixture_h_min()))
 	var carte_h := carte_h()
 	if pas_h > 0.0:
 		app.coach.carte_premiers_pas(page, Rect2(0, y, largeur, pas_h))

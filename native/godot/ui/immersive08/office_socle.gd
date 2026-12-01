@@ -133,6 +133,9 @@ static func _principal(parent: Control, rectangle: Rect2, caption: String, actio
 	for couleur in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton.add_theme_color_override(couleur, Charte.IVOIRE)
 	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
 	if not icone.is_empty(): bouton.icon = C.icon_texture("arrow", Charte.IVOIRE)
+	# Posé hors de l'arbre, le bouton garde un minimum trop haut qui force sa taille ; dans l'arbre le minimum retombe :
+	# on repose la hauteur du rectangle pour que la pilule reste dans sa carte (petite fenêtre).
+	bouton.set_deferred("size", rectangle.size * C.density)
 	return bouton
 
 ## Bouton transparent qui couvre une zone entière (ligne, compteur) : texte en haut à gauche si `marge_bas` > 0.

@@ -40,8 +40,53 @@ func faits() -> int:
 	return PremiersPas.faits(PremiersPas.objectifs(app.model, app.coach.profile.data))
 
 func run() -> void:
-	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await wait_model(); app.timer.stop()
+	# Mêmes contrôles à trois tailles (le guide doit rester posé, carte du match entière, aussi à 1280×720).
+	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(2560, 1440)]:
+		await scenario(taille)
+	# Carte du prochain match colorée (jour de match proche) : le guide et ses boutons restent entiers, comme la carte.
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await carte_coloree(taille)
+	print("PREMIERS_PAS ", checks, " controles, ", failures.size(), " echec", "s" if failures.size() > 1 else "")
+	quit(1 if failures.size() > 0 else 0)
+
+func carte_coloree(taille: Vector2i) -> void:
+	var suffixe := " (carte colorée %d×%d)" % [taille.x, taille.y]
+	root.size = taille
+	DisplayServer.window_set_size(taille)
+	app.coach.profile.data.erase(PremiersPas.CLE)
+	app._command("new_career", {"club": 0, "mode": "world-champ", "start": "premiers-clubs"}); await wait_model()
+	await ContextualFlow.settle_club_meetings(app, self, check)
+	var proche := false
+	for tour in 40:
+		await ContextualFlow.settle_club_meetings(app, self, check)
+		var aujourdhui := str(app.model.get("meta", {}).get("calendarToday", ""))
+		if aujourdhui >= "2026-08-29": proche = true; break
+		if not await ContextualFlow.command_wait(app, self, check, "advance_until_event", {"fromDate": aujourdhui}): break
+	check(proche, "Jour de match proche atteint" + suffixe)
+	await bureau(); await settle()
+	var fenetre := Rect2(Vector2.ZERO, Vector2(root.size))
+	var guide: Control = app.root_content.find_child("GabiPremiersPasCarte", true, false)
+	var carte_match: Control = app.root_content.find_child("OfficeFixture", true, false)
+	var classement: Control = app.root_content.find_child("OfficeStandings", true, false)
+	check(guide != null and fenetre.encloses(guide.get_global_rect()), "Le guide est entier dans la fenêtre" + suffixe)
+	check(carte_match != null and guide != null and guide.get_global_rect().end.y <= carte_match.get_global_rect().position.y + 1.0, "Le guide est posé au-dessus de la carte du match" + suffixe)
+	check(classement != null and fenetre.encloses(classement.get_global_rect()), "Le Bureau tient dans la fenêtre, sans défilement" + suffixe)
+	for nom: String in ["GabiPremiersPasAction", "GabiPremiersPasMasquer"]:
+		var bouton: Control = app.root_content.find_child(nom, true, false)
+		check(bouton != null and guide != null and guide.get_global_rect().grow(.5).encloses(bouton.get_global_rect()), nom + " reste dans le guide" + suffixe)
+		check(bouton != null and bouton.get_global_rect().size.y >= 24.0 - .01, nom + " fait au moins 24 px de haut" + suffixe)
+	if carte_match != null:
+		for noeud: Node in carte_match.find_children("*", "BaseButton", true, false):
+			var commande := noeud as Control
+			if commande.is_visible_in_tree():
+				check(carte_match.get_global_rect().grow(.5).encloses(commande.get_global_rect()), "Commande « " + str(commande.name) + " » entière dans la carte du match" + suffixe)
+
+func scenario(taille: Vector2i) -> void:
+	var suffixe := " (%d×%d)" % [taille.x, taille.y]
+	root.size = taille
+	DisplayServer.window_set_size(taille)
+	if app.coach != null and app.coach.profile != null: app.coach.profile.data.erase(PremiersPas.CLE)
 	app._command("new_career", {"club": 0, "mode": "world-champ", "start": "premiers-clubs"}); await wait_model()
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	check(str(app.model.meta.get("mode")) == "world", "Carrière Monde")
@@ -55,6 +100,18 @@ func run() -> void:
 	check(carte() != null, "Carte « Premiers pas » présente au début de la carrière")
 	check(libelle().begins_with("PREMIERS PAS · 0 SUR"), "Progression à zéro au départ : " + libelle())
 	check(faits() == 0, "Aucun objectif coché avant d'agir")
+	# Mise en page à cette taille : guide et carte du match entiers dans la fenêtre, Continuer entier dans la carte, cibles de 24 px.
+	var fenetre := Rect2(Vector2.ZERO, Vector2(root.size))
+	var guide: Control = app.root_content.find_child("GabiPremiersPasCarte", true, false)
+	var carte_match: Control = app.root_content.find_child("OfficeFixture", true, false)
+	var continuer: Control = app.root_content.find_child("OfficePreparationAction", true, false)
+	var classement: Control = app.root_content.find_child("OfficeStandings", true, false)
+	check(guide != null and fenetre.encloses(guide.get_global_rect()), "Le guide est entier dans la fenêtre" + suffixe)
+	check(carte_match != null and guide != null and guide.get_global_rect().end.y <= carte_match.get_global_rect().position.y + 1.0, "Le guide est posé au-dessus de la carte du match" + suffixe)
+	check(carte_match != null and continuer != null and carte_match.get_global_rect().grow(.5).encloses(continuer.get_global_rect()), "Le bouton Continuer est entier dans la carte du match" + suffixe)
+	check(classement != null and fenetre.encloses(classement.get_global_rect()), "Le Bureau tient dans la fenêtre, sans défilement" + suffixe)
+	var cible: Control = app.root_content.find_child("GabiPremiersPasAction", true, false)
+	check(cible != null and cible.get_global_rect().size.y >= 24.0 - .01, "Le bouton du guide fait au moins 24 px de haut" + suffixe)
 	# Passer au Bureau ne coche rien ; le bouton mène au bon écran.
 	await bureau()
 	check(faits() == 0, "Rester au Bureau ne coche rien")
@@ -102,5 +159,3 @@ func run() -> void:
 	check(masquer != null, "Bouton « Masquer »")
 	if masquer != null: masquer.pressed.emit(); await settle(); await settle()
 	check(carte() == null and PremiersPas.etat(coach.profile.data).fin == "masque", "Masquée : plus de carte, état enregistré")
-	print("PREMIERS_PAS ", checks, " controles, ", failures.size(), " echec", "s" if failures.size() > 1 else "")
-	quit(1 if failures.size() > 0 else 0)

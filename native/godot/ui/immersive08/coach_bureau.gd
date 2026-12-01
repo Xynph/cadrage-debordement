@@ -199,13 +199,18 @@ func carte_premiers_pas(page: Control, rect: Rect2) -> float:
 	var libelle := "PREMIERS PAS · %d SUR %d" % [PremiersPas.faits(liste), liste.size()]
 	_ligne_carnet(carte, pad, 18.0 if rect.size.y >= 90.0 else 5.0, rect.size.x - pad * 2 - 34 - boutons_w - 16, libelle, str(objectif.titre), "check", C.MINT, "GabiPremiersPas")
 	var action: Dictionary = objectif.action
-	var bouton := D.button(carte, Rect2(rect.size.x - pad - 124 - 24 - 300, (rect.size.y - 42) / 2, 300, 42), str(objectif.libelle), func(): _suivre_premier_pas(action), false, "arrow", true, ACCENT, "GabiPremiersPasAction")
+	var bouton_h := minf(rect.size.y - 6.0, C.reach(42.0))  # cible d'au moins 24 px réels, même en petite fenêtre
+	var bouton := D.button(carte, Rect2(rect.size.x - pad - 124 - 24 - 300, (rect.size.y - bouton_h) / 2, 300, bouton_h), str(objectif.libelle), func(): _suivre_premier_pas(action), false, "arrow", true, ACCENT, "GabiPremiersPasAction")
 	bouton.tooltip_text = str(objectif.titre)
 	bouton.disabled = app.waiting or not app._live().is_empty()
-	var masquer := D.button(carte, Rect2(rect.size.x - pad - 124, (rect.size.y - 42) / 2, 124, 42), "Masquer", func():
+	var masquer := D.button(carte, Rect2(rect.size.x - pad - 124, (rect.size.y - bouton_h) / 2, 124, bouton_h), "Masquer", func():
 		PremiersPas.masquer(profile)
 		app.call_deferred("_render"), false, "", true, ACCENT, "GabiPremiersPasMasquer")
 	masquer.tooltip_text = "Ne plus afficher les premiers pas"
+	# Posés hors de l'arbre, les boutons gardent un minimum trop haut (police par défaut) qui force leur taille ;
+	# une fois dans l'arbre le minimum retombe : on repose la hauteur voulue pour qu'ils restent dans le bandeau.
+	for pose: Button in [bouton, masquer]:
+		pose.set_deferred("size", Vector2(pose.size.x, bouton_h * C.density))
 	return rect.size.y
 
 func _suivre_premier_pas(action: Dictionary) -> void:
