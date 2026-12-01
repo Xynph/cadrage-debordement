@@ -217,21 +217,24 @@ func tuiles_cliquables() -> void:
 		await settle(8)
 		break
 	# Bloc de coût : salaire et durée → offre ; masse salariale → Finances › Salaires.
+	# Un clic pendant une requête du moteur est gardé et ouvert à la réponse (navigation_controller) : sur la CI lente,
+	# il faut attendre le moteur au repos avant et après chaque clic, sinon l'ouverture différée détourne la suite.
+	await wait_engine()
 	var salaire := node("RecruitmentCostSalaryLien") as Button
 	if salaire != null:
 		salaire.pressed.emit()
-		await settle(10)
+		await wait_engine()
 		# Accord de Léo via le directeur, 30/11 : l'offre au joueur est la sous-page « Contrat avec l'agent ».
 		check(node("RecrutementSubpage_contrat_agent") != null or app.find_child("RecrutementSubpage_contrat_agent", true, false) != null, "Tuile salaire → offre au joueur (sous-page)")
 		app._navigate("Recrutement", false)
-		await settle(10)
+		await wait_engine()
 	var masse := node("RecruitmentCostPayrollLien") as Button
 	if masse != null:
 		masse.pressed.emit()
-		await settle(10)
+		await wait_engine()
 		check(app.route == "Finances" and str(app.management_ui.get("immersive08_finance_tab", "")) == "wages", "Tuile masse salariale → Finances › Salaires (%s)" % app.route)
 		app._navigate("Recrutement", false)
-		await settle(10)
+		await wait_engine()
 	check(windows().is_empty(), "Aucune fenêtre ouverte par les tuiles et pastilles")
 
 ## Clic sur le nom = fiche complète ; survol du nom ou du portrait = rien ; carte joueur seulement par le « i » (0,5 s) ;
