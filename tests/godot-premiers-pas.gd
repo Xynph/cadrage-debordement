@@ -44,8 +44,43 @@ func run() -> void:
 	# Mêmes contrôles à trois tailles (le guide doit rester posé, carte du match entière, aussi à 1280×720).
 	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(2560, 1440)]:
 		await scenario(taille)
+	# Carte du prochain match colorée (jour de match proche) : le guide et ses boutons restent entiers, comme la carte.
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await carte_coloree(taille)
 	print("PREMIERS_PAS ", checks, " controles, ", failures.size(), " echec", "s" if failures.size() > 1 else "")
 	quit(1 if failures.size() > 0 else 0)
+
+func carte_coloree(taille: Vector2i) -> void:
+	var suffixe := " (carte colorée %d×%d)" % [taille.x, taille.y]
+	root.size = taille
+	DisplayServer.window_set_size(taille)
+	app.coach.profile.data.erase(PremiersPas.CLE)
+	app._command("new_career", {"club": 0, "mode": "world-champ", "start": "premiers-clubs"}); await wait_model()
+	await ContextualFlow.settle_club_meetings(app, self, check)
+	var proche := false
+	for tour in 40:
+		await ContextualFlow.settle_club_meetings(app, self, check)
+		var aujourdhui := str(app.model.get("meta", {}).get("calendarToday", ""))
+		if aujourdhui >= "2026-08-29": proche = true; break
+		if not await ContextualFlow.command_wait(app, self, check, "advance_until_event", {"fromDate": aujourdhui}): break
+	check(proche, "Jour de match proche atteint" + suffixe)
+	await bureau(); await settle()
+	var fenetre := Rect2(Vector2.ZERO, Vector2(root.size))
+	var guide: Control = app.root_content.find_child("GabiPremiersPasCarte", true, false)
+	var carte_match: Control = app.root_content.find_child("OfficeFixture", true, false)
+	var classement: Control = app.root_content.find_child("OfficeStandings", true, false)
+	check(guide != null and fenetre.encloses(guide.get_global_rect()), "Le guide est entier dans la fenêtre" + suffixe)
+	check(carte_match != null and guide != null and guide.get_global_rect().end.y <= carte_match.get_global_rect().position.y + 1.0, "Le guide est posé au-dessus de la carte du match" + suffixe)
+	check(classement != null and fenetre.encloses(classement.get_global_rect()), "Le Bureau tient dans la fenêtre, sans défilement" + suffixe)
+	for nom: String in ["GabiPremiersPasAction", "GabiPremiersPasMasquer"]:
+		var bouton: Control = app.root_content.find_child(nom, true, false)
+		check(bouton != null and guide != null and guide.get_global_rect().grow(.5).encloses(bouton.get_global_rect()), nom + " reste dans le guide" + suffixe)
+		check(bouton != null and bouton.get_global_rect().size.y >= 24.0 - .01, nom + " fait au moins 24 px de haut" + suffixe)
+	if carte_match != null:
+		for noeud: Node in carte_match.find_children("*", "BaseButton", true, false):
+			var commande := noeud as Control
+			if commande.is_visible_in_tree():
+				check(carte_match.get_global_rect().grow(.5).encloses(commande.get_global_rect()), "Commande « " + str(commande.name) + " » entière dans la carte du match" + suffixe)
 
 func scenario(taille: Vector2i) -> void:
 	var suffixe := " (%d×%d)" % [taille.x, taille.y]

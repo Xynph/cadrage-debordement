@@ -207,6 +207,10 @@ func carte_premiers_pas(page: Control, rect: Rect2) -> float:
 		PremiersPas.masquer(profile)
 		app.call_deferred("_render"), false, "", true, ACCENT, "GabiPremiersPasMasquer")
 	masquer.tooltip_text = "Ne plus afficher les premiers pas"
+	# Posés hors de l'arbre, les boutons gardent un minimum trop haut (police par défaut) qui force leur taille ;
+	# une fois dans l'arbre le minimum retombe : on repose la hauteur voulue pour qu'ils restent dans le bandeau.
+	for pose: Button in [bouton, masquer]:
+		pose.set_deferred("size", Vector2(pose.size.x, bouton_h * C.density))
 	return rect.size.y
 
 func _suivre_premier_pas(action: Dictionary) -> void:
