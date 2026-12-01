@@ -83,6 +83,19 @@ static func ouvrir(app: Control, date: String = "", jour: bool = false) -> void:
 		state.erase("mois")
 	load("res://ui/immersive08/shell.gd").open_training(app)
 
+## Ouvre une fiche de séance du calendrier et met l’option Touche en évidence, sans décision moteur.
+static func ouvrir_atelier(app: Control, cible: Dictionary) -> void:
+	var date := str(cible.get("date", ""))
+	var id := str(cible.get("id", ""))
+	if not Agenda.valid_date(date) or id.is_empty(): return
+	if not app.management_ui.get("immersive_training") is Dictionary: app.management_ui.immersive_training = {}
+	var state: Dictionary = app.management_ui.immersive_training
+	state.erase("jour_ouvert")
+	state.seance_cible = {"date": date, "id": id}
+	state.seance_famille = "technique"
+	state.seance_touche = true
+	ouvrir(app, date)
+
 # --- Données ---------------------------------------------------------------------------------------------------------
 
 static func _donnees(page: Control) -> Dictionary:

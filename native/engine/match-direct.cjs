@@ -463,6 +463,9 @@ function project(model,niveau,lire,options={}){
  const elan=recents.length?Math.round(recents.reduce((n,l)=>n+l.x,0)/recents.length):50;
  // Tableau de bord de l'entracte : valeurs chiffrées des deux équipes (barres comparées).
  const rugby=chiffresRugby(vues,events),stats=passe?.stats||[];
+ // À la fin seulement : mêmes lancers joués dans le verdict et dans « Voir plus ».
+ const lancersJoues=live.finished&&borne>=events.length&&stats.length===2&&stats.every(s=>
+  Number.isSafeInteger(s?.lineoutThrows)&&Number.isSafeInteger(s?.lineoutsWon)&&s.lineoutThrows>=s.lineoutsWon);
  const pourcent=(a,b)=>a+b>0?[Math.round(a/(a+b)*100),100-Math.round(a/(a+b)*100)]:[50,50];
  // Possession et occupation lues dans le journal montré (faits joués, bornés) : les compteurs
  // par minute du moteur donnent 100 % / 0 % en début de match. Pas de pourcentage avant
@@ -484,7 +487,8 @@ function project(model,niveau,lire,options={}){
   compte({cle:'plaquages',label:'Plaquages réussis',valeurs:rugby.map(e=>e.plaquesStoppes)}),
   compte({cle:'plaquages_manques',label:'Plaquages manqués',valeurs:[0,1].map(s=>rugby[1-s].franchissements+rugby[1-s].essaisCourant),inverse:true}),
   compte({cle:'melees',label:'Mêlées gagnées',valeurs:[0,1].map(s=>stats[s]?.scrumsWon||0),sur:[0,1].map(s=>stats[s]?.scrums||0)}),
-  compte({cle:'touches',label:'Touches gagnées',valeurs:[0,1].map(s=>stats[s]?.lineoutsWon||0),sur:[0,1].map(s=>stats[s]?.lineouts||0)}),
+  compte({cle:'touches',label:'Touches gagnées',valeurs:[0,1].map(s=>stats[s]?.lineoutsWon||0),
+   sur:[0,1].map(s=>lancersJoues?stats[s].lineoutThrows:stats[s]?.lineouts||0),...(lancersJoues?{lancersJoues:true}:{})}),
   compte({cle:'recuperations',label:'Ballons récupérés',valeurs:rugby.map(e=>e.recuperations)}),
   compte({cle:'penalites',label:'Pénalités concédées',valeurs:[0,1].map(s=>stats[s]?.penalties||0),inverse:true}),
   compte({cle:'en_avant',label:'En-avant',valeurs:rugby.map(e=>e.enAvant),inverse:true}),
@@ -544,6 +548,9 @@ function project(model,niveau,lire,options={}){
  }
  direct.lois=loisDuDirect(lignes,events,nommer);
  direct.feuille=feuille;feuilleStats.habillerAdversaire(direct.adversaire,feuille);
+ if(lancersJoues)direct.statsRows=direct.statsRows.map(row=>row.label==='Touches conservées'?{
+  ...row,home:stats[0].lineoutsWon+' / '+stats[0].lineoutThrows,away:stats[1].lineoutsWon+' / '+stats[1].lineoutThrows
+ }:row);
  direct.statsRows=[...direct.statsRows,...feuilleStats.lignesEquipe(feuille)];
  const tf=bilan.courant;
  if(tf){
