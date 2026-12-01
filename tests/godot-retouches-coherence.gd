@@ -157,10 +157,23 @@ func gabi() -> void:
 		app.coach._semaine = Semaine.synthese(model)
 		app.coach._disposer_bureau(zone)
 		await settle(10)
-		# Depuis le 21/11, le carnet ne répète plus l'État du groupe : pas de ligne groupe ni alerte (doublons),
-		# donc jamais de « Rien d'inquiétant » à côté de la pastille d'alerte fatigue.
-		check(zone.find_child("GabiLigne_groupe", true, false) == null and zone.find_child("GabiLigne_alerte", true, false) == null, "Bureau : le carnet ne répète pas l'État du groupe (pas de ligne groupe ni alerte)")
-		check(zone.find_child("GabiLigne_match", true, false) != null, "Bureau : la phrase du match reste dans le carnet")
+		# Depuis le 21/11, le carnet ne répète plus l'État du groupe ; le 30/11/2026 (Bureau sur une page, #1425) il n'est plus au Bureau du tout :
+		# les contrôles « pas de ligne groupe ni alerte » dans un carnet sont donc périmés (ils passent d'office) et sont REMPLACÉS par des contrôles
+		# sur les vrais blocs : la carte LE GROUPE (OfficeGroup) montre l'alerte fatigue, jamais « Rien d'inquiétant » ; la carte du prochain match nomme l'adversaire.
+		# Le Bureau est reconstruit sur le modèle projeté (alerte fatigue), sinon les cartes montrent encore l'ancien modèle.
+		app._render(false)
+		await settle(20)
+		check(app.find_child("GabiCarnet", true, false) == null, "Bureau : plus de carnet « Ta semaine » (retiré du Bureau)")
+		var groupe_bloc := app.find_child("OfficeGroup", true, false)
+		check(groupe_bloc != null, "Bureau : la carte LE GROUPE est affichée")
+		if groupe_bloc != null:
+			var texte_groupe := texts(groupe_bloc)
+			check(texte_groupe.contains("3 fatigués") and not texte_groupe.contains("Rien d'inquiétant"), "Bureau : LE GROUPE montre l'alerte des 3 titulaires fatigués, jamais « Rien d'inquiétant » : " + texte_groupe)
+		var adversaire_nom := str(Semaine._adversaire(model, fixture))
+		check(not adversaire_nom.is_empty(), "Bureau : la prochaine rencontre a un adversaire nommé")
+		var carte_match := app.find_child("OfficeFixture", true, false)
+		check(carte_match != null and texts(carte_match).to_upper().contains(adversaire_nom.to_upper()), "Bureau : la carte du prochain match nomme l'adversaire (%s)" % adversaire_nom)
+		check((app.coach._semaine.get("lignes", []) as Array).any(func(l: Dictionary) -> bool: return str(l.get("cle", "")) == "match" and not str(l.get("texte", "")).is_empty()), "Bureau : la synthèse de la semaine garde la phrase du match")
 		await capture("gabi-bureau")
 	app.model = reel
 	groupe = {}

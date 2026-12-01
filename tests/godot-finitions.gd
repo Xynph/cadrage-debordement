@@ -243,8 +243,9 @@ func fatigue() -> void:
 	while racine != null and not (racine is Panel or racine is PanelContainer): racine = racine.get_parent()
 	var carte := texts(racine) if racine != null else texts(app)
 	check(not carte.contains("Aucune alerte physique"), "Carte du groupe : pas d'« Aucune alerte physique » (%d sous 70 %%)" % nombre)
-	# Pastille « ⚠ N < 70 % » depuis le lot « phrases à retirer » du 21/11/2026 (plus de phrase « N titulaires… »).
-	check(carte.contains("%d < 70 %%" % nombre), "Carte du groupe : pastille « %d < 70 %% » : %s" % [nombre, carte.replace("\n", " | ")])
+	# Pastille « N fatigué(s) < 70 % » (Bureau sur une page du 30/11/2026 : le mot « fatigués » nomme la pastille ; plus de phrase « N titulaires… »).
+	var pastille := "%d fatigué%s < 70 %%" % [nombre, "s" if nombre > 1 else ""]
+	check(carte.contains(pastille), "Carte du groupe : pastille « %s » : %s" % [pastille, carte.replace("\n", " | ")])
 	await capture("bureau-etat-groupe")
 	# Sans alerte du moteur : l'ancien message revient seulement quand rien n'est à signaler.
 	var sans: Dictionary = app.model.duplicate(true)
