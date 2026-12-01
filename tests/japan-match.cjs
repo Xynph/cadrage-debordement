@@ -119,6 +119,22 @@ test('SRP : essai de pénalité au Super Point, 7 points, match terminé, résul
     assert.throws(()=>h.run(`{const r=result();${mutation};CDWorldValidation.result(r,fixture)}`),/preuve|score|actions|marque/i,mutation);
 });
 
+// Même défaut au point en or de la League One (relevé le 01/12) : un essai de pénalité décisif (7 points, `penalty:true`
+// dans la preuve) est valide ; toute autre forme de 7 points, ou la preuve sans les compteurs, reste refusée.
+test('League One : essai de pénalité au point en or, 7 points, match terminé, résultat valide', () => {
+  const h=setup();
+  h.run("end(40);end(80);validate();l.minute=82;accorderEssaiPenalite(l,1,null);validate();verifyResult()");
+  assert.equal(h.run('l.finished'),true);
+  assert.equal(h.run('l.score.join()'),'0,7');
+  assert.equal(h.run('l.japanExtra.firstScore.penalty'),true);
+  assert.equal(h.run('l.decision.method'),'golden-score');
+  for (const mutation of [
+    'delete r.japanExtra.firstScore.penalty', 'r.score[1]=5', 'r.stats[1].conversions=0', 'r.stats[1].conversionAttempts=0',
+    'r.stats[0].conversions=1;r.stats[0].conversionAttempts=1', 'r.stats[1].conversions=2;r.stats[1].conversionAttempts=2', 'r.tries[1]=2',
+    'r.japanExtra.firstScore.penalty=false', 'r.japanExtra.firstScore.kind="goal"'])
+    assert.throws(()=>h.run(`{const r=result();${mutation};CDWorldValidation.result(r,fixture)}`),/première marque|preuve|score|actions|marque|compteurs/i,mutation);
+});
+
 test('SRP : prolongation propre à la compétition, sans état japonais', () => {
   const h=setup({phase:'league',competition:'srp'});
   h.run("end(40);end(80);l.minute=81;scoreTry(l,0,'open');validate();verifyResult()");

@@ -132,7 +132,7 @@ module.exports = function japanMatchFactory(rules) {
       const event=l.events.at(-1);
       check(!p.firstScore && (event?.type==='try'||event?.type==='goal') && event.min===l.minute && event.scene?.team===side,
         'première marque sans action causale.');
-      p.firstScore={kind:event.type,side,minute:l.minute};
+      p.firstScore={kind:event.type,side,minute:l.minute,...(event.type==='try' && event.scene?.loi==='essai-penalite'?{penalty:true}:{})};
       endFlowPeriod(l);
       return true;
     };
@@ -161,17 +161,20 @@ module.exports = function japanMatchFactory(rules) {
     // Une marque peut tomber dès la minute du coup d'envoi : la fin coïncide alors avec le début.
     if (finished) check(p.end===minute && (mark!==null ? p.end>=p.start : p.end>=p.limit),'durée effective de prolongation invalide.');
     else check(p.end===null && mark===null,'prolongation close avant la fin.');
-    if (mark!==null) check(keys(mark,['kind','side','minute']) && (mark.kind==='try'||mark.kind==='goal')
-      && integer(mark.side,0,1) && mark.minute===p.end,'première marque incohérente.');
-    sportValid(now,mark?.kind==='try'?mark.side:null);
-    const before=p.regulation;
+    // Essai de pénalité (loi 8) décisif : `penalty:true` ; 7 points dont 2 sans tir comptés comme une transformation (dist/restarts.js).
+    if (mark!==null) check((keys(mark,['kind','side','minute']) || keys(mark,['kind','side','minute','penalty']) && mark.penalty===true && mark.kind==='try')
+      && (mark.kind==='try'||mark.kind==='goal') && integer(mark.side,0,1) && mark.minute===p.end,'première marque incohérente.');
+    const before=p.regulation,trySide=mark?.kind==='try'?mark.side:null,penalty=mark?.penalty===true;
+    sportValid(now,penalty?null:trySide);
     check(sportKeys.every(k=>now[k].every((n,i)=>n>=before[k][i])),'compteurs sportifs rétroactifs.');
     if (!mark) check(equal(now.score,before.score),'score modifié sans première marque.');
     else {
       const side=mark.side,other=1-side,isTry=mark.kind==='try';
-      check(now.score[side]===before.score[side]+(isTry?5:3) && now.score[other]===before.score[other]
-        && now.tries[side]===before.tries[side]+(isTry?1:0) && now.goals[side]===before.goals[side]+(isTry?0:1)
-        && equal(now.conversions,before.conversions) && equal(now.conversionAttempts,before.conversionAttempts),
+      const kicks=penalty
+        ? now.conversions.every((n,i)=>n===before.conversions[i]+(i===side?1:0)) && now.conversionAttempts.every((n,i)=>n===before.conversionAttempts[i]+(i===side?1:0))
+        : equal(now.conversions,before.conversions) && equal(now.conversionAttempts,before.conversionAttempts);
+      check(now.score[side]===before.score[side]+(penalty?7:isTry?5:3) && now.score[other]===before.score[other]
+        && now.tries[side]===before.tries[side]+(isTry?1:0) && now.goals[side]===before.goals[side]+(isTry?0:1) && kicks,
       'première marque incompatible avec le score et les actions.');
     }
   }
