@@ -18,6 +18,7 @@ const Charte = preload("res://ui/charte.gd")
 const Familiarite = preload("res://ui/familiarite_poste.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Etat = preload("res://ui/management_state.gd")
 
 ## Postes du XV regroupés (paires : 2 titulaires) : nom, sigle, numéros, place sur le terrain (colonne 0-1, rangée 0-3).
 const POSTES := [
@@ -188,6 +189,17 @@ static func titulaires_multiples(liste_ordres: Array) -> Dictionary:
 static func profondeur(o: Dictionary) -> int:
 	return o.liste.filter(func(x: Dictionary): return int(x.niveau) >= Familiarite.CONFIRME).size()
 
+## Le seuil est celui des postes courts du Planificateur. Les absences connues concernent le présent.
+static func _besoin_recrutement(o: Dictionary, decalage: int, saison: int) -> Dictionary:
+	var besoin := {"saison": saison, "decalage": decalage, "couverture": profondeur(o), "cible": int(o.titulaires) * 2}
+	if decalage == 0:
+		var absents := 0
+		for item: Dictionary in o.liste:
+			if int(item.niveau) < Familiarite.CONFIRME: continue
+			if not Etat.indisponibilite(item.e.p).is_empty(): absents += 1
+		besoin.absents = absents
+	return besoin
+
 static func couleur_profondeur(n: int, titulaires: int) -> Color:
 	if n < titulaires: return R.ROUGE
 	if n == titulaires: return R.ORANGE
@@ -231,7 +243,7 @@ static func construire(page: Control, app: Control, y: float, bas: float) -> voi
 			break
 	var choisi := clampi(int(state.get(CLE_POSTE, defaut)), 0, POSTES.size() - 1)
 	_terrain(page, app, liste_ordres, doubles, choisi, decalage, Rect2(zone.position, Vector2(LARGEUR_TERRAIN, zone.size.y)))
-	_liste_poste(page, app, liste_ordres[choisi], doubles, choisi, decalage, Rect2(zone.position.x + LARGEUR_TERRAIN + 20, zone.position.y, zone.size.x - LARGEUR_TERRAIN - 20, zone.size.y))
+	_liste_poste(page, app, liste_ordres[choisi], doubles, choisi, decalage, int(proj.saison), Rect2(zone.position.x + LARGEUR_TERRAIN + 20, zone.position.y, zone.size.x - LARGEUR_TERRAIN - 20, zone.size.y))
 
 ## Un clic applique tout de suite (règle de Léo du 23/11 : jamais de bouton Valider).
 static func _changer(app: Control, cle: String, valeur: int) -> void:
@@ -464,7 +476,7 @@ const COLONNES := [
 	{"t": "STATUT", "x": 840.0, "w": 210.0},
 ]
 
-static func _liste_poste(page: Control, app: Control, o: Dictionary, doubles: Dictionary, i: int, decalage: int, zone: Rect2) -> void:
+static func _liste_poste(page: Control, app: Control, o: Dictionary, doubles: Dictionary, i: int, decalage: int, saison: int, zone: Rect2) -> void:
 	var panneau := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	panneau.name = "PlanListe"
 	var nom := str(POSTES[i].nom).to_upper()
@@ -480,7 +492,10 @@ static func _liste_poste(page: Control, app: Control, o: Dictionary, doubles: Di
 	chiffre.tooltip_text = "Naturels et Confirmés · %d" % prof
 	chiffre.mouse_filter = Control.MOUSE_FILTER_PASS
 	var bouton_recherche := R.pastille(panneau, zone.size.x - 28 - R.largeur("Recruter", 19) - 60, 50, "Recruter", R.BLEU, "search", "PlanRecruter", 19)
-	R.cliquable(bouton_recherche, func(): app._navigate("Recrutement"), "PlanRecruterOuvrir", "Recrutement · " + str(POSTES[i].nom))
+	R.cliquable(bouton_recherche, func():
+		# La recherche s'appuie déjà sur les postes du Planificateur : chargement sans préchargement circulaire.
+		load("res://ui/immersive08/recherche_ciblee.gd").demander_plan(app, i, _besoin_recrutement(o, decalage, saison)),
+		"PlanRecruterOuvrir", "Recrutement · " + str(POSTES[i].nom))
 	var y := 84.0
 	var entete := D.rect(panneau, Rect2(16, y, zone.size.x - 32, 40), Charte.BANDEAU_ENTETE, Charte.RAYON_PETIT)
 	for col: Dictionary in COLONNES:
