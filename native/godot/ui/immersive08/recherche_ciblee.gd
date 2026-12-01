@@ -21,6 +21,7 @@ const Visuel = preload("res://ui/immersive08/centre_visuel.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 
 const NOM := "RechercheCibleeFenetre"
+const CLE_PLAN := "recherche_ciblee_plan"
 ## Seuils de note au poste et de potentiel en lettres (indices de Notation.LETTRES ; -1 = tous) : D, C, B, A, S.
 const SEUILS := [-1, 4, 7, 10, 13, 16]
 const AGES := [[18, 40, "Tous"], [18, 23, "18-23"], [21, 26, "21-26"], [24, 29, "24-29"], [27, 33, "27-33"]]
@@ -29,10 +30,14 @@ const LIGNES := 13
 ## Priorité : [id, mot, couleur, icône].
 const PRIORITES := [["prioritaire", "Prioritaire", Charte.PERTE, "warning"], ["standard", "Standard", Charte.MORAL, "search"], ["continue", "Continue", Charte.REPOS, "renew"]]
 
-static func _etat(app: Control) -> Dictionary:
+static func _etat_standard(app: Control) -> Dictionary:
 	if not app.management_ui.get("recherche_ciblee") is Dictionary:
 		app.management_ui.recherche_ciblee = {"poste": -1, "role": "", "note_l": 4, "pot_l": -1, "age": 0, "indemnite": 2, "priorite": "standard", "recruteurs": []}
 	return app.management_ui.recherche_ciblee
+
+static func _etat(app: Control) -> Dictionary:
+	if app.management_ui.get(CLE_PLAN) is Dictionary: return app.management_ui[CLE_PLAN]
+	return _etat_standard(app)
 
 static func _donnees(app: Control) -> Dictionary:
 	var d: Variant = app.model.get("clubLife", {}).get("rechercheCiblee")
@@ -40,7 +45,8 @@ static func _donnees(app: Control) -> Dictionary:
 
 ## Ouvre la recherche sur `page` (toile du Recrutement), poste pré-choisi d'après un besoin (« Pilier », « Centre »…).
 static func ouvrir(app: Control, page: Control, besoin: String = "") -> void:
-	var e := _etat(app)
+	app.management_ui.erase(CLE_PLAN)
+	var e := _etat_standard(app)
 	if not besoin.is_empty():
 		for i in Plan.POSTES.size():
 			if besoin.to_lower().begins_with(str(Plan.POSTES[i].nom).to_lower().substr(0, 5)): e.poste = i
@@ -50,16 +56,29 @@ static func ouvrir(app: Control, page: Control, besoin: String = "") -> void:
 ## Ouvre la recherche depuis un autre écran (relève, résumé du marché) : l'état « ouverte » est posé, puis le Recrutement se
 ## reconstruit (page éventuelle fermée) et `rouvrir` dessine la fenêtre. Remplace l'ancienne page « Besoins, missions et rapports ».
 static func demander(app: Control, besoin: String = "") -> void:
-	var e := _etat(app)
+	app.management_ui.erase(CLE_PLAN)
+	var e := _etat_standard(app)
 	if not besoin.is_empty():
 		for i in Plan.POSTES.size():
 			if besoin.to_lower().begins_with(str(Plan.POSTES[i].nom).to_lower().substr(0, 5)): e.poste = i
 	e.ouverte = true
 	load("res://ui/immersive08/recruitment_pages.gd").fermer(app)
 
+## Entrée du Planificateur : indice exact de Plan.POSTES, même pour les deux piliers.
+static func demander_plan(app: Control, poste: int, besoin: Dictionary) -> void:
+	var standard := _etat_standard(app)
+	standard.ouverte = false
+	var e := standard.duplicate(true)
+	e.poste = poste
+	e.role = ""
+	e.besoin = besoin.merged({"poste": Plan.POSTES[poste].nom})
+	e.ouverte = true
+	app.management_ui[CLE_PLAN] = e
+	load("res://ui/immersive08/recruitment_pages.gd").fermer(app)
+
 ## Écran du Recrutement reconstruit (réponse du moteur, retour depuis une fiche) : la recherche restée ouverte revient.
 static func rouvrir(app: Control, page: Control) -> void:
-	var e: Variant = app.management_ui.get("recherche_ciblee")
+	var e: Variant = app.management_ui.get(CLE_PLAN, app.management_ui.get("recherche_ciblee"))
 	if e is Dictionary and bool(e.get("ouverte", false)): _rendre(app, page)
 
 ## Zone cliquable (pixels) portée à 24 px affichés au moins sous la densité 0,75 (C.reach), autour de son centre.
@@ -215,12 +234,33 @@ static func lancer(app: Control, e: Dictionary) -> bool:
 
 static func _rendre(app: Control, page: Control) -> void:
 	var e := _etat(app)
-	var fond := Fenetre.ouvrir(page, NOM, "RECHERCHE CIBLÉE", "search", 2120, 1110, func(): e.ouverte = false)
+	var fond := Fenetre.ouvrir(page, NOM, "RECHERCHE CIBLÉE", "search", 2120, 1110, func():
+		e.ouverte = false
+		app.management_ui.erase(CLE_PLAN))
+	if e.has("besoin"): _besoin(fond, e.besoin)
 	_terrain(app, page, fond, Rect2(30, 92, 560, 760), e)
 	_roles(app, page, fond, e)
 	_criteres(app, page, fond)
 	_liste(app, fond, e)
 	_pied(app, page, fond, e)
+
+## Le besoin décrit le poste provenant du Planificateur, même si le manager affine ensuite ses critères.
+static func _besoin(fond: Control, besoin: Dictionary) -> void:
+	var couverture := int(besoin.couverture)
+	var cible := int(besoin.cible)
+	var futur := int(besoin.decalage) > 0
+	var x := 620.0
+	x += Pieces.pastille(fond, x, 26, "%s · %s" % [str(besoin.poste), G.season_label(int(besoin.saison))],
+		"calendar", "RechercheBesoinSaison") + 12.0
+	var libelle := "Couverture projetée" if futur else "Couverture de l’effectif"
+	x += Pieces.pastille(fond, x, 26, "%s %d/%d" % [libelle, couverture, cible],
+		"people", "RechercheBesoinCouverture", "Joueurs naturels ou confirmés · objectif : titulaire et doublure",
+		Charte.INTENSIF if couverture < cible else Charte.IVOIRE_2) + 12.0
+	var absents := int(besoin.get("absents", 0))
+	if absents > 0:
+		var texte := "1 indisponible" if absents == 1 else "%d indisponibles" % absents
+		Pieces.pastille(fond, x, 26, texte, "warning", "RechercheBesoinAbsents",
+			"Absences connues aujourd’hui · blessure, suspension ou sélection", Charte.PERTE)
 
 ## Terrain des 11 postes (paires regroupées) : carte cliquable = poste choisi ; note du meilleur de chez nous.
 static func _terrain(app: Control, page: Control, fond: Control, zone: Rect2, e: Dictionary) -> void:
