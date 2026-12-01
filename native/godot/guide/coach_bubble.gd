@@ -24,9 +24,10 @@ func get_tail_points() -> PackedVector2Array:
 	if is_instance_valid(speaker):
 		mouth_y = speaker.get_global_rect().position.y + speaker.size.y * 0.42 - global_position.y
 	var y := clampf(mouth_y, 25.0, maxf(25.0, size.y - 25.0))
-	return PackedVector2Array([Vector2(size.x - 20, y - 9), Vector2(size.x - 1, y + 6), Vector2(size.x - 20, y + 9)])
+	return PackedVector2Array([Vector2(size.x - 22, y - 11), Vector2(size.x + 0, y + 6), Vector2(size.x - 22, y + 13)])
 
-## Charte : un panneau arrondi, sans bordure ni pointe en angle ; `get_tail_points` ne sert qu'à situer la bouche du portrait.
+## Vraie bulle de BD (décision de Léo, 01/12) : panneau arrondi de la charte (sans bordure) et une seule pointe vers Gabi.
 func _draw() -> void:
 	if size.x <= 20 or size.y <= 0: return
 	_paper.draw(get_canvas_item(), Rect2(Vector2.ZERO, Vector2(size.x - 20, size.y)))
+	draw_colored_polygon(get_tail_points(), PAPER)

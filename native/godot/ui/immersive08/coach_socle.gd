@@ -486,10 +486,21 @@ class Sol extends Control:
 			draw_circle(Vector2.ZERO, size.x * 0.5 * k, Color(0, 0, 0, 0.09))
 		draw_set_transform(Vector2.ZERO)
 
-## Bulle du bandeau : panneau de la charte, sans cerclage ni pointe en angle (elle se pose sous le visage de Gabi) ;
-## `pointe_x` et `pointe_y` ne servent plus qu'à situer son attache.
+## Bulle du bandeau : panneau de la charte (sans cerclage) et une seule pointe vers le visage de Gabi (en haut).
 class Bulle extends PanelContainer:
 	var pointe_x := 40.0
-	## Au Bureau (visage du bandeau masqué), la bulle sort à gauche de Gabi en pied.
+	## Au Bureau (visage du bandeau masqué), la bulle sort à gauche de Gabi en pied : pointe vers la droite.
 	var vers_droite := false
 	var pointe_y := 40.0
+	func _draw() -> void:
+		var style := get_theme_stylebox("panel") as StyleBoxFlat
+		if style == null: return
+		var w := 16.0
+		# La base de la pointe reste sur le côté droit, hors de l'arrondi (rayon 18) : bulle et pointe ne font qu'une forme.
+		var marge := float(style.corner_radius_top_left) + w
+		if vers_droite:
+			var y := clampf(pointe_y, marge, maxf(marge, size.y - marge))
+			draw_colored_polygon(PackedVector2Array([Vector2(size.x - 2, y - w), Vector2(size.x + 20, y), Vector2(size.x - 2, y + w)]), style.bg_color)
+			return
+		var x := clampf(pointe_x, marge, maxf(marge, size.x - marge))
+		draw_colored_polygon(PackedVector2Array([Vector2(x - w, 2), Vector2(x, -20), Vector2(x + w, 2)]), style.bg_color)
