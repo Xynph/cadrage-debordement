@@ -182,9 +182,13 @@ func observer_premiers_pas(route: String, model: Dictionary, command: String, re
 ## « Premiers pas » : une carte à part sous la frise du Bureau (jamais dans la colonne de Gabi, dont elle
 ## réduirait la figure). Un objectif à la fois, avec son bouton d'action ; se coche sur l'événement réel
 ## (gabi_premiers_pas.gd). Masquable ; disparaît une fois fini ou à la 1re journée. Renvoie la hauteur prise (0 : rien).
+func premiers_pas_visibles() -> bool:
+	if not PremiersPas.visible(app.model, profile.data): return false
+	if bool(Accueil.etat(profile.data).get("connu", false)) and str(Accueil.etat(profile.data).get("club", "")) == str(app.model.get("club", {}).get("id", "")): return false
+	return not PremiersPas.courant(PremiersPas.objectifs(app.model, profile.data)).is_empty()
+
 func carte_premiers_pas(page: Control, rect: Rect2) -> float:
-	if not PremiersPas.visible(app.model, profile.data): return 0.0
-	if bool(Accueil.etat(profile.data).get("connu", false)) and str(Accueil.etat(profile.data).get("club", "")) == str(app.model.get("club", {}).get("id", "")): return 0.0
+	if not premiers_pas_visibles(): return 0.0
 	var liste := PremiersPas.objectifs(app.model, profile.data)
 	var objectif := PremiersPas.courant(liste)
 	if objectif.is_empty(): return 0.0
@@ -193,7 +197,7 @@ func carte_premiers_pas(page: Control, rect: Rect2) -> float:
 	var pad := 22.0
 	var boutons_w := 300.0 + 78.0 + 24.0
 	var libelle := "PREMIERS PAS · %d SUR %d" % [PremiersPas.faits(liste), liste.size()]
-	_ligne_carnet(carte, pad, 18.0, rect.size.x - pad * 2 - 34 - boutons_w - 16, libelle, str(objectif.texte), "check", C.MINT, "GabiPremiersPas")
+	_ligne_carnet(carte, pad, 18.0 if rect.size.y >= 90.0 else 5.0, rect.size.x - pad * 2 - 34 - boutons_w - 16, libelle, str(objectif.texte), "check", C.MINT, "GabiPremiersPas")
 	var action: Dictionary = objectif.action
 	var bouton := D.button(carte, Rect2(rect.size.x - pad - 78 - 24 - 300, (rect.size.y - 42) / 2, 300, 42), str(objectif.libelle), func(): _suivre_premier_pas(action), false, "arrow", true, ACCENT, "GabiPremiersPasAction")
 	bouton.tooltip_text = str(objectif.titre)

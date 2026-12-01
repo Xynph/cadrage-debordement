@@ -304,6 +304,8 @@ static func apercu(app: Control, international: Dictionary, names: Dictionary, _
 	corps.add_child(liste)
 	return page
 
+const MARGE_OMBRE := 8
+
 ## Colonne de gauche à hauteur imposée : on masque, du moins important au plus important, les éléments marqués
 ## `opt` (priorité haute = masqué d'abord) jusqu'à ce que tout tienne ; rien n'est jamais coupé à mi-ligne.
 static func _optionnel(noeud: Control, priorite: float) -> Control:
@@ -317,6 +319,11 @@ static func _colonne_ajustee(colonne: VBoxContainer) -> Control:
 	C.fill(cadre, true, 1.0)
 	cadre.add_child(colonne)
 	colonne.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	# Le cadre rogne ce qui dépasse : la colonne est en retrait de la taille de l'ombre des panneaux (jamais d'ombre rognée).
+	var marge := float(MARGE_OMBRE)
+	colonne.offset_left = marge
+	colonne.offset_right = -marge
+	colonne.offset_top = marge
 	var ajuster := func():
 		if not is_instance_valid(colonne) or cadre.size.y <= 0 or not cadre.is_inside_tree(): return
 		# Les hauteurs minimales des conteneurs imbriqués ne sont à jour qu'à l'image suivante : on masque un
@@ -332,12 +339,12 @@ static func _colonne_ajustee(colonne: VBoxContainer) -> Control:
 		await cadre.get_tree().process_frame
 		for n: Control in optionnels:
 			if not is_instance_valid(cadre) or int(cadre.get_meta("essai", 0)) != essai or not cadre.is_inside_tree(): return
-			colonne.size = Vector2(cadre.size.x, 0)
-			if colonne.get_combined_minimum_size().y <= cadre.size.y: break
+			colonne.size = Vector2(cadre.size.x - marge * 2.0, 0)
+			if colonne.get_combined_minimum_size().y <= cadre.size.y - marge * 2.0: break
 			n.visible = false
 			await cadre.get_tree().process_frame
 		if is_instance_valid(colonne):
-			colonne.size = Vector2(cadre.size.x, 0)
+			colonne.size = Vector2(cadre.size.x - marge * 2.0, 0)
 			_maj_plus_frise(colonne)
 	cadre.resized.connect(ajuster)
 	ajuster.call_deferred()

@@ -160,7 +160,10 @@ func gabi() -> void:
 		# Depuis le 21/11, le carnet ne répète plus l'État du groupe : pas de ligne groupe ni alerte (doublons),
 		# donc jamais de « Rien d'inquiétant » à côté de la pastille d'alerte fatigue.
 		check(zone.find_child("GabiLigne_groupe", true, false) == null and zone.find_child("GabiLigne_alerte", true, false) == null, "Bureau : le carnet ne répète pas l'État du groupe (pas de ligne groupe ni alerte)")
-		check(zone.find_child("GabiLigne_match", true, false) != null, "Bureau : la phrase du match reste dans le carnet")
+		# Bureau sur une page (30/11/2026) : le carnet de Gabi n'est plus au Bureau, la phrase du match est portée par la carte du prochain match ;
+		# la synthèse de la semaine garde toujours sa ligne « match ».
+		check(zone.find_child("GabiCarnet", true, false) == null and app.find_child("OfficeFixture", true, false) != null, "Bureau : la phrase du match est dans la carte du prochain match, plus dans un carnet")
+		check((app.coach._semaine.get("lignes", []) as Array).any(func(l: Dictionary) -> bool: return str(l.get("cle", "")) == "match" and not str(l.get("texte", "")).is_empty()), "Bureau : la synthèse de la semaine garde la phrase du match")
 		await capture("gabi-bureau")
 	app.model = reel
 	groupe = {}

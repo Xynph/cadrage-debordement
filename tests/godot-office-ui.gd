@@ -131,6 +131,8 @@ func projections() -> void:
 	projected.calendarMail=[]
 	if projected.get("clubLife") is Dictionary:
 		projected.clubLife.clubMail={"mails":[]};projected.clubLife.sceneInvitations={"invitations":[]}
+		# La conférence arrive par son courrier (21 PR du 30/11) : l'invitation de presse en est une source de plus à vider.
+		if projected.clubLife.get("press") is Dictionary: projected.clubLife.press.invitations=[]
 	if projected.get("international") is Dictionary: projected.international.mail=[]
 	app.model=projected;await render()
 	check(texts(named("OfficeFixture")).contains("La saison se termine"),"Intersaison sans rencontre inventée")
