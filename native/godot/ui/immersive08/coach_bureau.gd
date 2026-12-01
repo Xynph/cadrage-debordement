@@ -174,6 +174,8 @@ func _plat(couleur: Color, rayon: int = 16) -> StyleBoxFlat:
 ## Appelé par main.gd après chaque rendu : coche les objectifs des premiers pas sur l'événement réel.
 func observer_premiers_pas(route: String, model: Dictionary, command: String, response_ok: bool) -> void:
 	PremiersPas.observer(profile, route, model, command, response_ok)
+	# Guidage des premiers pas (option 2 choisie par Léo le 01/12) : Gabi montre le pas MAINTENANT, spot léger.
+	load("res://ui/immersive08/gabi_guidage.gd").maj(self)
 
 ## « Premiers pas » : une carte à part sous la frise du Bureau (jamais dans la colonne de Gabi, dont elle
 ## réduirait la figure). Un objectif à la fois, avec son bouton d'action ; se coche sur l'événement réel
@@ -185,6 +187,7 @@ func premiers_pas_visibles() -> bool:
 
 func carte_premiers_pas(page: Control, rect: Rect2) -> float:
 	if not premiers_pas_visibles(): return 0.0
+	if OS.get_environment("CD_OPTION_GABI") == "B": return _carte_premiers_pas_liste(page, rect)
 	var liste := PremiersPas.objectifs(app.model, profile.data)
 	var objectif := PremiersPas.courant(liste)
 	if objectif.is_empty(): return 0.0
@@ -289,3 +292,146 @@ func _conseil_changements(parent: Control, pad: float, y: float, text_w: float, 
 	if restants > 0:
 		R.pastille(parent, pad + ligne.size.x / C.density + 12, y + 50, "+%d" % restants, Charte.IVOIRE_2, "", "GabiLigne_conseil_plus").tooltip_text = zone.tooltip_text
 	return y + 66 + 8
+
+## OPTION B (variante de capture, derrière CD_OPTION_GABI=B ; temporaire) : les cinq premiers pas en liste à lignes
+## riches dans une petite fenêtre anthracite satiné ouverte depuis « Gabi ». Données de gabi_premiers_pas.gd seulement.
+const MenuJoueurB = preload("res://ui/contextual/match_menu_joueur.gd")
+const PetiteFenetreB = preload("res://ui/petite_fenetre.gd")
+
+## Bandeau du Bureau : « PREMIERS PAS », cinq pastilles d'état (couleur franche), bouton « Gabi » qui ouvre la fenêtre.
+func _carte_premiers_pas_liste(page: Control, rect: Rect2) -> float:
+	var liste := PremiersPas.objectifs(app.model, profile.data)
+	if PremiersPas.courant(liste).is_empty(): return 0.0
+	var carte := D.panel(page, rect, "", "", "", "GabiPremiersPasCarte")
+	carte.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU, 24))
+	var pad := 22.0
+	var milieu := rect.size.y / 2.0
+	var titre := D.text(carte, pad, milieu + 9.0, "PREMIERS PAS", 26, Charte.IVOIRE, 800, 240)
+	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
+	titre.name = "GabiPremiersPas_libelle"
+	titre.text = "PREMIERS PAS · %d SUR %d" % [PremiersPas.faits(liste), liste.size()]
+	titre.size.x = C.px(420.0)
+	var x := pad + 440.0
+	var courant := PremiersPas.courant(liste)
+	for objectif: Dictionary in liste:
+		var etat := _etat_premier_pas(objectif, courant)
+		var d := 20.0
+		var point := D.rect(carte, Rect2(x, milieu - d / 2.0, d, d), etat.couleur, 999)
+		x += d + 12.0
+	var bouton_h := minf(rect.size.y - 6.0, C.reach(42.0))
+	var ouvrir := D.button(carte, Rect2(rect.size.x - pad - 220, (rect.size.y - bouton_h) / 2, 220, bouton_h), "Gabi", ouvrir_fenetre_premiers_pas, false, "arrow", true, ACCENT, "GabiPremiersPasOuvrir")
+	ouvrir.set_deferred("size", Vector2(ouvrir.size.x, bouton_h * C.density))
+	return rect.size.y
+
+## État d'un premier pas : mot + couleur franche (la couleur n'est jamais seule).
+func _etat_premier_pas(objectif: Dictionary, courant: Dictionary) -> Dictionary:
+	if objectif.fait: return {"mot": "FAIT", "couleur": Charte.CONDITION}
+	if str(objectif.cle) == str(courant.get("cle", "")): return {"mot": "MAINTENANT", "couleur": Charte.MORAL}
+	return {"mot": "ENSUITE", "couleur": Charte.GRIS_VERT}
+
+func fermer_fenetre_premiers_pas() -> void:
+	var ancienne := app.find_child("GabiPremiersPasFenetre", true, false)
+	if ancienne != null:
+		ancienne.get_parent().remove_child(ancienne)
+		ancienne.queue_free()
+
+func ouvrir_fenetre_premiers_pas() -> void:
+	fermer_fenetre_premiers_pas()
+	var liste := PremiersPas.objectifs(app.model, profile.data)
+	if liste.is_empty(): return
+	var courant := PremiersPas.courant(liste)
+	var calque := Control.new()
+	calque.name = "GabiPremiersPasFenetre"
+	calque.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	calque.mouse_filter = Control.MOUSE_FILTER_STOP
+	calque.z_index = 40
+	app.add_child(calque)
+	var voile := Button.new()
+	voile.flat = true
+	voile.focus_mode = Control.FOCUS_NONE
+	var fond_voile := StyleBoxFlat.new()
+	fond_voile.bg_color = Color(0, 0, 0, .5)
+	for etat in ["normal", "hover", "pressed", "focus"]: voile.add_theme_stylebox_override(etat, fond_voile)
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	voile.pressed.connect(fermer_fenetre_premiers_pas)
+	calque.add_child(voile)
+	var panneau := PanelContainer.new()
+	panneau.add_theme_stylebox_override("panel", MenuJoueurB.style_satin(true))
+	panneau.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panneau.custom_minimum_size = Vector2(maxf(C.px(1000.0), 560.0), 0)
+	panneau.mouse_filter = Control.MOUSE_FILTER_STOP
+	calque.add_child(panneau)
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", maxi(8, C.px(16.0)))
+	panneau.add_child(colonne)
+	var haut := HBoxContainer.new()
+	colonne.add_child(haut)
+	var titre := Label.new()
+	titre.text = "PREMIERS PAS · %d SUR %d" % [PremiersPas.faits(liste), liste.size()]
+	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
+	titre.add_theme_font_size_override("font_size", maxi(18, C.px(40.0)))
+	titre.add_theme_color_override("font_color", MenuJoueurB.PAL.encre)
+	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	haut.add_child(titre)
+	var fermer := _button(haut, "×", "GabiPremiersPasFermer", fermer_fenetre_premiers_pas)
+	fermer.custom_minimum_size = Vector2(maxf(32.0, C.px(52.0)), maxf(32.0, C.px(52.0)))
+	_habiller(fermer, false, MenuJoueurB.PAL.case)
+	for objectif: Dictionary in liste:
+		var etat := _etat_premier_pas(objectif, courant)
+		var ligne := PanelContainer.new()
+		ligne.name = "GabiPremiersPasLigne_" + str(objectif.cle)
+		var fond := Charte.style_pilule(MenuJoueurB.PAL.case, Color.TRANSPARENT, 14, 8)
+		fond.set_corner_radius_all(Charte.RAYON_CARTE)
+		ligne.add_theme_stylebox_override("panel", fond)
+		colonne.add_child(ligne)
+		var rangee := HBoxContainer.new()
+		rangee.add_theme_constant_override("separation", maxi(8, C.px(18.0)))
+		ligne.add_child(rangee)
+		var pastille := PanelContainer.new()
+		pastille.custom_minimum_size.x = maxf(110.0, C.px(190.0))
+		var fond_p := Charte.style_pilule(Color(etat.couleur, .2), Color.TRANSPARENT, 10, 3)
+		fond_p.set_corner_radius_all(Charte.RAYON_PETIT)
+		pastille.add_theme_stylebox_override("panel", fond_p)
+		var mot := Label.new()
+		mot.text = ("✓ " if objectif.fait else "") + str(etat.mot)
+		mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mot.add_theme_font_override("font", C.BOLD)
+		mot.add_theme_font_size_override("font_size", maxi(13, C.px(22.0)))
+		mot.add_theme_color_override("font_color", etat.couleur)
+		pastille.add_child(mot)
+		pastille.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rangee.add_child(pastille)
+		var libelle := Label.new()
+		libelle.text = str(objectif.titre)
+		libelle.add_theme_font_override("font", C.BOLD)
+		libelle.add_theme_font_size_override("font_size", maxi(14, C.px(30.0)))
+		libelle.add_theme_color_override("font_color", MenuJoueurB.PAL.encre if not objectif.fait else MenuJoueurB.PAL.encre2)
+		libelle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		libelle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		libelle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		rangee.add_child(libelle)
+		if not objectif.fait:
+			var action: Dictionary = objectif.action
+			var bouton := _button(rangee, str(objectif.libelle), "GabiPremiersPasAction_" + str(objectif.cle), func():
+				fermer_fenetre_premiers_pas()
+				_suivre_premier_pas(action))
+			bouton.custom_minimum_size = Vector2(maxf(150.0, C.px(300.0)), maxf(32.0, C.px(52.0)))
+			bouton.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			bouton.disabled = app.waiting or not app._live().is_empty()
+			_habiller(bouton, str(objectif.cle) == str(courant.get("cle", "")), Color("2c3236"))
+	var pied := HBoxContainer.new()
+	pied.alignment = BoxContainer.ALIGNMENT_END
+	colonne.add_child(pied)
+	var masquer := _button(pied, "Masquer", "GabiPremiersPasMasquer", func():
+		PremiersPas.masquer(profile)
+		fermer_fenetre_premiers_pas()
+		app.call_deferred("_render"))
+	masquer.custom_minimum_size.y = maxf(32.0, C.px(52.0))
+	_habiller(masquer, false, MenuJoueurB.PAL.case)
+	PetiteFenetreB.enregistrer(calque, fermer_fenetre_premiers_pas)
+	panneau.reset_size()
+	var taille := panneau.get_combined_minimum_size()
+	panneau.offset_left = -taille.x / 2.0
+	panneau.offset_right = taille.x / 2.0
+	panneau.offset_top = -taille.y / 2.0
+	panneau.offset_bottom = taille.y / 2.0

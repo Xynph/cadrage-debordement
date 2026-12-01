@@ -1,0 +1,278 @@
+extends Control
+## Premiers pas : Gabi montre le pas MAINTENANT (choix de Léo du 01/12, option 2). Gabi vit dans le creux du rail
+## (il suit le joueur d'un écran à l'autre), parle dans une bulle de BD à UNE seule queue tournée vers lui (numéro du
+## pas + un mot), et une flèche séparée part de sa bulle vers la cible ; le reste de l'écran est légèrement assombri
+## (spot). Quand le pas est fait, il réagit (geste d'approbation existant, pastille FAIT) puis montre le pas suivant.
+## Jamais bloquant : le calque laisse passer tous les clics (la cible reste cliquable à travers le spot) ; un clic
+## ailleurs ou Échap lève le spot pour ce pas. Absent pendant une scène obligatoire, le direct, la visite de Gabi ;
+## masqué avec les premiers pas (« Masquer ») ou quand Gabi est désactivé (Réglages).
+## Données : guide/gabi_premiers_pas.gd seulement (objectifs, courant, faits).
+
+const C = preload("res://ui/immersive08/components.gd")
+const Charte = preload("res://ui/charte.gd")
+const PremiersPas = preload("res://guide/gabi_premiers_pas.gd")
+const GabiPortrait = preload("res://guide/coach_portrait_3d.gd")
+
+const MOTS := {"conseil": "Conseil", "amicaux": "Amicaux", "stage": "Stage", "composition": "XV", "recrutement": "Recrues"}
+## Durée de la réaction « FAIT » avant de montrer le pas suivant (secondes).
+const REACTION := 3.0
+const NOM := "GabiGuidage"
+
+var coach: Control
+var liste: Array = []
+var courant: Dictionary = {}
+var index := -1
+## Nom du contrôle montré (vide : rien à montrer sur cet écran) et son cadre à l'écran.
+var nom_cible := ""
+var cible := Rect2()
+var cible_rail := false
+## Spot levé par un clic ailleurs ou Échap, jusqu'au pas suivant.
+var spot_leve := false
+var reaction := 0.0
+var zone := Rect2()
+var disque := Rect2()
+var bulle := Rect2()
+var _cle_spot := ""
+var _faits := -1
+var _relayout := 0.0
+var _cadre: Panel
+var _portrait: TextureRect
+
+## Appelé après chaque rendu (coach_bureau.observer_premiers_pas) : crée le calque au besoin puis le met à jour.
+static func maj(coach_: Control) -> void:
+	var app: Control = coach_.app
+	if not is_instance_valid(app): return
+	var calque: Control = app.get_node_or_null(NOM)
+	if calque == null:
+		calque = load("res://ui/immersive08/gabi_guidage.gd").new()
+		calque.name = NOM
+		calque.coach = coach_
+		app.add_child(calque)
+	calque.call_deferred("actualiser")
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	z_index = 30
+	_cadre = Panel.new()
+	_cadre.name = "GabiGuidagePortrait"
+	_cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cadre.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var rond := StyleBoxFlat.new()
+	rond.bg_color = Charte.VERT_FRANC
+	rond.set_corner_radius_all(999)
+	rond.anti_aliasing = true
+	_cadre.add_theme_stylebox_override("panel", rond)
+	add_child(_cadre)
+	if coach.portrait is GabiPortrait:
+		var vivant := GabiPortrait.new()
+		vivant.model = coach.portrait.model
+		vivant.framing = "medaillon"
+		_portrait = vivant
+	else:
+		_portrait = TextureRect.new()
+		_portrait.texture = coach.portrait.texture if coach.portrait != null else null
+	_portrait.name = "GabiGuidageVisage"
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cadre.add_child(_portrait)
+	get_viewport().size_changed.connect(actualiser)
+
+## Le guide se montre : premiers pas en cours, Gabi activé, pas de direct, de scène obligatoire ni de visite.
+func actif() -> bool:
+	var app: Control = coach.app
+	if not is_instance_valid(app) or coach.profile == null or not bool(coach.profile.data.get("enabled", true)): return false
+	if not coach.premiers_pas_visibles(): return false
+	if not app._live().is_empty() or coach.expanded: return false
+	if "contextual_director" in app and is_instance_valid(app.contextual_director) and app.contextual_director.active(): return false
+	return true
+
+func actualiser() -> void:
+	if not is_instance_valid(coach): return
+	_relayout = 0.0
+	visible = actif()
+	if not visible: return
+	liste = PremiersPas.objectifs(coach.app.model, coach.profile.data)
+	courant = PremiersPas.courant(liste)
+	index = -1
+	for i in liste.size():
+		if str(liste[i].cle) == str(courant.get("cle", "")): index = i
+	var faits := PremiersPas.faits(liste)
+	if _faits >= 0 and faits > _faits:
+		reaction = REACTION
+		if _portrait is GabiPortrait: (_portrait as GabiPortrait).set_moment({"id": "premiers_pas:%d" % faits, "categorie": "approbation", "ton": "positif"})
+	_faits = faits
+	if str(courant.get("cle", "")) != _cle_spot:
+		_cle_spot = str(courant.get("cle", ""))
+		spot_leve = false
+	_disposer()
+
+func _rect(noeud: Control) -> Rect2:
+	var t := noeud.get_global_transform_with_canvas()
+	return Rect2(t * Vector2.ZERO, t.basis_xform(noeud.size))
+
+func _trouver(nom: String) -> Control:
+	if nom.is_empty(): return null
+	var noeud := coach.app.find_child(nom, true, false) as Control
+	return noeud if noeud != null and noeud.is_visible_in_tree() else null
+
+## Cible du pas sur l'écran ouvert : le bouton qui fait le pas, sinon l'entrée du rail qui y mène ; vide sur l'écran
+## d'arrivée d'un pas qui se coche à l'ouverture (Club, Recrutement).
+static func nom_de_cible(cle: String, route: String) -> String:
+	match cle:
+		"conseil": return "" if route == "Club" else "Nav_Club"
+		"amicaux", "stage": return "GabiPremiersPasAction" if route == "Bureau" else "Nav_Bureau"
+		"composition": return "LineupAutomatic" if route == "Composition" else "Nav_Tactique"
+		"recrutement": return "" if route == "Recrutement" else "Nav_Recrutement"
+	return ""
+
+func _disposer() -> void:
+	var k := C.density
+	nom_cible = "" if reaction > 0.0 else nom_de_cible(str(courant.get("cle", "")), str(coach.app.route))
+	var noeud := _trouver(nom_cible)
+	cible = _rect(noeud) if noeud != null else Rect2()
+	cible_rail = noeud != null and str(noeud.name).begins_with("Nav_")
+	# Zone de Gabi : le creux du rail entre les entrées et le pied (Carrière, Réglages, Sauvegarder).
+	var sections := _trouver("ImmersiveSidebarSections")
+	var dock := _trouver("ImmersiveSidebarDock")
+	zone = Rect2()
+	if sections != null and dock != null:
+		var s := _rect(sections)
+		var d := _rect(dock)
+		zone = Rect2(s.position.x, s.end.y + 10.0 * k, s.size.x, d.position.y - s.end.y - 20.0 * k)
+	disque = Rect2()
+	bulle = Rect2()
+	if zone.size.y >= 90.0 * k and zone.size.x >= 60.0:
+		var diametre := clampf(minf(zone.size.x * .52, zone.size.y * .5), 48.0, 150.0 * k + 30.0)
+		disque = Rect2(zone.position.x + 22.0 * k, zone.end.y - diametre, diametre, diametre)
+		var h := maxf(40.0, 76.0 * k)
+		bulle = Rect2(zone.position.x + 16.0 * k, disque.position.y - h - maxf(16.0, 30.0 * k), minf(_largeur_bulle(k, h), zone.size.x - 24.0 * k), h)
+	_cadre.visible = disque.size.x > 8.0
+	_cadre.position = disque.position
+	_cadre.size = disque.size
+	_portrait.position = Vector2.ZERO
+	_portrait.size = disque.size
+	if _portrait is GabiPortrait and disque.size.x > 8.0: (_portrait as GabiPortrait).set_render_size(Vector2i(roundi(disque.size.x * 1.5), roundi(disque.size.y * 1.5)))
+	queue_redraw()
+
+func spot_visible() -> bool:
+	return visible and not spot_leve and cible.size.x > 0.0
+
+## Un clic hors de la cible ou Échap lève le spot (le clic passe quand même) ; Échap est retenu seulement s'il a
+## servi à lever le spot (comme une petite fenêtre, avant le menu).
+func _input(event: InputEvent) -> void:
+	if not spot_visible(): return
+	if event is InputEventMouseButton and event.pressed and not cible.grow(12.0).has_point(event.position):
+		spot_leve = true; queue_redraw()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		spot_leve = true; queue_redraw()
+		get_viewport().set_input_as_handled()
+
+func _largeur_bulle(k: float, h: float) -> float:
+	var police := maxi(C.plancher + 2, C.px(30))
+	var mot := "FAIT" if reaction > 0.0 else str(MOTS.get(courant.get("cle", ""), ""))
+	return h * .7 + 12.0 * k + C.BOLD.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, police).x + 26.0 * k + h * .4
+
+func _process(delta: float) -> void:
+	if reaction > 0.0:
+		reaction -= delta
+		if reaction <= 0.0: reaction = 0.0; actualiser(); return
+	_relayout -= delta
+	if _relayout <= 0.0:
+		_relayout = .3
+		if visible != actif(): actualiser()
+		elif visible: _disposer()
+
+func _draw() -> void:
+	if liste.is_empty(): return
+	var k := C.density
+	if spot_visible(): _dessiner_spot(k)
+	if disque.size.x > 0.0: draw_circle(disque.get_center(), disque.size.x / 2.0 + maxf(2.0, 4.0 * k), Charte.MORAL if reaction <= 0.0 else Charte.CONDITION, true, -1.0, true)
+	if bulle.size.x > 0.0: _dessiner_bulle(k)
+	if cible.size.x > 0.0 and bulle.size.x > 0.0: _dessiner_fleche(k)
+
+func _contour(r: Rect2, rayon: float, couleur: Color, epaisseur: float) -> void:
+	var style := StyleBoxFlat.new()
+	style.draw_center = false
+	style.set_border_width_all(roundi(epaisseur))
+	style.border_color = couleur
+	style.set_corner_radius_all(roundi(rayon))
+	style.anti_aliasing = true
+	draw_style_box(style, r)
+
+## Voile léger partout sauf autour de la cible (le calque ignore la souris : rien n'est bloqué).
+func _dessiner_spot(k: float) -> void:
+	var trou := cible.grow(maxf(6.0, 12.0 * k))
+	var voile := Color(0, 0, 0, .42)
+	var s := size
+	draw_rect(Rect2(0, 0, s.x, trou.position.y), voile)
+	draw_rect(Rect2(0, trou.end.y, s.x, s.y - trou.end.y), voile)
+	draw_rect(Rect2(0, trou.position.y, trou.position.x, trou.size.y), voile)
+	draw_rect(Rect2(trou.end.x, trou.position.y, s.x - trou.end.x, trou.size.y), voile)
+	_contour(trou, trou.size.y / 2.0 if cible_rail else maxf(8.0, 14.0 * k), Color(Charte.CREME, .85), maxf(2.0, 3.0 * k))
+
+## Flèche courbe de la bulle vers la cible, séparée de la queue de la bulle (tournée vers Gabi).
+func _dessiner_fleche(k: float) -> void:
+	var trou := cible.grow(maxf(6.0, 12.0 * k) + maxf(4.0, 8.0 * k))
+	var depart := Vector2(bulle.end.x - bulle.size.y * .3, bulle.position.y) if trou.get_center().y < bulle.position.y else Vector2(bulle.end.x, bulle.get_center().y)
+	var arrivee := Vector2(trou.position.x, trou.get_center().y)
+	var controle := (depart + arrivee) / 2.0 + (arrivee - depart).orthogonal().normalized() * depart.distance_to(arrivee) * .22
+	if cible_rail:
+		arrivee = Vector2(trou.end.x - trou.size.y * .5, trou.end.y)
+		controle = Vector2(maxf(depart.x, arrivee.x) + 60.0 * k, (depart.y + arrivee.y) / 2.0)
+	var points := PackedVector2Array()
+	for i in 25:
+		var t := i / 24.0
+		points.append(depart.lerp(controle, t).lerp(controle.lerp(arrivee, t), t))
+	var epaisseur := maxf(3.0, 6.0 * k)
+	draw_polyline(points, Color(0, 0, 0, .5), epaisseur + 3.0, true)
+	draw_polyline(points, Charte.CREME, epaisseur, true)
+	var dir := (arrivee - points[21]).normalized()
+	var pointe := maxf(12.0, 24.0 * k)
+	draw_colored_polygon(PackedVector2Array([arrivee, arrivee - dir * pointe + dir.orthogonal() * pointe * .6, arrivee - dir * pointe - dir.orthogonal() * pointe * .6]), Charte.CREME)
+
+## Bulle de BD : coins ronds, une seule queue (vers Gabi, en dessous), ombre de la charte ; numéro du pas + un mot,
+## ou ✓ FAIT pendant la réaction.
+func _dessiner_bulle(k: float) -> void:
+	var r := bulle
+	var rayon := r.size.y * .42
+	var base_l := .36 * r.size.y
+	var centre_gabi := disque.get_center()
+	var x := clampf(centre_gabi.x, r.position.x + rayon + base_l / 2.0, r.end.x - rayon - base_l / 2.0)
+	var pointe := Vector2(lerpf(x, centre_gabi.x, .5), minf(r.end.y + .62 * r.size.y, disque.position.y - 3.0))
+	var queue := PackedVector2Array([Vector2(x - base_l / 2.0, r.end.y - 4.0), pointe, Vector2(x + base_l / 2.0, r.end.y - 4.0)])
+	var forme: PackedVector2Array = Geometry2D.merge_polygons(_rectangle_rond(r, rayon), queue)[0]
+	for i in 3:
+		var ombre := Geometry2D.offset_polygon(forme, 1.5 + i * 1.5 * maxf(k, .6))
+		if not ombre.is_empty(): draw_colored_polygon(ombre[0], Color(0, 0, 0, .16))
+	draw_colored_polygon(forme, Charte.CREME)
+	var fait := reaction > 0.0
+	var police := maxi(C.plancher + 2, C.px(30))
+	var d := r.size.y * .62
+	var c := Vector2(r.position.x + r.size.y * .2 + d / 2.0, r.get_center().y)
+	draw_circle(c, d / 2.0, Charte.CONDITION if fait else Charte.MORAL, true, -1.0, true)
+	if fait: _coche(c, d * .5, Charte.PANNEAU, maxf(2.0, 5.0 * k))
+	else: _texte_centre(c, str(index + 1), police, Charte.CREME)
+	var mot := "FAIT" if fait else str(MOTS.get(courant.get("cle", ""), ""))
+	draw_string(C.BOLD, Vector2(c.x + d / 2.0 + 12.0 * k, _ligne_de_base(c.y, police)), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, police, Color("2f7a3a") if fait else Charte.ENCRE)
+
+## Coche dessinée (pas de glyphe : la police de titres n'en a pas).
+func _coche(c: Vector2, l: float, couleur: Color, epaisseur: float) -> void:
+	draw_polyline(PackedVector2Array([c + Vector2(-l * .5, 0), c + Vector2(-l * .12, l * .38), c + Vector2(l * .55, -l * .4)]), couleur, epaisseur, true)
+
+func _rectangle_rond(r: Rect2, rayon: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var coins := [[r.position + Vector2(rayon, rayon), PI], [Vector2(r.end.x - rayon, r.position.y + rayon), PI * 1.5], [r.end - Vector2(rayon, rayon), 0.0], [Vector2(r.position.x + rayon, r.end.y - rayon), PI * .5]]
+	for coin: Array in coins:
+		for i in 9:
+			var a: float = coin[1] + PI * .5 * i / 8.0
+			points.append(coin[0] + Vector2(cos(a), sin(a)) * rayon)
+	return points
+
+func _ligne_de_base(y: float, police: int) -> float:
+	return y + C.BOLD.get_ascent(police) / 2.0 - C.BOLD.get_descent(police) / 2.0
+
+func _texte_centre(c: Vector2, texte: String, police: int, couleur: Color) -> void:
+	var w := C.BOLD.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, police).x
+	draw_string(C.BOLD, Vector2(c.x - w / 2.0, _ligne_de_base(c.y, police)), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, police, couleur)
