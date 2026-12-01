@@ -1,0 +1,33 @@
+# Garde Godot : suites Godot (SDK) lancées sur les fusions de main et dans le mode rapide des PR.
+# Accord de Léo via le directeur, 01/12/2026 (renverse la décision « jamais à chaque fusion »).
+# Conception chiffrée : poids runner = ci/suite-weights.json (section godot).
+#
+# Format : un chemin de suite par ligne (tests/godot-<nom>.cjs), « # » ouvre un commentaire.
+# Deux sections : [minimale] puis [elargie] ; l'élargie s'AJOUTE à la minimale (18 suites au total).
+#   - push de main : minimale + élargie, trois jobs « Godot i/3 » (node ci/shard-tests.cjs <i> godot-garde 3) ;
+#   - PR prête touchant Godot : la minimale s'ajoute au mode rapide, sur les jobs Godot existants.
+# Chaque suite doit exister, piloter le SDK (process.env.CD_GODOT_EXE) et ne pas porter CD_MODES_HERITES :
+# sinon ci/shard-tests.cjs échoue (jamais une liste vide ni tronquée qui passerait au vert).
+# Aucune suite n'est à retirer pour « faire passer » : corriger la suite ou la liste dans la même PR.
+
+[minimale]
+tests/godot-bureau-da.cjs                  # Bureau (DA, cliquables, charte)
+tests/godot-premiers-pas.cjs               # guide Premiers pas (carte du Bureau)
+tests/godot-gabi-bandeau.cjs               # Gabi bandeau + Bureau
+tests/godot-match-direct-da.cjs            # match en direct (écran, bandeau, journal, menu)
+tests/godot-match-entracte-da.cjs          # entracte du match
+tests/godot-match-bandeau-compact.cjs      # bandeau du score, PAUSE / REPRENDRE
+tests/godot-recrutement-da.cjs             # Recrutement
+tests/godot-coque-commune.cjs              # rail + barre haute, ombres Sélections, trois tailles
+tests/godot-international-availability.cjs # Sélections (routes réelles)
+tests/godot-courrier-club.cjs              # courrier du club / Réception, arrêts de Continuer
+tests/godot-reception-da.cjs               # Réception (liste et lettre)
+
+[elargie]
+tests/godot-retouches-coherence.cjs        # Bureau (ligne groupe de Gabi), fiche club, calendrier
+tests/godot-finitions.cjs                  # finitions critiques (pastilles du Bureau)
+tests/godot-transferts-ecrans.cjs          # écrans de transfert (un écran par offre)
+tests/godot-reception-tout-lu.cjs          # Réception « Tout marquer comme lu »
+tests/godot-apres-match-jeu.cjs            # après-match dans le jeu
+tests/godot-accueil-da.cjs                 # accueil
+tests/godot-match-arrets-ecran.cjs         # arrêts de jeu dans le vrai écran du match

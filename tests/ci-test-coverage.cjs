@@ -147,7 +147,7 @@ test('les fichiers Godot rendent les jobs Godot obligatoires, les autres non', (
   for (const file of [
     'native/godot/main.gd', 'native/godot/ui/immersive08/coach_canvas.gd', 'native/godot/art/immersive08/stadium.png',
     'tests/godot-immersive08.gd', 'tests/godot-guide.cjs', 'tests/helpers/contextual_flow.gd', 'tests/helpers/godot-import-log.cjs',
-    'ci/run-godot-suites.sh', 'ci/godot-env.cjs', 'ci/shard-tests.cjs', 'ci/suite-weights.json', 'ci/legacy-modes.cjs',
+    'ci/run-godot-suites.sh', 'ci/godot-garde.txt', 'ci/godot-env.cjs', 'ci/shard-tests.cjs', 'ci/suite-weights.json', 'ci/legacy-modes.cjs',
     'scripts/build-godot-prototype.py', '.github/workflows/tests.yml'
   ]) assert.equal(touchesGodot(file), true, file);
   for (const file of [
