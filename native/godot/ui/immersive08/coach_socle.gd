@@ -394,7 +394,7 @@ func _layout_bulle() -> void:
 	x = libre.x; y = libre.y
 	# Quelle que soit la place libre trouvée, la bulle reste entière dans l'application.
 	x = clampf(x, 8.0, maxf(8.0, app.size.x - width - 8.0))
-	y = clampf(y, 0.0, maxf(0.0, app.size.y - height - 8.0))
+	y = clampf(y, topbar.end.y + 12.0, maxf(topbar.end.y + 12.0, app.size.y - height - 8.0))
 	if en_colonne: _bulle.pointe_y = clampf(tete_y - y, 24.0, height - 24.0)
 	# Le bouton a bougé ou changé de taille pendant la descente : la bulle se replace tout de suite, sans finir l'animation vers l'ancienne place.
 	if continuer_change and _bulle_tween != null and _bulle_tween.is_running():

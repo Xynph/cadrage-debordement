@@ -91,6 +91,15 @@ func run() -> void:
 				await settle(40)
 				mesure("%d %s (manuelle)" % [taille.x, route])
 				app.coach.fermer_bulle()
+				# Bulle haute (texte long, détail déplié) : même sur petite fenêtre, jamais sous le plancher de la barre du haut, donc jamais sur le bouton.
+				var long_texte := "Coach, plusieurs dossiers se cumulent cette semaine : des contrats arrivent à échéance, la liste du match doit partir aujourd'hui, un titulaire est fatigué et la jauge de forme du groupe baisse. Regardons tout cela ensemble avant d'avancer, dossier par dossier, pour ne rien laisser au hasard."
+				app.coach._montrer({"genre": "contexte", "titre": "GABI · CONTRATS", "texte": (long_texte + " ").repeat(7), "categorie": "mise_en_garde", "action": {"libelle": "Ouvrir l'effectif", "route": "Effectif"}})
+				await settle(40)
+				mesure("%d %s (bulle haute)" % [taille.x, route])
+				var haute: Variant = app.coach.get("_bulle")
+				var rc := bouton().get_global_rect()
+				if haute != null and is_instance_valid(haute) and haute.is_visible_in_tree(): check((haute as Control).get_global_rect().position.y >= rc.end.y - 0.5 or not (haute as Control).get_global_rect().intersects(rc), "%d %s (bulle haute) : la bulle reste sous le bouton ou à côté" % [taille.x, route])
+				app.coach.fermer_bulle()
 	await attente(0)
 	if failures.is_empty(): print("Bulle et bouton rouge Godot · %d contrôles réussis" % checks)
 	else: printerr("Bulle et bouton rouge Godot · %d échec(s) sur %d" % [failures.size(), checks])
