@@ -73,3 +73,21 @@ function annee(seed, rang) {
 for (const [seed, rang] of [[4242, 0], [77, 1], [901, 2]]) {
   test('sélectionneur seul : une année complète sans blocage (graine ' + seed + ', poste libre n° ' + (rang + 1) + ')', () => annee(seed, rang));
 }
+
+test('club et sélection (mandat double) : le club garde ses décisions de reprise', () => {
+  const jeu = M.ouvrir({ seed: 4242 });
+  try {
+    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' }));
+    const nation = model.international.jobs.find(j => j.status !== 'en_place').nation;
+    model = jeu.call('national_take_job', { role: 'dual', nation, confirmed: true });
+    assert.equal(model.international.role, 'dual');
+    for (let n = 0; n < 20 && model.meta.calendarToday < '2026-07-20'; n++) {
+      const r = jeu.brut('advance_until_event', { fromDate: model.meta.calendarToday });
+      assert.equal(r.ok, true, r.error);
+      model = r.model;
+    }
+    assert.equal(model.meta.calendarToday, '2026-07-20');
+    assert.deepEqual(model.meta.decisionsDue, ['amicaux'], 'le programme des amicaux est attendu au 20/07');
+    assert.ok(model.clubLife.reprise.due.includes('amicaux'));
+  } finally { jeu.fermer(); }
+});
