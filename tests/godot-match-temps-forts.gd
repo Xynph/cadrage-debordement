@@ -1687,8 +1687,8 @@ func terrain2d(view: Control) -> void:
 		echap.keycode = KEY_ESCAPE
 		echap.pressed = true
 		view._input(echap)
-		await settle(4)
-		check(not view.fenetre_ouverte() and between.is_visible_in_tree() and surface() == view, "Échap referme la fenêtre et revient à l'entracte, le match continue d'exister")
+		# Synchronisé sur l'état, pas sur un nombre d'images : à faible cadence le match reprend légitimement avant le contrôle.
+		check(await until(func(): return not view.fenetre_ouverte() and between.is_visible_in_tree() and surface() == view, 10000), "Échap referme la fenêtre et revient à l'entracte, le match continue d'exister")
 		# Fermer la petite fenêtre relance le match : l'entracte reprendrait son compte à rebours pendant les mises en page qui suivent.
 		# Le test remet le match en pause, comme le fait le joueur avec la commande du jeu.
 		await until(func(): return not app.waiting, 30000)
