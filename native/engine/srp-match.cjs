@@ -187,11 +187,23 @@ module.exports = function srpMatchFactory(rules) {
     }
     check(keys(score,['kind','side','minute']) && ['try','goal'].includes(score.kind)
       && integer(score.side,0,1) && score.minute === after.minute, 'première marque invalide.');
-    const side = score.side, other = 1-side, isTry = score.kind === 'try';
-    check(after.score[side] === before.score[side] + (isTry ? 5 : 3) && after.score[other] === before.score[other]
-      && after.tries[side] === before.tries[side]+(isTry ? 1 : 0) && after.goals[side] === before.goals[side]+(isTry ? 0 : 1)
-      && equal(after.conversions,before.conversions) && equal(after.conversionAttempts,before.conversionAttempts),
+    const side = score.side, other = 1-side, isTry = score.kind === 'try', penalty = isTry && penaltyTry(before,after,side);
+    // Essai de pénalité : 7 points, dont 2 sans tir comptés comme une transformation (dist/restarts.js) ; essai normal : 5 points
+    // et le match s'arrête avant la transformation.
+    const kicks = penalty
+      ? after.conversions.every((n,i) => n === before.conversions[i]+(i === side ? 1 : 0))
+        && after.conversionAttempts.every((n,i) => n === before.conversionAttempts[i]+(i === side ? 1 : 0))
+      : equal(after.conversions,before.conversions) && equal(after.conversionAttempts,before.conversionAttempts);
+    check(after.score[side] === before.score[side] + (penalty ? 7 : isTry ? 5 : 3) && after.score[other] === before.score[other]
+      && after.tries[side] === before.tries[side]+(isTry ? 1 : 0) && after.goals[side] === before.goals[side]+(isTry ? 0 : 1) && kicks,
     'la première marque doit arrêter le match sans action supplémentaire.');
+  }
+
+  // Essai de pénalité (loi 8) accordé en Super Point ou en mort subite : essai + « transformation » sans tir, 7 points en tout.
+  function penaltyTry(before, after, side) {
+    return after.score[side] === before.score[side]+7 && after.tries[side] === before.tries[side]+1
+      && after.conversions[side] === before.conversions[side]+1 && after.conversionAttempts[side] === before.conversionAttempts[side]+1
+      && after.goals[side] === before.goals[side];
   }
 
   function validateExtra(proof, phase, current, finished) {
@@ -217,7 +229,8 @@ module.exports = function srpMatchFactory(rules) {
         if (golden(p.kind)) goldenProof(previous,current,null);
       } else {
         check(!isLast || finished, 'une période close doit déclencher la suivante ou finir le match.');
-        witnessValid(p.end,p.firstScore?.kind === 'try' ? p.firstScore.side : null);
+        const trySide = p.firstScore?.kind === 'try' ? p.firstScore.side : null;
+        witnessValid(p.end,trySide !== null && penaltyTry(previous,p.end,trySide) ? null : trySide);
         // Moteur à la minute : une première marque peut tomber dans la minute même du coup d'envoi de la période.
         check(p.firstScore !== null ? p.end.minute >= p.start : p.end.minute > p.start && p.end.minute >= p.limit, 'durée effective de prolongation invalide.');
         cumulative(previous,p.end);
