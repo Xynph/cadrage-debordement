@@ -118,6 +118,9 @@ static func _projected_reading(app: Control, content: Control, target: Dictionar
 	return link
 
 static func _nation_details(app: Control, team: Dictionary) -> Control:
+	# TEMPORAIRE (captures des trois options de la fiche nationale) : CD_OPTION_NATION=A|B|C ; sans variable, page d'origine.
+	var option := OS.get_environment("CD_OPTION_NATION")
+	if option in ["A", "B", "C"]: return load("res://ui/selections_nation.gd").page(app, team, option)
 	var page := G.v(8)
 	page.name = "InternationalNationDetails"
 	G.fill(page, true)
