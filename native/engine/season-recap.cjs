@@ -17,7 +17,8 @@ module.exports=function nativeSeasonRecapFactory(){
  // Choix déterministe d'une variante (même saison, même club → même phrase).
  const pick=(list,key)=>{let h=2166136261;for(const ch of key){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return list[(h>>>0)%list.length];};
  const lastName=name=>String(name||'').trim().split(/\s+/).pop()||'';
- let cacheKey=null,cacheText=null,cacheState=null;
+ // Identité de S par WeakMap (pas WeakRef : une WeakRef garde S en vie jusqu'à la fin du tour de boucle, soit toute une partie jouée en synchrone, et les sauvegardes rouvertes s'empilaient en mémoire).
+ let cacheKey=null,cacheText=null,cacheState=new WeakMap();
 
  // Barème (contrat, choix du chef de chantier) : indices 0 (A+) → 9 (D).
  function gradeResults(f){
@@ -270,7 +271,7 @@ module.exports=function nativeSeasonRecapFactory(){
   // Tests : citations à partir de faits et de notes donnés.
   quotes,bestRun,
   // Tests : oublie la mémoire (calcul refait au prochain appel).
-  reset(){cacheKey=cacheText=cacheState=null;},
+  reset(){cacheKey=cacheText=null;cacheState=new WeakMap();},
   // Récap à l'arrêt de fin de saison, null ailleurs. `club(id)` : résumé de club du model ({id,name,abbr,color,presentation}).
   project(m,club){
    if(!S||S.phase!=='ended'||S.live)return null;
@@ -278,7 +279,7 @@ module.exports=function nativeSeasonRecapFactory(){
    // Mémoire : même carrière (objet S), même saison, semaine et historique ; plus les rares données qui bougent encore à
    // l'arrêt (trésorerie, effectif, confiance, blessures).
    const key=[S.season,S.worldMode?.week,S.history.length,S.club,own?.cash,own?.players?.length,S.trust,S.blessuresSaison?.nombre,S.blessuresSaison?.semaines].join(':');
-   if(key!==cacheKey||cacheState?.deref()!==S){cacheText=JSON.stringify(compute(m,club));cacheKey=key;cacheState=new WeakRef(S);}
+   if(key!==cacheKey||!cacheState.has(S)){cacheText=JSON.stringify(compute(m,club));cacheKey=key;cacheState=new WeakMap([[S,true]]);}
    return JSON.parse(cacheText);
   }
  };
