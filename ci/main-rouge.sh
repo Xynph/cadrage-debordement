@@ -1,12 +1,38 @@
 #!/usr/bin/env bash
 # Batterie horaire rouge sur main (voir .github/workflows/main-rouge.yml).
-# Variables : GH_TOKEN, GITHUB_REPOSITORY, RUN_ID, ATTEMPT, SHA, ESSAI (true = rien n'est écrit).
+# Variables : GH_TOKEN, GITHUB_REPOSITORY, RUN_ID, ATTEMPT, SHA, EVENT (schedule par défaut, ou push), ESSAI (true = rien n'est écrit).
 set -uo pipefail
 REPO="${GITHUB_REPOSITORY:?}"
 ESSAI="${ESSAI:-false}"
 TABLEAU=591
 RUN_URL="https://github.com/$REPO/actions/runs/$RUN_ID"
 log() { echo "[main-rouge] $*"; }
+
+# Run « push » de main (garde Godot, accord de Léo via le directeur, 01/12/2026) : seul un échec des seuls jobs
+# « Godot i/3 » (et de « Validation CI », qui en dépend) est traité ; un échec JS sur push reste hors de ce script.
+# Première tentative : relance UNE fois les jobs en échec ; encore rouge : « GODOT ROUGE » sur #591. Jamais de retour arrière.
+if [[ "${EVENT:-schedule}" == "push" ]]; then
+  mapfile -t echecs < <(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=50" --jq '.jobs[] | select(.conclusion=="failure") | .name')
+  godot=()
+  for nom in "${echecs[@]}"; do
+    if [[ "$nom" =~ ^Godot\ [1-9][0-9]*/[1-9][0-9]*$ ]]; then godot+=("$nom")
+    elif [[ "$nom" != "Validation CI" ]]; then log "échec hors garde Godot ($nom) : rien à faire ici ($RUN_URL)"; exit 0
+    fi
+  done
+  (( ${#godot[@]} > 0 )) || { log "aucun job Godot en échec : rien à faire ($RUN_URL)"; exit 0; }
+  if (( ATTEMPT < 2 )); then
+    log "garde Godot rouge : relance unique des jobs en échec (${godot[*]}) ($RUN_URL)"
+    [[ "$ESSAI" == "true" ]] || gh run rerun "$RUN_ID" --repo "$REPO" --failed || log "relance impossible"
+    exit 0
+  fi
+  liste=$(printf '%s, ' "${godot[@]}"); liste="${liste%, }"
+  sujet=$(gh api "repos/$REPO/commits/$SHA" --jq '.commit.message | split("\n")[0]' 2>/dev/null || echo "?")
+  texte="GODOT ROUGE : $liste, run $RUN_URL
+Commit \`${SHA:0:8}\` : $sujet. Garde Godot après relance (informative, essai de deux semaines) : pas de retour arrière automatique."
+  log "$texte"
+  [[ "$ESSAI" == "true" ]] || gh api "repos/$REPO/issues/$TABLEAU/comments" -f body="$texte" >/dev/null
+  exit 0
+fi
 
 if (( ATTEMPT < 2 )); then
   log "première tentative rouge : relance des seuls jobs en échec ($RUN_URL)"
