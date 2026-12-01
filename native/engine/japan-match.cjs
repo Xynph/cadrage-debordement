@@ -163,21 +163,15 @@ module.exports = function japanMatchFactory(rules) {
     else check(p.end===null && mark===null,'prolongation close avant la fin.');
     if (mark!==null) check(keys(mark,['kind','side','minute']) && (mark.kind==='try'||mark.kind==='goal')
       && integer(mark.side,0,1) && mark.minute===p.end,'première marque incohérente.');
-    const before=p.regulation,trySide=mark?.kind==='try'?mark.side:null;
-    // Essai de pénalité (loi 8) : 7 points, dont 2 sans tir comptés comme une transformation (dist/restarts.js).
-    const penalty=trySide!==null && now.score[trySide]===before.score[trySide]+7 && now.tries[trySide]===before.tries[trySide]+1
-      && now.conversions[trySide]===before.conversions[trySide]+1 && now.conversionAttempts[trySide]===before.conversionAttempts[trySide]+1
-      && now.goals[trySide]===before.goals[trySide];
-    sportValid(now,penalty?null:trySide);
+    sportValid(now,mark?.kind==='try'?mark.side:null);
+    const before=p.regulation;
     check(sportKeys.every(k=>now[k].every((n,i)=>n>=before[k][i])),'compteurs sportifs rétroactifs.');
     if (!mark) check(equal(now.score,before.score),'score modifié sans première marque.');
     else {
       const side=mark.side,other=1-side,isTry=mark.kind==='try';
-      const kicks=penalty
-        ? now.conversions.every((n,i)=>n===before.conversions[i]+(i===side?1:0)) && now.conversionAttempts.every((n,i)=>n===before.conversionAttempts[i]+(i===side?1:0))
-        : equal(now.conversions,before.conversions) && equal(now.conversionAttempts,before.conversionAttempts);
-      check(now.score[side]===before.score[side]+(penalty?7:isTry?5:3) && now.score[other]===before.score[other]
-        && now.tries[side]===before.tries[side]+(isTry?1:0) && now.goals[side]===before.goals[side]+(isTry?0:1) && kicks,
+      check(now.score[side]===before.score[side]+(isTry?5:3) && now.score[other]===before.score[other]
+        && now.tries[side]===before.tries[side]+(isTry?1:0) && now.goals[side]===before.goals[side]+(isTry?0:1)
+        && equal(now.conversions,before.conversions) && equal(now.conversionAttempts,before.conversionAttempts),
       'première marque incompatible avec le score et les actions.');
     }
   }
