@@ -43,6 +43,29 @@ function factory() {
  const arrondi = (x, pas) => Math.round(x / pas) * pas;
  const IM = () => nativeSystems.domain('interclubMarket');
  const euros = n => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
+ // Indices de la ligne des faits déjà enregistrée par match-notes : essais, plaquages, mètres,
+ // passes, franchissements, offloads, récupérations et points. Pas de calcul de note ni de comparaison.
+ const FAITS = { essais: 5, plaquages: 6, metres: 7, passes: 10, franchissements: 11, offloads: 14, recuperations: 15, points: 17 };
+ const faitsParFamille = [
+  ['plaquages', 'offloads'], ['plaquages', 'offloads'], ['plaquages', 'offloads'],
+  ['plaquages', 'recuperations'], ['passes', 'metres'], ['passes', 'points'],
+  ['essais', 'metres'], ['franchissements', 'plaquages'], ['metres', 'essais'],
+ ];
+ const roles = ['titulaire', 'rotation', 'espoir', 'appoint'];
+ const date = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
+ const nombre = x => entier(x) && x >= 0;
+ const texteCourt = x => typeof x === 'string' && x.length <= 160;
+ function suiviValide(b) {
+  return obj(b) && nombre(b.club) && texteCourt(b.poste) && (b.motif === null || texteCourt(b.motif))
+   && (b.role === null || roles.includes(b.role)) && (b.prevue === null || date(b.prevue))
+   && (b.arrivee === null || date(b.arrivee)) && (b.annule === undefined || b.annule === true)
+   && (b.entree === null || Array.isArray(b.entree) && b.entree.length === 2 && b.entree.every(nombre))
+   && [b.rencontres, b.apparitions, b.minutes, b.titularisations, b.faitsMatchs].every(nombre)
+   && b.titularisations <= b.rencontres && b.apparitions <= b.rencontres && b.faitsMatchs <= b.apparitions
+   && Array.isArray(b.reperes) && b.reperes.length === 2 && new Set(b.reperes).size === 2
+   && b.reperes.every(k => Object.hasOwn(FAITS, k))
+   && obj(b.faits) && Object.keys(b.faits).every(k => b.reperes.includes(k) && nombre(b.faits[k]));
+ }
  // ------------------------------------------------------------------ état
  const echangeValide = e => obj(e) && typeof e.jour === 'string' && ['nous', 'club', 'agent'].includes(e.de) && ['offre', 'contre', 'demande', 'accord', 'refus', 'signature', 'rival'].includes(e.kind)
   && Number.isFinite(e.montant) && ['eur', 'eur_sem'].includes(e.unite) && [null, 'ok', 'contre', 'non'].includes(e.verdict) && (e.delta === undefined || [null, 'up', 'down'].includes(e.delta))
@@ -55,7 +78,8 @@ function factory() {
   // Joueur libre (S.market) : pas de club vendeur, étapes 3 (contrat) et 4 (accord), journée de l'affaire.
   && (a.libre === undefined || a.libre === true && a.sens === 'achat' && a.clubId === -1 && a.etape >= 3 && typeof a.journee === 'string')
   // Concurrence (champs facultatifs : une ancienne sauvegarde n'en a pas).
-  && (a.rival === undefined || rivalValide(a.rival)) && (a.surprises === undefined || entier(a.surprises) && a.surprises >= 0 && a.surprises <= 9);
+  && (a.rival === undefined || rivalValide(a.rival)) && (a.surprises === undefined || entier(a.surprises) && a.surprises >= 0 && a.surprises <= 9)
+  && (a.suiviRecrue === undefined || a.sens === 'achat' && a.statut === 'conclu' && suiviValide(a.suiviRecrue));
  const fini = x => Number.isFinite(x);
  const rivalValide = r => obj(r) && entier(r.clubId) && typeof r.nom === 'string' && r.nom.length <= 120 && ['club', 'contrat'].includes(r.etape) && ['en_lice', 'ecarte', 'gagne'].includes(r.statut)
   && (r.notre === undefined || fini(r.notre)) && (r.offre === undefined || fini(r.offre)) && (r.saisons === undefined || entier(r.saisons))
@@ -212,7 +236,9 @@ function factory() {
   const s = vm(), t = a.libre === true ? trouverLibre(a.playerId) : trouver(a.playerId, a.clubId), c = a.clubId >= 0 ? s.clubs[a.clubId] : null;
   const fourchette = s.qualitesJoueurs?.mode === 'fourchette' && t && (!t.club || t.club.id !== s.club);
   const p = t?.p;
-  return { ...a, libre: a.libre === true, etapeLibelle: libelle(a), rival: rivalVue(a),
+  const { suiviRecrue, ...publicAffaire } = a;
+  return { ...publicAffaire, libre: a.libre === true, etapeLibelle: libelle(a), rival: rivalVue(a),
+   ...(a.sens === 'achat' && a.statut === 'conclu' ? { bilan: bilanVue(s, a, suiviRecrue) } : {}),
    joueur: { id: a.playerId, nom: p?.name ?? a.nom ?? '', poste: p?.pos ?? a.poste ?? '', age: p?.age ?? a.age ?? null, note: p && !fourchette ? Math.round(Number(p.rating) || 0) : null, contratFin: p?.contractEnd ?? null },
    club: { ...a.club, id: a.clubId, nom: c?.name ?? '', classement: c ? classement(s, c) : null } };
  }
@@ -438,7 +464,7 @@ function factory() {
  const CLES_OFFRE = ['role', 'prime', 'clause'];
  function optionsOffre(p) {
   const o = {};
-  if (p.role !== undefined) { if (!['titulaire', 'rotation', 'espoir', 'appoint'].includes(p.role)) fail('rôle inconnu'); o.role = p.role; }
+  if (p.role !== undefined) { if (!roles.includes(p.role)) fail('rôle inconnu'); o.role = p.role; }
   if (p.prime !== undefined) { if (!entier(p.prime) || p.prime < 0) fail('prime invalide'); o.prime = p.prime; }
   if (p.clause !== undefined) { if (!['sans', 'haute', 'moyenne', 'basse'].includes(p.clause)) fail('clause invalide'); o.clause = p.clause; }
   return o;
@@ -538,6 +564,77 @@ function factory() {
   });
   return reponse(a);
  }
+ // Bilan du dossier : photographie prise avant que l'effectif ne change, puis lecture des feuilles terminées.
+ const recrueDuClub = (s, club, id) => s.clubs[club]?.players.find(p => p.id === id);
+ const marqueEntree = p => [p?.joinedSeason, p?.joinedRound].every(nombre) ? [p.joinedSeason, p.joinedRound] : null;
+ const arriveeConfirmee = (b, p, quand) => {
+  if (!p || !date(quand)) return;
+  b.arrivee = quand;
+  b.entree = marqueEntree(p);
+ };
+ function preparerSuivi(s, a, p) {
+  const besoin = p && typeof recruitmentNeeds === 'function'
+   ? recruitmentNeeds(s.clubs[s.club]).find(n => n.need && n.pos === p.pos)
+   : null;
+  return {
+   club: s.club, poste: p?.pos || a.poste || '', motif: besoin?.reasons?.[0] ?? null, role: a.contrat?.role ?? null,
+   prevue: null, arrivee: null, entree: null, rencontres: 0, apparitions: 0, minutes: 0, titularisations: 0,
+   reperes: faitsParFamille[p?.fam] || ['essais', 'plaquages'], faitsMatchs: 0, faits: {},
+  };
+ }
+ function accordDiffere(s, a, club) {
+  return s.venteJoueurs?.accords?.find(x => x.sens === 'achat' && x.clubId === club && x.seller === a.clubId
+   && x.playerId === a.playerId && x.conclu === a.conclu);
+ }
+ function memeArrivee(b, p) {
+  return !!p && (!b.entree || b.entree[0] === p.joinedSeason && b.entree[1] === p.joinedRound);
+ }
+ function bilanVue(s, a, b) {
+  const club = b?.club ?? s.club, differe = accordDiffere(s, a, club);
+  const p = b?.arrivee ? recrueDuClub(s, club, a.playerId) : null;
+  const present = b?.arrivee && memeArrivee(b, p);
+  const indisponibilite = present ? (p.injury > 0 ? 'blesse' : p.suspension > 0 ? 'suspendu' : null) : null;
+  let etat = 'historique';
+  if (differe) etat = 'attente';
+  else if (b?.annule) etat = 'annule';
+  else if (b?.arrivee && !present) etat = 'parti';
+  else if (present) etat = b.apparitions < 3 ? 'recul' : 'suivi';
+  return {
+   etat, indisponibilite, poste: b?.poste || a.poste || null, motif: b?.motif ?? null, role: b?.role ?? a.contrat?.role ?? null,
+   indemnite: a.accord?.indemnite ?? null, salaire: a.accord?.salaire ?? null, saisons: a.accord?.saisons ?? null,
+   prevue: differe?.date ?? b?.prevue ?? null, arrivee: b?.arrivee ?? null,
+   rencontres: b?.rencontres ?? 0, apparitions: b?.apparitions ?? 0,
+   minutes: b?.rencontres ? b.minutes : null, titularisations: b?.rencontres ? b.titularisations : null,
+   faits: b?.faits ?? {}, faitsMatchs: b?.faitsMatchs ?? 0,
+  };
+ }
+ function recrutementsDuMatch(s, l) {
+  if (!l?.finished || l.developmentRecorded || !l.worldContext || l.userSide < 0 || l.userSide !== l.pair?.indexOf(s?.club)) return [];
+  const sh = l.sheets?.[l.userSide];
+  if (!Array.isArray(sh?.initial) || !obj(sh.minutes)) return [];
+  const recrutements = [];
+  const vus = new Set();
+  for (const a of Object.values(s?.affairesTransferts?.affaires || {}).reverse()) {
+   const b = a.suiviRecrue, id = a.playerId;
+   if (!b?.arrivee || b.club !== s.club || vus.has(id) || !memeArrivee(b, recrueDuClub(s, b.club, id))) continue;
+   if (date(l.worldContext.date) && l.worldContext.date < b.arrivee) continue;
+   vus.add(id);
+   const minutes = sh.minutes[id] ?? 0;
+   if (nombre(minutes)) recrutements.push({ b, id, minutes, titulaire: sh.initial.slice(0, 15).includes(id), avant: s.matchNotes?.detail?.[id]?.at(-1) });
+  }
+  return recrutements;
+ }
+ function renseignerMatch(s, { b, id, minutes, titulaire, avant }) {
+  b.rencontres++;
+  if (titulaire) b.titularisations++;
+  if (!minutes) return;
+  b.apparitions++;
+  b.minutes += minutes;
+  const ligne = s.matchNotes?.detail?.[id]?.at(-1);
+  if (!ligne || ligne === avant || ligne[3] !== minutes || !b.reperes.every(k => nombre(ligne[FAITS[k]]))) return;
+  b.faitsMatchs++;
+  for (const k of b.reperes) b.faits[k] = (b.faits[k] ?? 0) + ligne[FAITS[k]];
+ }
  // Signature d'un libre : la logique de la commande recruit (gestion.cjs), sans recompter l'essai ni la relation (déjà
  // comptés par l'affaire). L'accord ne tient que la journée ; negotiateContract retrouve le minimum de l'affaire.
  function signerLibre(p) {
@@ -546,6 +643,7 @@ function factory() {
   if (typeof nativeContratSigner !== 'function') fail('signature indisponible');
   const charge = { playerId: a.playerId, salary: a.contrat.salaire, years: a.contrat.saisons, confirmed: true };
   for (const k of CLES_OFFRE) if (a.contrat[k] !== undefined) charge[k] = a.contrat[k];
+  const suivi = preparerSuivi(s, a, trouverMarche(a.playerId));
   const res = nativeContratSigner('recruit', charge, { sansTon: true });
   if (res?.negotiation?.status !== 'signed') throw Error(res?.negotiation?.message || 'L’accord ne tient plus.');
   a.indemnite = res.negotiation.fee;
@@ -554,20 +652,26 @@ function factory() {
   const v = budgetVue();
   a.accord = { ...a.accord, indemnite: a.indemnite, arrivee: 'immediate', budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), masseApres: masse() };
   a.conclu = jour();
+  arriveeConfirmee(suivi, recrueDuClub(s, s.club, a.playerId), a.conclu);
+  a.suiviRecrue = suivi;
   return reponse(a, res);
  }
  // ------------------------------------------------------------------ signature et abandon
  function signer(p) {
   if (Object.keys(p).length !== 1 || typeof p.id !== 'string') fail('affaire invalide');
   if (etat(false).affaires[p.id]?.libre === true) return signerLibre(p);
-  const s = vm(), e = etat(true), a = affaireContrat(p.id, 4);
+  const s = vm(), a = affaireContrat(p.id, 4);
   if (!a.contrat || !entier(a.indemnite)) fail('accord incomplet');
+  const suivi = preparerSuivi(s, a, trouver(a.playerId, a.clubId)?.p);
   const res = IM().conclure({ playerId: a.playerId, sellerId: a.clubId, fee: a.indemnite, salary: a.contrat.salaire, years: a.contrat.saisons });
   ouvrirEchange(a, { de: 'nous', kind: 'signature', montant: a.indemnite, unite: 'eur', verdict: 'ok', delta: null });
   a.statut = 'conclu';
   const v = budgetVue(), per = IM().periode();
   a.accord = { ...a.accord, arrivee: arrivee(per), budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), masseApres: masse() + (res.interclubTransfer.deferred ? a.contrat.salaire : 0) };
   a.conclu = jour();
+  if (res.interclubTransfer.deferred) suivi.prevue = res.interclubTransfer.date;
+  else arriveeConfirmee(suivi, recrueDuClub(s, s.club, a.playerId), a.conclu);
+  a.suiviRecrue = suivi;
   return reponse(a, res);
  }
  function abandonner(p) {
@@ -676,6 +780,28 @@ function factory() {
   globalThis.affairesTransfertsCourriers = s => courriers(s);
   globalThis.affairesTransfertsCourriersLibres = s => courriersLibres(s);
   globalThis.affairesTransfertsCourriersPerdus = s => courriersPerdus(s);
+  const marche = IM();
+  if (marche?.executerAchat) {
+   const executer = marche.executerAchat;
+   marche.executerAchat = function(accord) {
+    const resultat = executer.apply(this, arguments), s = vm();
+    const a = Object.values(s?.affairesTransferts?.affaires || {}).find(x => x.suiviRecrue?.club === accord.clubId
+     && x.suiviRecrue.prevue === accord.date && x.clubId === accord.seller && x.playerId === accord.playerId && x.conclu === accord.conclu);
+    if (a && resultat) arriveeConfirmee(a.suiviRecrue, recrueDuClub(s, accord.clubId, a.playerId), accord.bascule ? accord.date : jour());
+    else if (a) a.suiviRecrue.annule = true;
+    return resultat;
+   };
+  }
+  if (typeof recordDevelopmentMatch === 'function') {
+   const enregistrer = recordDevelopmentMatch;
+   const enveloppe = function(l) {
+    const s = vm(), recrues = recrutementsDuMatch(s, l), resultat = enregistrer.apply(this, arguments);
+    for (const recrue of recrues) renseignerMatch(s, recrue);
+    return resultat;
+   };
+   Object.assign(enveloppe, enregistrer);
+   recordDevelopmentMatch = enveloppe;
+  }
   return true;
  }
  // surpriseTirage : lecture pure (tests de déterminisme), rien d'écrit.

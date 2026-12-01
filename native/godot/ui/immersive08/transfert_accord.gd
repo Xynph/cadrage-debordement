@@ -12,6 +12,7 @@ const T = preload("res://ui/immersive08/transfert_kit.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const G = preload("res://ui/game_skin.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
+const Bilan = preload("res://ui/immersive08/transfert_bilan.gd")
 
 const LIGNE := 70.0
 const FAMILLES := {"Pilier gauche": "Piliers", "Pilier droit": "Piliers", "Talonneur": "Talonneurs", "Deuxième ligne": "2e ligne", "Troisième ligne": "3e ligne", "Numéro 8": "3e ligne",
@@ -47,6 +48,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var player_id := str(a.get("playerId", ""))
 	var statut := str(a.get("statut", ""))
 	var conclu := statut == "conclu"
+	var bilan: Dictionary = a.get("bilan", {}) if a.get("bilan") is Dictionary else {}
 	var id := str(a.get("id", ""))
 	var seller_id: int = int(float(str(a.get("clubId", club.get("id", -1)))))
 	var nom_club := str(club.get("nom", ""))
@@ -57,7 +59,8 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	_bandeau(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 84), a, joueur, conclu)
 	var rangees := [["money", "Prime à la signature" if libre else "Indemnité"], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", "Budget de transferts"], ["rating", "Masse salariale"], ["flag", "Clubs écartés"], ["people", "Effectif"]]
 	if libre: rangees.remove_at(5)
-	var fond := D.rect(cadre, Rect2(corps.position.x, corps.position.y + 100, corps.size.x, float(rangees.size()) * LIGNE + 12.0), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	var zone_recap := Rect2(corps.position.x, corps.position.y + 100, corps.size.x, float(rangees.size()) * LIGNE + 12.0)
+	var fond := D.rect(cadre, zone_recap, Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_accord_recap"
 	fond.set_meta("libre", libre)
 	for i in rangees.size():
@@ -69,11 +72,13 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		T.legende(fond, 60, y + 43, str(rangees[i][1]), 300)
 	_indemnite(app, fond, 6.0, accord, club, seller_id, nom_club, libre)
 	_contrat(fond, 6.0 + LIGNE, accord, joueur, conclu)
-	_arrivee(app, fond, 6.0 + 2 * LIGNE, accord, conclu)
+	_arrivee(app, fond, 6.0 + 2 * LIGNE, accord, conclu, bilan)
 	_budget(app, fond, 6.0 + 3 * LIGNE, accord)
 	_masse(app, fond, 6.0 + 4 * LIGNE, accord)
 	if not libre: _ecartes(app, fond, 6.0 + 5 * LIGNE, a)
 	_effectif(app, fond, 6.0 + (5 if libre else 6) * LIGNE, accord, joueur, player_id)
+	if conclu and not bilan.is_empty():
+		Bilan.ajouter(cadre, fond, Rect2(zone_recap.position, Vector2(zone_recap.size.x, 502.0)), bilan, libre)
 	_pied(app, cadre, a, accord, conclu, id, player_id)
 	cadre.set_meta("page", {"etape": "accord", "joueur": player_id, "conclu": conclu})
 
@@ -112,14 +117,31 @@ static func _contrat(fond: Control, y: float, accord: Dictionary, joueur: Dictio
 	var fin: Variant = joueur.get("contratFin")
 	if conclu and fin != null: T.texte(fond, 880, y + 49, "jusqu’en " + G.contract_year(fin), Charte.IVOIRE, 20, 240, HORIZONTAL_ALIGNMENT_LEFT, 600)
 
-static func _arrivee(app: Control, fond: Control, y: float, accord: Dictionary, conclu: bool) -> void:
+static func _arrivee(app: Control, fond: Control, y: float, accord: Dictionary, conclu: bool, bilan: Dictionary) -> void:
+	if conclu and not bilan.is_empty():
+		_arrivee_apres_signature(fond, y, bilan)
+		return
 	var arrivee := str(accord.get("arrivee", "immediate"))
 	var x := 380.0 + pastille_arrivee(fond, 380, y + 18, arrivee, "Transfert_accord_arrivee") + 16.0
 	if arrivee == "immediate":
 		var aujourdhui := str(app.model.get("meta", {}).get("calendarToday", ""))
 		T.texte(fond, x, y + 43, T.date_courte(aujourdhui), Charte.IVOIRE, 20, 160)
-		x += 170.0
-		if conclu: T.pastille(fond, x, y + 18, "Dans l’effectif", Pieces.VERT, "check", "Transfert_accord_dans_effectif")
+
+static func _arrivee_apres_signature(fond: Control, y: float, bilan: Dictionary) -> void:
+	var etat := str(bilan.get("etat", "historique"))
+	var date: Variant = bilan.get("arrivee")
+	if etat == "attente":
+		var prevue: Variant = bilan.get("prevue")
+		var libelle := "Arrivée attendue" if prevue == null else "Arrivée attendue le " + Bilan.date_avec_annee(str(prevue))
+		T.pastille(fond, 380, y + 18, libelle, Pieces.ORANGE, "clock", "Transfert_accord_arrivee")
+	elif etat == "annule":
+		T.texte(fond, 380, y + 43, "Arrivée annulée", Pieces.ROUGE, 20, 600).name = "Transfert_accord_arrivee"
+	elif date != null:
+		T.texte(fond, 380, y + 43, "Arrivé le " + Bilan.date_avec_annee(str(date)), Charte.IVOIRE, 20, 320).name = "Transfert_accord_arrivee"
+		if etat != "parti":
+			T.pastille(fond, 720, y + 18, "Dans l’effectif", Pieces.VERT, "check", "Transfert_accord_dans_effectif")
+	else:
+		T.texte(fond, 380, y + 43, "Arrivée non documentée", Charte.IVOIRE_2, 20, 650).name = "Transfert_accord_arrivee"
 
 static func _budget(app: Control, fond: Control, y: float, accord: Dictionary) -> void:
 	var apres := int(accord.get("budgetApres", 0))
