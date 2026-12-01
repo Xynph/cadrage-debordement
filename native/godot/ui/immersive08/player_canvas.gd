@@ -34,6 +34,7 @@ const Progression = preload("res://ui/immersive08/progression_fiche.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const FicheBlessures = preload("res://ui/immersive08/fiche_blessures.gd")
+const FicheStatsPoste = preload("res://ui/immersive08/fiche_stats_poste.gd")
 
 ## Onglets : [index d'état, libellé]. L'index 1 (ancien onglet Attributs) n'existe plus : ses 36 attributs sont en
 ## première page ; un état resté sur 1 ouvre la Vue d'ensemble.
@@ -129,7 +130,8 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 				else: _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
 		2:
 			_usage(D.panel(page,Rect2(0,top,1670,270),"PERFORMANCES DE LA SAISON","trophy"),app,player)
-			_history(D.panel(page,Rect2(0,top+286,1670,420),"HISTORIQUE DES MATCHS","calendar","","PlayerMatchHistory"),app,player)
+			FicheStatsPoste.construire(D.panel(page,Rect2(0,top+286,1670,252),"PERFORMANCES PAR POSTE","","","PlayerPosteStats"),app,player,_competition)
+			_history(D.panel(page,Rect2(0,top+554,1670,360),"HISTORIQUE DES MATCHS","calendar","","PlayerMatchHistory"),app,player)
 			_health(D.panel(page,Rect2(1686,top,562,520),"DISPONIBILITÉ","heart"),app,player)
 			_selection(D.panel(page,Rect2(1686,top+536,562,270),"SÉLECTION","flag","","PlayerSelectionNotes"),app,player)
 		3:
@@ -743,7 +745,7 @@ static func _history(card:Panel,app:Control,player:Dictionary) -> void:
 	if lignes.is_empty() and saisons.is_empty() and distinctions.is_empty():
 		D.text(card,24,160,"Aucun match noté cette saison",22,C.MUTED,400,1600,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerMatchHistoryEmpty"
 		return
-	var liste := _scroll(card,Rect2(20,118,1630,286))
+	var liste := _scroll(card,Rect2(20,118,1630,226))
 	liste.add_theme_constant_override("separation",C.px(2))
 	liste.name = "PlayerMatchHistoryRows"
 	for i in lignes.size():
