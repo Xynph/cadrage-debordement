@@ -821,11 +821,11 @@ func pause_fenetre_rouverte() -> void:
 	await settle(4)
 	app.timer.stop()
 	var en_pause := func() -> bool: return bool(app.model.live.get("paused", false))
-	# 1. Vrai moteur : la 1re fenêtre met le match en pause, sa fermeture demande la reprise ; la 2e s'ouvre dans la foulée,
+	# 1. TÉMOIN (déjà vert avant le correctif, il ne prouve pas le défaut : seuls les cas 2 et 3 le prouvent). Vrai moteur : la 1re fenêtre met le match en pause, sa fermeture demande la reprise ; la 2e s'ouvre dans la foulée,
 	# avant toute réponse : le match reste en pause tant qu'elle est ouverte.
 	view.ouvrir_fiche_club(0)
 	await until(func(): return en_pause.call() and not app.waiting, 20000)
-	check(view.fenetre_ouverte() and en_pause.call(), "Fenêtres enchaînées : 1re fenêtre ouverte, match en pause")
+	check(view.fenetre_ouverte() and en_pause.call(), "Fenêtres enchaînées : témoin, 1re fenêtre ouverte, match en pause")
 	view.fermer_fenetre()
 	check(app.waiting, "Fenêtres enchaînées : la reprise est en route à la fermeture")
 	view.ouvrir_fiche_club(1)
@@ -845,7 +845,8 @@ func pause_fenetre_rouverte() -> void:
 	check(en_pause.call(), "Fenêtres enchaînées : match arrêté avant le cas du moteur lent")
 	app.waiting = true
 	view.call("_relancer")
-	await attendre_reel(6.0)
+	# Réponse lente sans rien attendre : la demande est vieillie à la main (là où le jeu la datait, l'ancien délai de 5 s).
+	if "_reprise_ms" in view: view.set("_reprise_ms", Time.get_ticks_msec() - 60000)
 	view.ouvrir_fiche_club(1)
 	check(view.fenetre_ouverte() and view.get("_pause_voulue") == 1 and view.get("_reprendre_apres") == true, "Fenêtres enchaînées : réponse lente, la 2e fenêtre redemande la pause (%s)" % str(view.get("_pause_voulue")))
 	app.waiting = false
@@ -869,9 +870,6 @@ func pause_fenetre_rouverte() -> void:
 	await settle(6)
 	check(not en_pause.call(), "Fenêtres enchaînées : reprise en file, la fermeture relance le match")
 
-## Attend `secondes` d'horloge réelle (le moteur est occupé : l'état « en attente » posé à la main ne change pas).
-func attendre_reel(secondes: float) -> void:
-	await root.get_tree().create_timer(secondes).timeout
 func capture(nom: String) -> void:
 	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw
