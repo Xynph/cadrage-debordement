@@ -18,7 +18,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: main-rouge
+  # Un groupe par événement : un push rouge et la batterie horaire rouge ne se remplacent pas mutuellement dans la file.
+  group: main-rouge-${{ github.event.workflow_run.event }}
   cancel-in-progress: false
 
 jobs:

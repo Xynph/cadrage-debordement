@@ -50,6 +50,8 @@ assert.equal(GODOT_GARDE_COUNT,3);
 assert.equal(GODOT_SHARD_COUNT,7);
 assert.ok(godot.includes("    name: Godot ${{ matrix.shard }}/${{ github.event_name == 'push' && "+GODOT_GARDE_COUNT+" || "+GODOT_SHARD_COUNT+" }}\n"));
 assert.ok(godot.includes("        shard: ${{ fromJSON(github.event_name == 'push' && '["+range(GODOT_GARDE_COUNT).replace(/, /g,', ')+"]' || '["+range(GODOT_SHARD_COUNT)+"]') }}\n"));
+// La garde (3 jobs) va avec le push, la batterie complète (7 jobs) avec tout le reste : jamais l'inverse.
+assert.match(godot,/if \[\[ "\$EVENT_NAME" == push \]\]; then\n(?:\s*#[^\n]*\n)?\s*COVERAGE_GODOT=godot-garde; TOTAL=3\n\s*else\n\s*COVERAGE_GODOT=godot; TOTAL=7\n\s*fi\n/,'garde sur push, batterie complète ailleurs');
 assert.ok(godot.includes('COVERAGE_GODOT=godot-garde; TOTAL='+GODOT_GARDE_COUNT+'\n'));
 assert.ok(godot.includes('COVERAGE_GODOT=godot; TOTAL='+GODOT_SHARD_COUNT+'\n'));
 assert.ok(godot.includes('node ci/shard-tests.cjs "$SHARD" "$COVERAGE_GODOT" "$TOTAL" '));
@@ -91,6 +93,7 @@ assert.doesNotMatch(yaml,/github\.rest\.issues\.createComment/);
 assert.doesNotMatch(yaml,/workflow_run:/);
 const script=yaml.split('- name: Publier le verdict natif')[1].split('run: |')[1]
  .trimEnd().split(/\r?\n/).slice(1).map(line=>line.replace(/^          /,'')).join('\n');
+let verdicts=0;
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cd-ci-verdict-'));
 try {
  const summary=path.join(dir,'summary.md');
@@ -145,6 +148,7 @@ try {
   ['workflow_dispatch','full','success','success',1,'false','cancelled'],
   ['pull_request','full','success','success',1,'true','success','true']
  ]) {
+  verdicts++;
   fs.writeFileSync(summary,'');
   const result=spawnSync(process.env.CD_BASH_EXECUTABLE||'bash',['-c',script],{
    encoding:'utf8',env:{...process.env,DRAFT:draft,EVENT_NAME:event,COVERAGE:coverage,SHARDS:shards,GODOT:godot,GODOT_CHANGED:godotChanged,
@@ -159,4 +163,4 @@ try {
 } finally {
  fs.rmSync(dir,{recursive:true,force:true});
 }
-console.log('ci-report : contrat des jobs et 46 verdicts natifs vérifiés');
+console.log('ci-report : contrat des jobs et '+verdicts+' verdicts natifs vérifiés');

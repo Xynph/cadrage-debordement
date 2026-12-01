@@ -116,14 +116,15 @@ try {
     'echo "$*" >> "$FAKE_LOG"',
     'case "$*" in',
     '  api*actions/runs/*/jobs*) printf "%s" "$FAKE_FAILED" ;;',
+    '  api*issues/591/comments?since*) printf "%s" "${FAKE_COMMENTS:-}" ;;',
     '  api*/commits/*) echo "feat(jeu): une fusion (#1500)" ;;',
     'esac',
     'exit 0', ''].join('\n'), { mode: 0o755 });
-  const run = (failed, attempt, event = 'push') => {
+  const run = (failed, attempt, event = 'push', comments = '') => {
     fs.writeFileSync(log, '');
     const result = spawnSync(process.env.CD_BASH_EXECUTABLE || 'bash', [path.join(root, 'ci', 'main-rouge.sh')], {
       encoding: 'utf8',
-      env: { ...process.env, PATH: dir + path.delimiter + process.env.PATH, FAKE_LOG: log.replaceAll('\\', '/'), FAKE_FAILED: failed,
+      env: { ...process.env, PATH: dir + path.delimiter + process.env.PATH, FAKE_LOG: log.replaceAll('\\', '/'), FAKE_FAILED: failed, FAKE_COMMENTS: comments,
         GITHUB_REPOSITORY: 'owner/repo', RUN_ID: '42', ATTEMPT: String(attempt), SHA: 'a'.repeat(40), EVENT: event }
     });
     assert.ifError(result.error);
@@ -139,6 +140,14 @@ try {
   assert.doesNotMatch(calls, /run rerun/);
   assert.match(calls, /api repos\/owner\/repo\/issues\/591\/comments -f body=GODOT ROUGE : Godot 2\/3, Godot 3\/3, run https:\/\/github\.com\/owner\/repo\/actions\/runs\/42/);
   assert.doesNotMatch(calls, /pulls|pr merge|revert/);
+  // Pas de doublon : un « GODOT ROUGE » déjà posté depuis moins de 3 h sur #591 évite un nouveau commentaire (rafale de fusions).
+  calls = run('Godot 2/3\nValidation CI\n', 2, 'push', 'GODOT ROUGE : Godot 1/3, run https://example.test/1\n');
+  assert.match(calls, /issues\/591\/comments\?since=/);
+  assert.doesNotMatch(calls, /issues\/591\/comments -f body|run rerun/);
+  // Un commentaire sans rapport (autre sujet) ne bloque pas l'alerte.
+  assert.match(run('Godot 2/3\nValidation CI\n', 2, 'push', 'PRÊT : une autre PR\n'), /issues\/591\/comments -f body=GODOT ROUGE/);
+  // Un job Godot annulé ou coupé (délai) compte comme un échec pour l'alerte (le filtre jq de gh le sélectionne).
+  assert.match(fs.readFileSync(path.join(root, 'ci', 'main-rouge.sh'), 'utf8'), /\.conclusion=="failure" or \.conclusion=="cancelled" or \.conclusion=="timed_out"/);
   // Un échec JS (ou tout autre job) avec Godot : aucune relance ni alerte ici.
   for (const attempt of [1, 2]) {
     calls = run('Suites 3/10\nGodot 2/3\nValidation CI\n', attempt);
