@@ -11,6 +11,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
+const SousPages = preload("res://ui/immersive08/tactics_sous_pages.gd")
 const Poste = preload("res://ui/immersive08/tactics_poste.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Impact = preload("res://ui/immersive08/tactics_impact.gd")
@@ -434,6 +435,9 @@ static func doublures(app: Control, page: Control, choisir: Callable) -> Panel:
 	bloc.name = "TacticsDepth"
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	_titre_bloc(bloc, "DOUBLURES", 260)
+	if not SousPages.rotation(app).is_empty():
+		Kit.lien(bloc, Rect2(260, 12, 0, 40), "Rotation première ligne →",
+			func(): SousPages.ouvrir(app, "rotation"), "TacticsRotationOpen", 24)
 	var comptes := {}
 	for poste in range(1, 16): comptes[poste] = 0
 	for slot in 23:

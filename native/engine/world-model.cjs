@@ -1,5 +1,5 @@
 'use strict';
-module.exports=function worldModel(base,publishedVenue,clubHistory){
+module.exports=function worldModel(base,publishedVenue,clubHistory,rotationPremiereLigne){
  const W=CDWorldCareer,copy=x=>JSON.parse(JSON.stringify(x));
  const catalogues=new WeakMap();
  const positions=['Piliers','Talonneurs','Deuxièmes lignes','Troisièmes lignes','Demis de mêlée','Demis d’ouverture','Ailiers','Centres','Arrières'];
@@ -188,6 +188,11 @@ module.exports=function worldModel(base,publishedVenue,clubHistory){
   const f=confirmedResult?null:W.userFixture(S);m.next=f?{pair:[f.homeId,f.awayId],home:clubSummary(f.homeId),away:clubSummary(f.awayId),label:W.label(S),round:f.round,week:S.round,date:f.date,neutral:f.neutral,phase:f.phase,leagueId:f.competitionId,competitionId:f.competitionId,venue:venue(f),...derbyOf(f),...dateProof(f),...(m.next?.meteo&&m.next.meteo.date===f.date?{meteo:m.next.meteo}:{}),...(()=>{const c=!f.neutral&&typeof CDWorldStadiumCapacities!=='undefined'?CDWorldStadiumCapacities[S.clubs[f.homeId]?.id??f.homeId]:undefined;return Number.isInteger(c)?{capacity:c}:{};})()}:null;
   // Prochaine rencontre du club, avant-saison comprise : la même pour le Bureau, la Tactique, l'Entraînement et les Compétitions.
   m.figures={...m.figures,nextFixtureId:(m.calendar.find(x=>!x.played)||{}).id??null};
+  if(S.national?.role?.club!==false){
+   m.selection.frontRowRotation=rotationPremiereLigne({today:m.meta.calendarToday,clubId:S.club,calendar:m.calendar,
+    squad:m.squad,selection:m.selection,roster:S.clubs[S.club].players,tour:CDReprise.absentees(S),
+    releaseOn:(id,date)=>W.clubReleaseOn(S,id,date),assignFront:nativePositionAptitudes.assignFront,currentFixtureId:f?.id??null});
+  }
   const vacantNumber=CDNationaleReducedBench?.vacancy(S);
   if(vacantNumber)m.selection.reducedBench={size:22,vacantNumber};
   if(m.live&&S.live?.nationaleReducedBench)m.live.nominationSize=22;
