@@ -192,6 +192,9 @@ static func _territory(app: Control) -> Control:
 	return page
 
 static func calendar(app: Control) -> Control:
+	# TEMPORAIRE (captures des options de l'agenda du club) : CD_OPTION_AGENDA=A|B ; sans variable, page d'origine.
+	var option := OS.get_environment("CD_OPTION_AGENDA")
+	if option in ["A", "B"]: return load("res://ui/agenda_options.gd").club(app, option)
 	var page := G.h(14)
 	page.name = "CarnetCalendar"
 	G.fill(page, true)

@@ -217,6 +217,9 @@ static func play_current(app: Control) -> void:
 	app._command("national_play_match", payload)
 
 static func calendar(app: Control) -> Control:
+	# TEMPORAIRE (captures des options de l'agenda de la sélection) : CD_OPTION_AGENDA=A|B|C ; sans variable, page d'origine.
+	var option := OS.get_environment("CD_OPTION_AGENDA")
+	if option in ["A", "B", "C"]: return load("res://ui/agenda_options.gd").nation(app, option)
 	var page := G.v(8)
 	page.name = "InternationalCalendar"
 	var international: Dictionary = app.model.get("international", {})

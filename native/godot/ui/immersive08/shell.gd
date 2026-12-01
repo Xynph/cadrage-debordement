@@ -347,6 +347,8 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 	# Composition (choix de Léo du 19/11/2026, variante 1) : page dédiée à toutes les tailles, avec son propre en-tête.
 	if app.route == "Composition": return TacticsCanvas
 	if app.route == "Calendrier" and Selections.nation_only(app.model): return null
+	# TEMPORAIRE (captures des options de l'agenda) : page simple à toutes les tailles quand CD_OPTION_AGENDA est posée.
+	if app.route == "Calendrier" and OS.get_environment("CD_OPTION_AGENDA") in ["A", "B"]: return null
 	if app.route=="Calendrier" and size.x>=1280 and size.y>=720 and app.model.meta.get("leagueId") in ["nationale","champ"]: return Competition
 	if size.x<1920 or size.y<1080:
 		if size.x<RICH_MIN_SIZE.x or size.y<RICH_MIN_SIZE.y or app.route not in RICH_FROM_720P: return null
