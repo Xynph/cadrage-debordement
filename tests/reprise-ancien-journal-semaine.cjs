@@ -4,7 +4,7 @@
 // clôture (trainWeek) lit les séances posées par la dernière projection, celles d'une semaine déjà passée. Une coupure
 // pendant ou juste après cette avance, puis « Continuer » au rechargement : la reprise doit retrouver la carrière
 // exacte (toutes les actions, sans alerte, export identique), jamais revenir à un état plus ancien.
-// Carrière Monde `world-champ` (club 102, graine et horloge du harnais), calendrier journalier, journal d'actions.
+// Carrière Monde `world-champ` (club 29, graine et horloge du harnais), calendrier journalier, journal d'actions.
 if (!process.execArgv.some(a => a.startsWith('--max-old-space-size'))) {
   const r = require('node:child_process').spawnSync(process.execPath, ['--max-old-space-size=2048', ...process.execArgv, __filename, ...process.argv.slice(2)], { stdio: 'inherit' });
   process.exit(r.status ?? 1);
@@ -41,7 +41,10 @@ test('Ancien journal : un « Continuer » qui franchit une semaine est repris en
   const jeu = ouvrir(partie, { ancienProgrammeSemaine: true });
   let coupure, etat, lignesAvance, perimees;
   try {
-    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102 }));
+    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29 }));
+    // Club 29 (et non 102, 01/12) : depuis les arrêts obligatoires de #1416/#1421 (point médical, conférence), les avances du club 102
+    // ne dépassent plus une semaine avant la fin de saison (aucune avance de deux semaines avec des séances périmées en 90 « Continuer »,
+    // main rouge du 01/12) ; le club 29 en a une au 46e (17 jours, 14 jours périmés), mêmes contrôles et mêmes seuils.
     // Jusqu'à 90 « Continuer » (au lieu de 60) : avec les remplaçants (K3), les résultats changent les arrêts et la première
     // avance de deux semaines avec des séances périmées tombe à la 72e (fenêtre de février-mars, sonde du 28/11).
     for (let n = 0; n < 90 && !coupure; n++) {

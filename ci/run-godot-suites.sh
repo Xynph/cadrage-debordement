@@ -71,6 +71,9 @@ declare -A suite_limits=(
   # moteur ~1,8 fois plus chère ; mesuré en local, match 207 s au lieu de 108 s, préparation 64 s au lieu de 45 s.
   # Runner : verts à 282, 293 et 295 s, 5 coupures à 300 s (23-26/11) ; ×1,6 sur un runner lent. Accord de Léo, 26/11.
   [tests/godot-match-grands-moments.cjs]=600
+  # Continuer dans le vrai jeu (#1416) : le parcours réel joue 8 clubs jusqu'au premier match, ~2000 contrôles ; la suite passe de 33 s à 727-1004 s
+  # en local (sans blocage : verte, 6 tests ; seule la limite par défaut de 300 s la coupait, 01/12). Limite ≈ 2 fois la mesure, assertions inchangées.
+  [tests/godot-continuer.cjs]=2000
   # Panneaux de l'Effectif : une carrière Monde préparée jusqu'au jour de match (~60 s en local) puis le vrai jeu (~25 s).
   [tests/godot-panneaux-effectif.cjs]=600
   # Planificateur : carrière Monde créée côté Node (sans match), puis le vrai jeu (~30 s).
