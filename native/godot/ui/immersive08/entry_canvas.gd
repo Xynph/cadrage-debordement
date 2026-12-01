@@ -32,6 +32,12 @@ static func workspace(app: Control, page: Control, creation: bool) -> Control:
 		var frame: Control = CreationCanvas.workspace(app, page)
 		_observe_entry_size(app, frame, size, creation)
 		return frame
+	# TEMPORAIRE (captures des options de l'étape 2) : cadre à la charte quand CD_OPTION_CREATION2 est posée.
+	var variantes: GDScript = load("res://ui/creation_variantes.gd")
+	if creation and not variantes.option2().is_empty() and page.find_child("CreationCareerOptions", true, false) != null:
+		var cadre: Control = variantes.cadre2(app, page)
+		_observe_entry_size(app, cadre, size, creation)
+		return cadre
 	if not creation or app.pack_manager.creation_mode == "auto":
 		return _editorial_workspace(app, page, creation, size)
 	var compact := size.y < 850

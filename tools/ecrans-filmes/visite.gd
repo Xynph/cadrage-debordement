@@ -94,6 +94,8 @@ const EXTRAS := [
 	{"id": "options", "libelle": "Options", "type": "options"},
 	{"id": "recherche", "libelle": "Recherche (résultats de la barre haute)", "type": "recherche"},
 	{"id": "creation-options", "libelle": "Création · étape 2 Carrière (options)", "type": "creation_options"},
+	## Étape Club avec le club au nom le plus long choisi (options CD_OPTION_CREATION : A = panneau, C = petite fenêtre).
+	{"id": "creation-club", "libelle": "Création · étape 1, club au nom le plus long choisi", "type": "creation_club"},
 	{"id": "avant-match-delegation", "libelle": "Avant-match · sous-page Déléguer le match", "type": "avant_delegation"},
 	{"id": "avant-match-bilan", "libelle": "Avant-match · petite fenêtre de la dernière rencontre", "type": "avant_bilan"},
 	{"id": "avant-match-tests", "libelle": "Avant-match · tests physiques des joueurs revenus de blessure", "type": "avant_tests"},
@@ -1415,15 +1417,37 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 		"creation_options":
 			app._navigate("Création")
 			await stabiliser()
-			var grille := app.find_child("CreationClubGrid", true, false) as GridContainer
+			var grille := app.find_child("CreationClubGrid", true, false) as Container
+			if grille == null: grille = app.find_child("CreationClubList", true, false) as Container
 			if grille == null or grille.get_child_count() == 0: return {"statut": "echec", "note": "grille des clubs absente"}
 			(grille.get_child(0) as BaseButton).pressed.emit()
 			await stabiliser()
+			if app.get_node_or_null("CreationFenetreClub") != null:
+				load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
+				await stabiliser()
 			var etape := app.find_child("CreationStepCareer", true, false) as BaseButton
 			if etape == null or etape.disabled: return {"statut": "echec", "note": "étape Carrière inaccessible"}
 			etape.pressed.emit()
 			await stabiliser()
 			if app.find_child("CreationCareerOptions", true, false) == null: return {"statut": "echec", "note": "options de carrière non ouvertes"}
+		"creation_club":
+			app._navigate("Création")
+			await stabiliser()
+			var lignes := app.find_child("CreationClubGrid", true, false) as Container
+			if lignes == null: lignes = app.find_child("CreationClubList", true, false) as Container
+			if lignes == null or lignes.get_child_count() == 0: return {"statut": "echec", "note": "liste des clubs absente"}
+			var plus_long: BaseButton = null
+			var longueur := -1
+			for ligne: Node in lignes.get_children():
+				var club: Variant = ligne.get_meta("club", {})
+				var nom: String = load("res://ui/carnet_skin.gd").club_name(club) if club is Dictionary else ""
+				if nom.length() > longueur and ligne is BaseButton:
+					longueur = nom.length()
+					plus_long = ligne
+			if plus_long == null: return {"statut": "echec", "note": "aucune ligne de club"}
+			plus_long.pressed.emit()
+			await stabiliser()
+			await stabiliser()
 		"options":
 			app._navigate("Bureau")
 			await stabiliser()
@@ -1552,9 +1576,11 @@ func refermer(ecran: Dictionary) -> void:
 		if avant != null: avant.fermer_page()
 	if str(ecran.type) in ["preparation_bas", "preparation_sous"] and app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation.sub = ""
 	if str(ecran.type) == "preparation_onglet" and app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation.tab = 0
-	if str(ecran.type) == "creation_options":
+	if str(ecran.type) in ["creation_options", "creation_club"]:
+		if app.get_node_or_null("CreationFenetreClub") != null: load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
 		app.management_ui.erase("creation_step")
 		app.management_ui.erase("creation_selection")
+		app.management_ui.erase("creation_fenetre_club")
 	if str(ecran.type) == "recrutement_sous" and str(ecran.get("page", "")) == "releve" and app.management_ui.get("market") is Dictionary:
 		app.management_ui.market.source = ""
 	if str(ecran.type) == "recrutement_sous" and ecran.has("presser"):

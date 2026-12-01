@@ -204,6 +204,11 @@ static func build(app: Control, ctx: Dictionary) -> Control:
 	row.name = "CreationMainRow"
 	C.fill(row, true)
 	page.add_child(row)
+	# TEMPORAIRE (captures des options de l'étape Club) : CD_OPTION_CREATION=A|C ; sans variable, grille d'origine.
+	var variantes: GDScript = load("res://ui/creation_variantes.gd")
+	if not variantes.option1().is_empty():
+		variantes.etape1(app, page, row, ctx, screen)
+		return page
 	_dossier(app, row, ctx, screen)
 	_grille(app, row, ctx, screen)
 	return page
@@ -267,7 +272,8 @@ static func _touche(text: String) -> PanelContainer:
 
 ## Filtre en place la grille (le champ garde son focus) ; état vide avec « Effacer la recherche ».
 static func _filtrer(app: Control) -> void:
-	var grid := app.find_child("CreationClubGrid", true, false) as GridContainer
+	var grid := app.find_child("CreationClubGrid", true, false) as Container
+	if grid == null: grid = app.find_child("CreationClubList", true, false) as Container
 	if grid == null: return
 	var query := normaliser(str(app.management_ui.get(RECHERCHE, "")))
 	var shown := 0

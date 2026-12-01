@@ -25,6 +25,11 @@ const GAP := 14
 const BLOCKS := ["CreationSeasonTimeline", "CreationPresidentWord", "CreationGabiNote", "CreationAppointments", "CreationRivals", "CreationSquadFaces"]
 
 static func build(app: Control, page: Control, selected: Dictionary, mode: String, role: String, nation: Dictionary, candidates: Array, preferred: String, division: String) -> void:
+	# TEMPORAIRE (captures des options de l'étape 2) : CD_OPTION_CREATION2=A|C ; sans variable, grille d'origine.
+	var variantes: GDScript = load("res://ui/creation_variantes.gd")
+	if not variantes.option2().is_empty():
+		variantes.etape2(app, page, selected, mode, role, nation, candidates, preferred, division)
+		return
 	var club_id := int(selected.get("id", -1))
 	var data := Kit.preview(app, club_id)
 	var state := Kit.preview_state(app, club_id)
