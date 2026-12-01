@@ -237,7 +237,7 @@ function factory(raw) {
         if (score[0]!==score[1]) {
           side=score[0]>score[1]?0:1;
           if (o!==undefined) {
-            const mark=o.firstScore, delta=mark?.kind==='try'?5:['goal','drop'].includes(mark?.kind)?3:0;
+            const mark=o.firstScore, gain=score[side]-o.regulationScore[side], delta=mark?.kind==='try'?(gain===7?7:5):['goal','drop'].includes(mark?.kind)?3:0;
             check(delta && mark.side===side && mark.minute===o.end && score[side]===o.regulationScore[side]+delta
               && score[1-side]===o.regulationScore[1-side],'première marque incompatible avec le score.');
           }

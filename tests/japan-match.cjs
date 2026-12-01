@@ -104,6 +104,19 @@ test('Marque à la première minute de prolongation : résultat valide (SRP et L
   }
 });
 
+// Essai de pénalité accordé pendant le Super Point / le point en or (relevé le 30/11 : une saison de Super Rugby s'arrêtait
+// sur « score incompatible avec les actions », le moteur compte 7 points dont une transformation sans tir) : décisif et valide.
+test('Essai de pénalité en prolongation : 7 points, match terminé, résultat valide (SRP et League One)', () => {
+  for (const [competition,phase] of [['srp','league'],['jlo-d1','quarter']]) {
+    const h=setup({phase,competition});
+    h.run("end(40);end(80);validate();l.minute=82;accorderEssaiPenalite(l,1,null);validate();verifyResult()");
+    assert.equal(h.run('l.finished'),true,competition);
+    assert.equal(h.run('l.score.join()'),'0,7',competition);
+    assert.equal(h.run('l.tries.join()'),'0,1',competition);
+    assert.throws(()=>h.run("{const r=result();r.score[1]=5;CDWorldValidation.result(r,fixture)}"),/preuve|score|actions|marque/i,competition);
+  }
+});
+
 test('SRP : prolongation propre à la compétition, sans état japonais', () => {
   const h=setup({phase:'league',competition:'srp'});
   h.run("end(40);end(80);l.minute=81;scoreTry(l,0,'open');validate();verifyResult()");
