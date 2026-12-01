@@ -151,6 +151,16 @@ test('Une première marque de prolongation change exactement le score à sa minu
   assert.throws(()=>api.knockoutWinner({...result,score:[14,14]},fixture),/prolongation achevée/i);
 });
 
+// Essai de pénalité décisif au point en or (7 points, preuve `penalty:true` posée par le moteur) : seul ce cas porte 7 points.
+test('Un essai de pénalité décisif vaut 7 points, jamais sans sa preuve', () => {
+  const fixture = api.knockoutFixtures({seeds:ids.slice(0,6),phase:'quarter'})[0];
+  const result = {...koResult(fixture,fixture.awayId),score:[14,21],
+    overtime:{start:82,end:85,regulationScore:[14,14],firstScore:{kind:'try',side:1,minute:85,penalty:true}}};
+  assert.equal(api.knockoutWinner(result,fixture).method,'golden-score');
+  assert.throws(()=>api.knockoutWinner({...result,score:[14,19]},fixture),/première marque/i);
+  assert.throws(()=>api.knockoutWinner({...result,overtime:{...result.overtime,firstScore:{kind:'try',side:1,minute:85}}},fixture),/première marque/i);
+});
+
 test('Barrages 11 D1–2 D2 et 12 D1–1 D2, dates et hôte restent explicites', () => {
   const pairs = api.promotionPairs(standing(ids,18),standing(d2Ids,14));
   assert.deepEqual(pairs.map(p=>[p.upperId,p.lowerId]),[[ids[10],d2Ids[1]],[ids[11],d2Ids[0]]]);
