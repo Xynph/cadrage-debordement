@@ -210,6 +210,7 @@ func _process(_delta: float) -> void:
 	if _pause_voulue != 0 and (_live().is_empty() or bool(_live().get("finished", false))):
 		_pause_voulue = 0
 		_pause_clic = false
+	if not app.waiting: _reprise_en_route = false
 	if _pause_voulue != 0 and _pause_applicable():
 		var voulue := _pause_voulue > 0
 		_pause_voulue = 0

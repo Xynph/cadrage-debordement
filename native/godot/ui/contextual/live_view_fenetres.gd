@@ -10,15 +10,21 @@ func _suspendre() -> void:
 	var live := _live()
 	if live.is_empty() or live.get("finished", false): return
 	var etat := _etat_bandeau()
-	# Une petite fenêtre rouverte juste après en avoir fermé une : la reprise demandée à la fermeture est encore en
+	# Une petite fenêtre rouverte pendant que la reprise demandée à la fermeture d’une autre est encore en
 	# route (bandeau toujours sur « Reprendre ») ; la pause est redemandée dès la réponse du jeu.
-	if str(etat.pause) != "PAUSE" and app.waiting and Time.get_ticks_msec() - _reprise_ms < 5000:
+	if str(etat.pause) != "PAUSE" and app.waiting and _reprise_en_route:
 		_reprendre_apres = true
 		_pause_voulue = 1
 		_pause_clic = false
 		return
-	if str(etat.pause) != "PAUSE" or not bool(etat.pause_possible): return
+	if str(etat.pause) != "PAUSE": return
 	_reprendre_apres = true
+	# Match arrêté avec une action encore à l’écran : la demande est mémorisée comme celle du bouton Pause (`_pause`), elle
+	# part dès que la pause redevient possible, jamais perdue en silence.
+	if not bool(etat.pause_possible):
+		_pause_voulue = 1
+		_pause_clic = false
+		return
 	# Minute du direct en route (la 3D attend la suite d'un temps fort) : la pause prend la file du jeu et part
 	# dans la même réponse, avant que la minute suivante ne se lance derrière la page ou la fenêtre.
 	if app.waiting and str(app.get("last_command")) == "tick" and (app.get("queued_action") as Dictionary).is_empty():
@@ -34,7 +40,7 @@ func _relancer() -> void:
 	_reprendre_apres = false
 	var live := _live()
 	if live.is_empty() or live.get("finished", false) or not director._talk().is_empty(): return
-	_reprise_ms = Time.get_ticks_msec()
+	_reprise_en_route = app.waiting or app.closing or app.connection_error
 	if app.waiting or app.closing or app.connection_error:
 		_pause_voulue = -1
 		_pause_clic = false

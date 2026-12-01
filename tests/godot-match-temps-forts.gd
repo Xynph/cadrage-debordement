@@ -103,21 +103,6 @@ func until(condition: Callable, limit_ms: int) -> bool:
 		observe_framing()
 	return condition.call()
 
-## Remet le match en pause SUR l'écran intermédiaire. Sur une machine lente, la minute lancée par la fermeture d'une fenêtre
-## peut démarrer un temps fort avant la pause : la pause le fige (voulu) et l'écran intermédiaire reste couvert. Le test
-## laisse alors ce temps fort finir (reprise), puis repose la pause dès que l'écran intermédiaire est revenu.
-func retour_entracte(between: Control) -> void:
-	var fin := Time.get_ticks_msec() + 240000
-	while Time.get_ticks_msec() < fin:
-		await until(func(): return not app.waiting, 60000)
-		var en_pause := bool(app.model.live.get("paused", false))
-		if between.is_visible_in_tree() and en_pause: break
-		if between.is_visible_in_tree(): await command("pause", {"paused": true})
-		elif en_pause: await command("pause", {"paused": false})
-		await settle(2)
-		await until(func(): return between.is_visible_in_tree() or not bool(app.model.live.get("paused", false)), 20000)
-	await settle(4)
-
 ## Cadrage pendant les temps forts : hauteur visible et ballon dans le champ, image par image.
 var framing := {"frames": 0, "outside": 0, "hidden": 0, "wide": 0, "smallest": INF, "largest": 0.0, "where": []}
 func observe_framing() -> void:
@@ -1697,16 +1682,12 @@ func terrain2d(view: Control) -> void:
 		var panneau: Control = hote.find_child("MatchFenetreJoueurPanneau", true, false) if hote != null else null
 		check(between.get("fiche_match") == null and panneau != null and str(panneau.get_meta("player_id", "")) == str(lineup[2].id), "Nom du 3 : sa petite fenêtre s'ouvre par-dessus l'entracte")
 		# La fenêtre de la carte (juste avant) a relancé le match en se fermant : la pause revient avec la commande du jeu.
-		check(await until(func(): return bool(app.model.live.get("paused", false)), 90000), "Fenêtre ouverte : le match est en pause")
+		check(await until(func(): return bool(app.model.live.get("paused", false)), 10000), "Fenêtre ouverte : le match est en pause")
 		var echap := InputEventKey.new()
 		echap.keycode = KEY_ESCAPE
 		echap.pressed = true
 		view._input(echap)
 		await settle(4)
-		# Fermer la fenêtre relance le match ; sur une machine lente (rendu logiciel de la CI, quelques images par seconde) une
-		# minute à temps fort peut arriver avant la remise en pause et couvrir l'entracte : le test remet la pause puis attend
-		# que l'entracte revienne (même contrôle, même résultat attendu ; seule l'attente se fait en temps réel).
-		await retour_entracte(between)
 		check(not view.fenetre_ouverte() and between.is_visible_in_tree() and surface() == view, "Échap referme la fenêtre et revient à l'entracte, le match continue d'exister")
 		# Fermer la petite fenêtre relance le match : l'entracte reprendrait son compte à rebours pendant les mises en page qui suivent.
 		# Le test remet le match en pause, comme le fait le joueur avec la commande du jeu.
