@@ -164,7 +164,7 @@ func verifier_fourchettes() -> void:
 	var valeurs: Array[Node] = app.root_content.find_children("RapportRecruteurQualite_*", "Label", true, false)
 	check(valeurs.size() > 0, "Les qualités observées sont présentes")
 	var plages: Dictionary = piste().get("attributesV2Range", {})
-	var avis := texte_avis("Recruteur")
+	var avis := texte_avis("Recruteur").replace("\u2060", "")
 	var avis_sans_fourchette := avis
 	for valeur: Label in valeurs:
 		var cle := str(valeur.name).trim_prefix("RapportRecruteurQualite_")
@@ -196,6 +196,8 @@ func avis_avant_signature() -> bool:
 	var adjoint := texte_avis("Adjoint")
 	check(recruteur.contains("Pas encore observé") and adjoint.contains("Piste à suivre"), "Désaccord : un besoin réel du club, une piste encore à observer")
 	check(node("RapportRecruteurQualitesInconnues") != null, "Qualités masquées avant la première observation")
+	var rang_inconnu := node("RapportRecruteurRangPiste") as Label
+	check(rang_inconnu != null and rang_inconnu.text == "—", "Aucun rang annoncé avant observation")
 	shot("avis-piste-a-observer")
 	if not await observer_piste("observed"): return false
 	await ouvrir_rapport()
@@ -216,6 +218,10 @@ func avis_avant_signature() -> bool:
 	check(convergence, "Convergence sur une qualité établie et un poste pertinent · %s puis %s" % [premier_avis, [recruteur, adjoint]])
 	check(int(piste().get("knowledge", {}).get("qualitesLargeur", 0)) < premiere_largeur, "Les intervalles se resserrent au fil des observations")
 	verifier_fourchettes()
+	var rang := node("RapportRecruteurRangPiste") as Label
+	var rapport: Dictionary = node("RecrutementSubpage_recruteur").get_meta("rapport")
+	check(rang != null and rang.text == str(rapport.rang), "Rang estimé cohérent avec le tableau, y compris si deux notes sont égales")
+	check(recruteur.contains("\u2060–\u2060"), "Bornes de la fourchette insécables dans le texte de l’avis")
 	if not await command("save") or not await command("export"): return false
 	var texte: String = app.model.meta.exportText
 	if not await command("import", {"text": texte}): return false

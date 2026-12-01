@@ -128,7 +128,8 @@ static func lire(app: Control, p: Dictionary) -> Dictionary:
 	var autres := comparaison(app, numero) if numero > 0 else []
 	var rang := 1
 	for ligne: Dictionary in autres:
-		if float(ligne.note) > note: rang += 1
+		# Comme dans le tableau, la piste vient après les joueurs du club à note égale.
+		if float(ligne.note) >= note: rang += 1
 	var meilleur := float(autres[0].note) if not autres.is_empty() else note
 	var ecart := note - meilleur if note >= 0 else -999.0
 	var notation := Notation.resume(app.model, p, false)
@@ -170,6 +171,10 @@ static func _qualites_publiees(p: Dictionary, numero: int) -> Array:
 static func _texte_qualite(q: Array) -> String:
 	return G.n(q[1]) if q[1] == q[2] else "%s–%s" % [G.n(q[1]), G.n(q[2])]
 
+static func _constat_qualite(q: Array) -> String:
+	var valeur := _texte_qualite(q).replace("–", "\u2060–\u2060")
+	return "%s (%s)" % [str(NOMS_QUALITES[q[0]]).to_lower(), valeur]
+
 static func _avis_recruteur(model: Dictionary, r: Dictionary) -> String:
 	var p: Dictionary = r.piste
 	var connaissance: Dictionary = p.get("knowledge", {}) if p.get("knowledge") is Dictionary else {}
@@ -188,13 +193,13 @@ static func _avis_recruteur(model: Dictionary, r: Dictionary) -> String:
 		"deep":
 			for q: Array in r.qualites:
 				if float(q[1]) >= SEUIL_POINT_FORT:
-					return "Suivi approfondi. Point fort relevé : %s (%s). Régularité à confirmer en match." % [str(NOMS_QUALITES[q[0]]).to_lower(), _texte_qualite(q)]
+					return "Suivi approfondi. Point fort relevé : %s. Régularité à confirmer en match." % _constat_qualite(q)
 			return "Suivi approfondi. Les qualités du poste sont mieux connues. À revoir en match : %s." % point_a_voir
 		"observed":
 			if not r.qualites.is_empty():
 				var q: Array = r.qualites[0]
 				var constat := "Point fort relevé : " if float(q[1]) >= SEUIL_POINT_FORT else ""
-				return "Première observation. %s%s (%s). À confirmer sur une autre sortie." % [constat, str(NOMS_QUALITES[q[0]]).to_lower(), _texte_qualite(q)]
+				return "Première observation. %s%s. À confirmer sur une autre sortie." % [constat, _constat_qualite(q)]
 			return "Première observation. À confirmer sur une autre sortie : %s." % point_a_voir
 		_:
 			return "Pas encore observé par le staff. À voir en match : %s." % point_a_voir
@@ -514,6 +519,7 @@ static func _liste(app: Control, cadre: Control, r: Dictionary, zone: Rect2, col
 		if est_piste: Kit.marqueur(bouton, Rect2(0, 6, 6, hauteur_ligne - 16), Charte.VERT_CLAIR)
 		var base := (hauteur_ligne - 4) / 2.0 + 8
 		var rg := D.text(bouton, 14, base + 1, "—" if est_piste and r.note < 0 else str(i + 1), 24, Charte.VERT_CLAIR if est_piste else Charte.IVOIRE_2, 800, 40)
+		if est_piste: rg.name = "RapportRecruteurRangPiste"
 		rg.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 		var visage: Control = load("res://ui/carnet_skin.gd").portrait(0, int((hauteur_ligne - 10) * C.density), joueur)
 		visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -595,7 +601,7 @@ static func _mise_en_page(app: Control, cadre: Control, r: Dictionary) -> void:
 	var note: Dictionary = r.notation
 	_identite(app, cadre, r, 28, 24, 110)
 	_lettre(app, cadre, r, Rect2(760, 22, 116, 116), 70)
-	var rang := "RANG À ÉTABLIR" if r.note < 0 else "RANG n° %d / %d" % [r.rang, r.total]
+	var rang := "RANG À ÉTABLIR" if r.note < 0 else "RANG EST. %d / %d" % [r.rang, r.total]
 	Kit.etiquette(cadre, 900, 50, "NIVEAU · " + rang, 300)
 	Notation.poser_palier(cadre, 900, 86, note.palier, 21, 400, "RapportRecruteurPalier")
 	_transfert(app, cadre, r, 900, 116)
