@@ -1,18 +1,14 @@
 extends RefCounted
-## Agenda du calendrier : options à comparer (club : A ou B ; sélectionneur sans club : A, B ou C).
-## TEMPORAIRE : la variable d'environnement CD_OPTION_AGENDA=A|B|C choisit la présentation (captures seulement) ;
-## une fois l'option choisie par Léo, le sélecteur disparaît. Aucune donnée inventée : absent du moteur = rien affiché.
-##   A : liste à lignes riches façon Compétitions › Calendrier (date + phase, écusson, lieu, compétition en couleur, résultat en pastille) ;
-##   B : la page garde sa forme de carnet mais devient une liste groupée par mois (club) ou par compétition (sélection),
-##       lignes « domicile · score · extérieur » et pastilles V / N / D ;
-##   C : (sélectionneur) bandes datées par fenêtre de compétition, rencontres en pastilles cliquables, ligne « aujourd'hui ».
+## Agenda du calendrier hors Compétitions › Calendrier (choix de Léo du 01/12/2026). Aucune donnée inventée : absent du moteur = rien affiché.
+##   Club (autres championnats que nationale/champ, et toutes les fenêtres < 1280x720) : liste groupée par mois,
+##     lignes « domicile · score · extérieur », barre de couleur par compétition et pastilles V / N / D ;
+##   Sélectionneur sans club : bandes datées par fenêtre de compétition, rencontres en pastilles cliquables, trait « Aujourd'hui ».
 ## Partout : un clic sur une ligne ouvre la petite fenêtre du match (anthracite), un clic sur l'adversaire ouvre sa fiche.
 
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const GameSkin = preload("res://ui/game_skin.gd")
-const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const Visuel = preload("res://ui/selections_visuel.gd")
 const SelVue = preload("res://ui/selections_vue.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
@@ -28,7 +24,6 @@ const COULEURS_COMP := {
 	"champions": Charte.INTENSIF, "challenge": Color("d98aa6"), "access": Charte.INTENSIF, "access-nationale": Charte.INTENSIF,
 }
 
-static func option() -> String: return OS.get_environment("CD_OPTION_AGENDA")
 static func _iv() -> GDScript: return load("res://ui/international_view.gd")
 
 # ---------------------------------------------------------------- dates et petites pièces
@@ -68,23 +63,6 @@ static func _marges(rangee: Control) -> void:
 static func _ignorer(n: Node) -> void:
 	SelVue._ignorer(n)
 
-## Pastille courte qui remplit sa cellule : le mot se coupe par « … » plutôt que de déborder.
-static func _etiquette(texte: String, couleur: Color, icone: String = "", taille: int = 19) -> PanelContainer:
-	var p := PanelContainer.new()
-	var s := Visuel._boite(Charte.PANNEAU_3.lerp(couleur, .2), Color.TRANSPARENT, Charte.RAYON_PETIT, 4)
-	s.content_margin_left = C.px(10); s.content_margin_right = C.px(10)
-	p.add_theme_stylebox_override("panel", s)
-	var r := C.h(6)
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(r)
-	if not icone.is_empty(): r.add_child(_centrer(C.icon(icone, taille, couleur)))
-	var l := _t(texte, taille, couleur.lerp(Charte.IVOIRE, .2), 700)
-	r.add_child(l)
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return p
-
 static func _couleur_code(code: String) -> Color:
 	return {"V": Charte.GAIN, "D": Charte.PERTE, "N": Charte.IVOIRE_2}.get(code, Charte.IVOIRE_2)
 
@@ -92,7 +70,7 @@ static func _mot_code(code: String) -> String:
 	return {"V": "Victoire", "D": "Défaite", "N": "Nul"}.get(code, "")
 
 ## Résultat : pastille V / N / D + score (de notre côté), ou « À jouer ».
-static func _resultat(r: Dictionary, compact: bool = false, taille: int = 19, libre: bool = false) -> Control:
+static func _resultat(r: Dictionary, compact: bool = false, taille: int = 19) -> Control:
 	var texte := ""
 	var couleur := Charte.IVOIRE_2
 	var icone := ""
@@ -102,9 +80,9 @@ static func _resultat(r: Dictionary, compact: bool = false, taille: int = 19, li
 			texte = "À jouer"
 			icone = "hourglass"
 			couleur = Charte.IVOIRE if bool(r.prochain) else Charte.IVOIRE_2
-		return Visuel._puce(texte, couleur, icone, taille) if libre else _etiquette(texte, couleur, icone, taille)
+		return Visuel._puce(texte, couleur, icone, taille)
 	texte = str(r.code) if compact else "%s %s" % [r.code, r.score]
-	var p: Control = Visuel._puce(texte, _couleur_code(str(r.code)), "", taille) if libre else _etiquette(texte, _couleur_code(str(r.code)), "", taille)
+	var p: Control = Visuel._puce(texte, _couleur_code(str(r.code)), "", taille)
 	p.accessibility_name = "%s · %s" % [_mot_code(str(r.code)), r.score]
 	return p
 
@@ -353,91 +331,7 @@ static func _montrer(app: Control, defile: ScrollContainer, ligne: Control) -> v
 static func _vide(texte: String = "—") -> Control:
 	return _t(texte, 22, Charte.IVOIRE_2, 600)
 
-# ---------------------------------------------------------------- A : liste à lignes riches
-
-const COL_A := [["DATE · PHASE", 2.3], ["ADVERSAIRE", 3.2], ["LIEU", 3.9], ["COMPÉTITION", 2.3], ["RÉSULTAT", 1.8]]
-
-static func _entetes_a(app: Control) -> Control:
-	var cols: Array = []
-	for c: Array in COL_A: cols.append({"t": c[0], "k": "", "r": c[1]})
-	return Visuel._entetes(app, {"tri": "", "asc": true}, cols)
-
-static func _ligne_a(app: Control, r: Dictionary, index: int) -> Button:
-	var b := Button.new()
-	b.name = "AgendaLigne_" + str(r.id).validate_node_name()
-	b.custom_minimum_size.y = maxi(25, C.px(C.reach(62)))
-	b.accessibility_name = "%s · %s · %s" % [_jour_long(str(r.iso)), r.adv.nom, r.comp_nom]
-	b.tooltip_text = b.accessibility_name
-	b.set_meta("fixture_id", str(r.id))
-	b.set_meta("joue", bool(r.joue))
-	b.pressed.connect(_detail.bind(app, r))
-	var fond := Charte.PANNEAU_3 if bool(r.prochain) else (Color(Charte.CREME, .045) if index % 2 == 0 else Color.TRANSPARENT)
-	SurvolLigne.appliquer(b, false, fond)
-	if bool(r.prochain):
-		var repere := ColorRect.new()
-		repere.color = Charte.IVOIRE
-		repere.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(repere)
-		repere.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-		repere.offset_right = maxf(3.0, C.px(4))
-	var rangee := C.h(8)
-	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(rangee)
-	_marges(rangee)
-	# Date et phase
-	var c: HBoxContainer = SelVue._cellule(COL_A[0][1])
-	rangee.add_child(c.get_meta("enveloppe"))
-	var v := C.v(0)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	C.fill(v)
-	_centrer(v)
-	v.add_child(_t(_jour(str(r.iso)) + (" · " + str(r.heure) if not str(r.heure).is_empty() else ""), 21, Charte.IVOIRE, 700))
-	v.add_child(_t(str(r.phase), 16, Charte.IVOIRE_3, 600))
-	c.add_child(v)
-	# Adversaire
-	c = SelVue._cellule(COL_A[1][1])
-	rangee.add_child(c.get_meta("enveloppe"))
-	c.add_child(_embleme(r, r.adv, 34))
-	c.add_child(_nom_lien(app, r, r.adv, 24))
-	# Lieu
-	c = SelVue._cellule(COL_A[2][1])
-	rangee.add_child(c.get_meta("enveloppe"))
-	c.add_child(_icone_lieu(str(r.lieu_genre)))
-	var lieu := str(r.lieu) if not str(r.lieu).is_empty() else _mot_lieu(str(r.lieu_genre))
-	var etiquette_lieu := _t(lieu, 19, Charte.IVOIRE_2, 600)
-	etiquette_lieu.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	etiquette_lieu.max_lines_visible = 2
-	c.add_child(etiquette_lieu)
-	# Compétition
-	c = SelVue._cellule(COL_A[3][1])
-	rangee.add_child(c.get_meta("enveloppe"))
-	c.add_child(_etiquette(str(r.comp_nom), r.couleur, "trophy", 18))
-	# Résultat
-	c = SelVue._cellule(COL_A[4][1])
-	rangee.add_child(c.get_meta("enveloppe"))
-	c.add_child(_resultat(r))
-	return b
-
-static func _page_a(app: Control, lignes: Array, ajouts: Array, nom: String) -> Control:
-	var page := _page(nom)
-	page.add_child(_barre(app, lignes, ajouts))
-	var visibles := _filtrer(app, lignes)
-	var corps := C.v(0)
-	var liste := _liste_defilante(_entetes_a(app), corps)
-	page.add_child(liste[0])
-	var repere: Control = null
-	var jouees: Array = []
-	if visibles.is_empty(): corps.add_child(_vide())
-	for i in visibles.size():
-		var ligne := _ligne_a(app, visibles[i], i)
-		corps.add_child(ligne)
-		if bool(visibles[i].joue): jouees.append(ligne)
-		if bool(visibles[i].prochain) and repere == null: repere = ligne
-	# Défilement : les trois derniers résultats puis la prochaine rencontre.
-	_montrer(app, liste[1], jouees[maxi(0, jouees.size() - 3)] if not jouees.is_empty() else repere)
-	return page
-
-# ---------------------------------------------------------------- B : carnet rhabillé en liste groupée
+# ---------------------------------------------------------------- club : carnet rhabillé en liste groupée par mois
 
 const COL_B := [["JOUR", 2.4], ["DOMICILE", 3.3], ["SCORE", 1.6], ["EXTÉRIEUR", 3.3], ["RÉSULTAT", 1.3]]
 
@@ -452,7 +346,7 @@ static func _cote_b(app: Control, r: Dictionary, cote: Dictionary, droite: bool)
 	if droite: nom.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	return [nom, _embleme(r, cote, 32)]
 
-static func _ligne_b(app: Control, r: Dictionary, index: int, par_competition: bool = false) -> Button:
+static func _ligne_b(app: Control, r: Dictionary, index: int) -> Button:
 	var b := Button.new()
 	b.name = "AgendaLigne_" + str(r.id).validate_node_name()
 	b.custom_minimum_size.y = maxi(25, C.px(C.reach(62)))
@@ -477,8 +371,10 @@ static func _ligne_b(app: Control, r: Dictionary, index: int, par_competition: b
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	C.fill(v)
 	_centrer(v)
-	v.add_child(_t(_jour(str(r.iso)), 21, Charte.IVOIRE, 700))
-	v.add_child(_t(str(r.phase) if par_competition else "%s · %s" % [r.phase, r.comp_nom], 15, r.couleur.lerp(Charte.IVOIRE, .2), 600))
+	var date := _t(_jour(str(r.iso)), 21, Charte.IVOIRE, 700)
+	date.name = "CalendarFixtureDate"
+	v.add_child(date)
+	v.add_child(_t("%s · %s" % [r.phase, r.comp_nom], 15, r.couleur.lerp(Charte.IVOIRE, .2), 600))
 	c.add_child(v)
 	c = SelVue._cellule(COL_B[1][1])
 	rangee.add_child(c.get_meta("enveloppe"))
@@ -489,10 +385,9 @@ static func _ligne_b(app: Control, r: Dictionary, index: int, par_competition: b
 	rangee.add_child(c.get_meta("enveloppe"))
 	var centre: Control
 	if bool(r.joue):
-		var score: Variant = (r.brut as Dictionary).get("score") if str(r.genre) == "club" else (r.brut as Dictionary).get("result")
+		var score: Variant = (r.brut as Dictionary).get("score")
 		var sd := ""
-		if str(r.genre) == "club" and score is Array and (score as Array).size() == 2: sd = "%s – %s" % [GameSkin.n(score[0]), GameSkin.n(score[1])]
-		elif str(r.genre) == "nation" and score is Dictionary: sd = "%s – %s" % [GameSkin.n(int(score.get("home", 0))), GameSkin.n(int(score.get("away", 0)))]
+		if score is Array and (score as Array).size() == 2: sd = "%s – %s" % [GameSkin.n(score[0]), GameSkin.n(score[1])]
 		centre = _t(sd if not sd.is_empty() else "—", 24, Charte.IVOIRE, 800)
 	else:
 		centre = _t(str(r.heure) if not str(r.heure).is_empty() else "—", 22, Charte.IVOIRE_2, 700)
@@ -505,45 +400,49 @@ static func _ligne_b(app: Control, r: Dictionary, index: int, par_competition: b
 	c.add_child(e[0])
 	c = SelVue._cellule(COL_B[4][1])
 	rangee.add_child(c.get_meta("enveloppe"))
-	c.add_child(_resultat(r, true, 19, true))
+	c.add_child(_resultat(r, true, 19))
 	return b
 
-static func _groupes_b(corps: VBoxContainer, app: Control, visibles: Array, par_competition: bool) -> Control:
+static func _groupes_b(corps: VBoxContainer, app: Control, visibles: Array) -> Control:
 	var compte := {}
 	for r: Dictionary in visibles:
-		var cle := str(r.comp_nom) if par_competition else _mois_groupe(str(r.iso))
+		var cle := _mois_groupe(str(r.iso))
 		compte[cle] = int(compte.get(cle, 0)) + 1
 	var dernier := ""
 	var prochaine: Control = null  # troisième dernière rencontre jouée, sinon la prochaine : repère du défilement
 	var jouees: Array = []
 	var rang := 0
+	var bandeau: Control = null
 	for r: Dictionary in visibles:
-		var cle := str(r.comp_nom) if par_competition else _mois_groupe(str(r.iso))
+		var cle := _mois_groupe(str(r.iso))
 		if cle != dernier:
 			dernier = cle
 			rang = 0
-			corps.add_child(Visuel._bandeau_groupe(cle.to_upper() if par_competition else cle, int(compte[cle]), r.couleur if par_competition else Charte.IVOIRE_2, "AgendaGroupe_" + cle.validate_node_name()))
-		var ligne := _ligne_b(app, r, rang, par_competition)
+			bandeau = Visuel._bandeau_groupe(cle, int(compte[cle]), Charte.IVOIRE_2, "AgendaGroupe_" + cle.validate_node_name())
+			corps.add_child(bandeau)
+		var ligne := _ligne_b(app, r, rang)
+		ligne.set_meta("bandeau", bandeau)
 		rang += 1
 		corps.add_child(ligne)
 		if bool(r.joue): jouees.append(ligne)
 		if bool(r.prochain) and prochaine == null: prochaine = ligne
-	return jouees[maxi(0, jouees.size() - 3)] if not jouees.is_empty() else prochaine
+	var cible: Control = jouees[maxi(0, jouees.size() - 3)] if not jouees.is_empty() else prochaine
+	# Défilement jusqu'au bandeau du mois de la ligne visée : la première ligne visible garde toujours son mois.
+	return cible.get_meta("bandeau") if cible != null and cible.get_meta("bandeau") != null else cible
 
-static func _page_b(app: Control, lignes: Array, ajouts: Array, nom: String, par_competition: bool, tete: Array = []) -> Control:
-	var page := _page(nom)
-	for t: Control in tete: page.add_child(t)
+static func _page_b(app: Control, lignes: Array, ajouts: Array) -> Control:
+	var page := _page("CarnetCalendar")
 	page.add_child(_barre(app, lignes, ajouts))
 	var visibles := _filtrer(app, lignes)
 	var corps := C.v(0)
 	var liste := _liste_defilante(_entetes_b(app), corps)
 	page.add_child(liste[0])
 	if visibles.is_empty(): corps.add_child(_vide())
-	var prochaine: Control = _groupes_b(corps, app, visibles, par_competition)
+	var prochaine: Control = _groupes_b(corps, app, visibles)
 	_montrer(app, liste[1], prochaine)
 	return page
 
-# ---------------------------------------------------------------- C : bandes datées par fenêtre (sélection)
+# ---------------------------------------------------------------- sélectionneur : bandes datées par fenêtre
 
 ## Fenêtres : rencontres d'une même compétition séparées de moins de 21 jours.
 static func _fenetres(lignes: Array) -> Array:
@@ -565,9 +464,9 @@ static func _plage(a: String, b: String) -> String:
 	if pa[1] == pb[1]: return "%d – %d %s" % [int(pa[2]), int(pb[2]), MOIS[int(pa[1]) - 1]]
 	return "%d %s – %d %s" % [int(pa[2]), MOIS[int(pa[1]) - 1], int(pb[2]), MOIS[int(pb[1]) - 1]]
 
-static func _pastille_match(app: Control, r: Dictionary) -> Button:
+static func _pastille_match(app: Control, r: Dictionary, nom: String = "") -> Button:
 	var b := Button.new()
-	b.name = "AgendaLigne_" + str(r.id).validate_node_name()
+	b.name = nom if not nom.is_empty() else "AgendaLigne_" + str(r.id).validate_node_name()
 	b.set_meta("fixture_id", str(r.id))
 	b.set_meta("joue", bool(r.joue))
 	b.custom_minimum_size = Vector2(maxi(C.px(270), 225), maxi(25, C.px(C.reach(84))))
@@ -592,7 +491,7 @@ static func _pastille_match(app: Control, r: Dictionary) -> Button:
 	haut.add_child(_icone_lieu(str(r.lieu_genre), Charte.IVOIRE_2, 18))
 	var p: Control
 	if not bool(r.joue) and not str(r.heure).is_empty(): p = Visuel._puce(str(r.heure), Charte.IVOIRE if bool(r.prochain) else Charte.IVOIRE_2, "clock", 16)
-	else: p = _resultat(r, false, 16, true)
+	else: p = _resultat(r, false, 16)
 	p.size_flags_horizontal = Control.SIZE_SHRINK_END
 	haut.add_child(p)
 	var bas := C.h(8)
@@ -610,24 +509,23 @@ static func _page_c(app: Control, lignes: Array, ajouts: Array) -> Control:
 	var liste := _liste_defilante(null, corps)
 	page.add_child(liste[0])
 	var today: String = _iv()._today(app.model)
+	# Rencontre du jour et prochaine rencontre : mêmes repères que l'ancienne page (noms gardés).
+	var du_jour := ""
+	var suivante := ""
+	for r: Dictionary in lignes:
+		if du_jour.is_empty() and str(r.iso) == today: du_jour = str(r.id)
+		if suivante.is_empty() and not bool(r.joue) and str(r.iso) > today: suivante = str(r.id)
 	var fenetres := _fenetres(visibles)
 	var aujourdhui_pose := false
 	var prochaine: Control = null
 	if fenetres.is_empty(): corps.add_child(_vide())
 	for fen: Dictionary in fenetres:
+		# Fenêtre en cours : le repère « Aujourd'hui » se place entre ses rencontres (passées / à venir), pas au-dessus.
+		var en_cours: bool = not today.is_empty() and str(fen.debut) <= today and str(fen.fin) >= today
+		var repere_dedans := en_cours and not aujourdhui_pose
 		if not aujourdhui_pose and str(fen.fin) >= today and not today.is_empty():
 			aujourdhui_pose = true
-			var rep := C.h(10)
-			rep.name = "AgendaAujourdhui"
-			var barre := ColorRect.new()
-			barre.color = Charte.DORE
-			barre.custom_minimum_size = Vector2(0, maxf(2.0, C.px(3)))
-			barre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			barre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			rep.add_child(Visuel._puce("Aujourd'hui · " + _jour(today), Charte.DORE, "flag", 19))
-			rep.add_child(barre)
-			corps.add_child(rep)
+			if not repere_dedans: corps.add_child(_trait_aujourdhui(today))
 		var carte := PanelContainer.new()
 		carte.name = "AgendaFenetre_" + str(fen.cle).validate_node_name() + "_" + str(fen.debut)
 		carte.add_theme_stylebox_override("panel", Charte.ombrer(Visuel._boite(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_CARTE, 12), Charte.RAYON_CARTE))
@@ -651,23 +549,55 @@ static func _page_c(app: Control, lignes: Array, ajouts: Array) -> Control:
 		flux.add_theme_constant_override("v_separation", C.px(8))
 		col.add_child(flux)
 		for r: Dictionary in fen.rencontres:
-			var m := _pastille_match(app, r)
+			if repere_dedans and (str(r.iso) > today or (str(r.iso) == today and not bool(r.joue))):
+				repere_dedans = false
+				flux.add_child(_repere_du_jour(today))
+			var m := _pastille_match(app, r, "InternationalTodayFixture" if str(r.id) == du_jour else "InternationalNextFixture" if str(r.id) == suivante else "")
 			flux.add_child(m)
 			if bool(r.prochain): prochaine = carte
+		if repere_dedans: flux.add_child(_repere_du_jour(today))
 		corps.add_child(carte)
+	if not aujourdhui_pose and not today.is_empty(): corps.add_child(_trait_aujourdhui(today))
 	_montrer(app, liste[1], prochaine)
 	return page
 
+## Repère « Aujourd'hui » dans une fenêtre en cours : trait doré vertical et date, entre deux pastilles.
+static func _repere_du_jour(today: String) -> Control:
+	var rep := C.h(6)
+	rep.name = "AgendaAujourdhui"
+	rep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var barre := ColorRect.new()
+	barre.color = Charte.DORE
+	barre.custom_minimum_size = Vector2(maxf(2.0, C.px(3)), 0)
+	barre.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rep.add_child(barre)
+	rep.add_child(_centrer(Visuel._puce("Aujourd'hui · " + _jour(today), Charte.DORE, "flag", 19)))
+	return rep
+
+## Trait « Aujourd'hui » posé avant la première fenêtre qui n'est pas terminée (ou en bas si toutes le sont).
+static func _trait_aujourdhui(today: String) -> Control:
+	var rep := C.h(10)
+	rep.name = "AgendaAujourdhui"
+	var barre := ColorRect.new()
+	barre.color = Charte.DORE
+	barre.custom_minimum_size = Vector2(0, maxf(2.0, C.px(3)))
+	barre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	barre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rep.add_child(Visuel._puce("Aujourd'hui · " + _jour(today), Charte.DORE, "flag", 19))
+	rep.add_child(barre)
+	return rep
+
 # ---------------------------------------------------------------- points d'entrée
 
-static func club(app: Control, choix: String) -> Control:
+static func club(app: Control) -> Control:
 	var lignes := lignes_club(app)
-	var ajouts := _bandeau_preparation(app, lignes)
-	var page: Control = _page_a(app, lignes, ajouts, "CarnetCalendar") if choix == "A" else _page_b(app, lignes, ajouts, "CarnetCalendar", false)
+	var page: Control = _page_b(app, lignes, _bandeau_preparation(app, lignes))
 	Visuel.marquer(page)
 	return page
 
-static func nation(app: Control, choix: String) -> Control:
+static func nation(app: Control) -> Control:
 	var iv := _iv()
 	var lignes := lignes_nation(app)
 	var ajouts: Array = []
@@ -682,66 +612,15 @@ static func nation(app: Control, choix: String) -> Control:
 			app._navigate("Sélections"), "InternationalSheetOpen", "folder", 19)
 		feuille.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
 		ajouts.append(feuille)
-	var tete: Array = []
-	var page: Control
-	match choix:
-		"A": page = _page_a(app, lignes, ajouts, "InternationalCalendar")
-		"B": page = _page_b(app, lignes, ajouts, "InternationalCalendar", true, _tete_nation(app, lignes))
-		_: page = _page_c(app, lignes, ajouts)
+	elif not iv.current_fixture(app.model).is_empty():
+		# Rencontre du jour sans feuille à préparer : on la joue d'ici, comme sur l'ancienne page.
+		var jouer := Visuel._pilule("Jouer", Charte.GAIN, func(): iv.play_current(app), "NationalPlayMatch", "ball", 19)
+		jouer.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
+		jouer.disabled = bool(app.waiting)
+		ajouts.append(jouer)
+	var page: Control = _page_c(app, lignes, ajouts)
 	Visuel.marquer(page)
 	return page
-
-## B (sélection) : l'« aujourd'hui » et le « prochain match » de l'ancienne page, en une carte cliquable et une pastille de date.
-static func _tete_nation(app: Control, lignes: Array) -> Array:
-	var iv := _iv()
-	var today: String = iv._today(app.model)
-	var rang := C.h(10)
-	rang.name = "AgendaCartes"
-	var cartes: Array = []
-	for r: Dictionary in lignes:
-		if str(r.iso) == today:
-			cartes.append(["AUJOURD'HUI", r, "InternationalTodayFixture"])
-			break
-	for r: Dictionary in lignes:
-		if bool(r.prochain) and str(r.iso) != today:
-			cartes.append(["PROCHAIN MATCH", r, "InternationalNextFixture"])
-			break
-	var date := Visuel._puce("Aujourd'hui · " + _jour(today), Charte.DORE, "flag", 20)
-	date.name = "InternationalTodayFixture" if cartes.is_empty() or cartes[0][0] != "AUJOURD'HUI" else "InternationalTodayDate"
-	_centrer(date)
-	rang.add_child(date)
-	for spec: Array in cartes:
-		var r: Dictionary = spec[1]
-		var carte := Button.new()
-		carte.name = spec[2]
-		carte.custom_minimum_size.y = maxi(25, C.px(C.reach(64)))
-		carte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		carte.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var normal := Charte.ombrer(Visuel._boite(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_CARTE, 12), Charte.RAYON_CARTE)
-		var survol := Charte.ombrer(Visuel._boite(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_CARTE, 12), Charte.RAYON_CARTE)
-		carte.add_theme_stylebox_override("normal", normal)
-		for etat in ["hover", "pressed", "hover_pressed"]: carte.add_theme_stylebox_override(etat, survol)
-		carte.add_theme_stylebox_override("focus", Visuel._boite(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_CARTE))
-		var ligne := C.h(12)
-		ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		carte.add_child(ligne)
-		ligne.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		ligne.offset_left = C.px(16)
-		ligne.offset_right = -C.px(16)
-		ligne.add_child(_centrer(C.label(str(spec[0]), 18, Charte.IVOIRE_2, true, 800)))
-		ligne.add_child(_centrer(C.label(_jour(str(r.iso)) + (" · " + str(r.heure) if not str(r.heure).is_empty() else ""), 20, Charte.IVOIRE, true, 700)))
-		ligne.add_child(_embleme(r, r.dom, 36))
-		ligne.add_child(_centrer(C.label("%s – %s" % [r.dom.nom, r.ext.nom], 26, Charte.IVOIRE, true, 800)))
-		ligne.add_child(_embleme(r, r.ext, 36))
-		if str(spec[0]) == "PROCHAIN MATCH":
-			var jours := _jours_entre(today, str(r.iso))
-			var j := Visuel._puce("J-%d" % jours, Charte.INTENSIF, "hourglass", 19)
-			ligne.add_child(_centrer(j))
-		carte.pressed.connect(_detail.bind(app, r))
-		carte.accessibility_name = "%s · %s – %s" % [spec[0], r.dom.nom, r.ext.nom]
-		carte.tooltip_text = carte.accessibility_name
-		rang.add_child(carte)
-	return [rang]
 
 # ---------------------------------------------------------------- petite fenêtre du match (anthracite satiné)
 
@@ -845,7 +724,7 @@ static func _detail(app: Control, r: Dictionary) -> void:
 			var vs := _t(_heure_ou_vs(r), 44, Charte.IVOIRE_2, 800)
 			vs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			centre.add_child(vs)
-		var res_p := _resultat(r, false, 22, true)
+		var res_p := _resultat(r, false, 22)
 		res_p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		centre.add_child(res_p)
 		ligne.add_child(_cote_fenetre(app, r, r.ext, _rang_mondial(app, str(r.ext.id)) if str(r.genre) == "nation" else ""))

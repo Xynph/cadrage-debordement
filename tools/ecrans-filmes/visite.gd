@@ -1057,8 +1057,8 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			app._navigate("Calendrier")
 			await stabiliser()
 			if bool(ecran.get("detail", false)):
-				var lignes: Array = app.find_children("AgendaLigne_*", "Button", true, false)
-				if lignes.is_empty(): return {"statut": "indisponible", "note": "aucune ligne d'agenda (options CD_OPTION_AGENDA absentes ?)"}
+				var lignes: Array = app.find_children("*", "Button", true, false).filter(func(b: Button): return b.has_meta("fixture_id") and b.is_visible_in_tree())
+				if lignes.is_empty(): return {"statut": "indisponible", "note": "aucune rencontre dans l'agenda"}
 				var choisie: Button = lignes[0]
 				for ligne: Button in lignes:
 					if bool(ligne.get_meta("joue", false)): choisie = ligne
