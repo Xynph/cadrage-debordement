@@ -34,6 +34,9 @@ static func navigate(m: Control, target: String, remember_ui: bool, keep_subview
 ## Referme les sous-pages mémorisées (fiche joueur, onglets, pages de Recrutement, Formation, Staff…) : le menu rouvre l'écran lui-même.
 static func forget_subpages(m: Control, target: String) -> void:
 	if target == "Effectif": m.set_meta("immersive08_full_player",false)
+	# Filtre « une sélection » des Disponibilités : il ne vit que pour l'arrivée depuis sa fiche (preparer_lecture).
+	if not m.management_ui.erase("international_arrivee") and m.management_ui.has("selections_dispo"):
+		load("res://ui/selections_visuel.gd").filtrer_nation(m, "")
 	# Fiche joueur d'une piste ou d'un Espoir : le menu rouvre l'écran lui-même.
 	m.management_ui.erase("fiche_joueur")
 	# Sous-page de la Composition (tireurs, espoir, renforts) : le menu rouvre l'écran lui-même.
