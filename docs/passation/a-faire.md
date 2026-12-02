@@ -168,3 +168,11 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - « 0 sur 3 » : carte et guidage comptent la même liste ; 3 pas seulement quand la carrière n'a pas de préparation (créée sans départ choisi : tests, sondes), amicaux et stage n'existant pas. L'écran de création envoie toujours un départ (5 pas). Départ « Veille de la 1re journée » : amicaux et stage, menés par le staff et non modifiables, comptent FAIT (« 2 sur 5 » d'emblée ; décision du directeur, 02/12, réversible ; `gabi_premiers_pas._regle`, `godot-gabi-guidage`).
 - À 2560×1440, le bas de la bulle ouverte dépasse de quelques pixels sous le bloc Saison (rien de couvert).
 - La bulle ouverte se referme seule après le temps de lecture.
+
+### P3. Restes du chantier « écrans restants de l'audit » (01-02/12/2026)
+- Sélections : Précédent/Suivant tourne en rond sur la vue d'ensemble après Disponibilités > Convocations > une nation ; la page Compétitions ouverte depuis la fiche nationale garde l'ancien style ; seules les nations ayant une fiche moteur sont cliquables au classement mondial.
+- Création de carrière : l'écran « Sélection seule » garde l'ancien style ; Échap à l'étape 2 (et depuis les packs) revient à l'Accueil, pas à l'étape précédente ; président et rivalités souvent absents des données (« — »).
+- Accueil et Réglages pas encore passés à la charte (Réglages : « Y aller » vers une conférence à vérifier, étoiles de vitesse, textes très petits).
+- Agenda : la petite fenêtre d'un match écrit « 25 – 19 » puis « D 19 – 25 » ; les bandes du sélectionneur n'affichent pas l'année ; à 1920×1080 et plus un club garde Compétitions › Calendrier (à confirmer par Léo s'il veut l'agenda).
+- Gabi : sur les écrans denses la bulle ouverte au clic passe sur des lignes de la page ; les raccourcis de navigation peuvent rester bloqués tant qu'une infobulle est affichée (`navigation_controller._has_popup`) ; pas d'art pour « pointer du doigt » ni pour la joie ; ovale du médaillon doré ou crème : Léo n'a pas répondu.
+- Données : de vrais noms de stades s'affichent (liste des clubs, calendrier de sélection) : traité à part par le directeur.
