@@ -390,6 +390,10 @@ func _layout_bulle() -> void:
 	# Quelle que soit la place libre trouvée, la bulle reste entière dans l'application.
 	x = clampf(x, 8.0, maxf(8.0, app.size.x - width - 8.0))
 	y = clampf(y, y_min, maxf(y_min, app.size.y - height - 8.0))
+	# Bulle très haute remontée sur « Continuer » : sous le bouton si elle y tient, sinon à sa gauche (rien de tronqué).
+	if au_dessus and Rect2(x, y, width, height).intersects(rect_continuer):
+		if rect_continuer.end.y + 12.0 + height <= app.size.y - 8.0: y = rect_continuer.end.y + 12.0
+		else: x = maxf(8.0, rect_continuer.position.x - width - 12.0)
 	_bulle.cible = _tete_bureau() - Vector2(x, y) if dans_zone else (face.get_center() - Vector2(x, y) if au_dessus else Vector2.INF)
 	# Le bouton a bougé ou changé de taille pendant la descente : la bulle se replace tout de suite, sans finir l'animation vers l'ancienne place.
 	if (continuer_change or hauteur_change) and _bulle_tween != null and _bulle_tween.is_running():
