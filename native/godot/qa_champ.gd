@@ -282,12 +282,14 @@ func _receive_078_calendars() -> void:
 	good = _check(shared.size()==1 and str(shared[0].venue)==nz and shared[0].date=="2027-04-02","Super Round de Christchurch conservé sur terrain neutre") and good
 	if not pacific.is_empty(): good = (await _calendar_venue(pacific[0], nz)) and good
 	await _capture("pacifique-calendrier-2560")
+	if not await _ask("new_career",{"mode":mode,"club":79},"Calendrier"): return
+	var usual := str(app.model.club.get("stadium",""))
+	good = _check(app.model.calendar.any(func(f):return int(f.home.id)==79 and not str(f.venue) in ["",usual,"Stade à confirmer"]),"autre terrain distinct du stade principal à domicile") and good
 	if not await _ask("new_career",{"mode":mode,"club":85},"Calendrier"): return
 	var sayama := "Stade de la Plaine"
 	var jp: Array = app.model.calendar.filter(func(f):return f.competitionId=="jlo-d2")
 	var first_home: Array = jp.filter(func(f):return int(f.home.id)==85 and f.date=="2026-12-27")
 	good = _check(jp.size()==14 and first_home.size()==1 and first_home[0].venue==sayama,"premier match à domicile au stade de Sayama") and good
-	good = _check(jp.any(func(f):return int(f.home.id)==85 and str(f.venue).contains("Kawagoe Sports Park")),"enceinte secondaire de Kawagoe distincte du stade principal") and good
 	if first_home.size() == 1: good = (await _calendar_venue(first_home[0], sayama)) and good
 	await _capture("japon-calendrier-2560")
 	app._navigate("Club")
