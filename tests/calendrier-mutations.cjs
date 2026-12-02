@@ -375,9 +375,13 @@ test('Performance : clôture de semaine avec approches de pré-contrat', { timeo
       return { ms: Math.min(...t), n };
     } finally { restaurer(); jeu.fermer(); }
   };
-  const sans = mesure(false), avec = mesure(true);
-  console.log(`clôture de semaine : sans approche ${sans.ms} ms, avec approches ${avec.ms} ms (${avec.n} approches)`);
-  assert.equal(sans.n, 0); assert.ok(avec.n >= 2, 'approches tirées : ' + avec.n);
+  // Chrono au meilleur de 3 mesures, comme la cadence journalière de vente-joueurs (accord de Léo via le directeur, 01/12/2026) :
+  // une charge ponctuelle du runner ne doit pas faire échouer le test (1 échec sur 15 runs de main : 1 885 ms pour 1 500). Seuil inchangé.
+  const essais = [];
+  for (let i = 0; i < 3; i++) essais.push({ sans: mesure(false), avec: mesure(true) });
+  const { sans, avec } = essais.reduce((a, b) => (b.avec.ms - b.sans.ms < a.avec.ms - a.sans.ms ? b : a));
+  console.log(`clôture de semaine : sans approche ${sans.ms} ms, avec approches ${avec.ms} ms (${avec.n} approches ; surcoûts des 3 mesures : ${essais.map(e => e.avec.ms - e.sans.ms).join(' / ')} ms)`);
+  for (const e of essais) { assert.equal(e.sans.n, 0); assert.ok(e.avec.n >= 2, 'approches tirées : ' + e.avec.n); }
   assert.ok(avec.ms - sans.ms <= surcoutMax(sans.ms), `surcoût ${avec.ms - sans.ms} ms > ${surcoutMax(sans.ms)} ms`);
   assert.ok(avec.ms < 15000);
 });
