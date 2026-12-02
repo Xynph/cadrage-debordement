@@ -301,7 +301,9 @@ static func intro_on_screen(application: Node) -> bool:
 func _has_dialog(node: Node) -> bool:
 	for child in node.get_children():
 		if child == self: continue # Our voice/speed menus belong to the guide itself.
-		if child is Window and child.visible: return true
+		# Infobulle native (PopupPanel « TooltipPanel » posée sous le contrôle survolé) : ce n'est pas une fenêtre ouverte.
+		# Sans cela, l'infobulle de Gabi lui-même bloquait le clic sur Gabi quand la souris s'y était posée (02/12/2026).
+		if child is Window and child.visible and not (child is PopupPanel and (child as PopupPanel).theme_type_variation == &"TooltipPanel"): return true
 		if _has_dialog(child): return true
 	return false
 

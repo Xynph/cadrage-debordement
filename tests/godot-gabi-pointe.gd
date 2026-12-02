@@ -342,6 +342,17 @@ func jamais_seule() -> void:
 	check(bulle.visible and str(coach._bulle_texte.text) == str(saison.get("text", "")), "Fin de saison : le mot s'ouvre au clic sur Gabi, même contenu")
 	coach.fermer_bulle()
 
+## Attend l'ÉTAT calme avant d'injecter une alerte : aucune réponse du moteur en vol et contexte réel de l'écran déjà
+## réexaminé par Gabi (coach_canvas._process). Sinon ce réexamen tardif (modèle réel, sans fatigue) tombe pendant le
+## settle et efface à bon droit l'alerte injectée : vu en CI lente le 02/12 (« elle attend le clic » rouge).
+func gabi_au_calme() -> void:
+	var coach: Control = app.coach
+	var until := Time.get_ticks_msec() + 30000
+	while Time.get_ticks_msec() < until and (app.waiting or str(coach._contexte_examine) != coach._career_context(app.model) + "|" + str(app.route)):
+		await process_frame
+	await settle()
+	check(not app.waiting and str(coach._contexte_examine) == coach._career_context(app.model) + "|" + str(app.route), "Gabi au calme : contexte réel examiné, aucune réponse en vol (%s)" % str(app.route))
+
 ## Avant-match (route Match, aucun direct) : les alertes fatigue et protocole des Bleus n'ouvrent plus la bulle seules
 ## (choix de Léo, 02/12) ; elles attendent le vrai clic sur Gabi et s'ouvrent avec leur contenu et « Suivre le conseil ».
 ## Le direct garde l'ancienne règle. Les alertes viennent d'une copie du modèle réel, avec les données du moteur ajoutées.
@@ -357,6 +368,7 @@ func avant_match_au_clic() -> void:
 	if coach.expanded: coach.close()
 	coach.fermer_bulle(); coach._attente.clear()
 	app._navigate("Match"); await settle(40)
+	await gabi_au_calme()
 	check(is_instance_valid(coach._bandeau) and coach._bandeau.is_visible_in_tree() and coach._adjoint_actif(), "Avant-match : Gabi présent")
 	check(not bulle.visible or str(coach._contenu.get("genre", "")) == "accueil", "Avant-match : aucune bulle ouverte d'elle-même en arrivant (%s)" % str(coach._contenu.get("titre", "")))
 	check(str(app.route) == "Match" and app._live().is_empty(), "Avant-match ouvert, aucun direct")
@@ -372,6 +384,7 @@ func avant_match_au_clic() -> void:
 	modele.clubLife.doublons = {"applies": true, "reposer": [{"playerId": sortant}], "changes": [change]}
 	for cas: Array in [["fatigue", "_alerte_fatigue", "GABI · FATIGUE"], ["bleus", "_alerte_bleus", "GABI · PROTOCOLE DES BLEUS"]]:
 		var nom := "Avant-match, alerte " + str(cas[0])
+		await gabi_au_calme()
 		coach.fermer_bulle(); coach._attente.clear()
 		# L'alerte réelle du jour a pu être dite en arrivant : la clé du jour est retirée pour la rejouer.
 		coach.profile.data.events = coach.profile.data.events.filter(func(k: Variant) -> bool: return not str(k).begins_with(str(cas[0]) + ":"))
