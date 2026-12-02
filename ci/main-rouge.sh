@@ -8,22 +8,22 @@ TABLEAU=591
 RUN_URL="https://github.com/$REPO/actions/runs/$RUN_ID"
 log() { echo "[main-rouge] $*"; }
 
-# Run « push » de main (garde Godot, accord de Léo via le directeur, 01/12/2026) : seul un échec des seuls jobs
-# « Godot i/3 » (et de « Validation CI », qui en dépend) est traité ; un échec JS sur push reste hors de ce script.
+# EVENT=push : run rouge du workflow « Garde Godot » (godot-garde.yml ; accord de Léo via le directeur, 02/12/2026), le
+# seul push que main-rouge.yml transmet. Seuls ses jobs « Godot i/3 » sont traités ; un autre job rouge n'est pas la garde.
 # Première tentative : relance UNE fois les jobs en échec ; encore rouge : « GODOT ROUGE » sur #591. Jamais de retour arrière.
 if [[ "${EVENT:-schedule}" == "push" ]]; then
-  # Échec, annulation (coupure du job, runner perdu) et délai comptent : un job Godot annulé laisse « Validation CI » seul en échec.
+  # Échec, annulation (coupure du job, runner perdu) et délai comptent.
   mapfile -t echecs < <(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=50" --jq '.jobs[] | select(.conclusion=="failure" or .conclusion=="cancelled" or .conclusion=="timed_out") | .name')
   godot=()
   for nom in "${echecs[@]}"; do
     if [[ "$nom" =~ ^Godot\ [1-9][0-9]*/[1-9][0-9]*$ ]]; then godot+=("$nom")
-    elif [[ "$nom" != "Validation CI" ]]; then log "échec hors garde Godot ($nom) : rien à faire ici ($RUN_URL)"; exit 0
+    else log "échec hors garde Godot ($nom) : rien à faire ici ($RUN_URL)"; exit 0
     fi
   done
   (( ${#godot[@]} > 0 )) || { log "aucun job Godot en échec : rien à faire ($RUN_URL)"; exit 0; }
   if (( ATTEMPT < 2 )); then
     log "garde Godot rouge : relance unique des jobs en échec (${godot[*]}) ($RUN_URL)"
-    [[ "$ESSAI" == "true" ]] || gh run rerun "$RUN_ID" --repo "$REPO" --failed || log "relance impossible"
+    [[ "$ESSAI" == "true" ]] || gh run rerun "$RUN_ID" --repo "$REPO" --failed || gh run rerun "$RUN_ID" --repo "$REPO" || log "relance impossible"
     exit 0
   fi
   liste=$(printf '%s, ' "${godot[@]}"); liste="${liste%, }"

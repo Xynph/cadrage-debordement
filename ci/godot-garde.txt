@@ -4,7 +4,8 @@
 #
 # Format : un chemin de suite par ligne (tests/godot-<nom>.cjs), « # » ouvre un commentaire.
 # Deux sections : [minimale] puis [elargie] ; l'élargie s'AJOUTE à la minimale (18 suites au total).
-#   - push de main : minimale + élargie, trois jobs « Godot i/3 » (node ci/shard-tests.cjs <i> godot-garde 3) ;
+#   - push de main : minimale + élargie, trois jobs « Godot i/3 » du workflow « Garde Godot » (.github/workflows/godot-garde.yml,
+#     node ci/shard-tests.cjs <i> godot-garde 3) ;
 #   - PR prête touchant Godot : la minimale s'ajoute au mode rapide, sur les jobs Godot existants.
 # Chaque suite doit exister, piloter le SDK (process.env.CD_GODOT_EXE) et ne pas porter CD_MODES_HERITES :
 # sinon ci/shard-tests.cjs échoue (jamais une liste vide ni tronquée qui passerait au vert).

@@ -38,6 +38,13 @@ func windows(node: Node) -> Array:
 		found.append_array(windows(child))
 	return found
 
+func escape() -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_ESCAPE
+	event.pressed = true
+	root.push_input(event, true)
+	await settle()
+
 func page() -> Control:
 	return app.find_child("CarnetStandings", true, false) as Control
 
@@ -126,6 +133,11 @@ func run() -> void:
 			var plate := page().find_child("FixtureClub_" + side, true, false) as Button
 			check(plate != null and plate.get_meta("entity_kind", "") == "club", "Rencontre : plaque du club (" + side + ") reliée à sa fiche")
 		check_buttons("Rencontre")
+		# Règle unique d'Échap : retour de la sous-page, jamais le menu de la carrière par-dessus.
+		await escape()
+		check(app.route == "Classements" and not app.management_ui.has("competition_page") and page() != null and page().find_child("StandingsTableFrame", true, false) != null, "Échap sur la rencontre : le classement revient")
+		var rouvrir := page().find_children("CalendarFixture_*", "Button", true, false) if page() != null else []
+		if not app.management_ui.has("competition_page") and not rouvrir.is_empty(): await click(rouvrir[0])
 		var retour := page().find_child("CompetitionPageBack", true, false) as Button
 		check(retour != null, "Retour au classement présent")
 		if retour != null:

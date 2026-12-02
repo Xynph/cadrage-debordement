@@ -60,7 +60,8 @@ func run() -> void:
 	serial=app.bridge._next_id
 	var option := app.find_child("CreationVaryCurrent",true,false) as CheckBox
 	check(option!=null and option.button_pressed,"Niveau variable coché par défaut")
-	check(option.text=="Faire légèrement varier le niveau actuel","Libellé explicite")
+	# Accord de Léo via le directeur, 01/12 : bascule en pastille « Varie ±3 » (aucune phrase d'interface).
+	check(option.text=="Varie ±3","Libellé explicite")
 	await key(option)
 	check(not option.button_pressed and app.management_ui.creation_vary_current==false,"Espace décoche réellement la case")
 	await key(app.find_child("CreationBackToClubs",true,false) as Button)

@@ -96,7 +96,9 @@ func run() -> void:
 	check_options_layout()
 	check(app.find_child("CreationLeagueDetail",true,false)!=null and app.find_child("CreationVaryCurrent",true,false)!=null,"Championnats suivis et niveau de départ sur l’écran des options")
 	var suivis := app.find_child("CreationLeagueDetailCount",true,false) as Label
-	check(suivis!=null and suivis.text.contains("en détail complet sur"),"Championnats suivis : compte affiché")
+	# Accord de Léo via le directeur, 01/12 : le compte s'écrit « n / total en détail » (pastille de l'en-tête du bloc).
+	var format_compte := RegEx.create_from_string("^\\d+ / \\d+ en détail$")
+	check(suivis!=null and format_compte.search(suivis.text)!=null,"Championnats suivis : compte affiché")
 	check(app.find_child("CreationLeagueDetailNames",true,false)==null and app.find_child("CreationLeagueDetailOpen",true,false)==null,"Anciens nœuds de la liste de noms retirés")
 	var pays := 0
 	for code in ["FR","GB","URC","SRP","JP"]:
@@ -124,22 +126,26 @@ func run() -> void:
 		var state_back := (other_back.find_child("CreationLeagueCardState",true,false) as Label).text if other_back!=null else ""
 		check(count_back!=null and count_back.text==count_before and state_back==state_before,"Un second clic remet le championnat comme avant")
 	await capture("creation-2-options-carriere")
-	var choice := app.find_child("CreationStartChoice",true,false) as OptionButton
-	check(choice!=null and choice.item_count==3,"Trois départs proposés")
-	check(choice.selected==0 and choice.get_item_text(0).contains("13 juillet"),"Départ par défaut : reprise des premiers clubs")
+	# Accord de Léo via le directeur, 01/12 : le départ se choisit en trois pastilles à clic direct (CreationStart_<départ>)
+	# au lieu d'un menu déroulant ; mêmes contrôles (trois départs, défaut, infobulle, frise et bulle qui suivent).
+	var choice := app.find_child("CreationStartChoice",true,false) as Container
+	var departs: Array = choice.get_children().filter(func(n: Node) -> bool: return n is BaseButton) if choice!=null else []
+	check(choice!=null and departs.size()==3,"Trois départs proposés")
+	check(departs.size()==3 and (departs[0] as BaseButton).button_pressed and (departs[0] as Button).text.contains("13 juillet"),"Départ par défaut : reprise des premiers clubs")
 	check(app.find_child("CreationStartSentence",true,false)==null,"Plus de phrase sous le choix du départ")
-	check(choice.tooltip_text.contains("13 juillet 2026"),"Conséquences du départ claires, en infobulle")
+	check(departs.size()==3 and (departs[0] as Control).tooltip_text.contains("13 juillet 2026"),"Conséquences du départ claires, en infobulle")
 	var arrival := app.find_child("CreationSeasonArrival",true,false) as Control
 	check(arrival!=null and app.find_child("CreationSeasonStep_first",true,false).is_ancestor_of(arrival),"Frise : arrivée avec les premiers clubs")
-	choice.select(1); choice.item_selected.emit(1); await settle()
-	check(choice.tooltip_text.contains("reprise de ton club"),"L’infobulle suit le choix")
+	await press(app.find_child("CreationStart_club",true,false) as BaseButton)
+	var choisi := app.find_child("CreationStart_club",true,false) as BaseButton
+	check(choisi!=null and choisi.button_pressed and choisi.tooltip_text.contains("reprise de ton club"),"L’infobulle suit le choix")
 	arrival = app.find_child("CreationSeasonArrival",true,false) as Control
 	check(arrival!=null and app.find_child("CreationSeasonStep_club",true,false).is_ancestor_of(arrival),"La frise suit le départ : arrivée à la reprise du club")
 	var gabi := app.find_child("CreationGabiSpeech",true,false) as Label
 	check(gabi!=null and gabi.text.contains("jour de la reprise") and gabi.text.length()<=181,"La bulle de Gabi suit le départ (≤ 181 caractères)")
-	choice.select(2); choice.item_selected.emit(2); await settle()
+	await press(app.find_child("CreationStart_veille",true,false) as BaseButton)
 	check(app.find_child("CreationSeasonStep_eve",true,false)!=null,"Départ veille : étape de la veille dans la frise")
-	choice.select(0); choice.item_selected.emit(0); await settle()
+	await press(app.find_child("CreationStart_premiers-clubs",true,false) as BaseButton)
 	await capture("reprise-creation")
 	if root.size != Vector2i(1920,1080):
 		# Autres tailles (1600×900, 1280×720) : l'écran Options seulement ; la suite (Préparation) est calée sur 1920×1080.

@@ -12,6 +12,9 @@ static func _date(value: Variant) -> String:
 	return P.fixture_date({"date":value}) if value is String and not value.is_empty() else "—"
 
 static func open(app: Control) -> void:
+	# Une fiche nationale restée ouverte ne doit pas masquer la page demandée.
+	if app.management_ui.get("international") is Dictionary: app.management_ui.international.navigation_id = ""
+	load("res://ui/selections_visuel.gd").filtrer_nation(app, "")
 	app.management_ui.international_section = "availability"
 	app._navigate("Sélections")
 
