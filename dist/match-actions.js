@@ -180,9 +180,11 @@ const STAFF_JUDGEMENT={
  // Poids en points de note au poste au niveau minimal, nul à `seuil` ; ×`adversaire` pour l'expérience avant un
  // derby ou contre plus fort. Le staff apprend à connaître un joueur : erreur et penchant diminuent de
  // `apprentissage` par match joué (au moins `minutes`) sous ses ordres, jusqu'à `plancher`. Avis affiché :
- // au plus `max` conseils, écart perçu d'au moins `ecart` points, fraîcheur citée à `fraicheur` points de condition.
+ // au plus `max` conseils, écart perçu d'au moins `ecart` points, fraîcheur citée à `fraicheur` points de condition,
+ // jamais un joueur sous `formeMin` % de condition (décision du 02/12/2026), ni un joueur sous `frais` % à la place d'un
+ // titulaire frais (`frais` : aussi la condition minimale d'un remplaçant proposé par le conseil de fatigue).
  composition:{seuil:70,penchant:7,penchants:['experience','forme'],adversaire:1.5,apprentissage:.06,plancher:.4,minutes:20,
-  avis:{max:4,ecart:1.5,fraicheur:10,forme:6.5,formeBasse:5.8}}
+  avis:{max:4,ecart:1.5,fraicheur:10,forme:6.5,formeBasse:5.8,formeMin:70,frais:75}}
 };
 const SJ_SPECIALITES={avants:/avant|melee|scrum|touche|line.?out|forward|conquete/,arrieres:/arriere|attaque|attack|back|jeu au pied|kick|trois.quarts|3\/4/};
 function sjHash(x){let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
@@ -337,12 +339,47 @@ function perceivedParts(judges,p,f=p.fam){
 // Perception d'un joueur pour la feuille de match (lot 3). La perception ne change que l'ordre de préférence,
 // jamais l'admissibilité : buildSheet garde ses filtres (blessure, poste).
 function perceivedFit(judges,p,f=p.fam){const x=perceivedParts(judges,p,f);return fitScore(p,f)+x.erreur+x.penchant}
+// Note d'un joueur à un maillot du XV vue par le staff du manager : la même pour son avis sur la feuille et pour le
+// conseil de fatigue (position-aptitudes.cjs), qui ne peuvent donc pas classer deux joueurs à l'envers.
+function staffSlotNote(judges,p,slot){return judges?perceivedFit(judges,p,FAMILIES[slot]):fitScore(p,FAMILIES[slot])}
 // Fin de match : chaque joueur du manager qui a joué assez longtemps est mieux connu du membre qui le juge.
 function learnStaffJudgement(l,st){
  const side=l.pair.indexOf(S.club),judges=l.staffJudges?.[side],sh=l.sheets?.[side];if(side<0||!judges||!sh)return;
  const C=STAFF_JUDGEMENT.composition;st.connu=st.connu||{};
  for(const p of S.clubs[S.club]?.players||[]){if((sh.minutes?.[p.id]||0)<C.minutes)continue;const tag=judgeTag(p.fam<=3?judges.avants:judges.arrieres),e=st.connu[p.id];
   st.connu[p.id]=[tag,Math.min(99,(Array.isArray(e)&&e[0]===tag?e[1]:0)+1)]}
+}
+// Règles communes à l'avis du staff et à la bulle de composition de Gabi, pour qu'ils ne contredisent pas le conseil
+// de fatigue : peut-on proposer `x` à la place de `y` à la place `i` de la feuille `mine` ? Jamais un joueur entamé ;
+// au XV, pas de dépanneur à la place d'un spécialiste du maillot ni d'échange qui rendrait la feuille illégale ; au
+// maillot d'un titulaire à faire souffler, le joueur du conseil ou personne ; et le joueur que le conseil destine à un
+// maillot n'est pas envoyé ailleurs.
+function staffSheetRules(own,mine){
+ const A=STAFF_JUDGEMENT.composition.avis,aptitudes=typeof nativePositionAptitudes!=='undefined'?nativePositionAptitudes:null;
+ const repos=aptitudes?aptitudes.fatigueAdvice(own,S.lineup,S.reserves,A.formeMin):null,fatigues=new Set(repos?.starters.map(s=>s.slot));
+ const prevu=new Map(repos?.changes.map(c=>[c.slot,c.playerId])),entrants=new Set(prevu.values());
+ const admis=(x,y,i)=>{
+  if(x.condition<A.formeMin||x.condition<A.frais&&y.condition>=A.frais)return false;
+  if(fatigues.has(i)?prevu.get(i)!==x.id:entrants.has(x.id))return false;
+  return !(i<15&&aptitudes&&(aptitudes.specialiste(y,i)&&!aptitudes.specialiste(x,i)||!aptitudes.echange(own,mine,i,x.id)));
+ };
+ return {aptitudes,fatigues,prevu,admis};
+}
+// Pour la bulle de composition de Gabi (selection.slots[].mieuxIds) : à chaque maillot du XV, les joueurs que le staff
+// place devant le titulaire, dans le même ordre que le conseil de fatigue (spécialiste du maillot d'abord, puis sa
+// note) ; au maillot d'un titulaire à faire souffler, le seul joueur du conseil. Aucune note n'est publiée.
+function staffSheetBetter(){
+ if(!STAFF_JUDGEMENT_RULES||!S||S.live||S.phase==='ended')return null;
+ const own=club(),judges=staffSheetJudges(own);if(!judges)return null;
+ const {aptitudes,fatigues,prevu,admis}=staffSheetRules(own,[...S.lineup,...S.reserves]),on=new Set(S.lineup),spec=(p,i)=>!!aptitudes&&aptitudes.specialiste(p,i);
+ const doublons=typeof nativeSystems!=='undefined'?nativeSystems.domain('doublons'):null;
+ const bleus=new Set((doublons?.project().players||[]).filter(p=>p.mustRest).map(p=>p.id));
+ return S.lineup.map((id,i)=>{
+  const y=own.players.find(p=>p.id===id);if(!y)return null;
+  if(fatigues.has(i))return prevu.has(i)?[prevu.get(i)]:[];
+  const note=staffSlotNote(judges,y,i),natif=spec(y,i);
+  return own.players.filter(x=>!x.injury&&!on.has(x.id)&&!bleus.has(x.id)&&slotEligible(x,i)&&(!aptitudes||aptitudes.rating(x,i)>=40)&&(spec(x,i)!==natif?!natif:staffSlotNote(judges,x,i)>note)&&admis(x,y,i)).map(x=>x.id);
+ });
 }
 // Avis du staff sur la feuille du manager : feuille que le staff composerait (sa perception, sans les choix du
 // manager) comparée à la feuille actuelle, poste par poste. Seulement les postes litigieux (écart perçu), avec
@@ -353,10 +390,11 @@ function staffSheetAdvice(){
  const A=STAFF_JUDGEMENT.composition.avis,staff=buildSheet(own),mine=[...S.lineup,...S.reserves],theirs=[...staff.lineup,...staff.bench],xv=new Set(S.lineup.filter(Boolean));
  const P=id=>own.players.find(p=>p.id===id),cond=p=>Math.round(p.condition);
  const de=n=>(/^[aeiouyhàâéèêîôû]/i.test(n)?'d’':'de ')+n;const who=j=>j?.name?`Ton ${String(j.roleLabel||'adjoint').toLowerCase()}, ${j.name},`:'Ton staff';
- const conseils=[];
+ const conseils=[],{admis}=staffSheetRules(own,mine);
  for(let i=0;i<23;i++){
   const x=P(theirs[i]),y=P(mine[i]);if(!x||!y||x.id===y.id)continue;
   if(i<15?xv.has(x.id):mine.includes(x.id))continue;
+  if(!admis(x,y,i))continue;
   const f=i<15?FAMILIES[i]:x.fam,px=perceivedParts(judges,x,f),py=perceivedParts(judges,y,f);
   const ecart=perceivedFit(judges,x,f)-perceivedFit(judges,y,f);if(ecart<A.ecart)continue;
   const ctx=judges.ctx||{},bias=px.penchant-py.penchant;let raison,motif;

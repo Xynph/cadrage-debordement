@@ -339,8 +339,9 @@ function factory(){
  // Remplacements concrets pour tenir la trajectoire : retire des non qualifiés de la feuille au profit de
  // qualifiés disponibles du même poste (meilleure note au poste, perte minimale). Utilisé par l'alerte de Gabi.
  // `slots` = feuille à plat (15 titulaires puis 8 remplaçants) ; `rating(p,k)`, `eligible(p,k)` et `pool` viennent de
- // la sélection du staff (position-aptitudes.cjs) : blessés et libérés en sélection déjà exclus.
- function advise(s,clubId,slots,{pool,rating,eligible,missing}){
+ // la sélection du staff (position-aptitudes.cjs) : blessés et libérés en sélection déjà exclus. `admis(p,k,sortant)`
+ // écarte les échanges contraires au conseil de fatigue et à l'avis du staff.
+ function advise(s,clubId,slots,{pool,rating,eligible,missing,admis}){
   const q=quota(s,clubId);if(!q||missing<=0)return [];
   const yes=qualifier(s,q),used=new Set(slots.filter(Boolean)),out=[];
   const incoming=pool.filter(p=>yes(p)&&!used.has(p.id));
@@ -351,7 +352,7 @@ function factory(){
    for(let k=0;k<slots.length;k++){
     const cur=known.get(slots[k]);if(!cur||yes(cur)||out.some(c=>c.slot===k))continue;
     for(const p of incoming){
-     if(used.has(p.id)||!eligible(p,k))continue;
+     if(used.has(p.id)||!eligible(p,k)||admis&&!admis(p,k,cur))continue;
      const loss=(value(cur,k)-value(p,k))*(k>=15?.5:1)+(rating(p,k)<40?1000:0);
      if(!best||loss<best.loss-1e-9||Math.abs(loss-best.loss)<=1e-9&&p.id<best.p.id)best={k,p,cur,loss};
     }

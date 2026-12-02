@@ -137,6 +137,15 @@ func _composition() -> void:
 	for person: Dictionary in injured.squad:
 		if str(person.id) == candidate: person.injury = 3
 	_check(not Avis.composition(injured).get("action", {}).get("changements", []).any(func(c: Dictionary) -> bool: return str(c.playerId) == candidate), "Composition : jamais un blessé")
+	# Liste du moteur (selection.slots[].mieuxIds) : Gabi ne propose au maillot que ceux que le staff place devant le titulaire.
+	var tenu := tired.duplicate(true)
+	for assignment: Dictionary in tenu.selection.slots:
+		if int(assignment.slot) < 15: assignment.mieuxIds = []
+	tenu.selection.fatigue = {"threshold": 70, "count": 1, "starters": [{"slot": target, "playerId": out_id, "condition": 58}], "changes": []}
+	var libre := tenu.duplicate(true)
+	for assignment: Dictionary in libre.selection.slots: assignment.erase("mieuxIds")
+	_check(not Avis.composition(libre).get("action", {}).get("changements", []).is_empty(), "Composition : montage, un changement sans la liste du moteur")
+	_check(Avis.composition(tenu).get("action", {}).is_empty(), "Composition : jamais contre la liste du staff : " + str(Avis.composition(tenu).texte))
 
 ## Jour de match, feuille perfectible : la bulle de Gabi au Bureau (« Ton avis, Gabi ? », fil du bandeau) donne le même
 ## conseil précis que le carnet de la semaine (une seule source : Avis.conseil_jour_de_match), avec « Suivre le conseil » ;
