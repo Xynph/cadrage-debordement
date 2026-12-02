@@ -121,6 +121,9 @@ func _deliver_context(id: String, fragment: Dictionary, visit: String, event: St
 	if _ouverture_auto_permise() and _bulle_permise() and _spontane_permis():
 		_consommer(message)
 		_montrer(message)
+	elif event.is_empty() and not _attente.is_empty() and not _mot_cedable():
+		# Une réplique de première visite n'écrase pas un mot daté (alerte, moment clé) qui attend le clic.
+		return
 	else:
 		_attente = message
 		_maj_indice()
@@ -171,12 +174,18 @@ func _alerte_fatigue(model: Dictionary) -> void:
 	# Alerte périmée (autre jour, ou plus personne de fatigué sur la feuille) : elle disparaît du bandeau.
 	if attente_event.begins_with("fatigue:") and (avis.is_empty() or attente_event != event): _attente.clear()
 	if avis.is_empty() or event in profile.data.events or attente_event == event: return
-	if not _attente.is_empty(): return
+	if not _attente.is_empty() and not _mot_cedable(): return
 	var message: Dictionary = avis.merged({"genre": "avis", "titre": "GABI · FATIGUE", "route": str(app.route), "partout": true, "event": event})
 	if _ouverture_auto_permise() and _spontane_permis():
 		_consommer(message)
 		_montrer(message)
 	else: _attente = message
+
+## Mot en attente qui cède la place à une alerte : la réplique de première visite d'un écran (sans clé d'événement). Depuis
+## que plus rien ne s'ouvre d'office (02/12/2026), elle attend sous l'indice au lieu d'être dite : sans cela, elle
+## retiendrait l'alerte du jour. Elle n'est pas comptée comme vue et reviendra à la prochaine visite.
+func _mot_cedable() -> bool:
+	return str(_attente.get("genre", "")) == "contexte" and str(_attente.get("event", "")).is_empty()
 
 ## Protocole des Bleus : un joueur de la liste de 33 doit souffler ce week-end. Une alerte par jour de jeu au plus
 ## (même mécanique que l'alerte de fatigue), avec « Suivre le conseil » pour changer la composition.
@@ -190,7 +199,7 @@ func _alerte_bleus(model: Dictionary) -> void:
 	var attente_event := str(_attente.get("event", ""))
 	if attente_event.begins_with("bleus:") and (avis.is_empty() or attente_event != event): _attente.clear()
 	if avis.is_empty() or avis.get("action", {}).is_empty() or event in profile.data.events or attente_event == event: return
-	if not _attente.is_empty(): return
+	if not _attente.is_empty() and not _mot_cedable(): return
 	var message: Dictionary = avis.merged({"genre": "avis", "titre": "GABI · PROTOCOLE DES BLEUS", "route": str(app.route), "partout": true, "event": event})
 	if _ouverture_auto_permise() and _spontane_permis():
 		_consommer(message)
