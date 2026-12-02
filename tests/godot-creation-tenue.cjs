@@ -1,6 +1,6 @@
 'use strict';
 // Création de carrière, première carrière à 1280×720 (Monde) : panneau du club sans défilement pour tous les clubs, défis de départ
-// sur un rang, Gabi entier ; étape 2 sans défilement ni championnat coupé pour les 3 départs, toutes divisions.
+// sur un rang (« ou … » au besoin sur un second), Gabi entier ; défis choisis aux 5 tailles ; étape 2 sans défilement ni championnat coupé pour les 3 départs, toutes divisions.
 // Captures : CD_CREATION_TENUE_CAPTURES=<dossier> (+ CD_CREATION_TENUE_TAILLE=1920x1080|2560x1440).
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
@@ -20,6 +20,7 @@ test('Création, première carrière à 1280×720 : panneau et options sans déf
       env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_CREATION_TENUE_CAPTURES: captures ? path.resolve(captures) : '', CD_CREATION_TENUE_TAILLE: taille },
     });
     const journal = (r.stdout || '') + (r.stderr || '');
+    if (process.env.CD_CREATION_TENUE_JOURNAL) fs.writeFileSync(process.env.CD_CREATION_TENUE_JOURNAL, journal);
     if (r.error) throw new Error(r.error.message + '\n' + journal.slice(-4000));
     assert.doesNotMatch(journal, /SCRIPT ERROR|Parse Error/, journal.slice(-4000));
     const ligne = journal.split('\n').find(l => l.startsWith('CREATION_TENUE '));

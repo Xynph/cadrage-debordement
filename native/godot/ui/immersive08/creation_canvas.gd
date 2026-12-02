@@ -201,6 +201,7 @@ static func build(app: Control, ctx: Dictionary) -> Control:
 		Defis.build(app, defis, ctx.playable, true)
 		if defis.get_child_count() == 0: defis.queue_free()
 	var spacer := Control.new()
+	spacer.name = "CreationDefisEcart"
 	spacer.custom_minimum_size.y = C.px(20)
 	page.add_child(spacer)
 	var row := C.h(32)
