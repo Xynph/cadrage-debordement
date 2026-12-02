@@ -46,6 +46,7 @@ Rappel d'économie : un chantier = une conversation ou un agent ; en cas de lot 
 - Contexte : des tests sur l'ancien mode France sont exclus de la CI (`ci/legacy-modes.cjs`). `godot-interface-layout` a été migrée (#1357) ; le reste est à migrer vers le Monde ou à supprimer (suppression : demander au créateur).
 - Faire : `node ci/legacy-modes.cjs list` (ou lire le fichier), proposer migrer / supprimer pour chaque test, migrer ceux qui protègent un écran vivant.
 - Critère de fin : liste de décision dans [decisions-a-valider.md](decisions-a-valider.md) et migrations faites pour les évidentes.
+- **Dette notée (décision du directeur, 02/12/2026)** : écran Effectif remplacé par #1023, contrôles du dossier joueur, des filtres et de la comparaison de `tests/godot-gestion-carnet` à réécrire sur le nouvel écran. La suite reste hors CI telle quelle (drapeau gardé, rien retiré) : elle plante sur `ProfileScroll` et ne quitte pas. Couverture existante en CI : dossier joueur (`godot-fiche-joueur`, `godot-panneaux-effectif`), filtres et tri (`godot-effectif-da`), comparaison (`godot-comparateur-joueurs`, ouverture depuis l'Effectif comprise). **Non couvert** : la navigation au clavier (Tab) vers les filtres de l'Effectif et ses commandes.
 
 ## P1 — Moteur de match (réalisme)
 
