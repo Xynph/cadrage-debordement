@@ -233,3 +233,39 @@ test('Un spécialiste hors des 23 passe devant un dépanneur du banc ; sans spé
     assert.ok(change && depanneurs.includes(change.playerId), 'faute de spécialiste frais, un dépanneur : ' + JSON.stringify(change));
   } finally { jeu.fermer(); }
 });
+
+// Mémoire des maillots reposés (S.reposFatigue) : gardée jusqu'au match, puis absente de la sauvegarde.
+test('Maillots reposés : gardés jusqu’au match, effacés une fois joué ou périmés', () => {
+  const jeu = M.ouvrir({ hebdomadaire: true, testVm: true, rapide: true });
+  try {
+    const o = outils(jeu), memoire = () => o.json("'reposFatigue' in S");
+    const reposer = () => {
+      o.vm(`(()=>{for(const p of club().players)p.condition=100;player(S.lineup[14]).condition=55})()`);
+      jeu.call('set_lineup', lot(o.fatigue().changes));
+      assert.equal(memoire(), true, 'maillot reposé retenu');
+      jeu.call('auto_lineup');
+      assert.equal(memoire(), true, 'match pas encore joué : mémoire gardée');
+    };
+    o.club(0);
+    let model = M.jusquAuMatch(jeu, jeu.call('snapshot'));
+    reposer();
+    model = jeu.call('begin_match', { delegated: true, composition: false });
+    skipMatchTalk(jeu.call('delegate'), jeu.call);
+    assert.equal(memoire(), false, 'match terminé : mémoire vidée');
+    model = M.jusquAuMatch(jeu, jeu.call('finish_round'));
+    // Champ périmé d'une sauvegarde (saison précédente), puis champ mal formé du match à venir.
+    o.vm(`S.reposFatigue={match:(S.season-1)+':'+CDJiff.standing(S,S.club).nextDate,maillots:{}}`);
+    jeu.call('auto_lineup');
+    assert.equal(memoire(), false, 'champ périmé débarrassé');
+    reposer();
+    // Match passé par l'avance du calendrier (semaine simulée, sans direct).
+    o.vm('finishRound()');
+    // Première commande après la semaine simulée ; la conférence d'après-match qu'elle réclame est déléguée.
+    if (!jeu.brut('auto_lineup').ok) jeu.call('press_delegate', { context: o.json('S.clubMeetings.current.context') });
+    assert.equal(memoire(), false, 'semaine avancée sans direct : mémoire vidée');
+    for (const maillots of ['', ',maillots:null']) {
+      o.vm(`S.reposFatigue={match:S.season+':'+CDJiff.standing(S,S.club).nextDate${maillots}};S.jiff.counts[S.club]=[8,8*10]`);
+      assert.doesNotThrow(() => o.alerteQuota(), 'champ mal formé');
+    }
+  } finally { jeu.fermer(); }
+});

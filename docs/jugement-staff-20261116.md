@@ -164,4 +164,4 @@ ordres, le staff faible ne perd plus que 3,9 points.
   titulaire par le staff, dans le même ordre).
 - **Alerte de quota (JIFF / EQP)** : `quotaAdvice` suit les mêmes règles (jamais sous 70 %, au maillot d'un fatigué le
   joueur du conseil ou rien, les entrants du conseil ne bougent pas). Un maillot tout juste reposé (`S.reposFatigue`,
-  noté par `set_lineup`, valable jusqu'au match) n'est pas contesté. Aucun échange compatible : alerte sans changement.
+  noté par `set_lineup`, effacé une fois le match joué) n'est pas contesté. Aucun échange compatible : alerte sans changement.
