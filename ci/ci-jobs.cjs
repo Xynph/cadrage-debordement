@@ -25,8 +25,9 @@ const EXCLUSIVE_WEIGHT = 30;
 // coupure de 45 min, des jobs coupés ce jour-là ; 38 min à sept). 10 lots JS + 7 Godot + classification = 18 jobs sur 20.
 const GODOT_SHARD_COUNT = 7;
 // Garde Godot sur les pushes de main (accord de Léo via le directeur, 01/12/2026 ; renverse « jamais à chaque fusion ») :
-// 18 suites (ci/godot-garde.txt, ≈ 22 min de runner par push) sur trois jobs « Godot i/3 », en plus des 10 lots JS, sans durée
-// murale ajoutée (le JS dure 50 à 84 min). Schedule, workflow_dispatch et PR gardent les sept jobs. Essai de deux semaines.
+// 18 suites (ci/godot-garde.txt, ≈ 30 min de runner par run, mesuré le 02/12) sur trois jobs « Godot i/3 » du workflow à part
+// « Garde Godot » (godot-garde.yml, accord de Léo via le directeur, 02/12/2026 : ne pas attendre derrière le JS). Les push de
+// « Tests JavaScript » sautent le job godot ; schedule, workflow_dispatch et PR gardent ses sept jobs. Essai de deux semaines.
 const GODOT_GARDE_COUNT = 3;
 // Mode rapide (PR prête sans étiquette `batterie-complete`, 19/11/2026) : suites dont le poids ne dépasse pas
 // RAPIDE_MAX_S, plus les suites modifiées par la PR quel que soit leur poids. La batterie complète tourne
@@ -42,10 +43,12 @@ const SHARD_JOB_SKIPPED = 'Suites ${{ matrix.shard }}/' + SHARD_COUNT;
 const OFFICIAL_JOBS = Object.freeze(['classification', ...SHARD_JOBS, 'Validation CI']);
 const GODOT_JOBS = Object.freeze(Array.from({ length: GODOT_SHARD_COUNT },
   (_, i) => 'Godot ' + (i + 1) + '/' + GODOT_SHARD_COUNT));
-// Nom brut d'un job sauté : le total dépend de l'événement (garde sur push, sept jobs sinon).
-const GODOT_JOB_SKIPPED = 'Godot ${{ matrix.shard }}/${{ github.event_name == \'push\' && ' + GODOT_GARDE_COUNT + ' || ' + GODOT_SHARD_COUNT + ' }}';
+// Nom brut d'un job « godot » sauté de tests.yml.
+const GODOT_JOB_SKIPPED = 'Godot ${{ matrix.shard }}/' + GODOT_SHARD_COUNT;
 // Jobs hors des listes exactes des gates : leur verdict est déjà porté par « Validation CI » (qui dépend d'eux),
 // et ils sont sautés sur une PR sans fichier Godot, donc absents de la liste officielle.
+// La seconde forme brute (total selon l'événement) reste reconnue : des PR ouvertes ont des runs joués avec le
+// tests.yml de #1451, que les outils de livraison relisent encore.
 const INFORMATIVE_JOB = /^Godot (?:[1-9][0-9]*|\$\{\{ matrix\.shard \}\})\/(?:[1-9][0-9]*|\$\{\{ github\.event_name == 'push' && [1-9][0-9]* \|\| [1-9][0-9]* \}\})$/;
 
 function isInformativeJob(job) {
