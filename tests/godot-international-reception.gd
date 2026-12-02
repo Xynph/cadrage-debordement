@@ -142,7 +142,7 @@ func verify_club() -> void:
 	check(editions != null and editions.item_count == 1 and editions.get_item_text(0).contains("2027"), "Changer d’année isole les éditions de 2027")
 	await capture("03-competitions-2027")
 	if not await click("ImmersiveCalendarDate"): return
-	# Agenda en bandes datées (choix de Léo, accord via le directeur 01/12) : la rencontre du jour et la suivante sont des
+	# Agenda en bandes datées (accord de Léo via le directeur, 01/12) : la rencontre du jour et la suivante sont des
 	# pastilles cliquables ; on lit le texte qu'elles affichent.
 	var current: Variant = texte_affiche(app.find_child("InternationalTodayFixture", true, false))
 	var following: Variant = texte_affiche(app.find_child("InternationalNextFixture", true, false))

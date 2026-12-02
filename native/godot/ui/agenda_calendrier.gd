@@ -436,6 +436,7 @@ static func _page_b(app: Control, lignes: Array, ajouts: Array) -> Control:
 	var visibles := _filtrer(app, lignes)
 	var corps := C.v(0)
 	var liste := _liste_defilante(_entetes_b(app), corps)
+	liste[1].name = "CalendarScroll"
 	page.add_child(liste[0])
 	if visibles.is_empty(): corps.add_child(_vide())
 	var prochaine: Control = _groupes_b(corps, app, visibles)

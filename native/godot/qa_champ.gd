@@ -241,36 +241,43 @@ func _click_calendar(control: Control) -> void:
 
 
 func _calendar_venue(fixture: Dictionary, venue: String) -> bool:
+	# Une carrière neuve s'ouvre sur la Réception, parfois avec un rendez-vous qui retient l'écran :
+	# on le règle comme le manager, puis on demande le calendrier avant de le lire.
+	if not await qa.settle_club_meetings(app, get_tree(), _check): return false
+	app._navigate("Calendrier")
+	await _settle()
 	var list := app.find_child("CalendarScroll", true, false)
 	if not _check(list != null, "liste du calendrier visible"): return false
 	var rows := list.find_children("*", "Control", true, false).filter(func(row: Node):
 		return row.get_meta("fixture_id", "") == fixture.id)
 	if not _check(rows.size() == 1, "ligne unique du calendrier : " + str(fixture.id)): return false
 	var row: Control = rows.front()
-	app.body_scroll.ensure_control_visible(row)
+	(list as ScrollContainer).ensure_control_visible(row)
 	await _settle()
-	var captions := row.find_children("*", "Label", true, false).filter(func(label: Label):
+	# Agenda (accord de Léo via le directeur, 01/12) : le lieu n'est plus écrit dans la ligne, il se lit
+	# dans la petite fenêtre du match ; mêmes valeurs attendues.
+	if not _check(row is Button, "ligne cliquable : " + str(fixture.id)): return false
+	await _click_calendar(row)
+	var detail := app.find_child("AgendaFenetreCadre", true, false) as Control
+	if not _check(detail != null and detail.is_visible_in_tree(), "la ligne ouvre la petite fenêtre de la rencontre : " + str(fixture.id)): return false
+	var captions := detail.find_children("*", "Label", true, false).filter(func(label: Label):
 		return label.is_visible_in_tree()).map(func(label: Label): return label.text)
 	var parts := venue.split(" · ", false, 1)
-	var shown := captions.has(venue) or (parts.size() == 2 and captions.has(parts[0]) and captions.has(parts[1]))
+	# Hors domicile, la pastille du lieu ajoute le mot « Extérieur » ou « Neutre » après le lieu.
+	var shown := captions.has(venue) or captions.has(venue + " · Extérieur") or captions.has(venue + " · Neutre") \
+		or (parts.size() == 2 and captions.has(parts[0]) and captions.has(parts[1]))
 	var fallback := str(fixture.get("home", {}).get("stadium", ""))
 	var different_home := not fallback.is_empty() and not venue.contains(fallback)
 	var good := _check(shown and (not different_home or not captions.has(fallback)),
-		"lieu exact de la ligne " + str(fixture.id) + " : " + venue)
-	# Le calendrier historique présente le lieu directement, sans fenêtre de détail.
-	if not row is Button: return good
-	await _click_calendar(row)
-	var detail := app.find_child("CompetitionFixtureDetails", true, false) as Control
-	if not _check(detail != null and detail.is_visible_in_tree(), "la ligne ouvre la vraie page de la rencontre : " + str(fixture.id)): return false
+		"lieu exact de la rencontre " + str(fixture.id) + " : " + venue)
 	var full_venue := false
 	var wrong_venue := false
-	for label: Label in detail.find_children("*", "Label", true, false):
-		if not label.is_visible_in_tree(): continue
-		full_venue = full_venue or label.text.contains(venue)
-		wrong_venue = wrong_venue or (different_home and label.text.contains(fallback))
+	for text: String in captions:
+		full_venue = full_venue or text.contains(venue)
+		wrong_venue = wrong_venue or (different_home and text.contains(fallback))
 	good = _check(full_venue and not wrong_venue, "lieu complet dans le détail : " + venue) and good
-	await _click_calendar(app.find_child("CompetitionPageBack", true, false) as Button)
-	return _check(app.find_child("CompetitionFixtureDetails", true, false) == null, "la page de la rencontre se ferme") and good
+	await _click_calendar(app.find_child("AgendaFenetreFermer", true, false) as Button)
+	return _check(app.find_child("AgendaFenetreCadre", true, false) == null, "la petite fenêtre de la rencontre se ferme") and good
 
 
 func _receive_078_calendars() -> void:
