@@ -370,7 +370,7 @@
     }
   },
   "godot": {
-    "source": "médiane des wall_s CD_CPU_PROFILE des jobs Godot de 4 runs du 27-28/11/2026 (batteries complètes), +15 % ; suites non mesurées alors : poids gardé du profil du 26/11 ; relevé du 02/12/2026 : banc-lisible (médiane 122 s sur 3 runs), suivi-touche (113 s) et transfert-bilan (120 s), suites sans poids, mesure + 15 % ; guide-integration (101,7 s) et guide-integration-2 (95,7 s), coupées le 02/12/2026 : mesure LOCALE (PC, d'autres Godot tournant) + 15 %, à remplacer par la mesure en ligne",
+    "source": "médiane des wall_s CD_CPU_PROFILE des jobs Godot de 4 runs du 27-28/11/2026 (batteries complètes), +15 % ; suites non mesurées alors : poids gardé du profil du 26/11 ; relevé du 02/12/2026 : banc-lisible (médiane 122 s sur 3 runs), suivi-touche (113 s) et transfert-bilan (120 s), suites sans poids, mesure + 15 % ; guide-integration (82,4 s) et guide-integration-2 (73,2 s), coupées le 02/12/2026 : mesure LOCALE (PC, 2 passages après rebase) + 15 %, à remplacer par la mesure en ligne",
     "runs": [
       46014923666,
       46079547943,
@@ -444,8 +444,8 @@
       "tests/godot-gabi-adjoint.cjs": 85,
       "tests/godot-gabi-bandeau.cjs": 24,
       "tests/godot-gabi-clic-menu.cjs": 9,
-      "tests/godot-guide-integration-2.cjs": 110,
-      "tests/godot-guide-integration.cjs": 117,
+      "tests/godot-guide-integration-2.cjs": 85,
+      "tests/godot-guide-integration.cjs": 95,
       "tests/godot-guide-voice.cjs": 3,
       "tests/godot-immersion-copy.cjs": 4,
       "tests/godot-immersive08.cjs": 178,
