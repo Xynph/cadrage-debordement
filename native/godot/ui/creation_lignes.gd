@@ -73,8 +73,10 @@ static func _puce(texte: String, couleur: Color, icone: String = "", taille: int
 	return p
 
 ## Pilule de choix (clic direct) : le choix actif porte un contour crème et un fond plus franc (jamais le doré).
+## La coche est réservée au seul choix actif (le choix éteint garde son icône, jamais une coche).
 static func _choix(texte: String, actif: bool, couleur: Color, action: Callable, id: String, icone: String = "", taille: int = 18) -> Button:
-	var b := Visuel._pilule(texte, couleur, action, id, icone, taille)
+	var b := Visuel._pilule(texte, couleur, action, id, "check" if actif else ("" if icone == "check" else icone), taille)
+	b.set_meta("coche", actif)
 	b.toggle_mode = true
 	b.button_pressed = actif
 	if actif:
@@ -290,13 +292,17 @@ static func etape1(app: Control, page: Control, row: HBoxContainer, ctx: Diction
 	var vide := C.h(12)
 	vide.name = "CreationSearchEmpty"
 	vide.visible = false
+	vide.alignment = BoxContainer.ALIGNMENT_CENTER
+	vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tenue.add_child(vide)
-	vide.add_child(_t("0", 24, Charte.IVOIRE_2, 800))
+	vide.add_child(_centrer(_fixe(_t("0", 24, Charte.IVOIRE_2, 800))))
 	var effacer := _lien("Effacer la recherche", func():
 		app.management_ui.erase(_canvas().RECHERCHE)
 		var champ := app.find_child("CreationSearch", true, false) as LineEdit
 		if champ != null: champ.text = ""
 		_canvas()._filtrer(app), "CreationSearchClear", 17)
+	effacer.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_centrer(effacer)
 	vide.add_child(effacer)
 	if not str(app.management_ui.get(_canvas().RECHERCHE, "")).is_empty(): _canvas()._filtrer.call_deferred(app)
 	Visuel.marquer(col)
@@ -797,13 +803,23 @@ static func _bloc_rivaux(app: Control, parent: Node, selected: Dictionary, data:
 ## Ta première saison : départ en trois pilules (clic direct), puis une ligne datée par étape de l'été.
 static func _bloc_saison(app: Control, parent: Node, selected: Dictionary, start: String, data: Dictionary, state: String, choosable: bool) -> void:
 	var col := _bloc(parent, "CreationSeasonTimeline", "Ta première saison")
+	# Sous 1080 lignes (1280 × 720…), les trois départs montent dans l'en-tête du bloc en libellés courts et les lignes
+	# de la frise se serrent : la frise à 5 étapes (veille) et toute la liste des championnats tiennent sans défilement.
+	var serre := C.density < .7
+	if serre: col.add_theme_constant_override("separation", C.px(4))
 	if choosable:
-		var departs := HFlowContainer.new()
-		departs.name = "CreationStartChoice"
-		departs.add_theme_constant_override("h_separation", C.px(8))
-		departs.add_theme_constant_override("v_separation", C.px(8))
-		col.add_child(departs)
-		var libelles := ["13 juillet · premiers clubs", "Reprise du club", "Veille de la 1re journée"]
+		var departs: Container
+		if serre:
+			departs = C.h(6)
+			departs.name = "CreationStartChoice"
+			_tete(col).add_child(_centrer(departs))
+		else:
+			departs = HFlowContainer.new()
+			departs.name = "CreationStartChoice"
+			departs.add_theme_constant_override("h_separation", C.px(8))
+			departs.add_theme_constant_override("v_separation", C.px(8))
+			col.add_child(departs)
+		var libelles: Array = ["13 juillet", "Reprise", "Veille 1re journée"] if serre else ["13 juillet · premiers clubs", "Reprise du club", "Veille de la 1re journée"]
 		for k in STARTS.size():
 			var cle: String = STARTS[k]
 			var b := _choix(libelles[k], cle == start, Charte.MORAL, func():
@@ -946,7 +962,7 @@ static func _bloc_championnats(app: Control, parent: Node, own: String, catalogu
 	raccourcis.name = "CreationLeaguePresets"
 	_tete(col).add_child(raccourcis)
 	var couts_vides: bool = LeagueDetail.benchmark(app).get("costs", {}).is_empty()
-	for item: Array in [["auto", "Selon ton PC", "star"], ["all", "Tout", "check"], ["own", "Mon championnat", "shield"]]:
+	for item: Array in [["auto", "Selon ton PC", "star"], ["all", "Tout", "globe"], ["own", "Mon championnat", "shield"]]:
 		var p := Visuel._pilule(str(item[1]), Charte.IVOIRE_2, LeagueDetail.preset.bind(app, own, catalogue, item[0]), "CreationLeaguePreset_" + str(item[0]), str(item[2]), 17)
 		p.disabled = app.waiting or (item[0] == "auto" and couts_vides)
 		raccourcis.add_child(p)
@@ -1046,7 +1062,7 @@ static func _bloc_vestiaire(app: Control, parent: Node, selected: Dictionary, da
 	var c2 := _caps("Qualités", 15)
 	c2.custom_minimum_size.x = C.px(190)
 	r2.add_child(_centrer(c2))
-	for q: Array in [["precises", "Précises", "check", Charte.GAIN], ["fourchette", "En fourchette", "search", Charte.MORAL]]:
+	for q: Array in [["precises", "Précises", "rating", Charte.GAIN], ["fourchette", "En fourchette", "search", Charte.MORAL]]:
 		var cle: String = q[0]
 		r2.add_child(_choix(str(q[1]), qualites == cle, q[3], func():
 			app.management_ui.creation_qualites = cle
@@ -1096,6 +1112,12 @@ static func _bloc_gabi(app: Control, parent: Node, start: String) -> void:
 	var connu := _bascule("Je connais le jeu", "Je connais le jeu", bool(app.management_ui.get("creation_connu", false)), Charte.IVOIRE_2, "CreationGabiConnu", func(v: bool) -> void: app.management_ui["creation_connu"] = v)
 	_tete(col).add_child(_centrer(connu))
 	var r := _rangee(col, "CreationGabiLigne", 76, 1)
+	# Nom à gauche, médaillon contre la bulle : la pointe vise le visage de Gabi.
+	var noms := C.v(0)
+	_centrer(noms)
+	r.add_child(noms)
+	noms.add_child(_t("Gabi", 24, Charte.IVOIRE, 800))
+	noms.add_child(_caps("Adjoint", 14))
 	var medaillon: Control = _canvas().Medaillon.new()
 	medaillon.name = "CreationGabiPortrait"
 	medaillon.custom_minimum_size = Vector2(C.px(64), C.px(64))
@@ -1104,12 +1126,11 @@ static func _bloc_gabi(app: Control, parent: Node, start: String) -> void:
 	var visage = load("res://guide/coach_portrait.gd").new()
 	medaillon.disc.add_child(visage)
 	visage.set_context("territoire")
-	var noms := C.v(0)
-	_centrer(noms)
-	r.add_child(noms)
-	noms.add_child(_t("Gabi", 24, Charte.IVOIRE, 800))
-	noms.add_child(_caps("Adjoint", 14))
-	r.add_child(bulle(mot_gabi(start), "CreationGabiSpeech", 18))
+	var bulle_gabi := bulle(mot_gabi(start), "CreationGabiSpeech", 18)
+	r.add_child(bulle_gabi)
+	r.add_theme_constant_override("separation", C.px(10))
+	# Contre le médaillon : la séparation de la rangée est reprise sur la marge de la bulle.
+	bulle_gabi.add_theme_constant_override("margin_left", maxi(0, bulle_gabi.get_theme_constant("margin_left") - C.px(10)))
 
 ## Mot de Gabi selon le départ choisi (une phrase courte, au masculin).
 static func mot_gabi(start: String) -> String:
@@ -1135,8 +1156,10 @@ static func bulle(texte: String, id: String, taille: int = 18) -> Control:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = C.px(120)
 	b.add_child(l)
+	# Pointe à l'échelle de l'écran ; la marge à gauche lui laisse la place, à 3 px du médaillon.
+	b.pointe = maxf(9.0, C.px(18))
 	var marge := C.margin(0)
-	marge.add_theme_constant_override("margin_left", maxi(8, C.px(14)))
+	marge.add_theme_constant_override("margin_left", roundi(b.pointe) + maxi(2, C.px(3)))
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	marge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1144,13 +1167,14 @@ static func bulle(texte: String, id: String, taille: int = 18) -> Control:
 	return marge
 
 class Bulle extends PanelContainer:
+	var pointe := 12.0
 	func _ready() -> void: resized.connect(queue_redraw)
 	func _draw() -> void:
 		var style := get_theme_stylebox("panel") as StyleBoxFlat
 		if style == null: return
-		var pointe := minf(12.0, maxf(7.0, size.y * .22))
+		var demi := minf(pointe * .7, size.y * .36)
 		var y := size.y / 2.0
-		draw_colored_polygon(PackedVector2Array([Vector2(1, y - pointe * .8), Vector2(-pointe, y + pointe * .15), Vector2(1, y + pointe * .8)]), style.bg_color)
+		draw_colored_polygon(PackedVector2Array([Vector2(1, y - demi), Vector2(-pointe, y + demi * .2), Vector2(1, y + demi)]), style.bg_color)
 
 ## Bascule en pilule (case à cocher habillée) : un clic ou Espace change l'état sur place, sans redessiner la page ;
 ## l'état se lit à la coche et au fond plus franc, jamais à la couleur seule.

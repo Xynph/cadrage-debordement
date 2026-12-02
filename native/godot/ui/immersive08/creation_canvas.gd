@@ -280,6 +280,8 @@ static func _filtrer(app: Control) -> void:
 		if visible: shown += 1
 	var empty := app.find_child("CreationSearchEmpty", true, false) as Control
 	if empty != null: empty.visible = shown == 0
+	# Aucun résultat : la grille vide cède sa place, « 0 · Effacer la recherche » se lit au centre de la liste.
+	grid.visible = shown > 0
 
 static func _onglet(caption: String, active: bool, callback: Callable, id: String, size: int, icon: Texture2D = null) -> VBoxContainer:
 	var group := C.v(0)
@@ -417,6 +419,29 @@ static func _dossier(app: Control, row: HBoxContainer, ctx: Dictionary, screen: 
 		more.add_child(spring)
 	more.add_child(C.rule())
 	_gabi(app, more, ctx)
+	lower.resized.connect(_tenir.bind(lower, more, column.find_child("CreationBanner", false, false), content))
+
+## Le bas du panneau (président, rivaux, Gabi) tient sans défilement : s'il manque de la place (1280 × 720, quatre rivaux,
+## palier sur deux lignes…), la photo du bandeau se resserre jusqu'au nom du club, puis « Fondé en » et « Ville » s'effacent.
+static func _tenir(lower: ScrollContainer, more: Control, banner: Control, content: Control) -> void:
+	if lower.size.y <= 0: return
+	var manque := more.get_combined_minimum_size().y - lower.size.y
+	if manque <= .5: return
+	if banner != null and banner.get_child_count() > 2:
+		var plancher := (banner.get_child(2) as Control).get_combined_minimum_size().y + C.px(8)
+		var gain := minf(ceilf(manque), banner.custom_minimum_size.y - plancher)
+		if gain >= 1.0:
+			banner.custom_minimum_size.y -= gain
+			return
+	var table := content.find_child("CreationClubFacts", false, false) as GridContainer
+	if table == null: return
+	for cle: String in ["Fondé en", "Ville"]:
+		for i in range(0, table.get_child_count() - 1, 2):
+			var etiquette := table.get_child(i) as Label
+			if etiquette != null and etiquette.visible and etiquette.text.to_lower() == cle.to_lower():
+				etiquette.visible = false
+				(table.get_child(i + 1) as Control).visible = false
+				return
 
 static func _bandeau(app: Control, column: VBoxContainer, ctx: Dictionary, screen: Vector2i) -> void:
 	var selected: Dictionary = ctx.selected
@@ -688,7 +713,7 @@ static func _choisir_ailleurs(app: Control, club: Dictionary) -> void:
 	app._render()
 
 static func _gabi(app: Control, more: VBoxContainer, ctx: Dictionary) -> void:
-	var row := C.h(16)
+	var row := C.h(0)
 	row.name = "CreationGabiAdvice"
 	more.add_child(row)
 	var medal := Medaillon.new()

@@ -163,6 +163,7 @@ static func _ligne(app: Control, parent: Node, catalogue: Array, defis: Array, a
 	rangee.name = "CreationDefis"
 	rangee.add_theme_constant_override("h_separation", C.px(18))
 	parent.add_child(rangee)
+	rangee.resized.connect(_resserrer.bind(rangee))
 	var tete := C.label("DÉFIS DE DÉPART", 16, C.MUTED, true, 600)
 	tete.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tete.tooltip_text = "Une histoire toute prête : choisis-en une, ou prends le club de ton choix."
@@ -180,7 +181,13 @@ static func _ligne(app: Control, parent: Node, catalogue: Array, defis: Array, a
 		var actif := choisi == int(principal.club)
 		var lien := Button.new()
 		lien.name = "CreationDefi_" + str(defi.id)
-		lien.text = "%s%s · %s %s" % ["✓ " if actif else "", _titre(app, defi), G.club_name(club), etoiles(int(principal.difficulte)).replace("☆", "")]
+		var marque := "✓ " if actif else ""
+		var difficulte := etoiles(int(principal.difficulte)).replace("☆", "")
+		var complet := "%s%s · %s %s" % [marque, _titre(app, defi), G.club_name(club), difficulte]
+		var court := complet if actif else "%s %s" % [_titre(app, defi), difficulte]
+		lien.text = complet
+		# Textes du plus complet au plus court (voir _resserrer) : le défi retenu garde son club, les autres leur titre.
+		lien.set_meta("textes", [complet, complet, court, "%s%s %s" % [marque, G.club_name(club), difficulte] if actif else court])
 		lien.tooltip_text = "%s\n%s\n%s · %s" % [_titre(app, defi), defi.accroche, principal.niveau, principal.raison]
 		lien.disabled = app.waiting and app.last_command == "new_career"
 		C.style_bouton_lien(lien, 17, actif)
@@ -195,6 +202,8 @@ static func _ligne(app: Control, parent: Node, catalogue: Array, defis: Array, a
 			var puce := Button.new()
 			puce.name = "CreationDefiAutre_%s_%d" % [defi.id, int(offre.club)]
 			puce.text = "ou %s" % G.club_name(autre)
+			var sigle := str(autre.get("abbr", "")).strip_edges()
+			puce.set_meta("textes", [puce.text, "ou " + sigle if not sigle.is_empty() else puce.text])
 			puce.tooltip_text = "%s · %s · %s" % [G.club_name(autre), offre.niveau, offre.raison]
 			puce.disabled = lien.disabled
 			C.style_bouton_lien(puce, 16)
@@ -202,3 +211,27 @@ static func _ligne(app: Control, parent: Node, catalogue: Array, defis: Array, a
 			puce.add_theme_color_override("font_color", C.MUTED)
 			puce.pressed.connect(choisir.bind(app, str(defi.id), autre))
 			rangee.add_child(puce)
+## La ligne des défis tient sur un rang (1280 × 720 compris) : du plus complet au plus court, les autres clubs passent en
+## sigle, puis les défis non retenus gardent leur titre et leurs étoiles, puis le défi retenu garde son club (le détail
+## reste dans l'infobulle). Mesure au texte : rien n'est redessiné, la ligne reprend sa forme complète dès qu'il y a la place.
+static func _resserrer(rangee: HFlowContainer) -> void:
+	if rangee.size.x <= 0: return
+	var sep := rangee.get_theme_constant("h_separation")
+	for niveau in 4:
+		var total := 0.0
+		var n := 0
+		for enfant: Control in rangee.get_children():
+			if not enfant.visible: continue
+			n += 1
+			if not (enfant is Button and enfant.has_meta("textes")):
+				total += enfant.get_combined_minimum_size().x
+				continue
+			var b := enfant as Button
+			var textes: Array = b.get_meta("textes")
+			b.text = str(textes[mini(niveau, textes.size() - 1)])
+			var style := b.get_theme_stylebox("normal")
+			var marges := style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT) if style != null else 0.0
+			var police := b.get_theme_font("font")
+			var largeur := police.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x if police != null else 0.0
+			total += maxf(b.custom_minimum_size.x, ceilf(largeur + marges))
+		if total + sep * maxi(0, n - 1) <= rangee.size.x: return
