@@ -72,7 +72,28 @@ test('Choix automatique selon le PC : déterministe, vise 4 étoiles, pays du cl
 
 test('Banc d’essai : mesure positive et stable',()=>{
  const b=leagueDetail.benchmark();
- assert.equal(b.version,1);assert.ok(b.serialMs>0&&b.computeMs>0);
+ assert.equal(b.version,2);assert.ok(b.serialMs>0&&b.computeMs>0);
+});
+
+test('Banc d’essai : une passe aberrante ne change ni les étoiles ni le choix automatique',()=>{
+ const normale={serialMs:8.7,computeMs:20.8,checksum:123};
+ const mesurer=passes=>{
+  let i=0;
+  const mesure=leagueDetail.benchmark(()=>passes[i++]);
+  assert.equal(i,passes.length,'les trois passes doivent être prises en compte');
+  return mesure;
+ };
+ const reference=mesurer([normale,normale,normale]);
+ assert.deepEqual([reference.serialMs,reference.computeMs],[8.7,20.8]);
+ for(const aberrante of [{serialMs:40,computeMs:100},{serialMs:0.1,computeMs:0.1}]){
+  const mesure=mesurer([{...aberrante,checksum:123},normale,normale]);
+  assert.deepEqual(mesure,reference);
+  const machine={...mesure,cores:8,memoryGb:16};
+  assert.equal(leagueDetail.estimate({detailed:['elite'],machine}).stars,4);
+  assert.equal(leagueDetail.estimate({detailed:WORLD,machine}).stars,3);
+  assert.deepEqual(leagueDetail.costTable(machine).auto.prem,['elite','prem','champ','srp']);
+ }
+ assert.deepEqual(mesurer([{...normale,serialMs:40},normale,{...normale,computeMs:100}]),reference);
 });
 
 test('Carrière Monde : choix enregistré, validé, résultats rapides cohérents sur une saison',()=>{
@@ -85,8 +106,15 @@ test('Carrière Monde : choix enregistré, validé, résultats rapides cohérent
   assert.ok(captured,'contexte du moteur capturé');
   const run=code=>vm.runInContext(code,captured);
   // Banc d'essai sans carrière.
+  const cache=path.join(root,'PrototypeGodot','banc-essai.json');
+  const ancienBanc={version:1,runtime:process.version,serialMs:80,computeMs:200};
+  fs.writeFileSync(cache,JSON.stringify(ancienBanc));
   const bench=go('league_benchmark',{cores:8,memoryGb:16}).meta.leagueBenchmark;
   assert.ok(bench.serialMs>0&&bench.costs.leagues.urc.extraDetailedMs>0&&bench.cores===8);
+  assert.equal(bench.version,2,'l’ancienne mesure à passe unique doit être remplacée');
+  assert.equal(bench.cached,false);
+  assert.deepEqual(go('league_benchmark',{cores:8,memoryGb:16}).meta.leagueBenchmark,{...bench,cached:true});
+  assert.equal(go('league_benchmark',{cores:8,memoryGb:16,refresh:true}).meta.leagueBenchmark.cached,false);
   assert.equal(raw('league_benchmark',{gpu:1}).ok,false);
   // Choix invalides refusés avant toute création.
   for(const bad of ['urc',['inconnu'],['urc','urc'],[1]])assert.equal(raw('new_career',{mode:'world-champ',club:0,detailedLeagues:bad}).ok,false,JSON.stringify(bad));

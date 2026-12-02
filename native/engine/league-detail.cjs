@@ -331,18 +331,39 @@ const LEVELS=Object.freeze(VITESSE.crans.map(c=>Object.freeze({id:c.id,label:c.l
 const AUTO_TARGET=VITESSE.cibleChoixAuto;
 // Pays de chaque championnat : le choix automatique ajoute d'abord ceux du pays du club.
 const COUNTRY=Object.freeze({elite:'FR',accession:'FR',nationale:'FR',prem:'GB',champ:'GB',urc:'URC',srp:'SRP','jlo-d1':'JP','jlo-d2':'JP'});
+const BENCHMARK_VERSION=2;
 // Charges représentatives : sérialisation d'un gros état (le poste dominant d'une semaine :
 // copie d'annulation, validation, sauvegarde) et calcul flottant proche du moteur de match.
-function benchmark(){
+const benchmarkCompute=(()=>{
+ // Garder le même générateur évite une désoptimisation de la boucle dans V8.
+ // Chaque passe repart de la même graine.
+ let seed=12345;
+ const rnd=()=>(seed=(seed*1103515245+12345)>>>0)/4294967296;
+ return ()=>{
+  seed=12345;
+  let acc=0;
+  for(let i=0;i<2000000;i++){const x=rnd(),y=rnd();acc+=Math.sqrt(x*x+y*y)*Math.exp(-x)+(x<.5?y:-y);}
+  return acc;
+ };
+})();
+function benchmarkSampler(){
  const players=Array.from({length:2500},(_,i)=>({id:'p'+i,name:'Joueur '+i,rating:60+i%30,condition:80+i%20,
   skills:Object.fromEntries(Array.from({length:14},(_,k)=>['s'+k,50+(i*k)%45])),dev:{minutes:i%900,history:[[1,60,62],[2,62,64]]},contractEnd:3,wage:1000+i}));
- let t=performance.now();
- for(let i=0;i<3;i++){const text=JSON.stringify({players});JSON.parse(text);}
- const serial=performance.now()-t;
- t=performance.now();let seed=12345,acc=0;const rnd=()=>(seed=(seed*1103515245+12345)>>>0)/4294967296;
- for(let i=0;i<2000000;i++){const x=rnd(),y=rnd();acc+=Math.sqrt(x*x+y*y)*Math.exp(-x)+(x<.5?y:-y);}
- const compute=performance.now()-t;
- return {version:1,serialMs:Math.round(serial*10)/10,computeMs:Math.round(compute*10)/10,checksum:Math.round(acc)%1000};
+ return ()=>{
+  let t=performance.now();
+  for(let i=0;i<3;i++){const text=JSON.stringify({players});JSON.parse(text);}
+  const serialMs=performance.now()-t;
+  t=performance.now();
+  const acc=benchmarkCompute(),computeMs=performance.now()-t;
+  return {serialMs,computeMs,checksum:Math.round(acc)%1000};
+ };
+}
+function benchmark(measurePass=benchmarkSampler()){
+ const passes=Array.from({length:3},()=>measurePass());
+ // Les deux phases peuvent subir des pics différents. Leurs médianes gardent
+ // la même unité de travail que la passe d'origine et écartent un pic isolé.
+ const median=key=>Math.round(passes.map(pass=>pass[key]).sort((a,b)=>a-b)[1]*10)/10;
+ return {version:BENCHMARK_VERSION,serialMs:median('serialMs'),computeMs:median('computeMs'),checksum:passes[0].checksum};
 }
 function factorOf(measured,reference){return reference>0&&measured>0?measured/reference:1;}
 // Estimation par semaine et par saison. `machine` : {serialMs,computeMs,cores,memoryGb}.
@@ -382,4 +403,4 @@ function costTable(machine={}){
   auto:Object.fromEntries(['',...leagues].map(own=>[own,autoChoice({own,machine})])),
   levels:LEVELS.map(l=>({id:l.id,label:l.label,stars:l.stars,belowWeekMs:Number.isFinite(l.belowWeekMs)?l.belowWeekMs:null,state:l.state}))};
 }
-module.exports={files,commands,factory,benchmark,estimate,autoChoice,costTable,REFERENCE,SEASON_MATCHES,LEVELS,AUTO_TARGET,COUNTRY};
+module.exports={files,commands,factory,benchmark,estimate,autoChoice,costTable,BENCHMARK_VERSION,REFERENCE,SEASON_MATCHES,LEVELS,AUTO_TARGET,COUNTRY};
