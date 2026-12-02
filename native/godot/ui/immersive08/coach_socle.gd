@@ -395,7 +395,12 @@ func _layout_bulle() -> void:
 ## Hauteur de la bulle ouverte à la largeur `width` (la bulle prend cette taille).
 func _hauteur_bulle(width: float) -> float:
 	_ajuster_noms(width - 36.0)
+	# Un texte à retour de ligne mesure sa hauteur à sa largeur ACTUELLE : on la pose tout de suite (sinon la largeur
+	# du dernier essai de `_cadre_bureau` faussait la hauteur et les pilules débordaient sous la bulle).
 	_bulle_texte.custom_minimum_size.x = width - 36.0
+	_bulle_texte.size.x = width - 36.0
+	# La taille minimale gardée en cache ne suit pas un simple changement de largeur : on l'invalide jusqu'à la bulle.
+	_bulle_texte.update_minimum_size()
 	_bulle_detail.custom_minimum_size.x = width - 36.0
 	_bulle.size = Vector2(width, 0)
 	_bulle.reset_size()
@@ -419,8 +424,16 @@ func _ajuster_noms(largeur: float) -> void:
 			for m: Label in morceaux: w += C.BOLD.get_string_size(m.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
 			if w <= largeur: break
 			taille -= 1
-		for m: Label in morceaux: m.add_theme_font_size_override("font_size", taille)
-		if plus != null: plus.add_theme_font_size_override("font_size", taille)
+		for m: Control in morceaux + ([plus] if plus != null else []):
+			if m.get_theme_font_size("font_size") != taille: m.add_theme_font_size_override("font_size", taille)
+	# La taille minimale des conteneurs ne remonte qu'en différé : on l'invalide tout de suite jusqu'à la bulle, pour que la
+	# hauteur mesurée (`_hauteur_bulle`) compte déjà les lignes des noms (sinon les pilules débordaient sous la bulle).
+	for n: Control in _bulle_noms.find_children("*", "Control", true, false): n.update_minimum_size()
+	var noeud: Node = _bulle_noms
+	while noeud is Control:
+		(noeud as Control).update_minimum_size()
+		if noeud == _bulle: break
+		noeud = noeud.get_parent()
 
 ## Bureau : cadre de la bulle ouverte à partir de la largeur `largeur`. Trop haute pour la place libre sous les commandes
 ## au-dessus de Gabi, elle s'élargit (moins de lignes) tant que la place à gauche du buste le permet ; puis elle se pose
