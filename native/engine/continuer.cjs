@@ -72,7 +72,10 @@ const SIGNAL_SOURCE = `(function(){
  const s=typeof S==='undefined'?null:S;if(!s)return null;
  const d=nativeDailyStatus(),pre=typeof CDPreseason!=='undefined'?CDPreseason.pending(s):null;
  const world=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s);
- const today=pre?pre.today:world&&s.worldMode?.day!==undefined?CDWorldCareer.calendarToday(s):null;
+ // Intersaison avec carrière internationale : la date du monde est figée, seul le calendrier de la sélection avance
+ // (international-native.cjs, advance) ; le jour suivant reste permis jusqu'à l'ouverture, comme à l'écran.
+ const off=world&&s.phase==='ended'?s.national?.career?.date??null:null,waiting=!!off&&off<CDWorldCareer.nextOpening(s);
+ const today=off??(pre?pre.today:world&&s.worldMode?.day!==undefined?CDWorldCareer.calendarToday(s):null);
  const club=s.clubs?.[s.club],players=club?.players||[],byId=new Map(players.map(p=>[p.id,p]));
  const starters=(s.lineup||[]).slice(0,15).map(id=>byId.get(id)).filter(Boolean);
  const cm=s.clubMeetings,meeting=cm?.current||cm?.queue?.[0]||null;
@@ -80,7 +83,7 @@ const SIGNAL_SOURCE = `(function(){
  const fixtures=world?(s.worldMode.fixtures||[]).filter(f=>f.homeId===s.club||f.awayId===s.club):[];
  const next=fixtures.filter(f=>today&&f.date>=today).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)[0]||null;
  const name=id=>s.clubs?.[id]?.name||'';
- return {today,matchReady:!!d?.matchReady,canAdvance:d?d.canAdvance!==false:false,ended:s.phase==='ended',live:!!s.live&&!(d?.resultConfirmed===true),
+ return {today,matchReady:!!d?.matchReady,canAdvance:waiting||(d?d.canAdvance!==false:false),ended:s.phase==='ended'&&!waiting,live:!!s.live&&!(d?.resultConfirmed===true),
   meeting:meeting&&!meeting.completed?{kind:meeting.kind,id:meeting.id}:meeting?{kind:meeting.kind,id:meeting.id,completed:true}:null,press,
   pressIds:(s.pressInvitations?.entries||[]).filter(e=>e.status==='pending').map(e=>e.id),
   sceneActive:s.sceneInvitations?.activeId||null,
