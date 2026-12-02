@@ -321,31 +321,48 @@ func _layout_bulle() -> void:
 	_continuer_vu = rect_continuer
 	if rect_continuer.size.y > 0.0 and rect_continuer.end.y > topbar.end.y: topbar.size.y += rect_continuer.end.y - topbar.end.y
 	var px := clampi(roundi(app.size.y / 1080.0 * 17.0), 14, 24)
-	_bulle_texte.add_theme_font_size_override("font_size", px)
-	_bulle_titre.add_theme_font_size_override("font_size", px - 1)
-	var bouton := (_bulle.find_child("GabiBulleFermer", true, false) as Button)
-	bouton.add_theme_font_size_override("font_size", px + 4)
-	for row in [_bulle_actions, _bulle_menu]:
-		for button in row.get_children():
-			if button is Button:
-				button.add_theme_font_size_override("font_size", px - (2 if row == _bulle_menu else 0))
-				button.custom_minimum_size.y = roundf(px * 2.0)
-	var width := clampf(app.size.x * 0.3, 380.0, 660.0)
 	# Bureau : la bulle tient dans la zone de Gabi, à gauche de son buste (la page est pleine de commandes, aucune autre place libre).
 	var colonne := Rect2()
 	var dans_zone := _bandeau_masque and is_instance_valid(_bureau_figure) and _bureau_figure.is_inside_tree() and _bureau_figure.get_parent() is Control
+	# Au Bureau, bulle serrée (interlignes, marges et pilules plus courts, sans rien retirer) : elle tient sous les tuiles Saison.
+	(_bulle_texte.get_parent() as VBoxContainer).add_theme_constant_override("separation", 5 if dans_zone else 8)
+	var peau := _bulle.get_theme_stylebox("panel") as StyleBoxFlat
+	if peau != null:
+		peau.set_content_margin(SIDE_TOP, 10 if dans_zone else 12)
+		peau.set_content_margin(SIDE_BOTTOM, 10 if dans_zone else 14)
+	_bulle_texte.add_theme_font_size_override("font_size", px)
+	_bulle_titre.add_theme_font_size_override("font_size", px - 1)
+	var bouton := (_bulle.find_child("GabiBulleFermer", true, false) as Button)
+	bouton.add_theme_font_size_override("font_size", px + (1 if dans_zone else 4))
+	bouton.custom_minimum_size = Vector2(32, 26) if dans_zone else Vector2(32, 30)
+	# Les deux rangées de pilules se suivent sans filet au Bureau (l'écart les sépare).
+	var filet := _bulle_menu.get_parent().get_node("GabiBulleTrait") as Control
+	if dans_zone: filet.visible = false
+	else: filet.visible = _bulle_menu.visible and _bulle_actions.visible
+	for row in [_bulle_actions, _bulle_menu]:
+		for button in row.get_children():
+			if button is Button:
+				# Pilules du menu : 14 px au moins (13 px réels dès 1280 × 720).
+				button.add_theme_font_size_override("font_size", maxi(14, px - 2) if row == _bulle_menu else px)
+				button.custom_minimum_size.y = maxf(26.0, roundf(px * 1.6)) if dans_zone else roundf(px * 2.0)
+	var width := clampf(app.size.x * 0.3, 380.0, 660.0)
 	if dans_zone:
 		colonne = (_bureau_figure.get_parent() as Control).get_global_rect()
 		width = minf(width, maxf(_bureau_figure.get_global_rect().position.x - colonne.position.x - 16.0, 300.0))
 	width = maxf(width, _bulle_actions.get_combined_minimum_size().x + 40.0)
 	width = maxf(width, _bulle_menu.get_combined_minimum_size().x + 40.0)
-	_bulle_texte.custom_minimum_size.x = width - 36.0
 	_bulle_detail.add_theme_font_size_override("font_size", px - 2)
-	_bulle_detail.custom_minimum_size.x = width - 36.0
-	_bulle.size = Vector2(width, 0)
-	_bulle.reset_size()
-	var height := _bulle.get_combined_minimum_size().y
-	_bulle.size = Vector2(width, height)
+	var height := _hauteur_bulle(width)
+	if dans_zone:
+		# Trop haute pour la place libre sous les commandes au-dessus de Gabi : elle s'élargit (moins de lignes) tant que
+		# la place à gauche du buste le permet.
+		var libre := _cadre_libre_bureau()
+		var essai := width
+		while height > libre.size.y and essai + 12.0 <= libre.size.x:
+			essai += 12.0
+			var h := _hauteur_bulle(essai)
+			if h < height: width = essai; height = h
+		height = _hauteur_bulle(width)
 	var hauteur_change := absf(height - _hauteur_vue) > 0.5
 	_hauteur_vue = height
 	var x := clampf(face.position.x - 22.0, 8.0, app.size.x - width - 8.0)
@@ -371,8 +388,34 @@ func _layout_bulle() -> void:
 	_bulle.pointe_x = clampf(face.get_center().x - x, 24.0, width - 24.0)
 	_bulle.queue_redraw()
 
+## Hauteur de la bulle ouverte à la largeur `width` (la bulle prend cette taille).
+func _hauteur_bulle(width: float) -> float:
+	_bulle_texte.custom_minimum_size.x = width - 36.0
+	_bulle_detail.custom_minimum_size.x = width - 36.0
+	_bulle.size = Vector2(width, 0)
+	_bulle.reset_size()
+	var height := _bulle.get_combined_minimum_size().y
+	_bulle.size = Vector2(width, height)
+	return height
+
 ## Écart entre une bulle du Bureau et le buste de Gabi : la place de la pointe.
 const ECART_POINTE := 26.0
+
+## Bureau : place libre à gauche du buste de Gabi, sous les commandes posées au-dessus de lui dans sa zone (tuiles
+## Saison, « Mon carnet ») et à droite des commandes voisines (portraits des cadres), jusqu'au bas de l'application.
+func _cadre_libre_bureau() -> Rect2:
+	var buste := _bureau_figure.get_global_rect()
+	var colonne := (_bureau_figure.get_parent() as Control).get_global_rect()
+	var zones := _zones_bureau()
+	var haut := colonne.position.y
+	for z: Rect2 in zones:
+		if z.end.y <= buste.position.y + 2.0 and z.end.y > colonne.position.y and z.end.x > colonne.position.x and z.position.x < buste.end.x:
+			haut = maxf(haut, z.end.y)
+	var bas := app.get_global_rect().end.y - 8.0
+	var gauche := 8.0
+	for z: Rect2 in zones:
+		if z.end.x <= buste.position.x and z.end.y > haut and z.position.y < bas: gauche = maxf(gauche, z.end.x)
+	return Rect2(gauche + 6.0, haut + 6.0, maxf(0.0, buste.position.x - ECART_POINTE - gauche - 6.0), maxf(0.0, bas - haut - 6.0))
 
 ## Tête de Gabi en pied au Bureau (coordonnées globales) : là où visent les pointes de ses bulles.
 func _tete_bureau() -> Vector2:
@@ -406,6 +449,9 @@ func _place_bureau(taille: Vector2, y_min: float) -> Vector2:
 	var zones: Array[Rect2] = []
 	for z: Rect2 in _zones_bureau():
 		if z.intersects(region): zones.append(z)
+	# Juste sous chaque commande voisine (tuiles Saison) : la place libre la plus haute, au pixel près.
+	if x_gauche >= 8.0:
+		for z: Rect2 in zones: candidats.append(Vector2(x_gauche, clampf(z.end.y + 5.0, y_min, y_max)))
 	var meilleur := candidats[0]
 	var meilleure_aire := INF
 	var meilleure_distance := INF

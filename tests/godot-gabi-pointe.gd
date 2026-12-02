@@ -3,15 +3,14 @@ extends SceneTree
 ## aux trois tailles (2560 × 1440, 1920 × 1080, 1280 × 720) :
 ## - bulle ouverte d'un clic sur Gabi : elle ne recouvre pas son buste, sa pointe part vers lui (bout de la pointe
 ##   plus près de sa tête que sa base, direction à moins de 35° de la tête), la bulle fixe s'efface pendant qu'elle parle
-##   et revient ensuite, et elle ne couvre aucun bouton (sauf TOLERE, place impossible sans changer la page) ;
+##   et revient ensuite ; ouverte AVEC ACTION (message du conseil de la carrière neuve), elle ne couvre aucun élément
+##   cliquable, tuiles Saison et portraits des cadres compris, sans aucune tolérance ;
 ## - bulle fixe du conseil : une pointe vers Gabi, posée hors de tout bouton ;
 ## - grand mode (aide) : un Échap ferme seulement le guide, le suivant ouvre le menu de la carrière ;
-## - 1280 × 720 : textes de la carte « Premiers pas » à 13 px réels au moins ; panneau des options ajusté à son contenu.
+## - 1280 × 720 : textes de la carte « Premiers pas », de la bulle fixe et des boutons de la bulle ouverte à 13 px réels
+##   au moins ; panneau des options ajusté à son contenu.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const TAILLES := [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]
-## Seules commandes que la bulle ouverte peut encore couvrir (impossible autrement sans changer la page) : tuiles Saison
-## en 2560, cadres du Groupe en 1280.
-const TOLERE := {2560: "OfficeSeason", 1280: "OfficeForm"}
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -70,6 +69,14 @@ func couvertes(cadre: Rect2) -> Array:
 		if inter.size.x > 1.0 and inter.size.y > 1.0: sortie.append("%s [%d,%d %dx%d]" % [z[0], z[1].position.x, z[1].position.y, z[1].size.x, z[1].size.y])
 	return sortie
 
+## Textes (Label, Button) visibles de `racine` : 13 px réels au moins.
+func polices(nom: String, racine: Control) -> void:
+	if racine == null or not racine.is_visible_in_tree(): return
+	for n in racine.find_children("*", "Control", true, false):
+		if not (n is Label or n is Button) or not (n as Control).is_visible_in_tree() or str(n.get("text")).strip_edges().is_empty(): continue
+		var reel: float = (n as Control).get_theme_font_size("font_size") * (root.get_final_transform() * (n as Control).get_global_transform_with_canvas()).get_scale().y
+		check(reel >= 13.0 - 0.01, "%s : « %s » à %.1f px réels (13 au moins)" % [nom, str(n.get("text")).left(30), reel])
+
 ## Pointe [base_a, bout, base_b] en coordonnées globales ; vide si le contrôle n'en déclare pas.
 func pointe(c: Control) -> PackedVector2Array:
 	var locale: PackedVector2Array = c.call("pointe") if c.has_method("pointe") else c.get_meta("pointe", PackedVector2Array())
@@ -99,6 +106,8 @@ func run() -> void:
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	check(str(app.model.meta.get("mode")) == "world", "Carrière Monde")
 	var coach: Control = app.coach
+	# Message du conseil de la carrière neuve, avec ses actions : la bulle la plus haute, rejouée à chaque taille.
+	var message := {}
 	for t: Vector2i in TAILLES:
 		var nom := "%dx%d" % [t.x, t.y]
 		root.size = t
@@ -107,37 +116,56 @@ func run() -> void:
 		if coach.expanded: coach.close()
 		app._navigate("Bureau"); await settle(10)
 		if coach.expanded: coach.close(); await settle()
+		if message.is_empty():
+			message = coach._attente.duplicate(true)
+			print("GABI_POINTE message=%s" % message)
+			check(message.get("action") is Dictionary and not (message.action as Dictionary).is_empty(), "Carrière neuve : un conseil de Gabi avec action")
+		# Carte « Premiers pas » à 1280 : 13 px réels au moins ; puis masquée (sa hauteur décide si Gabi tient en pied
+		# à 720 px : masquée, il y est toujours, comme sur les captures du vérificateur).
+		var carte: Control = app.root_content.find_child("GabiPremiersPasCarte", true, false)
+		if t.x == 1280 and carte != null and carte.is_visible_in_tree():
+			polices(nom + " Premiers pas", carte)
+			var masquer: Button = app.root_content.find_child("GabiPremiersPasMasquer", true, false)
+			check(masquer != null, nom + " : Premiers pas masquable")
+			if masquer != null:
+				masquer.emit_signal("pressed"); await settle(10)
+				app._navigate("Bureau"); await settle(10)
+		var zone_g: Control = app.root_content.find_child("GabiBureau", true, false)
+		print("GABI_POINTE %s zone=%s" % [nom, zone_g.get_global_rect() if zone_g else null])
 		var figure_c: Control = coach._bureau_figure
 		check(is_instance_valid(figure_c) and figure_c.is_visible_in_tree(), nom + " : Gabi en pied au Bureau")
 		if not is_instance_valid(figure_c): continue
 		var figure := figure_c.get_global_rect()
 		# Bulle fixe du conseil : pointe vers Gabi.
 		var fixe: Control = app.root_content.find_child("GabiBureauBulle", true, false)
-		if fixe != null and fixe.is_visible_in_tree(): vise(nom + " bulle fixe", fixe.get_global_rect(), pointe(fixe), figure)
+		if fixe != null and fixe.is_visible_in_tree():
+			vise(nom + " bulle fixe", fixe.get_global_rect(), pointe(fixe), figure)
+			var sous_fixe := couvertes(fixe.get_global_rect()).filter(func(s: String) -> bool: return not s.begins_with("GabiBureauSuivre"))
+			check(sous_fixe.is_empty(), nom + " : la bulle fixe ne couvre aucune commande " + str(sous_fixe))
+			polices(nom + " bulle fixe", fixe)
 		else: print("GABI_POINTE %s pas de bulle fixe" % nom)
-		# Carte « Premiers pas » à 1280 : 13 px réels au moins.
-		var carte: Control = app.root_content.find_child("GabiPremiersPasCarte", true, false)
-		if t.x == 1280 and carte != null and carte.is_visible_in_tree():
-			for n in carte.find_children("*", "Control", true, false):
-				if not (n is Label or n is Button) or not (n as Control).is_visible_in_tree() or str(n.get("text")).strip_edges().is_empty(): continue
-				var reel: float = (n as Control).get_theme_font_size("font_size") * (root.get_final_transform() * (n as Control).get_global_transform_with_canvas()).get_scale().y
-				check(reel >= 13.0 - 0.01, "%s Premiers pas : « %s » à %.1f px réels (13 au moins)" % [nom, str(n.get("text")).left(30), reel])
-		# Bulle ouverte d'un clic sur Gabi.
+		# Les commandes voisines de Gabi sont bien mesurées : tuiles Saison et portraits des cadres.
+		var noms := commandes().map(func(z: Array) -> String: return str(z[0]))
+		check(noms.any(func(s: String) -> bool: return s.begins_with("OfficeSeason")), nom + " : tuiles Saison à l'écran")
+		check(noms.any(func(s: String) -> bool: return s.begins_with("OfficeFormPortrait")), nom + " : portraits des cadres à l'écran")
+		# Bulle ouverte d'un clic sur Gabi, avec le conseil en attente (actions comprises).
+		if not message.is_empty():
+			coach._attente = message.duplicate(true)
+			coach._attente["route"] = str(app.route)
 		coach._clic_bandeau(); await settle(10)
 		var bulle: Control = coach._bulle
 		check(bulle.visible, nom + " : la bulle s'ouvre au clic sur Gabi")
+		check(coach._bulle_actions.visible and coach._bulle_actions.get_child_count() >= 2, nom + " : la bulle ouverte porte les actions du conseil")
+		polices(nom + " bulle ouverte", bulle)
 		if fixe != null: check(not fixe.is_visible_in_tree(), nom + " : une bulle à la fois (la bulle fixe s'efface)")
 		var cadre := bulle.get_global_rect()
 		print("GABI_POINTE %s bulle=%s buste=%s" % [nom, cadre, figure])
 		check(cadre.intersection(figure).get_area() < 1.0, nom + " : la bulle ne recouvre pas Gabi " + str(cadre.intersection(figure)))
 		vise(nom + " bulle ouverte", cadre, pointe(bulle), figure)
-		# Sans changer la mise en page du Bureau, aucune place libre n'existe à côté de Gabi en 2560 (bulle plus haute que
-		# la place sous les tuiles Saison) ni en 1280 (bulle plus large que la place à gauche du buste) : seules ces
-		# commandes-là peuvent rester couvertes, mesurées et dites (GABI_COUVRE) ; en 1920 rien.
+		# Zéro élément cliquable couvert, aux trois tailles, sans tolérance.
 		var sous := couvertes(cadre)
-		var reste := sous.filter(func(s: String) -> bool: return not (TOLERE.has(t.x) and s.begins_with(TOLERE[t.x])))
 		print("GABI_COUVRE %s %s" % [nom, sous])
-		check(reste.is_empty(), nom + " : la bulle ouverte ne couvre aucun autre bouton " + str(reste))
+		check(sous.is_empty(), nom + " : la bulle ouverte ne couvre aucun élément cliquable " + str(sous))
 		await echap()
 		check(not bulle.visible and menu() == null, nom + " : Échap ferme la bulle, pas de menu")
 		if fixe != null: check(is_instance_valid(fixe) and fixe.is_visible_in_tree(), nom + " : la bulle fixe du conseil revient à la fermeture")
