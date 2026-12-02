@@ -181,12 +181,13 @@ func _bulle_permise() -> bool:
 ## Règle de Léo (02/12/2026) : « la bulle de Gabi ne doit pas être tout le temps présente ; c'est juste quand on clique
 ## sur Gabi pour avoir son avis ou un conseil ». Sur les écrans de gestion, aucune bulle ne s'ouvre d'elle-même (première
 ## visite, réplique, moments clés, fin de saison, alertes, conseil de composition) : le mot attend sous l'indice et s'ouvre
-## au clic. Seul l'écran du match garde l'ancienne règle. Ne passent pas par ici (inchangés) : le guidage des premiers pas
+## au clic, avant-match compris (choix de Léo, 02/12 : alertes fatigue et protocole des Bleus). Seul le match en direct (route
+## Match avec une rencontre en cours) garde l'ancienne règle. Ne passent pas par ici (inchangés) : le guidage des premiers pas
 ## (accueil des deux premières semaines, bienvenue au club), l'aide et la visite lancées par le joueur, les réponses à un
 ## clic (« C'est fait »). Point d'accroche pour le guidage des premiers pas (#1454) : le redéfinir pour rouvrir les
 ## bulles spontanées pendant les pas (par exemple `or premiers_pas_visibles()`).
 func _ouverture_auto_permise() -> bool:
-	return is_instance_valid(app) and str(app.route) == "Match"
+	return is_instance_valid(app) and str(app.route) == "Match" and not app._live().is_empty()
 
 ## Message de Gabi sans voile : bulle du bandeau si l'ouverture d'office est permise (`_ouverture_auto_permise`, ou
 ## `guidage` pour la bienvenue des premiers pas) et que la limite des interventions spontanées le permet, sinon simple

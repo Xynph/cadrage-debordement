@@ -293,6 +293,60 @@ func jamais_seule() -> void:
 	check(bulle.visible and str(coach._bulle_texte.text) == str(saison.get("text", "")), "Fin de saison : le mot s'ouvre au clic sur Gabi, même contenu")
 	coach.fermer_bulle()
 
+## Avant-match (route Match, aucun direct) : les alertes fatigue et protocole des Bleus n'ouvrent plus la bulle seules
+## (choix de Léo, 02/12) ; elles attendent le vrai clic sur Gabi et s'ouvrent avec leur contenu et « Suivre le conseil ».
+## Le direct garde l'ancienne règle. Les alertes viennent d'une copie du modèle réel, avec les données du moteur ajoutées.
+func avant_match_au_clic() -> void:
+	var coach: Control = app.coach
+	var bulle: Control = coach._bulle
+	root.size = Vector2i(1920, 1080)
+	await settle(10)
+	coach.fermer_bulle(); coach._attente.clear()
+	# L'avant-match n'existe qu'à l'approche d'une rencontre : on avance jusqu'au jour de match.
+	check(await ContextualFlow.prepare_match_day(app, self, check), "Jour de match atteint")
+	app.timer.stop()
+	if coach.expanded: coach.close()
+	coach.fermer_bulle(); coach._attente.clear()
+	app._navigate("Match"); await settle(40)
+	check(is_instance_valid(coach._bandeau) and coach._bandeau.is_visible_in_tree() and coach._adjoint_actif(), "Avant-match : Gabi présent")
+	check(not bulle.visible or str(coach._contenu.get("genre", "")) == "accueil", "Avant-match : aucune bulle ouverte d'elle-même en arrivant (%s)" % str(coach._contenu.get("titre", "")))
+	check(str(app.route) == "Match" and app._live().is_empty(), "Avant-match ouvert, aucun direct")
+	var modele: Dictionary = app.model.duplicate(true)
+	var sur_feuille: Array = modele.selection.slots.map(func(s: Dictionary) -> String: return str(s.get("playerId", "")))
+	var sortant := str(sur_feuille[0])
+	var entrant := ""
+	for p: Dictionary in modele.get("squad", []):
+		if str(p.get("id", "")) not in sur_feuille: entrant = str(p.id); break
+	var change := {"slot": int(modele.selection.slots[0].slot), "playerId": entrant, "sortant": sortant, "condition": 58, "entrantCondition": 100, "rating": 75}
+	modele.selection.fatigue = {"threshold": 70, "count": 1, "starters": [{"playerId": sortant, "condition": 58}], "changes": [change]}
+	if not modele.get("clubLife") is Dictionary: modele.clubLife = {}
+	modele.clubLife.doublons = {"applies": true, "reposer": [{"playerId": sortant}], "changes": [change]}
+	for cas: Array in [["fatigue", "_alerte_fatigue", "GABI · FATIGUE"], ["bleus", "_alerte_bleus", "GABI · PROTOCOLE DES BLEUS"]]:
+		var nom := "Avant-match, alerte " + str(cas[0])
+		coach.fermer_bulle(); coach._attente.clear()
+		# L'alerte réelle du jour a pu être dite en arrivant : la clé du jour est retirée pour la rejouer.
+		coach.profile.data.events = coach.profile.data.events.filter(func(k: Variant) -> bool: return not str(k).begins_with(str(cas[0]) + ":"))
+		coach._jour_spontane = ""
+		coach.call(str(cas[1]), modele)
+		# Regardé tout de suite : une bulle ouverte d'office ne doit pas passer inaperçue si l'écran la retire ensuite.
+		var d_office: bool = bulle.visible
+		await settle()
+		check(not d_office and not bulle.visible and not coach.expanded, nom + " : pas de bulle d'elle-même (%s)" % str(coach._contenu.get("titre", "")))
+		var attendu := str(coach._attente.get("texte", ""))
+		check(str(coach._attente.get("event", "")).begins_with(str(cas[0]) + ":"), nom + " : elle attend le clic")
+		if bulle.visible: continue
+		var medaillon: Control = coach._bandeau
+		check(is_instance_valid(medaillon) and medaillon.is_visible_in_tree(), nom + " : Gabi cliquable à l'avant-match")
+		if not is_instance_valid(medaillon): continue
+		await clic(medaillon.get_global_rect().get_center())
+		check(bulle.visible and str(coach._bulle_titre.text) == str(cas[2]) and not attendu.is_empty() and str(coach._bulle_texte.text) == attendu, "%s : le clic sur Gabi l'ouvre, même contenu (%s)" % [nom, str(coach._bulle_titre.text)])
+		check(coach._bulle_suivre != null and coach._bulle_suivre.is_visible_in_tree() and coach._bulle_suivre.text == "Suivre le conseil", nom + " : « Suivre le conseil » au clic")
+	coach.fermer_bulle()
+	check(not coach._ouverture_auto_permise(), "Avant-match : ouverture d'office refusée")
+	app.model["live"] = {"paused": true}
+	check(coach._ouverture_auto_permise(), "Match en direct : règle inchangée")
+	app.model.erase("live")
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await wait_model(); app.timer.stop()
@@ -439,6 +493,7 @@ func run() -> void:
 		coach._settings_open = false
 		coach.close(); await settle()
 	await jamais_seule()
+	await avant_match_au_clic()
 	print("GABI POINTE : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)
