@@ -5,6 +5,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const Dialogs = preload("res://ui/immersive08/dialogs.gd")
 const Raccourcis = preload("res://ui/raccourcis_clavier.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
+const PremiersPasGuide = preload("res://guide/gabi_premiers_pas.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
 
 static func open(app: Control, profile: RefCounted) -> AcceptDialog:
@@ -135,6 +136,21 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		comfort.add_child(choose)
 	comfort.add_child(C.label("SAUVEGARDE",20,C.GOLD,true,700))
 	var autosave := _choice(comfort,"Sauvegarde automatique",["Chaque jour","Chaque semaine","Chaque mois"],"PreferencesAutosave")
+	# Guide des premiers pas de Gabi : pastille pour le masquer ou le remettre (profil du guide, hors carrière).
+	var guide_profile: Variant = app.coach.profile if is_instance_valid(app.get("coach")) and app.coach.get("profile") != null else null
+	var premiers_pas: CheckButton = null
+	if guide_profile != null:
+		comfort.add_child(C.label("GABI",20,C.GOLD,true,700))
+		var pas_row := G.h(12); comfort.add_child(pas_row)
+		var pas_label := G.label("Premiers pas",14); G.fill(pas_label); pas_row.add_child(pas_label)
+		premiers_pas = CheckButton.new()
+		premiers_pas.name = "PreferencesPremiersPas"; premiers_pas.custom_minimum_size.y = 36
+		premiers_pas.accessibility_name = "Premiers pas · Gabi"
+		pas_row.add_child(premiers_pas)
+		premiers_pas.set_pressed_no_signal(str(PremiersPasGuide.etat(guide_profile.data).fin) != "masque")
+		premiers_pas.toggled.connect(func(value: bool):
+			if value: PremiersPasGuide.remettre(guide_profile)
+			else: PremiersPasGuide.masquer(guide_profile))
 	autosave.tooltip_text = "Sauvegarde complète à la fin d’une avance du calendrier. Chaque décision est notée aussitôt ; la fermeture et « Sauvegarder » enregistrent toujours tout."
 	var sound_profile: RefCounted = app.soundscape.preferences if is_instance_valid(app.soundscape) else null
 	_titre_info(sound,"MIXAGE DE L’INTERFACE ET DU STADE","Les sons d’interface et l’ambiance du stade ont chacun leur volume. 0 coupe le canal. L’ambiance accompagne le direct visible. Le volume global garde son réglage.")

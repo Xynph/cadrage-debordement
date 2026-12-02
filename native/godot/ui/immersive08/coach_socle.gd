@@ -15,8 +15,8 @@ const Medaillon = preload("res://guide/gabi_medaillon.gd")
 const PremiersPas = preload("res://guide/gabi_premiers_pas.gd")
 const Accueil = preload("res://guide/gabi_accueil.gd")
 const R = preload("res://ui/immersive08/reperes.gd")
-const ACCENT = Color("176e49")
-const FOND = Color("10241b")
+const ACCENT = Charte.VERT_FRANC
+const FOND = Charte.PANNEAU
 
 ## Bulle spontanée (première visite d'un écran, conseil de composition) : au plus une par jour de jeu.
 ## Les autres attendent sous l'indice du bandeau (point or et carnet, remarque dans le fil).
@@ -80,6 +80,8 @@ var _bulle: Control
 var _bulle_titre: Label
 var _bulle_texte: Label
 var _bulle_detail: Label
+## Noms « sortant → entrant » du conseil de composition au Bureau (une ligne par remplacement, 3 au plus puis « +N »).
+var _bulle_noms: VBoxContainer
 var _bulle_actions: HBoxContainer
 var _bulle_menu: HBoxContainer
 var _bulle_suivre: Button
@@ -162,31 +164,9 @@ func _button(parent: Node, text: String, id: String, action: Callable) -> Button
 func _primary(button: Button, active: bool) -> void:
 	_skin_button(button,active)
 
+## Pilule de la charte, sans bordure (repos noir panneau, actif crème) : voir `_habiller` dans le guide.
 func _skin_button(button: Button, active: bool) -> void:
-	var color := ACCENT.darkened(.29) if active else C.PANEL
-	var edge := C.MINT if active else C.LINE
-	button.add_theme_stylebox_override("normal",_surface(color,edge))
-	button.add_theme_stylebox_override("hover",_surface(color.lightened(.12),C.GOLD))
-	button.add_theme_stylebox_override("pressed",_surface(color.darkened(.16),edge))
-	button.add_theme_stylebox_override("disabled",_surface(C.BG,C.LINE))
-	var focus := _surface(Color.TRANSPARENT,C.GOLD)
-	focus.set_border_width_all(2)
-	button.add_theme_stylebox_override("focus",focus)
-	for state in ["font_color","font_hover_color","font_focus_color","font_pressed_color"]:
-		button.add_theme_color_override(state,C.IVORY)
-	button.add_theme_color_override("font_disabled_color",C.MUTED)
-
-func _surface(color: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color=color
-	style.border_color=Color(border,.65)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.content_margin_left=7
-	style.content_margin_right=7
-	style.content_margin_top=3
-	style.content_margin_bottom=3
-	return style
+	_habiller(button,active)
 
 ## Bandeau de Gabi en service : carrière ouverte, Gabi activé, zone du bandeau construite par shell.gd.
 func _adjoint_actif() -> bool:
@@ -343,63 +323,74 @@ func _layout_bulle() -> void:
 	_continuer_vu = rect_continuer
 	if rect_continuer.size.y > 0.0 and rect_continuer.end.y > topbar.end.y: topbar.size.y += rect_continuer.end.y - topbar.end.y
 	var px := clampi(roundi(app.size.y / 1080.0 * 17.0), 14, 24)
-	_bulle_texte.add_theme_font_size_override("font_size", px)
-	_bulle_titre.add_theme_font_size_override("font_size", px - 1)
-	var bouton := (_bulle.find_child("GabiBulleFermer", true, false) as Button)
-	bouton.add_theme_font_size_override("font_size", px + 4)
-	for row in [_bulle_actions, _bulle_menu]:
-		for button in row.get_children():
-			if button is Button:
-				button.add_theme_font_size_override("font_size", px - (2 if row == _bulle_menu else 0))
-				button.custom_minimum_size.y = roundf(px * 2.0)
-	var width := clampf(app.size.x * 0.3, 380.0, 660.0)
 	# Bureau : la bulle tient dans la zone de Gabi, à gauche de son buste (la page est pleine de commandes, aucune autre place libre).
 	var colonne := Rect2()
 	var dans_zone := _bandeau_masque and is_instance_valid(_bureau_figure) and _bureau_figure.is_inside_tree() and _bureau_figure.get_parent() is Control
+	# Au Bureau, bulle serrée (interlignes, marges et pilules plus courts, sans rien retirer) : elle tient sous les tuiles Saison.
+	(_bulle_texte.get_parent() as VBoxContainer).add_theme_constant_override("separation", 5 if dans_zone else 8)
+	var peau := _bulle.get_theme_stylebox("panel") as StyleBoxFlat
+	if peau != null:
+		peau.set_content_margin(SIDE_TOP, 10 if dans_zone else 12)
+		peau.set_content_margin(SIDE_BOTTOM, 10 if dans_zone else 14)
+	_bulle_texte.add_theme_font_size_override("font_size", px)
+	_bulle_titre.add_theme_font_size_override("font_size", px - 1)
+	var bouton := (_bulle.find_child("GabiBulleFermer", true, false) as Button)
+	bouton.add_theme_font_size_override("font_size", px + (1 if dans_zone else 4))
+	bouton.custom_minimum_size = Vector2(32, 26) if dans_zone else Vector2(32, 30)
+	# Les deux rangées de pilules se suivent sans filet au Bureau (l'écart les sépare).
+	var filet := _bulle_menu.get_parent().get_node("GabiBulleTrait") as Control
+	if dans_zone: filet.visible = false
+	else: filet.visible = _bulle_menu.visible and _bulle_actions.visible
+	for row in [_bulle_actions, _bulle_menu]:
+		for button in row.get_children():
+			if button is Button:
+				# Pilules du menu : 14 px au moins (13 px réels dès 1280 × 720).
+				button.add_theme_font_size_override("font_size", maxi(14, px - 2) if row == _bulle_menu else px)
+				button.custom_minimum_size.y = maxf(26.0, roundf(px * 1.6)) if dans_zone else roundf(px * 2.0)
+	var width := clampf(app.size.x * 0.3, 380.0, 660.0)
 	if dans_zone:
 		colonne = (_bureau_figure.get_parent() as Control).get_global_rect()
 		width = minf(width, maxf(_bureau_figure.get_global_rect().position.x - colonne.position.x - 16.0, 300.0))
 	width = maxf(width, _bulle_actions.get_combined_minimum_size().x + 40.0)
 	width = maxf(width, _bulle_menu.get_combined_minimum_size().x + 40.0)
-	_bulle_texte.custom_minimum_size.x = width - 36.0
 	_bulle_detail.add_theme_font_size_override("font_size", px - 2)
-	_bulle_detail.custom_minimum_size.x = width - 36.0
-	_bulle.size = Vector2(width, 0)
-	_bulle.reset_size()
-	var height := _bulle.get_combined_minimum_size().y
-	_bulle.size = Vector2(width, height)
-	var hauteur_change := absf(height - _hauteur_vue) > 0.5
-	_hauteur_vue = height
+	# Tout revient d'abord à l'écran : l'effacement se décide à nouveau à chaque mise en place.
+	_rendre_effaces()
+	var height := _hauteur_bulle(width)
 	var x := clampf(face.position.x - 22.0, 8.0, app.size.x - width - 8.0)
 	var y := topbar.end.y + 12.0
-	var en_colonne := false
-	var tete_y := 0.0
 	if dans_zone:
-		# Visage masqué : la bulle sort de la colonne de Gabi, à sa gauche, sans pointe vers le bandeau.
-		# DA du Bureau (19/11/2026) : la colonne de Gabi occupe tout le côté droit et le reste de l'écran est plein de commandes ;
-		# la bulle s'ouvre donc dans la colonne, à gauche du buste, au-dessus de la bulle fixe du conseil.
-		var buste: Rect2 = _bureau_figure.get_global_rect()
-		x = clampf(maxf(colonne.position.x + 8.0, buste.position.x - width - 8.0), 8.0, app.size.x - width - 8.0)
-		# À hauteur de la tête de Gabi (elle parle), pas en haut de l'écran où elle cacherait les priorités.
-		var tete := _bureau_figure.get_global_rect().position.y + _bureau_figure.get_global_rect().size.y * 0.16
-		y = clampf(minf(tete - 56.0, colonne.end.y - height - 12.0), y, maxf(y, app.size.y - height - 12.0))
-		# Dans la zone de Gabi dès qu'elle y tient : ni les courriers ni les blocs voisins ne sont cachés.
-		if height <= colonne.size.y - 16.0: y = clampf(y, colonne.position.y + 8.0, colonne.end.y - height - 8.0)
-		# Trop large pour tenir à gauche du buste : elle se pose juste au-dessus de lui, sans cacher son visage.
-		if x + width > buste.position.x - 4.0: y = clampf(buste.position.y - height - 8.0, topbar.end.y + 12.0, maxf(topbar.end.y + 12.0, app.size.y - height - 12.0))
-		en_colonne = true
-		_bulle.vers_droite = true
-		tete_y = tete
-	else: _bulle.vers_droite = false
-	# Générique : la bulle ne recouvre aucun contrôle interactif de l'écran (boutons, champs, curseurs).
-	# 30/11/2026 : la zone de Gabi est un petit bloc Saison au milieu des commandes, la bulle en colonne cherche donc aussi une place libre.
-	var libre := Vector2(x, y)
-	if not (en_colonne and colonne.grow(1.0).encloses(Rect2(libre, Vector2(width, height)))): libre = _position_libre(libre, Vector2(width, height), topbar.end.y + 12.0)
-	x = libre.x; y = libre.y
+		# Visage du bandeau masqué : la bulle parle depuis Gabi en pied, à côté de lui (jamais sur lui), pointe vers sa tête.
+		var cadre := _cadre_bureau(width, topbar.end.y + 12.0)
+		# Choix de Léo (02/12/2026) : si elle couvre encore une commande, les portraits et l'infirmerie du GROUPE
+		# s'effacent pendant que Gabi parle (ils reviennent à la fermeture) et la bulle se repose dans la place rendue.
+		if _recouvre(cadre.grow(-1.0), _zones_bureau()) and _effacer_groupe():
+			cadre = _cadre_bureau(width, topbar.end.y + 12.0)
+		# Choix de Léo (02/12/2026) : couvre-t-elle encore une commande (1280 × 720, message long), les tuiles Saison
+		# (Objectif, Confiance…) s'effacent aussi le temps qu'il parle ; elles reviennent à la fermeture.
+		if _recouvre(cadre.grow(-1.0), _zones_bureau()) and _effacer_groupe("gabi_efface_saison"):
+			cadre = _cadre_bureau(width, topbar.end.y + 12.0)
+		width = cadre.size.x
+		height = _hauteur_bulle(width)
+		x = cadre.position.x; y = cadre.position.y
+	var hauteur_change := absf(height - _hauteur_vue) > 0.5
+	_hauteur_vue = height
+	var y_min := topbar.end.y + 12.0
+	# Gabi en bas de page (avant-match) : plus de place sous lui, la bulle s'ouvre au-dessus de lui.
+	var au_dessus := not dans_zone and y + height > app.size.y - 8.0
+	if au_dessus:
+		y_min = 8.0
+		y = maxf(y_min, zone.position.y - height - ECART_POINTE)
+	if not dans_zone:
+		# Générique : la bulle ne recouvre aucun contrôle interactif de l'écran (boutons, champs, curseurs), ni Gabi.
+		var gabi: Array[Rect2] = []
+		if au_dessus: gabi.append(zone)
+		var libre := _position_libre(Vector2(x, y), Vector2(width, height), y_min, gabi)
+		x = libre.x; y = libre.y
 	# Quelle que soit la place libre trouvée, la bulle reste entière dans l'application.
 	x = clampf(x, 8.0, maxf(8.0, app.size.x - width - 8.0))
-	y = clampf(y, topbar.end.y + 12.0, maxf(topbar.end.y + 12.0, app.size.y - height - 8.0))
-	if en_colonne: _bulle.pointe_y = clampf(tete_y - y, 24.0, height - 24.0)
+	y = clampf(y, y_min, maxf(y_min, app.size.y - height - 8.0))
+	_bulle.cible = _tete_bureau() - Vector2(x, y) if dans_zone else (face.get_center() - Vector2(x, y) if au_dessus else Vector2.INF)
 	# Le bouton a bougé ou changé de taille pendant la descente : la bulle se replace tout de suite, sans finir l'animation vers l'ancienne place.
 	if (continuer_change or hauteur_change) and _bulle_tween != null and _bulle_tween.is_running():
 		_bulle_tween.kill()
@@ -408,6 +399,166 @@ func _layout_bulle() -> void:
 	else: _bulle.global_position.x = x
 	_bulle.pointe_x = clampf(face.get_center().x - x, 24.0, width - 24.0)
 	_bulle.queue_redraw()
+
+## Hauteur de la bulle ouverte à la largeur `width` (la bulle prend cette taille).
+func _hauteur_bulle(width: float) -> float:
+	_ajuster_noms(width - 36.0)
+	# Un texte à retour de ligne mesure sa hauteur à sa largeur ACTUELLE : on la pose tout de suite (sinon la largeur
+	# du dernier essai de `_cadre_bureau` faussait la hauteur et les pilules débordaient sous la bulle).
+	_bulle_texte.custom_minimum_size.x = width - 36.0
+	_bulle_texte.size.x = width - 36.0
+	# La taille minimale gardée en cache ne suit pas un simple changement de largeur : on l'invalide jusqu'à la bulle.
+	_bulle_texte.update_minimum_size()
+	_bulle_detail.custom_minimum_size.x = width - 36.0
+	_bulle.size = Vector2(width, 0)
+	_bulle.reset_size()
+	var height := _bulle.get_combined_minimum_size().y
+	_bulle.size = Vector2(width, height)
+	return height
+
+## Noms entiers dans la largeur `largeur` de la bulle : le corps des lignes « sortant → entrant » part de celui du texte
+## et baisse pour les noms longs (13 px au moins), jamais de coupure.
+func _ajuster_noms(largeur: float) -> void:
+	if not is_instance_valid(_bulle_noms) or not _bulle_noms.visible: return
+	var base := _bulle_texte.get_theme_font_size("font_size")
+	for ligne in _bulle_noms.get_children():
+		var case_ := ligne.get_child(0) as PanelContainer
+		if case_ == null: continue
+		var morceaux: Array = case_.get_child(0).get_children()
+		var plus := ligne.get_node_or_null("GabiBureauNomsPlus") as Label
+		var taille := base
+		while taille > 13:
+			var w := 16.0 + (C.BOLD.get_string_size(plus.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x + 20.0 if plus != null else 0.0)
+			for m: Label in morceaux: w += C.BOLD.get_string_size(m.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+			if w <= largeur: break
+			taille -= 1
+		for m: Control in morceaux + ([plus] if plus != null else []):
+			if m.get_theme_font_size("font_size") != taille: m.add_theme_font_size_override("font_size", taille)
+	# La taille minimale des conteneurs ne remonte qu'en différé : on l'invalide tout de suite jusqu'à la bulle, pour que la
+	# hauteur mesurée (`_hauteur_bulle`) compte déjà les lignes des noms (sinon les pilules débordaient sous la bulle).
+	for n: Control in _bulle_noms.find_children("*", "Control", true, false): n.update_minimum_size()
+	var noeud: Node = _bulle_noms
+	while noeud is Control:
+		(noeud as Control).update_minimum_size()
+		if noeud == _bulle: break
+		noeud = noeud.get_parent()
+
+## Bureau : cadre de la bulle ouverte à partir de la largeur `largeur`. Trop haute pour la place libre sous les commandes
+## au-dessus de Gabi, elle s'élargit (moins de lignes) tant que la place à gauche du buste le permet ; puis elle se pose
+## à côté de lui (`_place_bureau`).
+func _cadre_bureau(largeur: float, y_min: float) -> Rect2:
+	var width := largeur
+	var height := _hauteur_bulle(width)
+	var libre := _cadre_libre_bureau()
+	var essai := width
+	while height > libre.size.y and essai + 12.0 <= libre.size.x:
+		essai += 12.0
+		var h := _hauteur_bulle(essai)
+		if h < height: width = essai; height = h
+	height = _hauteur_bulle(width)
+	return Rect2(_place_bureau(Vector2(width, height), y_min), Vector2(width, height))
+
+## Contrôles du Bureau effacés pendant que Gabi parle (portraits et infirmerie du GROUPE, méta « gabi_efface » ; tuiles
+## Saison, méta « gabi_efface_saison »).
+var _effaces: Array = []
+
+## Efface les contrôles marqués `meta` visibles ; vrai si au moins un s'est effacé.
+func _effacer_groupe(meta: String = "gabi_efface") -> bool:
+	var avant := _effaces.size()
+	for n in app.find_children("*", "Control", true, false):
+		var c := n as Control
+		if c.visible and c.get_meta(meta, false) and c.is_visible_in_tree():
+			c.visible = false
+			_effaces.append(c)
+	return _effaces.size() > avant
+
+## Rend à l'écran tout ce que la bulle avait effacé (bulle fermée, écran quitté, nouvelle mise en place).
+func _rendre_effaces() -> void:
+	for c: Variant in _effaces:
+		if is_instance_valid(c): (c as Control).visible = true
+	_effaces.clear()
+
+## Un contrôle effacé a disparu (page du Bureau reconstruite) : la bulle doit se replacer.
+func _effaces_perimes() -> bool:
+	return _effaces.any(func(c: Variant) -> bool: return not is_instance_valid(c))
+
+## Écart entre une bulle du Bureau et le buste de Gabi : la place de la pointe.
+const ECART_POINTE := 26.0
+
+## Bureau : place libre à gauche du buste de Gabi, sous les commandes posées au-dessus de lui dans sa zone (tuiles
+## Saison, « Mon carnet ») et à droite des commandes voisines (portraits des cadres), jusqu'au bas de l'application.
+func _cadre_libre_bureau() -> Rect2:
+	var buste := _bureau_figure.get_global_rect()
+	var colonne := (_bureau_figure.get_parent() as Control).get_global_rect()
+	var zones := _zones_bureau()
+	var haut := colonne.position.y
+	for z: Rect2 in zones:
+		if z.end.y <= buste.position.y + 2.0 and z.end.y > colonne.position.y and z.end.x > colonne.position.x and z.position.x < buste.end.x:
+			haut = maxf(haut, z.end.y)
+	var bas := app.get_global_rect().end.y - 8.0
+	var gauche := 8.0
+	for z: Rect2 in zones:
+		if z.end.x <= buste.position.x and z.end.y > haut and z.position.y < bas: gauche = maxf(gauche, z.end.x)
+	return Rect2(gauche + 6.0, haut + 6.0, maxf(0.0, buste.position.x - ECART_POINTE - gauche - 6.0), maxf(0.0, bas - haut - 6.0))
+
+## Tête de Gabi en pied au Bureau (coordonnées globales) : là où visent les pointes de ses bulles.
+func _tete_bureau() -> Vector2:
+	var buste := _bureau_figure.get_global_rect()
+	return buste.position + Vector2(buste.size.x * 0.5, buste.size.y * 0.3)
+
+## Bureau : place de la bulle ouverte à côté de Gabi en pied, jamais sur lui (pointe comprise) : à gauche du buste
+## (à sa hauteur) ou juste au-dessus ; celle qui couvre le moins de commandes, puis la plus proche de sa tête.
+## La page est pleine de commandes (DA du 19/11/2026) : quand aucune place n'est libre, la moins couvrante gagne.
+func _place_bureau(taille: Vector2, y_min: float) -> Vector2:
+	var buste := _bureau_figure.get_global_rect()
+	var tete := _tete_bureau()
+	var y_max := maxf(y_min, app.size.y - taille.y - 8.0)
+	var x_max := maxf(8.0, app.size.x - taille.x - 8.0)
+	var candidats: Array[Vector2] = []
+	var x_gauche := buste.position.x - ECART_POINTE - taille.x
+	if x_gauche >= 8.0:
+		var yy := clampf(buste.position.y - taille.y, y_min, y_max)
+		var fin := clampf(buste.end.y, y_min, y_max)
+		while yy <= fin:
+			candidats.append(Vector2(x_gauche, yy)); yy += 6.0
+		candidats.append(Vector2(x_gauche, fin))
+	var y_haut := buste.position.y - ECART_POINTE - taille.y
+	if y_haut >= y_min:
+		var xx := clampf(buste.position.x - taille.x * 0.5, 8.0, x_max)
+		while xx <= x_max:
+			candidats.append(Vector2(xx, y_haut)); xx += 8.0
+	if candidats.is_empty(): return Vector2(clampf(x_gauche, 8.0, x_max), clampf(y_haut, y_min, y_max))
+	var region := Rect2(candidats[0], taille)
+	for c: Vector2 in candidats: region = region.merge(Rect2(c, taille))
+	var zones: Array[Rect2] = []
+	for z: Rect2 in _zones_bureau():
+		if z.intersects(region): zones.append(z)
+	# Juste sous chaque commande voisine (tuiles Saison) : la place libre la plus haute, au pixel près.
+	if x_gauche >= 8.0:
+		for z: Rect2 in zones: candidats.append(Vector2(x_gauche, clampf(z.end.y + 5.0, y_min, y_max)))
+	var meilleur := candidats[0]
+	var meilleure_aire := INF
+	var meilleure_distance := INF
+	for c: Vector2 in candidats:
+		var cadre := Rect2(c, taille).grow(4.0)
+		if cadre.intersects(buste): continue
+		var aire := 0.0
+		for z: Rect2 in zones: aire += _aire_commune(cadre, z)
+		var distance := (c + taille / 2.0).distance_to(tete)
+		if aire < meilleure_aire - 0.5 or (absf(aire - meilleure_aire) <= 0.5 and distance < meilleure_distance):
+			meilleur = c; meilleure_aire = aire; meilleure_distance = distance
+	return meilleur
+
+## Commandes du Bureau à ne pas couvrir : celles de `_zones_interactives` et les lignes cliquables (courriers, tuiles).
+func _zones_bureau() -> Array[Rect2]:
+	var zones := _zones_interactives()
+	for node in app.find_children("*", "Control", true, false):
+		var c := node as Control
+		if c.mouse_filter != Control.MOUSE_FILTER_STOP or c.gui_input.get_connections().is_empty() or not c.is_visible_in_tree(): continue
+		if c == _bulle or _bulle.is_ancestor_of(c) or c == _bureau_figure or is_ancestor_of(c): continue
+		var r := c.get_global_rect()
+		if r.size.x > 4.0 and r.size.y > 4.0: zones.append(r)
+	return zones
 
 ## Contrôles interactifs visibles sous la bulle (hors bulle et hors Gabi) : zones à ne pas recouvrir.
 func _zones_interactives() -> Array[Rect2]:
@@ -435,8 +586,9 @@ static func _aire_commune(a: Rect2, b: Rect2) -> float:
 ## à défaut, celle qui en recouvre le moins. Le haut est borné par `y_min` (sous la barre du haut).
 ## Coût borné : les rectangles sont calculés une fois, les candidats sont dédoublonnés et plafonnés
 ## (les plus proches de `voulue`), et chaque test s'arrête au premier recouvrement (écran Effectif : 296 contrôles).
-func _position_libre(voulue: Vector2, taille: Vector2, y_min: float) -> Vector2:
+func _position_libre(voulue: Vector2, taille: Vector2, y_min: float, en_plus: Array[Rect2] = []) -> Vector2:
 	var zones := _zones_interactives()
+	zones.append_array(en_plus)
 	if zones.is_empty(): return voulue
 	var marge := 4.0
 	if not _recouvre(Rect2(voulue, taille).grow(marge), zones): return voulue
@@ -491,11 +643,14 @@ static func _plus_proches(valeurs: Array, cible: float, n: int) -> Array[float]:
 	for v in tri.slice(0, n): sortie.append(float(v))
 	return sortie
 
-## Panneau du carnet : surface plate `panneau`, rayon 0 (charte : ni cadre complet, ni ombre).
+## Panneau du carnet : panneau de la charte (rayon 18 à 1920, sans bordure, ombre 4 px noir 50 %).
 class Carnet extends Control:
 	var pointe_x := 0.0
+	var _fond := Charte.style_panneau(Charte.PANNEAU, 18, 0)
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Charte.PANNEAU_2)
+		var rayon := maxi(6, C.px(24))
+		_fond.set_corner_radius_all(rayon)
+		_fond.draw(get_canvas_item(), Rect2(Vector2.ZERO, size))
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_RESIZED: queue_redraw()
 
@@ -509,23 +664,57 @@ class Sol extends Control:
 			draw_circle(Vector2.ZERO, size.x * 0.5 * k, Color(0, 0, 0, 0.09))
 		draw_set_transform(Vector2.ZERO)
 
-## Bulle du bandeau : panneau vert sombre cerclé d'or, pointe vers le visage de Gabi (en haut).
+## Bulle du bandeau : panneau de la charte (sans cerclage) et une seule pointe vers le visage de Gabi (en haut).
 class Bulle extends PanelContainer:
 	var pointe_x := 40.0
-	## Au Bureau (visage du bandeau masqué), la bulle sort à gauche de Gabi en pied : pointe vers la droite.
-	var vers_droite := false
-	var pointe_y := 40.0
+	## Au Bureau (visage du bandeau masqué), la bulle sort à côté de Gabi en pied : sa pointe vise sa tête (`cible`,
+	## en coordonnées locales ; INF : pointe vers le visage du bandeau, en haut).
+	var cible := Vector2.INF
+	## Pointe [base, bout, base] en coordonnées locales (la même que celle peinte).
+	func pointe() -> PackedVector2Array:
+		var style := get_theme_stylebox("panel") as StyleBoxFlat
+		var rayon := float(style.corner_radius_top_left) if style != null else 18.0
+		if cible.is_finite(): return Pointe.vers(size, cible, rayon)
+		var w := 16.0
+		# La base de la pointe reste hors de l'arrondi (rayon 18) : bulle et pointe ne font qu'une forme.
+		var marge := rayon + w
+		var x := clampf(pointe_x, marge, maxf(marge, size.x - marge))
+		return PackedVector2Array([Vector2(x - w, 2), Vector2(x, -20), Vector2(x + w, 2)])
 	func _draw() -> void:
 		var style := get_theme_stylebox("panel") as StyleBoxFlat
 		if style == null: return
-		var w := 13.0
-		if vers_droite:
-			var cote := PackedVector2Array([Vector2(size.x - 1, pointe_y - w), Vector2(size.x + 12, pointe_y), Vector2(size.x - 1, pointe_y + w)])
-			draw_colored_polygon(cote, style.bg_color)
-			draw_polyline(cote, style.border_color, 1.0, true)
-			draw_line(cote[0] + Vector2(-0.5, 1), cote[2] + Vector2(-0.5, -1), style.bg_color, 2.0)
-			return
-		var points := PackedVector2Array([Vector2(pointe_x - w, 1), Vector2(pointe_x, -12), Vector2(pointe_x + w, 1)])
-		draw_colored_polygon(points, style.bg_color)
-		draw_polyline(points, style.border_color, 1.0, true)
-		draw_line(points[0] + Vector2(1, 0.5), points[2] + Vector2(-1, 0.5), style.bg_color, 2.0)
+		draw_colored_polygon(pointe(), style.bg_color)
+
+## Bulle fixe du conseil au Bureau : même pointe que la bulle ouverte, vers la tête de Gabi (`cible`, locale).
+class BulleFixe extends Panel:
+	var cible := Vector2.INF
+	func pointe() -> PackedVector2Array:
+		var style := get_theme_stylebox("panel") as StyleBoxFlat
+		if not cible.is_finite() or style == null: return PackedVector2Array()
+		return Pointe.vers(size, cible, float(style.corner_radius_top_left))
+	func _draw() -> void:
+		var style := get_theme_stylebox("panel") as StyleBoxFlat
+		var p := pointe()
+		if style != null and p.size() == 3: draw_colored_polygon(p, style.bg_color)
+
+## Pointe de bulle de BD vers un point (coordonnées locales de la bulle) : base sur le côté que la direction vers la cible
+## traverse, hors des arrondis ; bout à 24 px au plus du bord, dans la direction de la cible.
+class Pointe:
+	static func vers(taille: Vector2, cible: Vector2, rayon: float) -> PackedVector2Array:
+		var w := 14.0
+		var marge := rayon + w
+		var d := cible - taille / 2.0
+		var base: Vector2
+		var axe: Vector2
+		var normale: Vector2
+		if absf(d.x) / maxf(1.0, taille.x) >= absf(d.y) / maxf(1.0, taille.y):
+			base = Vector2(taille.x - 2.0 if d.x > 0.0 else 2.0, clampf(cible.y, marge, maxf(marge, taille.y - marge)))
+			axe = Vector2(0, 1); normale = Vector2(signf(d.x) if d.x != 0.0 else 1.0, 0)
+		else:
+			base = Vector2(clampf(cible.x, marge, maxf(marge, taille.x - marge)), taille.y - 2.0 if d.y > 0.0 else 2.0)
+			axe = Vector2(1, 0); normale = Vector2(0, signf(d.y) if d.y != 0.0 else 1.0)
+		var direction := (cible - base).normalized()
+		# La pointe sort toujours de la bulle, même quand la cible est presque dans l'axe du bord.
+		if direction.dot(normale) < 0.4: direction = (direction + normale * 0.6).normalized()
+		var longueur := clampf(base.distance_to(cible) - 4.0, 12.0, 24.0)
+		return PackedVector2Array([base - axe * w, base + direction * longueur, base + axe * w])

@@ -14,6 +14,8 @@ extends "res://ui/immersive08/coach_bureau.gd"
 ## de la semaine), moments clés en grand avec écran assombri (début de carrière, veille de finale, fin de
 ## saison, grosse crise), limite d'une bulle spontanée par jour de jeu, réglage pour couper Gabi.
 ## Le médaillon du coin bas droit, la bande basse réservée et la réduction de la mise en page sont retirés.
+## Règle de Léo (02/12/2026) : hors du match, aucune bulle ne s'ouvre d'elle-même sur un écran de gestion ; tout mot
+## attend le clic sur Gabi (indice). Voir coach_bandeau.gd, `_ouverture_auto_permise`.
 ## Fichier public de l'écran (contexte : moments clés, première visite, humeur, alertes ; rafraîchissement, ouverture, fermeture) ; le reste vit dans la chaîne
 ## coach_guide.gd ← coach_socle.gd ← coach_bulle.gd ← coach_bandeau.gd ← coach_bureau.gd ← coach_canvas.gd.
 
@@ -59,6 +61,9 @@ func _sans_accueil(model: Dictionary) -> void:
 ## Deux premières semaines : explication courte au premier passage sur un écran clé, hors limite quotidienne,
 ## y compris sur la composition et avant le coup d'envoi (jamais pendant le direct ni sur une fenêtre ouverte).
 func _accueil(route: String, model: Dictionary) -> bool:
+	# Choix de Léo (02/12/2026) : Gabi parle seul pendant les premiers pas ; une fois faits ou masqués, plus de bulle
+	# d'elle-même (seulement au clic sur lui).
+	if not premiers_pas_visibles(): return false
 	var dit := Accueil.a_dire(route, model, profile.data)
 	if dit.is_empty() or _has_dialog(app): return false
 	var live: Dictionary = app._live()
@@ -93,14 +98,16 @@ func _moment_cle(model: Dictionary) -> bool:
 		return true
 	if due == "debut" and not _adjoint_actif(): return false
 	if str(_attente.get("event", "")) == keys[due]: return true
-	_dans_le_bandeau(moment[0], {"id": "moment-" + due, "text": moment[1]}, keys[due], "GABI")
+	# La bienvenue au club appartient au guidage des premiers pas (Gabi y parle seul) ; finale et crise attendent le clic.
+	_dans_le_bandeau(moment[0], {"id": "moment-" + due, "text": moment[1]}, keys[due], "GABI", due == "debut")
 	return true
 
 ## Première visite d'un écran, contrat signé, fin de saison, trésorerie : la fin de saison et un compte
 ## dans le rouge sont des moments clés (mode grand) ; le reste passe par le bandeau (bulle ou indice).
 func _deliver_context(id: String, fragment: Dictionary, visit: String, event: String) -> void:
-	# Grand mode (voile) : sans bandeau, ou fin de saison hors écran de décision ; la trésorerie passe par le bandeau.
-	if not _adjoint_actif() or (event.begins_with("season:") and _grand_permis()):
+	# Grand mode (voile) : sans bandeau, ou fin de saison hors écran de décision quand l'ouverture d'office est permise
+	# (jamais sur un écran de gestion depuis le 02/12/2026 : le mot attend le clic) ; la trésorerie passe par le bandeau.
+	if not _adjoint_actif() or (event.begins_with("season:") and _grand_permis() and _ouverture_auto_permise()):
 		super._deliver_context(id, fragment, visit, event)
 		return
 	var fragments: Array = Content.fragments(id)
@@ -114,9 +121,12 @@ func _deliver_context(id: String, fragment: Dictionary, visit: String, event: St
 		# Réplique spontanée : l'information utile d'abord (gabi-repliques.cjs), l'ambiance seulement en complément et plus rarement.
 		message = _replique_utile(message, str(short.get("text", "")))
 		if message.is_empty(): return
-	if _bulle_permise() and _spontane_permis():
+	if _ouverture_auto_permise() and _bulle_permise() and _spontane_permis():
 		_consommer(message)
 		_montrer(message)
+	elif event.is_empty() and not _attente.is_empty() and not _mot_cedable():
+		# Une réplique de première visite n'écrase pas un mot daté (alerte, moment clé) qui attend le clic.
+		return
 	else:
 		_attente = message
 		_maj_indice()
@@ -147,8 +157,8 @@ func _conseil_composition(route: String, model: Dictionary) -> void:
 	if avis.get("action", {}).is_empty(): return
 	var message: Dictionary = avis.merged({"genre": "avis", "titre": "GABI · AVANT DE VALIDER", "route": route})
 	if _attente.get("texte", "") == message.texte: return
-	if _spontane_permis(): _montrer(message)
-	else: _attente = message
+	if _ouverture_auto_permise() and _spontane_permis(): _montrer(message)
+	else: _attente = message; _maj_indice()
 
 ## Alerte de fatigue : des titulaires de la feuille du prochain match sont sous 70 % de condition. Gabi le
 ## signale avec « Suivre le conseil » (ils soufflent, remplacés par le meilleur remplaçant frais au poste).
@@ -167,12 +177,18 @@ func _alerte_fatigue(model: Dictionary) -> void:
 	# Alerte périmée (autre jour, ou plus personne de fatigué sur la feuille) : elle disparaît du bandeau.
 	if attente_event.begins_with("fatigue:") and (avis.is_empty() or attente_event != event): _attente.clear()
 	if avis.is_empty() or event in profile.data.events or attente_event == event: return
-	if not _attente.is_empty(): return
+	if not _attente.is_empty() and not _mot_cedable(): return
 	var message: Dictionary = avis.merged({"genre": "avis", "titre": "GABI · FATIGUE", "route": str(app.route), "partout": true, "event": event})
-	if _spontane_permis():
+	if _ouverture_auto_permise() and _spontane_permis():
 		_consommer(message)
 		_montrer(message)
 	else: _attente = message
+
+## Mot en attente qui cède la place à une alerte : la réplique de première visite d'un écran (sans clé d'événement). Depuis
+## que plus rien ne s'ouvre d'office (02/12/2026), elle attend sous l'indice au lieu d'être dite : sans cela, elle
+## retiendrait l'alerte du jour. Elle n'est pas comptée comme vue et reviendra à la prochaine visite.
+func _mot_cedable() -> bool:
+	return str(_attente.get("genre", "")) == "contexte" and str(_attente.get("event", "")).is_empty()
 
 ## Protocole des Bleus : un joueur de la liste de 33 doit souffler ce week-end. Une alerte par jour de jeu au plus
 ## (même mécanique que l'alerte de fatigue), avec « Suivre le conseil » pour changer la composition.
@@ -186,9 +202,9 @@ func _alerte_bleus(model: Dictionary) -> void:
 	var attente_event := str(_attente.get("event", ""))
 	if attente_event.begins_with("bleus:") and (avis.is_empty() or attente_event != event): _attente.clear()
 	if avis.is_empty() or avis.get("action", {}).is_empty() or event in profile.data.events or attente_event == event: return
-	if not _attente.is_empty(): return
+	if not _attente.is_empty() and not _mot_cedable(): return
 	var message: Dictionary = avis.merged({"genre": "avis", "titre": "GABI · PROTOCOLE DES BLEUS", "route": str(app.route), "partout": true, "event": event})
-	if _spontane_permis():
+	if _ouverture_auto_permise() and _spontane_permis():
 		_consommer(message)
 		_montrer(message)
 	else: _attente = message
@@ -283,7 +299,7 @@ func _process(delta: float) -> void:
 			_suite_file()
 	if _bulle.visible:
 		if _contenu.get("route", "") != str(app.route) or not _adjoint_actif(): fermer_bulle()
-		elif _rect_continuer() != _continuer_vu or absf(_bulle.get_combined_minimum_size().y - _hauteur_vue) > 0.5: _layout_bulle()
+		elif _rect_continuer() != _continuer_vu or absf(_bulle.get_combined_minimum_size().y - _hauteur_vue) > 0.5 or _effaces_perimes(): _layout_bulle()
 		elif _file.is_empty() and not _bulle.get_global_rect().has_point(get_viewport().get_mouse_position()):
 			_bulle_reste -= delta
 			if _bulle_reste <= 0.0: fermer_bulle()

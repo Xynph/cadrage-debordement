@@ -81,6 +81,7 @@ static func _jauges(model: Dictionary) -> Array:
 ## Une jauge : libellé coloré, chiffre en Anton, jauge (si une part existe) ; toute la zone ouvre l'écran concerné.
 static func _jauge(parent: Control, app: Control, j: Dictionary, zone: Rect2, serree: bool) -> void:
 	var couleur: Color = j.couleur
+	var debut := parent.get_child_count()
 	var x := zone.position.x
 	var y := zone.position.y
 	var l := zone.size.x
@@ -116,6 +117,9 @@ static func _jauge(parent: Control, app: Control, j: Dictionary, zone: Rect2, se
 	var route := str(j.route)
 	bouton.pressed.connect(func():
 		if app.has_method("_navigate"): app._navigate(route))
+	# Choix de Léo (02/12/2026) : quand la bulle ouverte de Gabi ne tient toujours pas (1280 × 720, message long), la
+	# tuile s'efface pendant qu'il parle (coach_socle.gd) et revient à la fermeture ; le titre SAISON et « Mon carnet » restent.
+	for i in range(debut, parent.get_child_count()): parent.get_child(i).set_meta("gabi_efface_saison", true)
 
 ## « 612 k€ », « 1,94 M€ » (montants de jeu, arrondis pour la jauge ; le détail est dans l'infobulle).
 static func _court(v: float) -> String:

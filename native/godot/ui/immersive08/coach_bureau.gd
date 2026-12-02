@@ -33,14 +33,14 @@ func _disposer_bureau(zone: Control) -> void:
 	if w < 120 or h < 200: return
 	var pad := 24.0
 	var text_w := w - pad * 2
-	# Carnet de la semaine : un panneau plat, titre italique, une note par sujet (libellé en capitales, texte ivoire).
+	# Carnet de la semaine : un panneau de la charte, titre Anton droit, une note par sujet (libellé en capitales, texte ivoire).
 	var carnet := Carnet.new()
 	carnet.name = "GabiCarnet"
 	carnet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zone.add_child(carnet)
 	var y := 40.0
 	var titre := D.text(carnet, pad, y, "TA SEMAINE, VUE PAR GABI", 26, Charte.IVOIRE, 800, w - pad * 2)
-	titre.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
+	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 	titre.name = "GabiCarnetTitre"
 	y += 16
 	D.line(carnet, Vector2(pad - 4, y), Vector2(w - pad + 4, y), Color(Charte.FILET, .9))
@@ -65,115 +65,104 @@ func _disposer_bureau(zone: Control) -> void:
 	zone.set_meta("sans_gabi", largeur_bulle < 120.0)
 	if _bureau_extra.is_valid(): bas += float(_bureau_extra.call(zone, bas, w)) + 12
 	if zone.get_meta("sans_gabi", false): return
-	# Buste de Gabi (160-200 px, du côté opposé au texte) et sa bulle : panneau-2, filet gauche incliné au trait du club.
+	# Buste de Gabi (160-200 px, du côté opposé au texte). Règle de Léo (02/12/2026) : plus de bulle fixe du conseil,
+	# seul Gabi reste à l'écran ; son conseil s'ouvre au clic sur lui (`_clic_bandeau`, `_conseil_bureau`).
 	var buste_h := minf(270.0, h - bas - 8)
 	if buste_h < 150.0: return
 	var buste_w := buste_h * .92
-	var bulle_w := w - pad * 2 - buste_w - 20
-	var action: Dictionary = conseil.get("action", {}) if conseil.get("action") is Dictionary else {}
-	var detail := _parole_conseil(conseil)
-	if detail.is_empty():
-		_poser_figure_bureau(zone, w, h, pad, buste_w, buste_h)
-		return
-	var bulle := Panel.new()
-	bulle.name = "GabiBureauBulle"
-	bulle.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU_2))
-	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	zone.add_child(bulle)
-	# La bulle épouse sa parole (3 lignes au plus) et son bouton : pas de grand vide sous une seule ligne.
-	var inc := Charte.decalage(minf(buste_h - 30.0, 170.0))
-	var corps := maxi(C.plancher, C.px(19))
-	var parole_w := bulle_w - inc - 36.0
-	# Autant de lignes que la hauteur du buste en laisse (bouton compris) : une parole longue allonge la bulle au lieu
-	# d'effacer Gabi ; au-delà (cas extrême), points de suspension et phrase entière au survol.
-	var ligne_h := C.BODY.get_height(corps) / C.density
-	var remplacements := _remplacements(action)
-	var noms_h := _hauteur_remplacements(remplacements.size(), buste_h, detail, parole_w, corps)
-	var lignes_max := maxi(1, floori((buste_h - 10.0 - 26.0 - noms_h - (48.0 if not action.is_empty() else 0.0)) / maxf(1.0, ligne_h)))
-	var lignes_parole := roundi(C.BODY.get_multiline_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(parole_w)), corps).y / maxf(1.0, C.BODY.get_height(corps)))
-	var texte_h := C.BODY.get_multiline_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(parole_w)), corps, lignes_max).y / C.density
-	var bulle_h := minf(buste_h - 10.0, texte_h + 26.0 + noms_h + (48.0 if not action.is_empty() else 0.0))
-	D.place(bulle, Rect2(pad, h - 8 - buste_h + (buste_h - bulle_h) / 2.0, bulle_w, bulle_h))
-	inc = Charte.decalage(bulle_h)
-	var filet := Polygon2D.new()
-	filet.polygon = PackedVector2Array([Vector2(inc, 0) * C.density, Vector2(inc + 5, 0) * C.density, Vector2(5, bulle_h) * C.density, Vector2(0, bulle_h) * C.density])
-	filet.color = Charte.club_trait(app.accent)
-	bulle.add_child(filet)
-	var parole := Label.new()
-	parole.name = "GabiBureauParole"
-	parole.text = detail
-	parole.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	parole.add_theme_font_override("font", C.BODY)
-	parole.add_theme_font_size_override("font_size", corps)
-	# Interligne nul : la hauteur mesurée (texte_h) est celle du Label, la 3e ligne n'est jamais rognée.
-	parole.add_theme_constant_override("line_spacing", 0)
-	parole.add_theme_color_override("font_color", Charte.IVOIRE)
-	parole.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bulle.add_child(parole)
-	parole.max_lines_visible = lignes_max
-	if lignes_parole > lignes_max:
-		parole.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
-		parole.tooltip_text = detail
-		parole.mouse_filter = Control.MOUSE_FILTER_PASS
-	# Hauteur bornée à son texte : sans clip, l'autowrap pose d'abord un minimum de 17 lignes (354 px) avant la largeur.
-	parole.clip_text = true
-	D.place(parole, Rect2(inc + 20, 12, parole_w, minf(texte_h + 4.0, bulle_h - 12.0)))
-	if noms_h > 0.0: _poser_remplacements(bulle, Rect2(inc + 20, 12.0 + texte_h + 6.0, parole_w, noms_h), remplacements)
-	if not action.is_empty():
-		_bureau_suivre = Link.styled_button(bulle, Rect2(inc + 14, bulle_h - 8 - maxf(36.0, ceilf(25.5 / (C.density * .95))), bulle_w - inc - 28, maxf(36.0, ceilf(25.5 / (C.density * .95)))), str(action.get("libelle", "Suivre le conseil")), 20, Charte.IVOIRE, "GabiBureauSuivre")
-		_bureau_suivre.add_theme_font_override("font", Charte.texte_moyen())
-		_bureau_suivre.icon = C.icon_texture("arrow", Charte.IVOIRE)
-		_bureau_suivre.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		_bureau_suivre.add_theme_constant_override("icon_max_width", C.px(20))
-		_bureau_suivre.pressed.connect(suivre_conseil.bind(action))
-		_bureau_suivre.tooltip_text = str(action.get("detail", "Applique la proposition de Gabi (tu peux toujours la défaire)"))
-		_bureau_suivre.disabled = app.waiting or not app._live().is_empty()
 	_poser_figure_bureau(zone, w, h, pad, buste_w, buste_h)
+
+## Clic sur Gabi au Bureau : un mot daté en attente (alerte, moment clé, après-match) d'abord ; sinon son conseil de la
+## semaine, celui de l'ancienne bulle fixe (parole, noms « sortant → entrant », « Suivre le conseil », même action). La
+## réplique de première visite du Bureau cède la place au conseil (elle est comptée comme dite).
+func _clic_bandeau() -> void:
+	if _blocked_adjoint(): return
+	var conseil := _conseil_bureau()
+	if _bulle.visible or conseil.is_empty():
+		super._clic_bandeau()
+		return
+	var attente_ici: bool = not _attente.is_empty() and _attente.get("route") == str(app.route)
+	if attente_ici and (not str(_attente.get("event", "")).is_empty() or _attente.get("genre") != "contexte"):
+		super._clic_bandeau()
+		return
+	if attente_ici: _consommer(_attente.duplicate(true))
+	_montrer(conseil)
+
+## Conseil de la semaine au Bureau, en message de bulle ({} ailleurs ou sans conseil).
+func _conseil_bureau() -> Dictionary:
+	if not is_instance_valid(app) or str(app.route) != "Bureau": return {}
+	var conseil: Dictionary = _semaine.get("conseil", {}) if _semaine.get("conseil") is Dictionary else {}
+	var parole := _parole_conseil(conseil)
+	if parole.is_empty(): return {}
+	var action: Dictionary = (conseil.action as Dictionary).duplicate(true) if conseil.get("action") is Dictionary else {}
+	return {"genre": "avis", "titre": "GABI · MON CONSEIL", "texte": parole, "action": action, "categorie": str(conseil.get("categorie", "consigne")), "ton": str(conseil.get("ton", Avis.NEUTRE)), "route": "Bureau"}
 
 ## Remplacements dits par la bulle du Bureau (choix de Léo, 02/12/2026) : « sortant → entrant », ceux-là mêmes que
 ## « Suivre le conseil » applique ; 3 lignes au plus, puis « +N » au bout de la dernière ligne montrée.
 const NOMS_MAX := 3
-const NOM_LIGNE := 28.0
 
 func _remplacements(action: Dictionary) -> Array:
 	if str(action.get("type", "")) != "composition" or not action.get("changements") is Array: return []
 	return action.changements
 
-## Place prise par les noms : moins de lignes (le « +N » compte le reste) si le buste n'en laisse pas la hauteur,
-## la parole de Gabi et le bouton gardant la leur.
-func _hauteur_remplacements(total: int, buste_h: float, detail: String, largeur: float, corps: int) -> float:
-	if total == 0: return 0.0
-	var parole_h := C.BODY.get_multiline_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(largeur)), corps).y / C.density
-	return clampi(floori((buste_h - 10.0 - 26.0 - 48.0 - parole_h) / NOM_LIGNE), 0, mini(total, NOMS_MAX)) * NOM_LIGNE
-
-func _poser_remplacements(bulle: Control, zone: Rect2, remplacements: Array) -> void:
-	var montres := roundi(zone.size.y / NOM_LIGNE)
+## Lignes des noms dans la bulle ouverte, au Bureau seulement. Sur la bulle crème, orange et vert de la charte n'atteignent
+## que 1,9:1 : les noms gardent leurs teintes sur une case encre (rayon 6) : sortant 8,2:1, flèche 8,9:1, entrant 8,5:1 ;
+## « +N » encre sur pilule papier soutenu. Le corps est ajusté à la largeur de la bulle (`_ajuster_noms`).
+func _garnir_noms(action: Dictionary) -> void:
+	if str(app.route) != "Bureau": return
+	var remplacements := _remplacements(action)
+	var montres := mini(remplacements.size(), NOMS_MAX)
 	var reste := remplacements.size() - montres
 	for i in montres:
-		var ligne := Control.new()
+		var ligne := HBoxContainer.new()
 		ligne.name = "GabiBureauRemplacement%d" % i
+		ligne.add_theme_constant_override("separation", 8)
 		ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bulle.add_child(ligne)
-		D.place(ligne, Rect2(zone.position.x, zone.position.y + i * NOM_LIGNE, zone.size.x, NOM_LIGNE))
+		_bulle_noms.add_child(ligne)
+		var case_noms := PanelContainer.new()
+		case_noms.name = "GabiBureauNomsCase%d" % i
+		case_noms.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fond_case := StyleBoxFlat.new()
+		fond_case.bg_color = Charte.ENCRE
+		fond_case.set_corner_radius_all(6)
+		fond_case.anti_aliasing = true
+		fond_case.set_content_margin_all(2)
+		fond_case.set_content_margin(SIDE_LEFT, 8)
+		fond_case.set_content_margin(SIDE_RIGHT, 8)
+		case_noms.add_theme_stylebox_override("panel", fond_case)
+		ligne.add_child(case_noms)
+		var noms := HBoxContainer.new()
+		noms.add_theme_constant_override("separation", 0)
+		noms.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		case_noms.add_child(noms)
 		var sortant := str(Avis._nom(Avis.joueur(app.model, str(remplacements[i].get("sortant", "")))))
 		var entrant := str(Avis._nom(Avis.joueur(app.model, str(remplacements[i].get("playerId", "")))))
-		var plus := reste if i == montres - 1 else 0
-		var dispo := zone.size.x - (R.largeur("+%d" % plus, 18) + 40.0 if plus > 0 else 0.0)
-		# Noms entiers : le corps baisse pour les noms longs, jamais de coupure.
-		var taille := 20
-		while taille > 13 and R.largeur(sortant, taille) + R.largeur("  →  ", taille) + R.largeur(entrant, taille) + 6.0 > dispo: taille -= 1
-		var x := 0.0
 		for morceau: Array in [[sortant, R.ORANGE], ["  →  ", Charte.IVOIRE_2], [entrant, R.VERT]]:
-			var large := R.largeur(str(morceau[0]), taille)
-			D.text(ligne, x, 20.0, morceau[0], taille, morceau[1], 700, large + 2.0).mouse_filter = Control.MOUSE_FILTER_IGNORE
-			x += large
-		if plus > 0: R.pastille(ligne, x + 12.0, 20.0, "+%d" % plus, Charte.IVOIRE_2, "", "GabiBureauNomsPlus", 18)
+			var label := Label.new()
+			label.text = str(morceau[0])
+			label.add_theme_font_override("font", C.BOLD)
+			label.add_theme_color_override("font_color", morceau[1])
+			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			noms.add_child(label)
+		if reste > 0 and i == montres - 1:
+			var plus := Label.new()
+			plus.name = "GabiBureauNomsPlus"
+			plus.text = "+%d" % reste
+			plus.add_theme_font_override("font", C.BOLD)
+			plus.add_theme_color_override("font_color", Charte.ENCRE)
+			var pilule := _pilule(Charte.PAPIER_SURVOL)
+			pilule.set_content_margin(SIDE_LEFT, 6); pilule.set_content_margin(SIDE_RIGHT, 6)
+			plus.add_theme_stylebox_override("normal", pilule)
+			plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			plus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			ligne.add_child(plus)
 
 ## Ce que Gabi dit dans sa bulle du Bureau : le détail de l'action proposée, sinon le texte du conseil ; vide sans conseil.
+## Un conseil qui ouvre un écran dit sa phrase (son détail, « Ouvrir l'effectif », n'est que l'étiquette du bouton).
 func _parole_conseil(conseil: Dictionary) -> String:
 	if conseil.is_empty(): return ""
 	var action: Dictionary = conseil.get("action", {}) if conseil.get("action") is Dictionary else {}
-	var parole := str(action.get("detail", "")).strip_edges()
+	var parole := str(action.get("detail", "")).strip_edges() if str(action.get("type", "")) != "ecran" else ""
 	if parole.is_empty(): parole = str(conseil.get("texte", "")).strip_edges()
 	return parole
 
@@ -192,6 +181,9 @@ func _poser_figure_bureau(zone: Control, w: float, h: float, pad: float, buste_w
 			_bureau_figure.accept_event(); _clic_bandeau())
 	zone.add_child(_bureau_figure)
 	D.place(_bureau_figure, Rect2(w - pad - buste_w, h - 8 - buste_h, buste_w, buste_h))
+	# Un seul Gabi à la fois (choix de Léo, 02/12) : pendant les premiers pas, c'est le guide du menu (gabi_guidage.gd) ;
+	# Gabi en pied revient une fois les pas faits ou le guide masqué. Sa place reste réservée : rien ne bouge.
+	_bureau_figure.visible = not premiers_pas_visibles()
 	var source := _source_pied()
 	if source == null: return
 	_bureau_figure.texture = source.texture
@@ -220,6 +212,8 @@ func _plat(couleur: Color, rayon: int = 16) -> StyleBoxFlat:
 ## Appelé par main.gd après chaque rendu : coche les objectifs des premiers pas sur l'événement réel.
 func observer_premiers_pas(route: String, model: Dictionary, command: String, response_ok: bool) -> void:
 	PremiersPas.observer(profile, route, model, command, response_ok)
+	# Guidage des premiers pas (option 2 choisie par Léo le 01/12) : Gabi montre le pas MAINTENANT, spot léger.
+	load("res://ui/immersive08/gabi_guidage.gd").maj(self)
 
 ## « Premiers pas » : une carte à part sous la frise du Bureau (jamais dans la colonne de Gabi, dont elle
 ## réduirait la figure). Un objectif à la fois, avec son bouton d'action ; se coche sur l'événement réel
@@ -234,14 +228,40 @@ func carte_premiers_pas(page: Control, rect: Rect2) -> float:
 	var liste := PremiersPas.objectifs(app.model, profile.data)
 	var objectif := PremiersPas.courant(liste)
 	if objectif.is_empty(): return 0.0
+	# Textes de la carte à 13 px réels au moins, même en 1280 × 720 (14 px de coque, gabarit ≥ 0,977).
+	var plancher_page := C.plancher
+	C.plancher = maxi(plancher_page, 14)
+	var hauteur := _carte_premiers_pas(page, rect, liste, objectif)
+	C.plancher = plancher_page
+	return hauteur
+
+func _carte_premiers_pas(page: Control, rect: Rect2, liste: Array, objectif: Dictionary) -> float:
 	var carte := D.panel(page, rect, "", "", "", "GabiPremiersPasCarte")
 	carte.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU, 24))
 	var pad := 22.0
-	var boutons_w := 300.0 + 124.0 + 24.0
+	# À droite : les pas en pastilles (FAIT vert, MAINTENANT bleu, ENSUITE gris, numéro dedans), « Gabi » (la liste), l'action du pas, Masquer.
+	var etats_w := liste.size() * 50.0 + 12.0
+	var gabi_w := 150.0
+	var boutons_w := 300.0 + 124.0 + gabi_w + 24.0 * 3 + etats_w
 	var libelle := "PREMIERS PAS · %d SUR %d" % [PremiersPas.faits(liste), liste.size()]
 	_ligne_carnet(carte, pad, 18.0 if rect.size.y >= 90.0 else 5.0, rect.size.x - pad * 2 - 34 - boutons_w - 16, libelle, str(objectif.titre), "check", C.MINT, "GabiPremiersPas")
 	var action: Dictionary = objectif.action
 	var bouton_h := minf(rect.size.y - 6.0, C.reach(42.0))  # cible d'au moins 24 px réels, même en petite fenêtre
+	var x_etats := rect.size.x - pad - boutons_w
+	var etats := Link.styled_button(carte, Rect2(x_etats, (rect.size.y - bouton_h) / 2, etats_w, bouton_h), "", 19, Charte.IVOIRE, "GabiPremiersPasEtats")
+	etats.pressed.connect(ouvrir_fenetre_premiers_pas)
+	etats.tooltip_text = libelle
+	for i in liste.size():
+		var etat := _etat_premier_pas(liste[i], objectif)
+		var d := 42.0
+		var point := D.rect(etats, Rect2(6.0 + i * 50.0, (bouton_h - d) / 2.0, d, d), etat.couleur, 999)
+		point.name = "GabiPremiersPasPoint_" + str(liste[i].cle)
+		point.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var chiffre := D.text(etats, 6.0 + i * 50.0, bouton_h / 2.0 + 9.0, str(i + 1), 26, Charte.PANNEAU if etat.mot != "ENSUITE" else Charte.IVOIRE, 800, d)
+		chiffre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		chiffre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ouvrir := D.button(carte, Rect2(x_etats + etats_w + 24, (rect.size.y - bouton_h) / 2, gabi_w, bouton_h), "Gabi", ouvrir_fenetre_premiers_pas, false, "", true, ACCENT, "GabiPremiersPasOuvrir")
+	ouvrir.tooltip_text = libelle
 	var bouton := D.button(carte, Rect2(rect.size.x - pad - 124 - 24 - 300, (rect.size.y - bouton_h) / 2, 300, bouton_h), str(objectif.libelle), func(): _suivre_premier_pas(action), false, "arrow", true, ACCENT, "GabiPremiersPasAction")
 	bouton.tooltip_text = str(objectif.titre)
 	bouton.disabled = app.waiting or not app._live().is_empty()
@@ -251,9 +271,23 @@ func carte_premiers_pas(page: Control, rect: Rect2) -> float:
 	masquer.tooltip_text = "Ne plus afficher les premiers pas"
 	# Posés hors de l'arbre, les boutons gardent un minimum trop haut (police par défaut) qui force leur taille ;
 	# une fois dans l'arbre le minimum retombe : on repose la hauteur voulue pour qu'ils restent dans le bandeau.
-	for pose: Button in [bouton, masquer]:
+	for pose: Button in [etats, ouvrir, bouton, masquer]:
 		pose.set_deferred("size", Vector2(pose.size.x, bouton_h * C.density))
+	# Points des « i » gardés en petite fenêtre (« Gabl » à 1280) : même police, sans hinting.
+	for pose: Button in [ouvrir, bouton, masquer]: pose.add_theme_font_override("font", _police_nette())
 	return rect.size.y
+
+## Police des boutons sans hinting : selon la position verticale du texte, le hinting léger efface le point des « i »
+## de Barlow Condensed (14-16 px). Gardée par Gabi (libérée avec lui : une variable statique fuirait à la sortie).
+var _nette: Font
+func _police_nette() -> Font:
+	if _nette == null:
+		_nette = C.BOLD
+		if C.BOLD is FontFile:
+			var copie := (C.BOLD as FontFile).duplicate() as FontFile
+			copie.hinting = TextServer.HINTING_NONE
+			_nette = copie
+	return _nette
 
 func _suivre_premier_pas(action: Dictionary) -> void:
 	if app.waiting or not app._live().is_empty(): return
@@ -280,7 +314,6 @@ func _maj_pied() -> void:
 	if not is_instance_valid(_pied): return
 	var montrer := is_instance_valid(_bureau_figure) and _bureau_figure.is_visible_in_tree() and visible
 	if _pied.visible != montrer: _pied.visible = montrer
-	if montrer and is_instance_valid(_bureau_suivre): _bureau_suivre.disabled = app.waiting or not app._live().is_empty()
 
 func _ligne_carnet(parent: Control, pad: float, y: float, text_w: float, libelle: String, texte: String, icone: String, couleur: Color, id: String, ouvrir: Callable = Callable()) -> float:
 	var x0 := pad
@@ -290,7 +323,7 @@ func _ligne_carnet(parent: Control, pad: float, y: float, text_w: float, libelle
 		D.place(icon, Rect2(pad, y + 2, 20, 20))
 		x0 = pad + 34
 		text_w -= 34
-	var px := maxi(12, C.px(19))
+	var px := maxi(C.plancher, C.px(19))
 	var height := C.BODY.get_multiline_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, C.px(text_w), px).y / C.density
 	# Toute la ligne ouvre l'écran concerné (sous les noms de joueurs, qui ouvrent leur fiche).
 	if ouvrir.is_valid():
@@ -298,7 +331,7 @@ func _ligne_carnet(parent: Control, pad: float, y: float, text_w: float, libelle
 		zone.pressed.connect(ouvrir)
 		zone.tooltip_text = "Ouvrir · " + libelle.capitalize()
 		zone.accessibility_name = zone.tooltip_text
-	D.text(parent, x0, y + 17, libelle, 16, Charte.IVOIRE_2 if couleur != Charte.D else couleur, 700, text_w).name = id + "_libelle"
+	D.text(parent, x0, y + 17, libelle, 18, Charte.IVOIRE_2 if couleur != Charte.D else couleur, 700, text_w).name = id + "_libelle"
 	var label := Label.new()
 	label.name = id
 	label.text = texte
@@ -321,7 +354,7 @@ func _conseil_changements(parent: Control, pad: float, y: float, text_w: float, 
 	zone.pressed.connect(func(): if not app.waiting and app._live().is_empty(): app._navigate("Composition"))
 	zone.tooltip_text = str(conseil.get("texte", ""))
 	zone.accessibility_name = "Mon conseil · " + zone.tooltip_text
-	D.text(parent, pad, y + 17, "MON CONSEIL", 16, Charte.IVOIRE_2, 700, text_w).name = "GabiLigne_conseil_libelle"
+	D.text(parent, pad, y + 17, "MON CONSEIL", 18, Charte.IVOIRE_2, 700, text_w).name = "GabiLigne_conseil_libelle"
 	var premier: Dictionary = changements[0]
 	var entrant := str(Avis._nom(Avis.joueur(app.model, str(premier.get("playerId", "")))))
 	var sortant := str(Avis._nom(Avis.joueur(app.model, str(premier.get("sortant", "")))))
@@ -335,3 +368,114 @@ func _conseil_changements(parent: Control, pad: float, y: float, text_w: float, 
 	if restants > 0:
 		R.pastille(parent, pad + ligne.size.x / C.density + 12, y + 50, "+%d" % restants, Charte.IVOIRE_2, "", "GabiLigne_conseil_plus").tooltip_text = zone.tooltip_text
 	return y + 66 + 8
+
+## Liste des premiers pas (choix de Léo du 01/12) : les pas en lignes riches (FAIT / MAINTENANT / ENSUITE, couleur
+## franche doublée du mot) dans une petite fenêtre anthracite satiné, ouverte par « Gabi » ou les pastilles du bandeau.
+## Données de gabi_premiers_pas.gd seulement ; le guidage à l'écran vit dans gabi_guidage.gd.
+const MenuJoueurB = preload("res://ui/contextual/match_menu_joueur.gd")
+const PetiteFenetreB = preload("res://ui/petite_fenetre.gd")
+
+## État d'un premier pas : mot + couleur franche (la couleur n'est jamais seule).
+func _etat_premier_pas(objectif: Dictionary, courant: Dictionary) -> Dictionary:
+	if objectif.fait: return {"mot": "FAIT", "couleur": Charte.CONDITION}
+	if str(objectif.cle) == str(courant.get("cle", "")): return {"mot": "MAINTENANT", "couleur": Charte.MORAL}
+	return {"mot": "ENSUITE", "couleur": Charte.GRIS_VERT}
+
+func fermer_fenetre_premiers_pas() -> void:
+	var ancienne := app.find_child("GabiPremiersPasFenetre", true, false)
+	if ancienne != null:
+		ancienne.get_parent().remove_child(ancienne)
+		ancienne.queue_free()
+
+func ouvrir_fenetre_premiers_pas() -> void:
+	fermer_fenetre_premiers_pas()
+	var liste := PremiersPas.objectifs(app.model, profile.data)
+	if liste.is_empty(): return
+	var courant := PremiersPas.courant(liste)
+	var calque := Control.new()
+	calque.name = "GabiPremiersPasFenetre"
+	calque.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	calque.mouse_filter = Control.MOUSE_FILTER_STOP
+	calque.z_index = 40
+	app.add_child(calque)
+	var voile := Button.new()
+	voile.flat = true
+	voile.focus_mode = Control.FOCUS_NONE
+	var fond_voile := StyleBoxFlat.new()
+	fond_voile.bg_color = Color(0, 0, 0, .5)
+	for etat in ["normal", "hover", "pressed", "focus"]: voile.add_theme_stylebox_override(etat, fond_voile)
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	voile.pressed.connect(fermer_fenetre_premiers_pas)
+	calque.add_child(voile)
+	var panneau := PanelContainer.new()
+	panneau.add_theme_stylebox_override("panel", MenuJoueurB.style_satin(true))
+	panneau.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panneau.custom_minimum_size = Vector2(maxf(C.px(1000.0), 560.0), 0)
+	panneau.mouse_filter = Control.MOUSE_FILTER_STOP
+	calque.add_child(panneau)
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", maxi(8, C.px(16.0)))
+	panneau.add_child(colonne)
+	var haut := HBoxContainer.new()
+	colonne.add_child(haut)
+	var titre := Label.new()
+	titre.text = "PREMIERS PAS · %d SUR %d" % [PremiersPas.faits(liste), liste.size()]
+	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
+	titre.add_theme_font_size_override("font_size", maxi(18, C.px(40.0)))
+	titre.add_theme_color_override("font_color", MenuJoueurB.PAL.encre)
+	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	haut.add_child(titre)
+	var fermer := _button(haut, "×", "GabiPremiersPasFermer", fermer_fenetre_premiers_pas)
+	fermer.custom_minimum_size = Vector2(maxf(32.0, C.px(52.0)), maxf(32.0, C.px(52.0)))
+	_habiller(fermer, false, MenuJoueurB.PAL.case)
+	for objectif: Dictionary in liste:
+		var etat := _etat_premier_pas(objectif, courant)
+		var ligne := PanelContainer.new()
+		ligne.name = "GabiPremiersPasLigne_" + str(objectif.cle)
+		var fond := Charte.style_pilule(MenuJoueurB.PAL.case, Color.TRANSPARENT, 14, 8)
+		fond.set_corner_radius_all(Charte.RAYON_CARTE)
+		ligne.add_theme_stylebox_override("panel", fond)
+		colonne.add_child(ligne)
+		var rangee := HBoxContainer.new()
+		rangee.add_theme_constant_override("separation", maxi(8, C.px(18.0)))
+		ligne.add_child(rangee)
+		var pastille := PanelContainer.new()
+		pastille.custom_minimum_size.x = maxf(110.0, C.px(190.0))
+		var fond_p := Charte.style_pilule(Color(etat.couleur, .2), Color.TRANSPARENT, 10, 3)
+		fond_p.set_corner_radius_all(Charte.RAYON_PETIT)
+		pastille.add_theme_stylebox_override("panel", fond_p)
+		var mot := Label.new()
+		mot.name = "GabiPremiersPasEtat_" + str(objectif.cle)
+		mot.text = str(etat.mot)
+		mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mot.add_theme_font_override("font", C.BOLD)
+		mot.add_theme_font_size_override("font_size", maxi(13, C.px(22.0)))
+		mot.add_theme_color_override("font_color", etat.couleur)
+		pastille.add_child(mot)
+		pastille.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rangee.add_child(pastille)
+		var libelle := Label.new()
+		libelle.text = str(objectif.titre)
+		libelle.add_theme_font_override("font", C.BOLD)
+		libelle.add_theme_font_size_override("font_size", maxi(14, C.px(30.0)))
+		libelle.add_theme_color_override("font_color", MenuJoueurB.PAL.encre if not objectif.fait else MenuJoueurB.PAL.encre2)
+		libelle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		libelle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		libelle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		rangee.add_child(libelle)
+		if not objectif.fait:
+			var action: Dictionary = objectif.action
+			var bouton := _button(rangee, str(objectif.libelle), "GabiPremiersPasAction_" + str(objectif.cle), func():
+				fermer_fenetre_premiers_pas()
+				_suivre_premier_pas(action))
+			bouton.custom_minimum_size = Vector2(maxf(150.0, C.px(300.0)), maxf(32.0, C.px(52.0)))
+			bouton.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			bouton.disabled = app.waiting or not app._live().is_empty()
+			_habiller(bouton, str(objectif.cle) == str(courant.get("cle", "")), Color("2c3236"))
+	PetiteFenetreB.enregistrer(calque, fermer_fenetre_premiers_pas)
+	panneau.reset_size()
+	var taille := panneau.get_combined_minimum_size()
+	panneau.offset_left = -taille.x / 2.0
+	panneau.offset_right = taille.x / 2.0
+	panneau.offset_top = -taille.y / 2.0
+	panneau.offset_bottom = taille.y / 2.0

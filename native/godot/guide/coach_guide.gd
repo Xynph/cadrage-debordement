@@ -7,8 +7,9 @@ const Speech = preload("res://guide/guide_speech.gd")
 const Portrait = preload("res://guide/coach_portrait.gd")
 const Balloon = preload("res://guide/coach_bubble.gd")
 const Moments = preload("res://guide/gabi_moments.gd")
-const INK := Color("e9dec8")
-const GOLD := Color("d0b178")
+const Palette = preload("res://ui/charte.gd")
+const INK := Palette.CREME
+const GOLD := Palette.GRIS_VERT
 var app: Control
 var profile = Profile.new()
 var speech: Node
@@ -81,15 +82,55 @@ func _button(parent: Node, text: String, id: String, action: Callable) -> Button
 	var button := Button.new()
 	button.name = id; button.text = text
 	button.custom_minimum_size.y = 32
-	button.add_theme_font_size_override("font_size", 12)
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var skin := StyleBoxFlat.new(); skin.bg_color = Color("302e34") if state == "normal" else Color("49434a")
-		skin.set_corner_radius_all(5); skin.content_margin_left = 7; skin.content_margin_right = 7
-		skin.content_margin_top = 3; skin.content_margin_bottom = 3
-		button.add_theme_stylebox_override(state, skin)
+	button.add_theme_font_size_override("font_size", 14)
+	_habiller(button, false)
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
+
+## Pilule de la charte (aucune bordure) : repos = PANNEAU_3 (lisible sur le voile, le panneau noir et la bulle ; `fond` pour un autre appui), actif = aplat crème, texte
+## panneau. Jamais de doré : le seul aplat doré d'un écran est « Continuer ».
+func _habiller(button: Button, actif: bool, fond: Color = Palette.PANNEAU_3) -> void:
+	button.set_meta("actif", actif)
+	var repos := Palette.CREME if actif else fond
+	var survol := Palette.CREME.lightened(.12) if actif else (Palette.FILET.lightened(.1) if fond == Palette.PANNEAU else fond.lightened(.12))
+	var presse := Palette.CREME.darkened(.12) if actif else survol.lightened(.08)
+	button.add_theme_stylebox_override("normal", _pilule(repos))
+	button.add_theme_stylebox_override("hover", _pilule(survol))
+	button.add_theme_stylebox_override("pressed", _pilule(presse))
+	button.add_theme_stylebox_override("disabled", _pilule(Color(fond, .55) if not actif else Color(repos, .45)))
+	var anneau := _pilule(Color.TRANSPARENT)
+	anneau.border_color = Palette.OR
+	anneau.set_border_width_all(2)
+	anneau.set_expand_margin_all(2)
+	button.add_theme_stylebox_override("focus", anneau)
+	var encre := Palette.PANNEAU if actif else Palette.CREME
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(state, encre)
+	button.add_theme_color_override("font_disabled_color", Palette.IVOIRE_3)
+
+func _pilule(fond: Color) -> StyleBoxFlat:
+	return Palette.style_pilule(fond, Color.TRANSPARENT, 9, 3)
+
+## Liste déroulante en pilule (plus de contrôle natif) : même repos que les pilules du panneau d'options, menu en carte.
+func _habiller_menu(menu: OptionButton) -> void:
+	for state in ["normal", "disabled"]: menu.add_theme_stylebox_override(state, _pilule(Palette.PANNEAU_3))
+	menu.add_theme_stylebox_override("hover", _pilule(Palette.PANNEAU_3.lightened(.12)))
+	menu.add_theme_stylebox_override("pressed", _pilule(Palette.PANNEAU_3.lightened(.2)))
+	var anneau := _pilule(Color.TRANSPARENT)
+	anneau.border_color = Palette.OR
+	anneau.set_border_width_all(2)
+	anneau.set_expand_margin_all(2)
+	menu.add_theme_stylebox_override("focus", anneau)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: menu.add_theme_color_override(state, Palette.CREME)
+	menu.add_theme_color_override("font_disabled_color", Palette.IVOIRE_3)
+	menu.custom_minimum_size.y = 32
+	var liste := menu.get_popup()
+	liste.add_theme_stylebox_override("panel", Palette.style_panneau(Palette.PANNEAU_3, Palette.RAYON_CARTE, 6))
+	liste.add_theme_stylebox_override("hover", Palette.style_pilule(Palette.SELECTION, Color.TRANSPARENT, 10, 4))
+	liste.add_theme_color_override("font_color", Palette.CREME)
+	liste.add_theme_color_override("font_hover_color", Palette.CREME)
+	liste.add_theme_font_size_override("font_size", 14)
 
 func _label(parent: Node, text: String, size: int = 13) -> Label:
 	var label := Label.new(); label.text = text
@@ -99,15 +140,7 @@ func _label(parent: Node, text: String, size: int = 13) -> Label:
 	return label
 
 func _primary(button: Button, active: bool) -> void:
-	for state in ["normal", "hover", "pressed"]:
-		if not active: button.remove_theme_stylebox_override(state); continue
-		var style := button.get_theme_stylebox(state, "Button").duplicate() as StyleBoxFlat
-		if style != null:
-			style.bg_color = INK.darkened(0.12) if state == "pressed" else INK
-			button.add_theme_stylebox_override(state, style)
-	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
-		if active: button.add_theme_color_override(state, Color("242329"))
-		else: button.remove_theme_color_override(state)
+	_habiller(button, active)
 
 func _make_portrait() -> TextureRect:
 	return Portrait.new()
@@ -125,23 +158,28 @@ func _build() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_compact = HBoxContainer.new(); _compact.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_compact)
 	_compact.add_theme_constant_override("separation",4)
-	_invitation = _label(_compact, "", 12); _invitation.hide()
+	_invitation = _label(_compact, "", 13); _invitation.hide()
 	var help := _button(_compact, "Gabi · ?", "GuideHelp", _open_invitation)
 	help.tooltip_text = "Gaston Darroux · Aide de cet écran"
 	help.custom_minimum_size.x = 56; help.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	help.clip_text = true; help.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_button(_compact, "Visite", "GuideTour", open_tour).tooltip_text = "Visite guidée du club"
+	# Pied de page (compact) : posées sur l'ardoise, les pilules y sont noires.
+	_habiller(help, false, Palette.PANNEAU)
+	var visite := _button(_compact, "Visite", "GuideTour", open_tour)
+	visite.tooltip_text = "Visite guidée du club"
+	_habiller(visite, false, Palette.PANNEAU)
 	_expanded = VBoxContainer.new(); _expanded.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_expanded)
 	_expanded.add_theme_constant_override("separation", 3)
 	var top := HBoxContainer.new(); top.mouse_filter = Control.MOUSE_FILTER_IGNORE; _expanded.add_child(top)
-	_title = _label(top, "GABI", 12); _title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title = _label(top, "GABI", 14); _title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var caption := StyleBoxFlat.new(); caption.bg_color = Color("242329"); caption.set_corner_radius_all(4)
-	caption.content_margin_left = 6; caption.content_margin_right = 6
-	_title.add_theme_stylebox_override("normal", caption)
-	_progress = _label(top, "", 11)
-	_button(top, "↔", "GuideMove", func(): _corner_left = not _corner_left; _layout()).tooltip_text = "Changer de coin"
-	_button(top, "×", "GuideClose", close).tooltip_text = "Réduire Gabi"
+	_title.add_theme_stylebox_override("normal", Palette.style_pilule(Palette.PANNEAU_3, Color.TRANSPARENT, 12, 3))
+	_progress = _label(top, "", 13)
+	# Commandes carrées : 32 px de côté au moins (cible de 24 px réels dès 1280 × 720).
+	var coin := _button(top, "↔", "GuideMove", func(): _corner_left = not _corner_left; _layout())
+	coin.tooltip_text = "Changer de coin"; coin.custom_minimum_size.x = 36
+	var fermer := _button(top, "×", "GuideClose", close)
+	fermer.tooltip_text = "Réduire Gabi"; fermer.custom_minimum_size.x = 36
 	_body = Control.new(); _body.custom_minimum_size = Vector2(492, 150); _body.mouse_filter = Control.MOUSE_FILTER_IGNORE; _expanded.add_child(_body)
 	portrait = _make_portrait(); portrait.position = Vector2(356, 16); portrait.size = Vector2(136,136); _body.add_child(portrait)
 	_balloon = Balloon.new(); _balloon.speaker = portrait; _balloon.size = Vector2(354,132); _body.add_child(_balloon)
@@ -152,29 +190,33 @@ func _build() -> void:
 	_balloon.add_child(scroll)
 	bubble = _label(scroll, "", 15); bubble.name = "GuideBubble"
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bubble.add_theme_color_override("font_color", Color("29272b"))
+	bubble.add_theme_color_override("font_color", Palette.ENCRE)
 	bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var actions := HBoxContainer.new(); actions.mouse_filter = Control.MOUSE_FILTER_IGNORE; actions.add_theme_constant_override("separation", 4); _expanded.add_child(actions)
-	_previous = _button(actions, "‹", "GuidePrevious", func(): _step(-1)); _previous.tooltip_text = "Bulle précédente"
+	_previous = _button(actions, "‹", "GuidePrevious", func(): _step(-1)); _previous.tooltip_text = "Bulle précédente"; _previous.custom_minimum_size.x = 32
 	_next = _button(actions, "Suite ›", "GuideNext", func(): _step(1))
 	_navigate = _button(actions, "Ouvrir", "GuideNavigate", _go)
 	if _voice_enabled:
-		_button(actions, "↻", "GuideReplay", replay).tooltip_text = "Réécouter cette bulle"
-		_button(actions, "■", "GuideStop", func(): speech.stop()).tooltip_text = "Arrêter la voix"
-	_button(actions, "···", "GuideOptions", func(): _settings_open = not _settings_open; _layout()).tooltip_text = "Voix et options" if _voice_enabled else "Options du guide"
+		var rejouer := _button(actions, "↻", "GuideReplay", replay)
+		rejouer.tooltip_text = "Réécouter cette bulle"; rejouer.custom_minimum_size.x = 32
+		var arreter := _button(actions, "■", "GuideStop", func(): speech.stop())
+		arreter.tooltip_text = "Arrêter la voix"; arreter.custom_minimum_size.x = 32
+	var options_bouton := _button(actions, "···", "GuideOptions", func(): _settings_open = not _settings_open; _layout())
+	options_bouton.tooltip_text = "Voix et options" if _voice_enabled else "Options du guide"; options_bouton.custom_minimum_size.x = 32
 	_settings_panel = PanelContainer.new(); _settings_panel.name = "GuideSettingsPanel"
 	_settings_panel.size = Vector2(492,154); add_child(_settings_panel)
+	_settings_panel.add_theme_stylebox_override("panel", Palette.style_panneau(Palette.PANNEAU, Palette.RAYON_PANNEAU, 14))
 	_settings_panel.minimum_size_changed.connect(func():
 		if _settings_panel.visible: call_deferred("_layout")
 	)
 	_options = VBoxContainer.new(); _options.add_theme_constant_override("separation", 5); _settings_panel.add_child(_options)
-	_voice_state = _label(_options, "", 11)
+	_voice_state = _label(_options, "", 13)
 	_voice_state.visible = _voice_enabled
 	var options := HBoxContainer.new(); _options.add_child(options)
 	options.visible = _voice_enabled
 	_voice = OptionButton.new(); _voice.name = "GuideVoice"; _voice.custom_minimum_size.x = 200
-	_voice.add_theme_font_size_override("font_size", 12); _voice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_voice.add_theme_font_size_override("font_size", 14); _voice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	for voice in speech.voices:
 		_voice.add_item(str(voice.name))
 		if str(voice.id) == speech.voice_id: _voice.select(_voice.item_count - 1)
@@ -183,27 +225,31 @@ func _build() -> void:
 		speech.configure(str(speech.voices[index].id), speech.rate)
 		profile.data.voice = speech.voice_id; _save()
 	)
+	_habiller_menu(_voice)
 	options.add_child(_voice)
-	_speed = OptionButton.new(); _speed.name = "GuideSpeed"; _speed.add_theme_font_size_override("font_size", 12)
+	_speed = OptionButton.new(); _speed.name = "GuideSpeed"; _speed.add_theme_font_size_override("font_size", 14)
 	for speed in [0.75, 1.0, 1.25, 1.5]: _speed.add_item("Débit ×" + str(speed))
 	_speed.select([0.75, 1.0, 1.25, 1.5].find(float(profile.data.rate)) if float(profile.data.rate) in [0.75, 1.0, 1.25, 1.5] else 1)
 	_speed.item_selected.connect(func(index: int):
 		speech.configure(speech.voice_id, [0.75, 1.0, 1.25, 1.5][index]); profile.data.rate = speech.rate; _save()
 	)
+	_habiller_menu(_speed)
 	options.add_child(_speed)
 	var controls := HBoxContainer.new(); _options.add_child(controls)
 	_mute = _button(controls, "Muet", "GuideMute", _toggle_mute)
 	_mute.visible = _voice_enabled
 	_button(controls, "Passer l'étape", "GuideSkip", func(): _step(1, true))
 	_button(controls, "Désactiver", "GuideDisable", disable)
-	_notice = _label(_options, "", 11); _notice.name = "GuideStatus"; _notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	_notice = _label(_options, "", 13); _notice.name = "GuideStatus"; _notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_error_panel = PanelContainer.new(); _error_panel.size = Vector2(492,96); add_child(_error_panel)
+	_error_panel.add_theme_stylebox_override("panel", Palette.style_panneau(Palette.PANNEAU, Palette.RAYON_PANNEAU, 14))
 	_error_panel.minimum_size_changed.connect(func():
 		if _error_panel.visible: call_deferred("_layout")
 	)
-	_error = _label(_error_panel, "", 12); _error.name = "GuideError"
+	_error = _label(_error_panel, "", 13); _error.name = "GuideError"
 	_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_error.add_theme_color_override("font_color", Color("ffbaa5"))
+	_error.add_theme_color_override("font_color", Palette.ROUGE)
 
 func _status() -> void:
 	if not is_instance_valid(_notice): return
@@ -255,7 +301,9 @@ static func intro_on_screen(application: Node) -> bool:
 func _has_dialog(node: Node) -> bool:
 	for child in node.get_children():
 		if child == self: continue # Our voice/speed menus belong to the guide itself.
-		if child is Window and child.visible: return true
+		# Infobulle native (PopupPanel « TooltipPanel » posée sous le contrôle survolé) : ce n'est pas une fenêtre ouverte.
+		# Sans cela, l'infobulle de Gabi lui-même bloquait le clic sur Gabi quand la souris s'y était posée (02/12/2026).
+		if child is Window and child.visible and not (child is PopupPanel and (child as PopupPanel).theme_type_variation == &"TooltipPanel"): return true
 		if _has_dialog(child): return true
 	return false
 
@@ -319,7 +367,8 @@ func _layout() -> void:
 	_compact.visible = not expanded
 	_expanded.visible = expanded
 	_settings_panel.visible = expanded and _settings_open
-	var settings_height := maxf(154.0,_settings_panel.get_combined_minimum_size().y)
+	# Hauteur du panneau des options : celle de son contenu (plus de grand vide sous « Désactiver »).
+	var settings_height := _settings_panel.get_combined_minimum_size().y
 	var extra := settings_height + 8.0 if _settings_panel.visible else 0.0
 	var error_height := maxf(96.0, _error.get_minimum_size().y + 16.0) if _error.visible else 0.0
 	# Automatic advice is a short balloon; explicit help remains roomier on tall windows.

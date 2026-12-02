@@ -158,3 +158,13 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - L'inventaire « incertitude » et les rapports d'audit du moteur sont hors dépôt et non repris.
 - Les chiffres de calage sont à rejouer après la fusion de #1350 (non confirmée) ; la baisse des cartons jaunes (~15 %) vient d'une consigne orale, non remesurée.
 - L'état de `main` et des PR (#1350, #1362, #1365) est à recontrôler : ce document date du 27/11 en milieu de journée.
+
+### P3. Gabi : signe discret « Gabi a un conseil » (choix de Léo à préparer)
+- Contexte : depuis le 02/12/2026 la bulle de Gabi ne s'ouvre plus qu'au clic sur lui (hors premiers pas) ; un mot en attente n'a plus de signe visible (le médaillon a perdu sa pastille avec la coque commune).
+- Faire : 2 options en captures « après » 2560 et 1920 dans `E:\Cadrage-Debordement\temp\ecrans-audit-options\gabi-signe\` (A : petite bulle crème à trois points près de la tête, au Bureau et sur le médaillon ; B : pastille ronde chiffrée « 1 » à l'épaule), puis choix de Léo avant intégration. Point d'appui : `coach_socle._maj_indice` (`_visage.indice`, `_attente`).
+- Critère de fin : option choisie par Léo, intégrée, testée (signe présent seulement quand un mot attend, éteint après lecture).
+
+### P3. Gabi : détails relevés au contrôle de #1454 (02/12/2026, non bloquants)
+- « 0 sur 3 » : carte et guidage comptent la même liste ; 3 pas seulement quand la carrière n'a pas de préparation (créée sans départ choisi : tests, sondes), amicaux et stage n'existant pas. L'écran de création envoie toujours un départ (5 pas). Départ « Veille de la 1re journée » : amicaux et stage, menés par le staff et non modifiables, comptent FAIT (« 2 sur 5 » d'emblée ; décision du directeur, 02/12, réversible ; `gabi_premiers_pas._regle`, `godot-gabi-guidage`).
+- À 2560×1440, le bas de la bulle ouverte dépasse de quelques pixels sous le bloc Saison (rien de couvert).
+- La bulle ouverte se referme seule après le temps de lecture.
