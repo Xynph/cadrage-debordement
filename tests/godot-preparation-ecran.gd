@@ -181,6 +181,74 @@ func plan_du_staff() -> void:
 		await worker()
 		check(app.model.tactics.attack == conseil.get("attack") and app.model.tactics.defense == conseil.get("defence"), "Adopter ce plan applique les deux intentions")
 
+## Souris brute (appui, déplacement, relâchement séparés) : le clic peut ainsi chevaucher la réponse du moteur.
+func pointeur(point: Vector2, appui: Variant, maintenu: bool = false) -> void:
+	var event: InputEventMouse
+	if appui == null: event = InputEventMouseMotion.new()
+	else:
+		event = InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = appui
+	event.position = point
+	event.global_position = point
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if appui == true or maintenu else 0
+	root.push_input(event, true)
+
+## 1re ouverture rejouée : fiche du club adverse oubliée, la Préparation la redemande au moteur (« Leur XV probable »).
+func ouvrir_comme_la_premiere_fois() -> void:
+	app._navigate("Bureau")
+	await command("snapshot")
+	for meta: String in ["club_sheet_cache", "club_sheet_requested"]:
+		if app.has_meta(meta): app.remove_meta(meta)
+	app.management_ui.preparation = {"tab":0,"outer":[0,0,0],"attack":0,"defense":0,"focus":["","",""],"sub":""}
+	app._navigate("Préparation")
+	await process_frame
+
+## Bug du 02/12/2026 : à la 1re ouverture, la réponse « club_sheet » redessinait l'écran entre l'appui et le
+## relâchement, le bouton enfoncé disparaissait et le clic était perdu. Rien n'est chronométré : on appuie, on attend
+## l'état « réponse reçue », on relâche.
+func clic_pendant_la_reponse() -> void:
+	root.size = Vector2i(1280, 800)
+	DisplayServer.window_set_size(root.size)
+	await settle()
+	# [bouton, « route|onglet|sous-page » attendu ; "" : relâché hors du bouton ; "set_tactics" : commande envoyée]
+	for cas: Array in [["PreparationTabConsignes", "Préparation|1|"], ["PreparationTabEntrainement", "Préparation|2|"], ["PreparationComposition", "Composition|0|"], ["PreparationOpenPlaybook", "Plan de jeu|0|"], ["PreparationManagerPlanning", "Préparation|0|planning"], ["OpenOppositionDossier", "Préparation|0|conseils"], ["PreparationTabConsignes", ""], ["PreparationAdoptPlan", "set_tactics"]]:
+		var id: String = cas[0]
+		var attendu: String = cas[1]
+		await ouvrir_comme_la_premiere_fois()
+		var bouton := named(id) as Button
+		check(bouton != null and not bouton.disabled, "1re ouverture : bouton présent " + id)
+		if bouton == null or bouton.disabled: continue
+		var recu := [false]
+		bouton.button_down.connect(func(): recu[0] = true)
+		var point: Vector2 = bouton.get_global_transform() * (bouton.size * .5)
+		var envois: int = app.bridge.sent_commands.count("set_tactics")
+		pointeur(point, null)
+		pointeur(point, true)
+		check(recu[0] and app.waiting and app.last_command == "club_sheet", "Appui reçu avant la réponse du moteur : " + id)
+		await worker()
+		check(app.model.get("clubSheet") is Dictionary, "Réponse du moteur arrivée bouton enfoncé : " + id)
+		if attendu.is_empty():
+			var ailleurs := Vector2(point.x, root.size.y - 4)
+			pointeur(ailleurs, null, true)
+			pointeur(ailleurs, false)
+		else: pointeur(point, false)
+		await worker()
+		var prep: Dictionary = app.management_ui.get("preparation", {})
+		var resume := "%s|%s|%s" % [app.route, str(prep.get("tab", 0)), str(prep.get("sub", ""))]
+		if attendu == "set_tactics":
+			check(app.bridge.sent_commands.count("set_tactics") == envois + 1, "Clic gardé à la 1re ouverture : %s envoie la consigne" % id)
+		elif attendu.is_empty():
+			# Clic annulé : rien ne s'ouvre, et l'écran se met quand même à jour une fois le bouton relâché.
+			check(resume == "Préparation|0|", "Relâché ailleurs : rien ne s'ouvre (%s)" % resume)
+			check(app.find_children("PreparationTheirXIName_*", "Button", true, false).filter(func(b): return not b.is_queued_for_deletion()).size() == 15, "Relâché ailleurs : leur XV probable s'affiche ensuite")
+		else:
+			check(resume == attendu, "Clic gardé à la 1re ouverture : %s (%s)" % [id, resume])
+		app._clear_dialogs()
+	root.size = Vector2i(1920, 1080)
+	DisplayServer.window_set_size(root.size)
+	await settle()
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	DisplayServer.window_set_size(root.size)
@@ -189,6 +257,7 @@ func run() -> void:
 	await worker()
 	await command("import", {"text":FileAccess.get_file_as_string(proof.path_join("career.json"))})
 	await ContextualFlow.settle_club_meetings(app, self, check)
+	await clic_pendant_la_reponse()
 	await reset()
 	var dossier := named("PreparationDossier")
 	check(dossier != null and dossier.is_visible_in_tree(), "Dossier adverse affiché")
