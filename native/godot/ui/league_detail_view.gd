@@ -8,7 +8,6 @@ const G = preload("res://ui/carnet_skin.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Club = preload("res://ui/club_views.gd")
 const SELECTION := "creation_detailed_leagues"
-const CUSTOM := "creation_detailed_custom"
 const REQUESTED := "league_benchmark_requested"
 const CACHE := "league_benchmark"
 const ORDER := ["elite", "accession", "nationale", "prem", "champ", "urc", "srp", "jlo-d1", "jlo-d2"]
@@ -76,22 +75,17 @@ static func ordered(ids: Array, all: Array) -> Array:
 ## Choix automatique selon la machine (calculé par le moteur, league-detail.cjs autoChoice) :
 ## le championnat du club, puis ceux de son pays, puis les autres, tant que la vitesse
 ## estimée garde la cible d'étoiles (4). Sans mesure : le championnat du club seul.
-static func default_for(own: String, all: Array, costs: Dictionary = {}) -> Array:
-	var result: Array = []
+static func auto_for(own: String, all: Array, costs: Dictionary) -> Array:
 	var auto: Variant = costs.get("auto", {}).get(own) if costs.get("auto") is Dictionary else null
-	if auto is Array: result = auto.duplicate()
-	if not own.is_empty() and own not in result: result.append(own)
-	return ordered(result, all)
+	var ids: Array = auto if auto is Array else []
+	return ordered(ids + [own], all)
 
-static func selected(app: Control, own: String, all: Array) -> Array:
-	var ids: Array = []
-	if bool(app.management_ui.get(CUSTOM, false)):
-		var stored: Variant = app.management_ui.get(SELECTION, [])
-		if stored is Array: ids = stored.duplicate()
-	else:
-		ids = default_for(own, all, benchmark(app).get("costs", {}))
-	if not own.is_empty() and own not in ids: ids.append(own)
-	return ordered(ids, all)
+static func selected(app: Control, club: Dictionary, all: Array) -> Array:
+	# Une carrière de sélectionneur seul n'a pas de club à présélectionner.
+	if club.is_empty() and not app.management_ui.has(SELECTION):
+		return auto_for("", all, benchmark(app).get("costs", {}))
+	var ids: Array = app.management_ui.get(SELECTION, club.get("defaultDetailedLeagues", []))
+	return ordered(ids + [str(club.get("division", ""))], all)
 
 ## Estimation : coût fixe de la saison plus le surcoût de chaque championnat détaillé.
 ## `stars` : premier cran (5 étoiles d'abord) dont la semaine reste sous le seuil.
@@ -164,11 +158,11 @@ static func gauge(parent: Node, app: Control, ids: Array, dark: bool = false, co
 ## Encart de la page de création : résumé, jauge et accès au choix détaillé.
 ## `dark` : contenu posé directement dans `parent` (section sombre de l'écran Options de carrière),
 ## textes du thème sombre ; le bouton rend la main à l'appelant pour son style.
-static func summary(app: Control, parent: Node, own: String, catalogue: Array, dark: bool = false) -> Button:
+static func summary(app: Control, parent: Node, club: Dictionary, catalogue: Array, dark: bool = false) -> Button:
 	var all := leagues(app, catalogue)
 	if all.size() < 2: return null
 	request_benchmark(app)
-	var ids := selected(app, own, all)
+	var ids := selected(app, club, all)
 	if dark:
 		var names := PackedStringArray()
 		for league: Dictionary in all:
@@ -180,7 +174,7 @@ static func summary(app: Control, parent: Node, own: String, catalogue: Array, d
 		followed.name = "CreationLeagueDetailNames"
 		parent.add_child(followed)
 		gauge(parent, app, ids, true)
-		var choose := G.button("Choisir les championnats…", func(): open(app, own, catalogue))
+		var choose := G.button("Choisir les championnats…", func(): open(app, club, catalogue))
 		choose.name = "CreationLeagueDetailOpen"
 		choose.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		parent.add_child(choose)
@@ -190,50 +184,48 @@ static func summary(app: Control, parent: Node, own: String, catalogue: Array, d
 	box.add_child(G.label("CHAMPIONNATS SUIVIS", 11, G.MUTED))
 	box.add_child(G.wrap("%d en détail complet sur %d · les autres en consultation." % [ids.size(), all.size()], 13, G.INK))
 	gauge(box, app, ids)
-	var open_button := G.button("Choisir les championnats…", func(): open(app, own, catalogue))
+	var open_button := G.button("Choisir les championnats…", func(): open(app, club, catalogue))
 	open_button.name = "CreationLeagueDetailOpen"
 	box.add_child(open_button)
 	return open_button
 
 ## Écran Options de carrière : bascule un championnat entre détail complet et consultation
 ## (le championnat du club reste toujours en détail), puis reconstruit la page.
-static func toggle(app: Control, own: String, catalogue: Array, id: String) -> void:
-	if id == own: return
+static func toggle(app: Control, club: Dictionary, catalogue: Array, id: String) -> void:
+	if id == club.get("division"): return
 	var all := leagues(app, catalogue)
-	var ids := selected(app, own, all)
+	var ids := selected(app, club, all)
 	if id in ids: ids.erase(id)
 	else: ids.append(id)
 	app.management_ui[SELECTION] = ordered(ids, all)
-	app.management_ui[CUSTOM] = true
 	app._render(false)
 
 ## Raccourcis de l'écran Options : « auto » (choix selon le PC), « all » (tout en détail), « own » (seulement le club).
 static func preset(app: Control, own: String, catalogue: Array, kind: String) -> void:
 	var all := leagues(app, catalogue)
 	if kind == "auto":
-		app.management_ui.erase(CUSTOM)
-		app.management_ui.erase(SELECTION)
+		app.management_ui[SELECTION] = auto_for(own, all, benchmark(app).get("costs", {}))
 	else:
 		app.management_ui[SELECTION] = all.map(func(league: Dictionary): return str(league.id)) if kind == "all" else ([own] if not own.is_empty() else [])
-		app.management_ui[CUSTOM] = true
 	app._render(false)
 
 ## Liste envoyée à new_career (le moteur ajoute de toute façon le championnat du club).
-static func payload(app: Control, own: String, catalogue: Array) -> Array:
-	return selected(app, own, leagues(app, catalogue))
+static func payload(app: Control, club: Dictionary, catalogue: Array) -> Array:
+	return selected(app, club, leagues(app, catalogue))
 
 ## Fenêtre de choix. `career` : la carrière existe déjà (Paramètres), le choix vaut à partir
 ## de la semaine suivante.
-static func open(app: Control, own: String, catalogue: Array, career: Dictionary = {}) -> void:
+static func open(app: Control, club: Dictionary, catalogue: Array, career: Dictionary = {}) -> void:
 	var existing := app.get_node_or_null("LeagueDetailDialog")
 	if existing != null:
 		app.remove_child(existing)
 		existing.queue_free()
 	var all: Array = []
 	var chosen: Array = []
+	var own := str(club.get("division", "")) if career.is_empty() else str(career.get("own", ""))
 	if career.is_empty():
 		all = leagues(app, catalogue)
-		chosen = selected(app, own, all)
+		chosen = selected(app, club, all)
 	else:
 		for league: Dictionary in career.get("leagues", []):
 			all.append({"id":str(league.id), "clubs":int(league.get("clubs", 0)), "name":str(league.get("name", league.id))})
@@ -292,7 +284,7 @@ static func open(app: Control, own: String, catalogue: Array, career: Dictionary
 		for id: String in checks:
 			if id != own: checks[id].button_pressed = on
 	var auto := G.button("Choix automatique selon ton PC", func():
-		var target: Array = default_for(own, all, benchmark(app).get("costs", {}))
+		var target := auto_for(own, all, benchmark(app).get("costs", {}))
 		for id: String in checks:
 			if id != own: checks[id].button_pressed = id in target)
 	auto.name = "LeagueDetailAuto"
@@ -320,7 +312,6 @@ static func open(app: Control, own: String, catalogue: Array, career: Dictionary
 		dialog.queue_free()
 		if career.is_empty():
 			app.management_ui[SELECTION] = final
-			app.management_ui[CUSTOM] = true
 			app._render(false)
 		else:
 			app._command("league_detail_set", {"detailed":final}))
@@ -332,4 +323,4 @@ static func open(app: Control, own: String, catalogue: Array, career: Dictionary
 static func open_career(app: Control) -> void:
 	var projection: Variant = app.model.get("clubLife", {}).get("leagueDetail", {})
 	if not projection is Dictionary or not bool(projection.get("available", false)): return
-	open(app, str(projection.get("own", "")), [], projection)
+	open(app, {}, [], projection)

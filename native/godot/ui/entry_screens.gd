@@ -168,6 +168,7 @@ static func creation_season(app: Control, division: String) -> String:
 static func begin_creation(app: Control) -> void:
 	app.management_ui.erase(CREATION_SELECTION)
 	app.management_ui.erase(CREATION_STEP)
+	app.management_ui.erase(LeagueDetail.SELECTION)
 	app.management_ui.erase("creation_role")
 	app.management_ui.erase("creation_nation")
 	app.management_ui.erase("creation_vary_current")
@@ -587,7 +588,7 @@ static func _create(app: Control, selected: Dictionary, mode: String) -> void:
 		if not defi.is_empty(): payload.challenge = defi
 	# Championnats suivis en détail (les autres suivis de loin) : carrière Monde seulement.
 	if mode.begins_with("world"):
-		payload.detailedLeagues = LeagueDetail.payload(app, str(selected.get("division", "")) if role != "nation" else "", app.pack_manager.creation_catalogue())
+		payload.detailedLeagues = LeagueDetail.payload(app, selected if role != "nation" else {}, app.pack_manager.creation_catalogue())
 	if role in ["dual", "nation"]:
 		payload.nationalRole = role
 		payload.nation = app.management_ui.get("creation_nation", "")
@@ -729,7 +730,7 @@ static func creation(app: Control) -> Control:
 		Defis.build(app, page, playable)
 	# Étape 03 : écran dédié aux options de carrière, une fois le club choisi.
 	if modern and not selected.is_empty() and str(app.management_ui.get(CREATION_STEP, "club")) == "carriere":
-		_career_options(app, page, selected, mode, role, nation, candidates, preferred, division)
+		_career_options(app, page, selected, mode, role, nation, candidates, preferred)
 		return page
 	var row := C.h(21) if modern else G.h(24)
 	G.fill(row, true)
@@ -1004,7 +1005,7 @@ static func creation(app: Control) -> Control:
 	if modern: caption = "Choisis un club" if selected.is_empty() else "Prendre les rênes  →"
 	var can_start := not selected.is_empty() and (role == "club" or not nation.is_empty())
 	if not modern:
-		if mode.begins_with("world"): LeagueDetail.summary(app, list, str(selected.get("division", division)), candidates)
+		if mode.begins_with("world"): LeagueDetail.summary(app, list, selected, candidates)
 		_career_variation_controls(app,list,modern)
 		if mode == "world-champ" and role != "nation": _career_start_controls(app,list,modern,selected)
 	# Accueil moderne : les options de carrière ont leur propre écran (étape 03) ; ce bouton y mène.
@@ -1039,9 +1040,9 @@ static func creation(app: Control) -> Control:
 ## Écran « Options de carrière » (étape 2, jamais sans club choisi) : trois colonnes de blocs en lignes, construites
 ## par ui/creation_lignes.gd (club, président, rivalités | première saison, championnats suivis par pays, prise de
 ## poste | vestiaire et niveau de départ, Gabi, rendez-vous).
-static func _career_options(app: Control, page: Control, selected: Dictionary, mode: String, role: String, nation: Dictionary, candidates: Array, preferred: String, division: String) -> void:
+static func _career_options(app: Control, page: Control, selected: Dictionary, mode: String, role: String, nation: Dictionary, candidates: Array, preferred: String) -> void:
 	if selected.is_empty(): return
-	load("res://ui/creation_lignes.gd").etape2(app, page, selected, mode, role, nation, candidates, preferred, division)
+	load("res://ui/creation_lignes.gd").etape2(app, page, selected, mode, role, nation, candidates, preferred)
 	if app.waiting and app.last_command == "new_career": _show_creation_waiting(app, page)
 
 static func _nation_creation(app: Control, page: Control, mode: String, preferred: String, nation: Dictionary, modern: bool) -> void:

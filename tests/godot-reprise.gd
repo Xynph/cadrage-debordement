@@ -38,6 +38,20 @@ func window_size() -> Vector2i:
 	var parts := OS.get_environment("CD_REPRISE_UI_SIZE").split("x")
 	if parts.size()==2 and parts[0].is_valid_int() and parts[1].is_valid_int(): return Vector2i(int(parts[0]),int(parts[1]))
 	return Vector2i(1920,1080)
+func championnats_suivis() -> Array:
+	var ids: Array = []
+	for card: Button in app.find_children("CreationLeagueCard_*", "Button", true, false):
+		var state := card.find_child("CreationLeagueCardState", true, false) as Label
+		if state != null and state.text in ["Détail", "Ton championnat"]:
+			ids.append(str(card.name).trim_prefix("CreationLeagueCard_"))
+	return ids
+func changer_club_options(pays: String, club_id: int) -> void:
+	for id in ["CreationBackToClubs", "CreationCountry_" + pays, "CreationClub%d" % club_id, "CreationNext"]:
+		var button := app.find_child(id, true, false) as Button
+		check(button != null and not button.disabled, "Navigation création : " + id)
+		if button == null or button.disabled: return
+		await press(button)
+	await idle()
 ## Écran Options : six blocs, logos des championnats, aucun chevauchement, aucun défilement dès 1600×900.
 func check_options_layout() -> void:
 	var blocks := ["CreationOptionsClub","CreationSeasonTimeline","CreationGabiNote","CreationPresidentWord","CreationRivals","CreationLeagueDetail","CreationSquadFaces","CreationAppointments","CreationOptionsActions"]
@@ -93,6 +107,13 @@ func run() -> void:
 	await press(next)
 	await idle()
 	check(app.find_child("CreationCareerOptions",true,false)!=null and app.find_child("CreationClubGrid",true,false)==null,"Écran dédié aux options de carrière")
+	var club_initial := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
+	check(championnats_suivis() == ["elite", "accession", "nationale"], "Club français : les trois divisions françaises par défaut")
+	await changer_club_options("GB", 30)
+	check(championnats_suivis() == ["prem", "champ"], "Retour au choix du club : les deux divisions anglaises par défaut")
+	await changer_club_options("JP", 68)
+	check(championnats_suivis() == ["jlo-d1", "jlo-d2"], "Retour au choix du club : les deux divisions japonaises par défaut")
+	await changer_club_options("FR", club_initial)
 	check_options_layout()
 	check(app.find_child("CreationLeagueDetail",true,false)!=null and app.find_child("CreationVaryCurrent",true,false)!=null,"Championnats suivis et niveau de départ sur l’écran des options")
 	var suivis := app.find_child("CreationLeagueDetailCount",true,false) as Label
@@ -119,6 +140,11 @@ func run() -> void:
 		var state_after := (other_after.find_child("CreationLeagueCardState",true,false) as Label).text if other_after!=null else ""
 		check(count_after!=null and count_after.text!=count_before,"Un clic sur une vignette change le compte : "+count_before+" → "+(count_after.text if count_after else ""))
 		check(state_after!=state_before,"Un clic sur une vignette change son état : "+state_before+" → "+state_after)
+		await changer_club_options("JP", 68)
+		check(championnats_suivis() == ["elite", "accession", "nationale", "prem", "jlo-d1"], "Le choix manuel reste actif, avec le championnat obligatoire du nouveau club")
+		await changer_club_options("FR", club_initial)
+		check(championnats_suivis() == ["elite", "accession", "nationale", "prem"], "Le choix manuel est retrouvé au retour au club initial")
+		other_after = app.find_child("CreationLeagueCard_prem",true,false) as Button
 		if other_after != null:
 			await press(other_after)
 		var count_back := app.find_child("CreationLeagueDetailCount",true,false) as Label
@@ -151,10 +177,15 @@ func run() -> void:
 		# Autres tailles (1600×900, 1280×720) : l'écran Options seulement ; la suite (Préparation) est calée sur 1920×1080.
 		await finish()
 		return
+	var nationale := app.find_child("CreationLeagueCard_nationale",true,false) as Button
+	check(nationale!=null and not nationale.disabled,"La Nationale peut être décochée avant de commencer")
+	if nationale != null: await press(nationale)
 	var start := app.find_child("CreationStart",true,false) as Button
 	check(start!=null and not start.disabled,"Création disponible")
 	await press(start); await response()
 	check(app.model.get("clubLife",{}).get("reprise",{}).get("start","")=="premiers-clubs","Départ transmis au moteur")
+	var suivi: Array = app.model.get("clubLife", {}).get("leagueDetail", {}).get("leagues", [])
+	check(suivi.filter(func(l: Dictionary): return l.detailed).map(func(l: Dictionary): return l.id) == ["elite", "accession"], "Les championnats choisis manuellement sont transmis au moteur")
 	check(str(app.model.meta.get("calendarToday",""))=="2026-07-13","La carrière commence le 13 juillet 2026")
 	check(await ContextualFlow.settle_club_meetings(app, self, check),"Rendez-vous d’accueil traités")
 	app._navigate("Préparation"); await settle()
