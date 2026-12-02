@@ -192,13 +192,17 @@ module.exports=function positionAptitudes(){
  function perceptionFor(team){try{return typeof staffSheetJudges==='function'&&typeof perceivedParts==='function'?staffSheetJudges(team):null;}catch(e){return null;}}
  function perceived(p,f){if(!perception)return 0;const x=perceivedParts(perception,p,f);return x.erreur+x.penchant;}
  function reserveFront(team,preferred,bench){
-  const prefs=Array.from({length:23},(_,i)=>i<15?preferred[i]:bench[i-15]),frontSlots=[0,1,2,15,16,17],assigned=new Map();
+  const prefs=Array.from({length:23},(_,i)=>i<15?preferred[i]:bench[i-15]),frontSlots=[0,1,2,15,16,17];
   const pool=availablePool(team);
   const fixedOther=new Set(prefs.filter((id,i)=>id&&!frontSlots.includes(i)));
   // Même pondération par la condition que fitScore : un pilier épuisé ne passe pas devant un pilier frais.
   const notes=new Map(),weighted=p=>{let w=notes.get(p);if(w===undefined){w=baseNote(p)*(.5+p.condition*.005)+perceived(p,p.fam);notes.set(p,w);}return w;};
   const options=new Map(frontSlots.map(slot=>[slot,pool.filter(p=>!fixedOther.has(p.id)&&(slot<15?baseSlot(p,slot):baseBench(p,slot-15)))
    .sort((a,b)=>Number(b.id===prefs[slot])-Number(a.id===prefs[slot])||weighted(b)-weighted(a)||compareId(a,b))]));
+  return new Map([...assignFront(options,frontSlots)].map(([slot,id])=>[id,slot]));
+ }
+ function assignFront(options,frontSlots){
+  const assigned=new Map();
   // Taille du plus grand jumelage places/joueurs sur ces places, sans les joueurs déjà retenus.
   function maxMatch(slots,used){
    const owner=new Map();
@@ -220,7 +224,7 @@ module.exports=function positionAptitudes(){
     used.delete(p.id);
    }
   });
-  return new Map([...assigned].map(([slot,id])=>[id,slot]));
+  return assigned;
  }
  function installHooks(){
   if(installed)return;installed=true;
@@ -488,5 +492,5 @@ module.exports=function positionAptitudes(){
  }
  // Structure de départ de la familiarité (15 niveaux, -1 : 1re ligne non qualifiée), lue par familiarite-poste.cjs.
  function structure(p){return derive(p)._structure.slice();}
- return Object.freeze({project,structure,positionNumber,rating,efficiency,contextualSkill,installHooks,fatigueAdvice,quotaAdvice});
+ return Object.freeze({project,structure,positionNumber,rating,efficiency,contextualSkill,installHooks,fatigueAdvice,quotaAdvice,assignFront});
 };

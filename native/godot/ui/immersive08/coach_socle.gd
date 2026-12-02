@@ -111,6 +111,8 @@ var _jour_spontane := ""
 var _spontanes := 0
 ## Dernière place connue du bouton de Continuer : la bulle ouverte se replace dès qu'elle change.
 var _continuer_vu := Rect2()
+## Hauteur de la bulle au dernier placement : le texte à retour de ligne peut grandir une image après, la bulle se replace alors.
+var _hauteur_vue := 0.0
 var _ecartes: Dictionary = {}
 
 ## Contexte de carrière déjà examiné une fois le bandeau de Gabi en place (moment clé au premier écran).
@@ -344,6 +346,8 @@ func _layout_bulle() -> void:
 	_bulle.reset_size()
 	var height := _bulle.get_combined_minimum_size().y
 	_bulle.size = Vector2(width, height)
+	var hauteur_change := absf(height - _hauteur_vue) > 0.5
+	_hauteur_vue = height
 	var x := clampf(face.position.x - 22.0, 8.0, app.size.x - width - 8.0)
 	var y := topbar.end.y + 12.0
 	var en_colonne := false
@@ -375,7 +379,7 @@ func _layout_bulle() -> void:
 	y = clampf(y, topbar.end.y + 12.0, maxf(topbar.end.y + 12.0, app.size.y - height - 8.0))
 	if en_colonne: _bulle.pointe_y = clampf(tete_y - y, 24.0, height - 24.0)
 	# Le bouton a bougé ou changé de taille pendant la descente : la bulle se replace tout de suite, sans finir l'animation vers l'ancienne place.
-	if continuer_change and _bulle_tween != null and _bulle_tween.is_running():
+	if (continuer_change or hauteur_change) and _bulle_tween != null and _bulle_tween.is_running():
 		_bulle_tween.kill()
 		_bulle.modulate.a = 1.0
 	if _bulle_tween == null or not _bulle_tween.is_running(): _bulle.global_position = Vector2(x, y)

@@ -26,9 +26,13 @@ const kinds = new Set(['team','strength','speed','tactics','skills','recovery','
 // Séances au choix pour remplacer UNE séance d'un jour (idée FM27 n° 25, 23/11/2026) : chaque séance distincte des
 // semaines types et des blocs d'entraînement (famille + nom), sans les groupes avants / arrières des ateliers.
 const REGULAR = [[0,'strength','Force'],[2,'team','Ateliers par poste','Conquête','Circulation'],[4,'skills','Passes et appuis']];
-const CATALOGUE = Object.freeze([...new Map([...Object.values(programmes).flatMap(({slots})=>slots),...REGULAR]
- .map(([,kind,label])=>[kind+'|'+label,Object.freeze({kind,label})])).values()]);
-const inCatalogue = (kind,label) => CATALOGUE.some(item=>item.kind === kind && item.label === label);
+const OPTIONS_GENERIQUES = [...new Map([...Object.values(programmes).flatMap(({slots})=>slots),...REGULAR]
+ .map(([,kind,label])=>[kind+'|'+label,Object.freeze({kind,label})])).values()];
+// L’atelier existant des avants en déplacement, proposé comme choix explicite sur un créneau.
+const ATELIER_TOUCHE = Object.freeze({kind:lineout[1],label:'Atelier touche',forwards:lineout[3],backs:lineout[4]});
+const CATALOGUE = Object.freeze([...OPTIONS_GENERIQUES, ATELIER_TOUCHE]);
+const sessionOption = (kind,label) => CATALOGUE.find(item=>item.kind === kind && item.label === label);
+const inCatalogue = (kind,label) => !!sessionOption(kind,label);
 // Qualités travaillées par chaque séance (entraînement ciblé, 24/11/2026) : groupe des avants et des arrières,
 // montré au choix de la séance sans chiffre (tendance) ; appliqué par la VM (entrainement-cible.cjs).
 const entrainement = require('./entrainement-cible.cjs').factory();
@@ -159,8 +163,9 @@ function preparation(model, state, today, anchors, chosen = null) {
 // famille et nouveau nom ; l'identifiant suit la famille (format de l'historique : <match>:<date>:<famille>:<rang>).
 function swapped(session, {kind,label}) {
  const {forwards,backs,...rest} = session;
+ const option = sessionOption(kind,label);
  const id = session.fixtureId ? session.id.replace(/:[a-z]+:(\d)$/,`:${kind}:$1`) : `club:${session.date}:${kind}`;
- return {...rest,id,kind,label,sourceId:session.id,swapped:true};
+ return {...rest,...option,id,sourceId:session.id,swapped:true};
 }
 
 // Effets des séances sur la semaine (22/11/2026, Entraînement › Mois, choix de Léo) : chaque séance du programme
