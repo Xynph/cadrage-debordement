@@ -526,6 +526,18 @@ func _input(event: InputEvent) -> void:
 		command_wait_overlay.handle_key(event)
 		get_viewport().set_input_as_handled()
 
+## Échap à la création (carrière chargée ou non) : packs comme leur « Retour », étape 2 vers l'étape 1.
+func _echap_creation() -> bool:
+	if route == "Packs" and (not _has_career() or pack_manager.return_route == "Création"):
+		pack_manager.back()
+		return true
+	if route != "Création" or not is_instance_valid(root_content): return false
+	# Le bouton « Changer de club » n'existe qu'à l'étape 2 (pas en « sélection seule »).
+	var retour := root_content.find_child("CreationBackToClubs", true, false) as Button
+	if retour == null or not retour.is_visible_in_tree(): return false
+	if not retour.disabled: retour.pressed.emit()
+	return true
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if is_instance_valid(navigation_controller) and navigation_controller.handle_shortcut(event):
 		get_viewport().set_input_as_handled()
@@ -544,5 +556,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel"):
-		if _has_career(): pause_menu()
+		if _echap_creation(): get_viewport().set_input_as_handled()
+		elif _has_career(): pause_menu()
 		else: _navigate("Accueil")

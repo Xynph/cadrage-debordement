@@ -50,6 +50,62 @@ func press(name: String) -> void:
 	await settle()
 	await wait_engine()
 
+## Vraie touche Échap (appui puis relâchement), comme au clavier.
+func echap() -> void:
+	for appui in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_ESCAPE
+		event.physical_keycode = KEY_ESCAPE
+		event.pressed = appui
+		root.push_input(event, true)
+		await process_frame
+	await settle()
+	await wait_engine()
+
+func etape_carriere() -> bool:
+	return app.route == "Création" and app.find_child("CreationCareerOptions", true, false) != null
+
+func etape_club() -> bool:
+	return app.route == "Création" and node("CreationClubGrid") != null and app.find_child("CreationCareerOptions", true, false) == null
+
+## Échap à la création : packs comme leur bouton retour, petite fenêtre d'abord, puis étape 2 vers l'étape 1 (club gardé).
+func echap_creation() -> void:
+	await press("CreationManagePacks")
+	await echap()
+	check(app.route == "Création", "Échap sur les packs : retour à la création (" + app.route + ")")
+	if app.route != "Création":
+		app._navigate("Création")
+		await settle()
+	var club := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
+	await press("CreationStepCareer")
+	check(etape_carriere(), "Étape 2 ouverte avant Échap")
+	var calque := Control.new()
+	app.add_child(calque)
+	load("res://ui/petite_fenetre.gd").enregistrer(calque)
+	await echap()
+	check(etape_carriere() and not is_instance_valid(calque), "Échap ferme d'abord la petite fenêtre, sans quitter l'étape 2")
+	await echap()
+	check(etape_club(), "Échap à l'étape 2 : retour à l'étape 1 (" + app.route + ")")
+	check(int(app.management_ui.get(Entry.CREATION_SELECTION, -1)) == club, "Échap à l'étape 2 : le club choisi est gardé")
+	if app.route != "Création":
+		app._navigate("Création")
+		await settle()
+
+## « Sélection seule » : un seul écran, un seul Échap mène à l'Accueil, même avec une étape 2 restée en mémoire.
+func echap_selection_seule() -> void:
+	Entry.begin_creation(app)
+	await settle()
+	await wait_engine()
+	check(node("CreationCareerRole") != null, "Menu du rôle présent")
+	app.management_ui["creation_role"] = "nation"
+	app.management_ui[Entry.CREATION_STEP] = "carriere"
+	app._render()
+	await settle()
+	await wait_engine()
+	check(node("CreationBackToClubs") == null, "Sélection seule : écran unique")
+	await echap()
+	check(app.route == "Accueil", "Sélection seule : Échap mène à l'Accueil (" + app.route + ")")
+
 func shot(name: String) -> void:
 	if capture_dir.is_empty() or DisplayServer.get_name() == "headless": return
 	DirAccess.make_dir_recursive_absolute(capture_dir)
@@ -248,6 +304,7 @@ func run() -> void:
 	await settle()
 	check(app.route == "Création", "Retour de l’atelier vers la création")
 	if node("CreationNext") != null and not (node("CreationNext") as Button).disabled:
+		await echap_creation()
 		await press("CreationStepCareer")
 		check(app.find_child("CreationCareerOptions", true, false) != null, "« 2 Carrière » ouvre les options de carrière")
 		await wait_engine()
@@ -259,11 +316,26 @@ func run() -> void:
 	await press("CreationBackHome")
 	check(app.route == "Accueil", "« ← Accueil » revient à l’accueil")
 	check(windows().is_empty(), "Aucune petite fenêtre en fin de parcours")
+	await echap_selection_seule()
 	await qualites_en_fourchette()
+	await echap_avec_carriere()
 	print("CREATION_DA ", JSON.stringify({"checks": checks, "failures": failures}))
 	app.queue_free()
 	await settle()
 	quit(0 if failures.is_empty() else 1)
+
+## Une carrière déjà chargée ne change rien à la création : Échap à l'étape 2 revient à l'étape 1.
+func echap_avec_carriere() -> void:
+	Entry.begin_creation(app)
+	await settle()
+	await wait_engine()
+	var premiere := cards()[0] as Button if not cards().is_empty() else null
+	check(premiere != null and app._has_career(), "Création rouverte avec une carrière chargée")
+	if premiere == null: return
+	await press(str(premiere.name))
+	await press("CreationNext")
+	await echap()
+	check(etape_club() and app.find_child("ImmersivePauseMenu", true, false) == null, "Carrière chargée, étape 2 : Échap revient à l'étape 1, sans menu de pause")
 
 ## Option de nouvelle carrière « Qualités des joueurs » (notation façon FM, 24/11) : deux pilules sur l'écran des options,
 ## « Précises » par défaut ; un clic sur « En fourchette tant que pas observé » choisit et valide (aucun bouton Confirmer) ;

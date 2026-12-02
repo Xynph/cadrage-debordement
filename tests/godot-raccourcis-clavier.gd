@@ -29,13 +29,14 @@ func wait_idle(limit_ms := 240000) -> void:
 	app.timer.stop()
 	await settle()
 
-func key(code: int, ctrl := false, shift := false) -> void:
+func key(code: int, ctrl := false, shift := false, alt := false) -> void:
 	for down in [true, false]:
 		var event := InputEventKey.new()
 		event.keycode = code
 		event.physical_keycode = code
 		event.ctrl_pressed = ctrl
 		event.shift_pressed = shift
+		event.alt_pressed = alt
 		event.pressed = down
 		Input.parse_input_event(event)
 		await process_frame
@@ -63,6 +64,55 @@ func espace_sur_continuer(inactif: bool) -> int:
 		# inactif ne compte rien ; sinon la touche est arrivée avant le redessin, on recommence sur le nouveau bouton.
 		if compte[0] > 0 or inactif: return compte[0]
 	return -2
+
+## Pose une petite fenêtre native sous un bouton de la coque, sans prise de focus (comme l'infobulle du moteur) ;
+## avec la variation « TooltipPanel » c'est une infobulle, sans elle un vrai panneau ouvert.
+func panneau(infobulle: bool) -> PopupPanel:
+	var ancre := app.root_content.find_child("Nav_*", true, false) as Control
+	var fenetre := PopupPanel.new()
+	if infobulle: fenetre.theme_type_variation = &"TooltipPanel"
+	fenetre.unfocusable = true
+	var texte := Label.new()
+	texte.text = "Essai"
+	fenetre.add_child(texte)
+	ancre.add_child(fenetre)
+	fenetre.popup(Rect2i(Vector2i(600, 300), Vector2i(120, 40)))
+	await settle(2)
+	return fenetre
+
+func infobulle_et_raccourcis() -> void:
+	app._navigate("Bureau")
+	await settle()
+	var bulle := await panneau(true)
+	check(bulle.visible, "Infobulle d'essai affichée")
+	check(not app.navigation_controller._blocked(), "Infobulle : les commandes de navigation restent disponibles")
+	await key(KEY_2)
+	check(app.route == "Réception", "Infobulle : touche 2 agit (" + app.route + ")")
+	if not is_instance_valid(bulle) or not bulle.visible: bulle = await panneau(true)
+	check(bulle.visible, "Infobulle encore affichée avant Alt+Gauche")
+	await key(KEY_LEFT, false, false, true)
+	check(app.route == "Bureau", "Infobulle : Alt+Gauche revient au Bureau (" + app.route + ")")
+	if is_instance_valid(bulle): bulle.free()
+	app._navigate("Bureau")
+	await settle()
+	var vrai := await panneau(false)
+	check(vrai.visible and app.navigation_controller._blocked(), "Vrai panneau ouvert : navigation bloquée")
+	await key(KEY_2)
+	check(app.route == "Bureau" and vrai.visible, "Vrai panneau ouvert : touche 2 ignorée (" + app.route + ")")
+	if is_instance_valid(vrai): vrai.free()
+	app._navigate("Bureau")
+	await settle()
+	var menu := PopupMenu.new()
+	menu.unfocusable = true
+	menu.add_item("Essai")
+	app.add_child(menu)
+	menu.popup(Rect2i(Vector2i(600, 300), Vector2i(120, 40)))
+	await settle(2)
+	check(menu.visible and app.navigation_controller._blocked(), "Menu ouvert : navigation bloquée")
+	await key(KEY_2)
+	check(app.route == "Bureau", "Menu ouvert : touche 2 ignorée (" + app.route + ")")
+	if is_instance_valid(menu): menu.free()
+	await settle(2)
 
 func finish() -> void:
 	print("RACCOURCIS : ", checks, " contrôles ; ", failures.size(), " échec(s)")
@@ -168,6 +218,7 @@ func run() -> void:
 			check(not pied_bureau.get_global_rect().intersects(bouton.get_global_rect()), "Bureau : le pied de page ne chevauche pas Continuer")
 			check(not pied_bureau.get_global_rect().intersects(zone.get_global_rect()), "Bureau : le pied de page ne recouvre pas la zone de travail")
 		check(pied_bureau.get_global_rect().position.y > bouton.get_global_rect().end.y, "Bureau : le pied de page est sous Continuer")
+	await infobulle_et_raccourcis()
 	app._navigate("Effectif")
 	await settle()
 	var options = load("res://ui/preferences_dialog.gd").open(app, app.user_preferences)
