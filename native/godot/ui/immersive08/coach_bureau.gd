@@ -87,10 +87,12 @@ func _disposer_bureau(zone: Control) -> void:
 	# Autant de lignes que la hauteur du buste en laisse (bouton compris) : une parole longue allonge la bulle au lieu
 	# d'effacer Gabi ; au-delà (cas extrême), points de suspension et phrase entière au survol.
 	var ligne_h := C.BODY.get_height(corps) / C.density
-	var lignes_max := maxi(1, floori((buste_h - 10.0 - 26.0 - (48.0 if not action.is_empty() else 0.0)) / maxf(1.0, ligne_h)))
+	var remplacements := _remplacements(action)
+	var noms_h := _hauteur_remplacements(remplacements.size(), buste_h, detail, parole_w, corps)
+	var lignes_max := maxi(1, floori((buste_h - 10.0 - 26.0 - noms_h - (48.0 if not action.is_empty() else 0.0)) / maxf(1.0, ligne_h)))
 	var lignes_parole := roundi(C.BODY.get_multiline_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(parole_w)), corps).y / maxf(1.0, C.BODY.get_height(corps)))
 	var texte_h := C.BODY.get_multiline_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(parole_w)), corps, lignes_max).y / C.density
-	var bulle_h := minf(buste_h - 10.0, texte_h + 26.0 + (48.0 if not action.is_empty() else 0.0))
+	var bulle_h := minf(buste_h - 10.0, texte_h + 26.0 + noms_h + (48.0 if not action.is_empty() else 0.0))
 	D.place(bulle, Rect2(pad, h - 8 - buste_h + (buste_h - bulle_h) / 2.0, bulle_w, bulle_h))
 	inc = Charte.decalage(bulle_h)
 	var parole := Label.new()
@@ -112,6 +114,7 @@ func _disposer_bureau(zone: Control) -> void:
 	# Hauteur bornée à son texte : sans clip, l'autowrap pose d'abord un minimum de 17 lignes (354 px) avant la largeur.
 	parole.clip_text = true
 	D.place(parole, Rect2(inc + 20, 12, parole_w, minf(texte_h + 4.0, bulle_h - 12.0)))
+	if noms_h > 0.0: _poser_remplacements(bulle, Rect2(inc + 20, 12.0 + texte_h + 6.0, parole_w, noms_h), remplacements)
 	if not action.is_empty():
 		_bureau_suivre = Link.styled_button(bulle, Rect2(inc + 14, bulle_h - 8 - maxf(36.0, ceilf(25.5 / (C.density * .95))), bulle_w - inc - 28, maxf(36.0, ceilf(25.5 / (C.density * .95)))), str(action.get("libelle", "Suivre le conseil")), 20, Charte.IVOIRE, "GabiBureauSuivre")
 		_bureau_suivre.add_theme_font_override("font", Charte.texte_moyen())
@@ -122,6 +125,45 @@ func _disposer_bureau(zone: Control) -> void:
 		_bureau_suivre.tooltip_text = str(action.get("detail", "Applique la proposition de Gabi (tu peux toujours la défaire)"))
 		_bureau_suivre.disabled = app.waiting or not app._live().is_empty()
 	_poser_figure_bureau(zone, w, h, pad, buste_w, buste_h)
+
+## Remplacements dits par la bulle du Bureau (choix de Léo, 02/12/2026) : « sortant → entrant », ceux-là mêmes que
+## « Suivre le conseil » applique ; 3 lignes au plus, puis « +N » au bout de la dernière ligne montrée.
+const NOMS_MAX := 3
+const NOM_LIGNE := 28.0
+
+func _remplacements(action: Dictionary) -> Array:
+	if str(action.get("type", "")) != "composition" or not action.get("changements") is Array: return []
+	return action.changements
+
+## Place prise par les noms : moins de lignes (le « +N » compte le reste) si le buste n'en laisse pas la hauteur,
+## la parole de Gabi et le bouton gardant la leur.
+func _hauteur_remplacements(total: int, buste_h: float, detail: String, largeur: float, corps: int) -> float:
+	if total == 0: return 0.0
+	var parole_h := C.BODY.get_multiline_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(largeur)), corps).y / C.density
+	return clampi(floori((buste_h - 10.0 - 26.0 - 48.0 - parole_h) / NOM_LIGNE), 0, mini(total, NOMS_MAX)) * NOM_LIGNE
+
+func _poser_remplacements(bulle: Control, zone: Rect2, remplacements: Array) -> void:
+	var montres := roundi(zone.size.y / NOM_LIGNE)
+	var reste := remplacements.size() - montres
+	for i in montres:
+		var ligne := Control.new()
+		ligne.name = "GabiBureauRemplacement%d" % i
+		ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bulle.add_child(ligne)
+		D.place(ligne, Rect2(zone.position.x, zone.position.y + i * NOM_LIGNE, zone.size.x, NOM_LIGNE))
+		var sortant := str(Avis._nom(Avis.joueur(app.model, str(remplacements[i].get("sortant", "")))))
+		var entrant := str(Avis._nom(Avis.joueur(app.model, str(remplacements[i].get("playerId", "")))))
+		var plus := reste if i == montres - 1 else 0
+		var dispo := zone.size.x - (R.largeur("+%d" % plus, 18) + 40.0 if plus > 0 else 0.0)
+		# Noms entiers : le corps baisse pour les noms longs, jamais de coupure.
+		var taille := 20
+		while taille > 13 and R.largeur(sortant, taille) + R.largeur("  →  ", taille) + R.largeur(entrant, taille) + 6.0 > dispo: taille -= 1
+		var x := 0.0
+		for morceau: Array in [[sortant, R.ORANGE], ["  →  ", Charte.IVOIRE_2], [entrant, R.VERT]]:
+			var large := R.largeur(str(morceau[0]), taille)
+			D.text(ligne, x, 20.0, morceau[0], taille, morceau[1], 700, large + 2.0).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			x += large
+		if plus > 0: R.pastille(ligne, x + 12.0, 20.0, "+%d" % plus, Charte.IVOIRE_2, "", "GabiBureauNomsPlus", 18)
 
 ## Ce que Gabi dit dans sa bulle du Bureau : le détail de l'action proposée, sinon le texte du conseil ; vide sans conseil.
 func _parole_conseil(conseil: Dictionary) -> String:

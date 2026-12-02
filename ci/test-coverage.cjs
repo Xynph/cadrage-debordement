@@ -28,7 +28,7 @@ function pathCoverage(file) {
 // préparation du projet. Un changement qui en touche un rend les jobs Godot obligatoires pour « Validation CI ».
 const GODOT_PATHS = [
   /^native\/godot\//, /^tests\/godot-/, /^tests\/helpers\/(?:godot-[^/]*|[^/]*\.gd)$/,
-  /^ci\/(?:godot-[a-z-]+\.(?:cjs|json)|run-godot-[a-z]+\.(?:sh|cjs)|shard-tests\.cjs|suite-weights\.json|legacy-modes\.cjs)$/,
+  /^ci\/(?:godot-[a-z-]+\.(?:cjs|json|txt)|run-godot-[a-z]+\.(?:sh|cjs)|shard-tests\.cjs|suite-weights\.json|legacy-modes\.cjs)$/,
   /^scripts\/build-godot-prototype\.py$/, /^\.github\/workflows\/tests\.yml$/
 ];
 const touchesGodot = file => GODOT_PATHS.some(pattern => pattern.test(file));

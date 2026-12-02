@@ -6,6 +6,8 @@ name: Main rouge (batterie horaire)
 #     horaire verte ; si une seule PR est en cause, ouverture d'une PR de retour arrière (fusion
 #     automatique en squash). Plusieurs PR : pas de retour arrière automatique, l'alerte les liste.
 # Voir docs/fusion-rapide.md.
+# Run « push » de main (garde Godot, accord de Léo via le directeur, 01/12/2026) : si SEULS des jobs « Godot i/3 » sont en
+# échec, relance UNE fois les jobs en échec, puis alerte « GODOT ROUGE » sur #591 ; jamais de retour arrière automatique.
 on:
   workflow_run:
     workflows: ["Tests JavaScript"]
@@ -16,12 +18,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: main-rouge
+  # Un groupe par événement : un push rouge et la batterie horaire rouge ne se remplacent pas mutuellement dans la file.
+  group: main-rouge-${{ github.event.workflow_run.event }}
   cancel-in-progress: false
 
 jobs:
   main-rouge:
-    if: ${{ github.event.workflow_run.event == 'schedule' && github.event.workflow_run.conclusion == 'failure' }}
+    if: ${{ (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'push') && github.event.workflow_run.conclusion == 'failure' }}
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
     timeout-minutes: 15
     steps:
@@ -34,6 +37,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.TRAIN_TOKEN }}
+          EVENT: ${{ github.event.workflow_run.event }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           SHA: ${{ github.event.workflow_run.head_sha }}

@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { legacySuites } = require('./legacy-modes.cjs');
-const { SHARD_COUNT, GODOT_SHARD_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S } = require('./ci-jobs.cjs');
+const { SHARD_COUNT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S } = require('./ci-jobs.cjs');
 
 const PROFILE = JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights.json'), 'utf8'));
 const WEIGHTS_SECONDS = Object.freeze({ ...PROFILE.js.weights });
@@ -43,6 +43,41 @@ function allTestFiles() {
 // sont du JavaScript pur et restent couverts par les shards « Suites ».
 function godotTestFiles(files = allTestFiles(), read = f => fs.readFileSync(path.join(testsDir(), path.basename(f)), 'utf8')) {
   return files.filter(f => GODOT_SDK.test(read(f))).sort(lexical);
+}
+// Garde Godot (accord de Léo via le directeur, 01/12/2026) : ci/godot-garde.txt, sections [minimale] puis [elargie]
+// (l'élargie s'ajoute à la minimale). Toute anomalie lève une erreur : une suite renommée, retirée, sans pilotage du
+// SDK ou à ancien mode de carrière rend le job rouge, jamais une liste vide ou tronquée qui passerait au vert.
+const GARDE_FILE = path.join(__dirname, 'godot-garde.txt');
+function parseGarde(text) {
+  const sections = { minimale: [], elargie: [] };
+  let current = null;
+  text.split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.replace(/#.*/, '').trim();
+    if (!line) return;
+    const header = /^\[(minimale|elargie)\]$/.exec(line);
+    if (header) { current = header[1]; return; }
+    if (!current) throw Error('ci/godot-garde.txt ligne ' + (i + 1) + ' : suite avant toute section [minimale] / [elargie]');
+    if (!/^tests\/godot-[A-Za-z0-9._-]+\.cjs$/.test(line)) throw Error('ci/godot-garde.txt ligne ' + (i + 1) + ' : chemin de suite invalide : ' + line);
+    sections[current].push(line);
+  });
+  return sections;
+}
+// level : 'minimale' (PR) ou 'elargie' (push de main : minimale + élargie).
+function gardeSuites(level = 'elargie', files = allTestFiles(), text = fs.readFileSync(GARDE_FILE, 'utf8'),
+  read = f => fs.readFileSync(path.join(testsDir(), path.basename(f)), 'utf8')) {
+  if (level !== 'minimale' && level !== 'elargie') throw Error('Niveau de garde inconnu : ' + level);
+  const sections = parseGarde(text);
+  if (sections.minimale.length === 0) throw Error('ci/godot-garde.txt : section [minimale] vide');
+  const wanted = level === 'minimale' ? sections.minimale : [...sections.minimale, ...sections.elargie];
+  if (new Set(wanted).size !== wanted.length) throw Error('ci/godot-garde.txt : suite dupliquée');
+  const legacy = legacySuites();
+  const sdk = new Set(godotTestFiles(files, read));
+  for (const f of wanted) {
+    if (legacy.has(f)) throw Error('Suite de garde Godot à ancien mode de carrière (CD_MODES_HERITES) : ' + f);
+    if (!files.includes(f)) throw Error('Suite de garde Godot absente de tests/ : ' + f);
+    if (!sdk.has(f)) throw Error('Suite de garde Godot qui ne pilote pas le SDK (process.env.CD_GODOT_EXE) : ' + f);
+  }
+  return wanted.slice().sort(lexical);
 }
 function shardCount(value) {
   const text = String(value);
@@ -96,18 +131,24 @@ function rapideSuites(suites, weights = WEIGHTS_SECONDS, fallback = DEFAULT_WEIG
 }
 // Suites d'un shard pour une couverture donnée. « godot » : suites SDK, poids godot.
 function suitesForShard(shard, coverage = 'full', count, files = allTestFiles()) {
-  const godot = coverage === 'godot';
-  count = shardCount(count ?? (godot ? GODOT_SHARD_COUNT : SHARD_COUNT));
+  const garde = coverage === 'godot-garde';
+  const godot = coverage === 'godot' || garde;
+  count = shardCount(count ?? (garde ? GODOT_GARDE_COUNT : godot ? GODOT_SHARD_COUNT : SHARD_COUNT));
   shard = shardCount(shard);
   if (shard > count) throw Error('Shard ' + shard + ' hors de 1..' + count);
-  let suites = godot ? godotTestFiles(files) : require('./test-coverage.cjs').suitesForCoverage(coverage, files);
-  const rapide = rapideOptions();
-  if (rapide) suites = rapideSuites(suites, godot ? GODOT_WEIGHTS_SECONDS : WEIGHTS_SECONDS, godot ? GODOT_DEFAULT_WEIGHT : DEFAULT_WEIGHT, rapide.modifiees,
-    godot ? RAPIDE_GODOT_MAX_S : RAPIDE_MAX_S);
+  let suites = garde ? gardeSuites('elargie', files) : godot ? godotTestFiles(files) : require('./test-coverage.cjs').suitesForCoverage(coverage, files);
+  const rapide = garde ? null : rapideOptions();
+  if (rapide) {
+    // PR prête : la liste minimale de la garde s'ajoute aux suites courtes et modifiées (accord de Léo, 01/12/2026).
+    const modifiees = godot ? new Set([...rapide.modifiees, ...gardeSuites('minimale', files)]) : rapide.modifiees;
+    suites = rapideSuites(suites, godot ? GODOT_WEIGHTS_SECONDS : WEIGHTS_SECONDS, godot ? GODOT_DEFAULT_WEIGHT : DEFAULT_WEIGHT, modifiees,
+      godot ? RAPIDE_GODOT_MAX_S : RAPIDE_MAX_S);
+  }
   if (suites.length === 0) return [];
   const plan = godot ? planShards(suites, GODOT_WEIGHTS_SECONDS, count, GODOT_DEFAULT_WEIGHT) : planShards(suites, WEIGHTS_SECONDS, count);
   // Couverture complète : chaque shard doit recevoir au moins une suite (sauf en mode rapide, sous-ensemble).
-  if (coverage === 'full' && !rapide && plan.some(g => g.length === 0)) throw Error('Il faut au moins une suite par shard');
+  // Garde : aucun job vide (jamais un job vert sans suite).
+  if ((coverage === 'full' && !rapide || garde) && plan.some(g => g.length === 0)) throw Error('Il faut au moins une suite par shard');
   return plan[shard - 1];
 }
 
@@ -168,8 +209,8 @@ function simulateShard(files, duration, parallel, { memory = memoryOf, budget = 
   return { wall: now, peakMb: peak, slowestExclusive };
 }
 
-const USAGE = 'Usage : node ci/shard-tests.cjs <shard> [full|web|native-art|godot] [nombre-de-shards]\n' +
-  '  shard : 1..N ; N par défaut ' + SHARD_COUNT + ' (godot : ' + GODOT_SHARD_COUNT + '), au plus ' + MAX_SHARDS + '.';
+const USAGE = 'Usage : node ci/shard-tests.cjs <shard> [full|web|native-art|godot|godot-garde] [nombre-de-shards]\n' +
+  '  shard : 1..N ; N par défaut ' + SHARD_COUNT + ' (godot : ' + GODOT_SHARD_COUNT + ', godot-garde : ' + GODOT_GARDE_COUNT + '), au plus ' + MAX_SHARDS + '.';
 if (require.main === module) {
   const [, , shard, coverage = 'full', count] = process.argv;
   if (process.argv.length > 5 || !shard || !/^[1-9][0-9]*$/.test(shard) ||
@@ -180,8 +221,9 @@ if (require.main === module) {
     try {
       // Ordre d'exécution : poids décroissant (les plus longues démarrent en premier
       // quand ci/run-shard-suites.sh lance plusieurs suites en parallèle).
-      const weights = coverage === 'godot' ? GODOT_WEIGHTS_SECONDS : WEIGHTS_SECONDS;
-      const fallback = coverage === 'godot' ? GODOT_DEFAULT_WEIGHT : DEFAULT_WEIGHT;
+      const godotLike = coverage === 'godot' || coverage === 'godot-garde';
+      const weights = godotLike ? GODOT_WEIGHTS_SECONDS : WEIGHTS_SECONDS;
+      const fallback = godotLike ? GODOT_DEFAULT_WEIGHT : DEFAULT_WEIGHT;
       const weight = f => Object.prototype.hasOwnProperty.call(weights, f) ? weights[f] : fallback;
       for (const file of suitesForShard(shard, coverage, count).sort((a, b) => weight(b) - weight(a) || lexical(a, b)))
         console.log(file);
@@ -192,6 +234,6 @@ if (require.main === module) {
   }
 }
 module.exports = {
-  allTestFiles, testFilesOnDisk, legacyTestFiles, godotTestFiles, planShards, rapideSuites, rapideOptions, planLoads, suitesForShard, shardCount, simulateShard, memoryOf, MEMORY, isExclusive, canStart,
+  allTestFiles, testFilesOnDisk, legacyTestFiles, godotTestFiles, gardeSuites, parseGarde, planShards, rapideSuites, rapideOptions, planLoads, suitesForShard, shardCount, simulateShard, memoryOf, MEMORY, isExclusive, canStart,
   WEIGHTS_SECONDS, GODOT_WEIGHTS_SECONDS, DEFAULT_WEIGHT, GODOT_DEFAULT_WEIGHT, MAX_SHARDS
 };
