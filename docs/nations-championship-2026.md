@@ -4,7 +4,7 @@ Douze équipes jouent six rencontres interhémisphères chacune, trois en
 juillet et trois en novembre. Le moteur utilise les 36 appariements et dates
 publiés, avec les stades. Il conserve l'équipe nominalement recevante lorsque
 le match se joue hors de son pays. Les six rencontres de classement suivent
-le programme officiel du 27 au 29 novembre à Twickenham. Les heures
+le programme officiel du 27 au 29 novembre à Londres. Les heures
 des séries de juillet sont omises. [Calendrier officiel](https://nationschampionshiprugby.com/en)
 
 Chaque hémisphère a son classement, calculé à partir de toutes les rencontres

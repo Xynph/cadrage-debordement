@@ -21,7 +21,7 @@ function factory({epcr,domestic}){
   }
   if(f.phase!=='final'||f.neutral!==true)return null;
   const date={champions:'2027-05-22',challenge:'2027-05-21'}[f.competitionId];
-  return date&&f.date===date?'OL Stadium · Lyon':null;
+  return date&&f.date===date?'Stade des Deux Fleuves · Lyon':null;
  };
 }
 module.exports=factory(data);

@@ -14,9 +14,9 @@ const provenance = {
 // Official dates carry their confirmed venue. Unpublished slots use the
 // mini-tour structure of the most recently documented senior format.
 const schedule = [
-  ['07-10', [['AUS', 'ARG', 'Allianz Stadium'], ['NZL', 'RSA']]],
-  ['07-17', [['AUS', 'ARG', 'Queensland Country Bank Stadium'], ['NZL', 'RSA']]],
-  ['07-31', [['AUS', 'NZL', 'Melbourne Cricket Ground'], ['ARG', 'RSA']]],
+  ['07-10', [['AUS', 'ARG', 'Parc des Estuaires'], ['NZL', 'RSA']]],
+  ['07-17', [['AUS', 'ARG', 'Stade des Tropiques'], ['NZL', 'RSA']]],
+  ['07-31', [['AUS', 'NZL', 'Ovale de la Yarra'], ['ARG', 'RSA']]],
   ['08-07', [['NZL', 'AUS'], ['RSA', 'ARG']]],
   ['08-14', [['RSA', 'AUS'], ['ARG', 'NZL']]],
   ['08-21', [['RSA', 'AUS'], ['ARG', 'NZL']]],

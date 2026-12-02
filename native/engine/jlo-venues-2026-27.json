@@ -9,7 +9,7 @@
       "homeId": 69,
       "awayId": 76,
       "neutral": false,
-      "venue": "Honda HEAT Green Stadium · Utsunomiya"
+      "venue": "Parc des Ateliers"
     },
     "jlo:2026-27:d1:r01:m02": {
       "competitionId": "jlo-d1",
@@ -17,7 +17,7 @@
       "homeId": 73,
       "awayId": 78,
       "neutral": false,
-      "venue": "Kumagaya Rugby Stadium · Kumagaya"
+      "venue": "Parc des Veilleurs"
     },
     "jlo:2026-27:d1:r01:m03": {
       "competitionId": "jlo-d1",
@@ -25,7 +25,7 @@
       "homeId": 71,
       "awayId": 74,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r01:m04": {
       "competitionId": "jlo-d1",
@@ -33,7 +33,7 @@
       "homeId": 75,
       "awayId": 68,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r01:m05": {
       "competitionId": "jlo-d1",
@@ -41,7 +41,7 @@
       "homeId": 70,
       "awayId": 77,
       "neutral": false,
-      "venue": "NOEVIR STADIUM KOBE · Kobe"
+      "venue": "Stade des Grues du Port"
     },
     "jlo:2026-27:d1:r01:m06": {
       "competitionId": "jlo-d1",
@@ -49,7 +49,7 @@
       "homeId": 72,
       "awayId": 79,
       "neutral": false,
-      "venue": "Sagamihara Gion Stadium · Sagamihara"
+      "venue": "Stade des Collines Vertes"
     },
     "jlo:2026-27:d1:r02:m01": {
       "competitionId": "jlo-d1",
@@ -57,7 +57,7 @@
       "homeId": 76,
       "awayId": 73,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r02:m02": {
       "competitionId": "jlo-d1",
@@ -65,7 +65,7 @@
       "homeId": 77,
       "awayId": 71,
       "neutral": false,
-      "venue": "TOYOTA Stadium · Toyota"
+      "venue": "Stade des Pins Hauts"
     },
     "jlo:2026-27:d1:r02:m03": {
       "competitionId": "jlo-d1",
@@ -73,7 +73,7 @@
       "homeId": 78,
       "awayId": 69,
       "neutral": false,
-      "venue": "Yurtec Stadium Sendai · Sendai"
+      "venue": "Parc des Récifs"
     },
     "jlo:2026-27:d1:r02:m04": {
       "competitionId": "jlo-d1",
@@ -81,7 +81,7 @@
       "homeId": 79,
       "awayId": 75,
       "neutral": false,
-      "venue": "Nissan Stadium · Yokohama"
+      "venue": "Stade des Voiles Blanches · Yokohama"
     },
     "jlo:2026-27:d1:r02:m05": {
       "competitionId": "jlo-d1",
@@ -89,7 +89,7 @@
       "homeId": 74,
       "awayId": 72,
       "neutral": false,
-      "venue": "Yamaha Stadium · Iwata"
+      "venue": "Parc des Collines du Thé"
     },
     "jlo:2026-27:d1:r02:m06": {
       "competitionId": "jlo-d1",
@@ -97,7 +97,7 @@
       "homeId": 68,
       "awayId": 70,
       "neutral": false,
-      "venue": "NAGANO U STADIUM · Nagano"
+      "venue": "Parc des Quais Ouest"
     },
     "jlo:2026-27:d1:r03:m01": {
       "competitionId": "jlo-d1",
@@ -105,7 +105,7 @@
       "homeId": 73,
       "awayId": 77,
       "neutral": false,
-      "venue": "Kumagaya Rugby Stadium · Kumagaya"
+      "venue": "Parc des Veilleurs"
     },
     "jlo:2026-27:d1:r03:m02": {
       "competitionId": "jlo-d1",
@@ -113,7 +113,7 @@
       "homeId": 71,
       "awayId": 78,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r03:m03": {
       "competitionId": "jlo-d1",
@@ -121,7 +121,7 @@
       "homeId": 69,
       "awayId": 79,
       "neutral": false,
-      "venue": "Honda HEAT Green Stadium · Utsunomiya"
+      "venue": "Parc des Ateliers"
     },
     "jlo:2026-27:d1:r03:m04": {
       "competitionId": "jlo-d1",
@@ -129,7 +129,7 @@
       "homeId": 72,
       "awayId": 76,
       "neutral": false,
-      "venue": "Sagamihara Gion Stadium · Sagamihara"
+      "venue": "Stade des Collines Vertes"
     },
     "jlo:2026-27:d1:r03:m05": {
       "competitionId": "jlo-d1",
@@ -137,7 +137,7 @@
       "homeId": 75,
       "awayId": 70,
       "neutral": false,
-      "venue": "JIT Recycle Ink Stadium · Kōfu"
+      "venue": "Stade des Lanternes"
     },
     "jlo:2026-27:d1:r03:m06": {
       "competitionId": "jlo-d1",
@@ -145,7 +145,7 @@
       "homeId": 74,
       "awayId": 68,
       "neutral": false,
-      "venue": "Yamaha Stadium · Iwata"
+      "venue": "Parc des Collines du Thé"
     },
     "jlo:2026-27:d1:r04:m01": {
       "competitionId": "jlo-d1",
@@ -153,7 +153,7 @@
       "homeId": 76,
       "awayId": 75,
       "neutral": false,
-      "venue": "Uvance Todoroki Stadium by Fujitsu · Kawasaki"
+      "venue": "Parc du Vallon Rouge"
     },
     "jlo:2026-27:d1:r04:m02": {
       "competitionId": "jlo-d1",
@@ -161,7 +161,7 @@
       "homeId": 79,
       "awayId": 74,
       "neutral": false,
-      "venue": "Nippatsu Mitsuzawa Stadium · Yokohama"
+      "venue": "Stade des Trois Jetées"
     },
     "jlo:2026-27:d1:r04:m03": {
       "competitionId": "jlo-d1",
@@ -169,7 +169,7 @@
       "homeId": 73,
       "awayId": 72,
       "neutral": false,
-      "venue": "Kumagaya Rugby Stadium · Kumagaya"
+      "venue": "Parc des Veilleurs"
     },
     "jlo:2026-27:d1:r04:m04": {
       "competitionId": "jlo-d1",
@@ -177,7 +177,7 @@
       "homeId": 78,
       "awayId": 68,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r04:m05": {
       "competitionId": "jlo-d1",
@@ -185,7 +185,7 @@
       "homeId": 77,
       "awayId": 69,
       "neutral": false,
-      "venue": "MIKUNI WORLD STADIUM KITAKYUSHU · Kitakyushu"
+      "venue": "Stade des Pins Hauts"
     },
     "jlo:2026-27:d1:r04:m06": {
       "competitionId": "jlo-d1",
@@ -193,7 +193,7 @@
       "homeId": 70,
       "awayId": 71,
       "neutral": false,
-      "venue": "Kobe Universiade Memorial Stadium · Kobe"
+      "venue": "Stade des Grues du Port"
     },
     "jlo:2026-27:d1:r05:m01": {
       "competitionId": "jlo-d1",
@@ -201,7 +201,7 @@
       "homeId": 68,
       "awayId": 69,
       "neutral": false,
-      "venue": "EKIMAE REAL ESTATE STADIUM · Tosu"
+      "venue": "Parc des Quais Ouest"
     },
     "jlo:2026-27:d1:r05:m02": {
       "competitionId": "jlo-d1",
@@ -209,7 +209,7 @@
       "homeId": 74,
       "awayId": 78,
       "neutral": false,
-      "venue": "Yamaha Stadium · Iwata"
+      "venue": "Parc des Collines du Thé"
     },
     "jlo:2026-27:d1:r05:m03": {
       "competitionId": "jlo-d1",
@@ -217,7 +217,7 @@
       "homeId": 77,
       "awayId": 76,
       "neutral": false,
-      "venue": "Paloma Mizuho Rugby Stadium · Nagoya"
+      "venue": "Stade des Pins Hauts"
     },
     "jlo:2026-27:d1:r05:m04": {
       "competitionId": "jlo-d1",
@@ -225,7 +225,7 @@
       "homeId": 70,
       "awayId": 79,
       "neutral": false,
-      "venue": "NOEVIR STADIUM KOBE · Kobe"
+      "venue": "Stade des Grues du Port"
     },
     "jlo:2026-27:d1:r05:m05": {
       "competitionId": "jlo-d1",
@@ -233,7 +233,7 @@
       "homeId": 75,
       "awayId": 73,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r05:m06": {
       "competitionId": "jlo-d1",
@@ -241,7 +241,7 @@
       "homeId": 71,
       "awayId": 72,
       "neutral": false,
-      "venue": "SPEARS EDORIKU FIELD（Edogawa Athletic Stadium） · Edogawa, Tokyo"
+      "venue": "Parc des Digues"
     },
     "jlo:2026-27:d1:r06:m01": {
       "competitionId": "jlo-d1",
@@ -249,7 +249,7 @@
       "homeId": 78,
       "awayId": 70,
       "neutral": false,
-      "venue": "MUFG STADIUM（Japan National Stadium） · Shinjuku, Tokyo"
+      "venue": "Stade des Cerisiers · Shinjuku, Tokyo"
     },
     "jlo:2026-27:d1:r06:m02": {
       "competitionId": "jlo-d1",
@@ -257,7 +257,7 @@
       "homeId": 73,
       "awayId": 71,
       "neutral": false,
-      "venue": "Kumagaya Rugby Stadium · Kumagaya"
+      "venue": "Parc des Veilleurs"
     },
     "jlo:2026-27:d1:r06:m03": {
       "competitionId": "jlo-d1",
@@ -265,7 +265,7 @@
       "homeId": 79,
       "awayId": 77,
       "neutral": false,
-      "venue": "Nippatsu Mitsuzawa Stadium · Yokohama"
+      "venue": "Stade des Trois Jetées"
     },
     "jlo:2026-27:d1:r06:m04": {
       "competitionId": "jlo-d1",
@@ -273,7 +273,7 @@
       "homeId": 69,
       "awayId": 75,
       "neutral": false,
-      "venue": "Honda HEAT Green Stadium · Utsunomiya"
+      "venue": "Parc des Ateliers"
     },
     "jlo:2026-27:d1:r06:m05": {
       "competitionId": "jlo-d1",
@@ -281,7 +281,7 @@
       "homeId": 76,
       "awayId": 74,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r06:m06": {
       "competitionId": "jlo-d1",
@@ -289,7 +289,7 @@
       "homeId": 72,
       "awayId": 68,
       "neutral": false,
-      "venue": "BENEX Municipal General Recreation Park · Nagasaki"
+      "venue": "Stade des Collines Vertes"
     },
     "jlo:2026-27:d1:r07:m01": {
       "competitionId": "jlo-d1",
@@ -297,7 +297,7 @@
       "homeId": 78,
       "awayId": 75,
       "neutral": false,
-      "venue": "MUFG STADIUM（Japan National Stadium） · Shinjuku, Tokyo"
+      "venue": "Stade des Cerisiers · Shinjuku, Tokyo"
     },
     "jlo:2026-27:d1:r07:m02": {
       "competitionId": "jlo-d1",
@@ -305,7 +305,7 @@
       "homeId": 71,
       "awayId": 79,
       "neutral": false,
-      "venue": "SPEARS EDORIKU FIELD（Edogawa Athletic Stadium） · Edogawa, Tokyo"
+      "venue": "Parc des Digues"
     },
     "jlo:2026-27:d1:r07:m03": {
       "competitionId": "jlo-d1",
@@ -313,7 +313,7 @@
       "homeId": 68,
       "awayId": 76,
       "neutral": false,
-      "venue": "Komazawa Olympic Park General Sports Ground · Setagaya, Tokyo"
+      "venue": "Parc des Quais Ouest"
     },
     "jlo:2026-27:d1:r07:m04": {
       "competitionId": "jlo-d1",
@@ -321,7 +321,7 @@
       "homeId": 74,
       "awayId": 73,
       "neutral": false,
-      "venue": "IAI Stadium Nihondaira · Shizuoka"
+      "venue": "Parc des Collines du Thé"
     },
     "jlo:2026-27:d1:r07:m05": {
       "competitionId": "jlo-d1",
@@ -329,7 +329,7 @@
       "homeId": 70,
       "awayId": 69,
       "neutral": false,
-      "venue": "Kobe Universiade Memorial Stadium · Kobe"
+      "venue": "Stade des Grues du Port"
     },
     "jlo:2026-27:d1:r07:m06": {
       "competitionId": "jlo-d1",
@@ -337,7 +337,7 @@
       "homeId": 77,
       "awayId": 72,
       "neutral": false,
-      "venue": "Paloma Mizuho Rugby Stadium · Nagoya"
+      "venue": "Stade des Pins Hauts"
     },
     "jlo:2026-27:d1:r08:m01": {
       "competitionId": "jlo-d1",
@@ -345,7 +345,7 @@
       "homeId": 75,
       "awayId": 77,
       "neutral": false,
-      "venue": "Komazawa Olympic Park General Sports Ground · Setagaya, Tokyo"
+      "venue": "Stade des Lanternes"
     },
     "jlo:2026-27:d1:r08:m02": {
       "competitionId": "jlo-d1",
@@ -353,7 +353,7 @@
       "homeId": 79,
       "awayId": 68,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r08:m03": {
       "competitionId": "jlo-d1",
@@ -361,7 +361,7 @@
       "homeId": 70,
       "awayId": 73,
       "neutral": false,
-      "venue": "Kobe Universiade Memorial Stadium · Kobe"
+      "venue": "Stade des Grues du Port"
     },
     "jlo:2026-27:d1:r08:m04": {
       "competitionId": "jlo-d1",
@@ -369,7 +369,7 @@
       "homeId": 76,
       "awayId": 71,
       "neutral": false,
-      "venue": "Shiranami Stadium · Kagoshima"
+      "venue": "Parc du Vallon Rouge"
     },
     "jlo:2026-27:d1:r08:m05": {
       "competitionId": "jlo-d1",
@@ -377,7 +377,7 @@
       "homeId": 69,
       "awayId": 74,
       "neutral": false,
-      "venue": "Honda HEAT Green Stadium · Utsunomiya"
+      "venue": "Parc des Ateliers"
     },
     "jlo:2026-27:d1:r08:m06": {
       "competitionId": "jlo-d1",
@@ -385,7 +385,7 @@
       "homeId": 72,
       "awayId": 78,
       "neutral": false,
-      "venue": "Sagamihara Gion Stadium · Sagamihara"
+      "venue": "Stade des Collines Vertes"
     },
     "jlo:2026-27:d1:r09:m01": {
       "competitionId": "jlo-d1",
@@ -393,7 +393,7 @@
       "homeId": 78,
       "awayId": 76,
       "neutral": false,
-      "venue": "KUROKIRI STADIUM · Miyakonojō"
+      "venue": "Parc des Récifs"
     },
     "jlo:2026-27:d1:r09:m02": {
       "competitionId": "jlo-d1",
@@ -401,7 +401,7 @@
       "homeId": 73,
       "awayId": 79,
       "neutral": false,
-      "venue": "Kumagaya Rugby Stadium · Kumagaya"
+      "venue": "Parc des Veilleurs"
     },
     "jlo:2026-27:d1:r09:m03": {
       "competitionId": "jlo-d1",
@@ -409,7 +409,7 @@
       "homeId": 71,
       "awayId": 69,
       "neutral": false,
-      "venue": "SPEARS EDORIKU FIELD（Edogawa Athletic Stadium） · Edogawa, Tokyo"
+      "venue": "Parc des Digues"
     },
     "jlo:2026-27:d1:r09:m04": {
       "competitionId": "jlo-d1",
@@ -417,7 +417,7 @@
       "homeId": 68,
       "awayId": 77,
       "neutral": false,
-      "venue": "Komazawa Olympic Park General Sports Ground · Setagaya, Tokyo"
+      "venue": "Parc des Quais Ouest"
     },
     "jlo:2026-27:d1:r09:m05": {
       "competitionId": "jlo-d1",
@@ -425,7 +425,7 @@
       "homeId": 72,
       "awayId": 70,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r09:m06": {
       "competitionId": "jlo-d1",
@@ -433,7 +433,7 @@
       "homeId": 75,
       "awayId": 74,
       "neutral": false,
-      "venue": "JIT Recycle Ink Stadium · Kōfu"
+      "venue": "Stade des Lanternes"
     },
     "jlo:2026-27:d1:r10:m01": {
       "competitionId": "jlo-d1",
@@ -441,7 +441,7 @@
       "homeId": 68,
       "awayId": 73,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r10:m02": {
       "competitionId": "jlo-d1",
@@ -449,7 +449,7 @@
       "homeId": 77,
       "awayId": 78,
       "neutral": false,
-      "venue": "Paloma Mizuho Rugby Stadium · Nagoya"
+      "venue": "Stade des Pins Hauts"
     },
     "jlo:2026-27:d1:r10:m03": {
       "competitionId": "jlo-d1",
@@ -457,7 +457,7 @@
       "homeId": 69,
       "awayId": 72,
       "neutral": false,
-      "venue": "Honda HEAT Green Stadium · Utsunomiya"
+      "venue": "Parc des Ateliers"
     },
     "jlo:2026-27:d1:r10:m04": {
       "competitionId": "jlo-d1",
@@ -465,7 +465,7 @@
       "homeId": 70,
       "awayId": 74,
       "neutral": false,
-      "venue": "Kobe Universiade Memorial Stadium · Kobe"
+      "venue": "Stade des Grues du Port"
     },
     "jlo:2026-27:d1:r10:m05": {
       "competitionId": "jlo-d1",
@@ -473,7 +473,7 @@
       "homeId": 79,
       "awayId": 76,
       "neutral": false,
-      "venue": "CRASUS DOME OITA · Ōita"
+      "venue": "Stade des Trois Jetées"
     },
     "jlo:2026-27:d1:r10:m06": {
       "competitionId": "jlo-d1",
@@ -489,7 +489,7 @@
       "homeId": 78,
       "awayId": 79,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r11:m02": {
       "competitionId": "jlo-d1",
@@ -497,7 +497,7 @@
       "homeId": 73,
       "awayId": 69,
       "neutral": false,
-      "venue": "Kumagaya Rugby Stadium · Kumagaya"
+      "venue": "Parc des Veilleurs"
     },
     "jlo:2026-27:d1:r11:m03": {
       "competitionId": "jlo-d1",
@@ -505,7 +505,7 @@
       "homeId": 71,
       "awayId": 68,
       "neutral": false,
-      "venue": "SPEARS EDORIKU FIELD（Edogawa Athletic Stadium） · Edogawa, Tokyo"
+      "venue": "Parc des Digues"
     },
     "jlo:2026-27:d1:r11:m04": {
       "competitionId": "jlo-d1",
@@ -513,7 +513,7 @@
       "homeId": 76,
       "awayId": 70,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r11:m05": {
       "competitionId": "jlo-d1",
@@ -521,7 +521,7 @@
       "homeId": 74,
       "awayId": 77,
       "neutral": false,
-      "venue": "Yamaha Stadium · Iwata"
+      "venue": "Parc des Collines du Thé"
     },
     "jlo:2026-27:d1:r11:m06": {
       "competitionId": "jlo-d1",
@@ -529,7 +529,7 @@
       "homeId": 72,
       "awayId": 75,
       "neutral": false,
-      "venue": "Sagamihara Gion Stadium · Sagamihara"
+      "venue": "Stade des Collines Vertes"
     },
     "jlo:2026-27:d1:r12:m01": {
       "competitionId": "jlo-d1",
@@ -537,7 +537,7 @@
       "homeId": 69,
       "awayId": 70,
       "neutral": false,
-      "venue": "Honda HEAT Green Stadium · Utsunomiya"
+      "venue": "Parc des Ateliers"
     },
     "jlo:2026-27:d1:r12:m02": {
       "competitionId": "jlo-d1",
@@ -545,7 +545,7 @@
       "homeId": 79,
       "awayId": 71,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r12:m03": {
       "competitionId": "jlo-d1",
@@ -553,7 +553,7 @@
       "homeId": 75,
       "awayId": 78,
       "neutral": false,
-      "venue": "Ajinomoto Stadium · Chōfu"
+      "venue": "Stade des Lanternes"
     },
     "jlo:2026-27:d1:r12:m04": {
       "competitionId": "jlo-d1",
@@ -561,7 +561,7 @@
       "homeId": 77,
       "awayId": 73,
       "neutral": false,
-      "venue": "TOYOTA Stadium · Toyota"
+      "venue": "Stade des Pins Hauts"
     },
     "jlo:2026-27:d1:r12:m05": {
       "competitionId": "jlo-d1",
@@ -569,7 +569,7 @@
       "homeId": 76,
       "awayId": 72,
       "neutral": false,
-      "venue": "Ajinomoto Stadium · Chōfu"
+      "venue": "Parc du Vallon Rouge"
     },
     "jlo:2026-27:d1:r12:m06": {
       "competitionId": "jlo-d1",
@@ -577,7 +577,7 @@
       "homeId": 68,
       "awayId": 74,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r13:m01": {
       "competitionId": "jlo-d1",
@@ -585,7 +585,7 @@
       "homeId": 71,
       "awayId": 76,
       "neutral": false,
-      "venue": "SPEARS EDORIKU FIELD（Edogawa Athletic Stadium） · Edogawa, Tokyo"
+      "venue": "Parc des Digues"
     },
     "jlo:2026-27:d1:r13:m02": {
       "competitionId": "jlo-d1",
@@ -593,7 +593,7 @@
       "homeId": 78,
       "awayId": 73,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r13:m03": {
       "competitionId": "jlo-d1",
@@ -601,7 +601,7 @@
       "homeId": 74,
       "awayId": 69,
       "neutral": false,
-      "venue": "Shizuoka Stadium ECOPA · Fukuroi"
+      "venue": "Parc des Collines du Thé"
     },
     "jlo:2026-27:d1:r13:m04": {
       "competitionId": "jlo-d1",
@@ -609,7 +609,7 @@
       "homeId": 72,
       "awayId": 77,
       "neutral": false,
-      "venue": "Takebishi Stadium Kyoto · Kyoto"
+      "venue": "Stade des Collines Vertes"
     },
     "jlo:2026-27:d1:r13:m05": {
       "competitionId": "jlo-d1",
@@ -617,7 +617,7 @@
       "homeId": 70,
       "awayId": 75,
       "neutral": false,
-      "venue": "Kobe Universiade Memorial Stadium · Kobe"
+      "venue": "Stade des Grues du Port"
     },
     "jlo:2026-27:d1:r13:m06": {
       "competitionId": "jlo-d1",
@@ -625,7 +625,7 @@
       "homeId": 68,
       "awayId": 79,
       "neutral": false,
-      "venue": "Prince Chichibu Memorial Rugby Ground · Tokyo"
+      "venue": "Parc des Ginkgos · Tokyo"
     },
     "jlo:2026-27:d1:r14:m01": {
       "competitionId": "jlo-d1",
@@ -657,7 +657,7 @@
       "homeId": 79,
       "awayId": 72,
       "neutral": false,
-      "venue": "Nissan Stadium · Yokohama"
+      "venue": "Stade des Voiles Blanches · Yokohama"
     },
     "jlo:2026-27:d1:r14:m05": {
       "competitionId": "jlo-d1",
@@ -665,7 +665,7 @@
       "homeId": 74,
       "awayId": 75,
       "neutral": false,
-      "venue": "Yamaha Stadium · Iwata"
+      "venue": "Parc des Collines du Thé"
     },
     "jlo:2026-27:d1:r14:m06": {
       "competitionId": "jlo-d1",
@@ -681,7 +681,7 @@
       "homeId": 69,
       "awayId": 77,
       "neutral": false,
-      "venue": "Honda HEAT Green Stadium · Utsunomiya"
+      "venue": "Parc des Ateliers"
     },
     "jlo:2026-27:d1:r15:m02": {
       "competitionId": "jlo-d1",
@@ -697,7 +697,7 @@
       "homeId": 72,
       "awayId": 73,
       "neutral": false,
-      "venue": "Sagamihara Gion Stadium · Sagamihara"
+      "venue": "Stade des Collines Vertes"
     },
     "jlo:2026-27:d1:r15:m04": {
       "competitionId": "jlo-d1",
@@ -705,7 +705,7 @@
       "homeId": 74,
       "awayId": 79,
       "neutral": false,
-      "venue": "Yamaha Stadium · Iwata"
+      "venue": "Parc des Collines du Thé"
     },
     "jlo:2026-27:d1:r15:m05": {
       "competitionId": "jlo-d1",
@@ -777,7 +777,7 @@
       "homeId": 69,
       "awayId": 78,
       "neutral": false,
-      "venue": "Honda HEAT Green Stadium · Utsunomiya"
+      "venue": "Parc des Ateliers"
     },
     "jlo:2026-27:d1:r17:m02": {
       "competitionId": "jlo-d1",
@@ -801,7 +801,7 @@
       "homeId": 72,
       "awayId": 74,
       "neutral": false,
-      "venue": "Sagamihara Gion Stadium · Sagamihara"
+      "venue": "Stade des Collines Vertes"
     },
     "jlo:2026-27:d1:r17:m05": {
       "competitionId": "jlo-d1",
@@ -841,7 +841,7 @@
       "homeId": 74,
       "awayId": 71,
       "neutral": false,
-      "venue": "Yamaha Stadium · Iwata"
+      "venue": "Parc des Collines du Thé"
     },
     "jlo:2026-27:d1:r18:m04": {
       "competitionId": "jlo-d1",
@@ -865,7 +865,7 @@
       "homeId": 76,
       "awayId": 69,
       "neutral": false,
-      "venue": "Uvance Todoroki Stadium by Fujitsu · Kawasaki"
+      "venue": "Parc du Vallon Rouge"
     },
     "jlo:2026-27:d2:r01:m01": {
       "competitionId": "jlo-d2",
@@ -873,7 +873,7 @@
       "homeId": 87,
       "awayId": 85,
       "neutral": false,
-      "venue": "Balcom BMW Stadium · Hiroshima"
+      "venue": "Stade du Delta d’Ouest"
     },
     "jlo:2026-27:d2:r01:m02": {
       "competitionId": "jlo-d2",
@@ -881,7 +881,7 @@
       "homeId": 82,
       "awayId": 86,
       "neutral": false,
-      "venue": "YUMENOSHIMA · Kōtō, Tokyo"
+      "venue": "Parc des Canaux"
     },
     "jlo:2026-27:d2:r01:m03": {
       "competitionId": "jlo-d2",
@@ -889,7 +889,7 @@
       "homeId": 81,
       "awayId": 84,
       "neutral": false,
-      "venue": "Hanazono Rugby Stadium · Higashiōsaka"
+      "venue": "Stade du Parc Fleuri"
     },
     "jlo:2026-27:d2:r01:m04": {
       "competitionId": "jlo-d2",
@@ -897,7 +897,7 @@
       "homeId": 80,
       "awayId": 83,
       "neutral": false,
-      "venue": "Kashiwanoha Park Stadium · Kashiwa"
+      "venue": "Parc des Bambous"
     },
     "jlo:2026-27:d2:r02:m01": {
       "competitionId": "jlo-d2",
@@ -905,7 +905,7 @@
       "homeId": 86,
       "awayId": 87,
       "neutral": false,
-      "venue": "Paloma Mizuho Rugby Stadium · Nagoya"
+      "venue": "Parc des Tisserands"
     },
     "jlo:2026-27:d2:r02:m02": {
       "competitionId": "jlo-d2",
@@ -913,7 +913,7 @@
       "homeId": 84,
       "awayId": 82,
       "neutral": false,
-      "venue": "YANMAR STADIUM NAGAI · Osaka"
+      "venue": "Parc des Sept Ponts"
     },
     "jlo:2026-27:d2:r02:m03": {
       "competitionId": "jlo-d2",
@@ -921,7 +921,7 @@
       "homeId": 83,
       "awayId": 81,
       "neutral": false,
-      "venue": "MIKUNI WORLD STADIUM KITAKYUSHU · Kitakyushu"
+      "venue": "Stade des Dunes du Sud"
     },
     "jlo:2026-27:d2:r02:m04": {
       "competitionId": "jlo-d2",
@@ -929,7 +929,7 @@
       "homeId": 85,
       "awayId": 80,
       "neutral": false,
-      "venue": "SECOM RUGBY STADIUM · Sayama"
+      "venue": "Stade de la Plaine"
     },
     "jlo:2026-27:d2:r03:m01": {
       "competitionId": "jlo-d2",
@@ -937,7 +937,7 @@
       "homeId": 87,
       "awayId": 84,
       "neutral": false,
-      "venue": "Balcom BMW Stadium · Hiroshima"
+      "venue": "Stade du Delta d’Ouest"
     },
     "jlo:2026-27:d2:r03:m02": {
       "competitionId": "jlo-d2",
@@ -945,7 +945,7 @@
       "homeId": 81,
       "awayId": 85,
       "neutral": false,
-      "venue": "Hanazono Rugby Stadium · Higashiōsaka"
+      "venue": "Stade du Parc Fleuri"
     },
     "jlo:2026-27:d2:r03:m03": {
       "competitionId": "jlo-d2",
@@ -953,7 +953,7 @@
       "homeId": 82,
       "awayId": 83,
       "neutral": false,
-      "venue": "YUMENOSHIMA · Kōtō, Tokyo"
+      "venue": "Parc des Canaux"
     },
     "jlo:2026-27:d2:r03:m04": {
       "competitionId": "jlo-d2",
@@ -961,7 +961,7 @@
       "homeId": 80,
       "awayId": 86,
       "neutral": false,
-      "venue": "Kashiwanoha Park Stadium · Kashiwa"
+      "venue": "Parc des Bambous"
     },
     "jlo:2026-27:d2:r04:m01": {
       "competitionId": "jlo-d2",
@@ -969,7 +969,7 @@
       "homeId": 85,
       "awayId": 82,
       "neutral": false,
-      "venue": "SECOM RUGBY STADIUM · Sayama"
+      "venue": "Stade de la Plaine"
     },
     "jlo:2026-27:d2:r04:m02": {
       "competitionId": "jlo-d2",
@@ -977,7 +977,7 @@
       "homeId": 87,
       "awayId": 80,
       "neutral": false,
-      "venue": "Balcom BMW Stadium · Hiroshima"
+      "venue": "Stade du Delta d’Ouest"
     },
     "jlo:2026-27:d2:r04:m03": {
       "competitionId": "jlo-d2",
@@ -985,7 +985,7 @@
       "homeId": 86,
       "awayId": 81,
       "neutral": false,
-      "venue": "Wave Stadium Kariya · Kariya"
+      "venue": "Parc des Tisserands"
     },
     "jlo:2026-27:d2:r04:m04": {
       "competitionId": "jlo-d2",
@@ -993,7 +993,7 @@
       "homeId": 83,
       "awayId": 84,
       "neutral": false,
-      "venue": "MIKUNI WORLD STADIUM KITAKYUSHU · Kitakyushu"
+      "venue": "Stade des Dunes du Sud"
     },
     "jlo:2026-27:d2:r05:m01": {
       "competitionId": "jlo-d2",
@@ -1001,7 +1001,7 @@
       "homeId": 84,
       "awayId": 85,
       "neutral": false,
-      "venue": "YANMAR HANASAKA STADIUM · Osaka"
+      "venue": "Parc des Sept Ponts"
     },
     "jlo:2026-27:d2:r05:m02": {
       "competitionId": "jlo-d2",
@@ -1009,7 +1009,7 @@
       "homeId": 83,
       "awayId": 86,
       "neutral": false,
-      "venue": "Hakatanomori Athletic Stadium · Fukuoka"
+      "venue": "Stade des Dunes du Sud"
     },
     "jlo:2026-27:d2:r05:m03": {
       "competitionId": "jlo-d2",
@@ -1017,7 +1017,7 @@
       "homeId": 81,
       "awayId": 87,
       "neutral": false,
-      "venue": "Hanazono Rugby Stadium · Higashiōsaka"
+      "venue": "Stade du Parc Fleuri"
     },
     "jlo:2026-27:d2:r05:m04": {
       "competitionId": "jlo-d2",
@@ -1025,7 +1025,7 @@
       "homeId": 82,
       "awayId": 80,
       "neutral": false,
-      "venue": "YUMENOSHIMA · Kōtō, Tokyo"
+      "venue": "Parc des Canaux"
     },
     "jlo:2026-27:d2:r06:m01": {
       "competitionId": "jlo-d2",
@@ -1033,7 +1033,7 @@
       "homeId": 87,
       "awayId": 82,
       "neutral": false,
-      "venue": "Balcom BMW Stadium · Hiroshima"
+      "venue": "Stade du Delta d’Ouest"
     },
     "jlo:2026-27:d2:r06:m02": {
       "competitionId": "jlo-d2",
@@ -1041,7 +1041,7 @@
       "homeId": 80,
       "awayId": 81,
       "neutral": false,
-      "venue": "J VILLAGE STADIUM · Hirono"
+      "venue": "Parc des Bambous"
     },
     "jlo:2026-27:d2:r06:m03": {
       "competitionId": "jlo-d2",
@@ -1049,7 +1049,7 @@
       "homeId": 86,
       "awayId": 84,
       "neutral": false,
-      "venue": "Paloma Mizuho Rugby Stadium · Nagoya"
+      "venue": "Parc des Tisserands"
     },
     "jlo:2026-27:d2:r06:m04": {
       "competitionId": "jlo-d2",
@@ -1057,7 +1057,7 @@
       "homeId": 85,
       "awayId": 83,
       "neutral": false,
-      "venue": "SECOM RUGBY STADIUM · Sayama"
+      "venue": "Stade de la Plaine"
     },
     "jlo:2026-27:d2:r07:m01": {
       "competitionId": "jlo-d2",
@@ -1065,7 +1065,7 @@
       "homeId": 81,
       "awayId": 82,
       "neutral": false,
-      "venue": "Hanazono Rugby Stadium · Higashiōsaka"
+      "venue": "Stade du Parc Fleuri"
     },
     "jlo:2026-27:d2:r07:m02": {
       "competitionId": "jlo-d2",
@@ -1073,7 +1073,7 @@
       "homeId": 84,
       "awayId": 80,
       "neutral": false,
-      "venue": "YANMAR HANASAKA STADIUM · Osaka"
+      "venue": "Parc des Sept Ponts"
     },
     "jlo:2026-27:d2:r07:m03": {
       "competitionId": "jlo-d2",
@@ -1081,7 +1081,7 @@
       "homeId": 83,
       "awayId": 87,
       "neutral": false,
-      "venue": "Shiranami Stadium · Kagoshima"
+      "venue": "Stade des Dunes du Sud"
     },
     "jlo:2026-27:d2:r07:m04": {
       "competitionId": "jlo-d2",
@@ -1089,7 +1089,7 @@
       "homeId": 85,
       "awayId": 86,
       "neutral": false,
-      "venue": "SECOM RUGBY STADIUM · Sayama"
+      "venue": "Stade de la Plaine"
     },
     "jlo:2026-27:d2:r08:m01": {
       "competitionId": "jlo-d2",
@@ -1097,7 +1097,7 @@
       "homeId": 87,
       "awayId": 81,
       "neutral": false,
-      "venue": "Fukuyama Transporting Rose Stadium · Fukuyama"
+      "venue": "Stade du Delta d’Ouest"
     },
     "jlo:2026-27:d2:r08:m02": {
       "competitionId": "jlo-d2",
@@ -1105,7 +1105,7 @@
       "homeId": 80,
       "awayId": 85,
       "neutral": false,
-      "venue": "Kashiwanoha Park Stadium · Kashiwa"
+      "venue": "Parc des Bambous"
     },
     "jlo:2026-27:d2:r08:m03": {
       "competitionId": "jlo-d2",
@@ -1113,7 +1113,7 @@
       "homeId": 86,
       "awayId": 83,
       "neutral": false,
-      "venue": "Wave Stadium Kariya · Kariya"
+      "venue": "Parc des Tisserands"
     },
     "jlo:2026-27:d2:r08:m04": {
       "competitionId": "jlo-d2",
@@ -1121,7 +1121,7 @@
       "homeId": 82,
       "awayId": 84,
       "neutral": false,
-      "venue": "YUMENOSHIMA · Kōtō, Tokyo"
+      "venue": "Parc des Canaux"
     },
     "jlo:2026-27:d2:r09:m01": {
       "competitionId": "jlo-d2",
@@ -1129,7 +1129,7 @@
       "homeId": 85,
       "awayId": 87,
       "neutral": false,
-      "venue": "Kawagoe Sports Park Athletics Stadium · Kawagoe"
+      "venue": "Stade de la Plaine"
     },
     "jlo:2026-27:d2:r09:m02": {
       "competitionId": "jlo-d2",
@@ -1137,7 +1137,7 @@
       "homeId": 84,
       "awayId": 86,
       "neutral": false,
-      "venue": "YANMAR STADIUM NAGAI · Osaka"
+      "venue": "Parc des Sept Ponts"
     },
     "jlo:2026-27:d2:r09:m03": {
       "competitionId": "jlo-d2",
@@ -1145,7 +1145,7 @@
       "homeId": 83,
       "awayId": 82,
       "neutral": false,
-      "venue": "Best Denki Stadium · Fukuoka"
+      "venue": "Stade des Dunes du Sud"
     },
     "jlo:2026-27:d2:r09:m04": {
       "competitionId": "jlo-d2",
@@ -1153,7 +1153,7 @@
       "homeId": 81,
       "awayId": 80,
       "neutral": false,
-      "venue": "Hanazono Rugby Stadium · Higashiōsaka"
+      "venue": "Stade du Parc Fleuri"
     },
     "jlo:2026-27:d2:r10:m01": {
       "competitionId": "jlo-d2",
@@ -1161,7 +1161,7 @@
       "homeId": 84,
       "awayId": 83,
       "neutral": false,
-      "venue": "YANMAR STADIUM NAGAI · Osaka"
+      "venue": "Parc des Sept Ponts"
     },
     "jlo:2026-27:d2:r10:m02": {
       "competitionId": "jlo-d2",
@@ -1169,7 +1169,7 @@
       "homeId": 82,
       "awayId": 81,
       "neutral": false,
-      "venue": "YUMENOSHIMA · Kōtō, Tokyo"
+      "venue": "Parc des Canaux"
     },
     "jlo:2026-27:d2:r10:m03": {
       "competitionId": "jlo-d2",
@@ -1177,7 +1177,7 @@
       "homeId": 80,
       "awayId": 87,
       "neutral": false,
-      "venue": "Kashiwanoha Park Stadium · Kashiwa"
+      "venue": "Parc des Bambous"
     },
     "jlo:2026-27:d2:r10:m04": {
       "competitionId": "jlo-d2",
@@ -1185,7 +1185,7 @@
       "homeId": 86,
       "awayId": 85,
       "neutral": false,
-      "venue": "Paloma Mizuho Rugby Stadium · Nagoya"
+      "venue": "Parc des Tisserands"
     },
     "jlo:2026-27:d2:r11:m01": {
       "competitionId": "jlo-d2",
@@ -1201,7 +1201,7 @@
       "homeId": 85,
       "awayId": 84,
       "neutral": false,
-      "venue": "SECOM RUGBY STADIUM · Sayama"
+      "venue": "Stade de la Plaine"
     },
     "jlo:2026-27:d2:r11:m03": {
       "competitionId": "jlo-d2",
@@ -1313,7 +1313,7 @@
       "homeId": 85,
       "awayId": 81,
       "neutral": false,
-      "venue": "SECOM RUGBY STADIUM · Sayama"
+      "venue": "Stade de la Plaine"
     }
   }
 }

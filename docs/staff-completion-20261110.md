@@ -81,7 +81,7 @@ Cibles de jeu :15 pour base<72,20 de72 à81,26 à partir de82. Les grands staffs
 | 31 | Bristol Estuaire XV | 10 | 20 | Préparateur physique ×1 ; Préparateur en réathlétisation ×1 ; Médecin du club ×1 ; Kinésithérapeute ×2 ; Responsable de la formation ×2 ; Intendant ×1 ; Analyste vidéo ×1 ; Recruteur ×1 |
 | 32 | Exeter Devon XV | 29 | 30 | Recruteur ×1 |
 | 33 | Gloucester Severn XV | 2 | 20 | Entraîneur adjoint ×1 ; Entraîneur des arrières, attaque et jeu au pied ×2 ; Responsable de la préparation physique ×1 ; Préparateur physique ×2 ; Préparateur en réathlétisation ×1 ; Médecin du club ×1 ; Kinésithérapeute ×2 ; Analyste vidéo ×2 ; Recruteur ×2 ; Responsable de la formation ×2 ; Team manager ×1 ; Intendant ×1 |
-| 34 | Twickenham Quarters XV | 11 | 20 | Préparateur physique ×1 ; Préparateur en réathlétisation ×1 ; Médecin du club ×1 ; Kinésithérapeute ×2 ; Analyste vidéo ×2 ; Team manager ×1 ; Intendant ×1 |
+| 34 | Londres Tamise XV | 11 | 20 | Préparateur physique ×1 ; Préparateur en réathlétisation ×1 ; Médecin du club ×1 ; Kinésithérapeute ×2 ; Analyste vidéo ×2 ; Team manager ×1 ; Intendant ×1 |
 | 35 | Leicester Soar Rugby | 7 | 20 | Responsable de la préparation physique ×1 ; Préparateur physique ×1 ; Préparateur en réathlétisation ×1 ; Médecin du club ×1 ; Kinésithérapeute ×2 ; Analyste vidéo ×2 ; Recruteur ×2 ; Responsable de la formation ×1 ; Team manager ×1 ; Intendant ×1 |
 | 36 | Newcastle Tyne XV | 6 | 20 | Responsable de la préparation physique ×1 ; Préparateur physique ×1 ; Préparateur en réathlétisation ×1 ; Médecin du club ×1 ; Kinésithérapeute ×2 ; Analyste vidéo ×2 ; Recruteur ×2 ; Responsable de la formation ×2 ; Team manager ×1 ; Intendant ×1 |
 | 37 | Northampton Nene XV | 5 | 20 | Responsable de la préparation physique ×1 ; Préparateur physique ×2 ; Préparateur en réathlétisation ×1 ; Médecin du club ×1 ; Kinésithérapeute ×2 ; Analyste vidéo ×2 ; Recruteur ×2 ; Responsable de la formation ×2 ; Team manager ×1 ; Intendant ×1 |
@@ -128,7 +128,7 @@ Cibles de jeu :15 pour base<72,20 de72 à81,26 à partir de82. Les grands staffs
 | 78 | Récifs d’Urayasu | 27 | 33 | Préparateur en réathlétisation ×1 ; Médecin du club ×1 ; Kinésithérapeute ×2 ; Recruteur ×1 ; Responsable de la formation ×1 |
 | 79 | Rapaces de Yokohama | 51 | 55 | Kinésithérapeute ×2 ; Recruteur ×1 ; Responsable de la formation ×1 |
 | 80 | Gardes du Tokatsu | 45 | 49 | Préparateur en réathlétisation ×1 ; Kinésithérapeute ×2 ; Recruteur ×1 |
-| 81 | Flèches du Hanazono | 32 | 36 | Médecin du club ×1 ; Kinésithérapeute ×2 ; Recruteur ×1 |
+| 81 | Flèches d’Higashi-Osaka | 32 | 36 | Médecin du club ×1 ; Kinésithérapeute ×2 ; Recruteur ×1 |
 | 82 | Requins de Koto | 47 | 50 | Kinésithérapeute ×2 ; Recruteur ×1 |
 | 83 | Tourbillons du Kyushu | 41 | 46 | Préparateur en réathlétisation ×1 ; Kinésithérapeute ×2 ; Recruteur ×1 ; Responsable de la formation ×1 |
 | 84 | Vents Rouges d’Osaka | 54 | 58 | Préparateur en réathlétisation ×1 ; Kinésithérapeute ×2 ; Recruteur ×1 |
