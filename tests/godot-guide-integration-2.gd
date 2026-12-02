@@ -75,9 +75,6 @@ func aide_pendant_la_mesure() -> void:
 	check(not app.coach.expanded, "Pendant une autre attente, l'aide reste retenue")
 	app.waiting = false; app.last_command = commande
 	await settle()
-	# Le calque des premiers pas redessiné par ces ouvertures ne doit pas survivre au coach détruit en fin de suite.
-	var guidage := app.get_node_or_null("GabiGuidage")
-	if guidage != null: guidage.free()
 func corps() -> void:
 	await priority_controls()
 	app._navigate("Match"); await settle()

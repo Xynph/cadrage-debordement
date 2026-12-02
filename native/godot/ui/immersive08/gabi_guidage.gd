@@ -239,6 +239,8 @@ func _largeur_bulle(k: float, h: float) -> float:
 	return h * .7 + 12.0 * k + C.BOLD.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, police).x + 26.0 * k + h * .4
 
 func _process(delta: float) -> void:
+	# Coach détruit (fermeture du jeu) : le calque n'a plus rien à montrer.
+	if not is_instance_valid(coach): return
 	if reaction > 0.0:
 		reaction -= delta
 		if reaction <= 0.0: reaction = 0.0; actualiser(); return
