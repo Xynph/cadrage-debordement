@@ -142,6 +142,13 @@ func bandeau_et_gabi() -> void:
 	# Règle de Léo (02/12/2026, accord via le directeur) : plus de bulle fixe ; la bulle du conseil s'ouvre d'un vrai clic
 	# sur Gabi en pied (même contrôle de couleur, sur la bulle ouverte).
 	check(app.find_child("GabiBureauBulle", true, false) == null, "Plus de bulle fixe au Bureau (seul Gabi)")
+	# Un seul Gabi : pendant les premiers pas, Gabi en pied est masqué (le guidage parle) ; on masque les pas pour le cliquer.
+	var pas_masques := false
+	if figure != null and not figure.is_visible_in_tree():
+		load("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
+		pas_masques = true
+		await bureau()
+		figure = app.find_child("GabiBureauFigure", true, false) as Control
 	if figure != null:
 		for pressed in [true, false]:
 			var ev := InputEventMouseButton.new()
@@ -157,6 +164,9 @@ func bandeau_et_gabi() -> void:
 		# Couleur A des bulles de Gabi (crème façon BD) : accord « Léo via le directeur, 02/12 » ; seule la valeur attendue change.
 		check(fond != null and fond.bg_color.is_equal_approx(Charte.PAPIER), "Bulle de Gabi en crème (papier)")
 	app.coach.fermer_bulle()
+	if pas_masques:
+		load("res://guide/gabi_premiers_pas.gd").remettre(app.coach.profile)
+		await bureau()
 	if app.model.get("next") is Dictionary and not app.model.next.is_empty(): check(ancre("OfficeFaceAFace"), "Face-à-face chiffré des deux clubs présent")
 
 ## Carte du prochain match (accord de Léo via le directeur, 30/11) : « Préparer le match » et « Dossier adverse » tiennent
