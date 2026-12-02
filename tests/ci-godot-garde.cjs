@@ -12,7 +12,9 @@ const { touchesGodot } = require('../ci/test-coverage.cjs');
 
 const root = path.resolve(__dirname, '..');
 const listFile = path.join(root, 'ci', 'godot-garde.txt');
-const text = fs.readFileSync(listFile, 'utf8');
+// Fins de ligne normalisées : sous Windows (autocrlf) la liste est en CRLF et les insertions en « \n » ne prenaient pas
+// (faux rouge local ; la CI Linux est en LF).
+const text = fs.readFileSync(listFile, 'utf8').replace(/\r\n/g, '\n');
 const lexical = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
 // 1. Liste réelle : 11 suites minimales, 18 avec l'élargie, toutes valides (existent, pilotent le SDK, hors héritage).
