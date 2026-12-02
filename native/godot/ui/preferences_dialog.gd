@@ -5,6 +5,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const Dialogs = preload("res://ui/immersive08/dialogs.gd")
 const Raccourcis = preload("res://ui/raccourcis_clavier.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
+const LeagueDetail = preload("res://ui/league_detail_view.gd")
 
 static func open(app: Control, profile: RefCounted) -> AcceptDialog:
 	for child in app.get_children():
@@ -115,21 +116,21 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var leagues: Variant = app.model.get("clubLife", {}).get("leagueDetail", {})
 	if leagues is Dictionary and bool(leagues.get("available", false)):
 		comfort.add_child(C.label("VITESSE DU MONDE",20,C.GOLD,true,700))
-		var detail_view := preload("res://ui/league_detail_view.gd")
 		var detailed: Array = []
 		for league: Dictionary in leagues.get("leagues", []):
 			if bool(league.get("next", league.get("detailed", true))): detailed.append(str(league.get("id", "")))
 		var detail_count := C.label("%d championnat%s en détail" % [detailed.size(), "s" if detailed.size() > 1 else ""],17,C.MUTED)
 		detail_count.tooltip_text = "Les autres championnats sont suivis en consultation."
 		comfort.add_child(detail_count)
-		detail_view.request_benchmark(app)
+		LeagueDetail.request_benchmark(app)
 		var gauge_box := G.v(4)
 		gauge_box.name = "PreferencesLeagueSpeed"
 		comfort.add_child(gauge_box)
-		detail_view.gauge(gauge_box, app, detailed)
+		var refresh_gauge := LeagueDetail.gauge(gauge_box, app, detailed, true)
+		LeagueDetail.watch_benchmark(app, gauge_box, refresh_gauge)
 		var choose := G.button("Championnats suivis…", func():
 			leave.call()
-			preload("res://ui/league_detail_view.gd").open_career(app))
+			LeagueDetail.open_career(app))
 		choose.name = "PreferencesLeagueDetail"
 		comfort.add_child(choose)
 	comfort.add_child(C.label("SAUVEGARDE",20,C.GOLD,true,700))

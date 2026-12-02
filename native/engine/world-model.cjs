@@ -89,17 +89,33 @@ module.exports=function worldModel(base,publishedVenue,clubHistory,rotationPremi
    needs:weakest?.name??'',weaknessDetail:weakest?.detail??null,
   };
  }
+ // Le code GB du registre couvre l'Angleterre et les clubs britanniques de l'URC.
+ const urcBritishCountries={ireland:'GB-NIR','scotland-italy':'GB-SCT',wales:'GB-WLS'};
+ function clubCountry(club){
+  if(club.country!=='GB')return club.country;
+  return club.leagueId==='urc'?urcBritishCountries[club.shield]:'GB-ENG';
+ }
  function catalogue(R){
   if(!catalogues.has(R)){
    const rosters=R.clubs.map(({id})=>rosterProfile(W.previewRoster(R.id,id))),divisions=new Map();
+   const leagues=R.leagues.filter(league=>league.id!=='guest');
+   const nationalCountries=new Map();
+   for(const {id} of leagues){
+    if(id==='urc'||id==='srp')continue;
+    const countries=new Set(R.clubs.filter(club=>club.leagueId===id).map(clubCountry));
+    if(countries.size===1)nationalCountries.set(id,countries.values().next().value);
+   }
    R.clubs.forEach((club,index)=>{
     if(!divisions.has(club.leagueId))divisions.set(club.leagueId,[]);
     divisions.get(club.leagueId).push(rosters[index]);
    });
    catalogues.set(R,R.clubs.map(({players,...c},index)=>{
     const history=clubHistory[c.id];
+    const country=clubCountry(c);
+    const defaultDetailedLeagues=leagues.filter(({id})=>id===c.leagueId||country&&nationalCountries.get(id)===country).map(({id})=>id);
     return {
      ...c,division:c.leagueId,playable:c.leagueId!=='guest',startingRoster:startingRoster(rosters[index],divisions.get(c.leagueId)),
+     defaultDetailedLeagues,
      ...(history?{history:{founded:history.founded,bio:history.bio,results:history.results}}:{}),
     };
    }));
