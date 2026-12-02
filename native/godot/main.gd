@@ -98,6 +98,8 @@ var optimistic_edits: Array = []
 ## Rafraîchissement par écran (ui/screen_refresh.gd) : après une réponse, l'écran n'est redessiné que s'il lit une
 ## section changée. Faux : rendu complet à chaque réponse (mesure témoin des tests).
 var refresh_by_screen := true
+## Bouton gauche de la souris enfoncé : une lecture de fond ne redessine pas l'écran sous le clic (main_moteur.gd).
+var pointer_held := false
 ## État de l'écran affiché au moment de son dernier rendu complet (ScreenRefresh.stamp).
 var _screen_stamp: Dictionary = {}
 ## Dernier choix après une réponse (ScreenRefresh.FULL ou NONE) et nombre de rendus complets de l'écran (mesures).
@@ -515,6 +517,9 @@ func _close(exit_code: int = 0) -> void:
 	get_tree().quit(exit_code)
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT: pointer_held = event.pressed
+	# Relâchement non reçu (fenêtre quittée bouton enfoncé) : le premier déplacement sans bouton l'efface.
+	elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0: pointer_held = false
 	# Prevent the focused control and shortcuts from bypassing the pointer veil.
 	# The fade-out after a response no longer holds input (like the pointer).
 	if is_instance_valid(command_wait_overlay) and command_wait_overlay.blocks_input() and (event is InputEventKey or event is InputEventJoypadButton):

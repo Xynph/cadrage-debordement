@@ -461,10 +461,39 @@ function expandChampMarket(s){
 // avant l'empreinte et la validation. Un champ modifié reste écrit : la
 // réduction est sans perte, et une marque sans référence est refusée.
 const SAVE_REFERENCE_FIELDS=Object.freeze(['worldProfile','hiddenTraitsV2','rosterProfile']);
+// Ordre du format d'export v3. Les objets anciens restent lisibles. Un objet
+// d'ordre différent reste écrit pour retrouver exactement le texte signé.
+const SAVE_PLAYER_VALUE_KEYS={
+ attributesV2:[
+  'passing','receiving','offload','tackling','jackal','ruckClearout','ballCarry','evasion',
+  'kickDistance','kickAccuracy','goalAccuracy','ballHandling','decisions','anticipation',
+  'vision','positioning','composure','discipline','teamwork','leadership','workRate',
+  'acceleration','topSpeed','agility','explosiveness','strength','endurance','jumping',
+  'scrumTechnique','hooking','lineoutThrow','lineoutJump','lineoutLift','maul','kickChase','aerialAbility'
+ ],
+ skills:['scrum','lineout','tackle','speed','pass','kick','goal','mental','discipline','stamina','power']
+};
+function saveTeamPlayers(s){
+ return [...(Array.isArray(s.clubs)?s.clubs:[]).flatMap(c=>Array.isArray(c?.players)?c.players:[]),
+  ...(Array.isArray(s.development?.academy)?s.development.academy:[]),
+  ...(Array.isArray(s.aiRoster?.academies)?s.aiRoster.academies:[]).flatMap(a=>Array.isArray(a?.players)?a.players:[])];
+}
 function saveReferencePlayers(s){
- return [...(s.clubs||[]).flatMap(c=>Array.isArray(c?.players)?c.players:[]),...(Array.isArray(s.development?.academy)?s.development.academy:[]),
-  ...(Array.isArray(s.aiRoster?.academies)?s.aiRoster.academies:[]).flatMap(a=>Array.isArray(a?.players)?a.players:[]),
-  ...(Array.isArray(s.economy?.freeAgents)?s.economy.freeAgents:[]),...(Array.isArray(s.market)?s.market:[])].filter(p=>saveObject(p)&&typeof p.id==='string');
+ return [...saveTeamPlayers(s),...(Array.isArray(s.economy?.freeAgents)?s.economy.freeAgents:[]),
+  ...(Array.isArray(s.market)?s.market:[])].filter(p=>saveObject(p)&&typeof p.id==='string');
+}
+function compactSavePlayerValues(s){
+ let packed=0;
+ for(const p of saveTeamPlayers(s))for(const [field,keys] of Object.entries(SAVE_PLAYER_VALUE_KEYS)){
+  if(!saveObject(p?.[field]))continue;
+  const actual=Object.keys(p[field]);
+  if(actual.length!==keys.length||!keys.every((key,index)=>key===actual[index]))continue;
+  const values=Object.values(p[field]);
+  if(!values.every(nativeSaveFinite))continue;
+  p[field]=values;
+  packed++;
+ }
+ return packed;
 }
 function saveReferenceValue(s,p,field){
  if(field==='rosterProfile')return rosterFoundationRegistry(s)?.players?.[p.id];
@@ -484,11 +513,19 @@ function compactSaveReferences(s){
  return removed;
 }
 function expandSaveReferences(s){
- for(const p of saveReferencePlayers(s))for(const field of SAVE_REFERENCE_FIELDS){
-  if(p[field]!==true)continue;
-  const ref=saveReferenceValue(s,p,field);
-  saveCheck(ref!==undefined,'Référence de joueur absente des registres du jeu.');
-  p[field]=JSON.parse(JSON.stringify(ref));
+ for(const p of saveReferencePlayers(s)){
+  for(const [field,keys] of Object.entries(SAVE_PLAYER_VALUE_KEYS)){
+   const values=p[field];
+   if(!Array.isArray(values))continue;
+   saveCheck(values.length===keys.length&&values.every(nativeSaveFinite),'Profil compact de joueur invalide.');
+   p[field]=Object.fromEntries(keys.map((key,index)=>[key,values[index]]));
+  }
+  for(const field of SAVE_REFERENCE_FIELDS){
+   if(p[field]!==true)continue;
+   const ref=saveReferenceValue(s,p,field);
+   saveCheck(ref!==undefined,'Référence de joueur absente des registres du jeu.');
+   p[field]=JSON.parse(JSON.stringify(ref));
+  }
  }
  return s;
 }
@@ -497,7 +534,8 @@ function compactSaveDocument(doc){
  // Le marché visible renvoie au vivier par identifiant, pour toutes les éditions mondiales en v3.
  const base=compactChampDocument(doc)??doc;
  const state=JSON.parse(JSON.stringify(base.state));
- if(!compactSaveReferences(state)&&base===doc)return null;
+ const references=compactSaveReferences(state),profils=compactSavePlayerValues(state);
+ if(!references&&!profils&&base===doc)return null;
  // Contrôle aller-retour : la lecture doit retrouver exactement l'état exporté.
  const check=JSON.parse(JSON.stringify(state));expandSaveReferences(check);
  if(check.market.some(p=>typeof p==='string'))check.market=expandChampMarket(check);

@@ -17,7 +17,8 @@ test('Courrier du club : réponse en un clic, écran concerné ouvert, arrêts i
     const affichage = captures ? ['--display-driver', 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless'];
     const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-courrier-club.gd')], {
       cwd: racine, encoding: 'utf8', timeout: 420000,
-      env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_COURRIER_CAPTURES: captures ? path.resolve(captures) : '' },
+      // Graine figée : sans elle le moteur tire la carrière au hasard, et le mail à réponse ou à déléguer (cherché sur 4 jours) change d'un run à l'autre.
+      env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_COURRIER_CAPTURES: captures ? path.resolve(captures) : '', CD_GODOT_SEED: process.env.CD_COURRIER_GRAINE || '3' },
     });
     const journal = (r.stdout || '') + (r.stderr || '');
     if (r.error) throw new Error(r.error.message + '\n' + journal.slice(-4000));

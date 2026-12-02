@@ -659,8 +659,14 @@ func pause_toujours_cliquable() -> void:
 	await until(func(): return not app.waiting, 20000)
 	if bool(app.model.live.get("paused", false)): await command("pause", {"paused": false})
 	await settle(4)
-	# Aucune minute réelle pendant ce test : l'état « moteur occupé » est posé à la main.
+	# Aucune minute réelle pendant ce test : l'état « moteur occupé » est posé à la main. La régie des temps forts demande
+	# elle-même la minute suivante (la minuterie du jeu n'y suffit pas) : elle est figée au repos, sinon une vraie minute
+	# partait sous l'état posé à la main (deux commandes en route, pause appliquée en retard : rouge de hasard du 02/12).
 	app.timer.stop()
+	await until_en_jouant(view, func(): return regie_au_repos(view), 60000)
+	check(regie_au_repos(view), "Pause : régie au repos avant le test (direct %s, attend %s)" % [str(surface() == view), str(app.waiting)])
+	if not is_instance_valid(view) or surface() != view: return
+	if view.regie != null: view.regie.set_process(false)
 	var play: Button = view.play
 	root.gui_release_focus()
 	var en_pause := func() -> bool: return bool(app.model.live.get("paused", false))
@@ -733,6 +739,7 @@ func pause_toujours_cliquable() -> void:
 	check(en_pause.call() and view.get("_pause_voulue") == 0 and not play.text.contains("⧗"), "Pause : causerie finie, pause appliquée une seule fois")
 	await command("pause", {"paused": false})
 	await settle(4)
+	if view.regie != null: view.regie.set_process(true)
 	# Action encore à l'écran alors que le moteur est déjà arrêté : demande mémorisée, aucune reprise involontaire.
 	# Simulée depuis une régie au repos (sinon l'action « finie » serait encore réellement à l'écran, ou une minute
 	# en route reprendrait le match) : rien n'est attendu entre le repos constaté et la simulation.

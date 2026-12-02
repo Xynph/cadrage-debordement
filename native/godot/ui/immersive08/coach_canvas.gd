@@ -283,7 +283,7 @@ func _process(delta: float) -> void:
 			_suite_file()
 	if _bulle.visible:
 		if _contenu.get("route", "") != str(app.route) or not _adjoint_actif(): fermer_bulle()
-		elif _rect_continuer() != _continuer_vu: _layout_bulle()
+		elif _rect_continuer() != _continuer_vu or absf(_bulle.get_combined_minimum_size().y - _hauteur_vue) > 0.5: _layout_bulle()
 		elif _file.is_empty() and not _bulle.get_global_rect().has_point(get_viewport().get_mouse_position()):
 			_bulle_reste -= delta
 			if _bulle_reste <= 0.0: fermer_bulle()
