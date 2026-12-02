@@ -125,7 +125,7 @@ test('the 2027 World Cup announcement reaches a club career and survives reopeni
   assert.equal(edition.host.announcementDate, '2026-10-01');
   assert.deepEqual(edition.host.countries.map(country => country.id), ['AUS']);
   assert.equal(edition.host.city, 'Sydney');
-  assert.match(edition.host.stadium, /Stadium Australia|Accor Stadium/);
+  assert.match(edition.host.stadium, /Stade des Étoiles Australes/);
 
   const first = bridge(shift(edition.host.announcementDate, -1));
   assert.deepEqual(findMail(first.project().mail, id), []);
@@ -159,6 +159,6 @@ test('the opening Nations Championship distinguishes the finals host from the di
   checkHost(edition?.host);
   assert.ok(edition.host.countries.length > 1);
   assert.equal(edition.host.finalCountry?.id ?? edition.host.finalCountry, 'ENG');
-  assert.match(edition.host.city, /Londres|London|Twickenham/);
-  assert.match(edition.host.stadium, /Allianz Stadium|Twickenham/);
+  assert.match(edition.host.city, /Londres|London/);
+  assert.match(edition.host.stadium, /Stade de la Grande Rose/);
 });

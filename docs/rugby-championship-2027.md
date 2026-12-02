@@ -8,7 +8,7 @@ trois fois. [Annonce SANZAAR](https://super.rugby/therugbychampionship/news/sanz
 
 Trois dates et stades sont publiés pour l'Australie, contre l'Argentine les
 10 et 17 juillet à Sydney et Townsville, et contre la Nouvelle-Zélande le
-31 juillet au Melbourne Cricket Ground. Les neuf autres dates sont des
+31 juillet à l’Ovale de la Yarra, à Melbourne. Les neuf autres dates sont des
 créneaux simulés. Les deux déplacements australiens en Afrique du Sud et
 le déplacement en Nouvelle-Zélande figurent dans le programme annoncé,
 sans date ni stade publiés. Les autres rencontres suivent le modèle des

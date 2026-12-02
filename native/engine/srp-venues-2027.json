@@ -10,7 +10,7 @@
       "homeId": 61,
       "awayId": 65,
       "neutral": false,
-      "venue": "One New Zealand Stadium · Christchurch"
+      "venue": "Stade du Détroit"
     },
     "srp:2027:league:r01:m02": {
       "competitionId": "srp",
@@ -18,7 +18,7 @@
       "homeId": 59,
       "awayId": 66,
       "neutral": false,
-      "venue": "GIO Stadium · Canberra"
+      "venue": "Stade du Bastion"
     },
     "srp:2027:league:r01:m03": {
       "competitionId": "srp",
@@ -26,7 +26,7 @@
       "homeId": 62,
       "awayId": 63,
       "neutral": false,
-      "venue": "Four R Stadium · Ba"
+      "venue": "Parc du Lagon"
     },
     "srp:2027:league:r01:m04": {
       "competitionId": "srp",
@@ -34,7 +34,7 @@
       "homeId": 58,
       "awayId": 64,
       "neutral": false,
-      "venue": "Eden Park · Auckland"
+      "venue": "Parc du Phare"
     },
     "srp:2027:league:r01:m05": {
       "competitionId": "srp",
@@ -42,7 +42,7 @@
       "homeId": 67,
       "awayId": 60,
       "neutral": false,
-      "venue": "HBF Park · Perth"
+      "venue": "Stade des Jetées"
     },
     "srp:2027:league:r02:m01": {
       "competitionId": "srp",
@@ -50,7 +50,7 @@
       "homeId": 61,
       "awayId": 64,
       "neutral": false,
-      "venue": "One New Zealand Stadium · Christchurch"
+      "venue": "Stade du Détroit"
     },
     "srp:2027:league:r02:m02": {
       "competitionId": "srp",
@@ -58,7 +58,7 @@
       "homeId": 67,
       "awayId": 59,
       "neutral": false,
-      "venue": "HBF Park · Perth"
+      "venue": "Stade des Jetées"
     },
     "srp:2027:league:r02:m03": {
       "competitionId": "srp",
@@ -66,7 +66,7 @@
       "homeId": 63,
       "awayId": 58,
       "neutral": false,
-      "venue": "Forsyth Barr Stadium · Dunedin"
+      "venue": "Stade des Crêtes"
     },
     "srp:2027:league:r02:m04": {
       "competitionId": "srp",
@@ -74,7 +74,7 @@
       "homeId": 66,
       "awayId": 62,
       "neutral": false,
-      "venue": "Allianz Stadium · Sydney"
+      "venue": "Parc des Estuaires"
     },
     "srp:2027:league:r02:m05": {
       "competitionId": "srp",
@@ -82,7 +82,7 @@
       "homeId": 65,
       "awayId": 60,
       "neutral": false,
-      "venue": "Suncorp Stadium · Brisbane"
+      "venue": "Stade des Terrasses"
     },
     "srp:2027:league:r03:m01": {
       "competitionId": "srp",
@@ -90,7 +90,7 @@
       "homeId": 64,
       "awayId": 67,
       "neutral": false,
-      "venue": "Hnry Stadium · Wellington"
+      "venue": "Parc des Alizés"
     },
     "srp:2027:league:r03:m02": {
       "competitionId": "srp",
@@ -98,7 +98,7 @@
       "homeId": 62,
       "awayId": 65,
       "neutral": false,
-      "venue": "HFC Bank Stadium · Suva"
+      "venue": "Parc du Lagon"
     },
     "srp:2027:league:r03:m03": {
       "competitionId": "srp",
@@ -106,7 +106,7 @@
       "homeId": 60,
       "awayId": 66,
       "neutral": false,
-      "venue": "FMG Stadium Waikato · Hamilton"
+      "venue": "Parc des Vallées"
     },
     "srp:2027:league:r03:m04": {
       "competitionId": "srp",
@@ -114,7 +114,7 @@
       "homeId": 59,
       "awayId": 63,
       "neutral": false,
-      "venue": "GIO Stadium · Canberra"
+      "venue": "Stade du Bastion"
     },
     "srp:2027:league:r03:m05": {
       "competitionId": "srp",
@@ -122,7 +122,7 @@
       "homeId": 58,
       "awayId": 61,
       "neutral": false,
-      "venue": "Eden Park · Auckland"
+      "venue": "Parc du Phare"
     },
     "srp:2027:league:r04:m01": {
       "competitionId": "srp",
@@ -130,7 +130,7 @@
       "homeId": 63,
       "awayId": 67,
       "neutral": false,
-      "venue": "Rugby Park · Invercargill"
+      "venue": "Stade des Crêtes"
     },
     "srp:2027:league:r04:m02": {
       "competitionId": "srp",
@@ -138,7 +138,7 @@
       "homeId": 66,
       "awayId": 64,
       "neutral": false,
-      "venue": "Allianz Stadium · Sydney"
+      "venue": "Parc des Estuaires"
     },
     "srp:2027:league:r04:m03": {
       "competitionId": "srp",
@@ -146,7 +146,7 @@
       "homeId": 58,
       "awayId": 65,
       "neutral": false,
-      "venue": "Eden Park · Auckland"
+      "venue": "Parc du Phare"
     },
     "srp:2027:league:r04:m04": {
       "competitionId": "srp",
@@ -154,7 +154,7 @@
       "homeId": 61,
       "awayId": 60,
       "neutral": false,
-      "venue": "One New Zealand Stadium · Christchurch"
+      "venue": "Stade du Détroit"
     },
     "srp:2027:league:r04:m05": {
       "competitionId": "srp",
@@ -162,7 +162,7 @@
       "homeId": 59,
       "awayId": 62,
       "neutral": false,
-      "venue": "GIO Stadium · Canberra"
+      "venue": "Stade du Bastion"
     },
     "srp:2027:league:r05:m01": {
       "competitionId": "srp",
@@ -170,7 +170,7 @@
       "homeId": 61,
       "awayId": 63,
       "neutral": false,
-      "venue": "One New Zealand Stadium · Christchurch"
+      "venue": "Stade du Détroit"
     },
     "srp:2027:league:r05:m02": {
       "competitionId": "srp",
@@ -178,7 +178,7 @@
       "homeId": 67,
       "awayId": 65,
       "neutral": false,
-      "venue": "HBF Park · Perth"
+      "venue": "Stade des Jetées"
     },
     "srp:2027:league:r05:m03": {
       "competitionId": "srp",
@@ -186,7 +186,7 @@
       "homeId": 64,
       "awayId": 62,
       "neutral": false,
-      "venue": "Hnry Stadium · Wellington"
+      "venue": "Parc des Alizés"
     },
     "srp:2027:league:r05:m04": {
       "competitionId": "srp",
@@ -194,7 +194,7 @@
       "homeId": 60,
       "awayId": 58,
       "neutral": false,
-      "venue": "FMG Stadium Waikato · Hamilton"
+      "venue": "Parc des Vallées"
     },
     "srp:2027:league:r05:m05": {
       "competitionId": "srp",
@@ -202,7 +202,7 @@
       "homeId": 66,
       "awayId": 59,
       "neutral": false,
-      "venue": "Allianz Stadium · Sydney"
+      "venue": "Parc des Estuaires"
     },
     "srp:2027:league:r06:m01": {
       "competitionId": "srp",
@@ -210,7 +210,7 @@
       "homeId": 64,
       "awayId": 61,
       "neutral": false,
-      "venue": "Hnry Stadium · Wellington"
+      "venue": "Parc des Alizés"
     },
     "srp:2027:league:r06:m02": {
       "competitionId": "srp",
@@ -218,7 +218,7 @@
       "homeId": 59,
       "awayId": 67,
       "neutral": false,
-      "venue": "Corroboree Group Oval · Canberra"
+      "venue": "Stade du Bastion"
     },
     "srp:2027:league:r06:m03": {
       "competitionId": "srp",
@@ -226,7 +226,7 @@
       "homeId": 62,
       "awayId": 58,
       "neutral": false,
-      "venue": "Churchill Park · Lautoka"
+      "venue": "Parc du Lagon"
     },
     "srp:2027:league:r06:m04": {
       "competitionId": "srp",
@@ -234,7 +234,7 @@
       "homeId": 63,
       "awayId": 60,
       "neutral": false,
-      "venue": "Forsyth Barr Stadium · Dunedin"
+      "venue": "Stade des Crêtes"
     },
     "srp:2027:league:r06:m05": {
       "competitionId": "srp",
@@ -242,7 +242,7 @@
       "homeId": 65,
       "awayId": 66,
       "neutral": false,
-      "venue": "Suncorp Stadium · Brisbane"
+      "venue": "Stade des Terrasses"
     },
     "srp:2027:league:r07:m01": {
       "competitionId": "srp",
@@ -250,7 +250,7 @@
       "homeId": 61,
       "awayId": 58,
       "neutral": false,
-      "venue": "One New Zealand Stadium · Christchurch"
+      "venue": "Stade du Détroit"
     },
     "srp:2027:league:r07:m02": {
       "competitionId": "srp",
@@ -258,7 +258,7 @@
       "homeId": 63,
       "awayId": 59,
       "neutral": false,
-      "venue": "Forsyth Barr Stadium · Dunedin"
+      "venue": "Stade des Crêtes"
     },
     "srp:2027:league:r07:m03": {
       "competitionId": "srp",
@@ -266,7 +266,7 @@
       "homeId": 67,
       "awayId": 66,
       "neutral": false,
-      "venue": "HBF Park · Perth"
+      "venue": "Stade des Jetées"
     },
     "srp:2027:league:r07:m04": {
       "competitionId": "srp",
@@ -274,7 +274,7 @@
       "homeId": 60,
       "awayId": 64,
       "neutral": false,
-      "venue": "Stadium Taranaki · New Plymouth"
+      "venue": "Parc des Vallées"
     },
     "srp:2027:league:r07:m05": {
       "competitionId": "srp",
@@ -282,7 +282,7 @@
       "homeId": 65,
       "awayId": 62,
       "neutral": false,
-      "venue": "Suncorp Stadium · Brisbane"
+      "venue": "Stade des Terrasses"
     },
     "srp:2027:league:r08:m01": {
       "competitionId": "srp",
@@ -290,7 +290,7 @@
       "homeId": 61,
       "awayId": 59,
       "neutral": true,
-      "venue": "One New Zealand Stadium · Christchurch"
+      "venue": "Stade du Détroit"
     },
     "srp:2027:league:r08:m02": {
       "competitionId": "srp",
@@ -298,7 +298,7 @@
       "homeId": 60,
       "awayId": 67,
       "neutral": true,
-      "venue": "One New Zealand Stadium · Christchurch"
+      "venue": "Stade du Détroit"
     },
     "srp:2027:league:r08:m03": {
       "competitionId": "srp",
@@ -306,7 +306,7 @@
       "homeId": 58,
       "awayId": 66,
       "neutral": true,
-      "venue": "One New Zealand Stadium · Christchurch"
+      "venue": "Stade du Détroit"
     },
     "srp:2027:league:r08:m04": {
       "competitionId": "srp",
@@ -314,7 +314,7 @@
       "homeId": 63,
       "awayId": 62,
       "neutral": true,
-      "venue": "One New Zealand Stadium · Christchurch"
+      "venue": "Stade du Détroit"
     },
     "srp:2027:league:r08:m05": {
       "competitionId": "srp",
@@ -322,7 +322,7 @@
       "homeId": 64,
       "awayId": 65,
       "neutral": true,
-      "venue": "One New Zealand Stadium · Christchurch"
+      "venue": "Stade du Détroit"
     },
     "srp:2027:league:r09:m01": {
       "competitionId": "srp",
@@ -330,7 +330,7 @@
       "homeId": 58,
       "awayId": 60,
       "neutral": false,
-      "venue": "Eden Park · Auckland"
+      "venue": "Parc du Phare"
     },
     "srp:2027:league:r09:m02": {
       "competitionId": "srp",
@@ -338,7 +338,7 @@
       "homeId": 62,
       "awayId": 67,
       "neutral": false,
-      "venue": "Four R Stadium · Ba"
+      "venue": "Parc du Lagon"
     },
     "srp:2027:league:r09:m03": {
       "competitionId": "srp",
@@ -346,7 +346,7 @@
       "homeId": 64,
       "awayId": 63,
       "neutral": false,
-      "venue": "Hnry Stadium · Wellington"
+      "venue": "Parc des Alizés"
     },
     "srp:2027:league:r09:m04": {
       "competitionId": "srp",
@@ -354,7 +354,7 @@
       "homeId": 59,
       "awayId": 65,
       "neutral": false,
-      "venue": "Corroboree Group Oval · Canberra"
+      "venue": "Stade du Bastion"
     },
     "srp:2027:league:r09:m05": {
       "competitionId": "srp",
@@ -362,7 +362,7 @@
       "homeId": 66,
       "awayId": 61,
       "neutral": false,
-      "venue": "Allianz Stadium · Sydney"
+      "venue": "Parc des Estuaires"
     },
     "srp:2027:league:r10:m01": {
       "competitionId": "srp",
@@ -370,7 +370,7 @@
       "homeId": 60,
       "awayId": 62,
       "neutral": false,
-      "venue": "FMG Stadium Waikato · Hamilton"
+      "venue": "Parc des Vallées"
     },
     "srp:2027:league:r10:m02": {
       "competitionId": "srp",
@@ -378,7 +378,7 @@
       "homeId": 59,
       "awayId": 64,
       "neutral": false,
-      "venue": "GIO Stadium · Canberra"
+      "venue": "Stade du Bastion"
     },
     "srp:2027:league:r10:m03": {
       "competitionId": "srp",
@@ -386,7 +386,7 @@
       "homeId": 63,
       "awayId": 66,
       "neutral": false,
-      "venue": "Forsyth Barr Stadium · Dunedin"
+      "venue": "Stade des Crêtes"
     },
     "srp:2027:league:r10:m04": {
       "competitionId": "srp",
@@ -394,7 +394,7 @@
       "homeId": 67,
       "awayId": 61,
       "neutral": false,
-      "venue": "HBF Park · Perth"
+      "venue": "Stade des Jetées"
     },
     "srp:2027:league:r11:m01": {
       "competitionId": "srp",
@@ -402,7 +402,7 @@
       "homeId": 65,
       "awayId": 58,
       "neutral": false,
-      "venue": "Suncorp Stadium · Brisbane"
+      "venue": "Stade des Terrasses"
     },
     "srp:2027:league:r12:m01": {
       "competitionId": "srp",
@@ -410,7 +410,7 @@
       "homeId": 62,
       "awayId": 64,
       "neutral": false,
-      "venue": "HFC Bank Stadium · Suva"
+      "venue": "Parc du Lagon"
     },
     "srp:2027:league:r12:m02": {
       "competitionId": "srp",
@@ -418,7 +418,7 @@
       "homeId": 60,
       "awayId": 61,
       "neutral": false,
-      "venue": "FMG Stadium Waikato · Hamilton"
+      "venue": "Parc des Vallées"
     },
     "srp:2027:league:r12:m03": {
       "competitionId": "srp",
@@ -426,7 +426,7 @@
       "homeId": 58,
       "awayId": 59,
       "neutral": false,
-      "venue": "Eden Park · Auckland"
+      "venue": "Parc du Phare"
     },
     "srp:2027:league:r12:m04": {
       "competitionId": "srp",
@@ -434,7 +434,7 @@
       "homeId": 65,
       "awayId": 63,
       "neutral": false,
-      "venue": "Suncorp Stadium · Brisbane"
+      "venue": "Stade des Terrasses"
     },
     "srp:2027:league:r12:m05": {
       "competitionId": "srp",
@@ -442,7 +442,7 @@
       "homeId": 66,
       "awayId": 67,
       "neutral": false,
-      "venue": "Allianz Stadium · Sydney"
+      "venue": "Parc des Estuaires"
     },
     "srp:2027:league:r13:m01": {
       "competitionId": "srp",
@@ -450,7 +450,7 @@
       "homeId": 58,
       "awayId": 62,
       "neutral": false,
-      "venue": "Eden Park · Auckland"
+      "venue": "Parc du Phare"
     },
     "srp:2027:league:r13:m02": {
       "competitionId": "srp",
@@ -458,7 +458,7 @@
       "homeId": 59,
       "awayId": 61,
       "neutral": false,
-      "venue": "GIO Stadium · Canberra"
+      "venue": "Stade du Bastion"
     },
     "srp:2027:league:r13:m03": {
       "competitionId": "srp",
@@ -466,7 +466,7 @@
       "homeId": 64,
       "awayId": 60,
       "neutral": false,
-      "venue": "McLean Park · Napier"
+      "venue": "Parc des Alizés"
     },
     "srp:2027:league:r13:m04": {
       "competitionId": "srp",
@@ -474,7 +474,7 @@
       "homeId": 66,
       "awayId": 65,
       "neutral": false,
-      "venue": "Allianz Stadium · Sydney"
+      "venue": "Parc des Estuaires"
     },
     "srp:2027:league:r13:m05": {
       "competitionId": "srp",
@@ -482,7 +482,7 @@
       "homeId": 67,
       "awayId": 63,
       "neutral": false,
-      "venue": "HBF Park · Perth"
+      "venue": "Stade des Jetées"
     },
     "srp:2027:league:r14:m01": {
       "competitionId": "srp",
@@ -490,7 +490,7 @@
       "homeId": 60,
       "awayId": 65,
       "neutral": false,
-      "venue": "FMG Stadium Waikato · Hamilton"
+      "venue": "Parc des Vallées"
     },
     "srp:2027:league:r14:m02": {
       "competitionId": "srp",
@@ -498,7 +498,7 @@
       "homeId": 62,
       "awayId": 59,
       "neutral": false,
-      "venue": "Churchill Park · Lautoka"
+      "venue": "Parc du Lagon"
     },
     "srp:2027:league:r14:m03": {
       "competitionId": "srp",
@@ -506,7 +506,7 @@
       "homeId": 61,
       "awayId": 66,
       "neutral": false,
-      "venue": "One New Zealand Stadium · Christchurch"
+      "venue": "Stade du Détroit"
     },
     "srp:2027:league:r14:m04": {
       "competitionId": "srp",
@@ -514,7 +514,7 @@
       "homeId": 67,
       "awayId": 58,
       "neutral": false,
-      "venue": "HBF Park · Perth"
+      "venue": "Stade des Jetées"
     },
     "srp:2027:league:r14:m05": {
       "competitionId": "srp",
@@ -522,7 +522,7 @@
       "homeId": 63,
       "awayId": 64,
       "neutral": false,
-      "venue": "Forsyth Barr Stadium · Dunedin"
+      "venue": "Stade des Crêtes"
     },
     "srp:2027:league:r15:m01": {
       "competitionId": "srp",
@@ -530,7 +530,7 @@
       "homeId": 62,
       "awayId": 61,
       "neutral": false,
-      "venue": "HFC Bank Stadium · Suva"
+      "venue": "Parc du Lagon"
     },
     "srp:2027:league:r15:m02": {
       "competitionId": "srp",
@@ -538,7 +538,7 @@
       "homeId": 65,
       "awayId": 67,
       "neutral": false,
-      "venue": "Suncorp Stadium · Brisbane"
+      "venue": "Stade des Terrasses"
     },
     "srp:2027:league:r15:m03": {
       "competitionId": "srp",
@@ -546,7 +546,7 @@
       "homeId": 60,
       "awayId": 63,
       "neutral": false,
-      "venue": "FMG Stadium Waikato · Hamilton"
+      "venue": "Parc des Vallées"
     },
     "srp:2027:league:r15:m04": {
       "competitionId": "srp",
@@ -554,7 +554,7 @@
       "homeId": 64,
       "awayId": 59,
       "neutral": false,
-      "venue": "Hnry Stadium · Wellington"
+      "venue": "Parc des Alizés"
     },
     "srp:2027:league:r15:m05": {
       "competitionId": "srp",
@@ -562,7 +562,7 @@
       "homeId": 66,
       "awayId": 58,
       "neutral": false,
-      "venue": "Allianz Stadium · Sydney"
+      "venue": "Parc des Estuaires"
     },
     "srp:2027:league:r16:m01": {
       "competitionId": "srp",
@@ -570,7 +570,7 @@
       "homeId": 61,
       "awayId": 67,
       "neutral": false,
-      "venue": "One New Zealand Stadium · Christchurch"
+      "venue": "Stade du Détroit"
     },
     "srp:2027:league:r16:m02": {
       "competitionId": "srp",
@@ -578,7 +578,7 @@
       "homeId": 59,
       "awayId": 60,
       "neutral": false,
-      "venue": "GIO Stadium · Canberra"
+      "venue": "Stade du Bastion"
     },
     "srp:2027:league:r16:m03": {
       "competitionId": "srp",
@@ -586,7 +586,7 @@
       "homeId": 62,
       "awayId": 66,
       "neutral": false,
-      "venue": "Four R Stadium · Ba"
+      "venue": "Parc du Lagon"
     },
     "srp:2027:league:r16:m04": {
       "competitionId": "srp",
@@ -594,7 +594,7 @@
       "homeId": 58,
       "awayId": 63,
       "neutral": false,
-      "venue": "Eden Park · Auckland"
+      "venue": "Parc du Phare"
     },
     "srp:2027:league:r16:m05": {
       "competitionId": "srp",
@@ -602,7 +602,7 @@
       "homeId": 65,
       "awayId": 64,
       "neutral": false,
-      "venue": "Suncorp Stadium · Brisbane"
+      "venue": "Stade des Terrasses"
     },
     "srp:2027:league:r17:m01": {
       "competitionId": "srp",
@@ -610,7 +610,7 @@
       "homeId": 64,
       "awayId": 58,
       "neutral": false,
-      "venue": "Hnry Stadium · Wellington"
+      "venue": "Parc des Alizés"
     },
     "srp:2027:league:r17:m02": {
       "competitionId": "srp",
@@ -618,7 +618,7 @@
       "homeId": 65,
       "awayId": 59,
       "neutral": false,
-      "venue": "Suncorp Stadium · Brisbane"
+      "venue": "Stade des Terrasses"
     },
     "srp:2027:league:r17:m03": {
       "competitionId": "srp",
@@ -626,7 +626,7 @@
       "homeId": 67,
       "awayId": 62,
       "neutral": false,
-      "venue": "HBF Park · Perth"
+      "venue": "Stade des Jetées"
     },
     "srp:2027:league:r17:m04": {
       "competitionId": "srp",
@@ -634,7 +634,7 @@
       "homeId": 63,
       "awayId": 61,
       "neutral": false,
-      "venue": "Forsyth Barr Stadium · Dunedin"
+      "venue": "Stade des Crêtes"
     },
     "srp:2027:league:r17:m05": {
       "competitionId": "srp",
@@ -642,7 +642,7 @@
       "homeId": 66,
       "awayId": 60,
       "neutral": false,
-      "venue": "Allianz Stadium · Sydney"
+      "venue": "Parc des Estuaires"
     }
   }
 }

@@ -153,12 +153,12 @@ function nationsCup(id, year) {
 function pacificNationsCup(id, year) {
   if (year === 2026) {
     const fixtures = [
-      fixture(id, 'sf-1', '2026-09-12', 1, 'semi-final', null, 'FIJ', 'CAN', { venue: 'Hanazono Rugby Stadium', neutralVenue: true, dateStatus: 'official' }),
-      fixture(id, 'sf-2', '2026-09-12', 1, 'semi-final', null, 'JPN', 'USA', { venue: 'Hanazono Rugby Stadium', dateStatus: 'official' }),
+      fixture(id, 'sf-1', '2026-09-12', 1, 'semi-final', null, 'FIJ', 'CAN', { venue: 'Stade du Parc Fleuri', neutralVenue: true, dateStatus: 'official' }),
+      fixture(id, 'sf-2', '2026-09-12', 1, 'semi-final', null, 'JPN', 'USA', { venue: 'Stade du Parc Fleuri', dateStatus: 'official' }),
       fixture(id, 'bronze-final', '2026-09-19', 2, 'bronze-final', null, null, null,
-        { venue: 'Prince Chichibu Memorial Stadium', neutralVenue: true, dateStatus: 'official', homeSource: 'L:sf-1', awaySource: 'L:sf-2' }),
+        { venue: 'Parc des Ginkgos', neutralVenue: true, dateStatus: 'official', homeSource: 'L:sf-1', awaySource: 'L:sf-2' }),
       fixture(id, 'final', '2026-09-19', 2, 'final', null, null, null,
-        { venue: 'Prince Chichibu Memorial Stadium', neutralVenue: true, dateStatus: 'official', homeSource: 'W:sf-1', awaySource: 'W:sf-2' }),
+        { venue: 'Parc des Ginkgos', neutralVenue: true, dateStatus: 'official', homeSource: 'W:sf-1', awaySource: 'W:sf-2' }),
     ];
     return edition(id, [[null, ['FIJ', 'JPN', 'CAN', 'USA']]], fixtures, { calendar: sources.pacificNationsCup2026, calendarStatus: 'official' });
   }

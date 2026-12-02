@@ -33,7 +33,7 @@ test('official opening, French, and final dates are playable across both calenda
     ['2027-10-02', 'FRA', 'USA'], ['2027-10-09', 'FRA', 'JPN'], ['2027-10-17', 'FRA', 'SAM'],
   ]);
   assert.deepEqual(cup.fixtures.slice(0, 1).map(f => [f.date, f.homeId, f.awayId, f.venue]), [
-    ['2027-10-01', 'AUS', 'HKG', 'Perth Stadium'],
+    ['2027-10-01', 'AUS', 'HKG', 'Stade du Cygne Noir'],
   ]);
   for (const [pool, teams] of Object.entries(POOLS)) {
     const matches = cup.fixtures.filter(f => f.pool === pool);
@@ -266,9 +266,9 @@ test('Rugby Championship keeps the three confirmed fixtures in a full schedule w
   assert.equal(edition.fixtures.length, 12);
   assert.deepEqual(edition.fixtures.filter(f => f.dateStatus === 'official').map(f =>
     [f.date, f.homeId, f.awayId, f.venue]), [
-    ['2027-07-10', 'AUS', 'ARG', 'Allianz Stadium'],
-    ['2027-07-17', 'AUS', 'ARG', 'Queensland Country Bank Stadium'],
-    ['2027-07-31', 'AUS', 'NZL', 'Melbourne Cricket Ground'],
+    ['2027-07-10', 'AUS', 'ARG', 'Parc des Estuaires'],
+    ['2027-07-17', 'AUS', 'ARG', 'Stade des Tropiques'],
+    ['2027-07-31', 'AUS', 'NZL', 'Ovale de la Yarra'],
   ]);
   assert.equal(edition.fixtures.filter(f => f.dateStatus === 'simulated').length, 9);
   for (const { id } of edition.teams) {

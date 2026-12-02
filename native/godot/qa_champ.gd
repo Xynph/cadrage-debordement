@@ -218,7 +218,7 @@ func _receive_077_pools() -> void:
 func _receive_077_venue() -> void:
 	if not await _ask("new_career",{"mode":mode,"club":47},"Calendrier"): return
 	var alternate: Array = app.model.calendar.filter(func(f): return f.competitionId == "challenge" and int(f.home.id) == 56)
-	_check(alternate.size()==1 and str(alternate[0].venue)=="St Helen's","le déplacement européen à Swansea garde son stade publié")
+	_check(alternate.size()==1 and str(alternate[0].venue)=="Parc des Marées Hautes","le déplacement européen à Swansea garde son stade publié")
 
 
 func _click_calendar(control: Control) -> void:
@@ -277,13 +277,13 @@ func _receive_078_calendars() -> void:
 	if not await _ask("new_career",{"mode":mode,"club":61},"Calendrier"): return
 	var pacific: Array = app.model.calendar.filter(func(f):return f.competitionId=="srp")
 	var shared: Array = pacific.filter(func(f):return f.neutral)
-	var nz := "One New Zealand Stadium · Christchurch"
+	var nz := "Stade du Détroit"
 	var good := _check(pacific.size()==16 and str(pacific[0].venue)==nz and not pacific[0].neutral,"première journée du Pacifique sur son terrain publié")
 	good = _check(shared.size()==1 and str(shared[0].venue)==nz and shared[0].date=="2027-04-02","Super Round de Christchurch conservé sur terrain neutre") and good
 	if not pacific.is_empty(): good = (await _calendar_venue(pacific[0], nz)) and good
 	await _capture("pacifique-calendrier-2560")
 	if not await _ask("new_career",{"mode":mode,"club":85},"Calendrier"): return
-	var sayama := "SECOM RUGBY STADIUM · Sayama"
+	var sayama := "Stade de la Plaine"
 	var jp: Array = app.model.calendar.filter(func(f):return f.competitionId=="jlo-d2")
 	var first_home: Array = jp.filter(func(f):return int(f.home.id)==85 and f.date=="2026-12-27")
 	good = _check(jp.size()==14 and first_home.size()==1 and first_home[0].venue==sayama,"premier match à domicile au stade de Sayama") and good

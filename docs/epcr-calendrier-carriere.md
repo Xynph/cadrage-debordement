@@ -3,7 +3,7 @@
 La saison 2026/27 garde les poules et dates publiées. Le calendrier affiche
 83 terrains indiqués dans les sources EPCR de la collecte du 8 novembre. Le
 stade de Racing 92–Bristol reste à confirmer. Le lieu de la finale de chaque
-coupe est l’OL Stadium, à Lyon. Ces libellés ne modifient aucun résultat,
+coupe est le Stade des Deux Fleuves, à Lyon (noms propres au jeu ; une rencontre sur un terrain secondaire affiche le stade habituel du club qui reçoit). Ces libellés ne modifient aucun résultat,
 aucune qualification et aucune sauvegarde.
 
 - [Calendrier Champions Cup](https://www.epcrugby.com/champions-cup/matches)

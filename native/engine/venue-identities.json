@@ -1,0 +1,33 @@
+{
+ "schema": "rl27-venue-identities-v1",
+ "venues": {
+  "venue:grande-rose": "Stade de la Grande Rose",
+  "venue:basilique": "Stade de la Basilique",
+  "venue:harpe": "Stade de la Harpe",
+  "venue:chardon": "Stade du Chardon",
+  "venue:jonquilles": "Stade des Jonquilles",
+  "venue:docks-charbonniers": "Parc des Docks Charbonniers",
+  "venue:deux-jumeaux": "Stade des Deux Jumeaux",
+  "venue:bords-du-po": "Stade des Bords du Pô",
+  "venue:colline-du-chateau": "Stade de la Colline du Château",
+  "venue:ruelles-marines": "Stade des Ruelles Marines",
+  "venue:deux-fleuves": "Stade des Deux Fleuves",
+  "venue:meseta": "Stade de la Meseta",
+  "venue:tangos": "Stade des Tangos",
+  "venue:sierras": "Stade des Sierras",
+  "venue:vignes-andines": "Stade des Vignes Andines",
+  "venue:guitares": "Stade des Guitares",
+  "venue:vents-du-lac": "Stade des Vents du Lac",
+  "venue:mersey": "Stade de la Mersey",
+  "venue:etoiles-australes": "Stade des Étoiles Australes",
+  "venue:yarra": "Ovale de la Yarra",
+  "venue:tramways": "Stade des Tramways",
+  "venue:vignobles": "Ovale des Vignobles",
+  "venue:cygne-noir": "Stade du Cygne Noir",
+  "venue:houilleres": "Stade des Houillères",
+  "venue:tropiques": "Stade des Tropiques",
+  "venue:voiles-blanches": "Stade des Voiles Blanches",
+  "venue:cerisiers": "Stade des Cerisiers",
+  "venue:ginkgos": "Parc des Ginkgos"
+ }
+}
