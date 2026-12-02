@@ -11,9 +11,12 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Roles = preload("res://ui/immersive08/tactics_roles.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const Cover = preload("res://ui/lineup_cover.gd")
+const Rotation = preload("res://ui/immersive08/tactics_rotation.gd")
+const Selection = preload("res://ui/immersive08/tactics_selection.gd")
+const Candidats = preload("res://ui/immersive08/tactics_candidats.gd")
 const HAUTEUR_COURTE := 480.0
-const PAGES := ["roles", "espoir", "renforts"]
-const TITRES := {"roles":"Tireurs et lanceur", "espoir":"Appeler un espoir", "renforts":"Renforts d’urgence"}
+const PAGES := ["roles", "espoir", "renforts", "rotation"]
+const TITRES := {"roles":"Tireurs et lanceur", "espoir":"Appeler un espoir", "renforts":"Renforts d’urgence", "rotation":"Rotation première ligne"}
 
 ## Sous-page demandée et encore pertinente (sinon "").
 static func actuelle(app: Control) -> String:
@@ -22,11 +25,17 @@ static func actuelle(app: Control) -> String:
 	if page == "roles" and Roles.view(app.model).is_empty(): return ""
 	if page == "espoir" and Espoir.offer(app.model).is_empty(): return ""
 	if page == "renforts" and Cover.data(app).is_empty(): return ""
+	if page == "rotation" and rotation(app).is_empty(): return ""
 	return page
+
+static func rotation(app: Control) -> Dictionary:
+	return app.model.get("selection", {}).get("frontRowRotation", {})
 
 static func ouvrir(app: Control, page: String) -> void:
 	app.management_ui.composition_page = page
 	app._navigate("Composition", true, true)
+	if page == "rotation":
+		app.coach.close()
 	var cible := app.root_content.find_child("CompositionRetour", true, false) as Control
 	if cible != null: cible.grab_focus.call_deferred()
 
@@ -41,6 +50,23 @@ static func build(app: Control, page: Control, kind: String) -> void:
 	var titre := Kit.titre_page(page, 0, 98, str(TITRES.get(kind, "")), 38, 1400)
 	titre.name = "CompositionSubpageTitle"
 	D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
+	if kind == "rotation":
+		var donnees := rotation(app)
+		var hauteur := Rotation.hauteur(donnees)
+		page.custom_minimum_size.y = maxf(page.custom_minimum_size.y, C.px(hauteur + 146.0))
+		var atelier := D.rect(page, Rect2(0, 146, 2248, hauteur), Charte.PANNEAU, Charte.RAYON_PANNEAU)
+		atelier.name = "CompositionSubpage_rotation"
+		Rotation.build(app, atelier, donnees, func(poste: int):
+			app.selected_slot = poste - 1
+			var lecture := Selection.state(app)
+			lecture.bas = "candidats"
+			lecture.scroll = 0
+			lecture.focus = "TacticsCandidateSearch"
+			var filtres := Candidats.lecture(app)
+			filtres.recherche = ""
+			filtres.hors_feuille = false
+			fermer(app))
+		return
 	# Les pages courtes (espoir, renforts) n'ont pas à dérouler un grand panneau vide : hauteur au contenu.
 	var bloc := D.rect(page, Rect2(0, 146, 1500, 760 if kind == "roles" else HAUTEUR_COURTE), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	bloc.name = "CompositionSubpage_" + kind

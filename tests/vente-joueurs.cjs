@@ -394,9 +394,14 @@ test('Performance : clôture de semaine (cadence hebdomadaire) avec 5 joueurs pr
       return { ms: Math.min(...t), offres: dernier.sales.offers.length, sp: dernier.sales.offers.filter(o => o.spontaneous).length };
     } finally { restaurer(); jeu.fermer(); }
   };
-  const sans = mesure(false), avec = mesure(true);
-  console.log(`clôture de semaine : sans liste ${sans.ms} ms, avec 5 joueurs proposés ${avec.ms} ms (${avec.offres} offres, ${avec.sp} spontanée)`);
-  assert.ok(avec.offres >= 5 && avec.sp >= 1, JSON.stringify(avec));
+  // Chrono au meilleur de 3 mesures, comme la cadence journalière ci-dessous (accord de Léo via le directeur, 01/12/2026) :
+  // une charge ponctuelle du runner ne doit pas faire échouer le test (2 échecs sur 15 runs de main : 1 763 ms pour 1 500 et
+  // 2 347 ms pour 2 334). Le seuil (surcoutMax) est inchangé.
+  const essais = [];
+  for (let i = 0; i < 3; i++) essais.push({ sans: mesure(false), avec: mesure(true) });
+  const { sans, avec } = essais.reduce((a, b) => (b.avec.ms - b.sans.ms < a.avec.ms - a.sans.ms ? b : a));
+  console.log(`clôture de semaine : sans liste ${sans.ms} ms, avec 5 joueurs proposés ${avec.ms} ms (${avec.offres} offres, ${avec.sp} spontanée ; surcoûts des 3 mesures : ${essais.map(e => e.avec.ms - e.sans.ms).join(' / ')} ms)`);
+  for (const e of essais) assert.ok(e.avec.offres >= 5 && e.avec.sp >= 1, JSON.stringify(e.avec));
   assert.ok(avec.ms - sans.ms <= surcoutMax(sans.ms), `surcoût ${avec.ms - sans.ms} ms > ${surcoutMax(sans.ms)} ms`);
   assert.ok(avec.ms < 15000);
 });

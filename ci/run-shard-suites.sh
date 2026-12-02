@@ -106,8 +106,11 @@ budget() {
     # (PR #1421, 30/11/2026), les cinq conférences de l'échantillon demandent ~26 semaines de saison au lieu de ~8 : 171 s -> 690 s en local, même code
     # de test, même charge (4 fois), soit ~590 s sur le runner ; 420 s dépassées deux fois en CI (Suites 10/10). Budget ≈ 2 fois la mesure, les contrôles
     # et les seuils sont inchangés (l'échantillon de cinq conférences est le contrôle).
+    # 01/12/2026 : la coupure vue à 1360 s (runner 1,6 fois plus lent) venait du POIDS (680 s), pas du budget : la limite effective est max(budget, 2 × poids).
+    # Mesure runner : 925 à 1233 s sur 7 runs de main, médiane 984 s ; poids = médiane + 15 % = 1132 s (ci/suite-weights.json), donc limite 2264 s. Budget inchangé.
     tests/presse-dilemmes-monde.cjs) echo 1200s ;;
     # Récap de la saison passée (30/11/2026) : 5 sous-tests (clubs réussi / raté, deux processus), carrière Monde ; 214 s en local (meilleur de 2 passes : 214 s et 258 s), délai de 180 s dépassé en CI (PR #1423). Délai relevé après mesure : 214 s ; budget ≈ 2,8 fois (runner plus lent), contrôles et seuils inchangés.
+    # 01/12/2026 : poids relevé à la mesure runner (403 à 520 s sur 6 runs de main, médiane 415 s, +15 % = 477 s), donc limite effective 954 s (2 × poids) ; une coupure à 600 s avait été vue sur un runner lent.
     tests/season-recap.cjs) echo 600s ;;
     # Noms de compétitions du pack dans les textes générés : carrière Monde, 64 s en local mais 181 s sur le runner (délai de 180 s dépassé sur la PR #1191, suite non touchée) ; budget ≈ 3 fois.
     tests/pack-noms-competitions-textes.cjs) echo 420s ;;

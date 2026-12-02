@@ -754,7 +754,9 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 			if opened: destination = "Finances"
 		"training":
 			destination = "Préparation"
-			app.Immersive.open_training(app)
+			var atelier: Variant = target.get("atelier_touche")
+			if atelier is Dictionary: load("res://ui/immersive08/training_mois.gd").ouvrir_atelier(app, atelier)
+			else: app.Immersive.open_training(app)
 	if opened and not destination.is_empty():
 		var location := target.duplicate(true)
 		location.route = destination

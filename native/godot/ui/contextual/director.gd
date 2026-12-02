@@ -37,6 +37,7 @@ var consultation := false
 ## Rencontre dont l'après-match a déjà été montré (live_view.cle_apres_match) : au retour d'une consultation, il
 ## revient aussitôt, sans attendre que la régie rejoue la fin du match.
 var apres_match_vu := ""
+var atelier_apres_validation: Dictionary = {}
 
 func en_consultation() -> bool:
 	return consultation and bool(_live().get("finished", false))
@@ -61,6 +62,15 @@ func consulter(cible: Dictionary) -> bool:
 func revenir_apres_match() -> void:
 	if not en_consultation(): return
 	app._navigate("Match")
+
+## Le verrou du match reste en place jusqu’à la validation explicite du résultat.
+func valider_avant_atelier(cible: Dictionary) -> void:
+	if not en_consultation() or app.waiting or cible.is_empty(): return
+	if app._command("finish_round"): atelier_apres_validation = cible.duplicate()
+
+func _ouvrir_atelier_apres_validation(cible: Dictionary) -> void:
+	if not is_instance_valid(app) or app.waiting or active_meeting() or not _live().is_empty(): return
+	load("res://ui/immersive08/training_mois.gd").ouvrir_atelier(app, cible)
 
 ## Scène obligatoire ouverte (rendez-vous du club, salle de presse ouverte depuis son courrier, ou récap de la saison
 ## passée : ui/contextual/recap_saison_view.gd, dont on ne sort que par « Nouvelle saison → ») : on n'en sort pas en
@@ -152,6 +162,10 @@ func _live() -> Dictionary:
 
 func sync(_received_command: String = "", _response_ok: bool = true) -> bool:
 	if app == null: return false
+	if _received_command == "finish_round" and not atelier_apres_validation.is_empty():
+		var cible := atelier_apres_validation
+		atelier_apres_validation = {}
+		if _response_ok: _ouvrir_atelier_apres_validation.call_deferred(cible)
 	var next := ""
 	var key := ""
 	var data: Dictionary = {}
