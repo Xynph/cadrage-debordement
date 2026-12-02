@@ -240,6 +240,14 @@ func _dessiner(bs: Array) -> void:
 		if _boite.get_parent() != null: _boite.get_parent().remove_child(_boite)
 		_boite.queue_free()
 	_boite = null
+	# Les bulles parties, chaque phrase de Gabi retrouve ses lignes d'origine (la carte n'est pas reconstruite).
+	if adjoint is Control and is_instance_valid(adjoint):
+		for l: Node in (adjoint as Control).find_children("*", "Label", true, false):
+			var e := l as Label
+			if not e.has_meta("lignes_origine") or e.max_lines_visible == int(e.get_meta("lignes_origine")): continue
+			e.max_lines_visible = int(e.get_meta("lignes_origine"))
+			e.custom_minimum_size.y = between.hauteur_lignes(e, e.max_lines_visible)
+			between._demander_tenue()
 	if bs.is_empty() or not adjoint is Control or not is_instance_valid(adjoint): return
 	_boite = VBoxContainer.new()
 	_boite.name = BOITE

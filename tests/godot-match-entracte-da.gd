@@ -431,6 +431,7 @@ func run() -> void:
 		app.queue_free()
 		for i in 2: await process_frame
 		await cas_charge(taille, cadre)
+		await cas_phrase(taille, cadre)
 	print("MATCH_ENTRACTE_DA_CHECKS %d failures=%d" % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
@@ -489,6 +490,49 @@ func cas_charge(taille: Vector2i, cadre: String) -> void:
 	var regle := ecran.find_child("MatchBetweenBonusRule", true, false) as Control
 	check(regle != null and regle.is_visible_in_tree(), cadre + " : la règle du bonus se relit quand la place est là")
 	check_banc_entier(ecran, taille, cadre + ", dilemme sans bulles")
+	vue.queue_free()
+	app.queue_free()
+	for i in 2: await process_frame
+
+## Phrase de Gabi : sur deux lignes tant que des bulles s'affichent, rendue entière (4 lignes pour une phrase seule)
+## dès que chaque bulle est fermée par sa croix, match en pause (la carte n'est pas reconstruite).
+func cas_phrase(taille: Vector2i, cadre: String) -> void:
+	var app := fausse_app()
+	app.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(app)
+	var vue := fausse_vue(app)
+	root.add_child(vue)
+	var ecran: Control = Between.new()
+	ecran.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vue.add_child(ecran)
+	for i in 4: await process_frame
+	var d := donnees()
+	var live: Dictionary = (d[1] as Dictionary).duplicate(true)
+	live.atBreak = false
+	live.paused = true
+	live.lineup[6].condition = 20
+	live.lineup[6].name = "Jean-Baptiste DE LA ROCHEFOUCAULD-MONTAIGNE"
+	live.pilotage = {"arrets": {"file": []}, "staff": {"minute": 40, "propositions": [
+		{"axe": "rythme", "label": "Rythme", "actuelLabel": "Normal", "valeurLabel": "Accélérer", "valeur": "rapide", "raison": "Fin serrée"},
+		{"axe": "fin", "label": "Fin de match", "actuelLabel": "Normal", "valeurLabel": "Tout tenter", "valeur": "tout", "raison": "Dernières minutes"}]}}
+	ecran.update_frame({}, live, d[2], func(_c): pass)
+	for i in 10: await process_frame
+	var phrases: Array = ecran.adjoint.find_children("*", "Label", true, false).filter(func(l: Label): return l.text.begins_with("«"))
+	check(phrases.size() == 1 and ecran.find_children("MatchBetweenAdviceBubble_*", "Button", true, false).size() == 2, cadre + " : une phrase de Gabi et deux bulles (%d phrase)" % phrases.size())
+	if phrases.size() == 1:
+		var phrase: Label = phrases[0]
+		check(phrase.max_lines_visible == 2 and phrase.get_line_count() > 2, cadre + " : avec des bulles, la phrase tient sur deux lignes (%d visibles sur %d)" % [phrase.max_lines_visible, phrase.get_line_count()])
+		for i in 2:
+			var croix := ecran.find_child("MatchBetweenAdviceBubbleClose_1", true, false) as Button
+			check(croix != null, cadre + " : croix de la bulle présente")
+			if croix != null: croix.pressed.emit()
+			for j in 3: await process_frame
+		for i in 6: await process_frame
+		check(ecran.find_children("MatchBetweenAdviceBubble_*", "Button", true, false).is_empty() and is_instance_valid(phrase), cadre + " : les bulles fermées, la carte n'est pas reconstruite")
+		check(phrase.max_lines_visible == 4, cadre + " : sans bulle, la phrase retrouve ses 4 lignes (%d)" % phrase.max_lines_visible)
+		check(phrase.get_visible_line_count() >= phrase.get_line_count(), cadre + " : sans bulle, la phrase est entière, sans « … » (%d lignes sur %d)" % [phrase.get_visible_line_count(), phrase.get_line_count()])
+		check(is_equal_approx(phrase.custom_minimum_size.y, ecran.hauteur_lignes(phrase, 4)) and phrase.size.y + 1.0 >= phrase.custom_minimum_size.y and dans(phrase.get_global_rect(), Vector2(taille)), cadre + " : sans bulle, la phrase a sa hauteur d'origine, dans l'écran")
+		check_banc_entier(ecran, taille, cadre + ", bulles fermées")
 	vue.queue_free()
 	app.queue_free()
 	for i in 2: await process_frame
