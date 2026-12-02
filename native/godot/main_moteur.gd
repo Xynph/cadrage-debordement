@@ -255,10 +255,22 @@ static func refresh_after_response(m: Control, response_ok: bool, force_full: bo
 	if m.refresh_by_screen and response_ok and not force_full and m._has_career():
 		m.last_refresh = ScreenRefresh.plan(m.route, m._screen_stamp, m._screen_state(), m.bridge.last_changes, m.bridge.last_full_model)
 	if m.last_refresh == ScreenRefresh.FULL:
-		m._render(false)
+		# Lecture de fond (fiche du club adverse, demandée à la 1re ouverture de la Préparation) arrivée pendant un
+		# clic : redessiner supprimerait le bouton enfoncé et le clic serait perdu.
+		if m.pointer_held and m.last_command in READ_ONLY_COMMANDS: render_on_release(m)
+		else: m._render(false)
 		return
 	m._update_live_bar()
 	m._update_header_date()
+
+## Rendu complet reporté au relâchement de la souris ; abandonné si le clic a déjà reconstruit l'écran. La fiche reçue
+## est mise en cache tout de suite : la réponse suivante la retire du modèle.
+static func render_on_release(m: Control) -> void:
+	Immersive.ClubSheet.cached(m, -1)
+	var shown: int = m.root_content.get_instance_id() if is_instance_valid(m.root_content) else 0
+	var tree := m.get_tree()
+	while is_instance_valid(m) and not m.closing and m.pointer_held: await tree.process_frame
+	if is_instance_valid(m) and not m.closing and is_instance_valid(m.root_content) and m.root_content.get_instance_id() == shown: m._render(false)
 
 ## « Continuer » : tranches partielles (le moteur répond au bout de CONTINUE_SLICE_MS avec la date atteinte),
 ## arrêts réglés dans les préférences. Les arrêts obligatoires (match, rendez-vous, presse) ne se règlent pas.
