@@ -442,7 +442,8 @@ func japan(compact: bool) -> void:
 	var date := app.find_child("OfficeFixtureDate",true,false) as Label
 	var venue := app.find_child("OfficeFixtureVenue",true,false) as Label
 	var projection := preload("res://ui/immersive08/projection.gd")
-	check(date!=null and date.text.begins_with("13/12/2026") and venue!=null and venue.text==projection.fixture_venue(next),"Le Bureau montre la date et le lieu réels à " + dimensions)
+	# Carte « Jour de match » (#1425) : la date s’affiche en grand « DIM. 13 DÉC. », la date complète est en info-bulle.
+	check(date!=null and date.text=="DIM. 13 DÉC." and date.tooltip_text.begins_with("13/12/2026") and venue!=null and venue.text==projection.fixture_venue(next),"Le Bureau montre la date et le lieu réels à " + dimensions)
 	await capture(("60" if compact else "57")+"-japon-premier-match-"+dimensions)
 	if not await edition_action("OfficePreparationAction"): return
 	check(app.route=="Préparation" and app.find_child("JapanPreparationDossierAdvance",true,false)==null,"Le vrai dossier de match a remplacé l’avance")
