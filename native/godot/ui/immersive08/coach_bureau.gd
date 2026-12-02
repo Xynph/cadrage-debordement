@@ -14,6 +14,7 @@ func installer_bureau(zone: Control, extra: Callable = Callable()) -> void:
 	PremiersPas.observer(profile, str(app.route), app.model, str(app.last_command), bool(app.bridge.last_response_ok))
 	_semaine = Semaine.synthese(app.model)
 	zone.resized.connect(_disposer_bureau.bind(zone))
+	if not _bulle.visibility_changed.is_connected(_maj_bulle_fixe): _bulle.visibility_changed.connect(_maj_bulle_fixe)
 	_disposer_bureau(zone)
 	var conseil: Dictionary = _semaine.get("conseil", {})
 	if is_instance_valid(_pied) and _pied.has_method("set_moment") and not conseil.is_empty():
@@ -75,7 +76,8 @@ func _disposer_bureau(zone: Control) -> void:
 	if detail.is_empty():
 		_poser_figure_bureau(zone, w, h, pad, buste_w, buste_h)
 		return
-	var bulle := Panel.new()
+	# Vraie bulle de BD : une pointe vers la tête de Gabi (posée avec lui, plus bas).
+	var bulle := BulleFixe.new()
 	bulle.name = "GabiBureauBulle"
 	bulle.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU_2))
 	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -125,6 +127,17 @@ func _disposer_bureau(zone: Control) -> void:
 		_bureau_suivre.tooltip_text = str(action.get("detail", "Applique la proposition de Gabi (tu peux toujours la défaire)"))
 		_bureau_suivre.disabled = app.waiting or not app._live().is_empty()
 	_poser_figure_bureau(zone, w, h, pad, buste_w, buste_h)
+	if is_instance_valid(_bureau_figure):
+		bulle.cible = _bureau_figure.position + Vector2(_bureau_figure.size.x * 0.5, _bureau_figure.size.y * 0.3) - bulle.position
+		bulle.queue_redraw()
+	_maj_bulle_fixe()
+
+## Gabi parle une bulle à la fois : pendant que sa bulle ouverte (clic sur lui) parle, la bulle fixe du conseil s'efface,
+## au lieu d'être recouverte ; elle revient à la fermeture.
+func _maj_bulle_fixe() -> void:
+	if not is_instance_valid(_bureau): return
+	var fixe := _bureau.get_node_or_null("GabiBureauBulle") as Control
+	if fixe != null: fixe.visible = not (is_instance_valid(_bulle) and _bulle.visible)
 
 ## Remplacements dits par la bulle du Bureau (choix de Léo, 02/12/2026) : « sortant → entrant », ceux-là mêmes que
 ## « Suivre le conseil » applique ; 3 lignes au plus, puis « +N » au bout de la dernière ligne montrée.
@@ -230,6 +243,14 @@ func carte_premiers_pas(page: Control, rect: Rect2) -> float:
 	var liste := PremiersPas.objectifs(app.model, profile.data)
 	var objectif := PremiersPas.courant(liste)
 	if objectif.is_empty(): return 0.0
+	# Textes de la carte à 13 px réels au moins, même en 1280 × 720 (14 px de coque, gabarit ≥ 0,977).
+	var plancher_page := C.plancher
+	C.plancher = maxi(plancher_page, 14)
+	var hauteur := _carte_premiers_pas(page, rect, liste, objectif)
+	C.plancher = plancher_page
+	return hauteur
+
+func _carte_premiers_pas(page: Control, rect: Rect2, liste: Array, objectif: Dictionary) -> float:
 	var carte := D.panel(page, rect, "", "", "", "GabiPremiersPasCarte")
 	carte.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU, 24))
 	var pad := 22.0
@@ -286,7 +307,7 @@ func _ligne_carnet(parent: Control, pad: float, y: float, text_w: float, libelle
 		D.place(icon, Rect2(pad, y + 2, 20, 20))
 		x0 = pad + 34
 		text_w -= 34
-	var px := maxi(12, C.px(19))
+	var px := maxi(C.plancher, C.px(19))
 	var height := C.BODY.get_multiline_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, C.px(text_w), px).y / C.density
 	# Toute la ligne ouvre l'écran concerné (sous les noms de joueurs, qui ouvrent leur fiche).
 	if ouvrir.is_valid():
