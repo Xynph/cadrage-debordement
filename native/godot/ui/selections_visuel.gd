@@ -1090,6 +1090,9 @@ static func filtrer_nation(app: Control, nation_id: String) -> void:
 	if not nation_id.is_empty(): etat.filtre = "na:" + nation_id
 	elif str(etat.filtre).begins_with("na:"): etat.filtre = "tous"
 
+static func filtre_nation_actif(app: Control) -> bool:
+	return str(_etat(app, "dispo").filtre).begins_with("na:")
+
 ## Disponibilités : tuiles de chiffres, frise des 90 jours, puis liste à lignes (convoqués, pressentis, revenus).
 static func disponibilites(app: Control) -> Control:
 	var view := C.v(C.px(8))

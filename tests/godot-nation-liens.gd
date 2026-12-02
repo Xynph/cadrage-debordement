@@ -142,6 +142,95 @@ func verifier_convoques(id: String) -> void:
 	check(fiche().is_empty() and onglet() == "InternationalVueEnsemble", "← Sélections revient à la vue d'ensemble (onglet %s)" % onglet())
 	app.model.international.availability = avant
 
+## Le filtre de nation ne vit que pour l'arrivée depuis la fiche (et son retour par Précédent / Suivant) :
+## menu, onglets, courrier, priorité du Bureau et recherche montrent la liste entière.
+func verifier_filtre_ephemere(id: String) -> void:
+	var joueurs: Array = app.model.squad
+	if joueurs.size() < 2: return
+	var avant: Variant = app.model.international.get("availability")
+	var convocations: Variant = app.model.international.get("callups")
+	var lignes: Array = []
+	for i in 2:
+		var nation: String = [id, "ENG"][i]
+		lignes.append({"id": joueurs[i].id, "name": joueurs[i].name, "pos": joueurs[i].pos, "nation": nation, "nationName": nation,
+			"competitionId": "six-nations-2027", "competitionName": "Tournoi des Six Nations 2027", "from": "2027-01-31", "through": "2027-02-07", "returnDate": "2027-02-08"})
+	var dispo := {"date": "2027-01-31", "clubManaged": true, "absentCount": 2, "nextReturn": "2027-02-08", "horizonDate": "2027-05-01",
+		"positions": [], "players": lignes, "returned": [], "windows": []}
+	app.model.international.availability = dispo
+	app.model.international.callups = []
+
+	await arriver_filtre(id, "Menu")
+	await clic(nomme("Nav_Bureau"), "Menu Bureau")
+	await clic(nomme("Nav_Sélections"), "Menu Sélections")
+	if onglet() != "Disponibilités": await clic(nomme("InternationalTab_availability"), "Menu : onglet Disponibilités")
+	liste_entiere(joueurs, "Menu Bureau → Sélections")
+
+	await arriver_filtre(id, "Onglets")
+	await clic(nomme("InternationalTab_callups"), "Onglet Convocations")
+	await clic(nomme("InternationalTab_availability"), "Onglet Disponibilités")
+	liste_entiere(joueurs, "Aller-retour par les onglets")
+
+	await arriver_filtre(id, "Précédent puis Suivant")
+	await retour_fiche(id, "Filtre")
+	await touche(KEY_RIGHT, true)
+	liste_filtree(joueurs, "Suivant")
+	await clic(nomme("Filtre_dispo_tous"), "Suivant : pastille Tous")
+	await retour_fiche(id, "Filtre après Tous")
+	await touche(KEY_RIGHT, true)
+	liste_filtree(joueurs, "Suivant après « Tous »")
+
+	# Précédent depuis le menu : l'arrivée depuis la fiche retrouve son filtre, le menu garde la liste entière.
+	await clic(nomme("Nav_Bureau"), "Après la fiche : menu Bureau")
+	await touche(KEY_LEFT, true)
+	liste_filtree(joueurs, "Précédent vers l'arrivée depuis la fiche")
+
+	await arriver_filtre(id, "Courrier")
+	load("res://ui/immersive08/reception_reponses.gd")._open_international(app, {"id": "qa-courrier", "action": "national_callups", "kind": "international_callup"})
+	await settle()
+	await clic(nomme("InternationalTab_availability"), "Courrier : onglet Disponibilités")
+	liste_entiere(joueurs, "Courrier")
+
+	await arriver_filtre(id, "Priorité du Bureau")
+	app._navigate("Accueil")
+	await settle()
+	load("res://ui/immersive08/office.gd").open_priority(app, {"action": "international"})
+	await settle()
+	liste_entiere(joueurs, "Priorité du Bureau")
+
+	await arriver_filtre(id, "Recherche")
+	check(app.navigation_controller.open_search_result({"kind": "menu", "route": "Sélections", "label": "Menu · Sélections internationales"}), "Recherche : résultat ouvert")
+	await settle()
+	if onglet() != "Disponibilités": await clic(nomme("InternationalTab_availability"), "Recherche : onglet Disponibilités")
+	liste_entiere(joueurs, "Recherche")
+
+	await arriver_filtre(id, "Recherche d'une sélection")
+	check(app.navigation_controller.open_search_result({"kind": "nation", "id": "ENG", "route": "Sélections"}), "Recherche : sélection ouverte")
+	await settle()
+	await clic(nomme("InternationalNationDirectory"), "Recherche : ← Sélections")
+	if onglet() != "Disponibilités": await clic(nomme("InternationalTab_availability"), "Recherche d'une sélection : onglet Disponibilités")
+	liste_entiere(joueurs, "Recherche d'une sélection puis ← Sélections")
+
+	# Aucun joueur du club convoqué : la tuile « 0 » n'est pas un lien.
+	app.model.international.availability = dispo.merged({"absentCount": 1, "players": [lignes[1]]}, true)
+	await aller_fiche(id)
+	check(nomme("NationChiffreConvoques") != null and nomme("NationChiffreConvoquesLien") == null, "Tuile « 0 » convoqué : pas cliquable")
+	app.model.international.availability = avant
+	app.model.international.callups = convocations
+
+func absence(joueur: Dictionary) -> Control:
+	return nomme("InternationalAbsence_" + str(joueur.id).replace(":", "_"))
+
+func arriver_filtre(id: String, libelle: String) -> void:
+	await aller_fiche(id)
+	await clic(nomme("NationChiffreConvoquesLien"), libelle + " : tuile Convoqués")
+	liste_filtree(app.model.squad, libelle + " : arrivée depuis la fiche")
+
+func liste_filtree(joueurs: Array, libelle: String) -> void:
+	check(onglet() == "Disponibilités" and absence(joueurs[0]) != null and absence(joueurs[1]) == null, "%s : liste réduite à la nation (onglet %s)" % [libelle, onglet()])
+
+func liste_entiere(joueurs: Array, libelle: String) -> void:
+	check(onglet() == "Disponibilités" and absence(joueurs[0]) != null and absence(joueurs[1]) != null, "%s : liste entière (onglet %s)" % [libelle, onglet()])
+
 func verifier_pastilles(id: String) -> void:
 	await aller_fiche(id)
 	var editions := editions_de(id)
@@ -240,6 +329,7 @@ func run() -> void:
 	root.size = Vector2i(1280, 720)
 	await settle()
 	await verifier_convoques("FRA")
+	await verifier_filtre_ephemere("FRA")
 	await verifier_pastilles("FRA")
 	await verifier_bilan("FRA")
 	await verifier_classement("FRA")

@@ -73,6 +73,7 @@ static func open_target(app: Control, nation_id: String) -> bool:
 	if not target_available(app, nation_id): return false
 	var reading: Dictionary = app.management_ui.get("international", {})
 	reading.navigation_id = nation_id
+	Visuel.filtrer_nation(app, "")
 	app.management_ui.international_cible = ""
 	app.management_ui.international = reading
 	return true
@@ -86,7 +87,11 @@ static func preparer_lecture(app: Control, lecture: Dictionary) -> void:
 	app.management_ui.international_cible = ""
 	app.management_ui.international_section = str(lecture.get("section", ""))
 	if lecture.get("edition") is Dictionary: app.management_ui.international_editions = (lecture.edition as Dictionary).duplicate()
-	if lecture.get("section") == "availability": Visuel.filtrer_nation(app, str(lecture.get("nation", "")))
+	if lecture.get("section") == "availability":
+		var nation := str(lecture.get("nation", ""))
+		Visuel.filtrer_nation(app, nation)
+		# La navigation qui suit garde ce filtre ; toutes les autres le retirent (main_navigation.forget_subpages).
+		if not nation.is_empty(): app.management_ui.international_arrivee = true
 
 static func target_available(app: Control, nation_id: String) -> bool:
 	return not nation_id.is_empty() and not team_by_id(app.model, nation_id).is_empty()
@@ -274,7 +279,11 @@ static func build(app: Control) -> Control:
 	tabs.tab_changed.connect(func(index: int):
 		Visuel._fermer_fenetre(app)
 		if index != depart: app.management_ui.international_cible = ""
-		app.management_ui.international_section = sections[index])
+		app.management_ui.international_section = sections[index]
+		# Un changement d'onglet retire le filtre de nation : la page Disponibilités, déjà construite, est refaite.
+		if index != depart and Visuel.filtre_nation_actif(app):
+			Visuel.filtrer_nation(app, "")
+			_refaire_disponibilites(app, tabs))
 	# En-tête : onglets en pastilles (le TabContainer garde son nom et son ordre, sa barre est cachée).
 	var pastilles := SelVue.pastilles_onglets(tabs, sections, titres)
 	Visuel.marquer(pastilles)
@@ -282,6 +291,19 @@ static func build(app: Control) -> Control:
 	_add_play_button(app, page, international, names)
 	page.add_child(tabs)
 	return page
+
+## Remplace le contenu de l'onglet Disponibilités sans reconstruire l'écran (ni ajouter d'étape à l'historique).
+static func _refaire_disponibilites(app: Control, tabs: TabContainer) -> void:
+	var page := tabs.get_node_or_null("Disponibilités")
+	if page == null: return
+	var neuve := Visuel.disponibilites(app)
+	for enfant: Node in page.get_children():
+		page.remove_child(enfant)
+		enfant.queue_free()
+	for enfant: Node in neuve.get_children():
+		neuve.remove_child(enfant)
+		page.add_child(enfant)
+	neuve.free()
 
 static func _callups(app: Control, international: Dictionary, names: Dictionary) -> Control:
 	var view := G.v()

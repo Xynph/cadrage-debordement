@@ -422,6 +422,7 @@ static func _chiffres(app: Control, d: Dictionary) -> Control:
 	tuiles.add_child(_tuile("PROCHAIN MATCH", "—" if pr.is_empty() else SelVue._jj_mm(str(pr.date)), Charte.INTENSIF, adv, "hourglass", "NationChiffreProchain", voir_adversaire))
 	var n: int = (d.convoques as Array).size()
 	var voir_convoques := Callable()
-	if not load("res://ui/international_availability.gd").data(app.model).is_empty(): voir_convoques = func(): _ouvrir_disponibilites(app, str(d.id))
-	tuiles.add_child(_tuile("JOUEURS DU CLUB CONVOQUÉS", str(n), Charte.REPOS, "", "people", "NationChiffreConvoques", voir_convoques))
+	# Aucun convoqué : tuile neutre et sans clic.
+	if n > 0 and not load("res://ui/international_availability.gd").data(app.model).is_empty(): voir_convoques = func(): _ouvrir_disponibilites(app, str(d.id))
+	tuiles.add_child(_tuile("JOUEURS DU CLUB CONVOQUÉS", str(n), Charte.REPOS if n > 0 else Charte.IVOIRE_2, "", "people", "NationChiffreConvoques", voir_convoques))
 	return tuiles
