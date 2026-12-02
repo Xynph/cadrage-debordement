@@ -25,7 +25,7 @@ Pour qui reprend depuis GitHub, sans accès au PC de Léo. Tout ce qui est utile
 
 ## 2. Comment marche la CI
 
-Workflow : `.github/workflows/tests.yml` (« Tests JavaScript »). La batterie complète tourne sur `schedule` (cron `41 * * * *`, que GitHub exécute environ 3 fois par jour), sur `workflow_dispatch`, et sur une PR qui touche du Godot. Les PR touchant peu de fichiers passent en mode rapide (suites modifiées seulement, `CD_RAPIDE`). Les push sur `main` ne s'annulent plus entre eux (#1348). Le job final « Validation CI » agrège tout.
+Workflow : `.github/workflows/tests.yml` (« Tests JavaScript »). La batterie complète tourne sur `schedule` (cron `41 * * * *`, que GitHub exécute environ 3 fois par jour), sur `workflow_dispatch`, et sur une PR qui touche du Godot. Les PR touchant peu de fichiers passent en mode rapide (suites modifiées seulement, `CD_RAPIDE`). Les push sur `main` ne s'annulent plus entre eux (#1348) ; leur job Godot est sauté, la garde Godot des fusions a son propre workflow depuis le 02/12 (ci-dessous). Le job final « Validation CI » agrège tout.
 
 **Jobs « Suites n/10 »** (node pur).
 - Dix lots équilibrés par `ci/shard-tests.cjs` selon les poids de `ci/suite-weights.json` (section `js`, médiane des durées de runs verts plus 15 %).
@@ -33,13 +33,27 @@ Workflow : `.github/workflows/tests.yml` (« Tests JavaScript »). La batterie c
 - Chaque suite a son **budget** (fonction `budget()` de `ci/run-shard-suites.sh`, 180 s par défaut). Jamais relevé pour masquer une régression : seulement après mesure documentée en commentaire.
 - Délai du job : 50 min. Journaux groupés par suite, lignes `PASS tests/x.cjs (N s)` et `CD_CPU_PROFILE`, tableau dans le résumé du run.
 
-**Jobs « Godot n/6 »** (SDK Godot 4.7.2 réel).
+**Jobs « Godot n/7 »** (SDK Godot 4.7.2 réel).
 - Sept jobs depuis le 28/11 (`GODOT_SHARD_COUNT` dans `ci/ci-jobs.cjs`, `node ci/shard-tests.cjs <i> godot 7`), poids de la section `godot` de `ci/suite-weights.json` (remesurés le 28/11 sur 4 batteries).
 - Rendu logiciel (Mesa llvmpipe sous xvfb) : **environ 1 image par seconde** en 1920/2560 avant #1355. Toute attente comptée en images est donc piégeuse (voir section 3).
 - Exécution par `ci/run-godot-suites.sh` : plafond par suite dans `suite_limits` (300 s par défaut, 600 à 1200 s pour les suites de rendu), SDK obligatoire (une suite qui se saute faute de moteur échoue).
 - **Délai de 45 min** pour l'étape des suites (le job a 55 min). Une suite qui perd 600 à 900 s (bloquée, plafond atteint) fait couper le job entier : le rouge d'un shard peut venir d'une autre suite du même shard.
 - Les suites marquées `CD_MODES_HERITES` (ancien mode France) ne tournent jamais en CI.
 - Les tests Godot lancés en `--headless` (direct-da, temps-forts) sont moins touchés par la lenteur du rendu.
+
+**Garde Godot sur chaque push de `main`** (accord de Léo, 01/12/2026, transmis par le directeur ; renverse la décision écrite « jamais à chaque fusion »).
+- **Workflow à part** (accord de Léo via le directeur, 02/12/2026) : `.github/workflows/godot-garde.yml` (« Garde Godot »), sur push de `main` et `workflow_dispatch`, en **3 jobs « Godot i/3 »** (`GODOT_GARDE_COUNT` dans `ci/ci-jobs.cjs`, `node ci/shard-tests.cjs <i> godot-garde 3`) avec la **liste élargie de 18 suites** de `ci/godot-garde.txt` (sections `[minimale]` 11 suites puis `[elargie]` 7 suites en plus). Aucun job ni étape conditionnel : le run n'est vert que si les trois jobs réussissent, jamais une suite sautée comptée verte (`CD_GODOT_REQUIRED=1`, posé par `ci/run-godot-suites.sh`). Installation, délais (45/55 min) et plafonds par suite inchangés. Dans `tests.yml`, le job `godot` est de nouveau sauté sur push (schedule, `workflow_dispatch` et PR : 7 jobs, comme avant).
+- **Pourquoi à part.** La garde posée dans `tests.yml` (#1451) héritait du groupe de concurrence `tests-push-refs/heads/main` (`cancel-in-progress` faux) : chaque run attendait derrière le JS (50 à 84 min) et les runs en attente étaient annulés par les suivants. Constat du 02/12 : sur les 12 derniers push, 6 runs annulés avec 0 job (873f8ff, 71c2fc9, 73578ef, 935bfe2, a3c757e, 64aac59), donc presque aucun signal en rafale.
+- **En rafale** (groupe `godot-garde-main`, `cancel-in-progress` faux) : au plus un run en cours et un en attente. Le run en cours va au bout ; un nouveau push remplace le run en attente (annulé, 0 job, normal). Les commits intermédiaires sont couverts par le run suivant, qui teste le `main` plus récent ; un rouge peut donc venir de plusieurs fusions (`git log <dernier vert>..<rouge>`).
+- **Étapes recopiées** : `env` et étapes d'installation, de cache, de staging et d'import sont celles du job `godot` de `tests.yml` ; `tests/ci-godot-garde.cjs` échoue à la moindre différence. Changer l'un, c'est changer l'autre.
+- Pourquoi sur tout push et pas seulement ceux qui touchent Godot : en rafale, des pushs intermédiaires n'ont pas leur propre run, et `native/engine/` casse les suites Godot via le vrai worker. Un push purement documentaire lance aussi la garde (pas de classification dans ce workflow).
+- **PR prêtes touchant Godot** : la liste **minimale** (11 suites) s'ajoute au mode rapide, répartie sur les 7 jobs existants (aucun job de plus ; ≈ +7,5 min de runner, durée murale de la PR inchangée).
+- **Coût** (mesuré le 02/12) : jobs de 8, 10 et 11,7 min, soit **≈ 30 min de runner par run** (l'estimation initiale de 22 min était trop basse) ; **au plus 3 jobs en même temps** et, en rafale, **au plus un run toutes les ≈ 12 min** (durée du job le plus long), soit au pire ≈ 150 min de runner par heure de rafale. Le signal arrive en ≈ 12 min (≈ 24 min si un run était déjà en cours), sans dépendre de la batterie JS. Estimation par poids : 391/380/381 s plus ≈ 65 s de coût fixe.
+- **Liste garde-fou** : `shard-tests.cjs` lève une erreur claire si une suite de la liste est absente de `tests/`, ne pilote pas le SDK, porte `CD_MODES_HERITES` ou fait doublon ; jamais une liste vide ou tronquée au vert. Renommer ou supprimer une suite de la liste, c'est modifier la liste dans la même PR. `tests/ci-godot-garde.cjs` le vérifie (et que la minimale reste dans le mode rapide des PR).
+- **Alerte** (`main-rouge.yml` suit le workflow « Garde Godot », `ci/main-rouge.sh` avec `EVENT=push`) : quand un run `push` de la garde échoue, une relance unique des jobs en échec, puis, toujours rouge, le commentaire « GODOT ROUGE : <jobs>, run <url> » sur #591 (pas de doublon sous 3 h). **Pas de retour arrière automatique** (il reste réservé à la batterie horaire, chemin inchangé). Les push de « Tests JavaScript » ne déclenchent plus d'alerte ; un lancement manuel de la garde non plus.
+- **Relance en groupe à part** (`godot-garde-main-relance`, `github.run_attempt` > 1) : un push ne peut pas l'annuler et elle n'évince pas le commit en attente, donc l'alerte arrive même en rafale. Prix : au plus 6 jobs de garde pendant la relance d'un rouge.
+- **Période d'essai : deux semaines (jusqu'au 15/12/2026).** Informative : bilan des rouges instables (courrier-club sans graine, apres-match-jeu, bureau-da de 54 à 164 s selon le runner) avant de la tenir pour bloquante. Aucun plafond relevé, aucune suite retirée. **Consigne : mesurer le temps réel des 3 jobs sur les premiers push** et ajuster la liste si un job dépasse ≈ 10 min.
+- **La garde reste informative jusqu'au bilan du 15/12/2026** (décision du directeur, 02/12/2026) : depuis qu'elle a son propre workflow, une garde rouge ne bloque plus les outils de livraison (`delivery-readiness`, `chat-release`, `pr-preflight`, `auto-release` ne lisent que « Tests JavaScript ») ; seule reste l'alerte « GODOT ROUGE » sur #591, qui se traite avant toute fusion visuelle. **À trancher au bilan du 15/12 :** faire exiger par ces quatre outils le dernier run vert de « Garde Godot » sur `main`.
 
 **Branche `resultats-en-ligne`.** Branche orpheline où les workflows « à la demande » et « mesure monde » publient leurs résultats sous `runs/<id_du_run>/` (par exemple `suites.log`). Pratique pour lire un essai en ligne d'une suite précise sans refaire tourner toute la batterie.
 
@@ -49,6 +63,7 @@ Workflow : `.github/workflows/tests.yml` (« Tests JavaScript »). La batterie c
 
 ## 3. Familles de tests et pièges connus
 
+- **Garde Godot sur push (01/12, workflow à part le 02/12).** « GODOT ROUGE » sur #591 = au moins une des 18 suites de `ci/godot-garde.txt` rouge après relance dans un run « Garde Godot » (`gh run list --workflow "Garde Godot"` ; un run annulé sans job est une attente remplacée, pas un rouge) ; regarder d'abord les PR fusionnées depuis le dernier run vert de la garde (rouges en cascade), puis les suites instables connues (courrier-club sans graine, apres-match-jeu, bureau-da lent). Une suite renommée ou supprimée casse le job : mettre la liste à jour dans la même PR. Ne jamais relever un plafond pour la faire passer.
 - **Graine 3 : carton à la 5e minute.** Depuis #1315, la graine 3 prend un carton à la 5e minute ; l'écran d'arrêt met le match en pause jusqu'au choix du manager (voulu). Toute suite qui joue la graine 3 au-delà de la 5e minute doit cliquer « Reprendre » (modèle : #1335, #1345, #1359), sinon elle perd 600 à 900 s et fait couper le job.
 - **Essais de pénalité.** Ils valent +7 et n'ont pas de marqueur : un test qui compte les essais par marqueur doit les compter à part (#1360). Depuis #1356, les graines 7 et 1000 n'ont plus d'essai de pénalité : le plan « penalty-try » n'est plus exercé par ces graines.
 - **Graines et hasard.** Une carrière sans `CD_GODOT_SEED` tire `Math.random()`. Certains tests dépendent d'une graine fixe et repassent au rouge quand le moteur change ses tirages (liaison-monde, planche-* en graine 3). Fixer une graine n'affaiblit rien, à condition de vérifier le test vert sur plusieurs graines et rouge si on casse la fonction.
@@ -97,7 +112,7 @@ Workflow : `.github/workflows/tests.yml` (« Tests JavaScript »). La batterie c
 4. **« Déléguer le match »** : un clic dans le quart de seconde qui suit l'ouverture de l'avant-match est ignoré sans retour (négligeable). D'accord ?
 5. **Feuille déléguée après blessure du jour de match (#1363)** : la réparation déplace aussi 3 arrières au lieu de remplacer seulement le blessé. Est-ce voulu ?
 6. **Dépendance à la graine** : `match-liaison-monde` repassera au rouge si le moteur change ses tirages ; faut-il le rendre indépendant du moteur de match ?
-7. **Politique CI des push de `main`** (#1348) : confirmer que la batterie qui va jusqu'au bout à chaque fusion lui convient.
+7. **Politique CI des push de `main`** (#1348) : confirmer que la batterie qui va jusqu'au bout à chaque fusion lui convient. Garde Godot sur chaque push : accord de Léo du 01/12 pour un essai de deux semaines, bilan à faire ensuite.
 
 ## 7. Mesures du 01/12/2026 (chantier « CI fiable », point 1)
 

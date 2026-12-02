@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { allTestFiles, planShards } = require('../ci/shard-tests.cjs');
+const { allTestFiles, testFilesOnDisk, godotTestFiles, suitesForShard, planShards } = require('../ci/shard-tests.cjs');
+const { GODOT_SHARD_COUNT } = require('../ci/ci-jobs.cjs');
 const { classify, touchesGodot, readDiffs, suitesForCoverage } = require('../ci/test-coverage.cjs');
 
 const modification = file => ({ file, status: 'M', oldMode: '100644', newMode: '100644' });
@@ -147,11 +148,71 @@ test('les fichiers Godot rendent les jobs Godot obligatoires, les autres non', (
   for (const file of [
     'native/godot/main.gd', 'native/godot/ui/immersive08/coach_canvas.gd', 'native/godot/art/immersive08/stadium.png',
     'tests/godot-immersive08.gd', 'tests/godot-guide.cjs', 'tests/helpers/contextual_flow.gd', 'tests/helpers/godot-import-log.cjs',
-    'ci/run-godot-suites.sh', 'ci/godot-env.cjs', 'ci/shard-tests.cjs', 'ci/suite-weights.json', 'ci/legacy-modes.cjs',
+    'ci/run-godot-suites.sh', 'ci/godot-garde.txt', 'ci/godot-env.cjs', 'ci/shard-tests.cjs', 'ci/suite-weights.json', 'ci/legacy-modes.cjs',
     'scripts/build-godot-prototype.py', '.github/workflows/tests.yml'
   ]) assert.equal(touchesGodot(file), true, file);
   for (const file of [
     'dist/game.js', 'dist/style.css', 'docs/reception.md', 'README.md', 'tests/offline.cjs', 'tests/helpers/carriere-monde.cjs',
     'native/engine/worker.cjs', 'ci/quick-check.cjs', '.github/workflows/godot-sdk.yml'
   ]) assert.equal(touchesGodot(file), false, file);
+});
+
+// Trou du 02/12/2026 (accord de Léo via le directeur) : des suites qui pilotent le SDK sans s'appeler
+// tests/godot-* ne déclenchaient pas les jobs Godot ; leur partie jeu, sautée dans les lots « Suites », comptait PASS.
+test('une PR qui ne change qu’une suite pilotant le SDK, quel que soit son nom, rend les jobs Godot obligatoires', t => {
+  const suite = 'tests/small-window-contracts.cjs';
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-ci-godot-'));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=CI', '-c', 'user.email=ci@example.test',
+    '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  git('init', '-b', 'main');
+  fs.mkdirSync(path.join(cwd, 'tests'));
+  fs.copyFileSync(path.join(__dirname, '..', suite), path.join(cwd, suite));
+  git('add', '--all');
+  git('commit', '-m', 'base');
+  const base = git('rev-parse', 'HEAD').trim();
+  git('switch', '-c', 'pr');
+  fs.appendFileSync(path.join(cwd, suite), '\n// retouche\n');
+  git('commit', '-am', 'suite seule');
+  const head = git('rev-parse', 'HEAD').trim();
+  git('switch', 'main');
+  git('merge', '--no-ff', '--no-edit', 'pr');
+  const output = path.join(cwd, '.git', 'coverage-output.txt');
+  fs.writeFileSync(output, '');
+  execFileSync(process.execPath, [path.join(__dirname, '../ci/test-coverage.cjs')], {
+    cwd, env: { ...process.env, EVENT_NAME: 'pull_request', PR_BASE: base, PR_HEAD: head, GITHUB_OUTPUT: output }
+  });
+  assert.equal(fs.readFileSync(output, 'utf8'), 'coverage=full\ngodot=true\ntests_modifies=' + suite + '\n');
+});
+
+test('garde : chaque suite qui pilote le SDK, seule dans un diff, déclenche les jobs Godot qui l’exécutent', t => {
+  // Parcours de toutes les suites de tests/, par le contenu (même critère que les jobs Godot), sans liste à la main.
+  const sdk = godotTestFiles(testFilesOnDisk());
+  assert.ok(sdk.includes('tests/small-window-contracts.cjs') && sdk.length > 100, 'parcours vide ou tronqué');
+  assert.deepEqual(sdk.filter(file => !touchesGodot(file)), [], 'suites pilotant le SDK sans jobs Godot');
+  // Les jobs déclenchés l’exécutent, même en mode rapide et quel que soit son poids ; les lots « Suites » la gardent.
+  const avant = ['CD_RAPIDE', 'CD_RAPIDE_TESTS'].map(cle => [cle, process.env[cle]]);
+  t.after(() => {
+    for (const [cle, valeur] of avant) if (valeur === undefined) delete process.env[cle]; else process.env[cle] = valeur;
+  });
+  const actives = godotTestFiles();
+  process.env.CD_RAPIDE = '1';
+  process.env.CD_RAPIDE_TESTS = actives.join(' ');
+  const jobs = Array.from({ length: GODOT_SHARD_COUNT }, (_, i) => suitesForShard(i + 1, 'godot')).flat();
+  assert.deepEqual(jobs.sort(), actives.slice().sort());
+  const lots = suitesForCoverage('full', allTestFiles());
+  assert.deepEqual(actives.filter(file => !lots.includes(file)), []);
+  // Une suite nouvelle est reconnue par son contenu ; sans pilotage du SDK ou supprimée, elle ne l’est pas.
+  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-ci-sdk-'));
+  t.after(() => fs.rmSync(racine, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(racine, 'tests'));
+  // Chaîne coupée : écrite d’un bloc, cette suite-ci passerait elle-même pour une suite Godot.
+  const lecture = 'const exe = process' + '.env.CD_GODOT_';
+  fs.writeFileSync(path.join(racine, 'tests/nouvelle-exe.cjs'), lecture + 'EXE;\n');
+  fs.writeFileSync(path.join(racine, 'tests/nouvelle-executable.cjs'), lecture + 'EXECUTABLE;\n');
+  fs.writeFileSync(path.join(racine, 'tests/nouvelle-js.cjs'), 'const exe = null;\n');
+  assert.equal(touchesGodot('tests/nouvelle-exe.cjs', racine), true);
+  assert.equal(touchesGodot('tests/nouvelle-executable.cjs', racine), true);
+  assert.equal(touchesGodot('tests/nouvelle-js.cjs', racine), false);
+  assert.equal(touchesGodot('tests/supprimee.cjs', racine), false);
 });

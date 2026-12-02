@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs');
+const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { selectTests } = require('./select-tests.cjs');
 
@@ -25,13 +26,25 @@ function pathCoverage(file) {
 }
 
 // Fichiers Godot : jeu natif, suites Godot (tests/godot-*, leurs aides), lanceurs et plan des shards Godot,
-// préparation du projet. Un changement qui en touche un rend les jobs Godot obligatoires pour « Validation CI ».
+// préparation du projet, plus toute suite de tests/ qui pilote le SDK, quel que soit son nom.
+// Un changement qui en touche un rend les jobs Godot obligatoires pour « Validation CI ».
 const GODOT_PATHS = [
   /^native\/godot\//, /^tests\/godot-/, /^tests\/helpers\/(?:godot-[^/]*|[^/]*\.gd)$/,
-  /^ci\/(?:godot-[a-z-]+\.(?:cjs|json)|run-godot-[a-z]+\.(?:sh|cjs)|shard-tests\.cjs|suite-weights\.json|legacy-modes\.cjs)$/,
+  /^ci\/(?:godot-[a-z-]+\.(?:cjs|json|txt)|run-godot-[a-z]+\.(?:sh|cjs)|shard-tests\.cjs|suite-weights\.json|legacy-modes\.cjs)$/,
   /^scripts\/build-godot-prototype\.py$/, /^\.github\/workflows\/tests\.yml$/
 ];
-const touchesGodot = file => GODOT_PATHS.some(pattern => pattern.test(file));
+const REPO = path.resolve(__dirname, '..');
+// Reconnue par son contenu, avec le critère des jobs Godot (godotTestFiles) : aucune liste à la main
+// (accord de Léo via le directeur, 02/12/2026). Suite supprimée : plus rien à exécuter.
+function suitePiloteGodot(file, root) {
+  if (!/^tests\/[A-Za-z0-9._-]+\.cjs$/.test(file) || file === 'tests/harness.cjs') return false;
+  let source;
+  try { source = fs.readFileSync(path.join(root, file), 'utf8'); }
+  catch (error) { if (error.code === 'ENOENT') return false; throw error; }
+  // Chargé à l'appel : shard-tests.cjs charge lui-même ce module.
+  return require('./shard-tests.cjs').godotTestFiles([file], () => source).length > 0;
+}
+const touchesGodot = (file, root = REPO) => GODOT_PATHS.some(pattern => pattern.test(file)) || suitePiloteGodot(file, root);
 
 function classify(event, diffs) {
   if (event !== 'pull_request' || !diffs?.length || diffs.some(diff => !diff.length)) return 'full';
@@ -116,7 +129,8 @@ if (require.main === module) {
     execFileSync(process.execPath, ['--check', '--', file], { stdio: 'inherit' });
   }
   const coverage = classify(EVENT_NAME, diffs);
-  const godot = files.some(touchesGodot);
+  // Contenu lu dans le dépôt classé (dossier courant), pas dans celui du script.
+  const godot = files.some(file => touchesGodot(file, process.cwd()));
   // Suites modifiées ou ajoutées par le changement : toujours exécutées en mode rapide, quel que soit leur poids.
   const modifiees = diffs ? [...new Set(diffs.flat().filter(c => c.status !== 'D').map(c => c.file))]
     .filter(f => /^tests\/[A-Za-z0-9._-]+\.cjs$/.test(f) && f !== 'tests/harness.cjs').sort() : [];
