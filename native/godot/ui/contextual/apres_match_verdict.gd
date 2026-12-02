@@ -2,6 +2,8 @@ extends "res://ui/contextual/apres_match_bandeau.gd"
 ## Après-match (apres_match.gd), morceau : colonne de gauche : « Pourquoi », fil du score, Gabi, sous-page « Voir plus ».
 ## Chaîne d'héritage de l'écran : socle ← outils ← joueurs ← bandeau ← verdict ← classement ← apres_match.gd.
 
+const AgendaTouche = preload("res://ui/immersive08/calendar_agenda.gd")
+
 ## Écran et libellé du lien d'un levier : la section où l'on agit (composition, consignes du plan de jeu, entraînement
 ## de la discipline, condition dans l'effectif, préparation), sinon la route du moteur. {} sans destination.
 static func cible_levier(raison: Dictionary) -> Dictionary:
@@ -83,6 +85,131 @@ func _pourquoi(parent: VBoxContainer) -> void:
 	plus.name = "ApresMatchVoirPlus"
 	plus.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	parent.add_child(plus)
+	_touche(parent)
+
+## Le relevé strict existe seulement sur les rencontres du manager enregistrées avec le compteur de lancers.
+static func releve_touche(stats: Variant) -> Dictionary:
+	if not stats is Dictionary: return {}
+	var lancers: Variant = stats.get("lineoutThrows")
+	var gardes: Variant = stats.get("lineoutsWon")
+	if not (lancers is float or lancers is int) or not (gardes is float or gardes is int): return {}
+	if lancers < gardes or gardes < 0 or int(lancers) != lancers or int(gardes) != gardes: return {}
+	return {"lancers": int(lancers), "gardes": int(gardes)}
+
+func bilan_touche() -> Dictionary:
+	if str(model.get("meta", {}).get("mode", "")) != "world" or not bool(_live().get("finished", false)): return {}
+	var resultats: Variant = _live().get("stats")
+	var paire: Variant = _live().get("pair")
+	if not resultats is Array or resultats.size() != 2 or not paire is Array or paire.size() != 2: return {}
+	var camp: int = paire.find(model.get("club", {}).get("id"))
+	if camp < 0: return {}
+	var actuel := releve_touche(resultats[camp])
+	var date := str(_fixture().get("date", ""))
+	var planning: Dictionary = model.get("calendarPlanning", {})
+	var seances: Array = planning.get("sessions", [])
+	var historique: Array = model.get("clubLife", {}).get("performanceAnalysis", {}).get("matches", [])
+	var bilan := {"actuel": actuel}
+	var atelier := ""
+	var a_venir := false
+	for s: Dictionary in seances:
+		if str(s.get("label", "")) != "Atelier touche": continue
+		var jour := str(s.get("date", ""))
+		if date.length() != 10 or jour.length() != 10: continue
+		if jour >= date:
+			if not a_venir or jour < atelier: atelier = jour
+			a_venir = true
+		elif not a_venir and jour > atelier:
+			atelier = jour
+	var matchs := 0
+	var mesures := 0
+	var lancers := 0
+	var gardes := 0
+	if not atelier.is_empty() and not a_venir:
+		for r: Dictionary in historique:
+			var jour := str(r.get("date", ""))
+			if jour.length() != 10 or jour <= atelier or jour >= date: continue
+			matchs += 1
+			var compte := releve_touche(r.get("stats"))
+			if compte.is_empty(): continue
+			mesures += 1
+			lancers += int(compte.lancers)
+			gardes += int(compte.gardes)
+		if matchs < 3:
+			bilan.merge({"atelier": atelier, "matchs": matchs + 1, "mesures": mesures + (0 if actuel.is_empty() else 1),
+				"lancers": lancers + int(actuel.get("lancers", 0)), "gardes": gardes + int(actuel.get("gardes", 0))})
+	elif a_venir:
+		bilan.merge({"atelier": atelier, "prevu": true})
+	if bilan.has("atelier") or int(actuel.get("lancers", 0)) == 0: return bilan
+	var taux := float(actuel.gardes) / int(actuel.lancers)
+	if taux >= 0.7: return bilan
+	# Même seuil ponctuel que le compte rendu. À faible volume, demander le recul des analyses (3 matchs, 10 lancers, 55 %).
+	if int(actuel.lancers) < 5:
+		var recul := {"matchs": 1, "lancers": int(actuel.lancers), "gardes": int(actuel.gardes)}
+		for r: Dictionary in historique:
+			if str(r.get("date", "")) >= date or recul.matchs >= 3: continue
+			var compte := releve_touche(r.get("stats"))
+			if compte.is_empty() or int(compte.lancers) == 0: continue
+			recul.matchs += 1
+			recul.lancers += int(compte.lancers)
+			recul.gardes += int(compte.gardes)
+		if recul.matchs < 3 or recul.lancers < 10 or float(recul.gardes) / recul.lancers > 0.55: return bilan
+	var cible := _creneau_touche(planning, date)
+	if not cible.is_empty(): bilan["cible"] = cible
+	return bilan
+
+func _creneau_touche(planning: Dictionary, date: String) -> Dictionary:
+	var prochain: Dictionary = {}
+	for f: Dictionary in planning.get("fixtures", model.get("calendar", [])):
+		var jour := str(f.get("date", ""))
+		if bool(f.get("played", false)) or jour.length() != 10 or jour <= date: continue
+		if prochain.is_empty() or jour < str(prochain.date): prochain = f
+	if prochain.is_empty(): return {}
+	var aujourd_hui := str(planning.get("today", ""))
+	var limite: String = date if date > aujourd_hui else aujourd_hui
+	var semaine: Array = AgendaTouche.week(aujourd_hui)
+	var entraine := bool(model.get("meta", {}).get("trained", false))
+	var secours: Dictionary = {}
+	for s: Dictionary in planning.get("sessions", []):
+		var jour := str(s.get("date", ""))
+		var kind := str(s.get("kind", ""))
+		if s.get("fixtureId") != prochain.get("id") or not kind in ["team", "skills", "tactics"] or jour <= limite or jour >= str(prochain.date): continue
+		if bool(s.get("swapped", false)) or (entraine and jour in semaine): continue
+		var cible := {"kind": "training", "id": "team", "atelier_touche": {"date": jour, "id": str(s.get("id", ""))}}
+		if kind == "team": return cible
+		if secours.is_empty(): secours = cible
+	return secours
+
+func _touche(parent: VBoxContainer) -> void:
+	var bilan := bilan_touche()
+	if bilan.is_empty(): return
+	var cadre := _panneau(Charte.PANNEAU, 16, 8)
+	cadre.name = "ApresMatchTouche"
+	parent.add_child(cadre)
+	var col := _v(3)
+	cadre.add_child(col)
+	var compte: Dictionary = bilan.actuel
+	var titre := "Touche · données de lancer indisponibles"
+	if not compte.is_empty():
+		titre = "Touche · aucun lancer joué par notre équipe" if compte.lancers == 0 else "Touche · %d/%d ballons conservés sur nos lancers" % [compte.gardes, compte.lancers]
+	var legende := "Alignements joués. Hors remises rapides, lancers adverses et phases arrêtées avant le lancer."
+	if int(compte.get("lancers", 0)) in range(1, 10): legende += " Échantillon court."
+	var haut := _texte(titre, 16, Charte.IVOIRE, Charte.TITRE_GRAS, true)
+	haut.name = "ApresMatchToucheMesure"
+	col.add_child(haut)
+	col.add_child(_texte(legende, 13, Charte.IVOIRE_2, Charte.TEXTE, true))
+	if bilan.has("atelier"):
+		var date := str(bilan.atelier)
+		var message := "Atelier touche au programme du %s/%s/%s." % [date.substr(8), date.substr(5, 2), date.substr(0, 4)]
+		if not bool(bilan.get("prevu", false)):
+			message += " Depuis · %d/%d matchs renseignés" % [bilan.mesures, bilan.matchs]
+			if bilan.lancers > 0: message += ", %d/%d ballons conservés sur nos lancers" % [bilan.gardes, bilan.lancers]
+			message += ". Recul limité."
+		col.add_child(_texte(message, 14, Charte.IVOIRE_2, Charte.TEXTE, true))
+	if bilan.has("cible"):
+		var action := _lien("Préparer un atelier touche →", bilan.cible, 15, true)
+		action.name = "ApresMatchAtelierTouche"
+		action.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		col.add_child(action)
 
 ## Fil du score : chaque essai et coup de pied réussi (`direct.marques`), sigle du club, minute, auteur, score.
 func _fil_du_score(parent: VBoxContainer) -> void:

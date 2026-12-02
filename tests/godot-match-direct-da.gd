@@ -648,6 +648,7 @@ func run() -> void:
 		view.fermer_fenetre()
 		await wait_command()
 	await pause_toujours_cliquable()
+	await pause_fenetre_rouverte()
 	finir()
 
 ## Pause toujours cliquable (Léo, 26/11/2026) : jamais grisée tant que le match n'est pas fini ; si le moteur est occupé,
@@ -809,6 +810,65 @@ func _command(c: String, p: Dictionary = {}) -> bool:
 	check(faux_app.sent.size() == 1, "Préparation : moteur libre, envoi direct")
 	contexte.free()
 	faux_app.free()
+
+## Petites fenêtres enchaînées (défaut #591) : la pause ne se perd jamais quand une 2e fenêtre s'ouvre avant la réponse du
+## moteur à la reprise demandée par la fermeture de la 1re, quelle que soit la lenteur de cette réponse.
+func pause_fenetre_rouverte() -> void:
+	var view := surface()
+	if view == null: check(false, "Fenêtres enchaînées : écran du direct introuvable"); return
+	await until(func(): return not app.waiting, 20000)
+	if bool(app.model.live.get("paused", false)): await command("pause", {"paused": false})
+	await settle(4)
+	app.timer.stop()
+	var en_pause := func() -> bool: return bool(app.model.live.get("paused", false))
+	# 1. TÉMOIN (déjà vert avant le correctif, il ne prouve pas le défaut : seuls les cas 2 et 3 le prouvent). Vrai moteur : la 1re fenêtre met le match en pause, sa fermeture demande la reprise ; la 2e s'ouvre dans la foulée,
+	# avant toute réponse : le match reste en pause tant qu'elle est ouverte.
+	view.ouvrir_fiche_club(0)
+	await until(func(): return en_pause.call() and not app.waiting, 20000)
+	check(view.fenetre_ouverte() and en_pause.call(), "Fenêtres enchaînées : témoin, 1re fenêtre ouverte, match en pause")
+	view.fermer_fenetre()
+	check(app.waiting, "Fenêtres enchaînées : la reprise est en route à la fermeture")
+	view.ouvrir_fiche_club(1)
+	await until(func(): return not app.waiting, 20000)
+	# La pause redemandée part dès la réponse : on attend son propre aller-retour.
+	await until(func(): return en_pause.call() and not app.waiting, 20000)
+	await settle(6)
+	check(view.fenetre_ouverte() and en_pause.call(), "Fenêtres enchaînées : 2e fenêtre ouverte avant la réponse, le match est en pause")
+	view.fermer_fenetre()
+	await until(func(): return not en_pause.call() and not app.waiting, 20000)
+	await settle(6)
+	check(not view.fenetre_ouverte() and not en_pause.call() and not app.waiting, "Fenêtres enchaînées : 2e fenêtre fermée, le match repart")
+	# 2. Moteur lent (reprise sans réponse depuis plus longtemps que n'importe quel délai raisonnable) : état posé à la main,
+	# comme les autres cas de pause. La reprise est mise en file derrière la minute en route, la 2e fenêtre s'ouvre ensuite.
+	await command("pause", {"paused": true})
+	await settle(4)
+	check(en_pause.call(), "Fenêtres enchaînées : match arrêté avant le cas du moteur lent")
+	app.waiting = true
+	view.call("_relancer")
+	# Réponse lente sans rien attendre : la demande est vieillie à la main (là où le jeu la datait, l'ancien délai de 5 s).
+	if "_reprise_ms" in view: view.set("_reprise_ms", Time.get_ticks_msec() - 60000)
+	view.ouvrir_fiche_club(1)
+	check(view.fenetre_ouverte() and view.get("_pause_voulue") == 1 and view.get("_reprendre_apres") == true, "Fenêtres enchaînées : réponse lente, la 2e fenêtre redemande la pause (%s)" % str(view.get("_pause_voulue")))
+	app.waiting = false
+	await settle(6)
+	check(en_pause.call() and not app.waiting, "Fenêtres enchaînées : réponse lente, le match est resté en pause sous la 2e fenêtre")
+	view.fermer_fenetre()
+	await until(func(): return not en_pause.call() and not app.waiting, 20000)
+	await settle(6)
+	check(not en_pause.call(), "Fenêtres enchaînées : réponse lente, la fermeture de la 2e fenêtre relance le match")
+	# 3. Reprise encore en file (pas envoyée) quand le moteur se libère : la 2e fenêtre ouverte à cet instant garde la pause.
+	await command("pause", {"paused": true})
+	await settle(4)
+	app.waiting = true
+	view.call("_relancer")
+	app.waiting = false
+	view.ouvrir_fiche_club(0)
+	await settle(6)
+	check(view.fenetre_ouverte() and en_pause.call() and not app.waiting, "Fenêtres enchaînées : reprise en file annulée par la 2e fenêtre, le match reste en pause")
+	view.fermer_fenetre()
+	await until(func(): return not en_pause.call() and not app.waiting, 20000)
+	await settle(6)
+	check(not en_pause.call(), "Fenêtres enchaînées : reprise en file, la fermeture relance le match")
 
 func capture(nom: String) -> void:
 	if DisplayServer.get_name() == "headless": return

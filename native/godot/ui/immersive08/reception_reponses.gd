@@ -96,7 +96,14 @@ static func _open_international(app: Control, event: Dictionary) -> void:
 		return
 	app.management_ui.international_section = "offers" if event.action == "national_job" else "callups"
 	if _has_match_sheet(app, event): app.management_ui.international_section = "sheet"
-	app.management_ui.international_nation = str(event.get("nation", ""))
+	if event.get("offerExpired", false):
+		app.management_ui.international_nation = ""
+		app.management_ui.international_cible = ""
+		var lecture: Dictionary = app.management_ui.get("international", {})
+		lecture.navigation_id = ""
+		app.management_ui.international = lecture
+	else:
+		app.management_ui.international_nation = str(event.get("nation", ""))
 	app._navigate("Sélections")
 
 static func _is_club_return(app: Control, event: Dictionary) -> bool:

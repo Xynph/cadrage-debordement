@@ -485,9 +485,11 @@ static func _plage(a: String, b: String) -> String:
 # ---------------------------------------------------------------- Offres
 
 ## Clic direct : le choix du rôle (Club + sélection / Sélection seule) est le clic final, sans seconde confirmation.
-static func _prendre(app: Control, nation: String, _nom: String, role: String) -> void:
+static func _prendre(app: Control, nation: String, _nom: String, role: String, offer_id: String = "") -> void:
 	_fermer_fenetre(app)
-	app._command("national_take_job", {"nation": nation, "role": role, "confirmed": true})
+	var payload := {"nation": nation, "role": role, "confirmed": true}
+	if not offer_id.is_empty(): payload.offerId = offer_id
+	app._command("national_take_job", payload)
 
 static func _quitter(app: Control) -> void:
 	app._command("national_leave_job", {"confirmed": true})
@@ -504,10 +506,11 @@ static func _jobs(app: Control, international: Dictionary) -> Array:
 static func _boutons_offre(app: Control, parent: Control, job: Dictionary, role: String, taille: int = 17) -> void:
 	var nation := str(job.nation)
 	var nom := str(job.get("name", nation))
+	var offer_id := str(job.get("offerId", ""))
 	if role != "nation":
-		var dual := _pilule("Club + sélection", DUAL, _prendre.bind(app, nation, nom, "dual"), "NationalJobDual_" + nation, "shield", taille)
+		var dual := _pilule("Club + sélection", DUAL, _prendre.bind(app, nation, nom, "dual", offer_id), "NationalJobDual_" + nation, "shield", taille)
 		parent.add_child(dual)
-	var seule := _pilule("Sélection seule", SEULE, _prendre.bind(app, nation, nom, "nation"), "NationalJobOnly_" + nation, "flag", taille)
+	var seule := _pilule("Sélection seule", SEULE, _prendre.bind(app, nation, nom, "nation", offer_id), "NationalJobOnly_" + nation, "flag", taille)
 	parent.add_child(seule)
 
 static func _pied_offres(app: Control, view: Control, role: String) -> void:

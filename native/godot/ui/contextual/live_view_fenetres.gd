@@ -10,9 +10,10 @@ func _suspendre() -> void:
 	var live := _live()
 	if live.is_empty() or live.get("finished", false): return
 	var etat := _etat_bandeau()
-	# Une petite fenêtre rouverte juste après en avoir fermé une : la reprise demandée à la fermeture est encore en
-	# route (bandeau toujours sur « Reprendre ») ; la pause est redemandée dès la réponse du jeu.
-	if str(etat.pause) != "PAUSE" and app.waiting and Time.get_ticks_msec() - _reprise_ms < 5000:
+	# Une petite fenêtre rouverte juste après en avoir fermé une : la reprise demandée à la fermeture n'a pas encore de
+	# réponse (envoyée, ou en file derrière une minute en route, bandeau toujours sur « Reprendre ») ; la pause est
+	# redemandée dès la réponse du jeu, aussi lente soit-elle.
+	if _reprise_en_route and (app.waiting or _pause_voulue < 0):
 		_reprendre_apres = true
 		_pause_voulue = 1
 		_pause_clic = false
@@ -34,11 +35,13 @@ func _relancer() -> void:
 	_reprendre_apres = false
 	var live := _live()
 	if live.is_empty() or live.get("finished", false) or not director._talk().is_empty(): return
-	_reprise_ms = Time.get_ticks_msec()
 	if app.waiting or app.closing or app.connection_error:
 		_pause_voulue = -1
 		_pause_clic = false
-	elif live.get("paused", false): director.command("pause", {"paused": false})
+		_reprise_en_route = true
+	elif live.get("paused", false):
+		_reprise_en_route = true
+		director.command("pause", {"paused": false})
 
 # --- Menu du match (Échap) ----------------------------------------------------------
 
