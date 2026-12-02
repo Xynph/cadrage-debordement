@@ -29,6 +29,11 @@ const HORS_CARRIERE := ["Accueil", "Création", "Packs"]
 const EXTRAS := [
 	{"id": "calendrier-semaine", "libelle": "Calendrier (semaine)", "type": "calendrier_semaine"},
 	{"id": "calendrier-aide", "libelle": "Calendrier · fenêtre du « ? »", "type": "calendrier_aide"},
+	## Agenda du calendrier hors Compétitions : club japonais sous 1920 × 1080 (club_views) et sélectionneur sans club (carrière nation_only).
+	{"id": "calendrier-club-japon", "libelle": "Calendrier · page simple d'un club japonais", "type": "agenda"},
+	{"id": "calendrier-club-japon-detail", "libelle": "Calendrier · petite fenêtre d'un match (club japonais)", "type": "agenda", "detail": true},
+	{"id": "calendrier-nation", "libelle": "Calendrier · agenda du sélectionneur sans club", "type": "agenda"},
+	{"id": "calendrier-nation-detail", "libelle": "Calendrier · petite fenêtre d'un match du sélectionneur", "type": "agenda", "detail": true},
 	{"id": "entrainement-semaine", "libelle": "Entraînement · onglet Semaine", "type": "entrainement_onglet", "onglet": 0},
 	{"id": "tactique-consignes", "libelle": "Tactique · onglet Consignes (depuis la Composition)", "type": "tactique_onglet", "onglet": 1},
 	{"id": "tactique-phases", "libelle": "Tactique · onglet Phases arrêtées (depuis la Composition)", "type": "tactique_onglet", "onglet": 2},
@@ -1077,6 +1082,17 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			if aide == null: return {"statut": "echec", "note": "« ? » du Calendrier absent"}
 			aide.pressed.emit()
 			await stabiliser()
+		"agenda":
+			app._navigate("Calendrier")
+			await stabiliser()
+			if bool(ecran.get("detail", false)):
+				var lignes: Array = app.find_children("*", "Button", true, false).filter(func(b: Button): return b.has_meta("fixture_id") and b.is_visible_in_tree())
+				if lignes.is_empty(): return {"statut": "indisponible", "note": "aucune rencontre dans l'agenda"}
+				var choisie: Button = lignes[0]
+				for ligne: Button in lignes:
+					if bool(ligne.get_meta("joue", false)): choisie = ligne
+				choisie.pressed.emit()
+				await stabiliser()
 		"calendrier_semaine":
 			app._navigate("Calendrier")
 			await stabiliser()
@@ -1603,6 +1619,7 @@ func refermer(ecran: Dictionary) -> void:
 		load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
 		app.management_ui.erase("recherche_ciblee")
 	if str(ecran.type) == "calendrier_aide": load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
+	if str(ecran.type) == "agenda" and bool(ecran.get("detail", false)): load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
 	if str(ecran.type) == "calendrier_semaine":
 		var mois: Node = app.find_child("CarnetCalendar", true, false)
 		if mois != null and mois.has_method("_view_as"): mois._view_as("month")

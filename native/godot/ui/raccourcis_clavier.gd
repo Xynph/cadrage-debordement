@@ -173,6 +173,11 @@ func _retour() -> bool:
 	if is_instance_valid(club_retour) and club_retour.is_visible_in_tree():
 		club_retour.pressed.emit()
 		return true
+	# Sous-page de Classements (rencontre, archives des saisons) : Échap revient au classement.
+	var classement_retour: Button = app.root_content.find_child("CompetitionPageBack", true, false) as Button
+	if is_instance_valid(classement_retour) and classement_retour.is_visible_in_tree():
+		classement_retour.pressed.emit()
+		return true
 	var navigation: Node = app.get("navigation_controller")
 	if app.route in ["Comparateur", "Préparation Europe"]:
 		var origine := app.root_content.find_child("ComparateurRetour" if app.route == "Comparateur" else "EuropeRetour", true, false) as Button
