@@ -347,10 +347,7 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 	# Composition (choix de Léo du 19/11/2026, variante 1) : page dédiée à toutes les tailles, avec son propre en-tête.
 	if app.route == "Composition": return TacticsCanvas
 	if app.route == "Calendrier" and Selections.nation_only(app.model): return null
-	# Calendrier (choix de Léo du 01/12/2026) : Compétitions › Calendrier pour nationale/champ dès 1280 × 720 ;
-	# ailleurs (autres championnats, petites fenêtres) l'agenda groupé par mois (ClubViews.calendar), à toutes les tailles.
-	if app.route=="Calendrier":
-		return Competition if size.x>=1280 and size.y>=720 and app.model.meta.get("leagueId") in ["nationale","champ"] else null
+	if app.route=="Calendrier" and size.x>=1280 and size.y>=720 and app.model.meta.get("leagueId") in ["nationale","champ"]: return Competition
 	if size.x<1920 or size.y<1080:
 		if size.x<RICH_MIN_SIZE.x or size.y<RICH_MIN_SIZE.y or app.route not in RICH_FROM_720P: return null
 	if _is_training(app): return Training

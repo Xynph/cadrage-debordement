@@ -29,7 +29,7 @@ const HORS_CARRIERE := ["Accueil", "Création", "Packs"]
 const EXTRAS := [
 	{"id": "calendrier-semaine", "libelle": "Calendrier (semaine)", "type": "calendrier_semaine"},
 	{"id": "calendrier-aide", "libelle": "Calendrier · fenêtre du « ? »", "type": "calendrier_aide"},
-	## Agenda du calendrier hors Compétitions : club japonais / petites fenêtres (club_views) et sélectionneur sans club (carrière nation_only).
+	## Agenda du calendrier hors Compétitions : club japonais sous 1920 × 1080 (club_views) et sélectionneur sans club (carrière nation_only).
 	{"id": "calendrier-club-japon", "libelle": "Calendrier · page simple d'un club japonais", "type": "agenda"},
 	{"id": "calendrier-club-japon-detail", "libelle": "Calendrier · petite fenêtre d'un match (club japonais)", "type": "agenda", "detail": true},
 	{"id": "calendrier-nation", "libelle": "Calendrier · agenda du sélectionneur sans club", "type": "agenda"},

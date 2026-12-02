@@ -189,7 +189,7 @@ static func _territory(app: Control) -> Control:
 	row.add_child(G.button("CRÉDITS & LICENCES", app._credits))
 	return page
 
-## Calendrier hors Compétitions › Calendrier (autres championnats, fenêtres < 1280x720) : agenda groupé par mois (choix de Léo du 01/12/2026).
+## Calendrier hors Compétitions › Calendrier (fenêtres < 1920x1080 ; nationale/champ : < 1280x720) : agenda groupé par mois (choix de Léo du 01/12/2026).
 static func calendar(app: Control) -> Control:
 	return load("res://ui/agenda_calendrier.gd").club(app)
 

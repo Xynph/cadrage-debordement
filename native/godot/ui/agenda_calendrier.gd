@@ -1,6 +1,6 @@
 extends RefCounted
 ## Agenda du calendrier hors Compétitions › Calendrier (choix de Léo du 01/12/2026). Aucune donnée inventée : absent du moteur = rien affiché.
-##   Club (autres championnats que nationale/champ, et toutes les fenêtres < 1280x720) : liste groupée par mois,
+##   Club (fenêtres < 1920x1080 ; nationale/champ : < 1280x720 seulement) : liste groupée par mois,
 ##     lignes « domicile · score · extérieur », barre de couleur par compétition et pastilles V / N / D ;
 ##   Sélectionneur sans club : bandes datées par fenêtre de compétition, rencontres en pastilles cliquables, trait « Aujourd'hui ».
 ## Partout : un clic sur une ligne ouvre la petite fenêtre du match (anthracite), un clic sur l'adversaire ouvre sa fiche.

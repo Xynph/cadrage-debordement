@@ -382,8 +382,7 @@ func japan(compact: bool) -> void:
 				else:
 					app._navigate("Calendrier")
 					await settle()
-					# Calendrier japonais = agenda (accord de Léo via le directeur, 01/12) : même lien vers la préparation, autre nom.
-					if not await edition_action("CalendarJapanPreparation"): return
+					if not await edition_action("CompetitionJapanLink"): return
 				check(app.route=="Préparation","Le calendrier ouvre la préparation japonaise")
 			3: app._navigate("Bureau")
 		await settle()
