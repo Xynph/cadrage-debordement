@@ -165,6 +165,6 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - Critère de fin : option choisie par Léo, intégrée, testée (signe présent seulement quand un mot attend, éteint après lecture).
 
 ### P3. Gabi : détails relevés au contrôle de #1454 (02/12/2026, non bloquants)
-- La carte « Premiers pas » du Bureau peut afficher « 0 sur 3 » avec 3 pastilles alors que le guidage compte 5 pas : à confirmer (pas montrés selon la date).
+- « 0 sur 3 » : carte et guidage comptent la même liste ; 3 pas seulement quand la carrière n'a pas de préparation (créée sans départ choisi : tests, sondes), amicaux et stage n'existant pas. L'écran de création envoie toujours un départ (5 pas). À trancher : départ « Veille du match », amicaux et stage (confiés au staff, non modifiables) restent listés comme à faire.
 - À 2560×1440, le bas de la bulle ouverte dépasse de quelques pixels sous le bloc Saison (rien de couvert).
-- À trancher par Léo : en avant-match, les alertes fatigue / protocole des Bleus peuvent encore ouvrir la bulle seules ; la bulle ouverte se referme seule après le temps de lecture.
+- La bulle ouverte se referme seule après le temps de lecture.
