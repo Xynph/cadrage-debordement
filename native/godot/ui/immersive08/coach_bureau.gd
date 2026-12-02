@@ -132,7 +132,7 @@ func _disposer_bureau(zone: Control) -> void:
 		_bureau_suivre.disabled = app.waiting or not app._live().is_empty()
 	C.plancher = plancher_page
 	_poser_figure_bureau(zone, w, h, pad, buste_w, buste_h)
-	if is_instance_valid(_bureau_figure):
+	if is_instance_valid(_bureau_figure) and _bureau_figure.visible:
 		bulle.cible = _bureau_figure.position + Vector2(_bureau_figure.size.x * 0.5, _bureau_figure.size.y * 0.3) - bulle.position
 		bulle.queue_redraw()
 	_maj_bulle_fixe()
@@ -206,6 +206,9 @@ func _poser_figure_bureau(zone: Control, w: float, h: float, pad: float, buste_w
 			_bureau_figure.accept_event(); _clic_bandeau())
 	zone.add_child(_bureau_figure)
 	D.place(_bureau_figure, Rect2(w - pad - buste_w, h - 8 - buste_h, buste_w, buste_h))
+	# Un seul Gabi à la fois (choix de Léo, 02/12) : pendant les premiers pas, c'est le guide du menu (gabi_guidage.gd) ;
+	# Gabi en pied revient une fois les pas faits ou le guide masqué. Sa place reste réservée : rien ne bouge.
+	_bureau_figure.visible = not premiers_pas_visibles()
 	var source := _source_pied()
 	if source == null: return
 	_bureau_figure.texture = source.texture
@@ -295,7 +298,21 @@ func _carte_premiers_pas(page: Control, rect: Rect2, liste: Array, objectif: Dic
 	# une fois dans l'arbre le minimum retombe : on repose la hauteur voulue pour qu'ils restent dans le bandeau.
 	for pose: Button in [etats, ouvrir, bouton, masquer]:
 		pose.set_deferred("size", Vector2(pose.size.x, bouton_h * C.density))
+	# Points des « i » gardés en petite fenêtre (« Gabl » à 1280) : même police, sans hinting.
+	for pose: Button in [ouvrir, bouton, masquer]: pose.add_theme_font_override("font", _police_nette())
 	return rect.size.y
+
+## Police des boutons sans hinting : selon la position verticale du texte, le hinting léger efface le point des « i »
+## de Barlow Condensed (14-16 px). Gardée par Gabi (libérée avec lui : une variable statique fuirait à la sortie).
+var _nette: Font
+func _police_nette() -> Font:
+	if _nette == null:
+		_nette = C.BOLD
+		if C.BOLD is FontFile:
+			var copie := (C.BOLD as FontFile).duplicate() as FontFile
+			copie.hinting = TextServer.HINTING_NONE
+			_nette = copie
+	return _nette
 
 func _suivre_premier_pas(action: Dictionary) -> void:
 	if app.waiting or not app._live().is_empty(): return

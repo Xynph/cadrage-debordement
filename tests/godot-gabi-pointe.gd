@@ -10,6 +10,7 @@ extends SceneTree
 ## - 1280 × 720 : textes de la carte « Premiers pas », de la bulle fixe et des boutons de la bulle ouverte à 13 px réels
 ##   au moins ; panneau des options ajusté à son contenu.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
+const PremiersPas = preload("res://guide/gabi_premiers_pas.gd")
 const TAILLES := [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]
 var app: Control
 var checks := 0
@@ -122,11 +123,15 @@ func run() -> void:
 			check(message.get("action") is Dictionary and not (message.action as Dictionary).is_empty(), "Carrière neuve : un conseil de Gabi avec action")
 		# Carte « Premiers pas » à 1280 : 13 px réels au moins ; puis masquée (sa hauteur décide si Gabi tient en pied
 		# à 720 px : masquée, il y est toujours, comme sur les captures du vérificateur).
+		# Un seul Gabi (choix de Léo, accord de Léo via le directeur, 02/12) : pendant les premiers pas, Gabi en pied
+		# est masqué. Le guide est donc remis puis masqué à chaque taille (mêmes contrôles, mêmes seuils).
+		PremiersPas.remettre(coach.profile)
+		app._navigate("Bureau"); await settle(10)
 		var carte: Control = app.root_content.find_child("GabiPremiersPasCarte", true, false)
-		if t.x == 1280 and carte != null and carte.is_visible_in_tree():
-			polices(nom + " Premiers pas", carte)
+		if carte != null and carte.is_visible_in_tree():
+			if t.x == 1280: polices(nom + " Premiers pas", carte)
 			var masquer: Button = app.root_content.find_child("GabiPremiersPasMasquer", true, false)
-			check(masquer != null, nom + " : Premiers pas masquable")
+			if t.x == 1280: check(masquer != null, nom + " : Premiers pas masquable")
 			if masquer != null:
 				masquer.emit_signal("pressed"); await settle(10)
 				app._navigate("Bureau"); await settle(10)

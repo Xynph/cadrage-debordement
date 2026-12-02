@@ -4,7 +4,7 @@ extends Control
 ## pas + un mot), et une flèche séparée part de sa bulle vers la cible ; le reste de l'écran est légèrement assombri
 ## (spot). Quand le pas est fait, il réagit (geste d'approbation existant, pastille FAIT) puis montre le pas suivant.
 ## Jamais bloquant : le calque laisse passer tous les clics (la cible reste cliquable à travers le spot) ; un clic
-## ailleurs ou Échap lève le spot pour ce pas. Absent pendant une scène obligatoire, le direct, la visite de Gabi ;
+## ailleurs ou Échap lève le spot pour ce pas sur cet écran. Absent pendant une scène obligatoire, le direct, la visite de Gabi ;
 ## absent aussi tant qu'une petite fenêtre ou une boîte est ouverte ; masqué avec les premiers pas (« Masquer » du Bureau,
 ## pastille « Premiers pas » des Réglages, qui le remet aussi) ou quand Gabi est désactivé.
 ## Données : guide/gabi_premiers_pas.gd seulement (objectifs, courant, faits).
@@ -109,8 +109,10 @@ func actualiser() -> void:
 		reaction = REACTION
 		if _portrait is GabiPortrait: (_portrait as GabiPortrait).set_moment({"id": "premiers_pas:%d" % faits, "categorie": "approbation", "ton": "positif"})
 	_faits = faits
-	if str(courant.get("cle", "")) != _cle_spot:
-		_cle_spot = str(courant.get("cle", ""))
+	# Spot levé (clic ailleurs, Échap) pour ce pas sur cet écran : un nouveau pas ou un autre écran le rallume.
+	var ecran := str(courant.get("cle", "")) + "|" + str(coach.app.route)
+	if ecran != _cle_spot:
+		_cle_spot = ecran
 		spot_leve = false
 	_disposer()
 
@@ -123,22 +125,69 @@ func _trouver(nom: String) -> Control:
 	var noeud := coach.app.find_child(nom, true, false) as Control
 	return noeud if noeud != null and noeud.is_visible_in_tree() else null
 
-## Cible du pas sur l'écran ouvert : le bouton qui fait le pas, sinon l'entrée du rail qui y mène ; vide sur l'écran
-## d'arrivée d'un pas qui se coche à l'ouverture (Club, Recrutement).
-static func nom_de_cible(cle: String, route: String) -> String:
+## Cibles du pas sur l'écran ouvert, par ordre de préférence (la première visible gagne) : l'élément qui fait le pas,
+## sinon le bouton qui y mène sur cet écran, sinon l'entrée du rail ; vide sur l'écran d'arrivée d'un pas qui se coche
+## à l'ouverture (Club, Recrutement). Amicaux et stage se choisissent sur la sous-page « La reprise » de la Préparation :
+## là, ce sont leurs options ; sur la Préparation sans sous-page, le lien « La reprise ».
+static func noms_de_cible(cle: String, route: String) -> Array:
 	match cle:
-		"conseil": return "" if route == "Club" else "Nav_Club"
-		"amicaux", "stage": return "GabiPremiersPasAction" if route == "Bureau" else "Nav_Bureau"
-		"composition": return "LineupAutomatic" if route == "Composition" else "Nav_Tactique"
-		"recrutement": return "" if route == "Recrutement" else "Nav_Recrutement"
+		"conseil": return [] if route == "Club" else ["Nav_Club"]
+		"amicaux", "stage":
+			if route == "Bureau": return ["GabiPremiersPasAction"]
+			if route == "Préparation": return ["RepriseDecisionOptions_" + cle, "PreparationReprise", "Nav_Bureau"]
+			return ["Nav_Bureau"]
+		"composition": return ["LineupAutomatic"] if route == "Composition" else ["Nav_Tactique"]
+		"recrutement": return [] if route == "Recrutement" else ["Nav_Recrutement"]
+	return []
+
+## Première cible visible de la liste (vide : rien à montrer sur cet écran).
+func _premiere_cible(noms: Array) -> String:
+	for nom: Variant in noms:
+		if _trouver(str(nom)) != null: return str(nom)
 	return ""
+
+## Cible sous le pli (1280 × 720 surtout) : on fait défiler jusqu'à elle, une fois par pas et par écran (le joueur
+## reste libre de défiler ensuite).
+var _defile := ""
+func _defiler_vers(noeud: Control) -> void:
+	# Une page reconstruite (fenêtre redimensionnée, nouveau rendu) est un nouvel écran : nouveau nœud, nouvelle clé.
+	var cle := "%s|%d|%s" % [_cle_spot, noeud.get_instance_id(), str(get_viewport_rect().size)]
+	if cle == _defile: return
+	var r := _rect(noeud)
+	if r.size.y < 1.0: return  # pas encore posée : on réessaie au passage suivant
+	_defile = cle
+	var marge := maxf(8.0, 16.0 * C.density)
+	var parent := noeud.get_parent()
+	while parent != null and parent != coach.app:
+		if parent is ScrollContainer:
+			var defilement := parent as ScrollContainer
+			var vue := _rect(defilement)
+			var delta := 0.0
+			if r.end.y > vue.end.y - marge: delta = r.end.y - vue.end.y + marge
+			if r.position.y - delta < vue.position.y + marge: delta = r.position.y - vue.position.y - marge
+			if absf(delta) >= 1.0:
+				var echelle := maxf(.01, defilement.get_global_transform_with_canvas().get_scale().y)
+				var avant := defilement.scroll_vertical
+				defilement.scroll_vertical += roundi(delta / echelle)
+				r.position.y -= (defilement.scroll_vertical - avant) * echelle
+		parent = parent.get_parent()
+
+## Partie visible de la cible : coupée par les zones qui défilent autour d'elle (le spot n'entoure rien de caché).
+func _visible(noeud: Control) -> Rect2:
+	var r := _rect(noeud)
+	var parent := noeud.get_parent()
+	while parent != null and parent != coach.app and r.size.x > 0.0:
+		if parent is ScrollContainer: r = r.intersection(_rect(parent as Control))
+		parent = parent.get_parent()
+	return r
 
 func _disposer() -> void:
 	var k := C.density
-	nom_cible = "" if reaction > 0.0 else nom_de_cible(str(courant.get("cle", "")), str(coach.app.route))
+	nom_cible = "" if reaction > 0.0 else _premiere_cible(noms_de_cible(str(courant.get("cle", "")), str(coach.app.route)))
 	var noeud := _trouver(nom_cible)
-	cible = _rect(noeud) if noeud != null else Rect2()
 	cible_rail = noeud != null and str(noeud.name).begins_with("Nav_")
+	if noeud != null and not cible_rail: _defiler_vers(noeud)
+	cible = _visible(noeud) if noeud != null else Rect2()
 	# Zone de Gabi : le creux du rail entre les entrées et le pied (Carrière, Réglages, Sauvegarder).
 	var sections := _trouver("ImmersiveSidebarSections")
 	var dock := _trouver("ImmersiveSidebarDock")
@@ -231,6 +280,10 @@ func _dessiner_fleche(k: float) -> void:
 	# Hors du rail, la flèche monte sous la cible (elle arrive par le bas, sans barrer les boutons voisins de sa rangée).
 	var arrivee := Vector2(trou.get_center().x, trou.end.y)
 	var controle := Vector2(arrivee.x, (depart.y + arrivee.y) / 2.0)
+	# Cible plus bas que la bulle (options de « La reprise ») : la flèche part à l'horizontale et descend sur son bord haut.
+	if trou.get_center().y > depart.y:
+		arrivee = Vector2(trou.get_center().x, trou.position.y)
+		controle = Vector2(arrivee.x, depart.y)
 	if cible_rail:
 		arrivee = Vector2(trou.end.x - trou.size.y * .5, trou.end.y)
 		controle = Vector2(maxf(depart.x, arrivee.x) + 60.0 * k, (depart.y + arrivee.y) / 2.0)

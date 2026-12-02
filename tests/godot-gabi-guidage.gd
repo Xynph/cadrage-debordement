@@ -7,6 +7,10 @@ extends SceneTree
 ## - la bulle et Gabi tiennent dans la fenêtre et ne couvrent aucun bouton, à 1280, 1920 et 2560 ;
 ## - « Gabi » au Bureau ouvre la liste des pas (FAIT / MAINTENANT / ENSUITE), Échap la ferme avant le menu ;
 ## - Réglages : la pastille « Premiers pas » masque puis remet le guide ; « Masquer » du Bureau le retire.
+## - les 5 pas écran par écran, vrais clics : Club ; Bureau → « La reprise » (options des amicaux, puis du stage,
+##   défilées jusqu'à elles à 1280) ; Tactique → Composition (« Proposition du staff ») ; Recrutement.
+## - un seul Gabi (choix de Léo, 02/12) : pendant le guidage celui de gauche, Gabi en pied masqué sans rien déplacer ;
+##   terminé, masqué (Bureau, Réglages), carrière rechargée, ancien profil d'une carrière avancée : Gabi en pied seul.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const PremiersPas = preload("res://guide/gabi_premiers_pas.gd")
 const TAILLES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
@@ -135,12 +139,30 @@ func run() -> void:
 	await cliquer(g.zone.position + Vector2(4, 4))
 	check(g.spot_leve and not g.spot_visible(), "Clic ailleurs : spot levé")
 	check(str(app.route) == "Club", "Clic ailleurs : on reste au Club")
-	# Un pas détecté par le moteur (amicaux arrêtés) fait avancer le guide ; le spot revient pour le nouveau pas.
-	check(app._command("reprise_decide", {"decision": "amicaux", "option": "staff"}), "Commande des amicaux envoyée")
-	await wait_model(); await settle()
+	# Pas 2 écran par écran : Bureau (bouton du pas) → « La reprise » (options des amicaux, vrai clic) ; le pas fait
+	# (décision du moteur) fait avancer le guide ; le spot revient pour le nouveau pas.
+	await deux_gabi(true, " (pas 2)")
+	await aller("Bureau")
+	check(g.nom_cible == "GabiPremiersPasAction" and g.spot_visible(), "Pas 2 au Bureau : spot sur le bouton du pas (" + str(g.nom_cible) + ")")
+	var action: Control = app.root_content.find_child("GabiPremiersPasAction", true, false)
+	if action != null: await cliquer(rect(action).get_center())
+	await create_timer(.8).timeout; await settle()
+	check(reprise_ouverte(), "Clic sur le bouton du pas : « La reprise » s'ouvre (" + str(app.route) + ")")
+	await cible_reprise("amicaux")
+	# Préparation sans sous-page : Gabi montre le lien « La reprise », qui y mène.
+	app.management_ui.preparation.sub = ""; app._render(); await create_timer(.8).timeout; await settle()
+	check(str(app.route) == "Préparation" and not reprise_ouverte(), "Préparation sans sous-page")
+	check(g.nom_cible == "PreparationReprise" and g.spot_visible(), "Préparation : spot sur « La reprise » (" + str(g.nom_cible) + ")")
+	var lien: Control = app.root_content.find_child("PreparationReprise", true, false)
+	if lien != null: await cliquer(rect(lien).get_center())
+	await create_timer(.8).timeout; await settle()
+	check(reprise_ouverte(), "Clic sur « La reprise » : la sous-page s'ouvre")
+	await choisir("amicaux")
 	check(g.reaction > 0.0, "Amicaux arrêtés : Gabi réagit (FAIT)")
 	await attendre_reaction()
 	check(cle_courante() == "stage" and g.index == 2, "Le guide avance : pas 3 MAINTENANT, le stage (" + cle_courante() + ")")
+	check(reprise_ouverte(), "Pas 3 : on reste sur « La reprise »")
+	await cible_reprise("stage")
 	await aller("Bureau")
 	check(g.nom_cible == "GabiPremiersPasAction" and g.spot_visible(), "Au Bureau, spot sur le bouton du pas (" + str(g.nom_cible) + ")")
 	# Échap : lève le spot sans ouvrir le menu ; l'Échap suivant ouvre le menu.
@@ -154,6 +176,9 @@ func run() -> void:
 	await aller("Bureau")
 	var ouvrir: Button = app.root_content.find_child("GabiPremiersPasOuvrir", true, false)
 	check(ouvrir != null, "Bouton « Gabi » des premiers pas au Bureau")
+	# « Gabl » à 1280 : le hinting effaçait le point du i selon la position du texte.
+	var police: Font = ouvrir.get_theme_font("font") if ouvrir != null else null
+	check(police is FontFile and (police as FontFile).hinting == TextServer.HINTING_NONE, "« Gabi » : police sans hinting (point du i gardé)")
 	if ouvrir != null:
 		ouvrir.pressed.emit(); await settle()
 		var fenetre: Control = app.find_child("GabiPremiersPasFenetre", true, false)
@@ -181,6 +206,7 @@ func run() -> void:
 		await aller("Bureau")
 		check(guide() == null or not guide().visible, "Guide masqué : Gabi ne montre plus rien")
 		check(app.root_content.find_child("GabiPremiersPasCarte", true, false) == null, "Guide masqué : plus de bandeau")
+		await deux_gabi(false, " (masqué par les Réglages)")
 		await aller("Réglages")
 		reglage = app.root_content.find_child("PreferencesPremiersPas", true, false)
 		check(reglage != null and not reglage.button_pressed, "Réglages : pastille éteinte")
@@ -188,13 +214,130 @@ func run() -> void:
 		check(PremiersPas.etat(app.coach.profile.data).fin == "", "Pastille rallumée : guide remis (profil)")
 		await aller("Bureau")
 		check(guide() != null and guide().visible and cle_courante() == "stage", "Guide remis au même pas (" + cle_courante() + ")")
-	# « Masquer » du Bureau retire le guide.
+		await deux_gabi(true, " (remis par les Réglages)")
+	# « Masquer » du Bureau retire le guide : Gabi en pied revient ; les Réglages le remettent.
 	await aller("Bureau")
 	var masquer: Button = app.root_content.find_child("GabiPremiersPasMasquer", true, false)
 	check(masquer != null, "Bouton « Masquer » au Bureau")
 	if masquer != null: masquer.pressed.emit(); await settle(); await aller("Bureau")
 	check(guide() == null or not guide().visible, "Masqué depuis le Bureau : plus de guide")
+	await deux_gabi(false, " (masqué au Bureau)")
+	PremiersPas.remettre(app.coach.profile)
+	await deux_gabi(true, " (remis après Masquer)")
+	# Carrière rechargée en plein guidage : même pas, toujours le seul Gabi de gauche.
+	await recharger()
+	g = guide()
+	check(g != null and g.visible and cle_courante() == "stage", "Carrière rechargée : guide au même pas (" + cle_courante() + ")")
+	await deux_gabi(true, " (carrière rechargée, en cours)")
+	# Pas 3 : Bureau → « La reprise » → options du stage (vrai clic).
+	await aller("Bureau")
+	action = app.root_content.find_child("GabiPremiersPasAction", true, false)
+	if action != null: await cliquer(rect(action).get_center())
+	await create_timer(.8).timeout; await settle()
+	check(reprise_ouverte(), "Pas 3 : le bouton du pas ouvre « La reprise »")
+	await cible_reprise("stage")
+	await choisir("stage")
+	await attendre_reaction()
+	g = guide()
+	check(cle_courante() == "composition", "Le guide avance : pas 4, le XV (" + cle_courante() + ")")
+	# Pas 4 : depuis « La reprise », l'entrée Tactique du menu ; sur la Composition, « Proposition du staff ».
+	check(g.nom_cible == "Nav_Tactique" and g.spot_visible(), "Pas 4 hors Composition : spot sur Tactique (" + str(g.nom_cible) + ")")
+	var tactique: Control = app.root_content.find_child("Nav_Tactique", true, false)
+	if tactique != null: await cliquer(rect(tactique).get_center())
+	await create_timer(.8).timeout; await settle()
+	check(str(app.route) == "Composition", "Clic sur Tactique : Composition ouverte (" + str(app.route) + ")")
+	for t: Vector2i in TAILLES:
+		await taille(t); await create_timer(.8).timeout; await settle()
+		cible_entiere("LineupAutomatic", " (Composition %d×%d)" % [t.x, t.y])
+	await taille(Vector2i(1920, 1080)); await create_timer(.8).timeout; await settle()
+	var auto: Control = app.root_content.find_child("LineupAutomatic", true, false)
+	if auto != null: await cliquer(rect(auto).get_center())
+	await wait_model(); await settle()
+	await attendre_reaction()
+	check(cle_courante() == "recrutement", "Le guide avance : pas 5, le recrutement (" + cle_courante() + ")")
+	check(g.nom_cible == "Nav_Recrutement" and g.spot_visible(), "Pas 5 : spot sur Recrutement (" + str(g.nom_cible) + ")")
+	var recrutement: Control = app.root_content.find_child("Nav_Recrutement", true, false)
+	if recrutement != null: await cliquer(rect(recrutement).get_center())
+	await settle()
+	check(str(app.route) == "Recrutement", "Clic sur Recrutement : écran ouvert (" + str(app.route) + ")")
+	check(PremiersPas.etat(app.coach.profile.data).fin == "termine", "Les 5 pas faits : guide terminé (profil)")
+	await deux_gabi(false, " (5 pas faits)")
+	# Carrière rechargée après la fin : Gabi en pied seul.
+	await recharger()
+	await deux_gabi(false, " (carrière rechargée, terminé)")
+	# Ancienne sauvegarde, profil sans l'état des premiers pas : carrière avancée (après la 1re journée) = guide terminé.
+	app.coach.profile.data.erase(PremiersPas.CLE)
+	app.model.meta.season = 2
+	await deux_gabi(false, " (ancien profil, carrière avancée)")
 	fin()
+
+## « La reprise » de la Préparation est ouverte.
+func reprise_ouverte() -> bool:
+	return str(app.route) == "Préparation" and app.root_content.find_child("RepriseDialog", true, false) != null
+
+## La cible montrée est ce nœud, entier dans la fenêtre (défilée jusqu'à lui au besoin), spot allumé.
+func cible_entiere(nom: String, suffixe: String) -> void:
+	var g := guide()
+	var noeud: Control = app.root_content.find_child(nom, true, false)
+	check(g != null and g.nom_cible == nom and g.spot_visible(), "Cible « %s » (%s)" % [nom, str(g.nom_cible) if g != null else "aucun guide"] + suffixe)
+	if g == null or noeud == null: return
+	var r := rect(noeud)
+	check(Rect2(Vector2.ZERO, Vector2(root.size)).grow(1).encloses(r), "« %s » entier à l'écran %s" % [nom, r] + suffixe)
+	check(g.cible.is_equal_approx(r), "Le spot entoure « %s »" % nom + suffixe)
+
+## « La reprise » aux 3 tailles : la cible est la rangée d'options de la décision du pas (amicaux, stage), jamais le menu.
+func cible_reprise(cle: String) -> void:
+	for t: Vector2i in TAILLES:
+		await taille(t); await create_timer(.8).timeout; await settle()
+		check(reprise_ouverte(), "« La reprise » ouverte (%d×%d)" % [t.x, t.y])
+		cible_entiere("RepriseDecisionOptions_" + cle, " (La reprise, %s, %d×%d)" % [cle, t.x, t.y])
+		await mise_en_page(" (La reprise, %s, %d×%d)" % [cle, t.x, t.y])
+	await taille(Vector2i(1920, 1080)); await create_timer(.8).timeout; await settle()
+
+## Vrai clic sur la première option ouverte de la décision ; attend la réponse du moteur.
+func choisir(cle: String) -> void:
+	var rangee: Control = app.root_content.find_child("RepriseDecisionOptions_" + cle, true, false)
+	var option: Button = null
+	if rangee != null:
+		for b: Node in rangee.get_children():
+			if b is Button and not (b as Button).disabled: option = b; break
+	check(option != null, "Une option ouverte pour « %s »" % cle)
+	if option == null: return
+	await cliquer(rect(option).get_center())
+	await wait_model(); await settle()
+
+## Un seul Gabi au Bureau (choix de Léo, 02/12) : pendant le guidage, celui de gauche ; sinon Gabi en pied. La place
+## de Gabi en pied reste réservée pendant le guidage : la bulle et les tuiles Saison ne bougent pas.
+var _places := {}
+func deux_gabi(guidage: bool, suffixe: String) -> void:
+	await aller("Bureau"); await create_timer(.4).timeout; await settle()
+	var g := guide()
+	var figure: Control = app.coach._bureau_figure
+	if guidage:
+		check(g != null and g.visible and g.disque.size.x > 0.0, "Gabi de gauche affiché" + suffixe)
+		check(is_instance_valid(figure) and not figure.is_visible_in_tree(), "Gabi en pied masqué" + suffixe)
+	else:
+		check(g == null or not g.visible, "Gabi de gauche absent" + suffixe)
+		check(is_instance_valid(figure) and figure.is_visible_in_tree(), "Gabi en pied affiché" + suffixe)
+	# La bulle du conseil suit sa parole (elle change avec la semaine) : comparée seulement à parole égale.
+	var parole: Label = app.root_content.find_child("GabiBureauParole", true, false)
+	var cle_bulle := "GabiBureauBulle|" + (parole.text if parole != null else "")
+	for nom: String in [cle_bulle, "GabiBureauFigure", "OfficeSeasonObjective", "OfficeSeasonTrust", "OfficeSeasonCash"]:
+		var noeud: Control = app.root_content.find_child(nom.get_slice("|", 0), true, false)
+		if noeud == null: continue
+		var r := rect(noeud)
+		if _places.has(nom): check((_places[nom] as Rect2).is_equal_approx(r), "« %s » ne bouge pas (%s / %s)" % [nom.get_slice("|", 0), _places[nom], r] + suffixe)
+		else: _places[nom] = r
+
+## Ferme le jeu (moteur arrêté) puis le relance : la carrière reprend sur le même profil.
+func recharger() -> void:
+	app._command("save"); await wait_model()
+	app.bridge.stop()
+	var until := Time.get_ticks_msec() + 6000
+	while app.bridge.child_pid > 0 and Time.get_ticks_msec() < until: await process_frame
+	app.queue_free(); await process_frame
+	app = load("res://main.tscn").instantiate(); root.add_child(app); await wait_model(); app.timer.stop()
+	await settle(10)
 
 func fin() -> void:
 	print("GABI_GUIDAGE ", checks, " controles, ", failures.size(), " echec", "s" if failures.size() > 1 else "")

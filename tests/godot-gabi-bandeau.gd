@@ -310,6 +310,9 @@ func click_at(point: Vector2) -> void:
 ## Bureau : la zone de Gabi est une vraie zone de l'écran, sans chevauchement, et les blocs restent lisibles.
 func bureau() -> void:
 	var coach: Control = app.coach
+	# Un seul Gabi (choix de Léo, accord de Léo via le directeur, 02/12) : pendant les premiers pas, Gabi en pied est
+	# masqué au profit du guide du menu. Ces contrôles visent Gabi en pied : guide masqué d'abord, mêmes contrôles.
+	load("res://guide/gabi_premiers_pas.gd").masquer(coach.profile)
 	app._navigate("Bureau"); await settle()
 	if coach.expanded: coach.close()
 	coach.fermer_bulle(); await settle()
