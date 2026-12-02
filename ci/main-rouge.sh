@@ -23,7 +23,7 @@ if [[ "${EVENT:-schedule}" == "push" ]]; then
   (( ${#godot[@]} > 0 )) || { log "aucun job Godot en échec : rien à faire ($RUN_URL)"; exit 0; }
   if (( ATTEMPT < 2 )); then
     log "garde Godot rouge : relance unique des jobs en échec (${godot[*]}) ($RUN_URL)"
-    [[ "$ESSAI" == "true" ]] || gh run rerun "$RUN_ID" --repo "$REPO" --failed || log "relance impossible"
+    [[ "$ESSAI" == "true" ]] || gh run rerun "$RUN_ID" --repo "$REPO" --failed || gh run rerun "$RUN_ID" --repo "$REPO" || log "relance impossible"
     exit 0
   fi
   liste=$(printf '%s, ' "${godot[@]}"); liste="${liste%, }"

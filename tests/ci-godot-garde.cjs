@@ -181,8 +181,14 @@ assert.match(alerte, /EVENT: \$\{\{ github\.event\.workflow_run\.event \}\}/);
 // Condition exacte du job : seuls l'horaire rouge de la batterie et le push rouge de la garde passent (un push de
 // « Tests JavaScript » ne déclenche plus rien).
 const run_ = champ => 'github.event.workflow_run.' + champ;
-assert.ok(alerte.includes('\n    if: ${{ ' + run_('conclusion') + " == 'failure' && ((" + run_('name') + " == '" + nomDe(tests) + "' && " + run_('event') +
-  " == 'schedule') || (" + run_('name') + " == '" + nomDe(garde) + "' && " + run_('event') + " == 'push')) }}\n"), 'condition de main-rouge');
+// La batterie horaire ne déclenche que sur « failure ». La garde n'a pas de « Validation CI » : un job coupé au délai ou
+// un runner perdu laisse le run « cancelled », il doit donc déclencher aussi (un run en attente annulé a 0 job : le
+// script ne fait rien).
+assert.ok(alerte.includes('\n    if: ${{ (' + run_('name') + " == '" + nomDe(tests) + "' && " + run_('event') + " == 'schedule' && " + run_('conclusion') +
+  " == 'failure') || (" + run_('name') + " == '" + nomDe(garde) + "' && " + run_('event') + " == 'push' && contains(fromJSON('[\"failure\",\"cancelled\",\"timed_out\"]'), " +
+  run_('conclusion') + ")) }}\n"), 'condition de main-rouge');
+// Relance : « --failed » peut refuser un job annulé ; le run entier est alors relancé (sinon ni relance ni alerte).
+assert.ok(lire('main-rouge.yml') && fs.readFileSync(path.join(root, 'ci', 'main-rouge.sh'), 'utf8').includes('gh run rerun "$RUN_ID" --repo "$REPO" --failed || gh run rerun "$RUN_ID" --repo "$REPO" || log "relance impossible"'), 'relance de repli');
 // Groupe : un run vert ou annulé, ou d'un autre workflow, n'évince jamais une alerte en attente.
 assert.match(alerte, /group: main-rouge-\$\{\{ github\.event\.workflow_run\.workflow_id \}\}-\$\{\{ github\.event\.workflow_run\.event \}\}-\$\{\{ github\.event\.workflow_run\.conclusion \}\}\n  cancel-in-progress: false\n/);
 const script = fs.readFileSync(path.join(root, 'ci', 'main-rouge.sh'), 'utf8').replace(/\r\n/g, '\n');
