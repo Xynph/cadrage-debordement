@@ -184,6 +184,7 @@ static func _ligne(app: Control, parent: Node, catalogue: Array, defis: Array, a
 		lien.tooltip_text = "%s\n%s\n%s · %s" % [_titre(app, defi), defi.accroche, principal.niveau, principal.raison]
 		lien.disabled = app.waiting and app.last_command == "new_career"
 		C.style_bouton_lien(lien, 17, actif)
+		lien.custom_minimum_size.y = maxf(lien.custom_minimum_size.y, C.TARGET_MIN)
 		lien.add_theme_font_override("font", C.BODY)
 		lien.pressed.connect(choisir.bind(app, str(defi.id), club))
 		rangee.add_child(lien)

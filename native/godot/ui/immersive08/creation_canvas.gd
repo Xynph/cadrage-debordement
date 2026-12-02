@@ -1,8 +1,8 @@
 extends RefCounted
-## Écran 02 · Création de carrière, étape « 1 Club » (DA du 19/11/2026, maquette « grille de cartes optimisée »).
+## Écran 02 · Création de carrière, étape « 1 Club » (DA du 19/11/2026 ; liste à lignes, option A de Léo du 01/12/2026).
 ## Plein écran hors coque : barre haute (logo, ← Accueil, fil « 1 Club › 2 Carrière », Identités et packs, Gabi),
 ## titre et recherche, pays puis championnats, panneau du club choisi à gauche (bandeau du stade, Niveau, Trésorerie,
-## Joueurs, conseil, « Continuer avec … », mot du président, rivalités, Gabi), grille de cartes triables à droite.
+## Joueurs, conseil, « Continuer avec … », président, rivaux, bulle de Gabi), liste triable à droite (creation_lignes.gd).
 ## Toutes les valeurs viennent du catalogue de création (pack Rugby Réel compris) et de l'aperçu moteur du club
 ## (`club_preview` : président, rivalités) ; une donnée absente est omise, jamais inventée.
 const C = preload("res://ui/immersive08/components.gd")
@@ -17,13 +17,14 @@ const Defis = preload("res://ui/creation_options/defis.gd")
 const Kit = preload("res://ui/creation_options/kit.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const President = preload("res://ui/creation_options/president_word.gd")
+const Rivals = preload("res://ui/creation_options/rivals.gd")
+const Visuel = preload("res://ui/selections_visuel.gd")
 const PORTRAIT = preload("res://guide/coach_portrait.gd")
 const TRI := "creation_tri"
 const RECHERCHE := "creation_recherche"
 const FORMAT := "creation_format_ouvert"
 ## Ambition du conseil, de la plus haute à la plus modeste (tri « Attente du conseil »).
 const AMBITIONS := ["Jouer le titre", "Viser la montée", "Top 4", "Phases finales", "Top 6", "Top 8", "Maintien"]
-const TRIS := [["niveau", "Niveau"], ["tresorerie", "Trésorerie"], ["conseil", "Attente du conseil"], ["saison", "Saison passée"]]
 ## Illustration du championnat (bandeau avant le choix d'un club).
 const ART_DIVISION := {"nationale": "nationale-ground", "champ": "champ-ground", "prem": "champ-ground", "srp": "pacific-ground", "jlo-d1": "japan-ground", "jlo-d2": "japan-ground"}
 
@@ -82,6 +83,8 @@ static func _lien(text: String, callback: Callable, id: String, size: int = 17, 
 	C.style_bouton_lien(button, size, souligne)
 	button.add_theme_font_override("font", C.BODY)
 	button.focus_mode = Control.FOCUS_ALL
+	# Cible d'au moins 25 px de fenêtre (≈ 24 px affichés) dès 1280 × 720.
+	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, C.TARGET_MIN)
 	button.pressed.connect(callback)
 	return button
 
@@ -204,13 +207,8 @@ static func build(app: Control, ctx: Dictionary) -> Control:
 	row.name = "CreationMainRow"
 	C.fill(row, true)
 	page.add_child(row)
-	# TEMPORAIRE (captures des options de l'étape Club) : CD_OPTION_CREATION=A|C ; sans variable, grille d'origine.
-	var variantes: GDScript = load("res://ui/creation_variantes.gd")
-	if not variantes.option1().is_empty():
-		variantes.etape1(app, page, row, ctx, screen)
-		return page
-	_dossier(app, row, ctx, screen)
-	_grille(app, row, ctx, screen)
+	# Panneau du club choisi et liste à lignes de la division (choix de Léo du 01/12/2026).
+	load("res://ui/creation_lignes.gd").etape1(app, page, row, ctx, screen)
 	return page
 
 static func _recherche(app: Control) -> Control:
@@ -220,7 +218,7 @@ static func _recherche(app: Control) -> Control:
 	(frame.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(1)
 	(frame.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_left = C.px(12)
 	(frame.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_right = C.px(8)
-	frame.custom_minimum_size = Vector2(C.px(453), C.px(43))
+	frame.custom_minimum_size = Vector2(C.px(453), maxf(C.px(43), C.TARGET_MIN + 2.0))
 	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var line := C.h(8)
 	frame.add_child(line)
@@ -270,10 +268,9 @@ static func _touche(text: String) -> PanelContainer:
 	chip.add_child(C.label(text, 16, C.MUTED, false))
 	return chip
 
-## Filtre en place la grille (le champ garde son focus) ; état vide avec « Effacer la recherche ».
+## Filtre en place la liste des clubs (le champ garde son focus) ; état vide avec « Effacer la recherche ».
 static func _filtrer(app: Control) -> void:
 	var grid := app.find_child("CreationClubGrid", true, false) as Container
-	if grid == null: grid = app.find_child("CreationClubList", true, false) as Container
 	if grid == null: return
 	var query := normaliser(str(app.management_ui.get(RECHERCHE, "")))
 	var shown := 0
@@ -530,6 +527,12 @@ static func _chiffres_club(app: Control, content: VBoxContainer, ctx: Dictionary
 	if _niveau(selected) > 0:
 		var level := _chiffre(facts, "Niveau", Entry._rating(selected.get("startingRoster", {})), "%s sur %d" % [_ordinal(_rang(clubs, selected, _niveau)), total], "CreationRosterSummary", 26)
 		level.tooltip_text = "Niveau de l’effectif de départ · clic : trier la grille par niveau"
+		# Palier long (« Entre pro et haut niveau ») : sur deux lignes plutôt que coupé à 1280 × 720.
+		var palier := level.find_child("Valeur", false, false) as Label
+		if palier != null:
+			palier.clip_text = false
+			palier.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			palier.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_trier_au_clic(app, level, "niveau")
 	if selected.has("cashMillions"):
 		var cash := _chiffre(facts, "Trésorerie", _millions(float(selected.cashMillions)), "%s sur %d" % [_ordinal(_rang(clubs, selected, func(c: Dictionary): return float(c.get("cashMillions", 0)))), total], "CreationCash")
@@ -631,41 +634,50 @@ static func _president_et_rivaux(app: Control, more: VBoxContainer, ctx: Diction
 	var selected: Dictionary = ctx.selected
 	var data := Kit.preview(app, int(selected.id))
 	var state := Kit.preview_state(app, int(selected.id))
-	var word := C.v(4)
+	# Une ligne « Président » (nom seul, sans mot d'accueil) et une ligne « Rivaux » (pastilles cliquables) : aucune phrase.
+	var word := C.h(12)
 	word.name = "CreationPresidentWordShort"
 	more.add_child(word)
 	var president: Variant = data.get("president")
 	var who := str((president as Dictionary).get("name", "")).strip_edges() if president is Dictionary else ""
-	word.add_child(_etiquette("Ton choix · le mot du président"))
-	var quote := C.wrap("« %s »" % President.welcome_text(selected), 17, C.IVORY)
-	quote.name = "CreationPresidentQuote"
-	quote.max_lines_visible = 5
-	word.add_child(quote)
-	if not who.is_empty(): word.add_child(_texte(who + ", président du conseil", C.MUTED))
+	var cle := _etiquette("Président")
+	cle.custom_minimum_size.x = C.px(150)
+	word.add_child(cle)
+	if who.is_empty() and state == "pending": word.add_child(Kit.ghost(160, 18))
+	else:
+		var nom := C.label(who if not who.is_empty() else "—", 19, C.IVORY if not who.is_empty() else C.MUTED, false, 700)
+		nom.name = "CreationPresidentName"
+		word.add_child(C.fill(nom))
 	var rivals: Array = data.get("rivals", []) if data.get("rivals") is Array else []
-	var block := C.v(4)
+	var block := C.h(12)
 	block.name = "CreationRivalsShort"
 	more.add_child(block)
-	block.add_child(_etiquette("Rivalités"))
+	var titre := _etiquette("Rivaux")
+	titre.custom_minimum_size.x = C.px(150)
+	titre.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	block.add_child(titre)
 	if rivals.is_empty():
-		block.add_child(_texte("Recherche des rivalités…" if state == "pending" else "Aucune rivalité déclarée pour ce club.", C.MUTED))
+		block.add_child(Kit.ghost(160, 18) if state == "pending" else C.label("—", 19, C.MUTED, false, 700))
 		return
 	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", C.px(4))
-	block.add_child(flow)
+	flow.add_theme_constant_override("h_separation", C.px(8))
+	flow.add_theme_constant_override("v_separation", C.px(6))
+	block.add_child(C.fill(flow))
 	for rival: Variant in rivals.slice(0, 4):
 		if not rival is Dictionary: continue
 		var id := int(rival.get("id", -1))
 		var other := Kit.club_by_id(app, id)
 		var name := Kit.club_name(app, id, str(rival.get("name", "")))
 		var playable: bool = not other.is_empty() and other.get("playable", true)
+		var chaleur := Rivals.tension(rival.get("tension", 0))
+		var teinte := Charte.PERTE if chaleur >= 80 else (Charte.INTENSIF if chaleur >= 70 else Charte.IVOIRE_2)
 		if playable:
 			# Un rival se choisit d'un clic (sa division s'ouvre, il devient le club choisi).
-			var link := _lien(name, func(): _choisir_ailleurs(app, other), "CreationRivalLink_%d" % id, 17, true)
-			link.tooltip_text = "Choisir %s" % name
-			flow.add_child(link)
+			flow.add_child(Visuel._pilule(name, teinte, func(): _choisir_ailleurs(app, other), "CreationRivalLink_%d" % id, "flag", 17))
 		else:
-			flow.add_child(_texte(name, C.MUTED))
+			var puce := Visuel._puce(name, teinte, "flag", 17)
+			puce.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			flow.add_child(puce)
 
 ## Choisit un club d'une autre division (rival, défi) : pays et championnat suivent.
 static func _choisir_ailleurs(app: Control, club: Dictionary) -> void:
@@ -680,34 +692,30 @@ static func _gabi(app: Control, more: VBoxContainer, ctx: Dictionary) -> void:
 	row.name = "CreationGabiAdvice"
 	more.add_child(row)
 	var medal := Medaillon.new()
-	medal.custom_minimum_size = Vector2(C.px(96), C.px(96))
+	medal.name = "CreationGabiPortrait"
+	medal.custom_minimum_size = Vector2(C.px(72), C.px(72))
 	medal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(medal)
 	var face := PORTRAIT.new() as TextureRect
 	medal.disc.add_child(face)
 	face.set_context("territoire")
-	var copy := C.v(2)
-	copy.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(C.fill(copy))
-	copy.add_child(_etiquette("Gabi · quel club choisir ?"))
-	var advice := C.wrap("« %s »" % conseil_gabi(ctx), 17, C.IVORY)
-	advice.name = "CreationGabiAdviceText"
-	copy.add_child(advice)
+	# Conseil de Gabi en bulle de BD courte, pointe vers son médaillon.
+	row.add_child(load("res://ui/creation_lignes.gd").bulle(conseil_gabi(ctx), "CreationGabiAdviceText", 18))
 
-## Conseil de Gabi tiré du rang réel du club choisi dans sa division (niveau et trésorerie).
+## Conseil de Gabi (quelques mots) tiré du rang réel du club choisi dans sa division (niveau et trésorerie).
 static func conseil_gabi(ctx: Dictionary) -> String:
 	var selected: Dictionary = ctx.selected
 	var clubs: Array = ctx.division_clubs
-	if selected.is_empty(): return "Prends un club du milieu : assez d’argent pour corriger tes erreurs, assez d’attente pour vibrer."
+	if selected.is_empty(): return "Un club du milieu pour débuter ?"
 	var total := maxi(1, clubs.size())
 	var level := _rang(clubs, selected, _niveau)
 	var cash := _rang(clubs, selected, func(c: Dictionary): return float(c.get("cashMillions", 0)))
-	if level <= ceili(total / 3.0) and cash <= ceili(total / 3.0): return "Un favori : les moyens sont là, le conseil attendra des résultats tout de suite."
-	if level <= ceili(total / 3.0): return "Un bon effectif mais une caisse plus courte : chaque recrue devra compter."
-	if level > total - ceili(total / 3.0) and cash > total - ceili(total / 3.0): return "Un petit poucet : chaque victoire comptera double, et le maintien sera déjà une fête."
-	if cash <= ceili(total / 3.0): return "De l’argent pour bâtir : l’effectif est à faire grandir, le conseil te laisse le temps."
-	return "Un club du milieu : assez d’argent pour corriger tes erreurs, assez d’attente pour vibrer."
+	if level <= ceili(total / 3.0) and cash <= ceili(total / 3.0): return "Un favori : il faudra gagner vite."
+	if level <= ceili(total / 3.0): return "Bon effectif, caisse courte."
+	if level > total - ceili(total / 3.0) and cash > total - ceili(total / 3.0): return "Petit poucet : le maintien sera une fête."
+	if cash <= ceili(total / 3.0): return "De l’argent pour bâtir."
+	return "Un club du milieu : bon choix."
 
 ## Portrait de Gabi dans un disque cerclé d'ivoire (sans ombre : charte §3).
 class Medaillon extends Control:
@@ -734,261 +742,6 @@ class Medaillon extends Control:
 		var radius := minf(size.x, size.y) / 2.0
 		draw_circle(center, radius, Charte.PANNEAU_3)
 		draw_arc(center, radius - 1.0, 0, TAU, 64, Charte.IVOIRE, 1.5, true)
-
-# ---------------------------------------------------------------------------------------------------------------
-# Grille de cartes
-
-static func _grille(app: Control, row: HBoxContainer, ctx: Dictionary, screen: Vector2i) -> void:
-	var column := C.v(10)
-	C.fill(column, true)
-	row.add_child(column)
-	var selected: Dictionary = ctx.selected
-	var info := C.h(8)
-	info.name = "CreationGridHead"
-	column.add_child(info)
-	var count := C.h(0)
-	count.add_child(_texte("%d clubs" % (ctx.division_clubs as Array).size(), C.MUTED))
-	if not selected.is_empty():
-		count.add_child(_texte(" · ", C.MUTED))
-		var chosen := C.label(G.club_name(selected), 17, C.IVORY, false, 700)
-		chosen.add_theme_font_override("font", Charte.texte_moyen())
-		count.add_child(chosen)
-		count.add_child(_texte(" choisi", C.MUTED))
-	count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	info.add_child(C.fill(count))
-	var sort_key := str(app.management_ui.get(TRI, "niveau"))
-	var trier := _etiquette("Trier")
-	trier.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	info.add_child(trier)
-	for item: Array in TRIS:
-		var active: bool = sort_key == item[0]
-		var button := Button.new()
-		button.name = "CreationSort_" + item[0]
-		button.text = item[1] + ("  ▾" if active else "")
-		button.set_meta("immersive_style_applied", true)
-		button.toggle_mode = true
-		button.button_pressed = active
-		button.focus_mode = Control.FOCUS_ALL
-		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.tooltip_text = "Trier par %s (du plus fort au plus faible)" % item[1].to_lower()
-		button.add_theme_font_override("font", C.BODY)
-		button.add_theme_font_size_override("font_size", C.font_px(17))
-		for look in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
-			var style := _flat(Charte.PANNEAU_3 if active or look in ["hover", "hover_pressed"] else Color(0, 0, 0, 0), C.IVORY if active or look == "focus" else Charte.IVOIRE_3, Vector2(12, 3), Charte.RAYON_PILULE)
-			button.add_theme_stylebox_override(look, style)
-		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: button.add_theme_color_override(key, C.IVORY)
-		button.pressed.connect(func():
-			app.management_ui[TRI] = item[0]
-			app._render())
-		info.add_child(button)
-	var scroll := ScrollContainer.new()
-	scroll.name = "CreationClubsScroll"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	C.fill(scroll, true)
-	column.add_child(scroll)
-	var holder := C.v(10)
-	C.fill(holder)
-	scroll.add_child(holder)
-	var grid := GridContainer.new()
-	grid.name = "CreationClubGrid"
-	grid.columns = 4 if screen.x >= 1200 else 3
-	grid.add_theme_constant_override("h_separation", C.px(21))
-	grid.add_theme_constant_override("v_separation", C.px(16))
-	C.fill(grid)
-	holder.add_child(grid)
-	var rivals := {}
-	if not selected.is_empty():
-		for rival: Variant in Kit.preview(app, int(selected.id)).get("rivals", []):
-			if rival is Dictionary: rivals[int(rival.get("id", -1))] = true
-	var ordered := _trier(ctx.division_clubs, sort_key)
-	for index in ordered.size():
-		grid.add_child(_carte(app, ordered[index], index + 1, ctx, rivals.has(int(ordered[index].id))))
-	var empty := C.v(6)
-	empty.name = "CreationSearchEmpty"
-	empty.visible = false
-	holder.add_child(empty)
-	empty.add_child(_texte("Aucun club ne correspond.", C.MUTED))
-	var clear := _lien("Effacer la recherche", func():
-		app.management_ui.erase(RECHERCHE)
-		var field := app.find_child("CreationSearch", true, false) as LineEdit
-		if field != null: field.text = ""
-		_filtrer(app), "CreationSearchClear", 17, true)
-	clear.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	empty.add_child(clear)
-	var rows := ceili(float(ordered.size()) / grid.columns)
-	scroll.resized.connect(_ajuster.bind(scroll, grid, rows))
-	if not str(app.management_ui.get(RECHERCHE, "")).is_empty(): _filtrer.call_deferred(app)
-
-## Hauteur des cartes : toute la division tient dans la grille ; à petite taille, les lignes secondaires
-## (conseil, puis rang de la saison passée, puis jauge) s'effacent avant que rien ne déborde.
-static func _ajuster(scroll: ScrollContainer, grid: GridContainer, rows: int) -> void:
-	if rows <= 0 or scroll.size.y <= 0: return
-	var gaps := grid.get_theme_constant("v_separation") * (rows - 1)
-	var height := clampf(floorf((scroll.size.y - gaps - 1) / rows), 0, C.px(330))
-	for card: Button in grid.get_children():
-		var inset := card.get_child(0) as Control
-		var optional: Array = card.get_meta("optionnel", [])
-		for node: Control in optional: node.visible = true
-		for node: Control in optional:
-			if inset.get_combined_minimum_size().y <= height: break
-			node.visible = false
-		# Ligne d'ordre effacée : « ✓ » et « Rival » passent devant le nom (la sélection ne repose jamais sur la couleur).
-		var name := card.get_meta("nom", null) as Label
-		if name != null: name.text = (str(card.get_meta("repere", "")) if not (card.get_meta("ligne") as Control).visible else "") + G.club_name(card.get_meta("club", {}))
-		card.custom_minimum_size.y = maxf(height, inset.get_combined_minimum_size().y)
-
-static func _carte(app: Control, club: Dictionary, order: int, ctx: Dictionary, rival: bool) -> Button:
-	var selected: Dictionary = ctx.selected
-	var chosen: bool = not selected.is_empty() and int(club.id) == int(selected.id)
-	var card := Button.new()
-	card.name = "CreationClub" + str(int(club.id))
-	card.set_meta("immersive_style_applied", true)
-	card.set_meta("recherche", "%s %s %s %s" % [G.club_name(club), str(club.get("abbr", "")), str(club.get("city", "")), str(club.get("stadium", ""))])
-	card.focus_mode = Control.FOCUS_ALL
-	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	card.clip_contents = true
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.accessibility_name = G.club_name(club)
-	card.accessibility_description = Entry._territory(club) + (" · club choisi" if chosen else "")
-	card.tooltip_text = "%s\nClic : choisir · Double-clic ou Entrée : étape suivante" % G.club_name(club)
-	for look in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var fill: Color = Charte.PANNEAU_3 if chosen else (Charte.PANNEAU_2 if look in ["hover", "pressed"] else C.PANEL)
-		var style := _flat(fill, Color(0, 0, 0, 0), Vector2(0, 0), Charte.RAYON_CARTE)
-		if look == "focus":
-			style.bg_color = Color(0, 0, 0, 0)
-			style.border_color = C.IVORY
-			style.set_border_width_all(2)
-		card.add_theme_stylebox_override(look, style)
-	card.pressed.connect(func():
-		if chosen and Input.is_action_pressed("ui_accept"):
-			suivant(app, ctx)
-			return
-		Entry._select_club(app, int(club.id), true))
-	card.gui_input.connect(func(event: InputEvent):
-		var mouse := event as InputEventMouseButton
-		if mouse != null and mouse.double_click and mouse.button_index == MOUSE_BUTTON_LEFT and chosen:
-			card.accept_event()
-			suivant(app, ctx))
-	var inset := C.margin(0)
-	for edge in ["left", "right"]: inset.add_theme_constant_override("margin_" + edge, C.px(24))
-	inset.add_theme_constant_override("margin_top", C.px(14))
-	inset.add_theme_constant_override("margin_bottom", C.px(10))
-	inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(inset)
-	inset.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var stack := C.v(6)
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	inset.add_child(stack)
-	var optional: Array[Control] = []
-	# Ligne 1 : ordre, saison passée, étiquettes « Rival » et « ✓ Choisi ».
-	var top := C.h(8)
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_child(top)
-	var last := _saison_passee(club)
-	var rank := C.label("%d%s" % [order, " · " + str(last.texte) if not last.is_empty() else ""], 16, C.MUTED, false)
-	rank.name = "CreationCardOrder"
-	top.add_child(C.fill(rank))
-	if rival:
-		var tag := _surface(Color(0, 0, 0, 0), 0)
-		var tag_style := tag.get_theme_stylebox("panel") as StyleBoxFlat
-		tag_style.border_color = C.IVORY
-		tag_style.border_width_bottom = 1
-		tag_style.border_width_top = 1
-		tag_style.content_margin_left = C.px(6)
-		tag_style.content_margin_right = C.px(6)
-		tag_style.skew = Vector2(tan(deg_to_rad(Charte.INCLINAISON_DEGRES)), 0)
-		tag.name = "CreationCardRival"
-		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tag.add_child(C.label("RIVAL", 15, C.IVORY, true, 700))
-		top.add_child(tag)
-	if chosen:
-		var mark := C.label("✓ CHOISI", 16, C.IVORY, true, 700)
-		mark.name = "CreationCardChosen"
-		top.add_child(mark)
-	# Ligne 2 : marqueur de sélection incliné, écusson, nom, ville et stade.
-	var identity := C.h(14)
-	identity.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_child(identity)
-	if chosen:
-		var marker := _incline(C.IVORY, Vector2(maxi(3, C.px(5)), C.px(58)))
-		marker.name = "CreationCardMarker"
-		marker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		identity.add_child(marker)
-	var crest := Entry._creation_crest(club, C.px(56), ctx.preferred == "base")
-	crest.tooltip_text = ""
-	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	crest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	identity.add_child(crest)
-	var names := C.v(0)
-	names.alignment = BoxContainer.ALIGNMENT_CENTER
-	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	identity.add_child(C.fill(names))
-	var name := C.label(G.club_name(club), 27, C.IVORY, true, 700)
-	name.name = "CreationCardName"
-	name.clip_text = true
-	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	names.add_child(name)
-	var place := PackedStringArray()
-	for part in [Entry._territory(club), str(club.get("stadium", ""))]:
-		if not str(part).strip_edges().is_empty(): place.append(str(part).strip_edges())
-	var where := C.label(" · ".join(place), 16, C.MUTED, false)
-	where.clip_text = true
-	where.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	names.add_child(where)
-	var rule := C.rule()
-	stack.add_child(rule)
-	# Ligne 3 : Niveau et Trésorerie (chiffres en police droite), jauge du niveau.
-	var figures := C.h(12)
-	figures.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_child(figures)
-	if _niveau(club) > 0: _chiffre_carte(figures, "Niveau", Entry._rating(club.get("startingRoster", {})), 22)
-	if club.has("cashMillions"): _chiffre_carte(figures, "Trésorerie", _millions(float(club.cashMillions)))
-	var rail := Jauge.new()
-	rail.value = _niveau(club)
-	rail.custom_minimum_size.y = maxi(2, C.px(5))
-	rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rail.accessibility_name = "Niveau : %s" % Entry._rating(club.get("startingRoster", {}))
-	stack.add_child(rail)
-	var goal := str(club.get("goal", "")).strip_edges()
-	if not goal.is_empty():
-		var advice := C.label("Conseil : " + goal, 17, C.MUTED, false)
-		advice.name = "CreationCardGoal"
-		advice.clip_text = true
-		advice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		stack.add_child(advice)
-	# Ordre d'effacement à petite taille : filet, jauge, conseil, puis la ligne d'ordre (jamais le nom ni les chiffres).
-	optional.append(rule)
-	optional.append(rail)
-	if not goal.is_empty(): optional.append(stack.get_child(stack.get_child_count() - 1))
-	optional.append(top)
-	card.set_meta("nom", name)
-	card.set_meta("ligne", top)
-	card.set_meta("club", club)
-	card.set_meta("repere", ("✓ " if chosen else "") + ("Rival · " if rival else ""))
-	card.set_meta("optionnel", optional)
-	card.accessibility_description += " · Niveau %s · %d joueurs" % [Entry._rating(club.get("startingRoster", {})), _joueurs(club)]
-	return card
-
-static func _chiffre_carte(parent: HBoxContainer, caption: String, value: String, taille: int = 37) -> void:
-	var column := C.v(0)
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(C.fill(column))
-	# Un palier long (« Entre pro et haut niveau ») prend plus de largeur et finit par « … » plutôt que d'être coupé net.
-	if value.length() > 12: column.size_flags_stretch_ratio = 1.9
-	column.add_child(_etiquette(caption))
-	var figure := C.label(value, taille, C.IVORY, true, 800)
-	figure.clip_text = true
-	figure.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	column.add_child(figure)
-
-class Jauge extends Control:
-	var value := 0.0
-	func _ready() -> void:
-		resized.connect(queue_redraw)
-	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Charte.FILET)
-		draw_rect(Rect2(0, 0, size.x * clampf(value / 100.0, 0.0, 1.0), size.y), Charte.IVOIRE_2)
 
 # ---------------------------------------------------------------------------------------------------------------
 # Cadre plein écran : barre haute, page, pied

@@ -169,5 +169,5 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 ## Hors coque
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
-| Accueil, création, packs | `ui/entry_screens.gd`, `ui/immersive08/entry_canvas.gd`, `creation_canvas.gd`, `ui/pack_views.gd` | `build` |
+| Accueil, création, packs | `ui/entry_screens.gd`, `ui/immersive08/entry_canvas.gd`, `creation_canvas.gd`, `ui/creation_lignes.gd` (liste des clubs, étape 2 Options de carrière), `ui/pack_views.gd` | `build`, `etape1`, `etape2` |
 | Intro, crédits | `intro/intro_sequence.gd`, `ui/credits_view.gd` | — |
