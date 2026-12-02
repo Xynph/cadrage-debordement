@@ -1,8 +1,8 @@
 extends SceneTree
-## Création de carrière, étape « 1 Club », direction artistique « grille de cartes optimisée » (choix de Léo du 19/11/2026),
+## Création de carrière, étape « 1 Club » (DA du 19/11/2026 ; liste à lignes, option A choisie par Léo le 01/12/2026),
 ## Godot réel + worker réel, carrière Monde :
 ## - barre haute (← Accueil, fil 1 Club › 2 Carrière, Identités et packs, emplacement de Gabi), titre, pays, championnats ;
-## - grille de cartes (Niveau, Trésorerie, conseil) triable et filtrable, panneau du club choisi (rangs, conseil, président) ;
+## - liste à lignes (Niveau, Trésorerie, conseil) triable et filtrable, panneau du club choisi (rangs, conseil, président) ;
 ## - l'or n'est porté que par l'action principale « Continuer avec … » (seule exception hors coque) ;
 ## - tout ce qui a l'air cliquable agit (sélection, tri, onglet, lien, écran suivant) ; aucune petite fenêtre ;
 ## - 1280 × 720 : toute la division reste visible, l'action reste dans la fenêtre, la page ne défile pas.
@@ -118,7 +118,8 @@ func run() -> void:
 	check(start != null and start.disabled and "Choisis un club" in start.text, "L’action principale dit pourquoi elle est inactive")
 	check(node("CreationDefis") != null, "Défis de départ sur une ligne de liens")
 	var grid := node("CreationClubGrid") as GridContainer
-	check(grid != null and grid.columns == 4 and grid.get_child_count() >= 8, "Grille de cartes sur quatre colonnes")
+	# Accord de Léo via le directeur, 01/12 : liste à lignes façon Effectif (option A) au lieu de la grille de cartes.
+	check(grid != null and grid.columns == 1 and grid.get_child_count() >= 8, "Liste à lignes : une colonne, une ligne par club")
 	check(node("CreationPagination") == null, "Toute la division dans une seule grille")
 	division_fits("1920×1080, sans club")
 	await shot("02-creation-1920-championnat")
@@ -186,9 +187,10 @@ func run() -> void:
 	var format := node("CreationFormatLink") as Button
 	if format != null:
 		await press("CreationFormatLink")
-		check(node("CreationFormat") != null and node("CreationPresidentQuote") == null, "« Format de la division et enjeux » s’ouvre en place")
+		# Accord de Léo via le directeur, 01/12 : plus de mot d'accueil en phrase ; la ligne « Président » le remplace.
+		check(node("CreationFormat") != null and node("CreationPresidentWordShort") == null, "« Format de la division et enjeux » s’ouvre en place")
 		await press("CreationFormatLink")
-		check(node("CreationPresidentQuote") != null, "Le lien de retour rend le mot du président")
+		check(node("CreationPresidentWordShort") != null, "Le lien de retour rend la ligne du président")
 	await wait_engine()
 	var rival: Array = app.root_content.find_children("CreationRivalLink_*", "Button", true, false)
 	if not rival.is_empty():
