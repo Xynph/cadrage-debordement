@@ -5,7 +5,9 @@ const Pastilles = preload("res://ui/contextual/match_banc_pastilles.gd")
 ## Colonne de gauche (Gabi, événements, enjeu, bonus, banc) : le banc garde la hauteur de ses 8 lignes tant qu'il y a la
 ## place ; quand la colonne n'en a plus (bulles de Gabi, duel, bonus de fin de match), les événements cèdent leur hauteur
 ## et défilent, mesurés sur le cadre de la page : la barre de Mon XV ne sort plus de l'écran (relevé du 26/11 : page de
-## 959 à 962 px pour 921 px de cadre à la 76e minute en 1920 × 1080).
+## 959 à 962 px pour 921 px de cadre à la 76e minute en 1920 × 1080). Fin de match chargée (dilemme du bonus sur deux
+## lignes) : la règle du bonus passe ensuite en infobulle, puis seulement le banc défile (relevé du 02/12 : page de
+## 963 px pour 936 px de cadre à la 73e minute).
 func _tenir_gauche() -> void:
 	if not is_instance_valid(_colonne_gauche) or not is_instance_valid(_page_fm) or not is_instance_valid(_defile_ev): return
 	var avec_banc := is_instance_valid(_defile_banc) and is_instance_valid(zone_banc)
@@ -30,14 +32,35 @@ func _tenir_gauche() -> void:
 	# Ce que la colonne demande hors événements et hors banc (Gabi, duel ou arrêt, enjeu, bonus, cadres et écarts).
 	var ev_visible := _defile_ev.is_visible_in_tree()
 	var fixe := _colonne_gauche.get_combined_minimum_size().y - (_defile_ev.get_combined_minimum_size().y if ev_visible else 0.0) - (_defile_banc.custom_minimum_size.y if avec_banc and _defile_banc.is_visible_in_tree() else 0.0)
-	var place := dispo_grille - fixe
+	var place := dispo_grille - fixe - _tenir_bonus(dispo_grille - fixe, h_banc)
 	if ev_visible and _defile_ev.get_child_count() > 0:
 		var h_contenu := (_defile_ev.get_child(0) as Control).get_combined_minimum_size().y
 		var hauteur := floorf(clampf(h_contenu, 0.0, maxf(0.0, place - h_banc)))
 		if not is_equal_approx(_defile_ev.custom_minimum_size.y, hauteur): _defile_ev.custom_minimum_size.y = hauteur
 		place -= hauteur
-	# Le banc garde ses 8 lignes (vérificateur du 24/11, godot-cris-banc) : il ne cède jamais sa hauteur.
-	if avec_banc and not is_equal_approx(_defile_banc.custom_minimum_size.y, h_banc): _defile_banc.custom_minimum_size.y = h_banc
+	if not avec_banc: return
+	# Le banc garde ses 8 lignes (vérificateur du 24/11, godot-cris-banc) ; en tout dernier recours (événements repliés,
+	# bonus resserré et toujours pas la place) il défile, jusqu'à la moitié : la barre de Mon XV reste dans l'écran.
+	var h_defile := clampf(floorf(place), ceilf(h_banc * 0.5), h_banc)
+	_defile_banc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if h_defile < h_banc else ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	if not is_equal_approx(_defile_banc.custom_minimum_size.y, h_defile): _defile_banc.custom_minimum_size.y = h_defile
+
+## Tuile Bonus resserrée quand la colonne de gauche manque de place : la règle du championnat passe en infobulle et les
+## marges se réduisent. `place` : hauteur restant au banc avec la tuile telle qu'elle est ; rend la hauteur que la tuile
+## demande en plus après ce passage (négative : elle en libère), calculée d'après sa taille pleine (aucune oscillation).
+func _tenir_bonus(place: float, h_banc: float) -> float:
+	if not is_instance_valid(bonus_tuile) or not is_instance_valid(bonus_regle) or not bonus_tuile.is_visible_in_tree(): return 0.0
+	var style := bonus_tuile.get_theme_stylebox("panel") as StyleBoxFlat
+	if style == null: return 0.0
+	var gain := bonus_regle.get_combined_minimum_size().y + float((bonus_regle.get_parent() as Control).get_theme_constant("separation")) + 2.0 * (px(16) - px(10))
+	var resserree := not bonus_regle.visible
+	var resserrer := place - (gain if resserree else 0.0) < h_banc
+	if resserrer == resserree: return 0.0
+	bonus_regle.visible = not resserrer
+	bonus_tuile.tooltip_text = bonus_regle.tooltip_text if resserrer else ""
+	style.content_margin_top = px(10 if resserrer else 16)
+	style.content_margin_bottom = style.content_margin_top
+	return -gain if resserrer else gain
 
 ## D3 : carte haute d'un joueur (barre basse de Mon XV) : visage et numéro, nom, énergie (jauge et valeur ou alerte),
 ## note du match en pastille et plaquages.
