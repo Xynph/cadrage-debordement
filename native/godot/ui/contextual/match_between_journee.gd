@@ -285,6 +285,9 @@ func montrer_droite(vue: String) -> void:
 	if not panneaux_direct.is_empty() and vue_droite == "journee": vue_droite = "chiffres"
 	if not is_instance_valid(panneau_chiffres): return
 	var arret_montre := is_instance_valid(arret) and not _arret.is_empty()
+	# La colonne a pu être masquée (rien à montrer) ; un autre panneau la rouvre.
+	colonne_droite.visible = true
+	call_deferred("_tenir_gauche")
 	panneau_chiffres.visible = not arret_montre and vue_droite == "chiffres"
 	panneau_parametres.visible = not arret_montre and vue_droite == "reglages"
 	panneau_journee.visible = not arret_montre and vue_droite == "journee"

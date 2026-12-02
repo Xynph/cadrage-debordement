@@ -763,6 +763,10 @@ func _page_d3(page: Control) -> void:
 	_colonne_gauche = gauche
 	_page_fm = page
 	if not page.resized.is_connected(_tenir_gauche): page.resized.connect(_tenir_gauche)
+	# Une bulle de Gabi acceptée ou écartée libère de la place sans nouveau modèle ; le texte du dilemme du bonus n'a sa
+	# hauteur définitive qu'une fois la tuile dimensionnée (jeu en pause : aucun autre modèle ne viendrait).
+	for bloc: Control in [adjoint_cadre, bonus_tuile]:
+		if not bloc.minimum_size_changed.is_connected(_demander_tenue): bloc.minimum_size_changed.connect(_demander_tenue)
 	var centre := _boite(false, GOUTTIERE)
 	centre.name = "MatchBetweenCentre"
 	S.G.fill(centre, true, 1.0)
@@ -831,8 +835,7 @@ func _page_d3(page: Control) -> void:
 	S.G.fill(zone_banc, true)
 	S.G.fill(banc, true)
 	zone_banc.get_parent().remove_child(zone_banc)
-	# Le banc cède sa hauteur quand la colonne de gauche se remplit (2e mi-temps, bonus en fin de match) : il défile
-	# au lieu de pousser la barre de Mon XV hors de l'écran.
+	# Conteneur du banc : _tenir_gauche lui garde la hauteur de ses 8 lignes (jamais de défilement, option B).
 	var defile_banc := ScrollContainer.new()
 	_defile_banc = defile_banc
 	defile_banc.name = "MatchBetweenBenchScroll"
