@@ -14,9 +14,10 @@
   ([cycle court](docs/developpement-parallele.md)).
 - **CI** ([détail](docs/ci-debit-20261112.md)) : PR ouverte en brouillon (CI
   légère, « Validation CI » rouge exprès : ne pas le « réparer ») ; passée en
-  prête, elle lance la batterie complète. Les jobs « Godot i/3 » sont bloquants
+  prête, elle lance la batterie complète. Les jobs « Godot i/7 » sont bloquants
   quand le diff touche Godot (`native/godot/`, `tests/godot-*`, lanceurs) et
-  sautés sinon. Recette SDK ciblée : étiquette `godot-sdk`. Vérifications
+  sautés sinon ; sur chaque push de `main`, trois jobs « Godot i/3 » (garde de 18 suites,
+  `ci/godot-garde.txt`, accord de Léo 01/12/2026) sont bloquants. Recette SDK ciblée : étiquette `godot-sdk`. Vérifications
   lourdes (SDK, économie, résilience, Windows) : créneau régulier sur `main`.
 - **PC de Léo indisponible** : tests lourds, suites Godot et captures se lancent en ligne via `bash ci/en-ligne.sh` ; en local seulement lecture, édition et contrôles légers (syntaxe, `node tests/<suite>.cjs` rapides sans Godot) ; résultats lisibles via la branche `resultats-en-ligne` (`runs/<run_id>/`, extraits par `ci/en-ligne.sh` dans `/tmp/en-ligne/<run_id>/`), l'artefact étant bloqué ; `--captures intro,fiche-club` limite les captures ; ne jamais créer de branche `tmp/` ailleurs : le workflow supprime seul `en-ligne/*` et `tmp/*` (`bash ci/en-ligne.sh --menage`).
 - **Train de fusion : arrêté** (décision de Léo, 19/11/2026 : un seul lot fusionné sur dix en 16 h, chaque lot
