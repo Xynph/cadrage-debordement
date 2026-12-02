@@ -52,7 +52,13 @@ func _tenir_bonus(place: float, h_banc: float) -> float:
 	if not is_instance_valid(bonus_tuile) or not is_instance_valid(bonus_regle) or not bonus_tuile.is_visible_in_tree(): return 0.0
 	var style := bonus_tuile.get_theme_stylebox("panel") as StyleBoxFlat
 	if style == null: return 0.0
-	var gain := bonus_regle.get_combined_minimum_size().y + float((bonus_regle.get_parent() as Control).get_theme_constant("separation")) + 2.0 * (px(16) - px(10))
+	# La hauteur de la règle se calcule d'après son texte et la largeur de la tuile : une étiquette masquée garde une taille
+	# périmée (taille minimale démesurée), la règle ne revenait alors plus jamais.
+	var largeur := bonus_tuile.size.x - style.get_margin(SIDE_LEFT) - style.get_margin(SIDE_RIGHT)
+	if largeur < 1.0: return 0.0
+	var h_regle := bonus_regle.get_theme_font("font").get_multiline_string_size(bonus_regle.text, HORIZONTAL_ALIGNMENT_LEFT, largeur, bonus_regle.get_theme_font_size("font_size")).y
+	# Plus un interligne de marge : jamais sous-estimée, sinon la règle clignoterait à la limite de la place.
+	var gain := ceilf(h_regle) + float(bonus_regle.get_theme_constant("line_spacing") + (bonus_regle.get_parent() as Control).get_theme_constant("separation")) + 2.0 * (px(16) - px(10))
 	var resserree := not bonus_regle.visible
 	var resserrer := place - (gain if resserree else 0.0) < h_banc
 	if resserrer == resserree: return 0.0
