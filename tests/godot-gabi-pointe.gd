@@ -9,12 +9,20 @@ extends SceneTree
 ##   bulle ne tient pas autrement, portraits et infirmerie du GROUPE s'effacent pendant qu'elle parle (choix de Léo,
 ##   02/12/2026 ; jamais avec le message habituel à 2560 et 1920) et reviennent à chaque fermeture (×, Échap, clic
 ##   ailleurs, aide, visite), au changement d'écran et retour, au rechargement du Bureau ;
-## - bulle fixe du conseil : une pointe vers Gabi, posée hors de tout bouton ;
+## - règle de Léo (02/12/2026) : « la bulle de Gabi ne doit pas être tout le temps présente ; c'est juste quand on clique
+##   sur Gabi » : plus de bulle fixe du conseil au Bureau (seul Gabi), aucune bulle ouverte d'elle-même en arrivant sur le
+##   Bureau ni sur les autres écrans de gestion (hors guidage des premiers pas), ni par un moment clé, une fin de saison ou
+##   une alerte : le mot attend et s'ouvre au clic avec le même contenu ; au Bureau, le clic sur Gabi ouvre son conseil de
+##   la semaine (parole, noms « sortant → entrant », « Suivre le conseil » avec la même action) ;
+## - 1280 × 720, message long : les tuiles Saison s'effacent aussi pendant qu'il parle (choix de Léo, 02/12/2026), plus
+##   aucun élément cliquable couvert, et elles reviennent à chaque fermeture ;
 ## - grand mode (aide) : un Échap ferme seulement le guide, le suivant ouvre le menu de la carrière ;
-## - 1280 × 720 : textes de la carte « Premiers pas », de la bulle fixe et des boutons de la bulle ouverte à 13 px réels
-##   au moins ; panneau des options ajusté à son contenu.
+## - 1280 × 720 : textes de la carte « Premiers pas » et des boutons de la bulle ouverte à 13 px réels au moins ; panneau
+##   des options ajusté à son contenu.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const Charte = preload("res://ui/charte.gd")
+const Semaine = preload("res://guide/gabi_semaine.gd")
+const Content = preload("res://guide/guide_content.gd")
 const TAILLES := [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]
 var app: Control
 var checks := 0
@@ -82,12 +90,13 @@ func polices(nom: String, racine: Control) -> void:
 		var reel: float = (n as Control).get_theme_font_size("font_size") * (root.get_final_transform() * (n as Control).get_global_transform_with_canvas()).get_scale().y
 		check(reel >= 13.0 - 0.01, "%s : « %s » à %.1f px réels (13 au moins)" % [nom, str(n.get("text")).left(30), reel])
 
-## Portraits et infirmerie du GROUPE au Bureau (méta « gabi_efface ») : [nombre, nombre effacés].
+## Portraits et infirmerie du GROUPE au Bureau (méta « gabi_efface ») et tuiles Saison (méta « gabi_efface_saison ») :
+## [nombre, nombre effacés].
 func effacables() -> Array:
 	var total := 0
 	var caches := 0
 	for n in app.find_children("*", "Control", true, false):
-		if (n as Control).get_meta("gabi_efface", false):
+		if (n as Control).get_meta("gabi_efface", false) or (n as Control).get_meta("gabi_efface_saison", false):
 			total += 1
 			if not (n as Control).visible: caches += 1
 	return [total, caches]
@@ -187,6 +196,102 @@ func vise(nom: String, cadre: Rect2, p: PackedVector2Array, figure: Rect2) -> vo
 	var sous := couvertes(boite)
 	check(sous.is_empty(), nom + " : la pointe ne couvre aucun bouton " + str(sous))
 
+## Bureau, vrai clic sur Gabi en pied : la bulle dit son conseil de la semaine (parole de l'ancienne bulle fixe), avec les
+## noms « sortant → entrant » d'un conseil de composition (3 au plus) et « Suivre le conseil » portant la même action ;
+## elle se ferme par Échap (sans menu), d'un clic ailleurs et par ×. Un mot daté en attente (moment clé…) passe d'abord.
+func conseil_au_clic(nom: String, figure: Rect2) -> void:
+	var coach: Control = app.coach
+	var bulle: Control = coach._bulle
+	var attendu: Dictionary = Semaine.synthese(app.model).get("conseil", {})
+	var parole: String = coach._parole_conseil(attendu)
+	check(not parole.is_empty(), nom + " : Gabi a un conseil de la semaine au Bureau")
+	var avant: Dictionary = coach._attente.duplicate(true)
+	await clic(figure.get_center())
+	check(bulle.visible, nom + " : vrai clic sur Gabi en pied, sa bulle s'ouvre")
+	if bulle.visible and str(coach._bulle_texte.text) != parole and not str(avant.get("event", "")).is_empty():
+		# Un mot daté attendait : il s'ouvre au premier clic, le conseil au suivant.
+		check(str(coach._bulle_texte.text) == str(avant.get("texte", "")), nom + " : le mot en attente s'ouvre au clic")
+		await echap()
+		await clic(figure.get_center())
+	print("GABI_CONSEIL %s titre=%s texte=%s" % [nom, coach._bulle_titre.text, coach._bulle_texte.text])
+	check(bulle.visible and str(coach._bulle_texte.text) == parole, "%s : la bulle dit le conseil de la semaine (« %s »)" % [nom, str(coach._bulle_texte.text).left(40)])
+	var action: Dictionary = attendu.get("action", {}) if attendu.get("action") is Dictionary else {}
+	if not action.is_empty():
+		check(coach._bulle_suivre != null and coach._bulle_suivre.is_visible_in_tree() and coach._bulle_suivre.text == str(action.get("libelle", "Suivre le conseil")), nom + " : « Suivre le conseil » dans la bulle")
+		check(coach._contenu.get("action", {}) == action, nom + " : « Suivre le conseil » porte l'action du conseil")
+	var total: int = (action.get("changements", []) as Array).size() if str(action.get("type", "")) == "composition" else 0
+	var lignes := 0
+	for i in 6:
+		var ligne: Control = bulle.find_child("GabiBureauRemplacement%d" % i, true, false)
+		if ligne != null and ligne.is_visible_in_tree(): lignes += 1
+	check(lignes == mini(total, 3), "%s : %d ligne(s) « sortant → entrant » pour %d remplacement(s)" % [nom, lignes, total])
+	polices(nom + " bulle du conseil", bulle)
+	contrastes(nom + " bulle du conseil", bulle)
+	vise(nom + " bulle du conseil", bulle.get_global_rect(), pointe(bulle), figure)
+	check(bulle.get_global_rect().intersection(figure).get_area() < 1.0, nom + " : la bulle du conseil ne recouvre pas Gabi")
+	var sous := couvertes(bulle.get_global_rect())
+	check(sous.is_empty(), nom + " : la bulle du conseil ne couvre aucun élément cliquable " + str(sous))
+	await echap()
+	check(not bulle.visible and menu() == null, nom + " : Échap ferme la bulle du conseil, pas de menu")
+	await clic(figure.get_center())
+	check(bulle.visible, nom + " : le clic sur Gabi la rouvre")
+	var p := point_libre()
+	check(p.x >= 0.0, nom + " : un point libre pour cliquer ailleurs")
+	if p.x >= 0.0: await clic(p)
+	check(not bulle.visible, nom + " : un clic ailleurs la ferme")
+	await clic(figure.get_center())
+	var croix := bulle.find_child("GabiBulleFermer", true, false) as Button
+	if croix != null: croix.emit_signal("pressed"); await settle()
+	check(not bulle.visible and int(effacables()[1]) == 0, nom + " : × la ferme, rien ne reste effacé")
+
+## Écrans de gestion : aucune bulle ne s'ouvre d'elle-même (le guidage des premiers pas, genre « accueil », excepté) ;
+## un moment clé, une alerte de trésorerie, une fin de saison attendent le clic et s'ouvrent alors avec le même contenu.
+func jamais_seule() -> void:
+	var coach: Control = app.coach
+	var bulle: Control = coach._bulle
+	root.size = Vector2i(1920, 1080)
+	await settle(10)
+	for route: String in ["Réception", "Effectif", "Composition", "Préparation", "Recrutement", "Club", "Finances", "Classements", "Formation", "Bureau"]:
+		coach.fermer_bulle()
+		app._navigate(route); await settle(12)
+		var seule := bulle.visible and str(coach._contenu.get("genre", "")) != "accueil"
+		check(not seule and not coach.expanded, "%s : aucune bulle ouverte d'elle-même (%s)" % [route, str(coach._contenu.get("titre", ""))])
+	var parts: PackedStringArray = coach._career_context(app.model).split(":")
+	check(parts.size() == 3, "Contexte de carrière lisible")
+	if parts.size() != 3: return
+	app._navigate("Effectif"); await settle(10)
+	coach.fermer_bulle(); coach._attente.clear()
+	# Limite du jour remise à zéro : seule la règle « au clic » retient la bulle.
+	coach._jour_spontane = ""
+	var finale := "Demain, c'est une finale."
+	coach._dans_le_bandeau("bureau", {"id": "moment-finale", "text": finale}, "finale:%s:%s:%s:" % [parts[0], parts[1], parts[2]], "GABI")
+	await settle()
+	check(not bulle.visible, "Moment clé : pas de bulle d'elle-même")
+	check(str(coach._attente.get("texte", "")) == finale, "Moment clé : le mot attend le clic")
+	coach._clic_bandeau(); await settle()
+	check(bulle.visible and str(coach._bulle_texte.text) == finale, "Moment clé : il s'ouvre au clic, même contenu")
+	coach.fermer_bulle()
+	coach._jour_spontane = ""
+	var rouge := Content.fragment("decision-tresorerie")
+	coach._deliver_context("finances", rouge, "", "cash:%s:%s:0:" % [parts[0], parts[1]])
+	await settle()
+	check(not bulle.visible and not coach.expanded, "Trésorerie dans le rouge : pas de bulle d'elle-même")
+	coach._clic_bandeau(); await settle()
+	check(bulle.visible and str(coach._bulle_texte.text) == str(rouge.get("text", "")), "Trésorerie : le mot s'ouvre au clic, même contenu")
+	coach.fermer_bulle()
+	app._navigate("Bureau"); await settle(10)
+	if coach.expanded: coach.close(); await settle()
+	coach.fermer_bulle(); coach._attente.clear()
+	coach._jour_spontane = ""
+	var saison := Content.fragment("decision-saison")
+	coach._deliver_context("bureau", saison, "", "season:%s:%s:0:" % [parts[0], parts[1]])
+	await settle()
+	check(not coach.expanded and not bulle.visible, "Fin de saison au Bureau : ni grand mode ni bulle d'elle-même")
+	var figure: Control = coach._bureau_figure
+	if is_instance_valid(figure): await clic(figure.get_global_rect().get_center())
+	check(bulle.visible and str(coach._bulle_texte.text) == str(saison.get("text", "")), "Fin de saison : le mot s'ouvre au clic sur Gabi, même contenu")
+	coach.fermer_bulle()
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await wait_model(); app.timer.stop()
@@ -228,19 +333,15 @@ func run() -> void:
 		check(is_instance_valid(figure_c) and figure_c.is_visible_in_tree(), nom + " : Gabi en pied au Bureau")
 		if not is_instance_valid(figure_c): continue
 		var figure := figure_c.get_global_rect()
-		# Bulle fixe du conseil : pointe vers Gabi.
-		var fixe: Control = app.root_content.find_child("GabiBureauBulle", true, false)
-		if fixe != null and fixe.is_visible_in_tree():
-			vise(nom + " bulle fixe", fixe.get_global_rect(), pointe(fixe), figure)
-			var sous_fixe := couvertes(fixe.get_global_rect()).filter(func(s: String) -> bool: return not s.begins_with("GabiBureauSuivre"))
-			check(sous_fixe.is_empty(), nom + " : la bulle fixe ne couvre aucune commande " + str(sous_fixe))
-			polices(nom + " bulle fixe", fixe)
-			contrastes(nom + " bulle fixe", fixe)
-		else: print("GABI_POINTE %s pas de bulle fixe" % nom)
+		# Règle de Léo (02/12/2026) : plus de bulle fixe du conseil, et aucune bulle ouverte d'elle-même en arrivant au Bureau.
+		check(app.find_child("GabiBureauBulle", true, false) == null, nom + " : plus de bulle fixe du conseil au Bureau (seul Gabi)")
+		check(not coach._bulle.visible, nom + " : aucune bulle ouverte d'elle-même au Bureau (%s)" % str(coach._contenu.get("titre", "")))
 		# Les commandes voisines de Gabi sont bien mesurées : tuiles Saison et portraits des cadres.
 		var noms := commandes().map(func(z: Array) -> String: return str(z[0]))
 		check(noms.any(func(s: String) -> bool: return s.begins_with("OfficeSeason")), nom + " : tuiles Saison à l'écran")
 		check(noms.any(func(s: String) -> bool: return s.begins_with("OfficeFormPortrait")), nom + " : portraits des cadres à l'écran")
+		# Vrai clic sur Gabi en pied : sa bulle s'ouvre avec le conseil de la semaine (celui de l'ancienne bulle fixe).
+		await conseil_au_clic(nom, figure)
 		# Bulle ouverte d'un clic sur Gabi, avec le conseil en attente (actions comprises).
 		if not message.is_empty():
 			coach._attente = message.duplicate(true)
@@ -251,7 +352,6 @@ func run() -> void:
 		check(coach._bulle_actions.visible and coach._bulle_actions.get_child_count() >= 2, nom + " : la bulle ouverte porte les actions du conseil")
 		polices(nom + " bulle ouverte", bulle)
 		contrastes(nom + " bulle ouverte", bulle)
-		if fixe != null: check(not fixe.is_visible_in_tree(), nom + " : une bulle à la fois (la bulle fixe s'efface)")
 		var cadre := bulle.get_global_rect()
 		print("GABI_POINTE %s bulle=%s buste=%s" % [nom, cadre, figure])
 		check(cadre.intersection(figure).get_area() < 1.0, nom + " : la bulle ne recouvre pas Gabi " + str(cadre.intersection(figure)))
@@ -268,7 +368,7 @@ func run() -> void:
 		if t.x > 1280: check(int(etat[1]) == 0, nom + " : message habituel, rien d'effacé (la bulle tient) " + str(etat))
 		await echap()
 		check(not bulle.visible and menu() == null, nom + " : Échap ferme la bulle, pas de menu")
-		if fixe != null: check(is_instance_valid(fixe) and fixe.is_visible_in_tree(), nom + " : la bulle fixe du conseil revient à la fermeture")
+		check(app.find_child("GabiBureauBulle", true, false) == null, nom + " : bulle fermée, aucune bulle fixe ne revient (seul Gabi)")
 		check(int(effacables()[1]) == 0, nom + " : portraits et infirmerie revenus après Échap")
 		# Message long (deux paragraphes, actions du conseil) : zéro élément cliquable couvert ; ce qui s'est effacé revient
 		# à chaque fermeture (×, Échap, clic ailleurs, aide, visite), au changement d'écran et retour, au rechargement.
@@ -333,6 +433,7 @@ func run() -> void:
 		check(panneau.size.y <= contenu + 2.0, "%s : panneau des options ajusté (%.0f px pour %.0f de contenu)" % [nom, panneau.size.y, contenu])
 		coach._settings_open = false
 		coach.close(); await settle()
+	await jamais_seule()
 	print("GABI POINTE : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)

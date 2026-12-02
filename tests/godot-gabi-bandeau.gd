@@ -337,9 +337,8 @@ func bureau() -> void:
 		check(figure.get_global_rect().size.y >= app.size.y * .14 and figure.get_global_rect().size.y <= app.size.y * .22, "Buste de Gabi de 160 à 200 px (%d px de haut)" % figure.get_global_rect().size.y)
 	# Plus de carnet de la semaine (30/11) : pas de doublon de l'État du groupe, la parole de Gabi (bulle fixe) porte le conseil.
 	for key in ["groupe", "alerte"]: check(zone.find_child("GabiLigne_" + key, true, false) == null, "Pas de doublon de l'État du groupe : " + key)
-	var parole: Label = zone.find_child("GabiBureauParole", true, false)
-	check(parole != null and not parole.text.strip_edges().is_empty(), "Synthèse de la semaine : conseil")
-	if parole != null: check(rect.grow(1).encloses(parole.get_global_rect()), "Parole de Gabi dans la zone : conseil")
+	# Règle de Léo (02/12/2026, accord via le directeur) : plus de bulle fixe ; la parole et « Suivre le conseil » sont
+	# dans la bulle ouverte d'un clic sur Gabi (contrôles plus bas, mêmes valeurs).
 	var legende: Label = app.root_content.find_child("OfficeFixtureCaption", true, false)
 	# Avant la programmation des amicaux (début de carrière) il n'y a pas de prochain match : la carte dit alors où en est la semaine.
 	var carte_match: Control = app.root_content.find_child("OfficeFixture", true, false)
@@ -347,8 +346,6 @@ func bureau() -> void:
 	if not dit_le_match and carte_match != null:
 		dit_le_match = carte_match.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.is_visible_in_tree() and not l.text.strip_edges().is_empty())
 	check(dit_le_match, "Synthèse de la semaine : match (carte du prochain match)")
-	var follow: Button = zone.find_child("GabiBureauSuivre", true, false)
-	check(follow != null and follow.text == "Suivre le conseil", "Conseil avec action au Bureau")
 	if is_instance_valid(coach._pied):
 		check(coach._pied.visible, "Gabi animé pendant l'affichage du Bureau")
 	# Blocs du Bureau : aucun bouton n'en recouvre un autre ni un texte (correction de « Préparer la suite »).
@@ -378,6 +375,12 @@ func bureau() -> void:
 	# Bulle ouverte depuis Gabi en pied (visage du bandeau masqué) : à gauche de la colonne, sans la recouvrir.
 	await click_at(figure.get_global_rect().get_center() if figure != null else rect.get_center())
 	check(coach._bulle.visible, "Bureau : clic sur Gabi en pied, sa bulle s'ouvre")
+	# Le conseil de la semaine se lit dans cette bulle (ex-bulle fixe) : parole dans la zone, « Suivre le conseil ».
+	var parole: Label = coach._bulle_texte
+	check(coach._bulle.visible and not parole.text.strip_edges().is_empty(), "Synthèse de la semaine : conseil")
+	if coach._bulle.visible: check(rect.grow(1).encloses(parole.get_global_rect()), "Parole de Gabi dans la zone : conseil")
+	var follow: Button = coach._bulle_suivre
+	check(coach._bulle.visible and is_instance_valid(follow) and follow.text == "Suivre le conseil", "Conseil avec action au Bureau")
 	var colonne := zone.get_global_rect()
 	# DA du Bureau : la bulle s'ouvre dans la colonne de Gabi, à gauche de son buste, sans cacher son visage.
 	check(figure != null and not coach._bulle.get_global_rect().intersects(figure.get_global_rect().grow(-6.0)), "Bureau : la bulle ne recouvre pas le buste de Gabi")

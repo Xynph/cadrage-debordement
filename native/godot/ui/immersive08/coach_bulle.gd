@@ -57,6 +57,11 @@ func _build_adjoint() -> void:
 	_bulle_texte.add_theme_color_override("font_color", Charte.ENCRE)
 	_bulle_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_bulle_texte)
+	_bulle_noms = VBoxContainer.new(); _bulle_noms.name = "GabiBulleNoms"
+	_bulle_noms.add_theme_constant_override("separation", 4)
+	_bulle_noms.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bulle_noms.hide()
+	column.add_child(_bulle_noms)
 	# Détail dépliable (noms, remplaçants…) : la bulle reste courte, le coach déplie s'il veut.
 	_bulle_detail = Label.new(); _bulle_detail.name = "GabiBulleDetail"
 	_bulle_detail.add_theme_font_override("font", C.BODY)
@@ -115,7 +120,7 @@ func _montrer(contenu: Dictionary) -> void:
 		_bulle_suivre = _button(_bulle_actions, str(action.get("libelle", "Suivre le conseil")), "GabiSuivreConseil", suivre_conseil)
 		_primary(_bulle_suivre, true)
 		_bulle_suivre.disabled = app.waiting or not app._live().is_empty()
-		_bulle_suivre.tooltip_text = "Applique la proposition de Gabi (tu peux toujours la défaire)"
+		_bulle_suivre.tooltip_text = str(action.get("detail", "Applique la proposition de Gabi (tu peux toujours la défaire)"))
 		_button(_bulle_actions, "Je garde mon idée", "GabiIgnorer", func(): _ecarter(); fermer_bulle())
 	if not plus.is_empty():
 		var deplier := _button(_bulle_actions, "Détail ▾", "GabiBulleDeplier", func(): pass)
@@ -127,6 +132,10 @@ func _montrer(contenu: Dictionary) -> void:
 			_layout_bulle()
 			call_deferred("_layout_bulle"))
 	_bulle_actions.visible = _bulle_actions.get_child_count() > 0
+	for ligne in _bulle_noms.get_children():
+		_bulle_noms.remove_child(ligne); ligne.queue_free()
+	_garnir_noms(action)
+	_bulle_noms.visible = _bulle_noms.get_child_count() > 0
 	if contenu.get("genre") == "accueil":
 		_button(_bulle_menu, "Aide de l'écran", "GabiMenuAide", func(): fermer_bulle(); open_help())
 	elif contenu.get("genre") != "fait":
@@ -150,6 +159,10 @@ func _montrer(contenu: Dictionary) -> void:
 	_moment_portraits({"id": "adjoint:" + str(hash(_bulle_texte.text)), "categorie": str(contenu.get("categorie", "consigne")), "ton": str(contenu.get("ton", Avis.NEUTRE))})
 	if portrait.has_method("mime"): portrait.mime(_bulle_texte.text)
 	_maj_indice()
+
+## Lignes « sortant → entrant » de la bulle (redéfini au Bureau, coach_bureau.gd) : rien ailleurs.
+func _garnir_noms(_action: Dictionary) -> void:
+	pass
 
 ## Geste de Gabi (catégorie et ton du moment) dans le bandeau et, s'il est affiché, au Bureau.
 func _moment_portraits(moment: Dictionary) -> void:

@@ -132,7 +132,9 @@ func bulle_et_carnet() -> void:
 	for route: String in ["Bureau", "Effectif", "Bureau"]:
 		app._navigate(route); await settle()
 		if coach.expanded: coach.close(); await settle()
-	# Gabi signale l'alerte : bulle ouverte d'office, ou indice dans le bandeau si la limite spontanée du jour est prise.
+	# Règle de Léo (02/12/2026, accord via le directeur) : Gabi signale l'alerte par l'indice du bandeau, jamais par une
+	# bulle ouverte d'elle-même ; elle s'ouvre au clic sur lui.
+	check(not fatigue_bulle() and fatigue_attente(), "Alerte de fatigue en attente du clic (pas de bulle d'elle-même)")
 	if not fatigue_bulle() and fatigue_attente(): coach._clic_bandeau(); await settle()
 	check(fatigue_bulle(), "Gabi signale les titulaires fatigués dans sa bulle (bandeau)")
 	check(coach._bulle_suivre != null and coach._bulle_suivre.text == "Suivre le conseil", "La bulle propose « Suivre le conseil »")
@@ -156,12 +158,14 @@ func bulle_et_carnet() -> void:
 	var alerte: Label = app.find_child("OfficeFatigueActionTexte", true, false)
 	check(alerte != null and alerte.text.contains("< 70 %"), "Bureau : pastille d'alerte sous 70 %")
 	# Choix de Léo (02/12) : le carnet n'est plus au Bureau, le même conseil se lit dans la bulle, « sortant → entrant ».
+	# Règle de Léo (02/12, accord via le directeur) : cette bulle s'ouvre au clic sur Gabi, plus d'elle-même.
+	await ouvrir_conseil()
 	var lignes := noms_bulle()
 	var changements: Array = Avis.fatigue(app.model).get("action", {}).get("changements", [{}])
 	var changement: Dictionary = changements[0]
 	check(not lignes.is_empty() and str(lignes[0]).contains("→") and str(lignes[0]).begins_with(nom(app.model, str(changement.get("sortant", "")))), "Bulle de Gabi au Bureau : conseil de fatigue (sortant → entrant)")
 	forme_annonce(changements.size())
-	var suivre: Button = app.find_child("GabiBureauSuivre", true, false)
+	var suivre: Button = bouton_suivre()
 	check(suivre != null and suivre.text == "Suivre le conseil" and not suivre.disabled, "Carnet du Bureau : « Suivre le conseil »")
 	await capture("gabi-alerte-fatigue")
 
@@ -170,7 +174,8 @@ func suivre() -> void:
 	var model: Dictionary = app.model
 	var proposition: Array = Avis.fatigue(model).action.changements
 	var fatigue_avant := int(Avis.fatigue_donnees(model).get("count", 0))
-	var suivre: Button = app.find_child("GabiBureauSuivre", true, false)
+	if bouton_suivre() == null: await ouvrir_conseil()
+	var suivre: Button = bouton_suivre()
 	if suivre == null: check(false, "Bouton « Suivre le conseil » introuvable"); return
 	xv_depart = titulaires(model)
 	var annonce := noms_bulle()
@@ -190,23 +195,56 @@ func suivre() -> void:
 	check(str(app.coach._contenu.get("titre", "")) == "GABI" and str(app.coach._contenu.get("texte", "")).contains("C'est fait"), "Gabi confirme : « C'est fait »")
 	app.coach.fermer_bulle()
 
+## Règle de Léo (02/12/2026, accord via le directeur) : plus de bulle fixe au Bureau ; le conseil (noms « sortant →
+## entrant » et « Suivre le conseil ») s'ouvre d'un vrai clic sur Gabi en pied. Un mot daté en attente passe d'abord :
+## on le referme et on reclique (2 essais).
+func ouvrir_conseil() -> void:
+	var coach: Control = app.coach
+	for essai in 2:
+		coach.fermer_bulle(); await settle(4)
+		var figure: Control = coach._bureau_figure
+		if not is_instance_valid(figure) or not figure.is_visible_in_tree(): check(false, "Gabi en pied au Bureau (clic pour son conseil)"); return
+		await clic(figure.get_global_rect().get_center())
+		if coach._bulle.visible and str(coach._contenu.get("titre", "")) == "GABI · MON CONSEIL": return
+	check(false, "Clic sur Gabi au Bureau : sa bulle ouvre le conseil de la semaine (%s)" % str(coach._contenu.get("titre", "")))
+
+func clic(point: Vector2) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT; ev.pressed = pressed
+		ev.position = root.get_final_transform() * point; ev.global_position = ev.position
+		root.push_input(ev)
+		await process_frame
+	await settle(8)
+
+## Bulle de Gabi ouverte au Bureau (sinon null) et son bouton « Suivre le conseil ».
+func bulle_bureau() -> Control:
+	var coach: Control = app.coach
+	return coach._bulle if coach._bulle.visible and str(app.route) == "Bureau" else null
+
+func bouton_suivre() -> Button:
+	var bulle := bulle_bureau()
+	var bouton: Button = app.coach._bulle_suivre
+	return bouton if bulle != null and is_instance_valid(bouton) and bouton.is_visible_in_tree() else null
+
 ## Noms écrits dans la bulle de Gabi au Bureau, une chaîne « Sortant → Entrant » par ligne affichée.
 func noms_bulle() -> Array:
 	var lignes: Array = []
-	var bulle: Control = app.find_child("GabiBureauBulle", true, false)
+	var bulle := bulle_bureau()
 	if bulle == null: return lignes
 	for i in 12:
-		var ligne: Control = bulle.find_child("GabiBureauRemplacement%d" % i, true, false)
+		var ligne: Control = bulle.find_child("GabiBureauNomsCase%d" % i, true, false)
 		if ligne == null or not ligne.is_visible_in_tree(): break
 		var texte := ""
-		for part: Node in ligne.get_children():
-			if part is Label: texte += (part as Label).text
+		for part: Node in ligne.find_children("*", "Label", true, false):
+			texte += (part as Label).text
 		lignes.append(texte)
 	return lignes
 
 ## Nombre annoncé par la pastille « +N » de la bulle (0 : pas de pastille).
 func reste_annonce() -> int:
-	var plus: Label = app.find_child("GabiBureauNomsPlus", true, false)
+	var bulle := bulle_bureau()
+	var plus: Label = bulle.find_child("GabiBureauNomsPlus", true, false) if bulle != null else null
 	return 0 if plus == null or not plus.is_visible_in_tree() else int(plus.text.trim_prefix("+"))
 
 func nom(model: Dictionary, id: String) -> String:
@@ -223,11 +261,11 @@ func forme_annonce(total: int) -> void:
 	var lignes := noms_bulle()
 	check(lignes.size() == mini(total, 3), "Bulle : %d ligne(s) pour %d remplacement(s)" % [lignes.size(), total])
 	check(reste_annonce() == maxi(0, total - 3), "Bulle : pastille « +N » (%d) pour %d remplacement(s)" % [reste_annonce(), total])
-	var bulle: Control = app.find_child("GabiBureauBulle", true, false)
-	var bouton: Control = app.find_child("GabiBureauSuivre", true, false)
+	var bulle: Control = bulle_bureau()
+	var bouton: Control = bouton_suivre()
 	if bulle == null or bouton == null: check(false, "Bulle et bouton du Bureau présents"); return
 	for i in lignes.size():
-		var ligne: Control = bulle.find_child("GabiBureauRemplacement%d" % i, true, false)
+		var ligne: Control = bulle.find_child("GabiBureauNomsCase%d" % i, true, false)
 		for part: Node in ligne.find_children("*", "Label", true, false):
 			var label := part as Label
 			var entier := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
@@ -263,11 +301,12 @@ func un_seul_remplacement() -> void:
 		if changes.is_empty(): break
 		app.coach.fermer_bulle()
 		app._navigate("Bureau"); await settle(40)
+		await ouvrir_conseil()
 		forme_annonce(changes.size())
 		var annonce := noms_bulle()
 		var en_plus := reste_annonce()
 		var avant_modele: Dictionary = app.model
-		var bouton: Button = app.find_child("GabiBureauSuivre", true, false)
+		var bouton: Button = bouton_suivre()
 		if bouton == null: check(false, "Bouton « Suivre le conseil » du conseil suivant"); return
 		await appliquer(bouton)
 		verifier_annonce(annonce, en_plus, avant_modele, titulaires(avant_modele), titulaires(app.model))
@@ -282,11 +321,12 @@ func un_seul_remplacement() -> void:
 	var seul: Array = Avis.fatigue(app.model).get("action", {}).get("changements", [])
 	check(seul.size() == 1, "Un titulaire fatigué remis sur la feuille : un seul remplacement proposé (%d)" % seul.size())
 	if seul.size() != 1: return
+	await ouvrir_conseil()
 	forme_annonce(1)
 	await capture("gabi-un-remplacement")
 	var ligne := noms_bulle()
 	var modele: Dictionary = app.model
-	var suivre_seul: Button = app.find_child("GabiBureauSuivre", true, false)
+	var suivre_seul: Button = bouton_suivre()
 	if suivre_seul == null: check(false, "Bouton « Suivre le conseil » du remplacement unique"); return
 	await appliquer(suivre_seul)
 	verifier_annonce(ligne, 0, modele, titulaires(modele), titulaires(app.model))

@@ -80,6 +80,8 @@ var _bulle: Control
 var _bulle_titre: Label
 var _bulle_texte: Label
 var _bulle_detail: Label
+## Noms « sortant → entrant » du conseil de composition au Bureau (une ligne par remplacement, 3 au plus puis « +N »).
+var _bulle_noms: VBoxContainer
 var _bulle_actions: HBoxContainer
 var _bulle_menu: HBoxContainer
 var _bulle_suivre: Button
@@ -364,6 +366,10 @@ func _layout_bulle() -> void:
 		# s'effacent pendant que Gabi parle (ils reviennent à la fermeture) et la bulle se repose dans la place rendue.
 		if _recouvre(cadre.grow(-1.0), _zones_bureau()) and _effacer_groupe():
 			cadre = _cadre_bureau(width, topbar.end.y + 12.0)
+		# Choix de Léo (02/12/2026) : couvre-t-elle encore une commande (1280 × 720, message long), les tuiles Saison
+		# (Objectif, Confiance…) s'effacent aussi le temps qu'il parle ; elles reviennent à la fermeture.
+		if _recouvre(cadre.grow(-1.0), _zones_bureau()) and _effacer_groupe("gabi_efface_saison"):
+			cadre = _cadre_bureau(width, topbar.end.y + 12.0)
 		width = cadre.size.x
 		height = _hauteur_bulle(width)
 		x = cadre.position.x; y = cadre.position.y
@@ -388,6 +394,7 @@ func _layout_bulle() -> void:
 
 ## Hauteur de la bulle ouverte à la largeur `width` (la bulle prend cette taille).
 func _hauteur_bulle(width: float) -> float:
+	_ajuster_noms(width - 36.0)
 	_bulle_texte.custom_minimum_size.x = width - 36.0
 	_bulle_detail.custom_minimum_size.x = width - 36.0
 	_bulle.size = Vector2(width, 0)
@@ -395,6 +402,25 @@ func _hauteur_bulle(width: float) -> float:
 	var height := _bulle.get_combined_minimum_size().y
 	_bulle.size = Vector2(width, height)
 	return height
+
+## Noms entiers dans la largeur `largeur` de la bulle : le corps des lignes « sortant → entrant » part de celui du texte
+## et baisse pour les noms longs (13 px au moins), jamais de coupure.
+func _ajuster_noms(largeur: float) -> void:
+	if not is_instance_valid(_bulle_noms) or not _bulle_noms.visible: return
+	var base := _bulle_texte.get_theme_font_size("font_size")
+	for ligne in _bulle_noms.get_children():
+		var case_ := ligne.get_child(0) as PanelContainer
+		if case_ == null: continue
+		var morceaux: Array = case_.get_child(0).get_children()
+		var plus := ligne.get_node_or_null("GabiBureauNomsPlus") as Label
+		var taille := base
+		while taille > 13:
+			var w := 16.0 + (C.BOLD.get_string_size(plus.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x + 20.0 if plus != null else 0.0)
+			for m: Label in morceaux: w += C.BOLD.get_string_size(m.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+			if w <= largeur: break
+			taille -= 1
+		for m: Label in morceaux: m.add_theme_font_size_override("font_size", taille)
+		if plus != null: plus.add_theme_font_size_override("font_size", taille)
 
 ## Bureau : cadre de la bulle ouverte à partir de la largeur `largeur`. Trop haute pour la place libre sous les commandes
 ## au-dessus de Gabi, elle s'élargit (moins de lignes) tant que la place à gauche du buste le permet ; puis elle se pose
@@ -411,17 +437,19 @@ func _cadre_bureau(largeur: float, y_min: float) -> Rect2:
 	height = _hauteur_bulle(width)
 	return Rect2(_place_bureau(Vector2(width, height), y_min), Vector2(width, height))
 
-## Contrôles du Bureau effacés pendant que Gabi parle (portraits et infirmerie du GROUPE, méta « gabi_efface »).
+## Contrôles du Bureau effacés pendant que Gabi parle (portraits et infirmerie du GROUPE, méta « gabi_efface » ; tuiles
+## Saison, méta « gabi_efface_saison »).
 var _effaces: Array = []
 
-## Efface les contrôles marqués « gabi_efface » visibles ; vrai si au moins un s'est effacé.
-func _effacer_groupe() -> bool:
+## Efface les contrôles marqués `meta` visibles ; vrai si au moins un s'est effacé.
+func _effacer_groupe(meta: String = "gabi_efface") -> bool:
+	var avant := _effaces.size()
 	for n in app.find_children("*", "Control", true, false):
 		var c := n as Control
-		if c.visible and c.get_meta("gabi_efface", false) and c.is_visible_in_tree():
+		if c.visible and c.get_meta(meta, false) and c.is_visible_in_tree():
 			c.visible = false
 			_effaces.append(c)
-	return not _effaces.is_empty()
+	return _effaces.size() > avant
 
 ## Rend à l'écran tout ce que la bulle avait effacé (bulle fermée, écran quitté, nouvelle mise en place).
 func _rendre_effaces() -> void:
