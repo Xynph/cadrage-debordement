@@ -29,6 +29,11 @@ const HORS_CARRIERE := ["Accueil", "Création", "Packs"]
 const EXTRAS := [
 	{"id": "calendrier-semaine", "libelle": "Calendrier (semaine)", "type": "calendrier_semaine"},
 	{"id": "calendrier-aide", "libelle": "Calendrier · fenêtre du « ? »", "type": "calendrier_aide"},
+	## Agenda du calendrier hors Compétitions : club japonais sous 1920 × 1080 (club_views) et sélectionneur sans club (carrière nation_only).
+	{"id": "calendrier-club-japon", "libelle": "Calendrier · page simple d'un club japonais", "type": "agenda"},
+	{"id": "calendrier-club-japon-detail", "libelle": "Calendrier · petite fenêtre d'un match (club japonais)", "type": "agenda", "detail": true},
+	{"id": "calendrier-nation", "libelle": "Calendrier · agenda du sélectionneur sans club", "type": "agenda"},
+	{"id": "calendrier-nation-detail", "libelle": "Calendrier · petite fenêtre d'un match du sélectionneur", "type": "agenda", "detail": true},
 	{"id": "entrainement-semaine", "libelle": "Entraînement · onglet Semaine", "type": "entrainement_onglet", "onglet": 0},
 	{"id": "tactique-consignes", "libelle": "Tactique · onglet Consignes (depuis la Composition)", "type": "tactique_onglet", "onglet": 1},
 	{"id": "tactique-phases", "libelle": "Tactique · onglet Phases arrêtées (depuis la Composition)", "type": "tactique_onglet", "onglet": 2},
@@ -94,6 +99,8 @@ const EXTRAS := [
 	{"id": "options", "libelle": "Options", "type": "options"},
 	{"id": "recherche", "libelle": "Recherche (résultats de la barre haute)", "type": "recherche"},
 	{"id": "creation-options", "libelle": "Création · étape 2 Carrière (options)", "type": "creation_options"},
+	## Étape Club avec le club au nom le plus long choisi (liste à lignes + panneau du club).
+	{"id": "creation-club", "libelle": "Création · étape 1, club au nom le plus long choisi", "type": "creation_club"},
 	{"id": "avant-match-delegation", "libelle": "Avant-match · sous-page Déléguer le match", "type": "avant_delegation"},
 	{"id": "avant-match-bilan", "libelle": "Avant-match · petite fenêtre de la dernière rencontre", "type": "avant_bilan"},
 	{"id": "avant-match-tests", "libelle": "Avant-match · tests physiques des joueurs revenus de blessure", "type": "avant_tests"},
@@ -155,6 +162,7 @@ const EXTRAS := [
 	{"id": "vestiaire-entretiens", "libelle": "Vestiaire · onglet Entretiens et duos", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week"},
 	{"id": "selections-offres", "libelle": "Sélections · onglet Offres", "type": "onglet_cle", "route": "Sélections", "cle": "international_section", "onglet": "offers", "repos": "callups"},
 	{"id": "selections-disponibilites", "libelle": "Sélections · onglet Disponibilités", "type": "onglet_cle", "route": "Sélections", "cle": "international_section", "onglet": "availability", "repos": "callups"},
+	{"id": "selections-nation", "libelle": "Sélections · fiche d'une sélection nationale", "type": "nation"},
 	{"id": "vestiaire-entretiens-duos", "libelle": "Vestiaire · Entretiens et duos, bas de la colonne (duos)", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week", "defiler": "RelationshipPeopleScroll"},
 	{"id": "vestiaire-groupe", "libelle": "Vestiaire · petite fenêtre du groupe (portraits)", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week", "presser": "RelationshipAllPortraits"},
 	{"id": "discussion", "libelle": "Vestiaire · discussion avec un joueur (petite fenêtre)", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week", "presser": "DiscussionOuvrir", "joueur_forme": true},
@@ -527,6 +535,32 @@ func club_adverse() -> String:
 	for entree in app.catalogue:
 		if entree is Dictionary and not ident(entree.get("id")).is_empty() and ident(entree.get("id")) != propre: return ident(entree.get("id"))
 	return ""
+
+## Sélection filmée : CD_FILM_NATION s'il est posé (un identifiant, ou « sans » = une sélection sans joueur du club convoqué,
+## « peu » = celle qui a le moins de rencontres, « aucune » = une sélection sans rencontre), sinon celle qui a le plus de joueurs convoqués puis de rencontres.
+func nation_filmee() -> String:
+	var voulue := OS.get_environment("CD_FILM_NATION")
+	if not voulue.is_empty() and not voulue in ["sans", "peu", "aucune"]: return voulue
+	var international: Dictionary = app.model.get("international", {}) if app.model.get("international") is Dictionary else {}
+	var meilleure := ""
+	var meilleur_score := -1
+	for equipe: Dictionary in international.get("teams", []):
+		var id := ident(equipe.get("id"))
+		var appeles := 0
+		for convocation: Dictionary in international.get("callups", []):
+			if ident(convocation.get("nation")) == id: appeles += (convocation.get("players", []) as Array).size()
+		var rencontres := 0
+		for edition: Dictionary in international.get("editions", []):
+			for rencontre: Dictionary in edition.get("fixtures", []):
+				if ident(rencontre.get("homeId")) == id or ident(rencontre.get("awayId")) == id: rencontres += 1
+		var score := appeles * 1000 + rencontres
+		if voulue == "sans": score = -1 if appeles > 0 else rencontres
+		elif voulue == "peu": score = 100000 - rencontres
+		elif voulue == "aucune": score = 1 if rencontres == 0 else -1
+		if (rencontres > 0 or voulue == "aucune") and score > meilleur_score:
+			meilleur_score = score
+			meilleure = id
+	return meilleure
 
 ## Ouvre un écran hors direct. Renvoie {"statut": ok|redirige|indisponible|echec, "route", "note"}.
 func ouvrir(ecran: Dictionary) -> Dictionary:
@@ -1048,6 +1082,17 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 			if aide == null: return {"statut": "echec", "note": "« ? » du Calendrier absent"}
 			aide.pressed.emit()
 			await stabiliser()
+		"agenda":
+			app._navigate("Calendrier")
+			await stabiliser()
+			if bool(ecran.get("detail", false)):
+				var lignes: Array = app.find_children("*", "Button", true, false).filter(func(b: Button): return b.has_meta("fixture_id") and b.is_visible_in_tree())
+				if lignes.is_empty(): return {"statut": "indisponible", "note": "aucune rencontre dans l'agenda"}
+				var choisie: Button = lignes[0]
+				for ligne: Button in lignes:
+					if bool(ligne.get_meta("joue", false)): choisie = ligne
+				choisie.pressed.emit()
+				await stabiliser()
 		"calendrier_semaine":
 			app._navigate("Calendrier")
 			await stabiliser()
@@ -1263,6 +1308,14 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				if onglet == null: return {"statut": "echec", "note": "onglet %d de la fiche du club absent" % int(ecran.onglet)}
 				onglet.pressed.emit()
 				await stabiliser()
+		"nation":
+			var nation := nation_filmee()
+			if nation.is_empty(): return {"statut": "indisponible", "note": "aucune sélection avec rencontres dans la carrière filmée"}
+			app._navigate("Sélections")
+			await stabiliser()
+			var nation_ouverte: bool = app.navigation_controller.open_entity({"kind": "nation", "id": nation})
+			await stabiliser()
+			if not nation_ouverte: return {"statut": "echec", "note": "fiche de la sélection %s non ouverte" % nation}
 		"preparation_bas":
 			app._navigate("Préparation")
 			await stabiliser()
@@ -1415,15 +1468,27 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 		"creation_options":
 			app._navigate("Création")
 			await stabiliser()
-			var grille := app.find_child("CreationClubGrid", true, false) as GridContainer
-			if grille == null or grille.get_child_count() == 0: return {"statut": "echec", "note": "grille des clubs absente"}
-			(grille.get_child(0) as BaseButton).pressed.emit()
+			var grille := app.find_child("CreationClubGrid", true, false) as Container
+			if grille == null or grille.get_child_count() == 0: return {"statut": "echec", "note": "liste des clubs absente"}
+			var long_nom := _club_au_plus_long_nom(grille)
+			if long_nom == null: return {"statut": "echec", "note": "aucune ligne de club"}
+			long_nom.pressed.emit()
 			await stabiliser()
 			var etape := app.find_child("CreationStepCareer", true, false) as BaseButton
 			if etape == null or etape.disabled: return {"statut": "echec", "note": "étape Carrière inaccessible"}
 			etape.pressed.emit()
 			await stabiliser()
 			if app.find_child("CreationCareerOptions", true, false) == null: return {"statut": "echec", "note": "options de carrière non ouvertes"}
+		"creation_club":
+			app._navigate("Création")
+			await stabiliser()
+			var lignes := app.find_child("CreationClubGrid", true, false) as Container
+			if lignes == null or lignes.get_child_count() == 0: return {"statut": "echec", "note": "liste des clubs absente"}
+			var plus_long := _club_au_plus_long_nom(lignes)
+			if plus_long == null: return {"statut": "echec", "note": "aucune ligne de club"}
+			plus_long.pressed.emit()
+			await stabiliser()
+			await stabiliser()
 		"options":
 			app._navigate("Bureau")
 			await stabiliser()
@@ -1530,6 +1595,18 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 	return {"statut": "ok"}
 
 ## Remet l'écran dans son état ordinaire après la capture.
+## Ligne du club au nom le plus long de la liste de création (le cas le plus serré à l'écran).
+func _club_au_plus_long_nom(lignes: Container) -> BaseButton:
+	var plus_long: BaseButton = null
+	var longueur := -1
+	for ligne: Node in lignes.get_children():
+		var club: Variant = ligne.get_meta("club", {})
+		var nom: String = load("res://ui/carnet_skin.gd").club_name(club) if club is Dictionary else ""
+		if nom.length() > longueur and ligne is BaseButton:
+			longueur = nom.length()
+			plus_long = ligne
+	return plus_long
+
 func refermer(ecran: Dictionary) -> void:
 	if str(ecran.type) == "entrainement_onglet" and bool(ecran.get("seance", false)):
 		var PF = load("res://ui/petite_fenetre.gd")
@@ -1542,6 +1619,7 @@ func refermer(ecran: Dictionary) -> void:
 		load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
 		app.management_ui.erase("recherche_ciblee")
 	if str(ecran.type) == "calendrier_aide": load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
+	if str(ecran.type) == "agenda" and bool(ecran.get("detail", false)): load("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
 	if str(ecran.type) == "calendrier_semaine":
 		var mois: Node = app.find_child("CarnetCalendar", true, false)
 		if mois != null and mois.has_method("_view_as"): mois._view_as("month")
@@ -1552,7 +1630,7 @@ func refermer(ecran: Dictionary) -> void:
 		if avant != null: avant.fermer_page()
 	if str(ecran.type) in ["preparation_bas", "preparation_sous"] and app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation.sub = ""
 	if str(ecran.type) == "preparation_onglet" and app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation.tab = 0
-	if str(ecran.type) == "creation_options":
+	if str(ecran.type) in ["creation_options", "creation_club"]:
 		app.management_ui.erase("creation_step")
 		app.management_ui.erase("creation_selection")
 	if str(ecran.type) == "recrutement_sous" and str(ecran.get("page", "")) == "releve" and app.management_ui.get("market") is Dictionary:

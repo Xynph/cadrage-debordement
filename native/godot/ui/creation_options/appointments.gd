@@ -1,26 +1,12 @@
 extends RefCounted
-## Écran « Options de carrière » · « Les rendez-vous qui t'attendent » : conférence de presse d'arrivée,
-## point avec la direction, puis les repères fixes de la saison (reprise des premiers clubs, retour des
+## Écran « Options de carrière » · lignes du bloc « Les rendez-vous » (creation_lignes.gd) : conférence de presse
+## d'arrivée, point avec la direction, puis les repères fixes de la saison (reprise des premiers clubs, retour des
 ## internationaux après la fenêtre d'été, tests de novembre). La date d'arrivée suit le départ choisi.
 const C = preload("res://ui/immersive08/components.gd")
 const Editorial = preload("res://ui/entry_editorial.gd")
 const Kit = preload("res://ui/creation_options/kit.gd")
 const FIRST_CLUBS := "2026-07-13"
 const INTERNATIONALS_BACK := "2026-07-18"
-
-## Rend un Callable `refresh(start)` qui réécrit la liste quand le départ change.
-static func build(app: Control, parent: Node, selected: Dictionary, choosable: bool, data: Dictionary) -> Callable:
-	var column := Kit.photo_block(parent, "CreationAppointments", "Les rendez-vous qui t’attendent", "press-room", 1.0, true, .3, .84)
-	var list := C.v(10)
-	list.name = "CreationAppointmentList"
-	column.add_child(list)
-	var refresh := func(start: String) -> void:
-		for child in list.get_children():
-			list.remove_child(child)
-			child.queue_free()
-		_fill(app, list, selected, start if choosable else "", data)
-	refresh.call(str(app.management_ui.get("creation_start", "premiers-clubs")))
-	return refresh
 
 static func _arrival(app: Control, selected: Dictionary, start: String, data: Dictionary) -> String:
 	var reprise: Dictionary = data.get("reprise", {}) if data.get("reprise") is Dictionary else {}

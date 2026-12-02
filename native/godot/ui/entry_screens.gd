@@ -1036,12 +1036,12 @@ static func creation(app: Control) -> Control:
 	if app.waiting and app.last_command == "new_career": _show_creation_waiting(app, page)
 	return page
 
-## Écran « Options de carrière » (étape 03, accueil moderne, jamais sans club choisi) : page dense en grille,
-## construite par ui/creation_options/layout.gd (club, première saison, Gabi, président, rivalités, championnats
-## suivis, vestiaire et niveau de départ, rendez-vous, prise de poste).
+## Écran « Options de carrière » (étape 2, jamais sans club choisi) : trois colonnes de blocs en lignes, construites
+## par ui/creation_lignes.gd (club, président, rivalités | première saison, championnats suivis par pays, prise de
+## poste | vestiaire et niveau de départ, Gabi, rendez-vous).
 static func _career_options(app: Control, page: Control, selected: Dictionary, mode: String, role: String, nation: Dictionary, candidates: Array, preferred: String, division: String) -> void:
 	if selected.is_empty(): return
-	preload("res://ui/creation_options/layout.gd").build(app, page, selected, mode, role, nation, candidates, preferred, division)
+	load("res://ui/creation_lignes.gd").etape2(app, page, selected, mode, role, nation, candidates, preferred, division)
 	if app.waiting and app.last_command == "new_career": _show_creation_waiting(app, page)
 
 static func _nation_creation(app: Control, page: Control, mode: String, preferred: String, nation: Dictionary, modern: bool) -> void:

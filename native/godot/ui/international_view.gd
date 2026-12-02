@@ -73,21 +73,28 @@ static func open_target(app: Control, nation_id: String) -> bool:
 	if not target_available(app, nation_id): return false
 	var reading: Dictionary = app.management_ui.get("international", {})
 	reading.navigation_id = nation_id
+	Visuel.filtrer_nation(app, "")
 	app.management_ui.international_cible = ""
 	app.management_ui.international = reading
 	return true
 
+## Arrivée sur un onglet précis depuis une autre lecture (fiche nationale : édition, disponibilités d'une nation) :
+## la fiche ouverte est quittée. Appelée par l'historique, après la mémoire de la page de départ.
+static func preparer_lecture(app: Control, lecture: Dictionary) -> void:
+	var etat: Dictionary = app.management_ui.get("international", {})
+	etat.navigation_id = ""
+	app.management_ui.international = etat
+	app.management_ui.international_cible = ""
+	app.management_ui.international_section = str(lecture.get("section", ""))
+	if lecture.get("edition") is Dictionary: app.management_ui.international_editions = (lecture.edition as Dictionary).duplicate()
+	if lecture.get("section") == "availability":
+		var nation := str(lecture.get("nation", ""))
+		Visuel.filtrer_nation(app, nation)
+		# La navigation qui suit garde ce filtre ; toutes les autres le retirent (main_navigation.forget_subpages).
+		if not nation.is_empty(): app.management_ui.international_arrivee = true
+
 static func target_available(app: Control, nation_id: String) -> bool:
 	return not nation_id.is_empty() and not team_by_id(app.model, nation_id).is_empty()
-
-static func _nation_link(app: Control, nation_id: String, caption: String) -> Button:
-	var link := G.button(caption, func(): app.navigation_controller.open_entity({"kind":"nation", "id":nation_id}))
-	link.name = "OpenNation_" + nation_id.validate_node_name()
-	link.accessibility_name = "Consulter la sélection · " + caption
-	link.tooltip_text = link.accessibility_name
-	link.set_meta("entity_kind", "nation")
-	link.set_meta("entity_id", nation_id)
-	return link
 
 static func _projected_reading(app: Control, content: Control, target: Dictionary, control_name: String, caption: String) -> Control:
 	if not app.navigation_controller.entity_available(target): return content
@@ -118,68 +125,7 @@ static func _projected_reading(app: Control, content: Control, target: Dictionar
 	return link
 
 static func _nation_details(app: Control, team: Dictionary) -> Control:
-	var page := G.v(8)
-	page.name = "InternationalNationDetails"
-	G.fill(page, true)
-	page.set_meta("nation_id", str(team.id))
-	var heading := G.h(12)
-	page.add_child(heading)
-	heading.add_child(nation_badge(team, 60))
-	var title := G.label(str(team.name), 27, G.INK, true)
-	title.name = "InternationalNationName"
-	heading.add_child(title)
-	var back := G.button("Toutes les sélections", func():
-		app.management_ui.international.navigation_id = ""
-		app._render(false))
-	back.name = "InternationalNationDirectory"
-	page.add_child(back)
-	var list := G.scroll(page)
-	var international: Dictionary = app.model.get("international", {})
-	var names := _team_names(international)
-	var nation_id := str(team.id)
-	for callup: Dictionary in international.get("callups", []):
-		if str(callup.get("nation", "")) != nation_id or callup.get("players", []).is_empty(): continue
-		var camp := G.panel(list)
-		camp.add_child(G.section("Convocations connues", _period(callup.get("from", ""), callup.get("through", ""))))
-		for player: Dictionary in callup.get("players", []):
-			var known := false
-			for source: String in ["squad", "market"]:
-				if app.model.get(source, []).any(func(person: Dictionary): return str(person.get("id", "")) == str(player.get("id", ""))): known = true
-			var caption := "%s · %s" % [player.get("name", ""), player.get("pos", "")]
-			if known:
-				var player_id := str(player.id)
-				var link := G.button(caption, func(): app.navigation_controller.open_entity({"kind":"player", "id":player_id}))
-				link.accessibility_name = "Consulter la fiche · " + str(player.name)
-				link.set_meta("entity_kind", "player")
-				link.set_meta("entity_id", player_id)
-				camp.add_child(link)
-			else: camp.add_child(G.wrap(caption, 15, G.INK))
-	var found := false
-	for edition: Dictionary in international.get("editions", []):
-		var fixtures: Array = edition.get("fixtures", []).filter(func(fixture: Dictionary):
-			return fixture.get("homeId") == nation_id or fixture.get("awayId") == nation_id)
-		if fixtures.is_empty(): continue
-		found = true
-		var card := G.panel(list)
-		card.add_child(G.section(_edition_title(edition, _edition_year(edition))))
-		for table: Dictionary in edition.get("tables", []):
-			for standing: Dictionary in table.get("rows", []):
-				if str(standing.get("teamId", "")) == nation_id:
-					card.add_child(G.wrap("Classement · %s · %s J · %s pts" % [G.n(standing.get("rank")), G.n(standing.get("played")), G.n(standing.get("points"))], 15, G.INK))
-		for fixture: Dictionary in fixtures:
-			var line := G.h(8)
-			card.add_child(line)
-			line.add_child(G.label(P.fixture_date(fixture), 14, G.MUTED))
-			for side: String in ["homeId", "awayId"]:
-				var id := str(fixture.get(side, ""))
-				var caption := str(names.get(id, id)) if not id.is_empty() else "À déterminer"
-				if not team_by_id(app.model, id).is_empty(): line.add_child(_nation_link(app, id, caption))
-				else: line.add_child(G.label(caption, 15, G.INK))
-				if side == "homeId": line.add_child(G.label("–", 15, G.MUTED))
-			var result: Variant = fixture.get("result")
-			if result is Dictionary: line.add_child(G.label("%s – %s" % [G.n(result.get("home")), G.n(result.get("away"))], 15, G.INK))
-	if not found: list.add_child(G.wrap("Aucune rencontre annoncée pour cette sélection."))
-	return page
+	return load("res://ui/selections_nation.gd").page(app, team)
 
 static func nation_badge(team: Dictionary, width: int) -> Control:
 	var code := str(team.get("flagCode", "")).to_lower()
@@ -216,46 +162,9 @@ static func play_current(app: Control) -> void:
 		payload.reserves = draft.slice(Sheet.XV.size())
 	app._command("national_play_match", payload)
 
+## Calendrier du sélectionneur sans club : bandes datées par fenêtre de compétition (choix de Léo du 01/12/2026).
 static func calendar(app: Control) -> Control:
-	var page := G.v(8)
-	page.name = "InternationalCalendar"
-	var international: Dictionary = app.model.get("international", {})
-	var names := _team_names(international)
-	var today := _today(app.model)
-	var nation: String = international.get("nation", "")
-	page.add_child(G.section("Calendrier de la sélection", str(names.get(nation, nation))))
-	var current := current_fixture(app.model)
-	var next: Dictionary = international.nextManagedFixture if international.get("nextManagedFixture") is Dictionary else {}
-	if next.get("date", "") <= today: next = {}
-	for edition: Dictionary in international.get("editions", []):
-		for fixture: Dictionary in edition.get("fixtures", []):
-			if fixture.get("homeId") != nation and fixture.get("awayId") != nation: continue
-			var date: String = fixture.get("date", "")
-			if current.is_empty() and date == today: current = fixture
-			if date > today and fixture.get("result") == null and (next.is_empty() or date < next.get("date", "")):
-				next = fixture
-	var daily := G.panel(page)
-	daily.add_child(G.section("Aujourd’hui", P.fixture_date({"date":today})))
-	var daily_match := G.wrap("Aucun match aujourd’hui." if current.is_empty() else _fixture_row(current, names), 16, G.INK)
-	daily_match.name = "InternationalTodayFixture"
-	daily.add_child(daily_match)
-	var upcoming := G.panel(page)
-	upcoming.add_child(G.section("Prochain match"))
-	var upcoming_match := G.wrap("Aucune prochaine rencontre annoncée." if next.is_empty() else _fixture_row(next, names), 16, G.INK)
-	upcoming_match.name = "InternationalNextFixture"
-	upcoming.add_child(upcoming_match)
-	if not _editable_fixture(app.model).is_empty() and not Sheet.slots(international).is_empty():
-		page.add_child(G.button("Préparer la feuille de match", func():
-			app.management_ui.international_section = "sheet"
-			app._navigate("Sélections"), true))
-	elif not current_fixture(app.model).is_empty():
-		_add_play_button(app, page, international, names)
-	var competitions := G.button("Voir les compétitions", func():
-		app.management_ui.international_section = "editions"
-		app._navigate("Sélections"))
-	competitions.name = "InternationalCalendarCompetitions"
-	page.add_child(competitions)
-	return page
+	return load("res://ui/agenda_calendrier.gd").nation(app)
 
 static func _today(model: Dictionary) -> String:
 	return str(model.get("meta", {}).get("calendarToday", model.get("calendarPlanning", {}).get("today", "")))
@@ -333,7 +242,11 @@ static func build(app: Control) -> Control:
 	tabs.tab_changed.connect(func(index: int):
 		Visuel._fermer_fenetre(app)
 		if index != depart: app.management_ui.international_cible = ""
-		app.management_ui.international_section = sections[index])
+		app.management_ui.international_section = sections[index]
+		# Un changement d'onglet retire le filtre de nation : la page Disponibilités, déjà construite, est refaite.
+		if index != depart and Visuel.filtre_nation_actif(app):
+			Visuel.filtrer_nation(app, "")
+			_refaire_disponibilites(app, tabs))
 	# En-tête : onglets en pastilles (le TabContainer garde son nom et son ordre, sa barre est cachée).
 	var pastilles := SelVue.pastilles_onglets(tabs, sections, titres)
 	Visuel.marquer(pastilles)
@@ -341,6 +254,19 @@ static func build(app: Control) -> Control:
 	_add_play_button(app, page, international, names)
 	page.add_child(tabs)
 	return page
+
+## Remplace le contenu de l'onglet Disponibilités sans reconstruire l'écran (ni ajouter d'étape à l'historique).
+static func _refaire_disponibilites(app: Control, tabs: TabContainer) -> void:
+	var page := tabs.get_node_or_null("Disponibilités")
+	if page == null: return
+	var neuve := Visuel.disponibilites(app)
+	for enfant: Node in page.get_children():
+		page.remove_child(enfant)
+		enfant.queue_free()
+	for enfant: Node in neuve.get_children():
+		neuve.remove_child(enfant)
+		page.add_child(enfant)
+	neuve.free()
 
 static func _callups(app: Control, international: Dictionary, names: Dictionary) -> Control:
 	var view := G.v()
