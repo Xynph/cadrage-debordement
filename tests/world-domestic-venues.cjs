@@ -111,3 +111,25 @@ test('Les 234 rencontres PREM et URC ne reprennent que le terrain lié à leur i
   a.ok([...names].some(s=>s.includes(ground)),ground);
  }
 });
+
+// Un lieu publié différent du stade du receveur doit se voir en carrière, championnat par championnat :
+// un repli sur le stade du club, limité à l'un d'eux, ferait rougir sa ligne.
+test('En carrière, une rencontre au lieu distinct ne retombe pas sur le stade du receveur (Super Rugby, PREM, URC)',t=>{
+ const {createBridge}=require('../native/engine/worker.cjs');
+ for(const [competitionId,club,date,neutral,ground] of [
+  ['srp',60,'2027-04-03',true,'Stade du Détroit'],
+  ['prem',34,'2026-12-27',false,'Stade de la Grande Rose'],
+  ['urc',45,'2026-12-27',false,'Stade du Chardon'],
+ ]){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cd-repli-venue-'));
+  const b=createBridge({dataDir:dir,seed:403,now:1788134400000});
+  t.after(()=>{b.close();fs.rmSync(dir,{recursive:true,force:true});});
+  const res=b.handle({id:1,command:'new_career',payload:{mode:'world-champ',club}});
+  a.equal(res.ok,true,res.error);
+  const row=res.model.calendar.find(f=>f.competitionId===competitionId&&f.date===date&&f.home.id===club);
+  a.ok(row,competitionId+' : rencontre attendue');
+  a.equal(row.neutral,neutral,competitionId);
+  a.notEqual(row.home.stadium,ground,competitionId+' : lieu distinct du stade du receveur');
+  a.equal(row.venue,ground,competitionId+' : lieu publié affiché');
+ }
+});
