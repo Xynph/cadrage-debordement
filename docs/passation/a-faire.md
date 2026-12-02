@@ -163,3 +163,8 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - Contexte : depuis le 02/12/2026 la bulle de Gabi ne s'ouvre plus qu'au clic sur lui (hors premiers pas) ; un mot en attente n'a plus de signe visible (le médaillon a perdu sa pastille avec la coque commune).
 - Faire : 2 options en captures « après » 2560 et 1920 dans `E:\Cadrage-Debordement\temp\ecrans-audit-options\gabi-signe\` (A : petite bulle crème à trois points près de la tête, au Bureau et sur le médaillon ; B : pastille ronde chiffrée « 1 » à l'épaule), puis choix de Léo avant intégration. Point d'appui : `coach_socle._maj_indice` (`_visage.indice`, `_attente`).
 - Critère de fin : option choisie par Léo, intégrée, testée (signe présent seulement quand un mot attend, éteint après lecture).
+
+### P3. Gabi : détails relevés au contrôle de #1454 (02/12/2026, non bloquants)
+- La carte « Premiers pas » du Bureau peut afficher « 0 sur 3 » avec 3 pastilles alors que le guidage compte 5 pas : à confirmer (pas montrés selon la date).
+- À 2560×1440, le bas de la bulle ouverte dépasse de quelques pixels sous le bloc Saison (rien de couvert).
+- À trancher par Léo : en avant-match, les alertes fatigue / protocole des Bleus peuvent encore ouvrir la bulle seules ; la bulle ouverte se referme seule après le temps de lecture.
