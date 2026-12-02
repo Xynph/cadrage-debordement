@@ -439,14 +439,20 @@ static func _group(card: Panel, app: Control, largeur: int = 740, hauteur: int =
 	# Portraits aussi grands que la place le permet (96 à la largeur de colonne), l'espace restant réparti autour.
 	var cote := clampf(reste - 100.0, 72.0, _cote_max_portrait(cw))
 	var hauteur_forme := cote + 100.0
+	var debut := card.get_child_count()
 	if not forme.is_empty() and reste >= 172.0:
 		# Place en trop répartie : un quart au-dessus des portraits, un quart avant l'infirmerie, la moitié sous elle.
 		var marge := maxf(0.0, (reste - hauteur_forme) / 2.0)
 		_en_forme(card, app, forme, y + marge * .5, w, cote, titre_portraits)
 		y += hauteur_forme + marge
 		_infirmerie(card, app, blesses, y, w, y + place_infirmerie + .5)
-		return
-	_infirmerie(card, app, blesses, y, w, h)
+	else:
+		_infirmerie(card, app, blesses, y, w, h)
+	# Choix de Léo (02/12/2026) : quand la bulle ouverte de Gabi ne tient pas sans couvrir une commande, les portraits
+	# (EN FORME / CADRES) et l'infirmerie s'effacent pendant qu'il parle (coach_socle.gd), puis reviennent ; les titres restent.
+	for i in range(debut, card.get_child_count()):
+		var noeud := card.get_child(i)
+		if str(noeud.name) not in ["OfficeFormHeading", "OfficeFormNiveauTitre"]: noeud.set_meta("gabi_efface", true)
 
 ## Plus grand portrait de la rangée EN FORME / CADRES (unités) pour une colonne de `cw`.
 static func _cote_max_portrait(cw: float) -> float:
@@ -503,7 +509,7 @@ static func cadres(model: Dictionary, nombre: int = 4) -> Array:
 static func _en_forme(card: Panel, app: Control, forme: Array, y: float, w: float, cote: float = 96.0, titre: String = "EN FORME") -> void:
 	var cadres_seuls := titre != "EN FORME"
 	D.text(card, 24, y + 22, titre, 16, Charte.IVOIRE_2, 700, 200).name = "OfficeFormHeading"
-	D.text(card, w - 24, y + 22, "NIVEAU" if cadres_seuls else "NOTE MOY.", 16, Charte.IVOIRE_3, 700, 160, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(card, w - 24, y + 22, "NIVEAU" if cadres_seuls else "NOTE MOY.", 16, Charte.IVOIRE_3, 700, 160, HORIZONTAL_ALIGNMENT_RIGHT).name = "OfficeFormNiveauTitre"
 	var Notation: Script = load("res://ui/notation_staff.gd")
 	var colonnes := forme.size()
 	var cw := (w - 40.0) / maxf(1.0, colonnes)

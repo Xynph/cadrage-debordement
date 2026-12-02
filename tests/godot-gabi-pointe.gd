@@ -5,6 +5,10 @@ extends SceneTree
 ##   plus près de sa tête que sa base, direction à moins de 35° de la tête), la bulle fixe s'efface pendant qu'elle parle
 ##   et revient ensuite ; ouverte AVEC ACTION (message du conseil de la carrière neuve), elle ne couvre aucun élément
 ##   cliquable, tuiles Saison et portraits des cadres compris, sans aucune tolérance ;
+## - message long (deux paragraphes, « Pose ton carnet… », actions comprises) : zéro élément cliquable couvert ; quand la
+##   bulle ne tient pas autrement, portraits et infirmerie du GROUPE s'effacent pendant qu'elle parle (choix de Léo,
+##   02/12/2026 ; jamais avec le message habituel à 2560 et 1920) et reviennent à chaque fermeture (×, Échap, clic
+##   ailleurs, aide, visite), au changement d'écran et retour, au rechargement du Bureau ;
 ## - bulle fixe du conseil : une pointe vers Gabi, posée hors de tout bouton ;
 ## - grand mode (aide) : un Échap ferme seulement le guide, le suivant ouvre le menu de la carrière ;
 ## - 1280 × 720 : textes de la carte « Premiers pas », de la bulle fixe et des boutons de la bulle ouverte à 13 px réels
@@ -77,6 +81,58 @@ func polices(nom: String, racine: Control) -> void:
 		var reel: float = (n as Control).get_theme_font_size("font_size") * (root.get_final_transform() * (n as Control).get_global_transform_with_canvas()).get_scale().y
 		check(reel >= 13.0 - 0.01, "%s : « %s » à %.1f px réels (13 au moins)" % [nom, str(n.get("text")).left(30), reel])
 
+## Portraits et infirmerie du GROUPE au Bureau (méta « gabi_efface ») : [nombre, nombre effacés].
+func effacables() -> Array:
+	var total := 0
+	var caches := 0
+	for n in app.find_children("*", "Control", true, false):
+		if (n as Control).get_meta("gabi_efface", false):
+			total += 1
+			if not (n as Control).visible: caches += 1
+	return [total, caches]
+
+## Message long de Gabi, comme le jeu le compose quand l'ambiance est de tour (coach_canvas._replique_utile) : le conseil,
+## puis sa réplique du Bureau en second paragraphe (« Pose ton carnet… »), avec les actions du conseil.
+const AMBIANCE := "Pose ton carnet. On prépare la semaine avant qu'elle nous tombe dessus. J'ai longtemps fait l'inverse ; ça explique quelques cheveux blancs."
+
+func ouvrir_long(message: Dictionary) -> void:
+	var long := message.duplicate(true)
+	long["texte"] = str(message.texte) + "\n" + AMBIANCE
+	long["route"] = str(app.route)
+	app.coach._montrer(long)
+	await settle(10)
+
+## Un point de l'écran hors de toute commande, de la bulle, de Gabi et du bandeau (pour un « clic ailleurs »).
+func point_libre() -> Vector2:
+	var coach: Control = app.coach
+	var interdits: Array = commandes().map(func(z: Array) -> Rect2: return (z[1] as Rect2).grow(6.0))
+	interdits.append(coach._bulle.get_global_rect().grow(8.0))
+	if is_instance_valid(coach._bureau_figure): interdits.append(coach._bureau_figure.get_global_rect().grow(8.0))
+	if is_instance_valid(coach._bandeau): interdits.append(coach._bandeau.get_global_rect().grow(8.0))
+	var y := app.size.y * 0.2
+	while y < app.size.y - 10.0:
+		var x := app.size.x * 0.15
+		while x < app.size.x - 10.0:
+			var p := Vector2(x, y)
+			if not interdits.any(func(r: Rect2) -> bool: return r.has_point(p)): return p
+			x += 23.0
+		y += 19.0
+	return Vector2(-1, -1)
+
+func clic(p: Vector2) -> void:
+	var sous: Array[String] = []
+	for n in app.find_children("*", "Control", true, false):
+		var c := n as Control
+		if c.is_visible_in_tree() and c.mouse_filter != Control.MOUSE_FILTER_IGNORE and c.get_global_rect().has_point(p): sous.append(str(c.name))
+	print("GABI_CLIC %s sur %s" % [p, sous.slice(-4)])
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT; ev.pressed = pressed
+		ev.position = root.get_final_transform() * p; ev.global_position = ev.position
+		root.push_input(ev)
+		await process_frame
+	await settle()
+
 ## Pointe [base_a, bout, base_b] en coordonnées globales ; vide si le contrôle n'en déclare pas.
 func pointe(c: Control) -> PackedVector2Array:
 	var locale: PackedVector2Array = c.call("pointe") if c.has_method("pointe") else c.get_meta("pointe", PackedVector2Array())
@@ -118,11 +174,14 @@ func run() -> void:
 		if coach.expanded: coach.close(); await settle()
 		if message.is_empty():
 			message = coach._attente.duplicate(true)
+			# Message habituel : le conseil seul (sans la réplique d'ambiance, qui fait le message long plus bas).
+			if message.has("texte"): message.texte = str(message.texte).get_slice("\n", 0)
 			print("GABI_POINTE message=%s" % message)
 			check(message.get("action") is Dictionary and not (message.action as Dictionary).is_empty(), "Carrière neuve : un conseil de Gabi avec action")
 		# Carte « Premiers pas » à 1280 : 13 px réels au moins ; puis masquée (sa hauteur décide si Gabi tient en pied
 		# à 720 px : masquée, il y est toujours, comme sur les captures du vérificateur).
 		var carte: Control = app.root_content.find_child("GabiPremiersPasCarte", true, false)
+		print("GABI_POINTE %s premiers pas=%s" % [nom, carte != null and carte.is_visible_in_tree()])
 		if t.x == 1280 and carte != null and carte.is_visible_in_tree():
 			polices(nom + " Premiers pas", carte)
 			var masquer: Button = app.root_content.find_child("GabiPremiersPasMasquer", true, false)
@@ -131,8 +190,8 @@ func run() -> void:
 				masquer.emit_signal("pressed"); await settle(10)
 				app._navigate("Bureau"); await settle(10)
 		var zone_g: Control = app.root_content.find_child("GabiBureau", true, false)
-		print("GABI_POINTE %s zone=%s" % [nom, zone_g.get_global_rect() if zone_g else null])
-		var figure_c: Control = coach._bureau_figure
+		var carte_apres: Control = app.root_content.find_child("GabiPremiersPasCarte", true, false)
+		print("GABI_POINTE %s zone=%s premiers pas apres=%s" % [nom, zone_g.get_global_rect() if zone_g else null, carte_apres != null and carte_apres.is_visible_in_tree()])		var figure_c: Control = coach._bureau_figure
 		check(is_instance_valid(figure_c) and figure_c.is_visible_in_tree(), nom + " : Gabi en pied au Bureau")
 		if not is_instance_valid(figure_c): continue
 		var figure := figure_c.get_global_rect()
@@ -166,9 +225,57 @@ func run() -> void:
 		var sous := couvertes(cadre)
 		print("GABI_COUVRE %s %s" % [nom, sous])
 		check(sous.is_empty(), nom + " : la bulle ouverte ne couvre aucun élément cliquable " + str(sous))
+		# Choix de Léo (02/12/2026) : portraits et infirmerie du GROUPE s'effacent seulement quand la bulle ne tient pas
+		# autrement ; à 2560 et 1920, le message habituel tient sans rien effacer.
+		var etat: Array = effacables()
+		print("GABI_EFFACE %s habituel %s" % [nom, etat])
+		check(int(etat[0]) > 0, nom + " : portraits et infirmerie du GROUPE effaçables pendant que Gabi parle")
+		if t.x > 1280: check(int(etat[1]) == 0, nom + " : message habituel, rien d'effacé (la bulle tient) " + str(etat))
 		await echap()
 		check(not bulle.visible and menu() == null, nom + " : Échap ferme la bulle, pas de menu")
 		if fixe != null: check(is_instance_valid(fixe) and fixe.is_visible_in_tree(), nom + " : la bulle fixe du conseil revient à la fermeture")
+		check(int(effacables()[1]) == 0, nom + " : portraits et infirmerie revenus après Échap")
+		# Message long (deux paragraphes, actions du conseil) : zéro élément cliquable couvert ; ce qui s'est effacé revient
+		# à chaque fermeture (×, Échap, clic ailleurs, aide, visite), au changement d'écran et retour, au rechargement.
+		if not message.is_empty():
+			for fermeture: String in ["croix", "echap", "clic", "aide", "visite", "ecran", "recharge"]:
+				await ouvrir_long(message)
+				check(bulle.visible, "%s message long (%s) : bulle ouverte" % [nom, fermeture])
+				var cadre_long := bulle.get_global_rect()
+				var sous_long := couvertes(cadre_long)
+				print("GABI_LONG %s %s bulle=%s effaces=%s couvre=%s" % [nom, fermeture, cadre_long, effacables(), sous_long])
+				check(sous_long.is_empty(), "%s message long (%s) : la bulle ne couvre aucun élément cliquable %s" % [nom, fermeture, sous_long])
+				check(cadre_long.intersection(coach._bureau_figure.get_global_rect()).get_area() < 1.0, "%s message long : la bulle ne recouvre pas Gabi" % nom)
+				match fermeture:
+					"croix":
+						(bulle.find_child("GabiBulleFermer", true, false) as Button).emit_signal("pressed"); await settle()
+					"echap": await echap()
+					"clic":
+						var p := point_libre()
+						check(p.x >= 0.0, nom + " : un point libre pour cliquer ailleurs")
+						await clic(p)
+					"aide": coach.open_help(); await settle()
+					"visite": coach.open_tour(); await settle()
+					"ecran":
+						app._navigate("Effectif"); await settle(10)
+						var jusqua := Time.get_ticks_msec() + 2000
+						while bulle.is_visible_in_tree() and Time.get_ticks_msec() < jusqua: await process_frame
+						print("GABI_ECRAN %s route=%s bulle=%s/%s" % [nom, app.route, bulle.visible, bulle.is_visible_in_tree()])
+					"recharge":
+						# Bureau reconstruit, bulle toujours ouverte : elle se replace et ne couvre toujours rien.
+						app._navigate("Bureau"); await settle(10)
+						var sous_recharge := couvertes(bulle.get_global_rect()) if bulle.visible else []
+						check(sous_recharge.is_empty(), "%s message long après rechargement : rien de couvert %s" % [nom, sous_recharge])
+						await echap()
+				# (Sur l'Effectif, Gabi peut dire un autre mot : seule la bulle du Bureau doit avoir disparu.)
+				check(not bulle.is_visible_in_tree() or str(coach._contenu.get("route", "")) != "Bureau", "%s message long : la bulle du Bureau n'est plus à l'écran (%s)" % [nom, fermeture])
+				check(int(effacables()[1]) == 0, "%s : portraits et infirmerie revenus après fermeture (%s) %s" % [nom, fermeture, effacables()])
+				if coach.expanded: coach.close(); await settle()
+				var m0 := menu()
+				if m0 != null: m0.hide(); m0.queue_free(); await settle()
+				if str(app.route) != "Bureau": app._navigate("Bureau"); await settle(10)
+				if coach.expanded: coach.close(); await settle()
+				check(int(effacables()[1]) == 0 and int(effacables()[0]) > 0, "%s : au retour au Bureau (%s), rien ne reste effacé %s" % [nom, fermeture, effacables()])
 		# Grand mode : un Échap ferme le guide seulement, le suivant ouvre le menu.
 		coach.open_help(); await settle()
 		check(coach.expanded, nom + " : aide ouverte")
