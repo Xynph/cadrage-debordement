@@ -117,7 +117,8 @@ static func _txt(texte: String, taille: int, couleur: Color = Charte.IVOIRE) -> 
 	return SelVue._texte_ligne(texte, couleur, taille)
 
 static func _rang_texte(n: int) -> String:
-	return "1er" if n == 1 else "%de" % n
+	# Féminin : « Classée 1re » (la sélection).
+	return "1re" if n == 1 else "%de" % n
 
 static func _ouvrir_competitions(app: Control) -> void:
 	Visuel._fermer_fenetre(app)
@@ -133,10 +134,10 @@ static func _ouvrir_adversaire(app: Control, nid: String) -> void:
 	app.navigation_controller.open_entity({"kind": "nation", "id": nid})
 
 static func _retour(app: Control) -> Button:
-	var retour := Visuel._pilule("Sélections", Charte.IVOIRE_2, func():
+	var retour := Visuel._pilule("← Sélections", Charte.IVOIRE_2, func():
 		Visuel._fermer_fenetre(app)
 		app.management_ui.international.navigation_id = ""
-		app._render(false), "InternationalNationDirectory", "arrow", 20)
+		app._render(false), "InternationalNationDirectory", "", 20)
 	retour.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return retour
 
@@ -161,7 +162,10 @@ static func _cote(app: Control, d: Dictionary, nid: String, taille: int) -> Cont
 		libre.add_child(SelVue._drapeau(app, nid, 30))
 		libre.add_child(_txt(nom, taille + 1, Charte.IVOIRE_2))
 		return libre
-	return Visuel.puce_nation(app, nid, nom, 28)
+	var puce := Visuel.puce_nation(app, nid, nom, 28)
+	# Cible d'au moins 24 px réels à 720p (la puce commune n'en fait que 21,5).
+	puce.custom_minimum_size.y = maxi(25, C.px(C.reach(34)))
+	return puce
 
 static func _resultat(d: Dictionary, f: Dictionary) -> Control:
 	var res: Variant = f.get("result")
@@ -323,8 +327,9 @@ static func page(app: Control, team: Dictionary) -> Control:
 	C.fill(page, true)
 	page.set_meta("nation_id", str(team.get("id", "")))
 	page.add_child(_entete(app, d))
+	# Tuiles fixes : seules les deux listes défilent.
+	page.add_child(_chiffres(app, d))
 	var col := _defilant(page)
-	col.add_child(_chiffres(app, d))
 	var listes := C.h(14)
 	listes.name = "NationListes"
 	col.add_child(listes)
@@ -382,7 +387,8 @@ static func _tuile(legende: String, valeur: String, couleur: Color, pastille: St
 	var chiffre := SelVue._anton(valeur, 46, Charte.IVOIRE)
 	chiffre.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(chiffre)
-	SelVue._plat(carte, action, id + "Lien", "%s · %s" % [legende, valeur])
+	# Sans donnée derrière (« — »), la tuile n'est pas cliquable : jamais de clic sans effet.
+	if action.is_valid(): SelVue._plat(carte, action, id + "Lien", "%s · %s" % [legende, valeur])
 	return carte
 
 static func _chiffres(app: Control, d: Dictionary) -> Control:
@@ -391,12 +397,14 @@ static func _chiffres(app: Control, d: Dictionary) -> Control:
 	var b: Dictionary = d.bilan
 	var pr: Dictionary = d.prochain
 	var rang := int(d.rang)
-	tuiles.add_child(_tuile("RANG MONDIAL", "—" if rang <= 0 else str(rang), Charte.MORAL, "" if rang <= 0 else ("%s pts" % ("%.2f" % float(d.points)).replace(".", ",")), "trophy", "NationChiffreRang",
-		func(): if not (d.classement as Array).is_empty(): SelVue._fenetre_classement(app, d.classement)))
+	var voir_rang := Callable()
+	if not (d.classement as Array).is_empty(): voir_rang = func(): SelVue._fenetre_classement(app, d.classement)
+	tuiles.add_child(_tuile("RANG MONDIAL", "—" if rang <= 0 else str(rang), Charte.MORAL, "" if rang <= 0 else ("%s pts" % ("%.2f" % float(d.points)).replace(".", ",")), "trophy", "NationChiffreRang", voir_rang))
 	tuiles.add_child(_tuile("BILAN", "—" if int(b.joues) == 0 else "%d-%d-%d" % [b.v, b.n, b.d], Charte.CONDITION, "" if int(b.joues) == 0 else "%d J" % int(b.joues), "check", "NationChiffreBilan", func(): _ouvrir_competitions(app)))
 	var adv := "" if pr.is_empty() or str(pr.adv).is_empty() else str(d.noms.get(pr.adv, pr.adv))
-	tuiles.add_child(_tuile("PROCHAIN MATCH", "—" if pr.is_empty() else SelVue._jj_mm(str(pr.date)), Charte.INTENSIF, adv, "hourglass", "NationChiffreProchain",
-		func(): if not pr.is_empty(): _ouvrir_adversaire(app, str(pr.adv))))
+	var voir_adversaire := Callable()
+	if not pr.is_empty() and not _iv().team_by_id(app.model, str(pr.adv)).is_empty(): voir_adversaire = func(): _ouvrir_adversaire(app, str(pr.adv))
+	tuiles.add_child(_tuile("PROCHAIN MATCH", "—" if pr.is_empty() else SelVue._jj_mm(str(pr.date)), Charte.INTENSIF, adv, "hourglass", "NationChiffreProchain", voir_adversaire))
 	var n: int = (d.convoques as Array).size()
 	tuiles.add_child(_tuile("JOUEURS DU CLUB CONVOQUÉS", str(n), Charte.REPOS, "", "people", "NationChiffreConvoques", func(): load("res://ui/international_availability.gd").open(app)))
 	return tuiles
