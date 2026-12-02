@@ -172,6 +172,7 @@ func run() -> void:
 	await echap()
 	check(menu_ouvert(), "Échap suivant : le menu de la carrière")
 	app._clear_dialogs(); await settle()
+	await echap_avant_spot()
 	# Liste des pas, ouverte par « Gabi » au Bureau ; le guide se retire tant qu'elle est ouverte.
 	await aller("Bureau")
 	var ouvrir: Button = app.root_content.find_child("GabiPremiersPasOuvrir", true, false)
@@ -272,6 +273,39 @@ func run() -> void:
 	fin()
 
 ## « La reprise » de la Préparation est ouverte.
+## Ordre d'Échap pendant le guidage : la sous-page ouverte se referme, puis le champ focalisé rend le focus ; ensuite
+## seulement le spot se lève ; enfin le menu.
+func echap_avant_spot() -> void:
+	await aller("Classements")
+	var g := guide()
+	check(g != null and g.spot_visible(), "Classements : spot allumé (" + (str(g.nom_cible) if g != null else "") + ")")
+	if g == null: return
+	var rencontres: Array = app.root_content.find_children("CalendarFixture_*", "Button", true, false)
+	check(not rencontres.is_empty(), "Classements : une rencontre à ouvrir")
+	if rencontres.is_empty(): return
+	(rencontres[0] as Button).pressed.emit(); await settle()
+	check(app.management_ui.get("competition_page", {}).get("kind", "") == "fixture", "Rencontre ouverte en sous-page")
+	await create_timer(.4).timeout; await settle()
+	await echap()
+	check(str(app.route) == "Classements" and not app.management_ui.has("competition_page"), "Échap sur la rencontre (guidage actif) : le classement revient")
+	check(not g.spot_leve, "Échap sur la rencontre : le spot reste")
+	check(not menu_ouvert(), "Échap sur la rencontre : pas de menu")
+	await create_timer(.4).timeout; await settle()
+	var champ := app.find_child("ImmersiveSearch", true, false) as LineEdit
+	check(champ != null, "Champ de recherche de la barre haute")
+	if champ == null: return
+	champ.grab_focus(); await settle()
+	check(app.get_viewport().gui_get_focus_owner() == champ and g.spot_visible(), "Champ focalisé, spot allumé")
+	await echap()
+	check(app.get_viewport().gui_get_focus_owner() != champ, "Échap dans le champ (guidage actif) : focus rendu")
+	check(not g.spot_leve, "Échap dans le champ : le spot reste")
+	check(not menu_ouvert(), "Échap dans le champ : pas de menu")
+	await echap()
+	check(g.spot_leve and not menu_ouvert(), "Échap suivant : spot levé, sans menu")
+	await echap()
+	check(menu_ouvert(), "Échap encore : le menu de la carrière")
+	app._clear_dialogs(); await settle()
+
 func reprise_ouverte() -> bool:
 	return str(app.route) == "Préparation" and app.root_content.find_child("RepriseDialog", true, false) != null
 

@@ -538,6 +538,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		continue_progress.request_stop()
 		get_viewport().set_input_as_handled()
 		return
+	# Premiers pas : le spot de Gabi se lève au dernier moment (après fenêtre, champ et sous-page), avant le menu.
+	var guidage := get_node_or_null("GabiGuidage")
+	if event.is_action_pressed("ui_cancel") and guidage != null and guidage.has_method("lever_spot") and guidage.lever_spot():
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		if _has_career(): pause_menu()
 		else: _navigate("Accueil")

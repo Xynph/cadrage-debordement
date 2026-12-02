@@ -214,19 +214,22 @@ func _disposer() -> void:
 func spot_visible() -> bool:
 	return visible and not spot_leve and cible.size.x > 0.0
 
-## Un clic hors de la cible ou Échap lève le spot (le clic passe quand même) ; Échap est retenu seulement s'il a
-## servi à lever le spot (comme une petite fenêtre, avant le menu).
+## Échap, en dernier recours (main.gd, juste avant le menu de la carrière) : ce qui est ouvert passe d'abord (petite
+## fenêtre, boîte, champ de saisie, sous-page) ; ensuite seulement il lève le spot ; l'Échap suivant ouvre le menu.
+## Vrai si Échap a servi à lever le spot.
+func lever_spot() -> bool:
+	# État relu à l'instant (une boîte a pu s'ouvrir depuis le dernier passage de _process).
+	if not spot_visible() or not actif(): return false
+	spot_leve = true; queue_redraw()
+	return true
+
+## Un clic hors de la cible lève le spot (le clic passe quand même). Échap qui ferme Gabi (sa bulle ouverte ou son
+## aide en grand, gérées par coach_bulle) lève le spot du même coup, sans retenir la touche.
 func _input(event: InputEvent) -> void:
 	if not spot_visible(): return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		# Échap qui ferme Gabi (sa bulle ouverte ou son aide en grand) lève le spot du même coup : l'Échap suivant
-		# ouvre le menu. Une petite fenêtre ou une boîte se ferme d'abord, sans toucher au spot.
 		if coach.expanded or ("_bulle" in coach and is_instance_valid(coach._bulle) and coach._bulle.visible):
-			spot_leve = true; queue_redraw(); return
-		# État relu à l'instant (une boîte a pu s'ouvrir depuis le dernier passage de _process).
-		if not actif(): return
-		spot_leve = true; queue_redraw()
-		get_viewport().set_input_as_handled()
+			spot_leve = true; queue_redraw()
 	elif event is InputEventMouseButton and event.pressed and actif() and not cible.grow(12.0).has_point(event.position):
 		spot_leve = true; queue_redraw()
 

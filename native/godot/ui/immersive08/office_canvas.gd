@@ -148,13 +148,15 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var buste_min := 150.0 * (float(app.size.y) / 1080.0) / maxf(.1, C.density * Socle.echelle) + 2.0
 	var saison_gabi := 176.0 + buste_min
 	var lettres_max := 5
-	# Gabi garde sa place si son buste tient sous le bilan avec cinq lettres, sinon avec quatre ; la décision ne dépend
+	# Gabi garde sa place si son buste tient sous le bilan avec cinq lettres, sinon quatre, sinon trois (un seul Gabi,
+	# choix de Léo du 02/12 : une fois les premiers pas finis ou masqués, Gabi en pied reste ; à 1280 × 720, un objet de
+	# lettre sur deux lignes ne le chasse plus, le COURRIER descend à trois lettres) ; la décision ne dépend
 	# que de la géométrie (jamais de la longueur de sa phrase). Sans lui, le bilan reste compact et toute la hauteur libre
 	# revient au COURRIER (lettres plus aérées, une ou deux de plus) : jamais de grand vide dans le bloc SAISON.
 	var bulle_tient := droite - 48.0 - 270.0 * .92 - 20.0 - Charte.decalage(260.0) - 36.0 >= 120.0
 	var lettres_gabi := 0
 	if gabi and bulle_tient and buste_min <= 270.0:
-		for n: int in [lettres_max, lettres_max - 1]:
+		for n: int in [lettres_max, lettres_max - 1, 3]:
 			if 78.0 + pas_l * n + GAP + saison_gabi <= hc:
 				lettres_gabi = n
 				break
