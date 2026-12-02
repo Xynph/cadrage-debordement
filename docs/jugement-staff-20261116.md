@@ -150,3 +150,15 @@ Mesures (12 staffs par niveau, club 102, `tests/avis-staff-feuille.cjs`) : staff
 différents de l'optimum, 0,7 en première ligne, 14 points de note au poste perdus sur le XV (≈ 1,5 %) ; staff
 à 85 → aucun en première ligne, 0,3 point perdu (permutations de valeur égale). Après dix matchs sous ses
 ordres, le staff faible ne perd plus que 3,9 points.
+
+## Conseil de fatigue et avis : une seule note (décision du 02/12/2026)
+
+- **Spécialiste frais** : pour un titulaire sous 70 %, `fatigueAdvice` prend un spécialiste du maillot (familiarité
+  Confirmé ou Naturel), même hors des 23 ; un dépanneur seulement faute de mieux. Entre deux joueurs de même classe,
+  la note du staff (`staffSlotNote`). Candidat frais : au moins 75 % et 10 points de plus que le sortant.
+- **Feuille légale** : place de banc reprise par le sortant, règle JIFF / EQP, inscriptions et quotas League One,
+  repos obligatoire des Bleus.
+- **Avis du staff** : jamais un joueur sous 70 % (ni sous 75 % à la place d'un titulaire frais), pas de dépanneur à la
+  place d'un spécialiste, pas d'échange illégal ; au maillot d'un fatigué, le joueur du conseil ou rien.
+- **Bulle de composition de Gabi** : ne propose que les joueurs de `selection.slots[].mieuxIds` (placés devant le
+  titulaire par le staff, dans le même ordre).

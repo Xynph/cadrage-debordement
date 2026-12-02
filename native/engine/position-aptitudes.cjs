@@ -437,13 +437,38 @@ module.exports=function positionAptitudes(){
    return {...domains,fitness:mean(players.map(p=>p.condition)),tackle:players.length?sheetAverage(team,ids,'tackle'):0,speed:players.length?sheetAverage(team,ids,'speed'):0};
   };
  }
- // Alerte de fatigue de Gabi : titulaires de la feuille sous `seuil` % de condition et, pour chacun, le
- // meilleur remplaçant frais au poste. Même règles que la sélection du staff : joueurs disponibles
- // (blessés, libérés en sélection nationale, inscrits League One), admissibilité au poste, note au poste
- // pondérée par la condition, règle JIFF (jamais sous min(JIFF de la feuille, cible)). Un remplaçant du banc
- // est préféré (la feuille garde les mêmes 23 joueurs : quota et inscriptions inchangés) ; un joueur hors
- // groupe n'est proposé qu'en dernier recours, jamais sous quota League One. L'ancien titulaire ne doit pas
- // laisser un poste de banc vide : il doit pouvoir y prendre la place du remplaçant.
+ // Spécialiste d'un maillot : familiarité Confirmé ou Naturel (pastille « Au poste ») ; en dessous, un dépanneur.
+ function specialiste(p,slot){return derive(p)._levels[positionNumber(slot)-1]>=3;}
+ // Feuille (23 places) obtenue en titularisant `id` au maillot `slot`, comme set_lineup, si set_lineup l'accepte et la
+ // laisse complète ; sinon null. Un remplaçant du banc laisse sa place au titulaire sorti (qui doit pouvoir la
+ // prendre) ; quotas League One vérifiés sur la feuille obtenue.
+ function placer(team,sheet,slot,id){
+  const sortant=team.players.find(p=>p.id===sheet[slot]),from=sheet.indexOf(id),next=sheet.slice();
+  next[slot]=id;
+  if(from>=15){if(!eligible(sortant,from))return null;next[from]=sortant.id;}
+  if(typeof CDWorldJapanQuota!=='undefined'&&CDWorldJapanQuota.activeClub(S,team.id)&&!CDWorldJapanQuota.nominations(S,team,next.slice(0,15),next.slice(15)))return null;
+  return next;
+ }
+ // Règle JIFF / EQP d'une retouche : la feuille `apres` ne passe pas sous min(qualifiés de la feuille `avant`, cible).
+ function quotaTenu(team,avant,apres){
+  const qd=quotaOf(team);if(!qd)return true;
+  const byId=new Map(team.players.map(p=>[p.id,p])),qualifies=sheet=>sheet.filter(x=>x&&byId.has(x)&&qd.yes(byId.get(x))).length;
+  return qualifies(apres)>=Math.min(qualifies(avant),qd.target);
+ }
+ // Un seul échange légal (feuille obtenue, sinon null) : la même règle pour l'avis du staff (match-actions.js) que pour
+ // le conseil de fatigue.
+ function echange(team,sheet,slot,id){
+  const next=placer(team,sheet,slot,id);
+  return next&&quotaTenu(team,sheet,next)?next:null;
+ }
+ // Nombre de changements que « Suivre le conseil » applique (FATIGUE_CHANGEMENTS_MAX de gabi_avis.gd).
+ const FATIGUE_APPLIQUES=6;
+ // Alerte de fatigue de Gabi : titulaires de la feuille sous `seuil` % de condition et, pour chacun, un
+ // remplaçant frais (décision du 02/12/2026, « spécialiste frais ») : un spécialiste du maillot, même hors des
+ // 23, et un dépanneur seulement faute de mieux ; entre deux joueurs de même classe, la note du staff
+ // (staffSlotNote, celle de son avis sur la feuille). Joueurs disponibles (blessés, libérés en sélection
+ // nationale, repos obligatoire des Bleus, inscrits League One), admissibilité au maillot, au moins 40 de note
+ // au poste. La feuille reste légale (voir echange).
  function fatigueAdvice(team,lineup,bench,seuil=70){
   if(!team||!Array.isArray(lineup)||!Array.isArray(bench))return null;
   const byId=new Map(team.players.map(p=>[p.id,p]));
@@ -451,29 +476,47 @@ module.exports=function positionAptitudes(){
   for(let k=0;k<15;k++){const p=byId.get(lineup[k]);if(p&&!p.injury&&p.condition<seuil)tired.push({slot:k,p});}
   if(!tired.length)return null;
   tired.sort((a,b)=>a.p.condition-b.p.condition||a.slot-b.slot);
-  const pool=availablePool(team),inXV=new Set(lineup.filter(Boolean)),slots=lineup.concat(bench),inGroup=new Set(slots.filter(Boolean));
-  const qd=quotaOf(team),jiffOn=!!qd;
-  const isJ=p=>jiffOn&&qd.yes(p);
-  let jiffCount=jiffOn?slots.map(id=>byId.get(id)).filter(p=>p&&isJ(p)).length:0;
-  const quota=typeof CDWorldJapanQuota!=='undefined'&&CDWorldJapanQuota.activeClub(S,team.id);
-  const value=(p,k)=>rating(p,k)*(.5+p.condition*.005);
-  const used=new Set(),changes=[],unresolved=[];
-  for(const {slot,p:sortant} of tired){
-   let best=null;
-   for(const q of pool){
-    if(used.has(q.id)||inXV.has(q.id)||q.condition<75||q.condition<sortant.condition+10||!eligible(q,slot)||rating(q,slot)<40)continue;
-    const bi=bench.indexOf(q.id),fromBench=bi>=0;
-    if(fromBench){if(!eligible(sortant,15+bi))continue;}
-    else if(quota)continue;
-    else if(jiffOn&&isJ(sortant)&&!isJ(q)&&jiffCount<=qd.target)continue;
-    const v=value(q,slot)+(fromBench?1000:0);
-    if(!best||v>best.v+1e-9||Math.abs(v-best.v)<=1e-9&&compareId(q,best.q)<0)best={q,v,fromBench};
+  const pool=availablePool(team),inXV=new Set(lineup.filter(Boolean));
+  const frais=typeof STAFF_JUDGEMENT!=='undefined'?STAFF_JUDGEMENT.composition.avis.frais:75;
+  const judges=typeof staffSheetJudges==='function'?staffSheetJudges(team):null;
+  const note=(p,k)=>typeof staffSlotNote==='function'?staffSlotNote(judges,p,k):rating(p,k)*(.5+p.condition*.005);
+  // Protocole des Bleus : un joueur qui doit souffler ce week-end n'est jamais proposé (doublons.cjs).
+  const doublons=typeof nativeSystems!=='undefined'?nativeSystems.domain('doublons'):null;
+  const repos=new Set((doublons?.project().players||[]).filter(p=>p.mustRest).map(p=>p.id));
+  // Candidats de chaque maillot fatigué : spécialistes d'abord, puis la note du staff.
+  const candidats=tired.map(({slot,p:sortant})=>pool
+   .filter(q=>!inXV.has(q.id)&&!repos.has(q.id)&&q.condition>=frais&&q.condition>=sortant.condition+10&&eligible(q,slot)&&rating(q,slot)>=40)
+   .map(q=>({q,spec:specialiste(q,slot),v:note(q,slot)}))
+   .sort((a,b)=>Number(b.spec)-Number(a.spec)||b.v-a.v||compareId(a.q,b.q)));
+  const choix=tired.map(()=>null);
+  // Légal si chaque échange, enchaîné dans l'ordre comme « Suivre le conseil », est accepté, et si la règle JIFF / EQP
+  // tient sur la feuille obtenue, y compris quand Gabi n'applique que les six premiers (gabi_avis.gd).
+  const depart=lineup.concat(bench);
+  const legal=list=>{
+   let sheet=depart,faits=0;
+   return list.every((c,i)=>{
+    if(!c)return true;
+    sheet=placer(team,sheet,tired[i].slot,c.q.id);
+    return sheet!==null&&(++faits!==FATIGUE_APPLIQUES||quotaTenu(team,depart,sheet));
+   })&&quotaTenu(team,depart,sheet);
+  };
+  // Du plus fatigué au moins fatigué, puis reprise : un échange refusé par le quota peut devenir légal après les suivants
+  // (chaque maillot ne fait que monter dans sa liste, la boucle s'arrête).
+  for(let encore=true;encore;){
+   encore=false;
+   for(let i=0;i<tired.length;i++)for(const c of candidats[i]){
+    if(c===choix[i])break;
+    if(choix.some(x=>x&&x.q.id===c.q.id))continue;
+    const essai=choix.slice();essai[i]=c;
+    if(!legal(essai))continue;
+    choix[i]=c;encore=true;break;
    }
-   if(!best){unresolved.push(sortant.id);continue;}
-   used.add(best.q.id);
-   if(!best.fromBench&&jiffOn)jiffCount+=(isJ(best.q)?1:0)-(isJ(sortant)?1:0);
-   changes.push({slot,playerId:best.q.id,sortant:sortant.id,condition:Math.floor(sortant.condition),entrantCondition:Math.round(best.q.condition),rating:Math.round(rating(best.q,slot)),sortantRating:Math.round(rating(sortant,slot)),fromBench:best.fromBench});
   }
+  const changes=[],unresolved=[];
+  tired.forEach(({slot,p:sortant},i)=>{
+   const c=choix[i];if(!c){unresolved.push(sortant.id);return;}
+   changes.push({slot,playerId:c.q.id,sortant:sortant.id,condition:Math.floor(sortant.condition),entrantCondition:Math.round(c.q.condition),rating:Math.round(rating(c.q,slot)),sortantRating:Math.round(rating(sortant,slot)),fromBench:bench.includes(c.q.id)});
+  });
   return {threshold:seuil,count:tired.length,starters:tired.map(({slot,p})=>({slot,playerId:p.id,condition:Math.floor(p.condition)})),changes,unresolved};
  }
  // Alerte de quota de Gabi (JIFF en Top 14 / Pro D2, EQP en Premiership) : la feuille du prochain match de championnat
@@ -492,5 +535,5 @@ module.exports=function positionAptitudes(){
  }
  // Structure de départ de la familiarité (15 niveaux, -1 : 1re ligne non qualifiée), lue par familiarite-poste.cjs.
  function structure(p){return derive(p)._structure.slice();}
- return Object.freeze({project,structure,positionNumber,rating,efficiency,contextualSkill,installHooks,fatigueAdvice,quotaAdvice,assignFront});
+ return Object.freeze({project,structure,positionNumber,rating,efficiency,contextualSkill,installHooks,fatigueAdvice,specialiste,echange,quotaAdvice,assignFront});
 };

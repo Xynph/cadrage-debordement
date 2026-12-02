@@ -379,8 +379,13 @@ static func composition(model: Dictionary) -> Dictionary:
 		var current_value := valeur(model, current, numero) if not current.is_empty() else -INF
 		var best := {}
 		var best_gain := 0.0
+		# Jamais contre le staff ni le conseil de fatigue : le moteur dit qui passe devant le titulaire à ce maillot. Sa
+		# liste ne vaut que pour la feuille qu'il a lue : un titulaire fatigué qu'il n'a pas signalé la rend caduque.
+		var mieux: Variant = assignment.get("mieuxIds")
+		if mieux is Array and not current.is_empty() and condition(current) < int(fatigue_resume(model).seuil) and not _signale_fatigue(model, str(current.get("id", ""))): mieux = null
 		for candidate_id: Variant in assignment.get("eligibleIds", []) if assignment.get("eligibleIds") is Array else []:
 			if starters.has(str(candidate_id)): continue
+			if mieux is Array and not current.is_empty() and not str(candidate_id) in mieux: continue
 			var candidate := joueur(model, str(candidate_id))
 			if candidate.is_empty() or blesse(candidate) or condition(candidate) < 80: continue
 			var gain := valeur(model, candidate, numero) - current_value
@@ -604,6 +609,9 @@ static func fatigue_resume(model: Dictionary) -> Dictionary:
 	var data := fatigue_donnees(model)
 	if data.is_empty(): return {"count": 0, "seuil": 70}
 	return {"count": (data.starters as Array).size(), "seuil": int(_nombre(data.get("threshold"), 70))}
+
+static func _signale_fatigue(model: Dictionary, id: String) -> bool:
+	return fatigue_donnees(model).get("starters", []).any(func(s: Variant) -> bool: return s is Dictionary and str(s.get("playerId", "")) == id)
 
 static func _argument(model: Dictionary, proposal: Dictionary) -> String:
 	var entrant: Dictionary = proposal.entrant

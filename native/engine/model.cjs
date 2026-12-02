@@ -99,6 +99,8 @@ module.exports=function nativeModel(){
  if(!errors.length&&!l&&pair&&S.phase==='league'&&typeof nativePositionAptitudes!=='undefined'&&typeof nativePositionAptitudes.quotaAdvice==='function'){const advice=nativePositionAptitudes.quotaAdvice(own,S.lineup,S.reserves);if(advice)selection.quota=advice;}
  // Avis du staff sur la feuille (match-actions.js, lot 3) : postes où il composerait autrement, avec sa raison.
  if(!errors.length&&!l&&pair&&typeof staffSheetAdvice==='function'){const avis=staffSheetAdvice();if(avis)selection.staffAdvice=avis;}
+ // Bulle de composition de Gabi : à chaque maillot du XV, elle ne propose que des joueurs que le staff place devant.
+ if(!errors.length&&!l&&pair&&typeof staffSheetBetter==='function')staffSheetBetter()?.forEach((ids,i)=>{if(ids)selection.slots[i].mieuxIds=ids;});
  if(errors.length&&!l&&S.phase!=='ended'){
   const team={...own,players:own.players.map(p=>({...p}))};
   const sheet=buildSheet(team,S.lineup,S.reserves);
