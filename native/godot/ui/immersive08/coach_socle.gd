@@ -375,14 +375,22 @@ func _layout_bulle() -> void:
 		x = cadre.position.x; y = cadre.position.y
 	var hauteur_change := absf(height - _hauteur_vue) > 0.5
 	_hauteur_vue = height
+	var y_min := topbar.end.y + 12.0
+	# Gabi en bas de page (avant-match) : plus de place sous lui, la bulle s'ouvre au-dessus de lui.
+	var au_dessus := not dans_zone and y + height > app.size.y - 8.0
+	if au_dessus:
+		y_min = 8.0
+		y = maxf(y_min, zone.position.y - height - ECART_POINTE)
 	if not dans_zone:
-		# Générique : la bulle ne recouvre aucun contrôle interactif de l'écran (boutons, champs, curseurs).
-		var libre := _position_libre(Vector2(x, y), Vector2(width, height), topbar.end.y + 12.0)
+		# Générique : la bulle ne recouvre aucun contrôle interactif de l'écran (boutons, champs, curseurs), ni Gabi.
+		var gabi: Array[Rect2] = []
+		if au_dessus: gabi.append(zone)
+		var libre := _position_libre(Vector2(x, y), Vector2(width, height), y_min, gabi)
 		x = libre.x; y = libre.y
 	# Quelle que soit la place libre trouvée, la bulle reste entière dans l'application.
 	x = clampf(x, 8.0, maxf(8.0, app.size.x - width - 8.0))
-	y = clampf(y, topbar.end.y + 12.0, maxf(topbar.end.y + 12.0, app.size.y - height - 8.0))
-	_bulle.cible = _tete_bureau() - Vector2(x, y) if dans_zone else Vector2.INF
+	y = clampf(y, y_min, maxf(y_min, app.size.y - height - 8.0))
+	_bulle.cible = _tete_bureau() - Vector2(x, y) if dans_zone else (face.get_center() - Vector2(x, y) if au_dessus else Vector2.INF)
 	# Le bouton a bougé ou changé de taille pendant la descente : la bulle se replace tout de suite, sans finir l'animation vers l'ancienne place.
 	if (continuer_change or hauteur_change) and _bulle_tween != null and _bulle_tween.is_running():
 		_bulle_tween.kill()
@@ -578,8 +586,9 @@ static func _aire_commune(a: Rect2, b: Rect2) -> float:
 ## à défaut, celle qui en recouvre le moins. Le haut est borné par `y_min` (sous la barre du haut).
 ## Coût borné : les rectangles sont calculés une fois, les candidats sont dédoublonnés et plafonnés
 ## (les plus proches de `voulue`), et chaque test s'arrête au premier recouvrement (écran Effectif : 296 contrôles).
-func _position_libre(voulue: Vector2, taille: Vector2, y_min: float) -> Vector2:
+func _position_libre(voulue: Vector2, taille: Vector2, y_min: float, en_plus: Array[Rect2] = []) -> Vector2:
 	var zones := _zones_interactives()
+	zones.append_array(en_plus)
 	if zones.is_empty(): return voulue
 	var marge := 4.0
 	if not _recouvre(Rect2(voulue, taille).grow(marge), zones): return voulue

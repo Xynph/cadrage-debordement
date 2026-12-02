@@ -66,7 +66,7 @@ func dans(n: Node, ancetre: Node) -> bool:
 ## Commandes de l'écran (hors Gabi) : boutons, champs, curseurs, et contrôles cliquables (gui_input, STOP).
 func commandes() -> Array:
 	var sortie: Array = []
-	var figure: Control = app.coach._bureau_figure
+	var figure: Control = app.coach._bureau_figure if is_instance_valid(app.coach._bureau_figure) else null
 	for n in app.find_children("*", "Control", true, false):
 		var c := n as Control
 		if not c.is_visible_in_tree() or dans(c, app.coach) or dans(c, figure): continue
@@ -245,6 +245,55 @@ func conseil_au_clic(nom: String, figure: Rect2) -> void:
 	if croix != null: croix.emit_signal("pressed"); await settle()
 	check(not bulle.visible and int(effacables()[1]) == 0, nom + " : × la ferme, rien ne reste effacé")
 
+## Bulle ouverte et chacun de ses boutons entièrement dans la fenêtre ; elle ne couvre pas Gabi.
+func entiere(nom: String) -> void:
+	var coach: Control = app.coach
+	var bulle: Control = coach._bulle
+	var fenetre := app.get_global_rect().grow(0.5)
+	var cadre := bulle.get_global_rect()
+	print("GABI_ENTIERE %s bulle=%s fenetre=%s" % [nom, cadre, app.size])
+	check(bulle.visible and fenetre.encloses(cadre), "%s : bulle entière dans la fenêtre (%s)" % [nom, cadre])
+	for n in bulle.find_children("*", "Button", true, false):
+		var b := n as Button
+		if b.is_visible_in_tree(): check(fenetre.encloses(b.get_global_rect()) and cadre.grow(1.0).encloses(b.get_global_rect()), "%s : « %s » entièrement dans la fenêtre (%s)" % [nom, b.text, b.get_global_rect()])
+
+## Gabi en médaillon (barre du haut ou bas de carte) : bulle entière, pointe vers lui, ni lui ni un bouton couverts.
+func mesure_medaillon(nom: String, page_libre: bool = true) -> void:
+	var coach: Control = app.coach
+	var gabi: Rect2 = coach._bandeau.get_global_rect()
+	var cadre: Rect2 = coach._bulle.get_global_rect()
+	entiere(nom)
+	check(cadre.intersection(gabi).get_area() < 1.0, "%s : la bulle ne recouvre pas Gabi (%s sur %s)" % [nom, cadre, gabi])
+	var p := pointe(coach._bulle)
+	check(p.size() == 3, nom + " : une pointe")
+	if p.size() == 3:
+		var base := (p[0] + p[2]) / 2.0
+		check(p[1].distance_to(gabi.get_center()) < base.distance_to(gabi.get_center()), "%s : la pointe va vers Gabi (base %s bout %s Gabi %s)" % [nom, base, p[1], gabi.get_center()])
+	var sous := couvertes(cadre)
+	# Pages denses (listes pleines) : une bulle ouverte au clic passe forcément sur des lignes ; relevé au journal seulement.
+	if page_libre: check(sous.is_empty(), "%s : la bulle ne couvre aucun bouton %s" % [nom, sous])
+	else: print("GABI_ROUTE_COUVRE %s %d" % [nom, sous.size()])
+
+## Parcours des routes : partout où Gabi est en médaillon, la bulle longue (actions comprises) reste entière.
+func routes_entieres(message: Dictionary) -> void:
+	var coach: Control = app.coach
+	for t: Vector2i in TAILLES:
+		root.size = t
+		await settle(10)
+		for route: String in ["Réception", "Effectif", "Vestiaire", "Composition", "Préparation", "Plan de jeu", "Recrutement", "Club", "Staff", "Stratégie", "Finances", "Classements", "Calendrier", "Formation", "Recherche", "Réglages", "Bureau"]:
+			coach.fermer_bulle()
+			if coach.expanded: coach.close()
+			app._navigate(route); await settle(12)
+			if coach.expanded: coach.close(); await settle()
+			var nom := "%dx%d %s" % [t.x, t.y, str(app.route)]
+			if not (is_instance_valid(coach._bandeau) and coach._bandeau.is_visible_in_tree()) and not coach._bandeau_masque:
+				print("GABI_ROUTE %s : pas de Gabi" % nom); continue
+			await ouvrir_long(message)
+			if not coach._bulle.is_visible_in_tree(): print("GABI_ROUTE %s : pas de bulle" % nom); continue
+			if coach._bandeau_masque: entiere(nom)
+			else: mesure_medaillon(nom, false)
+	coach.fermer_bulle()
+
 ## Écrans de gestion : aucune bulle ne s'ouvre d'elle-même (le guidage des premiers pas, genre « accueil », excepté) ;
 ## un moment clé, une alerte de trésorerie, une fin de saison attendent le clic et s'ouvrent alors avec le même contenu.
 func jamais_seule() -> void:
@@ -341,6 +390,20 @@ func avant_match_au_clic() -> void:
 		await clic(medaillon.get_global_rect().get_center())
 		check(bulle.visible and str(coach._bulle_titre.text) == str(cas[2]) and not attendu.is_empty() and str(coach._bulle_texte.text) == attendu, "%s : le clic sur Gabi l'ouvre, même contenu (%s)" % [nom, str(coach._bulle_titre.text)])
 		check(coach._bulle_suivre != null and coach._bulle_suivre.is_visible_in_tree() and coach._bulle_suivre.text == "Suivre le conseil", nom + " : « Suivre le conseil » au clic")
+	# Aux trois tailles, vrai clic sur Gabi : bulle et « Suivre le conseil » entièrement dans la fenêtre.
+	for t: Vector2i in TAILLES:
+		var nom := "%dx%d avant-match" % [t.x, t.y]
+		coach.fermer_bulle(); coach._attente.clear()
+		root.size = t
+		await settle(40)
+		coach.profile.data.events = coach.profile.data.events.filter(func(k: Variant) -> bool: return not str(k).begins_with("fatigue:"))
+		coach._jour_spontane = ""
+		coach.call("_alerte_fatigue", modele)
+		await settle()
+		await clic((coach._bandeau as Control).get_global_rect().get_center())
+		check(coach._bulle.visible and coach._bulle_suivre != null and coach._bulle_suivre.is_visible_in_tree(), nom + " : bulle et son action ouvertes au clic")
+		if coach._bulle.visible: mesure_medaillon(nom)
+	root.size = Vector2i(1920, 1080)
 	coach.fermer_bulle()
 	check(not coach._ouverture_auto_permise(), "Avant-match : ouverture d'office refusée")
 	app.model["live"] = {"paused": true}
@@ -493,6 +556,7 @@ func run() -> void:
 		coach._settings_open = false
 		coach.close(); await settle()
 	await jamais_seule()
+	await routes_entieres(message)
 	await avant_match_au_clic()
 	print("GABI POINTE : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop()
