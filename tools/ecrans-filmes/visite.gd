@@ -94,6 +94,8 @@ const EXTRAS := [
 	{"id": "options", "libelle": "Options", "type": "options"},
 	{"id": "recherche", "libelle": "Recherche (résultats de la barre haute)", "type": "recherche"},
 	{"id": "creation-options", "libelle": "Création · étape 2 Carrière (options)", "type": "creation_options"},
+	## Étape Club avec le club au nom le plus long choisi (liste à lignes + panneau du club).
+	{"id": "creation-club", "libelle": "Création · étape 1, club au nom le plus long choisi", "type": "creation_club"},
 	{"id": "avant-match-delegation", "libelle": "Avant-match · sous-page Déléguer le match", "type": "avant_delegation"},
 	{"id": "avant-match-bilan", "libelle": "Avant-match · petite fenêtre de la dernière rencontre", "type": "avant_bilan"},
 	{"id": "avant-match-tests", "libelle": "Avant-match · tests physiques des joueurs revenus de blessure", "type": "avant_tests"},
@@ -1450,15 +1452,27 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 		"creation_options":
 			app._navigate("Création")
 			await stabiliser()
-			var grille := app.find_child("CreationClubGrid", true, false) as GridContainer
-			if grille == null or grille.get_child_count() == 0: return {"statut": "echec", "note": "grille des clubs absente"}
-			(grille.get_child(0) as BaseButton).pressed.emit()
+			var grille := app.find_child("CreationClubGrid", true, false) as Container
+			if grille == null or grille.get_child_count() == 0: return {"statut": "echec", "note": "liste des clubs absente"}
+			var long_nom := _club_au_plus_long_nom(grille)
+			if long_nom == null: return {"statut": "echec", "note": "aucune ligne de club"}
+			long_nom.pressed.emit()
 			await stabiliser()
 			var etape := app.find_child("CreationStepCareer", true, false) as BaseButton
 			if etape == null or etape.disabled: return {"statut": "echec", "note": "étape Carrière inaccessible"}
 			etape.pressed.emit()
 			await stabiliser()
 			if app.find_child("CreationCareerOptions", true, false) == null: return {"statut": "echec", "note": "options de carrière non ouvertes"}
+		"creation_club":
+			app._navigate("Création")
+			await stabiliser()
+			var lignes := app.find_child("CreationClubGrid", true, false) as Container
+			if lignes == null or lignes.get_child_count() == 0: return {"statut": "echec", "note": "liste des clubs absente"}
+			var plus_long := _club_au_plus_long_nom(lignes)
+			if plus_long == null: return {"statut": "echec", "note": "aucune ligne de club"}
+			plus_long.pressed.emit()
+			await stabiliser()
+			await stabiliser()
 		"options":
 			app._navigate("Bureau")
 			await stabiliser()
@@ -1565,6 +1579,18 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 	return {"statut": "ok"}
 
 ## Remet l'écran dans son état ordinaire après la capture.
+## Ligne du club au nom le plus long de la liste de création (le cas le plus serré à l'écran).
+func _club_au_plus_long_nom(lignes: Container) -> BaseButton:
+	var plus_long: BaseButton = null
+	var longueur := -1
+	for ligne: Node in lignes.get_children():
+		var club: Variant = ligne.get_meta("club", {})
+		var nom: String = load("res://ui/carnet_skin.gd").club_name(club) if club is Dictionary else ""
+		if nom.length() > longueur and ligne is BaseButton:
+			longueur = nom.length()
+			plus_long = ligne
+	return plus_long
+
 func refermer(ecran: Dictionary) -> void:
 	if str(ecran.type) == "entrainement_onglet" and bool(ecran.get("seance", false)):
 		var PF = load("res://ui/petite_fenetre.gd")
@@ -1587,7 +1613,7 @@ func refermer(ecran: Dictionary) -> void:
 		if avant != null: avant.fermer_page()
 	if str(ecran.type) in ["preparation_bas", "preparation_sous"] and app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation.sub = ""
 	if str(ecran.type) == "preparation_onglet" and app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation.tab = 0
-	if str(ecran.type) == "creation_options":
+	if str(ecran.type) in ["creation_options", "creation_club"]:
 		app.management_ui.erase("creation_step")
 		app.management_ui.erase("creation_selection")
 	if str(ecran.type) == "recrutement_sous" and str(ecran.get("page", "")) == "releve" and app.management_ui.get("market") is Dictionary:

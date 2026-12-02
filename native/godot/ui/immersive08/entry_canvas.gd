@@ -32,6 +32,11 @@ static func workspace(app: Control, page: Control, creation: bool) -> Control:
 		var frame: Control = CreationCanvas.workspace(app, page)
 		_observe_entry_size(app, frame, size, creation)
 		return frame
+	# Étape « 2 Carrière » : cadre à la charte (barre haute arrondie, titre d'écran, trois colonnes).
+	if creation and page.find_child("CreationCareerOptions", true, false) != null:
+		var cadre: Control = load("res://ui/creation_lignes.gd").cadre2(app, page)
+		_observe_entry_size(app, cadre, size, creation)
+		return cadre
 	if not creation or app.pack_manager.creation_mode == "auto":
 		return _editorial_workspace(app, page, creation, size)
 	var compact := size.y < 850

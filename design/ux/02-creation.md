@@ -8,7 +8,9 @@ Décisions de Léo du 19/11/2026 intégrées : densité « Football Manager » (
 
 ## 0. Choix de Léo (revue DA du 19/11/2026) et intégration
 
-Maquette retenue : **1 · Grille de cartes, optimisée** (`revue-20261119/apercus/02-creation-optimisee.png`). Code : `ui/immersive08/creation_canvas.gd` (étape « 1 Club », plein écran hors coque), appelé par `entry_screens.creation` ; l'étape « 2 Carrière » reste `creation_options/layout.gd`.
+Maquette retenue : **1 · Grille de cartes, optimisée** (`revue-20261119/apercus/02-creation-optimisee.png`). Code : `ui/immersive08/creation_canvas.gd` (étape « 1 Club », plein écran hors coque), appelé par `entry_screens.creation`.
+
+**01/12/2026 — option A de Léo pour les deux étapes** (`ui/creation_lignes.gd`) : étape 1 = liste à lignes riches façon Effectif (en-têtes triables Club, Niveau, Trésorerie, Joueurs, Conseil, Saison passée ; filtres en pastilles ; toute la division sans défilement dès 1280×720, la 2e ligne ville · stade s'efface si la place manque) avec le panneau du club choisi à gauche, sans phrase (lignes « Président » et « Rivaux », conseil de Gabi en bulle de BD courte) ; étape 2 = trois colonnes de blocs en lignes (club, président, rivalités | première saison, championnats suivis classés par pays | vestiaire, Gabi en une ligne avec bulle, rendez-vous), « Prendre les rênes » toujours à l'écran sous la colonne du milieu. Les puces ci-dessous décrivent la grille de cartes d'origine, remplacée.
 
 - **Barre haute** : logo, « ← Accueil » (Échap), fil **1 Club › 2 Carrière** (« 2 Carrière » devient un lien une fois un club choisi), menus déroulants Rôle et Sélection (si le moteur propose des sélections ; l'ancienne fenêtre de rôle est supprimée), « Identités et packs » (la réalité de jeu, jeu de base ou import, s'y choisit), emplacement de Gabi.
 - **Titre** « CHOISIR SON CLUB » + championnat · clubs · saison ; recherche (Ctrl F / Ctrl K, filtre en place insensible aux accents, état vide avec « Effacer la recherche »).
@@ -44,7 +46,7 @@ Maquette retenue : **1 · Grille de cartes, optimisée** (`revue-20261119/apercu
 Fil actuel : `01 Réalité · 02 Club · 03 Carrière`.
 - **01 Réalité** (jeu de base ou pack importé) : **sort du fil principal** ; par défaut « Jeu de base » préchoisi, étape ouverte seulement via « Identités et packs » (le joueur ordinaire n'a pas de décision à y prendre).
 - **02 Club** : pays > ligue > club (cet écran).
-- **03 Carrière** (« Options de carrière », lu dans `creation_options/layout.gd`, non capturé : à vérifier à l'écran) : page sans défilement à 1920×1080, grille de 3 colonnes sur 2 rangs.
+- **03 Carrière** (« Options de carrière », ancienne grille `creation_options/layout.gd`, remplacée le 01/12/2026 par `ui/creation_lignes.gd`, voir §0) : page sans défilement à 1920×1080, grille de 3 colonnes sur 2 rangs.
   - Rang 1 : « Ton club » (carte club, photo du stade) · « Ta première saison » (frise et choix du départ : `creation_start`) · « Gabi se présente ».
   - Rang 2, colonne gauche : « Le mot du président », « Rivalités » ; colonne centrale : « Championnats suivis », puis les deux actions **« ← Changer de club »** et **« Prendre les rênes → »** (principal) ; colonne droite : « Ton vestiaire » (visages, niveau de départ) et « Les rendez-vous qui t'attendent » (conférence d'arrivée, point avec la direction, reprise des premiers clubs, retour des internationaux, tests de novembre).
   - « Prendre les rênes » est inactif si une commande est en cours, si le pack choisi n'est pas installé, ou si le rôle « sélection » n'a pas de sélection choisie.

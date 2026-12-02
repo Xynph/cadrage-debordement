@@ -54,5 +54,9 @@ test('La jauge ne présente ni durée, ni verdict, ni détail sur la machine', (
   const vue = lire('ui/league_detail_view.gd');
   assert.doesNotMatch(vue, /LeagueDetailTiming|LeagueDetailVerdict|\bweekText\b|Ta machine\s*:|Estimation mesurée|%d cœurs|Go de mémoire/);
   assert.doesNotMatch(vue, /par semaine de jeu|par saison|plus il y a d’étoiles/);
-  assert.doesNotMatch(lire('ui/creation_options/gabi_note.gd'), /allure %s/);
+  const creation = lire('ui/creation_lignes.gd');
+  assert.match(creation, /LeagueDetail\.gauge\(/);
+  assert.doesNotMatch(creation, /LeagueDetail\.duration|\b(?:weekMs|weekText|seasonMs)\b|\/ (?:semaine|saison)"/);
+  assert.match(creation, /bulle\(mot_gabi\(start\), "CreationGabiSpeech"/);
+  assert.doesNotMatch(creation, /\ballure\b/);
 });

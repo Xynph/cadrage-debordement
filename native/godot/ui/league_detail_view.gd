@@ -121,17 +121,19 @@ static func state_color(level: Dictionary, dark: bool = false) -> Color:
 	return C.MUTED if dark else G.MUTED
 
 ## Le titre et les cinq emplacements restent en place avant et après le résultat.
-static func gauge(parent: Node, app: Control, ids: Array, dark: bool = false, compact: bool = false) -> Callable:
+static func gauge(parent: Node, app: Control, ids: Array, dark: bool = false, compact: bool = false, caption: Label = null) -> Callable:
 	var single_line := dark and compact
 	var block: BoxContainer = C.h(10) if single_line else (C.v(6) if dark else G.v(5))
 	block.name = "LeagueDetailGauge"
 	parent.add_child(block)
+	if caption == null:
+		if single_line:
+			caption = C.label("Vitesse estimée", 19, C.GOLD, true, 700)
+		else:
+			caption = C.label("Vitesse de jeu estimée", 20, C.GOLD, true, 700) if dark else G.label("VITESSE DE JEU ESTIMÉE", 11, G.MUTED)
 	if single_line:
-		var caption := C.label("Vitesse estimée", 19, C.GOLD, true, 700)
 		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		block.add_child(caption)
-	else:
-		block.add_child(C.label("Vitesse de jeu estimée", 20, C.GOLD, true, 700) if dark else G.label("VITESSE DE JEU ESTIMÉE", 11, G.MUTED))
+	block.add_child(caption)
 	var row := C.h(1 if single_line else 3) if dark else G.h(2)
 	row.name = "LeagueDetailStars"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
