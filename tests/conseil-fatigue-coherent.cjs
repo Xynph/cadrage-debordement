@@ -32,15 +32,38 @@ const outils = jeu => {
   const staffSous70 = ou => conseils()
     .filter(a => vm(`player(${JSON.stringify(a.staffId)}).condition`) < 70)
     .map(a => `${ou} staff n°${a.slot + 1} propose ${Math.round(vm(`player(${JSON.stringify(a.staffId)}).condition`))} %`);
+  // Formes reproductibles : effectif entre 62 et 100 %, un titulaire sur trois entre 55 et 68 %.
+  const formes = tirage => vm(`(()=>{const h=x=>{let n=2166136261;for(const c of String(x))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0};
+    for(const p of club().players)p.condition=62+h(p.id+':${tirage}')%39;
+    S.lineup.forEach((id,i)=>{if((i+${tirage})%3===0)player(id).condition=55+h(id)%14})})()`);
+  const alerteQuota = () => json('nativePositionAptitudes.quotaAdvice(club(),S.lineup,S.reserves)');
+  // Échanges non qualifié -> qualifié encore compatibles avec le conseil et le staff, en plus de ceux déjà proposés
+  // (recalculés ici, sans les règles du moteur) : { prevu, fatigues } avant « Suivre », { regles } après.
+  const echangesPossibles = (faits, regle) => json(`(()=>{const c=club(),R=${JSON.stringify(regle)},faits=${JSON.stringify(faits)};
+    const q=CDJiff.qualifierFor(S,c.id),feuille=[...S.lineup,...S.reserves],prevu=new Map(R.prevu||[]),entrants=new Set(prevu.values());
+    const fatigues=new Set(R.fatigues||[]),regles=new Set(R.regles||[]);
+    const f=CDWorldCareer.fixtures(S).find(f=>f.homeId===c.id||f.awayId===c.id);
+    const repos=new Set((nativeSystems.domain('doublons').project().players||[]).filter(p=>p.mustRest).map(p=>p.id));
+    const libres=c.players.filter(p=>q.yes(p)&&!p.injury&&!feuille.includes(p.id)&&!faits.some(x=>x.playerId===p.id)&&!repos.has(p.id)
+      &&!(f&&CDWorldCareer.clubReleaseOn(S,p.id,f.date))&&p.condition>=70);
+    const out=[];
+    feuille.forEach((id,k)=>{const y=player(id);if(!y||q.yes(y)||faits.some(x=>x.slot===k)||regles.has(k)||entrants.has(id))return;
+      for(const p of libres){
+        if(p.condition<75&&y.condition>=75||(fatigues.has(k)?prevu.get(k)!==p.id:entrants.has(p.id)))continue;
+        if(!(k<15?slotEligible(p,k):benchEligible(p,k-15))||k<15&&__specialiste(y.id,k)&&!__specialiste(p.id,k))continue;
+        out.push('n°'+(k+1)+' '+p.id);return;
+      }});
+    return out})()`);
   // Nouvelle carrière et une semaine passée (la règle JIFF / EQP est alors en place), sans jouer de match.
   const club = id => { M.creer(jeu, id); jeu.regler(jeu.call('finish_round')); if (erreurs().length) jeu.call('auto_lineup'); assert.deepEqual(erreurs(), [], 'club ' + id + ' : feuille de départ valide'); };
-  return { vm, json, feuille, remettre, fatigue, conseils, erreurs, mieux, quota, frais, staffSous70, club };
+  return { vm, json, feuille, remettre, fatigue, conseils, erreurs, mieux, quota, frais, staffSous70, formes, alerteQuota, echangesPossibles, club };
 };
+
+const lot = list => ({ changes: list.map(c => ({ slot: c.slot, playerId: c.playerId })) });
 
 // Contrôle d'une alerte : l'avis du staff avant, « Suivre le conseil », puis les écarts constatés.
 function suivre(jeu, o, ou, ecarts) {
   const changes = o.fatigue().changes, depart = o.feuille(), avant = o.quota();
-  const lot = list => ({ changes: list.map(c => ({ slot: c.slot, playerId: c.playerId })) });
   const legale = r => r.ok && !o.erreurs().length && (!avant || o.quota().n >= Math.min(avant.n, avant.cible));
   ecarts.sous70.push(...o.staffSous70(ou));
   // Avant de suivre : au poste d'un titulaire fatigué, le staff nomme le joueur du conseil ou se tait ; et il
@@ -112,10 +135,7 @@ test('Plusieurs clubs et formes : spécialiste d’abord, staff jamais sous 70 %
       const depart = o.feuille();
       for (let tirage = 0; tirage < 6; tirage++) {
         o.remettre(depart);
-        // Formes reproductibles : effectif entre 62 et 100 %, un titulaire sur trois entre 55 et 68 %.
-        o.vm(`(()=>{const h=x=>{let n=2166136261;for(const c of String(x))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0};
-          for(const p of club().players)p.condition=62+h(p.id+':${tirage}')%39;
-          S.lineup.forEach((id,i)=>{if((i+${tirage})%3===0)player(id).condition=55+h(id)%14})})()`);
+        o.formes(tirage);
         const f = o.fatigue();
         assert.ok(f, 'club ' + club + ' : alerte de fatigue attendue');
         alertes++; entrants += f.changes.length; horsGroupe += f.changes.filter(c => !c.fromBench).length;
@@ -125,6 +145,71 @@ test('Plusieurs clubs et formes : spécialiste d’abord, staff jamais sous 70 %
     console.log(`${alertes} alertes, ${entrants} entrants dont ${horsGroupe} hors des 23`);
     assert.ok(horsGroupe >= 1, 'au moins un entrant pris hors des 23');
     assert.deepEqual(ecarts, rien());
+  } finally { jeu.fermer(); }
+});
+
+// Alerte de quota (JIFF en Top 14 / Pro D2, EQP en Premiership) : mêmes règles que le conseil et l'avis du staff.
+test('Sous quota : l’alerte ne contredit ni le conseil de fatigue ni le staff, avant comme après « Suivre »', () => {
+  const jeu = M.ouvrir({ hebdomadaire: true, testVm: true, rapide: true });
+  try {
+    const o = outils(jeu);
+    const vide = () => ({ contraires: [], sous70: [], depanneurs: [], contestes: [], muettes: [], illegales: [] });
+    const ecarts = vide();
+    let feuilles = 0, propositions = 0, sans = 0, apres = 0;
+    // Top 14, Pro D2, Premiership.
+    for (const club of [0, 29, 30]) {
+      o.club(club);
+      const depart = o.feuille();
+      for (let tirage = 0; tirage < 8; tirage++) {
+        o.remettre(depart);
+        o.formes(tirage);
+        // Retard calé sur la feuille du jour : il manque 3 qualifiés au prochain match.
+        o.vm(`(()=>{S.jiff.counts[S.club]=[8,8*16];const p=CDJiff.project();
+          S.jiff.counts[S.club]=[8,p.target*(8+p.remaining)-(p.effective+3)*p.remaining]})()`);
+        const ou = `club ${club} tirage ${tirage}`, alerte = o.alerteQuota(), f = o.fatigue();
+        assert.ok(alerte && f, ou + ' : alertes de quota et de fatigue attendues');
+        feuilles++;
+        const controler = (a, quand, regles) => {
+          const feuille = o.feuille().flat(), repos = o.fatigue();
+          const prevu = new Map(repos?.changes.map(c => [c.slot, c.playerId])), entrants = new Set(prevu.values());
+          const fatigues = new Set(repos?.starters.map(s => s.slot));
+          for (const c of a.changes) {
+            propositions++;
+            const ici = `${ou} ${quand} n°${c.slot + 1}`;
+            if (o.vm(`player(${JSON.stringify(c.playerId)}).condition`) < 70) ecarts.sous70.push(ici);
+            if (c.slot < 15 && o.vm(`__specialiste(${JSON.stringify(c.sortant)},${c.slot})&&!__specialiste(${JSON.stringify(c.playerId)},${c.slot})`)) ecarts.depanneurs.push(ici);
+            if (regles && (regles.has(c.slot) || regles.has(feuille.indexOf(c.sortant)))) ecarts.contestes.push(ici);
+            if ((fatigues.has(c.slot) ? prevu.get(c.slot) !== c.playerId : entrants.has(c.playerId)) || entrants.has(c.sortant)) ecarts.contraires.push(ici);
+          }
+          // Muette ou incomplète seulement si aucun échange compatible ne reste.
+          if (a.changes.length < Math.min(a.missing, 4)) {
+            const reste = o.echangesPossibles(a.changes, { prevu: [...prevu], fatigues: [...fatigues], regles: [...regles || []] });
+            if (reste.length) ecarts.muettes.push(`${ou} ${quand} ${reste[0]}`);
+          }
+          if (!a.changes.length) { sans++; return; }
+          // « Suivre le conseil » (set_lineup, changements dans l'ordre) : feuille légale, autant de qualifiés en plus.
+          const avant = o.feuille(), n = o.quota().n;
+          const ok = jeu.brut('set_lineup', lot(a.changes)).ok;
+          if (!ok || o.erreurs().length || o.quota().n !== n + a.changes.length) ecarts.illegales.push(`${ou} ${quand}`);
+          o.remettre(avant);
+        };
+        controler(alerte, 'avant');
+        // Après « Suivre » le conseil de fatigue, tel que la bulle l'applique (six changements au plus, dans l'ordre).
+        const suivis = f.changes.slice(0, 6);
+        assert.equal(jeu.brut('set_lineup', lot(suivis)).ok, true, ou + ' : conseil suivi');
+        const suite = o.alerteQuota();
+        if (suite) { apres++; controler(suite, 'après', new Set(suivis.map(c => c.slot))); }
+      }
+      // Aucun échange compatible (tous les qualifiés hors feuille sont entamés) : l'alerte reste, sans changement.
+      o.remettre(depart);
+      o.vm(`(()=>{const q=CDJiff.qualifierFor(S,S.club),f=new Set([...S.lineup,...S.reserves]);for(const p of club().players)if(q.yes(p)&&!f.has(p.id))p.condition=60})()`);
+      const seule = o.alerteQuota();
+      assert.ok(seule && seule.missing > 0, 'alerte de quota toujours signalée');
+      assert.deepEqual(seule.changes, [], 'aucun joueur entamé proposé');
+    }
+    console.log(`${feuilles} feuilles sous quota, ${apres} encore sous quota après « Suivre », ${propositions} échanges proposés, ${sans} alertes sans proposition`);
+    console.log('écarts : ' + Object.entries(ecarts).map(([k, v]) => `${k} ${v.length}`).join(', '));
+    assert.deepEqual(ecarts, vide());
   } finally { jeu.fermer(); }
 });
 

@@ -162,3 +162,6 @@ ordres, le staff faible ne perd plus que 3,9 points.
   place d'un spécialiste, pas d'échange illégal ; au maillot d'un fatigué, le joueur du conseil ou rien.
 - **Bulle de composition de Gabi** : ne propose que les joueurs de `selection.slots[].mieuxIds` (placés devant le
   titulaire par le staff, dans le même ordre).
+- **Alerte de quota (JIFF / EQP)** : `quotaAdvice` suit les mêmes règles (jamais sous 70 %, au maillot d'un fatigué le
+  joueur du conseil ou rien, les entrants du conseil ne bougent pas). Un maillot tout juste reposé (`S.reposFatigue`,
+  noté par `set_lineup`, valable jusqu'au match) n'est pas contesté. Aucun échange compatible : alerte sans changement.

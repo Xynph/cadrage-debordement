@@ -461,6 +461,11 @@ module.exports=function positionAptitudes(){
   const next=placer(team,sheet,slot,id);
   return next&&quotaTenu(team,sheet,next)?next:null;
  }
+ // Protocole des Bleus : un joueur qui doit souffler ce week-end n'est jamais proposé (doublons.cjs).
+ function reposBleus(){
+  const doublons=typeof nativeSystems!=='undefined'?nativeSystems.domain('doublons'):null;
+  return new Set((doublons?.project().players||[]).filter(p=>p.mustRest).map(p=>p.id));
+ }
  // Nombre de changements que « Suivre le conseil » applique (FATIGUE_CHANGEMENTS_MAX de gabi_avis.gd).
  const FATIGUE_APPLIQUES=6;
  // Alerte de fatigue de Gabi : titulaires de la feuille sous `seuil` % de condition et, pour chacun, un
@@ -480,9 +485,7 @@ module.exports=function positionAptitudes(){
   const frais=typeof STAFF_JUDGEMENT!=='undefined'?STAFF_JUDGEMENT.composition.avis.frais:75;
   const judges=typeof staffSheetJudges==='function'?staffSheetJudges(team):null;
   const note=(p,k)=>typeof staffSlotNote==='function'?staffSlotNote(judges,p,k):rating(p,k)*(.5+p.condition*.005);
-  // Protocole des Bleus : un joueur qui doit souffler ce week-end n'est jamais proposé (doublons.cjs).
-  const doublons=typeof nativeSystems!=='undefined'?nativeSystems.domain('doublons'):null;
-  const repos=new Set((doublons?.project().players||[]).filter(p=>p.mustRest).map(p=>p.id));
+  const repos=reposBleus();
   // Candidats de chaque maillot fatigué : spécialistes d'abord, puis la note du staff.
   const candidats=tired.map(({slot,p:sortant})=>pool
    .filter(q=>!inXV.has(q.id)&&!repos.has(q.id)&&q.condition>=frais&&q.condition>=sortant.condition+10&&eligible(q,slot)&&rating(q,slot)>=40)
@@ -519,10 +522,21 @@ module.exports=function positionAptitudes(){
   });
   return {threshold:seuil,count:tired.length,starters:tired.map(({slot,p})=>({slot,playerId:p.id,condition:Math.floor(p.condition)})),changes,unresolved};
  }
+ // Maillots que le manager vient de reposer (set_lineup : un titulaire sous 70 % remplacé par un joueur frais, ce que
+ // fait « Suivre le conseil ») : jusqu'à ce match, l'alerte de quota ne les conteste pas. Clubs sous quota seulement.
+ function prochainMatch(team){const st=quotaOf(team)&&CDJiff.standing?CDJiff.standing(S,team.id):null;return st?S.season+':'+st.nextDate:null;}
+ function noterRepos(team,slot,sortantId,entrantId){
+  const match=slot<15&&typeof STAFF_JUDGEMENT!=='undefined'?prochainMatch(team):null;if(!match)return;
+  const A=STAFF_JUDGEMENT.composition.avis,sortant=team.players.find(p=>p.id===sortantId),entrant=team.players.find(p=>p.id===entrantId);
+  if(!sortant||!entrant||sortant.injury||sortant.condition>=A.formeMin||entrant.condition<A.frais)return;
+  S.reposFatigue={match,maillots:{...(S.reposFatigue?.match===match?S.reposFatigue.maillots:null),[slot]:entrantId}};
+ }
  // Alerte de quota de Gabi (JIFF en Top 14 / Pro D2, EQP en Premiership) : la feuille du prochain match de championnat
  // aligne moins de qualifiés (doublon de JIFF convoqués en équipe de France compris) que la trajectoire de moyenne
  // exigée (CDJiff.standing) ; propose pour chaque manque un échange concret (non qualifié sorti, qualifié disponible
- // du même poste entré, perte de note minimale). null : rien à signaler.
+ // du même poste entré, perte de note minimale). Chaque échange suit les règles de l'avis du staff (staffSheetRules,
+ // match-actions.js) : il ne contredit pas le conseil de fatigue, ne conteste pas un maillot tout juste reposé et ne
+ // propose pas un joueur entamé. Aucun échange compatible : l'alerte reste, sans changement. null : rien à signaler.
  function quotaAdvice(team,lineup,bench){
   if(!team||!Array.isArray(lineup)||!Array.isArray(bench)||typeof CDJiff==='undefined'||!CDJiff.standing)return null;
   const qd=quotaOf(team);if(!qd)return null;
@@ -530,10 +544,15 @@ module.exports=function positionAptitudes(){
   const slots=lineup.concat(bench),byId=new Map(team.players.map(p=>[p.id,p])),onSheet=new Set(slots.filter(Boolean));
   const sheet=slots.filter(id=>id&&qd.yes(byId.get(id))).length,twice=CDJiff.doublon(S,team,st.nextDate,onSheet),current=sheet+twice,missing=st.need-current;
   if(missing<=0)return null;
-  const changes=CDJiff.advise(S,team.id,slots,{pool:availablePool(team),rating,eligible,missing:Math.min(missing,4)});
+  const regles=typeof staffSheetRules==='function'?staffSheetRules(team,slots):null,destines=new Set(regles?.prevu.values());
+  const reposes=S.reposFatigue?.match===S.season+':'+st.nextDate?S.reposFatigue.maillots:{};
+  // Protocole des Bleus : comme pour le conseil de fatigue, jamais un joueur qui doit souffler ce week-end.
+  const bleus=reposBleus();
+  const admis=(p,k,y)=>!bleus.has(p.id)&&reposes[k]!==y.id&&!destines.has(y.id)&&(!regles||regles.admis(p,y,k));
+  const changes=CDJiff.advise(S,team.id,slots,{pool:availablePool(team),rating,eligible,admis,missing:Math.min(missing,4)});
   return {kind:st.kind,label:st.label,target:st.target,need:st.need,current,sheet,doublon:twice,average:st.average,sheets:st.sheets,remaining:st.remaining,outOfReach:st.outOfReach,missing,changes};
  }
  // Structure de départ de la familiarité (15 niveaux, -1 : 1re ligne non qualifiée), lue par familiarite-poste.cjs.
  function structure(p){return derive(p)._structure.slice();}
- return Object.freeze({project,structure,positionNumber,rating,efficiency,contextualSkill,installHooks,fatigueAdvice,specialiste,echange,quotaAdvice,assignFront});
+ return Object.freeze({project,structure,positionNumber,rating,efficiency,contextualSkill,installHooks,fatigueAdvice,specialiste,echange,noterRepos,quotaAdvice,assignFront});
 };
