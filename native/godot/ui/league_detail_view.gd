@@ -22,6 +22,7 @@ static func machine() -> Dictionary:
 
 ## Dernier banc d'essai reçu du moteur (mis en cache côté moteur dans le profil).
 static func benchmark(app: Control) -> Dictionary:
+	if app.waiting and app.last_command == "league_benchmark": return {}
 	var bench: Variant = app.model.get("meta", {}).get("leagueBenchmark")
 	if bench is Dictionary and bench.get("costs") is Dictionary: app.management_ui[CACHE] = bench.duplicate(true)
 	var cached: Variant = app.management_ui.get(CACHE, {})
@@ -35,9 +36,21 @@ static func request_benchmark(app: Control, refresh: bool = false) -> void:
 	var payload := machine()
 	if refresh:
 		payload["refresh"] = true
-		app.management_ui.erase(CACHE)
-	# Jamais pendant la construction de la page : la réponse la reconstruit.
-	app.call_deferred("_command", "league_benchmark", payload)
+		app._command("league_benchmark", payload)
+	else:
+		# Jamais pendant la construction de la page : la réponse la reconstruit.
+		app.call_deferred("_command", "league_benchmark", payload)
+
+## Les fenêtres et les Réglages du direct peuvent rester en place après la réponse.
+static func watch_benchmark(app: Control, owner: Node, refresh: Callable) -> void:
+	var bridge: NativeEngineBridge = app.bridge
+	if not is_instance_valid(bridge): return
+	var update := func(model: Dictionary):
+		if model.get("meta", {}).has("leagueBenchmark"): refresh.call()
+		else: request_benchmark(app)
+	bridge.model_changed.connect(update)
+	owner.tree_exiting.connect(func():
+		if is_instance_valid(bridge) and bridge.model_changed.is_connected(update): bridge.model_changed.disconnect(update), CONNECT_ONE_SHOT)
 
 static func league_name(app: Control, id: String) -> String:
 	var identity: Dictionary = app.pack_manager.competition(id, "creation") if app.pack_manager.has_method("competition") else {}
@@ -96,19 +109,7 @@ static func estimate(costs: Dictionary, ids: Array) -> Dictionary:
 		level = candidate
 		var limit: Variant = candidate.get("belowWeekMs")
 		if limit == null or week < float(limit): break
-	var week_text := "≈ %s" % duration(week)
-	for band: Dictionary in costs.get("weekBands", []):
-		if week < float(band.belowWeekMs):
-			week_text = str(band.label)
-			break
-	return {"weekMs":week, "weekText":week_text, "seasonMs":season, "level":level, "stars":int(level.get("stars", 0)), "count":levels.size()}
-
-static func duration(milliseconds: float) -> String:
-	var seconds := roundi(milliseconds / 1000.0)
-	if seconds < 60: return "%d s" % maxi(1, seconds)
-	var minutes := roundi(seconds / 60.0)
-	if minutes < 60: return "%d min" % minutes
-	return "%d h %02d" % [int(minutes / 60.0), minutes % 60]
+	return {"level":level, "stars":int(level.get("stars", 0))}
 
 ## Couleur d'état du carnet (succès, alerte, danger) : aucune couleur propre à la jauge.
 ## `dark` : mêmes états aux couleurs du thème sombre (écran Options de carrière).
@@ -119,104 +120,44 @@ static func state_color(level: Dictionary, dark: bool = false) -> Color:
 		"danger": return C.ALERT if dark else G.ALERT
 	return C.MUTED if dark else G.MUTED
 
-## Jauge « Vitesse de jeu estimée » : 5 étoiles (5 = rapide) aux couleurs d'état du carnet,
-## libellé du cran et durée estimée d'une semaine et d'une saison sur cette machine.
-## `compact` (thème sombre seulement) : une seule ligne, étoiles, cran et durées (écran Options de carrière).
-static func gauge(parent: Node, app: Control, ids: Array, dark: bool = false, compact: bool = false) -> void:
-	var bench := benchmark(app)
-	var costs: Dictionary = bench.get("costs", {})
-	var result := estimate(costs, ids)
-	if dark and compact:
-		_compact_gauge(parent, result)
-		return
-	var block := C.v(6) if dark else G.v(5)
+## Le titre et les cinq emplacements restent en place avant et après le résultat.
+static func gauge(parent: Node, app: Control, ids: Array, dark: bool = false, compact: bool = false) -> Callable:
+	var single_line := dark and compact
+	var block: BoxContainer = C.h(10) if single_line else (C.v(6) if dark else G.v(5))
 	block.name = "LeagueDetailGauge"
 	parent.add_child(block)
-	block.add_child(C.label("Vitesse de jeu estimée", 20, C.GOLD, true, 700) if dark else G.label("VITESSE DE JEU ESTIMÉE", 11, G.MUTED))
-	if result.is_empty(): return
-	var level: Dictionary = result.level
-	var tint := state_color(level, dark)
-	var stars := int(result.stars)
-	if dark:
-		var line := C.h(16)
-		block.add_child(line)
-		var dark_row := C.h(3)
-		dark_row.name = "LeagueDetailStars"
-		dark_row.set_meta("stars", stars)
-		dark_row.tooltip_text = "%d étoile%s sur 5 : plus il y a d’étoiles, plus le jeu avance vite." % [stars, "s" if stars > 1 else ""]
-		line.add_child(dark_row)
-		for i in 5:
-			var dark_star := C.label("★" if i < stars else "☆", 38, tint if i < stars else Color(C.MUTED, .55), true, 700)
-			dark_star.name = "Star%d" % (i + 1)
-			dark_row.add_child(dark_star)
-		var dark_verdict := C.label(str(level.get("label", "")), 30, tint, true, 700)
-		dark_verdict.name = "LeagueDetailVerdict"
-		dark_verdict.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		line.add_child(dark_verdict)
-		var dark_timing := C.wrap("%s par semaine de jeu · ≈ %s par saison" % [result.weekText, duration(result.seasonMs)], 22, C.IVORY)
-		dark_timing.name = "LeagueDetailTiming"
-		block.add_child(dark_timing)
-		return
-	var head := G.h(10)
-	block.add_child(head)
-	var row := G.h(2)
+	if single_line:
+		var caption := C.label("Vitesse estimée", 19, C.GOLD, true, 700)
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		block.add_child(caption)
+	else:
+		block.add_child(C.label("Vitesse de jeu estimée", 20, C.GOLD, true, 700) if dark else G.label("VITESSE DE JEU ESTIMÉE", 11, G.MUTED))
+	var row := C.h(1 if single_line else 3) if dark else G.h(2)
 	row.name = "LeagueDetailStars"
-	row.set_meta("stars", stars)
-	row.tooltip_text = "%d étoile%s sur 5 : plus il y a d’étoiles, plus le jeu avance vite." % [stars, "s" if stars > 1 else ""]
-	head.add_child(row)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	block.add_child(row)
+	var muted := Color(C.MUTED, .55) if dark else G.LINE
 	for i in 5:
-		var star := G.label("★" if i < stars else "☆", 24, tint if i < stars else G.LINE, true)
+		var star := C.label("☆", 26 if single_line else 38, muted, true, 700) if dark else G.label("☆", 24, muted, true)
 		star.name = "Star%d" % (i + 1)
+		star.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var font := star.get_theme_font("font")
+		var size := star.get_theme_font_size("font_size")
+		var full_width := font.get_string_size("★", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var empty_width := font.get_string_size("☆", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		star.custom_minimum_size.x = ceilf(maxf(full_width, empty_width))
 		row.add_child(star)
-	var verdict := G.label(str(level.get("label", "")), 22, tint, true)
-	verdict.name = "LeagueDetailVerdict"
-	head.add_child(verdict)
-	var timing := G.wrap("%s par semaine de jeu · ≈ %s par saison" % [result.weekText, duration(result.seasonMs)], 13, G.INK)
-	timing.name = "LeagueDetailTiming"
-	G.fill(timing)
-	timing.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(timing)
-
-static func _compact_gauge(parent: Node, result: Dictionary) -> void:
-	var line := C.h(10)
-	line.name = "LeagueDetailGauge"
-	parent.add_child(line)
-	var caption := C.label("Vitesse estimée", 19, C.GOLD, true, 700)
-	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	line.add_child(caption)
-	if result.is_empty(): return
-	var level: Dictionary = result.level
-	var tint := state_color(level, true)
-	var stars := int(result.stars)
-	var row := C.h(1)
-	row.name = "LeagueDetailStars"
-	row.set_meta("stars", stars)
-	row.tooltip_text = "%d étoile%s sur 5 : plus il y a d’étoiles, plus le jeu avance vite." % [stars, "s" if stars > 1 else ""]
-	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	line.add_child(row)
-	for i in 5:
-		var star := C.label("★" if i < stars else "☆", 26, tint if i < stars else Color(C.MUTED, .55), true, 700)
-		star.name = "Star%d" % (i + 1)
-		row.add_child(star)
-	var verdict := C.label(str(level.get("label", "")), 23, tint, true, 700)
-	verdict.name = "LeagueDetailVerdict"
-	verdict.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	line.add_child(verdict)
-	var timing := C.label("%s par semaine · ≈ %s par saison" % [result.weekText, duration(result.seasonMs)], 18, C.MUTED, false)
-	timing.name = "LeagueDetailTiming"
-	timing.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	timing.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	timing.clip_text = true
-	line.add_child(C.fill(timing))
-
-static func machine_line(app: Control) -> String:
-	var bench := benchmark(app)
-	if bench.is_empty(): return ""
-	var parts := PackedStringArray()
-	if bench.get("cores") != null: parts.append("%d cœurs" % int(bench.cores))
-	if bench.get("memoryGb") != null: parts.append("%s Go de mémoire" % str(snappedf(float(bench.memoryGb), 0.1)))
-	parts.append("banc d’essai %d ms + %d ms" % [roundi(float(bench.get("serialMs", 0))), roundi(float(bench.get("computeMs", 0)))])
-	return "Ta machine : " + " · ".join(parts) + "."
+	var refresh := func():
+		var result := estimate(benchmark(app).get("costs", {}), ids)
+		var stars := int(result.get("stars", 0))
+		var tint := state_color(result.get("level", {}), dark)
+		row.set_meta("stars", stars)
+		for star: Label in row.get_children():
+			var filled := star.get_index() < stars
+			star.text = "★" if filled else "☆"
+			star.add_theme_color_override("font_color", tint if filled else muted)
+	refresh.call()
+	return refresh
 
 ## Encart de la page de création : résumé, jauge et accès au choix détaillé.
 ## `dark` : contenu posé directement dans `parent` (section sombre de l'écran Options de carrière),
@@ -308,12 +249,8 @@ static func open(app: Control, own: String, catalogue: Array, career: Dictionary
 		body.add_child(G.wrap("Le changement prend effet à partir de la semaine prochaine. Un championnat passé en consultation garde ses résultats, mais ses notes de joueurs s’arrêtent là.", 13, G.GOLD))
 	var gauge_box := G.v(4)
 	body.add_child(gauge_box)
-	gauge(gauge_box, app, chosen)
-	var refresh := func():
-		for child in gauge_box.get_children():
-			gauge_box.remove_child(child)
-			child.queue_free()
-		gauge(gauge_box, app, chosen)
+	request_benchmark(app)
+	var refresh := gauge(gauge_box, app, chosen, true)
 	body.add_child(G.separator())
 	var list := G.v(2)
 	list.name = "LeagueDetailList"
@@ -357,21 +294,25 @@ static func open(app: Control, own: String, catalogue: Array, career: Dictionary
 		for id: String in checks:
 			if id != own: checks[id].button_pressed = id in target)
 	auto.name = "LeagueDetailAuto"
-	auto.disabled = benchmark(app).get("costs", {}).is_empty()
-	auto.tooltip_text = "Coche les championnats que cette machine suit en détail complet en gardant au moins %d étoiles." % int(benchmark(app).get("costs", {}).get("autoTarget", 4))
 	shortcuts.add_child(auto)
 	shortcuts.add_child(G.button("Tout en détail", set_all.bind(true)))
 	shortcuts.add_child(G.button("Seulement mon championnat", set_all.bind(false)))
 	var spacer := Control.new()
 	G.fill(spacer)
 	shortcuts.add_child(spacer)
-	shortcuts.add_child(G.button("Mesurer à nouveau", func():
-		dialog.queue_free()
-		app.management_ui.erase(REQUESTED)
-		request_benchmark(app, true)))
-	var machine_text := machine_line(app)
-	if not machine_text.is_empty(): body.add_child(G.wrap(machine_text, 12, G.MUTED))
-	body.add_child(G.wrap("Estimation mesurée sur cette machine pour une semaine jouée en déléguant le match et les réunions.", 11, G.MUTED))
+	var measure := Button.new()
+	measure.text = "Mesurer à nouveau"
+	measure.name = "LeagueDetailMeasure"
+	shortcuts.add_child(measure)
+	var update_measure := func():
+		auto.disabled = benchmark(app).get("costs", {}).is_empty()
+		measure.disabled = app.waiting and app.last_command == "league_benchmark"
+		refresh.call()
+	measure.pressed.connect(func():
+		request_benchmark(app, true)
+		update_measure.call())
+	update_measure.call()
+	watch_benchmark(app, dialog, update_measure)
 	dialog.confirmed.connect(func():
 		var final := ordered(chosen, all)
 		dialog.queue_free()

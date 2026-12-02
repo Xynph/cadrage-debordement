@@ -1,7 +1,7 @@
 extends RefCounted
 ## Écran « Options de carrière » · « Gabi se présente » : portrait de Gabi (planche 2D du guide, pose
 ## « territoire ») dans un disque cerclé d'or et une bulle courte (181 caractères au plus) qui résume ce que
-## changent les options choisies : championnats suivis et vitesse, départ, variation du niveau.
+## changent les options choisies : championnats suivis, départ, variation du niveau.
 const C = preload("res://ui/immersive08/components.gd")
 const Editorial = preload("res://ui/entry_editorial.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
@@ -68,11 +68,7 @@ static func build(app: Control, parent: Node, selected: Dictionary, choosable: b
 static func text(app: Control, own: String, catalogue: Array, start: String, vary: bool) -> String:
 	var all := LeagueDetail.leagues(app, catalogue)
 	var ids := LeagueDetail.selected(app, own, all)
-	var result := LeagueDetail.estimate(LeagueDetail.benchmark(app).get("costs", {}), ids)
 	var leagues := "Ton championnat suivi de près, le reste de loin." if ids.size() <= 1 else "%d championnats suivis de près." % ids.size()
-	if not result.is_empty():
-		var label := str((result.level as Dictionary).get("label", "")).to_lower()
-		if not label.is_empty(): leagues = leagues.trim_suffix(".") + (", allure %s." % label)
 	var arrival := ""
 	match start:
 		"premiers-clubs": arrival = "Le 13 juillet, c’est toi qui fixes la reprise."

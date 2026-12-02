@@ -45,7 +45,6 @@ static func build(app: Control, parent: Node, own: String, catalogue: Array) -> 
 		var shortcut := G.button(item[1], LeagueDetail.preset.bind(app, own, catalogue, item[0]))
 		shortcut.name = "CreationLeaguePreset_" + item[0]
 		shortcut.disabled = app.waiting or (item[0] == "auto" and LeagueDetail.benchmark(app).get("costs", {}).is_empty())
-		if item[0] == "auto": shortcut.tooltip_text = "Choix automatique selon ton PC : le plus de championnats en détail sans ralentir la partie."
 		Editorial.action(shortcut, false, false, maxi(28, C.px(40)))
 		shortcut.add_theme_font_size_override("font_size", maxi(13, C.px(19)))
 		shortcuts.add_child(shortcut)

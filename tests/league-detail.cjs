@@ -37,25 +37,27 @@ test('Estimation : plus de championnats détaillés, jamais plus rapide',()=>{
  assert.ok(Math.abs(sum-leagueDetail.estimate({detailed:WORLD}).seasonMs)<=WORLD.length,'la jauge de l’interface additionne le même tableau');
 });
 
-test('Vitesse estimée : seuils en données, 5 étoiles ≤ 3 s, 1 étoile ≥ 15 s par semaine',()=>{
+test('Vitesse estimée : seuils en données, de 5 étoiles sous 12 s à 1 étoile dès 30 s',()=>{
  const data=require('../native/engine/vitesse-jeu.json');
  assert.equal(data.cibleChoixAuto,4);assert.equal(leagueDetail.AUTO_TARGET,4);
- assert.deepEqual(data.crans.map(c=>c.sousSemaineMs),[3000,6000,10000,15000,null]);
+ assert.deepEqual(data.crans.map(c=>c.sousSemaineMs),[12000,20000,24000,30000,null]);
  // Machine simulée : on choisit la vitesse de calcul pour viser une semaine donnée.
  const R=leagueDetail.REFERENCE,base=leagueDetail.estimate({detailed:[]}).weekMs;
  const at=week=>{const f=week/base;return {serialMs:R.benchmarkMs.serial*f,computeMs:R.benchmarkMs.compute*f,cores:8,memoryGb:16};};
- for(const [week,stars] of [[2500,5],[2999,5],[3100,4],[5900,4],[9500,3],[14500,2],[15100,1],[40000,1]])
+ for(const [week,stars] of [[11000,5],[11999,5],[12001,4],[19999,4],[20001,3],[23999,3],[24001,2],[29999,2],[30001,1],[40000,1]])
   assert.equal(leagueDetail.estimate({detailed:[],machine:at(week)}).stars,stars,week+' ms');
 });
 
 test('Choix automatique selon le PC : déterministe, vise 4 étoiles, pays du club d’abord',()=>{
- const R=leagueDetail.REFERENCE,all=Object.keys(leagueDetail.SEASON_MATCHES);
- const machine=f=>({serialMs:R.benchmarkMs.serial*f,computeMs:R.benchmarkMs.compute*f,cores:8,memoryGb:16});
- // Machine très rapide sous 6 s avec tous les championnats ; machine de référence limitée au championnat du club.
- assert.deepEqual(leagueDetail.autoChoice({own:'elite',machine:machine(.08)}),all);
+ const all=Object.keys(leagueDetail.SEASON_MATCHES);
+ const machine=(serialMs,computeMs)=>({serialMs,computeMs,cores:8,memoryGb:16});
+ // Un PC rapide tient sous 20 s avec tous les championnats ; le PC de référence garde le club seul.
+ assert.deepEqual(leagueDetail.autoChoice({own:'elite',machine:machine(7,19)}),all);
  assert.deepEqual(leagueDetail.autoChoice({own:'elite',machine:{}}),['elite']);
+ assert.deepEqual(leagueDetail.autoChoice({own:'elite',machine:machine(13.3,47)}),['elite']);
+ assert.deepEqual(leagueDetail.autoChoice({own:'elite',machine:machine(7.7,20.7)}),['elite','accession','nationale','prem','champ','srp','jlo-d2']);
  // Machine moyenne simulée : résultat figé, toujours sous la cible ou le club seul.
- const mid=machine(.1055),first=leagueDetail.autoChoice({own:'prem',machine:mid});
+ const mid=machine(8.7,20.8),first=leagueDetail.autoChoice({own:'prem',machine:mid});
  for(let i=0;i<5;i++)assert.deepEqual(leagueDetail.autoChoice({own:'prem',machine:mid}),first,'même machine, même choix');
  assert.ok(first.includes('prem'));
  assert.ok(leagueDetail.estimate({detailed:first,machine:mid}).stars>=4);

@@ -328,12 +328,6 @@ const WEEKS=46;
 // fournit que l'état (succès, alerte, danger).
 const VITESSE=require('./vitesse-jeu.json');
 const LEVELS=Object.freeze(VITESSE.crans.map(c=>Object.freeze({id:c.id,label:c.libelle,stars:c.etoiles,belowWeekMs:c.sousSemaineMs??Infinity,state:c.etat})));
-// Classes de durée pour la jauge : à partir de 5 s, le calendrier fait varier
-// davantage le temps d'une semaine que ne le suggère un arrondi à la seconde.
-const WEEK_BOUNDS_SECONDS=[1,2,3,4,5,10,15,20,25,30,35,40,45,50,55,60];
-const WEEK_BANDS=Object.freeze(WEEK_BOUNDS_SECONDS.map((upper,index)=>Object.freeze({
- belowWeekMs:upper*1000,label:index===0?'Moins de 1 s':`≈ ${WEEK_BOUNDS_SECONDS[index-1]}–${upper} s`,
-})));
 const AUTO_TARGET=VITESSE.cibleChoixAuto;
 // Pays de chaque championnat : le choix automatique ajoute d'abord ceux du pays du club.
 const COUNTRY=Object.freeze({elite:'FR',accession:'FR',nationale:'FR',prem:'GB',champ:'GB',urc:'URC',srp:'SRP','jlo-d1':'JP','jlo-d2':'JP'});
@@ -384,7 +378,7 @@ function costTable(machine={}){
   const one=estimate({detailed:[id],machine});
   table[id]={quickMs:Math.round(SEASON_MATCHES[id]*REFERENCE.quickMatchMs*factorOf(machine.computeMs,REFERENCE.benchmarkMs.compute)),extraDetailedMs:one.seasonMs-none.seasonMs,matches:SEASON_MATCHES[id]};
  }
- return {weeks:WEEKS,baseSeasonMs:none.seasonMs,leagues:table,autoTarget:AUTO_TARGET,weekBands:WEEK_BANDS,
+ return {weeks:WEEKS,baseSeasonMs:none.seasonMs,leagues:table,autoTarget:AUTO_TARGET,
   auto:Object.fromEntries(['',...leagues].map(own=>[own,autoChoice({own,machine})])),
   levels:LEVELS.map(l=>({id:l.id,label:l.label,stars:l.stars,belowWeekMs:Number.isFinite(l.belowWeekMs)?l.belowWeekMs:null,state:l.state}))};
 }

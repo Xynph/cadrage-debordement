@@ -170,4 +170,5 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
 | Accueil, création, packs | `ui/entry_screens.gd`, `ui/immersive08/entry_canvas.gd`, `creation_canvas.gd`, `ui/pack_views.gd` | `build` |
+| Championnats suivis et vitesse estimée | `ui/league_detail_view.gd` (jauge commune et fenêtre), `ui/creation_options/leagues.gd` (options de carrière), `ui/preferences_dialog.gd` (Réglages) | `gauge`, `open`, `build`, `_fill` |
 | Intro, crédits | `intro/intro_sequence.gd`, `ui/credits_view.gd` | — |
