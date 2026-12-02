@@ -162,46 +162,9 @@ static func play_current(app: Control) -> void:
 		payload.reserves = draft.slice(Sheet.XV.size())
 	app._command("national_play_match", payload)
 
+## Calendrier du sélectionneur sans club : bandes datées par fenêtre de compétition (choix de Léo du 01/12/2026).
 static func calendar(app: Control) -> Control:
-	var page := G.v(8)
-	page.name = "InternationalCalendar"
-	var international: Dictionary = app.model.get("international", {})
-	var names := _team_names(international)
-	var today := _today(app.model)
-	var nation: String = international.get("nation", "")
-	page.add_child(G.section("Calendrier de la sélection", str(names.get(nation, nation))))
-	var current := current_fixture(app.model)
-	var next: Dictionary = international.nextManagedFixture if international.get("nextManagedFixture") is Dictionary else {}
-	if next.get("date", "") <= today: next = {}
-	for edition: Dictionary in international.get("editions", []):
-		for fixture: Dictionary in edition.get("fixtures", []):
-			if fixture.get("homeId") != nation and fixture.get("awayId") != nation: continue
-			var date: String = fixture.get("date", "")
-			if current.is_empty() and date == today: current = fixture
-			if date > today and fixture.get("result") == null and (next.is_empty() or date < next.get("date", "")):
-				next = fixture
-	var daily := G.panel(page)
-	daily.add_child(G.section("Aujourd’hui", P.fixture_date({"date":today})))
-	var daily_match := G.wrap("Aucun match aujourd’hui." if current.is_empty() else _fixture_row(current, names), 16, G.INK)
-	daily_match.name = "InternationalTodayFixture"
-	daily.add_child(daily_match)
-	var upcoming := G.panel(page)
-	upcoming.add_child(G.section("Prochain match"))
-	var upcoming_match := G.wrap("Aucune prochaine rencontre annoncée." if next.is_empty() else _fixture_row(next, names), 16, G.INK)
-	upcoming_match.name = "InternationalNextFixture"
-	upcoming.add_child(upcoming_match)
-	if not _editable_fixture(app.model).is_empty() and not Sheet.slots(international).is_empty():
-		page.add_child(G.button("Préparer la feuille de match", func():
-			app.management_ui.international_section = "sheet"
-			app._navigate("Sélections"), true))
-	elif not current_fixture(app.model).is_empty():
-		_add_play_button(app, page, international, names)
-	var competitions := G.button("Voir les compétitions", func():
-		app.management_ui.international_section = "editions"
-		app._navigate("Sélections"))
-	competitions.name = "InternationalCalendarCompetitions"
-	page.add_child(competitions)
-	return page
+	return load("res://ui/agenda_calendrier.gd").nation(app)
 
 static func _today(model: Dictionary) -> String:
 	return str(model.get("meta", {}).get("calendarToday", model.get("calendarPlanning", {}).get("today", "")))
