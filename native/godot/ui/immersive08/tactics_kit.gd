@@ -125,10 +125,9 @@ static func focus_clavier(bouton: Button) -> void:
 		elif evenement is InputEventMouseButton: bouton.add_theme_stylebox_override("focus", vide))
 
 static func _bouton_lien(parent: Control, zone: Rect2, valeur: String, taille: int, id: String) -> Button:
-	var bouton := Link.styled_button(parent, zone, valeur, taille, Charte.IVOIRE, id)
-	bouton.add_theme_font_override("font", Charte.texte_moyen())
-	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
-	return bouton
+	return Link.styled_button(parent, zone, valeur, taille, Charte.IVOIRE, id, func(bouton: Button):
+		bouton.add_theme_font_override("font", Charte.texte_moyen())
+		bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3))
 
 ## Nom en casse normale comme la maquette : « Angus FORBES » → « Angus Forbes » ; `court` : « A. Forbes ».
 ## Les mots écrits en capitales dans les données passent en minuscules, initiale (et lettre après - ou ') en capitale.
@@ -309,17 +308,18 @@ static func styler_ligne(bouton: Button, fond: Color, choisi: bool = false, coul
 ## vers la carte ou la ligne qui le porte.
 static func nom(app: Control, parent: Control, zone: Rect2, valeur: String, player_id: String, id: String, couleur: Color = Charte.IVOIRE, taille: int = 18) -> Button:
 	var Carte: Script = load("res://ui/carte_joueur_survol.gd")
-	var bouton := Link.styled_button(parent, zone, valeur, taille, couleur, id)
-	bouton.add_theme_font_override("font", Charte.texte_moyen())
 	var plat := C.box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0)
 	plat.content_margin_left = 0
 	plat.content_margin_right = 0
-	bouton.add_theme_stylebox_override("normal", plat)
 	var souligne := plat.duplicate() as StyleBoxFlat
 	souligne.border_color = Charte.IVOIRE_2
 	souligne.border_width_bottom = 1
-	bouton.add_theme_stylebox_override("hover", souligne)
-	bouton.add_theme_stylebox_override("pressed", souligne)
+	# Styles posés avant l'entrée dans l'arbre : le nom n'est mis en forme qu'une fois (≈ 80 noms sur la Composition).
+	var bouton := Link.styled_button(parent, zone, valeur, taille, couleur, id, func(b: Button):
+		b.add_theme_font_override("font", Charte.texte_moyen())
+		b.add_theme_stylebox_override("normal", plat)
+		b.add_theme_stylebox_override("hover", souligne)
+		b.add_theme_stylebox_override("pressed", souligne))
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.mouse_filter = Control.MOUSE_FILTER_PASS
 	bouton.accessibility_name = valeur + " · fiche joueur"

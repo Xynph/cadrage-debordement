@@ -8,7 +8,6 @@ const G = preload("res://ui/carnet_skin.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Club = preload("res://ui/club_views.gd")
 const SELECTION := "creation_detailed_leagues"
-const CUSTOM := "creation_detailed_custom"
 const REQUESTED := "league_benchmark_requested"
 const CACHE := "league_benchmark"
 const ORDER := ["elite", "accession", "nationale", "prem", "champ", "urc", "srp", "jlo-d1", "jlo-d2"]
@@ -22,6 +21,7 @@ static func machine() -> Dictionary:
 
 ## Dernier banc d'essai reçu du moteur (mis en cache côté moteur dans le profil).
 static func benchmark(app: Control) -> Dictionary:
+	if app.waiting and app.last_command == "league_benchmark": return {}
 	var bench: Variant = app.model.get("meta", {}).get("leagueBenchmark")
 	if bench is Dictionary and bench.get("costs") is Dictionary: app.management_ui[CACHE] = bench.duplicate(true)
 	var cached: Variant = app.management_ui.get(CACHE, {})
@@ -35,9 +35,21 @@ static func request_benchmark(app: Control, refresh: bool = false) -> void:
 	var payload := machine()
 	if refresh:
 		payload["refresh"] = true
-		app.management_ui.erase(CACHE)
-	# Jamais pendant la construction de la page : la réponse la reconstruit.
-	app.call_deferred("_command", "league_benchmark", payload)
+		app._command("league_benchmark", payload)
+	else:
+		# Jamais pendant la construction de la page : la réponse la reconstruit.
+		app.call_deferred("_command", "league_benchmark", payload)
+
+## Les fenêtres et les Réglages du direct peuvent rester en place après la réponse.
+static func watch_benchmark(app: Control, owner: Node, refresh: Callable) -> void:
+	var bridge: NativeEngineBridge = app.bridge
+	if not is_instance_valid(bridge): return
+	var update := func(model: Dictionary):
+		if model.get("meta", {}).has("leagueBenchmark"): refresh.call()
+		else: request_benchmark(app)
+	bridge.model_changed.connect(update)
+	owner.tree_exiting.connect(func():
+		if is_instance_valid(bridge) and bridge.model_changed.is_connected(update): bridge.model_changed.disconnect(update), CONNECT_ONE_SHOT)
 
 static func league_name(app: Control, id: String) -> String:
 	var identity: Dictionary = app.pack_manager.competition(id, "creation") if app.pack_manager.has_method("competition") else {}
@@ -63,22 +75,17 @@ static func ordered(ids: Array, all: Array) -> Array:
 ## Choix automatique selon la machine (calculé par le moteur, league-detail.cjs autoChoice) :
 ## le championnat du club, puis ceux de son pays, puis les autres, tant que la vitesse
 ## estimée garde la cible d'étoiles (4). Sans mesure : le championnat du club seul.
-static func default_for(own: String, all: Array, costs: Dictionary = {}) -> Array:
-	var result: Array = []
+static func auto_for(own: String, all: Array, costs: Dictionary) -> Array:
 	var auto: Variant = costs.get("auto", {}).get(own) if costs.get("auto") is Dictionary else null
-	if auto is Array: result = auto.duplicate()
-	if not own.is_empty() and own not in result: result.append(own)
-	return ordered(result, all)
+	var ids: Array = auto if auto is Array else []
+	return ordered(ids + [own], all)
 
-static func selected(app: Control, own: String, all: Array) -> Array:
-	var ids: Array = []
-	if bool(app.management_ui.get(CUSTOM, false)):
-		var stored: Variant = app.management_ui.get(SELECTION, [])
-		if stored is Array: ids = stored.duplicate()
-	else:
-		ids = default_for(own, all, benchmark(app).get("costs", {}))
-	if not own.is_empty() and own not in ids: ids.append(own)
-	return ordered(ids, all)
+static func selected(app: Control, club: Dictionary, all: Array) -> Array:
+	# Une carrière de sélectionneur seul n'a pas de club à présélectionner.
+	if club.is_empty() and not app.management_ui.has(SELECTION):
+		return auto_for("", all, benchmark(app).get("costs", {}))
+	var ids: Array = app.management_ui.get(SELECTION, club.get("defaultDetailedLeagues", []))
+	return ordered(ids + [str(club.get("division", ""))], all)
 
 ## Estimation : coût fixe de la saison plus le surcoût de chaque championnat détaillé.
 ## `stars` : premier cran (5 étoiles d'abord) dont la semaine reste sous le seuil.
@@ -96,14 +103,7 @@ static func estimate(costs: Dictionary, ids: Array) -> Dictionary:
 		level = candidate
 		var limit: Variant = candidate.get("belowWeekMs")
 		if limit == null or week < float(limit): break
-	return {"weekMs":week, "seasonMs":season, "level":level, "stars":int(level.get("stars", 0)), "count":levels.size()}
-
-static func duration(milliseconds: float) -> String:
-	var seconds := roundi(milliseconds / 1000.0)
-	if seconds < 60: return "%d s" % maxi(1, seconds)
-	var minutes := roundi(seconds / 60.0)
-	if minutes < 60: return "%d min" % minutes
-	return "%d h %02d" % [int(minutes / 60.0), minutes % 60]
+	return {"level":level, "stars":int(level.get("stars", 0))}
 
 ## Couleur d'état du carnet (succès, alerte, danger) : aucune couleur propre à la jauge.
 ## `dark` : mêmes états aux couleurs du thème sombre (écran Options de carrière).
@@ -114,119 +114,55 @@ static func state_color(level: Dictionary, dark: bool = false) -> Color:
 		"danger": return C.ALERT if dark else G.ALERT
 	return C.MUTED if dark else G.MUTED
 
-## Jauge « Vitesse de jeu estimée » : 5 étoiles (5 = rapide) aux couleurs d'état du carnet,
-## libellé du cran et durée estimée d'une semaine et d'une saison sur cette machine.
-## `compact` (thème sombre seulement) : une seule ligne, étoiles, cran et durées (écran Options de carrière).
-static func gauge(parent: Node, app: Control, ids: Array, dark: bool = false, compact: bool = false) -> void:
-	var bench := benchmark(app)
-	var costs: Dictionary = bench.get("costs", {})
-	var result := estimate(costs, ids)
-	if dark and compact:
-		_compact_gauge(parent, result)
-		return
-	var block := C.v(6) if dark else G.v(5)
+## Le titre et les cinq emplacements restent en place avant et après le résultat.
+static func gauge(parent: Node, app: Control, ids: Array, dark: bool = false, compact: bool = false, caption: Label = null) -> Callable:
+	var single_line := dark and compact
+	var block: BoxContainer = C.h(10) if single_line else (C.v(6) if dark else G.v(5))
 	block.name = "LeagueDetailGauge"
 	parent.add_child(block)
-	block.add_child(C.label("Vitesse de jeu estimée", 20, C.GOLD, true, 700) if dark else G.label("VITESSE DE JEU ESTIMÉE", 11, G.MUTED))
-	if result.is_empty():
-		block.add_child(C.wrap("Mesure de ta machine en cours… La jauge s’affiche dans un instant.", 20, C.MUTED) if dark else G.wrap("Mesure de ta machine en cours… La jauge s’affiche dans un instant.", 13, G.MUTED))
-		return
-	var level: Dictionary = result.level
-	var tint := state_color(level, dark)
-	var stars := int(result.stars)
-	if dark:
-		var line := C.h(16)
-		block.add_child(line)
-		var dark_row := C.h(3)
-		dark_row.name = "LeagueDetailStars"
-		dark_row.set_meta("stars", stars)
-		dark_row.tooltip_text = "%d étoile%s sur 5 : plus il y a d’étoiles, plus le jeu avance vite." % [stars, "s" if stars > 1 else ""]
-		line.add_child(dark_row)
-		for i in 5:
-			var dark_star := C.label("★" if i < stars else "☆", 38, tint if i < stars else Color(C.MUTED, .55), true, 700)
-			dark_star.name = "Star%d" % (i + 1)
-			dark_row.add_child(dark_star)
-		var dark_verdict := C.label(str(level.get("label", "")), 30, tint, true, 700)
-		dark_verdict.name = "LeagueDetailVerdict"
-		dark_verdict.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		line.add_child(dark_verdict)
-		var dark_timing := C.wrap("≈ %s par semaine de jeu · ≈ %s par saison" % [duration(result.weekMs), duration(result.seasonMs)], 22, C.IVORY)
-		dark_timing.name = "LeagueDetailTiming"
-		block.add_child(dark_timing)
-		return
-	var head := G.h(10)
-	block.add_child(head)
-	var row := G.h(2)
+	if caption == null:
+		if single_line:
+			caption = C.label("Vitesse estimée", 19, C.GOLD, true, 700)
+		else:
+			caption = C.label("Vitesse de jeu estimée", 20, C.GOLD, true, 700) if dark else G.label("VITESSE DE JEU ESTIMÉE", 11, G.MUTED)
+	if single_line:
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	block.add_child(caption)
+	var row := C.h(1 if single_line else 3) if dark else G.h(2)
 	row.name = "LeagueDetailStars"
-	row.set_meta("stars", stars)
-	row.tooltip_text = "%d étoile%s sur 5 : plus il y a d’étoiles, plus le jeu avance vite." % [stars, "s" if stars > 1 else ""]
-	head.add_child(row)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	block.add_child(row)
+	var muted := Color(C.MUTED, .55) if dark else G.LINE
 	for i in 5:
-		var star := G.label("★" if i < stars else "☆", 24, tint if i < stars else G.LINE, true)
+		var star := C.label("☆", 26 if single_line else 38, muted, true, 700) if dark else G.label("☆", 24, muted, true)
 		star.name = "Star%d" % (i + 1)
+		star.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var font := star.get_theme_font("font")
+		var size := star.get_theme_font_size("font_size")
+		var full_width := font.get_string_size("★", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var empty_width := font.get_string_size("☆", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		star.custom_minimum_size.x = ceilf(maxf(full_width, empty_width))
 		row.add_child(star)
-	var verdict := G.label(str(level.get("label", "")), 22, tint, true)
-	verdict.name = "LeagueDetailVerdict"
-	head.add_child(verdict)
-	var timing := G.wrap("≈ %s par semaine de jeu · ≈ %s par saison" % [duration(result.weekMs), duration(result.seasonMs)], 13, G.INK)
-	timing.name = "LeagueDetailTiming"
-	G.fill(timing)
-	timing.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(timing)
-
-static func _compact_gauge(parent: Node, result: Dictionary) -> void:
-	var line := C.h(10)
-	line.name = "LeagueDetailGauge"
-	parent.add_child(line)
-	var caption := C.label("Vitesse estimée", 19, C.GOLD, true, 700)
-	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	line.add_child(caption)
-	if result.is_empty():
-		var pending := C.label("Mesure de ta machine en cours…", 18, C.MUTED, false)
-		pending.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		line.add_child(pending)
-		return
-	var level: Dictionary = result.level
-	var tint := state_color(level, true)
-	var stars := int(result.stars)
-	var row := C.h(1)
-	row.name = "LeagueDetailStars"
-	row.set_meta("stars", stars)
-	row.tooltip_text = "%d étoile%s sur 5 : plus il y a d’étoiles, plus le jeu avance vite." % [stars, "s" if stars > 1 else ""]
-	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	line.add_child(row)
-	for i in 5:
-		var star := C.label("★" if i < stars else "☆", 26, tint if i < stars else Color(C.MUTED, .55), true, 700)
-		star.name = "Star%d" % (i + 1)
-		row.add_child(star)
-	var verdict := C.label(str(level.get("label", "")), 23, tint, true, 700)
-	verdict.name = "LeagueDetailVerdict"
-	verdict.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	line.add_child(verdict)
-	var timing := C.label("≈ %s par semaine · ≈ %s par saison" % [duration(result.weekMs), duration(result.seasonMs)], 18, C.MUTED, false)
-	timing.name = "LeagueDetailTiming"
-	timing.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	timing.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	timing.clip_text = true
-	line.add_child(C.fill(timing))
-
-static func machine_line(app: Control) -> String:
-	var bench := benchmark(app)
-	if bench.is_empty(): return "Ta machine : mesure en cours."
-	var parts := PackedStringArray()
-	if bench.get("cores") != null: parts.append("%d cœurs" % int(bench.cores))
-	if bench.get("memoryGb") != null: parts.append("%s Go de mémoire" % str(snappedf(float(bench.memoryGb), 0.1)))
-	parts.append("banc d’essai %d ms + %d ms" % [roundi(float(bench.get("serialMs", 0))), roundi(float(bench.get("computeMs", 0)))])
-	return "Ta machine : " + " · ".join(parts) + "."
+	var refresh := func():
+		var result := estimate(benchmark(app).get("costs", {}), ids)
+		var stars := int(result.get("stars", 0))
+		var tint := state_color(result.get("level", {}), dark)
+		row.set_meta("stars", stars)
+		for star: Label in row.get_children():
+			var filled := star.get_index() < stars
+			star.text = "★" if filled else "☆"
+			star.add_theme_color_override("font_color", tint if filled else muted)
+	refresh.call()
+	return refresh
 
 ## Encart de la page de création : résumé, jauge et accès au choix détaillé.
 ## `dark` : contenu posé directement dans `parent` (section sombre de l'écran Options de carrière),
 ## textes du thème sombre ; le bouton rend la main à l'appelant pour son style.
-static func summary(app: Control, parent: Node, own: String, catalogue: Array, dark: bool = false) -> Button:
+static func summary(app: Control, parent: Node, club: Dictionary, catalogue: Array, dark: bool = false) -> Button:
 	var all := leagues(app, catalogue)
 	if all.size() < 2: return null
 	request_benchmark(app)
-	var ids := selected(app, own, all)
+	var ids := selected(app, club, all)
 	if dark:
 		var names := PackedStringArray()
 		for league: Dictionary in all:
@@ -238,7 +174,7 @@ static func summary(app: Control, parent: Node, own: String, catalogue: Array, d
 		followed.name = "CreationLeagueDetailNames"
 		parent.add_child(followed)
 		gauge(parent, app, ids, true)
-		var choose := G.button("Choisir les championnats…", func(): open(app, own, catalogue))
+		var choose := G.button("Choisir les championnats…", func(): open(app, club, catalogue))
 		choose.name = "CreationLeagueDetailOpen"
 		choose.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		parent.add_child(choose)
@@ -248,50 +184,48 @@ static func summary(app: Control, parent: Node, own: String, catalogue: Array, d
 	box.add_child(G.label("CHAMPIONNATS SUIVIS", 11, G.MUTED))
 	box.add_child(G.wrap("%d en détail complet sur %d · les autres en consultation." % [ids.size(), all.size()], 13, G.INK))
 	gauge(box, app, ids)
-	var open_button := G.button("Choisir les championnats…", func(): open(app, own, catalogue))
+	var open_button := G.button("Choisir les championnats…", func(): open(app, club, catalogue))
 	open_button.name = "CreationLeagueDetailOpen"
 	box.add_child(open_button)
 	return open_button
 
 ## Écran Options de carrière : bascule un championnat entre détail complet et consultation
 ## (le championnat du club reste toujours en détail), puis reconstruit la page.
-static func toggle(app: Control, own: String, catalogue: Array, id: String) -> void:
-	if id == own: return
+static func toggle(app: Control, club: Dictionary, catalogue: Array, id: String) -> void:
+	if id == club.get("division"): return
 	var all := leagues(app, catalogue)
-	var ids := selected(app, own, all)
+	var ids := selected(app, club, all)
 	if id in ids: ids.erase(id)
 	else: ids.append(id)
 	app.management_ui[SELECTION] = ordered(ids, all)
-	app.management_ui[CUSTOM] = true
 	app._render(false)
 
 ## Raccourcis de l'écran Options : « auto » (choix selon le PC), « all » (tout en détail), « own » (seulement le club).
 static func preset(app: Control, own: String, catalogue: Array, kind: String) -> void:
 	var all := leagues(app, catalogue)
 	if kind == "auto":
-		app.management_ui.erase(CUSTOM)
-		app.management_ui.erase(SELECTION)
+		app.management_ui[SELECTION] = auto_for(own, all, benchmark(app).get("costs", {}))
 	else:
 		app.management_ui[SELECTION] = all.map(func(league: Dictionary): return str(league.id)) if kind == "all" else ([own] if not own.is_empty() else [])
-		app.management_ui[CUSTOM] = true
 	app._render(false)
 
 ## Liste envoyée à new_career (le moteur ajoute de toute façon le championnat du club).
-static func payload(app: Control, own: String, catalogue: Array) -> Array:
-	return selected(app, own, leagues(app, catalogue))
+static func payload(app: Control, club: Dictionary, catalogue: Array) -> Array:
+	return selected(app, club, leagues(app, catalogue))
 
 ## Fenêtre de choix. `career` : la carrière existe déjà (Paramètres), le choix vaut à partir
 ## de la semaine suivante.
-static func open(app: Control, own: String, catalogue: Array, career: Dictionary = {}) -> void:
+static func open(app: Control, club: Dictionary, catalogue: Array, career: Dictionary = {}) -> void:
 	var existing := app.get_node_or_null("LeagueDetailDialog")
 	if existing != null:
 		app.remove_child(existing)
 		existing.queue_free()
 	var all: Array = []
 	var chosen: Array = []
+	var own := str(club.get("division", "")) if career.is_empty() else str(career.get("own", ""))
 	if career.is_empty():
 		all = leagues(app, catalogue)
-		chosen = selected(app, own, all)
+		chosen = selected(app, club, all)
 	else:
 		for league: Dictionary in career.get("leagues", []):
 			all.append({"id":str(league.id), "clubs":int(league.get("clubs", 0)), "name":str(league.get("name", league.id))})
@@ -309,12 +243,8 @@ static func open(app: Control, own: String, catalogue: Array, career: Dictionary
 		body.add_child(G.wrap("Le changement prend effet à partir de la semaine prochaine. Un championnat passé en consultation garde ses résultats, mais ses notes de joueurs s’arrêtent là.", 13, G.GOLD))
 	var gauge_box := G.v(4)
 	body.add_child(gauge_box)
-	gauge(gauge_box, app, chosen)
-	var refresh := func():
-		for child in gauge_box.get_children():
-			gauge_box.remove_child(child)
-			child.queue_free()
-		gauge(gauge_box, app, chosen)
+	request_benchmark(app)
+	var refresh := gauge(gauge_box, app, chosen, true)
 	body.add_child(G.separator())
 	var list := G.v(2)
 	list.name = "LeagueDetailList"
@@ -354,30 +284,34 @@ static func open(app: Control, own: String, catalogue: Array, career: Dictionary
 		for id: String in checks:
 			if id != own: checks[id].button_pressed = on
 	var auto := G.button("Choix automatique selon ton PC", func():
-		var target: Array = default_for(own, all, benchmark(app).get("costs", {}))
+		var target := auto_for(own, all, benchmark(app).get("costs", {}))
 		for id: String in checks:
 			if id != own: checks[id].button_pressed = id in target)
 	auto.name = "LeagueDetailAuto"
-	auto.disabled = benchmark(app).get("costs", {}).is_empty()
-	auto.tooltip_text = "Coche les championnats que cette machine suit en détail complet en gardant au moins %d étoiles." % int(benchmark(app).get("costs", {}).get("autoTarget", 4))
 	shortcuts.add_child(auto)
 	shortcuts.add_child(G.button("Tout en détail", set_all.bind(true)))
 	shortcuts.add_child(G.button("Seulement mon championnat", set_all.bind(false)))
 	var spacer := Control.new()
 	G.fill(spacer)
 	shortcuts.add_child(spacer)
-	shortcuts.add_child(G.button("Mesurer à nouveau", func():
-		dialog.queue_free()
-		app.management_ui.erase(REQUESTED)
-		request_benchmark(app, true)))
-	body.add_child(G.wrap(machine_line(app), 12, G.MUTED))
-	body.add_child(G.wrap("Estimation mesurée sur cette machine pour une semaine jouée en déléguant le match et les réunions.", 11, G.MUTED))
+	var measure := Button.new()
+	measure.text = "Mesurer à nouveau"
+	measure.name = "LeagueDetailMeasure"
+	shortcuts.add_child(measure)
+	var update_measure := func():
+		auto.disabled = benchmark(app).get("costs", {}).is_empty()
+		measure.disabled = app.waiting and app.last_command == "league_benchmark"
+		refresh.call()
+	measure.pressed.connect(func():
+		request_benchmark(app, true)
+		update_measure.call())
+	update_measure.call()
+	watch_benchmark(app, dialog, update_measure)
 	dialog.confirmed.connect(func():
 		var final := ordered(chosen, all)
 		dialog.queue_free()
 		if career.is_empty():
 			app.management_ui[SELECTION] = final
-			app.management_ui[CUSTOM] = true
 			app._render(false)
 		else:
 			app._command("league_detail_set", {"detailed":final}))
@@ -389,4 +323,4 @@ static func open(app: Control, own: String, catalogue: Array, career: Dictionary
 static func open_career(app: Control) -> void:
 	var projection: Variant = app.model.get("clubLife", {}).get("leagueDetail", {})
 	if not projection is Dictionary or not bool(projection.get("available", false)): return
-	open(app, str(projection.get("own", "")), [], projection)
+	open(app, {}, [], projection)

@@ -168,9 +168,12 @@ static func _remplir(app: Control, lignes: Control, compte: Label, slot: int, la
 		var s := statut(app, person, slot)
 		(qualifies if s.eligible else autres).append({"person":person, "statut":s})
 	var cle := str(etat.key)
+	# Valeur de tri calculée une fois par joueur : la lettre au poste coûte cher et chaque comparaison la recalculait
+	# (≈ 750 calculs pour 61 joueurs).
+	for entree: Dictionary in qualifies + autres: entree.valeur = _valeur(app, entree.person, slot, cle)
 	var tri := func(a: Dictionary, b: Dictionary) -> bool:
-		var va: Variant = _valeur(app, a.person, slot, cle)
-		var vb: Variant = _valeur(app, b.person, slot, cle)
+		var va: Variant = a.valeur
+		var vb: Variant = b.valeur
 		if va == null and vb != null: return false
 		if vb == null and va != null: return true
 		if va != vb and va != null: return (va > vb) if etat.descending else (va < vb)

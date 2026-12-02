@@ -80,6 +80,8 @@ var _bulle: Control
 var _bulle_titre: Label
 var _bulle_texte: Label
 var _bulle_detail: Label
+## Noms « sortant → entrant » du conseil de composition au Bureau (une ligne par remplacement, 3 au plus puis « +N »).
+var _bulle_noms: VBoxContainer
 var _bulle_actions: HBoxContainer
 var _bulle_menu: HBoxContainer
 var _bulle_suivre: Button
@@ -352,26 +354,28 @@ func _layout_bulle() -> void:
 	width = maxf(width, _bulle_actions.get_combined_minimum_size().x + 40.0)
 	width = maxf(width, _bulle_menu.get_combined_minimum_size().x + 40.0)
 	_bulle_detail.add_theme_font_size_override("font_size", px - 2)
+	# Tout revient d'abord à l'écran : l'effacement se décide à nouveau à chaque mise en place.
+	_rendre_effaces()
 	var height := _hauteur_bulle(width)
-	if dans_zone:
-		# Trop haute pour la place libre sous les commandes au-dessus de Gabi : elle s'élargit (moins de lignes) tant que
-		# la place à gauche du buste le permet.
-		var libre := _cadre_libre_bureau()
-		var essai := width
-		while height > libre.size.y and essai + 12.0 <= libre.size.x:
-			essai += 12.0
-			var h := _hauteur_bulle(essai)
-			if h < height: width = essai; height = h
-		height = _hauteur_bulle(width)
-	var hauteur_change := absf(height - _hauteur_vue) > 0.5
-	_hauteur_vue = height
 	var x := clampf(face.position.x - 22.0, 8.0, app.size.x - width - 8.0)
 	var y := topbar.end.y + 12.0
 	if dans_zone:
 		# Visage du bandeau masqué : la bulle parle depuis Gabi en pied, à côté de lui (jamais sur lui), pointe vers sa tête.
-		var place := _place_bureau(Vector2(width, height), topbar.end.y + 12.0)
-		x = place.x; y = place.y
-	else:
+		var cadre := _cadre_bureau(width, topbar.end.y + 12.0)
+		# Choix de Léo (02/12/2026) : si elle couvre encore une commande, les portraits et l'infirmerie du GROUPE
+		# s'effacent pendant que Gabi parle (ils reviennent à la fermeture) et la bulle se repose dans la place rendue.
+		if _recouvre(cadre.grow(-1.0), _zones_bureau()) and _effacer_groupe():
+			cadre = _cadre_bureau(width, topbar.end.y + 12.0)
+		# Choix de Léo (02/12/2026) : couvre-t-elle encore une commande (1280 × 720, message long), les tuiles Saison
+		# (Objectif, Confiance…) s'effacent aussi le temps qu'il parle ; elles reviennent à la fermeture.
+		if _recouvre(cadre.grow(-1.0), _zones_bureau()) and _effacer_groupe("gabi_efface_saison"):
+			cadre = _cadre_bureau(width, topbar.end.y + 12.0)
+		width = cadre.size.x
+		height = _hauteur_bulle(width)
+		x = cadre.position.x; y = cadre.position.y
+	var hauteur_change := absf(height - _hauteur_vue) > 0.5
+	_hauteur_vue = height
+	if not dans_zone:
 		# Générique : la bulle ne recouvre aucun contrôle interactif de l'écran (boutons, champs, curseurs).
 		var libre := _position_libre(Vector2(x, y), Vector2(width, height), topbar.end.y + 12.0)
 		x = libre.x; y = libre.y
@@ -390,6 +394,7 @@ func _layout_bulle() -> void:
 
 ## Hauteur de la bulle ouverte à la largeur `width` (la bulle prend cette taille).
 func _hauteur_bulle(width: float) -> float:
+	_ajuster_noms(width - 36.0)
 	_bulle_texte.custom_minimum_size.x = width - 36.0
 	_bulle_detail.custom_minimum_size.x = width - 36.0
 	_bulle.size = Vector2(width, 0)
@@ -397,6 +402,64 @@ func _hauteur_bulle(width: float) -> float:
 	var height := _bulle.get_combined_minimum_size().y
 	_bulle.size = Vector2(width, height)
 	return height
+
+## Noms entiers dans la largeur `largeur` de la bulle : le corps des lignes « sortant → entrant » part de celui du texte
+## et baisse pour les noms longs (13 px au moins), jamais de coupure.
+func _ajuster_noms(largeur: float) -> void:
+	if not is_instance_valid(_bulle_noms) or not _bulle_noms.visible: return
+	var base := _bulle_texte.get_theme_font_size("font_size")
+	for ligne in _bulle_noms.get_children():
+		var case_ := ligne.get_child(0) as PanelContainer
+		if case_ == null: continue
+		var morceaux: Array = case_.get_child(0).get_children()
+		var plus := ligne.get_node_or_null("GabiBureauNomsPlus") as Label
+		var taille := base
+		while taille > 13:
+			var w := 16.0 + (C.BOLD.get_string_size(plus.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x + 20.0 if plus != null else 0.0)
+			for m: Label in morceaux: w += C.BOLD.get_string_size(m.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+			if w <= largeur: break
+			taille -= 1
+		for m: Label in morceaux: m.add_theme_font_size_override("font_size", taille)
+		if plus != null: plus.add_theme_font_size_override("font_size", taille)
+
+## Bureau : cadre de la bulle ouverte à partir de la largeur `largeur`. Trop haute pour la place libre sous les commandes
+## au-dessus de Gabi, elle s'élargit (moins de lignes) tant que la place à gauche du buste le permet ; puis elle se pose
+## à côté de lui (`_place_bureau`).
+func _cadre_bureau(largeur: float, y_min: float) -> Rect2:
+	var width := largeur
+	var height := _hauteur_bulle(width)
+	var libre := _cadre_libre_bureau()
+	var essai := width
+	while height > libre.size.y and essai + 12.0 <= libre.size.x:
+		essai += 12.0
+		var h := _hauteur_bulle(essai)
+		if h < height: width = essai; height = h
+	height = _hauteur_bulle(width)
+	return Rect2(_place_bureau(Vector2(width, height), y_min), Vector2(width, height))
+
+## Contrôles du Bureau effacés pendant que Gabi parle (portraits et infirmerie du GROUPE, méta « gabi_efface » ; tuiles
+## Saison, méta « gabi_efface_saison »).
+var _effaces: Array = []
+
+## Efface les contrôles marqués `meta` visibles ; vrai si au moins un s'est effacé.
+func _effacer_groupe(meta: String = "gabi_efface") -> bool:
+	var avant := _effaces.size()
+	for n in app.find_children("*", "Control", true, false):
+		var c := n as Control
+		if c.visible and c.get_meta(meta, false) and c.is_visible_in_tree():
+			c.visible = false
+			_effaces.append(c)
+	return _effaces.size() > avant
+
+## Rend à l'écran tout ce que la bulle avait effacé (bulle fermée, écran quitté, nouvelle mise en place).
+func _rendre_effaces() -> void:
+	for c: Variant in _effaces:
+		if is_instance_valid(c): (c as Control).visible = true
+	_effaces.clear()
+
+## Un contrôle effacé a disparu (page du Bureau reconstruite) : la bulle doit se replacer.
+func _effaces_perimes() -> bool:
+	return _effaces.any(func(c: Variant) -> bool: return not is_instance_valid(c))
 
 ## Écart entre une bulle du Bureau et le buste de Gabi : la place de la pointe.
 const ECART_POINTE := 26.0

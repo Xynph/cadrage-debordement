@@ -139,10 +139,24 @@ func bandeau_et_gabi() -> void:
 	if figure != null:
 		var haut := figure.get_global_rect().size.y
 		check(haut >= 150.0 * app.size.y / 1080.0 and haut <= 205.0 * app.size.y / 1080.0, "Buste de Gabi de 160 à 200 px (%d px)" % haut)
-	var bulle := app.find_child("GabiBureauBulle", true, false) as Panel
-	if bulle != null:
+	# Règle de Léo (02/12/2026, accord via le directeur) : plus de bulle fixe ; la bulle du conseil s'ouvre d'un vrai clic
+	# sur Gabi en pied (même contrôle de couleur, sur la bulle ouverte).
+	check(app.find_child("GabiBureauBulle", true, false) == null, "Plus de bulle fixe au Bureau (seul Gabi)")
+	if figure != null:
+		for pressed in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT; ev.pressed = pressed
+			ev.position = root.get_final_transform() * figure.get_global_rect().get_center(); ev.global_position = ev.position
+			root.push_input(ev)
+			await process_frame
+		await settle()
+	var bulle := app.coach._bulle as Control
+	check(bulle != null and bulle.visible, "Clic sur Gabi : sa bulle s'ouvre")
+	if bulle != null and bulle.visible:
 		var fond := bulle.get_theme_stylebox("panel") as StyleBoxFlat
-		check(fond != null and fond.bg_color.is_equal_approx(Charte.PANNEAU_2), "Bulle de Gabi en panneau-2")
+		# Couleur A des bulles de Gabi (crème façon BD) : accord « Léo via le directeur, 02/12 » ; seule la valeur attendue change.
+		check(fond != null and fond.bg_color.is_equal_approx(Charte.PAPIER), "Bulle de Gabi en crème (papier)")
+	app.coach.fermer_bulle()
 	if app.model.get("next") is Dictionary and not app.model.next.is_empty(): check(ancre("OfficeFaceAFace"), "Face-à-face chiffré des deux clubs présent")
 
 ## Carte du prochain match (accord de Léo via le directeur, 30/11) : « Préparer le match » et « Dossier adverse » tiennent

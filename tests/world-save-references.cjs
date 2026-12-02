@@ -70,6 +70,18 @@ assert.equal(run('JSON.stringify(parseSaveDocument(refV1).state)'),JSON.stringif
 const v2={...v1,exportVersion:2,state:{...v1.state,market:['free:1']}};ctx.refV2=JSON.stringify(v2);
 assert.equal(run('JSON.stringify(parseSaveDocument(refV2).state)'),JSON.stringify(small),'Un export v2 reste lisible.');
 
+// Les championnats déjà choisis, y compris un changement prévu, sont lus tels quels.
+for(const leagueDetail of [
+ {version:1,policy:'league-detail-v1',detailed:['elite','urc'],pending:null},
+ {version:2,policy:'league-detail-v2',detailed:['elite','urc'],pending:['elite','prem'],salt:827381},
+]){
+ const saved={...small,leagueDetail};
+ ctx.refWithLeagues=JSON.stringify(saved);
+ const text=run('JSON.stringify(createSaveDocument(JSON.parse(refWithLeagues)))');
+ ctx.refWithLeagues=text;
+ assert.deepEqual(JSON.parse(run('JSON.stringify(parseSaveDocument(refWithLeagues).state)')),saved);
+}
+
 // Sans gain possible (aucun champ de référence), pas de v3 : l'erreur de taille reste explicite.
 ctx.refNoGain=JSON.stringify({...source,clubs:[],padding:'x'.repeat(4000)});
 assert.throws(()=>run('createSaveDocument(JSON.parse(refNoGain))'),/trop volumineux/i);

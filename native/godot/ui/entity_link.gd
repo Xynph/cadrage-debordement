@@ -45,7 +45,10 @@ static func available(app: Control, kind: String, id: Variant) -> bool:
 	return not destination.is_empty() and is_instance_valid(app.navigation_controller) and app.navigation_controller.entity_available(destination)
 
 ## Bouton plat au style d'un nom (texte aligné à gauche, soulignement doré au survol).
-static func styled_button(parent: Node, rectangle: Rect2, caption: String, font_size: int = 24, color: Color = C.IVORY, control_name: String = "") -> Button:
+## `avant_pose(bouton)` : surcharges de thème de l'appelant posées avant l'entrée dans l'arbre. Posées après, chacune
+## remet le texte en forme, dont une fois dans la police par défaut (Barlow, sans « → » : recherche d'une police de
+## secours pour rien).
+static func styled_button(parent: Node, rectangle: Rect2, caption: String, font_size: int = 24, color: Color = C.IVORY, control_name: String = "", avant_pose: Callable = Callable()) -> Button:
 	var button := Button.new()
 	if not control_name.is_empty(): button.name = control_name
 	button.text = caption
@@ -75,6 +78,7 @@ static func styled_button(parent: Node, rectangle: Rect2, caption: String, font_
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", hover)
 	button.add_theme_stylebox_override("focus", focus)
+	if avant_pose.is_valid(): avant_pose.call(button)
 	parent.add_child(button)
 	button.position = rectangle.position * C.density
 	button.size = rectangle.size * C.density

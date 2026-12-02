@@ -178,12 +178,23 @@ func _grand_permis() -> bool:
 func _bulle_permise() -> bool:
 	return is_instance_valid(app) and not _has_dialog(app) and str(app.route) not in ECRANS_DECISION
 
-## Message de Gabi sans voile : bulle du bandeau si la limite des interventions spontanées le permet, sinon
-## simple indice dans le bandeau (le coach clique sur la tête de Gabi pour lire).
-func _dans_le_bandeau(page: String, fragment: Dictionary, event: String, titre: String) -> void:
+## Règle de Léo (02/12/2026) : « la bulle de Gabi ne doit pas être tout le temps présente ; c'est juste quand on clique
+## sur Gabi pour avoir son avis ou un conseil ». Sur les écrans de gestion, aucune bulle ne s'ouvre d'elle-même (première
+## visite, réplique, moments clés, fin de saison, alertes, conseil de composition) : le mot attend sous l'indice et s'ouvre
+## au clic. Seul l'écran du match garde l'ancienne règle. Ne passent pas par ici (inchangés) : le guidage des premiers pas
+## (accueil des deux premières semaines, bienvenue au club), l'aide et la visite lancées par le joueur, les réponses à un
+## clic (« C'est fait »). Point d'accroche pour le guidage des premiers pas (#1454) : le redéfinir pour rouvrir les
+## bulles spontanées pendant les pas (par exemple `or premiers_pas_visibles()`).
+func _ouverture_auto_permise() -> bool:
+	return is_instance_valid(app) and str(app.route) == "Match"
+
+## Message de Gabi sans voile : bulle du bandeau si l'ouverture d'office est permise (`_ouverture_auto_permise`, ou
+## `guidage` pour la bienvenue des premiers pas) et que la limite des interventions spontanées le permet, sinon simple
+## indice dans le bandeau (le coach clique sur la tête de Gabi pour lire).
+func _dans_le_bandeau(page: String, fragment: Dictionary, event: String, titre: String, guidage: bool = false) -> void:
 	var moment: Dictionary = Moments.moment(page, str(fragment.get("id", "")), app.model)
 	var message := {"genre": "contexte", "titre": titre, "texte": str(fragment.get("text", "")), "categorie": moment.categorie, "ton": moment.ton, "route": str(app.route), "visit": "", "event": event, "partout": true}
-	if _bulle_permise() and _spontane_permis():
+	if (guidage or _ouverture_auto_permise()) and _bulle_permise() and _spontane_permis():
 		_consommer(message)
 		_montrer(message)
 	else:
