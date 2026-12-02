@@ -22,6 +22,12 @@ func command(id: String, payload: Dictionary = {}, target: String = "") -> void:
 	if id=="begin_match" and app.bridge.last_response_ok: await ContextualFlow.skip_talk(app,self,"pre",check)
 	if id=="finish_round" and app.bridge.last_response_ok: await ContextualFlow.finish_match_week(app,self,check,previous_week)
 	await settle()
+## En carrière Monde, des pages interrogent le moteur à l'ouverture (devis, fiche du club…) : on attend sa
+## réponse avant d'agir, comme le manager (même borne que les commandes).
+func moteur_libre() -> void:
+	var deadline := Time.get_ticks_msec() + 30000
+	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
+	await settle()
 func clear_press() -> void:
 	# Publishing answers completes the decision; Continue clears its mandatory
 	# appointment. Both public transitions are required before daily progression.
@@ -121,6 +127,9 @@ func visible_paint_overlaps(control: Control) -> bool:
 	return false
 func result_button() -> Button:
 	if not app._live().get("finished", false): return null
+	# La scène d'après-match recouvre l'ancien écran du direct : sa validation est le bouton que le manager voit.
+	var valider := app.find_child("ApresMatchValider", true, false) as Button
+	if valider != null and valider.is_visible_in_tree(): return valider
 	if is_instance_valid(app.match_screen): return app.match_screen.finish
 	return app.primary_button
 func priority_controls() -> void:
@@ -181,6 +190,7 @@ func market_coach_click() -> void:
 	for resolution in [Vector2i(1280,800),Vector2i(1440,900),Vector2i(1920,1080)]:
 		root.size = resolution; DisplayServer.window_set_size(resolution); await settle()
 		for player: Dictionary in available.slice(0, 2):
+			await moteur_libre()
 			check(app.navigation_controller.open_market_player(str(player.id)), "Dossier ciblé par son identifiant")
 			await settle()
 			app.coach.open_help(); await settle()
@@ -246,7 +256,7 @@ func run() -> void:
 			root.size = resolution
 			DisplayServer.window_set_size(resolution); await settle()
 			app._navigate("Création"); await settle()
-			await command("new_career", {"mode":"common", "club":29}, "Bureau")
+			await command("new_career", {"mode":"world-champ", "club":29, "start":"veille"}, "Bureau")
 			await ContextualFlow.settle_club_meetings(app, self, check)
 			coach_geometry("création")
 		await command("export")
@@ -260,7 +270,7 @@ func run() -> void:
 			DisplayServer.window_set_size(resolution); await settle()
 			await ordinary_routes()
 			for route in ["Bureau","Effectif","Composition","Préparation","Recrutement","Finances","Club","Calendrier","Classements","Match","Accueil","Création","Packs","Staff","Formation"]:
-				app._navigate(route); await settle()
+				app._navigate(route); await settle(); await moteur_libre()
 				coach_geometry("navigation ordinaire " + route)
 				app.coach.open_help(); await settle()
 				check(app.coach.expanded, "Aide ouverte " + route)
