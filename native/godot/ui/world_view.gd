@@ -41,8 +41,8 @@ static func build(app: Control) -> Control:
 		advance.tooltip_text = "Le calendrier avance jour par jour jusqu’à la rencontre." if app.model.meta.has("calendarCadence") else "La préparation avance semaine après semaine. L’avance s’arrête au prochain match."
 		block.add_child(advance)
 	var duels := G.scroll(left)
-	var slug := str(G.identity(app.model.club).get("slug", ""))
-	if ResourceLoader.exists("res://assets/club-atlas/%s-city.webp" % slug):
+	var territory := int(G.identity(app.model.club).get("id", -1))
+	if territory >= 0 and territory < 30:
 		G.photo_note(duels, app.model.club, "Territoires de rugby", G.club_name(app.model.club), "city", 140)
 	var pairs: Array = data.get("pairs", [])
 	if pairs.is_empty(): duels.add_child(G.wrap("Les premières confrontations apparaîtront après les rencontres réellement disputées.", 17))

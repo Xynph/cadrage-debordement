@@ -20,7 +20,6 @@ native/engine/player-real-facts.json
 data/world/foreign-inputs.json
 data/player-real-facts/observations.json
 data/names/*.json
-dist/assets/club-atlas/manifest.json
 
 # Copie des commandes pour Codex, identique à .claude/skills (doublon de chaque résultat)
 .agents/skills/

@@ -28,9 +28,9 @@ Anthracite, ivoire, couleurs du club ; titres Barlow Condensed, données DM Sans
 
 `dist/france-clubs.js` contient trente identités de présentation indépendantes, IDs stables et partitions 14/16. Il ne modifie ni les identités sauvegardées des anciens modes ni une BDD Rugby Réel. La correspondance historique/BDD réelle est explicite et testée ; les seize autres clubs ne sont pas instanciés par le moteur de ce prototype. Les paramètres de puissance/trésorerie du catalogue restent fictifs.
 
-60 photographies WebP avec source, auteur, licence, modifications et empreintes du fichier source et du dérivé : [crédits complets](club-atlas-credits.md) et `dist/assets/club-atlas/manifest.json`. 58 sources Wikimedia Commons et deux orthophotographies IGN. Les panoramas conservent davantage de hauteur utile, jusqu'à 4000 px de large, sans déformation ; les autres images sont limitées à 1600×1200. Les restrictions supplémentaires publiées par les sources sont conservées. Il ne s'agit pas d'une certification de tous les droits nécessaires à une commercialisation. Aucun asset du skin FM ni pack Sortitoutsi n'est incorporé.
+Photos de territoires : retirées du dépôt et du jeu public le 2 décembre 2026 (vues inventées à la place ; les photos réelles viennent du pack privé importable).
 
-Le ZIP contient les notices Godot/MIT et ses dépendances, Node, fontes/OFL, modèle Quaternius/CC0, crédits et manifeste des photos. Les portraits sont les assets fictifs existants générés par IA, pas les visages des joueurs réels.
+Le ZIP contient les notices Godot/MIT et ses dépendances, Node, fontes/OFL, modèle Quaternius/CC0, crédits. Les portraits sont les assets fictifs existants générés par IA, pas les visages des joueurs réels.
 
 ## Architecture et stockage
 

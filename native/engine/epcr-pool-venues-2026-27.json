@@ -26,7 +26,7 @@
       "date": "2026-10-17",
       "homeId": 6,
       "awayId": 40,
-      "venue": "Stade Marcel-Michelin"
+      "venue": "Stade de la Pierre Noire"
     },
     "champions:2026:league:0:0:1": {
       "sourceFixtureId": 293319,
@@ -47,7 +47,7 @@
       "date": "2026-10-17",
       "homeId": 2,
       "awayId": 55,
-      "venue": "Stade Marcel Deflandre"
+      "venue": "Stade des Trois Tours"
     },
     "champions:2026:league:2:0:1": {
       "sourceFixtureId": 293322,
@@ -82,14 +82,14 @@
       "date": "2026-10-18",
       "homeId": 4,
       "awayId": 35,
-      "venue": "Stade du Hameau"
+      "venue": "Parc des Cimes Béarnaises"
     },
     "champions:2026:league:1:0:2": {
       "sourceFixtureId": 293327,
       "date": "2026-10-18",
       "homeId": 0,
       "awayId": 32,
-      "venue": "Stadium de Toulouse"
+      "venue": "Stade des Briques Roses"
     },
     "champions:2026:league:3:0:2": {
       "sourceFixtureId": 293328,
@@ -110,7 +110,7 @@
       "date": "2026-12-11",
       "homeId": 11,
       "awayId": 37,
-      "venue": "Stade Jean Bouin"
+      "venue": "Stade des Passerelles"
     },
     "champions:2026:league:0:1:1": {
       "sourceFixtureId": 293331,
@@ -159,7 +159,7 @@
       "date": "2026-12-12",
       "homeId": 8,
       "awayId": 53,
-      "venue": "Septeo Stadium"
+      "venue": "Stade des Cigales"
     },
     "champions:2026:league:1:1:2": {
       "sourceFixtureId": 293338,
@@ -173,14 +173,14 @@
       "date": "2026-12-13",
       "homeId": 10,
       "awayId": 33,
-      "venue": "Plenitude Arena"
+      "venue": "Arène des Nuages"
     },
     "champions:2026:league:2:1:2": {
       "sourceFixtureId": 293340,
       "date": "2026-12-13",
       "homeId": 1,
       "awayId": 52,
-      "venue": "Stade Chaban-Delmas"
+      "venue": "Stade du Croissant de Lune"
     },
     "champions:2026:league:0:2:0": {
       "sourceFixtureId": 293341,
@@ -222,14 +222,14 @@
       "date": "2027-01-09",
       "homeId": 8,
       "awayId": 37,
-      "venue": "Septeo Stadium"
+      "venue": "Stade des Cigales"
     },
     "champions:2026:league:3:2:1": {
       "sourceFixtureId": 293347,
       "date": "2027-01-09",
       "homeId": 11,
       "awayId": 46,
-      "venue": "Stade Jean Bouin"
+      "venue": "Stade des Passerelles"
     },
     "champions:2026:league:3:2:2": {
       "sourceFixtureId": 293348,
@@ -264,7 +264,7 @@
       "date": "2027-01-10",
       "homeId": 1,
       "awayId": 41,
-      "venue": "Stade Chaban-Delmas"
+      "venue": "Stade du Croissant de Lune"
     },
     "champions:2026:league:3:3:0": {
       "sourceFixtureId": 293353,
@@ -285,7 +285,7 @@
       "date": "2027-01-16",
       "homeId": 6,
       "awayId": 44,
-      "venue": "Stade Marcel-Michelin"
+      "venue": "Stade de la Pierre Noire"
     },
     "champions:2026:league:0:3:1": {
       "sourceFixtureId": 293356,
@@ -299,14 +299,14 @@
       "date": "2027-01-16",
       "homeId": 4,
       "awayId": 38,
-      "venue": "Stade du Hameau"
+      "venue": "Parc des Cimes Béarnaises"
     },
     "champions:2026:league:1:3:0": {
       "sourceFixtureId": 293358,
       "date": "2027-01-16",
       "homeId": 2,
       "awayId": 43,
-      "venue": "Stade Marcel Deflandre"
+      "venue": "Stade des Trois Tours"
     },
     "champions:2026:league:1:3:1": {
       "sourceFixtureId": 293359,
@@ -341,7 +341,7 @@
       "date": "2027-01-17",
       "homeId": 0,
       "awayId": 39,
-      "venue": "Stade Ernest Wallon"
+      "venue": "Stade des Briques Roses"
     },
     "champions:2026:league:3:3:2": {
       "sourceFixtureId": 293364,
@@ -383,7 +383,7 @@
       "date": "2026-10-17",
       "homeId": 7,
       "awayId": 54,
-      "venue": "Matmut Stadium"
+      "venue": "Stade des Canuts"
     },
     "challenge:2026:league:2:0:1": {
       "sourceFixtureId": 293385,
@@ -397,14 +397,14 @@
       "date": "2026-10-18",
       "homeId": 5,
       "awayId": 56,
-      "venue": "Stade Jean Dauger"
+      "venue": "Stade des Remparts"
     },
     "challenge:2026:league:1:0:2": {
       "sourceFixtureId": 293387,
       "date": "2026-10-18",
       "homeId": 9,
       "awayId": 50,
-      "venue": "Stade Pierre-Fabre"
+      "venue": "Stade des Tisserands"
     },
     "challenge:2026:league:2:0:2": {
       "sourceFixtureId": 293388,
@@ -446,7 +446,7 @@
       "date": "2026-12-12",
       "homeId": 3,
       "awayId": 57,
-      "venue": "Stade Felix Mayol"
+      "venue": "Stade de la Rade"
     },
     "challenge:2026:league:2:1:1": {
       "sourceFixtureId": 293394,
@@ -467,14 +467,14 @@
       "date": "2026-12-13",
       "homeId": 12,
       "awayId": 51,
-      "venue": "Stade Aimé Giral"
+      "venue": "Stade de la Tramontane"
     },
     "challenge:2026:league:2:1:2": {
       "sourceFixtureId": 293397,
       "date": "2026-12-13",
       "homeId": 13,
       "awayId": 45,
-      "venue": "Stade de la Rabine"
+      "venue": "Parc des Cent Îles"
     },
     "challenge:2026:league:0:2:0": {
       "sourceFixtureId": 293398,
@@ -516,7 +516,7 @@
       "date": "2027-01-09",
       "homeId": 3,
       "awayId": 48,
-      "venue": "Stade Felix Mayol"
+      "venue": "Stade de la Rade"
     },
     "challenge:2026:league:0:2:1": {
       "sourceFixtureId": 293404,
@@ -530,14 +530,14 @@
       "date": "2027-01-10",
       "homeId": 12,
       "awayId": 42,
-      "venue": "Stade Aimé Giral"
+      "venue": "Stade de la Tramontane"
     },
     "challenge:2026:league:2:2:2": {
       "sourceFixtureId": 293406,
       "date": "2027-01-10",
       "homeId": 13,
       "awayId": 57,
-      "venue": "Stade de la Rabine"
+      "venue": "Parc des Cent Îles"
     },
     "challenge:2026:league:2:3:0": {
       "sourceFixtureId": 293407,
@@ -551,7 +551,7 @@
       "date": "2027-01-16",
       "homeId": 5,
       "awayId": 51,
-      "venue": "Stade Jean Dauger"
+      "venue": "Stade des Remparts"
     },
     "challenge:2026:league:0:3:1": {
       "sourceFixtureId": 293409,
@@ -572,7 +572,7 @@
       "date": "2027-01-16",
       "homeId": 9,
       "awayId": 49,
-      "venue": "Stade Pierre-Fabre"
+      "venue": "Stade des Tisserands"
     },
     "challenge:2026:league:2:3:1": {
       "sourceFixtureId": 293412,
@@ -593,7 +593,7 @@
       "date": "2027-01-17",
       "homeId": 7,
       "awayId": 36,
-      "venue": "Matmut Stadium"
+      "venue": "Stade des Canuts"
     },
     "challenge:2026:league:2:3:2": {
       "sourceFixtureId": 293415,
