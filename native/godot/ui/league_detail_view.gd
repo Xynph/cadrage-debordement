@@ -96,7 +96,12 @@ static func estimate(costs: Dictionary, ids: Array) -> Dictionary:
 		level = candidate
 		var limit: Variant = candidate.get("belowWeekMs")
 		if limit == null or week < float(limit): break
-	return {"weekMs":week, "seasonMs":season, "level":level, "stars":int(level.get("stars", 0)), "count":levels.size()}
+	var week_text := "≈ %s" % duration(week)
+	for band: Dictionary in costs.get("weekBands", []):
+		if week < float(band.belowWeekMs):
+			week_text = str(band.label)
+			break
+	return {"weekMs":week, "weekText":week_text, "seasonMs":season, "level":level, "stars":int(level.get("stars", 0)), "count":levels.size()}
 
 static func duration(milliseconds: float) -> String:
 	var seconds := roundi(milliseconds / 1000.0)
@@ -128,9 +133,7 @@ static func gauge(parent: Node, app: Control, ids: Array, dark: bool = false, co
 	block.name = "LeagueDetailGauge"
 	parent.add_child(block)
 	block.add_child(C.label("Vitesse de jeu estimée", 20, C.GOLD, true, 700) if dark else G.label("VITESSE DE JEU ESTIMÉE", 11, G.MUTED))
-	if result.is_empty():
-		block.add_child(C.wrap("Mesure de ta machine en cours… La jauge s’affiche dans un instant.", 20, C.MUTED) if dark else G.wrap("Mesure de ta machine en cours… La jauge s’affiche dans un instant.", 13, G.MUTED))
-		return
+	if result.is_empty(): return
 	var level: Dictionary = result.level
 	var tint := state_color(level, dark)
 	var stars := int(result.stars)
@@ -150,7 +153,7 @@ static func gauge(parent: Node, app: Control, ids: Array, dark: bool = false, co
 		dark_verdict.name = "LeagueDetailVerdict"
 		dark_verdict.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		line.add_child(dark_verdict)
-		var dark_timing := C.wrap("≈ %s par semaine de jeu · ≈ %s par saison" % [duration(result.weekMs), duration(result.seasonMs)], 22, C.IVORY)
+		var dark_timing := C.wrap("%s par semaine de jeu · ≈ %s par saison" % [result.weekText, duration(result.seasonMs)], 22, C.IVORY)
 		dark_timing.name = "LeagueDetailTiming"
 		block.add_child(dark_timing)
 		return
@@ -168,7 +171,7 @@ static func gauge(parent: Node, app: Control, ids: Array, dark: bool = false, co
 	var verdict := G.label(str(level.get("label", "")), 22, tint, true)
 	verdict.name = "LeagueDetailVerdict"
 	head.add_child(verdict)
-	var timing := G.wrap("≈ %s par semaine de jeu · ≈ %s par saison" % [duration(result.weekMs), duration(result.seasonMs)], 13, G.INK)
+	var timing := G.wrap("%s par semaine de jeu · ≈ %s par saison" % [result.weekText, duration(result.seasonMs)], 13, G.INK)
 	timing.name = "LeagueDetailTiming"
 	G.fill(timing)
 	timing.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -181,11 +184,7 @@ static func _compact_gauge(parent: Node, result: Dictionary) -> void:
 	var caption := C.label("Vitesse estimée", 19, C.GOLD, true, 700)
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	line.add_child(caption)
-	if result.is_empty():
-		var pending := C.label("Mesure de ta machine en cours…", 18, C.MUTED, false)
-		pending.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		line.add_child(pending)
-		return
+	if result.is_empty(): return
 	var level: Dictionary = result.level
 	var tint := state_color(level, true)
 	var stars := int(result.stars)
@@ -203,7 +202,7 @@ static func _compact_gauge(parent: Node, result: Dictionary) -> void:
 	verdict.name = "LeagueDetailVerdict"
 	verdict.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	line.add_child(verdict)
-	var timing := C.label("≈ %s par semaine · ≈ %s par saison" % [duration(result.weekMs), duration(result.seasonMs)], 18, C.MUTED, false)
+	var timing := C.label("%s par semaine · ≈ %s par saison" % [result.weekText, duration(result.seasonMs)], 18, C.MUTED, false)
 	timing.name = "LeagueDetailTiming"
 	timing.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	timing.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -212,7 +211,7 @@ static func _compact_gauge(parent: Node, result: Dictionary) -> void:
 
 static func machine_line(app: Control) -> String:
 	var bench := benchmark(app)
-	if bench.is_empty(): return "Ta machine : mesure en cours."
+	if bench.is_empty(): return ""
 	var parts := PackedStringArray()
 	if bench.get("cores") != null: parts.append("%d cœurs" % int(bench.cores))
 	if bench.get("memoryGb") != null: parts.append("%s Go de mémoire" % str(snappedf(float(bench.memoryGb), 0.1)))
@@ -370,7 +369,8 @@ static func open(app: Control, own: String, catalogue: Array, career: Dictionary
 		dialog.queue_free()
 		app.management_ui.erase(REQUESTED)
 		request_benchmark(app, true)))
-	body.add_child(G.wrap(machine_line(app), 12, G.MUTED))
+	var machine_text := machine_line(app)
+	if not machine_text.is_empty(): body.add_child(G.wrap(machine_text, 12, G.MUTED))
 	body.add_child(G.wrap("Estimation mesurée sur cette machine pour une semaine jouée en déléguant le match et les réunions.", 11, G.MUTED))
 	dialog.confirmed.connect(func():
 		var final := ordered(chosen, all)

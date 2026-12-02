@@ -291,7 +291,7 @@ function factory(){
 }
 
 // --- Côté Node (hors VM) : banc d'essai et estimation de fluidité --------------------
-// Coûts remesurés le 17/11/2026 après #805, #806 et #815 (outil : tools/vitesse-jeu-recalage.cjs, suite
+// Historique du 17/11/2026 après #805, #806 et #815 (outil : tools/vitesse-jeu-recalage.cjs, suite
 // tests/mesure-vitesse-jeu.cjs, run en ligne 43974906654), runner GitHub (4 cœurs, 15 Go, banc d'essai ≈ 13,3 ms + 47 ms,
 // soit facteurs 0,55 série et 0,89 calcul), carrière Monde de 116 clubs, club de l'Élite, options du jeu : semaine
 // réelle (7 jours un par un, clôture, rendez-vous, match délégué, travail après réponse), médiane de 3 semaines
@@ -309,9 +309,15 @@ function factory(){
 // pour une semaine réelle de 7,1 s (3 étoiles). Valeurs retenues : la plus prudente des deux machines, arrondie.
 // Avant (16/11, après #753, 2 cœurs partagés) : base 6900 ms, 50 ms par rencontre suivie, semaines de 9,2 s et 10,7 s.
 // Les valeurs sont ramenées à la référence comme estimate() (÷ facteur du banc d'essai, hors contention).
+// Recalage sur le Monde actuel (tools/vitesse-jeu-recalage.cjs, Node 26.13.0, club 102, graine 827381).
+// Deux passages par sélection, semaines avec match 5 à 7, après la semaine 4 d'échauffement.
+// Médiane des minima appariés par semaine : 16 697 / 17 616 / 21 369 ms pour 1 / 4 / 9 championnats
+// (210 / 750 / 1 348 matchs suivis dans le modèle saisonnier ; élite, accession, nationale et prem à 4).
+// Ajustement linéaire de ces trois coûts, banc représentatif 7,7 / 20,7 ms, contention 1, résultat de loin
+// conservé à 8 ms : base ≈ 49 613 ms, match suivi ≈ 496 ms ramenés à la référence, puis arrondis.
 const REFERENCE=Object.freeze({
  benchmarkMs:Object.freeze({serial:25,compute:53}),
- baseWeekMs:26000,detailedMatchMs:130,quickMatchMs:8,seasonExtraMs:0,
+ baseWeekMs:50000,detailedMatchMs:500,quickMatchMs:8,seasonExtraMs:0,
 });
 // Matchs de saison régulière et de poules européennes par saison et par championnat
 // (formats de la saison 2026-27 ; poules européennes réparties entre Top 14, Premiership et URC).
@@ -322,6 +328,12 @@ const WEEKS=46;
 // fournit que l'état (succès, alerte, danger).
 const VITESSE=require('./vitesse-jeu.json');
 const LEVELS=Object.freeze(VITESSE.crans.map(c=>Object.freeze({id:c.id,label:c.libelle,stars:c.etoiles,belowWeekMs:c.sousSemaineMs??Infinity,state:c.etat})));
+// Classes de durée pour la jauge : à partir de 5 s, le calendrier fait varier
+// davantage le temps d'une semaine que ne le suggère un arrondi à la seconde.
+const WEEK_BOUNDS_SECONDS=[1,2,3,4,5,10,15,20,25,30,35,40,45,50,55,60];
+const WEEK_BANDS=Object.freeze(WEEK_BOUNDS_SECONDS.map((upper,index)=>Object.freeze({
+ belowWeekMs:upper*1000,label:index===0?'Moins de 1 s':`≈ ${WEEK_BOUNDS_SECONDS[index-1]}–${upper} s`,
+})));
 const AUTO_TARGET=VITESSE.cibleChoixAuto;
 // Pays de chaque championnat : le choix automatique ajoute d'abord ceux du pays du club.
 const COUNTRY=Object.freeze({elite:'FR',accession:'FR',nationale:'FR',prem:'GB',champ:'GB',urc:'URC',srp:'SRP','jlo-d1':'JP','jlo-d2':'JP'});
@@ -372,7 +384,7 @@ function costTable(machine={}){
   const one=estimate({detailed:[id],machine});
   table[id]={quickMs:Math.round(SEASON_MATCHES[id]*REFERENCE.quickMatchMs*factorOf(machine.computeMs,REFERENCE.benchmarkMs.compute)),extraDetailedMs:one.seasonMs-none.seasonMs,matches:SEASON_MATCHES[id]};
  }
- return {weeks:WEEKS,baseSeasonMs:none.seasonMs,leagues:table,autoTarget:AUTO_TARGET,
+ return {weeks:WEEKS,baseSeasonMs:none.seasonMs,leagues:table,autoTarget:AUTO_TARGET,weekBands:WEEK_BANDS,
   auto:Object.fromEntries(['',...leagues].map(own=>[own,autoChoice({own,machine})])),
   levels:LEVELS.map(l=>({id:l.id,label:l.label,stars:l.stars,belowWeekMs:Number.isFinite(l.belowWeekMs)?l.belowWeekMs:null,state:l.state}))};
 }
