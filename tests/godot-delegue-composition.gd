@@ -14,6 +14,7 @@ var app: Control
 var checks := 0
 var failures: Array[String] = []
 var avant: Dictionary = {}
+var xv_depart: Dictionary = {}
 
 func _initialize() -> void: call_deferred("run")
 
@@ -49,6 +50,7 @@ func run() -> void:
 	donnees()
 	await bulle_et_carnet()
 	await suivre()
+	await un_seul_remplacement()
 	await delegation()
 	print("DELEGUE_COMPOSITION ", checks, " controles, ", failures.size(), " echec", "s" if failures.size() > 1 else "")
 	app.closing = true
@@ -150,12 +152,15 @@ func bulle_et_carnet() -> void:
 	coach.fermer_bulle(); await settle()
 	# Carnet du Bureau : alerte et conseil avec « Suivre le conseil ».
 	app._navigate("Bureau"); await settle(40)
-	# Alerte en pastille de l'État du groupe (« 3 < 70 % »), conseil réduit à « entrant → sortant » (+ autres changements).
+	# Alerte en pastille de l'État du groupe (« 3 < 70 % »), noms « sortant → entrant » dans la bulle de Gabi (+ autres changements).
 	var alerte: Label = app.find_child("OfficeFatigueActionTexte", true, false)
 	check(alerte != null and alerte.text.contains("< 70 %"), "Bureau : pastille d'alerte sous 70 %")
-	var conseil: Label = app.find_child("GabiLigne_conseil", true, false)
-	var changement: Dictionary = Avis.fatigue(app.model).get("action", {}).get("changements", [{}])[0]
-	check(conseil != null and conseil.text.contains("→") and conseil.text.begins_with(str(Avis._nom(Avis.joueur(app.model, str(changement.get("playerId", "")))))), "Carnet du Bureau : conseil de fatigue (entrant → sortant)")
+	# Choix de Léo (02/12) : le carnet n'est plus au Bureau, le même conseil se lit dans la bulle, « sortant → entrant ».
+	var lignes := noms_bulle()
+	var changements: Array = Avis.fatigue(app.model).get("action", {}).get("changements", [{}])
+	var changement: Dictionary = changements[0]
+	check(not lignes.is_empty() and str(lignes[0]).contains("→") and str(lignes[0]).begins_with(nom(app.model, str(changement.get("sortant", "")))), "Bulle de Gabi au Bureau : conseil de fatigue (sortant → entrant)")
+	forme_annonce(changements.size())
 	var suivre: Button = app.find_child("GabiBureauSuivre", true, false)
 	check(suivre != null and suivre.text == "Suivre le conseil" and not suivre.disabled, "Carnet du Bureau : « Suivre le conseil »")
 	await capture("gabi-alerte-fatigue")
@@ -167,13 +172,13 @@ func suivre() -> void:
 	var fatigue_avant := int(Avis.fatigue_donnees(model).get("count", 0))
 	var suivre: Button = app.find_child("GabiBureauSuivre", true, false)
 	if suivre == null: check(false, "Bouton « Suivre le conseil » introuvable"); return
-	suivre.pressed.emit()
-	var until := Time.get_ticks_msec() + 60000
-	while Time.get_ticks_msec() < until:
-		await process_frame
-		if not app.waiting and app.coach._file.is_empty(): break
-	await settle()
+	xv_depart = titulaires(model)
+	var annonce := noms_bulle()
+	var en_plus := reste_annonce()
+	var xv_avant := titulaires(model)
+	await appliquer(suivre)
 	var apres: Dictionary = app.model
+	verifier_annonce(annonce, en_plus, model, xv_avant, titulaires(apres))
 	check(bool(apres.selection.valid), "La feuille reste valide après le conseil : " + str(apres.selection.get("errors")))
 	for change: Dictionary in proposition:
 		var place := ""
@@ -183,6 +188,108 @@ func suivre() -> void:
 	var fatigue_apres := int(Avis.fatigue_donnees(apres).get("count", 0))
 	check(fatigue_apres <= fatigue_avant - proposition.size(), "L'alerte est réglée pour les joueurs remplacés (%d -> %d)" % [fatigue_avant, fatigue_apres])
 	check(str(app.coach._contenu.get("titre", "")) == "GABI" and str(app.coach._contenu.get("texte", "")).contains("C'est fait"), "Gabi confirme : « C'est fait »")
+	app.coach.fermer_bulle()
+
+## Noms écrits dans la bulle de Gabi au Bureau, une chaîne « Sortant → Entrant » par ligne affichée.
+func noms_bulle() -> Array:
+	var lignes: Array = []
+	var bulle: Control = app.find_child("GabiBureauBulle", true, false)
+	if bulle == null: return lignes
+	for i in 12:
+		var ligne: Control = bulle.find_child("GabiBureauRemplacement%d" % i, true, false)
+		if ligne == null or not ligne.is_visible_in_tree(): break
+		var texte := ""
+		for part: Node in ligne.get_children():
+			if part is Label: texte += (part as Label).text
+		lignes.append(texte)
+	return lignes
+
+## Nombre annoncé par la pastille « +N » de la bulle (0 : pas de pastille).
+func reste_annonce() -> int:
+	var plus: Label = app.find_child("GabiBureauNomsPlus", true, false)
+	return 0 if plus == null or not plus.is_visible_in_tree() else int(plus.text.trim_prefix("+"))
+
+func nom(model: Dictionary, id: String) -> String:
+	return str(Avis._nom(Avis.joueur(model, id)))
+
+func titulaires(model: Dictionary) -> Dictionary:
+	var xv := {}
+	for assignment: Dictionary in model.selection.slots:
+		if int(assignment.slot) < 15: xv[int(assignment.slot)] = str(assignment.get("playerId", ""))
+	return xv
+
+## 3 lignes au plus puis « +N » ; sinon une ligne par remplacement, sans pastille. Noms entiers, dans la bulle, au-dessus du bouton.
+func forme_annonce(total: int) -> void:
+	var lignes := noms_bulle()
+	check(lignes.size() == mini(total, 3), "Bulle : %d ligne(s) pour %d remplacement(s)" % [lignes.size(), total])
+	check(reste_annonce() == maxi(0, total - 3), "Bulle : pastille « +N » (%d) pour %d remplacement(s)" % [reste_annonce(), total])
+	var bulle: Control = app.find_child("GabiBureauBulle", true, false)
+	var bouton: Control = app.find_child("GabiBureauSuivre", true, false)
+	if bulle == null or bouton == null: check(false, "Bulle et bouton du Bureau présents"); return
+	for i in lignes.size():
+		var ligne: Control = bulle.find_child("GabiBureauRemplacement%d" % i, true, false)
+		for part: Node in ligne.find_children("*", "Label", true, false):
+			var label := part as Label
+			var entier := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+			check(label.size.x + 1.0 >= entier and bulle.get_global_rect().grow(1).encloses(label.get_global_rect()) and label.get_global_rect().end.y <= bouton.get_global_rect().position.y + 1.0, "Bulle : nom entier, dans la bulle, au-dessus du bouton : " + label.text)
+
+## Ce que la bulle annonçait est ce que le bouton a appliqué : chaque ligne = un poste du XV passé de « sortant » à « entrant »,
+## le reste des postes changés est exactement le « +N ».
+func verifier_annonce(annonce: Array, en_plus: int, model: Dictionary, avant_xv: Dictionary, apres_xv: Dictionary) -> void:
+	var appliques: Array = []
+	for slot: int in avant_xv:
+		if str(avant_xv[slot]) != str(apres_xv.get(slot, "")): appliques.append("%s → %s" % [nom(model, str(avant_xv[slot])), nom(model, str(apres_xv.get(slot, "")))])
+	var restants := appliques.duplicate()
+	for ligne: String in annonce:
+		var morceaux := ligne.split("→")
+		var lue := "%s → %s" % [morceaux[0].strip_edges(), morceaux[morceaux.size() - 1].strip_edges()]
+		check(restants.has(lue), "Annoncé « %s » = remplacement appliqué par le bouton (appliqués : %s)" % [lue, str(appliques)])
+		restants.erase(lue)
+	check(not annonce.is_empty() and appliques.size() == annonce.size() + en_plus, "Autant de remplacements appliqués (%d) qu'annoncés (%d + %d)" % [appliques.size(), annonce.size(), en_plus])
+
+func appliquer(bouton: Button) -> void:
+	bouton.pressed.emit()
+	var until := Time.get_ticks_msec() + 60000
+	while Time.get_ticks_msec() < until:
+		await process_frame
+		if not app.waiting and app.coach._file.is_empty(): break
+	await settle()
+
+## Un seul remplacement, sans état fabriqué : après avoir suivi le reste de l'alerte, le manager remet lui-même
+## (commande réelle set_lineup) un titulaire fatigué sorti par le conseil.
+func un_seul_remplacement() -> void:
+	for essai in 4:
+		var changes: Array = Avis.fatigue(app.model).get("action", {}).get("changements", [])
+		if changes.is_empty(): break
+		app.coach.fermer_bulle()
+		app._navigate("Bureau"); await settle(40)
+		forme_annonce(changes.size())
+		var annonce := noms_bulle()
+		var en_plus := reste_annonce()
+		var avant_modele: Dictionary = app.model
+		var bouton: Button = app.find_child("GabiBureauSuivre", true, false)
+		if bouton == null: check(false, "Bouton « Suivre le conseil » du conseil suivant"); return
+		await appliquer(bouton)
+		verifier_annonce(annonce, en_plus, avant_modele, titulaires(avant_modele), titulaires(app.model))
+	app.coach.fermer_bulle()
+	var xv := titulaires(app.model)
+	for slot: int in xv_depart:
+		var ancien := str(xv_depart[slot])
+		if ancien == str(xv[slot]) or Avis.condition(Avis.joueur(app.model, ancien)) >= 70.0: continue
+		app._command("set_lineup", {"playerId": ancien, "slot": slot}); await wait_model()
+		break
+	app._navigate("Bureau"); await settle(40)
+	var seul: Array = Avis.fatigue(app.model).get("action", {}).get("changements", [])
+	check(seul.size() == 1, "Un titulaire fatigué remis sur la feuille : un seul remplacement proposé (%d)" % seul.size())
+	if seul.size() != 1: return
+	forme_annonce(1)
+	await capture("gabi-un-remplacement")
+	var ligne := noms_bulle()
+	var modele: Dictionary = app.model
+	var suivre_seul: Button = app.find_child("GabiBureauSuivre", true, false)
+	if suivre_seul == null: check(false, "Bouton « Suivre le conseil » du remplacement unique"); return
+	await appliquer(suivre_seul)
+	verifier_annonce(ligne, 0, modele, titulaires(modele), titulaires(app.model))
 	app.coach.fermer_bulle()
 
 ## Avant le coup d'envoi : « Déléguer le match », case « Confier aussi la composition au staff » cochée par défaut.
