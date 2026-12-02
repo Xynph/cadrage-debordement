@@ -23,7 +23,8 @@ func _build_adjoint() -> void:
 	_bulle.name = "GabiBulle"
 	_bulle.mouse_filter = Control.MOUSE_FILTER_STOP
 	var style := StyleBoxFlat.new()
-	style.bg_color = Charte.PANNEAU_3
+	# Choix de Léo (02/12/2026, couleur A) : bulle crème façon BD, texte encre (15,7:1), comme le grand ballon du guide.
+	style.bg_color = Charte.PAPIER
 	style.set_corner_radius_all(Charte.RAYON_PANNEAU)
 	style.anti_aliasing = true
 	for side in [SIDE_LEFT, SIDE_RIGHT]: style.set_content_margin(side, 18)
@@ -40,7 +41,7 @@ func _build_adjoint() -> void:
 	var head := HBoxContainer.new(); head.mouse_filter = Control.MOUSE_FILTER_IGNORE; column.add_child(head)
 	_bulle_titre = Label.new(); _bulle_titre.name = "GabiBulleTitre"
 	_bulle_titre.add_theme_font_override("font", C.BOLD)
-	_bulle_titre.add_theme_color_override("font_color", C.IVORY)
+	_bulle_titre.add_theme_color_override("font_color", Charte.ENCRE)
 	_bulle_titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_bulle_titre.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	head.add_child(_bulle_titre)
@@ -48,18 +49,18 @@ func _build_adjoint() -> void:
 	fermer.tooltip_text = "Fermer la bulle"
 	fermer.focus_mode = Control.FOCUS_NONE
 	fermer.custom_minimum_size = Vector2(32, 30)
-	_habiller(fermer, false, Charte.PANNEAU)
+	_habiller_papier(fermer, false)
 	fermer.pressed.connect(fermer_bulle)
 	head.add_child(fermer)
 	_bulle_texte = Label.new(); _bulle_texte.name = "GabiBulleTexte"
 	_bulle_texte.add_theme_font_override("font", C.BODY)
-	_bulle_texte.add_theme_color_override("font_color", C.IVORY)
+	_bulle_texte.add_theme_color_override("font_color", Charte.ENCRE)
 	_bulle_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_bulle_texte)
 	# Détail dépliable (noms, remplaçants…) : la bulle reste courte, le coach déplie s'il veut.
 	_bulle_detail = Label.new(); _bulle_detail.name = "GabiBulleDetail"
 	_bulle_detail.add_theme_font_override("font", C.BODY)
-	_bulle_detail.add_theme_color_override("font_color", C.MUTED)
+	_bulle_detail.add_theme_color_override("font_color", Charte.ENCRE_2)
 	_bulle_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_bulle_detail.hide()
 	column.add_child(_bulle_detail)
@@ -67,7 +68,7 @@ func _build_adjoint() -> void:
 	_bulle_actions.add_theme_constant_override("separation", 8)
 	_bulle_actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_bulle_actions)
-	var trait_ := ColorRect.new(); trait_.name = "GabiBulleTrait"; trait_.color = Charte.FILET
+	var trait_ := ColorRect.new(); trait_.name = "GabiBulleTrait"; trait_.color = Color(Charte.ENCRE, .16)
 	trait_.custom_minimum_size.y = 1; trait_.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(trait_)
 	_bulle_menu = HBoxContainer.new(); _bulle_menu.name = "GabiBulleMenu"
@@ -134,10 +135,10 @@ func _montrer(contenu: Dictionary) -> void:
 			_button(_bulle_menu, "Ton avis, Gabi ?", "GabiMenuAvis", demander_avis)
 		_button(_bulle_menu, "Aide de l'écran", "GabiMenuAide", func(): fermer_bulle(); open_help())
 		_button(_bulle_menu, "Visite guidée", "GabiMenuVisite", func(): fermer_bulle(); open_tour())
-	# Sur la bulle (PANNEAU_3), les pilules de repos sont noires (l'action principale reste crème).
+	# Sur la bulle crème, pilules de papier (l'action principale en aplat encre).
 	for row in [_bulle_actions, _bulle_menu]:
 		for pilule in row.get_children():
-			if pilule is Button: _habiller(pilule, bool(pilule.get_meta("actif", false)), Charte.PANNEAU)
+			if pilule is Button: _habiller_papier(pilule, bool(pilule.get_meta("actif", false)))
 	_bulle_menu.visible = _bulle_menu.get_child_count() > 0
 	_bulle_menu.get_parent().get_node("GabiBulleTrait").visible = _bulle_menu.visible and _bulle_actions.visible
 	var was_open := _bulle.visible
@@ -169,6 +170,28 @@ func _descendre() -> void:
 	_bulle_tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_bulle_tween.tween_property(_bulle, "position:y", target.y, 0.18)
 	_bulle_tween.tween_property(_bulle, "modulate:a", 1.0, 0.14)
+
+## Pilule posée sur la bulle crème (couleur A, 02/12/2026), sans bordure ni doré : repos papier soutenu et texte encre
+## (13,4:1), action principale en aplat encre et texte crème (15,7:1) ; focus : anneau encre.
+func _habiller_papier(button: Button, actif: bool) -> void:
+	button.set_meta("actif", actif)
+	var repos := Charte.ENCRE if actif else Charte.PAPIER_SURVOL
+	var survol := Charte.ENCRE.lightened(.16) if actif else Charte.PAPIER_PRESSE
+	var presse := Charte.ENCRE.lightened(.26) if actif else Charte.PAPIER_PRESSE.darkened(.06)
+	button.add_theme_stylebox_override("normal", _pilule(repos))
+	button.add_theme_stylebox_override("hover", _pilule(survol))
+	button.add_theme_stylebox_override("pressed", _pilule(presse))
+	# Indisponible : pilule de repos, texte encre 2 (5,4:1).
+	button.add_theme_stylebox_override("disabled", _pilule(Charte.PAPIER_SURVOL))
+	var anneau := _pilule(Color.TRANSPARENT)
+	anneau.border_color = Charte.ENCRE
+	anneau.set_border_width_all(2)
+	anneau.set_expand_margin_all(2)
+	button.add_theme_stylebox_override("focus", anneau)
+	var encre := Charte.PAPIER if actif else Charte.ENCRE
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(state, encre)
+	button.add_theme_color_override("font_disabled_color", Charte.ENCRE_2)
 
 func fermer_bulle() -> void:
 	if is_instance_valid(_bulle): _bulle.hide()

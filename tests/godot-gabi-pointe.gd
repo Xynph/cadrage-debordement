@@ -14,6 +14,7 @@ extends SceneTree
 ## - 1280 × 720 : textes de la carte « Premiers pas », de la bulle fixe et des boutons de la bulle ouverte à 13 px réels
 ##   au moins ; panneau des options ajusté à son contenu.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
+const Charte = preload("res://ui/charte.gd")
 const TAILLES := [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]
 var app: Control
 var checks := 0
@@ -133,6 +134,37 @@ func clic(p: Vector2) -> void:
 		await process_frame
 	await settle()
 
+## Fond d'un contrôle (StyleBoxFlat « panel », bouton « normal »/« disabled », ColorRect), transparent sinon.
+func fond_de(c: Control) -> Color:
+	if c is ColorRect: return (c as ColorRect).color
+	var style: StyleBox = null
+	# Un bouton plat ne peint pas son fond.
+	if c is Button and (c as Button).flat: return Color(0, 0, 0, 0)
+	if c is Button: style = c.get_theme_stylebox("disabled" if (c as Button).disabled else "normal")
+	elif c is Panel or c is PanelContainer: style = c.get_theme_stylebox("panel")
+	return (style as StyleBoxFlat).bg_color if style is StyleBoxFlat else Color(0, 0, 0, 0)
+
+## Couleur A des bulles (choix de Léo, 02/12/2026) : bulle crème, et chaque texte visible (Label, Button) à 4,5:1 au
+## moins sur ce qui est derrière lui (fonds composés de la bulle jusqu'au texte : case des noms, pilule…).
+func contrastes(nom: String, racine: Control) -> void:
+	if racine == null or not racine.is_visible_in_tree(): return
+	var papier := fond_de(racine)
+	check(papier.is_equal_approx(Charte.PAPIER), "%s : bulle crème (%s)" % [nom, papier.to_html(false)])
+	for n in racine.find_children("*", "Control", true, false):
+		var c := n as Control
+		if not (c is Label or c is Button) or not c.is_visible_in_tree() or str(c.get("text")).strip_edges().is_empty(): continue
+		var chaine: Array[Control] = []
+		var a: Node = c
+		while a != null and a != racine:
+			if a is Control: chaine.push_front(a)
+			a = a.get_parent()
+		var fond := papier
+		for maillon: Control in chaine: fond = fond.blend(fond_de(maillon))
+		var encre: Color = c.get_theme_color("font_disabled_color" if c is Button and (c as Button).disabled else "font_color")
+		var ratio: float = Charte.contraste(fond.blend(encre), fond)
+		print("GABI_CONTRASTE %s « %s » %s sur %s = %.2f" % [nom, str(c.get("text")).left(24), encre.to_html(false), fond.to_html(false), ratio])
+		check(ratio >= 4.5, "%s : « %s » à %.2f:1 sur son fond (4,5 au moins)" % [nom, str(c.get("text")).left(24), ratio])
+
 ## Pointe [base_a, bout, base_b] en coordonnées globales ; vide si le contrôle n'en déclare pas.
 func pointe(c: Control) -> PackedVector2Array:
 	var locale: PackedVector2Array = c.call("pointe") if c.has_method("pointe") else c.get_meta("pointe", PackedVector2Array())
@@ -191,7 +223,8 @@ func run() -> void:
 				app._navigate("Bureau"); await settle(10)
 		var zone_g: Control = app.root_content.find_child("GabiBureau", true, false)
 		var carte_apres: Control = app.root_content.find_child("GabiPremiersPasCarte", true, false)
-		print("GABI_POINTE %s zone=%s premiers pas apres=%s" % [nom, zone_g.get_global_rect() if zone_g else null, carte_apres != null and carte_apres.is_visible_in_tree()])		var figure_c: Control = coach._bureau_figure
+		print("GABI_POINTE %s zone=%s premiers pas apres=%s" % [nom, zone_g.get_global_rect() if zone_g else null, carte_apres != null and carte_apres.is_visible_in_tree()])
+		var figure_c: Control = coach._bureau_figure
 		check(is_instance_valid(figure_c) and figure_c.is_visible_in_tree(), nom + " : Gabi en pied au Bureau")
 		if not is_instance_valid(figure_c): continue
 		var figure := figure_c.get_global_rect()
@@ -202,6 +235,7 @@ func run() -> void:
 			var sous_fixe := couvertes(fixe.get_global_rect()).filter(func(s: String) -> bool: return not s.begins_with("GabiBureauSuivre"))
 			check(sous_fixe.is_empty(), nom + " : la bulle fixe ne couvre aucune commande " + str(sous_fixe))
 			polices(nom + " bulle fixe", fixe)
+			contrastes(nom + " bulle fixe", fixe)
 		else: print("GABI_POINTE %s pas de bulle fixe" % nom)
 		# Les commandes voisines de Gabi sont bien mesurées : tuiles Saison et portraits des cadres.
 		var noms := commandes().map(func(z: Array) -> String: return str(z[0]))
@@ -216,6 +250,7 @@ func run() -> void:
 		check(bulle.visible, nom + " : la bulle s'ouvre au clic sur Gabi")
 		check(coach._bulle_actions.visible and coach._bulle_actions.get_child_count() >= 2, nom + " : la bulle ouverte porte les actions du conseil")
 		polices(nom + " bulle ouverte", bulle)
+		contrastes(nom + " bulle ouverte", bulle)
 		if fixe != null: check(not fixe.is_visible_in_tree(), nom + " : une bulle à la fois (la bulle fixe s'efface)")
 		var cadre := bulle.get_global_rect()
 		print("GABI_POINTE %s bulle=%s buste=%s" % [nom, cadre, figure])
@@ -245,6 +280,7 @@ func run() -> void:
 				var sous_long := couvertes(cadre_long)
 				print("GABI_LONG %s %s bulle=%s effaces=%s couvre=%s" % [nom, fermeture, cadre_long, effacables(), sous_long])
 				check(sous_long.is_empty(), "%s message long (%s) : la bulle ne couvre aucun élément cliquable %s" % [nom, fermeture, sous_long])
+				if fermeture == "croix": contrastes(nom + " message long", bulle)
 				check(cadre_long.intersection(coach._bureau_figure.get_global_rect()).get_area() < 1.0, "%s message long : la bulle ne recouvre pas Gabi" % nom)
 				match fermeture:
 					"croix":

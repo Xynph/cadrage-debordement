@@ -82,7 +82,8 @@ func _disposer_bureau(zone: Control) -> void:
 	# Vraie bulle de BD : une pointe vers la tête de Gabi (posée avec lui, plus bas).
 	var bulle := BulleFixe.new()
 	bulle.name = "GabiBureauBulle"
-	bulle.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU_2))
+	# Couleur A (choix de Léo, 02/12/2026) : bulle crème façon BD, parole encre.
+	bulle.add_theme_stylebox_override("panel", _plat(Charte.PAPIER))
 	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zone.add_child(bulle)
 	# La bulle épouse sa parole (3 lignes au plus) et son bouton : pas de grand vide sous une seule ligne.
@@ -108,7 +109,7 @@ func _disposer_bureau(zone: Control) -> void:
 	parole.add_theme_font_size_override("font_size", corps)
 	# Interligne nul : la hauteur mesurée (texte_h) est celle du Label, la 3e ligne n'est jamais rognée.
 	parole.add_theme_constant_override("line_spacing", 0)
-	parole.add_theme_color_override("font_color", Charte.IVOIRE)
+	parole.add_theme_color_override("font_color", Charte.ENCRE)
 	parole.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bulle.add_child(parole)
 	parole.max_lines_visible = lignes_max
@@ -127,6 +128,10 @@ func _disposer_bureau(zone: Control) -> void:
 		_bureau_suivre.icon = C.icon_texture("arrow", Charte.IVOIRE)
 		_bureau_suivre.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_bureau_suivre.add_theme_constant_override("icon_max_width", C.px(20))
+		# Sur la bulle crème : pilule encre, texte crème (15,7:1), sans soulignement doré.
+		_habiller_papier(_bureau_suivre, true)
+		_bureau_suivre.flat = false
+		_bureau_suivre.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_bureau_suivre.pressed.connect(suivre_conseil.bind(action))
 		_bureau_suivre.tooltip_text = str(action.get("detail", "Applique la proposition de Gabi (tu peux toujours la défaire)"))
 		_bureau_suivre.disabled = app.waiting or not app._live().is_empty()
@@ -175,13 +180,26 @@ func _poser_remplacements(bulle: Control, zone: Rect2, remplacements: Array) -> 
 		var dispo := zone.size.x - (R.largeur("+%d" % plus, 18) + 40.0 if plus > 0 else 0.0)
 		# Noms entiers : le corps baisse pour les noms longs, jamais de coupure.
 		var taille := 20
-		while taille > 13 and R.largeur(sortant, taille) + R.largeur("  →  ", taille) + R.largeur(entrant, taille) + 6.0 > dispo: taille -= 1
-		var x := 0.0
+		while taille > 13 and R.largeur(sortant, taille) + R.largeur("  →  ", taille) + R.largeur(entrant, taille) + 6.0 + 16.0 > dispo: taille -= 1
+		# Sur la bulle crème, orange et vert de la charte n'atteignent que 1,9:1 : les noms gardent leurs teintes sur une
+		# case encre (cases rayon 6) : sortant 8,2:1, flèche 8,9:1, entrant 8,5:1.
+		var case_w := R.largeur(sortant, taille) + R.largeur("  →  ", taille) + R.largeur(entrant, taille) + 16.0
+		var case_noms := Panel.new()
+		case_noms.name = "GabiBureauNomsCase%d" % i
+		case_noms.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fond_case := StyleBoxFlat.new()
+		fond_case.bg_color = Charte.ENCRE
+		fond_case.set_corner_radius_all(maxi(3, C.px(6)))
+		fond_case.anti_aliasing = true
+		case_noms.add_theme_stylebox_override("panel", fond_case)
+		ligne.add_child(case_noms)
+		D.place(case_noms, Rect2(0, 1, case_w, NOM_LIGNE - 3.0))
+		var x := 8.0
 		for morceau: Array in [[sortant, R.ORANGE], ["  →  ", Charte.IVOIRE_2], [entrant, R.VERT]]:
 			var large := R.largeur(str(morceau[0]), taille)
 			D.text(ligne, x, 20.0, morceau[0], taille, morceau[1], 700, large + 2.0).mouse_filter = Control.MOUSE_FILTER_IGNORE
 			x += large
-		if plus > 0: R.pastille(ligne, x + 12.0, 20.0, "+%d" % plus, Charte.IVOIRE_2, "", "GabiBureauNomsPlus", 18)
+		if plus > 0: R.pastille(ligne, x + 20.0, 20.0, "+%d" % plus, Charte.ENCRE, "", "GabiBureauNomsPlus", 18)
 
 ## Ce que Gabi dit dans sa bulle du Bureau : le détail de l'action proposée, sinon le texte du conseil ; vide sans conseil.
 func _parole_conseil(conseil: Dictionary) -> String:

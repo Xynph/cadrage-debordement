@@ -142,7 +142,8 @@ func bandeau_et_gabi() -> void:
 	var bulle := app.find_child("GabiBureauBulle", true, false) as Panel
 	if bulle != null:
 		var fond := bulle.get_theme_stylebox("panel") as StyleBoxFlat
-		check(fond != null and fond.bg_color.is_equal_approx(Charte.PANNEAU_2), "Bulle de Gabi en panneau-2")
+		# Couleur A des bulles de Gabi (crème façon BD) : accord « Léo via le directeur, 02/12 » ; seule la valeur attendue change.
+		check(fond != null and fond.bg_color.is_equal_approx(Charte.PAPIER), "Bulle de Gabi en crème (papier)")
 	if app.model.get("next") is Dictionary and not app.model.next.is_empty(): check(ancre("OfficeFaceAFace"), "Face-à-face chiffré des deux clubs présent")
 
 ## Carte du prochain match (accord de Léo via le directeur, 30/11) : « Préparer le match » et « Dossier adverse » tiennent
