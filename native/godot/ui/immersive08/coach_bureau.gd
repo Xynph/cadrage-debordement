@@ -76,6 +76,9 @@ func _disposer_bureau(zone: Control) -> void:
 	if detail.is_empty():
 		_poser_figure_bureau(zone, w, h, pad, buste_w, buste_h)
 		return
+	# Textes de la bulle (parole, noms, « Suivre le conseil ») à 13 px réels au moins, même en 1280 × 720 (comme la carte Premiers pas).
+	var plancher_page := C.plancher
+	C.plancher = maxi(plancher_page, 14)
 	# Vraie bulle de BD : une pointe vers la tête de Gabi (posée avec lui, plus bas).
 	var bulle := BulleFixe.new()
 	bulle.name = "GabiBureauBulle"
@@ -120,12 +123,14 @@ func _disposer_bureau(zone: Control) -> void:
 	if not action.is_empty():
 		_bureau_suivre = Link.styled_button(bulle, Rect2(inc + 14, bulle_h - 8 - maxf(36.0, ceilf(25.5 / (C.density * .95))), bulle_w - inc - 28, maxf(36.0, ceilf(25.5 / (C.density * .95)))), str(action.get("libelle", "Suivre le conseil")), 20, Charte.IVOIRE, "GabiBureauSuivre")
 		_bureau_suivre.add_theme_font_override("font", Charte.texte_moyen())
+		_bureau_suivre.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 		_bureau_suivre.icon = C.icon_texture("arrow", Charte.IVOIRE)
 		_bureau_suivre.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_bureau_suivre.add_theme_constant_override("icon_max_width", C.px(20))
 		_bureau_suivre.pressed.connect(suivre_conseil.bind(action))
 		_bureau_suivre.tooltip_text = str(action.get("detail", "Applique la proposition de Gabi (tu peux toujours la défaire)"))
 		_bureau_suivre.disabled = app.waiting or not app._live().is_empty()
+	C.plancher = plancher_page
 	_poser_figure_bureau(zone, w, h, pad, buste_w, buste_h)
 	if is_instance_valid(_bureau_figure):
 		bulle.cible = _bureau_figure.position + Vector2(_bureau_figure.size.x * 0.5, _bureau_figure.size.y * 0.3) - bulle.position
