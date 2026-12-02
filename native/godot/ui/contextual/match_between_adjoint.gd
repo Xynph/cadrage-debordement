@@ -167,6 +167,7 @@ func _remplir_adjoint(conseil: Variant, live: Dictionary, direct: Dictionary, ap
 		var etiquette := _texte("« %s »" % str(phrase[0]), 22, phrase[1], true)
 		etiquette.add_theme_font_override("font", Charte.texte_moyen())
 		etiquette.max_lines_visible = 4 if phrases.size() == 1 else 2
+		etiquette.set_meta("lignes_origine", etiquette.max_lines_visible)
 		etiquette.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		etiquette.tooltip_text = "\n".join(raisons) if not raisons.is_empty() else str(phrase[0])
 		etiquette.mouse_filter = Control.MOUSE_FILTER_PASS
