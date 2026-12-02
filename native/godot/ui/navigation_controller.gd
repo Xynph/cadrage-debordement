@@ -545,6 +545,9 @@ func _travel(direction: int) -> void:
 	_restoring = true
 	cursor = next
 	if entry.get("reading") is Dictionary: U.apply_reading(app, entry.reading)
+	# Onglet de Sélections : celui de l’étape. La mémoire de lecture peut porter la destination, posée avant la navigation
+	# (bouton « N convoqués » de la vue d’ensemble) : Précédent restait alors sur Disponibilités.
+	if entry.route == "Sélections": app.management_ui.international_section = str(entry.detail.get("section", ""))
 	# Disponibilités ouvertes depuis une fiche nationale : Précédent / Suivant y remet le filtre, ailleurs il est retiré.
 	if entry.route == "Sélections": load("res://ui/selections_visuel.gd").filtrer_nation(app, str(entry.get("nation_dispo", "")))
 	if entry.route == "Effectif":
