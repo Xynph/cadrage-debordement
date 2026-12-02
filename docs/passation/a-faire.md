@@ -165,6 +165,6 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - Critère de fin : option choisie par Léo, intégrée, testée (signe présent seulement quand un mot attend, éteint après lecture).
 
 ### P3. Gabi : détails relevés au contrôle de #1454 (02/12/2026, non bloquants)
-- « 0 sur 3 » : carte et guidage comptent la même liste ; 3 pas seulement quand la carrière n'a pas de préparation (créée sans départ choisi : tests, sondes), amicaux et stage n'existant pas. L'écran de création envoie toujours un départ (5 pas). À trancher : départ « Veille du match », amicaux et stage (confiés au staff, non modifiables) restent listés comme à faire.
+- « 0 sur 3 » : carte et guidage comptent la même liste ; 3 pas seulement quand la carrière n'a pas de préparation (créée sans départ choisi : tests, sondes), amicaux et stage n'existant pas. L'écran de création envoie toujours un départ (5 pas). Départ « Veille de la 1re journée » : amicaux et stage, menés par le staff et non modifiables, comptent FAIT (« 2 sur 5 » d'emblée ; décision du directeur, 02/12, réversible ; `gabi_premiers_pas._regle`, `godot-gabi-guidage`).
 - À 2560×1440, le bas de la bulle ouverte dépasse de quelques pixels sous le bloc Saison (rien de couvert).
 - La bulle ouverte se referme seule après le temps de lecture.

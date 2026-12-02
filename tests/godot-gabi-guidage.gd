@@ -270,7 +270,36 @@ func run() -> void:
 	app.coach.profile.data.erase(PremiersPas.CLE)
 	app.model.meta.season = 2
 	await deux_gabi(false, " (ancien profil, carrière avancée)")
+	# Décision du directeur (02/12, réversible) : à la veille de la 1re journée le staff a mené la préparation, les
+	# amicaux et le stage (non modifiables) comptent FAIT ; au départ « Reprise de ton club » ils restent à faire.
+	app.model.meta.season = 1 # valeur forcée ci-dessus, gardée par le modèle partiel
+	await depart("veille", 2, ["amicaux", "stage"])
+	await aller("Club"); await attendre_reaction()
+	await aller("Bureau")
+	check(cle_courante() == "composition", "Veille : après le Club, premier pas faisable, le XV (" + cle_courante() + ")")
+	await depart("club", 0, [])
+	await aller("Club"); await attendre_reaction()
+	await aller("Bureau")
+	check(cle_courante() == "amicaux", "Reprise : après le Club, les amicaux (" + cle_courante() + ")")
 	fin()
+
+## Nouvelle carrière avec ce départ : 5 pas affichés, `faits` déjà faits, guide sur le conseil.
+func depart(start: String, faits: int, deja: Array) -> void:
+	var suffixe := " (départ « %s »)" % start
+	app.coach.profile.data.erase(PremiersPas.CLE)
+	app._command("new_career", {"club": 0, "mode": "world-champ", "start": start}); await wait_model()
+	# Rendez-vous du club seulement : les décisions de la reprise restent au manager (non confiées à Gabi).
+	await load("res://qa_runner.gd").settle_club_meetings(app, self, check)
+	await aller("Bureau")
+	var liste := PremiersPas.objectifs(app.model, app.coach.profile.data)
+	check(liste.size() == 5, "5 pas affichés (%d)" % liste.size() + suffixe)
+	for objectif: Dictionary in liste:
+		if objectif.cle in ["amicaux", "stage"]: check(bool(objectif.fait) == (objectif.cle in deja), "« %s » fait=%s" % [objectif.cle, objectif.fait] + suffixe)
+	check(PremiersPas.faits(liste) == faits, "%d sur 5 attendu (%d)" % [faits, PremiersPas.faits(liste)] + suffixe)
+	var libelle: Node = app.root_content.find_child("GabiPremiersPas_libelle", true, false)
+	var texte := str(libelle.get("text")) if libelle != null else ""
+	check(texte == "PREMIERS PAS · %d SUR 5" % faits, "Bandeau « %d SUR 5 » (%s)" % [faits, texte] + suffixe)
+	check(cle_courante() == "conseil", "Guide sur le conseil (" + cle_courante() + ")" + suffixe)
 
 ## « La reprise » de la Préparation est ouverte.
 ## Ordre d'Échap pendant le guidage : la sous-page ouverte se referme, puis le champ focalisé rend le focus ; ensuite

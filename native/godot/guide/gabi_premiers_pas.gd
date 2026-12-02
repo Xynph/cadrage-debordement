@@ -66,6 +66,11 @@ static func _stage(model: Dictionary, cle: String = "stage") -> Variant:
 		if decision is Dictionary and decision.get("key") == cle: return decision
 	return null
 
+## Décision de préparation réglée : arrêtée, ou plus modifiable (départ « Veille de la 1re journée » : menée par le
+## staff sans choix enregistré). Un pas impossible à faire bloquerait le guidage (décision du directeur, 02/12).
+static func _regle(decision: Dictionary) -> bool:
+	return decision.get("selected") != null or not bool(decision.get("editable", true))
+
 static func _poste_faible(model: Dictionary) -> String:
 	var data: Variant = model.get("decisions", {}).get("recruitment") if model.get("decisions") is Dictionary else null
 	if not data is Dictionary or not data.get("needs") is Array: return ""
@@ -90,7 +95,7 @@ static func objectifs(model: Dictionary, donnees: Dictionary) -> Array:
 			"amicaux":
 				var programme: Variant = _stage(model, "amicaux")
 				if programme == null: continue
-				fait = programme.get("selected") != null
+				fait = _regle(programme)
 				objectif.fait = fait
 				objectif.titre = "Les matchs amicaux"
 				objectif.texte = "Avant la reprise, on fixe les amicaux : peu, pour garder du jus, ou beaucoup, pour lancer les jeunes. Choisis, ou laisse-moi faire."
@@ -99,7 +104,7 @@ static func objectifs(model: Dictionary, donnees: Dictionary) -> Array:
 			"stage":
 				var decision: Variant = _stage(model)
 				if decision == null: continue
-				fait = decision.get("selected") != null
+				fait = _regle(decision)
 				objectif.fait = fait
 				objectif.titre = "Le stage de préparation"
 				objectif.texte = "Le stage, c'est toi qui l'orientes : foncier, cohésion ou tactique. Choisis, je te dirai ce que j'en pense."
