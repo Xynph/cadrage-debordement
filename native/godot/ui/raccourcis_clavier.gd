@@ -8,6 +8,7 @@ extends Node
 const NOM := "RaccourcisClavier"
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
+const Navigation = preload("res://ui/navigation_controller.gd")
 ## Ancienne indication « prochain message » gardée pour la retirer des infobulles déjà écrites.
 const INDICES := [" · Espace : continuer", " · Espace : prochain message"]
 ## Table unique des raccourcis : [touche, libellé court, explication, dans le pied de page]. Pied de page, paramètres et aide F1 la lisent.
@@ -111,7 +112,7 @@ func actif() -> bool:
 
 func _fenetre_ouverte(noeud: Node) -> bool:
 	for enfant in noeud.get_children():
-		if enfant is Window and enfant.visible and not enfant.is_queued_for_deletion(): return true
+		if enfant is Window and enfant.visible and not enfant.is_queued_for_deletion() and not Navigation.est_infobulle(enfant): return true
 		if _fenetre_ouverte(enfant): return true
 	return false
 

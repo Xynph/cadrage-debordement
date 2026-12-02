@@ -239,10 +239,14 @@ static func build(app: Control) -> Control:
 		tabs.add_child(Sheet.build(app, international, fixture, available))
 	tabs.current_tab = maxi(0, sections.find(app.management_ui.get("international_section", "")))
 	var depart := maxi(0, sections.find(app.management_ui.get("international_section", "")))
+	# Onglet affiché : le moteur réémet l'onglet de départ à l'entrée dans l'arbre, ce n'est pas un changement.
+	var affiche: Array[int] = [depart]
 	tabs.tab_changed.connect(func(index: int):
 		Visuel._fermer_fenetre(app)
 		if index != depart: app.management_ui.international_cible = ""
 		app.management_ui.international_section = sections[index]
+		if index != affiche[0] and is_instance_valid(app.navigation_controller): app.navigation_controller.noter_onglet()
+		affiche[0] = index
 		# Un changement d'onglet retire le filtre de nation : la page Disponibilités, déjà construite, est refaite.
 		if index != depart and Visuel.filtre_nation_actif(app):
 			Visuel.filtrer_nation(app, "")

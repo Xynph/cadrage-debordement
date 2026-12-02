@@ -126,6 +126,13 @@ func capture_current() -> void:
 	_store_roster_reading(history[cursor])
 	history[cursor].reading = U.reading_snapshot(app)
 
+## Onglet de Sélections choisi sans rendu : l'entrée courante suit, sinon son retour par Précédent la recrée et
+## l'historique tourne en rond. Appelé par le seul changement d'onglet (d'autres appelants posent la destination
+## avant de naviguer : l'entrée de départ ne doit pas la recevoir).
+func noter_onglet() -> void:
+	if app == null or _restoring or cursor < 0 or app.route != "Sélections" or history[cursor].route != app.route: return
+	history[cursor].detail = _reading_location(app.route)
+
 func _store_roster_reading(entry: Dictionary) -> void:
 	if entry.route != "Effectif": return
 	entry.roster = app.management_ui.roster.duplicate(true)
@@ -239,6 +246,10 @@ func handle_shortcut(event: InputEvent) -> bool:
 		if reader != null and not _blocked(reader):
 			_travel(-1 if code == KEY_LEFT else 1)
 			return true
+	# F1 reste disponible pendant la mesure de la machine, comme « Aide du coach » des Réglages.
+	if code == KEY_F1 and not event.ctrl_pressed and not event.alt_pressed and app.waiting and app.last_command == "league_benchmark" and _attente_seule():
+		app._open_coach()
+		return true
 	var save_shortcut: bool = code==KEY_S and event.ctrl_pressed and not event.alt_pressed
 	if _blocked(null,save_shortcut): return false
 	if save_shortcut and app._has_career():
@@ -604,9 +615,13 @@ func _blocked(ignore: Window = null, save_shortcut: bool = false) -> bool:
 		if not retry: return true
 	return _has_popup(app, ignore)
 
+## Infobulle native (PopupPanel « TooltipPanel » posée sous le contrôle survolé) : ce n'est pas une fenêtre ouverte.
+static func est_infobulle(node: Node) -> bool:
+	return node is PopupPanel and (node as PopupPanel).theme_type_variation == &"TooltipPanel"
+
 func _has_popup(node: Node, ignore: Window) -> bool:
 	for child in node.get_children():
-		if child is Window and child != ignore and child.visible and not child.is_queued_for_deletion(): return true
+		if child is Window and child != ignore and child.visible and not child.is_queued_for_deletion() and not est_infobulle(child): return true
 		if _has_popup(child, ignore): return true
 	return false
 

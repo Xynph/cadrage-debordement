@@ -313,6 +313,43 @@ func verifier_classement(id: String) -> void:
 		await clic(calque.find_child("ClassementNation_NZL", true, false) as Control, "Vue d'ensemble : ligne NZL")
 		check(fenetre() == null and fiche() == "NZL", "Vue d'ensemble : la ligne ouvre la fiche NZL")
 
+## Précédent / Suivant après un aller-retour d'onglet puis l'ouverture d'une nation : l'historique remonte jusqu'au Bureau
+## puis redescend jusqu'à la fiche (un onglet choisi sans changer d'écran ne recrée pas d'entrée en boucle).
+func verifier_historique_onglets(id: String) -> void:
+	if fenetre() != null: load("res://ui/selections_visuel.gd")._fermer_fenetre(app)
+	app.management_ui.erase("international_section")
+	if app.management_ui.get("international") is Dictionary: app.management_ui.international.navigation_id = ""
+	app.navigation_controller.reset()
+	app._navigate("Bureau")
+	await settle()
+	await clic(nomme("Nav_Sélections"), "Historique : menu Sélections")
+	await clic(nomme("InternationalTab_availability"), "Historique : onglet Disponibilités")
+	await clic(nomme("InternationalTab_callups"), "Historique : onglet Convocations")
+	var lien := nomme("OpenNation_" + id)
+	if lien == null: lien = nomme("ClassementNation_" + id)
+	if lien != null: await clic(lien, "Historique : nation " + id)
+	else:
+		app.navigation_controller.open_entity({"kind": "nation", "id": id})
+		await settle()
+	check(fiche() == id, "Historique : fiche ouverte (%s)" % fiche())
+	await touche(KEY_LEFT, true)
+	check(app.route == "Sélections" and fiche().is_empty(), "Historique : premier Précédent, vue d'ensemble (route %s, fiche « %s »)" % [app.route, fiche()])
+	await touche(KEY_LEFT, true)
+	check(app.route == "Bureau", "Historique : second Précédent, retour au Bureau (route %s, onglet %s)" % [app.route, onglet()])
+	await touche(KEY_RIGHT, true)
+	check(app.route == "Sélections" and fiche().is_empty(), "Historique : premier Suivant, vue d'ensemble (route %s)" % app.route)
+	await touche(KEY_RIGHT, true)
+	check(fiche() == id, "Historique : second Suivant, la fiche (« %s », route %s)" % [fiche(), app.route])
+	# Disponibilités ouvertes depuis la vue d'ensemble : l'étape de départ reste dans l'historique.
+	await clic(nomme("InternationalNationDirectory"), "Historique : ← Sélections")
+	var avant: int = app.navigation_controller.cursor
+	load("res://ui/international_availability.gd").open(app)
+	await settle()
+	check(onglet() == "Disponibilités", "Historique : Disponibilités ouvertes (%s)" % onglet())
+	var historique: Array = app.navigation_controller.history
+	var rang: int = app.navigation_controller.cursor
+	check(rang == avant + 1 and historique[avant].detail.get("section") != "availability", "Historique : l'étape de départ reste distincte des Disponibilités (rang %d après %d)" % [rang, avant])
+
 func run() -> void:
 	root.size = Vector2i(1280, 720)
 	app = load("res://main.tscn").instantiate()
@@ -333,5 +370,6 @@ func run() -> void:
 	await verifier_pastilles("FRA")
 	await verifier_bilan("FRA")
 	await verifier_classement("FRA")
+	await verifier_historique_onglets("FRA")
 	print("NATION_LIENS ", JSON.stringify({"checks": checks, "failures": failures}))
 	await app._close(0 if failures.is_empty() else 1)

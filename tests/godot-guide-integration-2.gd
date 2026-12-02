@@ -47,6 +47,37 @@ func priority_controls() -> void:
 			check(not visible_paint_overlaps(button), "Promotion visible hors de la peinture du coach")
 	await capture("coach-formation-commandes-1920")
 	app.coach.close(); await settle()
+## Pendant la mesure de la machine (état d'attente posé à la main : le test ne dépend pas de sa durée réelle), une
+## demande explicite d'aide (Réglages ou F1) ouvre quand même Gabi ; une autre attente la retient toujours.
+func aide_pendant_la_mesure() -> void:
+	app.coach.close(); await settle()
+	app.preferences_window(); await settle(); await moteur_libre()
+	var reglages: AcceptDialog
+	for dialog in app.find_children("*", "AcceptDialog", false, false):
+		if dialog.visible: reglages = dialog
+	check(reglages != null, "Paramètres disponibles pendant la mesure")
+	if reglages == null: return
+	var commande: String = app.last_command
+	app.waiting = true; app.last_command = "league_benchmark"
+	for button in reglages.find_children("*", "Button", true, false):
+		if button.text == "Aide du coach": button.pressed.emit(); break
+	await settle()
+	check(app.coach.visible and app.coach.expanded, "Aide du coach cliquée pendant la mesure : l'aide s'ouvre")
+	app.coach.close(); await settle()
+	for appui in [true, false]:
+		var event := InputEventKey.new(); event.keycode = KEY_F1; event.physical_keycode = KEY_F1; event.pressed = appui
+		Input.parse_input_event(event); await process_frame
+	await settle()
+	check(app.coach.visible and app.coach.expanded, "F1 pendant la mesure : l'aide s'ouvre")
+	app.coach.close(); await settle()
+	app.last_command = "advance_day"
+	app.coach.open_help(); await settle()
+	check(not app.coach.expanded, "Pendant une autre attente, l'aide reste retenue")
+	app.waiting = false; app.last_command = commande
+	await settle()
+	# Le calque des premiers pas redessiné par ces ouvertures ne doit pas survivre au coach détruit en fin de suite.
+	var guidage := app.get_node_or_null("GabiGuidage")
+	if guidage != null: guidage.free()
 func corps() -> void:
 	await priority_controls()
 	app._navigate("Match"); await settle()
@@ -77,3 +108,4 @@ func corps() -> void:
 			if button.text == "Aide du coach": button.pressed.emit(); break
 	await settle()
 	check(app.coach.visible and app.coach.expanded, "Réactivation depuis les paramètres")
+	await aide_pendant_la_mesure()

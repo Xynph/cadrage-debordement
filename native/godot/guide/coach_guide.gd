@@ -286,7 +286,9 @@ func _save() -> bool:
 	return saved
 
 func _blocked() -> bool:
-	if not is_instance_valid(app) or app.closing or app.waiting: return true
+	# La mesure de la machine (lecture seule, écran libre) ne retient pas une aide demandée par le joueur ; les bulles
+	# spontanées vérifient elles-mêmes app.waiting.
+	if not is_instance_valid(app) or app.closing or (app.waiting and app.last_command != "league_benchmark"): return true
 	# Intro à l'écran : rien ne s'ouvre dessous (le « bienvenue » serait vu nulle part et son premier affichage
 	# coûterait une image figée en pleine animation) ; main.gd réexamine le contexte à la fin de l'intro.
 	if intro_on_screen(app): return true
