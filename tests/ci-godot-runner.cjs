@@ -108,3 +108,82 @@ test('le lanceur de shard exécute en parallèle, garde chaque journal et compte
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// Faux verts des lanceurs (02/12/2026) : essais sur un dépôt factice (copie de ci/ et suites inventées).
+const HERITEE = '// CD_MODES_' + 'HERITES\nprocess.exit(3);\n';
+const posix = file => file.replace(/\\/g, '/');
+function fauxDepot(suites) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-faux-vert-'));
+  fs.cpSync(path.join(root, 'ci'), path.join(dir, 'ci'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'tests'));
+  for (const [name, body] of Object.entries(suites)) fs.writeFileSync(path.join(dir, 'tests', name), body);
+  fs.writeFileSync(path.join(dir, 'godot'), '#!/bin/sh\necho "4.7.2.stable.official.faux"\n', { mode: 0o755 });
+  return dir;
+}
+function lancer(dir, script, args, extra = {}) {
+  return spawnSync('bash', [posix(path.join(dir, 'ci', script)), ...args], { encoding: 'utf8', timeout: 60000,
+    env: { ...process.env, [EXE]: '', [EXECUTABLE]: posix(path.join(dir, 'godot')), NODE_OPTIONS: '',
+      GITHUB_STEP_SUMMARY: posix(path.join(dir, 'resume-lanceur.md')), ...extra } });
+}
+function listeDe(dir, files) {
+  const list = path.join(dir, 'liste.txt');
+  fs.writeFileSync(list, files.join('\n') + '\n');
+  return posix(list);
+}
+function enLigne(dir, suites) {
+  const out = path.join(dir, 'sortie');
+  const r = lancer(dir, 'en-ligne-run.sh', [posix(out)], { CD_EL_SUITES: suites, CD_EL_CAPTURES: 'false', CD_EL_MESURES: 'false' });
+  const read = name => fs.existsSync(path.join(out, name)) ? fs.readFileSync(path.join(out, name), 'utf8') : '';
+  return { ...r, resume: read('resume.md'), echecs: read('echecs.txt'), liste: read('suites.txt'), journal: read('suites.log') };
+}
+
+test('un filtre des anciens modes en panne rend les deux lanceurs rouges, jamais « toutes exclues »', { skip: !unix && 'bash POSIX requis' }, () => {
+  const dir = fauxDepot({ 'rouge.cjs': 'process.exit(3);\n' });
+  try {
+    fs.writeFileSync(path.join(dir, 'ci/legacy-modes.cjs'), "throw new Error('filtre en panne');\n");
+    const list = listeDe(dir, ['tests/rouge.cjs']);
+    for (const [script, args] of [['run-godot-suites.sh', [list, 'Essai']], ['run-shard-suites.sh', [list, 'Essai', '1']]]) {
+      const r = lancer(dir, script, args);
+      assert.equal(r.status, 1, script + ' : ' + r.stdout + r.stderr);
+      assert.match(r.stderr, /filtre en panne/, script);
+      assert.doesNotMatch(r.stderr, /rien à exécuter/, script);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('en ligne, une suite demandée mais héritée est « EXCLUE, non exécutée » et rouge ; les shards gardent leur 0', { skip: !unix && 'bash POSIX requis' }, () => {
+  const dir = fauxDepot({ 'heritee.cjs': HERITEE });
+  try {
+    const list = listeDe(dir, ['tests/heritee.cjs']);
+    for (const [script, args] of [['run-godot-suites.sh', [list, 'Essai']], ['run-shard-suites.sh', [list, 'Essai', '1']]]) {
+      const r = lancer(dir, script, args);
+      assert.equal(r.status, 0, script + ' : ' + r.stdout + r.stderr);
+      assert.match(r.stderr, /sont exclues .* rien à exécuter/, script);
+    }
+    const r = enLigne(dir, 'heritee');
+    assert.equal(r.status, 1, r.resume + r.stdout + r.stderr);
+    assert.match(r.resume, /ECHEC : suite heritee EXCLUE, non exécutée/);
+    assert.doesNotMatch(r.resume, /- OK : /);
+    assert.match(r.echecs, /heritee EXCLUE, non exécutée/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('en ligne, une liste partiellement héritée joue le reste mais ne rend jamais « OK » au total', { skip: !unix && 'bash POSIX requis' }, () => {
+  const dir = fauxDepot({ 'heritee.cjs': HERITEE, 'ok.cjs': "console.log('ok 1 - essai');\n" });
+  try {
+    const r = enLigne(dir, 'heritee ok');
+    assert.equal(r.status, 1, r.resume + r.stdout + r.stderr);
+    assert.match(r.resume, /ECHEC : suite heritee EXCLUE, non exécutée/);
+    assert.match(r.echecs, /heritee EXCLUE, non exécutée/);
+    // Le compte annoncé ne contient que les suites réellement lancées.
+    assert.equal(r.liste, 'tests/ok.cjs\n');
+    assert.match(r.resume, /: suites \(1\)/);
+    assert.match(r.journal, /PASS tests\/ok\.cjs/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
