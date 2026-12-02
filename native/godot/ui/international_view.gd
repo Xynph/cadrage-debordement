@@ -77,6 +77,17 @@ static func open_target(app: Control, nation_id: String) -> bool:
 	app.management_ui.international = reading
 	return true
 
+## Arrivée sur un onglet précis depuis une autre lecture (fiche nationale : édition, disponibilités d'une nation) :
+## la fiche ouverte est quittée. Appelée par l'historique, après la mémoire de la page de départ.
+static func preparer_lecture(app: Control, lecture: Dictionary) -> void:
+	var etat: Dictionary = app.management_ui.get("international", {})
+	etat.navigation_id = ""
+	app.management_ui.international = etat
+	app.management_ui.international_cible = ""
+	app.management_ui.international_section = str(lecture.get("section", ""))
+	if lecture.get("edition") is Dictionary: app.management_ui.international_editions = (lecture.edition as Dictionary).duplicate()
+	if lecture.get("section") == "availability": Visuel.filtrer_nation(app, str(lecture.get("nation", "")))
+
 static func target_available(app: Control, nation_id: String) -> bool:
 	return not nation_id.is_empty() and not team_by_id(app.model, nation_id).is_empty()
 

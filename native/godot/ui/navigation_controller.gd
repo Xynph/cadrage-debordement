@@ -702,7 +702,9 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 	var destination := ""
 	var opened := true
 	match kind:
-		"menu": destination = str(target.route)
+		"menu":
+			destination = str(target.route)
+			if destination == "Sélections" and target.has("section"): app.Immersive.Selections.preparer_lecture(app, target)
 		"player", "squad":
 			destination = "Effectif"
 			# A full profile resolves its ID directly in the projected squad.

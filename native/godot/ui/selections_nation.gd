@@ -28,6 +28,9 @@ static func lire(app: Control, team: Dictionary) -> Dictionary:
 				rang = int(r.get("rank", 0))
 				points = float(r.get("points", 0))
 	var bilan := {"v": 0, "n": 0, "d": 0, "pour": 0, "contre": 0, "joues": 0}
+	# Compétition qui porte le bilan affiché : celle du dernier match joué (la tuile BILAN l'ouvre).
+	var dernier_joue := ""
+	var edition_bilan := {}
 	var prochain := {}
 	var editions: Array = []
 	for edition: Dictionary in international.get("editions", []):
@@ -50,6 +53,9 @@ static func lire(app: Control, team: Dictionary) -> Dictionary:
 				var nous := int(res.get("home" if domicile else "away", 0))
 				var eux := int(res.get("away" if domicile else "home", 0))
 				bilan.joues += 1
+				if edition_bilan.is_empty() or date > dernier_joue:
+					dernier_joue = date
+					edition_bilan = edition
 				bilan.pour += nous
 				bilan.contre += eux
 				if nous > eux: bilan.v += 1
@@ -69,9 +75,6 @@ static func lire(app: Control, team: Dictionary) -> Dictionary:
 		if a_av != b_av: return a_av
 		if a_av: return str(a.avenir) < str(b.avenir)
 		return str(a.dernier) > str(b.dernier))
-	var poste := {}
-	for job: Variant in international.get("jobs", []):
-		if job is Dictionary and str((job as Dictionary).get("nation", "")) == id: poste = job
 	var convoques: Array = []
 	var vus := {}
 	for convocation: Dictionary in international.get("callups", []):
@@ -86,7 +89,7 @@ static func lire(app: Control, team: Dictionary) -> Dictionary:
 			if p is Dictionary and str((p as Dictionary).get("nation", "")) == id and not vus.has(str((p as Dictionary).get("id", ""))):
 				convoques.append({"p": p, "from": str(p.get("from", "")), "through": str(p.get("through", ""))})
 	return {"id": id, "name": str(team.get("name", id)), "today": today, "classement": classement if classement is Array else [], "noms": iv._team_names(international), "rang": rang, "points": points,
-		"bilan": bilan, "prochain": prochain, "poste": poste, "editions": editions, "convoques": convoques}
+		"bilan": bilan, "edition_bilan": edition_bilan, "prochain": prochain, "editions": editions, "convoques": convoques}
 
 static func _source(app: Control, pid: String) -> String:
 	if pid.is_empty(): return ""
@@ -105,12 +108,10 @@ static func _fiche(app: Control, p: Dictionary) -> Dictionary:
 
 # ---------------------------------------------------------------- petites pièces
 
-static func _pastille(texte: String, couleur: Color, icone: String = "", taille: int = 20, id: String = "", action: Callable = Callable()) -> Control:
+static func _pastille(texte: String, couleur: Color, icone: String = "", taille: int = 20, id: String = "") -> Control:
 	var p := PastillesClub.pastille(texte, couleur, icone, "", taille, id)
 	SelVue._ignorer(p)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	# Pastille cliquable : bouton plat posé par-dessus (la taille de l'assistant d'action est figée avant la mise en page).
-	if action.is_valid(): SelVue._plat(p, action, id + "Lien", texte)
 	return p
 
 static func _txt(texte: String, taille: int, couleur: Color = Charte.IVOIRE) -> Label:
@@ -120,13 +121,21 @@ static func _rang_texte(n: int) -> String:
 	# Féminin : « Classée 1re » (la sélection).
 	return "1re" if n == 1 else "%de" % n
 
-static func _ouvrir_competitions(app: Control) -> void:
+## Onglet Compétitions sur CETTE édition (année, compétition, poule de la sélection ; Rencontres s'il n'y a pas de
+## classement). Passe par l'historique : « Précédent » revient à la fiche.
+static func _ouvrir_competition(app: Control, edition: Dictionary, nid: String) -> void:
 	Visuel._fermer_fenetre(app)
-	var lecture: Dictionary = app.management_ui.get("international", {})
-	lecture.navigation_id = ""
-	app.management_ui.international = lecture
-	app.management_ui.international_section = "editions"
-	app._render(false)
+	var tables: Array = edition.get("tables", []) if edition.get("tables") is Array else []
+	var poule := 0
+	for i in tables.size():
+		if (tables[i].get("rows", []) as Array).any(func(r: Dictionary): return str(r.get("teamId", "")) == nid): poule = i
+	app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "editions",
+		"edition": {"year": _iv()._edition_year(edition), "edition": edition.get("id", ""), "mode": 1 if tables.is_empty() else 0, "page": 0, "pool": poule}})
+
+## Page Disponibilités, réduite aux joueurs de cette sélection.
+static func _ouvrir_disponibilites(app: Control, nid: String) -> void:
+	Visuel._fermer_fenetre(app)
+	app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "availability", "nation": nid})
 
 static func _ouvrir_adversaire(app: Control, nid: String) -> void:
 	if nid.is_empty() or _iv().team_by_id(app.model, nid).is_empty(): return
@@ -141,9 +150,9 @@ static func _retour(app: Control) -> Button:
 	retour.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return retour
 
-static func _pilule_competition(app: Control, e: Dictionary, taille: int = 20) -> Button:
+static func _pilule_competition(app: Control, e: Dictionary, nid: String, taille: int = 20) -> Button:
 	var edition: Dictionary = e.edition
-	var b := Visuel._pilule(str(e.titre), e.couleur, func(): _ouvrir_competitions(app), "NationCompetition_" + str(edition.get("id", "")).validate_node_name(), "trophy", taille)
+	var b := Visuel._pilule(str(e.titre), e.couleur, func(): _ouvrir_competition(app, edition, nid), "NationCompetition_" + str(edition.get("id", "")).validate_node_name(), "trophy", taille)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return b
 
@@ -211,11 +220,11 @@ static func ligne_rencontre(app: Control, d: Dictionary, f: Dictionary, index: i
 	return cadre
 
 ## En-tête d'une compétition : pastille de couleur franche (clic = onglet Compétitions) puis le classement de la sélection.
-static func bandeau_edition(app: Control, e: Dictionary) -> Control:
+static func bandeau_edition(app: Control, e: Dictionary, nid: String) -> Control:
 	var rangee := HFlowContainer.new()
 	rangee.add_theme_constant_override("h_separation", C.px(10))
 	rangee.add_theme_constant_override("v_separation", C.px(6))
-	rangee.add_child(_pilule_competition(app, e))
+	rangee.add_child(_pilule_competition(app, e, nid))
 	var c: Dictionary = e.classement
 	if not c.is_empty() and int(c.get("played", 0)) > 0:
 		rangee.add_child(_pastille("Classée " + _rang_texte(int(c.get("rank", 0))), Charte.MORAL, "trophy", 20))
@@ -297,7 +306,7 @@ static func _bloc_rencontres(app: Control, d: Dictionary) -> Control:
 	for e: Dictionary in d.editions:
 		var bloc := C.v(4)
 		col.add_child(bloc)
-		bloc.add_child(bandeau_edition(app, e))
+		bloc.add_child(bandeau_edition(app, e, str(d.id)))
 		var i := 0
 		for f: Dictionary in e.rencontres:
 			bloc.add_child(ligne_rencontre(app, d, f, i))
@@ -383,7 +392,10 @@ static func _tuile(legende: String, valeur: String, couleur: Color, pastille: St
 	C.fill(l)
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	haut.add_child(l)
-	if not pastille.is_empty(): haut.add_child(SelVue._pastille(pastille, couleur.lerp(Charte.IVOIRE, .3), icone, 16))
+	# Sans pastille, la même place est réservée (invisible) : légendes et chiffres alignés d'une tuile à l'autre.
+	var marque := SelVue._pastille(pastille if not pastille.is_empty() else " ", couleur.lerp(Charte.IVOIRE, .3), icone, 16)
+	if pastille.is_empty(): marque.modulate.a = 0.0
+	haut.add_child(marque)
 	var chiffre := SelVue._anton(valeur, 46, Charte.IVOIRE)
 	chiffre.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(chiffre)
@@ -398,13 +410,18 @@ static func _chiffres(app: Control, d: Dictionary) -> Control:
 	var pr: Dictionary = d.prochain
 	var rang := int(d.rang)
 	var voir_rang := Callable()
-	if not (d.classement as Array).is_empty(): voir_rang = func(): SelVue._fenetre_classement(app, d.classement)
+	if not (d.classement as Array).is_empty(): voir_rang = func(): SelVue._fenetre_classement(app, d.classement, str(d.id))
 	tuiles.add_child(_tuile("RANG MONDIAL", "—" if rang <= 0 else str(rang), Charte.MORAL, "" if rang <= 0 else ("%s pts" % ("%.2f" % float(d.points)).replace(".", ",")), "trophy", "NationChiffreRang", voir_rang))
-	tuiles.add_child(_tuile("BILAN", "—" if int(b.joues) == 0 else "%d-%d-%d" % [b.v, b.n, b.d], Charte.CONDITION, "" if int(b.joues) == 0 else "%d J" % int(b.joues), "check", "NationChiffreBilan", func(): _ouvrir_competitions(app)))
+	var voir_bilan := Callable()
+	var edition_bilan: Dictionary = d.edition_bilan
+	if not edition_bilan.is_empty(): voir_bilan = func(): _ouvrir_competition(app, edition_bilan, str(d.id))
+	tuiles.add_child(_tuile("BILAN", "—" if int(b.joues) == 0 else "%d-%d-%d" % [b.v, b.n, b.d], Charte.CONDITION, "" if int(b.joues) == 0 else "%d J" % int(b.joues), "check", "NationChiffreBilan", voir_bilan))
 	var adv := "" if pr.is_empty() or str(pr.adv).is_empty() else str(d.noms.get(pr.adv, pr.adv))
 	var voir_adversaire := Callable()
 	if not pr.is_empty() and not _iv().team_by_id(app.model, str(pr.adv)).is_empty(): voir_adversaire = func(): _ouvrir_adversaire(app, str(pr.adv))
 	tuiles.add_child(_tuile("PROCHAIN MATCH", "—" if pr.is_empty() else SelVue._jj_mm(str(pr.date)), Charte.INTENSIF, adv, "hourglass", "NationChiffreProchain", voir_adversaire))
 	var n: int = (d.convoques as Array).size()
-	tuiles.add_child(_tuile("JOUEURS DU CLUB CONVOQUÉS", str(n), Charte.REPOS, "", "people", "NationChiffreConvoques", func(): load("res://ui/international_availability.gd").open(app)))
+	var voir_convoques := Callable()
+	if not load("res://ui/international_availability.gd").data(app.model).is_empty(): voir_convoques = func(): _ouvrir_disponibilites(app, str(d.id))
+	tuiles.add_child(_tuile("JOUEURS DU CLUB CONVOQUÉS", str(n), Charte.REPOS, "", "people", "NationChiffreConvoques", voir_convoques))
 	return tuiles

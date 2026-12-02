@@ -1019,8 +1019,11 @@ static func _ligne(app: Control, l: Dictionary, index: int, donnees: Dictionary)
 					cellule.add_child(_pastille("%d" % l.joueurs.size(), Charte.REPOS, "people", 15))
 	return bouton
 
-static func _fenetre_classement(app: Control, classement: Array) -> void:
-	load("res://ui/selections_visuel.gd").fenetre(app, "CLASSEMENT MONDIAL", "", Charte.MORAL, func(col: VBoxContainer):
+## Petite fenêtre du classement : chaque nation qui a une fiche l'ouvre ; `origine` (fiche d'où l'on vient) est mise en
+## avant par un repère « ▶ », un contour et une teinte, et amenée à l'écran.
+static func _fenetre_classement(app: Control, classement: Array, origine: String = "") -> void:
+	var visuel: GDScript = load("res://ui/selections_visuel.gd")
+	visuel.fenetre(app, "CLASSEMENT MONDIAL", "", Charte.MORAL, func(col: VBoxContainer):
 		var defile := ScrollContainer.new()
 		defile.name = "SelectionsClassementListe"
 		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1029,11 +1032,30 @@ static func _fenetre_classement(app: Control, classement: Array) -> void:
 		var lignes := C.v(0)
 		C.fill(lignes)
 		defile.add_child(lignes)
+		var mise_en_avant: Control = null
 		for r: Variant in classement:
 			if not r is Dictionary: continue
+			var nid := str(r.get("nation", ""))
+			var courante := not origine.is_empty() and nid == origine
+			var cadre := PanelContainer.new()
+			var fond := C.box(Color(Charte.MORAL, .28) if courante else Color.TRANSPARENT, Color.TRANSPARENT, Charte.RAYON_PETIT, 0).duplicate() as StyleBoxFlat
+			fond.shadow_size = 0
+			fond.content_margin_left = C.px(8)
+			fond.content_margin_right = C.px(8)
+			if courante:
+				fond.border_color = Charte.IVOIRE
+				fond.set_border_width_all(2)
+				mise_en_avant = cadre
+			cadre.add_theme_stylebox_override("panel", fond)
+			lignes.add_child(cadre)
 			var ligne := C.h(12)
 			ligne.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
-			lignes.add_child(ligne)
+			cadre.add_child(ligne)
+			if not origine.is_empty():
+				var repere := C.label("▶" if courante else "", 18, Charte.IVOIRE, true, 700)
+				if courante: repere.name = "ClassementNationRepere"
+				repere.custom_minimum_size.x = C.px(22)
+				ligne.add_child(repere)
 			var rang := C.label(str(int(r.get("rank", 0))), 22, Charte.IVOIRE_2, true, 700)
 			rang.custom_minimum_size.x = C.px(52)
 			ligne.add_child(rang)
@@ -1044,7 +1066,16 @@ static func _fenetre_classement(app: Control, classement: Array) -> void:
 			ligne.add_child(nom)
 			var points := C.label(("%.2f" % float(r.get("points", 0))).replace(".", ","), 22, Charte.IVOIRE, true, 700)
 			points.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			ligne.add_child(points))
+			ligne.add_child(points)
+			# Sans fiche dans la partie (nation hors du jeu), la ligne reste une simple lecture.
+			if not _iv().team_by_id(app.model, nid).is_empty():
+				var lien := _plat(cadre, func(): visuel._ouvrir_nation(app, nid), "ClassementNation_" + nid.validate_node_name(), "Consulter la sélection · " + str(r.get("name", nid)))
+				lien.tooltip_text = ""
+		if mise_en_avant != null:
+			(func():
+				for k in 3: await app.get_tree().process_frame
+				if is_instance_valid(defile) and is_instance_valid(mise_en_avant):
+					defile.scroll_vertical = int(mise_en_avant.position.y - (defile.size.y - mise_en_avant.size.y) / 2.0)).call())
 
 static func _drapeau_rang(app: Control, r: Dictionary) -> Control:
 	var equipe: Dictionary = _iv().team_by_id(app.model, str(r.get("nation", "")))

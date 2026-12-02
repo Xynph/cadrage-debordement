@@ -1084,6 +1084,12 @@ static func _fenetre_window(app: Control, w: Dictionary, couleur: Color) -> void
 		for n: Dictionary in w.nations: flux.add_child(puce_nation(app, str(n.id), str(n.name), 34))
 		col.add_child(_pastille("Convocations à venir", Charte.INTENSIF, "clock")))
 
+## Filtre « une sélection » des Disponibilités (arrivée depuis sa fiche) ; vide = retire ce filtre.
+static func filtrer_nation(app: Control, nation_id: String) -> void:
+	var etat := _etat(app, "dispo")
+	if not nation_id.is_empty(): etat.filtre = "na:" + nation_id
+	elif str(etat.filtre).begins_with("na:"): etat.filtre = "tous"
+
 ## Disponibilités : tuiles de chiffres, frise des 90 jours, puis liste à lignes (convoqués, pressentis, revenus).
 static func disponibilites(app: Control) -> Control:
 	var view := C.v(C.px(8))
@@ -1116,12 +1122,16 @@ static func disponibilites(app: Control) -> Control:
 		comps[l.cle].n += 1
 	var nb_revenus: int = toutes.filter(func(l): return l.genre == "revenu").size()
 	var nb_pressentis: int = toutes.filter(func(l): return l.genre == "pressenti").size()
+	# Aucun joueur de la sélection demandée : la liste entière plutôt qu'une page vide.
+	var siens: Array = toutes.filter(func(l): return str(etat.filtre) == "na:" + str(l.nation))
+	if str(etat.filtre).begins_with("na:") and siens.is_empty(): etat.filtre = "tous"
 	var pastilles: Array = [_filtre_pastille(app, etat, "dispo", "tous", "Tous", toutes.size(), Charte.IVOIRE)]
 	for cle: String in comps: pastilles.append(_filtre_pastille(app, etat, "dispo", "co:" + cle, str(comps[cle].nom), int(comps[cle].n), _couleur_comp(str(comps[cle].id), str(comps[cle].nom)), "trophy"))
 	if nb_pressentis > 0: pastilles.append(_filtre_pastille(app, etat, "dispo", "pressentis", "Pressentis", nb_pressentis, Charte.INTENSIF, "hourglass"))
 	if nb_revenus > 0: pastilles.append(_filtre_pastille(app, etat, "dispo", "revenus", "Revenus", nb_revenus, Charte.CONDITION, "check"))
 	var filtre := str(etat.filtre)
-	var visibles := toutes.filter(func(l): return filtre == "tous" or (filtre.begins_with("co:") and l.cle == filtre.substr(3)) or (filtre == "pressentis" and l.genre == "pressenti") or (filtre == "revenus" and l.genre == "revenu"))
+	if not siens.is_empty(): pastilles.insert(1, _filtre_pastille(app, etat, "dispo", filtre, str(siens[0].nom_nation), siens.size(), Charte.REPOS, "flag"))
+	var visibles := toutes.filter(func(l): return filtre == "tous" or (filtre.begins_with("na:") and filtre == "na:" + str(l.nation)) or (filtre.begins_with("co:") and l.cle == filtre.substr(3)) or (filtre == "pressentis" and l.genre == "pressenti") or (filtre == "revenus" and l.genre == "revenu"))
 	var colonnes: Array = [{"t": "JOUEUR", "k": "nom", "r": 3.0}, {"t": "SÉLECTION", "k": "sel", "r": 2.0}, {"t": "COMPÉTITION", "k": "comp", "r": 2.4}]
 	if a_pressentis: colonnes.append({"t": "CONVOCATION", "k": "chance", "r": 1.6})
 	colonnes.append_array([{"t": "ABSENCE", "k": "abs", "r": 1.3}, {"t": "RETOUR", "k": "retour", "r": 1.9}, {"t": "RÔLE AU CLUB", "k": "role", "r": 1.5}])
