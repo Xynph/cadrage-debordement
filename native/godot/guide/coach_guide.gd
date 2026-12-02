@@ -365,7 +365,8 @@ func _layout() -> void:
 	_compact.visible = not expanded
 	_expanded.visible = expanded
 	_settings_panel.visible = expanded and _settings_open
-	var settings_height := maxf(154.0,_settings_panel.get_combined_minimum_size().y)
+	# Hauteur du panneau des options : celle de son contenu (plus de grand vide sous « Désactiver »).
+	var settings_height := _settings_panel.get_combined_minimum_size().y
 	var extra := settings_height + 8.0 if _settings_panel.visible else 0.0
 	var error_height := maxf(96.0, _error.get_minimum_size().y + 16.0) if _error.visible else 0.0
 	# Automatic advice is a short balloon; explicit help remains roomier on tall windows.

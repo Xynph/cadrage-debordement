@@ -25,7 +25,7 @@ Pour qui reprend depuis GitHub, sans accès au PC de Léo. Tout ce qui est utile
 
 ## 2. Comment marche la CI
 
-Workflow : `.github/workflows/tests.yml` (« Tests JavaScript »). La batterie complète tourne sur `schedule` (cron `41 * * * *`, que GitHub exécute environ 3 fois par jour), sur `workflow_dispatch`, et sur une PR qui touche du Godot. Les PR touchant peu de fichiers passent en mode rapide (suites modifiées seulement, `CD_RAPIDE`). Les push sur `main` ne s'annulent plus entre eux (#1348). Le job final « Validation CI » agrège tout.
+Workflow : `.github/workflows/tests.yml` (« Tests JavaScript »). La batterie complète tourne sur `schedule` (cron `41 * * * *`, que GitHub exécute environ 3 fois par jour), sur `workflow_dispatch`, et sur une PR qui touche du Godot. Les PR touchant peu de fichiers passent en mode rapide (suites modifiées seulement, `CD_RAPIDE`). Les push sur `main` ne s'annulent plus entre eux (#1348) et portent depuis le 01/12 la garde Godot (ci-dessous). Le job final « Validation CI » agrège tout.
 
 **Jobs « Suites n/10 »** (node pur).
 - Dix lots équilibrés par `ci/shard-tests.cjs` selon les poids de `ci/suite-weights.json` (section `js`, médiane des durées de runs verts plus 15 %).
@@ -33,13 +33,22 @@ Workflow : `.github/workflows/tests.yml` (« Tests JavaScript »). La batterie c
 - Chaque suite a son **budget** (fonction `budget()` de `ci/run-shard-suites.sh`, 180 s par défaut). Jamais relevé pour masquer une régression : seulement après mesure documentée en commentaire.
 - Délai du job : 50 min. Journaux groupés par suite, lignes `PASS tests/x.cjs (N s)` et `CD_CPU_PROFILE`, tableau dans le résumé du run.
 
-**Jobs « Godot n/6 »** (SDK Godot 4.7.2 réel).
+**Jobs « Godot n/7 »** (SDK Godot 4.7.2 réel).
 - Sept jobs depuis le 28/11 (`GODOT_SHARD_COUNT` dans `ci/ci-jobs.cjs`, `node ci/shard-tests.cjs <i> godot 7`), poids de la section `godot` de `ci/suite-weights.json` (remesurés le 28/11 sur 4 batteries).
 - Rendu logiciel (Mesa llvmpipe sous xvfb) : **environ 1 image par seconde** en 1920/2560 avant #1355. Toute attente comptée en images est donc piégeuse (voir section 3).
 - Exécution par `ci/run-godot-suites.sh` : plafond par suite dans `suite_limits` (300 s par défaut, 600 à 1200 s pour les suites de rendu), SDK obligatoire (une suite qui se saute faute de moteur échoue).
 - **Délai de 45 min** pour l'étape des suites (le job a 55 min). Une suite qui perd 600 à 900 s (bloquée, plafond atteint) fait couper le job entier : le rouge d'un shard peut venir d'une autre suite du même shard.
 - Les suites marquées `CD_MODES_HERITES` (ancien mode France) ne tournent jamais en CI.
 - Les tests Godot lancés en `--headless` (direct-da, temps-forts) sont moins touchés par la lenteur du rendu.
+
+**Garde Godot sur chaque push de `main`** (accord de Léo, 01/12/2026, transmis par le directeur ; renverse la décision écrite « jamais à chaque fusion »).
+- Sur tout push de `main` (la classification d'un push est toujours « full » ; le job reste sauté en couverture « documentation »), le job `godot` tourne en **3 jobs « Godot i/3 »** (`GODOT_GARDE_COUNT` dans `ci/ci-jobs.cjs`, `node ci/shard-tests.cjs <i> godot-garde 3`) avec la **liste élargie de 18 suites** de `ci/godot-garde.txt` (sections `[minimale]` 11 suites puis `[elargie]` 7 suites en plus). Schedule et `workflow_dispatch` gardent les 7 jobs et la batterie complète. « Validation CI » exige les jobs verts sur push (`godot_required`) : jamais une suite sautée comptée verte (`CD_GODOT_REQUIRED=1`). Installation, délais (45/55 min) et plafonds par suite inchangés.
+- Pourquoi sur tout push et pas seulement ceux qui touchent Godot : un run ne lit que `before..sha` (les rafales de fusions sautent des intermédiaires) et `native/engine/` casse les suites Godot via le vrai worker.
+- **PR prêtes touchant Godot** : la liste **minimale** (11 suites) s'ajoute au mode rapide, répartie sur les 7 jobs existants (aucun job de plus ; ≈ +7,5 min de runner, durée murale de la PR inchangée).
+- **Coût** : un job ≈ 65 s de coût fixe (xvfb, import) + poids (391/380/381 s à 3 jobs) soit ≈ 7,6 min par job, **≈ 22 min de runner par push**, 3 places de plus pendant 8 à 11 min, **+0 min de mur** car la batterie JS d'un push dure 50 à 84 min. À mesurer, pas à croire : relever le temps réel des 3 jobs sur les premiers push (`gh run view <id> --json jobs`) et le comparer à ≈ 7,6 min (10-11 au pire).
+- **Liste garde-fou** : `shard-tests.cjs` lève une erreur claire si une suite de la liste est absente de `tests/`, ne pilote pas le SDK, porte `CD_MODES_HERITES` ou fait doublon ; jamais une liste vide ou tronquée au vert. Renommer ou supprimer une suite de la liste, c'est modifier la liste dans la même PR. `tests/ci-godot-garde.cjs` le vérifie (et que la minimale reste dans le mode rapide des PR).
+- **Alerte** (`main-rouge.yml`, `ci/main-rouge.sh` avec `EVENT=push`) : quand un run `push` de `main` n'a **que** des jobs « Godot i/3 » (et « Validation CI ») en échec, une relance unique des jobs en échec, puis, toujours rouge, le commentaire « GODOT ROUGE : <jobs>, run <url> » sur #591. **Pas de retour arrière automatique** (il reste réservé à la batterie horaire). Un échec JS sur push reste hors de cette alerte. Le signal arrive à la fin du run (50 à 84 min), pas à la fin du job Godot.
+- **Période d'essai : deux semaines (jusqu'au 15/12/2026).** Informative : bilan des rouges instables (courrier-club sans graine, apres-match-jeu, bureau-da de 54 à 164 s selon le runner) avant de la tenir pour bloquante. Aucun plafond relevé, aucune suite retirée. **Consigne : mesurer le temps réel des 3 jobs sur les premiers push** et ajuster la liste si un job dépasse ≈ 10 min.
 
 **Branche `resultats-en-ligne`.** Branche orpheline où les workflows « à la demande » et « mesure monde » publient leurs résultats sous `runs/<id_du_run>/` (par exemple `suites.log`). Pratique pour lire un essai en ligne d'une suite précise sans refaire tourner toute la batterie.
 
@@ -49,6 +58,7 @@ Workflow : `.github/workflows/tests.yml` (« Tests JavaScript »). La batterie c
 
 ## 3. Familles de tests et pièges connus
 
+- **Garde Godot sur push (01/12).** « GODOT ROUGE » sur #591 = au moins une des 18 suites de `ci/godot-garde.txt` rouge après relance sur un push de `main` ; regarder d'abord la PR fusionnée juste avant (rouges en cascade), puis les suites instables connues (courrier-club sans graine, apres-match-jeu, bureau-da lent). Une suite renommée ou supprimée casse le job : mettre la liste à jour dans la même PR. Ne jamais relever un plafond pour la faire passer.
 - **Graine 3 : carton à la 5e minute.** Depuis #1315, la graine 3 prend un carton à la 5e minute ; l'écran d'arrêt met le match en pause jusqu'au choix du manager (voulu). Toute suite qui joue la graine 3 au-delà de la 5e minute doit cliquer « Reprendre » (modèle : #1335, #1345, #1359), sinon elle perd 600 à 900 s et fait couper le job.
 - **Essais de pénalité.** Ils valent +7 et n'ont pas de marqueur : un test qui compte les essais par marqueur doit les compter à part (#1360). Depuis #1356, les graines 7 et 1000 n'ont plus d'essai de pénalité : le plan « penalty-try » n'est plus exercé par ces graines.
 - **Graines et hasard.** Une carrière sans `CD_GODOT_SEED` tire `Math.random()`. Certains tests dépendent d'une graine fixe et repassent au rouge quand le moteur change ses tirages (liaison-monde, planche-* en graine 3). Fixer une graine n'affaiblit rien, à condition de vérifier le test vert sur plusieurs graines et rouge si on casse la fonction.
@@ -97,4 +107,12 @@ Workflow : `.github/workflows/tests.yml` (« Tests JavaScript »). La batterie c
 4. **« Déléguer le match »** : un clic dans le quart de seconde qui suit l'ouverture de l'avant-match est ignoré sans retour (négligeable). D'accord ?
 5. **Feuille déléguée après blessure du jour de match (#1363)** : la réparation déplace aussi 3 arrières au lieu de remplacer seulement le blessé. Est-ce voulu ?
 6. **Dépendance à la graine** : `match-liaison-monde` repassera au rouge si le moteur change ses tirages ; faut-il le rendre indépendant du moteur de match ?
-7. **Politique CI des push de `main`** (#1348) : confirmer que la batterie qui va jusqu'au bout à chaque fusion lui convient.
+7. **Politique CI des push de `main`** (#1348) : confirmer que la batterie qui va jusqu'au bout à chaque fusion lui convient. Garde Godot sur chaque push : accord de Léo du 01/12 pour un essai de deux semaines, bilan à faire ensuite.
+
+## 7. Mesures du 01/12/2026 (chantier « CI fiable », point 1)
+
+Source : 15 runs de `main` (46309017271 à 46721770427), 150 jobs « Suites » et 28 jobs « Godot ». Règle : on ne fixe jamais une durée au seul temps absolu ; poids = médiane des `wall_s` + 15 %, et la limite effective d'une suite est `max(budget(), 2 × poids)` (`run_one` dans `ci/run-shard-suites.sh`). Une coupure peut donc venir d'un POIDS trop bas, pas du budget.
+
+- **Causes des 4 coupures de délai vues** (`affaires-transferts` ×2, `presse-dilemmes-monde`, `season-recap`) : le poids de ces suites datait d'avant leur changement (#1421 conférence par courrier, #1423 récap, #1422/#1428 transferts) : 45 s au lieu de ~123 s, 680 s au lieu de ~984 s, 246 s au lieu de ~415 s. Les runners lents (facteur 1,29 à 1,35 sur la somme des suites d'un lot) ont fait le reste.
+- **Poids relevés** (`ci/suite-weights.json`, 28 suites, aucun poids abaissé) : `presse-dilemmes-monde` 680 → 1132 s, `season-recap` 246 → 477 s, `affaires-transferts` 45 → 140 s, `model-lecture-pure` 380 → 654 s, `match-pilotage` 649 → 851 s, `world-zones-classement` 295 → 472 s, `stats-fiche-joueur` 238 → 396 s, `presse-rapide-monde` 300 → 431 s, etc. Limites effectives : 2264 s, 954 s et 280 s pour les trois premières. Les lots se rééquilibrent seuls (4 734 s chacun).
+- **Reste à traiter, mesuré mais pas corrigé ici** : (1) l'étape « Générer la sauvegarde de mobilité » (640 à 1291 s, médiane 843 s, cache manqué à chaque changement du moteur) précède les suites des lots qui contiennent `tests/native-manager-career-reverse-*.cjs` et n'entre pas dans les poids : elle figure dans 14 des 39 jobs de plus de 40 min et dans 5 des 8 coupures à 50 min ; (2) durée des jobs « Suites » : médiane 33 min, 32 % au-dessus de 40 min, 8 coupés ; (3) chronos « clôture de semaine » : 2 échecs sur 15 runs pour `vente-joueurs` (test hebdomadaire) et 1 pour `calendrier-mutations` (test 5), qui ne prennent que le minimum de 2 mesures alors que le test journalier prend le meilleur de 3 ; (4) `godot-continuer` et `godot-match-temps-forts` : aucune mesure runner de la version actuelle, à prendre sur la prochaine batterie complète.

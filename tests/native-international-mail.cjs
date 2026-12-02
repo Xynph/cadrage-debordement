@@ -34,6 +34,7 @@ function bridge({ date = '2027-01-30', opening = '2027-08-16', phase = 'league',
    return model;
   },
   play(fixture) { international.command('national_play_match', { fromDate: fixture.date, fixtureId: fixture.id }); },
+  take(nation, role, offerId) { international.command('national_take_job', { nation, role, offerId, confirmed: true }); },
   checkSeason: international.checkSeason,
  };
 }
@@ -212,4 +213,73 @@ test('an announced offer stays an offer with the same conditions for weeks and a
  const reloaded = bridge({ profile, date: profile.career.date });
  const again = reloaded.project().international.jobs.filter(job => job.status === 'offre').map(job => [job.nation, job.salaryMin, job.salaryMax, job.contractMin, job.contractMax]);
  assert.deepEqual(snapshot.every(row => again.some(other => JSON.stringify(other) === JSON.stringify(row))), true);
+});
+
+test('a later offer from the same nation does not rewrite the archived letter', () => {
+ const first = bridge();
+ const profile = first.read();
+ const current = profile.mail.find(mail => mail.id.startsWith('national-offer/2026/'));
+ assert.ok(current);
+ const archived = { ...current, id: `national-offer/2025/${current.nation}`, date: '2026-01-30',
+  title: 'Offre de la saison passée', body: 'Poste de sélectionneur : 1 à 2 k€ par an, 1 à 2 ans.' };
+ profile.mail.push(archived);
+ const restored = bridge({ profile });
+ const { mail, jobs } = restored.project().international;
+ const old = mail.find(item => item.id === archived.id);
+ assert.equal(old.title, archived.title);
+ assert.equal(old.body, archived.body);
+ assert.equal(old.offerExpired, true);
+ assert.equal(jobs.find(job => job.nation === current.nation).offerId, current.id);
+});
+
+test('an archived offer cannot take the current job for the same nation', () => {
+ const first = bridge();
+ const profile = first.read();
+ const current = profile.mail.find(mail => mail.id.startsWith('national-offer/2026/'));
+ assert.ok(current);
+ const archived = { ...current, id: `national-offer/2025/${current.nation}`, date: '2026-01-30' };
+ profile.mail.push(archived);
+ const restored = bridge({ profile });
+ restored.take(archived.nation, 'nation', archived.id);
+ assert.deepEqual(restored.read(), profile);
+});
+
+test('choosing a live offer changes the mandate once, including if the click is replayed', () => {
+ const first = bridge();
+ const before = first.read();
+ const offer = before.mail.find(mail => mail.id.startsWith('national-offer/'));
+ assert.ok(offer);
+ first.take(offer.nation, 'nation', offer.id);
+ const after = first.read();
+ assert.equal(after.role.nation, offer.nation);
+ assert.equal(after.role.club, false);
+ assert.equal(after.role.history.length, before.role.history.length + 1);
+ assert.equal(after.mail.filter(mail => mail.id.startsWith('national-job/')).length, 1);
+ assert.doesNotThrow(() => first.take(offer.nation, 'nation', offer.id));
+ assert.deepEqual(first.read(), after);
+});
+
+test('an accepted letter stays spent after taking another open national post', () => {
+ const first = bridge();
+ const offer = first.read().mail.find(mail => mail.id.startsWith('national-offer/'));
+ assert.ok(offer);
+ first.take(offer.nation, 'nation', offer.id);
+ const other = first.project().international.jobs.find(job => job.status !== 'en_place');
+ assert.ok(other);
+ const exclusive = first.read();
+ assert.throws(() => first.take(other.nation, 'dual'), /prise de poste effective en club/);
+ assert.deepEqual(first.read(), exclusive);
+ first.take(other.nation, 'nation');
+ const after = first.read();
+ assert.equal(after.role.nation, other.nation);
+ const restored = bridge({ profile: after });
+ restored.take(offer.nation, 'nation', offer.id);
+ assert.deepEqual(restored.read(), after);
+ const { mail, jobs } = restored.project().international;
+ const old = mail.find(mail => mail.id === offer.id);
+ assert.equal(old.offerExpired, true);
+ const previousPost = jobs.find(job => job.nation === offer.nation);
+ assert.ok(previousPost);
+ assert.equal(previousPost.status, selections.baseStatus(after.career.seed, after.career.date, offer.nation));
+ assert.equal(previousPost.offerReceived, false);
 });

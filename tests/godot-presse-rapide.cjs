@@ -1,7 +1,7 @@
 'use strict';
 // Conférence de presse rapide : interface Godot réelle + worker réel, carrière Monde au 13/07/2026
-// (tests/godot-presse-rapide.gd). Grand moment en un clic par question, conférence ordinaire confiée à Gabi en deux
-// clics, réglage « Conférences ordinaires : envoyer l'adjoint ». Moteur seul : tests/presse-rapide-monde.cjs.
+// (tests/godot-presse-rapide.gd). Grand moment en un clic par question, conférence obligatoire suivante tenue en
+// personne (ni réglage ni adjoint). Moteur seul : tests/presse-rapide-monde.cjs.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');

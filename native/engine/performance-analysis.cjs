@@ -10,8 +10,8 @@ function factory(){
    const side=r.pair.indexOf(s.club),opponent=r.pair[1-side],pf=r.score[side],pa=r.score[1-side];
    const decidedAfterTie=pf===pa&&r.pair.includes(r.winner),outcome=decidedAfterTie?(r.winner===s.club?'V':'D'):pf>pa?'V':pf<pa?'D':'N';
    const raw=r.stats?.[side],stats={};
-   for(const k of ['lineouts','lineoutsWon','scrums','scrumsWon','penalties'])if(finite(raw?.[k]))stats[k]=raw[k];
-   return {season:s.season,round:r.round??null,competitionRound:r.competitionRound??null,week:r.week??null,neutral:typeof r.neutral==='boolean'?r.neutral:null,phase:r.phase??null,fixtureId:r.fixtureId??null,opponent,opponentName:name(s,opponent),home:side===0,pointsFor:pf,pointsAgainst:pa,triesFor:pair(r.tries)&&r.tries.every(finite)?r.tries[side]:null,outcome,decidedAfterTie,stats};
+   for(const k of ['lineouts','lineoutThrows','lineoutsWon','scrums','scrumsWon','penalties'])if(finite(raw?.[k]))stats[k]=raw[k];
+   return {season:s.season,round:r.round??null,competitionRound:r.competitionRound??null,week:r.week??null,date:r.date??null,neutral:typeof r.neutral==='boolean'?r.neutral:null,phase:r.phase??null,fixtureId:r.fixtureId??null,opponent,opponentName:name(s,opponent),home:side===0,pointsFor:pf,pointsAgainst:pa,triesFor:pair(r.tries)&&r.tries.every(finite)?r.tries[side]:null,outcome,decidedAfterTie,stats};
   });
  }
  function summary(rows){return {played:rows.length,won:rows.filter(r=>r.outcome==='V').length,drawn:rows.filter(r=>r.outcome==='N').length,lost:rows.filter(r=>r.outcome==='D').length,pointsFor:rows.reduce((n,r)=>n+r.pointsFor,0),pointsAgainst:rows.reduce((n,r)=>n+r.pointsAgainst,0)};}
@@ -38,6 +38,41 @@ function factory(){
   if(discipline.length>=3&&base.metrics.penalties.average>=9)base.advice.push({key:'discipline',title:'Discipline à examiner',evidence:penalties+' pénalités concédées sur '+discipline.length+' matchs.',action:'Revoir les consignes et la préparation disciplinaire, puis observer les prochaines rencontres. Ce constat ne permet pas d’attribuer les fautes à un joueur.'});
   return base;
  }
- return {project,validate:()=>true,installHooks:()=>true};
+ // The phase resolver reaches setPieceEffects only after authorization and pre-throw sanctions.
+ // A resumed old match has no counter and stays unmeasured.
+ function installHooks(){
+  if(typeof createRugbyMatch!=='function'||typeof setPieceEffects!=='function')return;
+  const create=createRugbyMatch, effects=setPieceEffects;
+  createRugbyMatch=function(...args){
+   const match=create(...args);
+   if(!args[1]&&(match.userSide===0||match.userSide===1)){
+    for(const stats of match.stats)stats.lineoutThrows=0;
+   }
+   return match;
+  };
+  setPieceEffects=function(match,side,kind,...args){
+   const result=effects(match,side,kind,...args);
+   const stats=match.stats[side];
+   if(kind==='lineout'&&Number.isInteger(stats.lineoutThrows))stats.lineoutThrows++;
+   return result;
+  };
+ }
+ function validate(state){
+  function validateResult(result){
+   if(!Array.isArray(result?.stats))return;
+   for(const stats of result.stats){
+    if(!stats||!Object.hasOwn(stats,'lineoutThrows'))continue;
+    const {lineouts,lineoutThrows,lineoutsWon}=stats;
+    if(![lineouts,lineoutThrows,lineoutsWon].every(Number.isSafeInteger)||
+       lineoutsWon<0||lineoutsWon>lineoutThrows||lineoutThrows>lineouts)
+     throw Error('Relevé des lancers en touche invalide.');
+   }
+  }
+  validateResult(state?.live);
+  validateResult(state?.lastReport);
+  for(const result of state?.history||[])validateResult(result);
+  return true;
+ }
+ return {project,validate,installHooks};
 }
 module.exports={files,commands,factory};

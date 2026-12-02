@@ -174,6 +174,11 @@ func fermer_bulle() -> void:
 
 ## Un clic ailleurs ferme la bulle (le clic continue vers ce qu'il visait) ; Échap aussi.
 func _input(event: InputEvent) -> void:
+	# Grand mode : Échap ferme seulement le guide (comme une petite fenêtre) ; le suivant ouvre le menu de la carrière.
+	if expanded and visible and event.is_action_pressed("ui_cancel") and not event.is_echo():
+		close()
+		get_viewport().set_input_as_handled()
+		return
 	# Grand mode (aide, visite, moment clé) sous voile : un clic hors du cadre de Gabi le referme, sans consommer le clic.
 	if expanded and visible and is_instance_valid(_voile) and _voile.visible and event is InputEventMouseButton and event.pressed:
 		if not get_global_rect().grow(4).has_point(event.position): close()
