@@ -52,6 +52,7 @@ var _placement_key := ""
 var _placed_x := -1.0
 var _placed_y := -1.0
 var _deferred_context: Dictionary = {}
+var _demande := false
 var _dock: Control
 var _voice_enabled := true
 
@@ -230,7 +231,10 @@ func _open_invitation() -> void:
 	if not _deferred_context.is_empty() and _deferred_context.route == str(app.route):
 		if app.connection_error or not str(app.last_error).is_empty() or app.model.get("meta",{}).get("saveError",false): return
 		var pending: Dictionary = _deferred_context.duplicate(true)
+		# Un clic sur l'invitation est une aide demandée : elle s'ouvre même sur un écran dense (Léo, 25/11/2026).
+		_demande = true
 		_deliver_context(pending.page,pending.fragment,pending.visit,pending.event)
+		if not expanded: _demande = false
 	else: open_help()
 
 func _save() -> bool:
@@ -473,13 +477,14 @@ func _avoid_primary_controls() -> void:
 				var fine := _content_overlap(painted,at,content) * 1000.0 + (bottom - at.y) * 0.5 + absf(at.x - candidates[0]) * 0.1
 				if fine < best_score: best_score = fine; best = at
 	# Conseil automatique : jamais au-dessus du contenu, l'invitation compacte reste disponible.
-	if best.x >= 0.0 and (mode != "context" or best_score < 1000.0):
+	var automatique := mode == "context" and not _demande
+	if best.x >= 0.0 and (not automatique or best_score < 1000.0):
 		global_position = best
 		_placement_key = key; _placed_x = best.x; _placed_y = best.y
 		return
 	# Écran dense sans place libre : le conseil automatique reste en invitation compacte, mais une aide demandée
 	# (clic sur « Gabi · ? », F1) s'ouvre quand même, en petite fenêtre au centre de l'écran (Léo, 25/11/2026).
-	if expanded and mode == "context": close()
+	if expanded and automatique: close()
 	elif expanded:
 		global_position = ((app.size - size) / 2.0).floor()
 		_placement_key = key; _placed_x = global_position.x; _placed_y = global_position.y
@@ -670,7 +675,7 @@ func toggle() -> void:
 	else: open_help()
 
 func close() -> void:
-	speech.stop(); expanded = false; _last_key = ""
+	speech.stop(); expanded = false; _last_key = ""; _demande = false
 	_layout()
 
 func disable() -> void:
