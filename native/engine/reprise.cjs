@@ -66,6 +66,8 @@ function factory(){
  const nextMonday=day=>{const m=monday(day);return m===day?day:m+7;};
  const W=()=>typeof CDWorldCareer!=='undefined'?CDWorldCareer:null;
  const active=s=>!!s&&!!W()&&W().active(s)&&W().edition(s)?.mode==='world-champ';
+ // Sélectionneur seul (aucun mandat en club, 01/12/2026) : pas de préparation de club, donc ni décision due, ni élément « À noter », ni écran « La reprise ».
+ const hasClub=s=>s?.national?.role?.club!==false;
  const year=s=>2025+s.season;
  const engineStart=s=>dayOf(W().calendarToday({...s,round:0,worldMode:{...s.worldMode,day:0}}));
  const leagueOf=(s,id)=>W().leagueId(s,id);
@@ -283,7 +285,7 @@ function factory(){
  // orientation du stage une semaine plus tard (au plus tard la veille de la 1re rencontre). Aucune
  // décision quand le staff gère la préparation (départ « veille ») ou une fois les effets appliqués.
  function dueDays(s){
-  const st=s.reprise;if(!active(s)||!st||st.auto||st.season!==s.season||s.phase==='ended')return null;
+  const st=s.reprise;if(!active(s)||!hasClub(s)||!st||st.auto||st.season!==s.season||s.phase==='ended')return null;
   const r=planClub(st,s.club);if(r&&r[4])return null;
   const rep=decide(s,s.club,st),first=fmDay(s,s.club);if(rep===null||first===null)return null;
   return {amicaux:rep,stage:Math.min(rep+WEEK,first-1)};
@@ -312,7 +314,7 @@ function factory(){
  // pour n'envoyer chaque élément qu'une fois. Club du manager, préparation non confiée au staff.
  const NOTE_MAX=32;
  function schedule(s){
-  const st=s.reprise;if(!active(s)||!st||st.auto||st.season!==s.season||s.phase==='ended')return [];
+  const st=s.reprise;if(!active(s)||!hasClub(s)||!st||st.auto||st.season!==s.season||s.phase==='ended')return [];
   const rep=decide(s,s.club,st),first=fmDay(s,s.club);if(rep===null||first===null||today(s)>first)return [];
   const out=[],tour=tourists(s),row=buildClub(s,s.club,tour,st),eve=first-1;
   const backs=new Map();
@@ -607,7 +609,7 @@ function factory(){
  }
  function project(){
   const s=typeof S==='undefined'?null:S;
-  if(!active(s)||!s.reprise)return {available:false};
+  if(!active(s)||!hasClub(s)||!s.reprise)return {available:false};
   const st=s.reprise,now=today(s),tour=tourists(s),t=target(s),next=t!==null&&t!==s.season;
   const shift=next?364:0,def=clubDefault(s,s.club),fm=fmDay(s,s.club),fmM=fmMonday(s,s.club),ref=profile(s,s.club).ref;
   const mine=k=>next?(st.season===t?st[k]??null:null):st[k]??null;

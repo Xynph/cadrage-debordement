@@ -430,5 +430,75 @@ func run() -> void:
 		vue.queue_free()
 		app.queue_free()
 		for i in 2: await process_frame
+		await cas_charge(taille, cadre)
 	print("MATCH_ENTRACTE_DA_CHECKS %d failures=%d" % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
+
+## Fin de match chargée (option B choisie par Léo le 02/12/2026) : joueur épuisé, deux bulles de Gabi et dilemme du
+## bonus. Le banc garde ses 8 lignes entières sans défiler, le cadre des événements (sans la place d'une ligne) est masqué
+## et Mon XV reste à l'écran ; le cadre revient quand la place revient.
+func cas_charge(taille: Vector2i, cadre: String) -> void:
+	var app := fausse_app()
+	app.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(app)
+	var vue := fausse_vue(app)
+	root.add_child(vue)
+	var ecran: Control = Between.new()
+	ecran.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vue.add_child(ecran)
+	for i in 4: await process_frame
+	# Un dixième de hauteur en moins, comme en vrai match où le bandeau du score en prend : la colonne de gauche est serrée.
+	ecran.offset_top = taille.y * 0.1
+	for i in 4: await process_frame
+	var d := donnees()
+	var live: Dictionary = (d[1] as Dictionary).duplicate(true)
+	live.minute = 76
+	live.atBreak = false
+	live.paused = true
+	live.lineup[6].condition = 20
+	live.pilotage = {"arrets": {"file": []}, "staff": {"minute": 76, "propositions": [
+		{"axe": "rythme", "label": "Rythme", "actuelLabel": "Normal", "valeurLabel": "Accélérer", "valeur": "rapide", "raison": "Fin serrée"},
+		{"axe": "pied", "label": "Jeu au pied", "actuelLabel": "Équilibré", "valeurLabel": "Garder", "valeur": "garder", "raison": "Fin serrée"},
+		{"axe": "fin", "label": "Fin de match", "actuelLabel": "Normal", "valeurLabel": "Tout tenter", "valeur": "tout", "raison": "Dernières minutes"}]}}
+	var direct: Dictionary = (d[2] as Dictionary).duplicate(true)
+	direct.cartons = []
+	direct.bonus = {"regle": "3 essais d’écart · défaite de 5 pts ou moins", "offensif": {"texte": "Bonus offensif hors de portée", "horsDePortee": true}, "defensif": {"texte": "Bonus défensif tenu", "statut": "tenu"},
+		"situation": {"texte": "−1 à la 76e, bonus défensif en poche : tenter la victoire ou garder le point ?", "consignes": [{"id": "victoire", "label": "Tout pour la victoire"}, {"id": "garder", "label": "Garder le bonus défensif"}]}}
+	ecran.update_frame({}, live, direct, func(_c): pass)
+	for i in 30: await process_frame
+	var bulles: int = ecran.find_children("MatchBetweenAdviceBubble_*", "Button", true, false).size()
+	var tuile := ecran.find_child("MatchBetweenBonus", true, false) as Control
+	check(bulles == 2 and ecran.find_child("MatchBetweenReplace", true, false) != null and tuile != null and tuile.is_visible_in_tree(), cadre + " : cas chargé en place (bulles %d, joueur à remplacer, bonus)" % bulles)
+	check_banc_entier(ecran, taille, cadre + ", cas chargé")
+	var evenements := ecran.find_child("MatchBetweenDuel", true, false) as Control
+	check(not evenements.is_visible_in_tree(), cadre + " : cas chargé, cadre des événements masqué")
+	# La place revient (bulles, alerte et dilemme partis) : le cadre revient avec les faits, le banc reste entier.
+	var calme: Dictionary = live.duplicate(true)
+	calme.lineup[6].condition = 76
+	calme.pilotage = {}
+	var apres: Dictionary = direct.duplicate(true)
+	apres.bonus = null
+	ecran.update_frame({}, calme, apres, func(_c): pass)
+	for i in 30: await process_frame
+	var faits := ecran.find_children("MatchBetweenEvent*", "PanelContainer", true, false).filter(func(n: Node): return (n as Control).is_visible_in_tree())
+	check(evenements.is_visible_in_tree() and not faits.is_empty(), cadre + " : la place revient, le cadre des événements aussi (%d faits)" % faits.size())
+	check_banc_entier(ecran, taille, cadre + ", place revenue")
+	# Le dilemme revient seul : la règle du championnat se relit dès qu'il y a la place.
+	ecran.update_frame({}, calme, direct, func(_c): pass)
+	for i in 30: await process_frame
+	var regle := ecran.find_child("MatchBetweenBonusRule", true, false) as Control
+	check(regle != null and regle.is_visible_in_tree(), cadre + " : la règle du bonus se relit quand la place est là")
+	check_banc_entier(ecran, taille, cadre + ", dilemme sans bulles")
+	vue.queue_free()
+	app.queue_free()
+	for i in 2: await process_frame
+
+func check_banc_entier(ecran: Control, taille: Vector2i, cadre: String) -> void:
+	var defile := ecran.find_child("MatchBetweenBenchScroll", true, false) as ScrollContainer
+	var zone := defile.get_global_rect().grow(1.0)
+	var rangs: Array = ecran.banc.get_children().filter(func(n: Node): return n is Button and (n as Control).is_visible_in_tree())
+	var entiers := rangs.filter(func(n: Control): return zone.encloses(n.get_global_rect()) and dans(n.get_global_rect(), Vector2(taille))).size()
+	check(rangs.size() == 8 and entiers == 8, cadre + " : les 8 lignes du banc entières (%d sur %d)" % [entiers, rangs.size()])
+	check(not defile.get_v_scroll_bar().visible and defile.size.y + 1.0 >= (defile.get_child(0) as Control).get_combined_minimum_size().y, cadre + " : le banc ne défile pas")
+	var barre := ecran.find_child("MatchBetweenSquadBar", true, false) as Control
+	check(barre != null and dans(barre.get_global_rect(), Vector2(taille)), cadre + " : Mon XV dans l'écran (%s)" % str(barre.get_global_rect()))

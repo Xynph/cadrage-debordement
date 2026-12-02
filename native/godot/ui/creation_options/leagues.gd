@@ -32,4 +32,3 @@ static func logo(app: Control, id: String, name: String, width: int) -> Control:
 	image.custom_minimum_size = Vector2(width, width)
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return image
-

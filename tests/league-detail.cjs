@@ -37,32 +37,33 @@ test('Estimation : plus de championnats détaillés, jamais plus rapide',()=>{
  assert.ok(Math.abs(sum-leagueDetail.estimate({detailed:WORLD}).seasonMs)<=WORLD.length,'la jauge de l’interface additionne le même tableau');
 });
 
-test('Vitesse estimée : seuils en données, 5 étoiles ≤ 3 s, 1 étoile ≥ 15 s par semaine',()=>{
+test('Vitesse estimée : seuils en données, de 5 étoiles sous 12 s à 1 étoile dès 30 s',()=>{
  const data=require('../native/engine/vitesse-jeu.json');
  assert.equal(data.cibleChoixAuto,4);assert.equal(leagueDetail.AUTO_TARGET,4);
- assert.deepEqual(data.crans.map(c=>c.sousSemaineMs),[3000,6000,10000,15000,null]);
+ assert.deepEqual(data.crans.map(c=>c.sousSemaineMs),[12000,20000,24000,30000,null]);
  // Machine simulée : on choisit la vitesse de calcul pour viser une semaine donnée.
  const R=leagueDetail.REFERENCE,base=leagueDetail.estimate({detailed:[]}).weekMs;
  const at=week=>{const f=week/base;return {serialMs:R.benchmarkMs.serial*f,computeMs:R.benchmarkMs.compute*f,cores:8,memoryGb:16};};
- for(const [week,stars] of [[2500,5],[2999,5],[3100,4],[5900,4],[9500,3],[14500,2],[15100,1],[40000,1]])
+ for(const [week,stars] of [[11000,5],[11999,5],[12001,4],[19999,4],[20001,3],[23999,3],[24001,2],[29999,2],[30001,1],[40000,1]])
   assert.equal(leagueDetail.estimate({detailed:[],machine:at(week)}).stars,stars,week+' ms');
 });
 
 test('Choix automatique selon le PC : déterministe, vise 4 étoiles, pays du club d’abord',()=>{
- const R=leagueDetail.REFERENCE,all=Object.keys(leagueDetail.SEASON_MATCHES);
- const machine=f=>({serialMs:R.benchmarkMs.serial*f,computeMs:R.benchmarkMs.compute*f,cores:8,memoryGb:16});
- // Machine très rapide (cinq fois plus rapide que la référence, coûts du 17/11/2026) : tout en détail ; machine de référence : le seul championnat du club.
- assert.deepEqual(leagueDetail.autoChoice({own:'elite',machine:machine(.2)}),all);
+ const all=Object.keys(leagueDetail.SEASON_MATCHES);
+ const machine=(serialMs,computeMs)=>({serialMs,computeMs,cores:8,memoryGb:16});
+ // Un PC rapide tient sous 20 s avec tous les championnats ; le PC de référence garde le club seul.
+ assert.deepEqual(leagueDetail.autoChoice({own:'elite',machine:machine(7,19)}),all);
  assert.deepEqual(leagueDetail.autoChoice({own:'elite',machine:{}}),['elite']);
+ assert.deepEqual(leagueDetail.autoChoice({own:'elite',machine:machine(13.3,47)}),['elite']);
+ assert.deepEqual(leagueDetail.autoChoice({own:'elite',machine:machine(7.7,20.7)}),['elite','accession','nationale','prem','champ','srp','jlo-d2']);
  // Machine moyenne simulée : résultat figé, toujours sous la cible ou le club seul.
- const mid=machine(.215),first=leagueDetail.autoChoice({own:'prem',machine:mid});
+ const mid=machine(8.7,20.8),first=leagueDetail.autoChoice({own:'prem',machine:mid});
  for(let i=0;i<5;i++)assert.deepEqual(leagueDetail.autoChoice({own:'prem',machine:mid}),first,'même machine, même choix');
  assert.ok(first.includes('prem'));
  assert.ok(leagueDetail.estimate({detailed:first,machine:mid}).stars>=4);
  const extra=all.filter(id=>!first.includes(id));
  for(const id of extra)assert.ok(leagueDetail.estimate({detailed:[...first,id],machine:mid}).stars<4,'ajouter '+id+' passerait sous 4 étoiles');
- // Valeur figée (seuils et coûts de référence actuels) : le Championship (même pays) passe avant les autres.
- // 18/11/2026 : résultat rapide à 8 ms (vraie feuille de l'IA) au lieu de 1 ms ; la Japon D2 ne tient plus sous la cible.
+ // Le Championship (même pays) passe avant les autres ; la D2 japonaise ne tient plus sous la cible.
  assert.deepEqual(first,['elite','prem','champ','srp']);
  // L'interface lit le même choix dans le tableau des coûts.
  const table=leagueDetail.costTable(mid);
@@ -71,7 +72,28 @@ test('Choix automatique selon le PC : déterministe, vise 4 étoiles, pays du cl
 
 test('Banc d’essai : mesure positive et stable',()=>{
  const b=leagueDetail.benchmark();
- assert.equal(b.version,1);assert.ok(b.serialMs>0&&b.computeMs>0);
+ assert.equal(b.version,2);assert.ok(b.serialMs>0&&b.computeMs>0);
+});
+
+test('Banc d’essai : une passe aberrante ne change ni les étoiles ni le choix automatique',()=>{
+ const normale={serialMs:8.7,computeMs:20.8,checksum:123};
+ const mesurer=passes=>{
+  let i=0;
+  const mesure=leagueDetail.benchmark(()=>passes[i++]);
+  assert.equal(i,passes.length,'les trois passes doivent être prises en compte');
+  return mesure;
+ };
+ const reference=mesurer([normale,normale,normale]);
+ assert.deepEqual([reference.serialMs,reference.computeMs],[8.7,20.8]);
+ for(const aberrante of [{serialMs:40,computeMs:100},{serialMs:0.1,computeMs:0.1}]){
+  const mesure=mesurer([{...aberrante,checksum:123},normale,normale]);
+  assert.deepEqual(mesure,reference);
+  const machine={...mesure,cores:8,memoryGb:16};
+  assert.equal(leagueDetail.estimate({detailed:['elite'],machine}).stars,4);
+  assert.equal(leagueDetail.estimate({detailed:WORLD,machine}).stars,3);
+  assert.deepEqual(leagueDetail.costTable(machine).auto.prem,['elite','prem','champ','srp']);
+ }
+ assert.deepEqual(mesurer([{...normale,serialMs:40},normale,{...normale,computeMs:100}]),reference);
 });
 
 test('Carrière Monde : choix enregistré, validé, résultats rapides cohérents sur une saison',()=>{
@@ -84,8 +106,15 @@ test('Carrière Monde : choix enregistré, validé, résultats rapides cohérent
   assert.ok(captured,'contexte du moteur capturé');
   const run=code=>vm.runInContext(code,captured);
   // Banc d'essai sans carrière.
+  const cache=path.join(root,'PrototypeGodot','banc-essai.json');
+  const ancienBanc={version:1,runtime:process.version,serialMs:80,computeMs:200};
+  fs.writeFileSync(cache,JSON.stringify(ancienBanc));
   const bench=go('league_benchmark',{cores:8,memoryGb:16}).meta.leagueBenchmark;
   assert.ok(bench.serialMs>0&&bench.costs.leagues.urc.extraDetailedMs>0&&bench.cores===8);
+  assert.equal(bench.version,2,'l’ancienne mesure à passe unique doit être remplacée');
+  assert.equal(bench.cached,false);
+  assert.deepEqual(go('league_benchmark',{cores:8,memoryGb:16}).meta.leagueBenchmark,{...bench,cached:true});
+  assert.equal(go('league_benchmark',{cores:8,memoryGb:16,refresh:true}).meta.leagueBenchmark.cached,false);
   assert.equal(raw('league_benchmark',{gpu:1}).ok,false);
   // Choix invalides refusés avant toute création.
   for(const bad of ['urc',['inconnu'],['urc','urc'],[1]])assert.equal(raw('new_career',{mode:'world-champ',club:0,detailedLeagues:bad}).ok,false,JSON.stringify(bad));

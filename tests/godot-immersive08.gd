@@ -329,10 +329,54 @@ func edition_action(id: String) -> bool:
 	await settle()
 	return true
 
-func japan(compact: bool) -> void:
-	app.pack_manager.creation_mode = "world-japan"
-	app._render()
+# L’écran de progression de « Continuer » retient les clics : on le referme comme le joueur (« Fermer → ») et on attend
+# qu’il ait disparu.
+func close_progress() -> void:
+	var overlay := app.continue_progress as Control
+	if overlay==null or not overlay.visible: return
+	await settle()	# le bouton « Fermer » se place une image après l’arrêt
+	var close := overlay.find_child("ContinueProgressClose",true,false) as Button
+	if close!=null and close.is_visible_in_tree(): await click(close)
+	var deadline := Time.get_ticks_msec() + 30000
+	while overlay.visible and Time.get_ticks_msec() < deadline: await process_frame
 	await settle()
+
+# Carrière Monde au calendrier quotidien : « Continuer » s’arrête à chaque événement (rendez-vous, courrier, décisions de
+# la reprise). On reclique la même commande, depuis la même page, jusqu’à l’ÉTAT attendu (jamais une minuterie).
+func advance_until(id: String, reached: Callable) -> bool:
+	var place: String = app.route
+	for press in 60:
+		if not await edition_action(id): return false
+		await worker()
+		await ContextualFlow.settle_club_meetings(app, self, check)
+		await close_progress()
+		var done: bool = reached.call() or not app.bridge.last_response_ok
+		if app.route!=place:
+			app._navigate(place)
+			await settle()
+		if done: break
+	return true
+
+# La page d’une rencontre ne montre plus de provenance (#1028, règle d’immersion ; option A du directeur, 02/12/2026) :
+# la date et l’heure sont affichées, aucune source, aucun fuseau technique, ni en texte ni en info-bulle.
+const PROVENANCE := ["Date publiée", "Jour de phase publié", "Date retenue", "Date provisoire", "Date de phase annoncée",
+	"Fenêtre du", "Heure locale · ", "Europe/", "Pacific/", "Asia/", "Horaire publié", "RFU", "centre de match"]
+
+func shown_texts(view: Control) -> Array:
+	var texts: Array = []
+	for item: Node in view.find_children("*","Control",true,false):
+		var control := item as Control
+		if not control.is_visible_in_tree(): continue
+		if control is Label: texts.append((control as Label).text)
+		elif control is Button: texts.append((control as Button).text)
+		elif control is RichTextLabel: texts.append((control as RichTextLabel).get_parsed_text())
+		texts.append(control.tooltip_text)
+	return texts
+
+func without_provenance(texts: Array) -> bool:
+	return PROVENANCE.all(func(mark: String): return not texts.any(func(text: String): return text.contains(mark)))
+
+func japan(compact: bool) -> void:
 	var division := "jlo-d2" if compact else "jlo-d1"
 	var dimensions := "1280x720" if compact else "2560x1440"
 	if compact:
@@ -341,7 +385,7 @@ func japan(compact: bool) -> void:
 		await settle()
 		app._render()
 		await settle()
-	var catalogue: Array = app.model.meta.get("japanCatalogue",[])
+	var catalogue: Array = app.model.meta.get("champCatalogue",[])
 	var playable := catalogue.filter(func(club: Dictionary): return club.get("playable",true)).size()
 	var badge := app.find_child("EntryWorldCount",true,false) as Label
 	check(badge!=null and badge.text=="Monde · %d clubs jouables" % playable,"Accueil compte les vrais clubs jouables du catalogue Japon")
@@ -366,8 +410,10 @@ func japan(compact: bool) -> void:
 	await worker()
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	var meta: Dictionary = app.model.meta
-	check(app.bridge.last_response_ok and meta.get("edition")=="world-japan" and meta.get("mode")=="world" and meta.get("leagueId")==division and app.model.get("club",{}).get("id")==club_id,"Création de la vraie carrière dans la division sélectionnée")
+	check(app.bridge.last_response_ok and meta.get("edition")=="world-champ" and meta.get("mode")=="world" and meta.get("leagueId")==division and app.model.get("club",{}).get("id")==club_id,"Création de la vraie carrière dans la division sélectionnée")
 	if not app.bridge.last_response_ok: return
+	app._navigate("Bureau")
+	await settle()
 	check(app.model.next==null and meta.get("japanPreparation",{}).get("nextDate")=="2026-12-13","Premier match annoncé par le moteur pendant l’attente")
 	await capture(("58" if compact else "55")+"-japon-bureau-"+dimensions)
 	var actions := ["OfficePreparationAction","JapanPreparationAdvance","JapanPreparationDossierAdvance","ImmersiveContinue"]
@@ -388,9 +434,7 @@ func japan(compact: bool) -> void:
 		await settle()
 		var week := int(app.model.meta.week)
 		var limit := int(app.model.meta.get("japanPreparation",{}).get("weeksUntil",0))
-		if not await edition_action(actions[i]): return
-		await worker()
-		await ContextualFlow.settle_club_meetings(app, self, check)
+		if not await advance_until(actions[i], func(): return int(app.model.meta.week)>=week+mini(4,limit)): return
 		check(app.bridge.last_response_ok and int(app.model.meta.week)==week+mini(4,limit),"Avance réelle jusqu’à la semaine du match · " + str(actions[i]))
 	var next: Variant = app.model.next
 	check(next is Dictionary and next.get("competitionId")==division and next.get("date")=="2026-12-13","L’avance s’arrête au vrai premier match de la division")
@@ -398,16 +442,24 @@ func japan(compact: bool) -> void:
 	var date := app.find_child("OfficeFixtureDate",true,false) as Label
 	var venue := app.find_child("OfficeFixtureVenue",true,false) as Label
 	var projection := preload("res://ui/immersive08/projection.gd")
-	check(date!=null and date.text.begins_with("13/12/2026") and venue!=null and venue.text==projection.fixture_venue(next),"Le Bureau montre la date et le lieu réels à " + dimensions)
+	# Carte « Jour de match » (#1425) : la date s’affiche en grand « DIM. 13 DÉC. », la date complète est en info-bulle.
+	check(date!=null and date.text=="DIM. 13 DÉC." and date.tooltip_text.begins_with("13/12/2026") and venue!=null and venue.text==projection.fixture_venue(next),"Le Bureau montre la date et le lieu réels à " + dimensions)
 	await capture(("60" if compact else "57")+"-japon-premier-match-"+dimensions)
 	if not await edition_action("OfficePreparationAction"): return
 	check(app.route=="Préparation" and app.find_child("JapanPreparationDossierAdvance",true,false)==null,"Le vrai dossier de match a remplacé l’avance")
+	# Calendrier quotidien : le coup d’envoi n’existe que le jour du match.
+	if not await ContextualFlow.prepare_match_day(app, self, check): return
 	app._navigate("Match")
 	await settle()
 	check(app.model.get("selection",{}).get("valid",false),"La feuille de match réelle est valide")
 	if app.pause_button==null: return
-	await click(app.pause_button)
+	# Avant le coup d’envoi, le bouton visible est celui de l’avant-match (même action que app.pause_button), comme match_flow.
+	var opening: Variant = app.match_screen.get("opening")
+	await click(opening.kickoff if opening!=null and opening.is_visible_in_tree() else app.pause_button)
 	await worker()
+	# La causerie d’avant-match, si elle s’ouvre, se passe par la commande publique.
+	var talk: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
+	if talk is Dictionary and str(talk.get("phase", ""))=="pre": await ContextualFlow.skip_talk(app, self, "pre", check)
 	check(app.bridge.last_response_ok and app.model.live is Dictionary and app.model.live.get("pair")==next.get("pair"),"Coup d’envoi des deux vraies équipes japonaises")
 
 func nationale(compact: bool) -> void:
@@ -587,6 +639,8 @@ func champ(compact: bool) -> void:
 	var first: Dictionary = app.model.calendar.front()
 	check(app.model.get("next")==null and first.date=="2026-09-19" and first.timezone=="Europe/London" and str(first.scheduleSource).begins_with("rfu-published"),"La préparation précède le vrai premier match publié")
 	# La frise des échéances n'existe plus (30/11) : la carte du Bureau affiche la date et l'heure du premier match publié.
+	app._navigate("Bureau")
+	await settle()
 	var when := app.find_child("UpcomingWhen", true, false) as Label
 	check(when!=null and when.text.contains("19/09/2026") and when.text.contains(first.kickoffLocal),"La carte du Bureau affiche la date et l’heure du premier match")
 	await capture(("73" if compact else "72")+"-champ-bureau-"+dimensions)
@@ -607,9 +661,7 @@ func champ(compact: bool) -> void:
 		await settle()
 	app._navigate("Rivalités" if compact else "Calendrier")
 	await settle()
-	if not await edition_action("ChampPreparationAdvance" if compact else "CompetitionChampAdvance"): return
-	await worker()
-	await ContextualFlow.settle_club_meetings(app, self, check)
+	if not await advance_until("ChampPreparationAdvance" if compact else "CompetitionChampAdvance", func(): return app.model.get("next") is Dictionary): return
 	var upcoming: Variant = app.model.get("next")
 	check(app.bridge.last_response_ok and app.model.meta.week==first.week and upcoming is Dictionary and upcoming.date==first.date and upcoming.venue==first.venue,"La vraie commande s’arrête au prochain match, avec sa date et son terrain")
 	if not upcoming is Dictionary: return
@@ -628,8 +680,8 @@ func champ(compact: bool) -> void:
 		var detail := app.find_child("CompetitionFixtureDetails", true, false) as Control
 		check(detail!=null and detail.is_visible_in_tree(),"Le vrai détail du match Champ est une page visible")
 		if detail!=null:
-			var notes := detail.find_children("*","Label",true,false).map(func(label: Label): return label.text)
-			check("Date publiée par la RFU" in notes and "Heure locale · Europe/London" in notes and notes.any(func(note: String): return note.begins_with("Horaire publié")),"La fiche sépare la source de la date, l’horaire publié et le fuseau")
+			var notes := shown_texts(detail)
+			check(notes.any(func(note: String): return note.contains("19/09/2026 · "+str(first.kickoffLocal)+" (heure locale)")) and without_provenance(notes),"La fiche montre la date et l’heure locale du match, sans mention de provenance")
 			await key(KEY_ESCAPE)
 	if not await edition_action("CompetitionPrepareMatch"): return
 	check(app.route=="Préparation" and app.model.next==upcoming,"Le calendrier ouvre le vrai dossier de préparation du match")

@@ -614,12 +614,11 @@ static func cadre2(app: Control, page: Control) -> Control:
 	Visuel.marquer(titre)
 	return fond
 
-static func etape2(app: Control, page: Control, selected: Dictionary, mode: String, role: String, nation: Dictionary, candidates: Array, preferred: String, division: String) -> void:
+static func etape2(app: Control, page: Control, selected: Dictionary, mode: String, role: String, nation: Dictionary, candidates: Array, preferred: String) -> void:
 	var club_id := int(selected.get("id", -1))
 	var data := Kit.preview(app, club_id)
 	var state := Kit.preview_state(app, club_id)
 	var choosable := mode == "world-champ" and role != "nation"
-	var own := str(selected.get("division", division))
 	var defile := ScrollContainer.new()
 	defile.name = "CreationCareerOptionsScroll"
 	defile.follow_focus = true
@@ -643,7 +642,7 @@ static func etape2(app: Control, page: Control, selected: Dictionary, mode: Stri
 	_bloc_president(app, gauche, selected, data, state)
 	_bloc_rivaux(app, gauche, selected, data, state, true)
 	_bloc_saison(app, milieu, selected, start, data, state, choosable)
-	_bloc_championnats(app, milieu, own if role != "nation" else "", catalogue)
+	_bloc_championnats(app, milieu, selected if role != "nation" else {}, catalogue)
 	_bloc_vestiaire(app, droite, selected, data, state)
 	_bloc_gabi(app, droite, start)
 	_bloc_rendez_vous(app, droite, selected, start, data, true)
@@ -929,33 +928,24 @@ static func _premier_match(app: Control, parent: HBoxContainer, data: Dictionary
 	parent.add_child(_puce("Dom." if dom else "Ext.", Charte.V if dom else Charte.IVOIRE_2, C.fixture_location_icon("home" if dom else "away"), 16))
 
 ## Championnats suivis : une ligne par championnat (logo, nom, clubs, état en pastille) ; clic = détail ↔ consultation.
-static func _bloc_championnats(app: Control, parent: Node, own: String, catalogue: Array) -> void:
+static func _bloc_championnats(app: Control, parent: Node, club: Dictionary, catalogue: Array) -> void:
 	var col := _bloc(parent, "CreationLeagueDetail", "Championnats suivis", true)
 	var tous := LeagueDetail.leagues(app, catalogue)
 	if tous.size() < 2:
 		col.add_child(_puce("Détail complet", Charte.GAIN, "check", 18))
 		return
 	LeagueDetail.request_benchmark(app)
-	var ids := LeagueDetail.selected(app, own, tous)
+	var own := str(club.get("division", ""))
+	var ids := LeagueDetail.selected(app, club, tous)
 	var compte := _puce("%d / %d en détail" % [ids.size(), tous.size()], Charte.GAIN, "check", 17)
 	compte.name = "CreationLeagueDetailCountPill"
 	var compte_mot := compte.find_children("*", "Label", true, false)
 	if not compte_mot.is_empty(): (compte_mot[0] as Label).name = "CreationLeagueDetailCount"
-	# Vitesse estimée en pastilles (sans étoiles ni doré) : cran en couleur d'état, durées en chiffres.
 	var vitesse := HFlowContainer.new()
-	vitesse.name = "LeagueDetailGauge"
 	vitesse.add_theme_constant_override("h_separation", C.px(8))
 	vitesse.add_theme_constant_override("v_separation", C.px(6))
 	col.add_child(vitesse)
-	vitesse.add_child(_centrer(_caps("Vitesse", 15)))
-	var estime := LeagueDetail.estimate(LeagueDetail.benchmark(app).get("costs", {}), ids)
-	if estime.is_empty(): vitesse.add_child(_puce("…", Charte.IVOIRE_3, "hourglass", 16))
-	else:
-		var niveau: Dictionary = estime.level
-		var teinte: Color = {"succes": Charte.GAIN, "alerte": Charte.ATTRIBUT_55, "danger": Charte.PERTE}.get(str(niveau.get("state", "")), Charte.IVOIRE_2)
-		vitesse.add_child(_puce(str(niveau.get("label", "")), teinte, "clock", 17))
-		vitesse.add_child(_puce("≈ %s / semaine" % LeagueDetail.duration(estime.weekMs), Charte.IVOIRE_2, "", 16))
-		vitesse.add_child(_puce("≈ %s / saison" % LeagueDetail.duration(estime.seasonMs), Charte.IVOIRE_2, "", 16))
+	LeagueDetail.gauge(vitesse, app, ids, true, true, _caps("Vitesse", 15))
 	vitesse.add_child(compte)
 	# Raccourcis dans l'en-tête du bloc (une ligne de gagnée : toute la liste tient à 1280 × 720).
 	var raccourcis := C.h(8)
@@ -1009,7 +999,7 @@ static func _bloc_championnats(app: Control, parent: Node, own: String, catalogu
 			var l: Dictionary = connus[id]
 			var detail: bool = id in ids
 			var mien := id == own
-			var paire := _ligne_bouton(pays, "CreationLeagueCard_" + id, 46, i, LeagueDetail.toggle.bind(app, own, catalogue, id))
+			var paire := _ligne_bouton(pays, "CreationLeagueCard_" + id, 46, i, LeagueDetail.toggle.bind(app, club, catalogue, id))
 			i += 1
 			var b: Button = paire[0]
 			b.disabled = app.waiting or mien

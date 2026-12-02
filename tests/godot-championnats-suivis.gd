@@ -34,26 +34,43 @@ func capture(nom: String) -> void:
 	if DisplayServer.get_name() == "headless" or sortie.is_empty(): return
 	verifier(root.get_texture().get_image().save_png(sortie.path_join(nom + ".png")) == OK, "capture " + nom)
 
-func jauge(dialogue: Node, cas: String) -> void:
-	var verdict := dialogue.find_child("LeagueDetailVerdict", true, false) as Label
-	verifier(verdict != null, cas + " : verdict de la jauge")
-	if verdict == null: return
-	verifier(verdict.text in ["Très rapide", "Rapide", "Correcte", "Lente", "Très lente"], cas + " : cran « %s »" % verdict.text)
-	var etoiles := dialogue.find_child("LeagueDetailStars", true, false)
+func jauge(conteneur: Node, cas: String, suivis: Array, attente: bool = false) -> void:
+	var bloc := conteneur.find_child("LeagueDetailGauge", true, false)
+	verifier(bloc != null, cas + " : jauge visible")
+	if bloc == null: return
+	var etoiles := bloc.find_child("LeagueDetailStars", true, false) as Control
 	verifier(etoiles != null and etoiles.get_child_count() == 5, cas + " : 5 étoiles")
-	var n := int(etoiles.get_meta("stars", 0)) if etoiles else 0
-	verifier(n >= 1 and n <= 5, cas + " : étoiles allumées (%d)" % n)
-	if etoiles:
-		var pleines := 0
-		for e: Node in etoiles.get_children():
-			if (e as Label).text == "★": pleines += 1
-		verifier(pleines == n, cas + " : %d étoiles pleines affichées pour %d" % [pleines, n])
-	# Couleurs d'état du carnet, transposées par l'habillage sombre des fenêtres (immersive08).
-	var teinte: Color = verdict.get_theme_color("font_color")
-	verifier(teinte in [G.GOOD, G.GOLD, G.ALERT, C.MINT, C.GOLD, C.ALERT], cas + " : couleur d'état du thème (%s)" % teinte.to_html())
-	var temps := dialogue.find_child("LeagueDetailTiming", true, false) as Label
-	verifier(temps != null and temps.text.contains("par semaine"), cas + " : temps par semaine")
-	mesures[cas] = {"verdict": verdict.text, "etoiles": n, "temps": temps.text if temps else ""}
+	if etoiles == null: return
+	var n := int(etoiles.get_meta("stars", -1))
+	var couts: Dictionary = LeagueDetail.benchmark(app).get("costs", {})
+	var attendu := 0 if attente else int(LeagueDetail.estimate(couts, suivis).get("stars", -1))
+	verifier(n == attendu, cas + " : cran attendu %d, affiché %d" % [attendu, n])
+	verifier(n == 0 if attente else n >= 1 and n <= 5, cas + " : étoiles allumées (%d)" % n)
+	var pleines := 0
+	var couleurs := [G.GOOD, G.GOLD, G.ALERT, C.MINT, C.GOLD, C.ALERT]
+	for e: Node in etoiles.get_children():
+		var etoile := e as Label
+		if etoile.text == "★":
+			pleines += 1
+			var teinte := etoile.get_theme_color("font_color")
+			verifier(teinte in couleurs, cas + " : couleur d'état du thème (%s)" % teinte.to_html())
+		else:
+			verifier(etoile.text == "☆", cas + " : étoile vide")
+			verifier(etoile.get_theme_color("font_color") in [G.LINE, Color(C.MUTED, .55)], cas + " : étoile grisée")
+	verifier(pleines == n, cas + " : %d étoiles pleines affichées pour %d" % [pleines, n])
+	var textes: Array[String] = []
+	for label: Node in bloc.find_children("*", "Label", true, false):
+		if label.get_parent() != etoiles: textes.append((label as Label).text)
+	verifier(textes in [["VITESSE DE JEU ESTIMÉE"], ["Vitesse de jeu estimée"], ["Vitesse estimée"]], cas + " : seul le titre accompagne les étoiles")
+	verifier(etoiles.tooltip_text.is_empty(), cas + " : aucune phrase au survol de la jauge")
+	mesures[cas] = {"etoiles": n}
+
+func variantes_jauge(suivis: Array, attente: bool) -> void:
+	for variante: Array in [["claire", false, false], ["sombre", true, false], ["compacte", true, true]]:
+		var conteneur := VBoxContainer.new()
+		LeagueDetail.gauge(conteneur, app, suivis, variante[1], variante[2])
+		jauge(conteneur, variante[0] + ("-attente" if attente else "-mesuree"), suivis, attente)
+		conteneur.free()
 
 func cochees(dialogue: Node) -> Array:
 	var ids: Array = []
@@ -72,6 +89,10 @@ func executer() -> void:
 	# Mesure de la machine (mise en cache dans le profil par le moteur).
 	LeagueDetail.request_benchmark(app, true); await poser(4); await attendre_moteur()
 	verifier(not LeagueDetail.benchmark(app).is_empty(), "banc d'essai reçu")
+	app.settings(); await poser(10)
+	var reglages := app.find_child("PreferencesLeagueSpeed", true, false)
+	verifier(reglages != null, "jauge dans les Réglages")
+	if reglages != null: jauge(reglages, "reglages", ["elite"])
 	LeagueDetail.open_career(app); await poser(20)
 	var dialogue := app.get_node_or_null("LeagueDetailDialog")
 	verifier(dialogue != null, "fenêtre des championnats suivis")
@@ -87,15 +108,36 @@ func executer() -> void:
 	for l: Node in dialogue.find_children("*", "Label", true, false):
 		if (l as Label).text == "CONSULTATION": loin += 1
 	verifier(loin >= 8, "championnats en consultation signalés (%d)" % loin)
-	jauge(dialogue, "defaut")
+	jauge(dialogue, "defaut", cochees(dialogue))
+	for l: Node in dialogue.find_children("*", "Label", true, false):
+		var texte := (l as Label).text
+		verifier(not texte.contains("Ta machine") and not texte.contains("Estimation mesurée"), "aucun détail sur la machine")
 	await capture("championnats-suivis-defaut")
 	for b: Node in dialogue.find_children("*", "Button", true, false):
 		if (b as Button).text == "Tout en détail": (b as Button).pressed.emit()
 	await poser(10)
-	jauge(dialogue, "tout")
+	jauge(dialogue, "tout", cochees(dialogue))
 	verifier(cochees(dialogue).size() >= 9, "tout en détail : toutes les cases cochées")
 	verifier(int(mesures.get("tout", {}).get("etoiles", 0)) <= int(mesures.get("defaut", {}).get("etoiles", 0)), "jauge mise à jour : jamais plus rapide avec plus de championnats")
 	await capture("championnats-suivis-tout")
+	var relancer := dialogue.find_child("LeagueDetailMeasure", true, false) as Button
+	verifier(relancer != null, "commande pour mesurer à nouveau")
+	var avant_mesure := cochees(dialogue)
+	if relancer != null:
+		var rangee := dialogue.find_child("LeagueDetailStars", true, false)
+		relancer.pressed.emit()
+		jauge(dialogue, "mesure-en-cours", avant_mesure, true)
+		verifier(rangee != null and rangee == dialogue.find_child("LeagueDetailStars", true, false), "mêmes emplacements pendant la mesure")
+		variantes_jauge(avant_mesure, true)
+		await attendre_moteur()
+		verifier(is_instance_valid(dialogue) and dialogue == app.get_node_or_null("LeagueDetailDialog"), "même fenêtre après la mesure")
+		if not is_instance_valid(dialogue):
+			quit(1)
+			return
+		verifier(cochees(dialogue) == avant_mesure, "choix en cours conservés après la mesure")
+		jauge(dialogue, "mesure-terminee", avant_mesure)
+		verifier(rangee != null and rangee == dialogue.find_child("LeagueDetailStars", true, false), "mêmes emplacements après la mesure")
+		variantes_jauge(avant_mesure, false)
 	# Choix automatique : mêmes championnats que le moteur (league-detail.cjs autoChoice) pour cette machine.
 	var auto := dialogue.find_child("LeagueDetailAuto", true, false) as Button
 	verifier(auto != null and not auto.disabled, "bouton « Choix automatique selon ton PC »")
@@ -106,7 +148,7 @@ func executer() -> void:
 	var obtenu := cochees(dialogue)
 	obtenu.sort(); attendu = attendu.duplicate(); attendu.sort()
 	verifier(obtenu == attendu, "choix automatique %s, moteur %s" % [obtenu, attendu])
-	jauge(dialogue, "auto")
+	jauge(dialogue, "auto", cochees(dialogue))
 	var cible := int(costs.get("autoTarget", 4))
 	verifier(attendu.size() == 1 or int(mesures.get("auto", {}).get("etoiles", 0)) >= cible, "choix automatique : au moins %d étoiles ou le seul championnat du club" % cible)
 	await capture("championnats-suivis-auto")
