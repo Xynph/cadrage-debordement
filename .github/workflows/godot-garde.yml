@@ -17,7 +17,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: godot-garde-main
+  # La relance unique (run_attempt > 1, main-rouge.sh) a son propre groupe : un push ne l'annule pas et elle n'évince
+  # pas le commit en attente ; au plus 6 jobs de garde pendant une relance.
+  group: godot-garde-main${{ github.run_attempt > 1 && '-relance' || '' }}
   cancel-in-progress: false
 
 jobs:

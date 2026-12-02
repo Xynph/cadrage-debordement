@@ -168,8 +168,10 @@ const garde=fs.readFileSync(path.resolve(__dirname,'../.github/workflows/godot-g
 assert.match(garde,/^name: Garde Godot\n/);
 // Déclencheurs exacts : push de main et lancement manuel, rien d'autre (aucun filtre de chemins).
 assert.match(garde,/\non:\n  push:\n    branches: \[main\]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\n/);
-// Son propre groupe, indépendant de la référence et du JS ; un run en cours n'est jamais annulé.
-assert.match(garde,/\nconcurrency:\n  group: godot-garde-main\n  cancel-in-progress: false\n\njobs:\n  godot:\n/);
+// Son propre groupe, indépendant de la référence et du JS ; un run en cours n'est jamais annulé. La relance unique
+// (run_attempt > 1) a un groupe à part : un push ne l'annule pas et elle n'évince pas le commit en attente.
+assert.ok(garde.includes("\n  group: godot-garde-main${{ github.run_attempt > 1 && '-relance' || '' }}\n  cancel-in-progress: false\n\njobs:\n  godot:\n"),'groupe de la garde');
+assert.match(garde,/\nconcurrency:\n(?:  #[^\n]*\n)*  group: godot-garde-main/);
 assert.doesNotMatch(garde,/: write\b|workflow_run:|schedule:|paths(?:-ignore)?:|secrets\./);
 assert.deepEqual(garde.split('\njobs:\n')[1].match(/^  [A-Za-z0-9_-]+:$/gm),['  godot:'],'un seul job, la matrice');
 assert.doesNotMatch(garde,/continue-on-error/);
