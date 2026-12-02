@@ -5,13 +5,15 @@ extends Control
 ## (spot). Quand le pas est fait, il réagit (geste d'approbation existant, pastille FAIT) puis montre le pas suivant.
 ## Jamais bloquant : le calque laisse passer tous les clics (la cible reste cliquable à travers le spot) ; un clic
 ## ailleurs ou Échap lève le spot pour ce pas. Absent pendant une scène obligatoire, le direct, la visite de Gabi ;
-## masqué avec les premiers pas (« Masquer ») ou quand Gabi est désactivé (Réglages).
+## absent aussi tant qu'une petite fenêtre ou une boîte est ouverte ; masqué avec les premiers pas (« Masquer » du Bureau,
+## pastille « Premiers pas » des Réglages, qui le remet aussi) ou quand Gabi est désactivé.
 ## Données : guide/gabi_premiers_pas.gd seulement (objectifs, courant, faits).
 
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const PremiersPas = preload("res://guide/gabi_premiers_pas.gd")
 const GabiPortrait = preload("res://guide/coach_portrait_3d.gd")
+const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 
 const MOTS := {"conseil": "Conseil", "amicaux": "Amicaux", "stage": "Stage", "composition": "XV", "recrutement": "Recrues"}
 ## Durée de la réaction « FAIT » avant de montrer le pas suivant (secondes).
@@ -86,6 +88,10 @@ func actif() -> bool:
 	if not coach.premiers_pas_visibles(): return false
 	if not app._live().is_empty() or coach.expanded: return false
 	if "contextual_director" in app and is_instance_valid(app.contextual_director) and app.contextual_director.active(): return false
+	# Une petite fenêtre (liste des pas comprise) ou une boîte de dialogue ouverte : Gabi se retire le temps qu'elle se ferme.
+	if PetiteFenetre.ouverte(get_tree()) != null: return false
+	for enfant: Node in app.get_children():
+		if enfant is Window and (enfant as Window).visible: return false
 	return true
 
 func actualiser() -> void:
@@ -163,11 +169,17 @@ func spot_visible() -> bool:
 ## servi à lever le spot (comme une petite fenêtre, avant le menu).
 func _input(event: InputEvent) -> void:
 	if not spot_visible(): return
-	if event is InputEventMouseButton and event.pressed and not cible.grow(12.0).has_point(event.position):
-		spot_leve = true; queue_redraw()
-	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		# Échap qui ferme Gabi (sa bulle ouverte ou son aide en grand) lève le spot du même coup : l'Échap suivant
+		# ouvre le menu. Une petite fenêtre ou une boîte se ferme d'abord, sans toucher au spot.
+		if coach.expanded or ("_bulle" in coach and is_instance_valid(coach._bulle) and coach._bulle.visible):
+			spot_leve = true; queue_redraw(); return
+		# État relu à l'instant (une boîte a pu s'ouvrir depuis le dernier passage de _process).
+		if not actif(): return
 		spot_leve = true; queue_redraw()
 		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed and actif() and not cible.grow(12.0).has_point(event.position):
+		spot_leve = true; queue_redraw()
 
 func _largeur_bulle(k: float, h: float) -> float:
 	var police := maxi(C.plancher + 2, C.px(30))
@@ -216,8 +228,9 @@ func _dessiner_spot(k: float) -> void:
 func _dessiner_fleche(k: float) -> void:
 	var trou := cible.grow(maxf(6.0, 12.0 * k) + maxf(4.0, 8.0 * k))
 	var depart := Vector2(bulle.end.x - bulle.size.y * .3, bulle.position.y) if trou.get_center().y < bulle.position.y else Vector2(bulle.end.x, bulle.get_center().y)
-	var arrivee := Vector2(trou.position.x, trou.get_center().y)
-	var controle := (depart + arrivee) / 2.0 + (arrivee - depart).orthogonal().normalized() * depart.distance_to(arrivee) * .22
+	# Hors du rail, la flèche monte sous la cible (elle arrive par le bas, sans barrer les boutons voisins de sa rangée).
+	var arrivee := Vector2(trou.get_center().x, trou.end.y)
+	var controle := Vector2(arrivee.x, (depart.y + arrivee.y) / 2.0)
 	if cible_rail:
 		arrivee = Vector2(trou.end.x - trou.size.y * .5, trou.end.y)
 		controle = Vector2(maxf(depart.x, arrivee.x) + 60.0 * k, (depart.y + arrivee.y) / 2.0)

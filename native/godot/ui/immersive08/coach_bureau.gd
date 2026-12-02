@@ -242,7 +242,6 @@ func premiers_pas_visibles() -> bool:
 
 func carte_premiers_pas(page: Control, rect: Rect2) -> float:
 	if not premiers_pas_visibles(): return 0.0
-	if OS.get_environment("CD_OPTION_GABI") == "B": return _carte_premiers_pas_liste(page, rect)
 	var liste := PremiersPas.objectifs(app.model, profile.data)
 	var objectif := PremiersPas.courant(liste)
 	if objectif.is_empty(): return 0.0
@@ -257,11 +256,29 @@ func _carte_premiers_pas(page: Control, rect: Rect2, liste: Array, objectif: Dic
 	var carte := D.panel(page, rect, "", "", "", "GabiPremiersPasCarte")
 	carte.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU, 24))
 	var pad := 22.0
-	var boutons_w := 300.0 + 124.0 + 24.0
+	# À droite : les pas en pastilles (FAIT vert, MAINTENANT bleu, ENSUITE gris, numéro dedans), « Gabi » (la liste), l'action du pas, Masquer.
+	var etats_w := liste.size() * 50.0 + 12.0
+	var gabi_w := 150.0
+	var boutons_w := 300.0 + 124.0 + gabi_w + 24.0 * 3 + etats_w
 	var libelle := "PREMIERS PAS · %d SUR %d" % [PremiersPas.faits(liste), liste.size()]
 	_ligne_carnet(carte, pad, 18.0 if rect.size.y >= 90.0 else 5.0, rect.size.x - pad * 2 - 34 - boutons_w - 16, libelle, str(objectif.titre), "check", C.MINT, "GabiPremiersPas")
 	var action: Dictionary = objectif.action
 	var bouton_h := minf(rect.size.y - 6.0, C.reach(42.0))  # cible d'au moins 24 px réels, même en petite fenêtre
+	var x_etats := rect.size.x - pad - boutons_w
+	var etats := Link.styled_button(carte, Rect2(x_etats, (rect.size.y - bouton_h) / 2, etats_w, bouton_h), "", 19, Charte.IVOIRE, "GabiPremiersPasEtats")
+	etats.pressed.connect(ouvrir_fenetre_premiers_pas)
+	etats.tooltip_text = libelle
+	for i in liste.size():
+		var etat := _etat_premier_pas(liste[i], objectif)
+		var d := 42.0
+		var point := D.rect(etats, Rect2(6.0 + i * 50.0, (bouton_h - d) / 2.0, d, d), etat.couleur, 999)
+		point.name = "GabiPremiersPasPoint_" + str(liste[i].cle)
+		point.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var chiffre := D.text(etats, 6.0 + i * 50.0, bouton_h / 2.0 + 9.0, str(i + 1), 26, Charte.PANNEAU if etat.mot != "ENSUITE" else Charte.IVOIRE, 800, d)
+		chiffre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		chiffre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ouvrir := D.button(carte, Rect2(x_etats + etats_w + 24, (rect.size.y - bouton_h) / 2, gabi_w, bouton_h), "Gabi", ouvrir_fenetre_premiers_pas, false, "", true, ACCENT, "GabiPremiersPasOuvrir")
+	ouvrir.tooltip_text = libelle
 	var bouton := D.button(carte, Rect2(rect.size.x - pad - 124 - 24 - 300, (rect.size.y - bouton_h) / 2, 300, bouton_h), str(objectif.libelle), func(): _suivre_premier_pas(action), false, "arrow", true, ACCENT, "GabiPremiersPasAction")
 	bouton.tooltip_text = str(objectif.titre)
 	bouton.disabled = app.waiting or not app._live().is_empty()
@@ -271,7 +288,7 @@ func _carte_premiers_pas(page: Control, rect: Rect2, liste: Array, objectif: Dic
 	masquer.tooltip_text = "Ne plus afficher les premiers pas"
 	# Posés hors de l'arbre, les boutons gardent un minimum trop haut (police par défaut) qui force leur taille ;
 	# une fois dans l'arbre le minimum retombe : on repose la hauteur voulue pour qu'ils restent dans le bandeau.
-	for pose: Button in [bouton, masquer]:
+	for pose: Button in [etats, ouvrir, bouton, masquer]:
 		pose.set_deferred("size", Vector2(pose.size.x, bouton_h * C.density))
 	return rect.size.y
 
@@ -356,35 +373,11 @@ func _conseil_changements(parent: Control, pad: float, y: float, text_w: float, 
 		R.pastille(parent, pad + ligne.size.x / C.density + 12, y + 50, "+%d" % restants, Charte.IVOIRE_2, "", "GabiLigne_conseil_plus").tooltip_text = zone.tooltip_text
 	return y + 66 + 8
 
-## OPTION B (variante de capture, derrière CD_OPTION_GABI=B ; temporaire) : les cinq premiers pas en liste à lignes
-## riches dans une petite fenêtre anthracite satiné ouverte depuis « Gabi ». Données de gabi_premiers_pas.gd seulement.
+## Liste des premiers pas (choix de Léo du 01/12) : les pas en lignes riches (FAIT / MAINTENANT / ENSUITE, couleur
+## franche doublée du mot) dans une petite fenêtre anthracite satiné, ouverte par « Gabi » ou les pastilles du bandeau.
+## Données de gabi_premiers_pas.gd seulement ; le guidage à l'écran vit dans gabi_guidage.gd.
 const MenuJoueurB = preload("res://ui/contextual/match_menu_joueur.gd")
 const PetiteFenetreB = preload("res://ui/petite_fenetre.gd")
-
-## Bandeau du Bureau : « PREMIERS PAS », cinq pastilles d'état (couleur franche), bouton « Gabi » qui ouvre la fenêtre.
-func _carte_premiers_pas_liste(page: Control, rect: Rect2) -> float:
-	var liste := PremiersPas.objectifs(app.model, profile.data)
-	if PremiersPas.courant(liste).is_empty(): return 0.0
-	var carte := D.panel(page, rect, "", "", "", "GabiPremiersPasCarte")
-	carte.add_theme_stylebox_override("panel", _plat(Charte.PANNEAU, 24))
-	var pad := 22.0
-	var milieu := rect.size.y / 2.0
-	var titre := D.text(carte, pad, milieu + 9.0, "PREMIERS PAS", 26, Charte.IVOIRE, 800, 240)
-	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
-	titre.name = "GabiPremiersPas_libelle"
-	titre.text = "PREMIERS PAS · %d SUR %d" % [PremiersPas.faits(liste), liste.size()]
-	titre.size.x = C.px(420.0)
-	var x := pad + 440.0
-	var courant := PremiersPas.courant(liste)
-	for objectif: Dictionary in liste:
-		var etat := _etat_premier_pas(objectif, courant)
-		var d := 20.0
-		var point := D.rect(carte, Rect2(x, milieu - d / 2.0, d, d), etat.couleur, 999)
-		x += d + 12.0
-	var bouton_h := minf(rect.size.y - 6.0, C.reach(42.0))
-	var ouvrir := D.button(carte, Rect2(rect.size.x - pad - 220, (rect.size.y - bouton_h) / 2, 220, bouton_h), "Gabi", ouvrir_fenetre_premiers_pas, false, "arrow", true, ACCENT, "GabiPremiersPasOuvrir")
-	ouvrir.set_deferred("size", Vector2(ouvrir.size.x, bouton_h * C.density))
-	return rect.size.y
 
 ## État d'un premier pas : mot + couleur franche (la couleur n'est jamais seule).
 func _etat_premier_pas(objectif: Dictionary, courant: Dictionary) -> Dictionary:
@@ -456,7 +449,8 @@ func ouvrir_fenetre_premiers_pas() -> void:
 		fond_p.set_corner_radius_all(Charte.RAYON_PETIT)
 		pastille.add_theme_stylebox_override("panel", fond_p)
 		var mot := Label.new()
-		mot.text = ("✓ " if objectif.fait else "") + str(etat.mot)
+		mot.name = "GabiPremiersPasEtat_" + str(objectif.cle)
+		mot.text = str(etat.mot)
 		mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		mot.add_theme_font_override("font", C.BOLD)
 		mot.add_theme_font_size_override("font_size", maxi(13, C.px(22.0)))
@@ -482,15 +476,6 @@ func ouvrir_fenetre_premiers_pas() -> void:
 			bouton.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			bouton.disabled = app.waiting or not app._live().is_empty()
 			_habiller(bouton, str(objectif.cle) == str(courant.get("cle", "")), Color("2c3236"))
-	var pied := HBoxContainer.new()
-	pied.alignment = BoxContainer.ALIGNMENT_END
-	colonne.add_child(pied)
-	var masquer := _button(pied, "Masquer", "GabiPremiersPasMasquer", func():
-		PremiersPas.masquer(profile)
-		fermer_fenetre_premiers_pas()
-		app.call_deferred("_render"))
-	masquer.custom_minimum_size.y = maxf(32.0, C.px(52.0))
-	_habiller(masquer, false, MenuJoueurB.PAL.case)
 	PetiteFenetreB.enregistrer(calque, fermer_fenetre_premiers_pas)
 	panneau.reset_size()
 	var taille := panneau.get_combined_minimum_size()

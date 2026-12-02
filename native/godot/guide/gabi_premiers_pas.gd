@@ -161,6 +161,13 @@ static func observer(profile: Object, route: String, model: Dictionary, command:
 static func courant_vide(liste: Array) -> bool:
 	return courant(liste).is_empty()
 
+## Réglages, pastille « Premiers pas » rallumée : le guide revient où il en était (les pas déjà faits restent faits).
+static func remettre(profile: Object) -> bool:
+	var cur := etat(profile.data)
+	cur.fin = ""
+	profile.data[CLE] = cur
+	return profile.save_profile(profile.data)
+
 ## « Masquer » : plus de carte, y compris dans les carrières suivantes.
 static func masquer(profile: Object) -> bool:
 	var cur := etat(profile.data)
