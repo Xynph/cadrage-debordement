@@ -3,7 +3,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {spawnSync}=require('node:child_process'),{test}=require('node:test'),assert=require('node:assert/strict');
 test('Coach intégré (2/2) : validation finale, direct, dialogue prioritaire et réactivation', {skip:!process.env.CD_GODOT_EXECUTABLE&&'SDK Godot requis'},()=>{
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'cd-guide-integrated2-'));
- // Graine figée : blessures et rendez-vous du club dépendent du match tiré ; sans elle le nombre de contrôles varie (87 à 104).
+ // Graine figée : blessures et rendez-vous du club dépendent du match tiré ; sans elle le nombre de contrôles varie (87 à 104). Vertes : graines 3, 1 et 27.
  const graphics=process.env.CD_GUIDE_INTEGRATION_GRAPHICS==='1';
  const graphicsTimeout=Number(process.env.CD_GUIDE_INTEGRATION_TIMEOUT_MS||300000);
  if(graphics)assert.ok(Number.isSafeInteger(graphicsTimeout)&&graphicsTimeout>=30000&&graphicsTimeout<=300000,'Délai graphique compris entre 30000 et 300000 ms requis');
