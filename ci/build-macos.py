@@ -101,7 +101,7 @@ def build(args):
         download(notice["url"], licenses / Path(notice["destination"]).name, notice["sha256"])
     for folder, name in (("fonts", "fontes"), ("guide/assets/voice", "voix-coach")):
         shutil.copytree(base.PROJECT / folder, licenses / name, ignore=shutil.ignore_patterns("*.import", "*.wav"))
-    for src in ("docs/club-atlas-credits.md", "docs/scenario-visual-credits.md", "native/godot/art/flags/LICENSE.txt", "native/godot/guide/assets/NOTICE.md", "native/godot/guide/assets/NOTICE-coach-poses.md"):
+    for src in ("docs/scenario-visual-credits.md", "native/godot/art/flags/LICENSE.txt", "native/godot/guide/assets/NOTICE.md", "native/godot/guide/assets/NOTICE-coach-poses.md"):
         shutil.copy2(ROOT / src, licenses / Path(src).name)
     shutil.copytree(ROOT / "dist/match3d/assets", licenses / "modele3d", ignore=shutil.ignore_patterns("*.glb", "*.gltf", "*.bin", "*.png", "*.jpg"))
     (app / "Contents/Resources/LISEZ-MOI.txt").write_text(

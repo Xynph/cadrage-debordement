@@ -110,15 +110,7 @@ def stage(node):
     assets = PROJECT / "assets"
     assets.mkdir(exist_ok=True)
     (assets / "voice-coverage.json").write_text(json.dumps(voice_coverage, ensure_ascii=False, indent=2), encoding="utf-8")
-    atlas = ROOT / "dist/assets/club-atlas"
-    manifest = json.loads((atlas / "manifest.json").read_text(encoding="utf-8-sig"))
-    assert len(manifest["photos"]) == 60
-    for item in manifest["photos"]:
-        # Stored filenames are relative; never follow source metadata as a path.
-        path = atlas / f'{item["slug"]}-{item["kind"]}.webp'
-        assert path.is_file(), path
-        assert digest(path) == item["sha256"], path
-    shutil.copytree(atlas, assets / "club-atlas", dirs_exist_ok=True)
+    shutil.rmtree(assets / "club-atlas", ignore_errors=True)
     editorial = assets / "editorial"
     editorial.mkdir(exist_ok=True)
     for n in ("portraits-0.webp", "portraits-1.webp", "manifest.json"):
@@ -139,7 +131,7 @@ def stage(node):
     script = "process.stdout.write(JSON.stringify(require('./dist/france-clubs.js').clubs))"
     data = subprocess.check_output([str(node), "-e", script], cwd=ROOT)
     (assets / "clubs.json").write_bytes(data)
-    print(f"Staging vérifié : registres anonymisés, {voice_coverage['recorded']}/{voice_coverage['total']} bulles enregistrées, {voice_coverage['pending']} en attente explicite ; 60 photos, 30 territoires, portraits et modèle CC0.", flush=True)
+    print(f"Staging vérifié : registres anonymisés, {voice_coverage['recorded']}/{voice_coverage['total']} bulles enregistrées, {voice_coverage['pending']} en attente explicite ; portraits et modèle CC0.", flush=True)
 
 
 def stage_windows_qa(project):
@@ -227,7 +219,6 @@ def build(args):
     copy_build_licenses(sdk_licenses, licenses, node_notices)
     shutil.copy2(PROJECT / "art/flags/LICENSE.txt", licenses / "drapeaux.txt")
     shutil.copytree(PROJECT / "fonts", licenses / "fontes", ignore=shutil.ignore_patterns("*.import"))
-    shutil.copy2(ROOT / "docs/club-atlas-credits.md", licenses / "photos.md")
     shutil.copy2(PROJECT / "guide/assets/NOTICE.md", licenses / "coach-original.md")
     shutil.copy2(PROJECT / "guide/assets/NOTICE-coach-poses.md", licenses / "coach-16-poses.md")
     shutil.copy2(PROJECT / "ui/contextual/rooms/assets/furniture/LICENSE.txt", licenses / "mobilier-kenney.txt")
@@ -236,7 +227,6 @@ def build(args):
     for document in (PROJECT / "guide/assets/voice").iterdir():
         if document.suffix in (".txt", ".md"):
             shutil.copy2(document, voice_licenses / document.name)
-    shutil.copy2(ROOT / "dist/assets/club-atlas/manifest.json", licenses / "photos-manifest.json")
     shutil.copytree(ROOT / "dist/match3d/assets", licenses / "modele3d",
                     ignore=shutil.ignore_patterns("*.glb", "*.gltf", "*.bin", "*.png", "*.jpg", "*.webp"))
     (app / "LISEZ-MOI.txt").write_text(
@@ -279,7 +269,7 @@ def build(args):
         "Validez le résultat après le match. Menu & sauvegardes permet d’exporter la carrière.\n"
         "Les promotions du centre peuvent compléter une feuille incomplète ;\n"
         "leur coût salarial est annoncé avant confirmation.\n\n"
-        "Capacités et finances de jeu, non officielles. Crédits atlas dans Licences.\n"
+        "Capacités et finances de jeu, non officielles. Crédits dans Licences.\n"
         "Photos officielles et illustrations IA des packs signalées séparément.\n"
         "Profil séparé : %APPDATA%/CadrageDebordement/PrototypeGodot.\n"
         "Format2026/27 ; lois de match existantes2025, couverture partielle.\n"
