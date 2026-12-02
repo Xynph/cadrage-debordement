@@ -1,0 +1,124 @@
+name: Garde Godot
+# Garde Godot des fusions de main : 18 suites (ci/godot-garde.txt) sur trois jobs « Godot i/3 » à chaque push de main.
+# Accord de Léo sur la garde (01/12/2026) ; workflow à part : accord de Léo via le directeur, 02/12/2026.
+# Pourquoi à part : dans tests.yml, un run push attendait dans le groupe de concurrence « tests-push-refs/heads/main »
+# derrière le JS (50 à 84 min) et les runs en attente étaient annulés par les suivants (6 des 12 derniers push le
+# 02/12 : aucun job lancé, aucun signal).
+# En rafale : au plus un run en cours et un en attente ; GitHub annule l'attente précédente, et le run suivant teste le
+# main le plus récent, qui contient les commits intermédiaires. Coût borné à trois jobs à la fois.
+# Rouge : main-rouge.yml relance une fois les jobs en échec, puis « GODOT ROUGE » sur #591, sans retour arrière.
+# Essai de deux semaines (jusqu'au 15/12/2026). Voir docs/passation/solidite-ci.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-garde-main
+  cancel-in-progress: false
+
+jobs:
+  godot:
+    name: Godot ${{ matrix.shard }}/3
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
+    timeout-minutes: 55
+    # « env » et toutes les étapes avant le lancement des suites sont recopiées du job « godot » de tests.yml :
+    # tests/ci-godot-garde.cjs échoue à la moindre différence (corriger les deux fichiers ensemble).
+    env:
+      # Version exacte épinglée : archive officielle godotengine/godot-builds, somme
+      # SHA-256 vérifiée à chaque exécution (y compris depuis le cache). Concorde avec
+      # SHA512-SUMS.txt de la release : 9aa00f7a…ed54c65.
+      GODOT_VERSION: 4.7.2-stable
+      GODOT_ZIP: Godot_v4.7.2-stable_linux.x86_64.zip
+      GODOT_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Cache de l'archive Godot
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/cd-godot
+          key: godot-4.7.2-stable-linux-x86_64-cadd3204e728a35d
+      - name: Installer Godot 4.7.2 (SHA-256 vérifiée)
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$HOME/.cache/cd-godot/$GODOT_ZIP"
+          mkdir -p "$(dirname "$archive")"
+          if [[ ! -f "$archive" ]]; then
+            curl -fsSL --retry 3 --retry-delay 5 -o "$archive.part" \
+              "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION/$GODOT_ZIP"
+            mv "$archive.part" "$archive"
+          fi
+          if ! echo "$GODOT_SHA256  $archive" | sha256sum -c -; then
+            rm -f "$archive"
+            echo "::error::Somme SHA-256 de Godot invalide"
+            exit 1
+          fi
+          unzip -q -o "$archive" -d "$RUNNER_TEMP/godot"
+          exe="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$exe"
+          echo "CD_GODOT_EXECUTABLE=$exe" >> "$GITHUB_ENV"
+          echo "CD_GODOT_EXE=$exe" >> "$GITHUB_ENV"
+      - name: Serveur X virtuel et rendu logiciel Mesa
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=5 update -qq
+          sudo apt-get -o Acquire::Retries=5 install -y --fix-missing -qq --no-install-recommends xvfb xauth libgl1 libgl1-mesa-dri \
+            libglx-mesa0 libegl1 libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libfontconfig1
+          node ci/godot-env.cjs --check
+      - name: Cache des imports Godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            native/godot/.godot
+            native/godot/**/*.import
+            native/godot/**/*.uid
+          key: godot-import-4.7.2-${{ hashFiles('native/godot/**') }}
+          restore-keys: godot-import-4.7.2-
+      - name: Rétablir les réglages d'import versionnés
+        shell: bash
+        # Le cache restauré écrase les .import suivis par Git (ex. ballon.glb.import) : on reprend ceux du commit.
+        run: git ls-files -z -- 'native/godot/*.import' | xargs -0 -r git checkout --
+      - name: Préparer le projet Godot (staging des ressources)
+        shell: bash
+        # Comme en local : registres anonymisés, photos, portraits et modèle CC0 copiés
+        # dans native/godot/assets (ignoré par Git), requis par les suites natives.
+        run: python3 scripts/build-godot-prototype.py --stage-only --node "$(command -v node)"
+      - name: Importer le projet Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          start=$SECONDS
+          timeout 900 "$CD_GODOT_EXECUTABLE" --headless --editor --import --path native/godot \
+            > "$RUNNER_TEMP/godot-import.log" 2>&1 || { tail -50 "$RUNNER_TEMP/godot-import.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/godot-import.log"
+          echo "Import Godot : $((SECONDS-start)) s"
+      - name: Suites Godot (SDK obligatoire, xvfb, rendu logiciel)
+        shell: bash
+        # Délai d'étape (échec) plus court que celui du job (annulation) : un
+        # dépassement ne doit pas faire passer le run entier à « cancelled ».
+        timeout-minutes: 45
+        env:
+          SHARD: ${{ matrix.shard }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          set -euo pipefail
+          # Liste élargie (18 suites) sur trois jobs ; une suite manquante ou un job vide est une erreur.
+          node ci/shard-tests.cjs "$SHARD" godot-garde 3 > "$RUNNER_TEMP/godot-suites.txt"
+          if [[ ! -s "$RUNNER_TEMP/godot-suites.txt" ]]; then echo "::error::Garde Godot $SHARD/3 : aucune suite"; exit 1; fi
+          xvfb-run -a -s "-screen 0 1920x1080x24" \
+            bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites.txt" "Godot $SHARD/3"
