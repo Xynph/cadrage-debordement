@@ -166,7 +166,9 @@ jobs:
           # de 12 Go. Budgets par suite, journaux groupés et résumé : ci/run-shard-suites.sh.
           bash ci/run-shard-suites.sh "$RUNNER_TEMP/shard-suites.txt" "Shard $SHARD/10 ($COVERAGE)" 3
   godot:
-    name: Godot ${{ matrix.shard }}/7
+    # Total selon l'événement : push de main = garde Godot (3 jobs, ci/godot-garde.txt), sinon 7 jobs
+    # (GODOT_GARDE_COUNT et GODOT_SHARD_COUNT, ci/ci-jobs.cjs).
+    name: Godot ${{ matrix.shard }}/${{ github.event_name == 'push' && 3 || 7 }}
     needs: classification
     # Suites qui pilotent le SDK (source lisant CD_GODOT_EXE ou CD_GODOT_EXECUTABLE).
     # BLOQUANT (14/11) : « Validation CI » dépend de ce job (voir validation ci-dessous).
@@ -175,14 +177,18 @@ jobs:
     #  - autre PR (aucun fichier Godot) : job sauté, et un job sauté ne fait pas échouer l'agrégateur ;
     #  - workflow_dispatch : tourne et doit réussir ;
     #  - créneau horaire (schedule) sur main : batterie Godot complète, obligatoire (19/11/2026).
-    # Mode rapide d'une PR : suites Godot courtes et modifiées seulement (CD_RAPIDE).
-    # Pas lancé sur chaque fusion dans main (rafales de fusions automatiques) ; recette Godot ciblée
-    # d'une PR : étiquette `godot-sdk` (godot-sdk.yml, workflow à part, non requis).
-    if: ${{ needs.classification.result == 'success' && needs.classification.outputs.deja_vert != 'true' && (needs.classification.outputs.coverage == 'full' || needs.classification.outputs.coverage == 'native-art') && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.godot == 'true')) }}
+    #  - push de main (hors documentation) : garde Godot, 18 suites de ci/godot-garde.txt sur trois jobs, obligatoire pour
+    #    « Validation CI ». Accord de Léo via le directeur, 01/12/2026 : renverse la décision écrite « jamais à chaque
+    #    fusion » ; essai de deux semaines, alerte « GODOT ROUGE » sur #591 (main-rouge.yml), sans retour arrière
+    #    automatique. Tout push, pas seulement ceux dont le diff touche Godot : un run ne lit que before..sha (rafales de
+    #    fusions) et le moteur (native/engine/) peut casser les suites Godot.
+    # Mode rapide d'une PR : suites Godot courtes et modifiées seulement (CD_RAPIDE), plus la liste minimale de
+    # ci/godot-garde.txt. Recette Godot ciblée d'une PR : étiquette `godot-sdk` (godot-sdk.yml, workflow à part, non requis).
+    if: ${{ needs.classification.result == 'success' && needs.classification.outputs.deja_vert != 'true' && (needs.classification.outputs.coverage == 'full' || needs.classification.outputs.coverage == 'native-art') && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push' || (github.event_name == 'pull_request' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.godot == 'true')) }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7]
+        shard: ${{ fromJSON(github.event_name == 'push' && '[1, 2, 3]' || '[1, 2, 3, 4, 5, 6, 7]') }}
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
     timeout-minutes: 55
     env:
@@ -267,16 +273,23 @@ jobs:
         timeout-minutes: 45
         env:
           SHARD: ${{ matrix.shard }}
+          EVENT_NAME: ${{ github.event_name }}
           CD_RAPIDE: ${{ needs.classification.outputs.rapide == 'true' && '1' || '0' }}
           CD_RAPIDE_TESTS: ${{ needs.classification.outputs.tests_modifies }}
           LIBGL_ALWAYS_SOFTWARE: '1'
           GALLIUM_DRIVER: llvmpipe
         run: |
           set -euo pipefail
-          node ci/shard-tests.cjs "$SHARD" godot 7 > "$RUNNER_TEMP/godot-suites.txt"
-          if [[ ! -s "$RUNNER_TEMP/godot-suites.txt" ]]; then echo "### Godot $SHARD/6 : aucune suite (mode rapide)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          if [[ "$EVENT_NAME" == push ]]; then
+            # Garde des fusions : liste élargie (18 suites) sur trois jobs ; une suite manquante ou un job vide est une erreur.
+            COVERAGE_GODOT=godot-garde; TOTAL=3
+          else
+            COVERAGE_GODOT=godot; TOTAL=7
+          fi
+          node ci/shard-tests.cjs "$SHARD" "$COVERAGE_GODOT" "$TOTAL" > "$RUNNER_TEMP/godot-suites.txt"
+          if [[ ! -s "$RUNNER_TEMP/godot-suites.txt" ]]; then echo "### Godot $SHARD/$TOTAL : aucune suite (mode rapide)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           xvfb-run -a -s "-screen 0 1920x1080x24" \
-            bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites.txt" "Godot $SHARD/6"
+            bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites.txt" "Godot $SHARD/$TOTAL"
   validation:
     name: Validation CI
     if: ${{ always() && needs.classification.outputs.deja_vert != 'true' }}
@@ -311,10 +324,12 @@ jobs:
                 result='SUCCÈS' ;;
             esac
           fi
-          # Suites Godot : obligatoires (job réussi) sur workflow_dispatch et sur une PR qui touche des
+          # Suites Godot : obligatoires (job réussi) sur workflow_dispatch, schedule, push de main (garde) et sur une PR qui touche des
           # fichiers Godot ; sinon le job est sauté et ne bloque pas. Échec ou annulation : jamais vert.
           godot_required=false
+          # Push de main : la garde Godot est obligatoire (accord de Léo via le directeur, 01/12/2026).
           if [[ "$EVENT_NAME" == "workflow_dispatch" || "$EVENT_NAME" == "schedule" ]] ||
+             [[ "$EVENT_NAME" == "push" && "$COVERAGE" =~ ^(full|native-art)$ ]] ||
              [[ "$EVENT_NAME" == "pull_request" && "${GODOT_CHANGED:-false}" == "true" && "$COVERAGE" =~ ^(full|native-art)$ ]]; then
             godot_required=true
           fi

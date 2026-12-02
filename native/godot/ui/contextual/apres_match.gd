@@ -87,21 +87,28 @@ func _reconstruire() -> void:
 func _focus_valider() -> void:
 	if is_instance_valid(bouton_valider) and bouton_valider.is_inside_tree() and bouton_valider.is_visible_in_tree(): bouton_valider.grab_focus()
 
+## Attend l'image suivante ; faux si l'écran a quitté l'arbre entre-temps (validé très vite, ou fermé par un test) :
+## `get_tree()` est alors nul et l'ajustement doit s'arrêter là.
+func _image_suivante() -> bool:
+	if not is_inside_tree(): return false
+	await get_tree().process_frame
+	return is_inside_tree()
+
 ## La colonne de droite tient dans l'écran : « Ta place » passe sur une ligne, puis les autres matchs en sigles.
 ## Rien n'est retiré.
 func _ajuster() -> void:
 	if not is_inside_tree(): return
-	await get_tree().process_frame
+	if not await _image_suivante(): return
 	if not is_instance_valid(_droite) or not _droite.is_inside_tree(): return
 	var dispo := get_viewport_rect().size.y - _droite.get_global_rect().position.y - float(_d(40))
 	if dispo <= 0: return
 	if is_instance_valid(_ta_place) and not bool(_ta_place.get_meta("condense", false)) and _droite.get_combined_minimum_size().y > dispo + 1.0:
 		_remplacer(_ta_place, _place(_classement(), true))
-		await get_tree().process_frame
+		if not await _image_suivante(): return
 		if not is_instance_valid(_droite): return
 	if is_instance_valid(_autres) and not bool(_autres.get_meta("sigles", false)) and _droite.get_combined_minimum_size().y > dispo + 1.0:
 		_remplacer(_autres, _autres_matchs(true))
-		await get_tree().process_frame
+		if not await _image_suivante(): return
 	# Dernier recours (petites hauteurs) : la colonne de gauche a de la place libre, les autres matchs y passent ; le bouton doré
 	# garde ainsi sa marge basse. Rien n'est retiré.
 	if not detail and is_instance_valid(_droite) and is_instance_valid(_gauche) and is_instance_valid(_autres) and _autres.get_parent() == _droite and _droite.get_combined_minimum_size().y > dispo + 1.0:
@@ -112,7 +119,7 @@ func _ajuster() -> void:
 			_gauche.move_child(_autres, maxi(0, _gauche.get_child_count() - 3))
 			if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
 	# Toujours trop haut : la légende des zones s'efface (chaque ligne garde son symbole, le nom de la zone reste en infobulle).
-	await get_tree().process_frame
+	if not await _image_suivante(): return
 	var legende := find_child("ApresMatchLegende", true, false) as Control
 	if legende != null and is_instance_valid(_droite) and _droite.get_combined_minimum_size().y > dispo + 1.0: legende.visible = false
 	await _ajuster_gauche(dispo)
@@ -129,7 +136,7 @@ func _ajuster_gauche(dispo: float) -> void:
 		_fil_cadre.queue_free()
 		_fil_du_score(_gauche)
 		_gauche.move_child(_fil_cadre, index)
-		await get_tree().process_frame
+		if not await _image_suivante(): return
 		if not is_instance_valid(_gauche) or not is_instance_valid(_fil_flux): return
 		exces = _gauche.get_combined_minimum_size().y - dispo
 	if exces <= 1.0 or not is_instance_valid(_fil_flux) or _fil_flux.get_parent() is ScrollContainer: return
@@ -149,8 +156,8 @@ func _ajuster_gauche(dispo: float) -> void:
 	parent.move_child(defile, place)
 	# La zone se cale sur un nombre entier de rangées (jamais une rangée coupée à mi-hauteur en bas) : on mesure les rangées
 	# une fois la largeur définitive (la barre de défilement la réduit un peu).
-	await get_tree().process_frame
-	await get_tree().process_frame
+	if not await _image_suivante(): return
+	if not await _image_suivante(): return
 	_caler_defile(defile, cible)
 	if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
 
