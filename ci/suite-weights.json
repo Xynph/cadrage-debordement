@@ -370,7 +370,7 @@
     }
   },
   "godot": {
-    "source": "médiane des wall_s CD_CPU_PROFILE des jobs Godot de 4 runs du 27-28/11/2026 (batteries complètes), +15 % ; suites non mesurées alors : poids gardé du profil du 26/11 ; relevé du 02/12/2026 : banc-lisible (médiane 122 s sur 3 runs), suivi-touche (113 s) et transfert-bilan (120 s), suites sans poids, mesure + 15 % ; guide-integration (82,4 s) et guide-integration-2 (73,2 s), coupées le 02/12/2026 : mesure LOCALE (PC, 2 passages après rebase) + 15 %, à remplacer par la mesure en ligne",
+    "source": "médiane des wall_s CD_CPU_PROFILE des jobs Godot de 4 runs du 27-28/11/2026 (batteries complètes), +15 % ; suites non mesurées alors : poids gardé du profil du 26/11 ; relevé du 02/12/2026 : banc-lisible (médiane 122 s sur 3 runs), suivi-touche (113 s) et transfert-bilan (120 s), suites sans poids, mesure + 15 % ; guide-integration (82,4 s) et guide-integration-2 (73,2 s), coupées le 02/12/2026 : mesure LOCALE (PC, 2 passages après rebase) + 15 %, à remplacer par la mesure en ligne ; portées champ (86 s) et champ-compact (76 s) de godot-immersive08, ajoutées le 02/12/2026 : mesure LOCALE (PC, moyenne de 2 passages) + 15 %, à remplacer par la mesure en ligne",
     "runs": [
       46014923666,
       46079547943,
@@ -448,6 +448,8 @@
       "tests/godot-guide-integration.cjs": 95,
       "tests/godot-guide-voice.cjs": 3,
       "tests/godot-immersion-copy.cjs": 4,
+      "tests/godot-immersive08-champ-compact.cjs": 87,
+      "tests/godot-immersive08-champ.cjs": 99,
       "tests/godot-immersive08.cjs": 178,
       "tests/godot-incident-arret.cjs": 5,
       "tests/godot-intensite-auto.cjs": 26,
