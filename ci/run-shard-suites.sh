@@ -26,7 +26,12 @@ parallel="${3:-1}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 # Mode Monde uniquement : les suites à ancien mode de carrière (CD_MODES_HERITES) ne tournent jamais.
-mapfile -t suites < <(node "$root/ci/legacy-modes.cjs" filter "$list")
+# Sortie dans un fichier : « < <(…) » perdrait le code du filtre, et un filtre en panne passerait pour « toutes exclues ».
+kept="$(mktemp)"
+node "$root/ci/legacy-modes.cjs" filter "$list" > "$kept" ||
+  { rm -f "$kept"; echo "Filtre des anciens modes en échec sur $list : aucune suite exécutée." >&2; exit 1; }
+mapfile -t suites < "$kept"
+rm -f "$kept"
 if [[ "${#suites[@]}" -eq 0 ]]; then
   [[ -s "$list" ]] || { echo "Aucune suite dans $list" >&2; exit 1; }
   echo "Toutes les suites de $list sont exclues (ancien mode de carrière) : rien à exécuter." >&2

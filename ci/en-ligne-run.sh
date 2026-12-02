@@ -36,6 +36,22 @@ if [[ -n "${CD_EL_SUITES// /}" ]]; then
     [[ "$s" =~ ^[A-Za-z0-9._-]+$ && -f "tests/$s.cjs" ]] || { echo "Suite inconnue : $s" >> "$out/echecs.txt"; echo "- ECHEC : suite inconnue $s" >> "$out/resume.md"; failed=1; continue; }
     echo "tests/$s.cjs" >> "$list"
   done
+  # Une suite demandée par son nom mais exclue (ancien mode de carrière) n'est pas une réussite : elle est signalée et
+  # rend le lancement rouge. Refus ici seulement : les listes des shards gardent leur exclusion à code 0 dans les lanceurs.
+  # Filtre en panne : la liste reste entière et ci/run-godot-suites.sh échoue.
+  if [[ -s "$list" ]]; then
+    if node "$root/ci/legacy-modes.cjs" filter "$list" > "$out/suites-gardees.txt"; then
+      while IFS= read -r f; do
+        grep -qxF -- "$f" "$out/suites-gardees.txt" && continue
+        s="${f#tests/}"; s="${s%.cjs}"; failed=1
+        echo "Suite $s EXCLUE, non exécutée (ancien mode de carrière)" >> "$out/echecs.txt"
+        echo "- ECHEC : suite $s EXCLUE, non exécutée (ancien mode de carrière)" >> "$out/resume.md"
+      done < "$list"
+      mv "$out/suites-gardees.txt" "$list"
+    else
+      rm -f "$out/suites-gardees.txt"
+    fi
+  fi
   if [[ -s "$list" ]]; then
     GITHUB_STEP_SUMMARY="$out/suites-resume.md" phase "suites ($(wc -l < "$list"))" suites.log bash ci/run-godot-suites.sh "$list" "Suites demandées"
     [[ -f "$out/suites-resume.md" ]] && cat "$out/suites-resume.md" >> "$out/resume.md"

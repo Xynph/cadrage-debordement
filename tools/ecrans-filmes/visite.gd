@@ -157,6 +157,7 @@ const EXTRAS := [
 	{"id": "vestiaire-entretiens", "libelle": "Vestiaire · onglet Entretiens et duos", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week"},
 	{"id": "selections-offres", "libelle": "Sélections · onglet Offres", "type": "onglet_cle", "route": "Sélections", "cle": "international_section", "onglet": "offers", "repos": "callups"},
 	{"id": "selections-disponibilites", "libelle": "Sélections · onglet Disponibilités", "type": "onglet_cle", "route": "Sélections", "cle": "international_section", "onglet": "availability", "repos": "callups"},
+	{"id": "selections-nation", "libelle": "Sélections · fiche d'une sélection nationale", "type": "nation"},
 	{"id": "vestiaire-entretiens-duos", "libelle": "Vestiaire · Entretiens et duos, bas de la colonne (duos)", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week", "defiler": "RelationshipPeopleScroll"},
 	{"id": "vestiaire-groupe", "libelle": "Vestiaire · petite fenêtre du groupe (portraits)", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week", "presser": "RelationshipAllPortraits"},
 	{"id": "discussion", "libelle": "Vestiaire · discussion avec un joueur (petite fenêtre)", "type": "onglet_cle", "route": "Vestiaire", "cle": "immersive08_locker_tab", "onglet": "people", "repos": "week", "presser": "DiscussionOuvrir", "joueur_forme": true},
@@ -529,6 +530,32 @@ func club_adverse() -> String:
 	for entree in app.catalogue:
 		if entree is Dictionary and not ident(entree.get("id")).is_empty() and ident(entree.get("id")) != propre: return ident(entree.get("id"))
 	return ""
+
+## Sélection filmée : CD_FILM_NATION s'il est posé (un identifiant, ou « sans » = une sélection sans joueur du club convoqué,
+## « peu » = celle qui a le moins de rencontres, « aucune » = une sélection sans rencontre), sinon celle qui a le plus de joueurs convoqués puis de rencontres.
+func nation_filmee() -> String:
+	var voulue := OS.get_environment("CD_FILM_NATION")
+	if not voulue.is_empty() and not voulue in ["sans", "peu", "aucune"]: return voulue
+	var international: Dictionary = app.model.get("international", {}) if app.model.get("international") is Dictionary else {}
+	var meilleure := ""
+	var meilleur_score := -1
+	for equipe: Dictionary in international.get("teams", []):
+		var id := ident(equipe.get("id"))
+		var appeles := 0
+		for convocation: Dictionary in international.get("callups", []):
+			if ident(convocation.get("nation")) == id: appeles += (convocation.get("players", []) as Array).size()
+		var rencontres := 0
+		for edition: Dictionary in international.get("editions", []):
+			for rencontre: Dictionary in edition.get("fixtures", []):
+				if ident(rencontre.get("homeId")) == id or ident(rencontre.get("awayId")) == id: rencontres += 1
+		var score := appeles * 1000 + rencontres
+		if voulue == "sans": score = -1 if appeles > 0 else rencontres
+		elif voulue == "peu": score = 100000 - rencontres
+		elif voulue == "aucune": score = 1 if rencontres == 0 else -1
+		if (rencontres > 0 or voulue == "aucune") and score > meilleur_score:
+			meilleur_score = score
+			meilleure = id
+	return meilleure
 
 ## Ouvre un écran hors direct. Renvoie {"statut": ok|redirige|indisponible|echec, "route", "note"}.
 func ouvrir(ecran: Dictionary) -> Dictionary:
@@ -1265,6 +1292,14 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				if onglet == null: return {"statut": "echec", "note": "onglet %d de la fiche du club absent" % int(ecran.onglet)}
 				onglet.pressed.emit()
 				await stabiliser()
+		"nation":
+			var nation := nation_filmee()
+			if nation.is_empty(): return {"statut": "indisponible", "note": "aucune sélection avec rencontres dans la carrière filmée"}
+			app._navigate("Sélections")
+			await stabiliser()
+			var nation_ouverte: bool = app.navigation_controller.open_entity({"kind": "nation", "id": nation})
+			await stabiliser()
+			if not nation_ouverte: return {"statut": "echec", "note": "fiche de la sélection %s non ouverte" % nation}
 		"preparation_bas":
 			app._navigate("Préparation")
 			await stabiliser()

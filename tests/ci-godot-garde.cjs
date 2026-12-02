@@ -1,6 +1,8 @@
 'use strict';
 // Garde Godot sur les fusions de main (accord de Léo via le directeur, 01/12/2026) : liste ci/godot-garde.txt,
 // répartition sur trois jobs, mode rapide des PR, alerte « GODOT ROUGE » (ci/main-rouge.sh en mode push).
+// Accord de Léo via le directeur, 02/12/2026 : la garde a son propre workflow (godot-garde.yml), sans attendre le JS ;
+// ses étapes d'installation doivent rester identiques à celles du job godot de tests.yml, et l'alerte suit ce workflow.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -133,40 +135,92 @@ try {
     assert.equal(result.status, 0, result.stderr);
     return fs.readFileSync(log, 'utf8');
   };
-  // 1re tentative, seuls des jobs Godot (et Validation CI) rouges : une relance des jobs en échec, aucun commentaire.
-  let calls = run('Godot 2/3\nValidation CI\n', 1);
+  // 1re tentative, jobs Godot rouges : une relance des jobs en échec, aucun commentaire.
+  let calls = run('Godot 2/3\n', 1);
   assert.match(calls, /run rerun 42 --repo owner\/repo --failed/);
   assert.doesNotMatch(calls, /issues\/591\/comments/);
   // Après la relance, toujours rouge : « GODOT ROUGE » sur #591, aucun retour arrière (ni PR, ni fusion, ni git).
-  calls = run('Godot 2/3\nGodot 3/3\nValidation CI\n', 2);
+  calls = run('Godot 2/3\nGodot 3/3\n', 2);
   assert.doesNotMatch(calls, /run rerun/);
   assert.match(calls, /api repos\/owner\/repo\/issues\/591\/comments -f body=GODOT ROUGE : Godot 2\/3, Godot 3\/3, run https:\/\/github\.com\/owner\/repo\/actions\/runs\/42/);
   assert.doesNotMatch(calls, /pulls|pr merge|revert/);
   // Pas de doublon : un « GODOT ROUGE » déjà posté depuis moins de 3 h sur #591 évite un nouveau commentaire (rafale de fusions).
-  calls = run('Godot 2/3\nValidation CI\n', 2, 'push', 'GODOT ROUGE : Godot 1/3, run https://example.test/1\n');
+  calls = run('Godot 2/3\n', 2, 'push', 'GODOT ROUGE : Godot 1/3, run https://example.test/1\n');
   assert.match(calls, /issues\/591\/comments\?since=/);
   assert.doesNotMatch(calls, /issues\/591\/comments -f body|run rerun/);
   // Un commentaire sans rapport (autre sujet) ne bloque pas l'alerte.
-  assert.match(run('Godot 2/3\nValidation CI\n', 2, 'push', 'PRÊT : une autre PR\n'), /issues\/591\/comments -f body=GODOT ROUGE/);
+  assert.match(run('Godot 2/3\n', 2, 'push', 'PRÊT : une autre PR\n'), /issues\/591\/comments -f body=GODOT ROUGE/);
   // Un job Godot annulé ou coupé (délai) compte comme un échec pour l'alerte (le filtre jq de gh le sélectionne).
   assert.match(fs.readFileSync(path.join(root, 'ci', 'main-rouge.sh'), 'utf8'), /\.conclusion=="failure" or \.conclusion=="cancelled" or \.conclusion=="timed_out"/);
-  // Un échec JS (ou tout autre job) avec Godot : aucune relance ni alerte ici.
+  // Un job qui n'est pas de la garde (JS, verdict CI) avec Godot : aucune relance ni alerte ici.
   for (const attempt of [1, 2]) {
     calls = run('Suites 3/10\nGodot 2/3\nValidation CI\n', attempt);
     assert.doesNotMatch(calls, /run rerun|issues\/591|pulls/);
   }
-  // Validation CI seule rouge, ou aucun échec : rien.
+  // Autre job seul rouge, ou aucun échec : rien.
   assert.doesNotMatch(run('Validation CI\n', 2), /run rerun|issues\/591/);
   assert.doesNotMatch(run('', 2), /run rerun|issues\/591/);
+  // Le chemin horaire (schedule) ne change pas : première tentative rouge, relance unique des jobs en échec.
+  calls = run('Suites 3/10\n', 1, 'schedule');
+  assert.match(calls, /run rerun 42 --repo owner\/repo --failed/);
+  assert.doesNotMatch(calls, /issues\/591|pulls/);
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }
-// Le workflow d'alerte accepte les runs push et transmet l'événement au script ; le retour arrière reste réservé au schedule.
-const alerte = fs.readFileSync(path.join(root, '.github', 'workflows', 'main-rouge.yml'), 'utf8').replace(/\r\n/g, '\n');
-assert.match(alerte, /github\.event\.workflow_run\.event == 'schedule' \|\| github\.event\.workflow_run\.event == 'push'/);
+// Le workflow d'alerte suit « Tests JavaScript » (horaire) et « Garde Godot » (push), et transmet l'événement au script ;
+// le retour arrière reste réservé au schedule. Accord de Léo via le directeur, 02/12/2026.
+const lire = nom => fs.readFileSync(path.join(root, '.github', 'workflows', nom), 'utf8').replace(/\r\n/g, '\n');
+const alerte = lire('main-rouge.yml');
+const tests = lire('tests.yml');
+const garde = lire('godot-garde.yml');
+const nomDe = yaml => yaml.match(/^name: (.+)$/m)[1];
+assert.equal(nomDe(tests), 'Tests JavaScript');
+assert.equal(nomDe(garde), 'Garde Godot');
+assert.ok(alerte.includes('  workflow_run:\n    workflows: ["' + nomDe(tests) + '", "' + nomDe(garde) + '"]\n    types: [completed]\n    branches: [main]\n'));
 assert.match(alerte, /EVENT: \$\{\{ github\.event\.workflow_run\.event \}\}/);
+// Condition exacte du job : seuls l'horaire rouge de la batterie et le push rouge de la garde passent (un push de
+// « Tests JavaScript » ne déclenche plus rien).
+const run_ = champ => 'github.event.workflow_run.' + champ;
+// La batterie horaire ne déclenche que sur « failure ». La garde n'a pas de « Validation CI » : un job coupé au délai ou
+// un runner perdu laisse le run « cancelled », il doit donc déclencher aussi (un run en attente annulé a 0 job : le
+// script ne fait rien).
+assert.ok(alerte.includes('\n    if: ${{ (' + run_('name') + " == '" + nomDe(tests) + "' && " + run_('event') + " == 'schedule' && " + run_('conclusion') +
+  " == 'failure') || (" + run_('name') + " == '" + nomDe(garde) + "' && " + run_('event') + " == 'push' && contains(fromJSON('[\"failure\",\"cancelled\",\"timed_out\"]'), " +
+  run_('conclusion') + ")) }}\n"), 'condition de main-rouge');
+// Relance : « --failed » peut refuser un job annulé ; le run entier est alors relancé (sinon ni relance ni alerte).
+assert.ok(lire('main-rouge.yml') && fs.readFileSync(path.join(root, 'ci', 'main-rouge.sh'), 'utf8').includes('gh run rerun "$RUN_ID" --repo "$REPO" --failed || gh run rerun "$RUN_ID" --repo "$REPO" || log "relance impossible"'), 'relance de repli');
+// Groupe : un run vert ou annulé, ou d'un autre workflow, n'évince jamais une alerte en attente.
+assert.match(alerte, /group: main-rouge-\$\{\{ github\.event\.workflow_run\.workflow_id \}\}-\$\{\{ github\.event\.workflow_run\.event \}\}-\$\{\{ github\.event\.workflow_run\.conclusion \}\}\n  cancel-in-progress: false\n/);
 const script = fs.readFileSync(path.join(root, 'ci', 'main-rouge.sh'), 'utf8').replace(/\r\n/g, '\n');
 const bloc = script.split('if [[ "${EVENT:-schedule}" == "push" ]]; then')[1].split('\nfi\n')[0];
 assert.doesNotMatch(bloc, /revert|pulls|pr merge/, 'aucun retour arrière automatique sur push');
 
-console.log('ci-godot-garde : liste (11 + 7 suites), 3 jobs, mode rapide des PR et alerte GODOT ROUGE vérifiés');
+// 6. Pas de dérive : godot-garde.yml recopie le job « godot » de tests.yml. Réglages du job, « env » (version, SHA-256),
+// toutes les étapes d'installation, de cache, de staging et d'import, et le cadre du lancement doivent être identiques.
+const jobGodot = yaml => yaml.split('\n  godot:\n')[1].split(/\n  (?=[A-Za-z0-9_-]+:\n)/)[0].trimEnd();
+const source = jobGodot(tests);
+const copie = jobGodot(garde);
+const LANCEMENT = '\n      - name: Suites Godot';
+const installation = job => {
+  const debut = job.indexOf('\n    env:\n');
+  const fin = job.indexOf(LANCEMENT);
+  assert.ok(debut >= 0 && fin > debut, 'bloc d\'installation introuvable');
+  return job.slice(debut, fin);
+};
+assert.equal(installation(copie), installation(source), 'étapes d\'installation de godot-garde.yml différentes de tests.yml');
+for (const repere of ['sha256sum -c -', 'key: godot-4.7.2-', 'key: godot-import-4.7.2-', '--stage-only', '--headless --editor --import', 'ci/godot-env.cjs --check']) {
+  assert.ok(installation(copie).includes(repere), 'installation incomplète : ' + repere);
+}
+for (const reglage of [/^    runs-on: .*$/m, /^    timeout-minutes: .*$/m, /^      fail-fast: .*$/m]) {
+  assert.equal(copie.match(reglage)[0], source.match(reglage)[0], 'réglage de job différent : ' + reglage);
+}
+const lancement = job => job.slice(job.indexOf(LANCEMENT));
+const cadre = job => ({
+  entete: lancement(job).split('\n        env:\n')[0], // nom, shell, délai de 45 min
+  rendu: lancement(job).match(/^          (?:LIBGL_ALWAYS_SOFTWARE|GALLIUM_DRIVER): .*$/gm),
+  ecran: lancement(job).match(/xvfb-run [^\n]*/)[0],
+  etapes: job.match(/^      - .*$/gm)
+});
+assert.deepEqual(cadre(copie), cadre(source), 'lancement des suites ou liste d\'étapes différents de tests.yml');
+
+console.log('ci-godot-garde : liste (11 + 7 suites), 3 jobs, mode rapide des PR, alerte GODOT ROUGE et étapes identiques à tests.yml vérifiés');
