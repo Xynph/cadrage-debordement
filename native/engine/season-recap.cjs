@@ -272,9 +272,9 @@ module.exports=function nativeSeasonRecapFactory(){
   quotes,bestRun,
   // Tests : oublie la mémoire (calcul refait au prochain appel).
   reset(){cacheKey=cacheText=null;cacheState=new WeakMap();},
-  // Récap à l'arrêt de fin de saison, null ailleurs. `club(id)` : résumé de club du model ({id,name,abbr,color,presentation}).
+  // Récap à l'arrêt de fin de saison, null ailleurs (et pour un sélectionneur sans club : S.club reste l'ancien club). `club(id)` : résumé de club du model ({id,name,abbr,color,presentation}).
   project(m,club){
-   if(!S||S.phase!=='ended'||S.live)return null;
+   if(!S||S.phase!=='ended'||S.live||S.national?.role?.club===false)return null;
    const own=S.clubs[S.club];
    // Mémoire : même carrière (objet S), même saison, semaine et historique ; plus les rares données qui bougent encore à
    // l'arrêt (trésorerie, effectif, confiance, blessures).
