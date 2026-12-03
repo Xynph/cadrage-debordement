@@ -487,6 +487,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const clubPlayerIds = managed.club ? players.filter(p => p.clubId === clubId).map(p => p.id) : [];
     const overview = career.project(profile.career,{date,players,managedNation:managed.nation,clubPlayerIds});
     const competitionNames = Object.fromEntries(overview.competitions.map(item => [item.id,item.name]));
+    const clubReleaseFrom = run('typeof CDWorldCareer.clubReleaseFrom === "function" ? camp => CDWorldCareer.clubReleaseFrom(S, camp) : undefined');
     const relevant = new Map(players.filter(p => managed.club && p.clubId === clubId).concat(overview.squad).map(p => [p.id,p]));
     const current = overview.currentFixture?.result === null ? overview.currentFixture : null;
     model.international = {
@@ -499,7 +500,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       currentManagedFixture:current,nextManagedFixture:current??overview.nextFixture,squad:overview.squad,sheet:overview.sheet,
       choicesBySlot:overview.choicesBySlot,
       availability:projectAvailability({date,clubManaged:managed.club,clubId,players,callups:overview.callups,
-        releaseWindows:overview.releaseWindows,editions:overview.competitions,teams:[...teams,lionsTeam]}),
+        releaseWindows:overview.releaseWindows,editions:overview.competitions,teams:[...teams,lionsTeam],clubReleaseFrom}),
       // Écran Sélections (30/11/2026) : rang mondial, pressentis de mon club pour la prochaine fenêtre.
       rankings:selections.worldRankings(worldRanking.nations,overview.rankingPoints,teams),
       pressentis:selections.pressentis(overview.prospects,{date,seed:profile.career.seed,players,names:teamNames,competitionNames}),

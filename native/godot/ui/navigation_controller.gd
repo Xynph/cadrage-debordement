@@ -548,8 +548,6 @@ func _travel(direction: int) -> void:
 	# Onglet de Sélections : celui de l’étape. La mémoire de lecture peut porter la destination, posée avant la navigation
 	# (bouton « N convoqués » de la vue d’ensemble) : Précédent restait alors sur Disponibilités.
 	if entry.route == "Sélections": app.management_ui.international_section = str(entry.detail.get("section", ""))
-	# Disponibilités ouvertes depuis une fiche nationale : Précédent / Suivant y remet le filtre, ailleurs il est retiré.
-	if entry.route == "Sélections": load("res://ui/selections_visuel.gd").filtrer_nation(app, str(entry.get("nation_dispo", "")))
 	if entry.route == "Effectif":
 		app.selected_player = entry.player
 		app.set_meta("immersive08_full_player", entry.get("full_player", false))
@@ -788,7 +786,6 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 		elif kind not in ["competition", "fixture", "date", "session", "finance", "training"]:
 			app._navigate(destination, false, true)
 		observe(app.route, app.selected_player, app.selected_staff_club, kind in ["player", "squad"])
-		if kind == "menu" and not str(target.get("nation", "")).is_empty() and cursor >= 0: history[cursor].nation_dispo = str(target.nation)
 	_dispatching = false
 	_reader_departure = 0
 	if reader_token != 0: _finish_reader_link(reader_token, opened, destination)

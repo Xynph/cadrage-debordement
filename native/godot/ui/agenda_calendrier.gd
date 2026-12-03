@@ -221,7 +221,9 @@ static func lignes_club(app: Control) -> Array:
 
 # ---------------------------------------------------------------- données : sélection
 
-static func _code_nation(res: Dictionary, domicile: bool) -> String:
+static func _code_nation(res: Dictionary, domicile: bool, nation: String) -> String:
+	var gagnant: Variant = res.get("winnerId")
+	if gagnant != null: return "V" if gagnant == nation else "D"
 	var nous := int(res.get("home" if domicile else "away", 0))
 	var eux := int(res.get("away" if domicile else "home", 0))
 	return "V" if nous > eux else "D" if nous < eux else "N"
@@ -243,7 +245,7 @@ static func lignes_nation(app: Control) -> Array:
 			var domicile := hid == nation
 			var res: Variant = f.get("result")
 			var joue := res is Dictionary
-			var code := _code_nation(res, domicile) if joue else ""
+			var code := _code_nation(res, domicile, nation) if joue else ""
 			var score := ""
 			if joue:
 				var nous := int(res.get("home" if domicile else "away", 0))
@@ -603,14 +605,12 @@ static func nation(app: Control) -> Control:
 	var lignes := lignes_nation(app)
 	var ajouts: Array = []
 	var competitions := Visuel._pilule("Compétitions", Charte.CONFIANCE, func():
-		app.management_ui.international_section = "editions"
-		app._navigate("Sélections"), "InternationalCalendarCompetitions", "trophy", 19)
+		app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "editions"}), "InternationalCalendarCompetitions", "trophy", 19)
 	competitions.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
 	ajouts.append(competitions)
 	if not iv._editable_fixture(app.model).is_empty() and not iv.Sheet.slots(app.model.get("international", {})).is_empty():
 		var feuille := Visuel._pilule("Feuille de match", Charte.REPOS, func():
-			app.management_ui.international_section = "sheet"
-			app._navigate("Sélections"), "InternationalSheetOpen", "folder", 19)
+			app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"}), "InternationalSheetOpen", "folder", 19)
 		feuille.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
 		ajouts.append(feuille)
 	elif not iv.current_fixture(app.model).is_empty():
@@ -758,8 +758,12 @@ static func _detail(app: Control, r: Dictionary) -> void:
 		else:
 			var k := Visuel._pilule("Compétition", r.couleur, func():
 				_fermer(app)
-				app.management_ui.international_section = "editions"
-				app._navigate("Sélections"), "AgendaDetailCompetition", "trophy", 20)
+				var etat: Dictionary = app.management_ui.get("international_editions", {})
+				app.navigation_controller.open_entity({
+					"kind": "menu", "route": "Sélections", "section": "editions",
+					"edition": {"year": _iv()._edition_year(r.edition), "edition": r.edition.id,
+						"page": 0, "pool": 0, "mode": etat.get("mode", 0)},
+				}), "AgendaDetailCompetition", "trophy", 20)
 			k.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
 			liens.add_child(k))
 

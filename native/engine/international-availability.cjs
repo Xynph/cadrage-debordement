@@ -4,17 +4,17 @@
 const shift = (date, days) => new Date(Date.parse(date + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
-function projectAvailability({ date, clubManaged, clubId, players, callups, releaseWindows, editions, teams }) {
+function projectAvailability({ date, clubManaged, clubId, players, callups, releaseWindows, editions, teams, clubReleaseFrom = camp => camp.from }) {
   const own = clubManaged ? players.filter(player => player.clubId === clubId) : [];
   const ownById = new Map(own.map(player => [player.id, player]));
   const nations = new Map(teams.map(team => [team.id, team.name]));
   const competitions = new Map(editions.map(edition => [edition.id, edition.name]));
   const details = camp => ({ nation: camp.nation, nationName: nations.get(camp.nation) ?? camp.nation,
     competitionId: camp.competitionId, competitionName: competitions.get(camp.competitionId) ?? camp.competitionId,
-    from: camp.from, through: camp.through, returnDate: shift(camp.through, 1) });
+    from: clubReleaseFrom(camp), through: camp.through, returnDate: shift(camp.through, 1) });
   const active = new Map();
   for (const camp of callups) {
-    if (camp.from > date || camp.through < date) continue;
+    if (clubReleaseFrom(camp) > date || camp.through < date) continue;
     for (const id of camp.playerIds) {
       const player = ownById.get(id);
       if (!player || active.get(id)?.through >= camp.through) continue;

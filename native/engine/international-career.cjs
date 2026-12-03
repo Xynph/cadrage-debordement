@@ -295,7 +295,9 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   check(sheet.complete && preferredLineup.every((id, i) => !id || sheet.lineup[i] === id) &&
    preferredReserves.every((id, i) => !id || sheet.reserves[i] === id), 'Composition internationale invalide.');
   const byId = new Map(squad.map(player => [player.id, player]));
-  return { sheet, squad: options.calledIds.map(id => byId.get(id)).filter(Boolean), byId };
+  // Le repos limite la suggestion automatique, les convoqués restent proposés en choix manuel.
+  const selectableIds = new Set([...camp.playerIds, ...options.calledIds]);
+  return { sheet, squad: Array.from(selectableIds, id => byId.get(id)).filter(Boolean), byId };
  }
 
  function playFixture(state, edition, fixture, players, preferredNation = null, lineup, reserves) {

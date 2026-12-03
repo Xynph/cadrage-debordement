@@ -336,9 +336,8 @@ static func host_mail_caption(edition: Dictionary) -> String:
 	return "Voir l’accueil %d" % year if year > 0 else "Voir l’accueil"
 
 static func open_host(app: Control, edition: Dictionary) -> void:
-	app.management_ui.international_editions = {"year":_edition_year(edition), "edition":edition.id, "mode":2}
-	app.management_ui.international_section = "editions"
-	app._navigate("Sélections")
+	app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "editions",
+		"edition": {"year":_edition_year(edition), "edition":edition.id, "mode":2}})
 
 static func _default_year(years: Array[int], today: String) -> int:
 	var target := today.left(4).to_int()
