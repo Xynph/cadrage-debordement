@@ -58,7 +58,11 @@ func _process(_delta: float) -> void:
 		elif moteur_disponible and app._command("pause", {"paused": true}): _veut_pause = false
 	if _veut_reprise:
 		var causerie: bool = view != null and view.get("director") != null and not view.director._talk().is_empty()
-		if fige or causerie or (view != null and view.panneau_maintient_pause()): annuler_reprise()
+		if fige or causerie:
+			annuler_reprise()
+		elif view != null and view.panneau_maintient_pause():
+			view.reporter_reprise_fenetre()
+			annuler_reprise()
 		elif moteur_disponible and (not bool(live.get("paused", false)) or app._command("pause", {"paused": false})): annuler_reprise()
 	if not _attente.is_empty() and not bool(app.waiting):
 		var erreur := str(app.get("last_error"))

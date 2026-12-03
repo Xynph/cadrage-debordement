@@ -258,12 +258,18 @@ func _ouvrir_fenetre(nom: String, titre: String, largeur: float, hauteur: float,
 	director._refresh_controls()
 	return fond
 
+func _fenetre_maintient_pause() -> bool:
+	return fenetre_ouverte() and bool(fenetre_hote.get_meta("pause_match", false))
+
+func reporter_reprise_fenetre() -> void:
+	if _fenetre_maintient_pause(): _reprendre_apres = true
+
 func panneau_maintient_pause() -> bool:
 	return ((is_instance_valid(menu) and menu.visible) or (is_instance_valid(page) and page.visible)
-		or (fenetre_ouverte() and bool(fenetre_hote.get_meta("pause_match", false)))
+		or _fenetre_maintient_pause()
 		or (is_instance_valid(regie) and bool(regie.get("_tiroir"))))
 
-## Fenêtre refermée (Échap, ✕, clic à côté) : le match repart s'il jouait.
+## Fenêtre refermée (Échap, ✕, clic à côté) : reprise du direct si elle était prévue.
 func _apres_fenetre(hote: Control) -> void:
 	if is_instance_valid(hote): hote.queue_free()
 	if hote != fenetre_hote: return
