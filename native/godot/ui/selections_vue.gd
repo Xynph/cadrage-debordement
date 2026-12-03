@@ -828,7 +828,18 @@ static func _remplir(app: Control, col: VBoxContainer, donnees: Dictionary, defi
 		enfant.queue_free()
 	var etat := _etat_liste(app)
 	var iv := _iv()
-	var rafraichir := func(): col.get_tree().process_frame.connect(func(): _remplir(app, col, donnees, defilante), CONNECT_ONE_SHOT)
+	var reconstruire := func():
+		if not is_instance_valid(col) or not col.is_inside_tree(): return
+		var focus := col.get_viewport().gui_get_focus_owner()
+		var nom := str(focus.name) if focus != null and col.is_ancestor_of(focus) else ""
+		_remplir(app, col, donnees, defilante)
+		if not nom.is_empty():
+			var bouton := col.find_child(nom, true, false) as Control
+			if bouton != null and bouton.is_visible_in_tree(): bouton.grab_focus()
+	var rafraichir := func():
+		if not col.is_inside_tree(): return
+		var trame := col.get_tree().process_frame
+		if not trame.is_connected(reconstruire): trame.connect(reconstruire, CONNECT_ONE_SHOT)
 	var lignes: Array = donnees.lignes
 	# Filtres en pastilles.
 	var filtres := HFlowContainer.new()
@@ -926,6 +937,7 @@ static func _remplir(app: Control, col: VBoxContainer, donnees: Dictionary, defi
 		var defile := ScrollContainer.new()
 		defile.name = "SelectionsListeDefile"
 		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		defile.follow_focus = true
 		G.fill(defile, true)
 		defile.add_child(corps)
 		col.add_child(defile)

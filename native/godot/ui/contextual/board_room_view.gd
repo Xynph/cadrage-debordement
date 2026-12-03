@@ -265,7 +265,7 @@ func _objectif_visuel(parent: VBoxContainer) -> void:
 	if not open_types.has(draft_type):draft_type=str(open_types[0])
 	var chips := HFlowContainer.new();chips.name="BoardObjectiveType";chips.add_theme_constant_override("h_separation",8);chips.add_theme_constant_override("v_separation",8);parent.add_child(chips)
 	for type: String in open_types:
-		var chip := V.pilule(V.COURTS_JALON.get(type,type),V.ICONES_JALON.get(type,"target"),func():draft_type=type;_draw(),enabled,"BoardObjectiveType_"+type)
+		var chip := V.pilule(V.COURTS_JALON.get(type,type),V.ICONES_JALON.get(type,"target"),_choisir_type_jalon.bind(type),enabled,"BoardObjectiveType_"+type)
 		if type==draft_type:
 			for state in ["normal","hover","pressed","disabled"]:
 				var style := Charte.style_pilule(Charte.PANNEAU_2.lerp(Charte.CONFIANCE,.2),Charte.CONFIANCE,16,6);style.set_border_width_all(2);chip.add_theme_stylebox_override(state,style)
@@ -278,6 +278,22 @@ func _objectif_visuel(parent: VBoxContainer) -> void:
 	var deadline := SpinBox.new();deadline.name="BoardObjectiveDeadline";deadline.min_value=week+1;deadline.max_value=maxi(end,week+1);deadline.prefix="S";draft_deadline=clampi(draft_deadline,week+1,maxi(end,week+1));deadline.value=draft_deadline;deadline.custom_minimum_size=Vector2(110,38);deadline.editable=enabled;deadline.tooltip_text="Échéance"
 	deadline.value_changed.connect(func(value: float):draft_deadline=int(value));fields.add_child(deadline)
 	var submit := V.pilule("ENREGISTRER","check",_create_objective,enabled,"BoardObjectiveCreate");S.G.fill(submit);fields.add_child(submit)
+
+func _choisir_type_jalon(type: String) -> void:
+	var nom := "BoardObjectiveType_" + type
+	var ancien_defilement := ui.find_child("BoardRoomActionsScroll", true, false) as ScrollContainer
+	var ancien_choix := ancien_defilement.find_child(nom, true, false) as Button
+	var garder_focus := ancien_choix.has_focus()
+	var position := ancien_defilement.scroll_vertical
+	draft_type = type
+	_draw()
+	var defilement := ui.find_child("BoardRoomActionsScroll", true, false) as ScrollContainer
+	var choix := defilement.find_child(nom, true, false) as Button
+	if garder_focus: choix.grab_focus()
+	var arbre := get_tree()
+	await arbre.process_frame
+	await arbre.process_frame
+	if is_instance_valid(defilement) and defilement.is_inside_tree(): defilement.scroll_vertical = position
 
 func _pied(frame: VBoxContainer) -> void:
 	var row := S.G.h(12);frame.add_child(row)

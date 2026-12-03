@@ -359,6 +359,18 @@ static func display_order(app: Control) -> Array:
 	for entry: Dictionary in _entries(app, order.items, int(order.pinned), state.oldest_first): result.append_array(entry.messages)
 	return result
 
+## Une lettre ouverte depuis le Bureau reste accessible malgré les filtres et les fils repliés.
+static func open_message(app: Control, id: String) -> void:
+	var state := _state(app)
+	for message: Dictionary in _messages(app):
+		if message.id != id: continue
+		if state.category != message.category: state.category = "Tous"
+		if not _visible(message, state): state.folder = 3 if state.marks.get(id, {}).get("archived", false) else 0
+		state.expanded_threads[Reading.thread_key(message)] = true
+		break
+	state.selected = id
+	app._navigate("Réception")
+
 ## Prochain message non lu, dans l'ordre d'affichage de la boîte (priorités en tête, jours, fils, lignes « ×N »).
 ## Dictionnaire vide s'il n'en reste aucun. Sert au raccourci Espace (ui/raccourcis_clavier.gd).
 static func next_unread(app: Control, skip_id: String = "") -> Dictionary:

@@ -206,9 +206,11 @@ static func build(app: Control) -> Control:
 	# Arrivée depuis un courrier (nation demandée) : on affiche toujours les onglets, jamais une fiche nation restée ouverte ;
 	# en section Offres la nation demandée est mise en avant (une seule fois).
 	var demande := str(app.management_ui.get("international_nation", ""))
+	var offre_demandee := ""
 	if not demande.is_empty():
 		app.management_ui.international_nation = ""
-		app.management_ui.international_cible = demande if str(app.management_ui.get("international_section", "")) == "offers" else ""
+		if str(app.management_ui.get("international_section", "")) == "offers": offre_demandee = demande
+		app.management_ui.international_cible = offre_demandee
 		var lecture: Dictionary = app.management_ui.get("international", {})
 		lecture.navigation_id = ""
 		app.management_ui.international = lecture
@@ -229,7 +231,7 @@ static func build(app: Control) -> Control:
 	var aller := func(section: String): tabs.current_tab = maxi(0, sections.find(section))
 	tabs.add_child(SelVue.apercu(app, international, names, MISE_EN_PAGE, aller))
 	tabs.add_child(_editions(app, international, names))
-	tabs.add_child(Visuel.offres(app, international, role))
+	tabs.add_child(Visuel.offres(app, international, role, offre_demandee))
 	tabs.add_child(Visuel.disponibilites(app))
 	var fixture := _editable_fixture(app.model)
 	var available := Sheet.slots(international)

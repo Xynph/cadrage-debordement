@@ -57,6 +57,9 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	if m.model.get("meta", {}).has("seasonStartYear"): SeasonLabel.start_year = int(m.model.meta.seasonStartYear)
 	# Écrans de transfert : l'affaire change d'étape, la page suit (rien ne s'affiche ici, le rendu qui suit la lit).
 	if response_ok and (received_command.begins_with("affaire_") or received_command in ["transfer_budget_extension", "sale_answer"]): load("res://ui/immersive08/transfert_kit.gd").apres_reponse(m, received_command, response_ok)
+	var pret_actualise: bool = response_ok and received_command == "academy_loan" and load("res://ui/immersive08/formation_pages.gd").apres_pret(m)
+	if response_ok and received_command == "academy_intake_confirm": m.management_ui.erase("academy_intake_draft")
+	if response_ok and received_command == "manager_plan_scenario": load("res://ui/manager_planning.gd").effacer_brouillons_enregistres(m)
 	if m.decision_feedback != null: m.decision_feedback.complete(received_command, response_ok, value)
 	if not m.preferences_loaded and not str(m.model.get("meta", {}).get("dataDir", "")).is_empty():
 		m.preferences_loaded = true
@@ -121,6 +124,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		m.table_division = str(m.model.meta.get("leagueId", "elite"))
 	if response_ok and received_command == "match_talk_continue" and m._live().is_empty():
 		m.route = "Réception"
+	var mentorat_affecte: bool = response_ok and received_command == "staff_mentor_assign" and load("res://ui/immersive08/club_pages.gd").apres_affectation(m)
 	var contextual_handled: bool = is_instance_valid(m.contextual_director) and m.contextual_director.sync(received_command, response_ok)
 	if contextual_handled:
 		pass
@@ -136,7 +140,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			m._update_header_date()
 			m.match_screen.update_frame(m.model)
 		# Changement d'écran, de boîte de réception, de carrière ou avance du calendrier : toujours le rendu complet.
-		else: m._refresh_after_response(response_ok, coque_change or m.route != route_before or not reception_id.is_empty() or received_command in ["new_career", "import", "recover_profile", "restore_checkpoint", "next_season", "finish_round", "advance_day", CareerProgression.CONTINUE_COMMAND] or SeasonPreparation.is_advance(received_command))
+		else: m._refresh_after_response(response_ok, mentorat_affecte or coque_change or pret_actualise or m.route != route_before or not reception_id.is_empty() or received_command in ["new_career", "import", "recover_profile", "restore_checkpoint", "next_season", "finish_round", "advance_day", CareerProgression.CONTINUE_COMMAND] or SeasonPreparation.is_advance(received_command))
 	if m.bridge.last_response_ok:
 		if is_instance_valid(m.status):
 			m.status.text = m._status_line_text()
