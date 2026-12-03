@@ -356,6 +356,6 @@ func fermer_page() -> void:
 		var reprendre := _reprendre_apres
 		ouvrir_menu()
 		_reprendre_apres = reprendre
-	elif _reprendre_apres and not _fenetre_maintient_pause():
+	elif _reprendre_apres:
 		_relancer()
 	director._refresh_controls()

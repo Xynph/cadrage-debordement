@@ -17,7 +17,6 @@ func oublier_demandes_panneaux() -> void:
 func _suspendre() -> void:
 	var live := _live()
 	if live.is_empty() or live.get("finished", false): return
-	if is_instance_valid(equipe) and equipe.annuler_reprise(): _reprendre_apres = true
 	var etat := _etat_bandeau()
 	# Une petite fenêtre rouverte juste après en avoir fermé une : la reprise demandée à la fermeture n'a pas encore de
 	# réponse (envoyée, ou en file derrière une minute en route, bandeau toujours sur « Reprendre ») ; la pause est
@@ -221,7 +220,6 @@ func _ouvrir_fenetre(nom: String, titre: String, largeur: float, hauteur: float,
 	if pause and not (is_instance_valid(equipe) and equipe.visible): _suspendre()
 	var hote := Control.new()
 	hote.name = "MatchFenetre"
-	hote.set_meta("pause_match", pause)
 	hote.mouse_filter = Control.MOUSE_FILTER_STOP
 	hote.z_index = 5
 	S.full(hote)
@@ -258,25 +256,12 @@ func _ouvrir_fenetre(nom: String, titre: String, largeur: float, hauteur: float,
 	director._refresh_controls()
 	return fond
 
-func _fenetre_maintient_pause() -> bool:
-	return fenetre_ouverte() and bool(fenetre_hote.get_meta("pause_match", false))
-
-## Fiche, relecture ou réglages devant le direct : la reprise demandée part à leur fermeture.
-func reporter_reprise_fenetre() -> void:
-	if _fenetre_maintient_pause() or (is_instance_valid(page) and page.visible): _reprendre_apres = true
-
-func panneau_maintient_pause() -> bool:
-	return ((is_instance_valid(menu) and menu.visible) or (is_instance_valid(page) and page.visible)
-		or _fenetre_maintient_pause()
-		or (is_instance_valid(regie) and bool(regie.get("_tiroir"))))
-
-## Fenêtre refermée (Échap, ✕, clic à côté) : reprise du direct si elle était prévue.
+## Fenêtre refermée (Échap, ✕, clic à côté) : le match repart s'il jouait.
 func _apres_fenetre(hote: Control) -> void:
 	if is_instance_valid(hote): hote.queue_free()
 	if hote != fenetre_hote: return
 	fenetre_hote = null
-	# Sous la relecture ou la fiche, la reprise attend « Retour au direct ».
-	if _reprendre_apres and not (is_instance_valid(equipe) and equipe.visible) and not (is_instance_valid(page) and page.visible): _relancer()
+	if _reprendre_apres and not (is_instance_valid(equipe) and equipe.visible): _relancer()
 	director._refresh_controls()
 
 ## Retire la fenêtre ouverte sans relancer le match (une autre la remplace).
