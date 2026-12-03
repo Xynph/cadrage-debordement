@@ -96,6 +96,7 @@ func _header() -> void:
 	var sub := D.text(self, 450, 46, subhead, 22, C.MUTED, 500, 1100, HORIZONTAL_ALIGNMENT_LEFT, true)
 	# Nom de championnat d’un pack : affiché tel quel, sans l’accord automatique des libellés.
 	sub.text = subhead
+	sub.tooltip_text = subhead
 	sub.name = "CompetitionSubhead"
 	if _followed_from_afar():
 		var afar := D.text(self, 1580, 44, "CONSULTATION", 20, C.MUTED, 700, 200)
