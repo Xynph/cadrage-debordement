@@ -145,10 +145,12 @@ function factory(){
   const leagues=s.worldMode?.leagues;if(!obj(leagues))return null;
   return Object.keys(leagues).find(id=>leagues[id].members?.includes(clubId))??null;
  }
- function resultat(r,clubId){
+ function resultat(r,clubId,fixture=null,venue=null){
   const side=r.pair.indexOf(clubId),pour=r.score[side],contre=r.score[1-side];
-  return {fixtureId:r.fixtureId??null,date:r.date??null,competitionId:r.competitionId??null,phase:r.phase??null,home:side===0&&!r.neutral,neutral:!!r.neutral,
-   opponent:r.pair[1-side],for:pour,against:contre,outcome:pour>contre?'V':pour<contre?'D':'N',tries:Array.isArray(r.tries)?[r.tries[side],r.tries[1-side]]:null};
+  const neutral=!!(fixture?.neutral??r.neutral);
+  const outcome=pour>contre?'V':pour<contre?'D':r.winner===clubId?'V':r.winner===r.pair[1-side]?'D':'N';
+  return {fixtureId:r.fixtureId??null,date:r.date??null,competitionId:r.competitionId??null,phase:r.phase??null,home:side===0&&!neutral,neutral,venue,
+   opponent:r.pair[1-side],for:pour,against:contre,outcome,tries:Array.isArray(r.tries)?[r.tries[side],r.tries[1-side]]:null};
  }
  // Rapport sur l'adversaire : essais marqués / encaissés de la saison (minute, origine j = jeu courant,
  // b = ballon porté, m = mêlée, profondeur du départ de l'action en mètres de la ligne d'essai), lus dans
@@ -197,12 +199,12 @@ function factory(){
  // [clé, sens (+1 : plus = mieux, -1 : moins = mieux), mesure (relatif / points), seuil, seulement fort / faible].
  const INDICATEURS=Object.freeze([['essais',1,'relatif',FORCES.relatif],['encaisses',-1,'relatif',FORCES.relatif],['touches',1,'points',FORCES.conquete],['melees',1,'points',FORCES.conquete],
   ['penalites',-1,'relatif',FORCES.discipline],['porte',1,'points',FORCES.part,'fort'],['fin',1,'points',FORCES.part,'fort'],['loin',1,'points',FORCES.part,'fort'],['porteContre',-1,'points',FORCES.part,'faible'],['finContre',-1,'points',FORCES.part,'faible']]);
- function forcesAdverses(s,clubId){
+ function forcesAdverses(s,clubId,historiqueAffiche){
   const lg=ligueDe(s,clubId),membres=lg?new Set(s.worldMode.leagues[lg].members||[]):null;
   const valide=r=>Array.isArray(r?.pair)&&r.pair.length===2&&Array.isArray(r.score);
   for(const saison of [s.season,s.season-1]){
    if(!(saison>=1))break;
-   const lignes=(s.history||[]).filter(r=>valide(r)&&(r.season===undefined?saison===s.season:r.season===saison));
+   const lignes=historiqueAffiche.filter(r=>valide(r)&&(r.season===undefined?saison===s.season:r.season===saison));
    const club=cumul();
    for(const r of lignes)if(r.pair.includes(clubId))cumuler(club,r,r.pair.indexOf(clubId));
    if(club.m<FORCES.minMatchs)continue;
@@ -232,20 +234,55 @@ function factory(){
   const s=state();check(s,'aucune carrière');
   check(int(clubId,0,s.clubs.length-1),'club inconnu');
   const club=s.clubs[clubId],own=s.club,saison=s.season;
-  const historique=(s.history||[]).filter(r=>Array.isArray(r.pair)&&r.pair.includes(clubId)&&(r.season===undefined||r.season===saison));
-  const tous=historique.map(r=>resultat(r,clubId));
+  const fixtures=s.worldMode?.fixtures||[],fixtureById=new Map(fixtures.map(f=>[f.id,f]));
+  const venue=f=>f?nativeWorldVenue(f,saison,s.clubs):null;
+  const registry=s.worldMode?CDWorldCareer.edition(s).registry:null;
+  const match=(r,id)=>{
+   const f=(r.season===undefined||r.season===saison)?fixtureById.get(r.fixtureId):null;
+   return resultat(r,id,f,venue(f));
+  };
+  const programme=(f,id)=>({fixtureId:f.id,date:f.date??null,
+   kickoffLocal:registry&&f.date?nativeWorldSchedule(f,registry).kickoffLocal:null,
+   competitionId:f.competitionId??null,phase:f.phase??null,
+   home:f.homeId===id&&!f.neutral,neutral:!!f.neutral,venue:venue(f),opponent:f.homeId===id?f.awayId:f.homeId});
+  // Entre validation et clôture, le résultat est encore dans le direct. L'ajout est local à la fiche.
+  const archives=s.history||[];
+  const confirme=s.worldMode?.resultConfirmed===true&&s.live?.finished?s.live.worldContext:null;
+  const historiqueAffiche=confirme&&!archives.some(r=>r.fixtureId===confirme.id)
+   ? archives.concat({...CDWorldCareer.multiplex(s).live(),fixtureId:confirme.id,date:confirme.date,
+    competitionId:confirme.competitionId,phase:confirme.phase,neutral:confirme.neutral,season:saison})
+   : archives;
+  const historique=historiqueAffiche.filter(r=>Array.isArray(r.pair)&&r.pair.includes(clubId)&&(r.season===undefined||r.season===saison));
+  const tous=historique.map(r=>match(r,clubId));
   const recents=tous.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,6);
-  const joues=new Set((s.history||[]).map(r=>r.fixtureId).filter(Boolean));
-  const prochain=(s.worldMode?.fixtures||[]).filter(f=>(f.homeId===clubId||f.awayId===clubId)&&!joues.has(f.id)&&f.homeId!=null&&f.awayId!=null)
+  const joues=new Set(historiqueAffiche.map(r=>r.fixtureId).filter(Boolean));
+  const prochain=fixtures.filter(f=>(f.homeId===clubId||f.awayId===clubId)&&!joues.has(f.id)&&f.homeId!=null&&f.awayId!=null)
    .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.id).localeCompare(String(b.id)))[0]||null;
-  // Confrontations avec le club du manager : toutes les saisons conservées dans l'historique.
-  const face=clubId===own?[]:(s.history||[]).filter(r=>Array.isArray(r.pair)&&r.pair.includes(clubId)&&r.pair.includes(own)).map(r=>({...resultat(r,own),season:r.season??saison}));
-  const bilan={played:face.length,won:face.filter(x=>x.outcome==='V').length,drawn:face.filter(x=>x.outcome==='N').length,lost:face.filter(x=>x.outcome==='D').length,
-   last:face.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,5)};
+  // Le registre conserve le total intersaisons. L'historique garde le détail récent et les résultats hors registre.
+  const face=clubId===own?[]:historiqueAffiche.filter(r=>Array.isArray(r.pair)&&r.pair.includes(clubId)&&r.pair.includes(own)).map(r=>({...match(r,own),season:r.season??saison}));
+  const registre=s.interclubWorld,pair=registre?.pairs?.[`${Math.min(own,clubId)}:${Math.max(own,clubId)}`];
+  const seen=new Set(registre?.observedSeason===saison?registre.seen:[]);
+  const horsRegistre=pair?face.filter(x=>!seen.has(`${x.season}:${x.fixtureId}`)):face.slice();
+  // Les manches du Japon sont archivées par la compétition, hors du registre interclubs.
+  const dejaComptes=new Set(face.map(x=>`${x.season}:${x.fixtureId}`));
+  if(clubId!==own)for(const y of s.worldMode?.yearbook??[])for(const manche of y.japan?.legs??[]){
+   const cle=`${y.season}:${manche.fixtureId}`;
+   if(manche.pair.includes(own)&&manche.pair.includes(clubId)&&!dejaComptes.has(cle)){
+    horsRegistre.push(resultat(manche,own));
+    dejaComptes.add(cle);
+   }
+  }
+  const bilan={played:(pair?.games??0)+horsRegistre.length,
+   won:(pair?(pair.a===own?pair.winsA:pair.winsB):0)+horsRegistre.filter(x=>x.outcome==='V').length,
+   drawn:(pair?.draws??0)+horsRegistre.filter(x=>x.outcome==='N').length,
+   lost:(pair?(pair.a===own?pair.winsB:pair.winsA):0)+horsRegistre.filter(x=>x.outcome==='D').length,
+   last:face.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,5),
+   partial:saison>1&&((registre?.lastSeason??0)<saison-1||
+    (registre.years.length<20&&registre.years[0]?.season!==1)||registre.years.some(y=>y.matches===0))};
   // Prochain match entre les deux clubs (calendrier du Monde), même sans confrontation passée.
-  const prochainFace=clubId===own?null:(s.worldMode?.fixtures||[]).filter(f=>!joues.has(f.id)&&f.homeId!=null&&f.awayId!=null&&((f.homeId===clubId&&f.awayId===own)||(f.homeId===own&&f.awayId===clubId)))
+  const prochainFace=clubId===own?null:fixtures.filter(f=>!joues.has(f.id)&&f.homeId!=null&&f.awayId!=null&&((f.homeId===clubId&&f.awayId===own)||(f.homeId===own&&f.awayId===clubId)))
    .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.id).localeCompare(String(b.id)))[0]||null;
-  bilan.upcoming=prochainFace?{fixtureId:prochainFace.id,date:prochainFace.date??null,competitionId:prochainFace.competitionId??null,phase:prochainFace.phase??null,home:prochainFace.homeId===own,stadium:s.clubs[prochainFace.homeId]?.stadium||null}:null;
+  bilan.upcoming=prochainFace?{...programme(prochainFace,own),stadium:venue(prochainFace)}:null;
   const {parJoueur}=compteurs(s,club),notes=s.matchNotes?.joueurs||{};
   const squad=club.players.map(p=>{
    const c=parJoueur.get(String(p.id)),j=notes[p.id]?.s,f=p.playerFacts||{};
@@ -285,17 +322,17 @@ function factory(){
     won:tous.filter(x=>x.outcome==='V').length,drawn:tous.filter(x=>x.outcome==='N').length,lost:tous.filter(x=>x.outcome==='D').length},
    results:recents,
    // Calendrier du club pour la saison : matchs joués (score) et à venir, dans l'ordre des dates.
-   fixtures:(s.worldMode?.fixtures||[]).filter(f=>f.homeId===clubId||f.awayId===clubId).map(f=>{
-    const r=(s.history||[]).find(h=>h.fixtureId===f.id),x=r&&Array.isArray(r.pair)?resultat(r,clubId):null;
-    return {fixtureId:f.id,date:f.date??null,competitionId:f.competitionId??null,phase:f.phase??null,home:f.homeId===clubId,opponent:f.homeId===clubId?f.awayId:f.homeId,
+   fixtures:fixtures.filter(f=>f.homeId===clubId||f.awayId===clubId).map(f=>{
+    const r=historiqueAffiche.find(h=>h.fixtureId===f.id),x=r&&Array.isArray(r.pair)?resultat(r,clubId,f):null;
+    return {...programme(f,clubId),
      played:!!x,for:x?x.for:null,against:x?x.against:null,outcome:x?x.outcome:null};
    }).filter(f=>f.opponent!=null).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.fixtureId).localeCompare(String(b.fixtureId))).slice(0,60),
-   next:prochain?{fixtureId:prochain.id,date:prochain.date??null,competitionId:prochain.competitionId??null,phase:prochain.phase??null,home:prochain.homeId===clubId,opponent:prochain.homeId===clubId?prochain.awayId:prochain.homeId}:null,
+   next:prochain?programme(prochain,clubId):null,
    headToHead:bilan,
    squad,
    xv:xvType(s,club),
    rapport:rapportAdverse(s,club,historique),
-   forces:forcesAdverses(s,clubId),
+   forces:forcesAdverses(s,clubId,historiqueAffiche),
   };
  }
  function execute(command,payload){

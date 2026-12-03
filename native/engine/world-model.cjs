@@ -1,10 +1,5 @@
 'use strict';
-module.exports=function worldModel(base,publishedVenue,clubHistory,rotationPremiereLigne){
- const W=CDWorldCareer,copy=x=>JSON.parse(JSON.stringify(x));
- const catalogues=new WeakMap();
- const positions=['Piliers','Talonneurs','Deuxièmes lignes','Troisièmes lignes','Demis de mêlée','Demis d’ouverture','Ailiers','Centres','Arrières'];
- const starterSlots=positions.map((_,family)=>FAMILIES.filter(slot=>slot===family).length);
- const round=value=>Math.round(value*10)/10;
+function worldSchedule(){
  const countryTimezones={FR:'Europe/Paris',GB:'Europe/London',IE:'Europe/Dublin',IT:'Europe/Rome',ZA:'Africa/Johannesburg',
   GE:'Asia/Tbilisi',JP:'Asia/Tokyo',NZ:'Pacific/Auckland',FJ:'Pacific/Fiji'};
  const pacificTimezones={'srp:brumbies':'Australia/Canberra','srp:reds':'Australia/Brisbane',
@@ -19,7 +14,7 @@ module.exports=function worldModel(base,publishedVenue,clubHistory,rotationPremi
  function scheduleProof(f,registry){
   const home=registry.clubs[f.homeId];
   const timezone=f.timezone??(f.venuePolicy==='centralised-super-round'?'Pacific/Auckland':
-   f.neutral&&f.venueRegion==='Europe'?'Europe/Paris':pacificTimezones[home.key]??countryTimezones[home.country]??'Europe/Paris');
+   f.neutral&&f.venueRegion==='Europe'?'Europe/Paris':pacificTimezones[home?.key]??countryTimezones[home?.country]??'Europe/Paris');
   const kickoffUtc=f.kickoffUtc??null;
   const weekday=new Date(f.date+'T00:00:00Z').getUTCDay();
   const kickoffLocal=f.kickoffLocal??(kickoffUtc?localTime(kickoffUtc,timezone):({0:'15:00',6:'16:00'}[weekday]??'19:30'));
@@ -31,6 +26,15 @@ module.exports=function worldModel(base,publishedVenue,clubHistory,rotationPremi
    ...(f.sourceRef?{sourceRef:f.sourceRef}:{}),...(f.sourceDate?{sourceDate:f.sourceDate}:{}),
    ...(f.competitionId.startsWith('jlo-')?{dateOptions:f.dateOptions??[],leg:f.leg??null}:{})};
  }
+ return scheduleProof;
+}
+
+module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremiereLigne,scheduleProof){
+ const W=CDWorldCareer,copy=x=>JSON.parse(JSON.stringify(x));
+ const catalogues=new WeakMap();
+ const positions=['Piliers','Talonneurs','Deuxièmes lignes','Troisièmes lignes','Demis de mêlée','Demis d’ouverture','Ailiers','Centres','Arrières'];
+ const starterSlots=positions.map((_,family)=>FAMILIES.filter(slot=>slot===family).length);
+ const round=value=>Math.round(value*10)/10;
  function rankLine(lanes,depth){
   let filled=0,expected=0,points=0;
   for(const lane of lanes){
@@ -167,9 +171,27 @@ module.exports=function worldModel(base,publishedVenue,clubHistory,rotationPremi
   if(edition.version>=2)m.meta.edition=edition.mode;
   if(edition.version>=3){m.meta.competitionRules+=' · Japon D1/D2 '+years.join('-');m.japanPromotion=copy(S.worldMode.japan);CDWorldJapanQuota.project(S,m);}
   m.leagues=edition.leagueIds.map(id=>{const l=S.worldMode.leagues[id];return{id,name:R.leagues.find(x=>x.id===id).name,phase:l.phase,champion:l.champion===null?null:clubSummary(l.champion),finalist:l.finalist===null?null:clubSummary(l.finalist),rows:tables[id].map(tableRow)};});
-  for(const [id,cup]of Object.entries(S.worldMode.europe)){const pools=W.cupTables(S,id).map((rows,i)=>({id:i,label:'Poule '+(i+1),rows:rows.map(r=>({...tableRow({...r,id:r.clubId,form:r.form.map(x=>({W:'V',L:'D',D:'N'})[x])}),rank:r.rank,poolId:i}))}));m.leagues.push({id,name:id==='champions'?'Coupe des champions':'Challenge européen',phase:cup.phase,champion:cup.champion===null?null:clubSummary(cup.champion),finalist:cup.finalist===null?null:clubSummary(cup.finalist),pools,rows:pools.flatMap(p=>p.rows),seeds:cup.seeds||[],transfers:cup.transfers||[]});}
-  m.leagues.forEach(withZones);
-  const venue=f=>publishedVenue(f,S.season)??(f.venuePolicy==='centralised-super-round'?'Super Round · terrain commun':f.venueRegion==='Europe'?'Terrain désigné en Europe':f.venueDesignationPending||f.neutral?'Terrain désigné':S.clubs[f.homeId].stadium);
+  for(const [id,cup] of Object.entries(S.worldMode.europe)){
+   const pools=W.cupTables(S,id).map((rows,i)=>{
+    const standingsOpen=rows.some(r=>r.played>0);
+    return {id:i,label:'Poule '+(i+1),rows:rows.map(r=>({...tableRow({...r,id:r.clubId,form:r.form.map(x=>({W:'V',L:'D',D:'N'})[x])}),rank:r.rank,poolId:i,standingsOpen}))};
+   });
+   m.leagues.push({id,name:id==='champions'?'Coupe des champions':'Challenge européen',phase:cup.phase,champion:cup.champion===null?null:clubSummary(cup.champion),finalist:cup.finalist===null?null:clubSummary(cup.finalist),pools,rows:pools.flatMap(p=>p.rows),seeds:cup.seeds||[],transfers:cup.transfers||[]});
+  }
+  const openingFixtures=new Map();
+  for(const f of S.worldMode.fixtures){
+   const previous=openingFixtures.get(f.competitionId);
+   if(typeof f.date!=='string'||!f.date||(previous&&f.date>previous.date))continue;
+   const {kickoffLocal}=dateProof(f);
+   if(!previous||f.date<previous.date||kickoffLocal<previous.kickoffLocal)openingFixtures.set(f.competitionId,{date:f.date,kickoffLocal});
+  }
+  for(const league of m.leagues){
+   const first=openingFixtures.get(league.id);
+   league.openingDate=first?.date??null;
+   league.openingKickoffLocal=first?.kickoffLocal??null;
+   withZones(league);
+  }
+  const venue=f=>fixtureVenue(f,S.season,S.clubs);
   m.calendar=S.worldMode.fixtures.filter(f=>f.homeId===S.club||f.awayId===S.club).map(f=>{const r=confirmedResult?.worldContext.id===f.id?confirmedResult:S.history.find(r=>r.fixtureId===f.id);return{id:f.id,label:(R.leagues.find(l=>l.id===f.competitionId)?.name||names[f.competitionId]||f.competitionId)+' · '+(f.phase==='league'||f.phase==='pool'?'J'+(f.round+1):f.phase==='promotion'?'Manche '+f.leg:phaseLabels[f.phase]||(f.competitionId==='champ'?champPhases[f.phase]:null)||f.phase),week:f.week,date:f.date,home:clubSummary(f.homeId),away:clubSummary(f.awayId),score:r?.score||null,played:!!r,phase:f.phase,leagueId:f.competitionId,competitionId:f.competitionId,neutral:f.neutral,competitionRound:f.round,venue:venue(f),winner:r?.winner??null,...dateProof(f)};}).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
   // Prochain match de chaque club des tableaux publiés (mini-carte club au survol d'un écusson) : la première rencontre non
   // jouée du calendrier mondial, toutes compétitions confondues ; {opponent, home, neutral, date, week} par id de club.
@@ -226,3 +248,4 @@ module.exports=function worldModel(base,publishedVenue,clubHistory,rotationPremi
   return m;
  };
 };
+module.exports.schedule=worldSchedule;
