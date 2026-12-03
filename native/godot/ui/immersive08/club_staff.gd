@@ -105,8 +105,10 @@ static func _staff_contrats(card: Control, app: Control) -> void:
 		D.place(ligne, Rect2(12, 70.0 + i * 34.0, largeur - 24, 34))
 		# La valeur (gras) prend la largeur de son texte : un budget annuel à 7 chiffres garde sa flèche.
 		var texte_valeur := str(donnees.valeur) + " →"
-		var largeur_valeur := maxf(160.0, Kit.largeur(texte_valeur, 18) * 1.12 + 16.0)
-		Kit.texte(ligne, 12, 23, str(donnees.texte), Charte.IVOIRE, minf(330.0, largeur - 60.0 - largeur_valeur), 18)
+		var largeur_texte_valeur := Kit.largeur(texte_valeur, 18) * 1.12
+		var largeur_valeur := maxf(160.0, largeur_texte_valeur + 16.0)
+		# Le libellé garde toute la place laissée par le texte réel de la valeur (alignée à droite sur largeur - 36), 8 px d’écart.
+		Kit.texte(ligne, 12, 23, str(donnees.texte), Charte.IVOIRE, largeur - 56.0 - largeur_texte_valeur, 18)
 		var valeur := Kit.texte(ligne, largeur - 36, 23, texte_valeur, Charte.IVOIRE, largeur_valeur, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 		valeur.add_theme_font_override("font", Kit.texte_gras())
 

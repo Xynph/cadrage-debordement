@@ -109,6 +109,8 @@ function factory(){
   const note=borne(Math.round(AVIS.base+borne(AVIS.pente*(moyenne-attendu),-AVIS.ecart,AVIS.ecart)-AVIS.vacant*manque+AVIS.renfort*r.enPlus.length),0,100);
   return {verdict:(AVIS.seuils.find(([,seuil])=>note>=seuil)||['inquiets'])[0],note,moyenne,attendu,manque,renforts:r.enPlus.length};
  }
+ // Affichage seulement (règle des joueurs, comme le staff sous contrat) : montant par paie × paies de la saison ÷ 52.
+ function salaireAffiche(s,parPaie){return Math.round(parPaie*(typeof wageForecastWeeks==='function'?wageForecastWeeks(s):29)/52);}
  function project(){
   const s=etat();if(!s)return null;
   if(!actif(s))return {available:false,max:MAX,services:[],salaireSemaine:0,coutObservation:OBSERVATION};
@@ -118,11 +120,11 @@ function factory(){
    return {id:sv.id,minimum,cible:vise[sv.id],max:MAX,occupes:couverts+x.enPlus.length,vises:minimum+vise[sv.id],
     fonctions:sv.fonctions.map(f=>({cle:f,minimum:completion.MINIMUM[f],ids:ids(x.fonctions[f])})),enPlus:ids(x.enPlus),surnombre:ids(x.surnombre),
     bonus:{type:sv.bonus,parPoste:sv.parPoste,total:Math.round(x.enPlus.length*sv.parPoste*1000)/1000},
-    salaire:{parPoste:sv.salaire,semaine:postesPayes(s,x).length*sv.salaire},avis:avis(s,sv,x,attendu)};
+    salaire:{parPoste:sv.salaire,semaine:postesPayes(s,x).length*sv.salaire,affiche:{parPoste:salaireAffiche(s,sv.salaire),semaine:salaireAffiche(s,postesPayes(s,x).length*sv.salaire)}},avis:avis(s,sv,x,attendu)};
   });
   // Direction du club (club-directions.cjs) : mêmes noms que la fiche du club et les courriers, pour l'organigramme.
   const d=s.clubDirections?.clubs?.[s.club],nom=p=>typeof p?.name==='string'&&p.name?p.name:null;
-  return {available:true,max:MAX,services,salaireSemaine:salaireSemaine(s,r),coutObservation:coutObservation(s),locked:!!(s.live&&!s.live.finished),
+  return {available:true,max:MAX,services,salaireSemaine:salaireSemaine(s,r),salaireSemaineAffiche:salaireAffiche(s,salaireSemaine(s,r)),coutObservation:coutObservation(s),locked:!!(s.live&&!s.live.finished),
    direction:{president:nom(d?.president),director:nom(d?.director)}};
  }
  function assurer(s){

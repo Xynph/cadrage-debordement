@@ -43,5 +43,15 @@ test('Monde, Toulouse : total affiché × 52 = paie de la saison, devis inchang�
     assert.equal(vue.displayWeeklyWages, vue.displayWeeklyTotal);
     assert.ok(Math.abs(vue.displayWeeklyTotal * 52 - SAISON) <= 26);
     console.log(`# Toulouse : ${HEBDO} € par paie × ${PAIES} = ${SAISON} € ; affiché ${vue.displayWeeklyTotal} €/sem. (× 52 = ${vue.displayWeeklyTotal * 52} €)`);
+
+    // Renforts par service : forfait par poste et total de la semaine affichés selon la même règle, paie inchangée.
+    h.command('staff_services_target', { service: 'coaching', cible: 1 });
+    const services = lire(run, 'nativeSystems.domain("staffServices").project()');
+    const coaching = services.services.find(x => x.id === 'coaching');
+    assert.equal(coaching.enPlus.length, 1);
+    assert.equal(coaching.salaire.parPoste, 2500, 'forfait de chaque paie inchangé');
+    assert.equal(coaching.salaire.affiche.parPoste, Math.round(2500 * PAIES / 52));
+    assert.equal(coaching.salaire.affiche.semaine, Math.round(coaching.salaire.semaine * PAIES / 52));
+    assert.equal(services.salaireSemaineAffiche, Math.round(services.salaireSemaine * PAIES / 52));
   } finally { h.close(); }
 });
