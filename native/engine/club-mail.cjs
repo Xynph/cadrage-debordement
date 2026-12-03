@@ -28,7 +28,8 @@ function factory() {
   const copy = x => JSON.parse(JSON.stringify(x)), obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const int = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   const date = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
-  const text = (x, max = 200) => typeof x === 'string' && x.length <= max && !/[\u0000-\u001f]/.test(x);
+  const text = (x, max = 200, multiline = false) => typeof x === 'string' && x.length <= max
+    && !(multiline ? /[\u0000-\u0009\u000b-\u001f]/ : /[\u0000-\u001f]/).test(x);
   const check = (ok, message) => { if (!ok) throw Error('Courrier du club : ' + message + '.'); };
   const clampN = (n, a, b) => Math.max(a, Math.min(b, n));
   const shift = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
@@ -1242,7 +1243,10 @@ function factory() {
       check(m.delegue === undefined || (m.delegue === true && m.status === 'repondu'), 'délégation invalide');
       check(m.club === undefined || int(m.club, 0, 1e9) || text(m.club, 40), 'club du mail invalide');
       check(m.affaire === undefined || text(m.affaire, 80), 'affaire du mail invalide');
-      for (const v of Object.values(m.vars)) check(typeof v === 'number' ? Number.isFinite(v) : text(v, 400), 'variable invalide');
+      for (const [k, v] of Object.entries(m.vars)) {
+        const multiline = m.type === 'ds_staff' && k === 'resume';
+        check(typeof v === 'number' ? Number.isFinite(v) : text(v, 400, multiline), 'variable invalide');
+      }
       ids.add(m.id);
     }
     for (const club of Object.values(s.clubs || {})) for (const p of club?.players || []) {
