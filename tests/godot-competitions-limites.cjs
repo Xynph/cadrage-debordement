@@ -16,7 +16,7 @@ function ecran(model) {
   };
 }
 
-test('Compétitions Monde : ouverture, prochains matchs, archives et club non engagé', () => {
+test('Compétitions Monde : ouverture, prochains matchs, archives et club non engagé', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis' }, () => {
   const godot = process.env.CD_GODOT_EXECUTABLE;
   assert.ok(godot, 'CD_GODOT_EXECUTABLE requis');
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-competitions-limites-'));

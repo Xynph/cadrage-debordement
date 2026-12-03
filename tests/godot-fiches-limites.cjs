@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 
-test('Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise', () => {
+test('Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis' }, () => {
   const godot = process.env.CD_GODOT_EXECUTABLE;
   assert.ok(godot, 'CD_GODOT_EXECUTABLE requis');
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-fiches-limites-'));
