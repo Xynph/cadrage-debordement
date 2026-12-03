@@ -71,6 +71,44 @@ func _reprise_derriere_relecture(vue: Control) -> void:
 	vue.ouvrir_menu()
 	check(await attendre(func(): return not app.waiting and app.model.live.paused), "Pause rendue aux contrôles suivants")
 	vue.fermer_menu(false)
+	await _reprise_reportee(vue)
+	await _pause_manuelle_prime(vue)
+
+## Direct qui joue, puis « Valider et reprendre » activé derrière la relecture : la reprise est reportée.
+func _reporter_derriere_relecture(vue: Control) -> void:
+	vue._relancer()
+	check(await attendre(func(): return not app.waiting and not app.model.live.paused), "Direct relancé avant la relecture reportée")
+	vue.ouvrir_equipe("consignes")
+	check(await attendre(func(): return not app.waiting and app.model.live.paused), "Équipe met le direct en pause avant la relecture")
+	vue.ouvrir_relecture(app.model.live.get("events", []), app.model.live.get("teams", []))
+	vue.equipe.fermer()
+	for image in 12: await process_frame
+
+## Fiche d'un club ouverte puis refermée par-dessus la relecture : le match reste en pause sous la relecture.
+func _reprise_reportee(vue: Control) -> void:
+	await _reporter_derriere_relecture(vue)
+	vue.ouvrir_fiche_club(0)
+	for image in 4: await process_frame
+	check(vue.fenetre_ouverte(), "La fiche d'un club s'ouvre sur la relecture")
+	preload("res://ui/petite_fenetre.gd").fermer_derniere(vue.get_tree())
+	for image in 12: await process_frame
+	check(not app.waiting and app.model.live.paused and vue.page.visible, "Fermer la fiche ne relance pas le match sous la relecture")
+	vue.fermer_page()
+	check(await attendre(func(): return not app.waiting and not app.model.live.paused), "La reprise reportée part à la fermeture de la relecture")
+	vue.ouvrir_menu()
+	check(await attendre(func(): return not app.waiting and app.model.live.paused), "Pause rendue après la fiche")
+	vue.fermer_menu(false)
+
+## « Reprendre » puis « Pause » activés ensuite par le manager : sa pause prime sur la reprise reportée.
+func _pause_manuelle_prime(vue: Control) -> void:
+	await _reporter_derriere_relecture(vue)
+	vue._pause()
+	check(await attendre(func(): return not app.waiting and not app.model.live.paused), "« Reprendre » du manager sous la relecture")
+	vue._pause()
+	check(await attendre(func(): return not app.waiting and app.model.live.paused), "« Pause » du manager sous la relecture")
+	vue.fermer_page()
+	for image in 12: await process_frame
+	check(not app.waiting and app.model.live.paused, "Retour au direct respecte la pause du manager")
 
 func _tester() -> void:
 	root.size = Vector2i(1920, 1080)

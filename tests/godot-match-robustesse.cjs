@@ -6,6 +6,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
+if (!godot) { console.log('SKIP godot-match-robustesse.cjs : SDK Godot absent (CD_GODOT_EXE ou CD_GODOT_EXECUTABLE).'); process.exit(0); }
 assert.ok(godot && fs.existsSync(godot), 'SDK Godot requis (CD_GODOT_EXECUTABLE ou CD_GODOT_EXE)');
 const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-ecrans-match-'));
 try {

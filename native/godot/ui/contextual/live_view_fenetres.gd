@@ -275,7 +275,8 @@ func _apres_fenetre(hote: Control) -> void:
 	if is_instance_valid(hote): hote.queue_free()
 	if hote != fenetre_hote: return
 	fenetre_hote = null
-	if _reprendre_apres and not (is_instance_valid(equipe) and equipe.visible): _relancer()
+	# Sous la relecture ou la fiche, la reprise attend « Retour au direct ».
+	if _reprendre_apres and not (is_instance_valid(equipe) and equipe.visible) and not (is_instance_valid(page) and page.visible): _relancer()
 	director._refresh_controls()
 
 ## Retire la fenêtre ouverte sans relancer le match (une autre la remplace).
