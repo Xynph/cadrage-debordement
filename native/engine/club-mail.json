@@ -715,8 +715,8 @@
       "expediteur": "La commission de discipline",
       "seuils": { "cartons": 6, "amende": 5000, "frais": 1500, "alourdie": 7500 },
       "formulations": [
-        { "sujet": "Convocation : cumul de cartons", "corps": "Le club totalise {cartons} cartons jaunes cette saison. La commission propose une amende de {amende} €. Tu peux l'accepter ou faire appel (frais de dossier {frais} €)." },
-        { "sujet": "Commission de discipline", "corps": "Suite au cumul de {cartons} cartons jaunes, une amende de {amende} € est prononcée contre le club. Un appel reste possible." }
+        { "sujet": "Convocation : cumul de cartons", "corps": "Le club totalise {cartons} cartons jaunes cette saison. La commission prononce une amende de {amende} €, payable à l’échéance. Tu peux l'accepter ou faire appel (frais de dossier {frais} €)." },
+        { "sujet": "Commission de discipline", "corps": "Suite au cumul de {cartons} cartons jaunes, une amende de {amende} €, payable à l’échéance, est prononcée contre le club. Un appel reste possible." }
       ],
       "reponses": [
         { "id": "accepter", "libelle": "Accepter la sanction", "effets": { "caisse": -5000 }, "resultat": "Amende réglée." },
