@@ -4,7 +4,7 @@ extends RefCounted
 ## (Proposition du staff, Tireurs et lanceur, Valider la feuille en aplat vert : le doré reste à Continuer).
 ## Ligne 2 : bandeau du match dans le style de l'Avant-match (plaques aux couleurs des clubs, écusson à mini-carte),
 ## compétition + journée, tuile date / heure, stade avec pastille DOM. / EXT. ; à droite, les actions d'une feuille
-## incomplète et le premier joueur sous 80 %. Ligne des onglets : pastilles Plan et Défense (→ Consignes).
+## incomplète et le premier joueur sous 80 %. Ligne des onglets : mode de la feuille, Plan et Défense (→ Consignes).
 ## Tout ce qui a une destination est cliquable ; le reste a une apparence neutre.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -21,6 +21,8 @@ const Cover = preload("res://ui/lineup_cover.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const CarteClub = preload("res://ui/carte_club_survol.gd")
 const RI = preload("res://ui/contextual/rooms/room_identity.gd")
+const FeuilleMatch = preload("res://ui/feuille_match.gd")
+const Dialogue = preload("res://ui/delegation_dialog.gd")
 ## Deux couleurs de club plus proches que cela : l'adversaire passe en anneau (comme l'Avant-match).
 const CLUBS_PROCHES := 0.22
 const LIGNE_1 := 12.0
@@ -353,7 +355,7 @@ static func _suite_feuille(app: Control, page: Control, gauche: float, rappels: 
 # --- Ligne des onglets : Plan et Défense --------------------------------------------------------------------------
 
 ## Pastilles Plan (attaque) et Défense, à droite des onglets ; clic → onglet Consignes de la Tactique.
-static func plan(app: Control, page: Control, plan_: String, defense: String) -> void:
+static func plan(app: Control, page: Control, plan_: String, defense: String, fin_alertes: float) -> void:
 	var ouvrir := func(): load("res://ui/immersive08/tactics_onglets.gd").choisir_onglet(app, 1)
 	var y := 137.0
 	var l_def := Pieces.largeur_pastille("Défense · " + defense, "shield")
@@ -364,3 +366,11 @@ static func plan(app: Control, page: Control, plan_: String, defense: String) ->
 	var p := _pastille(page, x, y, "Plan · " + plan_, "tactic", "TacticsPlanSummary", Pieces.BLEU, ouvrir)
 	var lien := (p[0] as Control).get_node_or_null("TacticsPlanSummaryLien")
 	if lien != null: lien.name = "TacticsPlanModify"
+	if fin_alertes < 0: return
+	var mode_feuille := FeuilleMatch.liste(app, Dialogue.composition_confiee(app.model))
+	mode_feuille.disabled = not Selection.editable(app)
+	mode_feuille.fit_to_longest_item = false
+	mode_feuille.clip_text = true
+	page.add_child(mode_feuille)
+	var largeur := minf(400, x - fin_alertes - 24)
+	D.place(mode_feuille, Rect2(x - largeur - 12, 132, largeur, 44))

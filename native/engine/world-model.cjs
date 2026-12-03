@@ -160,6 +160,8 @@ module.exports=function worldModel(base,publishedVenue,clubHistory,rotationPremi
   const confirmedResult=S.worldMode.resultConfirmed?S.live:null;
   const cadence=W.dailyStatus(S);
   if(cadence)m.meta.calendarCadence=cadence;
+  const feuille=cadence?cadence.feuille:W.feuilleStatus(S);
+  if(feuille)m.meta.feuille={...feuille};
   // Avant-saison (avant-saison.cjs) : la carrière commence le 13 juillet 2026, avant la semaine 0.
   if(typeof CDPreseason!=='undefined'&&CDPreseason.pending(S)){CDPreseason.decorate(S,m);m.meta.roundLabel='Avant-saison';}
   if(confirmedResult)m.live=null;

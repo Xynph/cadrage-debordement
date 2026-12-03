@@ -1,0 +1,117 @@
+extends SceneTree
+
+const Parcours = preload("helpers/contextual_flow.gd")
+const LIBELLES := [
+	"Je fais moi-même",
+	"Le staff comble les blessés et postes vides",
+	"Le staff fait la composition",
+]
+
+var app: Control
+var controles := 0
+var echecs := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func verifier(condition: bool, message: String) -> void:
+	controles += 1
+	if condition: return
+	echecs += 1
+	printerr(message)
+
+func attendre_moteur() -> bool:
+	var limite := Time.get_ticks_msec() + 180000
+	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < limite:
+		await process_frame
+	app.timer.stop()
+	var reponse: bool = not app.waiting and not app.model.is_empty() and app.bridge.last_response_ok
+	verifier(reponse, "Réponse du moteur : " + str(app.last_error))
+	return reponse
+
+func ouvrir_delegation() -> OptionButton:
+	app._navigate("Match")
+	await process_frame
+	var bouton := app.find_child("MatchOpenDelegation", true, false) as Button
+	verifier(bouton != null and bouton.is_visible_in_tree() and not bouton.disabled, "Délégation accessible avec une feuille prête")
+	if bouton == null or bouton.disabled: return null
+	bouton.pressed.emit()
+	await process_frame
+	var page := app.find_child("MatchDelegationPage", true, false) as Control
+	return page.find_child("FeuilleMode", true, false) as OptionButton if page != null else null
+
+func verifier_liste(liste: OptionButton, selection: int, ecran: String) -> bool:
+	var correcte := liste != null and liste.is_visible_in_tree() and liste.item_count == LIBELLES.size()
+	verifier(correcte, ecran + " affiche la liste des trois modes")
+	if not correcte: return false
+	for index in LIBELLES.size():
+		verifier(liste.get_item_text(index) == LIBELLES[index], ecran + " affiche " + LIBELLES[index])
+	verifier(liste.selected == selection, ecran + " sélectionne " + LIBELLES[selection])
+	return true
+
+func choisir(liste: OptionButton, index: int, mode: String) -> bool:
+	# Le menu d'un OptionButton émet index_pressed quand on active une entrée.
+	liste.get_popup().index_pressed.emit(index)
+	verifier(app.last_command == "set_delegation", "Le clic envoie le réglage sans confirmation")
+	if not await attendre_moteur(): return false
+	var enregistre: bool = app.model.meta.get("feuilleMode") == mode
+	verifier(enregistre, "Le moteur mémorise le mode " + mode)
+	return enregistre
+
+func run() -> void:
+	root.size = Vector2i(1920, 1080)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	if await attendre_moteur(): await tester()
+	print("FEUILLE FM %d controles, %d echec" % [controles, echecs])
+	app.closing = true
+	app.bridge.stop()
+	quit(1 if echecs else 0)
+
+func tester() -> void:
+	if not await Parcours.command_wait(app, self, verifier, "new_career", {"mode": "world-champ", "club": 7}): return
+	if not await Parcours.prepare_match_day(app, self, verifier): return
+	if not await Parcours.command_wait(app, self, verifier, "auto_lineup"): return
+	var derniere_commande: String = app.last_command
+	app._navigate("Bureau")
+	app.primary_action()
+	verifier(app.route == "Préparation", "Carrière historique : Continuer ouvre la Préparation")
+	app.primary_action()
+	verifier(app.route == "Match", "Carrière historique : la Préparation ouvre l’Avant-match")
+	var coup := app.find_child("MatchKickoff", true, false) as Button
+	verifier(coup != null and coup.is_visible_in_tree() and not coup.disabled, "Carrière historique : coup d’envoi actif")
+	var delegation := await ouvrir_delegation()
+	var valide := verifier_liste(delegation, 2, "Déléguer le match")
+	app._navigate("Composition")
+	await process_frame
+	var composition := app.find_child("FeuilleMode", true, false) as OptionButton
+	var composition_valide := verifier_liste(composition, 2, "Composition")
+	verifier(app.last_command == derniere_commande and not app.model.meta.has("feuille"), "L’affichage seul laisse la carrière historique")
+	if not valide or not composition_valide: return
+
+	delegation = await ouvrir_delegation()
+	if delegation == null or not await choisir(delegation, 1, "vides"): return
+	app._navigate("Composition")
+	await process_frame
+	composition = app.find_child("FeuilleMode", true, false) as OptionButton
+	if not verifier_liste(composition, 1, "Composition après l’Avant-match"): return
+	if not await choisir(composition, 0, "manuel"): return
+	delegation = await ouvrir_delegation()
+	verifier_liste(delegation, 0, "Avant-match après la Composition")
+
+	var postes_vides := []
+	for poste in range(19, 23):
+		postes_vides.append({"slot": poste, "playerId": null})
+	if not await Parcours.command_wait(app, self, verifier, "set_lineup", {"changes": postes_vides}): return
+	var statut: Dictionary = app.model.meta.get("feuille", {})
+	verifier(statut.get("complete") == false and int(statut.get("compte", 0)) == 19 and int(statut.get("requis", 0)) == 23, "Le moteur annonce une feuille à 19/23")
+	app._navigate("Préparation")
+	verifier(app.primary_text() == "COMPOSITION  →", "Continuer annonce la Composition")
+	app.primary_action()
+	verifier(app.route == "Composition", "Continuer ouvre la Composition")
+	app._navigate("Match")
+	await process_frame
+	coup = app.find_child("MatchKickoff", true, false) as Button
+	var deleguer := app.find_child("MatchOpenDelegation", true, false) as Button
+	verifier(coup != null and coup.disabled and coup.tooltip_text == "Feuille 19/23", "Coup d’envoi inactif avec le compteur de places")
+	verifier(deleguer != null and deleguer.disabled and deleguer.tooltip_text == "Feuille 19/23", "Délégation inactive avec le compteur de places")

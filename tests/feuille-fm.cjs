@@ -1,0 +1,188 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const { test } = require('node:test');
+const M = require('./helpers/carriere-monde.cjs');
+const ventes = require('../native/engine/vente-joueurs.json');
+const mutations = require('../native/engine/calendrier-mutations.json');
+
+const VIDE = Array(23).fill(null);
+const run = (jeu, code) => jeu.bridge.vm.run(code);
+const lire = (jeu, code) => JSON.parse(run(jeu, 'JSON.stringify(' + code + ')'));
+const feuille = jeu => lire(jeu, '[...S.lineup,...S.reserves]');
+const jeunes = jeu => lire(jeu, 'club().players.filter(p=>p.espoirLoan||p.id.startsWith("academy-")).map(p=>p.id)');
+const creer = (jeu, mode, club = 102) => jeu.regler(jeu.call('new_career', {
+  mode: 'world-champ', club, ...(mode === undefined ? {} : { feuille: mode }),
+}));
+
+function monde(options, scenario) {
+  const jeu = M.ouvrir({ testVm: true, leanModel: true, ...options });
+  try { scenario(jeu); } finally { jeu.fermer(); }
+}
+
+test('Manuel : création vide et validateur de sauvegarde', () => monde({ hebdomadaire: true }, jeu => {
+  const model = creer(jeu, 'manuel');
+  assert.deepEqual(feuille(jeu), VIDE, 'le manager reçoit 23 places vides');
+  assert.equal(model.meta.feuilleMode, 'manuel');
+  assert.equal(model.decisions.delegation.lineup, false);
+  assert.equal(run(jeu, '!!parseSaveDocument(JSON.stringify(createSaveDocument()))'), true);
+  assert.throws(() => run(jeu, 'validateCareer({...S, manager:{...S.manager, delegation:{...S.manager.delegation, feuille:"autre"}}})'));
+  assert.equal(jeu.brut('set_delegation', { key: 'feuille', mode: 'autre' }).ok, false);
+  assert.deepEqual(jeunes(jeu), []);
+}));
+
+test('Manuel : la séance, la clôture et la vente laissent seulement les places touchées vides', () => monde({ hebdomadaire: true }, jeu => {
+  creer(jeu, 'manuel');
+  jeu.call('auto_lineup');
+  const attendu = feuille(jeu);
+  run(jeu, 'player(S.lineup[0]).injury=4;');
+  attendu[0] = null;
+  const entrainement = jeu.call('train', { mode: 'repos' });
+  assert.equal(entrainement.meta.trained, true);
+  jeu.regler(entrainement);
+  assert.deepEqual(feuille(jeu), attendu, 'séance : seulement le blessé sort');
+  assert.equal(jeu.call('snapshot').next, null, 'semaine sans match du club');
+  const vendu = attendu[10];
+  const ancienCalendrier = mutations.clubsGeres.calendrier, anciennesPeriodes = ventes.fenetres.periodes;
+  try {
+    mutations.clubsGeres.calendrier = 'semaines';
+    ventes.fenetres.periodes = [{ debut: '01-01', fin: '12-31' }];
+    run(jeu, `{
+      const buyer=S.clubs.find(c=>c.id!==S.club&&professionalPlaces(c)>0&&c.cash>=2000000).id;
+      S.economy.offers.push({id:'fm-vente',playerId:${JSON.stringify(vendu)},buyer,fee:200000,expires:S.economy.week+1});
+    }`);
+    const model = jeu.call('sale_answer', { offerId: 'fm-vente', action: 'accept', confirmed: true });
+    assert.ok(!model.squad.some(p => p.id === vendu), 'vente immédiate');
+  } finally {
+    mutations.clubsGeres.calendrier = ancienCalendrier;
+    ventes.fenetres.periodes = anciennesPeriodes;
+  }
+  attendu[10] = null;
+  assert.deepEqual(feuille(jeu), attendu, 'vente : seulement le vendu sort');
+  jeu.call('finish_round');
+  assert.deepEqual(feuille(jeu), attendu, 'clôture : les trous restent vides');
+  assert.deepEqual(jeunes(jeu), []);
+}));
+
+test('Manuel : Continuer et les deux coups d’envoi signalent une feuille incomplète', () => monde({ hebdomadaire: true }, jeu => {
+  M.jusquAuMatch(jeu, creer(jeu, 'manuel'));
+  run(jeu, `S.worldMode.day=0;
+    S.worldMode.day=(Date.parse(CDWorldCareer.userFixture(S).date)-Date.parse(CDWorldCareer.calendarToday(S)))/86400000;`);
+  const model = jeu.call('snapshot');
+  assert.equal(model.meta.calendarCadence.matchReady, true);
+  assert.deepEqual(model.meta.feuille, { complete: false, compte: 0, requis: 23 });
+  assert.deepEqual(model.meta.calendarCadence.feuille, model.meta.feuille);
+  const pause = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday });
+  assert.equal(pause.meta.advanceUntilEvent.stop.kind, 'match');
+  assert.match(pause.meta.advanceUntilEvent.stop.detail, /Feuille 0\/23/u);
+  const direct = jeu.brut('begin_match');
+  const delegue = jeu.brut('begin_match', { delegated: true, composition: true });
+  for (const reponse of [direct, delegue]) {
+    assert.equal(reponse.ok, false);
+    assert.match(reponse.error, /Complète la feuille\./u);
+  }
+  assert.equal(direct.error, delegue.error);
+  assert.deepEqual(feuille(jeu), VIDE);
+  assert.deepEqual(jeunes(jeu), []);
+}));
+
+test('Manuel : le blessé du jour sort de la feuille et la séance reste faite', () => monde({ hebdomadaire: true }, jeu => {
+  M.jusquAuMatch(jeu, creer(jeu, 'manuel'));
+  jeu.call('auto_lineup');
+  const attendu = feuille(jeu);
+  const joueur = lire(jeu, 'player(S.lineup[0]).name');
+  run(jeu, `{
+    const seance=trainWeek;
+    trainWeek=function(){
+      const deja=S.trained;
+      const result=seance();
+      if(!deja){player(S.lineup[0]).injury=3;repairSheet();}
+      return result;
+    };
+  }`);
+  const r = jeu.brut('begin_match');
+  assert.equal(r.ok, true, r.error);
+  assert.equal(r.model.live, null);
+  assert.equal(r.model.meta.trained, true);
+  assert.equal(r.model.meta.feuilleMessage, joueur + ' blessé à la séance. Complète la feuille.');
+  attendu[0] = null;
+  assert.deepEqual(feuille(jeu), attendu);
+  assert.deepEqual(jeunes(jeu), []);
+}));
+
+test('Manuel : le centre ouvre une sortie lorsqu’aucune feuille professionnelle n’est possible', () => monde({ hebdomadaire: true }, jeu => {
+  M.jusquAuMatch(jeu, creer(jeu, 'manuel', 0));
+  jeu.call('auto_lineup');
+  run(jeu, `for(const p of club().players)if(p.pos==='Pilier gauche')p.injury=4;S.trained=true;`);
+  assert.ok(lire(jeu, 'buildSheet(club()).lineup').some(id => !id), 'aucun XV pro possible');
+  const model = jeu.call('begin_match');
+  assert.ok(model.live, 'coup d’envoi possible');
+  assert.ok(jeunes(jeu).length > 0, 'le centre couvre le poste manquant');
+}));
+
+test('Manuel : la saison suivante commence avec une feuille vide', () => monde({ hebdomadaire: true, simulation: true }, jeu => {
+  creer(jeu, 'manuel');
+  // Joue l’échéance de saison dans la VM sans produire de projection à chaque semaine.
+  for (let semaine = 0; semaine < 48 && run(jeu, 'S.phase!=="ended"'); semaine++) run(jeu, 'finishRound()');
+  assert.equal(run(jeu, 'S.phase'), 'ended');
+  const model = jeu.call('next_season', { confirmed: true });
+  assert.equal(model.meta.season, 2);
+  assert.equal(model.meta.feuilleMode, 'manuel');
+  assert.deepEqual(feuille(jeu), VIDE);
+}));
+
+test('Vides : le moteur utilise le comblement dès qu’il est disponible', () => monde({ hebdomadaire: true }, jeu => {
+  let model = creer(jeu, 'vides');
+  assert.equal(model.meta.feuilleMode, 'vides');
+  assert.equal(model.decisions.delegation.lineup, false);
+  if (!run(jeu, 'typeof nativePositionAptitudes.comblerFeuille==="function"')) {
+    assert.deepEqual(feuille(jeu), VIDE, 'le lot moteur attend le comblement');
+    jeu.call('train', { mode: 'repos' });
+    assert.deepEqual(feuille(jeu), VIDE);
+    return;
+  }
+  assert.equal(model.selection.valid, true);
+  const avant = feuille(jeu);
+  const couverture = lire(jeu, 'S.reserves.find(id=>slotEligible(player(id),0))');
+  run(jeu, 'S.lineup[0]=null;');
+  model = jeu.call('train', { mode: 'repos' });
+  assert.equal(model.selection.valid, true);
+  const apres = feuille(jeu), banc = avant.indexOf(couverture);
+  assert.equal(apres[0], couverture);
+  assert.ok(!avant.includes(apres[banc]));
+  assert.ok(avant.every((id, i) => i === 0 || i === banc || id === apres[i]));
+}));
+
+test('Staff : la délégation permanente compose au départ et au coup d’envoi', () => monde({ hebdomadaire: true }, jeu => {
+  let model = creer(jeu, 'staff');
+  assert.equal(model.meta.feuilleMode, 'staff');
+  assert.equal(model.decisions.delegation.lineup, true);
+  assert.equal(model.selection.valid, true);
+  model = jeu.call('set_delegation', { key: 'feuille', mode: 'manuel' });
+  assert.equal(model.decisions.delegation.lineup, false);
+  model = jeu.call('set_delegation', { key: 'feuille', mode: 'staff' });
+  assert.equal(model.decisions.delegation.lineup, true);
+  M.jusquAuMatch(jeu, model);
+  run(jeu, 'S.lineup[0]=null;');
+  model = jeu.call('begin_match', { delegated: true, composition: false });
+  assert.ok(model.live, 'la délégation permanente s’applique au coup d’envoi');
+  assert.ok(feuille(jeu).every(Boolean));
+}));
+
+test('Historique : même feuille octet par octet pour le même rejeu', () => monde({ hebdomadaire: true }, jeu => {
+  const model = creer(jeu);
+  assert.equal(run(jeu, 'S.manager.delegation.feuille'), undefined);
+  assert.equal(model.meta.feuilleMode, 'historique');
+  assert.equal(model.meta.feuille, undefined);
+  const etapes = [feuille(jeu)];
+  run(jeu, 'S.lineup[0]=null;');
+  jeu.call('train', { mode: 'repos' });
+  etapes.push(feuille(jeu));
+  jeu.call('finish_round');
+  etapes.push(feuille(jeu));
+  M.jusquAuMatch(jeu, jeu.call('snapshot'));
+  jeu.call('begin_match', { delegated: true, composition: true });
+  etapes.push(feuille(jeu));
+  const empreinte = createHash('sha256').update(JSON.stringify(etapes)).digest('hex');
+  assert.equal(empreinte, '7e5726325f7381ee2f7c31f6cf38c83b927ac04c50dbaf35d4b11e0adc7f1b0c');
+}));

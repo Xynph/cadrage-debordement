@@ -577,7 +577,7 @@ static func _show_creation_waiting(app: Control, workspace: Control) -> void:
 
 static func _create(app: Control, selected: Dictionary, mode: String) -> void:
 	var role: String = app.management_ui.get("creation_role", "club") if mode == "world-champ" else "club"
-	var payload := {"mode":mode,"varyCurrent":bool(app.management_ui.get("creation_vary_current",true))}
+	var payload := {"mode":mode,"varyCurrent":bool(app.management_ui.get("creation_vary_current",true)),"feuille":"manuel"}
 	# Option « Qualités des joueurs » (notation façon FM) : en fourchette tant que pas observé ; « Précises » = défaut.
 	if str(app.management_ui.get("creation_qualites", "precises")) == "fourchette": payload.qualites = "fourchette"
 	if mode == "world-champ" and role != "nation": payload.start = str(app.management_ui.get("creation_start", "premiers-clubs"))
