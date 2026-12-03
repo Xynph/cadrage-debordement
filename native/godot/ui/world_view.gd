@@ -69,6 +69,7 @@ static func build(app: Control) -> Control:
 	for e: Dictionary in data.get("events", []):
 		var card := G.card(events, G.accent_ink(app.accent))
 		var stage := ClubViews.phase_name(e.phase) if international else str({"league":"Championnat", "barrage":"Barrage", "semi":"Demi-finale", "final":"Finale", "access":"Accession"}.get(e.phase, e.phase))
+		stage = str(e.get("phaseLabel", stage))
 		var competition := ClubViews.competition_name(e.get("leagueId", ""), app.model) + " · " if international else ""
 		var unit := "semaine" if international else "journée"
 		card.add_child(G.label("%s · %s%s · %s %s" % [G.season_label(e.season), competition, stage, unit, int(e.round) + 1], 13, G.GOLD))
