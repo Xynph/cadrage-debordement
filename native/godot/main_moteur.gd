@@ -258,7 +258,7 @@ static func refresh_after_response(m: Control, response_ok: bool, force_full: bo
 		# Lecture de fond (fiche du club adverse, demandée à la 1re ouverture de la Préparation) arrivée pendant un
 		# clic : redessiner supprimerait le bouton enfoncé et le clic serait perdu. Même chose pour l'estimation de la
 		# vitesse à la création (hors READ_ONLY_COMMANDS : les lecteurs suspendus restent périmés comme avant).
-		if m.pointer_held and (m.last_command in READ_ONLY_COMMANDS or m.last_command == "league_benchmark"): render_on_release(m)
+		if m.pointer_held and (m.last_command in READ_ONLY_COMMANDS or m.last_command in ["league_benchmark", "club_preview", "start_challenges"]): render_on_release(m)
 		else: m._render(false)
 		return
 	m._update_live_bar()
@@ -270,6 +270,10 @@ static func refresh_after_response(m: Control, response_ok: bool, force_full: bo
 static func render_on_release(m: Control) -> void:
 	Immersive.ClubSheet.cached(m, -1)
 	load("res://ui/league_detail_view.gd").benchmark(m)
+	# Aperçu du club et défis de départ (création) : gardés tout de suite, la réponse suivante les retire du modèle.
+	var apercu: Variant = m.model.get("meta", {}).get("clubPreview") if m.model.get("meta") is Dictionary else null
+	if apercu is Dictionary: load("res://ui/creation_options/kit.gd").preview(m, int(apercu.get("club", -1)))
+	load("res://ui/creation_options/defis.gd").liste(m)
 	var estimation: bool = m.last_command == "league_benchmark"
 	var shown: int = m.root_content.get_instance_id() if is_instance_valid(m.root_content) else 0
 	var tree := m.get_tree()
