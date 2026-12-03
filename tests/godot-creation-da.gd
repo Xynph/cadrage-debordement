@@ -7,6 +7,7 @@ extends SceneTree
 ## - tout ce qui a l'air cliquable agit (sélection, tri, onglet, lien, écran suivant) ; aucune petite fenêtre ;
 ## - 1280 × 720 : toute la division reste visible, l'action reste dans la fenêtre, la page ne défile pas.
 ## - niveau du club en palier écrit (notation façon FM), jamais la note moyenne chiffrée ;
+## - clic maintenu ou bref pendant l'estimation de la vitesse : jamais perdu, agit une seule fois, étoiles remplies ;
 ## - option « Qualités des joueurs » : Précises par défaut, un clic choisit « En fourchette », sauvegardée dans la carrière
 ##   créée (qualités de nos joueurs en fourchette sur la fiche).
 ## Imprime une ligne CREATION_DA {checks, failures}. Captures (rendu graphique) : CD_CREATION_DA_CAPTURES=<dossier>.
@@ -14,6 +15,7 @@ const Charte = preload("res://ui/charte.gd")
 const Entry = preload("res://ui/entry_screens.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Flow = preload("helpers/contextual_flow.gd")
+const LeagueDetail = preload("res://ui/league_detail_view.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -61,6 +63,58 @@ func echap() -> void:
 		await process_frame
 	await settle()
 	await wait_engine()
+
+func souris(position: Vector2, appui: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = appui
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if appui else 0
+	event.position = position
+	event.global_position = position
+	root.push_input(event, true)
+
+func glisser(position: Vector2, tenu: bool) -> void:
+	var event := InputEventMouseMotion.new()
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if tenu else 0
+	event.position = position
+	event.global_position = position
+	root.push_input(event, true)
+
+## Vraie souris sur `name` pendant que le moteur estime la vitesse (étoiles encore vides). L'envoi et l'appui ont lieu
+## dans la même image : la réponse arrive forcément après l'appui, quelle que soit la durée de la mesure.
+## "tenu" : relâché après la réponse ; "glisse" : relâché hors du bouton ; "bref" : relâché avant la réponse.
+func clic_pendant_estimation(name: String, geste: String) -> void:
+	# Copie : le modèle affiché est aussi la base des réponses partielles du pont, qu'il ne faut pas retoucher.
+	app.model = app.model.duplicate(true)
+	app.model.get("meta", {}).erase("leagueBenchmark")
+	app.management_ui.erase(LeagueDetail.CACHE)
+	app.management_ui[LeagueDetail.REQUESTED] = true
+	app._render(false)
+	await settle()
+	var button := node(name) as BaseButton
+	check(button != null and button.is_visible_in_tree() and not button.disabled, "Commande utilisable · " + name)
+	if button == null or button.disabled: return
+	var etoiles := node("LeagueDetailStars")
+	check(etoiles != null and int(etoiles.get_meta("stars", -1)) == 0, "Étoiles vides avant l'estimation · " + geste)
+	var coups := [0]
+	button.pressed.connect(func() -> void: coups[0] += 1)
+	var centre := button.get_global_rect().get_center()
+	glisser(centre, false)
+	check(app._command("league_benchmark", LeagueDetail.machine()), "Estimation demandée · " + geste)
+	souris(centre, true)
+	if geste == "bref": souris(centre, false)
+	var until := Time.get_ticks_msec() + 120000
+	while app.waiting and app.last_command == "league_benchmark" and Time.get_ticks_msec() < until: await process_frame
+	for frame in 3: await process_frame
+	if geste == "tenu": souris(centre, false)
+	elif geste == "glisse":
+		glisser(Vector2(2, 2), true)
+		souris(Vector2(2, 2), false)
+	for frame in 3: await process_frame
+	check(coups[0] == (0 if geste == "glisse" else 1), "Clic %s pendant l'estimation sur %s : %d action(s)" % [geste, name, coups[0]])
+	await wait_engine()
+	# La carrière créée a quitté la création : la page restée sous la scène du club ne compte plus.
+	if app.route == "Création" and node("LeagueDetailStars") != null: check(int(node("LeagueDetailStars").get_meta("stars", 0)) > 0, "Étoiles remplies après l'estimation · " + geste)
 
 func etape_carriere() -> bool:
 	return app.route == "Création" and app.find_child("CreationCareerOptions", true, false) != null
@@ -336,6 +390,13 @@ func echap_avec_carriere() -> void:
 	await press("CreationNext")
 	await echap()
 	check(etape_club() and app.find_child("ImmersivePauseMenu", true, false) == null, "Carrière chargée, étape 2 : Échap revient à l'étape 1, sans menu de pause")
+	# Carrière chargée : « Prendre les rênes » demande confirmation ; la fenêtre s'ouvre une fois et reste.
+	await press("CreationNext")
+	for geste in ["tenu", "bref"]:
+		await clic_pendant_estimation("CreationStart", geste)
+		check(windows().size() == 1, "Confirmation de remplacement ouverte une seule fois · clic %s (%d)" % [geste, windows().size()])
+		app._clear_dialogs()
+		await settle()
 
 ## Option de nouvelle carrière « Qualités des joueurs » (notation façon FM, 24/11) : deux pilules sur l'écran des options,
 ## « Précises » par défaut ; un clic sur « En fourchette tant que pas observé » choisit et valide (aucun bouton Confirmer) ;
@@ -355,7 +416,9 @@ func qualites_en_fourchette() -> void:
 	check(str(app.management_ui.get("creation_qualites", "")) == "fourchette", "Un clic choisit « En fourchette tant que pas observé »")
 	check(node("CreationQualites_fourchette") != null and node("CreationStart") != null, "L’option reste à l’écran, sans bouton Confirmer")
 	await shot("creation-qualites-fourchette")
-	await press("CreationStart")
+	await clic_pendant_estimation("CreationQualites_fourchette", "glisse")
+	await clic_pendant_estimation("CreationQualites_fourchette", "bref")
+	await clic_pendant_estimation("CreationStart", "tenu")
 	await wait_engine()
 	var squad: Array = app.model.get("squad", [])
 	check(not squad.is_empty() and squad.all(func(p: Dictionary) -> bool: return p.get("attributesV2Range") is Dictionary and (p.attributesV2Range as Dictionary).size() == 36), "Carrière créée en fourchette : qualités de nos joueurs en fourchette (%d joueurs)" % squad.size())

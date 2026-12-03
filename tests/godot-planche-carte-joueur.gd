@@ -185,7 +185,7 @@ func run() -> void:
 		if not vue_2d(surface()): break
 	check(Carte.actuelle(app) != null or not vue_2d(surface()), "Match en cours : la carte reste ouverte sous la souris")
 	# Match figé sur l'écran 2D (pause du test, pas de la carte) pour des captures stables.
-	await until_en_jouant(func(): return vue_2d(surface()), 60000)
+	check(await until_en_jouant(func(): return vue_2d(surface()) and not app.waiting, 240000), "Retour à l'écran 2D avant de figer le match")
 	if not app.model.live.get("finished", false) and not app.model.live.get("paused", false): await command("pause", {"paused": true})
 	await settle(20)
 	souris(Vector2(4, 4))
