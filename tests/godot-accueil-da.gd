@@ -329,12 +329,34 @@ func import_et_choix() -> void:
 	check(action_pack("UTILISER CE FICHIER  →"), "Le pack installé peut être choisi")
 	await wait_engine()
 	check(app.bridge.last_response_ok and app.pack_manager.selected_id("creation") == pack_id and onglet_actif(node("PreferencesTabs") as TabContainer) == ONGLET_PACKS, "Le choix s'applique à la création Monde et conserve l'onglet")
+	await fichier_actif_sans_defilement()
 	check(press("PackUseBase"), "Le jeu de base redevient sélectionnable quand le pack est actif")
 	await wait_engine()
 	var base := node("PackUseBase") as Button
 	check(app.bridge.last_response_ok and app.pack_manager.selected_id("creation") == "base" and base != null and base.disabled and onglet_actif(node("PreferencesTabs") as TabContainer) == ONGLET_PACKS, "Le retour au jeu de base conserve l'onglet et désactive le choix déjà actif")
 	check(press("AccueilRetour"), "Le retour reste disponible après l'import et les choix")
 	await settle()
+
+## Avec un fichier actif, l'onglet tient sans défiler aux deux tailles (demande du directeur, 03/12).
+func fichier_actif_sans_defilement() -> void:
+	var initiale := root.size
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		await taille_fenetre(taille)
+		press("AccueilRetour")
+		await settle()
+		check(press("EntryPacks"), "Personnalisation rouverte à %dx%d" % [taille.x, taille.y])
+		await wait_engine()
+		await settle(12)
+		var page := node("CarnetPacks")
+		var zone: Node = page.get_parent() if page != null else null
+		while zone != null and not zone is ScrollContainer: zone = zone.get_parent()
+		check(zone != null and not (zone as ScrollContainer).get_v_scroll_bar().visible, "Fichier actif : aucun défilement à %dx%d" % [taille.x, taille.y])
+		shot("accueil-fichier-actif-%dx%d" % [taille.x, taille.y])
+	await taille_fenetre(initiale)
+	press("AccueilRetour")
+	await settle()
+	check(press("EntryPacks"), "Personnalisation rouverte à la taille de départ")
+	await wait_engine()
 
 func first_time() -> void:
 	check(app.route == "Accueil", "Le jeu s'ouvre sur l'Accueil")

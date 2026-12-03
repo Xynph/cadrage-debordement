@@ -110,6 +110,11 @@ static func page(app: Control, target_scope: String = "") -> Control:
 	status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	footer.add_child(status)
 	if autonome: app.status = status
+	# Un seul fichier détaillé : l’onglet tient sans défiler, les photos cèdent la hauteur qui manque.
+	if installed.size() == 1 and not analysing:
+		var ajuster := func(): _tenir_sans_defiler.call_deferred(page, picture_height)
+		page.resized.connect(ajuster)
+		page.visibility_changed.connect(ajuster)
 	var slot := Control.new()
 	slot.name = "PacksGabiSlot"
 	slot.custom_minimum_size = Vector2(150, 34)
@@ -117,6 +122,17 @@ static func page(app: Control, target_scope: String = "") -> Control:
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	footer.add_child(slot)
 	return page
+
+static func _tenir_sans_defiler(page: Control, hauteur: float) -> void:
+	if not is_instance_valid(page) or not page.is_visible_in_tree(): return
+	var zone: Node = page.get_parent()
+	while zone != null and not zone is ScrollContainer: zone = zone.get_parent()
+	if zone == null or (zone as ScrollContainer).size.y <= 0: return
+	var manque: float = (zone.get_child(0) as Control).get_combined_minimum_size().y - (zone as ScrollContainer).size.y
+	for photo: Node in page.find_children("PhotoCarnet*", "TextureRect", true, false):
+		var cadre := photo as Control
+		var cible := clampf(cadre.custom_minimum_size.y - manque, minf(C.px(80), hauteur), hauteur)
+		if not is_equal_approx(cible, cadre.custom_minimum_size.y): cadre.custom_minimum_size.y = cible
 
 static func _empty(parent: Container, picture_height: float) -> void:
 	var content := _section(parent, "Import local", "Importer un fichier", "match-tunnel", picture_height)
@@ -162,6 +178,7 @@ static func _section(parent: Container, caption: String, title: String, art: Str
 static func _picture(parent: Container, art: String, height: float) -> void:
 	var photo := C.photo(art, Vector2.ZERO, true, .56)
 	photo.custom_minimum_size.y = height
+	photo.name = "PhotoCarnet"
 	parent.add_child(photo)
 
 static func _catalogue(app: Control, parent: Container, selected: String, compatible: bool, picture_height: float, target_scope: String) -> void:
