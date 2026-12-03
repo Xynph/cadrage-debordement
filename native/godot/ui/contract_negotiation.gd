@@ -99,7 +99,8 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	var quote: Dictionary = player if recruiting else player.get("renewal",{})
 	var negotiation: Dictionary = quote.get("negotiation",{})
 	var phase := state_text(quote)
-	var blocked: bool = phase.blocked or not bool(quote.get("available",false)) or app.waiting or not app._live().is_empty()
+	var blocked := func() -> bool:
+		return phase.blocked or not bool(quote.get("available",false)) or app.waiting or not app._live().is_empty()
 	var identity := C.h(14)
 	body.add_child(identity)
 	var portrait := G.portrait(0,64,player)
@@ -153,10 +154,7 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 		years.value = float(negotiation.get("years",years.value)))
 	reuse.name = "ContractUseCounteroffer"
 	reuse.add_theme_font_size_override("font_size",C.px(18))
-	reuse.disabled = blocked or negotiation.get("status") != "counter"
 	proposal.add_child(reuse)
-	salary.editable = not blocked
-	years.editable = not blocked
 	var summary_panel := PanelContainer.new()
 	summary_panel.set_meta("immersive_style_applied",true)
 	summary_panel.add_theme_stylebox_override("panel",C.box(C.PANEL,C.LINE,6,14))
@@ -184,8 +182,9 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	action.name = "ContractNextAction"
 	body.add_child(action)
 	var transfer := Budget.data(app.model)
-	if blocked and not phase.blocked:
-		var reason := C.wrap(str(quote.get("reason","Cette offre ne peut pas être envoyée dans la situation actuelle.")),18,C.ALERT)
+	var reason: Control
+	if blocked.call() and not phase.blocked:
+		reason = C.wrap(str(quote.get("reason","Cette offre ne peut pas être envoyée dans la situation actuelle.")),18,C.ALERT)
 		reason.name = "ContractBlockedReason"
 		body.add_child(reason)
 		# Refus d’enveloppe que la caisse permettrait : le manager peut demander le manquant au conseil (R3 bis).
@@ -211,14 +210,30 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	# Négociation avec l'agent (idée FM 18, choix A de Léo du 23/11/2026) : budgets / promesses puis contrat / bulles de
 	# l'agent, au recrutement comme à la prolongation. Rôle promis obligatoire : la signature reste grisée sans lui.
 	var ok_bouton := dialog.get_ok_button()
-	ctx["maj_signature"] = func(manquant: bool): if is_instance_valid(ok_bouton): ok_bouton.disabled = blocked or manquant
+	var maj_signature := func(manquant: bool):
+		var indisponible: bool = blocked.call()
+		ok_bouton.disabled = indisponible or manquant
+		salary.editable = not indisponible
+		years.editable = not indisponible
+		reuse.disabled = indisponible or negotiation.get("status") != "counter"
+		if reason != null: reason.visible = indisponible
+		dialog.get_cancel_button().text = "FERMER" if indisponible else "ANNULER"
+	ctx["maj_signature"] = maj_signature
+	maj_signature.call(true)
 	Nego.construire(body, ctx)
 	dialog.get_ok_button().text = "SIGNER SI ACCORD"
 	dialog.get_ok_button().tooltip_text = "Envoie ces conditions. Si le joueur accepte, le contrat est signé et la prime est débitée ; sinon, seule la discussion est enregistrée. Annuler ne transmet aucune proposition."
-	dialog.get_ok_button().disabled = blocked or Nego.role_manquant(ctx)
-	dialog.get_cancel_button().text = "FERMER" if blocked else "ANNULER"
+	# La réponse actualise les commandes de la fenêtre en conservant la proposition en cours.
+	var bridge: NativeEngineBridge = app.bridge
+	var maj_apres_reponse := func(_modele: Dictionary):
+		if is_instance_valid(dialog) and not dialog.is_queued_for_deletion():
+			maj_signature.call(Nego.role_manquant(ctx))
+	bridge.model_changed.connect(maj_apres_reponse, CONNECT_DEFERRED)
+	dialog.tree_exiting.connect(func():
+		if is_instance_valid(bridge) and bridge.model_changed.is_connected(maj_apres_reponse):
+			bridge.model_changed.disconnect(maj_apres_reponse), CONNECT_ONE_SHOT)
 	dialog.confirmed.connect(func():
-		if blocked or Nego.role_manquant(ctx): return
+		if blocked.call() or Nego.role_manquant(ctx): return
 		var envoi := {"playerId":player.id,"salary":Salary.input_weekly(salary),"years":int(years.value),"confirmed":true}
 		# Rôle promis (idées 16 et 18) : choisi dans l'offre, gardé par le moteur à la signature.
 		if ctx.has("role"): envoi["role"] = str(ctx.role)

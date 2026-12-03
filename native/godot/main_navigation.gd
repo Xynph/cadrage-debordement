@@ -19,7 +19,9 @@ static func navigate(m: Control, target: String, remember_ui: bool, keep_subview
 	if not Immersive.Selections.navigation_allowed(m.model, target): return
 	# Une petite fenêtre de Sélections ne survit à aucun changement d'écran ni d'onglet (touches 1 à 9 comprises).
 	load("res://ui/selections_visuel.gd")._fermer_fenetre(m)
-	if is_instance_valid(m.navigation_controller): m.navigation_controller.capture_current()
+	if is_instance_valid(m.navigation_controller):
+		m.navigation_controller.nouvelle_navigation()
+		m.navigation_controller.capture_current()
 	# La salle de presse ne s'ouvre que depuis son courrier (open_press_invitation) : changer d'écran oublie l'origine.
 	for key in ["press_mail_origin", "press_compte_rendu"]:
 		if m.has_meta(key): m.remove_meta(key)

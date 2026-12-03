@@ -416,7 +416,6 @@ static func contrat_page(app: Control, list: VBoxContainer, person: Dictionary, 
 	var drafts: Dictionary = app.management_ui.get("staff_contract_drafts",{})
 	var draft_key := str(person.id) + (":renew" if renew else ":hire")
 	var draft: Dictionary = drafts.get(draft_key,{})
-	if draft.get("status","") == "submitted" and not app.get("waiting"): draft.status = "refused"
 	var paid: bool = employment.get("enabled", false)
 	var person_finance := _employment_person(app, str(person.id))
 	list.add_child(G.wrap("Salaire de jeu : %s, sans prime de signature. Les autres charges du club continuent." % G.salary(person_finance.get("salary",0)) if paid else "Contrat descriptif : salaires et prime 0 €. Le contrat fixe la durée de présence dans le club.", 14))
@@ -448,19 +447,19 @@ static func contrat_page(app: Control, list: VBoxContainer, person: Dictionary, 
 	years.item_selected.connect(func(_i: int): remember.call(); refresh_cost.call())
 	refresh_cost.call()
 	var sign := G.button("CONFIRMER LE CONTRAT", func():
+		if draft.get("status", "") == "submitted" or years.selected < 0: return
 		var payload := {"confirmed":true,"context":data.context.duplicate(true),"years":int(years.get_item_metadata(years.selected))}
 		payload["staffId" if renew else "candidateId"] = str(person.id)
 		if paid: payload.salary = int(person_finance.get("salary",0)); payload.context = employment.context.duplicate(true)
 		remember.call()
 		draft.status = "submitted"
 		var command := ("staff_employment_renew" if renew else "staff_employment_hire") if paid else ("staff_renew" if renew else "staff_hire")
-		var bridge: Variant = app.get("bridge")
 		var expected_end := int(payload.context.season) + int(payload.years) - 1
 		if not paid and app.model.get("meta",{}).get("phase","") == "ended": expected_end += 1
 		fermer.call()
 		var sent: Variant = app._command(command,payload)
-		if sent == true and bridge != null:
-			_observe_contract(app,bridge,drafts,draft_key,draft,command,str(person.id),payload.context.duplicate(true),expected_end,paid,int(payload.get("salary",0)))
+		if sent == true:
+			_observe_contract(app,drafts,draft_key,draft,command,str(person.id),payload.context,expected_end,paid,int(payload.get("salary",0)))
 		else: draft.status = "refused", true)
 	sign.name = "StaffContractConfirm"
 	if draft.get("status","") == "refused": sign.text = "RÉESSAYER LE CONTRAT"
@@ -571,16 +570,6 @@ static func _employment(app: Control, parent: Container) -> void:
 		var budget := lien("Budget du staff · %s →" % G.salary(data.get("weeklyWages",0)),func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "engagements"), "StaffEmploymentBudgetOpen", 18)
 		parent.add_child(budget)
 
-# One in-flight observer per app, with paired cleanup on model OR transport error.
-static func _forget_contract_observer(app: Control) -> void:
-	if not app.has_meta("staff_contract_observer"): return
-	var observer: Dictionary = app.get_meta("staff_contract_observer")
-	app.remove_meta("staff_contract_observer")
-	var bridge: Variant = observer.bridge.get_ref()
-	if bridge == null: return
-	if bridge.is_connected("model_changed",observer.model): bridge.disconnect("model_changed",observer.model)
-	if bridge.is_connected("command_failed",observer.error): bridge.disconnect("command_failed",observer.error)
-
 static func _contract_ack(model: Dictionary,command: String,staff_id: String,context: Dictionary,end_season: int,paid: bool,salary: int) -> bool:
 	var action: Dictionary = model.get("meta",{}).get("staffEmploymentAction" if paid else "staffCareerAction",{})
 	if str(action.get("command","")) != command: return false
@@ -600,27 +589,25 @@ static func _contract_ack(model: Dictionary,command: String,staff_id: String,con
 		return false
 	return true
 
-static func _observe_contract(app: Control,bridge: Object,drafts: Dictionary,key: String,draft: Dictionary,command: String,staff_id: String,context: Dictionary,end_season: int,paid: bool,salary: int) -> void:
-	_forget_contract_observer(app)
-	var app_ref: WeakRef = weakref(app)
-	var bridge_ref: WeakRef = weakref(bridge)
-	var token := RefCounted.new()
-	var on_model := func(model: Dictionary):
-		var host: Control = app_ref.get_ref()
-		var source: Object = bridge_ref.get_ref()
-		if host == null or source == null or host.get_meta("staff_contract_observer",{}).get("token") != token: return
-		var accepted: bool = source.get("last_response_ok") == true and _contract_ack(model,command,staff_id,context,end_season,paid,salary)
-		_forget_contract_observer(host)
-		if accepted: drafts.erase(key)
+static func _observe_contract(app: Control,drafts: Dictionary,key: String,draft: Dictionary,command: String,staff_id: String,context: Dictionary,end_season: int,paid: bool,salary: int) -> void:
+	var observers: Dictionary = app.get_meta("staff_contract_observer", {})
+	observers[command] = func(ok: bool, model: Dictionary):
+		if ok and _contract_ack(model,command,staff_id,context,end_season,paid,salary): drafts.erase(key)
 		else: draft.status = "refused"
-	var on_error := func(_message: String):
-		var host: Control = app_ref.get_ref()
-		if host == null or host.get_meta("staff_contract_observer",{}).get("token") != token: return
-		_forget_contract_observer(host)
-		draft.status = "refused"
-	app.set_meta("staff_contract_observer",{"bridge":bridge_ref,"model":on_model,"error":on_error,"token":token})
-	bridge.connect("model_changed",on_model)
-	bridge.connect("command_failed",on_error)
+	app.set_meta("staff_contract_observer", observers)
+
+## Avant le rendu de la réponse, solde la commande reçue. Un refus vide aussi la file moteur.
+static func contract_response(app: Control, command: String, ok: bool, model: Dictionary) -> void:
+	var observers: Dictionary = app.get_meta("staff_contract_observer", {})
+	if ok:
+		if not observers.has(command): return
+		var settle: Callable = observers[command]
+		observers.erase(command)
+		settle.call(true, model)
+	else:
+		for settle: Callable in observers.values(): settle.call(false, model)
+		observers.clear()
+	if observers.is_empty(): app.remove_meta("staff_contract_observer")
 
 static func engagements_page(_app: Control, list: VBoxContainer, data: Dictionary) -> void:
 	list.add_child(G.wrap(str(data.get("notice","")),14))

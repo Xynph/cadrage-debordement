@@ -34,6 +34,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	# A queued action can replace last_command below; keep this response's identity.
 	var received_command: String = m.last_command
 	var response_ok: bool = m.bridge.last_response_ok
+	if received_command == "scout_mission": load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, response_ok)
+	if m.has_meta("staff_contract_observer"): load("res://ui/staff_career_view.gd").contract_response(m, received_command, response_ok, value)
 	var route_before: String = m.route
 	var model_before: Dictionary = m.model
 	var reception_id := ""
@@ -158,6 +160,15 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	if not m.queued_action.is_empty() and m.bridge.last_response_ok:
 		var next: Dictionary = m.queued_action.duplicate(true)
 		m.queued_action.clear()
+		var suite_roles: Array = next.get("suite_roles", [])
+		if not suite_roles.is_empty():
+			m.queued_action = suite_roles.pop_front()
+			if not suite_roles.is_empty(): m.queued_action["suite_roles"] = suite_roles
+		if next.command == "set_tactics" and next.payload.has("roles"):
+			var tactics: Dictionary = value.get("tactics", {})
+			for key: String in ["attack", "defense"]:
+				if tactics.has(key): next.payload[key] = tactics[key]
+		if next.has("mail_navigation_revision"): m.set_meta("club_mail_reply_navigation", next.mail_navigation_revision)
 		m._command(next.command, next.payload, next.get("target_route", ""))
 	# Fiche cliquée pendant cette requête (navigation_controller.open_entity) : ouverte maintenant que la page est à jour.
 	if is_instance_valid(m.navigation_controller): m.navigation_controller.call_deferred("reprendre_differee")
@@ -184,10 +195,19 @@ static func send_command(m: Control, command: String, payload: Dictionary, targe
 	if command in ["advance_until_event", "advance_day"] and ActionObligatoire.ouvrir(m, m.model): return false
 	if m.waiting:
 		if command == "tick": return false
+		# Chaque désignation doit parvenir au moteur dans l'ordre des clics.
+		if command == "set_tactics" and payload.has("roles") and m.last_command != "snapshot" and not Etat.shows_wait_panel(m.last_command):
+			var role_action := {"command":command, "payload":payload.duplicate(true), "target_route":target_route}
+			if m.queued_action.is_empty(): m.queued_action = role_action
+			else:
+				var suite_roles: Array = m.queued_action.get("suite_roles", [])
+				suite_roles.append(role_action)
+				m.queued_action["suite_roles"] = suite_roles
+			return true
 		# Bascule ou sélection simple : affichée tout de suite, envoyée après la réponse en cours. Une nouvelle
 		# valeur pour le même réglage remplace celle en file (sa charge utile est lue sur le modèle déjà retouché).
 		var early := Optimistic.edits(command, payload, m.model)
-		if not early.is_empty() and m.last_command not in ["snapshot", "tick"] and not Etat.shows_wait_panel(m.last_command) and (m.queued_action.is_empty() or (str(m.queued_action.get("command", "")) == command and m.queued_action.get("optimistic") is Array and Optimistic.same_paths(m.queued_action.optimistic, early))):
+		if not early.is_empty() and m.last_command not in ["snapshot", "tick"] and not Etat.shows_wait_panel(m.last_command) and (m.queued_action.is_empty() or (not m.queued_action.has("suite_roles") and str(m.queued_action.get("command", "")) == command and m.queued_action.get("optimistic") is Array and Optimistic.same_paths(m.queued_action.optimistic, early))):
 			m.queued_action = {"command":command, "payload":payload.duplicate(true), "target_route":target_route, "optimistic":early}
 			m.model = Optimistic.apply(m.model, early)
 			m.call_deferred("_render_optimistic", early)
@@ -332,6 +352,10 @@ static func refuse_action(m: Control, message: String) -> void:
 		MainDialogues.notice(m, "Ta décision n'a pas été appliquée", message, acquitter)
 
 static func failed(m: Control, message: String) -> void:
+	if m.last_command == "scout_mission" or m.queued_action.get("command", "") == "scout_mission":
+		load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, false)
+	if m.has_meta("staff_contract_observer"): load("res://ui/staff_career_view.gd").contract_response(m, m.last_command, false, m.model)
+	if m.last_command == "club_mail_reply" and m.has_meta("club_mail_reply_navigation"): m.remove_meta("club_mail_reply_navigation")
 	m.command_wait_overlay.dismiss()
 	if is_instance_valid(m.continue_progress): m.continue_progress.dismiss()
 	if is_instance_valid(m.soundscape): m.soundscape.notify_error()
@@ -386,6 +410,7 @@ static func failed(m: Control, message: String) -> void:
 	d.title = "Ta décision n'a pas été appliquée"
 	d.dialog_text = message
 	m.add_child(d)
+	if is_instance_valid(m.navigation_controller): d.visibility_changed.connect(m.navigation_controller._refresh_controls)
 	d.popup_centered(Vector2i(590, 180))
 	d.confirmed.connect(d.queue_free)
 	var acquitter := func(): m.set_meta("refus_acquitte", true)
