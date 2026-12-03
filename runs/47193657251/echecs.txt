@@ -1,0 +1,6 @@
+Suite godot-office-entity-links EXCLUE, non exécutée (ancien mode de carrière)
+== suites (23) (code 1)
+::error file=tests/reprise-ancien-journal-semaine.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+not ok 2 - Monde : la date et le lien du bilan désignent la rencontre de J3
+  name: 'AssertionError'
+::error file=tests/world-bilan-direction-reprise.cjs::Godot : ECHEC (1), durée 13 s, limite 300s

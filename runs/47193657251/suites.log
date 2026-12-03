@@ -1,0 +1,901 @@
+::group::tests/world-objectif-montee-coupure.cjs
+avant coupure {"jalon":{"id":"pres:2:14:rank","type":"rank","target":12,"deadline":46,"weight":2,"status":"met","division":"elite"},"confianceConseil":70,"confiance":54,"phase":"ended","rang":7} 
+après rejeu {"jalon":{"id":"pres:2:14:rank","type":"rank","target":12,"deadline":46,"weight":2,"status":"met","division":"elite"},"confianceConseil":70,"confiance":54,"phase":"ended","rang":7}
+TAP version 13
+# Subtest: Monde : ancienne partie promue, Continuer jusqu’à la clôture puis coupure : même cible, verdict et confiance
+ok 1 - Monde : ancienne partie promue, Continuer jusqu’à la clôture puis coupure : même cible, verdict et confiance
+  ---
+  duration_ms: 38592.510805
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91007.422885
+CD_CPU_PROFILE suite=tests/world-objectif-montee-coupure.cjs user_s=109.03 system_s=5.28 wall_s=91.37 cpu_pct=125% max_rss_kb=2177340
+PASS tests/world-objectif-montee-coupure.cjs (92 s)
+::endgroup::
+::group::tests/world-direction-limites.cjs
+Élite, graine 4242 : 6 limogeages, 14 clubs IA, 182 résultats injectés
+TAP version 13
+# Subtest: Monde : quatre défaites sur six et trois places d’écart préservent le poste
+ok 1 - Monde : quatre défaites sur six et trois places d’écart préservent le poste
+  ---
+  duration_ms: 8007.517114
+  type: 'test'
+  ...
+# Subtest: Monde : cinq défaites sur six et deux places d’écart préservent le poste
+ok 2 - Monde : cinq défaites sur six et deux places d’écart préservent le poste
+  ---
+  duration_ms: 84.902785
+  type: 'test'
+  ...
+# Subtest: Monde : une défaite reportée compte à la semaine où elle s’est jouée
+ok 3 - Monde : une défaite reportée compte à la semaine où elle s’est jouée
+  ---
+  duration_ms: 84.712
+  type: 'test'
+  ...
+# Subtest: Monde : la mesure des limogeages en Élite détecte au moins un renvoi
+ok 4 - Monde : la mesure des limogeages en Élite détecte au moins un renvoi
+  ---
+  duration_ms: 419.642894
+  type: 'test'
+  ...
+# Subtest: Monde : le successeur nommé à l’intersaison peut être renvoyé après sa propre série
+ok 5 - Monde : le successeur nommé à l’intersaison peut être renvoyé après sa propre série
+  ---
+  duration_ms: 85.138476
+  type: 'test'
+  ...
+# Subtest: Monde : un entraîneur arrivé en cours de saison n’est jugé que sur ses propres matchs
+ok 6 - Monde : un entraîneur arrivé en cours de saison n’est jugé que sur ses propres matchs
+  ---
+  duration_ms: 83.839217
+  type: 'test'
+  ...
+# Subtest: Monde : le successeur désigné garde l’équipe pendant la trêve
+ok 7 - Monde : le successeur désigné garde l’équipe pendant la trêve
+  ---
+  duration_ms: 90.454482
+  type: 'test'
+  ...
+# Subtest: Monde : une semaine de trêve ne déclenche aucun renvoi
+ok 8 - Monde : une semaine de trêve ne déclenche aucun renvoi
+  ---
+  duration_ms: 83.564682
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9245.564735
+CD_CPU_PROFILE suite=tests/world-direction-limites.cjs user_s=11.91 system_s=0.63 wall_s=9.55 cpu_pct=131% max_rss_kb=936228
+PASS tests/world-direction-limites.cjs (9 s)
+::endgroup::
+::group::tests/world-objectif-reprise-montee.cjs
+TAP version 13
+# Subtest: Une ancienne sauvegarde promue recalcule le jalon du président à la reprise
+ok 1 - Une ancienne sauvegarde promue recalcule le jalon du président à la reprise
+  ---
+  duration_ms: 15812.016521
+  type: 'test'
+  ...
+# Subtest: Monde : la cible d’une ancienne partie promue ne dépend pas de la date de reprise
+ok 2 - Monde : la cible d’une ancienne partie promue ne dépend pas de la date de reprise
+  ---
+  duration_ms: 13472.132278
+  type: 'test'
+  ...
+# Subtest: Le plan après une montée poursuit la trajectoire de la nouvelle division
+ok 3 - Le plan après une montée poursuit la trajectoire de la nouvelle division
+  ---
+  duration_ms: 0.351937
+  type: 'test'
+  ...
+# Subtest: Le Bureau lit le statut définitif du jalon avant la tendance au classement
+ok 4 - Le Bureau lit le statut définitif du jalon avant la tendance au classement
+  ---
+  duration_ms: 0.869288
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60161.05802
+CD_CPU_PROFILE suite=tests/world-objectif-reprise-montee.cjs user_s=68.33 system_s=5.05 wall_s=61.33 cpu_pct=119% max_rss_kb=2681776
+PASS tests/world-objectif-reprise-montee.cjs (62 s)
+::endgroup::
+::group::tests/world-objectif-montee-bureau.cjs
+TAP version 13
+# Subtest: Monde : Saison suivante fixe la cible et le plan dès la montée
+ok 1 - Monde : Saison suivante fixe la cible et le plan dès la montée
+  ---
+  duration_ms: 2.081492
+  type: 'test'
+  ...
+# Subtest: Monde : un jalon automatique ancien encore ouvert est repris en semaine 1
+ok 2 - Monde : un jalon automatique ancien encore ouvert est repris en semaine 1
+  ---
+  duration_ms: 15800.561902
+  type: 'test'
+  ...
+# Subtest: Monde : le verdict Manqué alimente le texte visible de la tuile Saison
+ok 3 - Monde : le verdict Manqué alimente le texte visible de la tuile Saison
+  ---
+  duration_ms: 1.141427
+  type: 'test'
+  ...
+# Subtest: Monde : la carte de chargement lit la cible affichée dans le Club
+ok 4 - Monde : la carte de chargement lit la cible affichée dans le Club
+  ---
+  duration_ms: 0.300463
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40778.8337
+CD_CPU_PROFILE suite=tests/world-objectif-montee-bureau.cjs user_s=47.48 system_s=2.85 wall_s=41.93 cpu_pct=120% max_rss_kb=2617204
+PASS tests/world-objectif-montee-bureau.cjs (42 s)
+::endgroup::
+::group::tests/world-direction-rangs-memo.cjs
+TAP version 13
+# Subtest: La clôture Monde réutilise ses classements pour les directions et le mercato
+ok 1 - La clôture Monde réutilise ses classements pour les directions et le mercato
+  ---
+  duration_ms: 14802.995076
+  type: 'test'
+  ...
+# Graine initiale 4242, carrière et graine finale f44667f4a78b718423e5f76253ad78d9c464c6015f3f3692c4cbb90e2b5c57bf ; 0 reclassements
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14807.734848
+CD_CPU_PROFILE suite=tests/world-direction-rangs-memo.cjs user_s=19.21 system_s=0.56 wall_s=15.11 cpu_pct=130% max_rss_kb=888004
+PASS tests/world-direction-rangs-memo.cjs (15 s)
+::endgroup::
+::group::tests/world-bilan-direction-affichage.cjs
+TAP version 13
+# Subtest: Monde : un ancien bilan de J3 se présente comme une semaine, un nouveau ouvre sa rencontre
+ok 1 - Monde : un ancien bilan de J3 se présente comme une semaine, un nouveau ouvre sa rencontre
+  ---
+  duration_ms: 8218.500902
+  type: 'test'
+  ...
+# Subtest: Monde : le bilan d’une saison passée affiche la saison avec la journée
+ok 2 - Monde : le bilan d’une saison passée affiche la saison avec la journée
+  ---
+  duration_ms: 0.298308
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8223.722522
+CD_CPU_PROFILE suite=tests/world-bilan-direction-affichage.cjs user_s=10.83 system_s=0.36 wall_s=8.51 cpu_pct=131% max_rss_kb=685184
+PASS tests/world-bilan-direction-affichage.cjs (8 s)
+::endgroup::
+::group::tests/world-direction-jalon-ecrans.cjs
+TAP version 13
+# Subtest: Monde : le courrier du président reprend le jalon et le verdict du Bureau
+ok 1 - Monde : le courrier du président reprend le jalon et le verdict du Bureau
+  ---
+  duration_ms: 1.541887
+  type: 'test'
+  ...
+# Subtest: Monde : la tendance du courrier suit les seuils de la tuile du Bureau
+ok 2 - Monde : la tendance du courrier suit les seuils de la tuile du Bureau
+  ---
+  duration_ms: 0.411138
+  type: 'test'
+  ...
+# Subtest: Monde : le libellé de la tuile Saison affiche tout verdict définitif, comme son infobulle
+ok 3 - Monde : le libellé de la tuile Saison affiche tout verdict définitif, comme son infobulle
+  ---
+  duration_ms: 0.890071
+  type: 'test'
+  ...
+# Subtest: Monde : la carte de « Saison suivante » ne montre pas la cible de la saison achevée
+ok 4 - Monde : la carte de « Saison suivante » ne montre pas la cible de la saison achevée
+  ---
+  duration_ms: 0.283413
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8.604071
+CD_CPU_PROFILE suite=tests/world-direction-jalon-ecrans.cjs user_s=0.02 system_s=0.00 wall_s=0.03 cpu_pct=103% max_rss_kb=50844
+PASS tests/world-direction-jalon-ecrans.cjs (0 s)
+::endgroup::
+::group::tests/club-directions.cjs
+PASS directions des clubs gérés : traits, stratégie émergente, évaluation bruitée, besoins, fenêtres déterministes, prêts, jokers, renvoi d’entraîneur
+CD_CPU_PROFILE suite=tests/club-directions.cjs user_s=0.14 system_s=0.01 wall_s=0.12 cpu_pct=130% max_rss_kb=69460
+PASS tests/club-directions.cjs (1 s)
+::endgroup::
+::group::tests/world-direction-forme-championnat.cjs
+Élite, graine 4242 : 6 limogeages, 14 clubs IA, 182 résultats injectés
+TAP version 13
+# Subtest: Cinq défaites puis une victoire déclenchent le tirage, avec cinq résultats affichés
+ok 1 - Cinq défaites puis une victoire déclenchent le tirage, avec cinq résultats affichés
+  ---
+  duration_ms: 7809.660914
+  type: 'test'
+  ...
+# Subtest: Une semaine de trêve ne rejoue ni le tirage ni la baisse de confiance
+ok 2 - Une semaine de trêve ne rejoue ni le tirage ni la baisse de confiance
+  ---
+  duration_ms: 96.247037
+  type: 'test'
+  ...
+# Subtest: Mesure des limogeages en championnat sur la saison élite injectée, graine 4242
+ok 3 - Mesure des limogeages en championnat sur la saison élite injectée, graine 4242
+  ---
+  duration_ms: 398.819596
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8438.316405
+CD_CPU_PROFILE suite=tests/world-direction-forme-championnat.cjs user_s=10.86 system_s=0.50 wall_s=8.73 cpu_pct=130% max_rss_kb=798588
+PASS tests/world-direction-forme-championnat.cjs (8 s)
+::endgroup::
+::group::tests/world-direction-serie-defaites.cjs
+TAP version 13
+# Subtest: Six défaites de championnat peuvent coûter son poste à un entraîneur IA
+ok 1 - Six défaites de championnat peuvent coûter son poste à un entraîneur IA
+  ---
+  duration_ms: 7986.081786
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7990.626303
+CD_CPU_PROFILE suite=tests/world-direction-serie-defaites.cjs user_s=10.35 system_s=0.47 wall_s=8.28 cpu_pct=130% max_rss_kb=679968
+PASS tests/world-direction-serie-defaites.cjs (9 s)
+::endgroup::
+::group::tests/confiance-direction-matchs.cjs
+Confiance du conseil PASS : 3 défaites, 1 bilan de 60 à 45, 2 semaines stables
+CD_CPU_PROFILE suite=tests/confiance-direction-matchs.cjs user_s=16.27 system_s=0.53 wall_s=13.03 cpu_pct=129% max_rss_kb=787892
+PASS tests/confiance-direction-matchs.cjs (13 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 75 mails · 30 types · 26 réponses · 33 arrêts informatifs · 184 s
+Types : meteo, pepite, rumeur, temps_de_jeu, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, gene, arbitre, rapport_agent, affluence, surcharge, anniversaire, contrats, rapport_centre, plan_adverse, cadre_rdv, sponsor, prolongation, entraineur_arrieres, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, temps_de_jeu/plus_tard, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, gene/medecin, entraineur_avants/conquete, analyste/conquete, affluence/operation, surcharge/alleger, anniversaire/gabi:feter, plan_adverse/composition, cadre_rdv/recevoir, sponsor/objectif, prolongation/reporter, entraineur_arrieres/pied, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 192 s {"creation":19610,"reponses":14474,"controles":6729,"partie":184081}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.690374
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 0.82917
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 193052.02495
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 193060.794533
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=216.29 system_s=16.83 wall_s=193.42 cpu_pct=120% max_rss_kb=3061632
+PASS tests/club-mail.cjs (193 s)
+::endgroup::
+::group::tests/club-preview.cjs
+TAP version 13
+# Subtest: club_preview : contrat, lecture seule, déterminisme et cohérence avec la carrière Monde créée
+ok 1 - club_preview : contrat, lecture seule, déterminisme et cohérence avec la carrière Monde créée
+  ---
+  duration_ms: 20691.475647
+  type: 'test'
+  ...
+# club_preview (ms) : 39, 19, 20
+# Subtest: club_preview ne change rien à la carrière créée ensuite (même graine, même état)
+ok 2 - club_preview ne change rien à la carrière créée ensuite (même graine, même état)
+  ---
+  duration_ms: 13853.272038
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34550.219603
+CD_CPU_PROFILE suite=tests/club-preview.cjs user_s=42.36 system_s=2.30 wall_s=34.89 cpu_pct=128% max_rss_kb=2480056
+PASS tests/club-preview.cjs (35 s)
+::endgroup::
+::group::tests/reprise-ancien-journal-semaine.cjs
+::error file=tests/reprise-ancien-journal-semaine.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/sauvegarde-journal-plantage-monde.cjs
+TAP version 13
+# Subtest: Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+ok 1 - Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+  ---
+  duration_ms: 64375.675685
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85025.848234
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-plantage-monde.cjs user_s=115.03 system_s=5.73 wall_s=85.40 cpu_pct=141% max_rss_kb=2251584
+PASS tests/sauvegarde-journal-plantage-monde.cjs (85 s)
+::endgroup::
+::group::tests/world-bilan-direction-reprise.cjs
+Graine 4242, club 88 : public avant 58, bilan 65, après 65 ; jeu bilan 53, après J3 53, ancien calcul avec J4 78
+TAP version 13
+# Subtest: Monde : le bilan de J3 évalue les résultats, le public et le jeu sur le même état
+ok 1 - Monde : le bilan de J3 évalue les résultats, le public et le jeu sur le même état
+  ---
+  duration_ms: 11798.0086
+  type: 'test'
+  ...
+# Subtest: Monde : la date et le lien du bilan désignent la rencontre de J3
+not ok 2 - Monde : la date et le lien du bilan désignent la rencontre de J3
+  ---
+  duration_ms: 1.176669
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/world-bilan-direction-reprise.cjs:56:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /dernier bilan après J%s[^\n]*ConseilLettre\.journee_bilan\(dernier\)/. Input:
+    
+    'extends "res://ui/immersive08/club_socle.gd"\n' +
+      "## Écran Club, vue d'ensemble, colonne de gauche : bandeau du club, le conseil (note, domaines, objectif, bilans).\n" +
+      '\n' +
+      '## Bandeau du club : écusson, nom, lieu et chiffres. Un clic ouvre « Le stade ».\n' +
+      'static func _hero(app: Control, page: Control, fans: Dictionary) -> void:\n' +
+      '\tvar bandeau := Button.new()\n' +
+      '\tbandeau.name = "ClubStadium"\n' +
+      '\tbandeau.flat = false # un bouton « flat » ne dessine ni son fond ni son ombre\n' +
+      '\tbandeau.focus_mode = Control.FOCUS_ALL\n' +
+      '\tbandeau.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND\n' +
+      '\tbandeau.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU, Color.TRANSPARENT, 24, 0))\n' +
+      '\tbandeau.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, 24, 0))\n' +
+      '\tbandeau.add_theme_stylebox_override("pressed", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, 24, 0))\n' +
+      '\tvar focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, 24, 0)\n' +
+      '\tfocus.set_border_width_all(2)\n' +
+      '\tbandeau.add_theme_stylebox_override("focus", focus)\n' +
+      '\tbandeau.accessibility_name = "Voir le stade · " + str(G.identity(app.model.club).get("stadium", "le stade du club"))\n' +
+      '\tbandeau.pressed.connect(func(): _tab(app, "territory", "ClubTab_overview"))\n' +
+      '\tpage.add_child(bandeau)\n' +
+      '\tbandeau.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW\n' +
+      '\tD.place(bandeau, Rect2(0, 0, W, 110))\n' +
+      '\tvar photo := D.photo(bandeau, photo_entete(app.model, "overview"), Rect2(W * .4, 0, W * .6, 110), .5)\n' +
+      '\tphoto.modulate = Color(1, 1, 1, .32)\n' +
+      '\tphoto.mouse_filter = Control.MOUSE_FILTER_IGNORE\n' +
+      '\tvar ecusson := G.crest(app.model.club, C.px(88))\n' +
+      '\tecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE\n' +
+      '\tbandeau.add_child(ecusson)\n' +
+      '\tD.place(ecusson, Rect2(24, 11, 88, 88))\n' +
+      '\tvar identite := G.identity(app.model.club)\n' +
+      '\tvar nom := D.text(bandeau, 134, 60, G.club_name(app.model.club).to_upper(), 44, Charte.IVOIRE, 800, 1100)\n' +
+      '\tnom.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)\n' +
+      '\tnom.name = "ClubHeroName"\n' +
+      '\tvar x_tuile := 134.0\n' +
+      '\tif not str(identite.get("stadium", "")).is_empty():\n' +
+      '\t\tx_tuile += Kit.largeur(str(identite.stadium), 19) + 16.0\n' +
+      '\t\tKit.texte(bandeau, 134, 92, str(identite.stadium), Charte.IVOIRE_2, 600, 19).name = "ClubStadiumName"\n' +
+      '\tfor chiffre: Array in [["capacity", "places", Pastilles.TURQUOISE], ["expectedAttendance", "affluence", Pastilles.BLEU], ["subscribers", "abonnés", Pastilles.VIOLET]]:\n' +
+      '\t\tif not fans.has(chiffre[0]): continue\n' +
+      '\t\tvar tuile := Pastilles.tuile(G.n(fans[chiffre[0]]), str(chiffre[1]), chiffre[2], Color(Charte.PANNEAU, .78), 24, "ClubStadium_" + str(chiffre[0]), true)\n' +
+      '\t\ttuile.mouse_filter = Control.MOUSE_FILTER_IGNORE\n' +
+      '\t\tx_tuile += Pastilles.poser(bandeau, tuile, x_tuile, 70) + 8.0\n' +
+      '\tvar voir := Kit.texte(bandeau, W - 28, 60, "Voir le stade →", Charte.IVOIRE, 300, 19, HORIZONTAL_ALIGNMENT_RIGHT)\n' +
+      '\tvoir.add_theme_font_override("font", Kit.texte_gras())\n' +
+      '\tvoir.name = "ClubSeeStadium"\n' +
+      '\n' +
+      'static func _conseil(panneau: Panel, app: Control, finance: Dictionary, board: Dictionary) -> void:\n' +
+      '\tvar confiance: Variant = app.model.meta.get("trust")\n' +
+      '\tvar historique: Array = finance.get("boardHistory", [])\n' +
+      '\tvar dernier: Dictionary = historique[0] if not historique.is_empty() else {}\n' +
+      '\tvar largeur := panneau.size.x / C.density\n' +
+      '\tif dernier.is_empty():\n' +
+      '\t\tPastilles.poser_a_droite(panneau, Pastilles.pastille("1er bilan à venir", Pastilles.BLEU, "clock", "Le conseil rend son premier bilan après quelques journées.", 18, "ClubLastReview", func(): _open_strategy(app, 1)), largeur - 24, 14)\n' +
+      '\telif str(dernier.get("fixtureId", "")).is_empty():\n' +
+      '\t\tKit.texte(panneau, largeur - 24, 40, "dernier bilan · %s" % ConseilLettre.periode_bilan(dernier, false, int(app.model.meta.get("season", 0))), Charte.IVOIRE_2, 400, 18, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubLastReview"\n' +
+      '\telse:\n' +
+      '\t\tKit.texte(panneau, largeur - 24, 40, "dernier bilan après %s" % ConseilLettre.periode_bilan(dernier, false, int(app.model.meta.get("season", 0))), Charte.IVOIRE_2, 400, 18, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubLastReview"\n' +
+      '\t# Note du conseil en lettre (revue FM27, idée n° 8, option B « carnet de notes » choisie par Léo le 22/11/2026).\n' +
+      '\tConseilLettre.conseil(panneau, app, finance, largeur)\n' +
+      '\tD.line(panneau, Vector2(24, 306), Vector2(largeur - 24, 306), Charte.FILET)\n' +
+      '\t_objectif(panneau, app, board, 24, 322, 600)\n' +
+      '\tConseilLettre.bilans(panneau, app, historique, 664, 322, largeur - 664 - 24, _lier_bilan.bind(app))\n' +
+      '\n' +
+      "## Objectif de la saison : l'objectif du club, puis le classement, les promesses publiques et les jalons du conseil ;\n" +
+      '## chaque ligne ouvre le suivi des objectifs.\n' +
+      'static func _objectif(panneau: Panel, app: Control, board: Dictionary, x: float, y: float, largeur: float) -> void:\n' +
+      '\tvar bloc := Control.new()\n' +
+      '\tbloc.name = "ClubObjectives"\n' +
+      '\tbloc.mouse_filter = Control.MOUSE_FILTER_IGNORE\n' +
+      '\tpanneau.add_child(bloc)\n' +
+      '\tD.place(bloc, Rect2(x, y, largeur, 330))\n' +
+      '\tKit.etiquette(bloc, 0, 22, "Objectif de la saison", largeur)\n' +
+      '\tvar but := str(board.get("rankLabel", app.model.club.get("goal", "Projet sportif")))\n' +
+      '\tvar titre := _texte_lignes(bloc, 0, 36, largeur, but, 28, Charte.TITRE_GRAS_ITALIQUE, Charte.IVOIRE, 2)\n' +
+      '\ttitre.name = "ClubGoal"\n' +
+      '\ttitre.tooltip_text = but\n' +
+      '\tvar lignes: Array = []\n' +
+      '\tvar metriques: Dictionary = board.get("metrics", {})\n' +
+      '\tvar rang: Variant = metriques.get("rank", app.model.club.get("rank"))\n' +
+      '\tvar jouees := int(app.model.club.get("played", 0))\n' +
+      '\tif P.standings_open(app.model.club) and rang != null:\n' +
+      '\t\tvar place := "%s%s" % [G.n(rang), "er" if int(rang) == 1 else "e"]\n' +
+      '\t\tlignes.append({"genre": "ok", "texte": "En cours : %s après %s" % [place, P.plural(jouees, "journée", "journées")] if jouees > 0 else "En cours : %s" % place, "statut": ""})\n' +
+      '\telse:\n' +
+      '\t\tlignes.append({"genre": "neutre", "texte": "Pas encore de classement", "statut": ""})\n' +
+      '\tvar promesses: Variant = app.model.get("clubLife", {}).get("pressPromises", {})\n' +
+      '\tvar actives: Array = promesses.get("active", []) if promesses is Dictionary else []\n' +
+      '\tfor i in mini(2, actives.size()):\n' +
+      '\t\tvar promesse: Dictionary = actives[i]\n' +
+      '\t\tvar avancement: Dictionary = promesse.get("progress", {})\n' +
+      '\t\tvar suit: Variant = avancement.get("onTrack")\n' +
+      '\t\tlignes.append({"genre": "neutre" if suit == null else ("ok" if suit else "alerte"), "texte": str(promesse.get("short", "Promesse publique")), "detail": str(avancement.get("short", "")), "statut": "À suivre" if suit == null else ("En bonne voie" if suit else "En retard"), "promesse": i + 1, "bulle": "Promesse publique : " + str(promesse.get("label", "")) + "\\n" + str(avancement.get("label", ""))})\n' +
+      '\tvar objectifs: Array = board.get("objectives", [])\n' +
+      '\tfor objectif: Dictionary in objectifs:\n' +
+      '\t\tif lignes.size() >= 5: break\n' +
+      '\t\tvar genre := str(objectif.get("type", ""))\n' +
+      '\t\tvar etat := str(objectif.get("status", "pending"))\n' +
+      '\t\tvar cible: Variant = objectif.get("target")\n' +
+      '\t\tvar chiffre := G.euros(cible) if genre == "cash" else G.n(cible)\n' +
+      '\t\tlignes.append({"genre": "ok" if etat == "met" else ("croix" if etat == "missed" else "neutre"), "texte": "%s : %s · sem. %s" % [GOALS.get(genre, "Jalon du conseil"), chiffre, G.n(objectif.get("deadline", "—"))], "statut": GOAL_STATUS.get(etat, etat)})\n' +
+      '\tvar top := 118.0\n' +
+      '\tfor i in lignes.size():\n' +
+      '\t\tvar ligne: Dictionary = lignes[i]\n' +
+      '\t\tvar rangee := Button.new()\n' +
+      '\t\trangee.name = "ClubObjectiveRow%d" % i\n' +
+      '\t\tKit.styler_ligne(rangee, Color.TRANSPARENT)\n' +
+      '\t\trangee.accessibility_name = str(ligne.texte)\n' +
+      '\t\trangee.pressed.connect(func(): _open_strategy(app, 1))\n' +
+      '\t\tbloc.add_child(rangee)\n' +
+      '\t\tD.place(rangee, Rect2(0, top + i * LIGNE, largeur, LIGNE))\n' +
+      '\t\t_coche(rangee, Rect2(4, 6, 20, 20), str(ligne.genre) if str(ligne.genre) != "neutre" else "neutre", Charte.IVOIRE if str(ligne.genre) != "neutre" else Charte.IVOIRE_2)\n' +
+      '\t\tvar texte := Kit.texte(rangee, 36, 22, str(ligne.texte), Charte.IVOIRE, largeur - 36 - (130 if not str(ligne.statut).is_empty() else 0), 18)\n' +
+      '\t\tif ligne.has("promesse"):\n' +
+      '\t\t\ttexte.name = "ClubPromise%d" % int(ligne.promesse)\n' +
+      '\t\t\ttexte.tooltip_text = str(ligne.get("bulle", ""))\n' +
+      '\t\t\ttexte.mouse_filter = Control.MOUSE_FILTER_IGNORE\n' +
+      '\t\tif not str(ligne.statut).is_empty(): Kit.texte(rangee, largeur - 6, 22, str(ligne.statut), Charte.IVOIRE_2, 124, 17, HORIZONTAL_ALIGNMENT_RIGHT)\n' +
+      '\tvar suivre := Kit.lien(bloc, Rect2(0, top + 5 * LIGNE + 14, 0, 36), "Suivre les objectifs →", func(): _open_strategy(app, 1), "ClubBoardGoals", 19)\n' +
+      '\tsuivre.tooltip_text = ""\n' +
+      '\n' +
+      '## Ce qui a fait bouger la confiance : un bilan du conseil par ligne (journée, confiance après le bilan, évolution, résultat du match\n' +
+      '## de la journée, cause). Une ligne ouvre le match quand il est connu, sinon les objectifs du conseil.\n' +
+      "## Ligne d'un bilan du conseil : ovale du résultat de la journée et lien vers la fiche du match (sinon le suivi des objectifs).\n" +
+      'static func _lier_bilan(rangee: Button, bilan: Dictionary, app: Control) -> void:\n' +
+      '\tvar rencontre := _rencontre_du_bilan(app, bilan, int(app.model.get("meta", {}).get("season", 1)))\n' +
+      '\tif rencontre.is_empty():\n' +
+      '\t\tKit.texte(rangee, 248, 25, "—", Charte.IVOIRE_3, 40, 18, HORIZONTAL_ALIGNMENT_CENTER)\n' +
+      '\t\treturn\n' +
+      '\tvar resume := _resume_rencontre(rencontre, app.model.club.id)\n' +
+      '\t_ovale_resultat(rangee, Rect2(222, 6, 52, 24), str(resume.lettre))\n' +
+      '\tvar cible: Dictionary = load("res://ui/immersive08/office.gd").score_reading_target(app, rencontre)\n' +
+      '\tif cible.is_empty(): return\n' +
+      '\tfor connexion: Dictionary in rangee.pressed.get_connections(): rangee.pressed.disconnect(connexion.callable)\n' +
+      '\tEntityLink.bind(rangee, app, cible, str(resume.texte))\n' +
+      '\n' +
+      'static func _rencontre_du_bilan(app: Control, bilan: Dictionary, saison: int) -> Dictionary:\n' +
+      '\tvar fixture_id := str(bilan.get("fixtureId", ""))\n' +
+      '\tif fixture_id.is_empty(): return {}\n' +
+      '\tvar saison_bilan := int(bilan.get("season", saison))\n' +
+      '\tif saison_bilan == saison:\n' +
+      '\t\tfor rencontre: Variant in app.model.get("calendar", []):\n' +
+      '\t\t\tif not rencontre is Dictionary or not rencontre.get("played", false): continue\n' +
+      '\t\t\tif not rencontre.get("score") is Array or rencontre.score.size() != 2: continue\n' +
+      '\t\t\tif str(rencontre.get("id", "")) == fixture_id: return rencontre\n' +
+      "\t# Résultat archivé de la même saison (identifiant et saison du bilan), quand le jeu l'a encore.\n" +
+      '\tfor resultat: Va'... 2260 more characters
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    extends "res://ui/immersive08/club_socle.gd"
+    ## Écran Club, vue d'ensemble, colonne de gauche : bandeau du club, le conseil (note, domaines, objectif, bilans).
+    
+    ## Bandeau du club : écusson, nom, lieu et chiffres. Un clic ouvre « Le stade ».
+    static func _hero(app: Control, page: Control, fans: Dictionary) -> void:
+    	var bandeau := Button.new()
+    	bandeau.name = "ClubStadium"
+    	bandeau.flat = false # un bouton « flat » ne dessine ni son fond ni son ombre
+    	bandeau.focus_mode = Control.FOCUS_ALL
+    	bandeau.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+    	bandeau.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU, Color.TRANSPARENT, 24, 0))
+    	bandeau.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, 24, 0))
+    	bandeau.add_theme_stylebox_override("pressed", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, 24, 0))
+    	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, 24, 0)
+    	focus.set_border_width_all(2)
+    	bandeau.add_theme_stylebox_override("focus", focus)
+    	bandeau.accessibility_name = "Voir le stade · " + str(G.identity(app.model.club).get("stadium", "le stade du club"))
+    	bandeau.pressed.connect(func(): _tab(app, "territory", "ClubTab_overview"))
+    	page.add_child(bandeau)
+    	bandeau.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+    	D.place(bandeau, Rect2(0, 0, W, 110))
+    	var photo := D.photo(bandeau, photo_entete(app.model, "overview"), Rect2(W * .4, 0, W * .6, 110), .5)
+    	photo.modulate = Color(1, 1, 1, .32)
+    	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    	var ecusson := G.crest(app.model.club, C.px(88))
+    	ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    	bandeau.add_child(ecusson)
+    	D.place(ecusson, Rect2(24, 11, 88, 88))
+    	var identite := G.identity(app.model.club)
+    	var nom := D.text(bandeau, 134, 60, G.club_name(app.model.club).to_upper(), 44, Charte.IVOIRE, 800, 1100)
+    	nom.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
+    	nom.name = "ClubHeroName"
+    	var x_tuile := 134.0
+    	if not str(identite.get("stadium", "")).is_empty():
+    		x_tuile += Kit.largeur(str(identite.stadium), 19) + 16.0
+    		Kit.texte(bandeau, 134, 92, str(identite.stadium), Charte.IVOIRE_2, 600, 19).name = "ClubStadiumName"
+    	for chiffre: Array in [["capacity", "places", Pastilles.TURQUOISE], ["expectedAttendance", "affluence", Pastilles.BLEU], ["subscribers", "abonnés", Pastilles.VIOLET]]:
+    		if not fans.has(chiffre[0]): continue
+    		var tuile := Pastilles.tuile(G.n(fans[chiffre[0]]), str(chiffre[1]), chiffre[2], Color(Charte.PANNEAU, .78), 24, "ClubStadium_" + str(chiffre[0]), true)
+    		tuile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    		x_tuile += Pastilles.poser(bandeau, tuile, x_tuile, 70) + 8.0
+    	var voir := Kit.texte(bandeau, W - 28, 60, "Voir le stade →", Charte.IVOIRE, 300, 19, HORIZONTAL_ALIGNMENT_RIGHT)
+    	voir.add_theme_font_override("font", Kit.texte_gras())
+    	voir.name = "ClubSeeStadium"
+    
+    static func _conseil(panneau: Panel, app: Control, finance: Dictionary, board: Dictionary) -> void:
+    	var confiance: Variant = app.model.meta.get("trust")
+    	var historique: Array = finance.get("boardHistory", [])
+    	var dernier: Dictionary = historique[0] if not historique.is_empty() else {}
+    	var largeur := panneau.size.x / C.density
+    	if dernier.is_empty():
+    		Pastilles.poser_a_droite(panneau, Pastilles.pastille("1er bilan à venir", Pastilles.BLEU, "clock", "Le conseil rend son premier bilan après quelques journées.", 18, "ClubLastReview", func(): _open_strategy(app, 1)), largeur - 24, 14)
+    	elif str(dernier.get("fixtureId", "")).is_empty():
+    		Kit.texte(panneau, largeur - 24, 40, "dernier bilan · %s" % ConseilLettre.periode_bilan(dernier, false, int(app.model.meta.get("season", 0))), Charte.IVOIRE_2, 400, 18, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubLastReview"
+    	else:
+    		Kit.texte(panneau, largeur - 24, 40, "dernier bilan après %s" % ConseilLettre.periode_bilan(dernier, false, int(app.model.meta.get("season", 0))), Charte.IVOIRE_2, 400, 18, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubLastReview"
+    	# Note du conseil en lettre (revue FM27, idée n° 8, option B « carnet de notes » choisie par Léo le 22/11/2026).
+    	ConseilLettre.conseil(panneau, app, finance, largeur)
+    	D.line(panneau, Vector2(24, 306), Vector2(largeur - 24, 306), Charte.FILET)
+    	_objectif(panneau, app, board, 24, 322, 600)
+    	ConseilLettre.bilans(panneau, app, historique, 664, 322, largeur - 664 - 24, _lier_bilan.bind(app))
+    
+    ## Objectif de la saison : l'objectif du club, puis le classement, les promesses publiques et les jalons du conseil ;
+    ## chaque ligne ouvre le suivi des objectifs.
+    static func _objectif(panneau: Panel, app: Control, board: Dictionary, x: float, y: float, largeur: float) -> void:
+    	var bloc := Control.new()
+    	bloc.name = "ClubObjectives"
+    	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    	panneau.add_child(bloc)
+    	D.place(bloc, Rect2(x, y, largeur, 330))
+    	Kit.etiquette(bloc, 0, 22, "Objectif de la saison", largeur)
+    	var but := str(board.get("rankLabel", app.model.club.get("goal", "Projet sportif")))
+    	var titre := _texte_lignes(bloc, 0, 36, largeur, but, 28, Charte.TITRE_GRAS_ITALIQUE, Charte.IVOIRE, 2)
+    	titre.name = "ClubGoal"
+    	titre.tooltip_text = but
+    	var lignes: Array = []
+    	var metriques: Dictionary = board.get("metrics", {})
+    	var rang: Variant = metriques.get("rank", app.model.club.get("rank"))
+    	var jouees := int(app.model.club.get("played", 0))
+    	if P.standings_open(app.model.club) and rang != null:
+    		var place := "%s%s" % [G.n(rang), "er" if int(rang) == 1 else "e"]
+    		lignes.append({"genre": "ok", "texte": "En cours : %s après %s" % [place, P.plural(jouees, "journée", "journées")] if jouees > 0 else "En cours : %s" % place, "statut": ""})
+    	else:
+    		lignes.append({"genre": "neutre", "texte": "Pas encore de classement", "statut": ""})
+    	var promesses: Variant = app.model.get("clubLife", {}).get("pressPromises", {})
+    	var actives: Array = promesses.get("active", []) if promesses is Dictionary else []
+    	for i in mini(2, actives.size()):
+    		var promesse: Dictionary = actives[i]
+    		var avancement: Dictionary = promesse.get("progress", {})
+    		var suit: Variant = avancement.get("onTrack")
+    		lignes.append({"genre": "neutre" if suit == null else ("ok" if suit else "alerte"), "texte": str(promesse.get("short", "Promesse publique")), "detail": str(avancement.get("short", "")), "statut": "À suivre" if suit == null else ("En bonne voie" if suit else "En retard"), "promesse": i + 1, "bulle": "Promesse publique : " + str(promesse.get("label", "")) + "\n" + str(avancement.get("label", ""))})
+    	var objectifs: Array = board.get("objectives", [])
+    	for objectif: Dictionary in objectifs:
+    		if lignes.size() >= 5: break
+    		var genre := str(objectif.get("type", ""))
+    		var etat := str(objectif.get("status", "pending"))
+    		var cible: Variant = objectif.get("target")
+    		var chiffre := G.euros(cible) if genre == "cash" else G.n(cible)
+    		lignes.append({"genre": "ok" if etat == "met" else ("croix" if etat == "missed" else "neutre"), "texte": "%s : %s · sem. %s" % [GOALS.get(genre, "Jalon du conseil"), chiffre, G.n(objectif.get("deadline", "—"))], "statut": GOAL_STATUS.get(etat, etat)})
+    	var top := 118.0
+    	for i in lignes.size():
+    		var ligne: Dictionary = lignes[i]
+    		var rangee := Button.new()
+    		rangee.name = "ClubObjectiveRow%d" % i
+    		Kit.styler_ligne(rangee, Color.TRANSPARENT)
+    		rangee.accessibility_name = str(ligne.texte)
+    		rangee.pressed.connect(func(): _open_strategy(app, 1))
+    		bloc.add_child(rangee)
+    		D.place(rangee, Rect2(0, top + i * LIGNE, largeur, LIGNE))
+    		_coche(rangee, Rect2(4, 6, 20, 20), str(ligne.genre) if str(ligne.genre) != "neutre" else "neutre", Charte.IVOIRE if str(ligne.genre) != "neutre" else Charte.IVOIRE_2)
+    		var texte := Kit.texte(rangee, 36, 22, str(ligne.texte), Charte.IVOIRE, largeur - 36 - (130 if not str(ligne.statut).is_empty() else 0), 18)
+    		if ligne.has("promesse"):
+    			texte.name = "ClubPromise%d" % int(ligne.promesse)
+    			texte.tooltip_text = str(ligne.get("bulle", ""))
+    			texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    		if not str(ligne.statut).is_empty(): Kit.texte(rangee, largeur - 6, 22, str(ligne.statut), Charte.IVOIRE_2, 124, 17, HORIZONTAL_ALIGNMENT_RIGHT)
+    	var suivre := Kit.lien(bloc, Rect2(0, top + 5 * LIGNE + 14, 0, 36), "Suivre les objectifs →", func(): _open_strategy(app, 1), "ClubBoardGoals", 19)
+    	suivre.tooltip_text = ""
+    
+    ## Ce qui a fait bouger la confiance : un bilan du conseil par ligne (journée, confiance après le bilan, évolution, résultat du match
+    ## de la journée, cause). Une ligne ouvre le match quand il est connu, sinon les objectifs du conseil.
+    ## Ligne d'un bilan du conseil : ovale du résultat de la journée et lien vers la fiche du match (sinon le suivi des objectifs).
+    static func _lier_bilan(rangee: Button, bilan: Dictionary, app: Control) -> void:
+    	var rencontre := _rencontre_du_bilan(app, bilan, int(app.model.get("meta", {}).get("season", 1)))
+    	if rencontre.is_empty():
+    		Kit.texte(rangee, 248, 25, "—", Charte.IVOIRE_3, 40, 18, HORIZONTAL_ALIGNMENT_CENTER)
+    		return
+    	var resume := _resume_rencontre(rencontre, app.model.club.id)
+    	_ovale_resultat(rangee, Rect2(222, 6, 52, 24), str(resume.lettre))
+    	var cible: Dictionary = load("res://ui/immersive08/office.gd").score_reading_target(app, rencontre)
+    	if cible.is_empty(): return
+    	for connexion: Dictionary in rangee.pressed.get_connections(): rangee.pressed.disconnect(connexion.callable)
+    	EntityLink.bind(rangee, app, cible, str(resume.texte))
+    
+    static func _rencontre_du_bilan(app: Control, bilan: Dictionary, saison: int) -> Dictionary:
+    	var fixture_id := str(bilan.get("fixtureId", ""))
+    	if fixture_id.is_empty(): return {}
+    	var saison_bilan := int(bilan.get("season", saison))
+    	if saison_bilan == saison:
+    		for rencontre: Variant in app.model.get("calendar", []):
+    			if not rencontre is Dictionary or not rencontre.get("played", false): continue
+    			if not rencontre.get("score") is Array or rencontre.score.size() != 2: continue
+    			if str(rencontre.get("id", "")) == fixture_id: return rencontre
+    	# Résultat archivé de la même saison (identifiant et saison du bilan), quand le jeu l'a encore.
+    	for resultat: Variant in app.model.get("history", []):
+    		if not resultat is Dictionary or str(resultat.get("fixtureId", "")) != fixture_id: continue
+    		if int(resultat.get("season", -1)) != saison_bilan: continue
+    		if not resultat.get("score") is Array or resultat.score.size() != 2: continue
+    		# Même lecture que la fiche du match (competition_socle.gd, _target_fixture) : clubs résolus, score identique.
+    		var trouvee: Dictionary = load("res://ui/immersive08/competition_canvas.gd")._target_fixture(app, fixture_id)
+    		if not trouvee.is_empty() and trouvee.get("score") == resultat.score: return trouvee
+    	return {}
+    
+    ## {lettre : V / N / D, texte : « Victoire 21-18 contre X » (ou « à X » à l'extérieur)} du point de vue du club.
+    static func _resume_rencontre(rencontre: Dictionary, club_id: Variant) -> Dictionary:
+    	var cote := 0 if rencontre.get("home", {}).get("id") == club_id else 1
+    	var adversaire: Dictionary = rencontre.away if cote == 0 else rencontre.home
+    	var score: Array = rencontre.score
+    	var lettre := "N"
+    	var mot := "Nul"
+    	var vainqueur: Variant = rencontre.get("winner")
+    	if score[cote] != score[1 - cote] or vainqueur != null:
+    		var gagne: bool = (vainqueur == club_id) if score[cote] == score[1 - cote] else score[cote] > score[1 - cote]
+    		lettre = "V" if gagne else "D"
+    		mot = "Victoire" if gagne else "Défaite"
+    	var lieu := "à " if P.fixture_location_kind(rencontre, club_id) == "away" else "contre "
+    	return {"lettre": lettre, "texte": "%s %s-%s %s%s" % [mot, G.n(score[cote]), G.n(score[1 - cote]), lieu, G.club_name(adversaire)]}
+    
+    ## Ovale V / N / D (charte §3) : plein pour une victoire, anneau pour le reste ; la lettre dit toujours le résultat.
+    static func _ovale_resultat(parent: Control, zone: Rect2, lettre: String) -> void:
+    	var forme := Kit.Ovale.new()
+    	forme.numero = lettre
+    	forme.police = Kit.texte_gras()
+    	forme.plein = lettre == "V"
+    	forme.fond = Charte.V
+    	forme.bordure = Charte.V if lettre == "V" else (Charte.D if lettre == "D" else Charte.IVOIRE_2)
+    	forme.texte = Charte.NUIT if lettre == "V" else forme.bordure
+    	forme.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    	parent.add_child(forme)
+    	D.place(forme, zone)
+    
+    # --- Installations -------------------------------------------------------------------------------------------------------
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/world-bilan-direction-reprise.cjs:61:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11804.440523
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/world-bilan-direction-reprise.cjs user_s=15.09 system_s=0.51 wall_s=12.10 cpu_pct=128% max_rss_kb=773068
+::error file=tests/world-bilan-direction-reprise.cjs::Godot : ECHEC (1), durée 13 s, limite 300s
+::endgroup::
+::group::tests/world-direction-sans-rattrapage.cjs
+TAP version 13
+# Subtest: Monde : reprendre après J3 conserve la confiance et le bilan absent
+ok 1 - Monde : reprendre après J3 conserve la confiance et le bilan absent
+  ---
+  duration_ms: 16596.862877
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16601.459527
+CD_CPU_PROFILE suite=tests/world-direction-sans-rattrapage.cjs user_s=20.07 system_s=1.28 wall_s=16.91 cpu_pct=126% max_rss_kb=1264480
+PASS tests/world-direction-sans-rattrapage.cjs (16 s)
+::endgroup::
+::group::tests/world-objectif-division.cjs
+PASS objectif Monde : Top 6 au départ, Top 11 après montée et descente, reprise intacte.
+CD_CPU_PROFILE suite=tests/world-objectif-division.cjs user_s=21.43 system_s=1.90 wall_s=19.19 cpu_pct=121% max_rss_kb=2488576
+PASS tests/world-objectif-division.cjs (20 s)
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+ok 1 - Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+  ---
+  duration_ms: 54849.430388
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54854.950995
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=55.78 system_s=1.66 wall_s=54.88 cpu_pct=104% max_rss_kb=1600812
+PASS tests/godot-club-da.cjs (55 s)
+::endgroup::
+::group::tests/godot-chargement-da.cjs
+TAP version 13
+# Subtest: Chargement DA : panneau, stade, ovale du ballon, aucune petite fenêtre
+ok 1 - Chargement DA : panneau, stade, ovale du ballon, aucune petite fenêtre
+  ---
+  duration_ms: 27882.400969
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27887.78269
+CD_CPU_PROFILE suite=tests/godot-chargement-da.cjs user_s=33.10 system_s=1.45 wall_s=27.91 cpu_pct=123% max_rss_kb=1492588
+PASS tests/godot-chargement-da.cjs (27 s)
+::endgroup::
+::group::tests/godot-objectif-bureau.cjs
+Objectif (Godot) : {"controles":152,"failures":[],"texte":"Top 6 · 14e · en retard"} ; rang moteur : 14
+Captures : /tmp/tmp.u7WYEruUIw/suite.CLY1hs/rl27-objectif-captures-co2Zvb
+TAP version 13
+# Subtest: Bureau : objectif du conseil, place actuelle et tendance
+ok 1 - Bureau : objectif du conseil, place actuelle et tendance
+  ---
+  duration_ms: 136595.081894
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136604.242482
+CD_CPU_PROFILE suite=tests/godot-objectif-bureau.cjs user_s=147.97 system_s=12.09 wall_s=136.96 cpu_pct=116% max_rss_kb=2915408
+PASS tests/godot-objectif-bureau.cjs (137 s)
+::endgroup::
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1702 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=79.14 system_s=5.16 wall_s=122.11 cpu_pct=69% max_rss_kb=1822952
+PASS tests/godot-gabi-guidage.cjs (123 s)
+::endgroup::
+::group::tests/godot-phrases-lot3.cjs
+Destinations :
+ClubLastReview [club] -> Stratégie|overview|1|3
+ClubDecideBadge0 [club] -> Stratégie|overview|1|5
+ClubDecideBadge1 [club] -> Finances|overview|1|7
+ClubDecideTile1 [club] -> Club|infrastructure|1|8
+ClubFacilityNextLevel [infra] -> Finances|infrastructure|1|9
+ClubFacilityReason [infra] -> Finances|infrastructure|1|11
+ClubStadiumFigure_capacity [infra] -> Club|territory|1|12
+ClubStadiumFigure_expectedAttendance [infra] -> Club|territory|1|12
+ClubStadiumFigure_subscribers [infra] -> Club|territory|1|12
+AcademyContractSalary [formation] -> Formation|history|1|14
+AcademyContractEnd [formation] -> Formation|history|1|16
+RelationshipEventContext [vestiaire] -> Effectif|history|1|19
+RelationshipTileCondition [vestiaire] -> Effectif|history|1|21
+RelationshipTileMinutes [vestiaire] -> Effectif|history|1|23
+Contrôles : 60
+TAP version 13
+# Subtest: Phrases à retirer, lot Club, Formation, Vestiaire : tuiles et pastilles mènent quelque part
+ok 1 - Phrases à retirer, lot Club, Formation, Vestiaire : tuiles et pastilles mènent quelque part
+  ---
+  duration_ms: 34766.03489
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34771.298435
+CD_CPU_PROFILE suite=tests/godot-phrases-lot3.cjs user_s=37.45 system_s=1.44 wall_s=34.79 cpu_pct=111% max_rss_kb=1483548
+PASS tests/godot-phrases-lot3.cjs (34 s)
+::endgroup::
