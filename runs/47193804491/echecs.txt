@@ -1,0 +1,11 @@
+Suite godot-pack-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-carnet-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-media-packs EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-office-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-gestion-carnet EXCLUE, non exécutée (ancien mode de carrière)
+Suite world-native-ui EXCLUE, non exécutée (ancien mode de carrière)
+== suites (10) (code 1)
+not ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+    FAIL: Nouvelle carrière ouvre le choix du club, sans fenêtre (Accueil)
+  name: 'AssertionError'
+::error file=tests/godot-accueil-da.cjs::Godot : ECHEC (1), durée 38 s, limite 300s
