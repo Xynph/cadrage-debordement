@@ -100,18 +100,23 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   const matchReady=hasClubRole(s)&&!resultConfirmed&&userFixture(s)?.date===calendarToday(s);
   return {day,matchReady,canAdvance:s.phase!=='ended'&&(!s.live||resultConfirmed===true)&&!matchReady,...(resultConfirmed?{resultConfirmed:true}:{})};
  }
- function advanceDay(s,fromDate){
+ function advanceDay(s,fromDate,advanceNational){
   const status=dailyStatus(s);
   if(!status||s.phase==='ended')throw Error('Avance journalière indisponible.');
   if(fromDate!==calendarToday(s))throw Error('La date de carrière a changé.');
   if(!status.canAdvance)throw Error(s.live?'Termine et valide le résultat avant de continuer.':'Joue la rencontre prévue aujourd’hui avant de continuer.');
-  purgeDailySuspensions(s,fromDate);
+  const endDay=()=>{
+   purgeDailySuspensions(s,fromDate);
+   advanceNational?.();
+  };
+  const afterTraining=status.day===6&&!s.trained&&fixtures(s).some(f=>f.date===fromDate)?endDay:undefined;
+  if(!afterTraining)endDay();
   if(status.day===6){
    // Clôture de la semaine par la chaîne complète de finishRound, comme en cadence hebdomadaire : les crochets
    // de fin de semaine des modules (centre de formation, espoirs, stratégie du club, fiche club, notes de
    // match, promesses de presse, sélections jeunes, reprise…) tournent ainsi dans le vrai rythme du jeu ;
    // en carrière Monde, la chaîne aboutit à finishWeek (installHooks), une seule fois.
-   if(weekChain)finishRound();else finishWeek();
+   if(weekChain)finishRound(afterTraining);else finishWeek(afterTraining);
    fixerMeteo(s);
    return true;
   }
@@ -527,7 +532,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   purges[f.id]=eligible;
  }
  function purgeConfirmedSuspensions(s){
-  purgeFixture(s,userFixture(s),s.live.suspensionCredits);
+  purgeFixture(s,userFixture(s),s.live.suspensionCredits??[]);
   delete s.live.suspensionCredits;
  }
  function purgeDailySuspensions(s,date){
@@ -535,7 +540,14 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   // Une ancienne sauvegarde peut avoir confirmé le direct avant l'ajout de la purge quotidienne.
   if(s.worldMode.resultConfirmed)purgeConfirmedSuspensions(s);
   const own=hasClubRole(s)?userFixture(s):null;
-  for(const f of fixtures(s))if(f.date===date&&f!==own)purgeFixture(s,f);
+  for(const f of fixtures(s))if(f.date===date&&f!==own)purgeFixture(s,f,s.worldMode.weeklySuspensionCredits?.[f.id]);
+ }
+ // En cadence hebdomadaire, la séance précède le match du manager, ou clôt la semaine sans match du club.
+ const weeklyTrainingDate=s=>(hasClubRole(s)?userFixture(s)?.date:null)
+  ??new Date(seasonStart(s)+(s.round*7+6)*86400000).toISOString().slice(0,10);
+ function rememberSuspensionsBeforeTraining(s){
+  const date=weeklyTrainingDate(s),earlier=fixtures(s).filter(f=>f.date<date);
+  if(earlier.length)s.worldMode.weeklySuspensionCredits=Object.fromEntries(earlier.map(f=>[f.id,suspensionCredits(s,f)]));
  }
  function withMatchSuspensions(s,matches,play){
   const purges=s.worldMode.suspensionPurges;
@@ -548,15 +560,25 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  // Multiplex : rencontre jouée comme à la validation, ligne d'historique, résultat du direct et
  // classement avec des résultats provisoires, par la même fonction de table que rows().
  const multiplex=s=>({simulate:(f,watch)=>simulate(f,watch),entry:(f,r)=>fixtureEntry(s,f,r),live:()=>result(s.live),rows:(id,extra)=>rows({...s,history:s.history.concat(extra)},id)});
- function finishWeek(){
+ function finishWeek(afterTraining){
   check(active(S)&&S.round<WEEKS&&!(S.live&&!S.live.finished),'semaine indisponible.');
   // Quotas JIFF/EQP (jiff.cjs) : feuilles de la semaine comptées ici, aussi en calendrier journalier.
   if(typeof CDJiff!=='undefined'&&CDJiff&&typeof CDJiff.beforeWeek==='function')withMatchSuspensions(S,fixtures(S),()=>CDJiff.beforeWeek(S));
-  trainWeek();captureReport();const results=[],ownFixture=userFixture(S);
+  trainWeek();
+  // Le dimanche, la séance fournit l'état du coup d'envoi avant les convocations du lundi.
+  afterTraining?.();
+  const ownFixture=userFixture(S),results=[];
+  if(S.live)withMatchSuspensions(S,[ownFixture],captureReport);
+  const cutoff=S.worldMode.day===undefined?weeklyTrainingDate(S):calendarToday(S);
   for(const f of fixtures(S)){
    check(!S.history.some(r=>r.fixtureId===f.id),'rencontre déjà enregistrée.');
    const live=S.live&&[f.homeId,f.awayId].includes(S.club)?S.live:null;
-   const credits=S.worldMode.suspensionPurges?.[f.id]===undefined?(live?.suspensionCredits??suspensionCredits(S,f)):[];
+   let credits=[];
+   if(S.worldMode.suspensionPurges?.[f.id]===undefined){
+    // Une sauvegarde ancienne peut n'avoir conservé aucun état pour un match passé.
+    credits=live?(live.suspensionCredits??[])
+     :(S.worldMode.weeklySuspensionCredits?.[f.id]??(f.date<cutoff?[]:suspensionCredits(S,f)));
+   }
    const r=live?result(live):simulate(f);
    const entry=fixtureEntry(S,f,r);
    S.history.push(entry);
@@ -566,6 +588,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   const own=results.find(r=>r.pair.includes(S.club)),won=CDFranceCareer.recordOwnOutcome(own);if(own&&S.lastReport&&Number.isInteger(own.affluence)&&String(S.lastReport.pair)===String(own.pair))S.lastReport.affluence=own.affluence;if(own&&typeof derbyAftermath==='function')derbyAftermath(S,own);
   financeWeek(ownFixture&&!ownFixture.neutral?[ownFixture.homeId,ownFixture.awayId]:null,won);worldWeeklyEconomy(results);careerBoardWeekReview();recordSatisfactionRound(S.live);recordIndividualObjectivesRound(S.live);if(typeof soldeReleve==='function')soldeReleve();if(typeof groupeReleve==='function')groupeReleve();
   S.live=null;S.trained=false;S.worldMode.week++;
+  delete S.worldMode.weeklySuspensionCredits;
   if(S.worldMode.day!==undefined){
    S.worldMode.day=0;
    delete S.worldMode.resultConfirmed;
@@ -598,7 +621,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  function validate(s){
   check(active(s),'édition de base inconnue.');const w=s.worldMode,V=CDWorldValidation;
   if(s.seniorCalibrationVersion!==undefined)check((seniorCalibration?.versions??[seniorCalibration?.version]).includes(s.seniorCalibrationVersion),'barème senior inconnu.');
- check(V.keys(w,['version','catalogue','rules','startYear','week','leagues','fixtures','yearbook','movement','europe','draws','previousRanks','qualification',...(JP?['japan']:[]),...(N?['nationale']:[]),...(CH?['champ']:[]),...(w.access===undefined?[]:['access']),...(w.day===undefined?[]:['day']),...(w.resultConfirmed===undefined?[]:['resultConfirmed']),...(w.calendarPolicy===undefined?[]:['calendarPolicy']),...(w.multiplex===undefined?[]:['multiplex']),...(w.meteo===undefined?[]:['meteo']),...(w.suspensionPurges===undefined?[]:['suspensionPurges'])]),'métadonnées de compétition non reconnues.');
+ check(V.keys(w,['version','catalogue','rules','startYear','week','leagues','fixtures','yearbook','movement','europe','draws','previousRanks','qualification',...(JP?['japan']:[]),...(N?['nationale']:[]),...(CH?['champ']:[]),...(w.access===undefined?[]:['access']),...(w.day===undefined?[]:['day']),...(w.resultConfirmed===undefined?[]:['resultConfirmed']),...(w.calendarPolicy===undefined?[]:['calendarPolicy']),...(w.multiplex===undefined?[]:['multiplex']),...(w.meteo===undefined?[]:['meteo']),...(w.suspensionPurges===undefined?[]:['suspensionPurges']),...(w.weeklySuspensionCredits===undefined?[]:['weeklySuspensionCredits'])]),'métadonnées de compétition non reconnues.');
   check(w.multiplex===undefined||w.multiplex&&typeof w.multiplex.key==='string'&&w.multiplex.results&&typeof w.multiplex.results==='object'&&!Array.isArray(w.multiplex.results)&&V.keys(w.multiplex,['key','results']),'multiplex de la journée invalide.');
   check(w.meteo===undefined||w.meteo&&typeof w.meteo==='object'&&V.keys(w.meteo,METEO_KEYS)&&['string','number'].includes(typeof w.meteo.fixtureId)&&typeof w.meteo.date==='string'&&['Sec','Pluie','Vent'].includes(w.meteo.weather)&&[0,1,2].includes(w.meteo.pluie)&&[0,1,2].includes(w.meteo.vent)&&[0,1].includes(w.meteo.chaleur)&&w.meteo.terrain===(w.meteo.pluie===2?'lourd':'souple')&&[0,1].includes(w.meteo.sens)&&(w.meteo.weather==='Pluie')===(w.meteo.pluie>0)&&(w.meteo.weather==='Vent')===(w.meteo.vent>0)&&(w.meteo.weather==='Sec'||w.meteo.chaleur===0),'météo annoncée invalide.');
   check(w.calendarPolicy===undefined||lnrOpening(s)&&s.season===1&&w.day!==undefined,'politique de calendrier inconnue.');
@@ -708,13 +731,18 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    const coherent=!hasClubRole(s)?!s.live&&!w.resultConfirmed:w.resultConfirmed?f&&today>=f.date:(!f||today<=f.date)&&(!s.live||today===f?.date);
    check(coherent,'jour de carrière incohérent.');
   }
+  const validCredits=credits=>saveArray(credits,200)&&credits.every(saveId)&&new Set(credits).size===credits.length;
+  if(w.weeklySuspensionCredits!==undefined){
+   check(s.trained&&s.phase!=='ended'&&saveObject(w.weeklySuspensionCredits)&&
+    Object.entries(w.weeklySuspensionCredits).every(([id,credits])=>byFixture.get(id)?.week===s.round&&validCredits(credits)),
+    'état des suspensions avant la séance invalide.');
+  }
   if(w.suspensionPurges!==undefined){
    check(w.day!==undefined&&s.phase!=='ended'&&saveObject(w.suspensionPurges),'purges de suspension invalides.');
    const own=hasClubRole(s)?userFixture(s):null,today=calendarToday(s);
    for(const [id,credits] of Object.entries(w.suspensionPurges)){
     const f=byFixture.get(id);
-    check(f?.week===s.round&&(f===own?w.resultConfirmed&&f.date<=today:f.date<today)&&
-     saveArray(credits,200)&&credits.every(saveId)&&new Set(credits).size===credits.length,'purge de suspension invalide.');
+    check(f?.week===s.round&&(f===own?w.resultConfirmed&&f.date<=today:f.date<today)&&validCredits(credits),'purge de suspension invalide.');
    }
   }
   if(s.live){
@@ -753,11 +781,15 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  let weekChain=false;
  function installHooks(){
   const oldRanked=ranked,oldPairs=roundPairs,oldNext=nextMatch,oldLabel=label,oldFinish=finishRound,oldAdvance=advanceSeason,oldCreate=createRugbyMatch,oldFinishMatch=finishRugbyMatch;
-  const oldBuild=buildSheet,oldBegin=rugbyBegin;
+  const oldBuild=buildSheet,oldBegin=rugbyBegin,oldTrain=trainWeek;
   ranked=function(){return active(S)?worldRanked(S):oldRanked();};
   roundPairs=function(){return active(S)?fixtures(S).map(f=>[f.homeId,f.awayId]):oldPairs();};
   nextMatch=function(){if(!active(S))return oldNext();const f=hasClubRole(S)?userFixture(S):null;return f?[f.homeId,f.awayId]:undefined;};
   buildSheet=function(team,preferred=[],bench=[]){return oldBuild(active(S)?matchRoster(S,team):team,preferred,bench);};
+  trainWeek=function(){
+   if(active(S)&&S.worldMode.day===undefined&&!S.trained)rememberSuspensionsBeforeTraining(S);
+   return oldTrain.apply(this,arguments);
+  };
   rugbyBegin=function(reducedBench=false){
    if(active(S)&&!S.live&&S.phase!=='ended'){
     check(hasClubRole(S),'aucun mandat en club.');
@@ -771,7 +803,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    return oldBegin(reducedBench);
   };
   label=function(){return active(S)?worldLabel(S):oldLabel();};
-  finishRound=function(){return active(S)?finishWeek():oldFinish();};weekChain=true;advanceSeason=function(){return active(S)?advance():oldAdvance();};
+  finishRound=function(afterTraining){return active(S)?finishWeek(afterTraining):oldFinish.apply(this,arguments);};weekChain=true;advanceSeason=function(){return active(S)?advance():oldAdvance();};
   finishRugbyMatch=function(l){if(!active(S)||!l.worldContext)return oldFinishMatch(l);if(l.worldContext.competitionId==='srp'?CDWorldSRPMatch.finish(l):JP&&CDWorldJapanMatch.isFixture(l.worldContext)?CDWorldJapanMatch.finish(l):CH&&CDWorldChampMatch.applies(l)?CDWorldChampMatch.finish(l):N&&typeof CDWorldNationaleMatch!=='undefined'&&CDWorldNationaleMatch.applies(l)?CDWorldNationaleMatch.finish(l):!japanPromotion(l.worldContext.competitionId)&&CDWorldKnockout.finish(l,edition.version))return;l.finished=true;l.paused=false;addEvent(l,'Coup de sifflet final.','end');};
   createRugbyMatch=function(pair,legacy=null,automated=false,preparation=null){
    if(!active(S))return oldCreate(pair,legacy,automated,preparation);

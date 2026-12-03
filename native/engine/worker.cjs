@@ -1223,9 +1223,12 @@ function createBridge(options={}){
       if(run('!!S.live'))throw Error('Composition indisponible pendant un match.');run('autoLineup()');
      }else if(command==='advance_day'&&run('!!CDPreseason.pending(S)')){
       run('CDPreseason.advanceDay(S,nativePayload.fromDate)');
+      }else if(command==='advance_day'&&run("CDWorldCareer.active(S)&&S.worldMode.day!==undefined&&S.phase!=='ended'")){
+       // L'avance Monde place les convocations après la purge des rencontres du jour.
+       ctx.nativeAdvanceNational=()=>national.advance(payload.fromDate);
+       try{run('CDWorldCareer.advanceDay(S,nativePayload.fromDate,nativeAdvanceNational)');}
+       finally{delete ctx.nativeAdvanceNational;}
      }else if(command==='advance_day'){
-       // Les matchs IA du jour peuvent libérer un joueur pour le rassemblement du lendemain.
-       run('if(CDWorldCareer.active(S)&&S.worldMode.day!==undefined)CDWorldCareer.purgeDailySuspensions(S,nativePayload.fromDate)');
       const offSeason=national.advance(payload.fromDate);
       if(offSeason){
        // The international calendar continues between two club seasons.
@@ -1233,8 +1236,7 @@ function createBridge(options={}){
        run(`{const step=nativeFranceCalendar.advance(S,nativePayload.fromDate);
         if(step.closeWeek)finishRound();S.franceCalendar=step.calendar;}`);
       }else{
-       if(!run('S.worldMode?.day!==undefined'))throw Error('Avance journalière indisponible.');
-       run('CDWorldCareer.advanceDay(S,nativePayload.fromDate)');
+        throw Error('Avance journalière indisponible.');
       }
      }else if(command==='begin_match'){
       if(run("!!S.live||S.phase==='ended'"))throw Error('Aucun nouveau match disponible.');
