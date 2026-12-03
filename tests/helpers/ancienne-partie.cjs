@@ -16,8 +16,8 @@ try {
   assert.equal(model.selection.valid, true, 'feuille complète avant le trou');
   if (cas === 'durable') jeu.call('set_delegation', { key: 'lineup', enabled: true });
   else jeu.bridge.vm.run('S.manager.delegation.matchLineup=true;');
-  // Un remplaçant retiré : feuille à 22/23 le jour du match.
-  jeu.call('set_lineup', { slot: 22, playerId: null });
+  // Un titulaire retiré : feuille à 22/23 le jour du match (la réparation « historique » du chargement le comblerait).
+  jeu.call('set_lineup', { slot: 3, playerId: null });
   jeu.call('save');
   const etat = JSON.parse(jeu.bridge.vm.run('JSON.stringify({feuille:[...S.lineup,...S.reserves],delegation:S.manager.delegation,date:CDWorldCareer.userFixture(S).date,aujourdhui:CDWorldCareer.calendarToday(S)})'));
   assert.equal(etat.delegation.feuille, undefined, 'partie sans réglage de feuille');

@@ -149,7 +149,8 @@ test('Vides : le moteur utilise le comblement dès qu’il est disponible', () =
   assert.equal(model.selection.valid, true);
   const avant = feuille(jeu);
   const couverture = lire(jeu, 'S.reserves.find(id=>slotEligible(player(id),0))');
-  run(jeu, 'S.lineup[0]=null;');
+  // Titulaire blessé et retiré : sinon, resté apte hors des 23, il revient légitimement compléter le banc.
+  run(jeu, 'player(S.lineup[0]).injury=4;S.lineup[0]=null;');
   model = jeu.call('train', { mode: 'repos' });
   assert.equal(model.selection.valid, true);
   const apres = feuille(jeu), banc = avant.indexOf(couverture);
@@ -198,20 +199,27 @@ test('Partie reprise par le joueur : sans réglage, elle passe en manuel, feuill
     let avant, avantStaff;
     monde({ hebdomadaire: true, dataDir: dossier }, jeu => {
       creer(jeu);
-      run(jeu, 'S.lineup[3]=null;save();');
+      run(jeu, 'S.lineup[3]=null;');
+      jeu.call('save'); // commande du jeu : écriture réelle (save() de la VM est différé en simulation)
       avant = feuille(jeu);
       assert.equal(run(jeu, 'S.manager.delegation.feuille'), undefined);
     });
-    // Carrière de test rouverte sans partieJoueur : reste historique.
-    monde({ hebdomadaire: true, dataDir: dossier }, jeu => {
-      assert.equal(jeu.call('snapshot').meta.feuilleMode, 'historique');
-    });
+    // Carrière de test rouverte sans partieJoueur : reste historique (sur une copie : sa réparation du chargement
+    // comble la feuille et l'enregistre, comme avant la composition « comme FM »).
+    const copie = dossier + '-historique';
+    require('node:fs').cpSync(dossier, copie, { recursive: true });
+    try {
+      monde({ hebdomadaire: true, dataDir: copie }, jeu => {
+        assert.equal(jeu.call('snapshot').meta.feuilleMode, 'historique');
+      });
+    } finally { require('node:fs').rmSync(copie, { recursive: true, force: true }); }
     monde({ hebdomadaire: true, dataDir: dossier, partieJoueur: true }, jeu => {
       const model = jeu.call('snapshot');
       assert.equal(model.meta.feuilleMode, 'manuel');
       assert.deepEqual(feuille(jeu), avant, 'feuille ni vidée ni modifiée');
       assert.equal(run(jeu, '!!parseSaveDocument(JSON.stringify(createSaveDocument()))'), true);
-      run(jeu, 'S.manager.delegation.lineup=true;delete S.manager.delegation.feuille;save();');
+      run(jeu, 'S.manager.delegation.lineup=true;delete S.manager.delegation.feuille;');
+      jeu.call('save');
       avantStaff = feuille(jeu);
     });
     monde({ hebdomadaire: true, dataDir: dossier, partieJoueur: true }, jeu => {

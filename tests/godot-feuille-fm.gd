@@ -49,6 +49,17 @@ func verifier_liste(liste: OptionButton, selection: int, ecran: String) -> bool:
 	verifier(liste.selected == selection, ecran + " sélectionne " + LIBELLES[selection])
 	return true
 
+# Captures (hors CI) : CD_FEUILLE_CAPTURES=<dossier> sous un affichage réel, CD_FEUILLE_TAILLE=<largeur>x<hauteur>.
+func capture(id: String, liste: OptionButton = null) -> void:
+	var dossier := OS.get_environment("CD_FEUILLE_CAPTURES")
+	if dossier.is_empty(): return
+	if liste != null: liste.show_popup()
+	for i in 4: await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(dossier.path_join("%s-%dx%d.png" % [id, root.size.x, root.size.y]))
+	if liste != null: liste.get_popup().hide()
+	await process_frame
+
 func choisir(liste: OptionButton, index: int, mode: String) -> bool:
 	# Le menu d'un OptionButton émet index_pressed quand on active une entrée.
 	liste.get_popup().index_pressed.emit(index)
@@ -59,7 +70,8 @@ func choisir(liste: OptionButton, index: int, mode: String) -> bool:
 	return enregistre
 
 func run() -> void:
-	root.size = Vector2i(1920, 1080)
+	var taille := OS.get_environment("CD_FEUILLE_TAILLE").split("x")
+	root.size = Vector2i(int(taille[0]), int(taille[1])) if taille.size() == 2 else Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
 	if await attendre_moteur(): await tester()
@@ -85,6 +97,7 @@ func tester() -> void:
 	await process_frame
 	var composition := app.find_child("FeuilleMode", true, false) as OptionButton
 	var composition_valide := verifier_liste(composition, 0, "Composition")
+	if composition_valide: await capture("composition-liste", composition)
 	if not await Parcours.command_wait(app, self, verifier, "auto_lineup"): return
 	var derniere_commande: String = app.last_command
 	app._navigate("Bureau")
@@ -96,6 +109,7 @@ func tester() -> void:
 	verifier(coup != null and coup.is_visible_in_tree() and not coup.disabled, "Feuille complète : coup d’envoi actif")
 	var delegation := await ouvrir_delegation()
 	var valide := verifier_liste(delegation, 0, "Déléguer le match")
+	if valide: await capture("deleguer-liste", delegation)
 	verifier(app.last_command == derniere_commande and app.model.meta.get("feuilleMode") == "manuel", "L’affichage seul ne change pas le réglage")
 	if not valide or not composition_valide: return
 
@@ -125,3 +139,4 @@ func tester() -> void:
 	var deleguer := app.find_child("MatchOpenDelegation", true, false) as Button
 	verifier(coup != null and coup.disabled and coup.tooltip_text == "Feuille 19/23", "Coup d’envoi inactif avec le compteur de places")
 	verifier(deleguer != null and deleguer.disabled and deleguer.tooltip_text == "Feuille 19/23", "Délégation inactive avec le compteur de places")
+	await capture("jour-de-match-feuille-incomplete")
