@@ -109,9 +109,12 @@ function factory(){
   st.payments=st.payments.slice(-256);st.lastPayroll={season:s.season,week:w};return true;
  }
  function project(){
-  const s=state();if(!s)return {available:false};const active=enabled(s),contracts=s.staffEmployment?.contracts.filter(c=>c.clubId===s.club&&validContract(s,c))||[],weeklyWages=contracts.reduce((n,c)=>n+contractWage(s,c),0),knownCommitment=contracts.reduce((n,c)=>n+contractWage(s,c)*remaining(s,c),0);
+  const s=state();if(!s)return {available:false};
+  // Salaire courant de chaque membre : contrat signé, sinon paie ordinaire du club au même barème.
+  const own=people(s).filter(p=>p.clubId===s.club).map(p=>quote(s,p));
+  const active=enabled(s),contracts=s.staffEmployment?.contracts.filter(c=>c.clubId===s.club&&validContract(s,c))||[],weeklyWages=contracts.reduce((n,c)=>n+contractWage(s,c),0),knownCommitment=contracts.reduce((n,c)=>n+contractWage(s,c)*remaining(s,c),0);
   return {available:s.staffCareer?.version===1,enabled:active,canEnable:!active&&!s.live&&s.phase==='league',locked:!!s.live||s.phase!=='league',context:context(s),policy:policy(s),reserve:RESERVE,weeklyWages,knownCommitment,remainingPayments:contracts.reduce((n,c)=>n+remaining(s,c),0),weeksPerSeason:seasonWeeks(s),remainingCurrentSeason:Math.max(0,seasonWeeks(s)-week(s)-(paid(s,null)?1:0)),cash:s.clubs[s.club].cash,forecastAfterKnownStaff:s.clubs[s.club].cash-knownCommitment,
-   own:people(s).filter(p=>p.clubId===s.club).map(p=>quote(s,p)),candidates:people(s).filter(p=>p.clubId===null).map(p=>quote(s,p)),notice:'Activation sans coût ; les contrats en poste restent gratuits jusqu’à leur adoption nominative. Chaque contrat signé est payé par son club, y compris après ton départ. Rupture plafonnée à deux paies, possible même en trésorerie négative pour arrêter la charge. Cette prévision soustrait uniquement le staff connu, hors autres recettes et dépenses.'};
+   own,currentWeeklyTotal:own.reduce((n,p)=>n+(p.employed?p.paidSalary:p.salary),0),candidates:people(s).filter(p=>p.clubId===null).map(p=>quote(s,p)),notice:'Activation sans coût. Chaque contrat signé est payé par son club, y compris après ton départ. Rupture plafonnée à deux paies, possible même en trésorerie négative pour arrêter la charge. Cette prévision soustrait uniquement le staff connu, hors autres recettes et dépenses.'};
  }
  function installHooks(){
   const domain=typeof nativeSystems==='undefined'?null:nativeSystems.domain('staffCareer');

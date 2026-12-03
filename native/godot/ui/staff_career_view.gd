@@ -380,7 +380,8 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 	row.add_child(texte("fin " + G.season_label(person.contractEnd) if person.get("contractEnd") != null else "—", 18, Charte.IVOIRE_2, COLONNES[4][1], true))
 	var employment := _employment_person(app, str(person.id))
 	if _salaire_visible(app):
-		var paie := G.salary_amount(employment.paidSalary) if employment.get("employed", false) else "—"
+		# Salaire réellement payé : le contrat signé, sinon la paie ordinaire du club (même barème).
+		var paie := G.salary_amount(employment.paidSalary) if employment.get("employed", false) else G.salary_amount(employment.salary) if employment.has("salary") and employment.get("clubId") != null else "—"
 		row.add_child(texte(paie, 18, Charte.IVOIRE, COLONNES[5][1], true))
 	var actions := rangee(4)
 	actions.alignment = BoxContainer.ALIGNMENT_END
@@ -570,7 +571,7 @@ static func _employment(app: Control, parent: Container) -> void:
 		activate.disabled = not data.get("canEnable", false)
 		parent.add_child(activate)
 	else:
-		var budget := lien("Budget du staff · %s →" % G.salary(data.get("weeklyWages",0)),func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "engagements"), "StaffEmploymentBudgetOpen", 18)
+		var budget := lien("Budget du staff · %s →" % G.salary(data.get("currentWeeklyTotal", data.get("weeklyWages",0))),func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "engagements"), "StaffEmploymentBudgetOpen", 18)
 		parent.add_child(budget)
 
 # One in-flight observer per app, with paired cleanup on model OR transport error.
