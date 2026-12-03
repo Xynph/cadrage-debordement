@@ -574,6 +574,10 @@ static func _date(value: Variant, kickoff: Variant = null) -> String:
 	if kickoff is String and not kickoff.is_empty(): libelle += " · " + kickoff
 	return libelle
 
+static func _lieu_neutre(duel: Dictionary) -> String:
+	var stadium: Variant = duel.get("stadium")
+	return str(stadium) if stadium != null else "Terrain neutre"
+
 ## Panneau « Tes confrontations » sans match passé : le prochain match entre les deux clubs (date, lieu,
 ## compétition), sinon une phrase courte. Évite un cadre quasi vide.
 func _upcoming_meeting(panel: Control, upcoming: Variant) -> void:
@@ -585,7 +589,10 @@ func _upcoming_meeting(panel: Control, upcoming: Variant) -> void:
 		D.text(panel, 24, 246, _date(upcoming.get("date"), upcoming.get("kickoffLocal")), 38, C.IVORY, 800, 690)
 		var venue := "Terrain neutre" if upcoming.get("neutral", false) else "À domicile" if upcoming.get("home", false) else "À l’extérieur"
 		var stadium := str(upcoming.get("stadium", "")) if upcoming.get("stadium") != null else ""
-		if not stadium.is_empty(): venue += " · " + stadium
+		if upcoming.get("neutral", false):
+			var site := _lieu_neutre(upcoming)
+			if site != venue: venue += " · " + site
+		elif not stadium.is_empty(): venue += " · " + stadium
 		D.text(panel, 24, 298, venue, 24, C.IVORY, 600, 690)
 		var detail := competition if competition != "" else "Compétition à préciser"
 		D.text(panel, 24, 340, detail, 22, C.MUTED, 500, 690)
@@ -623,11 +630,16 @@ func _rivalry_panel() -> void:
 			D.text(panel, 24 + i * 176 + 80, 104, str(cells[i][0]), 20, C.MUTED, 700, 170, HORIZONTAL_ALIGNMENT_CENTER)
 			D.text(panel, 24 + i * 176 + 80, 150, G.n(cells[i][1]), 40, cells[i][2], 800, 170, HORIZONTAL_ALIGNMENT_CENTER)
 		var last: Array = h2h.get("last", [])
+		if last.is_empty():
+			D.text(panel, 24, 214, "Aucun résultat", 24, C.MUTED, 500, 690)
 		for i in mini(last.size(), 3):
 			var r: Dictionary = last[i]
 			var code := str(r.get("outcome", "N"))
-			var lieu := "Terrain neutre" if r.get("neutral", false) else "à domicile" if r.get("home", false) else "à l’extérieur"
-			D.text(panel, 24, 214 + i * 64, "%s  %d–%d  %s · %s" % [code, int(r.get("for", 0)), int(r.get("against", 0)), lieu, _date(r.get("date"))], 24, TINTS.get(code, C.IVORY), 600, 690)
+			var lieu := "à domicile" if r.get("home", false) else "à l’extérieur"
+			if r.get("neutral", false): lieu = _lieu_neutre(r)
+			elif r.get("home") == null: lieu = "lieu non conservé"
+			var date := _date(r.get("date")) if r.get("date") != null else "saison %d" % int(r.get("season", 0))
+			D.text(panel, 24, 214 + i * 64, "%s  %d–%d  %s · %s" % [code, int(r.get("for", 0)), int(r.get("against", 0)), lieu, date], 24, TINTS.get(code, C.IVORY), 600, 690)
 	# Joueurs clés : meilleures notes moyennes (3 matchs au moins), sinon les mieux connus.
 	var keys := D.panel(workspace, Rect2(1508, 452, 740, 392), "Joueurs clés", "people", "", "ClubSheetKeyPlayers")
 	var squad: Array = data.get("squad", []).filter(func(p: Dictionary): return int(p.get("matches", 0)) >= 3 and p.get("average") != null)
