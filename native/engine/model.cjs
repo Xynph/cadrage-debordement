@@ -14,7 +14,17 @@ module.exports=function nativeModel(){
  const withdrawnReason='Négociation close jusqu’à la prochaine journée.';
  const currentNegotiation=(id,kind)=>{
   const talk=S.economy?.talks?.[talkKey(id,kind)];
-  if(talk?.status==='counter')return {status:talk.status,salary:talk.acceptedSalary,years:talk.years,attempts:talk.attempts};
+  if(talk?.status==='counter'){
+   const offre={status:talk.status,salary:talk.salaireHistorique??talk.demandeExterne??talk.acceptedSalary,years:talk.years,attempts:talk.attempts};
+   if(talk.plafonne){
+    const p=talkPlayer(id,kind);
+    offre.role=talk.role;
+    offre.signable=!!p&&talk.attempts<3&&talk.end>p.contractEnd&&talk.years<=careerContractYears(p)&&
+     !talk.clause&&talk.fee===contractFee(p,kind)&&club().cash>=talk.fee&&
+     (typeof dsContratsRefusMasse!=='function'||!dsContratsRefusMasse(p,talk.acceptedSalary));
+   }
+   return offre;
+  }
   if(talk?.status==='withdrawn')return {status:talk.status};
   return null;
  };
@@ -108,6 +118,11 @@ module.exports=function nativeModel(){
   if(slots.length){
    const places=professionalPlaces(own);
    const coverSalary=typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():COVER_WEEKLY_SALARY,quote={slots,places,weeklySalary:coverSalary,totalWeeklySalary:slots.length*coverSalary};
+   if(places>=slots.length&&typeof budgetDevisRenforts==='function'&&budgetActif()&&budgetMonde()){
+    quote.contracts=budgetDevisRenforts();
+    quote.totalWeeklySalary=quote.contracts.reduce((sum,c)=>sum+c.salary,0);
+    quote.weeklySalary=quote.contracts.every(c=>c.salary===quote.contracts[0]?.salary)?quote.contracts[0]?.salary:null;
+   }
    if(!S.trained&&team.players.some(p=>p.injury===1)){
     const recovered={...team,players:team.players.map(p=>p.injury===1?{...p,injury:0}:p)};
     const after=buildSheet(recovered,S.lineup,S.reserves);

@@ -4,6 +4,7 @@ extends "res://ui/immersive08/competition_colonne.gd"
 ## competition_socle.gd ← competition_classement.gd ← competition_calendrier.gd ← competition_colonne.gd.
 
 const Socle = preload("res://ui/immersive08/competition_socle.gd")
+const NationaleArchive = preload("res://ui/immersive08/nationale_archive.gd")
 
 ## Points d'entrée publics de la lecture : redéfinis ici, car `has_method` d'un script ne voit pas les statiques hérités
 ## (navigation_controller.gd teste `target_available` sur ce fichier). Le corps est dans competition_socle.gd.
@@ -214,6 +215,7 @@ func _page_archives() -> void:
 			var names := PackedStringArray()
 			for id: Variant in moved: names.append(Club._archive_club(app, id))
 			_ligne_archive(content, pair[1] + " · " + ", ".join(names), moved[0] if moved.size() == 1 else null, 20, C.MUTED)
+		for line: String in NationaleArchive.movement_lines(app, year): _ligne_archive(content, line, null, 20, C.MUTED)
 		for barrage: Dictionary in world.japan_barrages(year):
 			for line: String in world.japan_lines(app, barrage): _ligne_archive(content, line, null, 20, C.MUTED)
 		content.add_child(C.rule())

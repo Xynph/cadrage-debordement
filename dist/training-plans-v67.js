@@ -51,6 +51,15 @@
  function session(s,engine){
   return s?.trained?{status:'applied',reason:engine.trainingReceipt?.(s)??null}:{status:'pending',reason:null};
  }
+ function restoreAfterInjury(p){
+  const load=p.physicalLoad;
+  if(load?.returnPlanAfterInjury===undefined)return;
+  if(load.plan==='repos'){
+   if(p.injury)return;
+   load.plan=load.returnPlanAfterInjury;
+  }
+  delete load.returnPlanAfterInjury;
+ }
  function apply(s,key,{outcome,save,render}={}){
   if(!allowed(s)||!PLANS[key]||typeof outcome!=='function'||typeof save!=='function')return false;
   const data=preview(s,key,{outcome});
@@ -63,7 +72,14 @@
    s.training='normal';
    data.players.forEach((row,i)=>{
     const p=players[i],prior=p.physicalLoad&&p.physicalLoad.version===1?p.physicalLoad:null;
-    p.physicalLoad={...(prior||{version:1,fatigue:0}),plan:row.plan};
+    const load={...(prior||{version:1,fatigue:0}),plan:row.plan};
+    // Un nouveau clic sur le même plan conserve le réglage précédant le repos temporaire.
+    const previous=key==='equilibrer'&&p.injury
+     ? (prior?.plan==='repos'?prior.returnPlanAfterInjury:prior?.plan??'collective')
+     : undefined;
+    if(previous===undefined)delete load.returnPlanAfterInjury;
+    else load.returnPlanAfterInjury=previous;
+    p.physicalLoad=load;
    });
    if(save()===false)throw Error('Sauvegarde refusée');
    if(typeof render==='function')render();
@@ -106,6 +122,6 @@
   });
   return true;
  }
- return Object.freeze({PLANS,allowed,mode,preview,session,apply,panel,install});
+ return Object.freeze({PLANS,allowed,mode,preview,session,apply,restoreAfterInjury,panel,install});
 });
 if(!globalThis.CDNativeHeadless&&typeof document!=='undefined'&&typeof CDTrainingPlansV67==='object')CDTrainingPlansV67.install(globalThis);
