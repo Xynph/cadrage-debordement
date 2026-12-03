@@ -50,9 +50,18 @@ func submit(app: Host,person: Dictionary,data: Dictionary,renew: bool,years: int
 	check(app.envois==avant+1,"La signature de %s est réellement envoyée" % person.id)
 	var paye: bool=app.model.clubLife.staffEmployment.get("enabled",false)
 	var attendue: String=("staff_employment_renew" if renew else "staff_employment_hire") if paye else ("staff_renew" if renew else "staff_hire")
-	check(app.last_command==attendue and app.charge.get("confirmed")==true and app.charge.get("context")==data.context and int(app.charge.get("years",0))==years
-		and str(app.charge.get("staffId" if renew else "candidateId",""))==str(person.id) and (not paye or int(app.charge.get("salary",0))==500),
-		"La commande %s part confirmée, pour la bonne personne, la durée et le salaire choisis" % attendue)
+	# Contrat du moteur (staff-employment.cjs) : exactement ces champs et ces types, aucun autre.
+	var cle:="staffId" if renew else "candidateId"
+	var champs:=["confirmed","context",cle,"years"]
+	if paye: champs.append("salary")
+	champs.sort()
+	# Clés en texte, comme le moteur les reçoit (certaines sont posées en StringName).
+	var recus: Array=app.charge.keys().map(func(k: Variant) -> String: return str(k))
+	recus.sort()
+	check(app.last_command==attendue and recus==champs and typeof(app.charge.confirmed)==TYPE_BOOL and app.charge.confirmed and app.charge.context==data.context
+		and typeof(app.charge.years)==TYPE_INT and app.charge.years==years and typeof(app.charge[cle])==TYPE_STRING and app.charge[cle]==str(person.id)
+		and (not paye or (typeof(app.charge.salary)==TYPE_INT and app.charge.salary==500)),
+		"La commande %s part confirmée, pour la bonne personne, la durée et le salaire choisis, sans autre champ : %s" % [attendue,str(app.charge)])
 func run() -> void:
 	var app:=Host.new();app.bridge=Transport.new();app.add_child(app.bridge);root.add_child(app)
 	var person: Dictionary={"id":"proof:mentor","name":"Mentor témoin","role":"coach","minYears":1,"maxYears":3}

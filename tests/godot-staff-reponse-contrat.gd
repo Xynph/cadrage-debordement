@@ -172,17 +172,24 @@ func scenario_embauche() -> void:
 		app._clear_dialogs()
 	await scenario_coupure(id, str(candidat.name))
 
-func couper_sans_accuse(reception: Callable) -> bool:
-	# Complète les écritures et attend que le processus soit libéré sans livrer son modèle à la coque.
-	app.bridge.stop()
-	var limite := Time.get_ticks_msec() + EngineBridge.STOP_GRACE_MS
-	while (app.bridge.child_pid > 0 or app.bridge.last_timing.get("command", "") != "shutdown") and Time.get_ticks_msec() < limite:
+func couper_sans_accuse(reception: Callable, derniere: String) -> bool:
+	# Les écritures de la dernière commande sont finies (le pont a sa réponse, la coque non), puis le processus
+	# est tué : seul le pont, en le constatant lui-même, peut prévenir la coque.
+	var limite := Time.get_ticks_msec() + REPONSE_MAX_MS
+	while app.bridge.last_timing.get("command", "") != derniere and Time.get_ticks_msec() < limite:
 		await process_frame
-	var arrete: bool = app.bridge.child_pid <= 0 and app.bridge.last_timing.get("command", "") == "shutdown" and app.bridge.last_response_ok
+	var ecrit: bool = app.bridge.last_timing.get("command", "") == derniere and app.bridge.last_response_ok
+	var pannes: Array[String] = []
+	var noter := func(message: String) -> void: pannes.append(message)
+	app.bridge.command_failed.connect(noter)
+	var tue: bool = app.bridge.child_pid > 0 and OS.kill(app.bridge.child_pid) == OK
+	limite = Time.get_ticks_msec() + EngineBridge.STOP_GRACE_MS
+	while (app.bridge.child_pid > 0 or pannes.is_empty()) and Time.get_ticks_msec() < limite:
+		await process_frame
+	app.bridge.command_failed.disconnect(noter)
 	app.bridge.model_changed.connect(reception)
-	app.bridge.command_failed.emit("Coupure simulée avant accusé")
 	app._clear_dialogs()
-	return verifier(arrete, "Moteur arrêté après confirmation de ses écritures")
+	return verifier(ecrit and tue and app.bridge.child_pid <= 0 and pannes.size() == 1, "Moteur tué après ses écritures, arrêt signalé une fois par le pont (écrit %s, tué %s, pid %d, dernier %s, signaux %s)" % [ecrit, tue, app.bridge.child_pid, app.bridge.last_timing.get("command", ""), str(pannes)])
 
 func relancer() -> bool:
 	app.primary_action()
@@ -198,15 +205,16 @@ func scenario_coupure(id: String, nom: String) -> void:
 	var modele: Dictionary = app.model
 	var fin_initiale := int(membre(id).contractEnd)
 	var envois: int = app.bridge.sent_commands.count("staff_renew")
-	# La signature attend derrière un tick. La coupure arrive avant qu'elle puisse atteindre le worker.
-	if not verifier(app._command("tick", {}), "Tick en cours avant la coupure"): return
+	# La signature attend derrière une lecture (un tick hors match est refusé par le moteur). La coupure arrive
+	# avant qu'elle puisse atteindre le worker.
+	if not verifier(app._command("club_sheet", {"club": int(app.model.club.id)}), "Lecture en cours avant la coupure"): return
 	confirmer.pressed.emit()
 	if not verifier(app.queued_action.get("command", "") == "staff_renew", "Prolongation en file avant la coupure"): return
 	var rouvert := ouvrir_devis(id)
 	if not verifier(rouvert != null and rouvert.disabled and duree() == 2, "Devis rouvert et verrouillé avant la coupure"): return
 	var reception := Callable(app, "_receive_model")
 	app.bridge.model_changed.disconnect(reception)
-	if not (await couper_sans_accuse(reception)): return
+	if not (await couper_sans_accuse(reception, "club_sheet")): return
 	verifier(app.connection_error and not app.waiting and app.queued_action.is_empty() and is_same(app.model, modele), "La coupure solde l'envoi sans nouveau modèle")
 	confirmer = noeud("StaffContractConfirm") as Button
 	var durees := noeud("StaffContractYears") as OptionButton
@@ -239,7 +247,7 @@ func scenario_coupure_apres_signature(id: String, nom: String, confirmer: Button
 	verifier(app.waiting and int(membre(id).contractEnd) == fin_initiale, "La coque n'a pas reçu l'accusé de la prolongation")
 	app.bridge._report_stderr("Diagnostic simulé après la signature")
 	verifier(app.waiting and not app.connection_error and app.has_meta("staff_contract_observer"), "Le diagnostic seul conserve le suivi de la signature")
-	if not (await couper_sans_accuse(reception)): return
+	if not (await couper_sans_accuse(reception, "staff_renew")): return
 	var verrouille := noeud("StaffContractConfirm") as Button
 	verifier(app.connection_error and verrouille != null and verrouille.disabled and duree() == 2, "La durée demandée reste verrouillée tant que la sauvegarde n'a pas été relue")
 	verifier(noeud("StaffContractRetryNotice") == null, "La coupure après expédition n'affiche pas de refus avant Relancer")
