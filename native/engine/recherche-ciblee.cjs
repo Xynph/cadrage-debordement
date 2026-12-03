@@ -82,6 +82,7 @@ function factory(){
   return s.staffCareer.people.flat().filter(p=>p&&p.role==='scout'&&p.clubId===s.club&&nombre(p.level)&&p.contractEnd>=s.season);
  }
  // --- Critères envoyés avec scout_mission ------------------------------------------------------------------------------
+ const referenceEnvoi=id=>typeof id==='string'&&/^recherche-[0-9a-f]{32}$/u.test(id);
  // Payload sans « position » : ancienne mission (famille seule), rien de plus. Sinon critères validés → objet rangé sur la mission.
  function cible(payload,s=S){
   if(!object(payload)||!Object.hasOwn(payload,'position'))return null;
@@ -96,14 +97,19 @@ function factory(){
   check(Array.isArray(scouts)&&scouts.length<=RECRUTEURS_MAX&&scouts.every(identifiant)&&new Set(scouts).size===scouts.length,'recruteurs invalides');
   const club=recruteurs(s);
   if(club)check(scouts.every(id=>club.some(p=>p.id===id)),'recruteur absent du staff du club');
-  return {position:n,role,minNote,minPotential,minAge,priority,scouts:scouts.slice(),cycle:1};
+  const criteres={position:n,role,minNote,minPotential,minAge,priority,scouts:scouts.slice(),cycle:1};
+  if(Object.hasOwn(payload,'rechercheId')){
+   check(referenceEnvoi(payload.rechercheId),'référence d’envoi invalide');
+   criteres.rechercheId=payload.rechercheId;
+  }
+  return criteres;
  }
  function valideCible(c){
   return object(c)&&Object.keys(c).length===CLES_CIBLE.length+Number(Object.hasOwn(c,'rechercheId'))&&CLES_CIBLE.every(k=>Object.hasOwn(c,k))&&entier(c.position,1,15)&&
    (c.role===''||ROLE.has(c.role)&&ROLE.get(c.role)[1]===FAMILLE_ROLE[c.position-1])&&entier(c.minNote,0,100)&&entier(c.minPotential,0,100)&&
    entier(c.minAge,16,40)&&PRIORITES.includes(c.priority)&&Array.isArray(c.scouts)&&c.scouts.length<=RECRUTEURS_MAX&&c.scouts.every(identifiant)&&
    new Set(c.scouts).size===c.scouts.length&&entier(c.cycle,1,CYCLES_CONTINUE)&&
-   (!Object.hasOwn(c,'rechercheId')||c.priority==='continue'&&c.cycle>1&&identifiant(c.rechercheId));
+   (!Object.hasOwn(c,'rechercheId')||referenceEnvoi(c.rechercheId)||c.priority==='continue'&&c.cycle>1&&identifiant(c.rechercheId));
  }
  function validate(s){
   for(const j of s?.manager?.missions||[]){

@@ -6,7 +6,6 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
-const { randomUUID } = require('node:crypto');
 const slots = require('../native/engine/career-slots.cjs');
 const { LIMITS } = require('../native/engine/profile-safety.cjs');
 
@@ -30,10 +29,9 @@ try {
   assert.deepEqual(slots.list(dir).map(e => [e.id, e.club, e.season, e.round]), [[id, 'Club A', 2026, 3]]);
   profile.seed = 99; profile.store['bdt-reglages'] = 'y';
   fs.writeFileSync(path.join(dir, 'donnees.json'), JSON.stringify(profile));
-  slots.restore(dir, id, { rollback: true });
+  slots.restore(dir, id);
   profile = JSON.parse(fs.readFileSync(path.join(dir, 'donnees.json'), 'utf8'));
-  assert.deepEqual(profile.store, { ...store, 'bdt-reglages': 'y' }, 'une ouverture annulée conserve aussi l’absence d’identité du profil hérité');
-  assert.equal(slots.readLoadId(dir, profile.store), null, 'aucune identité locale attribuée pendant le retour arrière');
+  assert.deepEqual(profile.store, { ...store, 'bdt-reglages': 'y' }, 'carrière et reprise avant match rendues, réglages actuels gardés');
   const idRouvre = slots.stash(dir);
   const expected = { protocol: 1, seed: 7, clock: 1000, store: { ...store, 'bdt-reglages': 'y' } };
   // Mesure d'un profil dont le réglage de remplissage porterait le JSON à exactement 64 Mio.
@@ -49,18 +47,9 @@ try {
   finally { fs.statSync = stat; }
   profile = JSON.parse(fs.readFileSync(path.join(dir, 'donnees.json'), 'utf8'));
   assert.deepEqual(profile.store, expected.store, 'carrière et reprise avant match rendues, réglages actuels gardés');
-  assert.equal(slots.readLoadId(dir, profile.store), idRouvre, 'identité attribuée hors du profil');
   assert.equal(profile.seed, 7);
   assert.equal(fs.readFileSync(path.join(dir, 'donnees-precedentes.json'), 'utf8'), 'precedent-A');
   assert.deepEqual(slots.list(dir), []);
-  const activeFile = path.join(dir, 'donnees.json');
-  const candidate = path.join(dir, 'donnees-candidate');
-  fs.copyFileSync(activeFile, candidate);
-  const candidateId = randomUUID();
-  slots.prepareLoadId(dir, candidate, candidateId, idRouvre);
-  assert.equal(slots.readLoadId(dir, profile.store), idRouvre, 'avant le renommage, l’ancienne identité reste active');
-  fs.renameSync(candidate, activeFile);
-  assert.equal(slots.readLoadId(dir, profile.store), candidateId, 'le renommage publie l’autre identité même à octets égaux');
   const id2 = slots.stash(dir);
   assert.throws(() => slots.remove(dir, id2, false), /confirmation/);
   assert.throws(() => slots.remove(dir, '../x', true), /identifiant/);
@@ -87,8 +76,6 @@ try {
       await ask('snapshot');
       let r = await ask('new_career', { mode: 'world-champ', club: 0 });
       assert.equal(r.ok, true, r.error);
-      const firstLoad = r.careerLoadId;
-      assert.match(firstLoad, /^[0-9a-f-]{36}$/u);
       r = await ask('career_slots', { action: 'list' });
       assert.equal(r.ok, true, r.error);
       const first = r.careerSlots.active.club;
@@ -107,7 +94,6 @@ try {
       r = await ask('career_slots', { action: 'open', id: firstId });
       assert.equal(r.ok, true, r.error);
       assert.ok(r.model, 'modèle complet après réouverture');
-      assert.equal(r.careerLoadId, firstLoad, 'identité du profil récupérée lors de la réouverture');
       assert.equal(r.careerSlots.active.club, first);
       assert.deepEqual(r.careerSlots.saved.map(e => e.club), [second]);
       r = await ask('career_slots', { action: 'delete', id: r.careerSlots.saved[0].id });
@@ -117,31 +103,21 @@ try {
       assert.deepEqual(r.careerSlots.saved, []);
       r = await ask('snapshot');
       assert.equal(r.ok, true, r.error);
-      assert.equal(r.careerLoadId, firstLoad, 'identité stable sur la lecture de la carrière rouverte');
-      assert.equal(Object.hasOwn(r.model.meta, 'careerLoadId'), false, 'identité absente de la projection');
       const patched = await ask('snapshot', {}, -1);
       assert.equal(patched.patch.full, true);
-      assert.equal(patched.careerLoadId, firstLoad, 'même identité dans l’enveloppe différentielle');
       const incr = await ask('snapshot', {}, patched.patch.rev);
       assert.equal(incr.patch.full, false);
-      assert.equal(incr.careerLoadId, firstLoad, 'identité stable dans un patch incrémental');
       const variation = r.model.meta.careerVariation;
       const exportee = await ask('export');
       assert.equal(exportee.ok, true, exportee.error);
-      assert.equal(exportee.model.meta.exportText.includes(firstLoad), false, 'identité absente de l’export');
       const copie = await ask('import', { text: exportee.model.meta.exportText });
       assert.equal(copie.ok, true, copie.error);
       assert.deepEqual(copie.model.meta.careerVariation, variation, 'même graine dans la copie importée');
-      assert.match(copie.careerLoadId, /^[0-9a-f-]{36}$/u);
-      assert.notEqual(copie.careerLoadId, firstLoad, 'autre sauvegarde malgré la même graine');
-      // L'écran conserve l'identité de l'original si la réponse à l'import a été perdue.
       await stopWorker();
       worker = startWorker();
       const reprise = await ask('snapshot');
       assert.equal(reprise.ok, true, reprise.error);
       assert.deepEqual(reprise.model.meta.careerVariation, variation);
-      assert.equal(reprise.careerLoadId, copie.careerLoadId, 'le nouveau moteur retrouve l’identité de la copie');
-      assert.notEqual(reprise.careerLoadId, firstLoad, 'le brouillon de l’original est reconnaissable après relance');
       await stopWorker();
       console.log('career-slots : ok');
     } catch (error) { console.error(error); process.exitCode = 1; worker.kill(); }

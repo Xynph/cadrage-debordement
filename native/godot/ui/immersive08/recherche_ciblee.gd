@@ -251,11 +251,12 @@ static func lancer(app: Control, e: Dictionary) -> bool:
 	# L'historique copie l'identifiant du brouillon. La recherche de sa mission est commune à ces copies.
 	if not e.has("brouillon_id"): _nouveau_brouillon(app, e)
 	var age: Array = AGES[int(e.age)]
+	# Deux sauvegardes peuvent donner le même numéro de mission à des envois différents.
+	var recherche_id := "recherche-" + Crypto.new().generate_random_bytes(16).hex_encode()
 	var payload := {"family": int(Familiarite.FAMILLES[n - 1]), "maxAge": int(age[1]), "budget": int(INDEMNITES[int(e.indemnite)][0]),
 		"maxWage": 100000, "confirmed": true, "position": n, "role": str(e.role), "minNote": _seuil(app, int(e.get("note_l", -1))), "minPotential": _seuil(app, int(e.get("pot_l", -1))),
-		"minAge": int(age[0]), "priority": str(e.priorite), "scouts": _affectes(app, e)}
-	var existantes: Array = _donnees(app).get("missions", []).map(func(mission: Dictionary): return mission.id)
-	app.set_meta(ENVOI_EN_COURS, {"brouillon_id": e.brouillon_id, "existantes": existantes, "payload": payload})
+		"minAge": int(age[0]), "priority": str(e.priorite), "scouts": _affectes(app, e), "rechercheId": recherche_id}
+	app.set_meta(ENVOI_EN_COURS, {"brouillon_id": e.brouillon_id, "recherche_id": recherche_id})
 	var accepte: bool = app._command("scout_mission", payload)
 	if not accepte and not app.get_meta(ENVOI_EN_COURS, {}).get("interrompu", false): app.remove_meta(ENVOI_EN_COURS)
 	return accepte
@@ -265,14 +266,13 @@ static func apres_reponse(app: Control, ok: bool, model: Dictionary = {}) -> voi
 	if ok:
 		var envoi: Dictionary = app.get_meta(ENVOI_EN_COURS)
 		var brouillons: Dictionary = app.get_meta(BROUILLONS)
-		var id := _mission_issue_envoi(envoi, model)
 		# Les associations périmées ne sont plus utiles, même si on revient à un ancien brouillon.
 		var en_cours: Array = model.get("clubLife", {}).get("rechercheCiblee", {}).get("missions", [])
 		var recherches: Array = en_cours.map(func(mission: Dictionary): return mission.rechercheId)
 		var suivies: Dictionary = brouillons.missions
 		for cle: Variant in suivies.keys():
 			if suivies[cle] not in recherches: suivies.erase(cle)
-		if not id.is_empty(): suivies[envoi.brouillon_id] = id
+		if envoi.recherche_id in recherches: suivies[envoi.brouillon_id] = envoi.recherche_id
 	app.remove_meta(ENVOI_EN_COURS)
 
 static func interrompre(app: Control) -> void:
@@ -282,21 +282,6 @@ static func interrompre(app: Control) -> void:
 static func apres_relance(app: Control, model: Dictionary) -> void:
 	var envoi: Dictionary = app.get_meta(ENVOI_EN_COURS)
 	if envoi.get("interrompu", false): apres_reponse(app, true, model)
-
-static func _mission_issue_envoi(envoi: Dictionary, model: Dictionary) -> String:
-	var club: Dictionary = model.get("clubLife", {})
-	var missions: Dictionary = {}
-	for mission: Dictionary in club.get("regenScouting", {}).get("missions", []):
-		missions[mission.id] = mission
-	var demande: Dictionary = envoi.payload
-	# Un autre repérage peut avoir les mêmes critères. Seule la nouvelle mission est associée à ce brouillon.
-	for cible: Dictionary in club.get("rechercheCiblee", {}).get("missions", []):
-		if cible.id in envoi.existantes or int(cible.cycle) != 1: continue
-		if int(cible.maillot) != int(demande.position) or cible.role != demande.role or cible.priorite != demande.priority: continue
-		var mission: Dictionary = missions.get(cible.id, {})
-		if not mission.is_empty() and int(mission.family) == int(demande.family) and int(mission.maxAge) == int(demande.maxAge) and int(mission.budget) == int(demande.budget) and int(mission.maxWage) == int(demande.maxWage):
-			return str(cible.rechercheId)
-	return ""
 
 # --- Page --------------------------------------------------------------------------------------------------------------
 

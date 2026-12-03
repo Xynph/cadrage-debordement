@@ -45,7 +45,6 @@ var last_changes: Dictionary = {}
 var last_full_model := false
 var career_slots: Dictionary = {}
 var career_reopened := false
-var career_load_id := ""
 var child_pid: int = -1
 var _stdio: FileAccess
 var _stderr: FileAccess
@@ -309,9 +308,6 @@ func _accept(response: Dictionary) -> void:
 		last_full_model = true
 		last_changes = {}
 	if response.get("model") is Dictionary:
-		if last_response_ok and response.has("careerLoadId"):
-			var load_id: Variant = response.get("careerLoadId")
-			career_load_id = load_id if load_id is String else ""
 		model = response.model
 		model_changed.emit(model)
 	elif last_response_ok and response.get("progress") is Dictionary:

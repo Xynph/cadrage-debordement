@@ -37,13 +37,9 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	# A queued action can replace last_command below; keep this response's identity.
 	var received_command: String = m.last_command
 	var response_ok: bool = m.bridge.last_response_ok
-	var career_load_id: String = m.bridge.career_load_id
 	var career_changed: bool = response_ok and (received_command in CAREER_REPLACEMENTS
 		or (received_command == "career_slots" and bool(m.bridge.career_reopened))
-		or (m._has_career() and value.get("club") is Dictionary and (
-			str(m.get_meta("career_load_id", "")) != career_load_id
-			or SquadViews.U.career_identity(m.model) != SquadViews.U.career_identity(value))))
-	if response_ok: m.set_meta("career_load_id", career_load_id)
+		or (m._has_career() and value.get("club") is Dictionary and SquadViews.U.career_identity(m.model) != SquadViews.U.career_identity(value)))
 	if not career_changed:
 		if received_command == "scout_mission": load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, response_ok, value)
 		if response_ok and received_command == "snapshot" and value.get("club") is Dictionary and m.has_meta("recherche_ciblee_envoi"):
