@@ -2,8 +2,8 @@ extends RefCounted
 ## Notation façon FM (planche du 24/11/2026, choix de Léo) : le Niveau et le Potentiel restent CACHÉS ; l'écran montre
 ## l'estimation du STAFF, dont la justesse dépend de son jugement :
 ##   • une LETTRE E- à S+ relative à NOTRE effectif (référence = moyenne estimée de nos 15 meilleurs : B ; 1 cran = 2 pts) ;
-##   • un PALIER absolu, volontairement vague, en 4 familles (Niveau amateur / Niveau pro / Haut niveau / Élite),
-##     « Entre pro et haut niveau » quand la fourchette du staff est à cheval ;
+##   • un PALIER absolu, volontairement vague, en 6 noms (Amateur → Classe mondiale) : toujours UN seul nom, celui de
+##     l'estimation centrale du staff (décision de Léo, 03/12) ;
 ##   • le potentiel en PHRASE par cran de marge (beaucoup / de la marge / peu / en déclin / staff incertain), tournure
 ##     tirée selon le staff et le joueur (empreinte fixe, jamais de hasard à l'affichage).
 ## Aucun chiffre du moteur n'est affiché. Le calcul du Niveau par poste et rôle (native/engine/niveau-calcule.cjs) n'est
@@ -26,9 +26,8 @@ const PAS := 2.0        ## points de Niveau par cran
 const INCONNU := Color("3a4446")
 
 ## Paliers absolus (Niveau caché, échelle actuelle 15-99) : seuils calés sur les XV du Monde (docs/notation-fm-20261124.md).
-const PALIERS := ["Niveau amateur", "Niveau pro", "Haut niveau", "Élite"]
-const PALIERS_COURTS := ["amateur", "pro", "haut niveau", "élite"]
-const SEUILS := [60.0, 72.0, 82.0]
+const PALIERS := ["Amateur", "Semi-pro", "Professionnel", "Haut niveau", "Élite", "Classe mondiale"]
+const SEUILS := [57.0, 69.0, 77.5, 84.5, 88.0]
 
 const PHRASES := {
 	"beaucoup": ["Peut aller beaucoup plus haut", "Très loin de son plafond", "Un gros potentiel à faire éclore", "Le staff le voit bien plus haut"],
@@ -133,17 +132,11 @@ static func _famille(v: float) -> int:
 		if v >= s: f += 1
 	return f
 
-## Palier vague : {texte, bas, haut} (bas/haut : familles 0-3, égales si le staff est sûr).
+## Palier : {texte, bas, haut} (famille 0-5 de l'estimation centrale ; bas = haut, un seul nom).
 static func palier(est: Dictionary) -> Dictionary:
 	if est.niveau == null: return {"texte": "Palier inconnu", "bas": -1, "haut": -1}
-	var bas := _famille(float(est.niveau) - 0.7 * float(est.largeur))
-	var haut := _famille(float(est.niveau) + 0.7 * float(est.largeur))
-	if haut - bas > 1:
-		var milieu := _famille(float(est.niveau))
-		bas = clampi(milieu, 0, 2) if float(est.niveau) >= SEUILS[clampi(milieu, 0, 2)] - 1.0 else maxi(milieu - 1, 0)
-		haut = bas + 1
-	if bas == haut: return {"texte": PALIERS[bas], "bas": bas, "haut": haut}
-	return {"texte": "Entre %s et %s" % [PALIERS_COURTS[bas], PALIERS_COURTS[haut]], "bas": bas, "haut": haut}
+	var famille := _famille(float(est.niveau))
+	return {"texte": PALIERS[famille], "bas": famille, "haut": famille}
 
 ## Phrase de potentiel : {cran, texte, couleur}.
 static func potentiel(model: Dictionary, p: Dictionary, est: Dictionary) -> Dictionary:
@@ -198,11 +191,11 @@ static func poser_palier(parent: Control, x: float, centre_y: float, pal: Dictio
 	D.text(fond, lt / 2.0, h * 0.70, texte, taille + 3, Charte.CREME, 700, lt, HORIZONTAL_ALIGNMENT_CENTER)
 	return lt
 
-## Palier d'un groupe (création de carrière, XV de l'Effectif) : même échelle absolue et vague que celui d'un joueur,
-## à partir d'un niveau moyen ; « Entre … et … » à moins de 2 points d'une frontière. Aucun chiffre montré.
+## Palier d'un groupe (création de carrière, XV de l'Effectif) : même échelle absolue que celui d'un joueur, à partir
+## du niveau moyen de son XV. Aucun chiffre montré.
 static func palier_groupe(moyenne: Variant) -> Dictionary:
 	if not K.number(moyenne) or float(moyenne) <= 0.0: return {"texte": "Palier inconnu", "bas": -1, "haut": -1}
-	return palier({"niveau": float(moyenne), "largeur": 2.0 / 0.7})
+	return palier({"niveau": float(moyenne)})
 
 # --- Note au poste et note au rôle en lettre (décision de Léo, 24/11/2026) -----------------------------------------
 

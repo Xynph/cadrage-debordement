@@ -62,7 +62,9 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
    for(const lane of lanes)lane.ratings.sort((a,b)=>b-a);
    return {starters:rankLine(lanes,0),reserves:rankLine(lanes,1)};
   });
-  return {average:players.length?round(points/players.length):null,forwards,backs,byPosition};
+  // Niveau du XV : les meilleurs à chaque poste de départ (le club se juge sur lui, pas sur tout l'effectif).
+  const xv=byPosition.reduce((total,{starters})=>({filled:total.filled+starters.filled,points:total.points+starters.points}),{filled:0,points:0});
+  return {average:players.length?round(points/players.length):null,xv:xv.filled?round(xv.points/xv.filled):null,forwards,backs,byPosition};
  }
  const compareLine=(a,b)=>b.filled-a.filled||b.points-a.points;
  function leagueRank(line,peers){
@@ -70,7 +72,7 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   const tied=peers.filter(peer=>compareLine(peer,line)===0).length>1;
   return {rank,tied,filled:line.filled,expected:line.expected};
  }
- function startingRoster({average,forwards,backs,byPosition},division){
+ function startingRoster({average,xv,forwards,backs,byPosition},division){
   const ordered=byPosition.map((group,index)=>{
    const peers=division.map(roster=>roster.byPosition[index]);
    return {name:positions[index],detail:{
@@ -88,7 +90,7 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   });
   const strongest=ordered[0],weakest=ordered.at(-1);
   return {
-   average,forwards,backs,
+   average,xv,forwards,backs,
    strengths:strongest?.name??'',strengthDetail:strongest?.detail??null,
    needs:weakest?.name??'',weaknessDetail:weakest?.detail??null,
   };
