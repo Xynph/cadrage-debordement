@@ -6,12 +6,12 @@ extends RefCounted
 ##
 ## Une action = {"type": String, "id": String, "ouvrir": "reception" | "rendez_vous" | "conference"} : `id` est l'identifiant du courrier
 ## en Réception ("reception") ; "rendez_vous" rouvre la scène du rendez-vous obligatoire du moteur ; "conference" ouvre le courrier
-## d'invitation de la conférence de presse.
+## d'invitation de la conférence de presse puis sa salle.
 ##
 ## BRANCHER UN NOUVEAU TYPE D'ACTION OBLIGATOIRE EN UNE LIGNE : l'ajouter à `TYPES` (son identifiant) et faire rendre ses actions
 ## par `_trouver` (une branche `match`). La conférence de presse obligatoire (30/11/2026, sans accès libre) lit
 ## `clubLife.press.mandatoryMail` ({id, kind: "presse", route: "Réception"}, null sinon) : son courrier d'invitation s'ouvre en
-## Réception ([{"type": "conference", "id": "<invitation>", "ouvrir": "conference"}]).
+## Réception, puis la salle de presse en plein écran ([{"type": "conference", "id": "<invitation>", "ouvrir": "conference"}]).
 const TYPES := ["rendez_vous", "selection", "conference"]
 
 ## Actions obligatoires en attente dans le modèle, la plus ancienne d'abord ([] = Continuer disponible).

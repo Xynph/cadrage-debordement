@@ -80,6 +80,7 @@ static func open_press_conference(m: Control) -> void:
 	# Le refus « Rendez-vous du club : … » demandait justement cette conférence : il ne reste pas affiché dans la salle.
 	if str(m.last_error).begins_with("Rendez-vous du club"): m.last_error = ""
 	ActionObligatoire.ouvrir_courrier(m, id, true)
+	m._open_press_invitation(id)
 
 static func open_press_invitation(m: Control, id: String) -> void:
 	var inbox: Dictionary = m.management_ui.get("reception", {})

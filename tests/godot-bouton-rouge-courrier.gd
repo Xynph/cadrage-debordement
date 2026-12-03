@@ -68,6 +68,14 @@ func courrier_presse(id: String, libelle: String) -> bool:
 	var action := visible("InboxOpenPressInvitation") as Button
 	return lettre(id, "InboxOpenPressInvitation") and action.text == libelle and not action.disabled
 
+func salle_par_courrier(id: String, panneau: String) -> bool:
+	return (
+		app.route == "Réception" and reception().get("selected") == id
+		and app.get_meta("press_mail_origin", "") == id
+		and app.contextual_director.kind == "press" and visible(panneau) != null
+		and not app.root_content.is_visible_in_tree()
+	)
+
 func rouge() -> bool:
 	if not check(app.primary_text() == "ACTION À FAIRE", "Le bouton affiche ACTION À FAIRE"): return false
 	return await clic("ImmersiveContinue")
@@ -85,12 +93,13 @@ func archiver(id: String) -> bool:
 	if not await clic("InboxToggleArchive"): return false
 	return await attendre(func(): return reception().marks.get(id, {}).get("archived", false) and ligne(id) == null, "Courrier rangé et masqué dans la boîte principale")
 
-func convocation(id: String) -> bool:
-	app._navigate("Bureau")
-	if not await rouge(): return false
-	if not await attendre(func(): return courrier_presse(id, "Ouvrir la conférence"), "Le rouge montre la convocation et laisse la salle fermée"): return false
+func archiver_convocation(id: String) -> bool:
+	app._show_press_inbox()
+	if not await attendre(func(): return ligne(id) != null, "La convocation est présente dans la boîte"): return false
+	ligne(id).pressed.emit()
+	if not await attendre(func(): return courrier_presse(id, "Ouvrir la conférence"), "La convocation est affichée avant archivage"): return false
 	if not await archiver(id): return false
-	# Choix d'un autre courrier dans la boîte. Le bandeau doit retrouver la convocation rangée.
+	# Choix d'un autre courrier dans la boîte avant de rouvrir la convocation rangée.
 	var autre: Button
 	for bouton: Button in app.body.find_children("*", "Button", true, false):
 		if bouton.has_meta("message_id") and bouton.get_meta("message_id") != id and bouton.is_visible_in_tree():
@@ -99,19 +108,7 @@ func convocation(id: String) -> bool:
 	if not check(autre != null, "Un autre courrier est disponible"): return false
 	var autre_id := str(autre.get_meta("message_id"))
 	autre.pressed.emit()
-	if not await attendre(func(): return reception().get("selected") == autre_id and visible("InboxOpenPressInvitation") == null, "La lettre ordinaire est affichée"): return false
-	if not await clic("ContextualOpenPress"): return false
-	if not await attendre(func(): return courrier_presse(id, "Ouvrir la conférence"), "Le bandeau ouvre la convocation archivée"): return false
-	app._navigate("Bureau")
-	if not await rouge(): return false
-	if not await attendre(func(): return courrier_presse(id, "Ouvrir la conférence"), "Le rouge retrouve aussi la convocation archivée"): return false
-	if not check(reception().marks.get(id, {}).get("archived", false), "Lire la convocation la laisse archivée"): return false
-	# La remettre dans la boîte pour la retrouver par sa ligne une semaine plus tard.
-	if not await clic("InboxToggleArchive"): return false
-	if not await attendre(func(): return not reception().marks.get(id, {}).get("archived", false), "Convocation désarchivée"): return false
-	if not await rouge(): return false
-	if not await attendre(func(): return courrier_presse(id, "Ouvrir la conférence"), "Convocation rouverte depuis le rouge"): return false
-	return await clic("InboxOpenPressInvitation")
+	return await attendre(func(): return reception().get("selected") == autre_id and visible("InboxOpenPressInvitation") == null, "La lettre ordinaire est affichée")
 
 func publiee(id: String, reunion: String) -> bool:
 	return rendez_vous().get("id") == reunion and rendez_vous().get("completed", false) and presse().get("lastOutcome") is Dictionary and presse().lastOutcome.get("invitationId") == id
@@ -125,8 +122,19 @@ func presse_et_relecture() -> bool:
 	var semaine := int(app.model.meta.week)
 	var questions: Array = presse().conference.questions.duplicate(true)
 	if not check(not id.is_empty() and not questions.is_empty(), "Invitation et questions réelles"): return false
-	if not await convocation(id): return false
-	if not await attendre(func(): return app.contextual_director.kind == "press" and visible("PressQuestion") != null, "Seul le bouton de la convocation ouvre la salle"): return false
+	if not await archiver_convocation(id) or not await clic("ContextualOpenPress"): return false
+	if not await attendre(func(): return salle_par_courrier(id, "PressQuestion"), "Le bandeau ouvre la salle par la convocation archivée"): return false
+	# La salle en attente bloque la navigation. Reprendre le rendez-vous sans répondre pour essayer aussi le bouton rouge.
+	if not await Flow.command_wait(app, self, check, "save"): return false
+	await arreter()
+	if not await demarrer(): return false
+	if app.route == "Accueil" and not await clic("EntryResume"): return false
+	if not check(rendez_vous().get("id") == reunion and not rendez_vous().get("completed", false), "Le rendez-vous attend toujours ses réponses après reprise"): return false
+	if not await archiver_convocation(id): return false
+	app._navigate("Bureau")
+	if not await rouge(): return false
+	if not await attendre(func(): return salle_par_courrier(id, "PressQuestion"), "Le rouge ouvre la salle par la convocation archivée"): return false
+	if not check(reception().get("folder") == 3 and reception().marks.get(id, {}).get("archived", false), "La convocation reste sélectionnée dans les Archives"): return false
 	for question: Dictionary in questions:
 		if not await clic("PressAnswer_%s_%s" % [question.id, question.answers[0].id]): return false
 	if not await attendre(func(): return not app.waiting and publiee(id, reunion) and visible("PressReturn") != null, "Réponses publiées avant clôture", 300000): return false
@@ -139,8 +147,8 @@ func presse_et_relecture() -> bool:
 	if app.route == "Accueil" and not await clic("EntryResume"): return false
 	app._navigate("Bureau")
 	if not await rouge(): return false
-	if not await attendre(func(): return courrier_presse(id, "Consulter le compte rendu"), "Le rouge retrouve la lettre publiée après rechargement"): return false
-	if not await clic("InboxOpenPressInvitation") or not await clic("PressReturn"): return false
+	if not await attendre(func(): return salle_par_courrier(id, "PressOutcomeHeadline"), "Après rechargement, le rouge ouvre le compte rendu par la lettre publiée"): return false
+	if not await clic("PressReturn"): return false
 	if not await attendre(func(): return not app.waiting and rendez_vous().get("id") != reunion, "La clôture libère le rendez-vous", 300000): return false
 	if not await Flow.play_to_result(app, self, check): return false
 	if not await Flow.finish_match_week(app, self, check, semaine): return false
