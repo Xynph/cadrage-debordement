@@ -61,7 +61,7 @@ func parcourir() -> void:
 	var progressif := bouton_salle("MedicalRoomReturn_progressif")
 	var complet := bouton_salle("MedicalRoomReturn_complet")
 	if not check(progressif != null and complet != null and not progressif.disabled and not complet.disabled, "Les deux choix sont cliquables"): return
-	check(libelle(progressif, "REPRISE PROGRESSIVE") and libelle(complet, "RETOUR COMPLET À RISQUE"), "Libellés des deux décisions")
+	check(libelle(progressif, "PROGRESSIF") and libelle(complet, "COMPLET"), "Libellés des deux décisions")
 	progressif.pressed.emit()
 	if not await attendre(func(): return not app.waiting and rendez_vous().get("completed", false), "Un clic enregistre la reprise"): return
 	check(rendez_vous().get("id") == reprise.get("id") and rendez_vous().get("decision", {}).get("value") == "progressif", "Le moteur enregistre la décision sur ce rendez-vous")

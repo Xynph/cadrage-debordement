@@ -12,6 +12,7 @@ const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 ## Couleurs de la condition et de la charge : exactement celles de l'Entraînement (même donnée, même couleur).
 const Visuels = preload("res://ui/contextual/training_visuels.gd")
+const JaugeTendance = preload("res://ui/jauge_tendance.gd")
 
 ## Poste abrégé dans la liste (le poste complet reste dans le dossier et la petite fenêtre).
 const POSTES_COURTS := {"Pilier gauche": "Pilier G.", "Pilier droit": "Pilier D.", "Deuxième ligne": "2e ligne",
@@ -20,10 +21,13 @@ const POSTES_COURTS := {"Pilier gauche": "Pilier G.", "Pilier droit": "Pilier D.
 ## Enjeu de chaque suivi, en tendances : [symbole, mot, 1 favorable / 0 neutre / -1 défavorable]. Jamais l'effet exact.
 const ENJEUX := {"prudent": [["▲", "DURÉE", -1], ["▼", "RECHUTE", 1]], "standard": [["=", "DURÉE", 0], ["=", "RECHUTE", 0]],
 	"accelere": [["▼", "DURÉE", 1], ["▲", "RECHUTE", -1], ["▲", "FATIGUE", -1]]}
+## Décision de reprise en duel : [choix moteur, titre, rond, tendances CONDITION / CHARGE / RECHUTE en [sens, favorable],
+## séance qui suit]. Effets de returnToPlay (medical-decisions-v68) en tendances seulement, jamais l'ampleur.
 const RETOURS := [
-	["progressif", "REPRISE PROGRESSIVE", [["▲", "CONDITION", 1], ["▼", "CHARGE", 1]]],
-	["complet", "RETOUR COMPLET À RISQUE", [["▼", "CONDITION", -1], ["▲", "CHARGE", -1], ["▲", "RECHUTE", -1]]],
+	["progressif", "PROGRESSIF", "▲", [[1, true], [-1, true], [0, true]], "RÉCUP."],
+	["complet", "COMPLET", "!", [[-1, false], [1, false], [1, false]], "NORMALE"],
 ]
+const RETOUR_DONNEES := ["CONDITION", "CHARGE", "RECHUTE"]
 ## Charge de la prochaine séance d'un joueur valide : [mode, libellé, enjeux].
 const CHARGES := [["repos", "RÉCUPÉRATION", [["▼", "CHARGE", 1]]], ["collective", "AUTO", [["=", "CHARGE", 0]]]]
 ## Colonnes de la liste (largeurs en px de 720p ; -1 = le nom prend la place restante) : [titre, largeur, clé de tri].
@@ -436,6 +440,9 @@ func _dossier(parent: Control) -> void:
 	if player.is_empty():
 		list.add_child(_pastille("●", "JOUEUR PARTI", Charte.PERTE, px(13)))
 		return
+	if _return_allowed():
+		_duel_reprise(list, player)
+		return
 	var person := S.G.h(px(12))
 	list.add_child(person)
 	var portrait := S.G.portrait(int(player.get("portraitIndex", 0)), px(68), player)
@@ -484,10 +491,6 @@ func _dossier(parent: Control) -> void:
 	var plan := str(player.get("loadPlan", "collective"))
 	var plans := {"repos": ["●", "RÉCUP.", Charte.REPOS], "intense": ["▲", "INTENSE", Charte.INTENSIF], "normal": ["●", "NORMALE", Charte.NORMAL], "collective": ["●", "AUTO", Charte.GRIS_VERT]}
 	if plans.has(plan): etats.add_child(_pastille(plans[plan][0], "CHARGE · " + plans[plan][1], plans[plan][2], px(12)))
-	if _return_allowed():
-		for retour: Array in RETOURS:
-			var choix: String = retour[0]
-			list.add_child(_option("MedicalRoomReturn_" + choix, retour[1], retour[2], false, true, _choisir_reprise.bind(choix)))
 	list.add_child(_text("SUIVI" if injury > 0 else "PROCHAINE SÉANCE", px(15), S.GOLD, Charte.TITRE_GRAS))
 	if injury > 0:
 		var retenu := str(_followup().get("protocol", ""))
@@ -502,6 +505,116 @@ func _dossier(parent: Control) -> void:
 			var option := _option("MedicalLoad_" + mode, charge_option[1], charge_option[2], plan == mode, _editable(), _set_load.bind(mode))
 			option.set_meta("load_mode", mode)
 			list.add_child(option)
+
+## Joueur en reprise : grand portrait, nom, pastille REPRISE, puis le duel PROGRESSIF / COMPLET. « Prochaine séance »
+## attend la décision (le choix la fixe) ; un clic sur une colonne choisit et valide.
+func _duel_reprise(list: VBoxContainer, player: Dictionary) -> void:
+	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", px(12))
+	var person := HBoxContainer.new()
+	person.add_theme_constant_override("separation", px(14))
+	list.add_child(person)
+	var portrait := S.G.portrait(int(player.get("portraitIndex", 0)), px(132), player)
+	portrait.name = "MedicalPlayerPortrait"
+	portrait.set_meta("person_id", selected_id)
+	person.add_child(portrait)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", px(5))
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	S.G.fill(words)
+	person.add_child(words)
+	words.add_child(_bouton_nom(player, "MedicalDossierName", px(28), true))
+	words.add_child(_text(str(player.get("pos", "")), px(14), S.MUTED))
+	var suivi := _pastille_suivi(player, px(12))
+	if suivi != null: words.add_child(suivi)
+	var duel := HBoxContainer.new()
+	duel.name = "MedicalReturnDuel"
+	duel.add_theme_constant_override("separation", px(10))
+	S.G.fill(duel, true)
+	list.add_child(duel)
+	var cond: Variant = player.get("condition")
+	var charge: Variant = _charge(player)
+	var valeurs := [
+		[float(cond) if cond is int or cond is float else -1.0, Visuels.couleur_condition(float(cond)) if cond is int or cond is float else Charte.GRIS_VERT],
+		[float(charge) if charge != null else -1.0, Visuels.couleur_charge(float(charge)) if charge != null else Charte.GRIS_VERT],
+		[-1.0, Charte.GRIS_VERT],
+	]
+	for retour: Array in RETOURS:
+		duel.add_child(_carte_reprise(retour, valeurs))
+
+## Colonne du duel : rond et titre, une jauge à tendance par donnée (valeur actuelle + flèche, jamais l'ampleur),
+## la séance qui suit en pastille. Toute la colonne est le bouton.
+func _carte_reprise(retour: Array, valeurs: Array) -> Button:
+	var choix: String = retour[0]
+	var risque := choix == "complet"
+	var teinte := Charte.PERTE if risque else Charte.REPOS
+	var b := Button.new()
+	b.name = "MedicalRoomReturn_" + choix
+	b.set_meta("contextual_enabled", true)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.pressed.connect(_choisir_reprise.bind(choix))
+	S.G.fill(b, true)
+	var rayon := px(Charte.RAYON_CARTE)
+	var fond := Charte.PANNEAU.lerp(teinte, .16)
+	for etat in ["normal", "disabled", "hover", "pressed", "focus"]:
+		var st := Charte.style_pilule(fond.lerp(Charte.CREME, .06) if etat in ["hover", "pressed"] else fond, Color.TRANSPARENT, 0, 0)
+		st.set_corner_radius_all(rayon)
+		if risque:
+			st.border_color = teinte
+			st.set_border_width_all(maxi(2, px(2)))
+		if etat == "focus":
+			st.draw_center = false
+			st.border_color = Charte.CREME
+			st.set_border_width_all(maxi(2, px(2)))
+		b.add_theme_stylebox_override(etat, st)
+	var marge := MarginContainer.new()
+	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	S.full(marge)
+	for cote in ["left", "right", "top", "bottom"]: marge.add_theme_constant_override("margin_" + cote, px(14))
+	b.add_child(marge)
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", px(6))
+	marge.add_child(col)
+	var tete := HBoxContainer.new()
+	tete.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tete.add_theme_constant_override("separation", px(8))
+	col.add_child(tete)
+	var rond := PanelContainer.new()
+	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rond.custom_minimum_size = Vector2(px(28), px(28))
+	rond.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rond.add_theme_stylebox_override("panel", Charte.style_pilule(teinte, Color.TRANSPARENT, 0, 0))
+	var signe := _text(retour[2], px(15), Charte.CREME, Charte.TITRE_GRAS)
+	signe.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	signe.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	rond.add_child(signe)
+	tete.add_child(rond)
+	var titre := _text(retour[1], px(24), teinte.lerp(Charte.CREME, .1), Charte.TITRE_FICHE)
+	titre.clip_text = true
+	S.G.fill(titre)
+	tete.add_child(titre)
+	var tendances: Array = retour[3]
+	for i in RETOUR_DONNEES.size():
+		col.add_child(_espace())
+		col.add_child(_text(RETOUR_DONNEES[i], px(12), Charte.GRIS_VERT, Charte.TITRE_GRAS))
+		var sens: int = tendances[i][0]
+		var teinte_sens := Charte.GRIS_VERT if sens == 0 else (Charte.GAIN if tendances[i][1] else Charte.PERTE)
+		var jauge := JaugeTendance.new(valeurs[i][0], valeurs[i][1], sens, teinte_sens, i == 2 and sens > 0)
+		jauge.name = "MedicalReturnGauge_" + RETOUR_DONNEES[i]
+		jauge.custom_minimum_size.y = px(16)
+		col.add_child(jauge)
+	col.add_child(_espace())
+	col.add_child(_pastille("●", "CHARGE · " + str(retour[4]), Charte.REPOS if not risque else Charte.NORMAL, px(11)))
+	b.custom_minimum_size.y = col.get_combined_minimum_size().y + px(28)
+	marge.minimum_size_changed.connect(func(): if is_instance_valid(b): b.custom_minimum_size.y = marge.get_combined_minimum_size().y)
+	return b
+
+func _espace() -> Control:
+	var vide := Control.new()
+	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return vide
 
 ## Carte de choix : libellé, enjeu en pastilles ▲▼ ; un clic applique tout de suite. Le suivi en cours porte « ✓ EN COURS ».
 func _option(nom_noeud: String, libelle: String, enjeux: Array, retenu: bool, actif: bool, action: Callable) -> Button:
