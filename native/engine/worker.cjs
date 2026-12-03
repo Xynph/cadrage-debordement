@@ -1281,7 +1281,8 @@ function createBridge(options={}){
             managerMessage('Renfort du centre',names.join(', ')+(names.length===1?' appelé en renfort.':' appelés en renfort.'),'staff','team');
            }
           };
-          if(nativeFixture&&!nativeAt22&&sheetErrors().length)nativeRenfort();
+          // En « Je fais moi-même », refus d'abord tant qu'une place tenable par un pro reste vide : ni jeune, ni message.
+          if(nativeFixture&&!nativeAt22&&sheetErrors().length&&(nativeMode!=='manuel'||nativeEspoirs.manualImpasse(S)))nativeRenfort();
           const incomplete=nativeFixture&&(nativeAt22?!CDNationaleReducedBench?.vacancy(S):nativeMode!=='staff'&&sheetErrors().length>0);
           if(incomplete){
            if(!nativeRetenus.length)throw Error('Complète la feuille.');

@@ -170,6 +170,58 @@ test('Manuel, impasse : feuille vide non déclarée complète, rien n’est écr
   assert.equal(lire(jeu, 'S.manager.inbox.some(m=>m.title==="Renfort du centre")'), true, 'message court de l’adjoint');
 }));
 
+// Témoin hors de S (il survit à la copie d'annulation d'un refus) : messages de l'adjoint et jeunes en feuille à cet instant.
+const TEMOIN_MESSAGES = `globalThis.rl27Temoin=[];{const m=managerMessage;managerMessage=function(titre,...reste){
+    globalThis.rl27Temoin.push({titre,jeunes:club().players.filter(p=>p.espoirLoan).length});return m.call(this,titre,...reste);};}`;
+
+test('Manuel, impasse partielle : le coup d’envoi refusé ne place aucun jeune ni n’envoie de message (simulation rapide intacte)', () => monde({ hebdomadaire: true, rapide: true }, jeu => {
+  M.jusquAuMatch(jeu, creer(jeu, 'manuel', 0));
+  run(jeu, SANS_PILIER_GAUCHE + 'S.trained=true;' + JOUR_DU_MATCH);
+  run(jeu, TEMOIN_MESSAGES);
+  assert.equal(jeu.call('snapshot').meta.feuille.complete, false, 'des places tenables par un pro restent vides');
+  const refus = jeu.brut('begin_match');
+  assert.equal(refus.ok, false);
+  assert.match(refus.error, /Complète la feuille\./u);
+  assert.deepEqual(lire(jeu, 'globalThis.rl27Temoin'), [], 'refus d’abord : aucun renfort, aucun message');
+  assert.deepEqual(feuille(jeu), VIDE);
+  assert.deepEqual(jeunes(jeu), []);
+  // La simulation rapide n'est pas arrêtée : le manager remplit les places tenables, le centre couvre la place impossible.
+  run(jeu, SANS_PILIER_GAUCHE + 'S.trained=true;' + JOUR_DU_MATCH);
+  const pros = lire(jeu, '(()=>{const s=buildSheet(club());return [...s.lineup,...s.bench]})()');
+  run(jeu, `S.lineup=${JSON.stringify(pros.slice(0, 15))};S.reserves=${JSON.stringify(pros.slice(15))};`);
+  const coup = jeu.brut('begin_match');
+  assert.equal(coup.ok, true, coup.error);
+  assert.ok(coup.model.live, 'coup d’envoi');
+  assert.deepEqual(lire(jeu, 'globalThis.rl27Temoin.map(m=>m.titre)'), ['Renfort du centre']);
+}));
+
+test('Manuel, League One : impasse de quota, feuille déclarée complète et le staff complète au coup d’envoi', () => monde({ hebdomadaire: true }, jeu => {
+  M.jusquAuMatch(jeu, creer(jeu, 'manuel', 70));
+  assert.equal(lire(jeu, 'CDWorldJapanQuota.activeClub(S,S.club)'), true, 'club qui inscrit ses joueurs');
+  run(jeu, JOUR_DU_MATCH + 'S.trained=true;');
+  // A-1 disponibles ramenés à 13 (première ligne épargnée) : la feuille en exige 14 au moins, 6 B/C au plus.
+  run(jeu, `{const c=club(),ids=CDWorldJapanQuota.registrationIds(S,c);
+    const a1=c.players.filter(p=>!p.injury&&ids.has(p.id)&&CDWorldJapanQuota.classified(S,p).category==='A-1');
+    for(const p of a1.filter(p=>!['Pilier gauche','Pilier droit','Talonneur'].includes(p.pos)).slice(0,Math.max(0,a1.length-13)))p.injury=4;}`);
+  assert.equal(lire(jeu, `(()=>{const c=club(),ids=CDWorldJapanQuota.registrationIds(S,c);
+    return c.players.filter(p=>!p.injury&&ids.has(p.id)&&CDWorldJapanQuota.classified(S,p).category==='A-1').length})()`), 13);
+  assert.equal(lire(jeu, 'nativeSystems.domain("espoirsMatch").impasse(S)'), true, 'aucune feuille professionnelle possible');
+  // Le manager met la meilleure feuille professionnelle possible ; des places restent ouvertes, aucune n'est impossible.
+  const pros = lire(jeu, '(()=>{const s=buildSheet(club());return [...s.lineup,...s.bench]})()');
+  assert.ok(pros.some(id => !id), 'quota : places ouvertes');
+  run(jeu, `S.lineup=${JSON.stringify(pros.slice(0, 15))};S.reserves=${JSON.stringify(pros.slice(15))};`);
+  run(jeu, TEMOIN_MESSAGES);
+  const statut = jeu.call('snapshot').meta.feuille;
+  assert.equal(statut.complete, true, 'impasse de quota : feuille déclarée complète');
+  assert.equal(statut.impasse, true);
+  const coup = jeu.brut('begin_match');
+  assert.equal(coup.ok, true, coup.error);
+  assert.ok(coup.model.live, 'jamais de carrière bloquée : coup d’envoi');
+  assert.equal(lire(jeu, 'sheetErrors().length'), 0, 'feuille du match réglementaire');
+  assert.deepEqual(lire(jeu, 'globalThis.rl27Temoin.map(m=>m.titre)'), ['Renfort du centre'], 'message court de l’adjoint');
+  assert.ok(lire(jeu, 'globalThis.rl27Temoin[0].jeunes') > 0, 'des jeunes complètent la feuille');
+}));
+
 test('Manuel → staff en cours de saison : le staff compose dès le choix', () => monde({ hebdomadaire: true }, jeu => {
   creer(jeu, 'manuel');
   assert.deepEqual(feuille(jeu), VIDE);
