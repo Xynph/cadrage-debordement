@@ -14,6 +14,7 @@ const Club = preload("res://ui/club_views.gd")
 const Packs = preload("res://ui/pack_views.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
 const Defis = preload("res://ui/creation_options/defis.gd")
+const DossierClub = preload("res://ui/immersive08/creation_dossier_club.gd")
 const Kit = preload("res://ui/creation_options/kit.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const President = preload("res://ui/creation_options/president_word.gd")
@@ -378,34 +379,39 @@ static func _dossier(app: Control, row: HBoxContainer, ctx: Dictionary, screen: 
 	column.name = "CreationDossier"
 	frame.add_child(column)
 	var selected: Dictionary = ctx.selected
+	var dossier_monde: bool = ctx.mode == "world-champ" and not selected.is_empty()
+	var compacte := screen.y <= 720
 	_bandeau(app, column, ctx, screen)
 	var body := C.margin(0)
 	for edge in ["left", "right"]: body.add_theme_constant_override("margin_" + edge, C.px(32))
-	body.add_theme_constant_override("margin_top", C.px(18))
-	body.add_theme_constant_override("margin_bottom", C.px(16))
+	body.add_theme_constant_override("margin_top", C.px(10 if dossier_monde and compacte else 18))
+	body.add_theme_constant_override("margin_bottom", C.px(8 if dossier_monde and compacte else 16))
 	C.fill(body, true)
 	column.add_child(body)
-	var content := C.v(10)
+	var content := C.v(6 if dossier_monde and compacte else 10)
 	body.add_child(content)
 	if selected.is_empty(): _resume_championnat(app, content, ctx)
 	else: _chiffres_club(app, content, ctx)
+	if dossier_monde: DossierClub.rangs(content, selected)
 	_bouton_suivant(app, content, ctx)
-	# Bas du panneau défilant à petite taille (mot du président, rivalités, Gabi) : rien n'est jamais coupé.
+	# Le bas du panneau garde son défilement de secours sous « Continuer ».
 	var lower := ScrollContainer.new()
 	lower.name = "CreationDossierMore"
 	lower.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	lower.follow_focus = true
 	C.fill(lower, true)
 	content.add_child(lower)
-	var more := C.v(12)
+	var more := C.v(6 if dossier_monde else 12)
 	C.fill(more, true)
 	lower.add_child(more)
+	if dossier_monde:
+		DossierClub.palmares(app, row.get_parent() as Control, more, selected, compacte)
+	var spring := Control.new()
+	spring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	C.fill(spring, true)
 	if not selected.is_empty():
 		if bool(app.management_ui.get(FORMAT, false)): _format(app, more, str(ctx.division), true)
 		else: _president_et_rivaux(app, more, ctx)
-		var spring := Control.new()
-		spring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		C.fill(spring, true)
 		more.add_child(spring)
 		if not Entry.creation_format(app, str(ctx.division)).is_empty():
 			var open := bool(app.management_ui.get(FORMAT, false))
@@ -415,13 +421,18 @@ static func _dossier(app: Control, row: HBoxContainer, ctx: Dictionary, screen: 
 			link.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			more.add_child(link)
 	else:
-		var spring := Control.new()
-		spring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		C.fill(spring, true)
 		more.add_child(spring)
 	more.add_child(C.rule())
 	_gabi(app, more, ctx)
-	lower.resized.connect(_tenir.bind(lower, more, column.find_child("CreationBanner", false, false), content))
+	var banner := column.get_node("CreationBanner") as Control
+	if dossier_monde:
+		if not compacte: DossierClub.ajouter_photo(content, selected)
+		var facts := content.get_node_or_null("CreationClubFacts") as GridContainer
+		var ajuster := DossierClub.ajuster.bind(lower, more, banner, facts)
+		lower.resized.connect(ajuster, CONNECT_DEFERRED)
+		more.minimum_size_changed.connect(ajuster, CONNECT_DEFERRED)
+	else:
+		lower.resized.connect(_tenir.bind(lower, more, banner, content))
 
 ## Le bas du panneau (président, rivaux, Gabi) tient sans défilement : s'il manque de la place (1280 × 720, quatre rivaux,
 ## palier sur deux lignes…), la photo du bandeau se resserre jusqu'au nom du club, puis « Fondé en » et « Ville » s'effacent.
@@ -581,9 +592,13 @@ static func _chiffres_club(app: Control, content: VBoxContainer, ctx: Dictionary
 	var last := _saison_passee(selected)
 	if not last.is_empty(): _ligne(table, "Saison passée", "%s · %s" % ["Champion" if last.court == "champion" else str(last.court),_competition_name(app, str(selected.get("division", "")))])
 	var history: Dictionary = selected.get("history", {}) if selected.get("history") is Dictionary else {}
-	if history.has("founded"): _ligne(table, "Fondé en", str(int(history.founded)))
-	var city := Entry._territory(selected)
-	if not city.is_empty(): _ligne(table, "Ville", city)
+	if history.has("founded"): _ligne(table, "Fondé en", str(int(history.founded))).name = "CreationFondation"
+	if ctx.mode == "world-champ":
+		var lieu := DossierClub.localisation(selected)
+		if not lieu[1].is_empty(): _ligne(table, lieu[0], lieu[1]).name = "CreationLocalisation"
+	else:
+		var city := Entry._territory(selected)
+		if not city.is_empty(): _ligne(table, "Ville", city)
 
 ## Un chiffre du panneau trie la grille selon sa mesure (un chiffre ne reste jamais sans effet).
 static func _trier_au_clic(app: Control, figure: Control, key: String) -> void:
@@ -597,13 +612,14 @@ static func _trier_au_clic(app: Control, figure: Control, key: String) -> void:
 		app.management_ui[TRI] = key
 		app._render())
 
-static func _ligne(table: GridContainer, caption: String, value: String) -> void:
+static func _ligne(table: GridContainer, caption: String, value: String) -> Label:
 	var key := _etiquette(caption)
 	key.custom_minimum_size.x = C.px(176)
 	table.add_child(key)
 	var text := C.wrap(value, 17, C.IVORY)
 	C.fill(text)
 	table.add_child(text)
+	return key
 
 ## Action principale de l'étape : or (seule exception hors coque), bord droit incliné, raison écrite si inactive.
 static func _bouton_suivant(app: Control, content: VBoxContainer, ctx: Dictionary) -> void:

@@ -501,10 +501,173 @@ func run() -> void:
 	await echap_selection_seule()
 	await qualites_en_fourchette()
 	await echap_avec_carriere()
+	await dossier_club_monde()
 	print("CREATION_DA ", JSON.stringify({"checks": checks, "failures": failures}))
 	app.queue_free()
 	await settle()
 	quit(0 if failures.is_empty() else 1)
+
+func dossier_club_monde() -> void:
+	Entry.begin_creation(app)
+	await wait_engine()
+	await press("CreationCountry_FR")
+	await press("CreationDivision_elite")
+	await press("CreationClub0")
+	localisation_dossier("Ville", "Toulouse")
+	await press("CreationCountry_JP")
+	await press("CreationDivision_jlo-d1")
+	await press("CreationClub68")
+	localisation_dossier("Région", "Kantō, Japon")
+	await press("CreationCountry_FR")
+	await press("CreationDivision_nationale")
+	await press("CreationClub88")
+	localisation_dossier("Région", "Sud-Ouest, France")
+	await press("CreationCountry_GB")
+	await press("CreationDivision_prem")
+	await press("CreationClub30")
+	var fiche: Dictionary = {}
+	for club: Dictionary in app.pack_manager.creation_catalogue():
+		if int(club.id) == 30:
+			fiche = club.get("startingRoster", {})
+			break
+	for resolution: Vector2i in [Vector2i(2560, 1440), Vector2i(1440, 900), Vector2i(1280, 720)]:
+		root.size = resolution
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(resolution)
+		app._render()
+		await settle(12)
+		localisation_dossier("Pays", "Royaume-Uni")
+		rangs_dossier(fiche, resolution)
+		var liste := node("CreationPalmaresListe")
+		var bouton := node("CreationPalmaresBouton") as Button
+		var photo := node("CreationPhotoVille")
+		var photo_visible := visible_dossier(photo) and bool(photo.get_meta("has_photo", false))
+		if resolution.y == 720:
+			check(visible_dossier(bouton) and not bouton.disabled and not visible_dossier(liste) and not visible_dossier(photo),
+				"1280×720 : bouton Palmarès sans liste ni photo")
+		else:
+			check(palmares_club30_visible(liste) and not visible_dossier(bouton) and photo_visible,
+				"%s : lignes de palmarès et photo de ville visibles ensemble" % resolution)
+		geometrie_dossier(resolution, bouton if resolution.y == 720 else liste, photo if resolution.y != 720 else null)
+		await shot("dossier-monde-%dx%d" % [resolution.x, resolution.y])
+		if resolution.y == 900: await dossier_donnees_absentes()
+	await fenetre_palmares()
+
+func visible_dossier(element: Control) -> bool:
+	return element != null and element.is_visible_in_tree() and element.size.x > 0 and element.size.y > 0
+
+func palmares_club30_visible(element: Control) -> bool:
+	if not visible_dossier(element): return false
+	var resultats := element.find_child("CreationHonours", true, false) as Control
+	if not visible_dossier(resultats) or resultats.get_child_count() != 3: return false
+	return resultats.find_children("*", "Label", true, false).any(func(ligne: Label) -> bool:
+		return visible_dossier(ligne) and "7 titres · 2025" in ligne.text)
+
+func localisation_dossier(intitule: String, lieu: String) -> void:
+	var libelle := node("CreationLocalisation") as Label
+	var valeur: Label = null
+	if libelle != null and libelle.get_index() + 1 < libelle.get_parent().get_child_count():
+		valeur = libelle.get_parent().get_child(libelle.get_index() + 1) as Label
+	check(visible_dossier(libelle) and visible_dossier(valeur) and libelle.text.to_lower() == intitule.to_lower() and valeur.text == lieu,
+		"Localisation du club · %s %s" % [intitule, lieu])
+
+func rangs_dossier(fiche: Dictionary, resolution: Vector2i) -> void:
+	for group: Array in [["Atout", "strengthDetail", "Atout actuel"], ["Marge", "weaknessDetail", "Marge de progression"]]:
+		var detail: Dictionary = fiche.get(group[1], {})
+		var titulaire := node("CreationRang%sTitulaires" % group[0]) as Label
+		var titre_present := titulaire != null and titulaire.get_parent().find_children("*", "Label", false, false).any(func(titre: Label) -> bool:
+			return visible_dossier(titre) and titre.text == group[2])
+		check(titre_present, "%s · intitulé du repère %s" % [resolution, group[2]])
+		for role: Array in [["Titulaires", "Titulaires", "starters"], ["Remplacants", "Remplaçants", "reserves"]]:
+			var label := node("CreationRang%s%s" % [group[0], role[0]]) as Label
+			var line: Dictionary = detail.get(role[2], {})
+			var rank := int(line.get("rank", 0))
+			var total := int(detail.get("clubs", 0))
+			var ordinal := "%d%s" % [rank, "er" if rank == 1 else "e"]
+			var egalite := " ex æquo" if bool(line.get("tied", false)) else ""
+			var texte := "%s · %s%s / %d" % [role[1], ordinal, egalite, total]
+			check(visible_dossier(label) and rank > 0 and total >= rank and label.text == texte,
+				"%s · %s · %s" % [resolution, group[0], texte])
+
+func geometrie_dossier(resolution: Vector2i, palmares: Control, photo: Control) -> void:
+	var dossier := node("CreationDossier")
+	var suite := node("CreationNext") as Button
+	var bas := node("CreationDossierMore") as ScrollContainer
+	var page := app.entry_scroll as ScrollContainer
+	var fiche_tient := visible_dossier(dossier) and visible_dossier(suite) and visible_dossier(palmares)
+	if fiche_tient:
+		var cadre := dossier.get_global_rect().grow(1)
+		fiche_tient = root.get_visible_rect().grow(1).encloses(cadre.grow(-1)) and cadre.encloses(suite.get_global_rect())
+		if bas != null:
+			var cadre_bas := bas.get_global_rect().grow(1)
+			fiche_tient = fiche_tient and cadre_bas.encloses(palmares.get_global_rect())
+			if photo != null:
+				fiche_tient = fiche_tient and not bas.get_global_rect().intersects(photo.get_global_rect())
+		for enfant: Control in dossier.find_children("*", "Control", true, false):
+			if enfant.is_visible_in_tree() and (enfant is Label or enfant is BaseButton or enfant == palmares or enfant == photo):
+				fiche_tient = fiche_tient and cadre.encloses(enfant.get_global_rect())
+	check(fiche_tient and not suite.disabled and (bas == null or not bas.get_v_scroll_bar().visible) and (page == null or not page.get_v_scroll_bar().visible),
+		"Dossier, palmarès et Continuer en entier, sans défilement · %s" % resolution)
+
+func dossier_donnees_absentes() -> void:
+	var catalogue: Array = app.pack_manager.creation_catalogue()
+	var index := catalogue.find_custom(func(club: Dictionary) -> bool: return int(club.id) == 30)
+	if index < 0:
+		check(false, "Club témoin du dossier sans données présent dans le Monde")
+		return
+	var affiches := visible_dossier(node("CreationComparison")) and palmares_club30_visible(node("CreationPalmaresListe")) and visible_dossier(node("CreationPhotoVille"))
+	var original: Dictionary = catalogue[index]
+	var incomplet := original.duplicate(true)
+	incomplet.erase("history")
+	incomplet.erase("startingRoster")
+	# L’identifiant du club reste celui de l’aperçu moteur. Seul l’identifiant d’image sort de l’atlas.
+	var identite: Dictionary = incomplet.get("presentation", incomplet)
+	identite = identite.duplicate()
+	identite["id"] = 10000
+	identite.erase("photos")
+	identite.erase("licensedTerritoryArchive")
+	incomplet["presentation"] = identite
+	catalogue[index] = incomplet
+	app._render()
+	await settle()
+	var suite := node("CreationNext") as Button
+	var bas := node("CreationDossierMore") as ScrollContainer
+	check(affiches and node("CreationComparison") == null and node("CreationPalmaresListe") == null
+		and node("CreationPalmaresBouton") == null and node("CreationPhotoVille") == null
+		and visible_dossier(suite) and not suite.disabled and (bas == null or not bas.get_v_scroll_bar().visible),
+		"Sans données : les trois blocs disparaissent et Continuer reste utilisable")
+	catalogue[index] = original
+	app._render()
+	await settle()
+
+func clic_dossier(position: Vector2) -> void:
+	souris(position, true)
+	await process_frame
+	souris(position, false)
+	await settle()
+
+func fenetre_palmares() -> void:
+	for geste: String in ["✕", "Échap", "clic à côté", "changement de club", "changement d’écran"]:
+		var bouton := node("CreationPalmaresBouton") as Button
+		if visible_dossier(bouton): await clic_dossier(bouton.get_global_rect().get_center())
+		var fenetre := app.find_child("CreationPalmaresFenetre", true, false) as Control
+		var fermer := fenetre.find_child("CreationPalmaresFermer", true, false) as Button if fenetre != null else null
+		check(palmares_club30_visible(fenetre) and visible_dossier(fermer), "Le bouton ouvre le palmarès avant « %s »" % geste)
+		if not visible_dossier(fenetre) or not visible_dossier(fermer): continue
+		match geste:
+			"✕": await clic_dossier(fermer.get_global_rect().get_center())
+			"Échap": await echap()
+			"clic à côté": await clic_dossier(Vector2(4, 4))
+			"changement de club": await press("CreationClub31")
+			"changement d’écran": await press("CreationNext")
+		var fermee := not is_instance_valid(fenetre) and app.find_child("CreationPalmaresFenetre", true, false) == null
+		if geste == "changement d’écran":
+			check(fermee and etape_carriere(), "Le palmarès se ferme en quittant le choix du club")
+		elif geste == "changement de club":
+			check(fermee and etape_club() and int(app.management_ui.get(Entry.CREATION_SELECTION, -1)) == 31,
+				"Le palmarès se ferme quand le club change")
+			await press("CreationClub30")
+		else:
+			check(fermee and etape_club() and root.gui_get_focus_owner() == bouton, "« %s » ferme le palmarès et rend le focus au bouton" % geste)
 
 ## Une carrière déjà chargée ne change rien à la création : Échap à l'étape 2 revient à l'étape 1.
 func echap_avec_carriere() -> void:
