@@ -142,6 +142,9 @@ func _clocks() -> void:
 	var model: Dictionary = app.model.duplicate(false)
 	for pair: Array in [["halftime","MI-TEMPS",true],["resumed","65′",false],["tactical","65′",true],["extraStart","80′",false],["extraPause","80′",true],["extraSecond","90′",false],["finished","TERMINÉ",true]]:
 		model["live"] = fixtures[pair[0]]
+		# Données de rejeu absentes : en direct standard, la régie reste là et doit rendre la main.
+		_check(not model.live.has("direct"), "Clock fixture carries no replay data: " + pair[0])
+		if parcours == "standard": _check(app.match_screen.regie != null, "Standard clock state keeps its replay director: " + pair[0])
 		app.match_screen.update_frame(model)
 		_check(app.match_screen.clock.text == pair[1], "Actual native clock state " + pair[0] + " displays " + pair[1])
 		_check(app.match_screen.stage._paused == pair[2], "Actual renderer motion follows current pause state: " + pair[0])
@@ -234,7 +237,7 @@ func _run() -> void:
 		await _offices()
 	else:
 		await _bench()
-		if parcours == "repli": _clocks()
+		_clocks()
 	var pid: int = app.bridge.child_pid
 	app.bridge.stop()
 	deadline = Time.get_ticks_msec() + 2500

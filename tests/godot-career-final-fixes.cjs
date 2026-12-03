@@ -214,9 +214,7 @@ if(require.main===module)test('Actual Godot bench in both live modes, clock and 
  const fixtureFile=path.join(root,'fixtures.json');
  const ecrire=({text},nom)=>{const file=path.join(root,nom+'.json');fs.writeFileSync(file,text);return file;};
  const banc={before20:ecrire(before20,'before20'),after20:ecrire(after20,'after20'),twoVacancies:ecrire(twoVacancies,'twoVacancies')};
- const fichesStandard=path.join(root,'banc.json');
- fs.writeFileSync(fichesStandard,JSON.stringify(banc));
  fs.writeFileSync(fixtureFile,JSON.stringify({...banc,halftime:halftime.model.live,resumed:resumed.model.live,tactical:tactical.model.live,extraStart:extraStart.model.live,extraPause:extraPause.model.live,extraSecond:extraSecond.model.live,finished:finished.model.live}));
  await t.test('Direct de repli : banc, chrono et prolongation',()=>lancerGodot(executable,root,fixtureFile,'repli'));
- await t.test('Direct standard : banc',()=>lancerGodot(executable,root,fichesStandard,'standard'));
+ await t.test('Direct standard : banc, chrono sans données de rejeu et prolongation',()=>lancerGodot(executable,root,fixtureFile,'standard'));
 });
