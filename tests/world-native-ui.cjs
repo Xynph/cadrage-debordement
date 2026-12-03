@@ -1,16 +1,16 @@
 'use strict';
-process.env.CD_MODES_HERITES='1'; // Anciens modes de carrière (non-Monde) : test à migrer vers le mode Monde.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {spawnSync} = require('node:child_process');
 const {test} = require('node:test');
 const {crc32} = require('../native/engine/media-packs.cjs');
 
-const godot = process.env.CD_GODOT_EXECUTABLE;
-const project = process.env.CD_WORLD_UI_PROJECT;
-const proofRoot = process.env.CD_WORLD_UI_PROOF;
+const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
+const project = process.env.CD_WORLD_UI_PROJECT || path.resolve(__dirname, '../native/godot');
+const proofRoot = process.env.CD_WORLD_UI_PROOF || os.tmpdir();
 
 function writePack(file, databaseId, id, name, club, clubName, abbr, competitions = []) {
  const manifest = {schema:'cd-identity-pack-v1', id, name, version:'1', databaseId,
@@ -44,22 +44,22 @@ function writePack(file, databaseId, id, name, club, clubName, abbr, competition
  fs.writeFileSync(file,Buffer.concat([...locals,listing,end]));
 }
 
-test('Godot natif : création mondiale, packs par édition, calendrier, poules et retour France 30', {
- skip:!(godot&&project&&proofRoot)&&'SDK, projet et dossier de preuve isolés requis',
-},()=>{
+test('Godot natif : création Monde, packs de création et de carrière, calendrier et poules', ()=>{
+ assert.ok(godot, 'CD_GODOT_EXECUTABLE ou CD_GODOT_EXE est requis.');
  fs.mkdirSync(proofRoot,{recursive:true});
  const proof = fs.mkdtempSync(path.join(proofRoot,'world-ui-'));
- const world = path.join(proof,'world.zip'), france = path.join(proof,'france.zip'), champ = path.join(proof,'champ.zip');
- writePack(world,require('../native/engine/world-registry.json').id,'world-ui','Identités Monde test',30,'Bath témoin','BAT');
- writePack(france,require('../dist/rugby-common-rosters.js').id,'france-ui','Identités France test',0,'Toulouse témoin','TLS');
- writePack(champ,require('../native/engine/world-champ-extension.json').id,'champ-ui','Identités Monde complet test',0,'Club Monde complet témoin','TEM',[
+ const bath = path.join(proof,'bath.zip'), incompatible = path.join(proof,'incompatible.zip'), champ = path.join(proof,'champ.zip');
+ const databaseId = require('../native/engine/world-champ-extension.json').id;
+ writePack(bath,databaseId,'world-ui-bath','Identités Bath test',30,'Bath témoin','BAT');
+ writePack(incompatible,'world-ui-incompatible','world-ui-refus','Identités incompatibles test',0,'Club incompatible témoin','TLS');
+ writePack(champ,databaseId,'champ-ui','Identités Monde complet test',0,'Club Monde complet témoin','TEM',[
   ['elite','Championnat Élite témoin','Élite témoin'],
   ['accession','Championnat Accession témoin','Accession témoin'],
   ['nationale','Championnat Nationale témoin','Nationale témoin'],
  ]);
  const run = spawnSync(godot,['--headless','--audio-driver','Dummy','--max-fps','120','--path',project,'--script',path.resolve(__dirname,'world-native-ui.gd')],{
   encoding:'utf8',windowsHide:true,timeout:150000,
-  env:{...process.env,CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_SELF_TEST:'0',CD_GODOT_DATA_DIR:path.join(proof,'profile'),CD_WORLD_UI_WORLD_PACK:world,CD_WORLD_UI_FRANCE_PACK:france,CD_WORLD_UI_CHAMP_PACK:champ},
+  env:{...process.env,CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_SELF_TEST:'0',CD_GODOT_SEED:'4242',CD_GODOT_DATA_DIR:path.join(proof,'profile'),CD_WORLD_UI_BATH_PACK:bath,CD_WORLD_UI_INCOMPATIBLE_PACK:incompatible,CD_WORLD_UI_CHAMP_PACK:champ},
  });
  const output = (run.stdout||'')+(run.stderr||'');
  fs.writeFileSync(path.join(proof,'godot-world-ui.log'),output);

@@ -52,9 +52,13 @@ func _pick_slot(slot: int) -> bool:
 	var surface: Control = app.match_screen
 	if not surface.equipe.visible: surface.ouvrir_equipe()
 	_check(surface.equipe.medaillons.size() == 15, "Les quinze postes réels restent sélectionnables, y compris les postes vacants")
-	if not surface.equipe.medaillons.has(slot): return false
+	var present: bool = surface.equipe.medaillons.has(slot)
+	_check(present, "Le médaillon du poste %d est présent" % slot)
+	if not present: return false
 	if surface.equipe.poste_choisi != slot: surface.equipe.choisir_poste(slot)
-	return surface.equipe.poste_choisi == slot
+	var choisi: bool = surface.equipe.poste_choisi == slot
+	_check(choisi, "Le médaillon du poste %d est sélectionné" % slot)
+	return choisi
 
 func _tuile(id: String) -> Button:
 	return app.match_screen.equipe.tuiles.get(id)
@@ -71,12 +75,13 @@ func _incoming_permissions(slot: int) -> void:
 		_check(_tuile(str(player.id)) != null and _eligible(str(player.id)) == (player.id in allowed), "Entrant permission follows native slot: " + player.name)
 
 func _bench() -> void:
-	await _command("import", {"text":fixtures.before20.text})
+	await _command("import", {"text":FileAccess.get_file_as_string(fixtures.before20)})
 	app._navigate("Match")
 	var panel: Node = app.match_screen
+	_check(panel != null and panel.regie == null, "Le vrai direct utilise le repli sans régie")
 	_check(panel.has_method("_toggle_drawer"), "Le banc appartient au direct contextuel actuel")
 	if _pick_slot(8): _incoming_permissions(8)
-	await _command("import", {"text":fixtures.after20.text})
+	await _command("import", {"text":FileAccess.get_file_as_string(fixtures.after20)})
 	panel = app.match_screen
 	if _pick_slot(8):
 		_incoming_permissions(8)
@@ -97,7 +102,7 @@ func _bench() -> void:
 		_tuile(incoming).pressed.emit()
 		await _wait()
 		_check(app.last_error.is_empty() and app.model.live.lineup[8] is Dictionary and app.model.live.lineup[8].id == incoming, "Vacant bench button sends a successful real native change")
-	await _command("import", {"text":fixtures.twoVacancies.text})
+	await _command("import", {"text":FileAccess.get_file_as_string(fixtures.twoVacancies)})
 	panel = app.match_screen
 	if _pick_slot(6):
 		_incoming_permissions(6)
@@ -110,8 +115,10 @@ func _bench() -> void:
 		_check(app.last_error.is_empty() and app.model.live.lineup[5] == null and app.model.live.lineup[6] is Dictionary and app.model.live.lineup[6].id == incoming, "Second vacancy is filled through the UI without changing the first")
 
 func _clocks() -> void:
-	for pair in [["halftime","MI-TEMPS",true],["resumed","66 min",false],["tactical","66 min",true],["extraStart",str(int(fixtures.extraStart.model.live.minute)) + " min",false],["extraPause",str(int(fixtures.extraPause.model.live.minute)) + " min",true],["extraSecond",str(int(fixtures.extraSecond.model.live.minute)) + " min",false],["finished","TERMINÉ",true]]:
-		app.match_screen.update_frame(fixtures[pair[0]].model)
+	var model: Dictionary = app.model.duplicate(false)
+	for pair: Array in [["halftime","MI-TEMPS",true],["resumed","65′",false],["tactical","65′",true],["extraStart","80′",false],["extraPause","80′",true],["extraSecond","90′",false],["finished","TERMINÉ",true]]:
+		model["live"] = fixtures[pair[0]]
+		app.match_screen.update_frame(model)
 		_check(app.match_screen.clock.text == pair[1], "Actual native clock state " + pair[0] + " displays " + pair[1])
 		_check(app.match_screen.stage._paused == pair[2], "Actual renderer motion follows current pause state: " + pair[0])
 
@@ -131,6 +138,8 @@ func _current_office(model: Dictionary) -> void:
 	var explicit_venue: String = str(model.next.get("venue", ""))
 	if neutral and explicit_venue.is_empty():
 		_check(venue == null, "Unspecified neutral venue never claims the home stadium")
+	elif neutral:
+		_check(venue != null and venue.text == explicit_venue and venue.text != str(model.next.home.presentation.stadium), "Neutral ground displays its own venue")
 	elif not neutral:
 		_check(venue != null and venue.text == str(model.next.home.presentation.stadium), "Current office emits actual home stadium")
 	var honest_art := false

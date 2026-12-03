@@ -47,15 +47,16 @@ func run() -> void:
 	while app.model.is_empty() and Time.get_ticks_msec() < deadline: await process_frame
 	check(not app.model.is_empty(), "Projection initiale reçue")
 	app.timer.stop()
-	await command("new_career", {"club":0, "mode":"common"})
+	await command("new_career", {"club":0, "mode":"world-champ"})
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	var nav: Node = app.navigation_controller
 	app._navigate("Bureau")
 	await settle()
 	var player_id := str(app.model.squad[0].id)
 	var market_id := str(app.model.market[0].id)
-	await command("export")
-	var before: Dictionary = JSON.parse_string(app.model.meta.exportText).state
+	# Le Monde peut exporter une enveloppe compressée. La preuve porte sur l’état complet avant réduction.
+	await command("export", {"proof":true})
+	var before := str(app.model.meta.get("exportRoundTripSha256", ""))
 	var save_path := str(app.model.meta.dataDir).path_join("donnees.json")
 	var saved := FileAccess.get_file_as_bytes(save_path)
 	var previous_command: String = app.last_command
@@ -75,12 +76,21 @@ func run() -> void:
 	app.management_ui.preparation = {"tab":0, "outer":[0,0,0], "attack":1, "defense":2, "focus":["","",""]}
 	check(nav.open_entity({"kind":"player", "id":market_id}), "Même contrat joueur ouvre la piste connue hors club")
 	await settle()
-	check(app.route == "Recrutement" and app.management_ui.market.navigation_id == market_id, "Dossier hors club strictement filtré par ID")
+	var market_profile := app.find_child("ImmersivePlayerFull", true, false) as Control
+	check(app.route == "Recrutement" and market_profile != null and market_profile.is_visible_in_tree() and market_profile.get_meta("player_id", "") == market_id and market_profile.get_meta("fiche_source", "") == "market", "Fiche hors club affichée pour l’ID exact")
 	app.management_ui.immersive_training.fatigue_load_bin = 4
 	nav._travel(-1)
 	await settle()
 	check(app.route == "Effectif" and app.selected_player == player_id and app.management_ui.immersive_player_tab == 3, "Retour rétablit fiche et section précédentes")
 	check(app.management_ui.immersive_training == training_draft, "Retour préserve les filtres, tri et brouillon de charge")
+	check(nav.open_entity({"kind":"player", "id":market_id, "section":"liste"}), "Lien vers la liste de recrutement ouvert par ID")
+	await settle()
+	check(app.route == "Recrutement" and app.management_ui.market.navigation_id == market_id, "Liste hors club strictement filtrée par ID")
+	var market_rows := app.find_children("MarketPlayer_*", "Button", true, false)
+	check(market_rows.size() == 1 and (market_rows[0] as Button).is_visible_in_tree() and market_rows[0].get_meta("player_id", "") == market_id, "La liste affiche uniquement la ligne de l’ID demandé")
+	nav._travel(-1)
+	await settle()
+	check(app.route == "Effectif" and app.selected_player == player_id and app.management_ui.immersive_player_tab == 3, "Retour de la liste à la fiche contrat d’origine")
 	var blocker := AcceptDialog.new()
 	blocker.name = "EntityNavigationBusinessDialog"
 	app.add_child(blocker)
@@ -131,9 +141,9 @@ func run() -> void:
 	check(link.focus_mode == Control.FOCUS_ALL and link.accessibility_name.contains("Nom connu") and link.get_meta("entity_id") == player_id, "Lien clavier et libellé accessible partagent le même ID")
 	link.queue_free()
 	check(app.last_command == previous_command, "Toutes les ouvertures restent sans commande worker")
-	check(saved == FileAccess.get_file_as_bytes(save_path), "Sauvegarde sportive inchangée octet pour octet")
-	await command("export")
-	check(before == JSON.parse_string(app.model.meta.exportText).state, "État sportif et RNG exportés strictement inchangés")
+	check(not saved.is_empty() and saved == FileAccess.get_file_as_bytes(save_path), "Sauvegarde sportive inchangée octet pour octet")
+	await command("export", {"proof":true})
+	check(before.length() == 64 and before == str(app.model.meta.get("exportRoundTripSha256", "")), "État sportif intégral et RNG exportés strictement inchangés")
 	var speech_id := int(app.coach.speech._id) if is_instance_valid(app.coach) else 0
 	check(speech_requests == 0 and speech_starts == 0 and speech_id == 0, "Silence : zéro demande, zéro début et identifiant zéro")
 	print("ENTITY_SPEECH ", JSON.stringify({"requests":speech_requests,"starts":speech_starts,"id":speech_id}))

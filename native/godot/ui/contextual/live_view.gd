@@ -228,7 +228,7 @@ func update_frame(value: Dictionary) -> void:
 		_poser_plaques(teams)
 	var scores: Array = live.get("score", [0, 0])
 	score.text = "%d — %d" % [int(scores[0]), int(scores[1])]
-	clock.text = "%d′" % int(live.get("minute", 0))
+	clock.text = str(live.get("horloge", "%d′" % int(live.get("minute", 0))))
 	if live.get("finished", false): clock.text = "TERMINÉ"
 	elif live.get("atBreak", false): clock.text = "MI-TEMPS"
 	meteo_ligne.text = Meteo.bandeau(live)
