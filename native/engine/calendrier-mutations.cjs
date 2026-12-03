@@ -302,7 +302,8 @@ function calSemaine(){
   const p=x.clubId===S.club?player(x.playerId):null;
   if(!p){x.etat='tombe';continue;}
   if(p.contractEnd>x.saison){x.etat='annule';x.fin=j;transferEvent(p.name+' prolonge : '+x.autre+' renonce à le recruter.');continue;}
-  if(x.echeance>x.arrivee){x.etat='tombe';x.fin=j;continue;}
+  // Clôture d'un ancien journal : l'approche suit l'ancienne règle (elle reste ouverte jusqu'à son échéance).
+  if(x.echeance>x.arrivee&&!globalThis.nativeRejeuAncienneCloture){x.etat='tombe';x.fin=j;continue;}
   if(j>=x.echeance){
    x.etat='signe';x.fin=j;calProlongerCarriere(p,S.season+x.annees);
    // Seule la presse en parle : le joueur reste pleinement professionnel jusqu'à son départ.
@@ -311,7 +312,7 @@ function calSemaine(){
  }
  if(!A.actives)return;
  const echeance=nativeCalendrierMutations.decaler(j,A.delaiJours);
- if(echeance>calArrivee())return;
+ if(echeance>calArrivee()&&!globalThis.nativeRejeuAncienneCloture)return;
  const semaine=S.worldMode?.week??S.round,graine=venteGraine();
  if(!nativeCalendrierMutations.approcheTiree(graine,S.season,semaine,calR()))return;
  if(calEtat().preContrats.filter(x=>x.sens==='depart'&&x.saison===S.season&&x.clubId===S.club).length>=A.maxParSaison)return;
@@ -340,7 +341,7 @@ function calExecuterPreContrats(){
    const own=club(),p=own.players.find(q=>q.id===x.playerId),b=S.clubs[x.autreId];
    if(!p||!b||p.contractEnd>S.season){x.etat=p&&p.contractEnd>S.season?'annule':'tombe';continue;}
    // Une ancienne approche encore ouverte à la bascule ne vaut pas un engagement.
-   if(x.etat==='approche'&&(x.echeance>x.arrivee||x.echeance>dateBascule)){x.etat='tombe';x.fin=dateBascule;continue;}
+   if(x.etat==='approche'&&!globalThis.nativeRejeuAncienneCloture&&(x.echeance>x.arrivee||x.echeance>dateBascule)){x.etat='tombe';x.fin=dateBascule;continue;}
    own.players=own.players.filter(q=>q!==p);S.lineup=S.lineup.map(id=>id===p.id?null:id);S.reserves=S.reserves.map(id=>id===p.id?null:id);
    if(S.economy){delete S.economy.listings[p.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==p.id);}
    p.formerClub=own.name;p.salary=x.salaire;p.contractEnd=S.season+x.annees;p.joinedSeason=S.season+1;p.joinedRound=0;b.players.push(p);

@@ -323,13 +323,14 @@ function factory(){
  }
  // Conclusion d'un achat négocié (affaire signée) : indemnité acceptée par le vendeur, salaire et durée négociés avec l'agent ;
  // mêmes gardes d'argent, de budget et de place que l'accord direct, même exécution (immédiate ou différée à la période).
- function conclure(p){
+ // plafondAccord : indemnité déjà bornée au plafond le jour de l'accord (dossier ouvert sous la règle), tenue jusqu'à la signature.
+ function conclure(p,plafondAccord=null){
   check(typeof S!=='undefined'&&S?.economy&&!S.live&&S.phase==='league','accord indisponible');
   check(shape(p,['playerId','sellerId','fee','salary','years'])&&integer(p.fee,10000,1000000000)&&integer(p.salary,1000,100000)&&integer(p.years,1,3),'accord invalide');
   const dv=devisVendeur(p.playerId,p.sellerId),seller=dv.seller,player=dv.player,buyer=S.clubs[S.club];
   check(!buyer.players.some(q=>q.id===player.id),'joueur indisponible');check(!dv.releaseReason,dv.releaseReason);
   check(!(typeof calAccordAchat==='function'&&calAccordAchat(player.id)),'accord déjà conclu pour ce joueur');
-  check(p.fee===bornerIndemnite(p.fee,dv.plafond,dv.clause),refusIndemnite);
+  check(p.fee===bornerIndemnite(p.fee,Math.max(dv.plafond,Number.isSafeInteger(plafondAccord)?plafondAccord:0),dv.clause),refusIndemnite);
   check(p.fee>=dv.plancher||dv.clause!==null&&p.fee>=dv.clause,'le vendeur refuse cette indemnité');
   const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(p.salary):'';check(!a2r,a2r);
   const horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(p.fee):null;check(!horsBudget,horsBudget);

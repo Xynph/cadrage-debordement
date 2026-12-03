@@ -33,6 +33,7 @@ test('Le plafond d’indemnité s’applique aux achats et aux ventes en mode Mo
    if (accord.etape !== 4) throw Error('Accord de principe attendu.');
    // Accord non signé d'une ancienne sauvegarde, au prix excessif d'un ancien palier.
    S.affairesTransferts.affaires[accord.id].indemnite = excessif;
+   delete S.affairesTransferts.affaires[accord.id].acheteurId;
    const caisseAvant = club().cash;
    const signature = resultat(() => affaires.execute('affaire_signer', {id: accord.id})).erreur;
    const caisseApres = club().cash;

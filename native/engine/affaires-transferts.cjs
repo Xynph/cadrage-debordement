@@ -105,7 +105,9 @@ function factory() {
  }
  // L'accord de l'agent d'un joueur libre ne tient que la journée (comme les talks du marché, dist/economy.js).
  const journee = s => String(s.season) + ':' + String(s.economy?.week ?? '');
- const perimee = (a, s) => a.statut === 'a_traiter' && (affaireHorsClub(a, s) || a.libre === true && a.journee !== journee(s));
+ // Décision d'un journal écrit avant le lot : rejouée sur les dossiers tels que l'ancien moteur les voyait.
+ const rejeuAncien = () => !!globalThis.nativeRejeuAnciensTransferts;
+ const perimee = (a, s) => a.statut === 'a_traiter' && (!rejeuAncien() && affaireHorsClub(a, s) || a.libre === true && a.journee !== journee(s));
  function expirer(e) { const s = vm(); for (const a of Object.values(e.affaires)) if (perimee(a, s)) a.statut = 'abandonne'; }
  const offresEnCours = s => new Set((s.economy?.offers || []).filter(o => o.expires >= s.economy.week).map(o => o.id));
  const venteExpiree = (a, offres) => a.sens === 'vente' && a.statut === 'a_traiter' && a.offerId && !offres.has(a.offerId);
@@ -257,9 +259,12 @@ function factory() {
    return x && entier(x.acheteurId) && x.acheteurId !== s.club && s.clubs[x.acheteurId] ? { clubId: x.acheteurId, nom: s.clubs[x.acheteurId].name } : null;
   }
   const c = s.clubs.find(x => x.id !== s.club && x.id !== a.clubId && x.players.some(y => y.id === a.playerId));
-  return c && !IM().loanIds().has(a.playerId) ? { clubId: c.id, nom: c.name } : null;
+  return c && (rejeuAncien() || !IM().loanIds().has(a.playerId)) ? { clubId: c.id, nom: c.name } : null;
  }
  const avecPerte = (a, pe) => ({ ...a, statut: 'perdu', rival: { clubId: pe.clubId, nom: pe.nom, etape: a.etape <= 2 ? 'club' : 'contrat', statut: 'gagne' } });
+ // Dossier ouvert sous la règle du plafond : l'acheteur y est noté depuis la règle ; un dossier d'avant (ou recréé par le
+ // rejeu d'un ancien journal) n'en a pas. Son indemnité a été bornée au plafond du jour de l'accord.
+ const accordSousPlafond = a => a.sens === 'achat' && a.libre !== true && a.acheteurId !== undefined;
  function achatActualise(a, s) {
   if (perimee(a, s)) return { ...a, statut: 'abandonne' };
   if (a.sens !== 'achat' || a.libre === true || a.statut !== 'a_traiter') return a;
@@ -275,7 +280,8 @@ function factory() {
   // Comme pour un accord non payé, le vendeur peut reprendre la négociation au plafond.
   const duelClub = a.etape === 2 && a.rival?.statut === 'en_lice' && a.rival.etape === 'club';
   const prix = duelClub ? a.rival.notre : a.indemnite;
-  if ((duelClub || a.etape >= 3) && entier(prix)) {
+  // Un accord conclu sous la règle garde son montant jusqu'à la signature : seuls les dossiers ouverts avant y reviennent.
+  if ((duelClub || a.etape >= 3 && !accordSousPlafond(a)) && entier(prix)) {
    const clause = typeof clauseJoueur === 'function' ? clauseJoueur(joueur, a.clubId)?.montant : null;
    const plafond = IM().indemnitePlafond(joueur);
    const montant = IM().bornerIndemnite(prix, plafond, clause);
@@ -294,7 +300,9 @@ function factory() {
  function constater(e) {
   const s = vm();
   for (const [id, a] of Object.entries(e.affaires)) {
-   const actualise = achatActualise(a, s);
+   // Ancien journal : seul le départ du joueur vers un autre club fermait le dossier avant la décision.
+   const pe = rejeuAncien() ? perteExterieure(a, s) : null;
+   const actualise = rejeuAncien() ? (pe ? avecPerte(a, pe) : a) : achatActualise(a, s);
    if (actualise === a) continue;
    if (actualise.statut === 'perdu') actualise.perdu = jour();
    e.affaires[id] = actualise;
@@ -464,7 +472,7 @@ function factory() {
   const avantPalier = palierIndemnite(s, dv, p.fee).accueil, reel = verdictVendeur(dv, p.fee);
   if (!a) {
    const id = 'a' + e.suivant++;
-   a = e.affaires[id] = { id, sens: 'achat', playerId: p.playerId, clubId: p.sellerId, acheteurId: s.club, etape: 1, statut: 'a_traiter', ouverteJour: jour(), echeanceJour: null, reponseJour: null, echanges: [],
+   a = e.affaires[id] = { id, sens: 'achat', playerId: p.playerId, clubId: p.sellerId, ...(rejeuAncien() ? {} : { acheteurId: s.club }), etape: 1, statut: 'a_traiter', ouverteJour: jour(), echeanceJour: null, reponseJour: null, echanges: [],
     propositions: { n: 0, max }, reaction: null, club: { demandeMin: null }, agent: { demande: null }, accord: null, nom: dv.player.name, poste: dv.player.pos, age: dv.player.age, indemnite: null, contrat: null };
    purger(e);
   }
@@ -505,7 +513,7 @@ function factory() {
  function affaireContrat(id, etape) {
   const dossier = etat(false).affaires[id];
   if (!dossier || dossier.sens !== 'achat') fail('affaire inconnue');
-  const a = achatActualise(dossier, vm());
+  const a = rejeuAncien() ? dossier : achatActualise(dossier, vm());
   if (a.statut === 'perdu') fail('le joueur a rejoint ' + (a.rival?.nom || 'un autre club'));
   if (a.statut !== 'a_traiter' || a.etape !== etape) fail(a.club.raison || 'cette étape n’est pas ouverte');
   return a;
@@ -801,7 +809,8 @@ function factory() {
   const s = vm(), a = affaireContrat(p.id, 4);
   if (!a.contrat || !entier(a.indemnite)) fail('accord incomplet');
   const suivi = preparerSuivi(s, a, trouver(a.playerId, a.clubId)?.p);
-  const res = IM().conclure({ playerId: a.playerId, sellerId: a.clubId, fee: a.indemnite, salary: a.contrat.salaire, years: a.contrat.saisons });
+  const res = IM().conclure({ playerId: a.playerId, sellerId: a.clubId, fee: a.indemnite, salary: a.contrat.salaire, years: a.contrat.saisons },
+   accordSousPlafond(a) ? a.indemnite : null);
   ouvrirEchange(a, { de: 'nous', kind: 'signature', montant: a.indemnite, unite: 'eur', verdict: 'ok', delta: null });
   a.statut = 'conclu';
   const v = budgetVue(), per = IM().periode();
@@ -906,11 +915,11 @@ function factory() {
   if (!s.worldMode) fail('réservé au mode Monde');
   if (!obj(p)) fail('paramètres invalides');
   const cible = typeof p.id === 'string' ? etat(false).affaires[p.id] : null;
-  if (cible && affaireHorsClub(cible, s)) fail('dossier ouvert dans un autre club');
+  if (cible && !rejeuAncien() && affaireHorsClub(cible, s)) fail('dossier ouvert dans un autre club');
   if (command === 'affaire_devis') return { ...devisAchat(p), affaires: lignes() };
   if (command === 'affaire_devis_contrat') return { ...devisContrat(p), affaires: lignes() };
   if (s.live && !s.live.finished) fail('indisponible pendant un match');
-  if (etatValide(s.affairesTransferts)) { expirer(s.affairesTransferts); constater(s.affairesTransferts); }
+  if (etatValide(s.affairesTransferts)) { if (!rejeuAncien()) expirer(s.affairesTransferts); constater(s.affairesTransferts); }
   if (command === 'affaire_offre') return offrir(p);
   if (command === 'affaire_surencherir') return surencherir(p);
   if (command === 'affaire_accepter_demande') return accepterDemande(p);

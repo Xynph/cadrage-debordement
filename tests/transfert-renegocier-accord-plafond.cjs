@@ -20,6 +20,8 @@ try {
     affaires.execute('affaire_contrat', {id: offre.id, salaire: contrat.paliers.at(-1).salaire, saisons: contrat.saisons[0]});
     const ancien = S.affairesTransferts.affaires[offre.id];
     if (ancien.etape !== 4) throw Error('Accord de principe attendu');
+    // Dossier ouvert avant la règle (aucun acheteur noté) : décision A, retour au prix autorisé.
+    delete ancien.acheteurId;
     ancien.accord.indemnite = ancien.indemnite = plafond + 10000;
     const vue = affaires.project().affaires.find(a => a.id === ancien.id);
     return {id: ancien.id, etape: vue.etape, demande: vue.club.demandeMin, raison: vue.club.raison,
