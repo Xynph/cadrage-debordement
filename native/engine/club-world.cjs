@@ -87,7 +87,19 @@ module.exports={files:['interclub-world-v124-v130.js'],commands:[],factory:funct
     if(event.winner===null)event.reaction=CDInterclubWorld.drawReaction();
    }
   }
-  return {events,pairs:copy(Object.values(w.pairs)).sort((a,b)=>b.tension-a.tension||b.games-a.games||a.a-b.a||a.b-b.b),coaches:copy(Object.values(w.coaches)),years:copy(w.years).reverse(),archives,notice:'Les confrontations, leurs résultats et les réactions du vestiaire s’inscrivent dans l’histoire de cette carrière.'};
+  const pairs=copy(Object.values(w.pairs)).sort((a,b)=>b.tension-a.tension||b.games-a.games||a.a-b.a||a.b-b.b);
+  if(world(S)){
+   const cumuls=nativeSystems.domain('clubSheet').cumulsConfrontations(S,Object.keys(w.pairs));
+   for(const p of pairs){
+    const {dernier,...cumul}=cumuls.get(p.a+':'+p.b);
+    Object.assign(p,cumul);
+    if(dernier&&dernier.season>=p.lastSeason){
+     p.lastSeason=dernier.season;
+     p.lastWinner=dernier.winner;
+    }
+   }
+  }
+  return {events,pairs,coaches:copy(Object.values(w.coaches)),years:copy(w.years).reverse(),archives,notice:'Les confrontations, leurs résultats et les réactions du vestiaire s’inscrivent dans l’histoire de cette carrière.'};
  }
  let installed=false;
  function installHooks(){
