@@ -421,8 +421,7 @@ static func _chiffres(app: Control, d: Dictionary) -> Control:
 	if not pr.is_empty() and not _iv().team_by_id(app.model, str(pr.adv)).is_empty(): voir_adversaire = func(): _ouvrir_adversaire(app, str(pr.adv))
 	tuiles.add_child(_tuile("PROCHAIN MATCH", "—" if pr.is_empty() else SelVue._jj_mm(str(pr.date)), Charte.INTENSIF, adv, "hourglass", "NationChiffreProchain", voir_adversaire))
 	var disponibilites: Dictionary = load("res://ui/international_availability.gd").data(app.model)
-	var absents: Array = disponibilites.get("players", [])
-	var n := absents.filter(func(p: Dictionary): return str(p.get("nation", "")) == str(d.id)).size()
+	var n := int(disponibilites.get("clubCallupCounts", {}).get(str(d.id), 0))
 	var voir_convoques := Callable()
 	# Aucun convoqué : tuile neutre et sans clic.
 	if n > 0 and not disponibilites.is_empty(): voir_convoques = func(): _ouvrir_disponibilites(app, str(d.id))

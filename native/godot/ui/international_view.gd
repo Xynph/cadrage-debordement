@@ -86,7 +86,14 @@ static func preparer_lecture(app: Control, lecture: Dictionary) -> void:
 	app.management_ui.international = etat
 	app.management_ui.international_cible = ""
 	app.management_ui.international_section = str(lecture.get("section", ""))
-	if lecture.get("edition") is Dictionary: app.management_ui.international_editions = (lecture.edition as Dictionary).duplicate()
+	if lecture.get("edition") is Dictionary:
+		var selection: Dictionary = lecture.edition.duplicate()
+		if lecture.get("depuis_agenda", false):
+			for edition: Dictionary in app.model.get("international", {}).get("editions", []):
+				if edition.id == selection.get("edition") and edition.get("tables", []).is_empty():
+					selection.mode = 1
+					break
+		app.management_ui.international_editions = selection
 	if lecture.get("section") == "availability":
 		var nation := str(lecture.get("nation", ""))
 		Visuel.filtrer_nation(app, nation)

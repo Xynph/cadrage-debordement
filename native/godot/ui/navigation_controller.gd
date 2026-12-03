@@ -608,12 +608,13 @@ func reprendre_differee() -> void:
 	var fenetre: Window = attente[1] if is_instance_valid(attente[1]) else null
 	open_entity(attente[0], fenetre)
 
-func _blocked(ignore: Window = null, save_shortcut: bool = false) -> bool:
+func _blocked(ignore: Window = null, save_shortcut: bool = false, lecture_selections: bool = false) -> bool:
 	if app == null or app.waiting or app.closing or app.connection_error: return true
 	if not save_shortcut and is_instance_valid(app.contextual_director) and (app.contextual_director.active_meeting() or app.contextual_director.match_immersed()): return true
 	if not app.last_error.is_empty():
 		var retry: bool = save_shortcut and app.last_command=="save" and app.model.get("meta",{}).get("saveError",false)
-		if not retry: return true
+		var acquitte: bool = lecture_selections and app.get_meta("refus_acquitte", false) and not app._storage_has_error() and app.actions_obligatoires().is_empty()
+		if not retry and not acquitte: return true
 	return _has_popup(app, ignore)
 
 ## Infobulle native (PopupPanel « TooltipPanel » posée sous le contrôle survolé) : ce n'est pas une fenêtre ouverte.
@@ -696,7 +697,8 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 	# Clic pendant une requête du moteur (retour d'une fiche, rafraîchissement) : gardé et ouvert dès la réponse
 	# (reprendre_differee), au lieu d'être perdu sans signe (constat du 28/11/2026). Le dernier clic l'emporte ;
 	# fenêtre, rendez-vous, erreur ou coupure refusent toujours.
-	if _blocked(source):
+	var lecture_selections: bool = target.get("kind") == "menu" and target.get("route") == "Sélections" and target.get("section") in ["editions", "sheet"]
+	if _blocked(source, false, lecture_selections):
 		if _attente_seule(source): _differee = [target.duplicate(true), source_window]
 		return false
 	_differee = []

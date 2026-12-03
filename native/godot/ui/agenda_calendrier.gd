@@ -760,7 +760,7 @@ static func _detail(app: Control, r: Dictionary) -> void:
 				_fermer(app)
 				var etat: Dictionary = app.management_ui.get("international_editions", {})
 				app.navigation_controller.open_entity({
-					"kind": "menu", "route": "Sélections", "section": "editions",
+					"kind": "menu", "route": "Sélections", "section": "editions", "depuis_agenda": true,
 					"edition": {"year": _iv()._edition_year(r.edition), "edition": r.edition.id,
 						"page": 0, "pool": 0, "mode": etat.get("mode", 0)},
 				}), "AgendaDetailCompetition", "trophy", 20)
