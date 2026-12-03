@@ -461,9 +461,13 @@ func resume() -> void:
 	check(press("EntryResume"), "Reprendre agit")
 	await settle(10)
 	check(app.route != "Accueil", "Reprendre ouvre la carrière (%s)" % app.route)
+	print("DIAG apres-reprise route=", app.route, " waiting=", app.waiting, " last=", app.last_command, " ok=", app.bridge.last_response_ok, " file=", app.queued_action.get("command", ""), " err=", app.last_error)
 	await home()
+	print("DIAG avant-clic route=", app.route, " waiting=", app.waiting, " last=", app.last_command, " ok=", app.bridge.last_response_ok, " file=", app.queued_action.get("command", ""), " err=", app.last_error)
 	check(press("EntryNewCareer"), "Nouvelle carrière agit")
+	print("DIAG apres-clic route=", app.route, " waiting=", app.waiting, " last=", app.last_command, " ok=", app.bridge.last_response_ok, " file=", app.queued_action.get("command", ""), " err=", app.last_error)
 	await wait_engine()
+	print("DIAG fin route=", app.route, " waiting=", app.waiting, " last=", app.last_command, " ok=", app.bridge.last_response_ok, " file=", app.queued_action.get("command", ""), " err=", app.last_error)
 	check(app.route == "Création" and windows().is_empty(), "Nouvelle carrière ouvre le choix du club, sans fenêtre (%s)" % app.route)
 
 func run() -> void:
