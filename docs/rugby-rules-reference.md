@@ -65,7 +65,9 @@ art. 3.4, 3.5, 3.21 et 3.33. Un joueur remplacé peut couvrir un première ligne
 blessé, un saignement, une évaluation HIA, une blessure due à un jeu déloyal
 vérifié ou un rouge de vingt minutes arrivé à échéance. Le joueur désigné pour
 l'entrée du spécialiste après un carton peut revenir selon les art. 3.19 et
-3.20. Le délai réglementaire est de quinze minutes réelles au plus pour le
+3.20. La loi 3.19 lui permet aussi de revenir comme remplaçant pendant la
+suspension (lecture retenue le 03/12/2026, l'équipe reste à 14) ; la loi
+3.33(e) laisse une ambiguïté sur ce retour. Le délai réglementaire est de quinze minutes réelles au plus pour le
 saignement et de douze minutes pour la HIA. Le moteur fait progresser ces
 deux délais en minutes de match. Il ne relie pas une blessure à un acte de
 jeu déloyal vérifié.

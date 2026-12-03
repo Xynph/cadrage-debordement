@@ -1,14 +1,20 @@
 'use strict';
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { gunzipSync } = require('node:zlib');
 const { createHash } = require('node:crypto');
-const { ouvrir, creer, jusquAuMatch, jouerLeMatch } = require('./helpers/carriere-monde.cjs');
+const { ouvrir } = require('./helpers/carriere-monde.cjs');
+
+// Coup d'envoi figé (main bb703c230, carrière Monde club 0, noms neutres, voir fixtures/rejeu-frontrow/README.md) :
+// une carrière recréée ici changerait avec la règle des remplacements avant même ce match.
+const COUP_ENVOI = path.join(__dirname, 'fixtures', 'rejeu-frontrow', 'coup-envoi.json.gz');
 
 function rejouer(graines) {
   const jeu = ouvrir({ hebdomadaire: true, rapide: true, testVm: true, matchResume: false });
   const vm = jeu.bridge.vm;
   try {
-    jouerLeMatch(jeu, jusquAuMatch(jeu, creer(jeu, 0)), { delegue: false });
-    vm.run('globalThis.coupEnvoi = JSON.stringify(S)');
+    vm.ctx.coupEnvoi = gunzipSync(fs.readFileSync(COUP_ENVOI)).toString('utf8');
     return graines.map(graine => {
       vm.run('S = JSON.parse(coupEnvoi)');
       vm.setSeed(graine);
@@ -37,12 +43,14 @@ function rejouer(graines) {
   }
 }
 
-// Référence e58e59833, trois rencontres Monde sans incident en première ligne.
+// Référence bb703c230 (main), même coup d'envoi, trois rencontres Monde sans incident en première ligne.
 // Chaque empreinte inclut toutes les minutes, y compris les arrêts de jeu.
+// La graine 808 remplace la 404 : à la 81e, un camp de la 404 a déjà fait ses 8 changements et sort des candidats
+// à la blessure, effet voulu des 8 remplacements définitifs.
 const references = [
-  [202, '072fb27381b29df3fc2f9eb484feeb74ce3ac0890d23ad9f5ed58ec91ca7c263', 'f87cd1b023c1ff16a8bf259c05ab768424a41a5278a653e06a905ce7c372c00e'],
-  [303, '2aae970d6305d1d7772713eccfaf136ad908b528b289b8ecb536051f7a04ff47', 'f16a2a4b49d855da6fdda418a4a04cd51cbd27d49a945e37032c161a316b2933'],
-  [404, '11f9396e62402a25d198971863a6a431cdd68d1469957cf21729f226f1cf7bfa', '8c349c34934f8cb4d0ca99cf69a0731d9aa591970c762c91e2e75f48bdad2406'],
+  [202, 'd92ca0a2aae0f6e9727adaee64962385119b18a542eb7fa0dd6eb02761876f61', '968332c67680e49c052044abe62719dd82de3d0a0e1aa11b30b69dff3029a563'],
+  [303, 'ab758fa8a3a5954d908889c201337569f6e4ae4e1883cb95d21e99e4f7341a87', '4fe4ee73fa88fda54de5430fb8dcb6acce1a5f08eac906cd072a4f0678c4da29'],
+  [808, 'a23b4a3926c970965b7d08122a37cb879684c085b1cf8b03667380cbd91ff066', 'c49b630ae77e66e34e7d638d3cd9643e9997961b20bcc392a69224cfb444cea1'],
 ];
 const resultats = rejouer(references.map(([graine]) => graine));
 for (const [i, match] of resultats.entries()) {

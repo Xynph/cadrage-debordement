@@ -68,7 +68,7 @@ test('Cohérence : équipe = somme des joueurs, faits du journal et chiffres du 
       // Ballon injouable (loi 16, maul arrêté) : ballon gagné par la défense, compté comme récupéré.
       assert.equal(e.recuperations, scenes.filter(x => (x.kind === 'turnover' || x.kind === 'message' && x.loi === 'injouable') && x.team === s).length, 'ballons récupérés = turnovers et ballons injouables du journal');
       assert.equal(e.enAvant, scenes.filter(x => x.kind === 'hand-fault' && x.team === s).length, 'en-avant = journal');
-      assert.equal(e.cartonsJaunes, scenes.filter(x => x.kind === 'card' && x.incident === true && x.team === s && x.card !== 'red').length);
+      assert.equal(e.cartonsJaunes, scenes.filter(x => x.kind === 'card' && x.incident === true && x.team === s && !['red', 'red20'].includes(x.card)).length);
       // Défense : plaquages ≈ courses adverses (plaquages à deux compris), au moins un par course racontée stoppée.
       const adverses = scenes.filter(x => x.kind === 'carry' && x.team === 1 - s && Math.abs(x.to.x - x.from.x) < 22).length;
       assert.ok(e.plaquages >= adverses);
