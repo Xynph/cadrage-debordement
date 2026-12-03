@@ -91,6 +91,13 @@ test('Monde : le staff exerce les fonctions annoncées, même après reprise', a
       assert.equal(p?.role, 'analyst');
     });
 
+    await t.test('L’entraîneur principal de la direction reste l’entraîneur principal', () => {
+      const tete = id => lire(`(()=>{const c=S.clubDirections?.clubs?.[${id}]?.coach;const p=S.staffCareer.people.flat().find(q=>q.id===c?.id);return p?.roleLabel??null;})()`);
+      assert.equal(tete(COLOMIERS), 'Entraîneur principal et en charge des arrières');
+      assert.match(tete(50) ?? '', /^capo allenatore$/i);
+      assert.match(tete(51) ?? '', /^capo allenatore$/i);
+    });
+
     await t.test('Les titres non ambigus concordent dans les 116 clubs et chez les candidats', () => {
       assert.equal(vue.teams.length, 116);
       assert.ok(vue.candidates.length > 0);
