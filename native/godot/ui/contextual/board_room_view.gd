@@ -4,6 +4,7 @@ const Charte = preload("res://ui/charte.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const PRIORITIES = {"performance":"Résultats","stabilite":"Stabilité","finances":"Finances","effectif":"Effectif"}
 const TYPES = {"wins":"Victoires","points":"Points","rank":"Place au classement","cash":"Trésorerie"}
+const ETATS_PUCE_JALON := ["normal", "hover", "pressed", "disabled"]
 var director: Node
 var app: Control
 var model: Dictionary = {}
@@ -266,9 +267,8 @@ func _objectif_visuel(parent: VBoxContainer) -> void:
 	var chips := HFlowContainer.new();chips.name="BoardObjectiveType";chips.add_theme_constant_override("h_separation",8);chips.add_theme_constant_override("v_separation",8);parent.add_child(chips)
 	for type: String in open_types:
 		var chip := V.pilule(V.COURTS_JALON.get(type,type),V.ICONES_JALON.get(type,"target"),_choisir_type_jalon.bind(type),enabled,"BoardObjectiveType_"+type)
-		if type==draft_type:
-			for state in ["normal","hover","pressed","disabled"]:
-				var style := Charte.style_pilule(Charte.PANNEAU_2.lerp(Charte.CONFIANCE,.2),Charte.CONFIANCE,16,6);style.set_border_width_all(2);chip.add_theme_stylebox_override(state,style)
+		if type == draft_type:
+			_marquer_type_jalon(chip)
 		chips.add_child(chip)
 	var fields := S.G.h(10);parent.add_child(fields)
 	fields.add_child(V.TV.icone("target",22,Charte.IVOIRE_2))
@@ -279,21 +279,27 @@ func _objectif_visuel(parent: VBoxContainer) -> void:
 	deadline.value_changed.connect(func(value: float):draft_deadline=int(value));fields.add_child(deadline)
 	var submit := V.pilule("ENREGISTRER","check",_create_objective,enabled,"BoardObjectiveCreate");S.G.fill(submit);fields.add_child(submit)
 
+func _marquer_type_jalon(puce: Button) -> void:
+	var styles := {}
+	var selection := Charte.style_pilule(Charte.PANNEAU_2.lerp(Charte.CONFIANCE, .2), Charte.CONFIANCE, 16, 6)
+	selection.set_border_width_all(2)
+	for etat: String in ETATS_PUCE_JALON:
+		styles[etat] = puce.get_theme_stylebox(etat)
+		puce.add_theme_stylebox_override(etat, selection)
+	puce.set_meta("styles_type_jalon", styles)
+
 func _choisir_type_jalon(type: String) -> void:
-	var nom := "BoardObjectiveType_" + type
-	var ancien_defilement := ui.find_child("BoardRoomActionsScroll", true, false) as ScrollContainer
-	var ancien_choix := ancien_defilement.find_child(nom, true, false) as Button
-	var garder_focus := ancien_choix.has_focus()
-	var position := ancien_defilement.scroll_vertical
+	V.fermer(ui)
+	if type == draft_type: return
+	# Garder les contrôles en place préserve le focus et le défilement pendant Entrée.
+	var ancien := ui.find_child("BoardObjectiveType_" + draft_type, true, false) as Button
+	var choix := ui.find_child("BoardObjectiveType_" + type, true, false) as Button
+	var styles: Dictionary = ancien.get_meta("styles_type_jalon")
+	for etat: String in ETATS_PUCE_JALON:
+		ancien.add_theme_stylebox_override(etat, styles[etat])
+	ancien.remove_meta("styles_type_jalon")
 	draft_type = type
-	_draw()
-	var defilement := ui.find_child("BoardRoomActionsScroll", true, false) as ScrollContainer
-	var choix := defilement.find_child(nom, true, false) as Button
-	if garder_focus: choix.grab_focus()
-	var arbre := get_tree()
-	await arbre.process_frame
-	await arbre.process_frame
-	if is_instance_valid(defilement) and defilement.is_inside_tree(): defilement.scroll_vertical = position
+	_marquer_type_jalon(choix)
 
 func _pied(frame: VBoxContainer) -> void:
 	var row := S.G.h(12);frame.add_child(row)

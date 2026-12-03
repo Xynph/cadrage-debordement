@@ -212,7 +212,10 @@ func executer() -> void:
 				await verifier_mentorat()
 				var donnees: Dictionary = app.model.clubLife.academyPathways
 				var centre_actif: bool = donnees.get("active", false)
-				if not centre_actif: centre_actif = await commande("academy_activate", {"confirmed": true, "context": donnees.context})
+				if not centre_actif:
+					var contexte: Dictionary = donnees.context.duplicate()
+					contexte["confirmed"] = true
+					centre_actif = await commande("academy_activate", contexte)
 				if centre_actif:
 					await verifier_centre(Vector2i(1280, 720), "CentreParcoursListeDefile")
 					await verifier_centre(Vector2i(1024, 576), "CentreCompactDefile")

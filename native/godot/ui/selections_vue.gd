@@ -828,13 +828,17 @@ static func _remplir(app: Control, col: VBoxContainer, donnees: Dictionary, defi
 		enfant.queue_free()
 	var etat := _etat_liste(app)
 	var iv := _iv()
+	var colonne_ref: WeakRef = weakref(col)
+	var app_ref: WeakRef = weakref(app)
 	var reconstruire := func():
-		if not is_instance_valid(col) or not col.is_inside_tree(): return
-		var focus := col.get_viewport().gui_get_focus_owner()
-		var nom := str(focus.name) if focus != null and col.is_ancestor_of(focus) else ""
-		_remplir(app, col, donnees, defilante)
+		var colonne := colonne_ref.get_ref() as VBoxContainer
+		var application := app_ref.get_ref() as Control
+		if colonne == null or application == null or not colonne.is_inside_tree(): return
+		var focus := colonne.get_viewport().gui_get_focus_owner()
+		var nom := str(focus.name) if focus != null and colonne.is_ancestor_of(focus) else ""
+		_remplir(application, colonne, donnees, defilante)
 		if not nom.is_empty():
-			var bouton := col.find_child(nom, true, false) as Control
+			var bouton := colonne.find_child(nom, true, false) as Control
 			if bouton != null and bouton.is_visible_in_tree(): bouton.grab_focus()
 	var rafraichir := func():
 		if not col.is_inside_tree(): return
