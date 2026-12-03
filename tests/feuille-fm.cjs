@@ -115,6 +115,11 @@ test('Manuel : le centre ouvre une sortie lorsqu’aucune feuille professionnell
   jeu.call('auto_lineup');
   run(jeu, `for(const p of club().players)if(p.pos==='Pilier gauche')p.injury=4;S.trained=true;`);
   assert.ok(lire(jeu, 'buildSheet(club()).lineup').some(id => !id), 'aucun XV pro possible');
+  run(jeu, `S.worldMode.day=0;
+    S.worldMode.day=(Date.parse(CDWorldCareer.userFixture(S).date)-Date.parse(CDWorldCareer.calendarToday(S)))/86400000;`);
+  const statut = jeu.call('snapshot').meta.feuille;
+  assert.equal(statut.impasse, true, 'impasse signalée : coup d’envoi ouvert');
+  assert.equal(statut.complete, true);
   const model = jeu.call('begin_match');
   assert.ok(model.live, 'coup d’envoi possible');
   assert.ok(jeunes(jeu).length > 0, 'le centre couvre le poste manquant');
@@ -167,6 +172,70 @@ test('Staff : la délégation permanente compose au départ et au coup d’envoi
   model = jeu.call('begin_match', { delegated: true, composition: false });
   assert.ok(model.live, 'la délégation permanente s’applique au coup d’envoi');
   assert.ok(feuille(jeu).every(Boolean));
+}));
+
+test('Vides : un blessé à la séance est remplacé et le match part', () => monde({ hebdomadaire: true }, jeu => {
+  M.jusquAuMatch(jeu, creer(jeu, 'vides'));
+  const blesse = lire(jeu, 'S.lineup[0]');
+  run(jeu, `{
+    const seance=trainWeek;
+    trainWeek=function(){
+      const deja=S.trained;
+      if(!deja)player(S.lineup[0]).injury=3;
+      return seance();
+    };
+  }`);
+  const r = jeu.brut('begin_match');
+  assert.equal(r.ok, true, r.error);
+  assert.ok(r.model.live, 'le staff a comblé le poste : coup d’envoi');
+  assert.ok(!feuille(jeu).includes(blesse));
+  assert.equal(r.model.meta.feuilleMessage, undefined);
+}));
+
+test('Partie reprise par le joueur : sans réglage, elle passe en manuel, feuille intacte', () => {
+  const dossier = require('node:fs').mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'rl27-compofm-reprise-'));
+  try {
+    let avant, avantStaff;
+    monde({ hebdomadaire: true, dataDir: dossier }, jeu => {
+      creer(jeu);
+      run(jeu, 'S.lineup[3]=null;save();');
+      avant = feuille(jeu);
+      assert.equal(run(jeu, 'S.manager.delegation.feuille'), undefined);
+    });
+    // Carrière de test rouverte sans partieJoueur : reste historique.
+    monde({ hebdomadaire: true, dataDir: dossier }, jeu => {
+      assert.equal(jeu.call('snapshot').meta.feuilleMode, 'historique');
+    });
+    monde({ hebdomadaire: true, dataDir: dossier, partieJoueur: true }, jeu => {
+      const model = jeu.call('snapshot');
+      assert.equal(model.meta.feuilleMode, 'manuel');
+      assert.deepEqual(feuille(jeu), avant, 'feuille ni vidée ni modifiée');
+      assert.equal(run(jeu, '!!parseSaveDocument(JSON.stringify(createSaveDocument()))'), true);
+      run(jeu, 'S.manager.delegation.lineup=true;delete S.manager.delegation.feuille;save();');
+      avantStaff = feuille(jeu);
+    });
+    monde({ hebdomadaire: true, dataDir: dossier, partieJoueur: true }, jeu => {
+      assert.equal(jeu.call('snapshot').meta.feuilleMode, 'staff', 'composition déjà confiée au staff : gardée');
+      assert.deepEqual(feuille(jeu), avantStaff);
+    });
+  } finally { require('node:fs').rmSync(dossier, { recursive: true, force: true }); }
+});
+
+test('Manuel : un international retenu le jour du match est refusé dès le choix', () => monde({ hebdomadaire: true }, jeu => {
+  M.jusquAuMatch(jeu, creer(jeu, 'manuel'));
+  const choix = lire(jeu, `(()=>{
+    const date=CDWorldCareer.userFixture(S).date,sheet=new Set([...S.lineup,...S.reserves]);
+    const p=club().players.find(p=>!p.injury&&!sheet.has(p.id)&&slotEligible(p,10));
+    return {id:p.id,date};
+  })()`);
+  // Convocation couvrant le jour du match (même forme que la carrière internationale).
+  const appel = `S.national=S.national||{};S.national.career=S.national.career||{};S.national.career.callups=S.national.career.callups||[];
+    S.national.career.callups.push({from:${JSON.stringify(choix.date)},through:${JSON.stringify(choix.date)},playerIds:[${JSON.stringify(choix.id)}]});`;
+  run(jeu, appel);
+  assert.ok(run(jeu, `!!CDWorldCareer.clubReleaseOn(S,${JSON.stringify(choix.id)})`), 'convocation prise en compte');
+  const r = jeu.brut('set_lineup', { slot: 10, playerId: choix.id });
+  assert.equal(r.ok, false, 'joueur retenu en sélection refusé');
+  assert.match(r.error, /absent/u);
 }));
 
 test('Historique : même feuille octet par octet pour le même rejeu', () => monde({ hebdomadaire: true }, jeu => {

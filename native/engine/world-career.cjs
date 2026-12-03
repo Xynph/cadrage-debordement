@@ -120,7 +120,11 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   }
   const requis=typeof CDNationaleReducedBench!=='undefined'&&CDNationaleReducedBench?.vacancy(s)?22:23;
   const compte=counted.size;
-  return {complete:mode==='staff'||compte===requis&&(requis===22||!sheetErrors().length),compte,requis};
+  const complete=mode==='staff'||compte===requis&&(requis===22||!sheetErrors().length);
+  // Impasse le jour du match (aucune feuille professionnelle possible) : le coup d'envoi reste ouvert et appelle
+  // d'office un jeune du centre (worker.cjs, begin_match) ; jamais de carrière bloquée.
+  const impasse=!complete&&userFixture(s)?.date===calendarToday(s)&&typeof nativeSystems!=='undefined'&&nativeSystems.domain('espoirsMatch').impasse(s);
+  return {complete:complete||impasse,compte,requis,...(impasse?{impasse:true}:{})};
  }
  function dailyStatus(s){
   const {day,resultConfirmed}=s.worldMode;

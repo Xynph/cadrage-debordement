@@ -37,6 +37,7 @@ function repairSheet(){
  if(mode==='vides'&&typeof nativePositionAptitudes!=='undefined'&&typeof nativePositionAptitudes.comblerFeuille==='function'){
   const sheet=nativePositionAptitudes.comblerFeuille(club(),S.lineup,S.reserves);
   S.lineup=sheet.lineup;S.reserves=sheet.bench;
+  if(sheet.message&&typeof managerMessage==='function')managerMessage('Feuille ajustée',sheet.message,'staff','team');
  }
 }
 function feuilleDepart(renfortsHistoriques=false){

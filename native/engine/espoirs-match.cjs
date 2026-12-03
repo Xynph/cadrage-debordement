@@ -404,8 +404,10 @@ function factory(){
   return false;
  }
  // Vérifie aussi les permutations possibles entre le XV et le banc avant d'appeler un jeune.
- function emergencyOwnSheet(s){
-  if(!ownWorld(s)||!ownFixtureId(s))return [];
+ // Impasse (décision de Léo, 03/12/2026) : aucune feuille complète possible avec les professionnels disponibles.
+ // Sans mutation : null si une feuille est possible, sinon les deux feuilles partielles à départager.
+ function ownImpasse(s){
+  if(!ownWorld(s)||!ownFixtureId(s))return null;
   const own=s.clubs[s.club],registered=ownRegistered(s);
   const inscriptions=registered?CDWorldJapanQuota.registrationIds(s,own):null;
   const available=own.players.filter(p=>!p.injury&&!(p.suspension>0)&&!CDWorldCareer.clubReleaseOn(s,p.id)&&(!inscriptions||inscriptions.has(p.id)));
@@ -413,10 +415,16 @@ function factory(){
   const ids=sheet=>sheet.lineup.concat(sheet.bench);
   const possible=sheet=>ids(sheet).every(Boolean)||CDNationaleReducedBench?.vacancy({...s,lineup:sheet.lineup,reserves:sheet.bench});
   const preferred=buildSheet(team,s.lineup,s.reserves);
-  if(possible(preferred))return [];
+  if(possible(preferred))return null;
   const fresh=buildSheet(team);
-  if(possible(fresh))return [];
-  if(registered?CDWorldJapanQuota.hasAvailableSheet(s,available):exactSheetPossible(s,team))return [];
+  if(possible(fresh))return null;
+  if(registered?CDWorldJapanQuota.hasAvailableSheet(s,available):exactSheetPossible(s,team))return null;
+  return {preferred,fresh};
+ }
+ function emergencyOwnSheet(s){
+  const impasse=ownImpasse(s);if(!impasse)return [];
+  const own=s.clubs[s.club],registered=ownRegistered(s),{preferred,fresh}=impasse;
+  const ids=sheet=>sheet.lineup.concat(sheet.bench);
   const count=sheet=>ids(sheet).filter(Boolean).length;
   const best=count(preferred)>=count(fresh)?preferred:fresh;
   s.lineup=best.lineup;s.reserves=best.bench;
@@ -567,6 +575,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,withArmed,plan,sheetFor,returnLoans,summary,seasonGoal,ensure,absences,offers,callUp,callUpProposed,emergencyOwnSheet,returnOwn,setOff,completeOwn,rewardOwn,shortage};
+ return {project,validate,execute,installHooks,withArmed,plan,sheetFor,returnLoans,summary,seasonGoal,ensure,absences,offers,callUp,callUpProposed,emergencyOwnSheet,impasse:s=>!!ownImpasse(s),returnOwn,setOff,completeOwn,rewardOwn,shortage};
 }
 module.exports={files,commands,factory};
