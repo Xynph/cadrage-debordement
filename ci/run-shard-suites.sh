@@ -226,6 +226,9 @@ budget() {
     # L'invitation de rentrée et l'arrêt anticipé se partagent les 180 s historiques.
     tests/native-press-invitations-monde.cjs) echo 120s ;;
     tests/native-press-invitations-arret-monde.cjs) echo 60s ;;
+    # Les deux interclubs Monde se partagent les 180 s historiques de interclub-market.cjs.
+    tests/interclub-market-monde.cjs) echo 120s ;;
+    tests/interclub-market-champ-monde.cjs) echo 60s ;;
     # Lot 03 (Monde) : mesures locales sous charge (créneaux partagés) : lifecycle-native 214 s (8 tests, carrières de ~1 Go de tas),
     # match-direct 370 s (5 tests, 3 carrières), management-france-day-worker 200 s (avant-saison jouée jour par jour) ; assertions inchangées.
     tests/lifecycle-native.cjs|tests/management-france-day-worker.cjs) echo 420s ;;
