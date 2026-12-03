@@ -35,8 +35,9 @@ function factory(){
  function basisForOffer(s,p,current,forfaits){
   const basis=wageBasis(s,p,s.club);
   if(!basis||globalThis.nativeAncienForfaitStaff)return basis;
-  if(current?.wageBasis?.forfait)return current.wageBasis;
-  const forfait=!current&&forfaits?.get(p.id);
+  // Règle C : un renfort au forfait renouvelle au tarif de la place qu'il occupe sans son propre contrat
+  // (renfort encore visé : forfait du service ; sinon barème ordinaire). Le contrat en cours garde son salaire.
+  const forfait=current?.wageBasis?.forfait?globalThis.CDStaffServices?.forfaitsActifs(s,p.id).get(p.id):!current&&forfaits?.get(p.id);
   return forfait?{...basis,forfait}:basis;
  }
  const displayWage=(s,perPay)=>Math.round(perPay*seasonWeeks(s)/52);

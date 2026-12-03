@@ -54,8 +54,17 @@ function factory(){
  }
  const aucuneCible=s=>IDS.every(id=>cibles(s)[id]===0);
  // Répartition du staff du club : {service: {fonctions: {cle: [personnes]}, enPlus: [...], surnombre: [...]}}.
- function repartition(s){
-  const gens=membres(s).sort((a,b)=>(b.level||0)-(a.level||0)||(a.id<b.id?-1:a.id>b.id?1:0));
+ // Règle C : un renfort signé au forfait de son service garde sa place de renfort (plafond compris) jusqu'à l'échéance,
+ // hors des postes minimum. sauf : membre dont on chiffre le renouvellement (sa place sans son propre contrat).
+ const parNiveau=(a,b)=>(b.level||0)-(a.level||0)||(a.id<b.id?-1:a.id>b.id?1:0);
+ function verrous(s,sauf){
+  if(!s?.worldMode||globalThis.nativeAncienForfaitStaff)return new Map();
+  const ici=new Set(membres(s).map(p=>p.id));
+  return new Map((s.staffEmployment?.contracts||[]).filter(c=>c.staffId!==sauf&&c.clubId===s.club&&c.endSeason>=s.season&&IDS.includes(c.wageBasis?.forfait)&&ici.has(c.staffId)).map(c=>[c.staffId,c.wageBasis.forfait]));
+ }
+ function repartition(s,sauf){
+  const verrou=verrous(s,sauf);
+  const gens=membres(s).filter(p=>!verrou.has(p.id)).sort(parNiveau);
   const caps=gens.map(p=>completion.capabilities(p.roleLabel||p.role));
   const postes=[];for(const sv of SERVICES)for(const f of sv.fonctions)for(let i=0;i<completion.MINIMUM[f];i++)postes.push(f);
   const tenu=new Map();
@@ -68,23 +77,26 @@ function factory(){
    if(tenu.has(i))out[serviceDe.get(postes[tenu.get(i)])].fonctions[postes[tenu.get(i)]].push(gens[i]);
    else libres[caps[i].length?serviceDe.get(caps[i][0]):serviceDuRole(gens[i].role)].push(gens[i]);
   }
-  for(const id of IDS){out[id].enPlus=libres[id].slice(0,vise[id]);out[id].surnombre=libres[id].slice(vise[id]);}
+  for(const id of IDS){
+   const tenus=membres(s).filter(p=>verrou.get(p.id)===id).sort(parNiveau),libresVises=Math.max(0,vise[id]-tenus.length);
+   out[id].enPlus=tenus.concat(libres[id].slice(0,libresVises));out[id].surnombre=libres[id].slice(libresVises);
+  }
   return out;
  }
  const paye=(s,p)=>(s.staffEmployment?.contracts||[]).some(c=>c.staffId===p.id&&c.clubId===s.club&&c.endSeason>=s.season);
  const postesPayes=(s,service)=>service.enPlus.filter(p=>!paye(s,p));
  // Bonus du club du manager pour un type ('progression', 'prevention', 'soins', 'observation') : fraction (0,05 = 5 %).
  function bonus(type,s=etat()){
-  if(!s||!actif(s)||aucuneCible(s))return 0;
+  if(!s||!actif(s)||aucuneCible(s)&&!verrous(s).size)return 0;
   const sv=SERVICES.find(x=>x.bonus===type);if(!sv)return 0;
   return Math.round(repartition(s)[sv.id].enPlus.length*sv.parPoste*1000)/1000;
  }
  function salaireSemaine(s,r=repartition(s)){
   return SERVICES.reduce((n,sv)=>n+postesPayes(s,r[sv.id]).length*sv.salaire,0);
  }
- function forfaitsActifs(s){
-  if(!s?.worldMode||globalThis.nativeAncienForfaitStaff||!actif(s)||aucuneCible(s))return new Map();
-  const r=repartition(s);
+ function forfaitsActifs(s,sauf){
+  if(!s?.worldMode||globalThis.nativeAncienForfaitStaff||!actif(s)||aucuneCible(s)&&!verrous(s,sauf).size)return new Map();
+  const r=repartition(s,sauf);
   return new Map(SERVICES.flatMap(sv=>r[sv.id].enPlus.map(p=>[p.id,sv.id])));
  }
  function recuSemaine(s,clubId){

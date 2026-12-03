@@ -111,6 +111,41 @@ test('C19b 4 — Engagements retire une échéance déjà payée par la séance'
   } finally { h.fermer(); }
 });
 
+test('Règle C — un renfort au forfait garde sa place de renfort jusqu’à l’échéance, puis renouvelle au tarif de sa place', () => {
+  const h = harnais();
+  try {
+    const { id, forfait } = renfortCoaching(h);
+    engager(h, id);
+    const coaching = () => h.lire('nativeSystems.domain("staffServices").project().services.find(s => s.id === "coaching")');
+    const bonus = () => h.lire('nativeSystems.domain("staffServices").bonus("progression")');
+    const membre = () => h.projet().own.find(p => p.id === id);
+    const bonusSigne = bonus();
+    // Abus : baisser la cible sortait le renfort de sa place, au forfait jusqu’à la fin (et au renouvellement).
+    h.call('staff_services_target', { service: 'coaching', cible: 0 });
+    let x = coaching();
+    console.log(JSON.stringify({ cible: x.cible, enPlus: x.enPlus, surnombre: x.surnombre.slice(0, 3), bonus: bonus(), devis: membre().salary }));
+    assert.deepEqual(x.enPlus, [id], 'le renfort sous contrat au forfait garde sa place');
+    assert.ok(!x.surnombre.includes(id));
+    assert.equal(bonus(), bonusSigne, 'il compte toujours comme poste en plus');
+    assert.equal(membre().paidSalary, forfait, 'le salaire signé reste jusqu’à l’échéance');
+    // Renouvellement : la place qu’il occupe sans son propre contrat. Cible 0 : barème ordinaire, affiché avant de signer.
+    const ordinaire = membre().salary;
+    assert.ok(ordinaire > forfait, `devis de renouvellement au barème (${ordinaire} €), pas au forfait (${forfait} €)`);
+    // Cible relevée à 1 : sa place de renfort est déjà prise par lui, aucun second renfort ; devis au forfait.
+    h.call('staff_services_target', { service: 'coaching', cible: 1 });
+    x = coaching();
+    assert.deepEqual(x.enPlus, [id], 'pas de place de renfort libérée');
+    assert.equal(x.salaire.semaine, 0, 'aucun forfait payé en double');
+    assert.equal(membre().salary, forfait, 'renfort à sa place : renouvellement au forfait');
+    const cash = h.projet().cash;
+    const years = membre().contractEnd - h.projet().context.season + 2;
+    assert.ok(years <= 3, 'prolongation possible');
+    h.commande('renew', { staffId: id, years, salary: forfait });
+    assert.equal(h.projet().cash, cash);
+    assert.equal(h.lire(`S.staffEmployment.contracts.find(c => c.staffId === ${JSON.stringify(id)}).wageBasis.forfait`), 'coaching');
+  } finally { h.fermer(); }
+});
+
 // La clôture budgétaire arrondit les deux écritures à la centaine. La paie nominative est
 // appelée séparément, son raccordement à la clôture Monde relève de la PR #1519.
 function semaine(h) {
