@@ -176,3 +176,9 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - Agenda : la petite fenêtre d'un match écrit « 25 – 19 » puis « D 19 – 25 » ; les bandes du sélectionneur n'affichent pas l'année ; à 1920×1080 et plus un club garde Compétitions › Calendrier (à confirmer par Léo s'il veut l'agenda).
 - Gabi : sur les écrans denses la bulle ouverte au clic passe sur des lignes de la page ; les raccourcis de navigation peuvent rester bloqués tant qu'une infobulle est affichée (`navigation_controller._has_popup`) ; pas d'art pour « pointer du doigt » ni pour la joie ; ovale du médaillon doré ou crème : Léo n'a pas répondu.
 - Données : de vrais noms de stades s'affichent (liste des clubs, calendrier de sélection) : traité à part par le directeur.
+
+### P3. Composition (#1521), reporté (03/12/2026)
+- À 2560×1440, le texte des listes ouvertes reste un peu petit (Composition, Club > Staff, Déléguer le match).
+- La phrase « Choisis 15 titulaires et 8 remplaçants. » (`sheetErrors`), plus visible désormais au premier match d'une carrière neuve (feuille vide en « Je fais moi-même »), est à raccourcir.
+- À 1280×720, la plaque du COUP D'ENVOI affiche « … » à la place de « Entrée ».
+- En « Je fais moi-même », quand une place de titulaire est impossible (impasse), un pro déjà placé au banc reste figé et un jeune du centre démarre à ce poste : à arbitrer par le créateur.
