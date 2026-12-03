@@ -195,7 +195,8 @@ static func poser_palier(parent: Control, x: float, centre_y: float, pal: Dictio
 ## du niveau moyen de son XV. Aucun chiffre montré.
 static func palier_groupe(moyenne: Variant) -> Dictionary:
 	if not K.number(moyenne) or float(moyenne) <= 0.0: return {"texte": "Palier inconnu", "bas": -1, "haut": -1}
-	return palier({"niveau": float(moyenne)})
+	# Au dixième comme le moteur (world-model.cjs) : un même XV porte le même nom partout.
+	return palier({"niveau": roundf(float(moyenne) * 10.0) / 10.0})
 
 # --- Note au poste et note au rôle en lettre (décision de Léo, 24/11/2026) -----------------------------------------
 

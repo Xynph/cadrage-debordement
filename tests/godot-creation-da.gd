@@ -391,6 +391,7 @@ func run() -> void:
 	check(roster_choisi.get("xv") != null and valeur_niveau != null and valeur_niveau.text == str(Notation.palier_groupe(roster_choisi.get("xv")).texte), "Niveau du club jugé sur son XV (%s)" % str(roster_choisi.get("xv")))
 	for borne: Array in [[56.9, "Amateur"], [57.0, "Semi-pro"], [69.0, "Professionnel"], [77.5, "Haut niveau"], [84.5, "Élite"], [88.0, "Classe mondiale"]]:
 		check(str(Notation.palier_groupe(borne[0]).texte) == borne[1], "Palier à %.1f : %s" % borne)
+	check(str(Notation.palier_groupe(1267.0 / 15.0).texte) == "Élite", "Un XV à 1267 points porte le même nom à la création et à l'Effectif")
 	var hesitant := Notation.palier({"niveau": 68.9, "largeur": 12.0})
 	check(str(hesitant.texte) == "Semi-pro" and int(hesitant.bas) == int(hesitant.haut), "Staff incertain : un seul nom, celui de l'estimation centrale (%s)" % str(hesitant.texte))
 	check(not app.root_content.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.begins_with("Entre ")), "Jamais « Entre … et … » à la création")
