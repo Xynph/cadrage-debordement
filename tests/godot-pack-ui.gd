@@ -43,6 +43,17 @@ func press_entry(id: String) -> void:
 	check(usable, "Commande d’accueil utilisable : " + id)
 	if usable: control.pressed.emit()
 
+func check_accueil_packs(label: String) -> void:
+	var tabs := app.find_child("PreferencesTabs", true, false) as TabContainer
+	var atelier := app.find_child("CarnetPacks", true, false) as Control
+	check(
+		app.route == "Accueil" and tabs != null and tabs.current_tab >= 0
+		and tabs.get_tab_title(tabs.current_tab) == "Identités et packs"
+		and atelier != null and tabs.is_ancestor_of(atelier) and atelier.is_visible_in_tree()
+		and app.pack_manager.accueil_scope() == "career" and text_visible(atelier, "CARRIÈRE EN COURS"),
+		label
+	)
+
 func capture(label: String) -> void:
 	if DisplayServer.get_name() == "headless": return
 	var folder := OS.get_environment("CD_GODOT_PACK_QA_CAPTURES")
@@ -250,10 +261,10 @@ func pack_edge_cases() -> void:
 	check(app.route == "Accueil" and not text_visible(app, "pack de carrière absent"), "Redémarrage : repli silencieux dès l’accueil")
 	await capture("pack-manquant-accueil")
 	press_entry("EntryPacks")
-	check(app.route == "Packs" and app.pack_manager.scope == "career", "Accueil : accès au pack de carrière")
+	check_accueil_packs("Accueil : accès au pack de carrière dans l’onglet des paramètres")
 	check(not text_visible(app, "pack manquant"), "Atelier de la carrière : aucune alerte")
 	check(button(app, "Nouvelle carrière") == null, "L’atelier de la carrière ouverte conserve ses propres actions")
-	press("← Retour")
+	press_entry("AccueilRetour")
 	press_entry("EntryResume")
 	check(app.route == "Réception", "Reprise : la vraie réception s’ouvre depuis l’accueil")
 	check(not text_visible(app, "pack de carrière absent"), "Reprise : repli silencieux dans la réception")
@@ -279,14 +290,14 @@ func pack_edge_cases() -> void:
 	var commencer := app.find_child("CreationStart", true, false) as Button
 	check(commencer != null and not commencer.disabled, "Création : démarrage possible avec les identités de base")
 	press("PACKS ET IDENTITÉS")
-	press("Choisir le jeu de base")
-	await wait_response()
-	var profil_base: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(profile.path_join("donnees.json")))
-	check(app.model.packs.creation == "base" and str(profil_base.store.get("identity-pack-creation", "")) == "base", "Choix Base explicite : préférence de création enregistrée")
+	var base := button(app, "Choisir le jeu de base")
+	check(base != null and base.is_visible_in_tree() and base.disabled, "Création : la base déjà active ne peut pas être resélectionnée")
+	var profil_repli: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(profile.path_join("donnees.json")))
+	check(app.model.packs.creation == "base" and str(profil_repli.store.get("identity-pack-creation", "")) == pack_id, "Repli Base : préférence de création enregistrée conservée")
 	app._command("export")
 	await wait_response()
-	check(JSON.parse_string(app.model.meta.exportText).state == before.state, "Choix Base création : S et liaison carrière conservés")
-	check(JSON.parse_string(FileAccess.get_file_as_string(profile.path_join("donnees.json"))).seed == seed, "Choix Base création : RNG conservé")
+	check(JSON.parse_string(app.model.meta.exportText).state == before.state, "Repli Base création : S et liaison carrière conservés")
+	check(JSON.parse_string(FileAccess.get_file_as_string(profile.path_join("donnees.json"))).seed == seed, "Repli Base création : RNG conservé")
 	var save_path := profile.path_join("career.json")
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	file.store_string(exported)
@@ -311,11 +322,22 @@ func pack_edge_cases() -> void:
 	check(button(app, "GÉRER LES PACKS") == null, "Import sans pack : aucun accès d’alerte")
 	app._navigate("Accueil")
 	press_entry("EntryPacks")
-	check(app.route == "Packs" and app.pack_manager.scope == "career", "Import sans pack : accès aux packs depuis l’accueil")
+	check_accueil_packs("Import sans pack : accès aux packs de carrière depuis l’accueil")
 
 	await stop_app()
 	check(DirAccess.rename_absolute(profile.path_join("packs-held"), profile.path_join("packs")) == OK, "Pack remis en place avant de préparer le profil")
 	await start_app(profile)
+	check(app.model.packs.creation == pack_id, "Pack retrouvé : la préférence de création redevient active")
+	app._navigate("Création")
+	press("PACKS ET IDENTITÉS")
+	press("Choisir le jeu de base")
+	await wait_response()
+	var profil_base: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(profile.path_join("donnees.json")))
+	check(app.model.packs.creation == "base" and str(profil_base.store.get("identity-pack-creation", "")) == "base", "Choix Base explicite : préférence de création enregistrée")
+	app._command("export")
+	await wait_response()
+	check(JSON.parse_string(app.model.meta.exportText).state == before.state, "Choix Base création : S et liaison carrière conservés")
+	check(JSON.parse_string(FileAccess.get_file_as_string(profile.path_join("donnees.json"))).seed == seed, "Choix Base création : RNG conservé")
 	app._command("pack_select", {"id":"base", "scope":"career"})
 	await wait_response()
 	app._command("pack_select", {"id":pack_id, "scope":"creation"})
@@ -325,8 +347,8 @@ func pack_edge_cases() -> void:
 	await start_app(profile)
 	check(app._has_career() and app.model.packs.career == "base" and app.model.packs.creation == "base" and not text_visible(app, "pack de création absent"), "Accueil : la préférence absente n’est pas signalée")
 	press_entry("EntryPacks")
-	check(app.route == "Packs" and app.pack_manager.scope == "career", "Accueil : les packs ciblent la carrière ouverte")
-	press("← Retour")
+	check_accueil_packs("Accueil : les packs ciblent la carrière ouverte")
+	press_entry("AccueilRetour")
 	app._navigate("Création")
 	press("PACKS ET IDENTITÉS")
 	check(app.route == "Packs" and app.pack_manager.scope == "creation", "Création : accès aux packs de création")

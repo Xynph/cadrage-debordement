@@ -7,6 +7,10 @@ const Raccourcis = preload("res://ui/raccourcis_clavier.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const PremiersPasGuide = preload("res://guide/gabi_premiers_pas.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
+const PackViews = preload("res://ui/pack_views.gd")
+const Legacy = preload("res://ui/immersive08/legacy_style.gd")
+const ONGLET_IDENTITES := "Identités et packs"
+const META_ONGLET_ACCUEIL := "accueil_parametres_onglet"
 
 static func open(app: Control, profile: RefCounted) -> AcceptDialog:
 	for child in app.get_children():
@@ -52,15 +56,22 @@ static func open(app: Control, profile: RefCounted) -> AcceptDialog:
 ## Écran « Réglages » de la coque (règle « jamais de petite fenêtre ») : mêmes onglets et mêmes réglages que la
 ## fenêtre des paramètres (encore ouverte hors carrière), montés dans la zone de contenu. Les réglages s'appliquent
 ## aussitôt ; « Réinitialiser » est au pied de l'écran.
-static func page(app: Control, profile: RefCounted) -> Control:
+static func page(app: Control, profile: RefCounted, depuis_accueil: bool = false) -> Control:
 	var content := C.v(10)
 	content.name = "PreferencesPage"
 	C.fill(content,true)
 	if profile == null:
-		content.add_child(C.wrap("Les réglages locaux sont indisponibles : le profil n'a pas pu être lu.",20,C.ALERT))
+		var indisponible := C.wrap("Les réglages locaux sont indisponibles : le profil n'a pas pu être lu.",20,C.ALERT)
+		if depuis_accueil:
+			var tabs := _tabs(content)
+			_page(tabs, "Confort").add_child(indisponible)
+			_ajouter_identites(app, tabs)
+		else:
+			content.add_child(indisponible)
 		return content
-	var parts := _fill(app, profile, content, Callable(), true)
-	content.add_child(C.rule())
+	var parts := _fill(app, profile, content, Callable(), true, depuis_accueil)
+	var filet := C.rule()
+	content.add_child(filet)
 	var footer := C.h(12)
 	footer.alignment = BoxContainer.ALIGNMENT_END
 	content.add_child(footer)
@@ -68,12 +79,25 @@ static func page(app: Control, profile: RefCounted) -> Control:
 	reset.name = "PreferencesReset"
 	reset.custom_minimum_size.y = maxi(36,C.px(52))
 	footer.add_child(reset)
-	parts.refresh.call()
+	if depuis_accueil:
+		var tabs: TabContainer = parts.tabs
+		_ajouter_identites(app, tabs)
+		var afficher_reglages := func(index: int):
+			var reglages := tabs.get_tab_title(index) != ONGLET_IDENTITES
+			parts.introduction.visible = reglages
+			filet.visible = reglages
+			footer.visible = reglages
+			if reglages: parts.refresh.call()
+			else: parts.error.hide()
+		tabs.tab_changed.connect(afficher_reglages)
+		afficher_reglages.call(tabs.current_tab)
+	else:
+		parts.refresh.call()
 	return content
 
 ## Contenu commun à la fenêtre et à l'écran Réglages. `quitter` referme la fenêtre avant d'ouvrir un autre écran
 ## (sans effet sur l'écran Réglages) ; `en_page` redessine la coque quand l'unité des salaires change.
-static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, quitter: Callable, en_page: bool = false) -> Dictionary:
+static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, quitter: Callable, en_page: bool = false, depuis_accueil: bool = false) -> Dictionary:
 	var leave := func():
 		if quitter.is_valid(): quitter.call()
 	var introduction := C.card("")
@@ -86,18 +110,15 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	description.add_child(C.label("TON POSTE DE MANAGER",18,C.GOLD,true,700))
 	description.add_child(C.label("Confort de jeu",32,C.IVORY,true,700))
 	masthead.add_child(C.photo("club-forest",Vector2(190,78)))
-	var tabs := TabContainer.new()
-	tabs.name = "PreferencesTabs"
-	G.fill(tabs,true)
-	content.add_child(tabs)
-	tabs.custom_minimum_size.y = 280
+	var tabs := _tabs(content)
 	var comfort := _page(tabs,"Confort")
 	var sound := _page(tabs,"Son")
 	var display := _page(tabs,"Affichage")
 	var shortcuts := _page(tabs,"Raccourcis clavier")
 	# L'onglet choisi survit au redessin de la page (réponse du moteur, mesure de la machine) : retenu comme les autres écrans.
-	tabs.current_tab = clampi(int(app.management_ui.get("reglages_onglet",0)),0,tabs.get_tab_count() - 1)
-	tabs.tab_changed.connect(func(index: int): app.management_ui["reglages_onglet"] = index)
+	if not depuis_accueil:
+		tabs.current_tab = clampi(int(app.management_ui.get("reglages_onglet",0)),0,tabs.get_tab_count() - 1)
+		tabs.tab_changed.connect(func(index: int): app.management_ui["reglages_onglet"] = index)
 	# Section « Son » en tête de Confort (le volume global n'est plus rangé sous la caméra) ; les canaux détaillés sont dans l'onglet Son.
 	comfort.add_child(C.label("SON",20,C.GOLD,true,700))
 	var volume := _volume(comfort,"Volume global","PreferencesVolume")
@@ -262,8 +283,11 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	display_row.add_child(windowed)
 	var links := G.h(8); display.add_child(links)
 	links.add_child(G.button("Importe un pack personnalisé",func():
-		leave.call()
-		app.pack_manager.open("career" if app._has_career() else "creation")))
+		if depuis_accueil:
+			tabs.current_tab = tabs.get_tab_count() - 1
+		else:
+			leave.call()
+			app.pack_manager.open("career" if app._has_career() else "creation")))
 	links.add_child(G.button("Aide du coach",func():
 		leave.call()
 		app.call_deferred("_open_coach")))
@@ -279,7 +303,31 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 			bouton.text = bouton.text.trim_suffix("…") + " · disponible après le match"
 			bouton.tooltip_text = "Disponible après le match."
 			bouton.disabled = true
-	return {"refresh":refresh, "focus":volume.get_line_edit(), "reset":func(): profile.reset_defaults(); refresh.call()}
+	return {"refresh":refresh, "focus":volume.get_line_edit(), "reset":func(): profile.reset_defaults(); refresh.call(), "tabs":tabs, "introduction":introduction, "error":error}
+
+static func _tabs(content: VBoxContainer) -> TabContainer:
+	var tabs := TabContainer.new()
+	tabs.name = "PreferencesTabs"
+	G.fill(tabs, true)
+	content.add_child(tabs)
+	tabs.custom_minimum_size.y = 280
+	return tabs
+
+static func _ajouter_identites(app: Control, tabs: TabContainer) -> void:
+	var portee: String = app.pack_manager.accueil_scope()
+	var packs := PackViews.page(app, portee)
+	Legacy.apply(packs, PackViews.Editorial.BRASS)
+	_page(tabs, ONGLET_IDENTITES).add_child(packs)
+	var onglet := str(app.get_meta(META_ONGLET_ACCUEIL, ""))
+	for index in tabs.get_tab_count():
+		if tabs.get_tab_title(index) == onglet:
+			tabs.current_tab = index
+			break
+	tabs.tab_changed.connect(func(index: int):
+		var titre := tabs.get_tab_title(index)
+		app.set_meta(META_ONGLET_ACCUEIL, titre)
+		if titre != ONGLET_IDENTITES: app.pack_manager.fermer_selecteur_accueil()
+		app.call_deferred("_refresh_coach"))
 
 ## Page d'onglet : zone défilante propre à l'onglet (la rangée d'onglets ne défile jamais). Retourne la colonne de contenu.
 static func _page(tabs: TabContainer, title: String) -> VBoxContainer:

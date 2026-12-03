@@ -8,6 +8,7 @@ const Portrait = preload("res://guide/coach_portrait.gd")
 const Balloon = preload("res://guide/coach_bubble.gd")
 const Moments = preload("res://guide/gabi_moments.gd")
 const Palette = preload("res://ui/charte.gd")
+const AccueilPages = preload("res://ui/immersive08/accueil_pages.gd")
 const INK := Palette.CREME
 const GOLD := Palette.GRIS_VERT
 var app: Control
@@ -272,8 +273,9 @@ func _status() -> void:
 
 func _open_invitation() -> void:
 	if _blocked(): return
-	_close_stale_context(str(app.route))
-	if not _deferred_context.is_empty() and _deferred_context.route == str(app.route):
+	var route := _route_aide()
+	_close_stale_context(route)
+	if not _deferred_context.is_empty() and _deferred_context.route == route:
 		if app.connection_error or not str(app.last_error).is_empty() or app.model.get("meta",{}).get("saveError",false): return
 		var pending: Dictionary = _deferred_context.duplicate(true)
 		_deliver_context(pending.page,pending.fragment,pending.visit,pending.event)
@@ -588,7 +590,7 @@ func _content_overlap(painted: Array[Rect2], at: Vector2, content: Array[Rect2])
 
 func refresh() -> void:
 	if not is_instance_valid(app): return
-	_close_stale_context(str(app.route))
+	_close_stale_context(_route_aide())
 	_safe = not _blocked()
 	for id in ["GuideTour", "GuideHelp"]:
 		var button: Button = find_child(id, true, false)
@@ -604,6 +606,7 @@ func refresh() -> void:
 ## Observes UI projections only: no career command, random draw or career write.
 func consider_context(route: String, model: Dictionary, command: String, response_ok: bool) -> void:
 	if not is_instance_valid(app) or not is_instance_valid(bubble): return
+	if route == "Accueil": route = _route_aide()
 	_close_stale_context(route)
 	if not response_ok or app.waiting or app.closing or not profile.data.enabled or expanded or not _deferred_context.is_empty(): return
 	if app.connection_error or not str(app.last_error).is_empty(): return
@@ -634,7 +637,7 @@ func consider_context(route: String, model: Dictionary, command: String, respons
 func _deliver_context(id: String, fragment: Dictionary, visit: String, event: String) -> void:
 	# Keep an explicit invitation if no bottom position is free. A hidden tip
 	# consumes neither its first visit nor its decision key and requests no voice.
-	_deferred_context = {"page":id,"fragment":fragment,"visit":visit,"event":event,"route":str(app.route),"context":_career_context(app.model)}
+	_deferred_context = {"page":id,"fragment":fragment,"visit":visit,"event":event,"route":_route_aide(),"context":_career_context(app.model)}
 	_show_context(id,fragment)
 	if not expanded:
 		_status(); _layout()
@@ -684,7 +687,7 @@ func _important_event(model: Dictionary, command: String, context: String) -> Di
 
 func _show_context(id: String, fragment: Dictionary) -> void:
 	if fragment.is_empty(): return
-	_context_page = id; _context_fragment = fragment; _context_route = str(app.route)
+	_context_page = id; _context_fragment = fragment; _context_route = _route_aide()
 	mode = "context"; fragment_index = 0; current_id = id
 	expanded = true; visible = true; _settings_open = false
 	# Lay out before speech or a persistent visit mark: never speak a hidden tip.
@@ -731,14 +734,24 @@ func disable() -> void:
 	visible = not _save()
 	_layout()
 
+func _route_aide() -> String:
+	if app.route == "Accueil":
+		var packs := app.get("pack_manager") as Node
+		if is_instance_valid(packs) and packs.has_method("accueil_packs_visible") and packs.accueil_packs_visible(): return "Packs"
+	return str(app.route)
+
+func _accueil_sous_page() -> bool:
+	return app.route == "Accueil" and not AccueilPages.courante(app).is_empty()
+
 func _show_page(force: bool, request_speech: bool = true) -> void:
-	var id: String = _context_page if mode == "context" else (profile.data.step if mode == "tour" else Content.for_route(app.route, app.model))
+	var route := _route_aide()
+	var id: String = _context_page if mode == "context" else (profile.data.step if mode == "tour" else Content.for_route(route, app.model))
 	var page: Array = Content.page(id)
 	if id != current_id: fragment_index = 0
 	var fragments: Array = [_context_fragment] if mode == "context" else _fragments_aide(id)
 	fragment_index = clampi(fragment_index, 0, fragments.size() - 1)
 	fragment_id = str(fragments[fragment_index].id)
-	var key := mode + ":" + id + ":" + str(fragment_index) + ":" + str(app.route)
+	var key := mode + ":" + id + ":" + str(fragment_index) + ":" + route
 	current_id = id
 	_title.text = "GABI · " + page[1]
 	# Portrait 3D : le geste suit le moment de la bulle (catégorie et ton, voir gabi_moments.gd).
@@ -753,9 +766,11 @@ func _show_page(force: bool, request_speech: bool = true) -> void:
 	var skip: Button = find_child("GuideSkip", true, false); skip.visible = mode == "tour"
 	_previous.disabled = fragment_index == 0 and (mode != "tour" or Content.TOUR.find(id) <= 0)
 	_next.text = "Suite ›" if fragment_index < fragments.size() - 1 else ("Terminer" if mode != "tour" or id == Content.TOUR.back() else "Étape ›")
+	var destination := str(page[0])
+	var deja_affiche := destination == route and not (destination == "Accueil" and _accueil_sous_page())
 	_navigate.text = "↗ Écran"
-	_navigate.tooltip_text = "Ouvrir " + page[0]
-	_navigate.disabled = str(page[0]) == str(app.route) or (page[0] not in ["Accueil", "Création", "Packs"] and not app._has_career())
+	_navigate.tooltip_text = "Ouvrir " + destination
+	_navigate.disabled = deja_affiche or (destination not in ["Accueil", "Création", "Packs"] and not app._has_career())
 	if request_speech and (force or key != _last_key):
 		_last_key = key
 		var scroll: ScrollContainer = find_child("GuideTextScroll", true, false); scroll.scroll_vertical = 0
@@ -785,7 +800,11 @@ func _step(direction: int, skip_page: bool = false) -> void:
 func _go() -> void:
 	if _blocked() or _navigate.disabled: return
 	speech.stop()
-	app._navigate(str(Content.page(current_id)[0]))
+	var destination := str(Content.page(current_id)[0])
+	if destination == "Accueil" and _accueil_sous_page():
+		AccueilPages.fermer(app)
+	else:
+		app._navigate(destination)
 	refresh()
 
 func replay() -> void:

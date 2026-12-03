@@ -6,9 +6,11 @@ const path = require('node:path');
 const { CORE_FILES } = require('../native/engine/worker.cjs');
 
 const racine = path.resolve(__dirname, '..');
+const contextePack = String.raw`(?:(?:la|les|ma|ta|sa|cette|ces|notre|votre|leur|leurs)\s+)?(?:creation|carrieres?|identites?|sauvegardes?)`;
 const mentionPack = String.raw`\bpacks?`
-  + String.raw`(?:\s+(?:de\s+(?:(?:la|ta|cette|votre)\s+)?|d[’'])(?:creation|carriere|identites?))?`
-  + String.raw`(?:\s+(?:selectionnes?|choisis?|associes?|lies?|actifs?|installes?))*`;
+  + String.raw`(?:\s+(?:des?\s+|d[’'])${contextePack})?`
+  + String.raw`(?:\s+(?:selectionnes?|choisis?|associes?|lies?|actifs?|installes?))*`
+  + String.raw`(?:\s+(?:a|pour)\s+${contextePack})?`;
 const formulations = [
   /\banonymis\w*|\brugby[\s\u2011]+reel\b/iu,
   /\b(?:vrais? noms?|noms? (?:reels?|veritables?|authentiques?)|veritables? noms?|real (?:names?|rosters?)|effectifs? (?:reels?|fictifs?)|donnees reelles|vraie base|base reelle)\b/iu,
@@ -17,6 +19,7 @@ const formulations = [
   /\b(?:packs (?:manquants|absents|introuvables|indisponibles|non installes)|image du pack indisponible|missing (?:identity )?pack)\b/iu,
   new RegExp(String.raw`${mentionPack}\s+(?:(?:est|sont|reste|restent)\s+)?(?:(?:toujours|desormais)\s+)?(?:manquants?|absents?|introuvables?|indisponibles?|non\s+installes?)\b`, 'iu'),
   new RegExp(String.raw`${mentionPack}\s+(?:(?:n[’'](?:est|a|ont)|ne\s+sont)\s+)?(?:plus|pas)\s+(?:ete\s+)?(?:disponibles?|installes?|trouves?|retrouves?)\b`, 'iu'),
+  /\b(?:impossible\s+de|ne\s+(?:peut|pouvons)\s+pas|n[’'](?:a|avons)\s+pas\s+pu)\s+(?:re)?trouver\s+(?:(?:le|les|ce|ces|un|des|ton|tes|votre|vos)\s+)?packs?\b/iu,
 ];
 const phraseCredits = 'Les clubs, joueurs, staffs et compétitions du jeu de base sont fictifs. Capacités, salaires et finances relèvent de la simulation et ne sont pas officiels.';
 const credits = 'native/godot/legal/credits.json';
@@ -39,6 +42,12 @@ for (const texte of [
   'Le pack choisi reste indisponible.',
   'Le pack sélectionné n’a pas été retrouvé.',
   'Pack sélectionné non installé',
+  'bouton.tooltip_text = "Le pack de cette sauvegarde est introuvable."',
+  'Impossible de retrouver le pack associé à cette carrière.',
+  'Le pack lié à votre sauvegarde n’est plus disponible.',
+  'Les packs de ces sauvegardes restent introuvables.',
+  'Impossible de trouver les packs liés à ces sauvegardes.',
+  'Nous n’avons pas pu retrouver ce pack pour votre carrière.',
 ]) {
   assert.ok(formulationInterdite(texte), `le garde-fou doit refuser ${texte}`);
 }
@@ -46,6 +55,8 @@ for (const texte of [
   'Choisir sa réalité', 'Identités actives', 'Jeu de base', 'Choisir le jeu de base',
   'Pack actif', 'Pack installé', 'Autres packs installés', 'Importer une autre réalité',
   'Le pack devient disponible pour tes prochaines carrières.',
+  'Le pack associé à cette carrière est disponible.',
+  'Retrouver le pack de cette sauvegarde',
 ]) {
   assert.equal(formulationInterdite(texte), null, `le garde-fou doit accepter ${texte}`);
 }

@@ -239,10 +239,7 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 	importer.disabled = verrou
 	var rangee := C.h(16)
 	liens.add_child(rangee)
-	var portee := "career" if app._has_career() else "creation"
-	var ouvrir_packs: Callable = app.pack_manager.open.bind(portee)
-	var parametres := _lien(rangee, "Paramètres", ouvrir_packs, "EntrySettings")
-	parametres.disabled = app.model.is_empty()
+	var parametres := _lien(rangee, "Paramètres", func(): Pages.ouvrir(app, "parametres"), "EntrySettings")
 	C.fill(parametres)
 	C.fill(_lien(rangee, "Quitter", app.request_quit, "EntryQuit"))
 	# Identités et packs : lien discret, souligné au repos.
@@ -250,7 +247,7 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 	packs.name = "EntryPacks"
 	packs.text = "Identités et packs"
 	packs.focus_mode = Control.FOCUS_ALL
-	packs.pressed.connect(ouvrir_packs)
+	packs.pressed.connect(func(): Pages.ouvrir(app, "parametres", true))
 	C.style_bouton_lien(packs, 19, true)
 	packs.disabled = app.model.is_empty()
 	packs.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

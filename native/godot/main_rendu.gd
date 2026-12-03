@@ -35,7 +35,9 @@ static func render(m: Control, remember_ui: bool) -> void:
 
 static func render_screen(m: Control, remember_ui: bool) -> void:
 	if not Immersive.Selections.navigation_allowed(m.model, m.route): m.route = "Réception"
-	if m.route != "Accueil" and m.has_meta("accueil_sub"): m.remove_meta("accueil_sub")
+	if m.route != "Accueil" and m.has_meta("accueil_sub"):
+		m.pack_manager.fermer_selecteur_accueil()
+		m.remove_meta("accueil_sub")
 	m.call_deferred("_refresh_coach")
 	m.call_deferred("_observe_navigation")
 	for chapter: Dictionary in m.NAV_CHAPTERS:

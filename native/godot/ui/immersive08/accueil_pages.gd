@@ -26,11 +26,14 @@ static func courante(app: Control) -> String:
 	var quoi := str(app.get_meta(META, ""))
 	return quoi if TITRES.has(quoi) else ""
 
-static func ouvrir(app: Control, quoi: String) -> void:
+static func ouvrir(app: Control, quoi: String, identites: bool = false) -> void:
+	if quoi == "parametres":
+		app.set_meta(Preferences.META_ONGLET_ACCUEIL, Preferences.ONGLET_IDENTITES if identites else "")
 	app.set_meta(META, quoi)
 	app._render()
 
 static func fermer(app: Control) -> void:
+	app.pack_manager.fermer_selecteur_accueil()
 	if app.has_meta(META): app.remove_meta(META)
 	app._render()
 
@@ -82,17 +85,16 @@ static func remplir(app: Control, page: Control, quoi: String) -> void:
 	surface.add_theme_stylebox_override("panel", Charte.ombrer(fond))
 	C.fill(surface, true)
 	colonne.add_child(surface)
-	var defile := ScrollContainer.new()
-	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	defile.follow_focus = true
-	surface.add_child(defile)
-	var contenu: Control
-	match quoi:
-		"parametres": contenu = Preferences.page(app, app.user_preferences)
-		"credits": contenu = _credits()
-		_: contenu = Carrieres.new(app)
-	C.fill(contenu)
-	defile.add_child(contenu)
+	if quoi == "parametres":
+		surface.add_child(Preferences.page(app, app.user_preferences, true))
+	else:
+		var defile := ScrollContainer.new()
+		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		defile.follow_focus = true
+		surface.add_child(defile)
+		var contenu: Control = _credits() if quoi == "credits" else Carrieres.new(app)
+		C.fill(contenu)
+		defile.add_child(contenu)
 	var echap := Echap.new()
 	echap.retour = func(): fermer(app)
 	page.add_child(echap)

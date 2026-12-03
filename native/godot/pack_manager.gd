@@ -81,11 +81,23 @@ func selected_id(target_scope: String = "") -> String:
 	var key := str({"world-champ":"champPackCreation", "world-nationale":"nationalePackCreation", "world-japan":"japanPackCreation", "world-pacific":"pacificPackCreation", "world":"worldPackCreation"}.get(mode("creation"), "legacyPackCreation"))
 	return str(app.model.get("meta", {}).get(key, packs.get("creation", "base")))
 
-func preview() -> Dictionary:
+func preview(target_scope: String = "") -> Dictionary:
 	var value: Variant = app.model.get("packs", {}).get("preview")
-	if value is Dictionary and not source_path.is_empty() and inspected_mode == mode() and _matches_edition(value):
+	if value is Dictionary and not source_path.is_empty() and inspected_mode == mode(target_scope) and _matches_edition(value, target_scope):
 		return value
 	return {}
+
+func accueil_scope() -> String:
+	if app.route != "Accueil" or app.get_meta("accueil_sub", "") != "parametres": return ""
+	return "career" if app._has_career() else "creation"
+
+func accueil_packs_visible() -> bool:
+	if accueil_scope().is_empty() or not is_instance_valid(app.root_content): return false
+	var packs := app.root_content.find_child("CarnetPacks", true, false) as Control
+	return packs != null and packs.is_visible_in_tree()
+
+func fermer_selecteur_accueil() -> void:
+	if app.get_meta("accueil_sub", "") == "parametres" and picker.visible: picker.hide()
 
 func open(target_scope: String) -> void:
 	if app.waiting:
@@ -122,9 +134,12 @@ func inspect(path: String) -> void:
 		return
 	if app.route == "Création":
 		open("creation")
-		if app.route != "Packs": return
+	var target_scope := ""
+	if app.route != "Packs":
+		if not accueil_packs_visible(): return
+		target_scope = accueil_scope()
 	source_path = path
-	inspected_mode = mode()
+	inspected_mode = mode(target_scope)
 	app._command("pack_inspect", {"path":path,"mode":inspected_mode})
 
 ## Packs installés par le Steam Workshop (même format ZIP que l'import manuel, validés par le moteur via inspect).
@@ -132,8 +147,8 @@ func inspect(path: String) -> void:
 func workshop_packs() -> Array:
 	return preload("res://steam/steam_service.gd").workshop_packs()
 
-func install() -> void:
-	var inspected := preview()
+func install(target_scope: String = "") -> void:
+	var inspected := preview(target_scope)
 	if inspected.is_empty(): return
 	app._command("pack_install", {"path":source_path,"digest":inspected.get("digest", "")})
 

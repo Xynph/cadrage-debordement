@@ -82,7 +82,7 @@ static func present_command_wait(m: Control, command: String) -> void:
 			message = message.trim_suffix("…") + " et sauvegarde…"
 			context.kicker = "Sauvegarde automatique"
 		m.command_wait_overlay.set_context(context)
-		m.command_wait_overlay.present(message, not m.user_preferences.data.reduced_motion, COMMAND_WAIT_REVEAL_SECONDS)
+		m.command_wait_overlay.present(message, m.user_preferences == null or not m.user_preferences.data.reduced_motion, COMMAND_WAIT_REVEAL_SECONDS)
 
 ## Ouverture du jeu (et reconnexion) : même panneau que les autres chargements, au-delà du même seuil.
 static func present_startup_wait(m: Control) -> void:
