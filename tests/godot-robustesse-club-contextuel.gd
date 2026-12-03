@@ -150,7 +150,12 @@ func verifier_coupure_mentorat(choix_refuse: Dictionary) -> void:
 	confirmer.pressed.emit()
 	if not verifier(app.waiting and app.bridge.sent_commands.count("staff_mentor_assign") == envois + 1 and app.last_error == erreur, "Après un refus, la nouvelle affectation attend sa réponse sans fausse alerte"): return
 	var pid: int = app.bridge.child_pid
-	if not verifier(pid > 0 and OS.kill(pid) == OK, "Le moteur est coupé pendant l'affectation"): return
+	# Coupure venue de l'extérieur, comme un vrai plantage : sous Linux, OS.kill de Godot récupère le processus et le pont
+	# interrogerait ensuite un numéro devenu inconnu.
+	var coupe := false
+	if pid > 0:
+		coupe = OS.kill(pid) == OK if OS.get_name() == "Windows" else OS.execute("kill", ["-9", str(pid)]) == 0
+	if not verifier(coupe, "Le moteur est coupé pendant l'affectation"): return
 	var limite := Time.get_ticks_msec() + 30000
 	while (app.waiting or not app.connection_error or app.bridge.child_pid > 0) and Time.get_ticks_msec() < limite:
 		await process_frame
