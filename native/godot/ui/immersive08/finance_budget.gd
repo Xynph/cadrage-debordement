@@ -145,7 +145,11 @@ static func _season_budget(card: Panel, budget: Dictionary, largeur: float, y: f
 	reperes.append(["Recettes %s" % U.amount(budget.get("recettesPrevues")), "arrow", "FinanceSeasonBudgetIncome", "Recettes prévues sur la saison", Pieces.VERT])
 	reperes.append(["Charges %s" % U.amount(budget.get("chargesPrevues")), "arrow", "FinanceSeasonBudgetCosts", "Charges prévues sur la saison", Pieces.ROUGE])
 	for repere: Array in reperes:
-		if x + Pieces.largeur_pastille(repere[0], repere[1]) > largeur - 25.0: break
+		# En petite fenêtre les repères passent sur une seconde ligne : aucun ne disparaît.
+		if x > 25.0 and x + Pieces.largeur_pastille(repere[0], repere[1]) > largeur - 25.0:
+			x = 25.0
+			ligne += 40.0
+		if ligne + 34.0 > 600.0: break # hauteur de la carte « Engagements et investissements »
 		x += Pieces.pastille(card, x, ligne, repere[0], repere[1], repere[2], repere[3], repere[4], Charte.PANNEAU_3, func(): F._vers(app, "cash")) + 10.0
 
 static func _budget(app: Control, canvas: Control, zone: Rect2, finance: Dictionary) -> void:
