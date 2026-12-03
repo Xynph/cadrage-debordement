@@ -1,0 +1,365 @@
+::group::tests/godot-salaires-affichage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SALAIRES_AFFICHAGE 197 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+ok 1 - Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+  ---
+  duration_ms: 54148.884846
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54156.13018
+CD_CPU_PROFILE suite=tests/godot-salaires-affichage.cjs user_s=58.54 system_s=4.73 wall_s=54.69 cpu_pct=115% max_rss_kb=1402068
+PASS tests/godot-salaires-affichage.cjs (55 s)
+::endgroup::
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 449 vérifications
+
+Preuves Finances : /tmp/tmp.Y497tDcnQG/suite.mDN96x/cd-finances-ecran-Mmlo6j
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=116.05 system_s=7.29 wall_s=143.69 cpu_pct=85% max_rss_kb=2637904
+PASS tests/godot-finances-ecran.cjs (144 s)
+::endgroup::
+::group::tests/godot-budget-transferts.cjs
+Budget de transferts (Godot) : {"controles":37,"disponible":6000,"failures":[],"joueur":"Lucas Mercier"} · moteur : {"actif":true,"enveloppe":1090000,"report":0,"rallonge":0,"depense":1084000,"reconstitue":0,"reste":6000,"caisseLibre":4935000,"disponible":6000,"matelas":2565000,"demandes":0,"rallongesAccordees":0,"rallongeMax":2,"rallongeArrondi":1000,"rallongeBloqueJusqu":null,"rallongeBloqueLabel":null,"saison":1}
+Captures : /tmp/tmp.Y497tDcnQG/suite.xR4xoC/rl27-budget-captures-1VzQfk
+TAP version 13
+# Subtest: Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+ok 1 - Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+  ---
+  duration_ms: 44547.178851
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44554.394171
+CD_CPU_PROFILE suite=tests/godot-budget-transferts.cjs user_s=49.49 system_s=4.13 wall_s=45.10 cpu_pct=118% max_rss_kb=1561196
+PASS tests/godot-budget-transferts.cjs (45 s)
+::endgroup::
+::group::tests/godot-accord-libelles.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+godot-accord-libelles : 11 vérifications, 0 échec(s)
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+godot-accord-libelles : OK
+CD_CPU_PROFILE suite=tests/godot-accord-libelles.cjs user_s=0.24 system_s=0.06 wall_s=0.38 cpu_pct=77% max_rss_kb=118092
+PASS tests/godot-accord-libelles.cjs (0 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 293 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 124746.044676
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 124753.343146
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=121.12 system_s=8.25 wall_s=125.33 cpu_pct=103% max_rss_kb=1964076
+PASS tests/godot-transferts-ecrans.cjs (126 s)
+::endgroup::
+::group::tests/godot-transfert-bilan.cjs
+Godot Monde · 1280x720 · BILAN TRANSFERT OK · (1280, 720)
+Godot Monde · 1920x1080 · BILAN TRANSFERT OK · (1920, 1080)
+TAP version 13
+# Subtest: Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+ok 1 - Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+  ---
+  duration_ms: 155195.273947
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 155204.636961
+CD_CPU_PROFILE suite=tests/godot-transfert-bilan.cjs user_s=171.38 system_s=12.74 wall_s=155.79 cpu_pct=118% max_rss_kb=2933480
+PASS tests/godot-transfert-bilan.cjs (155 s)
+::endgroup::
+::group::tests/godot-contrats-coup-oeil.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONTRATS_COUP_OEIL 64 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-contrats-coup-oeil.cjs user_s=4.26 system_s=0.35 wall_s=4.78 cpu_pct=96% max_rss_kb=390588
+PASS tests/godot-contrats-coup-oeil.cjs (5 s)
+::endgroup::
+::group::tests/godot-manager-planning.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Atelier manager Godot : trois parcours, commandes d’intention et lecture pure PASS
+
+TAP version 13
+# Subtest: atelier manager : trois parcours Godot réels et intentions seules
+ok 1 - atelier manager : trois parcours Godot réels et intentions seules
+  ---
+  duration_ms: 14844.333085
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14851.410716
+CD_CPU_PROFILE suite=tests/godot-manager-planning.cjs user_s=17.02 system_s=1.22 wall_s=14.98 cpu_pct=121% max_rss_kb=988156
+PASS tests/godot-manager-planning.cjs (15 s)
+::endgroup::
+::group::tests/godot-planificateur-recherche.cjs
+PLAN_RECHERCHE 31 contrôles, 0 échec
+TAP version 13
+# Subtest: Recruter ouvre une recherche ciblée préremplie depuis le Planificateur
+ok 1 - Recruter ouvre une recherche ciblée préremplie depuis le Planificateur
+  ---
+  duration_ms: 42763.33777
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42770.573116
+CD_CPU_PROFILE suite=tests/godot-planificateur-recherche.cjs user_s=46.60 system_s=4.22 wall_s=43.28 cpu_pct=117% max_rss_kb=1289228
+PASS tests/godot-planificateur-recherche.cjs (44 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 83101.355406
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83109.428588
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=91.18 system_s=5.31 wall_s=83.14 cpu_pct=116% max_rss_kb=1792340
+PASS tests/godot-recrutement-da.cjs (83 s)
+::endgroup::
+::group::tests/godot-rapport-recruteur.cjs
+RAPPORT_RECRUTEUR {"checks":257,"failures":[]}
+RAPPORT_RECRUTEUR {"checks":197,"failures":[]}
+TAP version 13
+# Subtest: Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+ok 1 - Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+  ---
+  duration_ms: 50071.194074
+  type: 'test'
+  ...
+# Subtest: Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+  ---
+  duration_ms: 228871.324074
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 278950.719721
+CD_CPU_PROFILE suite=tests/godot-rapport-recruteur.cjs user_s=346.69 system_s=19.18 wall_s=278.98 cpu_pct=131% max_rss_kb=1965992
+PASS tests/godot-rapport-recruteur.cjs (279 s)
+::endgroup::
+::group::tests/godot-ecran-club.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_MS Club 747
+GABI Club position=(1290.0, 690.265) recouvrement_px2=20029.2825260162
+GABI_MS Bureau 756
+GABI Bureau position=(1290.0, 690.265) recouvrement_px2=25438.0125427246
+GABI_MS Effectif 763
+GABI Effectif position=(1290.0, 690.265) recouvrement_px2=24319.3996582031
+CLUB_CHECKS 57 echecs=0
+
+CD_CPU_PROFILE suite=tests/godot-ecran-club.cjs user_s=27.47 system_s=2.20 wall_s=27.78 cpu_pct=106% max_rss_kb=1169408
+PASS tests/godot-ecran-club.cjs (28 s)
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+ok 1 - Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+  ---
+  duration_ms: 77701.289797
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77709.329048
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=80.63 system_s=2.79 wall_s=77.74 cpu_pct=107% max_rss_kb=1595612
+PASS tests/godot-club-da.cjs (77 s)
+::endgroup::
+::group::tests/godot-sante-financiere.cjs
+Santé financière (Godot) : {"clubs":16,"controles":28,"failures":[]} · moteur : [[22,"saine","entreprise",3],[19,"saine","entreprise",3],[29,"saine","entreprise",3],[15,"saine","association",3],[16,"saine","entreprise",3],[21,"correcte","mecene",3],[26,"correcte","mecene",3],[25,"correcte","association",3],[27,"correcte","entreprise",3],[23,"correcte","entreprise",3],[17,"correcte","entreprise",3],[28,"correcte","association",3],[20,"correcte","mecene",3],[24,"correcte","association",3],[14,"correcte","mecene",3],[18,"correcte","mecene",3]]
+Captures : /tmp/tmp.Y497tDcnQG/suite.ThF9jg/rl27-sante-captures-5euR39
+TAP version 13
+# Subtest: Santé financière : classement financier et fiche club dans le vrai jeu
+ok 1 - Santé financière : classement financier et fiche club dans le vrai jeu
+  ---
+  duration_ms: 37379.822424
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37388.674837
+CD_CPU_PROFILE suite=tests/godot-sante-financiere.cjs user_s=42.23 system_s=3.42 wall_s=37.91 cpu_pct=120% max_rss_kb=1550556
+PASS tests/godot-sante-financiere.cjs (38 s)
+::endgroup::
+::group::tests/godot-conseil-adjoint.cjs
+CONSEIL_ADJOINT 2′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 5′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 10′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 15′ : 2D false, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 20′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 25′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 30′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 35′ : 2D false, bulles 0, avis []
+CONSEIL_ADJOINT 40′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 45′ : 2D false, bulles 0, avis []
+CONSEIL_ADJOINT 50′ : 2D false, bulles 0, avis []
+CONSEIL_ADJOINT 55′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 60′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 65′ : 2D true, bulles 1, avis ["consigne"]
+CONSEIL_ADJOINT 65′ : pause sur un avis ["consigne"]
+CONSEIL_ADJOINT minute 65 atteinte en 114 s, 561 relevés
+CONSEIL_ADJOINT 22 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-conseil-adjoint.cjs user_s=786.17 system_s=32.25 wall_s=341.20 cpu_pct=239% max_rss_kb=2751768
+PASS tests/godot-conseil-adjoint.cjs (341 s)
+::endgroup::
+::group::tests/godot-selections-rencontres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SÉLECTIONS RENCONTRES : 64 contrôles ; 0 échecs
+Preuves Rencontres : /tmp/tmp.Y497tDcnQG/suite.CC5OVi/oval-rencontres-ui-c7yu8H
+TAP version 13
+# Subtest: Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+ok 1 - Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+  ---
+  duration_ms: 27564.043922
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27571.921909
+CD_CPU_PROFILE suite=tests/godot-selections-rencontres.cjs user_s=25.76 system_s=1.93 wall_s=27.60 cpu_pct=100% max_rss_kb=1179604
+PASS tests/godot-selections-rencontres.cjs (28 s)
+::endgroup::
+::group::tests/godot-gabi-adjoint.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+AVIS creation.json Réception : Trie comme à l'atelier : ce qui touche les joueurs avant ce qui touche les papiers.
+AVIS creation.json Bureau : Pas de match à l'horizon immédiat. C'est le moment de régler les dossiers qui traînent : contrats, staff, jeunes.
+AVIS creation.json Effectif : 8 contrats s'arrêtent à la fin de la saison. Prolonge ceux qui portent le maillot, pas ceux qui portent les beaux discours.
+AVIS creation.json Composition : En pilier droit, Atherton ne vaut que D à ce poste, mais Smart est à 94 % et vaut B- au poste ; devant, je ne transige pas sur la conquête. Je ferais ce changement.
+AVIS creation.json Préparation : Les organismes vont bien. Mets de la mêlée cette semaine : on n'a jamais perdu un match pour avoir trop poussé à l'entraînement.
+AVIS creation.json Recrutement : Rien d'urgent, 6 places libres. Si tu dois renforcer, regarde au poste de demi d’ouverture : 8 fin(s) de contrat cette saison.
+AVIS creation.json Club : La maison tient debout. Pense aux bénévoles : ceux qui posent les protections des poteaux ne sont jamais sur la photo.
+AVIS creation.json Finances : Chaque semaine coûte 12 000 € de plus qu'elle ne rapporte. Ça tient tant qu'il y a de la trésorerie, mais une saison, c'est long.
+AVIS creation.json Classements : Pas encore de classement : personne n'a joué. Le premier match dira qui a bien préparé l'été.
+AVIS creation.json Formation : On a 2 pépites. Sécurise-les par un contrat, mais ne les jette pas en pro trop tôt : j'en ai brûlé un comme ça, je m'en veux encore.
+AVIS apres-match.json Réception : Une victoire, ça remplit la boîte aux lettres. Profites-en, mais garde un œil sur les messages du staff : c'est là que se cachent les vrais soucis.
+AVIS apres-match.json Bureau : Je ferais souffler 6 des 8 titulaires fatigués : Chandler (97 %) pour Downes, Bond (97 %) pour Booth et 4 autres.
+AVIS apres-match.json Effectif : Blakeley est à 59 % de condition et il n'est pas le seul (13 sous 75 %). Allège sa charge, ou il te lâchera au mauvais moment.
+AVIS apres-match.json Composition : En arrière, Booth est à 61 % de condition, mais Bond est frais (97 %) et vaut B- au poste. Je ferais ce changement.
+AVIS apres-match.json Préparation : Veille ou jour de match : pas de charge. On répète les lancements de touche à vide, on rentre tôt.
+AVIS apres-match.json Recrutement : Rien d'urgent, 6 places libres. Si tu dois renforcer, regarde au poste de demi de mêlée : 8 fin(s) de contrat cette saison.
+AVIS apres-match.json Club : La maison tient debout. Pense aux bénévoles : ceux qui posent les protections des poteaux ne sont jamais sur la photo.
+AVIS apres-match.json Finances : Chaque semaine coûte 12 000 € de plus qu'elle ne rapporte. Ça tient tant qu'il y a de la trésorerie, mais une saison, c'est long.
+AVIS apres-match.json Classements : 2e sur 14. C'est bien, mais ne lis pas le classement tous les matins : ça rend sourd aux vrais problèmes.
+AVIS apres-match.json Formation : On a 2 pépites. Sécurise-les par un contrat, mais ne les jette pas en pro trop tôt : j'en ai brûlé un comme ça, je m'en veux encore.
+SEMAINE creation.json match : Samedi 19/09, Meadowbridge Rovers chez eux : dans 68 jours. On a le temps de bien construire.
+SEMAINE creation.json groupe : 36 disponibles, 0 blessé, 94 % de condition, moral à 75. Le groupe est frais.
+SEMAINE creation.json alerte : 8 contrats s'arrêtent en fin de saison. Il faudra trancher avant l'hiver.
+SEMAINE creation.json conseil : Commence par prolonger ceux qui portent le maillot, pas ceux qui portent les beaux discours. -> Effectif
+SEMAINE apres-match.json match : Samedi 26/09, Trentwood Archers à la maison : dans 5 jours. Cette semaine compte.
+SEMAINE apres-match.json groupe : 34 disponibles, 2 blessés, 82 % de condition, moral à 87. Mais 8 titulaires de la feuille sous 70 % : à ménager.
+SEMAINE apres-match.json alerte : 8 titulaires de la feuille sous 70 % de condition. Il faut les faire souffler.
+SEMAINE apres-match.json conseil : Je ferais souffler 6 des 8 titulaires fatigués : Chandler (97 %) pour Downes, Bond (97 %) pour Booth et 4 autres. -> composition
+GABI_ADJOINT 176 controles, 0 echec
+TAP version 13
+# Subtest: Gabi adjoint : avis de chaque écran, conseils avec action, couche connaissance
+ok 1 - Gabi adjoint : avis de chaque écran, conseils avec action, couche connaissance
+  ---
+  duration_ms: 115846.718845
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115855.563098
+CD_CPU_PROFILE suite=tests/godot-gabi-adjoint.cjs user_s=128.31 system_s=7.42 wall_s=116.49 cpu_pct=116% max_rss_kb=2797444
+PASS tests/godot-gabi-adjoint.cjs (117 s)
+::endgroup::
