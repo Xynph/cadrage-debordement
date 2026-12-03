@@ -67,36 +67,44 @@ func _eligible(id: String) -> bool:
 	var tuile := _tuile(id)
 	return tuile != null and bool(tuile.get_meta("eligible", false))
 
-func _incoming_permissions(slot: int) -> void:
+func _incoming_permissions(slot: int, avant_delai: bool = false) -> void:
 	var live: Dictionary = app.model.live
 	var allowed: Array = live.substitutions[slot].inIds
+	var entrants := 0
+	if avant_delai: _check(allowed.is_empty(), "Le poste vacant ne propose aucun entrant avant 20 minutes")
 	for player in live.reserves:
 		if not player is Dictionary: continue
+		entrants += 1
 		_check(_tuile(str(player.id)) != null and _eligible(str(player.id)) == (player.id in allowed), "Entrant permission follows native slot: " + player.name)
+	_check(entrants > 0, "Des entrants du banc ont bien été contrôlés au poste %d" % slot)
 
 func _bench() -> void:
 	await _command("import", {"text":FileAccess.get_file_as_string(fixtures.before20)})
 	app._navigate("Match")
 	var panel: Node = app.match_screen
 	_check(panel != null and panel.regie == null, "Le vrai direct utilise le repli sans régie")
+	if panel == null: return
 	_check(panel.has_method("_toggle_drawer"), "Le banc appartient au direct contextuel actuel")
-	if _pick_slot(8): _incoming_permissions(8)
+	if _pick_slot(8): _incoming_permissions(8, true)
 	await _command("import", {"text":FileAccess.get_file_as_string(fixtures.after20)})
 	panel = app.match_screen
 	if _pick_slot(8):
 		_incoming_permissions(8)
-		var incoming: String = app.model.live.substitutions[8].inIds[0]
+		var autorises: Array = app.model.live.substitutions[8].inIds
+		_check(not autorises.is_empty(), "Le poste vacant propose des entrants après 20 minutes")
+		if autorises.is_empty(): return
+		var incoming: String = autorises[0]
 		var name: String = ""
 		for player in app.model.live.reserves:
 			if player is Dictionary and player.id == incoming: name = player.name
 		var button := _tuile(incoming)
+		if button == null: return # Son absence est déjà signalée par _incoming_permissions.
 		button.grab_focus()
 		await _command("snapshot")
 		_check(_tuile(incoming) == button and button.has_focus(), "Unchanged bench keeps actual controls and focus · " + name)
 		await _command("pause", {"paused":false})
-		# Depuis #587 le direct peut se remettre en pause de lui-même sur un temps fort (minute 21 ici) : la permission suit alors
-		# l’état réel du match (désactivée seulement tant qu'il tourne), ce que le tiroir du banc doit refléter.
-		_check(_eligible(incoming) == bool(app.model.live.get("paused", false)), "Running match disables selected vacant entrant · paused=" + str(app.model.live.get("paused")) + " finished=" + str(app.model.live.get("finished")) + " minute=" + str(app.model.live.get("minute")))
+		_check(app.model.live.get("paused") == false and app.model.live.get("finished") == false, "La reprise remet effectivement le match en jeu")
+		_check(_tuile(incoming) != null and not _eligible(incoming), "Running match disables selected vacant entrant · minute=" + str(app.model.live.get("minute")))
 		await _command("pause", {"paused":true})
 		_check(_eligible(incoming) and panel.equipe.visible and panel.equipe.poste_choisi == 8, "Pause restores selected vacant slot permission and window")
 		_tuile(incoming).pressed.emit()
@@ -106,7 +114,10 @@ func _bench() -> void:
 	panel = app.match_screen
 	if _pick_slot(6):
 		_incoming_permissions(6)
-		var incoming: String = app.model.live.substitutions[6].inIds[0]
+		var autorises: Array = app.model.live.substitutions[6].inIds
+		_check(not autorises.is_empty(), "La seconde vacance propose des entrants après 20 minutes")
+		if autorises.is_empty(): return
+		var incoming: String = autorises[0]
 		var name: String = ""
 		for player in app.model.live.reserves:
 			if player is Dictionary and player.id == incoming: name = player.name
@@ -135,11 +146,11 @@ func _current_office(model: Dictionary) -> void:
 	elif model.next.home.id == model.club.id: location_ok = texts.has("À DOMICILE")
 	else: location_ok = texts.has("EXTÉRIEUR") or texts.has("À L’EXTÉRIEUR")
 	_check(location_ok, "Current responsive office emits actual fixture location")
-	var explicit_venue: String = str(model.next.get("venue", ""))
+	var explicit_venue: String = model.next.venue if model.next.get("venue") is String else ""
 	if neutral and explicit_venue.is_empty():
 		_check(venue == null, "Unspecified neutral venue never claims the home stadium")
 	elif neutral:
-		_check(venue != null and venue.text == explicit_venue and venue.text != str(model.next.home.presentation.stadium), "Neutral ground displays its own venue")
+		_check(venue != null and venue.is_visible_in_tree() and venue.text == explicit_venue and venue.text != str(model.next.home.presentation.stadium), "Neutral ground displays its own venue")
 	elif not neutral:
 		_check(venue != null and venue.text == str(model.next.home.presentation.stadium), "Current office emits actual home stadium")
 	var honest_art := false
@@ -151,6 +162,8 @@ func _current_office(model: Dictionary) -> void:
 func _offices() -> void:
 	for dimensions in [Vector2i(1440,900),Vector2i(1920,1080)]:
 		root.size = dimensions
+		var neutre_nomme := false
+		var neutre_sans_nom := false
 		for model in fixtures.offices:
 			app.model = model
 			app._navigate("Bureau")
@@ -167,6 +180,9 @@ func _offices() -> void:
 			var text := "\n".join(texts)
 			var neutral: bool = model.next.neutral
 			var stadium: String = model.next.home.presentation.stadium
+			if neutral:
+				if model.next.get("venue") == "Stade des Deux Fleuves · Lyon": neutre_nomme = true
+				if not model.next.has("venue"): neutre_sans_nom = true
 			_check(text.contains("Terrain neutre") if neutral else text.contains(stadium), "Office identifies actual venue for " + model.next.phase + " " + model.next.leagueId)
 			if neutral:
 				_check(not text.contains(stadium) and text.contains("Territoire du club"), "Neutral venue does not claim the home club stadium and identifies the photo")
@@ -175,13 +191,21 @@ func _offices() -> void:
 				if art.get_meta("photo_kind", "") == "generated": found = true
 			_check(found, "The base-game venue preview uses generated territory art")
 			var client := Rect2(Vector2.ZERO, root.get_visible_rect().size)
-			for label in _labels(classic):
-				if label.text.contains("Terrain neutre") or label.text == stadium:
-					_check(client.encloses(label.get_global_rect()) and label.get_minimum_size().x <= label.size.x + 1, "Venue caption remains visible at " + str(dimensions))
+			var affiche := classic.get_node_or_null("OfficeFixture")
+			var contenu: VBoxContainer = affiche.get_meta("content") if affiche != null else null
+			# La légende est juste au-dessus de l’action principale, même si son texte est altéré.
+			var legende: Label = contenu.get_child(-2) as Label if contenu != null and contenu.get_child_count() >= 2 else null
+			_check(legende != null, "La légende du stade est présente au-dessus de l’action principale")
+			if legende != null:
+				var texte_attendu: String = "Terrain neutre · enceinte générique\nTerritoire du club · " + str(model.club.presentation.city) if neutral else stadium
+				_check(legende.text == texte_attendu, "La légende de la photo conserve le texte du stade et du territoire")
+				_check(legende.is_visible_in_tree() and client.encloses(legende.get_global_rect()) and legende.get_minimum_size().x <= legende.size.x + 1, "Venue caption remains visible at " + str(dimensions))
 			classic.queue_free()
 			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
-				root.get_texture().get_image().save_png(OS.get_environment("CD_GODOT_DATA_DIR").path_join("office-%s-%s-%d.png" % [model.next.leagueId,model.next.phase,dimensions.x]))
+				var suffixe := "-nomme" if model.next.has("venue") else ""
+				root.get_texture().get_image().save_png(OS.get_environment("CD_GODOT_DATA_DIR").path_join("office-%s-%s-%d%s.png" % [model.next.leagueId,model.next.phase,dimensions.x,suffixe]))
+		_check(neutre_nomme and neutre_sans_nom, "Les cas neutres avec et sans nom passent à %s" % str(dimensions))
 
 func _run() -> void:
 	app = load("res://main.tscn").instantiate()

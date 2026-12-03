@@ -1,5 +1,6 @@
 {
   "suites": [
+    "tests/godot-entity-navigation.cjs",
     "tests/godot-entity-projections.cjs",
     "tests/godot-prospect-profile.cjs",
     "tests/godot-staff-fictional-labels.cjs",
@@ -7,10 +8,13 @@
     "tests/godot-reader-history.cjs",
     "tests/godot-management-reading-links.cjs",
     "tests/godot-national-reading-links.cjs",
-    "tests/godot-analysis-club-graphics.cjs"
+    "tests/godot-analysis-club-graphics.cjs",
+    "tests/godot-career-final-fixes.cjs",
+    "tests/world-native-ui.cjs"
   ],
   "groups": {
     "portraits-staff": [
+      "tests/godot-entity-navigation.cjs",
       "tests/godot-entity-projections.cjs",
       "tests/godot-prospect-profile.cjs",
       "tests/godot-staff-fictional-labels.cjs",
@@ -20,7 +24,9 @@
     "layouts": [
       "tests/godot-reader-history.cjs",
       "tests/godot-management-reading-links.cjs",
-      "tests/godot-national-reading-links.cjs"
+      "tests/godot-national-reading-links.cjs",
+      "tests/godot-career-final-fixes.cjs",
+      "tests/world-native-ui.cjs"
     ]
   },
   "suiteEnvironment": {

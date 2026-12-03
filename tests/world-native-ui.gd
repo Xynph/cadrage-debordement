@@ -1,8 +1,14 @@
 extends SceneTree
 
 const Flow = preload("helpers/contextual_flow.gd")
+const UI = preload("res://ui/immersive08/components.gd")
+const Charte = preload("res://ui/charte.gd")
+const Reperes = preload("res://ui/immersive08/reperes.gd")
+const Notation = preload("res://ui/notation_staff.gd")
+const Palmares = preload("res://ui/immersive08/palmares_text.gd")
 # Le groupe d'onglets et la texture du drapeau ont des identifiants distincts.
 const ENGLAND_GROUP := "GB"
+const BATH_CITY := "res://art/territories/30-city.png"
 
 var app: Control
 var failures: Array[String] = []
@@ -126,6 +132,24 @@ func competition_tab_fits(tab: Button) -> bool:
 	var margin := tab.get_theme_stylebox("normal").get_minimum_size().x
 	return tab.size.x + 1 >= text_width + margin and root.get_visible_rect().grow(1).encloses(tab.get_global_rect())
 
+func country_connector_follows(group: String) -> bool:
+	var connector := named("CreationCountryConnector") as Control
+	var tabs := named("CreationCountries") as HBoxContainer
+	var target := named("CreationCountry_" + group) as Button
+	if connector == null or tabs == null or target == null or connector.get_parent() != target.get_parent():
+		return false
+	for node: Node in tabs.find_children("CreationCountry_*", "Button", true, false):
+		var tab := node as Button
+		var style := tab.get_theme_stylebox("normal") as StyleBoxFlat
+		var active := tab == target
+		if style == null or tab.button_pressed != active:
+			return false
+		if active and (not style.bg_color.is_equal_approx(Charte.IVOIRE) or tab.accessibility_description != "Sélectionné"):
+			return false
+		if not active and (not is_zero_approx(style.bg_color.a) or not tab.accessibility_description.is_empty()):
+			return false
+	return true
+
 func check_creation_geometry() -> void:
 	var groups := {"FR":["elite", "accession", "nationale"], ENGLAND_GROUP:["prem", "champ"], "JP":["jlo-d1", "jlo-d2"], "international":["urc", "srp"]}
 	var initial_divisions := {"elite":14, "accession":16, "prem":10, "urc":16}
@@ -134,6 +158,7 @@ func check_creation_geometry() -> void:
 	expected.sort()
 	for resolution in [Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(2560, 1440)]:
 		root.size = resolution
+		app._render()
 		await settle()
 		var seen: Array = []
 		var initial_ids: Array = []
@@ -153,12 +178,17 @@ func check_creation_geometry() -> void:
 				await press(named("CreationClub%d" % witness))
 				creation_dossier_fits("club %d · %s" % [witness, resolution])
 				creation_list_fits(clubs, "club %d · %s" % [witness, resolution])
-				if division == "prem" and resolution.y == 1440:
-					check(text_present(named("CreationClubFacts"), "VILLE"), "La ville est indiquée dans le dossier à 1440p")
+				if division == "prem":
+					if resolution.y == 1440:
+						check(text_present(named("CreationClubFacts"), "VILLE"), "La ville est indiquée dans le dossier à 1440p")
+					else:
+						check(named("CreationCity") == null and bath_city_photos(named("CreationDossier")).is_empty(),
+							"La photo de la ville ne prend pas de place dans le dossier à %s" % resolution)
 		seen.sort()
 		check(seen == expected and seen.size() == 114 and not seen.has(56) and not seen.has(57), "Les 114 clubs jouables et aucun invité · %s" % resolution)
 		check(initial_ids.size() == 56 and not initial_ids.has(56) and not initial_ids.has(57), "56 clubs des quatre championnats témoins · %s" % resolution)
 	root.size = Vector2i(1280, 720)
+	app._render()
 	await settle()
 	await press(named("CreationCountry_FR"))
 	await press(named("CreationDivision_elite"))
@@ -188,6 +218,83 @@ func activate_inspected_pack(name: String) -> void:
 	await press(pack_choice(name))
 	await response()
 
+func check_foreign_pack(scope: String, compatible_count: int) -> void:
+	var foreign_id := OS.get_environment("CD_WORLD_UI_FOREIGN_PACK_ID")
+	var foreign_name := OS.get_environment("CD_WORLD_UI_FOREIGN_PACK_NAME")
+	var from_profile: Array = app.model.packs.installed.filter(func(pack: Dictionary): return str(pack.id) == foreign_id)
+	check(not foreign_id.is_empty() and not foreign_name.is_empty() and from_profile.size() == 1
+		and str(from_profile[0].databaseId) != str(app.pack_manager.database(scope).id)
+		and str(from_profile[0].name) == foreign_name, "Le profil contient le témoin d’une autre édition · " + scope)
+	var available: Array = app.pack_manager.installed(scope)
+	check(app.pack_manager.scope == scope and app.pack_manager.mode(scope) == "world-champ"
+		and available.size() == compatible_count and available.all(func(pack: Dictionary): return str(pack.id) != foreign_id)
+		and not text_present(app, foreign_name) and pack_choice(foreign_name) == null, "Le pack étranger installé est absent de la page Monde · " + scope)
+	check(str(app.model.meta.legacyPackCreation) == foreign_id, "La préférence de l’autre édition est conservée · " + scope)
+
+func check_active_base_does_not_send() -> void:
+	var base := named("PackUseBase") as Button
+	check(base != null and base.is_visible_in_tree() and app.pack_manager.selected_id() == "base", "Jeu de base déjà actif")
+	if base == null:
+		return
+	var requests: int = app.bridge._next_id
+	if not base.disabled:
+		base.pressed.emit()
+	await settle()
+	check(app.bridge._next_id == requests and not app.waiting and app.pack_manager.selected_id() == "base", "Le jeu de base actif n’envoie pas une nouvelle commande")
+
+func fully_visible(control: Control) -> bool:
+	if control == null or not control.is_visible_in_tree() or control.size.x <= 0 or control.size.y <= 0:
+		return false
+	var rect := control.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, control.size)
+	var bounds := root.get_visible_rect()
+	var ancestor := control.get_parent()
+	while ancestor is Control:
+		var parent := ancestor as Control
+		if parent.clip_contents or parent is ScrollContainer:
+			bounds = bounds.intersection(parent.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, parent.size))
+		ancestor = parent.get_parent()
+	return bounds.grow(1).encloses(rect)
+
+func whole_label(label: Label) -> bool:
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	var width := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	return fully_visible(label) and width <= label.size.x + 1 and font.get_height(font_size) <= label.size.y + 1
+
+func exact_art(image: TextureRect, asset: String) -> bool:
+	if image == null or image.texture == null or not fully_visible(image):
+		return false
+	var texture := image.texture
+	if texture is AtlasTexture:
+		texture = (texture as AtlasTexture).atlas
+	return texture != null and texture == UI.texture(asset)
+
+func bath_city_photos(page: Node) -> Array:
+	if page == null:
+		return []
+	return page.find_children("*", "TextureRect", true, false).filter(func(photo: TextureRect):
+		var texture := photo.texture
+		if texture is AtlasTexture:
+			texture = (texture as AtlasTexture).atlas
+		return texture != null and texture.resource_path == BATH_CITY)
+
+func check_territory_photo() -> void:
+	app._navigate("Club")
+	await settle()
+	await press(named("ClubTab_overview"))
+	await press(named("ClubStadium"))
+	for resolution: Vector2i in [Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(2560, 1440)]:
+		root.size = resolution
+		app._render()
+		await settle()
+		var city_photos := bath_city_photos(named("ClubTerritory"))
+		var photo: TextureRect = city_photos[0] as TextureRect if city_photos.size() == 1 else null
+		check(photo != null and photo.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			and (photo.get_parent() as Control).clip_contents and fully_visible(photo), "Territoire · photo de la ville de Bath, entière dans son cadre · %s" % resolution)
+	root.size = Vector2i(1280, 720)
+	app._render()
+	await settle()
+
 func check_club_honours() -> void:
 	check(app.navigation_controller.open_entity({"kind":"club", "id":"0"}), "Ouvrir la fiche du club témoin")
 	await settle()
@@ -203,6 +310,56 @@ func check_club_honours() -> void:
 		detail = named("ClubSheetPalmaresDetail") as Label
 		check(detail != null and root.get_visible_rect().grow(1).encloses(detail.get_global_rect()), "Le palmarès du club témoin tient dans la fiche · %s" % resolution)
 	root.size = Vector2i(1280, 720)
+	await settle()
+
+func check_club_history() -> void:
+	app._navigate("Club")
+	await settle()
+	await press(named("ClubTab_history"))
+	var trophy := named("ClubHistoryTrophy0") as TextureRect
+	check(exact_art(trophy, "trophee-coupe-haute") and text_present(named("ClubHistorySummary"), "31"), "Les 31 titres du club ont le visuel de trophée attendu")
+	# Le même club et les cinq résultats du témoin historique, dans la projection lue par la frise.
+	var original: Dictionary = app.model.club.get("palmares", {})
+	var witness: Dictionary = original.duplicate(true)
+	var recent: Array = witness.get("recent", [])
+	check(recent.size() == 2 and recent[0].competition == "elite" and recent[1].competition == "champions", "Les deux titres historiques sont projetés pour le club témoin")
+	recent.append_array([
+		{"competition":"urc", "season":"2023-24", "text":"2e place"},
+		{"competition":"challenge", "season":"2022-23", "text":"Finaliste"},
+		{"competition":"accession", "season":"2009-10", "text":"Champion"},
+		{"competition":"champ", "season":"2013-14", "text":"Demi-finaliste"},
+		{"competition":"nationale", "season":"2008-09", "text":"3e place"},
+	])
+	recent.sort_custom(func(a: Dictionary, b: Dictionary):
+		return str(a.competition) < str(b.competition) if a.season == b.season else str(a.season) > str(b.season))
+	witness.recent = recent
+	app.model.club = app.model.club.duplicate()
+	app.model.club.palmares = witness
+	for resolution: Vector2i in [Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(2560, 1440)]:
+		root.size = resolution
+		app._render()
+		await settle()
+		var current := named("ClubHistoryStep_2026-27") as Control
+		var scroll := named("ClubMemoryScroll") as ScrollContainer
+		var analysis := named("ClubHistoryNoMatchB") as Control
+		if current == null or scroll == null or analysis == null:
+			check(false, "Frise, zone de défilement et analyse accessibles · %s" % resolution)
+			continue
+		# Deux résultats portent le même millésime : Godot renomme le second nœud.
+		var rows: Array = current.get_parent().get_children().filter(func(node: Node): return node != current and node.has_node("Bouton"))
+		check(recent.size() >= 5 and rows.size() == recent.size() and scroll.scroll_vertical == 0 and scroll.scroll_horizontal == 0,
+			"Les %d résultats exacts sont présents dès l’ouverture de la frise · %s" % [recent.size(), resolution])
+		for idx in mini(rows.size(), recent.size()):
+			var result: Dictionary = recent[recent.size() - 1 - idx]
+			var row := rows[idx] as Control
+			var labels: Array[Node] = row.find_children("*", "Label", true, false)
+			var expected := [str(result.season), str(result.text), Palmares.competition(app.model, str(result.competition))]
+			check(labels.map(func(label: Label): return label.text) == expected and labels.all(whole_label)
+				and fully_visible(row) and row.get_global_rect().end.x <= analysis.get_global_rect().position.x + 1.0,
+				"Résultat entier, sans défilement, avant l’analyse du jeu · %s · %s" % [str(expected), resolution])
+	app.model.club.palmares = original
+	root.size = Vector2i(1280, 720)
+	app._render()
 	await settle()
 
 func check_competitions() -> void:
@@ -288,8 +445,13 @@ func check_competitions() -> void:
 		var block := named(id) as Control
 		check(block != null and block.is_visible_in_tree(), "Centre · bloc visible " + id)
 	var centre_hero := named("CentreHero")
-	var pathway_photo: Array = centre_hero.find_children("Art_*", "TextureRect", true, false) if centre_hero != null else []
-	check(not pathway_photo.is_empty() and (pathway_photo[0] as TextureRect).texture != null, "Centre · bandeau illustré par la banque d’images")
+	var banner: TextureRect = centre_hero.find_child("Art_academy_training", false, false) as TextureRect if centre_hero != null else null
+	check(exact_art(banner, "academy-training"), "Centre · le bandeau utilise la photo d’entraînement attendue")
+	var detection := named("CentreOfferDetection")
+	var illustrations: Array[Node] = detection.find_children("*", "TextureRect", true, false) if detection != null else []
+	var expected_icon := UI.icon_texture("search", Reperes.BLEU)
+	check(expected_icon != null and illustrations.any(func(image: TextureRect): return image.texture == expected_icon and fully_visible(image)),
+		"Centre · la ligne Détection conserve son pictogramme de recherche")
 	check(named("CentreTuileEspoirs") != null and text_present(app, "Espoirs suivis"), "Centre · chiffre clé des Espoirs")
 	var centre_void := body_void_ratio(named("ImmersiveCentre") as Control)
 	check(centre_void <= .30, "Centre sans vide > 30 %% de la hauteur (%d %%)" % roundi(centre_void * 100))
@@ -350,11 +512,10 @@ func _run() -> void:
 	check(roster_summary != null and text_present(roster_summary, "NIVEAU") and text_present(roster_summary, "sur 14")
 		and not text_present(roster_summary, "avants") and not text_present(roster_summary, "trois-quarts"), "Le dossier donne le niveau et le rang du club, sans mêler les compteurs de joueurs")
 	var club_row := named("CreationClub0") as Button
+	var level := str(Notation.palier_groupe(catalogue[0].startingRoster.average).texte)
 	check(club_row != null and club_row.tooltip_text.is_empty() and club_row.accessibility_name == str(catalogue[0].name)
-		and club_row.accessibility_description == "club choisi", "La ligne de club expose son identité et sa sélection au lecteur d’écran")
-	# Contrôles de l'ancien dossier sans équivalent à cet endroit : quatre pistes Atout/Marge × Titulaires/Remplaçants,
-	# note moyenne numérique lue à voix haute, présentation « jeu de mouvement », photo de la ville à 1440p seulement,
-	# et dossier à cinq résultats ou plus dont le palmarès précède la comparaison. Le palmarès est désormais en carrière.
+		and not level.is_empty() and text_present(club_row, level) and level in club_row.accessibility_description
+		and "club choisi" in club_row.accessibility_description, "La ligne expose le nom, le palier affiché et la sélection au lecteur d’écran")
 	check(app.pack_manager.mode("creation") == "world-champ" and app.model.meta.champCatalogue.size() == 116, "La création ouvre directement le Monde complet")
 	check(named("CreationEditionRow") == null and named("CreationMode_common") == null, "Les éditions intermédiaires sont absentes du parcours normal")
 	check(app.model.meta.champDatabase.playerCount == 5878 and app.model.meta.champCatalogue.filter(func(c: Dictionary): return c.playable).size() == 114, "5 878 joueurs et 114 clubs jouables")
@@ -365,14 +526,11 @@ func _run() -> void:
 			and (group != ENGLAND_GROUP or country.icon.resource_path == "res://art/flags/gb-eng.svg"), "Drapeau visible · " + group)
 	check(named("CreationDivision_nationale") != null and named("CreationDivision_prem") == null and named("CreationDivision_urc") == null, "France ne montre que ses divisions")
 	check(text_present(named("CreationBanner"), "CHAMPIONNAT · FRANCE"), "Le dossier du championnat nomme le pays actif")
-	var french_connector := named("CreationCountryConnector") as Control
-	check(french_connector != null and french_connector.get_parent() == named("CreationCountry_FR").get_parent(), "Le repère graphique part de l’onglet France")
+	check(country_connector_follows("FR"), "Le repère et la pilule active désignent la France")
 	await press(named("CreationCountry_" + ENGLAND_GROUP))
 	check(named("CreationDivision_prem") != null and named("CreationDivision_champ") != null and named("CreationDivision_urc") == null, "Angleterre montre PREM et Champ")
 	check(text_present(named("CreationBanner"), "CHAMPIONNAT · ANGLETERRE") and not text_present(named("CreationBanner"), "CHAMPIONNAT · FRANCE"), "Le dossier du championnat suit l’Angleterre")
-	var english_connector := named("CreationCountryConnector") as Control
-	var english_tab := named("CreationCountry_" + ENGLAND_GROUP) as Button
-	check(english_connector != null and english_tab != null and english_connector.get_parent() == english_tab.get_parent(), "Le repère graphique suit l’onglet Angleterre")
+	check(country_connector_follows(ENGLAND_GROUP), "Le repère et la pilule active suivent l’Angleterre")
 	await press(named("CreationCountry_JP"))
 	check(named("CreationDivision_jlo-d1") != null and named("CreationDivision_jlo-d2") != null and named("CreationDivision_champ") == null, "Japon montre ses deux divisions")
 	check(text_present(named("CreationBanner"), "CHAMPIONNAT · JAPON"), "Le dossier du championnat suit le Japon")
@@ -390,6 +548,8 @@ func _run() -> void:
 	check(named("CreationPackChoice") == null, "Les packs se gèrent depuis la page Identités et packs")
 	await press(manage)
 	check(text_present(app, "NOUVELLE CARRIÈRE") and app.pack_manager.mode() == "world-champ", "Le Monde complet est l’édition active dans les packs de création")
+	check_foreign_pack("creation", 0)
+	await check_active_base_does_not_send()
 	await press(named("PackImportZip"))
 	check(app.route == "Packs" and app.pack_manager.picker.visible and "*.zip" in str(app.pack_manager.picker.filters), "Importer ouvre le sélecteur d’archives ZIP")
 	app.pack_manager.picker.get_cancel_button().pressed.emit()
@@ -422,6 +582,7 @@ func _run() -> void:
 	check(app.pack_manager.preview().is_empty() and button("INSTALLER CE PACK") == null
 		and "base de données incompatible" in app.last_error, "Un ZIP d’une autre base ne peut pas être installé")
 	check(app.pack_manager.selected_id("creation") == "base" and app.pack_manager.installed("creation").size() == 1, "Le refus ne change ni la préférence ni les packs installés")
+	check_foreign_pack("creation", 1)
 	app._clear_dialogs()
 	await install_and_select(OS.get_environment("CD_WORLD_UI_BATH_PACK"), "Identités Bath test")
 	var bath_pack: String = app.pack_manager.selected_id("creation")
@@ -445,14 +606,17 @@ func _run() -> void:
 		and app.model.club.name == "Bath témoin" and app.model.packs.career == bath_pack, "Carrière Monde complet de PREM créée avec son pack")
 	await Flow.settle_club_meetings(app, self, check)
 	await check_competitions()
+	await check_territory_photo()
 	await check_club_honours()
 	app.pack_manager.open("career")
 	await settle()
 	check(text_present(app, "CARRIÈRE EN COURS") and app.pack_manager.mode() == "world-champ"
 		and app.pack_manager.installed("career").size() == 2, "Les packs compatibles sont proposés dans le contexte de la carrière Monde complet")
+	check_foreign_pack("career", 2)
 	await press(named("PackUseBase"))
 	await response()
 	check(app.model.packs.career == "base" and app.pack_manager.selected_id("creation") == bath_pack, "Changer le pack de la carrière conserve la préférence de création")
+	await check_active_base_does_not_send()
 	await press(pack_choice("Identités Bath test"))
 	await response()
 	check(app.model.club.name == "Bath témoin" and app.model.packs.career == bath_pack, "L’identité de carrière Monde peut être réappliquée")
@@ -465,10 +629,12 @@ func _run() -> void:
 	if app.waiting: await response()
 	await press(named("CreationManagePacks"))
 	check(not text_present(app, "Identités incompatibles test") and text_present(app, "Identités Bath test"), "Seuls les packs compatibles sont proposés à la création avec une carrière ouverte")
+	check_foreign_pack("creation", 2)
 	await press(pack_choice("Identités Monde complet test"))
 	await response()
 	check(app.pack_manager.selected_id("creation") == champ_pack and app.model.packs.career == bath_pack
 		and app.model.club.name == "Bath témoin", "Changer le pack de création conserve l’identité de la carrière ouverte")
+	check_foreign_pack("creation", 2)
 	await press(named("PackBack"))
 	await press(named("CreationCountry_FR"))
 	await press(named("CreationDivision_elite"))
@@ -486,11 +652,8 @@ func _run() -> void:
 	await press(button("CONFIRMER"))
 	await response()
 	check(app.model.meta.mode == "world" and app.model.meta.edition == "world-champ" and int(app.model.club.id) == 0
-		and app.model.club.name == "Club Monde complet témoin" and app.model.packs.career == champ_pack, "La nouvelle carrière Monde complet est créée après confirmation, avec son propre pack")
+		and app.model.club.name == "Club Monde complet témoin" and app.model.packs.career == champ_pack
+		and str(app.model.meta.legacyPackCreation) == OS.get_environment("CD_WORLD_UI_FOREIGN_PACK_ID"), "La carrière Monde créée après confirmation prend son pack et garde la préférence de l’autre édition")
 	await Flow.settle_club_meetings(app, self, check)
-	app._navigate("Club")
-	await settle()
-	await press(named("ClubTab_history"))
-	var trophy := named("ClubHistoryTrophy0") as TextureRect
-	check(trophy != null and trophy.is_visible_in_tree() and trophy.texture != null and text_present(named("ClubHistorySummary"), "31"), "Les titres du club sont illustrés par un trophée dans son histoire")
+	await check_club_history()
 	await finish()

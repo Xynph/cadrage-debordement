@@ -7,8 +7,9 @@ const {createHash} = require('node:crypto');
 const {spawnSync} = require('node:child_process');
 const {test} = require('node:test');
 const {crc32} = require('../native/engine/media-packs.cjs');
+const {createBridge} = require('../native/engine/worker.cjs');
 
-const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
+const godot = process.env.CD_GODOT_EXECUTABLE;
 const project = process.env.CD_WORLD_UI_PROJECT || path.resolve(__dirname, '../native/godot');
 const proofRoot = process.env.CD_WORLD_UI_PROOF || os.tmpdir();
 
@@ -44,12 +45,12 @@ function writePack(file, databaseId, id, name, club, clubName, abbr, competition
  fs.writeFileSync(file,Buffer.concat([...locals,listing,end]));
 }
 
-test('Godot natif : création Monde, packs de création et de carrière, calendrier et poules', ()=>{
- assert.ok(godot, 'CD_GODOT_EXECUTABLE ou CD_GODOT_EXE est requis.');
- fs.mkdirSync(proofRoot,{recursive:true});
- const proof = fs.mkdtempSync(path.join(proofRoot,'world-ui-'));
+function preparePacks(proof) {
  const bath = path.join(proof,'bath.zip'), incompatible = path.join(proof,'incompatible.zip'), champ = path.join(proof,'champ.zip');
+ const foreign = path.join(proof,'autre-edition.zip'), profile = path.join(proof,'profile');
  const databaseId = require('../native/engine/world-champ-extension.json').id;
+ const foreignDatabase = require('../dist/rugby-common-rosters.js').id;
+ const foreignName = 'Identités autre édition test';
  writePack(bath,databaseId,'world-ui-bath','Identités Bath test',30,'Bath témoin','BAT');
  writePack(incompatible,'world-ui-incompatible','world-ui-refus','Identités incompatibles test',0,'Club incompatible témoin','TLS');
  writePack(champ,databaseId,'champ-ui','Identités Monde complet test',0,'Club Monde complet témoin','TEM',[
@@ -57,9 +58,39 @@ test('Godot natif : création Monde, packs de création et de carrière, calendr
   ['accession','Championnat Accession témoin','Accession témoin'],
   ['nationale','Championnat Nationale témoin','Nationale témoin'],
  ]);
+ writePack(foreign,foreignDatabase,'world-ui-etranger',foreignName,0,'Club autre édition témoin','TLS');
+ const bridge = createBridge({dataDir:profile,seed:4242});
+ let sequence = 0;
+ const call = (command,payload) => {
+  const result = bridge.handle({id:++sequence,command,payload});
+  assert.equal(result.ok,true,command + ' : ' + result.error);
+  return result.model;
+ };
+ try {
+  // L'édition étrangère est utilisée uniquement pour ses préférences de packs.
+  const {packs:{preview}} = call('pack_inspect',{path:foreign,mode:'common'});
+  assert.equal(preview.databaseId,foreignDatabase);
+  const {packs:{installed}} = call('pack_install',{path:foreign,digest:preview.digest,mode:'common'});
+  assert.deepEqual(installed,[preview]);
+  const {meta} = call('pack_select',{scope:'creation',mode:'common',id:preview.id});
+  assert.equal(meta.legacyPackCreation,preview.id);
+  assert.equal(meta.champPackCreation,'base');
+  return {CD_GODOT_DATA_DIR:profile,CD_WORLD_UI_BATH_PACK:bath,CD_WORLD_UI_INCOMPATIBLE_PACK:incompatible,CD_WORLD_UI_CHAMP_PACK:champ,
+   CD_WORLD_UI_FOREIGN_PACK_ID:preview.id,CD_WORLD_UI_FOREIGN_PACK_NAME:foreignName};
+ } finally {
+  bridge.close();
+ }
+}
+
+test('Godot natif : création Monde, packs de création et de carrière, calendrier et poules', {
+ skip:!godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent',
+},()=>{
+ fs.mkdirSync(proofRoot,{recursive:true});
+ const proof = fs.mkdtempSync(path.join(proofRoot,'world-ui-'));
+ const packs = preparePacks(proof);
  const run = spawnSync(godot,['--headless','--audio-driver','Dummy','--max-fps','120','--path',project,'--script',path.resolve(__dirname,'world-native-ui.gd')],{
   encoding:'utf8',windowsHide:true,timeout:150000,
-  env:{...process.env,CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_SELF_TEST:'0',CD_GODOT_SEED:'4242',CD_GODOT_DATA_DIR:path.join(proof,'profile'),CD_WORLD_UI_BATH_PACK:bath,CD_WORLD_UI_INCOMPATIBLE_PACK:incompatible,CD_WORLD_UI_CHAMP_PACK:champ},
+  env:{...process.env,...packs,CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_SELF_TEST:'0',CD_GODOT_SEED:'4242'},
  });
  const output = (run.stdout||'')+(run.stderr||'');
  fs.writeFileSync(path.join(proof,'godot-world-ui.log'),output);

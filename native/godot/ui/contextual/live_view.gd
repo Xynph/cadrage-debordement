@@ -228,9 +228,10 @@ func update_frame(value: Dictionary) -> void:
 		_poser_plaques(teams)
 	var scores: Array = live.get("score", [0, 0])
 	score.text = "%d — %d" % [int(scores[0]), int(scores[1])]
-	clock.text = str(live.get("horloge", "%d′" % int(live.get("minute", 0))))
-	if live.get("finished", false): clock.text = "TERMINÉ"
-	elif live.get("atBreak", false): clock.text = "MI-TEMPS"
+	if regie == null or not live.get("direct") is Dictionary:
+		clock.text = str(live.get("horloge", "%d′" % int(live.get("minute", 0))))
+		if live.get("finished", false): clock.text = "TERMINÉ"
+		elif live.get("atBreak", false): clock.text = "MI-TEMPS"
 	meteo_ligne.text = Meteo.bandeau(live)
 	meteo_ligne.visible = not meteo_ligne.text.is_empty()
 	meteo_ligne.add_theme_color_override("font_color", Charte.IVOIRE if live.get("atBreak", false) else Charte.IVOIRE_2)

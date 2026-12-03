@@ -3,6 +3,7 @@ const ContextualFlow = preload("helpers/contextual_flow.gd")
 const Link = preload("res://ui/entity_link.gd")
 var app: Control
 var checks := 0
+var speech_attempts := 0
 var speech_requests := 0
 var speech_starts := 0
 var failures: Array[String] = []
@@ -26,6 +27,16 @@ func command(id: String, payload: Dictionary = {}) -> void:
 	check(not app.waiting and app.bridge.last_response_ok, "Worker réel · " + id)
 	await settle()
 
+func export_to(filename: String) -> void:
+	var directory := OS.get_environment("CD_GODOT_DATA_DIR")
+	check(not directory.is_empty(), "Dossier temporaire du lanceur pour les exports")
+	if directory.is_empty(): return
+	var destination := directory.path_join(filename)
+	var request_id: int = app.bridge._next_id
+	app.export_path = destination
+	await command("export", {"proof":true})
+	check(app.bridge._next_id == request_id + 1 and FileAccess.file_exists(destination), "Export écrit à partir d’une nouvelle réponse moteur · " + filename)
+
 func back_shortcut() -> void:
 	app.get_viewport().gui_release_focus()
 	for down in [true, false]:
@@ -39,8 +50,11 @@ func run() -> void:
 	root.size = Vector2i(2560, 1440)
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
-	if is_instance_valid(app.coach):
+	var has_speech: bool = is_instance_valid(app.coach) and is_instance_valid(app.coach.speech)
+	check(has_speech, "Synthèse du guide présente et observable")
+	if has_speech:
 		app.coach.speech.set_muted(true)
+		app.coach.speech.attempted.connect(func(_line: String): speech_attempts += 1)
 		app.coach.speech.requested.connect(func(_line: String): speech_requests += 1)
 		app.coach.speech.started.connect(func(_id: int): speech_starts += 1)
 	var deadline := Time.get_ticks_msec() + 30000
@@ -54,12 +68,12 @@ func run() -> void:
 	await settle()
 	var player_id := str(app.model.squad[0].id)
 	var market_id := str(app.model.market[0].id)
-	# Le Monde peut exporter une enveloppe compressée. La preuve porte sur l’état complet avant réduction.
-	await command("export", {"proof":true})
+	await export_to("avant-navigation.json")
 	var before := str(app.model.meta.get("exportRoundTripSha256", ""))
 	var save_path := str(app.model.meta.dataDir).path_join("donnees.json")
 	var saved := FileAccess.get_file_as_bytes(save_path)
 	var previous_command: String = app.last_command
+	var previous_request_id: int = app.bridge._next_id
 	check(nav.entity_available({"kind":"player", "id":player_id}), "Contrat ID joueur de l’effectif disponible")
 	check(nav.entity_available({"kind":"player", "id":market_id}), "Contrat joueur hors club résolu depuis le marché projeté")
 	var route: String = app.route
@@ -67,7 +81,7 @@ func run() -> void:
 	check(not nav.open_entity({"kind":"player", "id":"__absent__"}), "Identifiant inconnu refusé")
 	check(not nav.open_entity({"kind":"invented", "id":player_id}), "Type inconnu refusé")
 	check(not nav.open_entity({"kind":"menu", "route":"__absente__"}), "Route inconnue refusée")
-	check(app.route == route and app.management_ui == reading and app.last_command == previous_command, "Refus sans mutation de lecture ni commande")
+	check(app.route == route and app.management_ui == reading and app.last_command == previous_command and app.bridge._next_id == previous_request_id, "Refus sans mutation de lecture ni commande")
 	check(nav.open_entity({"kind":"player", "id":player_id, "section":"contract"}), "Fiche contrat ouverte par ID")
 	await settle()
 	check(app.route == "Effectif" and app.selected_player == player_id and app.get_meta("immersive08_full_player", false) and app.management_ui.immersive_player_tab == 3, "Fiche complète et onglet contrat ciblés")
@@ -140,13 +154,15 @@ func run() -> void:
 	app.root_content.add_child(link)
 	check(link.focus_mode == Control.FOCUS_ALL and link.accessibility_name.contains("Nom connu") and link.get_meta("entity_id") == player_id, "Lien clavier et libellé accessible partagent le même ID")
 	link.queue_free()
-	check(app.last_command == previous_command, "Toutes les ouvertures restent sans commande worker")
+	check(app.last_command == previous_command and app.bridge._next_id == previous_request_id, "Toutes les ouvertures restent sans commande worker")
 	check(not saved.is_empty() and saved == FileAccess.get_file_as_bytes(save_path), "Sauvegarde sportive inchangée octet pour octet")
-	await command("export", {"proof":true})
+	await export_to("apres-navigation.json")
 	check(before.length() == 64 and before == str(app.model.meta.get("exportRoundTripSha256", "")), "État sportif intégral et RNG exportés strictement inchangés")
-	var speech_id := int(app.coach.speech._id) if is_instance_valid(app.coach) else 0
+	print("ENTITY_EXPORT_SHA256 ", before)
+	var speech_id := int(app.coach.speech._id) if has_speech else -1
+	check(speech_attempts == 0, "Aucun appel à la synthèse, y compris avant le filtre audio")
 	check(speech_requests == 0 and speech_starts == 0 and speech_id == 0, "Silence : zéro demande, zéro début et identifiant zéro")
-	print("ENTITY_SPEECH ", JSON.stringify({"requests":speech_requests,"starts":speech_starts,"id":speech_id}))
+	print("ENTITY_SPEECH ", JSON.stringify({"attempts":speech_attempts,"requests":speech_requests,"starts":speech_starts,"id":speech_id}))
 	print("ENTITY NAVIGATION : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)
