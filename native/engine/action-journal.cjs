@@ -10,6 +10,7 @@
 // Format (une valeur JSON par ligne, terminée par « \n ») :
 //   {"journal":1,"base":"<sha256 du donnees.json auquel le journal s'applique>"}          en-tête
 //   {"c":"set_tactics","p":{…},"k":<horloge>,"s":<graine avant>,"e":<graine après>}       action
+//   renvoiScoreVersion sur une action : réglage des matchs créés pendant celle-ci (absent avant le lot).
 //   {"publication":"<sha256>"}                                                            sauvegarde complète en cours
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
@@ -131,7 +132,7 @@ function createJournal(dataDir) {
     const actions = [];
     for (const line of lines.slice(start + 1)) {
       if (line && typeof line.publication === 'string') continue;
-      if (!line || typeof line.c !== 'string' || !Number.isFinite(line.k) || !Number.isInteger(line.s) || !Number.isInteger(line.e)) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
+      if (!line || typeof line.c !== 'string' || !Number.isFinite(line.k) || !Number.isInteger(line.s) || !Number.isInteger(line.e) || (line.renvoiScoreVersion !== undefined && line.renvoiScoreVersion !== 1)) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
       actions.push(line);
     }
     entries = actions.length;
