@@ -56,8 +56,10 @@ static func verdict(v: Control, p: Control) -> void:
 	if str(_d(r, "verdict").get("code", "")) == "champion" or not trophees.is_empty():
 		var tex := Outils.image("trophee-coupe-anses")
 		if tex != null:
+			var lignes := trophees.map(func(competition: Variant) -> Array: return ["CHAMPION", str(competition), Charte.CREME])
+			if lignes.is_empty(): lignes = [[mot, str(ligue.get("name", "")), Charte.CREME]]
 			var ouvrir := func() -> void:
-				Fenetres.chiffres(v, "Trophees", "PALMARÈS DE LA SAISON", [[mot, str(ligue.get("name", "")), Charte.CREME]])
+				Fenetres.chiffres(v, "Trophees", "PALMARÈS DE LA SAISON", lignes)
 			var zt := o.zone(p, 170, 260, 220, 310, ouvrir, "RecapTrophee")
 			var img := TextureRect.new()
 			img.texture = tex

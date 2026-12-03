@@ -93,7 +93,8 @@ static func _millions(value: float) -> String:
 
 static func _niveau(club: Dictionary) -> float:
 	var roster: Dictionary = club.get("startingRoster", {}) if club.get("startingRoster") is Dictionary else {}
-	return float(roster.get("average", 0.0)) if roster.get("average") != null else 0.0
+	var xv: Variant = roster.get("xv", roster.get("average"))
+	return float(xv) if xv != null else 0.0
 
 static func _joueurs(club: Dictionary) -> int:
 	var roster: Dictionary = club.get("startingRoster", {}) if club.get("startingRoster") is Dictionary else {}
@@ -553,7 +554,7 @@ static func _chiffres_club(app: Control, content: VBoxContainer, ctx: Dictionary
 	if _niveau(selected) > 0:
 		var level := _chiffre(facts, "Niveau", Entry._rating(selected.get("startingRoster", {})), "%s sur %d" % [_ordinal(_rang(clubs, selected, _niveau)), total], "CreationRosterSummary", 26)
 		level.tooltip_text = "Niveau de l’effectif de départ · clic : trier la grille par niveau"
-		# Palier long (« Entre pro et haut niveau ») : sur deux lignes plutôt que coupé à 1280 × 720.
+		# Palier long (« Classe mondiale ») : sur deux lignes plutôt que coupé à 1280 × 720.
 		var palier := level.find_child("Valeur", false, false) as Label
 		if palier != null:
 			palier.clip_text = false

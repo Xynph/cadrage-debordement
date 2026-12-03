@@ -62,7 +62,9 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
    for(const lane of lanes)lane.ratings.sort((a,b)=>b-a);
    return {starters:rankLine(lanes,0),reserves:rankLine(lanes,1)};
   });
-  return {average:players.length?round(points/players.length):null,forwards,backs,byPosition};
+  // Niveau du XV : les meilleurs à chaque poste de départ (le club se juge sur lui, pas sur tout l'effectif).
+  const xv=byPosition.reduce((total,{starters})=>({filled:total.filled+starters.filled,points:total.points+starters.points}),{filled:0,points:0});
+  return {average:players.length?round(points/players.length):null,xv:xv.filled?round(xv.points/xv.filled):null,forwards,backs,byPosition};
  }
  const compareLine=(a,b)=>b.filled-a.filled||b.points-a.points;
  function leagueRank(line,peers){
@@ -70,7 +72,7 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   const tied=peers.filter(peer=>compareLine(peer,line)===0).length>1;
   return {rank,tied,filled:line.filled,expected:line.expected};
  }
- function startingRoster({average,forwards,backs,byPosition},division){
+ function startingRoster({average,xv,forwards,backs,byPosition},division){
   const ordered=byPosition.map((group,index)=>{
    const peers=division.map(roster=>roster.byPosition[index]);
    return {name:positions[index],detail:{
@@ -88,7 +90,7 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   });
   const strongest=ordered[0],weakest=ordered.at(-1);
   return {
-   average,forwards,backs,
+   average,xv,forwards,backs,
    strengths:strongest?.name??'',strengthDetail:strongest?.detail??null,
    needs:weakest?.name??'',weaknessDetail:weakest?.detail??null,
   };
@@ -170,7 +172,8 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   m.club=clubSummary(S.club);m.league=tables[W.leagueId(S)].map(tableRow);
   if(edition.version>=2)m.meta.edition=edition.mode;
   if(edition.version>=3){m.meta.competitionRules+=' · Japon D1/D2 '+years.join('-');m.japanPromotion=copy(S.worldMode.japan);CDWorldJapanQuota.project(S,m);}
-  m.leagues=edition.leagueIds.map(id=>{const l=S.worldMode.leagues[id];return{id,name:R.leagues.find(x=>x.id===id).name,phase:l.phase,champion:l.champion===null?null:clubSummary(l.champion),finalist:l.finalist===null?null:clubSummary(l.finalist),rows:tables[id].map(tableRow)};});
+  // En D2 japonaise, le deuxième de la saison régulière est qualifié pour le barrage d'accession.
+  m.leagues=edition.leagueIds.map(id=>{const l=S.worldMode.leagues[id];return{id,name:R.leagues.find(x=>x.id===id).name,phase:l.phase,champion:l.champion===null?null:clubSummary(l.champion),finalist:id==='jlo-d2'||l.finalist===null?null:clubSummary(l.finalist),rows:tables[id].map(tableRow)};});
   for(const [id,cup] of Object.entries(S.worldMode.europe)){
    const pools=W.cupTables(S,id).map((rows,i)=>{
     const standingsOpen=rows.some(r=>r.played>0);
@@ -242,6 +245,7 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
    if(m.meta.leagueId==='champ'&&!m.next&&!confirmedResult){const upcoming=m.calendar.find(x=>!x.played&&x.week>S.round);if(upcoming)m.meta.champPreparation={nextWeek:upcoming.week,nextDate:upcoming.date,weeksUntil:upcoming.week-S.round};}
   }
   m.archives={limit:15,seasons:S.worldMode.yearbook.map(y=>({...copy(y),champions:Object.entries(y.champions).map(([leagueId,clubId])=>({leagueId,clubId}))}))};m.finance.notice='La saison couvre '+W.sizing(S).rounds+' semaines de gestion.';
+  if(S.worldMode.annualResults)m.archives.annualResults=copy(S.worldMode.annualResults);
   // Récap de la saison passée (season-recap.cjs) : à l'arrêt de fin de saison seulement, calculé depuis S sans rien y écrire.
   m.seasonRecap=S.phase==='ended'&&!S.live&&typeof nativeSeasonRecap!=='undefined'?nativeSeasonRecap.project(m,id=>{let c;try{c=clubSummary(id);}catch(e){const x=S.clubs[id]||{};c={id,name:x.name,abbr:x.abbr,color:x.color,presentation:null};}return {id:c.id,name:c.name,abbr:c.abbr,color:c.color,presentation:c.presentation};}):null;
   if(m.live)m.live.teams=m.live.pair.map(clubSummary);
