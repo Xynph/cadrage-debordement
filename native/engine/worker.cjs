@@ -1427,6 +1427,8 @@ function createBridge(options={}){
      // Blessures de la saison du club (blessures-saison.cjs) : incidents du direct, rechutes, décisions médicales, nouvelle saison.
      run("nativeSystems.domain('blessuresSaison').observe();");
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");
+      // Reprendre le réglage d'avant le repos après les soins, les rechutes et le calendrier médical.
+      if(!stateVersions.untouched(command,payload).includes('clubs'))run('if(S&&typeof CDTrainingPlansV67==="object")for(const p of S.clubs?.[S.club]?.players||[])CDTrainingPlansV67.restoreAfterInjury(p);');
      // Maillots reposés (position-aptitudes.cjs) : oubliés une fois leur match joué.
      run("if(S&&typeof nativePositionAptitudes!=='undefined')nativePositionAptitudes.oublierRepos?.();");
      if(savesDeferred){ctx.save=realSave;savesDeferred=false;realSave=null;}

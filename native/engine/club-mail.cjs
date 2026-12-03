@@ -1228,7 +1228,7 @@ function factory() {
     if (p && Number.isFinite(e.satisfaction) && typeof ensureSatisfaction === 'function') { const st = ensureSatisfaction(p); if (st) st.score = clampN(st.score + e.satisfaction, 20, 95); }
     if (p && Number.isFinite(e.fatigue) && typeof ensurePhysicalLoad === 'function') { const l = ensurePhysicalLoad(p); l.fatigue = clampN(Math.round(l.fatigue + e.fatigue), 0, 100); }
     if (p && Number.isFinite(e.condition)) p.condition = clampN(p.condition + e.condition, 0, 100);
-    if (p && e.plan && typeof ensurePhysicalLoad === 'function') ensurePhysicalLoad(p).plan = e.plan;
+    if (p && e.plan && typeof setPhysicalPlan === 'function') setPhysicalPlan(p, e.plan);
     const med = medicalEffects(e, p);
     if (med.rechute) p.injuryRelapse = med.rechute.after;
     if (med.retour) p.injury = med.retour.weeks;
