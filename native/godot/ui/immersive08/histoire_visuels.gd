@@ -179,13 +179,15 @@ static func _frise(app: Control, years: Array) -> Control:
 	var rang: Variant = club.get("rank", club.get("position", null))
 	etapes.append({"saison": _saison_courte(G.season_label(meta.get("season", ""))), "mot": "En cours" + (" · %se" % G.n(rang) if rang != null else ""), "comp": "", "couleur": Charte.REPOS, "icone": "clock", "present": true})
 	for i in etapes.size():
-		col.add_child(_etape(app, etapes[i], i == etapes.size() - 1), true)
+		col.add_child(_etape(app, etapes[i], i, i == etapes.size() - 1), true)
 	return cadre
 
 static func _archives_frise(model: Dictionary, years: Array) -> Array:
 	var faits := {}
 	var annees_documentees := {}
-	for ligne: Dictionary in model.get("club", {}).get("palmares", {}).get("recent", []):
+	# Frise complète du palmarès (toutes les saisons archivées) ; à défaut, les lignes récentes.
+	var palmares: Dictionary = model.get("club", {}).get("palmares", {})
+	for ligne: Dictionary in palmares.get("timeline", palmares.get("recent", [])):
 		var annee := int(ligne.get("year", 0))
 		_fait_frise(faits, model, annee, str(ligne.get("season", "")), str(ligne.get("competition", "")), str(ligne.get("kind", "")), str(ligne.get("text", "")))
 		annees_documentees[annee] = true
@@ -232,7 +234,7 @@ class Fil extends Control:
 		draw_circle(Vector2(x, r + 4), r, Color(couleur, .25))
 		draw_arc(Vector2(x, r + 4), r, 0, TAU, 40, couleur, 3, true)
 
-static func _etape(app: Control, etape: Dictionary, dernier: bool) -> Control:
+static func _etape(app: Control, etape: Dictionary, index: int, dernier: bool) -> Control:
 	var ligne := C.h(16)
 	var fil := Fil.new()
 	fil.couleur = etape.couleur
@@ -253,7 +255,7 @@ static func _etape(app: Control, etape: Dictionary, dernier: bool) -> Control:
 	if not str(etape.comp).is_empty(): col.add_child(C.label(str(etape.comp), 18, Charte.IVOIRE_3, true, 600))
 	ligne.add_child(col)
 	var action := _aller_classements(app) if bool(etape.get("present", false)) else _aller_archives(app)
-	return _cliquable(ligne, action, "ClubHistoryStep_" + str(etape.saison).validate_node_name(), str(etape.saison))
+	return _cliquable(ligne, action, "ClubHistoryStep_%s_%d" % [str(etape.saison).validate_node_name(), index], str(etape.saison))
 
 static func _ligne_barre(icone: String, mot: String, valeur: float, couleur: Color, chiffre: String, detail: String) -> HBoxContainer:
 	var l := C.h(12)

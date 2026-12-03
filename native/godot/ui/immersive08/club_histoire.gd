@@ -13,7 +13,7 @@ static func _history(app: Control, canvas: Control) -> void:
 	var palmares: Dictionary = app.model.get("club",{}).get("palmares",{}) if international else {}
 	if not palmares.is_empty():
 		# Palmarès connu dès le premier jour, fusionné aux saisons jouées en carrière.
-		rows = [["Titres au palmarès",Palmares.count_text(int(palmares.get("totalTitles",0)))],["Finales connues",Palmares.count_text(palmares.get("finals",[]).size())],["Saisons jouées avec toi",Palmares.count_text(int(palmares.get("careerSeasons",0)))]]
+		rows = [["Titres au palmarès",Palmares.count_text(int(palmares.get("totalTitles",0)))],["Finales connues",Palmares.count_text(int(palmares.get("totalFinals",0)))],["Saisons archivées",Palmares.count_text(int(palmares.get("careerSeasons",0)))]]
 	# Vitrine : quelques trophées de la banque d'images posés sur la photo quand le club a des titres.
 	var nb_titres := int(palmares.get("totalTitles", titles)) if not palmares.is_empty() else titles
 	var vitrine := ["trophee-coupe-haute", "trophee-bouclier-bois-argent", "trophee-coupe-anses", "trophee-plaque-or"]
