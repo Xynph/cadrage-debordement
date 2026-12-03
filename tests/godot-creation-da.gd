@@ -116,6 +116,45 @@ func clic_pendant_estimation(name: String, geste: String) -> void:
 	# La carrière créée a quitté la création : la page restée sous la scène du club ne compte plus.
 	if app.route == "Création" and node("LeagueDetailStars") != null: check(int(node("LeagueDetailStars").get_meta("stars", 0)) > 0, "Étoiles remplies après l'estimation · " + geste)
 
+## Vraie souris sur « Continuer avec … » pendant l'arrivée de l'aperçu du club (demandé par la page elle-même) :
+## "tenu" : relâché après la réponse ; "glisse" : relâché hors du bouton ; "bref" : relâché avant la réponse.
+## Le clic agit une seule fois (l'étape 2 s'ouvre), jamais perdu parce que la réponse a reconstruit le bouton.
+func clic_pendant_apercu(geste: String) -> void:
+	var Kit = load("res://ui/creation_options/kit.gd")
+	app.management_ui.erase(Entry.CREATION_STEP)
+	app._render(false)
+	await settle()
+	await wait_engine()
+	var bouton := node("CreationNext") as BaseButton
+	check(bouton != null and bouton.is_visible_in_tree() and not bouton.disabled, "Commande utilisable · CreationNext (aperçu, %s)" % geste)
+	if bouton == null or bouton.disabled: return
+	var club := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
+	var centre := bouton.get_global_rect().get_center()
+	app.management_ui.erase(Kit.PREVIEW_CACHE)
+	app.management_ui.erase(Kit.PREVIEW_REQUESTED)
+	app.management_ui.erase(Kit.PREVIEW_FAILED)
+	app.model = app.model.duplicate(true)
+	app.model.get("meta", {}).erase("clubPreview")
+	app.last_command = ""
+	# La page vient d'être construite et mise en page : la demande part à la fin de l'image, l'appui est déjà posé.
+	Kit.request_preview(app, club)
+	glisser(centre, false)
+	souris(centre, true)
+	if geste == "bref": souris(centre, false)
+	var until := Time.get_ticks_msec() + 120000
+	while not (app.last_command == "club_preview" and not app.waiting) and Time.get_ticks_msec() < until: await process_frame
+	for frame in 3: await process_frame
+	check(geste == "bref" or app.last_command == "club_preview", "Aperçu du club reçu · " + geste)
+	if geste == "tenu": souris(centre, false)
+	elif geste == "glisse":
+		glisser(Vector2(2, 2), true)
+		souris(Vector2(2, 2), false)
+	for frame in 3: await process_frame
+	var ouverte := str(app.management_ui.get(Entry.CREATION_STEP, "")) == "carriere"
+	check(ouverte == (geste != "glisse"), "Clic %s pendant l'aperçu sur CreationNext : étape 2 %s (club %d)" % [geste, "ouverte" if ouverte else "fermée", club])
+	await wait_engine()
+	check(geste != "tenu" or str(app.management_ui.get(Entry.CREATION_STEP, "")) == "carriere", "Clic tenu : l'étape 2 reste ouverte après la réponse")
+
 func etape_carriere() -> bool:
 	return app.route == "Création" and app.find_child("CreationCareerOptions", true, false) != null
 
@@ -387,6 +426,10 @@ func echap_avec_carriere() -> void:
 	check(premiere != null and app._has_career(), "Création rouverte avec une carrière chargée")
 	if premiere == null: return
 	await press(str(premiere.name))
+	for geste in ["tenu", "glisse", "bref"]: await clic_pendant_apercu(geste)
+	app.management_ui.erase(Entry.CREATION_STEP)
+	app._render(false)
+	await settle()
 	await press("CreationNext")
 	await echap()
 	check(etape_club() and app.find_child("ImmersivePauseMenu", true, false) == null, "Carrière chargée, étape 2 : Échap revient à l'étape 1, sans menu de pause")
