@@ -126,18 +126,18 @@ func accueil_depuis_identites() -> void:
 	await settle()
 	var packs := app.root_content.find_child("EntryPacks", true, false) as Button
 	var lien_actif := packs != null and packs.is_visible_in_tree() and not packs.disabled
-	check(lien_actif, "Le lien Identités et packs est accessible avant la visite")
+	check(lien_actif, "Le lien Personnalisation est accessible avant la visite")
 	if lien_actif: packs.pressed.emit()
 	await moteur_libre()
 	check(app.pack_manager.accueil_packs_visible() and app.root_content.find_child("EntryResume", true, false) == null,
-		"Identités et packs est affiché et masque le menu de l'Accueil")
+		"Personnalisation est affiché et masque le menu de l'Accueil")
 	var etape_avant: String = app.coach.profile.data.step
 	app.coach.profile.data.step = "bienvenue"
 	app.coach.open_tour()
 	await settle()
 	var bouton := app.coach.find_child("GuideNavigate", true, false) as Button
 	var actif := bouton != null and bouton.is_visible_in_tree() and not bouton.disabled
-	check(app.coach.current_id == "bienvenue" and actif, "Gaston, dit Gabi : Écran est visible et actif depuis Identités et packs")
+	check(app.coach.current_id == "bienvenue" and actif, "Gaston, dit Gabi : Écran est visible et actif depuis Personnalisation")
 	if actif: bouton.pressed.emit()
 	await settle()
 	check(app.route == "Accueil" and not app.has_meta("accueil_sub") and app.root_content.find_child("EntryResume", true, false) != null,

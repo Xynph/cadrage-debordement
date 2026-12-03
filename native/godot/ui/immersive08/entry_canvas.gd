@@ -58,7 +58,7 @@ static func workspace(app: Control, page: Control, creation: bool) -> Control:
 	var divider := 236 if compact else 327
 	D.photo(banner,"brand",Rect2(41,16,162,71) if compact else Rect2(41,34,252,110))
 	D.line(banner,Vector2(divider,19 if compact else 35),Vector2(divider,height-(19 if compact else 39)),Color(C.GOLD,.75))
-	D.text(banner,divider+38,34 if compact else 67,"TA PREMIÈRE SAISON" if creation else "L’ATELIER DES IDENTITÉS",22 if compact else 24,C.GOLD,700,1040)
+	D.text(banner,divider+38,34 if compact else 67,"TA PREMIÈRE SAISON" if creation else "PERSONNALISATION",22 if compact else 24,C.GOLD,700,1040)
 	D.text(banner,divider+36,80 if compact else 131,"PRENDRE LES RÊNES" if creation else "HABILLER TON RUGBY",44 if compact else 57,C.IVORY,700,1050).add_theme_font_override("font",C.Charte.TITRE_FICHE)
 	D.line(banner,Vector2(0,height-1),Vector2(2560,height-1),C.LINE)
 	var inset := C.margin(38)
@@ -117,8 +117,8 @@ static func _editorial_workspace(app: Control, page: Control, creation: bool, si
 	inset.add_child(wordmark)
 	Editorial.divider(rail)
 	var nation_creation := creation and page.find_child("CreationNationalDossier", true, false) != null
-	# Fil de la création : « 1 Club › 2 Carrière » (la réalité de jeu se choisit dans Identités et packs).
-	var step_names := (["1  Sélection" if nation_creation else "1  Club", "2  Carrière"]) if creation else ["01  Réalité", "02  Club", "03  Carrière"]
+	# Fil de la création : « 1 Club › 2 Carrière ».
+	var step_names := (["1  Sélection" if nation_creation else "1  Club", "2  Carrière"]) if creation else ["01  Fichier", "02  Club", "03  Carrière"]
 	var options_step := creation and page.find_child("CreationCareerOptions", true, false) != null
 	for index in step_names.size():
 		var active := index == ((1 if options_step else 0) if creation else 0)
@@ -173,7 +173,7 @@ static func _editorial_workspace(app: Control, page: Control, creation: bool, si
 		underline.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		heading.add_child(underline)
 	else:
-		heading.add_child(C.label("Choisir sa réalité", 74, C.IVORY, true, 700))
+		heading.add_child(C.label("Personnalisation", 74, C.IVORY, true, 700))
 	column.add_child(C.rule())
 	var body := C.margin(21 if creation else 27)
 	C.fill(body, true)

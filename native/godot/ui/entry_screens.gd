@@ -660,7 +660,7 @@ static func creation(app: Control) -> Control:
 	var japan := nationale or mode == "world-japan"
 	var pacific := japan or mode == "world-pacific"
 	var international := pacific or mode == "world"
-	var manage := G.button("PACKS ET IDENTITÉS", func(): app.pack_manager.open("creation"))
+	var manage := G.button("PERSONNALISATION", func(): app.pack_manager.open("creation"))
 	top.add_child(manage)
 	if modern:
 		Editorial.action(back, false, false, 34)
@@ -715,7 +715,7 @@ static func creation(app: Control) -> Control:
 		var installed_packs: Array = app.pack_manager.installed("creation")
 		var pack_label := "Jeu de base"
 		for pack: Dictionary in installed_packs:
-			if str(pack.get("id", "")) == preferred: pack_label = str(pack.get("name", "Pack personnalisé"))
+			if str(pack.get("id", "")) == preferred: pack_label = "Fichier personnalisé"
 		page.queue_free()
 		var divisions_list := [["elite", "Élite"], ["accession", "Accession"], ["nationale", "Nationale"], ["prem", "Prem"], ["champ", "Champ"], ["jlo-d1", "Japon D1"], ["jlo-d2", "Japon D2"], ["urc", "URC"], ["srp", "Super Rugby Pacific"]]
 		return load("res://ui/immersive08/creation_canvas.gd").build(app, {
@@ -778,15 +778,15 @@ static func creation(app: Control) -> Control:
 	if modern:
 		Editorial.surface(list.get_parent(), Color.TRANSPARENT, Color.TRANSPARENT, 0)
 	else:
-		G.chapter(list,"01","Prendre les rênes","Choisis les identités puis ton club.",app.accent)
+		G.chapter(list,"01","Prendre les rênes","Choisis ton club et personnalise ta carrière.",app.accent)
 	var installed: Array = app.pack_manager.installed("creation")
 	var pack_name := "JEU DE BASE"
 	for pack: Dictionary in installed:
 		if str(pack.get("id", "")) == preferred:
-			pack_name = str(pack.get("name", "Pack personnalisé")).to_upper()
+			pack_name = "FICHIER PERSONNALISÉ"
 
-	if modern: title.text = "RÉALITÉ ACTIVE   /   " + pack_name
-	else: list.add_child(G.wrap("IDENTITÉS  /  " + pack_name, 12, G.GOLD))
+	if modern: title.text = "FICHIER ACTIF   /   " + pack_name
+	else: list.add_child(G.wrap("FICHIER  /  " + pack_name, 12, G.GOLD))
 	var presentations := G.h(8)
 	if modern:
 		top.add_child(presentations)
@@ -796,7 +796,7 @@ static func creation(app: Control) -> Control:
 	base.name = "CreationBaseIdentity"
 	base.disabled = app.waiting or preferred == "base"
 	presentations.add_child(base)
-	var import_button := G.button("Importer une autre réalité", app.pack_manager.choose_creation_file, true)
+	var import_button := G.button("Importer un fichier", app.pack_manager.choose_creation_file, true)
 	import_button.name = "CreationImportReality"
 	import_button.disabled = app.waiting
 	presentations.add_child(import_button)

@@ -433,7 +433,7 @@ function createBridge(options={}){
   const legacyDatabase=JSON.parse(run('JSON.stringify(CDCommonRosters)')),packs=mediaPacks.createStore(dataDir,legacyDatabase,worldRegistry,pacificRegistry,japanRegistry,nationaleRegistry,champRegistry,pressIdentities.catalogue(JSON.parse(run('JSON.stringify(CDPressQuestionBank.journalists)'))),options.testVm===true&&options.venueRegistry?require('./venue-identities.cjs').catalogue(options.venueRegistry):null,()=>peek("({directions:S?.clubDirections?.clubs,people:S?.staffCareer?.people,firstDismissal:nativeClubDirections.firstDismissal})"));
   const creationKey=mode=>mode==='world-champ'?'identity-pack-champ-creation':mode==='world-nationale'?'identity-pack-nationale-creation':mode==='world-japan'?'identity-pack-japan-creation':mode==='world-pacific'?'identity-pack-pacific-creation':mode==='world'?'identity-pack-world-creation':'identity-pack-creation';
   const creation=(mode='common')=>store[creationKey(mode)]||'base';
-  const edition=mode=>{if(mode==='common')return legacyDatabase.id;const e=worldEditions.forMode(mode);if(!e)throw Error('Édition de pack invalide.');return e.id;};
+  const edition=mode=>{if(mode==='common')return legacyDatabase.id;const e=worldEditions.forMode(mode);if(!e)throw Error('Édition de fichier invalide.');return e.id;};
   const compatiblePack=(id,databaseId)=>{const pack=packs.get(id);return pack?.meta.databaseId===databaseId?pack:null;};
   const currentEdition=()=>run("CDWorldCareer.edition(S)?.mode||'common'");
   // Programme de la semaine en vigueur (séances, risque de blessure, moral : calendar-planning.cjs weekEffects), lu par
@@ -1115,15 +1115,15 @@ function createBridge(options={}){
      }catch(error){
       if(emitEvent){try{emitEvent({event:'pack_import_error',detail:String(error.cause?.message??error.message)});}catch{}}
       // Seuls les libellés de validation du code peuvent aller dans la réponse joueur.
-      if(error.message.startsWith('Pack refusé : ')||error.message==='Le manifeste de l’archive est illisible.')throw error;
-      throw Error(inspecting?'Lecture de l’archive impossible.':'Installation du pack impossible.');
+      if(error.message.startsWith('Fichier refusé : ')||error.message==='Le manifeste de l’archive est illisible.')throw error;
+      throw Error(inspecting?'Lecture de l’archive impossible.':'Installation du fichier impossible.');
      }
      return {id,ok:true,model:snapshot()};
     }
     if(command==='pack_select'&&payload.scope==='creation'){
      const mode=payload.mode??'common',databaseId=edition(mode),key=creationKey(mode),selected=packs.get(payload.id);
      if(payload.id!=='base'&&!selected)throw Error('Sélection indisponible.');
-     if(selected&&selected.meta.databaseId!==databaseId)throw Error('Pack incompatible avec cette édition.');
+     if(selected&&selected.meta.databaseId!==databaseId)throw Error('Fichier incompatible avec cette édition.');
      if(payload.id==='base'&&!compatiblePack(creation(mode),databaseId))return {id,ok:true,model:snapshot()};
      const prior=store[key];try{store[key]=payload.id;if(journal)fullSave();else persist();}catch(e){if(prior===undefined)delete store[key];else store[key]=prior;throw e;}
      return {id,ok:true,model:snapshot()};
@@ -1249,7 +1249,7 @@ function createBridge(options={}){
       if(payload.scope!=='career'||!run('!!S?.commonDatabase'))throw Error('Sélection indisponible pour cette carrière.');
       const pack=packs.get(payload.id),databaseId=run('S.commonDatabase.id');
       if(payload.id!=='base'&&!pack)throw Error('Sélection indisponible.');
-      if(pack&&pack.meta.databaseId!==databaseId)throw Error('Pack incompatible avec cette édition.');
+      if(pack&&pack.meta.databaseId!==databaseId)throw Error('Fichier incompatible avec cette édition.');
       if(pack||compatiblePack(run('S.identityPack?.id'),databaseId)){
        ctx.nativeBinding=pack?{id:pack.meta.id,digest:pack.meta.digest}:null;
        run('if(nativeBinding)S.identityPack=nativeBinding;else delete S.identityPack');

@@ -1,16 +1,19 @@
 extends RefCounted
 ## Sous-pages de l'Accueil (« jamais de petite fenêtre » : un clic change d'écran) : Paramètres, Crédits et Mes carrières
 ## remplacent les anciennes fenêtres. Elles se montrent dans l'écran d'accueil (même photo, même voile) avec « ← Accueil »
-## et Échap pour revenir. L'état est une méta de l'application (`accueil_sub`), effacée dès qu'on quitte l'Accueil.
+## et Échap pour revenir. Depuis la création, Paramètres utilise cette même page et rend la main à l'étape d'origine.
 ## Exemple : `Pages.ouvrir(app, "credits")` ouvre les crédits ; `Pages.fermer(app)` revient au menu principal.
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Credits = preload("res://ui/credits_view.gd")
 const EnPlace = preload("res://ui/confirmation_en_place.gd")
 const Entry = preload("res://ui/entry_screens.gd")
+const Lecture = preload("res://ui/management_state.gd")
+const Apercu = preload("res://ui/creation_options/kit.gd")
 const Preferences = preload("res://ui/preferences_dialog.gd")
 const Slots = preload("res://ui/career_slots_view.gd")
 const META := "accueil_sub"
+const RETOUR_CREATION := "creation_parametres"
 const TITRES := {"parametres": "Paramètres", "credits": "Crédits et licences", "carrieres": "Mes carrières"}
 
 ## Retour au menu : Échap, sans autre effet sur l'écran.
@@ -23,8 +26,23 @@ class Echap extends Node:
 			retour.call()
 
 static func courante(app: Control) -> String:
+	if depuis_creation(app): return "parametres"
 	var quoi := str(app.get_meta(META, ""))
 	return quoi if TITRES.has(quoi) else ""
+
+static func depuis_creation(app: Control) -> bool:
+	return app.route == "Création" and app.has_meta(RETOUR_CREATION)
+
+static func ouvrir_depuis_creation(app: Control) -> void:
+	if app.route != "Création" or depuis_creation(app): return
+	var options: bool = app.root_content.find_child("CreationCareerOptions", true, false) != null
+	app.set_meta(RETOUR_CREATION, {
+		"etape": "Carrière" if options else "Club",
+		"lecture": Lecture.reading_controls(app),
+		"fichier": app.pack_manager.selected_id("creation"),
+	})
+	app.set_meta(Preferences.META_ONGLET_ACCUEIL, Preferences.ONGLET_IDENTITES)
+	app._render()
 
 static func ouvrir(app: Control, quoi: String, identites: bool = false) -> void:
 	if quoi == "parametres":
@@ -34,8 +52,33 @@ static func ouvrir(app: Control, quoi: String, identites: bool = false) -> void:
 
 static func fermer(app: Control) -> void:
 	app.pack_manager.fermer_selecteur_accueil()
+	if depuis_creation(app):
+		var origine: Dictionary = app.get_meta(RETOUR_CREATION)
+		app.remove_meta(RETOUR_CREATION)
+		var club := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
+		var catalogue: Array = app.pack_manager.creation_catalogue()
+		if club >= 0 and not catalogue.any(func(c: Dictionary) -> bool: return int(c.id) == club and bool(c.get("playable", true))):
+			app.management_ui.erase(Entry.CREATION_SELECTION)
+			app.management_ui.erase(Entry.CREATION_STEP)
+			app.selected_club = 0
+		if str(origine.fichier) != app.pack_manager.selected_id("creation"):
+			for cle in [Apercu.PREVIEW_REQUESTED, Apercu.PREVIEW_FAILED, Apercu.PREVIEW_CACHE]: app.management_ui.erase(cle)
+		app._render()
+		retablir_lecture_creation(app, origine.lecture)
+		return
 	if app.has_meta(META): app.remove_meta(META)
 	app._render()
+
+## Le nouvel aperçu du club peut redessiner la page avant la fin de sa mise en place.
+static func retablir_lecture_creation(app: Control, lecture: Dictionary) -> void:
+	var page: Control = app.root_content
+	var arbre := app.get_tree()
+	page.set_meta("creation_lecture", lecture)
+	await arbre.process_frame
+	await arbre.process_frame
+	if not is_instance_valid(app) or not is_instance_valid(page) or page != app.root_content: return
+	page.remove_meta("creation_lecture")
+	Lecture.restore_reading_controls(app, page, lecture)
 
 ## Nouvelle carrière alors qu'une autre est en cours : l'ancienne est rangée dans « Mes carrières », puis le choix du club s'ouvre.
 static func nouvelle_carriere(app: Control) -> void:
@@ -64,6 +107,9 @@ static func remplir(app: Control, page: Control, quoi: String) -> void:
 	var retour := Button.new()
 	retour.name = "AccueilRetour"
 	retour.text = "← Accueil"
+	if depuis_creation(app):
+		var origine: Dictionary = app.get_meta(RETOUR_CREATION)
+		retour.text = "← " + str(origine.etape)
 	retour.focus_mode = Control.FOCUS_ALL
 	retour.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	retour.pressed.connect(func(): fermer(app))
@@ -95,9 +141,10 @@ static func remplir(app: Control, page: Control, quoi: String) -> void:
 		var contenu: Control = _credits() if quoi == "credits" else Carrieres.new(app)
 		C.fill(contenu)
 		defile.add_child(contenu)
-	var echap := Echap.new()
-	echap.retour = func(): fermer(app)
-	page.add_child(echap)
+	if not depuis_creation(app):
+		var echap := Echap.new()
+		echap.retour = func(): fermer(app)
+		page.add_child(echap)
 	retour.ready.connect(func(): (func(): if is_instance_valid(retour) and retour.is_inside_tree(): retour.grab_focus()).call_deferred(), CONNECT_ONE_SHOT)
 
 static func _credits() -> Control:

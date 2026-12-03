@@ -525,6 +525,10 @@ func _input(event: InputEvent) -> void:
 
 ## Échap hors coque : packs ouverts depuis l'Accueil ou la création, et étape 2 vers l'étape 1.
 func _echap_creation() -> bool:
+	var pages = preload("res://ui/immersive08/accueil_pages.gd")
+	if pages.depuis_creation(self):
+		pages.fermer(self)
+		return true
 	if route == "Packs" and (not _has_career() or pack_manager.return_route in ["Création", "Accueil"]):
 		pack_manager.back()
 		return true

@@ -1,5 +1,6 @@
 extends Node
 ## Native file picker and commands. The worker alone validates and installs packs.
+const AccueilPages = preload("res://ui/immersive08/accueil_pages.gd")
 var app: Control
 var scope := "creation"
 var creation_mode := "auto"
@@ -12,7 +13,7 @@ func _ready() -> void:
 	picker = FileDialog.new()
 	picker.access = FileDialog.ACCESS_FILESYSTEM
 	picker.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	picker.filters = PackedStringArray(["*.zip ; Pack d’identités Rugby Legacy 27"])
+	picker.filters = PackedStringArray(["*.zip ; Fichier personnalisé Rugby Legacy 27"])
 	picker.file_selected.connect(inspect)
 	add_child(picker)
 
@@ -88,7 +89,8 @@ func preview(target_scope: String = "") -> Dictionary:
 	return {}
 
 func accueil_scope() -> String:
-	if app.route != "Accueil" or app.get_meta("accueil_sub", "") != "parametres": return ""
+	if AccueilPages.depuis_creation(app): return "creation"
+	if app.route != "Accueil" or AccueilPages.courante(app) != "parametres": return ""
 	return "career" if app._has_career() else "creation"
 
 func accueil_packs_visible() -> bool:
@@ -97,11 +99,11 @@ func accueil_packs_visible() -> bool:
 	return packs != null and packs.is_visible_in_tree()
 
 func fermer_selecteur_accueil() -> void:
-	if app.get_meta("accueil_sub", "") == "parametres" and picker.visible: picker.hide()
+	if picker.visible and (AccueilPages.courante(app) == "parametres" or app.has_meta(AccueilPages.RETOUR_CREATION)): picker.hide()
 
 func open(target_scope: String) -> void:
 	if app.waiting:
-		app._refuse_action("Une décision est en cours. Ouvre les packs après sa réponse.")
+		app._refuse_action("Une décision est en cours. Ouvre la personnalisation après sa réponse.")
 		return
 	scope = target_scope
 	return_route = app.route
@@ -132,12 +134,10 @@ func inspect(path: String) -> void:
 	if app.waiting:
 		app._refuse_action("Une analyse est déjà en cours. Réessaie après sa réponse.")
 		return
-	if app.route == "Création":
+	var target_scope := accueil_scope()
+	if app.route == "Création" and target_scope.is_empty():
 		open("creation")
-	var target_scope := ""
-	if app.route != "Packs":
-		if not accueil_packs_visible(): return
-		target_scope = accueil_scope()
+	if app.route != "Packs" and not accueil_packs_visible(): return
 	source_path = path
 	inspected_mode = mode(target_scope)
 	app._command("pack_inspect", {"path":path,"mode":inspected_mode})

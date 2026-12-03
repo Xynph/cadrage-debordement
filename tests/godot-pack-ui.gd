@@ -48,7 +48,7 @@ func check_accueil_packs(label: String) -> void:
 	var atelier := app.find_child("CarnetPacks", true, false) as Control
 	check(
 		app.route == "Accueil" and tabs != null and tabs.current_tab >= 0
-		and tabs.get_tab_title(tabs.current_tab) == "Identités et packs"
+		and tabs.get_tab_title(tabs.current_tab) == "Personnalisation"
 		and atelier != null and tabs.is_ancestor_of(atelier) and atelier.is_visible_in_tree()
 		and app.pack_manager.accueil_scope() == "career" and text_visible(atelier, "CARRIÈRE EN COURS"),
 		label
@@ -89,7 +89,7 @@ func sports(state: Dictionary) -> String:
 	return JSON.stringify(copy)
 
 func import_archive(path: String, expected_ok: bool = true) -> void:
-	press("Importer une autre réalité")
+	press("Importer un fichier")
 	await process_frame
 	check(app.pack_manager.picker.visible, "Vrai sélecteur de fichiers ZIP ouvert")
 	check("*.zip" in str(app.pack_manager.picker.filters), "Sélecteur limité aux archives ZIP")
@@ -108,12 +108,12 @@ func integration() -> void:
 	check(int(preview.get("counts", {}).get("synthetic", 0)) == 43, "Aperçu distingue les43illustrations IA")
 	check(not app._has_career(), "Analyse : aucune création implicite de carrière")
 	await capture("pack-analyse")
-	press("INSTALLER CE PACK")
+	press("INSTALLER CE FICHIER")
 	await wait_response()
 	check(app.model.packs.installed.size() == 1, "Pack installé et listé")
 	if app.model.packs.installed.size() != 1: return
 	var pack_id: String = str(app.model.packs.installed[0].id)
-	press("UTILISER CE PACK  →")
+	press("UTILISER CE FICHIER  →")
 	await wait_response()
 	check(app.model.packs.creation == pack_id, "Choix du pack pour nouvelle carrière")
 	app.selected_club = 23
@@ -146,7 +146,7 @@ func integration() -> void:
 	await wait_response()
 	var before: Dictionary = JSON.parse_string(app.model.meta.exportText)
 	app.preferences_window()
-	press("Packs et identités")
+	press("Personnalisation")
 	await process_frame
 	check(app.route == "Packs" and app.pack_manager.scope == "career", "Paramètres : deuxième entrée fonctionnelle des packs")
 	press("Choisir le jeu de base")
@@ -156,7 +156,7 @@ func integration() -> void:
 	await wait_response()
 	var after: Dictionary = JSON.parse_string(app.model.meta.exportText)
 	check(sports(before.state) == sports(after.state), "Bascule : joueurs/attributs/contrats/résultats intégralement identiques")
-	press("UTILISER CE PACK  →")
+	press("UTILISER CE FICHIER  →")
 	await wait_response()
 	check(app.model.packs.career == pack_id, "Réactivation du pack en carrière")
 	await capture("pack-actif-carriere")
@@ -166,11 +166,11 @@ func integration() -> void:
 		var custom: Dictionary = app.model.packs.get("preview", {})
 		check(custom.get("name", "") == "Mon univers", "Paramètres : analyse du pack personnalisé")
 		if not custom.is_empty():
-			press("INSTALLER CE PACK")
+			press("INSTALLER CE FICHIER")
 			await wait_response()
 			check(app.model.packs.installed.size() == 2, "Deuxième import installé depuis les paramètres")
 			check(app.model.packs.career == pack_id, "Installer un pack ne remplace pas la carrière ni son choix")
-			press("UTILISER CE PACK  →")
+			press("UTILISER CE FICHIER  →")
 			await wait_response()
 			check(app.model.packs.career == custom.id and app.model.club.name == "Agen des Rives", "Pack personnalisé appliqué par le vrai bouton")
 			app._command("export")
@@ -178,7 +178,7 @@ func integration() -> void:
 			var personalized: Dictionary = JSON.parse_string(app.model.meta.exportText)
 			check(sports(before.state) == sports(personalized.state), "Personnalisation : progression et statistiques conservées")
 			await capture("pack-personnalise")
-			press("UTILISER CE PACK  →")
+			press("UTILISER CE FICHIER  →")
 			await wait_response()
 			check(app.model.packs.career == pack_id, "Retour réel après le pack personnalisé")
 	app.pack_manager.back()
@@ -219,19 +219,19 @@ func pack_edge_cases() -> void:
 	await stop_app()
 	await start_app(profile)
 	app._navigate("Création")
-	press("PACKS ET IDENTITÉS")
+	press("PERSONNALISATION")
 	await import_archive(valid)
 	var preview: Dictionary = app.model.packs.preview
-	check(button(app, "INSTALLER CE PACK") != null, "ZIP A valide : aperçu installable")
+	check(button(app, "INSTALLER CE FICHIER") != null, "ZIP A valide : aperçu installable")
 	check(button(app, "Nouvelle carrière") == null, "L’aperçu seul ne permet pas de continuer avec le pack")
 	await import_archive(OS.get_environment("CD_GODOT_PACK_EDGE_INVALID"), false)
 	check(app.model.packs.preview == null, "ZIP B refusé : ancien aperçu effacé")
-	check(button(app, "INSTALLER CE PACK") == null and not text_visible(app, "PRÊT À INSTALLER"), "ZIP B refusé : aucun ancien contrôle installable")
+	check(button(app, "INSTALLER CE FICHIER") == null and not text_visible(app, "PRÊT À INSTALLER"), "ZIP B refusé : aucun ancien contrôle installable")
 	app._clear_dialogs()
 	await process_frame
 	await import_archive(valid)
 	check(app.model.packs.preview.digest == preview.digest, "Nouvelle analyse A : empreinte correcte restaurée")
-	press("INSTALLER CE PACK")
+	press("INSTALLER CE FICHIER")
 	await wait_response()
 	check(app.model.packs.creation == "base", "Installer conserve le choix de création")
 	await capture("pack-installe-creation")
@@ -239,7 +239,7 @@ func pack_edge_cases() -> void:
 	await wait_response()
 	check(app.route == "Création" and app.model.packs.creation == preview.id and not app._has_career(), "Le bouton sélectionne le pack installé puis ouvre le choix du club")
 	if app.route != "Création": return
-	press("PACKS ET IDENTITÉS")
+	press("PERSONNALISATION")
 	await capture("pack-actif-creation")
 	press("Nouvelle carrière")
 	check(app.route == "Création" and not app.waiting, "Le pack déjà actif ouvre directement la création")
@@ -262,7 +262,7 @@ func pack_edge_cases() -> void:
 	await capture("pack-manquant-accueil")
 	press_entry("EntryPacks")
 	check_accueil_packs("Accueil : accès au pack de carrière dans l’onglet des paramètres")
-	check(not text_visible(app, "pack manquant"), "Atelier de la carrière : aucune alerte")
+	check(not text_visible(app, "pack manquant") and not text_visible(app, "fichier personnalisé manquant"), "Atelier de la carrière : aucune alerte")
 	check(button(app, "Nouvelle carrière") == null, "L’atelier de la carrière ouverte conserve ses propres actions")
 	press_entry("AccueilRetour")
 	press_entry("EntryResume")
@@ -284,12 +284,12 @@ func pack_edge_cases() -> void:
 	check(JSON.parse_string(app.model.meta.exportText).state == before.state, "Reprise sans pack : S intégralement conservé")
 	check(JSON.parse_string(FileAccess.get_file_as_string(profile.path_join("donnees.json"))).seed == seed, "Reprise sans pack : RNG conservé")
 	app._navigate("Création")
-	check(not text_visible(app, "PACK INDISPONIBLE"), "Création : aucune alerte d’indisponibilité")
+	check(not text_visible(app, "PACK INDISPONIBLE") and not text_visible(app, "FICHIER PERSONNALISÉ INDISPONIBLE"), "Création : aucune alerte d’indisponibilité")
 	check(not text_visible(app, "pack de création absent"), "Création : repli silencieux")
 	await capture("pack-manquant-creation")
 	var commencer := app.find_child("CreationStart", true, false) as Button
 	check(commencer != null and not commencer.disabled, "Création : démarrage possible avec les identités de base")
-	press("PACKS ET IDENTITÉS")
+	press("PERSONNALISATION")
 	var base := button(app, "Choisir le jeu de base")
 	check(base != null and base.is_visible_in_tree() and base.disabled, "Création : la base déjà active ne peut pas être resélectionnée")
 	var profil_repli: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(profile.path_join("donnees.json")))
@@ -319,7 +319,7 @@ func pack_edge_cases() -> void:
 	var importe: Dictionary = JSON.parse_string(app.model.meta.exportText)
 	check(importe.state == before.state, "Import sans pack : S conservé")
 	check(str(importe.state.identityPack.id) == pack_id, "Import sans pack : liaison conservée")
-	check(button(app, "GÉRER LES PACKS") == null, "Import sans pack : aucun accès d’alerte")
+	check(button(app, "GÉRER LES PACKS") == null and button(app, "GÉRER LA PERSONNALISATION") == null, "Import sans pack : aucun accès d’alerte")
 	app._navigate("Accueil")
 	press_entry("EntryPacks")
 	check_accueil_packs("Import sans pack : accès aux packs de carrière depuis l’accueil")
@@ -329,7 +329,7 @@ func pack_edge_cases() -> void:
 	await start_app(profile)
 	check(app.model.packs.creation == pack_id, "Pack retrouvé : la préférence de création redevient active")
 	app._navigate("Création")
-	press("PACKS ET IDENTITÉS")
+	press("PERSONNALISATION")
 	press("Choisir le jeu de base")
 	await wait_response()
 	var profil_base: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(profile.path_join("donnees.json")))
@@ -350,7 +350,7 @@ func pack_edge_cases() -> void:
 	check_accueil_packs("Accueil : les packs ciblent la carrière ouverte")
 	press_entry("AccueilRetour")
 	app._navigate("Création")
-	press("PACKS ET IDENTITÉS")
+	press("PERSONNALISATION")
 	check(app.route == "Packs" and app.pack_manager.scope == "creation", "Création : accès aux packs de création")
 
 func _run() -> void:
@@ -369,13 +369,13 @@ func _run() -> void:
 	await capture("accueil-rugby-legacy")
 	app._navigate("Création")
 	await process_frame
-	var import_button := button(app, "PACKS ET IDENTITÉS")
+	var import_button := button(app, "PERSONNALISATION")
 	check(import_button != null, "Création : commande visible des packs personnalisés")
 	if import_button != null:
 		import_button.pressed.emit()
 		await process_frame
 		check(app.route == "Packs", "Création : vraie commande ouvre les packs")
-		check(button(app, "Importer une autre réalité") != null, "Packs : sélecteur ZIP disponible")
+		check(button(app, "Importer un fichier") != null, "Packs : sélecteur ZIP disponible")
 		check(button(app, "Choisir le jeu de base") != null, "Packs : retour explicite à la base")
 	var skin = load("res://ui/game_skin.gd")
 	var badge: Control = skin.crest({"abbr":"QA","logoPath":OS.get_environment("CD_GODOT_PACK_TEST_IMAGE")}, 56)

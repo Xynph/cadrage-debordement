@@ -192,7 +192,7 @@ func entry() -> void:
 	var atelier := app.find_child("CarnetPacks", true, false) as Control
 	check(
 		app.route == "Accueil" and tabs != null and tabs.current_tab >= 0
-		and tabs.get_tab_title(tabs.current_tab) == "Identités et packs"
+		and tabs.get_tab_title(tabs.current_tab) == "Personnalisation"
 		and atelier != null and tabs.is_ancestor_of(atelier) and atelier.is_visible_in_tree()
 		and app.pack_manager.accueil_scope() == "creation"
 		and shown_texts(atelier).any(func(texte: String): return texte.begins_with("NOUVELLE CARRIÈRE")),
@@ -610,7 +610,7 @@ func champ(compact: bool) -> void:
 	await settle()
 	var reality_title: Label = null
 	for label: Label in app.find_children("*","Label",true,false):
-		if label.is_visible_in_tree() and label.text=="Choisir sa réalité": reality_title=label
+		if label.is_visible_in_tree() and label.text=="Personnalisation": reality_title=label
 	check(reality_title!=null and reality_title.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.ttf"),"Packs : titre en police condensée de l'écran suivant")
 	var pack_numbers: Array = []
 	for label: Label in app.find_children("*","Label",true,false):

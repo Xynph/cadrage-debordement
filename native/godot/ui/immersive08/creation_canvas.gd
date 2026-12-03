@@ -852,9 +852,9 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 		var roles := Entry.role_controls(app, teams, str(ctx.get("role", "club")))
 		roles.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(roles)
-	var packs := _lien("Identités et packs", func(): app.pack_manager.open("creation"), "CreationManagePacks", 17, true)
+	var packs := _lien("Personnalisation", func(): load("res://ui/immersive08/accueil_pages.gd").ouvrir_depuis_creation(app), "CreationManagePacks", 17, true)
 	packs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	packs.tooltip_text = "Pack actif : " + str(ctx.get("pack_name", "Jeu de base"))
+	packs.tooltip_text = "Fichier actif : " + str(ctx.get("pack_name", "Jeu de base"))
 	row.add_child(packs)
 	if str(ctx.get("preferred", "base")) != "base":
 		var active := _texte(str(ctx.get("pack_name", "")), C.MUTED)

@@ -19,6 +19,7 @@ const MainDialogues = preload("res://main_dialogues.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const FicheClub = preload("res://ui/immersive08/club_sheet_canvas.gd")
+const AccueilPages = preload("res://ui/immersive08/accueil_pages.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
@@ -35,6 +36,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	# A queued action can replace last_command below; keep this response's identity.
 	var received_command: String = m.last_command
 	var response_ok: bool = m.bridge.last_response_ok
+	var retour_creation: bool = response_ok and received_command == "pack_select" and m.pending_route == "Création" and AccueilPages.depuis_creation(m)
 	var route_before: String = m.route
 	var model_before: Dictionary = m.model
 	var reception_id := ""
@@ -124,6 +126,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var contextual_handled: bool = is_instance_valid(m.contextual_director) and m.contextual_director.sync(received_command, response_ok)
 	if contextual_handled:
 		pass
+	elif retour_creation:
+		AccueilPages.fermer(m)
 	elif m.last_command == "tick" and m.route not in ["Accueil", "Création"]:
 		m._update_live_bar()
 		if m.route == "Bureau": Immersive.Office.update_live_card(m)

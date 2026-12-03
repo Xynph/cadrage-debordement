@@ -282,7 +282,7 @@ func _place_in_creation_slot() -> bool:
 	if rect.size.x < size.x: return false
 	if packs:
 		if not Rect2(Vector2.ZERO, app.size).encloses(rect): return false
-		if app.route == "Accueil":
+		if app.route != "Packs":
 			var tabs := app.root_content.find_child("PreferencesTabs", true, false) as TabContainer
 			if tabs == null or not tabs.get_current_tab_control().get_global_rect().encloses(rect): return false
 	elif rect.position.y >= app.size.y * .5: return false

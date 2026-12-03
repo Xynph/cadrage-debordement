@@ -1,7 +1,7 @@
 extends SceneTree
 ## Création de carrière, étape « 1 Club » (DA du 19/11/2026 ; liste à lignes, option A choisie par Léo le 01/12/2026),
 ## Godot réel + worker réel, carrière Monde :
-## - barre haute (← Accueil, fil 1 Club › 2 Carrière, Identités et packs, emplacement de Gabi), titre, pays, championnats ;
+## - barre haute (← Accueil, fil 1 Club › 2 Carrière, Personnalisation, emplacement de Gabi), titre, pays, championnats ;
 ## - liste à lignes (Niveau, Trésorerie, conseil) triable et filtrable, panneau du club choisi (rangs, conseil, président) ;
 ## - l'or n'est porté que par l'action principale « Continuer avec … » (seule exception hors coque) ;
 ## - tout ce qui a l'air cliquable agit (sélection, tri, onglet, lien, écran suivant) ; aucune petite fenêtre ;
@@ -241,14 +241,97 @@ func etape_carriere() -> bool:
 func etape_club() -> bool:
 	return app.route == "Création" and node("CreationClubGrid") != null and app.find_child("CreationCareerOptions", true, false) == null
 
-## Échap à la création : packs comme leur bouton retour, petite fenêtre d'abord, puis étape 2 vers l'étape 1 (club gardé).
-func echap_creation() -> void:
+## Les deux entrées de création empruntent la même page et restent dans la portée nouvelle carrière.
+func ouvrir_personnalisation(etape: String) -> void:
+	var lien := node("CreationManagePacks") as Button
+	check(lien != null and lien.text == "Personnalisation", etape + " : lien « Personnalisation »")
 	await press("CreationManagePacks")
-	await echap()
-	check(app.route == "Création", "Échap sur les packs : retour à la création (" + app.route + ")")
-	if app.route != "Création":
-		app._navigate("Création")
-		await settle()
+	var tabs := node("PreferencesTabs") as TabContainer
+	check(app.route == "Création" and node("AccueilSousPage_parametres") != null and tabs != null and node("PackBack") == null,
+		etape + " : page commune des Paramètres, sans atelier autonome")
+	check(tabs != null and tabs.get_tab_title(tabs.current_tab) == "Personnalisation" and node("PackImportZip") != null,
+		etape + " : bon onglet et action d’import disponibles")
+	check(app.pack_manager.accueil_scope() == "creation" and app.pack_manager.accueil_packs_visible(),
+		etape + " : l’import cible la nouvelle carrière")
+	var retour := node("AccueilRetour") as Button
+	check(retour != null and retour.text == "← " + etape, etape + " : le bouton nomme l’étape de retour")
+
+func personnalisation_club() -> void:
+	var search := node("CreationSearch") as LineEdit
+	var club := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
+	var division: String = app.club_division
+	var carte := node("CreationClub%d" % club)
+	check(carte != null and search != null, "Club : une sélection et un champ de recherche à conserver")
+	if carte == null or search == null: return
+	search.text = str(carte.accessibility_name).left(4)
+	search.text_changed.emit(search.text)
+	await settle()
+	search.grab_focus()
+	search.caret_column = 3
+	search.select(0, 2)
+	var texte := search.text
+	var curseur := search.caret_column
+	var avant := cards().map(func(c: Control) -> Array: return [str(c.name), c.visible])
+	for clavier in [false, true]:
+		await ouvrir_personnalisation("Club")
+		if clavier: await echap()
+		else: await press("AccueilRetour")
+		search = node("CreationSearch") as LineEdit
+		check(etape_club() and int(app.management_ui.get(Entry.CREATION_SELECTION, -1)) == club and app.club_division == division,
+			"Club : étape, sélection et championnat conservés")
+		check(cards().map(func(c: Control) -> Array: return [str(c.name), c.visible]) == avant and node("CreationPagination") == null,
+			"Club : mêmes lignes, même ordre et même filtrage")
+		check(search != null and search.text == texte and search.has_focus() and search.caret_column == curseur
+			and search.get_selection_from_column() == 0 and search.get_selection_to_column() == 2,
+			"Club : recherche, focus, curseur et sélection restaurés")
+		if not etape_club(): return
+	search.text = ""
+	search.text_changed.emit(search.text)
+
+func personnalisation_carriere() -> void:
+	await press("CreationQualites_fourchette")
+	await press("CreationLeaguePreset_own")
+	var club := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
+	var detail: Array = app.management_ui.get(LeagueDetail.SELECTION, []).duplicate()
+	var options := node("CreationQualites_fourchette") as Button
+	var defile := node("CreationCareerOptionsScroll") as ScrollContainer
+	check(options != null and defile != null and not detail.is_empty(), "Carrière : options saisies et zone de défilement")
+	if options == null or defile == null: return
+	options.grab_focus()
+	await process_frame
+	defile.scroll_vertical = 96
+	app.entry_scroll.scroll_vertical = 12
+	var position := defile.scroll_vertical
+	var position_page: int = app.entry_scroll.scroll_vertical
+	check(position_page > 0, "Carrière : défilement de la page non nul avant le retour")
+	for clavier in [false, true]:
+		await ouvrir_personnalisation("Carrière")
+		if clavier: await echap()
+		else: await press("AccueilRetour")
+		options = node("CreationQualites_fourchette") as Button
+		defile = node("CreationCareerOptionsScroll") as ScrollContainer
+		check(etape_carriere() and int(app.management_ui.get(Entry.CREATION_SELECTION, -1)) == club, "Carrière : étape et club conservés")
+		check(app.management_ui.get("creation_qualites") == "fourchette" and app.management_ui.get(LeagueDetail.SELECTION) == detail
+			and options != null and options.button_pressed, "Carrière : qualités et championnats suivis conservés et affichés")
+		check(options != null and options.has_focus() and defile != null and defile.scroll_vertical == position
+			and app.entry_scroll.scroll_vertical == position_page,
+			"Carrière : focus et défilement restaurés")
+		if not etape_carriere(): return
+	# Même projection Monde, avec le club choisi devenu indisponible après la visite.
+	await ouvrir_personnalisation("Carrière")
+	if node("AccueilRetour") == null: return
+	var catalogue: Array = app.model.meta.champCatalogue
+	app.model.meta.champCatalogue = catalogue.filter(func(c: Dictionary) -> bool: return int(c.id) != club)
+	await press("AccueilRetour")
+	check(etape_club() and not app.management_ui.has(Entry.CREATION_SELECTION) and app.last_error.is_empty(),
+		"Carrière : un club devenu indisponible ramène au choix du club, sans erreur")
+	app.model.meta.champCatalogue = catalogue
+	app._render()
+	await settle()
+
+## Échap à la création : petite fenêtre d'abord, puis étape 2 vers l'étape 1 (club gardé).
+func echap_creation() -> void:
+	await personnalisation_club()
 	var club := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
 	await press("CreationStepCareer")
 	check(etape_carriere(), "Étape 2 ouverte avant Échap")
@@ -341,7 +424,7 @@ func run() -> void:
 	for id in ["CreationTopbar", "CreationBackHome", "CreationSteps", "CreationManagePacks", "CreationGabiSlot", "CreationTitle", "CreationSearch", "CreationCountries", "CreationDivisions", "CreationClubGrid", "CreationDossier", "CreationNext", "CreationFooter"]:
 		check(node(id) != null, "Élément présent · " + id)
 	check(node("CreationTitle") != null and (node("CreationTitle") as Label).text == "CHOISIR SON CLUB", "Titre « Choisir son club » en capitales")
-	check(node("CreationBaseIdentity") == null and node("CreationImportReality") == null, "La réalité de jeu se choisit dans Identités et packs, pas dans la barre")
+	check(node("CreationBaseIdentity") == null and node("CreationImportReality") == null, "Le fichier se choisit dans Personnalisation, pas dans la barre")
 	check(node("CreationCompetitionSummary") != null and node("CreationClubTitle") == null, "Le championnat est présenté avant le choix d’un club")
 	var start := node("CreationNext") as Button
 	check(start != null and start.disabled and "Choisis un club" in start.text, "L’action principale dit pourquoi elle est inactive")
@@ -479,21 +562,24 @@ func run() -> void:
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	await create_timer(.3).timeout
 	await settle(12)
-	# --- Barre haute : Identités et packs, étape suivante, Accueil ---
-	await press("CreationManagePacks")
-	check(app.route == "Packs", "« Identités et packs » ouvre l’atelier")
-	app.pack_manager.back()
-	await settle()
-	check(app.route == "Création", "Retour de l’atelier vers la création")
+	# --- Barre haute : Personnalisation, étape suivante, Accueil ---
+	if node("CreationNext") != null and (node("CreationNext") as Button).disabled and not cards().is_empty():
+		await press(str(cards()[0].name))
 	if node("CreationNext") != null and not (node("CreationNext") as Button).disabled:
 		await echap_creation()
 		await press("CreationStepCareer")
 		check(app.find_child("CreationCareerOptions", true, false) != null, "« 2 Carrière » ouvre les options de carrière")
 		await wait_engine()
 		var rail_texts: Array = app.root_content.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
-		check(rail_texts.has("1  Club") and rail_texts.has("2  Carrière") and not rail_texts.has("01  Réalité"), "Le fil de la création devient « 1 Club › 2 Carrière »")
-		app.management_ui.erase(Entry.CREATION_STEP)
-		app._render()
+		check(rail_texts.has("1  Club") and rail_texts.has("2  Carrière") and not rail_texts.has("01  Fichier"), "Le fil de la création devient « 1 Club › 2 Carrière »")
+		# La page a un minimum de 720 px : une fenêtre plus basse garantit un défilement à restaurer.
+		root.size = Vector2i(1280, 700)
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+		await settle()
+		await wait_engine()
+		await personnalisation_carriere()
+		root.size = Vector2i(1920, 1080)
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 		await settle()
 	await press("CreationBackHome")
 	check(app.route == "Accueil", "« ← Accueil » revient à l’accueil")
@@ -513,6 +599,11 @@ func echap_avec_carriere() -> void:
 	await wait_engine()
 	var premiere := cards()[0] as Button if not cards().is_empty() else null
 	check(premiere != null and app._has_career(), "Création rouverte avec une carrière chargée")
+	if premiere == null: return
+	await ouvrir_personnalisation("Club")
+	await echap()
+	check(etape_club() and app._has_career(), "Depuis Club avec une carrière existante, Échap ramène à la création")
+	premiere = cards()[0] as Button if not cards().is_empty() else null
 	if premiere == null: return
 	await press(str(premiere.name))
 	for geste in ["tenu", "glisse", "bref"]: await clic_pendant_apercu(geste)

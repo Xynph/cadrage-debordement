@@ -9,7 +9,7 @@ const PremiersPasGuide = preload("res://guide/gabi_premiers_pas.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
 const PackViews = preload("res://ui/pack_views.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
-const ONGLET_IDENTITES := "Identités et packs"
+const ONGLET_IDENTITES := "Personnalisation"
 const META_ONGLET_ACCUEIL := "accueil_parametres_onglet"
 
 static func open(app: Control, profile: RefCounted) -> AcceptDialog:
@@ -284,7 +284,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	windowed.tooltip_text = "Occupe tout l’espace disponible sur l’écran choisi, avec la barre des tâches accessible."
 	display_row.add_child(windowed)
 	var links := G.h(8); display.add_child(links)
-	links.add_child(G.button("Importe un pack personnalisé",func():
+	links.add_child(G.button("Personnalisation",func():
 		if depuis_accueil:
 			tabs.current_tab = tabs.get_tab_count() - 1
 		else:

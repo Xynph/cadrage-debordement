@@ -39,7 +39,7 @@ const champ=ext.extendChampRegistry(ext.extendNationaleRegistry(ext.extendJapanR
   ['doublon de nom',{...good,venues:{'venue:a':'Enceinte Test Base','venue:b':'Enceinte Test Base'}}],
   ['nom contenu dans un autre',{...good,venues:{'venue:a':'Enceinte Test','venue:b':'Enceinte Test Base'}}],
   ['nom balisé',{...good,venues:{'venue:a':'<b>Enceinte Test</b>'}}],
- ])assert.throws(()=>venueIds.catalogue(bad),/^Error: Pack refusé : /,'registre refusé : '+label);
+ ])assert.throws(()=>venueIds.catalogue(bad),/^Error: Fichier refusé : /,'registre refusé : '+label);
 }
 
 // 2. Lecture du manifeste avec un registre de test.
@@ -54,13 +54,13 @@ const analyse=(manifest,extra=[photoOk.entry],cat=testCat)=>media.analyse(archiv
  const photoOnly=analyse({...v4,venues:[{id:'venue:test-trois',photo:{asset:'photo-lieu',...credit}}]}).meta;
  assert.equal(photoOnly.counts.venueNames,0);assert.equal(photoOnly.counts.venuePhotos,1);
  // Registre public actuel : tout identifiant non publié est refusé.
- assert.throws(()=>media.analyse(archive({...v4,assets:[],venues:[{id:'venue:test-inconnu',name:'Enceinte Test'}]}),champ),/^Error: Pack refusé : lieux : /);
+ assert.throws(()=>media.analyse(archive({...v4,assets:[],venues:[{id:'venue:test-inconnu',name:'Enceinte Test'}]}),champ),/^Error: Fichier refusé : lieux : /);
  // Rubrique réservée aux packs Monde personnalisés.
  const legacy={schema:'cd-identity-pack-v2',id:'lieux-ancien',name:'Ancien',version:'1',databaseId:legacyDb.id,rightsStatus:'test-local',clubs:[],players:[],staff:[],assets:[],venues:[{id:'venue:test-deux',name:'Enceinte Test'}]};
  assert.throws(()=>media.analyse(archive(legacy),legacyDb,undefined,testCat),/champ non autorisé/);
  // Photo d'enceinte : exige un pack atlas (v3 ou v4).
  const v2={...v4,schema:'cd-identity-pack-v2'};delete v2.competitions;
- assert.throws(()=>analyse({...v2,venues:[rubric[0]]}),/^Error: Pack refusé : /,'photo sans atlas');
+ assert.throws(()=>analyse({...v2,venues:[rubric[0]]}),/^Error: Fichier refusé : /,'photo sans atlas');
  assert.equal(analyse({...v2,assets:[],venues:[rubric[1]]},[]).meta.counts.venues,1,'nom seul accepté hors atlas');
 }
 const refusals=[
@@ -82,8 +82,8 @@ const refusals=[
  ['photo trop petite',r=>r[0].photo.asset='photo-petite'],
  ['champ de photo en trop',r=>r[0].photo.width=640],
 ];
-for(const [label,mutate]of refusals){const venues=structuredClone(rubric);mutate(venues);assert.throws(()=>analyse({...v4,assets:[photoOk.row,photoSmall.row],venues},[photoOk.entry,photoSmall.entry]),/^Error: Pack refusé : /,label);}
-for(const venues of [[],{},null,'Enceinte Test'])assert.throws(()=>analyse({...v4,venues}),/^Error: Pack refusé : /,'rubrique invalide ou vide');
+for(const [label,mutate]of refusals){const venues=structuredClone(rubric);mutate(venues);assert.throws(()=>analyse({...v4,assets:[photoOk.row,photoSmall.row],venues},[photoOk.entry,photoSmall.entry]),/^Error: Fichier refusé : /,label);}
+for(const venues of [[],{},null,'Enceinte Test'])assert.throws(()=>analyse({...v4,venues}),/^Error: Fichier refusé : /,'rubrique invalide ou vide');
 assert.throws(()=>analyse({...v4,assets:[],venues:[rubric[1]]},[photoOk.entry]),/fichier supplémentaire interdit|média/,'photo déclarée sans identité refusée');
 
 // 3. Parcours réel du worker (carrière Monde). Les noms de base sont lus dans

@@ -606,7 +606,7 @@ func refresh() -> void:
 ## Observes UI projections only: no career command, random draw or career write.
 func consider_context(route: String, model: Dictionary, command: String, response_ok: bool) -> void:
 	if not is_instance_valid(app) or not is_instance_valid(bubble): return
-	if route == "Accueil": route = _route_aide()
+	if route in ["Accueil", "Création"]: route = _route_aide()
 	_close_stale_context(route)
 	if not response_ok or app.waiting or app.closing or not profile.data.enabled or expanded or not _deferred_context.is_empty(): return
 	if app.connection_error or not str(app.last_error).is_empty(): return
@@ -735,7 +735,7 @@ func disable() -> void:
 	_layout()
 
 func _route_aide() -> String:
-	if app.route == "Accueil":
+	if app.route in ["Accueil", "Création"]:
 		var packs := app.get("pack_manager") as Node
 		if is_instance_valid(packs) and packs.has_method("accueil_packs_visible") and packs.accueil_packs_visible(): return "Packs"
 	return str(app.route)
@@ -769,7 +769,7 @@ func _show_page(force: bool, request_speech: bool = true) -> void:
 	var destination := str(page[0])
 	var deja_affiche := destination == route and not (destination == "Accueil" and _accueil_sous_page())
 	_navigate.text = "↗ Écran"
-	_navigate.tooltip_text = "Ouvrir " + destination
+	_navigate.tooltip_text = "Ouvrir " + ("Personnalisation" if destination == "Packs" else destination)
 	_navigate.disabled = deja_affiche or (destination not in ["Accueil", "Création", "Packs"] and not app._has_career())
 	if request_speech and (force or key != _last_key):
 		_last_key = key
@@ -801,7 +801,9 @@ func _go() -> void:
 	if _blocked() or _navigate.disabled: return
 	speech.stop()
 	var destination := str(Content.page(current_id)[0])
-	if destination == "Accueil" and _accueil_sous_page():
+	if destination == "Création" and AccueilPages.depuis_creation(app):
+		AccueilPages.fermer(app)
+	elif destination == "Accueil" and _accueil_sous_page():
 		AccueilPages.fermer(app)
 	else:
 		app._navigate(destination)

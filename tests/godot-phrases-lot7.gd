@@ -104,7 +104,8 @@ func run() -> void:
 	await wait_engine()
 	await settle(12)
 	check(app.route == "Packs" and app.find_child("PackBaseInfo", true, false) != null, "Packs : règle des packs derrière un « i »")
-	check(not contains_text("Retrouve les clubs") and not contains_text("Les packs changent") and not contains_text("Sélectionne la réalité"), "Packs : plus de phrase d'aide")
+	check(not contains_text("Retrouve les clubs") and not contains_text("Les packs changent") and not contains_text("Sélectionne la réalité")
+		and not contains_text("Les fichiers personnalisés changent") and not contains_text("Sélectionne le fichier personnalisé"), "Personnalisation : plus de phrase d'aide")
 	# --- Accueil et Création ---
 	app._navigate("Accueil")
 	await settle(10)

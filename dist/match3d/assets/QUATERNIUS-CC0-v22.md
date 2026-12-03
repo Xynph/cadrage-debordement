@@ -1,5 +1,5 @@
 # MATCH 3D Premium v22 — Quaternius rigged athlete
-Source model: Quaternius, **Animated Men Pack** (February 2019), CC0 1.0 Universal.
+Source model: Quaternius, **Animated Men** (February 2019), CC0 1.0 Universal.
 Original author page: https://quaternius.com/packs/animatedmen.html
 Commercial use and redistribution: permitted under CC0 1.0.
 Direct CC0 license: https://creativecommons.org/publicdomain/zero/1.0/

@@ -245,7 +245,7 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 	# Identités et packs : lien discret, souligné au repos.
 	var packs := Button.new()
 	packs.name = "EntryPacks"
-	packs.text = "Identités et packs"
+	packs.text = "Personnalisation"
 	packs.focus_mode = Control.FOCUS_ALL
 	packs.pressed.connect(func(): Pages.ouvrir(app, "parametres", true))
 	C.style_bouton_lien(packs, 19, true)

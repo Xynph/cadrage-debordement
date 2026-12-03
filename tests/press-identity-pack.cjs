@@ -74,8 +74,8 @@ const refusals=[
  ['rubrique inconnue',p=>p.medias=[]],
  ['liste invalide',p=>p.journalists={}],
 ];
-for(const [label,mutate]of refusals){const press=structuredClone(pressRubric);mutate(press);assert.throws(()=>media.analyse(archive({...base,press}),db),/^Error: Pack refusé : /,label);}
-for(const press of [[],{},null,'Rédaction Test',{journalists:[],outlets:[]}])assert.throws(()=>media.analyse(archive({...base,press}),db),/^Error: Pack refusé : /,'rubrique invalide ou vide');
+for(const [label,mutate]of refusals){const press=structuredClone(pressRubric);mutate(press);assert.throws(()=>media.analyse(archive({...base,press}),db),/^Error: Fichier refusé : /,label);}
+for(const press of [[],{},null,'Rédaction Test',{journalists:[],outlets:[]}])assert.throws(()=>media.analyse(archive({...base,press}),db),/^Error: Fichier refusé : /,'rubrique invalide ou vide');
 assert.throws(()=>media.analyse(archive({...base,presse:pressRubric}),db),/champ non autorisé/,'clé racine inconnue toujours refusée');
 
 // 3. Parcours réel du worker. Une banque de test ajoute un ancien identifiant

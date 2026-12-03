@@ -3,12 +3,12 @@ extends SceneTree
 ## - première fois : « Nouvelle carrière » en pilule dorée pleine (seul aplat doré), chiffres du monde lus du pack ;
 ## - carrière en cours : « Reprendre la carrière » en or (seule exception hors coque), nom du club, classement et prochain
 ##   match lus du modèle ; classement et prochain match ouvrent leur page ;
-## - Paramètres et Identités et packs ouvrent deux onglets du même écran, Crédits et Mes carrières leur propre page ;
+## - Paramètres et Personnalisation ouvrent deux onglets du même écran, Crédits et Mes carrières leur propre page ;
 ##   retour et Échap ramènent à l'Accueil ; la préférence de création absente laisse les étapes accessibles.
 ## Imprime ACCUEIL_DA {checks, failures, captures}. CD_ACCUEIL_DA_CAPTURES=<dossier> active les captures graphiques.
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
-const ONGLET_PACKS := "Identités et packs"
+const ONGLET_PACKS := "Personnalisation"
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -214,7 +214,7 @@ func pack_pages(taille_capture := Vector2i.ZERO, verifier_reponse := false) -> v
 				var reponse := await command("snapshot")
 				onglets = node("PreferencesTabs") as TabContainer
 				check(reponse and not app.waiting and onglets != null and onglets.get_instance_id() != avant, "Le moteur a réellement redessiné la page Paramètres")
-				check(app.route == "Accueil" and onglet_actif(onglets) == ONGLET_PACKS, "La réponse du moteur conserve la page et l'onglet Identités et packs")
+				check(app.route == "Accueil" and onglet_actif(onglets) == ONGLET_PACKS, "La réponse du moteur conserve la page et l'onglet Personnalisation")
 		var page := node("CarnetPacks")
 		check(page != null and page.is_visible_in_tree() and onglet_actif(onglets) == ONGLET_PACKS, entree + " : la vue existante est affichée dans l'onglet")
 		var importer := node("PackImportZip") as Button
@@ -251,7 +251,7 @@ func pack_pages(taille_capture := Vector2i.ZERO, verifier_reponse := false) -> v
 func packs_sans_profil() -> void:
 	var profil: RefCounted = app.user_preferences
 	app.user_preferences = null
-	check(press("EntryPacks"), "Profil de réglages illisible : le lien Identités et packs agit")
+	check(press("EntryPacks"), "Profil de réglages illisible : le lien Personnalisation agit")
 	await wait_engine()
 	var page := node("CarnetPacks")
 	check(app.route == "Accueil" and node("AccueilSousPage_parametres") != null and onglet_actif(node("PreferencesTabs") as TabContainer) == ONGLET_PACKS and page != null and page.is_visible_in_tree(), "Les identités restent accessibles sans profil de réglages")
@@ -293,7 +293,7 @@ func action_pack(texte: String) -> bool:
 func import_et_choix() -> void:
 	var id := "temoin-parametres"
 	var chemin := str(app.model.meta.dataDir).path_join(id + ".zip")
-	var manifeste := {"schema":"cd-identity-pack-v2", "id":id, "name":"Témoin Paramètres", "version":"1",
+	var manifeste := {"schema":"cd-identity-pack-v2", "id":id, "name":"Pack témoin Paramètres", "version":"1",
 		"databaseId":app.model.meta.champDatabase.id, "rightsStatus":"test-local",
 		"clubs":[{"id":102, "city":"Ville témoin"}], "players":[], "staff":[], "assets":[]}
 	var archive := ZIPPacker.new()
@@ -316,10 +316,17 @@ func import_et_choix() -> void:
 	var apercu: Variant = app.model.get("packs", {}).get("preview")
 	var pack_id := str(apercu.get("id", "")) if apercu is Dictionary else ""
 	check(app.last_command == "pack_inspect" and app.bridge.last_response_ok and pack_id.begins_with(id + "-") and onglet_actif(node("PreferencesTabs") as TabContainer) == ONGLET_PACKS and windows().is_empty(), "L'analyse du ZIP revient dans l'onglet sans fenêtre orpheline")
-	check(action_pack("INSTALLER CE PACK"), "L'aperçu du pack offre l'installation")
+	var titres: Array[String] = []
+	var page := node("CarnetPacks")
+	if page != null:
+		for enfant in page.find_children("*", "Label", true, false):
+			var etiquette := enfant as Label
+			if etiquette.is_visible_in_tree(): titres.append(etiquette.text)
+	check("Fichier témoin Paramètres" in titres and not "Pack témoin Paramètres" in titres, "Le titre libre s'affiche avec le vocabulaire de la personnalisation")
+	check(action_pack("INSTALLER CE FICHIER"), "L'aperçu du pack offre l'installation")
 	await wait_engine()
 	check(app.last_command == "pack_install" and app.bridge.last_response_ok and onglet_actif(node("PreferencesTabs") as TabContainer) == ONGLET_PACKS, "L'installation conserve l'onglet")
-	check(action_pack("UTILISER CE PACK  →"), "Le pack installé peut être choisi")
+	check(action_pack("UTILISER CE FICHIER  →"), "Le pack installé peut être choisi")
 	await wait_engine()
 	check(app.bridge.last_response_ok and app.pack_manager.selected_id("creation") == pack_id and onglet_actif(node("PreferencesTabs") as TabContainer) == ONGLET_PACKS, "Le choix s'applique à la création Monde et conserve l'onglet")
 	check(press("PackUseBase"), "Le jeu de base redevient sélectionnable quand le pack est actif")
@@ -377,7 +384,7 @@ func parametres_depuis_pause() -> void:
 	check(app.route == "Accueil" and node("AccueilSousPage_parametres") != null and node("PreferencesPage") != null,
 		"Échap puis Paramètres ouvre la page commune de l'Accueil")
 	check(onglets != null and onglets.current_tab == 0 and onglet_actif(onglets) == "Confort", "Le premier onglet Confort est sélectionné")
-	check(node("CarnetPacks") != null and windows().is_empty(), "L'onglet Identités et packs est présent et le menu est fermé")
+	check(node("CarnetPacks") != null and windows().is_empty(), "L'onglet Personnalisation est présent et le menu est fermé")
 	if node("AccueilRetour") != null: press("AccueilRetour")
 	app._clear_dialogs()
 	await process_frame

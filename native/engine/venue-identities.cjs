@@ -11,7 +11,7 @@ const photos=require('./venue-media.cjs');
 const ID=/^venue:[a-z0-9][a-z0-9-]{0,62}$/;
 const MAX_NAME=120;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-function ensure(ok,message){if(!ok)throw Error('Pack refusé : '+message);}
+function ensure(ok,message){if(!ok)throw Error('Fichier refusé : '+message);}
 
 // Nom d'enceinte : texte brut, ni balise, ni balisage, ni adresse.
 function label(value,what){
@@ -46,11 +46,11 @@ function ingest(raw,cat,photoAssets,referenced){
  for(const item of raw){
   ensure(object(item)&&Object.keys(item).every(k=>['id','name','photo'].includes(k)),'lieux : champ non autorisé.');
   ensure(typeof item.id==='string'&&cat.venues.has(item.id)&&!Object.hasOwn(out,item.id),'lieux : identifiant inconnu ou dupliqué.');
-  ensure(item.name!==undefined||item.photo!==undefined,'lieux : identité vide.');
+  ensure(item.name!==undefined||item.photo!==undefined,'lieux : fiche vide.');
   const entry={};
   if(item.name!==undefined){entry.name=label(item.name,'nom');named++;}
   if(item.photo!==undefined){
-   ensure(photoAssets,'lieux : photo réservée aux packs atlas.');
+   ensure(photoAssets,'lieux : photo réservée aux fichiers au format atlas.');
    entry.photo=photos.ingest({stadium:item.photo},photoAssets,referenced).stadium;pictured++;
   }
   out[item.id]=entry;

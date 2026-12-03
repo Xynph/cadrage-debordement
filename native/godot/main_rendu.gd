@@ -7,6 +7,7 @@ extends RefCounted
 const G = preload("res://ui/game_skin.gd")
 const Immersive = preload("res://ui/immersive08/shell.gd")
 const ImmersiveEntry = preload("res://ui/immersive08/entry_canvas.gd")
+const AccueilPages = preload("res://ui/immersive08/accueil_pages.gd")
 const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
 const Entry = preload("res://ui/entry_screens.gd")
 const ClubViews = preload("res://ui/club_views.gd")
@@ -38,6 +39,9 @@ static func render_screen(m: Control, remember_ui: bool) -> void:
 	if m.route != "Accueil" and m.has_meta("accueil_sub"):
 		m.pack_manager.fermer_selecteur_accueil()
 		m.remove_meta("accueil_sub")
+	if m.route != "Création" and m.has_meta(AccueilPages.RETOUR_CREATION):
+		m.pack_manager.fermer_selecteur_accueil()
+		m.remove_meta(AccueilPages.RETOUR_CREATION)
 	m.call_deferred("_refresh_coach")
 	m.call_deferred("_observe_navigation")
 	for chapter: Dictionary in m.NAV_CHAPTERS:
@@ -48,7 +52,15 @@ static func render_screen(m: Control, remember_ui: bool) -> void:
 	if Immersive.render(m):
 		if is_instance_valid(m.contextual_director): m.contextual_director.call_deferred("install_entrypoints")
 		return
+	var lecture_creation: Dictionary = {}
 	if is_instance_valid(m.root_content):
+		if not remember_ui and m.route == "Création" and not AccueilPages.depuis_creation(m):
+			var page_creation: Node = m.root_content.find_child("CarnetCreation", true, false)
+			if page_creation != null:
+				if m.root_content.has_meta("creation_lecture"):
+					lecture_creation = m.root_content.get_meta("creation_lecture")
+				elif m.last_command in ["club_preview", "league_benchmark", "start_challenges"]:
+					lecture_creation = SquadViews.U.reading_controls(m)
 		m.remove_child(m.root_content)
 		m.root_content.queue_free()
 	m.match_screen = null
@@ -66,11 +78,12 @@ static func render_screen(m: Control, remember_ui: bool) -> void:
 	bg.color = G.BG
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root_content.add_child(bg)
-	if m.route == "Accueil":
+	if m.route == "Accueil" or AccueilPages.depuis_creation(m):
 		m._entry_workspace(ImmersiveEntry.home(m))
 		return
 	if m.route == "Création":
 		m._entry_workspace(ImmersiveEntry.workspace(m,Entry.creation(m),true))
+		if not lecture_creation.is_empty(): AccueilPages.retablir_lecture_creation(m, lecture_creation)
 		return
 	if m.route == "Packs":
 		m._entry_workspace(ImmersiveEntry.workspace(m,PackViews.page(m),false))

@@ -198,7 +198,7 @@ static func crest(club: Dictionary, width: int = 56, seuil_initiales: float = 11
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		image.custom_minimum_size = Vector2(width, width)
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		image.tooltip_text = "Blason fourni par le pack" if provided else "Blason de Rugby Legacy 27"
+		image.tooltip_text = "Blason du fichier personnalisé" if provided else "Blason de Rugby Legacy 27"
 		return image
 	# Sans blason : écusson de la banque d'images aux couleurs du club, initiales dessus.
 	var recolore: Control = load("res://ui/tenue_club.gd").ecusson(club, width, seuil_initiales)

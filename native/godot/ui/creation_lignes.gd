@@ -592,7 +592,7 @@ static func cadre2(app: Control, page: Control) -> Control:
 	souligne.custom_minimum_size.y = maxi(2, C.px(4))
 	actif.add_child(souligne)
 	rangee.add_child(C.fill(Control.new()))
-	var packs := _lien("Identités et packs", func(): app.pack_manager.open("creation"), "CreationManagePacks", 17)
+	var packs := _lien("Personnalisation", func(): load("res://ui/immersive08/accueil_pages.gd").ouvrir_depuis_creation(app), "CreationManagePacks", 17)
 	rangee.add_child(_centrer(packs))
 	var place := Control.new()
 	place.name = "CreationGabiSlot"
