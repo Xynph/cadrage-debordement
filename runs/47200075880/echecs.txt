@@ -1,0 +1,4 @@
+== suites (1) (code 1)
+not ok 1 - Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+  name: 'AssertionError'
+::error file=tests/godot-salaires-affichage.cjs::Godot : ECHEC (1), durée 37 s, limite 300s

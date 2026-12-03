@@ -1,0 +1,1 @@
+tests/godot-salaires-affichage.cjs

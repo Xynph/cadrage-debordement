@@ -1,0 +1,53 @@
+::group::tests/godot-salaires-affichage.cjs
+TAP version 13
+# Subtest: Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+not ok 1 - Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+  ---
+  duration_ms: 36541.992862
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-salaires-affichage.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SALAIRES_AFFICHAGE 203 contrôles, 5 échec(s)
+    ÉCHEC weekly · Budget de saison : FinanceSeasonBudgetCosts reste affiché dans la carte à 1280×720
+    ÉCHEC monthly · Budget de saison : FinanceSeasonBudgetIncome reste affiché dans la carte à 1280×720
+    ÉCHEC monthly · Budget de saison : FinanceSeasonBudgetCosts reste affiché dans la carte à 1280×720
+    ÉCHEC annual · Budget de saison : FinanceSeasonBudgetIncome reste affiché dans la carte à 1280×720
+    ÉCHEC annual · Budget de saison : FinanceSeasonBudgetCosts reste affiché dans la carte à 1280×720
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SALAIRES_AFFICHAGE 203 contrôles, 5 échec(s)
+    ÉCHEC weekly · Budget de saison : FinanceSeasonBudgetCosts reste affiché dans la carte à 1280×720
+    ÉCHEC monthly · Budget de saison : FinanceSeasonBudgetIncome reste affiché dans la carte à 1280×720
+    ÉCHEC monthly · Budget de saison : FinanceSeasonBudgetCosts reste affiché dans la carte à 1280×720
+    ÉCHEC annual · Budget de saison : FinanceSeasonBudgetIncome reste affiché dans la carte à 1280×720
+    ÉCHEC annual · Budget de saison : FinanceSeasonBudgetCosts reste affiché dans la carte à 1280×720
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-salaires-affichage.cjs:49:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36546.929053
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-salaires-affichage.cjs user_s=39.52 system_s=2.58 wall_s=37.22 cpu_pct=113% max_rss_kb=1399960
+::error file=tests/godot-salaires-affichage.cjs::Godot : ECHEC (1), durée 37 s, limite 300s
+::endgroup::
