@@ -622,7 +622,7 @@ func _ligne_equipe(feuille: Dictionary, camp: int, visibles: Array) -> void:
 	var ligne := S.G.h(px(8))
 	ligne.custom_minimum_size.y = maxi(16, px(30))
 	ligne.name = "MatchBetweenTeamTotal"
-	ligne.tooltip_text = "Total de l'équipe, remplaçants sortis compris : %d plaquages, %d m, %d essai%s (%d plaquage%s, %d m, %d essai%s déjà aux joueurs remplacés)." % [total.plaquages, total.metres, total.essais, "s" if total.essais > 1 else "", sortis.plaquages, "s" if sortis.plaquages > 1 else "", sortis.metres, sortis.essais, "s" if sortis.essais > 1 else ""]
+	ligne.tooltip_text = "Total de l'équipe, remplaçants sortis compris : %d plaquage%s, %d m, %d essai%s (%d plaquage%s, %d m, %d essai%s déjà aux joueurs remplacés)." % [total.plaquages, "s" if total.plaquages > 1 else "", total.metres, total.essais, "s" if total.essais > 1 else "", sortis.plaquages, "s" if sortis.plaquages > 1 else "", sortis.metres, sortis.essais, "s" if sortis.essais > 1 else ""]
 	ligne.mouse_filter = Control.MOUSE_FILTER_STOP
 	# Total de l'équipe en pastilles chiffre + mot, sous les tuiles.
 	var titre := _texte("ÉQUIPE", 16, DOUX, false, true)

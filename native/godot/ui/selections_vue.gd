@@ -167,6 +167,41 @@ static func donnees(app: Control, international: Dictionary, names: Dictionary) 
 			elif int(e.attente) > 0 and (int(choisi.attente) == 0 or str(e.debut) < str(choisi.debut)): choisi = e
 			elif int(e.attente) == 0 and int(choisi.attente) == 0 and str(e.dernier) > str(choisi.dernier): choisi = e
 		var ligne := {"id": id, "name": str(team.get("name", id)), "rank": int(classement.get(id, 0)), "competition": "", "cle": "", "etat": "", "debut": "", "fin": "", "retour": "", "prochain": {}, "joueurs": []}
+		# Une fenêtre EN COURS prime sur la suivante : début/fin du moteur, RETOUR = fin de la fenêtre en cours + 1 jour.
+		var proche_fenetre: Variant = fenetres_nation.get(id)
+		var fenetre := {}
+		if proche_fenetre is Dictionary and not str(proche_fenetre.get("through", "")).is_empty() and str(proche_fenetre.get("from", "")) <= today and str(proche_fenetre.through) >= today:
+			fenetre = proche_fenetre
+		else:
+			for w: Dictionary in windows:
+				var membre := false
+				for n: Variant in w.get("nations", []):
+					if n is Dictionary and str(n.get("id", "")) == id: membre = true
+				if membre and str(w.get("from", "")) <= today and str(w.get("through", "")) >= today:
+					fenetre = w
+					break
+		for w: Dictionary in (windows if fenetre.is_empty() else []):
+			var inclus := false
+			for n: Variant in w.get("nations", []):
+				if n is Dictionary and str(n.get("id", "")) == id: inclus = true
+			if inclus and str(w.get("from", "")) > today:
+				fenetre = w
+				break
+		# Fenêtres au-delà des 90 jours (juillet, etc.) : début et fin viennent du moteur (availability.nationWindows).
+		if fenetre.is_empty() and proche_fenetre is Dictionary and str(proche_fenetre.get("through", "")) >= today:
+			fenetre = proche_fenetre
+		if not fenetre.is_empty():
+			choisi = par_edition.get(str(fenetre.get("competitionId", "")), {})
+			ligne.debut = str(fenetre.get("from", ""))
+			ligne.fin = str(fenetre.get("through", ""))
+			ligne.retour = _lendemain(str(ligne.fin))
+			ligne.etat = "encours" if str(ligne.debut) <= today else "avenir"
+		elif not choisi.is_empty():
+			if int(choisi.attente) == 0: ligne.etat = "terminee"
+			else:
+				ligne.debut = choisi.debut
+				ligne.fin = choisi.fin
+				ligne.etat = "encours" if str(choisi.debut) <= today else "avenir"
 		if not choisi.is_empty():
 			var edition: Dictionary = choisi.edition
 			var annee := str(iv._edition_year(edition))
@@ -174,49 +209,6 @@ static func donnees(app: Control, international: Dictionary, names: Dictionary) 
 			ligne.cle = famille(edition)
 			if not familles.has(ligne.cle): familles[ligne.cle] = {"cle": ligne.cle, "titre": _sans_annee(str(edition.get("name", edition.get("id", "")))), "n": 0, "edition": str(edition.get("id", ""))}
 			familles[ligne.cle].n += 1
-			if int(choisi.attente) == 0: ligne.etat = "terminee"
-			else:
-				ligne.debut = choisi.debut
-				ligne.fin = choisi.fin
-				ligne.etat = "encours" if str(choisi.debut) <= today else "avenir"
-		# Une fenêtre EN COURS prime sur la suivante : début/fin du moteur, RETOUR = fin de la fenêtre en cours + 1 jour.
-		var proche_fenetre: Variant = fenetres_nation.get(id)
-		var en_cours_fenetre := {}
-		if proche_fenetre is Dictionary and not str(proche_fenetre.get("through", "")).is_empty() and str(proche_fenetre.get("from", "")) <= today and str(proche_fenetre.through) >= today:
-			en_cours_fenetre = proche_fenetre
-		else:
-			for w: Dictionary in windows:
-				var membre := false
-				for n: Variant in w.get("nations", []):
-					if n is Dictionary and str(n.get("id", "")) == id: membre = true
-				if membre and str(w.get("from", "")) <= today and str(w.get("through", "")) >= today:
-					en_cours_fenetre = w
-					break
-		var en_cours := not en_cours_fenetre.is_empty()
-		if en_cours:
-			ligne.debut = str(en_cours_fenetre.get("from", ""))
-			ligne.fin = str(en_cours_fenetre.get("through", ""))
-			ligne.retour = _lendemain(str(en_cours_fenetre.get("through", "")))
-			ligne.etat = "encours"
-		for w: Dictionary in ([] if en_cours else windows):
-			var inclus := false
-			for n: Variant in w.get("nations", []):
-				if n is Dictionary and str(n.get("id", "")) == id: inclus = true
-			if inclus and str(w.get("from", "")) > today:
-				ligne.debut = str(w.from)
-				ligne.fin = str(w.get("through", ""))
-				ligne.retour = _lendemain(str(w.get("through", "")))
-				ligne.etat = "avenir"
-				break
-		# Fenêtres au-delà des 90 jours (juillet, etc.) : début et fin viennent du moteur (availability.nationWindows).
-		if not en_cours and str(ligne.retour).is_empty() and proche_fenetre is Dictionary and not str(proche_fenetre.get("through", "")).is_empty():
-			if str(proche_fenetre.get("from", "")) > today:
-				ligne.debut = str(proche_fenetre.from)
-				ligne.fin = str(proche_fenetre.through)
-				ligne.retour = _lendemain(str(proche_fenetre.through))
-				ligne.etat = "avenir"
-			elif str(ligne.etat) == "encours":
-				ligne.retour = _lendemain(str(proche_fenetre.through))
 		for entree: Dictionary in avenir:
 			var f: Dictionary = entree.fixture
 			if str(f.get("homeId", "")) == id or str(f.get("awayId", "")) == id:

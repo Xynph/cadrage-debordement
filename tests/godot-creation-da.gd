@@ -7,6 +7,7 @@ extends SceneTree
 ## - tout ce qui a l'air cliquable agit (sélection, tri, onglet, lien, écran suivant) ; aucune petite fenêtre ;
 ## - 1280 × 720 : toute la division reste visible, l'action reste dans la fenêtre, la page ne défile pas.
 ## - niveau du club en palier écrit (notation façon FM), jamais la note moyenne chiffrée ;
+## - clic maintenu ou bref pendant l'estimation de la vitesse : jamais perdu, agit une seule fois, étoiles remplies ;
 ## - option « Qualités des joueurs » : Précises par défaut, un clic choisit « En fourchette », sauvegardée dans la carrière
 ##   créée (qualités de nos joueurs en fourchette sur la fiche).
 ## Imprime une ligne CREATION_DA {checks, failures}. Captures (rendu graphique) : CD_CREATION_DA_CAPTURES=<dossier>.
@@ -14,6 +15,7 @@ const Charte = preload("res://ui/charte.gd")
 const Entry = preload("res://ui/entry_screens.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Flow = preload("helpers/contextual_flow.gd")
+const LeagueDetail = preload("res://ui/league_detail_view.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -61,6 +63,177 @@ func echap() -> void:
 		await process_frame
 	await settle()
 	await wait_engine()
+
+func souris(position: Vector2, appui: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = appui
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if appui else 0
+	event.position = position
+	event.global_position = position
+	root.push_input(event, true)
+
+func glisser(position: Vector2, tenu: bool) -> void:
+	var event := InputEventMouseMotion.new()
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if tenu else 0
+	event.position = position
+	event.global_position = position
+	root.push_input(event, true)
+
+## Vraie souris sur `name` pendant que le moteur estime la vitesse (étoiles encore vides). L'envoi et l'appui ont lieu
+## dans la même image : la réponse arrive forcément après l'appui, quelle que soit la durée de la mesure.
+## "tenu" : relâché après la réponse ; "glisse" : relâché hors du bouton ; "bref" : relâché avant la réponse.
+func clic_pendant_estimation(name: String, geste: String) -> void:
+	# Copie : le modèle affiché est aussi la base des réponses partielles du pont, qu'il ne faut pas retoucher.
+	app.model = app.model.duplicate(true)
+	app.model.get("meta", {}).erase("leagueBenchmark")
+	app.management_ui.erase(LeagueDetail.CACHE)
+	app.management_ui[LeagueDetail.REQUESTED] = true
+	app._render(false)
+	await settle()
+	var button := node(name) as BaseButton
+	check(button != null and button.is_visible_in_tree() and not button.disabled, "Commande utilisable · " + name)
+	if button == null or button.disabled: return
+	var etoiles := node("LeagueDetailStars")
+	check(etoiles != null and int(etoiles.get_meta("stars", -1)) == 0, "Étoiles vides avant l'estimation · " + geste)
+	var coups := [0]
+	button.pressed.connect(func() -> void: coups[0] += 1)
+	var centre := button.get_global_rect().get_center()
+	glisser(centre, false)
+	check(app._command("league_benchmark", LeagueDetail.machine()), "Estimation demandée · " + geste)
+	souris(centre, true)
+	if geste == "bref": souris(centre, false)
+	var until := Time.get_ticks_msec() + 120000
+	while app.waiting and app.last_command == "league_benchmark" and Time.get_ticks_msec() < until: await process_frame
+	for frame in 3: await process_frame
+	if geste == "tenu": souris(centre, false)
+	elif geste == "glisse":
+		glisser(Vector2(2, 2), true)
+		souris(Vector2(2, 2), false)
+	for frame in 3: await process_frame
+	check(coups[0] == (0 if geste == "glisse" else 1), "Clic %s pendant l'estimation sur %s : %d action(s)" % [geste, name, coups[0]])
+	await wait_engine()
+	# La carrière créée a quitté la création : la page restée sous la scène du club ne compte plus.
+	if app.route == "Création" and node("LeagueDetailStars") != null: check(int(node("LeagueDetailStars").get_meta("stars", 0)) > 0, "Étoiles remplies après l'estimation · " + geste)
+
+## Vraie souris sur « Continuer avec … » pendant l'arrivée de l'aperçu du club (demandé par la page elle-même) :
+## "tenu" : relâché après la réponse ; "glisse" : relâché hors du bouton ; "bref" : relâché avant la réponse.
+## Le clic agit une seule fois (l'étape 2 s'ouvre), jamais perdu parce que la réponse a reconstruit le bouton.
+func clic_pendant_apercu(geste: String) -> void:
+	var Kit = load("res://ui/creation_options/kit.gd")
+	app.management_ui.erase(Entry.CREATION_STEP)
+	app._render(false)
+	await settle()
+	await wait_engine()
+	var bouton := node("CreationNext") as BaseButton
+	check(bouton != null and bouton.is_visible_in_tree() and not bouton.disabled, "Commande utilisable · CreationNext (aperçu, %s)" % geste)
+	if bouton == null or bouton.disabled: return
+	var club := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
+	var centre := bouton.get_global_rect().get_center()
+	app.management_ui.erase(Kit.PREVIEW_CACHE)
+	app.management_ui.erase(Kit.PREVIEW_REQUESTED)
+	app.management_ui.erase(Kit.PREVIEW_FAILED)
+	app.model = app.model.duplicate(true)
+	app.model.get("meta", {}).erase("clubPreview")
+	app.last_command = ""
+	# La page vient d'être construite et mise en page : la demande part à la fin de l'image, l'appui est déjà posé.
+	Kit.request_preview(app, club)
+	glisser(centre, false)
+	souris(centre, true)
+	if geste == "bref": souris(centre, false)
+	var until := Time.get_ticks_msec() + 120000
+	while not (app.last_command == "club_preview" and not app.waiting) and Time.get_ticks_msec() < until: await process_frame
+	for frame in 3: await process_frame
+	check(geste == "bref" or app.last_command == "club_preview", "Aperçu du club reçu · " + geste)
+	if geste == "tenu": souris(centre, false)
+	elif geste == "glisse":
+		glisser(Vector2(2, 2), true)
+		souris(Vector2(2, 2), false)
+	for frame in 3: await process_frame
+	var ouverte := str(app.management_ui.get(Entry.CREATION_STEP, "")) == "carriere"
+	check(ouverte == (geste != "glisse"), "Clic %s pendant l'aperçu sur CreationNext : étape 2 %s (club %d)" % [geste, "ouverte" if ouverte else "fermée", club])
+	await wait_engine()
+	check(geste != "tenu" or str(app.management_ui.get(Entry.CREATION_STEP, "")) == "carriere", "Clic tenu : l'étape 2 reste ouverte après la réponse")
+
+## Défis de départ (start_challenges) demandés par la page pendant un clic tenu sur « Continuer avec … » : leur réponse
+## ne reconstruit pas la page sous la souris, le clic agit une seule fois au relâchement (l'étape 2 s'ouvre).
+func clic_tenu_pendant_defis() -> void:
+	var Defis = load("res://ui/creation_options/defis.gd")
+	app.management_ui.erase(Entry.CREATION_STEP)
+	app._render(false)
+	await settle()
+	await wait_engine()
+	var bouton := node("CreationNext") as BaseButton
+	check(bouton != null and bouton.is_visible_in_tree() and not bouton.disabled, "Commande utilisable · CreationNext (défis, tenu)")
+	if bouton == null or bouton.disabled: return
+	var coups := [0]
+	bouton.pressed.connect(func() -> void: coups[0] += 1)
+	var centre := bouton.get_global_rect().get_center()
+	app.management_ui.erase(Defis.CACHE)
+	app.management_ui.erase(Defis.DEMANDE)
+	app.model = app.model.duplicate(true)
+	app.model.get("meta", {}).erase("startChallenges")
+	app.last_command = ""
+	Defis.demander(app)
+	glisser(centre, false)
+	souris(centre, true)
+	var until := Time.get_ticks_msec() + 120000
+	while not (app.last_command == "start_challenges" and not app.waiting) and Time.get_ticks_msec() < until: await process_frame
+	for frame in 3: await process_frame
+	check(app.last_command == "start_challenges", "Défis de départ reçus pendant l'appui")
+	check(is_instance_valid(bouton) and bouton.is_inside_tree(), "Clic tenu : le bouton n'est pas reconstruit par la réponse des défis")
+	souris(centre, false)
+	for frame in 3: await process_frame
+	check(coups[0] == 1, "Clic tenu pendant les défis de départ : %d action(s)" % coups[0])
+	check(str(app.management_ui.get(Entry.CREATION_STEP, "")) == "carriere", "Clic tenu pendant les défis : l'étape 2 s'ouvre")
+	await wait_engine()
+
+## L'aperçu d'un club arrive pendant l'appui, puis on change de club avant le relâchement : l'aperçu de l'ancien club
+## n'est jamais affiché pour le nouveau.
+func changer_de_club_pendant_apercu() -> void:
+	var Kit = load("res://ui/creation_options/kit.gd")
+	app.management_ui.erase(Entry.CREATION_STEP)
+	app._render(false)
+	await settle()
+	await wait_engine()
+	var bouton := node("CreationNext") as BaseButton
+	if bouton == null or bouton.disabled:
+		check(false, "Commande utilisable · CreationNext (changement de club)")
+		return
+	var ancien := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
+	var nouveau := -1
+	for candidat: Dictionary in app.pack_manager.creation_catalogue():
+		if int(candidat.id) != ancien: nouveau = int(candidat.id); break
+	check(nouveau != -1, "Un second club existe pour le changement")
+	var centre := bouton.get_global_rect().get_center()
+	app.management_ui.erase(Kit.PREVIEW_CACHE)
+	app.management_ui.erase(Kit.PREVIEW_REQUESTED)
+	app.management_ui.erase(Kit.PREVIEW_FAILED)
+	app.model = app.model.duplicate(true)
+	app.model.get("meta", {}).erase("clubPreview")
+	app.last_command = ""
+	Kit.request_preview(app, ancien)
+	glisser(centre, false)
+	souris(centre, true)
+	var until := Time.get_ticks_msec() + 120000
+	while not (app.last_command == "club_preview" and not app.waiting) and Time.get_ticks_msec() < until: await process_frame
+	for frame in 3: await process_frame
+	check(is_instance_valid(bouton) and bouton.is_inside_tree(), "Changement de club : le bouton tenu n'est pas reconstruit par l'aperçu de l'ancien club")
+	var coups := [0]
+	if is_instance_valid(bouton): bouton.pressed.connect(func() -> void: coups[0] += 1)
+	app.management_ui[Entry.CREATION_SELECTION] = nouveau
+	souris(centre, false)
+	for frame in 3: await process_frame
+	check(coups[0] == 1, "Changement de club pendant l'appui : le clic agit une fois (%d)" % coups[0])
+	var affiche: Dictionary = Kit.preview(app, nouveau)
+	check(affiche.is_empty() or int(affiche.get("club", -1)) == nouveau, "Changement de club pendant l'appui : aperçu du nouveau club, jamais de l'ancien (%d)" % int(affiche.get("club", -1)))
+	var meta: Variant = app.model.get("meta", {})
+	var vivant: Variant = meta.get("clubPreview") if meta is Dictionary else null
+	check(not (vivant is Dictionary) or int(vivant.get("club", -1)) != ancien or Kit.preview(app, nouveau).is_empty(), "Changement de club : l'aperçu de l'ancien club ne passe pas pour celui du nouveau")
+	check(int(app.management_ui.get(Entry.CREATION_SELECTION, -1)) == nouveau, "Changement de club : le nouveau club reste choisi")
+	await wait_engine()
+	check(int(app.management_ui.get(Entry.CREATION_SELECTION, -1)) == nouveau, "Changement de club : le nouveau club reste choisi après la réponse")
+	check(Kit.preview(app, nouveau).is_empty() or int(Kit.preview(app, nouveau).get("club", -1)) == nouveau, "Changement de club : aperçu affiché cohérent après la réponse")
 
 func etape_carriere() -> bool:
 	return app.route == "Création" and app.find_child("CreationCareerOptions", true, false) != null
@@ -333,9 +506,22 @@ func echap_avec_carriere() -> void:
 	check(premiere != null and app._has_career(), "Création rouverte avec une carrière chargée")
 	if premiere == null: return
 	await press(str(premiere.name))
+	for geste in ["tenu", "glisse", "bref"]: await clic_pendant_apercu(geste)
+	await clic_tenu_pendant_defis()
+	await changer_de_club_pendant_apercu()
+	app.management_ui.erase(Entry.CREATION_STEP)
+	app._render(false)
+	await settle()
 	await press("CreationNext")
 	await echap()
 	check(etape_club() and app.find_child("ImmersivePauseMenu", true, false) == null, "Carrière chargée, étape 2 : Échap revient à l'étape 1, sans menu de pause")
+	# Carrière chargée : « Prendre les rênes » demande confirmation ; la fenêtre s'ouvre une fois et reste.
+	await press("CreationNext")
+	for geste in ["tenu", "bref"]:
+		await clic_pendant_estimation("CreationStart", geste)
+		check(windows().size() == 1, "Confirmation de remplacement ouverte une seule fois · clic %s (%d)" % [geste, windows().size()])
+		app._clear_dialogs()
+		await settle()
 
 ## Option de nouvelle carrière « Qualités des joueurs » (notation façon FM, 24/11) : deux pilules sur l'écran des options,
 ## « Précises » par défaut ; un clic sur « En fourchette tant que pas observé » choisit et valide (aucun bouton Confirmer) ;
@@ -355,7 +541,9 @@ func qualites_en_fourchette() -> void:
 	check(str(app.management_ui.get("creation_qualites", "")) == "fourchette", "Un clic choisit « En fourchette tant que pas observé »")
 	check(node("CreationQualites_fourchette") != null and node("CreationStart") != null, "L’option reste à l’écran, sans bouton Confirmer")
 	await shot("creation-qualites-fourchette")
-	await press("CreationStart")
+	await clic_pendant_estimation("CreationQualites_fourchette", "glisse")
+	await clic_pendant_estimation("CreationQualites_fourchette", "bref")
+	await clic_pendant_estimation("CreationStart", "tenu")
 	await wait_engine()
 	var squad: Array = app.model.get("squad", [])
 	check(not squad.is_empty() and squad.all(func(p: Dictionary) -> bool: return p.get("attributesV2Range") is Dictionary and (p.attributesV2Range as Dictionary).size() == 36), "Carrière créée en fourchette : qualités de nos joueurs en fourchette (%d joueurs)" % squad.size())

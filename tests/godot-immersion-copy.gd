@@ -14,7 +14,7 @@ func run() -> void:
 	var first := "Émile fictif rejoint Généré Rugby après concurrence entre 3 club(s), pour 80 000 € (accord fictif)."
 	var second := "Mathis généré rejoint Les Fictifs depuis Le Club fictif : accord fictif de 250 000 €, fin de contrat S3."
 	var plain := "Le capitaine fictif dit : accord fictif de prudence, fin de contrat Sincertaine."
-	check(Copy.news(first) == "Émile fictif rejoint Généré Rugby après concurrence entre 3 club(s), pour 80 000 €.", "competition template, player and club names preserved")
+	check(Copy.news(first) == "Émile fictif rejoint Généré Rugby après concurrence entre 3 clubs, pour 80 000 €.", "competition template, player and club names preserved")
 	check(Copy.news(second) == "Mathis généré rejoint Les Fictifs depuis Le Club fictif : accord de 250 000 €, fin de contrat S3.", "direct template, amount and contract preserved")
 	var third := "Mathis généré rejoint Les Fictifs depuis Le Club fictif : accord fictif de 250 000 €, fin de contrat 2028-2029."
 	check(Copy.news(third) == "Mathis généré rejoint Les Fictifs depuis Le Club fictif : accord de 250 000 €, fin de contrat 2028-2029.", "direct template with season years preserved")

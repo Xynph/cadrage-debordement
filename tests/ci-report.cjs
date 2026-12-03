@@ -35,7 +35,7 @@ assert.match(shardJob,/needs\.classification\.outputs\.draft != 'true'/);
 // Nombre de shards : une seule source (ci/ci-jobs.cjs) que la matrice doit refléter.
 const {SHARD_COUNT,SHARD_PARALLEL,GODOT_SHARD_COUNT,GODOT_GARDE_COUNT,OFFICIAL_JOBS,isInformativeJob,GODOT_JOB_SKIPPED}=require('../ci/ci-jobs.cjs');
 const range=n=>Array.from({length:n},(_,i)=>i+1).join(', ');
-assert.equal(SHARD_COUNT,10);
+assert.equal(SHARD_COUNT,13);
 assert.equal(SHARD_PARALLEL,3);
 assert.equal(OFFICIAL_JOBS.length,SHARD_COUNT+2);
 assert.ok(yaml.includes('    name: Suites ${{ matrix.shard }}/'+SHARD_COUNT+'\n'));
@@ -46,9 +46,9 @@ assert.ok(yaml.includes('### Shard $SHARD/'+SHARD_COUNT+' ($COVERAGE) : aucune s
 // Jobs Godot : SDK épinglé et vérifié, SDK obligatoire, bloquants via « Validation CI » (14/11).
 const godot=yaml.split('\n  godot:\n')[1].split('\n  validation:\n')[0];
 // Accord de Léo via le directeur, 02/12/2026 : la garde des push de main sort de tests.yml (workflow godot-garde.yml,
-// contrôlé plus bas). Ici, retour au contrat d'avant #1451 pour push : sept jobs Godot, jamais sur push.
+// contrôlé plus bas). Ici, retour au contrat d'avant #1451 pour push : les jobs Godot de ce workflow, jamais sur push.
 assert.equal(GODOT_GARDE_COUNT,3);
-assert.equal(GODOT_SHARD_COUNT,7);
+assert.equal(GODOT_SHARD_COUNT,10);
 assert.ok(godot.includes('    name: Godot ${{ matrix.shard }}/'+GODOT_SHARD_COUNT+'\n'));
 assert.ok(godot.includes('        shard: ['+range(GODOT_SHARD_COUNT)+']\n'));
 assert.ok(godot.includes('node ci/shard-tests.cjs "$SHARD" godot '+GODOT_SHARD_COUNT+' '));

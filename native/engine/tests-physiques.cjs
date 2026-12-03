@@ -26,7 +26,7 @@ const files=Object.freeze([]),commands=Object.freeze([]);
 function factory(){
  const VERSION=1,FENETRE=21,AVANCE=2,SEUIL=50,MIN=15,MAX=80,PAR_MINUTE=.1,PAR_JOUEUR=30,MAX_JOUEURS=8,NIVEAU_DEFAUT=55;
  const CAUSES=['match','entrainement','rechute'];
- const DAY=86400000;
+ const DAY=86400000,MAX_SEMAINES=99;
  const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
  const int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
@@ -34,6 +34,7 @@ function factory(){
  const check=(ok,msg)=>{if(!ok)throw Error('Tests physiques : '+msg+'.');};
  const borne=(x,a,b)=>Math.max(a,Math.min(b,x));
  const jours=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/DAY);
+ const semainesArret=(debut,fin)=>Math.max(1,Math.round(jours(debut,fin)/7));
  const etat=()=>typeof S==='undefined'?null:S;
  // Empreinte FNV-1a : le hasard des tests ne touche pas au flux de hasard du moteur (rejeu à l'identique).
  const hash=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;return h>>>0;};
@@ -68,6 +69,12 @@ function factory(){
   }
  }
  const ouverte=liste=>Array.isArray(liste)&&liste.length&&liste[liste.length-1].f===null?liste[liste.length-1]:null;
+ // Un suivi resté ouvert hors du club peut dater la guérison des retrouvailles. Si la durée
+ // est alors hors du domaine du test, la durée annoncée est la seule donnée médicale connue.
+ function finRetenue(e,fin){
+  if(semainesArret(e.d,fin)>MAX_SEMAINES)return new Date(Date.parse(e.d+'T00:00:00Z')+e.s*7*DAY).toISOString().slice(0,10);
+  return fin;
+ }
  // Blessures du club du manager : ouverture, mise à jour (type, cause, durée), fermeture à la guérison.
  function releve(s,auj){
   const h=s.testsPhysiques.historique;
@@ -81,14 +88,19 @@ function factory(){
     if(e&&e.t!==null&&!commotion&&text(p.injuryType,40)&&p.injuryType!==e.t&&date(p.injuryDate)&&p.injuryDate>e.d){e.f=p.injuryDate;n++;}
     if(!ouverte(h[id])){
      const debut=commotion?.date||(date(p.injuryDate)?p.injuryDate:auj);
-     (h[id]??=[]).push({d:debut>auj?auj:debut,t:commotion?'commotion':(text(p.injuryType,40)?p.injuryType:null),s:borne(Math.ceil(Number(p.injury)),1,99),c:commotion?'match':cause(p),f:null});
+     (h[id]??=[]).push({d:debut>auj?auj:debut,t:commotion?'commotion':(text(p.injuryType,40)?p.injuryType:null),s:borne(Math.ceil(Number(p.injury)),1,MAX_SEMAINES),c:commotion?'match':cause(p),f:null});
      if(h[id].length>PAR_JOUEUR)h[id]=h[id].slice(-PAR_JOUEUR);
      n++;continue;
     }
     if(e.t===null&&text(p.injuryType,40)){e.t=p.injuryType;n++;}
     if(e.c===null&&cause(p)){e.c=cause(p);n++;}
-    const sem=borne(Math.ceil(Number(p.injury)),1,99);if(sem>e.s){e.s=sem;n++;}
-   }else if(e){e.f=auj<e.d?e.d:auj;n++;}
+    const sem=borne(Math.ceil(Number(p.injury)),1,MAX_SEMAINES);if(sem>e.s){e.s=sem;n++;}
+   }else{
+    const derniere=liste?.at(-1);
+    if(!derniere||derniere.f!==null&&derniere.x!==undefined)continue;
+    const fin=finRetenue(derniere,derniere.f??(auj<derniere.d?derniere.d:auj));
+    if(fin!==derniere.f){derniere.f=fin;n++;}
+   }
   }
   return n;
  }
@@ -144,7 +156,7 @@ function factory(){
    if(t.joueurs.length>=MAX_JOUEURS)break;
    if(t.joueurs.some(j=>j.id===String(p.id)))continue;
    const vrai=tolerance(s,f,p,e,auj);
-   t.joueurs.push({id:String(p.id),ok:vrai>=SEUIL,conseil:conseil(s,f,p,vrai,niveau),tolerance:vrai,t:e.t,s:Math.max(1,Math.round(jours(e.d,e.f)/7)),retour:e.f});
+   t.joueurs.push({id:String(p.id),ok:vrai>=SEUIL,conseil:conseil(s,f,p,vrai,niveau),tolerance:vrai,t:e.t,s:semainesArret(e.d,e.f),retour:e.f});
    e.x=String(f.id);n++;
   }
   return n;
@@ -174,7 +186,7 @@ function factory(){
   const trop=minutes-j.tolerance;
   return trop>0?1+trop*PAR_MINUTE:1;
  }
- const vueEntree=(e,auj)=>({date:e.d,fin:e.f,type:e.t,semaines:e.f===null?e.s:Math.max(1,Math.round(jours(e.d,e.f)/7)),cause:e.c,enCours:e.f===null||!!auj&&e.f>auj});
+ const vueEntree=(e,auj)=>({date:e.d,fin:e.f,type:e.t,semaines:e.f===null?e.s:semainesArret(e.d,e.f),cause:e.c,enCours:e.f===null||!!auj&&e.f>auj});
  function project(){
   const s=etat();
   if(!monde(s)||!obj(s.testsPhysiques))return null;
@@ -196,15 +208,30 @@ function factory(){
   check(obj(st)&&st.version===VERSION&&obj(st.historique)&&(st.tests===null||obj(st.tests)),'état invalide');
   for(const [id,liste] of Object.entries(st.historique)){
    check(text(id,180)&&Array.isArray(liste)&&liste.length<=PAR_JOUEUR,'historique invalide');
-   liste.forEach((e,i)=>check(obj(e)&&date(e.d)&&(e.f===null&&i===liste.length-1||date(e.f)&&e.f>=e.d)&&(e.t===null||text(e.t,40))&&int(e.s,1,99)&&(e.c===null||CAUSES.includes(e.c))&&(e.x===undefined||text(e.x,120)),'blessure de l’historique invalide'));
+   liste.forEach((e,i)=>check(obj(e)&&date(e.d)&&(e.f===null&&i===liste.length-1||date(e.f)&&e.f>=e.d)&&(e.t===null||text(e.t,40))&&int(e.s,1,MAX_SEMAINES)&&(e.c===null||CAUSES.includes(e.c))&&(e.x===undefined||text(e.x,120)),'blessure de l’historique invalide'));
   }
   if(st.tests){
    const t=st.tests;
    check(text(t.fixture,120)&&date(t.date)&&date(t.fait)&&t.fait<=t.date&&obj(t.medecin)&&(t.medecin.id===null||text(t.medecin.id,180))&&(t.medecin.nom===null||text(t.medecin.nom,120))&&Array.isArray(t.joueurs)&&t.joueurs.length<=MAX_JOUEURS,'tests invalides');
-   const vus=new Set();
+   const vus=new Set(),aReparer=new Map();
    for(const j of t.joueurs){
-    check(obj(j)&&text(j.id,180)&&!vus.has(j.id)&&typeof j.ok==='boolean'&&int(j.tolerance,MIN,MAX)&&j.ok===(j.tolerance>=SEUIL)&&int(j.conseil,0,MAX)&&j.conseil%5===0&&j.conseil!==j.tolerance&&(j.t===null||text(j.t,40))&&int(j.s,1,99)&&date(j.retour),'joueur testé invalide');
+    check(obj(j)&&text(j.id,180)&&!vus.has(j.id)&&typeof j.ok==='boolean'&&int(j.tolerance,MIN,MAX)&&j.ok===(j.tolerance>=SEUIL)&&int(j.conseil,0,MAX)&&j.conseil%5===0&&j.conseil!==j.tolerance&&(j.t===null||text(j.t,40))&&int(j.s,1,Number.MAX_SAFE_INTEGER)&&date(j.retour),'joueur testé invalide');
+    if(j.s>MAX_SEMAINES){
+     // Un jour déjà sauvegardé par l'ancien moteur peut contenir le faux test.
+     // Ne le répare que si l'historique reproduit exactement sa durée et son retour.
+     const liste=Object.hasOwn(st.historique,j.id)?st.historique[j.id]:[];
+     const e=liste.find(e=>e.x===t.fixture&&e.f===j.retour&&e.t===j.t&&semainesArret(e.d,e.f)===j.s);
+     check(e&&j.retour<=t.date&&jours(j.retour,t.date)<=FENETRE,'joueur testé invalide');
+     aReparer.set(j,e);
+    }
     vus.add(j.id);
+   }
+   if(aReparer.size){
+    for(const e of aReparer.values()){
+     e.f=finRetenue(e,e.f);
+     delete e.x;
+    }
+    t.joueurs=t.joueurs.filter(j=>!aReparer.has(j));
    }
   }
   return true;

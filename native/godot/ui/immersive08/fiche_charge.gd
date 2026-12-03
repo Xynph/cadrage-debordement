@@ -11,7 +11,7 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const IntensiteAuto = preload("res://ui/immersive08/intensite_auto.gd")
 ## [mode du moteur, libellé, effet].
-const MODES := [["collective", "Auto", "L’intensité de la règle de sa forme (onglet Individuel de l’Entraînement)."],
+const MODES := [["collective", "Auto", "Intensité adaptée à sa forme (onglet Individuel de l’Entraînement)."],
 	["repos", "Récupération", "Charge allégée pour retrouver de la fraîcheur."],
 	["normal", "Charge normale", "La séance complète, sans travail supplémentaire."],
 	["intense", "Travail intense", "Plus de progression, plus de fatigue."]]

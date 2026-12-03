@@ -79,7 +79,7 @@ static func cles(donnees: Dictionary) -> Array:
 	var squad: Array = donnees.get("squad", []).filter(func(j): return j is Dictionary)
 	var out: Array = []
 	var crit := [["Meilleure note", "rating", R.ORANGE, func(j): return _n(j.get("average")) if _n(j.get("matches")) >= 2 else -1.0, func(j): return Notes.texte_note(_n(j.get("average")))],
-		["Meilleur marqueur", "ball", R.VERT, func(j): return _n(j.get("tries")), func(j): return "%d essais" % int(_n(j.get("tries")))],
+		["Meilleur marqueur", "ball", R.VERT, func(j): return _n(j.get("tries")), func(j): return "1 essai" if int(_n(j.get("tries"))) == 1 else "%d essais" % int(_n(j.get("tries")))],
 		["Meilleur plaqueur", "shield", R.VIOLET, func(j): return _n(j.get("tackles")), func(j): return "%d plaq." % int(_n(j.get("tackles")))]]
 	for c: Array in crit:
 		var best: Dictionary = {}

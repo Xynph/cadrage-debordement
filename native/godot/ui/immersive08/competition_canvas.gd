@@ -94,6 +94,9 @@ func _header() -> void:
 	var short_round := round_label.trim_prefix(str(league.get("name","")) + " · ")
 	var subhead := "%s  ·  saison %s  ·  %s" % [_league_short(league), G.season_label(app.model.meta.get("season", "—")), short_round]
 	var sub := D.text(self, 450, 46, subhead, 22, C.MUTED, 500, 1100, HORIZONTAL_ALIGNMENT_LEFT, true)
+	# Nom de championnat d’un pack : affiché tel quel, sans l’accord automatique des libellés.
+	sub.text = subhead
+	sub.tooltip_text = subhead
 	sub.name = "CompetitionSubhead"
 	if _followed_from_afar():
 		var afar := D.text(self, 1580, 44, "CONSULTATION", 20, C.MUTED, 700, 200)
@@ -145,6 +148,10 @@ func _input(event: InputEvent) -> void:
 		if not _menu_list.get_global_rect().has_point(point) and not _menu_button.get_global_rect().has_point(point): _menu_list.visible = false
 
 func _fermer_page() -> void:
+	var request: Variant = app.management_ui.get("competition_page")
+	# Fiche de match ouverte d'ailleurs : l'onglet du monde resté en mémoire ne doit pas cacher le classement.
+	if request is Dictionary and request.get("kind") == "fixture" and not request.get("depuis_onglet", false) and str(state.get("tab", "")) in ["monde", "revue"]:
+		state.tab = "league"
 	app.management_ui.erase("competition_page")
 	app._navigate("Classements", true, true)
 
@@ -244,17 +251,6 @@ func _ligne_archive(parent: Control, text: String, club_id: Variant, size: int, 
 	area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	area.show_behind_parent = true
 	Link.bind(area, app, {"kind":"club", "id":str(club_id)}, "Ouvrir le club · " + Club._archive_club(app, club_id))
-
-## Habille les textes d'une vue historique aux jetons de la charte (texte ivoire sur surface sombre).
-func _recolorer(racine: Node) -> void:
-	for node: Node in racine.find_children("*", "Label", true, false):
-		var label := node as Label
-		label.add_theme_color_override("font_color", C.IVORY)
-		label.add_theme_font_override("font", Charte.TEXTE)
-		label.add_theme_font_size_override("font_size", maxi(C.px(19), label.get_theme_font_size("font_size")))
-	for node: Node in racine.find_children("*", "OptionButton", true, false):
-		var choice := node as OptionButton
-		choice.add_theme_color_override("font_color", C.IVORY)
 
 func _page_rencontre(fixture: Dictionary) -> void:
 	var competition_id := _competition_id(fixture)

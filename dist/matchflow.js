@@ -235,8 +235,6 @@ function chronoMinute(l){
   c.actions++;c.prochaine=c.debut+dureeAction(l)+c.arret+(l.pilotage&&typeof pilotageDuree==='function'?pilotageDuree(l,side):0);c.arret=0;
  }
 }
-// Secondes écoulées dans le match au départ de l'action en cours (chrono des arrêts), sinon null.
-function chronoSecondes(l){return chronoRules(l)?l.chrono.debut:null}
 let QUICK_TAP_RULES=1;
 // Fatigue des phases arrêtées (docs/fatigue-phases-arretees-20261116.md). Avant : la fatigue retirait jusqu'à la moitié
 // de la compétence, quel que soit le geste (skill(p,k,true) = n × (0,5 + condition × 0,005)). Un coup de pied au but

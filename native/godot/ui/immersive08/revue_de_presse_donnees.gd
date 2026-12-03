@@ -863,7 +863,7 @@ const CHAPO_SUITE_SANS_RANG := ["{A} compte {pts} en {joues}.", "{A} totalise {p
 const CITATIONS := {
 	"v": ["Les points sont là, c'est le principal.", "La confiance se gagne match après match.", "Un succès qui compte.", "Il faudra confirmer."],
 	"d": ["Il faudra répondre, et vite.", "Tout se joue dans les détails.", "Ce genre de soirée sert aussi à apprendre.", "Le groupe doit vite tourner la page."],
-	"n": ["Un point qui ne satisfait personne.", "Un partage qui laisse chacun sur sa faim.", "Rien n'est perdu, mais rien n'est gagné."],
+	"n": ["Un nul qui ne satisfait personne.", "Un partage qui laisse chacun sur sa faim.", "Rien n'est perdu, mais rien n'est gagné."],
 	"autre": ["Une semaine à suivre.", "Un rendez-vous à ne pas manquer.", "Le championnat n'attend personne."],
 }
 

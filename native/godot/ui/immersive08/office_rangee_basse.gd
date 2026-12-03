@@ -350,7 +350,7 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 		var y := haut + i * pas
 		var rang := str(i + 1)
 		var texte := str(message.get("text", ""))
-		var titre := str(message.get("subject", reception._subject(texte)))
+		var titre := str(message.get("subject", message.get("pack_subject", reception._subject(texte))))
 		var service := str(reception._service(message))
 		var teinte: Color = Messages.couleur(service) if Messages != null else Charte.IVOIRE_2
 		var non_lu: bool = reception.members(message).any(func(id: String): return not marques.get(id, {}).get("read", false))
@@ -404,7 +404,11 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 		if blessure != null:
 			var nom := blessure.get_string(1)
 			var largeur_nom := minf(_largeur(nom, corps_objet, C.BODY), droite - x_texte - 130)
-			D.text(card, x_texte, ligne2, nom, corps_objet, Charte.IVOIRE, 700 if non_lu else 600, largeur_nom + 4, HORIZONTAL_ALIGNMENT_LEFT, true).name = "OfficeJournalTitre" + rang
+			var label_nom := D.text(card, x_texte, ligne2, nom, corps_objet, Charte.IVOIRE, 700 if non_lu else 600, largeur_nom + 4, HORIZONTAL_ALIGNMENT_LEFT, true)
+			label_nom.name = "OfficeJournalTitre" + rang
+			if message.has("pack_subject"):
+				label_nom.text = nom
+				label_nom.tooltip_text = nom
 			# La pastille laisse la place du (i) posé juste après le nom.
 			var marque := R.pastille(card, x_texte + largeur_nom + 16 + info_px() / C.density, ligne2, "✚ %s sem." % blessure.get_string(2), R.ROUGE, "", "OfficeJournalBlessure" + rang, 15 if deux_lignes else 18)
 			var blesses := names_in(app.model, nom)
@@ -415,7 +419,11 @@ static func _journal(card: Panel, app: Control, largeur: Variant = 736.0, hauteu
 			noms_cliquables(app, card, Rect2(x_texte, ligne2 - 22, largeur_nom + 4, 30), nom, corps_objet, C.BODY)
 			continue
 		titre = objet_plein
-		var objet := _ajuste_texte(D.text(card, x_texte, ligne2, titre, corps_objet, Charte.IVOIRE if non_lu else Color(Charte.IVOIRE, .78), 700 if non_lu else 500, droite - x_texte, HORIZONTAL_ALIGNMENT_LEFT, true), droite - x_texte, 16)
+		var objet := D.text(card, x_texte, ligne2, titre, corps_objet, Charte.IVOIRE if non_lu else Color(Charte.IVOIRE, .78), 700 if non_lu else 500, droite - x_texte, HORIZONTAL_ALIGNMENT_LEFT, true)
+		if message.has("pack_subject") or message.has("club_mail"):
+			objet.text = titre
+			objet.tooltip_text = titre
+		_ajuste_texte(objet, droite - x_texte, 16)
 		if long_objet:
 			# Objet trop long pour une ligne au plancher : deux lignes, sans points de suspension.
 			objet.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -435,7 +443,7 @@ static func _objets_deux_lignes(app: Control, lettres: Array, w: float) -> bool:
 	var reception: Script = load("res://ui/immersive08/reception_canvas.gd")
 	var place := w - 26.0 - 100.0
 	for message: Dictionary in lettres.slice(0, 5):
-		var titre := str(message.get("subject", reception._subject(str(message.get("text", "")))))
+		var titre := str(message.get("subject", message.get("pack_subject", reception._subject(str(message.get("text", ""))))))
 		if C.BODY.get_string_size(place_info(app.model, titre, 16, C.BODY), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(16))).x / C.density > place: return true
 	return false
 

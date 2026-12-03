@@ -209,7 +209,9 @@ static func _venue_caption(picture: Control) -> String:
 
 static func _venue_credit(control: Control, photo: Dictionary) -> void:
 	control.mouse_filter = Control.MOUSE_FILTER_STOP
-	control.tooltip_text = "%s\nSource : %s\nLicence : %s" % [photo.get("credit", ""), photo.get("source", ""), photo.get("license", "")]
+	control.tooltip_text = str(photo.get("credit", ""))
+	if photo.has("source") and photo.has("license"):
+		control.tooltip_text += "\nSource : %s\nLicence : %s" % [photo.source, photo.license]
 	control.accessibility_name = control.tooltip_text
 
 static func _members(app: Control) -> Array:

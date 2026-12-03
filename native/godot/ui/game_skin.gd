@@ -445,7 +445,7 @@ static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool 
 	base.set_meta("photo_from_pack", from_pack)
 	base.set_meta("photo_kind", "pack" if from_pack else "archive" if from_archive else "generated")
 	if from_pack:
-		base.tooltip_text = "%s\n%s\n%s" % [supplied.get("credit", ""), supplied.get("source", ""), supplied.get("license", "")]
+		base.tooltip_text = ("%s\n%s\n%s" % [supplied.get("credit", ""), supplied.get("source", ""), supplied.get("license", "")]).rstrip("\n")
 	elif from_archive:
 		base.tooltip_text = "Photographie d’archive · Crédits et licences"
 	else:

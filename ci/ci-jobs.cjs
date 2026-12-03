@@ -13,7 +13,10 @@
 // gardent donc un cœur physique : tant qu'une d'elles tourne, au plus EXCLUSIVE_CAP
 // suites au total. La troisième place ne sert qu'aux suites légères.
 // 19/11/2026 : dix runners (poids recalculés sur 8 runs verts du jour) ; pic simulé ~17 min contre ~24 à sept.
-const SHARD_COUNT = 10;
+// 03/12/2026 : treize lots (787 min de suites mesurées, soit 39 min par lot à dix) ; dix jobs Godot (273 min, 39 min par job à sept).
+const SHARD_COUNT = 13;
+// Sauvegarde de fin de saison (étape hors suites, dans le dernier lot) : médiane de 18 mesures 863 s, +15 %.
+const MOBILITE_PREPARATION_S = 992;
 const SHARD_PARALLEL = 3;
 const PHYSICAL_CORES = 2;
 const EXCLUSIVE_CAP = PHYSICAL_CORES;
@@ -23,11 +26,12 @@ const EXCLUSIVE_WEIGHT = 30;
 // 19/11/2026 : cinq jobs Godot. 26/11/2026 : six (les suites durent 218 min au total, 44 min par job à cinq, au bord du délai de 45 min ; 36 min à six).
 // 28/11/2026 : sept (poids remesurés sur les batteries du 27-28/11 : 267 min au total, 44 min par job à six, au bord de la
 // coupure de 45 min, des jobs coupés ce jour-là ; 38 min à sept). 10 lots JS + 7 Godot + classification = 18 jobs sur 20.
-const GODOT_SHARD_COUNT = 7;
+// 03/12/2026 : dix (accord de Léo via le directeur). 13 lots JS + 10 Godot = 23 jobs par batterie complète.
+const GODOT_SHARD_COUNT = 10;
 // Garde Godot sur les pushes de main (accord de Léo via le directeur, 01/12/2026 ; renverse « jamais à chaque fusion ») :
 // 18 suites (ci/godot-garde.txt, ≈ 30 min de runner par run, mesuré le 02/12) sur trois jobs « Godot i/3 » du workflow à part
 // « Garde Godot » (godot-garde.yml, accord de Léo via le directeur, 02/12/2026 : ne pas attendre derrière le JS). Les push de
-// « Tests JavaScript » sautent le job godot ; schedule, workflow_dispatch et PR gardent ses sept jobs. Essai de deux semaines.
+// « Tests JavaScript » sautent le job godot ; schedule, workflow_dispatch et PR gardent ses dix jobs. Essai de deux semaines.
 const GODOT_GARDE_COUNT = 3;
 // Mode rapide (PR prête sans étiquette `batterie-complete`, 19/11/2026) : suites dont le poids ne dépasse pas
 // RAPIDE_MAX_S, plus les suites modifiées par la PR quel que soit leur poids. La batterie complète tourne
@@ -72,6 +76,6 @@ function shardSeries(jobs) {
 }
 
 module.exports = {
-  SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
+  MOBILITE_PREPARATION_S, SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
   GODOT_JOBS, GODOT_JOB_SKIPPED, isInformativeJob, officialJobs, shardSeries, shardJob
 };

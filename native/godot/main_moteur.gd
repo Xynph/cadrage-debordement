@@ -15,6 +15,7 @@ const SquadViews = preload("res://ui/squad_views.gd")
 const Rythme = preload("res://match_rythme.gd")
 const Etat = preload("res://main_etat.gd")
 const MainNavigation = preload("res://main_navigation.gd")
+const MainDialogues = preload("res://main_dialogues.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
@@ -256,20 +257,28 @@ static func refresh_after_response(m: Control, response_ok: bool, force_full: bo
 		m.last_refresh = ScreenRefresh.plan(m.route, m._screen_stamp, m._screen_state(), m.bridge.last_changes, m.bridge.last_full_model)
 	if m.last_refresh == ScreenRefresh.FULL:
 		# Lecture de fond (fiche du club adverse, demandée à la 1re ouverture de la Préparation) arrivée pendant un
-		# clic : redessiner supprimerait le bouton enfoncé et le clic serait perdu.
-		if m.pointer_held and m.last_command in READ_ONLY_COMMANDS: render_on_release(m)
+		# clic : redessiner supprimerait le bouton enfoncé et le clic serait perdu. Même chose pour l'estimation de la
+		# vitesse à la création (hors READ_ONLY_COMMANDS : les lecteurs suspendus restent périmés comme avant).
+		if m.pointer_held and (m.last_command in READ_ONLY_COMMANDS or m.last_command in ["league_benchmark", "club_preview", "start_challenges"]): render_on_release(m)
 		else: m._render(false)
 		return
 	m._update_live_bar()
 	m._update_header_date()
 
-## Rendu complet reporté au relâchement de la souris ; abandonné si le clic a déjà reconstruit l'écran. La fiche reçue
-## est mise en cache tout de suite : la réponse suivante la retire du modèle.
+## Rendu complet reporté au relâchement de la souris ; abandonné si le clic a déjà reconstruit l'écran. La fiche ou
+## l'estimation reçue est mise en cache tout de suite : la réponse suivante la retire du modèle. Après une estimation,
+## le rendu attend aussi la fin de la commande lancée par le clic (« Création en cours… » reste tel quel).
 static func render_on_release(m: Control) -> void:
 	Immersive.ClubSheet.cached(m, -1)
+	load("res://ui/league_detail_view.gd").benchmark(m)
+	# Aperçu du club et défis de départ (création) : gardés tout de suite, la réponse suivante les retire du modèle.
+	var apercu: Variant = m.model.get("meta", {}).get("clubPreview") if m.model.get("meta") is Dictionary else null
+	if apercu is Dictionary: load("res://ui/creation_options/kit.gd").preview(m, int(apercu.get("club", -1)))
+	load("res://ui/creation_options/defis.gd").liste(m)
+	var estimation: bool = m.last_command == "league_benchmark"
 	var shown: int = m.root_content.get_instance_id() if is_instance_valid(m.root_content) else 0
 	var tree := m.get_tree()
-	while is_instance_valid(m) and not m.closing and m.pointer_held: await tree.process_frame
+	while is_instance_valid(m) and not m.closing and (m.pointer_held or (estimation and m.waiting)): await tree.process_frame
 	if is_instance_valid(m) and not m.closing and is_instance_valid(m.root_content) and m.root_content.get_instance_id() == shown: m._render(false)
 
 ## « Continuer » : tranches partielles (le moteur répond au bout de CONTINUE_SLICE_MS avec la date atteinte),
@@ -313,12 +322,14 @@ static func opens_live_view(m: Control, value: Dictionary) -> bool:
 static func refuse_action(m: Control, message: String) -> void:
 	# A local refusal must not complete or discard the actual in-flight action.
 	if is_instance_valid(m.soundscape): m.soundscape.notify_error()
+	m.set_meta("refus_acquitte", false)
 	m.last_error = message
 	if is_instance_valid(m.status):
 		m.status.text = "ACTION NON EFFECTUÉE · " + message
 		m.status.add_theme_color_override("font_color", Color("f1b6a9"))
 	if not (is_instance_valid(m.contextual_director) and m.contextual_director.active()):
-		m.notice("Ta décision n'a pas été appliquée", message)
+		var acquitter := func(): m.set_meta("refus_acquitte", true)
+		MainDialogues.notice(m, "Ta décision n'a pas été appliquée", message, acquitter)
 
 static func failed(m: Control, message: String) -> void:
 	m.command_wait_overlay.dismiss()
@@ -351,6 +362,7 @@ static func failed(m: Control, message: String) -> void:
 			m.status.add_theme_color_override("font_color",Color("f1b6a9") if m._status_has_error() else G.MUTED)
 			m._refit_status()
 		return
+	m.set_meta("refus_acquitte", false)
 	m.last_error = message
 	if is_instance_valid(m.status):
 		m.status.text = "ACTION NON EFFECTUÉE · " + message
@@ -376,6 +388,9 @@ static func failed(m: Control, message: String) -> void:
 	m.add_child(d)
 	d.popup_centered(Vector2i(590, 180))
 	d.confirmed.connect(d.queue_free)
+	var acquitter := func(): m.set_meta("refus_acquitte", true)
+	d.confirmed.connect(acquitter)
+	d.canceled.connect(acquitter)
 	if m.route == "Accueil" or not m._has_career(): m._render()
 
 static func reconnect(m: Control) -> void:

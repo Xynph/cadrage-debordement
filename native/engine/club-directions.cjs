@@ -98,9 +98,11 @@ module.exports=function clubDirections(T,N){
  }
  const staffActive=()=>S.staffCareer?.version===1&&Array.isArray(S.staffCareer.people);
  const staffPeople=()=>staffActive()?S.staffCareer.people.flat():[];
- const HEAD=/head coach|entra[iî]neur principal|^entra[iî]neur$|^manager$|manager ?- ?entra|manager sportif|manager g[ée]n[ée]ral|director of rugby|directeur du rugby|head of rugby|senior coach|^coach$|rugby manager|first team coach|manager de l.[ée]quipe premi/i;
- const NOT_HEAD=/academy|acad[ée]mie|assistant|adjoint|junior|transition|university|skills|forwards|backs|defen|attack|scrum|kicking|lineout|line-out|s&c|avants|arri[eè]res|d[ée]fense|attaque|m[êe]l[ée]e|touche|jeu au pied|pr[ée]para|r[ée]athl|formation|espoirs/i;
- function headScore(p){const l=String(p.roleLabel||'');return (HEAD.test(l)&&!NOT_HEAD.test(l)?2:0)+(p.role==='coach'&&!NOT_HEAD.test(l)?1:0);}
+ const HEAD=/head coach|entra[iî]neur principal|^entra[iî]neur$|^manager$|manager ?- ?entra|manager sportif|manager g[ée]n[ée]ral|director of rugby|directeur du rugby|head of rugby|senior coach|^coach$|rugby manager|first team coach|manager de l.[ée]quipe premi|capo allenatore/i;
+ const NOT_HEAD=/academy|acad[ée]mie|assistant|adjoint|junior|transition|university|skills|forwards|backs|defen|attack|scrum|kicking|lineout|line-out|s&c|avants|arri[eè]res|d[ée]fense|attaque|m[êe]l[ée]e|touche|jeu au pied|pr[ée]para|r[ée]athl|formation|espoirs|mischia|difesa|attacco|avanti|trequarti|rimessa|punti di incontro|contact|intervenant/i;
+ // « Entraîneur principal et en charge des arrières » reste l'entraîneur principal malgré la mention d'une ligne.
+ const PRINCIPAL=/entra[iî]neur principal|head coach|capo allenatore/i,PRINCIPAL_NON=/assistant|adjoint|academy|acad[ée]mie|junior|espoirs|formation/i;
+ function headScore(p){const l=String(p.roleLabel||''),principal=PRINCIPAL.test(l)&&!PRINCIPAL_NON.test(l);return (principal||HEAD.test(l)&&!NOT_HEAD.test(l)?2:0)+(p.role==='coach'&&(principal||!NOT_HEAD.test(l))?1:0);}
  function headCoach(clubId){
   return staffPeople().filter(p=>p.clubId===clubId&&p.role==='coach').sort((a,b)=>headScore(b)-headScore(a)||b.level-a.level||(a.id<b.id?-1:1))[0]||null;
  }
@@ -290,8 +292,34 @@ module.exports=function clubDirections(T,N){
  // Renvoi : l'entraîneur principal quitte le staff du club, le meilleur entraîneur
  // libre du marché du staff le remplace. Sans remplaçant disponible, le président
  // garde son entraîneur (la confiance baisse).
+ const firstDismissals=new WeakMap();
+ const dismissalLead=' se sépare de son entraîneur ';
+ function firstDismissal(clubId){
+  const direction=S?.clubDirections?.clubs?.[clubId];
+  if(!direction?.marks?.fired)return null;
+  const known=firstDismissals.get(direction);
+  if(known)return known;
+  // Après reprise, le courrier date l'annonce. En première saison un club ne renvoie
+  // qu'un entraîneur. Exiger aussi le départ suivi de l'embauche, sans mouvement antérieur.
+  const history=S.staffCareer?.history;
+  if(!history||history.length>=512)return null;
+  const events=history.filter(e=>e.clubId===clubId&&e.season===1&&e.kind!=='reference-already-retired');
+  const [left,hired]=events;
+  if(left?.kind!=='release'||hired?.kind!=='ai-hire')return null;
+  const club=S.clubs[clubId].name,begin=club+dismissalLead+left.name+' ',end=' ; '+hired.name+' prend l’équipe.';
+  const inbox=S.manager?.inbox||[],report=inbox.find(m=>m.season===1&&m.title.startsWith(begin)&&m.title.endsWith(end));
+  if(!report||inbox.some(m=>m.season!==1&&m.title===report.title))return null;
+  return {club,gone:left.name,next:hired.name,text:report.title};
+ }
  function fireCoach(c,x,when){
   const since=S.season+':'+week();
+  const initial=x.coach.since==='1:0';
+  const announce=(gone,next)=>{
+   const text=c.name+dismissalLead+gone+' '+when+(next?' ; '+next+' prend l’équipe.':'.');
+   if(initial)firstDismissals.set(x,{club:c.name,gone,next,text});
+   else if(firstDismissals.get(x)?.text===text)firstDismissals.delete(x);
+   say(text,[c.id],true);
+  };
   if(staffActive()){
    const head=headCoach(c.id);
    const next=staffPeople().filter(p=>p.clubId===null&&p.role==='coach'&&p.age<p.retireAge-1&&p.id!==head?.id)
@@ -301,10 +329,10 @@ module.exports=function clubDirections(T,N){
    if(head){head.clubId=null;head.contractEnd=null;staffEvent('release',head,c.id);}
    next.clubId=c.id;next.contractEnd=Math.min(S.season+2,S.season+next.retireAge-next.age-1);staffEvent('ai-hire',next,c.id);
    x.coach=coachFrom(c.id,next,since);
-   say(c.name+' se sépare de son entraîneur '+gone+' '+when+' ; '+next.name+' prend l’équipe.',[c.id],true);
+   announce(gone,next.name);
   }else{
    const gone=x.coach.name;x.coach=coachFrom(c.id,null,since);
-   say(c.name+' se sépare de son entraîneur '+gone+' '+when+'.',[c.id],true);
+   announce(gone,null);
   }
   x.confidence=clamp(x.confidence+10,0,100);x.marks??={};x.marks.fired=S.season;
   count('entraineur-renvoye',c.id);
@@ -700,6 +728,6 @@ module.exports=function clubDirections(T,N){
  }
  // Compteur public (club-budget.cjs : retenues de conformité au plafond), sans effet hors des carrières dirigées.
  const tally=(kind,clubId,n=1)=>{if(active())count(kind,clubId,n);};
- return {VERSION,STRATEGIES,active,create,openWindow,weekly,profile,validate,estimate,scores,situation,needs,profileText,tally,
+ return {VERSION,STRATEGIES,active,create,openWindow,weekly,profile,validate,estimate,scores,situation,needs,profileText,tally,firstDismissal,
   _internal:{seasonReview,plansFor,returnLoans,medicalJokers,count}};
 };

@@ -151,7 +151,7 @@ static func _ligne_alerte(model: Dictionary, fixture: Dictionary, jours: int) ->
 		ligne.couleur = AMBRE
 	elif not fixture.is_empty() and not Avis.fatigue_donnees(model).is_empty():
 		var titulaires := int(_nombre(Avis.fatigue_donnees(model).get("count"), 0))
-		ligne.texte = "%d titulaire%s de la feuille sous 70 %% de condition. Il faut les faire souffler." % [titulaires, "s" if titulaires > 1 else ""]
+		ligne.texte = "%d titulaire%s de la feuille sous 70 %% de condition. Il faut %s faire souffler." % [titulaires, "s" if titulaires > 1 else "", "le" if titulaires == 1 else "les"]
 		ligne.couleur = AMBRE
 	elif _expirants(model) >= 5:
 		ligne.texte = "%d contrats s'arrêtent en fin de saison. Il faudra trancher avant l'hiver." % _expirants(model)

@@ -278,7 +278,8 @@ func phrase_gabi() -> String:
 	if homme is Dictionary and int(homme.get("camp", -1)) == _camp() and not str(homme.get("nom", "")).is_empty():
 		var chiffres: Array[String] = []
 		if int(homme.get("essais", 0)) > 0: chiffres.append("%d essai%s" % [int(homme.essais), "s" if int(homme.essais) > 1 else ""])
-		if int(homme.get("plaquages", 0)) > 0: chiffres.append("%d plaquages" % int(homme.plaquages))
+		var plaquages := int(homme.get("plaquages", 0))
+		if plaquages > 0: chiffres.append("%d plaquage%s" % [plaquages, "s" if plaquages > 1 else ""])
 		if int(homme.get("metres", 0)) > 0: chiffres.append("%d m gagnés" % int(homme.metres))
 		morceaux.append("%s a fait le match%s." % [str(homme.nom), (" : " + ", ".join(PackedStringArray(chiffres))) if not chiffres.is_empty() else ""])
 	var levier_neg := str(negatif.get("levierLabel", "")).to_lower()

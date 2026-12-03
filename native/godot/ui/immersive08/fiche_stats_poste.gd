@@ -179,11 +179,11 @@ static func _ligne(app: Control, liste: VBoxContainer, joueur: Dictionary, total
 		lien.set_meta("immersive_style_applied", true)
 	var plaque := "—" if total.plaq_min == 0 else _couverture("%d/%d" % [total.reussis, total.tentes], total.plaq_min, total.minutes)
 	var cellules := [
-		["Matchs", str(total.matchs), "%d matchs détaillés" % total.matchs],
-		["Minutes", _duree(total.minutes), "%d minutes détaillées" % total.minutes],
-		["Essais", _par_80(total.essais, total.essais_min, total.minutes), "%d essais sur %d minutes renseignées" % [total.essais, total.essais_min]],
-		["Metres", _par_80(total.metres, total.metres_min, total.minutes), "%d mètres sur %d minutes renseignées" % [total.metres, total.metres_min]],
-		["Plaquages", plaque, "%d réussis sur %d tentés · %d minutes renseignées" % [total.reussis, total.tentes, total.plaq_min]],
+		["Matchs", str(total.matchs), "1 match détaillé" if total.matchs == 1 else "%d matchs détaillés" % total.matchs],
+		["Minutes", _duree(total.minutes), "1 minute détaillée" if total.minutes == 1 else "%d minutes détaillées" % total.minutes],
+		["Essais", _par_80(total.essais, total.essais_min, total.minutes), "%d essai%s sur %d minute%s" % [total.essais, "" if total.essais == 1 else "s", total.essais_min, " renseignée" if total.essais_min == 1 else "s renseignées"]],
+		["Metres", _par_80(total.metres, total.metres_min, total.minutes), "%d mètre%s sur %d minute%s" % [total.metres, "" if total.metres == 1 else "s", total.metres_min, " renseignée" if total.metres_min == 1 else "s renseignées"]],
+		["Plaquages", plaque, "%d réussi%s sur %d tenté%s · %d minute%s" % [total.reussis, "" if total.reussis == 1 else "s", total.tentes, "" if total.tentes == 1 else "s", total.plaq_min, " renseignée" if total.plaq_min == 1 else "s renseignées"]],
 	]
 	for i in cellules.size():
 		var colonne: Array = COLONNES[i + 1]
