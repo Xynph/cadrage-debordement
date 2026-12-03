@@ -212,7 +212,12 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 	var archive := D.button(card,Rect2(x+320,40,150,Canvas._h(44)),"Désarchiver" if mark.get("archived",false) else "Archiver",func():
 		Canvas._mark_members(state, message, "archived", not mark.get("archived",false))
 		Canvas._redraw(app,"InboxFolder"+str(state.folder)),false,"check",true,app.accent,"InboxToggleArchive")
-	archive.tooltip_text = "Réouvrir le message" if mark.get("archived",false) else "Marquer comme traité et ranger dans les archives"
+	if mark.get("archived", false):
+		archive.tooltip_text = "Réouvrir le message"
+	elif app.actions_obligatoires().any(func(action: Dictionary): return action.id == message.id):
+		archive.tooltip_text = "Ranger dans les archives"
+	else:
+		archive.tooltip_text = "Marquer comme traité et ranger dans les archives"
 	for tool: Button in [favorite, archive] + ([card.get_node_or_null("InboxToggleRead")] if card.get_node_or_null("InboxToggleRead") != null else []):
 		C.style_bouton_lien(tool, 18)
 	var press := _press_mail(message)

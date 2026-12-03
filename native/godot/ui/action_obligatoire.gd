@@ -6,12 +6,12 @@ extends RefCounted
 ##
 ## Une action = {"type": String, "id": String, "ouvrir": "reception" | "rendez_vous" | "conference"} : `id` est l'identifiant du courrier
 ## en Réception ("reception") ; "rendez_vous" rouvre la scène du rendez-vous obligatoire du moteur ; "conference" ouvre le courrier
-## d'invitation de la conférence de presse puis sa salle.
+## d'invitation de la conférence de presse.
 ##
 ## BRANCHER UN NOUVEAU TYPE D'ACTION OBLIGATOIRE EN UNE LIGNE : l'ajouter à `TYPES` (son identifiant) et faire rendre ses actions
 ## par `_trouver` (une branche `match`). La conférence de presse obligatoire (30/11/2026, sans accès libre) lit
 ## `clubLife.press.mandatoryMail` ({id, kind: "presse", route: "Réception"}, null sinon) : son courrier d'invitation s'ouvre en
-## Réception, puis la salle de presse en plein écran ([{"type": "conference", "id": "<invitation>", "ouvrir": "conference"}]).
+## Réception ([{"type": "conference", "id": "<invitation>", "ouvrir": "conference"}]).
 const TYPES := ["rendez_vous", "selection", "conference"]
 
 ## Actions obligatoires en attente dans le modèle, la plus ancienne d'abord ([] = Continuer disponible).
@@ -24,13 +24,14 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 	match type:
 		# Rendez-vous obligatoire du club (point médical, direction) : le moteur refuse d'avancer tant qu'il n'est pas clos.
 		"rendez_vous":
-			var reunions: Variant = model.get("clubLife", {}).get("clubMeetings")
+			var club: Dictionary = model.get("clubLife", {})
+			var reunions: Variant = club.get("clubMeetings")
 			var out: Array = []
 			if reunions is Dictionary:
-				if reunions.get("scene") is Dictionary: out.append(_reunion(type, reunions.scene))
+				if reunions.get("scene") is Dictionary: out.append(_reunion(type, reunions.scene, club.get("press", {})))
 				if reunions.get("queue") is Array:
 					for reunion: Variant in reunions.queue:
-						if reunion is Dictionary: out.append(_reunion(type, reunion))
+						if reunion is Dictionary: out.append(_reunion(type, reunion, club.get("press", {})))
 			return out
 		# Courrier de match de sélection du jour (carrière de sélectionneur) : le match se prépare depuis la Réception.
 		"selection":
@@ -52,8 +53,20 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 	return []
 
 ## Rendez-vous du club obligatoire : celui de la presse (conférence d'arrivée) passe par son courrier comme la conférence convoquée.
-static func _reunion(type: String, reunion: Dictionary) -> Dictionary:
-	return {"type": type, "id": str(reunion.get("id", "")), "ouvrir": "conference" if str(reunion.get("kind", "")) == "press" else "rendez_vous"}
+static func _reunion(type: String, reunion: Dictionary, presse: Dictionary) -> Dictionary:
+	if reunion.get("kind") != "press":
+		return {"type": type, "id": str(reunion.get("id", "")), "ouvrir": "rendez_vous"}
+	var id := ""
+	if reunion.get("completed", false):
+		var recu: Variant = presse.get("lastOutcome")
+		if recu is Dictionary and recu.get("context") == reunion.get("context") and recu.get("invitationId") is String:
+			id = recu.invitationId
+	else:
+		var courrier: Variant = presse.get("mandatoryMail")
+		var conference: Dictionary = presse.get("conference", {})
+		if courrier is Dictionary: id = str(courrier.get("id", ""))
+		elif conference.get("available", false) and conference.get("invitationId") is String: id = conference.invitationId
+	return {"type": type, "id": id, "ouvrir": "conference"}
 
 ## Vrai quand une conférence de presse obligatoire attend (coup d'envoi et avance refusés, bouton rouge).
 static func conference_en_attente(model: Dictionary) -> bool:
@@ -72,6 +85,16 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 		var directeur: Variant = app.get("contextual_director")
 		if is_instance_valid(directeur): directeur.render_if_needed()
 	else:
-		app._reset_reception(str(action.id))
-		app._navigate("Réception", false)
+		ouvrir_courrier(app, str(action.id))
 	return true
+
+## Ouvre la lettre dans son dossier et laisse son action au manager.
+static func ouvrir_courrier(app: Control, id: String, presse := false) -> void:
+	app._reset_reception(id)
+	var inbox: Dictionary = app.management_ui.reception
+	var marque: Dictionary = inbox.marks.get(id, {})
+	if marque.get("archived", false): inbox.folder = 3
+	marque.read = true
+	inbox.marks[id] = marque
+	if presse: inbox.press_opened = id
+	app._navigate("Réception", false)
