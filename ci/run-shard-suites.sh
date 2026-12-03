@@ -312,6 +312,7 @@ run_one() {
   local suite_tmp
   suite_tmp="$(cd_suite_tmp_new "$work")"
   export TMPDIR="$suite_tmp"
+  cd_feuille_harnais "$test"
   start=$SECONDS
   local t0 timer=()
   t0="$(date +%s%N)"
@@ -342,7 +343,7 @@ run_one() {
   } 9> "$work/print.lock"
   rm -f "$log"
 }
-export -f run_one budget cd_suite_tmp_new cd_suite_tmp_drop
+export -f run_one budget cd_suite_tmp_new cd_suite_tmp_drop cd_feuille_harnais
 
 # Les dernières suites en cours restent visibles dans les annotations même si le runner
 # est interrompu avant le résumé final.

@@ -1,6 +1,4 @@
 'use strict';
-// Harnais : carrière préparée dans un Node enfant puis ouverte dans Godot, feuille « historique » (native/engine/worker.cjs).
-process.env.CD_HARNAIS_FEUILLE_HISTORIQUE ??= '1';
 // Captures de l'écran entre les temps forts avec la feuille de statistiques : un entracte en cours de
 // match et l'écran « Match terminé », dans la vraie interface avec le vrai moteur. Outil manuel : sans
 // CD_STATS_PNG_ENTRACTE et CD_STATS_PNG_FIN, il ne fait rien (la CI le saute). Sous Linux sans écran,

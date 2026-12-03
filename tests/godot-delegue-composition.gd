@@ -52,10 +52,19 @@ func run() -> void:
 	await suivre()
 	await un_seul_remplacement()
 	await delegation()
+	await confiee()
 	print("DELEGUE_COMPOSITION ", checks, " controles, ", failures.size(), " echec", "s" if failures.size() > 1 else "")
 	app.closing = true
 	app.bridge.stop()
 	quit(1 if failures.size() > 0 else 0)
+
+## Ancienne partie dont le joueur avait confié la composition au staff (délégation durable) : elle s'ouvre sur
+## « Le staff fait la composition » dans la Composition.
+func confiee() -> void:
+	app._command("import", {"text": FileAccess.get_file_as_string(OS.get_environment("CD_DELEGUE_SAUVEGARDE_CONFIEE"))}); await wait_model()
+	app._navigate("Composition"); await settle(12)
+	var liste := app.find_child("FeuilleMode", true, false) as OptionButton
+	check(liste != null and liste.selected == 2 and liste.text == "Le staff fait la composition" and app.model.meta.get("feuilleMode") == "staff", "Ancienne carrière confiée par le joueur : « Le staff fait la composition »")
 
 ## Conseil de Gabi calculé sur le modèle réel : titulaires sous 70 %, remplaçants frais, action valide.
 func donnees() -> void:
@@ -352,8 +361,9 @@ func delegation() -> void:
 	if dialogue == null: return
 	var liste := dialogue.find_child("FeuilleMode", true, false) as OptionButton
 	check(liste != null and liste.is_visible_in_tree() and liste.item_count == 3, "Liste des trois choix de feuille de match visible")
-	check(liste != null and liste.selected == 2, "Ancienne carrière : le staff est sélectionné par défaut")
-	check(liste != null and liste.text == "Le staff fait la composition", "Choix historique : « Le staff fait la composition »")
+	# Composition « comme FM » (accord du directeur, 03/12/2026) : une ancienne partie que le joueur n'avait pas confiée au
+	# staff s'ouvre sur « Je fais moi-même » ; l'ancienne partie confiée est vérifiée par confiee().
+	check(liste != null and liste.selected == 0 and liste.text == "Je fais moi-même", "Ancienne carrière non confiée au staff : « Je fais moi-même »")
 	if liste == null: return
 	await capture("delegue-composition")
 	liste.select(0)
