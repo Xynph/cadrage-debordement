@@ -461,13 +461,15 @@ func resume() -> void:
 	check(press("EntryResume"), "Reprendre agit")
 	await settle(10)
 	check(app.route != "Accueil", "Reprendre ouvre la carrière (%s)" % app.route)
-	print("DIAG apres-reprise route=", app.route, " waiting=", app.waiting, " last=", app.last_command, " ok=", app.bridge.last_response_ok, " file=", app.queued_action.get("command", ""), " err=", app.last_error)
+	var diag := ""
+	diag += " | apres-reprise route=%s waiting=%s last=%s file=%s" % [app.route, app.waiting, app.last_command, str(app.queued_action.get("command", ""))]
 	await home()
-	print("DIAG avant-clic route=", app.route, " waiting=", app.waiting, " last=", app.last_command, " ok=", app.bridge.last_response_ok, " file=", app.queued_action.get("command", ""), " err=", app.last_error)
+	diag += " | avant-clic route=%s waiting=%s last=%s file=%s" % [app.route, app.waiting, app.last_command, str(app.queued_action.get("command", ""))]
 	check(press("EntryNewCareer"), "Nouvelle carrière agit")
-	print("DIAG apres-clic route=", app.route, " waiting=", app.waiting, " last=", app.last_command, " ok=", app.bridge.last_response_ok, " file=", app.queued_action.get("command", ""), " err=", app.last_error)
+	diag += " | apres-clic route=%s waiting=%s last=%s file=%s" % [app.route, app.waiting, app.last_command, str(app.queued_action.get("command", ""))]
 	await wait_engine()
-	print("DIAG fin route=", app.route, " waiting=", app.waiting, " last=", app.last_command, " ok=", app.bridge.last_response_ok, " file=", app.queued_action.get("command", ""), " err=", app.last_error)
+	diag += " | fin route=%s waiting=%s last=%s file=%s" % [app.route, app.waiting, app.last_command, str(app.queued_action.get("command", ""))]
+	check(false, "DIAG" + diag)
 	check(app.route == "Création" and windows().is_empty(), "Nouvelle carrière ouvre le choix du club, sans fenêtre (%s)" % app.route)
 
 func run() -> void:
