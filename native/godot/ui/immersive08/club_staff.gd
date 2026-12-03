@@ -112,6 +112,10 @@ static func _staff_detail(app: Control, canvas: Control) -> void:
 	if StaffServices.actif(app):
 		StaffServices.build(app, canvas)
 		return
+	# Atelier du 03/12/2026 : propositions de refonte A / B / C (management_ui.staff_refonte), jetables.
+	if app.route == "Staff" and not load("res://ui/immersive08/staff_refonte.gd").variante(app).is_empty():
+		load("res://ui/immersive08/staff_refonte.gd").build(app, canvas)
+		return
 	if app.route == "Staff": StaffServices.bascule(app, canvas, false)
 	var gauche := STAFF_GAUCHE
 	var blocs := [[214.0, 404.0, "L’encadrement", "ClubStaffPeople"], [634.0, 306.0, "Diagnostic de la semaine", "ClubStaffDiagnostic"], [956.0, 288.0, "Contrats et engagements", "ClubStaffContracts"]]
