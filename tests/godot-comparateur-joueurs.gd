@@ -1,11 +1,11 @@
 extends SceneTree
-## Comparateur de joueurs : logique de sélection et d’écarts, puis ouvertures dans le vrai jeu avec CD_COMPARATEUR_SAUVEGARDE.
-## CD_COMPARATEUR_CAPTURE ajoute les captures au parcours avec rendu graphique.
+## Comparateur de joueurs : logique pure de sélection et d’écarts (aucun moteur, aucun écran).
+## Captures (rendu graphique, carrière Monde importée) : CD_COMPARATEUR_CAPTURE=<dossier> et CD_COMPARATEUR_SAUVEGARDE=<export>.
+## Sans ces variables, rien ne change : suite logique seule, exécutable en headless.
 const Comparison = preload("res://ui/immersive08/recruitment_comparison.gd")
 var checks := 0
 var failures := 0
 var app: Control
-var save_path := OS.get_environment("CD_COMPARATEUR_SAUVEGARDE")
 var capture_dir := OS.get_environment("CD_COMPARATEUR_CAPTURE")
 const LONG_NAME := "Jean-Baptiste Montmorency-Delacroix de Villeneuve-Saint-Étienne"
 func check(value: bool,message: String) -> void:
@@ -66,19 +66,17 @@ func _initialize() -> void:
 	y.ratingRange={"min":80,"max":86}
 	check(Comparison.leader("rating",[x,y])==1,"Fourchettes disjointes : le mieux classé est désigné")
 	print("COMPARATEUR JOUEURS : %d contrôles ; %d échecs" % [checks,failures])
-	if save_path.is_empty():
+	if capture_dir.is_empty() or DisplayServer.get_name()=="headless":
 		quit(0 if failures==0 else 1)
 		return
-	run_openings.call_deferred()
+	run_captures.call_deferred()
 
-# ---- Ouvertures dans le vrai jeu, carrière Monde importée ----------------------------------------------------------
+# ---- Captures : vrai jeu, carrière Monde importée ------------------------------------------------------------------
 
 func settle(frames: int = 12) -> void:
-	if DisplayServer.get_name() != "headless":
-		await create_timer(.4).timeout
+	await create_timer(.4).timeout
 	for i in frames: await process_frame
-	if DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
 
 func wait_engine() -> void:
 	var deadline := Time.get_ticks_msec() + 180000
@@ -87,7 +85,6 @@ func wait_engine() -> void:
 	await settle()
 
 func capture(name: String) -> void:
-	if capture_dir.is_empty(): return
 	await settle(16)
 	check(root.get_texture().get_image().save_png(capture_dir.path_join(name+".png"))==OK,"Capture "+name)
 
@@ -125,20 +122,18 @@ func open_squad_comparison(first_id: String) -> void:
 	if button!=null: button.pressed.emit()
 	await settle(24)
 
-func run_openings() -> void:
+func run_captures() -> void:
 	create_timer(900.0).timeout.connect(func():
 		printerr("FAIL: délai dépassé (900 s)")
 		quit(1))
-	if not capture_dir.is_empty():
-		DirAccess.make_dir_recursive_absolute(capture_dir)
+	DirAccess.make_dir_recursive_absolute(capture_dir)
 	root.size=Vector2i(1920,1080)
-	if DisplayServer.get_name() != "headless":
-		DisplayServer.window_set_size(root.size)
+	DisplayServer.window_set_size(root.size)
 	app=load("res://main.tscn").instantiate()
 	root.add_child(app)
 	await wait_engine()
 	app.timer.stop()
-	app._command("import",{"text":FileAccess.get_file_as_string(save_path)})
+	app._command("import",{"text":FileAccess.get_file_as_string(OS.get_environment("CD_COMPARATEUR_SAUVEGARDE"))})
 	await wait_engine()
 	app.timer.stop()
 	check(app.model.get("club") is Dictionary and str(app.model.get("meta",{}).get("mode"))=="world","Carrière Monde importée")
@@ -161,8 +156,7 @@ func run_openings() -> void:
 	target["name"]=LONG_NAME+" II"
 	for size: Vector2i in [Vector2i(2560,1440),Vector2i(1280,720)]:
 		root.size=size
-		if DisplayServer.get_name() != "headless":
-			DisplayServer.window_set_size(size)
+		DisplayServer.window_set_size(size)
 		await settle(24)
 		var tag := "%dp" % size.y
 		# 1. Depuis l’Effectif : joueur A mémorisé seul, bouton COMPARER ; B par défaut au même poste.
@@ -203,8 +197,7 @@ func run_openings() -> void:
 	finish()
 
 func finish() -> void:
-	var phase := "OUVERTURES" if capture_dir.is_empty() else "CAPTURES"
-	print("COMPARATEUR %s : %d contrôles ; %d échecs" % [phase,checks,failures])
+	print("COMPARATEUR CAPTURES : %d contrôles ; %d échecs" % [checks,failures])
 	app.closing=true
 	app.bridge.stop()
 	quit(0 if failures==0 else 1)
