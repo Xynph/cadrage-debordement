@@ -862,11 +862,15 @@ function factory() {
     // Première réception (nouvelle carrière, ancienne sauvegarde) : mémoire seule, aucun mail.
     const first = st.last === null;
     // Une signature ne peut être annoncée qu'une fois tant que son dossier est conservé.
-    const signatures = new Set(Object.values(s.affairesTransferts?.affaires || {})
+    const signatures = new Map(Object.values(s.affairesTransferts?.affaires || {})
       .filter(a => a.sens === 'achat' && a.statut === 'conclu')
-      .map(a => 'affaire_signature' + (a.libre === true ? '_libre' : '') + ':sig:' + a.id));
+      .map(a => ['affaire_signature' + (a.libre === true ? '_libre' : '') + ':sig:' + a.id, a.conclu]));
     const annoncees = new Set((st.memo.signatures || []).filter(key => signatures.has(key)));
-    for (const key of signatures) if (st.sent[key]) annoncees.add(key);
+    // Ancienne boîte : au dernier jour traité, la lettre et sa clé pouvaient déjà avoir été purgées.
+    const purgeAncienne = st.memo.signatures === undefined && st.last ? shift(st.last, -(C.memoire ?? 150)) : null;
+    for (const [key, conclu] of signatures) {
+      if (st.sent[key] || (purgeAncienne && conclu < purgeAncienne)) annoncees.add(key);
+    }
     for (const m of st.mails) {
       if (m.status === 'nouveau' && d > shift(m.date, C.delaiReponse ?? 7)) m.status = 'classe';
       if (!m.affaire) continue;
@@ -921,8 +925,7 @@ function factory() {
     }
     remember(s, st, F);
     st.memo.season = s.season;
-    if (annoncees.size) st.memo.signatures = [...annoncees];
-    else delete st.memo.signatures;
+    st.memo.signatures = [...annoncees];
     // Mémoire bornée : sujets récents, boîte plafonnée (les demandes en attente restent).
     const horizon = shift(d, -(C.memoire ?? 150));
     for (const [k, v] of Object.entries(st.sent)) if (v < horizon) delete st.sent[k];
@@ -1245,6 +1248,12 @@ function factory() {
     return true;
   }
 
+  function migrerSignaturesLibres(s) {
+    // Les premiers courriers de signature libre notaient l'absence de vendeur par -1.
+    if (!Array.isArray(s?.clubMail?.mails)) return;
+    for (const m of s.clubMail.mails) if (m?.type === 'affaire_signature_libre' && m.club === -1) delete m.club;
+  }
+
   function validate(s) {
     if (!s || s.clubMail === undefined) return true;
     const st = s.clubMail;
@@ -1310,7 +1319,7 @@ function factory() {
     }
     return true;
   }
-  return { project, validate, execute, observe, stops, installHooks, recevoir: (s, d) => receive(s, d), adjoint: (s, id) => adjoint(s, s?.clubMail?.mails?.find(m => m.id === id))?.id ?? null, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, stops, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), adjoint: (s, id) => adjoint(s, s?.clubMail?.mails?.find(m => m.id === id))?.id ?? null, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };

@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
@@ -47,7 +48,7 @@ test('Une approche démarrant fin juin doit laisser le délai prévu avant l’a
 });
 
 test('Une ancienne approche sauvegardée ne transfère pas le joueur avant son échéance', () => {
-  const dataDir = fs.mkdtempSync(path.join(process.env.TEMP, 'rl27-precontrat-echeance-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-precontrat-echeance-'));
   const options = { hebdomadaire: true, testVm: true, dataDir };
   let jeu = ouvrir(options);
   try {

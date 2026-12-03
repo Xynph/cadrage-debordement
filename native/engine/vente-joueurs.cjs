@@ -108,6 +108,7 @@ function venteRaisonListe(p,loans=venteLoans()){
 const VENTE_BANC=[1,0,2,3,5,8,9,10];
 function venteDepartsConclus(){
  const departs=new Map();
+ if(globalThis.nativeRejeuAnciensTransferts)return departs;
  const ajouter=(clubId,id)=>{if(!departs.has(clubId))departs.set(clubId,new Set());departs.get(clubId).add(id);};
  for(const a of venteEtat().accords)ajouter(a.sens==='achat'?a.seller:a.clubId,a.playerId);
  if(typeof calIAListe==='function'){
@@ -145,7 +146,8 @@ function venteSpontanee(){
  const e=S.economy,semaine=venteSemaine(),graine=venteGraine();
  if(!nativeVenteJoueurs.semaineTiree(graine,S.season,semaine,venteReglages()))return null;
  const pris=new Set(e.offers.map(o=>o.playerId)),loans=venteLoans();
- const cands=club().players.filter(p=>!e.listings[p.id]&&!pris.has(p.id)&&!venteRaisonListe(p,loans)&&!venteGarde(p))
+ const vendeur=club(),departs=venteDepartsConclus().get(vendeur.id)??null;
+ const cands=vendeur.players.filter(p=>!e.listings[p.id]&&!pris.has(p.id)&&!venteRaisonListe(p,loans)&&!venteGarde(p,vendeur,departs))
   .sort((a,b)=>roleNote(b)-roleNote(a)||(a.id<b.id?-1:a.id>b.id?1:0)).slice(0,R.candidats);
  const h=seedHash(graine+':'+S.season+':'+semaine+':joueur'),pas=R.arrondi>0?R.arrondi:1,ecart=Math.max(0,Math.round((R.fourchette[1]-R.fourchette[0])*100));
  for(let k=0;k<cands.length;k++){
@@ -236,15 +238,16 @@ function venteExecuterPaye(a){
  return true;
 }
 const venteOffre=id=>S.economy?.offers?.find(o=>o.id===id)||null;
+const venteRaisonPlafond=(p,fee)=>!globalThis.nativeRejeuAnciensTransferts&&typeof calIndemnite==='function'&&fee>calIndemnite(p,fee)?'Le plafond de l’indemnité est dépassé.':'';
 // Raison pour laquelle une offre ne peut pas être acceptée ('' : possible).
-function venteRaisonAccepter(o){
+function venteRaisonAccepter(o,departs){
  const e=S.economy,p=o&&player(o.playerId),buyer=o&&S.clubs[o.buyer];
  if(S.live)return 'Match en cours : attends la fin de la journée.';
  if(!p||!buyer||o.expires<e.week)return 'Cette offre n’est plus disponible.';
  if(venteAccord(p.id))return 'Un accord est déjà conclu pour ce joueur.';
  const rt=typeof calRaisonRetraite==='function'?calRaisonRetraite(p):'';if(rt)return rt;
- if(typeof calIndemnite==='function'&&o.fee>calIndemnite(p,o.fee))return 'Le plafond de l’indemnité est dépassé.';
- const g=venteGarde(p);if(g)return g;
+ const plafond=venteRaisonPlafond(p,o.fee);if(plafond)return plafond;
+ const g=venteGarde(p,club(),departs);if(g)return g;
  // v2 (accord encaissé tout de suite, joueur au 1er juillet) : réserve de l'acheteur après l'indemnité et place de sa saison
  // suivante (arrivées et départs conclus compris), vérifiées à l'accord.
  const f=typeof calFenetreAccords==='function'?calFenetreAccords():null;
@@ -305,12 +308,15 @@ function venteVue(){
  if(!S?.economy)return {available:false,listed:[],offers:[],window:null,minimum:37,squadSize:0};
  const e=S.economy,loans=venteLoans(),own=club(),sheet=new Set([...S.lineup,...S.reserves]),f=venteFenetre();
  const listed=Object.keys(e.listings).map(id=>player(id)).filter(Boolean).map(p=>({playerId:p.id,name:p.name,pos:p.pos,age:p.age,value:Math.round(transferValue(p)),blocked:venteRaisonListe(p,loans),offerId:e.offers.find(o=>o.playerId===p.id&&o.expires>=e.week)?.id??null}));
- const offers=e.offers.filter(o=>o.expires>=e.week).map(o=>{
+ const courantes=e.offers.filter(o=>o.expires>=e.week);
+ const departs=courantes.length?venteDepartsConclus().get(own.id)??null:null;
+ const offers=courantes.map(o=>{
   const p=player(o.playerId),buyer=S.clubs[o.buyer];if(!p||!buyer)return null;
-  const raison=venteRaisonAccepter(o),relance=venteRaisonRelance(o);
+  const raison=venteRaisonAccepter(o,departs),relance=venteRaisonRelance(o);
   return {id:o.id,playerId:p.id,name:p.name,pos:p.pos,age:p.age,salary:p.salary,buyerId:buyer.id,buyer:buyer.name,fee:o.fee,value:Math.round(transferValue(p)),
    lastWeek:o.expires,weeksLeft:o.expires-e.week,spontaneous:!!o.spontaneous,listed:!!e.listings[p.id],countered:o.countered??null,onSheet:sheet.has(p.id),
-   accept:{available:!raison,reason:raison},counter:{available:!relance,reason:relance,percents:venteReglages().relances.pourcents.slice()},
+   accept:{available:!raison,reason:raison},counter:{available:!relance,reason:relance,percents:venteReglages().relances.pourcents.slice(),
+    availablePercents:relance?[]:venteReglages().relances.pourcents.filter(n=>!venteRaisonPlafond(p,nativeVenteJoueurs.relance(o.fee,n,venteReglages())))},
    budgetReturn:venteRetourBudget(o.fee),cashAfter:own.cash+o.fee,squadAfter:own.players.length-1,fillers:venteComplements(own.players.length-1),jiff:venteJiff(p),consequences:venteConsequences(p).textes,
    deferred:f.ouverte?null:{date:f.reouverture,dateLabel:f.reouverture?nativeVenteJoueurs.dateFr(f.reouverture):'',note:venteNoteAccord(f)}};
  }).filter(Boolean);
@@ -351,7 +357,9 @@ function venteRepondre(p){
  if(p.action==='counter'){
   const r=venteRaisonRelance(o);if(r)throw Error(r);
   const fee=nativeVenteJoueurs.relance(o.fee,p.percent,venteReglages()),max=nativeVenteJoueurs.plafond(o.fee,buyer.cash,venteBesoin(buyer,j),venteReglages());
-  if(fee>max||fee>buyer.cash||professionalPlaces(buyer)<=0||typeof calIndemnite==='function'&&fee>calIndemnite(j,fee)){
+  const plafond=venteRaisonPlafond(j,fee);
+  if(plafond)return {saleAnswer:{offerId:o.id,action:'counter',playerId:j.id,raised:false,retained:true,fee:o.fee,message:plafond}};
+  if(fee>max||fee>buyer.cash||professionalPlaces(buyer)<=0){
    S.economy.offers=S.economy.offers.filter(x=>x.id!==o.id);
    const message=buyer.name+' retire son offre pour '+j.name+' après ta demande de '+venteEuros(fee)+'.';
    transferEvent(message);

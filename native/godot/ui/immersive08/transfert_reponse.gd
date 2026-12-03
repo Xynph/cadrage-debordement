@@ -59,7 +59,7 @@ static func _demande(app: Control, cadre: Control, zone: Rect2, a: Dictionary, c
 		T.legende(fond, 184, 76, nom_club, 700)
 		T.pastille(fond, 184, 100, str(T.MOT_STATUT.abandonne), Charte.IVOIRE_3, "glyphe:×", "Transfert_reponse_refus")
 	elif demande != null and statut != "refuse":
-		T.legende(fond, 184, 76, "%s demande au moins" % nom_club, 700)
+		T.legende(fond, 184, 76, str((a.club as Dictionary).get("raison", "%s demande au moins" % nom_club)), 700)
 		var montant_demande := T.chiffre(fond, 184, 176, T.argent(demande), Pieces.ORANGE, 92, 720)
 		montant_demande.name = "Transfert_reponse_demande_montant"
 	elif not T.rival_de(a).is_empty() and statut != "refuse":

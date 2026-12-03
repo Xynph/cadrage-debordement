@@ -124,8 +124,9 @@ function factory(){
   const I=REGLES.ia,st=etat(true);
   if(st.activations.filter(a=>a.saison===s.season).length>=I.activationsParSaison)return null;
   const c=s.clubs[s.club],notes=c.players.map(p=>roleNote(p)).sort((a,b)=>b-a),mediane=notes[Math.floor(notes.length/2)]??0;
+  const departs=typeof venteDepartsConclus==='function'?venteDepartsConclus().get(c.id)??null:null;
   const cands=c.players.map(p=>({p,cl:joueur(p,s.club)})).filter(({p,cl})=>cl&&cl.saison<s.season&&roleNote(p)>=mediane&&
-   !(typeof venteRaisonListe==='function'&&venteRaisonListe(p))&&!(typeof venteGarde==='function'&&venteGarde(p))&&cl.montant<=valeur(p)*I.seuilValeur)
+   !(typeof venteRaisonListe==='function'&&venteRaisonListe(p))&&!(typeof venteGarde==='function'&&venteGarde(p,c,departs))&&cl.montant<=valeur(p)*I.seuilValeur)
    .map(x=>({...x,attrait:valeur(x.p)/x.cl.montant})).sort((a,b)=>b.attrait-a.attrait||(a.p.id<b.p.id?-1:1));
   for(const {p,cl} of cands){
    const acheteurs=s.clubs.filter(b=>b.id!==s.club&&b.cash>=cl.montant+I.reserveAcheteur&&(typeof calIAPeutAcheter!=='function'||calIAPeutAcheter(b,p.salary)))

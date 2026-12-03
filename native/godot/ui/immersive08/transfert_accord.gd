@@ -72,13 +72,17 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		fond.add_child(icone)
 		D.place(icone, Rect2(24, y + 24, 22, 22))
 		T.legende(fond, 60, y + 43, str(rangees[i][1]), 300)
-	_indemnite(app, fond, 6.0, accord, club, seller_id, nom_club, libre)
+	_indemnite(app, fond, 6.0, accord, club, seller_id, nom_club, libre, conclu or statut == "a_traiter")
 	_contrat(fond, 6.0 + LIGNE, accord, conclu)
-	_arrivee(app, fond, 6.0 + 2 * LIGNE, accord, conclu, bilan)
-	_budget(app, fond, 6.0 + 3 * LIGNE, accord)
-	_masse(app, fond, 6.0 + 4 * LIGNE, accord)
+	if conclu or statut == "a_traiter":
+		_arrivee(app, fond, 6.0 + 2 * LIGNE, accord, conclu, bilan)
+		_budget(app, fond, 6.0 + 3 * LIGNE, accord)
+		_masse(app, fond, 6.0 + 4 * LIGNE, accord)
+		_effectif(app, fond, 6.0 + (5 if libre else 6) * LIGNE, accord, joueur, player_id)
+	else:
+		for rang: int in [2, 3, 4, rangees.size() - 1]:
+			T.chiffre(fond, 380, 6.0 + rang * LIGNE + 52, "—", Charte.IVOIRE_3, 38, 120)
 	if not libre: _ecartes(app, fond, 6.0 + 5 * LIGNE, a)
-	_effectif(app, fond, 6.0 + (5 if libre else 6) * LIGNE, accord, joueur, player_id)
 	if conclu and not bilan.is_empty():
 		Bilan.ajouter(cadre, fond, Rect2(zone_recap.position, Vector2(zone_recap.size.x, 502.0)), bilan, libre)
 	_pied(app, cadre, a, accord, conclu, id, player_id)
@@ -107,12 +111,12 @@ static func _bandeau(app: Control, cadre: Control, zone: Rect2, a: Dictionary, j
 static func nom_casse(nom: String) -> String:
 	return load("res://ui/immersive08/tactics_kit.gd").casse(nom)
 
-static func _indemnite(app: Control, fond: Control, y: float, accord: Dictionary, club: Dictionary, seller_id: int, nom_club: String, libre: bool = false) -> void:
+static func _indemnite(app: Control, fond: Control, y: float, accord: Dictionary, club: Dictionary, seller_id: int, nom_club: String, libre: bool, engage: bool) -> void:
 	var x := 380.0
 	if not libre: x += T.club(app, fond, x, y + 14, club.get("id", seller_id), nom_club if not nom_club.is_empty() else "—", 40, 22, "Transfert_accord_vendeur") + 24
 	var montant := T.chiffre(fond, x, y + 52, T.argent(accord.get("indemnite", 0)), Charte.IVOIRE, 38, 300)
 	montant.name = "Transfert_accord_indemnite"
-	T.pastille(fond, x + 270, y + 18, "Payée à la signature", Pieces.VERT, "check", "Transfert_accord_paiement")
+	if engage: T.pastille(fond, x + 270, y + 18, "Payée à la signature", Pieces.VERT, "check", "Transfert_accord_paiement")
 
 static func _contrat(fond: Control, y: float, accord: Dictionary, conclu: bool) -> void:
 	var salaire := T.chiffre(fond, 380, y + 52, G.salary(accord.get("salaire", 0)), Charte.IVOIRE, 38, 280)

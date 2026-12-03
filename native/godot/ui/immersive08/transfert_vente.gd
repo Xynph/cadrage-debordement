@@ -295,6 +295,7 @@ static func _actions(app: Control, cadre: Control, zone: Rect2, offre: Dictionar
 	var contre: Dictionary = offre.get("counter", {}) if offre.get("counter") is Dictionary else {}
 	var disponible := bool(contre.get("available", false))
 	var pourcents: Array = contre.get("percents", [5, 10, 15]) if contre.get("percents") is Array else [5, 10, 15]
+	var autorises: Array = contre.get("availablePercents", pourcents)
 	var x := 420.0
 	T.legende(fond, x, 40, "Demander plus", 300)
 	if not disponible and offre.get("countered") != null:
@@ -302,18 +303,19 @@ static func _actions(app: Control, cadre: Control, zone: Rect2, offre: Dictionar
 	var largeur := 272.0
 	for i in pourcents.size():
 		var pourcent := int(pourcents[i])
+		var possible := disponible and pourcent in autorises
 		var montant := relance(fee, pourcent)
 		var identifiant := "Transfert_vente_plus_%d" % pourcent
 		var carte := D.rect(fond, Rect2(x + i * (largeur + 14.0), 58, largeur, 84.0 if zone.size.y < 160 else 92.0), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 		carte.name = identifiant + "_carte"
 		carte.set_meta("pourcent", pourcent)
 		carte.set_meta("montant", montant)
-		T.chiffre(carte, 16, 40, "+%d %%" % pourcent, Charte.IVOIRE if disponible else Charte.IVOIRE_3, 34, 104)
+		T.chiffre(carte, 16, 40, "+%d %%" % pourcent, Charte.IVOIRE if possible else Charte.IVOIRE_3, 34, 104)
 		T.texte(carte, 260, 38, T.argent(montant), Charte.IVOIRE_2, 18, 146, HORIZONTAL_ALIGNMENT_RIGHT)
 		var accueil := accueil_relance(pourcent, float(fee), valeur)
-		if disponible: T.pastille_accueil(carte, 12, 48, accueil, identifiant + "_accueil")
+		if possible: T.pastille_accueil(carte, 12, 48, accueil, identifiant + "_accueil")
 		carte.set_meta("accueil", accueil)
-		if disponible:
+		if possible:
 			Pieces.rendre_cliquable(carte, carte.size, func():
 				garder_avant(app, id)
 				T.envoyer(app, "sale_answer", {"offerId": offre_id, "action": "counter", "percent": pourcent}), identifiant, "+%d %%" % pourcent, "", Charte.RAYON_CARTE)

@@ -11,7 +11,7 @@ function factory(){
  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
  const shape=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&Object.keys(x).every(k=>keys.includes(k));
  const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
- const indemnitePlafond=p=>typeof calBascule==='function'&&calBascule()?calIndemnite(p,1e9):Infinity;
+ const indemnitePlafond=p=>!globalThis.nativeRejeuAnciensTransferts&&typeof calBascule==='function'&&calBascule()?calIndemnite(p,1e9):Infinity;
  const bornerIndemnite=(fee,plafond,clause)=>
   Math.min(fee,Number.isSafeInteger(clause)&&fee>=clause?Math.max(plafond,clause):plafond);
  const refusIndemnite='le plafond de l’indemnité est dépassé';
@@ -28,7 +28,7 @@ function factory(){
  }
  const loanIds=()=>new Set([
   ...[S.v78to81,...Object.values(S.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.season===S.season).map(l=>l.id),
-  ...(S.clubDirections?.loans||[]).map(l=>l.playerId),
+  ...(globalThis.nativeRejeuAnciensTransferts?[]:S.clubDirections?.loans||[]).map(l=>l.playerId),
  ]);
  const departsConclus=()=>typeof venteDepartsConclus==='function'?venteDepartsConclus():new Map();
  // execution : revérification d'un accord au changement de saison (phase de fin de saison acceptée, engagements ignorés).
@@ -345,6 +345,6 @@ function factory(){
  }
  // releasePolicy : même effectif minimum pour la vente de joueurs du club joué (vente-joueurs.cjs).
  // executerAchat : accords d'achat différés (calendrier-mutations.cjs), exécutés à l'ouverture par vente-joueurs.cjs.
- return {project,execute,validate:()=>true,installHooks:()=>true,releasePolicy,executerAchat,devisVendeur,periode,rivaux,rivauxDetail,rivalPrend,conclure,indemnitePlafond,bornerIndemnite};
+ return {project,execute,validate:()=>true,installHooks:()=>true,releasePolicy,loanIds,executerAchat,devisVendeur,periode,rivaux,rivauxDetail,rivalPrend,conclure,indemnitePlafond,bornerIndemnite};
 }
 module.exports={files:[],commands:['interclub_transfer','interclub_negotiate','interclub_auction'],factory};
