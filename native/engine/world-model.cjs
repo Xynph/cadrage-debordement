@@ -223,6 +223,16 @@ module.exports=function worldModel(base,publishedVenue,clubHistory,rotationPremi
   // Récap de la saison passée (season-recap.cjs) : à l'arrêt de fin de saison seulement, calculé depuis S sans rien y écrire.
   m.seasonRecap=S.phase==='ended'&&!S.live&&typeof nativeSeasonRecap!=='undefined'?nativeSeasonRecap.project(m,id=>{let c;try{c=clubSummary(id);}catch(e){const x=S.clubs[id]||{};c={id,name:x.name,abbr:x.abbr,color:x.color,presentation:null};}return {id:c.id,name:c.name,abbr:c.abbr,color:c.color,presentation:c.presentation};}):null;
   if(m.live)m.live.teams=m.live.pair.map(clubSummary);
+  // Le bilan du retour précède la validation du résultat. Appliquer le départage officiel aux deux manches.
+  const liveFixture=S.live?.worldContext;
+  if(m.live?.finished&&liveFixture?.competitionId===CDWorldJapan.promotionId&&liveFixture.leg===2){
+   const promotion=S.worldMode.japan,{pair,score,tries,stats}=S.live;
+   const pairing=promotion?.pairs.find(({upperId,lowerId})=>pair.includes(upperId)&&pair.includes(lowerId));
+   if(pairing){
+    const returnLeg={fixtureId:liveFixture.id,pair,score,tries,conversions:stats.map(s=>s.conversions)};
+    m.live.promotionWinner=CDWorldJapan.promotionDecision(pairing,[...promotion.legs,returnLeg])?.winner??null;
+   }
+  }
   return m;
  };
 };

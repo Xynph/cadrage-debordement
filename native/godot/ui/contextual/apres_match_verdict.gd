@@ -25,7 +25,11 @@ func _pourquoi(parent: VBoxContainer) -> void:
 	var intitule: String = {"victoire": "Pourquoi on a gagné", "defaite": "Pourquoi on a perdu", "nul": "Pourquoi ce nul"}.get(issue(), "Pourquoi ce résultat")
 	var decision: Variant = _live().get("decision")
 	if decision is Dictionary and not str(decision.get("motif", "")).is_empty():
-		intitule = ("Qualification " if issue() == "victoire" else "Élimination ") + str(decision.motif)
+		# « Qualification / Élimination » seulement pour un tour qui mène au suivant ; une finale ou un barrage de division se gagne ou se perd.
+		var tour: bool = str(_fixture().get("phase", "")) in ["barrage", "r16", "quarter", "elimination", "semi"]
+		var mot := "Qualification" if tour else "Victoire"
+		if issue() != "victoire": mot = "Élimination" if tour else "Défaite"
+		intitule = mot + " " + str(decision.motif)
 	var titre := _texte(intitule.to_upper(), 28, Charte.IVOIRE, Charte.TITRE_EXTRA)
 	titre.name = "ApresMatchPourquoiTitre"
 	titre_ligne.add_child(titre)
@@ -267,8 +271,38 @@ static func nature_marque(m: Dictionary, court: bool = false) -> String:
 		"drop": return "DROP"
 	return "ESSAI" if str(m.get("kind", "")) == "try" else "PÉNALITÉ OU DROP"
 
-## Gabi : le levier de la semaine tiré des raisons du moteur, et l'homme du match s'il est des nôtres.
+func _phrase_barrage(maintien: bool, gagne: bool) -> String:
+	if maintien:
+		return "On a tenu. On reste dans la division." if gagne else "On perd le barrage. On descend."
+	return "On monte. Le groupe l’a mérité !" if gagne else "La montée nous échappe."
+
+func _phrase_gabi_phase() -> String:
+	var rencontre := _fixture()
+	var gagne := issue() == "victoire"
+	match str(rencontre.get("phase", "")):
+		"barrage", "r16", "quarter", "elimination", "semi":
+			return "On passe au tour suivant." if gagne else "On sort de la course au titre."
+		"final":
+			return "On l’a fait. Le titre est à nous !" if gagne else "Le titre nous échappe. Ça fait mal."
+		"third-place":
+			return "On finit troisièmes." if gagne else "La troisième place nous échappe."
+		"access":
+			var ligue := str(model.get("meta", {}).get("leagueId", ""))
+			var competition := str(rencontre.get("competitionId", ""))
+			return _phrase_barrage(ligue == ("elite" if competition == "access" else "accession"), gagne)
+		"promotion":
+			if int(rencontre.get("round", 0)) == 0: return "On a encore le retour à jouer."
+			var vainqueur: Variant = _live().get("promotionWinner")
+			var paire: Array = _live().get("pair", [])
+			if paire.size() == 2 and vainqueur in paire:
+				return _phrase_barrage(str(model.get("meta", {}).get("leagueId", "")) == "jlo-d1", vainqueur == paire[_camp()])
+			return "Le barrage est terminé."
+	return ""
+
+## Gabi tire le verdict de la phase, ou les enseignements d'un match de championnat.
 func phrase_gabi() -> String:
+	var verdict := _phrase_gabi_phase()
+	if not verdict.is_empty(): return verdict
 	var bloc: Variant = _direct().get("pourquoi")
 	var raisons: Array = bloc.get("raisons", []) if bloc is Dictionary and bloc.get("raisons") is Array else []
 	var negatif := {}
