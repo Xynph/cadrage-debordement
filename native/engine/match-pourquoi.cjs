@@ -109,9 +109,11 @@ function candidats(f) {
  * @param {Object} f Faits mesurés (voir `faits`).
  * @returns {{issue:'victoire'|'defaite'|'nul', raisons:Array<{rang:number,levier:string,levierLabel:string,sens:'positif'|'negatif',texte:string,action:string,route:string,poids:number}>}}
  */
-function raisons(f) {
+function raisons(f, campGagnant, camp) {
   if (!f) return { issue: null, raisons: [] };
-  const [a, b] = f.score, issue = a > b ? 'victoire' : a < b ? 'defaite' : 'nul';
+  const [a, b] = f.score;
+  const issue = [0, 1].includes(campGagnant) && [0, 1].includes(camp)
+    ? (campGagnant === camp ? 'victoire' : 'defaite') : (a > b ? 'victoire' : a < b ? 'defaite' : 'nul');
   const liste = candidats(f);
   // Un seul fait par levier : le plus lourd dans le sens du résultat.
   const cle = c => issue === 'defaite' ? -c.poids : issue === 'victoire' ? c.poids : -Math.abs(c.poids);

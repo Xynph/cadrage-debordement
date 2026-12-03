@@ -22,7 +22,11 @@ static func cible_levier(raison: Dictionary) -> Dictionary:
 func _pourquoi(parent: VBoxContainer) -> void:
 	var titre_ligne := _h(16)
 	parent.add_child(titre_ligne)
-	var titre := _texte({"victoire": "Pourquoi on a gagné", "defaite": "Pourquoi on a perdu", "nul": "Pourquoi ce nul"}.get(issue(), "Pourquoi ce résultat").to_upper(), 28, Charte.IVOIRE, Charte.TITRE_EXTRA)
+	var intitule: String = {"victoire": "Pourquoi on a gagné", "defaite": "Pourquoi on a perdu", "nul": "Pourquoi ce nul"}.get(issue(), "Pourquoi ce résultat")
+	var decision: Variant = _live().get("decision")
+	if decision is Dictionary and not str(decision.get("motif", "")).is_empty():
+		intitule = ("Qualification " if issue() == "victoire" else "Élimination ") + str(decision.motif)
+	var titre := _texte(intitule.to_upper(), 28, Charte.IVOIRE, Charte.TITRE_EXTRA)
 	titre.name = "ApresMatchPourquoiTitre"
 	titre_ligne.add_child(titre)
 	var bloc: Variant = _direct().get("pourquoi")

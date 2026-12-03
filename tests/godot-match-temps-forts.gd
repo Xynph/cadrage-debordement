@@ -1367,7 +1367,7 @@ func player_path() -> Array:
 		regie = view.regie
 		journal = regie.suivi
 	await command("pause", {"paused": false})
-	# Fin de match : le dernier temps fort, puis le débrief, puis le retour au club.
+	# Fin de match : le dernier temps fort, puis le débrief, puis la validation au bilan.
 	deadline = Time.get_ticks_msec() + 400000
 	while Time.get_ticks_msec() < deadline and talk().get("phase") != "post":
 		await process_frame
@@ -1381,7 +1381,18 @@ func player_path() -> Array:
 		director.view._continue(true)
 		await wait_command()
 		await settle()
-		check(app.model.get("live") == null and not director.active(), "Le débrief validé rend la main au club")
+		var bilan_visible: bool = await until(func():
+			var direct := surface()
+			return direct != null and is_instance_valid(direct.apres_match) and direct.apres_match.is_visible_in_tree(), 120000)
+		check(bilan_visible and not app.model.get("meta", {}).get("calendarCadence", {}).get("resultConfirmed", false), "Le bilan est visible avant la validation")
+		if bilan_visible:
+			var valider := surface().apres_match.find_child("ApresMatchValider", true, false) as Button
+			check(valider != null and valider.is_visible_in_tree() and not valider.disabled, "Le bilan propose de valider le résultat")
+			if valider != null:
+				valider.pressed.emit()
+				await wait_command()
+				await settle()
+		check(app.model.get("live") == null and not director.active(), "Le résultat validé rend la main au club")
 		check(app.root_content.is_visible_in_tree(), "L'écran du club revient après le match")
 	# Le son du stade suit l'image : chaque réaction part pendant le plan qu'elle accompagne.
 	var expected := {"stadium-try": ["try"], "stadium-goal": ["goal", "transformation"], "stadium-miss": ["miss", "transformation"]}

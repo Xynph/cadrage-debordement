@@ -1,6 +1,8 @@
 extends "res://ui/contextual/live_view_journal.gd"
 ## Écran 13 « Match en direct » (live_view.gd), morceau : menu du match (Échap), pages du direct (relecture, réglages), vitesse.
 
+const FocusLater = preload("res://ui/focus_later.gd")
+
 ## Menu du match (maquette 13-match-direct-3, exception de Léo à la règle « jamais de petite fenêtre ») :
 ## voile noir à 70 % sous le bandeau (score et minute lisibles), panneau de 480 px, « Reprendre » en tête.
 ## `mode` « deleguer » : la confirmation de « Confier la fin à l'adjoint », dans le même panneau.
@@ -24,7 +26,7 @@ func ouvrir_menu(mode: String = "menu") -> void:
 	menu.z_index = 1
 	_placer_menu()
 	var premier: Control = menu.find_child("MatchMenuReprendre" if mode == "menu" else "MatchMenuConfirmer", true, false)
-	if premier != null: premier.call_deferred("grab_focus")
+	FocusLater.grab(premier)
 	director._refresh_controls()
 
 func _cacher_menu() -> void:
@@ -70,7 +72,8 @@ func _construire_menu() -> void:
 ## ce qu'il dit change (le focus clavier est gardé).
 func _actualiser_menu() -> void:
 	if not is_instance_valid(_menu_panneau): return
-	var cle := JSON.stringify([_menu_mode, _menu_quitter_arme, int(_live().get("minute", 0)), _vitesse_libelle(), echelle])
+	var reprise_en_match: bool = app.match_resumes_in_play()
+	var cle := JSON.stringify([_menu_mode, _menu_quitter_arme, reprise_en_match, int(_live().get("minute", 0)), _vitesse_libelle(), echelle])
 	if cle == _menu_cle: return
 	_menu_cle = cle
 	var colonne: VBoxContainer = _menu_panneau.get_child(0)
@@ -105,6 +108,7 @@ func _actualiser_menu() -> void:
 		colonne.add_child(_option("MatchMenuReglages", "Réglages", "", "›", func(): ouvrir_reglages()))
 		colonne.add_child(_option("MatchMenuVitesse", "Vitesse du match", "", {"vitesse": _vitesse_libelle()}, func(): _changer_vitesse(1)))
 		var quitter_sous := "Appuie encore pour fermer" if _menu_quitter_arme else "Rejoué depuis le coup d’envoi"
+		if reprise_en_match and not _menu_quitter_arme: quitter_sous = "Reprise à la minute enregistrée"
 		# Seule option qui ferme le jeu : dit à droite, en mots, ce qu'elle fait (pas la couleur seule).
 		colonne.add_child(_option("MatchMenuQuitter", "Quitter le match", quitter_sous, "Ferme le jeu", _quitter))
 	var pied := HBoxContainer.new()
@@ -122,7 +126,7 @@ func _actualiser_menu() -> void:
 	_placer_menu()
 	if not focus_avant.is_empty():
 		var retrouve: Control = colonne.find_child(focus_avant, true, false)
-		if retrouve != null: retrouve.call_deferred("grab_focus")
+		FocusLater.grab(retrouve)
 
 ## Option du menu : ligne de 52 px (1080p), libellé, précision en gris-vert, indication à droite ; survol en
 ## panneau plus clair (rayon 12), focus en panneau choisi avec l'anneau doré de la charte et le marqueur crème à gauche.
@@ -336,7 +340,7 @@ func _actualiser_page() -> void:
 		var contenu: Control = load("res://ui/preferences_dialog.gd").page(app, app.get("user_preferences"))
 		C.fill(contenu, true)
 		defile.add_child(contenu)
-	retour.call_deferred("grab_focus")
+	FocusLater.grab(retour)
 
 ## Retour : au menu du match depuis les réglages, au direct depuis une fiche (le match repart s'il jouait).
 func fermer_page() -> void:

@@ -90,6 +90,7 @@ var status: Label
 var minibar: Label
 var waiting := false
 var connection_error := false
+var _reconnexion_en_cours := false
 var last_error := ""
 var pending_route := ""
 var queued_action: Dictionary = {}
@@ -494,8 +495,14 @@ func match_in_progress() -> bool:
 	var cadence: Variant = model.get("meta",{}).get("calendarCadence")
 	return not (cadence is Dictionary and bool(cadence.get("resultConfirmed",false)))
 
+func match_resumes_in_play() -> bool:
+	var avis: Variant = model.get("meta", {}).get("matchResumeNotice")
+	return avis is Dictionary and avis.get("kind") == "en-match"
+
 func request_quit() -> void:
-	if match_in_progress(): confirm("Quitter pendant le match", QUIT_DURING_MATCH_TEXT, _close, true)
+	if match_in_progress():
+		var texte := "Le match est en cours. Si tu quittes maintenant, tu reprendras en pause à la dernière minute enregistrée." if match_resumes_in_play() else QUIT_DURING_MATCH_TEXT
+		confirm("Quitter pendant le match", texte, _close, true)
 	else: _close()
 
 func _close(exit_code: int = 0) -> void:

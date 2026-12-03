@@ -52,13 +52,14 @@ func _process(_delta: float) -> void:
 	if app == null: return
 	var live := _live()
 	var fige := bool(live.get("finished", false)) or bool(live.get("atBreak", false))
+	var moteur_disponible: bool = not (app.waiting or bool(app.get("closing")) or bool(app.get("connection_error")))
 	if _veut_pause:
 		if fige or bool(live.get("paused", false)): _veut_pause = false
-		elif not bool(app.waiting) and app._command("pause", {"paused": true}): _veut_pause = false
+		elif moteur_disponible and app._command("pause", {"paused": true}): _veut_pause = false
 	if _veut_reprise:
 		var causerie: bool = view != null and view.get("director") != null and not view.director._talk().is_empty()
-		if fige or causerie or not bool(live.get("paused", false)): _veut_reprise = false
-		elif not bool(app.waiting) and app._command("pause", {"paused": false}): _veut_reprise = false
+		if fige or causerie or (view != null and view.panneau_maintient_pause()): annuler_reprise()
+		elif moteur_disponible and (not bool(live.get("paused", false)) or app._command("pause", {"paused": false})): annuler_reprise()
 	if not _attente.is_empty() and not bool(app.waiting):
 		var erreur := str(app.get("last_error"))
 		_message = erreur if not erreur.is_empty() else _succes
@@ -71,6 +72,15 @@ func _process(_delta: float) -> void:
 		_attente = ""
 		_cle = ""
 		if visible: _rafraichir()
+
+func oublier_demandes_pause() -> void:
+	_veut_pause = false
+	_veut_reprise = false
+
+func annuler_reprise() -> bool:
+	var demandee := _veut_reprise
+	_veut_reprise = false
+	return demandee
 
 # --- Données -------------------------------------------------------------------
 

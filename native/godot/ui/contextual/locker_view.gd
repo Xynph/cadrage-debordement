@@ -8,6 +8,7 @@ const Icones = preload("res://ui/immersive08/components.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const FocusLater = preload("res://ui/focus_later.gd")
 ## Six tons de causerie (match-pilotage.js, TONS_LABELS) : libellé de repli quand le moteur n'en donne pas.
 const TONS := {"calm": "Calme", "demanding": "Exigeant", "warm": "Encourageant", "furious": "Furieux", "protective": "Rassurant", "assertive": "Affirmé"}
 ## Pictogramme de chaque ton (tracés 24 × 24, trait de 1,8 comme les icônes de la coque) : vague, cible, cœur, flamme,
@@ -82,6 +83,7 @@ func px(value: float) -> int:
 	return int(round(value * _k))
 
 func _draw() -> void:
+	var fiche_id := str(_page_fiche.get_meta("player_id")) if is_instance_valid(_page_fiche) else ""
 	if is_instance_valid(ui): remove_child(ui); ui.queue_free()
 	_vp = get_viewport_rect().size
 	_k = clampf(minf(_vp.y / 720.0, _vp.x / 1280.0), 1.0, 2.0)
@@ -108,8 +110,9 @@ func _draw() -> void:
 	head_words.add_child(_text(title, px(23), S.TEXT, Charte.TITRE_FICHE))
 	head_words.add_child(_text(subtitle, px(13), S.MUTED))
 	_layout(column, live, phase)
-	# Redessin (fenêtre redimensionnée, nouvelle image du moteur) : la petite fenêtre ouverte le reste.
-	if not _fenetre_id.is_empty(): open_player_window(_fenetre_id)
+	# La consultation du joueur survit au redimensionnement et aux mises à jour du modèle.
+	if not fiche_id.is_empty(): open_full_sheet(fiche_id)
+	elif not _fenetre_id.is_empty(): open_player_window(_fenetre_id)
 	director._refresh_controls()
 
 # --- La liste des 23 (façon Effectif) à gauche, la causerie à droite (choix de Léo du 22/11/2026, idée FM27 n° 7). ---
@@ -620,7 +623,7 @@ func open_player_window(id: Variant) -> void:
 	sheet.add_theme_font_size_override("font_size", px(15))
 	_focus_lisible(sheet)
 	actions.add_child(sheet)
-	sheet.call_deferred("grab_focus")
+	FocusLater.grab(sheet)
 
 ## Bouton secondaire qui reçoit le focus à l'ouverture : texte crème et contour crème (lisible, jamais encre sur noir).
 func _focus_lisible(button: Button) -> void:
@@ -681,10 +684,12 @@ func close_player_window() -> void:
 ## Fiche complète du joueur, en page posée sur le vestiaire ; « Retour au vestiaire » la referme.
 func open_full_sheet(id: Variant) -> void:
 	close_player_window()
+	close_full_sheet()
 	var trouve: Dictionary = load("res://ui/immersive08/fiche_commune.gd").trouver(app, str(id), "squad")
 	if trouve.is_empty() or not is_instance_valid(ui): return
 	var page := Control.new()
 	page.name = "TalkPlayerSheet"
+	page.set_meta("player_id", str(id))
 	S.full(page)
 	ui.add_child(page)
 	_page_fiche = page
@@ -713,7 +718,7 @@ func open_full_sheet(id: Variant) -> void:
 	scroll.add_child(fiche)
 	# Comme dans le direct : les actions de gestion de la fiche attendent la fin du match.
 	load("res://ui/contextual/live_view.gd").neutraliser(fiche)
-	back.call_deferred("grab_focus")
+	FocusLater.grab(back)
 
 func close_full_sheet() -> void:
 	if is_instance_valid(_page_fiche): _page_fiche.queue_free()
@@ -817,12 +822,13 @@ func _barre_reactions(rows: Array) -> Control:
 		barre.add_child(bloc)
 	return barre
 
-## Note : celle du match en cours (mi-temps), sinon la dernière note de match ; null si aucune.
+## En cours de match, un joueur resté sur le banc n'a pas de note du jour.
 func _note_de(id: Variant) -> Variant:
 	var live: Dictionary = model.get("live", {}) if model.get("live") is Dictionary else {}
 	var direct: Dictionary = live.get("direct", {}) if live.get("direct") is Dictionary else {}
 	var notes: Variant = direct.get("notes", {})
 	if notes is Dictionary and notes.get(str(id)) is Dictionary and notes[str(id)].get("note") != null: return float(notes[str(id)].note)
+	if scene.get("phase", "pre") != "pre": return null
 	var forme: Variant = load("res://ui/notes_match.gd").joueur(model, str(id)).get("forme", [])
 	if forme is Array and not forme.is_empty() and (forme[-1] is float or forme[-1] is int): return float(forme[-1])
 	return null

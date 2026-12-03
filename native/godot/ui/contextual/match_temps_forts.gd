@@ -53,7 +53,10 @@ func setup(owner_view: Control, container: Control, target: SubViewport, space: 
 	between.pause_demandee.connect(func(): view.demander_pause(true))
 	# Fiche joueur lue pendant l'entracte : le match se met en pause, comme pour la fenêtre Équipe.
 	between.fiche_ouverte.connect(func(ouverte: bool): tiroir_ouvert() if ouverte else tiroir_ferme())
-	between.couvert = func() -> bool: return (is_instance_valid(view.get("equipe")) and view.equipe.visible) or (view.has_method("fenetre_ouverte") and view.fenetre_ouverte())
+	between.couvert = func() -> bool:
+		for panneau: Variant in [view.get("menu"), view.get("page"), view.get("equipe")]:
+			if is_instance_valid(panneau) and panneau.visible: return true
+		return view.has_method("fenetre_ouverte") and view.fenetre_ouverte()
 	# Nom d'un joueur de l'entracte : sa petite fenêtre par-dessus le match (jamais une page qui remplace la vue).
 	if view.has_method("ouvrir_joueur"): between.fiche_vers = view.ouvrir_joueur
 	# Carte de Mon XV : la fenêtre du joueur (idée 32), le match continue derrière.
@@ -416,6 +419,10 @@ func _causerie_attend() -> bool:
 func tiroir_ouvert() -> void:
 	_tiroir = etat != JEU
 	if _tiroir: suivi.append({"evenement": "tiroir", "debut_ms": Time.get_ticks_msec()})
+
+func oublier_demandes_panneaux() -> void:
+	_pause_tiroir = false
+	_consigne_bonus.clear()
 
 func tiroir_ferme() -> void:
 	_tiroir = false
