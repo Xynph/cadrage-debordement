@@ -274,7 +274,7 @@ def build(args):
         "Monde : 46 semaines de gestion, calendriers sourcés et générés identifiés.\n"
         "France historique : 34 semaines, sans Nationale ; stade3D générique.\n"
         "Préalpha à tester ; publication Steam et finition commerciale à venir.\n", encoding="utf-8")
-    modding = app / "Packs"
+    modding = app / "Personnalisation"
     modding.mkdir()
     example = {"schema": "cd-identity-pack-v1", "id": "mon-club", "name": "Mon univers", "version": "1.0.0",
                "databaseId": "rugby-common-2026-10-31-v1", "rightsStatus": "user-provided",

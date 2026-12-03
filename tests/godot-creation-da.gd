@@ -565,6 +565,12 @@ func run() -> void:
 	# --- Barre haute : Personnalisation, étape suivante, Accueil ---
 	if node("CreationNext") != null and (node("CreationNext") as Button).disabled and not cards().is_empty():
 		await press(str(cards()[0].name))
+	# L'aller-retour de Personnalisation se joue quel que soit l'état du bouton principal, comme avant.
+	await ouvrir_personnalisation("Club")
+	await press("AccueilRetour")
+	check(app.route == "Création", "Retour de Personnalisation vers la création")
+	var suivant := node("CreationNext") as Button
+	check(suivant != null and not suivant.disabled, "« 2 Carrière » reste accessible après le redimensionnement")
 	if node("CreationNext") != null and not (node("CreationNext") as Button).disabled:
 		await echap_creation()
 		await press("CreationStepCareer")
