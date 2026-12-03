@@ -1765,9 +1765,9 @@ function createBridge(options={}){
      if(![-3,-2,-1,1,versionContrats].includes(version)){reason=a.c+' : version des contrats inconnue';return i;}
      if(i===0&&version===-1)run('nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE)');
      if(adapter&&version>0){run('nativeCorrigerContrats()');adapter=false;}
-     ctx.nativeContractRulesVersion=version;
+     ctx.nativeContractRulesVersion=version;ctx.nativeJournalReplay=true;
      try{handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a);}catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeJournalReplay;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;
