@@ -35,7 +35,7 @@ static func construire(view: Control, outcome: Dictionary) -> void:
 	view.ui.add_child(page)
 	D.place(page, Rect2(156, 70, 2248, 1300))
 	var contexte: Dictionary = view.data.get("context", {})
-	var titre := D.text(page, 0, 64, "CONFÉRENCE D’APRÈS-MATCH" if view.meeting.get("postmatch", false) else "COMPTE-RENDU", 64, Charte.IVOIRE, 800, 1400)
+	var titre := D.text(page, 0, 64, "CONFÉRENCE D’APRÈS-MATCH" if view.meeting.get("postmatch", false) else "COMPTE RENDU", 64, Charte.IVOIRE, 800, 1400)
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 	var x := 0.0
 	var largeur_titre := Charte.TITRE_FICHE.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x / maxf(C.density, .01)

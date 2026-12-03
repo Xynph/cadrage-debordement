@@ -326,7 +326,7 @@ function createBridge(options={}){
    const nativeInternationalStatus=new WeakMap();
    const nativePlayerAttributes=p=>{
     const career=S?.national?.career;
-    if(career&&!nativeInternationalStatus.has(career))nativeInternationalStatus.set(career,nativeCallups.internationalStatus(career));
+    if(career&&!nativeInternationalStatus.has(career))nativeInternationalStatus.set(career,nativeCallups.internationalStatus(career,CDWorldCareer.active(S)?camp=>CDWorldCareer.clubReleaseFrom(S,camp):undefined));
     const status=career&&nativeInternationalStatus.get(career);
     return {...nativeAttributeStore.project(p),...nativePositionAptitudes.project(p),playerFacts:{...nativeFacts.project(p.id,status?.caps.get(p.id),p),onInternationalDuty:status?.released.has(p.id)??false,listeElite:nativeSystems.domain('doublons').isListed(S,p.id)}};
    };
@@ -403,7 +403,7 @@ function createBridge(options={}){
   run('function nativeStadesDuJeu(s){if(!s?.worldMode)return;for(const c of s.clubs){const r=c.id<58&&CDWorldRegistry.clubs[c.id];if(r)c.stadium=r.stadium;}}');
   // Deux clubs renommés (ids 34 et 81) : la sauvegarde exige les noms de l'édition, une partie plus ancienne les reprend.
   run('{const verifier=validateCareer;validateCareer=s=>{if(s?.worldMode&&Array.isArray(s.clubs)){const clubs=CDWorldCareer.edition(s)?.registry.clubs;for(const id of [34,81]){const c=s.clubs[id],r=clubs?.[id];if(c&&r){c.name=r.name;c.abbr=r.abbr;}}}return verifier(s);};}');
-  try{run("if(loadSaveFailure)throw Error(loadSaveFailure);if(S){validateCareer(S);if(S.lnrMode)throw Error('Les effectifs réels ne sont pas chargés dans le moteur natif.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeFeuilleReprise();nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());}catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
+  try{run("if(loadSaveFailure)throw Error(loadSaveFailure);if(S){nativeSystems.domain('press').repairArchivedDelegations(S);validateCareer(S);if(S.lnrMode)throw Error('Les effectifs réels ne sont pas chargés dans le moteur natif.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeFeuilleReprise();nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());}catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
   const national=makeNational(run,ctx,nationalFacts,options.internationalCareer===true,peek);
   const updatePressPolicy=()=>{ctx.nativeMandatoryPress=options.mandatoryPress===true&&!national.isNationalOnly();};
   try{if(options.dailyCalendar)run('nativeEnableDailyCalendar()');national.initialize(seed);updatePressPolicy();}
@@ -423,7 +423,7 @@ function createBridge(options={}){
    profileSafety.checkpoint({profile:profileSafety.readProfile(file),replaySeed,replayClock,text,reason,...JSON.parse(run('JSON.stringify({club:S.clubs[S.club].name,season:S.season,round:S.round??0})'))});
    return text;
   };
-  const legacyDatabase=JSON.parse(run('JSON.stringify(CDCommonRosters)')),packs=mediaPacks.createStore(dataDir,legacyDatabase,worldRegistry,pacificRegistry,japanRegistry,nationaleRegistry,champRegistry,pressIdentities.catalogue(JSON.parse(run('JSON.stringify(CDPressQuestionBank.journalists)'))),options.testVm===true&&options.venueRegistry?require('./venue-identities.cjs').catalogue(options.venueRegistry):null);
+  const legacyDatabase=JSON.parse(run('JSON.stringify(CDCommonRosters)')),packs=mediaPacks.createStore(dataDir,legacyDatabase,worldRegistry,pacificRegistry,japanRegistry,nationaleRegistry,champRegistry,pressIdentities.catalogue(JSON.parse(run('JSON.stringify(CDPressQuestionBank.journalists)'))),options.testVm===true&&options.venueRegistry?require('./venue-identities.cjs').catalogue(options.venueRegistry):null,()=>peek("({directions:S?.clubDirections?.clubs,people:S?.staffCareer?.people,firstDismissal:nativeClubDirections.firstDismissal})"));
   const creationKey=mode=>mode==='world-champ'?'identity-pack-champ-creation':mode==='world-nationale'?'identity-pack-nationale-creation':mode==='world-japan'?'identity-pack-japan-creation':mode==='world-pacific'?'identity-pack-pacific-creation':mode==='world'?'identity-pack-world-creation':'identity-pack-creation';
   const creation=(mode='common')=>store[creationKey(mode)]||'base';
   const edition=mode=>{if(mode==='common')return legacyDatabase.id;const e=worldEditions.forMode(mode);if(!e)throw Error('Édition de pack invalide.');return e.id;};
@@ -1477,6 +1477,8 @@ function createBridge(options={}){
      // Blessures de la saison du club (blessures-saison.cjs) : incidents du direct, rechutes, décisions médicales, nouvelle saison.
      run("nativeSystems.domain('blessuresSaison').observe();");
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");
+      // Reprendre le réglage d'avant le repos après les soins, les rechutes et le calendrier médical.
+      if(!stateVersions.untouched(command,payload).includes('clubs'))run('if(S&&typeof CDTrainingPlansV67==="object")for(const p of S.clubs?.[S.club]?.players||[])CDTrainingPlansV67.restoreAfterInjury(p);');
      // Maillots reposés (position-aptitudes.cjs) : oubliés une fois leur match joué.
      run("if(S&&typeof nativePositionAptitudes!=='undefined')nativePositionAptitudes.oublierRepos?.();");
      if(savesDeferred){ctx.save=realSave;savesDeferred=false;realSave=null;}

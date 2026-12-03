@@ -95,6 +95,9 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var sound := _page(tabs,"Son")
 	var display := _page(tabs,"Affichage")
 	var shortcuts := _page(tabs,"Raccourcis clavier")
+	# L'onglet choisi survit au redessin de la page (réponse du moteur, mesure de la machine) : retenu comme les autres écrans.
+	tabs.current_tab = clampi(int(app.management_ui.get("reglages_onglet",0)),0,tabs.get_tab_count() - 1)
+	tabs.tab_changed.connect(func(index: int): app.management_ui["reglages_onglet"] = index)
 	# Section « Son » en tête de Confort (le volume global n'est plus rangé sous la caméra) ; les canaux détaillés sont dans l'onglet Son.
 	comfort.add_child(C.label("SON",20,C.GOLD,true,700))
 	var volume := _volume(comfort,"Volume global","PreferencesVolume")

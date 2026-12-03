@@ -375,7 +375,14 @@ static func _services(app: Control, corps: Control, carte: Carte, gens: Array) -
 		var ligne := Button.new()
 		ligne.name = "OrgaService_" + id
 		StaffTable.styler_rangee(ligne)
+		var titre_service := str(s[1]).to_upper()
 		ligne.accessibility_name = "%s · %d" % [s[1], membres_s.size()]
+		if id == "coaching":
+			var coach: Variant = StaffServices.projection(app).get("direction", {}).get("coach")
+			if coach is String and not coach.is_empty():
+				titre_service += " · " + coach
+				ligne.tooltip_text = "Entraîneur principal · " + coach
+				ligne.accessibility_name += " · " + ligne.tooltip_text
 		ligne.mouse_entered.connect(func(): carte.surligner(id))
 		ligne.mouse_exited.connect(func(): carte.surligner(""))
 		if services_moteur.has(id): ligne.pressed.connect(func(): StaffServices._fenetre_service(app, services_moteur[id], par))
@@ -387,7 +394,7 @@ static func _services(app: Control, corps: Control, carte: Carte, gens: Array) -
 		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ligne.add_child(icone)
 		D.place(icone, Rect2(26, 18, 26, 26))
-		var t := D.text(ligne, 62, 42, str(s[1]).to_upper(), 24, Charte.IVOIRE, 800, largeur - 160)
+		var t := D.text(ligne, 62, 42, titre_service, 24, Charte.IVOIRE, 800, largeur - 160)
 		t.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(ligne, largeur - 24, 46, str(membres_s.size()), 38, s[2], 800, 80, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE

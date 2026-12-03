@@ -24,7 +24,7 @@ func _entete_groupe(texte: String, sous: String) -> Control:
 	colonne.add_child(filet)
 	return colonne
 
-## Point sur le match sous l'adversaire : score et temps, fatigue moyenne du XV, consignes en place.
+## Point sur le match sous l'adversaire : score et temps, condition moyenne du XV, consignes en place.
 func _carte_match(parent: Control, p: Dictionary) -> void:
 	var cadre := _panneau(_plat(C.PANEL, Color.TRANSPARENT, 14, "left", 3, true))
 	cadre.name = "TeamMatchSummary"
@@ -45,7 +45,7 @@ func _carte_match(parent: Control, p: Dictionary) -> void:
 	rangee.add_child(_coupe(score))
 	if nombre > 0:
 		var moyenne := roundi(total / nombre)
-		var fatigue := _texte("Fatigue moyenne du XV : %d %%" % moyenne, 14, teinte_energie(float(moyenne)))
+		var fatigue := _texte("Condition moyenne du XV : %d %%" % moyenne, 14, teinte_energie(float(moyenne)))
 		fatigue.name = "TeamMatchFatigue"
 		colonne.add_child(_coupe(fatigue))
 	var actives := _consignes_actives(p)

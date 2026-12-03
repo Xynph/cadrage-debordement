@@ -295,11 +295,13 @@ func _stats() -> void:
 	_crest(summary, own, Rect2(18, 67, 93, 93))
 	var club_label := D.text(summary, 132, 104, G.club_name(own), 37, C.IVORY, 800, 1100)
 	club_label.name = "StandingsContextClubName"
-	D.text(summary, 135, 142, ("Rang " + S.count_text(own_row.get("rank")) if P.standings_open(own_row) else "Pas encore de classement") + "  ·  " + S.number_text(own_row.get("points")) + " pts  ·  " + S.count_text(own_row.get("played")) + " matchs", 26, C.MUTED, 500, 1080)
+	var joues := S.count_text(own_row.get("played"))
+	D.text(summary, 135, 142, ("Rang " + S.count_text(own_row.get("rank")) if P.standings_open(own_row) else "Pas encore de classement") + "  ·  " + S.number_text(own_row.get("points")) + " pts  ·  " + joues + (" match" if joues in ["0", "1"] else " matchs"), 26, C.MUTED, 500, 1080)
 	for i in 3:
 		var code: String = ["V", "N", "D"][i]
 		var quantity := S.count_text(own_row.get(["won", "drawn", "lost"][i]))
-		_result_badge(summary, Rect2(135 + 166 * i, 161, 148, 43), code, quantity + " " + str(S.RESULTS[code].plural).to_lower(), quantity != "—")
+		var libelle := str(S.RESULTS[code].label if quantity == "1" else S.RESULTS[code].plural).to_lower()
+		_result_badge(summary, Rect2(135 + 166 * i, 161, 148, 43), code, quantity + " " + libelle, quantity != "—")
 	_recent_form(summary, own_row.get("form"), 132, 219)
 	var rows_played := rows.filter(func(row: Dictionary): return float(row.get("played", 0)) > 0)
 	var aggregate := _section(panel, Rect2(16, 411, LEFT - 32, 294), "CHIFFRES DE LA PHASE DE POULES" if league.has("pools") else "CHIFFRES DE LA PHASE RÉGULIÈRE", "trophy", "CompetitionLeagueStats")

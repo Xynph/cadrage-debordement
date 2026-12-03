@@ -141,9 +141,10 @@ function factory(){
   if(['postmatch','recrue','rumeur'].includes(invitation.kind))return 2+((weekOf(s)+s.season)%2);
   return Math.min(ORDINARY_MAX,2+((weekOf(s)+s.season)%3));
  };
+ const archivedFor=(h,c)=>h.season===c.season&&h.week===c.week&&(h.club===undefined||h.club===c.club)&&slotOf(h)===slotOf(c);
  function recorded(s,c){
   const history=s.pressConference?.history;
-  return Array.isArray(history)&&history.some(h=>h.season===c.season&&h.week===c.week&&(h.club===undefined||h.club===c.club)&&slotOf(h)===slotOf(c));
+  return Array.isArray(history)&&history.some(h=>archivedFor(h,c));
  }
  function invitationStatus(s,entry){
   if(entry.status!=='pending')return entry.status;
@@ -270,6 +271,40 @@ function factory(){
  // comme pour les joueurs et les clubs ; la sauvegarde n'est pas réécrite.
  const signature=id=>{const j=reporter(id);return {id:j.id,name:j.name,outlet:j.outlet};};
  const validAnswer=(id,answerId)=>CDPressQuestionBank.questions.some(q=>q.id===id&&q.answers.some(a=>a.id===answerId));
+ const validDate=(s,season,week)=>int(season,1,s.season)&&int(week,0,maxWeek(s))&&(season<s.season||week<=weekOf(s));
+ function validateExchanges(exchanges,statements){
+  check(Array.isArray(exchanges)&&exchanges.length>=1&&exchanges.length<=4);
+  const counts=new Map();
+  for(const h of statements)if(h.journalist)counts.set(h.journalist.id,(counts.get(h.journalist.id)||0)+1);
+  const ids=exchanges.map(e=>e?.journalistId),unique=new Set(ids);
+  // Les anciens bilans pouvaient répéter la même ligne pour chaque question d'un journaliste.
+  const legacy=unique.size<ids.length;
+  if(statements.every(h=>h.journalist)){
+   check(statements.length>=2&&(legacy?ids.length===statements.length&&ids.every((id,i)=>id===statements[i].journalist.id):ids.length===counts.size&&ids.every(id=>counts.has(id))));
+  }else check(exchanges.length>=2);
+  for(const e of exchanges){
+   const limit=6*(legacy?1:counts.get(e?.journalistId)||1);
+   check(keys(e,['journalistId','before','after','delta'])&&Object.keys(e).length===4&&!!reporter(e.journalistId)&&int(e.before,-100,100)&&int(e.after,-100,100)&&int(e.delta,-limit,limit)&&e.after-e.before===e.delta,'Retour de relation journaliste invalide.');
+  }
+ }
+ function validateDelegations(s,oldest){
+  const d=s.pressDelegation;
+  if(d===undefined)return;
+  check(keys(d,['version','ordinary','delegated'])&&d.version===1&&POLICIES.includes(d.ordinary)&&Array.isArray(d.delegated)&&d.delegated.length<=delegationLimit,'Réglage de délégation de presse invalide.');
+  const seen=new Set(),expired=new Set();
+  for(const e of d.delegated){
+   check(keys(e,['season','week','club','auto','slot'])&&Object.keys(e).length===(e.slot===undefined?4:5)&&(e.slot===undefined||e.slot==='apres')&&validDate(s,e.season,e.week)&&int(e.club,0,s.clubs.length-1)&&typeof e.auto==='boolean'&&!seen.has(invitationId(e)),'Conférence déléguée invalide.');
+   seen.add(invitationId(e));
+   if(recorded(s,e))continue;
+   check(oldest&&(e.season<oldest.season||e.season===oldest.season&&(e.week<oldest.week||e.week===oldest.week&&!slotOf(e)&&slotOf(oldest)==='apres')),'Conférence déléguée invalide.');
+   expired.add(e);
+  }
+  if(expired.size)d.delegated=d.delegated.filter(e=>!expired.has(e));
+ }
+ function repairArchivedDelegations(s){
+  const history=s?.pressConference?.history;
+  if(s?.pressDelegation&&Array.isArray(history)&&history.length===500)validateDelegations(s,history[0]);
+ }
  function validate(s){
   if(!s)return true;
   // Anciennes carrières : les identifiants de dix journalistes ont changé. On les renomme sans toucher aux textes archivés.
@@ -277,7 +312,7 @@ function factory(){
    for(const h of s.pressConference?.history||[])if(h.journalist?.id!==undefined)h.journalist.id=neuf(h.journalist.id);
    for(const e of s.pressConference?.lastOutcome?.exchanges||[])if(e.journalistId!==undefined)e.journalistId=neuf(e.journalistId);
    const c=s.pressPeople?.contacts;if(c)for(const id of Object.keys(c)){const n=neuf(id);if(n!==id&&c[n]===undefined){c[n]=c[id];delete c[id];}}}
-  const date=(season,week)=>int(season,1,s.season)&&int(week,0,maxWeek(s))&&(season<s.season||week<=weekOf(s));
+  const date=(season,week)=>validDate(s,season,week);
   const clubId=id=>typeof id==='string'&&/^club-\d+$/.test(id)&&int(Number(id.slice(5)),0,s.clubs.length-1);
   if(s.pressInvitations!==undefined){
    const agenda=s.pressInvitations,currentId=invitationId(context(s));
@@ -312,14 +347,12 @@ function factory(){
    if(p.week!==undefined)check(int(p.week,0,maxWeek(s)));if(p.season!==undefined)check(int(p.season,1,s.season));if(p.club!==undefined)check(int(p.club,0,s.clubs.length-1));
    const seen=new Set(),groups=new Map();let previous=-1;
    for(const h of p.history){check(keys(h,['id','season','week','answerId','club','questionText','answerText','journalist','slot'])&&(h.slot===undefined||h.slot==='apres')&&date(h.season,h.week)&&CDPressQuestionBank.questions.some(q=>q.id===h.id)&&/^r[0-4]$/.test(h.answerId)&&(h.club===undefined||int(h.club,0,s.clubs.length-1)),'Choix de conférence de presse invalide.');if(h.journalist!==undefined)check(keys(h.journalist,['id','name','outlet'])&&Object.keys(h.journalist).length===3&&!!reporter(h.journalist.id)&&text(h.journalist.name)&&text(h.journalist.outlet),'Journaliste de conférence invalide.');if(h.questionText!==undefined||h.answerText!==undefined)check([h.questionText,h.answerText].every(t=>typeof t==='string'&&t.length>0&&t.length<=600&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(t)),'Libellé de conférence de presse invalide.');const key=h.season+':'+h.week+':'+(h.club??'legacy')+(slotOf(h)?':apres':''),id=key+':'+h.id;check(!seen.has(id),'Choix de conférence de presse répété.');seen.add(id);groups.set(key,(groups.get(key)||0)+1);check(groups.get(key)<=4);const d=h.season*100+h.week;check(d>=previous);previous=d;}
-   if(p.lastOutcome!==undefined){const o=p.lastOutcome;check(keys(o,['context','before','after','delta','exchanges','delegated','players'])&&(o.players===undefined||Array.isArray(o.players)&&o.players.length>=1&&o.players.length<=4&&o.players.every(e=>keys(e,['id','name','news','before','after','delta'])&&Object.keys(e).length===6&&text(e.name)&&Object.hasOwn(PLAYER_TONE,e.news)&&[e.before,e.after].every(x=>num(x,0,100))&&e.after-e.before===e.delta))&&(o.delegated===undefined||o.delegated===true)&&keys(o.context,['season','week','club','slot'])&&(o.context.slot===undefined||o.context.slot==='apres')&&date(o.context.season,o.context.week)&&int(o.context.club,0,s.clubs.length-1));for(const key of ['before','after','delta'])check(keys(o[key],['morale','trust','mediaTrust','fanTrust','boardPressure'])&&Object.keys(o[key]).length===5&&Object.values(o[key]).every(x=>num(x,key==='delta'?-100:0,100)));for(const key of Object.keys(o.delta))check(o.after[key]-o.before[key]===o.delta[key]);if(o.exchanges!==undefined){check(Array.isArray(o.exchanges)&&o.exchanges.length>=2&&o.exchanges.length<=4);for(const e of o.exchanges)check(keys(e,['journalistId','before','after','delta'])&&Object.keys(e).length===4&&!!reporter(e.journalistId)&&int(e.before,-100,100)&&int(e.after,-100,100)&&int(e.delta,-6,6)&&e.after-e.before===e.delta,'Retour de relation journaliste invalide.');}check(p.history.some(h=>h.season===o.context.season&&h.week===o.context.week&&(h.club===undefined||h.club===o.context.club)&&slotOf(h)===slotOf(o.context)));}
+   if(p.lastOutcome!==undefined){const o=p.lastOutcome;check(keys(o,['context','before','after','delta','exchanges','delegated','players'])&&(o.players===undefined||Array.isArray(o.players)&&o.players.length>=1&&o.players.length<=4&&o.players.every(e=>keys(e,['id','name','news','before','after','delta'])&&Object.keys(e).length===6&&text(e.name)&&Object.hasOwn(PLAYER_TONE,e.news)&&[e.before,e.after].every(x=>num(x,0,100))&&e.after-e.before===e.delta))&&(o.delegated===undefined||o.delegated===true)&&keys(o.context,['season','week','club','slot'])&&(o.context.slot===undefined||o.context.slot==='apres')&&date(o.context.season,o.context.week)&&int(o.context.club,0,s.clubs.length-1));for(const key of ['before','after','delta'])check(keys(o[key],['morale','trust','mediaTrust','fanTrust','boardPressure'])&&Object.keys(o[key]).length===5&&Object.values(o[key]).every(x=>num(x,key==='delta'?-100:0,100)));for(const key of Object.keys(o.delta))check(o.after[key]-o.before[key]===o.delta[key]);const statements=p.history.filter(h=>archivedFor(h,o.context));
+   check(statements.length>0);
+   if(o.exchanges!==undefined)validateExchanges(o.exchanges,statements);
   }
-  if(s.pressDelegation!==undefined){
-   const d=s.pressDelegation;
-   check(keys(d,['version','ordinary','delegated'])&&d.version===1&&POLICIES.includes(d.ordinary)&&Array.isArray(d.delegated)&&d.delegated.length<=delegationLimit,'Réglage de délégation de presse invalide.');
-   const seen=new Set();
-   for(const e of d.delegated){const k=e.season+':'+e.week+':'+e.club+(slotOf(e)?':apres':'');check(keys(e,['season','week','club','auto','slot'])&&Object.keys(e).length===(e.slot===undefined?4:5)&&(e.slot===undefined||e.slot==='apres')&&date(e.season,e.week)&&int(e.club,0,s.clubs.length-1)&&typeof e.auto==='boolean'&&!seen.has(k)&&recorded(s,e),'Conférence déléguée invalide.');seen.add(k);}
   }
+  validateDelegations(s);
   if(s.pressPeople!==undefined){
    const p=s.pressPeople;check(keys(p,['version','contacts'])&&Object.keys(p).length===2&&p.version===1&&obj(p.contacts)&&Object.keys(p.contacts).length<=CDPressQuestionBank.journalists.length,'Relations personnelles de presse invalides.');
    check(JSON.stringify(p).length<1000*CDPressQuestionBank.journalists.length,'Mémoire des journalistes trop volumineuse.');
@@ -638,9 +671,10 @@ function factory(){
  function pressSituation(s,invitation){return CDV60RichPress.situation(s,{derby:moment(s,invitation)?.kind==='derby'});}
  // Publication commune : réponses du manager (press_conference) ou de l'adjoint (press_delegate).
  function publish(invitation,questions,answers,delegation){
-  const scores=questions.map(q=>({journalistId:q.journalist.id,before:S.pressPeople?.contacts?.[q.journalist.id]?.score??0}));
+  const scores=[...new Set(questions.map(q=>q.journalist.id))].map(journalistId=>({journalistId,before:S.pressPeople?.contacts?.[journalistId]?.score??0}));
   const before=measures(S);let penalty=0;const runBefore=delegation?delegatedRun(S):0,gauges={morale:S.morale,trust:S.trust,pressMorale:S.pressRelations?.morale,boardPressure:S.pressRelations?.boardPressure};
   check(CDV60RichPress.apply(S,answers.map(a=>a.answerId),plan(S,invitation).themes,questions.length,extraOf(S,invitation))===true,'Conférence de presse refusée.');
+  if(S.pressDelegation)S.pressDelegation.delegated=S.pressDelegation.delegated.filter(e=>recorded(S,e));
   for(const [index,q] of questions.entries()){
    const archived=S.pressConference.history.find(h=>h.id===q.id&&h.season===S.season&&h.week===weekOf(S)&&h.club===S.club&&slotOf(h)===slotOf(context(S)));
    check(!!archived,'Déclaration de conférence non archivée.');
@@ -723,6 +757,6 @@ function factory(){
  }
  // Mémoire de projection (native-systems.cjs, MEMO_DOMAINS) : la presse obligatoire est un réglage hors de S.
  const memoKey=()=>mandatory()?'1':'0';
- return {project,memoKey,validate,execute,installHooks,context,observeInvitation,guardProgress,requiresConference};
+ return {project,memoKey,validate,repairArchivedDelegations,execute,installHooks,context,observeInvitation,guardProgress,requiresConference};
 }
 module.exports={files,commands,factory};

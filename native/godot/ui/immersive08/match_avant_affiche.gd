@@ -248,7 +248,7 @@ func _pied(en_page: bool) -> Control:
 	var emplacement := Control.new()
 	emplacement.custom_minimum_size = Vector2(M(30), M(30))
 	emplacement.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var aide := "Raccourcis\nEntrée ou Espace : le bouton en focus\nTab : élément suivant\nÉchap : " + ("retour à l'avant-match" if en_page else "menu") + "\nF1 : aide de Gabi"
+	var aide := "Raccourcis\nEntrée ou Espace : le bouton sélectionné\nTab : élément suivant\nÉchap : " + ("retour à l'avant-match" if en_page else "menu") + "\nF1 : aide de Gabi"
 	var rond := Reperes.rond(emplacement, 0, 20.0, aide, "?", "MatchOpenHelp", 38.0)
 	rond.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	rond.gui_input.connect(func(evenement: InputEvent) -> void:

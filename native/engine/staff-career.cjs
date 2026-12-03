@@ -42,6 +42,47 @@ function factory(){
   if(/coach|entraine|manager|directeur sportif/.test(value))return 'coach';
   return 'support';
  }
+ const originalRole=(s,title)=>completed(s)?completion.role(title):canonical(title);
+ const referenceRole=(s,title)=>completion.careerRole(title,originalRole(s,title));
+ const initialRole=(s,p)=>p.sourceKind==='generated'?completion.role(p.role):referenceRole(s,p.role);
+ function previousReferenceRole(s,p){
+  if(p.sourceKind!=='reference')return null;
+  const row=sourceTeams(s).flatMap(c=>c.members).find(r=>r.id===p.sourceStaffId);
+  if(!row||row.sourceKind==='generated'||row.historical===true||referenceRole(s,row.role)!==p.role)return null;
+  return originalRole(s,row.role);
+ }
+ function roleCounts(members,resolve){
+  const counts=Object.fromEntries(ROLES.map(r=>[r,0]));
+  for(const p of members)if(p.historical!==true)counts[resolve(p)]++;
+  return counts;
+ }
+ const aligned=new WeakSet();
+ function alignRoles(s){
+  const st=s?.staffCareer;
+  if(!active(s)||aligned.has(st)||!Array.isArray(s.clubs)||!Array.isArray(st.people)||
+   !st.people.every(Array.isArray)||!Array.isArray(st.targets))return;
+  const source=sourceTeams(s),changes=new Map(),clubs=new Set();
+  for(const c of source)for(const p of c.members){
+   if(p.historical===true||p.sourceKind==='generated')continue;
+   const before=originalRole(s,p.role),after=referenceRole(s,p.role);
+   if(before!==after){changes.set(p.id,{before,after});clubs.add(c.id);}
+  }
+  if(changes.size){
+   for(const p of people(st))if(p?.sourceKind==='reference'){
+    const change=changes.get(p.sourceStaffId);
+    if(change&&p.role===change.before)p.role=change.after;
+   }
+   if(completed(s))for(const c of initialTeams(s,source)){
+    if(!clubs.has(c.id))continue;
+    const target=st.targets.find(t=>t?.clubId===c.id);
+    const before=roleCounts(c.members,p=>completion.role(p.role));
+    if(shape(target?.roles,ROLES)&&ROLES.every(r=>target.roles[r]===before[r])){
+     target.roles=roleCounts(c.members,p=>initialRole(s,p));
+    }
+   }
+  }
+  aligned.add(st);
+ }
  function event(s,kind,p,clubId=p.clubId){
   s.staffCareer.history.push({season:s.season,kind,id:p.id,clubId,name:p.name,role:p.role,appearanceId:p.appearanceId,appearanceAge:p.appearanceAge,age:p.age,sourcePlayerId:p.sourcePlayerId,...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceBuild===undefined?{}:{appearanceBuild:p.appearanceBuild}),amount:0});
   s.staffCareer.history=s.staffCareer.history.slice(-512);
@@ -102,7 +143,7 @@ function factory(){
    for(const src of prepared.get(c.id)||[]){
     if(src.historical===true)continue;
     check(identity(src.id)&&typeof src.name==='string'&&src.name.trim().length>0&&src.name.length<=160,'identité initiale invalide');
-    const role=completion.role(src.role),known=int(src.age,18,100);let p;
+    const role=initialRole(s,src),known=int(src.age,18,100);let p;
     if(src.sourceKind==='generated'){
      const meta=src.completion;check(meta?.policy===completion.POLICY&&Object.hasOwn(completion.FUNCTIONS,meta.function),'origine du complément fictif invalide');
      p=person(s,{id:'staff-career:generated:'+src.id,name:src.name,role,roleLabel:src.role,sourceKind:'generated',appearanceId:src.appearanceId,appearanceBankVersion:2,age:src.age,level:src.level,generation:{...copy(meta),sourceId:src.id}});
@@ -117,6 +158,7 @@ function factory(){
    }
    const target={clubId:c.id,roles,functions:copy(completion.MINIMUM)};state.targets.push(target);fill(s,target);
   }
+  aligned.add(state);
   market(s);validate(s);return true;
  }
  function captureRetirement(s,p,ownerId=null){
@@ -189,7 +231,7 @@ function factory(){
    }else if(p.sourceKind==='reference'){
     // Saved names belong to the career: the current table of base names is not compared, nor is the name salt it gives a generated complement.
     const reference=references.get(p.sourceStaffId);
-    check(identity(p.sourceStaffId)&&p.sourcePlayerId===null&&p.id==='staff-career:reference:'+p.sourceStaffId&&p.appearanceId===p.sourceStaffId&&p.ageBasis!=='player-career'&&p.conversion===null&&p.generation===undefined&&reference&&reference.sourceKind!=='generated'&&reference.historical!==true&&p.role===(completed(s)?completion.role(reference.role):canonical(reference.role))&&(!completed(s)||p.roleLabel===text(String(reference.role||LABELS[p.role]).slice(0,160)))&&int(p.level,45+hash(p.sourceStaffId+':level')%31,85)&&p.ageAtEntry===(int(reference.age,18,100)?reference.age:40+hash(reference.id+':age')%26)+p.entrySeason-1&&p.ageBasis===(int(reference.age,18,100)&&reference.ageEstimated!==true?'published-derived':'estimated'),'référence ou visage incohérent');
+    check(identity(p.sourceStaffId)&&p.sourcePlayerId===null&&p.id==='staff-career:reference:'+p.sourceStaffId&&p.appearanceId===p.sourceStaffId&&p.ageBasis!=='player-career'&&p.conversion===null&&p.generation===undefined&&reference&&reference.sourceKind!=='generated'&&reference.historical!==true&&p.role===referenceRole(s,reference.role)&&(!completed(s)||p.roleLabel===text(String(reference.role||LABELS[p.role]).slice(0,160)))&&int(p.level,45+hash(p.sourceStaffId+':level')%31,85)&&p.ageAtEntry===(int(reference.age,18,100)?reference.age:40+hash(reference.id+':age')%26)+p.entrySeason-1&&p.ageBasis===(int(reference.age,18,100)&&reference.ageEstimated!==true?'published-derived':'estimated'),'référence ou visage incohérent');
    }
    else if(p.sourceKind==='generated'&&p.generation!==undefined){
     const g=p.generation;check(completed(s)&&shape(g,['policy','sourceId','base','function','country','nameSalt'])&&g.policy===completion.POLICY&&(g.sourceId===null||identity(g.sourceId))&&int(g.base,0,100)&&Object.hasOwn(completion.FUNCTIONS,g.function)&&typeof g.country==='string'&&/^[A-Z]{2}$/.test(g.country)&&int(g.nameSalt,0,9999),'origine du profil fictif invalide');
@@ -200,7 +242,7 @@ function factory(){
    }
    else check(p.sourceKind==='generated'&&p.generation===undefined&&p.id.startsWith('staff-career:generated:')&&p.sourceStaffId===null&&p.sourcePlayerId===null&&p.appearanceId===p.id&&p.ageBasis==='estimated'&&p.conversion===null&&int(p.level,45+hash(p.id+':level')%31,85)&&p.ageAtEntry===30+hash(p.id+':age')%20,'profil fictif invalide');
   }
-  const expected=completed(s)?new Map(initialTeams(s,source).map(c=>{const counts=Object.fromEntries(ROLES.map(r=>[r,0]));for(const p of c.members)if(p.historical!==true)counts[completion.role(p.role)]++;return [c.id,counts];})):referenceRoleCounts;
+   const expected=completed(s)?new Map(source.map(c=>[c.id,roleCounts(c.members,p=>initialRole(s,p))])):referenceRoleCounts;
   check(Array.isArray(st.targets)&&st.targets.length===s.clubs.length&&new Set(st.targets.map(t=>t.clubId)).size===st.targets.length&&st.targets.every(t=>shape(t,completed(s)?['clubId','roles','functions']:['clubId','roles'])&&int(t.clubId,0,s.clubs.length-1)&&shape(t.roles,ROLES)&&ROLES.every(r=>t.roles[r]===(completed(s)?expected.get(t.clubId)?.[r]:Math.max(CORE.includes(r)?1:0,expected.get(t.clubId)?.[r]||0)))&&(!completed(s)||shape(t.functions,Object.keys(completion.MINIMUM))&&Object.keys(completion.MINIMUM).every(k=>t.functions[k]===completion.MINIMUM[k]))),'objectifs de rôles invalides');
   check(Array.isArray(st.history)&&st.history.length<=512&&st.history.every(e=>appearanceShape(e,['season','kind','id','clubId','name','role','appearanceId','appearanceAge','age','sourcePlayerId','amount'])&&int(e.season,st.activatedSeason,s.season)&&['reference-already-retired','player-conversion','retirement','voluntary-retirement','contract-ended','ai-renewal','ai-hire','hire','renew','release'].includes(e.kind)&&identity(e.id)&&name(e.name)&&ROLES.includes(e.role)&&identity(e.appearanceId)&&int(e.appearanceAge,18,300)&&int(e.age,18,300)&&(e.sourcePlayerId===null||(identity(e.sourcePlayerId)&&sameFace(e.appearanceId,e.sourcePlayerId)))&&(e.clubId===null||int(e.clubId,0,s.clubs.length-1))&&e.amount===0),'historique invalide');
   check(Array.isArray(st.captured)&&st.captured.length<=1900&&new Set(st.captured.map(e=>e.playerId)).size===st.captured.length&&st.captured.every(e=>shape(e,['playerId','season'])&&identity(e.playerId)&&int(e.season,Math.max(st.activatedSeason,s.season-2),s.season)),'captures de retraite invalides');
@@ -213,7 +255,7 @@ function factory(){
   if(!active(s))return {active:false,enabled:false,canEnable,reason:canEnable?'Activation explicite requise pour cette carrière.':'Source de staff indisponible ou match actif.',context:context(s),policy:POLICY,financialPolicy:FINANCE,maxYears:3,teams:[],candidates:[],market:[],retired:[],archives:[],notice:'Cycle désactivé : encadrement de carrière inchangé.'};
   const st=s.staffCareer,base=s.season+(s.phase==='ended'?1:0);
   // Un seul directeur sportif dans le jeu, celui de la direction du club (choix de Léo, 24/11/2026) : un membre du staff
-  // titré « Directeur sportif » s'affiche « Responsable du recrutement ». Affichage seulement : rôle et sauvegarde inchangés.
+   // titré « Directeur sportif » s'affiche « Responsable du recrutement », son rôle en carrière.
   const AFFICHE_DS=/^\s*directeur sportif\s*$/i;
   const display=p=>{
    const maxYears=Math.max(0,Math.min(3,p.retireAge-p.age-(base-s.season))),minYears=p.clubId===s.club?Math.max(1,p.contractEnd-base+2):1;
@@ -247,7 +289,7 @@ function factory(){
   else{check(p.age>=60,'retraite volontaire disponible à partir de 60 ans');retire(S,p,'voluntary-retirement');}
   prune(S);validate(S);return {staffCareerAction:{command,staffId:id,fee:0,salary:0,financialPolicy:FINANCE}};
  }
- return {initialize,captureRetirement,advance,validate,project,execute,installHooks:()=>true};
+  return {initialize,captureRetirement,advance,alignRoles,previousReferenceRole,validate,project,execute,installHooks:()=>true};
 }
 // Only trusted local function source is composed here; no save/request text is evaluated.
 const serializedFactory=Function('return ('+factory.toString().replace('function staffCompletionPolicy(){return null;}',require('./staff-completion.cjs').factory.toString())+')')();

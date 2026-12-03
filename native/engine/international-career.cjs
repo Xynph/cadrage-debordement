@@ -295,7 +295,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   check(sheet.complete && preferredLineup.every((id, i) => !id || sheet.lineup[i] === id) &&
    preferredReserves.every((id, i) => !id || sheet.reserves[i] === id), 'Composition internationale invalide.');
   const byId = new Map(squad.map(player => [player.id, player]));
-  return { sheet, squad: options.calledIds.map(id => byId.get(id)).filter(Boolean), byId };
+  return { sheet, byId, campIds: camp.playerIds, calledIds: options.calledIds };
  }
 
  function playFixture(state, edition, fixture, players, preferredNation = null, lineup, reserves) {
@@ -581,7 +581,10 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   if (active) {
    const selection = nationalSheet(snapshot, currentFixture ?? { competitionId: active.competitionId, date },
     managedNation, players);
-   ({ squad, sheet } = selection);
+   sheet = selection.sheet;
+   // Le repos limite la suggestion automatique, les convoqués restent proposés en choix manuel.
+   const selectableIds = new Set([...selection.campIds, ...selection.calledIds]);
+   squad = Array.from(selectableIds, id => selection.byId.get(id)).filter(Boolean);
   }
   return {
    date, competitions: competitionViews, fixtures: fixtureList, callups: snapshot.callups,

@@ -62,7 +62,7 @@ test('Contrat urgent : les mieux notés d’abord, sans match au calendrier', ()
   m.squad[9] = joueur('p9', { contractEnd: 1, rating: 60 });
   const r = G.choisir(m).replique;
   assert.equal(r.genre, 'contrat');
-  assert.match(r.texte, /^Joueur p7 \(91\) et Joueur p2 \(88\) s’arrêtent en fin de saison, avec 1 autre contrats?/);
+  assert.match(r.texte, /^Joueur p7 \(91\) et Joueur p2 \(88\) : leurs contrats expirent en fin de saison, comme 1 autre contrat\./);
   assert.equal(r.action.route, 'Effectif');
 });
 

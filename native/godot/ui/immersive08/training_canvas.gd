@@ -605,7 +605,7 @@ func _staff_tab() -> void:
 			continue
 		var action := _action(tile, Rect2(24, 208 + i * 83, 1688, 68), ("Reprendre · " if enabled else "Déléguer · ") + ["charge collective", "sélection des 23"][i], func(): app._command("set_delegation", {"key":key, "enabled":not enabled}), enabled, "people", "Delegate" + key.capitalize())
 		action.disabled = locked or not decisions.has("delegation")
-	_action(tile, Rect2(24, 382, 822, 58), "Réunions, briefing et suivi médical", func(): app._navigate("Travail du club"), false, "arrow", "TrainingOpenSupport")
+	_action(tile, Rect2(24, 382, 822, 58), "Réunions, préparation du match et suivi médical", func(): app._navigate("Travail du club"), false, "arrow", "TrainingOpenSupport")
 	_action(tile, Rect2(864, 382, 848, 58), "Ouvrir l’annuaire du staff", func(): app._navigate("Staff"), false, "arrow", "TrainingOpenStaff")
 	D.photo(self, photo_centre(app.model), Rect2(4, 805, 1740, 381))
 	_staff_cards(D.panel(self, Rect2(1760, 260, 488, 341), "Encadrement", "people", "", "TrainingStaffCompact"))

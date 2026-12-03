@@ -81,7 +81,7 @@ static func page(app: Control) -> Control:
 	var missing: Array = packs.get("missing", []).filter(func(message: String): return message.begins_with("Stockage") or not creation and message.begins_with("Pack de carrière absent"))
 	if creation and _creation_missing(app): missing.append("Pack de création absent dans cette édition")
 	if not missing.is_empty():
-		page.add_child(C.wrap("PACK MANQUANT · " + ", ".join(missing) + "\nLes identités concernées utilisent la base anonymisée. Réimporte le pack pour retrouver ses images et ses noms.", 21, C.ALERT))
+		page.add_child(C.wrap("PACK MANQUANT · " + ", ".join(missing) + "\nLes identités de base sont utilisées. Réimporte le pack pour retrouver ses images et ses noms.", 21, C.ALERT))
 	if not app.last_error.is_empty(): page.add_child(C.wrap(app.last_error, 21, C.ALERT))
 
 	var inspected_id := str(preview.get("id", ""))

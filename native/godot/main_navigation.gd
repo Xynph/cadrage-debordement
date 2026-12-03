@@ -79,15 +79,12 @@ static func open_press_conference(m: Control) -> void:
 		return
 	# Le refus « Rendez-vous du club : … » demandait justement cette conférence : il ne reste pas affiché dans la salle.
 	if str(m.last_error).begins_with("Rendez-vous du club"): m.last_error = ""
-	m._reset_reception(id)
-	var inbox: Dictionary = Immersive.Reception._state(m)
-	inbox.press_opened = id
-	m._navigate("Réception", false)
+	ActionObligatoire.ouvrir_courrier(m, id, true)
 	m._open_press_invitation(id)
 
 static func open_press_invitation(m: Control, id: String) -> void:
 	var inbox: Dictionary = m.management_ui.get("reception", {})
-	if m.route != "Réception" or m.waiting or inbox.get("press_opened") != id: return
+	if m.route != "Réception" or m.waiting or inbox.get("selected") != id or inbox.get("press_opened") != id: return
 	var press: Dictionary = m.model.get("clubLife", {}).get("press", {})
 	var conference: Dictionary = press.get("conference", {})
 	var outcome: Variant = press.get("lastOutcome")

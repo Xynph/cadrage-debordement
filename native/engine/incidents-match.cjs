@@ -54,10 +54,17 @@ function factory(){
    if(!cands.length)continue;
    // Blessure : le blessé est tiré au poids de sa fragilité (fragilite.cjs, 0,75 à 1,25) ; saignement : au hasard.
    let v=cands[Math.min(cands.length-1,Math.floor(draw(kind+'-joueur|'+key+'|'+l.minute)*cands.length))];
+   // Le poids du joueur dépend de sa fragilité propre, avant la prévention du club.
+   const facteurFragilite=nativeSystems.domain('fragilite')?.facteur;
    if(kind==='blessure'&&typeof facteurFragilite==='function'){
     const poids=cands.map(c=>{const id=l.sheets[c.side].on[c.slot],q=matchPlayer(l,c.side,id);return facteurFragilite(q)*(typeof facteurTestPhysique==='function'?facteurTestPhysique(q,l.sheets[c.side].minutes?.[id]||0,l):1);});
     let reste=draw(kind+'-joueur|'+key+'|'+l.minute)*poids.reduce((a,b)=>a+b,0);
     v=cands[cands.length-1];for(let i=0;i<cands.length;i++){reste-=poids[i];if(reste<0){v=cands[i];break;}}
+   }
+   if(kind==='blessure'&&typeof CDStaffServices!=='undefined'){
+    const joueur=matchPlayer(l,v.side,l.sheets[v.side].on[v.slot]);
+    const risque=CDStaffServices.facteurPrevention(joueur);
+    if(risque<1&&draw('prevention|'+key+'|'+l.minute)>=risque)continue;
    }
    start(l,v.side,v.slot,kind);
   }
