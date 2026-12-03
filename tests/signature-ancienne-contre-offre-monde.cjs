@@ -12,10 +12,10 @@ for (const clause of ['sans', 'haute']) {
     const dataDir = fs.mkdtempSync(path.join(process.env.TEMP || require('node:os').tmpdir(), 'rl27-ancienne-contre-'));
     let jeu;
     try {
-      const historique = structuredClone(fixture.contre);
+      const historique = clause === 'sans' ? fixture.contre : fixture.haute;
       const offre = historique.journal.find(ligne => ligne.c === 'extend_contract').p;
-      if (clause !== 'sans') offre.clause = clause;
-      installer(dataDir, 'contre', historique);
+      assert.equal(offre.clause ?? 'sans', clause);
+      installer(dataDir, historique);
       jeu = ouvrir({ ...options, dataDir, hebdomadaire: true, leanModel: false });
       const { run } = jeu.bridge.vm;
       const id = JSON.stringify(offre.playerId);

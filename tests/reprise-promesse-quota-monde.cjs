@@ -5,31 +5,21 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { test } = require('node:test');
-const { gunzipSync } = require('node:zlib');
 const M = require('./helpers/carriere-monde.cjs');
 const { cloreSaison } = require('./helpers/clore-saison-monde.cjs');
 const { options, installer, fixture } = require('./helpers/profil-journal-prolongations.cjs');
-const J = require('../native/engine/action-journal.cjs');
 const { createStore, LIMITS } = require('../native/engine/profile-safety.cjs');
 
 test('Monde : promesse de la base, sauvegarde et rentrée avec les copies de sécurité pleines', t => {
   const dataDir = fs.mkdtempSync(path.join(process.env.TEMP || os.tmpdir(), 'rl27-quota-promesse-'));
   t.after(() => fs.rmSync(dataDir, { recursive: true, force: true }));
   const origine = fixture.force;
-  installer(dataDir, 'force', origine);
+  const promesse = fixture.promesse;
+  installer(dataDir, promesse);
   const dossier = path.join(dataDir, 'PrototypeGodot');
   const fichier = path.join(dossier, 'donnees.json');
   const profil = JSON.parse(fs.readFileSync(fichier, 'utf8'));
   const saison = JSON.parse(profil.store['bdt-v1']);
-  // Différence entre les deux profils complets publiés par 0e3c3a408 avant et après « Garder ».
-  const delta = JSON.parse(gunzipSync(fs.readFileSync(path.join(__dirname, 'fixtures/profil-promesse-base.json.gz'))));
-  for (const [chemin, valeur] of delta.modifications) {
-    const objet = chemin.slice(0, -1).reduce((s, cle) => s[cle], saison);
-    objet[chemin.at(-1)] = valeur;
-  }
-  profil.store['bdt-v1'] = JSON.stringify(saison);
-  const texte = JSON.stringify(profil);
-  assert.equal(J.sha256(texte), delta.profil, 'profil complet identique, octet pour octet, à la sauvegarde de la base');
   const decision = saison.manager.contractDesk.decisions.find(e => e.id === origine.id);
   assert.equal(decision.salary, 101000);
 
@@ -46,8 +36,7 @@ test('Monde : promesse de la base, sauvegarde et rentrée avec les copies de sé
   assert.equal(entrees.length, LIMITS.entries);
   const refus = [];
   for (const commande of ['save', 'next_season']) {
-    fs.writeFileSync(fichier, texte);
-    fs.writeFileSync(path.join(dossier, J.FILE), JSON.stringify({ journal: 1, base: delta.profil }) + '\n');
+    installer(dataDir, promesse);
     const jeu = M.ouvrir({ ...options, dataDir });
     try {
       jeu.call('snapshot');

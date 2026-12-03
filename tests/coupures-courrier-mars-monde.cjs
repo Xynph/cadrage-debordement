@@ -8,7 +8,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
 const { fixture, installer, options } = require('./helpers/profil-journal-prolongations.cjs');
-// Observations du moteur 0e3c3a408 aux deux coupures du même journal.
+// Observations du moteur 23bf99028 aux deux coupures du même journal.
 const reference = require('./fixtures/coupures-courrier-mars.json');
 
 // Comparer le courrier, la décision et le grand livre complets sans dupliquer les noms dans la fixture.
@@ -23,9 +23,10 @@ for (const coupe of ['avant', 'apres']) {
     const dataDir = fs.mkdtempSync(path.join(process.env.TEMP || os.tmpdir(), 'rl27-mars-'));
     const origine = fixture.force;
     const journal = coupe === 'avant' ? origine.journal.slice(0, -1) : origine.journal;
+    const finAvant = origine.journalBrut.lastIndexOf('\n', origine.journalBrut.length - 2) + 1;
     let jeu;
     try {
-      installer(dataDir, 'force', { ...origine, journal });
+      installer(dataDir, origine, coupe === 'avant' ? origine.journalBrut.slice(0, finAvant) : origine.journalBrut);
       jeu = M.ouvrir({ ...options, dataDir });
       const modele = jeu.call('snapshot');
       const notice = modele.meta.autosave.notice;

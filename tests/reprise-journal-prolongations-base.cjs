@@ -41,7 +41,7 @@ test('Ancien journal Monde : contre-offre à 112 000 € et toutes les décision
   const { id, journal } = fixture.contre;
   assert.deepEqual(fixture.contre.contreOffre, { status: 'counter', salary: 112000 });
   const graine = journal.at(-1).e, hebdomadaire = true;
-  installer(aReprendre, 'contre', fixture.contre);
+  installer(aReprendre, fixture.contre);
   verifierJournal(aReprendre, ['extend_contract', 'set_delegation', 'set_delegation'], graine);
 
   const apres = M.ouvrir({ ...options, dataDir: aReprendre, hebdomadaire });
@@ -68,7 +68,7 @@ test('Ancien journal Monde : le courrier de mars permet encore de prolonger le c
   assert.deepEqual(fixture.force.decisionInitiale, { d: 'libere', raison: 'budget' });
   assert.equal(origine.salary, fixture.force.demande);
   const graine = journal.at(-1).e, fin = origine.end, prime = origine.fee;
-  installer(aReprendre, 'force', fixture.force);
+  installer(aReprendre, fixture.force);
   const total = verifierJournal(aReprendre, ['set_delegation', 'advance_day', 'club_mail_reply'], graine);
 
   const apres = M.ouvrir({ ...options, dataDir: aReprendre });

@@ -8,15 +8,16 @@ const { test } = require('node:test');
 const { sha256 } = require('../native/engine/action-journal.cjs');
 const { ouvrir } = require('./helpers/carriere-monde.cjs');
 const { fixture, installer, options } = require('./helpers/profil-journal-prolongations.cjs');
-const signature = require('./fixtures/confirmation-bureau-base.json');
 
 test('Monde : la signature déjà confirmée au Bureau conserve son reçu et sa prime', () => {
   const dataDir = fs.mkdtempSync(path.join(process.env.TEMP || os.tmpdir(), 'rl27-recu-bureau-'));
-  const origine = fixture.contre;
-  const journal = [...origine.journal, signature.ligne];
+  const signature = fixture.signature;
+  const { id, journal } = signature;
+  const confirmation = journal.at(-1);
+  assert.equal(confirmation.c, 'agent_confirm');
   let jeu;
   try {
-    installer(dataDir, 'contre', { ...origine, journal });
+    installer(dataDir, signature);
     const ouvrirProfil = () => ouvrir({ ...options, dataDir, hebdomadaire: true });
     jeu = ouvrirProfil();
     const notice = jeu.call('snapshot').meta.autosave.notice;
@@ -25,9 +26,9 @@ test('Monde : la signature déjà confirmée au Bureau conserve son reçu et sa 
     function verifier() {
       const { run } = jeu.bridge.vm;
       assert.equal(run('club().cash'), signature.cash);
-      assert.equal(run('S.ledger[0].amount'), -signature.ligne.p.fee);
+      assert.equal(run('S.ledger[0].amount'), -confirmation.p.fee);
       assert.equal(run('S.economy.relationLog[0].kind'), 'signed');
-      assert.equal(run(`player(${JSON.stringify(origine.id)}).salary`), 100000);
+      assert.equal(run(`player(${JSON.stringify(id)}).salary`), 100000);
       assert.equal(sha256(run('S.economy.transfers[0].text')), signature.empreinteAnnonce);
       assert.ok(run(`contractHistoryPanel().includes('Signature confirmée : ' + money(${signature.signed.amount}) + '/sem.')`));
       assert.doesNotThrow(() => run('validateCareer(S)'));
