@@ -1,0 +1,2 @@
+tests/godot-salaires-affichage.cjs
+tests/godot-finances-ecran.cjs

@@ -1,0 +1,32 @@
+::group::tests/godot-salaires-affichage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SALAIRES_AFFICHAGE 203 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+ok 1 - Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+  ---
+  duration_ms: 35843.416652
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35847.714196
+CD_CPU_PROFILE suite=tests/godot-salaires-affichage.cjs user_s=37.39 system_s=3.46 wall_s=36.21 cpu_pct=112% max_rss_kb=1404332
+PASS tests/godot-salaires-affichage.cjs (36 s)
+::endgroup::
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 449 vérifications
+
+Preuves Finances : /tmp/tmp.9Q3vCOrcVw/suite.UX7GK2/cd-finances-ecran-gTIwhX
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=72.84 system_s=5.20 wall_s=106.02 cpu_pct=73% max_rss_kb=2635244
+PASS tests/godot-finances-ecran.cjs (106 s)
+::endgroup::
