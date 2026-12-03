@@ -8,6 +8,7 @@ const Salary = preload("res://ui/salary_display.gd")
 const Budget = preload("res://ui/transfer_budget.gd")
 const Nego = preload("res://ui/negociation_agent.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const ProjectionJoueurs = preload("res://ui/immersive08/projection.gd")
 
 static func money(value: Variant) -> String:
 	return G.euros(value) if value is int or value is float else "Non communiqué"
@@ -96,11 +97,16 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	var body := C.v(12)
 	C.fill(body)
 	scroll.add_child(body)
-	var quote: Dictionary = player if recruiting else player.get("renewal",{})
-	var negotiation: Dictionary = quote.get("negotiation",{})
+	var quote: Dictionary = player.get("renewal", {}).duplicate()
+	var negotiation: Dictionary = quote.get("negotiation", {}).duplicate()
 	var phase := state_text(quote)
+	var player_id := str(player.id)
+	var bridge: NativeEngineBridge = app.get("bridge") as NativeEngineBridge if "bridge" in app else null
 	var blocked := func() -> bool:
-		return phase.blocked or not bool(quote.get("available",false)) or app.waiting or not app._live().is_empty()
+		if phase.blocked or not bool(quote.get("available",false)) or app.waiting or not app._live().is_empty(): return true
+		if not is_instance_valid(bridge): return false
+		var current := ProjectionJoueurs.player(app.model, player_id)
+		return current.get("contractEnd") != player.get("contractEnd") or not bool(current.get("renewal", {}).get("available", false))
 	var identity := C.h(14)
 	body.add_child(identity)
 	var portrait := G.portrait(0,64,player)
@@ -207,6 +213,10 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 		if ancien != null: (ancien as Control).visible = false
 	var ctx := {"app":app, "player":player, "quote":quote, "salary":salary, "years":years, "first_season":first_season,
 		"negotiation":negotiation, "phase":phase, "reuse":reuse, "prolongation":not recruiting}
+	salary.value_changed.connect(func(value: float):
+		if value != float(salary.get_meta("salary_initial_display", value)): ctx["salaire_personnalise"] = true)
+	salary.get_line_edit().text_changed.connect(func(_value: String): ctx["salaire_personnalise"] = true)
+	reuse.pressed.connect(func(): ctx["salaire_personnalise"] = true)
 	# Négociation avec l'agent (idée FM 18, choix A de Léo du 23/11/2026) : budgets / promesses puis contrat / bulles de
 	# l'agent, au recrutement comme à la prolongation. Rôle promis obligatoire : la signature reste grisée sans lui.
 	var ok_bouton := dialog.get_ok_button()
@@ -224,14 +234,23 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	dialog.get_ok_button().text = "SIGNER SI ACCORD"
 	dialog.get_ok_button().tooltip_text = "Envoie ces conditions. Si le joueur accepte, le contrat est signé et la prime est débitée ; sinon, seule la discussion est enregistrée. Annuler ne transmet aucune proposition."
 	# La réponse actualise les commandes de la fenêtre en conservant la proposition en cours.
-	var bridge: NativeEngineBridge = app.bridge
-	var maj_apres_reponse := func(_modele: Dictionary):
-		if is_instance_valid(dialog) and not dialog.is_queued_for_deletion():
+	if is_instance_valid(bridge):
+		var maj_apres_reponse := func(_modele: Dictionary):
+			if not is_instance_valid(dialog) or dialog.is_queued_for_deletion(): return
+			var courant := ProjectionJoueurs.player(app.model, player_id)
+			var devis: Dictionary = courant.get("renewal", {})
+			if courant.get("contractEnd") == player.get("contractEnd") and not devis.is_empty():
+				quote.assign(devis)
+				negotiation.assign(devis.get("negotiation", {}))
+				phase.assign(state_text(quote))
 			maj_signature.call(Nego.role_manquant(ctx))
-	bridge.model_changed.connect(maj_apres_reponse, CONNECT_DEFERRED)
-	dialog.tree_exiting.connect(func():
-		if is_instance_valid(bridge) and bridge.model_changed.is_connected(maj_apres_reponse):
-			bridge.model_changed.disconnect(maj_apres_reponse), CONNECT_ONE_SHOT)
+			if not Nego.actualiser_salaire_prolongation(ctx):
+				refresh.call()
+				(ctx.redessiner as Callable).call()
+		bridge.model_changed.connect(maj_apres_reponse, CONNECT_DEFERRED)
+		dialog.tree_exiting.connect(func():
+			if is_instance_valid(bridge) and bridge.model_changed.is_connected(maj_apres_reponse):
+				bridge.model_changed.disconnect(maj_apres_reponse), CONNECT_ONE_SHOT)
 	dialog.confirmed.connect(func():
 		if blocked.call() or Nego.role_manquant(ctx): return
 		var envoi := {"playerId":player.id,"salary":Salary.input_weekly(salary),"years":int(years.value),"confirmed":true}

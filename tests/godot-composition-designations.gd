@@ -68,6 +68,41 @@ func parcourir() -> void:
 	await attendre()
 	attendu[buteur] = ""
 	check(app.bridge.last_response_ok and selection(app.model) == attendu, "Nouvelle désignation volontaire enregistrée")
+	await choix_apres_refus(joueurs[0])
+
+func choix_apres_refus(joueur: String) -> void:
+	var listes: Array[OptionButton] = []
+	var indices: Array[int] = []
+	for ligne: Dictionary in Roles.rows(app.model):
+		if ligne.id not in ["buteur", "lanceur"]: continue
+		var liste := app.root_content.find_child("TacticsRole_" + str(ligne.id), true, false) as OptionButton
+		var index: int = ligne.ids.find(joueur) if ligne.id == "buteur" else 0
+		if not check(liste != null and not liste.disabled and index >= 0 and index != ligne.selected, "Choix disponible après le premier rejeu · " + str(ligne.id)): return
+		listes.append(liste)
+		indices.append(index)
+	if not check(listes.size() == 2, "Buteur et lanceur sélectionnables"): return
+	var erreurs: Array[String] = []
+	var etapes: Array[Dictionary] = []
+	app.bridge.command_failed.connect(func(message: String): erreurs.append(message))
+	app.bridge.model_changed.connect(func(model: Dictionary):
+		if app.bridge.last_response_ok: etapes.append(selection(model)))
+	var debut: int = app.bridge.sent_commands.size()
+	var attendu := selection(app.model)
+	var tactique: Dictionary = app.model.tactics
+	if not check(app._command("extend_contract", {"playerId":"hors-effectif", "confirmed":true, "salary":100000, "years":3}), "Proposition périmée envoyée avant les désignations"): return
+	check(app._command("set_tactics", Roles.payload(app.model, "buteur", "hors-effectif")), "Choix périmé mis en file pour revalidation")
+	for i in listes.size():
+		listes[i].select(indices[i])
+		listes[i].item_selected.emit(indices[i])
+	check(app.waiting and app.last_command == "extend_contract" and app.queued_action.get("suite_roles", []).size() == 2, "Les deux clics attendent encore le refus de la prolongation")
+	await attendre()
+	check(erreurs.size() == 1 and "Joueur indisponible ou offre périmée" in erreurs[0], "Seul le refus métier de la prolongation est affiché")
+	check(app.bridge.sent_commands.slice(debut) == PackedStringArray(["extend_contract", "set_tactics", "set_tactics"]), "Seules les deux désignations valides sont transmises")
+	attendu.buteur = joueur
+	var apres_buteur := attendu.duplicate()
+	attendu.lanceur = ""
+	check(app.bridge.last_response_ok and etapes == [apres_buteur, attendu], "Buteur puis lanceur confirmés malgré le refus précédent")
+	check(app.model.tactics.attack == tactique.attack and app.model.tactics.defense == tactique.defense, "Les consignes d’équipe restent les mêmes après le refus")
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)

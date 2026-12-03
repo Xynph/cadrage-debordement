@@ -17,14 +17,16 @@ try {
   const modele = moteur.regler(moteur.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
   assert.ok(modele.next, 'Rencontre de la veille attendue');
   const adversaire = modele.next.home.id === modele.club.id ? modele.next.away : modele.next.home;
-  // Le rejeu commence avec le courrier reçu. La limite quotidienne de livraison reste celle du jeu.
+  // Deux rapports déjà reçus pour rejouer indépendamment le changement de courrier et le retour à l'accueil.
   moteur.bridge.vm.run(`(() => {
     const boite = S.clubMail;
-    boite.mails.push({
-      id: 'mail-' + (++boite.seq), type: 'plan_adverse', date: CDWorldCareer.calendarToday(S),
-      f: 0, vars: { adversaire: ${JSON.stringify(adversaire.name)}, lecteur: 'le staff', titre_bas: 'jouer au pied' },
-      player: null, club: ${Number(adversaire.id)}, status: 'nouveau', choice: null,
-    });
+    for (const f of [0, 1]) {
+      boite.mails.push({
+        id: 'mail-' + (++boite.seq), type: 'plan_adverse', date: CDWorldCareer.calendarToday(S),
+        f, vars: { adversaire: ${JSON.stringify(adversaire.name)}, lecteur: 'le staff', titre_bas: 'jouer au pied' },
+        player: null, club: ${Number(adversaire.id)}, status: 'nouveau', choice: null,
+      });
+    }
     nativeSectionsFresh = false;
     nativeStateVersions.reset();
   })()`);

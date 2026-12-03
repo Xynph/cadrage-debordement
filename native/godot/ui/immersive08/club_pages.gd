@@ -33,7 +33,8 @@ static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
 	app.management_ui.club_page = contenu
 	app._navigate("Staff", true, true)
 	var cible := app.root_content.find_child("ClubRetour", true, false) as Control
-	if cible != null: cible.grab_focus.call_deferred()
+	# La page peut être refaite avant l'appel différé : pas de focus sur un bouton déjà retiré.
+	if cible != null: (func(): if is_instance_valid(cible) and cible.is_inside_tree(): cible.grab_focus()).call_deferred()
 
 static func fermer(app: Control) -> void:
 	app.management_ui.erase("club_page")

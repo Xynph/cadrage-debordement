@@ -414,10 +414,16 @@ static func contrat_page(app: Control, list: VBoxContainer, person: Dictionary, 
 		app.management_ui.staff_contract_context = context_key
 		app.management_ui.staff_contract_drafts = {}
 	var drafts: Dictionary = app.management_ui.get("staff_contract_drafts",{})
-	var draft_key := str(person.id) + (":renew" if renew else ":hire")
+	var staff_id := str(person.id)
+	var draft_key := staff_id + (":renew" if renew else ":hire")
 	var draft: Dictionary = drafts.get(draft_key,{})
+	var eligibility := "canRenew" if renew else "canHire"
+	# Un devis isolé peut recevoir ses conditions directement, sans projection de carrière.
+	var eligible: bool = person.get(eligibility, not data.has("active"))
 	var paid: bool = employment.get("enabled", false)
-	var person_finance := _employment_person(app, str(person.id))
+	var command := ("staff_employment_renew" if renew else "staff_employment_hire") if paid else ("staff_renew" if renew else "staff_hire")
+	var pending := _contract_pending(app, command, draft_key, context_key)
+	var person_finance := _employment_person(app, staff_id)
 	list.add_child(G.wrap("Salaire de jeu : %s, sans prime de signature. Les autres charges du club continuent." % G.salary(person_finance.get("salary",0)) if paid else "Contrat descriptif : salaires et prime 0 €. Le contrat fixe la durée de présence dans le club.", 14))
 	var years := OptionButton.new()
 	years.name = "StaffContractYears"
@@ -425,8 +431,9 @@ static func contrat_page(app: Control, list: VBoxContainer, person: Dictionary, 
 		years.add_item("%d saison%s" % [n, "s" if n > 1 else ""]); years.set_item_metadata(years.item_count - 1, n)
 	for index in years.item_count:
 		if int(years.get_item_metadata(index)) == int(draft.get("years",-1)): years.select(index)
+	years.disabled = pending or not eligible
 	list.add_child(years)
-	if draft.get("status","") == "refused":
+	if not pending and draft.get("status","") == "refused":
 		var retry := G.wrap("Le contrat n’a pas été appliqué. Ta durée est conservée ; vérifie le devis puis réessaie.",14,G.ALERT)
 		retry.name = "StaffContractRetryNotice"
 		list.add_child(retry)
@@ -444,26 +451,34 @@ static func contrat_page(app: Control, list: VBoxContainer, person: Dictionary, 
 		var duration := int(years.get_item_metadata(years.selected))
 		var payments := int(employment.get("remainingCurrentSeason",0)) + (duration - 1) * int(employment.get("weeksPerSeason",29))
 		commitment.text = "Engagement projeté : %s € sur %d paies. Réserve 50 000 € et provision de huit paies du staff requises." % [G.n(payments * int(person_finance.get("salary",0))),payments]
-	years.item_selected.connect(func(_i: int): remember.call(); refresh_cost.call())
+	years.item_selected.connect(func(_i: int):
+		if not eligible or _contract_pending(app, command, draft_key, context_key): return
+		remember.call()
+		refresh_cost.call())
 	refresh_cost.call()
 	var sign := G.button("CONFIRMER LE CONTRAT", func():
-		if draft.get("status", "") == "submitted" or years.selected < 0: return
-		var payload := {"confirmed":true,"context":data.context.duplicate(true),"years":int(years.get_item_metadata(years.selected))}
-		payload["staffId" if renew else "candidateId"] = str(person.id)
+		if not eligible or _contract_pending(app, command, draft_key, context_key) or years.selected < 0: return
+		var duration := int(years.get_item_metadata(years.selected))
+		var current := person
+		if app.model.get("clubLife", {}).has("staffCareer"):
+			var staff_view: Variant = load("res://ui/staff_view.gd")
+			current = staff_view.person_by_id(app.model, staff_id)
+			if not current.get(eligibility, false) or duration < int(current.get("minYears", 1)) or duration > int(current.get("maxYears", 0)): return
+		var payload := {"confirmed":true,"context":data.context.duplicate(true),"years":duration}
+		payload["staffId" if renew else "candidateId"] = staff_id
 		if paid: payload.salary = int(person_finance.get("salary",0)); payload.context = employment.context.duplicate(true)
 		remember.call()
-		draft.status = "submitted"
-		var command := ("staff_employment_renew" if renew else "staff_employment_hire") if paid else ("staff_renew" if renew else "staff_hire")
 		var expected_end := int(payload.context.season) + int(payload.years) - 1
 		if not paid and app.model.get("meta",{}).get("phase","") == "ended": expected_end += 1
+		var previous_end := int(current.get("contractEnd", -1)) if renew else -1
 		fermer.call()
 		var sent: Variant = app._command(command,payload)
 		if sent == true:
-			_observe_contract(app,drafts,draft_key,draft,command,str(person.id),payload.context,expected_end,paid,int(payload.get("salary",0)))
+			_observe_contract(app, drafts, draft_key, draft, command, staff_id, context_key, payload.context, expected_end, previous_end, paid, int(payload.get("salary",0)))
 		else: draft.status = "refused", true)
 	sign.name = "StaffContractConfirm"
-	if draft.get("status","") == "refused": sign.text = "RÉESSAYER LE CONTRAT"
-	sign.disabled = years.item_count == 0
+	if not pending and draft.get("status","") == "refused": sign.text = "RÉESSAYER LE CONTRAT"
+	sign.disabled = pending or not eligible or years.item_count == 0
 	list.add_child(sign)
 
 ## Libérer / Retraite : lien rouge marqué ✕ (le mot et le signe disent l'action, pas la couleur seule) ; confirmation
@@ -574,39 +589,56 @@ static func _contract_ack(model: Dictionary,command: String,staff_id: String,con
 	var action: Dictionary = model.get("meta",{}).get("staffEmploymentAction" if paid else "staffCareerAction",{})
 	if str(action.get("command","")) != command: return false
 	if not paid and str(action.get("staffId","")) != staff_id: return false
+	var data: Dictionary = model.get("clubLife", {}).get("staffEmployment" if paid else "staffCareer", {})
+	if data.get("context", {}) != context: return false
+	return _contract_in_model(model, staff_id, int(context.club), end_season, paid, salary)
+
+static func _contract_in_model(model: Dictionary, staff_id: String, club_id: int, end_season: int, paid: bool, salary: int) -> bool:
 	var career: Dictionary = model.get("clubLife",{}).get("staffCareer",{})
-	var data: Dictionary = model.get("clubLife",{}).get("staffEmployment",{}) if paid else career
-	if data.get("context",{}) != context: return false
 	var witnessed := false
 	for team: Dictionary in career.get("teams",[]):
-		if int(team.id) != int(context.club): continue
+		if int(team.id) != club_id: continue
 		for person: Dictionary in team.get("members",[]):
-			if str(person.id) == staff_id and int(person.get("clubId",-1)) == int(context.club) and int(person.get("contractEnd",-1)) == end_season: witnessed = true
+			if str(person.id) == staff_id and int(person.get("clubId",-1)) == club_id and int(person.get("contractEnd",-1)) == end_season: witnessed = true
 	if not witnessed: return false
 	if paid:
+		var data: Dictionary = model.get("clubLife", {}).get("staffEmployment", {})
 		for person: Dictionary in data.get("own",[]):
 			if str(person.id) == staff_id and person.get("employed",false) and int(person.get("paidSalary",-1)) == salary and int(person.get("contractEnd",-1)) == end_season: return true
 		return false
 	return true
 
-static func _observe_contract(app: Control,drafts: Dictionary,key: String,draft: Dictionary,command: String,staff_id: String,context: Dictionary,end_season: int,paid: bool,salary: int) -> void:
+static func _contract_pending(app: Control, command: String, key: String, context_key: String) -> bool:
+	var observer: Dictionary = app.get_meta("staff_contract_observer", {}).get(command, {})
+	return observer.get("key") == key and observer.get("context_key") == context_key
+
+static func _observe_contract(app: Control, drafts: Dictionary, key: String, draft: Dictionary, command: String, staff_id: String, context_key: String, context: Dictionary, end_season: int, previous_end: int, paid: bool, salary: int) -> void:
 	var observers: Dictionary = app.get_meta("staff_contract_observer", {})
-	observers[command] = func(ok: bool, model: Dictionary):
-		if ok and _contract_ack(model,command,staff_id,context,end_season,paid,salary): drafts.erase(key)
+	var settle := func(ok: bool, restored: bool, model: Dictionary):
+		var applied := false
+		if ok and restored:
+			applied = end_season > previous_end and _contract_in_model(model, staff_id, int(context.club), end_season, paid, salary)
+		elif ok: applied = _contract_ack(model, command, staff_id, context, end_season, paid, salary)
+		if applied: drafts.erase(key)
 		else: draft.status = "refused"
+	observers[command] = {"key": key, "context_key": context_key, "settle": settle}
 	app.set_meta("staff_contract_observer", observers)
 
-## Avant le rendu de la réponse, solde la commande reçue. Un refus vide aussi la file moteur.
-static func contract_response(app: Control, command: String, ok: bool, model: Dictionary) -> void:
+## Une coupure laisse la signature expédiée en attente du modèle restauré. Une signature en file est refusée.
+static func contract_response(app: Control, command: String, ok: bool, model: Dictionary, interrupted: bool = false) -> void:
 	var observers: Dictionary = app.get_meta("staff_contract_observer", {})
-	if ok:
-		if not observers.has(command): return
-		var settle: Callable = observers[command]
-		observers.erase(command)
-		settle.call(true, model)
-	else:
-		for settle: Callable in observers.values(): settle.call(false, model)
-		observers.clear()
+	for sent: String in observers.keys():
+		var observer: Dictionary = observers[sent]
+		var awaiting_restore: bool = observer.get("interrupted", false)
+		if interrupted and (command == sent or awaiting_restore):
+			observer.interrupted = true
+			continue
+		var restored := command == "snapshot" and awaiting_restore
+		if restored and (not ok or not model.get("club") is Dictionary): continue
+		if ok and not restored and command != sent: continue
+		var settle: Callable = observer.settle
+		settle.call(ok, restored, model)
+		observers.erase(sent)
 	if observers.is_empty(): app.remove_meta("staff_contract_observer")
 
 static func engagements_page(_app: Control, list: VBoxContainer, data: Dictionary) -> void:

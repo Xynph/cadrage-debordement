@@ -42,6 +42,7 @@ var last_timing: Dictionary = {}
 var last_changes: Dictionary = {}
 var last_full_model := false
 var career_slots: Dictionary = {}
+var career_reopened := false
 var child_pid: int = -1
 var _stdio: FileAccess
 var _stderr: FileAccess
@@ -285,6 +286,7 @@ func _accept(response: Dictionary) -> void:
 		_stop_deadline_ms = mini(_stop_deadline_ms, Time.get_ticks_msec() + STOP_AFTER_REPLY_MS)
 	last_timing["file_ms"] = (Time.get_ticks_usec() - int(last_timing.get("recu_us", Time.get_ticks_usec()))) / 1000.0
 	last_response_ok = bool(response.get("ok", false))
+	career_reopened = bool(response.get("reopened", false))
 	if response.get("patch") is Dictionary:
 		var composed_us := Time.get_ticks_usec()
 		var changes: Dictionary = {}

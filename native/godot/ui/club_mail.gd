@@ -159,7 +159,9 @@ static func after_reply(app: Control) -> void:
 		app.remove_meta("club_mail_reply_navigation")
 		if is_instance_valid(app.navigation_controller) and revision != app.navigation_controller.navigation_revision: return
 	var receipt: Variant = app.model.get("meta", {}).get("clubMailReply")
-	if receipt is Dictionary and receipt.get("ouvrir", false):
+	if app.route == "Réception" and receipt is Dictionary and receipt.get("ouvrir", false):
+		var selected := str(app.management_ui.get("reception", {}).get("selected", ""))
+		if selected.is_empty() or selected != str(receipt.get("id", "")): return
 		open_screen(app, str(receipt.get("ecran", "")), str(receipt.get("joueur", "")) if receipt.get("joueur") is String else "")
 
 ## Type de blessure d'un joueur (moteur : club-mail.cjs, données « blessures ») ; « Blessure » si inconnu

@@ -18,6 +18,9 @@ const MainNavigation = preload("res://main_navigation.gd")
 const MainDialogues = preload("res://main_dialogues.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
+const TacticsRoles = preload("res://ui/immersive08/tactics_roles.gd")
+const ROLE_QUEUE_REFUSAL := "role_queue_refusal"
+const CAREER_REPLACEMENTS := ["new_career", "import", "recover_profile", "restore_checkpoint"]
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
@@ -34,8 +37,15 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	# A queued action can replace last_command below; keep this response's identity.
 	var received_command: String = m.last_command
 	var response_ok: bool = m.bridge.last_response_ok
-	if received_command == "scout_mission": load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, response_ok)
-	if m.has_meta("staff_contract_observer"): load("res://ui/staff_career_view.gd").contract_response(m, received_command, response_ok, value)
+	var career_changed: bool = response_ok and (received_command in CAREER_REPLACEMENTS
+		or (received_command == "career_slots" and bool(m.bridge.career_reopened))
+		or (m._has_career() and value.get("club") is Dictionary and SquadViews.U.career_identity(m.model) != SquadViews.U.career_identity(value)))
+	if not career_changed:
+		if received_command == "scout_mission": load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, response_ok)
+		if response_ok and received_command == "snapshot" and value.get("club") is Dictionary and m.has_meta("recherche_ciblee_envoi"):
+			load("res://ui/immersive08/recherche_ciblee.gd").apres_relance(m, value)
+		if m.has_meta("staff_contract_observer"):
+			load("res://ui/staff_career_view.gd").contract_response(m, received_command, response_ok, value)
 	var route_before: String = m.route
 	var model_before: Dictionary = m.model
 	var reception_id := ""
@@ -53,6 +63,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	SquadViews.U.remember(m)
 	m.model = value
 	m.optimistic_edits = []
+	# Le pont émet ensuite command_failed pour ce refus accompagné d'un modèle confirmé.
+	if not response_ok and not m.queued_action.is_empty(): m.set_meta(ROLE_QUEUE_REFUSAL, true)
 	# Décision suivante déjà en file et déjà affichée : elle reste affichée jusqu'à sa propre réponse.
 	if response_ok and m.queued_action.get("optimistic") is Array: m.model = Optimistic.apply(m.model, m.queued_action.optimistic)
 	if m.model.get("meta", {}).has("seasonStartYear"): SeasonLabel.start_year = int(m.model.meta.seasonStartYear)
@@ -64,10 +76,12 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		m.user_preferences.load_profile(str(m.model.meta.dataDir))
 		if m.soundscape_ready: m.sound_profile_loaded = m.soundscape.load_profile(str(m.model.meta.dataDir))
 		m._apply_user_preferences()
-	SquadViews.U.sync(m, m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"])
-	if m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"]:
+	SquadViews.U.sync(m, career_changed)
+	if career_changed:
+		if str(m.queued_action.get("command", "")) in ["scout_mission", "staff_renew", "staff_hire", "staff_employment_renew", "staff_employment_hire"]:
+			m.queued_action.clear()
 		if is_instance_valid(m.navigation_controller): m.navigation_controller.reset()
-		for key in ["press_draft_context", "press_draft_choices", "press_mail_origin"]:
+		for key in ["press_draft_context", "press_draft_choices", "press_mail_origin", "recherche_ciblee_confirmations", "recherche_ciblee_envoi", "staff_contract_observer"]:
 			if m.has_meta(key): m.remove_meta(key)
 	if m.model.get("meta", {}).get("catalogue") is Array:
 		m.catalogue = m.model.meta.catalogue.duplicate(true)
@@ -130,7 +144,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			m._update_header_date()
 			m.match_screen.update_frame(m.model)
 		# Changement d'écran, de boîte de réception, de carrière ou avance du calendrier : toujours le rendu complet.
-		else: m._refresh_after_response(response_ok, coque_change or m.route != route_before or not reception_id.is_empty() or received_command in ["new_career", "import", "recover_profile", "restore_checkpoint", "next_season", "finish_round", "advance_day", CareerProgression.CONTINUE_COMMAND] or SeasonPreparation.is_advance(received_command))
+		else: m._refresh_after_response(response_ok, career_changed or coque_change or m.route != route_before or not reception_id.is_empty() or received_command in ["next_season", "finish_round", "advance_day", CareerProgression.CONTINUE_COMMAND] or SeasonPreparation.is_advance(received_command))
 	if m.bridge.last_response_ok:
 		if is_instance_valid(m.status):
 			m.status.text = m._status_line_text()
@@ -157,21 +171,45 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	if response_ok and received_command != "tick": PortraitWarmup.schedule(m)
 	m._record_timing(received_command, receive_us)
 	if live_opening: m.command_wait_overlay.dismiss()
-	if not m.queued_action.is_empty() and m.bridge.last_response_ok:
-		var next: Dictionary = m.queued_action.duplicate(true)
-		m.queued_action.clear()
-		var suite_roles: Array = next.get("suite_roles", [])
-		if not suite_roles.is_empty():
-			m.queued_action = suite_roles.pop_front()
-			if not suite_roles.is_empty(): m.queued_action["suite_roles"] = suite_roles
-		if next.command == "set_tactics" and next.payload.has("roles"):
-			var tactics: Dictionary = value.get("tactics", {})
-			for key: String in ["attack", "defense"]:
-				if tactics.has(key): next.payload[key] = tactics[key]
-		if next.has("mail_navigation_revision"): m.set_meta("club_mail_reply_navigation", next.mail_navigation_revision)
-		m._command(next.command, next.payload, next.get("target_route", ""))
+	if response_ok: _send_queued_action(m)
 	# Fiche cliquée pendant cette requête (navigation_controller.open_entity) : ouverte maintenant que la page est à jour.
 	if is_instance_valid(m.navigation_controller): m.navigation_controller.call_deferred("reprendre_differee")
+
+static func _send_queued_action(m: Control) -> void:
+	if m.closing or m.waiting or m.queued_action.is_empty(): return
+	var next: Dictionary = m.queued_action.duplicate(true)
+	m.queued_action.clear()
+	var suite_roles: Array = next.get("suite_roles", [])
+	if not suite_roles.is_empty():
+		m.queued_action = suite_roles.pop_front()
+		if not suite_roles.is_empty(): m.queued_action["suite_roles"] = suite_roles
+	if next.command == "set_tactics" and next.payload.has("roles"):
+		var tactics: Dictionary = m.model.get("tactics", {})
+		for key: String in ["attack", "defense"]:
+			if tactics.has(key): next.payload[key] = tactics[key]
+	if next.has("mail_navigation_revision"): m.set_meta("club_mail_reply_navigation", next.mail_navigation_revision)
+	m._command(next.command, next.payload, next.get("target_route", ""))
+
+static func _roles_after_refusal(model: Dictionary, queued: Dictionary) -> Array[Dictionary]:
+	var roles := TacticsRoles.view(model)
+	var valid: Array[Dictionary] = []
+	if not roles.get("editable", false): return valid
+	var role_ids: Array = roles.get("roles", []).map(func(role: Dictionary) -> Variant: return role.get("id"))
+	var player_ids: Array = model.get("squad", []).map(func(player: Dictionary) -> Variant: return player.get("id"))
+	var actions: Array = [queued]
+	actions.append_array(queued.get("suite_roles", []))
+	for action: Dictionary in actions:
+		var changes: Variant = action.get("payload", {}).get("roles")
+		if action.get("command") != "set_tactics" or not changes is Dictionary or changes.is_empty(): continue
+		var applicable := true
+		for role: Variant in changes:
+			var player: Variant = changes[role]
+			if role not in role_ids or (player != null and player not in player_ids):
+				applicable = false
+				break
+		if applicable:
+			valid.append({"command":action.command, "payload":action.payload, "target_route":action.get("target_route", "")})
+	return valid
 
 static func record_timing(m: Control, command: String, receive_us: int) -> void:
 	if not m._timing_trace: return
@@ -352,9 +390,17 @@ static func refuse_action(m: Control, message: String) -> void:
 		MainDialogues.notice(m, "Ta décision n'a pas été appliquée", message, acquitter)
 
 static func failed(m: Control, message: String) -> void:
-	if m.last_command == "scout_mission" or m.queued_action.get("command", "") == "scout_mission":
-		load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, false)
-	if m.has_meta("staff_contract_observer"): load("res://ui/staff_career_view.gd").contract_response(m, m.last_command, false, m.model)
+	var model_refusal := m.has_meta(ROLE_QUEUE_REFUSAL)
+	if model_refusal: m.remove_meta(ROLE_QUEUE_REFUSAL)
+	var connection_lost: bool = m.bridge.child_pid <= 0 or m.bridge._stopping
+	var scout_pending := m.has_meta("recherche_ciblee_envoi")
+	if scout_pending and (m.last_command == "scout_mission" or m.queued_action.get("command", "") == "scout_mission"):
+		if connection_lost and m.last_command == "scout_mission":
+			load("res://ui/immersive08/recherche_ciblee.gd").interrompre(m)
+		else: load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, false)
+	var staff_contract_abandoned := m.has_meta("staff_contract_observer")
+	if staff_contract_abandoned: load("res://ui/staff_career_view.gd").contract_response(m, m.last_command, false, m.model, connection_lost)
+	var decision_unknown := connection_lost and (m.has_meta("recherche_ciblee_envoi") or m.has_meta("staff_contract_observer"))
 	if m.last_command == "club_mail_reply" and m.has_meta("club_mail_reply_navigation"): m.remove_meta("club_mail_reply_navigation")
 	m.command_wait_overlay.dismiss()
 	if is_instance_valid(m.continue_progress): m.continue_progress.dismiss()
@@ -367,14 +413,21 @@ static func failed(m: Control, message: String) -> void:
 	var anticipated: bool = not m.optimistic_edits.is_empty() or m.queued_action.get("optimistic") is Array
 	var reverted: Array = m.optimistic_edits.duplicate()
 	if m.queued_action.get("optimistic") is Array: reverted.append_array(m.queued_action.optimistic)
+	var queued: Dictionary = m.queued_action.duplicate() if model_refusal else {}
 	m.queued_action.clear()
 	m.pending_route = ""
-	m.connection_error = m.bridge.child_pid <= 0 or m.bridge._stopping
+	m.connection_error = connection_lost
 	# Décision affichée d'avance puis refusée (ou moteur arrêté avant sa réponse) : retour au modèle confirmé.
 	m.optimistic_edits = []
 	if anticipated and not m.bridge.model.is_empty() and not is_same(m.model, m.bridge.model):
 		m.model = m.bridge.model
 		m.call_deferred("_render_optimistic", reverted)
+	if not queued.is_empty() and not m.connection_error and not m.model.get("meta", {}).get("saveError", false):
+		var roles := _roles_after_refusal(m.model, queued)
+		if not roles.is_empty():
+			m.queued_action = roles.pop_front()
+			if not roles.is_empty(): m.queued_action["suite_roles"] = roles
+			_send_queued_action.call_deferred(m)
 	var epcr_dialog := m.find_child("EpcrPreparationDialog", true, false) if m.last_command == "epcr_preview" else null
 	var editor_dialog := m.get_node_or_null("CompetitionEditorDialog") if m.last_command == "competition_editor_preview" else null
 	var market_dialog := m.get_node_or_null("InterclubMarket") if m.last_command in ["interclub_negotiate", "interclub_auction", "transfer_budget_extension"] else null
@@ -387,9 +440,12 @@ static func failed(m: Control, message: String) -> void:
 			m._refit_status()
 		return
 	m.set_meta("refus_acquitte", false)
-	m.last_error = message
+	m.last_error = "" if decision_unknown else message
+	if staff_contract_abandoned and m.route == "Staff" and load("res://ui/immersive08/club_pages.gd").actuelle(m) == "contrat":
+		m._render(false)
+	if scout_pending and m.route == "Recrutement": m._render(false)
 	if is_instance_valid(m.status):
-		m.status.text = "ACTION NON EFFECTUÉE · " + message
+		m.status.text = "Moteur arrêté" if decision_unknown else "ACTION NON EFFECTUÉE · " + message
 		m.status.add_theme_color_override("font_color", Color("f1b6a9"))
 	if m.last_command == "tick": m.timer.stop()
 	# Moteur arrêté : le bouton principal devient « Relancer » (primary_action), la carrière reprend de sa sauvegarde.
@@ -407,7 +463,7 @@ static func failed(m: Control, message: String) -> void:
 	m._clear_dialogs()
 	var d := AcceptDialog.new()
 	m._prepare_dialog(d, 590)
-	d.title = "Ta décision n'a pas été appliquée"
+	d.title = "Moteur arrêté" if decision_unknown else "Ta décision n'a pas été appliquée"
 	d.dialog_text = message
 	m.add_child(d)
 	if is_instance_valid(m.navigation_controller): d.visibility_changed.connect(m.navigation_controller._refresh_controls)
