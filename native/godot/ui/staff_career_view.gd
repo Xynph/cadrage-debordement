@@ -381,7 +381,7 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 	var employment := _employment_person(app, str(person.id))
 	if _salaire_visible(app):
 		# Salaire réellement payé : le contrat signé, sinon la paie ordinaire du club (même barème).
-		var paie := G.salary_amount(employment.paidSalary) if employment.get("employed", false) else G.salary_amount(employment.salary) if employment.has("salary") and employment.get("clubId") != null else "—"
+		var paie := G.salary_amount(employment.get("displayPaidSalary", employment.paidSalary)) if employment.get("employed", false) else G.salary_amount(employment.get("displaySalary", employment.salary)) if employment.has("salary") and employment.get("clubId") != null else "—"
 		row.add_child(texte(paie, 18, Charte.IVOIRE, COLONNES[5][1], true))
 	var actions := rangee(4)
 	actions.alignment = BoxContainer.ALIGNMENT_END
@@ -391,7 +391,7 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 	if own and not employment.is_empty() and not employment.get("employed", false) and app.model.get("clubLife", {}).get("staffEmployment", {}).get("enabled", false):
 		var adopt := lien("Rémunérer →", func():
 			var data_finance: Dictionary = app.model.clubLife.staffEmployment
-			app.confirm("Rémunérer " + str(person.name), "%s, engagement restant %s €. Les autres dépenses du club continuent. Confirmer l’adoption volontaire ?" % [G.salary(employment.salary),G.n(employment.adoptionCommitment)], func(): app._command("staff_employment_adopt", {"confirmed":true,"context":data_finance.context.duplicate(true),"staffId":str(person.id),"salary":int(employment.salary)})), "StaffEmploymentAdopt", 17)
+			app.confirm("Rémunérer " + str(person.name), "%s, engagement restant %s €. Les autres dépenses du club continuent. Confirmer l’adoption volontaire ?" % [G.salary(employment.get("displaySalary", employment.salary)),G.n(employment.adoptionCommitment)], func(): app._command("staff_employment_adopt", {"confirmed":true,"context":data_finance.context.duplicate(true),"staffId":str(person.id),"salary":int(employment.salary)})), "StaffEmploymentAdopt", 17)
 		adopt.disabled = app.model.clubLife.staffEmployment.get("locked", true)
 		actions.add_child(adopt)
 	if person.get("canHire", false):
@@ -422,7 +422,7 @@ static func contrat_page(app: Control, list: VBoxContainer, person: Dictionary, 
 	if draft.get("status","") == "submitted" and not app.get("waiting"): draft.status = "refused"
 	var paid: bool = employment.get("enabled", false)
 	var person_finance := _employment_person(app, str(person.id))
-	list.add_child(G.wrap("Salaire de jeu : %s, sans prime de signature. Les autres charges du club continuent." % G.salary(person_finance.get("salary",0)) if paid else "Contrat descriptif : salaires et prime 0 €. Le contrat fixe la durée de présence dans le club.", 14))
+	list.add_child(G.wrap("Salaire de jeu : %s, sans prime de signature. Les autres charges du club continuent." % G.salary(person_finance.get("displaySalary", person_finance.get("salary",0))) if paid else "Contrat descriptif : salaires et prime 0 €. Le contrat fixe la durée de présence dans le club.", 14))
 	var years := OptionButton.new()
 	years.name = "StaffContractYears"
 	for n in range(int(person.get("minYears", 1)), int(person.get("maxYears", data.get("maxYears", 3))) + 1):
@@ -571,7 +571,7 @@ static func _employment(app: Control, parent: Container) -> void:
 		activate.disabled = not data.get("canEnable", false)
 		parent.add_child(activate)
 	else:
-		var budget := lien("Budget du staff · %s →" % G.salary(data.get("currentWeeklyTotal", data.get("weeklyWages",0))),func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "engagements"), "StaffEmploymentBudgetOpen", 18)
+		var budget := lien("Budget du staff · %s →" % G.salary(data.get("displayWeeklyTotal", data.get("currentWeeklyTotal", data.get("weeklyWages",0)))),func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "engagements"), "StaffEmploymentBudgetOpen", 18)
 		parent.add_child(budget)
 
 # One in-flight observer per app, with paired cleanup on model OR transport error.

@@ -93,7 +93,7 @@ static func _staff_contrats(card: Control, app: Control) -> void:
 	if mentorat.get("available", false):
 		var duos: int = mentorat.get("assignments", []).size()
 		lignes.append({"id": "ClubStaffMentoring", "texte": "Mentorat des jeunes", "valeur": "aucun duo" if duos == 0 else "%d duo%s" % [duos, "s" if duos > 1 else ""], "action": func(): Pages.ouvrir(app, "mentorat")})
-	if emploi.get("enabled", false): lignes.append({"id": "ClubStaffBudget", "texte": "Budget du staff " + G.salary_period(true), "valeur": G.salary_amount(emploi.get("currentWeeklyTotal", emploi.get("weeklyWages", 0))), "action": func(): Pages.ouvrir(app, "engagements")})
+	if emploi.get("enabled", false): lignes.append({"id": "ClubStaffBudget", "texte": "Budget du staff " + G.salary_period(true), "valeur": G.salary_amount(emploi.get("displayWeeklyTotal", emploi.get("currentWeeklyTotal", emploi.get("weeklyWages", 0)))), "action": func(): Pages.ouvrir(app, "engagements")})
 	for i in mini(5, lignes.size()):
 		var donnees: Dictionary = lignes[i]
 		var ligne := Button.new()
