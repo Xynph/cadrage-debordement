@@ -129,7 +129,13 @@ declare -A suite_limits=(
 # bloquante comme les autres (causes : tests/native-club-support-ui.cjs, en tête de fichier de préparation
 # tests/helpers/support-ui-prepare.cjs).
 informative_suites=()
-node -e "const w=require(process.argv[1]).godot.weights;for(const [f,v] of Object.entries(w))console.log(f+'\t'+Math.ceil(v))" "$PWD/ci/suite-weights.json" > "$work/poids-godot.tsv" 2>/dev/null || : > "$work/poids-godot.tsv"
+# Colonne 2 : profil GitHub pour le délai. Colonne 3 : estimation de répartition du lot.
+node -e '
+  const profil = require(process.argv[1]).godot.weights;
+  const { GODOT_WEIGHTS_SECONDS } = require(process.argv[2]);
+  for (const [suite, estimation] of Object.entries(GODOT_WEIGHTS_SECONDS))
+    console.log(suite + "\t" + Math.ceil(profil[suite] ?? 0) + "\t" + estimation);
+' "$root/ci/suite-weights.json" "$root/ci/shard-tests.cjs" > "$work/poids-godot.tsv" 2>/dev/null || : > "$work/poids-godot.tsv"
 failures=0; informative_failures=0; executed=0; other_skips=0
 : > "$work/results.md"
 for test in "${suites[@]}"; do
@@ -137,10 +143,10 @@ for test in "${suites[@]}"; do
   echo "::group::$test"
   start=$SECONDS
   limit="${CD_GODOT_SUITE_LIMIT:-${suite_limits[$test]:-300}}s"
+  IFS=$'\t' read -r poids poids_repartition < <(awk -F'\t' -v f="$test" '$1==f{print $2 "\t" $3; exit}' "$work/poids-godot.tsv")
   # Plancher : deux fois le poids mesuré (section godot de ci/suite-weights.json), comme run-shard-suites.sh (28/11) ;
   # match-pelouse-vide coupée à 300 s le 29/11 pour un poids de 332 s.
   if [[ -z "${CD_GODOT_SUITE_LIMIT:-}" ]]; then
-    poids="$(awk -F'\t' -v f="$test" '$1==f{print $2; exit}' "$work/poids-godot.tsv")"
     (( ${poids:-0} * 2 > ${limit%s} )) && limit="$(( poids * 2 ))s"
   fi
   log="$work/$(basename "$test").log"
@@ -178,13 +184,13 @@ for test in "${suites[@]}"; do
     failures=$((failures+1))
     echo "::error file=$test::Godot : $verdict, durée $((SECONDS-start)) s, limite $limit"
   fi
-  echo "| $test | $verdict | $((SECONDS-start)) s |" >> "$work/results.md"
+  echo "| $test | $verdict | $((SECONDS-start)) s | ${poids_repartition:-—} |" >> "$work/results.md"
   echo "::endgroup::"
 done
 {
   echo "### $title : $executed suites, $failures échec(s), $informative_failures échec(s) informatif(s)"
-  echo "| Suite | Résultat | Durée |"
-  echo "| --- | --- | --- |"
+  echo "| Suite | Résultat | Durée | Poids planifié (s) |"
+  echo "| --- | --- | --- | --- |"
   cat "$work/results.md"
   echo ""
   echo "Sauts déclarés pour d'autres raisons (plateforme, outil manuel) : $other_skips"

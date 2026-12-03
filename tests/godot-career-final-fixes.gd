@@ -162,7 +162,7 @@ func _current_office(model: Dictionary) -> void:
 func _offices() -> void:
 	for dimensions in [Vector2i(1440,900),Vector2i(1920,1080)]:
 		root.size = dimensions
-		var neutre_nomme := false
+		var finale_sans_nom: Dictionary = {}
 		var neutre_sans_nom := false
 		for model in fixtures.offices:
 			app.model = model
@@ -181,8 +181,11 @@ func _offices() -> void:
 			var neutral: bool = model.next.neutral
 			var stadium: String = model.next.home.presentation.stadium
 			if neutral:
-				if model.next.get("venue") == "Stade des Deux Fleuves · Lyon": neutre_nomme = true
-				if not model.next.has("venue"): neutre_sans_nom = true
+				if model.next.get("venue") == "Stade des Deux Fleuves · Lyon":
+					finale_sans_nom = model.next.duplicate(false)
+					finale_sans_nom.erase("venue")
+				elif not finale_sans_nom.is_empty() and model.next == finale_sans_nom:
+					neutre_sans_nom = true
 			_check(text.contains("Terrain neutre") if neutral else text.contains(stadium), "Office identifies actual venue for " + model.next.phase + " " + model.next.leagueId)
 			if neutral:
 				_check(not text.contains(stadium) and text.contains("Territoire du club"), "Neutral venue does not claim the home club stadium and identifies the photo")
@@ -205,7 +208,7 @@ func _offices() -> void:
 				await RenderingServer.frame_post_draw
 				var suffixe := "-nomme" if model.next.has("venue") else ""
 				root.get_texture().get_image().save_png(OS.get_environment("CD_GODOT_DATA_DIR").path_join("office-%s-%s-%d%s.png" % [model.next.leagueId,model.next.phase,dimensions.x,suffixe]))
-		_check(neutre_nomme and neutre_sans_nom, "Les cas neutres avec et sans nom passent à %s" % str(dimensions))
+		_check(not finale_sans_nom.is_empty() and neutre_sans_nom, "La même finale neutre passe avec et sans nom à %s" % str(dimensions))
 
 func _run() -> void:
 	app = load("res://main.tscn").instantiate()

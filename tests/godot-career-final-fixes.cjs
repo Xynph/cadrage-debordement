@@ -1,6 +1,5 @@
 'use strict';
 const {ouvrir}=require('./helpers/carriere-monde.cjs');
-const publishedVenue=require('../native/engine/world-venues.cjs');
 // Controlled incidents use the actual native rules; the worker receives valid saves.
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {test}=require('node:test'),{spawnSync}=require('node:child_process');
@@ -69,6 +68,7 @@ reprendre(debut,debutGraine);
 h.run('S.live=null');
 const offices=[];
 const lieux=new Set(avecBureaux?['elite:semi','accession:semi','accession:final','access:access']:[]);
+const datesFinalesEpcr={champions:'2027-05-22',challenge:'2027-05-21'};
 const stadeNomme='Stade des Deux Fleuves · Lyon';
 let stadeNeutreTrouve=!avecBureaux;
 let extraStart,extraPause,extraSecond,finished;
@@ -76,20 +76,35 @@ while(h.run('S.phase!=="ended"')&&(lieux.size||!stadeNeutreTrouve||!extraStart))
  const duJour=JSON.parse(h.run('JSON.stringify(CDWorldCareer.fixtures(S))'));
  if(lieux.size||!stadeNeutreTrouve)for(const f of duJour){
   const cle=f.competitionId+':'+f.phase;
-  const nom=publishedVenue(f,1);
-  const stadeNeutre=!stadeNeutreTrouve&&f.neutral&&nom===stadeNomme;
-  if(!lieux.delete(cle)&&!stadeNeutre)continue;
+  if(!stadeNeutreTrouve&&f.phase==='final'&&f.neutral&&datesFinalesEpcr[f.competitionId]===f.date){
+   // Observer la finale depuis l'un des deux clubs, sans modifier la carrière qui poursuit la saison.
+   const modele=JSON.parse(h.run(`(()=>{
+    const carriere=S;
+    try{
+     S=JSON.parse(JSON.stringify(carriere));
+     S.club=${f.homeId};
+     autoLineup();
+     nativeAttributeStore.complete(S);
+     return JSON.stringify(nativeModel());
+    }finally{S=carriere;}
+   })()`));
+   const {next}=modele;
+   assert.equal(modele.meta.edition,'world-champ');
+   assert.equal(modele.club.id,f.homeId,'le Bureau projeté appartient à un finaliste');
+   assert.deepEqual(next?.pair,[f.homeId,f.awayId],'la projection porte sur les deux finalistes');
+   assert.deepEqual([next.competitionId,next.phase,next.date,next.neutral],[f.competitionId,'final',f.date,true]);
+   assert.equal(next.venue,stadeNomme,'la projection Monde doit nommer le stade neutre publié');
+   const sansNom={...next};
+   delete sansNom.venue;
+   offices.push(modele,{...modele,next:sansNom});
+   stadeNeutreTrouve=true;
+  }
+  if(!lieux.delete(cle))continue;
   const m=JSON.parse(h.run('nativeAttributeStore.complete(S);JSON.stringify(nativeModel())'));
   const clubs=m.leagues.flatMap(l=>l.rows),home=clubs.find(c=>c.id===f.homeId),away=clubs.find(c=>c.id===f.awayId);
   assert.ok(home&&away,cle+' : clubs projetés');
   // Entrées de présentation uniquement. Le calendrier et l’état sauvegardé ne sont pas altérés.
   m.next={...f,pair:[f.homeId,f.awayId],home,away,leagueId:f.competitionId,label:m.meta.roundLabel};
-  if(stadeNeutre){
-   // Le même résolveur de nom est utilisé par la projection Monde. On vérifie aussi
-   // l’affichage du même terrain neutre si le modèle n’envoie pas le nom.
-   offices.push({...m,next:{...m.next,venue:nom}});
-   stadeNeutreTrouve=true;
-  }
   offices.push(m);
  }
  if(!extraStart&&duJour.some(f=>f.competitionId==='elite'&&f.phase!=='league'&&[f.homeId,f.awayId].includes(club))){
