@@ -243,13 +243,28 @@ function factory(){
  function rollover(s){
   const st=migrer(s.matchNotes);if(!st||st.saison===s.season)return;
   const clubDe=new Map();for(const c of s.clubs)for(const p of c.players)clubDe.set(p.id,c.id);
+  // Les joueurs libérés gardent leur dernier club, leur bilan et leur forme tant qu'ils sont dans le vivier.
+  const clubsParNom=new Map(s.clubs.map(c=>[c.name,c.id]));
+  const libres=new Map((s.economy?.freeAgents||[]).map(p=>[p.id,clubsParNom.get(p.formerClub)]));
+  const registres=Object.values(st.reg||{});
   for(const [id,j] of Object.entries(st.joueurs)){
-   if(j.s[0]>0){(st.passees[id]||(st.passees[id]=[])).push([st.saison,clubDe.get(id)??-1,j.s[0],Math.round(j.s[1]/j.s[0]),j.s[3],j.s[6],j.s[4],j.s[5]]);}
+   if(j.s[0]>0){
+    let c=clubDe.get(id);
+    if(c===undefined&&libres.has(id)){
+     // Un registre qui couvre tout le bilan donne le club du dernier match noté, y compris pendant un prêt.
+     const ligne=registres.find(reg=>reg[id]?.[0]===j.s[0])?.[id];
+     c=s.clubs[ligne?.[6]]?.id??libres.get(id);
+    }
+    (st.passees[id]||(st.passees[id]=[])).push([st.saison,c??-1,j.s[0],Math.round(j.s[1]/j.s[0]),j.s[3],j.s[6],j.s[4],j.s[5]]);
+   }
    j.s=Array(TOTAUX).fill(0);
   }
-  for(const id of Object.keys(st.passees)){if(!clubDe.has(id))delete st.passees[id];else st.passees[id]=st.passees[id].slice(-MAX_PASSEES);}
-  // Agents libres : leur forme récente reste lisible au Recrutement (21/11/2026).
-  const libres=new Set((s.economy?.freeAgents||[]).map(p=>p.id));
+  for(const id of Object.keys(st.passees)){
+   if(!clubDe.has(id)&&!libres.has(id)){delete st.passees[id];continue;}
+   const bilans=st.passees[id]=st.passees[id].slice(-MAX_PASSEES);
+   // Avant la conservation des bilans, une bascule sans club effaçait toute cette archive.
+   if(!clubDe.has(id)&&st.joueurs[id]&&bilans.length)st.joueurs[id].archiveLibre=bilans.at(-1)[0];
+  }
   for(const id of Object.keys(st.joueurs))if(!clubDe.has(id)&&!libres.has(id))delete st.joueurs[id];
   if(st.selection)for(const id of Object.keys(st.selection.lignes))if(!clubDe.has(id))delete st.selection.lignes[id];
   st.detail={};st.confiance={};st.semaine=null;st.reg={};st.regJ={};st.equipes={};st.saison=s.season;
@@ -289,11 +304,12 @@ function factory(){
  // Forme récente (5 dernières notes) et moyenne de saison d'un joueur, sans écrire.
  function forme(id){const j=state()?.matchNotes?.joueurs?.[id];return j&&j.f.length?j.f.reduce((n,x)=>n+x,0)/j.f.length/10:null;}
  function formeN(id){return state()?.matchNotes?.joueurs?.[id]?.f.length||0;}
- function moyenne(id){
+ function moyenne(id,avecBilansLibres=true){
   const s=state(),st=s?.matchNotes,j=st?.joueurs?.[id];
   if(j&&j.s[0]>=5)return j.s[1]/j.s[0]/10;
   // Début de saison : la saison passée (si 10 matchs ou plus) prend le relais.
-  const p=st?.passees?.[id]?.at(-1);if(p&&p[2]>=10&&(!j||j.s[0]<5))return p[3]/10;
+  const p=st?.passees?.[id]?.at(-1);
+  if(p&&p[2]>=10&&(avecBilansLibres||p[0]>(j?.archiveLibre??0)))return p[3]/10;
   return null;
  }
  // Effets bornés (voir docs/notes-de-match-20261113.md). `CDNotesEffets === false` (CD_NOTES_EFFETS=0
@@ -306,11 +322,11 @@ function factory(){
   composition(id){if(!actifs())return 1;const f=forme(id);return f===null||formeN(id)<2?1:1+Math.max(-.03,Math.min(.04,(f-6.5)*.03));},
   // Valeur marchande (indemnité) : moyenne de saison (et, à 25 %, moyenne internationale sur
   // 3 sélections au moins), −8 % à +12 % ; +3 % pour un lauréat de l'équipe de la saison (mêmes bornes).
-  valeur(id){if(!actifs())return 1;const m=melange(moyenne(id),intl(id,10),.25),d=laureat(id)*.03;return m===null&&!d?1:1+Math.max(-.08,Math.min(.12,(m===null?0:(m-6.5)*.08)+d));},
+  valeur(id){if(!actifs())return 1;const m=melange(moyenne(id,false),intl(id,10),.25),d=laureat(id)*.03;return m===null&&!d?1:1+Math.max(-.08,Math.min(.12,(m===null?0:(m-6.5)*.08)+d));},
   // Intérêt des clubs IA : note estimée du joueur, −2 à +3 points.
-  interet(id){if(!actifs())return 0;const m=moyenne(id),d=laureat(id)*.5;return m===null&&!d?0:Math.max(-2,Math.min(3,(m===null?0:(m-6.5)*2)+d));},
+  interet(id){if(!actifs())return 0;const m=moyenne(id,false),d=laureat(id)*.5;return m===null&&!d?0:Math.max(-2,Math.min(3,(m===null?0:(m-6.5)*2)+d));},
   // Exigence salariale en négociation : −4 % à +6 %.
-  salaire(id){if(!actifs())return 1;const m=moyenne(id);return m===null?1:1+Math.max(-.04,Math.min(.06,(m-6.5)*.04));},
+  salaire(id){if(!actifs())return 1;const m=moyenne(id,false);return m===null?1:1+Math.max(-.04,Math.min(.06,(m-6.5)*.04));},
   // Sélections nationales : bonus au score de forme du sélectionneur, −1,5 à +2 points.
   // Forme en club (3 notes au moins) et forme internationale (5 dernières sélections, 3 au
   // moins) : moyenne pondérée, la sélection compte pour 40 % quand les deux existent.
@@ -572,7 +588,10 @@ function factory(){
   const st=s.matchNotes;
   check(obj(st)&&(st.version===VERSION||st.version===1)&&int(st.saison,1,s.season)&&obj(st.joueurs)&&obj(st.detail)&&obj(st.passees)&&obj(st.confiance)&&Array.isArray(st.recompenses)&&st.recompenses.length<=MAX_RECOMPENSES,'schéma invalide');
   const nombres=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(x=>int(x,0,1e7));
-  for(const j of Object.values(st.joueurs))check(obj(j)&&(nombres(j.s,7)||nombres(j.s,11)||nombres(j.s,TOTAUX))&&Array.isArray(j.f)&&j.f.length<=5&&j.f.every(x=>int(x,10,100))&&j.s[1]<=j.s[0]*100&&(j.m===undefined||Array.isArray(j.m)&&j.m.length<=5&&j.m.every(r=>Array.isArray(r)&&r.length===4&&int(r[0],0,100)&&int(r[1],-1,100000)&&int(r[2],0,500)&&int(r[3],0,500))),'joueur invalide');
+  for(const j of Object.values(st.joueurs)){
+   check(obj(j)&&(nombres(j.s,7)||nombres(j.s,11)||nombres(j.s,TOTAUX))&&Array.isArray(j.f)&&j.f.length<=5&&j.f.every(x=>int(x,10,100))&&j.s[1]<=j.s[0]*100&&(j.m===undefined||Array.isArray(j.m)&&j.m.length<=5&&j.m.every(r=>Array.isArray(r)&&r.length===4&&int(r[0],0,100)&&int(r[1],-1,100000)&&int(r[2],0,500)&&int(r[3],0,500))),'joueur invalide');
+   if(j.archiveLibre!==undefined)check(int(j.archiveLibre,1,st.saison),'archive de joueur libre invalide');
+  }
   for(const d of Object.values(st.detail))check(Array.isArray(d)&&d.length<=MAX_DETAIL&&d.every(r=>Array.isArray(r)&&(r.length===9||r.length===9+DETAIL_EN_PLUS.length||r.length===11+DETAIL_EN_PLUS.length)&&int(r[0],0,100)&&int(r[1],-1,100000)&&typeof r[2]==='string'&&r[2].length<=40&&int(r[3],0,240)&&int(r[4],10,100)&&[5,6,7].every(k=>int(r[k],0,100000))&&(r[8]===0||r[8]===1)&&r.slice(9).every(x=>int(x,0,100000))&&(r.length<11+DETAIL_EN_PLUS.length||r.slice(-2).every(x=>int(x,0,500)))),'détail invalide');
   for(const d of Object.values(st.passees))check(Array.isArray(d)&&d.length<=MAX_PASSEES&&d.every(r=>Array.isArray(r)&&(r.length===6||r.length===8)&&int(r[0],1,s.season)&&int(r[1],-1,100000)&&int(r[2],1,500)&&int(r[3],10,100)&&int(r[4],0,10000)&&int(r[5],0,500)&&r.slice(6).every(x=>int(x,0,1e7))),'saison passée invalide');
   for(const v of Object.values(st.confiance))check(int(v,-CONFIANCE_MAX,CONFIANCE_MAX),'confiance invalide');
@@ -639,7 +658,7 @@ function factory(){
   }
   return {ligues,defaut:ligues[0]?.id??null};
  }
- // Projection (clubLife.matchNotes) : effectif du manager, détail, distinctions, dernier match.
+ // Projection (clubLife.matchNotes) : effectif du manager et bilans des agents libres du Recrutement.
  // Noms projetés des champs de détail ajoutés (même ordre que DETAIL_EN_PLUS).
  const DETAIL_PROJETE=['courses','passes','franchissements','plaquagesManques','defenseursBattus','offloads','recuperations','ballonsPerdus','points','penalitesConcedees'];
  function project(){
@@ -647,7 +666,9 @@ function factory(){
   const base={version:VERSION,noteDepart:calc.NOTE_DEPART,joueurs:{},recompenses:[],dernier:null,equipeType:{ligues:[],defaut:null}};
   if(!s||!st)return base;
   const courant=st.saison===s.season;
-  for(const p of s.clubs[s.club]?.players||[]){
+  const libres=new Set((s.economy?.freeAgents||[]).map(p=>p.id));
+  const pistes=(s.market||[]).filter(p=>libres.has(p.id)&&st.passees[p.id]?.length);
+  for(const p of [...(s.clubs[s.club]?.players||[]),...pistes]){
    const j=st.joueurs[p.id],d=courant?st.detail[p.id]||[]:[],passe=st.passees[p.id]||[],inter=st.selection?.lignes?.[p.id]||[];
    if(!j&&!passe.length&&!inter.length)continue;
    const n=courant&&j?j.s[0]:0;

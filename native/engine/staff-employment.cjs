@@ -96,11 +96,20 @@ function factory(){
     check(person.clubId===s.club&&current,'contrat rémunéré absent');const cost=Math.min(2,remaining(s,current))*contractWage(s,current,person);check(p.severance===cost,'indemnité du devis modifiée');
     withCareer(type==='retire'?'staff_retire':'staff_release',{context:p.context,confirmed:true,staffId});if(cost)ledgerEntry('Rupture staff : '+person.name,-cost);actionCost=cost;st.contracts=st.contracts.filter(c=>c.staffId!==staffId);
    }else{
+    let role=person.role;
     const forfaits=type==='adopt'||type==='renew'?globalThis.CDStaffServices?.forfaitsActifs(s):null;
-    const basis=basisForOffer(s,person,current,forfaits),salary=basis?weeklyWage(basis):RATES[person.role];check(p.salary===salary,'salaire du devis modifié');
+    let basis=basisForOffer(s,person,current,forfaits),salary=basis?weeklyWage(basis):RATES[role];
+    // Au rejeu du journal, un devis signé avant le réalignement garde le barème de son rôle historique.
+    if(p.salary!==salary&&typeof nativeJournalReplay!=='undefined'&&nativeJournalReplay===true){
+     const historique=CDStaffCareer.previousReferenceRole?.(s,person);
+     if(historique&&historique!==role){
+      role=historique;basis=basisForOffer(s,{...person,role},current,forfaits);salary=basis?weeklyWage(basis):RATES[role];
+     }
+    }
+    check(salary!==undefined&&p.salary===salary,'salaire du devis modifié');
     check(type==='hire'?person.clubId===null:person.clubId===s.club,'appartenance incompatible');check(type!=='adopt'||!current,'contrat déjà adopté');
     const end=type==='adopt'?person.contractEnd:s.season+p.years-1;check(int(end,s.season,s.season+2),'échéance invalide');
-    const c={staffId,clubId:s.club,role:person.role,salary,startSeason:s.season,startWeek:week(s),endSeason:end,...(basis?{wageBasis:basis}:{})};
+    const c={staffId,clubId:s.club,role,salary,startSeason:s.season,startWeek:week(s),endSeason:end,...(basis?{wageBasis:basis}:{})};
     const commitments=st.contracts.filter(c=>validContract(s,c)&&c.clubId===s.club&&c.staffId!==staffId).concat(c);
     const provision=commitments.reduce((sum,contract)=>sum+contractWage(s,contract)*Math.min(8,remaining(s,contract)),0);check(s.clubs[s.club].cash>=RESERVE+provision,'réserve de 50 000 € et provision de huit paies requises');
     check(st.contracts.filter(c=>validContract(s,c)&&c.staffId!==staffId).length<MAX_CONTRACTS,'capacité contractuelle atteinte');
