@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
+const { compressChampBeforeImport } = require('./save-compression.cjs');
 const LIMITS = Object.freeze({ entries: 8, bytes: 256 * 1024 * 1024, profile: 64 * 1024 * 1024, save: 24 * 1024 * 1024 + 512, manifest: 4096 });
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const validId = value => typeof value === 'string' && (ID.test(value) || value.startsWith('.preparation-') && ID.test(value.slice(13)));
@@ -10,10 +11,90 @@ const FILES = ['profil.json', 'carriere.json', 'copie.json'];
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const refusal = message => { throw Error('Copie de sécurité : ' + message); };
 
-function checkProfileSize(file) {
+function checkProfileSize(file, errorPrefix = '') {
   if (fs.statSync(file).size > LIMITS.profile) {
-    throw Error('la carrière est trop volumineuse. La dernière sauvegarde est conservée.');
+    throw Error(errorPrefix + 'la carrière est trop volumineuse. La dernière sauvegarde est conservée.');
   }
+}
+
+// Repère la valeur de store["bdt-before-import"] dans les octets JSON en ignorant
+// les chaînes et les objets imbriqués. Le JSON compact sera ensuite validé en entier.
+function legacyBackupOffset(bytes, afterBackup = false) {
+  let depth = afterBackup ? 2 : 0, inStore = afterBackup;
+  const skipSpace = at => {
+    while (at < bytes.length && [9, 10, 13, 32].includes(bytes[at])) at++;
+    return at;
+  };
+  for (let i = 0; i < bytes.length;) {
+    const start = i, byte = bytes[i++];
+    if (byte === 123 || byte === 91) depth++;
+    if (byte === 125 || byte === 93) depth--;
+    if (byte !== 34) continue;
+    while (i < bytes.length) {
+      const current = bytes[i++];
+      if (current === 34) break;
+      if (current === 92) i++;
+    }
+    if (depth !== 1 && !(depth === 2 && inStore)) continue;
+    const colon = skipSpace(i);
+    if (bytes[colon] !== 58) continue;
+    // Même entièrement écrit en échappements Unicode, aucun des deux noms n'est plus long.
+    const key = i - start <= 2 + 6 * 'bdt-before-import'.length
+      ? JSON.parse(bytes.toString('utf8', start, i)) : '';
+    const value = skipSpace(colon + 1);
+    if (depth === 1) {
+      if (afterBackup && key === 'store') return value;
+      inStore = key === 'store' && bytes[value] === 123;
+    } else if (key === 'bdt-before-import') {
+      return value;
+    }
+  }
+  return -1;
+}
+
+// Dans les profils natifs, chaque valeur du store est déjà une chaîne JSON échappée.
+// Isoler la copie brute permet d'appliquer le plafond habituel au profil avant tout JSON.parse
+// du profil entier. La consultation laisse le fichier et l'empreinte du journal intacts.
+function readLegacyProfile(fd, size, hash) {
+  const tooLarge = () => refusal('fichier non ordinaire ou trop volumineux.');
+  function readAt(start, length) {
+    const bytes = Buffer.allocUnsafe(length);
+    for (let n = 0; n < length;) {
+      const count = fs.readSync(fd, bytes, n, length - n, start + n);
+      if (!count) tooLarge();
+      n += count;
+    }
+    return bytes;
+  }
+  // Le littéral à isoler et le reste du profil doivent chacun tenir dans un tampon borné.
+  if (size > 2 * LIMITS.profile) tooLarge();
+  const prefix = readAt(0, LIMITS.profile);
+  const start = legacyBackupOffset(prefix);
+  if (start < 0 || prefix[start] !== 34) tooLarge();
+  const literal = readAt(start, Math.min(size - start, LIMITS.profile));
+  let end = 1;
+  for (; end < literal.length; end++) {
+    if (literal[end] === 34) break; // guillemet fermant
+    if (literal[end] === 92) end++; // caractère échappé
+  }
+  if (end >= literal.length) tooLarge();
+  const quoted = literal.subarray(0, end + 1);
+  const suffixLength = size - start - quoted.length;
+  if (start + suffixLength >= LIMITS.profile) tooLarge();
+  const utf8 = new TextDecoder('utf-8', { fatal: true });
+  const raw = JSON.parse(utf8.decode(quoted));
+  const packed = compressChampBeforeImport(raw);
+  if (packed === raw) tooLarge();
+  const replacement = Buffer.from(JSON.stringify(packed));
+  if (start + replacement.length + suffixLength > LIMITS.profile) tooLarge();
+  const before = prefix.subarray(0, start);
+  const after = readAt(start + quoted.length, suffixLength);
+  // Un deuxième store ou une deuxième copie pourrait masquer le champ compacté.
+  if (legacyBackupOffset(after, true) >= 0) tooLarge();
+  const compact = Buffer.concat([before, replacement, after]);
+  if (JSON.parse(utf8.decode(compact)).store?.['bdt-before-import'] !== packed || fs.fstatSync(fd).size !== size) tooLarge();
+  if (hash) hash.update(before).update(quoted).update(after);
+  return compact;
 }
 
 function createStore(dataDir) {
@@ -40,14 +121,19 @@ function createStore(dataDir) {
     directory(target);
     return target;
   }
-  function read(file, max) {
+  // legacyProfile : profil natif dont seule la copie d'avant import peut dépasser le plafond (lecture compactée).
+  function read(file, max, legacyProfile = false, hash = null) {
     const initial = fs.lstatSync(file);
-    if (!initial.isFile() || initial.isSymbolicLink() || initial.size > max) refusal('fichier non ordinaire ou trop volumineux.');
+    if (!initial.isFile() || initial.isSymbolicLink() || (!legacyProfile && initial.size > max)) refusal('fichier non ordinaire ou trop volumineux.');
     const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
     try {
       const actual = fs.fstatSync(fd);
-      if (!actual.isFile() || actual.size > max || actual.dev !== initial.dev || actual.ino !== initial.ino) refusal('fichier remplacé pendant sa lecture.');
-      return fs.readFileSync(fd);
+      if (!actual.isFile() || actual.size !== initial.size || actual.dev !== initial.dev || actual.ino !== initial.ino) refusal('fichier remplacé pendant sa lecture.');
+      if (actual.size > max) return readLegacyProfile(fd, actual.size, hash);
+      const bytes = fs.readFileSync(fd);
+      if (bytes.length > max) refusal('fichier non ordinaire ou trop volumineux.');
+      if (hash) hash.update(bytes);
+      return bytes;
     } finally { fs.closeSync(fd); }
   }
   function scan() {
@@ -154,16 +240,23 @@ function createStore(dataDir) {
   }
   // Mode unique Monde : retire les copies dont la carrière vient d'un ancien mode (tests seulement).
   // Seules les copies publiées et lisibles sont examinées ; une copie illisible reste en place.
-  function purge(obsolete) {
+  // Le profil de la copie doit lui aussi ne porter que des carrières d'anciens modes (obsoleteStore).
+  function purge(obsolete, obsoleteStore) {
     const removed = [];
     for (const entry of scan().entries) {
       if (!entry.available) continue;
-      let state;
-      try { state = JSON.parse(read(path.join(location(entry.id), 'carriere.json'), LIMITS.save).toString('utf8')).state; } catch { continue; }
-      if (obsolete(state)) { remove(entry.id, true); removed.push(entry.id); }
+      try {
+        const target = location(entry.id);
+        const save = read(path.join(target, 'carriere.json'), LIMITS.save);
+        if (!obsolete(JSON.parse(save).state) || digest(save) !== entry.saveHash) continue;
+        const profile = read(path.join(target, 'profil.json'), LIMITS.profile);
+        if (digest(profile) !== entry.profileHash || !obsoleteStore(JSON.parse(profile).store)) continue;
+      } catch { continue; }
+      remove(entry.id, true);
+      removed.push(entry.id);
     }
     return removed;
   }
-  return { project, load, checkpoint, remove, purge, readProfile: file => read(file, LIMITS.profile) };
+  return { project, load, checkpoint, remove, purge, readProfile: (file, hash) => read(file, LIMITS.profile, true, hash) };
 }
 module.exports = { createStore, LIMITS, checkProfileSize };
