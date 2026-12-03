@@ -439,6 +439,8 @@ func _pause() -> void:
 	var live := _live()
 	if live.is_empty() or bool(live.get("finished", false)): return
 	var arrete := bool(live.get("paused", false))
+	# « Pause » ou « Reprendre » du manager : son choix remplace une reprise reportée.
+	_reprendre_apres = false
 	if not _pause_applicable():
 		# Moteur occupé, action encore à l'écran après un arrêt de jeu, causerie : la demande attend (`_process`).
 		_memoriser_pause(true if not bool(_etat_bandeau().pause_possible) else not arrete)
