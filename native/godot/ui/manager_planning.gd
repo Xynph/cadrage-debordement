@@ -120,7 +120,9 @@ func _number(id: String, caption: String, value: float, maximum: float, step: fl
 
 func _send(command: String, payload: Dictionary) -> bool:
 	payload["context"] = data.get("context", {}).duplicate(true)
-	return app._command(command, payload)
+	# Un hôte peut ne rien répondre : seul un « envoyé » franc compte.
+	var envoye: Variant = app._command(command, payload)
+	return envoye is bool and envoye
 
 func _refresh() -> void:
 	if not is_inside_tree() or is_queued_for_deletion(): return
@@ -276,7 +278,8 @@ func _quote_candidate() -> void:
 	# renewal quote can require four years; it must not expand this control.
 	years.min_value = 1.0
 	years.max_value = 3.0
-	years.set_value_no_signal(clampf(float(draft.get("years", 1)), 1.0, 3.0))
+	# Sans brouillon, la durée affichée reste : jamais un retour silencieux à une saison.
+	years.set_value_no_signal(clampf(float(draft.get("years", years.value)), 1.0, 3.0))
 
 func _candidate_terms() -> Dictionary:
 	return {"years":int(years.value), "salary":int(salary.value), "fee":int(fee.value)}

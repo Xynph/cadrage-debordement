@@ -170,6 +170,7 @@ func planning() -> void:
 	(controle("PlannerYears") as SpinBox).value = 3
 	var premier := termes()
 	choisir(candidat, 1)
+	check(int((controle("PlannerYears") as SpinBox).value) == 3, "9 · un candidat sans brouillon garde la durée affichée")
 	(controle("PlannerYears") as SpinBox).value = 2
 	var second := termes()
 	choisir(candidat, 0)
