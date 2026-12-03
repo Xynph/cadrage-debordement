@@ -1,16 +1,14 @@
 'use strict';
-// Rubrique facultative `boards` des packs d'identités : noms des présidents et
-// des directeurs sportifs des clubs, par identifiant stable (pres-<club>,
-// ds-<club>). Le jeu de base leur donne un nom inventé (générateur de noms du
+// Rubrique facultative `boards` des packs d'identités des clubs. Le jeu de base
+// donne au président et au directeur sportif un nom inventé (générateur de noms du
 // staff) ; la sauvegarde ne reçoit jamais les noms du pack : ils sont appliqués
 // à l'affichage, comme ceux des joueurs, du staff, des clubs et de la presse.
-// Les entraîneurs viennent du staff : leurs vrais noms passent par la rubrique
-// `staff` existante (identifiants staff:<club>:<empreinte>).
+// coach-<club> désigne l'entraîneur de départ même sans membre du staff correspondant.
 // Les traits des directions restent ceux du jeu ; une version future de la
 // rubrique pourra les préciser (champ refusé tant qu'il n'est pas défini).
 const completion=require('./staff-completion.cjs');
 
-const ID=/^(pres|ds)-(0|[1-9]\d{0,2})$/;
+const ID=/^(pres|ds|coach)-(0|[1-9]\d{0,2})$/;
 const MAX_NAME=80;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 function ensure(ok,message){if(!ok)throw Error('Pack refusé : '+message);}
@@ -28,6 +26,7 @@ function clubOf(id,database){
 // Nom inventé du jeu de base : même formule que le moteur (club-directions.cjs).
 function baseName(id,database){
  const club=clubOf(id,database);if(!club)return null;
+ if(id.startsWith('coach-'))return null; // Ce nom vient du staff de la carrière.
  return completion.profile('board:'+id,{function:'teamManager',country:club.country||'FR'}).name;
 }
 // Manifeste importé : `boards`, liste d'objets { id, name } (exactement ces deux champs).
@@ -58,8 +57,8 @@ function replacements(boards,database){
 // version 1 : { clubs: [{ clubId, president:{name,role,…}, directeurSportif:
 // {name,role,…}, entraineur:{…} }] }) vers la rubrique `boards` du manifeste.
 // Seuls `name` du président et du directeur sportif passent ; rôle, source,
-// date et `cree` restent dans le fichier de collecte. L'entraîneur passe par la
-// rubrique `staff` (entraîneur principal du club), pas par `boards`.
+// date et `cree` restent dans le fichier de collecte. Le producteur peut ajouter
+// une désignation coach-<club> à la liste obtenue.
 function fromDirections(file){
  ensure(object(file)&&file.format==='rugby-legacy-directions-reelles'&&file.version===1&&Array.isArray(file.clubs),'directions : fichier de collecte inconnu.');
  const out=[];
