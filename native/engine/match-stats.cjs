@@ -297,9 +297,12 @@ function fabrique(){
     continue;
    }
    if(kind==='card'&&s.incident===true&&team!==null&&acteur){
-    const rouge=s.card==='red'||s.card==='red20'||s.cause==='red'||s.cause==='red20';
+    // Décision de Léo (03/12, choix A) : un 2e jaune (red20) compte comme un jaune, comme sur la feuille d'équipe et dans la presse,
+    // mais l'exclusion du joueur reste définitive.
+    const rouge=s.card==='red'||s.cause==='red';
+    const definitif=rouge||s.card==='red20'||s.cause==='red20';
     if(rouge)acteur.j.cartonsRouges++;else acteur.j.cartonsJaunes++;
-    exclus.set(acteur.id,rouge?Infinity:min+10);versionExclus++;
+    exclus.set(acteur.id,definitif?Infinity:min+10);versionExclus++;
     // Le carton sanctionne la dernière pénalité de son équipe : elle revient au joueur sanctionné.
     if(dernierePenalite&&dernierePenalite.camp===team&&min-dernierePenalite.minute<=1&&dernierePenalite.j!==acteur.j){dernierePenalite.j.penalitesConcedees--;acteur.j.penalitesConcedees++;dernierePenalite.j=acteur.j}
     continue;
