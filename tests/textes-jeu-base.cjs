@@ -6,17 +6,49 @@ const path = require('node:path');
 const { CORE_FILES } = require('../native/engine/worker.cjs');
 
 const racine = path.resolve(__dirname, '..');
+const mentionPack = String.raw`\bpacks?`
+  + String.raw`(?:\s+(?:de\s+(?:(?:la|ta|cette|votre)\s+)?|d[’'])(?:creation|carriere|identites?))?`
+  + String.raw`(?:\s+(?:selectionnes?|choisis?|associes?|lies?|actifs?|installes?))*`;
 const formulations = [
   /\banonymis\w*|\brugby[\s\u2011]+reel\b/iu,
   /\b(?:vrais? noms?|noms? (?:reels?|veritables?|authentiques?)|veritables? noms?|real (?:names?|rosters?)|effectifs? (?:reels?|fictifs?)|donnees reelles|vraie base|base reelle)\b/iu,
   /\bretrouv\w* (?:ses|tes|vos|leurs|les) (?:images et (?:ses|tes|vos|leurs|les) )?noms\b|\bpacks? chang(?:e|ent) les noms\b/iu,
   /\bpack(?: (?:de |d[’'])(?:creation|carriere|identites?))? (?:manquant|absent|introuvable|indisponible|non installe)\b/iu,
   /\b(?:packs (?:manquants|absents|introuvables|indisponibles|non installes)|image du pack indisponible|missing (?:identity )?pack)\b/iu,
+  new RegExp(String.raw`${mentionPack}\s+(?:(?:est|sont|reste|restent)\s+)?(?:(?:toujours|desormais)\s+)?(?:manquants?|absents?|introuvables?|indisponibles?|non\s+installes?)\b`, 'iu'),
+  new RegExp(String.raw`${mentionPack}\s+(?:(?:n[’'](?:est|a|ont)|ne\s+sont)\s+)?(?:plus|pas)\s+(?:ete\s+)?(?:disponibles?|installes?|trouves?|retrouves?)\b`, 'iu'),
 ];
 const phraseCredits = 'Les clubs, joueurs, staffs et compétitions du jeu de base sont fictifs. Capacités, salaires et finances relèvent de la simulation et ne sont pas officiels.';
 const credits = 'native/godot/legal/credits.json';
 const extensions = new Set(['.gd', '.tscn', '.tres', '.json', '.cjs', '.js', '.csv', '.po', '.pot', '.html', '.txt', '.md', '.cfg', '.godot', '.svg']);
 const caches = new Set(['.godot', 'assets']);
+
+function formulationInterdite(texte) {
+  const normalise = texte.replace(/\\u([\da-f]{4})/giu, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .normalize('NFD').replace(/\p{M}/gu, '');
+  const interdit = formulations.find(formulation => formulation.test(normalise));
+  return interdit ? interdit.exec(normalise)[0] : null;
+}
+
+for (const texte of [
+  'Pack de carrière absent',
+  'bouton.tooltip_text = "Le pack sélectionné est introuvable."',
+  'bouton.tooltip_text = "Ce pack n’est plus disponible."',
+  'Les packs associés ne sont plus disponibles.',
+  "Le pack de cette carrière n'est plus disponible.",
+  'Le pack choisi reste indisponible.',
+  'Le pack sélectionné n’a pas été retrouvé.',
+  'Pack sélectionné non installé',
+]) {
+  assert.ok(formulationInterdite(texte), `le garde-fou doit refuser ${texte}`);
+}
+for (const texte of [
+  'Choisir sa réalité', 'Identités actives', 'Jeu de base', 'Choisir le jeu de base',
+  'Pack actif', 'Pack installé', 'Autres packs installés', 'Importer une autre réalité',
+  'Le pack devient disponible pour tes prochaines carrières.',
+]) {
+  assert.equal(formulationInterdite(texte), null, `le garde-fou doit accepter ${texte}`);
+}
 
 function fichiers(dossier) {
   return fs.readdirSync(path.join(racine, dossier), { withFileTypes: true }).flatMap(entree => {
@@ -50,10 +82,8 @@ for (const fichier of new Set(sources)) {
     if (fichier === 'native/godot/art/immersive08/generated-manifest.json' && texte.startsWith('"prompt":')) continue;
     if (fichier === 'native/engine/eqp_eligibilite.json' && texte.startsWith('"_doc":')) continue;
     if (fichier === 'scripts/build-godot-prototype.py' && texte.startsWith('print(f"Staging vérifié :')) continue;
-    const normalise = texte.replace(/\\u([\da-f]{4})/giu, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
-      .normalize('NFD').replace(/\p{M}/gu, '');
-    const interdit = formulations.find(formulation => formulation.test(normalise));
-    if (interdit) ecarts.push(`${fichier}:${index + 1} (${interdit.exec(normalise)[0]})`);
+    const interdit = formulationInterdite(texte);
+    if (interdit) ecarts.push(`${fichier}:${index + 1} (${interdit})`);
   }
 }
 assert.ok(fs.readFileSync(path.join(racine, credits), 'utf8').includes(JSON.stringify(phraseCredits)), 'les Crédits disent que le jeu de base est fictif');

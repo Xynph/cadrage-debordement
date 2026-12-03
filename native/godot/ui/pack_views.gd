@@ -159,7 +159,8 @@ static func _picture(parent: Container, art: String, height: float) -> void:
 	parent.add_child(photo)
 
 static func _catalogue(app: Control, parent: Container, selected: String, compatible: bool, picture_height: float) -> void:
-	var content := _section(parent, "Identités actives" if selected == "base" else "", "Jeu de base", "maquette-reality-base", picture_height, true)
+	var base_active := selected == "base"
+	var content := _section(parent, "Identités actives" if base_active else "", "Jeu de base", "maquette-reality-base", picture_height, true)
 	content.add_child(C.rule())
 	var facts := C.h(18)
 	content.add_child(facts)
@@ -177,7 +178,7 @@ static func _catalogue(app: Control, parent: Container, selected: String, compat
 	content.add_child(space)
 	var base := C.button("Choisir le jeu de base", func(): app.pack_manager.select("base"))
 	base.name = "PackUseBase"
-	base.disabled = app.waiting or not compatible
+	base.disabled = app.waiting or not compatible or base_active
 	_action(base)
 	base.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	content.add_child(base)

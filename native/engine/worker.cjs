@@ -434,6 +434,7 @@ function createBridge(options={}){
   const creationKey=mode=>mode==='world-champ'?'identity-pack-champ-creation':mode==='world-nationale'?'identity-pack-nationale-creation':mode==='world-japan'?'identity-pack-japan-creation':mode==='world-pacific'?'identity-pack-pacific-creation':mode==='world'?'identity-pack-world-creation':'identity-pack-creation';
   const creation=(mode='common')=>store[creationKey(mode)]||'base';
   const edition=mode=>{if(mode==='common')return legacyDatabase.id;const e=worldEditions.forMode(mode);if(!e)throw Error('Édition de pack invalide.');return e.id;};
+  const compatiblePack=(id,databaseId)=>{const pack=packs.get(id);return pack?.meta.databaseId===databaseId?pack:null;};
   const currentEdition=()=>run("CDWorldCareer.edition(S)?.mode||'common'");
   // Programme de la semaine en vigueur (séances, risque de blessure, moral : calendar-planning.cjs weekEffects), lu par
   // trainWeek dans la VM (programme-semaine.cjs, entrainement-cible.cjs) pour le club du manager, seulement pour cette
@@ -1093,8 +1094,7 @@ function createBridge(options={}){
      const priorPayload=ctx.nativePayload;ctx.nativePayload={club:payload.club,daily:options.dailyCalendar===true};
      let raw;try{raw=JSON.parse(run(clubPreview.VM_SOURCE));}finally{if(priorPayload===undefined)delete ctx.nativePayload;else ctx.nativePayload=priorPayload;}
      const model=projectKnowledge(snapshotRaw()),names=new Map((model.meta.champCatalogue||[]).map(c=>[c.id,c.name]));
-     const packId=creation('world-champ');let pack=null;
-     if(packId!=='base'){try{const selected=packs.get(packId);if(selected?.meta.databaseId===champRegistry.id)pack=selected;}catch{pack=null;}}
+     const pack=compatiblePack(creation('world-champ'),champRegistry.id);
      model.meta.clubPreview=clubPreview.build({clubId:payload.club,raw,names:id=>names.get(id),pack,playerName:(p,id)=>mediaPacks.playerIdentity(p,id)?.name,
       patchLook:process.env.CD_PORTRAIT_CARRURE!=='0'?face=>portraitLooks.patch(face,true):null,registry:champRegistry});
      return {id,ok:true,model};
@@ -1106,9 +1106,28 @@ function createBridge(options={}){
      return {id,ok:true,model};
     }
     if(command==='epcr_preview'){const model=snapshotRaw();model.epcrPreparation=epcrPreparation.project(model,payload);return {id,ok:true,model:projectKnowledge(model)};}
-    if(command==='pack_inspect'){packs.inspect(payload.path,edition(payload.mode??currentEdition()));return {id,ok:true,model:snapshot()};}
-    if(command==='pack_install'){packs.install(payload.path,payload.digest,payload.mode===undefined?undefined:edition(payload.mode));return {id,ok:true,model:snapshot()};}
-    if(command==='pack_select'&&payload.scope==='creation'){const mode=payload.mode??'common',databaseId=edition(mode),key=creationKey(mode),selected=payload.id==='base'?null:packs.get(payload.id);if(payload.id!=='base'&&!selected)throw Error('Sélection indisponible.');if(selected&&selected.meta.databaseId!==databaseId)throw Error('Pack incompatible avec cette édition.');const prior=store[key];try{store[key]=payload.id;if(journal)fullSave();else persist();}catch(e){if(prior===undefined)delete store[key];else store[key]=prior;throw e;}return {id,ok:true,model:snapshot()};}
+    if(command==='pack_inspect'||command==='pack_install'){
+     const inspecting=command==='pack_inspect';
+     const databaseId=inspecting?edition(payload.mode??currentEdition()):payload.mode===undefined?undefined:edition(payload.mode);
+     try{
+      if(inspecting)packs.inspect(payload.path,databaseId);
+      else packs.install(payload.path,payload.digest,databaseId);
+     }catch(error){
+      if(emitEvent){try{emitEvent({event:'pack_import_error',detail:String(error.cause?.message??error.message)});}catch{}}
+      // Seuls les libellés de validation du code peuvent aller dans la réponse joueur.
+      if(error.message.startsWith('Pack refusé : ')||error.message==='Le manifeste de l’archive est illisible.')throw error;
+      throw Error(inspecting?'Lecture de l’archive impossible.':'Installation du pack impossible.');
+     }
+     return {id,ok:true,model:snapshot()};
+    }
+    if(command==='pack_select'&&payload.scope==='creation'){
+     const mode=payload.mode??'common',databaseId=edition(mode),key=creationKey(mode),selected=packs.get(payload.id);
+     if(payload.id!=='base'&&!selected)throw Error('Sélection indisponible.');
+     if(selected&&selected.meta.databaseId!==databaseId)throw Error('Pack incompatible avec cette édition.');
+     if(payload.id==='base'&&!compatiblePack(creation(mode),databaseId))return {id,ok:true,model:snapshot()};
+     const prior=store[key];try{store[key]=payload.id;if(journal)fullSave();else persist();}catch(e){if(prior===undefined)delete store[key];else store[key]=prior;throw e;}
+     return {id,ok:true,model:snapshot()};
+    }
     if(command==='league_benchmark'){
      // Banc d'essai de la machine pour la jauge de fluidité : lecture seule, sans carrière requise.
      // Résultat mis en cache dans un petit fichier du profil ; `refresh` relance la mesure.
@@ -1227,7 +1246,14 @@ function createBridge(options={}){
      }else if(command==='academy_groups_enable'){
       run('CDNativeAcademyGroups.enable(S,nativePayload)');
      }else if(command==='pack_select'){
-      if(payload.scope!=='career'||!run('!!S?.commonDatabase'))throw Error('Sélection indisponible pour cette carrière.');const pack=payload.id==='base'?null:packs.get(payload.id);if(payload.id!=='base'&&!pack)throw Error('Sélection indisponible.');if(pack&&pack.meta.databaseId!==run('S.commonDatabase.id'))throw Error('Pack incompatible avec cette édition.');ctx.nativeBinding=pack?{id:pack.meta.id,digest:pack.meta.digest}:null;run('if(nativeBinding)S.identityPack=nativeBinding;else delete S.identityPack');
+      if(payload.scope!=='career'||!run('!!S?.commonDatabase'))throw Error('Sélection indisponible pour cette carrière.');
+      const pack=packs.get(payload.id),databaseId=run('S.commonDatabase.id');
+      if(payload.id!=='base'&&!pack)throw Error('Sélection indisponible.');
+      if(pack&&pack.meta.databaseId!==databaseId)throw Error('Pack incompatible avec cette édition.');
+      if(pack||compatiblePack(run('S.identityPack?.id'),databaseId)){
+       ctx.nativeBinding=pack?{id:pack.meta.id,digest:pack.meta.digest}:null;
+       run('if(nativeBinding)S.identityPack=nativeBinding;else delete S.identityPack');
+      }
      }else if(command==='new_career'&&payload.mode==='custom'){
       run("nativeSystems.domain('customCompetition').prepareCreation((({varyCurrent,qualites,...custom})=>custom)(nativePayload))");
       protectCurrent('nouvelle-carriere',priorSeed,priorClock);
@@ -1237,8 +1263,7 @@ function createBridge(options={}){
        const mode=payload.mode??'fiction',worldEdition=worldEditions.forMode(mode),selectedClub=payload.nationalRole==='nation'?0:payload.club;
        if(!worldEdition&&!['fiction','france','common'].includes(mode))throw Error('Mode de carrière invalide.');
        if(!Number.isInteger(selectedClub)||selectedClub<0||(worldEdition?!worldEdition.playable.includes(selectedClub):selectedClub>=(mode==='fiction'?14:30)))throw Error('Club invalide pour ce mode.');
-       const selected=worldEdition||mode==='common'?packs.get(creation(mode)):null;
-       if(selected&&selected.meta.databaseId!==edition(mode))throw Error('Pack incompatible avec cette édition.');
+       const selected=worldEdition||mode==='common'?compatiblePack(creation(mode),edition(mode)):null;
        ctx.nativePayload.club=selectedClub;
        protectCurrent('nouvelle-carriere',priorSeed,priorClock);
        if(worldEdition){
@@ -1389,7 +1414,7 @@ function createBridge(options={}){
       run("pendingSave=parseSaveDocument(nativePayload.text);if(pendingSave.state.lnrMode)throw Error('Cette édition de carrière n’est pas prise en charge.');if(!nativeLegacyModes&&CDWorldEditions.forState(pendingSave.state)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);");
       national.validate(national.read('pendingSave.state'));
       validateCalendarState(calendarState('pendingSave.state'));
-      const imported=JSON.parse(run('JSON.stringify({binding:pendingSave.state.identityPack,database:pendingSave.state.commonDatabase?.id})')),bound=imported.binding&&packs.get(imported.binding.id);if(bound&&bound.meta.databaseId!==imported.database)throw Error('Pack incompatible avec cette édition.');
+      // La liaison validée dans la sauvegarde survit au repli de présentation du profil courant.
       const beforeImport=protectCurrent(restoring?'restauration':'import',priorSeed,priorClock);
       if(restoring){seed=restoring.seed;clock=restoring.clock;}
       if(typeof beforeImport==='string')ctx.nativeBeforeImportText=beforeImport;

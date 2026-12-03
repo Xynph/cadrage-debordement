@@ -334,7 +334,12 @@ func _report_stderr(message: String) -> void:
 ## Interprète un événement du moteur ; renvoie vrai s'il a été reconnu (ligne illisible ou inconnue : ignorée).
 func handle_engine_event(json_text: String) -> bool:
 	var parsed: Variant = JSON.parse_string(json_text)
-	if not (parsed is Dictionary) or str(parsed.get("event", "")) != "persist": return false
+	if not (parsed is Dictionary): return false
+	var event := str(parsed.get("event", ""))
+	if event == "pack_import_error":
+		print("Import de pack : ", str(parsed.get("detail", "")).c_escape())
+		return true
+	if event != "persist": return false
 	var state := str(parsed.get("state", ""))
 	if not state in ["started", "done", "failed"]: return false
 	persist_changed.emit(state, str(parsed.get("message", "")))

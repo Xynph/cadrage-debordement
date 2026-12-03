@@ -67,7 +67,13 @@ function imageInfo(b){
 function textEntity(s){return s.replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt|nbsp);/gi,(_,e)=>{if(e[0]==='#'){const n=e[1].toLowerCase()==='x'?parseInt(e.slice(2),16):Number(e.slice(1));check(n>0&&n<=0x10ffff,'entité invalide.');return String.fromCodePoint(n);}return {amp:'&',quot:'"',apos:"'",lt:'<',gt:'>',nbsp:' '}[e.toLowerCase()];});}
 function analyse(file,database,pressCatalogue=pressIdentities.defaultCatalogue(),venueCatalogue=venueIdentities.defaultCatalogue()){
  const world=staffRegistry.isWorld(database.id),staffIds=staffRegistry.forDatabase(database.id).ids;
- const zip=readZip(file,world?WORLD_LIMITS:LIMITS),{entries}=zip;let manifest,root='',custom=entries.has('pack.json');const readJson=n=>{const e=entries.get(n);check(e&&!e.dir,'manifeste absent.');return JSON.parse(utf8(e.read(LIMITS.manifest)));};
+ const zip=readZip(file,world?WORLD_LIMITS:LIMITS),{entries}=zip;let manifest,root='',custom=entries.has('pack.json');
+ const readJson=n=>{
+  const entry=entries.get(n);check(entry&&!entry.dir,'manifeste absent.');
+  const bytes=entry.read(LIMITS.manifest);
+  try{return JSON.parse(utf8(bytes));}
+  catch(error){throw Error('Le manifeste de l’archive est illisible.',{cause:error});}
+ };
  if(custom)manifest=readJson('pack.json');else{check(!world,'base de données incompatible.');const found=[...entries.keys()].filter(n=>n.endsWith('/inventaire.json')||n==='inventaire.json');check(found.length===1,'un seul manifeste requis.');root=found[0].slice(0,-'inventaire.json'.length);const source=readJson(found[0]);check(source.schema==='rugby-real-unified-pack-v2'&&Array.isArray(source.entries),'format non pris en charge.');manifest={schema:'cd-identity-pack-v1',id:'rugby-reel',name:name(source.packName),version:name(source.season),databaseId:database.id,rightsStatus:'not-cleared-for-public-distribution',clubs:[],players:[],assets:[]};
   for(const entry of source.entries){check(object(entry)&&['logo','portrait'].includes(entry.kind)&&(entry.kind==='logo'||typeof entry.synthetic==='boolean')&&['downloaded','generated-ai'].includes(entry.status),'inventaire invalide.');const aid='asset-'+manifest.assets.length;manifest.assets.push({id:aid,path:root+entry.path,sha256:entry.sha256,bytes:entry.bytes});if(entry.kind==='logo'){const club=database.clubs.find(c=>c.slug===entry.id);check(club,'club inconnu.');const gallery=entries.get(root+'Photos/'+entry.id+'/index.html');check(gallery,'titre de club absent.');const title=/<title>([^<]{1,500})<\/title>/i.exec(utf8(gallery.read(LIMITS.manifest)));check(title,'titre de club invalide.');manifest.clubs.push({id:club.id,name:name(textEntity(title[1])),abbr:deriveAbbreviation(textEntity(title[1])),logo:aid});}else manifest.players.push({id:entry.id,name:name(entry.name),portrait:aid,synthetic:entry.synthetic});}
  }
@@ -101,7 +107,11 @@ function analyse(file,database,pressCatalogue=pressIdentities.defaultCatalogue()
  // Enceintes sans club : nom et photo facultative (mêmes contrôles que les photos de stade des clubs).
  const venueRubric=Object.hasOwn(manifest,'venues')?venueIdentities.ingest(manifest.venues,venueCatalogue,photoAssets,referenced):null;
  check(referenced.size===assetMap.size,'média sans identité.');
- for(const e of entries.values()){if(e.dir||used.has(e.name))continue;check(/\.(json|csv|txt|html)$/i.test(e.name),'fichier supplémentaire interdit : '+e.name);e.read(LIMITS.manifest);}
+ for(const e of entries.values()){
+  if(e.dir||used.has(e.name))continue;
+  if(!/\.(json|csv|txt|html)$/i.test(e.name))throw Error('Pack refusé : fichier supplémentaire interdit.',{cause:Error(e.name)});
+  e.read(LIMITS.manifest);
+ }
  const meta={id:manifest.id+'-'+zip.digest,name:manifest.name,version:manifest.version,digest:zip.digest,databaseId:manifest.databaseId,counts:{clubs:manifest.clubs.length,players:manifest.players.length,logos,official,synthetic,...(v2?{staff:manifest.staff.length,staffOfficial,staffSynthetic}:{}),...(v3?{cityPhotos,stadiumPhotos}:{}),...(v4?{competitions:manifest.competitions.length,competitionLogos}:{}),...(pressRubric?pressRubric.counts:{}),...(boardRubric?boardRubric.counts:{}),...(talentRubric?talentRubric.counts:{}),...(venueRubric?venueRubric.counts:{})},rightsStatus:manifest.rightsStatus,...(v3?{venueMediaVersion:1}:{}),...(v4?{competitionIdentityVersion:1}:{}),...(pressRubric?{pressIdentityVersion:1}:{}),...(boardRubric?{boardIdentityVersion:1}:{}),...(talentRubric?{talentsVersion:1}:{}),...(venueRubric?{venueIdentityVersion:1}:{})};
  return {meta,clubs:mappedClubs,players:mappedPlayers,staff:mappedStaff,competitions,press:pressRubric?.press,boards:boardRubric?.boards,talents:talentRubric?.talents,venues:venueRubric?.venues,files};
 }
@@ -172,15 +182,23 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
  function install(file,digest,databaseId=preview?.databaseId??database.id){
   check(typeof digest==='string'&&/^[a-f0-9]{64}$/.test(digest),'empreinte de confirmation requise.');
   const pack=analyse(file,databaseFor(databaseId),pressBank,venueBank);check(pack.meta.digest===digest,'archive changée depuis l’analyse.');
+  const manifest=JSON.stringify({meta:pack.meta,clubs:pack.clubs,players:pack.players,staff:pack.staff,competitions:pack.competitions,press:pack.press,boards:pack.boards,talents:pack.talents,venues:pack.venues});
   confined(root);fs.mkdirSync(root,{recursive:true});confined(root);
   const target=path.join(root,pack.meta.id);cache.delete(pack.meta.id);
-  if(fs.existsSync(target)){confined(target);if(read(pack.meta.id))return pack.meta;}
+  if(fs.existsSync(target)){
+   confined(target);
+   const installed=read(pack.meta.id);
+   if(installed){
+    const {folder,...contents}=installed;
+    if(JSON.stringify(contents)===manifest)return pack.meta;
+   }
+  }
   const stage=path.join(root,'.staging-'+crypto.randomUUID()),backup=path.join(root,'.previous-'+crypto.randomUUID());let moved=false;
   fs.mkdirSync(stage);
   try{
    confined(stage);
    for(const [n,data]of pack.files)fs.writeFileSync(path.join(stage,n),data,{flag:'wx'});
-   fs.writeFileSync(path.join(stage,'manifest.json'),JSON.stringify({meta:pack.meta,clubs:pack.clubs,players:pack.players,staff:pack.staff,competitions:pack.competitions,press:pack.press,boards:pack.boards,talents:pack.talents,venues:pack.venues}),{flag:'wx'});
+   fs.writeFileSync(path.join(stage,'manifest.json'),manifest,{flag:'wx'});
    confined(target);
    if(fs.existsSync(target)){fs.renameSync(target,backup);moved=true;}
    try{fs.renameSync(stage,target);}catch(error){if(moved)fs.renameSync(backup,target);throw error;}
