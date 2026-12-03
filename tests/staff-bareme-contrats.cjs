@@ -1,0 +1,156 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { test } = require('node:test');
+const budget = require('../native/engine/club-budget.cjs');
+const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
+
+const TOULOUSE = 0;
+const COLOMIERS = 17;
+const EMPLOI = 'nativeSystems.domain("staffEmployment")';
+const ROND = montant => Math.round(montant / 100) * 100;
+
+function harnais() {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-bareme-staff-'));
+  const options = { dataDir, hebdomadaire: true, testVm: true, leanModel: true };
+  let jeu = ouvrir(options);
+  const run = code => jeu.bridge.vm.run(code);
+  const lire = code => JSON.parse(run(`JSON.stringify(${code})`));
+  const projet = () => lire(`${EMPLOI}.project()`);
+  const commande = (type, champs = {}) => run(`${EMPLOI}.execute("staff_employment_${type}", ${JSON.stringify({
+    confirmed: true, context: projet().context, ...champs,
+  })})`);
+  creer(jeu, TOULOUSE);
+  assert.equal(run('CDWorldEditions.forState(S).mode'), 'world-champ');
+  return {
+    run, lire, projet, commande,
+    call: (...args) => jeu.call(...args),
+    recharger() { jeu.fermer(); jeu = ouvrir(options); return jeu.call('snapshot'); },
+    fermer() { jeu.fermer(); fs.rmSync(dataDir, { recursive: true, force: true }); },
+  };
+}
+
+const salaireNormal = (personne, division, semaines) =>
+  Math.round(budget.salaireStaff(personne, division) * (1 + budget.COTISATIONS) / semaines);
+
+// La clôture budgétaire arrondit les deux écritures à la centaine. La paie nominative est
+// appelée séparément, son raccordement à la clôture Monde relève de la PR #1519.
+function semaine(h) {
+  return h.lire(`(() => {
+    const profil = JSON.stringify(S);
+    try {
+      const ecritures = budgetSemaine(budgetForces(), budgetRepere(), club(), null, 'Test');
+      ${EMPLOI}.payroll(S);
+      const montant = fin => -(ecritures.find(e => e.title.endsWith(fin))?.amount ?? 0);
+      const salaires = montant('Salaires des joueurs');
+      const paie = montant(' · Salaires du staff') + montant(' · Cotisations') - Math.round(salaires * nativeClubBudget.COTISATIONS / 100) * 100;
+      const nominatifs = S.staffEmployment?.payments.at(-1)?.amount ?? 0;
+      return { ordinaire: paie, nominatif: nominatifs, charges: -ecritures.filter(e => e.amount < 0).reduce((n, e) => n + e.amount, 0) + nominatifs };
+    } finally { S = JSON.parse(profil); }
+  })()`);
+}
+
+test('Monde : signer le coach, le médical puis tout le staff garde leur coût salarial de référence', () => {
+  const h = harnais();
+  try {
+    h.commande('enable');
+    const avant = semaine(h), { own, weeksPerSeason } = h.projet();
+    const division = h.run('budgetLigue(S.club)');
+    assert.equal(division, 'elite');
+    const salaire = p => salaireNormal(p, division, weeksPerSeason);
+    const coach = own.find(p => p.role === 'coach');
+    const medical = own.find(p => p.role === 'medical');
+    const adopter = p => h.commande('adopt', { staffId: p.id, salary: p.salary });
+    adopter(coach);
+    const un = semaine(h);
+    adopter(medical);
+    const deux = semaine(h);
+    const autres = own.filter(p => p.id !== coach.id && p.id !== medical.id);
+    for (const p of autres) adopter(p);
+    const tout = semaine(h), attendu = own.reduce((n, p) => n + salaire(p), 0);
+    console.log(JSON.stringify({ semaines: weeksPerSeason, membres: own.length,
+      coach: [salaire(coach), un.nominatif], medical: [salaire(medical), deux.nominatif - un.nominatif],
+      tout: [attendu, tout.nominatif], cloture: { avant, un, deux, tout } }));
+    assert.equal(un.nominatif, salaire(coach), 'coût hebdomadaire chargé du coach');
+    assert.equal(deux.nominatif - un.nominatif, salaire(medical), 'coût hebdomadaire chargé du médical');
+    assert.equal(tout.nominatif, attendu, 'coût salarial chargé de tout le staff');
+    assert.equal(tout.ordinaire, 0);
+    const projection = h.projet();
+    assert.equal(projection.weeklyWages, attendu);
+    assert.equal(projection.knownCommitment, projection.own.reduce((n, p) => n + p.paidSalary * p.remainingPayments, 0));
+    assert.equal(coach.adoptionCommitment, salaire(coach) * projection.own.find(p => p.id === coach.id).remainingPayments);
+  } finally { h.fermer(); }
+});
+
+test('Monde : le même candidat suit le niveau et la division du club qui signe, puis prolonge', () => {
+  const h = harnais();
+  try {
+    h.commande('enable');
+    const { candidates, weeksPerSeason } = h.projet();
+    const candidat = candidates.find(p => p.retireAge - p.age >= 3);
+    const autreNiveau = candidates.find(p => p.roleLabel === candidat.roleLabel && p.level !== candidat.level);
+    assert.ok(autreNiveau);
+    const devisToulouse = salaireNormal(candidat, 'elite', weeksPerSeason);
+    h.run(`S.club = ${COLOMIERS}`);
+    const devisColomiers = h.projet().candidates.find(p => p.id === candidat.id).salary;
+    h.run(`S.club = ${TOULOUSE}`);
+    console.log(`Candidat niveau ${candidat.level} : Toulouse ${candidat.salary}/${devisToulouse} €, Colomiers ${devisColomiers}/${salaireNormal(candidat, 'accession', weeksPerSeason)} €`);
+    assert.equal(devisColomiers, salaireNormal(candidat, 'accession', weeksPerSeason));
+    assert.notEqual(devisColomiers, devisToulouse);
+    assert.equal(autreNiveau.salary, salaireNormal(autreNiveau, 'elite', weeksPerSeason));
+    assert.notEqual(autreNiveau.salary, devisToulouse);
+    const offre = { candidateId: candidat.id, years: 1, salary: candidat.salary };
+    const cash = h.run('club().cash'), reserve = h.projet().reserve + 8 * devisToulouse;
+    h.run(`club().cash = ${reserve - 1}`);
+    assert.throws(() => h.commande('hire', offre), /réserve/);
+    h.run(`club().cash = ${reserve}`);
+    h.commande('hire', offre);
+    h.run(`club().cash = ${cash}`);
+    assert.equal(h.projet().weeklyWages, devisToulouse);
+    h.commande('renew', { staffId: candidat.id, years: 3, salary: devisToulouse });
+    const signe = h.projet().own.find(p => p.id === candidat.id);
+    assert.equal(signe.paidSalary, devisToulouse);
+    assert.equal(signe.severance, 2 * devisToulouse);
+  } finally { h.fermer(); }
+});
+
+test('Monde : un ancien contrat à 350 € reprend à la prochaine paie, avec aller-retour du profil et de l’export', () => {
+  const h = harnais();
+  try {
+    const { own, weeksPerSeason, context } = h.projet();
+    const adjoint = own.find(p => p.role === 'assistant');
+    const { club: clubId, season, week } = context;
+    const recu = { clubId, season, week, amount: 350 };
+    const contrat = { staffId: adjoint.id, clubId, role: adjoint.role, salary: 350, startSeason: season, startWeek: week, endSeason: adjoint.contractEnd };
+    h.run(`S.staffEmployment = ${JSON.stringify({ version: 1, policy: 'voluntary-role-wages-v1',
+      clubs: [{ clubId, season, week }], contracts: [contrat], payments: [recu], lastPayroll: { season, week },
+    })}`);
+    const attendu = salaireNormal(adjoint, 'elite', weeksPerSeason);
+    const paies = () => h.lire('S.staffEmployment.payments');
+    const caisse = () => h.run('club().cash');
+    const cashAvant = caisse();
+    h.call('save');
+    h.recharger();
+    h.call('import', { text: h.call('export').meta.exportText });
+    assert.equal(caisse(), cashAvant);
+    assert.deepEqual(paies(), [recu]);
+    assert.equal(h.run(`${EMPLOI}.payroll(S)`), false, 'la semaine déjà payée ne doit pas être débitée');
+    h.call('finish_round');
+    assert.equal(h.projet().context.week, week + 1);
+    const cashAvantPaie = caisse();
+    h.run(`${EMPLOI}.payroll(S)`);
+    console.log(`Contrat ancien : ${paies().map(p => p.amount).join(' → ')} €, débit ${cashAvantPaie - caisse()} €`);
+    const paiements = [recu, { ...recu, week: week + 1, amount: attendu }];
+    assert.deepEqual(paies(), paiements);
+    assert.equal(caisse(), cashAvantPaie - attendu);
+    assert.equal(h.run(`${EMPLOI}.payroll(S)`), false);
+    h.call('save');
+    h.recharger();
+    h.call('import', { text: h.call('export').meta.exportText });
+    assert.deepEqual(paies(), paiements);
+    assert.equal(h.projet().weeklyWages, attendu);
+  } finally { h.fermer(); }
+});
