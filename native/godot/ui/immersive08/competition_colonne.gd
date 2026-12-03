@@ -164,7 +164,11 @@ func _meeting_text(result: Dictionary) -> String:
 		var mine_index := 0 if pair[0] == own.get("id") else 1
 		if score[mine_index] > score[1 - mine_index]: outcome = "victoire "
 		elif score[mine_index] < score[1 - mine_index]: outcome = "défaite "
-		else: outcome = "nul "
+		else:
+			var winner: Variant = result.get("winner")
+			if winner == pair[mine_index]: outcome = "victoire "
+			elif winner == pair[1 - mine_index]: outcome = "défaite "
+			else: outcome = "nul "
 	return outcome + "%s %s %s" % [G.club_name(clubs[0]), _score(result), G.club_name(clubs[1])]
 
 ## Les six prochains rendez-vous du club : chaque ligne ouvre la rencontre, le club ou la date.
@@ -172,15 +176,14 @@ func _calendrier_club(y: float) -> float:
 	var card := _carte(self, Rect2(LEFT + GAP, y, RIGHT, 340), "CALENDRIER DU CLUB", "CompetitionCalendarPreview")
 	D.text(card, RIGHT - 24, 40, "6 prochains", 17, C.MUTED, 500, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 	_lien(card, Rect2(RIGHT - 264, 296, 250, 36), "Toute la saison →", func(): _switch("calendar"), "OpenFullCalendar", 20, false, HORIZONTAL_ALIGNMENT_RIGHT)
-	if fixtures.is_empty():
+	var upcoming := fixtures.filter(func(fixture: Dictionary): return not fixture.get("played", false))
+	if upcoming.is_empty():
 		D.text(card, 24, 112, "Aucun rendez-vous programmé.", 22, C.MUTED, 500, RIGHT - 48, HORIZONTAL_ALIGNMENT_LEFT, true)
 		return y + 340
 	for entry: Array in [[14, "J."], [74, "DATE"], [206, "ADVERSAIRE"], [444, "LIEU"], [546, "RANG"]]:
 		D.text(card, entry[0], 78, entry[1], 14, C.MUTED, 700, 150)
-	var anchor := fixtures.find_custom(func(fixture: Dictionary): return not fixture.get("played", false))
-	var from := clampi(anchor - 1 if anchor >= 0 else fixtures.size() - 6, 0, maxi(0, fixtures.size() - 6))
-	for i in mini(fixtures.size() - from, 6):
-		_calendar_row(card, fixtures[from + i], 88 + i * 34, RIGHT, true)
+	for i in mini(upcoming.size(), 6):
+		_calendar_row(card, upcoming[i], 88 + i * 34, RIGHT, true)
 	return y + 340
 
 ## Sous les tableaux : derniers résultats de la compétition, puis meilleure attaque et meilleure défense.
@@ -229,11 +232,13 @@ func _bas_gauche() -> void:
 ## Avant la première journée : le coup d’envoi et le format de la saison remplacent les classements vides.
 func _opening_strip(y: float) -> void:
 	var panel := _panel(self, Rect2(0, y, LEFT, 211), "L’OUVERTURE DE LA SAISON", "", "CompetitionOpeningStrip")
-	var first := fixtures.filter(func(fixture: Dictionary): return not fixture.get("played", false))
+	var kickoff := _date({"date": league.get("openingDate"), "kickoffLocal": league.get("openingKickoffLocal")})
 	var rounds := 0
 	for fixture: Dictionary in fixtures:
-		if _competition_id(fixture, league.id) == league.id and own.get("id") in [fixture.get("home", {}).get("id"), fixture.get("away", {}).get("id")]: rounds += 1
-	var facts: Array = [["COUP D’ENVOI", "" if first.is_empty() else _date(first[0]), ""],
+		if _competition_id(fixture, league.id) != league.id: continue
+		if kickoff.is_empty() and not fixture.get("played", false): kickoff = _date(fixture)
+		if own.get("id") in [fixture.get("home", {}).get("id"), fixture.get("away", {}).get("id")]: rounds += 1
+	var facts: Array = [["COUP D’ENVOI", kickoff, ""],
 		["LE CHAMPIONNAT", "%s clubs" % G.n(league.get("rows", []).size()), "%s journées à jouer" % G.n(rounds) if rounds > 0 else ""],
 		["À SUIVRE", "Attaque · défense", ""]]
 	var tile_w := (LEFT - 48 - 2 * 14) / 3.0
