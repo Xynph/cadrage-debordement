@@ -406,11 +406,15 @@ function factory(){
  // Vérifie aussi les permutations possibles entre le XV et le banc avant d'appeler un jeune.
  // Impasse (décision de Léo, 03/12/2026) : aucune feuille complète possible avec les professionnels disponibles.
  // Sans mutation : null si une feuille est possible, sinon les deux feuilles partielles à départager.
+ // Professionnels disponibles pour la rencontre du club : ni blessés, ni suspendus, ni en sélection, inscrits s'il le faut.
+ function ownAvailable(s){
+  const own=s.clubs[s.club],inscriptions=ownRegistered(s)?CDWorldJapanQuota.registrationIds(s,own):null;
+  return own.players.filter(p=>!p.injury&&!(p.suspension>0)&&!CDWorldCareer.clubReleaseOn(s,p.id)&&(!inscriptions||inscriptions.has(p.id)));
+ }
  function ownImpasse(s){
   if(!ownWorld(s)||!ownFixtureId(s))return null;
   const own=s.clubs[s.club],registered=ownRegistered(s);
-  const inscriptions=registered?CDWorldJapanQuota.registrationIds(s,own):null;
-  const available=own.players.filter(p=>!p.injury&&!(p.suspension>0)&&!CDWorldCareer.clubReleaseOn(s,p.id)&&(!inscriptions||inscriptions.has(p.id)));
+  const available=ownAvailable(s);
   const team={...own,players:available.map(p=>({...p}))};
   const ids=sheet=>sheet.lineup.concat(sheet.bench);
   const possible=sheet=>ids(sheet).every(Boolean)||CDNationaleReducedBench?.vacancy({...s,lineup:sheet.lineup,reserves:sheet.bench});
@@ -421,18 +425,37 @@ function factory(){
   if(registered?CDWorldJapanQuota.hasAvailableSheet(s,available):exactSheetPossible(s,team))return null;
   return {preferred,fresh};
  }
+ // « Je fais moi-même » (décision du 03/12/2026) : en impasse, seules les places de la feuille du manager qu'aucun pro
+ // disponible hors de la feuille ne peut tenir (plus grand jumelage places/joueurs) reviennent au centre ; les autres
+ // places ouvertes restent au manager. Sans mutation : null hors impasse.
+ function ownImpossibleSlots(s){
+  if(!ownImpasse(s))return null;
+  const available=new Map(ownAvailable(s).map(p=>[p.id,p])),kept=new Set(),open=[];
+  s.lineup.concat(s.reserves).forEach((id,slot)=>{const p=available.get(id);if(p&&!kept.has(id)&&slotOk(p,slot))kept.add(id);else open.push(slot);});
+  const rest=[...available.values()].filter(p=>!kept.has(p.id));
+  const held=nativePositionAptitudes.assignFront(new Map(open.map(slot=>[slot,rest.filter(p=>slotOk(p,slot))])),open);
+  return {open,impossible:open.filter(slot=>!held.has(slot))};
+ }
+ // Feuille du manager prête malgré l'impasse : chaque place encore ouverte est impossible (le centre la couvrira).
+ function manualImpasse(s){const r=ownImpossibleSlots(s);return !!r&&r.impossible.length>0&&r.impossible.length===r.open.length;}
  function emergencyOwnSheet(s){
+  if(feuilleMode()==='manuel'){const r=ownImpossibleSlots(s);return r?fillOwnSlots(s,r.impossible,[]):[];}
   const impasse=ownImpasse(s);if(!impasse)return [];
-  const own=s.clubs[s.club],registered=ownRegistered(s),{preferred,fresh}=impasse;
+  const {preferred,fresh}=impasse;
   const ids=sheet=>sheet.lineup.concat(sheet.bench);
   const count=sheet=>ids(sheet).filter(Boolean).length;
   const best=count(preferred)>=count(fresh)?preferred:fresh;
   s.lineup=best.lineup;s.reserves=best.bench;
   const called=callUpProposed(s);
+  return fillOwnSlots(s,s.lineup.concat(s.reserves).flatMap((id,i)=>id?[]:[i]),called);
+ }
+ // Un jeune par place donnée : le meilleur apte du centre, sinon un jeune créé au poste (catégorie A-1 si inscription).
+ function fillOwnSlots(s,slots,called){
+  const own=s.clubs[s.club],registered=ownRegistered(s);
   const used=new Set([...s.clubs.flatMap(c=>c.players),...s.development.academy,
    ...(s.aiRoster?.academies??[]).flatMap(a=>a.players),...(s.economy?.freeAgents??[]),...s.market].map(p=>p.id));
   let serial=500;
-  for(const slot of s.lineup.concat(s.reserves).flatMap((id,i)=>id?[]:[i])){
+  for(const slot of slots){
    if(own.players.length>=100)break;
    let p=registered?null:ownCandidates(s,slot,new Set(),false)[0]?.p;
    if(!p){
@@ -575,6 +598,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,withArmed,plan,sheetFor,returnLoans,summary,seasonGoal,ensure,absences,offers,callUp,callUpProposed,emergencyOwnSheet,impasse:s=>!!ownImpasse(s),returnOwn,setOff,completeOwn,rewardOwn,shortage};
+ return {project,validate,execute,installHooks,withArmed,plan,sheetFor,returnLoans,summary,seasonGoal,ensure,absences,offers,callUp,callUpProposed,emergencyOwnSheet,impasse:s=>!!ownImpasse(s),manualImpasse,returnOwn,setOff,completeOwn,rewardOwn,shortage};
 }
 module.exports={files,commands,factory};

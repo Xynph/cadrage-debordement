@@ -14,9 +14,18 @@ module.exports=function nativeGestion(command,p){
   reglerFeuille(p.mode);
   if(p.mode==='vides')repairSheet();
   if(p.mode==='manuel')viderIndisponiblesFeuille();
+  // « Le staff fait la composition » : le staff compose dès le choix.
+  if(p.mode==='staff')autoLineup();
   save();render();return;
  }
- if(command==='set_delegation'){requireThat(!S.live&&S.phase!=='ended'&&['lineup','training'].includes(p.key)&&typeof p.enabled==='boolean','Délégation indisponible ou invalide.');setDelegation(p.key,p.enabled);return;}
+ if(command==='set_delegation'){
+  requireThat(!S.live&&S.phase!=='ended'&&['lineup','training'].includes(p.key)&&typeof p.enabled==='boolean','Délégation indisponible ou invalide.');
+  const avant=feuilleMode();
+  setDelegation(p.key,p.enabled);
+  // « Sélection des 23 » confiée hors « historique » : même choix que « Le staff fait la composition », composé aussitôt.
+  if(p.key==='lineup'&&avant!=='historique'&&avant!=='staff'&&feuilleMode()==='staff'){autoLineup();save();render();}
+  return;
+ }
  if(command==='set_development_focus'){
   const target=club().players.find(x=>x.id===p.playerId)||S.development.academy.find(x=>x.id===p.playerId);
   requireThat(target&&(target.lnrRatingsVersion!==1||typeof nativeInSeasonDevelopment!=='undefined'),'Spécialisation indisponible sur ce profil à évolution annuelle.');

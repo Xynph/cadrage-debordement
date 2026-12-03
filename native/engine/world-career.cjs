@@ -122,8 +122,10 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   const compte=counted.size;
   const complete=mode==='staff'||compte===requis&&(requis===22||!sheetErrors().length);
   // Impasse le jour du match (aucune feuille professionnelle possible) : le coup d'envoi reste ouvert et appelle
-  // d'office un jeune du centre (worker.cjs, begin_match) ; jamais de carrière bloquée.
-  const impasse=!complete&&userFixture(s)?.date===calendarToday(s)&&typeof nativeSystems!=='undefined'&&nativeSystems.domain('espoirsMatch').impasse(s);
+  // d'office un jeune du centre (worker.cjs, begin_match) ; jamais de carrière bloquée. En « Je fais moi-même », la
+  // feuille n'est prête que lorsque seules les places impossibles restent ouvertes : les autres restent au manager.
+  const espoirs=!complete&&userFixture(s)?.date===calendarToday(s)&&typeof nativeSystems!=='undefined'&&nativeSystems.domain('espoirsMatch');
+  const impasse=!!espoirs&&(mode==='manuel'?espoirs.manualImpasse(s):espoirs.impasse(s));
   return {complete:complete||impasse,compte,requis,...(impasse?{impasse:true}:{})};
  }
  function dailyStatus(s){

@@ -396,10 +396,11 @@ function createBridge(options={}){
    // Un pack d'identités remplace ensuite ce nom à l'affichage seulement.
    // Partie du joueur reprise sans réglage de feuille (sauvegarde d'avant la composition « comme FM ») : elle passe en
   // « Je fais moi-même », ou garde le staff si la composition lui était déjà confiée ; la feuille en place ne bouge pas.
-  // Staff seulement si le joueur avait coché la délégation permanente (delegation.lineup, faux par défaut) : un
-  // match délégué en cours la pose à vrai le temps de son coup d'envoi (matchLineup), elle n'est alors pas durable.
+  // Staff si et seulement si le joueur avait coché la délégation permanente (delegation.lineup, faux par défaut).
+  // Un match délégué ne la pose à vrai que le temps de son coup d'envoi (begin_match la remet à sa valeur durable dans
+  // son finally) : une partie enregistrée en plein match porte donc déjà la valeur durable, matchLineup n'y compte pas.
   // Les carrières de test (createBridge sans partieJoueur) restent « historique ».
-  run(`function nativeFeuilleReprise(){const d=S?.manager?.delegation;if(${options.partieJoueur===true}&&d&&d.feuille===undefined)reglerFeuille(d.lineup===true&&!(S.live&&d.matchLineup===true)?'staff':'manuel');}`);
+  run(`function nativeFeuilleReprise(){const d=S?.manager?.delegation;if(${options.partieJoueur===true}&&d&&d.feuille===undefined)reglerFeuille(d.lineup===true?'staff':'manuel');}`);
   run('function nativeStadesDuJeu(s){if(!s?.worldMode)return;for(const c of s.clubs){const r=c.id<58&&CDWorldRegistry.clubs[c.id];if(r)c.stadium=r.stadium;}}');
   // Deux clubs renommés (ids 34 et 81) : la sauvegarde exige les noms de l'édition, une partie plus ancienne les reprend.
   run('{const verifier=validateCareer;validateCareer=s=>{if(s?.worldMode&&Array.isArray(s.clubs)){const clubs=CDWorldCareer.edition(s)?.registry.clubs;for(const id of [34,81]){const c=s.clubs[id],r=clubs?.[id];if(c&&r){c.name=r.name;c.abbr=r.abbr;}}}return verifier(s);};}');
@@ -1271,13 +1272,16 @@ function createBridge(options={}){
           const nativeRetenus=CDWorldCareer.active(S)?CDWorldCareer.clearReleasedSlots(S):[];
           if(Array.isArray(nativePayload.espoirs))nativeEspoirs.callUp(S,nativePayload.espoirs);
           if(nativeFixture&&!nativeAt22&&nativeMode==='vides'&&sheetErrors().length)repairSheet();
-          if(nativeFixture&&!nativeAt22&&sheetErrors().length){
+          // Impasse (aucune feuille professionnelle possible) : jeunes du centre appelés d'office, dit en quelques mots.
+          // En « Je fais moi-même », seulement aux places impossibles (espoirs-match.cjs, emergencyOwnSheet).
+          const nativeRenfort=()=>{
            const montes=nativeEspoirs.emergencyOwnSheet(S);
            if(montes.length){
             const names=montes.map(id=>player(id).name);
             managerMessage('Renfort du centre',names.join(', ')+(names.length===1?' appelé en renfort.':' appelés en renfort.'),'staff','team');
            }
-          }
+          };
+          if(nativeFixture&&!nativeAt22&&sheetErrors().length)nativeRenfort();
           const incomplete=nativeFixture&&(nativeAt22?!CDNationaleReducedBench?.vacancy(S):nativeMode!=='staff'&&sheetErrors().length>0);
           if(incomplete){
            if(!nativeRetenus.length)throw Error('Complète la feuille.');
@@ -1291,6 +1295,14 @@ function createBridge(options={}){
              // « vides » (repairSheet) et « staff » (applyStaffSelection) ont déjà refait la feuille après la séance :
              // le match part si elle est complète ; seul le manager qui compose lui-même doit la compléter.
              if(nativeMode!=='manuel'&&!sheetErrors().length)return false;
+             // « Le staff fait la composition » : le manager ne compose pas ; en impasse née de la séance, le staff
+             // appelle le centre (message « Renfort du centre ») et le match part.
+             if(nativeMode==='staff'&&!nativeAt22){
+              nativeRenfort();
+              if(!sheetErrors().length)return false;
+              globalThis.nativeFeuilleMessage=injured.name+' blessé à la séance.';
+              return true;
+             }
              viderIndisponiblesFeuille();
              globalThis.nativeFeuilleMessage=injured.name+' blessé à la séance. Complète la feuille.';
              return true;

@@ -42,7 +42,7 @@ async function moteur(dossier, requetes, { harnais = false } = {}) {
 function partieAncienne(cas) {
   const dossier = path.join(temp, cas);
   const pretes = process.env.CD_FEUILLE_ANCIENNES;
-  if (pretes) {
+  if (pretes && fs.existsSync(path.join(pretes, cas + '.json'))) {
     fs.cpSync(path.join(pretes, cas), dossier, { recursive: true });
     return JSON.parse(fs.readFileSync(path.join(pretes, cas + '.json'), 'utf8'));
   }
@@ -98,6 +98,23 @@ test('A/C : délégation permanente cochée par le joueur → « Le staff fait l
   assert.deepEqual(feuilleDe(vue.model), avant.feuille, 'le chargement ne recompose pas');
   assert.equal(vue.model.meta.feuille.complete, true);
 });
+
+// Partie enregistrée en plein match délégué par une version précédente : la composition de ce match (matchLineup) ne
+// compte pas ; seule la délégation permanente cochée par le joueur donne « Le staff fait la composition ».
+for (const [cas, durable] of [['durable-match', true], ['manuel-match', false]]) {
+  test(`A/C : partie ancienne enregistrée en plein match délégué, délégation permanente ${durable ? 'cochée → staff' : 'non cochée → manuel'}`, async () => {
+    const avant = partieAncienne(cas);
+    assert.equal(avant.live, true, 'enregistrée en plein match');
+    assert.equal(avant.delegation.matchLineup, true, 'composition de ce match confiée au staff');
+    assert.equal(avant.delegation.lineup, durable);
+    const [vue] = await moteur(path.join(temp, cas), [['snapshot', {}]]);
+    assert.equal(vue.ok, true, vue.error);
+    assert.ok(!vue.model.meta.profileError, vue.model.meta.profileError);
+    assert.ok(vue.model.live, 'le match reprend');
+    assert.equal(vue.model.meta.feuilleMode, durable ? 'staff' : 'manuel');
+    assert.equal(vue.model.decisions.delegation.lineup, durable);
+  });
+}
 
 test('B : le jeu ne peut pas produire « historique » ; seul le harnais le pose', async () => {
   // Lecture : le jeu lance le moteur comme programme, sans le drapeau ; aucun module du jeu ne le charge ni ne lit le drapeau.

@@ -125,6 +125,84 @@ test('Manuel : le centre ouvre une sortie lorsqu’aucune feuille professionnell
   assert.ok(jeunes(jeu).length > 0, 'le centre couvre le poste manquant');
 }));
 
+const JOUR_DU_MATCH = `S.worldMode.day=0;
+    S.worldMode.day=(Date.parse(CDWorldCareer.userFixture(S).date)-Date.parse(CDWorldCareer.calendarToday(S)))/86400000;`;
+const SANS_PILIER_GAUCHE = `for(const p of club().players)if(p.pos==='Pilier gauche')p.injury=4;`;
+
+test('Manuel, impasse : feuille vide non déclarée complète, rien n’est écrit, le jeune ne couvre que le poste impossible', () => monde({ hebdomadaire: true }, jeu => {
+  M.jusquAuMatch(jeu, creer(jeu, 'manuel', 0));
+  run(jeu, SANS_PILIER_GAUCHE + 'S.trained=true;');
+  run(jeu, JOUR_DU_MATCH);
+  assert.deepEqual(feuille(jeu), VIDE);
+  const model = jeu.call('snapshot');
+  assert.equal(model.meta.calendarCadence.matchReady, true);
+  assert.equal(model.meta.feuille.complete, false, 'impasse : les autres places restent au manager');
+  const pause = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday });
+  assert.equal(pause.meta.advanceUntilEvent.stop.kind, 'match');
+  assert.equal(pause.meta.advanceUntilEvent.stop.ecran, 'Composition');
+  const refus = jeu.brut('begin_match');
+  assert.equal(refus.ok, false);
+  assert.match(refus.error, /Complète la feuille\./u);
+  assert.deepEqual(feuille(jeu), VIDE, 'rien n’est écrit');
+  assert.deepEqual(jeunes(jeu), []);
+  // Le refus rend la carrière de la dernière écriture (copie d'annulation) : la mise en situation est reposée.
+  run(jeu, SANS_PILIER_GAUCHE + 'S.trained=true;' + JOUR_DU_MATCH);
+  const pros = lire(jeu, '(()=>{const s=buildSheet(club());return [...s.lineup,...s.bench]})()');
+  const trous = pros.flatMap((id, i) => id ? [] : [i]);
+  assert.ok(trous.length > 0 && trous.length < 23, 'seules les places sans pro apte restent vides : ' + trous);
+  // Recours d'impasse appelé sur la feuille vide, puis carrière remise telle quelle : un jeune aux seules places impossibles.
+  const recours = lire(jeu, `(()=>{const t=JSON.stringify(S);try{const ids=nativeSystems.domain("espoirsMatch").emergencyOwnSheet(S);return {ids,feuille:[...S.lineup,...S.reserves]};}finally{S=JSON.parse(t);}})()`);
+  assert.deepEqual(feuille(jeu), VIDE);
+  assert.deepEqual(jeunes(jeu), []);
+  assert.equal(recours.ids.length, trous.length);
+  recours.feuille.forEach((id, i) => trous.includes(i) ? assert.ok(recours.ids.includes(id), 'jeune à la place ' + i) : assert.equal(id, null, 'place ' + i + ' laissée au manager'));
+  // Le manager remplit toutes les places tenables par un pro.
+  run(jeu, `S.lineup=${JSON.stringify(pros.slice(0, 15))};S.reserves=${JSON.stringify(pros.slice(15))};`);
+  const statut = jeu.call('snapshot').meta.feuille;
+  assert.equal(statut.complete, true);
+  assert.equal(statut.impasse, true);
+  const coup = jeu.call('begin_match');
+  assert.ok(coup.live, 'coup d’envoi');
+  const apres = feuille(jeu), appeles = jeunes(jeu);
+  assert.equal(appeles.length, trous.length, 'un jeune par place impossible');
+  pros.forEach((id, i) => id ? assert.equal(apres[i], id, 'place du manager intacte') : assert.ok(appeles.includes(apres[i])));
+  assert.equal(lire(jeu, 'S.manager.inbox.some(m=>m.title==="Renfort du centre")'), true, 'message court de l’adjoint');
+}));
+
+test('Manuel → staff en cours de saison : le staff compose dès le choix', () => monde({ hebdomadaire: true }, jeu => {
+  creer(jeu, 'manuel');
+  assert.deepEqual(feuille(jeu), VIDE);
+  let model = jeu.call('set_delegation', { key: 'feuille', mode: 'staff' });
+  assert.equal(model.meta.feuilleMode, 'staff');
+  assert.ok(feuille(jeu).every(Boolean), 'feuille complète aussitôt');
+  assert.equal(model.selection.valid, true);
+  // Même choix par la délégation « sélection des 23 ».
+  jeu.call('set_delegation', { key: 'feuille', mode: 'manuel' });
+  run(jeu, 'S.lineup=Array(15).fill(null);S.reserves=Array(8).fill(null);');
+  model = jeu.call('set_delegation', { key: 'lineup', enabled: true });
+  assert.equal(model.meta.feuilleMode, 'staff');
+  assert.ok(feuille(jeu).every(Boolean), 'feuille complète aussitôt');
+}));
+
+test('Staff : impasse née de la séance d’avant-match, le staff appelle un jeune et le match part', () => monde({ hebdomadaire: true }, jeu => {
+  M.jusquAuMatch(jeu, creer(jeu, 'staff', 0));
+  run(jeu, `{
+    const seance=trainWeek;
+    trainWeek=function(){
+      const deja=S.trained;
+      const result=seance();
+      if(!deja){${SANS_PILIER_GAUCHE}}
+      return result;
+    };
+  }`);
+  const r = jeu.brut('begin_match');
+  assert.equal(r.ok, true, r.error);
+  assert.ok(r.model.live, 'le staff complète : coup d’envoi');
+  assert.equal(r.model.meta.feuilleMessage, undefined, 'pas de « Complète la feuille » au manager qui ne compose pas');
+  assert.ok(jeunes(jeu).length > 0, 'un jeune du centre couvre le poste');
+  assert.equal(lire(jeu, 'S.manager.inbox.some(m=>m.title==="Renfort du centre")'), true, 'le staff le dit');
+}));
+
 test('Manuel : la saison suivante commence avec une feuille vide', () => monde({ hebdomadaire: true, simulation: true }, jeu => {
   creer(jeu, 'manuel');
   // Joue l’échéance de saison dans la VM sans produire de projection à chaque semaine.
