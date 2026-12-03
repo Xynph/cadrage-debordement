@@ -19,6 +19,31 @@ function factory(){
   if(/coach|entraine|manager|directeur sportif|director of rugby|directeur du rugby|jeu au pied|touche|melee|scrum|line.?out|defen/.test(x))return 'coach';
   return 'support';
  }
+ // Les capacités de complétion v1 restent stables pour les profils et les contrats déjà générés.
+ // Ces titres du registre ont une affectation de carrière sans ambiguïté.
+ const CAREER_TITLES=new Map(Object.entries({
+  scout:['directeur sportif','responsable du recrutement','talent identification manager'],
+  assistant:['assistente allenatore'],
+  analyst:['charge des datas'],
+  coach:[
+   'allenatore attacco','allenatore difesa','allenatore mischia',
+   'allenatore degli avanti e della mischia',"allenatore dell'attacco e dei trequarti",
+   'allenatore della difesa e dei punti di incontro','allenatore della rimessa laterale',
+   'animation offensive et lignes arriere','attack and skills (published remit)','attaque','avants',
+   'capo allenatore','consultant attitude aux contacts','entraineur - equipe pro','intervenant skills',
+   'intervenant specifique, attitudes au contact','jeu offensif et lignes arrieres','kicking consultant',
+   "responsable de l'attaque",'skills individuels','mindset coach','skills and contact coach','entraineurs / consultants',
+  ],
+  support:['assistant kitman','communications manager','medical secretary'],
+  medical:['dentiste','ortopedico','podologue','podologo','junior academy therapist','lead academy therapist'],
+  fitness:['applied performance sports scientist','performance scientist','sports science technician',
+   'sports science coordinator','sports scientist','responsabile preparazione fisico-atletica'],
+  formation:['head of junior rugby'],
+ }).flatMap(([key,titles])=>titles.map(title=>[title,key])));
+ function careerRole(label,fallback){
+  const title=norm(label).replace(/&/g,' et ').replace(/[“”‘’"]/g,'').trim().replace(/\s+/g,' ');
+  return CAREER_TITLES.get(title)??fallback;
+ }
  function capabilities(label){
   const x=norm(label),r=role(label),out=[];
   if(r==='medical'){
@@ -78,6 +103,6 @@ function factory(){
   const byId=new Map(clubs.map(c=>[c.id,c])),used=new Set(registry.clubs.flatMap(c=>c.members.map(p=>norm(p.name))));
   return {...registry,completionPolicy:POLICY,clubs:registry.clubs.map(c=>{const club=byId.get(c.id)||{id:c.id,base:65};return {...c,completion:{policy:POLICY,base:club.base??65,country:club.country||'FR',target:target(club.base)},members:completeClub({databaseId,club,members:c.members},used).members};})};
  }
- return {POLICY,FUNCTIONS,MINIMUM,EXTRA,norm,hash,role,capabilities,coverage,target,profile,uniqueProfile,completeClub,completeRegistry};
+ return {POLICY,FUNCTIONS,MINIMUM,EXTRA,norm,hash,role,careerRole,capabilities,coverage,target,profile,uniqueProfile,completeClub,completeRegistry};
 }
 module.exports={factory,...factory()};

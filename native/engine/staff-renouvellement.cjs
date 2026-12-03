@@ -89,17 +89,35 @@ function planifier(membres, x) {
 
 // Recrues pures : postes manquants {role:n}, candidats {id, role, level, estime, ansMax}, plafond de niveau.
 // Il prend le meilleur à sa portée (selon son estimation) ; si personne n'est à sa portée, le moins exigeant.
-function recruter(manques, candidats, plafond) {
+function recruter(manques, candidats, plafond, medicaux = null) {
   const pris = new Set(), out = [];
+  const choisir = (role, qualifie) => {
+    const libres = candidats.filter(c => c.role === role && !pris.has(c.id) && c.ansMax >= 1 && (!qualifie || qualifie(c)));
+    if (!libres.length) return null;
+    const aPortee = libres.filter(c => c.level <= plafond)
+      .sort((a, b) => b.estime - a.estime || (a.id < b.id ? -1 : 1));
+    const c = aPortee[0] ?? libres.sort((a, b) => a.level - b.level || (a.id < b.id ? -1 : 1))[0];
+    pris.add(c.id);
+    out.push({ id: c.id, role, ans: Math.min(2, c.ansMax) });
+    return c;
+  };
   for (const role of ROLES) {
-    for (let n = 0; n < (manques[role] ?? 0); n++) {
-      const libres = candidats.filter(c => c.role === role && !pris.has(c.id) && c.ansMax >= 1);
-      if (!libres.length) break;
-      const aPortee = libres.filter(c => c.level <= plafond)
-        .sort((a, b) => b.estime - a.estime || (a.id < b.id ? -1 : 1));
-      const c = aPortee[0] ?? libres.slice().sort((a, b) => a.level - b.level || (a.id < b.id ? -1 : 1))[0];
-      pris.add(c.id);
-      out.push({ id: c.id, role, ans: Math.min(2, c.ansMax) });
+    let recrues = 0;
+    if (role === 'medical' && medicaux) {
+      const equipe = medicaux.slice();
+      for (const [fonction, minimum] of Object.entries(MEDICAL_MINIMUM)) {
+        let couverts = completion.coverage(equipe, MEDICAL_MINIMUM)[fonction];
+        while (couverts < minimum) {
+          const c = choisir(role, p => completion.coverage([...equipe, p], MEDICAL_MINIMUM)[fonction] > couverts);
+          if (!c) break;
+          equipe.push(c);
+          recrues++;
+          couverts++;
+        }
+      }
+    }
+    for (let n = recrues; n < (manques[role] ?? 0); n++) {
+      if (!choisir(role)) break;
     }
   }
   return out;
@@ -157,9 +175,10 @@ function dsStaffObserver(forcee){
  // 2. Postes vides : remplacement sur le marché du staff.
  const presents={};for(const p of dsStaffPeople())if(p.clubId===S.club)presents[p.role]=(presents[p.role]||0)+1;
  const manques={};let total=0;for(const r of nativeStaffRenouvellement.ROLES){const n=Math.max(0,(besoin[r]||0)-(presents[r]||0));if(n){manques[r]=n;total+=n;}}
- if(total){
-  const cand=libres().map(p=>({id:p.id,role:p.role,level:p.level,estime:dsStaffEstime(p,ev),ansMax:p.retireAge-p.age}));
-  for(const r of nativeStaffRenouvellement.recruter(manques,cand,plafond)){
+  const medicaux=mois===7||mois===8?dsStaffPeople().filter(p=>p.clubId===S.club&&p.role==='medical'):null;
+  if(total||medicaux){
+   const cand=libres().map(p=>({id:p.id,role:p.role,roleLabel:p.roleLabel,level:p.level,estime:dsStaffEstime(p,ev),ansMax:p.retireAge-p.age}));
+   for(const r of nativeStaffRenouvellement.recruter(manques,cand,plafond,medicaux)){
    const p=dsStaffPeople().find(x=>x.id===r.id);
    if(p&&dsStaffSigner('hire',p,r.ans))lot.recrues.push({name:p.name,role:p.roleLabel,level:p.level});else lot.refus++;
   }
