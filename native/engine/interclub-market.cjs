@@ -304,10 +304,14 @@ function factory(){
   const seller=S.clubs[p.sellerId],buyer=S.clubs[p.buyerId],player=seller?.players.find(q=>q.id===p.playerId);
   if(!player||!buyer||buyer.id===S.club||buyer.id===seller.id||!integer(p.fee,0,1000000000)||!integer(p.salary,1000,100000))return null;
   if((typeof calAccordAchat==='function'&&calAccordAchat(player.id))||(typeof calIAReserve==='function'&&calIAReserve(player.id)))return null;
-  const departs=departsConclus().get(seller.id)??null;
-  if(departs?.has(player.id))return null;
-  const q=quote(seller,player,loanIds(),null,false,departs);
-  if(q.releaseReason||q.clauseRequise||p.fee>indemnitePlafond(player)||!affordable(buyer,p.fee,p.salary,true))return null;
+  // Ces contrôles à la clôture du duel ont été introduits avec le plafond.
+  // Une décision du journal antérieure avait déjà engagé les deux clubs.
+  if(!globalThis.nativeRejeuAnciensTransferts){
+   const departs=departsConclus().get(seller.id)??null;
+   if(departs?.has(player.id))return null;
+   const q=quote(seller,player,loanIds(),null,false,departs);
+   if(q.releaseReason||q.clauseRequise||p.fee>indemnitePlafond(player)||!affordable(buyer,p.fee,p.salary,true))return null;
+  }
   const d=differe();
   if(d&&d.bascule){calIANouvelAccord(buyer,seller,player,p.fee,p.salary,Math.max(1,player.contractEnd-S.season));return {deferred:true,buyerId:buyer.id};}
   seller.players=seller.players.filter(q=>q.id!==player.id);buyer.players.push(player);seller.cash+=p.fee;buyer.cash-=p.fee;

@@ -271,11 +271,19 @@ function factory() {
    || (typeof calRaisonRetraite === 'function' && calRaisonRetraite(joueur))) {
    return { ...a, statut: 'abandonne' };
   }
-  // Ancien accord non payé : le vendeur reprend la négociation au montant désormais autorisé.
-  if (a.etape >= 3 && entier(a.indemnite)) {
+  // Dans un duel au club, notre prix accepté n'est pas encore dans a.indemnite.
+  // Comme pour un accord non payé, le vendeur peut reprendre la négociation au plafond.
+  const duelClub = a.etape === 2 && a.rival?.statut === 'en_lice' && a.rival.etape === 'club';
+  const prix = duelClub ? a.rival.notre : a.indemnite;
+  if ((duelClub || a.etape >= 3) && entier(prix)) {
    const clause = typeof clauseJoueur === 'function' ? clauseJoueur(joueur, a.clubId)?.montant : null;
-   const montant = IM().bornerIndemnite(a.indemnite, IM().indemnitePlafond(joueur), clause);
-   if (montant < a.indemnite) {
+   const plafond = IM().indemnitePlafond(joueur);
+   const montant = IM().bornerIndemnite(prix, plafond, clause);
+   // Garder le duel si l'offre rivale respecte le plafond ou si un palier permet de lever la clause.
+   const reouvrir = duelClub
+    ? a.rival.transfert?.fee > plafond && ['leger', 'fort'].every(palier => montantSurenchere(a, palier) <= prix)
+    : montant < prix;
+   if (reouvrir) {
     const { rival, ...dossier } = a;
     return { ...dossier, etape: 2, club: { ...a.club, demandeMin: montant, raison: 'Plafond de l’indemnité atteint.' },
      indemnite: null, accord: null, contrat: null, agent: { demande: null }, reaction: null, propositions: { n: 0, max: R().propositionsMax } };
@@ -294,7 +302,10 @@ function factory() {
  }
  function transfertRival(a) {
   const r = a.rival, t = r?.transfert;
-  return r?.statut === 'en_lice' && t && IM().rivalPrend({ playerId: a.playerId, sellerId: a.clubId, buyerId: r.clubId, fee: t.fee, salary: t.salary });
+  if (r?.statut !== 'en_lice') return false;
+  const transfert = t && IM().rivalPrend({ playerId: a.playerId, sellerId: a.clubId, buyerId: r.clubId, fee: t.fee, salary: t.salary });
+  if (!transfert && globalThis.nativeRejeuAnciensTransferts) fail('transfert du rival impossible');
+  return transfert;
  }
  function fermerSansRival(a) {
   if (a.rival?.statut === 'en_lice') a.rival.statut = 'ecarte';
@@ -822,10 +833,7 @@ function factory() {
   if (refus) throw Error(refus);
   const avant = estimationRival(s, a, montant);
   let reel = scoreRival(s, a, montant) >= 1 ? 'ok' : 'non';
-  if (reel === 'non' && !transfertRival(a)) {
-   if (globalThis.nativeRejeuAnciensTransferts) { fermerSansRival(a); return reponse(a); }
-   reel = 'ok';
-  }
+  if (reel === 'non' && !transfertRival(a)) reel = 'ok';
   ouvrirEchange(a, { de: 'nous', kind: 'rival', montant, unite: club ? 'eur' : 'eur_sem', ...(club ? {} : { saisons: r.saisons }), verdict: reel, delta: delta(reel, VERDICT_ACCUEIL[avant]) });
   r.notre = montant;
   if (reel !== 'ok') { perdre(a); return reponse(a); }
