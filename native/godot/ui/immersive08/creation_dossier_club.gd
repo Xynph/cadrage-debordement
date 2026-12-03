@@ -176,7 +176,8 @@ static func ajuster(lower: ScrollContainer, more: VBoxContainer, banner: Control
 		return
 	var photo := more.get_node_or_null("CreationPhotoVille") as Control
 	if photo != null and photo.visible:
-		var minimum := maxf(64.0, photo.size.x * .18) + 1.0
+		# Entier : la hauteur relue est en simple précision, un plancher à virgule figerait la boucle sur la photo.
+		var minimum := ceilf(maxf(64.0, photo.size.x * .18)) + 1.0
 		if photo.custom_minimum_size.y > minimum:
 			photo.custom_minimum_size.y = maxf(minimum, photo.custom_minimum_size.y - ceilf(manque))
 			return

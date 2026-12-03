@@ -561,6 +561,7 @@ func dossier_club_monde() -> void:
 		if resolution.y == 900: await dossier_donnees_absentes()
 	await fenetre_palmares()
 	await dossiers_charges()
+	await repli_sans_figer()
 
 ## Les dossiers les plus chargés (défi, saison passée, palmarès long) tiennent aussi, palmarès en lignes au-dessus de 720p.
 func dossiers_charges() -> void:
@@ -578,6 +579,8 @@ func dossiers_charges() -> void:
 		for resolution: Vector2i in [Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(1920, 1080)]:
 			root.size = resolution
 			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(resolution)
+			# Un second clic sur un défi le désélectionne : repartir sans défi à chaque taille.
+			app.management_ui.erase("creation_challenge")
 			app._render()
 			await settle(12)
 			await press(cas[1])
@@ -588,8 +591,41 @@ func dossiers_charges() -> void:
 			var photo := node("CreationPhotoVille")
 			if resolution.y > 720:
 				check(visible_dossier(liste), "Dossier chargé %s · %s : palmarès en lignes" % [cas[0], resolution])
+			if cas[0] == "defi":
+				check(app.root_content.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.ends_with("(défi)")),
+					"Dossier chargé défi · %s : le défi reste choisi" % resolution)
 			geometrie_dossier(resolution, palmares, photo if visible_dossier(photo) else null)
 			await shot("dossier-charge-%s-%dx%d" % [cas[0], resolution.x, resolution.y])
+
+## Photo à son plancher et place toujours insuffisante : le palmarès doit se replier. Largeur 408 : 408 × 0,18 + 1
+## n’est pas exact en simple précision.
+func repli_sans_figer() -> void:
+	var Dossier = load("res://ui/immersive08/creation_dossier_club.gd")
+	var lower := ScrollContainer.new()
+	var more := VBoxContainer.new()
+	var banner := Control.new()
+	for i in 3: banner.add_child(Control.new())
+	var photo := Control.new()
+	photo.name = "CreationPhotoVille"
+	photo.custom_minimum_size.y = 200.0
+	var liste := Control.new()
+	liste.name = "CreationPalmaresListe"
+	liste.custom_minimum_size.y = 400.0
+	var bouton := Button.new()
+	bouton.name = "CreationPalmaresBouton"
+	bouton.visible = false
+	for enfant: Control in [photo, liste, bouton]: more.add_child(enfant)
+	for noeud: Control in [lower, more, banner]: root.add_child(noeud)
+	lower.size = Vector2(408, 100)
+	more.size = Vector2(408, 10)
+	await settle(4)
+	for passe in 6:
+		Dossier.ajuster(lower, more, banner, null)
+		await settle(2)
+	check(is_equal_approx(photo.size.x, 408.0) and not liste.visible and bouton.visible,
+		"Photo au plancher et place insuffisante : le palmarès se replie (photo %s)" % photo.custom_minimum_size.y)
+	for noeud: Control in [lower, more, banner]: noeud.queue_free()
+	await settle(2)
 
 func choisir_bath_dossier() -> Dictionary:
 	var Kit = preload("res://ui/creation_options/kit.gd")
