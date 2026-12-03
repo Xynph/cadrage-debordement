@@ -114,8 +114,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			var info_route := ClubMail.stop_route(m, m.model.meta.advanceUntilEvent.stop)
 			if not info_route.is_empty(): m.route = info_route
 		# Mémoire de « Continuer » : le dernier écran où il a mené (tirage varié ou écran imposé par le moteur).
-		if received_command == CareerProgression.CONTINUE_COMMAND and m.route != route_before:
-			m.set_meta(ContinuerArrivee.META_DERNIER, m.route)
+		if received_command == CareerProgression.CONTINUE_COMMAND and arrivee.is_empty() and m.route != route_before:
+			ContinuerArrivee.memoriser_destination(m, m.route)
 			if m.route != ContinuerArrivee.BUREAU: m.set_meta(ContinuerArrivee.META_SERIE_BUREAU, 0)
 	if m.bridge.last_response_ok and m.last_command in ["new_career","next_season","import","restore_checkpoint"] and m._has_career():
 		m.table_division = str(m.model.meta.get("leagueId", "elite"))

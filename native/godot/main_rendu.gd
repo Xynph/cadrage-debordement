@@ -39,21 +39,17 @@ static func render_screen(m: Control, remember_ui: bool) -> void:
 	if remember_ui: SquadViews.U.remember(m)
 	SquadViews.U.sync(m)
 	# Les anciennes cibles Presse peuvent aussi arriver directement du moteur, sans passer par _navigate.
-	var presse_heritee: bool = m.route == "Presse"
-	if presse_heritee:
+	if m.route == "Presse":
 		m.route = "Classements"
-		if not m.management_ui.get("competition") is Dictionary: m.management_ui.competition = {}
-		m.management_ui.competition.tab = "revue"
-		m.management_ui.erase("competition_page")
+		load("res://ui/immersive08/revue_de_presse.gd").preparer_arrivee(m)
 		if m.get_meta(ContinuerArrivee.META_DERNIER, "") == "Presse":
-			m.set_meta(ContinuerArrivee.META_DERNIER, m.route)
+			ContinuerArrivee.memoriser_destination(m, "Presse")
 	if m.route != "Accueil" and m.has_meta("accueil_sub"): m.remove_meta("accueil_sub")
 	m.call_deferred("_refresh_coach")
 	m.call_deferred("_observe_navigation")
 	for chapter: Dictionary in m.NAV_CHAPTERS:
 		if m.route in chapter.routes: m.chapter_routes[chapter.label] = m.route
 	if is_instance_valid(m.contextual_director) and m.contextual_director.render_if_needed(): return
-	if presse_heritee and m._has_career(): ContinuerArrivee.marquer_vu(m, m.route)
 	if Immersive.render(m):
 		if is_instance_valid(m.contextual_director): m.contextual_director.call_deferred("install_entrypoints")
 		return

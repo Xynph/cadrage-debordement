@@ -13,6 +13,7 @@ const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
 const A = preload("res://ui/immersive08/dans_le_monde_actus.gd")
 const Donnees = preload("res://ui/immersive08/revue_de_presse_donnees.gd")
+const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const TRAME := preload("res://ui/immersive08/canvas_presse_trame_papier.gdshader")
 
@@ -88,6 +89,12 @@ class Marque extends Control:
 static func _etat(app: Control) -> Dictionary:
 	if not app.management_ui.get("revue") is Dictionary: app.management_ui["revue"] = {"vue": "journal", "page": 0, "filtre": "", "recherche": ""}
 	return app.management_ui.revue
+
+static func preparer_arrivee(app: Control, articles: Array = []) -> void:
+	if not app.management_ui.get("competition") is Dictionary: app.management_ui.competition = {}
+	app.management_ui.competition.tab = "revue"
+	app.management_ui.erase("competition_page")
+	_etat(app).merge({"vue": "journal", "page": 0, "articles_arrivee": articles, "date_arrivee": app.model.get("meta", {}).get("calendarToday", "")}, true)
 
 # ---- Outils de composition (coordonnées du gabarit 2248, puis × densité) ---------------------------------------------------
 
@@ -236,22 +243,20 @@ static func _zone(parent: Node, zone: Rect2, action: Callable, id: String, aide:
 ## Construit l'onglet sur la page de Compétitions (`page`) ; rend le bas du contenu (unités du gabarit).
 static func construire(page) -> float:
 	var app: Control = page.app
-	var presse: Dictionary = app.model.get("clubLife", {}).get("press", {}) if app.model.get("clubLife") is Dictionary else {}
 	var etat := _etat(app)
-	if presse.is_empty():
+	if not Donnees.disponible(app.model):
 		var vide := D.rect(page, Rect2(0, HAUT + 20, W, 300), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 		vide.name = "RevueVide"
 		D.text(vide, 40, 90, "REVUE DE PRESSE INDISPONIBLE", 34, Charte.IVOIRE, 800, 900).add_theme_font_override("font", Charte.TITRE_FICHE)
 		D.text(vide, 40, 150, "La revue de presse sera disponible après création d’une carrière.", 22, Charte.IVOIRE_2, 500, 1400, HORIZONTAL_ALIGNMENT_LEFT, true)
 		return 1240.0
-	var numero := Donnees.numero(app.model)
+	var articles: Array = etat.get("articles_arrivee", []) if etat.get("date_arrivee") == app.model.get("meta", {}).get("calendarToday", "") else []
+	var numero := Donnees.numero(app.model, articles)
 	var archives := Donnees.archives(app.model)
 	var ctx := {"page": page, "app": app, "numero": numero, "archives": archives, "etat": etat, "gens": numero.signatures}
 	_sous_barre(page, ctx)
-	var bas := 0.0
-	if str(etat.get("vue", "journal")) == "historique": bas = _historique(page, ctx)
-	else: bas = _journal(page, ctx)
-	return bas
+	if str(etat.get("vue", "journal")) == "historique": return _historique(page, ctx)
+	return _journal(page, ctx)
 
 static func _pilule(page: Control, zone: Rect2, texte: String, choisi: bool, action: Callable, id: String) -> Button:
 	var b := Button.new()
@@ -435,6 +440,7 @@ static func _journal(page: Control, ctx: Dictionary) -> float:
 	_zone(feuille, boite, func(): _ouvrir(ctx, une), "RevueCitation", "Ouvrir l'article : " + str(une.titre))
 	cy += boite.size.y + 14
 	var breves: Array = n.breves
+	var breves_affichees: Array = []
 	if not breves.is_empty():
 		_filet(feuille, x2, cy, col_w, 3)
 		cy += 6
@@ -448,6 +454,7 @@ static func _journal(page: Control, ctx: Dictionary) -> float:
 			_filet(feuille, x2, cy + pas_b - 2, col_w, 1, FILET)
 			var cible := b
 			_zone(feuille, Rect2(x2, cy, col_w, pas_b - 3), func(): _ouvrir(ctx, cible), "RevueBreve%d" % k, "Ouvrir l'article : " + str(b.titre))
+			breves_affichees.append(b)
 			cy += pas_b
 	var bas2 := cy
 	y = maxf(bas1, maxf(bas2, bas3)) + 6.0
@@ -481,6 +488,7 @@ static func _journal(page: Control, ctx: Dictionary) -> float:
 	sep5.size.y = C.px(fin_bas - y)
 	y = fin_bas + 14.0
 	feuille.size.y = C.px(y)
+	ContinuerArrivee.marquer_journal(ctx.app, n.ordre.slice(0, 2 + Donnees.BAS) + breves_affichees, n.eligibles)
 	return y0 + y + 10.0
 
 static func _manchette_media(feuille: Control, ctx: Dictionary, j: Dictionary, x: float, y: float, droite: bool) -> void:
@@ -789,6 +797,8 @@ static func _article(ctx: Dictionary, a: Dictionary, lecture: Array) -> void:
 	var mx := lw - 128.0 - wm
 	_marque(fond, genre, mx - 52.0, 26, 30, Charte.IVOIRE)
 	_t(fond, mx, 28, wm + 10, nom_media, f_media, tm, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "ArticleMedia")
+	var eligibles: Array = ctx.numero.eligibles
+	if str(a.cle) in eligibles: ContinuerArrivee.marquer_journal(ctx.app, [a], eligibles)
 
 ## Pose le titre, la signature, le chapeau, la photo et le texte de l'article dans `fond` ; rend le bas du contenu.
 ## `avec_nav` : ajoute aussi la navigation (précédent, suivant, à lire aussi) au pied de la fenêtre de hauteur `lh`.
