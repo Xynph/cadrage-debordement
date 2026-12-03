@@ -297,10 +297,13 @@ function fabrique(){
     continue;
    }
    if(kind==='card'&&s.incident===true&&team!==null&&acteur){
-    // Décision de Léo (03/12, choix A) : un 2e jaune (red20) compte comme un jaune, comme sur la feuille d'équipe et dans la presse,
-    // mais l'exclusion du joueur reste définitive.
-    const rouge=s.card==='red'||s.cause==='red';
-    const definitif=rouge||s.card==='red20'||s.cause==='red20';
+    // Décision de Léo (03/12, choix A) : un 2e jaune (red20 après un jaune du même joueur) compte comme un jaune,
+    // comme sur la feuille d'équipe et dans la presse ; l'exclusion du joueur reste définitive.
+    // Un rouge de 20 minutes donné directement reste un rouge.
+    const vingt=s.card==='red20'||s.cause==='red20';
+    const secondJaune=vingt&&acteur.j.cartonsJaunes>0;
+    const rouge=s.card==='red'||s.cause==='red'||vingt&&!secondJaune;
+    const definitif=rouge||vingt;
     if(rouge)acteur.j.cartonsRouges++;else acteur.j.cartonsJaunes++;
     exclus.set(acteur.id,definitif?Infinity:min+10);versionExclus++;
     // Le carton sanctionne la dernière pénalité de son équipe : elle revient au joueur sanctionné.
