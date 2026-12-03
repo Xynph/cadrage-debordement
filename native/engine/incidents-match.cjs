@@ -145,7 +145,7 @@ function factory(){
  }
  function applyChoice(l,c,st,id){
   const sh=l.sheets[c.side],rec=l.subs[st.r],abbr=abbrOf(l,c.side);
-  ENTREES_FRAICHEUR.delete(rec);
+  if(bancRules(l))ENTREES_FRAICHEUR.delete(rec);
   if(c.type==='entrant'){
    const auto=c.entrant,before=sh.initial.includes(id)||l.subs.slice(0,st.r).some(s=>s.side===c.side&&s.in===id);
    sh.on[c.slot]=id;sh.bench=sh.bench.filter(x=>x!==id);sh.bench.push(auto);

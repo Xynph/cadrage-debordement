@@ -54,7 +54,12 @@ function addEvent(l,text,type='play',meta={}){const scene=captureMatchAction(l,t
 // Existing fixtures without this profile retain their original rules until completion.
 const MATCH_RULES='fr-pro-2025';
 function revisedRules(l){return l.rulesProfile===MATCH_RULES}
-function initializeMatchRules(l){l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
+// Banc v1 : huit remplacements définitifs, retours seulement dans les cas de la règle 3. Une rencontre créée avant
+// (direct d'une ancienne sauvegarde, ligne de journal sans marque `banc`) garde les quatre retours tactiques jusqu'au bout.
+const BANC_VERSION=1;
+function bancRegime(){return typeof nativeBancVersion==='undefined'?BANC_VERSION:nativeBancVersion}
+function bancRules(l){return l?.bancVersion===BANC_VERSION}
+function initializeMatchRules(l){if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
 function replacementRed(l,side,slot){return l.sheets[side].redCards?.find(c=>c.slot===slot&&!c.filled&&c.until!==null&&c.until<=l.minute)}
 // Protocole commotion (native/engine/club-support.cjs, carrière Monde) : choc à la tête pendant le match (HIA1 avec
 // remplacement temporaire, ou sortie définitive sur signes évidents), puis diagnostic après la rencontre.
@@ -63,7 +68,7 @@ function commotionProtocol(){return typeof nativeSystems!=='undefined'?nativeSys
 function matchIncidents(){return typeof nativeSystems!=='undefined'?nativeSystems.domain('matchIncidents')||null:null}
 function hiaBlocked(l,side,id){return !!l.hia&&l.hia.some(h=>h.side===side&&h.id===id&&(h.etat==='en_cours'||h.etat==='definitif'))||!!matchIncidents()?.blocked(l,side,id)}
 function replacementsLeft(l,side){
- if(!revisedRules(l))return Math.max(0,8-l.sheets[side].subs);
+ if(!revisedRules(l)||!bancRules(l))return Math.max(0,8-l.sheets[side].subs);
  const permanent=l.subs.filter(s=>s.side===side&&['tactical','replacement','red20','blessure','commotion'].includes(s.reason)).length;
  const blood=(l.incidents||[]).filter(x=>x.side===side&&x.kind==='saignement'&&['apte','definitif'].includes(x.etat)).length;
  const hia=(l.hia||[]).filter(x=>x.side===side&&x.kind==='hia1'&&['apte','definitif'].includes(x.etat)).length;
@@ -87,12 +92,15 @@ function legalChange(l,side,slot,incoming,reason='tactical',credit=false){
  if(l.finished||!Number.isInteger(slot)||slot<0||slot>=15||![0,1].includes(side))return false;
  const sh=l.sheets[side],out=sh.on[slot],p=matchPlayer(l,side,incoming);
  if(!p||p.injury||hiaBlocked(l,side,incoming)||!sh.bench.includes(incoming)||sh.on.includes(incoming)||sh.sentOff.includes(incoming)||sh.cards.some(c=>c.id===incoming&&c.until>l.minute)||sh.cards.some(c=>c.id===out&&c.until>l.minute))return false;
- if(!slotEligible(p,slot)&&!frontEmergencyAllowed(l,side,slot,reason,credit))return false;
+ const banc=bancRules(l);
+ if(!slotEligible(p,slot)&&!(banc&&frontEmergencyAllowed(l,side,slot,reason,credit)))return false;
  if(!revisedRules(l))return !!out&&sh.subs<8&&!sh.used.includes(incoming);
- const designated=frontRowRules(l)&&sh.front.held.some(h=>h.id===incoming&&h.mode==='cover');
+ const designated=banc&&frontRowRules(l)&&sh.front.held.some(h=>h.id===incoming&&h.mode==='cover');
  if(!sh.nominated.includes(incoming)||frontRowRules(l)&&frontLocked(l,side,incoming)&&!designated)return false;
- if(frontRowRules(l)&&slot<3&&out&&reason==='tactical'&&sh.front.exclusions.some(e=>e.slot===slot&&frontCaseActive(l,e,'yellow')))return false;
+ if(frontRowRules(l)&&slot<3&&out&&(reason==='tactical'||!banc)&&sh.front.exclusions.some(e=>e.slot===slot&&frontCaseActive(l,e,'yellow')))return false;
  if(!out)return !!replacementRed(l,side,slot);
+ // Ancien cadre : quatre retours tactiques.
+ if(!banc)return !sh.used.includes(incoming)||sh.tacticalReturns<4;
  const temporary=reason==='saignement'||reason==='hia';
  const frontInjury=slot<3&&slotEligible(matchPlayer(l,side,out),slot)&&(reason==='blessure'||reason==='commotion');
  if(temporary||frontInjury&&sh.used.includes(incoming))return true;
@@ -109,9 +117,10 @@ function revisedSub(l,side,slot,incoming){
  sh.bench=sh.bench.filter(id=>id!==incoming);
  if(!red)sh.bench.push(out);else red.filled=true;
  sh.on[slot]=incoming;if(frontRowRules(l))sh.front.held=sh.front.held.filter(h=>h.id!==incoming);if(!returning)sh.used.push(incoming);
- sh.subs++;l.subs.push({minute:l.minute,side,out,in:incoming,reason:red?'red20':returning?'replacement':'tactical',returning});
+ const banc=bancRules(l);if(!banc&&returning&&!red)sh.tacticalReturns++;
+ sh.subs++;l.subs.push({minute:l.minute,side,out,in:incoming,reason:red?'red20':returning&&banc?'replacement':'tactical',returning});
  recordUncontestedSlot(l,side,slot,incoming);
- addEvent(l,`${S.clubs[l.pair[side]].abbr} · ${p.name} ${returning?'revient en jeu et remplace':'remplace'} ${matchPlayer(l,side,out)?.name||'le joueur exclu'}${subPoste(slot,p)}${red?' après les 20 minutes d’exclusion collective':''}.`,'sub',{team:side,actor:incoming});
+ addEvent(l,`${S.clubs[l.pair[side]].abbr} · ${p.name} ${returning?'revient en jeu et remplace':'remplace'} ${matchPlayer(l,side,out)?.name||'le joueur exclu'}${subPoste(slot,p)}${red?' après les 20 minutes d’exclusion collective':returning&&!banc?' (retour tactique '+sh.tacticalReturns+'/4)':''}.`,'sub',{team:side,actor:incoming});
  return true;
 }
 function giveMatchCard(l,side,id,kind='yellow'){

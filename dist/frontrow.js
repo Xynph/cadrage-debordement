@@ -27,7 +27,7 @@ function frontEmergencyAllowed(l,side,slot,reason='tactical',credit=false){
 // L'indice du premier événement distingue aussi les mouvements faits dans la même minute.
 // En cas de choix du manager, le journal garde la trace du premier entrant filmé.
 function recordUncontestedSlot(l,side,slot,id,sub=l.subs.at(-1)){
- if(!frontRowRules(l)||slot>=3)return;
+ if(!bancRules(l)||!frontRowRules(l)||slot>=3)return;
  if(slotEligible(matchPlayer(l,side,id),slot)){
   const sh=l.sheets[side];
   if(sh.front.uncontested&&l.subs.some(s=>s.side===side&&s.uncontestedSlot===slot)&&
@@ -84,7 +84,7 @@ function recalledFrontDonor(l,side,e,id){
  });
 }
 function reconcileFrontRow(l,side,prepare=false){
- const sh=l.sheets[side],f=sh.front;
+ const sh=l.sheets[side],f=sh.front,banc=bancRules(l);
  // A returning suspended specialist may replace the temporary specialist. The
  // nominated player then returns separately; neither return is a tactical re-entry.
  for(const e of f.exclusions){
@@ -95,7 +95,7 @@ function reconcileFrontRow(l,side,prepare=false){
   if(cover){
    sh.bench.push(cover);recordFrontMove(l,side,cover,e.id,'frontreturn');
    const slot=e.releaseSlot;
-   if(sh.on[slot]===null&&!f.held.some(h=>h.slot===slot)&&!sh.redCards.some(c=>c.slot===slot&&!c.filled)){
+   if(banc&&sh.on[slot]===null&&!f.held.some(h=>h.slot===slot)&&!sh.redCards.some(c=>c.slot===slot&&!c.filled)){
     // Another yellow can return first and send this case's specialist back to the bench.
     const recall=l.subs.findLast(s=>s.side===side&&s.reason==='frontcover'&&s.out===e.id&&s.minute>=e.until-10);
     // Si le joueur désigné a déjà remplacé un coéquipier, le spécialiste occupe sa place libérée.
@@ -116,7 +116,7 @@ function reconcileFrontRow(l,side,prepare=false){
  for(let slot=0;slot<3;slot++){
   if(sh.on[slot]&&frontAvailable(l,side,sh.on[slot])&&slotEligible(matchPlayer(l,side,sh.on[slot]),slot))continue;
   // Le poste simulé est déjà occupé. Relever son occupant par un changement autorisé conserve les 23.
-  if(sh.on[slot]&&l.subs.some(s=>s.side===side&&s.uncontestedSlot===slot&&s.in===sh.on[slot])){
+  if(banc&&sh.on[slot]&&l.subs.some(s=>s.side===side&&s.uncontestedSlot===slot&&s.in===sh.on[slot])){
    const specialist=eligibleChanges(l,side,slot).find(p=>slotEligible(p,slot));
    if(specialist)makeSub(l,side,slot,specialist.id);
    continue;
@@ -126,7 +126,7 @@ function reconcileFrontRow(l,side,prepare=false){
   if(!candidate)continue;
   // The extra player removed for uncontested scrums has already vacated a place.
   // If that player now covers the front row, their own place is the release slot.
-  const carence=f.held.find(h=>h.id===candidate.id&&h.mode==='carence');
+  const carence=banc&&f.held.find(h=>h.id===candidate.id&&h.mode==='carence');
   if(carence&&matchQuotaAllows(l,side,null,candidate.id,slot)){
    const e=red?f.exclusions[red.frontCase]:f.exclusions.findLast(e=>e.slot===slot&&!e.closed);
    if(e){
@@ -145,7 +145,7 @@ function reconcileFrontRow(l,side,prepare=false){
   // Choix du manager (native/engine/incidents-match.cjs) : joueurs qui pourraient sortir à la place du choix du staff.
   const incidents=typeof matchIncidents==='function'?matchIncidents():null,sortants=incidents?.sortants(l,side,candidate.id,slot);
   sh.on[donor.slot]=null;sh.bench=sh.bench.filter(id=>id!==candidate.id);sh.bench.push(donor.id);sh.on[slot]=candidate.id;
-  f.held=f.held.filter(h=>h.id!==candidate.id);
+  if(banc)f.held=f.held.filter(h=>h.id!==candidate.id);
   f.exclusions[caseIndex].releaseSlot=donor.slot;f.held.push({id:donor.id,slot:donor.slot,caseIndex,mode:'cover'});
   recordFrontMove(l,side,donor.id,candidate.id,'frontcover');
   addEvent(l,`${S.clubs[l.pair[side]].abbr} · ${candidate.name} entre au poste de ${POS[slot].toLowerCase()}. Le staff fait sortir ${donor.p.name} pour conserver une première ligne qualifiée, sans rétablir l’effectif.`,'sub');
@@ -153,7 +153,7 @@ function reconcileFrontRow(l,side,prepare=false){
  }
  const uncontested=[0,1,2].some(slot=>!sh.on[slot]||!frontAvailable(l,side,sh.on[slot])||!slotEligible(matchPlayer(l,side,sh.on[slot]),slot));
  if(uncontested!==f.uncontested){
-  const carence=f.exclusions.length?'carence en première ligne. Les mêlées deviennent non disputées ; la réduction supplémentaire d’effectif s’applique.':'carence en première ligne. Les mêlées deviennent non disputées.';
+  const carence=f.exclusions.length||!banc?'carence en première ligne. Les mêlées deviennent non disputées ; la réduction supplémentaire d’effectif s’applique.':'carence en première ligne. Les mêlées deviennent non disputées.';
   addEvent(l,`${S.clubs[l.pair[side]].abbr} : ${uncontested?carence:'une première ligne qualifiée est disponible. Les mêlées peuvent de nouveau être disputées.'}`,'card');
  }
  f.uncontested=uncontested;
@@ -165,7 +165,7 @@ function reconcileFrontRow(l,side,prepare=false){
   if(activePlayers(l,side).length>=target)break;
   const source=f.exclusions[red.frontCase],vacancies=[source.releaseSlot,...sh.on.map((id,i)=>id===null?i:null)].filter((slot,i,a)=>
    Number.isInteger(slot)&&sh.on[slot]===null&&a.indexOf(slot)===i&&
-   !sh.redCards.some(c=>c.slot===slot&&slot>=3&&!c.filled)&&
+   !(banc&&sh.redCards.some(c=>c.slot===slot&&slot>=3&&!c.filled))&&
    !f.held.some(h=>h.slot===slot&&frontCaseActive(l,f.exclusions[h.caseIndex],'yellow')));
   for(const slot of vacancies){
    const candidate=sh.bench.map(id=>matchPlayer(l,side,id)).filter(p=>p&&frontAvailable(l,side,p.id)&&slotEligible(p,slot)&&!f.held.some(h=>h.id===p.id&&frontCaseActive(l,f.exclusions[h.caseIndex],'yellow'))&&matchQuotaAllows(l,side,null,p.id,slot)).sort((a,b)=>fitScore(b)-fitScore(a))[0];

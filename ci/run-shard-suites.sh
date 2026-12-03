@@ -296,6 +296,9 @@ budget() {
     tests/clubs-geres-mutations.cjs|tests/effectif-sans-plancher.cjs|tests/calendrier-mutations.cjs) echo 540s ;;
     # Remplaçants (lot K3) sur 5 sauvegardes Monde figées + carrière recréée : 158 s en local (03/12/2026), 180 s dépassées en CI (PR #1518) ; budget ≈ 3 fois.
     tests/match-remplacants.cjs) echo 480s ;;
+    # Rejeu du journal et banc v1 : barrage japonais préparé, une partie jouée puis trois rejeux ; 81 et 113 s en local
+    # (03/12/2026), plus de la moitié du délai par défaut. Budget ≈ 3 fois, comme les carrières Monde ci-dessus.
+    tests/reprise-journal-banc-marque.cjs|tests/reprise-journal-banc-mele.cjs) echo 360s ;;
     *) echo 180s ;;
   esac
 }

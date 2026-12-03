@@ -111,7 +111,7 @@ function fabrique(){
   const n=Math.max(0,Math.min(events.length,Number.isInteger(options.borne)?options.borne:events.length));
   const premier=events.find(e=>e?.scene)||events[0]||{};
   const base=String(options.cle||'')+'#'+empreinte(String(premier.text||'')+'|'+JSON.stringify(premier.scene?.on||[]));
-  const infos=options.joueurs&&typeof options.joueurs==='object'?options.joueurs:{};
+  const infos=options.joueurs&&typeof options.joueurs==='object'?options.joueurs:{},ancienBanc=options.ancienBanc===true;
   const joueurs={},equipes=[0,1].map(()=>({rucks:0,touches:{lancers:0,gagnees:0},melees:{introductions:0,gagnees:0},faitsPossession:0}));
   let on=[[],[]],possession=0,territoire=50,derniereMinute=null,fini=false;
   const exclus=new Map(); // id → minute de retour (Infinity : rouge)
@@ -300,7 +300,8 @@ function fabrique(){
     // Décision de Léo (03/12, choix A) : un 2e jaune (red20 après un jaune du même joueur) compte comme un jaune,
     // comme sur la feuille d'équipe et dans la presse ; l'exclusion du joueur reste définitive.
     // Un rouge de 20 minutes donné directement reste un rouge.
-    const vingt=s.card==='red20'||s.cause==='red20';
+    // Rencontre d'avant le banc v1 (options.ancienBanc) : un rouge de 20 minutes comptait comme un jaune de 10 minutes.
+    const vingt=!ancienBanc&&(s.card==='red20'||s.cause==='red20');
     const secondJaune=vingt&&acteur.j.cartonsJaunes>0;
     const rouge=s.card==='red'||s.cause==='red'||vingt&&!secondJaune;
     const definitif=rouge||vingt;

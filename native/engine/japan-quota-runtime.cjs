@@ -76,7 +76,7 @@ function factory(eligibility){
   return list(s,s.clubs[l.pair[side]],sh.on.filter(id=>!sh.cards.some(c=>c.id===id&&c.until>l.minute)));
  }
  function afterSuspensions(s,l,side,out=null,incoming=null,target=-1){
-  const sh=l.sheets[side],on=sh.on.slice(),from=out===null?-1:on.indexOf(out);
+  const sh=l.sheets[side],on=sh.on.slice(),from=out===null?-1:on.indexOf(out),banc=typeof bancRules!=='function'||bancRules(l);
   if(from>=0)on[from]=null;
   if(incoming!==null){
    const slot=target>=0?target:from>=0?from:on.indexOf(null);
@@ -87,11 +87,11 @@ function factory(eligibility){
    const specialist=on[e.slot];
    on[e.slot]=e.id;
    for(const hold of sh.front.held)if(hold.caseIndex===caseIndex&&!on[hold.slot]&&!sh.sentOff.includes(hold.id)){
-    const replacing=hold.mode==='cover'&&hold.id===incoming&&target!==e.slot;
+    const replacing=banc&&hold.mode==='cover'&&hold.id===incoming&&target!==e.slot;
     on[hold.slot]=replacing?specialist:hold.id;
    }
    const slot=e.releaseSlot;
-   if(specialist&&Number.isInteger(slot)&&!on[slot]&&!on.includes(specialist)&&
+   if(banc&&specialist&&Number.isInteger(slot)&&!on[slot]&&!on.includes(specialist)&&
       !sh.front.held.some(h=>h.slot===slot)&&!sh.redCards.some(c=>c.slot===slot&&!c.filled)&&
       frontNomineeReplaced(l,side,e,specialist))on[slot]=specialist;
    // A new temporary specialist is about to take the suspended player's

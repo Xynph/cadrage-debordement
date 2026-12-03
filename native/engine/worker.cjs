@@ -915,7 +915,9 @@ function createBridge(options={}){
   };
   // `w` : séances de la semaine en vigueur au début de la commande (programmeEnVigueur).
   const versionContrats=run('CONTRACT_RULES_VERSION');
-  const journalAppend=(command,payload,priorSeed,programme)=>{if(preMatch)return;try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);journal.append({c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats});}catch(e){const failure=Error('Décision non notée dans le journal de sauvegarde : '+e.message);failure.storageFailure=true;throw failure;}};
+  // `banc` : règles des remplacements des rencontres créées par la commande (dist/rugby.js, BANC_VERSION).
+  const versionBanc=run('BANC_VERSION');
+  const journalAppend=(command,payload,priorSeed,programme)=>{if(preMatch)return;try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);journal.append({c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,banc:versionBanc});}catch(e){const failure=Error('Décision non notée dans le journal de sauvegarde : '+e.message);failure.storageFailure=true;throw failure;}};
   // `planned` : sauvegarde complète prévue juste après la réponse (jour différé, voir dayAfter) : annoncée comme faite ;
   // si elle échoue, la commande suivante le dit.
   const autosaveMeta=(planned=null)=>journal?{policy:savePolicy(),lastSave:(planned??lastSavedKey)?.date??null,pending:planned?0:journal.count(),saved:planned?true:savedNow,notice:journalNotice}:null;
@@ -1763,11 +1765,14 @@ function createBridge(options={}){
      const a=actions[i];poserAncien(i);seed=a.s>>>0;peek('nativeSectionsFresh=false');projectionCache.clear();
      const version=regimeDe(a);
      if(![-3,-2,-1,1,versionContrats].includes(version)){reason=a.c+' : version des contrats inconnue';return i;}
+     // Sans marque `banc`, les rencontres créées par la ligne suivent les règles de remplacement du jeu de base.
+     const banc=a.banc===undefined?0:a.banc;
+     if(![0,versionBanc].includes(banc)){reason=a.c+' : version des remplacements inconnue';return i;}
      if(i===0&&version===-1)run('nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE)');
      if(adapter&&version>0){run('nativeCorrigerContrats()');adapter=false;}
-     ctx.nativeContractRulesVersion=version;ctx.nativeJournalReplay=true;
+     ctx.nativeContractRulesVersion=version;ctx.nativeJournalReplay=true;ctx.nativeBancVersion=banc;
      try{handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a);}catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeJournalReplay;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeBancVersion;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;
