@@ -27,5 +27,6 @@ test('Sons originaux : WAV déterministes, doux, bornés et fondus sans dépenda
  const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../native/godot/audio/assets/manifest.json'),'utf8'));
  assert.equal(manifest.version,1);assert.equal(manifest.recordings,false);assert.equal(manifest.third_party_assets,false);
  assert.equal(manifest.generator_sha256,crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../scripts/build-native-sounds.cjs'))).digest('hex'));
+ assert.deepEqual(manifest.sounds.map(item=>item.file),Object.keys(first),'une entrée de manifeste pour chaque son généré');
  for(const item of manifest.sounds){assert.equal(crypto.createHash('sha256').update(first[item.file]).digest('hex'),item.sha256);}
 });
