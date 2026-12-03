@@ -143,7 +143,7 @@ module.exports=function nativeSeasonRecapFactory(){
   return hasPlayoffZones&&!ctx.hasRelegation?'eliminated':'maintained';
  }
 
- function compute(m,club){
+ function compute(m,club,cloture){
   const W=CDWorldCareer,season=S.season,clubId=S.club,own=S.clubs[clubId];
   const leagueId=W.leagueId(S),league=S.worldMode.leagues[leagueId];
   if(!league||!own)return null;
@@ -224,7 +224,7 @@ module.exports=function nativeSeasonRecapFactory(){
   // Finances : cumuls de la saison (budget du club), relevés hebdomadaires, objectif de trésorerie du conseil.
   const budget=S.clubBudget?.clubs?.[clubId]||S.clubBudget?.clubs?.[String(clubId)]||{};
   const cashHistory=(Array.isArray(S.cashHistory)?S.cashHistory:[]).filter(h=>h.saison===season).map((h,i)=>({week:i+1,date:h.date,cash:h.cash}));
-  const cashEnd=Math.round(own.cash);
+  const cashEnd=Math.round(cloture?.cash??own.cash);
   const cashStart=num(budget.depart)?Math.round(budget.depart):cashHistory.length?cashHistory[0].cash:cashEnd;
   const board=S.nativeBoardCalendar&&S.nativeBoardCalendar.season===season?S.nativeBoardCalendar:null;
   const cashObjective=(board?.objectives||[]).find(o=>o.type==='cash');
@@ -232,7 +232,7 @@ module.exports=function nativeSeasonRecapFactory(){
   const homeGames=seasonHistory.filter(r=>r.pair[0]===clubId&&!r.neutral&&Number.isInteger(r.affluence));
   const capacity=Number.isFinite(own.stadiumCapacity)?own.stadiumCapacity:null;
   const average=homeGames.length?Math.round(homeGames.reduce((a,r)=>a+r.affluence,0)/homeGames.length):null;
-  const finances={cashStart,cashEnd,result:cashEnd-cashStart,revenue:Math.round(budget.recettes||0),charges:Math.round(budget.charges||0),wages:Math.round(budget.salaires||0),cashHistory,cashTarget,
+  const finances={cashStart,cashEnd,result:cashEnd-cashStart,revenue:Math.round(cloture?.recettes??(budget.recettes||0)),charges:Math.round(cloture?.charges??(budget.charges||0)),wages:Math.round(budget.salaires||0),cashHistory,cashTarget,
    targetMet:cashObjective&&cashObjective.status!=='pending'&&cashObjective.status!=='unverified'?cashObjective.status==='met':cashEnd>=cashTarget,
    attendance:{average,capacity,fill:average!==null&&capacity?Math.round(average/capacity*1000)/1000:null,homeMatches:homeGames.length}};
 
@@ -276,10 +276,11 @@ module.exports=function nativeSeasonRecapFactory(){
   project(m,club){
    if(!S||S.phase!=='ended'||S.live||S.national?.role?.club===false)return null;
    const own=S.clubs[S.club];
+   const cloture=typeof budgetBilanCloture==='function'?budgetBilanCloture():null;
    // Mémoire : même carrière (objet S), même saison, semaine et historique ; plus les rares données qui bougent encore à
    // l'arrêt (trésorerie, effectif, confiance, blessures).
-   const key=[S.season,S.worldMode?.week,S.history.length,S.club,own?.cash,own?.players?.length,S.trust,S.blessuresSaison?.nombre,S.blessuresSaison?.semaines].join(':');
-   if(key!==cacheKey||!cacheState.has(S)){cacheText=JSON.stringify(compute(m,club));cacheKey=key;cacheState=new WeakMap([[S,true]]);}
+   const key=[S.season,S.worldMode?.week,S.history.length,S.club,own?.cash,own?.players?.length,S.trust,S.blessuresSaison?.nombre,S.blessuresSaison?.semaines,cloture?.cash,cloture?.recettes,cloture?.charges].join(':');
+   if(key!==cacheKey||!cacheState.has(S)){cacheText=JSON.stringify(compute(m,club,cloture));cacheKey=key;cacheState=new WeakMap([[S,true]]);}
    return JSON.parse(cacheText);
   }
  };

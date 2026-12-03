@@ -26,6 +26,10 @@ function factory(){
  const neuf=(s,ouvertes={})=>({version:VERSION,saison:s.season,nombre:0,semaines:0,plusLongue:null,joueurs:{},ouvertes});
  // Blessures en cours connues sans être comptées (ancienne sauvegarde, nouvelle saison).
  const enCours=s=>{const o={};for(const p of joueurs(s)){const w=semaines(p);if(w&&p.id!=null)o[String(p.id)]=[w,w];}return o;};
+ function reporter(s){
+  const ouvertes=enCours(s);
+  if(Object.keys(ouvertes).length)s.blessuresSaison=neuf(s,ouvertes);
+ }
  function assurer(s){
   let st=s.blessuresSaison;
   if(!obj(st)||st.version!==VERSION)st=s.blessuresSaison=neuf(s,enCours(s));
@@ -43,8 +47,14 @@ function factory(){
     st.ouvertes[id]=[w,w];st.nombre++;st.semaines+=w;const j=st.joueurs[id]||(st.joueurs[id]=[0,0]);j[0]++;j[1]+=w;n++;
     if(!st.plusLongue||w>st.plusLongue.semaines)st.plusLongue={id,semaines:w};
    }else if(w>0){
-    if(w>o[0]){const plus=w-o[0];o[1]+=plus;st.semaines+=plus;const j=st.joueurs[id]||(st.joueurs[id]=[0,0]);j[1]+=plus;n++;
-     if(!st.plusLongue||o[1]>st.plusLongue.semaines)st.plusLongue={id,semaines:o[1]};}
+    if(w>o[0]){
+     const plus=w-o[0],j=st.joueurs[id];
+     o[1]+=plus;
+     if(j){
+      st.semaines+=plus;j[1]+=plus;
+      if(!st.plusLongue||o[1]>st.plusLongue.semaines)st.plusLongue={id,semaines:o[1]};
+     }
+    }
     if(w!==o[0]){o[0]=w;n++;}
    }else if(o){delete st.ouvertes[id];n++;}
   }
@@ -84,6 +94,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute(){throw Error('Aucune commande des blessures de la saison.');},installHooks,observe,releve};
+ return {project,validate,execute(){throw Error('Aucune commande des blessures de la saison.');},installHooks,observe,releve,reporter};
 }
 module.exports={files,commands,factory};
