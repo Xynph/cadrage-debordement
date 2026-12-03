@@ -249,11 +249,19 @@ static func etape1(app: Control, page: Control, row: HBoxContainer, ctx: Diction
 	_canvas()._dossier(app, row, ctx, screen)
 	var suite := row.find_child("CreationNext", true, false) as Button
 	if suite != null and not (ctx.selected as Dictionary).is_empty() and not suite.disabled: _ajuster_suite(suite)
+	var selected: Dictionary = ctx.selected
+	var clubs: Array = ctx.division_clubs
+	var rivaux := {}
+	if not selected.is_empty():
+		for rival: Variant in Kit.preview(app, int(selected.id)).get("rivals", []):
+			if rival is Dictionary:
+				var id := int(rival.get("id", -1))
+				if clubs.any(func(c: Dictionary): return int(c.id) == id): rivaux[id] = true
 	var col := C.v(8)
 	col.name = "CreationClubListColumn"
 	C.fill(col, true)
 	row.add_child(col)
-	col.add_child(_barre_filtres(app, ctx))
+	col.add_child(_barre_filtres(app, clubs, rivaux.size()))
 	var entetes := _entetes(app)
 	# Une colonne : une ligne par club (nom gardé pour la recherche, les films et les tests).
 	var corps := GridContainer.new()
@@ -275,12 +283,6 @@ static func etape1(app: Control, page: Control, row: HBoxContainer, ctx: Diction
 	liste.add_child(entetes)
 	liste.add_child(defile)
 	col.add_child(Visuel._habiller_liste(liste))
-	var selected: Dictionary = ctx.selected
-	var clubs: Array = ctx.division_clubs
-	var rivaux := {}
-	if not selected.is_empty():
-		for rival: Variant in Kit.preview(app, int(selected.id)).get("rivals", []):
-			if rival is Dictionary: rivaux[int(rival.get("id", -1))] = true
 	var etat: Dictionary = _etat_filtres(app)
 	var visibles := _ordonner(clubs, str(app.management_ui.get(TRI, "niveau")), bool(app.management_ui.get(TRI_INVERSE, false)))
 	match str(etat.filtre):
@@ -361,13 +363,13 @@ static func _ordonner(clubs: Array, cle: String, inverse: bool) -> Array:
 	return liste
 
 ## Filtres en pastilles (comme l'Effectif) : tous, chaque attente du conseil présente, rivaux du club choisi.
-static func _barre_filtres(app: Control, ctx: Dictionary) -> Control:
+static func _barre_filtres(app: Control, clubs: Array, rivaux: int) -> Control:
 	var etat := _etat_filtres(app)
-	var clubs: Array = ctx.division_clubs
 	var buts := {}
 	for c: Dictionary in clubs:
 		var g := str(c.get("goal", "")).strip_edges()
 		if not g.is_empty(): buts[g] = int(buts.get(g, 0)) + 1
+	if etat.filtre == "rivaux" and rivaux == 0: etat.filtre = "tous"
 	if str(etat.filtre) not in ["tous", "rivaux"] and not buts.has(str(etat.filtre)): etat.filtre = "tous"
 	var pastilles: Array = [Visuel._filtre_pastille(app, etat, "Creation", "tous", "Tous", clubs.size(), Charte.IVOIRE_2, "shield")]
 	var ordre: Array = _canvas().AMBITIONS.duplicate()
@@ -375,12 +377,7 @@ static func _barre_filtres(app: Control, ctx: Dictionary) -> Control:
 		if g not in ordre: ordre.append(g)
 	for g: String in ordre:
 		if buts.has(g): pastilles.append(Visuel._filtre_pastille(app, etat, "Creation", g, str(CONSEIL_COURT.get(g, g)), int(buts[g]), _conseil_couleur(g), "trophy"))
-	var selected: Dictionary = ctx.selected
-	if not selected.is_empty():
-		var n := 0
-		for rival: Variant in Kit.preview(app, int(selected.id)).get("rivals", []):
-			if rival is Dictionary and clubs.any(func(c: Dictionary): return int(c.id) == int(rival.get("id", -1))): n += 1
-		if n > 0: pastilles.append(Visuel._filtre_pastille(app, etat, "Creation", "rivaux", "Rivaux", n, Charte.CLUB_TEXTE, "flag"))
+	if rivaux > 0: pastilles.append(Visuel._filtre_pastille(app, etat, "Creation", "rivaux", "Rivaux", rivaux, Charte.CLUB_TEXTE, "flag"))
 	var barre := Visuel._barre_filtres(pastilles)
 	barre.name = "CreationClubFilters"
 	return barre

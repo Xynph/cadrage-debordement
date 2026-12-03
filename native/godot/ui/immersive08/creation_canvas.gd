@@ -653,8 +653,7 @@ static func suivant(app: Control, ctx: Dictionary) -> void:
 	var selected: Dictionary = ctx.selected
 	if selected.is_empty() or ctx.unavailable: return
 	if ctx.role != "club" and (ctx.nation as Dictionary).is_empty(): return
-	app.management_ui[Entry.CREATION_STEP] = "carriere"
-	app._render()
+	Entry.open_career_options(app)
 
 static func _president_et_rivaux(app: Control, more: VBoxContainer, ctx: Dictionary) -> void:
 	var selected: Dictionary = ctx.selected

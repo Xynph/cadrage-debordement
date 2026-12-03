@@ -147,10 +147,6 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		premiers_pas.name = "PreferencesPremiersPas"; premiers_pas.custom_minimum_size.y = 36
 		premiers_pas.accessibility_name = "Premiers pas · Gabi"
 		pas_row.add_child(premiers_pas)
-		premiers_pas.set_pressed_no_signal(str(PremiersPasGuide.etat(guide_profile.data).fin) != "masque")
-		premiers_pas.toggled.connect(func(value: bool):
-			if value: PremiersPasGuide.remettre(guide_profile)
-			else: PremiersPasGuide.masquer(guide_profile))
 	autosave.tooltip_text = "Sauvegarde complète à la fin d’une avance du calendrier. Chaque décision est notée aussitôt ; la fermeture et « Sauvegarder » enregistrent toujours tout."
 	var sound_profile: RefCounted = app.soundscape.preferences if is_instance_valid(app.soundscape) else null
 	_titre_info(sound,"MIXAGE DE L’INTERFACE ET DU STADE","Les sons d’interface et l’ambiance du stade ont chacun leur volume. 0 coupe le canal. L’ambiance accompagne le direct visible. Le volume global garde son réglage.")
@@ -221,11 +217,19 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 			match_sounds.set_pressed_no_signal(sound_profile.get_flag("match_sounds"))
 		var reasons: Array[String] = []
 		if not profile.last_error.is_empty(): reasons.append(profile.last_error)
+		if is_instance_valid(premiers_pas):
+			premiers_pas.set_pressed_no_signal(str(PremiersPasGuide.etat(guide_profile.data).fin) != "masque")
+			if not guide_profile.last_error.is_empty(): reasons.append(guide_profile.last_error)
 		if sound_profile != null and not sound_profile.last_error.is_empty(): reasons.append(sound_profile.last_error)
 		if is_instance_valid(app.soundscape) and not app.soundscape.last_error.is_empty() and not app.soundscape.last_error in reasons: reasons.append(app.soundscape.last_error)
 		error.text = "\n".join(reasons)
 		error.tooltip_text = error.text
 		error.visible = not error.text.is_empty()
+	if is_instance_valid(premiers_pas):
+		premiers_pas.toggled.connect(func(value: bool):
+			if value: PremiersPasGuide.remettre(guide_profile)
+			else: PremiersPasGuide.masquer(guide_profile)
+			refresh.call())
 	volume.value_changed.connect(func(value: float): profile.set_value("volume",int(value)); refresh.call())
 	motion.toggled.connect(func(value: bool): profile.set_value("reduced_motion",value); refresh.call())
 	camera.item_selected.connect(func(index: int): profile.set_value("camera",["tv","tactical","action"][index]); refresh.call())

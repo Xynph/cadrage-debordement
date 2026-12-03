@@ -178,6 +178,12 @@ static func begin_creation(app: Control) -> void:
 	app.management_ui.erase("creation_connu")
 	app._navigate("Création")
 
+static func open_career_options(app: Control) -> void:
+	# Une ouverture par le manager autorise une nouvelle mesure après un refus.
+	if app.management_ui.erase(LeagueDetail.REFUSED): app.management_ui.erase(LeagueDetail.REQUESTED)
+	app.management_ui[CREATION_STEP] = "carriere"
+	app._render()
+
 static func _creation_country(club: Dictionary) -> String:
 	if club.get("division") in ["urc", "srp"]: return "international"
 	return str(club.get("country", "FR"))
@@ -1012,9 +1018,7 @@ static func creation(app: Control) -> Control:
 	if modern: caption = "Choisis un club" if selected.is_empty() else "Options de carrière  →"
 	var start := G.button(caption, func():
 		if not can_start: return
-		if modern:
-			app.management_ui[CREATION_STEP] = "carriere"
-			app._render()
+		if modern: open_career_options(app)
 		else: _create(app, selected, mode), true)
 	start.name = "CreationNext" if modern else "CreationStart"
 	start.disabled = app.waiting or unavailable or not can_start

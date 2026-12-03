@@ -9,7 +9,10 @@ const C = preload("res://ui/immersive08/components.gd")
 const Club = preload("res://ui/club_views.gd")
 const SELECTION := "creation_detailed_leagues"
 const REQUESTED := "league_benchmark_requested"
+const REFUSED := "league_benchmark_refused"
 const CACHE := "league_benchmark"
+# Borne du protocole league_benchmark dans native/engine/worker.cjs.
+const MACHINE_MAX := 4096
 const ORDER := ["elite", "accession", "nationale", "prem", "champ", "urc", "srp", "jlo-d1", "jlo-d2"]
 
 ## Machine : cœurs logiques et mémoire physique (Go), lus par Godot au lancement.
@@ -29,16 +32,24 @@ static func benchmark(app: Control) -> Dictionary:
 
 static func request_benchmark(app: Control, refresh: bool = false) -> void:
 	# Une page construite pendant une autre commande redemandera la mesure au prochain rendu.
-	if app.waiting: return
+	if app.waiting or app.connection_error: return
 	if not refresh and (bool(app.management_ui.get(REQUESTED, false)) or not benchmark(app).is_empty()): return
 	app.management_ui[REQUESTED] = true
 	var payload := machine()
 	if refresh:
 		payload["refresh"] = true
-		app._command("league_benchmark", payload)
+		_send_benchmark(app.get_instance_id(), payload)
 	else:
 		# Jamais pendant la construction de la page : la réponse la reconstruit.
-		app.call_deferred("_command", "league_benchmark", payload)
+		_send_benchmark.call_deferred(app.get_instance_id(), payload)
+
+static func _send_benchmark(app_id: int, payload: Dictionary) -> void:
+	var app := instance_from_id(app_id) as Control
+	if app != null and not app.is_queued_for_deletion() and app.is_inside_tree():
+		payload["cores"] = clampi(int(payload["cores"]), 0, MACHINE_MAX)
+		if payload.has("memoryGb"):
+			payload["memoryGb"] = clampf(float(payload["memoryGb"]), 0.0, float(MACHINE_MAX))
+		if not app._command("league_benchmark", payload): app.management_ui.erase(REQUESTED)
 
 ## Les fenêtres et les Réglages du direct peuvent rester en place après la réponse.
 static func watch_benchmark(app: Control, owner: Node, refresh: Callable) -> void:

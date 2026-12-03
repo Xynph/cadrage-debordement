@@ -119,9 +119,6 @@ static func ready(m: Control) -> void:
 	m._trace_startup("render.begin")
 	m._render()
 	m._trace_startup("render.end")
-	m._trace_startup("bridge.start.begin")
-	bridge.start(m._profile_path())
-	m._trace_startup("bridge.start.end")
 	# Ouverture du jeu (intro/) : cartes d'introduction pendant le démarrage du moteur, jamais en QA ni en test.
 	if qa_script.is_empty() and IntroSequence.enabled():
 		var intro: CanvasLayer = IntroSequence.new()
@@ -129,6 +126,9 @@ static func ready(m: Control) -> void:
 		intro.setup(m, m._profile_path())
 		# Gabi n'ouvre rien sous l'intro (coach_guide.gd) : son accueil attend l'écran révélé.
 		intro.finished.connect(func(): m.call_deferred("_refresh_coach"))
+	m._trace_startup("bridge.start.begin")
+	bridge.start(m._profile_path())
+	m._trace_startup("bridge.start.end")
 	timer.start()
 	m.get_tree().auto_accept_quit = false
 	m.get_tree().root.close_requested.connect(Callable(m, "request_quit"))

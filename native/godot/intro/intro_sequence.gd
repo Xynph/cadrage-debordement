@@ -77,7 +77,7 @@ static func load_data() -> Dictionary:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
 	return parsed if parsed is Dictionary else {}
 
-## Monte la séquence au-dessus de l'application. Le moteur est déjà lancé par main.gd.
+## Monte la séquence et s'abonne au pont avant le démarrage du moteur.
 func setup(host: Control, profile_directory: String) -> void:
 	app = host
 	name = "IntroSequence"

@@ -168,14 +168,15 @@ static func courant_vide(liste: Array) -> bool:
 
 ## Réglages, pastille « Premiers pas » rallumée : le guide revient où il en était (les pas déjà faits restent faits).
 static func remettre(profile: Object) -> bool:
-	var cur := etat(profile.data)
-	cur.fin = ""
-	profile.data[CLE] = cur
-	return profile.save_profile(profile.data)
+	return _changer_fin(profile, "")
 
 ## « Masquer » : plus de carte, y compris dans les carrières suivantes.
 static func masquer(profile: Object) -> bool:
-	var cur := etat(profile.data)
-	cur.fin = "masque"
-	profile.data[CLE] = cur
-	return profile.save_profile(profile.data)
+	return _changer_fin(profile, "masque")
+
+static func _changer_fin(profile: Object, fin: String) -> bool:
+	var next: Dictionary = profile.data.duplicate()
+	var cur := etat(next)
+	cur.fin = fin
+	next[CLE] = cur
+	return profile.save_profile(next)
