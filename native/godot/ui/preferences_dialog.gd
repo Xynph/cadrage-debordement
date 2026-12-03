@@ -81,6 +81,8 @@ static func page(app: Control, profile: RefCounted, depuis_accueil: bool = false
 	footer.add_child(reset)
 	if depuis_accueil:
 		var tabs: TabContainer = parts.tabs
+		# Même habillage que les Réglages en carrière : sans lui, les libellés restent foncés sur le fond foncé.
+		Legacy.apply(content, PackViews.Editorial.BRASS)
 		_ajouter_identites(app, tabs)
 		var afficher_reglages := func(index: int):
 			var reglages := tabs.get_tab_title(index) != ONGLET_IDENTITES

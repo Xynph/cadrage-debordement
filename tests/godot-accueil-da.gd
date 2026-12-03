@@ -198,6 +198,8 @@ func pack_pages(taille_capture := Vector2i.ZERO, verifier_reponse := false) -> v
 			var calme := node("PreferencesMotion") as CheckButton
 			check(volume != null and volume.is_visible_in_tree() and volume.editable, "Paramètres : son accessible")
 			check(calme != null and calme.is_visible_in_tree() and not calme.disabled, "Paramètres : mode calme accessible")
+			var libelles := app.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text == "Volume global")
+			check(libelles.size() == 1 and (libelles[0] as Label).get_theme_color("font_color").get_luminance() > 0.5, "Paramètres : libellés lisibles sur le fond sombre")
 			verifier_largeur(volume)
 			verifier_largeur(calme)
 			if taille_capture != Vector2i.ZERO: shot("accueil-parametres-" + dimensions, taille_capture)
@@ -302,7 +304,10 @@ func import_et_choix() -> void:
 	zip_ok = archive.close() == OK and zip_ok
 	check(zip_ok, "Archive de recette Monde créée")
 	if not zip_ok: return
-	check(press("EntryPacks") and press("PackImportZip"), "Import de pack depuis l'onglet de l'Accueil")
+	var ouvert := press("EntryPacks")
+	# Le bouton reste grisé tant que le jeu calcule en fond (estimation de la création) : le joueur attend aussi.
+	await wait_engine()
+	check(ouvert and press("PackImportZip"), "Import de pack depuis l'onglet de l'Accueil")
 	var picker: FileDialog = app.pack_manager.picker
 	check(picker.visible, "Le sélecteur de ZIP s'ouvre")
 	picker.hide()
