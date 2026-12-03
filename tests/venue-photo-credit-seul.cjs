@@ -1,6 +1,6 @@
 'use strict';
 // Photo d'une enceinte sans club : une image créée n'a ni adresse de source ni licence en ligne, un crédit
-// seul est accepté (les deux champs absents ensemble). Les photos de clubs gardent les trois exigences.
+// seul est accepté (les deux champs absents ensemble). Même règle pour la photo du stade d'un club (03/12).
 const {settleClubMeetings}=require('./helpers/club-meetings.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const media=require('../native/engine/media-packs.cjs'),venueIds=require('../native/engine/venue-identities.cjs');
@@ -34,8 +34,10 @@ try{
   ['adresses vides',{credit:'Vue du stade',source:'',license:''}],['adresses nulles',{credit:'Vue du stade',source:null,license:null}],
   ['source non HTTPS',{credit:'Vue du stade',source:'http://example.org/x',license:LICENCE}],
  ])assert.throws(()=>analyse(lieu(photo)),/^Error: Pack refusé : /,'enceinte : '+label);
- // 2. Photo de club : les trois champs restent obligatoires.
- for(const photo of [{credit:'Vue du stade'},{credit:'Vue du stade',source:SOURCE},{credit:'Vue du stade',license:LICENCE}])
+ // 2. Photo de stade de club : crédit seul accepté (les deux adresses absentes ensemble) ; une adresse sans l'autre reste refusée.
+ // Décision de Léo du 03/12 sur le mod, test ajusté avec l'accord du directeur.
+ assert.ok(analyse({...v4,clubs:[{id:3,photos:{stadium:{asset:'photo-lieu',credit:'Vue du stade'}}}]}).meta,'club : crédit seul accepté');
+ for(const photo of [{credit:'Vue du stade',source:SOURCE},{credit:'Vue du stade',license:LICENCE}])
   assert.throws(()=>analyse({...v4,clubs:[{id:3,photos:{stadium:{asset:'photo-lieu',...photo}}}]}),/^Error: Pack refusé : /,'club : '+Object.keys(photo).join('+'));
  assert.ok(analyse({...v4,clubs:[{id:3,photos:{stadium:{asset:'photo-lieu',credit:'Vue du stade',source:SOURCE,license:LICENCE}}}]}).meta,'club : photo complète acceptée');
  // 3. Carrière réelle : le pack installé est relu, la photo exposée ne porte que le crédit.
