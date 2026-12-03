@@ -15,6 +15,8 @@
 // 19/11/2026 : dix runners (poids recalculés sur 8 runs verts du jour) ; pic simulé ~17 min contre ~24 à sept.
 // 03/12/2026 : treize lots (787 min de suites mesurées, soit 39 min par lot à dix) ; dix jobs Godot (273 min, 39 min par job à sept).
 const SHARD_COUNT = 13;
+// Sauvegarde de fin de saison (étape hors suites, dans le dernier lot) : médiane de 18 mesures 863 s, +15 %.
+const MOBILITE_PREPARATION_S = 992;
 const SHARD_PARALLEL = 3;
 const PHYSICAL_CORES = 2;
 const EXCLUSIVE_CAP = PHYSICAL_CORES;
@@ -74,6 +76,6 @@ function shardSeries(jobs) {
 }
 
 module.exports = {
-  SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
+  MOBILITE_PREPARATION_S, SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
   GODOT_JOBS, GODOT_JOB_SKIPPED, isInformativeJob, officialJobs, shardSeries, shardJob
 };
