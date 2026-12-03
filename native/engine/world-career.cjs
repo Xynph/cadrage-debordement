@@ -497,6 +497,19 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   return Number.isInteger(n)?{affluence:n}:{};
  };
  const fixtureEntry=(s,f,r)=>({...r,fixtureId:f.id,competitionId:f.competitionId,leagueId:f.competitionId,season:s.season,round:s.round,competitionRound:f.round,week:s.round,date:f.date,phase:f.phase,poolId:f.poolId??null,neutral:f.neutral,...affluenceMatch(s,f)});
+  function injuredOn(p,date){
+   const protocol=p.commotion?.protocole;
+   if(protocol&&protocol.date<=date)return date<protocol.retour;
+   return p.injury&&(!p.injuryDate||p.injuryDate<=date)||p.commotion?.hist?.some(h=>h.date<=date&&date<h.retour);
+  }
+  function suspensionCredits(s,f){
+   return [f.homeId,f.awayId].flatMap(id=>{
+    const c=s.clubs[id],available=c.players.filter(p=>p.suspension>0&&!injuredOn(p,f.date)&&!clubReleaseOn(s,p.id,f.date));
+    if(!available.length)return [];
+    const registered=JP&&CDWorldJapanQuota.activeClub(s,id)?CDWorldJapanQuota.registrationIds(s,c):null;
+    return available.filter(p=>!registered||registered.has(p.id)).map(p=>p.id);
+   });
+  }
  // Multiplex : rencontre jouée comme à la validation, ligne d'historique, résultat du direct et
  // classement avec des résultats provisoires, par la même fonction de table que rows().
  const multiplex=s=>({simulate:(f,watch)=>simulate(f,watch),entry:(f,r)=>fixtureEntry(s,f,r),live:()=>result(s.live),rows:(id,extra)=>rows({...s,history:s.history.concat(extra)},id)});
@@ -507,9 +520,17 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   trainWeek();captureReport();const results=[],ownFixture=userFixture(S);
   for(const f of fixtures(S)){
    check(!S.history.some(r=>r.fixtureId===f.id),'rencontre déjà enregistrée.');
-   const r=S.live&&[f.homeId,f.awayId].includes(S.club)?result(S.live):simulate(f);
+   const live=S.live&&[f.homeId,f.awayId].includes(S.club)?S.live:null;
+   const credits=live?.suspensionCredits??suspensionCredits(S,f);
+   const r=live?result(live):simulate(f);
    const entry=fixtureEntry(S,f,r);
-   S.history.push(entry);updateOppositionMorale(entry);worldRecordResult(entry);results.push(entry);
+   S.history.push(entry);
+   if(credits.length){
+    const ids=new Set(credits);
+    for(const id of entry.pair)for(const p of S.clubs[id].players)
+     if(ids.has(p.id)&&p.suspension>0)p.suspension=Math.max(0,p.suspension-1);
+   }
+   updateOppositionMorale(entry);worldRecordResult(entry);results.push(entry);
   }
   const own=results.find(r=>r.pair.includes(S.club)),won=CDFranceCareer.recordOwnOutcome(own);if(own&&S.lastReport&&Number.isInteger(own.affluence)&&String(S.lastReport.pair)===String(own.pair))S.lastReport.affluence=own.affluence;if(own&&typeof derbyAftermath==='function')derbyAftermath(S,own);
   financeWeek(ownFixture&&!ownFixture.neutral?[ownFixture.homeId,ownFixture.awayId]:null,won);worldWeeklyEconomy(results);careerBoardWeekReview();recordSatisfactionRound(S.live);recordIndividualObjectivesRound(S.live);if(typeof soldeReleve==='function')soldeReleve();if(typeof groupeReleve==='function')groupeReleve();
@@ -655,7 +676,14 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    const coherent=!hasClubRole(s)?!s.live&&!w.resultConfirmed:w.resultConfirmed?f&&today>=f.date:(!f||today<=f.date)&&(!s.live||today===f?.date);
    check(coherent,'jour de carrière incohérent.');
   }
-  if(s.live)V.live(s.live,userFixture(s),edition.version);
+  if(s.live){
+   V.live(s.live,userFixture(s),edition.version);
+   const credits=s.live.suspensionCredits;
+   if(credits!==undefined){
+    const suspended=new Set(s.live.pair.flatMap(id=>s.clubs[id].players.filter(p=>p.suspension>0).map(p=>p.id)));
+    check(Array.isArray(credits)&&new Set(credits).size===credits.length&&credits.every(id=>suspended.has(id)),'suspensions du match invalides.');
+   }
+  }
   if(JP)CDWorldJapanQuota.validate(s);
   for(const id of IDS)for(const r of rows(s,id))for(const key of ['points','played','won','drawn','lost','pf','pa','bonus','form'])check(eq(s.clubs[r.clubId][key],r[key]),'classement incohérent.');
   const owned=[...s.clubs.flatMap(c=>c.players),...(s.development?.academy||[]),...(s.aiRoster?.academies||[]).flatMap(a=>a.players)],ownedIds=new Set(owned.map(p=>p.id));
@@ -708,6 +736,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    if(!active(S))return oldCreate(pair,legacy,automated,preparation);
    const fixture=context(pair),match=createClubMatch(oldCreate,fixture,pair,legacy,automated,preparation);
    match.worldContext=fixture;
+   // Le direct peut être clôturé un autre jour, après un changement de disponibilité.
+   if(!automated&&!legacy)match.suspensionCredits=suspensionCredits(S,fixture);
    // Relâchement du favori (dist/tactical-plans.js) : tiré à la création, avant que la rencontre connaisse son
    // calendrier ; la clé n'avait pas l'identifiant du match (même tirage pour toutes les affiches d'une paire et d'une
    // journée, différent de celui du résultat rapide). On le retire une fois la rencontre rattachée à son match.
