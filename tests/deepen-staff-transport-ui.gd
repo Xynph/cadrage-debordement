@@ -12,12 +12,13 @@ class Host extends Control:
 	var bridge: Transport
 	var synchronous_failure := false
 	var envois := 0
+	var charge: Dictionary = {}
 	func _clear_dialogs() -> void:
 		for child in get_children():
 			if child is Window: remove_child(child); child.queue_free()
 	func _prepare_dialog(dialog: AcceptDialog,width: int) -> void: dialog.size=Vector2i(width,540)
 	func _command(command: String,_payload: Dictionary) -> bool:
-		last_command=command; waiting=true; envois+=1
+		last_command=command; waiting=true; envois+=1; charge=_payload.duplicate(true)
 		if synchronous_failure: waiting=false; bridge.command_failed.emit("Processus arrêté");return false
 		return true
 var failures: Array[String]=[]
@@ -47,6 +48,11 @@ func submit(app: Host,person: Dictionary,data: Dictionary,renew: bool,years: int
 	check(not button.disabled,"Le contrat de %s peut être confirmé" % person.id)
 	button.pressed.emit();await process_frame
 	check(app.envois==avant+1,"La signature de %s est réellement envoyée" % person.id)
+	var paye: bool=app.model.clubLife.staffEmployment.get("enabled",false)
+	var attendue: String=("staff_employment_renew" if renew else "staff_employment_hire") if paye else ("staff_renew" if renew else "staff_hire")
+	check(app.last_command==attendue and app.charge.get("confirmed")==true and app.charge.get("context")==data.context and int(app.charge.get("years",0))==years
+		and str(app.charge.get("staffId" if renew else "candidateId",""))==str(person.id) and (not paye or int(app.charge.get("salary",0))==500),
+		"La commande %s part confirmée, pour la bonne personne, la durée et le salaire choisis" % attendue)
 func run() -> void:
 	var app:=Host.new();app.bridge=Transport.new();app.add_child(app.bridge);root.add_child(app)
 	var person: Dictionary={"id":"proof:mentor","name":"Mentor témoin","role":"coach","minYears":1,"maxYears":3}
@@ -59,7 +65,12 @@ func run() -> void:
 		check(not app.has_meta("staff_contract_observer"),"Pas de suivi resté après panne "+str(attempt))
 		check(app.bridge.model_changed.get_connections().size()==models,"Pas d’observateur modèle accumulé après panne "+str(attempt))
 		check(app.bridge.command_failed.get_connections().size()==errors,"Pas d’observateur erreur accumulé après panne "+str(attempt))
-	# Coupure : la signature attend le modèle restauré, sans pouvoir être renvoyée, puis un modèle sans contrat la refuse.
+	contrat(app,person,data,false)
+	var apres_pannes: OptionButton=app.find_child("StaffContractYears",true,false)
+	check(int(apres_pannes.get_item_metadata(apres_pannes.selected))==2,"Deux saisons conservées après les trois pannes")
+	app._clear_dialogs();await process_frame
+	# Coupure sur un brouillon neuf : la signature attend le modèle restauré, sans pouvoir être renvoyée, puis un modèle sans contrat la refuse.
+	app.management_ui.erase("staff_contract_drafts")
 	await submit(app,person,data,false,2);echec(app,true)
 	contrat(app,person,data,false)
 	check((app.find_child("StaffContractConfirm",true,false) as Button).disabled,"Signature en attente du modèle restauré : pas de second envoi")
@@ -70,6 +81,8 @@ func run() -> void:
 	contrat(app,person,data,false)
 	var field: OptionButton=app.find_child("StaffContractYears",true,false)
 	check(int(field.get_item_metadata(field.selected))==2,"Deux saisons conservées après trois pannes et snapshot")
+	var reessai: Button=app.find_child("StaffContractConfirm",true,false)
+	check(app.find_child("StaffContractRetryNotice",true,false)!=null and not reessai.disabled,"Après la coupure sans contrat retrouvé, le réessai est annoncé et accessible")
 	app._clear_dialogs();await process_frame
 	app.synchronous_failure=true;await submit(app,person,data,false,2)
 	check(app.bridge.model_changed.get_connections().size()==models and app.bridge.command_failed.get_connections().size()==errors and not app.has_meta("staff_contract_observer"),"Refus synchrone sans observateur résiduel")

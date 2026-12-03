@@ -6,8 +6,8 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
-test('Effectif : prolongation utilisable après la réponse de délégation', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis' }, () => {
-  const godot = process.env.CD_GODOT_EXECUTABLE;
+test('Effectif : prolongation utilisable après la réponse de délégation', { skip: !(process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE) && 'SDK Godot requis' }, () => {
+  const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
   assert.ok(godot, 'SDK Godot requis : renseigner CD_GODOT_EXECUTABLE');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-prolongation-attente-'));
   const result = spawnSync(godot, [
