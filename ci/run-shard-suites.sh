@@ -230,8 +230,9 @@ budget() {
     # (≈ 5 matchs) puis reprise ; 270 s en local.
     # Recherche prolongée à 90 « Continuer » (K3, 28/11) : 475 s en CI pour 60 sans trouver (run 46127960110) ; budget relevé.
     tests/reprise-ancien-journal-semaine.cjs) echo 1500s ;;
-    # Sélectionneur seul (01/12) : trois années complètes (3 nations, 3 graines), jour par jour, ≈ 690 s chacune sous charge en local.
-    tests/reprise-selectionneur-seul.cjs) echo 3000s ;;
+    # Sélectionneur seul (01/12) : trois années complètes (3 nations, 3 graines), jour par jour. Une graine par fichier depuis le
+    # 03/12 (mêmes contrôles) : 1036, 894 et 891 s en CI sur main (médianes de 3 runs) ; limite effective 2 × poids (2382, 2056, 2050 s).
+    tests/reprise-selectionneur-seul*.cjs) echo 2000s ;;
     # Entrées dans les 22 (#824) : un match Monde complet joué au worker (81 projections) ; 180 s dépassées en CI
     # sur les PR #837 et #841 (17/11) ; assertions inchangées.
     tests/match-zone22.cjs) echo 600s ;;
