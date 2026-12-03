@@ -85,7 +85,7 @@
       "categorie": "infirmerie", "declencheur": "bilan_kine", "priorite": 40, "nature": "routine", "ecran": "infirmerie",
       "expediteur": "Le kiné du club",
       "formulations": [
-        { "sujet": "Bilan de l'infirmerie : {n} absent(s)", "corps": "Point du lundi, coach. À l'infirmerie : {liste}.\n\nLes soins suivent leur cours, pas de mauvaise surprise ce week-end. Ceux qui reviennent sont encore raides, surtout après les contacts.\n\nSi tu passes la séance collective en récupération, on accélère les retours et on soulage tout le monde avant {prochain}. Si on garde le programme, je surveille les plus fragiles de près." },
+        { "sujet": "Bilan de l'infirmerie : {n} absent{n_s}", "corps": "Point du lundi, coach. À l'infirmerie : {liste}.\n\nLes soins suivent leur cours, pas de mauvaise surprise ce week-end. Ceux qui reviennent sont encore raides, surtout après les contacts.\n\nSi tu passes la séance collective en récupération, on accélère les retours et on soulage tout le monde avant {prochain}. Si on garde le programme, je surveille les plus fragiles de près." },
         { "sujet": "L'infirmerie cette semaine", "corps": "Salut coach. Le point infirmerie : {liste}.\n\nRien de neuf côté protocole. L'équipe est {classement}, je sais que tu as besoin de monde, mais forcer maintenant, c'est risquer une rechute.\n\nUne séance de récupération collective aiderait les organismes. À toi de voir si tu préfères garder le rythme prévu." },
         { "sujet": "Point médical hebdomadaire", "corps": "Point médical de la semaine. Absents : {liste}.\n\nForme récente du groupe : {forme}. Les matchs s'enchaînent et ça se ressent sur les tissus, notamment chez les avants.\n\nJe te recommande d'alléger : une semaine de récupération maintenant nous évitera deux blessures le mois prochain. Si tu gardes le programme, je n'ajoute personne à la liste, promis, mais je croise les doigts." }
       ],
@@ -121,7 +121,7 @@
       "expediteur": "Le préparateur physique",
       "seuils": { "fatigue": 25, "condition": 62 },
       "formulations": [
-        { "sujet": "Alerte charge : {joueur}", "corps": "{joueur} enchaîne : {minutes} minutes cette saison et une charge qui monte à {fatigue}/100. Condition à {condition} %.\n\nLes données GPS montrent une baisse de vitesse sur ses dernières séances, c'est le signal qu'on surveille avant une blessure musculaire.\n\nRepos complet : il râlera mais repartira frais. Semaine allégée : un bon compromis. S'il continue au même rythme, le risque reste élevé et je ne pourrai rien garantir." },
+        { "sujet": "Alerte charge : {joueur}", "corps": "{joueur} enchaîne : {minutes} minute{minutes_s} cette saison et une charge qui monte à {fatigue}/100. Condition à {condition} %.\n\nLes données GPS montrent une baisse de vitesse sur ses dernières séances, c'est le signal qu'on surveille avant une blessure musculaire.\n\nRepos complet : il râlera mais repartira frais. Semaine allégée : un bon compromis. S'il continue au même rythme, le risque reste élevé et je ne pourrai rien garantir." },
         { "sujet": "{joueur} est dans le rouge", "corps": "Les GPS ne mentent pas : {joueur} accumule ({fatigue}/100 de charge, {condition} % de condition), avec {parcours}.\n\nÀ {age} ans, il récupère moins vite qu'avant, même s'il ne le dira jamais.\n\nJe propose de le reposer ou d'alléger sa semaine. Ta décision, coach." },
         { "sujet": "Surcharge de {joueur}", "corps": "Surcharge détectée sur {joueur} ({poste}) : {fatigue}/100 de charge pour {condition} % de condition.\n\nAvant {prochain}, j'aimerais le préserver. Il veut jouer, évidemment, mais les chiffres sont clairs.\n\nMettre au repos, alléger, ou le laisser continuer : dans le dernier cas, je le garde à l'œil chaque jour." }
       ],
@@ -166,9 +166,9 @@
       "expediteur": "{joueur}",
       "intervalle": 9,
       "formulations": [
-        { "sujet": "Mon temps de jeu", "corps": "Coach, je ne vais pas tourner autour du pot : {minutes} minutes cette saison, ce n'est pas assez. Je regarde les matchs depuis le banc ou la tribune.\n\nJe bosse, je suis à l'heure à chaque séance, et je pense valoir mieux que ça. À {age} ans, je ne peux pas me permettre une saison blanche.\n\nDis-moi franchement ce que je dois faire. Si tu me promets des minutes, je les attends sur les trois prochains matchs ; si tu me dis de patienter, j'ai besoin de savoir pourquoi." },
-        { "sujet": "Besoin de te parler", "corps": "Je me sens à l'écart du groupe des 23. {minutes} minutes depuis la reprise, alors que l'équipe est {classement} et qu'on aurait besoin de tout le monde.\n\nJ'ai {age} ans, je ne veux pas perdre une saison. Je ne demande pas d'être titulaire, juste une vraie chance de montrer ce que je vaux.\n\nJ'aimerais savoir où j'en suis avec toi. Une réponse claire, même dure, je préfère ça au silence." },
-        { "sujet": "Frustré", "corps": "Je suis frustré, je te le dis comme je le pense. {minutes} minutes cette saison pour un {poste} à {note} de note, je ne comprends pas.\n\nLes gars me charrient au vestiaire, et moi je commence à regarder ailleurs. Ce n'est pas une menace, c'est ce que je ressens.\n\nUne promesse de temps de jeu me remettrait dedans, mais si elle n'est pas tenue je le prendrai mal. Si tu me demandes de le montrer à l'entraînement, je l'entendrai, sans sauter de joie." }
+        { "sujet": "Mon temps de jeu", "corps": "Coach, je ne vais pas tourner autour du pot : {minutes} minute{minutes_s} cette saison, ce n'est pas assez. Je regarde les matchs depuis le banc ou la tribune.\n\nJe bosse, je suis à l'heure à chaque séance, et je pense valoir mieux que ça. À {age} ans, je ne peux pas me permettre une saison blanche.\n\nDis-moi franchement ce que je dois faire. Si tu me promets des minutes, je les attends sur les trois prochains matchs ; si tu me dis de patienter, j'ai besoin de savoir pourquoi." },
+        { "sujet": "Besoin de te parler", "corps": "Je me sens à l'écart du groupe des 23. {minutes} minute{minutes_s} depuis la reprise, alors que l'équipe est {classement} et qu'on aurait besoin de tout le monde.\n\nJ'ai {age} ans, je ne veux pas perdre une saison. Je ne demande pas d'être titulaire, juste une vraie chance de montrer ce que je vaux.\n\nJ'aimerais savoir où j'en suis avec toi. Une réponse claire, même dure, je préfère ça au silence." },
+        { "sujet": "Frustré", "corps": "Je suis frustré, je te le dis comme je le pense. {minutes} minute{minutes_s} cette saison pour un {poste} à {note} de note, je ne comprends pas.\n\nLes gars me charrient au vestiaire, et moi je commence à regarder ailleurs. Ce n'est pas une menace, c'est ce que je ressens.\n\nUne promesse de temps de jeu me remettrait dedans, mais si elle n'est pas tenue je le prendrai mal. Si tu me demandes de le montrer à l'entraînement, je l'entendrai, sans sauter de joie." }
       ],
       "reponses": [
         { "id": "promettre", "libelle": "Lui promettre du temps de jeu", "effets": { "promesse": "regulier" }, "resultat": "Promesse suivie sur trois rencontres : tenue, il sera ravi ; rompue, il le prendra mal." },
@@ -275,8 +275,8 @@
       "expediteur": "Le préparateur physique",
       "intervalle": 25,
       "formulations": [
-        { "sujet": "Résultats des tests physiques", "corps": "Tests du mois bouclés. Condition moyenne : {condition} %. {chargés} joueur(s) au-dessus de 20/100 de charge. Je recommande une semaine plus légère." },
-        { "sujet": "Tests du mois", "corps": "Les chiffres : {condition} % de condition moyenne, {chargés} joueur(s) chargé(s). Le groupe tient, mais il faut surveiller." }
+        { "sujet": "Résultats des tests physiques", "corps": "Tests du mois bouclés. Condition moyenne : {condition} %. {chargés} joueur{charges_s} au-dessus de 20/100 de charge. Je recommande une semaine plus légère." },
+        { "sujet": "Tests du mois", "corps": "Les chiffres : {condition} % de condition moyenne, {chargés} joueur{charges_s} chargé{charges_s}. Le groupe tient, mais il faut surveiller." }
       ],
       "reponses": [
         { "id": "recup", "libelle": "Semaine de récupération", "effets": { "entrainement": "repos" }, "resultat": "La semaine passe en récupération." },
@@ -288,7 +288,7 @@
       "expediteur": "L'entraîneur des avants",
       "intervalle": 18,
       "formulations": [
-        { "sujet": "Notre conquête", "corps": "Sur le dernier match : {melees} mêlées gagnées sur {melees_total}, {touches} touches sur {touches_total}. Je veux une séance spécifique conquête cette semaine." },
+        { "sujet": "Notre conquête", "corps": "Sur le dernier match : {melees} mêlée{melees_s} gagnée{melees_s} sur {melees_total}, {touches} touche{touches_s} sur {touches_total}. Je veux une séance spécifique conquête cette semaine." },
         { "sujet": "Mêlée et touche", "corps": "Les chiffres de la conquête : mêlée {melees}/{melees_total}, touche {touches}/{touches_total}. On peut mieux faire. Je te propose un bloc spécifique." }
       ],
       "reponses": [
@@ -313,8 +313,8 @@
       "categorie": "recrutement", "declencheur": "recruteur", "priorite": 30, "nature": "info", "ecran": "fiche",
       "expediteur": "La cellule de recrutement",
       "formulations": [
-        { "sujet": "Mission terminée : {n} profil(s)", "corps": "Rapport bouclé, coach : {n} profil(s) observés sur la mission.\n\nMon préféré : {joueur}, {poste} de {age} ans, note {note}. Il a le volume de jeu et la tête pour s'adapter vite chez nous.\n\nLes autres profils, avec mes notes de match, sont dans Recrutement. Si tu veux avancer, je peux relancer son entourage cette semaine." },
-        { "sujet": "Rapport du recruteur", "corps": "J'ai vu ce qu'il fallait voir. {joueur} ({poste}, {age} ans) sort du lot : note {note}, et une constance rare sur les matchs observés.\n\nIl ne coûtera pas rien, mais pour une équipe {classement}, c'est le genre de joueur qui fait la différence.\n\nLe dossier complet est dans Recrutement, avec {n} profil(s) au total." }
+        { "sujet": "Mission terminée : {n} profil{n_s}", "corps": "Rapport bouclé, coach : {n} profil{n_s} observé{n_s} sur la mission.\n\nMon préféré : {joueur}, {poste} de {age} ans, note {note}. Il a le volume de jeu et la tête pour s'adapter vite chez nous.\n\n{profils_notes} Si tu veux avancer, je peux relancer son entourage cette semaine." },
+        { "sujet": "Rapport du recruteur", "corps": "J'ai vu ce qu'il fallait voir. {joueur} ({poste}, {age} ans) sort du lot : note {note}, et une constance rare sur les matchs observés.\n\nIl ne coûtera pas rien, mais pour une équipe {classement}, c'est le genre de joueur qui fait la différence.\n\nLe dossier complet est dans Recrutement, avec {n} profil{n_s} au total." }
       ],
       "reponses": []
     },
@@ -347,7 +347,7 @@
       "expediteur": "Le directeur sportif",
       "intervalle": 27,
       "formulations": [
-        { "sujet": "{n} contrat(s) à échéance", "corps": "Pour rappel, coach : {n} contrat(s) arrivent à échéance en fin de saison : {liste}.\n\nLes agents commencent à appeler. Les meilleurs profils partent en premier, et à ce stade de la saison on négocie encore à prix correct.\n\nPasse par l'onglet Contrats et dis-moi qui on prolonge ; ceux qu'on laisse filer, j'aime autant le savoir tôt pour préparer le recrutement.{relais}" },
+        { "sujet": "{n} contrat{n_s} à échéance", "corps": "Pour rappel, coach : {n} contrat{n_s} {arrivent} à échéance en fin de saison : {liste}.\n\nLes agents commencent à appeler. Les meilleurs profils partent en premier, et à ce stade de la saison on négocie encore à prix correct.\n\nPasse par l'onglet Contrats et dis-moi qui on prolonge ; ceux qu'on laisse filer, j'aime autant le savoir tôt pour préparer le recrutement.{relais}" },
         { "sujet": "Les échéances de la saison", "corps": "État des lieux des fins de contrat : {liste}.\n\nOn est {classement}, donc on a des arguments pour retenir les cadres. Mais chaque semaine qui passe, un autre club peut se placer.\n\nDis-moi qui on prolonge. Je préparerai les dossiers et je te préviendrai si un joueur fait monter les enchères.{relais}" }
       ],
       "reponses": []
@@ -715,8 +715,8 @@
       "expediteur": "La commission de discipline",
       "seuils": { "cartons": 6, "amende": 5000, "frais": 1500, "alourdie": 7500 },
       "formulations": [
-        { "sujet": "Convocation : cumul de cartons", "corps": "Le club totalise {cartons} cartons jaunes cette saison. La commission propose une amende de {amende} €. Tu peux l'accepter ou faire appel (frais de dossier {frais} €)." },
-        { "sujet": "Commission de discipline", "corps": "Suite au cumul de {cartons} cartons jaunes, une amende de {amende} € est prononcée contre le club. Un appel reste possible." }
+        { "sujet": "Convocation : cumul de cartons", "corps": "Le club totalise {cartons} cartons jaunes cette saison. La commission prononce une amende de {amende} €, payable à l’échéance. Tu peux l'accepter ou faire appel (frais de dossier {frais} €)." },
+        { "sujet": "Commission de discipline", "corps": "Suite au cumul de {cartons} cartons jaunes, une amende de {amende} €, payable à l’échéance, est prononcée contre le club. Un appel reste possible." }
       ],
       "reponses": [
         { "id": "accepter", "libelle": "Accepter la sanction", "effets": { "caisse": -5000 }, "resultat": "Amende réglée." },
@@ -750,8 +750,8 @@
       "expediteur": "Le directeur du centre de formation",
       "intervalle": 27,
       "formulations": [
-        { "sujet": "Rapport du centre : Crabos et Espoirs", "corps": "Le point mensuel du centre, coach. On compte {n} jeunes entre Crabos et Espoirs, note moyenne {note}.\n\nLes plus prometteurs : {liste}. Ils s'entraînent bien et commencent à regarder vers le groupe pro.\n\nRien à décider pour l'instant ; je te préviendrai dès qu'un garçon sera prêt à franchir le cap." },
-        { "sujet": "Les nouvelles du centre", "corps": "{n} jeunes à l'entraînement au centre cette semaine, pour une note moyenne de {note}.\n\nÀ suivre de près : {liste}. Les éducateurs sont contents de l'état d'esprit.\n\nSi tu passes au centre, ils seront ravis de te voir. Ça compte, pour un gamin, que le coach des pros connaisse son prénom." }
+        { "sujet": "Rapport du centre : Crabos et Espoirs", "corps": "Le point mensuel du centre, coach. On compte {n} jeune{n_s} entre Crabos et Espoirs, note moyenne {note}.\n\n{prometteurs} : {liste}. {entrainement_centre} à regarder vers le groupe pro.\n\nRien à décider pour l'instant ; je te préviendrai dès qu'un garçon sera prêt à franchir le cap." },
+        { "sujet": "Les nouvelles du centre", "corps": "{n} jeune{n_s} à l'entraînement au centre cette semaine, pour une note moyenne de {note}.\n\nÀ suivre de près : {liste}. Les éducateurs sont contents de l'état d'esprit.\n\nSi tu passes au centre, ils seront ravis de te voir. Ça compte, pour un gamin, que le coach des pros connaisse son prénom." }
       ],
       "reponses": []
     },
@@ -931,8 +931,8 @@
       "categorie": "direction", "declencheur": "pret_actionnaire", "priorite": 18, "intervalle": 300, "nature": "action", "ecran": "Finances",
       "expediteur": "Le président",
       "formulations": [
-        {"sujet": "Je comble, mais tu me rembourseras", "corps": "Coach, la saison s'est terminée dans le rouge. Le propriétaire a comblé la perte, comme promis : {montant}. Mais cette fois, ce n'est pas un cadeau. C'est un prêt au club.\n\nLe club doit aujourd'hui {encours} à l'actionnaire. On remboursera {annuite} par saison, pendant {saisons} saisons : autant d'argent qui n'ira pas aux salaires.\n\n{proposition}\n\nÀ toi de me dire."},
-        {"sujet": "Le chèque de l'actionnaire est un prêt", "corps": "Le conseil a voté : le propriétaire couvre les pertes de la saison passée ({montant}), mais sous forme de prêt. Le club lui doit {encours}, remboursés à raison de {annuite} par saison.\n\nConcrètement, ta marge pour les salaires sera plus courte pendant {saisons} saisons.\n\n{proposition}\n\nJe garde l'échéancier si tu ne dis rien."}
+        {"sujet": "Je comble, mais tu me rembourseras", "corps": "Coach, la saison s'est terminée dans le rouge. Le propriétaire a comblé la perte, comme promis : {montant}. Mais cette fois, ce n'est pas un cadeau. C'est un prêt au club.\n\nLe club doit aujourd'hui {encours} à l'actionnaire. On remboursera {annuite} par saison, pendant {saisons} saison{saisons_s} : autant d'argent qui n'ira pas aux salaires.\n\n{proposition}\n\nÀ toi de me dire."},
+        {"sujet": "Le chèque de l'actionnaire est un prêt", "corps": "Le conseil a voté : le propriétaire couvre les pertes de la saison passée ({montant}), mais sous forme de prêt. Le club lui doit {encours}, remboursés à raison de {annuite} par saison.\n\nConcrètement, ta marge pour les salaires sera plus courte pendant {saisons} saison{saisons_s}.\n\n{proposition}\n\nJe garde l'échéancier si tu ne dis rien."}
       ],
       "reponses": [
         {"id": "accepter", "libelle": "Accepter le prêt et rembourser sur la durée", "effets": {"pret": "accepter"}, "resultat": "Le prêt est signé : le club remboursera chaque saison, et le président le rappellera au moment des recrues."},
@@ -943,8 +943,8 @@
       "categorie": "direction", "declencheur": "proprietaire_arrivee", "priorite": 16, "intervalle": 300, "nature": "action", "ecran": "Club",
       "expediteur": "Le nouvel actionnaire",
       "formulations": [
-        {"sujet": "Le club change de mains", "corps": "Coach, je suis le nouveau propriétaire du club. J'ai racheté les parts du {ancien} et je compte investir sur ma fortune : le club devient un club de mécène.\n\nJe ne suis pas venu pour la Pro D2. Je veux voir le club grandir, et vite. Ma confiance, tu l'as pour l'instant ; elle se gagnera sur le terrain.\n\nDis-moi comment tu vois la suite."},
-        {"sujet": "Un nouveau propriétaire pour le club", "corps": "Coach, c'est signé : je rachète le club au {ancien}. À partir d'aujourd'hui, c'est mon argent qui couvrira les coups durs.\n\nJe n'ai pas investi pour regarder la Pro D2 depuis les tribunes. Je veux un club qui joue la montée. Tu gardes ma confiance, mais je jugerai sur pièces.\n\nQuel cap veux-tu qu'on affiche ?"}
+        {"sujet": "Le club change de mains", "corps": "Coach, je suis le nouveau propriétaire du club. J'ai racheté les parts{de_ancien} et je compte investir sur ma fortune : le club devient un club de mécène.\n\nJe ne suis pas venu pour la Pro D2. Je veux voir le club grandir, et vite. Ma confiance, tu l'as pour l'instant ; elle se gagnera sur le terrain.\n\nDis-moi comment tu vois la suite."},
+        {"sujet": "Un nouveau propriétaire pour le club", "corps": "Coach, c'est signé : je rachète le club{a_ancien}. À partir d'aujourd'hui, c'est mon argent qui couvrira les coups durs.\n\nJe n'ai pas investi pour regarder la Pro D2 depuis les tribunes. Je veux un club qui joue la montée. Tu gardes ma confiance, mais je jugerai sur pièces.\n\nQuel cap veux-tu qu'on affiche ?"}
       ],
       "reponses": [
         {"id": "ambition", "libelle": "Partager l'ambition de la montée", "effets": {"confiance": 3, "pression": 3}, "resultat": "Le nouveau propriétaire repart conquis. La barre est placée haut."},
@@ -955,8 +955,8 @@
       "categorie": "direction", "declencheur": "proprietaire_depart", "priorite": 16, "intervalle": 300, "nature": "action", "ecran": "Finances",
       "expediteur": "Le président",
       "formulations": [
-        {"sujet": "Le mécène se retire", "corps": "Coach, je préfère te l'annoncer moi-même : notre mécène se retire après {raison}. Le club passe à un {nouveau}.\n\nConcrètement, plus personne ne comblera les grosses pertes comme avant. Le budget de la saison sera tenu au plus juste et le conseil regardera chaque dépense.\n\nLe vestiaire va l'apprendre par la presse. Comment veux-tu qu'on gère ça ?"},
-        {"sujet": "Notre mécène s'en va", "corps": "Coach, mauvaise nouvelle : notre mécène se retire, après {raison}. Le club passe à un {nouveau}.\n\nFini les pertes comblées en fin de saison. Chaque euro compte désormais, et le conseil le fera savoir à chaque recrue.\n\nLes joueurs vont l'entendre ce soir. Que fait-on ?"}
+        {"sujet": "Le mécène se retire", "corps": "Coach, je préfère te l'annoncer moi-même : notre mécène se retire après {raison}. Le club passe {a_nouveau}.\n\nConcrètement, plus personne ne comblera les grosses pertes comme avant. Le budget de la saison sera tenu au plus juste et le conseil regardera chaque dépense.\n\nLe vestiaire va l'apprendre par la presse. Comment veux-tu qu'on gère ça ?"},
+        {"sujet": "Notre mécène s'en va", "corps": "Coach, mauvaise nouvelle : notre mécène se retire, après {raison}. Le club passe {a_nouveau}.\n\nFini les pertes comblées en fin de saison. Chaque euro compte désormais, et le conseil le fera savoir à chaque recrue.\n\nLes joueurs vont l'entendre ce soir. Que fait-on ?"}
       ],
       "reponses": [
         {"id": "rassurer", "libelle": "Rassurer le vestiaire", "effets": {"moral": 3}, "resultat": "Le groupe reste concentré sur le terrain."},
@@ -974,11 +974,11 @@
       "formulations": [
         {
           "sujet": "Quota JIFF : retrait de points",
-          "corps": "Ta saison s'est terminée avec une moyenne de {moyenne} JIFF par feuille sur {feuilles} journées de {ligue}, sous les {objectif} exigés. Le règlement est net : {points} point(s) de pénalité à valoir sur le classement de cette saison.\n\nLe retrait figure déjà au classement. Pour ne plus le subir, il faudra plus de joueurs issus de nos filières de formation sur la feuille, et les recruter ou les former à temps."
+          "corps": "Ta saison s'est terminée avec une moyenne de {moyenne} JIFF par feuille sur {feuilles} journée{feuilles_s} {de_ligue}, sous les {objectif} exigés. Le règlement est net : {points} point{points_s} de pénalité à valoir sur le classement de cette saison.\n\nLe retrait figure déjà au classement. Pour ne plus le subir, il faudra plus de joueurs issus de nos filières de formation sur la feuille, et les recruter ou les former à temps."
         },
         {
           "sujet": "Commission des quotas : pénalité",
-          "corps": "Moyenne de {moyenne} JIFF par feuille sur {feuilles} journées de {ligue}, pour {objectif} attendus : la commission nous retire {points} point(s) cette saison.\n\nIl nous manquait des joueurs formés en France sur les feuilles de match. Regarde le classement, et pense à ta politique de jeunes avant la prochaine fenêtre de recrutement."
+          "corps": "Moyenne de {moyenne} JIFF par feuille sur {feuilles} journée{feuilles_s} {de_ligue}, pour {objectif} attendus : la commission nous retire {points} point{points_s} cette saison.\n\nIl nous manquait des joueurs formés en France sur les feuilles de match. Regarde le classement, et pense à ta politique de jeunes avant la prochaine fenêtre de recrutement."
         }
       ],
       "reponses": [
@@ -1017,11 +1017,15 @@
       "formulations": [
         {
           "sujet": "Quota EQP : amende de la ligue",
-          "corps": "Sur la saison de {ligue}, nos feuilles de match ont compté {moyenne} joueurs sélectionnables pour l'Angleterre en moyenne, pour {objectif} exigés. La ligue nous inflige une amende de {montant}, déjà prélevée sur la trésorerie. Pas de retrait de points : c'est une sanction financière.\n\nSi l'effectif ne change pas, elle se reproduira."
+          "bilan": "Sur la saison {de_ligue}, nos feuilles de match ont compté {moyenne} {joueurs_selectionnables} pour l'Angleterre en moyenne, pour {objectif} exigés.",
+          "bilan_sans_moyenne": "Sur la saison {de_ligue}, le quota de joueurs sélectionnables pour l'Angleterre n'a pas été atteint.",
+          "corps": "{bilan_eqp} La ligue nous inflige une amende de {montant}, déjà prélevée sur la trésorerie. Pas de retrait de points : c'est une sanction financière.\n\nSi l'effectif ne change pas, elle se reproduira."
         },
         {
           "sujet": "Les EQP : la ligue nous sanctionne",
-          "corps": "La moyenne de {moyenne} EQP par feuille sur {feuilles} journées de {ligue} est sous le seuil de {objectif}. Amende : {montant}, prélevée sur le compte du club.\n\nAvant la prochaine saison, il faut des joueurs du cru dans le groupe, au recrutement comme au centre de formation."
+          "bilan": "La moyenne de {moyenne} EQP par feuille{sur_feuilles} {de_ligue} est sous le seuil de {objectif}.",
+          "bilan_sans_moyenne": "Le quota EQP {de_ligue} n'a pas été atteint{sur_feuilles}.",
+          "corps": "{bilan_eqp} Amende : {montant}, prélevée sur le compte du club.\n\nAvant la prochaine saison, il faut des joueurs du cru dans le groupe, au recrutement comme au centre de formation."
         }
       ],
       "reponses": [
@@ -1060,11 +1064,11 @@
       "formulations": [
         {
           "sujet": "Fonds JIFF : la prime est versée",
-          "corps": "Moyenne de {moyenne} JIFF par feuille sur {feuilles} journées de {ligue} : le quota est tenu et le fonds JIFF verse {prime} au club.\n\nLa formation locale paie. On continue ?"
+          "corps": "Moyenne de {moyenne} JIFF par feuille sur {feuilles} journée{feuilles_s} {de_ligue} : le quota est tenu et le fonds JIFF verse {prime} au club.\n\nLa formation locale paie. On continue ?"
         },
         {
           "sujet": "Prime du fonds JIFF",
-          "corps": "Tu as aligné {moyenne} JIFF en moyenne sur la saison de {ligue}, au-dessus des {objectif} exigés : le fonds JIFF nous verse {prime}.\n\nC'est le bon moment pour décider quoi faire de ce coup de pouce."
+          "corps": "Tu as aligné {moyenne} JIFF en moyenne sur la saison {de_ligue}, au-dessus des {objectif} exigés : le fonds JIFF nous verse {prime}.\n\nC'est le bon moment pour décider quoi faire de ce coup de pouce."
         }
       ],
       "reponses": [
@@ -1105,12 +1109,12 @@
       },
       "formulations": [
         {
-          "sujet": "Doublon face à {adversaire} : {n} internationaux manquent",
-          "corps": "Coach, le {jour} contre {adversaire}, la fenêtre internationale nous prend {n} joueurs ({joueurs}), dont {titulaires} de ton XV type. Postes touchés : {postes}. Ils rejoignent {nations}.\n\nTrois façons de voir les choses : faire tourner pour ménager les cadres restants qui accusent la fatigue, aligner la meilleure équipe possible malgré tout, ou profiter de l'occasion pour lancer des jeunes du centre. À toi de choisir ce que ce match vaut pour nous."
+          "sujet": "Doublon face à {adversaire} : {n} {internationaux_manquent}",
+          "corps": "Coach, le {jour} contre {adversaire}, la fenêtre internationale nous prend {n} {joueurs_absents} ({joueurs}){dont_xv_type}. Postes touchés : {postes}. {partent_en_selection}.\n\nTrois façons de voir les choses : faire tourner pour ménager les cadres restants qui accusent la fatigue, aligner la meilleure équipe possible malgré tout, ou profiter de l'occasion pour lancer des jeunes du centre. À toi de choisir ce que ce match vaut pour nous."
         },
         {
           "sujet": "Match du {jour} : un groupe amputé",
-          "corps": "On joue {adversaire} le {jour} sans {n} joueurs partis en sélection ({joueurs}), dont {titulaires} titulaires habituels. Ça touche surtout : {postes}.\n\nOn peut ménager les cadres fatigués, serrer les rangs avec la meilleure feuille possible, ou donner leur chance à des jeunes du centre. Dis-moi ce que tu veux faire."
+          "corps": "On joue {adversaire} le {jour} sans {n} {joueurs_partis} en sélection ({joueurs}){dont_titulaires_habituels}. Ça touche surtout : {postes}.\n\nOn peut ménager les cadres fatigués, serrer les rangs avec la meilleure feuille possible, ou donner leur chance à des jeunes du centre. Dis-moi ce que tu veux faire."
         }
       ],
       "reponses": [

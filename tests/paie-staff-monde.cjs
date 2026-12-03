@@ -8,7 +8,7 @@ const { context } = require('./monde-harness.cjs');
 const { ouvrir } = require('./helpers/carriere-monde.cjs');
 const { FILE: JOURNAL } = require('../native/engine/action-journal.cjs');
 
-const TOULOUSE = 0, LA_ROCHELLE = 2, GRAINE = 4242, HEBDO = 8700;
+const TOULOUSE = 0, LA_ROCHELLE = 2, GRAINE = 4242, HEBDO = 107078; // 26 contrats au salaire normal (barème du staff)
 const lire = (run, expression) => JSON.parse(run('JSON.stringify(' + expression + ')'));
 const cumul = ecritures => ecritures.reduce((total, e) => total + e.amount, 0);
 const nominatif = e => e.title.startsWith('Salaires du staff · semaine ');
@@ -82,6 +82,59 @@ function chargesStaff(ecritures) {
   };
 }
 
+test('Monde, Toulouse : signer l’adjoint au barème normal, puis migrer un contrat à 350 €', () => {
+  const h = context(GRAINE, { club: TOULOUSE, console: false, bridge: { leanModel: true } });
+  try {
+    const { run } = h;
+    assert.equal(run('CDWorldEditions.forState(S).mode'), 'world-champ');
+    assert.equal(run('budgetActif()'), true);
+    suivreCloture(run);
+    const depart = h.checkpoint();
+    h.week();
+    const avant = lire(run, 'tracePaie');
+    h.restore(depart);
+
+    const emploi = 'nativeSystems.domain("staffEmployment")';
+    const { context: contexte, own, weeksPerSeason } = lire(run, `${emploi}.project()`);
+    const adjoint = own.find(p => p.role === 'assistant');
+    const budget = require('../native/engine/club-budget.cjs');
+    const division = run('budgetLigue(S.club)');
+    const salaire = Math.round(budget.salaireStaff(adjoint, division) * (1 + budget.COTISATIONS) / weeksPerSeason);
+    assert.equal(adjoint.salary, salaire);
+    const confirmation = { context: contexte, confirmed: true };
+    h.command('staff_employment_enable', confirmation);
+    h.command('staff_employment_adopt', { ...confirmation, staffId: adjoint.id, salary: adjoint.salary });
+    h.week();
+
+    const apres = lire(run, 'tracePaie');
+    const recu = { season: 1, week: avant.week, clubId: TOULOUSE, amount: salaire };
+    assert.equal(apres.week, avant.week);
+    assert.deepEqual(lire(run, 'S.staffEmployment.payments'), [recu]);
+    assert.deepEqual(apres.ecritures.filter(nominatif).map(e => e.amount), [-salaire]);
+    const chargesAvant = chargesStaff(avant.ecritures), chargesApres = chargesStaff(apres.ecritures);
+    const retrait = chargesAvant.staff - chargesApres.staff + chargesAvant.cotisations - chargesApres.cotisations;
+    assert.ok(chargesApres.staff < chargesAvant.staff);
+    assert.equal(chargesApres.fonctionnement, chargesAvant.fonctionnement);
+    assert.equal(chargesApres.train, chargesAvant.train);
+    const ecart = apres.charges - avant.charges;
+    // Paie ordinaire et cotisations arrondies à la centaine. Le contrat chargé est arrondi à l'euro.
+    assert.equal(ecart, salaire - retrait);
+    assert.ok(Math.abs(ecart) < 100, `écart des charges de clôture : ${ecart} €`);
+
+    run('S.staffEmployment.contracts[0].salary = 350; delete S.staffEmployment.contracts[0].wageBasis');
+    assert.equal(run(`${emploi}.payrollForecast(S, S.club).hebdo`), salaire);
+    assert.equal(run('S.staffEmployment.contracts[0].salary'), 350);
+    h.week();
+    const migration = lire(run, 'tracePaie');
+    assert.equal(migration.week, avant.week + 1);
+    assert.deepEqual(lire(run, 'S.staffEmployment.payments'), [recu, { ...recu, week: migration.week }]);
+    assert.deepEqual(migration.ecritures.filter(nominatif).map(e => e.amount), [-salaire]);
+    assert.equal(run('S.staffEmployment.contracts[0].salary'), salaire);
+    assert.ok(run('!!S.staffEmployment.contracts[0].wageBasis'));
+    console.log(`# Toulouse, adjoint : ${salaire} € nominatif, ${retrait} € retirés de l’ordinaire chargé, charges ${avant.charges} → ${apres.charges} € (écart ${ecart} €), migration 350 → ${salaire} € à la clôture suivante`);
+  } finally { h.close(); }
+});
+
 test('Monde, Toulouse joué : un reçu et un débit à chacune des 46 clôtures', () => {
   const h = context(GRAINE, { club: TOULOUSE, console: false, bridge: { leanModel: true } });
   try {
@@ -98,7 +151,7 @@ test('Monde, Toulouse joué : un reçu et un débit à chacune des 46 clôtures'
     }
     assert.equal(week, 46);
     assert.equal(h.run('S.staffEmployment.payments.reduce((sum, p) => sum + p.amount, 0)'), week * HEBDO);
-    console.log('# Toulouse joué : ' + week + ' semaines, 400 200 € ; trésorerie finale ' + h.run('club().cash') + ' €');
+    console.log('# Toulouse joué : ' + week + ' semaines, ' + (week * HEBDO) + ' € ; trésorerie finale ' + h.run('club().cash') + ' €');
   } finally { h.close(); }
 });
 
@@ -233,7 +286,8 @@ test('Monde : le prévisionnel inclut dès l’adoption les salaires contractuel
     assert.equal(f.budget.staffHebdo, HEBDO);
     assert.equal(f.weeklyCosts - temoin.weeklyCosts, HEBDO);
     assert.equal(f.budget.chargesPrevues - temoin.budget.chargesPrevues, HEBDO * 46);
-    assert.equal(temoin.baseForecast - f.baseForecast, HEBDO * 46);
+    // La trésorerie prévue est arrondie à la centaine (club-budget.cjs, prevision).
+    assert.ok(Math.abs(temoin.baseForecast - f.baseForecast - HEBDO * 46) <= 100, 'trésorerie prévue : paie nominative de la saison, à l’arrondi près');
   } finally { h.close(); }
 });
 

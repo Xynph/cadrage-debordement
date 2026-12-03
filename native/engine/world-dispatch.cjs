@@ -27,7 +27,7 @@ module.exports=function worldDispatcher(editions,makeCareer){
   previewFixtures:(mode,dailyCalendar=false)=>byEdition.get(editions.forMode(mode)).previewFixtures(dailyCalendar),
   sizing:onState('sizing'),leagueId:onState('leagueId'),ranked:onState('ranked'),rows:onState('rows'),
   cupTables:onState('cupTables'),fixtures:onState('fixtures'),userFixture:onState('userFixture'),calendarToday:onState('calendarToday'),
-  nextOpening:onState('nextOpening'),clubReleaseOn:onState('clubReleaseOn'),
+  nextOpening:onState('nextOpening'),clubReleaseOn:onState('clubReleaseOn'),clubReleaseFrom:onState('clubReleaseFrom'),
   enableDaily:s=>{if(edition(s))current(s).enableDaily(s);},
   dailyStatus:onState('dailyStatus'),advanceDay:onState('advanceDay'),
   // Météo annoncée la veille du match du club (world-career.cjs) ; null hors carrière Monde.

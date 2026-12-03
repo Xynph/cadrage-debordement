@@ -96,8 +96,8 @@ function analyse(file,database,pressCatalogue=pressIdentities.defaultCatalogue()
  // Rubrique facultative, quel que soit le schéma v1 à v4 : un pack qui ne la
  // porte pas garde exactement son contenu, son empreinte et son comportement.
  const pressRubric=Object.hasOwn(manifest,'press')?pressIdentities.ingest(manifest.press,pressCatalogue):null;
- // Rubrique facultative des présidents et directeurs sportifs, même principe.
- const boardRubric=Object.hasOwn(manifest,'boards')?boardIdentities.ingest(manifest.boards,database):null;
+ // Les portraits des entraîneurs désignés par nom utilisent les mêmes images vérifiées que le staff.
+ const boardRubric=Object.hasOwn(manifest,'boards')?boardIdentities.ingest(manifest.boards,database,assetMap,referenced):null;
  // Enceintes sans club : nom et photo facultative (mêmes contrôles que les photos de stade des clubs).
  const venueRubric=Object.hasOwn(manifest,'venues')?venueIdentities.ingest(manifest.venues,venueCatalogue,photoAssets,referenced):null;
  check(referenced.size===assetMap.size,'média sans identité.');
@@ -106,13 +106,13 @@ function analyse(file,database,pressCatalogue=pressIdentities.defaultCatalogue()
  return {meta,clubs:mappedClubs,players:mappedPlayers,staff:mappedStaff,competitions,press:pressRubric?.press,boards:boardRubric?.boards,talents:talentRubric?.talents,venues:venueRubric?.venues,files};
 }
 function* mediaFiles(pack){
- for(const group of [pack.clubs,pack.players,pack.staff||{},pack.competitions||{}])for(const item of Object.values(group)){
+ for(const group of [pack.clubs,pack.players,pack.staff||{},pack.competitions||{},pack.boards||{}])for(const item of Object.values(group)){
   const file=item.logo||item.portrait;if(file)yield file;
   if(item.photos)yield* venues.files(item.photos);
  }
  yield* venueIdentities.files(pack.venues);
 }
-function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,japanDatabase=null,nationaleDatabase=null,champDatabase=null,pressCatalogue=null,venueCatalogue=null){
+function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,japanDatabase=null,nationaleDatabase=null,champDatabase=null,pressCatalogue=null,venueCatalogue=null,readCoachContext=null){
  const pressBank=pressCatalogue||pressIdentities.defaultCatalogue();
  const venueBank=venueCatalogue||venueIdentities.defaultCatalogue();
  const databases=new Map([database,worldDatabase,pacificDatabase,japanDatabase,nationaleDatabase,champDatabase].filter(Boolean).map(db=>[db.id,db]));
@@ -213,6 +213,31 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   if(binding&&(!active||active.meta.digest!==binding.digest))missing.push('Pack de carrière absent : '+binding.id+'. Présentation de base ; réimporte le pack.');
   if(preferred!=='base'&&!creationPack)missing.push('Pack de création absent : '+preferred+'. Présentation de base.');
   const chosen=binding&&active?.meta.digest===binding.digest?active:null;
+  const coachEntries=world?Object.entries(chosen?.boards||{}).filter(([id])=>id.startsWith('coach-')):[];
+  const coaches=new Map(),dismissals=[];
+  if(coachEntries.length){
+   const context=readCoachContext?.();
+   const employees=new Map(context?.people?.flat().map(p=>[p.sourceStaffId,p]));
+   for(const [id,item] of coachEntries){
+    const clubId=Number(id.slice(6)),direction=context?.directions?.[clubId];
+    let coach={name:item.name,coachId:null};
+    if(item.staffId){
+     const member=boardIdentities.coachMember(edition,clubId,item.staffId);
+     const employee=employees.get(member.id);
+     coach={name:chosen.staff?.[member.id]?.name??employee?.name??member.name,coachId:employee?.id??member.id};
+     // Un ancien reste consultable par sa référence, sans l'ajouter aux salariés.
+     if(!employee)coach.profile={id:member.id,name:coach.name,role:member.role,appearanceId:member.id,...(Number.isInteger(member.age)?{age:member.age}:{})};
+    }else if(item.portrait){
+     coach.coachId=id;
+     coach.profile={id,name:item.name,role:'Entraîneur principal',portraitPath:path.join(chosen.folder,item.portrait)};
+    }
+    if(!direction||direction.coach?.since==='1:0')coaches.set(clubId,coach);
+    else{
+     const report=context.firstDismissal?.(clubId);
+     if(report)dismissals.push({report,name:coach.name});
+    }
+   }
+  }
   const replacements=new Map();if(chosen){for(const c of edition.clubs){const cp=chosen.clubs[c.id];if(cp?.name)replacements.set(c.name,cp.name);}for(const p of identityPlayers(edition)){const pp=playerIdentity(chosen,p.id);if(pp?.name)replacements.set(p.name,pp.name);}for(const c of model.meta.catalogue){if(chosen.clubs[c.id]?.name)replacements.set(c.name,chosen.clubs[c.id].name);}}
   if(chosen)for(const c of staff.registry.clubs)for(const p of c.members){const custom=chosen.staff?.[p.id];if(custom?.name)replacements.set(p.name,custom.name);}
   // A career keeps the names it was started with. Texts that quote them follow the pack too, by identifier.
@@ -251,10 +276,31 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
    for(const c of [...edition.clubs,...(model.meta.catalogue||[])]){const to=chosen.clubs[c.id]?.stadium;if(to&&typeof c.stadium==='string'&&c.stadium&&c.stadium!==to)replacements.set(c.stadium,to);}
    for(const [from,to]of venueIdentities.replacements(chosen.venues,venueBank))replacements.set(from,to);
   }
+  // Ne remplacer le nom du partant que dans son annonce de renvoi. Le membre du
+  // staff peut être cité ailleurs sous sa propre identité, même dans ce club.
+  for(const {report,name} of dismissals){
+   const lead=' se sépare de son entraîneur ',club=replacements.get(report.club)??report.club;
+   let after=report.text.slice(report.club.length+lead.length+report.gone.length);
+   if(report.next)after=after.replace(' ; '+report.next+' prend l’équipe.',()=>' ; '+(replacements.get(report.next)??report.next)+' prend l’équipe.');
+   replacements.set(report.text,club+lead+name+after);
+  }
   // Les catalogues de création repris dépendent aussi des packs de création réellement lus (un média corrompu les écarte).
   const creations=[legacyCreation,internationalCreation,pacificPack,japanPack,nationalePack,champPack].map(p=>p?p.meta.id:'-').join(',');
-  if(hooks)hooks.signature((chosen?chosen.meta.id+'|'+chosen.meta.digest+'|'+JSON.stringify([...replacements]):'base')+'|'+creations);
+  if(hooks)hooks.signature((chosen?chosen.meta.id+'|'+chosen.meta.digest+'|'+JSON.stringify([...replacements]):'base')+'|'+creations+(coaches.size?'|'+JSON.stringify([...coaches]):''));
   const escaped=[...replacements.keys()].filter(Boolean).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));const pattern=escaped.length?new RegExp(escaped.join('|'),'gu'):null;
+  // Les textes habituels servent aux identifiants de Réception. Pour l'affichage,
+  // transmettre séparément les morceaux du gabarit et les noms fournis par le pack.
+  const messageParts={};
+  if(pattern&&Array.isArray(model.messages))for(const [index,message] of model.messages.entries()){
+   if(typeof message!=='string')continue;
+   const parts=[];
+   let end=0;
+   for(const match of message.matchAll(pattern)){
+    parts.push(message.slice(end,match.index),replacements.get(match[0]));
+    end=match.index+match[0].length;
+   }
+   if(parts.length)messageParts[index]=[...parts,message.slice(end)];
+  }
   function projectTerritory(club,pack){
    const photos=pack.clubs[club.id]?.photos;
    if(photos)club.photos=venues.project(photos,pack.folder);
@@ -264,12 +310,32 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   // Clés gardées telles quelles (identifiants, chemins, export) : jamais renommées par le pack.
   const KEPT_KEYS=new Set(['id','playerId','outId','inIds','eligibleIds','captain','kicker','pair','slug','dataDir','database','exportText']);
   function walk(value,pack,replace){if(value&&typeof value==='object'&&value[SECTION_SENTINEL])return value;if(typeof value==='string')return replace&&pattern?value.replace(pattern,s=>replacements.get(s)):value;if(!value||typeof value!=='object')return value;if(Array.isArray(value))return value.map(x=>walk(x,pack,replace));const out={};for(const k of Object.keys(value)){const v=value[k];out[k]=k==='coachNotebook'?walk(v,pack,false):KEPT_KEYS.has(k)?v:walk(v,pack,replace);}if(pack){if(typeof value.slug==='string'&&Number.isInteger(value.id))projectTerritory(out,pack);if(typeof value.playerId==='string'&&Object.hasOwn(value,'playerName')&&playerIdentity(pack,value.playerId)?.name)out.playerName=playerIdentity(pack,value.playerId).name;if(Number.isInteger(value.clubId)&&Object.hasOwn(value,'clubName')&&pack.clubs[value.clubId]?.name)out.clubName=pack.clubs[value.clubId].name;if(typeof value.venue==='string'&&Number.isInteger(value.home?.id)&&!value.neutral&&value.venue===value.home.stadium&&pack.clubs[value.home.id]?.stadium)out.venue=pack.clubs[value.home.id].stadium;if(replace&&pack===chosen&&venueRows&&typeof value.venue==='string'){const venueId=venueIdentities.idOf(value.venue,venueBank);if(venueId&&venueRows[venueId]){out.venueId=venueId;if(venueRows[venueId].photo)out.venuePhoto={...venueRows[venueId].photo};}}const item=typeof value.id==='number'?pack.clubs[value.id]:playerIdentity(pack,value.id)||pack.staff?.[value.id];if(item){if(staff.ids.has(value.id)){out.identityStatus='custom';if(!item.portrait)out.portraitStatus='missing';}if(item.name)out.name=item.name;if(item.abbr)out.abbr=item.abbr;if(item.city)out.city=item.city;if(item.stadium)out.stadium=item.stadium;if(item.role)out.role=item.role;if(item.logo)out.logoPath=path.join(pack.folder,item.logo);if(item.portrait){out.portraitPath=path.join(pack.folder,item.portrait);out.portraitStatus=item.portraitStatus;}}}return out;}
+  const quotaMails=chosen?.competitions?model.clubLife?.clubMail?.mails:null;
   const catalogue=model.meta.catalogue,worldCatalogue=model.meta.worldCatalogue,legacyCatalogue=model.meta.legacyCatalogue,pacificCatalogue=model.meta.pacificCatalogue,japanCatalogue=model.meta.japanCatalogue,nationaleCatalogue=model.meta.nationaleCatalogue,champCatalogue=model.meta.champCatalogue;model=walk(model,chosen,true);
+  if(Object.keys(messageParts).length)model.messageParts=messageParts;
+  const ownCoach=coaches.get(model.club?.id);
+  if(ownCoach&&model.clubLife?.staffServices?.direction)model.clubLife.staffServices.direction.coach=ownCoach.name;
   const scopes=[['common',database,legacyCreation],['world',worldDatabase,internationalCreation],['world-pacific',pacificDatabase,pacificPack],['world-japan',japanDatabase,japanPack],['world-nationale',nationaleDatabase,nationalePack],['world-champ',champDatabase,champPack]];
   model.meta.creationCompetitions=Object.fromEntries(scopes.filter(([,db])=>db).map(([mode,db,pack])=>[mode,leagues.presentation(db,pack)]));
   if(world)leagues.apply(model,leagues.presentation(edition,chosen));
+  // Le nom du pack entre après les autres remplacements et garde sa graphie exacte.
+  for(const [index,mail] of (quotaMails||[]).entries()){
+   if(!mail.ligueId||!Object.hasOwn(chosen.competitions,mail.ligueId))continue;
+   const nom=model.meta.competitionIdentities[mail.ligueId].name;
+   const morceaux=mail.corps.split(leagues.deChampionnat(leagues.baseName(mail.ligueId)));
+   model.clubLife.clubMail.mails[index].corps=morceaux.map(texte=>walk(texte,chosen,true)).join(leagues.deChampionnat(nom));
+  }
   const projectCatalogue=(clubs,pack)=>walk(clubs,pack,false)||[];
-  model.meta.catalogue=projectCatalogue(catalogue,creationPack);if(worldCatalogue){model.meta.worldCatalogue=projectCatalogue(worldCatalogue,internationalCreation);model.meta.worldPackCreation=worldCreation;}if(legacyCatalogue){model.meta.legacyCatalogue=projectCatalogue(legacyCatalogue,legacyCreation);model.meta.legacyPackCreation=creation;}if(pacificCatalogue){model.meta.pacificCatalogue=projectCatalogue(pacificCatalogue,pacificPack);model.meta.pacificPackCreation=pacificCreation;}if(japanCatalogue){model.meta.japanCatalogue=projectCatalogue(japanCatalogue,japanPack);model.meta.japanPackCreation=japanCreation;}if(nationaleCatalogue){model.meta.nationaleCatalogue=projectCatalogue(nationaleCatalogue,nationalePack);model.meta.nationalePackCreation=nationaleCreation;}if(champCatalogue){model.meta.champCatalogue=projectCatalogue(champCatalogue,champPack);model.meta.champPackCreation=champCreation;}lastWalk=value=>walk(value,chosen,true);const list=installed(id=>memo.has(id)?memo.get(id):read(id,false));if(storageWarning)missing.push(storageWarning);model.packs={installed:list,creation:preferred,career:binding?.id||'base',missing,preview,...(venueRows?{venues:venueRows}:{})};return model;
+  lastWalk=value=>{
+   const out=walk(value,chosen,true),coach=coaches.get(value?.id);
+   if(coach&&Object.hasOwn(value,'coachId')){out.coach=coach.name;out.coachId=coach.coachId;}
+   return out;
+  };
+  model.meta.catalogue=projectCatalogue(catalogue,creationPack);if(worldCatalogue){model.meta.worldCatalogue=projectCatalogue(worldCatalogue,internationalCreation);model.meta.worldPackCreation=worldCreation;}if(legacyCatalogue){model.meta.legacyCatalogue=projectCatalogue(legacyCatalogue,legacyCreation);model.meta.legacyPackCreation=creation;}if(pacificCatalogue){model.meta.pacificCatalogue=projectCatalogue(pacificCatalogue,pacificPack);model.meta.pacificPackCreation=pacificCreation;}if(japanCatalogue){model.meta.japanCatalogue=projectCatalogue(japanCatalogue,japanPack);model.meta.japanPackCreation=japanCreation;}if(nationaleCatalogue){model.meta.nationaleCatalogue=projectCatalogue(nationaleCatalogue,nationalePack);model.meta.nationalePackCreation=nationaleCreation;}if(champCatalogue){model.meta.champCatalogue=projectCatalogue(champCatalogue,champPack);model.meta.champPackCreation=champCreation;}const list=installed(id=>memo.has(id)?memo.get(id):read(id,false));if(storageWarning)missing.push(storageWarning);model.packs={installed:list,creation:preferred,career:binding?.id||'base',missing,preview,...(venueRows?{venues:venueRows}:{})};
+  for(const coach of coaches.values())if(coach.profile){
+   (model.packs.coachProfiles??={})[coach.coachId]=walk(coach.profile,chosen,false);
+  }
+  return model;
  }
  // Données lues à part (fiche d'un club…) : même présentation que la dernière projection du modèle (pack actif compris).
  function projectExtra(value){return lastWalk?lastWalk(value):value;}

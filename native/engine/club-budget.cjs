@@ -61,8 +61,11 @@ const echelleStaff = division => { const d = ECONOMIE.CHAMPIONNATS[division], re
 const facteurNiveauStaff = niveau => Math.max(0.5, Math.min(2, 0.6 + ((Number.isFinite(niveau) ? niveau : 54) - 40) / 35));
 const niveauAttenduStaff = base => Math.max(45, Math.min(80, Math.round(21 + 0.6 * (Number.isFinite(base) ? base : 65))));
 // Salaire annuel d'un membre du staff (euros, arrondi à la centaine).
+function salaireStaffCategorie(categorie, division, niveau) {
+  return rond(STAFF_REFERENCE[categorie] * echelleStaff(division) * facteurNiveauStaff(niveau));
+}
 function salaireStaff(p, division, niveau = p?.level) {
-  return rond(STAFF_REFERENCE[categorieStaff(p)] * echelleStaff(division) * facteurNiveauStaff(niveau));
+  return salaireStaffCategorie(categorieStaff(p), division, niveau);
 }
 // Staff d'un club : {annuel : salaires réels, reference : mêmes postes au niveau attendu du club, membres}.
 function masseStaff(membres, division, base) {
@@ -1588,7 +1591,7 @@ const VALIDATION = `{
  }
 }`;
 
-module.exports = Object.freeze({ fonctionnementAnnuel, SEUIL_FONCTIONNEMENT, FONCTIONNEMENT_AU_DELA, STAFF_REFERENCE, categorieStaff, echelleStaff, facteurNiveauStaff, niveauAttenduStaff, salaireStaff, masseStaff,
+module.exports = Object.freeze({ fonctionnementAnnuel, SEUIL_FONCTIONNEMENT, FONCTIONNEMENT_AU_DELA, STAFF_REFERENCE, categorieStaff, echelleStaff, facteurNiveauStaff, niveauAttenduStaff, salaireStaff, salaireStaffCategorie, masseStaff,
   POLITIQUES_BILLET, ELASTICITE_PRIX, facteurPrix, rapportPrix, estimationStaff, conseilPrix, REMISE_ABONNEMENT, PRESENCE_ABONNES, billetterieAnnuelle, politiqueBillet, prixBillet, abonnesEstimes, guichet, abonnementsHebdo, LIBELLE_STAFF, LIBELLE_FONCTIONNEMENT, LIBELLE_TRAIN_DE_VIE,
   PART_FORMATION, FORMATION, CREDIT_ACADEMIE, centreFormation, creditAcademie, ECONOMIE, DIVISIONS, COTISATIONS, FONCTIONNEMENT, PART_PRIME, PART_ABONNEMENTS, PLAFOND_SALARIAL, RATIO_SALAIRES, PROPRIETAIRES, BRANCHEMENT, VALIDATION,
   aideRelegation, annonceAideRelegation, LIBELLE_AIDE_RELEGATION, LIBELLE_REMBOURSEMENT,

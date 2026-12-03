@@ -774,7 +774,7 @@ static func _bloc_rivaux(app: Control, parent: Node, selected: Dictionary, data:
 		var nom := Kit.club_name(app, rid, str(rival.get("name", "")))
 		var chaleur := Rivals.tension(rival.get("tension", 0))
 		var couleur := Charte.PERTE if chaleur >= 80 else (Charte.INTENSIF if chaleur >= 70 else (Charte.MORAL if chaleur >= 50 else Charte.IVOIRE_2))
-		var mot := "Brûlante" if chaleur >= 80 else ("Vive" if chaleur >= 70 else ("Réelle" if chaleur >= 50 else "Cordiale"))
+		var mot := "Brûlante" if chaleur >= 80 else ("Vive" if chaleur >= 70 else ("Marquée" if chaleur >= 50 else "Cordiale"))
 		var autre := Kit.club_by_id(app, rid)
 		var jouable: bool = not autre.is_empty() and autre.get("playable", true)
 		var action := func():

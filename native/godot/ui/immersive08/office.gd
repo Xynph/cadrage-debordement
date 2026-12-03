@@ -811,7 +811,7 @@ static func _journal(parent: VBoxContainer, app: Control) -> void:
 	var ids := preload("res://ui/immersive08/office_canvas.gd").message_ids(messages)
 	for index in mini(3, messages.size()):
 		# Chaque message ouvre sa lettre dans la Réception.
-		var note := Copy.news(str(messages[index])).replace("l’onglet Contrats", "les fiches joueurs")
+		var note := Copy.news_at(app.model, index, "les fiches joueurs", false)
 		var titre := note.get_slice("\n", 0).get_slice(". ", 0).strip_edges()
 		var ligne := C.button(titre, preload("res://ui/immersive08/office_canvas.gd").open_message.bind(app, ids[index]))
 		ligne.name = "OfficeJournalMessage" + str(index + 1)

@@ -316,17 +316,6 @@ static func _nouveaux_blesses(avant: Dictionary, apres: Dictionary) -> int:
 		if not a.has(id): n += 1
 	return n
 
-## Joueurs blessés ou revenus entre les deux modèles.
-static func _ecart_blesses(avant: Dictionary, apres: Dictionary) -> int:
-	var a := _blesses(avant)
-	var b := _blesses(apres)
-	var n := 0
-	for id: String in b:
-		if not a.has(id): n += 1
-	for id: String in a:
-		if not b.has(id): n += 1
-	return n
-
 static func _identifiants_offres(modele: Dictionary) -> Dictionary:
 	var ids := {}
 	var offres: Variant = modele.get("sales", {}).get("offers")

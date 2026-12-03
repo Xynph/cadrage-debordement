@@ -1,4 +1,5 @@
 extends RefCounted
+const Accord = preload("res://ui/accord.gd")
 # Only known, authored projection clauses are adapted here. Callers identify the
 # domain and field explicitly; player names, quotations, errors and drafts never
 # pass through a general text filter. Career data and provenance stay untouched.
@@ -54,30 +55,91 @@ static func notice(domain: String, source: Variant) -> String:
 	for clause: String in CLAUSES.get(domain, {}): text = text.replace(clause, CLAUSES[domain][clause])
 	return text.strip_edges()
 
-# Two retired system-news templates can still exist in saved careers. Match
-# their authored structure and replace only the trailing origin marker. Names
-# and all unrelated quotations remain byte-for-byte intact.
+# Les nouvelles sont enregistrées sous leur forme d'origine. Reconnaître
+# uniquement les formulations du moteur pour préserver les noms et citations.
 static var _legacy_competition: RegEx
 static var _legacy_direct: RegEx
+static var _legacy_crabos: RegEx
+static var _legacy_academy: RegEx
+static var _legacy_injury: RegEx
+
+static func news_at(model: Dictionary, index: int, contracts_link: String, straight_apostrophe: bool = true, label_agreement: bool = false) -> String:
+	var messages: Array = model.get("messages", [])
+	var source := str(messages[index])
+	var parts: Array = model.get("messageParts", {}).get(str(index), [])
+	var template := source
+	# Les noms du pack sont intercalés entre les morceaux du gabarit après l'accord.
+	var separator := "\u001f"
+	if not parts.is_empty():
+		var clauses := PackedStringArray()
+		for i in range(0, parts.size(), 2):
+			clauses.append(str(parts[i]))
+		template = separator.join(clauses)
+	var text := news(template).replace("l’onglet Contrats", contracts_link)
+	if straight_apostrophe: text = text.replace("l'onglet Contrats", contracts_link)
+	if label_agreement: text = Accord.texte(text)
+	if parts.is_empty(): return text
+	var adjusted := text.split(separator)
+	if adjusted.size() * 2 - 1 != parts.size(): return source
+	var result: String = adjusted[0]
+	for i in range(1, adjusted.size()):
+		result += str(parts[i * 2 - 1]) + adjusted[i]
+	return result
 
 static func news(source: String) -> String:
+	# Le texte brut de cette annonce sert à calculer son identifiant de courrier.
+	var rachat_association := " change de mains : un investisseur reprend le club et promet de l’amener en Top 14. Le club passe d’un association à un mécène."
+	if source.ends_with(rachat_association):
+		return source.trim_suffix("d’un association à un mécène.") + "d’une association à un mécène."
 	if _legacy_competition == null:
 		var space := "[ \\x{00A0}\\x{202F}]"
 		var amount := "[0-9]+(?:" + space + "[0-9]{3})*" + space + "€"
 		_legacy_competition = RegEx.new()
-		_legacy_competition.compile("^.+ rejoint .+ après concurrence entre [1-9][0-9]* club\\(s\\), pour " + amount + " \\(accord fictif\\)\\.$")
+		_legacy_competition.compile("^.+ rejoint .+ après concurrence entre ([0-9]+ club\\(s\\)), pour " + amount + "(?: \\(accord fictif\\))?\\.$")
 		_legacy_direct = RegEx.new()
 		_legacy_direct.compile("^.+ rejoint .+ depuis .+ : accord fictif de " + amount + ", fin de contrat (?:S[1-9][0-9]*|[0-9]{4}-[0-9]{4})\\.$")
+		_legacy_crabos = RegEx.new()
+		_legacy_crabos.compile("^(Génération (?:S?[0-9]+|[0-9]{4}-[0-9]{4}) : )([0-9]+) jeune\\(s\\) rejoignent les Crabos(?:, ([0-9]+) quittent le centre)?\\.$")
+		_legacy_academy = RegEx.new()
+		var academy_prefix := "^(?:Le centre accueille |Le responsable de la formation a retenu )"
+		var academy_count := "(([0-9]+) (nouveau\\(x\\) )?jeune\\(s\\))"
+		var academy_suffix := "(?:\\. Le centre compte désormais [0-9]+ jeunes : [0-9]+ (?:Crabos et [0-9]+ Espoirs|U18 et [0-9]+ U21)| de la nouvelle génération)\\.$"
+		_legacy_academy.compile(academy_prefix + academy_count + academy_suffix)
+		var injury_prefix := "(?: s’est blessé à l’entraînement : indisponible | (?:est blessé après la rencontre|se blesse en début de saison, encore court physiquement) : )"
+		_legacy_injury = RegEx.new()
+		_legacy_injury.compile("^.+" + injury_prefix + "([0-9]+ semaine\\(s\\))(?: d’indisponibilité)?\\.$")
 	# Courrier historique de fin de saison : « N contrat(s) expire(nt) » devient un accord correct.
 	var legacy_expiry := " contrat(s) expire(nt) "
 	var at_expiry := source.find(legacy_expiry)
 	if at_expiry > 0 and source.substr(0, at_expiry).is_valid_int():
 		var count := source.substr(0, at_expiry).to_int()
 		return source.substr(0, at_expiry) + (" contrat expire " if count == 1 else " contrats expirent ") + source.substr(at_expiry + legacy_expiry.length())
-	if _legacy_competition.search(source) != null:
-		return source.trim_suffix(" (accord fictif).") + "."
+	var competition := _legacy_competition.search(source)
+	if competition != null:
+		var text := _agree_count(source, competition)
+		return text.trim_suffix(" (accord fictif).") + "." if text.ends_with(" (accord fictif).") else text
 	if _legacy_direct.search(source) != null:
 		var marker := " : accord fictif de "
 		var at := source.rfind(marker)
 		return source.left(at) + " : accord de " + source.substr(at + marker.length())
+	var crabos := _legacy_crabos.search(source)
+	if crabos != null:
+		var kept := crabos.get_string(2)
+		var released := crabos.get_string(3)
+		var text := crabos.get_string(1) + kept + (" jeune rejoint les Crabos" if kept.to_int() < 2 else " jeunes rejoignent les Crabos")
+		if not released.is_empty():
+			text += ", " + released + (" quitte le centre" if released.to_int() < 2 else " quittent le centre")
+		return text + "."
+	var academy := _legacy_academy.search(source)
+	if academy != null:
+		var text := _agree_count(source, academy)
+		if not academy.get_string(3).is_empty():
+			text = text.replace("nouveau(x)", "nouveaux" if academy.get_string(2).to_int() > 1 else "nouveau")
+		return text
+	var injury := _legacy_injury.search(source)
+	if injury != null:
+		return _agree_count(source, injury)
 	return source
+
+static func _agree_count(source: String, clause: RegExMatch) -> String:
+	return source.left(clause.get_start(1)) + Accord.texte(clause.get_string(1)) + source.substr(clause.get_end(1))
