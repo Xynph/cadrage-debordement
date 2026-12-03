@@ -240,7 +240,7 @@ func verifier_revue() -> void:
 	while app.waiting: await process_frame
 	creee = creee and app.bridge.last_response_ok and app.model.get("meta", {}).get("mode") == "world" and app._has_career()
 	check(creee, "Carrière world-champ créée pour le rejeu de la revue")
-	if creee: rejouer_revue(app, sans_carriere)
+	if creee: await rejouer_revue(app, sans_carriere)
 	app.bridge.stop()
 	while app.bridge.child_pid > 0: await process_frame
 	app.free()
@@ -340,7 +340,7 @@ func rejouer_revue(app: Control, sans_carriere: Dictionary) -> void:
 	check(not titre_revue_visible(app) and app.get_meta(Arrivee.META_VUS, {}).get("presse") == presse_lue, "Ancienne route Presse sans contenu : la dernière lecture reste intacte")
 	rejouer_breve(app, modele_monde, adversaires[0].id)
 	rejouer_expiration_revue(app, modele_monde, adversaires[0].id)
-	rejouer_changement_carriere(app, avant, apres, sans_carriere)
+	await rejouer_changement_carriere(app, avant, apres, sans_carriere)
 
 func rejouer_changement_carriere(app: Control, avant: Dictionary, premier: Dictionary, sans_carriere: Dictionary) -> void:
 	var cle := "res:revue-test:victoire-serree"
@@ -399,9 +399,12 @@ func rejouer_changement_carriere(app: Control, avant: Dictionary, premier: Dicti
 	check(app.route == "Classements" and app.management_ui.competition.tab == "revue" and titre_revue_visible(app), "Continuer ouvre la Revue de presse de la seconde carrière")
 	check(une.get("cle") == cle and une.get("resultat", {}).get("score") == [23, 12] and chapo != null and chapo.is_visible_in_tree() and chapo.text == une.get("chapo"), "Le compte rendu du 23–12 est affiché après l'import")
 	check(cle in app.get_meta(Arrivee.META_VUS, {}).get("presse", {}).get("articles", []), "Le compte rendu de la seconde carrière est marqué comme lu")
+	await process_frame
 	app._navigate("Bureau")
+	await process_frame
 	check(app.navigation_controller.history.any(func(etape): return etape.route == "Classements"), "Avant « Mes carrières », l'historique contient la lecture de la presse")
 	rejouer_reponse_carriere(app, "career_slots", premier, true, true, "Réception")
+	await process_frame
 	check(not app.navigation_controller.history.any(func(etape): return etape.route == "Classements"), "Après « Mes carrières », « Précédent » ne ramène pas les pages de l'autre carrière")
 
 func rejouer_reponse_carriere(app: Control, commande: String, modele_recu: Dictionary, ok := true, reopened := false, route := "") -> void:
@@ -451,7 +454,7 @@ func rejouer_classement(app: Control, adversaire: Variant) -> void:
 	var cle_autre := "classements/" + str(autre.id)
 	var vus_autre: Dictionary = app.get_meta(Arrivee.META_VUS, {})
 	var lecture_autre: Variant = vus_autre.get(cle_autre)
-	var autre_ligne := app.root_content.find_child("StandingsRow_" + str(autre.rows[0].id), true, false) as Control
+	var autre_ligne := app.root_content.find_child(("StandingsRow_" + str(autre.rows[0].id)).validate_node_name(), true, false) as Control
 	check(menu != null and bouton_autre != null and autre_ligne != null and autre_ligne.is_visible_in_tree() and vus_autre.get("classements") == vus_club and vus_autre.get(cle_autre, {}).get("league") == autre.rows, "Consulter une autre division mémorise son tableau et préserve la lecture du championnat du club")
 	var bouton_revue := app.root_content.find_child("CompetitionRevue", true, false) as Button
 	if bouton_revue != null: bouton_revue.pressed.emit()
@@ -480,7 +483,7 @@ func fixer_joues(modele: Dictionary, adversaire: Variant, joues: int) -> bool:
 	return true
 
 func colonne_j(app: Control, club: Variant) -> String:
-	var ligne := app.root_content.find_child("StandingsRow_" + str(club), true, false) as Control
+	var ligne := app.root_content.find_child(("StandingsRow_" + str(club)).validate_node_name(), true, false) as Control
 	if ligne == null: return ""
 	var cellule := ligne.find_child("StandingCount_played", false, false) as Label
 	return cellule.text if cellule != null and cellule.is_visible_in_tree() else ""
