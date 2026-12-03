@@ -55,6 +55,23 @@ func _menu(vue: Control) -> void:
 	vue.fermer_page()
 	vue.fermer_menu(false)
 
+## « Valider et reprendre » activé derrière la relecture : la reprise attend « Retour au direct », elle ne se perd pas.
+func _reprise_derriere_relecture(vue: Control) -> void:
+	vue._relancer()
+	check(await attendre(func(): return not app.waiting and not app.model.live.paused), "Direct relancé avant la relecture")
+	vue.ouvrir_equipe("consignes")
+	check(await attendre(func(): return not app.waiting and app.model.live.paused), "Équipe met le direct en pause")
+	vue.ouvrir_relecture(app.model.live.get("events", []), app.model.live.get("teams", []))
+	check(vue.page.visible, "La relecture s’ouvre devant Équipe")
+	vue.equipe.fermer()
+	for image in 12: await process_frame
+	check(app.model.live.paused and vue.page.visible, "La relecture garde le match en pause après « Valider et reprendre »")
+	vue.fermer_page()
+	check(await attendre(func(): return not app.waiting and not app.model.live.paused), "Fermer la relecture reprend le match validé")
+	vue.ouvrir_menu()
+	check(await attendre(func(): return not app.waiting and app.model.live.paused), "Pause rendue aux contrôles suivants")
+	vue.fermer_menu(false)
+
 func _tester() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
@@ -72,6 +89,7 @@ func _tester() -> void:
 	check(disponible, "Terrain 2D disponible")
 	if not disponible: return _fin()
 	await _menu(directeur.view)
+	await _reprise_derriere_relecture(directeur.view)
 	var modele: Dictionary = app.model
 	await Banc.verifier(self, modele)
 	await Vestiaire.verifier(self, modele)
