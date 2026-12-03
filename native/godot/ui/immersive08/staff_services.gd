@@ -198,8 +198,9 @@ static func build(app: Control, corps: Control) -> void:
 	var ecart := 22.0
 	var largeur := (W - ecart * 3) / 4.0
 	var services: Array = projection(app).get("services", [])
+	var remonter := services.any(func(s: Dictionary): return mot_bouscule(s, largeur))
 	for i in services.size():
-		_colonne(app, corps, Rect2(i * (largeur + ecart), haut, largeur, hauteur), services[i], par)
+		_colonne(app, corps, Rect2(i * (largeur + ecart), haut, largeur, hauteur), services[i], par, remonter)
 	var bas := haut + hauteur + 22.0
 	var h_bas := 1244.0 - bas - 12.0
 	var l1 := 960.0
@@ -232,7 +233,7 @@ static func _entete(app: Control, p: Panel, service: Dictionary, largeur: float,
 	var zone := _ligne(p, Rect2(largeur - 150, 12, 136, 50), "StaffServiceOuvrir_" + str(service.id), func(): _fenetre_service(app, service, par))
 	zone.accessibility_name = "%s · %d postes sur %d" % [meta.get("titre", ""), occupes, vises]
 
-static func _colonne(app: Control, corps: Control, zone: Rect2, service: Dictionary, par: Dictionary) -> void:
+static func _colonne(app: Control, corps: Control, zone: Rect2, service: Dictionary, par: Dictionary, remonter: bool = false) -> void:
 	var id := str(service.id)
 	var p := _panneau(corps, zone, "", "StaffService_" + id)
 	var largeur := zone.size.x
@@ -258,7 +259,7 @@ static func _colonne(app: Control, corps: Control, zone: Rect2, service: Diction
 			_gras(Kit.texte(p, largeur - 22, y + h / 2.0 + 5, str(meilleur), Charte.couleur_attribut(meilleur), 40, 18, HORIZONTAL_ALIGNMENT_RIGHT))
 		y += h
 	_en_plus(app, p, service, par, y, h, largeur)
-	_bonus(p, service, largeur, 600.0 - 160.0)
+	_bonus(p, service, largeur, 600.0 - 160.0, remonter)
 	D.line(p, Vector2(18, 600.0 - 66), Vector2(largeur - 18, 600.0 - 66), Charte.FILET)
 	_avis(app, p, service, par, largeur)
 
@@ -303,22 +304,36 @@ static func _en_plus(app: Control, p: Panel, service: Dictionary, par: Dictionar
 		p.add_child(b)
 		D.place(b, Rect2(largeur - (108.0 if sens[0] == "moins" else 60.0), y + (h - 4) / 2.0 - 20, 44, 40))
 
-## Bonus réel du service (chiffre coloré + mot) et salaire des postes en plus.
-static func _bonus(p: Panel, service: Dictionary, largeur: float, y: float) -> void:
+## Coût de chaque paie d'un poste en plus, affiché comme un salaire (dû sur 52 semaines) selon le réglage Hebdo / Mensuel / Annuel.
+static func _texte_par_poste(service: Dictionary) -> String:
+	var paie: Dictionary = service.get("salaire", {})
+	return "%s / POSTE / %s" % [G.salary_amount(int(paie.get("affiche", paie).get("parPoste", 0))), G.salary_period(true).substr(1).to_upper()]
+
+static func _x_mot(service: Dictionary) -> float:
+	return 24 + Kit.largeur(texte_bonus(service.get("bonus", {})), 44) * 1.05 + 14
+
+## Vrai quand la ligne « par poste » (plus longue en annuel, police plancher à 1280) toucherait le mot du bonus.
+static func mot_bouscule(service: Dictionary, largeur: float) -> bool:
+	var mot := str(SERVICES.get(str(service.id), {}).get("bonus", ""))
+	return _x_mot(service) + Kit.largeur(mot, 17) * 1.05 + 8 > largeur - 24 - Kit.largeur(_texte_par_poste(service), 13) * 1.05
+
+## Bonus réel du service (chiffre coloré + mot) et salaire des postes en plus. `remonter` : le mot passe d'un cran
+## au-dessus dans les quatre colonnes dès qu'une seule le demande (alignement commun).
+static func _bonus(p: Panel, service: Dictionary, largeur: float, y: float, remonter: bool = false) -> void:
 	var bonus: Dictionary = service.get("bonus", {})
 	var actif := float(bonus.get("total", 0.0)) > 0.0
 	var mot := str(SERVICES.get(str(service.id), {}).get("bonus", ""))
 	var valeur := D.text(p, 24, y + 52, texte_bonus(bonus), 44, Pastilles.VIOLET if actif else Charte.IVOIRE_3, 800, 160)
 	valeur.name = "StaffBonus_" + str(service.id)
-	Kit.texte(p, 24 + Kit.largeur(texte_bonus(bonus), 44) * 1.05 + 14, y + 50, mot, Charte.IVOIRE if actif else Charte.IVOIRE_3, 200, 17)
-	# Coût de chaque paie, affiché comme un salaire (dû sur 52 semaines) et selon le réglage Hebdo / Mensuel / Annuel.
 	var paie: Dictionary = service.get("salaire", {})
-	var affiche: Dictionary = paie.get("affiche", paie)
-	var salaire := int(affiche.get("semaine", 0))
-	var par_poste := int(affiche.get("parPoste", 0))
+	var salaire := int(paie.get("affiche", paie).get("semaine", 0))
+	var texte_poste := _texte_par_poste(service)
+	var etiquette := Kit.texte(p, _x_mot(service), y + (30 if remonter else 50), mot, Charte.IVOIRE if actif else Charte.IVOIRE_3, 200, 17)
+	etiquette.name = "StaffBonusMot_" + str(service.id)
 	var montant := D.text(p, largeur - 24, y + 40, ("−" + G.salary_amount(salaire)) if salaire > 0 else "0 €", 24, Pastilles.ORANGE if salaire > 0 else Charte.IVOIRE_3, 800, 220, HORIZONTAL_ALIGNMENT_RIGHT)
 	montant.name = "StaffSalaire_" + str(service.id)
-	Kit.texte(p, largeur - 24, y + 64, "%s / POSTE / %s" % [G.salary_amount(par_poste), G.salary_period(true).substr(1).to_upper()], Charte.IVOIRE_3, 280, 13, HORIZONTAL_ALIGNMENT_RIGHT)
+	var ligne_poste := Kit.texte(p, largeur - 24, y + 64, texte_poste, Charte.IVOIRE_3, 280, 13, HORIZONTAL_ALIGNMENT_RIGHT)
+	ligne_poste.name = "StaffSalaireParPoste_" + str(service.id)
 
 ## Avis des dirigeants (moteur) : pastille colorée, niveau moyen du service face au niveau attendu.
 static func _avis(app: Control, p: Panel, service: Dictionary, par: Dictionary, largeur: float) -> void:
