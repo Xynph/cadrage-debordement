@@ -96,15 +96,15 @@ jobs:
         run: node ci/test-coverage.cjs
 
   shards:
-    name: Suites ${{ matrix.shard }}/10
+    name: Suites ${{ matrix.shard }}/13
     needs: classification
     if: ${{ needs.classification.result == 'success' && needs.classification.outputs.coverage != 'documentation' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.deja_vert != 'true' }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
-    # Dix lots équilibrés (ci/shard-tests.cjs, poids ci/suite-weights.json), toutes
+    # Treize lots équilibrés (ci/shard-tests.cjs, poids ci/suite-weights.json), toutes
     # les suites conservées (mode rapide : suites courtes et modifiées seulement), trois au plus par runner (deux dès qu'une suite exclusive
     # tourne : 2 cœurs physiques) sous budget mémoire.
     # Nombre de shards et parallélisme : ci/ci-jobs.cjs (SHARD_COUNT, SHARD_PARALLEL).
@@ -130,12 +130,13 @@ jobs:
           CD_RAPIDE_TESTS: ${{ needs.classification.outputs.tests_modifies }}
         run: |
           set -euo pipefail
-          node ci/shard-tests.cjs "$SHARD" "$COVERAGE" 10 > "$RUNNER_TEMP/shard-suites.txt"
+          node ci/shard-tests.cjs "$SHARD" "$COVERAGE" 13 > "$RUNNER_TEMP/shard-suites.txt"
           if grep -q -F -x -f ci/mobilite-suites.txt "$RUNNER_TEMP/shard-suites.txt"; then echo "mobilite=true" >> "$GITHUB_OUTPUT"; fi
           echo "CD_MOBILITE_DIR=$RUNNER_TEMP/mobilite" >> "$GITHUB_ENV"
       - name: Cache de la sauvegarde de fin de saison
+        id: sauvegarde
         if: ${{ steps.plan.outputs.mobilite == 'true' }}
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/mobilite
           key: mobilite-fin-de-saison-${{ hashFiles('dist/**', 'native/engine/**', 'scripts/generer-sauvegarde-mobilite.cjs', 'tests/helpers/club-meetings.cjs') }}
@@ -145,6 +146,14 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=6144
         run: node scripts/generer-sauvegarde-mobilite.cjs
+      # Enregistrée tout de suite : « actions/cache » ne sauvegarde qu'en fin de job réussi, un lot coupé ou rouge
+      # perdait la sauvegarde et la regénérait à chaque run.
+      - name: Enregistrer la sauvegarde de fin de saison
+        if: ${{ steps.plan.outputs.mobilite == 'true' && steps.sauvegarde.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/mobilite
+          key: ${{ steps.sauvegarde.outputs.cache-primary-key }}
       - name: Tests du jeu et bilan des erreurs
         shell: bash
         env:
@@ -158,15 +167,15 @@ jobs:
             # Couverture ciblée (web, native-art) : moins de suites que de shards.
             # En couverture complète (hors mode rapide), un shard vide est une erreur de planification.
             [[ "$COVERAGE" != full || "$RAPIDE" == true ]] || exit 1
-            echo "### Shard $SHARD/10 ($COVERAGE) : aucune suite attribuée" >> "$GITHUB_STEP_SUMMARY"
+            echo "### Shard $SHARD/13 ($COVERAGE) : aucune suite attribuée" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           # Trois suites au plus (4 vCPU = 2 cœurs physiques) : deux dès qu'une suite
           # exclusive (longue ou machine virtuelle à délai interne) tourne ; budget mémoire
           # de 12 Go. Budgets par suite, journaux groupés et résumé : ci/run-shard-suites.sh.
-          bash ci/run-shard-suites.sh "$RUNNER_TEMP/shard-suites.txt" "Shard $SHARD/10 ($COVERAGE)" 3
+          bash ci/run-shard-suites.sh "$RUNNER_TEMP/shard-suites.txt" "Shard $SHARD/13 ($COVERAGE)" 3
   godot:
-    name: Godot ${{ matrix.shard }}/7
+    name: Godot ${{ matrix.shard }}/10
     needs: classification
     # Suites qui pilotent le SDK (source lisant CD_GODOT_EXE ou CD_GODOT_EXECUTABLE).
     # BLOQUANT (14/11) : « Validation CI » dépend de ce job (voir validation ci-dessous).
@@ -184,7 +193,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
     timeout-minutes: 55
     env:
@@ -275,10 +284,10 @@ jobs:
           GALLIUM_DRIVER: llvmpipe
         run: |
           set -euo pipefail
-          node ci/shard-tests.cjs "$SHARD" godot 7 > "$RUNNER_TEMP/godot-suites.txt"
-          if [[ ! -s "$RUNNER_TEMP/godot-suites.txt" ]]; then echo "### Godot $SHARD/7 : aucune suite (mode rapide)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          node ci/shard-tests.cjs "$SHARD" godot 10 > "$RUNNER_TEMP/godot-suites.txt"
+          if [[ ! -s "$RUNNER_TEMP/godot-suites.txt" ]]; then echo "### Godot $SHARD/10 : aucune suite (mode rapide)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           xvfb-run -a -s "-screen 0 1920x1080x24" \
-            bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites.txt" "Godot $SHARD/7"
+            bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites.txt" "Godot $SHARD/10"
   validation:
     name: Validation CI
     if: ${{ always() && needs.classification.outputs.deja_vert != 'true' }}

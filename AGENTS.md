@@ -14,7 +14,7 @@
   ([cycle court](docs/developpement-parallele.md)).
 - **CI** ([détail](docs/ci-debit-20261112.md)) : PR ouverte en brouillon (CI
   légère, « Validation CI » rouge exprès : ne pas le « réparer ») ; passée en
-  prête, elle lance la batterie complète. Les jobs « Godot i/7 » sont bloquants
+  prête, elle lance la batterie complète. Les jobs « Godot i/10 » sont bloquants
   quand le diff touche Godot (`native/godot/`, `tests/godot-*`, lanceurs) et
   sautés sinon ; sur chaque push de `main`, trois jobs « Godot i/3 » (garde de 18 suites,
   `ci/godot-garde.txt`, accord de Léo 01/12/2026) sont bloquants. Recette SDK ciblée : étiquette `godot-sdk`. Vérifications
