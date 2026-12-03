@@ -1,12 +1,13 @@
 'use strict';
 // Rejeu du journal et alignement des rôles du staff sur leur titre (#1512, fait au chargement d'une carrière d'avant).
 // Fixture : vraie partie Monde écrite par le moteur de main d'avant #1512 (0e3c3a408), sauvegarde complète et journal
-// mensuel (trois actions notées), plus l'état de la partie continuée par ce moteur (continue1). Fixture partagée avec
-// tests/reprise-base-dettes-monde.cjs (lot dettes), mêmes octets.
+// mensuel (trois actions notées), plus l'état de la partie continuée par ce moteur (continue1). Mêmes octets que la
+// fixture de la branche dettes d'atelier-saisons.
 // Trois époques de journal sur ce profil d'avant l'alignement :
 //  1. lignes écrites avant #1512 (rôles d'avant) : reprises à l'identique, puis rôles alignés ;
-//  2. lignes écrites après le chargement par un moteur qui aligne (main depuis #1512, et ce correctif) : reprises
-//     à l'identique, rôles alignés comme à leur écriture ;
+//  2. lignes écrites par un moteur qui aligne (main depuis #1512, et ce correctif) : l'alignement au chargement
+//     change la partie, donc la première action réécrit le profil complet (adaptation de reprise) ; ces lignes
+//     suivent toujours un profil aligné et se reprennent sans repli ;
 //  3. rejeu impossible : le journal d'origine est conservé à part, jamais effacé.
 if (!process.execArgv.some(a => a.startsWith('--max-old-space-size'))) {
   const r = require('node:child_process').spawnSync(process.execPath, ['--max-old-space-size=4096', ...process.execArgv, __filename, ...process.argv.slice(2)], { stdio: 'inherit' });
@@ -30,6 +31,8 @@ const etat = jeu => ({ ...lire(jeu, `({ cash: club().cash, dette: worldClub(S.cl
   today: CDWorldCareer.calendarToday(S) })`), graine: jeu.bridge.vm.seed() });
 const roles = jeu => lire(jeu, `({ people: S.staffCareer.people.flat().map(p => [p.id, p.role]), targets: S.staffCareer.targets.map(t => [t.clubId, t.roles]) })`);
 const notees = dir => fs.readFileSync(path.join(profil(dir), FILE), 'utf8').trim().split('\n').length - 1;
+const empreinte = dir => require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(profil(dir), 'donnees.json'))).digest('hex');
+const couper = (dir, copie) => { fs.cpSync(dir, copie, { recursive: true }); fs.rmSync(path.join(profil(copie), 'profil.lock'), { force: true }); };
 const conserves = dir => fs.readdirSync(profil(dir)).filter(f => /^journal-.*\.jsonl$/.test(f) && f !== FILE);
 
 function installer(dir, journal = fixture.journal) {
@@ -54,6 +57,27 @@ test('Monde : journal d’avant l’alignement des rôles repris à l’identiqu
       reprise(jeu, fixture.journal.trim().split('\n').length - 1);
       assert.deepEqual(etat(jeu), fixture.continue1, 'même partie que le moteur qui a écrit le journal');
       alignes = roles(jeu);
+    } finally { jeu.bridge.close(); }
+    // Reprise par le repli puis une action, puis arrêt imprévu : cette action a réécrit le profil complet (rôles
+    // alignés), le journal est vide et la réouverture retrouve la même partie.
+    const suite = path.join(racine, 'suite'), arret = path.join(racine, 'arret');
+    installer(suite);
+    jeu = ouvrir(suite);
+    let apres;
+    try {
+      reprise(jeu, fixture.journal.trim().split('\n').length - 1);
+      const avant = empreinte(suite);
+      jeu.call(fixture.suite[0].command, fixture.suite[0].payload);
+      assert.notEqual(empreinte(suite), avant, 'profil complet réécrit à la première action après la reprise');
+      assert.equal(notees(suite), 0, 'journal vide après cette écriture');
+      apres = { etat: etat(jeu), roles: roles(jeu) };
+      couper(suite, arret);
+    } finally { jeu.bridge.close(); }
+    jeu = ouvrir(arret);
+    try {
+      assert.equal(jeu.call('snapshot').meta.autosave.notice ?? null, null);
+      assert.deepEqual({ etat: etat(jeu), roles: roles(jeu) }, apres);
+      assert.equal(lire(jeu, 'CDStaffCareer.annulationAlignement(S)'), null);
     } finally { jeu.bridge.close(); }
     // Témoin : le profil seul (sans journal) s'aligne au chargement, avec ces mêmes rôles.
     const seul = path.join(racine, 'seul');
@@ -90,13 +114,14 @@ test('Monde : journal écrit après l’alignement (main depuis #1512) sur ce pr
       for (const { command, payload } of [...decisions, ...fixture.suite.slice(0, 4)]) jeu.call(command, payload);
       attendu = etat(jeu);
       alignes = roles(jeu);
-      fs.cpSync(partie, coupure, { recursive: true });
-      fs.rmSync(path.join(profil(coupure), 'profil.lock'), { force: true });
+      couper(partie, coupure);
     } finally { jeu.bridge.close(); }
     const n = notees(coupure);
     assert.ok(n > 0, 'des actions attendent au journal');
     const repris = ouvrir(coupure);
     try {
+      // Lignes écrites sur un profil déjà aligné : rien à aligner au chargement, donc pas de repli.
+      assert.equal(lire(repris, 'CDStaffCareer.annulationAlignement(S)'), null, 'profil aligné sur le disque');
       reprise(repris, n);
       assert.deepEqual(etat(repris), attendu);
       assert.deepEqual(roles(repris), alignes);
