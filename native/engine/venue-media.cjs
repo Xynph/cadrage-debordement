@@ -24,30 +24,29 @@ function https(value){
  ensure(url?.protocol==='https:'&&url.hostname&&!url.username&&!url.password,'photo de territoire : source ou licence HTTPS requise.');
  return value;
 }
-// `creditSeul` (enceintes sans club seulement) : une image sans page d'origine n'a que son crédit ; la source et
-// la licence manquent alors toutes les deux. Dès que l'une est là, les trois contrôles s'appliquent.
-function attribution(row,creditSeul){
- if(creditSeul&&!Object.hasOwn(row,'source')&&!Object.hasOwn(row,'license'))return {credit:credit(row.credit)};
+// Une photo de stade créée sans page d'origine peut porter son seul crédit.
+function attribution(row,slot){
+ if(slot==='stadium'&&!Object.hasOwn(row,'source')&&!Object.hasOwn(row,'license'))return {credit:credit(row.credit)};
  return {credit:credit(row.credit),source:https(row.source),license:https(row.license)};
 }
-function ingest(value,assets,referenced,{creditSeul=false}={}){
+function ingest(value,assets,referenced){
  only(value,SLOTS);const normalized={};
  for(const slot of SLOTS){
   if(!Object.hasOwn(value,slot))continue;
   const row=value[slot];only(row,['asset','credit','source','license']);
   const a=assets.get(row.asset);
   ensure(a&&a.bytes<=MAX_BYTES&&a.width>=MIN_WIDTH&&a.height>=MIN_HEIGHT&&Math.max(a.width,a.height)<=MAX_EDGE,'photo de territoire : fichier absent, cadrage trop petit ou taille excessive.');
-  normalized[slot]={file:a.file,...attribution(row,creditSeul)};referenced.add(row.asset);
+  normalized[slot]={file:a.file,...attribution(row,slot)};referenced.add(row.asset);
  }
  return normalized;
 }
-function validateInstalled(value,{creditSeul=false}={}){
+function validateInstalled(value){
  only(value,SLOTS);
  for(const slot of SLOTS){
   if(!Object.hasOwn(value,slot))continue;
   const row=value[slot];only(row,['file','credit','source','license']);
   ensure(typeof row.file==='string'&&PHOTO_FILE.test(row.file),'photo de territoire installée invalide.');
-  attribution(row,creditSeul);
+  attribution(row,slot);
  }
 }
 function* files(value){

@@ -79,7 +79,8 @@ const CACHE_CLUBS := 16
 ## Instant de carrière : une fiche en cache n'est plus servie après une journée ou un match.
 static func stamp(owner_app: Control) -> String:
 	var meta: Dictionary = owner_app.model.get("meta", {})
-	return "%s|%s|%s|%d" % [meta.get("season", ""), meta.get("week", ""), meta.get("calendarToday", meta.get("date", "")), owner_app.model.get("history", []).size()]
+	var packs: Dictionary = owner_app.model.get("packs", {})
+	return "%s|%s|%s|%d|%s|%s" % [meta.get("season", ""), meta.get("week", ""), meta.get("calendarToday", meta.get("date", "")), owner_app.model.get("history", []).size(), packs.get("career", "base"), str(packs.get("missing", []))]
 
 static func cached(owner_app: Control, id: int) -> Dictionary:
 	var moment := stamp(owner_app)

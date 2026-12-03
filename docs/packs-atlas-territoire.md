@@ -8,8 +8,11 @@ sur la fiche du club piloté, sous l’identifiant déjà utilisé pour ses noms
 son blason.
 
 Dans `clubs`, la clé facultative `photos` contient `city` ou `stadium`.
-Chaque photo référence un identifiant déjà déclaré dans `assets` et fournit
-le texte de crédit, la page source et la page de licence HTTPS.
+Chaque photo référence un identifiant déclaré dans `assets` et fournit un
+crédit en texte simple. Une photo de stade créée par l’utilisateur peut
+omettre ensemble `source` et `license`. Si l’un des deux champs est
+présent, les deux adresses HTTPS sont obligatoires. Pour une photo de ville,
+les deux adresses HTTPS sont toujours obligatoires.
 
 ```json
 {
@@ -39,7 +42,7 @@ donne les prompts, les empreintes et l’ordre des clubs dans les planches.
 
 Les photos du pack actif prennent la priorité à la création, dans Club →
 Territoire et dans les aperçus du Bureau. Club → Territoire affiche les crédits,
-les pages sources et les licences. Le ZIP privé Rugby Réel complet fournit les
+ainsi que les pages sources et les licences lorsqu’elles sont fournies. Le ZIP privé Rugby Réel complet fournit les
 deux photos pour chacun des 116 clubs. L’ancienne version qui omettait les
 30 premiers clubs retrouve leurs photographies dans l’atlas d’archives intégré
 uniquement quand Rugby Réel est actif. Une vue d’archive peut précéder des travaux
@@ -135,16 +138,26 @@ affichage ; un jeu antérieur refuse un pack qui la porte.
 ```json
 "boards": [
   { "id": "pres-0", "name": "Prénom Nom" },
-  { "id": "ds-0", "name": "Prénom Nom" }
+  { "id": "ds-0", "name": "Prénom Nom" },
+  { "id": "coach-0", "name": "Prénom Nom" },
+  { "id": "coach-105", "staffId": "world:staff:champ:exemple-invente" }
 ]
 ```
 
-- Identifiants : `pres-<club>` (président) et `ds-<club>` (directeur sportif),
+- Identifiants : `pres-<club>` (président), `ds-<club>` (directeur sportif) et `coach-<club>` (entraîneur principal),
   où `<club>` est l'identifiant numérique du club dans l'édition du pack
   (`clubs[].id` du registre, le même que pour la rubrique `clubs`). Un club
   inconnu de l'édition est refusé.
-- Chaque entrée contient exactement `id` et `name` ; liste non vide, au plus
-  deux entrées par club. Mêmes refus que la presse : identifiant inconnu ou
+- Chaque entrée contient `id` et `name`. En Monde, une entrée `coach-<club>`
+  accepte aussi `staffId` à la place de `name`. Remplacer l'identifiant inventé
+  de l'exemple par celui d'un membre du registre de ce club, dans la base du pack.
+  L'import refuse un membre inconnu ou rattaché à un autre club, deux désignations
+  pour le même club ou une entrée contenant à la fois `name` et `staffId`.
+  La liste est non vide, avec au plus deux fois le nombre de clubs de l'édition
+  pour l'ensemble de la rubrique. En Monde, un pack qui renseigne déjà les 116
+  présidents et les 116 directeurs sportifs occupe les 232 places. Chaque
+  désignation d'entraîneur doit tenir dans ce même total.
+  Mêmes refus que la presse : identifiant inconnu ou
   dupliqué, clé supplémentaire (`source`, `traits`…), nom vide, entouré
   d'espaces ou de plus de 80 caractères, caractère de contrôle,
   `< > [ ] { } \`, adresse (`https://…`, `www.…`).
@@ -155,14 +168,16 @@ affichage ; un jeu antérieur refuse un pack qui la porte.
 - Seuls les dirigeants de départ sont concernés : un successeur arrivé en cours
   de carrière (`pres-<club>-s<saison>`, `ds-<club>-s<saison>`) garde un nom
   inventé.
-- **Entraîneurs** : ce sont les entraîneurs principaux du staff de la carrière.
-  Leur vrai nom passe par la rubrique `staff` existante, par l'identifiant du
-  registre de staff (`staff:<club>:<empreinte>`). L'entraîneur retenu est le
-  membre actif dont le rôle désigne l'entraîneur principal (« Head Coach »,
-  « Entraîneur principal », « Manager », « Director of Rugby »…), sinon le
-  meilleur entraîneur du club. Le collecteur signale les clubs dont
-  l'entraîneur principal manque dans le registre de staff ou y est marqué
-  historique : ils doivent être ajoutés au registre de staff (pas à `boards`).
+- Avec `staffId`, la fiche du titulaire et son portrait sont ceux du membre désigné,
+  quels que soient son titre et son niveau. Son nom dans `staff` a priorité.
+  Un ancien du registre peut ainsi être désigné et consulté sans créer de contrat.
+  Pour une personne extérieure au registre, utiliser `name` seul. Le nom s'affiche
+  sans lien vers une fiche de staff. Sans entrée `coach-<club>`, la carrière choisit
+  son titulaire habituel et le pack peut renommer ce membre ou lui donner un portrait.
+  Un changement de titre dans `staff` ne désigne personne.
+  Le nom d'un remplaçant nommé au cours de la carrière suit son identité propre.
+  Une ancienne annonce de renvoi conserve le nom enregistré si l'historique
+  disponible ne permet plus d'identifier le titulaire de départ.
 - Les traits (ambition, patience, prudence ; compétence, goût formation,
   préférence nationale, réseau) restent ceux du jeu. Une version 2 de la
   rubrique pourra les préciser par une clé `traits` ; elle est refusée tant
@@ -176,8 +191,8 @@ avec `president`, `directeurSportif` et `entraineur`, chacun
 avec `boardIdentities.fromDirections(fichier)` (`native/engine/board-identities.cjs`) :
 `president.name` → `pres-<clubId>`, `directeurSportif.name` → `ds-<clubId>` ;
 `role`, `source`, `date`, `cree` et `notes` restent dans le fichier de collecte.
-`entraineur` ne passe pas par `boards` : son nom va dans la rubrique `staff`
-(entraîneur principal du club dans le registre de staff). Contrôle du 12
+Le convertisseur extrait ces deux postes. Pour désigner aussi l'entraîneur,
+ajouter son `staffId` ou son nom à la liste sous `coach-<clubId>`, dans la limite globale ci-dessus. Contrôle du 12
 novembre 2026 sur le fichier fusionné : 232 entrées converties, toutes
 acceptées par l'édition à 116 clubs, championnats concordants (top14 → elite,
 prod2 → accession, autres identiques). `tests/board-identity-pack.cjs` couvre

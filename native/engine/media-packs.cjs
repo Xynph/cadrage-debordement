@@ -112,7 +112,7 @@ function* mediaFiles(pack){
  }
  yield* venueIdentities.files(pack.venues);
 }
-function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,japanDatabase=null,nationaleDatabase=null,champDatabase=null,pressCatalogue=null,venueCatalogue=null){
+function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,japanDatabase=null,nationaleDatabase=null,champDatabase=null,pressCatalogue=null,venueCatalogue=null,readCoachContext=null){
  const pressBank=pressCatalogue||pressIdentities.defaultCatalogue();
  const venueBank=venueCatalogue||venueIdentities.defaultCatalogue();
  const databases=new Map([database,worldDatabase,pacificDatabase,japanDatabase,nationaleDatabase,champDatabase].filter(Boolean).map(db=>[db.id,db]));
@@ -213,6 +213,28 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   if(binding&&(!active||active.meta.digest!==binding.digest))missing.push('Pack de carrière absent : '+binding.id+'. Présentation de base ; réimporte le pack.');
   if(preferred!=='base'&&!creationPack)missing.push('Pack de création absent : '+preferred+'. Présentation de base.');
   const chosen=binding&&active?.meta.digest===binding.digest?active:null;
+  const coachEntries=world?Object.entries(chosen?.boards||{}).filter(([id])=>id.startsWith('coach-')):[];
+  const coaches=new Map(),dismissals=[];
+  if(coachEntries.length){
+   const context=readCoachContext?.();
+   const employees=new Map(context?.people?.flat().map(p=>[p.sourceStaffId,p]));
+   for(const [id,item] of coachEntries){
+    const clubId=Number(id.slice(6)),direction=context?.directions?.[clubId];
+    let coach={name:item.name,coachId:null};
+    if(item.staffId){
+     const member=boardIdentities.coachMember(edition,clubId,item.staffId);
+     const employee=employees.get(member.id);
+     coach={name:chosen.staff?.[member.id]?.name??employee?.name??member.name,coachId:employee?.id??member.id};
+     // Un ancien reste consultable par sa référence, sans l'ajouter aux salariés.
+     if(!employee)coach.profile={id:member.id,name:coach.name,role:member.role,appearanceId:member.id,...(Number.isInteger(member.age)?{age:member.age}:{})};
+    }
+    if(!direction||direction.coach?.since==='1:0')coaches.set(clubId,coach);
+    else{
+     const report=context.firstDismissal?.(clubId);
+     if(report)dismissals.push({report,name:coach.name});
+    }
+   }
+  }
   const replacements=new Map();if(chosen){for(const c of edition.clubs){const cp=chosen.clubs[c.id];if(cp?.name)replacements.set(c.name,cp.name);}for(const p of identityPlayers(edition)){const pp=playerIdentity(chosen,p.id);if(pp?.name)replacements.set(p.name,pp.name);}for(const c of model.meta.catalogue){if(chosen.clubs[c.id]?.name)replacements.set(c.name,chosen.clubs[c.id].name);}}
   if(chosen)for(const c of staff.registry.clubs)for(const p of c.members){const custom=chosen.staff?.[p.id];if(custom?.name)replacements.set(p.name,custom.name);}
   // A career keeps the names it was started with. Texts that quote them follow the pack too, by identifier.
@@ -251,9 +273,17 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
    for(const c of [...edition.clubs,...(model.meta.catalogue||[])]){const to=chosen.clubs[c.id]?.stadium;if(to&&typeof c.stadium==='string'&&c.stadium&&c.stadium!==to)replacements.set(c.stadium,to);}
    for(const [from,to]of venueIdentities.replacements(chosen.venues,venueBank))replacements.set(from,to);
   }
+  // Ne remplacer le nom du partant que dans son annonce de renvoi. Le membre du
+  // staff peut être cité ailleurs sous sa propre identité, même dans ce club.
+  for(const {report,name} of dismissals){
+   const lead=' se sépare de son entraîneur ',club=replacements.get(report.club)??report.club;
+   let after=report.text.slice(report.club.length+lead.length+report.gone.length);
+   if(report.next)after=after.replace(' ; '+report.next+' prend l’équipe.',()=>' ; '+(replacements.get(report.next)??report.next)+' prend l’équipe.');
+   replacements.set(report.text,club+lead+name+after);
+  }
   // Les catalogues de création repris dépendent aussi des packs de création réellement lus (un média corrompu les écarte).
   const creations=[legacyCreation,internationalCreation,pacificPack,japanPack,nationalePack,champPack].map(p=>p?p.meta.id:'-').join(',');
-  if(hooks)hooks.signature((chosen?chosen.meta.id+'|'+chosen.meta.digest+'|'+JSON.stringify([...replacements]):'base')+'|'+creations);
+  if(hooks)hooks.signature((chosen?chosen.meta.id+'|'+chosen.meta.digest+'|'+JSON.stringify([...replacements]):'base')+'|'+creations+(coaches.size?'|'+JSON.stringify([...coaches]):''));
   const escaped=[...replacements.keys()].filter(Boolean).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));const pattern=escaped.length?new RegExp(escaped.join('|'),'gu'):null;
   // Les textes habituels servent aux identifiants de Réception. Pour l'affichage,
   // transmettre séparément les morceaux du gabarit et les noms fournis par le pack.
@@ -280,6 +310,8 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   const quotaMails=chosen?.competitions?model.clubLife?.clubMail?.mails:null;
   const catalogue=model.meta.catalogue,worldCatalogue=model.meta.worldCatalogue,legacyCatalogue=model.meta.legacyCatalogue,pacificCatalogue=model.meta.pacificCatalogue,japanCatalogue=model.meta.japanCatalogue,nationaleCatalogue=model.meta.nationaleCatalogue,champCatalogue=model.meta.champCatalogue;model=walk(model,chosen,true);
   if(Object.keys(messageParts).length)model.messageParts=messageParts;
+  const ownCoach=coaches.get(model.club?.id);
+  if(ownCoach&&model.clubLife?.staffServices?.direction)model.clubLife.staffServices.direction.coach=ownCoach.name;
   const scopes=[['common',database,legacyCreation],['world',worldDatabase,internationalCreation],['world-pacific',pacificDatabase,pacificPack],['world-japan',japanDatabase,japanPack],['world-nationale',nationaleDatabase,nationalePack],['world-champ',champDatabase,champPack]];
   model.meta.creationCompetitions=Object.fromEntries(scopes.filter(([,db])=>db).map(([mode,db,pack])=>[mode,leagues.presentation(db,pack)]));
   if(world)leagues.apply(model,leagues.presentation(edition,chosen));
@@ -291,7 +323,16 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
    model.clubLife.clubMail.mails[index].corps=morceaux.map(texte=>walk(texte,chosen,true)).join(leagues.deChampionnat(nom));
   }
   const projectCatalogue=(clubs,pack)=>walk(clubs,pack,false)||[];
-  model.meta.catalogue=projectCatalogue(catalogue,creationPack);if(worldCatalogue){model.meta.worldCatalogue=projectCatalogue(worldCatalogue,internationalCreation);model.meta.worldPackCreation=worldCreation;}if(legacyCatalogue){model.meta.legacyCatalogue=projectCatalogue(legacyCatalogue,legacyCreation);model.meta.legacyPackCreation=creation;}if(pacificCatalogue){model.meta.pacificCatalogue=projectCatalogue(pacificCatalogue,pacificPack);model.meta.pacificPackCreation=pacificCreation;}if(japanCatalogue){model.meta.japanCatalogue=projectCatalogue(japanCatalogue,japanPack);model.meta.japanPackCreation=japanCreation;}if(nationaleCatalogue){model.meta.nationaleCatalogue=projectCatalogue(nationaleCatalogue,nationalePack);model.meta.nationalePackCreation=nationaleCreation;}if(champCatalogue){model.meta.champCatalogue=projectCatalogue(champCatalogue,champPack);model.meta.champPackCreation=champCreation;}lastWalk=value=>walk(value,chosen,true);const list=installed(id=>memo.has(id)?memo.get(id):read(id,false));if(storageWarning)missing.push(storageWarning);model.packs={installed:list,creation:preferred,career:binding?.id||'base',missing,preview,...(venueRows?{venues:venueRows}:{})};return model;
+  lastWalk=value=>{
+   const out=walk(value,chosen,true),coach=coaches.get(value?.id);
+   if(coach&&Object.hasOwn(value,'coachId')){out.coach=coach.name;out.coachId=coach.coachId;}
+   return out;
+  };
+  model.meta.catalogue=projectCatalogue(catalogue,creationPack);if(worldCatalogue){model.meta.worldCatalogue=projectCatalogue(worldCatalogue,internationalCreation);model.meta.worldPackCreation=worldCreation;}if(legacyCatalogue){model.meta.legacyCatalogue=projectCatalogue(legacyCatalogue,legacyCreation);model.meta.legacyPackCreation=creation;}if(pacificCatalogue){model.meta.pacificCatalogue=projectCatalogue(pacificCatalogue,pacificPack);model.meta.pacificPackCreation=pacificCreation;}if(japanCatalogue){model.meta.japanCatalogue=projectCatalogue(japanCatalogue,japanPack);model.meta.japanPackCreation=japanCreation;}if(nationaleCatalogue){model.meta.nationaleCatalogue=projectCatalogue(nationaleCatalogue,nationalePack);model.meta.nationalePackCreation=nationaleCreation;}if(champCatalogue){model.meta.champCatalogue=projectCatalogue(champCatalogue,champPack);model.meta.champPackCreation=champCreation;}const list=installed(id=>memo.has(id)?memo.get(id):read(id,false));if(storageWarning)missing.push(storageWarning);model.packs={installed:list,creation:preferred,career:binding?.id||'base',missing,preview,...(venueRows?{venues:venueRows}:{})};
+  for(const coach of coaches.values())if(coach.profile){
+   (model.packs.coachProfiles??={})[coach.coachId]=walk(coach.profile,chosen,false);
+  }
+  return model;
  }
  // Données lues à part (fiche d'un club…) : même présentation que la dernière projection du modèle (pack actif compris).
  function projectExtra(value){return lastWalk?lastWalk(value):value;}
