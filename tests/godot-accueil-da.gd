@@ -465,10 +465,16 @@ func resume() -> void:
 	diag += " | apres-reprise route=%s waiting=%s last=%s file=%s" % [app.route, app.waiting, app.last_command, str(app.queued_action.get("command", ""))]
 	await home()
 	diag += " | avant-clic route=%s waiting=%s last=%s file=%s" % [app.route, app.waiting, app.last_command, str(app.queued_action.get("command", ""))]
+	var vus := []
+	app.bridge.career_slots_changed.connect(func(s: Dictionary): vus.append("signal route=%s ok=%s" % [app.route, app.bridge.last_response_ok]))
+	app.bridge.command_failed.connect(func(m: String): vus.append("echec " + m))
+	app.bridge.model_changed.connect(func(_m: Dictionary): vus.append("modele route=%s carriere=%s" % [app.route, app._has_career()]))
 	check(press("EntryNewCareer"), "Nouvelle carrière agit")
 	diag += " | apres-clic route=%s waiting=%s last=%s file=%s" % [app.route, app.waiting, app.last_command, str(app.queued_action.get("command", ""))]
 	await wait_engine()
 	diag += " | fin route=%s waiting=%s last=%s file=%s" % [app.route, app.waiting, app.last_command, str(app.queued_action.get("command", ""))]
+	var dir = app.contextual_director
+	diag += " | vus=%s ok=%s err=%s carriere=%s reunion=%s match=%s conn=%d" % [str(vus), app.bridge.last_response_ok, str(app.last_error), app._has_career(), is_instance_valid(dir) and dir.active_meeting(), is_instance_valid(dir) and dir.match_immersed(), app.bridge.career_slots_changed.get_connections().size()]
 	check(false, "DIAG" + diag)
 	check(app.route == "Création" and windows().is_empty(), "Nouvelle carrière ouvre le choix du club, sans fenêtre (%s)" % app.route)
 
