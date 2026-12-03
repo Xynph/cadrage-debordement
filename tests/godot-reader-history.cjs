@@ -1,4 +1,6 @@
 'use strict';
+// Harnais : carrière préparée dans un Node enfant puis ouverte dans Godot, feuille « historique » (native/engine/worker.cjs).
+process.env.CD_HARNAIS_FEUILLE_HISTORIQUE ??= '1';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');

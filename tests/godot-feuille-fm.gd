@@ -69,24 +69,34 @@ func run() -> void:
 	quit(1 if echecs else 0)
 
 func tester() -> void:
+	# Vraie règle du jeu (décision du 03/12) : nouvelle carrière en « Je fais moi-même », feuille vide.
 	if not await Parcours.command_wait(app, self, verifier, "new_career", {"mode": "world-champ", "club": 7}): return
+	verifier(app.model.meta.get("feuilleMode") == "manuel", "Nouvelle carrière : Je fais moi-même")
 	if not await Parcours.prepare_match_day(app, self, verifier): return
+	var vide: Dictionary = app.model.meta.get("feuille", {})
+	verifier(vide.get("complete") == false and int(vide.get("compte", -1)) == 0, "Jour de match : feuille vide 0/23")
+	app._navigate("Préparation")
+	verifier(app.primary_text() == "COMPOSITION  →", "Feuille vide : Continuer annonce la Composition")
+	app._navigate("Match")
+	await process_frame
+	var coup := app.find_child("MatchKickoff", true, false) as Button
+	verifier(coup != null and coup.disabled and coup.tooltip_text == "Feuille 0/23", "Feuille vide : coup d’envoi inactif")
+	app._navigate("Composition")
+	await process_frame
+	var composition := app.find_child("FeuilleMode", true, false) as OptionButton
+	var composition_valide := verifier_liste(composition, 0, "Composition")
 	if not await Parcours.command_wait(app, self, verifier, "auto_lineup"): return
 	var derniere_commande: String = app.last_command
 	app._navigate("Bureau")
 	app.primary_action()
-	verifier(app.route == "Préparation", "Carrière historique : Continuer ouvre la Préparation")
+	verifier(app.route == "Préparation", "Feuille complète : Continuer ouvre la Préparation")
 	app.primary_action()
-	verifier(app.route == "Match", "Carrière historique : la Préparation ouvre l’Avant-match")
-	var coup := app.find_child("MatchKickoff", true, false) as Button
-	verifier(coup != null and coup.is_visible_in_tree() and not coup.disabled, "Carrière historique : coup d’envoi actif")
+	verifier(app.route == "Match", "Feuille complète : la Préparation ouvre l’Avant-match")
+	coup = app.find_child("MatchKickoff", true, false) as Button
+	verifier(coup != null and coup.is_visible_in_tree() and not coup.disabled, "Feuille complète : coup d’envoi actif")
 	var delegation := await ouvrir_delegation()
-	var valide := verifier_liste(delegation, 2, "Déléguer le match")
-	app._navigate("Composition")
-	await process_frame
-	var composition := app.find_child("FeuilleMode", true, false) as OptionButton
-	var composition_valide := verifier_liste(composition, 2, "Composition")
-	verifier(app.last_command == derniere_commande and not app.model.meta.has("feuille"), "L’affichage seul laisse la carrière historique")
+	var valide := verifier_liste(delegation, 0, "Déléguer le match")
+	verifier(app.last_command == derniere_commande and app.model.meta.get("feuilleMode") == "manuel", "L’affichage seul ne change pas le réglage")
 	if not valide or not composition_valide: return
 
 	delegation = await ouvrir_delegation()
