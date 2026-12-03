@@ -2,7 +2,6 @@ extends Control
 ## An intentions workbench. Only manager_plan_* commands leave this page. Sous-page pleine page de la Préparation (jamais une fenêtre).
 const C = preload("res://ui/immersive08/components.gd")
 const G = preload("res://ui/game_skin.gd")
-const Salary = preload("res://ui/salary_display.gd")
 const POSITIONS = ["Pilier gauche", "Talonneur", "Pilier droit", "Deuxième ligne", "Deuxième ligne", "Troisième ligne", "Troisième ligne", "Numéro 8", "Demi de mêlée", "Demi d’ouverture", "Ailier", "Centre", "Centre", "Ailier", "Arrière", "Talonneur remplaçant", "Pilier remplaçant", "Pilier remplaçant", "Remplaçant", "Remplaçant", "Remplaçant", "Remplaçant", "Remplaçant"]
 const METRICS = ["lineouts", "scrums", "penalties"]
 const METRIC_LABELS = {"lineouts":"touches conservées (%)", "scrums":"mêlées conservées (%)", "penalties":"pénalités concédées par match"}
@@ -223,8 +222,7 @@ func _scenario() -> void:
 		if index < candidate_rows.size():
 			candidate_id = str(candidate_rows[index].id)
 			_quote_candidate())
-	salary = _number("PlannerSalary", "Hypothèse salariale · " + G.salary_period(), 1000, 1000000, 100)
-	Salary.bind_input(salary, 1000, 0, 1000000)
+	salary = _number("PlannerSalary", "Hypothèse salariale · € par semaine", 1000, 1000000, 100)
 	fee = _number("PlannerFee", "Hypothèse de coût initial · indemnité et primes, en €", 0, 1000000000, 1000)
 	years = _number("PlannerYears", "Durée envisagée · saisons", 1, 3, 1, 1)
 	_update_candidates()
@@ -232,7 +230,7 @@ func _scenario() -> void:
 		if candidate_id.is_empty(): return
 		var ops: Array = data.settings.get("scenario", []).filter(func(o: Dictionary): return o.playerId != candidate_id)
 		ops = ops.duplicate(true)
-		ops.append({"kind":["renew","recruit","promote"][kind_index],"playerId":candidate_id,"years":int(years.value),"salary":Salary.input_weekly(salary),"fee":int(fee.value)})
+		ops.append({"kind":["renew","recruit","promote"][kind_index],"playerId":candidate_id,"years":int(years.value),"salary":int(salary.value),"fee":int(fee.value)})
 		_send("manager_plan_scenario", {"operations":ops}), "PlannerScenarioAdd")
 	add.disabled = not data.get("editable", false)
 
@@ -256,7 +254,7 @@ func _quote_candidate() -> void:
 	if rows.is_empty() or salary == null: return
 	var player: Dictionary = rows[0]
 	var quote: Dictionary = player.get("renewal", {}) if kind_index == 0 else player
-	Salary.set_input_weekly(salary, float(quote.get("salary", 1000)))
+	salary.value = float(quote.get("salary", 1000))
 	fee.value = float(quote.get("fee", 0))
 	# A planning hypothesis is bounded to three seasons. An unavailable real
 	# renewal quote can require four years; it must not expand this control.

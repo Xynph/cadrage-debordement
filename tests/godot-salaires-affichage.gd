@@ -14,6 +14,8 @@ const UNITES_LONGUES := ["par semaine", "par mois", "par an"]
 const FACTEURS := [1.0, 52.0 / 12.0, 52.0]
 const SAISIES := [12300, 53400, 640000]
 const SALAIRES_HEBDO := [12300, 12323, 12308]
+## L’atelier de préparation saisit par semaine, au pas de 100 €.
+const HYPOTHESES_HEBDO := [12300, 12400, 12500]
 
 var app: Control
 var echecs: Array[String] = []
@@ -257,24 +259,22 @@ func planification() -> void:
 	verifier(champ != null and champ.is_visible_in_tree() and ajouter != null and not ajouter.disabled and joueurs != null and joueurs.item_count > 0, "Effectif futur : saisie et joueur disponibles")
 	if champ == null or ajouter == null or ajouter.disabled or joueurs == null or joueurs.item_count == 0:
 		return
-	verifier(champ.suffix == "€ " + UNITES[periode], "Effectif futur · unité de saisie : " + champ.suffix)
-	sans_unite_hebdo(" · ".join(textes(nom("ManagerPlanning"))), "Effectif futur")
-	champ.get_line_edit().text = str(SAISIES[periode])
+	# La saisie de l’hypothèse reste hebdomadaire (sa conversion touche l’argent : lot séparé).
+	champ.get_line_edit().text = str(HYPOTHESES_HEBDO[periode])
 	champ.apply()
-	verifier(champ.value == float(SAISIES[periode]), "Effectif futur : saisie retenue dans l’unité choisie")
-	var joueur_id := str(app.management_ui.planning_ui.get("candidate", ""))
+	verifier(champ.value == float(HYPOTHESES_HEBDO[periode]), "Effectif futur : saisie hebdomadaire retenue")
 	ajouter.pressed.emit()
 	if not await attendre_moteur():
 		return
+	var joueur_id := str(app.management_ui.get("planning_ui", {}).get("candidate", ""))
 	verifier(app.last_command == "manager_plan_scenario", "Effet réel du bouton Ajouter ou remplacer")
 	var planning: Dictionary = app.model.get("managerPlanning", {})
 	var operations: Array = planning.get("settings", {}).get("scenario", [])
 	var attendues := operations.filter(func(op: Dictionary): return str(op.get("playerId", "")) == joueur_id)
 	var hebdo := int(attendues[0].get("salary", -1)) if attendues.size() == 1 else -1
-	verifier(hebdo == SALAIRES_HEBDO[periode], "Effectif futur : moteur reçoit %s € hebdo (reçu %d)" % [SALAIRES_HEBDO[periode], hebdo])
+	verifier(hebdo == HYPOTHESES_HEBDO[periode], "Effectif futur : moteur reçoit %s € hebdo (reçu %d, joueur %s, hypothèses %s)" % [HYPOTHESES_HEBDO[periode], hebdo, joueur_id, str(operations)])
 	var bloc := " · ".join(textes(nom("ManagerPlanning")))
-	verifier(bloc.contains(montant(SALAIRES_HEBDO[periode]) + " " + UNITES[periode]), "Effectif futur : salaire enregistré réaffiché dans l’unité choisie")
-	sans_unite_hebdo(bloc, "Effectif futur · après l’enregistrement")
+	verifier(bloc.contains(montant(HYPOTHESES_HEBDO[periode]) + " " + UNITES[periode]), "Effectif futur : salaire enregistré réaffiché dans l’unité choisie")
 
 func prolongation() -> void:
 	app._navigate("Effectif", false)
