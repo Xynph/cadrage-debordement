@@ -1,14 +1,16 @@
 extends SceneTree
-## Arrivée de « Continuer » (ui/continuer_arrivee.gd) : règles pures, sans moteur ni écran.
+## Arrivée de « Continuer » : règles pures, puis rejeu de réponses dans la coque d'une carrière Monde.
 ##  - les arrêts obligatoires ne sont jamais détournés ;
 ##  - rien de neuf : on reste où l'on est ; jamais un écran sans nouveauté ;
 ##  - choix déterministe (même sauvegarde, même date, même mémoire : même écran), sur 3 sauvegardes ;
 ##  - mémoire : pas deux fois de suite au même endroit si un autre candidat existe ;
 ##  - le libellé du bouton ne dit jamais où il mène.
 ## Accord de Léo via le directeur, 30/11/2026.
+## Accord du directeur, 03/12/2026 : la presse arrive dans Compétitions, onglet « Revue de presse ».
 
 var failures := 0
 const Arrivee = preload("res://ui/continuer_arrivee.gd")
+const Progression = preload("res://ui/career_progression.gd")
 
 func check(condition: bool, description: String) -> void:
 	if condition: return
@@ -22,8 +24,10 @@ func modele(club: int, joueur: String, date: String, arret: Dictionary, extra: D
 	m.merge(extra, true)
 	return m
 
-func _initialize() -> void:
-	var progression = load("res://ui/career_progression.gd")
+func _initialize() -> void: call_deferred("verifier")
+
+func verifier() -> void:
+	var progression = Progression
 	var info := {"kind": "info", "type": "courrier", "ecran": "Réception", "mail": "mail-1"}
 	var calme := {"kind": "message"}
 	# 1. Arrêts obligatoires : jamais détournés, même quand tout est neuf.
@@ -53,10 +57,12 @@ func _initialize() -> void:
 	check(Arrivee.choisir(base, modele(1, "p1", "2026-09-02", {"kind": "limite"}), "", "").is_empty(), "Sans arrêt ordinaire : rien")
 	# 3. Chaque détecteur n'envoie que là où il y a du neuf.
 	var presse_neuve := {"clubLife": {"press": {"journal": {"divisions": [{"results": [{"score": "20-10"}]}]}, "history": [], "lastOutcome": null}}}
+	var choix_presse := Arrivee.choisir(base, modele(1, "p1", "2026-09-02", {"kind": "ouverture"}, presse_neuve), "", "")
+	check(not choix_presse.is_empty() and Array(choix_presse.get("candidats", [])).any(func(c: Dictionary): return c.cle == "presse" and c.route == "Classements" and c.onglet == "revue"), "Presse neuve : Compétitions › Revue de presse est candidate")
+	check(choix_presse.get("route", "") == "Bureau" or (choix_presse.get("route", "") == "Classements" and choix_presse.get("onglet", "") == "revue"), "Seule la presse est neuve : arrivée au Bureau ou sur Revue de presse")
 	var classement_ouvert := {"club": {"id": 1, "standingsOpen": true}, "league": [{"id": 1, "rank": 1, "points": 4, "played": 1}]}
 	var cas := {
 		"Réception": modele(1, "p1", "2026-09-02", {"kind": "message"}),
-		"Presse": modele(1, "p1", "2026-09-02", {"kind": "ouverture"}, presse_neuve),
 		"Effectif": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"squad": [{"id": "p1", "injury": 3}]}),
 		"Recrutement": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"sales": {"offers": [{"id": "o1"}], "window": {"open": false}}}),
 		"Finances": modele(1, "p1", "2026-09-02", {"kind": "reprise"}, {"finance": {"ledger": [{"id": 1}]}}),
@@ -151,7 +157,7 @@ func _initialize() -> void:
 			var apres := modele(sauvegarde[0], sauvegarde[1], date, {"kind": "info", "type": "lendemain"}, extra)
 			var a: Dictionary = Arrivee.choisir(base, apres, "", dernier_occasionnel)
 			var b: Dictionary = Arrivee.choisir(base, apres, "", dernier_occasionnel)
-			if a.get("route", "") != b.get("route", "") or a.is_empty(): stable = false
+			if a != b or a.is_empty(): stable = false
 			essais += 1
 			if a.get("route", "") == "Bureau": bureau_total += 1
 			else:
@@ -195,5 +201,89 @@ func _initialize() -> void:
 	check(Arrivee.obligatoire(conf) and Arrivee.choisir(base, conf, "id", "").is_empty(), "Conférence de presse : jamais détournée")
 	# L'état « Calendrier modifié » etc. : l'état d'une avance refusée sur le calendrier garde sa pastille, sans nom.
 	check(progression.daily({"calendarToday": "2026-09-04", "calendarCadence": {"matchReady": false, "canAdvance": false}}, null, "Calendrier").get("state") == "Avance indisponible", "Avance refusée déjà sur le calendrier : pastille d'état seule")
+	await verifier_revue()
 	if failures == 0: print("Arrivée de Continuer · contrôles réussis")
 	quit(failures)
+
+func verifier_revue() -> void:
+	var profil := DirAccess.create_temp("rl27-continuer-arrivee-")
+	check(profil != null, "Profil temporaire de la carrière Monde")
+	if profil == null: return
+	var ancien_profil := OS.get_environment("CD_GODOT_DATA_DIR")
+	OS.set_environment("CD_GODOT_DATA_DIR", profil.get_current_dir())
+	root.size = Vector2i(1280, 720)
+	var app: Control = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	app.timer.stop()
+	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
+	while app.waiting: await process_frame
+	var creee: bool = app.bridge.last_response_ok and app._command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
+	while app.waiting: await process_frame
+	creee = creee and app.bridge.last_response_ok and app.model.get("meta", {}).get("mode") == "world" and app._has_career()
+	check(creee, "Carrière world-champ créée pour le rejeu de la revue")
+	if creee: rejouer_revue(app)
+	app.bridge.stop()
+	while app.bridge.child_pid > 0: await process_frame
+	app.free()
+	OS.set_environment("CD_GODOT_DATA_DIR", ancien_profil)
+
+func rejouer_revue(app: Control) -> void:
+	# Réponses ordinaires du moteur rejouées sur un modèle Monde, sans attendre une vraie journée de championnat.
+	var avant: Dictionary = app.model.duplicate(true)
+	avant.meta.calendarToday = "2026-09-01"
+	avant.meta.calendarCadence = {"matchReady": false, "canAdvance": true}
+	avant.meta.erase("decisionsDue")
+	avant.meta.advanceUntilEvent = {"stop": {"kind": "ouverture"}}
+	avant.clubLife.clubMeetings = {}
+	avant.clubLife.sceneInvitations = {}
+	avant.clubLife.press = {"journal": {"divisions": [{"id": avant.meta.leagueId, "results": []}]}, "history": []}
+	var adversaires: Array = avant.league.filter(func(c: Dictionary): return c.id != avant.club.id)
+	check(not adversaires.is_empty(), "La ligue Monde fournit un adversaire pour le résultat rejoué")
+	if adversaires.is_empty(): return
+	var apres := avant.duplicate(true)
+	apres.meta.calendarToday = "2026-09-02"
+	var resultat := {"fixtureId": "revue-test", "pair": [avant.club.id, adversaires[0].id], "score": [20, 10], "leagueId": avant.meta.leagueId, "phase": "league", "date": apres.meta.calendarToday}
+	apres.history = [resultat]
+	apres.clubLife.press.journal.divisions[0].results.append(resultat)
+	app.model = avant
+	app.contextual_director.sync()
+	app._navigate("Bureau")
+	app.management_ui.competition = {"tab": "monde"}
+	app.management_ui.competition_page = {"kind": "archives"}
+	app.set_meta(Arrivee.META_VUS, {"presse": Arrivee.projection("presse", avant)})
+	rejouer_continuer(app, apres)
+	check(app.route == "Classements" and app.management_ui.get("competition", {}).get("tab") == "revue" and not app.management_ui.has("competition_page"), "Continuer : Compétitions › Revue de presse, sous-page oubliée")
+	check(titre_revue_visible(app), "Continuer : la page d'arrivée montre un titre d'article de la revue")
+	var vus: Dictionary = app.get_meta(Arrivee.META_VUS, {})
+	check(vus.get("presse") == Arrivee.projection("presse", apres) and not vus.has("classements"), "Continuer : seule la presse de Compétitions a été vue")
+
+	var lendemain := apres.duplicate(true)
+	lendemain.meta.calendarToday = "2026-09-03"
+	rejouer_continuer(app, lendemain)
+	check(app.route == "Bureau" and Array(app.get_meta(Arrivee.META_CANDIDATS, [])).is_empty(), "Continuer suivant : la même presse est lue, aucun nouveau candidat")
+
+	# Un arrêt informatif historique contourne _navigate et passe également par le rendu de la coque.
+	app.management_ui.competition_page = {"kind": "archives"}
+	var ancien_arret := lendemain.duplicate(true)
+	ancien_arret.meta.advanceUntilEvent.stop = {"kind": "info", "ecran": "Presse"}
+	rejouer_continuer(app, ancien_arret)
+	check(app.route == "Classements" and titre_revue_visible(app), "Arrêt informatif hérité Presse : la revue contient un article")
+	verifier_onglet(app, "Section_Classements", "classements", "presse")
+	verifier_onglet(app, "CompetitionRevue", "presse", "classements")
+
+func rejouer_continuer(app: Control, reponse: Dictionary) -> void:
+	# Après deux Bureau, le choix du candidat unique est forcé. Cela neutralise aussi l'anti-répétition au second clic.
+	app.set_meta(Arrivee.META_SERIE_BUREAU, 2)
+	app.last_command = Progression.CONTINUE_COMMAND
+	app._receive_model(reponse)
+
+func titre_revue_visible(app: Control) -> bool:
+	var titre := app.root_content.find_child("UneTitre", true, false) as Label
+	return titre != null and titre.is_visible_in_tree() and not titre.text.strip_edges().is_empty()
+
+func verifier_onglet(app: Control, bouton_id: String, lu: String, autre: String) -> void:
+	var bouton := app.root_content.find_child(bouton_id, true, false) as Button
+	app.set_meta(Arrivee.META_VUS, {})
+	if bouton != null: bouton.pressed.emit()
+	var vus: Dictionary = app.get_meta(Arrivee.META_VUS, {})
+	check(bouton != null and vus.get(lu) == Arrivee.projection(lu, app.model) and not vus.has(autre), "Clic d'onglet : seule la lecture %s est mémorisée" % lu)

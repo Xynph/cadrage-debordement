@@ -275,13 +275,6 @@ func _open_press_invitation(id: String) -> void:
 	MainNavigation.open_press_invitation(self, id)
 
 func _navigate(target: String, remember_ui: bool = true, keep_subview: bool = false) -> void:
-	# L'écran Presse n'existe plus (décision de Léo du 30/11/2026) : toute ancienne route « Presse » (courrier, raccourci,
-	# recherche) ouvre l'onglet « Revue de presse » de Compétitions.
-	if target == "Presse":
-		if not management_ui.get("competition") is Dictionary: management_ui.competition = {}
-		management_ui.competition.tab = "revue"
-		management_ui.erase("competition_page")
-		target = "Classements"
 	MainNavigation.navigate(self, target, remember_ui, keep_subview)
 
 func _match_visible() -> bool:

@@ -22,6 +22,7 @@ const Charte = preload("res://ui/charte.gd")
 const TenueClub = preload("res://ui/tenue_club.gd")
 const Bandeau = preload("res://ui/bandeau_filtres.gd")
 const Reperes = preload("res://ui/immersive08/reperes.gd")
+const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const WIDTH := 2248
 const LEFT := 1500
 const GAP := 24
@@ -239,7 +240,9 @@ func _switch(tab_id: String) -> void:
 		app._navigate("Calendrier")
 	else:
 		state.tab = tab_id
-		if app.route == "Classements": app._render(false)
+		if app.route == "Classements":
+			ContinuerArrivee.marquer_vu(app, app.route)
+			app._render(false)
 		else: app._navigate("Classements")
 
 # --- Sous-pages (rencontre, archives) : jamais de petite fenêtre ----------------------------------------------------

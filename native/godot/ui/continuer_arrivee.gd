@@ -1,8 +1,8 @@
 extends RefCounted
 ## Où arrive « Continuer » quand l'avance ordinaire se termine (décisions de Léo via le directeur, 30/11/2026) : comme dans Football
 ## Manager, selon l'actualité : Bureau (écran d'accueil, environ la moitié des arrivées) ou, quand quelque chose de NOUVEAU est
-## VISIBLE ailleurs, l'écran concerné (Réception, Presse, Effectif, Recrutement, Finances, Classements, Calendrier, Compétitions ›
-## Dans le monde, Centre de formation, Club), sur l'élément concerné.
+## VISIBLE ailleurs, l'écran concerné (Réception, Effectif, Recrutement, Finances, Compétitions et ses onglets, Calendrier,
+## Centre de formation, Club), sur l'élément concerné.
 ##
 ## Ne passent JAMAIS par ici (`choisir` rend {} et la mécanique d'avant de main_moteur.gd / main_navigation.gd s'applique telle
 ## quelle) : les arrêts obligatoires (match, jour de match, rendez-vous, décision, entretien, calendrier modifié, avance
@@ -22,11 +22,10 @@ extends RefCounted
 ##  - cle : détecteur de nouveauté (`_neuf`) : ce que l'écran AFFICHE de neuf, jamais un changement invisible ; le nombre
 ##    de choses neuves (plafonné à 3) multiplie le poids.
 ##  - poids : poids de base du tirage ; plafond (facultatif) : plafond du multiplicateur de nouveautés (Réception : 1, pour ne pas écraser les autres).
-## Revue de presse : l'onglet « Revue de presse » de Compétitions remplacera l'écran « Presse » ; ce jour-là, changer
-## uniquement la route de la ligne « presse » (et l'onglet à ouvrir si besoin).
+##  - onglet : onglet à ouvrir dans Compétitions (par défaut : Classements).
 const DESTINATIONS := [
 	{"route": "Réception", "cle": "courrier", "poids": 1, "plafond": 1},
-	{"route": "Presse", "cle": "presse", "poids": 2},
+	{"route": "Classements", "cle": "presse", "poids": 2, "onglet": "revue"},
 	{"route": "Effectif", "cle": "effectif", "poids": 2},
 	{"route": "Recrutement", "cle": "recrutement", "poids": 2},
 	{"route": "Finances", "cle": "finances", "poids": 2},
@@ -83,6 +82,7 @@ static func choisir(avant: Dictionary, apres: Dictionary, reception_id: String, 
 	var sujet := _sujet(apres, arret)
 	if not sujet.is_empty(): candidats.append({"route": str(sujet.route), "cle": "sujet", "poids": SUJET_POIDS, "ecran": str(sujet.ecran), "joueur": str(sujet.joueur)})
 	# Mémoire : pas deux fois de suite le même écran occasionnel si un autre existe.
+	if dernier == "Presse": dernier = "Classements"
 	var occasionnels: Array = candidats
 	if occasionnels.size() > 1: occasionnels = occasionnels.filter(func(c: Dictionary): return str(c.route) != dernier)
 	var base := graine(apres)
@@ -366,9 +366,13 @@ static func projection(cle: String, modele: Dictionary) -> Dictionary:
 
 ## L'écran `route` vient d'être ouvert (par Continuer ou par le joueur) : son neuf est vu, on repart de ce qu'il montre.
 static func marquer_vu(app: Control, route: String) -> void:
+	if route == "Classements" and app.management_ui.get("competition_page") is Dictionary: return
 	var vus: Dictionary = app.get_meta(META_VUS, {}) if app.has_meta(META_VUS) else {}
+	var competition: Variant = app.management_ui.get("competition")
+	var onglet := str(competition.get("tab", "")) if competition is Dictionary else ""
+	if onglet not in ["monde", "revue"]: onglet = ""
 	for ligne: Dictionary in DESTINATIONS:
-		if str(ligne.route) == route and (route != "Classements" or str(ligne.get("onglet", "")) == str(app.management_ui.get("competition", {}).get("tab", "")) or str(ligne.get("onglet", "")).is_empty() and str(app.management_ui.get("competition", {}).get("tab", "")) != "monde"):
+		if str(ligne.route) == route and (route != "Classements" or str(ligne.get("onglet", "")) == onglet):
 			vus[str(ligne.cle)] = projection(str(ligne.cle), app.model)
 	app.set_meta(META_VUS, vus)
 
@@ -396,10 +400,10 @@ static func arrivee(app: Control, avant: Dictionary, apres: Dictionary, receptio
 	var oublier := true
 	if str(choix.cle) == "bureau":
 		pass
-	elif str(choix.cle) == "monde":
-		# Compétitions › Dans le monde : l'onglet du journal du monde.
+	elif route == "Classements":
+		var onglet := str(choix.get("onglet", ""))
 		if not app.management_ui.get("competition") is Dictionary: app.management_ui.competition = {}
-		app.management_ui.competition.tab = "monde"
+		app.management_ui.competition.tab = "league" if onglet.is_empty() else onglet
 	elif route == "Réception":
 		app._reset_reception(str(_arret(apres).get("mail", "")))
 	elif str(choix.cle) == "sujet":
@@ -426,7 +430,8 @@ static func arrivee(app: Control, avant: Dictionary, apres: Dictionary, receptio
 	if str(choix.cle) != "bureau":
 		var vus: Dictionary = app.get_meta(META_VUS, {}) if app.has_meta(META_VUS) else {}
 		for candidat: Dictionary in choix.candidats:
-			if str(candidat.route) == str(choix.route) or str(candidat.cle) == str(choix.cle): vus[str(candidat.cle)] = projection(str(candidat.cle), apres)
+			if candidat.cle == choix.cle or (choix.route != "Classements" and candidat.route == choix.route):
+				vus[str(candidat.cle)] = projection(str(candidat.cle), apres)
 		app.set_meta(META_VUS, vus)
 	app.set_meta(META_DERNIER, route)
 	app.set_meta(META_SERIE_BUREAU, int(app.get_meta(META_SERIE_BUREAU, 0)) + 1 if route == BUREAU else 0)
