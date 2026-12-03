@@ -110,7 +110,7 @@ func convocations() -> void:
 	if not check(nouveau != null and not is_instance_valid(tri), "Entrée a reconstruit le tri"):
 		return
 	check(nouveau.has_focus(), "Le tri conserve son focus après la reconstruction")
-	var liste := app.root_content.find_child("InternationalSelectionsListe", true, false)
+	var liste: Node = app.root_content.find_child("InternationalSelectionsListe", true, false)
 	if check(liste != null, "Table des sélections disponible"):
 		await defilement_clavier(liste.find_child("SelectionsListeDefile", true, false) as ScrollContainer, "SelectionLigne_*", "Convocations")
 	var asc: bool = app.management_ui.selections_liste.asc

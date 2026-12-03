@@ -13,7 +13,7 @@ test('Club en mode Monde : affectation de mentor, choix de jalon et tri du Centr
   assert.ok(godot, 'SDK Godot requis');
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-club-contextuel-'));
   try {
-    const jeu = Monde.ouvrir({ dataDir: profil, mandatoryPress: false });
+    const jeu = Monde.ouvrir({ dataDir: profil });
     try {
       // Garder les vrais rendez-vous d'arrivée pour tester le focus chez la Direction.
       const modele = jeu.call('new_career', { mode: 'world-champ', club: 5 });
