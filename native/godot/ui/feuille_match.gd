@@ -23,9 +23,13 @@ static func liste(app: Control, historique_staff: bool) -> OptionButton:
 	for valeur: String in MODES:
 		choix.add_item(libelle(valeur))
 		choix.set_item_metadata(choix.item_count - 1, valeur)
+		choix.set_item_tooltip(choix.item_count - 1, libelle(valeur))
 	var index := MODES.find(mode(app))
 	choix.select(index if index >= 0 else (2 if historique_staff else 1))
+	# Libellé complet au survol : la liste fermée peut être coupée (« … ») quand la place manque.
+	choix.tooltip_text = libelle(MODES[choix.selected])
 	choix.item_selected.connect(func(selection: int):
+		choix.tooltip_text = libelle(MODES[selection])
 		app._command("set_delegation", {"key": "feuille", "mode": MODES[selection]}))
 	Kit.styler_liste(choix)
 	return choix

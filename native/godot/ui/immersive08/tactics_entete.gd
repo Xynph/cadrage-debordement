@@ -372,5 +372,7 @@ static func plan(app: Control, page: Control, plan_: String, defense: String, fi
 	mode_feuille.fit_to_longest_item = false
 	mode_feuille.clip_text = true
 	page.add_child(mode_feuille)
-	var largeur := minf(400, x - fin_alertes - 24)
+	# Libellé choisi en entier si la place le permet (texte + marges + flèche) ; sinon coupé, libellé complet en infobulle.
+	var besoin := Charte.TEXTE.get_string_size(mode_feuille.get_item_text(mode_feuille.selected), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(18))).x / C.density + 64
+	var largeur := minf(maxf(400, besoin), x - fin_alertes - 24)
 	D.place(mode_feuille, Rect2(x - largeur - 12, 132, largeur, 44))

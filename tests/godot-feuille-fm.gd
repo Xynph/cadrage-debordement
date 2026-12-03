@@ -47,6 +47,9 @@ func verifier_liste(liste: OptionButton, selection: int, ecran: String) -> bool:
 	for index in LIBELLES.size():
 		verifier(liste.get_item_text(index) == LIBELLES[index], ecran + " affiche " + LIBELLES[index])
 	verifier(liste.selected == selection, ecran + " sélectionne " + LIBELLES[selection])
+	verifier(liste.tooltip_text == LIBELLES[selection], ecran + " : libellé complet au survol de la liste fermée")
+	for index in LIBELLES.size():
+		verifier(liste.get_item_tooltip(index) == LIBELLES[index], ecran + " : libellé complet au survol de " + LIBELLES[index])
 	return true
 
 # Captures (hors CI) : CD_FEUILLE_CAPTURES=<dossier> sous un affichage réel, CD_FEUILLE_TAILLE=<largeur>x<hauteur>.
@@ -97,6 +100,7 @@ func tester() -> void:
 	await process_frame
 	var composition := app.find_child("FeuilleMode", true, false) as OptionButton
 	var composition_valide := verifier_liste(composition, 0, "Composition")
+	if composition_valide: await capture("composition-fermee")
 	if composition_valide: await capture("composition-liste", composition)
 	if not await Parcours.command_wait(app, self, verifier, "auto_lineup"): return
 	var derniere_commande: String = app.last_command
@@ -119,6 +123,7 @@ func tester() -> void:
 	await process_frame
 	composition = app.find_child("FeuilleMode", true, false) as OptionButton
 	if not verifier_liste(composition, 1, "Composition après l’Avant-match"): return
+	await capture("composition-fermee-vides")
 	if not await choisir(composition, 0, "manuel"): return
 	delegation = await ouvrir_delegation()
 	verifier_liste(delegation, 0, "Avant-match après la Composition")
