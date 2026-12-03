@@ -169,6 +169,16 @@ module.exports=function nativeModel(){
   ['Tirs de pénalité',(a.goals-(a.drops||0))+' / '+(a.goalAttempts-(a.dropAttempts||0)),(b.goals-(b.drops||0))+' / '+(b.goalAttempts-(b.dropAttempts||0))],
   ['Transformations',(a.conversions-(a.penaltyTries||0))+' / '+(a.conversionAttempts-(a.penaltyTries||0)),(b.conversions-(b.penaltyTries||0))+' / '+(b.conversionAttempts-(b.penaltyTries||0))]
  ].map(([label,home,away,detail])=>({label,home,away,...(detail?{detail}:{})}));}
+ // Les actualités et la boîte du manager gardent le même ordre de réception.
+ // Un titre peut se répéter. Associer chaque corps à son occurrence dans les actualités.
+ const corpsActualites={}, boite=S.manager?.inbox??[];
+ let dernier=-1;
+ for(const [index,titre] of S.news.entries()){
+  const trouve=boite.findIndex((m,i)=>i>dernier&&m.title===titre);
+  if(trouve<0)continue;
+  dernier=trouve;
+  if(boite[trouve].body)corpsActualites[index]=boite[trouve].body;
+ }
  return {protocol:1,lineup:S.lineup.slice(),reserves:S.reserves.slice(),captain:null,kicker:typeof staffKickerId==='function'?staffKickerId():(S.playerRoles?.buteur&&S.lineup.includes(S.playerRoles.buteur)?S.playerRoles.buteur:chooseScorer(own,S.lineup)?.id)||null,selection,tactics,calendar,leagues,market,...(typeof venteVue==='function'?{sales:venteVue()}:{}),...(typeof calendrierVue==='function'?{mutations:calendrierVue()}:{}),figures:(()=>{
   // Chiffres lus par plusieurs écrans : une seule source (club-budget.cjs), jamais recalculés côté interface.
   const w=typeof chiffresMasse==='function'?chiffresMasse():{joueursHebdo:own.players.reduce((n,p)=>n+p.salary,0)};
@@ -176,6 +186,6 @@ module.exports=function nativeModel(){
   return {payroll:w,contracts:c?{season:c.saison,horizonSeason:c.horizonSaison,squadSize:c.effectif,endOfSeason:c.finDeSaison.length,byHorizon:c.horizon.length}:null};
  })(),groupHistory:Array.isArray(S.groupHistory)?S.groupHistory.map(x=>({...x})):[],finance:{cash:own.cash,wage:own.players.reduce((n,p)=>n+p.salary,0),ledger:S.ledger,cashHistory:Array.isArray(S.cashHistory)?S.cashHistory.map(x=>({...x})):[],...(typeof budgetTransfertsVue==='function'?{transferBudget:budgetTransfertsVue()}:{}),...(typeof santeClassement==='function'&&budgetActif()?{clubs:santeClassement(S.club),health:santeFiche(S.club)}:{}),...(typeof budgetActif==='function'&&budgetActif()?{notice:'Salaires dus sur 52 semaines, payés sur les '+wageForecastWeeks()+' semaines de la saison.',salaryFloor:budgetPlancherHebdo()}:{notice:'Montants fictifs. '+(france?'34 semaines payées par saison. Monde fermé sans Nationale.':'29 semaines payées par saison.')})},club:summary(own),league:sorted.map(c=>({...summary(c),played:c.played,won:c.won,drawn:c.drawn,lost:c.lost,pf:c.pf,pa:c.pa,bonus:c.bonus,form:c.form})),squad,
   next:pair?{pair,home:summary(S.clubs[pair[0]]),away:summary(S.clubs[pair[1]]),label:label(),round:S.round,week:meta.week,neutral:fixture?.neutral??['semi','final'].includes(S.phase),phase:fixture?.phase??S.phase,...(()=>{const m=nextMeteo();return m?{meteo:m}:{};})()}:null,
-  archives,history:S.history,messages:S.news,ledger:S.ledger,
+  archives,history:S.history,messages:S.news,corpsActualites,ledger:S.ledger,
   live:l?{lineup:xvDirect.on.map(id=>livePlayerMatch(id,l,true)),reserves:xvDirect.bench.map(id=>livePlayerMatch(id,l,false)),remplacementsRestants:Math.max(0,8-(l.sheets[l.userSide].subs||0)),retoursTactiquesRestants:Math.max(0,4-(l.sheets[l.userSide].tacticalReturns||0)),substitutions:l.sheets[l.userSide].on.map((outId,i)=>({slot:i,label:POS[i],outId,inIds:!l.finished&&(l.pilotageVersion===1&&l.pilotage||l.paused&&!presentationPending(l))?eligibleChanges(l,l.userSide,i).map(p=>p.id):[]})),numeros:Object.fromEntries(l.sheets.flatMap(sh=>(Array.isArray(sh.nominated)?sh.nominated:[]).map((id,i)=>[id,i+1]))),tactics:{attack:l.tactics[l.userSide],defense:l.defences?.[l.userSide]||'equilibre'},decision:resultDecision,neutral:fixture?.neutral??false,minute:l.minute,horloge:matchClock(l),period:l.flow?.period??(l.minute>40?2:1),score:l.score,tries:l.tries,paused:l.paused,finished:l.finished,halftime:l.halftime,atBreak:atHalftime(l),weather:l.weather,meteo:liveMeteo(l),pair:l.pair,teams:l.pair.map(id=>summary(S.clubs[id])),events:l.events,stats:l.stats,statsRows,...(typeof nativeSystems!=='undefined'&&nativeSystems.domain('matchIncidents')?nativeSystems.domain('matchIncidents').live(l):{}),...(typeof pilotageProjection==='function'&&l.pilotage?{pilotage:pilotageProjection(l)}:{}),scene:CDMatch3DAdapter.normalize(matchScene(l))}:null,meta};
 };

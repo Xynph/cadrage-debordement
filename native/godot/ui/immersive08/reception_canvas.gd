@@ -102,6 +102,7 @@ static func _messages(app: Control) -> Array[Dictionary]:
 	var national: bool = app.Immersive.Selections.nation_only(app.model)
 	var source: Array = [] if national else app.model.get("messages", [])
 	var parts: Dictionary = app.model.get("messageParts", {})
+	var corps_actualites: Dictionary = app.model.get("corpsActualites", {})
 	var messages: Array[Dictionary] = []
 	var occurrences := {}
 	# Le moteur ne fournit que des textes dans l'ordre de réception. Distinguer
@@ -120,6 +121,9 @@ static func _messages(app: Control) -> Array[Dictionary]:
 		var item := {"id":id, "text":clean, "category":category, "route":destination, "position":source.size()-index}
 		if parts.has(str(index)):
 			item.pack_subject = _subject(Copy.news_at(app.model, index, contracts_link, true, true))
+		if corps_actualites.has(str(index)):
+			item["subject"] = clean
+			item["text"] = Copy.news(str(corps_actualites[str(index)]))
 		if _is_season_expiry_mail(message): item.season_expiry = true
 		messages.push_front(item)
 	var notices: Array = [] if national else app.model.get("calendarMail", [])

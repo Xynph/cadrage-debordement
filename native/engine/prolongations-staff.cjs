@@ -48,25 +48,27 @@ function valeur(c, consigne) {
 // Plan pur (testé à part) : candidats {id, estime, potentiel, age, demande (hebdo), ancien (salaire actuel), prime,
 // profondeur}, contexte {base, engage (masse hebdo déjà engagée la saison prochaine), limite, plafond, tresorerie,
 // restants (joueurs sous contrat la saison prochaine), cible (effectif visé), consigne}.
+// bornesAvec(candidat, gardes) permet de compter les crédits de formation des prolongations proposées.
 function planifier(candidats, x) {
   const consigne = CONSIGNES[x.consigne] ? x.consigne : 'equilibre';
-  const limite = x.limite * CONSIGNES[consigne].part, plafond = Number.isFinite(x.plafond) ? x.plafond : Infinity;
+  const bornesFixes = { limite: x.limite, plafond: Number.isFinite(x.plafond) ? x.plafond : Infinity };
   const tries = candidats.map(c => ({ ...c, valeur: valeur(c, consigne) }))
     .sort((a, b) => b.valeur - a.valeur || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  let engage = x.engage, gardes = 0, caisse = Number.isFinite(x.tresorerie) ? x.tresorerie : Infinity;
-  const out = [];
+  let engage = x.engage, caisse = Number.isFinite(x.tresorerie) ? x.tresorerie : Infinity;
+  const out = [], gardes = [];
   for (const c of tries) {
-    const effectif = x.restants + gardes;
+    const effectif = x.restants + gardes.length;
     let motif = null;
     if (c.valeur >= x.base - 6) motif = c.age <= 23 && c.potentiel - c.estime >= 4 ? 'jeune' : 'cadre';
     else if (c.profondeur < 2 && c.valeur >= x.base - 12) motif = 'profondeur';
     else if (effectif < x.cible && c.valeur >= x.base - 10) motif = 'effectif';
     else if (consigne === 'jeunes' && c.age <= 22 && c.potentiel >= x.base - 4) motif = 'jeune';
     if (!motif) { out.push({ id: c.id, decision: 'libere', raison: 'niveau' }); continue; }
+    const { limite, plafond } = x.bornesAvec?.(c, gardes) ?? bornesFixes;
     if (engage + c.demande > plafond) { out.push({ id: c.id, decision: 'libere', raison: 'plafond' }); continue; }
-    if (engage + c.demande > limite) { out.push({ id: c.id, decision: 'libere', raison: 'budget' }); continue; }
+    if (engage + c.demande > limite * CONSIGNES[consigne].part) { out.push({ id: c.id, decision: 'libere', raison: 'budget' }); continue; }
     if (c.prime > caisse) { out.push({ id: c.id, decision: 'libere', raison: 'tresorerie' }); continue; }
-    engage += c.demande; caisse -= c.prime; gardes++;
+    engage += c.demande; caisse -= c.prime; gardes.push(c);
     out.push({ id: c.id, decision: 'prolonge', raison: motif });
   }
   return out;
@@ -201,7 +203,48 @@ function dsContratsSalaireSuivant(p){
  return contractRulesVersion()>=2?Math.min(e.salary,CONTRACT_MAX_WEEKLY_WAGE):e.salary;
 }
 const dsContratsHistorique=()=>contractRulesVersion()<0;
-const dsContratsSalaireDemande=p=>{const demande=askingWage(p,'renew');return contractRulesVersion()===-3?demande:Math.min(CONTRACT_MAX_WEEKLY_WAGE,demande);};
+const dsContratsSalaireDemande=p=>{const demande=askingWage(p,'renew');return contractRulesVersion()<=-3?demande:Math.min(CONTRACT_MAX_WEEKLY_WAGE,demande);};
+// Règles des salaires (version 3 des contrats) : le directeur sportif raisonne sur l'effectif de juillet
+// (arrivées et départs déjà conclus, ligue de la saison suivante, crédits de formation). Avant, calcul de main.
+const dsContratsJuillet=()=>contractRulesVersion()>=3;
+// Le filet intersaison intervient après le vieillissement et l'exécution des pré-contrats et achats.
+function dsContratsJoueurProjete(p,salaire){
+ const age=p.age+Number(S.development?.rolledSeason!==S.season);
+ return {id:p.id,fam:p.fam,age,salary:salaire};
+}
+function dsContratsMouvements(){
+ const sorties=new Set(),arrivees=[];
+ for(const x of (typeof calJoueMouvements==='function'?calJoueMouvements():[])){
+  if(x.de===S.club)sorties.add(x.playerId);
+  if(x.vers!==S.club)continue;
+  const p=S.clubs[x.de]?.players.find(q=>q.id===x.playerId);
+  if(p)arrivees.push(dsContratsJoueurProjete(p,x.salaire));
+ }
+ return {sorties,arrivees};
+}
+function dsContratsProjection(mouvements=dsContratsMouvements()){
+ const restants=[];
+ for(const p of club().players){
+  if(mouvements.sorties.has(p.id)||p.espoirLoan||!Number.isFinite(p.contractEnd)||p.contractEnd<=S.season)continue;
+  const q=dsContratsJoueurProjete(p,dsContratsSalaireSuivant(p));
+  if(q.age<(p.dev?.retireAge??40))restants.push(q);
+ }
+ return restants.concat(mouvements.arrivees);
+}
+const dsContratsMasseProjetee=joueurs=>joueurs.reduce((t,p)=>t+p.salary,0);
+function dsContratsLiguesJuillet(){
+ const monde=S.worldMode,destinations=new Map();
+ for(const id of Object.keys(monde.leagues)){
+  const membres=monde.nationale?.movement?.[id]||monde.movement?.[id]||monde.japan?.movement?.[id]||[];
+  for(const clubId of membres)destinations.set(clubId,id);
+ }
+ if(!destinations.has(S.club)||destinations.get(S.club)===budgetLigue(S.club))return null;
+ return S.clubs.map(c=>destinations.get(c.id)??budgetLigue(c.id));
+}
+function dsContratsPlafond(joueurs,ligue){
+ const plafond=typeof budgetActif==='function'&&budgetActif()?budgetPlafondAnnuel(club(),joueurs,ligue):null;
+ return plafond?plafond/52:Infinity;
+}
 function dsContratsDirecteur(){const d=S.clubDirections?.clubs?.[S.club]?.director;return {nom:typeof d?.name==='string'?d.name:'',evaluation:Number.isFinite(d?.traits?.evaluation)?d.traits.evaluation:50};}
 // Note et potentiel vus par le directeur sportif : même bruit que ses estimations de recrutement (club-directions).
 function dsContratsVue(p,ev){
@@ -211,16 +254,19 @@ function dsContratsVue(p,ev){
  const amp=3+(100-ev)*.1,pot=(Number.isFinite(p.dev?.potential)?p.dev.potential:p.rating)+(dsContratsHash('ds-pot|'+S.club+'|'+p.id+'|'+S.season)-.5)*2*amp;
  return {estime:Math.round(estime*10)/10,potentiel:Math.round(pot*10)/10};
 }
-function dsContratsLimites(){
- const c=club();let limite=Infinity,plafond=Infinity;
- if(typeof budgetActif==='function'&&budgetActif()){const l=budgetLimites(false).get(c.id);if(l)limite=l.limite/52;const p=budgetPlafondAnnuel(c);if(p)plafond=p/52;}
+// Bornes hebdomadaires du directeur sportif. Avec l'effectif de juillet (joueurs) et les bornes de juillet du budget
+// (budgetBornesJuillet), celles de cet effectif ; sinon, celles de l'effectif actuel.
+function dsContratsLimites(joueurs=null,juillet=null){
+ if(joueurs&&juillet)return juillet(joueurs);
+ const c=club();let limite=Infinity;
+ if(typeof budgetActif==='function'&&budgetActif()){const l=budgetLimites(false).get(c.id);if(l)limite=l.limite/52;}
  if(!Number.isFinite(limite)&&typeof aiRosterWageLimit==='function')limite=aiRosterWageLimit(c);
- return {limite,plafond};
+ return {limite,plafond:dsContratsPlafond(c.players)};
 }
 const dsContratsAgeEntree=p=>p.age+(contractRulesVersion()>=-1&&S.development?.rolledSeason===S.season?0:1);
 function dsContratsDuree(p){
  const version=contractRulesVersion();
- if(version===-3)return nativeProlongations.saisonsAjoutees(p.age,careerContractYears(p));
+ if(version<=-3)return nativeProlongations.saisonsAjoutees(p.age,careerContractYears(p));
  ensureDevelopment(p);
  // Le filet intervient après le vieillissement annuel. La retraite borne les saisons jouables dès la rentrée.
  const ageEntree=p.age+(S.development?.rolledSeason===S.season?0:1);
@@ -229,14 +275,14 @@ function dsContratsDuree(p){
 // Contrats qui passent en juillet, au salaire promis. Une arrivée ou une vente conclue
 // pour la bascule est déjà engagée, même si le joueur figure encore chez le vendeur.
 function dsContratsMasseSuivante(joueurs){
- const mouvements=contractRulesVersion()===2?calJoueMouvements():[];
+ const mouvements=contractRulesVersion()>=2?calJoueMouvements():[];
  const depart=new Set(mouvements.filter(m=>m.de===S.club).map(m=>m.playerId));
  const arrivees=mouvements.reduce((s,m)=>s+(m.vers===S.club?m.salaire:0),0);
  return joueurs.reduce((s,p)=>s+(depart.has(p.id)?0:dsContratsSalaireSuivant(p)),arrivees);
 }
 const dsContratsContinue=p=>Number.isFinite(p.contractEnd)&&p.contractEnd>S.season&&dsContratsAgeEntree(p)<(p.dev?.retireAge??40);
 function dsContratsRefusMasse(p,salaire){
- if(contractRulesVersion()!==2||S.franceMode||!CDWorldCareer.active(S))return '';
+ if(contractRulesVersion()<2||S.franceMode||!CDWorldCareer.active(S))return '';
  const autres=club().players.filter(q=>q.id!==p.id&&dsContratsContinue(q));
  const suivante=dsContratsMasseSuivante(autres)+salaire;
  const actuelle=S.phase==='ended'?0:totalWages()-p.salary+salaire;
@@ -253,14 +299,31 @@ function dsContratsCandidats(bureau){
 // Tranche toutes les fins de contrat encore ouvertes. final : bascule de saison (pas de courrier, filet seulement).
 function dsContratsTrancher(final){
  if(!dsContratsActif()||S.live)return 0;
- const bureau=dsContratsBureau(),liste=dsContratsCandidats(bureau);
+ const juillet=dsContratsJuillet(),bureau=dsContratsBureau();
+ const mouvements=juillet?dsContratsMouvements():null;
+ const liste=dsContratsCandidats(bureau).filter(p=>!mouvements?.sorties.has(p.id));
  if(!liste.length)return 0;
- const c=club(),ds=dsContratsDirecteur(),ids=new Set(liste.map(p=>p.id));
- const restants=c.players.filter(p=>!ids.has(p.id)&&dsContratsContinue(p));
- const engage=dsContratsMasseSuivante(restants),{limite,plafond}=dsContratsLimites();
- const cible=typeof aiRosterTarget==='function'?aiRosterTarget(c):32;
- const candidats=liste.map(p=>({id:p.id,age:p.age,...dsContratsVue(p,ds.evaluation),demande:dsContratsSalaireDemande(p),prime:contractFee(p,'renew'),profondeur:restants.filter(q=>q.fam===p.fam).length}));
- const plan=nativeProlongations.planifier(candidats,{base:c.base,engage,limite,plafond,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne()});
+ const c=club(),ds=dsContratsDirecteur();
+ let candidats,plan;
+ if(!juillet){
+  const ids=new Set(liste.map(p=>p.id));
+  const restants=c.players.filter(p=>!ids.has(p.id)&&dsContratsContinue(p));
+  const engage=dsContratsMasseSuivante(restants),{limite,plafond}=dsContratsLimites();
+  const cible=typeof aiRosterTarget==='function'?aiRosterTarget(c):32;
+  candidats=liste.map(p=>({id:p.id,age:p.age,...dsContratsVue(p,ds.evaluation),demande:dsContratsSalaireDemande(p),prime:contractFee(p,'renew'),profondeur:restants.filter(q=>q.fam===p.fam).length}));
+  plan=nativeProlongations.planifier(candidats,{base:c.base,engage,limite,plafond,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne()});
+ }else{
+  const restants=dsContratsProjection(mouvements),engage=dsContratsMasseProjetee(restants);
+  const cible=typeof aiRosterTarget==='function'?aiRosterTarget(c):32;
+  candidats=liste.map(p=>{
+   const demande=dsContratsSalaireDemande(p);
+   return {id:p.id,age:p.age,...dsContratsVue(p,ds.evaluation),demande,prime:contractFee(p,'renew'),
+    profondeur:restants.filter(q=>q.fam===p.fam).length,juillet:dsContratsJoueurProjete(p,demande)};
+  });
+  const bornes=typeof budgetActif==='function'&&budgetActif()?budgetBornesJuillet(c,dsContratsLiguesJuillet()):null;
+  const bornesAvec=(candidat,gardes)=>dsContratsLimites(restants.concat(gardes.map(q=>q.juillet),candidat.juillet),bornes);
+  plan=nativeProlongations.planifier(candidats,{base:c.base,engage,bornesAvec,tresorerie:c.cash,restants:restants.length,cible,consigne:dsContratsConsigne()});
+ }
  const date=dsContratsAujourdhui()||'';let n=0;
  for(const d of plan){
   const p=c.players.find(x=>x.id===d.id),q=candidats.find(x=>x.id===d.id);
@@ -298,11 +361,20 @@ function dsContratsRefus(kind,playerId){
   return '';
  }
  if(kind==='forcer'){
-  if(e.d!=='libere'||e.etat!=='actif'||p.contractEnd!==S.season)return 'Son contrat a déjà été réglé.';
+  const juillet=dsContratsJuillet(),mouvements=juillet?dsContratsMouvements():null;
+  if(e.d!=='libere'||e.etat!=='actif'||p.contractEnd!==S.season||mouvements?.sorties.has(p.id))return 'Son contrat a déjà été réglé.';
   if(nativeProlongations.saisonsAjoutees(p.age,careerContractYears(p))<1)return 'Il arrive au bout de sa carrière.';
-  const {plafond}=dsContratsLimites(),autres=club().players.filter(x=>x.id!==p.id&&Number.isFinite(x.contractEnd)&&x.contractEnd>S.season);
-  const suivante=dsContratsMasseSuivante(autres);
-  if(suivante+dsContratsSalaireDemande(p)>plafond)return 'Le plafond salarial de la ligue ne le permet pas.';
+  let masse,plafond;
+  if(!juillet){
+   const autres=club().players.filter(x=>x.id!==p.id&&Number.isFinite(x.contractEnd)&&x.contractEnd>S.season);
+   plafond=dsContratsLimites().plafond;
+   masse=dsContratsMasseSuivante(autres)+dsContratsSalaireDemande(p);
+  }else{
+   const projet=dsContratsProjection(mouvements).concat(dsContratsJoueurProjete(p,dsContratsSalaireDemande(p)));
+   const ligue=typeof budgetActif==='function'&&budgetActif()?dsContratsLiguesJuillet()?.[S.club]:undefined;
+   masse=dsContratsMasseProjetee(projet);plafond=dsContratsPlafond(projet,ligue);
+  }
+  if(masse>plafond)return 'Le plafond salarial de la ligue ne le permet pas.';
   if((club().cash??0)<contractFee(p,'renew'))return 'Trésorerie insuffisante pour la prime de signature.';
   return '';
  }
@@ -332,7 +404,7 @@ function dsContratsConseils(){
  const decides=new Map((bureau?.season===S.season?bureau.decisions:[]).filter(x=>x.etat!=='force'&&(x.d==='libere'||x.etat==='annule')).map(x=>[x.id,'libere']));
  const sous=c.players.filter(p=>Number.isFinite(p.contractEnd)&&!p.espoirLoan);
  const total=sous.reduce((t,p)=>t+(Number.isFinite(p.salary)?p.salary:0),0);
- const suivants=sous.filter(p=>p.contractEnd>S.season&&p.age+1<(p.dev?.retireAge??40));
+ const suivants=dsContratsJuillet()?dsContratsProjection():sous.filter(p=>p.contractEnd>S.season&&p.age+1<(p.dev?.retireAge??40));
  const accord=id=>{try{return typeof venteAccord==='function'&&!!venteAccord(id);}catch(err){return false;}};
  const out=new Map();
  for(const p of sous){
@@ -357,7 +429,7 @@ settleContracts=function(){
    const p=dsContratsEnAttente(e);
    if(!p)continue;
    // La paie prend effet en juillet. Le montant promis par l'ancien directeur reste dans son dossier.
-   p.salary=version===-3?e.salary:Math.min(e.salary,CONTRACT_MAX_WEEKLY_WAGE);
+   p.salary=version<=-3?e.salary:Math.min(e.salary,CONTRACT_MAX_WEEKLY_WAGE);
    if(version===-2)e.salary=p.salary;
   }
  }
