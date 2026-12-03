@@ -355,13 +355,13 @@ static func _bande_couts(vue, toile: Control, parent: Control, ctx: Dictionary, 
 	var place := place_salariale(ctx, int(val.propose))
 	if not place.is_empty():
 		var ok := int(place.reste) >= 0
-		var texte := "%s · %s %s" % [str(place.libelle), "reste" if ok else "dépassé de", G.salary(absf(float(place.reste)) / SEMAINES)]
+		var texte := "%s · %s %s" % [str(place.libelle), "reste" if ok else "dépassé de", G.salary_gap(absf(float(place.reste)) / SEMAINES)]
 		var l := Pieces.largeur_pastille(texte, "shield")
 		Pieces.pastille(cadre, zone.size.x - 28 - l, 74, texte, "shield", "OffreGuideePlafond", "", Pieces.VERT if ok else Pieces.ROUGE, Charte.PANNEAU_3,
 			func(): vue._fenetre(toile, "OffreGuideeFenetrePlafond", str(place.libelle), [
 				[G.salary(float(place.limite) / SEMAINES), "Limite de la ligue", Charte.IVOIRE, "shield"],
 				[G.salary(val.propose), "Ce salaire", Pieces.BLEU, "calendar"],
-				[G.salary(float(place.reste) / SEMAINES), "Reste après", Pieces.VERT if ok else Pieces.ROUGE, "check" if ok else "warning"]], Pieces.VERT if ok else Pieces.ROUGE))
+				[G.salary_gap(float(place.reste) / SEMAINES), "Reste après", Pieces.VERT if ok else Pieces.ROUGE, "check" if ok else "warning"]], Pieces.VERT if ok else Pieces.ROUGE))
 
 # --- Marché entre clubs ------------------------------------------------------------------------------------------------
 
@@ -438,7 +438,7 @@ static func bande_interclub(app: Control, parent: Container, personne: Dictionar
 	var place := place_salariale({"app": app, "player": {}}, salaire)
 	if not place.is_empty():
 		var ok := int(place.reste) >= 0
-		var texte := "%s · %s %s" % [str(place.libelle), "reste" if ok else "dépassé de", G.salary(absf(float(place.reste)) / SEMAINES)]
+		var texte := "%s · %s %s" % [str(place.libelle), "reste" if ok else "dépassé de", G.salary_gap(absf(float(place.reste)) / SEMAINES)]
 		Pieces.pastille(bande, L - 16 - Pieces.largeur_pastille(texte, "shield"), 15, texte, "shield", "InterclubGuideePlafond", "", Pieces.VERT if ok else Pieces.ROUGE, Charte.PANNEAU_3)
 	# Habillage déjà conforme à la charte : la page adoptée (recruitment_pages.gd) ne doit pas le reteindre.
 	boite.set_meta("style_charte", true)

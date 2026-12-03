@@ -159,10 +159,8 @@ static func _masse(app: Control, fond: Control, y: float, accord: Dictionary) ->
 	var finance: Dictionary = app.model.get("finance", {}) if app.model.get("finance") is Dictionary else {}
 	var budget: Variant = finance.get("budget")
 	var plafond_annuel: Variant = (budget as Dictionary).get("plafondSalarial") if budget is Dictionary else null
-	var semaines := int(P.payroll(app.model).weeks)
-	if semaines <= 0: semaines = 52
 	if plafond_annuel is int or plafond_annuel is float:
-		var plafond := float(plafond_annuel) / float(semaines)
+		var plafond := float(plafond_annuel) / 52.0
 		var total := maxf(plafond, apres) * 1.06
 		var barre := D.rect(fond, Rect2(980, y + 30, 300, 12), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 		barre.name = "Transfert_accord_masse_barre"

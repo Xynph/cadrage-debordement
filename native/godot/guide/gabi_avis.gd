@@ -730,7 +730,7 @@ static func recrutement(model: Dictionary, cible: Dictionary) -> Dictionary:
 		return _resultat("%s est noté %s, mais l'effectif est plein. Libère une place d'abord, sinon passe ton chemin." % [nom, range_text], "mise_en_garde", NEUTRE, action.merged({"libelle": "Passer mon chemin"}))
 	if too_expensive:
 		action.verdict = "passe"
-		return _resultat("%s demande %s : avec une marge de %s par semaine, c'est trop lourd. Passe ton chemin, on ne finance pas un joueur avec l'argent des ampoules." % [nom, G.salary(salary), G.euros(marge)], "mise_en_garde", NEGATIF, action.merged({"libelle": "Passer mon chemin"}))
+		return _resultat("%s demande %s par semaine : avec une marge de %s par semaine, c'est trop lourd. Passe ton chemin, on ne finance pas un joueur avec l'argent des ampoules." % [nom, G.euros(salary), G.euros(marge)], "mise_en_garde", NEGATIF, action.merged({"libelle": "Passer mon chemin"}))
 	if average != null and ecart >= 3:
 		action.verdict = "fonce"
 		var years := clampi(int(_nombre(cible.get("maxYears"), 2)), 1, 3) if age <= 29 else clampi(int(_nombre(cible.get("minYears"), 1)), 1, 2)

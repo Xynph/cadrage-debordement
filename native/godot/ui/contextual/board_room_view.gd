@@ -1,7 +1,6 @@
 extends Control
 const S = preload("res://ui/contextual/skin.gd")
 const Charte = preload("res://ui/charte.gd")
-const Salary = preload("res://ui/salary_display.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const PRIORITIES = {"performance":"Résultats","stabilite":"Stabilité","finances":"Finances","effectif":"Effectif"}
 const TYPES = {"wins":"Victoires","points":"Points","rank":"Place au classement","cash":"Trésorerie"}
@@ -43,7 +42,7 @@ func update_frame(value: Dictionary, data: Dictionary = {}) -> void:
 	if context_key!=_context_key:
 		_context_key=context_key;_local_notice="";draft_type="wins";draft_target=10.0
 		draft_deadline=int(strategy.get("finance",{}).get("weeksPerSeason",int(strategy.get("context",{}).get("week",0))+1))
-	var fingerprint := JSON.stringify([model.get("club",{}),model.get("meta",{}).get("trust"),model.get("meta",{}).get("phase"),model.get("live"),strategy,meeting_data,app.waiting,app.last_error,_local_notice,Salary.period])
+	var fingerprint := JSON.stringify([model.get("club",{}),model.get("meta",{}).get("trust"),model.get("meta",{}).get("phase"),model.get("live"),strategy,meeting_data,app.waiting,app.last_error,_local_notice])
 	if fingerprint==_fingerprint:return
 	_fingerprint=fingerprint;_was_waiting=app.waiting;_draw()
 
@@ -210,7 +209,7 @@ func _tuiles_moyens(columns: int) -> GridContainer:
 	var grid := GridContainer.new();grid.columns=columns;grid.add_theme_constant_override("h_separation",10);grid.add_theme_constant_override("v_separation",10);grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	var cash: Variant=finance.get("cash")
 	grid.add_child(V.tuile(V.euros(cash),"Trésorerie",Charte.PERTE if V.nombre(cash) and float(cash)<0 else Charte.IVOIRE,"money","BoardFinance_cash",_fenetre_moyens))
-	grid.add_child(V.tuile(Salary.amount(finance.get("weeklyWages")),"Salaires "+Salary.period_label(true),Charte.INTENSIF,"people","BoardFinance_weeklyWages",_fenetre_moyens))
+	grid.add_child(V.tuile(V.euros(finance.get("weeklyWages")),"Salaires / sem.",Charte.INTENSIF,"people","BoardFinance_weeklyWages",_fenetre_moyens))
 	grid.add_child(V.tuile("▲ "+V.euros(finance.get("weeklyIncome")),"Revenus / sem.",Charte.GAIN,"","BoardFinance_weeklyIncome",_fenetre_moyens))
 	grid.add_child(V.tuile("▼ "+V.euros(finance.get("weeklyCosts")),"Coûts / sem.",Charte.PERTE,"","BoardFinance_weeklyCosts",_fenetre_moyens))
 	grid.add_child(V.tuile(V.euros(finance.get("baseForecast")),"Fin de saison",Charte.MORAL,"flag","BoardFinance_baseForecast",_fenetre_moyens))

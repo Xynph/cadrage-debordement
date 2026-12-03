@@ -562,14 +562,13 @@ static func contenu_moyens(finance: Dictionary) -> Control:
 	grille.add_child(tuile(entier(finance.get("remainingWeeks")), "Semaines restantes", Charte.IVOIRE, "calendar", "BoardWindowWeeks", Callable(), 28))
 	c.add_child(grille)
 	if nombre(finance.get("weeklyIncome")) and nombre(finance.get("weeklyCosts")):
-		var montant_salarial: Variant = finance.get("weeklyWages")
-		var salaires := float(montant_salarial) if nombre(montant_salarial) else 0.0
+		var salaires := float(finance.get("weeklyWages", 0)) if nombre(finance.get("weeklyWages")) else 0.0
 		var k := func(x: float) -> int: return roundi(x / 1000.0)
 		var revenus: int = k.call(float(finance.weeklyIncome))
 		var autres: int = k.call(maxf(0.0, float(finance.weeklyCosts) - salaires))
 		c.add_child(titre("Parts d’une semaine type", "money"))
 		c.add_child(BarreEmpilee.new([{"valeur": revenus, "affichage": "%d k€ /sem." % revenus, "libelle": "revenus", "couleur": Charte.GAIN}]))
-		c.add_child(BarreEmpilee.new([{"valeur": k.call(salaires), "affichage": G.salary(montant_salarial), "libelle": "salaires", "couleur": Charte.INTENSIF}, {"valeur": autres, "affichage": "%d k€ /sem." % autres, "libelle": "autres coûts", "couleur": Charte.PERTE}]))
+		c.add_child(BarreEmpilee.new([{"valeur": k.call(salaires), "affichage": "%d k€ /sem." % k.call(salaires), "libelle": "salaires", "couleur": Charte.INTENSIF}, {"valeur": autres, "affichage": "%d k€ /sem." % autres, "libelle": "autres coûts", "couleur": Charte.PERTE}]))
 	var bas := rangee(8)
 	bas.add_child(tuile(euros(finance.get("baseForecast")), "Fin de saison", Charte.MORAL, "flag", "BoardWindowForecast", Callable(), 28))
 	var notice := str(finance.get("notice", "")).replace("Montants de jeu fictifs.", "").strip_edges()

@@ -25,7 +25,7 @@ static func _allocation(card: Panel, app: Control, finance: Dictionary, largeur:
 		D.text(card, 22, y + 24, item[0], 22, Charte.IVOIRE, 600, largeur - 330).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.bar(card, Rect2(22, y + 40, largeur - 44, 9), ratio, Charte.PERTE)
 		D.text(card, largeur - 22, y + 24, "%d %%" % roundi(ratio) if total > 0 else "—", 22, Charte.IVOIRE, 700, 80, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(card, largeur - 116, y + 24, F._allocation_amount(item[2], i == 0), 19, Charte.PERTE if item[2] != null and float(item[2]) > 0.0 else Charte.IVOIRE_2, 600, 150, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.text(card, largeur - 116, y + 24, "−" + G.euros(item[2]) if item[2] != null and float(item[2]) > 0.0 else G.euros(item[2]) if item[2] != null else "—", 19, Charte.PERTE if item[2] != null and float(item[2]) > 0.0 else Charte.IVOIRE_2, 600, 150, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Deux mesures salariales distinctes : la charge versée (avec cotisations, comme l'écran Club) et les salaires des contrats.
 	if app.model.has("figures"):
 		var payroll := P.payroll(app.model)
@@ -136,11 +136,11 @@ static func _season_budget(card: Panel, budget: Dictionary, largeur: float, y: f
 	var reperes: Array = []
 	if budget.get("plafondSalarial") != null:
 		var plafond := G.salary(F._annual_to_weekly(budget.plafondSalarial))
-		var marge := G.salary(F._annual_to_weekly(budget.get("margePlafond")))
+		var marge := G.salary_gap(F._annual_to_weekly(budget.get("margePlafond")))
 		reperes.append(["Plafond %s · marge %s" % [plafond, marge], "shield", "FinanceSeasonBudgetCap", "Plafond salarial de la ligue %s, marge %s" % [plafond, marge], Pieces.VERT if float(budget.get("margePlafond", 0)) >= 0.0 else Pieces.ROUGE])
 	if budget.get("limiteRecettes") != null:
 		var limite := G.salary(F._annual_to_weekly(budget.limiteRecettes))
-		var marge := G.salary(F._annual_to_weekly(budget.get("margeRecettes")))
+		var marge := G.salary_gap(F._annual_to_weekly(budget.get("margeRecettes")))
 		reperes.append(["Limite 52 %% · %s · marge %s" % [limite, marge], "shield", "FinanceSeasonBudgetRevenueLimit", "Limite salariale à 52 %% des recettes : %s, marge %s" % [limite, marge], Pieces.VERT if float(budget.get("margeRecettes", 0)) >= 0.0 else Pieces.ROUGE])
 	reperes.append(["Recettes %s" % U.amount(budget.get("recettesPrevues")), "arrow", "FinanceSeasonBudgetIncome", "Recettes prévues sur la saison", Pieces.VERT])
 	reperes.append(["Charges %s" % U.amount(budget.get("chargesPrevues")), "arrow", "FinanceSeasonBudgetCosts", "Charges prévues sur la saison", Pieces.ROUGE])

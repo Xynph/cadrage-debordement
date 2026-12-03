@@ -3,6 +3,8 @@ extends SceneTree
 const Board = preload("res://ui/contextual/board_room_view.gd")
 const Finance = preload("res://ui/immersive08/finance_canvas.gd")
 const Flow = preload("helpers/contextual_flow.gd")
+const Accord = preload("res://ui/immersive08/transfert_accord.gd")
+const Gabi = preload("res://guide/gabi_avis.gd")
 const G = preload("res://ui/game_skin.gd")
 const Negotiation = preload("res://ui/contract_negotiation.gd")
 const Preferences = preload("res://ui/preferences_dialog.gd")
@@ -93,6 +95,10 @@ func choisir_periode() -> bool:
 	verifier(str(app.user_preferences.data.salary_period) == PERIODES[periode], "Réglage enregistré")
 	return true
 
+## Débit d’une semaine de jeu (salaires versés et cotisations) : jamais converti, quel que soit le réglage.
+func debit_semaine(valeur: Variant) -> String:
+	return "−" + G.euros(valeur)
+
 func ouvrir_finances(onglet: String) -> void:
 	app.management_ui[Finance.KEY] = onglet
 	app.management_ui[Finance.WAGES_SCOPE_KEY] = false
@@ -109,15 +115,16 @@ func finances() -> void:
 		if onglet == "budget":
 			await ouvrir_finances(onglet)
 		var allocation := nom("FinanceAllocation")
-		var attendu: String = montant(-float(finance.get("weeklyWages", 0))) + " " + UNITES[periode]
+		var attendu: String = debit_semaine(finance.get("weeklyWages", 0))
 		var affiches := textes(allocation)
 		verifier(attendu in affiches, "%s : répartition des salaires %s" % [onglet, attendu])
 		if onglet == "summary":
-			var titre_joueurs := "dont joueurs " + str(UNITES[periode])
+			var titre_joueurs: String = "dont joueurs /sem." if periode == 0 else "joueurs " + str(UNITES[periode])
 			verifier(montant(masse.players_weekly) in affiches and titre_joueurs in affiches, "Synthèse : montant et unité de la sous-ligne joueurs")
 		else:
 			valeur_et_unite(nom("FinancePlayersPayroll"), masse.players_weekly, "Budget · masse des joueurs")
 			var budget: Variant = finance.get("budget")
+			verifier(budget is Dictionary, "Budget de saison présent dans la carrière de contrôle")
 			if budget is Dictionary:
 				valeur_et_unite(nom("FinanceSeasonBudgetPayroll"), float(budget.get("masseSalariale", 0)) / 52.0, "Budget de saison · masse des joueurs")
 		var debit := "−" + G.euros(finance.get("weeklyWages", 0))
@@ -144,14 +151,17 @@ func conseil() -> void:
 	await stabiliser()
 	var finance: Dictionary = app.model.get("clubLife", {}).get("clubStrategy", {}).get("finance", {})
 	var salaires := salle.find_child("BoardFinance_weeklyWages", true, false) as Button
-	valeur_et_unite(salaires, finance.get("weeklyWages", 0), "Conseil · salaires")
+	var tuile := " · ".join(textes(salaires))
+	# La tuile du Conseil écrit le montant en forme courte et son libellé en capitales.
+	var versement: String = load("res://ui/contextual/board_room_visuels.gd").euros(finance.get("weeklyWages", 0))
+	verifier(versement in textes(salaires) and tuile.to_upper().contains("SALAIRES / SEM."), "Conseil · salaires versés par semaine : " + tuile)
 	if salaires != null:
 		salaires.pressed.emit()
 		await stabiliser()
 		var moyens := salle.find_child("BoardRoomWindow", true, false)
 		verifier(moyens != null, "Conseil : détail des moyens ouvert")
 		if moyens != null:
-			var legende: String = montant(finance.get("weeklyWages", 0)) + " " + UNITES[periode] + " salaires"
+			var legende: String = "%d k€ /sem. salaires" % roundi(float(finance.get("weeklyWages", 0)) / 1000.0)
 			var libelles := PackedStringArray()
 			for barre in moyens.find_children("*", "Control", true, false):
 				if barre.get_meta("semantic_role", "") == "barre_empilee":
@@ -174,9 +184,8 @@ func club() -> void:
 	var attendus := textes(lien.get_parent()).filter(func(t: String): return t.begins_with("Salaires et cotisations · "))
 	var ligne: String = attendus[0] if not attendus.is_empty() else ""
 	var masse: Dictionary = ProjectionSalaires.payroll(app.model)
-	verifier(ligne.contains(montant(masse.charge_weekly)), "Club : montant des salaires et cotisations · " + ligne)
-	verifier(ligne.contains(UNITES[periode]) or ligne.contains(UNITES_LONGUES[periode]), "Club : unité des salaires et cotisations · " + ligne)
-	sans_unite_hebdo(ligne, "Club · salaires et cotisations")
+	var attendue := "Salaires et cotisations · %s par semaine →" % G.euros(masse.charge_weekly)
+	verifier(ligne == attendue, "Club : charge versée par semaine · " + ligne)
 
 func recrutement() -> void:
 	app.management_ui.market.immersive_tab = 1
@@ -314,6 +323,41 @@ func prolongation() -> void:
 	offre.canceled.emit()
 	await stabiliser()
 
+## Plafond à l’accord de transfert (base de 52 semaines, comme le Budget) et phrase de Gabi sur un salaire trop lourd.
+func accord_et_gabi() -> void:
+	var vrai: Dictionary = app.model
+	app.model = vrai.duplicate(true)
+	app.model["finance"] = {"budget": {"plafondSalarial": 12000000}}
+	var fond := Control.new()
+	root.add_child(fond)
+	Accord._masse(app, fond, 0.0, {"masseApres": 200000, "salaire": 10000})
+	await stabiliser()
+	var attendu: String = "Plafond " + montant(12000000.0 / 52.0) + " " + UNITES[periode]
+	verifier(attendu in textes(fond), "Accord de transfert : %s dans %s" % [attendu, " · ".join(textes(fond))])
+	fond.queue_free()
+	app.model = vrai
+	var essai: Dictionary = vrai.duplicate(true)
+	essai["finance"] = {"cash": 1000000}
+	essai["clubLife"] = essai.get("clubLife", {}).duplicate(true)
+	essai["clubLife"]["clubStrategy"] = {"finance": {"weeklyIncome": 100000, "weeklyCosts": 90000}}
+	var phrase := ""
+	for joueur: Dictionary in essai.get("market", []):
+		var cible: Dictionary = joueur.duplicate(true)
+		cible["available"] = true
+		cible["places"] = 1
+		cible["salary"] = 50000
+		# Joueur observé : sans note connue, Gabi demande d'abord un recruteur.
+		cible["knowledge"] = {"owned": false, "exact": true}
+		cible["rating"] = 70
+		phrase = str(Gabi.recrutement(essai, cible).get("texte", ""))
+		if phrase.contains("trop lourd"):
+			break
+	var une_periode := "demande %s par semaine : avec une marge de %s par semaine" % [G.euros(50000), G.euros(10000)]
+	verifier(phrase.contains(une_periode), "Gabi : demande et marge sur la même semaine · " + phrase)
+	var ecart := G.salary_gap(30.0 / float(FACTEURS[periode]))
+	verifier(ecart == "moins de 100 € " + UNITES[periode], "Petit écart au plafond jamais affiché à zéro : " + ecart)
+
+
 func finir() -> void:
 	print("SALAIRES_AFFICHAGE %d contrôles, %d échec(s)" % [controles, echecs.size()])
 	app.closing = true
@@ -350,4 +394,5 @@ func executer() -> void:
 		await selections()
 		await planification()
 		await prolongation()
+		await accord_et_gabi()
 	finir()

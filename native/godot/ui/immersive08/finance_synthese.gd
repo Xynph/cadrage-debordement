@@ -121,7 +121,7 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 		_icone(p, Rect2(22, y + 14, 24, 24), str(item[1]), couleurs[i])
 		_t(p, 56, y + 33, str(item[0]), 20, Charte.IVOIRE, 236)
 		_barre(p, Rect2(300, y + 22, w - 300 - 300, 9), ratio, couleurs[i])
-		_t(p, w - 112, y + 34, F._allocation_amount(item[2], i == 0), 22, PERTE, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
+		_t(p, w - 112, y + 34, _signe(item[2], -1.0), 22, PERTE, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		_t(p, w - 34, y + 34, "%d %%" % roundi(ratio) if total > 0 else "—", 22, couleurs[i], 70, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		y += 54.0
 		# Salaires des joueurs hors cotisations : sous-ligne de « Salaires et cotisations ».
@@ -130,7 +130,7 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 			_ligne(p, Rect2(12, y, w - 24, 44), rang, func(): F._open_wages(app, false), "FinancePlayersPayroll", "Salaires des joueurs, hors cotisations")
 			rang += 1
 			D.rect(p, Rect2(34, y + 8, 2, 28), Charte.FILET)
-			_t(p, 56, y + 29, "dont joueurs " + G.salary_period(true), 18, Charte.IVOIRE_2, 200)
+			_t(p, 56, y + 29, ("dont joueurs " if G.salary_period(true) == "/sem." else "joueurs ") + G.salary_period(true), 18, Charte.IVOIRE_2, 200)
 			_t(p, w - 112, y + 29, G.salary_amount(payroll.players_weekly), 20, SALAIRES, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 			y += 46.0
 	y += 10.0
