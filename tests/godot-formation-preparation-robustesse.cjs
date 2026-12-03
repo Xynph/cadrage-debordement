@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const Monde = require('./helpers/carriere-monde.cjs');
+const Slots = require('../native/engine/career-slots.cjs');
 
 function preparer(profil) {
   const jeu = Monde.ouvrir({ dataDir: profil, testVm: true });
@@ -32,7 +33,23 @@ function preparer(profil) {
   }
 }
 
-module.exports = { preparer };
+function rangerCopie(profil) {
+  const actif = path.join(profil, 'PrototypeGodot');
+  const copie = fs.mkdtempSync(path.join(profil, 'copie-'));
+  try {
+    fs.copyFileSync(path.join(actif, 'donnees.json'), path.join(copie, 'donnees.json'));
+    const id = Slots.stash(copie);
+    assert.ok(id, 'Copie rangée de la sauvegarde Monde active');
+    const archives = path.join(actif, 'Carrieres');
+    fs.mkdirSync(archives, { recursive: true });
+    fs.renameSync(path.join(copie, 'Carrieres', id), path.join(archives, id));
+    return id;
+  } finally {
+    fs.rmSync(copie, { recursive: true, force: true });
+  }
+}
+
+module.exports = { preparer, rangerCopie };
 
 if (require.main === module) {
   test('Formation et Préparation conservent les décisions en cours sur une carrière Monde', () => {
@@ -41,13 +58,15 @@ if (require.main === module) {
     const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-formation-preparation-'));
     try {
       const jeune = preparer(profil);
+      const copie = rangerCopie(profil);
       const resultat = spawnSync(godot, [
         '--headless', '--audio-driver', 'Dummy', '--path', 'native/godot',
         '--script', path.join(__dirname, 'godot-formation-preparation-robustesse.gd'),
       ], {
         cwd: path.resolve(__dirname, '..'), encoding: 'utf8', windowsHide: true, timeout: 180000,
         env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1',
-          CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_RECETTE_JEUNE_PRETABLE: jeune },
+          CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_RECETTE_JEUNE_PRETABLE: jeune,
+          CD_RECETTE_CARRIERE_COPIE: copie },
       });
       if (resultat.error) throw resultat.error;
       const journal = (resultat.stdout || '') + (resultat.stderr || '');

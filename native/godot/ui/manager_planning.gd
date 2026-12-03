@@ -6,6 +6,7 @@ const POSITIONS = ["Pilier gauche", "Talonneur", "Pilier droit", "Deuxième lign
 const METRICS = ["lineouts", "scrums", "penalties"]
 const METRIC_LABELS = {"lineouts":"touches conservées (%)", "scrums":"mêlées conservées (%)", "penalties":"pénalités concédées par match"}
 const OPERATION_KINDS := ["renew", "recruit", "promote"]
+const META_HYPOTHESE_ENVOYEE := "planning_hypothese_envoyee"
 var app: Control
 var tabs: TabBar
 var content: VBoxContainer
@@ -117,9 +118,9 @@ func _number(id: String, caption: String, value: float, maximum: float, step: fl
 	content.add_child(input)
 	return input
 
-func _send(command: String, payload: Dictionary) -> void:
+func _send(command: String, payload: Dictionary) -> bool:
 	payload["context"] = data.get("context", {}).duplicate(true)
-	app._command(command, payload)
+	return app._command(command, payload)
 
 func _refresh() -> void:
 	if not is_inside_tree() or is_queued_for_deletion(): return
@@ -235,14 +236,16 @@ func _scenario() -> void:
 			if not field.is_inside_tree() or candidate_id.is_empty(): return
 			var drafts: Dictionary = app.management_ui.get_or_add("planning_scenario_drafts", {})
 			drafts[_draft_key(OPERATION_KINDS[kind_index], candidate_id)] = _candidate_terms())
-	var add := _button("Ajouter ou remplacer cette hypothèse", func():
+	var soumettre := func() -> void:
 		if candidate_id.is_empty(): return
 		var ops: Array = data.settings.get("scenario", []).filter(func(o: Dictionary): return o.playerId != candidate_id)
 		ops = ops.duplicate(true)
 		var operation := _candidate_terms()
 		operation.merge({"kind":OPERATION_KINDS[kind_index], "playerId":candidate_id})
 		ops.append(operation)
-		_send("manager_plan_scenario", {"operations":ops}), "PlannerScenarioAdd")
+		if _send("manager_plan_scenario", {"operations":ops}):
+			app.set_meta(META_HYPOTHESE_ENVOYEE, operation)
+	var add := _button("Ajouter ou remplacer cette hypothèse", soumettre, "PlannerScenarioAdd")
 	add.disabled = not data.get("editable", false)
 
 func _update_candidates() -> void:
@@ -281,14 +284,16 @@ func _candidate_terms() -> Dictionary:
 static func _draft_key(kind: String, player_id: String) -> String:
 	return kind + ":" + player_id
 
-static func effacer_brouillons_enregistres(application: Control) -> void:
+static func solder_hypothese(application: Control, acceptee: bool) -> void:
+	var operation: Dictionary = application.get_meta(META_HYPOTHESE_ENVOYEE, {})
+	if operation.is_empty(): return
+	application.remove_meta(META_HYPOTHESE_ENVOYEE)
+	if not acceptee: return
 	var drafts: Dictionary = application.management_ui.get("planning_scenario_drafts", {})
-	if drafts.is_empty(): return
-	for operation: Dictionary in application.model.get("managerPlanning", {}).get("settings", {}).get("scenario", []):
-		var key := _draft_key(str(operation.kind), str(operation.playerId))
-		var draft: Dictionary = drafts.get(key, {})
-		if not draft.is_empty() and draft.years == operation.years and draft.salary == operation.salary and draft.fee == operation.fee:
-			drafts.erase(key)
+	var key := _draft_key(str(operation.kind), str(operation.playerId))
+	var draft: Dictionary = drafts.get(key, {})
+	if not draft.is_empty() and draft.years == operation.years and draft.salary == operation.salary and draft.fee == operation.fee:
+		drafts.erase(key)
 
 func _goal() -> void:
 	var goal: Variant = data.get("goal")

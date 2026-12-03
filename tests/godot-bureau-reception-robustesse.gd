@@ -93,6 +93,51 @@ func courrier_du_bureau() -> void:
 		check(ids.all(func(lettre: String) -> bool: return lettre in lignes), "Le fil replié se déplie et affiche les deux lettres dans la liste")
 	international.mail = original
 
+func courrier_favori_regroupe() -> void:
+	var modele: Dictionary = app.model
+	var reception := Reception._state(app)
+	var marques: Dictionary = {}
+	for message: Dictionary in Reception._messages(app):
+		marques[message.id] = {"archived":true}
+	var ancien := "Homme du match : la distinction du premier match."
+	var recent := "Homme du match : la distinction du deuxième match."
+	var milieu := "Agenda du club : une séance est prévue."
+	var id_ancien := ancien.sha256_text() + "-1"
+	var id_recent := recent.sha256_text() + "-1"
+	var id_milieu := milieu.sha256_text() + "-1"
+	marques[id_ancien] = {"favorite":true}
+	marques[id_recent] = {"favorite":true}
+	app.model = modele.duplicate()
+	app.model.messages = [recent, milieu, ancien]
+	app.model.erase("messageParts")
+	app.management_ui.reception = {"folder":2, "category":"Tous", "selected":"", "oldest_first":false, "marks":marques, "scroll":0}
+	var etat := Reception._state(app)
+	app._navigate("Réception", false)
+	await settle()
+	var liste := control("InboxMessageRows")
+	var lignes := [] if liste == null else liste.get_children().filter(func(ligne: Node) -> bool: return ligne.has_meta("message_id"))
+	check(etat.folder == 2 and etat.selected == id_recent and lignes.size() == 1, "Favoris réunit les deux lettres sur une ligne, avec la plus récente par défaut")
+	app._navigate("Bureau")
+	await settle()
+	var ids := Reception.display_order(app).map(func(message: Dictionary) -> String: return str(message.id))
+	check(ids == [id_recent, id_milieu, id_ancien], "Au Bureau, le courrier non favori sépare les deux lettres")
+	var rang := ids.find(id_ancien)
+	var ouvrir := control("OfficeJournalMessage%d" % (rang + 1)) as Button if rang >= 0 else null
+	check(ouvrir != null, "La lettre favorite la plus ancienne est cliquable depuis le Bureau")
+	if ouvrir != null:
+		ouvrir.pressed.emit()
+		await settle()
+		check(app.route == "Réception" and etat.folder == 2 and etat.selected == id_ancien, "Le clic ouvre l’identifiant exact dans Favoris")
+		app._render()
+		await settle()
+		var texte := control("InboxMessageText") as RichTextLabel
+		check(texte != null and "distinction du premier match" in texte.get_parsed_text(), "La lettre ancienne reste affichée après reconstruction de la Réception")
+		liste = control("InboxMessageRows")
+		lignes = [] if liste == null else liste.get_children().filter(func(ligne: Node) -> bool: return ligne.has_meta("message_id"))
+		check(lignes.size() == 1, "Les deux lettres restent regroupées après l’ouverture de la plus ancienne")
+	app.model = modele
+	app.management_ui.reception = reception
+
 func reponse_unique() -> void:
 	var mail: Dictionary = {}
 	for jour in 4:
@@ -134,6 +179,7 @@ func run() -> void:
 			check(app.model.meta.get("mode") == "world", "Carrière Monde reçue du moteur")
 			await guide_du_bureau()
 			await courrier_du_bureau()
+			await courrier_favori_regroupe()
 			await reponse_unique()
 	print("BUREAU_RECEPTION_ROBUSTESSE ", JSON.stringify({"failures":failures}))
 	await app._close(0 if failures.is_empty() else 1)
