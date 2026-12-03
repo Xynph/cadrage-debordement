@@ -594,7 +594,7 @@ static func _chiffres_club(app: Control, content: VBoxContainer, ctx: Dictionary
 	var goal := str(defi.objectif) if not defi.is_empty() else str(selected.get("goal", "")).strip_edges()
 	if not goal.is_empty(): _ligne(table, "Conseil", goal + (" (défi)" if not defi.is_empty() else ""), largeur)
 	var last := _saison_passee(selected)
-	if not last.is_empty(): _ligne(table, "Saison passée", "%s · %s" % ["Champion" if last.court == "champion" else str(last.court),_competition_name(app, str(selected.get("division", "")))], largeur)
+	if not last.is_empty(): _ligne(table, "Saison passée", "%s · %s" % ["Champion" if last.court == "champion" else str(last.court),_competition_name(app, str(selected.get("division", "")))], largeur).name = "CreationSaisonPassee"
 	var history: Dictionary = selected.get("history", {}) if selected.get("history") is Dictionary else {}
 	if history.has("founded"): _ligne(table, "Fondé en", str(int(history.founded)), largeur).name = "CreationFondation"
 	if ctx.mode == "world-champ":

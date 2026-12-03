@@ -560,6 +560,36 @@ func dossier_club_monde() -> void:
 		await shot("dossier-monde-%dx%d" % [resolution.x, resolution.y])
 		if resolution.y == 900: await dossier_donnees_absentes()
 	await fenetre_palmares()
+	await dossiers_charges()
+
+## Les dossiers les plus chargés (défi, saison passée, palmarès long) tiennent aussi, palmarès en lignes au-dessus de 720p.
+func dossiers_charges() -> void:
+	# Le dernier geste du palmarès a quitté le choix du club : repartir de la création.
+	Entry.begin_creation(app)
+	await wait_engine()
+	await press("CreationCountry_FR")
+	await press("CreationDivision_elite")
+	var defis: Array = app.root_content.find_children("CreationDefi_*", "Button", true, false)
+	var catalogue: Array = app.pack_manager.creation_catalogue()
+	var toulon := catalogue.find_custom(func(club: Dictionary) -> bool: return str(club.get("name", "")).begins_with("Toulon "))
+	check(not defis.is_empty() and toulon >= 0, "Défis de départ et Toulon présents pour les dossiers chargés")
+	if defis.is_empty() or toulon < 0: return
+	for cas: Array in [["defi", str(defis[0].name)], ["toulon", "CreationClub%d" % int(catalogue[toulon].id)]]:
+		for resolution: Vector2i in [Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(1920, 1080)]:
+			root.size = resolution
+			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(resolution)
+			app._render()
+			await settle(12)
+			await press(cas[1])
+			await wait_engine()
+			await settle(12)
+			var liste := node("CreationPalmaresListe")
+			var palmares: Control = liste if visible_dossier(liste) else node("CreationPalmaresBouton")
+			var photo := node("CreationPhotoVille")
+			if resolution.y > 720:
+				check(visible_dossier(liste), "Dossier chargé %s · %s : palmarès en lignes" % [cas[0], resolution])
+			geometrie_dossier(resolution, palmares, photo if visible_dossier(photo) else null)
+			await shot("dossier-charge-%s-%dx%d" % [cas[0], resolution.x, resolution.y])
 
 func choisir_bath_dossier() -> Dictionary:
 	var Kit = preload("res://ui/creation_options/kit.gd")

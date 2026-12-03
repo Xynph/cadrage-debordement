@@ -160,7 +160,8 @@ static func ajouter_photo(parent: VBoxContainer, club: Dictionary, densifier: bo
 	parent.add_child(C.fill(image, true))
 	return true
 
-## Conserve la hauteur minimale de la ville dans le calcul, puis replie le palmarès si le bandeau est déjà au plus court.
+## S’il manque de la place, dans l’ordre : le bandeau se resserre, la photo de ville cède de la hauteur (elle reste entière),
+## le palmarès se replie en bouton, puis « Fondé en », la localisation et la saison passée s’effacent.
 static func ajuster(lower: ScrollContainer, more: VBoxContainer, banner: Control, facts: GridContainer) -> void:
 	if lower.size.y <= 0 or more.size.x <= 0 or banner == null: return
 	var hauteur := banner.custom_minimum_size.y
@@ -173,16 +174,24 @@ static func ajuster(lower: ScrollContainer, more: VBoxContainer, banner: Control
 	if cible < hauteur:
 		banner.custom_minimum_size.y = cible
 		return
+	var photo := more.get_node_or_null("CreationPhotoVille") as Control
+	if photo != null and photo.visible:
+		var minimum := maxf(64.0, photo.size.x * .18) + 1.0
+		if photo.custom_minimum_size.y > minimum:
+			photo.custom_minimum_size.y = maxf(minimum, photo.custom_minimum_size.y - ceilf(manque))
+			return
 	var liste := more.get_node_or_null("CreationPalmaresListe") as Control
 	if liste != null and liste.visible:
 		liste.hide()
 		(more.get_node("CreationPalmaresBouton") as Button).show()
 		return
-	if facts != null:
-		var fondation := facts.get_node_or_null("CreationFondation") as Label
-		if fondation != null and fondation.visible:
-			fondation.hide()
-			(facts.get_child(fondation.get_index() + 1) as Control).hide()
+	if facts == null: return
+	for nom: String in ["CreationFondation", "CreationLocalisation", "CreationSaisonPassee"]:
+		var cle := facts.get_node_or_null(nom) as Label
+		if cle != null and cle.visible:
+			cle.hide()
+			(facts.get_child(cle.get_index() + 1) as Control).hide()
+			return
 
 static func _ouvrir_palmares(app: Control, page: Control, bouton: Button, resultats: Array) -> void:
 	if page.has_node("CreationPalmaresCalque"): return
