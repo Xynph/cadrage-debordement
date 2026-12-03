@@ -94,6 +94,22 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Contexte : K2 (#1351, fusionnée) et K3 (#1350, en CI). Références mesurées dans [moteur-match.md](moteur-match.md). Restent : ailiers, centres et arrière ont un effet encore faible (à peine −0,4 à −1,6 point à −15 au poste) ; une marge de test étroite (`match-remplacants` 36,7 % pour 35).
 - Critère de fin : élargir l'échantillon de `match-remplacants` à même seuil si le test est instable ; mesurer les 6 saisons Monde après fusion des deux.
 
+### P1-11. Sauvegardes : pertes du dernier secours (lot découpé le 03/12/2026)
+- Contexte : le lot « sauvegardes » (branche `claude/atelier-sauvegardes-suites-20261203`, non fusionnée) a eu quatre relectures NO-GO. Seule sa partie sûre est partie en PR à part (ponctuation, carrière Monde abîmée gardée au démarrage, lecture des anciennes copies d'avant import). Le reste (nettoyage des temporaires, suppression d'emplacements et de doublons, récupération du profil et du journal) attend sur la branche. Dernière relecture : 6 défauts sans outil extérieur, listés ci-dessous, pertes du dernier secours en tête.
+- Pertes du dernier secours :
+  1. Disque plein pendant le rangement après la réouverture d'un club : le jeu annonce la réussite ; après une décision sauvegardée, le doublon apparaît et sa suppression emporte le seul secours du club actif (chemin nouveau sur la branche, `career-slots.cjs` ~l.333).
+  2. Ancien doublon : « Nouvelle carrière », retour avant de choisir un club, puis suppression du doublon : le secours passe de 1 à 0 (**déjà sur `main`**, `career-slots.cjs` ~l.319).
+  3. Principal absent et seul secours illisible un instant : le jeu laisse créer un autre club, dont les sauvegardes effacent le dernier secours du premier (**déjà sur `main`**, même avec un secours lisible ; `worker.cjs` ~l.530).
+- Mauvaise décision reprise :
+  4. Après un recul de l'horloge, le journal identifie la bonne sauvegarde mais le jeu reprend une décision plus ancienne et écarte le journal (`worker.cjs` ~l.525).
+  5. Ancien journal de match, disque plein après son archivage : au second clic, le jeu reprend une décision plus ancienne ; la dernière ne reste que dans l'archive (`worker.cjs` ~l.1988).
+- Affichage :
+  6. Rangement interrompu puis préférence restaurée hors du jeu : après une décision sauvegardée, le même club apparaît à la fois actif et rangé (`career-slots.cjs` ~l.128).
+- Risques rares avec un outil extérieur qui restaure un fichier dans une fenêtre étroite : principal remplacé entre la comparaison et la suppression du temporaire (`profile-safety.cjs` ~l.222) ; carrière restaurée juste après le dernier contrôle de confirmation (`worker.cjs` ~l.1233).
+- Texte à ne pas reprendre tel quel : « Reprendre la dernière sauvegarde lisible ? » promet un ordre que le moteur ne garantit pas.
+- Faire : petites PR, **une perte à la fois**, en commençant par 1 à 3 ; pour chacune, un test rouge sur `main` (ou sur la branche) puis vert, et une contre-relecture. Rapport complet : relecture n°4 du 03/12/2026 (atelier Codex).
+- Critère de fin : les 6 scénarios sont couverts par des tests verts et aucune contre-relecture ne trouve de perte du dernier secours sans outil extérieur.
+
 ## P2 — Écrans, charte, résolutions
 
 ### P2-1. Audit des écrans non touchés depuis 10 jours
