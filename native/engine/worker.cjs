@@ -914,8 +914,13 @@ function createBridge(options={}){
    poserProgrammeCourant();
   };
   // `w` : séances de la semaine en vigueur au début de la commande (programmeEnVigueur).
+  // `suspendusDimanche` : ligne écrite avec l'ordre du dimanche de #1515 (séance avant convocations) ; sans lui,
+  // ligne d'un ancien journal, rejouée dans l'ordre d'alors (voir handleCommand, nativeAncienOrdreDimanche).
+  // Ancien moteur (avant #1515), pour les tests seulement (testVm, ancienOrdreDimanche) : avance Monde dans l'ordre d'alors
+  // et lignes sans repère, pour écrire un journal tel que main l'écrivait, repris ensuite par le moteur actuel.
+  const ancienOrdreDimanche=options.testVm===true&&options.ancienOrdreDimanche===true,repereDimanche=ancienOrdreDimanche?{}:{suspendusDimanche:true};
   const versionContrats=run('CONTRACT_RULES_VERSION');
-  const journalAppend=(command,payload,priorSeed,programme)=>{if(preMatch)return;try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);journal.append({c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats});}catch(e){const failure=Error('Décision non notée dans le journal de sauvegarde : '+e.message);failure.storageFailure=true;throw failure;}};
+  const journalAppend=(command,payload,priorSeed,programme)=>{if(preMatch)return;try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);journal.append({c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,...repereDimanche});}catch(e){const failure=Error('Décision non notée dans le journal de sauvegarde : '+e.message);failure.storageFailure=true;throw failure;}};
   // `planned` : sauvegarde complète prévue juste après la réponse (jour différé, voir dayAfter) : annoncée comme faite ;
   // si elle échoue, la commande suivante le dit.
   const autosaveMeta=(planned=null)=>journal?{policy:savePolicy(),lastSave:(planned??lastSavedKey)?.date??null,pending:planned?0:journal.count(),saved:planned?true:savedNow,notice:journalNotice}:null;
@@ -1044,6 +1049,8 @@ function createBridge(options={}){
   function handleCommand(request,light=false,replay=null){
    dropWarm();
    let id=null;const epochBefore=stateEpoch;
+   // Ligne d'un journal écrit avant #1515 (sans `suspendusDimanche`) : avance Monde dans l'ordre d'alors.
+   if(replay||ancienOrdreDimanche)ctx.nativeAncienOrdreDimanche=ancienOrdreDimanche||replay.suspendusDimanche!==true;
    try{
     if(!request||typeof request!=='object'||Array.isArray(request))throw Error('Message JSON invalide.');
     if(!(Number.isSafeInteger(request.id)&&request.id>=0||typeof request.id==='string'&&request.id.length>0&&request.id.length<=100&&!/[\r\n]/.test(request.id)))throw Error('Identifiant de commande invalide.');
@@ -1235,7 +1242,7 @@ function createBridge(options={}){
       if(run('!!S.live'))throw Error('Composition indisponible pendant un match.');run('autoLineup()');
      }else if(command==='advance_day'&&run('!!CDPreseason.pending(S)')){
       run('CDPreseason.advanceDay(S,nativePayload.fromDate)');
-      }else if(command==='advance_day'&&run("CDWorldCareer.active(S)&&S.worldMode.day!==undefined&&S.phase!=='ended'")){
+      }else if(command==='advance_day'&&!ctx.nativeAncienOrdreDimanche&&run("CDWorldCareer.active(S)&&S.worldMode.day!==undefined&&S.phase!=='ended'")){
        // L'avance Monde place les convocations après la purge des rencontres du jour.
        ctx.nativeAdvanceNational=()=>national.advance(payload.fromDate);
        try{run('CDWorldCareer.advanceDay(S,nativePayload.fromDate,nativeAdvanceNational)');}
@@ -1248,7 +1255,10 @@ function createBridge(options={}){
        run(`{const step=nativeFranceCalendar.advance(S,nativePayload.fromDate);
         if(step.closeWeek)finishRound();S.franceCalendar=step.calendar;}`);
       }else{
-        throw Error('Avance journalière indisponible.');
+       if(!run('S.worldMode?.day!==undefined'))throw Error('Avance journalière indisponible.');
+       // Ligne d'un ancien journal (sans `suspendusDimanche`) : sélections avancées avant la journée du club, comme avant
+       // #1515 (un dimanche sans séance, les convocations du lundi lisaient l'effectif d'avant la séance).
+       run('CDWorldCareer.advanceDay(S,nativePayload.fromDate)');
       }
      }else if(command==='begin_match'){
       if(run("!!S.live||S.phase==='ended'"))throw Error('Aucun nouveau match disponible.');
@@ -1544,6 +1554,8 @@ function createBridge(options={}){
     // projection complète. Échec d'écriture, packs ou profil : modèle complet comme avant.
     if(lightErrors&&!closed&&!error.storageFailure&&!LIGHT_ERROR_EXCLUDED.has(request?.command)&&modelEpoch===epochBefore){stateEpoch=epochBefore;return lightError(id,error.message);}
     return {id,ok:false,model:closed?null:snapshot(),error:error.message};
+   }finally{
+    if(replay||ancienOrdreDimanche)delete ctx.nativeAncienOrdreDimanche;
    }
   }
   // « Continuer » jusqu'au prochain événement (native/engine/continuer.cjs) : une commande avance N jours, chacun
@@ -1656,7 +1668,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,...repereDimanche});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).

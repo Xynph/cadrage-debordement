@@ -808,6 +808,7 @@
       "tests/releve-qualites.cjs": 2880,
       "tests/reprise-ancien-journal-semaine.cjs": 2496,
       "tests/reprise-avant-match.cjs": 2560,
+      "tests/reprise-journal-suspendus-dimanche.cjs": 2800,
       "tests/reprise-selectionneur-seul-77.cjs": 2800,
       "tests/reprise-selectionneur-seul-901.cjs": 2800,
       "tests/reprise-selectionneur-seul.cjs": 2800,
