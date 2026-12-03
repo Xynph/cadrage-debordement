@@ -297,7 +297,7 @@ function fabrique(){
     continue;
    }
    if(kind==='card'&&s.incident===true&&team!==null&&acteur){
-    const rouge=s.card==='red'||s.cause==='red';
+    const rouge=s.card==='red'||s.card==='red20'||s.cause==='red'||s.cause==='red20';
     if(rouge)acteur.j.cartonsRouges++;else acteur.j.cartonsJaunes++;
     exclus.set(acteur.id,rouge?Infinity:min+10);versionExclus++;
     // Le carton sanctionne la dernière pénalité de son équipe : elle revient au joueur sanctionné.

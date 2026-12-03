@@ -544,7 +544,7 @@ func _remplir_banc(live: Dictionary) -> void:
 	var reserves: Array = live.get("reserves", []) if live.get("reserves") is Array else []
 	var restants: Variant = live.get("remplacementsRestants", live.get("substitutionsLeft"))
 	var sortant := _sortant_designe()
-	var cle := JSON.stringify([reserves.map(func(j: Variant): return [j.get("id"), j.get("name"), j.get("pos"), j.get("dispo"), j.get("minutes"), roundi(float(j.get("condition", 100))), j.get("injury")] if j is Dictionary else null), restants, live.get("retoursTactiquesRestants"), sortant, _densite, live.get("numeros")])
+	var cle := JSON.stringify([reserves.map(func(j: Variant): return [j.get("id"), j.get("name"), j.get("pos"), j.get("dispo"), j.get("minutes"), roundi(float(j.get("condition", 100))), j.get("injury")] if j is Dictionary else null), restants, live.get("retoursTactiquesRestants"), live.get("substitutions"), changement_poste, sortant, _densite, live.get("numeros")])
 	if cle == _banc_cle: return
 	_banc_cle = cle
 	S.clear(banc)
@@ -564,7 +564,7 @@ func _remplir_banc(live: Dictionary) -> void:
 		case.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		var ligne: HBoxContainer = case.get_child(0)
 		case.custom_minimum_size.y = maxi(20, px(22))
-		var etat := Pastilles.etat_dispo(joueur, live)
+		var etat := Pastilles.etat_dispo(joueur, live, changement_poste)
 		var numero := _numero(id_banc, 16 + n)
 		ligne.add_child(_cellule(str(numero), 30, DOUX, 19, true))
 		# Visage de 26 (pas 32) : la ligne tient à la hauteur de sa pastille, la colonne garde la place des événements.
@@ -584,7 +584,7 @@ func _remplir_banc(live: Dictionary) -> void:
 			var niveau := Pastilles.niveau_au_poste(_joueur_banc_complet(joueur), int(sortant.numero))
 			marque = Pastilles.marqueur_poste(niveau, k, true)
 			if marque.get_child_count() > 0: marque_poste = Pastilles.mot_poste(niveau)
-		var dispo: Control = Pastilles.pastille_dispo(joueur, live, k)
+		var dispo: Control = Pastilles.pastille_dispo(joueur, live, k, changement_poste)
 		var piece: Control = marque if not marque_poste.is_empty() else dispo
 		for inutile: Control in [dispo, marque]:
 			if inutile != null and inutile != piece: inutile.free()

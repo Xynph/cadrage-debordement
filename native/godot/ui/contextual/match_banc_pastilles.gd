@@ -5,8 +5,8 @@ extends RefCounted
 ## (`live.reserves[i]`, `live.lineup[i]` : `dispo`, `minutes`, `condition`, `injury`, `positionFamiliarityLevels`…).
 ## API (toutes statiques, `k` = échelle de l'écran, 1.0 par défaut ; polices : 13 px × k, jamais sous 13 px ; rien d'interactif :
 ## les pièces ignorent la souris, le clic revient à la tuile qui les porte) :
-##  - etat_dispo(joueur, live) -> {id, mot, couleur, icone, peut_entrer, aide} : état typé (Prêt, Blessé, Choc, Carton,
-##    Exclu, Déjà sorti) ; peut_entrer est faux si indisponible OU si `live.remplacementsRestants` vaut 0.
+##  - etat_dispo(joueur, live, poste) -> {id, mot, couleur, icone, peut_entrer, aide} : état typé (Prêt, Blessé, Choc,
+##    Carton, Exclu, Déjà sorti) et autorisation du moteur au poste demandé (ou à un poste quelconque).
 ##  - pastille_dispo(joueur, live, k) -> Control « BancDispo » : icône + UN mot, à la couleur de l'état.
 ##  - fraicheur(joueur, k, largeur_jauge) -> Control « BancFraicheur » : jauge de condition + minutes jouées en petit
 ##    chiffre (« 12′ ») seulement si minutes > 0 ; ou séparément jauge_fraicheur(…) et minutes_jouees(…) (null si 0).
@@ -45,20 +45,32 @@ static func _nombre(valeur: Variant, defaut: float) -> float:
 	return float(valeur) if valeur is int or valeur is float else defaut
 
 ## État de disponibilité du joueur. Sans `dispo` (ancien modèle), seul `injury` parle.
-static func etat_dispo(joueur: Dictionary, live: Dictionary = {}) -> Dictionary:
+static func etat_dispo(joueur: Dictionary, live: Dictionary = {}, poste: int = -1) -> Dictionary:
 	var id := str(joueur.get("dispo", ""))
 	if not ETATS.has(id): id = "blesse" if int(joueur.get("injury", 0)) > 0 else "dispo"
 	var def: Dictionary = ETATS[id]
 	var peut := id == "dispo"
 	var aide := str(def.aide)
-	if id == "sorti":
-		# Retour tactique : possible tant qu'il en reste (le moteur filtre ensuite les entrants légaux).
-		peut = _nombre(live.get("retoursTactiquesRestants"), 0.0) > 0.0
-		aide = "Déjà sorti : retour tactique possible." if peut else "Déjà sorti : ne peut plus entrer."
-	var restants: Variant = live.get("remplacementsRestants", live.get("substitutionsLeft"))
-	if (restants is int or restants is float) and int(restants) <= 0:
+	var options: Variant = live.get("substitutions")
+	if options is Array:
+		var joueur_id := str(joueur.get("id", ""))
 		peut = false
-		aide += " Plus aucun changement."
+		for option: Variant in options:
+			if not option is Dictionary or (poste >= 0 and int(option.get("slot", -1)) != poste): continue
+			var entrants: Variant = option.get("inIds")
+			if entrants is Array and entrants.any(func(entrant: Variant) -> bool: return str(entrant) == joueur_id):
+				peut = true
+				break
+		if id == "sorti": aide = "Déjà sorti : retour possible." if peut else "Déjà sorti : retour indisponible."
+		elif id == "dispo" and not peut: aide = "Aucun changement autorisé." if poste < 0 else "Ne peut pas entrer à ce poste."
+	else:
+		if id == "sorti":
+			peut = _nombre(live.get("retoursTactiquesRestants"), 0.0) > 0.0
+			aide = "Déjà sorti : retour tactique possible." if peut else "Déjà sorti : ne peut plus entrer."
+		var restants: Variant = live.get("remplacementsRestants", live.get("substitutionsLeft"))
+		if (restants is int or restants is float) and int(restants) <= 0:
+			peut = false
+			aide += " Plus aucun changement."
 	return {"id": id, "mot": str(def.mot), "couleur": _couleur_etat(id), "icone": str(def.icone), "peut_entrer": peut, "aide": aide}
 
 # --- Icônes dessinées (aucune dépendance aux glyphes de la police) ----------------------------------------------------
@@ -176,8 +188,8 @@ static func _pilule(couleur: Color, k: float) -> PanelContainer:
 	return pilule
 
 ## Pilule teintée : icône + un mot. Méta : `etat`, `mot`, `peut_entrer`.
-static func pastille_dispo(joueur: Dictionary, live: Dictionary = {}, k: float = 1.0) -> Control:
-	var e := etat_dispo(joueur, live)
+static func pastille_dispo(joueur: Dictionary, live: Dictionary = {}, k: float = 1.0, poste: int = -1) -> Control:
+	var e := etat_dispo(joueur, live, poste)
 	var pilule := _pilule(e.couleur, k)
 	pilule.name = "BancDispo"
 	var rangee := HBoxContainer.new()

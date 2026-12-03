@@ -30,6 +30,15 @@ function frontDonor(l,side,incoming=null,target=-1){
  return sh.on.map((id,slot)=>({id,slot,p:matchPlayer(l,side,id)})).filter(x=>x.slot>=3&&x.p&&frontAvailable(l,side,x.id)&&matchQuotaAllows(l,side,x.id,incoming,target)).sort((a,b)=>fitScore(a.p)-fitScore(b.p))[0];
 }
 function frontRed(l,side,e){return l.sheets[side].redCards.find(c=>c.id===e.id&&c.slot===e.slot)}
+// Two successive yellow cards at the same position can recall the first donor.
+function recalledFrontDonor(l,side,e,id){
+ if(e?.kind!=='yellow'||!Array.isArray(l.subs))return false;
+ const subs=l.subs,recall=subs.findLastIndex(s=>s?.side===side&&s.in===id);
+ if(recall<0||subs[recall].reason!=='frontcover')return false;
+ const cases=l.sheets[side].front.exclusions;
+ return cases.slice(cases.indexOf(e)+1).some(c=>c?.kind==='yellow'&&c.slot===e.slot&&c.until>=e.until&&c.until-10<=subs[recall].minute&&
+  subs.slice(0,recall).some(s=>s?.side===side&&s.reason==='frontcover'&&s.out===id&&s.in===c.id&&s.minute>=e.until-10&&s.minute<=c.until-10));
+}
 function reconcileFrontRow(l,side,prepare=false){
  const sh=l.sheets[side],f=sh.front;
  // A returning suspended specialist may replace the temporary specialist. The
@@ -39,7 +48,11 @@ function reconcileFrontRow(l,side,prepare=false){
   e.closed=true;
   if(!sh.bench.includes(e.id)||!frontAvailable(l,side,e.id))continue;
   const cover=sh.on[e.slot];
-  if(cover){sh.bench.push(cover);recordFrontMove(l,side,cover,e.id,'frontreturn')}
+  if(cover){
+   sh.bench.push(cover);recordFrontMove(l,side,cover,e.id,'frontreturn');
+   const slot=e.releaseSlot;
+   if(sh.on[slot]===null&&!f.held.some(h=>h.slot===slot)&&recalledFrontDonor(l,side,e,cover))f.held.push({id:cover,slot,caseIndex:f.exclusions.indexOf(e),mode:'cover'});
+  }
   sh.on[e.slot]=e.id;sh.bench=sh.bench.filter(id=>id!==e.id);
   addEvent(l,`${matchPlayer(l,side,e.id).name} revient en première ligne après son exclusion temporaire.`,'card');
  }
@@ -58,6 +71,7 @@ function reconcileFrontRow(l,side,prepare=false){
   // Choix du manager (native/engine/incidents-match.cjs) : joueurs qui pourraient sortir à la place du choix du staff.
   const incidents=typeof matchIncidents==='function'?matchIncidents():null,sortants=incidents?.sortants(l,side,candidate.id,slot);
   sh.on[donor.slot]=null;sh.bench=sh.bench.filter(id=>id!==candidate.id);sh.bench.push(donor.id);sh.on[slot]=candidate.id;
+  f.held=f.held.filter(h=>h.id!==candidate.id);
   f.exclusions[caseIndex].releaseSlot=donor.slot;f.held.push({id:donor.id,slot:donor.slot,caseIndex,mode:'cover'});
   recordFrontMove(l,side,donor.id,candidate.id,'frontcover');
   addEvent(l,`${S.clubs[l.pair[side]].abbr} · ${candidate.name} entre au poste de ${POS[slot].toLowerCase()}. Le staff fait sortir ${donor.p.name} pour conserver une première ligne qualifiée, sans rétablir l’effectif.`,'sub');

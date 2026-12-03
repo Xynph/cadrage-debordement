@@ -103,6 +103,19 @@ function safeTree(root){
  }
  visit(root,0);
 }
+function migrateRecalledFrontDonor(l){
+ if(l?.frontRowVersion!==1||!Array.isArray(l.sheets))return;
+ l.sheets.forEach((sh,side)=>{
+  const f=sh?.front;
+  if(!saveArray(f?.held,15)||!saveArray(f.exclusions,18)||!Array.isArray(sh.on)||!Array.isArray(sh.bench))return;
+  if(new Set(f.held.map(h=>h?.id)).size!==f.held.length||new Set(f.held.map(h=>h?.slot)).size!==f.held.length)return;
+  f.held=f.held.filter(h=>{
+   if(h?.mode!=='cover'||!saveInt(h.slot,3,14)||!saveInt(h.caseIndex,0,f.exclusions.length-1))return true;
+   const e=f.exclusions[h.caseIndex];
+   return !(saveId(h.id)&&e?.releaseSlot===h.slot&&sh.on[h.slot]===null&&sh.on[e.slot]===h.id&&!sh.bench.includes(h.id)&&recalledFrontDonor(l,side,e,h.id));
+  });
+ });
+}
 function validateFrontRowState(l,s,side){
  const sh=l.sheets[side],f=sh.front,players=s.clubs[l.pair[side]].players;
  const member=id=>sh.nominated.includes(id),get=id=>players.find(p=>p.id===id);
@@ -635,6 +648,7 @@ function parseSaveObject(doc,bytes){
  // L'empreinte porte sur le fichier tel qu'exporté : la validation peut migrer
  // une ancienne carrière (identifiants de journalistes renommés, par exemple).
  const exportedChecksum=saveChecksum(doc.state);
+ migrateRecalledFrontDonor(doc.state?.live);
  validateCareer(doc.state);
  saveCheck(exportedChecksum===doc.checksum,'Le fichier a été modifié ou endommagé depuis son export.');
  doc.checksum=saveChecksum(doc.state);// empreinte de l'état vérifié, contrôlée à la confirmation
@@ -656,7 +670,7 @@ function backupDocument(){try{const text=gameStorage.getItem('bdt-before-import'
 function reviewBackup(){pendingSave=backupDocument();if(!pendingSave){toast('Aucune copie de secours valide disponible sur ce navigateur.');return}showImportReview(true)}
 function exportBackup(){try{const doc=backupDocument();saveCheck(!!doc,'Aucune copie de secours disponible.');downloadSaveDocument(doc.exportVersion===3?compactSaveDocument(doc)||doc:doc.exportVersion===2?compactChampDocument(doc):doc)}catch(e){toast(e.message)}}
 function savesView(){const backup=backupDocument();let date=gameStorage.offline?'Aucun export enregistré sur cet ordinateur':'Aucun export enregistré sur ce navigateur';try{const last=gameStorage.getItem('bdt-exported-at');if(last&&Number.isFinite(Date.parse(last)))date=new Date(last).toLocaleString('fr-FR')}catch(e){}return heading('EMPORTER SA CARRIÈRE','Tes sauvegardes.','Un fichier JSON pour changer d’ordinateur ou conserver un point de retour.')+`${offlineStorageInfo()}<div class="grid"><div class="stack"><div class="card"><h2>Exporter la carrière</h2><p>${club().name} · Saison ${(typeof libelleSaison==='function'?libelleSaison:String)(S.season)} · ${label()}. L’export contient les joueurs, contrats, finances, jeunes, résultats et le match en cours.</p><button class="primary" onclick="exportCareer()">Télécharger la sauvegarde JSON ↓</button><p class="help">Dernier export : ${date}. Si un match est en cours, le fichier permettra de le reprendre en pause.</p></div><div class="card"><h2>Importer une carrière</h2><p>Choisis un fichier exporté depuis Cadrage Débordement. Son contenu est vérifié avant de te présenter la carrière à restaurer.</p><button class="dark" onclick="openImportPicker()">Choisir un fichier JSON ↑</button><p class="help">8 Mio UTF-8 maximum. La carrière actuelle reste ouverte tant que tu n’as pas confirmé le remplacement.</p></div></div><div class="stack"><div class="card"><h2>Revenir après un import</h2><p>${backup?`Copie disponible : ${backup.state.clubs[backup.state.club].name} · saison ${(typeof libelleSaison==='function'?libelleSaison:String)(backup.state.season)}.`:'Une copie de la carrière remplacée sera créée ici lors du prochain import.'}</p><div class="contractactions"><button onclick="reviewBackup()" ${backup?'':'disabled'}>Examiner et restaurer la copie</button><button class="small" onclick="exportBackup()" ${backup?'':'disabled'}>Télécharger la copie ↓</button></div></div><div class="card"><h2>À conserver de ton côté</h2><p>${gameStorage.offline?'La sauvegarde automatique et la copie de secours restent dans le dossier de données de cette application.':'La sauvegarde automatique et la copie de secours restent dans ce navigateur.'} Leur effacement supprime ces copies locales : garde un fichier exporté pour protéger ta progression.</p><p>Le fichier importé est traité sur ton appareil. Il n’y a pas de synchronisation automatique entre ordinateurs.</p>${lastSaveError?'<div class="notice danger">La sauvegarde locale a échoué. Exporte ta carrière avant de quitter le jeu.</div>':''}</div></div></div>`}
-function bootSavedCareer(){if(loadSaveFailure&&loadedSaveText){try{gameStorage.setItem('bdt-recovery-invalid',loadedSaveText)}catch(e){}}try{migrateGame();if(S)validateCareer(S)}catch(e){if(loadedSaveText){try{gameStorage.setItem('bdt-recovery-invalid',loadedSaveText)}catch(ignore){}}S=null;loadSaveFailure='La sauvegarde locale est illisible. Tu peux importer un fichier exporté pour retrouver ta carrière.'}validatingStartup=false;if(S)save();if(S?.live)view='match';render()}
+function bootSavedCareer(){if(loadSaveFailure&&loadedSaveText){try{gameStorage.setItem('bdt-recovery-invalid',loadedSaveText)}catch(e){}}try{migrateGame();if(S){migrateRecalledFrontDonor(S.live);validateCareer(S)}}catch(e){if(loadedSaveText){try{gameStorage.setItem('bdt-recovery-invalid',loadedSaveText)}catch(ignore){}}S=null;loadSaveFailure='La sauvegarde locale est illisible. Tu peux importer un fichier exporté pour retrouver ta carrière.'}validatingStartup=false;if(S)save();if(S?.live)view='match';render()}
 
 
 function validatePopulationPolicy(s){

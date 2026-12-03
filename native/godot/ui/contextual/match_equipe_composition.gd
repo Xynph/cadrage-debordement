@@ -251,7 +251,7 @@ func _banc(p: Dictionary) -> void:
 		if not joueur is Dictionary: continue
 		var id := str(joueur.get("id", ""))
 		var eligible: bool = autorises.has(id) if poste_choisi >= 0 else tous.has(id)
-		eligible = eligible and _peut_entrer(id) # indisponible (blessé, choc, carton, déjà sorti) ou plus aucun changement : jamais en clair
+		eligible = eligible and _peut_entrer(id)
 		var choisi := entrant_choisi == id
 		var conseille := not conseil.is_empty() and str(conseil.get("inId", "")) == id
 		grille.add_child(_tuile(joueur, MenuJoueur.numero_feuille(_live(), id, 16 + n), eligible, choisi, conseille))
@@ -260,7 +260,7 @@ func _banc(p: Dictionary) -> void:
 func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conseille: bool) -> Button:
 	var id := str(joueur.get("id", ""))
 	var complet := _joueur_complet(joueur)
-	var dispo := Pastilles.etat_dispo(joueur, _live())
+	var dispo := Pastilles.etat_dispo(joueur, _live(), poste_choisi)
 	var indisponible := not bool(dispo.peut_entrer)
 	# « Au poste » : le poste choisi sur le terrain (les médaillons cibles disent la même chose quand un entrant est choisi).
 	var maillot := poste_choisi + 1 if poste_choisi >= 0 else -1
@@ -338,7 +338,7 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	# Un seul pictogramme par ligne : le marqueur de poste REMPLACE « Prêt » (un disponible n'a rien d'autre à dire) ;
 	# les autres états (Blessé, Choc, Carton, Exclu, Déjà sorti) restent écrits et un indisponible n'a pas de marqueur.
 	var marque_au_poste := au_poste >= 0 and not indisponible
-	if not (marque_au_poste and str(dispo.id) == "dispo"): ligne_etat.add_child(Pastilles.pastille_dispo(joueur, _live(), k))
+	if not (marque_au_poste and str(dispo.id) == "dispo"): ligne_etat.add_child(Pastilles.pastille_dispo(joueur, _live(), k, poste_choisi))
 	if marque_au_poste: ligne_etat.add_child(Pastilles.marqueur_poste(au_poste, k, str(dispo.id) == "dispo"))
 	var minutes := Pastilles.minutes_jouees(joueur, k)
 	if minutes != null: ligne_etat.add_child(minutes)
