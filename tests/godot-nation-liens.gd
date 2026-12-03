@@ -127,7 +127,7 @@ func verifier_convoques(id: String) -> void:
 		lignes.append({"id": joueurs[i].id, "name": joueurs[i].name, "pos": joueurs[i].pos, "nation": nation, "nationName": nation,
 			"competitionId": "six-nations-2027", "competitionName": "Tournoi des Six Nations 2027", "from": "2027-01-31", "through": "2027-02-07", "returnDate": "2027-02-08"})
 	app.model.international.availability = {"date": "2027-01-31", "clubManaged": true, "absentCount": 2, "nextReturn": "2027-02-08", "horizonDate": "2027-05-01",
-		"positions": [], "players": lignes, "returned": [], "windows": []}
+		"clubCallupCounts": {id: 1, "ENG": 1}, "positions": [], "players": lignes, "returned": [], "windows": []}
 	await aller_fiche(id)
 	await clic(nomme("NationChiffreConvoquesLien"), "Tuile Convoqués")
 	check(fiche().is_empty(), "Convoqués : la fiche est quittée (reste « %s »)" % fiche())
@@ -155,7 +155,7 @@ func verifier_filtre_ephemere(id: String) -> void:
 		lignes.append({"id": joueurs[i].id, "name": joueurs[i].name, "pos": joueurs[i].pos, "nation": nation, "nationName": nation,
 			"competitionId": "six-nations-2027", "competitionName": "Tournoi des Six Nations 2027", "from": "2027-01-31", "through": "2027-02-07", "returnDate": "2027-02-08"})
 	var dispo := {"date": "2027-01-31", "clubManaged": true, "absentCount": 2, "nextReturn": "2027-02-08", "horizonDate": "2027-05-01",
-		"positions": [], "players": lignes, "returned": [], "windows": []}
+		"clubCallupCounts": {id: 1, "ENG": 1}, "positions": [], "players": lignes, "returned": [], "windows": []}
 	app.model.international.availability = dispo
 	app.model.international.callups = []
 
@@ -174,15 +174,16 @@ func verifier_filtre_ephemere(id: String) -> void:
 	await retour_fiche(id, "Filtre")
 	await touche(KEY_RIGHT, true)
 	liste_filtree(joueurs, "Suivant")
-	await clic(nomme("Filtre_dispo_tous"), "Suivant : pastille Tous")
-	await retour_fiche(id, "Filtre après Tous")
-	await touche(KEY_RIGHT, true)
-	liste_filtree(joueurs, "Suivant après « Tous »")
-
-	# Précédent depuis le menu : l'arrivée depuis la fiche retrouve son filtre, le menu garde la liste entière.
+	# Précédent depuis le menu : France est encore le dernier filtre consulté.
 	await clic(nomme("Nav_Bureau"), "Après la fiche : menu Bureau")
 	await touche(KEY_LEFT, true)
 	liste_filtree(joueurs, "Précédent vers l'arrivée depuis la fiche")
+
+	await clic(nomme("Filtre_dispo_tous"), "Suivant : pastille Tous")
+	await retour_fiche(id, "Filtre après Tous")
+	await touche(KEY_RIGHT, true)
+	# accord de Léo via le directeur, 03/12
+	liste_entiere(joueurs, "Suivant après « Tous »")
 
 	await arriver_filtre(id, "Courrier")
 	load("res://ui/immersive08/reception_reponses.gd")._open_international(app, {"id": "qa-courrier", "action": "national_callups", "kind": "international_callup"})
@@ -211,7 +212,7 @@ func verifier_filtre_ephemere(id: String) -> void:
 	liste_entiere(joueurs, "Recherche d'une sélection puis ← Sélections")
 
 	# Aucun joueur du club convoqué : la tuile « 0 » n'est pas un lien.
-	app.model.international.availability = dispo.merged({"absentCount": 1, "players": [lignes[1]]}, true)
+	app.model.international.availability = dispo.merged({"absentCount": 1, "clubCallupCounts": {"ENG": 1}, "players": [lignes[1]]}, true)
 	await aller_fiche(id)
 	check(nomme("NationChiffreConvoques") != null and nomme("NationChiffreConvoquesLien") == null, "Tuile « 0 » convoqué : pas cliquable")
 	app.model.international.availability = avant

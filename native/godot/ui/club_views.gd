@@ -16,7 +16,7 @@ static func competition_name(id: String, model: Dictionary = {}) -> String:
 	}.get(id, fallback)))
 
 static func phase_name(phase: String) -> String:
-	return {"league":"Phase régulière","pool":"Phase de poules","barrage":"Barrage","elimination":"Match de barrage","promotion":"Barrage aller-retour","third-place":"Petite finale","r16":"Huitième de finale","quarter":"Quart de finale","semi":"Demi-finale","final":"Finale","access":"Barrage d’accession","ended":"Compétition terminée"}.get(phase, phase)
+	return {"league":"Phase régulière","pool":"Phase de poules","barrage":"Barrage","elimination":"Match de barrage","promotion":"Barrage aller-retour","third-place":"Petite finale","r16":"Huitième de finale","quarter":"Quart de finale","semi":"Demi-finale","final":"Finale","round-of-16":"Huitième de finale","quarter-final":"Quart de finale","semi-final":"Demi-finale","bronze-final":"Petite finale","placement":"Match de classement","access":"Barrage d’accession","ended":"Compétition terminée"}.get(phase, phase)
 
 static func _calendar_date(iso: String) -> String:
 	var parts := iso.split("-")

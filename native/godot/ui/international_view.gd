@@ -10,7 +10,6 @@ const Availability = preload("res://ui/international_availability.gd")
 const Visuel = preload("res://ui/selections_visuel.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const SelVue = preload("res://ui/selections_vue.gd")
-const FIXTURES_PER_PAGE := 10
 
 ## Mise en page de la vue d'ensemble : "A" = cartes, puis [groupe + frise | calendrier], puis la liste des 24 sélections
 ## en pleine largeur dessous (la page défile) ; "B" = cartes, puis [groupe + frise + calendrier | liste défilante dans sa colonne].
@@ -86,7 +85,14 @@ static func preparer_lecture(app: Control, lecture: Dictionary) -> void:
 	app.management_ui.international = etat
 	app.management_ui.international_cible = ""
 	app.management_ui.international_section = str(lecture.get("section", ""))
-	if lecture.get("edition") is Dictionary: app.management_ui.international_editions = (lecture.edition as Dictionary).duplicate()
+	if lecture.get("edition") is Dictionary:
+		var selection: Dictionary = lecture.edition.duplicate()
+		if lecture.get("depuis_agenda", false):
+			for edition: Dictionary in app.model.get("international", {}).get("editions", []):
+				if edition.id == selection.get("edition") and edition.get("tables", []).is_empty():
+					selection.mode = 1
+					break
+		app.management_ui.international_editions = selection
 	if lecture.get("section") == "availability":
 		var nation := str(lecture.get("nation", ""))
 		Visuel.filtrer_nation(app, nation)
@@ -184,12 +190,6 @@ static func _fixture_name(fixture: Dictionary, names: Dictionary) -> String:
 	var home_name: String = names.get(home, home) if home is String else "À déterminer"
 	var away_name: String = names.get(away, away) if away is String else "À déterminer"
 	return "%s – %s" % [home_name, away_name]
-
-static func _fixture_row(fixture: Dictionary, names: Dictionary) -> String:
-	var line := "%s · %s" % [P.fixture_date(fixture), _fixture_name(fixture, names)]
-	var result: Variant = fixture.get("result")
-	if result is Dictionary: line += " · %s – %s" % [G.n(result.home), G.n(result.away)]
-	return line
 
 static func _add_play_button(app: Control, parent: Control, international: Dictionary, names: Dictionary) -> void:
 	var fixture := current_fixture(app.model)
@@ -336,9 +336,8 @@ static func host_mail_caption(edition: Dictionary) -> String:
 	return "Voir l’accueil %d" % year if year > 0 else "Voir l’accueil"
 
 static func open_host(app: Control, edition: Dictionary) -> void:
-	app.management_ui.international_editions = {"year":_edition_year(edition), "edition":edition.id, "mode":2}
-	app.management_ui.international_section = "editions"
-	app._navigate("Sélections")
+	app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "editions",
+		"edition": {"year":_edition_year(edition), "edition":edition.id, "mode":2}})
 
 static func _default_year(years: Array[int], today: String) -> int:
 	var target := today.left(4).to_int()
@@ -403,11 +402,15 @@ static func _editions(app: Control, international: Dictionary, names: Dictionary
 	_picker(controls, "InternationalEditionMode", "Vue", modes, mode, func(selected: int):
 		state.mode = selected
 		_refresh_editions(app, "InternationalEditionMode"))
+	# Rencontres : liste compacte groupée par journée et par tour (choix de Léo du 03/12/2026, proposition P1).
+	if mode == 1:
+		G.fill(view, true)
+		load("res://ui/selections_rencontres.gd").vue(app, view, current, names, SelVue._sans_annee(_edition_title(current, year)) + " " + str(year))
+		return view
 	var list := G.panel(view)
 	list.add_child(G.section(_edition_title(current, year)))
 	match mode:
 		0: _edition_standings(app, list, current.get("tables", []), names, state)
-		1: _edition_fixtures(app, list, current.get("fixtures", []), names, state)
 		2: _edition_host(list, host)
 	return view
 
@@ -463,34 +466,6 @@ static func _edition_standings(app: Control, list: Control, tables: Array, names
 		var team: String = row.get("teamId", "")
 		var caption := "%s. %s · %s J · %s pts" % [G.n(row.rank), names.get(team, team), G.n(row.played), G.n(row.points)]
 		list.add_child(_projected_reading(app, G.wrap(caption, 15, G.INK), {"kind":"nation", "id":team}, "InternationalStandingNation_" + team.validate_node_name(), str(names.get(team, team))))
-
-static func _edition_fixtures(app: Control, list: Control, fixtures: Array, names: Dictionary, state: Dictionary) -> void:
-	if fixtures.is_empty():
-		list.add_child(G.wrap("Aucune rencontre pour cette édition."))
-		return
-	var pages := ceili(float(fixtures.size()) / FIXTURES_PER_PAGE)
-	var page := clampi(int(state.get("page", 0)), 0, pages - 1)
-	var start := page * FIXTURES_PER_PAGE
-	for index in range(start, mini(start + FIXTURES_PER_PAGE, fixtures.size())):
-		var fixture := G.wrap(_fixture_row(fixtures[index], names), 15, G.INK)
-		fixture.name = "InternationalFixture_" + str(index)
-		list.add_child(fixture)
-	if pages <= 1: return
-	var controls := G.h()
-	list.add_child(controls)
-	var previous := G.button("← Précédent", func():
-		state.page = page - 1
-		_refresh_editions(app, "InternationalFixturePrevious"))
-	previous.name = "InternationalFixturePrevious"
-	previous.disabled = page == 0
-	controls.add_child(previous)
-	controls.add_child(G.label("%d / %d" % [page + 1, pages], 14, G.MUTED))
-	var next := G.button("Suivant →", func():
-		state.page = page + 1
-		_refresh_editions(app, "InternationalFixtureNext"))
-	next.name = "InternationalFixtureNext"
-	next.disabled = page + 1 == pages
-	controls.add_child(next)
 
 static func _take(app: Control, nation: String, name: String, role: String) -> void:
 	var detail := "Tu continueras à diriger ton club et prendras en charge cette sélection." if role == "dual" else "Ta carrière se poursuivra à la tête de cette sélection."

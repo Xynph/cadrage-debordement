@@ -48,6 +48,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   // (worker.cjs, nativeInternationalRoster) : même calcul, repris tant que les sections lues de la carrière n'ont pas changé.
   run(`globalThis.nativeInternationalRoster=()=>${ROSTER}`);
   const roster = () => JSON.parse(run(`JSON.stringify(${ROSTER})`));
+  const clubReleaseFrom = run('typeof CDWorldCareer !== "undefined" && typeof CDWorldCareer.clubReleaseFrom === "function" ? camp => CDWorldCareer.clubReleaseFrom(S, camp) : camp => camp.from');
   function write(profile) {
     ctx.nativeNationalWrite = profile;
     try { run('S.national=JSON.parse(JSON.stringify(nativeNationalWrite))'); }
@@ -117,7 +118,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       const through = camp.competitionId.startsWith('rugby-world-cup-')
         ? ' La date de retour dépend du parcours dans la compétition.'
         : ` La mise à disposition court jusqu’au ${readableDate(camp.through)} inclus.`;
-      return {...mail,body:`${start} pour ${competitionName(camp.competitionId)} à partir du ${readableDate(camp.from)}.${through}`};
+      const from = clubRelease ? clubReleaseFrom(camp) : camp.from;
+      return {...mail,body:`${start} pour ${competitionName(camp.competitionId)} à partir du ${readableDate(from)}.${through}`};
     });
     if (!club.size) return messages;
 
@@ -164,8 +166,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const lines = rows.map(({ camp, ids }) => {
       const who = ids.map(id => names.get(id) || id).join(', ');
       const dates = !release ? `mise à disposition terminée le ${readableDate(wave.date)}`
-        : camp.competitionId.startsWith('rugby-world-cup-') ? `départ le ${readableDate(camp.from)}, retour selon le parcours`
-        : `du ${readableDate(camp.from)} au ${readableDate(camp.through)} inclus`;
+        : camp.competitionId.startsWith('rugby-world-cup-') ? `départ le ${readableDate(clubReleaseFrom(camp))}, retour selon le parcours`
+        : `du ${readableDate(clubReleaseFrom(camp))} au ${readableDate(camp.through)} inclus`;
       return `${teamNames[camp.nation]} (${competitionName(camp.competitionId)}) : ${who} ; ${dates}.`;
     });
     let body = lines.join('\n');
@@ -224,8 +226,11 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
         }
         if (/^club-release-wave\//.test(mail.id)) {
           const head = `${teamNames[camp.nation]} (${competitionName(camp.competitionId)}) : `;
-          body = body.split('\n').map(line => line.startsWith(head) && line.includes(`du ${readableDate(prior.from)} au ${oldDate} inclus`)
-            ? line.replace(`au ${oldDate} inclus`, `au ${newDate} inclus`) : line).join('\n');
+          const oldRange = `du ${readableDate(clubReleaseFrom(prior))} au ${oldDate} inclus`;
+          const legacyRange = `du ${readableDate(prior.from)} au ${oldDate} inclus`;
+          const newRange = `du ${readableDate(clubReleaseFrom(camp))} au ${newDate} inclus`;
+          body = body.split('\n').map(line => line.startsWith(head)
+            ? line.replace(oldRange, newRange).replace(legacyRange, newRange) : line).join('\n');
         }
       }
       return body === mail.body ? mail : { ...mail, body };
@@ -499,7 +504,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       currentManagedFixture:current,nextManagedFixture:current??overview.nextFixture,squad:overview.squad,sheet:overview.sheet,
       choicesBySlot:overview.choicesBySlot,
       availability:projectAvailability({date,clubManaged:managed.club,clubId,players,callups:overview.callups,
-        releaseWindows:overview.releaseWindows,editions:overview.competitions,teams:[...teams,lionsTeam]}),
+        releaseWindows:overview.releaseWindows,editions:overview.competitions,teams:[...teams,lionsTeam],clubReleaseFrom}),
       // Écran Sélections (30/11/2026) : rang mondial, pressentis de mon club pour la prochaine fenêtre.
       rankings:selections.worldRankings(worldRanking.nations,overview.rankingPoints,teams),
       pressentis:selections.pressentis(overview.prospects,{date,seed:profile.career.seed,players,names:teamNames,competitionNames}),

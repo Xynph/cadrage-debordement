@@ -141,7 +141,7 @@ static func write_export(m: Control) -> bool:
 		return false
 	return true
 
-static func notice(m: Control, title: String, text: String) -> void:
+static func notice(m: Control, title: String, text: String, acquitter: Callable = Callable()) -> void:
 	m._clear_dialogs()
 	var d:=AcceptDialog.new()
 	m._prepare_dialog(d, 620)
@@ -149,6 +149,9 @@ static func notice(m: Control, title: String, text: String) -> void:
 	d.dialog_text=text
 	m.add_child(d)
 	d.confirmed.connect(d.queue_free)
+	if acquitter.is_valid():
+		d.confirmed.connect(acquitter)
+		d.canceled.connect(acquitter)
 	d.popup_centered(Vector2i(620,190))
 
 static func clear_dialogs(m: Control) -> void:
