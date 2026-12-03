@@ -1746,7 +1746,9 @@ function createBridge(options={}){
    const apply=count=>{
     for(let i=0;i<count;i++){
      const a=actions[i];poserAncien(i);seed=a.s>>>0;peek('nativeSectionsFresh=false');projectionCache.clear();
+     ctx.nativeJournalReplay=true;
      try{handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a);}catch(error){reason=a.c+' : '+error.message;return i;}
+     finally{delete ctx.nativeJournalReplay;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;

@@ -27,6 +27,28 @@ function ouvrirAvantRealignement(dataDir) {
   finally { systems.bootstrap = bootstrap; }
 }
 
+test('Monde : une signature ordinaire à Brive refuse le salaire du rôle historique', () => {
+  const jeu = ouvrir({ ...options, leanModel: false });
+  try {
+    creer(jeu, 16); // Brive
+    assert.equal(jeu.bridge.vm.run('CDWorldEditions.forState(S).mode'), 'world-champ');
+    const { context, own } = lire(jeu, emploi);
+    const membre = own.find(p => p.sourceKind === 'reference' && p.roleLabel === 'Avants');
+    assert.equal(membre?.salary, 500);
+    const signer = { confirmed: true, context };
+    jeu.call('staff_employment_enable', signer);
+    const avant = jeu.bridge.vm.run('JSON.stringify(S)');
+    const caisse = lire(jeu, 'club().cash');
+
+    const refus = jeu.brut('staff_employment_adopt', { ...signer, staffId: membre.id, salary: 200 });
+    assert.equal(refus.ok, false, 'devis Avants à 200 € accepté malgré le tarif de 500 €');
+    assert.equal(refus.error, 'Emploi rémunéré du staff : salaire du devis modifié.');
+    assert.equal(lire(jeu, 'club().cash'), caisse);
+    assert.ok(jeu.bridge.vm.run('JSON.stringify(S)') === avant, 'état de la carrière inchangé');
+    console.log(`Avants : ${refus.error} État et caisse inchangés (${caisse} €).`);
+  } finally { jeu.fermer(); }
+});
+
 test('Monde : le journal reprend les signatures au rôle historique et les décisions suivantes', () => {
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-staff-rejeu-'));
   const partie = path.join(racine, 'partie');

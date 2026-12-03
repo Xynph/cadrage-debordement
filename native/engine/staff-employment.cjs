@@ -49,8 +49,11 @@ function factory(){
     check(person.clubId===s.club&&current,'contrat rémunéré absent');const cost=Math.min(2,remaining(s,current))*current.salary;check(p.severance===cost,'indemnité du devis modifiée');
     withCareer(type==='retire'?'staff_retire':'staff_release',{context:p.context,confirmed:true,staffId});if(cost)ledgerEntry('Rupture staff : '+person.name,-cost);actionCost=cost;st.contracts=st.contracts.filter(c=>c.staffId!==staffId);
    }else{
-    // Un devis signé avant le réalignement garde le rôle qui déterminait son salaire.
-    const role=p.salary===RATES[person.role]?person.role:CDStaffCareer.previousReferenceRole?.(s,person);
+    let role=person.role;
+    // Au rejeu du journal, un devis signé avant le réalignement garde son barème.
+    if(p.salary!==RATES[role]&&typeof nativeJournalReplay!=='undefined'&&nativeJournalReplay===true){
+     role=CDStaffCareer.previousReferenceRole?.(s,person);
+    }
     const salary=RATES[role];check(salary!==undefined&&p.salary===salary,'salaire du devis modifié');
     check(type==='hire'?person.clubId===null:person.clubId===s.club,'appartenance incompatible');check(type!=='adopt'||!current,'contrat déjà adopté');
     const end=type==='adopt'?person.contractEnd:s.season+p.years-1;check(int(end,s.season,s.season+2),'échéance invalide');
