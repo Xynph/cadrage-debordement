@@ -6,7 +6,8 @@ const { ouvrir } = require('./helpers/carriere-monde.cjs');
 const { terminerCalendrier } = require('./helpers/calendrier-monde-synthetique.cjs');
 
 test('Monde : le récap suit la décision de prolonger et la caisse réellement transmise à la nouvelle saison', () => {
-  const jeu = ouvrir({ testVm: true, rapide: true, mandatoryPress: false, internationalCareer: false });
+  // Le test modifie S par vm.run entre deux snapshots : sans cache de lecture, il tient aussi avec CD_MEMO_DOMAINES=0.
+  const jeu = ouvrir({ testVm: true, rapide: true, mandatoryPress: false, internationalCareer: false, cacheProjections: false });
   const vm = jeu.bridge.vm;
   try {
     jeu.call('new_career', { mode: 'world-champ', club: 30, start: 'premiers-clubs' });
