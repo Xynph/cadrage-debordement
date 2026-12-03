@@ -202,7 +202,9 @@ static func entete(parent: Container, salaire: bool) -> void:
 	marge.add_child(tete)
 	for colonne: Array in COLONNES:
 		if str(colonne[0]) == "€ / sem." and not salaire: continue
-		tete.add_child(etiquette(str(colonne[0]), float(colonne[1]), bool(colonne[2])))
+		# Montants sans période dans les cellules : la période choisie dans les réglages figure dans l'en-tête.
+		var titre := "€ " + G.salary_period(true) if str(colonne[0]) == "€ / sem." else str(colonne[0])
+		tete.add_child(etiquette(titre, float(colonne[1]), bool(colonne[2])))
 	tete.add_child(etiquette("", 0.0))
 	filet(parent)
 
@@ -378,7 +380,7 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 	row.add_child(texte("fin " + G.season_label(person.contractEnd) if person.get("contractEnd") != null else "—", 18, Charte.IVOIRE_2, COLONNES[4][1], true))
 	var employment := _employment_person(app, str(person.id))
 	if _salaire_visible(app):
-		var paie := G.salary(employment.paidSalary) if employment.get("employed", false) else "—"
+		var paie := G.salary_amount(employment.paidSalary) if employment.get("employed", false) else "—"
 		row.add_child(texte(paie, 18, Charte.IVOIRE, COLONNES[5][1], true))
 	var actions := rangee(4)
 	actions.alignment = BoxContainer.ALIGNMENT_END
