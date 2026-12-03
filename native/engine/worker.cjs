@@ -1424,6 +1424,8 @@ function createBridge(options={}){
      // Blessures de la saison du club (blessures-saison.cjs) : incidents du direct, rechutes, décisions médicales, nouvelle saison.
      run("nativeSystems.domain('blessuresSaison').observe();");
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");
+     // Maillots reposés (position-aptitudes.cjs) : oubliés une fois leur match joué.
+     run("if(S&&typeof nativePositionAptitudes!=='undefined')nativePositionAptitudes.oublierRepos?.();");
      if(savesDeferred){ctx.save=realSave;savesDeferred=false;realSave=null;}
      // Reprise avant le match : le coup d'envoi garde l'état d'avant lui (texte, graine, horloge) ; le match validé
      // (ou la carrière remplacée) le libère, et la carrière réelle est alors enregistrée en entier.
