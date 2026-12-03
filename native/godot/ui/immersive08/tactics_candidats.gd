@@ -140,10 +140,12 @@ static func statut(app: Control, person: Dictionary, slot: int) -> Dictionary:
 	var source := Selection.source(app.model, id)
 	var qualifie: bool = id in Selection.slot(app.model, slot).get("eligibleIds", [])
 	var dispo := Commune.disponibilite(app, person, "squad")
+	if dispo.etat == "suspendu":
+		return {"texte":"! " + str(dispo.texte), "couleur":Charte.D, "eligible":false, "action":"Libérer" if source == slot else ""}
 	if source == slot:
 		return {"texte":("Titulaire n° %d (actuel)" if slot < 15 else "Remplaçant n° %d (actuel)") % (slot + 1), "couleur":Charte.IVOIRE, "eligible":true, "action":"Libérer"}
-	if dispo.etat in ["blesse", "suspendu"]:
-		return {"texte":("✚ " if dispo.etat == "blesse" else "! ") + str(dispo.texte), "couleur":Charte.D, "eligible":false, "action":""}
+	if dispo.etat == "blesse":
+		return {"texte":"✚ " + str(dispo.texte), "couleur":Charte.D, "eligible":false, "action":""}
 	if not qualifie:
 		var raison := "Non qualifié au poste" if dispo.etat in ["apte", "reprise"] else str(dispo.texte)
 		return {"texte":raison, "couleur":Charte.IVOIRE_2, "eligible":false, "action":""}

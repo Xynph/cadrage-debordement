@@ -62,7 +62,7 @@ static func players(source:Array,state:Dictionary,season:int,market:bool=false,f
 			if state.family=="Aptes" and not indisponibilite(p).is_empty():continue
 			if state.family==WATCH_FILTER and watch_reason(p).is_empty():continue
 			if state.family=="Hors groupe" and p.get("shirtNumber")!=null:continue
-			if state.available=="Disponibles" and float(p.get("injury",0))>0:continue
+			if state.available=="Disponibles" and indisponibilite(p) in ["blesse", "suspendu"]:continue
 			if state.available=="Blessés" and float(p.get("injury",0))<=0:continue
 			if state.contract=="Fin de saison" and (p.get("contractEnd")==null or int(p.contractEnd)>season):continue
 			if state.contract=="Sans contrat" and p.get("contractEnd")!=null:continue

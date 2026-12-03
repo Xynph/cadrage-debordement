@@ -40,9 +40,9 @@ module.exports=function nativeGestion(command,p){
  if(command==='set_lineup'){
   requireThat(!S.live&&S.phase!=='ended','Composition indisponible.');requireThat(Number.isInteger(p.slot)&&p.slot>=0&&p.slot<23,'Poste invalide.');
   const eligible=(player,slot)=>slot<15?slotEligible(player,slot):benchEligible(player,slot-15),all=[...S.lineup,...S.reserves],candidate=p.playerId===null?null:player(p.playerId);
-  requireThat(p.playerId===null||candidate&&!candidate.injury&&eligible(candidate,p.slot),'Joueur absent, blessé ou non qualifié.');
+  requireThat(p.playerId===null||clubMatchEligible(candidate)&&eligible(candidate,p.slot),'Joueur absent, blessé ou non qualifié.');
   const previous=p.playerId===null?-1:all.indexOf(p.playerId),out=all[p.slot];
-  if(previous>=0&&previous!==p.slot){const old=player(out);all[previous]=old&&!old.injury&&eligible(old,previous)?out:null;}
+  if(previous>=0&&previous!==p.slot){const old=player(out);all[previous]=clubMatchEligible(old)&&eligible(old,previous)?out:null;}
   all[p.slot]=p.playerId;
   if(typeof CDWorldJapanQuota!=='undefined')requireThat(CDWorldJapanQuota.nominations(S,club(),all.slice(0,15),all.slice(15),{partial:true}),'League One : inscription ou quota de composition dépassé.');
   requireThat(new Set(all.filter(Boolean)).size===all.filter(Boolean).length,'Un joueur ne peut occuper deux postes.');
