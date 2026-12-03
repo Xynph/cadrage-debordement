@@ -407,8 +407,8 @@ function createBridge(options={}){
    const original=JSON.parse(loadedProfile.toString('utf8')).store['bdt-v1'];
    if(original!==run('JSON.stringify(S)'))resumeCheckpoint={profile:loadedProfile,replaySeed:seed,replayClock:clock,text:run('JSON.stringify(createSaveDocument())'),...JSON.parse(run('JSON.stringify({club:S.clubs[S.club].name,season:S.season,round:S.round??0})'))};
   }
-  // Copie de reprise de la carrière ouverte avant son remplacement. Le texte du document est rendu : l'import le
-  // reprend tel quel pour sa copie « bdt-before-import » (même carrière, même document) au lieu de le recréer.
+  // Copie de reprise de la carrière ouverte avant son remplacement. L'import compresse ce même texte pour
+  // « bdt-before-import » et réutilise ainsi le document déjà créé.
   const protectCurrent=(reason,replaySeed=seed,replayClock=clock)=>{
    if(!peek('!!S')||!fs.existsSync(file))return null;
    const text=saveDocumentText();
@@ -757,8 +757,8 @@ function createBridge(options={}){
     return entries.map(entry=>[entry.dev,entry.ino,entry.size,entry.mtimeNs,entry.ctimeNs].join(':')).join('|');
    }catch{return '';}
   };
-  // Texte du profil : identique octet pour octet à JSON.stringify({protocol:1,seed,clock,store}), mais
-  // chaque valeur du magasin (la carrière fait ~22 Mo) n'est réencodée que si elle a changé. Le texte est rendu en
+  // Encodage JSON du profil, avec compression de l'ancienne copie brute avant import si elle est présente.
+  // Chaque valeur du magasin (la carrière fait ~22 Mo) n'est réencodée que si elle a changé. Le texte est rendu en
   // morceaux, écrits l'un après l'autre : ni la carrière encodée ni le profil complet (~40 Mo chacun, en double octet)
   // ne sont assemblés en mémoire à chaque écriture.
   const storeEncoding=new Map(),sectionEscapes=new Map();
@@ -786,8 +786,10 @@ function createBridge(options={}){
      if(cached&&cached.value===value)encoded=cached.encoded;
      else{
       const sections=key==='bdt-v1'?ctx.nativeSaveSections:null;
-      encoded=sections&&sections.whole===value?encodeSections(sections):[JSON.stringify(value)];
-      if(ctx.nativeVerifySections&&encoded.join('')!==JSON.stringify(value))throw Error('Encodage par sections différent du texte complet.');
+      // Migration au moment de publier le profil : la valeur d'origine reste disponible pour un retour arrière.
+      const written=key==='bdt-before-import'?ctx.compressBeforeImportText(value):value;
+      encoded=sections&&sections.whole===value?encodeSections(sections):[JSON.stringify(written)];
+      if(ctx.nativeVerifySections&&encoded.join('')!==JSON.stringify(written))throw Error('Encodage par sections différent du texte complet.');
       storeEncoding.set(key,{value,encoded});
      }
     }else{const text=JSON.stringify(value);encoded=text===undefined?undefined:[text];}
@@ -847,13 +849,14 @@ function createBridge(options={}){
   };
   const persistNow=()=>{
    committedFiles='';
-   if(resumeCheckpoint)profileSafety.checkpoint({...resumeCheckpoint,reason:'adaptation-reprise'});
    const token=randomUUID(),text=profileChunks(),temp=path.join(dataDir,'donnees.tmp-'+token),backupTemp=path.join(dataDir,'donnees-precedentes.tmp-'+token),rollback=path.join(dataDir,'donnees-precedentes.rollback-'+token);
    const write=(target,content)=>{const fd=fs.openSync(target,'wx');try{if(Array.isArray(content))for(const chunk of content)fs.writeFileSync(fd,chunk);else fs.writeFileSync(fd,content);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}};
    const ordinary=target=>{const s=fs.lstatSync(target);if(!s.isFile()||s.isSymbolicLink())throw Error('Fichier de sauvegarde ou de secours non ordinaire.');};
    let stashed=false,published=false,digest=null;
    try{
     mark('profil_texte');write(temp,text);mark('ecriture_fsync');
+    profileSafetyFactory.checkProfileSize(temp);
+    if(resumeCheckpoint)profileSafety.checkpoint({...resumeCheckpoint,reason:'adaptation-reprise'});
     // Journal : empreinte du profil à publier, marquée avant le renommage (voir action-journal.cjs, « publication »).
     if(journal){const hash=createHash('sha256');for(const chunk of text)hash.update(chunk,'utf8');digest=hash.digest('hex');journal.markPublication(digest);mark('journal');}
     if(fs.existsSync(file)){
