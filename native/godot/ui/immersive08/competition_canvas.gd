@@ -145,6 +145,10 @@ func _input(event: InputEvent) -> void:
 		if not _menu_list.get_global_rect().has_point(point) and not _menu_button.get_global_rect().has_point(point): _menu_list.visible = false
 
 func _fermer_page() -> void:
+	var request: Variant = app.management_ui.get("competition_page")
+	# Fiche de match ouverte d'ailleurs : l'onglet du monde resté en mémoire ne doit pas cacher le classement.
+	if request is Dictionary and request.get("kind") == "fixture" and not request.get("depuis_onglet", false) and str(state.get("tab", "")) in ["monde", "revue"]:
+		state.tab = "league"
 	app.management_ui.erase("competition_page")
 	app._navigate("Classements", true, true)
 

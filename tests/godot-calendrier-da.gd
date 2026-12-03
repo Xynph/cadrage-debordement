@@ -74,6 +74,22 @@ func click(button: Button) -> void:
 	await settle(10)
 	check(windows(app).is_empty(), "Aucune fenêtre après le clic sur " + nom)
 
+## Vrai clic de souris au centre du bouton.
+func mouse_click(button: Button) -> void:
+	check(button != null and button.is_visible_in_tree(), "Bouton à cliquer présent")
+	if button == null: return
+	var point := button.get_global_transform_with_canvas() * (button.size / 2.0)
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	root.push_input(motion, true)
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = point
+		event.pressed = pressed
+		root.push_input(event, true)
+	await settle(10)
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
@@ -191,6 +207,38 @@ func run() -> void:
 	else:
 		app._navigate("Classements")
 		await settle(10)
+	# Onglet « Dans le monde » ou « Revue de presse » resté en mémoire (arrivée de « Continuer ») : une rencontre ouverte
+	# depuis le Calendrier rend le classement, par Échap comme par « Retour au classement ».
+	# Rencontre ouverte par le premier cas, rouverte plus bas depuis « Dans le monde ».
+	var connue := ""
+	for onglet: String in ["monde", "revue"]:
+		for geste: String in ["Échap", "Retour au classement"]:
+			var cas := "Onglet « %s » mémorisé, %s depuis une rencontre du Calendrier" % [onglet, geste]
+			app.management_ui.competition.tab = onglet
+			app._navigate("Calendrier")
+			await settle(10)
+			var lignes := app.find_children("CalendarFixture_*", "Button", true, false)
+			check(not lignes.is_empty(), cas + " : le Calendrier liste des rencontres")
+			if lignes.is_empty(): continue
+			await click(lignes[0])
+			check(app.management_ui.get("competition_page", {}).get("kind", "") == "fixture", cas + " : la rencontre s'ouvre")
+			connue = str(app.management_ui.get("competition_page", {}).get("id", ""))
+			if geste == "Échap": await escape()
+			else: await mouse_click(page().find_child("CompetitionPageBack", true, false) as Button)
+			check(app.route == "Classements" and not app.management_ui.has("competition_page") and page().find_child("StandingsTableFrame", true, false) != null, cas + " : le classement revient (onglet " + str(app.management_ui.competition.tab) + ")")
+	# Rencontre ouverte depuis « Dans le monde » (affiches et actualités) : le retour rend l'onglet d'origine.
+	for geste: String in ["Échap", "Retour au classement"]:
+		app.management_ui.competition.tab = "monde"
+		app._navigate("Classements")
+		await settle(10)
+		check(load("res://ui/immersive08/competition_canvas.gd").open_target(app, "fixture", connue), "Depuis « Dans le monde » : la rencontre s'ouvre (" + geste + ")")
+		await settle(10)
+		if geste == "Échap": await escape()
+		else: await mouse_click(page().find_child("CompetitionPageBack", true, false) as Button)
+		check(not app.management_ui.has("competition_page") and app.management_ui.competition.tab == "monde" and page().find_child("StandingsTableFrame", true, false) == null, "Depuis « Dans le monde », " + geste + " : on revient à « Dans le monde »")
+	app.management_ui.competition.tab = "league"
+	app._navigate("Classements")
+	await settle(10)
 	# Un clic sur une ligne change d'écran (fiche du club), sans fenêtre.
 	rows = page().find_children("StandingsRow_*", "Button", true, false)
 	var autre: Button = null
