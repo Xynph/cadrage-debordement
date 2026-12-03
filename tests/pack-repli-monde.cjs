@@ -145,6 +145,17 @@ try {
       'le détail de lecture est réservé au journal technique');
   }
   console.log('Import ZIP : refus lisible et détail réservé au journal technique PASS');
+
+  // Le second fichier passe après le premier même si son nom le précède dans l’alphabet.
+  const second = path.join(racine, 'second.zip');
+  ecrirePack(second, {
+    schema: 'cd-identity-pack-v1', id: 'second-fichier', name: 'Aaa recette', version: '1',
+    databaseId: accueil.meta.champDatabase.id, rightsStatus: 'test-local', clubs: [{ id: club, name: 'Autre nom de recette' }], players: [], assets: [],
+  });
+  const apercuSecond = jeu.call('pack_inspect', { path: second, mode }).packs.preview;
+  const deux = jeu.call('pack_install', { path: second, digest: apercuSecond.digest, mode });
+  assert.deepEqual(deux.packs.installed.map(p => p.id), [pack.id, apercuSecond.id], 'fichiers rangés par ordre d’installation');
+  console.log('Fichiers installés : ordre d’installation conservé PASS');
 } finally {
   jeu?.fermer();
   fs.rmSync(racine, { recursive: true, force: true });

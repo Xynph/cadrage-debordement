@@ -177,7 +177,7 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
    pack.folder=folder;cache.set(id,{stamp,pack,mediaKey:mediaSignature(pack,folder)});return pack;
   }catch{cache.delete(id);return null;}
  }
- function installed(readPack=read){storageWarning=null;try{if(!fs.existsSync(root))return [];confined(root);return fs.readdirSync(root).filter(n=>!n.startsWith('.')).map(readPack).filter(Boolean).map(p=>p.meta).sort((a,b)=>a.name.localeCompare(b.name));}catch(e){storageWarning='Impossible d’accéder au stockage des fichiers personnalisés : '+(e.code??e.message);return [];}}
+ function installed(readPack=read){storageWarning=null;try{if(!fs.existsSync(root))return [];confined(root);/* Ordre d’installation : les numéros « Ma personnalisation 2, 3… » restent ceux du fichier. */return fs.readdirSync(root).filter(n=>!n.startsWith('.')).map(n=>{const p=readPack(n);return p&&{meta:p.meta,pose:fs.statSync(path.join(root,n)).birthtimeMs};}).filter(Boolean).sort((a,b)=>a.pose-b.pose||a.meta.name.localeCompare(b.meta.name)).map(p=>p.meta);}catch(e){storageWarning='Impossible d’accéder au stockage des fichiers personnalisés : '+(e.code??e.message);return [];}}
  function inspect(file,databaseId=database.id){preview=null;preview=analyse(file,databaseFor(databaseId),pressBank,venueBank).meta;return preview;}
  function install(file,digest,databaseId=preview?.databaseId??database.id){
   check(typeof digest==='string'&&/^[a-f0-9]{64}$/.test(digest),'empreinte de confirmation requise.');

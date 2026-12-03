@@ -322,7 +322,7 @@ func import_et_choix() -> void:
 		for enfant in page.find_children("*", "Label", true, false):
 			var etiquette := enfant as Label
 			if etiquette.is_visible_in_tree(): titres.append(etiquette.text)
-	check("Fichier témoin Paramètres" in titres and not "Pack témoin Paramètres" in titres, "Le titre libre s'affiche avec le vocabulaire de la personnalisation")
+	check("Ma personnalisation" in titres and not titres.any(func(texte: String) -> bool: return texte.contains("témoin")), "La carte s'intitule « Ma personnalisation », jamais le nom du fichier : %s" % [titres])
 	check(action_pack("INSTALLER CE FICHIER"), "L'aperçu du pack offre l'installation")
 	await wait_engine()
 	check(app.last_command == "pack_install" and app.bridge.last_response_ok and onglet_actif(node("PreferencesTabs") as TabContainer) == ONGLET_PACKS, "L'installation conserve l'onglet")
@@ -346,8 +346,13 @@ func fichier_actif_sans_defilement() -> void:
 		await settle()
 		check(press("EntryPacks"), "Personnalisation rouverte à %dx%d" % [taille.x, taille.y])
 		await wait_engine()
+		# Fiche la plus haute : toutes les rubriques facultatives (compétitions, staff, lieux, presse).
+		for pack: Dictionary in app.model.get("packs", {}).get("installed", []):
+			pack.counts.merge({"competitions":12, "competitionLogos":12, "staff":40, "cityPhotos":30, "stadiumPhotos":30, "journalists":25, "outlets":8}, true)
+		app._render()
 		await settle(12)
 		var page := node("CarnetPacks")
+		check(page != null and page.is_visible_in_tree() and ["Lieux", "Presse"].all(func(titre: String) -> bool: return page.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == titre)), "Fichier actif : fiche complète affichée à %dx%d" % [taille.x, taille.y])
 		var zone: Node = page.get_parent() if page != null else null
 		while zone != null and not zone is ScrollContainer: zone = zone.get_parent()
 		check(zone != null and not (zone as ScrollContainer).get_v_scroll_bar().visible, "Fichier actif : aucun défilement à %dx%d" % [taille.x, taille.y])

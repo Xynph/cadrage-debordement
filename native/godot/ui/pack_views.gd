@@ -3,7 +3,6 @@ const G = preload("res://ui/carnet_skin.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Editorial = preload("res://ui/entry_editorial.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
-const MOTS_TITRE := r"(?i)(?<![\p{L}\p{N}])(?:packs?(?:\s+d[’']identit[ée]s?)?|identit[ée]s?(?:\s+et\s+packs?)?|r[ée]alit[ée]s?|rugby[\s-]+r[ée]el)(?![\p{L}\p{N}])"
 
 static func _action(button: Button, primary: bool = false, height: int = 42) -> void:
 	Editorial.action(button, primary, false, height)
@@ -35,8 +34,10 @@ static func page(app: Control, target_scope: String = "") -> Control:
 	importing.disabled = app.waiting
 	top.add_child(importing)
 	# Packs abonnés sur le Steam Workshop : liste vide tant que Steamworks n'est pas configuré (steam/steam.json).
-	for workshop_pack in app.pack_manager.workshop_packs():
-		var subscribed := C.button("Workshop · " + _titre_fichier(str(workshop_pack.title)), app.pack_manager.inspect.bind(str(workshop_pack.path)))
+	var abonnes: Array = app.pack_manager.workshop_packs()
+	for index in abonnes.size():
+		var workshop_pack: Dictionary = abonnes[index]
+		var subscribed := C.button("Workshop · fichier %d" % (index + 1), app.pack_manager.inspect.bind(str(workshop_pack.path)))
 		subscribed.name = "PackWorkshop" + str(workshop_pack.item_id)
 		_action(subscribed)
 		subscribed.disabled = app.waiting
@@ -129,7 +130,8 @@ static func _tenir_sans_defiler(page: Control, hauteur: float) -> void:
 	while zone != null and not zone is ScrollContainer: zone = zone.get_parent()
 	if zone == null or (zone as ScrollContainer).size.y <= 0: return
 	var manque: float = (zone.get_child(0) as Control).get_combined_minimum_size().y - (zone as ScrollContainer).size.y
-	for photo: Node in page.find_children("PhotoCarnet*", "TextureRect", true, false):
+	for photo: Node in page.find_children("*", "TextureRect", true, false):
+		if not photo.has_meta("photo_carnet"): continue
 		var cadre := photo as Control
 		var cible := clampf(cadre.custom_minimum_size.y - manque, minf(C.px(80), hauteur), hauteur)
 		if not is_equal_approx(cible, cadre.custom_minimum_size.y): cadre.custom_minimum_size.y = cible
@@ -178,7 +180,7 @@ static func _section(parent: Container, caption: String, title: String, art: Str
 static func _picture(parent: Container, art: String, height: float) -> void:
 	var photo := C.photo(art, Vector2.ZERO, true, .56)
 	photo.custom_minimum_size.y = height
-	photo.name = "PhotoCarnet"
+	photo.set_meta("photo_carnet", true)
 	parent.add_child(photo)
 
 static func _catalogue(app: Control, parent: Container, selected: String, compatible: bool, picture_height: float, target_scope: String) -> void:
@@ -206,15 +208,21 @@ static func _catalogue(app: Control, parent: Container, selected: String, compat
 	base.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	content.add_child(base)
 
-static func _titre_fichier(titre: String) -> String:
-	var motif := RegEx.create_from_string(MOTS_TITRE)
-	var texte := motif.sub(titre.strip_edges(), "Fichier", true)
-	return "Fichier personnalisé" if texte.is_empty() or texte == "Fichier" else texte
+## Le nom du fichier n’est jamais affiché en titre (demande de Léo, 03/12) : « Ma personnalisation », puis « 2 », « 3 »…
+## dans l’ordre d’installation. Un fichier pas encore installé prend le numéro suivant.
+static func titre_personnalisation(app: Control, id: String, target_scope: String) -> String:
+	var fichiers: Array = app.pack_manager.installed(target_scope)
+	var rang := fichiers.size()
+	for index in fichiers.size():
+		if str(fichiers[index].get("id", "")) == id:
+			rang = index
+			break
+	return "Ma personnalisation" if rang == 0 else "Ma personnalisation %d" % (rang + 1)
 
 static func _installed_card(app: Control, parent: Container, pack: Dictionary, selected: String, compatible: bool, creation: bool, featured: bool, picture_height: float, target_scope: String) -> void:
 	var id := str(pack.id)
 	var active := id == selected
-	var content := _section(parent, "Fichier personnalisé · actif" if active else "Fichier personnalisé · installé", _titre_fichier(str(pack.get("name", ""))), "maquette-reality-pack", picture_height, false, not target_scope.is_empty())
+	var content := _section(parent, "Fichier personnalisé · actif" if active else "Fichier personnalisé · installé", titre_personnalisation(app, id, target_scope), "maquette-reality-pack", picture_height, false, not target_scope.is_empty())
 	if featured:
 		_inventory(content, pack, app.pack_manager.playable_club_count(target_scope))
 		content.add_child(C.rule())
@@ -299,7 +307,7 @@ static func _fact(parent: Container, value: Variant, caption: String) -> void:
 	line.add_child(C.fill(label))
 
 static func _preview(app: Control, parent: Container, pack: Dictionary, target_scope: String) -> void:
-	var content := _section(parent, "Fichier personnalisé · prêt à installer", _titre_fichier(str(pack.get("name", ""))), "", 0, false, not target_scope.is_empty())
+	var content := _section(parent, "Fichier personnalisé · prêt à installer", titre_personnalisation(app, str(pack.get("id", "")), target_scope), "", 0, false, not target_scope.is_empty())
 	_inventory(content, pack, app.pack_manager.playable_club_count(target_scope))
 	if pack.get("rightsStatus", "") == "not-cleared-for-public-distribution":
 		content.add_child(C.wrap("Droits de redistribution publique des photos et logos à vérifier séparément."))

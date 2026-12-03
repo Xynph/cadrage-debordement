@@ -1,4 +1,5 @@
 extends RefCounted
+const PackViews = preload("res://ui/pack_views.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const GameSkin = preload("res://ui/game_skin.gd")
@@ -715,7 +716,7 @@ static func creation(app: Control) -> Control:
 		var installed_packs: Array = app.pack_manager.installed("creation")
 		var pack_label := "Jeu de base"
 		for pack: Dictionary in installed_packs:
-			if str(pack.get("id", "")) == preferred: pack_label = "Fichier personnalisé"
+			if str(pack.get("id", "")) == preferred: pack_label = PackViews.titre_personnalisation(app, preferred, "creation")
 		page.queue_free()
 		var divisions_list := [["elite", "Élite"], ["accession", "Accession"], ["nationale", "Nationale"], ["prem", "Prem"], ["champ", "Champ"], ["jlo-d1", "Japon D1"], ["jlo-d2", "Japon D2"], ["urc", "URC"], ["srp", "Super Rugby Pacific"]]
 		return load("res://ui/immersive08/creation_canvas.gd").build(app, {
@@ -783,7 +784,7 @@ static func creation(app: Control) -> Control:
 	var pack_name := "JEU DE BASE"
 	for pack: Dictionary in installed:
 		if str(pack.get("id", "")) == preferred:
-			pack_name = "FICHIER PERSONNALISÉ"
+			pack_name = PackViews.titre_personnalisation(app, preferred, "creation").to_upper()
 
 	if modern: title.text = "FICHIER ACTIF   /   " + pack_name
 	else: list.add_child(G.wrap("FICHIER  /  " + pack_name, 12, G.GOLD))

@@ -33,7 +33,7 @@
       "lignes": [
         "Athlètes 3D : Quaternius, CC0.",
         "Mobilier des salles : Kenney Furniture Kit, CC0.",
-        "Silhouette du corps (fenêtre blessure) : image de Léo (générée avec Codex).",
+        "Silhouette du corps (fenêtre blessure) : illustration du jeu.",
         "Drapeaux : flag-icons, licence MIT, © Panayiotis Lipiridis.",
         "Écussons, blasons, paysages et illustrations du coach : créations originales du jeu ; une partie des portraits et des illustrations est produite avec des outils d'IA, provenance détaillée dans le dossier Licences."
       ]
@@ -41,7 +41,7 @@
     {
       "titre": "Voix",
       "lignes": [
-        "Voix de Gabi : voix de synthèse ElevenLabs produites sous abonnement payant ; aucune voix d'une personne réelle n'est imitée.",
+        "Voix de Gabi : voix de synthèse ElevenLabs ; aucune voix d'une personne réelle n'est imitée.",
         "Détails et conditions dans Licences/voix-coach."
       ]
     },
