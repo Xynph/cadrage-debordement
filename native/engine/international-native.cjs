@@ -254,7 +254,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       profile.mail.some(mail => !mail || typeof mail.id !== 'string' || !mail.id.length || mail.id.length > 240 ||
         Object.keys(mail).some(key => !mailKeys.includes(key)) ||
         ['kind','title','body','date'].some(key => typeof mail[key] !== 'string' || !mail[key].length || mail[key].length > 1000) ||
-        !['international','national_job'].includes(mail.action) || (mail.nation && !teamIds.includes(mail.nation)) ||
+        !['international','national_job'].includes(mail.action) || (mail.nation && !teamIds.includes(mail.nation) &&
+          !(mail.nation === competitions.LIONS && mail.action === 'international' && ['international_release','international_return'].includes(mail.kind))) ||
         (mail.players !== undefined && !(Array.isArray(mail.players) && mail.players.length <= 80 && mail.players.every(id => typeof id === 'string' && id.length && id.length <= 180)))) ||
       new Set(profile.mail.map(mail => mail.id)).size !== profile.mail.length) throw Error('Profil international invalide.');
     career.validate(profile.career);
