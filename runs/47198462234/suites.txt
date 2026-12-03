@@ -1,0 +1,2 @@
+tests/reprise-ancien-journal-semaine.cjs
+tests/world-bilan-direction-reprise.cjs

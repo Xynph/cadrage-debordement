@@ -1,0 +1,30 @@
+::group::tests/reprise-ancien-journal-semaine.cjs
+::error file=tests/reprise-ancien-journal-semaine.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/world-bilan-direction-reprise.cjs
+Graine 4242, club 88 : public avant 58, bilan 65, après 65 ; jeu bilan 53, après J3 53, ancien calcul avec J4 78
+TAP version 13
+# Subtest: Monde : le bilan de J3 évalue les résultats, le public et le jeu sur le même état
+ok 1 - Monde : le bilan de J3 évalue les résultats, le public et le jeu sur le même état
+  ---
+  duration_ms: 10934.575197
+  type: 'test'
+  ...
+# Subtest: Monde : la date et le lien du bilan désignent la rencontre de J3
+ok 2 - Monde : la date et le lien du bilan désignent la rencontre de J3
+  ---
+  duration_ms: 0.348346
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10939.124361
+CD_CPU_PROFILE suite=tests/world-bilan-direction-reprise.cjs user_s=13.72 system_s=0.64 wall_s=11.24 cpu_pct=127% max_rss_kb=772340
+PASS tests/world-bilan-direction-reprise.cjs (12 s)
+::endgroup::
