@@ -50,11 +50,16 @@ func executer() -> void:
 	# Retour : rejouer la réponse snapshot du moteur, projetée avec l'historique déjà préparé.
 	var retour: Variant = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("CD_CONFR_RETOUR")))
 	verifier(retour is Dictionary and not retour.get("decisions", {}).get("preparation", {}).is_empty(), "Retour : le vrai dossier du prochain adversaire est chargé")
+	# La Préparation lit en fond la fiche du club adverse : sa réponse, si elle arrive après, remettrait le vrai
+	# dossier (adversaire inédit). On attend le moteur au repos puis on coupe l’arrivée des réponses.
+	await attendre_moteur()
+	app.bridge.model_changed.disconnect(Callable(app, "_receive_model"))
 	if retour is Dictionary:
 		app.last_command = "snapshot"
 		app._receive_model(retour)
 		app._render(false)
 	await poser(20)
+	verifier(app.model.get("decisions", {}).get("preparation", {}).get("headToHead", []).size() == 3, "Match retour : le dossier affiché porte les trois confrontations")
 	var pastilles_retour := lire_pastilles("Match retour")
 	print("CONFR ", JSON.stringify({"controles": controles, "failures": echecs, "pastilles": pastilles, "pastillesRetour": pastilles_retour}))
 	app.closing = true

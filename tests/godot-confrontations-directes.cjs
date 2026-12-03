@@ -48,7 +48,9 @@ test('Préparation : confrontations directes en pastilles V/N/D', { skip: !godot
       assert.deepEqual(recent, [], 'le troisième adversaire est inédit dans cette carrière Monde');
       attendu = recent.slice(0, 5).filter(r => Array.isArray(r.score) && r.score.length === 2).map(r => { const a = r.score[r.side || 0], b = r.score[1 - (r.side || 0)]; return a > b ? 'V' : a < b ? 'D' : 'N'; });
       jeu.call('save');
-      fs.writeFileSync(retour, JSON.stringify(projeterRetour(jeu, contexte, m)));
+      const projete = projeterRetour(jeu, contexte, m);
+      assert.equal(projete.decisions?.preparation?.headToHead?.length, 3, "le dossier de retour porte les trois confrontations");
+      fs.writeFileSync(retour, JSON.stringify(projete));
     } finally { jeu.fermer(); }
     const sortie = process.env.CD_CONFR_OUTPUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-confr-captures-'));
     fs.mkdirSync(sortie, { recursive: true });
