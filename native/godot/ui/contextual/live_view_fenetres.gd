@@ -261,8 +261,9 @@ func _ouvrir_fenetre(nom: String, titre: String, largeur: float, hauteur: float,
 func _fenetre_maintient_pause() -> bool:
 	return fenetre_ouverte() and bool(fenetre_hote.get_meta("pause_match", false))
 
+## Fiche, relecture ou réglages devant le direct : la reprise demandée part à leur fermeture.
 func reporter_reprise_fenetre() -> void:
-	if _fenetre_maintient_pause(): _reprendre_apres = true
+	if _fenetre_maintient_pause() or (is_instance_valid(page) and page.visible): _reprendre_apres = true
 
 func panneau_maintient_pause() -> bool:
 	return ((is_instance_valid(menu) and menu.visible) or (is_instance_valid(page) and page.visible)
