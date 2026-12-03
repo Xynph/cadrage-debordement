@@ -72,6 +72,7 @@ function factory(){
   return out;
  }
  const paye=(s,p)=>(s.staffEmployment?.contracts||[]).some(c=>c.staffId===p.id&&c.clubId===s.club&&c.endSeason>=s.season);
+ const postesPayes=(s,service)=>service.enPlus.filter(p=>!paye(s,p));
  // Bonus du club du manager pour un type ('progression', 'prevention', 'soins', 'observation') : fraction (0,05 = 5 %).
  function bonus(type,s=etat()){
   if(!s||!actif(s)||aucuneCible(s))return 0;
@@ -79,7 +80,7 @@ function factory(){
   return Math.round(repartition(s)[sv.id].enPlus.length*sv.parPoste*1000)/1000;
  }
  function salaireSemaine(s,r=repartition(s)){
-  return SERVICES.reduce((n,sv)=>n+r[sv.id].enPlus.filter(p=>!paye(s,p)).length*sv.salaire,0);
+  return SERVICES.reduce((n,sv)=>n+postesPayes(s,r[sv.id]).length*sv.salaire,0);
  }
  function coutObservation(s=etat()){return Math.round(OBSERVATION*(1-bonus('observation',s))/100)*100;}
  function niveauAttendu(s){
@@ -103,7 +104,7 @@ function factory(){
    return {id:sv.id,minimum,cible:vise[sv.id],max:MAX,occupes:couverts+x.enPlus.length,vises:minimum+vise[sv.id],
     fonctions:sv.fonctions.map(f=>({cle:f,minimum:completion.MINIMUM[f],ids:ids(x.fonctions[f])})),enPlus:ids(x.enPlus),surnombre:ids(x.surnombre),
     bonus:{type:sv.bonus,parPoste:sv.parPoste,total:Math.round(x.enPlus.length*sv.parPoste*1000)/1000},
-    salaire:{parPoste:sv.salaire,semaine:x.enPlus.filter(p=>!paye(s,p)).length*sv.salaire},avis:avis(s,sv,x,attendu)};
+    salaire:{parPoste:sv.salaire,semaine:postesPayes(s,x).length*sv.salaire},avis:avis(s,sv,x,attendu)};
   });
   // Direction du club (club-directions.cjs) : mêmes noms que la fiche du club et les courriers, pour l'organigramme.
   const d=s.clubDirections?.clubs?.[s.club],nom=p=>typeof p?.name==='string'&&p.name?p.name:null;
@@ -116,10 +117,13 @@ function factory(){
  }
  function validate(s){
   const st=s?.staffServices;if(st===undefined)return true;
+  const paie=st?.paie,ids=paie?.ids;
+  const idsValides=Array.isArray(ids)&&ids.length<=IDS.length*MAX&&new Set(ids).size===ids.length&&ids.every(id=>typeof id==='string'&&/^[A-Za-z0-9:._-]{1,240}$/.test(id));
   const ok=object(st)&&Object.keys(st).length===5&&st.version===VERSION&&Number.isSafeInteger(st.club)&&st.club>=0
    &&object(st.cibles)&&Object.keys(st.cibles).length===IDS.length&&IDS.every(id=>int(st.cibles[id],0,MAX))
    &&object(st.soins)&&Object.keys(st.soins).length<=80&&Object.entries(st.soins).every(([k,v])=>k.length<=240&&typeof v==='number'&&v>=0&&v<1)
-   &&(st.paie===null||object(st.paie)&&Object.keys(st.paie).length===2&&int(st.paie.season,1,100000)&&int(st.paie.week,0,200));
+   &&(paie===null||object(paie)&&int(paie.season,1,100000)&&int(paie.week,0,200)
+    &&(Object.keys(paie).length===2||Object.keys(paie).length===3&&idsValides));
   check(ok,'état invalide');return true;
  }
  function execute(command,payload){
@@ -165,8 +169,13 @@ function factory(){
   const st=s.staffServices,w=week(s);
   if(st.paie&&(st.paie.season>s.season||st.paie.season===s.season&&st.paie.week>=w))return 0;
   st.paie={season:s.season,week:w};
-  const montant=salaireSemaine(s);
-  if(montant>0&&typeof ledgerEntry==='function')ledgerEntry('Salaires du staff · postes en plus · semaine '+(w+1),-montant);
+  const r=repartition(s),montant=salaireSemaine(s,r);
+  if(montant>0&&typeof ledgerEntry==='function'){
+   ledgerEntry('Salaires du staff · postes en plus · semaine '+(w+1),-montant);
+   if(typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s)){
+    st.paie.ids=SERVICES.flatMap(sv=>postesPayes(s,r[sv.id]).map(p=>p.id));
+   }
+  }
   return montant;
  }
  const api=Object.freeze({RULES,bonus,coutObservation,facteurPrevention});

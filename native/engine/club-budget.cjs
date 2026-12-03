@@ -476,7 +476,8 @@ const MARGE_PLANCHER = 0.03;
 // Mesure du 25/11/2026 (carrière Monde réelle, graine 4242, saison 3, club du manager en Pro D2) : budget voté à +1,17 M€,
 // train de vie de 0,42 M€ dépensé sur cette base, saison finie à -102 k€ ; ces charges manquaient à la saison connue.
 function surcoutReference(centre, staff) {
-  const surStaff = staff && Number.isFinite(staff.annuel) && Number.isFinite(staff.reference) ? (staff.annuel - staff.reference) * (1 + COTISATIONS) : 0;
+  const annuelStaff = staff?.annuelAvantAdoption ?? staff?.annuel;
+  const surStaff = Number.isFinite(annuelStaff) && Number.isFinite(staff.reference) ? (annuelStaff - staff.reference) * (1 + COTISATIONS) : 0;
   const surCentre = centre ? centre.cout - centre.aide - centre.referenceNette : 0;
   return Math.max(0, surStaff) + Math.max(0, Number.isFinite(surCentre) ? surCentre : 0);
 }
@@ -523,7 +524,7 @@ function semaine({ forces, clubId, masseHebdo, semaines, domicile, alea, libelle
     // Staff payé sur les mêmes semaines que les joueurs ; le train de vie (excédent dépensé) a sa propre ligne, les
     // économies d'un club en déficit réduisent son fonctionnement.
     const paieStaff = rond(staff.annuel / semaines);
-    ecritures.push({ title: libelle + ' · ' + LIBELLE_STAFF, amount: -paieStaff });
+    if (staff.annuel > 0) ecritures.push({ title: libelle + ' · ' + LIBELLE_STAFF, amount: -paieStaff });
     ecritures.push({ title: libelle + ' · Cotisations', amount: -rond((salaires + paieStaff) * COTISATIONS) });
     const reste = fonctionnementAnnuel(annuel) - centre.referenceNette - staff.reference * (1 + COTISATIONS) + Math.min(0, train);
     ecritures.push({ title: libelle + ' · ' + LIBELLE_FONCTIONNEMENT, amount: -rond(Math.max(0, reste) / semaines) });
@@ -673,7 +674,7 @@ const annonceClauses = (sens, avant, apres, touches) => sens < 0
 //   compte : compteur du club ; tresorerie : caisse actuelle ; reste : semaines restantes ;
 //   receptionsRestantes : matchs de saison régulière à domicile encore à jouer ; rang, taille : classement actuel.
 //   billets : billetterie réelle {abonnementsHebdo, attendu} (même calcul que les écritures de la semaine) ; staff : masseStaff.
-function prevision({ forces, clubId, compte, tresorerie, masseHebdo, semaines, reste, receptions, receptionsRestantes, rang, taille, billets = null, staff = null, formation = null, paieNominative = 0 }) {
+function prevision({ forces, clubId, compte, tresorerie, masseHebdo, semaines, reste, receptions, receptionsRestantes, rang, taille, billets = null, staff = null, formation = null, paieNominative = 0, forfaitDejaPaye = 0 }) {
   const { force, regle, annuel, modele } = regleDe(forces, clubId), division = force.division, masseAnnuelle = Math.round(masseHebdo * 52);
   const prime = primeClassement(division, rang, taille), reels = Number.isFinite(billets?.abonnementsHebdo) && Number.isFinite(billets?.attendu);
   const fixes = (modele * (regle.partenaires + regle.ligue * (1 - PART_PRIME) + regle.divers + (reels ? 0 : regle.billetterie * PART_ABONNEMENTS)) + (Number.isFinite(compte.aideRelegation) ? compte.aideRelegation : 0)) / semaines + (reels ? billets.abonnementsHebdo : 0);
@@ -690,7 +691,7 @@ function prevision({ forces, clubId, compte, tresorerie, masseHebdo, semaines, r
     ecoulees: Number.isInteger(compte.semainesComptees) ? compte.semainesComptees : 0 });
   const ecartTrain = prime - rond(regle.moyenne * regle.ligue * PART_PRIME) - Math.max(0, -horsBudget) - Math.max(0, investi) + manque - surcoutReference(centreFormation(annuel, division, formation), staff);
   const fonctionnement = fonctionnementAnnuel(annuel) + ajustement(annuel, masseHebdo * 52, compte.enveloppe, margeTrain(division, annuel, 0, -horsBudget), null, ecartTrain, MARGE_PLANCHER * annuel) + investi + ecartStaff;
-  const chargesPrevues = rond(compte.charges + (masseHebdo * 52 / semaines * (1 + COTISATIONS) + fonctionnement / semaines) * reste) + paieNominative * reste;
+  const chargesPrevues = rond(compte.charges + (masseHebdo * 52 / semaines * (1 + COTISATIONS) + fonctionnement / semaines) * reste) + paieNominative * reste - (reste > 0 ? forfaitDejaPaye : 0);
   const ligue = regles({ division, masseAnnuelle, recettes: recettesPrevues });
   const resultatPrevu = rond(recettesPrevues - chargesPrevues + horsBudget - ligue.amende);
   const apportPrevu = apportProprietaire(compte, Math.max(0, -resultatPrevu), compte.depart + resultatPrevu).apport;
@@ -933,20 +934,26 @@ function budgetEmploiStaff(){
  return budgetMonde()&&S.staffEmployment&&!globalThis.nativeAnciennePaieStaffMonde?nativeSystems.domain('staffEmployment'):null;
 }
 function budgetPaieNominative(c){
- return budgetEmploiStaff()?.contractsFor(S,c.id).reduce((total,contrat)=>total+contrat.salary,0)??0;
+ return budgetEmploiStaff()?.payrollForecast(S,c.id)??{hebdo:0,dejaAuForfait:0};
 }
 function budgetStaff(c){
  if(budgetFrance()||!Array.isArray(S.staffCareer?.people))return null;
  let gens=[];for(const p of S.staffCareer.people.flat())if(p&&p.historical!==true&&p.clubId===c.id)gens.push(p);
  if(!gens.length)return null;
- const emploi=budgetEmploiStaff();
- // Un ancien journal doit retrouver les charges ordinaires effectivement comptées à l'époque.
- const contrats=emploi?emploi.contractsFor(S,c.id):c.id===S.club?S.staffEmployment?.contracts.filter(k=>k&&k.clubId===c.id&&k.endSeason>=S.season):null;
- if(contrats?.length){const payes=new Set(contrats.map(k=>k.staffId));gens=gens.filter(p=>!payes.has(p.id));}
  // Staff par service (PR #1192, postes en plus) : les membres tenant un poste en plus y sont payés au forfait du service
  // (« Salaires du staff · postes en plus ») ; ils ne sont pas payés une seconde fois ici. Lu sur sa projection publique.
  if(c.id===S.club&&S.staffServices){const ids=budgetStaffPostesEnPlus();if(ids.size)gens=gens.filter(p=>!ids.has(p.id));}
- const r=nativeClubBudget.masseStaff(gens,budgetLigue(c.id),Number.isFinite(S.clubBudget?.clubs?.[c.id]?.base)?S.clubBudget.clubs[c.id].base:c.base);
+ const emploi=budgetEmploiStaff();
+ // Un ancien journal doit retrouver les charges ordinaires effectivement comptées à l'époque.
+ const contrats=emploi?emploi.contractsFor(S,c.id):c.id===S.club?S.staffEmployment?.contracts.filter(k=>k&&k.clubId===c.id&&k.endSeason>=S.season):null;
+ const payes=new Set(contrats?.map(k=>k.staffId)),division=budgetLigue(c.id),base=S.clubBudget?.clubs?.[c.id]?.base;
+ const masse=personnes=>nativeClubBudget.masseStaff(personnes,division,Number.isFinite(base)?base:c.base);
+ const r=masse(payes.size?gens.filter(p=>!payes.has(p.id)):gens);
+ if(emploi&&payes.size){
+  // L'adoption remplace la paie ordinaire, en conservant la référence retranchée du fonctionnement et le calcul du train de vie.
+  const adoptes=masse(gens.filter(p=>payes.has(p.id)));
+  if(adoptes.membres)return {annuel:r.annuel,reference:r.reference+adoptes.reference,annuelAvantAdoption:r.annuel+adoptes.annuel};
+ }
  return r.membres?{annuel:r.annuel,reference:r.reference}:null;
 }
 // Billetterie réelle (carrière Monde) : prix du billet (division et politique du club ; les clubs gérés restent à la politique
@@ -1152,10 +1159,10 @@ function budgetBilletterieCommande(command,p){
  }else throw Error('Commande de billetterie inconnue.');
  return true;
 }
-function budgetCalculPrevision(forces,repere,paieNominative){
+function budgetCalculPrevision(forces,repere,paie){
  const b=S.clubBudget,c=club(),semaines=wageForecastWeeks(),k=repere.classement[c.id]||b.clubs[c.id];
  return budgetCopie(nativeClubBudget.prevision({forces,clubId:c.id,compte:b.clubs[c.id],tresorerie:c.cash,masseHebdo:budgetMasse(c),semaines,reste:Math.max(0,semaines-b.semaines),
-  receptions:repere.receptions[c.id]||12,receptionsRestantes:repere.restantes[c.id]||0,rang:k.rang,taille:k.taille,billets:budgetBillets(c,null,repere),staff:budgetStaff(c),formation:budgetCentre(c),paieNominative}));
+  receptions:repere.receptions[c.id]||12,receptionsRestantes:repere.restantes[c.id]||0,rang:k.rang,taille:k.taille,billets:budgetBillets(c,null,repere),staff:budgetStaff(c),formation:budgetCentre(c),paieNominative:paie.hebdo,forfaitDejaPaye:paie.dejaAuForfait}));
 }
 function budgetPrevoir(forces,repere){
  const b=S.clubBudget,r=budgetCalculPrevision(forces,repere,budgetPaieNominative(club()));
@@ -1556,13 +1563,13 @@ function budgetProfondeur(){
 function budgetFinance(hebdoFormation,hebdoPartenaire,entretien){
  const b=S.clubBudget;
  if(!budgetActif()||!budgetLisible(b)||b.saison!==S.season||!b.prevision)return null;
- const forces=budgetForces(),c=club(),masse=budgetMasse(c),semaines=wageForecastWeeks(),repere=budgetRepere(),paieNominative=budgetPaieNominative(c);
+ const forces=budgetForces(),c=club(),masse=budgetMasse(c),semaines=wageForecastWeeks(),repere=budgetRepere(),paie=budgetPaieNominative(c);
  const staff=budgetStaff(c),type=budgetCopie(nativeClubBudget.semaine({forces,clubId:c.id,masseHebdo:masse,semaines,domicile:false,alea:0.5,libelle:'',gere:true,formation:budgetCentre(c),billets:budgetBillets(c,null,repere),staff})),somme=f=>type.filter(f).reduce((s,e)=>s+e.amount,0);
  // Les adoptions ou ruptures entre deux clôtures doivent aussitôt compter dans l'écran Finances.
- const prevision=budgetEmploiStaff()&&S.staffEmployment.clubs.some(e=>e.clubId===c.id)?budgetCalculPrevision(forces,repere,paieNominative).prevision:b.prevision;
+ const prevision=budgetEmploiStaff()&&S.staffEmployment.clubs.some(e=>e.clubId===c.id)?budgetCalculPrevision(forces,repere,paie).prevision:b.prevision;
  // Charges hors joueurs : tout ce que la semaine type débite, moins les salaires des joueurs et leurs cotisations.
- const salaires=chiffresMasse().chargeHebdo,fonctionnement=Math.max(0,-somme(e=>e.amount<0)-salaires)+paieNominative,centre=-somme(e=>/Centre de formation/.test(e.title)),recettes=somme(e=>e.amount>0)+hebdoPartenaire;
- const staffHebdo=-somme(e=>e.title.endsWith(nativeClubBudget.LIBELLE_STAFF)),staffCharge=Math.round(staffHebdo*(1+nativeClubBudget.COTISATIONS)/100)*100+paieNominative;
+ const salaires=chiffresMasse().chargeHebdo,fonctionnement=Math.max(0,-somme(e=>e.amount<0)-salaires)+paie.hebdo,centre=-somme(e=>/Centre de formation/.test(e.title)),recettes=somme(e=>e.amount>0)+hebdoPartenaire;
+ const staffHebdo=-somme(e=>e.title.endsWith(nativeClubBudget.LIBELLE_STAFF)),staffCharge=Math.round(staffHebdo*(1+nativeClubBudget.COTISATIONS)/100)*100+paie.hebdo;
  return {weeklyWages:salaires,weeklyIncome:recettes,weeklyCosts:salaires+fonctionnement+hebdoFormation+entretien,baseForecast:prevision.tresoreriePrevue,
   notice:'Prévision de fin de saison : recettes, charges, prime de classement et soutien du propriétaire compris ; transferts à venir non comptés.',
   budget:{...budgetCopie(prevision),fonctionnementHebdo:fonctionnement,centreFormationHebdo:centre,staffHebdo:staffCharge,semainesDePaie:semaines,plancherSalaire:budgetPlancherHebdo()}};

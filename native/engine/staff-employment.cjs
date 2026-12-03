@@ -56,13 +56,27 @@ function factory(){
  function contractsFor(s,clubId){
   return s.staffEmployment?.contracts.filter(c=>c.clubId===clubId&&validContract(s,c))||[];
  }
+ function forfaitSemaine(s){
+  const p=s.staffServices?.paie;
+  return s.worldMode&&!globalThis.nativeAnciennePaieStaffMonde&&p?.season===s.season&&p.week===week(s)?p.ids??[]:[];
+ }
+ function payrollForecast(s,clubId){
+  const forfait=s.staffServices?.club===clubId&&!paid(s)?forfaitSemaine(s):[];
+  let hebdo=0,dejaAuForfait=0;
+  for(const c of contractsFor(s,clubId)){
+   hebdo+=c.salary;
+   if(forfait.includes(c.staffId))dejaAuForfait+=c.salary;
+  }
+  return {hebdo,dejaAuForfait};
+ }
  function postPayroll(s,clubId,amount,title){
   if(clubId===s.club)ledgerEntry(title,-amount);else s.clubs[clubId].cash-=amount;
  }
  function payroll(s,post=postPayroll){
   if(!s?.staffEmployment)return false;const st=s.staffEmployment,w=week(s),last=st.lastPayroll;
   if(last&&(last.season>s.season||last.season===s.season&&last.week>=w))return false;
-  const totals=new Map();for(const c of st.contracts)if(validContract(s,c))totals.set(c.clubId,(totals.get(c.clubId)||0)+c.salary);
+  const forfait=forfaitSemaine(s),totals=new Map();
+  for(const c of st.contracts)if(validContract(s,c)&&(c.clubId!==s.staffServices?.club||!forfait.includes(c.staffId)))totals.set(c.clubId,(totals.get(c.clubId)||0)+c.salary);
   const title='Salaires du staff · semaine '+(w+1);
   for(const [clubId,amount]of totals){post(s,clubId,amount,title);st.payments.push({season:s.season,week:w,clubId,amount});}
   st.payments=st.payments.slice(-256);st.lastPayroll={season:s.season,week:w};return true;
@@ -77,6 +91,6 @@ function factory(){
   if(domain&&!domain.execute.__employment){const prior=domain.execute;domain.execute=function(command,p){const s=state();if(!delegating&&s&&enabled(s)&&(['staff_hire','staff_renew'].includes(command)||['staff_release','staff_retire'].includes(command)&&s.staffEmployment.contracts.some(c=>c.staffId===p?.staffId&&c.clubId===s.club&&validContract(s,c))))check(false,'utilise le contrat rémunéré et son devis');return prior.apply(this,arguments);};domain.execute.__employment=true;}
   if(typeof financeWeek==='function'&&!financeWeek.__employment){const prior=financeWeek;const wrapped=function(){const result=prior.apply(this,arguments);payroll(state());return result;};Object.assign(wrapped,prior);wrapped.__employment=true;financeWeek=wrapped;}return true;
  }
- return {execute,project,validate,installHooks,payroll,contractsFor};
+ return {execute,project,validate,installHooks,payroll,contractsFor,payrollForecast};
 }
 module.exports={files,commands,factory};
