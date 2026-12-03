@@ -1,4 +1,5 @@
 'use strict';
+const completion = require('./staff-completion.cjs');
 // Staff du club joué renouvelé par le directeur sportif (décision de Léo, 17/11/2026, suite de #874 et #875).
 //
 // Mesure de #875 : avec un manager passif, le club joué n'a plus personne aux postes entraîneur, adjoint, formation,
@@ -17,6 +18,7 @@
 
 const FENETRE = Object.freeze({ debut: 3, fin: 6 });
 const ROLES = Object.freeze(['coach', 'assistant', 'formation', 'scout', 'analyst', 'medical', 'fitness', 'support']);
+const MEDICAL_MINIMUM = { doctor: completion.MINIMUM.doctor, physio: completion.MINIMUM.physio };
 const RAISONS = Object.freeze({
   solide: 'il tient son poste',
   continuite: 'pas mieux à notre portée sur le marché',
@@ -32,8 +34,30 @@ function plafondNiveau(base, consigne) {
   return Math.max(55, Math.min(85, Math.round(b + 8 - (consigne === 'econome' ? 5 : 0))));
 }
 
-// Plan pur des fins de contrat. membres : {id, role, estime, age, ansMax} (ansMax : saisons avant la retraite) ;
+// Réserve les échéances qui complètent la couverture sans compter deux fois un membre polyvalent.
+function reserverMedical(tries, restants) {
+  const retenus = restants.slice(), reserves = new Set();
+  const couverts = membres => {
+    const { doctor, physio } = completion.coverage(membres, MEDICAL_MINIMUM);
+    return doctor + physio;
+  };
+  let places = couverts(retenus);
+  for (const m of tries) {
+    if (places === MEDICAL_MINIMUM.doctor + MEDICAL_MINIMUM.physio) break;
+    if (m.role !== 'medical' || m.ansMax < 2) continue;
+    const apres = couverts([...retenus, m]);
+    if (apres > places) {
+      retenus.push(m);
+      reserves.add(m.id);
+      places = apres;
+    }
+  }
+  return reserves;
+}
+
+// Plan pur des fins de contrat. membres : {id, role, roleLabel, estime, age, ansMax} (ansMax : saisons avant la retraite) ;
 // x : {base, besoin{role:n}, restants{role:n} (membres encore sous contrat la saison prochaine),
+//      restantsMedicaux (membres médicaux encore sous contrat et actifs la saison prochaine),
 //      marche{role: notes estimées des candidats libres à la portée du club (liste, ou une seule note)}}.
 // Un même candidat libre ne justifie qu'un seul départ (gros staffs japonais, 25/11/2026 : le meilleur libre du poste
 // justifiait des dizaines de départs « le marché offre mieux », réembauchés à l'été) : chaque départ « mieux » réserve
@@ -42,14 +66,17 @@ function planifier(membres, x) {
   const gardes = {}, out = [], marche = {};
   for (const [role, v] of Object.entries(x.marche || {})) marche[role] = [].concat(v).filter(Number.isFinite).sort((a, b) => b - a);
   const tries = membres.slice().sort((a, b) => b.estime - a.estime || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  for (const m of tries) {
+  const reserves = reserverMedical(tries, x.restantsMedicaux ?? []);
+  const ordre = tries.filter(m => reserves.has(m.id)).concat(tries.filter(m => !reserves.has(m.id)));
+  for (const m of ordre) {
     const besoin = x.besoin[m.role] ?? 0, deja = (x.restants[m.role] ?? 0) + (gardes[m.role] ?? 0);
     const libre = marche[m.role]?.[0];
+    const reserve = reserves.has(m.id);
     let d;
     if (m.ansMax < 2) d = { decision: 'libere', raison: 'retraite' };
-    else if (deja >= besoin) d = { decision: 'libere', raison: 'surnombre' };
+    else if (!reserve && deja >= besoin) d = { decision: 'libere', raison: 'surnombre' };
     // Stabilité : seul un membre faible pour le club est remplacé, et seulement si le marché offre nettement mieux.
-    else if (m.estime < x.base - 5 && libre !== undefined && libre >= m.estime + 8) { d = { decision: 'libere', raison: 'mieux' }; marche[m.role].shift(); }
+    else if (!reserve && m.estime < x.base - 5 && libre !== undefined && libre >= m.estime + 8) { d = { decision: 'libere', raison: 'mieux' }; marche[m.role].shift(); }
     else {
       const ans = Math.min(m.age <= 58 ? 3 : 2, m.ansMax);
       d = { decision: 'prolonge', raison: m.estime >= x.base - 5 ? 'solide' : 'continuite', ans };
@@ -112,11 +139,12 @@ function dsStaffObserver(forcee){
   const echeance=miens.filter(p=>p.contractEnd===S.season&&!decides.has(p.id));
   if(echeance.length){
    const restants={};for(const p of miens)if(p.contractEnd>S.season)restants[p.role]=(restants[p.role]||0)+1;
+   const restantsMedicaux=miens.filter(p=>p.role==='medical'&&p.contractEnd>S.season&&p.retireAge-p.age>=2);
    // Candidats libres à sa portée, du meilleur au moins bon ; ceux déjà promis à un départ « mieux » cette saison restent réservés.
    const marche={},promis={};for(const x of bureau.decisions)if(x.raison==='mieux')promis[x.role]=(promis[x.role]||0)+1;
    for(const p of libres())if(p.level<=plafond)(marche[p.role]||(marche[p.role]=[])).push(dsStaffEstime(p,ev));
    for(const r in marche)marche[r]=marche[r].sort((a,b)=>b-a).slice(promis[r]||0);
-   const plan=nativeStaffRenouvellement.planifier(echeance.map(p=>({id:p.id,role:p.role,estime:dsStaffEstime(p,ev),age:p.age,ansMax:p.retireAge-p.age})),{base:c.base,besoin,restants,marche});
+   const plan=nativeStaffRenouvellement.planifier(echeance.map(p=>({id:p.id,role:p.role,roleLabel:p.roleLabel,estime:dsStaffEstime(p,ev),age:p.age,ansMax:p.retireAge-p.age})),{base:c.base,besoin,restants,restantsMedicaux,marche});
    for(const d of plan){
     const p=echeance.find(x=>x.id===d.id);let decision=d.decision,raison=d.raison;
     if(decision==='prolonge'&&!dsStaffSigner('renew',p,d.ans)){decision='libere';raison='budget';lot.refus++;}
