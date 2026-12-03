@@ -436,10 +436,10 @@ function factory(){
   const held=nativePositionAptitudes.assignFront(new Map(open.map(slot=>[slot,rest.filter(p=>slotOk(p,slot))])),open);
   return {open,impossible:open.filter(slot=>!held.has(slot))};
  }
- // Impasse de quota (League One, joueurs inscrits) : aucune place impossible, la feuille manque seulement d'A-1. Le
- // manager ne peut pas appeler d'espoir : chemin d'avant la composition « comme FM » (feuille déclarée complète, le
- // staff complète au coup d'envoi), sinon la carrière resterait bloquée.
- function quotaImpasse(s,r){return !!r&&!r.impossible.length&&ownRegistered(s);}
+ // Impasse d'un club qui inscrit ses joueurs (League One) : le manager ne peut pas appeler d'espoir et le quota (14 A-1,
+ // au plus 6 B/C) peut rendre toute feuille illégale, avec ou sans place impossible. Chemin d'avant la composition
+ // « comme FM » (feuille déclarée complète, le staff complète au coup d'envoi), sinon la carrière resterait bloquée.
+ function quotaImpasse(s,r){return !!r&&ownRegistered(s);}
  // Feuille du manager prête malgré l'impasse : chaque place encore ouverte est impossible (le centre la couvrira).
  function manualImpasse(s){const r=ownImpossibleSlots(s);return quotaImpasse(s,r)||!!r&&r.impossible.length>0&&r.impossible.length===r.open.length;}
  function emergencyOwnSheet(s){
