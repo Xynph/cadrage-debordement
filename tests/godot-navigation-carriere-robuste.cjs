@@ -7,7 +7,7 @@ const { spawnSync } = require('node:child_process');
 const Monde = require('./helpers/carriere-monde.cjs');
 
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
-assert.ok(godot, 'CD_GODOT_EXECUTABLE doit désigner le SDK Godot');
+if (!godot) { console.log('SKIP godot-navigation-carriere-robuste.cjs : SDK Godot absent (CD_GODOT_EXE ou CD_GODOT_EXECUTABLE).'); process.exit(0); }
 const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-navigation-carriere-'));
 const sauvegarde = path.join(profil, 'carriere.json');
 const preparation = path.join(profil, 'preparation');

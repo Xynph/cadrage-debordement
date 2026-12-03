@@ -7,7 +7,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const Monde = require('./helpers/carriere-monde.cjs');
 
-test('Staff : rouvrir le devis pendant une prolongation et réessayer après un refus', () => {
+test('Staff : rouvrir le devis pendant une prolongation et réessayer après un refus', { skip: !(process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE) && 'SDK Godot requis' }, () => {
   const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
   assert.ok(godot, 'Renseigner CD_GODOT_EXECUTABLE');
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-staff-reponse-'));

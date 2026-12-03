@@ -7,7 +7,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
-test('Accueil et recherche en carrière Monde', () => {
+test('Accueil et recherche en carrière Monde', { skip: !(process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE) && 'SDK Godot requis' }, () => {
   const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
   assert.ok(godot, 'CD_GODOT_EXECUTABLE doit désigner le SDK Godot');
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-recherche-entree-'));
