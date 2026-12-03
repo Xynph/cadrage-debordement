@@ -156,7 +156,9 @@ function command(request, host) {
     host.bridge = host.create(host.options);
     return { ...current(), reopened: true };
   } catch (error) {
-    return { id, ok: false, model: null, error: error.message, careerSlots: (() => { try { return describe(); } catch { return { active: null, saved: [] }; } })() };
+    // Profil refusé (illisible, trop volumineux) : les carrières rangées restent listées.
+    const attempt = (read, fallback) => { try { return read(); } catch { return fallback; } };
+    return { id, ok: false, model: null, error: error.message, careerSlots: { active: attempt(() => active(dataDir), null), saved: attempt(() => list(dataDir), []) } };
   }
 }
 module.exports = { CAREER_KEYS, list, active, stash, restore, remove, summarize, command };

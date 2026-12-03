@@ -202,10 +202,19 @@ function createBridge(options={}){
   const obsoleteCopies=values=>CAREER_STATE_KEYS.slice(1).every(key=>!Object.hasOwn(values,key)||obsoleteText(values[key]));
   const obsoleteStore=values=>obsoleteText(values?.['bdt-v1'])&&obsoleteCopies(values);
   let changed=false;
+  // Journal d'actions en attente, lié à l'empreinte du profil lu : réécrire le profil le rendrait étranger (décisions
+  // confirmées perdues). Les secours d'anciens modes d'une carrière Monde attendent alors un démarrage sans journal.
+  const pendingJournal=!!journal&&(()=>{try{const status=journal.read(loadedSha).status;return status!=='absent'&&status!=='vide';}catch{return true;}})();
   const activeObsolete=legacyEdition(active)&&obsoleteCopies(store);
   if(activeObsolete){for(const key of [...CAREER_STATE_KEYS,...CAREER_SIDE_KEYS])delete store[key];changed=true;}
-  else for(const key of CAREER_STATE_KEYS.slice(1))if(obsoleteText(store[key])){delete store[key];changed=true;}
-  if(changed&&fs.existsSync(file)){const temp=path.join(dataDir,'donnees.tmp-'+randomUUID());fs.writeFileSync(temp,JSON.stringify({protocol:1,seed,clock,store}));fs.renameSync(temp,file);}
+  else if(!pendingJournal)for(const key of CAREER_STATE_KEYS.slice(1))if(obsoleteText(store[key])){delete store[key];changed=true;}
+  if(changed&&fs.existsSync(file)){
+   // Échec (disque plein, verrou) : le profil sur disque reste celui lu, la carrière en mémoire est déjà nettoyée et la
+   // prochaine sauvegarde complète l'écrit. Réussite sans journal en attente : le journal suit le profil réécrit.
+   const temp=path.join(dataDir,'donnees.tmp-'+randomUUID()),text=JSON.stringify({protocol:1,seed,clock,store});
+   try{fs.writeFileSync(temp,text);fs.renameSync(temp,file);if(journal&&!pendingJournal)loadedSha=actionJournal.sha256(text);}
+   catch{try{fs.unlinkSync(temp);}catch{}}
+  }
   const previous=path.join(dataDir,'donnees-precedentes.json');
   try{if(fs.existsSync(previous)&&obsoleteStore(JSON.parse(profileSafety.readProfile(previous)).store)){fs.unlinkSync(previous);changed=true;}}catch{}
   try{if(profileSafety.purge(obsoleteState,obsoleteStore).length)changed=true;}catch{}

@@ -52,6 +52,29 @@ function legacyBackupOffset(bytes, afterBackup = false) {
   return -1;
 }
 
+// Noms des champs du profil (profondeur 1) et du niveau en dessous (profondeur 2), doublons compris.
+function jsonKeys(bytes) {
+  const keys = { top: [], store: [] };
+  let depth = 0;
+  for (let i = 0; i < bytes.length;) {
+    const start = i, byte = bytes[i++];
+    if (byte === 123 || byte === 91) depth++;
+    if (byte === 125 || byte === 93) depth--;
+    if (byte !== 34) continue;
+    while (i < bytes.length) {
+      const current = bytes[i++];
+      if (current === 34) break;
+      if (current === 92) i++;
+    }
+    if (depth !== 1 && depth !== 2) continue;
+    let colon = i;
+    while (colon < bytes.length && [9, 10, 13, 32].includes(bytes[colon])) colon++;
+    if (bytes[colon] !== 58) continue;
+    (depth === 1 ? keys.top : keys.store).push(JSON.parse(bytes.toString('utf8', start, i)));
+  }
+  return keys;
+}
+
 // Dans les profils natifs, chaque valeur du store est déjà une chaîne JSON échappée.
 // Isoler la copie brute permet d'appliquer le plafond habituel au profil avant tout JSON.parse
 // du profil entier. La consultation laisse le fichier et l'empreinte du journal intacts.
@@ -92,7 +115,15 @@ function readLegacyProfile(fd, size, hash) {
   // Un deuxième store ou une deuxième copie pourrait masquer le champ compacté.
   if (legacyBackupOffset(after, true) >= 0) tooLarge();
   const compact = Buffer.concat([before, replacement, after]);
-  if (JSON.parse(utf8.decode(compact)).store?.['bdt-before-import'] !== packed || fs.fstatSync(fd).size !== size) tooLarge();
+  const saved = JSON.parse(utf8.decode(compact));
+  if (saved.store?.['bdt-before-import'] !== packed || fs.fstatSync(fd).size !== size) tooLarge();
+  // Les sauvegardes suivantes ne réécrivent que protocol, seed, clock et store (chaînes) : tout autre champ, ou une
+  // clé en double, serait perdu. Le profil est alors refusé comme avant, sans rien modifier.
+  const keys = jsonKeys(compact);
+  if (keys.top.length !== 4 || ['protocol', 'seed', 'clock', 'store'].some(key => !keys.top.includes(key))
+    || new Set(keys.store).size !== keys.store.length || keys.store.length !== Object.keys(saved.store).length
+    || saved.protocol !== 1 || typeof saved.seed !== 'number' || typeof saved.clock !== 'number'
+    || Object.values(saved.store).some(value => typeof value !== 'string')) tooLarge();
   if (hash) hash.update(before).update(quoted).update(after);
   return compact;
 }

@@ -26,24 +26,41 @@ try {
 
   function writeOversized(homonym, backup) {
     profile.store[key] = backup;
-    fs.writeFileSync(file, JSON.stringify({ other: { store: { [key]: homonym } }, ...profile }));
+    fs.writeFileSync(file, JSON.stringify(homonym === null ? profile : { other: { store: { [key]: homonym } }, ...profile }));
     // Espaces JSON valides : dépasser le plafond réel sans modifier les données de carrière.
     const remaining = LIMITS.profile + 1 - fs.statSync(file).size;
-    assert.ok(remaining > 0);
-    fs.appendFileSync(file, ' '.repeat(remaining));
+    if (homonym !== raw) assert.ok(remaining > 0);
+    if (remaining > 0) fs.appendFileSync(file, ' '.repeat(remaining));
+    assert.ok(fs.statSync(file).size > LIMITS.profile);
   }
 
   writeOversized(raw, packed);
   assert.throws(() => safety.readProfile(file), /volumineux/, 'une copie déjà compacte ne justifie aucune dérogation');
   assert.equal(fs.statSync(file).size, LIMITS.profile + 1);
 
-  writeOversized('note du manager', raw);
+  // Export Monde sain dans un champ homonyme hors du store : les sauvegardes ne réécrivent que protocol, seed, clock
+  // et store ; le profil est donc refusé comme avant, et rien n'est écrit (aucune copie de l'export perdue).
+  writeOversized(raw, raw);
+  const original = fs.readFileSync(file);
+  const precedent = path.join(dir, 'donnees-precedentes.json');
+  const secours = () => fs.existsSync(precedent) ? require('node:crypto').createHash('sha256').update(fs.readFileSync(precedent)).digest('hex') : null;
+  const secoursAvant = secours();
+  assert.throws(() => safety.readProfile(file), /volumineux/, 'un champ que les sauvegardes ne réécrivent pas interdit la dérogation');
+  jeu = ouvrir({ dataDir: temp, testVm: true, leanModel: true });
+  assert.equal(jeu.call('snapshot').meta.recoveryRequired, true);
+  assert.equal(jeu.brut('save').ok, false);
+  assert.equal(jeu.brut('save').ok, false);
+  jeu.fermer();
+  jeu = null;
+  assert.ok(original.equals(fs.readFileSync(file)), 'profil et export homonyme intacts');
+  assert.equal(secours(), secoursAvant, 'sauvegarde précédente intacte');
+
+  writeOversized(null, raw);
   const read = JSON.parse(safety.readProfile(file));
-  assert.equal(read.other.store[key], 'note du manager');
   assert.ok(read.store[key] === packed, 'seule la copie avant import du profil est compactée');
   assert.ok(read.store['bdt-v1'] === profile.store['bdt-v1']);
   assert.equal(fs.statSync(file).size, LIMITS.profile + 1);
-  console.log('Profil Monde : champ homonyme conservé et dérogation limitée à store.bdt-before-import.');
+  console.log('Profil Monde : champ homonyme refusé sans écriture et dérogation limitée à store.bdt-before-import.');
 } finally {
   jeu?.fermer();
   fs.rmSync(temp, { recursive: true, force: true });

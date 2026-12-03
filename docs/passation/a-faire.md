@@ -105,6 +105,10 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
   5. Ancien journal de match, disque plein après son archivage : au second clic, le jeu reprend une décision plus ancienne ; la dernière ne reste que dans l'archive (`worker.cjs` ~l.1988).
 - Affichage :
   6. Rangement interrompu puis préférence restaurée hors du jeu : après une décision sauvegardée, le même club apparaît à la fois actif et rangé (`career-slots.cjs` ~l.128).
+- Relevés par la relecture de la petite PR (**déjà sur `main`**) :
+  7. Ancienne carrière au principal, club Monde 102 seulement dans le secours : accueil vide, et créer le club 103 fait passer les copies du 102 de une à zéro (`worker.cjs` ~l.896, écriture du secours).
+  8. Toute première écriture au-delà du plafond : « La dernière sauvegarde est conservée. » s'affiche alors qu'aucune sauvegarde n'existe (`profile-safety.cjs` ~l.14).
+- Le jeu annonce "8 copies" de sécurité ; huit vraies copies Monde dépasseraient sans doute 256 Mio : à mesurer (signalé, non mesuré).
 - Risques rares avec un outil extérieur qui restaure un fichier dans une fenêtre étroite : principal remplacé entre la comparaison et la suppression du temporaire (`profile-safety.cjs` ~l.222) ; carrière restaurée juste après le dernier contrôle de confirmation (`worker.cjs` ~l.1233).
 - Texte à ne pas reprendre tel quel : « Reprendre la dernière sauvegarde lisible ? » promet un ordre que le moteur ne garantit pas.
 - Faire : petites PR, **une perte à la fois**, en commençant par 1 à 3 ; pour chacune, un test rouge sur `main` (ou sur la branche) puis vert, et une contre-relecture. Rapport complet : relecture n°4 du 03/12/2026 (atelier Codex).
