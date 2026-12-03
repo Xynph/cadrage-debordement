@@ -449,9 +449,7 @@ static func _ligne_club(app: Control, corps: GridContainer, club: Dictionary, in
 	b.set_meta("recherche", "%s %s %s %s" % [G.club_name(club), str(club.get("abbr", "")), str(club.get("city", "")), str(club.get("stadium", ""))])
 	b.set_meta("club", club)
 	b.accessibility_name = G.club_name(club)
-	b.accessibility_description = "Niveau %s" % str(_palier(club).texte)
-	if choisi:
-		b.accessibility_description += " · club choisi"
+	b.accessibility_description = "club choisi" if choisi else ""
 	b.gui_input.connect(func(event: InputEvent):
 		var souris := event as InputEventMouseButton
 		if souris != null and souris.double_click and souris.button_index == MOUSE_BUTTON_LEFT and choisi:

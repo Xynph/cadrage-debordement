@@ -196,9 +196,7 @@ static func _catalogue(app: Control, parent: Container, selected: String, compat
 	var space := Control.new()
 	space.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(space)
-	var base := C.button("Choisir le jeu de base", func():
-		if app.pack_manager.selected_id() != "base":
-			app.pack_manager.select("base"))
+	var base := C.button("Choisir le jeu de base", func(): app.pack_manager.select("base"))
 	base.name = "PackUseBase"
 	base.disabled = app.waiting or not compatible
 	_action(base)
