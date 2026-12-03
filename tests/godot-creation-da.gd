@@ -508,6 +508,8 @@ func run() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 func dossier_club_monde() -> void:
+	check(app._has_career() and str(app.model.get("meta", {}).get("edition", "")) == "world-champ",
+		"Le dossier est vérifié depuis une carrière Monde chargée")
 	Entry.begin_creation(app)
 	await wait_engine()
 	await press("CreationCountry_FR")
@@ -524,33 +526,82 @@ func dossier_club_monde() -> void:
 	localisation_dossier("Région", "Sud-Ouest, France")
 	await press("CreationCountry_GB")
 	await press("CreationDivision_prem")
-	await press("CreationClub30")
+	var apercu := await choisir_bath_dossier()
 	var fiche: Dictionary = {}
 	for club: Dictionary in app.pack_manager.creation_catalogue():
 		if int(club.id) == 30:
 			fiche = club.get("startingRoster", {})
 			break
-	for resolution: Vector2i in [Vector2i(2560, 1440), Vector2i(1440, 900), Vector2i(1280, 720)]:
+	if DisplayServer.get_name() != "headless":
+		# Comme la capture de référence, fixer la fenêtre de recette aux dimensions demandées.
+		var maximiser := Callable(app, "_keep_filled_display")
+		if root.size_changed.is_connected(maximiser): root.size_changed.disconnect(maximiser)
+		if root.focus_entered.is_connected(maximiser): root.focus_entered.disconnect(maximiser)
+		root.mode = Window.MODE_WINDOWED
+		root.position = Vector2i.ZERO
+	for resolution: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1440, 900), Vector2i(1280, 720)]:
 		root.size = resolution
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(resolution)
 		app._render()
 		await settle(12)
 		localisation_dossier("Pays", "Royaume-Uni")
+		apercu_bath_affiche(apercu, resolution)
 		rangs_dossier(fiche, resolution)
 		var liste := node("CreationPalmaresListe")
 		var bouton := node("CreationPalmaresBouton") as Button
 		var photo := node("CreationPhotoVille")
-		var photo_visible := visible_dossier(photo) and bool(photo.get_meta("has_photo", false))
 		if resolution.y == 720:
 			check(visible_dossier(bouton) and not bouton.disabled and not visible_dossier(liste) and not visible_dossier(photo),
 				"1280×720 : bouton Palmarès sans liste ni photo")
 		else:
-			check(palmares_club30_visible(liste) and not visible_dossier(bouton) and photo_visible,
+			check(palmares_club30_visible(liste) and not visible_dossier(bouton) and photo_dossier_entiere(photo),
 				"%s : lignes de palmarès et photo de ville visibles ensemble" % resolution)
 		geometrie_dossier(resolution, bouton if resolution.y == 720 else liste, photo if resolution.y != 720 else null)
 		await shot("dossier-monde-%dx%d" % [resolution.x, resolution.y])
 		if resolution.y == 900: await dossier_donnees_absentes()
 	await fenetre_palmares()
+
+func choisir_bath_dossier() -> Dictionary:
+	var Kit = preload("res://ui/creation_options/kit.gd")
+	var bouton := node("CreationClub30") as BaseButton
+	check(visible_dossier(bouton) and not bouton.disabled, "Commande utilisable · CreationClub30")
+	if bouton == null or bouton.disabled: return {}
+	bouton.pressed.emit()
+	await settle()
+	# Même échéance et même stabilisation moteur que press(), avec l'état de l'aperçu du club en plus.
+	var echeance := Time.get_ticks_msec() + 120000
+	var calme := 0
+	while Time.get_ticks_msec() < echeance:
+		calme = 0 if app.waiting or not app.queued_action.is_empty() else calme + 1
+		if calme >= 20 and Kit.preview_state(app, 30) != "pending": break
+		await process_frame
+	app.timer.stop()
+	await settle()
+	var apercu: Dictionary = Kit.preview(app, 30)
+	check(calme >= 20 and Kit.preview_state(app, 30) == "ready" and int(apercu.get("club", -1)) == 30,
+		"Aperçu Monde de Bath reçu avant les contrôles du dossier")
+	return apercu
+
+func apercu_bath_affiche(apercu: Dictionary, resolution: Vector2i) -> void:
+	var Kit = preload("res://ui/creation_options/kit.gd")
+	var president: Variant = apercu.get("president")
+	var nom := str(president.get("name", "")).strip_edges() if president is Dictionary else ""
+	var etiquette := node("CreationPresidentName") as Label
+	check(not nom.is_empty() and nom != "—" and visible_dossier(etiquette) and etiquette.text == nom,
+		"%s · le président de Bath porte le nom de l’aperçu moteur" % resolution)
+	var bloc := node("CreationRivalsShort")
+	var rivaux: Array = apercu.get("rivals", [])
+	var visibles := visible_dossier(bloc) and rivaux.size() >= 2
+	if visibles:
+		for rival: Dictionary in rivaux.slice(0, 4):
+			var id := int(rival.get("id", -1))
+			var attendu := Kit.club_name(app, id, str(rival.get("name", "")))
+			visibles = visibles and not attendu.is_empty() and bloc.find_children("*", "Control", true, false).any(func(repere: Control) -> bool:
+				return visible_dossier(repere) and (repere is Button or repere is Label) and repere.get("text") == attendu)
+	check(visibles, "%s · noms des rivaux de Bath visibles dans le dossier" % resolution)
+	var filtre := node("Filtre_Creation_rivaux") as Button
+	check(visible_dossier(filtre) and not filtre.disabled and filtre.text == "Rivaux  2",
+		"%s · filtre Rivaux 2 visible et utilisable pour Bath" % resolution)
 
 func visible_dossier(element: Control) -> bool:
 	return element != null and element.is_visible_in_tree() and element.size.x > 0 and element.size.y > 0
@@ -559,8 +610,35 @@ func palmares_club30_visible(element: Control) -> bool:
 	if not visible_dossier(element): return false
 	var resultats := element.find_child("CreationHonours", true, false) as Control
 	if not visible_dossier(resultats) or resultats.get_child_count() != 3: return false
-	return resultats.find_children("*", "Label", true, false).any(func(ligne: Label) -> bool:
-		return visible_dossier(ligne) and "7 titres · 2025" in ligne.text)
+	var titre_2025 := false
+	for index in resultats.get_child_count():
+		var panneau := resultats.get_child(index) as PanelContainer
+		if not visible_dossier(panneau) or not panneau.has_theme_stylebox_override("panel") or panneau.get_child_count() != 1: return false
+		var fond := panneau.get_theme_stylebox("panel") as StyleBoxFlat
+		if fond == null or not close(fond.bg_color, Charte.PANNEAU_2 if index % 2 == 0 else Charte.PANNEAU_3) or is_zero_approx(fond.bg_color.a): return false
+		var ligne := panneau.get_child(0) as HBoxContainer
+		if not visible_dossier(ligne) or ligne.get_child_count() != 3: return false
+		var trophee := ligne.get_child(0) as TextureRect
+		var competition := ligne.get_child(1) as Label
+		var bilan := ligne.get_child(2) as Label
+		if not visible_dossier(trophee) or not visible_dossier(competition) or not visible_dossier(bilan): return false
+		if trophee.texture == null or competition.text.is_empty() or bilan.text.is_empty(): return false
+		if trophee.get_global_rect().end.x > competition.get_global_rect().position.x or competition.get_global_rect().end.x > bilan.get_global_rect().position.x: return false
+		if bilan.horizontal_alignment != HORIZONTAL_ALIGNMENT_RIGHT or not is_equal_approx(bilan.get_global_rect().end.x, ligne.get_global_rect().end.x): return false
+		titre_2025 = titre_2025 or bilan.text == "7 titres · 2025"
+	return titre_2025
+
+func photo_dossier_entiere(photo: Control) -> bool:
+	if not visible_dossier(photo) or not bool(photo.get_meta("has_photo", false)) or photo.get_child_count() == 0: return false
+	var image := photo.get_child(0) as TextureRect
+	var rivaux := node("CreationRivalsShort")
+	var format := node("CreationFormatLink")
+	var gabi := node("CreationGabiAdvice")
+	if not visible_dossier(image) or not visible_dossier(rivaux) or not visible_dossier(format) or not visible_dossier(gabi): return false
+	var cadre := photo.get_global_rect()
+	return image.texture != null and image.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED and cadre.grow(1).encloses(image.get_global_rect()) \
+		and cadre.size.y >= maxf(64.0, cadre.size.x * .18) and rivaux.get_global_rect().end.y <= cadre.position.y \
+		and cadre.end.y <= format.get_global_rect().position.y and format.get_global_rect().end.y <= gabi.get_global_rect().position.y
 
 func localisation_dossier(intitule: String, lieu: String) -> void:
 	var libelle := node("CreationLocalisation") as Label
@@ -571,22 +649,39 @@ func localisation_dossier(intitule: String, lieu: String) -> void:
 		"Localisation du club · %s %s" % [intitule, lieu])
 
 func rangs_dossier(fiche: Dictionary, resolution: Vector2i) -> void:
-	for group: Array in [["Atout", "strengthDetail", "Atout actuel"], ["Marge", "weaknessDetail", "Marge de progression"]]:
+	var table := node("CreationComparison") as GridContainer
+	var suite := node("CreationNext") as Button
+	var structure := visible_dossier(table) and visible_dossier(suite) and table.columns == 3 and table.get_child_count() == 9 \
+		and suite.get_global_rect().end.y <= table.get_global_rect().position.y
+	check(structure, "%s · deux colonnes de rangs sous Continuer" % resolution)
+	for group: Array in [["Atout", "strengthDetail", "Atout actuel", "strengths", Charte.CONDITION, 3], ["Marge", "weaknessDetail", "Marge de progression", "needs", Charte.INTENSIF, 6]]:
 		var detail: Dictionary = fiche.get(group[1], {})
-		var titulaire := node("CreationRang%sTitulaires" % group[0]) as Label
-		var titre_present := titulaire != null and titulaire.get_parent().find_children("*", "Label", false, false).any(func(titre: Label) -> bool:
-			return visible_dossier(titre) and titre.text == group[2])
-		check(titre_present, "%s · intitulé du repère %s" % [resolution, group[2]])
-		for role: Array in [["Titulaires", "Titulaires", "starters"], ["Remplacants", "Remplaçants", "reserves"]]:
+		var intitule := table.get_child(int(group[5])) as Control if structure else null
+		var poste := str(fiche.get(group[3], "")).strip_edges()
+		var libelles: Array = []
+		if visible_dossier(intitule):
+			for titre: Label in intitule.find_children("*", "Label", false, false):
+				if visible_dossier(titre): libelles.append(titre.text)
+		check(group[2] in libelles and not poste.is_empty() and poste in libelles, "%s · intitulé et poste du repère %s" % [resolution, group[2]])
+		for role: Array in [["Titulaires", "Titulaires", "starters", 1], ["Remplacants", "Remplaçants", "reserves", 2]]:
 			var label := node("CreationRang%s%s" % [group[0], role[0]]) as Label
+			var colonne := int(role[3])
+			var entete := table.get_child(colonne) as Label if structure else null
+			var pastille := table.get_child(int(group[5]) + colonne) as PanelContainer if structure else null
+			var fond := pastille.get_theme_stylebox("panel") as StyleBoxFlat if visible_dossier(pastille) and pastille.has_theme_stylebox_override("panel") else null
+			var teinte: Color = group[4]
+			var alignee: bool = visible_dossier(entete) and entete.text == role[1] and visible_dossier(pastille) \
+				and visible_dossier(label) and pastille.is_ancestor_of(label) \
+				and absf(entete.get_global_rect().get_center().x - pastille.get_global_rect().get_center().x) <= 1.0
 			var line: Dictionary = detail.get(role[2], {})
 			var rank := int(line.get("rank", 0))
 			var total := int(detail.get("clubs", 0))
 			var ordinal := "%d%s" % [rank, "er" if rank == 1 else "e"]
 			var egalite := " ex æquo" if bool(line.get("tied", false)) else ""
-			var texte := "%s · %s%s / %d" % [role[1], ordinal, egalite, total]
-			check(visible_dossier(label) and rank > 0 and total >= rank and label.text == texte,
-				"%s · %s · %s" % [resolution, group[0], texte])
+			var texte := "%s%s / %d clubs" % [ordinal, egalite, total]
+			check(alignee and rank > 0 and total >= rank and label.text == texte and fond != null \
+				and fond.bg_color.a > 0.0 and close(fond.bg_color, Charte.PANNEAU_3.lerp(teinte, .2)),
+				"%s · %s · %s · %s" % [resolution, group[0], role[1], texte])
 
 func geometrie_dossier(resolution: Vector2i, palmares: Control, photo: Control) -> void:
 	var dossier := node("CreationDossier")
@@ -596,15 +691,18 @@ func geometrie_dossier(resolution: Vector2i, palmares: Control, photo: Control) 
 	var fiche_tient := visible_dossier(dossier) and visible_dossier(suite) and visible_dossier(palmares)
 	if fiche_tient:
 		var cadre := dossier.get_global_rect().grow(1)
-		fiche_tient = root.get_visible_rect().grow(1).encloses(cadre.grow(-1)) and cadre.encloses(suite.get_global_rect())
+		fiche_tient = root.size == resolution and root.get_visible_rect().grow(1).encloses(cadre.grow(-1)) and cadre.encloses(suite.get_global_rect())
 		if bas != null:
 			var cadre_bas := bas.get_global_rect().grow(1)
 			fiche_tient = fiche_tient and cadre_bas.encloses(palmares.get_global_rect())
 			if photo != null:
-				fiche_tient = fiche_tient and not bas.get_global_rect().intersects(photo.get_global_rect())
+				fiche_tient = fiche_tient and bas.is_ancestor_of(photo) and cadre_bas.encloses(photo.get_global_rect())
 		for enfant: Control in dossier.find_children("*", "Control", true, false):
 			if enfant.is_visible_in_tree() and (enfant is Label or enfant is BaseButton or enfant == palmares or enfant == photo):
-				fiche_tient = fiche_tient and cadre.encloses(enfant.get_global_rect())
+				var rectangle := enfant.get_global_rect()
+				fiche_tient = fiche_tient and cadre.encloses(rectangle)
+				if bas != null and bas.is_ancestor_of(enfant):
+					fiche_tient = fiche_tient and bas.get_global_rect().grow(1).encloses(rectangle)
 	check(fiche_tient and not suite.disabled and (bas == null or not bas.get_v_scroll_bar().visible) and (page == null or not page.get_v_scroll_bar().visible),
 		"Dossier, palmarès et Continuer en entier, sans défilement · %s" % resolution)
 
@@ -665,7 +763,7 @@ func fenetre_palmares() -> void:
 		elif geste == "changement de club":
 			check(fermee and etape_club() and int(app.management_ui.get(Entry.CREATION_SELECTION, -1)) == 31,
 				"Le palmarès se ferme quand le club change")
-			await press("CreationClub30")
+			await choisir_bath_dossier()
 		else:
 			check(fermee and etape_club() and root.gui_get_focus_owner() == bouton, "« %s » ferme le palmarès et rend le focus au bouton" % geste)
 

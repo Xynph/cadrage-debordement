@@ -5,6 +5,7 @@ const Charte = preload("res://ui/charte.gd")
 const Entry = preload("res://ui/entry_screens.gd")
 const GameSkin = preload("res://ui/game_skin.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const Visuel = preload("res://ui/selections_visuel.gd")
 
 static func localisation(club: Dictionary) -> PackedStringArray:
 	var city: Variant = club.get("city")
@@ -21,51 +22,59 @@ static func localisation(club: Dictionary) -> PackedStringArray:
 static func rangs(parent: VBoxContainer, club: Dictionary) -> void:
 	var roster: Variant = club.get("startingRoster")
 	if not roster is Dictionary: return
-	var comparaison := C.h(12)
+	var comparaison := GridContainer.new()
 	comparaison.name = "CreationComparison"
-	_poste(comparaison, roster, "strengths", "strengthDetail", "Atout actuel", "Atout", Charte.VERT_CLAIR)
+	comparaison.columns = 3
+	comparaison.add_theme_constant_override("h_separation", C.px(10))
+	comparaison.add_theme_constant_override("v_separation", C.px(3))
+	comparaison.add_child(C.fill(Control.new()))
+	for role: String in ["Titulaires", "Remplaçants"]:
+		var entete := C.label(role, 16, C.MUTED, true, 700)
+		entete.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		comparaison.add_child(entete)
+	_poste(comparaison, roster, "strengths", "strengthDetail", "Atout actuel", "Atout", Charte.CONDITION)
 	_poste(comparaison, roster, "needs", "weaknessDetail", "Marge de progression", "Marge", Charte.INTENSIF)
-	if comparaison.get_child_count() == 0:
+	if comparaison.get_child_count() == comparaison.columns:
 		comparaison.free()
 	else:
 		parent.add_child(comparaison)
 
-static func _poste(parent: HBoxContainer, roster: Dictionary, poste: String, cle: String, titre: String, id: String, teinte: Color) -> void:
+static func _poste(parent: GridContainer, roster: Dictionary, poste: String, cle: String, titre: String, id: String, teinte: Color) -> void:
 	var detail: Variant = roster.get(cle)
 	if not detail is Dictionary: return
 	var total := int(detail.get("clubs", 0))
 	if total <= 0: return
-	var colonne := C.v(1)
-	colonne.add_child(C.wrap(titre, 18, teinte, true, 700))
+	var titulaires := _texte_rang(detail.get("starters"), total)
+	var remplacants := _texte_rang(detail.get("reserves"), total)
+	if titulaires.is_empty() and remplacants.is_empty(): return
+	var colonne := C.v(0)
+	colonne.add_child(C.wrap(titre, 18, C.IVORY, true, 700))
 	var position := str(roster.get(poste, "")).strip_edges()
 	if not position.is_empty():
-		colonne.add_child(C.wrap(position, 17, C.IVORY, true, 700))
-	var a_titulaires := _rang(colonne, detail.get("starters"), total, "Titulaires", id + "Titulaires", teinte)
-	var a_remplacants := _rang(colonne, detail.get("reserves"), total, "Remplaçants", id + "Remplacants", teinte)
-	if a_titulaires or a_remplacants:
-		parent.add_child(C.fill(colonne))
-	else:
-		colonne.free()
+		colonne.add_child(C.wrap(position, 16, C.MUTED, true))
+	parent.add_child(C.fill(colonne))
+	parent.add_child(_pastille_rang(titulaires, id + "Titulaires", teinte))
+	parent.add_child(_pastille_rang(remplacants, id + "Remplacants", teinte))
 
-static func _rang(parent: VBoxContainer, ligne: Variant, total: int, role: String, id: String, teinte: Color) -> bool:
-	if not ligne is Dictionary: return false
+static func _texte_rang(ligne: Variant, total: int) -> String:
+	if not ligne is Dictionary: return ""
 	var rang := int(ligne.get("rank", 0))
-	if rang < 1 or rang > total: return false
+	if rang < 1 or rang > total: return ""
 	var ordinal := "%d%s" % [rang, "er" if rang == 1 else "e"]
 	var ex_aequo := " ex æquo" if bool(ligne.get("tied", false)) else ""
-	var label := C.wrap("%s · %s%s / %d" % [role, ordinal, ex_aequo, total], 17, C.IVORY)
-	label.name = "CreationRang" + id
-	parent.add_child(label)
-	var piste := Entry.PositionRank.new()
-	piste.name = "CreationPositionRank_" + id
-	piste.rank = rang
-	piste.clubs = total
-	piste.tint = teinte
-	piste.custom_minimum_size.y = maxi(3, C.px(5))
-	piste.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	piste.resized.connect(piste.queue_redraw)
-	parent.add_child(piste)
-	return true
+	return "%s%s / %d clubs" % [ordinal, ex_aequo, total]
+
+static func _pastille_rang(texte: String, id: String, teinte: Color) -> Control:
+	if texte.is_empty(): return Control.new()
+	var pastille := Visuel._puce(texte, teinte, "", 18)
+	pastille.set_meta("immersive_style_applied", true)
+	pastille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pastille.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ligne := pastille.get_child(0) as HBoxContainer
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(ligne.get_child(0) as Label).name = "CreationRang" + id
+	return pastille
 
 static func palmares(app: Control, page: Control, parent: VBoxContainer, club: Dictionary, compacte: bool) -> void:
 	var history: Variant = club.get("history")
@@ -77,38 +86,50 @@ static func palmares(app: Control, page: Control, parent: VBoxContainer, club: D
 		if resultat is Dictionary and not str(resultat.get("competition", "")).is_empty():
 			resultats.append(resultat)
 	if resultats.is_empty(): return
-	var liste := C.v(2)
+	var liste := C.v(3)
 	liste.name = "CreationPalmaresListe"
-	liste.add_child(C.label("Palmarès", 19, C.IVORY, true, 700))
+	liste.add_child(C.label("PALMARÈS", 16, C.MUTED, true, 700))
 	liste.add_child(_lignes_palmares(app, resultats))
 	parent.add_child(liste)
 	liste.visible = not compacte
-	var bouton := Button.new()
-	bouton.name = "CreationPalmaresBouton"
-	bouton.text = "Palmarès"
+	var total := 0
+	var competition := ""
+	for resultat: Dictionary in resultats:
+		var titres := int(resultat.get("titles", 0))
+		total += titres
+		if titres > 0 and competition.is_empty(): competition = str(resultat.competition)
+	var texte := "Palmarès · %d titre%s  →" % [total, "s" if total > 1 else ""] if total > 0 else "Palmarès  →"
+	var ouvrir := func(): _ouvrir_palmares(app, page, parent.get_node("CreationPalmaresBouton") as Button, resultats)
+	var bouton := Visuel._pilule(texte, Charte.IVOIRE_2, ouvrir, "CreationPalmaresBouton", "", 18)
+	if total > 0: bouton.icon = Entry._trophy_texture(competition)
+	bouton.add_theme_constant_override("icon_max_width", maxi(18, C.px(24)))
 	bouton.set_meta("immersive_style_applied", true)
-	C.style_bouton_lien(bouton, 19, true)
 	bouton.focus_mode = Control.FOCUS_ALL
-	bouton.custom_minimum_size.y = C.px(C.reach(35))
 	bouton.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	bouton.pressed.connect(func(): _ouvrir_palmares(app, page, bouton, resultats))
 	parent.add_child(bouton)
 	bouton.visible = compacte
 
 static func _lignes_palmares(app: Control, resultats: Array) -> VBoxContainer:
-	var lignes := C.v(2)
+	var lignes := C.v(3)
 	lignes.name = "CreationHonours"
-	for resultat: Dictionary in resultats:
+	for i in resultats.size():
+		var resultat: Dictionary = resultats[i]
 		var competition := str(resultat.competition)
 		var titres := int(resultat.get("titles", 0))
-		var ligne := C.h(6)
-		lignes.add_child(ligne)
+		var panneau := PanelContainer.new()
+		panneau.set_meta("immersive_style_applied", true)
+		panneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panneau.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU_2 if i % 2 == 0 else Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PETIT, 2))
+		lignes.add_child(panneau)
+		var ligne := C.h(8)
+		ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panneau.add_child(ligne)
 		var picto := TextureRect.new()
 		picto.name = "CreationTrophy_" + competition
 		picto.texture = Entry._trophy_texture(competition) if titres > 0 else C.icon_texture("flag", C.MUTED)
 		picto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		picto.custom_minimum_size = Vector2.ONE * C.px(24)
+		picto.custom_minimum_size = Vector2.ONE * maxi(20, C.px(28))
 		picto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ligne.add_child(picto)
 		var annee := int(resultat.get("year", 0))
@@ -117,20 +138,27 @@ static func _lignes_palmares(app: Control, resultats: Array) -> VBoxContainer:
 			bilan = "%d titre%s" % [titres, "s" if titres > 1 else ""]
 			if annee > 0: bilan += " · %d" % annee
 		var nom := Entry._history_competition(app, competition)
-		var texte := C.wrap(nom if bilan.is_empty() else "%s · %s" % [nom, bilan], 17, C.IVORY)
+		var texte := C.wrap(nom, 17, C.IVORY, true, 700)
 		texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		ligne.add_child(C.fill(texte))
+		var resultat_texte := C.label(bilan, 17, C.IVORY if titres > 0 else C.MUTED, true, 700)
+		resultat_texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		ligne.add_child(resultat_texte)
 	return lignes
 
-static func ajouter_photo(parent: VBoxContainer, club: Dictionary) -> void:
+static func ajouter_photo(parent: VBoxContainer, club: Dictionary, densifier: bool) -> bool:
 	var image := GameSkin.club_picture(club, "city", false, false)
 	if not bool(image.get_meta("has_photo", false)):
 		image.free()
-		return
+		return false
 	image.name = "CreationPhotoVille"
-	image.custom_minimum_size.y = C.px(114)
+	# La photo prend l'espace libre au-dessus du lien, avec une place garantie lors du calcul de l'encombrement.
+	image.custom_minimum_size.y = C.px(194 if densifier else 160)
 	image.mouse_filter = Control.MOUSE_FILTER_PASS
-	parent.add_child(C.fill(image))
+	var texture := image.get_child(0) as TextureRect
+	texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	parent.add_child(C.fill(image, true))
+	return true
 
 ## Conserve la hauteur minimale de la ville dans le calcul, puis replie le palmarès si le bandeau est déjà au plus court.
 static func ajuster(lower: ScrollContainer, more: VBoxContainer, banner: Control, facts: GridContainer) -> void:
