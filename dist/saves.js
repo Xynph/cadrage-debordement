@@ -176,6 +176,7 @@ function validateRestartState(l,s=null){
  const japan=typeof CDWorldJapanMatch!=='undefined'&&CDWorldJapanMatch.applies(l,s);
  saveCheck(l.japanExtra===undefined||japan,'Prolongation Japon hors de son édition.');
  saveCheck(l.champExtra===undefined||typeof CDWorldChampMatch!=='undefined'&&CDWorldChampMatch.applies(l,s),'Prolongation Champ hors de son édition.');
+ if(l.renvoiScoreVersion!==undefined)saveCheck(l.restartVersion===1&&l.renvoiScoreVersion===1,'Version du renvoi après des points invalide.');
  if(l.restartVersion===undefined)return;
  saveCheck(l.restartVersion===1,'Cette version des reprises de jeu n’est pas prise en charge.');
  saveCheck(l.rulesProfile===MATCH_RULES&&saveInt(l.firstKickoff,0,1)&&saveArray(l.restartLog,300));
