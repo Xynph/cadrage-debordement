@@ -444,10 +444,6 @@ func preferences_window() -> AcceptDialog:
 func open_career_slots() -> void:
 	preload("res://ui/career_slots_view.gd").open(self)
 
-## Nouvelle carrière sans perdre la carrière en cours : elle est rangée dans « Mes carrières », puis le choix du club s'ouvre.
-func new_career_slot() -> void:
-	preload("res://ui/career_slots_view.gd").open(self, true)
-
 func open_profile_safety() -> void:
 	preload("res://ui/profile_safety_view.gd").open(self)
 
