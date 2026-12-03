@@ -290,7 +290,7 @@ static func _en_plus(app: Control, p: Panel, service: Dictionary, par: Dictionar
 	for i in mini(slots.size(), place):
 		_silhouette(p, Rect2(x0 + i * 32.0, y + (h - 4) / 2.0 - 20, 26, 38), slots[i][0], app, "StaffEnPlusSilhouette_%s_%d" % [id, i], slots[i][1])
 	if slots.size() > place: Kit.texte(p, x0 + place * 32.0, y + h / 2.0 + 4, "+%d" % (slots.size() - place), Charte.IVOIRE_3, 40, 15)
-	for sens: Array in [["moins", "−", cible - 1, cible > 0], ["plus", "+", cible + 1, cible < maxi_]]:
+	for sens: Array in [["moins", "−", cible - 1, cible > int(service.get("plancher", 0))], ["plus", "+", cible + 1, cible < maxi_]]:
 		var b := Button.new()
 		b.name = "StaffCible_%s_%s" % [id, sens[0]]
 		b.text = str(sens[1])

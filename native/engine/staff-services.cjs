@@ -126,10 +126,12 @@ function factory(){
  function project(){
   const s=etat();if(!s)return null;
   if(!actif(s))return {available:false,max:MAX,services:[],salaireSemaine:0,coutObservation:OBSERVATION};
-  const r=repartition(s),vise=cibles(s),attendu=niveauAttendu(s),ids=list=>list.map(p=>p.id);
+  const r=repartition(s),vise=cibles(s),attendu=niveauAttendu(s),ids=list=>list.map(p=>p.id),verrou=[...verrous(s).values()];
   const services=SERVICES.map(sv=>{
    const x=r[sv.id],minimum=sv.fonctions.reduce((n,f)=>n+completion.MINIMUM[f],0),couverts=sv.fonctions.reduce((n,f)=>n+Math.min(completion.MINIMUM[f],x.fonctions[f].length),0);
-   return {id:sv.id,minimum,cible:vise[sv.id],max:MAX,occupes:couverts+x.enPlus.length,vises:minimum+vise[sv.id],
+   // Règle C : la cible affichée ne descend pas sous les renforts encore sous contrat au forfait (plancher).
+   const plancher=verrou.filter(v=>v===sv.id).length,cible=Math.max(vise[sv.id],plancher);
+   return {id:sv.id,minimum,cible,plancher,max:MAX,occupes:couverts+x.enPlus.length,vises:minimum+cible,
     fonctions:sv.fonctions.map(f=>({cle:f,minimum:completion.MINIMUM[f],ids:ids(x.fonctions[f])})),enPlus:ids(x.enPlus),surnombre:ids(x.surnombre),
     bonus:{type:sv.bonus,parPoste:sv.parPoste,total:Math.round(x.enPlus.length*sv.parPoste*1000)/1000},
     salaire:{parPoste:sv.salaire,semaine:postesPayes(s,x).length*sv.salaire,affiche:{parPoste:salaireAffiche(s,sv.salaire),semaine:salaireAffiche(s,postesPayes(s,x).length*sv.salaire)}},avis:avis(s,sv,x,attendu)};

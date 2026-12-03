@@ -125,6 +125,7 @@ test('Règle C — un renfort au forfait garde sa place de renfort jusqu’à l�
     let x = coaching();
     console.log(JSON.stringify({ cible: x.cible, enPlus: x.enPlus, surnombre: x.surnombre.slice(0, 3), bonus: bonus(), devis: membre().salary }));
     assert.deepEqual(x.enPlus, [id], 'le renfort sous contrat au forfait garde sa place');
+    assert.deepEqual([x.cible, x.plancher, x.vises - x.minimum], [1, 1, 1], 'cible affichée au plancher des renforts sous contrat');
     assert.ok(!x.surnombre.includes(id));
     assert.equal(bonus(), bonusSigne, 'il compte toujours comme poste en plus');
     assert.equal(membre().paidSalary, forfait, 'le salaire signé reste jusqu’à l’échéance');
