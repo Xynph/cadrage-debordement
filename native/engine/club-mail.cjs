@@ -17,9 +17,14 @@
 //    « info » est rangé dans l'arrêt d'info du jour (un seul par jour) ; « routine » n'arrête jamais à lui seul
 //    (continuer.cjs). Rien ne disparaît : tout reste en Réception.
 const DATA = require('./club-mail.json');
+const { baseName, deChampionnat } = require('./competition-identities.cjs');
+const LIGUES_QUOTA = { elite: 'le Top 14', accession: 'la Pro D2', prem: 'la Premiership' };
+const QUOTAS_PUBLICS = Object.fromEntries(Object.keys(LIGUES_QUOTA).map(id => [id, deChampionnat(baseName(id))]));
 const files = Object.freeze([]), commands = Object.freeze(['club_mail_reply']);
 // Données injectées dans la VM avant les domaines (native-systems.cjs, bootstrap).
-const prelude = 'const nativeClubMailData=JSON.parse(' + JSON.stringify(JSON.stringify(DATA)) + ');';
+const prelude = 'const nativeClubMailData=JSON.parse(' + JSON.stringify(JSON.stringify(DATA)) + ');'
+  + 'const nativeClubMailLiguesQuota=' + JSON.stringify(LIGUES_QUOTA) + ';'
+  + 'const nativeClubMailQuotasPublics=' + JSON.stringify(QUOTAS_PUBLICS) + ';';
 
 function factory() {
   const D = typeof nativeClubMailData !== 'undefined' ? nativeClubMailData : { types: {}, cadence: {}, categories: {} };
@@ -277,9 +282,9 @@ function factory() {
   const quotaLigue = (F, keep) => {
     const r = (F.s.jiff?.results || []).find(x => x.clubId === F.s.club && x.season === F.s.season - 1);
     if (!r || !keep(r)) return [];
-    const ligue = { elite: 'le Top 14', accession: 'la Pro D2', prem: 'la Premiership' }[r.league] || 'ton championnat';
+    const ligue = nativeClubMailLiguesQuota[r.league] || 'ton championnat';
     const eqp = r.league === 'prem';
-    return [{ key: 'quota:' + r.season, vars: { ligue, regle: eqp ? 'EQP' : 'JIFF', moyenne: String(r.average).replace('.', ','), objectif: eqp ? 15 : 16, points: r.deduction, montant: euros(r.fine || 0), prime: euros(r.bonus || 0), feuilles: r.sheets } }];
+    return [{ key: 'quota:' + r.season, vars: { ligue, ligue_id: r.league, regle: eqp ? 'EQP' : 'JIFF', moyenne: String(r.average).replace('.', ','), objectif: eqp ? 15 : 16, points: r.deduction, montant: euros(r.fine || 0), prime: euros(r.bonus || 0), feuilles: r.sheets } }];
   };
 
   // ------------------------------------------------------------------ déclencheurs : [{key, vars, player?}]
@@ -929,13 +934,23 @@ function factory() {
   function render(m) {
     const t = TYPES[m.type] || {}, form = (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
     // Les courriers enregistrent les faits bruts. Accorder au rendu vaut aussi pour les sauvegardes existantes.
-    let vars = m.vars;
+    let vars = m.vars, ligueId;
     if (['quota_retrait', 'quota_amende', 'quota_prime'].includes(m.type)) {
-      const ligue = String(vars.ligue ?? '');
-      const moyenne = Number(String(vars.moyenne ?? '').replace(',', '.'));
-      vars = { ...vars, de_ligue: ligue.startsWith('le ') ? 'du ' + ligue.slice(3) : 'de ' + ligue,
+      const ligue = String(vars.ligue || 'ton championnat');
+      ligueId = Object.hasOwn(nativeClubMailQuotasPublics, vars.ligue_id) ? vars.ligue_id
+        : Object.keys(nativeClubMailLiguesQuota).find(id => nativeClubMailLiguesQuota[id] === ligue);
+      const deLigue = ligueId ? nativeClubMailQuotasPublics[ligueId]
+        : ligue.startsWith('le ') ? 'du ' + ligue.slice(3) : 'de ' + ligue;
+      const moyenneTexte = String(vars.moyenne ?? '').trim();
+      const moyenne = Number(moyenneTexte.replace(',', '.'));
+      vars = { ...vars, de_ligue: deLigue,
         points_s: pluriel(vars.points), feuilles_s: pluriel(vars.feuilles),
         joueurs_selectionnables: moyenne < 2 ? 'joueur sélectionnable' : 'joueurs sélectionnables' };
+      if (m.type === 'quota_amende') {
+        const feuilles = String(vars.feuilles ?? '').trim();
+        vars.sur_feuilles = feuilles ? ` sur ${feuilles} journée${vars.feuilles_s}` : '';
+        vars.bilan_eqp = fill(moyenneTexte ? form.bilan : form.bilan_sans_moyenne, vars);
+      }
     } else if (['kine_bilan', 'contrats'].includes(m.type)) {
       vars = { ...vars, n_s: pluriel(vars.n), arrivent: Number(vars.n) === 1 ? 'arrive' : 'arrivent', liste: accorderListe(vars.liste) };
     } else if (m.type === 'blessure') {
@@ -962,14 +977,16 @@ function factory() {
     } else if (m.type === 'pret_actionnaire') {
       vars = { ...vars, saisons_s: pluriel(vars.saisons) };
     } else if (m.type === 'proprietaire_arrivee') {
-      const ancien = vars.ancien ?? '';
-      vars = { ...vars, de_ancien: ancien === 'association' ? 'de l’association' : 'du ' + ancien,
-        a_ancien: ancien === 'association' ? 'à l’association' : 'au ' + ancien };
+      const ancien = String(vars.ancien ?? '').trim();
+      vars = { ...vars,
+        de_ancien: ancien ? (ancien === 'association' ? ' de l’association' : ' du ' + ancien) : '',
+        a_ancien: ancien ? (ancien === 'association' ? ' à l’association' : ' au ' + ancien) : '' };
     } else if (m.type === 'proprietaire_depart') {
       const nouveau = vars.nouveau ?? '';
       vars = { ...vars, a_nouveau: nouveau === 'association' ? 'à une association' : 'à un ' + nouveau };
     } else if (m.type === 'doublon') {
       const seul = Number(vars.n) === 1;
+      const titulaires = Number(vars.titulaires);
       const nations = vars.nations;
       const depart = seul ? 'Il part' : 'Ils partent';
       const selection = nations && nations !== 'leur sélection'
@@ -978,13 +995,14 @@ function factory() {
       vars = { ...vars, internationaux_manquent: seul ? 'international manque' : 'internationaux manquent',
         joueurs_absents: seul ? 'joueur' : 'joueurs', joueurs_partis: seul ? 'joueur parti' : 'joueurs partis',
         partent_en_selection: selection,
-        titulaires_habituels: Number(vars.titulaires) === 1 ? 'titulaire habituel' : 'titulaires habituels' };
+        dont_xv_type: titulaires > 0 ? `, dont ${titulaires} de ton XV type` : '',
+        dont_titulaires_habituels: titulaires > 0 ? `, dont ${titulaires} ${titulaires === 1 ? 'titulaire habituel' : 'titulaires habituels'}` : '' };
     }
     let corps = fill(form.corps, vars);
     // Courrier en liste (mercato) : puces et titres vides retirés.
     // « 1er juillet » ne se coupe pas en fin de ligne (espace insécable).
     if (t.liste) corps = corps.split('\n').filter(l => l.trim() !== '•').join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/\b1er (?=\p{L})/gu, '1er ');
-    return { sujet: fill(form.sujet, vars), corps, expediteur: agentDuMail(m)?.nom || fill(t.expediteur, m.vars) };
+    return { sujet: fill(form.sujet, vars), corps, expediteur: agentDuMail(m)?.nom || fill(t.expediteur, m.vars), ligueId };
   }
   // Agent nommé qui écrit pour son client (agents-joueurs.cjs) : courrier « agent » seulement.
   function agentDuMail(m) {
@@ -1172,6 +1190,7 @@ function factory() {
         const mail = { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
           arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? (m.verdict ? chosen.resultat + ' ' + m.verdict : chosen.resultat) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
+        if (r.ligueId) mail.ligueId = r.ligueId;
         const agent = agentDuMail(m);
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
         if (m.status !== 'nouveau') return mail;

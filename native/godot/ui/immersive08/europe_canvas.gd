@@ -129,7 +129,7 @@ func _ids() -> Array:
 
 func _changed(effacer := true) -> void:
 	etat.selected = selected.duplicate()
-	count.text = "%d joueur%s dans le brouillon · plafond initial : 42" % [selected.size(), "" if selected.size() == 1 else "s"]
+	count.text = "%d joueur%s dans le brouillon · plafond initial : 42" % [selected.size(), "s" if selected.size() > 1 else ""]
 	if effacer:
 		result.text = "Brouillon modifié : relance la vérification."
 		etat.result = result.text
@@ -203,7 +203,7 @@ func _finish_request() -> void:
 	for box in choices: box.disabled = false
 
 func _show_report() -> void:
-	count.text = "%d joueur%s dans le brouillon · plafond initial : 42" % [selected.size(), "" if selected.size() == 1 else "s"]
+	count.text = "%d joueur%s dans le brouillon · plafond initial : 42" % [selected.size(), "s" if selected.size() > 1 else ""]
 	verify.disabled = not preview.get("supported", false)
 	var lines: Array[String] = []
 	for key in ["registration", "teamSheet"]:

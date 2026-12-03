@@ -96,7 +96,12 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 		column.add_child(head)
 		total += _label_height(head, inner)
 		children += 1
-	var title := C.wrap(str(message.get("subject", Canvas._subject(str(message.text)))).to_upper(), 42, C.Charte.ENCRE, true, 800)
+	var subject := str(message.get("subject", Canvas._subject(str(message.text))))
+	var objet_moteur := message.has("club_mail")
+	var title := C.wrap("" if objet_moteur else subject.to_upper(), 42, C.Charte.ENCRE, true, 800)
+	if objet_moteur:
+		title.text = subject
+		title.uppercase = true
 	title.name = "InboxTitle"
 	title.add_theme_font_override("font", C.Charte.TITRE_EXTRA_ITALIQUE)
 	column.add_child(title)

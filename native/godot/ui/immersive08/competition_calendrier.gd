@@ -296,7 +296,7 @@ func _stats() -> void:
 	var club_label := D.text(summary, 132, 104, G.club_name(own), 37, C.IVORY, 800, 1100)
 	club_label.name = "StandingsContextClubName"
 	var joues := S.count_text(own_row.get("played"))
-	D.text(summary, 135, 142, ("Rang " + S.count_text(own_row.get("rank")) if P.standings_open(own_row) else "Pas encore de classement") + "  ·  " + S.number_text(own_row.get("points")) + " pts  ·  " + joues + (" match" if joues == "1" else " matchs"), 26, C.MUTED, 500, 1080)
+	D.text(summary, 135, 142, ("Rang " + S.count_text(own_row.get("rank")) if P.standings_open(own_row) else "Pas encore de classement") + "  ·  " + S.number_text(own_row.get("points")) + " pts  ·  " + joues + (" match" if joues in ["0", "1"] else " matchs"), 26, C.MUTED, 500, 1080)
 	for i in 3:
 		var code: String = ["V", "N", "D"][i]
 		var quantity := S.count_text(own_row.get(["won", "drawn", "lost"][i]))

@@ -943,8 +943,8 @@
       "categorie": "direction", "declencheur": "proprietaire_arrivee", "priorite": 16, "intervalle": 300, "nature": "action", "ecran": "Club",
       "expediteur": "Le nouvel actionnaire",
       "formulations": [
-        {"sujet": "Le club change de mains", "corps": "Coach, je suis le nouveau propriétaire du club. J'ai racheté les parts {de_ancien} et je compte investir sur ma fortune : le club devient un club de mécène.\n\nJe ne suis pas venu pour la Pro D2. Je veux voir le club grandir, et vite. Ma confiance, tu l'as pour l'instant ; elle se gagnera sur le terrain.\n\nDis-moi comment tu vois la suite."},
-        {"sujet": "Un nouveau propriétaire pour le club", "corps": "Coach, c'est signé : je rachète le club {a_ancien}. À partir d'aujourd'hui, c'est mon argent qui couvrira les coups durs.\n\nJe n'ai pas investi pour regarder la Pro D2 depuis les tribunes. Je veux un club qui joue la montée. Tu gardes ma confiance, mais je jugerai sur pièces.\n\nQuel cap veux-tu qu'on affiche ?"}
+        {"sujet": "Le club change de mains", "corps": "Coach, je suis le nouveau propriétaire du club. J'ai racheté les parts{de_ancien} et je compte investir sur ma fortune : le club devient un club de mécène.\n\nJe ne suis pas venu pour la Pro D2. Je veux voir le club grandir, et vite. Ma confiance, tu l'as pour l'instant ; elle se gagnera sur le terrain.\n\nDis-moi comment tu vois la suite."},
+        {"sujet": "Un nouveau propriétaire pour le club", "corps": "Coach, c'est signé : je rachète le club{a_ancien}. À partir d'aujourd'hui, c'est mon argent qui couvrira les coups durs.\n\nJe n'ai pas investi pour regarder la Pro D2 depuis les tribunes. Je veux un club qui joue la montée. Tu gardes ma confiance, mais je jugerai sur pièces.\n\nQuel cap veux-tu qu'on affiche ?"}
       ],
       "reponses": [
         {"id": "ambition", "libelle": "Partager l'ambition de la montée", "effets": {"confiance": 3, "pression": 3}, "resultat": "Le nouveau propriétaire repart conquis. La barre est placée haut."},
@@ -1017,11 +1017,15 @@
       "formulations": [
         {
           "sujet": "Quota EQP : amende de la ligue",
-          "corps": "Sur la saison {de_ligue}, nos feuilles de match ont compté {moyenne} {joueurs_selectionnables} pour l'Angleterre en moyenne, pour {objectif} exigés. La ligue nous inflige une amende de {montant}, déjà prélevée sur la trésorerie. Pas de retrait de points : c'est une sanction financière.\n\nSi l'effectif ne change pas, elle se reproduira."
+          "bilan": "Sur la saison {de_ligue}, nos feuilles de match ont compté {moyenne} {joueurs_selectionnables} pour l'Angleterre en moyenne, pour {objectif} exigés.",
+          "bilan_sans_moyenne": "Sur la saison {de_ligue}, le quota de joueurs sélectionnables pour l'Angleterre n'a pas été atteint.",
+          "corps": "{bilan_eqp} La ligue nous inflige une amende de {montant}, déjà prélevée sur la trésorerie. Pas de retrait de points : c'est une sanction financière.\n\nSi l'effectif ne change pas, elle se reproduira."
         },
         {
           "sujet": "Les EQP : la ligue nous sanctionne",
-          "corps": "La moyenne de {moyenne} EQP par feuille sur {feuilles} journée{feuilles_s} {de_ligue} est sous le seuil de {objectif}. Amende : {montant}, prélevée sur le compte du club.\n\nAvant la prochaine saison, il faut des joueurs du cru dans le groupe, au recrutement comme au centre de formation."
+          "bilan": "La moyenne de {moyenne} EQP par feuille{sur_feuilles} {de_ligue} est sous le seuil de {objectif}.",
+          "bilan_sans_moyenne": "Le quota EQP {de_ligue} n'a pas été atteint{sur_feuilles}.",
+          "corps": "{bilan_eqp} Amende : {montant}, prélevée sur le compte du club.\n\nAvant la prochaine saison, il faut des joueurs du cru dans le groupe, au recrutement comme au centre de formation."
         }
       ],
       "reponses": [
@@ -1106,11 +1110,11 @@
       "formulations": [
         {
           "sujet": "Doublon face à {adversaire} : {n} {internationaux_manquent}",
-          "corps": "Coach, le {jour} contre {adversaire}, la fenêtre internationale nous prend {n} {joueurs_absents} ({joueurs}), dont {titulaires} de ton XV type. Postes touchés : {postes}. {partent_en_selection}.\n\nTrois façons de voir les choses : faire tourner pour ménager les cadres restants qui accusent la fatigue, aligner la meilleure équipe possible malgré tout, ou profiter de l'occasion pour lancer des jeunes du centre. À toi de choisir ce que ce match vaut pour nous."
+          "corps": "Coach, le {jour} contre {adversaire}, la fenêtre internationale nous prend {n} {joueurs_absents} ({joueurs}){dont_xv_type}. Postes touchés : {postes}. {partent_en_selection}.\n\nTrois façons de voir les choses : faire tourner pour ménager les cadres restants qui accusent la fatigue, aligner la meilleure équipe possible malgré tout, ou profiter de l'occasion pour lancer des jeunes du centre. À toi de choisir ce que ce match vaut pour nous."
         },
         {
           "sujet": "Match du {jour} : un groupe amputé",
-          "corps": "On joue {adversaire} le {jour} sans {n} {joueurs_partis} en sélection ({joueurs}), dont {titulaires} {titulaires_habituels}. Ça touche surtout : {postes}.\n\nOn peut ménager les cadres fatigués, serrer les rangs avec la meilleure feuille possible, ou donner leur chance à des jeunes du centre. Dis-moi ce que tu veux faire."
+          "corps": "On joue {adversaire} le {jour} sans {n} {joueurs_partis} en sélection ({joueurs}){dont_titulaires_habituels}. Ça touche surtout : {postes}.\n\nOn peut ménager les cadres fatigués, serrer les rangs avec la meilleure feuille possible, ou donner leur chance à des jeunes du centre. Dis-moi ce que tu veux faire."
         }
       ],
       "reponses": [

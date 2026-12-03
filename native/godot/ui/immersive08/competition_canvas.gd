@@ -94,6 +94,8 @@ func _header() -> void:
 	var short_round := round_label.trim_prefix(str(league.get("name","")) + " · ")
 	var subhead := "%s  ·  saison %s  ·  %s" % [_league_short(league), G.season_label(app.model.meta.get("season", "—")), short_round]
 	var sub := D.text(self, 450, 46, subhead, 22, C.MUTED, 500, 1100, HORIZONTAL_ALIGNMENT_LEFT, true)
+	# Nom de championnat d’un pack : affiché tel quel, sans l’accord automatique des libellés.
+	sub.text = subhead
 	sub.name = "CompetitionSubhead"
 	if _followed_from_afar():
 		var afar := D.text(self, 1580, 44, "CONSULTATION", 20, C.MUTED, 700, 200)
