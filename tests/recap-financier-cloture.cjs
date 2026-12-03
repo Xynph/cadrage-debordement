@@ -37,7 +37,11 @@ test('Monde : le récap présente les écritures de clôture sans les comptabili
     assert.equal(ecritures.filter(e => /Amende de la ligue \(quota EQP\)/.test(e.title)).length, 1);
     assert.equal(ecritures.filter(e => /Amende de la ligue \((?!quota EQP)/.test(e.title)).length, 1);
     assert.equal(ecritures.filter(e => e.title === 'Apport du propriétaire').length, 1);
-    const soldeClos = avant.cash + ecritures.reduce((somme, e) => somme + e.amount, 0);
+    const prolongations = apres.ledger.filter(e => e.title.startsWith('Prolongation : '));
+    const primesVersees = prolongations.reduce((somme, e) => somme - e.amount, 0);
+    assert.equal(primesVersees, 128000);
+    const soldeClos = avant.cash - primesVersees + ecritures.reduce((somme, e) => somme + e.amount, 0);
+    assert.equal(soldeClos, 787700);
     assert.equal(bilan.cashEnd, soldeClos, 'le solde affiché en Fin inclut les écritures de clôture');
     assert.equal(bilan.result, soldeClos - avant.compte.depart);
     assert.equal(bilan.revenue, avant.compte.recettes + ecritures.find(e => /^Prime de classement/.test(e.title)).amount);

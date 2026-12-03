@@ -1268,10 +1268,10 @@ function budgetBilanCloture(){
  const b=S.clubBudget;
  if(!budgetActif()||!budgetMonde()||!budgetLisible(b)||b.saison!==S.season)return null;
  const compte=b.clubs[S.club],quota=typeof CDJiff!=='undefined'?CDJiff.closingClub(S,S.club):null;
- const bonus=quota?.bonus||0,amende=quota?.fine||0,tresorerie=club().cash+bonus-amende;
- const cloture=compte.clos===true?null:budgetCalculCloture(compte,tresorerie,true);
- return {cash:cloture?.ecritures.reduce((solde,e)=>solde+e.amount,tresorerie)??tresorerie,
-  recettes:compte.recettes+bonus+(cloture?.prime||0),charges:compte.charges+amende+(cloture?.amende||0)};
+ const bonus=quota?.bonus||0,amende=quota?.fine||0;
+ if(compte.clos===true)return {cash:club().cash+bonus-amende,recettes:compte.recettes+bonus,charges:compte.charges+amende};
+ const bilan=nativeArreteClub(S);
+ return {cash:bilan.cash,recettes:bilan.recettes+bonus,charges:bilan.charges+amende};
 }
 // Fin de saison : la prime de classement, la sanction éventuelle et l'apport du
 // propriétaire remplacent le versement identique pour tous. Chaque club n'est clôturé qu'une fois.

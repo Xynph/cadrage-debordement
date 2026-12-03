@@ -167,7 +167,7 @@ function createBridge(options={}){
    fs.unlinkSync(lock);
   });}finally{fs.closeSync(lockFd);}
  };
- let ctx,profileError='',recoveryBackup=null,loadedProfile=null;
+ let profileError='',recoveryBackup=null,loadedProfile=null;
  // Journal d'actions (native/engine/action-journal.cjs) : option journal (activée par le jeu) ; CD_JOURNAL=0 le coupe.
  // Les décisions ne réécrivent plus le profil : une ligne par commande, sauvegarde complète selon la fréquence choisie.
  const journalMode=options.journal===true&&process.env.CD_JOURNAL!=='0';
@@ -205,9 +205,12 @@ function createBridge(options={}){
    store=saved.store;seed=saved.seed>>>0;clock=saved.clock;}catch(e){profileError='Profil illisible : '+e.message;store={};}
   }
   if(!legacyModes&&!profileError)purgeLegacyCareers();
-  const math=Object.create(Math);math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   class EngineDate extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
   const storage={offline:true,directory:dataDir,getItem:key=>{if(deferredDelegateActive){deferredDelegateRead=true;throw deferredReadError;}if(savesDeferred&&key==='bdt-v1'&&realSave)realSave();return store[key]??null;},setItem:(key,value)=>{store[key]=String(value);},removeItem:key=>{delete store[key];}};
+  const memoDomains=options.memoDomains!==false&&process.env.CD_MEMO_DOMAINES!=='0';
+  const graineSuivante=n=>(Math.imul(n,1664525)+1013904223)>>>0;
+  function creerSimulation(storage,lireGraine,random){
+  const math=Object.create(Math);math.random=random;
   const element={innerHTML:'',textContent:'',style:{}};
   // Formats numériques réutilisés (même résultat) : le jeu crée un Intl.NumberFormat à chaque montant affiché (money,
   // ~120 demandes salariales par réponse) ; sa création coûte ~50 µs. Prototype et méthodes statiques gardés.
@@ -215,7 +218,7 @@ function createBridge(options={}){
   const NumberFormat=function NumberFormat(locales,options){const key=JSON.stringify([locales??null,options??null]);let format=numberFormats.get(key);if(!format){format=new Intl.NumberFormat(locales,options);if(numberFormats.size<64)numberFormats.set(key,format);}return format;};
   NumberFormat.prototype=Intl.NumberFormat.prototype;NumberFormat.supportedLocalesOf=Intl.NumberFormat.supportedLocalesOf.bind(Intl.NumberFormat);
   const engineIntl=Object.create(Intl,{NumberFormat:{value:NumberFormat,writable:true,configurable:true}});
-  ctx=vm.createContext({console:{log(){},warn(){},error(){}},Intl:engineIntl,Math:math,Date:EngineDate,Set,JSON,CDNativeHeadless:true,document:{querySelector:()=>element},window:{CDNativeHeadless:true,CDOfflineStorage:storage,CDOfflineError:true},localStorage:storage,setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInterval(){},nativeDataDirectory:dataDir});
+  const ctx=vm.createContext({console:{log(){},warn(){},error(){}},Intl:engineIntl,Math:math,Date:EngineDate,Set,JSON,CDNativeHeadless:true,document:{querySelector:()=>element},window:{CDNativeHeadless:true,CDOfflineStorage:storage,CDOfflineError:true},localStorage:storage,setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInterval(){},nativeDataDirectory:dataDir});
   // Harnais de test (testVm) : les commandes lourdes (relecture des sections, passage de saison) dépassent 15 s sur un runner lent.
   // Harnais testVm : garde contre une boucle sans fin seulement (carriere-monde-fin-de-saison et carriere-chrono la relèvent déjà à 600 s) ; un « Saison suivante » sur un runner chargé dépassait 120 s.
   // Jeu : garde contre une boucle sans fin, pas un chronomètre. À 15 s, une clôture de semaine sur un PC lent (≈ 15 s sur
@@ -233,7 +236,7 @@ function createBridge(options={}){
   // fil par appel) coûtait ~0,1 à 1 ms à chaque appel, soit plusieurs ms par réponse.
   const peek=source=>vm.runInContext(source,ctx);
   // Lecture sans tirage du flux unique : graine des flux séparés des championnats suivis de loin.
-  ctx.nativeRandomPeek=()=>seed;
+  ctx.nativeRandomPeek=lireGraine;
   ctx.nativeMandatoryPress=options.mandatoryPress===true;
   // Essais seulement : plafond d'export abaissé pour exercer la réduction sans perte des grands exports.
   if(Number.isInteger(options.saveBytes)&&options.saveBytes>0)ctx.nativeSaveBytes=options.saveBytes;
@@ -248,7 +251,6 @@ function createBridge(options={}){
   ctx.nativeVerifySections=options.verifyCleanCopy===true||process.env.CD_VERIFIER_COPIE==='1';
   // Mémoire des projections par domaine (native-systems.cjs, projectText) : CD_MEMO_DOMAINES=0 (ou memoDomains:false)
   // la coupe ; CD_VERIFIER_MEMO=1 (ou verifyMemo:true, tests) recalcule chaque domaine repris et exige le même texte.
-  const memoDomains=options.memoDomains!==false&&process.env.CD_MEMO_DOMAINES!=='0';
   ctx.nativeMemoDomains=memoDomains;ctx.nativeVerifyMemo=options.verifyMemo===true||process.env.CD_VERIFIER_MEMO==='1';
   ctx.nativePotentialEvolutionValidate=potentialEvolutionValidation.validate;
   const dist=options.distDir?path.resolve(options.distDir):fs.existsSync(path.join(__dirname,'core'))?path.join(__dirname,'core'):path.resolve(__dirname,'../../dist');
@@ -383,6 +385,50 @@ function createBridge(options={}){
    validateCareer=state=>{const result=nativeValidateAnalyse(state);if(state?.lastReport&&state.lastReport.analyse!==undefined)nativeAnalyseVideo.valider(state.lastReport.analyse);return result;};`);
   // Dilemme du bonus en fin de match (match-bonus.cjs) : barème lu dans les classements, décision des clubs IA.
   run(`const nativeMatchBonus=(${matchBonus.factory.toString()})();nativeMatchBonus.installHooks();`);
+  return {ctx,run,peek,calendarState,validateCalendarState};
+  }
+  const {ctx,run,peek,calendarState,validateCalendarState}=creerSimulation(storage,()=>seed,()=>(seed=graineSuivante(seed))/4294967296);
+  function brancherBudget(ctx,run,budget){
+   ctx.nativeClubBudget=budget;
+   ctx.nativeStartingSalaries=require('./starting-salaries.cjs');
+   ctx.nativeLeagueEconomy=require('./league-economy.cjs');
+   run(budget.BRANCHEMENT);
+   ctx.nativeClubHealth=require('./club-finance-health.cjs');run(ctx.nativeClubHealth.BRANCHEMENT);
+   ctx.nativeClubOwner=require('./club-owner.cjs');run(ctx.nativeClubOwner.BRANCHEMENT);
+   ctx.nativeClubInvestments=require('./club-investments.cjs');run(ctx.nativeClubInvestments.BRANCHEMENT);
+   run(ctx.nativeProlongations.BRANCHEMENT);run(ctx.nativeStaffRenouvellement.BRANCHEMENT);
+   ctx.nativeA2R=require('./a2r.cjs');run(ctx.nativeA2R.BRANCHEMENT);
+   ctx.nativePresidentReprise=require('./president-reprise.cjs');run(ctx.nativePresidentReprise.BRANCHEMENT);
+   ctx.nativeBudgetTransferts=require('./budget-transferts.cjs');run(ctx.nativeBudgetTransferts.BRANCHEMENT);
+   ctx.nativeVenteJoueurs=require('./vente-joueurs.cjs');run(ctx.nativeVenteJoueurs.BRANCHEMENT);
+   ctx.nativeCalendrierMutations=require('./calendrier-mutations.cjs');run(ctx.nativeCalendrierMutations.BRANCHEMENT);
+  }
+  // La décision de prolonger dépend du groupe après vieillissement, des transferts et de la
+  // caisse disponible à cet instant. Exécuter la même bascule en mémoire jusqu'à l'arrêté du club.
+  let dernierArrete=null;
+  ctx.nativeArreteClub=(etat)=>{
+   const texte=JSON.stringify(etat),memos=peek(memosBudgetReprise()+'.lire()');
+   const empreinte=createHash('sha256').update(texte).update(memos).digest('hex');
+   if(dernierArrete?.empreinte===empreinte&&dernierArrete.graine===seed)return dernierArrete.bilan;
+   let graine=seed,bilan;
+   const copie=creerSimulation({offline:true,getItem:()=>null,setItem(){},removeItem(){}},()=>graine,()=>(graine=graineSuivante(graine))/4294967296);
+   const budget=ctx.nativeClubBudget,fin=Symbol('arrêté du club');
+   brancherBudget(copie.ctx,copie.run,{...budget,cloture(params){
+    const r=budget.cloture(params);
+    if(!params.joue)return r;
+    bilan={cash:r.ecritures.reduce((n,e)=>n+e.amount,params.tresorerie),
+     recettes:params.compte.recettes+r.prime,charges:params.compte.charges+r.amende};
+    throw fin;
+   }});
+   copie.ctx.nativeEtatCloture=texte;
+   copie.ctx.nativeMemosCloture=memos;
+   graine=seed;
+   try{copie.run('S=JSON.parse(nativeEtatCloture);'+memosBudgetReprise()+'.poser(nativeMemosCloture);advanceSeason();');}
+   catch(e){if(e!==fin)throw e;}
+   if(!bilan)throw Error('Financement international hors intersaison.');
+   dernierArrete={empreinte,graine:seed,bilan};
+   return bilan;
+  };
   let matchHighlights=options.matchHighlights??null;
   const leanModel=options.testVm===true&&options.leanModel===true;let leanBroken=false;const LEAN_UNDO=new Set(['begin_match','delegate','interclub_negotiate','academy_groups_preview','new_career','import','restore_checkpoint']);
   // Chorégraphe des temps forts (présentation seule, éteint par défaut) : CD_MATCH_CHOREGRAPHE=1.
@@ -1047,7 +1093,7 @@ function createBridge(options={}){
     let command=request.command,restoring=null;
     // Budget réaliste des carrières aux salaires liés au niveau : branché avant toute commande,
     // y compris le premier snapshot en lecture seule après une reprise (plancher et prévision).
-    if(!ctx.nativeClubBudget){ctx.nativeClubBudget=require('./club-budget.cjs');ctx.nativeStartingSalaries=require('./starting-salaries.cjs');ctx.nativeLeagueEconomy=require('./league-economy.cjs');run(ctx.nativeClubBudget.BRANCHEMENT);ctx.nativeClubHealth=require('./club-finance-health.cjs');run(ctx.nativeClubHealth.BRANCHEMENT);ctx.nativeClubOwner=require('./club-owner.cjs');run(ctx.nativeClubOwner.BRANCHEMENT);ctx.nativeClubInvestments=require('./club-investments.cjs');run(ctx.nativeClubInvestments.BRANCHEMENT);run(ctx.nativeProlongations.BRANCHEMENT);run(ctx.nativeStaffRenouvellement.BRANCHEMENT);ctx.nativeA2R=require('./a2r.cjs');run(ctx.nativeA2R.BRANCHEMENT);ctx.nativePresidentReprise=require('./president-reprise.cjs');run(ctx.nativePresidentReprise.BRANCHEMENT);ctx.nativeBudgetTransferts=require('./budget-transferts.cjs');run(ctx.nativeBudgetTransferts.BRANCHEMENT);ctx.nativeVenteJoueurs=require('./vente-joueurs.cjs');run(ctx.nativeVenteJoueurs.BRANCHEMENT);ctx.nativeCalendrierMutations=require('./calendrier-mutations.cjs');run(ctx.nativeCalendrierMutations.BRANCHEMENT);}
+    if(!ctx.nativeClubBudget)brancherBudget(ctx,run,require('./club-budget.cjs'));
     const syncedAtStart=versionsSynced;
     // Programme de la semaine de la carrière telle qu'elle est au début de la commande (jamais pendant le direct : aucune
     // séance ne s'y joue) ; un rejeu repose celui noté dans son journal (poserProgramme).
@@ -1814,7 +1860,7 @@ function createBridge(options={}){
   // saison. Elles sont donc relevées avec le point de reprise et reposées sur la carrière reprise (membres du staff
   // relus par leur place dans S, ou copiés s'ils n'y sont plus) : sinon la reprise recalcule des charges et des
   // affluences que la partie d'une traite gardait (écart dès la première journée suivante).
-  const MEMOS_REPRISE=`({
+  function memosBudgetReprise(){return `({
    noms:['budgetLimitesMemo','budgetRepereMemo','budgetStaffMemo','budgetReceptionsMemo','budgetReputationMemo','budgetConseilsMemo','budgetForcesDemandeMemo'],
    lire(){const gens=(S?.staffCareer?.people||[]).flat(),place=new Map(gens.map((p,i)=>[p,i])),out={};
     for(const nom of this.noms){let m;try{m=eval(nom);}catch(e){continue;}if(!m||m.etat!==S){out[nom]=null;continue;}
@@ -1828,7 +1874,8 @@ function createBridge(options={}){
      if(c){m={...c,etat:S};
       if(nom==='budgetStaffMemo')m.parClub=new Map(c.parClub.map(([id,l])=>[id,l.map(x=>x.copie??gens[x.i])]));}
      globalThis.nativeMemoReprise=m;try{eval(nom+'=globalThis.nativeMemoReprise');}finally{delete globalThis.nativeMemoReprise;}}}
-  })`;
+  })`;}
+  const MEMOS_REPRISE=memosBudgetReprise();
   const etatReprise=()=>{flush();if(preMatch||pendingCommit)throw Error('Point de reprise impossible : match ou écriture en cours.');return {seed,clock,store:copyStore(store),state:run('JSON.stringify(S)'),memos:run(MEMOS_REPRISE+'.lire()')};};
   const reprendre=etat=>{
    flush();seed=etat.seed>>>0;clock=etat.clock;store=copyStore(etat.store);cleanSave=null;preMatch=null;undoPending=false;
