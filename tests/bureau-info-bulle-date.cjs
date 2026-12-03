@@ -32,6 +32,7 @@ test('Le Bureau annonce samedi au survol du compte à rebours à J-2', () => {
 
     // Exécute l’expression de production. L’API Time de Godot omet weekday si le second argument vaut false.
     const Time = {
+      get_unix_time_from_datetime_string: iso => Date.parse(iso) / 1000,
       get_datetime_dict_from_datetime_string(iso, calculerJour) {
         const valeurs = calculerJour ? { weekday: new Date(iso).getUTCDay() } : {};
         return { get: (cle, defaut) => valeurs[cle] ?? defaut };
@@ -43,6 +44,22 @@ test('Le Bureau annonce samedi au survol du compte à rebours à J-2', () => {
     const arrivee = Date.parse(date) / 1000;
     const jourAnnonce = vm.runInNewContext(expression, { date, arrivee, JOURS, Time, int: Math.trunc });
     assert.equal(jourAnnonce, 'SAMEDI');
+
+    // Interprète également les gardes et le retour réellement affiché, dans leur ordre.
+    const corps = calcul.trim().split(/\r?\n/).map(ligne => ligne.trim()
+      .replace(/^var (\w+)(?:: \w+)? :?= /, 'const $1 = ')
+      .replace(/^if (.+): return /, 'if ($1) return ')
+      .replace(/\b(\w+)\.is_empty\(\)/g, '($1 === "")')
+      .replace(/not (\w+) is String/g, '(typeof $1 !== "string")')
+      .replace(/\bor\b/g, '||')
+      .replace(/("[^"]*") % (\[[^\]]+\])/, 'formater($1, $2)')).join('\n');
+    const dictionnaire = valeurs => ({ get: (cle, defaut) => valeurs[cle] ?? defaut });
+    const texte = vm.runInNewContext('(() => {\n' + corps + '\n})()', {
+      app: { model: dictionnaire({ meta: dictionnaire(model.meta) }) }, fixture: dictionnaire(model.next),
+      JOURS, Time, str: String, int: Math.trunc, roundf: Math.round,
+      formater: (format, valeurs) => format.replace(/%[sd]/g, () => valeurs.shift()),
+    });
+    assert.equal(texte, 'SAMEDI, DANS 2 JOURS');
   } finally {
     jeu.fermer();
   }

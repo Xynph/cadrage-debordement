@@ -301,7 +301,9 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const date = profile.career.date;
     if (from !== date) throw Error('La date de carrière a changé.');
     if (offSeason && date >= nextOpening()) throw Error('Commence la saison suivante.');
-    write(advanceProfile(profile,dateAfter(date)));
+    const next = advanceProfile(profile,dateAfter(date));
+    if (offSeason) run("if(typeof CDReprise!=='undefined')CDReprise.retainNextDefault(S,true)");
+    write(next);
     return offSeason;
   }
 

@@ -226,6 +226,7 @@ module.exports=function nativeSeasonRecapFactory(){
   const cashHistory=(Array.isArray(S.cashHistory)?S.cashHistory:[]).filter(h=>h.saison===season).map((h,i)=>({week:i+1,date:h.date,cash:h.cash}));
   const cashEnd=Math.round(cloture?.cash??own.cash);
   const cashStart=num(budget.depart)?Math.round(budget.depart):cashHistory.length?cashHistory[0].cash:cashEnd;
+  if(cashHistory.at(-1)?.cash!==cashEnd)cashHistory.push({week:cashHistory.length+1,date:W.calendarToday(S),cash:cashEnd});
   const board=S.nativeBoardCalendar&&S.nativeBoardCalendar.season===season?S.nativeBoardCalendar:null;
   const cashObjective=(board?.objectives||[]).find(o=>o.type==='cash');
   const cashTarget=cashObjective?cashObjective.target:0;
@@ -237,8 +238,12 @@ module.exports=function nativeSeasonRecapFactory(){
    attendance:{average,capacity,fill:average!==null&&capacity?Math.round(average/capacity*1000)/1000:null,homeMatches:homeGames.length}};
 
   // Conseil : objectifs de la saison et confiance (S.trust ; début = « previous » du plus ancien bilan de la saison).
-  const achieved={rank:regularRank,wins:own.won,points:own.points,cash:cashEnd};
-  const objectives=(board?.objectives||[]).map(o=>({type:o.type,label:OBJECTIVE_LABELS[o.type]||o.type,target:o.target,achieved:num(achieved[o.type])?achieved[o.type]:null,status:o.status}));
+  const achieved={rank:regularRank,wins:own.won,points:own.points};
+  const objectives=(board?.objectives||[]).map(o=>{
+   // Les anciennes décisions ne conservaient que le verdict, pas la trésorerie à l'échéance.
+   const value=o.type==='cash'?o.achieved:achieved[o.type];
+   return {type:o.type,label:OBJECTIVE_LABELS[o.type]||o.type,target:o.target,achieved:num(value)?value:null,status:o.status};
+  });
   const judged=objectives.filter(o=>o.status==='met'||o.status==='missed');
   const reviews=(S.careerManagement?.boardHistory||[]).filter(h=>h.season===season);
   const trustStart=reviews.length&&num(reviews[reviews.length-1].previous)?reviews[reviews.length-1].previous:num(S.trust)?S.trust:null;

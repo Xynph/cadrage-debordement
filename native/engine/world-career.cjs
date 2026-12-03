@@ -190,14 +190,23 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  }
  // Les divisions éligibles à l'Europe ouvrent avant les poules. Le premier match est donc connu
  // dès que les mouvements de division sont arrêtés, sans avancer le tirage ni la carrière.
+ const nextCalendars=new Map();
  function nextClubCalendar(s,id=s.club){
   const partition=nextPartition(s.worldMode),league=IDS.find(key=>partition[key].includes(id));
   if(!league)return null;
-  const next={season:s.season+1,worldMode:{}};
-  let date=null;
-  for(const f of domesticFixtures(next,league,partition[league],currentClubs(s,partition)))
-   if((f.homeId===id||f.awayId===id)&&(date===null||f.date<date))date=f.date;
-  return date===null?null:{league,date};
+  const season=s.season+1,members=partition[league],key=JSON.stringify([season,members]);
+  let calendar=nextCalendars.get(league);
+  if(calendar?.key!==key){
+   const dates=new Map();
+   for(const f of domesticFixtures({season,worldMode:{}},league,members,currentClubs(s,partition))){
+    for(const club of [f.homeId,f.awayId]){
+     if(!dates.has(club)||f.date<dates.get(club))dates.set(club,f.date);
+    }
+   }
+   calendar={key,dates};nextCalendars.set(league,calendar);
+  }
+  const date=calendar.dates.get(id);
+  return date===undefined?null:{league,date};
  }
  const baseCache=new Map();
  function baseFixtures(s,partition,pools,legacyCalendar=false){
