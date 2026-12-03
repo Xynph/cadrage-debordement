@@ -7,7 +7,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
-test('Bureau et Réception : guide, courrier ciblé et réponse unique en carrière Monde', () => {
+test('Bureau et Réception : guide, courrier ciblé et réponse unique en carrière Monde', { skip: !(process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE) && 'SDK Godot requis' }, () => {
   const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
   assert.ok(godot, 'SDK Godot requis');
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-bureau-reception-'));

@@ -8,7 +8,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 
-test('Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier', () => {
+test('Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier', { skip: !(process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE) && 'SDK Godot requis' }, () => {
   assert.ok(godot, 'SDK Godot requis');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-selections-robustesse-'));
   try {

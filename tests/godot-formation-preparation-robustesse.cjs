@@ -52,7 +52,7 @@ function rangerCopie(profil) {
 module.exports = { preparer, rangerCopie };
 
 if (require.main === module) {
-  test('Formation et Préparation conservent les décisions en cours sur une carrière Monde', () => {
+  test('Formation et Préparation conservent les décisions en cours sur une carrière Monde', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis' }, () => {
     const godot = process.env.CD_GODOT_EXECUTABLE;
     assert.ok(godot, 'SDK Godot requis');
     const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-formation-preparation-'));
