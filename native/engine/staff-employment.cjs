@@ -49,10 +49,12 @@ function factory(){
     check(person.clubId===s.club&&current,'contrat rémunéré absent');const cost=Math.min(2,remaining(s,current))*current.salary;check(p.severance===cost,'indemnité du devis modifiée');
     withCareer(type==='retire'?'staff_retire':'staff_release',{context:p.context,confirmed:true,staffId});if(cost)ledgerEntry('Rupture staff : '+person.name,-cost);actionCost=cost;st.contracts=st.contracts.filter(c=>c.staffId!==staffId);
    }else{
-    const salary=RATES[person.role];check(p.salary===salary,'salaire du devis modifié');
+    // Un devis signé avant le réalignement garde le rôle qui déterminait son salaire.
+    const role=p.salary===RATES[person.role]?person.role:CDStaffCareer.previousReferenceRole?.(s,person);
+    const salary=RATES[role];check(salary!==undefined&&p.salary===salary,'salaire du devis modifié');
     check(type==='hire'?person.clubId===null:person.clubId===s.club,'appartenance incompatible');check(type!=='adopt'||!current,'contrat déjà adopté');
     const end=type==='adopt'?person.contractEnd:s.season+p.years-1;check(int(end,s.season,s.season+2),'échéance invalide');
-    const c={staffId,clubId:s.club,role:person.role,salary,startSeason:s.season,startWeek:week(s),endSeason:end};
+    const c={staffId,clubId:s.club,role,salary,startSeason:s.season,startWeek:week(s),endSeason:end};
     const commitments=st.contracts.filter(c=>validContract(s,c)&&c.clubId===s.club&&c.staffId!==staffId).concat(c);
     const provision=commitments.reduce((sum,contract)=>sum+contract.salary*Math.min(8,remaining(s,contract)),0);check(s.clubs[s.club].cash>=RESERVE+provision,'réserve de 50 000 € et provision de huit paies requises');
     check(st.contracts.filter(c=>validContract(s,c)&&c.staffId!==staffId).length<512,'capacité contractuelle atteinte');
