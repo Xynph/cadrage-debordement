@@ -1,5 +1,6 @@
 'use strict';
 
+const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -7,11 +8,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const godot = process.env.CD_GODOT_EXE || process.env.CD_GODOT_EXECUTABLE;
-if (!godot) {
-  console.log('SKIP godot-feuille-continuer.cjs : SDK Godot absent (CD_GODOT_EXE ou CD_GODOT_EXECUTABLE).');
-  process.exit(0);
-}
 
+test('Feuille incomplète : « Continuer » mène à la Composition dans le vrai jeu Godot', { skip: !godot && 'SDK Godot requis' }, () => {
 const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-feuille-continuer-'));
 try {
   const resultat = spawnSync(godot, [
@@ -33,3 +31,4 @@ try {
 } finally {
   fs.rmSync(profil, { recursive: true, force: true });
 }
+});
