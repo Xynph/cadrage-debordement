@@ -235,17 +235,18 @@ func verifier_revue() -> void:
 	app.timer.stop()
 	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
 	while app.waiting: await process_frame
+	var sans_carriere: Dictionary = app.model.duplicate(true)
 	var creee: bool = app.bridge.last_response_ok and app._command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
 	while app.waiting: await process_frame
 	creee = creee and app.bridge.last_response_ok and app.model.get("meta", {}).get("mode") == "world" and app._has_career()
 	check(creee, "Carrière world-champ créée pour le rejeu de la revue")
-	if creee: rejouer_revue(app)
+	if creee: rejouer_revue(app, sans_carriere)
 	app.bridge.stop()
 	while app.bridge.child_pid > 0: await process_frame
 	app.free()
 	OS.set_environment("CD_GODOT_DATA_DIR", ancien_profil)
 
-func rejouer_revue(app: Control) -> void:
+func rejouer_revue(app: Control, sans_carriere: Dictionary) -> void:
 	# Réponses ordinaires du moteur rejouées sur un modèle Monde, sans attendre une vraie journée de championnat.
 	var avant: Dictionary = app.model.duplicate(true)
 	avant.meta.calendarToday = "2026-09-01"
@@ -339,6 +340,70 @@ func rejouer_revue(app: Control) -> void:
 	check(not titre_revue_visible(app) and app.get_meta(Arrivee.META_VUS, {}).get("presse") == presse_lue, "Ancienne route Presse sans contenu : la dernière lecture reste intacte")
 	rejouer_breve(app, modele_monde, adversaires[0].id)
 	rejouer_expiration_revue(app, modele_monde, adversaires[0].id)
+	rejouer_changement_carriere(app, avant, apres, sans_carriere)
+
+func rejouer_changement_carriere(app: Control, avant: Dictionary, premier: Dictionary, sans_carriere: Dictionary) -> void:
+	var cle := "res:revue-test:victoire-serree"
+	var autre_carriere := avant.duplicate(true)
+	var variation: Dictionary = autre_carriere.meta.careerVariation
+	variation.seed = int(variation.seed) ^ 1
+	var second := premier.duplicate(true)
+	second.meta.careerVariation = variation
+	second.history[0].score = [23, 12]
+	second.clubLife.press.journal.divisions[0].results[0].score = [23, 12]
+	check(premier.club.id == second.club.id and premier.history[0].fixtureId == second.history[0].fixtureId and premier.history[0].score == [20, 10] and second.history[0].score == [23, 12], "Deux carrières Monde du même club : même rencontre, scores 20–10 et 23–12")
+	check(cle in RevueDonnees.cles_du_journal(premier) and cle in RevueDonnees.cles_du_journal(second), "Les deux résultats produisent la même clé de lecture")
+	app.model = avant
+	app._navigate("Bureau")
+	app.set_meta(Arrivee.META_VUS, {})
+	rejouer_continuer(app, premier)
+	var lecture: Dictionary = app.get_meta(Arrivee.META_VUS, {}).duplicate(true)
+	check(titre_revue_visible(app) and cle in lecture.get("presse", {}).get("articles", []), "Le 20–10 de la première carrière est lu")
+	app._navigate("Bureau")
+	check(app.get_meta(Arrivee.META_VUS, {}) == lecture, "Naviguer conserve la lecture du 20–10")
+	var identique := premier.duplicate(true)
+	identique.meta.careerReloadUnchanged = true
+	for commande: String in ["snapshot", "career_slots", "import", "restore_checkpoint"]:
+		var reponse := identique if commande in ["import", "restore_checkpoint"] else premier
+		rejouer_reponse_carriere(app, commande, reponse)
+		check(app.get_meta(Arrivee.META_VUS, {}) == lecture, "La consultation ou la reprise à l'identique conserve la lecture : " + commande)
+	rejouer_reponse_carriere(app, "import", premier, false)
+	check(app.get_meta(Arrivee.META_VUS, {}) == lecture, "L'import refusé conserve la lecture")
+	app._clear_dialogs()
+	rejouer_reponse_carriere(app, "career_slots", sans_carriere, true, true, "Accueil")
+	check(app.get_meta(Arrivee.META_VUS, {}) == lecture, "Le moteur redémarre sans carrière : la lecture reste en mémoire")
+	rejouer_reponse_carriere(app, "career_slots", identique, true, true, "Bureau")
+	check(app.get_meta(Arrivee.META_VUS, {}) == lecture, "Annuler la création puis rouvrir la même carrière conserve la lecture")
+	var lendemain := premier.duplicate(true)
+	lendemain.meta.calendarToday = "2026-09-03"
+	rejouer_continuer(app, lendemain)
+	check(app.route == "Bureau" and not Array(app.get_meta(Arrivee.META_CANDIDATS, [])).has("Classements/presse"), "Après la reprise à l'identique, Continuer ne repropose pas le 20–10")
+
+	var memoire := {Arrivee.META_VUS: lecture, Arrivee.META_DERNIER: "Classements", Arrivee.META_DERNIER_ONGLET: "revue",
+		Arrivee.META_RAISON: "libre", Arrivee.META_SERIE_BUREAU: 1, Arrivee.META_OCC_TOTAL: 3,
+		Arrivee.META_OCC_RECEPTION: 1, Arrivee.META_CANDIDATS: ["Classements/presse"]}
+	for commande: String in ["new_career", "recover_profile", "restore_checkpoint", "career_slots", "import"]:
+		app.model = premier
+		for cle_memoire: String in memoire: app.set_meta(cle_memoire, memoire[cle_memoire])
+		app.management_ui.revue = {"vue": "journal", "articles_arrivee": [cle], "date_arrivee": premier.meta.calendarToday}
+		var recupere := commande == "recover_profile"
+		rejouer_reponse_carriere(app, commande, sans_carriere if recupere else autre_carriere, true, commande == "career_slots", "Accueil" if recupere else "Réception")
+		for cle_memoire: String in memoire:
+			check(not app.has_meta(cle_memoire), "Mémoire vidée après remplacement par %s : %s" % [commande, cle_memoire])
+		var revue: Dictionary = app.management_ui.revue
+		check(not revue.has("articles_arrivee") and not revue.has("date_arrivee"), "Aucun article épinglé par Continuer après remplacement : " + commande)
+	app._navigate("Bureau")
+	rejouer_continuer(app, second)
+	var chapo := app.root_content.find_child("UneChapo", true, false) as Label
+	var une: Dictionary = RevueDonnees.numero(second, [cle]).une
+	check(app.route == "Classements" and app.management_ui.competition.tab == "revue" and titre_revue_visible(app), "Continuer ouvre la Revue de presse de la seconde carrière")
+	check(une.get("cle") == cle and une.get("resultat", {}).get("score") == [23, 12] and chapo != null and chapo.is_visible_in_tree() and chapo.text == une.get("chapo"), "Le compte rendu du 23–12 est affiché après l'import")
+	check(cle in app.get_meta(Arrivee.META_VUS, {}).get("presse", {}).get("articles", []), "Le compte rendu de la seconde carrière est marqué comme lu")
+
+func rejouer_reponse_carriere(app: Control, commande: String, modele_recu: Dictionary, ok := true, reopened := false, route := "") -> void:
+	app.last_command = commande
+	app.pending_route = route
+	app.bridge._accept({"ok": ok, "model": modele_recu, "reopened": reopened, "error": "Import refusé pour le rejeu."})
 
 func rejouer_recherche_revue(app: Control) -> void:
 	var saisie := "saisie avant la recherche globale"

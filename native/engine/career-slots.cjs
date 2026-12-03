@@ -13,6 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { checkProfileSize } = require('./profile-safety.cjs');
+const { TEXTS } = require('./model-delta.cjs');
 
 const CAREER_KEYS = ['bdt-v1', 'bdt-backup-v1', 'bdt-before-import', 'bdt-recovery-invalid', 'bdt-backup-development', 'bdt-backup-economy', 'bdt-matchday-pending', 'bdt-exported-at'];
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -148,7 +149,18 @@ function command(request, host) {
       throw error;
     }
     host.bridge = host.create(host.options);
-    return { ...current(), reopened: true };
+    const result = current();
+    if (action === 'new') {
+      if (stashed) host.archivedOnExit = stashed;
+    } else {
+      // Revenir à la carrière qu'on vient de ranger en annulant la création conserve la lecture du Journal.
+      if (!stashed && payload.id === host.archivedOnExit && result.ok && result.model?.club) {
+        result.model.meta.careerReloadUnchanged = true;
+        delete result.model[TEXTS]; // Le texte de la projection précède l'ajout de cet accusé.
+      }
+      host.archivedOnExit = null;
+    }
+    return { ...result, reopened: true };
   } catch (error) {
     return { id, ok: false, model: null, error: error.message, careerSlots: (() => { try { return describe(); } catch { return { active: null, saved: [] }; } })() };
   }

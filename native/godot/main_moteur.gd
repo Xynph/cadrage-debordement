@@ -51,6 +51,11 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		m.command_wait_overlay.dismiss()
 	SquadViews.U.remember(m)
 	m.model = value
+	var remplace_carriere := received_command in ["new_career", "import", "recover_profile", "restore_checkpoint"]
+	if received_command == "career_slots":
+		remplace_carriere = m.bridge.last_response_reopened and m._has_career()
+	if response_ok and remplace_carriere and value.get("meta", {}).get("careerReloadUnchanged", false) != true:
+		ContinuerArrivee.reinitialiser(m)
 	m.optimistic_edits = []
 	# Décision suivante déjà en file et déjà affichée : elle reste affichée jusqu'à sa propre réponse.
 	if response_ok and m.queued_action.get("optimistic") is Array: m.model = Optimistic.apply(m.model, m.queued_action.optimistic)

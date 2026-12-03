@@ -346,6 +346,14 @@ static func tirage_graine(valeur: int) -> float:
 # ---------------------------------------------------------------------------------------------------------------------
 # Côté coque (main_moteur.gd) : applique le choix à l'application.
 
+static func reinitialiser(app: Control) -> void:
+	for cle: String in [META_DERNIER, META_DERNIER_ONGLET, META_RAISON, META_SERIE_BUREAU, META_OCC_TOTAL, META_OCC_RECEPTION, META_CANDIDATS, META_VUS]:
+		if app.has_meta(cle): app.remove_meta(cle)
+	var revue: Variant = app.management_ui.get("revue")
+	if revue is Dictionary:
+		revue.erase("articles_arrivee")
+		revue.erase("date_arrivee")
+
 ## Extrait du modèle que lit le détecteur `cle` (ce que son écran montre) : référence « vue » à garder.
 static func projection(cle: String, modele: Dictionary) -> Dictionary:
 	var vie: Dictionary = modele.get("clubLife", {}) if modele.get("clubLife") is Dictionary else {}
