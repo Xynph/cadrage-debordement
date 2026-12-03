@@ -29,16 +29,18 @@ static func benchmark(app: Control) -> Dictionary:
 
 static func request_benchmark(app: Control, refresh: bool = false) -> void:
 	# Une page construite pendant une autre commande redemandera la mesure au prochain rendu.
-	if app.waiting: return
+	if app.waiting or app.connection_error: return
 	if not refresh and (bool(app.management_ui.get(REQUESTED, false)) or not benchmark(app).is_empty()): return
 	app.management_ui[REQUESTED] = true
 	var payload := machine()
+	var envoyer := func() -> void:
+		if is_instance_valid(app) and not app._command("league_benchmark", payload): app.management_ui.erase(REQUESTED)
 	if refresh:
 		payload["refresh"] = true
-		app._command("league_benchmark", payload)
+		envoyer.call()
 	else:
 		# Jamais pendant la construction de la page : la réponse la reconstruit.
-		app.call_deferred("_command", "league_benchmark", payload)
+		envoyer.call_deferred()
 
 ## Les fenêtres et les Réglages du direct peuvent rester en place après la réponse.
 static func watch_benchmark(app: Control, owner: Node, refresh: Callable) -> void:

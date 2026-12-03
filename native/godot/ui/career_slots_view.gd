@@ -75,12 +75,12 @@ func _card(entry: Dictionary, current: bool) -> VBoxContainer:
 	card.add_child(_label(describe(entry), 20, G.MUTED))
 	return card
 
-func _action(parent: Container, text: String, callback: Callable, node_name: String, primary := false) -> void:
+func _action(parent: Container, text: String, callback: Callable, node_name: String, primary := false, unavailable := false) -> void:
 	var button := G.button(text, callback, primary)
 	button.name = node_name
 	button.add_theme_font_size_override("font_size", 22)
 	button.custom_minimum_size = Vector2(320, 60)
-	button.disabled = _app.waiting or not _pending.is_empty()
+	button.disabled = unavailable or _app.waiting or not _pending.is_empty()
 	parent.add_child(button)
 	_buttons.append(button)
 
@@ -100,7 +100,7 @@ func _render() -> void:
 		var actions := G.h(20)
 		card.add_child(actions)
 		var id := str(entry.id)
-		_action(actions, "Ouvrir cette carrière", func(): _open(id), "CareerSlotsOpen_" + id, true)
+		_action(actions, "Ouvrir cette carrière", func(): _open(id), "CareerSlotsOpen_" + id, true, bool(entry.get("unavailable", false)))
 		_action(actions, "Supprimer", func(): _confirm_remove(entry), "CareerSlotsRemove_" + id)
 	if not current is Dictionary and saved.is_empty() and not slots.is_empty():
 		_body.add_child(_label("Aucune carrière enregistrée pour l’instant.", 22, G.MUTED))

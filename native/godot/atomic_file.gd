@@ -3,7 +3,7 @@ extends RefCounted
 ## Remplace un temporaire déjà fermé sans supprimer d'abord l'ancien fichier.
 ## L'appelant reste propriétaire du nettoyage du temporaire en cas de refus.
 
-static func replace_staged(temporary: String, destination: String) -> String:
+static func replace_staged(temporary: String, destination: String, profile_directory: String = "") -> String:
 	if not temporary.is_absolute_path() or not destination.is_absolute_path():
 		return "Les chemins de remplacement doivent être absolus."
 	var root := OS.get_executable_path().get_base_dir()
@@ -22,7 +22,10 @@ static func replace_staged(temporary: String, destination: String) -> String:
 		return "Outil de remplacement embarqué introuvable ; original conservé."
 	var output: Array = []
 	# Arguments séparés, aucun interpréteur ni contenu de fichier transmis.
-	var exit_code := OS.execute(node_path, PackedStringArray([helper_path, temporary, destination]), output, false, false)
+	var arguments := PackedStringArray([helper_path, temporary, destination])
+	if not profile_directory.is_empty():
+		arguments.append(profile_directory)
+	var exit_code := OS.execute(node_path, arguments, output, false, false)
 	if output.size() != 1 or not output[0] is String or output[0].length() > 1024:
 		return "Réponse de l’outil de remplacement absente ou invalide."
 	var parser := JSON.new()

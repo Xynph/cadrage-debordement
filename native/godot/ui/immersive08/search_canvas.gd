@@ -30,7 +30,9 @@ static func build(app: Control) -> Control:
 	caption.visible = not summary.is_empty()
 	page.add_child(caption)
 	if total == 0:
-		var back := _row(app, "Revenir au Bureau", func(): app._navigate("Bureau"))
+		var selection_seule: bool = app.Immersive.Selections.nation_only(app.model)
+		var destination := "Réception" if selection_seule else "Bureau"
+		var back := _row(app, "Réception" if selection_seule else "Revenir au Bureau", func(): app._navigate(destination))
 		back.name = "SearchBackToOffice"
 		page.add_child(back)
 		return page

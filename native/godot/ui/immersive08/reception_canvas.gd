@@ -501,8 +501,8 @@ static func build(app: Control) -> Control:
 	Lettre._detail(_surface(page,Rect2(LIST_WIDTH+GAP,0,_w,height),"InboxDetail"),app,state,current,height)
 	if state.get("return_focus", false):
 		state.return_focus = false
-		_restore_reading.call_deferred(page, state)
-	_fit.call_deferred(app, page)
+		_restore_reading.call_deferred(page.get_instance_id(), state)
+	_fit.call_deferred(app.get_instance_id(), page.get_instance_id())
 	return page
 
 ## Fond d'une colonne (palette du jeu) : liste et mail sur le vert sombre, panneau « Concerné » un ton plus bas.
@@ -556,14 +556,18 @@ static func _height(state: Dictionary) -> float:
 
 ## La boîte tient dans la hauteur visible de l'espace de travail : liste et pied du mail sans défilement de page.
 ## Une seule reconstruction quand la hauteur disponible change (taille de fenêtre, bandeau au-dessus de la boîte).
-static func _fit(app: Control, page: Control) -> void:
-	if is_instance_valid(page) and page.is_inside_tree():
-		# Le nœud peut quitter l'arbre pendant la première attente (écran reconstruit) : l'arbre est gardé, pas relu.
-		var tree := page.get_tree()
-		await tree.process_frame
-		if not is_instance_valid(page) or not page.is_inside_tree(): return
-		await tree.process_frame
-	if not is_instance_valid(page) or not page.is_inside_tree() or app.route != "Réception": return
+static func _fit(app_id: int, page_id: int) -> void:
+	var page := instance_from_id(page_id) as Control
+	if page == null or page.is_queued_for_deletion() or not page.is_inside_tree(): return
+	# La page peut être reconstruite pendant l'attente. La retrouver après chaque image.
+	var tree := page.get_tree()
+	await tree.process_frame
+	page = instance_from_id(page_id) as Control
+	if page == null or page.is_queued_for_deletion() or not page.is_inside_tree(): return
+	await tree.process_frame
+	page = instance_from_id(page_id) as Control
+	var app := instance_from_id(app_id) as Control
+	if page == null or page.is_queued_for_deletion() or not page.is_inside_tree() or app == null or not app.is_inside_tree() or app.route != "Réception": return
 	var workspace := app.body_scroll as Control
 	if not is_instance_valid(workspace): return
 	var available := (workspace.get_global_rect().end.y - page.get_global_rect().position.y - C.px(6)) / C.density
@@ -600,8 +604,9 @@ static func _open_related(app: Control, message: Dictionary, action: Callable) -
 	state.return_focus = true
 	action.call()
 
-static func _restore_reading(page: Control, state: Dictionary) -> void:
-	if not is_instance_valid(page) or not page.is_inside_tree(): return
+static func _restore_reading(page_id: int, state: Dictionary) -> void:
+	var page := instance_from_id(page_id) as Control
+	if page == null or not page.is_inside_tree(): return
 	for row in page.find_children("*", "Button", true, false):
 		if row.get_meta("message_id", "") == state.selected:
 			row.grab_focus()
@@ -760,10 +765,11 @@ static func _redraw(app: Control, focus: String) -> void:
 	app._render()
 	var action: Control = app.root_content.find_child(focus,true,false)
 	if action == null: action=app.root_content.find_child("InboxFolder"+str(state.folder),true,false)
-	if action != null: _focus.call_deferred(action)
+	if action != null: _focus.call_deferred(action.get_instance_id())
 
-static func _focus(action: Control) -> void:
-	if is_instance_valid(action) and action.is_inside_tree(): action.grab_focus()
+static func _focus(action_id: int) -> void:
+	var action := instance_from_id(action_id) as Control
+	if action != null and action.is_inside_tree(): action.grab_focus()
 
 ## Portrait de l'expéditeur d'un courrier (banque d'images, par fonction) ; sinon le staff habituel.
 static func portrait_expediteur(expediteur: String) -> String:

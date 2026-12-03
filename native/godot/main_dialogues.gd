@@ -36,8 +36,8 @@ static func lignes_decision(detail: Dictionary) -> String:
 	if not str(detail.get("caution", "")).is_empty(): parts.append(str(detail.caution))
 	return "\n".join(parts)
 
-static func confirm(m: Control, title: String, text: String, callback: Callable, focus_cancel: bool) -> void:
-	if m._confirmation_club(title, [text], "Confirmer", callback): return
+static func confirm(m: Control, title: String, text: String, callback: Callable, focus_cancel: bool, en_place: bool = true) -> void:
+	if en_place and m._confirmation_club(title, [text], "Confirmer", callback): return
 	m._clear_dialogs()
 	var d := ConfirmationDialog.new()
 	m._prepare_dialog(d, 650)
@@ -127,6 +127,10 @@ static func write_export(m: Control) -> bool:
 	m.export_path = ""
 	var text := str(m.model.get("meta",{}).get("exportText",""))
 	if text.is_empty(): m._failed("Aucun export de carrière n’a été reçu."); return false
+	var profile_directory := str(m.model.get("meta", {}).get("dataDir", ""))
+	if not profile_directory.is_absolute_path():
+		m._failed("L'export ne peut pas être écrit.")
+		return false
 	var temporary := destination + ".tmp-" + str(OS.get_process_id()) + "-" + str(Time.get_ticks_usec())
 	var f := FileAccess.open(temporary,FileAccess.WRITE)
 	if f == null: m._failed("L'export ne peut pas être écrit."); return false
@@ -134,7 +138,7 @@ static func write_export(m: Control) -> bool:
 	f.flush()
 	var error := f.get_error()
 	f.close()
-	var replacement_error := error_string(error) if error != OK else preload("res://atomic_file.gd").replace_staged(temporary, destination)
+	var replacement_error := error_string(error) if error != OK else preload("res://atomic_file.gd").replace_staged(temporary, destination, profile_directory)
 	if not replacement_error.is_empty():
 		DirAccess.remove_absolute(temporary)
 		m._failed("Écriture de l'export refusée : " + replacement_error)

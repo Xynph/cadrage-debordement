@@ -112,6 +112,7 @@ var _rythme_cle := ""
 var _rythme_ecoule := 0.0
 var _rythme_place := 0.0
 var closing := false
+var close_error := ""
 var file_dialog: FileDialog
 var import_mode := false
 var export_path := ""
@@ -169,12 +170,11 @@ func _receive_model(value: Dictionary) -> void:
 	# Coup d’envoi : la scène 3D se construit d’un bloc sur le fil principal. Le panneau d’attente est posé et
 	# dessiné d’abord (deux images), puis la réponse est traitée : jamais d’écran figé sans message.
 	var live_opening: bool = bridge.last_response_ok and last_command != "tick" and _opens_live_view(value) and is_instance_valid(command_wait_overlay)
-	if live_opening:
+	if live_opening and not closing:
 		if not command_wait_overlay.panel_visible(): command_wait_overlay.set_context(_command_wait_context(last_command))
 		command_wait_overlay.reveal_now(LIVE_VIEW_WAIT_MESSAGE)
 		await get_tree().process_frame
 		await get_tree().process_frame
-		if closing: return
 	MainMoteur.receive(self, value, live_opening)
 
 func _record_timing(command: String, receive_us: int) -> void:
@@ -492,6 +492,7 @@ func _credits() -> void:
 ## d'envoi : le manager le confirme d'abord. Une fermeture imposée par le système n'est jamais bloquée (le moteur
 ## reprend alors de lui-même avant le match).
 const QUIT_DURING_MATCH_TEXT := "Le match est en cours. Si tu quittes maintenant, tu reprendras avant le coup d’envoi et ce match sera à rejouer."
+const QUIT_UNCONFIRMED_TEXT := "La sauvegarde n’a pas pu être confirmée."
 
 func match_in_progress() -> bool:
 	if _live().is_empty(): return false
@@ -505,15 +506,37 @@ func request_quit() -> void:
 func _close(exit_code: int = 0) -> void:
 	if closing: return
 	closing = true
+	close_error = ""
+	var deadline := Time.get_ticks_msec() + NativeEngineBridge.STOP_GRACE_MS
+	while close_error.is_empty() and (waiting or not queued_action.is_empty()) and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	if close_error.is_empty() and (waiting or not queued_action.is_empty()):
+		close_error = QUIT_UNCONFIRMED_TEXT
+	if close_error.is_empty() and bridge.child_pid <= 0 and _has_career():
+		close_error = QUIT_UNCONFIRMED_TEXT
+	if close_error.is_empty() and bridge.child_pid > 0:
+		bridge.stop(deadline)
+		while bridge.shutdown_error.is_empty() and Time.get_ticks_msec() < deadline + 300:
+			if not close_error.is_empty() or (bridge.shutdown_confirmed and bridge.child_pid <= 0): break
+			await get_tree().process_frame
+		if not bridge.shutdown_confirmed and close_error.is_empty():
+			close_error = str(bridge.shutdown_error)
+			if close_error.is_empty(): close_error = QUIT_UNCONFIRMED_TEXT
+	if not close_error.is_empty():
+		closing = false
+		command_wait_overlay.dismiss()
+		# Le refus reste affiché même si une réponse tardive redessine la page.
+		MainDialogues.confirm(self, "Quitter", close_error, _finish_close.bind(exit_code), true, false)
+		return
+	_finish_close(exit_code)
+
+func _finish_close(exit_code: int) -> void:
+	closing = true
 	if is_instance_valid(navigation_controller): navigation_controller.invalidate_readers()
 	command_wait_overlay.dismiss()
 	if is_instance_valid(soundscape): soundscape.dispose()
 	if is_instance_valid(coach): coach.destroy()
 	timer.stop()
-	bridge.stop()
-	# Le moteur écrit d'abord une éventuelle décision en attente : attendre sa sortie (le pont le tue au-delà).
-	var deadline := Time.get_ticks_msec()+NativeEngineBridge.STOP_GRACE_MS+300
-	while bridge.child_pid > 0 and Time.get_ticks_msec() < deadline: await get_tree().process_frame
 	get_tree().quit(exit_code)
 
 func _input(event: InputEvent) -> void:

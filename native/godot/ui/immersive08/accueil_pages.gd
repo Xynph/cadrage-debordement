@@ -7,7 +7,6 @@ const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Credits = preload("res://ui/credits_view.gd")
 const EnPlace = preload("res://ui/confirmation_en_place.gd")
-const Entry = preload("res://ui/entry_screens.gd")
 const Preferences = preload("res://ui/preferences_dialog.gd")
 const Slots = preload("res://ui/career_slots_view.gd")
 const META := "accueil_sub"
@@ -27,8 +26,10 @@ static func courante(app: Control) -> String:
 	return quoi if TITRES.has(quoi) else ""
 
 static func ouvrir(app: Control, quoi: String) -> void:
+	if courante(app) == quoi: return
 	app.set_meta(META, quoi)
 	app._render()
+	if quoi == "carrieres": app._command("career_slots", {"action": "list"})
 
 static func fermer(app: Control) -> void:
 	if app.has_meta(META): app.remove_meta(META)
@@ -37,14 +38,7 @@ static func fermer(app: Control) -> void:
 ## Nouvelle carrière alors qu'une autre est en cours : l'ancienne est rangée dans « Mes carrières », puis le choix du club s'ouvre.
 static func nouvelle_carriere(app: Control) -> void:
 	if app.waiting: return
-	app.bridge.career_slots_changed.connect(func(_slots: Dictionary):
-		liberer(app)
-		if app.bridge.last_response_ok: Entry.begin_creation(app), CONNECT_ONE_SHOT)
-	app._command("career_slots", {"action": "new"})
-
-## Sans carrière, le moteur répond « career_slots » sans modèle : l'attente de l'application ne se lèverait jamais.
-static func liberer(app: Control) -> void:
-	if app.waiting and str(app.last_command) == "career_slots" and app.bridge.last_response_ok: app.waiting = false
+	app._command("career_slots", {"action": "new"}, "Création")
 
 static func remplir(app: Control, page: Control, quoi: String) -> void:
 	var marge := MarginContainer.new()
@@ -90,13 +84,18 @@ static func remplir(app: Control, page: Control, quoi: String) -> void:
 	match quoi:
 		"parametres": contenu = Preferences.page(app, app.user_preferences)
 		"credits": contenu = _credits()
-		_: contenu = Carrieres.new(app)
+		_: contenu = Carrieres.new(app, retour)
 	C.fill(contenu)
 	defile.add_child(contenu)
 	var echap := Echap.new()
 	echap.retour = func(): fermer(app)
 	page.add_child(echap)
-	retour.ready.connect(func(): (func(): if is_instance_valid(retour) and retour.is_inside_tree(): retour.grab_focus()).call_deferred(), CONNECT_ONE_SHOT)
+	retour.ready.connect(focus_bouton.bind(retour.get_instance_id()), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+
+static func focus_bouton(bouton_id: int) -> void:
+	var bouton := instance_from_id(bouton_id) as Button
+	if bouton != null and not bouton.is_queued_for_deletion() and bouton.is_visible_in_tree() and not bouton.disabled:
+		bouton.grab_focus()
 
 static func _credits() -> Control:
 	var texte := RichTextLabel.new()
@@ -117,17 +116,18 @@ static func _credits() -> Control:
 ## (confirmation en place), nouvelle carrière. Le moteur enregistre la carrière ouverte avant chaque changement.
 class Carrieres extends VBoxContainer:
 	var _app: Control
+	var _retour: Button
 	var _pending := ""
 	var _etat: Label
-	func _init(app: Control) -> void:
+	func _init(app: Control, retour: Button) -> void:
 		_app = app
+		_retour = retour
 		name = "AccueilCarrieres"
 		add_theme_constant_override("separation", C.px(14))
 	func _ready() -> void:
 		_app.bridge.career_slots_changed.connect(_on_slots)
 		_app.bridge.command_failed.connect(_on_failure)
 		_render()
-		_app._command("career_slots", {"action": "list"})
 	func _exit_tree() -> void:
 		if is_instance_valid(_app) and _app.bridge != null:
 			if _app.bridge.career_slots_changed.is_connected(_on_slots): _app.bridge.career_slots_changed.disconnect(_on_slots)
@@ -160,7 +160,7 @@ class Carrieres extends VBoxContainer:
 		pile.add_child(C.label(str(entry.get("club", "Carrière")) + ("  ·  en cours" if en_cours else ""), 40, Charte.IVOIRE, true, 700))
 		pile.add_child(C.wrap(Slots.describe(entry), 22, Charte.IVOIRE_2, false, 500))
 		return pile
-	func _render() -> void:
+	func _render() -> Button:
 		for enfant in get_children():
 			remove_child(enfant)
 			enfant.queue_free()
@@ -169,19 +169,23 @@ class Carrieres extends VBoxContainer:
 		var actuelle: Variant = slots.get("active")
 		if actuelle is Dictionary: _carte(actuelle, true)
 		var rangees: Array = slots.get("saved", [])
+		var premiere_ouverture: Button = null
 		for entry: Dictionary in rangees:
 			var pile := _carte(entry, false)
 			var actions := C.h(28)
 			pile.add_child(actions)
 			var id := str(entry.id)
-			_lien(actions, "Ouvrir cette carrière", "CareerSlotsOpen_" + id, func(): _envoyer("open", {"id": id}, "Enregistrement de ta carrière en cours, puis ouverture…", "Réception"))
+			var ouvrir := _lien(actions, "Ouvrir cette carrière", "CareerSlotsOpen_" + id, func(): _envoyer("open", {"id": id}, "Enregistrement de ta carrière en cours, puis ouverture…", "Réception"))
+			ouvrir.disabled = ouvrir.disabled or bool(entry.get("unavailable", false))
+			if premiere_ouverture == null and not ouvrir.disabled: premiere_ouverture = ouvrir
 			_lien(actions, "Supprimer", "CareerSlotsRemove_" + id, func(): _confirmer(pile, entry))
 		if not actuelle is Dictionary and rangees.is_empty() and not slots.is_empty():
 			add_child(C.wrap("Aucune carrière enregistrée pour l'instant.", 24, Charte.IVOIRE_2, false, 500))
-		_lien(self, "Nouvelle carrière", "CareerSlotsNew", func(): _envoyer("new", {}, "Enregistrement de ta carrière en cours…"))
+		_lien(self, "Nouvelle carrière", "CareerSlotsNew", func(): _envoyer("new", {}, "Enregistrement de ta carrière en cours…", "Création"))
 		_etat = C.wrap("", 22, Charte.IVOIRE_2, false, 500)
 		_etat.name = "CareerSlotsStatus"
 		add_child(_etat)
+		return premiere_ouverture
 	func _envoyer(action: String, charge: Dictionary, message: String, route := "") -> void:
 		if _app.waiting or not _pending.is_empty(): return
 		_pending = action
@@ -199,11 +203,18 @@ class Carrieres extends VBoxContainer:
 		if _app.waiting and str(_app.last_command) == "career_slots" and _app.bridge.last_response_ok: _app.waiting = false
 		var fait := _pending
 		_pending = ""
-		if fait in ["open", "new"] and _app.bridge.last_response_ok:
-			if fait == "new": Entry.begin_creation(_app)
+		if fait in ["open", "new"] and _app.bridge.last_response_ok: return
+		var focus := get_viewport().gui_get_focus_owner()
+		var nom_focus := str(focus.name) if focus != null and is_ancestor_of(focus) else ""
+		var ouverture := _render()
+		if fait == "delete":
+			_etat.text = "Carrière supprimée."
+			if ouverture != null: ouverture.grab_focus()
+			elif is_instance_valid(_retour): _retour.grab_focus()
 			return
-		_render()
-		if fait == "delete": _etat.text = "Carrière supprimée."
+		if not nom_focus.is_empty():
+			var bouton := find_child(nom_focus, true, false) as Button
+			if bouton != null and not bouton.disabled: bouton.grab_focus()
 	func _on_failure(message: String) -> void:
 		if _pending.is_empty(): return
 		_pending = ""

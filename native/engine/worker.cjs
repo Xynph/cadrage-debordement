@@ -82,7 +82,8 @@ const LEGACY_CAREER_MESSAGE='Cette carrière a été créée dans un ancien mode
 const LEGACY_PURGE_NOTICE='Les carrières des anciens modes de jeu ont été retirées : seul le mode Monde existe désormais.';
 // Clés du profil qui portent une carrière (jamais les réglages, packs ou préférences du joueur).
 const CAREER_STATE_KEYS=['bdt-v1','bdt-backup-v1','bdt-before-import','bdt-recovery-invalid'];
-const CAREER_SIDE_KEYS=['bdt-backup-development','bdt-backup-economy','bdt-matchday-pending','bdt-exported-at'];
+const careerSlots=require('./career-slots.cjs'),CAREER_ID=careerSlots.CAREER_ID;
+const CAREER_SIDE_KEYS=careerSlots.CAREER_KEYS.filter(key=>!CAREER_STATE_KEYS.includes(key));
 const PRESS_PROGRESSION=new Set(['advance_day','begin_match','finish_round','next_season','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation']);
 const COMMANDS=new Set([...SYSTEM_COMMANDS,'population_enable','academy_groups_preview','academy_groups_enable','competition_editor_preview','epcr_preview','club_sheet','set_collective_focus','set_opponent_level','set_delegation','set_development_focus','promote_academy','scout_mission','snapshot','new_career','train','auto_lineup','begin_match','tick','pause','delegate','advance_day','finish_round','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation','save','import','export','shutdown','set_lineup','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','set_player_load','set_intensite_auto','appliquer_avis_kine','recruit','extend_contract','next_season','substitute','promote_cover','sale_list','sale_answer','precontract_offer','recover_profile','pack_inspect','pack_install','pack_select','advance_until_event']);
 COMMANDS.add('observe_player');
@@ -123,43 +124,66 @@ function createBridge(options={}){
  if(options.deferredCommits!==undefined&&typeof options.deferredCommits!=='boolean')throw Error('Drapeau d’écriture différée invalide.');
  if(options.journal!==undefined&&typeof options.journal!=='boolean')throw Error('Drapeau du journal d’actions invalide.');
  if(options.savePolicy!==undefined&&!actionJournal.POLICIES.includes(options.savePolicy))throw Error('Fréquence de sauvegarde inconnue.');
- const legacyModes=options.legacyModes??process.env.CD_MODES_HERITES==='1';
  const dataDir=path.resolve(options.dataDir,path.basename(options.dataDir)==='PrototypeGodot'?'':'PrototypeGodot');
  const appRoot=physicalLocation(applicationRoot());
  if(inside(appRoot,physicalLocation(dataDir)))throw Error('Le profil PrototypeGodot doit être hors du dossier de l’application.');
  fs.mkdirSync(dataDir,{recursive:true});
  if(inside(appRoot,fs.realpathSync.native(dataDir)))throw Error('Le profil PrototypeGodot doit être hors du dossier de l’application.');
- const file=path.join(dataDir,'donnees.json'),lock=path.join(dataDir,'profil.lock');
- const gate=path.join(dataDir,'profil.acquisition'),gateOwner=path.join(gate,'owner');
- // Every acquisition, stale recovery, and release uses the same independent
- // exclusive gate. A crashed gate is deliberately refused, never reclaimed.
+ const lock=path.join(dataDir,'profil.lock');
+ const gate=path.join(dataDir,'profil.acquisition');
+ const gateOwnerFormat=/^([1-9]\d*)-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+ const lockTempName=owner=>'profil.lock.tmp-'+owner;
+ const deadProcess=pid=>{
+  if(!Number.isSafeInteger(pid)||pid<=0)return false;
+  try{process.kill(pid,0);return false;}catch(error){return error.code==='ESRCH';}
+ };
+ // Le garde est publié avec son propriétaire. Reprendre un garde mort renomme son marqueur unique :
+ // un autre repreneur ne peut pas toucher au marqueur d'un propriétaire qui s'est installé entre-temps.
  function exclusive(operation){
-  const token=randomUUID();fs.mkdirSync(gate);
-  fs.writeFileSync(gateOwner,token,{flag:'wx'});
-  try{return operation();}finally{
-   if(fs.readFileSync(gateOwner,'utf8')!==token)throw Error('Le garde d’acquisition n’appartient plus à ce processus.');
-   fs.unlinkSync(gateOwner);fs.rmdirSync(gate);
+  const owner=process.pid+'-'+randomUUID(),marker=path.join(gate,owner);
+  const stage=gate+'.'+owner,retired=stage+'.libere';
+  fs.mkdirSync(stage);
+  try{
+   fs.writeFileSync(path.join(stage,owner),'',{flag:'wx'});
+   try{fs.renameSync(stage,gate);}catch(error){
+    if(!fs.existsSync(gate)||!fs.lstatSync(gate).isDirectory())throw error;
+    const entries=fs.readdirSync(gate,{withFileTypes:true});
+    const previous=entries.find(entry=>entry.isFile()&&gateOwnerFormat.test(entry.name));
+    if(!previous||entries.some(entry=>!entry.isFile()||entry.name!==previous.name&&entry.name!==lockTempName(previous.name)))throw error;
+    if(!deadProcess(Number(gateOwnerFormat.exec(previous.name)[1])))throw error;
+    if(entries.length>1){try{fs.unlinkSync(path.join(gate,lockTempName(previous.name)));}catch(e){if(e.code!=='ENOENT')throw e;}}
+    fs.renameSync(path.join(gate,previous.name),marker);
+   }
+   try{
+    return operation(path.join(gate,lockTempName(owner)));
+   }finally{
+    if(!fs.lstatSync(marker).isFile())throw Error('Le garde d’acquisition n’appartient plus à ce processus.');
+    fs.renameSync(gate,retired);
+   }
+  }finally{
+   for(const directory of [stage,retired]){try{fs.rmSync(directory,{recursive:true,force:true});}catch{}}
   }
  }
  const ownership=JSON.stringify({pid:process.pid,owner:randomUUID()});let lockFd,identity;
- try{exclusive(()=>{
-   try{lockFd=fs.openSync(lock,'wx');}catch(e){
-    if(e.code!=='EEXIST')throw e;
-    const prior=fs.readFileSync(lock,'utf8');let priorPid=Number(prior),dead=false;
+ try{exclusive(temporary=>{
+   let prior;
+   try{
+    if(!fs.lstatSync(lock).isFile())throw Error('Verrou de profil non ordinaire.');
+    prior=fs.readFileSync(lock,'utf8');
+   }catch(e){if(e.code!=='ENOENT')throw e;}
+   if(prior!==undefined){
+    let priorPid=Number(prior);
     if(!Number.isSafeInteger(priorPid)){try{priorPid=JSON.parse(prior).pid;}catch{}}
-    if(Number.isSafeInteger(priorPid)&&priorPid>0){try{process.kill(priorPid,0);}catch(probe){dead=probe.code==='ESRCH';}}
-    if(!dead)throw e;
-    fs.unlinkSync(lock);lockFd=fs.openSync(lock,'wx');
+    if(!deadProcess(priorPid))throw Error('Le verrou de profil appartient déjà à un processus.');
    }
-   fs.writeFileSync(lockFd,ownership);identity=fs.fstatSync(lockFd);
+   lockFd=fs.openSync(temporary,'wx');fs.writeFileSync(lockFd,ownership);identity=fs.fstatSync(lockFd);
+   fs.renameSync(temporary,lock);
   });
  }catch(e){if(lockFd!==undefined)fs.closeSync(lockFd);throw Error('Profil déjà utilisé ou verrou indisponible : '+e.message);}
- let closed=false,store={},seed=(options.seed??Math.floor(Math.random()*0xffffffff))>>>0,clock=options.now??Date.now();
- let flushBeforeClose=()=>{};
- const close=()=>{
+ let session,closed=false,blocked=false;
+ const close=(flush=true)=>{
   if(closed)return;
-  // Écriture différée (voir plus bas) : la dernière décision en attente est écrite avant de rendre le verrou.
-  try{flushBeforeClose();}catch{}
+  if(!blocked)session?.close(flush);
   closed=true;
   try{exclusive(()=>{
    const current=fs.lstatSync(lock);
@@ -167,11 +191,39 @@ function createBridge(options={}){
    fs.unlinkSync(lock);
   });}finally{fs.closeSync(lockFd);}
  };
- let ctx,profileError='',recoveryBackup=null,loadedProfile=null;
+ try{
+  careerSlots.recoverChange(dataDir);
+  session=createSession(options,dataDir);
+ }catch(error){close();throw error;}
+ const handle=request=>{
+  if(closed||blocked)return {id:request?.id??null,ok:false,model:null,error:blocked?'Bascule interrompue : relance le moteur pour reprendre le profil.':'Le moteur est fermé.'};
+  if(request?.command==='career_slots')return careerSlots.command(request,{
+   dataDir,session,prepare:(stage,digest)=>createSession(options,dataDir,stage,digest),
+   activate:candidate=>{candidate.handle.activate();session=candidate;},block:()=>{blocked=true;},
+  });
+  const result=session.handle(request);
+  if(request?.command==='shutdown'&&result.ok)close(false);
+  return result;
+ };
+ Object.assign(handle,{
+  flushStep:()=>closed||blocked||session.handle.flushStep(),
+  flush:()=>closed||blocked?0:session.handle.flush(),
+  pending:()=>closed||blocked?null:session.handle.pending(),
+ });
+ if(options.testVm===true)return {handle,close,flush:handle.flush,pending:handle.pending,programme:()=>session.programme(),get vm(){return session.vm;}};
+ return {...session,handle,close};
+}
+function createSession(options,dataDir,startupDir=dataDir,archiveDigest=null){
+ const legacyModes=options.legacyModes??process.env.CD_MODES_HERITES==='1';
+ const file=path.join(dataDir,'donnees.json'),startupFile=path.join(startupDir,'donnees.json');
+ let closed=false,store={},seed=(options.seed??Math.floor(Math.random()*0xffffffff))>>>0,clock=options.now??Date.now();
+ let flushBeforeClose=()=>{};
+ const close=(flush=true)=>{if(!closed){if(flush){try{flushBeforeClose();}catch{}}closed=true;}};
+ let ctx,profileError='',profileInvalid=false,recoveryBackup=null,loadedProfile=null;
  // Journal d'actions (native/engine/action-journal.cjs) : option journal (activée par le jeu) ; CD_JOURNAL=0 le coupe.
  // Les décisions ne réécrivent plus le profil : une ligne par commande, sauvegarde complète selon la fréquence choisie.
  const journalMode=options.journal===true&&process.env.CD_JOURNAL!=='0';
- const journal=journalMode?actionJournal.createJournal(dataDir):null;
+ const journal=journalMode?actionJournal.createJournal(startupDir):null;
  const savePolicyOverride=options.savePolicy??(actionJournal.POLICIES.includes(process.env.CD_SAUVEGARDE_AUTO)?process.env.CD_SAUVEGARDE_AUTO:undefined);
  let loadedSha=null,journalNotice=null,unvalidated=false,lastSavedKey=null,savedNow=false;
  const profileSafety=profileSafetyFactory.createStore(dataDir);
@@ -183,12 +235,26 @@ function createBridge(options={}){
  // Mode unique Monde (Léo, 13/11/2026) : les carrières des anciens modes n'étaient que des essais. Au
  // chargement, elles sont supprimées sans rien demander (profil, fichier précédent, copies de sécurité) ;
  // réglages, packs et préférences restent intacts. Une ligne d'information est montrée une fois.
- const obsoleteState=state=>!!state&&typeof state==='object'&&Array.isArray(state.clubs)&&worldEditions.forState(state)?.mode!==WORLD_ONLY_MODE;
+ const obsoleteState=state=>{
+  if(!Array.isArray(state?.clubs))return false;
+  const edition=worldEditions.forState(state);
+  if(edition)return edition.mode!==WORLD_ONLY_MODE&&state.clubs.length===edition.clubCount&&state.worldMode.rules===edition.rules&&state.worldMode.startYear===2026;
+  // Des marqueurs contradictoires restent du ressort de la récupération de profil.
+  if(Object.hasOwn(state,'worldMode')||state.clubs.length>=worldEditions.forMode(WORLD_ONLY_MODE).clubCount||
+     typeof state.commonDatabase?.id==='string'&&state.commonDatabase.id.startsWith('rugby-world-'))return false;
+  const database=state.commonDatabase;
+  if(state.franceMode?.version===1&&state.franceMode.catalogue==='france-territories-2026-10-31-v1'&&state.lnrMode===undefined){
+   return state.clubs.length===30&&(database===undefined||database?.id==='rugby-common-2026-10-31-v1'&&database.version===1);
+  }
+  if(state.lnrMode?.version===1&&state.lnrMode.scope==='top14'&&state.franceMode===undefined&&database===undefined)return state.clubs.length===14;
+  return state.version===2&&state.integratedManagementVersion===1&&state.commonDatabase===undefined&&
+   state.franceMode===undefined&&state.lnrMode===undefined&&state.clubs.length===14&&Array.isArray(state.schedule)&&state.schedule.length===26;
+ };
  const careerOf=value=>value&&typeof value==='object'&&value.state&&typeof value.state==='object'?value.state:value;
  const obsoleteText=text=>{if(typeof text!=='string')return false;try{const state=careerOf(JSON.parse(text));return Array.isArray(state?.clubs)&&obsoleteState(state);}catch{return false;}};
  function purgeLegacyCareers(){
   let changed=false;
-  if(obsoleteText(store['bdt-v1'])){for(const key of [...CAREER_STATE_KEYS,...CAREER_SIDE_KEYS])if(Object.hasOwn(store,key)){delete store[key];changed=true;}}
+  if(obsoleteText(store['bdt-v1'])){for(const key of CAREER_SIDE_KEYS)if(Object.hasOwn(store,key)){delete store[key];changed=true;}}
   for(const key of CAREER_STATE_KEYS)if(obsoleteText(store[key])){delete store[key];changed=true;}
   const previous=path.join(dataDir,'donnees-precedentes.json');
   try{if(fs.existsSync(previous)&&obsoleteText(JSON.parse(fs.readFileSync(previous,'utf8')).store?.['bdt-v1'])){fs.unlinkSync(previous);changed=true;}}catch{}
@@ -198,13 +264,25 @@ function createBridge(options={}){
   legacyPurgeNotice=LEGACY_PURGE_NOTICE;
  }
  const deferredReadError=new Error('Lecture storage pendant une délégation différée.');
- try{
-  if(fs.existsSync(file)){
-   try{loadedProfile=profileSafety.readProfile(file);if(journalMode)loadedSha=actionJournal.sha256(loadedProfile);const saved=JSON.parse(loadedProfile.toString('utf8'));
-   if(saved.protocol!==1||!Number.isInteger(saved.seed)||!Number.isFinite(saved.clock)||!saved.store||typeof saved.store!=='object'||Array.isArray(saved.store))throw Error('Profil PrototypeGodot illisible ou incompatible.');
-   store=saved.store;seed=saved.seed>>>0;clock=saved.clock;}catch(e){profileError='Profil illisible : '+e.message;store={};}
+  const invalidProfile=error=>{
+   if(profileError)return;
+   profileInvalid=!!loadedProfile&&!error.code;
+   profileError=(profileInvalid?'Profil illisible : ':'Vérification du profil impossible : ')+error.message;
+  };
+  let startupPresent=true;
+  try{fs.lstatSync(startupFile);}catch(error){
+   startupPresent=false;
+   if(error.code!=='ENOENT')profileError='Lecture du profil impossible : '+error.message;
   }
-  if(!legacyModes&&!profileError)purgeLegacyCareers();
+  if(startupPresent){
+   try{loadedProfile=profileSafety.readProfile(startupFile);}catch(error){profileError='Lecture du profil impossible : '+error.message;}
+  }
+  if(loadedProfile){
+   try{if(journalMode)loadedSha=actionJournal.sha256(loadedProfile);const saved=JSON.parse(loadedProfile.toString('utf8'));
+   if(saved.protocol!==1||!Number.isInteger(saved.seed)||!Number.isFinite(saved.clock)||!saved.store||typeof saved.store!=='object'||Array.isArray(saved.store))throw Error('Profil PrototypeGodot illisible ou incompatible.');
+   store=saved.store;seed=saved.seed>>>0;clock=saved.clock;}catch(e){invalidProfile(e);store={};}
+  }
+  if(startupDir===dataDir&&!legacyModes&&!profileError)purgeLegacyCareers();
   const math=Object.create(Math);math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   class EngineDate extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
   const storage={offline:true,directory:dataDir,getItem:key=>{if(deferredDelegateActive){deferredDelegateRead=true;throw deferredReadError;}if(savesDeferred&&key==='bdt-v1'&&realSave)realSave();return store[key]??null;},setItem:(key,value)=>{store[key]=String(value);},removeItem:key=>{delete store[key];}};
@@ -397,11 +475,17 @@ function createBridge(options={}){
    run('function nativeStadesDuJeu(s){if(!s?.worldMode)return;for(const c of s.clubs){const r=c.id<58&&CDWorldRegistry.clubs[c.id];if(r)c.stadium=r.stadium;}}');
   // Deux clubs renommés (ids 34 et 81) : la sauvegarde exige les noms de l'édition, une partie plus ancienne les reprend.
   run('{const verifier=validateCareer;validateCareer=s=>{if(s?.worldMode&&Array.isArray(s.clubs)){const clubs=CDWorldCareer.edition(s)?.registry.clubs;for(const id of [34,81]){const c=s.clubs[id],r=clubs?.[id];if(c&&r){c.name=r.name;c.abbr=r.abbr;}}}return verifier(s);};}');
-  try{run("if(loadSaveFailure)throw Error(loadSaveFailure);if(S){validateCareer(S);if(S.lnrMode)throw Error('Les effectifs réels ne sont pas chargés dans le moteur natif.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());}catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
+  try{run("if(loadSaveFailure)throw Error(loadSaveFailure);if(S){validateCareer(S);if(S.lnrMode)throw Error('Les effectifs réels ne sont pas chargés dans le moteur natif.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());}catch(e){invalidProfile(e);run('S=null;');}
   const national=makeNational(run,ctx,nationalFacts,options.internationalCareer===true,peek);
   const updatePressPolicy=()=>{ctx.nativeMandatoryPress=options.mandatoryPress===true&&!national.isNationalOnly();};
   try{if(options.dailyCalendar)run('nativeEnableDailyCalendar()');national.initialize(seed);updatePressPolicy();}
-  catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
+  catch(e){invalidProfile(e);run('S=null;');}
+  let durableCareer=!profileError&&peek('!!S');
+  if(!profileError&&peek('!!S')&&typeof store[CAREER_ID]!=='string'){
+   // Identité stable pour les profils antérieurs au champ : le prochain enregistrement la pérennise.
+   const digest=createHash('sha256').update(store['bdt-v1']).digest('hex');
+   store[CAREER_ID]=`${digest.slice(0,8)}-${digest.slice(8,12)}-4${digest.slice(13,16)}-8${digest.slice(17,20)}-${digest.slice(20,32)}`;
+  }
   let resumeCheckpoint=null;
   if(loadedProfile&&!profileError&&peek('!!S')){
    const original=JSON.parse(loadedProfile.toString('utf8')).store['bdt-v1'];
@@ -729,12 +813,15 @@ function createBridge(options={}){
   const snapshotRaw=(operation,bypass=true)=>{
    if(sectionsOn&&!bypass)sectionMemo.abort();
    const attempt=allow=>{if(!projectionMemo)return attachPalmares(snapshotProjection(operation,allow));peek('nativeProjectionMemo(true)');try{return attachPalmares(snapshotProjection(operation,allow));}finally{peek('nativeProjectionMemo(false)');}};
-   try{return attempt(bypass);}
+   let model;
+   try{model=attempt(bypass);}
    catch(error){
     // Pack d'identité dont les remplacements de noms ont changé : projection refaite sans reprise de section.
     if(error?.code!==projectionSections.RETRY)throw error;
-    sectionMemo.abort();return attempt(false);
+    sectionMemo.abort();model=attempt(false);
    }
+   model.meta.careerId=store[CAREER_ID]??'';
+   return model;
   };
   const snapshotProjection=(operation,bypass=true)=>{updatePressPolicy();projectionState=null;const [m,catalogueTokens]=sub('model',()=>sectionsOn?JSON.parse(run('nativeCatalogueSections.read()')):[readProjection('nativeModel()'),null]);if(sectionsOn&&peek('!!S'))projectionState={sections:true,bypass,live:!!operation&&LIVE_COMMANDS.has(operation.command)&&!!m.live&&!m.live.finished&&!(operation.command==='match_talk_continue'&&operation.payload?.phase==='post'),staff:null,result:null};if(projectionState){sub('versions',()=>refreshVersions(operation));sub('visibility',()=>beginSections(m));}if(catalogueTokens)sub('catalogues',()=>carryCatalogues(m,catalogueTokens));sub('france',()=>projectFranceCalendar(m));if(projectionState)m.decisions=sub('decisions',()=>projectDecisionSections());else{m.decisions=sub('decisions',()=>readProjection('nativeDecisions()'));if(m.decisions?.recruitment)sub('reports',()=>m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)')));}if(projectionState){try{m.clubLife=sub('clubLife',()=>projectLifeSections(m,operation));}catch(error){if(ctx.nativeVerifyMemo||verifyProjection)throw error;/* Repli : calcul complet comme avant (la mémoire ne fait jamais perdre une réponse). */sectionMemo.abort();projectionState=null;run('nativeSystems.clearMemo();nativeStateVersions.reset();');m.decisions=readProjection('nativeDecisions()');if(m.decisions?.recruitment)m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)'));m.clubLife=readProjection('nativeSystems.project()');}}else m.clubLife=sub('clubLife',()=>memoDomains?projectClubLife():readProjection('nativeSystems.project()'));
    const keptInternational=projectionState?.live?sectionMemo.keep('international'):null;if(leanModel){}else if(keptInternational)m.international=keptInternational;else{nationalRaw=null;sub('national',()=>national.project(m,projectionState?{roster:()=>JSON.parse(run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())')),memo:memoNational}:{}));if(projectionState&&m.international!==undefined&&nationalRaw===null)sectionMemo.note('international');}m.meta.profileError=profileError;m.meta.legacyPurgeNotice=legacyPurgeNotice;m.meta.matchResumeNotice=matchResumeNotice;m.meta.legacyModes=legacyModes;m.meta.recoveryRequired=!!profileError;m.meta.recoveryBackup=recoveryBackup;m.meta.profileSafety=profileSafety.project();if(journal)m.meta.autosave=autosaveMeta();m.meta.academyGroupPolicy=peek('S?.academyGroupPolicy??0');m.meta.repriseCreation=JSON.parse(run('JSON.stringify(CDReprise.creation())'));m.meta.careerVariation=JSON.parse(peek('JSON.stringify(S?.careerVariation??null)'));const result=leanModel?m:sub('packs',()=>packs.project(sub('staff',()=>projectionState?.staff?{...m,staff:projectionState.staff}:staff.project(m)),JSON.parse(peek('JSON.stringify(S?.identityPack||null)')),creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ'),projectionState?{nested:modelDelta.NESTED,carriedOf:sectionMemo.carriedOf,recordCarried:sectionMemo.recordCarried,signature:sectionMemo.packSignature}:null));if(projectionState)projectionState.result=result;if(!(leanModel))sub('presentation',()=>staff.applyCareerPresentation(result));const custom=result.clubLife?.customCompetition;if(custom&&result.leagues?.length===1){result.leagues[0].name=custom.name;result.leagues[0].notice=custom.notice;}if(!(leanModel))result.epcrPreparation=sub('epcr',()=>epcrPreparation.project(result));sub('calendar',()=>projectCalendar(result,operation));if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d'origine et la raison est jointe. */try{result.live.direct=sub('direct',()=>matchDirect.project(result,matchHighlights,matchDirectReader,{choregraphe:matchChoreography}));}catch(error){result.live.directError=String(error?.message||error);}}return result;};
@@ -849,6 +936,7 @@ function createBridge(options={}){
   };
   const persistNow=()=>{
    committedFiles='';
+   const publishingCareer=typeof store['bdt-v1']==='string';
    const token=randomUUID(),text=profileChunks(),temp=path.join(dataDir,'donnees.tmp-'+token),backupTemp=path.join(dataDir,'donnees-precedentes.tmp-'+token),rollback=path.join(dataDir,'donnees-precedentes.rollback-'+token);
    const write=(target,content)=>{const fd=fs.openSync(target,'wx');try{if(Array.isArray(content))for(const chunk of content)fs.writeFileSync(fd,chunk);else fs.writeFileSync(fd,content);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}};
    const ordinary=target=>{const s=fs.lstatSync(target);if(!s.isFile()||s.isSymbolicLink())throw Error('Fichier de sauvegarde ou de secours non ordinaire.');};
@@ -859,12 +947,15 @@ function createBridge(options={}){
     if(resumeCheckpoint)profileSafety.checkpoint({...resumeCheckpoint,reason:'adaptation-reprise'});
     // Journal : empreinte du profil à publier, marquée avant le renommage (voir action-journal.cjs, « publication »).
     if(journal){const hash=createHash('sha256');for(const chunk of text)hash.update(chunk,'utf8');digest=hash.digest('hex');journal.markPublication(digest);mark('journal');}
-    if(fs.existsSync(file)){
-     ordinary(file);backupFrom(file,backupTemp,write);mark('secours');
+    const primaryPresent=fs.existsSync(file);
+    if(primaryPresent)ordinary(file);
+    if(primaryPresent&&durableCareer&&publishingCareer){
+     backupFrom(file,backupTemp,write);mark('secours');
      if(fs.existsSync(backup)){ordinary(backup);fs.renameSync(backup,rollback);stashed=true;}
      fs.renameSync(backupTemp,backup);published=true;
     }
     fs.renameSync(temp,file);
+    durableCareer=publishingCareer;
    }catch(e){
     let retained='';
     try{if(stashed)fs.renameSync(rollback,backup);else if(published)fs.unlinkSync(backup);}catch{if(stashed)retained=' Copie de secours conservée : '+path.basename(rollback)+'.';}
@@ -1048,7 +1139,17 @@ function createBridge(options={}){
     // séance ne s'y joue) ; un rejeu repose celui noté dans son journal (poserProgramme).
     if(!READ_ONLY.has(command)){peek('nativeSectionsFresh=false');stateEpoch++;versionsSynced=false;if(!replay&&!peek('!!S?.live'))poserProgrammeCourant();}
     if(command==='snapshot')return {id,ok:true,model:snapshot()};
-    if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');const backup=path.join(dataDir,'donnees-endommagees-'+randomUUID()+'.json');fs.copyFileSync(file,backup,fs.constants.COPYFILE_EXCL);recoveryBackup=backup;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
+    if(command==='recover_profile'){
+     if(!profileError)throw Error('Aucun profil à récupérer.');
+     if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');
+     const before=fs.lstatSync(file,{bigint:true}),current=profileSafety.readProfile(file),after=fs.lstatSync(file,{bigint:true});
+     if(!profileInvalid||!current.equals(loadedProfile)||['dev','ino','size','mtimeNs','ctimeNs'].some(key=>before[key]!==after[key]))throw Error('Relance le jeu pour vérifier le profil avant de le déplacer.');
+     if(journal?.exists())journal.preserve('conserve');
+     const quarantine=path.join(dataDir,'donnees-endommagees-'+randomUUID()+'.json');
+     fs.renameSync(file,quarantine);recoveryBackup=quarantine;profileError='';loadedSha=null;resumeCheckpoint=null;store={};cleanSave=null;
+     run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');
+     return {id,ok:true,model:snapshot()};
+    }
     if(profileError&&!['snapshot','shutdown'].includes(command))throw Error(profileError+' Confirme la récupération du profil.');
     if(command==='competition_editor_preview'){const model=snapshotRaw();model.competitionEditor=competitionEditor.project(payload);return {id,ok:true,model:projectKnowledge(model)};}
     // Fiche d'un club (lecture seule, rien n'est écrit) : native/engine/club-sheet.cjs.
@@ -1110,7 +1211,7 @@ function createBridge(options={}){
       if(preuve)model.meta.exportRoundTripSha256=preuve;
       return {id,ok:true,model:projectKnowledge(model)};
     }
-    if(command==='shutdown'){const model=snapshotRaw();close();return {id,ok:true,model:projectKnowledge(model)};}
+    if(command==='shutdown'){flushBeforeClose();return {id,ok:true,model:projectKnowledge(snapshotRaw())};}
     if(command==='remove_checkpoint'){const receipt=profileSafety.remove(payload.id,payload.confirmed);const model=snapshotRaw();model.meta.profileSafetyReceipt=receipt;return {id,ok:true,model:projectKnowledge(model)};}
     if(command==='restore_checkpoint'){if(payload.confirmed!==true)throw Error('Confirmation explicite requise pour reprendre cette copie.');restoring=profileSafety.load(payload.id);command='import';payload={...payload,text:restoring.text};}
     const advancesCareer=PRESS_PROGRESSION.has(command)||command==='match_talk_continue'&&payload.phase==='post';
@@ -1389,7 +1490,10 @@ function createBridge(options={}){
       delete ctx.nativeRepriseStart;
      }
      else if(command==='next_season')run('CDNativeAcademyGroups.afterSeason(S,'+previousAcademyClub+');');
-     if(command==='new_career'||command==='import')national.initialize(seed,command==='new_career'?payload:null);
+     if(command==='new_career'||command==='import'){
+      store[CAREER_ID]=randomUUID();
+      national.initialize(seed,command==='new_career'?payload:null);
+     }
      // Reprise choisie : le plan de la saison se fige dès que l'avant-saison s'achève (jour suivant, avance).
      run('if(S)CDReprise.sync(S)');
      updatePressPolicy();
@@ -1676,12 +1780,11 @@ function createBridge(options={}){
    coalescing=pendingCommit&&!pendingCommit.day&&deferredCommits&&!pendingFailure&&COALESCING.has(request?.command)&&!resumeCheckpoint?pendingCommit:null;
    if(coalescing){coalescing.stage=0;}
    else if(pendingCommit){const started=performance.now();flushCommit();lastFlushMs=performance.now()-started;}
-   if(pendingFailure&&request?.command!=='shutdown'){
+   if(pendingFailure){
     const failure=pendingFailure;pendingFailure=null;projectionCache.clear();
     const id=Number.isSafeInteger(request?.id)&&request.id>=0||typeof request?.id==='string'&&request.id.length>0&&request.id.length<=100&&!/[\r\n]/.test(request.id)?request.id:null;
     return {id,ok:false,model:closed?null:snapshot(),error:failure.message};
    }
-   pendingFailure=null;
    // Toute commande autre qu'une lecture peut modifier la carrière : le texte des sections n'est plus réputé à jour.
    if(!READ_ONLY.has(request?.command))peek('nativeSectionsFresh=false');
    const reading=request?.command==='snapshot';
@@ -1706,13 +1809,15 @@ function createBridge(options={}){
   // qui ne peut pas être repris n'est jamais effacé : il est conservé sous un autre nom et le joueur en est informé.
   function resumeJournal(){
    if(!journal)return;
-   const hasProfile=fs.existsSync(file);
-   if(profileError||!hasProfile){
-    if(journal.exists()){const kept=journal.preserve('conserve');journalNotice={alert:true,text:'Journal de sauvegarde conservé sans reprise ('+kept+') : '+(profileError?'le profil doit d’abord être récupéré.':'aucun profil auquel l’appliquer.')};}
+   const hasProfile=fs.existsSync(startupFile);
+   if(profileError)return;
+   if(!hasProfile){
+    if(journal.exists()){const kept=journal.preserve('conserve');journalNotice={alert:true,text:'Journal de sauvegarde conservé sans reprise ('+kept+') : aucun profil auquel l’appliquer.'};}
     return;
    }
    lastSavedKey=dateKey();
-   const read=journal.read(loadedSha);
+   let read=journal.read(loadedSha);
+   if(read.status==='etranger'&&archiveDigest&&/^[a-f0-9]{64}$/.test(archiveDigest))read=journal.read(archiveDigest);
    if(read.status==='absent'||read.status==='vide'){journal.reset(loadedSha);return;}
    if(read.status!=='rejouer'){
     const kept=journal.preserve(read.status==='etranger'?'ecarte':'illisible');journal.reset(loadedSha);
@@ -1826,25 +1931,23 @@ function createBridge(options={}){
    try{run('S=JSON.parse(nativeRepriseTexte);pendingSave=null;nativeSaveSections=null;nativeSectionsFresh=false;nativeSystems.clearTransient(false);if(typeof nativeStateVersions!=="undefined")nativeStateVersions.reset();'+MEMOS_REPRISE+'.poser(nativeRepriseMemos);');}finally{delete ctx.nativeRepriseTexte;delete ctx.nativeRepriseMemos;}
    projectionCache.clear();sectionMemo.abort();knowledgeMemo.clear();projectionState=null;versionsSynced=false;stateEpoch++;
   };
-  if(options.testVm===true)return {handle,close,flush,pending,programme:()=>programmeDeLaCarriere(),vm:{ctx,run:(source,timeout=180000)=>vm.runInContext(source,ctx,{timeout}),seed:()=>seed,setSeed:value=>{seed=value>>>0;},store:()=>store,etat:etatReprise,reprendre}};
+  Object.assign(handle,{hasCareer:()=>peek('!!S'),recoveryRequired:()=>!!profileError,activate:()=>journal?.relocate(dataDir)});
+  if(options.testVm===true)return {handle,close,programme:()=>programmeDeLaCarriere(),vm:{ctx,run:(source,timeout=180000)=>vm.runInContext(source,ctx,{timeout}),seed:()=>seed,setSeed:value=>{seed=value>>>0;},store:()=>store,etat:etatReprise,reprendre}};
   return {handle,close};
- }catch(e){close();throw e;}
 }
 module.exports={createBridge,nationalFacts,applicationRoot,IMPORT_LIMIT_BYTES,REQUEST_LIMIT_BYTES,WORLD_IMPORT_LIMIT_BYTES,WORLD_REQUEST_LIMIT_BYTES,EXTENDED_IMPORT_LIMIT_BYTES,EXTENDED_REQUEST_LIMIT_BYTES,CHAMP_IMPORT_LIMIT_BYTES,CHAMP_REQUEST_LIMIT_BYTES,CORE_FILES:Object.freeze([...MODULES])};
 if(require.main===module){
  let bridge,bridgeOptions;
- // Plusieurs carrières (native/engine/career-slots.cjs) : ranger, rouvrir, supprimer, moteur fermé puis relancé.
- const careerSlotCommand=request=>require('./career-slots.cjs').command(request,{get bridge(){return bridge;},set bridge(value){bridge=value;},options:bridgeOptions,create:createBridge});
  try{const rawSeed=process.env.CD_GODOT_SEED;let seed;if(rawSeed!==undefined){seed=Number(rawSeed);if(!/^(0|[1-9]\d*)$/.test(rawSeed)||!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('CD_GODOT_SEED doit être un entier entre 0 et 4294967295.');}const index=process.argv.indexOf('--data-dir');/* Match en temps forts : mode de base du jeu. Repli sur le direct d'origine : CD_MATCH_TEMPS_FORTS=0. */const niveauTempsForts=process.env.CD_MATCH_TEMPS_FORTS==='0'?null:(process.env.CD_MATCH_TEMPS_FORTS_NIVEAU||'dynamique');bridgeOptions={dailyCalendar:true,mandatoryPress:true,internationalCareer:true,deferredCommits:true,journal:true,lightErrors:true,...(process.argv.includes('--events')||process.env.CD_EVENTS==='1'?{onEvent:e=>{try{process.stderr.write('CD_EVENT '+JSON.stringify(e)+'\n');}catch{}}}:{}),...(niveauTempsForts?{matchHighlights:niveauTempsForts}:{}),...(seed===undefined?{}:{seed}),dataDir:index>=0?process.argv[index+1]:path.join(process.env.LOCALAPPDATA||require('node:os').homedir(),'CadrageDebordement','PrototypeGodot')};bridge=createBridge(bridgeOptions);}
  catch(e){process.stdout.write(JSON.stringify({id:null,ok:false,model:null,error:e.message})+'\n');process.exitCode=1;return;}
  const input=readline.createInterface({input:process.stdin,crlfDelay:Infinity}),delta=require('./model-delta.cjs').createEncoder();
  input.on('line',line=>{
   // L'interface Godot annonce la révision du modèle qu'elle détient : réponse différentielle.
-  let result,base=null;try{const bytes=Buffer.byteLength(line);if(bytes>CHAMP_REQUEST_LIMIT_BYTES)throw Error('Message trop volumineux.');const request=JSON.parse(line);if(bytes>REQUEST_LIMIT_BYTES){if(request.command!=='import'||typeof request.payload?.text!=='string'||Buffer.byteLength(request.payload.text,'utf8')>CHAMP_IMPORT_LIMIT_BYTES)throw Error('Message trop volumineux.');const document=JSON.parse(request.payload.text),edition=worldEditions.forState(document?.state);/* Export compressé (v4) : son édition n'est connue qu'après décompression ; parseSaveDocument compare alors le fichier au plafond de l'édition. */const compressed=document?.exportVersion===4&&typeof document.data==='string';if(!compressed&&(!edition||bytes>edition.limits.requestBytes||Buffer.byteLength(request.payload.text,'utf8')>edition.limits.saveBytes))throw Error('Message trop volumineux.');}if(Number.isSafeInteger(request?.base))base=request.base;if(request?.command==='career_slots'){result=careerSlotCommand(request);if(result.reopened&&base!==null)base=-1;}else result=bridge.handle(request);}catch(e){result={id:null,ok:false,model:null,error:e.message};}
+  let result,base=null;try{const bytes=Buffer.byteLength(line);if(bytes>CHAMP_REQUEST_LIMIT_BYTES)throw Error('Message trop volumineux.');const request=JSON.parse(line);if(bytes>REQUEST_LIMIT_BYTES){if(request.command!=='import'||typeof request.payload?.text!=='string'||Buffer.byteLength(request.payload.text,'utf8')>CHAMP_IMPORT_LIMIT_BYTES)throw Error('Message trop volumineux.');const document=JSON.parse(request.payload.text),edition=worldEditions.forState(document?.state);/* Export compressé (v4) : son édition n'est connue qu'après décompression ; parseSaveDocument compare alors le fichier au plafond de l'édition. */const compressed=document?.exportVersion===4&&typeof document.data==='string';if(!compressed&&(!edition||bytes>edition.limits.requestBytes||Buffer.byteLength(request.payload.text,'utf8')>edition.limits.saveBytes))throw Error('Message trop volumineux.');}if(Number.isSafeInteger(request?.base))base=request.base;if(request?.command==='career_slots'){result=bridge.handle(request);if(result.reopened&&base!==null)base=-1;}else result=bridge.handle(request);}catch(e){result={id:null,ok:false,model:null,error:e.message};}
   // La réponse part d'abord ; la décision courante en attente est écrite ensuite, pendant que l'interface affiche.
   // Par étapes (voir flushStep) : une commande arrivée entre deux étapes est lue sans attendre la fin de l'écriture.
   const step=()=>{let done=true;try{done=bridge.handle.flushStep();}catch{}if(!done)setImmediate(step);};
-  process.stdout.write((base===null?JSON.stringify(require('./model-delta.cjs').materialize(result)):delta.encode(result,base))+'\n',()=>setImmediate(step));if(result.ok&&line&&JSON.parse(line).command==='shutdown'){input.close();process.stdin.destroy();}
+  process.stdout.write((base===null?JSON.stringify(require('./model-delta.cjs').materialize(result)):delta.encode(result,base))+'\n',()=>setImmediate(step));if(result.restartRequired||result.ok&&line&&JSON.parse(line).command==='shutdown'){input.close();process.stdin.destroy();}
  });
  input.on('close',()=>bridge.close());process.on('exit',()=>bridge.close());
 }

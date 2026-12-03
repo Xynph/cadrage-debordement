@@ -17,10 +17,12 @@ const Etat = preload("res://main_etat.gd")
 const MainNavigation = preload("res://main_navigation.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
+const LeagueDetail = preload("res://ui/league_detail_view.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
 const READ_ONLY_COMMANDS := ["club_sheet"]
+const CAREER_SLOT_ACTION := "career_slot_action"
 
 ## Réponse du moteur, après la pose éventuelle du panneau d'entrée dans le direct (main.gd, _receive_model).
 static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
@@ -33,10 +35,20 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	# A queued action can replace last_command below; keep this response's identity.
 	var received_command: String = m.last_command
 	var response_ok: bool = m.bridge.last_response_ok
+	var slot_action := ""
+	if received_command == "career_slots":
+		if response_ok: slot_action = str(m.get_meta(CAREER_SLOT_ACTION, ""))
+		if m.has_meta(CAREER_SLOT_ACTION): m.remove_meta(CAREER_SLOT_ACTION)
+	var opening_creation: bool = slot_action == "new" and m.pending_route == "Création"
 	if received_command == "scout_mission": load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, response_ok)
 	if m.has_meta("staff_contract_observer"): load("res://ui/staff_career_view.gd").contract_response(m, received_command, response_ok, value)
 	var route_before: String = m.route
 	var model_before: Dictionary = m.model
+	var previous_career := str(model_before.get("meta", {}).get("careerId", ""))
+	var received_career := str(value.get("meta", {}).get("careerId", ""))
+	var reconnected_to_other_career := response_ok and received_command == "snapshot" and not model_before.is_empty() and previous_career != received_career
+	var career_changed := response_ok and (reconnected_to_other_career or slot_action in ["open", "new"] or received_command in ["new_career", "import", "recover_profile", "restore_checkpoint"])
+	if career_changed: m.queued_action.clear()
 	var reception_id := ""
 	if received_command == CareerProgression.CONTINUE_COMMAND and is_instance_valid(m.continue_progress):
 		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary: m.continue_progress.finish(value.meta.advanceUntilEvent)
@@ -63,11 +75,17 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		m.user_preferences.load_profile(str(m.model.meta.dataDir))
 		if m.soundscape_ready: m.sound_profile_loaded = m.soundscape.load_profile(str(m.model.meta.dataDir))
 		m._apply_user_preferences()
-	SquadViews.U.sync(m, m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"])
-	if m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"]:
+	SquadViews.U.sync(m, career_changed)
+	if career_changed:
 		if is_instance_valid(m.navigation_controller): m.navigation_controller.reset()
-		for key in ["press_draft_context", "press_draft_choices", "press_mail_origin"]:
+		m.management_ui.erase("reception")
+		for key in ["press_draft_context", "press_draft_choices", "press_mail_origin", ContinuerArrivee.META_DERNIER, ContinuerArrivee.META_SERIE_BUREAU, ContinuerArrivee.META_RAISON, ContinuerArrivee.META_CANDIDATS, ContinuerArrivee.META_VUS, ContinuerArrivee.META_OCC_TOTAL, ContinuerArrivee.META_OCC_RECEPTION]:
 			if m.has_meta(key): m.remove_meta(key)
+	if reconnected_to_other_career:
+		m._clear_dialogs()
+		m.pending_route = ""
+		if m.has_meta("accueil_sub"): m.remove_meta("accueil_sub")
+		MainNavigation.arrive_at(m, "Réception" if m._has_career() else "Accueil")
 	if m.model.get("meta", {}).get("catalogue") is Array:
 		m.catalogue = m.model.meta.catalogue.duplicate(true)
 	m.waiting = false
@@ -75,7 +93,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	m.connection_error = false
 	if m._has_career():
 		m.accent = Color("106d43") if Immersive.Selections.nation_only(m.model) else Color(G.identity(m.model.club).get("color", "#d43e47"))
-	if not m.export_path.is_empty() and not m._write_export():
+	if response_ok and received_command == "export" and not m.export_path.is_empty() and not m._write_export():
 		if live_opening: m.command_wait_overlay.dismiss()
 		if is_instance_valid(m.soundscape): m.soundscape.observe_model(m.model,m.route,received_command,m._match_visible(),response_ok)
 		return
@@ -87,7 +105,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			m.set_meta(ContinuerArrivee.META_RAISON, ContinuerArrivee.raison(value, reception_id))
 			m.set_meta(ContinuerArrivee.META_CANDIDATS, [])
 		if m.pending_route.is_empty() and received_command == CareerProgression.CONTINUE_COMMAND: arrivee = ContinuerArrivee.arrivee(m, model_before, value, reception_id)
-		if not m.pending_route.is_empty(): m.route = m.pending_route
+		if not m.pending_route.is_empty() and not opening_creation: m.route = m.pending_route
 		m.pending_route = ""
 		# Avance ordinaire terminée de « Continuer » : écran choisi parmi ceux où il y a du neuf (ui/continuer_arrivee.gd).
 		if not arrivee.is_empty():
@@ -110,13 +128,18 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		if received_command == CareerProgression.CONTINUE_COMMAND and m.route != route_before:
 			m.set_meta(ContinuerArrivee.META_DERNIER, m.route)
 			if m.route != ContinuerArrivee.BUREAU: m.set_meta(ContinuerArrivee.META_SERIE_BUREAU, 0)
-	if m.bridge.last_response_ok and m.last_command in ["new_career","next_season","import","restore_checkpoint"] and m._has_career():
+	if response_ok and (career_changed or received_command == "next_season") and m._has_career():
 		m.table_division = str(m.model.meta.get("leagueId", "elite"))
 	if response_ok and received_command == "match_talk_continue" and m._live().is_empty():
 		m.route = "Réception"
 	var contextual_handled: bool = is_instance_valid(m.contextual_director) and m.contextual_director.sync(received_command, response_ok)
 	if contextual_handled:
 		pass
+	elif opening_creation:
+		load("res://ui/entry_screens.gd").begin_creation(m)
+	elif slot_action in ["list", "delete"] and m.route == "Accueil" and m.get_meta("accueil_sub", "") == "carrieres":
+		# La sous-page met sa liste à jour sur career_slots_changed, sans reconstruire l'Accueil.
+		m.last_refresh = ScreenRefresh.NONE
 	elif m.last_command == "tick" and m.route not in ["Accueil", "Création"]:
 		m._update_live_bar()
 		if m.route == "Bureau": Immersive.Office.update_live_card(m)
@@ -129,7 +152,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			m._update_header_date()
 			m.match_screen.update_frame(m.model)
 		# Changement d'écran, de boîte de réception, de carrière ou avance du calendrier : toujours le rendu complet.
-		else: m._refresh_after_response(response_ok, coque_change or m.route != route_before or not reception_id.is_empty() or received_command in ["new_career", "import", "recover_profile", "restore_checkpoint", "next_season", "finish_round", "advance_day", CareerProgression.CONTINUE_COMMAND] or SeasonPreparation.is_advance(received_command))
+		else: m._refresh_after_response(response_ok, coque_change or career_changed or m.route != route_before or not reception_id.is_empty() or received_command in ["next_season", "finish_round", "advance_day", CareerProgression.CONTINUE_COMMAND] or SeasonPreparation.is_advance(received_command))
 	if m.bridge.last_response_ok:
 		if is_instance_valid(m.status):
 			m.status.text = m._status_line_text()
@@ -168,7 +191,9 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			for key: String in ["attack", "defense"]:
 				if tactics.has(key): next.payload[key] = tactics[key]
 		if next.has("mail_navigation_revision"): m.set_meta("club_mail_reply_navigation", next.mail_navigation_revision)
-		m._command(next.command, next.payload, next.get("target_route", ""))
+		if not send_command(m, next.command, next.payload, next.get("target_route", ""), true) and m.closing and m.close_error.is_empty():
+			m.queued_action.clear()
+			m.close_error = "Commande refusée."
 	# Fiche cliquée pendant cette requête (navigation_controller.open_entity) : ouverte maintenant que la page est à jour.
 	if is_instance_valid(m.navigation_controller): m.navigation_controller.call_deferred("reprendre_differee")
 
@@ -188,8 +213,8 @@ static func decision_due(value: Dictionary, ok: bool) -> bool:
 	if ok and advance is Dictionary and advance.get("stop") is Dictionary and str(advance.stop.get("kind", "")) == "decision": return true
 	return not ok and not (value.get("clubLife", {}).get("reprise", {}).get("due", []) as Array).is_empty()
 
-static func send_command(m: Control, command: String, payload: Dictionary, target_route: String) -> bool:
-	if m.closing: return false
+static func send_command(m: Control, command: String, payload: Dictionary, target_route: String, from_queue: bool = false) -> bool:
+	if m.closing and not from_queue: return false
 	# Courrier obligatoire en attente : aucune avance (jour, avance jusqu'à l'événement), le courrier s'ouvre à la place.
 	if command in ["advance_until_event", "advance_day"] and ActionObligatoire.ouvrir(m, m.model): return false
 	if m.waiting:
@@ -243,6 +268,7 @@ static func send_command(m: Control, command: String, payload: Dictionary, targe
 		payload = m._continue_payload(str(payload.get("fromDate", "")))
 		m.continue_progress.begin(m._continue_context(), not m.user_preferences.data.reduced_motion)
 	else: m._present_command_wait(command)
+	if command == "career_slots": m.set_meta(CAREER_SLOT_ACTION, str(payload.get("action", "")))
 	m.bridge.send(command, payload)
 	return m.waiting
 
@@ -316,13 +342,13 @@ static func continue_context(m: Control) -> Dictionary:
 ## Tranche reçue : la date défile ; on demande la suite, ou l'arrêt si le joueur l'a demandé (les jours passés
 ## sont alors écrits par le moteur avant sa réponse).
 static func continue_progressed(m: Control, progress: Dictionary) -> void:
-	if not m.waiting or m.last_command != CareerProgression.CONTINUE_COMMAND or m.closing: return
+	if not m.waiting or m.last_command != CareerProgression.CONTINUE_COMMAND: return
 	m.continue_progress.advance_to(progress)
 	var parts := str(progress.get("today", "")).split("-")
 	if is_instance_valid(m.header_date) and parts.size() == 3 and int(parts[1]) in range(1, 13):
 		m.header_date.text = "%s %s %s" % [parts[2], ["JANV.","FÉVR.","MARS","AVR.","MAI","JUIN","JUIL.","AOÛT","SEPT.","OCT.","NOV.","DÉC."][int(parts[1])-1], parts[0]]
 	var today := str(progress.get("today", ""))
-	if m.continue_progress.stopping: m.bridge.send(CareerProgression.CONTINUE_COMMAND, {"fromDate": today, "stop": true})
+	if m.closing or m.continue_progress.stopping: m.bridge.send(CareerProgression.CONTINUE_COMMAND, {"fromDate": today, "stop": true})
 	else: m.bridge.send(CareerProgression.CONTINUE_COMMAND, m._continue_payload(today))
 
 ## Vrai si ce modèle ouvre l’écran du match en direct (scène 3D) : rencontre en cours, aucune causerie au
@@ -345,8 +371,15 @@ static func refuse_action(m: Control, message: String) -> void:
 		m.notice("Ta décision n'a pas été appliquée", message)
 
 static func failed(m: Control, message: String) -> void:
+	if m.closing and m.close_error.is_empty():
+		m.close_error = message
+		if not m.queued_action.is_empty():
+			m.close_error += "\n\nLes décisions en attente n’ont pas été appliquées."
+	if m.last_command == "export": m.export_path = ""
 	if m.last_command == "scout_mission" or m.queued_action.get("command", "") == "scout_mission":
 		load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, false)
+	if m.last_command == "league_benchmark" or m.queued_action.get("command", "") == "league_benchmark":
+		m.management_ui.erase(LeagueDetail.REQUESTED)
 	if m.has_meta("staff_contract_observer"): load("res://ui/staff_career_view.gd").contract_response(m, m.last_command, false, m.model)
 	if m.last_command == "club_mail_reply" and m.has_meta("club_mail_reply_navigation"): m.remove_meta("club_mail_reply_navigation")
 	m.command_wait_overlay.dismiss()
@@ -361,6 +394,7 @@ static func failed(m: Control, message: String) -> void:
 	var reverted: Array = m.optimistic_edits.duplicate()
 	if m.queued_action.get("optimistic") is Array: reverted.append_array(m.queued_action.optimistic)
 	m.queued_action.clear()
+	if m.has_meta(CAREER_SLOT_ACTION): m.remove_meta(CAREER_SLOT_ACTION)
 	m.pending_route = ""
 	m.connection_error = m.bridge.child_pid <= 0 or m.bridge._stopping
 	# Décision affichée d'avance puis refusée (ou moteur arrêté avant sa réponse) : retour au modèle confirmé.
@@ -388,6 +422,7 @@ static func failed(m: Control, message: String) -> void:
 	if m.connection_error:
 		if is_instance_valid(m.primary_button): m._update_live_bar()
 		message += "\n\nLe moteur du jeu s’est arrêté. Clique sur « Relancer » (bouton principal) : la carrière reprend à sa dernière sauvegarde."
+	if m.closing: return
 	# The immersive scene owns its visible error panel; a second modal would
 	# survive a successful retry and obscure the resumed match.
 	if is_instance_valid(m.contextual_director) and m.contextual_director.active() and not m.connection_error: return
@@ -409,6 +444,7 @@ static func failed(m: Control, message: String) -> void:
 
 static func reconnect(m: Control) -> void:
 	if m.waiting or m.bridge.child_pid > 0: return
+	m.management_ui.erase(LeagueDetail.REQUESTED)
 	m.connection_error = false
 	m.waiting = true
 	m.last_command = "snapshot"

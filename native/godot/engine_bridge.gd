@@ -53,6 +53,8 @@ var _queue: Array[Dictionary] = []
 var _next_id: int = 0
 ## Noms des dernières commandes envoyées (les 256 dernières) : les recettes vérifient ce qu'un clic a demandé.
 var sent_commands: PackedStringArray = []
+var shutdown_confirmed := false
+var shutdown_error := ""
 var _stopping: bool = false
 var _stop_deadline_ms: int = 0
 # Révision du modèle annoncée au moteur : propriété du fil d’E/S. Le modèle lui-même (`model`) appartient au fil
@@ -158,12 +160,15 @@ func send(command: String, payload: Dictionary = {}) -> void:
 	_mutex.unlock()
 	_wake.post()
 
-func stop() -> void:
+func stop(deadline_ms: int = 0) -> void:
 	if child_pid <= 0 or _stopping:
 		return
+	shutdown_confirmed = false
+	shutdown_error = ""
 	send("shutdown")
 	_stopping = true
 	_stop_deadline_ms = Time.get_ticks_msec() + STOP_GRACE_MS
+	if deadline_ms > 0: _stop_deadline_ms = mini(_stop_deadline_ms, deadline_ms)
 
 func _io_loop() -> void:
 	var pending := PackedByteArray()
@@ -222,12 +227,13 @@ func _io_loop() -> void:
 			if not well_formed_patch(response["patch"]):
 				call_deferred("_transport_error", "Réponse différentielle du moteur illisible.")
 				return
-			_base_revision = int(response["patch"].get("rev", -1))
+			# L'acquittement d'arrêt n'est pas appliqué au modèle. S'il y a refus, le prochain échange redonne un modèle complet.
+			if request.command != "shutdown": _base_revision = int(response["patch"].get("rev", -1))
 		# Mesure du pont : moteur + transfert, puis analyse JSON (fil d’E/S).
 		response["_pont"] = {"command": str(request.command), "moteur_ms": (received_us - sent_us) / 1000.0, "analyse_ms": (Time.get_ticks_usec() - received_us) / 1000.0, "octets": line.length(), "recu_us": Time.get_ticks_usec()}
 		parser = null
 		call_deferred("_accept", response)
-		if request.command == "shutdown":
+		if request.command == "shutdown" and bool(response.get("ok", false)):
 			return
 
 ## Forme d'un patch (native/engine/model-delta.cjs) : {rev, full, keys, set, sub:{clé:{keys, set}}}.
@@ -280,9 +286,16 @@ static func apply_patch(previous: Dictionary, patch: Dictionary, changes: Dictio
 
 func _accept(response: Dictionary) -> void:
 	last_timing = response.get("_pont", {})
-	# Réponse à « shutdown » : la décision en attente est écrite, le moteur sort aussitôt.
+	# La fermeture possède sa propre réponse. En cas de refus, le moteur et le pont restent joignables.
 	if _stopping and str(last_timing.get("command", "")) == "shutdown" and _stop_deadline_ms > 0:
-		_stop_deadline_ms = mini(_stop_deadline_ms, Time.get_ticks_msec() + STOP_AFTER_REPLY_MS)
+		if bool(response.get("ok", false)):
+			shutdown_confirmed = true
+			_stop_deadline_ms = mini(_stop_deadline_ms, Time.get_ticks_msec() + STOP_AFTER_REPLY_MS)
+		else:
+			shutdown_error = str(response.get("error", "Commande refusée."))
+			_stopping = false
+			_stop_deadline_ms = 0
+		return
 	last_timing["file_ms"] = (Time.get_ticks_usec() - int(last_timing.get("recu_us", Time.get_ticks_usec()))) / 1000.0
 	last_response_ok = bool(response.get("ok", false))
 	if response.get("patch") is Dictionary:

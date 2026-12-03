@@ -206,7 +206,6 @@ func open_search_result(candidate: Dictionary) -> bool:
 	var entry := candidate.duplicate(true)
 	if entry.kind == "squad":
 		entry.kind = "player"
-		entry.section = "roster"
 	if not entity_available(entry): return false
 	return open_entity(entry)
 
@@ -260,7 +259,7 @@ func handle_shortcut(event: InputEvent) -> bool:
 		return true
 	# « Jour suivant » : un seul jour (le bouton principal est « Continuer », jusqu'au prochain événement).
 	if code == KEY_J and event.ctrl_pressed and not event.alt_pressed and app.has_method("next_day_action") and app._has_career():
-		if not app.last_error.is_empty(): return false
+		if app.route in ["Accueil", "Création", "Packs"] or not app.last_error.is_empty(): return false
 		app.next_day_action()
 		return true
 	if code==KEY_F1 and not event.ctrl_pressed and not event.alt_pressed:
@@ -548,6 +547,7 @@ func _travel(direction: int) -> void:
 	_restoring = true
 	cursor = next
 	if entry.get("reading") is Dictionary: U.apply_reading(app, entry.reading)
+	if entry.route == "Recherche": app.management_ui.search_query = str(entry.detail.get("query", ""))
 	# Onglet de Sélections : celui de l’étape. La mémoire de lecture peut porter la destination, posée avant la navigation
 	# (bouton « N convoqués » de la vue d’ensemble) : Précédent restait alors sur Disponibilités.
 	if entry.route == "Sélections": app.management_ui.international_section = str(entry.detail.get("section", ""))

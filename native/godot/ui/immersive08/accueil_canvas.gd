@@ -272,7 +272,7 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 		_lien(pile, "Réessayer la connexion", app.reconnect, "EntryReconnect")
 	elif not app.last_error.is_empty(): pile.add_child(C.wrap(app.last_error, 19, Charte.D))
 	elif app.model.is_empty(): pile.add_child(C.wrap("Ouverture du profil…", 19, Charte.IVOIRE_2, false, 500))
-	principal.ready.connect(func(): (func(): if is_instance_valid(principal) and principal.is_inside_tree(): principal.grab_focus()).call_deferred(), CONNECT_ONE_SHOT)
+	principal.ready.connect(Pages.focus_bouton.bind(principal.get_instance_id()), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 	return carte
 
 ## Bloc d'identité : marqueur incliné, écusson du club, nom, saison · division · journée.

@@ -69,7 +69,8 @@ function due(policy, last, now) {
 }
 
 function createJournal(dataDir) {
-  const file = path.join(dataDir, FILE);
+  let file = path.join(dataDir, FILE);
+  const relocate = directory => { dataDir = directory; file = path.join(directory, FILE); };
   let entries = 0;
   const exists = () => fs.existsSync(file);
   const size = () => { try { return fs.statSync(file).size; } catch { return 0; } };
@@ -137,7 +138,7 @@ function createJournal(dataDir) {
     entries = actions.length;
     return { status: actions.length ? 'rejouer' : 'vide', actions, torn, published };
   }
-  return { file, reset, append, markPublication, truncate, preserve, read, size, exists, count: () => entries };
+  return { get file() { return file; }, relocate, reset, append, markPublication, truncate, preserve, read, size, exists, count: () => entries };
 }
 
 module.exports = { FILE, POLICIES, DEFAULT_POLICY, createJournal, readPolicy, due, monday, sha256 };

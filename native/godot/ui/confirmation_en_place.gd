@@ -63,9 +63,12 @@ static func ouvrir(app: Control, conteneur: Node, id: String, titre: String, lig
 	conteneur.add_child(bloc)
 	if apres != null and apres.get_parent() == conteneur: conteneur.move_child(bloc, apres.get_index() + 1)
 	annuler.grab_focus()
-	annuler.grab_focus.call_deferred()
 	# Une seconde prise de focus à l'image suivante : la page peut se redessiner juste après l'ouverture.
-	var reprise := func():
-		if is_instance_valid(annuler) and annuler.is_visible_in_tree(): annuler.grab_focus()
+	var reprise := _reprendre_focus.bind(annuler.get_instance_id())
+	reprise.call_deferred()
 	if bloc.is_inside_tree(): bloc.get_tree().process_frame.connect(reprise, CONNECT_ONE_SHOT)
 	return bloc
+
+static func _reprendre_focus(bouton_id: int) -> void:
+	var bouton := instance_from_id(bouton_id) as Button
+	if bouton != null and not bouton.is_queued_for_deletion() and bouton.is_visible_in_tree(): bouton.grab_focus()
