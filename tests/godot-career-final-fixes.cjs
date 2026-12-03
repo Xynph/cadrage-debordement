@@ -5,8 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
 const {test}=require('node:test'),{spawnSync}=require('node:child_process');
 const graine=827381;
 const club=0;
-function preparer({avecBureaux=false,bancSeul=false}={}){
-const depart=performance.now();
+function avecCarriere(exercer){
 const jeu=ouvrir({seed:graine,hebdomadaire:true,rapide:true,testVm:true,matchHighlights:null});
 const h=jeu.bridge.vm;
 try{
@@ -17,6 +16,13 @@ const fixtureModernAcademy=CDNativeAcademyGroups.start;
 CDNativeAcademyGroups.start=function(s){if(s.aiRosterVersion!==1)fixtureModernAcademy(s);};`);
 try{jeu.regler(jeu.call('new_career',{mode:'world-champ',club,detailedLeagues:[]}));}
 finally{h.run('aiRosterSetup=fixtureBaseAiSetup;CDNativeAcademyGroups.start=fixtureModernAcademy');}
+return exercer(h);
+}finally{jeu.fermer();}
+}
+
+function preparer({bancSeul=false}={}){
+const depart=performance.now();
+return avecCarriere(h=>{
 assert.equal(h.run('CDWorldCareer.leagueId(S)'),'elite','les témoins du banc et des prolongations jouent en Élite');
 h.run('while(!nextMatch()&&S.phase!=="ended")finishRound();autoLineup();beginMatch()');
 assert.equal(h.run('CDWorldEditions.forState(S).mode'),'world-champ');
@@ -63,18 +69,47 @@ for(let tentative=0;tentative<40;tentative++){
 const halftime=capture();h.run('continueMatch();for(let i=0;i<25;i++)advanceRugby(S.live)');const resumed=capture();
 h.run('pauseMatch()');const tactical=capture();
 console.log('Témoins Monde du direct : '+JSON.stringify({club,avantCarton:before20.model.live.minute,apresCarton:after20.model.live.minute,miTemps:halftime.model.live.minute,reprise:resumed.model.live.minute}));
-// Rencontres et scores produits par la vraie saison Monde, dont le match à élimination rejoué sans modifier le score.
+// Match à élimination produit par la vraie saison Monde et rejoué sans modifier le score.
 reprendre(debut,debutGraine);
 h.run('S.live=null');
+let extraStart,extraPause,extraSecond,finished;
+while(h.run('S.phase!=="ended"')&&!extraStart){
+ const duJour=JSON.parse(h.run('JSON.stringify(CDWorldCareer.fixtures(S))'));
+ if(duJour.some(f=>f.competitionId==='elite'&&f.phase!=='league'&&[f.homeId,f.awayId].includes(club))){
+  h.run('autoLineup();beginMatch()');
+  assert.ok(h.run('!!S.live?.worldContext'),'coup d’envoi de phase finale Monde');
+  const arret=h.run('JSON.stringify(S)'), seed=h.seed();
+  for(let tentative=0;tentative<40;tentative++){
+   reprendre(arret,seed+tentative);
+   if(h.run('for(let i=0;i<120&&!S.live.finished&&!S.live.knockout;i++){if(S.live.paused)continueMatch();advanceRugby(S.live)};S.live.knockout?.period===1')){
+    extraStart=capture();h.run('pauseMatch()');extraPause=capture();
+    h.run('continueMatch();while(!S.live.finished&&S.live.knockout.period===1)advanceRugby(S.live)');extraSecond=capture();
+    h.run('while(!S.live.finished){if(S.live.paused)continueMatch();advanceRugby(S.live)}');finished=capture(true,false);
+    break;
+   }
+  }
+  assert.ok(extraStart,'une égalité réelle déclenche une prolongation en phase finale Monde');
+ }
+ if(!extraStart)h.run('finishRound()');
+}
+assert.ok(extraStart,'le club témoin atteint une phase finale avec prolongation');
+console.log(`Préparation des témoins Monde du direct : ${((performance.now()-depart)/1000).toFixed(3)} s`);
+return {...banc,halftime,resumed,tactical,extraStart,extraPause,extraSecond,finished};
+});
+}
+
+function preparerBureaux(){
+const depart=performance.now();
+return avecCarriere(h=>{
+assert.equal(h.run('CDWorldEditions.forState(S).mode'),'world-champ');
 const offices=[];
-const lieux=new Set(avecBureaux?['elite:semi','accession:semi','accession:final','access:access']:[]);
+const lieux=new Set(['elite:semi','accession:semi','accession:final','access:access']);
 const datesFinalesEpcr={champions:'2027-05-22',challenge:'2027-05-21'};
 const stadeNomme='Stade des Deux Fleuves · Lyon';
-let stadeNeutreTrouve=!avecBureaux;
-let extraStart,extraPause,extraSecond,finished;
-while(h.run('S.phase!=="ended"')&&(lieux.size||!stadeNeutreTrouve||!extraStart)){
+let stadeNeutreTrouve=false;
+while(h.run('S.phase!=="ended"')&&(lieux.size||!stadeNeutreTrouve)){
  const duJour=JSON.parse(h.run('JSON.stringify(CDWorldCareer.fixtures(S))'));
- if(lieux.size||!stadeNeutreTrouve)for(const f of duJour){
+ for(const f of duJour){
   const cle=f.competitionId+':'+f.phase;
   if(!stadeNeutreTrouve&&f.phase==='final'&&f.neutral&&datesFinalesEpcr[f.competitionId]===f.date){
    // Observer la finale depuis l'un des deux clubs, sans modifier la carrière qui poursuit la saison.
@@ -107,29 +142,13 @@ while(h.run('S.phase!=="ended"')&&(lieux.size||!stadeNeutreTrouve||!extraStart))
   m.next={...f,pair:[f.homeId,f.awayId],home,away,leagueId:f.competitionId,label:m.meta.roundLabel};
   offices.push(m);
  }
- if(!extraStart&&duJour.some(f=>f.competitionId==='elite'&&f.phase!=='league'&&[f.homeId,f.awayId].includes(club))){
-  h.run('autoLineup();beginMatch()');
-  assert.ok(h.run('!!S.live?.worldContext'),'coup d’envoi de phase finale Monde');
-  const arret=h.run('JSON.stringify(S)'), seed=h.seed();
-  for(let tentative=0;tentative<40;tentative++){
-   reprendre(arret,seed+tentative);
-   if(h.run('for(let i=0;i<120&&!S.live.finished&&!S.live.knockout;i++){if(S.live.paused)continueMatch();advanceRugby(S.live)};S.live.knockout?.period===1')){
-    extraStart=capture();h.run('pauseMatch()');extraPause=capture();
-    h.run('continueMatch();while(!S.live.finished&&S.live.knockout.period===1)advanceRugby(S.live)');extraSecond=capture();
-    h.run('while(!S.live.finished){if(S.live.paused)continueMatch();advanceRugby(S.live)}');finished=capture(true,false);
-    break;
-   }
-  }
-  assert.ok(extraStart,'une égalité réelle déclenche une prolongation en phase finale Monde');
- }
- if(lieux.size||!stadeNeutreTrouve||!extraStart)h.run('finishRound()');
+ if(lieux.size||!stadeNeutreTrouve)h.run('finishRound()');
 }
 assert.equal(lieux.size,0,'quatre lieux de phase finale de la saison Monde');
 assert.ok(stadeNeutreTrouve,'une finale Monde sur le stade neutre publié est rejouée avec et sans nom');
-assert.ok(extraStart,'le club témoin atteint une phase finale avec prolongation');
-console.log(`Préparation des témoins Monde : ${((performance.now()-depart)/1000).toFixed(3)} s`);
-return {...banc,halftime,resumed,tactical,extraStart,extraPause,extraSecond,finished,offices};
-}finally{jeu.fermer();}
+console.log(`Préparation des témoins Monde du Bureau : ${((performance.now()-depart)/1000).toFixed(3)} s`);
+return offices;
+});
 }
 function lireSauvegarde(vm,text,expression){
  vm.ctx.texteFixture=text;
@@ -154,18 +173,50 @@ function unchangedRefusal(api,payload,before=refusalBaseline(api)){
  assert.equal(meta.saveError,false);
 }
 
-module.exports={preparer,club,worker,refusalBaseline,unchangedRefusal};
+function lancerGodot(executable,root,fixtureFile,parcours){
+ const env={
+  ...process.env,
+  CD_NODE_EXECUTABLE:process.execPath,
+  CD_GODOT_SELF_TEST:'0',
+  CD_GODOT_DATA_DIR:path.join(root,parcours),
+  CD_GODOT_FIXTURES:fixtureFile,
+  CD_GODOT_SEED:String(graine),
+  CD_GODOT_FINAL_CASE:parcours,
+ };
+ if(parcours==='standard'){
+  delete env.CD_MATCH_TEMPS_FORTS;
+  delete env.CD_MATCH_TEMPS_FORTS_NIVEAU;
+  delete env.CD_MATCH_TEMPS_FORTS_HORLOGE;
+  delete env.CD_MATCH_TEMPS_FORTS_VITESSE;
+ }else{
+  env.CD_MATCH_TEMPS_FORTS='0';
+ }
+ const result=spawnSync(executable,[
+  ...(process.env.CD_GODOT_FINAL_RENDER==='1'?[]:['--headless']),
+  '--audio-driver','Dummy','--max-fps','120','--path','native/godot',
+  '--script',path.resolve(__dirname,'godot-career-final-fixes.gd'),
+ ],{cwd:path.resolve(__dirname,'..'),env,windowsHide:true,encoding:'utf8',timeout:60000});
+ const output=(result.stdout||'')+(result.stderr||'');
+ console.log(output.trim());
+ fs.writeFileSync(path.join(root,parcours+'.log'),output);
+ assert.equal(result.status,0,result.error?.message||output);
+ assert.doesNotMatch(output,/SCRIPT ERROR|Parse Error|ERROR:/);
+}
+
+module.exports={preparer,preparerBureaux,lancerGodot,club,worker,refusalBaseline,unchangedRefusal};
 // La préparation est aussi utilisée par la suite moteur autonome.
 const executable=process.env.CD_GODOT_EXECUTABLE;
-if(require.main===module)test('Actual Godot bench, clock and venue views consume native fixture projections',{
- skip:!executable&&'SDK Godot requis : CD_GODOT_EXECUTABLE absent',
-},()=>{
+if(require.main===module)test('Actual Godot bench in both live modes, clock and extra time consume native fixtures',async t=>{
+ assert.ok(executable,'SDK Godot requis : CD_GODOT_EXECUTABLE absent');
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cd-godot-final-fixes-'));
- const {before20,after20,twoVacancies,halftime,resumed,tactical,extraStart,extraPause,extraSecond,finished,offices}=preparer({avecBureaux:true});
+ const {before20,after20,twoVacancies,halftime,resumed,tactical,extraStart,extraPause,extraSecond,finished}=preparer();
  console.log('Native fixture receipts: '+JSON.stringify({root,halftime:halftime.model.live.minute,resumed:resumed.model.live.minute,extraStart:extraStart.model.live.minute,extraSecond:extraSecond.model.live.minute}));
  const fixtureFile=path.join(root,'fixtures.json');
  const ecrire=({text},nom)=>{const file=path.join(root,nom+'.json');fs.writeFileSync(file,text);return file;};
- fs.writeFileSync(fixtureFile,JSON.stringify({offices,before20:ecrire(before20,'before20'),after20:ecrire(after20,'after20'),twoVacancies:ecrire(twoVacancies,'twoVacancies'),halftime:halftime.model.live,resumed:resumed.model.live,tactical:tactical.model.live,extraStart:extraStart.model.live,extraPause:extraPause.model.live,extraSecond:extraSecond.model.live,finished:finished.model.live}));
- const result=spawnSync(executable,[...(process.env.CD_GODOT_FINAL_RENDER==='1'?[]:['--headless']),'--audio-driver','Dummy','--max-fps','120','--path','native/godot','--script',path.resolve(__dirname,'godot-career-final-fixes.gd')],{cwd:path.resolve(__dirname,'..'),env:{...process.env,CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_SELF_TEST:'0',CD_GODOT_DATA_DIR:path.join(root,'ui'),CD_GODOT_FIXTURES:fixtureFile,CD_GODOT_SEED:String(graine),CD_MATCH_TEMPS_FORTS:'0'},windowsHide:true,encoding:'utf8',timeout:60000});
- const output=(result.stdout||'')+(result.stderr||'');console.log(output.trim());fs.writeFileSync(path.join(root,'godot.log'),output);assert.equal(result.status,0,result.error?.message||output);assert.doesNotMatch(output,/SCRIPT ERROR|Parse Error|ERROR:/);
+ const banc={before20:ecrire(before20,'before20'),after20:ecrire(after20,'after20'),twoVacancies:ecrire(twoVacancies,'twoVacancies')};
+ const fichesStandard=path.join(root,'banc.json');
+ fs.writeFileSync(fichesStandard,JSON.stringify(banc));
+ fs.writeFileSync(fixtureFile,JSON.stringify({...banc,halftime:halftime.model.live,resumed:resumed.model.live,tactical:tactical.model.live,extraStart:extraStart.model.live,extraPause:extraPause.model.live,extraSecond:extraSecond.model.live,finished:finished.model.live}));
+ await t.test('Direct de repli : banc, chrono et prolongation',()=>lancerGodot(executable,root,fixtureFile,'repli'));
+ await t.test('Direct standard : banc',()=>lancerGodot(executable,root,fichesStandard,'standard'));
 });

@@ -2,12 +2,13 @@ extends SceneTree
 
 var app: Control
 var fixtures: Dictionary
+var parcours: String = OS.get_environment("CD_GODOT_FINAL_CASE")
 var failures: Array[String] = []
 var checks := 0
 
 func _initialize() -> void:
 	root.set_flag(Window.FLAG_NO_FOCUS, true)
-	if OS.get_environment("CD_GODOT_DATA_DIR").is_empty() or OS.get_environment("CD_GODOT_FIXTURES").is_empty():
+	if parcours not in ["repli", "standard", "office"] or OS.get_environment("CD_GODOT_DATA_DIR").is_empty() or OS.get_environment("CD_GODOT_FIXTURES").is_empty():
 		quit(2)
 		return
 	fixtures = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("CD_GODOT_FIXTURES")))
@@ -78,16 +79,26 @@ func _incoming_permissions(slot: int, avant_delai: bool = false) -> void:
 		_check(_tuile(str(player.id)) != null and _eligible(str(player.id)) == (player.id in allowed), "Entrant permission follows native slot: " + player.name)
 	_check(entrants > 0, "Des entrants du banc ont bien été contrôlés au poste %d" % slot)
 
+func _import_bench_fixture(file: String) -> void:
+	# Chaque témoin est une reprise indépendante, même si les sauvegardes décrivent la même rencontre.
+	if parcours == "standard": app.management_ui.erase("match_temps_forts_rencontre")
+	await _command("import", {"text":FileAccess.get_file_as_string(file)})
+
+func _check_standard(panel: Node) -> void:
+	_check(panel != null and panel.temps_forts_actifs() and panel.regie.niveau == str(app.user_preferences.data.match_highlights), "Le vrai direct utilise les temps forts au réglage du jeu")
+
 func _bench() -> void:
-	await _command("import", {"text":FileAccess.get_file_as_string(fixtures.before20)})
+	await _import_bench_fixture(fixtures.before20)
 	app._navigate("Match")
 	var panel: Node = app.match_screen
-	_check(panel != null and panel.regie == null, "Le vrai direct utilise le repli sans régie")
+	if parcours == "standard": _check_standard(panel)
+	else: _check(panel != null and panel.regie == null, "Le vrai direct utilise le repli sans régie")
 	if panel == null: return
 	_check(panel.has_method("_toggle_drawer"), "Le banc appartient au direct contextuel actuel")
 	if _pick_slot(8): _incoming_permissions(8, true)
-	await _command("import", {"text":FileAccess.get_file_as_string(fixtures.after20)})
+	await _import_bench_fixture(fixtures.after20)
 	panel = app.match_screen
+	if parcours == "standard": _check_standard(panel)
 	if _pick_slot(8):
 		_incoming_permissions(8)
 		var autorises: Array = app.model.live.substitutions[8].inIds
@@ -101,6 +112,7 @@ func _bench() -> void:
 		if button == null: return # Son absence est déjà signalée par _incoming_permissions.
 		button.grab_focus()
 		await _command("snapshot")
+		if parcours == "standard": _check_standard(app.match_screen)
 		_check(_tuile(incoming) == button and button.has_focus(), "Unchanged bench keeps actual controls and focus · " + name)
 		await _command("pause", {"paused":false})
 		_check(app.model.live.get("paused") == false and app.model.live.get("finished") == false, "La reprise remet effectivement le match en jeu")
@@ -110,8 +122,9 @@ func _bench() -> void:
 		_tuile(incoming).pressed.emit()
 		await _wait()
 		_check(app.last_error.is_empty() and app.model.live.lineup[8] is Dictionary and app.model.live.lineup[8].id == incoming, "Vacant bench button sends a successful real native change")
-	await _command("import", {"text":FileAccess.get_file_as_string(fixtures.twoVacancies)})
+	await _import_bench_fixture(fixtures.twoVacancies)
 	panel = app.match_screen
+	if parcours == "standard": _check_standard(panel)
 	if _pick_slot(6):
 		_incoming_permissions(6)
 		var autorises: Array = app.model.live.substitutions[6].inIds
@@ -217,9 +230,11 @@ func _run() -> void:
 	var deadline := Time.get_ticks_msec() + 15000
 	while app.model.is_empty() and Time.get_ticks_msec() < deadline: await process_frame
 	await _wait()
-	await _bench()
-	_clocks()
-	await _offices()
+	if parcours == "office":
+		await _offices()
+	else:
+		await _bench()
+		if parcours == "repli": _clocks()
 	var pid: int = app.bridge.child_pid
 	app.bridge.stop()
 	deadline = Time.get_ticks_msec() + 2500

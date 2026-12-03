@@ -9,7 +9,8 @@
     "tests/godot-management-reading-links.cjs",
     "tests/godot-national-reading-links.cjs",
     "tests/godot-analysis-club-graphics.cjs",
-    "tests/godot-career-final-fixes.cjs"
+    "tests/godot-career-final-fixes.cjs",
+    "tests/godot-career-final-fixes-office.cjs"
   ],
   "groups": {
     "portraits-staff": [
@@ -24,7 +25,8 @@
       "tests/godot-reader-history.cjs",
       "tests/godot-management-reading-links.cjs",
       "tests/godot-national-reading-links.cjs",
-      "tests/godot-career-final-fixes.cjs"
+      "tests/godot-career-final-fixes.cjs",
+      "tests/godot-career-final-fixes-office.cjs"
     ]
   },
   "suiteEnvironment": {

@@ -21,7 +21,10 @@ const WEIGHTS_SECONDS = Object.freeze({
 });
 const GODOT_WEIGHTS_SECONDS = Object.freeze({
   ...PROFILE.godot.weights,
-  'tests/godot-career-final-fixes.cjs': 361, // 361 s puis 194 s, préparation comprise.
+  // Les 361 s de planification couvrent les deux préparations mesurées (147,174 s et 108,926 s)
+  // et les passages Godot estimés (deux pour le direct, un pour le Bureau).
+  'tests/godot-career-final-fixes.cjs': 217,
+  'tests/godot-career-final-fixes-office.cjs': 144,
   'tests/godot-entity-navigation.cjs': 43,
   'tests/godot-match-temps-forts.cjs': 642, // Dans le jeu, machine chargée.
 });
