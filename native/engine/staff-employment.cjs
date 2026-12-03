@@ -9,9 +9,10 @@ function factory(){
  const people=s=>(s?.staffCareer?.people||[]).flat(),enabled=(s,club=s.club)=>s.staffEmployment?.clubs.some(c=>c.clubId===club)===true;
  const contractPerson=(s,c)=>c.endSeason>=s.season?people(s).find(p=>p.id===c.staffId&&p.clubId===c.clubId&&p.contractEnd>=s.season):null;
  const validContract=(s,c)=>!!contractPerson(s,c);
- const paid=(s,c)=>s.staffEmployment?.lastPayroll?.season===s.season&&s.staffEmployment.lastPayroll.week===week(s);
+ const paid=s=>s.staffEmployment?.lastPayroll?.season===s.season&&s.staffEmployment.lastPayroll.week===week(s);
  const seasonWeeks=s=>typeof wageForecastWeeks==='function'?wageForecastWeeks(s):29;
- const remaining=(s,c)=>{const person=c.staffId?people(s).find(p=>p.id===c.staffId):null;const end=person&&Number.isSafeInteger(person.retireAge)&&Number.isSafeInteger(person.age)?Math.min(c.endSeason,s.season+Math.max(0,person.retireAge-person.age-1)):c.endSeason;return Math.max(0,seasonWeeks(s)-week(s)-(paid(s,c)?1:0))+Math.max(0,end-s.season)*seasonWeeks(s);};
+ const remaining=(s,c)=>{const person=c.staffId?people(s).find(p=>p.id===c.staffId):null;const end=person&&Number.isSafeInteger(person.retireAge)&&Number.isSafeInteger(person.age)?Math.min(c.endSeason,s.season+Math.max(0,person.retireAge-person.age-1)):c.endSeason;return Math.max(0,seasonWeeks(s)-week(s)-(paid(s)?1:0))+Math.max(0,end-s.season)*seasonWeeks(s);};
+ const remainingCommitment=(s,c)=>remaining(s,c)-(!paid(s)&&week(s)<seasonWeeks(s)&&!globalThis.nativeAncienForfaitStaff&&forfaitCouvre(s,c)?1:0);
  const legacyReplay=()=>typeof nativeLegacyStaffWage!=='undefined'&&nativeLegacyStaffWage;
  const normalPay=s=>!legacyReplay()&&!!(s.worldMode||s.franceMode);
  const policy=s=>normalPay(s)?POLICY:LEGACY_POLICY;
@@ -21,7 +22,9 @@ function factory(){
   const division=s.franceMode?CDFranceCompetition.leagueId(s,clubId):CDWorldCareer.leagueId(s,clubId);
   return {category:nativeStaffWageBudget.categorieStaff(p),division,level:p.level,weeks:seasonWeeks(s)};
  }
- function weeklyWage({category,division,level,weeks}){
+ const forfaitService=id=>globalThis.CDStaffServices?.RULES.SERVICES.find(sv=>sv.id===id);
+ function weeklyWage({category,division,level,weeks,forfait}){
+  if(forfait!==undefined)return forfaitService(forfait).salaire;
   const budget=nativeStaffWageBudget;
   return Math.round(budget.salaireStaffCategorie(category,division,level)*(1+budget.COTISATIONS)/weeks);
  }
@@ -29,10 +32,18 @@ function factory(){
   const basis=!c.wageBasis&&p?wageBasis(s,p,c.clubId):null;
   return basis?weeklyWage(basis):c.salary;
  }
- function quote(s,p){
+ function basisForOffer(s,p,current,forfaits){
+  const basis=wageBasis(s,p,s.club);
+  if(!basis||globalThis.nativeAncienForfaitStaff)return basis;
+  if(current?.wageBasis?.forfait)return current.wageBasis;
+  const forfait=!current&&forfaits?.get(p.id);
+  return forfait?{...basis,forfait}:basis;
+ }
+ function quote(s,p,forfaits){
   const c=s.staffEmployment?.contracts.find(c=>c.staffId===p.id&&c.clubId===s.club&&validContract(s,c));
-  const basis=wageBasis(s,p,s.club),salary=basis?weeklyWage(basis):RATES[p.role],paidSalary=c?contractWage(s,c,p):0;
-  return {...copy(p),salary,employed:!!c,paidSalary,remainingPayments:c?remaining(s,c):0,adoptionCommitment:p.clubId===s.club?salary*remaining(s,{staffId:p.id,clubId:s.club,endSeason:p.contractEnd}):0,severance:c?Math.min(2,remaining(s,c))*paidSalary:0};
+  const basis=basisForOffer(s,p,c,forfaits),salary=basis?weeklyWage(basis):RATES[p.role],paidSalary=c?contractWage(s,c,p):0;
+  const adoption={staffId:p.id,clubId:s.club,startSeason:s.season,startWeek:week(s),endSeason:p.contractEnd,wageBasis:basis};
+  return {...copy(p),salary,employed:!!c,paidSalary,remainingPayments:c?remainingCommitment(s,c):0,adoptionCommitment:p.clubId===s.club?salary*remainingCommitment(s,adoption):0,severance:c?Math.min(2,remaining(s,c))*paidSalary:0};
  }
  function validate(s){
   if(!s||s.staffEmployment===undefined)return true;
@@ -47,7 +58,8 @@ function factory(){
    check(shape(c,fields)&&id(c.staffId)&&enabled(s,c.clubId)&&Object.hasOwn(RATES,c.role)&&int(c.startSeason,1,s.season)&&int(c.startWeek,0,100)&&(c.startSeason<s.season||c.startWeek<=week(s))&&int(c.endSeason,c.startSeason,Math.min(9999,s.season+3)),'engagement invalide');
    const basis=c.wageBasis;
    if(basis===undefined)check(c.salary===RATES[c.role],'ancien salaire invalide');
-   else check(normal&&shape(basis,['category','division','level','weeks'])&&Object.hasOwn(budget.STAFF_REFERENCE,basis.category)
+   else check(normal&&shape(basis,['category','division','level','weeks',...(basis.forfait===undefined?[]:['forfait'])])
+    &&(basis.forfait===undefined||!!forfaitService(basis.forfait))&&Object.hasOwn(budget.STAFF_REFERENCE,basis.category)
     &&Object.hasOwn(budget.DIVISIONS,basis.division)&&int(basis.level,40,85)&&int(basis.weeks,1,200)
     &&c.salary===weeklyWage(basis),'salaire du contrat invalide');
    const activation=st.clubs.find(x=>x.clubId===c.clubId);
@@ -81,7 +93,8 @@ function factory(){
     check(person.clubId===s.club&&current,'contrat rémunéré absent');const cost=Math.min(2,remaining(s,current))*contractWage(s,current,person);check(p.severance===cost,'indemnité du devis modifiée');
     withCareer(type==='retire'?'staff_retire':'staff_release',{context:p.context,confirmed:true,staffId});if(cost)ledgerEntry('Rupture staff : '+person.name,-cost);actionCost=cost;st.contracts=st.contracts.filter(c=>c.staffId!==staffId);
    }else{
-    const basis=wageBasis(s,person,s.club),salary=basis?weeklyWage(basis):RATES[person.role];check(p.salary===salary,'salaire du devis modifié');
+    const forfaits=type==='adopt'||type==='renew'?globalThis.CDStaffServices?.forfaitsActifs(s):null;
+    const basis=basisForOffer(s,person,current,forfaits),salary=basis?weeklyWage(basis):RATES[person.role];check(p.salary===salary,'salaire du devis modifié');
     check(type==='hire'?person.clubId===null:person.clubId===s.club,'appartenance incompatible');check(type!=='adopt'||!current,'contrat déjà adopté');
     const end=type==='adopt'?person.contractEnd:s.season+p.years-1;check(int(end,s.season,s.season+2),'échéance invalide');
     const c={staffId,clubId:s.club,role:person.role,salary,startSeason:s.season,startWeek:week(s),endSeason:end,...(basis?{wageBasis:basis}:{})};
@@ -104,18 +117,23 @@ function factory(){
   }
   return contracts;
  }
- function forfaitSemaine(s){
-  const p=s.staffServices?.paie;
-  return s.worldMode&&!globalThis.nativeAnciennePaieStaffMonde&&p?.season===s.season&&p.week===week(s)?p.ids??[]:[];
+ function forfaitCouvre(s,c){
+  if(!s.worldMode||globalThis.nativeAnciennePaieStaffMonde)return false;
+  const recu=globalThis.CDStaffServices?.recuSemaine(s,c.clubId);
+  if(!recu)return false;
+  if(recu.ids)return recu.ids.includes(c.staffId);
+  // Reçu ancien sans identifiants : la nouvelle signature du renfort prend effet à la paie suivante.
+  return !globalThis.nativeAncienForfaitStaff&&!!c.wageBasis?.forfait&&c.startSeason===s.season&&c.startWeek===week(s);
  }
  function payrollForecast(s,clubId){
-  const forfait=s.staffServices?.club===clubId&&!paid(s)?forfaitSemaine(s):[];
-  let hebdo=0,dejaAuForfait=0;
+  let hebdo=0,dejaAuForfait=0,forfaitAPayer=0;
   for(const c of contractsFor(s,clubId)){
    hebdo+=c.salary;
-   if(forfait.includes(c.staffId))dejaAuForfait+=c.salary;
+   if(paid(s))continue;
+   if(forfaitCouvre(s,c))dejaAuForfait+=c.salary;
+   else if(c.wageBasis?.forfait&&!globalThis.nativeAncienForfaitStaff)forfaitAPayer+=c.salary;
   }
-  return {hebdo,dejaAuForfait};
+  return {hebdo,dejaAuForfait,forfaitAPayer};
  }
  function postPayroll(s,clubId,amount,title){
   if(clubId===s.club)ledgerEntry(title,-amount);else s.clubs[clubId].cash-=amount;
@@ -123,24 +141,28 @@ function factory(){
  function payroll(s,post=postPayroll){
   if(!s?.staffEmployment)return false;const st=s.staffEmployment,w=week(s),last=st.lastPayroll;
   if(last&&(last.season>s.season||last.season===s.season&&last.week>=w))return false;
-  const forfait=forfaitSemaine(s),totals=new Map();
+  const totals=new Map();
   for(const c of st.contracts){
    const person=contractPerson(s,c);if(!person)continue;
    const basis=!c.wageBasis?wageBasis(s,person,c.clubId):null;
    if(basis){c.wageBasis=basis;c.salary=weeklyWage(basis);st.policy=POLICY;}
-   if(c.clubId===s.staffServices?.club&&forfait.includes(c.staffId))continue;
-   totals.set(c.clubId,(totals.get(c.clubId)||0)+c.salary);
+   if(forfaitCouvre(s,c))continue;
+   const total=totals.get(c.clubId)??{amount:0,forfait:0};
+   total.amount+=c.salary;
+   if(c.wageBasis?.forfait&&!globalThis.nativeAncienForfaitStaff)total.forfait+=c.salary;
+   totals.set(c.clubId,total);
   }
   const title='Salaires du staff · semaine '+(w+1);
-  for(const [clubId,amount]of totals){post(s,clubId,amount,title);st.payments.push({season:s.season,week:w,clubId,amount});}
+  for(const [clubId,{amount,forfait}]of totals){post(s,clubId,amount,title,forfait);st.payments.push({season:s.season,week:w,clubId,amount});}
   st.payments=st.payments.slice(-256);st.lastPayroll={season:s.season,week:w};return true;
  }
  function project(){
   const s=state();if(!s)return {available:false};
   // Salaire courant de chaque membre : contrat signé, sinon paie ordinaire du club au même barème.
-  const own=people(s).filter(p=>p.clubId===s.club).map(p=>quote(s,p));
-  const active=enabled(s),contracts=contractsFor(s,s.club),weeklyWages=contracts.reduce((n,c)=>n+c.salary,0),knownCommitment=contracts.reduce((n,c)=>n+c.salary*remaining(s,c),0);
-  return {available:s.staffCareer?.version===1,enabled:active,canEnable:!active&&!s.live&&s.phase==='league',locked:!!s.live||s.phase!=='league',context:context(s),policy:policy(s),reserve:RESERVE,weeklyWages,knownCommitment,remainingPayments:contracts.reduce((n,c)=>n+remaining(s,c),0),weeksPerSeason:seasonWeeks(s),remainingCurrentSeason:Math.max(0,seasonWeeks(s)-week(s)-(paid(s,null)?1:0)),cash:s.clubs[s.club].cash,forecastAfterKnownStaff:s.clubs[s.club].cash-knownCommitment,
+  const forfaits=globalThis.CDStaffServices?.forfaitsActifs(s);
+  const own=people(s).filter(p=>p.clubId===s.club).map(p=>quote(s,p,forfaits));
+  const active=enabled(s),contracts=contractsFor(s,s.club),weeklyWages=contracts.reduce((n,c)=>n+c.salary,0),knownCommitment=contracts.reduce((n,c)=>n+c.salary*remainingCommitment(s,c),0);
+  return {available:s.staffCareer?.version===1,enabled:active,canEnable:!active&&!s.live&&s.phase==='league',locked:!!s.live||s.phase!=='league',context:context(s),policy:policy(s),reserve:RESERVE,weeklyWages,knownCommitment,remainingPayments:contracts.reduce((n,c)=>n+remainingCommitment(s,c),0),weeksPerSeason:seasonWeeks(s),remainingCurrentSeason:Math.max(0,seasonWeeks(s)-week(s)-(paid(s)?1:0)),cash:s.clubs[s.club].cash,forecastAfterKnownStaff:s.clubs[s.club].cash-knownCommitment,
    own,currentWeeklyTotal:own.reduce((n,p)=>n+(p.employed?p.paidSalary:p.salary),0),candidates:people(s).filter(p=>p.clubId===null).map(p=>quote(s,p)),notice:'Activation sans coût. Chaque contrat signé est payé par son club, y compris après ton départ. Rupture plafonnée à deux paies, possible même en trésorerie négative pour arrêter la charge. Cette prévision soustrait uniquement le staff connu, hors autres recettes et dépenses.'};
  }
  function installHooks(){

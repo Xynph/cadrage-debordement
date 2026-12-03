@@ -936,8 +936,11 @@ function budgetStaffPostesEnPlus(){
 function budgetEmploiStaff(){
  return budgetMonde()&&S.staffEmployment&&!globalThis.nativeAnciennePaieStaffMonde?nativeSystems.domain('staffEmployment'):null;
 }
-function budgetPaieNominative(c){
- return budgetEmploiStaff()?.payrollForecast(S,c.id)??{hebdo:0,dejaAuForfait:0};
+function budgetPaieStaff(c,semaineCloturee=false){
+ const paie=budgetEmploiStaff()?.payrollForecast(S,c.id)??{hebdo:0,dejaAuForfait:0};
+ const forfait=globalThis.CDStaffServices?.forfaitForecast(S,c.id);
+ if(!forfait)return paie;
+ return {hebdo:paie.hebdo+forfait.hebdo,dejaAuForfait:paie.dejaAuForfait+(semaineCloturee?0:forfait.dejaAuForfait)};
 }
 function budgetStaff(c){
  if(budgetFrance()||!Array.isArray(S.staffCareer?.people))return null;
@@ -1167,8 +1170,8 @@ function budgetCalculPrevision(forces,repere,paie){
  return budgetCopie(nativeClubBudget.prevision({forces,clubId:c.id,compte:b.clubs[c.id],tresorerie:c.cash,masseHebdo:budgetMasse(c),semaines,reste:Math.max(0,semaines-b.semaines),
   receptions:repere.receptions[c.id]||12,receptionsRestantes:repere.restantes[c.id]||0,rang:k.rang,taille:k.taille,billets:budgetBillets(c,null,repere),staff:budgetStaff(c),formation:budgetCentre(c),paieNominative:paie.hebdo,forfaitDejaPaye:paie.dejaAuForfait}));
 }
-function budgetPrevoir(forces,repere){
- const b=S.clubBudget,r=budgetCalculPrevision(forces,repere,budgetPaieNominative(club()));
+function budgetPrevoir(forces,repere,semaineCloturee=false){
+ const b=S.clubBudget,r=budgetCalculPrevision(forces,repere,budgetPaieStaff(club(),semaineCloturee));
  b.prevision=r.prevision;
  for(const a of r.alertes){const derniere=b.alertes[a.cle];if(derniere===undefined||b.semaines-derniere>=10){b.alertes[a.cle]=b.semaines;news(a.message);}}
 }
@@ -1204,7 +1207,9 @@ function budgetEtat(){if(!budgetLisible(S.clubBudget)||S.clubBudget.saison!==S.s
 // (indemnités, entretien) est la dépense que le train de vie ne refait pas (margeTrain).
 function budgetSemaine(forces,repere,c,rencontre,libelle,caisse=c.cash){
  const b=budgetEtat(),masse=budgetMasse(c),billets=budgetBillets(c,rencontre,repere),k=b.clubs[c.id];
- const depense=Number.isFinite(caisse)?-(caisse-k.depart-(k.recettes-k.charges)+(Number.isFinite(k.rembourse)?k.rembourse:0)):0;
+ // Le forfait de séance a déjà quitté la caisse. Son équivalent nominatif est débité plus bas.
+ const forfait=c.id===S.club?budgetEmploiStaff()?.payrollForecast(S,c.id).forfaitAPayer??0:0;
+ const depense=Number.isFinite(caisse)?forfait-(caisse-k.depart-(k.recettes-k.charges)+(Number.isFinite(k.rembourse)?k.rembourse:0)):0;
  const ecritures=budgetCopie(nativeClubBudget.semaine({forces,clubId:c.id,masseHebdo:masse,semaines:wageForecastWeeks(),receptions:repere.receptions[c.id]||12,
   domicile:!!rencontre&&rencontre.pair[0]===c.id,neutre:!!rencontre&&rencontre.neutral===true,phase:!rencontre||rencontre.phase==='pool'?'league':rencontre.phase,resultats:c.form.slice(-5),
   // Même train de vie pour le club joué que pour les clubs gérés (décision de Léo du 12 novembre) :
@@ -1241,13 +1246,14 @@ financeWeek=function(m,won){
  const forces=budgetForces(),repere=budgetRepere(),f=budgetFrance()?CDFranceCompetition.userFixture(S):CDWorldCareer.userFixture(S);
  const joue=f&&!budgetFrance()?S.history.find(r=>r.fixtureId===f.id):null;
  const ecritures=budgetSemaine(forces,repere,club(),f?{pair:f.pair||[f.homeId,f.awayId],neutral:f.neutral,phase:f.phase,id:f.id,affluence:joue?.affluence}:null,label());
- budgetEmploiStaff()?.payroll(S,(s,id,montant,titre)=>{
-  s.clubBudget.clubs[id].charges+=montant;
+ budgetEmploiStaff()?.payroll(S,(s,id,montant,titre,forfait)=>{
+  // Pour le club joué, les forfaits restent traités comme en séance dans le calcul du train de vie.
+  s.clubBudget.clubs[id].charges+=id===s.club?montant-forfait:montant;
   if(id===s.club)ecritures.push({title:titre,amount:-montant});
   else s.clubs[id].cash-=montant;
  });
  ecritures.forEach(e=>club().cash+=e.amount);S.ledger.unshift(...ecritures);S.ledger=S.ledger.slice(0,100);careerSponsorWeek(won);
- S.clubBudget.semaines++;budgetPrevoir(forces,repere);
+ S.clubBudget.semaines++;budgetPrevoir(forces,repere,true);
  if(club().cash<0){S.trust=clamp(S.trust-5,0,100);news('La trésorerie est négative. Le président demande de réduire les dépenses.')}
 };
 worldWeeklyEconomy=function(results){
@@ -1566,10 +1572,11 @@ function budgetProfondeur(){
 function budgetFinance(hebdoFormation,hebdoPartenaire,entretien){
  const b=S.clubBudget;
  if(!budgetActif()||!budgetLisible(b)||b.saison!==S.season||!b.prevision)return null;
- const forces=budgetForces(),c=club(),masse=budgetMasse(c),semaines=wageForecastWeeks(),repere=budgetRepere(),paie=budgetPaieNominative(c);
+ const forces=budgetForces(),c=club(),masse=budgetMasse(c),semaines=wageForecastWeeks(),repere=budgetRepere(),paie=budgetPaieStaff(c);
  const staff=budgetStaff(c),type=budgetCopie(nativeClubBudget.semaine({forces,clubId:c.id,masseHebdo:masse,semaines,domicile:false,alea:0.5,libelle:'',gere:true,formation:budgetCentre(c),billets:budgetBillets(c,null,repere),staff})),somme=f=>type.filter(f).reduce((s,e)=>s+e.amount,0);
- // Les adoptions ou ruptures entre deux clôtures doivent aussitôt compter dans l'écran Finances.
- const prevision=budgetEmploiStaff()&&S.staffEmployment.clubs.some(e=>e.clubId===c.id)?budgetCalculPrevision(forces,repere,paie).prevision:b.prevision;
+ // Les changements de contrat ou de postes entre deux clôtures comptent aussitôt dans Finances.
+ const postesEnPlus=budgetMonde()&&!globalThis.nativeAncienForfaitStaff&&S.staffServices?.club===c.id;
+ const prevision=postesEnPlus||budgetEmploiStaff()&&S.staffEmployment.clubs.some(e=>e.clubId===c.id)?budgetCalculPrevision(forces,repere,paie).prevision:b.prevision;
  // Charges hors joueurs : tout ce que la semaine type débite, moins les salaires des joueurs et leurs cotisations.
  const salaires=chiffresMasse().chargeHebdo,fonctionnement=Math.max(0,-somme(e=>e.amount<0)-salaires)+paie.hebdo,centre=-somme(e=>/Centre de formation/.test(e.title)),recettes=somme(e=>e.amount>0)+hebdoPartenaire;
  const staffHebdo=-somme(e=>e.title.endsWith(nativeClubBudget.LIBELLE_STAFF)),staffCharge=Math.round(staffHebdo*(1+nativeClubBudget.COTISATIONS)/100)*100+paie.hebdo;

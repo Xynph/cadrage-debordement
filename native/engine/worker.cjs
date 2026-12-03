@@ -903,7 +903,7 @@ function createBridge(options={}){
    poserProgrammeCourant();
   };
   // `w` : séances de la semaine en vigueur au début de la commande (programmeEnVigueur).
-  const journalAppend=(command,payload,priorSeed,programme)=>{if(preMatch)return;try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);journal.append({c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,paieStaffMonde:true,staffWage:2});}catch(e){const failure=Error('Décision non notée dans le journal de sauvegarde : '+e.message);failure.storageFailure=true;throw failure;}};
+  const journalAppend=(command,payload,priorSeed,programme)=>{if(preMatch)return;try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);journal.append({c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,paieStaffMonde:true,staffWage:2,staffForfait:true});}catch(e){const failure=Error('Décision non notée dans le journal de sauvegarde : '+e.message);failure.storageFailure=true;throw failure;}};
   // `planned` : sauvegarde complète prévue juste après la réponse (jour différé, voir dayAfter) : annoncée comme faite ;
   // si elle échoue, la commande suivante le dit.
   const autosaveMeta=(planned=null)=>journal?{policy:savePolicy(),lastSave:(planned??lastSavedKey)?.date??null,pending:planned?0:journal.count(),saved:planned?true:savedNow,notice:journalNotice}:null;
@@ -1036,6 +1036,8 @@ function createBridge(options={}){
     if(replay){
      ctx.nativeAnciennePaieStaffMonde=replay.paieStaffMonde!==true;
      ctx.nativeLegacyStaffWage=replay.staffWage!==2;
+     // Un journal v2 a pu confirmer un renfort au barème nominatif de l’époque.
+     ctx.nativeAncienForfaitStaff=replay.staffForfait!==true;
     }
     if(!request||typeof request!=='object'||Array.isArray(request))throw Error('Message JSON invalide.');
     if(!(Number.isSafeInteger(request.id)&&request.id>=0||typeof request.id==='string'&&request.id.length>0&&request.id.length<=100&&!/[\r\n]/.test(request.id)))throw Error('Identifiant de commande invalide.');
@@ -1536,6 +1538,7 @@ function createBridge(options={}){
     if(replay){
      delete ctx.nativeAnciennePaieStaffMonde;
      delete ctx.nativeLegacyStaffWage;
+     delete ctx.nativeAncienForfaitStaff;
     }
    }
   }
@@ -1649,7 +1652,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,paieStaffMonde:true,staffWage:2});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,paieStaffMonde:true,staffWage:2,staffForfait:true});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).

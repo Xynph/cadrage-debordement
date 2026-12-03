@@ -36,6 +36,81 @@ function harnais() {
 const salaireNormal = (personne, division, semaines) =>
   Math.round(budget.salaireStaff(personne, division) * (1 + budget.COTISATIONS) / semaines);
 
+function renfortCoaching(h) {
+  const service = h.lire('nativeSystems.domain("staffServices").project().services.find(s => s.id === "coaching")');
+  assert.ok(service.surnombre.length, 'Toulouse dispose d’un entraîneur en surnombre');
+  h.call('staff_services_target', { service: service.id, cible: 1 });
+  h.commande('enable');
+  return { id: service.surnombre[0], forfait: service.salaire.parPoste };
+}
+
+const fraisStaff = h => h.lire('budgetFinance(0, 0, 0).budget');
+const engager = (h, id) => h.commande('adopt', { staffId: id, salary: h.projet().own.find(p => p.id === id).salary });
+
+test('C19b 1 — reprendre un forfait sans identifiants avant de signer le renfort', () => {
+  const h = harnais();
+  try {
+    const { id, forfait } = renfortCoaching(h);
+    h.call('train', { mode: 'normal' });
+    assert.deepEqual(h.lire('S.staffServices.paie.ids'), [id]);
+    h.run('delete S.staffServices.paie.ids'); // reçu de la version qui payait sans enregistrer les personnes
+    h.call('save');
+    h.recharger();
+    assert.deepEqual(h.lire('S.staffServices.paie'), { season: 1, week: 0 });
+    engager(h, id);
+    h.call('import', { text: h.call('export').meta.exportText });
+    h.call('finish_round');
+    const forfaits = h.lire('S.ledger.filter(e => e.title.includes("postes en plus")).map(e => e.amount)');
+    const paiements = h.lire('S.staffEmployment.payments');
+    console.log(JSON.stringify({ forfaits, paiements }));
+    assert.deepEqual(forfaits, [-forfait]);
+    assert.deepEqual(paiements, [], 'aucun second débit pour la semaine couverte');
+    h.run('finishRound()');
+    assert.deepEqual(h.lire('S.staffEmployment.payments'), [{ season: 1, week: 1, clubId: TOULOUSE, amount: forfait }]);
+  } finally { h.fermer(); }
+});
+
+test('C19b 2 — même forfait de renfort dans Staff, Finances et le contrat', () => {
+  const h = harnais();
+  try {
+    const { id, forfait } = renfortCoaching(h);
+    const salaire = h.projet().own.find(p => p.id === id).salary;
+    const avant = fraisStaff(h);
+    const hebdoOrdinaire = h.run(`(() => {
+      const { annuel } = budgetStaff(club());
+      return Math.round(Math.round(annuel / wageForecastWeeks() / 100) * (1 + nativeClubBudget.COTISATIONS)) * 100;
+    })()`);
+    const cash = h.projet().cash;
+    engager(h, id);
+    const signe = h.projet().own.find(p => p.id === id);
+    const apres = fraisStaff(h);
+    console.log(JSON.stringify({ forfait, salaire, signe: signe.paidSalary, hebdoOrdinaire, staff: [avant.staffHebdo, apres.staffHebdo], prevu: [avant.chargesPrevues, apres.chargesPrevues] }));
+    assert.deepEqual([salaire, signe.paidSalary], [forfait, forfait]);
+    assert.equal(h.projet().cash, cash);
+    assert.equal(avant.staffHebdo, hebdoOrdinaire + forfait);
+    assert.equal(apres.staffHebdo, avant.staffHebdo);
+    assert.equal(apres.chargesPrevues, avant.chargesPrevues);
+    h.call('finish_round');
+    assert.deepEqual(h.lire('S.staffEmployment.payments'), [{ season: 1, week: 0, clubId: TOULOUSE, amount: forfait }]);
+  } finally { h.fermer(); }
+});
+
+test('C19b 4 — Engagements retire une échéance déjà payée par la séance', () => {
+  const h = harnais();
+  try {
+    const { id } = renfortCoaching(h);
+    h.call('train', { mode: 'normal' });
+    engager(h, id);
+    const data = h.projet(), signe = data.own.find(p => p.id === id);
+    const echeances = data.weeksPerSeason * (1 + Math.min(signe.contractEnd - data.context.season, signe.retireAge - signe.age - 1)) - data.context.week - 1;
+    const attendu = signe.paidSalary * echeances;
+    console.log(JSON.stringify({ echeances, projetees: signe.remainingPayments, engagement: data.knownCommitment, attendu }));
+    assert.equal(data.knownCommitment, attendu);
+    assert.equal(signe.remainingPayments, echeances);
+    assert.equal(data.forecastAfterKnownStaff, data.cash - attendu);
+  } finally { h.fermer(); }
+});
+
 // La clôture budgétaire arrondit les deux écritures à la centaine. La paie nominative est
 // appelée séparément, son raccordement à la clôture Monde relève de la PR #1519.
 function semaine(h) {

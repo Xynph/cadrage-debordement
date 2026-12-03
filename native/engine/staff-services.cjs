@@ -82,6 +82,20 @@ function factory(){
  function salaireSemaine(s,r=repartition(s)){
   return SERVICES.reduce((n,sv)=>n+postesPayes(s,r[sv.id]).length*sv.salaire,0);
  }
+ function forfaitsActifs(s){
+  if(!s?.worldMode||globalThis.nativeAncienForfaitStaff||!actif(s)||aucuneCible(s))return new Map();
+  const r=repartition(s);
+  return new Map(SERVICES.flatMap(sv=>r[sv.id].enPlus.map(p=>[p.id,sv.id])));
+ }
+ function recuSemaine(s,clubId){
+  const st=s.staffServices;
+  return st?.club===clubId&&st.paie?.season===s.season&&st.paie.week===week(s)?st.paie:null;
+ }
+ function forfaitForecast(s,clubId){
+  const hebdo=clubId===s.club&&s.worldMode&&!globalThis.nativeAncienForfaitStaff&&actif(s)&&!aucuneCible(s)?salaireSemaine(s):0;
+  // La séance ne refacture pas les postes de la semaine, même si les cibles bougent après celle-ci.
+  return {hebdo,dejaAuForfait:recuSemaine(s,clubId)?hebdo:0};
+ }
  function coutObservation(s=etat()){return Math.round(OBSERVATION*(1-bonus('observation',s))/100)*100;}
  function niveauAttendu(s){
   const origine=s.staffCareer?.completionOrigins?.find(o=>o.clubId===s.club),base=Number.isFinite(origine?.base)?origine.base:Number.isFinite(s.clubs?.[s.club]?.base)?s.clubs[s.club].base:65;
@@ -168,17 +182,19 @@ function factory(){
   if(!s||!s.staffServices||s.staffServices.club!==s.club||!actif(s))return 0;
   const st=s.staffServices,w=week(s);
   if(st.paie&&(st.paie.season>s.season||st.paie.season===s.season&&st.paie.week>=w))return 0;
+  const monde=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s);
   st.paie={season:s.season,week:w};
+  if(monde&&!globalThis.nativeAncienForfaitStaff)st.paie.ids=[];
   const r=repartition(s),montant=salaireSemaine(s,r);
   if(montant>0&&typeof ledgerEntry==='function'){
    ledgerEntry('Salaires du staff · postes en plus · semaine '+(w+1),-montant);
-   if(typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s)){
+   if(monde){
     st.paie.ids=SERVICES.flatMap(sv=>postesPayes(s,r[sv.id]).map(p=>p.id));
    }
   }
   return montant;
  }
- const api=Object.freeze({RULES,bonus,coutObservation,facteurPrevention});
+ const api=Object.freeze({RULES,bonus,coutObservation,facteurPrevention,forfaitsActifs,recuSemaine,forfaitForecast});
  let installe=false;
  function installHooks(){
   globalThis.CDStaffServices=api;
