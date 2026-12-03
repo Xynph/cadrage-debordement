@@ -239,29 +239,21 @@ func _banc(p: Dictionary) -> void:
 	grille.add_theme_constant_override("v_separation", px(8))
 	colonne.add_child(grille)
 	var conseil := _conseil(p)
-	var autorises := PackedStringArray()
-	if poste_choisi >= 0:
-		for x: Variant in _entrants(poste_choisi): autorises.append(str(x))
-	var tous: Dictionary = {}
-	for option: Variant in _live().get("substitutions", []):
-		if option is Dictionary:
-			for x: Variant in option.get("inIds", []): tous[str(x)] = true
 	for n in reserves.size():
 		var joueur: Variant = reserves[n]
 		if not joueur is Dictionary: continue
 		var id := str(joueur.get("id", ""))
-		var eligible: bool = autorises.has(id) if poste_choisi >= 0 else tous.has(id)
-		eligible = eligible and _peut_entrer(id)
 		var choisi := entrant_choisi == id
 		var conseille := not conseil.is_empty() and str(conseil.get("inId", "")) == id
-		grille.add_child(_tuile(joueur, MenuJoueur.numero_feuille(_live(), id, 16 + n), eligible, choisi, conseille))
+		grille.add_child(_tuile(joueur, MenuJoueur.numero_feuille(_live(), id, 16 + n), choisi, conseille))
 	if not conseil.is_empty(): _carte_conseil(colonne, conseil)
 
-func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conseille: bool) -> Button:
+func _tuile(joueur: Dictionary, numero: int, choisi: bool, conseille: bool) -> Button:
 	var id := str(joueur.get("id", ""))
 	var complet := _joueur_complet(joueur)
 	var dispo := Pastilles.etat_dispo(joueur, _live(), poste_choisi)
 	var indisponible := not bool(dispo.peut_entrer)
+	var eligible := _live().get("substitutions") is Array and not indisponible
 	# « Au poste » : le poste choisi sur le terrain (les médaillons cibles disent la même chose quand un entrant est choisi).
 	var maillot := poste_choisi + 1 if poste_choisi >= 0 else -1
 	var au_poste := Pastilles.niveau_au_poste(complet, maillot) if maillot > 0 else -1
@@ -356,6 +348,9 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	# Indisponible (blessé, choc, carton, déjà sorti, plus de changement) : visible, estompé, on ne peut pas le choisir.
 	if (not eligible and not choisi) or indisponible: tuile.modulate.a = 0.4
 	tuile.disabled = indisponible
+	if str(dispo.id) == "non_qualifie":
+		tuile.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+		tuile.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	tuile.set_meta("eligible", eligible)
 	tuile.set_meta("indisponible", indisponible)
 	tuile.set_meta("dispo", str(dispo.id))

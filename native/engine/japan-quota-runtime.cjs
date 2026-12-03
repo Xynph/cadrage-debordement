@@ -84,8 +84,16 @@ function factory(eligibility){
   }
   for(const [caseIndex,e] of (sh.front?.exclusions||[]).entries()){
    if(e.kind!=='yellow'||e.closed||e.until<=l.minute||sh.sentOff.includes(e.id))continue;
+   const specialist=on[e.slot];
    on[e.slot]=e.id;
-   for(const hold of sh.front.held)if(hold.caseIndex===caseIndex&&!on[hold.slot]&&!sh.sentOff.includes(hold.id))on[hold.slot]=hold.id;
+   for(const hold of sh.front.held)if(hold.caseIndex===caseIndex&&!on[hold.slot]&&!sh.sentOff.includes(hold.id)){
+    const replacing=hold.mode==='cover'&&hold.id===incoming&&target!==e.slot;
+    on[hold.slot]=replacing?specialist:hold.id;
+   }
+   const slot=e.releaseSlot;
+   if(specialist&&Number.isInteger(slot)&&!on[slot]&&!on.includes(specialist)&&
+      !sh.front.held.some(h=>h.slot===slot)&&!sh.redCards.some(c=>c.slot===slot&&!c.filled)&&
+      frontNomineeReplaced(l,side,e,specialist))on[slot]=specialist;
    // A new temporary specialist is about to take the suspended player's
    // place. The donor is still on the team sheet when this choice is tested.
    if(incoming!==null&&target===e.slot&&from>=0&&from!==target&&!on[from])on[from]=out;
@@ -174,8 +182,8 @@ function factory(eligibility){
    if(vacancy.length)news(vacancy.length+' espoir(s) promu(s) pour compléter la feuille de match.');
    save();render();toast(vacancy.length?vacancy.length+' espoir(s) rejoint le groupe.':'Ta feuille de match est complète.');
   };
-  legalChange=function(l,side,slot,incoming){
-   return originalLegal(l,side,slot,incoming)&&matchChange(S,l,side,l.sheets[side].on[slot],incoming,slot);
+  legalChange=function(l,side,slot,incoming,reason,credit){
+   return originalLegal(l,side,slot,incoming,reason,credit)&&matchChange(S,l,side,l.sheets[side].on[slot],incoming,slot);
   };
  }
  function project(s,m){

@@ -319,10 +319,15 @@ func _appliquer_blocage() -> void:
 	var remplacer := find_child("MatchBetweenReplace", true, false) as Button
 	if remplacer != null: lignes.append(remplacer)
 	for bouton: Button in lignes:
-		bouton.disabled = bloque
-		bouton.set_meta("contextual_enabled", not bloque)
+		var non_qualifie: bool = bouton.get_meta("etat_dispo", "") == "non_qualifie"
+		bouton.disabled = bloque or non_qualifie
+		bouton.set_meta("contextual_enabled", not bouton.disabled)
+		if non_qualifie:
+			# Le nom du joueur possède aussi son propre lien de fiche dans la ligne.
+			bouton.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+			bouton.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 		bouton.modulate.a = 0.55 if bloque else 1.0
-		bouton.mouse_default_cursor_shape = Control.CURSOR_ARROW if bloque else Control.CURSOR_POINTING_HAND
+		bouton.mouse_default_cursor_shape = Control.CURSOR_ARROW if bouton.disabled else Control.CURSOR_POINTING_HAND
 		if bouton.get_theme_stylebox("disabled") != bouton.get_theme_stylebox("normal") and bouton.name.begins_with("MatchBetween") and bouton != remplacer:
 			bouton.add_theme_stylebox_override("disabled", bouton.get_theme_stylebox("normal"))
 

@@ -72,7 +72,7 @@ func textes(racine: Node) -> Array:
 
 ## Modèle montré : le vrai modèle, avec quatre remplaçants dans des états différents (le moteur en donne autant à ce stade :
 ## `dispo` typé, `minutes`, `condition`), et le compteur de changements du moteur.
-func modele_etats(restants: int, retours: int) -> Dictionary:
+func modele_etats(restants: int, retour_simule: int) -> Dictionary:
 	var m: Dictionary = app.model.duplicate(true)
 	var l: Dictionary = m.live
 	var reserves: Array = l.reserves
@@ -91,7 +91,22 @@ func modele_etats(restants: int, retours: int) -> Dictionary:
 	reserves[3]["minutes"] = 12
 	reserves[3]["condition"] = 83
 	l["remplacementsRestants"] = restants
-	l["retoursTactiquesRestants"] = retours
+	l["retoursTactiquesRestants"] = 0
+	# accord du directeur, 03/12 : le cas de retour autorisé représente un pilier rappelé pour blessure.
+	var disponibles := {}
+	for joueur: Dictionary in reserves:
+		if restants > 0 and joueur.dispo == "dispo":
+			disponibles[joueur.id] = true
+	var rappel := retour_simule > 0
+	for option: Dictionary in l.substitutions:
+		var au_poste := disponibles.duplicate()
+		if rappel and int(option.slot) < 3 and option.inIds.has(reserves[1].id):
+			l.lineup[option.slot].injury = 1
+			l.lineup[option.slot].dispo = "blesse"
+			au_poste[reserves[1].id] = true
+			rappel = false
+		option.inIds = option.inIds.filter(au_poste.has)
+		if option.has("eligibleIds"): option.eligibleIds = option.eligibleIds.filter(au_poste.has)
 	return m
 
 func tuile(id: String) -> Button:

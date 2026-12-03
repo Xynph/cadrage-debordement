@@ -62,17 +62,45 @@ function commotionProtocol(){return typeof nativeSystems!=='undefined'?nativeSys
 // Joueur en évaluation HIA ou sorti définitivement : il ne peut pas revenir par un changement.
 function matchIncidents(){return typeof nativeSystems!=='undefined'?nativeSystems.domain('matchIncidents')||null:null}
 function hiaBlocked(l,side,id){return !!l.hia&&l.hia.some(h=>h.side===side&&h.id===id&&(h.etat==='en_cours'||h.etat==='definitif'))||!!matchIncidents()?.blocked(l,side,id)}
-function legalChange(l,side,slot,incoming){
+function replacementsLeft(l,side){
+ if(!revisedRules(l))return Math.max(0,8-l.sheets[side].subs);
+ const permanent=l.subs.filter(s=>s.side===side&&['tactical','replacement','red20','blessure','commotion'].includes(s.reason)).length;
+ const blood=(l.incidents||[]).filter(x=>x.side===side&&x.kind==='saignement'&&['apte','definitif'].includes(x.etat)).length;
+ const hia=(l.hia||[]).filter(x=>x.side===side&&x.kind==='hia1'&&['apte','definitif'].includes(x.etat)).length;
+ return Math.max(0,8-permanent-blood-hia);
+}
+// A temporary replacement can still enter permanently. A nominated player who
+// left to cover a front-row card can also enter once the card permits it.
+function permanentlyWithdrawn(l,moves,side,id){
+ let withdrawn=false;
+ for(const s of moves)if(s.side===side&&s.out===id){
+  if(s.reason==='tactical'||s.reason==='replacement')withdrawn=true;
+  else if(s.reason==='frontcover')withdrawn=false;
+  else if(s.reason==='hia'||s.reason==='saignement'){
+   const cases=s.reason==='hia'?l.hia:l.incidents;
+   if(cases?.some(x=>x.side===side&&x.id===id&&x.minute===s.minute&&x.etat==='apte'))withdrawn=true;
+  }
+ }
+ return withdrawn;
+}
+function legalChange(l,side,slot,incoming,reason='tactical',credit=false){
  if(l.finished||!Number.isInteger(slot)||slot<0||slot>=15||![0,1].includes(side))return false;
  const sh=l.sheets[side],out=sh.on[slot],p=matchPlayer(l,side,incoming);
- if(!p||p.injury||hiaBlocked(l,side,incoming)||!slotEligible(p,slot)||!sh.bench.includes(incoming)||sh.on.includes(incoming)||sh.sentOff.includes(incoming)||sh.cards.some(c=>c.id===incoming&&c.until>l.minute)||sh.cards.some(c=>c.id===out&&c.until>l.minute))return false;
+ if(!p||p.injury||hiaBlocked(l,side,incoming)||!sh.bench.includes(incoming)||sh.on.includes(incoming)||sh.sentOff.includes(incoming)||sh.cards.some(c=>c.id===incoming&&c.until>l.minute)||sh.cards.some(c=>c.id===out&&c.until>l.minute))return false;
+ if(!slotEligible(p,slot)&&!frontEmergencyAllowed(l,side,slot,reason,credit))return false;
  if(!revisedRules(l))return !!out&&sh.subs<8&&!sh.used.includes(incoming);
- if(!sh.nominated.includes(incoming)||frontRowRules(l)&&frontLocked(l,side,incoming))return false;
- if(frontRowRules(l)&&slot<3&&sh.front.exclusions.some(e=>e.slot===slot&&!e.closed&&e.kind==='yellow'&&e.until>l.minute)&&out)return false;
+ const designated=frontRowRules(l)&&sh.front.held.some(h=>h.id===incoming&&h.mode==='cover');
+ if(!sh.nominated.includes(incoming)||frontRowRules(l)&&frontLocked(l,side,incoming)&&!designated)return false;
+ if(frontRowRules(l)&&slot<3&&out&&reason==='tactical'&&sh.front.exclusions.some(e=>e.slot===slot&&frontCaseActive(l,e,'yellow')))return false;
  if(!out)return !!replacementRed(l,side,slot);
- return !sh.used.includes(incoming)||sh.tacticalReturns<4;
+ const temporary=reason==='saignement'||reason==='hia';
+ const frontInjury=slot<3&&slotEligible(matchPlayer(l,side,out),slot)&&(reason==='blessure'||reason==='commotion');
+ if(temporary||frontInjury&&sh.used.includes(incoming))return true;
+ if(designated)return true;
+ if(sh.used.includes(incoming)&&permanentlyWithdrawn(l,l.subs,side,incoming))return false;
+ return credit||sh.subs<8||replacementsLeft(l,side)>0;
 }
-function eligibleChanges(l,side,slot){return l.sheets[side].bench.map(id=>matchPlayer(l,side,id)).filter(p=>p&&legalChange(l,side,slot,p.id))}
+function eligibleChanges(l,side,slot,reason='tactical'){return l.sheets[side].bench.map(id=>matchPlayer(l,side,id)).filter(p=>p&&legalChange(l,side,slot,p.id,reason))}
 // Poste repris dans le fil : « au poste de talonneur », « au poste d’ailier » ; « (hors poste) » si l’entrant n’est pas de la famille.
 function subPoste(slot,p){const n=String(POS[slot]||'').toLowerCase();return n?` au poste ${/^[aeiouyéèêàâhîô]/.test(n)?'d’':'de '}${n}${p&&!naturalSlot(p,slot)?' (hors poste)':''}`:''}
 function revisedSub(l,side,slot,incoming){
@@ -81,9 +109,9 @@ function revisedSub(l,side,slot,incoming){
  sh.bench=sh.bench.filter(id=>id!==incoming);
  if(!red)sh.bench.push(out);else red.filled=true;
  sh.on[slot]=incoming;if(frontRowRules(l))sh.front.held=sh.front.held.filter(h=>h.id!==incoming);if(!returning)sh.used.push(incoming);
- if(returning&&!red)sh.tacticalReturns++;
- sh.subs++;l.subs.push({minute:l.minute,side,out,in:incoming,reason:red?'red20':'tactical',returning});
- addEvent(l,`${S.clubs[l.pair[side]].abbr} · ${p.name} ${returning?'revient en jeu et remplace':'remplace'} ${matchPlayer(l,side,out)?.name||'le joueur exclu'}${subPoste(slot,p)}${red?' après les 20 minutes d’exclusion collective':returning?' (retour tactique '+sh.tacticalReturns+'/4)':''}.`,'sub',{team:side,actor:incoming});
+ sh.subs++;l.subs.push({minute:l.minute,side,out,in:incoming,reason:red?'red20':returning?'replacement':'tactical',returning});
+ recordUncontestedSlot(l,side,slot,incoming);
+ addEvent(l,`${S.clubs[l.pair[side]].abbr} · ${p.name} ${returning?'revient en jeu et remplace':'remplace'} ${matchPlayer(l,side,out)?.name||'le joueur exclu'}${subPoste(slot,p)}${red?' après les 20 minutes d’exclusion collective':''}.`,'sub',{team:side,actor:incoming});
  return true;
 }
 function giveMatchCard(l,side,id,kind='yellow'){
@@ -111,8 +139,8 @@ function restoreRedReplacements(l,side){
  }
 }
 function revisedSubPanel(l){
- const side=l.userSide,sh=l.sheets[side];
- return `<div class="card"><div class="cardtitle"><h2>Ton banc</h2><span class="tag">${sh.tacticalReturns} / 4 RETOURS</span></div><p class="help">Cadre des changements : professionnel français 2025–2026. Huit joueurs de banc désignés ; quatre retours tactiques au maximum. Remplacer un exclu après 20 minutes ne consomme pas ce quota.</p><p class="help">${l.paused?'Choisis le sortant puis le remplaçant.':'Mets le match en pause pour préparer tes changements.'} ${sh.subs} changement(s) effectué(s).</p>${frontRowRules(l)?frontRowPanel(l,side):''}${sh.on.map((id,slot)=>{
+ const side=l.userSide,sh=l.sheets[side],left=replacementsLeft(l,side),plural=left>1?'S':'';
+ return `<div class="card"><div class="cardtitle"><h2>Ton banc</h2><span class="tag">${left} CHANGEMENT${plural} RESTANT${plural}</span></div><p class="help">Huit remplacements définitifs. Un joueur sorti tactiquement peut revenir dans les cas de remplacement prévus par la règle 3.</p><p class="help">${l.paused?'Choisis le sortant puis le remplaçant.':'Mets le match en pause pour préparer tes changements.'} ${sh.subs} mouvement(s) sur la feuille.</p>${frontRowRules(l)?frontRowPanel(l,side):''}${sh.on.map((id,slot)=>{
   const frontCase=frontRowRules(l)?sh.front.exclusions.find(e=>e.slot===slot&&e.kind==='yellow'&&!e.closed&&e.until>l.minute):null;
   const p=matchPlayer(l,side,id),yellow=sh.cards.find(c=>(c.id===id||frontCase?.id===c.id)&&c.until>l.minute),red=sh.redCards.find(c=>c.slot===slot&&!c.filled),candidates=eligibleChanges(l,side,slot);
   const status=yellow?'Jaune · encore '+(yellow.until-l.minute)+' min':red?red.until===null?'Rouge · sans remplacement':red.until>l.minute?'Rouge · remplacement dans '+(red.until-l.minute)+' min':'Remplacement autorisé':p?Math.round(p.condition)+'%':'Poste vacant';
