@@ -6,7 +6,7 @@ const Flow = preload("helpers/contextual_flow.gd")
 const G = preload("res://ui/game_skin.gd")
 const Negotiation = preload("res://ui/contract_negotiation.gd")
 const Preferences = preload("res://ui/preferences_dialog.gd")
-const Projection = preload("res://ui/immersive08/projection.gd")
+const ProjectionSalaires = preload("res://ui/immersive08/projection.gd")
 const Selections = preload("res://ui/selections_visuel.gd")
 const PERIODES := ["weekly", "monthly", "annual"]
 const UNITES := ["/sem.", "/mois", "/an"]
@@ -100,14 +100,14 @@ func ouvrir_finances(onglet: String) -> void:
 
 func finances() -> void:
 	var finance: Dictionary = app.model.get("clubLife", {}).get("clubStrategy", {}).get("finance", {})
-	var masse: Dictionary = Projection.payroll(app.model)
+	var masse: Dictionary = ProjectionSalaires.payroll(app.model)
 	# La synthèse a déjà été ouverte avant le changement dans Préférences.
 	verifier(app.route == "Finances" and app.management_ui[Finance.KEY] == "summary", "La synthèse reste ouverte au changement du réglage")
 	for onglet: String in ["summary", "budget"]:
 		if onglet == "budget":
 			await ouvrir_finances(onglet)
 		var allocation := nom("FinanceAllocation")
-		var attendu := montant(-float(finance.get("weeklyWages", 0))) + " " + UNITES[periode]
+		var attendu: String = montant(-float(finance.get("weeklyWages", 0))) + " " + UNITES[periode]
 		var affiches := textes(allocation)
 		verifier(attendu in affiches, "%s : répartition des salaires %s" % [onglet, attendu])
 		if onglet == "summary":
@@ -149,7 +149,7 @@ func conseil() -> void:
 		var moyens := salle.find_child("BoardRoomWindow", true, false)
 		verifier(moyens != null, "Conseil : détail des moyens ouvert")
 		if moyens != null:
-			var legende := montant(finance.get("weeklyWages", 0)) + " " + UNITES[periode] + " salaires"
+			var legende: String = montant(finance.get("weeklyWages", 0)) + " " + UNITES[periode] + " salaires"
 			var libelles := PackedStringArray()
 			for barre in moyens.find_children("*", "Control", true, false):
 				if barre.get_meta("semantic_role", "") == "barre_empilee":
@@ -171,7 +171,7 @@ func club() -> void:
 		return
 	var attendus := textes(lien.get_parent()).filter(func(t: String): return t.begins_with("Salaires et cotisations · "))
 	var ligne: String = attendus[0] if not attendus.is_empty() else ""
-	var masse: Dictionary = Projection.payroll(app.model)
+	var masse: Dictionary = ProjectionSalaires.payroll(app.model)
 	verifier(ligne.contains(montant(masse.charge_weekly)), "Club : montant des salaires et cotisations · " + ligne)
 	verifier(ligne.contains(UNITES[periode]) or ligne.contains(UNITES_LONGUES[periode]), "Club : unité des salaires et cotisations · " + ligne)
 	sans_unite_hebdo(ligne, "Club · salaires et cotisations")
