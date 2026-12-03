@@ -127,6 +127,10 @@ func finances() -> void:
 			verifier(budget is Dictionary, "Budget de saison présent dans la carrière de contrôle")
 			if budget is Dictionary:
 				valeur_et_unite(nom("FinanceSeasonBudgetPayroll"), float(budget.get("masseSalariale", 0)) / 52.0, "Budget de saison · masse des joueurs")
+				var carte := nom("FinanceCommitments") as Control
+				for repere: String in ["FinanceSeasonBudgetIncome", "FinanceSeasonBudgetCosts"]:
+					var pastille := nom(repere) as Control
+					verifier(pastille != null and carte != null and pastille.is_visible_in_tree() and carte.get_global_rect().encloses(pastille.get_global_rect()), "Budget de saison : %s reste affiché dans la carte à 1280×720" % repere)
 		var debit := "−" + G.euros(finance.get("weeklyWages", 0))
 		verifier(debit in textes(nom("FinanceDue")), "%s : l’échéance datée reste un débit de %s" % [onglet, debit])
 	await ouvrir_finances("transfers")
