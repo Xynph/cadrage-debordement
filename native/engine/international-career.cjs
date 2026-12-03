@@ -551,40 +551,51 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   return rows;
  }
 
- function project(state, { date = state.date, players = [], managedNation = null, clubPlayerIds = [] } = {}) {
+ // `today` (avant-saison : jour du jeu antérieur à la date de la carrière) : rien de daté de ce jour ou plus tard
+ // n'est montré comme joué ou arrivé. Lecture seule : seule la copie est filtrée, aucun tirage en plus.
+ function project(state, { date = state.date, today = null, players = [], managedNation = null, clubPlayerIds = [] } = {}) {
   const snapshot = copy(upgrade(state));
   const year = yearOf(date);
+  const early = !!today && today < date;
+  const shown = early ? today : date;
   const announced = calendar(snapshot, year + 2, year + 4)
-   .filter(edition => hostVisible(snapshot, edition, date));
-  const editions = restore(snapshot, [...calendar(snapshot, year - 1, year + 1), ...announced]);
+   .filter(edition => hostVisible(snapshot, edition, shown));
+  const templates = [...calendar(snapshot, year - 1, year + 1), ...announced];
+  if (early) for (const edition of templates) for (const fixture of edition.fixtures) {
+   if (fixture.date >= shown) delete snapshot.results[edition.year]?.[fixture.id];
+  }
+  const editions = restore(snapshot, templates);
   openCamps(snapshot, editions, date, players, managedNation, new Set(), []);
   const competitionViews = editions.map(edition => {
    const host = hostFor(edition);
    return {
     id: edition.id, year: edition.year, name: edition.name, teams: edition.teams, fixtures: edition.fixtures,
     standings: competitions.standings(edition), outcome: competitions.editionOutcome(edition),
-    ...(hostVisible(snapshot, edition, date) ? { host } : {}),
+    ...(hostVisible(snapshot, edition, shown) ? { host } : {}),
    };
   });
   const fixtureList = competitionViews.flatMap(edition => edition.fixtures)
    .sort((a, b) => compare(a.date, b.date) || compare(a.kickoffLocal, b.kickoffLocal));
   const own = managedNation ? fixtureList.filter(fixture => involves(fixture, managedNation)) : [];
-  const currentFixture = own.find(fixture => fixture.date === date && fixture.homeId && fixture.awayId) ?? null;
-  let nextFixture = own.find(fixture => fixture.date > date && !fixture.result) ?? null;
+  // Avant-saison : le calendrier de la sélection n'avance pas, aucune rencontre n'est à jouer ce jour-là.
+  const currentFixture = early ? null : own.find(fixture => fixture.date === date && fixture.homeId && fixture.awayId) ?? null;
+  let nextFixture = own.find(fixture => (early ? fixture.date >= shown : fixture.date > date) && !fixture.result) ?? null;
   if (managedNation && !nextFixture) for (let nextYear = year + 2; nextYear <= Math.min(lastYear, year + 4); nextYear++) {
    const future = calendar(snapshot, nextYear, nextYear).flatMap(edition => edition.fixtures)
     .filter(fixture => involves(fixture, managedNation)).sort((a, b) => compare(a.date, b.date));
    if (future.length) { nextFixture = future[0]; break; }
   }
-  const active = snapshot.callups.find(camp => camp.nation === managedNation && isActive(camp, date));
+  // Un rassemblement n'est montré qu'à partir de son premier jour (les sélections restent calculées à `date`).
+  const arrived = early ? snapshot.callups.filter(camp => camp.from <= shown) : snapshot.callups;
+  const active = arrived.find(camp => camp.nation === managedNation && isActive(camp, shown));
   let squad = [], sheet = null;
   if (active) {
-   const selection = nationalSheet(snapshot, currentFixture ?? { competitionId: active.competitionId, date },
+   const selection = nationalSheet(snapshot, currentFixture ?? { competitionId: active.competitionId, date: shown },
     managedNation, players);
    ({ squad, sheet } = selection);
   }
   return {
-   date, competitions: competitionViews, fixtures: fixtureList, callups: snapshot.callups,
+   date, competitions: competitionViews, fixtures: fixtureList, callups: arrived,
    releaseWindows: windows(editions), rankingPoints: rankingPoints(snapshot, [...new Set([...startPoints.keys(), ...nations.keys()])].filter(id => id !== lions)),
    prospects: prospects(snapshot, editions, date, players, clubPlayerIds),
    appearances: snapshot.appearances, currentFixture, nextFixture, squad: squad.map(player => ({

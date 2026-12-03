@@ -484,27 +484,32 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const players = options.roster ? options.roster() : roster();
     const clubId = run('S.club');
     const clubPlayerIds = managed.club ? players.filter(p => p.clubId === clubId).map(p => p.id) : [];
-    const overview = career.project(profile.career,{date,players,managedNation:managed.nation,clubPlayerIds});
+    // Avant-saison (avant-saison.cjs) : la carrière internationale est déjà datée de l'ouverture ; l'écran suit le
+    // jour du jeu (résultats, classements, prochain match, convocations, absences, courriers). Rien n'est écrit.
+    const today = run("typeof CDPreseason!=='undefined'&&S?CDPreseason.pending(S)?.today??null:null");
+    const shown = today && today < date ? today : date;
+    const overview = career.project(profile.career,{date,today,players,managedNation:managed.nation,clubPlayerIds});
     const competitionNames = Object.fromEntries(overview.competitions.map(item => [item.id,item.name]));
     const relevant = new Map(players.filter(p => managed.club && p.clubId === clubId).concat(overview.squad).map(p => [p.id,p]));
     const current = overview.currentFixture?.result === null ? overview.currentFixture : null;
     model.international = {
-      role:managed.mode,nation:managed.nation,teams,teamNames,mail:profile.mail.slice().reverse(),
+      role:managed.mode,nation:managed.nation,teams,teamNames,
+      mail:profile.mail.filter(mail=>shown===date||mail.date<=shown).reverse(),
       jobs:manager.nationalOffers(profile.role,teamIds).map(nation => ({nation,name:teamNames[nation]})),
       editions:overview.competitions.map(item=>({...item,tables:item.standings})),
-      callups:overview.callups.filter(camp=>camp.from<=date&&date<=camp.through).map(camp=>({...camp,
+      callups:overview.callups.filter(camp=>camp.from<=shown&&shown<=camp.through).map(camp=>({...camp,
         players:camp.playerIds.filter(id=>relevant.has(id)).map(id=>relevant.get(id))
       })).filter(camp=>camp.players.length),
       currentManagedFixture:current,nextManagedFixture:current??overview.nextFixture,squad:overview.squad,sheet:overview.sheet,
       choicesBySlot:overview.choicesBySlot,
-      availability:projectAvailability({date,clubManaged:managed.club,clubId,players,callups:overview.callups,
+      availability:projectAvailability({date:shown,clubManaged:managed.club,clubId,players,callups:overview.callups,
         releaseWindows:overview.releaseWindows,editions:overview.competitions,teams:[...teams,lionsTeam]}),
       // Écran Sélections (30/11/2026) : rang mondial, pressentis de mon club pour la prochaine fenêtre.
       rankings:selections.worldRankings(worldRanking.nations,overview.rankingPoints,teams),
       pressentis:selections.pressentis(overview.prospects,{date,seed:profile.career.seed,players,names:teamNames,competitionNames}),
     };
-    model.international.availability.seasonWindows = selections.seasonWindows(overview.releaseWindows,date,teamNames,competitionNames);
-    model.international.availability.nationWindows = selections.nationWindows(overview.releaseWindows,date,competitionNames);
+    model.international.availability.seasonWindows = selections.seasonWindows(overview.releaseWindows,shown,teamNames,competitionNames);
+    model.international.availability.nationWindows = selections.nationWindows(overview.releaseWindows,shown,competitionNames);
     // Tournée d'été (reprise.cjs) : mêmes internationaux et mêmes dates de retour que « La reprise ».
     if (model.international.availability.clubManaged && run("typeof CDReprise!=='undefined'")) {
       const tour = JSON.parse(run('JSON.stringify(CDReprise.absentees(S))'));

@@ -326,8 +326,10 @@ function createBridge(options={}){
    const nativeInternationalStatus=new WeakMap();
    const nativePlayerAttributes=p=>{
     const career=S?.national?.career;
-    if(career&&!nativeInternationalStatus.has(career))nativeInternationalStatus.set(career,nativeCallups.internationalStatus(career));
-    const status=career&&nativeInternationalStatus.get(career);
+    // Avant-saison : « En sélection » suit le jour du jeu, pas la date (ouverture) de la carrière internationale.
+    const today=S?.preseason!==undefined&&typeof CDPreseason!=='undefined'?CDPreseason.pending(S)?.today:undefined;
+    let status=career&&nativeInternationalStatus.get(career);
+    if(career&&(!status||status.today!==today)){status={...nativeCallups.internationalStatus(career,today),today};nativeInternationalStatus.set(career,status);}
     return {...nativeAttributeStore.project(p),...nativePositionAptitudes.project(p),playerFacts:{...nativeFacts.project(p.id,status?.caps.get(p.id),p),onInternationalDuty:status?.released.has(p.id)??false,listeElite:nativeSystems.domain('doublons').isListed(S,p.id)}};
    };
    const nativeBaseModel=${projection.toString()};const nativeModel=(${worldModel.toString()})(nativeBaseModel,(${publishedVenue.factory.toString()})(${JSON.stringify(publishedVenue.data)}),${JSON.stringify(clubHistory)},${rotationPremiereLigne.toString()});const nativeDecisions=${decisions.toString()};const nativeSeasonRecap=(${seasonRecap.toString()})();const nativeGestion=${gestion.toString()};const nativeContratSigner=${gestion.contratSigner.toString()};`,'native-bootstrap');
@@ -684,7 +686,7 @@ function createBridge(options={}){
   let nationalMemo=null,nationalRaw=null;
   const memoNational=compute=>{
    const roster=run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())');
-   const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})()])`);
+   const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})(),S?.preseason?.today??null])`);
    const hit=nationalMemo&&nationalMemo.roster===roster&&nationalMemo.inputs===inputs?nationalMemo:null;
    if(hit&&!verifyProjection){nationalRaw=hit.text;return {...hit.out,international:sectionMemo.take('international',hit.text)||JSON.parse(hit.text)};}
    const out=compute(),text=JSON.stringify(out.international);
