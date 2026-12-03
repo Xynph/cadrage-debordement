@@ -224,7 +224,14 @@ function factory(){
   if(command==='medical_protocol'||command==='medical_return'){check(typeof payload.id==='string'&&roster(S).some(p=>p.id===payload.id),'Joueur absent de l’effectif.');check(!protocolOf(roster(S).find(p=>p.id===payload.id)),'Protocole commotion : la reprise est une décision médicale.');check(command==='medical_protocol'?typeof payload.protocol==='string'&&Object.hasOwn(CDMedicalV68.PROTOCOLS,payload.protocol):['progressif','complet'].includes(payload.choice),'Choix médical invalide.');ok=command==='medical_protocol'?CDMedicalV68.choose(S,payload.id,payload.protocol,callbacks):CDMedicalV68.returnToPlay(S,payload.id,payload.choice,callbacks);}
   if(command==='strategic_briefing'){const d=matchDossier();check(d&&payload.fixture===v69Context(d)&&Object.hasOwn(V69_PLANS,payload.plan),'Préparation de rencontre périmée.');S.v69Briefing={version:1,context:payload.fixture,plan:payload.plan};ok=true;}
   if(command==='agent_negotiate'){check(typeof payload.id==='string'&&roster(S).some(p=>p.id===payload.id)&&int(payload.years,1,3)&&Object.hasOwn(CDAgentsV71.POLICY,payload.policy),'Mandat d’agent invalide.');if(typeof preContratRefusProlongation==='function'){const parti=preContratRefusProlongation(payload.id);check(!parti,parti);}ok=CDAgentsV71.perform(S,payload.id,payload.years,payload.policy,bridge());}
-  if(command==='agent_confirm'){check(payload.confirmed===true&&typeof payload.key==='string','Confirme la prime et l’engagement salarial.');const t=S.economy.talks[payload.key];check(t&&t.kind==='renew'&&payload.key===talkKey(t.id,'renew')&&['ready','counter'].includes(t.status)&&CDAgentsV71.eligible(S,roster(S).find(p=>p.id===t.id),t.years)&&payload.wage===t.acceptedSalary&&payload.years===t.years&&payload.fee===t.fee,'Accord contractuel périmé.');ok=confirmContract(payload.key);if(ok)CDAgentsV71.signed(S,payload.key);}
+  if(command==='agent_confirm'){check(payload.confirmed===true&&typeof payload.key==='string','Confirme la prime et l’engagement salarial.');const t=S.economy.talks[payload.key];check(t&&t.kind==='renew'&&payload.key===talkKey(t.id,'renew')&&['ready','counter'].includes(t.status)&&CDAgentsV71.eligible(S,roster(S).find(p=>p.id===t.id),t.years)&&payload.wage===t.acceptedSalary&&payload.years===t.years&&payload.fee===t.fee,'Accord contractuel périmé.');ok=confirmContract(payload.key);if(ok){
+    CDAgentsV71.signed(S,payload.key);
+    if(t.plafonne&&contractRulesVersion()>=2){
+     const signe=player(t.id);
+     if(t.role)roleContratPoser(signe,t.role,false);
+     clausesPoser(signe,{niveau:t.clause||'sans',montant:t.clauseMontant});
+    }
+   }}
   check(ok,'Décision refusée : vérifie la phase, le joueur, le budget ou les tentatives restantes.');validate(S);return {supportDecision:command};
  }
  function installHooks(){

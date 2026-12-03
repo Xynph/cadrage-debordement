@@ -22,6 +22,8 @@ const required = [
   'godot-analysis-club-links',
   'godot-analysis-club-graphics',
   'godot-office-entity-links',
+  'godot-career-final-fixes',
+  'godot-career-final-fixes-office',
 ].map(name => 'tests/' + name + '.cjs');
 
 test('SDK registry groups cover every declared wrapper exactly once', () => {

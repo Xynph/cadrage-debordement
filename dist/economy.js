@@ -83,11 +83,65 @@ function relationEntry(item){
  S.economy.relationLog.unshift({season:S.season,round:S.round,...item});
  S.economy.relationLog=S.economy.relationLog.slice(0,60);
 }
-function logContractProposal(p,kind,wage,minimum,years,status,attempt){
- relationEntry({playerId:p.id,kind:'offer',detail:kind,status,amount:wage,minimum,years,attempt});
+function logContractProposal(p,kind,wage,minimum,years,status,attempt,demandeExterne){
+ relationEntry({playerId:p.id,kind:'offer',detail:kind,status,amount:wage,minimum,years,attempt,...(demandeExterne?{demandeExterne}:{})});
 }
 function logContractSignature(p,t){
  relationEntry({playerId:p.id,kind:'signed',detail:t.kind,status:'signed',amount:t.acceptedSalary,minimum:t.acceptedSalary,years:t.years,attempt:t.attempts});
+}
+// Les lignes de l'ancien journal sont d'abord rejouées avec leurs montants d'origine.
+function corrigerContratsRejoues(s){
+ if(!s?.worldMode||s.franceMode||!s.economy)return false;
+ const plafond=CONTRACT_MAX_WEEKLY_WAGE;
+ let modifie=false;
+ for(const t of Object.values(s.economy.talks||{})){
+  if(t.kind==='recruit'&&t.status==='counter'&&t.acceptedSalary===plafond&&t.demandeExterne===undefined){
+   // Certaines reprises n’avaient conservé la demande de l’agent que dans sa réponse.
+   const mention=t.message.match(/\bdemande (\d[\d \u00a0\u202f]*)€ par semaine\b/u);
+   const demande=mention&&Number(mention[1].replace(/\s/gu,''));
+   if(Number.isSafeInteger(demande)&&demande>plafond){
+    t.demandeExterne=demande;
+    const offre=(s.economy.relationLog||[]).find(e=>e.kind==='offer'&&e.detail==='recruit'&&e.playerId===t.id&&
+     e.season===s.season&&e.round===s.round&&e.attempt===t.attempts&&e.amount===t.salary&&e.years===t.years);
+    if(offre&&offre.minimum===plafond&&offre.demandeExterne===undefined)offre.demandeExterne=demande;
+    modifie=true;
+   }
+  }
+  if(!(t.acceptedSalary>plafond))continue;
+  if(t.kind==='renew'){
+   t.salaireHistorique=t.acceptedSalary;
+   if(t.role!==undefined)t.plafonne=true;
+  }else if(t.kind==='recruit'&&['counter','withdrawn'].includes(t.status)){
+   t.demandeExterne=t.acceptedSalary;
+  }
+  t.acceptedSalary=plafond;
+  modifie=true;
+ }
+ for(const entree of s.economy.relationLog||[]){
+  if(!['offer','signed'].includes(entree.kind))continue;
+  if(entree.amount>plafond){entree.amount=plafond;modifie=true;}
+  if(entree.minimum>plafond){
+   if(entree.kind==='offer'&&entree.detail==='recruit')entree.demandeExterne=entree.minimum;
+   if(entree.detail==='renew')entree.salaireHistorique=entree.minimum;
+   entree.minimum=plafond;
+   modifie=true;
+  }
+ }
+ for(const p of s.clubs[s.club].players){
+  if(!(p.salary>plafond))continue;
+  const arrivee=`${p.name} rejoint le club jusqu’à la fin de la saison ${(typeof libelleSaison==='function'?libelleSaison:String)(p.contractEnd)}, à ${money(p.salary)} par semaine.`;
+  const joker=`${p.name} rejoint le club comme joker jusqu’à la fin de la saison, à ${money(p.salary)} par semaine.`;
+  for(const avant of [arrivee,joker]){
+   const apres=avant.replace(money(p.salary),money(plafond));
+   for(const e of s.economy.transfers||[])if(e.text===avant)e.text=apres;
+   for(const e of s.manager?.inbox||[])if(e.title===avant)e.title=apres;
+   const nouvelles=s.news||[];
+   for(let i=0;i<nouvelles.length;i++)if(nouvelles[i]===avant)nouvelles[i]=apres;
+  }
+  p.salary=plafond;
+  modifie=true;
+ }
+ return modifie;
 }
 function recordClubMorale(previous,scoreDiff){
  if(!relationsActive())return;
@@ -159,8 +213,8 @@ function contractHistoryPanel(){
  const name=person?person.name:e.playerId;
  const body=e.kind==='coach'?({ecouter:'Écoute',rassurer:'Réassurance',clarifier:'Clarification'})[e.detail]+
   ' : '+e.amount+' → '+e.minimum+' satisfaction':
-  e.kind==='signed'?'Signature confirmée : '+money(e.amount)+'/sem. · '+e.years+' saison(s)':
-  'Proposition '+e.attempt+'/3 : '+money(e.amount)+'/sem. · minimum '+money(e.minimum)+
+  e.kind==='signed'?'Signature confirmée : '+money(e.salaireHistorique??e.amount)+'/sem. · '+e.years+' saison(s)':
+  'Proposition '+e.attempt+'/3 : '+money(e.amount)+'/sem. · minimum '+money(e.salaireHistorique??e.demandeExterne??e.minimum)+
   '/sem. · '+e.years+' saison(s) · '+({ready:'accord de principe',counter:'contre-proposition',withdrawn:'discussions interrompues'})[e.status];
  return '<div class="news"><small>'+(typeof libelleSaison==='function'?libelleSaison:String)(e.season)+' J'+(e.round+1)+' · '+visualEscape(name)+'</small> '+body+'</div>';
  }).join('')||'<p>Aucun échange enregistré depuis activation V37.</p>')+'</section>';
@@ -337,6 +391,12 @@ function professionalLoanReservations(c=club(),s=S){
  return [...new Set(records.flatMap(o=>Array.isArray(o?.loans)?o.loans:[]).filter(l=>l.from===c.id&&l.season===s.season&&!c.players.some(p=>p.id===l.id)).map(l=>l.id))];
 }
 function professionalPlaces(c=club(),s=S){return Math.max(0,professionalCapacity(c,s)-c.players.length-professionalLoanReservations(c,s).length)}
+const CONTRACT_MAX_WEEKLY_WAGE=100000;
+// Formats sans marque, au rejeu seulement : -3 demande brute du staff, -2 première
+// durée adaptée à la retraite, -1 barème d’âge corrigé et refus au-delà du plafond.
+// 1 identifie les premières contre-offres plafonnées, 2 leurs conditions de signature.
+const CONTRACT_RULES_VERSION=2;
+function contractRulesVersion(){return typeof nativeContractRulesVersion==='undefined'?CONTRACT_RULES_VERSION:nativeContractRulesVersion;}
 function contractBase(){return S.season+(S.phase==='ended'?1:0)}
 function contractYears(p){ensureContract(p);return Math.max(0,p.contractEnd-S.season+1)}
 function contractLabel(p){ensureContract(p);return `Fin saison ${(typeof libelleSaison==='function'?libelleSaison:String)(p.contractEnd)}${p.contractEnd===S.season?' · À prolonger':''}`}
@@ -433,16 +493,48 @@ function enableSalaryDemandModel(){
  toast('Demandes évolutives activées pour cette carrière. Aucun contrat signé.');
  return true;
 }
-function reservationWage(p,kind,years){const age=p.age>=31&&years===3?1.12:years===1?1.08:years===3?.96:1;return Math.ceil(askingWage(p,kind)*(.86+(seedHash(p.id)%8)/100)*age*(1+satisfactionWageRate(p,kind))/100)*100}
+function contractWageThreshold(p,years,asking,rate){
+ const age=p.age>=31&&years===3?1.12:years===1?1.08:years===3?.96:1;
+ return Math.ceil(asking*(.86+(seedHash(p.id)%8)/100)*age*(1+rate)/100)*100;
+}
+function reservationWage(p,kind,years){return contractWageThreshold(p,years,askingWage(p,kind),satisfactionWageRate(p,kind))}
 function contractFee(p,kind){return kind==='renew'?Math.round(p.salary*2/1000)*1000:p.price}
 function ledgerEntry(title,amount){club().cash+=amount;S.ledger.unshift({title,amount});S.ledger=S.ledger.slice(0,100)}
 function transferEvent(text){S.economy.transfers.unshift({season:S.season,round:S.round,text});S.economy.transfers=S.economy.transfers.slice(0,80);news(text)}
 function openContract(id,kind='recruit'){if(economyLocked())return;let p=talkPlayer(id,kind);if(!p)return;let key=talkKey(id,kind),t=S.economy.talks[key];const min=kind==='renew'?Math.max(1,p.contractEnd-contractBase()+2):1;if(min>Math.min(3,careerContractYears(p))){toast('Pas de nouveau contrat possible avant la retraite prévue, ou contrat déjà suffisamment long.');return}
-const years=t?.years||Math.max(2,min),salary=t?.salary||askingWage(p,kind),fee=contractFee(p,kind);modal=`<div class="modalback"><section class="modal contractmodal" role="dialog" aria-modal="true" aria-label="Négociation de contrat"><div class="row" style="margin-top:0"><span class="tag">${kind==='renew'?'PROLONGATION':'RECRUTEMENT'}</span><button class="small" onclick="closeModal()">Fermer ×</button></div><h2>${p.name}</h2><p>${p.pos} · ${p.age} ans · ${kind==='renew'?'Note au poste '+roleNote(p):'Niveau estimé '+recruitmentEvidence(p).noteMin+'–'+recruitmentEvidence(p).noteMax+(recruitmentEvidence(p).seen?' (rapport daté)':' (non observé)')}</p><div class="row"><span>Salaire demandé / semaine</span><strong>${money(askingWage(p,kind))}</strong></div><div class="row"><span>Prime à la signature</span><strong>${money(fee)}</strong></div>${kind==='renew'?`<p class="help">Contrat actuel : ${contractLabel(p)} · ${money(p.salary)} / semaine. La nouvelle durée inclut ${contractBase()===S.season?'la saison en cours':'la prochaine saison'}.</p>`:`<p class="help">La durée inclut ${contractBase()===S.season?'la saison en cours':'la prochaine saison'}. Le contrat prend fin à l’issue de la dernière saison indiquée.</p>`}<p class="help">Retraite prévue : fin de saison ${(typeof libelleSaison==='function'?libelleSaison:String)(retirementSeason(p))}. Le choix de durée tient compte de cette échéance.</p><div class="contractfields"><label>Salaire proposé / semaine (€)<input id="offer-wage" type="number" step="100" min="1000" max="100000" value="${salary}"></label><label>Durée du contrat<select id="offer-years">${[1,2,3].filter(y=>y>=min&&y<=careerContractYears(p)).map(y=>`<option value="${y}" ${years===y?'selected':''}>${y} saison${y>1?'s':''} · fin S${contractBase()+y-1}</option>`).join('')}</select></label></div><p class="help">Trois propositions maximum par journée. Une acceptation reste à confirmer avant toute dépense.</p>${t?`<div class="notice" role="status">${t.message}</div>`:''}<div class="contractactions">${!t||t.status!=='withdrawn'?`<button class="dark" onclick="submitContract('${id}','${kind}')">Proposer ces conditions</button>`:''}${t&&['ready','counter'].includes(t.status)?`<button class="primary" onclick="confirmContract('${key}')">${t.status==='counter'?'Accepter la contre-proposition':'Confirmer la signature'} · ${money(t.acceptedSalary)} / sem.</button>`:''}</div>${t&&['ready','counter'].includes(t.status)?`<p class="help">Accord proposé : ${t.years} saison(s), fin S${t.end}. Prime ${money(t.fee)} à payer maintenant. Salaires sur ${t.years} saison(s) complète(s) : ${money(t.acceptedSalary*wageForecastWeeks()*t.years)} (${wageForecastWeeks()} semaines payées par saison ; estimation, hors primes).</p>`:''}</section></div>`;render()}
+const confirmable=t&&!t.demandeExterne&&['ready','counter'].includes(t.status);
+const years=t?.years||Math.max(2,min),salary=t?.salary||askingWage(p,kind),fee=contractFee(p,kind);modal=`<div class="modalback"><section class="modal contractmodal" role="dialog" aria-modal="true" aria-label="Négociation de contrat"><div class="row" style="margin-top:0"><span class="tag">${kind==='renew'?'PROLONGATION':'RECRUTEMENT'}</span><button class="small" onclick="closeModal()">Fermer ×</button></div><h2>${p.name}</h2><p>${p.pos} · ${p.age} ans · ${kind==='renew'?'Note au poste '+roleNote(p):'Niveau estimé '+recruitmentEvidence(p).noteMin+'–'+recruitmentEvidence(p).noteMax+(recruitmentEvidence(p).seen?' (rapport daté)':' (non observé)')}</p><div class="row"><span>Salaire demandé / semaine</span><strong>${money(askingWage(p,kind))}</strong></div><div class="row"><span>Prime à la signature</span><strong>${money(fee)}</strong></div>${kind==='renew'?`<p class="help">Contrat actuel : ${contractLabel(p)} · ${money(p.salary)} / semaine. La nouvelle durée inclut ${contractBase()===S.season?'la saison en cours':'la prochaine saison'}.</p>`:`<p class="help">La durée inclut ${contractBase()===S.season?'la saison en cours':'la prochaine saison'}. Le contrat prend fin à l’issue de la dernière saison indiquée.</p>`}<p class="help">Retraite prévue : fin de saison ${(typeof libelleSaison==='function'?libelleSaison:String)(retirementSeason(p))}. Le choix de durée tient compte de cette échéance.</p><div class="contractfields"><label>Salaire proposé / semaine (€)<input id="offer-wage" type="number" step="100" min="1000" max="100000" value="${salary}"></label><label>Durée du contrat<select id="offer-years">${[1,2,3].filter(y=>y>=min&&y<=careerContractYears(p)).map(y=>`<option value="${y}" ${years===y?'selected':''}>${y} saison${y>1?'s':''} · fin S${contractBase()+y-1}</option>`).join('')}</select></label></div><p class="help">Trois propositions maximum par journée. Une acceptation reste à confirmer avant toute dépense.</p>${t?`<div class="notice" role="status">${t.message}</div>`:''}<div class="contractactions">${!t||t.status!=='withdrawn'?`<button class="dark" onclick="submitContract('${id}','${kind}')">Proposer ces conditions</button>`:''}${confirmable?`<button class="primary" onclick="confirmContract('${key}')">${t.status==='counter'?'Accepter la contre-proposition':'Confirmer la signature'} · ${money(t.acceptedSalary)} / sem.</button>`:''}</div>${confirmable?`<p class="help">Accord proposé : ${t.years} saison(s), fin S${t.end}. Prime ${money(t.fee)} à payer maintenant. Salaires sur ${t.years} saison(s) complète(s) : ${money(t.acceptedSalary*wageForecastWeeks()*t.years)} (${wageForecastWeeks()} semaines payées par saison ; estimation, hors primes).</p>`:''}</section></div>`;render()}
 function submitContract(id,kind){const wage=Number($('#offer-wage').value),years=Number($('#offer-years').value);negotiateContract(id,kind,wage,years);openContract(id,kind)}
-function negotiateContract(id,kind,wage,years){if(economyLocked())return false;let p=talkPlayer(id,kind);if(!p||!['recruit','renew'].includes(kind)||!Number.isInteger(wage)||wage<1000||wage>100000||![1,2,3].includes(years)){toast('Vérifie le salaire et la durée proposés.');return false}let end=contractBase()+years-1;if(years>careerContractYears(p)){toast('Cette durée dépasse la retraite prévue du joueur.');return false}if(kind==='renew'&&end<=p.contractEnd){toast('La prolongation doit allonger le contrat actuel.');return false}let key=talkKey(id,kind),prev=S.economy.talks[key];if(prev?.attempts>=3||prev?.status==='withdrawn'){toast('Le joueur ne négociera plus avant la prochaine journée.');return false}const attempts=(prev?.attempts||0)+1,minimum=reservationWage(p,kind,years);const accepted=wage>=minimum;const withdrawn=!accepted&&attempts===3;const acceptedSalary=accepted?wage:minimum;const status=accepted?'ready':withdrawn?'withdrawn':'counter';const message=accepted?`Accord de principe pour ${money(wage)} par semaine. Confirme pour signer.`:withdrawn?'Les trois propositions ont échoué. Le joueur met fin aux échanges pour cette journée.':`Le joueur refuse et demande ${money(minimum)} par semaine sur ${years} saison(s). Proposition ${attempts}/3.`;
-S.economy.talks[key]={id,kind,week:S.economy.week,attempts,years,salary:wage,acceptedSalary,status,message,end,fee:contractFee(p,kind)};logContractProposal(p,kind,wage,minimum,years,status,attempts);save();return true}
-function confirmContract(key){if(economyLocked())return false;const t=S.economy.talks[key];if(!t||!['ready','counter'].includes(t.status)||t.week!==S.economy.week)return false;const p=talkPlayer(t.id,t.kind);if(!p)return false;if(t.years>careerContractYears(p)){toast('Révise la durée : elle dépasse la retraite prévue.');return false;}if(club().cash<t.fee){toast('Trésorerie insuffisante pour payer la prime.');return false}if(t.kind==='renew'&&t.end<=p.contractEnd)return false;if(t.kind==='recruit'&&(club().players.some(x=>x.id===p.id)||professionalPlaces()<=0))return false;ledgerEntry(`${t.kind==='renew'?'Prolongation':'Signature'} : ${p.name}`,-t.fee);p.salary=t.acceptedSalary;p.contractEnd=t.end;if(t.kind==='recruit'&&satisfactionActive())ensureSatisfaction(p);if(t.kind==='recruit'){p.joinedSeason=S.season;p.joinedRound=S.round;club().players.push(p);S.market=S.market.filter(x=>x.id!==p.id);S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==p.id)}t.status='signed';logContractSignature(p,t);careerRecruitSigning(p,t);transferEvent(`${p.name} ${t.kind==='renew'?'prolonge':'rejoint le club'} jusqu’à la fin de la saison ${(typeof libelleSaison==='function'?libelleSaison:String)(t.end)}, à ${money(p.salary)} par semaine.`);delete S.economy.listings[p.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==p.id);modal=null;save();render();toast('Contrat signé.');return true}
+function negotiateContract(id,kind,wage,years,conditions={}){if(economyLocked())return false;let p=talkPlayer(id,kind);if(!p||!['recruit','renew'].includes(kind)||!Number.isInteger(wage)||wage<1000||wage>CONTRACT_MAX_WEEKLY_WAGE||![1,2,3].includes(years)){toast('Vérifie le salaire et la durée proposés.');return false}let end=contractBase()+years-1;if(years>careerContractYears(p)){toast('Cette durée dépasse la retraite prévue du joueur.');return false}if(kind==='renew'&&end<=p.contractEnd){toast('La prolongation doit allonger le contrat actuel.');return false}let key=talkKey(id,kind),prev=S.economy.talks[key];if(prev?.attempts>=3||prev?.status==='withdrawn'){toast('Le joueur ne négociera plus avant la prochaine journée.');return false}const attempts=(prev?.attempts||0)+1,seuil=reservationWage(p,kind,years);
+const version=contractRulesVersion();
+if(version===-1&&seuil>CONTRACT_MAX_WEEKLY_WAGE)return false;
+const borne=version===1||(version>=2&&kind==='renew');
+const minimum=borne?Math.min(seuil,CONTRACT_MAX_WEEKLY_WAGE):seuil;
+// Le manager reçoit la contre-offre avant de pouvoir reprendre les mêmes conditions.
+const plafonne=version>=2&&kind==='renew'&&minimum<seuil;
+const fee=contractFee(p,kind),role=conditions.role||'',clause=conditions.clause||'sans';
+const memesConditions=prev?.role===role&&prev.fee===fee&&(prev.clause||'sans')===clause&&
+ (clause==='sans'||prev.clauseMontant===conditions.clauseMontant);
+const reprend=minimum<seuil&&wage===minimum&&prev?.status==='counter'&&prev.acceptedSalary===wage&&prev.years===years&&(!plafonne||memesConditions);
+const accepted=wage>=seuil||reprend;const withdrawn=!accepted&&attempts===3;const demandeExterne=version>=2&&kind==='recruit'&&minimum>CONTRACT_MAX_WEEKLY_WAGE?minimum:null;
+if(accepted&&plafonne&&conditions.signatureImmediate&&typeof dsContratsRefusMasse==='function'){
+ const refus=dsContratsRefusMasse(p,wage);if(refus)throw Error(refus);
+}
+const acceptedSalary=accepted||demandeExterne?wage:minimum;const status=accepted?'ready':withdrawn?'withdrawn':'counter';const message=accepted?`Accord de principe pour ${money(wage)} par semaine. Confirme pour signer.`:withdrawn?'Les trois propositions ont échoué. Le joueur met fin aux échanges pour cette journée.':`Le joueur refuse et demande ${money(minimum)} par semaine sur ${years} saison(s). Proposition ${attempts}/3.`;
+// Au rejeu, la fiche du manager fournit encore le rôle et la clause convenus.
+// Les conserver pour une confirmation ultérieure, après le retour au régime courant.
+const conserverConditions=plafonne||(version<0&&kind==='renew'&&acceptedSalary>CONTRACT_MAX_WEEKLY_WAGE&&conditions.signatureImmediate);
+S.economy.talks[key]={id,kind,week:S.economy.week,attempts,years,salary:wage,acceptedSalary,status,message,end,fee,
+ ...(demandeExterne?{demandeExterne}:{}),...(plafonne?{plafonne}:{}),
+ ...(conserverConditions?{role,...(clause==='sans'?{}:{clause,clauseMontant:conditions.clauseMontant})}:{})};
+logContractProposal(p,kind,wage,demandeExterne?wage:minimum,years,status,attempts,demandeExterne);save();return true}
+function confirmContract(key){if(economyLocked())return false;const t=S.economy.talks[key];if(!t||!['ready','counter'].includes(t.status)||t.week!==S.economy.week||!Number.isSafeInteger(t.acceptedSalary))return false;const p=talkPlayer(t.id,t.kind);if(!p)return false;if(t.years>careerContractYears(p)){toast('Révise la durée : elle dépasse la retraite prévue.');return false;}if(club().cash<t.fee){toast('Trésorerie insuffisante pour payer la prime.');return false}if(t.kind==='renew'&&t.end<=p.contractEnd)return false;if(t.kind==='recruit'&&(club().players.some(x=>x.id===p.id)||professionalPlaces()<=0))return false;
+if(t.kind==='renew'&&t.acceptedSalary>=CONTRACT_MAX_WEEKLY_WAGE&&(t.plafonne||t.status==='counter')&&typeof dsContratsRefusMasse==='function'){
+ const refus=dsContratsRefusMasse(p,CONTRACT_MAX_WEEKLY_WAGE);if(refus)throw Error(refus);
+}
+if(t.demandeExterne||contractRulesVersion()===-1&&t.acceptedSalary>CONTRACT_MAX_WEEKLY_WAGE)return false;
+if(contractRulesVersion()===1||contractRulesVersion()>=2&&t.kind==='renew')t.acceptedSalary=Math.min(t.acceptedSalary,CONTRACT_MAX_WEEKLY_WAGE);
+ledgerEntry(`${t.kind==='renew'?'Prolongation':'Signature'} : ${p.name}`,-t.fee);p.salary=t.acceptedSalary;p.contractEnd=t.end;if(t.kind==='recruit'&&satisfactionActive())ensureSatisfaction(p);if(t.kind==='recruit'){p.joinedSeason=S.season;p.joinedRound=S.round;club().players.push(p);S.market=S.market.filter(x=>x.id!==p.id);S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==p.id)}t.status='signed';logContractSignature(p,t);careerRecruitSigning(p,t);transferEvent(`${p.name} ${t.kind==='renew'?'prolonge':'rejoint le club'} jusqu’à la fin de la saison ${(typeof libelleSaison==='function'?libelleSaison:String)(t.end)}, à ${money(p.salary)} par semaine.`);delete S.economy.listings[p.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==p.id);modal=null;save();render();toast('Contrat signé.');return true}
 function toggleListing(id){if(economyLocked())return;let p=player(id);if(!p)return;let why=saleBlocked(p);if(why){toast(why);return}if(S.economy.listings[id]){delete S.economy.listings[id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==id);toast('Joueur retiré du marché.')}else{S.economy.listings[id]=true;toast('Joueur proposé aux autres clubs. Consulte les offres après la prochaine journée.')}save();render()}
 function economyWeek(){setupEconomy();const e=S.economy;e.week++;e.offers=e.offers.filter(o=>o.expires>=e.week&&player(o.playerId));e.talks={};for(let id of Object.keys(e.listings)){const p=player(id);if(!p){delete e.listings[id];continue}if(saleBlocked(p)||e.offers.some(o=>o.playerId===id))continue;let fee=Math.round(transferValue(p)*(.78+(seedHash(id+e.week)%25)/100)/10000)*10000;const buyers=S.clubs.filter(c=>c.id!==S.club&&c.cash>=fee&&professionalPlaces(c)>0).sort((a,b)=>{const aNeed=Math.max(0,...recruitmentNeeds(a).filter(n=>slotEligible(p,n.slot)).map(n=>n.score));const bNeed=Math.max(0,...recruitmentNeeds(b).filter(n=>slotEligible(p,n.slot)).map(n=>n.score));return bNeed-aNeed||Math.abs(a.base-niveauMatch(p))-Math.abs(b.base-niveauMatch(p))||a.id-b.id});if(!buyers.length)continue;const buyer=buyers[(seedHash(id+e.week)%Math.min(3,buyers.length))];e.offers.push({id:`offer-${e.week}-${id}`,playerId:id,buyer:buyer.id,fee,expires:e.week+1})}
 const expiry=club().players.filter(p=>p.contractEnd===S.season);if(expiry.length&&[0,13,22,26].includes(S.round))news(`${expiry.length} contrat${expiry.length>1?'s expirent':' expire'} à la fin de cette saison. Consulte l’onglet Contrats pour anticiper les départs.`)}
