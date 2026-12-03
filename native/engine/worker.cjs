@@ -1224,6 +1224,8 @@ function createBridge(options={}){
      }else if(command==='advance_day'&&run('!!CDPreseason.pending(S)')){
       run('CDPreseason.advanceDay(S,nativePayload.fromDate)');
      }else if(command==='advance_day'){
+       // Les matchs IA du jour peuvent libérer un joueur pour le rassemblement du lendemain.
+       run('if(CDWorldCareer.active(S)&&S.worldMode.day!==undefined)CDWorldCareer.purgeDailySuspensions(S,nativePayload.fromDate)');
       const offSeason=national.advance(payload.fromDate);
       if(offSeason){
        // The international calendar continues between two club seasons.

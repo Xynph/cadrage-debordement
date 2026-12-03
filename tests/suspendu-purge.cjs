@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -9,12 +10,162 @@ const { test } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
 const { context } = require('./monde-harness.cjs');
 const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
+const { FILE: journalFile } = require('../native/engine/action-journal.cjs');
 
 const q = JSON.stringify;
 const fixture = 'CDWorldCareer.userFixture(S)';
 const joue = id => `f.homeId===${id}||f.awayId===${id}`;
 const pro = (clubId, id) => `S.clubs[${clubId}].players.find(p=>p.id===${q(id)})`;
 const resultat = id => `S.history.filter(r=>r.fixtureId===${q(id)}).length`;
+const lire = (run, expression) => JSON.parse(run(`JSON.stringify(${expression})`));
+
+test('Date de purge : blessé le vendredi en IA ou le dimanche avec le manager', () => {
+  const jeu = M.ouvrir({ testVm: true, mandatoryPress: false, internationalCareer: false });
+  const run = jeu.bridge.vm.run;
+  try {
+    let m = M.creer(jeu, 0);
+    while (m.meta.calendarToday < '2026-09-04') {
+      m = jeu.regler(m);
+      m = jeu.call('advance_day', { fromDate: m.meta.calendarToday });
+    }
+    assert.equal(m.meta.calendarToday, '2026-09-04');
+    assert.equal(run(`${fixture}.date`), '2026-09-06');
+    const [ia, manager] = lire(run, `(()=>{
+      const vendredi=CDWorldCareer.fixtures(S).find(f=>f.date==='2026-09-04'&&f.homeId===19);
+      return [S.clubs[vendredi.awayId],club()].map(c=>{
+        const p=c.players.find(p=>!p.injury&&!p.suspension);
+        p.suspension=1;p.injury=c.id===S.club?2:1;
+        return {club:c.id,id:p.id};
+      });
+    })()`).map(c => pro(c.club, c.id));
+    assert.equal(run(`${ia}.injury`), 1, 'blessé le vendredi');
+    m = M.jusquAuMatch(jeu, m);
+    assert.equal(run('S.trained'), false, 'séance encore à jouer le dimanche');
+    m = M.jouerLeMatch(jeu, m);
+    assert.deepEqual(lire(run, `[${ia}.injury,${manager}.injury]`), [0, 1], 'la séance du dimanche guérit seulement le joueur IA');
+    run(`${manager}.injury=0`); // Rétablissement après le match du dimanche et avant sa clôture.
+    M.jusquALaSemaineSuivante(jeu, m);
+    const compteurs = lire(run, `[${ia}.suspension,${manager}.suspension]`);
+    console.log(`Blessés au match puis guéris : IA=${compteurs[0]}, manager=${compteurs[1]} (attendu 1, 1)`);
+    assert.deepEqual(compteurs, [1, 1]);
+  } finally { jeu.fermer(); }
+});
+
+test('Date de purge : international retenu le lendemain du match de club', () => {
+  const jeu = M.ouvrir({ testVm: true, mandatoryPress: false });
+  const { run } = jeu.bridge.vm;
+  try {
+    jeu.call('new_career', { mode: 'world-champ', club: 0, detailedLeagues: [], nationalRole: 'dual', nation: 'FRA' });
+    const samedi = '2027-01-30', dimanche = '2027-01-31';
+    run(`for(let i=0;i<30&&CDWorldCareer.userFixture(S)?.date!==${q(samedi)};i++)finishRound();
+      S.worldMode.day=5; S.national.career.date=${q(samedi)}; delete S.clubMeetings;`);
+    let m = jeu.call('snapshot');
+    assert.equal(m.meta.calendarToday, samedi);
+    assert.equal(m.meta.calendarCadence.matchReady, true);
+    m = jeu.call('train', { mode: 'repos' });
+    // Témoin sans suspension : la vraie sélection doit retenir le joueur dans les mêmes conditions.
+    const makeNational = require('../native/engine/international-native.cjs');
+    const { nationalFacts } = require('../native/engine/worker.cjs');
+    const national = makeNational(run, jeu.bridge.vm.ctx, nationalFacts, true);
+    const camp = `S.national.career.callups.find(c=>c.nation==='FRA'&&c.from===${q(dimanche)})`;
+    const temoin = expression => {
+      const avant = run('JSON.stringify(S.national)');
+      try {
+        national.advance(samedi);
+        return lire(run, expression);
+      } finally { run(`S.national=JSON.parse(${q(avant)})`); }
+    };
+    const id = temoin(`club().players.find(p=>!p.injury&&!p.suspension&&${camp}.playerIds.includes(p.id))?.id??null`);
+    assert.ok(id, 'international du club retenu dans le témoin');
+    const manager = `player(${q(id)})`;
+    run(`${manager}.suspension=1`);
+    m = M.jouerLeMatch(jeu, m);
+    // Le match du manager est fini. Le témoin IA utilise l'effectif exact du samedi soir.
+    const samediManager = run(`${manager}.suspension`);
+    run(`${manager}.suspension=0`);
+    const ia = temoin(`(()=>{
+      const retenus=new Set(${camp}.playerIds);
+      const autres=CDWorldCareer.fixtures(S).filter(f=>f.date===${q(samedi)}&&f.id!==${fixture}.id&&f.competitionId==='elite');
+      const clubs=autres.flatMap(f=>[S.clubs[f.homeId],S.clubs[f.awayId]]);
+      return clubs.flatMap(c=>c.players.filter(p=>!p.injury&&!p.suspension&&retenus.has(p.id))
+        .map(p=>({club:c.id,id:p.id}))).at(0)??null;
+    })()`);
+    assert.ok(ia, 'international IA retenu dans le témoin');
+    const joueurIA = pro(ia.club, ia.id);
+    run(`${manager}.suspension=${samediManager};${joueurIA}.suspension=1`);
+    const compteurs = () => lire(run, `[${manager}.suspension,${joueurIA}.suspension]`);
+    const samediConfirme = compteurs();
+    m = jeu.call('advance_day', { fromDate: samedi });
+    const retenus = lire(run, `${q([id, ia.id])}.map(id=>${camp}.playerIds.includes(id))`);
+    assert.equal(m.meta.calendarToday, dimanche);
+    console.log(`Internationaux manager et IA : samedi=${samediConfirme}, dimanche=${compteurs()}, retenus=${retenus}`);
+    assert.deepEqual([samediConfirme, compteurs(), retenus], [[0, 1], [0, 0], [true, true]]);
+  } finally { jeu.fermer(); }
+});
+
+test('Date de purge : multiplex, sauvegarde intermédiaire et rejeu du journal', () => {
+  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-purge-journal-'));
+  const actif = path.join(racine, 'actif'), reprise = path.join(racine, 'reprise');
+  const dossier = dir => path.join(dir, 'PrototypeGodot');
+  const ouvrir = dataDir => M.ouvrir({ dataDir, testVm: true, mandatoryPress: false,
+    internationalCareer: false, journal: true, savePolicy: 'mois' });
+  const etat = jeu => ({
+    carriere: createHash('sha256').update(jeu.bridge.vm.run('JSON.stringify(S)')).digest('hex'),
+    graine: jeu.bridge.vm.seed(),
+  });
+  let jeu = ouvrir(actif);
+  const run = code => jeu.bridge.vm.run(code);
+  try {
+    let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 6, start: 'veille' }));
+    m = M.jusquAuMatch(jeu, m);
+    const match = run(`${fixture}.id`);
+    const cas = lire(run, `(()=>{
+      const f=CDWorldCareer.fixtures(S).find(f=>f.competitionId==='elite'&&f.date==='2026-09-06');
+      const p=club().players.find(p=>!p.injury&&!p.suspension);
+      const ia=buildSheet(S.clubs[f.homeId]).lineup[0];
+      p.suspension=2;S.clubs[f.homeId].players.find(p=>p.id===ia).suspension=1;
+      return {id:p.id,ia,iaClub:f.homeId,iaMatch:f.id};
+    })()`);
+    const joueur = `player(${q(cas.id)})`, ia = pro(cas.iaClub, cas.ia);
+    m = M.jouerLeMatch(jeu, m, { delegue: false });
+    const compteurs = [run(`${joueur}.suspension`), run(`${ia}.suspension`)];
+    m = skipMatchTalk(jeu.call('delegate'), jeu.call);
+    const direct = m.live.direct.journee.matchs.find(f => f.id === cas.iaMatch);
+    assert.ok(direct?.fini, 'rencontre du multiplex arrivée au résultat');
+    m = skipMatchTalk(jeu.call('finish_round'), jeu.call);
+    compteurs.push(run(`${joueur}.suspension`));
+    jeu.call('save');
+    jeu.fermer();
+    jeu = ouvrir(actif);
+    m = jeu.call('snapshot');
+    assert.equal(m.meta.calendarCadence.resultConfirmed, true);
+    compteurs.push(run(`${joueur}.suspension`));
+    m = M.jusquALaSemaineSuivante(jeu, m);
+    compteurs.push(run(`${joueur}.suspension`), run(`${ia}.suspension`));
+    const officiel = lire(run, `S.history.find(r=>r.fixtureId===${q(cas.iaMatch)}).score`);
+    assert.deepEqual(officiel, [direct.home.score, direct.away.score]);
+    assert.equal(run("nativeSystems.domain('multiplex').counters().divergences"), 0, 'le moteur retrouve le résultat montré');
+    assert.equal(run(resultat(match)), 1);
+    assert.equal(run(resultat(cas.iaMatch)), 1);
+    assert.equal(run('S.worldMode.suspensionPurges'), undefined, 'la clôture vide les purges de la semaine');
+    const reference = etat(jeu);
+    const journal = fs.readFileSync(path.join(dossier(actif), journalFile), 'utf8').trim().split('\n');
+    assert.ok(journal.slice(1).some(l => JSON.parse(l).c === 'advance_day'), 'jours à rejouer après confirmation');
+    fs.cpSync(actif, reprise, { recursive: true });
+    fs.rmSync(path.join(dossier(reprise), 'profil.lock'), { force: true });
+    jeu.fermer();
+    jeu = ouvrir(reprise);
+    const { notice } = jeu.call('snapshot').meta.autosave;
+    assert.equal(notice.alert, false, notice.text);
+    assert.equal(notice.replayed, notice.total);
+    assert.deepEqual(etat(jeu), reference, 'même carrière et même graine après le rejeu');
+    console.log(`Multiplex et reprise : compteurs ${compteurs.join(', ')}, ${notice.replayed} actions rejouées à état et graine identiques`);
+    assert.deepEqual(compteurs, [2, 1, 1, 1, 1, 0], 'match seul : une purge, confirmée sur disque et au rejeu');
+  } finally {
+    jeu.fermer();
+    fs.rmSync(racine, { recursive: true, force: true });
+  }
+});
 
 test('Monde : 2 → 1 → 0, blessure, IA détaillée, reprise, sauvegarde et import', () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-suspendu-purge-'));

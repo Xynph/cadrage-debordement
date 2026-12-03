@@ -124,8 +124,8 @@ test('Feuille déjà composée : coup d’envoi, Continuer et reliquat de suspen
   assert.ok(model.meta.calendarToday > date);
   const reliquat = run(`player(${quot(titulaire)}).suspension`);
   console.log(`Carrière Monde après le match et Continuer : suspension 2 → ${reliquat}`);
-  // Ce compteur injecté ne décroît pas dans la version actuelle : le correctif ne traite pas la purge.
-  assert.equal(reliquat, 2);
+  // Purge le jour du match (tests/suspendu-purge.cjs) : le titulaire apte, écarté de la feuille, purge ce match.
+  assert.equal(reliquat, 1);
   assert.equal(new Set(aptes(ids)).size, 23);
   assert.ok(!ids.includes(titulaire), 'la feuille a été réparée et le suspendu n’a pas joué');
   run(`player(${quot(titulaire)}).suspension=0`);
