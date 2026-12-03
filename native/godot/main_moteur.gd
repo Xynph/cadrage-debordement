@@ -69,7 +69,9 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		if m.soundscape_ready: m.sound_profile_loaded = m.soundscape.load_profile(str(m.model.meta.dataDir))
 		m._apply_user_preferences()
 	SquadViews.U.sync(m, m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"])
-	if m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"]:
+	# « Mes carrières » charge une autre carrière : « Précédent » ne doit pas ramener les pages lues dans la précédente.
+	var autre_ouverte: bool = response_ok and received_command == "career_slots" and remplace_carriere and value.get("meta", {}).get("careerReloadUnchanged", false) != true
+	if autre_ouverte or m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"]:
 		if is_instance_valid(m.navigation_controller): m.navigation_controller.reset()
 		FicheClub.invalidate(m)
 		for key in ["press_draft_context", "press_draft_choices", "press_mail_origin"]:

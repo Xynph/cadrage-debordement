@@ -399,6 +399,10 @@ func rejouer_changement_carriere(app: Control, avant: Dictionary, premier: Dicti
 	check(app.route == "Classements" and app.management_ui.competition.tab == "revue" and titre_revue_visible(app), "Continuer ouvre la Revue de presse de la seconde carrière")
 	check(une.get("cle") == cle and une.get("resultat", {}).get("score") == [23, 12] and chapo != null and chapo.is_visible_in_tree() and chapo.text == une.get("chapo"), "Le compte rendu du 23–12 est affiché après l'import")
 	check(cle in app.get_meta(Arrivee.META_VUS, {}).get("presse", {}).get("articles", []), "Le compte rendu de la seconde carrière est marqué comme lu")
+	app._navigate("Bureau")
+	check(app.navigation_controller.history.any(func(etape): return etape.route == "Classements"), "Avant « Mes carrières », l'historique contient la lecture de la presse")
+	rejouer_reponse_carriere(app, "career_slots", premier, true, true, "Réception")
+	check(not app.navigation_controller.history.any(func(etape): return etape.route == "Classements"), "Après « Mes carrières », « Précédent » ne ramène pas les pages de l'autre carrière")
 
 func rejouer_reponse_carriere(app: Control, commande: String, modele_recu: Dictionary, ok := true, reopened := false, route := "") -> void:
 	app.last_command = commande
