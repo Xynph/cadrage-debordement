@@ -897,7 +897,7 @@ func scenario_liaison_plan(sc: Dictionary, k: int, i: int, suffixe: String) -> D
 	return {"index": int(sc.base) + i, "kind": str(scene.kind), "equipe": int(fait.scene.team), "duree": 3.0, "mouvement": 0.0, "coupe": false,
 		"horloge": str(sc.live.get("direct", {}).get("horloge", "")), "texte": str(fait.text), "score": [0, 0], "scene": scene}
 
-func scenario_liaison_envoyer(regie: Node, sc: Dictionary, cle: String, premier: int, dernier: int, plans: Array, en_pause: bool) -> void:
+func scenario_liaison_envoyer(regie: Node, sc: Dictionary, cle: String, premier: int, dernier: int, plans: Array, en_pause: bool, horloge_moteur: String = "") -> void:
 	var live: Dictionary = (sc.live as Dictionary).duplicate()
 	var direct: Dictionary = (live.get("direct", {}) as Dictionary).duplicate(true)
 	direct.erase("arret")
@@ -910,7 +910,16 @@ func scenario_liaison_envoyer(regie: Node, sc: Dictionary, cle: String, premier:
 	live["paused"] = en_pause
 	live["atBreak"] = false
 	live["finished"] = false
-	regie.receive(app.model, live)
+	if horloge_moteur.is_empty():
+		regie.receive(app.model, live)
+	else:
+		# Même entrée que la réponse du moteur au bouton Pause, avec son horloge en avance sur la liaison.
+		live["minute"] = int(horloge_moteur.trim_suffix("′"))
+		live["horloge"] = horloge_moteur
+		direct["horloge"] = horloge_moteur
+		var model: Dictionary = app.model.duplicate()
+		model["live"] = live
+		regie.view.update_frame(model)
 
 ## Une étape par image : la suivante part dès que la régie a fini la précédente (3D tenue en attente de la minute
 ## suivante, comme dans le jeu quand le moteur n'a pas encore répondu).
@@ -921,7 +930,15 @@ func scenario_liaison_pas(regie: Node, sc: Dictionary) -> void:
 			sc.etape = 1
 		1:
 			if regie.etat == regie.ATTENTE:
-				scenario_liaison_envoyer(regie, sc, "script-b", 2, 3, [scenario_liaison_plan(sc, 3, 3, "")], false)
+				var plans := [scenario_liaison_plan(sc, 3, 3, "")]
+				scenario_liaison_envoyer(regie, sc, "script-b", 2, 3, plans, false)
+				var heure_affichee: String = regie.view.clock.text
+				var heure_moteur := "17′" if heure_affichee != "17′" else "18′"
+				check(regie.etat == regie.JEU and regie.phase == "liaison" and not heure_affichee.is_empty(), "La pause est testée pendant une liaison, horloge affichée : " + heure_affichee)
+				scenario_liaison_envoyer(regie, sc, "script-b", 2, 3, plans, true, heure_moteur)
+				check(regie.gel and regie.phase == "liaison" and regie.view.clock.text == heure_affichee, "La pause fige la liaison à %s malgré l’avance du moteur à %s" % [heure_affichee, heure_moteur])
+				scenario_liaison_envoyer(regie, sc, "script-b", 2, 3, plans, false, heure_moteur)
+				check(not regie.gel and regie.phase == "liaison" and regie.view.clock.text == heure_affichee, "La reprise rend la main à la liaison sans changer l’horloge du plan")
 				sc.etape = 2
 		2:
 			if regie.etat == regie.ATTENTE and regie.phase == "jeu":

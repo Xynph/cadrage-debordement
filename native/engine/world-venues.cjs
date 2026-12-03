@@ -27,3 +27,6 @@ function factory({epcr,domestic}){
 module.exports=factory(data);
 module.exports.factory=factory;
 module.exports.data=data;
+module.exports.resolve=function resolveWorldVenue(publishedVenue,f,season,clubs){
+ return publishedVenue(f,season)??(f.venuePolicy==='centralised-super-round'?'Super Round · terrain commun':f.venueRegion==='Europe'?'Terrain désigné en Europe':f.venueDesignationPending||f.neutral?'Terrain désigné':clubs[f.homeId]?.stadium??null);
+};

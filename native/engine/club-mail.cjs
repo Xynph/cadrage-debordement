@@ -949,7 +949,8 @@ function factory() {
       counts[cat] = (counts[cat] || 0) + 1;
       if (c.player) players.add(c.player);
       received++;
-      st.mails.push({ id: 'mail-' + (++st.seq), type: c.type, date: d, f, vars: sanitize(c.vars || {}), player: c.player ? String(c.player) : null, ...(c.club != null && c.club !== '' ? { club: c.club } : {}), ...(typeof c.affaire === 'string' && c.affaire ? { affaire: c.affaire } : {}), status: (t.reponses || []).length ? 'nouveau' : 'info', choice: null });
+      const versionCourrier = t.declencheur === 'ds_contrats' && contractRulesVersion() > 0 ? { contrats: 1 } : {};
+      st.mails.push({ id: 'mail-' + (++st.seq), type: c.type, date: d, f, ...versionCourrier, vars: sanitize(c.vars || {}), player: c.player ? String(c.player) : null, ...(c.club != null && c.club !== '' ? { club: c.club } : {}), ...(typeof c.affaire === 'string' && c.affaire ? { affaire: c.affaire } : {}), status: (t.reponses || []).length ? 'nouveau' : 'info', choice: null });
       if (c.suite?.type === 'verdict_appel') st.suites.splice(st.suites.indexOf(c.suite), 1);
       // Mercato : faits annoncés dans ce courrier, ni répétés au suivant ni redonnés seuls.
       if (Array.isArray(c.vus) && c.vus.length) voir(st, s, c.vus);
@@ -1040,7 +1041,7 @@ function factory() {
         dont_xv_type: titulaires > 0 ? `, dont ${titulaires} de ton XV type` : '',
         dont_titulaires_habituels: titulaires > 0 ? `, dont ${titulaires} ${titulaires === 1 ? 'titulaire habituel' : 'titulaires habituels'}` : '' };
     }
-    let corps = fill(form.corps, vars);
+    let corps = fill(m.contrats || !form.corpsBase ? form.corps : form.corpsBase, vars);
     // Courrier en liste (mercato) : puces et titres vides retirés.
     // « 1er juillet » ne se coupe pas en fin de ligne (espace insécable).
     if (t.liste) corps = corps.split('\n').filter(l => l.trim() !== '•').join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/\b1er (?=\p{L})/gu, '1er ');
@@ -1053,7 +1054,7 @@ function factory() {
     return a ? { id, nom: a.nom, agence: a.agence } : null;
   }
   const SIGN = n => (n > 0 ? '+' : '−') + Math.abs(n);
-  function effectText(e, p = null, d = null) {
+  function effectText(e, p = null, d = null, mail = null) {
     const out = [], med = medicalEffects(e, p);
     if (med.rechute) out.push('Risque de rechute ' + SIGN(med.rechute.after - med.rechute.before) + ' (' + med.rechute.after + ' %)');
     if (med.retour) { const n = Math.abs(med.retour.delta); out.push('Retour ' + (med.retour.delta < 0 ? 'avancé' : 'retardé') + (date(d) ? ' au ' + shortDate(shift(d, med.retour.weeks * 7)) : n > 1 ? ' de ' + n + ' semaines' : " d'une semaine")); }
@@ -1079,7 +1080,10 @@ function factory() {
     if (e.suite) out.push('Suite dans ' + e.suite.jours + ' jours');
     if (e.specialiste) out.push('Retour possible au 7e jour, sans garantie');
     if (e.contratDS === 'annuler') out.push('Il partira à la fin de son contrat ; prime remboursée');
-    if (e.contratDS === 'forcer') out.push('Prolongation au salaire demandé');
+    if (e.contratDS === 'forcer') {
+      if (mail && !mail.contrats) out.push('Prolongation au salaire demandé');
+      else out.push(p && typeof dsContratsSalaireDemande === 'function' ? 'Prolongation à ' + money(dsContratsSalaireDemande(p)) + ' par semaine' : 'Prolongation');
+    }
     if (e.consigneDS) out.push('Consigne : ' + ({ econome: 'économe', jeunes: 'miser sur les jeunes', equilibre: 'équilibre' }[e.consigneDS] || e.consigneDS));
     return out.join(' · ');
   }
@@ -1230,14 +1234,14 @@ function factory() {
         const t = TYPES[m.type] || {}, r = render(m), cat = D.categories?.[t.categorie] || {};
         const chosen = (t.reponses || []).find(x => x.id === m.choice);
         const mail = { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
-          arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? (m.verdict ? chosen.resultat + ' ' + m.verdict : chosen.resultat) : null,
+          arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
         if (r.ligueId) mail.ligueId = r.ligueId;
         const agent = agentDuMail(m);
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
         if (m.status !== 'nouveau') return mail;
         const raisons = {};
-        mail.reponses = (t.reponses || []).map(x => { const raison = raisons[x.id] = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}, m.player ? S.clubs[S.club]?.players?.find(y => y.id === m.player) : null, todayOf(S) || m.date), disponible: !raison, raison, ouvrir: !!x.ouvrir, genre: genre(x) }; });
+        mail.reponses = (t.reponses || []).map(x => { const raison = raisons[x.id] = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}, m.player ? S.clubs[S.club]?.players?.find(y => y.id === m.player) : null, todayOf(S) || m.date, m), disponible: !raison, raison, ouvrir: !!x.ouvrir, genre: genre(x) }; });
         // Réponse que Gabi donnerait s'il recevait la délégation (null : pas de délégation possible).
         mail.adjoint = adjoint(S, m, x => !raisons[x.id])?.id ?? null;
         return mail;
@@ -1278,7 +1282,12 @@ function factory() {
     if (e.focus) s.collectiveFocus = e.focus;
     if (e.promesse) check(makePlayingPromise(p.id, e.promesse) === true, 'promesse refusée');
     if (e.promouvoir) check(promoteYouth(m.player) === true, 'promotion refusée');
-    if (e.contratDS) check(dsContratsAction(e.contratDS, m.player) === true, 'décision refusée');
+    if (e.contratDS) {
+      check(dsContratsAction(e.contratDS, m.player) === true, 'décision refusée');
+      if (e.contratDS === 'forcer' && !dsContratsHistorique()) {
+        m.verdict = 'À ' + nativeProlongations.conditionsSignature(dsContratsSalaireSuivant(p)) + '.';
+      }
+    }
     if (e.consigneDS) check(dsContratsAction(e.consigneDS, m.player) === true, 'consigne refusée');
     if (e.doublon || e.repos_liste) m.verdict = String(nativeSystems.domain('doublons').agir(s, m, e.doublon || e.repos_liste)).slice(0, 190);
     if (e.orientation) check(investOrienter(e.orientation) === true, 'répartition refusée');
@@ -1308,6 +1317,10 @@ function factory() {
     }
   }
 
+  function resultatReponse(m, r) {
+    if (m.verdict) return r.resultat + ' ' + m.verdict;
+    return !m.contrats && r.resultatBase ? r.resultatBase : r.resultat;
+  }
   function execute(command, payload) {
     check(typeof S !== 'undefined' && !!S, 'aucune carrière');
     check(command === 'club_mail_reply', 'commande inconnue');
@@ -1326,7 +1339,7 @@ function factory() {
     m.choice = r.id;
     if (delegue) m.delegue = true;
     validate(S);
-    return { clubMailReply: { id: m.id, choice: r.id, delegue, resultat: m.verdict ? r.resultat + ' ' + m.verdict : r.resultat, ouvrir: !delegue && !!r.ouvrir, ecran: r.ecran || TYPES[m.type].ecran || null, joueur: m.player } };
+    return { clubMailReply: { id: m.id, choice: r.id, delegue, resultat: resultatReponse(m, r), ouvrir: !delegue && !!r.ouvrir, ecran: r.ecran || TYPES[m.type].ecran || null, joueur: m.player } };
   }
 
   // Après chaque commande : une réception par jour de calendrier (carrière Monde journalière, saison ouverte).
@@ -1352,6 +1365,7 @@ function factory() {
       check(obj(m) && /^mail-\d{1,9}$/.test(m.id) && !ids.has(m.id) && Number(m.id.slice(5)) <= st.seq && TYPES[m.type] !== undefined && date(m.date) && int(m.f, 0, 20) && obj(m.vars) && (m.player === null || text(m.player, 180)) && STATUS.includes(m.status), 'mail invalide');
       check(m.status === 'repondu' ? (TYPES[m.type].reponses || []).some(x => x.id === m.choice) : m.choice === null, 'réponse enregistrée invalide');
       check(m.verdict === undefined || text(m.verdict, 200), 'verdict invalide');
+      check(m.contrats === undefined || (m.contrats === 1 && TYPES[m.type].declencheur === 'ds_contrats'), 'version du courrier invalide');
       check(m.delegue === undefined || (m.delegue === true && m.status === 'repondu'), 'délégation invalide');
       check(m.club === undefined || int(m.club, 0, 1e9) || text(m.club, 40), 'club du mail invalide');
       check(m.affaire === undefined || text(m.affaire, 80), 'affaire du mail invalide');

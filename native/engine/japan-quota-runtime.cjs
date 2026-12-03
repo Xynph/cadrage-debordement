@@ -191,8 +191,8 @@ function factory(eligibility){
    if(activeClub(S,S.club)&&!nominations(S,club(),S.lineup,S.reserves))errors.push('League One : vérifie les inscriptions et les quotas de la feuille (14 A-1, au plus 6 B/C).');
    return errors;
   };
-  promoteCover=function(){
-   if(!activeClub(S,S.club))return originalCover();
+  promoteCover=function(apercu=false){
+   if(!activeClub(S,S.club))return originalCover(apercu);
    if(S.live)return;
    repairSheet();
    const vacancy=[...S.lineup,...S.reserves].map((id,i)=>id?null:i).filter(i=>i!==null);
@@ -204,6 +204,7 @@ function factory(eligibility){
     p.rating=rand(52,61);p.age=19;p.condition=100;p.salary=COVER_WEEKLY_SALARY;delete p.skills;
     ensureSkills(p);ensureContract(p);ensureDevelopment(p);club().players.push(p);list[bench?i-15:i]=p.id;
    }
+   if(apercu)return;
    if(vacancy.length)news(vacancy.length+' espoir(s) promu(s) pour compléter la feuille de match.');
    save();render();toast(vacancy.length?vacancy.length+' espoir(s) rejoint le groupe.':'Ta feuille de match est complète.');
   };

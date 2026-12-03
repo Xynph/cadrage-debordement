@@ -140,11 +140,23 @@ module.exports=function nativeGestion(command,p){
   requireThat(count<=professionalPlaces(),'Effectif trop important pour promouvoir ces joueurs.');
   const lineup=S.lineup,bench=S.reserves;
   if(!historical){S.lineup=sheet.lineup;S.reserves=sheet.bench;}
+  let signes;
   try{
+   if(Object.hasOwn(p,'expectedTotalWeeklySalary')){
+    const contracts=typeof budgetDevisRenforts==='function'&&budgetActif()&&budgetMonde()?budgetDevisRenforts():null;
+    const total=contracts?contracts.reduce((sum,c)=>sum+c.salary,0):count*(typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():COVER_WEEKLY_SALARY);
+    requireThat(p.expectedTotalWeeklySalary===total&&(!Object.hasOwn(p,'expectedContracts')||
+     contracts&&Array.isArray(p.expectedContracts)&&p.expectedContracts.length===contracts.length&&
+     contracts.every((c,i)=>p.expectedContracts[i]?.id===c.id&&p.expectedContracts[i]?.salary===c.salary&&p.expectedContracts[i]?.slot===c.slot)),
+     'La feuille a changé. Consulte le nouveau devis de renfort.');
+   }
+   const avant=club().players.length;
    promoteCover();
    requireThat(sheetErrors().length===0,'La promotion ne permet pas de compléter une feuille qualifiée.');
+   signes=club().players.slice(avant);
   }finally{if(!historical){S.lineup=lineup;S.reserves=bench;}}
-  const coverSalary=typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():COVER_WEEKLY_SALARY,totalWeeklySalary=count*coverSalary;
+  const totalWeeklySalary=signes.reduce((sum,joueur)=>sum+joueur.salary,0);
+  const coverSalary=signes.every(joueur=>joueur.salary===signes[0]?.salary)?signes[0]?.salary:null;
   return {coverage:{count,weeklySalary:coverSalary,totalWeeklySalary,message:`${count} renfort${count===1?'':'s'} signé${count===1?'':'s'}. Salaires supplémentaires de ${totalWeeklySalary.toLocaleString('fr-FR')} € par semaine.`+(historical?' Feuille à 23 complète.':'')}};
  }
  // Recrutement et prolongation : corps partagé nativeContratSigner (plus bas, global de la VM), aussi appelé par la
@@ -179,7 +191,7 @@ module.exports=function nativeGestion(command,p){
 module.exports.contratSigner=function nativeContratSigner(command,p,options){
  const requireThat=(ok,message)=>{if(!ok)throw Error(message);};
  const sansTon=options?.sansTon===true;
- requireThat(p.confirmed===true,'Confirme le salaire, la durée et la prime avant cette offre.');requireThat(typeof p.playerId==='string'&&Number.isInteger(p.salary)&&p.salary>=(typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():1000)&&p.salary<=100000&&[1,2,3].includes(p.years)&&(p.role===undefined||['titulaire','rotation','espoir','appoint'].includes(p.role))&&(p.prime===undefined||Number.isSafeInteger(p.prime))&&(p.clause===undefined||['sans','haute','moyenne','basse'].includes(p.clause)),'Offre invalide.');
+ requireThat(p.confirmed===true,'Confirme le salaire, la durée et la prime avant cette offre.');requireThat(typeof p.playerId==='string'&&Number.isInteger(p.salary)&&p.salary>=(typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():1000)&&p.salary<=CONTRACT_MAX_WEEKLY_WAGE&&[1,2,3].includes(p.years)&&(p.role===undefined||['titulaire','rotation','espoir','appoint'].includes(p.role))&&(p.prime===undefined||Number.isSafeInteger(p.prime))&&(p.clause===undefined||['sans','haute','moyenne','basse'].includes(p.clause)),'Offre invalide.');
  const kind=command==='recruit'?'recruit':'renew',target=talkPlayer(p.playerId,kind);requireThat(target,'Joueur indisponible ou offre périmée.');
  // Calendrier du recrutement (calendrier-mutations.cjs) : joueurs sans club jusqu'au 31 décembre, deux supplémentaires en
  // janvier ; un joueur qui a signé un pré-contrat ailleurs ne se prolonge plus.
@@ -198,7 +210,7 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  // Rôle promis (role-contrat.cjs, idée 16) : Espoir à 21 ans et moins, Appoint refusé par un ambitieux ; le rôle règle la
   // demande de salaire pendant la négociation (+5 % par cran au-dessus du rôle attendu, −4 % par cran en dessous).
   const refusRole=p.role&&typeof roleContratRefus==='function'?roleContratRefus(target,p.role):'';requireThat(!refusRole,refusRole);
-  const negocier=()=>negotiateContract(p.playerId,kind,p.salary,p.years);
+  const negocier=()=>negotiateContract(p.playerId,kind,p.salary,p.years,{role:p.role,clause:extras?.niveau,clauseMontant:extras?.montant,signatureImmediate:true});
   // Ton donné à l’agent et relation (ton-agent.cjs, idée 24) : patience cachée (2 à 5 propositions) pour cette journée, relation selon l’issue.
   const negocierTon=()=>!sansTon&&typeof tonAgentNegocier==='function'?tonAgentNegocier(p.playerId,kind,negocier,p.salary):negocier();
   requireThat(p.role&&typeof roleContratAvec==='function'?roleContratAvec(target,p.role,negocierTon):negocierTon(),'Offre refusée : durée, joueur ou négociation indisponible.');
@@ -217,6 +229,6 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  // Le président reprend la main si l'achat fait passer la trésorerie sous la réserve (president-reprise.cjs),
  // sauf pour un achat dans l'enveloppe de transferts fixée par le conseil.
  if(kind==='recruit'&&talk.status==='signed'&&typeof repriseApresAchat==='function'&&!(typeof budgetTransfertsExempte==='function'&&budgetTransfertsExempte()))repriseApresAchat(club(),avant);
- return {negotiation:{playerId:p.playerId,status:talk.status,message:talk.status==='signed'?'Contrat signé.':talk.message,fee:talk.fee,salary:talk.acceptedSalary,years:talk.years,...(extras?{clause:extras.niveau,clauseMontant:extras.montant}:{})}};
+ return {negotiation:{playerId:p.playerId,status:talk.status,message:talk.status==='signed'?'Contrat signé.':talk.message,fee:talk.fee,salary:talk.demandeExterne??talk.acceptedSalary,years:talk.years,...(extras?{clause:extras.niveau,clauseMontant:extras.montant}:{})}};
  }finally{if(extras)clausesFin();}
 };

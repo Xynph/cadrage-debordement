@@ -19,10 +19,11 @@ const MainNavigation = preload("res://main_navigation.gd")
 const MainDialogues = preload("res://main_dialogues.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
+const FicheClub = preload("res://ui/immersive08/club_sheet_canvas.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
-const READ_ONLY_COMMANDS := ["club_sheet"]
+const READ_ONLY_COMMANDS := ["club_sheet", "national_edition"]
 
 ## Réponse du moteur, après la pose éventuelle du panneau d'entrée dans le direct (main.gd, _receive_model).
 static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
@@ -66,8 +67,15 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	SquadViews.U.sync(m, m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"])
 	if m.bridge.last_response_ok and m.last_command in ["new_career","import","recover_profile","restore_checkpoint"]:
 		if is_instance_valid(m.navigation_controller): m.navigation_controller.reset()
+		FicheClub.invalidate(m)
 		for key in ["press_draft_context", "press_draft_choices", "press_mail_origin"]:
 			if m.has_meta(key): m.remove_meta(key)
+	elif response_ok and (received_command == "finish_round" or (_result_confirmed(value) and not _result_confirmed(model_before))):
+		FicheClub.invalidate(m)
+	elif response_ok and received_command == "academy_loan":
+		var loans: Array = value.get("clubLife", {}).get("academyPathways", {}).get("loans", [])
+		var loan: Dictionary = loans.back() if not loans.is_empty() else {}
+		FicheClub.invalidate(m, [int(loan.from), int(loan.to)] if loan.has("from") and loan.has("to") else [])
 	if m.model.get("meta", {}).get("catalogue") is Array:
 		m.catalogue = m.model.meta.catalogue.duplicate(true)
 	m.waiting = false
@@ -168,6 +176,10 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		m._command(next.command, next.payload, next.get("target_route", ""))
 	# Fiche cliquée pendant cette requête (navigation_controller.open_entity) : ouverte maintenant que la page est à jour.
 	if is_instance_valid(m.navigation_controller): m.navigation_controller.call_deferred("reprendre_differee")
+
+static func _result_confirmed(model: Dictionary) -> bool:
+	var cadence: Variant = model.get("meta", {}).get("calendarCadence")
+	return cadence is Dictionary and cadence.get("resultConfirmed", false) == true
 
 static func record_timing(m: Control, command: String, receive_us: int) -> void:
 	if not m._timing_trace: return

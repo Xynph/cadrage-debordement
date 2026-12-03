@@ -59,8 +59,9 @@ pannes ; conserver un export sur un autre support reste recommandé.
 
 - `tests/profile-safety.cjs` : 8 tests de fichiers, quotas, corruption,
   chemins, liens, préparation interrompue, refus disque et déduplication.
-- `tests/profile-safety-worker.cjs` : 7 scénarios moteur reçus (5 scénarios
-  communs/mondiaux, plus aller-retour A→B→A→B et adaptation à la reprise).
+- `tests/profile-safety-worker.cjs`, `-2.cjs` et `-3.cjs` : 7 scénarios moteur
+  reçus (5 scénarios communs/mondiaux, plus aller-retour A→B→A→B et adaptation
+  à la reprise).
   L'action suivante après restauration est comparée à un moteur témoin de B.
   Les refus d'import et de publication sont contrôlés octet par octet.
 - `tests/godot-profile-safety.cjs` : 15 contrôles sans fenêtre dans la vraie

@@ -100,9 +100,12 @@ l'inverse. Ordre conseillé : 1) progression par qualités, 2) Niveau calculé �
   autres clubs : milieu de la fourchette d'observation (player-knowledge) + la même erreur.
 - **Lettre** : référence = moyenne estimée de nos 15 meilleurs = **B** ; 1 cran = 2 points ; bornée E- … S+.
   Un joueur baisse de lettre si on recrute meilleur que lui. Le potentiel utilise la même échelle.
-- **Palier** (absolu, vague) : Niveau amateur < 60 ≤ Niveau pro < 72 ≤ Haut niveau < 82 ≤ Élite (XV moyens du Monde :
-  Champ/Nationale 63-65, Pro D2 75, Japon D1 78, Top 14/Prem/URC/SRP 83-85). Fourchette du staff à cheval →
-  « Entre pro et haut niveau ».
+- **Palier** (absolu, décision de Léo du 03/12) : Amateur < 57 ≤ Semi-pro < 69 ≤ Professionnel < 77,5 ≤ Haut niveau
+  < 84,5 ≤ Élite < 88 ≤ Classe mondiale. Toujours **un seul nom**, celui de l'estimation centrale du staff (la pastille
+  double de lettres, elle, reste). Un club est jugé sur son **XV** (les meilleurs à chaque poste de départ), pas sur
+  tout l'effectif. Mesure du 03/12 sur les XV du Monde (min / médiane / max) : Champ 56,5/63/67, Nationale 60/64/68,
+  Japon D2 57/67/70, Pro D2 70/74/77, Japon D1 69/76/80, Super Rugby 80/82/85, URC 78/82/90, Prem 78/85/87,
+  Top 14 78/85/89. Joueurs de la base : environ 2 % en Classe mondiale.
 - **Phrase de potentiel** : marge ≥ 9 beaucoup / ≥ 3,5 de la marge / sinon peu ; 31 ans et plus sans marge : déclin ;
   fourchette trop large : staff incertain. 3-4 tournures par cran, tirées par empreinte (staff, joueur).
 - Palette des lettres validée par Léo (texte clair sur les sombres, foncé sur C/C+/B+, blanc sur E+/D+/A+/S+).
