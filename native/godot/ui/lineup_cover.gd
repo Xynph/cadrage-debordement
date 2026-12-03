@@ -41,6 +41,9 @@ static func detail(quote: Dictionary) -> String:
 
 ## Commande de signature (confirmée) : le moteur vérifie que les places attendues sont toujours les mêmes.
 static func sign(app: Control, quote: Dictionary) -> void:
+	signer(app, quote)
+
+static func signer(app: Control, quote: Dictionary) -> void:
 	var offer := {"confirmed": true, "expectedSlots": quote.slots.duplicate(), "expectedTotalWeeklySalary": quote.totalWeeklySalary}
 	if quote.has("contracts"):
 		offer.expectedContracts = quote.contracts.duplicate(true)
@@ -48,4 +51,4 @@ static func sign(app: Control, quote: Dictionary) -> void:
 
 static func confirm(app: Control, quote: Dictionary) -> void:
 	var offer := quote.duplicate(true)
-	app.confirm("Renforts d’urgence", detail(offer), func(): sign(app, offer), true)
+	app.confirm("Renforts d’urgence", detail(offer), func(): signer(app, offer), true)
