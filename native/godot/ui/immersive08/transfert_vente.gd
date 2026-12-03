@@ -113,7 +113,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	_acheteur(app, fond, 6.0, club, nom_acheteur, offre, etat)
 	_offre(fond, 6.0 + LIGNE, fee, offre, a, etat)
 	var avant: Dictionary = T.cache(app).avant.get(id, {})
-	_budget(app, fond, 6.0 + 2.0 * LIGNE, offre, a, etat, avant, fee)
+	_budget(app, fond, 6.0 + 2.0 * LIGNE, offre, a, etat, fee)
 	_effectif(app, fond, 6.0 + 3.0 * LIGNE, etat, joueur, player_id, avant)
 	_climat(fond, 6.0 + 4.0 * LIGNE, offre, avant)
 	_mutations(app, fond, 6.0 + 5.0 * LIGNE, offre, a)
@@ -193,30 +193,30 @@ static func _offre(fond: Control, y: float, fee: float, offre: Dictionary, a: Di
 		var jugement := jugement_offre(fee, valeur)
 		T.pastille(fond, x + 74, y + 16, str(jugement[0]), jugement[1], str(jugement[2]), "Transfert_vente_jugement")
 
-static func _budget(app: Control, fond: Control, y: float, offre: Dictionary, a: Dictionary, etat: String, avant: Dictionary, fee: float) -> void:
+static func _budget(app: Control, fond: Control, y: float, offre: Dictionary, a: Dictionary, etat: String, fee: float) -> void:
 	var instant := instantane(app)
 	var retour := int(offre.get("budgetReturn", 0)) if not offre.is_empty() else 0
 	var maintenant := int(instant.disponible)
-	var ancien := maintenant
-	var nouveau := maintenant + retour
-	var delta := retour
+	var ancien: Variant = maintenant
+	var nouveau: Variant = maintenant + retour
+	var delta: Variant = retour
 	if etat == "conclue":
-		ancien = int(avant.get("disponible", maintenant)) if not avant.is_empty() else maintenant
-		nouveau = maintenant
-		delta = nouveau - ancien
+		var accord: Dictionary = a.get("accord", {}) if a.get("accord") is Dictionary else {}
+		ancien = accord.get("budgetAvant")
+		nouveau = accord.get("budgetApres")
+		delta = accord.get("budgetRendu")
 	elif not ["recue", "relevee"].has(etat):
 		delta = 0
 		nouveau = maintenant
-	if delta > 0:
+	if delta != null and int(delta) > 0:
 		T.chiffre(fond, 380, y + 52, "▲ " + T.argent(delta), Charte.GAIN, 38, 260).name = "Transfert_vente_budget_delta"
-	elif etat in ["recue", "relevee", "conclue"]:
+	elif delta != null and etat in ["recue", "relevee", "conclue"]:
 		T.pastille(fond, 380, y + 16, "Enveloppe au plafond" if etat != "conclue" else "Budget inchangé", Charte.IVOIRE_2, "shield", "Transfert_vente_budget_plafond")
 	else:
-		# Offre refusée, retirée ou expirée : rien ne revient au budget.
 		T.chiffre(fond, 380, y + 52, "—", Charte.IVOIRE_3, 38, 120).name = "Transfert_vente_budget_aucun"
-	if delta > 0 or etat in ["recue", "relevee", "conclue"]:
+	if nouveau != null and etat in ["recue", "relevee", "conclue"]:
 		T.texte(fond, 680, y + 41, "Disponible", Charte.IVOIRE_2, 19, 130)
-		T.chiffre_barre(fond, 840, y + 48, T.argent(ancien), 28).name = "Transfert_vente_budget_avant"
+		if ancien != null: T.chiffre_barre(fond, 840, y + 48, T.argent(ancien), 28).name = "Transfert_vente_budget_avant"
 		T.chiffre(fond, 1070, y + 50, T.argent(nouveau), Charte.IVOIRE, 34, 240).name = "Transfert_vente_budget_apres"
 	if etat in ["recue", "relevee"]: T.pastille(fond, 1330, y + 16, "Caisse +" + T.argent(fee), Pieces.VERT, "money", "Transfert_vente_caisse")
 

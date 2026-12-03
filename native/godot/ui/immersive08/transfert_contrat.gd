@@ -114,7 +114,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		_ferme(app, cadre, droite, a, statut)
 	var abandon: Callable = (func(): T.envoyer(app, "affaire_abandonner", {"id": id})) if statut == "a_traiter" and not id.is_empty() else Callable()
 	var gauche := T.pied(app, cadre, "contrat", func(): Pages.retour(app), abandon, "Se retirer" if en_lice else "Abandonner")
-	if (etape >= 4 or statut == "conclu") and statut != "perdu":
+	if (etape >= 4 or statut == "conclu") and statut not in ["perdu", "abandonne"]:
 		T.action(cadre, Rect2(gauche - 340, T.PIED_Y, 320, 52), "Accord à signer →", "Transfert_contrat_suite", func(): T.ouvrir_affaire(app, a), true)
 	var refus: Array = d.get("refus", []) if d.get("refus") is Array else []
 	cadre.set_meta("page", {"etape": "contrat", "joueur": player_id, "cases": cases, "reaction": reaction, "statut": statut, "libre": libre, "affaire": id, "rival": str(T.rival_de(a).get("statut", "")),

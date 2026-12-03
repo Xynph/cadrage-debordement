@@ -861,7 +861,19 @@ function factory() {
     const st = ensure(s), F = facts(s, d);
     // Première réception (nouvelle carrière, ancienne sauvegarde) : mémoire seule, aucun mail.
     const first = st.last === null;
-    for (const m of st.mails) if (m.status === 'nouveau' && d > shift(m.date, C.delaiReponse ?? 7)) m.status = 'classe';
+    // Une signature ne peut être annoncée qu'une fois tant que son dossier est conservé.
+    const signatures = new Set(Object.values(s.affairesTransferts?.affaires || {})
+      .filter(a => a.sens === 'achat' && a.statut === 'conclu')
+      .map(a => 'affaire_signature' + (a.libre === true ? '_libre' : '') + ':sig:' + a.id));
+    const annoncees = new Set((st.memo.signatures || []).filter(key => signatures.has(key)));
+    for (const key of signatures) if (st.sent[key]) annoncees.add(key);
+    for (const m of st.mails) {
+      if (m.status === 'nouveau' && d > shift(m.date, C.delaiReponse ?? 7)) m.status = 'classe';
+      if (!m.affaire) continue;
+      const key = m.type + ':sig:' + m.affaire;
+      // Une ancienne boîte peut encore contenir la lettre dont la trace a déjà été élaguée.
+      if (signatures.has(key)) annoncees.add(key);
+    }
     const candidates = [];
     if (!first) {
       const context = clubVars(F);
@@ -888,7 +900,7 @@ function factory() {
       if (received >= (C.maxParJour ?? 3)) break;
       const t = TYPES[c.type]; if (!t) continue;
       const key = c.type + ':' + c.key, cat = t.categorie;
-      if (!c.suite && st.sent[key]) continue;
+      if (!c.suite && (st.sent[key] || annoncees.has(key))) continue;
       if (!c.suite && t.intervalle && st.memo.lastType?.[c.type] && d < shift(st.memo.lastType[c.type], t.intervalle)) continue;
       if (!c.suite && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
       // Un même joueur n'écrit (ou n'est cité) qu'une fois par jour.
@@ -899,6 +911,7 @@ function factory() {
       st.memo.lastF[c.type] = f;
       st.memo.lastType[c.type] = d;
       st.sent[key] = d;
+      if (signatures.has(key)) annoncees.add(key);
       counts[cat] = (counts[cat] || 0) + 1;
       if (c.player) players.add(c.player);
       received++;
@@ -908,6 +921,8 @@ function factory() {
     }
     remember(s, st, F);
     st.memo.season = s.season;
+    if (annoncees.size) st.memo.signatures = [...annoncees];
+    else delete st.memo.signatures;
     // Mémoire bornée : sujets récents, boîte plafonnée (les demandes en attente restent).
     const horizon = shift(d, -(C.memoire ?? 150));
     for (const [k, v] of Object.entries(st.sent)) if (v < horizon) delete st.sent[k];
@@ -1254,6 +1269,8 @@ function factory() {
     }
     for (const su of st.suites) check(obj(su) && TYPES[su.type] !== undefined && date(su.date) && text(su.key, 200) && (su.player === null || su.player === undefined || text(su.player, 180)) && obj(su.vars), 'suite invalide');
     for (const [k, v] of Object.entries(st.sent)) check(text(k, 300) && date(v), 'mémoire invalide');
+    const signatures = st.memo.signatures;
+    check(signatures === undefined || Array.isArray(signatures) && signatures.every(k => text(k, 300) && /^affaire_signature(?:_libre)?:sig:/.test(k)), 'mémoire des signatures invalide');
     return true;
   }
 

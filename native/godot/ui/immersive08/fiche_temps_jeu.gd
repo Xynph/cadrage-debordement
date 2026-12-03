@@ -71,9 +71,12 @@ static func _ouvrir_historique(app: Control) -> void:
 	app.management_ui.immersive_player_tab = 2
 	app.render()
 
-static func _prolonger(app: Control, player: Dictionary) -> void:
+static func _prolongation_disponible(app: Control, player: Dictionary) -> bool:
 	var renewal: Dictionary = player.get("renewal", {}) if player.get("renewal") is Dictionary else {}
-	if bool(renewal.get("available", false)) and app._live().is_empty(): app.SquadViews.contract(app, player, false)
+	return bool(renewal.get("available", false)) and app._live().is_empty()
+
+static func _prolonger(app: Control, player: Dictionary) -> void:
+	if _prolongation_disponible(app, player): app.SquadViews.contract(app, player, false)
 
 static func _court(nom: String) -> String:
 	var mots := Array(nom.split(" ", false)).filter(func(m: String): return m != "XV" and m.length() > 2)
@@ -128,12 +131,12 @@ static func contrat(card: Panel, app: Control, player: Dictionary, largeur: floa
 	for i in lignes.size():
 		var l: Array = lignes[i]
 		var action := Callable()
-		if i == 4: action = func(): _prolonger(app, player)
+		if i == 4 and _prolongation_disponible(app, player): action = func(): _prolonger(app, player)
 		elif i == 5: action = func(): _ouvrir_historique(app)
 		_ligne(card, i, y0 + i * pas, pas, largeur, l[0], l[1], l[2], "TempsJeuContrat" + str(i), action, 24 if pas >= 50 else 21)
 	var renewal: Dictionary = player.get("renewal", {}) if player.get("renewal") is Dictionary else {}
 	var offre: Button = Kit.bouton_ivoire(card, Rect2(24, y0 + lignes.size() * pas + 12, largeur - 48, 46), "Proposer une prolongation", func(): app.SquadViews.contract(app, player, false), "OfferRenewal")
-	offre.disabled = not renewal.get("available", false) or not app._live().is_empty()
+	offre.disabled = not _prolongation_disponible(app, player)
 	if renewal.has("reason"): offre.tooltip_text = str(renewal.reason)
 
 static func primes(card: Panel, app: Control, player: Dictionary, largeur: float, pas: float, y0: float) -> void:
@@ -154,7 +157,7 @@ static func primes(card: Panel, app: Control, player: Dictionary, largeur: float
 	for i in lignes.size():
 		var l: Array = lignes[i]
 		var action := Callable()
-		if l[3] == "prolonger": action = func(): _prolonger(app, player)
+		if l[3] == "prolonger" and _prolongation_disponible(app, player): action = func(): _prolonger(app, player)
 		elif l[3] == "temps": action = func(): _ouvrir_historique(app)
 		_ligne(card, i, y0 + i * pas, pas, largeur, l[0], l[1], l[2], "TempsJeuPrime" + str(i), action, 24 if pas >= 50 else 21)
 
@@ -170,7 +173,8 @@ static func temps(card: Panel, app: Control, player: Dictionary, largeur: float)
 	var zone_role := Control.new()
 	card.add_child(zone_role)
 	D.place(zone_role, Rect2(16, 68, 430, 70))
-	Pieces.rendre_cliquable(zone_role, Vector2(430, 70), func(): _prolonger(app, player), "TempsJeuRoleLien", "Rôle promis", "", Charte.RAYON_PETIT)
+	if _prolongation_disponible(app, player):
+		Pieces.rendre_cliquable(zone_role, Vector2(430, 70), func(): _prolonger(app, player), "TempsJeuRoleLien", "Rôle promis", "", Charte.RAYON_PETIT)
 	var promis := not bool(tj.get("deduit", true))
 	var saison: Variant = tj.get("saison")
 	_pilule(card, Rect2(24, 146, 230, 34), ("Promis " + G.contract_year(int(saison) - 1)) if promis and (saison is int or saison is float) else "Hiérarchie au poste", c, false, 17, "TempsJeuOrigine")

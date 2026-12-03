@@ -106,16 +106,29 @@ function venteRaisonListe(p,loans=venteLoans()){
 // professionnels (espoirs appelés exclus, blessures et suspensions ignorées) doivent encore tenir une feuille de 23
 // (premières lignes comprises, même composition que buildSheet) ; garde par famille inchangée. Raison du refus, ou ''.
 const VENTE_BANC=[1,0,2,3,5,8,9,10];
-function venteFeuilleManque(p,c=club()){
- const pros=c.players.filter(q=>q.id!==p.id&&!q.espoirLoan).map(q=>({...q,injury:0,suspension:0,condition:100}));
+function venteDepartsConclus(){
+ const departs=new Map();
+ const ajouter=(clubId,id)=>{if(!departs.has(clubId))departs.set(clubId,new Set());departs.get(clubId).add(id);};
+ for(const a of venteEtat().accords)ajouter(a.sens==='achat'?a.seller:a.clubId,a.playerId);
+ if(typeof calIAListe==='function'){
+  for(const a of calIAListe('accordsIA'))if(a.saison===S.season)ajouter(a.vendeurId,a.playerId);
+  for(const a of calIAListe('ia'))if(a.saison===S.season&&a.etat==='signe')ajouter(a.vendeurId,a.playerId);
+ }
+ if(typeof calJoueMouvements==='function')for(const a of calJoueMouvements())ajouter(a.de,a.playerId);
+ return departs;
+}
+const venteRestants=(p,c,departs=venteDepartsConclus().get(c.id))=>c.players.filter(q=>q.id!==p.id&&!departs?.has(q.id));
+function venteFeuilleManque(p,c=club(),restants=venteRestants(p,c)){
+ const pros=restants.filter(q=>!q.espoirLoan).map(q=>({...q,injury:0,suspension:0,condition:100}));
  const sh=buildSheet({...c,players:pros});
  return [...new Set(sh.lineup.concat(sh.bench).flatMap((x,i)=>x?[]:[POS[i<15?i:VENTE_BANC[i-15]].toLowerCase()]))];
 }
-function venteGarde(p,c=club()){
- if(c.id===S.club&&typeof buildSheet==='function'){const manque=venteFeuilleManque(p,c);if(manque.length)return 'Après ce départ, tu ne pourrais plus aligner une feuille de 23 complète (manque : '+manque.join(', ')+').';}
- else{const min=venteMinimum();if(c.players.length<=min)return 'Tu dois garder au moins '+min+' joueurs professionnels.';}
- if(p.fam===0&&c.players.filter(q=>q.id!==p.id&&q.pos===p.pos).length<2)return 'Tu dois garder au moins deux piliers de chaque côté.';
- if(c.players.filter(q=>q.id!==p.id&&q.fam===p.fam).length<2)return 'Tu dois garder au moins deux joueurs de cette famille de poste.';
+function venteGarde(p,c=club(),departs){
+ const restants=venteRestants(p,c,departs);
+ if(c.id===S.club&&typeof buildSheet==='function'){const manque=venteFeuilleManque(p,c,restants);if(manque.length)return 'Après ce départ, tu ne pourrais plus aligner une feuille de 23 complète (manque : '+manque.join(', ')+').';}
+ else{const min=venteMinimum();if(restants.length<min)return 'Tu dois garder au moins '+min+' joueurs professionnels.';}
+ if(p.fam===0&&restants.filter(q=>q.pos===p.pos).length<2)return 'Tu dois garder au moins deux piliers de chaque côté.';
+ if(restants.filter(q=>q.fam===p.fam).length<2)return 'Tu dois garder au moins deux joueurs de cette famille de poste.';
  return '';
 }
 // Mention JIFF (non bloquante) : « Tu garderas n JIFF. » si le joueur compte pour le quota.
@@ -177,7 +190,7 @@ function venteExecuterAccords(quand){
   if(a.paye){if(venteExecuterPaye(a))n++;continue;}
   const p=player(a.playerId),buyer=S.clubs[a.buyer];
   const base={joueur:a.joueur,acheteur:buyer?.name||a.acheteur,montant:a.fee,playerId:a.playerId,buyerId:a.buyer};
-  const raison=!p?'Le joueur ne fait plus partie de l’effectif.':!buyer?'Le club acheteur n’existe plus.':(quand?'':venteGarde(p))||(buyer.cash<a.fee||professionalPlaces(buyer)<=0?buyer.name+' n’a plus les moyens ou plus de place dans son effectif.':'');
+  const raison=!p?'Le joueur ne fait plus partie de l’effectif.':!buyer?'Le club acheteur n’existe plus.':(quand?'':venteGarde(p,club(),null))||(buyer.cash<a.fee||professionalPlaces(buyer)<=0?buyer.name+' n’a plus les moyens ou plus de place dans son effectif.':'');
   if(raison){venteEvenement({type:'annulee',raison,...base});transferEvent('L’accord avec '+base.acheteur+' pour '+a.joueur+' tombe : '+raison.replace(/\\.$/,'')+'.');continue;}
   setupEconomy();const e=S.economy,id='accord-'+a.id;
   e.offers=e.offers.filter(o=>o.playerId!==p.id);e.offers.push({id,playerId:p.id,buyer:buyer.id,fee:a.fee,expires:e.week});
@@ -230,6 +243,7 @@ function venteRaisonAccepter(o){
  if(!p||!buyer||o.expires<e.week)return 'Cette offre n’est plus disponible.';
  if(venteAccord(p.id))return 'Un accord est déjà conclu pour ce joueur.';
  const rt=typeof calRaisonRetraite==='function'?calRaisonRetraite(p):'';if(rt)return rt;
+ if(typeof calIndemnite==='function'&&o.fee>calIndemnite(p,o.fee))return 'Le plafond de l’indemnité est dépassé.';
  const g=venteGarde(p);if(g)return g;
  // v2 (accord encaissé tout de suite, joueur au 1er juillet) : réserve de l'acheteur après l'indemnité et place de sa saison
  // suivante (arrivées et départs conclus compris), vérifiées à l'accord.
@@ -337,7 +351,7 @@ function venteRepondre(p){
  if(p.action==='counter'){
   const r=venteRaisonRelance(o);if(r)throw Error(r);
   const fee=nativeVenteJoueurs.relance(o.fee,p.percent,venteReglages()),max=nativeVenteJoueurs.plafond(o.fee,buyer.cash,venteBesoin(buyer,j),venteReglages());
-  if(fee>max||fee>buyer.cash||professionalPlaces(buyer)<=0){
+  if(fee>max||fee>buyer.cash||professionalPlaces(buyer)<=0||typeof calIndemnite==='function'&&fee>calIndemnite(j,fee)){
    S.economy.offers=S.economy.offers.filter(x=>x.id!==o.id);
    const message=buyer.name+' retire son offre pour '+j.name+' après ta demande de '+venteEuros(fee)+'.';
    transferEvent(message);

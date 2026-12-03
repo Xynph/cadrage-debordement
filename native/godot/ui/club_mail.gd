@@ -94,7 +94,7 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 			if deferred: Transfert.call_deferred("ouvrir_affaire", app, trouvee, Transfert.origine(app))
 			else: Transfert.ouvrir_affaire(app, trouvee, Transfert.origine(app))
 			return ""
-		if ecran == "affaire": return "Recrutement"
+		return "Recrutement"
 	match ecran:
 		"infirmerie", "contrats":
 			var roster := U.defaults()
