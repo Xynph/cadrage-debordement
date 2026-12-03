@@ -652,6 +652,7 @@ function parseSaveObject(doc,bytes){
  // L'empreinte porte sur le fichier tel qu'exporté : la validation peut migrer
  // une ancienne carrière (identifiants de journalistes renommés, par exemple).
  const exportedChecksum=saveChecksum(doc.state);
+ if(typeof nativeSystems!=='undefined')nativeSystems.domain('press').repairArchivedDelegations(doc.state);
  validateCareer(doc.state);
  saveCheck(exportedChecksum===doc.checksum,'Le fichier a été modifié ou endommagé depuis son export.');
  doc.checksum=saveChecksum(doc.state);// empreinte de l'état vérifié, contrôlée à la confirmation
