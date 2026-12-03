@@ -178,7 +178,7 @@ static func _footer(card: Panel, app: Control, finance: Dictionary, _board: Dict
 	var lien_cash := _reading_area(app, card, Rect2(24, 346, 520, 40), {"kind": "finance", "id": "cash"}, "ClubCashLink", "Trésorerie")
 	# Mini-courbe de la trésorerie au survol (choix de Léo, 21/11/2026).
 	if lien_cash != null: preload("res://ui/mini_courbe_survol.gd").lier(app, lien_cash, "cash", "Trésorerie")
-	var salaires := "Salaires et cotisations · %s par semaine →" % G.euros(P.payroll(app.model).charge_weekly)
+	var salaires := "Salaires et cotisations · %s →" % G.salary(P.payroll(app.model).charge_weekly)
 	var etiquette_salaires := Kit.texte(card, 30, 410, salaires, Charte.IVOIRE, 760, 19)
 	etiquette_salaires.add_theme_font_override("font", Kit.texte_gras())
 	_reading_area(app, card, Rect2(24, 384, largeur - 48, 40), {"kind": "finance", "id": "wages"}, "ClubWagesLink", "Salaires")

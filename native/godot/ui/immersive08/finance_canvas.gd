@@ -256,6 +256,15 @@ static func _weekly(finance: Dictionary) -> Array:
 	if finance.has("budget"): return [["Salaires et cotisations","people",wages],["Formation","school",academy],["Staff et fonctionnement","settings",maintenance]]
 	return [["Salaires","people",wages],["Formation","school",academy],["Installations","settings",maintenance]]
 
+static func _allocation_amount(value: Variant, salarial: bool) -> String:
+	if value == null: return "—"
+	if salarial: return G.salary(-absf(float(value)))
+	return ("−" if float(value) > 0.0 else "") + G.euros(value) + " /sem."
+
+## Les repères salariaux du budget sont exprimés sur une base de 52 semaines.
+static func _annual_to_weekly(value: Variant) -> Variant:
+	return float(value) / 52.0 if value is int or value is float else null
+
 static func _open_wages(app: Control, due_only: bool) -> void:
 	if due_only or app.management_ui.get(WAGES_SCOPE_KEY, false):
 		app.management_ui[PAGE_KEY_PREFIX + "wages"] = 0
