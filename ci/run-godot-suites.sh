@@ -129,6 +129,8 @@ declare -A suite_limits=(
 # bloquante comme les autres (causes : tests/native-club-support-ui.cjs, en tête de fichier de préparation
 # tests/helpers/support-ui-prepare.cjs).
 informative_suites=()
+# Suite sans mesure : le résumé affiche l’estimation que le planificateur compte pour elle.
+poids_defaut="$(node -p 'require(process.argv[1]).GODOT_DEFAULT_WEIGHT' "$root/ci/shard-tests.cjs" 2>/dev/null || echo —)"
 # Colonne 2 : profil GitHub pour le délai. Colonne 3 : estimation de répartition du lot.
 node -e '
   const profil = require(process.argv[1]).godot.weights;
@@ -184,7 +186,7 @@ for test in "${suites[@]}"; do
     failures=$((failures+1))
     echo "::error file=$test::Godot : $verdict, durée $((SECONDS-start)) s, limite $limit"
   fi
-  echo "| $test | $verdict | $((SECONDS-start)) s | ${poids_repartition:-—} |" >> "$work/results.md"
+  echo "| $test | $verdict | $((SECONDS-start)) s | ${poids_repartition:-$poids_defaut} |" >> "$work/results.md"
   echo "::endgroup::"
 done
 {

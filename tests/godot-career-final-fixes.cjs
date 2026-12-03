@@ -206,7 +206,7 @@ function lancerGodot(executable,root,fixtureFile,parcours){
 module.exports={preparer,preparerBureaux,lancerGodot,club,worker,refusalBaseline,unchangedRefusal};
 // La préparation est aussi utilisée par la suite moteur autonome.
 const executable=process.env.CD_GODOT_EXECUTABLE;
-if(require.main===module)test('Actual Godot bench in both live modes, clock and extra time consume native fixtures',async t=>{
+if(require.main===module)test('Actual Godot bench in both live modes, clock and extra time consume native fixtures',{skip:!executable&&'SDK Godot requis : CD_GODOT_EXECUTABLE absent'},async t=>{
  assert.ok(executable,'SDK Godot requis : CD_GODOT_EXECUTABLE absent');
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cd-godot-final-fixes-'));
  const {before20,after20,twoVacancies,halftime,resumed,tactical,extraStart,extraPause,extraSecond,finished}=preparer();
