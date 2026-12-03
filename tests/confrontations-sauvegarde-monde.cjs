@@ -1,21 +1,9 @@
 'use strict';
-
+// Intersaison à 2 000 et 2 001 paires. Le 252–0 : confrontations-sauvegarde-monde-2.cjs.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
 const { finirSaison } = require('./helpers/fin-saison-duels.cjs');
-
-function monde(t) {
-  const jeu = ouvrir({ hebdomadaire: true, testVm: true });
-  t.after(() => jeu.fermer());
-  creer(jeu, 0);
-  return jeu;
-}
-
-function reprendreExport(jeu) {
-  const text = jeu.call('export').meta.exportText;
-  return jeu.call('import', { text });
-}
+const { monde, reprendreExport } = require('./helpers/confrontations-sauvegarde.cjs');
 
 test('Monde : la sauvegarde d’intersaison conserve 2 000 puis 2 001 paires', t => {
   const jeu = monde(t);
@@ -57,19 +45,4 @@ test('Monde : la sauvegarde d’intersaison conserve 2 000 puis 2 001 paires', t
     assert.equal(vm.run('Object.keys(S.clubSheet.confrontations).length'), paires);
     assert.equal(vm.run('Object.values(S.clubSheet.confrontations).every(d => d.scores.length > 0 && d.scores.length <= 5)'), true);
   }
-});
-
-test('Monde : un 252–0 accepté par la base passe aussi dans l’archive des duels', t => {
-  const jeu = monde(t);
-  const { score } = require('./fixtures/confrontations-base-monde.json');
-  const vm = jeu.bridge.vm;
-  finirSaison(vm, { scoreAncien: score });
-  assert.equal(reprendreExport(jeu).meta.season, 1, 'l’historique de la reprise est accepté');
-  assert.equal(vm.run(`S.history.find(r => r.fixtureId === ${JSON.stringify(score.fixtureId)}).score[0]`), 252);
-  const suite = jeu.brut('next_season', { confirmed: true });
-  assert.equal(suite.ok, true, suite.error);
-  assert.equal(reprendreExport(jeu).meta.season, 2);
-  const fiche = jeu.call('club_sheet', { club: score.pair[1] }).clubSheet.headToHead;
-  const archive = fiche.last.find(r => r.fixtureId === score.fixtureId);
-  assert.deepEqual([archive.for, archive.against], [252, 0]);
 });
