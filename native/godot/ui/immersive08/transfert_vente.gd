@@ -314,6 +314,7 @@ static func _actions(app: Control, cadre: Control, zone: Rect2, offre: Dictionar
 		T.texte(carte, 260, 38, T.argent(montant), Charte.IVOIRE_2, 18, 146, HORIZONTAL_ALIGNMENT_RIGHT)
 		var accueil := accueil_relance(pourcent, float(fee), valeur)
 		if possible: T.pastille_accueil(carte, 12, 48, accueil, identifiant + "_accueil")
+		elif disponible: T.pastille(carte, 12, 48, "Plafond", Pieces.ORANGE, "", identifiant + "_plafond")
 		carte.set_meta("accueil", accueil)
 		if possible:
 			Pieces.rendre_cliquable(carte, carte.size, func():
