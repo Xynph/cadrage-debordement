@@ -70,7 +70,10 @@ static func dress_title(dialog: Window) -> void:
 
 static func _watch_host(dialog: AcceptDialog) -> void:
 	var owner: Viewport = dialog.get_parent().get_viewport()
-	var resize := _fit.bind(dialog.get_instance_id())
+	# Une lambda par fenêtre : avec bind, Godot tient les rappels de plusieurs fenêtres pour un seul branchement.
+	# Elle ne capture que l'identifiant, jamais la fenêtre.
+	var dialog_id := dialog.get_instance_id()
+	var resize := func(): _fit(dialog_id)
 	owner.size_changed.connect(resize,CONNECT_DEFERRED)
 	dialog.tree_exiting.connect(func():
 		if is_instance_valid(owner) and owner.size_changed.is_connected(resize): owner.size_changed.disconnect(resize),CONNECT_ONE_SHOT)
