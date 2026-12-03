@@ -699,7 +699,7 @@ static func offres(app: Control, international: Dictionary, role: String) -> Con
 	colonnes.append({"t": "COMPÉTITION", "k": "comp", "r": 2.5})
 	if avec_statut: colonnes.append({"t": "POSTE", "k": "statut", "r": 1.5})
 	if a_rep: colonnes.append({"t": "RÉPUTATION DEMANDÉE", "k": "rep", "r": 2.0})
-	if a_salaire: colonnes.append({"t": "SALAIRE", "k": "salaire", "r": 1.3})
+	if a_salaire: colonnes.append({"t": "SAL. " + G.salary_period(true).to_upper(), "k": "salaire", "r": 1.3})
 	if a_contrat: colonnes.append({"t": "CONTRAT", "k": "contrat", "r": 1.0})
 	if a_chance: colonnes.append({"t": "CHANCES", "k": "chance", "r": 1.4})
 	if a_match: colonnes.append({"t": "PROCHAIN MATCH", "k": "match", "r": 2.7})
@@ -771,10 +771,10 @@ static func _ligne_offre(app: Control, l: Dictionary, ratios: Array, colonnes: A
 	for col: Dictionary in colonnes:
 		var c: HBoxContainer = cellules[i]
 		i += 1
-		match str(col.t):
-			"N°": _centre(c, _txt(str(l.rang) if l.rang > 0 else "—", 22, Charte.IVOIRE_2, 800))
-			"SÉLECTION": c.add_child(_nom_nation(app, nation, l.nom, "OpenNation_" + nation.validate_node_name()))
-			"COMPÉTITION":
+		match str(col.k):
+			"rang": _centre(c, _txt(str(l.rang) if l.rang > 0 else "—", 22, Charte.IVOIRE_2, 800))
+			"nom": c.add_child(_nom_nation(app, nation, l.nom, "OpenNation_" + nation.validate_node_name()))
+			"comp":
 				var v := C.v(2)
 				v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -784,26 +784,35 @@ static func _ligne_offre(app: Control, l: Dictionary, ratios: Array, colonnes: A
 					v.add_child(_puce(str(comp.nom), couleur_comp, "trophy", 17))
 					var t := _plage(str(comp.from), str(comp.through) if not str(comp.get("through", "")).is_empty() else str(comp.from))
 					v.add_child(_txt(t, 15, Charte.IVOIRE_3, 600))
-			"POSTE":
+			"statut":
 				if statut in STATUTS: _centre(c, _puce(STATUT_TEXTE.get(statut, "—"), _couleur_statut(statut), STATUT_ICONE.get(statut, ""), 17))
 				else: c.add_child(_txt("—", 20, Charte.IVOIRE_3))
-			"RÉPUTATION DEMANDÉE":
+			"rep":
 				var requise: Variant = job.get("reputationRequired")
 				if requise is int or requise is float: c.add_child(_jauge(float(requise), reputation, "Réputation demandée"))
 				else: c.add_child(_txt("—", 20, Charte.IVOIRE_3))
-			"SALAIRE":
-				var f := _fourchette(job.get("salaryMin"), job.get("salaryMax"), "k€")
-				c.add_child(_txt(f if not f.is_empty() else "—", 20, Charte.MORAL, 800))
-			"CONTRAT":
+			"salaire":
+				var minimum: Variant = job.get("salaryMin")
+				var maximum: Variant = job.get("salaryMax")
+				var montant := "—"
+				if (minimum is int or minimum is float) and (maximum is int or maximum is float):
+					# Les offres de sélectionneur arrivent en milliers d’euros annuels.
+					var bas := G.salary_amount(float(minimum) * 1000.0 / 52.0)
+					var haut := G.salary_amount(float(maximum) * 1000.0 / 52.0)
+					montant = bas if bas == haut else bas.trim_suffix(" €") + "–" + haut
+				var salaire := _txt(montant, 20, Charte.MORAL, 800)
+				if montant != "—": c.tooltip_text = montant + " " + G.salary_period()
+				c.add_child(salaire)
+			"contrat":
 				var f2 := _fourchette(job.get("contractMin"), job.get("contractMax"), "ans")
 				c.add_child(_txt(f2 if not f2.is_empty() else "—", 20, Charte.CONFIANCE, 800))
-			"CHANCES":
+			"chance":
 				match str(job.get("chance", "")):
 					"elevees": _centre(c, _puce("▲ Élevées", Charte.GAIN, "", 17))
 					"moyennes": _centre(c, _puce("= Moyennes", Charte.INTENSIF, "", 17))
 					"faibles": _centre(c, _puce("▼ Faibles", Charte.PERTE, "", 17))
 					_: c.add_child(_txt("—", 20, Charte.IVOIRE_3))
-			"PROCHAIN MATCH":
+			"match":
 				if l.proch.is_empty(): c.add_child(_txt("—", 20, Charte.IVOIRE_3))
 				else:
 					var adv: Control = _drapeau(app, str(l.proch.adv), 30)
