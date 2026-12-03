@@ -221,5 +221,9 @@ func executer() -> void:
 					await verifier_centre(Vector2i(1024, 576), "CentreCompactDefile")
 	app.closing = true
 	app.bridge.stop()
+	# Quitter avant la fin du moteur fait signaler son processus déjà récupéré (Linux).
+	var fin := Time.get_ticks_msec() + 15000
+	while app.bridge.child_pid > 0 and Time.get_ticks_msec() < fin: await process_frame
+	verifier(app.bridge.child_pid <= 0, "Moteur arrêté avant la sortie")
 	if echecs.is_empty(): print("ROBUSTESSE_CLUB_CONTEXTUEL_OK")
 	quit(0 if echecs.is_empty() else 1)
