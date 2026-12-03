@@ -141,8 +141,20 @@ test('Moteur Monde : liste, blocages, offres, spontanées, réponses, garde, pé
     assert.match(courriers[0].vars.montant, /^\d[\d ]* €$/);
 
     // 5. Demander plus : montant au millier ; l'acheteur relève ou se retire selon son plafond ; une seule fois.
-    const oa = m.sales.offers.find(x => x.playerId === a.id);
-    run(`S.clubs[${oa.buyerId}].cash=5e7`);
+    // accord de Léo via le directeur, 03/12
+    const plafondContrat = p => lire(`calIndemnite(player('${p.id}'), 1e9)`);
+    const offreRelancable = (offre, joueur, pourcent) => {
+      const pas = REGLAGES.relances.arrondi;
+      const base = Math.floor(Math.floor(plafondContrat(joueur) / pas) * pas * 100 / (100 + pourcent));
+      return { ...offre, fee: Math.min(offre.fee, base) };
+    };
+    const oa = offreRelancable(m.sales.offers.find(x => x.playerId === a.id), a, 5);
+    run(`S.clubs[${oa.buyerId}].cash=5e7;venteOffre('${oa.id}').fee=${oa.fee}`);
+    offrir(run, 'test-hors-plafond', a.id, oa.buyerId, plafondContrat(a) + 1);
+    const refuse = jeu.brut('sale_answer', { offerId: 'test-hors-plafond', action: 'accept', confirmed: true });
+    assert.equal(refuse.ok, false, 'une offre hors plafond doit être refusée');
+    assert.match(refuse.error, /plafond.*indemnit/iu);
+    run("S.economy.offers=S.economy.offers.filter(o=>o.id!=='test-hors-plafond')");
     const attendu = V.relance(oa.fee, 5), besoin = lire(`venteBesoin(S.clubs[${oa.buyerId}],player('${a.id}'))`);
     r = jeu.brut('sale_answer', { offerId: oa.id, action: 'counter', percent: 5 });
     assert.equal(r.ok, true, r.error);
@@ -156,8 +168,8 @@ test('Moteur Monde : liste, blocages, offres, spontanées, réponses, garde, pé
       assert.equal(jeu.brut('sale_answer', { offerId: oa.id, action: 'counter', percent: 10 }).error, 'Tu as déjà demandé plus : accepte ou refuse cette offre.');
     } else assert.match(r.model.meta.saleAnswer.message, /retire son offre/);
     // Acheteur à court : hausse de 15 % au-delà du plafond → retrait, message écrit.
-    const ob = m.sales.offers.find(x => x.playerId === b.id);
-    run(`S.clubs[${ob.buyerId}].cash=${ob.fee + 360000}`);
+    const ob = offreRelancable(m.sales.offers.find(x => x.playerId === b.id), b, 15);
+    run(`S.clubs[${ob.buyerId}].cash=${ob.fee + 360000};venteOffre('${ob.id}').fee=${ob.fee}`);
     r = jeu.brut('sale_answer', { offerId: ob.id, action: 'counter', percent: 15 });
     assert.equal(r.ok, true, r.error); assert.equal(r.model.meta.saleAnswer.raised, false);
     assert.equal(r.model.sales.offers.some(x => x.id === ob.id), false);
@@ -271,7 +283,7 @@ test('Moteur Monde : liste, blocages, offres, spontanées, réponses, garde, pé
     // une feuille de 23. Vérifiée sur un effectif réduit aux joueurs de la feuille dans le moteur, puis rétabli :
     // « Accepter » grisé avec la raison (poste manquant écrit), réponse refusée.
     const e = lire(`(()=>{const sh=new Set(S.lineup.filter(Boolean)),c=club(),fam=f=>c.players.filter(q=>q.fam===f).length;
-      return c.players.find(p=>sh.has(p.id)&&p.fam!==0&&fam(p.fam)>=3&&!venteAccord(p.id)&&!venteRaisonListe(p))?.id;})()`);
+      return c.players.find(p=>sh.has(p.id)&&p.fam!==0&&fam(p.fam)>=3&&!venteAccord(p.id)&&!venteRaisonListe(p)&&calIndemnite(p,100000)===100000)?.id;})()`);
     assert.ok(e, 'titulaire vendable');
     offrir(run, 'test-garde', e, acheteur, 100000);
     const reduire = `const sheet=new Set([...S.lineup,...S.reserves].filter(Boolean)),c=club(),out=c.players.filter(p=>!sheet.has(p.id));const ids=new Set(out.map(p=>p.id));c.players=c.players.filter(p=>!ids.has(p.id));`;
@@ -348,7 +360,8 @@ test('Moteur Monde : liste, blocages, offres, spontanées, réponses, garde, pé
     assert.ok(lire(`venteBesoin(S.clubs[${sp[0].buyerId}],player('${sp[0].playerId}'))`) >= R.spontanees.besoinMin);
     assert.equal(lire('venteCourriers(S)').find(x => x.key === sp[0].id).vars.origine, 'Nous ne l’avions pas proposé : ils sont venus le chercher.');
     // Demander plus fonctionne aussi pour un joueur non proposé.
-    run(`S.clubs[${sp[0].buyerId}].cash=5e7`);
+    const relancable = offreRelancable(sp[0], { id: sp[0].playerId }, 5);
+    run(`S.clubs[${sp[0].buyerId}].cash=5e7;venteOffre('${sp[0].id}').fee=${relancable.fee}`);
     r = jeu.brut('sale_answer', { offerId: sp[0].id, action: 'counter', percent: 5 });
     assert.equal(r.ok, true, r.error); assert.equal(r.model.meta.saleAnswer.fee % 1000, 0);
     restaurer();

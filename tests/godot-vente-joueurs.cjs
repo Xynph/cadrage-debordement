@@ -24,18 +24,27 @@ test('Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courri
       let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102 }));
       const lire = s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
       const run = s => { jeu.bridge.vm.run(s); return jeu.call('save'); };
+      // accord de Léo via le directeur, 03/12
+      const plafond = p => lire(`calIndemnite(player('${p.id}'), 1e9)`);
       const libres = m.squad.filter(p => !p.sale.blocked);
-      const [proposeA, proposeB, enAttente, recrue] = [libres[0], libres[1], libres[2], libres[libres.length - 1]];
+      const [proposeA, proposeB, enAttente, spontanee] = libres;
+      const recrue = libres.at(-1);
+      assert.ok(proposeA && proposeB && enAttente && spontanee && recrue !== spontanee, 'cinq joueurs vendables');
       for (const p of [proposeA, proposeB]) m = jeu.call('sale_list', { playerId: p.id, listed: true });
       const riche = lire('S.clubs.filter(c=>c.id!==S.club&&professionalPlaces(c)>0&&c.cash>=3e6).slice(0,3).map(c=>c.id)');
+      run(`S.economy.offers.push({id:'godot-hors-plafond',playerId:'${enAttente.id}',buyer:${riche[2]},fee:${plafond(enAttente) + 1},expires:S.economy.week+1})`);
+      const refuse = jeu.brut('sale_answer', { offerId: 'godot-hors-plafond', action: 'accept', confirmed: true });
+      assert.equal(refuse.ok, false, 'une offre hors plafond doit être refusée');
+      assert.match(refuse.error, /plafond.*indemnit/iu);
+      run("S.economy.offers=S.economy.offers.filter(o=>o.id!=='godot-hors-plafond')");
       // Accord conclu hors période (août) : vente en attente jusqu'au 1er mai.
-      run(`S.economy.offers.push({id:'godot-accord',playerId:'${enAttente.id}',buyer:${riche[2]},fee:180000,expires:S.economy.week+1})`);
+      run(`S.economy.offers.push({id:'godot-accord',playerId:'${enAttente.id}',buyer:${riche[2]},fee:${Math.min(180000, plafond(enAttente))},expires:S.economy.week+1})`);
       const accord = jeu.call('sale_answer', { offerId: 'godot-accord', action: 'accept', confirmed: true });
       assert.equal(accord.meta.saleAnswer.deferred, true, 'accord hors période');
       run(`(()=>{const p=player('${recrue.id}');p.joinedSeason=S.season;p.joinedRound=S.round;
-        S.economy.offers.push({id:'godot-offre',playerId:'${proposeA.id}',buyer:${riche[0]},fee:150000,expires:S.economy.week+1});
-        S.economy.offers.push({id:'godot-spontanee',playerId:'${libres[3].id}',buyer:${riche[1]},fee:320000,expires:S.economy.week,spontaneous:true});
-        S.economy.offers.push({id:'godot-fauche',playerId:'${proposeB.id}',buyer:${riche[2]},fee:900000,expires:S.economy.week+1});
+        S.economy.offers.push({id:'godot-offre',playerId:'${proposeA.id}',buyer:${riche[0]},fee:${Math.min(150000, plafond(proposeA))},expires:S.economy.week+1});
+        S.economy.offers.push({id:'godot-spontanee',playerId:'${spontanee.id}',buyer:${riche[1]},fee:${Math.min(320000, plafond(spontanee))},expires:S.economy.week,spontaneous:true});
+        S.economy.offers.push({id:'godot-fauche',playerId:'${proposeB.id}',buyer:${riche[2]},fee:${Math.min(900000, plafond(proposeB))},expires:S.economy.week+1});
         S.clubs[${riche[2]}].cash=100000;
         // Carrière neuve : la boîte du club n'existe qu'après une première réception.
         if(!S.clubMail)nativeSystems.domain('clubMail').recevoir(S,CDWorldCareer.calendarToday(S));

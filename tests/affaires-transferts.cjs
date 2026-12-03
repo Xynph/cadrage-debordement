@@ -348,8 +348,17 @@ test('Vente : l’affaire naît de l’offre reçue ; sale_answer reste la véri
   creer(jeu, CLUB);
   const { lire, run } = outils(jeu);
   const acheteur = lire('S.clubs.find(c=>c.id!==S.club&&professionalPlaces(c)>0&&c.cash>=2e6).id');
-  const [p1, p2] = lire('club().players.filter(p=>!venteRaisonListe(p)&&!venteGarde(p)).slice(0,2).map(p=>p.id)');
+   // accord de Léo via le directeur, 03/12
+   const [p1, p2] = lire(`(()=>{const vendables=club().players.filter(p=>!venteRaisonListe(p)&&!venteGarde(p)),
+     a=vendables.find(p=>calIndemnite(p,165000)===165000);
+     return [a?.id,vendables.find(p=>p!==a&&calIndemnite(p,120000)===120000)?.id];})()`);
   assert.ok(p1 && p2, 'deux joueurs vendables');
+   const excessif = lire(`calIndemnite(player('${p1}'),1e9)`) + 1;
+   run(`S.clubs[${acheteur}].cash=5e7;S.economy.offers.push({id:'t-hors-plafond',playerId:'${p1}',buyer:${acheteur},fee:${excessif},expires:S.economy.week+1})`);
+   const refuse = jeu.brut('sale_answer', { offerId: 't-hors-plafond', action: 'accept', confirmed: true });
+   assert.equal(refuse.ok, false, 'une offre hors plafond doit être refusée');
+   assert.match(refuse.error, /plafond.*indemnit/iu);
+   run("S.economy.offers=S.economy.offers.filter(o=>o.id!=='t-hors-plafond')");
   run(`S.clubs[${acheteur}].cash=5e7;S.economy.offers.push({id:'t-1',playerId:'${p1}',buyer:${acheteur},fee:150000,expires:S.economy.week+1},{id:'t-2',playerId:'${p2}',buyer:${acheteur},fee:120000,expires:S.economy.week+1})`);
   // Offre reçue : affaire de vente visible, à traiter, avec l'offre pour premier échange.
   let m = jeu.call('snapshot');

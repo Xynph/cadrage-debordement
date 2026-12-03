@@ -396,12 +396,20 @@ test('Bascule : part d’une vente rendue à l’accord, achat tombé rendu à l
     const { lire, run } = outils(jeu);
     run('club().cash=Math.max(club().cash,9e6)');
     const acheteur = lire(`S.clubs.find(c=>c.id!==S.club&&professionalPlaces(c)>0&&c.cash>=2e6).id`);
+    // accord de Léo via le directeur, 03/12
     const vendu = jeu.call('snapshot').squad.find(p => !p.sale.blocked && !p.sale.pending && !p.preContract);
-    run(`S.economy.offers.push({id:'bascule-r4',playerId:'${vendu.id}',buyer:${acheteur},fee:400000,expires:S.economy.week+1});`);
+    const plafond = lire(`calIndemnite(player('${vendu.id}'),1e9)`);
+    const montant = Math.min(400000, plafond), excessif = plafond + 1;
+    run(`S.economy.offers.push({id:'bascule-hors-plafond',playerId:'${vendu.id}',buyer:${acheteur},fee:${excessif},expires:S.economy.week+1});`);
+    const refuse = jeu.brut('sale_answer', { offerId: 'bascule-hors-plafond', action: 'accept', confirmed: true });
+    assert.equal(refuse.ok, false, 'une offre hors plafond doit être refusée');
+    assert.match(refuse.error, /plafond.*indemnit/iu);
+    run(`S.economy.offers=S.economy.offers.filter(o=>o.id!=='bascule-hors-plafond');
+      S.economy.offers.push({id:'bascule-r4',playerId:'${vendu.id}',buyer:${acheteur},fee:${montant},expires:S.economy.week+1});`);
     const r0 = lire('S.budgetTransferts.reconstitue');
     const r = jeu.brut('sale_answer', { offerId: 'bascule-r4', action: 'accept', confirmed: true });
     assert.equal(r.ok, true, r.error);
-    const part = Math.round(400000 * T.REGLAGES.partVentes);
+    const part = Math.round(montant * T.REGLAGES.partVentes);
     assert.ok(lire(`S.venteJoueurs.accords.some(a=>a.playerId==='${vendu.id}'&&a.bascule&&a.paye)`), 'accord payé, exécuté au 1er juillet');
     assert.equal(lire('S.budgetTransferts.reconstitue'), r0 + part, 'part de la vente rendue le jour de l’accord');
     // Achat conclu et payé dont le joueur a disparu avant la bascule : il tombe, l'indemnité est rendue.
@@ -462,13 +470,21 @@ test('Encaissement à l’accord, place réservée, retraite annoncée', { timeo
 
     // 1. Vente conclue en octobre : caisse +montant et budget +50 % le jour même ; joueur présent jusqu'à la bascule.
     const acheteur = lire(`S.clubs.find(c=>c.id!==S.club&&professionalPlaces(c)>0&&c.cash>=3e6).id`);
+    // accord de Léo via le directeur, 03/12
     const vendu = jeu.call('snapshot').squad.find(p => !p.sale.blocked && !p.sale.pending && !p.preContract);
-    run(`S.economy.offers.push({id:'oct',playerId:'${vendu.id}',buyer:${acheteur},fee:300000,expires:S.economy.week+1});`);
+    const plafond = lire(`calIndemnite(player('${vendu.id}'),1e9)`);
+    const montant = Math.min(300000, plafond), excessif = plafond + 1;
+    run(`S.economy.offers.push({id:'oct-hors-plafond',playerId:'${vendu.id}',buyer:${acheteur},fee:${excessif},expires:S.economy.week+1});`);
+    const refuse = jeu.brut('sale_answer', { offerId: 'oct-hors-plafond', action: 'accept', confirmed: true });
+    assert.equal(refuse.ok, false, 'une offre hors plafond doit être refusée');
+    assert.match(refuse.error, /plafond.*indemnit/iu);
+    run(`S.economy.offers=S.economy.offers.filter(o=>o.id!=='oct-hors-plafond');
+      S.economy.offers.push({id:'oct',playerId:'${vendu.id}',buyer:${acheteur},fee:${montant},expires:S.economy.week+1});`);
     const av = lire(`({cash:club().cash,rec:S.budgetTransferts.reconstitue,b:S.clubs[${acheteur}].cash})`);
     let r = jeu.brut('sale_answer', { offerId: 'oct', action: 'accept', confirmed: true });
     assert.equal(r.ok, true, r.error);
-    const part = Math.round(300000 * T.REGLAGES.partVentes);
-    assert.deepEqual(lire(`({cash:club().cash,rec:S.budgetTransferts.reconstitue,b:S.clubs[${acheteur}].cash})`), { cash: av.cash + 300000, rec: av.rec + part, b: av.b - 300000 });
+    const part = Math.round(montant * T.REGLAGES.partVentes);
+    assert.deepEqual(lire(`({cash:club().cash,rec:S.budgetTransferts.reconstitue,b:S.clubs[${acheteur}].cash})`), { cash: av.cash + montant, rec: av.rec + part, b: av.b - montant });
     assert.ok(lire(`S.ledger.some(l=>JSON.stringify(l).includes(${JSON.stringify('Vente : ' + vendu.name + ' (départ le 1er juillet)')}))`));
     assert.ok(r.model.squad.some(p => p.id === vendu.id), 'il reste jusqu’à la bascule');
 
