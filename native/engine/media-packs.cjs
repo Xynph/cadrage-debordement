@@ -96,8 +96,8 @@ function analyse(file,database,pressCatalogue=pressIdentities.defaultCatalogue()
  // Rubrique facultative, quel que soit le schéma v1 à v4 : un pack qui ne la
  // porte pas garde exactement son contenu, son empreinte et son comportement.
  const pressRubric=Object.hasOwn(manifest,'press')?pressIdentities.ingest(manifest.press,pressCatalogue):null;
- // Rubrique facultative des présidents et directeurs sportifs, même principe.
- const boardRubric=Object.hasOwn(manifest,'boards')?boardIdentities.ingest(manifest.boards,database):null;
+ // Les portraits des entraîneurs désignés par nom utilisent les mêmes images vérifiées que le staff.
+ const boardRubric=Object.hasOwn(manifest,'boards')?boardIdentities.ingest(manifest.boards,database,assetMap,referenced):null;
  // Enceintes sans club : nom et photo facultative (mêmes contrôles que les photos de stade des clubs).
  const venueRubric=Object.hasOwn(manifest,'venues')?venueIdentities.ingest(manifest.venues,venueCatalogue,photoAssets,referenced):null;
  check(referenced.size===assetMap.size,'média sans identité.');
@@ -106,7 +106,7 @@ function analyse(file,database,pressCatalogue=pressIdentities.defaultCatalogue()
  return {meta,clubs:mappedClubs,players:mappedPlayers,staff:mappedStaff,competitions,press:pressRubric?.press,boards:boardRubric?.boards,talents:talentRubric?.talents,venues:venueRubric?.venues,files};
 }
 function* mediaFiles(pack){
- for(const group of [pack.clubs,pack.players,pack.staff||{},pack.competitions||{}])for(const item of Object.values(group)){
+ for(const group of [pack.clubs,pack.players,pack.staff||{},pack.competitions||{},pack.boards||{}])for(const item of Object.values(group)){
   const file=item.logo||item.portrait;if(file)yield file;
   if(item.photos)yield* venues.files(item.photos);
  }
@@ -227,6 +227,9 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
      coach={name:chosen.staff?.[member.id]?.name??employee?.name??member.name,coachId:employee?.id??member.id};
      // Un ancien reste consultable par sa référence, sans l'ajouter aux salariés.
      if(!employee)coach.profile={id:member.id,name:coach.name,role:member.role,appearanceId:member.id,...(Number.isInteger(member.age)?{age:member.age}:{})};
+    }else if(item.portrait){
+     coach.coachId=id;
+     coach.profile={id,name:item.name,role:'Entraîneur principal',portraitPath:path.join(chosen.folder,item.portrait)};
     }
     if(!direction||direction.coach?.since==='1:0')coaches.set(clubId,coach);
     else{

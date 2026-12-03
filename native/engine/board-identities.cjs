@@ -34,29 +34,44 @@ function coachMember(database,clubId,staffId){
  const club=staff.forDatabase(database.id).referenceRegistry.clubs.find(c=>c.id===clubId);
  return club?.members.find(p=>p.id===staffId);
 }
-function designation(id,fields,database){
+function designation(id,fields,database,resolvePortrait){
  const club=clubOf(id,database);
  ensure(!!club,'directions : identifiant de club inconnu.');
+ if(object(fields)&&Object.hasOwn(fields,'portrait')){
+  ensure(id.startsWith('coach-')&&staff.isWorld(database.id)&&Object.hasOwn(fields,'name')&&!Object.hasOwn(fields,'staffId'),
+   'directions : portrait réservé à un entraîneur désigné par son nom.');
+  ensure(Object.keys(fields).length===2,'directions : champ non autorisé.');
+  return {name:label(fields.name,'nom'),portrait:resolvePortrait(fields.portrait)};
+ }
  ensure(object(fields)&&Object.keys(fields).length===1,'directions : fournir uniquement un nom ou un identifiant de staff.');
  if(Object.hasOwn(fields,'name'))return {name:label(fields.name,'nom')};
  ensure(id.startsWith('coach-')&&Object.hasOwn(fields,'staffId')&&staff.isWorld(database.id),'directions : champ non autorisé.');
  ensure(coachMember(database,club.id,fields.staffId),'directions : identifiant de staff inconnu pour le club '+club.id+'.');
  return {staffId:fields.staffId};
 }
-function ingest(raw,database){
+function ingest(raw,database,assets,referenced){
  ensure(Array.isArray(raw)&&raw.length>0&&raw.length<=2*database.clubs.length,'directions : liste invalide.');
+ const resolvePortrait=id=>{
+  ensure(assets?.has(id),'directions : portrait inconnu.');
+  referenced.add(id);
+  return assets.get(id);
+ };
  const out=Object.create(null);
  for(const item of raw){
   ensure(object(item)&&Object.hasOwn(item,'id')&&typeof item.id==='string','directions : identifiant requis.');
   const {id,...fields}=item;
   ensure(!Object.hasOwn(out,id),'directions : identifiant dupliqué.');
-  out[id]=designation(id,fields,database);
+  out[id]=designation(id,fields,database,resolvePortrait);
  }
  return {boards:{...out},counts:{boards:Object.keys(out).length}};
 }
 function validateInstalled(boards,database){
  ensure(object(boards)&&Object.keys(boards).length>0,'directions installées invalides.');
- for(const [id,item]of Object.entries(boards))designation(id,item,database);
+ const installedPortrait=file=>{
+  ensure(typeof file==='string'&&/^[0-9a-f]{64}\.(png|jpg|webp)$/.test(file),'directions : portrait installé invalide.');
+  return file;
+ };
+ for(const [id,item]of Object.entries(boards))designation(id,item,database,installedPortrait);
  return boards;
 }
 // Paires (nom de base, nom du pack) pour la projection d'affichage.

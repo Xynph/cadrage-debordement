@@ -140,6 +140,7 @@ affichage ; un jeu antérieur refuse un pack qui la porte.
   { "id": "pres-0", "name": "Prénom Nom" },
   { "id": "ds-0", "name": "Prénom Nom" },
   { "id": "coach-0", "name": "Prénom Nom" },
+  { "id": "coach-12", "name": "Eloën Rivebrise", "portrait": "visage-rivebrise" },
   { "id": "coach-105", "staffId": "world:staff:champ:exemple-invente" }
 ]
 ```
@@ -153,6 +154,12 @@ affichage ; un jeu antérieur refuse un pack qui la porte.
   de l'exemple par celui d'un membre du registre de ce club, dans la base du pack.
   L'import refuse un membre inconnu ou rattaché à un autre club, deux désignations
   pour le même club ou une entrée contenant à la fois `name` et `staffId`.
+  En Monde, `portrait` est facultatif pour un entraîneur désigné par `name`.
+  Sa valeur est l’identifiant d’une image déclarée dans `assets` (dans l’exemple,
+  `visage-rivebrise`). L’import vérifie le chemin dans l’archive, le format
+  PNG, JPEG ou WebP, les dimensions, la taille et l’empreinte comme pour le staff.
+  Il refuse un portrait inconnu, un portrait associé à `staffId`, au président
+  ou au directeur sportif, et toute autre clé de l’entrée.
   La liste est non vide, avec au plus deux fois le nombre de clubs de l'édition
   pour l'ensemble de la rubrique. En Monde, un pack qui renseigne déjà les 116
   présidents et les 116 directeurs sportifs occupe les 232 places. Chaque
@@ -171,8 +178,10 @@ affichage ; un jeu antérieur refuse un pack qui la porte.
 - Avec `staffId`, la fiche du titulaire et son portrait sont ceux du membre désigné,
   quels que soient son titre et son niveau. Son nom dans `staff` a priorité.
   Un ancien du registre peut ainsi être désigné et consulté sans créer de contrat.
-  Pour une personne extérieure au registre, utiliser `name` seul. Le nom s'affiche
-  sans lien vers une fiche de staff. Sans entrée `coach-<club>`, la carrière choisit
+  Pour une personne extérieure au registre, utiliser `name`. Avec `portrait`,
+  le nom dans le rapport adverse ouvre la fiche de l’entraîneur avec son image,
+  sans créer de contrat. Avec le nom seul, il s’affiche sans lien vers une fiche.
+  Sans entrée `coach-<club>`, la carrière choisit
   son titulaire habituel et le pack peut renommer ce membre ou lui donner un portrait.
   Un changement de titre dans `staff` ne désigne personne.
   Le nom d'un remplaçant nommé au cours de la carrière suit son identité propre.
