@@ -23,7 +23,7 @@ static func person_by_id(model: Dictionary, staff_id: String) -> Dictionary:
 	for source: String in ["candidates", "retired"]:
 		for person: Dictionary in career.get(source, []):
 			if str(person.get("id", "")) == staff_id: return person
-	return {}
+	return model.get("packs", {}).get("coachProfiles", {}).get(staff_id, {})
 
 static func open_target(app: Control, staff_id: String) -> bool:
 	if not target_available(app, staff_id): return false

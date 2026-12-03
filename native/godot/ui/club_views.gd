@@ -170,7 +170,9 @@ static func _territory(app: Control) -> Control:
 			var credit := G.wrap("Photo · " + str(photo.get("credit", "")), 12, G.WHITE)
 			credit.name = "VenuePhotoCredit_" + kind
 			credit.mouse_filter = Control.MOUSE_FILTER_STOP
-			credit.tooltip_text = "Source : %s\nLicence : %s" % [photo.get("source", ""), photo.get("license", "")]
+			credit.tooltip_text = str(photo.get("credit", ""))
+			if photo.has("source") and photo.has("license"):
+				credit.tooltip_text = "Source : %s\nLicence : %s" % [photo.source, photo.license]
 			content.add_child(credit)
 		else:
 			content.add_child(G.wrap("Crédit photo" if source == "archive" else "Vue du club", 12, G.WHITE))

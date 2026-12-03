@@ -139,7 +139,8 @@ affichage ; un jeu antérieur refuse un pack qui la porte.
 "boards": [
   { "id": "pres-0", "name": "Prénom Nom" },
   { "id": "ds-0", "name": "Prénom Nom" },
-  { "id": "coach-0", "name": "Prénom Nom" }
+  { "id": "coach-0", "name": "Prénom Nom" },
+  { "id": "coach-105", "staffId": "world:staff:champ:exemple-invente" }
 ]
 ```
 
@@ -147,8 +148,16 @@ affichage ; un jeu antérieur refuse un pack qui la porte.
   où `<club>` est l'identifiant numérique du club dans l'édition du pack
   (`clubs[].id` du registre, le même que pour la rubrique `clubs`). Un club
   inconnu de l'édition est refusé.
-- Chaque entrée contient exactement `id` et `name` ; liste non vide, au plus
-  deux fois le nombre de clubs de l'édition pour l'ensemble de la rubrique. Mêmes refus que la presse : identifiant inconnu ou
+- Chaque entrée contient `id` et `name`. En Monde, une entrée `coach-<club>`
+  accepte aussi `staffId` à la place de `name`. Remplacer l'identifiant inventé
+  de l'exemple par celui d'un membre du registre de ce club, dans la base du pack.
+  L'import refuse un membre inconnu ou rattaché à un autre club, deux désignations
+  pour le même club ou une entrée contenant à la fois `name` et `staffId`.
+  La liste est non vide, avec au plus deux fois le nombre de clubs de l'édition
+  pour l'ensemble de la rubrique. En Monde, un pack qui renseigne déjà les 116
+  présidents et les 116 directeurs sportifs occupe les 232 places. Chaque
+  désignation d'entraîneur doit tenir dans ce même total.
+  Mêmes refus que la presse : identifiant inconnu ou
   dupliqué, clé supplémentaire (`source`, `traits`…), nom vide, entouré
   d'espaces ou de plus de 80 caractères, caractère de contrôle,
   `< > [ ] { } \`, adresse (`https://…`, `www.…`).
@@ -159,13 +168,13 @@ affichage ; un jeu antérieur refuse un pack qui la porte.
 - Seuls les dirigeants de départ sont concernés : un successeur arrivé en cours
   de carrière (`pres-<club>-s<saison>`, `ds-<club>-s<saison>`) garde un nom
   inventé.
-- Pour désigner l'entraîneur principal de départ, utiliser `coach-<club>`, même
-  si cette personne est absente du staff. Son nom a priorité sur la rubrique
-  `staff`. Cette désignation ne crée ni contrat ni notes. À défaut, un membre
-  identifié dans `staff` peut être reconnu par son titre, y compris si le registre
-  le classe parmi les anciens. « Head of Rugby », « Manager de l’équipe première »,
-  « Capo allenatore » et « Entraîneur général » désignent l'équipe première.
-  Les titres explicites passent devant « Senior coach », « Coach » et « Entraîneur ».
+- Avec `staffId`, la fiche du titulaire et son portrait sont ceux du membre désigné,
+  quels que soient son titre et son niveau. Son nom dans `staff` a priorité.
+  Un ancien du registre peut ainsi être désigné et consulté sans créer de contrat.
+  Pour une personne extérieure au registre, utiliser `name` seul. Le nom s'affiche
+  sans lien vers une fiche de staff. Sans entrée `coach-<club>`, la carrière choisit
+  son titulaire habituel et le pack peut renommer ce membre ou lui donner un portrait.
+  Un changement de titre dans `staff` ne désigne personne.
   Le nom d'un remplaçant nommé au cours de la carrière suit son identité propre.
   Une ancienne annonce de renvoi conserve le nom enregistré si l'historique
   disponible ne permet plus d'identifier le titulaire de départ.
@@ -182,8 +191,8 @@ avec `president`, `directeurSportif` et `entraineur`, chacun
 avec `boardIdentities.fromDirections(fichier)` (`native/engine/board-identities.cjs`) :
 `president.name` → `pres-<clubId>`, `directeurSportif.name` → `ds-<clubId>` ;
 `role`, `source`, `date`, `cree` et `notes` restent dans le fichier de collecte.
-Le convertisseur extrait ces deux postes. Pour un entraîneur absent du staff,
-ajouter son nom à la liste sous `coach-<clubId>`, dans la limite globale ci-dessus. Contrôle du 12
+Le convertisseur extrait ces deux postes. Pour désigner aussi l'entraîneur,
+ajouter son `staffId` ou son nom à la liste sous `coach-<clubId>`, dans la limite globale ci-dessus. Contrôle du 12
 novembre 2026 sur le fichier fusionné : 232 entrées converties, toutes
 acceptées par l'édition à 116 clubs, championnats concordants (top14 → elite,
 prod2 → accession, autres identiques). `tests/board-identity-pack.cjs` couvre
