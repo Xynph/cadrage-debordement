@@ -57,13 +57,17 @@ try {
   };
   const dispoDe = id => { const s = jeu.call('snapshot').live; return (s.reserves.find(p => p && p.id === id) || {}).dispo; };
   const incidents = "nativeSystems.domain('matchIncidents')", commotion = "nativeSystems.domain('clubSupport').commotion";
-  const idBlessure = sortie(`${incidents}.start(l,side,10,'blessure')`, 10);
+  // Postes occupés hors première ligne (un joueur exclu laisse son poste vide), dans l'ordre de préférence 11, 13, 7, 14.
+  const occupes = J(`const sh=S.live.sheets[S.live.userSide];return [10,12,6,13,11,9,7,8,14,5,3,4].filter(i=>sh.on[i]&&!sh.cards.some(c=>c.id===sh.on[i]&&c.until>S.live.minute))`);
+  assert.ok(occupes.length >= 4, 'au moins quatre postes occupés hors première ligne : ' + JSON.stringify(occupes));
+  const [pBlessure, pSang, pEvident, pHia] = occupes;
+  const idBlessure = sortie(`${incidents}.start(l,side,${pBlessure},'blessure')`, pBlessure);
   assert.equal(dispoDe(idBlessure), 'blesse', 'sorti sur « Blessure : X doit quitter le terrain » : blessé, pas choc');
-  const idSang = sortie(`${incidents}.start(l,side,12,'saignement')`, 12);
+  const idSang = sortie(`${incidents}.start(l,side,${pSang},'saignement')`, pSang);
   assert.equal(dispoDe(idSang), 'blesse', 'sorti sur saignement : blessé, pas choc');
-  const idEvident = sortie(`${commotion}.startHia(l,side,6,true)`, 6);
+  const idEvident = sortie(`${commotion}.startHia(l,side,${pEvident},true)`, pEvident);
   assert.equal(dispoDe(idEvident), 'hia', 'sorti sur signes évidents de commotion : choc');
-  const idHia = sortie(`${commotion}.startHia(l,side,13,false)`, 13);
+  const idHia = sortie(`${commotion}.startHia(l,side,${pHia},false)`, pHia);
   assert.equal(dispoDe(idHia), 'hia', 'sorti pour évaluation HIA : choc');
   m = jeu.call('snapshot');
 
