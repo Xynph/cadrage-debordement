@@ -76,7 +76,9 @@ test('Monde : la pastille de l’Agenda affiche les rencontres d’une édition 
       assert.equal(lecture.edition, edition.id);
       assert.equal(lecture.mode, attendu, edition.id);
     }
-    assert.match(lire('international_view'), /1: _edition_fixtures\(app, list, current\.get\("fixtures", \[\]\)/);
+    // Le mode 1 (« Rencontres ») ouvre la liste des rencontres de l’édition.
+    assert.match(lire('international_view'), /if mode == 1:[\s\S]*?load\("res:\/\/ui\/selections_rencontres\.gd"\)\.vue\(app, view, current,/);
+    assert.match(lire('selections_rencontres'), /for f: Dictionary in edition\.get\("fixtures", \[\]\):/);
   } finally {
     jeu.fermer();
   }

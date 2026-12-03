@@ -65,7 +65,7 @@ test('La demi-finale à 40–40 donne une victoire et une défaite, le vrai nul 
 });
 
 test('Agenda, bilan et ligne de la fiche appliquent le même verdict', () => {
-  assert.ok(/var code := _code_nation\(res, domicile, nation\) if joue else ""/.test(agenda),
+  assert.ok(/var code := _code_nation\(res, domicile, nation\) if joue and a_nous else ""/.test(agenda),
     'L’agenda transmet la nation au calcul du verdict');
   assert.ok(/static func lire\([\s\S]*?var lettre := Agenda\._code_nation\(res, domicile, id\)\s+if lettre == "V": bilan\.v \+= 1\s+elif lettre == "D": bilan\.d \+= 1\s+else: bilan\.n \+= 1/.test(fiche),
     'Le bilan compte le verdict');
