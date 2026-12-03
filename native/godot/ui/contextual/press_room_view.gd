@@ -56,6 +56,13 @@ func update_frame(value: Dictionary, projection: Dictionary = {}) -> void:
 		var active: Variant = value.get("clubLife", {}).get("clubMeetings", {}).get("scene")
 		if active is Dictionary and active.get("kind") == "press":
 			meeting = {"meetingId":active.get("id"), "completed":active.get("completed", false), "ackAllowed":active.get("ackAllowed", false)}
+	# Une lettre publiée garde la semaine de ses déclarations, même si le calendrier a avancé.
+	if meeting.get("completed", false) and meeting.has("invitationId"):
+		var recu: Variant = data.get("lastOutcome")
+		if recu is Dictionary and recu.get("invitationId") == meeting.invitationId:
+			data = data.merged({"context": recu.context}, true)
+		else:
+			data = data.merged({"lastOutcome": null}, true)
 	var context := _context_key(data.get("context", {}))
 	if context != _context:
 		_context = context
