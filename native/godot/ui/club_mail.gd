@@ -144,10 +144,20 @@ static func stop_route(app: Control, stop: Dictionary) -> String:
 ## Réponse du manager (ou DELEGUER : Gabi répond) : commande du moteur envoyée dès le clic, sans confirmation
 ## (règle de Léo du 23/11/2026), affichée tout de suite et annulée si le moteur la refuse.
 static func reply(app: Control, mail_id: String, choice: String) -> bool:
-	return app._command("club_mail_reply", {"id":mail_id, "choice":choice})
+	var queued: bool = app.waiting
+	if not app._command("club_mail_reply", {"id":mail_id, "choice":choice}): return false
+	if is_instance_valid(app.navigation_controller):
+		var revision: int = app.navigation_controller.navigation_revision
+		if queued: app.queued_action["mail_navigation_revision"] = revision
+		else: app.set_meta("club_mail_reply_navigation", revision)
+	return true
 
 ## Après la réponse du moteur : une réponse marquée « ouvrir » mène à l'écran du mail.
 static func after_reply(app: Control) -> void:
+	if app.has_meta("club_mail_reply_navigation"):
+		var revision := int(app.get_meta("club_mail_reply_navigation"))
+		app.remove_meta("club_mail_reply_navigation")
+		if is_instance_valid(app.navigation_controller) and revision != app.navigation_controller.navigation_revision: return
 	var receipt: Variant = app.model.get("meta", {}).get("clubMailReply")
 	if receipt is Dictionary and receipt.get("ouvrir", false):
 		open_screen(app, str(receipt.get("ecran", "")), str(receipt.get("joueur", "")) if receipt.get("joueur") is String else "")
