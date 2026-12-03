@@ -108,6 +108,9 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Relevés par la relecture de la petite PR (**déjà sur `main`**) :
   7. Ancienne carrière au principal, club Monde 102 seulement dans le secours : accueil vide, et créer le club 103 fait passer les copies du 102 de une à zéro (`worker.cjs` ~l.896, écriture du secours).
   8. Toute première écriture au-delà du plafond : « La dernière sauvegarde est conservée. » s'affiche alors qu'aucune sauvegarde n'existe (`profile-safety.cjs` ~l.14).
+- Relevés par atelier-ecrans (**déjà sur `main`**, non mesurés) :
+  9. **À traiter en tête du prochain lot sauvegardes** : sauvegarde de secours verrouillée pendant un changement de carrière : le changement reste partiel, le moteur charge la carrière B alors que l'écran montre A ; une action pourrait alors débiter B.
+  10. Coupure pendant le rangement d'une carrière : un doublon reste.
 - Le jeu annonce "8 copies" de sécurité ; huit vraies copies Monde dépasseraient sans doute 256 Mio : à mesurer (signalé, non mesuré).
 - Risques rares avec un outil extérieur qui restaure un fichier dans une fenêtre étroite : principal remplacé entre la comparaison et la suppression du temporaire (`profile-safety.cjs` ~l.222) ; carrière restaurée juste après le dernier contrôle de confirmation (`worker.cjs` ~l.1233).
 - Texte à ne pas reprendre tel quel : « Reprendre la dernière sauvegarde lisible ? » promet un ordre que le moteur ne garantit pas.
