@@ -926,11 +926,31 @@ function factory() {
   const fill = (template, vars) => String(template || '').replace(/\{([^}]+)\}/g, (_, k) => vars[k] === undefined ? '' : String(vars[k]));
   function render(m) {
     const t = TYPES[m.type] || {}, form = (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
-    let corps = fill(form.corps, m.vars);
+    // Les courriers enregistrent les faits bruts. Accorder au rendu vaut aussi pour les sauvegardes existantes.
+    let vars = m.vars;
+    if (['quota_retrait', 'quota_amende', 'quota_prime'].includes(m.type)) {
+      const ligue = String(vars.ligue ?? '');
+      vars = { ...vars, de_ligue: ligue.startsWith('le ') ? 'du ' + ligue.slice(3) : 'de ' + ligue };
+    } else if (m.type === 'proprietaire_arrivee') {
+      const ancien = vars.ancien ?? '';
+      vars = { ...vars, de_ancien: ancien === 'association' ? 'de l’association' : 'du ' + ancien,
+        a_ancien: ancien === 'association' ? 'à l’association' : 'au ' + ancien };
+    } else if (m.type === 'proprietaire_depart') {
+      const nouveau = vars.nouveau ?? '';
+      vars = { ...vars, a_nouveau: nouveau === 'association' ? 'à une association' : 'à un ' + nouveau };
+    } else if (m.type === 'doublon') {
+      const seul = Number(vars.n) === 1;
+      vars = { ...vars, internationaux_manquent: seul ? 'international manque' : 'internationaux manquent',
+        joueurs_absents: seul ? 'joueur' : 'joueurs', joueurs_partis: seul ? 'joueur parti' : 'joueurs partis',
+        rejoignent: seul ? 'Il rejoint' : 'Ils rejoignent',
+        nations: seul && vars.nations === 'leur sélection' ? 'sa sélection' : vars.nations,
+        titulaires_habituels: Number(vars.titulaires) === 1 ? 'titulaire habituel' : 'titulaires habituels' };
+    }
+    let corps = fill(form.corps, vars);
     // Courrier en liste (mercato) : puces et titres vides retirés.
     // « 1er juillet » ne se coupe pas en fin de ligne (espace insécable).
     if (t.liste) corps = corps.split('\n').filter(l => l.trim() !== '•').join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/\b1er (?=\p{L})/gu, '1er ');
-    return { sujet: fill(form.sujet, m.vars), corps, expediteur: agentDuMail(m)?.nom || fill(t.expediteur, m.vars) };
+    return { sujet: fill(form.sujet, vars), corps, expediteur: agentDuMail(m)?.nom || fill(t.expediteur, m.vars) };
   }
   // Agent nommé qui écrit pour son client (agents-joueurs.cjs) : courrier « agent » seulement.
   function agentDuMail(m) {

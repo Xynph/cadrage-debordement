@@ -118,7 +118,8 @@ func montrer_fiche_adverse(ancre: Control, id: String, nom: String, club: Dictio
 	var faits: Array[String] = []
 	if note is float or note is int: faits.append("note " + note_texte(note))
 	if int(connu.get("essais", 0)) > 0: faits.append("%d essai%s" % [int(connu.essais), "s" if int(connu.essais) > 1 else ""])
-	if int(connu.get("plaquages", 0)) > 0: faits.append("%d plaquages" % int(connu.plaquages))
+	var plaquages := int(connu.get("plaquages", 0))
+	if plaquages > 0: faits.append("%d plaquage%s" % [plaquages, "s" if plaquages > 1 else ""])
 	if int(connu.get("metres", 0)) > 0: faits.append("%d m" % int(connu.metres))
 	if not faits.is_empty():
 		var r := _h(8)

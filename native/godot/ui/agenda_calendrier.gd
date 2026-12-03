@@ -764,7 +764,7 @@ static func _detail(app: Control, r: Dictionary) -> void:
 			liens.add_child(k))
 
 static func _heure_ou_vs(r: Dictionary) -> String:
-	return str(r.heure) if not str(r.heure).is_empty() else "vs"
+	return str(r.heure) if not str(r.heure).is_empty() else "contre"
 
 static func _pastilles_club(flux: HFlowContainer, f: Dictionary) -> void:
 	var source := str(f.get("dateSource", ""))

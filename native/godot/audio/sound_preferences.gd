@@ -79,7 +79,7 @@ func load_profile(directory: String) -> bool:
 			return _fail("Lecture des réglages sonores interrompue. Original conservé.")
 		var parser := JSON.new()
 		if parser.parse(content) != OK:
-			return _fail("Réglages sonores JSON illisibles. Original conservé.")
+			return _fail("Réglages sonores illisibles. Original conservé.")
 		candidate = _validated(parser.data)
 		if candidate.is_empty():
 			return false
