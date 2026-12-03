@@ -169,6 +169,7 @@ function createBridge(options={}){
   });}finally{fs.closeSync(lockFd);}
  };
  let ctx,profileError='',recoveryBackup=null,loadedProfile=null;
+ let careerLoadId=null,pendingCareerLoadId=null;
  // Journal d'actions (native/engine/action-journal.cjs) : option journal (activée par le jeu) ; CD_JOURNAL=0 le coupe.
  // Les décisions ne réécrivent plus le profil : une ligne par commande, sauvegarde complète selon la fréquence choisie.
  const journalMode=options.journal===true&&process.env.CD_JOURNAL!=='0';
@@ -189,13 +190,13 @@ function createBridge(options={}){
  const obsoleteText=text=>{if(typeof text!=='string')return false;try{const state=careerOf(JSON.parse(text));return Array.isArray(state?.clubs)&&obsoleteState(state);}catch{return false;}};
  function purgeLegacyCareers(){
   let changed=false;
-  if(obsoleteText(store['bdt-v1'])){for(const key of [...CAREER_STATE_KEYS,...CAREER_SIDE_KEYS,careerSlots.CAREER_LOAD_KEY])if(Object.hasOwn(store,key)){delete store[key];changed=true;}}
+  if(obsoleteText(store['bdt-v1'])){careerLoadId=null;for(const key of [...CAREER_STATE_KEYS,...CAREER_SIDE_KEYS])if(Object.hasOwn(store,key)){delete store[key];changed=true;}}
   for(const key of CAREER_STATE_KEYS)if(obsoleteText(store[key])){delete store[key];changed=true;}
   const previous=path.join(dataDir,'donnees-precedentes.json');
   try{if(fs.existsSync(previous)&&obsoleteText(JSON.parse(fs.readFileSync(previous,'utf8')).store?.['bdt-v1'])){fs.unlinkSync(previous);changed=true;}}catch{}
   try{if(profileSafety.purge(obsoleteState).length)changed=true;}catch{}
   if(!changed)return;
-  if(fs.existsSync(file)){const temp=path.join(dataDir,'donnees.tmp-'+randomUUID());fs.writeFileSync(temp,JSON.stringify({protocol:1,seed,clock,store}));fs.renameSync(temp,file);}
+  if(fs.existsSync(file)){const temp=path.join(dataDir,'donnees.tmp-'+randomUUID());fs.writeFileSync(temp,JSON.stringify({protocol:1,seed,clock,store}));careerSlots.prepareLoadId(dataDir,temp,careerLoadId,careerLoadId);fs.renameSync(temp,file);}
   legacyPurgeNotice=LEGACY_PURGE_NOTICE;
  }
  const deferredReadError=new Error('Lecture storage pendant une délégation différée.');
@@ -203,7 +204,8 @@ function createBridge(options={}){
   if(fs.existsSync(file)){
    try{loadedProfile=profileSafety.readProfile(file);if(journalMode)loadedSha=actionJournal.sha256(loadedProfile);const saved=JSON.parse(loadedProfile.toString('utf8'));
    if(saved.protocol!==1||!Number.isInteger(saved.seed)||!Number.isFinite(saved.clock)||!saved.store||typeof saved.store!=='object'||Array.isArray(saved.store))throw Error('Profil PrototypeGodot illisible ou incompatible.');
-   store=saved.store;seed=saved.seed>>>0;clock=saved.clock;}catch(e){profileError='Profil illisible : '+e.message;store={};}
+   careerLoadId=careerSlots.readLoadId(dataDir,saved.store);
+   store=saved.store;delete store[careerSlots.CAREER_LOAD_KEY];seed=saved.seed>>>0;clock=saved.clock;}catch(e){profileError='Profil illisible : '+e.message;store={};}
   }
   if(!legacyModes&&!profileError)purgeLegacyCareers();
   const math=Object.create(Math);math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -730,15 +732,12 @@ function createBridge(options={}){
   const snapshotRaw=(operation,bypass=true)=>{
    if(sectionsOn&&!bypass)sectionMemo.abort();
    const attempt=allow=>{if(!projectionMemo)return attachPalmares(snapshotProjection(operation,allow));peek('nativeProjectionMemo(true)');try{return attachPalmares(snapshotProjection(operation,allow));}finally{peek('nativeProjectionMemo(false)');}};
-   let model;
-   try{model=attempt(bypass);}
+   try{return attempt(bypass);}
    catch(error){
     // Pack d'identité dont les remplacements de noms ont changé : projection refaite sans reprise de section.
     if(error?.code!==projectionSections.RETRY)throw error;
-    sectionMemo.abort();model=attempt(false);
+    sectionMemo.abort();return attempt(false);
    }
-   model.meta.careerLoadId=store[careerSlots.CAREER_LOAD_KEY]??null;
-   return model;
   };
   const snapshotProjection=(operation,bypass=true)=>{updatePressPolicy();projectionState=null;const [m,catalogueTokens]=sub('model',()=>sectionsOn?JSON.parse(run('nativeCatalogueSections.read()')):[readProjection('nativeModel()'),null]);if(sectionsOn&&peek('!!S'))projectionState={sections:true,bypass,live:!!operation&&LIVE_COMMANDS.has(operation.command)&&!!m.live&&!m.live.finished&&!(operation.command==='match_talk_continue'&&operation.payload?.phase==='post'),staff:null,result:null};if(projectionState){sub('versions',()=>refreshVersions(operation));sub('visibility',()=>beginSections(m));}if(catalogueTokens)sub('catalogues',()=>carryCatalogues(m,catalogueTokens));sub('france',()=>projectFranceCalendar(m));if(projectionState)m.decisions=sub('decisions',()=>projectDecisionSections());else{m.decisions=sub('decisions',()=>readProjection('nativeDecisions()'));if(m.decisions?.recruitment)sub('reports',()=>m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)')));}if(projectionState){try{m.clubLife=sub('clubLife',()=>projectLifeSections(m,operation));}catch(error){if(ctx.nativeVerifyMemo||verifyProjection)throw error;/* Repli : calcul complet comme avant (la mémoire ne fait jamais perdre une réponse). */sectionMemo.abort();projectionState=null;run('nativeSystems.clearMemo();nativeStateVersions.reset();');m.decisions=readProjection('nativeDecisions()');if(m.decisions?.recruitment)m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)'));m.clubLife=readProjection('nativeSystems.project()');}}else m.clubLife=sub('clubLife',()=>memoDomains?projectClubLife():readProjection('nativeSystems.project()'));
    const keptInternational=projectionState?.live?sectionMemo.keep('international'):null;if(leanModel){}else if(keptInternational)m.international=keptInternational;else{nationalRaw=null;sub('national',()=>national.project(m,projectionState?{roster:()=>JSON.parse(run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())')),memo:memoNational}:{}));if(projectionState&&m.international!==undefined&&nationalRaw===null)sectionMemo.note('international');}m.meta.profileError=profileError;m.meta.legacyPurgeNotice=legacyPurgeNotice;m.meta.matchResumeNotice=matchResumeNotice;m.meta.legacyModes=legacyModes;m.meta.recoveryRequired=!!profileError;m.meta.recoveryBackup=recoveryBackup;m.meta.profileSafety=profileSafety.project();if(journal)m.meta.autosave=autosaveMeta();m.meta.academyGroupPolicy=peek('S?.academyGroupPolicy??0');m.meta.repriseCreation=JSON.parse(run('JSON.stringify(CDReprise.creation())'));m.meta.careerVariation=JSON.parse(peek('JSON.stringify(S?.careerVariation??null)'));const result=leanModel?m:sub('packs',()=>packs.project(sub('staff',()=>projectionState?.staff?{...m,staff:projectionState.staff}:staff.project(m)),JSON.parse(peek('JSON.stringify(S?.identityPack||null)')),creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ'),projectionState?{nested:modelDelta.NESTED,carriedOf:sectionMemo.carriedOf,recordCarried:sectionMemo.recordCarried,signature:sectionMemo.packSignature}:null));if(projectionState)projectionState.result=result;if(!(leanModel))sub('presentation',()=>staff.applyCareerPresentation(result));const custom=result.clubLife?.customCompetition;if(custom&&result.leagues?.length===1){result.leagues[0].name=custom.name;result.leagues[0].notice=custom.notice;}if(!(leanModel))result.epcrPreparation=sub('epcr',()=>epcrPreparation.project(result));sub('calendar',()=>projectCalendar(result,operation));if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d'origine et la raison est jointe. */try{result.live.direct=sub('direct',()=>matchDirect.project(result,matchHighlights,matchDirectReader,{choregraphe:matchChoreography}));}catch(error){result.live.directError=String(error?.message||error);}}return result;};
@@ -868,7 +867,10 @@ function createBridge(options={}){
      if(fs.existsSync(backup)){ordinary(backup);fs.renameSync(backup,rollback);stashed=true;}
      fs.renameSync(backupTemp,backup);published=true;
     }
+    const nextLoadId=pendingCareerLoadId??careerLoadId;
+    careerSlots.prepareLoadId(dataDir,temp,nextLoadId,careerLoadId);
     fs.renameSync(temp,file);
+    careerLoadId=nextLoadId;
    }catch(e){
     let retained='';
     try{if(stashed)fs.renameSync(rollback,backup);else if(published)fs.unlinkSync(backup);}catch{if(stashed)retained=' Copie de secours conservée : '+path.basename(rollback)+'.';}
@@ -1466,7 +1468,7 @@ function createBridge(options={}){
      // Rejeu : l'état suffit, ni projection ni écriture (le journal décrit déjà cette commande).
      if(replay){if(defer)unvalidated=true;cleanSave=null;return {id,ok:true,light:true};}
      if(light){if(sectionsOn)run('nativeStateVersions.markDirty('+JSON.stringify(stateVersions.HEAVY)+')');if(journal)journalAppend(command,request.payload??{},priorSeed,priorProgramme);cleanSave=!sessionDay&&typeof store['bdt-v1']==='string'?store['bdt-v1']:null;return {id,ok:true,light:true,check:dayCheck,deferred:sessionDay};}
-     if(command==='new_career'||command==='import')store[careerSlots.CAREER_LOAD_KEY]=randomUUID();
+     if(command==='new_career'||command==='import')pendingCareerLoadId=randomUUID();
      const model=snapshotRaw({command,payload});mark('projection');if(extra)Object.assign(model.meta,JSON.parse(JSON.stringify(extra)));
      if(journalMode){
       savedNow=false;
@@ -1524,7 +1526,7 @@ function createBridge(options={}){
      run('S=nativePrior.state;if(S?.live&&nativePrior.playback)MATCH_PLAYBACK.set(S.live,nativePrior.playback);pendingSave=null;lastSaveError=nativePrior.saveError;nativeSaveSections=null;');
      if(syncedAtStart&&sectionsOn&&!error.storageFailure)run('nativeStateVersions.adopt()');
      throw error;
-    }finally{if(savesDeferred){ctx.save=realSave;savesDeferred=false;realSave=null;}deferredDelegateActive=false;deferredDelegateRead=false;delete ctx.nativePayload;delete ctx.nativePrior;delete ctx.nativeMode;delete ctx.nativeCommand;delete ctx.nativeBinding;delete ctx.nativeAttributeBaseline;delete ctx.nativePressPrevious;delete ctx.nativeKnowledgeBefore;delete ctx.nativeKnowledgeCommand;delete ctx.nativeKnowledgeReceipt;delete ctx.nativeKnowledgeVerify;}
+    }finally{pendingCareerLoadId=null;if(savesDeferred){ctx.save=realSave;savesDeferred=false;realSave=null;}deferredDelegateActive=false;deferredDelegateRead=false;delete ctx.nativePayload;delete ctx.nativePrior;delete ctx.nativeMode;delete ctx.nativeCommand;delete ctx.nativeBinding;delete ctx.nativeAttributeBaseline;delete ctx.nativePressPrevious;delete ctx.nativeKnowledgeBefore;delete ctx.nativeKnowledgeCommand;delete ctx.nativeKnowledgeReceipt;delete ctx.nativeKnowledgeVerify;}
    }catch(error){
     if(replay)throw error;projectionCache.clear();
     if(error.sessionRestore)return {id,ok:false,model:null,sessionRestore:true,error:error.message};
@@ -1834,7 +1836,7 @@ function createBridge(options={}){
    projectionCache.clear();sectionMemo.abort();knowledgeMemo.clear();projectionState=null;versionsSynced=false;stateEpoch++;
   };
   if(options.testVm===true)return {handle,close,flush,pending,programme:()=>programmeDeLaCarriere(),vm:{ctx,run:(source,timeout=180000)=>vm.runInContext(source,ctx,{timeout}),seed:()=>seed,setSeed:value=>{seed=value>>>0;},store:()=>store,etat:etatReprise,reprendre}};
-  return {handle,close};
+  return {handle,close,careerLoadId:()=>careerLoadId};
  }catch(e){close();throw e;}
 }
 module.exports={createBridge,nationalFacts,applicationRoot,IMPORT_LIMIT_BYTES,REQUEST_LIMIT_BYTES,WORLD_IMPORT_LIMIT_BYTES,WORLD_REQUEST_LIMIT_BYTES,EXTENDED_IMPORT_LIMIT_BYTES,EXTENDED_REQUEST_LIMIT_BYTES,CHAMP_IMPORT_LIMIT_BYTES,CHAMP_REQUEST_LIMIT_BYTES,CORE_FILES:Object.freeze([...MODULES])};
@@ -1851,6 +1853,7 @@ if(require.main===module){
   // La réponse part d'abord ; la décision courante en attente est écrite ensuite, pendant que l'interface affiche.
   // Par étapes (voir flushStep) : une commande arrivée entre deux étapes est lue sans attendre la fin de l'écriture.
   const step=()=>{let done=true;try{done=bridge.handle.flushStep();}catch{}if(!done)setImmediate(step);};
+  if(result.ok&&result.model)result.careerLoadId=result.model.club?bridge.careerLoadId():null;
   process.stdout.write((base===null?JSON.stringify(require('./model-delta.cjs').materialize(result)):delta.encode(result,base))+'\n',()=>setImmediate(step));if(result.ok&&line&&JSON.parse(line).command==='shutdown'){input.close();process.stdin.destroy();}
  });
  input.on('close',()=>bridge.close());process.on('exit',()=>bridge.close());

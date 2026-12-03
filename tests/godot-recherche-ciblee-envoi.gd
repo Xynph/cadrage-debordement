@@ -127,6 +127,7 @@ func relancer_apres_envoi(enregistre: bool) -> bool:
 	var ancien := missions()
 	var montant: float = await caisse()
 	var carriere: Variant = identite()
+	var ouverture: String = app.bridge.career_load_id
 	# Un repérage aux mêmes critères existe déjà. Seule la mission nouvellement enregistrée vaut accusé.
 	if not presser("RecherchePrioriteChoisir_standard" if enregistre else "RecherchePrioriteChoisir_continue"): return false
 	if not enregistre: app.management_ui.recherche_ciblee.role = "role-invalide"
@@ -160,6 +161,7 @@ func relancer_apres_envoi(enregistre: bool) -> bool:
 	if not check(app.waiting and app.last_command == "snapshot", "Relancer demande le modèle sauvegardé"): return false
 	await attendre()
 	if not check(app.bridge.last_response_ok and identite() == carriere and missions() == attendu, "Relancer affiche les missions réellement enregistrées dans la même carrière"): return false
+	check(not ouverture.is_empty() and app.bridge.career_load_id == ouverture, "L'identité d'ouverture survit à la relance de la même carrière")
 	envoi = bouton("RechercheLancer")
 	if not check(envoi != null and envoi.disabled == enregistre, "La mission retrouvée confirme le brouillon, son absence autorise le réessai"): return false
 	if enregistre: envoi.pressed.emit()
@@ -190,11 +192,60 @@ func rejouer_fin_mission() -> void:
 	envoi = bouton("RechercheLancer")
 	check(envoi != null and envoi.disabled, "Le même brouillon reste protégé si sa propre mission est encore en cours")
 
-func ouvrir_autre_carriere(carriere: Variant, id: String, perdre_reponse: bool = false) -> void:
+func rejouer_premier_rapport_continue() -> void:
+	var avant: float = await caisse()
+	if not presser("RecherchePrioriteChoisir_continue") or not presser("RechercheLancer"): return
+	await attendre()
+	if not check(app.bridge.last_response_ok and missions() == 1, "Première mission Continue enregistrée"): return
+	var modele: Dictionary = app.model
+	var projection: Dictionary = modele.duplicate(true)
+	var cible: Dictionary = projection.clubLife.rechercheCiblee
+	var premier: Dictionary = cible.missions[0]
+	# Même évolution que dans la recette moteur : le rapport quitte la file et le deuxième cycle porte un nouvel ID.
+	var cycle: Dictionary = premier.duplicate()
+	cycle.id = "mission-cycle-suivant"
+	cycle.cycle = 2
+	cible.missions = [cycle]
+	var registre: Array = projection.clubLife.regenScouting.missions
+	var relance: Dictionary = {}
+	for mission: Dictionary in registre:
+		if mission.id == premier.id:
+			relance = mission.duplicate()
+			mission.status = "done"
+			mission.remaining = 0
+			relance.id = cycle.id
+			relance.week = int(mission.week) + 2
+			break
+	if not check(not relance.is_empty() and cible.disponible, "Le premier cycle est terminé et il reste de la place pour un envoi"): return
+	registre.append(relance)
+	app.model = projection
+	app._render(false)
+	var envoi := bouton("RechercheLancer")
+	var commandes: int = app.bridge.sent_commands.count("scout_mission")
+	if check(envoi != null, "Le brouillon Continue reste ouvert au premier rapport"):
+		check(envoi.disabled, "Le premier rapport avec relance automatique ne réarme pas l'envoi")
+		envoi.pressed.emit()
+		check(not app.waiting and app.bridge.sent_commands.count("scout_mission") == commandes, "Aucun départ forcé pendant le deuxième cycle")
+		await attendre()
+	cible.missions = []
+	relance.status = "done"
+	relance.remaining = 0
+	app.model = projection
+	app._render(false)
+	envoi = bouton("RechercheLancer")
+	check(envoi != null and not envoi.disabled, "L'absence de cycle en cours réarme le brouillon Continue")
+	app.model = modele
+	app._render(false)
+	var apres: float = await caisse()
+	check(is_equal_approx(avant - apres, 5000.0), "Le premier rapport Continue conserve un seul débit de 5 000 €")
+
+func ouvrir_autre_carriere(carriere: Variant, id: String, ouverture_attendue: String, perdre_reponse: bool = false) -> void:
 	app.open_career_slots()
 	await attendre()
 	var ouvrir := app.find_child("CareerSlotsOpen_" + id, true, false) as Button
 	if not check(ouvrir != null and not ouvrir.disabled, "L'autre carrière est proposée dans Mes carrières"): return
+	var ouverture_avant: String = app.bridge.career_load_id
+	var ouverture_percue := ""
 	var reception := Callable(app, "_receive_model")
 	if perdre_reponse: app.bridge.model_changed.disconnect(reception)
 	ouvrir.pressed.emit()
@@ -205,6 +256,7 @@ func ouvrir_autre_carriere(carriere: Variant, id: String, perdre_reponse: bool =
 		app.bridge.model_changed.connect(reception)
 		if not check(app.waiting and app.bridge.last_response_ok and app.bridge.career_reopened and identite() == carriere and missions() > 0,
 				"L'ouverture de la copie a réussi, son modèle n'est pas arrivé à la coque"): return
+		ouverture_percue = app.bridge.career_load_id
 		app.bridge._transport_error("Coupure simulée avant la réponse à Ouvrir")
 		app._clear_dialogs()
 		app.primary_action()
@@ -212,6 +264,10 @@ func ouvrir_autre_carriere(carriere: Variant, id: String, perdre_reponse: bool =
 	await attendre()
 	if not check(app.bridge.last_response_ok and identite() == carriere and int(app.model.club.id) == 102 and missions() == 0,
 			"Mes carrières a ouvert une autre sauvegarde Monde du même club, sans repérage"): return
+	check(not ouverture_attendue.is_empty() and ouverture_attendue != ouverture_avant and app.bridge.career_load_id == ouverture_attendue,
+		"La sauvegarde ouverte retrouve sa propre identité d'ouverture")
+	if perdre_reponse:
+		check(app.bridge.career_load_id == ouverture_percue, "Relancer retrouve l'identité de la sauvegarde ouverte avant la coupure")
 	check(not app.has_meta("recherche_ciblee_brouillons") and not app.management_ui.has("recherche_ciblee"), "La sauvegarde ouverte n'hérite ni du brouillon ni de son suivi")
 	app._navigate("Recrutement", false)
 	if not presser("RechercheCibleeOuvrir") or not presser("RecherchePosteChoisir_8"): return
@@ -220,6 +276,7 @@ func ouvrir_autre_carriere(carriere: Variant, id: String, perdre_reponse: bool =
 
 func parcourir_deux_carrieres() -> void:
 	var premiere: Variant = identite()
+	var ouverture_premiere: String = app.bridge.career_load_id
 	if not check(premiere != null, "La première carrière a une identité persistante"): return
 	if not check(app._command("career_slots", {"action": "new"}), "Rangement de la première carrière demandé"): return
 	await attendre()
@@ -229,6 +286,7 @@ func parcourir_deux_carrieres() -> void:
 	if not check(app._command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"}), "Création Monde au même club envoyée"): return
 	await attendre()
 	var seconde: Variant = identite()
+	var ouverture_originale: String = app.bridge.career_load_id
 	if not check(app.bridge.last_response_ok and seconde != null and seconde != premiere, "Seconde carrière Monde du même club créée"): return
 	if not check(await Flow.settle_club_meetings(app, self, check), "Rendez-vous de la seconde carrière réglés"): return
 	if not check(app._command("export"), "Export Monde avant le premier repérage demandé"): return
@@ -243,6 +301,9 @@ func parcourir_deux_carrieres() -> void:
 	if not check(app._command("import", {"text": texte}), "Import de la copie Monde demandé"): return
 	await attendre()
 	if not check(app.bridge.last_response_ok and identite() == seconde and missions() == 0, "Une copie Monde de même graine est ouverte pour le repérage"): return
+	var ouverture_copie: String = app.bridge.career_load_id
+	check(not ouverture_copie.is_empty() and not ouverture_originale.is_empty() and ouverture_copie != ouverture_originale,
+		"L'import d'une copie de même graine a sa propre identité d'ouverture")
 	await parcourir()
 	if not (await relancer_apres_envoi(true)): return
 	rejouer_fin_mission()
@@ -253,8 +314,9 @@ func parcourir_deux_carrieres() -> void:
 	app._render(false)
 	var envoi := bouton("RechercheLancer")
 	if not check(envoi != null and envoi.disabled, "Le brouillon est encore protégé dans la copie avant le changement de sauvegarde"): return
-	await ouvrir_autre_carriere(seconde, original, true)
-	await ouvrir_autre_carriere(premiere, id)
+	await ouvrir_autre_carriere(seconde, original, ouverture_originale, true)
+	await ouvrir_autre_carriere(premiere, id, ouverture_premiere)
+	await rejouer_premier_rapport_continue()
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)

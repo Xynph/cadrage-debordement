@@ -5,7 +5,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { once } = require('node:events');
+const { randomUUID } = require('node:crypto');
 const slots = require('../native/engine/career-slots.cjs');
+const { LIMITS } = require('../native/engine/profile-safety.cjs');
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-carrieres-'));
 try {
@@ -30,13 +33,34 @@ try {
   slots.restore(dir, id, { rollback: true });
   profile = JSON.parse(fs.readFileSync(path.join(dir, 'donnees.json'), 'utf8'));
   assert.deepEqual(profile.store, { ...store, 'bdt-reglages': 'y' }, 'une ouverture annulée conserve aussi l’absence d’identité du profil hérité');
+  assert.equal(slots.readLoadId(dir, profile.store), null, 'aucune identité locale attribuée pendant le retour arrière');
   const idRouvre = slots.stash(dir);
-  slots.restore(dir, idRouvre);
+  const expected = { protocol: 1, seed: 7, clock: 1000, store: { ...store, 'bdt-reglages': 'y' } };
+  // Mesure d'un profil dont le réglage de remplissage porterait le JSON à exactement 64 Mio.
+  const stat = fs.statSync;
+  fs.statSync = (file, ...options) => {
+    const result = stat(file, ...options);
+    if (path.basename(file).startsWith('donnees.json.tmp-')) {
+      result.size += LIMITS.profile - Buffer.byteLength(JSON.stringify(expected));
+    }
+    return result;
+  };
+  try { assert.equal(slots.restore(dir, idRouvre), idRouvre, 'un ancien profil à la limite s’ouvre'); }
+  finally { fs.statSync = stat; }
   profile = JSON.parse(fs.readFileSync(path.join(dir, 'donnees.json'), 'utf8'));
-  assert.deepEqual(profile.store, { ...store, 'bdt-reglages': 'y', 'bdt-career-load-id': idRouvre }, 'carrière et reprise avant match rendues, réglages actuels gardés et identité attribuée');
+  assert.deepEqual(profile.store, expected.store, 'carrière et reprise avant match rendues, réglages actuels gardés');
+  assert.equal(slots.readLoadId(dir, profile.store), idRouvre, 'identité attribuée hors du profil');
   assert.equal(profile.seed, 7);
   assert.equal(fs.readFileSync(path.join(dir, 'donnees-precedentes.json'), 'utf8'), 'precedent-A');
   assert.deepEqual(slots.list(dir), []);
+  const activeFile = path.join(dir, 'donnees.json');
+  const candidate = path.join(dir, 'donnees-candidate');
+  fs.copyFileSync(activeFile, candidate);
+  const candidateId = randomUUID();
+  slots.prepareLoadId(dir, candidate, candidateId, idRouvre);
+  assert.equal(slots.readLoadId(dir, profile.store), idRouvre, 'avant le renommage, l’ancienne identité reste active');
+  fs.renameSync(candidate, activeFile);
+  assert.equal(slots.readLoadId(dir, profile.store), candidateId, 'le renommage publie l’autre identité même à octets égaux');
   const id2 = slots.stash(dir);
   assert.throws(() => slots.remove(dir, id2, false), /confirmation/);
   assert.throws(() => slots.remove(dir, '../x', true), /identifiant/);
@@ -44,18 +68,26 @@ try {
   assert.deepEqual(slots.list(dir), []);
 
   // 2. Moteur réel (protocole stdio de Godot) : deux carrières Monde, bascule, suppression.
-  const worker = spawn(process.execPath, ['--max-old-space-size=2048', path.join(__dirname, '../native/engine/worker.cjs'), '--data-dir', path.join(temp, 'moteur')], { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, CD_GODOT_SEED: '1' } });
   let buffer = '', waiting = null, next = 0;
-  worker.stdout.setEncoding('utf8');
-  worker.stdout.on('data', chunk => { buffer += chunk; let end; while ((end = buffer.indexOf('\n')) >= 0) { const line = buffer.slice(0, end); buffer = buffer.slice(end + 1); const done = waiting; waiting = null; done(JSON.parse(line)); } });
-  const ask = (command, payload = {}) => new Promise(resolve => { waiting = resolve; worker.stdin.write(JSON.stringify({ id: ++next, command, payload }) + '\n'); });
-  const club = response => response.model?.club?.name ?? response.model?.meta?.clubName ?? null;
+  function startWorker() {
+    const child = spawn(process.execPath, ['--max-old-space-size=2048', path.join(__dirname, '../native/engine/worker.cjs'), '--data-dir', path.join(temp, 'moteur')], { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true, env: { ...process.env, CD_GODOT_SEED: '1' } });
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', chunk => { buffer += chunk; let end; while ((end = buffer.indexOf('\n')) >= 0) { const line = buffer.slice(0, end); buffer = buffer.slice(end + 1); const done = waiting; waiting = null; done(JSON.parse(line)); } });
+    return child;
+  }
+  let worker = startWorker();
+  const ask = (command, payload = {}, base) => new Promise(resolve => { waiting = resolve; worker.stdin.write(JSON.stringify({ id: ++next, command, payload, base }) + '\n'); });
+  async function stopWorker() {
+    const exited = once(worker, 'exit');
+    assert.equal((await ask('shutdown')).ok, true);
+    assert.deepEqual(await exited, [0, null]);
+  }
   (async () => {
     try {
       await ask('snapshot');
       let r = await ask('new_career', { mode: 'world-champ', club: 0 });
       assert.equal(r.ok, true, r.error);
-      const firstLoad = r.model.meta.careerLoadId;
+      const firstLoad = r.careerLoadId;
       assert.match(firstLoad, /^[0-9a-f-]{36}$/u);
       r = await ask('career_slots', { action: 'list' });
       assert.equal(r.ok, true, r.error);
@@ -75,7 +107,7 @@ try {
       r = await ask('career_slots', { action: 'open', id: firstId });
       assert.equal(r.ok, true, r.error);
       assert.ok(r.model, 'modèle complet après réouverture');
-      assert.equal(r.model.meta.careerLoadId, firstLoad, 'identité du profil récupérée lors de la réouverture');
+      assert.equal(r.careerLoadId, firstLoad, 'identité du profil récupérée lors de la réouverture');
       assert.equal(r.careerSlots.active.club, first);
       assert.deepEqual(r.careerSlots.saved.map(e => e.club), [second]);
       r = await ask('career_slots', { action: 'delete', id: r.careerSlots.saved[0].id });
@@ -85,16 +117,32 @@ try {
       assert.deepEqual(r.careerSlots.saved, []);
       r = await ask('snapshot');
       assert.equal(r.ok, true, r.error);
-      assert.equal(r.model.meta.careerLoadId, firstLoad, 'identité stable sur la lecture de la carrière rouverte');
+      assert.equal(r.careerLoadId, firstLoad, 'identité stable sur la lecture de la carrière rouverte');
+      assert.equal(Object.hasOwn(r.model.meta, 'careerLoadId'), false, 'identité absente de la projection');
+      const patched = await ask('snapshot', {}, -1);
+      assert.equal(patched.patch.full, true);
+      assert.equal(patched.careerLoadId, firstLoad, 'même identité dans l’enveloppe différentielle');
+      const incr = await ask('snapshot', {}, patched.patch.rev);
+      assert.equal(incr.patch.full, false);
+      assert.equal(incr.careerLoadId, firstLoad, 'identité stable dans un patch incrémental');
       const variation = r.model.meta.careerVariation;
       const exportee = await ask('export');
       assert.equal(exportee.ok, true, exportee.error);
+      assert.equal(exportee.model.meta.exportText.includes(firstLoad), false, 'identité absente de l’export');
       const copie = await ask('import', { text: exportee.model.meta.exportText });
       assert.equal(copie.ok, true, copie.error);
       assert.deepEqual(copie.model.meta.careerVariation, variation, 'même graine dans la copie importée');
-      assert.match(copie.model.meta.careerLoadId, /^[0-9a-f-]{36}$/u);
-      assert.notEqual(copie.model.meta.careerLoadId, firstLoad, 'autre sauvegarde malgré la même graine');
-      await ask('shutdown');
+      assert.match(copie.careerLoadId, /^[0-9a-f-]{36}$/u);
+      assert.notEqual(copie.careerLoadId, firstLoad, 'autre sauvegarde malgré la même graine');
+      // L'écran conserve l'identité de l'original si la réponse à l'import a été perdue.
+      await stopWorker();
+      worker = startWorker();
+      const reprise = await ask('snapshot');
+      assert.equal(reprise.ok, true, reprise.error);
+      assert.deepEqual(reprise.model.meta.careerVariation, variation);
+      assert.equal(reprise.careerLoadId, copie.careerLoadId, 'le nouveau moteur retrouve l’identité de la copie');
+      assert.notEqual(reprise.careerLoadId, firstLoad, 'le brouillon de l’original est reconnaissable après relance');
+      await stopWorker();
       console.log('career-slots : ok');
     } catch (error) { console.error(error); process.exitCode = 1; worker.kill(); }
     finally { fs.rmSync(temp, { recursive: true, force: true }); }

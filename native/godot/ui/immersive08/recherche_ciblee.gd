@@ -238,11 +238,11 @@ static func _argent(montant: int) -> String:
 
 static func _mission_en_cours(app: Control, e: Dictionary) -> bool:
 	var suivies: Dictionary = app.get_meta(BROUILLONS, {}).get("missions", {})
-	var id := str(suivies.get(e.get("brouillon_id", 0), ""))
-	if id.is_empty(): return false
+	var recherche_id := str(suivies.get(e.get("brouillon_id", 0), ""))
+	if recherche_id.is_empty(): return false
 	# La projection ne contient que les missions actives ou en file.
 	for mission: Dictionary in _donnees(app).get("missions", []):
-		if mission.id == id: return true
+		if mission.rechercheId == recherche_id: return true
 	return false
 
 static func lancer(app: Control, e: Dictionary) -> bool:
@@ -268,10 +268,10 @@ static func apres_reponse(app: Control, ok: bool, model: Dictionary = {}) -> voi
 		var id := _mission_issue_envoi(envoi, model)
 		# Les associations périmées ne sont plus utiles, même si on revient à un ancien brouillon.
 		var en_cours: Array = model.get("clubLife", {}).get("rechercheCiblee", {}).get("missions", [])
-		var ids: Array = en_cours.map(func(mission: Dictionary): return mission.id)
+		var recherches: Array = en_cours.map(func(mission: Dictionary): return mission.rechercheId)
 		var suivies: Dictionary = brouillons.missions
 		for cle: Variant in suivies.keys():
-			if suivies[cle] not in ids: suivies.erase(cle)
+			if suivies[cle] not in recherches: suivies.erase(cle)
 		if not id.is_empty(): suivies[envoi.brouillon_id] = id
 	app.remove_meta(ENVOI_EN_COURS)
 
@@ -295,7 +295,7 @@ static func _mission_issue_envoi(envoi: Dictionary, model: Dictionary) -> String
 		if int(cible.maillot) != int(demande.position) or cible.role != demande.role or cible.priorite != demande.priority: continue
 		var mission: Dictionary = missions.get(cible.id, {})
 		if not mission.is_empty() and int(mission.family) == int(demande.family) and int(mission.maxAge) == int(demande.maxAge) and int(mission.budget) == int(demande.budget) and int(mission.maxWage) == int(demande.maxWage):
-			return str(cible.id)
+			return str(cible.rechercheId)
 	return ""
 
 # --- Page --------------------------------------------------------------------------------------------------------------
