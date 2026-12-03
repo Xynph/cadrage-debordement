@@ -256,20 +256,24 @@ static func refresh_after_response(m: Control, response_ok: bool, force_full: bo
 		m.last_refresh = ScreenRefresh.plan(m.route, m._screen_stamp, m._screen_state(), m.bridge.last_changes, m.bridge.last_full_model)
 	if m.last_refresh == ScreenRefresh.FULL:
 		# Lecture de fond (fiche du club adverse, demandée à la 1re ouverture de la Préparation) arrivée pendant un
-		# clic : redessiner supprimerait le bouton enfoncé et le clic serait perdu.
-		if m.pointer_held and m.last_command in READ_ONLY_COMMANDS: render_on_release(m)
+		# clic : redessiner supprimerait le bouton enfoncé et le clic serait perdu. Même chose pour l'estimation de la
+		# vitesse à la création (hors READ_ONLY_COMMANDS : les lecteurs suspendus restent périmés comme avant).
+		if m.pointer_held and (m.last_command in READ_ONLY_COMMANDS or m.last_command == "league_benchmark"): render_on_release(m)
 		else: m._render(false)
 		return
 	m._update_live_bar()
 	m._update_header_date()
 
-## Rendu complet reporté au relâchement de la souris ; abandonné si le clic a déjà reconstruit l'écran. La fiche reçue
-## est mise en cache tout de suite : la réponse suivante la retire du modèle.
+## Rendu complet reporté au relâchement de la souris ; abandonné si le clic a déjà reconstruit l'écran. La fiche ou
+## l'estimation reçue est mise en cache tout de suite : la réponse suivante la retire du modèle. Après une estimation,
+## le rendu attend aussi la fin de la commande lancée par le clic (« Création en cours… » reste tel quel).
 static func render_on_release(m: Control) -> void:
 	Immersive.ClubSheet.cached(m, -1)
+	load("res://ui/league_detail_view.gd").benchmark(m)
+	var estimation: bool = m.last_command == "league_benchmark"
 	var shown: int = m.root_content.get_instance_id() if is_instance_valid(m.root_content) else 0
 	var tree := m.get_tree()
-	while is_instance_valid(m) and not m.closing and m.pointer_held: await tree.process_frame
+	while is_instance_valid(m) and not m.closing and (m.pointer_held or (estimation and m.waiting)): await tree.process_frame
 	if is_instance_valid(m) and not m.closing and is_instance_valid(m.root_content) and m.root_content.get_instance_id() == shown: m._render(false)
 
 ## « Continuer » : tranches partielles (le moteur répond au bout de CONTINUE_SLICE_MS avec la date atteinte),
