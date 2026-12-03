@@ -20,6 +20,10 @@ const POSTES_COURTS := {"Pilier gauche": "Pilier G.", "Pilier droit": "Pilier D.
 ## Enjeu de chaque suivi, en tendances : [symbole, mot, 1 favorable / 0 neutre / -1 défavorable]. Jamais l'effet exact.
 const ENJEUX := {"prudent": [["▲", "DURÉE", -1], ["▼", "RECHUTE", 1]], "standard": [["=", "DURÉE", 0], ["=", "RECHUTE", 0]],
 	"accelere": [["▼", "DURÉE", 1], ["▲", "RECHUTE", -1], ["▲", "FATIGUE", -1]]}
+const RETOURS := [
+	["progressif", "REPRISE PROGRESSIVE", [["▲", "CONDITION", 1], ["▼", "CHARGE", 1]]],
+	["complet", "RETOUR COMPLET À RISQUE", [["▼", "CONDITION", -1], ["▲", "CHARGE", -1], ["▲", "RECHUTE", -1]]],
+]
 ## Charge de la prochaine séance d'un joueur valide : [mode, libellé, enjeux].
 const CHARGES := [["repos", "RÉCUPÉRATION", [["▼", "CHARGE", 1]]], ["collective", "AUTO", [["=", "CHARGE", 0]]]]
 ## Colonnes de la liste (largeurs en px de 720p ; -1 = le nom prend la place restante) : [titre, largeur, clé de tri].
@@ -104,6 +108,15 @@ func _editable() -> bool:
 
 func _protocol_allowed() -> bool:
 	return _editable() and bool(_medical().get("available", false)) and int(_player().get("injury", 0)) > 0 and int(_followup().get("injury", 0)) > 0 and not _support().get("context", {}).is_empty()
+
+func _return_allowed() -> bool:
+	# Le suivi médical projeté exclut les joueurs sous protocole commotion.
+	return (
+		_editable() and bool(_medical().get("available", false))
+		and int(_player().get("injury", 0)) == 0 and _followup().get("stage") == "reprise"
+		and not _support().get("context", {}).is_empty()
+		and (_choix_libre() or selected_id == _entry_id)
+	)
 
 ## Le joueur du rendez-vous est imposé : la liste ne permet de changer de dossier qu'en visite libre.
 func _choix_libre() -> bool:
@@ -471,6 +484,10 @@ func _dossier(parent: Control) -> void:
 	var plan := str(player.get("loadPlan", "collective"))
 	var plans := {"repos": ["●", "RÉCUP.", Charte.REPOS], "intense": ["▲", "INTENSE", Charte.INTENSIF], "normal": ["●", "NORMALE", Charte.NORMAL], "collective": ["●", "AUTO", Charte.GRIS_VERT]}
 	if plans.has(plan): etats.add_child(_pastille(plans[plan][0], "CHARGE · " + plans[plan][1], plans[plan][2], px(12)))
+	if _return_allowed():
+		for retour: Array in RETOURS:
+			var choix: String = retour[0]
+			list.add_child(_option("MedicalRoomReturn_" + choix, retour[1], retour[2], false, true, _choisir_reprise.bind(choix)))
 	list.add_child(_text("SUIVI" if injury > 0 else "PROCHAINE SÉANCE", px(15), S.GOLD, Charte.TITRE_GRAS))
 	if injury > 0:
 		var retenu := str(_followup().get("protocol", ""))
@@ -675,6 +692,10 @@ func _confirm_protocol() -> void:
 		if str(protocol.get("key", "")) == selected_protocol: offered = true
 	if not offered: return
 	director.command("medical_protocol", {"context":_support().context, "id":selected_id, "protocol":selected_protocol})
+
+func _choisir_reprise(choix: String) -> void:
+	if app.waiting or not _return_allowed(): return
+	director.command("medical_return", {"context":_support().context, "id":selected_id, "choice":choix})
 
 func _set_load(mode: String) -> void:
 	if app.waiting or not _editable() or int(_player().get("injury", 0)) > 0 or mode not in ["repos", "collective"]: return
