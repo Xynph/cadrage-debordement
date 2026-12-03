@@ -1,0 +1,94 @@
+::group::tests/godot-contract-negotiation.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 8247 godot-contract-negotiation new_career
+SDK_COMMAND 21023 godot-contract-negotiation agent_ton
+SDK_COMMAND 26153 godot-contract-negotiation snapshot
+NÉGOCIATIONS CONTRACTUELLES1440 : 101 contrôles ; 0 échecs
+
+Preuves négociations : /tmp/tmp.D5BD48TKAc/suite.1q9rAH/oval-negotiation-cpGV8K
+TAP version 13
+# Subtest: Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+ok 1 - Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+  ---
+  duration_ms: 55711.409609
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55716.818338
+CD_CPU_PROFILE suite=tests/godot-contract-negotiation.cjs user_s=55.82 system_s=3.95 wall_s=55.74 cpu_pct=107% max_rss_kb=1746492
+PASS tests/godot-contract-negotiation.cjs (56 s)
+::endgroup::
+::group::tests/godot-salary-preference-live.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SALAIRES GLOBAUX : 89 contrôles ; 0 échecs
+
+Preuves salaires : /tmp/tmp.D5BD48TKAc/suite.If6RVx/oval-salary-live-ialh1v
+TAP version 13
+# Subtest: Salaires globaux : paramètres, trois unités et commande moteur hebdomadaire
+ok 1 - Salaires globaux : paramètres, trois unités et commande moteur hebdomadaire
+  ---
+  duration_ms: 49376.385558
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49381.838314
+CD_CPU_PROFILE suite=tests/godot-salary-preference-live.cjs user_s=56.24 system_s=2.76 wall_s=49.40 cpu_pct=119% max_rss_kb=1749800
+PASS tests/godot-salary-preference-live.cjs (49 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 293 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 88762.507307
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88767.403364
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=81.89 system_s=5.01 wall_s=89.10 cpu_pct=97% max_rss_kb=1970504
+PASS tests/godot-transferts-ecrans.cjs (89 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 56724.078298
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56729.611733
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=61.94 system_s=3.23 wall_s=56.75 cpu_pct=114% max_rss_kb=1809628
+PASS tests/godot-recrutement-da.cjs (57 s)
+::endgroup::

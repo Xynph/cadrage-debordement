@@ -1,0 +1,4 @@
+tests/godot-contract-negotiation.cjs
+tests/godot-salary-preference-live.cjs
+tests/godot-transferts-ecrans.cjs
+tests/godot-recrutement-da.cjs
