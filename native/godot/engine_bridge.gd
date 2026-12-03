@@ -55,6 +55,8 @@ var _next_id: int = 0
 var sent_commands: PackedStringArray = []
 var _stopping: bool = false
 var _stop_deadline_ms: int = 0
+## Une panne n’est annoncée qu’une fois par moteur démarré.
+var _panne_signalee: bool = false
 # Révision du modèle annoncée au moteur : propriété du fil d’E/S. Le modèle lui-même (`model`) appartient au fil
 # principal, qui applique les patchs dans l'ordre des réponses (call_deferred garde cet ordre).
 var _base_revision: int = -1
@@ -114,6 +116,7 @@ func start(data_dir: String) -> void:
 	_stderr = process.stderr
 	child_pid = int(process.pid)
 	_stopping = false
+	_panne_signalee = false
 	_stop_deadline_ms = 0
 	_wake = Semaphore.new()
 	_base_revision = -1
@@ -341,6 +344,9 @@ func handle_engine_event(json_text: String) -> bool:
 	return true
 
 func _transport_error(message: String) -> void:
+	# Le fil d’E/S rapporte aussi la fin du processus que l’on vient d’arrêter : même panne, pas de seconde alerte.
+	var deja := _panne_signalee
+	_panne_signalee = true
 	_stopping = true
 	_mutex.lock()
 	_queue.clear()
@@ -350,7 +356,7 @@ func _transport_error(message: String) -> void:
 			if OS.kill(child_pid) == OK: _release()
 		else:
 			_release()
-	command_failed.emit(message)
+	if not deja: command_failed.emit(message)
 
 func _process(_delta: float) -> void:
 	if child_pid <= 0: return
@@ -364,7 +370,8 @@ func _process(_delta: float) -> void:
 		# Libéré AVANT le signal : l'interface voit un moteur arrêté (child_pid <= 0) et propose de le relancer.
 		var unexpected := not _stopping
 		_release()
-		if unexpected:
+		if unexpected and not _panne_signalee:
+			_panne_signalee = true
 			command_failed.emit("Le processus moteur s’est arrêté.")
 
 func _release() -> void:

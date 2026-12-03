@@ -915,7 +915,8 @@ function createBridge(options={}){
   };
   // `w` : séances de la semaine en vigueur au début de la commande (programmeEnVigueur).
   const versionContrats=run('CONTRACT_RULES_VERSION');
-  const journalAppend=(command,payload,priorSeed,programme)=>{if(preMatch)return;try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);journal.append({c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats});}catch(e){const failure=Error('Décision non notée dans le journal de sauvegarde : '+e.message);failure.storageFailure=true;throw failure;}};
+  const debrief=(command,payload)=>command==='match_talk_continue'&&payload.phase==='post';
+  const journalAppend=(command,payload,priorSeed,programme)=>{if(preMatch)return;try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);journal.append({c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,...(debrief(command,payload)?{bilan:true}:{})});}catch(e){const failure=Error('Décision non notée dans le journal de sauvegarde : '+e.message);failure.storageFailure=true;throw failure;}};
   // `planned` : sauvegarde complète prévue juste après la réponse (jour différé, voir dayAfter) : annoncée comme faite ;
   // si elle échoue, la commande suivante le dit.
   const autosaveMeta=(planned=null)=>journal?{policy:savePolicy(),lastSave:(planned??lastSavedKey)?.date??null,pending:planned?0:journal.count(),saved:planned?true:savedNow,notice:journalNotice}:null;
@@ -1125,7 +1126,7 @@ function createBridge(options={}){
     if(command==='shutdown'){const model=snapshotRaw();close();return {id,ok:true,model:projectKnowledge(model)};}
     if(command==='remove_checkpoint'){const receipt=profileSafety.remove(payload.id,payload.confirmed);const model=snapshotRaw();model.meta.profileSafetyReceipt=receipt;return {id,ok:true,model:projectKnowledge(model)};}
     if(command==='restore_checkpoint'){if(payload.confirmed!==true)throw Error('Confirmation explicite requise pour reprendre cette copie.');restoring=profileSafety.load(payload.id);command='import';payload={...payload,text:restoring.text};}
-    const advancesCareer=PRESS_PROGRESSION.has(command)||command==='match_talk_continue'&&payload.phase==='post';
+    const advancesCareer=PRESS_PROGRESSION.has(command)||debrief(command,payload);
     updatePressPolicy();
     if(national.isNationalOnly()&&!NATIONAL_ONLY_COMMANDS.has(command))throw Error('Cette décision est réservée au manager d’un club.');
     if(ctx.nativeMandatoryPress&&advancesCareer)run('nativeSystems.domain("press").guardProgress()');
@@ -1371,6 +1372,9 @@ function createBridge(options={}){
      }
      let extra=ctx.nativeKnowledgeReceipt??null;if(SYSTEM_COMMANDS.has(command)){ctx.nativeCommand=command;extra=run('nativeSystems.execute(nativeCommand,nativePayload)');}
      else if(['set_collective_focus','set_opponent_level','set_delegation','set_development_focus','promote_academy','scout_mission','set_lineup','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','set_player_load','set_intensite_auto','appliquer_avis_kine','recruit','extend_contract','transfer_budget_extension','next_season','substitute','promote_cover','sale_list','sale_answer','precontract_offer'].includes(command)){ctx.nativeCommand=command;extra=run('nativeGestion(nativeCommand,nativePayload)');}
+     // Un ancien journal Monde pouvait avoir déjà validé le résultat en quittant le vestiaire.
+     // Reconstituer la confirmation avant que la presse et les autres observateurs lisent la carrière.
+     if(replay&&replay.bilan!==true&&debrief(command,payload)&&peek('S.worldMode?.day!==undefined'))run('nativeConfirmMatchResult()');
      if(command==='new_career'){
       run('CDNativeAcademyGroups.start(S)');
       ctx.nativeCreationVariation={version:1,seed:priorSeed,varyCurrent:payload.varyCurrent??true};
@@ -1448,7 +1452,7 @@ function createBridge(options={}){
      // (ou la carrière remplacée) le libère, et la carrière réelle est alors enregistrée en entier.
      if(matchResume){
       const openAfter=matchOpenNow();
-      if(!openAfter){closesMatch=!!preMatch;preMatch=null;matchResumeNotice=null;}
+      if(!openAfter){closesMatch=!!preMatch||(openBefore&&command==='finish_round');preMatch=null;matchResumeNotice=null;}
       else if(!openBefore&&command==='begin_match'&&typeof priorStateText==='string')preMatch={seed:priorSeed,clock:priorClock,text:priorStateText,validated:false,committed:null};
       else if(command==='import'||command==='new_career'){preMatch=null;matchResumeNotice=legacyMatchNotice();}
      }
@@ -1809,6 +1813,8 @@ function createBridge(options={}){
    if(matchCut!==null){applied=matchCut;matchResumeNotice=PRE_MATCH_NOTICE;}
    const contratsAdaptes=run('nativeCorrigerContrats()');
    journal.reset(loadedSha,actions.slice(0,applied).map((a,i)=>utilise[i]===undefined?a:{...a,w:utilise[i]}));
+   // Une reprise journalisée peut avoir relancé un ancien direct : après une panne, le manager reprend la main.
+   peek('if(S?.live&&!S.live.finished)S.live.paused=true;');
    // Texte de la carrière reprise en mémoire (copie d'annulation de la prochaine commande, profil d'une écriture directe).
    // Actions rejouées sans projection : versions des sections de la carrière toutes relues à la projection suivante.
    projectionCache.clear();peek('nativeSectionsFresh=false');if(sectionsOn)run('nativeStateVersions.reset()');if(applied||resumeCheckpoint||contratsAdaptes)run('save()');cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;

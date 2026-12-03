@@ -29,7 +29,7 @@ static func benchmark(app: Control) -> Dictionary:
 
 static func request_benchmark(app: Control, refresh: bool = false) -> void:
 	# Une page construite pendant une autre commande redemandera la mesure au prochain rendu.
-	if app.waiting: return
+	if app.waiting or app.connection_error: return
 	if not refresh and (bool(app.management_ui.get(REQUESTED, false)) or not benchmark(app).is_empty()): return
 	app.management_ui[REQUESTED] = true
 	var payload := machine()

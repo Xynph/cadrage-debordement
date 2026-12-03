@@ -6,9 +6,18 @@ extends "res://ui/contextual/live_view_plaques.gd"
 func ouvrir_joueur(id: String) -> void:
 	ouvrir_fenetre_joueur(id)
 
+func oublier_demandes_panneaux() -> void:
+	_pause_voulue = 0
+	_pause_clic = false
+	_reprendre_apres = false
+	_reprise_en_route = false
+	if is_instance_valid(equipe): equipe.oublier_demandes_pause()
+	if is_instance_valid(regie): regie.oublier_demandes_panneaux()
+
 func _suspendre() -> void:
 	var live := _live()
 	if live.is_empty() or live.get("finished", false): return
+	if is_instance_valid(equipe) and equipe.annuler_reprise(): _reprendre_apres = true
 	var etat := _etat_bandeau()
 	# Une petite fenêtre rouverte juste après en avoir fermé une : la reprise demandée à la fermeture n'a pas encore de
 	# réponse (envoyée, ou en file derrière une minute en route, bandeau toujours sur « Reprendre ») ; la pause est
@@ -212,6 +221,7 @@ func _ouvrir_fenetre(nom: String, titre: String, largeur: float, hauteur: float,
 	if pause and not (is_instance_valid(equipe) and equipe.visible): _suspendre()
 	var hote := Control.new()
 	hote.name = "MatchFenetre"
+	hote.set_meta("pause_match", pause)
 	hote.mouse_filter = Control.MOUSE_FILTER_STOP
 	hote.z_index = 5
 	S.full(hote)
@@ -247,6 +257,11 @@ func _ouvrir_fenetre(nom: String, titre: String, largeur: float, hauteur: float,
 	preload("res://ui/contextual/match_menu_joueur.gd").habiller(fond, nom)
 	director._refresh_controls()
 	return fond
+
+func panneau_maintient_pause() -> bool:
+	return ((is_instance_valid(menu) and menu.visible) or (is_instance_valid(page) and page.visible)
+		or (fenetre_ouverte() and bool(fenetre_hote.get_meta("pause_match", false)))
+		or (is_instance_valid(regie) and bool(regie.get("_tiroir"))))
 
 ## Fenêtre refermée (Échap, ✕, clic à côté) : le match repart s'il jouait.
 func _apres_fenetre(hote: Control) -> void:

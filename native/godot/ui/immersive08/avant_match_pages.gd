@@ -109,7 +109,7 @@ static func _delegation(ecran, app: Control, model: Dictionary, corps: VBoxConta
 	pastilles.add_theme_constant_override("separation", ecran.M(8))
 	pastilles.add_child(_pastille(ecran, "people", "L'adjoint joue", Charte.MORAL, "L'adjoint joue la rencontre à ta place, du coup d'envoi au coup de sifflet final"))
 	pastilles.add_child(_pastille(ecran, "rating", "Récit et notes", Charte.CONDITION, "Tu retrouveras le résultat, le récit et les notes du match"))
-	pastilles.add_child(_pastille(ecran, "lock", "Non rejouable", Charte.INTENSIF, "Tu ne pourras pas rejouer ce match"))
+	pastilles.add_child(_pastille(ecran, "lock", "Définitif à la validation", Charte.INTENSIF, "Le résultat sera définitif quand tu le valideras au bilan"))
 	corps.add_child(pastilles)
 	var choix: Array = [Callable()]
 	var bouton_ok: Array = [null]
