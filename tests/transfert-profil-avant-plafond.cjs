@@ -94,7 +94,8 @@ test('Un vrai profil avant le plafond conserve l’offre, l’accord de principe
         const conservee = modele.sales.offers.find(o => o.id === offreId);
         assert.equal(conservee.fee, relance.fee);
         assert.equal(conservee.countered, 5);
-        assert.match(conservee.accept.reason, /plafond.*indemnit/iu);
+        // Décision du directeur, 03/12 : la relance annoncée avant le plafond reste acceptable à son montant.
+        assert.equal(conservee.accept.available, true, conservee.accept.reason);
         assert.equal(jeu.call('sale_answer', { offerId: offreId, action: 'decline' }).meta.affaire.statut, 'refuse');
         assert.equal(jeu.bridge.vm.run(`venteOffre('${offreId}') === null`), true);
       } finally { jeu.fermer(); }

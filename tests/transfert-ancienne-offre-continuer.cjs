@@ -44,7 +44,8 @@ test('Monde : une ancienne offre hors plafond laisse avancer la semaine et peut 
     modele = jeu.call('snapshot');
     assert.equal(modele.meta.recoveryRequired, false, modele.meta.profileError);
     assert.equal(offre(modele)?.fee, ancienPrix, 'le prix historique survit au rechargement');
-    assert.match(offre(modele).accept.reason, /plafond.*indemnit/iu);
+    // Décision du directeur, 03/12 : une offre annoncée avant le plafond reste acceptable à son montant jusqu'à expiration.
+    assert.equal(offre(modele).accept.available, true, offre(modele).accept.reason);
     const semaine = modele.meta.week;
     for (let jour = 0; jour < 7; jour++) {
       modele = continuer(modele);

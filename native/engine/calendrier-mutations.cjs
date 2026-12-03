@@ -687,12 +687,18 @@ function calIAExecuter(){
 // Offres reçues par le club joué (vente-joueurs.cjs, clôture de semaine) : indemnité plafonnée ; aucun club n'achète un
 // joueur dont le contrat s'achève cette saison (offres retirées, hors accords exécutés).
 function calOffresBascule(){
- if(!calBascule()||!S.economy)return;
+ if(!S.economy)return;
+ const bascule=calBascule();
  S.economy.offers=S.economy.offers.filter(o=>{
   if(String(o.id).startsWith('accord-'))return true;
   const p=player(o.playerId);if(!p)return true;
-  if(p.contractEnd!=null&&p.contractEnd<=S.season)return false;
-  if(!o.countered)o.fee=calIndemnite(p,o.fee);return true;
+  if(bascule&&p.contractEnd!=null&&p.contractEnd<=S.season)return false;
+  // Fixer le prix une seule fois, à la création. Une clôture déjà jouée se rejoue au règlement de son journal.
+  if(o.plafondIndemnite===undefined||globalThis.nativeRejeuAncienneCloture){
+   if(bascule&&!o.countered)o.fee=calIndemnite(p,o.fee);
+   if(o.plafondIndemnite===undefined)o.plafondIndemnite=!globalThis.nativeRejeuAncienneCloture;
+  }
+  return true;
  });
 }
 // Joueur du club joué en fin de contrat : plus de vente possible (v2).

@@ -246,7 +246,7 @@ function venteRaisonAccepter(o,departs){
  if(!p||!buyer||o.expires<e.week)return 'Cette offre n’est plus disponible.';
  if(venteAccord(p.id))return 'Un accord est déjà conclu pour ce joueur.';
  const rt=typeof calRaisonRetraite==='function'?calRaisonRetraite(p):'';if(rt)return rt;
- const plafond=venteRaisonPlafond(p,o.fee);if(plafond)return plafond;
+ if(o.plafondIndemnite!==false){const plafond=venteRaisonPlafond(p,o.fee);if(plafond)return plafond;}
  const g=venteGarde(p,club(),departs);if(g)return g;
  // v2 (accord encaissé tout de suite, joueur au 1er juillet) : réserve de l'acheteur après l'indemnité et place de sa saison
  // suivante (arrivées et départs conclus compris), vérifiées à l'accord.
@@ -365,7 +365,7 @@ function venteRepondre(p){
    transferEvent(message);
    return {saleAnswer:{offerId:o.id,action:'counter',playerId:j.id,raised:false,fee,message}};
   }
-  o.fee=fee;o.countered=p.percent;
+  o.fee=fee;o.countered=p.percent;o.plafondIndemnite=!globalThis.nativeRejeuAnciensTransferts;
   const message=buyer.name+' relève son offre pour '+j.name+' à '+venteEuros(fee)+'. La vente reste à confirmer.';
   transferEvent(message);
   return {saleAnswer:{offerId:o.id,action:'counter',playerId:j.id,raised:true,fee,message}};
