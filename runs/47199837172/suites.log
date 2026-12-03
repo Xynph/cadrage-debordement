@@ -1,0 +1,51 @@
+::group::tests/godot-accueil-da.cjs
+TAP version 13
+# Subtest: Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+not ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+  ---
+  duration_ms: 45586.236326
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-accueil-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    ACCUEIL_DA {"captures":[],"checks":277,"failures":["DIAG | apres-reprise route=Réception waiting=false last=league_benchmark file= | avant-clic route=Accueil waiting=false last=league_benchmark file= | apres-clic route=Accueil waiting=true last=career_slots file= | fin route=Accueil waiting=false last=career_slots file=","Nouvelle carrière ouvre le choix du club, sans fenêtre (Accueil)"]}
+    FAIL: DIAG | apres-reprise route=Réception waiting=false last=league_benchmark file= | avant-clic route=Accueil waiting=false last=league_benchmark file= | apres-clic route=Accueil waiting=true last=career_slots file= | fin route=Accueil waiting=false last=career_slots file=
+    FAIL: Nouvelle carrière ouvre le choix du club, sans fenêtre (Accueil)
+    
+    + actual - expected
+    
+    + [
+    +   'DIAG | apres-reprise route=Réception waiting=false last=league_benchmark file= | avant-clic route=Accueil waiting=false last=league_benchmark file= | apres-clic route=Accueil waiting=true last=career_slots file= | fin route=Accueil waiting=false last=career_slots file=',
+    +   'Nouvelle carrière ouvre le choix du club, sans fenêtre (Accueil)'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'DIAG | apres-reprise route=Réception waiting=false last=league_benchmark file= | avant-clic route=Accueil waiting=false last=league_benchmark file= | apres-clic route=Accueil waiting=true last=career_slots file= | fin route=Accueil waiting=false last=career_slots file='
+    1: 'Nouvelle carrière ouvre le choix du club, sans fenêtre (Accueil)'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-accueil-da.cjs:34:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45594.326099
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-accueil-da.cjs user_s=50.83 system_s=2.42 wall_s=45.62 cpu_pct=116% max_rss_kb=1545144
+::error file=tests/godot-accueil-da.cjs::Godot : ECHEC (1), durée 46 s, limite 300s
+::endgroup::
