@@ -53,15 +53,22 @@ function factory(){
   }
   validate(s);return {staffEmploymentAction:{command,cost:actionCost,policy:POLICY}};
  }
- function payroll(s){
+ function contractsFor(s,clubId){
+  return s.staffEmployment?.contracts.filter(c=>c.clubId===clubId&&validContract(s,c))||[];
+ }
+ function postPayroll(s,clubId,amount,title){
+  if(clubId===s.club)ledgerEntry(title,-amount);else s.clubs[clubId].cash-=amount;
+ }
+ function payroll(s,post=postPayroll){
   if(!s?.staffEmployment)return false;const st=s.staffEmployment,w=week(s),last=st.lastPayroll;
   if(last&&(last.season>s.season||last.season===s.season&&last.week>=w))return false;
   const totals=new Map();for(const c of st.contracts)if(validContract(s,c))totals.set(c.clubId,(totals.get(c.clubId)||0)+c.salary);
-  for(const [clubId,amount]of totals){if(clubId===s.club)ledgerEntry('Salaires du staff · semaine '+(w+1),-amount);else s.clubs[clubId].cash-=amount;st.payments.push({season:s.season,week:w,clubId,amount});}
+  const title='Salaires du staff · semaine '+(w+1);
+  for(const [clubId,amount]of totals){post(s,clubId,amount,title);st.payments.push({season:s.season,week:w,clubId,amount});}
   st.payments=st.payments.slice(-256);st.lastPayroll={season:s.season,week:w};return true;
  }
  function project(){
-  const s=state();if(!s)return {available:false};const active=enabled(s),contracts=s.staffEmployment?.contracts.filter(c=>c.clubId===s.club&&validContract(s,c))||[],weeklyWages=contracts.reduce((n,c)=>n+c.salary,0),knownCommitment=contracts.reduce((n,c)=>n+c.salary*remaining(s,c),0);
+  const s=state();if(!s)return {available:false};const active=enabled(s),contracts=contractsFor(s,s.club),weeklyWages=contracts.reduce((n,c)=>n+c.salary,0),knownCommitment=contracts.reduce((n,c)=>n+c.salary*remaining(s,c),0);
   return {available:s.staffCareer?.version===1,enabled:active,canEnable:!active&&!s.live&&s.phase==='league',locked:!!s.live||s.phase!=='league',context:context(s),policy:POLICY,reserve:RESERVE,weeklyWages,knownCommitment,remainingPayments:contracts.reduce((n,c)=>n+remaining(s,c),0),weeksPerSeason:seasonWeeks(s),remainingCurrentSeason:Math.max(0,seasonWeeks(s)-week(s)-(paid(s,null)?1:0)),cash:s.clubs[s.club].cash,forecastAfterKnownStaff:s.clubs[s.club].cash-knownCommitment,
    own:people(s).filter(p=>p.clubId===s.club).map(p=>quote(s,p)),candidates:people(s).filter(p=>p.clubId===null).map(p=>quote(s,p)),notice:'Activation sans coût ; les contrats en poste restent gratuits jusqu’à leur adoption nominative. Chaque contrat signé est payé par son club, y compris après ton départ. Rupture plafonnée à deux paies, possible même en trésorerie négative pour arrêter la charge. Cette prévision soustrait uniquement le staff connu, hors autres recettes et dépenses.'};
  }
@@ -70,6 +77,6 @@ function factory(){
   if(domain&&!domain.execute.__employment){const prior=domain.execute;domain.execute=function(command,p){const s=state();if(!delegating&&s&&enabled(s)&&(['staff_hire','staff_renew'].includes(command)||['staff_release','staff_retire'].includes(command)&&s.staffEmployment.contracts.some(c=>c.staffId===p?.staffId&&c.clubId===s.club&&validContract(s,c))))check(false,'utilise le contrat rémunéré et son devis');return prior.apply(this,arguments);};domain.execute.__employment=true;}
   if(typeof financeWeek==='function'&&!financeWeek.__employment){const prior=financeWeek;const wrapped=function(){const result=prior.apply(this,arguments);payroll(state());return result;};Object.assign(wrapped,prior);wrapped.__employment=true;financeWeek=wrapped;}return true;
  }
- return {execute,project,validate,installHooks,payroll};
+ return {execute,project,validate,installHooks,payroll,contractsFor};
 }
 module.exports={files,commands,factory};
