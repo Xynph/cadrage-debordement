@@ -264,7 +264,7 @@ function customCompetitionIdentity(s){
  if(s?.customCompetition===undefined)return null;
  const c=s.customCompetition,shape=(x,keys)=>saveObject(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(x,k));
  const text=x=>typeof x==='string'&&x.length>=1&&x.length<=80&&x===x.trim()&&!/[<>"`&\x00-\x1f\x7f]/.test(x);
- saveCheck(!['worldMode','franceMode','lnrMode','commonDatabase','identityPack','rosterFoundation'].some(k=>s[k]!==undefined),'Compétition personnalisée réservée aux effectifs fictifs.');
+ saveCheck(!['worldMode','franceMode','lnrMode','commonDatabase','identityPack','rosterFoundation'].some(k=>s[k]!==undefined),'Compétition personnalisée incompatible avec cette édition de carrière.');
  saveCheck(shape(c,['version','name','clubs','schedule'])&&c.version===1&&text(c.name)&&Array.isArray(c.clubs)&&c.clubs.length===14,'Identités de compétition personnalisée invalides.');
  const ids=new Set(),names=new Set();
  c.clubs.forEach((row,i)=>{saveCheck(shape(row,['id','sourceId','name','abbr'])&&row.id===i&&typeof row.sourceId==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(row.sourceId)&&!ids.has(row.sourceId)&&text(row.name)&&!names.has(row.name.normalize('NFC').toLocaleLowerCase('fr'))&&row.abbr==='C'+String(i+1).padStart(2,'0'),'Identité personnalisée invalide.');ids.add(row.sourceId);names.add(row.name.normalize('NFC').toLocaleLowerCase('fr'));});

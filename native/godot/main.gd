@@ -522,9 +522,9 @@ func _input(event: InputEvent) -> void:
 		command_wait_overlay.handle_key(event)
 		get_viewport().set_input_as_handled()
 
-## Échap à la création (carrière chargée ou non) : packs comme leur « Retour », étape 2 vers l'étape 1.
+## Échap hors coque : packs ouverts depuis l'Accueil ou la création, et étape 2 vers l'étape 1.
 func _echap_creation() -> bool:
-	if route == "Packs" and (not _has_career() or pack_manager.return_route == "Création"):
+	if route == "Packs" and (not _has_career() or pack_manager.return_route in ["Création", "Accueil"]):
 		pack_manager.back()
 		return true
 	if route != "Création" or not is_instance_valid(root_content): return false

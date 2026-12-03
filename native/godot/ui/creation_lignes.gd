@@ -654,7 +654,7 @@ static func etape2(app: Control, page: Control, selected: Dictionary, mode: Stri
 	var pied := _colonne(bas, .40)
 	pied.size_flags_vertical = Control.SIZE_FILL
 	_colonne(bas, .31).size_flags_vertical = Control.SIZE_FILL
-	_actions(app, pied, selected, mode, role, nation, preferred)
+	_actions(app, pied, selected, mode, role, nation)
 	Visuel.marquer(defile)
 	Kit.request_preview(app, club_id)
 
@@ -1242,15 +1242,13 @@ static func _rhabiller(noeud: Node) -> void:
 	for e in noeud.get_children(): _rhabiller(e)
 
 ## « Changer de club » (pilule) et « Prendre les rênes » (le seul aplat doré).
-static func _actions(app: Control, parent: Node, selected: Dictionary, mode: String, role: String, nation: Dictionary, preferred: String) -> void:
+static func _actions(app: Control, parent: Node, selected: Dictionary, mode: String, role: String, nation: Dictionary) -> void:
 	var rangee := C.h(10)
 	rangee.name = "CreationOptionsActions"
 	parent.add_child(rangee)
-	var installes: Array = app.pack_manager.installed("creation")
-	var indisponible := preferred != "base" and not installes.any(func(pack: Dictionary) -> bool: return str(pack.id) == preferred)
 	var peut := role == "club" or not nation.is_empty()
 	var debut := _bouton_or("Prendre les rênes  →", func() -> void:
-		if peut: Kit.entry().call("_create", app, selected, mode), "CreationStart", not app.waiting and not indisponible and peut, 30)
+		if peut: Kit.entry().call("_create", app, selected, mode), "CreationStart", not app.waiting and peut, 30)
 	var retour := Visuel._pilule("←  Changer de club", Charte.IVOIRE_2, func() -> void:
 		app.management_ui["creation_step"] = "club"
 		app._render(), "CreationBackToClubs", "", 19)

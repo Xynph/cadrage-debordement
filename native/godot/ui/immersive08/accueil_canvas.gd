@@ -226,42 +226,41 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 	pile.add_child(principal)
 	var raisons: Array[String] = []
 	if not en_cours and principal.disabled:
-		raisons.append("Nouvelle carrière indisponible : %s" % ("le profil doit d'abord être récupéré." if verrou else "aucun club à choisir, charge un pack dans « Identités et packs »."))
+		raisons.append("Nouvelle carrière indisponible : %s" % ("le profil doit d'abord être récupéré." if verrou else "aucun club à choisir."))
 	var liens := C.v(0)
 	pile.add_child(liens)
 	if en_cours:
 		var creer := _lien(liens, "Nouvelle carrière", func(): Pages.nouvelle_carriere(app), "EntryNewCareer")
 		creer.disabled = verrou or app.catalogue.is_empty()
-		if creer.disabled: raisons.append("Nouvelle carrière indisponible : %s" % ("le profil doit d'abord être récupéré." if verrou else "aucun club à choisir, charge un pack dans « Identités et packs »."))
+		if creer.disabled: raisons.append("Nouvelle carrière indisponible : %s" % ("le profil doit d'abord être récupéré." if verrou else "aucun club à choisir."))
 	var carrieres := _lien(liens, "Mes carrières", func(): Pages.ouvrir(app, "carrieres"), "EntryCareerSlots")
 	carrieres.disabled = verrou
 	var importer := _lien(liens, "Importer une carrière", func(): app.open_file(true), "EntryImportCareer")
 	importer.disabled = verrou
 	var rangee := C.h(16)
 	liens.add_child(rangee)
-	C.fill(_lien(rangee, "Paramètres", func(): Pages.ouvrir(app, "parametres"), "EntrySettings"))
+	var portee := "career" if app._has_career() else "creation"
+	var ouvrir_packs: Callable = app.pack_manager.open.bind(portee)
+	var parametres := _lien(rangee, "Paramètres", ouvrir_packs, "EntrySettings")
+	parametres.disabled = app.model.is_empty()
+	C.fill(parametres)
 	C.fill(_lien(rangee, "Quitter", app.request_quit, "EntryQuit"))
 	# Identités et packs : lien discret, souligné au repos.
-	var manquants: Array = app.model.get("packs", {}).get("missing", [])
-	var creation_absente := manquants.any(func(avis: String): return avis.begins_with("Pack de création absent"))
-	var carriere_absente := manquants.any(func(avis: String): return avis.begins_with("Pack de carrière absent"))
-	var portee := "creation" if not en_cours or (creation_absente and not carriere_absente) else "career"
 	var packs := Button.new()
 	packs.name = "EntryPacks"
 	packs.text = "Identités et packs"
 	packs.focus_mode = Control.FOCUS_ALL
-	packs.pressed.connect(func(): app.pack_manager.open(portee))
+	packs.pressed.connect(ouvrir_packs)
 	C.style_bouton_lien(packs, 19, true)
 	packs.disabled = app.model.is_empty()
 	packs.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	pile.add_child(packs)
-	if packs.disabled: raisons.append("Identités et packs indisponible : le profil s'ouvre…")
 	for raison: String in raisons:
 		var note := C.wrap(raison, 18, Charte.IVOIRE_3, false, 500)
 		note.name = "EntryDisabledReason"
 		pile.add_child(note)
-	for avis: String in manquants:
-		pile.add_child(C.wrap(avis + " · Réimporte le pack dans Identités et packs.", 19, Charte.D))
+	var stockage := str(app.model.get("packs", {}).get("storageWarning", ""))
+	if not stockage.is_empty(): pile.add_child(C.wrap(stockage, 19, Charte.D))
 	var legacy := str(meta.get("legacyPurgeNotice", ""))
 	if not legacy.is_empty(): pile.add_child(C.wrap(legacy, 18, Charte.IVOIRE_2, false, 500))
 	if meta.get("recoveryRequired", false):

@@ -3,8 +3,8 @@ extends SceneTree
 ## - première fois : « Nouvelle carrière » en pilule dorée pleine (seul aplat doré), chiffres du monde lus du pack ;
 ## - carrière en cours : « Reprendre la carrière » en or (seule exception hors coque), nom du club, classement et prochain
 ##   match lus du modèle ; classement et prochain match ouvrent leur page ;
-## - tout ce qui a l'air cliquable agit ; Paramètres, Crédits et Mes carrières sont des écrans (aucune Window ouverte) ;
-##   « ← Accueil » et Échap reviennent ; Nouvelle carrière ouvre le choix du club.
+## - Paramètres et Identités et packs ouvrent le même écran, Crédits et Mes carrières leur propre page ;
+##   retour et Échap ramènent à l'Accueil ; la préférence de création absente laisse les étapes accessibles.
 ## Imprime une ligne ACCUEIL_DA {checks, failures}. Captures (rendu graphique) : CD_ACCUEIL_DA_CAPTURES=<dossier>, CD_ACCUEIL_DA_SIZE=LxH.
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
@@ -116,7 +116,7 @@ func key(code: Key) -> void:
 	await settle()
 
 func sub_pages() -> void:
-	for pair in [["EntryCredits", "AccueilSousPage_credits", "Crédits"], ["EntrySettings", "AccueilSousPage_parametres", "Paramètres"], ["EntryCareerSlots", "AccueilSousPage_carrieres", "Mes carrières"]]:
+	for pair in [["EntryCredits", "AccueilSousPage_credits", "Crédits"], ["EntryCareerSlots", "AccueilSousPage_carrieres", "Mes carrières"]]:
 		await home()
 		check(press(pair[0]), "%s : le lien agit" % pair[2])
 		await settle(8)
@@ -128,7 +128,6 @@ func sub_pages() -> void:
 			var text := node("CreditsText") as RichTextLabel
 			check(text != null and not text.get_parsed_text().strip_edges().is_empty(), "Crédits : le texte est lu des données")
 			shot("accueil-credits")
-		if pair[0] == "EntrySettings": check(node("PreferencesPage") != null, "Paramètres : les réglages sont dans la page")
 		if pair[0] == "EntryCareerSlots": check(node("CareerSlotsNew") != null, "Mes carrières : nouvelle carrière proposée dans la page")
 		check(press("AccueilRetour"), "%s : retour" % pair[2])
 		await settle(8)
@@ -140,6 +139,59 @@ func sub_pages() -> void:
 		await key(KEY_ESCAPE)
 		await settle(8)
 		check(rouvert and node("EntryCareerCard") != null, "%s : Échap revient au menu (rouvert %s, meta %s, attente %s, voile %s)" % [pair[2], str(rouvert), str(app.get_meta("accueil_sub", "")), str(app.waiting), str(app.command_wait_overlay.blocks_input())])
+	await pack_pages()
+
+func pack_pages() -> void:
+	var portee := "career" if app._has_career() else "creation"
+	var premiere_vue: Array[String] = []
+	for entree in ["EntrySettings", "EntryPacks"]:
+		await home()
+		check(press(entree), entree + " : le lien agit")
+		await wait_engine()
+		var page := node("CarnetPacks")
+		check(page != null and app.route == "Packs", entree + " : la vue existante est affichée")
+		check(app.pack_manager.scope == portee, entree + " : même portée pour les deux entrées")
+		check(windows().is_empty(), entree + " : aucune Window ouverte")
+		check(node("PackBack") != null, entree + " : bouton Retour présent")
+		var contenu: Array[String] = []
+		if page != null:
+			for element in page.find_children("*", "Control", true, false):
+				var controle := element as Control
+				if not controle.is_visible_in_tree(): continue
+				if controle is Label or controle is Button:
+					contenu.append(str(controle.get("text")) + "\n" + controle.tooltip_text)
+		if entree == "EntrySettings":
+			premiere_vue = contenu
+		else:
+			check(not contenu.is_empty() and contenu == premiere_vue, "Contenu et actions identiques via les deux entrées")
+		check(press("PackBack"), entree + " : le retour agit")
+		await settle(8)
+		check(node("CarnetPacks") == null and node("EntryCareerCard") != null, entree + " : retour au menu")
+		var rouvert := press(entree)
+		await wait_engine()
+		await key(KEY_ESCAPE)
+		check(rouvert and app.route == "Accueil" and node("EntryCareerCard") != null, entree + " : Échap revient au menu")
+
+func creation_sans_pack() -> void:
+	await home()
+	var donnees := str(app.model.get("meta", {}).get("dataDir", "")).path_join("donnees.json")
+	var profil: Variant = JSON.parse_string(FileAccess.get_file_as_string(donnees))
+	check(profil is Dictionary and profil.get("store", {}).get("identity-pack-champ-creation") == "recette-pack-retire", "La préférence de recette absente est bien chargée")
+	check(app.pack_manager.mode("creation") == "world-champ" and app.pack_manager.selected_id("creation") == "base", "Le modèle présente effectivement la base en mode Monde")
+	check(press("EntryNewCareer"), "La préférence absente laisse Nouvelle carrière utilisable")
+	await wait_engine()
+	var grille := node("CreationClubGrid")
+	var clubs: Array[Node] = []
+	if grille != null: clubs = grille.find_children("CreationClub*", "Button", true, false)
+	check(not clubs.is_empty(), "Le catalogue de clubs de base est disponible")
+	if clubs.is_empty(): return
+	check(press(str(clubs[0].name)), "Une ligne du catalogue de base reste sélectionnable")
+	await wait_engine()
+	check(press("CreationNext"), "Un club choisi ouvre les options de carrière")
+	await wait_engine()
+	var debut := node("CreationStart") as Button
+	check(debut != null and not debut.disabled, "Prendre les rênes est disponible avec la préférence absente")
+	await home()
 
 func first_time() -> void:
 	check(app.route == "Accueil", "Le jeu s'ouvre sur l'Accueil")
@@ -220,6 +272,7 @@ func run() -> void:
 	app.timer.stop()
 	await settle(10)
 	await first_time()
+	await creation_sans_pack()
 	await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"})
 	await regler_rendez_vous()
 	await resume()

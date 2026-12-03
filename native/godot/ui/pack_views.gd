@@ -1,5 +1,4 @@
 extends RefCounted
-const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Editorial = preload("res://ui/entry_editorial.gd")
@@ -9,24 +8,6 @@ static func _action(button: Button, primary: bool = false, height: int = 42) -> 
 	Editorial.action(button, primary, false, height)
 	# Même police condensée que les titres de la page (« Choisir sa réalité », « Jeu de base »).
 	button.add_theme_font_override("font", C.BOLD)
-
-static func missing_warning(app: Control, parent: Container, scope: String, paper: bool = false) -> void:
-	var messages: Array[String] = []
-	var career_missing := false
-	for warning: String in app.model.get("packs", {}).get("missing", []):
-		if warning.begins_with("Pack de carrière absent") and scope != "creation":
-			messages.append("Pack de carrière absent · Présentation de base anonymisée. Réimporte le pack pour retrouver tes identités.")
-			career_missing = true
-	if scope != "career" and _creation_missing(app):
-		messages.append("Pack de création absent · Présentation de base anonymisée. Réimporte le pack ou choisis Base pour créer une carrière.")
-	if messages.is_empty(): return
-	parent.add_child(G.wrap("\n".join(messages), 13, G.ALERT if paper else Charte.DORE))
-	parent.add_child(G.button("GÉRER LES PACKS", func(): app.pack_manager.open("career" if career_missing else "creation")))
-
-static func _creation_missing(app: Control) -> bool:
-	if not is_instance_valid(app.pack_manager): return false
-	var chosen: String = app.pack_manager.selected_id("creation")
-	return chosen != "base" and not app.pack_manager.installed("creation").any(func(pack: Dictionary): return str(pack.id) == chosen)
 
 static func page(app: Control) -> Control:
 	var window_size := app.get_window().size
@@ -77,11 +58,9 @@ static func page(app: Control) -> Control:
 	var packs: Dictionary = app.model.get("packs", {})
 	var selected: String = app.pack_manager.selected_id()
 	if not compatible:
-		page.add_child(C.wrap("Cette ancienne carrière utilise des joueurs générés. Tu peux installer des packs ici et les utiliser dans une nouvelle carrière sur la base commune.", 21, C.ALERT))
-	var missing: Array = packs.get("missing", []).filter(func(message: String): return message.begins_with("Stockage") or not creation and message.begins_with("Pack de carrière absent"))
-	if creation and _creation_missing(app): missing.append("Pack de création absent dans cette édition")
-	if not missing.is_empty():
-		page.add_child(C.wrap("PACK MANQUANT · " + ", ".join(missing) + "\nLes identités de base sont utilisées. Réimporte le pack pour retrouver ses images et ses noms.", 21, C.ALERT))
+		page.add_child(C.wrap("Cette carrière ne prend pas en charge les packs.", 21, C.ALERT))
+	var stockage := str(packs.get("storageWarning", ""))
+	if not stockage.is_empty(): page.add_child(C.wrap(stockage, 21, C.ALERT))
 	if not app.last_error.is_empty(): page.add_child(C.wrap(app.last_error, 21, C.ALERT))
 
 	var inspected_id := str(preview.get("id", ""))
@@ -189,7 +168,7 @@ static func _catalogue(app: Control, parent: Container, selected: String, compat
 	Editorial.divider(facts)
 	_fact(facts, database.get("startingPlayerCount", database.get("playerCount", 0)), "Joueurs")
 	# La règle des packs passe derrière un « i » (plus de phrase d'aide à l'écran).
-	var regle := PastillesClub.info("Les packs changent les noms et les visuels. Le calendrier et les règles restent inchangés.", "i", "PackBaseInfo")
+	var regle := PastillesClub.info("Le calendrier et les règles restent inchangés.", "i", "PackBaseInfo")
 	regle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	facts.add_child(regle)
 	content.add_child(C.rule())

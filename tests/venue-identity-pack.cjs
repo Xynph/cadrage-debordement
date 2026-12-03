@@ -156,13 +156,13 @@ try{
  {const installed=path.join(fs.realpathSync(m.meta.dataDir),'packs',preview.id,'manifest.json'),original=fs.readFileSync(installed);
   for(const alter of [x=>x.venues['venue:test-secondaire'].name='<i>Enceinte Test</i>',x=>x.venues['venue:test-inconnu']={name:'Enceinte Test'},x=>delete x.meta.venueIdentityVersion,x=>{delete x.venues;},x=>{delete x.venues['venue:test-secondaire'].photo.credit;}]){
    const doc=JSON.parse(original);alter(doc);fs.writeFileSync(installed,JSON.stringify(doc));
-   m=good('snapshot');assert.ok(m.packs.missing.some(x=>x.startsWith('Pack de carrière absent')),'pack altéré refusé');
+   m=good('snapshot');assert.equal(m.packs.career,'base','pack altéré refusé');assert.ok(!Object.hasOwn(m.packs,'missing'),'repli sans alerte');
    assert.equal(fixture(m,secondary).venue,secondary.venue,'pack altéré : base');
   }
   fs.writeFileSync(installed,original);m=good('snapshot');expectPack(m,'pack restauré');}
  // Registre public réel (sans les entrées de test) : le pack installé n'est plus reconnu.
  good('shutdown');b=createBridge({testVm:true,dataDir:profile,now:1700000000000});m=good('snapshot');
- assert.ok(m.packs.missing.some(x=>x.startsWith('Pack de carrière absent')),'lieu inconnu du registre : pack écarté');
+ assert.equal(m.packs.career,'base','lieu inconnu du registre : pack écarté');assert.ok(!Object.hasOwn(m.packs,'missing'),'repli sans alerte');
  assert.equal(fixture(m,secondary).venue,secondary.venue);
  console.log('Lieux et packs : registre, rubrique facultative, refus stricts, photo créditée, projection, sauvegarde intacte, bascule et reprise PASS.');
 }finally{b?.close();fs.rmSync(root,{recursive:true,force:true});}

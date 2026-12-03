@@ -167,7 +167,7 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
    pack.folder=folder;cache.set(id,{stamp,pack,mediaKey:mediaSignature(pack,folder)});return pack;
   }catch{cache.delete(id);return null;}
  }
- function installed(readPack=read){storageWarning=null;try{if(!fs.existsSync(root))return [];confined(root);return fs.readdirSync(root).filter(n=>!n.startsWith('.')).map(readPack).filter(Boolean).map(p=>p.meta).sort((a,b)=>a.name.localeCompare(b.name));}catch(e){storageWarning='Stockage des packs indisponible : '+e.message;return [];}}
+ function installed(readPack=read){storageWarning=null;try{if(!fs.existsSync(root))return [];confined(root);return fs.readdirSync(root).filter(n=>!n.startsWith('.')).map(readPack).filter(Boolean).map(p=>p.meta).sort((a,b)=>a.name.localeCompare(b.name));}catch(e){storageWarning='Impossible d’accéder au stockage des packs : '+e.message;return [];}}
  function inspect(file,databaseId=database.id){preview=null;preview=analyse(file,databaseFor(databaseId),pressBank,venueBank).meta;return preview;}
  function install(file,digest,databaseId=preview?.databaseId??database.id){
   check(typeof digest==='string'&&/^[a-f0-9]{64}$/.test(digest),'empreinte de confirmation requise.');
@@ -209,9 +209,7 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   const japanPack=japanDatabase?compatible(getOnce(japanCreation),japanDatabase.id):null;
   const nationalePack=nationaleDatabase?compatible(getOnce(nationaleCreation),nationaleDatabase.id):null;
   const champPack=champDatabase?compatible(getOnce(champCreation),champDatabase.id):null;
-  const preferred=champ?champCreation:nationale?nationaleCreation:japan?japanCreation:pacific?pacificCreation:world?worldCreation:creation,creationPack=champ?champPack:nationale?nationalePack:japan?japanPack:pacific?pacificPack:world?internationalCreation:legacyCreation,missing=[];
-  if(binding&&(!active||active.meta.digest!==binding.digest))missing.push('Pack de carrière absent : '+binding.id+'. Présentation de base ; réimporte le pack.');
-  if(preferred!=='base'&&!creationPack)missing.push('Pack de création absent : '+preferred+'. Présentation de base.');
+   const creationPack=champ?champPack:nationale?nationalePack:japan?japanPack:pacific?pacificPack:world?internationalCreation:legacyCreation;
   const chosen=binding&&active?.meta.digest===binding.digest?active:null;
   const coachEntries=world?Object.entries(chosen?.boards||{}).filter(([id])=>id.startsWith('coach-')):[];
   const coaches=new Map(),dismissals=[];
@@ -326,12 +324,20 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
    model.clubLife.clubMail.mails[index].corps=morceaux.map(texte=>walk(texte,chosen,true)).join(leagues.deChampionnat(nom));
   }
   const projectCatalogue=(clubs,pack)=>walk(clubs,pack,false)||[];
+  model.meta.catalogue=projectCatalogue(catalogue,creationPack);
+  const selectedId=pack=>pack?.meta.id??'base';
+  for(const [key,clubs,pack] of [['world',worldCatalogue,internationalCreation],['legacy',legacyCatalogue,legacyCreation],['pacific',pacificCatalogue,pacificPack],['japan',japanCatalogue,japanPack],['nationale',nationaleCatalogue,nationalePack],['champ',champCatalogue,champPack]]){
+   if(!clubs)continue;
+   model.meta[key+'Catalogue']=projectCatalogue(clubs,pack);
+   model.meta[key+'PackCreation']=selectedId(pack);
+  }
   lastWalk=value=>{
    const out=walk(value,chosen,true),coach=coaches.get(value?.id);
    if(coach&&Object.hasOwn(value,'coachId')){out.coach=coach.name;out.coachId=coach.coachId;}
    return out;
   };
-  model.meta.catalogue=projectCatalogue(catalogue,creationPack);if(worldCatalogue){model.meta.worldCatalogue=projectCatalogue(worldCatalogue,internationalCreation);model.meta.worldPackCreation=worldCreation;}if(legacyCatalogue){model.meta.legacyCatalogue=projectCatalogue(legacyCatalogue,legacyCreation);model.meta.legacyPackCreation=creation;}if(pacificCatalogue){model.meta.pacificCatalogue=projectCatalogue(pacificCatalogue,pacificPack);model.meta.pacificPackCreation=pacificCreation;}if(japanCatalogue){model.meta.japanCatalogue=projectCatalogue(japanCatalogue,japanPack);model.meta.japanPackCreation=japanCreation;}if(nationaleCatalogue){model.meta.nationaleCatalogue=projectCatalogue(nationaleCatalogue,nationalePack);model.meta.nationalePackCreation=nationaleCreation;}if(champCatalogue){model.meta.champCatalogue=projectCatalogue(champCatalogue,champPack);model.meta.champPackCreation=champCreation;}const list=installed(id=>memo.has(id)?memo.get(id):read(id,false));if(storageWarning)missing.push(storageWarning);model.packs={installed:list,creation:preferred,career:binding?.id||'base',missing,preview,...(venueRows?{venues:venueRows}:{})};
+  const list=installed(id=>memo.has(id)?memo.get(id):read(id,false));
+  model.packs={installed:list,creation:selectedId(creationPack),career:selectedId(chosen),preview,...(storageWarning?{storageWarning}:{}),...(venueRows?{venues:venueRows}:{})};
   for(const coach of coaches.values())if(coach.profile){
    (model.packs.coachProfiles??={})[coach.coachId]=walk(coach.profile,chosen,false);
   }

@@ -11,6 +11,12 @@ const racine = path.resolve(__dirname, '..');
 test('Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or', { skip: !godot && 'SDK Godot requis' }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-accueil-da-'));
   try {
+    const prototype = path.join(profil, 'PrototypeGodot');
+    fs.mkdirSync(prototype);
+    fs.writeFileSync(path.join(prototype, 'donnees.json'), JSON.stringify({
+      protocol: 1, seed: 271, clock: Date.UTC(2026, 6, 1),
+      store: { 'identity-pack-champ-creation': 'recette-pack-retire' },
+    }));
     const captures = process.env.CD_ACCUEIL_DA_CAPTURES || '';
     const taille = process.env.CD_ACCUEIL_DA_SIZE || '1920x1080';
     const affichage = captures ? ['--display-driver', 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', taille] : ['--headless'];

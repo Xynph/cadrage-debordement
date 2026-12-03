@@ -36,7 +36,7 @@ function factory(){
  function validate(s){
   if(s?.customCompetition===undefined)return true;
   const custom=s.customCompetition;
-  check(!['worldMode','franceMode','lnrMode','commonDatabase','identityPack','rosterFoundation'].some(k=>s[k]!==undefined),'réservée aux effectifs fictifs');
+  check(!['worldMode','franceMode','lnrMode','commonDatabase','identityPack','rosterFoundation'].some(k=>s[k]!==undefined),'incompatible avec cette édition de carrière');
   check(shape(custom,['version','name','clubs','schedule'])&&custom.version===1&&text(custom.name)&&Array.isArray(custom.clubs)&&custom.clubs.length===14&&Array.isArray(s.clubs)&&s.clubs.length===14,'métadonnées invalides');
   const sourceIds=new Set(),names=new Set();
   for(let i=0;i<14;i++){

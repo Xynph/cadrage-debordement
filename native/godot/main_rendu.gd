@@ -139,7 +139,6 @@ static func render_screen(m: Control, remember_ui: bool) -> void:
 	var minibar := G.label("", 12, G.GOLD)
 	m.minibar = minibar
 	content.add_child(minibar)
-	PackViews.missing_warning(m, content, "career")
 	m._build_subnavigation(content)
 	var body := G.v(6)
 	m.body = body

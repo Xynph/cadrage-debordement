@@ -58,7 +58,8 @@ try{
   const f=model.calendar.find(x=>x.id===secondary.id);
   assert.deepEqual(Object.keys(f.venuePhoto).sort(),['credit','path'],why+' : crédit seul exposé');
   assert.equal(f.venuePhoto.credit,'Vue du stade',why);assert.ok(fs.existsSync(f.venuePhoto.path),why+' : fichier présent');
-  assert.ok(!model.packs.missing.length,why+' : pack reconnu');
+  assert.equal(model.packs.career,preview.id,why+' : pack reconnu et actif');
+  assert.ok(!Object.hasOwn(model.packs,'missing'),why+' : aucune alerte');
  };
  verifier(m,'pack actif');
  good('shutdown');b.close();b=open();verifier(settle(good('snapshot')),'reprise');

@@ -479,6 +479,7 @@ func projections() -> void:
 	for route in ["Effectif","Composition","Club","Calendrier","Classements"]:
 		await render(route)
 		bounds(route)
+		check(not texts(app.root_content).contains("Pack de carrière absent"), route + " : aucune alerte issue d'une ancienne projection")
 		await capture(route.to_lower()+"-projection-long-jaune-pack-absent")
 	app.model=saved
 	app.accent=Color(app.G.identity(saved.club).get("color","#d43e47"))

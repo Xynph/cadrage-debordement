@@ -11,7 +11,6 @@ const G = preload("res://ui/carnet_skin.gd")
 const GameSkin = preload("res://ui/game_skin.gd")
 const Entry = preload("res://ui/entry_screens.gd")
 const Club = preload("res://ui/club_views.gd")
-const Packs = preload("res://ui/pack_views.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
 const Defis = preload("res://ui/creation_options/defis.gd")
 const Kit = preload("res://ui/creation_options/kit.gd")
@@ -167,7 +166,6 @@ static func build(app: Control, ctx: Dictionary) -> Control:
 	page.set_meta("creation_ctx", ctx)
 	G.fill(page, true)
 	page.theme = Legacy.theme(C.IVORY)
-	Packs.missing_warning(app, page, "creation")
 	var selected: Dictionary = ctx.selected
 	var division: String = ctx.division
 	var division_clubs: Array = ctx.division_clubs
@@ -610,8 +608,7 @@ static func _bouton_suivant(app: Control, content: VBoxContainer, ctx: Dictionar
 	var selected: Dictionary = ctx.selected
 	var can_start: bool = not selected.is_empty() and (ctx.role == "club" or not (ctx.nation as Dictionary).is_empty())
 	var reason := ""
-	if ctx.unavailable: reason = "Pack indisponible : choisis-le dans Identités et packs"
-	elif selected.is_empty(): reason = "Choisis un club"
+	if selected.is_empty(): reason = "Choisis un club"
 	var caption := "Continuer avec " + G.club_name(selected) if reason.is_empty() else reason
 	var start := Button.new()
 	start.name = "CreationNext"
@@ -624,7 +621,7 @@ static func _bouton_suivant(app: Control, content: VBoxContainer, ctx: Dictionar
 	start.tooltip_text = caption
 	start.custom_minimum_size.y = C.px(59)
 	var busy: bool = app.waiting and app.last_command not in ["club_preview", "start_challenges"]
-	start.disabled = busy or ctx.unavailable or not can_start
+	start.disabled = busy or not can_start
 	var skew := Vector2(-tan(deg_to_rad(Charte.INCLINAISON_DEGRES)), 0)
 	# Raccourci « Entrée » écrit dans le bouton dès 1600 px de large (à 1280, le nom du club garde toute la place).
 	var wide: bool = app.get_window().size.x >= 1600 and reason.is_empty()
@@ -652,7 +649,7 @@ static func _bouton_suivant(app: Control, content: VBoxContainer, ctx: Dictionar
 
 static func suivant(app: Control, ctx: Dictionary) -> void:
 	var selected: Dictionary = ctx.selected
-	if selected.is_empty() or ctx.unavailable: return
+	if selected.is_empty(): return
 	if ctx.role != "club" and (ctx.nation as Dictionary).is_empty(): return
 	app.management_ui[Entry.CREATION_STEP] = "carriere"
 	app._render()
@@ -838,7 +835,7 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 	first.add_child(_incline(C.IVORY, Vector2(0, maxi(2, C.px(4)))))
 	steps.add_child(C.label("›", 20, C.FAINT, false))
 	var selected: Dictionary = ctx.get("selected", {})
-	if selected.is_empty() or bool(ctx.get("unavailable", false)):
+	if selected.is_empty():
 		var second := C.label("2  Carrière".to_upper(), 23, C.MUTED, true, 700)
 		second.add_theme_font_override("font", Charte.TITRE_GRAS)
 		second.name = "CreationStepCareer"
@@ -860,7 +857,7 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 	packs.tooltip_text = "Pack actif : " + str(ctx.get("pack_name", "Jeu de base"))
 	row.add_child(packs)
 	if str(ctx.get("preferred", "base")) != "base":
-		var active := _texte(str(ctx.get("pack_name", "")), C.ALERT if bool(ctx.get("unavailable", false)) else C.MUTED)
+		var active := _texte(str(ctx.get("pack_name", "")), C.MUTED)
 		active.name = "CreationActivePack"
 		active.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(active)

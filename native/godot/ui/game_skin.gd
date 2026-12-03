@@ -336,10 +336,7 @@ static func fill_portrait(r: TextureRect, index: int, player: Dictionary) -> voi
 	var texture := _pack_portrait_texture(path)
 	if texture != null:
 		r.texture = texture
-		r.tooltip_text = caption
-	elif not str(player.get("id", "")).is_empty() and preload("res://ui/regen_portrait.gd").apply(r, player):
-		r.tooltip_text = caption if path.is_empty() else "Image du pack indisponible · " + caption
-	else:
+	elif str(player.get("id", "")).is_empty() or not preload("res://ui/regen_portrait.gd").apply(r, player):
 		index = posmod(index, 32)
 		var atlas_path := "res://assets/editorial/portraits-%d.webp" % (index / 16)
 		# Planche absente (projet non importé, fichier retiré) : on garde l'initiale, sans erreur de chargement.
@@ -352,7 +349,7 @@ static func fill_portrait(r: TextureRect, index: int, player: Dictionary) -> voi
 			r.texture = atlas
 		else:
 			r.add_child(_initial_label(caption))
-		r.tooltip_text = caption if path.is_empty() else "Image du pack indisponible · " + caption
+	r.tooltip_text = caption
 
 ## Préchauffe le cache d'un portrait sans créer de nœud (ui/portrait_warmup.gd) : mêmes étapes coûteuses et
 ## mêmes clés de cache que fill_portrait — photo du pack recadrée (portrait_textures[chemin]), sinon visage composé
