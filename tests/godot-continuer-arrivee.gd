@@ -390,7 +390,7 @@ func rejouer_changement_carriere(app: Control, avant: Dictionary, premier: Dicti
 		rejouer_reponse_carriere(app, commande, sans_carriere if recupere else autre_carriere, true, commande == "career_slots", "Accueil" if recupere else "Réception")
 		for cle_memoire: String in memoire:
 			check(not app.has_meta(cle_memoire), "Mémoire vidée après remplacement par %s : %s" % [commande, cle_memoire])
-		var revue: Dictionary = app.management_ui.revue
+		var revue: Dictionary = app.management_ui.get("revue", {})
 		check(not revue.has("articles_arrivee") and not revue.has("date_arrivee"), "Aucun article épinglé par Continuer après remplacement : " + commande)
 	app._navigate("Bureau")
 	rejouer_continuer(app, second)

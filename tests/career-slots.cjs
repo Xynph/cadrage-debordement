@@ -40,7 +40,7 @@ try {
   assert.deepEqual(slots.list(dir), []);
 
   // 2. Moteur réel (protocole stdio de Godot) : deux carrières Monde, bascule, suppression.
-  const worker = spawn(process.execPath, ['--max-old-space-size=2048', path.join(__dirname, '../native/engine/worker.cjs'), '--data-dir', path.join(temp, 'moteur')], { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, CD_GODOT_SEED: '1' } });
+  const worker = spawn(process.execPath, ['--max-old-space-size=2048', path.join(__dirname, '../native/engine/worker.cjs'), '--data-dir', path.join(temp, 'moteur')], { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true, env: { ...process.env, CD_GODOT_SEED: '1' } });
   let buffer = '', waiting = null, next = 0;
   worker.stdout.on('data', chunk => { buffer += chunk; let end; while ((end = buffer.indexOf('\n')) >= 0) { const line = buffer.slice(0, end); buffer = buffer.slice(end + 1); const done = waiting; waiting = null; done(JSON.parse(line)); } });
   const ask = (command, payload = {}) => new Promise(resolve => { waiting = resolve; worker.stdin.write(JSON.stringify({ id: ++next, command, payload }) + '\n'); });
@@ -70,6 +70,7 @@ try {
       assert.ok(r.model, 'modèle complet après réouverture');
       assert.equal(r.careerSlots.active.club, first);
       assert.deepEqual(r.careerSlots.saved.map(e => e.club), [second]);
+      assert.notEqual(r.model.meta.careerReloadUnchanged, true, 'la bascule depuis une autre carrière réinitialise la mémoire de Continuer');
       r = await ask('career_slots', { action: 'delete', id: r.careerSlots.saved[0].id });
       assert.equal(r.ok, false, 'suppression sans confirmation refusée');
       r = await ask('career_slots', { action: 'delete', id: r.careerSlots.saved[0].id, confirmed: true });
@@ -77,6 +78,21 @@ try {
       assert.deepEqual(r.careerSlots.saved, []);
       r = await ask('snapshot');
       assert.equal(r.ok, true, r.error);
+
+      // Nouvelle carrière annulée à l'accueil : aucun new_career n'est envoyé avant le réimport.
+      r = await ask('export');
+      assert.equal(r.ok, true, r.error);
+      const text = r.model.meta.exportText;
+      assert.ok(typeof text === 'string' && text.length > 0, 'fichier de carrière exporté');
+      r = await ask('career_slots', { action: 'new' });
+      assert.equal(r.ok, true, r.error);
+      assert.equal(r.careerSlots.active, null);
+      assert.deepEqual(r.careerSlots.saved.map(e => e.club), [first]);
+      r = await ask('import', { text });
+      assert.equal(r.ok, true, r.error);
+      assert.equal(club(r), first);
+      assert.equal(r.model.meta.careerReloadUnchanged, true, 'réimport à l’identique après annulation : conserver la mémoire de Continuer');
+
       await ask('shutdown');
       console.log('career-slots : ok');
     } catch (error) { console.error(error); process.exitCode = 1; worker.kill(); }

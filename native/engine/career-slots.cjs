@@ -56,6 +56,17 @@ function slotDir(dataDir, id) {
   if (!stat || !stat.isDirectory() || stat.isSymbolicLink()) refusal('carrière introuvable.');
   return target;
 }
+function readSlot(source, id) {
+  const slot = JSON.parse(fs.readFileSync(path.join(source, 'carriere.json'), 'utf8'));
+  if (slot.version !== 1 || slot.id !== id || typeof slot.store?.['bdt-v1'] !== 'string') refusal('carrière rangée illisible ; elle est conservée.');
+  return slot;
+}
+// Un import reste possible si la carrière rangée a été supprimée ou ne peut plus être lue.
+function archivedCareerText(dataDir, id) {
+  if (!id) return null;
+  try { return readSlot(slotDir(dataDir, id), id).store['bdt-v1']; }
+  catch { return null; }
+}
 function hasActive(dataDir) {
   const saved = readProfile(dataDir);
   return !!saved && typeof saved.store['bdt-v1'] === 'string';
@@ -106,8 +117,7 @@ function stash(dataDir) {
 function restore(dataDir, id) {
   const source = slotDir(dataDir, id);
   if (hasActive(dataDir)) refusal('une carrière est déjà ouverte.');
-  const slot = JSON.parse(fs.readFileSync(path.join(source, 'carriere.json'), 'utf8'));
-  if (slot.version !== 1 || slot.id !== id || typeof slot.store?.['bdt-v1'] !== 'string') refusal('carrière rangée illisible ; elle est conservée.');
+  const slot = readSlot(source, id);
   const saved = readProfile(dataDir) || { protocol: 1, seed: slot.seed, clock: slot.clock, store: {} };
   writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, seed: slot.seed, clock: slot.clock, store: { ...saved.store, ...slot.store } }));
   for (const name of fs.readdirSync(dataDir)) if (SIDE_FILE(name)) fs.unlinkSync(path.join(dataDir, name));
@@ -165,4 +175,4 @@ function command(request, host) {
     return { id, ok: false, model: null, error: error.message, careerSlots: (() => { try { return describe(); } catch { return { active: null, saved: [] }; } })() };
   }
 }
-module.exports = { CAREER_KEYS, list, active, stash, restore, remove, summarize, command };
+module.exports = { CAREER_KEYS, list, active, stash, restore, remove, summarize, command, archivedCareerText };
