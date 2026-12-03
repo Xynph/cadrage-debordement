@@ -21,7 +21,13 @@ module.exports={files:['interclub-world-v124-v130.js'],commands:[],factory:funct
   const history=international?new Map(s.history.map(r=>[s.season+':'+r.fixtureId,r])):null;
   check(keys(w,['version','pairs','coaches','events','years','lastSeason','observedSeason','seen','seasonMatches'])&&w.version===1&&object(w.pairs)&&Object.keys(w.pairs).length<=clubs.size*(clubs.size-1)/2&&object(w.coaches)&&Object.keys(w.coaches).length<=clubs.size&&Array.isArray(w.events)&&w.events.length<=140&&Array.isArray(w.years)&&w.years.length<=20&&integer(w.lastSeason,0,s.season-1),'version/collections');
   for(const [key,p] of Object.entries(w.pairs)){
-   check(keys(p,['a','b','games','winsA','winsB','draws','tension','years','lastWinner','lastSeason'])&&club(p.a)&&club(p.b)&&p.a<p.b&&key===p.a+':'+p.b&&integer(p.games,1)&&integer(p.winsA)&&integer(p.winsB)&&integer(p.draws)&&p.games===p.winsA+p.winsB+p.draws&&integer(p.tension,0,100)&&Array.isArray(p.years)&&p.years.length>=1&&p.years.length<=20&&p.years.every((x,i)=>season(x)&&(!i||x>p.years[i-1]))&&p.lastSeason===p.years.at(-1)&&(p.lastWinner===null||[p.a,p.b].includes(p.lastWinner)),'face-à-face');
+   check(keys(p,['a','b','games','winsA','winsB','draws','tension','years','lastWinner','lastSeason','rivalry'])&&club(p.a)&&club(p.b)&&p.a<p.b&&key===p.a+':'+p.b&&integer(p.games,1)&&integer(p.winsA)&&integer(p.winsB)&&integer(p.draws)&&p.games===p.winsA+p.winsB+p.draws&&integer(p.tension,0,100)&&Array.isArray(p.years)&&p.years.length>=1&&p.years.length<=20&&p.years.every((x,i)=>season(x)&&(!i||x>p.years[i-1]))&&p.lastSeason===p.years.at(-1)&&(p.lastWinner===null||[p.a,p.b].includes(p.lastWinner)),'face-à-face');
+   if(p.rivalry!==undefined){
+    const r=p.rivalry;
+    check(international&&keys(r,['games','season','winner'])&&integer(r.games,0,p.games-1)&&
+     (r.games===0?r.season===0&&r.winner===null&&p.tension===0:
+      integer(r.season,1,p.lastSeason)&&(r.winner===null||[p.a,p.b].includes(r.winner))),'historique de rivalité');
+   }
   }
   for(const [key,c] of Object.entries(w.coaches))check(keys(c,['clubId','style','pressure','consecutiveLosses','season','lastReaction','lastRound'])&&key===String(c.clubId)&&club(c.clubId)&&['Analytique','Prudent','Combattif','Protecteur','Exigeant'].includes(c.style)&&integer(c.pressure,0,100)&&integer(c.consecutiveLosses,0,20)&&season(c.season)&&text(c.lastReaction,400)&&integer(c.lastRound,0,maxWeek),'banc simulé');
   const seen=new Set();for(const e of w.events){
@@ -44,22 +50,58 @@ module.exports={files:['interclub-world-v124-v130.js'],commands:[],factory:funct
   }
   return true;
  }
+ function recoverHistory(s){
+  if(!world(s)||CDWorldCareer.edition(s).mode!=='world-champ')return false;
+  const current=CDInterclubWorld.state(s),stamp=r=>s.season+':'+r.fixtureId;
+  const seen=new Set(current.observedSeason===s.season?current.seen:[]);
+  const missing=s.history.filter(r=>r.season===s.season&&r.week<s.round&&CDInterclubWorld.historyOnly(r)&&!seen.has(stamp(r)));
+  if(!missing.length)return false;
+  // Les résultats existent déjà : le rattrapage passe uniquement par la mémoire.
+  const shadow={...s,interclubWorld:{...current,events:[]}};
+  for(const r of missing){
+   shadow.round=r.week;
+   const [a,b]=r.pair,key=Math.min(a,b)+':'+Math.max(a,b);
+   const winner=current.pairs[key]?.lastWinner;
+   const newer=s.history.some(h=>h.week>r.week&&seen.has(stamp(h))&&h.pair.includes(a)&&h.pair.includes(b));
+   if(CDInterclubWorld.accept(shadow,r)&&newer)shadow.interclubWorld.pairs[key].lastWinner=winner;
+  }
+  const recovered=shadow.interclubWorld;
+  if(!recovered.events.length)return false;
+  const order=new Map(s.history.map((r,i)=>[stamp(r),i]));
+  recovered.events=current.events.concat(recovered.events)
+   .sort((a,b)=>a.season-b.season||(order.get(a.id)??-1)-(order.get(b.id)??-1)).slice(-140);
+  recovered.seen.sort((a,b)=>order.get(a)-order.get(b));
+  s.interclubWorld=recovered;
+  return true;
+ }
  function project(){
   if(!S)return null;const w=CDInterclubWorld.state(S);
   const france=typeof CDFranceCompetition!=='undefined'&&CDFranceCompetition.active(S);
   const archives=world(S)?copy(S.worldMode.yearbook):france?S.franceMode.yearbook.map(y=>({season:y.season,champions:y.champions.map((clubId,i)=>({leagueId:i?'accession':'elite',clubId})),movement:copy(y.movement)})):(S.worldManagement?.yearbook||[]).map(y=>copy(y));
-  return {events:copy(w.events).reverse(),pairs:copy(Object.values(w.pairs)).sort((a,b)=>b.tension-a.tension||b.games-a.games||a.a-b.a||a.b-b.b),coaches:copy(Object.values(w.coaches)),years:copy(w.years).reverse(),archives,notice:'Les confrontations, leurs résultats et les réactions du vestiaire s’inscrivent dans l’histoire de cette carrière.'};
+  const events=copy(w.events).reverse();
+  for(const event of events){
+   if(event.leagueId==='jlo-d1'&&event.phase==='third-place')event.phaseLabel='Petite finale';
+   if(event.leagueId==='jlo-d1-d2'&&event.phase==='promotion'){
+    const leg=/:m0([12])$/.exec(event.fixtureId)?.[1];
+    if(leg)event.phaseLabel='Manche '+leg;
+    if(event.winner===null)event.reaction=CDInterclubWorld.drawReaction();
+   }
+  }
+  return {events,pairs:copy(Object.values(w.pairs)).sort((a,b)=>b.tension-a.tension||b.games-a.games||a.a-b.a||a.b-b.b),coaches:copy(Object.values(w.coaches)),years:copy(w.years).reverse(),archives,notice:'Les confrontations, leurs résultats et les réactions du vestiaire s’inscrivent dans l’histoire de cette carrière.'};
  }
  let installed=false;
  function installHooks(){
   if(installed)return true;installed=true;
   const prior=worldRecordResult;worldRecordResult=function(r){
    const out=prior.apply(this,arguments);
-   if(S&&r&&S.history.some(h=>world(S)?r.fixtureId&&h.fixtureId===r.fixtureId&&h.competitionId===r.competitionId&&h.week===r.week&&h.phase===r.phase&&h.pair[0]===r.pair[0]&&h.pair[1]===r.pair[1]&&h.score[0]===r.score[0]&&h.score[1]===r.score[1]:r.franceContext?.fixtureId?h.fixtureId===r.franceContext.fixtureId:h.round===S.round&&h.phase===S.phase&&h.pair[0]===r.pair[0]&&h.pair[1]===r.pair[1]&&h.score[0]===r.score[0]&&h.score[1]===r.score[1]))CDInterclubWorld.accept(S,r);
+   if(S&&r&&S.history.some(h=>world(S)?r.fixtureId&&h.fixtureId===r.fixtureId&&h.competitionId===r.competitionId&&h.week===r.week&&h.phase===r.phase&&h.pair[0]===r.pair[0]&&h.pair[1]===r.pair[1]&&h.score[0]===r.score[0]&&h.score[1]===r.score[1]:r.franceContext?.fixtureId?h.fixtureId===r.franceContext.fixtureId:h.round===S.round&&h.phase===S.phase&&h.pair[0]===r.pair[0]&&h.pair[1]===r.pair[1]&&h.score[0]===r.score[0]&&h.score[1]===r.score[1])){
+    CDInterclubWorld.accept(S,r);
+    if(r.competitionId==='jlo-d1-d2'&&r.phase==='promotion'&&r.fixtureId.endsWith(':m02'))recoverHistory(S);
+   }
    return out;
   };
   const priorSeason=worldNewSeason;worldNewSeason=function(){const out=priorSeason.apply(this,arguments);if(S)CDInterclubWorld.season(S,S.season-1);return out;};return true;
  }
  function execute(){throw Error('Le monde observe les résultats ; aucune commande de score.');}
- return {project,validate,execute,installHooks};
+ return {project,validate,execute,installHooks,recoverHistory};
 }};
