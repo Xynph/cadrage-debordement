@@ -18,7 +18,8 @@ const contextePartie = /\b(?:parties?|carrieres?|sauvegardes?)\b/iu;
 const absenceOuEchec = [
   /\b(?:absen\w*|manqu\w*|introuvabl\w*|indisponibl\w*|inexistan\w*|disparu\w*|missing)\b/iu,
   /\b(?:retrouv\w*|reimport\w*|(?:re)?charg(?:er|ez|eons|ent|ement\w*|era\w*))\b/iu,
-  /\b(?:non|pas|plus)[\s-]+(?:ete\s+)?(?:disponibl|install|trouv|retrouv)\w*\b|\bpas\s+pu\s+trouver\b/iu,
+  /\b(?:non|pas|plus)[\s-]+(?:ete\s+)?(?:disponibl|install|trouv|retrouv)\w*\b|\bpas\s+pu\s+(?:etre\s+)?(?:re)?trouv\w*\b/iu,
+  /\bimpossibl\w*\s+(?:de\s+|d['’]\s*)(?:re)?trouv\w*\b/iu,
 ];
 const textesPacksNeutres = new Set([
   // Ancien type de carrière : dit ce que la page permet, sans parler d'un pack attendu.
@@ -120,6 +121,8 @@ const regressions = [
   'missing identity pack',
   'image du pack indisponible',
   'Nous ne pouvons pas trouver ce pack.',
+  'Impossible de trouver le pack.',
+  'Le pack n’a pas pu être trouvé.',
 ];
 assert.deepEqual(regressions.filter(texte => !formulationInterdite(texte)), [], 'alertes et liens de packs à refuser');
 
