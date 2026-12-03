@@ -24,28 +24,28 @@ static func detail(quote: Dictionary) -> String:
 	var slots: Array = quote.slots
 	var count := slots.size()
 	var players := "un nouvel Espoir" if count == 1 else "%d nouveaux Espoirs" % count
+	var contracts: Array = quote.get("contracts", [])
+	if contracts.any(func(c): return c.joker):
+		players = "un joker" if count == 1 else "%d renforts" % count
 	var numbers := ", ".join(slots.map(func(slot): return str(int(slot))))
 	var places := "la place %s" % numbers if count == 1 else "les places %s" % numbers
 	var text := "Le club signera %s pour %s de la feuille.\n\n" % [players, places]
-	text += "Salaires supplémentaires de %s, soit %s par joueur." % [G.salary(quote.totalWeeklySalary), G.salary(quote.weeklySalary)]
+	if quote.get("weeklySalary") != null:
+		text += "Salaires supplémentaires de %s, soit %s par joueur." % [G.salary(quote.totalWeeklySalary), G.salary(quote.weeklySalary)]
+	else:
+		var amounts := ", ".join(contracts.map(func(c): return "n°%d · %s" % [c.slot, G.salary(c.salary)]))
+		text += "Salaires supplémentaires de %s (%s)." % [G.salary(quote.totalWeeklySalary), amounts]
 	if quote.get("reviewAfterTraining", false):
 		text += "\n\nUn retour de blessure pourrait réduire le besoin. Si tu prévois une séance, revérifie la feuille ensuite avant de signer."
 	return text
 
 ## Commande de signature (confirmée) : le moteur vérifie que les places attendues sont toujours les mêmes.
 static func sign(app: Control, quote: Dictionary) -> void:
-	app._command("promote_cover", {"confirmed": true, "expectedSlots": quote.slots.duplicate()})
+	var offer := {"confirmed": true, "expectedSlots": quote.slots.duplicate(), "expectedTotalWeeklySalary": quote.totalWeeklySalary}
+	if quote.has("contracts"):
+		offer.expectedContracts = quote.contracts.duplicate(true)
+	app._command("promote_cover", offer)
 
 static func confirm(app: Control, quote: Dictionary) -> void:
-	var slots: Array = quote.slots.duplicate()
-	var count := slots.size()
-	var players := "un nouvel Espoir" if count == 1 else "%d nouveaux Espoirs" % count
-	var numbers := ", ".join(slots.map(func(slot): return str(int(slot))))
-	var places := "la place %s" % numbers if count == 1 else "les places %s" % numbers
-	var detail := "Le club signera %s pour %s de la feuille.\n\n" % [players, places]
-	detail += "Salaires supplémentaires de %s, soit %s par joueur." % [
-		G.salary(quote.totalWeeklySalary), G.salary(quote.weeklySalary)
-	]
-	if quote.get("reviewAfterTraining", false):
-		detail += "\n\nUn retour de blessure pourrait réduire le besoin. Si tu prévois une séance, revérifie la feuille ensuite avant de signer."
-	app.confirm("Renforts d’urgence", detail, func(): app._command("promote_cover", {"confirmed": true, "expectedSlots": slots}), true)
+	var offer := quote.duplicate(true)
+	app.confirm("Renforts d’urgence", detail(offer), func(): sign(app, offer), true)

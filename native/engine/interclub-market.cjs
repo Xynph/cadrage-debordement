@@ -169,7 +169,7 @@ function factory(){
  }
  // Exécution d'un accord d'achat à l'ouverture (appelée par vente-joueurs.cjs) : revérifié comme un accord immédiat,
  // sinon il tombe avec la raison (l'indemnité engagée revient au budget de transferts de la même saison).
- // Accord payé à la conclusion (paye) : toujours honoré, sans revérification ; un accord conclu par l'ancien club du manager
+ // Accord payé à la conclusion (paye) : honoré sans revérifier la place ni les moyens ; un accord conclu par l'ancien club du manager
  // passe aussi (transfert entre ces deux clubs, sans effet sur la caisse du club joué). Seul cas de chute : le joueur n'est
  // plus au vendeur ; l'indemnité est alors rendue (caisses, ligne de caisse, budget de transferts).
  function executerPaye(a){
@@ -189,7 +189,7 @@ function factory(){
   }
   seller.players=seller.players.filter(x=>x.id!==player.id);buyer.players.push(player);
   if(seller.id===S.club){S.lineup=S.lineup.map(x=>x===player.id?null:x);S.reserves=S.reserves.map(x=>x===player.id?null:x);}
-  player.formerClub=seller.name;player.salary=a.salary;player.joinedSeason=S.season+1;player.joinedRound=0;if(Number.isInteger(a.fin))player.contractEnd=a.fin;
+  player.formerClub=seller.name;player.salary=nativeCalendrierMutations.plafonnerSalaire(a.salary,CONTRACT_MAX_WEEKLY_WAGE);player.joinedSeason=S.season+1;player.joinedRound=0;if(Number.isInteger(a.fin))player.contractEnd=a.fin;
   delete S.economy.listings[player.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==player.id);
   S.market=S.market.filter(x=>x.id!==player.id);S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==player.id);
   if(typeof aiRosterEvent==='function'){aiRosterEvent(seller.id,'sell',player,a.fee);if(!joue)aiRosterEvent(buyer.id,'recruit',player,a.fee);}
@@ -217,7 +217,7 @@ function factory(){
   }
   seller.players=seller.players.filter(x=>x.id!==player.id);buyer.players.push(player);seller.cash+=a.fee;
   ledgerEntry('Libération anticipée : '+player.name,-a.fee);
-  player.salary=a.salary;player.joinedSeason=a.bascule?S.season+1:S.season;player.joinedRound=a.bascule?0:S.round;if(Number.isInteger(a.fin))player.contractEnd=a.fin;
+  player.salary=nativeCalendrierMutations.plafonnerSalaire(a.salary,CONTRACT_MAX_WEEKLY_WAGE);player.joinedSeason=a.bascule?S.season+1:S.season;player.joinedRound=a.bascule?0:S.round;if(Number.isInteger(a.fin))player.contractEnd=a.fin;
   delete S.economy.listings[player.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==player.id);
   S.market=S.market.filter(x=>x.id!==player.id);S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==player.id);
   if(typeof aiRosterEvent==='function')aiRosterEvent(seller.id,'sell',player,a.fee);
