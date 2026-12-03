@@ -105,8 +105,9 @@ func modele_etats(restants: int, retour_simule: int) -> Dictionary:
 			l.lineup[option.slot].dispo = "blesse"
 			au_poste[reserves[1].id] = true
 			rappel = false
-		option.inIds = option.inIds.filter(au_poste.has)
-		if option.has("eligibleIds"): option.eligibleIds = option.eligibleIds.filter(au_poste.has)
+		var garde := func(id: Variant) -> bool: return au_poste.has(id)
+		option.inIds = option.inIds.filter(garde)
+		if option.has("eligibleIds"): option.eligibleIds = option.eligibleIds.filter(garde)
 	return m
 
 func tuile(id: String) -> Button:
