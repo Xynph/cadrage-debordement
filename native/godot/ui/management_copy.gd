@@ -61,6 +61,10 @@ static var _legacy_competition: RegEx
 static var _legacy_direct: RegEx
 
 static func news(source: String) -> String:
+	# Le texte brut de cette annonce sert à calculer son identifiant de courrier.
+	var rachat_association := " change de mains : un investisseur reprend le club et promet de l’amener en Top 14. Le club passe d’un association à un mécène."
+	if source.ends_with(rachat_association):
+		return source.trim_suffix("d’un association à un mécène.") + "d’une association à un mécène."
 	if _legacy_competition == null:
 		var space := "[ \\x{00A0}\\x{202F}]"
 		var amount := "[0-9]+(?:" + space + "[0-9]{3})*" + space + "€"

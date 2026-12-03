@@ -8,7 +8,7 @@ const Gabi = require('../native/engine/gabi-repliques.cjs');
 let jeu, modele;
 before(() => {
   jeu = ouvrir({ testVm: true });
-  modele = creer(jeu);
+  modele = creer(jeu, 0);
   jeu.bridge.vm.run("nativeSystems.domain('clubMail').recevoir(S, CDWorldCareer.calendarToday(S))");
 });
 after(() => jeu?.fermer());
@@ -90,22 +90,95 @@ test('Les deux courriers de chaque changement de propriétaire accordent les art
 });
 
 test('Le doublon accorde séparément les joueurs convoqués et les titulaires habituels', () => {
+  const [un, trois, deuxTitulaires] = JSON.parse(jeu.bridge.vm.run(`(() => {
+    const fixture = S.worldMode.fixtures.find(f => f.phase === 'league' && (f.homeId === S.club || f.awayId === S.club));
+    const candidats = S.clubs[S.club].players.filter(p => !p.injury && nativeFacts.eligible(p.id, 'FRA'));
+    const ancien = S.national.career.callups;
+    const doublons = nativeSystems.domain('doublons');
+    const impact = joueurs => {
+      S.national.career.callups = [{ nation: 'FRA', competitionId: 'nations-championship-2026',
+        from: fixture.date, through: fixture.date, playerIds: joueurs.map(p => p.id) }];
+      return doublons.impact(S, fixture);
+    };
+    try {
+      const titulaires = candidats.filter(p => impact([p])?.titulaires === 1);
+      const autres = candidats.filter(p => !titulaires.includes(p));
+      return JSON.stringify([impact(titulaires.slice(0, 1)),
+        impact([...titulaires.slice(0, 1), ...autres.slice(0, 2)]),
+        impact([...titulaires.slice(0, 2), ...autres.slice(0, 1)])]);
+    } finally { S.national.career.callups = ancien; }
+  })()`));
+  assert.deepEqual([un, trois, deuxTitulaires].map(faits => faits && [faits.n, faits.titulaires, faits.nations]),
+    [[1, 1, 'France'], [3, 1, 'France'], [3, 2, 'France']]);
   for (const f of [0, 1]) {
-    const faits = { jour: '12 sept.', adversaire: 'Les Ormes', postes: 'Centre', nations: 'leur sélection' };
-    const singulier = courrier('doublon', f, { ...faits, n: 1, titulaires: 1, joueurs: 'Alex' });
-    const pluriel = courrier('doublon', f, { ...faits, n: 3, titulaires: 1, joueurs: 'Alex, Sam et Léo' });
-    const plusieursTitulaires = courrier('doublon', f, { ...faits, n: 3, titulaires: 2, joueurs: 'Alex, Sam et Léo' });
+    const singulier = courrier('doublon', f, un);
+    const pluriel = courrier('doublon', f, trois);
+    const plusieursTitulaires = courrier('doublon', f, deuxTitulaires);
     assert.match(singulier.corps, /\b1 joueur\b/);
     assert.match(pluriel.corps, /\b3 joueurs\b/);
     if (f === 0) {
       assert.match(singulier.sujet, /\b1 international manque$/);
       assert.match(pluriel.sujet, /\b3 internationaux manquent$/);
-      assert.match(singulier.corps, /Il rejoint sa sélection\./);
-      assert.match(pluriel.corps, /Ils rejoignent leur sélection\./);
+      assert.match(singulier.corps, /Il part en sélection \(France\)\./);
+      assert.match(pluriel.corps, /Ils partent en sélection \(France\)\./);
     } else {
       assert.match(singulier.corps, /\b1 joueur parti en sélection\b/);
       assert.match(pluriel.corps, /\b1 titulaire habituel\b/);
       assert.match(plusieursTitulaires.corps, /\b2 titulaires habituels\b/);
     }
   }
+});
+
+test('Un retrait JIFF déjà reçu accorde le nombre de points dans les deux formulations', () => {
+  for (const f of [0, 1]) {
+    const faits = { ligue: 'le Top 14', objectif: 16, moyenne: '15,8', feuilles: 26 };
+    assert.match(courrier('quota_retrait', f, { ...faits, points: 1 }).corps, /\b1 point (?:de pénalité|cette saison)/);
+    assert.match(courrier('quota_retrait', f, { ...faits, points: 2 }).corps, /\b2 points (?:de pénalité|cette saison)/);
+  }
+});
+
+test('Les anciens courriers accordent leurs décomptes au rendu', () => {
+  const cas = [
+    ['kine_bilan', 0, { n: 1 }, /1 absent\n/],
+    ['kine_bilan', 0, { n: 5, liste: 'Alex et 1 autre(s)' }, /5 absents\n.*Alex et 1 autre\./],
+    ['blessure', 0, { infirmerie: 'Alex et 2 autre(s)' }, /Alex et 2 autres\./],
+    ['tests_physiques', 0, { chargés: 1 }, /1 joueur au-dessus/],
+    ['tests_physiques', 1, { chargés: 0 }, /0 joueur chargé\./],
+    ['tests_physiques', 1, { chargés: 2 }, /2 joueurs chargés\./],
+    ['recruteur', 0, { n: 1 }, /1 profil\n.*1 profil observé/],
+    ['recruteur', 1, { n: 2 }, /2 profils au total/],
+    ['contrats', 0, { n: 1 }, /1 contrat à échéance\n.*1 contrat arrive/],
+    ['contrats', 1, { n: 7, liste: 'Alex et 2 autre(s)' }, /Alex et 2 autres\./],
+    ['sponsor', 0, { bilan: '1 victoire(s) sur les 4 derniers matchs' }, /\(1 victoire sur les 4 derniers matchs\)/],
+    ['sponsor', 1, { bilan: '2 victoire(s) sur les 4 derniers matchs' }, /après 2 victoires sur les 4 derniers matchs/],
+    ['surcharge', 0, { minutes: 1 }, /1 minute cette saison/],
+    ['temps_de_jeu', 1, { minutes: 0 }, /0 minute depuis la reprise/],
+    ['entraineur_avants', 0, { melees: 1, melees_total: 4, touches: 2, touches_total: 7 }, /1 mêlée gagnée sur 4, 2 touches sur 7/],
+    ['rapport_centre', 0, { n: 1, liste: 'Alex' }, /1 jeune entre[^\n]*\n\nLe plus prometteur : Alex\. Il s’entraîne bien et commence/],
+    ['rapport_centre', 1, { n: 2 }, /2 jeunes à l'entraînement/],
+    ['ds_staff', 0, { resume: 'Note.\n\n1 signature n’ont pas pu se faire, faute de moyens.' }, /1 signature n’a pas pu se faire/],
+    ['pret_actionnaire', 1, { saisons: 1 }, /pendant 1 saison\./],
+    ['quota_amende', 0, { moyenne: '1,5' }, /1,5 joueur sélectionnable/],
+    ['quota_prime', 0, { feuilles: 1 }, /sur 1 journée\b/],
+  ];
+  for (const [type, f, vars, attendu] of cas) {
+    const { sujet, corps } = courrier(type, f, vars);
+    const texte = `${sujet}\n${corps}`;
+    assert.match(texte, attendu, `${type}/${f} : ${texte}`);
+    assert.doesNotMatch(texte, /\(s\)/, `${type}/${f} : ${texte}`);
+  }
+});
+
+test('Gabi nomme les contrats qui expirent et accorde leur nombre', () => {
+  const m = { ...modele, squad: [
+    { id: 'albert', name: 'Albert', rating: 90, contractEnd: modele.meta.season },
+    { id: 'ben', name: 'Benoît', rating: 80, contractEnd: modele.meta.season },
+    { id: 'cam', name: 'Camille', rating: 70, contractEnd: modele.meta.season },
+    { id: 'dan', name: 'Daniel', rating: 60, contractEnd: modele.meta.season },
+  ] };
+  const texte = n => Gabi.candidats({ ...m, squad: m.squad.slice(0, n) }).find(r => r.genre === 'contrat').texte;
+  assert.equal(texte(1), 'Albert (90) : son contrat expire en fin de saison. Prolonge avant qu’il n’écoute ailleurs.');
+  assert.equal(texte(2), 'Albert (90) et Benoît (80) : leurs contrats expirent en fin de saison. Prolonge avant qu’ils n’écoutent ailleurs.');
+  assert.equal(texte(3), 'Albert (90) et Benoît (80) : leurs contrats expirent en fin de saison, comme 1 autre contrat. Prolonge avant qu’ils n’écoutent ailleurs.');
+  assert.equal(texte(4), 'Albert (90) et Benoît (80) : leurs contrats expirent en fin de saison, comme 2 autres contrats. Prolonge avant qu’ils n’écoutent ailleurs.');
 });

@@ -104,8 +104,12 @@ function candidats(model) {
     .sort((a, b) => num(b.rating) - num(a.rating) || String(a.id).localeCompare(String(b.id)));
   if (expirants.length) {
     const tete = expirants.slice(0, 2);
+    const noms = liste2(tete.map(p => `${prenomNom(p)} (${Math.round(num(p.rating))})`));
+    const seul = tete.length === 1;
+    const autres = expirants.length - tete.length;
+    const suite = autres > 0 ? `, comme ${autres} ${autres === 1 ? 'autre contrat' : 'autres contrats'}` : '';
     sorties.push({ cle: 'contrat:' + saison + ':' + tete.map(p => p.id).join(','), genre: 'contrat', priorite: 60, route: 'Effectif', libelle: 'Ouvrir l’effectif',
-      texte: `${liste2(tete.map(p => `${prenomNom(p)} (${Math.round(num(p.rating))})`))} ${tete.length > 1 ? 's’arrêtent' : 's’arrête'} en fin de saison${expirants.length > 2 ? ', avec ' + (expirants.length - 2) + ' autre' + (expirants.length > 3 ? 's' : '') + ' contrats' : ''}. Prolonge avant qu’ils n’écoutent ailleurs.` });
+      texte: `${noms} : ${seul ? 'son contrat expire' : 'leurs contrats expirent'} en fin de saison${suite}. Prolonge avant ${seul ? 'qu’il n’écoute' : 'qu’ils n’écoutent'} ailleurs.` });
   }
 
   // 5. Prochain match : toujours disponible quand il existe.

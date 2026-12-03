@@ -924,13 +924,43 @@ function factory() {
 
   // ------------------------------------------------------------------ affichage
   const fill = (template, vars) => String(template || '').replace(/\{([^}]+)\}/g, (_, k) => vars[k] === undefined ? '' : String(vars[k]));
+  const pluriel = n => Number(n) > 1 ? 's' : '';
+  const accorderListe = liste => String(liste ?? '').replace(/( et (\d+) autre)\(s\)$/, (_, texte, n) => texte + pluriel(n));
   function render(m) {
     const t = TYPES[m.type] || {}, form = (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
     // Les courriers enregistrent les faits bruts. Accorder au rendu vaut aussi pour les sauvegardes existantes.
     let vars = m.vars;
     if (['quota_retrait', 'quota_amende', 'quota_prime'].includes(m.type)) {
       const ligue = String(vars.ligue ?? '');
-      vars = { ...vars, de_ligue: ligue.startsWith('le ') ? 'du ' + ligue.slice(3) : 'de ' + ligue };
+      const moyenne = Number(String(vars.moyenne ?? '').replace(',', '.'));
+      vars = { ...vars, de_ligue: ligue.startsWith('le ') ? 'du ' + ligue.slice(3) : 'de ' + ligue,
+        points_s: pluriel(vars.points), feuilles_s: pluriel(vars.feuilles),
+        joueurs_selectionnables: moyenne < 2 ? 'joueur sélectionnable' : 'joueurs sélectionnables' };
+    } else if (['kine_bilan', 'contrats'].includes(m.type)) {
+      vars = { ...vars, n_s: pluriel(vars.n), arrivent: Number(vars.n) === 1 ? 'arrive' : 'arrivent', liste: accorderListe(vars.liste) };
+    } else if (m.type === 'blessure') {
+      vars = { ...vars, infirmerie: accorderListe(vars.infirmerie) };
+    } else if (m.type === 'tests_physiques') {
+      vars = { ...vars, charges_s: pluriel(vars.chargés) };
+    } else if (m.type === 'recruteur') {
+      const suffixe = pluriel(vars.n);
+      vars = { ...vars, n_s: suffixe, profils_notes: suffixe ? 'Les autres profils, avec mes notes de match, sont dans Recrutement.' : 'Mes notes de match sont dans Recrutement.' };
+    } else if (m.type === 'sponsor') {
+      const bilan = String(vars.bilan ?? '').replace(/^(\d+) victoire\(s\)(?= sur les )/, (_, n) => n + ' victoire' + pluriel(n));
+      vars = { ...vars, bilan };
+    } else if (m.type === 'surcharge' || m.type === 'temps_de_jeu') {
+      vars = { ...vars, minutes_s: pluriel(vars.minutes) };
+    } else if (m.type === 'entraineur_avants') {
+      vars = { ...vars, melees_s: pluriel(vars.melees), touches_s: pluriel(vars.touches) };
+    } else if (m.type === 'rapport_centre') {
+      const seul = Number(vars.n) === 1;
+      vars = { ...vars, n_s: pluriel(vars.n), prometteurs: seul ? 'Le plus prometteur' : 'Les plus prometteurs',
+        entrainement_centre: seul ? 'Il s’entraîne bien et commence' : "Ils s'entraînent bien et commencent" };
+    } else if (m.type === 'ds_staff') {
+      const resume = String(vars.resume ?? '').replace(/^1 signature n’ont pas pu se faire, faute de moyens\.$/m, '1 signature n’a pas pu se faire, faute de moyens.');
+      vars = { ...vars, resume };
+    } else if (m.type === 'pret_actionnaire') {
+      vars = { ...vars, saisons_s: pluriel(vars.saisons) };
     } else if (m.type === 'proprietaire_arrivee') {
       const ancien = vars.ancien ?? '';
       vars = { ...vars, de_ancien: ancien === 'association' ? 'de l’association' : 'du ' + ancien,
@@ -940,10 +970,14 @@ function factory() {
       vars = { ...vars, a_nouveau: nouveau === 'association' ? 'à une association' : 'à un ' + nouveau };
     } else if (m.type === 'doublon') {
       const seul = Number(vars.n) === 1;
+      const nations = vars.nations;
+      const depart = seul ? 'Il part' : 'Ils partent';
+      const selection = nations && nations !== 'leur sélection'
+        ? `${depart} en sélection (${nations})`
+        : seul ? 'Il rejoint sa sélection' : 'Ils rejoignent leur sélection';
       vars = { ...vars, internationaux_manquent: seul ? 'international manque' : 'internationaux manquent',
         joueurs_absents: seul ? 'joueur' : 'joueurs', joueurs_partis: seul ? 'joueur parti' : 'joueurs partis',
-        rejoignent: seul ? 'Il rejoint' : 'Ils rejoignent',
-        nations: seul && vars.nations === 'leur sélection' ? 'sa sélection' : vars.nations,
+        partent_en_selection: selection,
         titulaires_habituels: Number(vars.titulaires) === 1 ? 'titulaire habituel' : 'titulaires habituels' };
     }
     let corps = fill(form.corps, vars);
