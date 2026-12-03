@@ -213,7 +213,7 @@ func _offices() -> void:
 			var legende: Label = contenu.get_child(-2) as Label if contenu != null and contenu.get_child_count() >= 2 else null
 			_check(legende != null, "La légende du stade est présente au-dessus de l’action principale")
 			if legende != null:
-				var texte_attendu: String = "Terrain neutre · enceinte générique\nTerritoire du club · " + str(model.club.presentation.city) if neutral else stadium
+				var texte_attendu: String = "Terrain neutre · enceinte générique\nTerritoire du club · " + str(model.club.presentation.get("city", "")) if neutral else stadium
 				_check(legende.text == texte_attendu, "La légende de la photo conserve le texte du stade et du territoire")
 				_check(legende.is_visible_in_tree() and client.encloses(legende.get_global_rect()) and legende.get_minimum_size().x <= legende.size.x + 1, "Venue caption remains visible at " + str(dimensions))
 			classic.queue_free()
