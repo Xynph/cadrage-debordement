@@ -39,9 +39,11 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var response_ok: bool = m.bridge.last_response_ok
 	var career_changed: bool = response_ok and (received_command in CAREER_REPLACEMENTS
 		or (received_command == "career_slots" and bool(m.bridge.career_reopened))
-		or (m._has_career() and value.get("club") is Dictionary and SquadViews.U.career_identity(m.model) != SquadViews.U.career_identity(value)))
+		or (m._has_career() and value.get("club") is Dictionary and (
+			m.model.get("meta", {}).get("careerLoadId") != value.get("meta", {}).get("careerLoadId")
+			or SquadViews.U.career_identity(m.model) != SquadViews.U.career_identity(value))))
 	if not career_changed:
-		if received_command == "scout_mission": load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, response_ok)
+		if received_command == "scout_mission": load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, response_ok, value)
 		if response_ok and received_command == "snapshot" and value.get("club") is Dictionary and m.has_meta("recherche_ciblee_envoi"):
 			load("res://ui/immersive08/recherche_ciblee.gd").apres_relance(m, value)
 		if m.has_meta("staff_contract_observer"):
@@ -81,7 +83,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		if str(m.queued_action.get("command", "")) in ["scout_mission", "staff_renew", "staff_hire", "staff_employment_renew", "staff_employment_hire"]:
 			m.queued_action.clear()
 		if is_instance_valid(m.navigation_controller): m.navigation_controller.reset()
-		for key in ["press_draft_context", "press_draft_choices", "press_mail_origin", "recherche_ciblee_confirmations", "recherche_ciblee_envoi", "staff_contract_observer"]:
+		for key in ["press_draft_context", "press_draft_choices", "press_mail_origin", "recherche_ciblee_brouillons", "recherche_ciblee_envoi", "staff_contract_observer"]:
 			if m.has_meta(key): m.remove_meta(key)
 	if m.model.get("meta", {}).get("catalogue") is Array:
 		m.catalogue = m.model.meta.catalogue.duplicate(true)

@@ -237,6 +237,8 @@ func scenario_coupure_apres_signature(id: String, nom: String, confirmer: Button
 		await process_frame
 	verifier(app.bridge.last_timing.get("command", "") == "staff_renew" and app.bridge.last_response_ok and int(membre_dans(app.bridge.model, id).get("contractEnd", -1)) == fin_initiale + 1, "Le pont reçoit la prolongation signée")
 	verifier(app.waiting and int(membre(id).contractEnd) == fin_initiale, "La coque n'a pas reçu l'accusé de la prolongation")
+	app.bridge._report_stderr("Diagnostic simulé après la signature")
+	verifier(app.waiting and not app.connection_error and app.has_meta("staff_contract_observer"), "Le diagnostic seul conserve le suivi de la signature")
 	if not (await couper_sans_accuse(reception)): return
 	var verrouille := noeud("StaffContractConfirm") as Button
 	verifier(app.connection_error and verrouille != null and verrouille.disabled and duree() == 2, "La durée demandée reste verrouillée tant que la sauvegarde n'a pas été relue")

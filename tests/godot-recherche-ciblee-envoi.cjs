@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 
-test('Recherche ciblée : un envoi par brouillon confirmé en carrière Monde', () => {
+test('Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde', () => {
   const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
   assert.ok(godot, 'CD_GODOT_EXECUTABLE requis');
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-recherche-envoi-'));

@@ -23,7 +23,7 @@ const Notation = preload("res://ui/notation_staff.gd")
 const NOM := "RechercheCibleeFenetre"
 const CLE_PLAN := "recherche_ciblee_plan"
 const ENVOI_EN_COURS := "recherche_ciblee_envoi"
-const CONFIRMATIONS := "recherche_ciblee_confirmations"
+const BROUILLONS := "recherche_ciblee_brouillons"
 ## Seuils de note au poste et de potentiel en lettres (indices de Notation.LETTRES ; -1 = tous) : D, C, B, A, S.
 const SEUILS := [-1, 4, 7, 10, 13, 16]
 const AGES := [[18, 40, "Tous"], [18, 23, "18-23"], [21, 26, "21-26"], [24, 29, "24-29"], [27, 33, "27-33"]]
@@ -46,10 +46,10 @@ static func _donnees(app: Control) -> Dictionary:
 	return d if d is Dictionary else {}
 
 static func _nouveau_brouillon(app: Control, e: Dictionary) -> void:
-	var confirmations: Dictionary = app.get_meta(CONFIRMATIONS, {"dernier_id": 0, "envoyes": {}})
-	confirmations.dernier_id = int(confirmations.dernier_id) + 1
-	e["brouillon_id"] = confirmations.dernier_id
-	app.set_meta(CONFIRMATIONS, confirmations)
+	var brouillons: Dictionary = app.get_meta(BROUILLONS, {"dernier_id": 0, "missions": {}})
+	brouillons.dernier_id = int(brouillons.dernier_id) + 1
+	e["brouillon_id"] = brouillons.dernier_id
+	app.set_meta(BROUILLONS, brouillons)
 
 static func _ouvrir_standard(app: Control, besoin: String) -> void:
 	app.management_ui.erase(CLE_PLAN)
@@ -58,7 +58,7 @@ static func _ouvrir_standard(app: Control, besoin: String) -> void:
 	if not besoin.is_empty():
 		for i in Plan.POSTES.size():
 			if besoin.to_lower().begins_with(str(Plan.POSTES[i].nom).to_lower().substr(0, 5)): e.poste = i
-	# Fermer puis rouvrir les mêmes critères conserve l'accusé du brouillon.
+	# Fermer puis rouvrir les mêmes critères retrouve le brouillon et sa mission tant qu'elle est en cours.
 	if not e.has("brouillon_id") or _numero(e) != poste_avant: _nouveau_brouillon(app, e)
 	e.ouverte = true
 
@@ -236,14 +236,19 @@ static func _argent(montant: int) -> String:
 	if montant >= 10000: return "%d k€" % roundi(montant / 1000.0)
 	return G.euros(montant)
 
-static func _confirme(app: Control, e: Dictionary) -> bool:
-	var confirmations: Dictionary = app.get_meta(CONFIRMATIONS, {}).get("envoyes", {})
-	return confirmations.has(e.get("brouillon_id", 0))
+static func _mission_en_cours(app: Control, e: Dictionary) -> bool:
+	var suivies: Dictionary = app.get_meta(BROUILLONS, {}).get("missions", {})
+	var id := str(suivies.get(e.get("brouillon_id", 0), ""))
+	if id.is_empty(): return false
+	# La projection ne contient que les missions actives ou en file.
+	for mission: Dictionary in _donnees(app).get("missions", []):
+		if mission.id == id: return true
+	return false
 
 static func lancer(app: Control, e: Dictionary) -> bool:
 	var n := _numero(e)
-	if n <= 0 or app.has_meta(ENVOI_EN_COURS) or _confirme(app, e): return false
-	# L'historique copie l'identifiant du brouillon. Son accusé est partagé par toutes les copies.
+	if n <= 0 or app.has_meta(ENVOI_EN_COURS) or _mission_en_cours(app, e): return false
+	# L'historique copie l'identifiant du brouillon. La recherche de sa mission est commune à ces copies.
 	if not e.has("brouillon_id"): _nouveau_brouillon(app, e)
 	var age: Array = AGES[int(e.age)]
 	var payload := {"family": int(Familiarite.FAMILLES[n - 1]), "maxAge": int(age[1]), "budget": int(INDEMNITES[int(e.indemnite)][0]),
@@ -255,11 +260,19 @@ static func lancer(app: Control, e: Dictionary) -> bool:
 	if not accepte and not app.get_meta(ENVOI_EN_COURS, {}).get("interrompu", false): app.remove_meta(ENVOI_EN_COURS)
 	return accepte
 
-static func apres_reponse(app: Control, ok: bool) -> void:
+static func apres_reponse(app: Control, ok: bool, model: Dictionary = {}) -> void:
 	if not app.has_meta(ENVOI_EN_COURS): return
 	if ok:
-		var confirmations: Dictionary = app.get_meta(CONFIRMATIONS)
-		confirmations.envoyes[app.get_meta(ENVOI_EN_COURS).brouillon_id] = true
+		var envoi: Dictionary = app.get_meta(ENVOI_EN_COURS)
+		var brouillons: Dictionary = app.get_meta(BROUILLONS)
+		var id := _mission_issue_envoi(envoi, model)
+		# Les associations périmées ne sont plus utiles, même si on revient à un ancien brouillon.
+		var en_cours: Array = model.get("clubLife", {}).get("rechercheCiblee", {}).get("missions", [])
+		var ids: Array = en_cours.map(func(mission: Dictionary): return mission.id)
+		var suivies: Dictionary = brouillons.missions
+		for cle: Variant in suivies.keys():
+			if suivies[cle] not in ids: suivies.erase(cle)
+		if not id.is_empty(): suivies[envoi.brouillon_id] = id
 	app.remove_meta(ENVOI_EN_COURS)
 
 static func interrompre(app: Control) -> void:
@@ -268,21 +281,22 @@ static func interrompre(app: Control) -> void:
 
 static func apres_relance(app: Control, model: Dictionary) -> void:
 	var envoi: Dictionary = app.get_meta(ENVOI_EN_COURS)
-	if not envoi.get("interrompu", false): return
+	if envoi.get("interrompu", false): apres_reponse(app, true, model)
+
+static func _mission_issue_envoi(envoi: Dictionary, model: Dictionary) -> String:
 	var club: Dictionary = model.get("clubLife", {})
 	var missions: Dictionary = {}
 	for mission: Dictionary in club.get("regenScouting", {}).get("missions", []):
 		missions[mission.id] = mission
 	var demande: Dictionary = envoi.payload
-	# Le même repérage peut déjà exister. Seule une nouvelle mission correspondant à l'envoi vaut accusé.
+	# Un autre repérage peut avoir les mêmes critères. Seule la nouvelle mission est associée à ce brouillon.
 	for cible: Dictionary in club.get("rechercheCiblee", {}).get("missions", []):
 		if cible.id in envoi.existantes or int(cible.cycle) != 1: continue
 		if int(cible.maillot) != int(demande.position) or cible.role != demande.role or cible.priorite != demande.priority: continue
 		var mission: Dictionary = missions.get(cible.id, {})
 		if not mission.is_empty() and int(mission.family) == int(demande.family) and int(mission.maxAge) == int(demande.maxAge) and int(mission.budget) == int(demande.budget) and int(mission.maxWage) == int(demande.maxWage):
-			apres_reponse(app, true)
-			return
-	apres_reponse(app, false)
+			return str(cible.id)
+	return ""
 
 # --- Page --------------------------------------------------------------------------------------------------------------
 
@@ -481,4 +495,4 @@ static func _pied(app: Control, page: Control, fond: Control, e: Dictionary) -> 
 	Pieces.pastille(fond, xm, 1018, "%d observés" % pistes(app, e).size(), "people", "RecherchePistesCompte", "", Charte.IVOIRE_2)
 	var b := _pilule_action(fond, Rect2(1610, 1006, 480, 52), "Envoyer le recruteur · 5 000 €", "search", Charte.REPOS, func(): lancer(app, e), "RechercheLancer")
 	b.tooltip_text = "5 000 € · le recruteur part chercher ce profil"
-	b.disabled = int(e.poste) < 0 or not bool(_donnees(app).get("disponible", false)) or app.has_meta(ENVOI_EN_COURS) or _confirme(app, e)
+	b.disabled = int(e.poste) < 0 or not bool(_donnees(app).get("disponible", false)) or app.has_meta(ENVOI_EN_COURS) or _mission_en_cours(app, e)

@@ -22,17 +22,24 @@ func attendre_moteur() -> void:
 func salaires() -> Button:
 	app.management_ui[Finance.KEY] = "wages"
 	app._navigate("Finances")
-	return bouton_contrat()
-
-func bouton_contrat() -> Button:
 	var boutons: Array[Node] = app.body.find_children("FinancePlayer_*", "Button", true, false)
 	check(not boutons.is_empty(), "Salaires · lien Voir le contrat")
 	return null if boutons.is_empty() else boutons[0] as Button
 
-func refus_et_relecture() -> void:
+func coupure_et_avis_de_refus() -> void:
 	app._navigate("Bureau")
 	var contrat := salaires()
 	if contrat == null: return
+	await process_frame # La coque inscrit les Salaires dans l’historique en différé.
+	app.connection_error = true
+	contrat.pressed.emit()
+	check(app.route == "Finances", "La coupure du moteur bloque toujours la lecture")
+	app.connection_error = false
+	contrat.pressed.emit()
+	check(app.route == "Effectif" and app.management_ui.get("immersive_player_tab", -1) == 3, "Voir le contrat ouvre l’onglet du contrat")
+	check(not app.navigation_controller._back.disabled, "Précédent est disponible depuis le contrat")
+	app.navigation_controller._travel(-1)
+	check(app.route == "Finances", "Précédent rouvre les Salaires")
 	var envoyee: bool = app._command("club_sheet", {"club":"invalide"})
 	check(envoyee, "Demande invalide envoyée au moteur")
 	if not envoyee: return
@@ -47,18 +54,7 @@ func refus_et_relecture() -> void:
 	check(avis != null and app.navigation_controller._blocked(), "Avis de refus modal avant fermeture")
 	if avis == null: return
 	avis.get_ok_button().pressed.emit()
-	check(not app.navigation_controller._back.disabled, "Précédent est disponible dès la fermeture")
-	contrat = bouton_contrat()
-	if contrat == null: return
-	app.connection_error = true
-	contrat.pressed.emit()
-	check(app.route == "Finances", "La coupure du moteur bloque toujours la lecture")
-	app.connection_error = false
-	contrat.pressed.emit()
-	check(app.route == "Effectif" and app.management_ui.get("immersive_player_tab", -1) == 3, "Voir le contrat ouvre de nouveau la fiche")
 	check(app.last_error == motif and motif in app._status_line_text(), "Motif conservé dans la ligne d’état")
-	app.navigation_controller._travel(-1)
-	check(app.route == "Finances", "Précédent rouvre les Salaires")
 
 func fiches_differees(club: int) -> void:
 	for quitter_salaires: bool in [true, false]:
@@ -192,8 +188,8 @@ func run() -> void:
 			var club := int(prochain.away.id if prochain.home.id == app.model.club.id else prochain.home.id)
 			await fiches_differees(club)
 			await fiche_differee_annulee_par_onglet(club)
-			await refus_et_relecture()
 			await autre_courrier()
 			await retour_accueil()
+			await coupure_et_avis_de_refus()
 	print("NAVIGATION CARRIÈRE · ", failures.size(), " échec(s)")
 	quit(0 if failures.is_empty() else 1)

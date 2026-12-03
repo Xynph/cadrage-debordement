@@ -6,6 +6,8 @@ signal model_changed(model: Dictionary)
 ## Réponse partielle sans modèle (« Continuer » : avance en tranches, native/engine/continuer.cjs).
 signal progressed(progress: Dictionary)
 signal command_failed(message: String)
+## Sortie d'erreur du moteur, indépendante de la réponse à une commande.
+signal engine_diagnostic(message: String)
 ## Sauvegarde en arrière-plan du moteur (après la réponse) : state = "started", "done" ou "failed" (message = raison).
 signal persist_changed(state: String, message: String)
 ## Liste des carrières enregistrées (commande « career_slots ») : {active, saved}.
@@ -331,7 +333,7 @@ func _report_stderr(message: String) -> void:
 	if message.begins_with(EVENT_PREFIX):
 		handle_engine_event(message.substr(EVENT_PREFIX.length()))
 		return
-	command_failed.emit("Moteur local : " + message)
+	engine_diagnostic.emit("Moteur local : " + message)
 
 ## Interprète un événement du moteur ; renvoie vrai s'il a été reconnu (ligne illisible ou inconnue : ignorée).
 func handle_engine_event(json_text: String) -> bool:

@@ -14,7 +14,9 @@ const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { checkProfileSize } = require('./profile-safety.cjs');
 
-const CAREER_KEYS = ['bdt-v1', 'bdt-backup-v1', 'bdt-before-import', 'bdt-recovery-invalid', 'bdt-backup-development', 'bdt-backup-economy', 'bdt-matchday-pending', 'bdt-exported-at'];
+// Identité du chargement local, indépendante de la graine et absente du document exporté.
+const CAREER_LOAD_KEY = 'bdt-career-load-id';
+const CAREER_KEYS = ['bdt-v1', 'bdt-backup-v1', 'bdt-before-import', 'bdt-recovery-invalid', 'bdt-backup-development', 'bdt-backup-economy', 'bdt-matchday-pending', 'bdt-exported-at', CAREER_LOAD_KEY];
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const SIDE_FILE = name => name === 'donnees-precedentes.json' || /^journal-.*\.jsonl$/.test(name);
 const refusal = message => { throw Error('Carrières : ' + message); };
@@ -102,13 +104,16 @@ function stash(dataDir) {
   return id;
 }
 // Rouvre une carrière rangée ; la carrière ouverte doit avoir été rangée avant.
-function restore(dataDir, id) {
+function restore(dataDir, id, { rollback = false } = {}) {
   const source = slotDir(dataDir, id);
   if (hasActive(dataDir)) refusal('une carrière est déjà ouverte.');
   const slot = JSON.parse(fs.readFileSync(path.join(source, 'carriere.json'), 'utf8'));
   if (slot.version !== 1 || slot.id !== id || typeof slot.store?.['bdt-v1'] !== 'string') refusal('carrière rangée illisible ; elle est conservée.');
   const saved = readProfile(dataDir) || { protocol: 1, seed: slot.seed, clock: slot.clock, store: {} };
-  writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, seed: slot.seed, clock: slot.clock, store: { ...saved.store, ...slot.store } }));
+  const store = { ...saved.store, ...slot.store };
+  // Un changement annulé remet aussi l'identité précédente, même pour un ancien profil sans identifiant.
+  if (!rollback) store[CAREER_LOAD_KEY] = slot.store[CAREER_LOAD_KEY] ?? id;
+  writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, seed: slot.seed, clock: slot.clock, store }));
   for (const name of fs.readdirSync(dataDir)) if (SIDE_FILE(name)) fs.unlinkSync(path.join(dataDir, name));
   for (const name of fs.readdirSync(source)) if (SIDE_FILE(name)) fs.renameSync(path.join(source, name), path.join(dataDir, name));
   fs.rmSync(source, { recursive: true });
@@ -143,7 +148,7 @@ function command(request, host) {
       stashed = stash(dataDir);
       if (action === 'open') restore(dataDir, payload.id);
     } catch (error) {
-      if (stashed && !hasActive(dataDir)) { try { restore(dataDir, stashed); } catch {} }
+      if (stashed && !hasActive(dataDir)) { try { restore(dataDir, stashed, { rollback: true }); } catch {} }
       host.bridge = host.create(host.options);
       throw error;
     }
@@ -153,4 +158,4 @@ function command(request, host) {
     return { id, ok: false, model: null, error: error.message, careerSlots: (() => { try { return describe(); } catch { return { active: null, saved: [] }; } })() };
   }
 }
-module.exports = { CAREER_KEYS, list, active, stash, restore, remove, summarize, command };
+module.exports = { CAREER_KEYS, CAREER_LOAD_KEY, list, active, stash, restore, remove, summarize, command };

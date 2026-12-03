@@ -72,8 +72,13 @@ func parcourir() -> void:
 		# Même brouillon qu'après ajout puis retrait du second recruteur.
 		etat.recruteurs = [str(recruteurs[0].id)]
 	var brouillon := int(etat.get("brouillon_id", 0))
+	var premier_clic := bouton("RechercheLancer")
 	if not presser("RechercheLancer"): return
 	check(app.waiting and app.last_command == "scout_mission", "Première mission en cours au départ du Recrutement")
+	var envois: int = app.bridge.sent_commands.count("scout_mission")
+	premier_clic.pressed.emit()
+	check(app.waiting and app.queued_action.is_empty() and app.bridge.sent_commands.count("scout_mission") == envois,
+		"Double clic pendant l'envoi : une seule commande")
 	var fenetre: Node = app.root_content.find_child("RechercheCibleeFenetre", true, false)
 	if not presser("RechercheCibleeFenetreFermer"): return
 	if not check(fenetre.is_queued_for_deletion(), "Fenêtre fermée pendant l'envoi"): return
@@ -91,12 +96,17 @@ func parcourir() -> void:
 	if not check(app.route == "Recrutement", "Précédent revient au Recrutement"): return
 	var envoi := bouton("RechercheLancer")
 	if not check(envoi != null, "Formulaire conservé après le succès"): return
-	check(envoi.disabled, "Le formulaire restauré connaît la confirmation")
+	check(envoi.disabled, "Le formulaire restauré retrouve la mission en cours")
 	# Deuxième clic forcé à la même place, sur le formulaire reconstruit.
 	envoi.pressed.emit()
 	check(not app.waiting, "Brouillon déjà envoyé : aucun second départ")
 	await attendre()
 	check(missions() == avant + 1, "Le deuxième clic ne crée pas de mission")
+	if not presser("RechercheCibleeFenetreFermer"): return
+	await process_frame
+	if not presser("RechercheCibleeOuvrir"): return
+	envoi = bouton("RechercheLancer")
+	if not check(envoi != null and envoi.disabled, "Ciblée rouverte après l'accusé : la mission en cours protège toujours l'envoi"): return
 	if not presser("RechercheRecruteurChoisir_0"): return
 	envoi = bouton("RechercheLancer")
 	if not check(envoi != null, "Formulaire reconstruit après le choix du recruteur"): return
@@ -109,7 +119,7 @@ func parcourir() -> void:
 	check(is_equal_approx(montant - apres, 5000.0), "Un seul débit de 5 000 €")
 	if not presser("RecherchePrioriteChoisir_prioritaire") or not presser("RechercheLancer"): return
 	await attendre()
-	check(app.bridge.last_response_ok and missions() == avant + 2, "Nouvelle mission volontaire enregistrée")
+	check(app.bridge.last_response_ok and missions() == avant + 2, "Nouvelle mission enregistrée après changement de priorité")
 	apres = await caisse()
 	check(is_equal_approx(montant - apres, 10000.0), "Deux missions volontaires : 10 000 € débités")
 
@@ -139,6 +149,9 @@ func relancer_apres_envoi(enregistre: bool) -> bool:
 			and nouvelles.size() == attendu and missions() == ancien and app.waiting,
 			"Le pont connaît l'issue de l'envoi, la coque n'a reçu aucun accusé"):
 		return false
+	if enregistre:
+		app.bridge._report_stderr("Diagnostic simulé après l'enregistrement du repérage")
+		check(app.waiting and not app.connection_error and app.has_meta("recherche_ciblee_envoi"), "Le diagnostic seul conserve le suivi de l'envoi")
 	app.bridge._transport_error("Coupure simulée avant l'accusé du repérage")
 	var envoi := bouton("RechercheLancer")
 	check(app.connection_error and envoi != null and envoi.disabled, "Le brouillon attend la carrière restaurée")
@@ -155,16 +168,51 @@ func relancer_apres_envoi(enregistre: bool) -> bool:
 	var apres: float = await caisse()
 	return check(is_equal_approx(montant - apres, 5000.0 if enregistre else 0.0), "Un seul débit si la mission existe, aucun si elle est absente")
 
-func ouvrir_autre_carriere(carriere: Variant, id: String) -> void:
+func rejouer_fin_mission() -> void:
+	# Rejoue l'évolution de la projection Monde au rapport, indépendamment du calendrier.
+	var modele: Dictionary = app.model
+	var projection: Dictionary = modele.duplicate(true)
+	var cible: Dictionary = projection.clubLife.rechercheCiblee
+	var liste: Array = cible.missions
+	if not check(liste.size() >= 2, "La fin concerne une mission parmi plusieurs missions Monde"): return
+	var terminee: Dictionary = liste.pop_back()
+	var identiques: Array = liste.filter(func(mission: Dictionary) -> bool:
+		return mission.maillot == terminee.maillot and mission.role == terminee.role and mission.priorite == terminee.priorite)
+	if not check(not identiques.is_empty(), "Un autre repérage aux mêmes critères reste en cours"): return
+	for mission: Dictionary in projection.clubLife.regenScouting.missions:
+		if mission.id == terminee.id: mission.status = "done"
+	app.model = projection
+	app._render(false)
+	var envoi := bouton("RechercheLancer")
+	check(envoi != null and not envoi.disabled, "Après le rapport de sa mission, mêmes critères et nouvel envoi possible")
+	app.model = modele
+	app._render(false)
+	envoi = bouton("RechercheLancer")
+	check(envoi != null and envoi.disabled, "Le même brouillon reste protégé si sa propre mission est encore en cours")
+
+func ouvrir_autre_carriere(carriere: Variant, id: String, perdre_reponse: bool = false) -> void:
 	app.open_career_slots()
 	await attendre()
 	var ouvrir := app.find_child("CareerSlotsOpen_" + id, true, false) as Button
 	if not check(ouvrir != null and not ouvrir.disabled, "L'autre carrière est proposée dans Mes carrières"): return
+	var reception := Callable(app, "_receive_model")
+	if perdre_reponse: app.bridge.model_changed.disconnect(reception)
 	ouvrir.pressed.emit()
+	if perdre_reponse:
+		var limite := Time.get_ticks_msec() + 30000
+		while app.waiting and not app.bridge.career_reopened and Time.get_ticks_msec() < limite:
+			await process_frame
+		app.bridge.model_changed.connect(reception)
+		if not check(app.waiting and app.bridge.last_response_ok and app.bridge.career_reopened and identite() == carriere and missions() > 0,
+				"L'ouverture de la copie a réussi, son modèle n'est pas arrivé à la coque"): return
+		app.bridge._transport_error("Coupure simulée avant la réponse à Ouvrir")
+		app._clear_dialogs()
+		app.primary_action()
+		if not check(app.waiting and app.last_command == "snapshot", "Relancer recharge la copie Monde ouverte"): return
 	await attendre()
 	if not check(app.bridge.last_response_ok and identite() == carriere and int(app.model.club.id) == 102 and missions() == 0,
 			"Mes carrières a ouvert une autre sauvegarde Monde du même club, sans repérage"): return
-	check(not app.has_meta("recherche_ciblee_confirmations") and not app.management_ui.has("recherche_ciblee"), "La sauvegarde ouverte n'hérite ni du brouillon ni de son accusé")
+	check(not app.has_meta("recherche_ciblee_brouillons") and not app.management_ui.has("recherche_ciblee"), "La sauvegarde ouverte n'hérite ni du brouillon ni de son suivi")
 	app._navigate("Recrutement", false)
 	if not presser("RechercheCibleeOuvrir") or not presser("RecherchePosteChoisir_8"): return
 	var envoi := bouton("RechercheLancer")
@@ -183,9 +231,29 @@ func parcourir_deux_carrieres() -> void:
 	var seconde: Variant = identite()
 	if not check(app.bridge.last_response_ok and seconde != null and seconde != premiere, "Seconde carrière Monde du même club créée"): return
 	if not check(await Flow.settle_club_meetings(app, self, check), "Rendez-vous de la seconde carrière réglés"): return
+	if not check(app._command("export"), "Export Monde avant le premier repérage demandé"): return
+	await attendre()
+	var texte := str(app.model.get("meta", {}).get("exportText", ""))
+	if not check(app.bridge.last_response_ok and not texte.is_empty(), "Export Monde prêt à copier"): return
+	if not check(app._command("career_slots", {"action": "new"}), "Rangement de l'original de la copie demandé"): return
+	await attendre()
+	rangees = app.bridge.career_slots.get("saved", [])
+	if not check(app.bridge.last_response_ok and rangees.size() == 2, "Original et première carrière rangés"): return
+	var original := str(rangees[0].id if str(rangees[0].id) != id else rangees[1].id)
+	if not check(app._command("import", {"text": texte}), "Import de la copie Monde demandé"): return
+	await attendre()
+	if not check(app.bridge.last_response_ok and identite() == seconde and missions() == 0, "Une copie Monde de même graine est ouverte pour le repérage"): return
 	await parcourir()
 	if not (await relancer_apres_envoi(true)): return
+	rejouer_fin_mission()
+	var soumis: Dictionary = app.management_ui.recherche_ciblee.duplicate(true)
 	if not (await relancer_apres_envoi(false)): return
+	# Revient au brouillon envoyé avant de perdre la réponse à Ouvrir.
+	app.management_ui.recherche_ciblee = soumis
+	app._render(false)
+	var envoi := bouton("RechercheLancer")
+	if not check(envoi != null and envoi.disabled, "Le brouillon est encore protégé dans la copie avant le changement de sauvegarde"): return
+	await ouvrir_autre_carriere(seconde, original, true)
 	await ouvrir_autre_carriere(premiere, id)
 
 func run() -> void:

@@ -260,7 +260,6 @@ func handle_shortcut(event: InputEvent) -> bool:
 		return true
 	# « Jour suivant » : un seul jour (le bouton principal est « Continuer », jusqu'au prochain événement).
 	if code == KEY_J and event.ctrl_pressed and not event.alt_pressed and app.has_method("next_day_action") and app._has_career():
-		if not app.last_error.is_empty(): return false
 		app.next_day_action()
 		return true
 	if code==KEY_F1 and not event.ctrl_pressed and not event.alt_pressed:
@@ -596,9 +595,9 @@ func _travel(direction: int) -> void:
 	_restoring = false
 	_refresh_controls()
 
-## Seule la requête en cours du moteur bloque (pas de fenêtre, rendez-vous ni coupure).
+## Seule la requête en cours du moteur bloque (pas de fenêtre, rendez-vous, erreur ni coupure).
 func _attente_seule(ignore: Window = null) -> bool:
-	if app == null or not app.waiting or app.closing or app.connection_error: return false
+	if app == null or not app.waiting or app.closing or app.connection_error or not app.last_error.is_empty(): return false
 	if is_instance_valid(app.contextual_director) and (app.contextual_director.active_meeting() or app.contextual_director.match_immersed()): return false
 	return not _has_popup(app, ignore)
 
@@ -607,7 +606,7 @@ func nouvelle_navigation() -> void:
 	_differee = []
 
 ## Ouvre la fiche cliquée pendant la requête précédente, une fois le moteur libre (appelé en différé après chaque
-## réponse) ; abandonnée après un refus moteur ou après une nouvelle navigation.
+## réponse) ; abandonnée si une fenêtre, un rendez-vous ou une erreur est apparu entre-temps, ou après une nouvelle navigation.
 func reprendre_differee() -> void:
 	if _differee.is_empty() or app == null or app.waiting: return
 	var attente: Array = _differee
@@ -619,11 +618,9 @@ func _blocked(ignore: Window = null, save_shortcut: bool = false, lecture_select
 	if app == null or app.waiting or app.closing or app.connection_error: return true
 	if not save_shortcut and is_instance_valid(app.contextual_director) and (app.contextual_director.active_meeting() or app.contextual_director.match_immersed()): return true
 	if not app.last_error.is_empty():
-		# Après un refus, la lecture reste possible ; Enregistrer n’est permis que pour relancer un enregistrement raté.
 		var retry: bool = save_shortcut and app.last_command=="save" and app.model.get("meta",{}).get("saveError",false)
-		if save_shortcut and not retry: return true
-		var acquitte: bool = app.get_meta("refus_acquitte", false) and not app._storage_has_error() and app.actions_obligatoires().is_empty()
-		if lecture_selections and not acquitte: return true
+		var acquitte: bool = lecture_selections and app.get_meta("refus_acquitte", false) and not app._storage_has_error() and app.actions_obligatoires().is_empty()
+		if not retry and not acquitte: return true
 	return _has_popup(app, ignore)
 
 ## Infobulle native (PopupPanel « TooltipPanel » posée sous le contrôle survolé) : ce n'est pas une fenêtre ouverte.
@@ -705,7 +702,7 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 	if str(target.get("kind", "")) == "prospect" or not entity_available(target): return false
 	# Clic pendant une requête du moteur (retour d'une fiche, rafraîchissement) : gardé et ouvert dès la réponse
 	# (reprendre_differee), au lieu d'être perdu sans signe (constat du 28/11/2026). Le dernier clic l'emporte ;
-	# fenêtre, rendez-vous ou coupure refusent toujours.
+	# fenêtre, rendez-vous, erreur ou coupure refusent toujours.
 	var lecture_selections: bool = target.get("kind") == "menu" and target.get("route") == "Sélections" and target.get("section") in ["editions", "sheet"]
 	if _blocked(source, false, lecture_selections):
 		if _attente_seule(source):
