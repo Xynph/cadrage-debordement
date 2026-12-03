@@ -295,7 +295,9 @@ static func _actions(app: Control, cadre: Control, zone: Rect2, offre: Dictionar
 	var contre: Dictionary = offre.get("counter", {}) if offre.get("counter") is Dictionary else {}
 	var disponible := bool(contre.get("available", false))
 	var pourcents: Array = contre.get("percents", [5, 10, 15]) if contre.get("percents") is Array else [5, 10, 15]
-	var autorises: Array = contre.get("availablePercents", pourcents)
+	# Paliers comparés en entiers : le JSON du moteur rend des flottants (5.0), et 5 in [5.0] est faux.
+	var autorises: Array = []
+	for v: Variant in (contre.get("availablePercents") if contre.get("availablePercents") is Array else pourcents): autorises.append(int(v))
 	var x := 420.0
 	T.legende(fond, x, 40, "Demander plus", 300)
 	if not disponible and offre.get("countered") != null:

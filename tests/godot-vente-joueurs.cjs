@@ -42,7 +42,7 @@ test('Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courri
       const accord = jeu.call('sale_answer', { offerId: 'godot-accord', action: 'accept', confirmed: true });
       assert.equal(accord.meta.saleAnswer.deferred, true, 'accord hors période');
       run(`(()=>{const p=player('${recrue.id}');p.joinedSeason=S.season;p.joinedRound=S.round;
-        S.economy.offers.push({id:'godot-offre',playerId:'${proposeA.id}',buyer:${riche[0]},fee:${Math.min(150000, plafond(proposeA))},expires:S.economy.week+1});
+        S.economy.offers.push({id:'godot-offre',playerId:'${proposeA.id}',buyer:${riche[0]},fee:${Math.min(150000, Math.floor(plafond(proposeA) / 1.25))},expires:S.economy.week+1});
         S.economy.offers.push({id:'godot-spontanee',playerId:'${spontanee.id}',buyer:${riche[1]},fee:${Math.min(320000, plafond(spontanee))},expires:S.economy.week,spontaneous:true});
         S.economy.offers.push({id:'godot-fauche',playerId:'${proposeB.id}',buyer:${riche[2]},fee:${Math.min(900000, plafond(proposeB))},expires:S.economy.week+1});
         S.clubs[${riche[2]}].cash=100000;
