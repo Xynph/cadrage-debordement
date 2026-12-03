@@ -776,13 +776,18 @@ static func _history(card:Panel,app:Control,player:Dictionary) -> void:
 		repere.custom_minimum_size = Vector2(C.px(1630),C.px(34))
 		repere.name = "PlayerSeasonXV"
 		liste.add_child(repere)
-		D.text(repere,4,25,"XV de la saison %s · %s · moyenne %s sur %d matchs" % [str(d.get("libelleSaison","")),str(d.get("championnat","")),NotesMatch.texte_note(d.get("moyenne")),int(d.get("matchs",0))],19,C.GOLD,700,1600)
+		var matchs := int(d.get("matchs", 0))
+		D.text(repere,4,25,"XV de la saison %s · %s · moyenne %s sur %d match%s" % [str(d.get("libelleSaison","")),str(d.get("championnat","")),NotesMatch.texte_note(d.get("moyenne")),matchs,"" if matchs == 1 else "s"],19,C.GOLD,700,1600)
 	for saison: Variant in saisons:
 		if not saison is Dictionary: continue
 		var rang := Control.new()
 		rang.custom_minimum_size = Vector2(C.px(1630),C.px(34))
 		liste.add_child(rang)
-		D.text(rang,4,25,"Saison %s · %s · %d matchs · moyenne %s · %d essai%s%s" % [G.season_label(saison.get("saison",0)),str(saison.get("club","")),int(saison.get("matchs",0)),NotesMatch.texte_note(saison.get("moyenne")),int(saison.get("essais",0)),"s" if int(saison.get("essais",0))>1 else "",(" · %d× homme du match" % int(saison.hommeDuMatch)) if int(saison.get("hommeDuMatch",0))>0 else ""]+((" · %s plaquages · %s m" % [G.n(saison.plaquages),G.n(saison.metres)]) if saison.get("plaquages")!=null and saison.get("metres")!=null else ""),19,C.GOLD,500,1600)
+		var matchs := int(saison.get("matchs", 0))
+		var texte := "Saison %s · %s · %d match%s · moyenne %s · %d essai%s%s" % [G.season_label(saison.get("saison",0)),str(saison.get("club","")),matchs,"" if matchs == 1 else "s",NotesMatch.texte_note(saison.get("moyenne")),int(saison.get("essais",0)),"s" if int(saison.get("essais",0))>1 else "",(" · %d× homme du match" % int(saison.hommeDuMatch)) if int(saison.get("hommeDuMatch",0))>0 else ""]
+		if saison.get("plaquages") != null and saison.get("metres") != null:
+			texte += " · %s plaquage%s · %s m" % [G.n(saison.plaquages), "" if saison.plaquages == 1 else "s", G.n(saison.metres)]
+		D.text(rang,4,25,texte,19,C.GOLD,500,1600)
 
 ## Chiffre d'une ligne de feuille ; « — » quand l'ancienne sauvegarde ne l'a pas.
 static func _stat(valeur: Variant) -> String:

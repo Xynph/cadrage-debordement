@@ -255,6 +255,19 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   const creations=[legacyCreation,internationalCreation,pacificPack,japanPack,nationalePack,champPack].map(p=>p?p.meta.id:'-').join(',');
   if(hooks)hooks.signature((chosen?chosen.meta.id+'|'+chosen.meta.digest+'|'+JSON.stringify([...replacements]):'base')+'|'+creations);
   const escaped=[...replacements.keys()].filter(Boolean).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));const pattern=escaped.length?new RegExp(escaped.join('|'),'gu'):null;
+  // Les textes habituels servent aux identifiants de Réception. Pour l'affichage,
+  // transmettre séparément les morceaux du gabarit et les noms fournis par le pack.
+  const messageParts={};
+  if(pattern&&Array.isArray(model.messages))for(const [index,message] of model.messages.entries()){
+   if(typeof message!=='string')continue;
+   const parts=[];
+   let end=0;
+   for(const match of message.matchAll(pattern)){
+    parts.push(message.slice(end,match.index),replacements.get(match[0]));
+    end=match.index+match[0].length;
+   }
+   if(parts.length)messageParts[index]=[...parts,message.slice(end)];
+  }
   function projectTerritory(club,pack){
    const photos=pack.clubs[club.id]?.photos;
    if(photos)club.photos=venues.project(photos,pack.folder);
@@ -264,10 +277,19 @@ function createStore(dataDir,database,worldDatabase=null,pacificDatabase=null,ja
   // Clés gardées telles quelles (identifiants, chemins, export) : jamais renommées par le pack.
   const KEPT_KEYS=new Set(['id','playerId','outId','inIds','eligibleIds','captain','kicker','pair','slug','dataDir','database','exportText']);
   function walk(value,pack,replace){if(value&&typeof value==='object'&&value[SECTION_SENTINEL])return value;if(typeof value==='string')return replace&&pattern?value.replace(pattern,s=>replacements.get(s)):value;if(!value||typeof value!=='object')return value;if(Array.isArray(value))return value.map(x=>walk(x,pack,replace));const out={};for(const k of Object.keys(value)){const v=value[k];out[k]=k==='coachNotebook'?walk(v,pack,false):KEPT_KEYS.has(k)?v:walk(v,pack,replace);}if(pack){if(typeof value.slug==='string'&&Number.isInteger(value.id))projectTerritory(out,pack);if(typeof value.playerId==='string'&&Object.hasOwn(value,'playerName')&&playerIdentity(pack,value.playerId)?.name)out.playerName=playerIdentity(pack,value.playerId).name;if(Number.isInteger(value.clubId)&&Object.hasOwn(value,'clubName')&&pack.clubs[value.clubId]?.name)out.clubName=pack.clubs[value.clubId].name;if(typeof value.venue==='string'&&Number.isInteger(value.home?.id)&&!value.neutral&&value.venue===value.home.stadium&&pack.clubs[value.home.id]?.stadium)out.venue=pack.clubs[value.home.id].stadium;if(replace&&pack===chosen&&venueRows&&typeof value.venue==='string'){const venueId=venueIdentities.idOf(value.venue,venueBank);if(venueId&&venueRows[venueId]){out.venueId=venueId;if(venueRows[venueId].photo)out.venuePhoto={...venueRows[venueId].photo};}}const item=typeof value.id==='number'?pack.clubs[value.id]:playerIdentity(pack,value.id)||pack.staff?.[value.id];if(item){if(staff.ids.has(value.id)){out.identityStatus='custom';if(!item.portrait)out.portraitStatus='missing';}if(item.name)out.name=item.name;if(item.abbr)out.abbr=item.abbr;if(item.city)out.city=item.city;if(item.stadium)out.stadium=item.stadium;if(item.role)out.role=item.role;if(item.logo)out.logoPath=path.join(pack.folder,item.logo);if(item.portrait){out.portraitPath=path.join(pack.folder,item.portrait);out.portraitStatus=item.portraitStatus;}}}return out;}
+  const quotaMails=chosen?.competitions?model.clubLife?.clubMail?.mails:null;
   const catalogue=model.meta.catalogue,worldCatalogue=model.meta.worldCatalogue,legacyCatalogue=model.meta.legacyCatalogue,pacificCatalogue=model.meta.pacificCatalogue,japanCatalogue=model.meta.japanCatalogue,nationaleCatalogue=model.meta.nationaleCatalogue,champCatalogue=model.meta.champCatalogue;model=walk(model,chosen,true);
+  if(Object.keys(messageParts).length)model.messageParts=messageParts;
   const scopes=[['common',database,legacyCreation],['world',worldDatabase,internationalCreation],['world-pacific',pacificDatabase,pacificPack],['world-japan',japanDatabase,japanPack],['world-nationale',nationaleDatabase,nationalePack],['world-champ',champDatabase,champPack]];
   model.meta.creationCompetitions=Object.fromEntries(scopes.filter(([,db])=>db).map(([mode,db,pack])=>[mode,leagues.presentation(db,pack)]));
   if(world)leagues.apply(model,leagues.presentation(edition,chosen));
+  // Le nom du pack entre après les autres remplacements et garde sa graphie exacte.
+  for(const [index,mail] of (quotaMails||[]).entries()){
+   if(!mail.ligueId||!Object.hasOwn(chosen.competitions,mail.ligueId))continue;
+   const nom=model.meta.competitionIdentities[mail.ligueId].name;
+   const morceaux=mail.corps.split(leagues.deChampionnat(leagues.baseName(mail.ligueId)));
+   model.clubLife.clubMail.mails[index].corps=morceaux.map(texte=>walk(texte,chosen,true)).join(leagues.deChampionnat(nom));
+  }
   const projectCatalogue=(clubs,pack)=>walk(clubs,pack,false)||[];
   model.meta.catalogue=projectCatalogue(catalogue,creationPack);if(worldCatalogue){model.meta.worldCatalogue=projectCatalogue(worldCatalogue,internationalCreation);model.meta.worldPackCreation=worldCreation;}if(legacyCatalogue){model.meta.legacyCatalogue=projectCatalogue(legacyCatalogue,legacyCreation);model.meta.legacyPackCreation=creation;}if(pacificCatalogue){model.meta.pacificCatalogue=projectCatalogue(pacificCatalogue,pacificPack);model.meta.pacificPackCreation=pacificCreation;}if(japanCatalogue){model.meta.japanCatalogue=projectCatalogue(japanCatalogue,japanPack);model.meta.japanPackCreation=japanCreation;}if(nationaleCatalogue){model.meta.nationaleCatalogue=projectCatalogue(nationaleCatalogue,nationalePack);model.meta.nationalePackCreation=nationaleCreation;}if(champCatalogue){model.meta.champCatalogue=projectCatalogue(champCatalogue,champPack);model.meta.champPackCreation=champCreation;}lastWalk=value=>walk(value,chosen,true);const list=installed(id=>memo.has(id)?memo.get(id):read(id,false));if(storageWarning)missing.push(storageWarning);model.packs={installed:list,creation:preferred,career:binding?.id||'base',missing,preview,...(venueRows?{venues:venueRows}:{})};return model;
  }

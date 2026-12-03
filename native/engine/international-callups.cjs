@@ -114,7 +114,7 @@ function factory() {
   return roster.slice(0, size).map((slot, i) => {
    const number = String(i + 1).padStart(2, '0');
    return {
-    id: `national-${nation}-${number}`, name: `Joueur fictif ${nation} ${number}`, nation, nationalReserve: true,
+    id: `national-${nation}-${number}`, name: `Renfort ${nation} ${number}`, nation, nationalReserve: true,
     fam: families[slot], pos: positions[slot], age: 22 + (origin + i * 11) % 12,
     rating: Math.max(20, Math.min(97, Math.round(strength) - 5 + (origin + i * 7) % 11)),
     condition: 100, injury: 0,

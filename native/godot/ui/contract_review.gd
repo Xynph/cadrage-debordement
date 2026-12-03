@@ -132,7 +132,8 @@ func _cellule_jeu(player: Dictionary) -> Control:
 	barre.add_theme_stylebox_override("fill", C.box(Role.couleur(role) if not role.is_empty() else Charte.GRIS_VERT, Color.TRANSPARENT, 3, 0))
 	ligne.add_child(barre)
 	var lien := _reading_cell(ligne, player, "ContractPlaytime")
-	lien.tooltip_text = "%s%s · %d min · %d matchs" % [Role.libelle(role) if not role.is_empty() else "Sans contrat", " promis" if Role.promis(player) else "", int(player.get("minutes", 0)), int(player.get("appearances", 0))]
+	var matchs := int(player.get("appearances", 0))
+	lien.tooltip_text = "%s%s · %d min · %d match%s" % [Role.libelle(role) if not role.is_empty() else "Sans contrat", " promis" if Role.promis(player) else "", int(player.get("minutes", 0)), matchs, "" if matchs == 1 else "s"]
 	lien.set_meta("role", role)
 	_fit(lien, "playtime")
 	return lien
