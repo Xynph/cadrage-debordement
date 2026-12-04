@@ -1,0 +1,16 @@
+== suites (2) (code 1)
+FAIL: Effectif 1440p : le clic place ce joueur à droite, A inchangé ["world:champ:7c8b8a958fb0522bb063"]
+FAIL: Effectif 1440p : sélecteur de droite lié au joueur cliqué
+FAIL: Effectif 1440p : fiche B affichée, case vide disparue
+FAIL: Effectif 1440p : fiche B visible
+FAIL: Fiche joueur 1440p : le clic place ce joueur à droite, A inchangé ["world:champ:7c8b8a958fb0522bb063"]
+FAIL: Fiche joueur 1440p : sélecteur de droite lié au joueur cliqué
+FAIL: Fiche joueur 1440p : fiche B affichée, case vide disparue
+FAIL: Fiche joueur 1440p : fiche B visible
+FAIL: Effectif 720p : le clic place ce joueur à droite, A inchangé ["world:champ:7c8b8a958fb0522bb063"]
+FAIL: Effectif 720p : sélecteur de droite lié au joueur cliqué
+FAIL: Effectif 720p : fiche B affichée, case vide disparue
+FAIL: Effectif 720p : fiche B visible
+FAIL: Fiche joueur 720p : le clic place ce joueur à droite, A inchangé ["world:champ:7c8b8a958fb0522bb063"]
+FAIL: Fiche joueur 720p : sélecteur de droite lié au joueur cliqué
+FAIL: Fiche joueur 720p : fiche B affichée, case vide disparue
