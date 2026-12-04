@@ -12,6 +12,7 @@ const RI = preload("res://ui/contextual/rooms/room_identity.gd")
 const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Nom = preload("res://ui/person_name.gd")
+const Notation = preload("res://ui/notation_staff.gd")
 const MeteoTexte = preload("res://ui/contextual/meteo_texte.gd")
 
 ## Place de chaque maillot sur un demi-terrain : x = profondeur (0 = sa ligne d'essai, 1 = ligne médiane), y = largeur.
@@ -58,15 +59,15 @@ static func donnees(app: Control, model: Dictionary, next: Dictionary, nous: int
 		var remplacant: Dictionary = {}
 		for c: Dictionary in effectif.values():
 			if str(c.get("pos", "")) != str(j.get("pos", "")) or not disponible(c) or pris.has(str(c.get("id", ""))): continue
-			if remplacant.is_empty() or _niveau(c) > _niveau(remplacant): remplacant = c
+			# Meilleure lettre de Niveau MONTRÉE, puis le nom (jamais la valeur cachée).
+			if remplacant.is_empty() or Notation.avant_lettre(_niveau(c), _niveau(remplacant), c, remplacant): remplacant = c
 		sortie.leurs[n] = remplacant
 		if not remplacant.is_empty(): pris[str(remplacant.get("id", ""))] = true
 	sortie.pret = true
 	return sortie
 
 static func _niveau(joueur: Dictionary) -> float:
-	var n: Variant = joueur.get("rating")
-	return float(n) if n is int or n is float else 0.0
+	return Notation.rang_tri(joueur, "rating", false)
 
 ## Joueur disponible pour le match : ni blessé ni suspendu.
 static func disponible(joueur: Dictionary) -> bool:

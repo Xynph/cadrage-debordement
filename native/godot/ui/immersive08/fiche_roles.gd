@@ -97,18 +97,26 @@ static func numeros(player: Dictionary) -> Array[int]:
 		if not n in liste: liste.append(n)
 	return liste
 
-## Rôles des postes du joueur, triés par note (ordre des postes si inconnues) : [{role, note, numero, rang}].
-static func roles_joueur(player: Dictionary, values: Dictionary) -> Array:
+## Rôles des postes du joueur, triés par LETTRE MONTRÉE (04/12/2026, jamais la valeur cachée), son rôle d'abord à lettre
+## égale, puis l'ordre des postes : [{role, note, numero, rang}]. `model` : modèle de notation (vide = modèle courant).
+static func roles_joueur(player: Dictionary, values: Dictionary, model: Dictionary = {}) -> Array:
 	var vus := {}
 	var liste: Array = []
 	var rang := 0
+	var notre := K.owned(player)
+	var nc: Variant = player.get("niveauCalcule")
+	var son_role := str(nc.get("role", "")) if nc is Dictionary else ""
 	for n: int in numeros(player):
 		for r: Array in roles_famille(FAMILLE[n - 1]):
 			if vus.has(r[0]): continue
 			vus[r[0]] = true
-			liste.append({"role": r, "note": _note(player, values, r), "numero": n, "rang": rang})
+			var lettre := Notation.lettre_role(Notation.modele if model.is_empty() else model, player, str(r[0]), n, notre)
+			liste.append({"role": r, "note": Notation.rang_lettre(lettre), "numero": n, "rang": rang, "sien": r[0] == son_role})
 			rang += 1
-	liste.sort_custom(func(a: Dictionary, b: Dictionary): return a.note > b.note or (a.note == b.note and a.rang < b.rang))
+	liste.sort_custom(func(a: Dictionary, b: Dictionary):
+		if a.note != b.note: return a.note > b.note
+		if a.sien != b.sien: return a.sien
+		return a.rang < b.rang)
 	return liste
 
 ## Valeur cachée qui classe les rôles : Niveau au rôle (projection `niveauCalcule`), sinon note des 8 qualités.
@@ -212,7 +220,7 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 	var principaux := Roster.primary_numbers(player)
 	var son_role := meilleur_role(values, principaux[0], player) if not principaux.is_empty() and not values.is_empty() else ""
 	var notre := K.owned(player)
-	var liste := roles_joueur(player, values).slice(0, LIGNES_MAX)
+	var liste := roles_joueur(player, values, m).slice(0, LIGNES_MAX)
 	var y := 92.0
 	for item: Dictionary in liste:
 		var r: Array = item.role
