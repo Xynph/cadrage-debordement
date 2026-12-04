@@ -185,7 +185,8 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   fi
   if veut plancher-pot; then
     mkdir -p "$cap/plancher-pot"
-    phase "capture recherche ciblée, POT sous plancher (1080p)" captures-plancher-pot.log \n      env CD_PLANCHER_POT_CAPTURES="$cap/plancher-pot" node --test tests/godot-recherche-ciblee-plancher-pot.cjs
+    phase "capture recherche ciblée, POT sous plancher (1080p)" captures-plancher-pot.log \
+      env CD_PLANCHER_POT_CAPTURES="$cap/plancher-pot" node --test tests/godot-recherche-ciblee-plancher-pot.cjs
   fi
   if veut creation; then
     mkdir -p "$cap/creation"
