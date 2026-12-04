@@ -57,14 +57,17 @@ function factory(){
  // Règle C : un renfort signé au forfait de son service garde sa place de renfort (plafond compris) jusqu'à l'échéance,
  // hors des postes minimum. sauf : membre dont on chiffre le renouvellement (sa place sans son propre contrat).
  const parNiveau=(a,b)=>(b.level||0)-(a.level||0)||(a.id<b.id?-1:a.id>b.id?1:0);
- function verrous(s,sauf){
+ function verrous(s,sauf,gens){
   if(!s?.worldMode||globalThis.nativeAncienForfaitStaff)return new Map();
-  const ici=new Set(membres(s).map(p=>p.id));
-  return new Map((s.staffEmployment?.contracts||[]).filter(c=>c.staffId!==sauf&&c.clubId===s.club&&c.endSeason>=s.season&&IDS.includes(c.wageBasis?.forfait)&&ici.has(c.staffId)).map(c=>[c.staffId,c.wageBasis.forfait]));
+  // Contrats au forfait d'abord : membres() est coûteux (lu à chaque vue par coutObservation), inutile sans forfait.
+  const forfaits=(s.staffEmployment?.contracts||[]).filter(c=>c.staffId!==sauf&&c.clubId===s.club&&c.endSeason>=s.season&&IDS.includes(c.wageBasis?.forfait));
+  if(!forfaits.length)return new Map();
+  const ici=new Set((gens||membres(s)).map(p=>p.id));
+  return new Map(forfaits.filter(c=>ici.has(c.staffId)).map(c=>[c.staffId,c.wageBasis.forfait]));
  }
  function repartition(s,sauf){
-  const verrou=verrous(s,sauf);
-  const gens=membres(s).filter(p=>!verrou.has(p.id)).sort(parNiveau);
+  const tous=membres(s),verrou=verrous(s,sauf,tous);
+  const gens=tous.filter(p=>!verrou.has(p.id)).sort(parNiveau);
   const caps=gens.map(p=>completion.capabilities(p.roleLabel||p.role));
   const postes=[];for(const sv of SERVICES)for(const f of sv.fonctions)for(let i=0;i<completion.MINIMUM[f];i++)postes.push(f);
   const tenu=new Map();
