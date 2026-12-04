@@ -20,7 +20,17 @@ function managerWeek(){
  if(!m.missions.some(x=>x.status==='active')){const queued=m.missions.find(x=>x.status==='queued');if(queued)queued.status='active'}
  managerMessage('Le point de la semaine',`${club().players.filter(p=>p.injury).length} blessé(s), ${club().players.filter(p=>p.contractEnd===S.season).length} contrat(s) arrivant à échéance. Prochain rendez-vous : ${label()}.`,'staff','team');
 }
-function setDelegation(key,value){if(S.live||!['training','lineup'].includes(key))return;S.manager.delegation[key]=!!value;save();render()}
+function reglerFeuille(mode){
+ S.manager.delegation.feuille=mode;
+ S.manager.delegation.lineup=mode==='staff';
+}
+function setDelegation(key,value){
+ if(S.live||!['training','lineup'].includes(key))return;
+ if(key==='lineup'&&feuilleMode()!=='historique'){
+  if(value||feuilleMode()==='staff')reglerFeuille(value?'staff':'manuel');
+ }else S.manager.delegation[key]=!!value;
+ save();render();
+}
 const STAFF_TRAINING_RECEIPT='Entraînement confié au préparateur';
 function staffTrainingDecision(s,mode){
  if(!s?.manager?.delegation?.training||s.live)return {mode,delegated:false};

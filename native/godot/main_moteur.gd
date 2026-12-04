@@ -5,6 +5,7 @@ extends RefCounted
 const G = preload("res://ui/game_skin.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const CareerProgression = preload("res://ui/career_progression.gd")
+const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const Optimistic = preload("res://ui/optimistic_decisions.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const ScreenRefresh = preload("res://ui/screen_refresh.gd")
@@ -129,6 +130,12 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			if m.route != ContinuerArrivee.BUREAU: m.set_meta(ContinuerArrivee.META_SERIE_BUREAU, 0)
 	if m.bridge.last_response_ok and m.last_command in ["new_career","next_season","import","restore_checkpoint"] and m._has_career():
 		m.table_division = str(m.model.meta.get("leagueId", "elite"))
+	# Une blessure à la séance peut laisser la feuille à compléter sans ouvrir le match.
+	if response_ok and received_command == "begin_match" and m._live().is_empty() and FeuilleMatch.incomplete(m.model.meta):
+		if m.queued_action.get("command") == "delegate":
+			m.queued_action.clear()
+			m.command_wait_overlay.dismiss()
+		MainNavigation.arrive_at(m, "Composition")
 	if response_ok and received_command == "match_talk_continue" and m._live().is_empty():
 		m.route = "Réception"
 	var mentorat_affecte: bool = response_ok and received_command == "staff_mentor_assign" and load("res://ui/immersive08/club_pages.gd").apres_affectation(m)
