@@ -15,6 +15,8 @@ var app: Control
 var echecs: Array[String] = []
 var controles := 0
 var double_re := RegEx.create_from_string("^[A-ES][+-]?\\s*/\\s*[A-ES][+-]?$")
+## Captures (affichage graphique seulement, CD_NOTE_OUTPUT) : écrans principaux à 1280 × 720 et 2560 × 1440.
+var sortie := OS.get_environment("CD_NOTE_OUTPUT")
 
 func _initialize() -> void: call_deferred("executer")
 
@@ -54,16 +56,16 @@ func sans_double(racine: Node, ecran: String) -> void:
 ## Joueurs des autres clubs que le staff a observés (knowledge.stage « observed » ou « deep »), où qu'ils soient dans
 ## le modèle (marché, rapports, listes), une fois chacun.
 func observes_de_loin(v: Variant, vus: Dictionary) -> Array:
-	var sortie: Array = []
+	var trouves: Array = []
 	if v is Dictionary:
 		var k: Variant = v.get("knowledge")
 		if k is Dictionary and str(k.get("stage", "")) in ["observed", "deep"] and v.get("id") != null and not vus.has(str(v.id)):
 			vus[str(v.id)] = true
-			sortie.append(v)
-		for x: Variant in (v as Dictionary).values(): sortie.append_array(observes_de_loin(x, vus))
+			trouves.append(v)
+		for x: Variant in (v as Dictionary).values(): trouves.append_array(observes_de_loin(x, vus))
 	elif v is Array:
-		for x: Variant in v: sortie.append_array(observes_de_loin(x, vus))
-	return sortie
+		for x: Variant in v: trouves.append_array(observes_de_loin(x, vus))
+	return trouves
 
 func capture(nom: String, v: Vector2i) -> void:
 	await poser(12)
