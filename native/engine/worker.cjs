@@ -22,6 +22,10 @@ const continuer=require('./continuer.cjs');
 const actionJournal=require('./action-journal.cjs');
 // Règles des dettes au journal : 0 avant la correction du principal, 1 avec sa première correction.
 const REGLES_DETTES_JOURNAL=2;
+// Règles du marché IA au journal (`vMarche`) : 0 (ligne sans marque, moteur de main) avant les prêts à l'échéance,
+// l'indemnité plafonnée avant l'arbitrage et le second acheteur examiné ; 1 depuis. Posées le temps de chaque ligne
+// rejouée (nativeReglesMarcheJournal, lu par ai-roster-cycle.js, club-directions.cjs et club-budget.cjs).
+const REGLES_MARCHE_JOURNAL=1;
 const {factory:internationalCallups}=require('./international-callups.cjs');
 const factsFile=path.join(__dirname,'player-real-facts.json');
 const playerFactsCatalogue=fs.existsSync(factsFile)?JSON.parse(fs.readFileSync(factsFile,'utf8')):{};
@@ -984,9 +988,10 @@ function createBridge(options={}){
    if(peek('!!S?.live'))return;
    poserProgrammeCourant();
   };
-  // `w` : séances en vigueur, `contrats` : règles des contrats, `vDettes` : règles financières de la décision.
+  // `w` : séances en vigueur, `contrats` : règles des contrats, `vDettes` : règles financières de la décision,
+  // `vMarche` : règles du marché IA.
   const versionContrats=run('CONTRACT_RULES_VERSION');
-  const journalAppend=(command,payload,priorSeed,programme)=>{if(preMatch)return;try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);journal.append({c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL});}catch(e){const failure=Error('Décision non notée dans le journal de sauvegarde : '+e.message);failure.storageFailure=true;throw failure;}};
+  const journalAppend=(command,payload,priorSeed,programme)=>{if(preMatch)return;try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);journal.append({c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,vMarche:REGLES_MARCHE_JOURNAL});}catch(e){const failure=Error('Décision non notée dans le journal de sauvegarde : '+e.message);failure.storageFailure=true;throw failure;}};
   // `planned` : sauvegarde complète prévue juste après la réponse (jour différé, voir dayAfter) : annoncée comme faite ;
   // si elle échoue, la commande suivante le dit.
   const autosaveMeta=(planned=null)=>journal?{policy:savePolicy(),lastSave:(planned??lastSavedKey)?.date??null,pending:planned?0:journal.count(),saved:planned?true:savedNow,notice:journalNotice}:null;
@@ -1980,13 +1985,16 @@ function createBridge(options={}){
    // Dettes : une ligne sans marque a été écrite par le moteur de main ; elle se rejoue toujours avec ses règles
    // (régime 0), même si la sauvegarde complète vient d'une version plus récente (retour temporaire sur main).
    const versionAction=a=>Object.hasOwn(a,'vDettes')?a.vDettes:0;
+   // Marché IA : une ligne sans marque a été écrite par le moteur de main ; ses décisions de l'IA suivent les règles de main.
+   const versionMarche=a=>Object.hasOwn(a,'vMarche')?a.vMarche:0;
    const apply=count=>{
     let precedente=null,adapter=true;
     for(let i=0;i<count;i++){
-     const a=actions[i],version=versionAction(a),regime=regimeDe(a);
+     const a=actions[i],version=versionAction(a),regime=regimeDe(a),marche=versionMarche(a);
      try{
       if(version!==0&&version!==1&&version!==REGLES_DETTES_JOURNAL)throw Error('version des comptes du journal inconnue');
       if(![-3,-2,-1,1,versionContrats].includes(regime))throw Error('version des contrats inconnue');
+      if(marche!==0&&marche!==REGLES_MARCHE_JOURNAL)throw Error('version du marché du journal inconnue');
       ctx.nativeReglesDettesJournal=version;
       // Une nouvelle décision a été prise après migration, éventuellement sans sauvegarde complète entre-temps.
       if(version===REGLES_DETTES_JOURNAL&&precedente!==version)reprendreFinances();
@@ -1994,10 +2002,10 @@ function createBridge(options={}){
       poserAncien(i);seed=a.s>>>0;peek('nativeSectionsFresh=false');projectionCache.clear();
       if(i===0&&regime===-1)run('nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE)');
       if(adapter&&regime>0){run('nativeCorrigerContrats()');adapter=false;}
-      ctx.nativeContractRulesVersion=regime;ctx.nativeJournalReplay=true;
+      ctx.nativeContractRulesVersion=regime;ctx.nativeJournalReplay=true;ctx.nativeReglesMarcheJournal=marche;
       handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a);
      }catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeJournalReplay;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;
@@ -2067,7 +2075,7 @@ function createBridge(options={}){
    const contratsAdaptes=run('nativeCorrigerContrats()');
    const kept=reprisePartielle?journal.preserve('non-rejoue'):matchCut!==null?journal.preserve('avant-match'):null;
    journal.reset(loadedSha,actions.slice(0,applied).map((a,i)=>{
-    const ligne={...a,vDettes:versionAction(a)};
+    const ligne={...a,vDettes:versionAction(a),vMarche:versionMarche(a)};
     if(utilise[i]!==undefined)ligne.w=utilise[i];
     return ligne;
    }));
