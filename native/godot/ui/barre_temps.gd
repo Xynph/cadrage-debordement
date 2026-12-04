@@ -154,10 +154,13 @@ static func jour_de_date(date: String) -> String:
 	return "%s %d %s %s" % [JOURS[weekday] if weekday >= 0 and weekday < 7 else "", int(parts[2].substr(0, 2)), MOIS[int(parts[1]) - 1], parts[0]]
 
 ## Prochain match du club : {adversaire, delai} ; {} sans match à venir. Même source que le compte à rebours.
-static func prochain(model: Dictionary) -> Dictionary:
+## `aujourd_hui` : date atteinte par une tranche d'avance (le modèle, lui, reste au jour de départ jusqu'à l'arrêt).
+static func prochain(model: Dictionary, aujourd_hui: String = "") -> Dictionary:
 	var suite := Rebours.prochain(model)
 	if suite.is_empty(): return {}
 	var jours := int(suite.jours)
+	if aujourd_hui.length() >= 10:
+		jours = Rebours.jours(aujourd_hui, str(load("res://ui/immersive08/projection.gd").next_fixture(model).get("date", "")))
 	var delai := "Dans %d j" % jours
 	if jours <= 0:
 		var coup := str(load("res://ui/immersive08/projection.gd").next_fixture(model).get("kickoffLocal", ""))
@@ -212,6 +215,13 @@ static func sur_tranche(app: Control, progress: Dictionary) -> void:
 	var jour := jour_de_date(str(progress.get("today", "")))
 	var etiquette := app.find_child("BarreJour", true, false) as Label
 	if etiquette != null and not jour.is_empty(): etiquette.text = jour
+	# Le délai avant le match suit la date atteinte (sinon « Dans 12 j » en haut, « Dans 9 j » dans la fenêtre Traitement).
+	var delai := app.find_child("BarreDelai", true, false) as Label
+	var suite := prochain(app.model, str(progress.get("today", "")))
+	if delai != null and not suite.is_empty():
+		var police: Font = delai.get_theme_font("font")
+		var texte := str(suite.delai)
+		if police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, delai.get_theme_font_size("font_size")).x <= delai.size.x: delai.text = texte
 	if mode_calme(app): return
 	var date := str(progress.get("today", ""))
 	var depart := float(app.get_meta(META_MINUTES, DEBUT_JOURNEE))
@@ -253,7 +263,7 @@ static func rafraichir(app: Control) -> void:
 		if not texte.is_empty(): jour.text = texte
 
 ## Construit le bloc date + pastille dans le bouton du calendrier ; renvoie sa largeur (unités de référence).
-static func construire(calendrier: Button, app: Control, hauteur: float, outils: Variant) -> float:
+static func construire(calendrier: Button, app: Control, hauteur: float, outils: Variant, hauteur_barre: float = 0.0) -> float:
 	var jour := jour_texte(app.model)
 	var suite := prochain(app.model)
 	var heure := heure_du_modele(app.model)
@@ -275,20 +285,30 @@ static func construire(calendrier: Button, app: Control, hauteur: float, outils:
 	var pastille_largeur: float = maxf(70.0, outils._rw(Charte.TITRE_GRAS, "00:00", 24) + 22.0)
 	var pastille_hauteur := hauteur * .78
 	var total := texte + 12.0 + pastille_largeur + 8.0
-	var moitie := hauteur * .5
-	var l1: Label = outils._label(calendrier, Rect2(0, 1, texte, moitie), jour, 19, C.IVORY, police_jour, HORIZONTAL_ALIGNMENT_RIGHT)
+	# Deux lignes à la hauteur réelle de leurs polices (plancher 12 px compris), centrées ensemble dans la barre :
+	# en 1280×720 la 2e ligne, plus haute que sa demi-barre, sortait par le bas.
+	var h1: float = police_jour.get_height(outils._fpx(19)) / C.density
+	var h2: float = C.BODY.get_height(outils._fpx(taille_2)) / C.density if not suite.is_empty() else 0.0
+	# Centrage sur toute la barre (`hauteur_barre`, le bouton calendrier y est centré et plus bas qu'elle). Barre trop basse
+	# pour les deux boîtes (1280×720 : 31 px pour 33) : elles se chevauchent dans leurs marges internes (sous les capitales
+	# du jour, au-dessus des minuscules de la 2e ligne), 2 unités de marge en haut et en bas.
+	var bande := maxf(hauteur, hauteur_barre)
+	var recouvrement := maxf(0.0, h1 + h2 - (bande - 4.0))
+	var y1 := (bande - h1 - h2 + recouvrement) / 2.0 - (bande - hauteur) / 2.0
+	var y2 := y1 + h1 - recouvrement
+	var l1: Label = outils._label(calendrier, Rect2(0, y1, texte, h1), jour, 19, C.IVORY, police_jour, HORIZONTAL_ALIGNMENT_RIGHT)
 	l1.name = "BarreJour"
 	if not suite.is_empty():
-		var delai: Label = outils._label(calendrier, Rect2(texte - outils._rw(C.BODY, str(suite.delai), taille_2) - 2.0, moitie - 2.0, outils._rw(C.BODY, str(suite.delai), taille_2) + 4.0, moitie), str(suite.delai), taille_2, Charte.OR, C.BODY, HORIZONTAL_ALIGNMENT_RIGHT)
+		var delai: Label = outils._label(calendrier, Rect2(texte - outils._rw(C.BODY, str(suite.delai), taille_2) - 2.0, y2, outils._rw(C.BODY, str(suite.delai), taille_2) + 4.0, h2), str(suite.delai), taille_2, Charte.CREME, C.BODY, HORIZONTAL_ALIGNMENT_RIGHT)
 		delai.name = "BarreDelai"
 		# Le nom peut mordre de DEBORD_NOM sur la gauche de la date (marge avant la recherche, même en 1280×720).
 		var place_nom := maxf(0.0, texte + DEBORD_NOM - outils._rw(C.BODY, str(suite.delai), taille_2) - 2.0)
 		var court := nom_qui_tient(nom, str(suite.get("sigle", "")), taille_2, place_nom, outils)
-		var adversaire: Label = outils._label(calendrier, Rect2(-DEBORD_NOM, moitie - 2.0, 1.0, moitie), court + " · " if not court.is_empty() else "", taille_2, C.MUTED, C.BODY, HORIZONTAL_ALIGNMENT_RIGHT)
+		var adversaire: Label = outils._label(calendrier, Rect2(-DEBORD_NOM, y2, 1.0, h2), court + " · " if not court.is_empty() else "", taille_2, C.MUTED, C.BODY, HORIZONTAL_ALIGNMENT_RIGHT)
 		adversaire.name = "BarreProchain"
 		# Coupure avant placement : sinon la taille minimale du texte entier l'emporte et le nom passe sous le délai.
 		adversaire.clip_text = true
-		D.place(adversaire, Rect2(-DEBORD_NOM, moitie - 2.0, place_nom, moitie))
+		D.place(adversaire, Rect2(-DEBORD_NOM, y2, place_nom, h2))
 	var pastille := Panel.new()
 	pastille.name = "BarreHeurePastille"
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE

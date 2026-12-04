@@ -174,7 +174,7 @@ static func _topbar(parent: Node, app: Control, layout: Control) -> void:
 	var calendar := Outils._shell_button("ImmersiveCalendarDate")
 	calendar.accessibility_name = "Ouvrir le calendrier"
 	panel.add_child(calendar)
-	var date_width: float = Temps.construire(calendar, app, ch, Outils)
+	var date_width: float = Temps.construire(calendar, app, ch, Outils, Shell.TOPBAR_HEIGHT)
 	D.place(calendar, Rect2(right - date_width, cy, date_width, ch))
 	calendar.pressed.connect(Callable(Shell, "_open_current_calendar").bind(app))
 	app.header_date = Outils._label(calendar, Rect2(0, 0, 40, ch), "", 17, C.IVORY, Charte.texte_moyen(), HORIZONTAL_ALIGNMENT_RIGHT)

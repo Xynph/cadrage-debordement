@@ -115,6 +115,13 @@ func run() -> void:
 	var rond := bouton().get_node_or_null("ContinueSpinner") as Control
 	check(rond != null and bool(rond.get("anime")), "Mouvement normal : le rond tourne")
 	check(app.has_meta("barre_defilement"), "Mouvement normal : un défilement d'heure est lancé")
+	# Pendant l'avance, le délai avant le match suit la date atteinte par la tranche (la fenêtre Traitement dit la même chose).
+	var depart := str(app.model.meta.get("calendarToday", ""))
+	var plus_3 := Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string(depart + "T12:00:00") + 3 * 86400)
+	var attendu := str(BarreTemps.prochain(app.model, plus_3).get("delai", "?"))
+	BarreTemps.sur_tranche(app, {"today": plus_3})
+	var delai_tranche := app.find_child("BarreDelai", true, false) as Label
+	check(delai_tranche != null and delai_tranche.text == attendu and attendu != str(BarreTemps.prochain(app.model).get("delai", "")), "Tranche : le délai suit la date atteinte (« %s » / « %s »)" % [delai_tranche.text if delai_tranche != null else "absent", attendu])
 	await simuler_attente(false)
 	app.user_preferences.data["reduced_motion"] = true
 	await simuler_attente(true)
@@ -249,6 +256,25 @@ func captures(dossier: String, connus: Dictionary) -> void:
 		check(nom != null and nom.text.contains(" · "), "%d : adversaire visible (« %s »)" % [taille.x, nom.text if nom != null else "absent"])
 		if nom != null and recherche != null:
 			check(nom.get_global_rect().position.x >= recherche.get_global_rect().end.x, "%d : adversaire à droite de la recherche" % taille.x)
+		var bande := app.find_child("ImmersiveTopbar", true, false) as Control
+		var haut := INF
+		var bas := -INF
+		for cle in ["BarreJour", "BarreProchain", "BarreDelai"]:
+			var l := app.find_child(cle, true, false) as Label
+			if l == null or bande == null: continue
+			var r := l.get_global_rect()
+			haut = minf(haut, r.position.y)
+			bas = maxf(bas, r.end.y)
+			check(r.position.y >= bande.get_global_rect().position.y and r.end.y <= bande.get_global_rect().end.y, "%d : %s tout entier dans la barre (%.0f-%.0f / %.0f-%.0f)" % [taille.x, cle, r.position.y, r.end.y, bande.get_global_rect().position.y, bande.get_global_rect().end.y])
+		var l_jour := app.find_child("BarreJour", true, false) as Label
+		var l_nom := app.find_child("BarreProchain", true, false) as Label
+		if l_jour != null and l_nom != null:
+			var chevauche := l_jour.get_global_rect().end.y - l_nom.get_global_rect().position.y
+			check(chevauche <= l_nom.size.y / 3.0, "%d : deux lignes lisibles, pas superposées (%.0f px de recouvrement)" % [taille.x, chevauche])
+		if bande != null and haut < INF:
+			var marge_haut := haut - bande.get_global_rect().position.y
+			var marge_bas := bande.get_global_rect().end.y - bas
+			check(absf(marge_haut - marge_bas) <= 3.0, "%d : bloc date centré en hauteur (marges %.0f / %.0f)" % [taille.x, marge_haut, marge_bas])
 		await capturer(dossier, taille, "continuer")
 		# Traitement : l'écran d'avance est masqué pour montrer la barre.
 		await simuler_attente(true)
