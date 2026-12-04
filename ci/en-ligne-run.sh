@@ -180,7 +180,8 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   fi
   if veut negociation; then
     mkdir -p "$cap/negociation"
-    phase "captures negociation" captures-negociation.log \n      env CD_CONTRACT_NEGOTIATION_GRAPHICS=1 CD_CONTRACT_NEGOTIATION_OUTPUT="$cap/negociation" node --test tests/godot-contract-negotiation.cjs
+    phase "captures negociation" captures-negociation.log \
+      env CD_CONTRACT_NEGOTIATION_GRAPHICS=1 CD_CONTRACT_NEGOTIATION_OUTPUT="$cap/negociation" node --test tests/godot-contract-negotiation.cjs
   fi
   if veut comparateur; then
     mkdir -p "$cap/comparateur"
