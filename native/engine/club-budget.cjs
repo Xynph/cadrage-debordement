@@ -1188,6 +1188,8 @@ function budgetRetrouverApportA2R(compte,id,saison){
  const d=S.a2r?.decisions?.[id];
  if(d?.saison===saison&&d.apport==='verse'&&Number.isFinite(d.montant))compte.apportExceptionnel=d.montant;
 }
+// Compte touché par le prêt de l'actionnaire ou par l'apport A2R : seul cas où les règles courantes changent la prévision.
+const budgetPrevisionDettes=k=>k.remboursement>0||k.rembourse>0||k.rembourseAnticipe>0||k.apportExceptionnel>0;
 function budgetPrevoir(forces,repere,annoncer=true){
  const b=S.clubBudget,c=club(),compte=b.clubs[c.id],semaines=wageForecastWeeks(),k=repere.classement[c.id]||compte,monde=budgetMonde();
  if(monde)budgetRetrouverApportA2R(compte,c.id,b.saison);
@@ -1195,7 +1197,9 @@ function budgetPrevoir(forces,repere,annoncer=true){
   reglesDettes:budgetReglesDettes(),encoursPret:S.phase==='ended'?0:typeof pretRestant==='function'?pretRestant(c.id):null,
   receptions:repere.receptions[c.id]||12,receptionsRestantes:repere.restantes[c.id]||0,rang:k.rang,taille:k.taille,billets:budgetBillets(c,null,repere),staff:budgetStaff(c),formation:budgetCentre(c)}));
  b.prevision=r.prevision;
- if(budgetDettesCourantes())b.previsionVersion=2;
+ // Marque posée seulement quand le prêt ou l'apport A2R change la prévision : sans eux, les règles courantes donnent la
+ // même prévision que celles de main, et l'état reste celui de main (marque absente = rien à reprendre).
+ if(budgetDettesCourantes()){if(budgetPrevisionDettes(compte))b.previsionVersion=2;else delete b.previsionVersion;}
  if(!annoncer)return;
  for(const a of r.alertes){const derniere=b.alertes[a.cle];if(derniere===undefined||b.semaines-derniere>=10){b.alertes[a.cle]=b.semaines;news(a.message);}}
 }
@@ -1212,6 +1216,7 @@ function budgetReprendreFinances(){
  // de la caisse. L'ancien moteur prélevait chaque semaine la même échéance : ce que le compteur de la saison dépasse
  // au-delà de ces prélèvements vient des ventes anticipées (annulations déjà déduites).
  const compte=b.clubs[S.club];
+ if(!budgetPrevisionDettes(compte))return false;
  if(compte.rembourseAnticipe===undefined&&compte.rembourse>0&&compte.remboursement>0&&typeof pretRestant==='function'&&pretRestant(S.club)>0){
   const prelevements=Math.min(compte.rembourse,b.semaines*Math.round(compte.remboursement/wageForecastWeeks()/100)*100);
   const avances=compte.rembourse-prelevements;
