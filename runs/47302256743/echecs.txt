@@ -1,0 +1,16 @@
+== suites (1) (code 1)
+not ok 1 - Mission en double, file « À faire » et absents du Club en carrière Monde
+    FAIL: Les 12 absents sont dans la liste (8)
+    FAIL: La liste tient dans le panneau Vestiaire à 1280 × 720
+    FAIL: Au-delà de huit, la liste défile
+    FAIL: Chaque nom est atteignable au clavier
+    FAIL: La liste suit le nom focalisé
+    FAIL: Huit absents : aucune barre de défilement
+    FAIL: Envoi désarmé dès le premier clic, avant la réponse
+    FAIL: Le second clic ne met rien en file et ne provoque aucun refus
+    FAIL: Même mission en cours : envoi désarmé après la réponse
+    FAIL: Un nouveau clic ne renvoie pas la même mission
+    FAIL: Retour aux critères en cours : envoi désarmé
+    FAIL: La réponse ouvre le courrier suivant de la file (mail-3, attendu mail-999999)
+    FAIL: La réponse laisse la vue « À faire » avant le retour du moteur
+    FAIL: La vue « À faire » reste après le retour du moteur
