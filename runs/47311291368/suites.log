@@ -1,0 +1,32 @@
+::group::tests/reprise-journal-barrage-japon.cjs
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ '7af9d5925ae0211f213b8f2f096ccf97b94d0a56a318fce6d3e8360a4ecf3984'
+- '8b2028e2232d369d3eb0ea1036d23de16e8cbddcf96877ea97b49a82dcfcc81c'
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reprise-journal-barrage-japon.cjs:117:12)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '7af9d5925ae0211f213b8f2f096ccf97b94d0a56a318fce6d3e8360a4ecf3984',
+  expected: '8b2028e2232d369d3eb0ea1036d23de16e8cbddcf96877ea97b49a82dcfcc81c',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=53.56 system_s=2.74 wall_s=45.74 cpu_pct=123% max_rss_kb=2606260
+::error file=tests/reprise-journal-barrage-japon.cjs::Godot : ECHEC (1), durée 46 s, limite 300s
+::endgroup::
