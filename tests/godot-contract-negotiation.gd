@@ -338,24 +338,42 @@ func run() -> void:
 		await low_offer_contrat(id);refus += 1
 	check(str(affaire_libre(id).get("statut","")) == "refuse","Retrait réel après %d refus (%s)" % [refus, JSON.stringify(affaire_libre(id)).left(300)])
 	check(refus >= 2 and refus <= 5,"Patience de l'agent entre 2 et 5 propositions : %d" % refus)
-	app.management_ui.market.navigation_id = id
 	if contrat_page() != null: Pages.fermer(app)
+	# Rendez-vous obligatoire en attente : aucune consultation automatique (le moteur la refuserait, fenêtre d'erreur).
+	var vie: Dictionary = app.model.get("clubLife", {})
+	var reunions_avant: Variant = vie.get("clubMeetings", {})
+	vie["clubMeetings"] = {"scene":null,"queue":[{"kind":"press"}]}
+	T.cache(app).devis.clear();T.cache(app).demande.clear();T.cache(app).dernier.clear()
+	var derniere := str(app.last_command)
+	var rompue: bool = T.rompue_libre(app,id)
+	await settle()
+	check(not rompue and T.cache(app).demande.is_empty() and str(app.last_command) == derniere,"Rendez-vous en attente : aucune consultation envoyée (%s · %s)" % [str(T.cache(app).demande.keys()), str(app.last_command)])
+	await wait_engine()
+	vie["clubMeetings"] = reunions_avant
+	# Vrai chemin du jeu vers la ligne d'une piste : lecture remise à neuf (poste du besoin compris), piste ciblée.
+	app.navigation_controller._set_market_target(id,str(current(id,true).get("name","")))
 	app._navigate("Recrutement");await settle()
-	var consult := app.find_child("OfferRecruitment",true,false) as Button
-	check(consult != null and not consult.disabled and consult.text.to_lower().contains("consulter"),"Recrutement propose une consultation du retrait (%s)" % (consult.text if consult != null else "absent"))
+	# Seul le devis (lecture) dit si la discussion est encore fermée : réponse du moteur attendue avant de lire le bouton.
+	var consult: Button = null
+	for essai in 20:
+		await wait_engine()
+		consult = app.find_child("OfferRecruitment",true,false) as Button
+		if consult != null and consult.text.to_lower().contains("consulter"): break
+	check(consult != null and not consult.disabled and consult.text.to_lower().contains("consulter"),"Recrutement propose une consultation du retrait (%s · désactivé %s · piste du bouton %s, attendue %s · erreur « %s »)" % [consult.text if consult != null else "absent", str(consult.disabled) if consult != null else "—", str(consult.get_meta("player_id","")) if consult != null else "—", id, str(app.last_error)])
 	if consult != null:
 		consult.pressed.emit();await settle()
 	for essai in 20:
 		if visible_node("Transfert_contrat_refus_ferme") != null: break
 		await wait_engine()
-	check(contrat_page() != null,"La consultation réelle ouvre le dossier retiré")
-	check(cases().is_empty(),"Retrait interdit la confirmation dans l'interface")
+	check(contrat_page() != null,"La consultation réelle ouvre le dossier retiré (route %s · page %s)" % [str(app.route), JSON.stringify(app.management_ui.get("recrutement_page",{}))])
+	check(cases().is_empty(),"Retrait interdit la confirmation dans l'interface (%d case(s) cliquable(s))" % cases().size())
 	var ferme := visible_node("Transfert_contrat_refus_ferme")
-	check(ferme != null,"Dossier retiré : discussion close affichée")
-	check(ferme != null and ferme.tooltip_text.contains("prochaine journée"),"Reprise le jour suivant expliquée")
+	var pastilles_refus: Array = app.root_content.find_children("Transfert_contrat_refus*","",true,false).map(func(n: Node): return str(n.name))
+	check(ferme != null,"Dossier retiré : discussion close affichée (pastilles de refus %s · erreur « %s »)" % [str(pastilles_refus), str(app.last_error)])
+	check(ferme != null and ferme.tooltip_text.contains("prochaine journée"),"Reprise le jour suivant expliquée (%s)" % (ferme.tooltip_text if ferme != null else "pastille absente"))
 	var withdrawn_disk := FileAccess.get_sha256(profile)
 	app._command("affaire_contrat",{"playerId":id,"salaire":int(target.salary),"saisons":1,"role":promis});await wait_engine()
-	check(not app.bridge.last_response_ok and FileAccess.get_sha256(profile)==withdrawn_disk and app.model.finance.cash==cash,"Confirmation forcée d'un dossier verrouillé ne commande rien")
+	check(not app.bridge.last_response_ok and FileAccess.get_sha256(profile)==withdrawn_disk and app.model.finance.cash==cash,"Confirmation forcée d'un dossier verrouillé ne commande rien (réponse acceptée %s · erreur « %s »)" % [str(app.bridge.last_response_ok), str(app.last_error)])
 	await capture("contrat-recrutement-retrait-1440")
 	if contrat_page() != null: Pages.fermer(app);await settle()
 

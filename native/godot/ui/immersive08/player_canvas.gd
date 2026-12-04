@@ -599,6 +599,10 @@ static func _recrutement(card: Panel, app: Control, player: Dictionary) -> void:
 	if not warning.is_empty():
 		D.text(card,24,y,warning,19,Charte.D,500,760,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerMarketReason"
 		y += 34
+	var rompue: bool = load("res://ui/immersive08/transfert_kit.gd").rompue_libre(app, player_id)
+	if rompue:
+		D.text(card,24,y,"Discussion rompue",19,Charte.D,500,760,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerMarketRupture"
+		y += 34
 	var context: Variant = app.model.get("clubLife", {}).get("managerCareer", {}).get("context")
 	var can_track: bool = not app.waiting and app._live().is_empty() and app.model.get("meta",{}).get("phase", "") != "ended"
 	var suivi: bool = player_id in app.management_ui.get("shortlist",[])
@@ -608,7 +612,7 @@ static func _recrutement(card: Panel, app: Control, player: Dictionary) -> void:
 	if player.get("scouting") is Dictionary:
 		var observer := D.button(card,Rect2(410,y+20,374,46),"",func(): pass,false,"search",true,app.accent,"ObserveRecruitment")
 		Observation.configure(observer,app,player)
-	var consultation_only: bool = player.get("negotiation",{}).get("status","") == "withdrawn"
+	var consultation_only: bool = rompue or player.get("negotiation",{}).get("status","") == "withdrawn"
 	var offer := D.button(card,Rect2(24,y+82,760,50),"Consulter la discussion" if consultation_only else "Approcher le joueur",func(): app.SquadViews.contract(app, player, true),false,"arrow",false,app.accent,"OfferRecruitment")
 	offer.set_meta("player_id",player_id)
 	offer.disabled = app.waiting or (not player.get("available", false) and not consultation_only) or not app._live().is_empty()
