@@ -1,0 +1,147 @@
+::group::tests/match-rejeu-sans-incident-frontrow.cjs
+Graine 202 : 31-31 à la 80e, état et journal identiques à chaque minute.
+Graine 303 : 33-32 à la 80e, état et journal identiques à chaque minute.
+Graine 808 : 20-28 à la 80e, état et journal identiques à chaque minute.
+CD_CPU_PROFILE suite=tests/match-rejeu-sans-incident-frontrow.cjs user_s=1.76 system_s=0.27 wall_s=1.96 cpu_pct=104% max_rss_kb=432520
+PASS tests/match-rejeu-sans-incident-frontrow.cjs (2 s)
+::endgroup::
+::group::tests/stats-second-jaune.cjs
+Feuille de match : 2e jaune compté comme jaune, joueur exclu définitivement
+CD_CPU_PROFILE suite=tests/stats-second-jaune.cjs user_s=27.16 system_s=0.88 wall_s=21.81 cpu_pct=128% max_rss_kb=1467176
+PASS tests/stats-second-jaune.cjs (22 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 4.076788
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 6700.822015
+  type: 'test'
+  ...
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 6146.599556
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 20387.140589
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42269.367585
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=55.55 system_s=4.40 wall_s=42.65 cpu_pct=140% max_rss_kb=2295420
+PASS tests/sauvegarde-journal-monde.cjs (42 s)
+::endgroup::
+::group::tests/godot-banc-ancien-direct.cjs
+TAP version 13
+# Subtest: Ancien direct : banc 2D identique à main quand un pilier est désigné
+    # Subtest: lignes du banc 2D
+    ok 1 - lignes du banc 2D
+      ---
+      duration_ms: 4071.069005
+      type: 'test'
+      ...
+    1..1
+ok 1 - Ancien direct : banc 2D identique à main quand un pilier est désigné
+  ---
+  duration_ms: 26412.467671
+  type: 'test'
+  ...
+1..1
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26417.671337
+CD_CPU_PROFILE suite=tests/godot-banc-ancien-direct.cjs user_s=32.22 system_s=1.06 wall_s=26.75 cpu_pct=124% max_rss_kb=1595788
+PASS tests/godot-banc-ancien-direct.cjs (27 s)
+::endgroup::
+::group::tests/godot-banc-lisible.cjs
+Banc lisible (Godot) : {"controles":513,"failures":[],"rapport":{"marqueurs_vus":["naturel","hors","depanne"],"message":"BLAKELEY entre à la place de FAIRCLOUGH au poste de pilier gauche.","restants_moteur":8,"retours_moteur":0}}
+Captures : /tmp/tmp.k9bULtg6zw/suite.4ggZj8/rl27-banc-captures-s7yEYB
+TAP version 13
+# Subtest: Banc lisible : pastilles de disponibilité, fraîcheur, au poste, changements restants
+ok 1 - Banc lisible : pastilles de disponibilité, fraîcheur, au poste, changements restants
+  ---
+  duration_ms: 128385.916122
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128392.577738
+CD_CPU_PROFILE suite=tests/godot-banc-lisible.cjs user_s=139.83 system_s=12.36 wall_s=128.75 cpu_pct=118% max_rss_kb=2782368
+PASS tests/godot-banc-lisible.cjs (129 s)
+::endgroup::
+::group::tests/godot-banc-liste-moteur.cjs
+TAP version 13
+# Subtest: Banc 2D et Équipe : entrants du moteur au poste du pilier fatigué, en jeu puis en pause
+    # Subtest: lignes du banc et tuiles de la fenêtre Équipe
+    ok 1 - lignes du banc et tuiles de la fenêtre Équipe
+      ---
+      duration_ms: 4163.349614
+      type: 'test'
+      ...
+    1..1
+ok 1 - Banc 2D et Équipe : entrants du moteur au poste du pilier fatigué, en jeu puis en pause
+  ---
+  duration_ms: 27145.135172
+  type: 'test'
+  ...
+# Postes ouverts aux trois réservistes du scénario banc-lisible : 13, 13, 13
+1..1
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27150.547533
+CD_CPU_PROFILE suite=tests/godot-banc-liste-moteur.cjs user_s=33.07 system_s=1.16 wall_s=27.48 cpu_pct=124% max_rss_kb=1641340
+PASS tests/godot-banc-liste-moteur.cjs (27 s)
+::endgroup::
+::group::tests/banc-designe-deux-jaunes.cjs
+Deux jaunes en première ligne, choix du manager : second désigné sur son carton, 14 puis 15.
+CD_CPU_PROFILE suite=tests/banc-designe-deux-jaunes.cjs user_s=29.23 system_s=0.98 wall_s=23.23 cpu_pct=130% max_rss_kb=1148516
+PASS tests/banc-designe-deux-jaunes.cjs (24 s)
+::endgroup::
+::group::tests/frontrow-carence-blessures-jaune.cjs
+Carence sur blessures puis jaune : 15, 13, puis retour à 15 à la fin du jaune.
+CD_CPU_PROFILE suite=tests/frontrow-carence-blessures-jaune.cjs user_s=29.05 system_s=0.97 wall_s=23.18 cpu_pct=129% max_rss_kb=1123064
+PASS tests/frontrow-carence-blessures-jaune.cjs (23 s)
+::endgroup::
+::group::tests/stats-second-jaune-ancien-executable.cjs
+Direct v1 écrit par l’ancien exécutable : 2e jaune compté comme jaune, rouge de 20 minutes compté comme rouge.
+CD_CPU_PROFILE suite=tests/stats-second-jaune-ancien-executable.cjs user_s=26.90 system_s=0.86 wall_s=21.46 cpu_pct=129% max_rss_kb=1372296
+PASS tests/stats-second-jaune-ancien-executable.cjs (21 s)
+::endgroup::
+::group::tests/horloge-retour-carton-ancien-direct.cjs
+Ancien direct : retour d’exclusion annoncé à la 48e, comme sur main.
+CD_CPU_PROFILE suite=tests/horloge-retour-carton-ancien-direct.cjs user_s=31.07 system_s=0.88 wall_s=25.48 cpu_pct=125% max_rss_kb=1501608
+PASS tests/horloge-retour-carton-ancien-direct.cjs (26 s)
+::endgroup::

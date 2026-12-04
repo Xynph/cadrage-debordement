@@ -1,0 +1,10 @@
+tests/match-rejeu-sans-incident-frontrow.cjs
+tests/stats-second-jaune.cjs
+tests/sauvegarde-journal-monde.cjs
+tests/godot-banc-ancien-direct.cjs
+tests/godot-banc-lisible.cjs
+tests/godot-banc-liste-moteur.cjs
+tests/banc-designe-deux-jaunes.cjs
+tests/frontrow-carence-blessures-jaune.cjs
+tests/stats-second-jaune-ancien-executable.cjs
+tests/horloge-retour-carton-ancien-direct.cjs
