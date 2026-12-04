@@ -617,7 +617,10 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   purges[f.id]=eligible;
  }
  function purgeConfirmedSuspensions(s){
-  purgeFixture(s,userFixture(s),s.live.suspensionCredits??[]);
+  // Direct sans rencontre du club cette semaine (ou autre rencontre) : la clôture garde la purge, comme avant.
+  const own=userFixture(s);
+  if(!own||!s.live||own.id!==s.live.worldContext?.id)return;
+  purgeFixture(s,own,s.live.suspensionCredits??[]);
   delete s.live.suspensionCredits;
  }
  function purgeDailySuspensions(s,date){
