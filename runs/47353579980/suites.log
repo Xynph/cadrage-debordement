@@ -1,0 +1,138 @@
+::group::tests/match-renvoi-dispute.cjs
+TAP version 13
+# Subtest: Un renvoi disputé après des points conserve le déroulé des anciens matchs Monde
+ok 1 - Un renvoi disputé après des points conserve le déroulé des anciens matchs Monde
+  ---
+  duration_ms: 8243.380939
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8247.967188
+CD_CPU_PROFILE suite=tests/match-renvoi-dispute.cjs user_s=10.75 system_s=0.47 wall_s=8.95 cpu_pct=125% max_rss_kb=679012
+PASS tests/match-renvoi-dispute.cjs (9 s)
+::endgroup::
+::group::tests/match-renvoi-rejeu.cjs
+TAP version 13
+# Subtest: Une ancienne rencontre Monde reprend le même renvoi après import
+ok 1 - Une ancienne rencontre Monde reprend le même renvoi après import
+  ---
+  duration_ms: 21006.899928
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21011.68919
+CD_CPU_PROFILE suite=tests/match-renvoi-rejeu.cjs user_s=26.18 system_s=1.38 wall_s=21.34 cpu_pct=129% max_rss_kb=1495188
+PASS tests/match-renvoi-rejeu.cjs (21 s)
+::endgroup::
+::group::tests/match-renvoi-rejeu-integral.cjs
+TAP version 13
+# Subtest: Un direct Monde sauvé avant le nouveau renvoi se rejoue à l’identique jusqu’au coup de sifflet final
+ok 1 - Un direct Monde sauvé avant le nouveau renvoi se rejoue à l’identique jusqu’au coup de sifflet final
+  ---
+  duration_ms: 37442.399612
+  type: 'test'
+  ...
+# Reprise à la 6e (7–7), score final 34–22, 252 événements, 9 renvois après points.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37449.357358
+CD_CPU_PROFILE suite=tests/match-renvoi-rejeu-integral.cjs user_s=46.73 system_s=3.21 wall_s=37.79 cpu_pct=132% max_rss_kb=3120452
+PASS tests/match-renvoi-rejeu-integral.cjs (38 s)
+::endgroup::
+::group::tests/match-renvoi-multiplex-ancien.cjs
+TAP version 13
+# Subtest: À la reprise d’une ancienne rencontre Monde, les scores du multiplex restent ceux déjà affichés
+ok 1 - À la reprise d’une ancienne rencontre Monde, les scores du multiplex restent ceux déjà affichés
+  ---
+  duration_ms: 41835.064595
+  type: 'test'
+  ...
+# Minute montrée 67, manager 17–32, multiplex [["nationale:2026:league:0:1",15,17],["nationale:2026:league:0:2",28,20],["nationale:2026:league:0:3",19,15],["nationale:2026:league:0:4",25,30],["nationale:2026:league:0:5",6,22],["nationale:2026:league:0:6",29,7]].
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41840.836083
+CD_CPU_PROFILE suite=tests/match-renvoi-multiplex-ancien.cjs user_s=48.68 system_s=3.36 wall_s=42.17 cpu_pct=123% max_rss_kb=2712380
+PASS tests/match-renvoi-multiplex-ancien.cjs (42 s)
+::endgroup::
+::group::tests/match-renvoi-multiplex-sifflet.cjs
+TAP version 13
+# Subtest: Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+ok 1 - Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+  ---
+  duration_ms: 72408.367426
+  type: 'test'
+  ...
+# Affiches : 29–29, 29–10, 25–36, 23–19, 22–43, 14–29.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72414.455252
+CD_CPU_PROFILE suite=tests/match-renvoi-multiplex-sifflet.cjs user_s=82.82 system_s=5.90 wall_s=72.78 cpu_pct=121% max_rss_kb=2697032
+PASS tests/match-renvoi-multiplex-sifflet.cjs (73 s)
+::endgroup::
+::group::tests/match-renvoi-journal-version-invalide.cjs
+TAP version 13
+# Subtest: Une version de renvoi inconnue dans le journal garde les décisions valides qui la précèdent
+ok 1 - Une version de renvoi inconnue dans le journal garde les décisions valides qui la précèdent
+  ---
+  duration_ms: 52622.68516
+  type: 'test'
+  ...
+# 7/8 décisions reprises, 88 résultats au 2026-09-21.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52627.964085
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-version-invalide.cjs user_s=65.37 system_s=2.79 wall_s=52.98 cpu_pct=128% max_rss_kb=2845652
+PASS tests/match-renvoi-journal-version-invalide.cjs (53 s)
+::endgroup::
+::group::tests/restarts.cjs
+{"passed":true,"checks":["causal set-piece gate","opposing scrum introduction","penalty versus carrying touch","direct touch and brought-back ball","50:22 conditions both directions","in-goal restarts","dead-kick options","score kick-off team","missed-goal outcomes","second-half kick-off","reload/import","hostile restart facts","version-eight fixture preserved"]}
+CD_CPU_PROFILE suite=tests/restarts.cjs user_s=0.91 system_s=0.06 wall_s=0.75 cpu_pct=130% max_rss_kb=145516
+PASS tests/restarts.cjs (1 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=46.56 system_s=2.06 wall_s=37.11 cpu_pct=131% max_rss_kb=2498308
+PASS tests/reprise-journal-barrage-japon.cjs (37 s)
+::endgroup::
+::group::tests/multiplex-direct.cjs
+# begin_match : 5208 ms avec multiplex, 3827 ms sans (+1381 ms)
+::error file=tests/multiplex-direct.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
