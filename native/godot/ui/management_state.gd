@@ -2,6 +2,7 @@ extends RefCounted
 const Knowledge = preload("res://ui/player_knowledge_text.gd")
 
 const WATCH_FILTER := "Sous surveillance"
+const CAREER_DRAFTS := ["academy_intake_draft", "planning_scenario_drafts"]
 
 static func watch_reason(player: Dictionary) -> String:
 	var reasons := PackedStringArray()
@@ -140,6 +141,7 @@ static func restore(app:Control,page:Control,kind:String) -> void:
 # verify the same control before falling back to a unique explicit name.
 static func reading_snapshot(app: Control) -> Dictionary:
 	var result := {"ui":app.management_ui.duplicate(true), "table_division":app.table_division, "roster_filter":app.roster_filter, "roster_sort":app.roster_sort, "selected_player":app.selected_player, "selected_staff_club":app.selected_staff_club, "full_player":app.get_meta("immersive08_full_player", false), "calendar_table":app.get_meta("calendar_table", false), "scrolls":[], "focus":{}}
+	for key: String in CAREER_DRAFTS: result.ui.erase(key)
 	if not is_instance_valid(app.root_content): return result
 	_capture_reading_controls(app.root_content, app.root_content, app.get_viewport().gui_get_focus_owner(), result)
 	return result
@@ -168,9 +170,9 @@ static func _capture_reading_controls(root: Control, node: Node, focus: Control,
 
 static func apply_reading(app: Control, reading: Dictionary) -> void:
 	if not reading.get("ui") is Dictionary: return
-	# These three keys mirror the latest career projection, not a past screen.
+	# Career data and drafts follow the current session, independent of screen history.
 	var shared := {}
-	for key in ["career", "shortlist", "compare"]:
+	for key in ["career", "shortlist", "compare"] + CAREER_DRAFTS:
 		if app.management_ui.has(key): shared[key] = app.management_ui[key]
 	app.management_ui = reading.ui.duplicate(true)
 	for key in shared: app.management_ui[key] = shared[key]
