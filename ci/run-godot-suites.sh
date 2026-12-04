@@ -69,6 +69,7 @@ declare -A suite_limits=(
   [tests/godot-cris-banc.cjs]=1200
   # Consignes en petite fenêtre (idée 33) : même préparation, match jusqu'à la 52e à vitesse max, 2 tailles.
   [tests/godot-consignes-match.cjs]=1200
+  [tests/godot-match-score-essai.cjs]=1500
   [tests/godot-immersive08.cjs]=600
   # Grands moments : préparation Node (carrière Monde jusqu'au jour du match), puis le match ENTIER en rendu logiciel
   # (premier essai, sorties de mi-temps et de fin). Depuis le 24/11 (phases arrêtées #1199, arrêts de jeu #1216-#1219),
