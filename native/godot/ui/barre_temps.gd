@@ -269,8 +269,9 @@ static func construire(calendrier: Button, app: Control, hauteur: float, outils:
 		while taille_2 > 1.0 and outils._fpx(taille_2) > outils._coque_floor and ligne_2 > 300.0:
 			taille_2 -= 1.0
 			ligne_2 = outils._rw(C.BODY, nom + " · ", taille_2) + outils._rw(C.BODY, delai_max, taille_2)
-	# La 2e ligne ne dépasse jamais la date (1280×720 : elle mordait sur la recherche) : nom coupé par « … ».
-	var texte := largeur_jour
+	# La zone prend la ligne « adversaire · délai » entière (plafond 300) ; la barre réserve cette largeur avant la recherche.
+	# Nom trop long malgré tout : raccourci par mots puis sigle (nom_qui_tient).
+	var texte := maxf(largeur_jour, minf(ligne_2, 300.0))
 	var pastille_largeur: float = maxf(70.0, outils._rw(Charte.TITRE_GRAS, "00:00", 24) + 22.0)
 	var pastille_hauteur := hauteur * .78
 	var total := texte + 12.0 + pastille_largeur + 8.0
