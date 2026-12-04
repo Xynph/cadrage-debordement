@@ -1,0 +1,504 @@
+::group::tests/transfert-lettre-libre-continuer.cjs
+TAP version 13
+# Subtest: Continuer reçoit le courrier de signature d’un joueur libre et valide la journée
+ok 1 - Continuer reçoit le courrier de signature d’un joueur libre et valide la journée
+  ---
+  duration_ms: 16148.184191
+  type: 'test'
+  ...
+# Subtest: Une carrière enregistrée avec un courrier libre club -1 se recharge puis continue
+ok 2 - Une carrière enregistrée avec un courrier libre club -1 se recharge puis continue
+  ---
+  duration_ms: 18459.675449
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34614.569976
+CD_CPU_PROFILE suite=tests/transfert-lettre-libre-continuer.cjs user_s=42.40 system_s=3.12 wall_s=35.15 cpu_pct=129% max_rss_kb=2989752
+PASS tests/transfert-lettre-libre-continuer.cjs (35 s)
+::endgroup::
+::group::tests/transfert-lettre-libre-ancienne.cjs
+TAP version 13
+# Subtest: Un ancien profil avec un courrier de recrutement libre se recharge
+ok 1 - Un ancien profil avec un courrier de recrutement libre se recharge
+  ---
+  duration_ms: 21717.964067
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21722.970606
+CD_CPU_PROFILE suite=tests/transfert-lettre-libre-ancienne.cjs user_s=26.59 system_s=2.09 wall_s=22.08 cpu_pct=129% max_rss_kb=2393040
+PASS tests/transfert-lettre-libre-ancienne.cjs (22 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 75 mails · 30 types · 26 réponses · 33 arrêts informatifs · 190 s
+Types : meteo, pepite, rumeur, temps_de_jeu, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, gene, arbitre, rapport_agent, affluence, surcharge, anniversaire, contrats, rapport_centre, plan_adverse, cadre_rdv, sponsor, prolongation, entraineur_arrieres, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, temps_de_jeu/plus_tard, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, gene/medecin, entraineur_avants/conquete, analyste/conquete, affluence/operation, surcharge/alleger, anniversaire/gabi:feter, plan_adverse/composition, cadre_rdv/recevoir, sponsor/objectif, prolongation/reporter, entraineur_arrieres/pied, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 199 s {"creation":20298,"reponses":15038,"controles":6949,"partie":190327}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.733076
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 0.853493
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 199753.17105
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 199762.221712
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=222.68 system_s=17.57 wall_s=200.14 cpu_pct=120% max_rss_kb=3083988
+PASS tests/club-mail.cjs (200 s)
+::endgroup::
+::group::tests/club-mail-jalons.cjs
+TAP version 13
+# Subtest: Données : type jalon_carriere complet
+ok 1 - Données : type jalon_carriere complet
+  ---
+  duration_ms: 1.027382
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : cap de matchs en carrière franchi → un courrier, une seule fois
+ok 2 - Carrière Monde : cap de matchs en carrière franchi → un courrier, une seule fois
+  ---
+  duration_ms: 21668.079713
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21674.408349
+CD_CPU_PROFILE suite=tests/club-mail-jalons.cjs user_s=27.50 system_s=1.18 wall_s=22.01 cpu_pct=130% max_rss_kb=1449800
+PASS tests/club-mail-jalons.cjs (22 s)
+::endgroup::
+::group::tests/courrier-mercato.cjs
+TAP version 13
+# Subtest: Données : quatre courriers du mercato, natures et catégorie
+ok 1 - Données : quatre courriers du mercato, natures et catégorie
+  ---
+  duration_ms: 0.827549
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : échos en routine, point mercato regroupé, temps forts une fois, rejeu identique
+ok 2 - Carrière Monde : échos en routine, point mercato regroupé, temps forts une fois, rejeu identique
+  ---
+  duration_ms: 21406.183308
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21413.523624
+CD_CPU_PROFILE suite=tests/courrier-mercato.cjs user_s=27.19 system_s=1.13 wall_s=21.75 cpu_pct=130% max_rss_kb=1450628
+PASS tests/courrier-mercato.cjs (22 s)
+::endgroup::
+::group::tests/affaires-transferts.cjs
+TAP version 13
+# Subtest: Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+ok 1 - Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+  ---
+  duration_ms: 1.519432
+  type: 'test'
+  ...
+# Subtest: Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+ok 2 - Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+  ---
+  duration_ms: 20773.99038
+  type: 'test'
+  ...
+# Subtest: Refus insultant, trois propositions au plus, abandon, budget et rallonge
+ok 3 - Refus insultant, trois propositions au plus, abandon, budget et rallonge
+  ---
+  duration_ms: 21844.563451
+  type: 'test'
+  ...
+# Subtest: Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+ok 4 - Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+  ---
+  duration_ms: 47818.520333
+  type: 'test'
+  ...
+# Subtest: Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+ok 5 - Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+  ---
+  duration_ms: 18625.934105
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109072.027432
+CD_CPU_PROFILE suite=tests/affaires-transferts.cjs user_s=127.04 system_s=8.54 wall_s=109.46 cpu_pct=123% max_rss_kb=3274676
+PASS tests/affaires-transferts.cjs (109 s)
+::endgroup::
+::group::tests/budget-transferts.cjs
+TAP version 13
+# Subtest: Formule : exemple du GDD (Castres), plancher, plafond, matelas, refus et part des ventes
+ok 1 - Formule : exemple du GDD (Castres), plancher, plafond, matelas, refus et part des ventes
+  ---
+  duration_ms: 1.080603
+  type: 'test'
+  ...
+# Subtest: Rallonge (R3 bis) et report (R5) : montant demandé, décision du président, caisse limitante, report plafonné
+ok 2 - Rallonge (R3 bis) et report (R5) : montant demandé, décision du président, caisse limitante, report plafonné
+  ---
+  duration_ms: 0.616152
+  type: 'test'
+  ...
+# Subtest: Critère 9 : changer les valeurs du JSON change l’enveloppe sans modifier le code
+ok 3 - Critère 9 : changer les valeurs du JSON change l’enveloppe sans modifier le code
+  ---
+  duration_ms: 0.19279
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : enveloppe, refus, débits, matelas, président, recettes, saison, carrière antérieure
+ok 4 - Moteur Monde : enveloppe, refus, débits, matelas, président, recettes, saison, carrière antérieure
+  ---
+  duration_ms: 33475.821856
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : rallonge accordée, refusée (confiance, part, plafond), caisse limitante, report et changement de club
+ok 5 - Moteur Monde : rallonge accordée, refusée (confiance, part, plafond), caisse limitante, report et changement de club
+  ---
+  duration_ms: 31932.500665
+  type: 'test'
+  ...
+# Subtest: Critère 8 : carrière antérieure sans enveloppe : calculée à la lecture, sans erreur ni réécriture
+ok 6 - Critère 8 : carrière antérieure sans enveloppe : calculée à la lecture, sans erreur ni réécriture
+  ---
+  duration_ms: 18662.609485
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84080.490173
+CD_CPU_PROFILE suite=tests/budget-transferts.cjs user_s=96.31 system_s=6.88 wall_s=84.44 cpu_pct=122% max_rss_kb=2920528
+PASS tests/budget-transferts.cjs (85 s)
+::endgroup::
+::group::tests/interclub-market-monde.cjs
+TAP version 13
+# Subtest: vrai worker: refus disque atomique, achat persistant et import/reprise exacts
+ok 1 - vrai worker: refus disque atomique, achat persistant et import/reprise exacts
+  ---
+  duration_ms: 35905.798072
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35911.02309
+CD_CPU_PROFILE suite=tests/interclub-market-monde.cjs user_s=40.31 system_s=3.69 wall_s=36.04 cpu_pct=122% max_rss_kb=2727692
+PASS tests/interclub-market-monde.cjs (36 s)
+::endgroup::
+::group::tests/signature-libre-prix-accepte.cjs
+CD_CPU_PROFILE suite=tests/signature-libre-prix-accepte.cjs user_s=16.98 system_s=1.29 wall_s=14.62 cpu_pct=124% max_rss_kb=1920780
+PASS tests/signature-libre-prix-accepte.cjs (14 s)
+::endgroup::
+::group::tests/accord-libre-repris.cjs
+TAP version 13
+# Subtest: Monde : la reprise conserve le salaire, la durée et la prime déjà acceptés
+ok 1 - Monde : la reprise conserve le salaire, la durée et la prime déjà acceptés
+  ---
+  duration_ms: 42323.939472
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42329.514943
+CD_CPU_PROFILE suite=tests/accord-libre-repris.cjs user_s=49.93 system_s=2.57 wall_s=42.69 cpu_pct=122% max_rss_kb=2702648
+PASS tests/accord-libre-repris.cjs (43 s)
+::endgroup::
+::group::tests/reprise-demande-libre-base.cjs
+TAP version 13
+# Subtest: Monde : la coupure après une offre à un libre conserve sa demande de 112 000 €
+ok 1 - Monde : la coupure après une offre à un libre conserve sa demande de 112 000 €
+  ---
+  duration_ms: 12913.61595
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12986.640729
+CD_CPU_PROFILE suite=tests/reprise-demande-libre-base.cjs user_s=15.82 system_s=1.34 wall_s=13.33 cpu_pct=128% max_rss_kb=1898876
+PASS tests/reprise-demande-libre-base.cjs (13 s)
+::endgroup::
+::group::tests/devis-libre-par-duree.cjs
+TAP version 13
+# Subtest: Devis Monde : le cran de prime est chiffré, évalué et contrôlé pour chaque durée
+ok 1 - Devis Monde : le cran de prime est chiffré, évalué et contrôlé pour chaque durée
+  ---
+  duration_ms: 15183.747878
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15190.45323
+CD_CPU_PROFILE suite=tests/devis-libre-par-duree.cjs user_s=18.20 system_s=1.40 wall_s=15.54 cpu_pct=126% max_rss_kb=1815032
+PASS tests/devis-libre-par-duree.cjs (16 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 4889.810437
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 4996.332634
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 3870.878616
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 8163.269694
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31969.288546
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=38.77 system_s=3.20 wall_s=32.35 cpu_pct=129% max_rss_kb=3505460
+PASS tests/rejeu-journal-accord.cjs (32 s)
+::endgroup::
+::group::tests/reprise-signature-bureau-base.cjs
+TAP version 13
+# Subtest: Monde : la signature déjà confirmée au Bureau conserve son reçu et sa prime
+ok 1 - Monde : la signature déjà confirmée au Bureau conserve son reçu et sa prime
+  ---
+  duration_ms: 10637.508967
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10642.327588
+CD_CPU_PROFILE suite=tests/reprise-signature-bureau-base.cjs user_s=12.91 system_s=1.08 wall_s=10.98 cpu_pct=127% max_rss_kb=1569088
+PASS tests/reprise-signature-bureau-base.cjs (11 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=16.98 system_s=1.14 wall_s=13.56 cpu_pct=133% max_rss_kb=1500580
+PASS tests/marche-ia-journal-main.cjs (14 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 4.207186
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 6760.872834
+  type: 'test'
+  ...
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 6028.98671
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 20455.61426
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42412.870728
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=54.60 system_s=4.45 wall_s=42.77 cpu_pct=138% max_rss_kb=2321764
+PASS tests/sauvegarde-journal-monde.cjs (43 s)
+::endgroup::
+::group::tests/sauvegarde-monde-main.cjs
+TAP version 13
+# Subtest: Sauvegarde Monde de main : se charge et garde tout son staff
+ok 1 - Sauvegarde Monde de main : se charge et garde tout son staff
+  ---
+  duration_ms: 5121.414215
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5126.124863
+CD_CPU_PROFILE suite=tests/sauvegarde-monde-main.cjs user_s=6.74 system_s=0.56 wall_s=5.44 cpu_pct=134% max_rss_kb=933684
+PASS tests/sauvegarde-monde-main.cjs (5 s)
+::endgroup::
+::group::tests/sauvegarde-idempotente.cjs
+TAP version 13
+# Subtest: Monde : export -> import -> export identique à la création (avant-saison, reprise)
+ok 1 - Monde : export -> import -> export identique à la création (avant-saison, reprise)
+  ---
+  duration_ms: 24381.595961
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24386.564554
+CD_CPU_PROFILE suite=tests/sauvegarde-idempotente.cjs user_s=28.88 system_s=2.55 wall_s=24.75 cpu_pct=126% max_rss_kb=2416960
+PASS tests/sauvegarde-idempotente.cjs (25 s)
+::endgroup::
+::group::tests/profile-purge-journal.cjs
+Nettoyage des anciens modes : décision du journal reprise après réécriture, attente et panne du profil.
+CD_CPU_PROFILE suite=tests/profile-purge-journal.cjs user_s=70.83 system_s=6.34 wall_s=60.37 cpu_pct=127% max_rss_kb=3426980
+PASS tests/profile-purge-journal.cjs (60 s)
+::endgroup::
+::group::tests/reprise-direct-journal-monde.cjs
+Reprise du journal en direct Monde · PASS
+CD_CPU_PROFILE suite=tests/reprise-direct-journal-monde.cjs user_s=48.11 system_s=2.99 wall_s=39.62 cpu_pct=128% max_rss_kb=2762232
+PASS tests/reprise-direct-journal-monde.cjs (40 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 36071.64158
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36077.246821
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=42.30 system_s=1.82 wall_s=36.10 cpu_pct=122% max_rss_kb=1643684
+PASS tests/godot-courrier-club.cjs (36 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 293 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 89364.213276
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89369.020164
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=81.42 system_s=5.05 wall_s=89.71 cpu_pct=96% max_rss_kb=1968436
+PASS tests/godot-transferts-ecrans.cjs (90 s)
+::endgroup::
