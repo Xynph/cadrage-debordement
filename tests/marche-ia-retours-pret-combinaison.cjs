@@ -71,6 +71,63 @@ const scenario = ({ marge, local, bascule }) => `(() => {
   }
 })()`;
 
+
+// Plans tirés au hasard (graine fixe) : le plan respecte chaque plafond et chaque limite, et ne rompt pas plus de
+// contrats que la meilleure des 3^k combinaisons (retour, prolongation, rupture) énumérées ici sans élagage.
+const HASARD = `(() => {
+  const avant = JSON.stringify(S);
+  const fonctions = { cap: aiRosterLeagueCap, limite: aiRosterWageLimit, place: aiRosterRoomPicks };
+  try {
+    const clubs = S.worldMode.leagues.accession.members.filter(id => id !== S.club).sort((x, y) => x - y).slice(0, 6).map(id => S.clubs[id]);
+    aiRosterRoomPicks = () => null;
+    let graine = 12345;
+    const alea = n => { graine = (graine * 1103515245 + 12345) % 2147483648; return graine % n; };
+    const caps = new Map(), limites = new Map();
+    aiRosterLeagueCap = c => caps.get(c.id) ?? Infinity;
+    aiRosterWageLimit = c => limites.get(c.id) ?? 1e9;
+    const echecs = [];
+    let ruptures = 0, prolonges = 0;
+    const base = JSON.stringify(S.clubs.map(c => c.players)), prets = S.clubDirections.loans.slice();
+    for (let essai = 0; essai < 300; essai++) {
+      clubs.forEach((c, i) => { c.players = JSON.parse(base)[c.id]; });
+      S.clubDirections.loans = prets.filter(l => !clubs.some(c => c.id === l.from || c.id === l.to));
+      const k = 1 + alea(6), choisis = [];
+      for (let j = 0; j < k; j++) {
+        const home = clubs[alea(6)], host = clubs[alea(6)];
+        if (home === host) continue;
+        const p = home.players.find(q => !choisis.includes(q.id));
+        choisis.push(p.id); p.salary = 1000 * (1 + alea(20));
+        home.players = home.players.filter(q => q !== p); host.players.push(p);
+        S.clubDirections.loans.push({ playerId: p.id, from: home.id, to: host.id, until: S.season });
+      }
+      for (const c of clubs) {
+        const hors = aiRosterPayroll(c) - c.players.filter(p => choisis.includes(p.id)).reduce((n, p) => n + p.salary, 0);
+        caps.set(c.id, hors + 1000 * alea(30)); limites.set(c.id, hors + 1000 * alea(30));
+      }
+      const plan = nativeClubDirections.planLoanReturns(S.season), items = plan.items;
+      const verifier = kinds => {
+        const tot = new Map(clubs.map(c => [c.id, aiRosterPayroll(c) - c.players.filter(p => items.some(x => x.p === p)).reduce((n, p) => n + p.salary, 0)]));
+        const ret = new Set(), ext = new Set();
+        items.forEach((x, i) => { if (kinds[i] === 'return') { tot.set(x.home.id, tot.get(x.home.id) + x.p.salary); ret.add(x.home.id); }
+          if (kinds[i] === 'extend') { tot.set(x.host.id, tot.get(x.host.id) + x.p.salary); ext.add(x.host.id); } });
+        return clubs.every(c => (!ret.has(c.id) || tot.get(c.id) <= caps.get(c.id)) && (!ext.has(c.id) || tot.get(c.id) <= limites.get(c.id)));
+      };
+      let min = Infinity;
+      for (let m = 0; m < 3 ** items.length; m++) {
+        const kinds = items.map((x, i) => ['return', 'extend', 'release'][Math.floor(m / 3 ** i) % 3]);
+        if (verifier(kinds)) min = Math.min(min, kinds.filter(x => x === 'release').length);
+      }
+      const kinds = items.map(x => x.kind), n = kinds.filter(x => x === 'release').length;
+      ruptures += n; prolonges += kinds.filter(x => x === 'extend').length;
+      if (!verifier(kinds) || n !== min) echecs.push({ essai, kinds, min });
+    }
+    return { echecs, ruptures, prolonges };
+  } finally {
+    S = JSON.parse(avant);
+    aiRosterLeagueCap = fonctions.cap; aiRosterWageLimit = fonctions.limite; aiRosterRoomPicks = fonctions.place;
+  }
+})()`;
+
 const jeu = ouvrir({ seed: 4242, testVm: true, hebdomadaire: true, rapide: true });
 const r = {};
 try {
@@ -85,6 +142,7 @@ try {
   r.retoursV1 = lancer(1, retours);
   r.retoursV0 = lancer(0, retours);
   r.projection = lancer(null, projection);
+  r.hasard = JSON.parse(jeu.bridge.vm.run(`JSON.stringify(${HASARD})`));
   if (process.env.RL27_AFFICHER) console.log(JSON.stringify(r, null, 1));
 } finally {
   jeu.fermer();
@@ -120,4 +178,9 @@ test('Lignes de journal de main (vMarche 0 et 1) : retours examinés prêt par p
       pret16000: { clubs: [], libre: true, prolonge: false }
     });
   }
+});
+
+test('300 plans tirés au hasard : plafonds tenus, ruptures au minimum des combinaisons', () => {
+  assert.deepEqual(r.hasard.echecs, []);
+  assert.ok(r.hasard.ruptures > 0 && r.hasard.prolonges > 0, 'les tirages couvrent ruptures et prolongations');
 });

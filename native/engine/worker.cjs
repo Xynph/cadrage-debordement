@@ -24,9 +24,10 @@ const actionJournal=require('./action-journal.cjs');
 // Règles des dettes au journal : 0 avant la correction du principal, 1 avec sa première correction.
 const REGLES_DETTES_JOURNAL=2;
 // Règles du marché IA au journal (`vMarche`) : 0 (ligne sans marque, moteur de main) avant l'indemnité plafonnée
-// avant l'arbitrage, le second acheteur examiné et les renouvellements publiés ensemble ; 1 depuis. Posées le temps de chaque ligne
+// avant l'arbitrage, le second acheteur examiné et les renouvellements publiés ensemble ; 1 depuis ; 2 depuis les retours de prêt
+// planifiés ensemble à la bascule (aucune rupture évitable, renouvellements décidés sur l'effectif après retours). Posées le temps de chaque ligne
 // rejouée (nativeReglesMarcheJournal, lu par ai-roster-cycle.js, club-directions.cjs et club-budget.cjs).
-const REGLES_MARCHE_JOURNAL=1;
+const REGLES_MARCHE_JOURNAL=2;
 const {factory:internationalCallups}=require('./international-callups.cjs');
 const factsFile=path.join(__dirname,'player-real-facts.json');
 const playerFactsCatalogue=fs.existsSync(factsFile)?JSON.parse(fs.readFileSync(factsFile,'utf8')):{};
@@ -2070,7 +2071,7 @@ function createBridge(options={}){
       if(version!==0&&version!==1&&version!==REGLES_DETTES_JOURNAL)throw Error('version des comptes du journal inconnue');
       if(![-4,-3,-2,-1,1,2,versionContrats].includes(regime))throw Error('version des contrats inconnue');
       if(![1,versionDirection].includes(direction))throw Error('version des règles de direction inconnue');
-      if(marche!==0&&marche!==REGLES_MARCHE_JOURNAL)throw Error('version du marché du journal inconnue');
+      if(![0,1,REGLES_MARCHE_JOURNAL].includes(marche))throw Error('version du marché du journal inconnue');
       ctx.nativeReglesDettesJournal=version;
       // Une nouvelle décision a été prise après migration, éventuellement sans sauvegarde complète entre-temps.
       if(version===REGLES_DETTES_JOURNAL&&precedente!==version)reprendreFinances();

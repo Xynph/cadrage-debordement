@@ -139,7 +139,7 @@ function aiRosterFitWage(c,p,urgent=false){
 }
 // Règles du marché IA d'une action du journal (worker.cjs, vMarche) : une ligne sans marque, écrite par le moteur
 // de main se rejoue avec les règles de main (renouvellements, place sous le plafond, indemnité plafonnée et second
-// acheteur). Hors rejeu : règles actuelles. Les retours de prêt suivent toujours les règles de main.
+// acheteur). Hors rejeu : règles actuelles. Retours de prêt : règles de main pour les lignes 0 et 1 (aiRosterLoanDirections).
 function aiMarcheReglesMain(){return globalThis.nativeReglesMarcheJournal===0}
 function aiRosterContracts(){
  if(!aiRosterActive()||S.aiRoster.lastContracts===S.season)return false;
@@ -203,13 +203,36 @@ function aiRosterContractsMain(e){
   if(releasedIds.size)c.players=c.players.filter(p=>!releasedIds.has(p.id));
  }
 }
+// Plans des retours de prêt de la dernière bascule (règles vMarche 2) : projection lue par les renouvellements et
+// plan exécuté, résumés (tests). Hors sauvegarde.
+let aiRosterLoanPlans=null;
+// Prêts échus à la bascule, règles vMarche 2 : le joueur dont le contrat se termine rentre chez son prêteur, qui
+// décide seul de le renouveler ; les autres prêts suivent le plan des retours (club-directions.cjs), lu ici comme
+// projection des effectifs, puis recalculé sur les effectifs définitifs et exécuté aussitôt.
+function aiRosterLoanDirections(){
+ return typeof nativeClubDirections!=='undefined'&&S.clubDirections&&nativeClubDirections.reglesPrets()?nativeClubDirections:null;
+}
+function aiRosterLoanContractsDue(){
+ const d=S.clubDirections,due=new Set();
+ for(const l of d.loans){
+  if(l.until>S.season||l.from===S.club||l.to===S.club)continue;
+  const host=S.clubs[l.to],home=S.clubs[l.from],p=host?.players.find(q=>q.id===l.playerId);
+  if(!p||!home||home===host||!(p.contractEnd<=S.season))continue;
+  host.players=host.players.filter(q=>q!==p);home.players.push(p);
+  p.joinedSeason=S.season+1;p.joinedRound=0;due.add(l);
+ }
+ if(due.size)d.loans=d.loans.filter(l=>!due.has(l));
+}
 // Renouvellements des contrats des clubs IA, règles actuelles.
 function aiRosterContractsMarche(e){
- const decisions=[];
+ const decisions=[],directions=aiRosterLoanDirections();
+ let plan=null,projete=null;
+ if(directions){aiRosterLoanContractsDue();plan=directions.planLoanReturns(S.season);projete=directions.loanRosters(plan);}
  for(const club of S.clubs){
   if(club.id===S.club)continue;
   // Effectif réel du club, joueurs prêtés chez lui compris, comme main ; copie de travail jusqu'à la publication.
-  const c={...club,players:club.players.slice()};
+  // Règles vMarche 2 : effectif après les retours de prêt prévus (projection).
+  const c={...club,players:(projete?.get(club.id)??club.players).slice()};
   let payroll=aiRosterPayroll(c),released=0;
   const contracts=new Map();
   c.players=c.players.map(p=>{
@@ -291,6 +314,13 @@ function aiRosterContractsMarche(e){
    }
   }
   if(releasedIds.size)club.players=club.players.filter(p=>!releasedIds.has(p.id));
+ }
+ // Retours de prêt revalidés ensemble sur les effectifs définitifs, puis exécutés : aucun écart possible entre ce que
+ // la bascule fait et ce qu'elle a vérifié.
+ if(directions){
+  const execution=directions.planLoanReturns(S.season);
+  aiRosterLoanPlans={projection:directions.loanPlanSummary(plan),execution:directions.loanPlanSummary(execution)};
+  directions.applyLoanPlan(execution,S.season+1,0);
  }
 }
 function aiRosterPriority(c,p){
