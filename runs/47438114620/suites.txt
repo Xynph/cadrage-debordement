@@ -1,0 +1,14 @@
+tests/reprise-journal-suspendus-dimanche.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/banc-carriere-neuve-regle-trois.cjs
+tests/feuille-fm-7.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/reprise-journal-banc-marque.cjs
+tests/reprise-journal-banc-mele.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/frontrow.cjs
+tests/match-rules.cjs
+tests/rugby.cjs
+tests/match-banc-donnees.cjs
+tests/banc-huit-definitifs.cjs
+tests/sauvegarde-journal-monde.cjs
