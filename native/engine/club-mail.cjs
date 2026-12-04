@@ -1311,7 +1311,10 @@ function factory() {
     if (e.consigneDS) check(dsContratsAction(e.consigneDS, m.player) === true, 'consigne refusée');
     if (e.doublon || e.repos_liste) m.verdict = String(nativeSystems.domain('doublons').agir(s, m, e.doublon || e.repos_liste)).slice(0, 190);
     if (e.orientation) check(investOrienter(e.orientation) === true, 'répartition refusée');
-    if (e.pret) check(pretRepondre(e.pret) === true, 'réponse au prêt refusée');
+    if (e.pret) {
+      check(pretRepondre(e.pret) === true, 'réponse au prêt refusée');
+      if (e.pret === 'vendre' && typeof pretVerdictVente === 'function') { const v = pretVerdictVente(); if (v) m.verdict = v; }
+    }
     if (e.a2r) { const r = a2rAction(e.a2r); check(!!r && r.ok, r?.raison || 'réponse refusée'); if (r.verdict) m.verdict = r.verdict; }
     if (e.reprise) { const r = repriseAction(e.reprise); check(!!r && r.ok, r?.raison || 'réponse refusée'); if (r.verdict) m.verdict = r.verdict; }
     if (e.specialiste) {
@@ -1338,7 +1341,8 @@ function factory() {
   }
 
   function resultatReponse(m, r) {
-    if (m.verdict) return r.resultat + ' ' + m.verdict;
+    // resultatVerdict : confirmation propre à la réponse dont le verdict complète le texte (règles de la décision).
+    if (m.verdict) return (r.resultatVerdict || r.resultat) + ' ' + m.verdict;
     return !m.contrats && r.resultatBase ? r.resultatBase : r.resultat;
   }
   function execute(command, payload) {

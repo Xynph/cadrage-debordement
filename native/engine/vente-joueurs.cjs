@@ -219,7 +219,10 @@ function venteExecuterPaye(a){
   if(joue){
    ledgerEntry('Vente annulée : '+a.joueur,-a.fee);
    // Vente pour le prêt de l'actionnaire : le remboursement fait à l'accord est annulé, la dette revient (ligne de caisse inverse).
-   if(a.pretRendu>0&&typeof pretRestituer==='function'&&pretRestituer(S.club,a.pretRendu,a.pretAvant))(typeof ledgerEntryV1==='function'?ledgerEntryV1:ledgerEntry)('Remboursement du prêt de l’actionnaire annulé',a.pretRendu);
+   if(a.pretRendu>0&&typeof pretRestituer==='function'&&pretRestituer(S.club,a.pretRendu,a.pretAvant)){
+    (typeof ledgerEntryV1==='function'?ledgerEntryV1:ledgerEntry)('Remboursement du prêt de l’actionnaire annulé',a.pretRendu);
+    budgetRafraichirPrevision();
+   }
    const e=S.budgetTransferts;if(a.rendu>0&&e&&e.clubId===S.club&&e.saison===S.season)e.reconstitue=Math.max(0,Math.round(e.reconstitue-a.rendu));
    const raison='Le joueur ne fait plus partie de l’effectif.';
    venteEvenement({type:'annulee',raison,...base});transferEvent('L’accord avec '+base.acheteur+' pour '+a.joueur+' tombe : '+raison.replace(/\\.$/,'')+'. L’indemnité est rendue.');

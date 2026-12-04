@@ -13,7 +13,7 @@ static func finances(v: Control, p: Control) -> void:
 		var fin := float(f.cashEnd)
 		var z := o.zone(p, 60, 650, 1300, 500, func() -> void: Fenetres.chiffres(v, "Tresorerie", "TRÉSORERIE",
 			[[Outils.euros(f.get("cashStart", 0)), "Début", Charte.GRIS_VERT], [Outils.euros(fin), "Fin", Charte.GAIN if fin >= 0 else Charte.PERTE],
-			[Outils.euros(f.get("result", 0), true), "Résultat", Charte.GAIN if Outils.nb(f.get("result", 0)) >= 0 else Charte.PERTE]]), "RecapTresorerie")
+			[Outils.euros(f.get("result", 0), true), "Variation", Charte.GAIN if Outils.nb(f.get("result", 0)) >= 0 else Charte.PERTE]]), "RecapTresorerie")
 		o.ombre_texte(o.texte(z, "TRÉSORERIE", Outils.BARLOW, 28, Charte.CREME, 16, 16, 0, HORIZONTAL_ALIGNMENT_LEFT, 1))
 		var montant := Outils.euros(fin)
 		var unite := montant.substr(montant.rfind(" ") + 1)
@@ -47,7 +47,7 @@ static func _courbe_tresorerie(v: Control, d: Control, f: Dictionary) -> void:
 		var ouvrir := func() -> void: _fenetre_tresorerie(v, f)
 		var z := o.zone(d, 44, 330, 1064, 300, ouvrir, "RecapTresorerieTuiles")
 		Fenetres.tuiles(o, z, 40, 1064, [[Outils.euros(f.get("cashStart", 0)), "Début", Charte.GRIS_VERT], [Outils.euros(f.get("cashEnd", 0)), "Fin", Charte.GAIN if Outils.nb(f.get("cashEnd", 0)) >= 0 else Charte.PERTE],
-			[Outils.euros(f.get("result", 0), true), "Résultat", Charte.GAIN if Outils.nb(f.get("result", 0)) >= 0 else Charte.PERTE]], 220)
+			[Outils.euros(f.get("result", 0), true), "Variation", Charte.GAIN if Outils.nb(f.get("result", 0)) >= 0 else Charte.PERTE]], 220)
 		return
 	var valeurs: Array = []
 	for h: Variant in hist: valeurs.append(Outils.nb(h.get("cash", 0)) if h is Dictionary else 0.0)
@@ -121,7 +121,7 @@ static func _courbe_tresorerie(v: Control, d: Control, f: Dictionary) -> void:
 static func _fenetre_tresorerie(v: Control, f: Dictionary) -> void:
 	Fenetres.chiffres(v, "Tresorerie", "TRÉSORERIE", [[Outils.euros(f.get("cashStart", 0)), "Début", Charte.GRIS_VERT],
 		[Outils.euros(f.get("cashEnd", 0)), "Fin", Charte.GAIN if Outils.nb(f.get("cashEnd", 0)) >= 0 else Charte.PERTE],
-		[Outils.euros(f.get("result", 0), true), "Résultat", Charte.GAIN if Outils.nb(f.get("result", 0)) >= 0 else Charte.PERTE]])
+		[Outils.euros(f.get("result", 0), true), "Variation", Charte.GAIN if Outils.nb(f.get("result", 0)) >= 0 else Charte.PERTE]])
 
 ## Graduation de l'axe de trésorerie, en k€ (ou M€ pour une grande échelle), sans unité.
 static func _graduation(val: float, millions: bool, pas: float) -> String:
@@ -160,7 +160,7 @@ static func _budget(v: Control, d: Control, f: Dictionary) -> void:
 	if f.has("revenue"): lignes.append(["Recettes", float(f.revenue), Charte.GAIN, false])
 	if f.has("charges"): lignes.append(["Charges", float(f.charges), Charte.PERTE, false])
 	if f.has("wages"): lignes.append(["dont salaires", float(f.wages), Charte.CONFIANCE, true])
-	if f.has("result"): lignes.append(["Résultat", float(f.result), Charte.GAIN if float(f.result) >= 0 else Charte.PERTE, false])
+	if f.has("result"): lignes.append(["Variation", float(f.result), Charte.GAIN if float(f.result) >= 0 else Charte.PERTE, false])
 	var maxi_v := 1.0
 	for l: Array in lignes: maxi_v = maxf(maxi_v, absf(float(l[1])))
 	var y := 680.0
@@ -171,7 +171,7 @@ static func _budget(v: Control, d: Control, f: Dictionary) -> void:
 			[Outils.euros(f.get("wages", 0)), "Salaires", Charte.CONFIANCE]]), "RecapBudget_" + str(vals[0]))
 		o.texte(z, str(vals[0]), Outils.BARLOW, 26 if not vals[3] else 24, Charte.CREME if not vals[3] else Charte.GRIS_VERT, 20 if vals[3] else 0, 31 - o.hauteur(Outils.BARLOW, 26) * 0.5, 200)
 		o.barre(z, 212, 22, 560, 18, absf(float(vals[1])) / maxi_v, vals[2], Charte.PANNEAU_3)
-		o.texte(z, Outils.euros(vals[1], str(vals[0]) == "Résultat"), Outils.ANTON, 40, vals[2], 800, 31 - o.hauteur(Outils.ANTON, 40) * 0.5, 264, HORIZONTAL_ALIGNMENT_RIGHT)
+		o.texte(z, Outils.euros(vals[1], str(vals[0]) == "Variation"), Outils.ANTON, 40, vals[2], 800, 31 - o.hauteur(Outils.ANTON, 40) * 0.5, 264, HORIZONTAL_ALIGNMENT_RIGHT)
 		o.filet(z, 0, 61, 1064)
 		y += 62.0
 
