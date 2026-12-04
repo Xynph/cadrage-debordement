@@ -1,0 +1,125 @@
+::group::tests/bilan-validation-monde.cjs
+Débrief parlé ou passé, bilan, validation unique, sauvegarde, interruption, délégation et anciens profils Monde PASS.
+CD_CPU_PROFILE suite=tests/bilan-validation-monde.cjs user_s=147.27 system_s=8.67 wall_s=117.38 cpu_pct=132% max_rss_kb=3574176
+PASS tests/bilan-validation-monde.cjs (118 s)
+::endgroup::
+::group::tests/reprise-direct-coupures-multiples.cjs
+2 coupures · PASS · bilan 27–35, une seule validation et une seule inscription
+3 coupures · PASS · bilan 27–35, une seule validation et une seule inscription
+CD_CPU_PROFILE suite=tests/reprise-direct-coupures-multiples.cjs user_s=156.70 system_s=9.56 wall_s=121.04 cpu_pct=137% max_rss_kb=4194280
+PASS tests/reprise-direct-coupures-multiples.cjs (121 s)
+::endgroup::
+::group::tests/reprise-direct-journal-monde.cjs
+Reprise du journal en direct Monde · PASS
+CD_CPU_PROFILE suite=tests/reprise-direct-journal-monde.cjs user_s=47.70 system_s=2.87 wall_s=39.43 cpu_pct=128% max_rss_kb=2781972
+PASS tests/reprise-direct-journal-monde.cjs (39 s)
+::endgroup::
+::group::tests/match-verdict-monde.cjs
+TAP version 13
+# Subtest: Le bilan désigne le qualifié aux tirs au but avec le score du terrain
+ok 1 - Le bilan désigne le qualifié aux tirs au but avec le score du terrain
+  ---
+  duration_ms: 1.402899
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10.747087
+CD_CPU_PROFILE suite=tests/match-verdict-monde.cjs user_s=66.74 system_s=3.86 wall_s=58.77 cpu_pct=120% max_rss_kb=2744928
+PASS tests/match-verdict-monde.cjs (59 s)
+::endgroup::
+::group::tests/godot-match-robustesse.cjs
+Robustesse des écrans du match · PASS
+CD_CPU_PROFILE suite=tests/godot-match-robustesse.cjs user_s=57.32 system_s=3.08 wall_s=45.60 cpu_pct=132% max_rss_kb=1665256
+PASS tests/godot-match-robustesse.cjs (45 s)
+::endgroup::
+::group::tests/godot-match-verdict-monde.cjs
+Verdict du bilan Godot PASS
+CD_CPU_PROFILE suite=tests/godot-match-verdict-monde.cjs user_s=74.73 system_s=4.27 wall_s=67.20 cpu_pct=117% max_rss_kb=2739700
+PASS tests/godot-match-verdict-monde.cjs (68 s)
+::endgroup::
+::group::tests/godot-incident-espace.cjs
+TAP version 13
+# Subtest: Arrêt-incident : Espace valide le joueur visé au clavier
+ok 1 - Arrêt-incident : Espace valide le joueur visé au clavier
+  ---
+  duration_ms: 4068.997771
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4074.350677
+CD_CPU_PROFILE suite=tests/godot-incident-espace.cjs user_s=3.67 system_s=0.16 wall_s=4.09 cpu_pct=93% max_rss_kb=444388
+PASS tests/godot-incident-espace.cjs (4 s)
+::endgroup::
+::group::tests/godot-match-temps-forts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (inactif) : 16 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Plans du premier temps fort : 2
+Temps forts — cadrage : 130 images, hauteur visible de 13.2 à 19.6 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Temps forts (actif) : 1535 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hauteur visible minimale pendant les gestes : 7.5 m
+Temps forts et gestes — cadrage : 1029 images, hauteur visible de 7.5 à 38.0 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Pause demandée pendant un temps fort : true (minute 25)
+Temps forts (gestes) : 18 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (reprise) : 9 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mi-temps à la minute 40 · causerie retenue par un temps fort : true
+Fin du match à la minute 80 · débrief retenu par un temps fort : true · score [39.0, 27.0] · arrêts sur carton repris : 0
+Réactions du stade : 20 · son actif : true · plans montrés : ["lineout", "setpiece-win", "hand-fault", "penalty", "goal", "carry", "try", "transformation", "scrum", "kick", "touch", "card", "reception", "turnover", "ingoal", "goalLine", "setpiece-loss"]
+Liaisons jouées : ["touche (coupe) 4.5 s"]
+Temps forts (defaut) : 81 contrôles ; 0 échec(s)
+WARNING: 6 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (choregraphie) : 20 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE2D 1 montre_max=2 temps_fort_debut=3 faits=1
+ENTRACTE2D 2 montre_max=16 temps_fort_debut=17 faits=10
+TERRAIN2D {"ballons":30,"deplacement":4255.97327720906,"faits":11,"minutes":7}
+Temps forts (terrain2d) : 3977 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":2.0,"nous":1.0}
+Temps forts (multiplex) : 4321 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE {"horloges":5,"premier_s":1.404}
+Temps forts (entracte) : 28 contrôles ; 0 échec(s)
+
+Preuves temps forts : /tmp/tmp.FXL1ePy3FA/suite.3MUCFj/cd-match-temps-forts-oH2R4j · contrôles : repli 16 · actif 1535 (2 temps forts) · gestes 18 · reprise 9 · défaut 81 · chorégraphe 20 · terrain 2D 3977 · journée en direct 4321 · entracte 28
+CD_CPU_PROFILE suite=tests/godot-match-temps-forts.cjs user_s=505.01 system_s=38.12 wall_s=479.18 cpu_pct=113% max_rss_kb=2737916
+PASS tests/godot-match-temps-forts.cjs (479 s)
+::endgroup::
