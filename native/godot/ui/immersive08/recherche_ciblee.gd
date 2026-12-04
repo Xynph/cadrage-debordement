@@ -223,12 +223,66 @@ static func _argent(montant: int) -> String:
 	return G.euros(montant)
 
 static func lancer(app: Control, e: Dictionary) -> bool:
+	if _numero(e) <= 0 or deja_envoyee(app, e): return false
+	return app._command("scout_mission", _charge(app, e))
+
+## Charge utile de `scout_mission` pour les critères choisis (poste obligatoire).
+static func _charge(app: Control, e: Dictionary) -> Dictionary:
 	var n := _numero(e)
-	if n <= 0: return false
 	var age: Array = AGES[int(e.age)]
-	return app._command("scout_mission", {"family": int(Familiarite.FAMILLES[n - 1]), "maxAge": int(age[1]), "budget": int(INDEMNITES[int(e.indemnite)][0]),
+	return {"family": int(Familiarite.FAMILLES[n - 1]), "maxAge": int(age[1]), "budget": int(INDEMNITES[int(e.indemnite)][0]),
 		"maxWage": 100000, "confirmed": true, "position": n, "role": str(e.role), "minNote": _seuil(app, int(e.get("note_l", -1))), "minPotential": _seuil(app, int(e.get("pot_l", -1))),
-		"minAge": int(age[0]), "priority": str(e.priorite), "scouts": _affectes(app, e)})
+		"minAge": int(age[0]), "priority": str(e.priorite), "scouts": _affectes(app, e)}
+
+## Seuil d'une mission déjà partie : même valeur, ou valeur la plus proche du palier choisi (la référence de l'effectif
+## bouge au fil des semaines sans que le critère affiché change).
+static func _meme_seuil(app: Control, envoye: int, voulu: int, palier: int) -> bool:
+	if envoye == voulu: return true
+	if envoye <= 0 or palier < 0: return false
+	var proche := -1
+	var ecart := INF
+	for s: int in SEUILS:
+		if s < 0: continue
+		var d := absf(float(_seuil(app, s) - envoye))
+		if d < ecart:
+			ecart = d
+			proche = s
+	return proche == palier
+
+## Envoi à ne pas répéter : un recruteur vient de partir (réponse du moteur attendue), ou une mission aux mêmes critères
+## (poste, rôle, seuils, âge, indemnité, priorité, recruteurs) est encore en cours ou en file. Garde d'écran seulement.
+static func deja_envoyee(app: Control, e: Dictionary) -> bool:
+	if app.waiting and str(app.last_command) == "scout_mission": return true
+	if str(app.queued_action.get("command", "")) == "scout_mission": return true
+	if _numero(e) <= 0: return false
+	var voulue := _charge(app, e)
+	var recrutement: Variant = app.model.get("decisions", {}).get("recruitment")
+	if not recrutement is Dictionary: return false
+	var recruteurs_voulus: Array = (voulue.scouts as Array).duplicate()
+	recruteurs_voulus.sort()
+	for mission: Variant in recrutement.get("missions", []):
+		if not mission is Dictionary or str(mission.get("status", "")) == "done": continue
+		var c: Variant = mission.get("cible")
+		if not c is Dictionary: continue
+		if int(c.get("position", 0)) != int(voulue.position) or str(c.get("role", "")) != str(voulue.role) or str(c.get("priority", "")) != str(voulue.priority): continue
+		if int(c.get("minAge", 0)) != int(voulue.minAge) or int(mission.get("maxAge", 0)) != int(voulue.maxAge) or int(mission.get("budget", -1)) != int(voulue.budget): continue
+		if not _meme_seuil(app, int(c.get("minNote", 0)), int(voulue.minNote), int(e.get("note_l", -1))): continue
+		if not _meme_seuil(app, int(c.get("minPotential", 0)), int(voulue.minPotential), int(e.get("pot_l", -1))): continue
+		var envoyes: Array = (c.get("scouts", []) as Array).duplicate()
+		envoyes.sort()
+		if envoyes == recruteurs_voulus: return true
+	return false
+
+## Désarmé dès le premier clic, avant la réponse du moteur ; l'écran redessiné relit ensuite les missions.
+static func _envoyer(app: Control, e: Dictionary, fond: Control) -> void:
+	if lancer(app, e): _desarmer(fond.get_node("RechercheLancer") as Button)
+
+## Bouton d'envoi désarmé : libellé d'état, plus d'info-bulle.
+static func _desarmer(b: Button) -> void:
+	b.disabled = true
+	b.text = "Mission en cours"
+	b.accessibility_name = b.text
+	b.tooltip_text = ""
 
 # --- Page --------------------------------------------------------------------------------------------------------------
 
@@ -424,6 +478,7 @@ static func _pied(app: Control, page: Control, fond: Control, e: Dictionary) -> 
 		var mot := "%s · %d sem." % [sigle, int(mis.get("remaining", 0))] if str(mis.get("status", "")) == "active" else "%s · en file" % sigle
 		xm += Pieces.pastille(fond, xm, 1018, mot, "renew" if str(mis.get("priorite", "")) == "continue" else "search", "RechercheEnCours_%d" % k, "", couleur) + 10
 	Pieces.pastille(fond, xm, 1018, "%d observés" % pistes(app, e).size(), "people", "RecherchePistesCompte", "", Charte.IVOIRE_2)
-	var b := _pilule_action(fond, Rect2(1610, 1006, 480, 52), "Envoyer le recruteur · 5 000 €", "search", Charte.REPOS, func(): lancer(app, e), "RechercheLancer")
+	var b := _pilule_action(fond, Rect2(1610, 1006, 480, 52), "Envoyer le recruteur · 5 000 €", "search", Charte.REPOS, _envoyer.bind(app, e, fond), "RechercheLancer")
 	b.tooltip_text = "5 000 € · le recruteur part chercher ce profil"
 	b.disabled = int(e.poste) < 0 or not bool(_donnees(app).get("disponible", false))
+	if deja_envoyee(app, e): _desarmer(b)
