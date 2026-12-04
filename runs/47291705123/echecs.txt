@@ -1,0 +1,2 @@
+== captures negociation (code 1)
+not ok 1 - Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
