@@ -83,7 +83,8 @@ static func palmares(app: Control, page: Control, parent: VBoxContainer, club: D
 	if not donnees is Array: return
 	var resultats: Array = []
 	for resultat: Variant in donnees:
-		if resultat is Dictionary and not str(resultat.get("competition", "")).is_empty():
+		# Une finale gagnée est déjà dans les titres : même règle que la fiche du club, pas de ligne « Finaliste ».
+		if resultat is Dictionary and not str(resultat.get("competition", "")).is_empty() and resultat.get("wonFinal") != true:
 			resultats.append(resultat)
 	if resultats.is_empty(): return
 	var liste := C.v(3)
