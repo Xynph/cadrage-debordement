@@ -360,8 +360,6 @@ func run() -> void:
 		consult = app.find_child("OfferRecruitment",true,false) as Button
 		if consult != null and consult.text.to_lower().contains("consulter"): break
 	check(consult != null and not consult.disabled and consult.text.to_lower().contains("consulter"),"Recrutement propose une consultation du retrait (%s · désactivé %s · piste du bouton %s, attendue %s · erreur « %s »)" % [consult.text if consult != null else "absent", str(consult.disabled) if consult != null else "—", str(consult.get_meta("player_id","")) if consult != null else "—", id, str(app.last_error)])
-	await settle()
-	await capture("recrutement-discussion-rompue-1440")
 	if consult != null:
 		consult.pressed.emit();await settle()
 	for essai in 20:
