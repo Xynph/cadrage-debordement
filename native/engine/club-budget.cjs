@@ -1216,6 +1216,8 @@ function budgetReprendreFinances(){
  // de la caisse. L'ancien moteur prélevait chaque semaine la même échéance : ce que le compteur de la saison dépasse
  // au-delà de ces prélèvements vient des ventes anticipées (annulations déjà déduites).
  const compte=b.clubs[S.club];
+ // Sauvegarde de main : l'apport A2R versé n'est noté que dans la décision ; le retrouver avant de juger le compte.
+ if(budgetMonde())budgetRetrouverApportA2R(compte,S.club,b.saison);
  if(!budgetPrevisionDettes(compte))return false;
  if(compte.rembourseAnticipe===undefined&&compte.rembourse>0&&compte.remboursement>0&&typeof pretRestant==='function'&&pretRestant(S.club)>0){
   const prelevements=Math.min(compte.rembourse,b.semaines*Math.round(compte.remboursement/wageForecastWeeks()/100)*100);
