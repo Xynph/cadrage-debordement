@@ -114,7 +114,8 @@ function factory(){
    else if(Object.prototype.hasOwnProperty.call(saved.results,String(f.id))){expected=saved.results[f.id];delete saved.results[f.id];if(!Object.keys(saved.results).length)delete s.worldMode.multiplex;}
   }
   if(cached(s,key)&&cache.matchs.has(f.id)){const x=cache.matchs.get(f.id);cache.matchs.delete(f.id);if(!cache.matchs.size)cache=null;if(expected===undefined)expected=x.result;}
-  if(expected===undefined)return run();
+  // Sans déroulé gardé (ancien direct rouvert après le coup de sifflet) : les affiches de la journée suivent le réglage du direct.
+  if(expected===undefined)return own&&s.live&&f.competitionId===own.competitionId?avecVersionRenvoiScore(s.live.renvoiScoreVersion,run):run();
   const r=withStream(seedOf(s,f),run);
   if(JSON.stringify(r)===JSON.stringify(expected)){counters.consumed++;return r;}
   counters.divergences++;return copy(expected);
