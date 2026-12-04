@@ -462,6 +462,11 @@ func scoring(view: Control) -> void:
 		await process_frame
 		sonde += 1
 		if sonde % 600 == 0: print("sonde score : minute ", app.model.live.minute, " état ", regie.etat, " phase ", regie.phase, " index ", regie.index, " pause ", app.model.live.paused, " ", avant, "/", apres)
+		if sonde % 600 == 0 and app.model.live.paused:
+			print("DIAG arret=", JSON.stringify(regie.arret), " attendu=", JSON.stringify(regie._arret_attendu), " direct.arret=", JSON.stringify(app.model.live.get("direct", {}).get("arret")), " last_command=", str(app.get("last_command")), " waiting=", app.waiting, " tiroir=", regie._tiroir, " pause_envoyee=", regie.get("_pause_envoyee"), " retenu=", not regie._retenu.is_empty(), " atBreak=", app.model.live.get("atBreak"), " scene=", JSON.stringify(app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")), " contexte=", str(app.contextual_director.kind) if app.get("contextual_director") != null else "?")
+			print("DIAG suivi=", JSON.stringify(regie.suivi.slice(-6)))
+			print("DIAG live.keys=", app.model.live.keys(), " decision=", JSON.stringify(app.model.live.get("decision")), " pending=", JSON.stringify(app.model.live.get("pendingDecision")), " erreur=", str(app.get("last_error")))
+			if sonde >= 6000: break
 		if not reprise and not app.waiting and regie.etat != regie.JEU:
 			reprise = true
 			if app.model.live.paused: app._command("pause", {"paused": false})
