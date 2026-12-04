@@ -79,6 +79,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		m.set_meta("generation_carriere", int(m.get_meta("generation_carriere", 0)) + 1)
 		m.queued_action.clear()
 		if m.has_meta("club_mail_reply_navigation"): m.remove_meta("club_mail_reply_navigation")
+		# Panneau d'attente laissé par une action de l'ancienne carrière (sauvegarde, avance) mise en file puis abandonnée.
+		if not live_opening: m.command_wait_overlay.dismiss()
 	# Le pont émet ensuite command_failed pour ce refus accompagné d'un modèle confirmé.
 	if not response_ok and not m.queued_action.is_empty(): m.set_meta(ROLE_QUEUE_REFUSAL, true)
 	# Décision suivante déjà en file et déjà affichée : elle reste affichée jusqu'à sa propre réponse.

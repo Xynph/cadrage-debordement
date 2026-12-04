@@ -104,9 +104,10 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	var bridge: NativeEngineBridge = app.get("bridge") as NativeEngineBridge if "bridge" in app else null
 	# Devis ouvert dans une carrière : jamais envoyé à une autre (sauvegarde chargée entre-temps).
 	var carriere: Array = [U.career_identity(app.model), app.get_meta("generation_carriere", 0)]
+	var autre_carriere := func() -> bool: return [U.career_identity(app.model), app.get_meta("generation_carriere", 0)] != carriere
 	var blocked := func() -> bool:
 		if phase.blocked or not bool(quote.get("available",false)) or app.waiting or not app._live().is_empty(): return true
-		if [U.career_identity(app.model), app.get_meta("generation_carriere", 0)] != carriere: return true
+		if autre_carriere.call(): return true
 		if not is_instance_valid(bridge): return false
 		var current := ProjectionJoueurs.player(app.model, player_id)
 		return current.get("contractEnd") != player.get("contractEnd") or not bool(current.get("renewal", {}).get("available", false))
@@ -193,6 +194,7 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	body.add_child(action)
 	var transfer := Budget.data(app.model)
 	var reason: Control
+	var rallonge: Button
 	if blocked.call() and not phase.blocked:
 		reason = C.wrap(str(quote.get("reason","Cette offre ne peut pas être envoyée dans la situation actuelle.")),18,C.ALERT)
 		reason.name = "ContractBlockedReason"
@@ -201,7 +203,8 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 		var extension := Budget.extension_for_refusal(transfer, quote.get("fee"), quote.get("reason","")) if recruiting and not bool(quote.get("available",false)) else 0
 		if extension > 0:
 			var ask := C.button(Budget.extension_button(extension, transfer),func(): pass)
-			ask.pressed.connect(func(): _ask_extension(app,dialog,body,ask,player,transfer,extension))
+			rallonge = ask
+			ask.pressed.connect(func(): if not autre_carriere.call(): _ask_extension(app,dialog,body,ask,player,transfer,extension))
 			ask.name = "ContractTransferBudgetExtension"
 			ask.add_theme_font_size_override("font_size",C.px(18))
 			ask.disabled = app.waiting or not app._live().is_empty() or Budget.extension_closed(transfer) != ""
@@ -231,6 +234,7 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 		years.editable = not indisponible
 		reuse.disabled = indisponible or negotiation.get("status") != "counter"
 		if reason != null: reason.visible = indisponible
+		if is_instance_valid(rallonge) and autre_carriere.call(): rallonge.disabled = true
 		dialog.get_cancel_button().text = "FERMER" if indisponible else "ANNULER"
 	ctx["maj_signature"] = maj_signature
 	maj_signature.call(true)
