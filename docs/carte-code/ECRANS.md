@@ -159,6 +159,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Rivalités | `ui/immersive08/rivalry_canvas.gd` | `build` L35 |
 | Europe | `ui/immersive08/europe_canvas.gd` | `build` L40 |
 | Sélections / nationale | `ui/international_view.gd`, `ui/national_sheet.gd` | `build`, `calendar` |
+| · Sélections › Feuille de match (écran Composition du club pour la sélection, relais `Relais`) | `ui/immersive08/tactics_nation.gd` (page dédiée : `shell._dedicated_page` → `TacticsNation.active` ; branche `Selection.nation(app)` dans `tactics_canvas.gd` et `tactics_vertical.gd`) | `build`, `modele`, `feuille_apres`, `entete`, `panneau` |
 | · Sélections › Offres (postes de sélectionneur) | `ui/selections_visuel.gd` | `offres`, `_ligne_offre` |
 | · Sélections › Compétitions › Rencontres (liste compacte, filtres, t.a.b.) | `ui/selections_rencontres.gd` (appelé par `international_view._editions`, mode 1 ; clic = `agenda_calendrier._detail`) | `vue`, `lignes`, `haut_entier` |
 
