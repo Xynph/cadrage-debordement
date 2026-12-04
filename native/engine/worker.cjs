@@ -430,11 +430,18 @@ function createBridge(options={}){
   try{if(options.dailyCalendar)run('nativeEnableDailyCalendar()');national.initialize(seed);updatePressPolicy();}
   catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
   let resumeCheckpoint=null;
-  const noterAdaptation=()=>{resumeCheckpoint={profile:loadedProfile,replaySeed:seed,replayClock:clock,text:run('JSON.stringify(createSaveDocument())'),...JSON.parse(run('JSON.stringify({club:S.clubs[S.club].name,season:S.season,round:S.round??0})'))};};
+  const noterAdaptation=()=>{resumeCheckpoint={profile:loadedProfile,replaySeed:seed,replayClock:clock,state:run('JSON.stringify(S)'),...JSON.parse(run('JSON.stringify({club:S.clubs[S.club].name,season:S.season,round:S.round??0})'))};};
   if(loadedProfile&&!profileError&&peek('!!S')){
    const original=JSON.parse(loadedProfile.toString('utf8')).store['bdt-v1'];
    if(original!==run('JSON.stringify(S)'))noterAdaptation();
   }
+  const exportResume=(state,replaySeed,replayClock)=>{
+   const currentSeed=seed,currentClock=clock;
+   seed=replaySeed;clock=replayClock;
+   ctx.nativeResumeText=state;
+   try{return run('JSON.stringify(createSaveDocument(JSON.parse(nativeResumeText)))');}
+   finally{delete ctx.nativeResumeText;seed=currentSeed;clock=currentClock;}
+  };
   // Copie de reprise de la carrière ouverte avant son remplacement. L'import compresse ce même texte pour
   // « bdt-before-import » et réutilise ainsi le document déjà créé.
   const protectCurrent=(reason,replaySeed=seed,replayClock=clock)=>{
@@ -885,7 +892,12 @@ function createBridge(options={}){
    try{
     mark('profil_texte');write(temp,text);mark('ecriture_fsync');
     profileSafetyFactory.checkProfileSize(temp);
-    if(resumeCheckpoint)profileSafety.checkpoint({...resumeCheckpoint,reason:'adaptation-reprise'});
+    if(resumeCheckpoint){
+     const {state,...checkpoint}=resumeCheckpoint;
+     // Garder le point de reprise d'avant le journal et les décisions du manager.
+     const text=()=>exportResume(state,checkpoint.replaySeed,checkpoint.replayClock);
+     profileSafety.checkpoint({...checkpoint,text,reason:'adaptation-reprise'});
+    }
     // Journal : empreinte du profil à publier, marquée avant le renommage (voir action-journal.cjs, « publication »).
     if(journal){const hash=createHash('sha256');for(const chunk of text)hash.update(chunk,'utf8');digest=hash.digest('hex');journal.markPublication(digest);mark('journal');}
     if(fs.existsSync(file)){
@@ -1171,7 +1183,13 @@ function createBridge(options={}){
     }
     if(command==='shutdown'){const model=snapshotRaw();close();return {id,ok:true,model:projectKnowledge(model)};}
     if(command==='remove_checkpoint'){const receipt=profileSafety.remove(payload.id,payload.confirmed);const model=snapshotRaw();model.meta.profileSafetyReceipt=receipt;return {id,ok:true,model:projectKnowledge(model)};}
-    if(command==='restore_checkpoint'){if(payload.confirmed!==true)throw Error('Confirmation explicite requise pour reprendre cette copie.');restoring=profileSafety.load(payload.id);command='import';payload={...payload,text:restoring.text};}
+    if(command==='restore_checkpoint'){
+     if(payload.confirmed!==true)throw Error('Confirmation explicite requise pour reprendre cette copie.');
+     restoring=profileSafety.load(payload.id);
+     command='import';
+     const text=restoring.legacy?exportResume(restoring.stateText,restoring.seed,restoring.clock):restoring.text;
+     payload={...payload,text};
+    }
     const advancesCareer=PRESS_PROGRESSION.has(command)||command==='match_talk_continue'&&payload.phase==='post';
     updatePressPolicy();
     if(national.isNationalOnly()&&!NATIONAL_ONLY_COMMANDS.has(command))throw Error('Cette décision est réservée au manager d’un club.');

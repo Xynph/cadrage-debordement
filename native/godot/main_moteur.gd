@@ -157,6 +157,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			m.match_screen.update_frame(m.model)
 		# Changement d'écran, de boîte de réception, de carrière ou avance du calendrier : toujours le rendu complet.
 		else: m._refresh_after_response(response_ok, reset_career_ui or mentorat_affecte or coque_change or pret_actualise or m.route != route_before or not reception_id.is_empty() or received_command in ["next_season", "finish_round", "advance_day", CareerProgression.CONTINUE_COMMAND] or SeasonPreparation.is_advance(received_command))
+	if response_ok and received_command == "epcr_preview": Immersive.EuropePage.recevoir_modele(value, m)
 	if m.bridge.last_response_ok:
 		if is_instance_valid(m.status):
 			m.status.text = m._status_line_text()
@@ -372,6 +373,7 @@ static func failed(m: Control, message: String) -> void:
 	if is_instance_valid(m.soundscape): m.soundscape.notify_error()
 	if m.decision_feedback != null: m.decision_feedback.complete(m.last_command, false, m.model)
 	m.waiting = false
+	if m.last_command == "epcr_preview": Immersive.EuropePage.recevoir_echec(message, m)
 	# Requête refusée : une fiche cliquée pendant l'attente n'est pas ouverte après coup.
 	if is_instance_valid(m.navigation_controller): m.navigation_controller._differee = []
 	if SeasonPreparation.is_advance(m.last_command): SeasonPreparation.show_pending(m, false)
