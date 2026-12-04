@@ -1,0 +1,30 @@
+::group::tests/frontrow-grille-soins-apres-carton.cjs
+Soins après un carton de première ligne : effectifs de la grille World Rugby, puis retour à 15.
+CD_CPU_PROFILE suite=tests/frontrow-grille-soins-apres-carton.cjs user_s=47.10 system_s=1.17 wall_s=39.62 cpu_pct=121% max_rss_kb=1494416
+PASS tests/frontrow-grille-soins-apres-carton.cjs (40 s)
+::endgroup::
+::group::tests/stats-entracte-ancien-direct-worker.cjs
+Ancien direct, lecteur du worker : l’entracte compte le rouge de 20 minutes comme un jaune.
+CD_CPU_PROFILE suite=tests/stats-entracte-ancien-direct-worker.cjs user_s=80.46 system_s=3.98 wall_s=70.55 cpu_pct=119% max_rss_kb=2701240
+PASS tests/stats-entracte-ancien-direct-worker.cjs (71 s)
+::endgroup::
+::group::tests/banc-panneau-ancien-texte.cjs
+Panneau du banc : textes de main en ancien régime, textes du banc v1 sinon.
+CD_CPU_PROFILE suite=tests/banc-panneau-ancien-texte.cjs user_s=79.62 system_s=2.07 wall_s=64.93 cpu_pct=125% max_rss_kb=2715884
+PASS tests/banc-panneau-ancien-texte.cjs (65 s)
+::endgroup::
+::group::tests/frontrow-carence-blessures-jaune.cjs
+Carence sur blessures puis jaune : 14, 13, puis 14 à la fin du jaune.
+CD_CPU_PROFILE suite=tests/frontrow-carence-blessures-jaune.cjs user_s=43.55 system_s=1.26 wall_s=35.43 cpu_pct=126% max_rss_kb=1115988
+PASS tests/frontrow-carence-blessures-jaune.cjs (35 s)
+::endgroup::
+::group::tests/stats-entracte-ancien-direct.cjs
+Ancien direct : entracte et feuille finale comptent le rouge de 20 minutes comme un jaune.
+CD_CPU_PROFILE suite=tests/stats-entracte-ancien-direct.cjs user_s=39.71 system_s=0.99 wall_s=32.43 cpu_pct=125% max_rss_kb=1370532
+PASS tests/stats-entracte-ancien-direct.cjs (32 s)
+::endgroup::
+::group::tests/banc-huit-definitifs.cjs
+Huit définitifs, aucun retour tactique, remplacement du rouge après vingt minutes.
+CD_CPU_PROFILE suite=tests/banc-huit-definitifs.cjs user_s=38.09 system_s=1.23 wall_s=31.20 cpu_pct=126% max_rss_kb=1640716
+PASS tests/banc-huit-definitifs.cjs (32 s)
+::endgroup::

@@ -1,0 +1,6 @@
+tests/frontrow-grille-soins-apres-carton.cjs
+tests/stats-entracte-ancien-direct-worker.cjs
+tests/banc-panneau-ancien-texte.cjs
+tests/frontrow-carence-blessures-jaune.cjs
+tests/stats-entracte-ancien-direct.cjs
+tests/banc-huit-definitifs.cjs
