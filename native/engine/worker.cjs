@@ -1784,6 +1784,8 @@ function createBridge(options={}){
      const a=actions[i];poserAncien(i);seed=a.s>>>0;peek('nativeSectionsFresh=false');projectionCache.clear();
      const version=regimeDe(a);
      if(![-3,-2,-1,1,versionContrats].includes(version)){reason=a.c+' : version des contrats inconnue';return i;}
+     // Version de renvoi inconnue : comme une version des contrats inconnue, les décisions qui précèdent restent reprises.
+     if(a.renvoiScoreVersion!==undefined&&a.renvoiScoreVersion!==1){reason=a.c+' : version du renvoi après des points invalide';return i;}
      if(i===0&&version===-1)run('nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE)');
      if(adapter&&version>0){run('nativeCorrigerContrats()');adapter=false;}
      ctx.nativeContractRulesVersion=version;ctx.nativeJournalReplay=true;

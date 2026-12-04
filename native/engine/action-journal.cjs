@@ -132,7 +132,7 @@ function createJournal(dataDir) {
     const actions = [];
     for (const line of lines.slice(start + 1)) {
       if (line && typeof line.publication === 'string') continue;
-      if (!line || typeof line.c !== 'string' || !Number.isFinite(line.k) || !Number.isInteger(line.s) || !Number.isInteger(line.e) || (line.renvoiScoreVersion !== undefined && line.renvoiScoreVersion !== 1)) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
+      if (!line || typeof line.c !== 'string' || !Number.isFinite(line.k) || !Number.isInteger(line.s) || !Number.isInteger(line.e)) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
       actions.push(line);
     }
     entries = actions.length;
