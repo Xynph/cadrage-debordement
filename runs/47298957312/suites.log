@@ -1,0 +1,65 @@
+::group::tests/godot-comparateur-joueurs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+DIAG Effectif 1440p : fenêtre=(2560, 1440) vert=11
+DIAG Fiche joueur 1440p : fenêtre=(2560, 1440) vert=11
+DIAG Marché contre effectif 1440p : fenêtre=(2560, 1440) vert=9
+DIAG Effectif 720p : fenêtre=(1280, 720) vert=11
+DIAG Fiche joueur 720p : fenêtre=(1280, 720) vert=11
+DIAG Marché contre effectif 720p : fenêtre=(1280, 720) vert=9
+COMPARATEUR ÉCRANS : 93 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+ok 1 - Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+  ---
+  duration_ms: 446.271143
+  type: 'test'
+  ...
+# Subtest: Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+ok 2 - Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+  ---
+  duration_ms: 55271.253505
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55725.546276
+CD_CPU_PROFILE suite=tests/godot-comparateur-joueurs.cjs user_s=45.52 system_s=3.95 wall_s=55.86 cpu_pct=88% max_rss_kb=1221308
+PASS tests/godot-comparateur-joueurs.cjs (56 s)
+::endgroup::
+::group::tests/godot-recruitment-comparison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARAISON RECRUTEMENT : 97 contrôles ; 0 échecs
+
+Preuves comparaison : /tmp/tmp.ruEbKabAnV/suite.AcK5Ne/oval-comparison-UQYMpp
+TAP version 13
+# Subtest: Comparaison recrutement : deux candidats, recherche, écarts, clavier et lecture sans mutation
+ok 1 - Comparaison recrutement : deux candidats, recherche, écarts, clavier et lecture sans mutation
+  ---
+  duration_ms: 52856.406398
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52864.158779
+CD_CPU_PROFILE suite=tests/godot-recruitment-comparison.cjs user_s=57.72 system_s=2.67 wall_s=52.89 cpu_pct=114% max_rss_kb=1696616
+PASS tests/godot-recruitment-comparison.cjs (53 s)
+::endgroup::
