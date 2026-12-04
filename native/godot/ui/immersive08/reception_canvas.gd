@@ -406,6 +406,20 @@ static func open_next_unread(app: Control, skip_id: String = "") -> bool:
 	else: app._navigate("Réception")
 	return true
 
+## Vue « À faire » : courrier qui suit `id` dans la file affichée (au bout de la file : le premier restant) ; {} s'il n'en
+## reste aucun. À lire AVANT d'envoyer la réponse, tant que `id` est encore dans la file.
+static func suivant_a_faire(app: Control, id: String) -> Dictionary:
+	var state := _state(app)
+	var visible := _messages(app).filter(func(message: Dictionary): return _visible(message, state) and Reading.status(message, app.model).key == "todo")
+	if state.oldest_first: visible.reverse()
+	var order := _display_order(app, visible, state)
+	var file: Array = []
+	for entry: Dictionary in _entries(app, order.items, int(order.pinned), state.oldest_first): file.append_array(entry.messages)
+	var rang := file.find_custom(func(message: Dictionary): return message.id == id)
+	for message: Dictionary in file.slice(rang + 1) + file.slice(0, maxi(rang, 0)):
+		if message.id != id: return message
+	return {}
+
 ## Courriers d'information non lus parmi `messages` : jamais une décision (« À faire », « En attente »),
 ## ni une priorité (invitation de presse ou avis de calendrier en attente, courrier de sélection).
 static func markable_read(app: Control, messages: Array) -> Array[Dictionary]:

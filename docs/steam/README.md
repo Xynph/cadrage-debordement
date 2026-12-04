@@ -26,7 +26,7 @@ python scripts/build-steam.py --sdk E:\Cadrage-Debordement\outils\godot --output
 
 Sortie :
 
-- `steam/content/` : le jeu tel qu'il sera installé chez le joueur (`RugbyLegacy27.exe`, `runtime/`, `engine/`, `Licences/`, `Packs/`) ;
+- `steam/content/` : le jeu tel qu'il sera installé chez le joueur (`RugbyLegacy27.exe`, `runtime/`, `engine/`, `Licences/`, `Personnalisation/`) ;
 - `steam/scripts/app_build.vdf` et `depot_build_windows.vdf` ;
 - `steam/TELEVERSER.txt` : la commande steamcmd à lancer soi-même et la liste de ce qui manque.
 

@@ -20,6 +20,7 @@ const MainDialogues = preload("res://main_dialogues.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const FicheClub = preload("res://ui/immersive08/club_sheet_canvas.gd")
+const AccueilPages = preload("res://ui/immersive08/accueil_pages.gd")
 const ManagerPlanning = preload("res://ui/manager_planning.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
@@ -37,6 +38,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	# A queued action can replace last_command below; keep this response's identity.
 	var received_command: String = m.last_command
 	var response_ok: bool = m.bridge.last_response_ok
+	var retour_creation: bool = response_ok and received_command == "pack_select" and m.pending_route == "Création" and AccueilPages.depuis_creation(m)
 	# `reopened` vaut aussi vrai quand le moteur repart sans carrière (« Nouvelle carrière »).
 	var sauvegarde_ouverte: bool = (response_ok and received_command == "career_slots"
 		and m.bridge.last_response_reopened and value.get("club") is Dictionary)
@@ -140,6 +142,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var contextual_handled: bool = is_instance_valid(m.contextual_director) and m.contextual_director.sync(received_command, response_ok)
 	if contextual_handled:
 		pass
+	elif retour_creation:
+		AccueilPages.fermer(m)
 	elif m.last_command == "tick" and m.route not in ["Accueil", "Création"]:
 		m._update_live_bar()
 		if m.route == "Bureau": Immersive.Office.update_live_card(m)
@@ -153,6 +157,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			m.match_screen.update_frame(m.model)
 		# Changement d'écran, de boîte de réception, de carrière ou avance du calendrier : toujours le rendu complet.
 		else: m._refresh_after_response(response_ok, reset_career_ui or mentorat_affecte or coque_change or pret_actualise or m.route != route_before or not reception_id.is_empty() or received_command in ["next_season", "finish_round", "advance_day", CareerProgression.CONTINUE_COMMAND] or SeasonPreparation.is_advance(received_command))
+	if response_ok and received_command == "epcr_preview": Immersive.EuropePage.recevoir_modele(value, m)
 	if m.bridge.last_response_ok:
 		if is_instance_valid(m.status):
 			m.status.text = m._status_line_text()
@@ -368,6 +373,7 @@ static func failed(m: Control, message: String) -> void:
 	if is_instance_valid(m.soundscape): m.soundscape.notify_error()
 	if m.decision_feedback != null: m.decision_feedback.complete(m.last_command, false, m.model)
 	m.waiting = false
+	if m.last_command == "epcr_preview": Immersive.EuropePage.recevoir_echec(message, m)
 	# Requête refusée : une fiche cliquée pendant l'attente n'est pas ouverte après coup.
 	if is_instance_valid(m.navigation_controller): m.navigation_controller._differee = []
 	if SeasonPreparation.is_advance(m.last_command): SeasonPreparation.show_pending(m, false)
