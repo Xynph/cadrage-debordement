@@ -74,6 +74,11 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	SquadViews.U.remember(m)
 	m.model = value
 	m.optimistic_edits = []
+	# Décisions mises en file dans la carrière quittée (désignations, réponse de courrier…) : jamais envoyées à la nouvelle.
+	if career_changed:
+		m.set_meta("generation_carriere", int(m.get_meta("generation_carriere", 0)) + 1)
+		m.queued_action.clear()
+		if m.has_meta("club_mail_reply_navigation"): m.remove_meta("club_mail_reply_navigation")
 	# Le pont émet ensuite command_failed pour ce refus accompagné d'un modèle confirmé.
 	if not response_ok and not m.queued_action.is_empty(): m.set_meta(ROLE_QUEUE_REFUSAL, true)
 	# Décision suivante déjà en file et déjà affichée : elle reste affichée jusqu'à sa propre réponse.

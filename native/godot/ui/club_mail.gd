@@ -167,8 +167,13 @@ static func after_reply(app: Control) -> void:
 		if is_instance_valid(app.navigation_controller) and revision != app.navigation_controller.navigation_revision: return
 	var receipt: Variant = app.model.get("meta", {}).get("clubMailReply")
 	if app.route == "Réception" and receipt is Dictionary and receipt.get("ouvrir", false):
-		var selected := str(app.management_ui.get("reception", {}).get("selected", ""))
-		if selected.is_empty() or selected != str(receipt.get("id", "")): return
+		var reception: Dictionary = app.management_ui.get("reception", {})
+		var selected := str(reception.get("selected", ""))
+		var auto: Variant = reception.get("selection_apres_reponse")
+		reception.erase("selection_apres_reponse")
+		# Courrier suivant ouvert par la file « À faire » au clic : ce n'est pas un autre choix du manager.
+		var choix_file: bool = auto is Dictionary and str(auto.get("mail", "")) == str(receipt.get("id", "")) and str(auto.get("selected", "")) == selected
+		if not choix_file and (selected.is_empty() or selected != str(receipt.get("id", ""))): return
 		open_screen(app, str(receipt.get("ecran", "")), str(receipt.get("joueur", "")) if receipt.get("joueur") is String else "")
 
 ## Type de blessure d'un joueur (moteur : club-mail.cjs, données « blessures ») ; « Blessure » si inconnu

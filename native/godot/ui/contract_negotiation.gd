@@ -102,8 +102,11 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	var phase := state_text(quote)
 	var player_id := str(player.id)
 	var bridge: NativeEngineBridge = app.get("bridge") as NativeEngineBridge if "bridge" in app else null
+	# Devis ouvert dans une carrière : jamais envoyé à une autre (sauvegarde chargée entre-temps).
+	var carriere: Array = [U.career_identity(app.model), app.get_meta("generation_carriere", 0)]
 	var blocked := func() -> bool:
 		if phase.blocked or not bool(quote.get("available",false)) or app.waiting or not app._live().is_empty(): return true
+		if [U.career_identity(app.model), app.get_meta("generation_carriere", 0)] != carriere: return true
 		if not is_instance_valid(bridge): return false
 		var current := ProjectionJoueurs.player(app.model, player_id)
 		return current.get("contractEnd") != player.get("contractEnd") or not bool(current.get("renewal", {}).get("available", false))
