@@ -127,7 +127,7 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 				_disponibilite(D.panel(page,Rect2(DROITE_X,top,DROITE,300),"","","","PlayerAvailabilityCard"),app,player,source)
 				_valeur(D.panel(page,Rect2(DROITE_X,top+316,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player))
 				if source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
-				else: _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
+				elif source=="academy": _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
 		2:
 			_usage(D.panel(page,Rect2(0,top,1670,270),"PERFORMANCES DE LA SAISON","trophy"),app,player)
 			FicheStatsPoste.construire(D.panel(page,Rect2(0,top+286,1670,252),"PERFORMANCES PAR POSTE","","","PlayerPosteStats"),app,player,_competition)
@@ -263,7 +263,7 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 static func _ouvrir(app: Control, id: String, source: String) -> void:
 	if id.is_empty(): return
 	var kind: String = {"squad":"player","market":"market","academy":"academy"}.get(source,"player")
-	app.navigation_controller.open_entity({"kind":kind,"id":id})
+	app.navigation_controller.open_entity({"kind":kind,"id":id,"selection":true} if source=="selection" else {"kind":kind,"id":id})
 
 static func _bandeau(page: Control, app: Control, player: Dictionary, source: String) -> void:
 	var hero:=D.panel(page,Rect2(0,52,2248,210),"","","","FullPlayerHero")

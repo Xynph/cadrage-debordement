@@ -16,21 +16,26 @@ const NotesMatch = preload("res://ui/notes_match.gd")
 ## Sources d'une fiche : effectif professionnel, marché des joueurs, Espoirs du centre de formation.
 const SOURCES := ["squad", "market", "academy"]
 ## Route de l'écran d'origine de chaque source (retour, fil d'Ariane).
-const ROUTES := {"squad":"Effectif", "market":"Recrutement", "academy":"Formation"}
-const RETOURS := {"squad":"Retour à l’effectif", "market":"Retour au recrutement", "academy":"Retour à la formation"}
+## « selection » : convoqué de SA sélection, fiche ouverte depuis la feuille de match (hors SOURCES : jamais cherché seul).
+const ROUTES := {"squad":"Effectif", "market":"Recrutement", "academy":"Formation", "selection":"Sélections"}
+const RETOURS := {"squad":"Retour à l’effectif", "market":"Retour au recrutement", "academy":"Retour à la formation", "selection":"Retour à la feuille de match"}
 
 static func _personnes(app: Control, source: String) -> Array:
 	match source:
 		"squad": return app.model.get("squad", [])
 		"market": return app.model.get("market", [])
 		"academy": return app.model.get("decisions", {}).get("development", {}).get("academy", [])
+		"selection":
+			# Convoqués de la sélection dirigée (knowledge.selection, posé par le moteur) ; jamais un autre joueur.
+			var inter: Variant = app.model.get("international")
+			return (inter.get("squad", []) if inter is Dictionary else []).filter(func(p: Variant): return p is Dictionary and p.get("knowledge") is Dictionary and p.knowledge.get("selection", false) == true)
 	return []
 
 ## Joueur projeté et sa source ; `source` vide : effectif d'abord, puis marché, puis Espoirs.
 static func trouver(app: Control, id: String, source: String = "") -> Dictionary:
 	if id.is_empty(): return {}
 	if source == "adverse": return adverse(app, id)
-	for candidate: String in ([source] if source in SOURCES else SOURCES):
+	for candidate: String in ([source] if source in SOURCES or source == "selection" else SOURCES):
 		for person: Variant in _personnes(app, candidate):
 			if person is Dictionary and str(person.get("id", "")) == id: return {"joueur":person, "source":candidate}
 	return {}
@@ -95,6 +100,7 @@ static func libelle_liste(app: Control, source: String) -> String:
 		var lecture: Variant = app.management_ui.get("roster")
 		var tri := str(lecture.get("sort", "Poste")) if lecture is Dictionary else "Poste"
 		return "tri : " + tri.to_lower()
+	if source == "selection": return "convoqués"
 	return "pistes du marché" if source == "market" else "Espoirs du centre"
 
 ## Statut de feuille lisible : « titulaire n° 2 », « remplaçant n° 18 », « hors groupe » ; vide hors effectif.

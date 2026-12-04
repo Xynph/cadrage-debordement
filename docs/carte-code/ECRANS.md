@@ -110,7 +110,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | · Coût de l'offre, observation | `ui/immersive08/recruitment_cout.gd` | `_cout`, `_confirmer_observation`, `_observer` |
 | · Ligne d'une piste | `ui/immersive08/recruitment_lignes.gd` | `_row`, `_cellule`, `_observation_text` |
 | · Tableau, tri, rafraîchissement | `ui/immersive08/recruitment_tableau.gd` | `_table`, `_columns_for`, `_entetes`, `_filtered`, `_refresh`, `_input` |
-| Fiche piste / Espoir | `ui/immersive08/fiche_page.gd` | `build` L19 |
+| Fiche piste / Espoir / convoqué de la sélection (source `selection`, route Sélections ; `convoque` : données lues à l’affichage dans la fiche du club) | `ui/immersive08/fiche_page.gd` | `build` L19 |
 | Négociation contrat, offres | `ui/contract_negotiation.gd`, `negociation_agent.gd`, `offre_guidee.gd`, `offre_visuelle.gd` | `open` L71 |
 | Marché inter-clubs : page à lignes (filtres, tri, pré-contrat en clic direct) ; entrées `open` | `ui/immersive08/marche_entre_clubs.gd`, `ui/interclub_market_view.gd` | `construire`, `_lignes`, `_vue_precontrat` / `open` |
 | Budget transferts | `ui/transfer_budget.gd` | — |

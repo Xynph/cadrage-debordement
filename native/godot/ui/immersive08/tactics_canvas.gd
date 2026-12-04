@@ -239,7 +239,10 @@ static func clavier(app: Control, event: InputEvent, slot: int, carte: Control) 
 		KEY_ENTER, KEY_KP_ENTER:
 			if not touche.shift_pressed or person.is_empty(): return
 			carte.accept_event()
-			app.navigation_controller.open_entity({"kind":"player", "id":id})
+			var cible := {"kind":"player", "id":id}
+			# Feuille de la sélection (relais, tactics_nation.gd) : même fiche que le clic sur le nom (tactics_kit.nom).
+			if app.get("tactics_nation") != null: cible.selection = true
+			app.navigation_controller.open_entity(cible)
 		KEY_DELETE:
 			if person.is_empty() or not Selection.editable(app): return
 			carte.accept_event()

@@ -1,5 +1,6 @@
 extends RefCounted
-## Page « Fiche joueur » d'une piste du marché (route Recrutement) ou d'un Espoir (route Formation) : l'état de lecture
+## Page « Fiche joueur » d'une piste du marché (route Recrutement), d'un Espoir (route Formation) ou d'un convoqué
+## de la sélection (route Sélections) : l'état de lecture
 ## `management_ui.fiche_joueur = {id, source}` (posé par navigation_controller.open_entity, gardé par l'historique)
 ## remplace l'écran d'origine par la fiche complète (player_canvas.gd). L'effectif garde son entrée historique
 ## (méta `immersive08_full_player`).
@@ -7,30 +8,47 @@ const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const PlayerCanvas = preload("res://ui/immersive08/player_canvas.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const C = preload("res://ui/immersive08/components.gd")
+const Prospect = preload("res://ui/prospect_profile.gd")
 
-## Fiche demandée pour la route affichée : {joueur, source} ou {}.
+## Fiche demandée pour la route affichée : {joueur, source} ou {}. Source « selection » : convoqué de SA sélection,
+## fiche ouverte depuis la feuille de match (route Sélections), données complètes lues à l'affichage (convoque).
 static func actuelle(app: Control) -> Dictionary:
 	var etat: Variant = app.management_ui.get("fiche_joueur")
 	if not etat is Dictionary: return {}
 	var source := str(etat.get("source", ""))
-	if source not in ["market", "academy"] or str(Commune.ROUTES.get(source, "")) != app.route: return {}
+	if source not in ["market", "academy", "selection"] or str(Commune.ROUTES.get(source, "")) != app.route: return {}
 	var trouve := Commune.trouver(app, str(etat.get("id", "")), source)
-	if etat.get("selection", false) == true and not trouve.is_empty(): trouve.joueur = convoque(app, trouve.joueur)
+	if source == "selection" and not trouve.is_empty(): trouve.joueur = convoque(app, trouve.joueur)
 	return trouve
 
-## Fiche ouverte depuis la feuille de la sélection (décision de Léo, 04/12/2026) : le Niveau d'un convoqué de SA sélection
-## (knowledge.selection, posé par le moteur) est celui de la feuille ; tout autre joueur reste tel que le marché le voit.
-static func convoque(app: Control, joueur: Dictionary) -> Dictionary:
-	var inter: Variant = app.model.get("international")
-	for person: Variant in (inter.get("squad", []) if inter is Dictionary else []):
-		if not person is Dictionary or str(person.get("id", "")) != str(joueur.get("id", "")): continue
-		var savoir: Variant = person.get("knowledge")
-		if not savoir is Dictionary or savoir.get("selection", false) != true: return joueur
-		var copie := joueur.duplicate()
-		for cle: String in ["rating", "ratingRange", "knowledge"]:
-			if person.has(cle): copie[cle] = person[cle]
-		return copie
-	return joueur
+## Convoqué de SA sélection (knowledge.selection, posé par le moteur ; décision de Léo, 04/12/2026) : données complètes
+## lues à l'affichage seulement, sous les règles de connaissance de la fiche d'un joueur d'un autre club. Joueur d'un
+## autre club : sa ligne de la fiche de son club (commande de lecture seule `club_sheet`, demandée à la volée si
+## `demander`, comme le dossier d'une piste) ; joueur de notre club : sa ligne de l'effectif ; renfort du vivier : rien.
+## Le Niveau reste celui de la feuille. Tout autre joueur : inchangé. `app` : la coque ou le relais de la feuille.
+static func convoque(app: Control, joueur: Dictionary, demander: bool = true) -> Dictionary:
+	var hote: Control = app.get("reel") if app.get("reel") is Control else app
+	var id := str(joueur.get("id", ""))
+	var person: Dictionary = {}
+	for p: Variant in Commune._personnes(hote, "selection"):
+		if str(p.get("id", "")) == id: person = p
+	if person.is_empty(): return joueur
+	var copie := joueur.duplicate()
+	var ligne: Dictionary = {}
+	for p: Variant in hote.model.get("squad", []):
+		if p is Dictionary and str(p.get("id", "")) == id: ligne = p
+	var club := int(float(str(person.get("clubId", -1))))
+	if ligne.is_empty() and club >= 0:
+		var ClubSheet: Script = load("res://ui/immersive08/club_sheet_canvas.gd")
+		var fiche: Dictionary = ClubSheet.cached(hote, club)
+		if fiche.is_empty() and demander: ClubSheet.request(hote, club)
+		# Même lecture que la mini-fiche d'un joueur adverse (Commune.adverse) : ligne du club, nom du club, origine.
+		if not fiche.is_empty(): ligne = Commune.adverse(hote, id).get("joueur", {})
+	for cle: String in Prospect.CLES_QUALITES + ["contractEnd", "salary", "marketValue", "playerFacts", "club"]:
+		if ligne.has(cle): copie[cle] = ligne[cle]
+	for cle: String in ["rating", "ratingRange", "knowledge"]:
+		if person.has(cle): copie[cle] = person[cle]
+	return copie
 
 static func build(app: Control, canvas: Control) -> void:
 	var trouve := actuelle(app)

@@ -110,7 +110,7 @@ func tester() -> void:
 	for p: Dictionary in app.model.international.get("squad", []):
 		if not camp.has(p.id): continue
 		var piste := {"id": p.id, "name": p.get("name", ""), "rating": null, "ratingRange": null, "knowledge": {"owned": false, "stage": "unobserved"}}
-		var fiche: Dictionary = FichePage.convoque(app, piste)
+		var fiche: Dictionary = FichePage.convoque(app, piste, false)
 		if G.rating_text(fiche) == G.rating_text(p) and G.rating_text(fiche) != "?": vus += 1
 	verifier(vus >= 23, "Fiche ouverte depuis la feuille : Niveau du convoqué comme sur la feuille (%d)" % vus)
 	verifier(FichePage.convoque(app, {"id": "inconnu-hors-selection", "rating": null}).get("rating") == null, "Fiche d'un autre joueur : Niveau inchangé")
@@ -162,7 +162,9 @@ func tester() -> void:
 	jouer = noeud("NationalPlayMatch") as Button
 	verifier(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 10/23", "Feuille partielle : Jouer inactif")
 	await mini_fiche_et_liberer()
+	await donnees_convoques()
 	await captures()
+	await fiche_convoque()
 
 	# Feuille de 23 (premier joueur libre à chaque place) : Jouer actif et le match part.
 	var choix: Dictionary = app.model.international.choicesBySlot
@@ -252,6 +254,165 @@ func mini_fiche_et_liberer() -> void:
 	statut = app.model.international.get("feuille", {})
 	verifier(Array(statut.lineup)[0] == premier and int(statut.compte) == 10, "Feuille inchangée (rien libéré)")
 
+## Données complètes des vrais convoqués (décision de Léo, 04/12/2026) : la mini-fiche d'un convoqué d'un autre club
+## montre ses qualités, son contrat, son salaire et sa valeur exactement comme sa mini-fiche lue dans la fiche de son
+## club (source « adverse », commande `club_sheet`) ; un renfort du vivier reste à « — » ; un non-convoqué ne gagne rien.
+var _convoque_autre := ""
+func donnees_convoques() -> void:
+	var Carte: Script = load("res://ui/carte_joueur_survol.gd")
+	var Commune: Script = load("res://ui/immersive08/fiche_commune.gd")
+	var ClubSheet: Script = load("res://ui/immersive08/club_sheet_canvas.gd")
+	var camp := _camp()
+	var notre := {}
+	for p: Variant in app.model.get("squad", []): if p is Dictionary: notre[str(p.get("id", ""))] = true
+	var autre: Dictionary = {}
+	var renfort: Dictionary = {}
+	for p: Dictionary in app.model.international.get("squad", []):
+		if not camp.has(p.id): continue
+		if p.get("nationalReserve", false) == true:
+			if renfort.is_empty(): renfort = p
+		elif not notre.has(str(p.id)) and autre.is_empty(): autre = p
+	var bilan := "camp %d, effectif du club %d, renforts %d" % [camp.size(), notre.size(), app.model.international.get("squad", []).filter(func(p: Dictionary): return p.get("nationalReserve", false) == true).size()]
+	verifier(not autre.is_empty(), "Feuille : un convoqué d'un autre club (%s)" % bilan)
+	if autre.is_empty(): return
+	var id := str(autre.id)
+	_convoque_autre = id
+	# Mini-fiche (chemin du survol et de la touche I : Carte.montrer sur le relais) ; la fiche du club est demandée à la volée.
+	var carte := await mini_fiche(id)
+	verifier(carte != null, "Mini-fiche du convoqué d'un autre club ouverte")
+	var club := int(float(str(autre.get("clubId", -1))))
+	verifier(club >= 0, "Convoqué d'un autre club : son club est connu (%s)" % str(autre.get("clubId")))
+	if club >= 0 and ClubSheet.cached(app, club).is_empty():
+		await Parcours.command_wait(app, self, verifier, "club_sheet", {"club": club})
+		carte = await mini_fiche(id)
+	var reference_joueur: Dictionary = Commune.adverse(app, id).get("joueur", {})
+	verifier(not reference_joueur.is_empty(), "Le convoqué figure dans la fiche de son club")
+	if carte == null or reference_joueur.is_empty(): return
+	var reference: Control = Carte.construire(app, reference_joueur, "adverse")
+	for i in 3:
+		var nom := "CarteJoueurContrat%d" % i
+		verifier(_texte(carte, nom) == _texte(reference, nom), "%s : « %s » comme la fiche de son club (« %s »)" % [nom, _texte(carte, nom), _texte(reference, nom)])
+	var connues := 0
+	var differentes: Array[String] = []
+	for cle: String in _cles_qualites():
+		var vu := _texte(carte, "CarteJoueurAttribut_" + cle)
+		if vu != "—" and vu != "<absent>": connues += 1
+		if vu != _texte(reference, "CarteJoueurAttribut_" + cle): differentes.append(cle)
+	verifier(connues > 0, "Mini-fiche du convoqué : qualités visibles (%d)" % connues)
+	verifier(differentes.is_empty(), "Mini-fiche du convoqué : qualités comme la fiche de son club (écarts : %s)" % str(differentes))
+	reference.free()
+	# Renfort du vivier : rien de plus (« — » partout). Le rassemblement n'en compte pas toujours.
+	if renfort.is_empty(): print("Feuille sans renfort du vivier : ", bilan)
+	carte = await mini_fiche(str(renfort.id)) if not renfort.is_empty() else null
+	verifier(renfort.is_empty() or carte != null, "Mini-fiche d'un renfort ouverte")
+	if carte != null:
+		var renseigne := 0
+		for i in 3: if _texte(carte, "CarteJoueurContrat%d" % i) != "—": renseigne += 1
+		for cle: String in _cles_qualites(): if _texte(carte, "CarteJoueurAttribut_" + cle) not in ["—", "<absent>"]: renseigne += 1
+		verifier(renseigne == 0, "Renfort du vivier : contrat, salaire, valeur et qualités à « — » (%d renseignés)" % renseigne)
+	# Joueur du même club non convoqué : aucune mini-fiche sur la feuille, aucune donnée ajoutée à sa fiche.
+	var hors := ""
+	for ligne: Variant in ClubSheet.cached(app, club).get("squad", []):
+		if ligne is Dictionary and not camp.has(str(ligne.get("id", ""))): hors = str(ligne.id)
+	verifier(not hors.is_empty(), "Un coéquipier non convoqué")
+	if not hors.is_empty():
+		var relais := noeud("NationalSheetRelay")
+		verifier(Carte.montrer(relais, hors, "squad", noeud("LineupSlot01")) == null, "Non-convoqué : pas de mini-fiche sur la feuille")
+		var FichePage: Script = load("res://ui/immersive08/fiche_page.gd")
+		var vu: Dictionary = FichePage.convoque(app, {"id": hors, "rating": null})
+		verifier(not vu.has("attributesV2") and not vu.has("salary") and vu.get("rating") == null, "Non-convoqué : rien ajouté à sa fiche")
+	var relais_fin := noeud("NationalSheetRelay")
+	if relais_fin != null: Carte.cacher(relais_fin)
+
+## Fiche complète d'un convoqué par le vrai chemin (clic sur son nom dans les candidats, puis Maj+Entrée sur un maillot),
+## ouverte dans Sélections (le sélectionneur seul n'a pas de Recrutement) : qualités visibles, puis retour à la feuille.
+func fiche_convoque() -> void:
+	if _convoque_autre.is_empty(): return
+	var id := _convoque_autre
+	var relais := noeud("NationalSheetRelay")
+	var place := -1
+	for slot: Dictionary in relais.get("model").selection.slots:
+		if id in Array(slot.eligibleIds) and place < 0: place = int(slot.slot)
+	verifier(place >= 0, "Une place propose le convoqué")
+	if place < 0: return
+	(noeud("LineupSlot%02d" % (place + 1)) as Button).pressed.emit()
+	for i in 5: await process_frame
+	var nom := noeud("TacticsCandidateName_" + id.validate_node_name()) as Button
+	verifier(nom != null, "Nom du convoqué cliquable dans les candidats")
+	if nom == null: return
+	nom.pressed.emit()
+	var page: Control = null
+	for essai in 3:
+		for i in 5: await process_frame
+		if app.waiting: await attendre_moteur()
+		page = app.find_child("ImmersivePlayerFull", true, false) as Control
+		if page != null and _texte(page, "PlayerDetailedAttribute_passing") not in ["—", "<absent>"]: break
+	verifier(page != null and str(page.get_meta("player_id", "")) == id, "Clic sur le nom : fiche complète du convoqué (%s)" % app.route)
+	if page != null:
+		var connues := 0
+		for cle: String in _cles_qualites(): if _texte(page, "PlayerDetailedAttribute_" + cle) not in ["—", "<absent>"]: connues += 1
+		verifier(connues > 0, "Fiche complète du convoqué : qualités visibles (%d)" % connues)
+	await retour_feuille()
+	# Maj+Entrée sur le n° 1 : même fiche, marquée « sélection ».
+	var premier := str(Array(app.model.international.feuille.lineup)[0])
+	var maillot := noeud("LineupSlot01") as Button
+	maillot.grab_focus()
+	for i in 3: await process_frame
+	for appui in [true, false]:
+		var evenement := InputEventKey.new()
+		evenement.keycode = KEY_ENTER
+		evenement.shift_pressed = true
+		evenement.pressed = appui
+		root.push_input(evenement, true)
+		await process_frame
+	for i in 5: await process_frame
+	var notre: bool = Array(app.model.get("squad", [])).any(func(p: Variant): return p is Dictionary and str(p.get("id", "")) == premier)
+	if not notre:
+		var cible: Variant = app.management_ui.get("fiche_joueur")
+		verifier(cible is Dictionary and str(cible.get("id", "")) == premier and str(cible.get("source", "")) == "selection", "Maj+Entrée sur le n° 1 : fiche du convoqué dans Sélections (%s)" % str(cible))
+	if app.waiting: await attendre_moteur()
+	await retour_feuille()
+
+func retour_feuille() -> void:
+	app.set_meta("immersive08_full_player", false)
+	app.management_ui.erase("fiche_joueur")
+	app.management_ui.international_section = "sheet"
+	app._navigate("Sélections")
+	for i in 5: await process_frame
+	verifier(noeud("NationalSheetRelay") != null, "Retour à la feuille de la sélection")
+
+## Mini-fiche du joueur sur la feuille (Carte.montrer sur le relais, comme le guetteur) ; si elle demande la fiche du club,
+## on attend la réponse (écran redessiné) puis on la rouvre.
+func mini_fiche(id: String) -> Control:
+	var Carte: Script = load("res://ui/carte_joueur_survol.gd")
+	var carte: Control = null
+	for essai in 3:
+		var relais := noeud("NationalSheetRelay")
+		var ancre := noeud("LineupSlot01")
+		if relais == null or ancre == null: return null
+		carte = Carte.montrer(relais, id, "squad", ancre)
+		for i in 5: await process_frame
+		if not app.waiting: return carte if is_instance_valid(carte) else null
+		await attendre_moteur()
+	return carte if is_instance_valid(carte) else null
+
+func _camp() -> Dictionary:
+	var camp := {}
+	for c: Dictionary in app.model.international.get("callups", []):
+		if c.get("nation") == app.model.international.get("nation"):
+			for id: String in c.get("playerIds", []): camp[id] = true
+	return camp
+
+func _cles_qualites() -> Array[String]:
+	var cles: Array[String] = []
+	for groupe: Array in load("res://ui/player_attributes.gd").GROUPS:
+		for paire: Array in groupe[1]: cles.append(str(paire[0]))
+	return cles
+
+func _texte(racine: Node, nom: String) -> String:
+	var n := racine.find_child(nom, true, false)
+	return str(n.text) if n is Label else "<absent>"
+
 func touche(code: Key) -> void:
 	for appui in [true, false]:
 		var evenement := InputEventKey.new()
@@ -288,15 +449,15 @@ func captures() -> void:
 		var image := root.get_texture().get_image()
 		verifier(image.get_size() == taille, "Capture %dx%d (image %s)" % [taille.x, taille.y, str(image.get_size())])
 		image.save_png(dossier.path_join("feuille-selection-%dx%d.png" % [taille.x, taille.y]))
-		if taille.x == 1280:
-			# Mini-fiche ouverte (touche I sur le n° 1).
-			(noeud("LineupSlot01") as Button).grab_focus()
-			for i in 3: await process_frame
-			await touche(KEY_I)
+		# Mini-fiche ouverte sur un VRAI convoqué d'un autre club (pas un renfort du vivier).
+		if not _convoque_autre.is_empty():
+			var carte := await mini_fiche(_convoque_autre)
+			verifier(carte != null, "Capture : mini-fiche du convoqué ouverte (%dx%d)" % [taille.x, taille.y])
 			for i in 10: await process_frame
 			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_png(dossier.path_join("feuille-selection-minifiche-1280x720.png"))
-			(noeud("LineupSlot01") as Button).grab_focus()
-			await touche(KEY_I)
+			root.get_texture().get_image().save_png(dossier.path_join("feuille-selection-minifiche-%dx%d.png" % [taille.x, taille.y]))
+			var relais := noeud("NationalSheetRelay")
+			if relais != null: load("res://ui/carte_joueur_survol.gd").cacher(relais)
 	root.size = Vector2i(1920, 1080)
+	DisplayServer.window_set_size(root.size)
 	for i in 5: await process_frame

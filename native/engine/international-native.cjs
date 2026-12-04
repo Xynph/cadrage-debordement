@@ -602,7 +602,11 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       const connus = new Set(overview.callups.filter(camp => camp.nation === managed.nation && camp.from <= date && date <= camp.through)
         .flatMap(camp => camp.playerIds));
       if (overview.choicesBySlot) for (const id of storedSheet(profile, overview.choicesBySlot)) if (id) connus.add(id);
-      const marquer = p => connus.has(p.id) ? {...p,connuSelection:true} : p;
+      // Club du convoqué (renfort du vivier : aucun) : l'interface lit à l'affichage sa ligne de la fiche de son club
+      // (commande club_sheet, mêmes règles de connaissance que la fiche d'un joueur d'un autre club).
+      const clubDe = new Map();
+      for (const p of players) if (connus.has(p.id) && p.clubId != null) clubDe.set(p.id, p.clubId);
+      const marquer = p => connus.has(p.id) ? {...p,connuSelection:true,...(clubDe.has(p.id) ? {clubId:clubDe.get(p.id)} : {})} : p;
       model.international.squad = model.international.squad.map(marquer);
       for (const camp of model.international.callups) if (camp.nation === managed.nation) camp.players = camp.players.map(marquer);
     }
