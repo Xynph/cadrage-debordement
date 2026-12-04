@@ -29,7 +29,10 @@ try {
   assert.equal(partie.notice?.alert, false, partie.notice?.text);
   const { lignes: journal } = partie.suite;
   assert.ok(journal.length >= 8, 'journal complet relu');
-  assert.deepEqual(journal[0], ligneAllerBase, 'la ligne du jeu de base est conservée telle quelle');
+  // La reprise réécrit les lignes rejouées avec leur marque des comptes (`vDettes`, 0 pour le jeu de base, worker.cjs).
+  const { vDettes, ...ligneBase } = journal[0];
+  assert.equal(vDettes, 0, 'marque des comptes du jeu de base');
+  assert.deepEqual(ligneBase, ligneAllerBase, 'la ligne du jeu de base est conservée telle quelle, sans marque du banc');
   const notees = journal.slice(1);
   assert.ok(notees.length >= 7, 'semaine du retour notée après la mise à jour');
   assert.deepEqual(notees.filter(l => l.banc !== 1).map(l => l.c), [], 'aucune ligne notée sans la marque du banc');
