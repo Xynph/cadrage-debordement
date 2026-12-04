@@ -1,0 +1,18 @@
+::group::tests/zz-temoin-slots.cjs
+AssertionError [ERR_ASSERTION]: Monde international : profil de joueur mondial incompatible : gameplayPosition
+
+false !== true
+
+    at /home/runner/work/cadrage-debordement/cadrage-debordement/tests/zz-temoin-slots.cjs:91:14
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/zz-temoin-slots.cjs user_s=60.41 system_s=32.75 wall_s=77.97 cpu_pct=119% max_rss_kb=2153348
+::error file=tests/zz-temoin-slots.cjs::Godot : ECHEC (1), durée 78 s, limite 300s
+::endgroup::
