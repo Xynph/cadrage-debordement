@@ -1,0 +1,13 @@
+tests/godot-accueil-da.cjs
+tests/godot-creation-da.cjs
+tests/godot-creation-tenue.cjs
+tests/godot-immersive08.cjs
+tests/godot-immersive08-champ.cjs
+tests/godot-immersive08-champ-compact.cjs
+tests/godot-equipe-type.cjs
+tests/godot-guide-integration.cjs
+tests/godot-phrases-lot7.cjs
+tests/godot-entree-page.cjs
+tests/godot-club-da.cjs
+tests/godot-reception-da.cjs
+tests/godot-feuille-fm.cjs
