@@ -245,8 +245,6 @@ function a2rAction(action){
  if(gagne){d.niveau=1;a2rTally('a2r:appel-gagne',S.club);return {ok:true,verdict:'Appel gagné : la mesure est ramenée à « autorisé sous conditions », masse salariale encadrée.'};}
  return {ok:true,verdict:'Appel rejeté : la décision de l’A2R est confirmée.'};
 }
-// État pour l'écran Finances (null : aucune mesure).
-function a2rResume(){const d=a2rDecision(S.club);return d?{niveau:d.niveau,libelle:nativeA2R.NIVEAUX[d.niveau].libelle,montant:d.montant,encadrement:d.encadrement*52,echeance:d.echeance}:null;}
 `;
 
 module.exports = Object.freeze({ DIVISIONS, SEUILS, CALENDRIER, APPEL, NIVEAUX, REFUS, BRANCHEMENT,

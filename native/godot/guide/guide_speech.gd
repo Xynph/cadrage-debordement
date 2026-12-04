@@ -1,5 +1,6 @@
 extends Node
 ## DisplayServer callbacks belong to this single guide and are released on exit.
+signal attempted(text: String)
 signal requested(text: String)
 signal started(id: int)
 signal ended(id: int)
@@ -132,6 +133,7 @@ func _update_status() -> void:
 	status_text += "\n" + recording_status
 	status_changed.emit()
 func speak(text: String) -> void:
+	attempted.emit(text)
 	if not _audio_allowed: return
 	stop()
 	if muted or text.is_empty(): return

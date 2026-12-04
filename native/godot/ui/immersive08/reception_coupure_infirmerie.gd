@@ -40,7 +40,8 @@ static func _clipping(app: Control, message: Dictionary, mail: Dictionary, width
 	var rubrique := C.label(Canvas.RUBRIQUES.get(str(mail.get("type", "")), "SPORT"), 17, C.Charte.D_PAPIER, true, 700)
 	rubrique.name = "InboxPressRubrique"
 	column.add_child(rubrique)
-	var headline := C.wrap(str(mail.get("sujet", message.get("subject", ""))), 54, ink, true, 800)
+	var headline := C.wrap("", 54, ink, true, 800)
+	headline.text = str(mail.get("sujet", message.get("subject", "")))
 	headline.name = "InboxPressHeadline"
 	column.add_child(headline)
 	# Compte rendu du match en carte (idée FM n°19, choix de Léo du 23/11) : sur l'article du dernier match seulement.

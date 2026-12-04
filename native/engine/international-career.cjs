@@ -295,7 +295,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   check(sheet.complete && preferredLineup.every((id, i) => !id || sheet.lineup[i] === id) &&
    preferredReserves.every((id, i) => !id || sheet.reserves[i] === id), 'Composition internationale invalide.');
   const byId = new Map(squad.map(player => [player.id, player]));
-  return { sheet, squad: options.calledIds.map(id => byId.get(id)).filter(Boolean), byId };
+  return { sheet, byId, campIds: camp.playerIds, calledIds: options.calledIds };
  }
 
  function playFixture(state, edition, fixture, players, preferredNation = null, lineup, reserves) {
@@ -551,22 +551,45 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   return rows;
  }
 
+ function archivedTemplates(state, year) {
+  const results = state.results[year] ?? {};
+  return calendar(state, year, year).filter(template =>
+   template.fixtures.every(fixture => Object.hasOwn(results, fixture.id)));
+ }
+
+ function editionView(state, edition, date) {
+  return {
+   id: edition.id, year: edition.year, name: edition.name, teams: edition.teams, fixtures: edition.fixtures,
+   standings: competitions.standings(edition), outcome: competitions.editionOutcome(edition),
+   ...(hostVisible(state, edition, date) ? { host: hostFor(edition) } : {}),
+  };
+ }
+
+ function archivedEdition(state, id) {
+  const current = upgrade(state);
+  const year = Number(/-(\d{4})$/.exec(id)?.[1]);
+  if (!(year >= 2026 && year < yearOf(current.date) - 1)) return null;
+  const template = archivedTemplates(current, year).find(edition => edition.id === id);
+  if (!template) return null;
+  const edition = competitions.restoreEdition(id, resultsFor(current, template));
+  return editionView(current, edition, current.date);
+ }
+
  function project(state, { date = state.date, players = [], managedNation = null, clubPlayerIds = [] } = {}) {
-  const snapshot = copy(upgrade(state));
+  const upgraded = upgrade(state);
+  const snapshot = { ...upgraded, callups: copy(upgraded.callups), appearances: copy(upgraded.appearances) };
   const year = yearOf(date);
   const announced = calendar(snapshot, year + 2, year + 4)
    .filter(edition => hostVisible(snapshot, edition, date));
   const editions = restore(snapshot, [...calendar(snapshot, year - 1, year + 1), ...announced]);
   openCamps(snapshot, editions, date, players, managedNation, new Set(), []);
-  const competitionViews = editions.map(edition => {
-   const host = hostFor(edition);
-   return {
-    id: edition.id, year: edition.year, name: edition.name, teams: edition.teams, fixtures: edition.fixtures,
-    standings: competitions.standings(edition), outcome: competitions.editionOutcome(edition),
-    ...(hostVisible(snapshot, edition, date) ? { host } : {}),
-   };
-  });
-  const fixtureList = competitionViews.flatMap(edition => edition.fixtures)
+  const competitionViews = editions.map(edition => editionView(snapshot, edition, date));
+  const archivedEditions = Object.keys(snapshot.results).map(Number).filter(resultYear => resultYear < year - 1)
+   .flatMap(resultYear => archivedTemplates(snapshot, resultYear).map(template => {
+    const { id, year, name } = template;
+    return { id, year, name, ...(hostVisible(snapshot, template, date) ? { hasHost: true } : {}) };
+   }));
+  const fixtureList = editions.flatMap(edition => edition.fixtures)
    .sort((a, b) => compare(a.date, b.date) || compare(a.kickoffLocal, b.kickoffLocal));
   const own = managedNation ? fixtureList.filter(fixture => involves(fixture, managedNation)) : [];
   const currentFixture = own.find(fixture => fixture.date === date && fixture.homeId && fixture.awayId) ?? null;
@@ -581,10 +604,13 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   if (active) {
    const selection = nationalSheet(snapshot, currentFixture ?? { competitionId: active.competitionId, date },
     managedNation, players);
-   ({ squad, sheet } = selection);
+   sheet = selection.sheet;
+   // Le repos limite la suggestion automatique, les convoqués restent proposés en choix manuel.
+   const selectableIds = new Set([...selection.campIds, ...selection.calledIds]);
+   squad = Array.from(selectableIds, id => selection.byId.get(id)).filter(Boolean);
   }
   return {
-   date, competitions: competitionViews, fixtures: fixtureList, callups: snapshot.callups,
+   date, competitions: competitionViews, archivedEditions, fixtures: fixtureList, callups: snapshot.callups,
    releaseWindows: windows(editions), rankingPoints: rankingPoints(snapshot, [...new Set([...startPoints.keys(), ...nations.keys()])].filter(id => id !== lions)),
    prospects: prospects(snapshot, editions, date, players, clubPlayerIds),
    appearances: snapshot.appearances, currentFixture, nextFixture, squad: squad.map(player => ({
@@ -603,7 +629,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
    .find(fixture => fixture.date === state.date && !fixture.result && involves(fixture, nation)) ?? null;
  }
 
- return Object.freeze({ initial, upgrade, validate, advance, play, project, currentFixture,
+ return Object.freeze({ initial, upgrade, validate, advance, play, project, currentFixture, archivedEdition,
   rankingPoints: (state, ids) => rankingPoints(state, ids) });
 }
 

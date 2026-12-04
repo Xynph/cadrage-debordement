@@ -18,7 +18,17 @@ function factory(){
   check(Array.isArray(st.clubs)&&st.clubs.length<=s.clubs.length&&new Set(st.clubs.map(c=>c.clubId)).size===st.clubs.length,'clubs invalides');
   for(const c of st.clubs)check(shape(c,['clubId','season','week'])&&int(c.clubId,0,s.clubs.length-1)&&int(c.season,1,s.season)&&int(c.week,0,100)&&(c.season<s.season||c.week<=week(s)),'activation invalide');
   check(Array.isArray(st.contracts)&&st.contracts.length<=512&&new Set(st.contracts.map(c=>c.staffId)).size===st.contracts.length,'contrats excessifs ou en double');
-  for(const c of st.contracts){check(shape(c,['staffId','clubId','role','salary','startSeason','startWeek','endSeason'])&&id(c.staffId)&&enabled(s,c.clubId)&&Object.hasOwn(RATES,c.role)&&c.salary===RATES[c.role]&&int(c.startSeason,1,s.season)&&int(c.startWeek,0,100)&&(c.startSeason<s.season||c.startWeek<=week(s))&&int(c.endSeason,c.startSeason,Math.min(9999,s.season+3)),'engagement invalide');const activation=st.clubs.find(x=>x.clubId===c.clubId);check(c.startSeason>activation.season||c.startSeason===activation.season&&c.startWeek>=activation.week,'engagement avant activation');const person=people(s).find(p=>p.id===c.staffId);if(person&&person.clubId===c.clubId)check(person.role===c.role&&c.endSeason<=person.contractEnd,'rôle ou échéance incompatibles avec le contrat de carrière');}
+  for(const c of st.contracts){
+   check(shape(c,['staffId','clubId','role','salary','startSeason','startWeek','endSeason'])&&id(c.staffId)&&enabled(s,c.clubId)&&Object.hasOwn(RATES,c.role)&&c.salary===RATES[c.role]&&int(c.startSeason,1,s.season)&&int(c.startWeek,0,100)&&(c.startSeason<s.season||c.startWeek<=week(s))&&int(c.endSeason,c.startSeason,Math.min(9999,s.season+3)),'engagement invalide');
+   const activation=st.clubs.find(x=>x.clubId===c.clubId);
+   check(c.startSeason>activation.season||c.startSeason===activation.season&&c.startWeek>=activation.week,'engagement avant activation');
+   const person=people(s).find(p=>p.id===c.staffId);
+   if(person&&person.clubId===c.clubId){
+    // Un contrat signé avant le réalignement continue à payer le rôle au moment de sa signature.
+    const roleValide=person.role===c.role||CDStaffCareer.previousReferenceRole?.(s,person)===c.role;
+    check(roleValide&&c.endSeason<=person.contractEnd,'rôle ou échéance incompatibles avec le contrat de carrière');
+   }
+  }
   check(Array.isArray(st.payments)&&st.payments.length<=256,'reçus excessifs');const seen=new Set();let previous=null;
   for(const p of st.payments){const key=p.season+':'+p.week+':'+p.clubId;check(shape(p,['season','week','clubId','amount'])&&int(p.season,1,s.season)&&int(p.week,0,100)&&(p.season<s.season||p.week<=week(s))&&enabled(s,p.clubId)&&int(p.amount,25,256000)&&p.amount%25===0&&!seen.has(key),'reçu invalide');seen.add(key);check(!previous||p.season>previous.season||p.season===previous.season&&p.week>=previous.week,'reçus désordonnés');previous=p;}
   check(st.lastPayroll===null||shape(st.lastPayroll,['season','week'])&&int(st.lastPayroll.season,1,s.season)&&int(st.lastPayroll.week,0,100)&&(st.lastPayroll.season<s.season||st.lastPayroll.week<=week(s)),'horloge invalide');
@@ -39,10 +49,15 @@ function factory(){
     check(person.clubId===s.club&&current,'contrat rémunéré absent');const cost=Math.min(2,remaining(s,current))*current.salary;check(p.severance===cost,'indemnité du devis modifiée');
     withCareer(type==='retire'?'staff_retire':'staff_release',{context:p.context,confirmed:true,staffId});if(cost)ledgerEntry('Rupture staff : '+person.name,-cost);actionCost=cost;st.contracts=st.contracts.filter(c=>c.staffId!==staffId);
    }else{
-    const salary=RATES[person.role];check(p.salary===salary,'salaire du devis modifié');
+    let role=person.role;
+    // Au rejeu du journal, un devis signé avant le réalignement garde son barème.
+    if(p.salary!==RATES[role]&&typeof nativeJournalReplay!=='undefined'&&nativeJournalReplay===true){
+     role=CDStaffCareer.previousReferenceRole?.(s,person);
+    }
+    const salary=RATES[role];check(salary!==undefined&&p.salary===salary,'salaire du devis modifié');
     check(type==='hire'?person.clubId===null:person.clubId===s.club,'appartenance incompatible');check(type!=='adopt'||!current,'contrat déjà adopté');
     const end=type==='adopt'?person.contractEnd:s.season+p.years-1;check(int(end,s.season,s.season+2),'échéance invalide');
-    const c={staffId,clubId:s.club,role:person.role,salary,startSeason:s.season,startWeek:week(s),endSeason:end};
+    const c={staffId,clubId:s.club,role,salary,startSeason:s.season,startWeek:week(s),endSeason:end};
     const commitments=st.contracts.filter(c=>validContract(s,c)&&c.clubId===s.club&&c.staffId!==staffId).concat(c);
     const provision=commitments.reduce((sum,contract)=>sum+contract.salary*Math.min(8,remaining(s,contract)),0);check(s.clubs[s.club].cash>=RESERVE+provision,'réserve de 50 000 € et provision de huit paies requises');
     check(st.contracts.filter(c=>validContract(s,c)&&c.staffId!==staffId).length<512,'capacité contractuelle atteinte');

@@ -116,7 +116,12 @@ function factory(){
  // Les quatre rôles d'une offre : salaire demandé et refus éventuel ; `attendu` = rôle sans supplément.
  function roles(p,kind){
   if(!p||typeof askingWage!=='function')return null;
-  return {attendu:attendu(p),liste:ROLES.map(role=>({role,salary:avec(p,role,()=>askingWage(p,kind)),refus:refus(p,role)}))};
+  const rate=kind==='renew'?satisfactionWageRate(p,kind):null;
+  return {attendu:attendu(p),liste:ROLES.map(role=>{
+   const salary=avec(p,role,()=>askingWage(p,kind));
+   const seuils=kind==='renew'?[1,2,3].map(years=>contractWageThreshold(p,years,salary,rate)):null;
+   return {role,salary,refus:refus(p,role),...(seuils?{seuils}:{})};
+  })};
  }
  // --- Temps de jeu : 10 derniers matchs du club ----------------------------------------------------------------------
  const semaineDe=s=>s?.worldMode?.week??s?.franceMode?.week??s?.round??0;

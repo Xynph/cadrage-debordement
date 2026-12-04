@@ -247,7 +247,7 @@ static func _competition_summary(app: Control, parent: VBoxContainer, division: 
 
 ## Niveau d'un effectif de départ : palier écrit (notation façon FM, choix B de Léo), jamais la moyenne chiffrée.
 static func _rating(roster: Dictionary) -> String:
-	return str(load("res://ui/notation_staff.gd").palier_groupe(roster.get("average")).texte)
+	return str(load("res://ui/notation_staff.gd").palier_groupe(roster.get("xv", roster.get("average"))).texte)
 
 static func _creation_crest(club: Dictionary, width: int, use_mockup: bool) -> Control:
 	if use_mockup and int(club.id) == 0:

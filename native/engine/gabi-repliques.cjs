@@ -77,20 +77,24 @@ function candidats(model) {
       texte: `La feuille de match n’est pas complète, et c’est ${quand(jours)}${adv ? ' contre ' + adv : ''}. On la termine ensemble ?` });
   }
 
-  // 3. Titulaires blessés ou fatigués sur la feuille du prochain match.
+  // 3. Joueurs blessés ou fatigués sur la feuille du prochain match.
   if (fixture && proche) {
-    const titulaires = liste(obj(model.selection).slots).map(s => parId.get(s?.playerId)).filter(Boolean);
-    const blesses = titulaires.filter(p => num(p.injury) > 0);
-    const fatigues = titulaires.filter(p => !(num(p.injury) > 0) && num(p.condition, 100) < SEUIL_CONDITION)
+    const slots = liste(obj(model.selection).slots);
+    const joueurs = slots.map(s => parId.get(s?.playerId)).filter(Boolean);
+    const blesses = joueurs.filter(p => num(p.injury) > 0);
+    const fatigues = joueurs.filter(p => !(num(p.injury) > 0) && num(p.condition, 100) < SEUIL_CONDITION)
       .sort((a, b) => num(a.condition, 100) - num(b.condition, 100) || String(a.id).localeCompare(String(b.id)));
     if (blesses.length) {
       sorties.push({ cle: 'blesses:' + fixture.id + ':' + blesses.map(p => p.id).sort().join(','), genre: 'blesses', priorite: 85, route: 'Composition', libelle: 'Ouvrir la composition',
-        texte: `${liste2(blesses.slice(0, 2).map(prenomNom))} ${blesses.length > 1 ? 'sont blessés et figurent' : 'est blessé et figure'} sur ta feuille ${quand(jours)}. Il faut les remplacer.` });
+        texte: `${liste2(blesses.slice(0, 2).map(prenomNom))} ${blesses.length > 1 ? 'sont blessés et figurent' : 'est blessé et figure'} sur ta feuille ${quand(jours)}. Il faut ${blesses.length > 1 ? 'les' : 'le'} remplacer.` });
     }
     if (fatigues.length) {
+      const suffixe = fatigues.length > 1 ? 's' : '';
+      const bancConcerne = slots.some(s => s?.slot >= 15 && fatigues.some(p => p.id === s.playerId));
+      const groupe = bancConcerne ? `joueur${suffixe} de la feuille` : `titulaire${suffixe}`;
       const detail = liste2(fatigues.slice(0, 2).map(p => `${prenomNom(p)} (${Math.round(num(p.condition))} %)`));
       sorties.push({ cle: 'condition:' + fixture.id + ':' + fatigues.map(p => p.id).sort().join(','), genre: 'condition', priorite: 80, route: 'Composition', libelle: 'Suivre le conseil',
-        texte: `${fatigues.length} titulaire${fatigues.length > 1 ? 's' : ''} sous ${SEUIL_CONDITION} % de condition ${quand(jours)} : ${detail}${fatigues.length > 2 ? ' et ' + (fatigues.length - 2) + ' autre' + (fatigues.length > 3 ? 's' : '') : ''}. À ménager.` });
+        texte: `${fatigues.length} ${groupe} sous ${SEUIL_CONDITION} % de condition ${quand(jours)} : ${detail}${fatigues.length > 2 ? ' et ' + (fatigues.length - 2) + ' autre' + (fatigues.length > 3 ? 's' : '') : ''}. À ménager.` });
     }
   }
 
@@ -100,8 +104,12 @@ function candidats(model) {
     .sort((a, b) => num(b.rating) - num(a.rating) || String(a.id).localeCompare(String(b.id)));
   if (expirants.length) {
     const tete = expirants.slice(0, 2);
+    const noms = liste2(tete.map(p => `${prenomNom(p)} (${Math.round(num(p.rating))})`));
+    const seul = tete.length === 1;
+    const autres = expirants.length - tete.length;
+    const suite = autres > 0 ? `, comme ${autres} ${autres === 1 ? 'autre contrat' : 'autres contrats'}` : '';
     sorties.push({ cle: 'contrat:' + saison + ':' + tete.map(p => p.id).join(','), genre: 'contrat', priorite: 60, route: 'Effectif', libelle: 'Ouvrir l’effectif',
-      texte: `${liste2(tete.map(p => `${prenomNom(p)} (${Math.round(num(p.rating))})`))} ${tete.length > 1 ? 's’arrêtent' : 's’arrête'} en fin de saison${expirants.length > 2 ? ', avec ' + (expirants.length - 2) + ' autre' + (expirants.length > 3 ? 's' : '') + ' contrats' : ''}. Prolonge avant qu’ils n’écoutent ailleurs.` });
+      texte: `${noms} : ${seul ? 'son contrat expire' : 'leurs contrats expirent'} en fin de saison${suite}. Prolonge avant ${seul ? 'qu’il n’écoute' : 'qu’ils n’écoutent'} ailleurs.` });
   }
 
   // 5. Prochain match : toujours disponible quand il existe.

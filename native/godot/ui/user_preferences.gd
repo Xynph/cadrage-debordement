@@ -114,7 +114,7 @@ func load_profile(directory: String) -> bool:
 		var read_error := file.get_error(); file.close()
 		if read_error != OK and read_error != ERR_FILE_EOF: return _fail("Lecture des préférences interrompue. Le fichier original est conservé.")
 		var parser := JSON.new()
-		if parser.parse(content) != OK: return _fail("Préférences JSON illisibles. Le fichier original est conservé.")
+		if parser.parse(content) != OK: return _fail("Réglages illisibles. Le fichier original est conservé.")
 		candidate = _validated(parser.data)
 		if candidate.is_empty(): return false
 	data = candidate
