@@ -425,11 +425,15 @@ function createBridge(options={}){
   }
   // La décision de prolonger dépend du groupe après vieillissement, des transferts et de la
   // caisse disponible à cet instant. Exécuter la même bascule en mémoire jusqu'à l'arrêté du club.
+  // Mémoire du dernier bilan : clé = état + graine, sans les mémos du budget (la projection les remplit elle-même,
+  // la clé changeait donc à chaque appel). Choix du directeur (04/12) : bilan servi = recalcul à froid, contrôlé sur
+  // 2 graines (mémos du 1er appel ou remplis) ; tests/recap-arrete-cache.cjs. Les mémos restent posés dans la copie.
   let dernierArrete=null;
   ctx.nativeArreteClub=(etat)=>{
-   const texte=JSON.stringify(etat),memos=peek(memosBudgetReprise()+'.lire()');
-   const empreinte=createHash('sha256').update(texte).update(memos).digest('hex');
+   const texte=JSON.stringify(etat);
+   const empreinte=createHash('sha256').update(texte).digest('hex');
    if(dernierArrete?.empreinte===empreinte&&dernierArrete.graine===seed)return dernierArrete.bilan;
+   const memos=peek(memosBudgetReprise()+'.lire()');
    let graine=seed,bilan;
    const copie=creerSimulation({offline:true,getItem:()=>null,setItem(){},removeItem(){}},()=>graine,()=>(graine=graineSuivante(graine))/4294967296,n=>{graine=n;});
    const budget=ctx.nativeClubBudget,fin=Symbol('arrêté du club');
