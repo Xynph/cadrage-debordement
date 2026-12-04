@@ -30,14 +30,17 @@ function factory(){
   h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;h=Math.imul(h,0xc2b2ae35)>>>0;h^=h>>>16;return h>>>0;
  }
  const seedOf=(s,f)=>mix('cd-multiplex|'+s.club+'|'+s.season+'|'+f.id+'|'+f.competitionId);
+ // Réglage des affiches de la journée : celui du direct, sauf pour une ligne de journal écrite sans version (avant le lot,
+ // ou par main) : elle se rejoue avec l'ancien renvoi, déroulé enregistré ou non.
+ const versionDirect=s=>versionRenvoiScoreCreation===undefined?undefined:s?.live?.renvoiScoreVersion;
  function withStream(seed,fn){
   let x=seed;const prior=Math.random;
   Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
   // Les affiches du multiplex sont créées avec le direct, conservé jusqu'à la clôture.
-  try{return avecVersionRenvoiScore(S.live?.renvoiScoreVersion,fn);}finally{Math.random=prior;}
+  try{return avecVersionRenvoiScore(versionDirect(S),fn);}finally{Math.random=prior;}
  }
  const keyOf=(s,own)=>[s.season,s.round,s.club,own.id].join('|');
- const cached=(s,key)=>cache&&cache.key===key&&s?.live&&cache.renvoiScoreVersion===s.live.renvoiScoreVersion;
+ const cached=(s,key)=>cache&&cache.key===key&&s?.live&&cache.renvoiScoreVersion===versionDirect(s);
  function ownFixture(s){
   if(!world(s))return null;
   try{return CDWorldCareer.userFixture(s);}catch{return null;}
@@ -99,7 +102,7 @@ function factory(){
    }
   }finally{S=real;preparing=false;}
   counters.prepared++;
-  cache={key,renvoiScoreVersion:s.live.renvoiScoreVersion,ownId:own.id,competitionId:own.competitionId,phase:own.phase,matchs};
+  cache={key,renvoiScoreVersion:versionDirect(s),ownId:own.id,competitionId:own.competitionId,phase:own.phase,matchs};
   return cache;
  }
  // Validation : résultat officiel = déroulé affiché ; la rencontre est rejouée sur la vraie
@@ -115,7 +118,7 @@ function factory(){
   }
   if(cached(s,key)&&cache.matchs.has(f.id)){const x=cache.matchs.get(f.id);cache.matchs.delete(f.id);if(!cache.matchs.size)cache=null;if(expected===undefined)expected=x.result;}
   // Sans déroulé gardé (ancien direct rouvert après le coup de sifflet) : les affiches de la journée suivent le réglage du direct.
-  if(expected===undefined)return own&&s.live&&f.competitionId===own.competitionId?avecVersionRenvoiScore(s.live.renvoiScoreVersion,run):run();
+  if(expected===undefined)return own&&s.live&&f.competitionId===own.competitionId?avecVersionRenvoiScore(versionDirect(s),run):run();
   const r=withStream(seedOf(s,f),run);
   if(JSON.stringify(r)===JSON.stringify(expected)){counters.consumed++;return r;}
   counters.divergences++;return copy(expected);
