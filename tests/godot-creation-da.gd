@@ -765,14 +765,6 @@ func visible_dossier(element: Control) -> bool:
 	return element != null and element.is_visible_in_tree() and element.size.x > 0 and element.size.y > 0
 
 func palmares_club30_visible(element: Control) -> bool:
-	var r := element.find_child("CreationHonours", true, false) if element != null else null
-	var d := []
-	if r != null:
-		for p in r.get_children():
-			var l := p.get_child(0)
-			var f := (p as PanelContainer).get_theme_stylebox("panel") as StyleBoxFlat
-			d.append([l.get_child_count(), l.get_child(1).get("text"), l.get_child(2).get("text"), l.get_child(0).get("texture") != null, str(f.bg_color) if f != null else "-", l.get_global_rect(), l.get_child(2).get_global_rect()])
-	print("RL27DIAG ", element != null and element.is_visible_in_tree(), " ", element.size if element != null else null, " ", root.size, " ", d)
 	if not visible_dossier(element): return false
 	var resultats := element.find_child("CreationHonours", true, false) as Control
 	if not visible_dossier(resultats) or resultats.get_child_count() != 3: return false
