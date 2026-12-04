@@ -147,6 +147,10 @@ static func build(app: Control, page: Control, choisir: Callable, clavier: Calla
 	_reperes(page, pelouse)
 	banc(app, page, choisir, clavier, avis, bleus, premiere, pris)
 	doublures(app, page, choisir)
+	# Feuille de la sélection : réglage de feuille, rencontre et « Vider la feuille » à la place de l'avis du staff du club.
+	if Selection.nation(app):
+		app.tactics_nation.panneau(app, page, IMPACT)
+		return
 	Impact.colore = true
 	Impact.build(app, page, IMPACT, _adversaire(app), choisir)
 	Impact.colore = false

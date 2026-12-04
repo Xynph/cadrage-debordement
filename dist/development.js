@@ -349,8 +349,6 @@ function ageDevelopmentPlayer(p,completedSeason=S.season){ensureDevelopment(p);i
   if(typeof LNR_V11_AGE==='undefined'||typeof lnrProjectV12!=='function')throw Error('Courbes V11 manquantes');
   const d=p.dev,old=p.rating,oldSkills={...p.skills};
   d.lastYear=completedSeason;
-  d.history.push({season:completedSeason,age:p.age,start:d.seasonStart,end:p.rating,minutes:d.minutes,appearances:d.appearances});
-  d.history=d.history.slice(-12);
   // Virtual ceiling reconciles historical potential to the role-rating scale without
   // overwriting the source potential, hidden traits, or initial attributes.
   const virtualPotential=clamp(Math.max(p.rating,d.potential),20,97);
@@ -359,18 +357,41 @@ function ageDevelopmentPlayer(p,completedSeason=S.season){ensureDevelopment(p);i
    {minutes:Math.min(3500,d.minutes),training:Math.min(1,d.xp*4),injuryWeeks:Math.min(52,p.injury||0),load:0});
   p.attributesV2=evolved.player.attributesV2;
   p.skills=lnrProjectV12(p);
-  p.age=evolved.state.age;
   const skillBefore=Object.values(oldSkills).reduce((n,v)=>n+v,0)/11;
   const skillAfter=Object.values(p.skills).reduce((n,v)=>n+v,0)/11;
   p.rating=clamp(Math.round(old+skillAfter-skillBefore),20,97);
   p.skillBase=p.rating; // Prevent skill() double counting the annual delta.
+  // Le barème salarial lit la note de fin de saison, avant vieillissement.
+  d.history.push({season:completedSeason,age:p.age,start:d.seasonStart,end:old,minutes:d.minutes,appearances:d.appearances});
+  d.history=d.history.slice(-12);
+  p.age=evolved.state.age;
   d.potential=Math.max(p.rating,d.potential);
   d.decline=Math.max(0,Math.min(5,old-p.rating));d.seasonStart=p.rating;
   d.minutes=0;d.appearances=0;d.xp=0;
   if(d.specialization)d.specialization.xp=0;
   p.condition=100;p.injury=0;
   return;
- }p.dev.lastYear=completedSeason;const d=p.dev;d.history.push({season:completedSeason,age:p.age,start:d.seasonStart,end:p.rating,minutes:d.minutes,appearances:d.appearances});d.history=d.history.slice(-12);p.age++;const threshold=p.fam<=3?34:32;const decline=p.age>=threshold?(p.age>=37?2:1):0;p.rating=clamp(p.rating-decline,45,99);d.potential=Math.max(p.rating,d.potential-decline);if(decline){p.skills.speed=clamp(p.skills.speed-decline,15,99);p.skills.stamina=clamp(p.skills.stamina-decline,15,99);p.skills.mental=clamp(p.skills.mental+decline,15,99)}d.decline=decline;d.seasonStart=p.rating;d.minutes=0;d.appearances=0;d.xp=0;if(d.specialization)d.specialization.xp=0;p.condition=100;p.injury=0}
+ }
+ const d=p.dev,old=p.rating,nextAge=p.age+1;
+ d.lastYear=completedSeason;
+ const threshold=p.fam<=3?34:32;
+ const decline=nextAge>=threshold?(nextAge>=37?2:1):0;
+ // Le plancher de vieillissement ne relève pas un niveau déjà inférieur à 45.
+ p.rating=clamp(old-decline,Math.min(45,old),99);
+ d.potential=Math.max(p.rating,d.potential-decline);
+ if(decline){
+  p.skills.speed=clamp(p.skills.speed-decline,15,99);
+  p.skills.stamina=clamp(p.skills.stamina-decline,15,99);
+  p.skills.mental=clamp(p.skills.mental+decline,15,99);
+ }
+ d.history.push({season:completedSeason,age:p.age,start:d.seasonStart,end:old,minutes:d.minutes,appearances:d.appearances});
+ d.history=d.history.slice(-12);
+ p.age=nextAge;
+ d.decline=old-p.rating;d.seasonStart=p.rating;
+ d.minutes=0;d.appearances=0;d.xp=0;
+ if(d.specialization)d.specialization.xp=0;
+ p.condition=100;p.injury=0;
+}
 function rollDevelopmentYear(){const d=S.development;if(d.rolledSeason===S.season)return;d.rolledSeason=S.season;const retiredIds=new Set(),seen=new Set();const all=[...S.clubs.flatMap(c=>c.players),...S.economy.freeAgents,...d.academy];for(let p of all){if(seen.has(p.id))continue;seen.add(p.id);ageDevelopmentPlayer(p);if(p.age>=p.dev.retireAge){retiredIds.add(p.id);let owner=S.clubs.find(c=>c.players.some(x=>x.id===p.id));d.retired.unshift({name:p.name,id:p.id,age:p.age,season:S.season,club:owner?.name||p.formerClub||'Agent libre',minutes:p.dev.careerMinutes});if(owner?.id===S.club)transferEvent(`${p.name} prend sa retraite à ${p.age} ans. Son salaire ne sera plus versé.`);else aiRosterRetirement(p,owner)}}for(let c of S.clubs)c.players=c.players.filter(p=>!retiredIds.has(p.id));S.economy.freeAgents=S.economy.freeAgents.filter(p=>!retiredIds.has(p.id));S.market=S.market.filter(p=>!retiredIds.has(p.id));if(aiRosterPopulationActive()){for(const p of d.academy)if(p.age>21)aiRosterGraduateAcademyPlayer(p,S.club);aiRosterTrimFreeAgents()}d.academy=d.academy.filter(p=>p.age<=21);S.lineup=S.lineup.map(id=>retiredIds.has(id)?null:id);S.reserves=S.reserves.map(id=>retiredIds.has(id)?null:id);d.retired=d.retired.slice(0,80)}
 function renewAIYouth(){if(aiRosterActive())return aiRosterYouthIntake();for(let c of S.clubs){if(c.id===S.club)continue;let sheet=buildSheet(c),serial=0;for(let i=0;i<23;i++){let isBench=i>=15,j=isBench?i-15:i,id=isBench?sheet.bench[j]:sheet.lineup[j];if(id)continue;const slot=isBench?[1,0,2,3,5,8,9,10][j]:j,p=academyPlayer(c.id,slot,S.season,100+serial++);p.rating=clamp(c.base-15+seedHash(p.id)%9,54,82);delete p.skills;ensureSkills(p);delete p.dev;ensureDevelopment(p);p.contractEnd=S.season+2;p.academy=false;c.players.push(p);sheet=buildSheet(c)}for(let i=0;i<2&&c.players.length<34;i++){let p=academyPlayer(c.id,(S.season+i*7+c.id)%15,S.season,i);p.contractEnd=S.season+2;p.academy=false;c.players.push(p)}}}
 function beginDevelopmentSeason(){intakeYouth();renewAIYouth()}

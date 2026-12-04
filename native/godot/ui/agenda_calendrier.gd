@@ -626,7 +626,9 @@ static func nation(app: Control) -> Control:
 		# Rencontre du jour sans feuille à préparer : on la joue d'ici, comme sur l'ancienne page.
 		var jouer := Visuel._pilule("Jouer", Charte.GAIN, func(): iv.play_current(app), "NationalPlayMatch", "ball", 19)
 		jouer.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
-		jouer.disabled = bool(app.waiting)
+		var international: Dictionary = app.model.get("international", {})
+		jouer.disabled = bool(app.waiting) or iv.Sheet.incomplete(international)
+		if iv.Sheet.incomplete(international): jouer.tooltip_text = iv.Sheet.compteur(international)
 		ajouts.append(jouer)
 	var page: Control = _page_c(app, lignes, ajouts)
 	Visuel.marquer(page)
