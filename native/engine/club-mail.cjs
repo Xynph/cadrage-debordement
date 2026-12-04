@@ -990,6 +990,8 @@ function factory() {
       // Mercato : faits annoncés dans ce courrier, ni répétés au suivant ni redonnés seuls.
       if (Array.isArray(c.vus) && c.vus.length) voir(st, s, c.vus);
     }
+    // Dossier d'achat annoncé perdu : statut écrit dans le dossier (l'ancien moteur ne l'écrivait qu'à la décision suivante).
+    if (!globalThis.nativeRejeuAncienneCloture && typeof affairesTransfertsPerdusAnnonces === 'function') affairesTransfertsPerdusAnnonces(s, d);
     remember(s, st, F);
     st.memo.season = s.season;
     // Créée à la première signature annoncée seulement : sans elle, la boîte reste celle de l'ancien moteur.

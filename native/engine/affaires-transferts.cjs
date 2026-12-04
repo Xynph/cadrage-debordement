@@ -266,8 +266,20 @@ function factory() {
   const c = s.clubs.find(x => x.id !== s.club && x.id !== a.clubId && x.players.some(y => y.id === a.playerId));
   // Journal écrit avant le lot (décision ou journée qui avance) : l'ancien moteur comptait aussi un prêt comme une perte.
   // Lettre « dossier perdu » déjà partie (rejeu d'un tel journal) : le dossier reste perdu (choix 2 = a du directeur).
-  const annonce = () => !!s.clubMail?.sent?.['affaire_perdue:perdu:' + a.id] || (s.clubMail?.mails || []).some(m => m.type === 'affaire_perdue' && m.affaire === a.id);
-  return c && (rejeuAncien() || globalThis.nativeRejeuAncienneCloture || !IM().loanIds().has(a.playerId) || annonce()) ? { clubId: c.id, nom: c.name } : null;
+  return c && (rejeuAncien() || globalThis.nativeRejeuAncienneCloture || !IM().loanIds().has(a.playerId) || lettrePerdue(s, a.id)) ? { clubId: c.id, nom: c.name } : null;
+ }
+ const lettrePerdue = (s, id) => !!s.clubMail?.sent?.['affaire_perdue:perdu:' + id] || (s.clubMail?.mails || []).some(m => m.type === 'affaire_perdue' && m.affaire === id);
+ // Lettre « dossier perdu » partie (ce jour ou au rejeu d'un ancien journal) : le statut est écrit dans le dossier et tient
+ // ensuite, même quand la trace de la lettre est élaguée ou que le prêt prend fin (choix 2 = a du directeur, 04/12).
+ // Appelé par le courrier du club après les envois du jour, jamais pendant la clôture d'un journal écrit avant le lot.
+ function perdusAnnonces(s, d) {
+  if (!s?.worldMode || s !== vm() || !etatValide(s.affairesTransferts)) return;
+  const e = s.affairesTransferts;
+  for (const [id, a] of Object.entries(e.affaires)) {
+   if (a.sens !== 'achat' || a.statut !== 'a_traiter' || !lettrePerdue(s, id)) continue;
+   const pe = perteExterieure(a, s);
+   if (pe) e.affaires[id] = { ...avecPerte(a, pe), perdu: d };
+  }
  }
  const avecPerte = (a, pe) => ({ ...a, statut: 'perdu', rival: { clubId: pe.clubId, nom: pe.nom, etape: a.etape <= 2 ? 'club' : 'contrat', statut: 'gagne' } });
  // Dossier ouvert sous la règle du plafond : l'acheteur y est noté depuis la règle ; un dossier d'avant (ou recréé par le
@@ -992,6 +1004,7 @@ function factory() {
   globalThis.affairesTransfertsCourriers = s => courriers(s);
   globalThis.affairesTransfertsCourriersLibres = s => courriersLibres(s);
   globalThis.affairesTransfertsCourriersPerdus = s => courriersPerdus(s);
+  globalThis.affairesTransfertsPerdusAnnonces = (s, d) => perdusAnnonces(s, d);
   const marche = IM();
   if (marche?.executerAchat) {
    const executer = marche.executerAchat;
