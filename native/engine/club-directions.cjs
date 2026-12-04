@@ -818,17 +818,22 @@ module.exports=function clubDirections(T,N){
   }
   d.loans=d.loans.filter(l=>l.until>plan.through);
  }
- // Issue de main (returnLoansMain) sur une copie de l'état : clubs touchés, joueurs, prêts, agents libres, compteurs et
- // rapports copiés, S rendu ensuite. ruptures : prêtés libérés ; retours ; departs : joueurs libérés pour faire de la place.
- function mainLoanOutcome(){
+ // Retours de prêt joués sur une copie de l'état (clubs touchés, joueurs, prêts, agents libres, compteurs, rapports),
+ // S rendu ensuite. ruptures : prêtés libérés ; retours ; departs : joueurs libérés pour faire de la place ; over : clubs
+ // touchés au-dessus de leur plafond de ligue relu sur l'effectif final (crédit de formation compris).
+ function simulateLoans(run){
   const real=S,d=real.clubDirections,expired=d.loans.filter(l=>l.until<real.season);
   const ids=new Set(expired.flatMap(l=>[l.from,l.to])),loaned=new Set(expired.map(l=>l.playerId));
   const copie=p=>({...p,population:p.population&&{...p.population}});
   const copy={...real,clubs:real.clubs.map(c=>ids.has(c.id)?{...c,players:c.players.map(copie)}:c),
    economy:{...real.economy,freeAgents:[]},clubDirections:{...d,loans:d.loans.map(l=>({...l})),tally:{...d.tally}},
    aiRoster:real.aiRoster&&{...real.aiRoster,reports:(real.aiRoster.reports||[]).map(r=>({...r})),events:(real.aiRoster.events||[]).slice()}};
+  let over;
   S=copy;
-  try{returnLoansMain();}finally{S=real;}
+  try{
+   run();
+   over=[...ids].filter(id=>id!==real.club&&copy.clubs[id]&&typeof aiRosterLeagueCap==='function'&&aiRosterPayroll(copy.clubs[id])>aiRosterLeagueCap(copy.clubs[id])).sort((a,b)=>a-b);
+  }finally{S=real;}
   const libres=new Set(copy.economy.freeAgents.map(p=>p.id));
   let ruptures=0,retours=0,departs=0;
   for(const l of expired){
@@ -836,19 +841,29 @@ module.exports=function clubDirections(T,N){
    else if(copy.clubs[l.from]?.players.some(p=>p.id===l.playerId)&&!real.clubs[l.from]?.players.some(p=>p.id===l.playerId))retours++;
   }
   for(const id of libres)if(!loaned.has(id))departs++;
-  return {ruptures,retours,departs};
+  return {ruptures,retours,departs,over};
  }
+ const mainLoanOutcome=()=>simulateLoans(returnLoansMain);
+ const planLoanOutcome=()=>simulateLoans(()=>applyLoanPlan(planLoanReturns(S.season-1),S.season,S.round));
  const planOutcome=plan=>({ruptures:plan.items.filter(x=>x.kind==='release').length,retours:plan.items.filter(x=>x.kind==='return'||x.kind==='room').length,
   departs:plan.items.reduce((n,x)=>n+(x.picks?.length||0),0)});
- // Au moins aussi bon que main : moins de ruptures, puis plus de retours, puis pas plus de départs pour faire de la place.
- const noWorse=(a,b)=>a.ruptures!==b.ruptures?a.ruptures<b.ruptures:a.retours!==b.retours?a.retours>b.retours:a.departs<=b.departs;
+ // Au moins aussi bon que main : aucun club au-dessus de son plafond final là où main ne l'est pas, puis moins de ruptures,
+ // plus de retours, pas plus de départs pour faire de la place.
+ const noWorse=(a,b)=>a.over.every(id=>b.over.includes(id))&&
+  (a.ruptures!==b.ruptures?a.ruptures<b.ruptures:a.retours!==b.retours?a.retours>b.retours:a.departs<=b.departs);
  // Semaine 0, comme main : après montées, descentes et ajustements des achats de la bascule, sur les plafonds de la
- // nouvelle saison. Le plan n'est appliqué que s'il fait au moins aussi bien que main sur le même état, sinon main.
+ // nouvelle saison. Le plan n'est appliqué que s'il fait au moins aussi bien que main sur le même état, sinon main ; un
+ // prêté libéré est alors disponible depuis la saison qui commence.
  function returnLoans(){
   if(!reglesPrets())return returnLoansMain();
-  const plan=planLoanReturns(S.season-1);
-  if(!noWorse(planOutcome(plan),mainLoanOutcome())){count('plafond:retours-main',null);return returnLoansMain();}
-  applyLoanPlan(plan,S.season,S.round);
+  if(!noWorse(planLoanOutcome(),mainLoanOutcome())){
+   count('plafond:retours-main',null);
+   const n=S.economy.freeAgents.length,loaned=new Set(state().loans.filter(l=>l.until<S.season).map(l=>l.playerId));
+   returnLoansMain();
+   for(const p of S.economy.freeAgents.slice(n))if(loaned.has(p.id)&&p.population)p.population.availableSince=S.season;
+   return;
+  }
+  applyLoanPlan(planLoanReturns(S.season-1),S.season,S.round);
  }
  // Retours de prêt de main (lignes de journal vMarche 0 et 1) : prêt par prêt, dans l'ordre du registre.
  function returnLoansMain(){
@@ -933,5 +948,5 @@ module.exports=function clubDirections(T,N){
  // Compteur public (club-budget.cjs : retenues de conformité au plafond), sans effet hors des carrières dirigées.
  const tally=(kind,clubId,n=1)=>{if(active())count(kind,clubId,n);};
  return {VERSION,RULES,STRATEGIES,active,create,openWindow,weekly,profile,validate,planLoanReturns,applyLoanPlan,loanPlanSummary,reglesPrets,estimate,scores,situation,needs,profileText,tally,firstDismissal,
-  _internal:{seasonReview,plansFor,returnLoans,returnLoansMain,mainLoanOutcome,planOutcome,medicalJokers,count}};
+  _internal:{seasonReview,plansFor,returnLoans,returnLoansMain,mainLoanOutcome,planLoanOutcome,planOutcome,medicalJokers,count}};
 };
