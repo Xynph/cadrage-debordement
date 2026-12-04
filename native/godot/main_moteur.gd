@@ -62,7 +62,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var model_before: Dictionary = m.model
 	var reception_id := ""
 	if received_command == CareerProgression.CONTINUE_COMMAND and is_instance_valid(m.continue_progress):
-		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary: m.continue_progress.finish(value.meta.advanceUntilEvent)
+		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary: m.continue_progress.finish(value.meta.advanceUntilEvent, value)
 		else: m.continue_progress.dismiss()
 	if received_command == CareerProgression.CONTINUE_COMMAND and m._decision_due(value, response_ok): m.call_deferred("_open_reprise_decision")
 	if response_ok and (received_command in ["advance_day", CareerProgression.CONTINUE_COMMAND, "preseason_advance", "finish_round", "next_season", "national_play_match"] or SeasonPreparation.is_advance(received_command)):
@@ -406,7 +406,7 @@ static func continue_context(m: Control) -> Dictionary:
 		var away: Dictionary = next.get("away", {}) if next.get("away") is Dictionary else {}
 		var opponent: Dictionary = away if home.get("id") == club_id else home
 		info = {"date": str(next.date).substr(0, 10), "opponent": str(opponent.get("name", ""))}
-	return {"date": str(meta.get("calendarToday", "")), "accent": m.accent, "next": info if not info.is_empty() else null, "notes": m._command_wait_context("continue").notes, "note_seed": Time.get_ticks_msec() / 4600}
+	return {"date": str(meta.get("calendarToday", "")), "accent": m.accent, "next": info if not info.is_empty() else null, "notes": m._command_wait_context("continue").notes, "note_seed": Time.get_ticks_msec() / 4600, "model": m.model}
 
 ## Tranche reçue : la date défile ; on demande la suite, ou l'arrêt si le joueur l'a demandé (les jours passés
 ## sont alors écrits par le moteur avant sa réponse).
