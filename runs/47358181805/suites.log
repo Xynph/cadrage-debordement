@@ -1,0 +1,222 @@
+::group::tests/aide-relegation-rejeu-main.cjs
+TAP version 13
+# Subtest: Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+ok 1 - Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+  ---
+  duration_ms: 19097.900386
+  type: 'test'
+  ...
+# Subtest: Pro D2 : le même journal sans marque est rejoué à 13 000 €
+ok 2 - Pro D2 : le même journal sans marque est rejoué à 13 000 €
+  ---
+  duration_ms: 19577.737122
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44321.843167
+CD_CPU_PROFILE suite=tests/aide-relegation-rejeu-main.cjs user_s=52.51 system_s=3.27 wall_s=45.21 cpu_pct=123% max_rss_kb=3132144
+PASS tests/aide-relegation-rejeu-main.cjs (45 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=17.29 system_s=1.09 wall_s=13.75 cpu_pct=133% max_rss_kb=1504064
+PASS tests/marche-ia-journal-main.cjs (14 s)
+::endgroup::
+::group::tests/marche-ia-arbitrage.cjs
+TAP version 13
+# Subtest: hors liste, le vendeur garde sa demande brute même au-delà du plafond
+ok 1 - hors liste, le vendeur garde sa demande brute même au-delà du plafond
+  ---
+  duration_ms: 8515.469991
+  type: 'test'
+  ...
+# Subtest: le second acheteur signe si la meilleure offre est refusée
+ok 2 - le second acheteur signe si la meilleure offre est refusée
+  ---
+  duration_ms: 8221.072786
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16741.894168
+CD_CPU_PROFILE suite=tests/marche-ia-arbitrage.cjs user_s=21.98 system_s=0.77 wall_s=17.06 cpu_pct=133% max_rss_kb=1124480
+PASS tests/marche-ia-arbitrage.cjs (17 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 10651.119243
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 5364.894528
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16022.754973
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=21.22 system_s=1.66 wall_s=16.77 cpu_pct=136% max_rss_kb=1861268
+PASS tests/reprise-journal-main-dettes.cjs (17 s)
+::endgroup::
+::group::tests/world-direction-journal-main.cjs
+TAP version 13
+# Subtest: Monde : un journal de main se rejoue avec les règles de direction de main
+ok 1 - Monde : un journal de main se rejoue avec les règles de direction de main
+  ---
+  duration_ms: 13411.234391
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13447.048139
+CD_CPU_PROFILE suite=tests/world-direction-journal-main.cjs user_s=17.69 system_s=1.03 wall_s=13.76 cpu_pct=136% max_rss_kb=1455040
+PASS tests/world-direction-journal-main.cjs (14 s)
+::endgroup::
+::group::tests/world-academy-intake-cap.cjs
+TAP version 13
+# Subtest: Générations du centre 55 en carrière Monde
+    # Subtest: Rentrée 2027-28 sans Crabos : 12 à 20 dossiers, toutes les familles couvertes
+    ok 1 - Rentrée 2027-28 sans Crabos : 12 à 20 dossiers, toutes les familles couvertes
+      ---
+      duration_ms: 12.368702
+      type: 'test'
+      ...
+    # Subtest: Une sauvegarde antérieure à 21 dossiers se recharge et permet un choix
+    ok 2 - Une sauvegarde antérieure à 21 dossiers se recharge et permet un choix
+      ---
+      duration_ms: 6879.791237
+      type: 'test'
+      ...
+    1..2
+ok 1 - Générations du centre 55 en carrière Monde
+  ---
+  duration_ms: 15548.075162
+  type: 'test'
+  ...
+1..1
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15553.25727
+CD_CPU_PROFILE suite=tests/world-academy-intake-cap.cjs user_s=18.65 system_s=1.27 wall_s=15.86 cpu_pct=125% max_rss_kb=1191656
+PASS tests/world-academy-intake-cap.cjs (16 s)
+::endgroup::
+::group::tests/bilan-declin-monde.cjs
+TAP version 13
+# Subtest: Le demi de mêlée conserve sa note de fin de saison et reprend au niveau prévu
+ok 1 - Le demi de mêlée conserve sa note de fin de saison et reprend au niveau prévu
+  ---
+  duration_ms: 12673.134383
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12677.836381
+CD_CPU_PROFILE suite=tests/bilan-declin-monde.cjs user_s=15.42 system_s=1.04 wall_s=12.98 cpu_pct=126% max_rss_kb=1082936
+PASS tests/bilan-declin-monde.cjs (13 s)
+::endgroup::
+::group::tests/renfort-vieillissement-monde.cjs
+TAP version 13
+# Subtest: Un renfort sans expérience ne gagne ni niveau ni potentiel en vieillissant
+ok 1 - Un renfort sans expérience ne gagne ni niveau ni potentiel en vieillissant
+  ---
+  duration_ms: 8259.258151
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8263.842982
+CD_CPU_PROFILE suite=tests/renfort-vieillissement-monde.cjs user_s=10.73 system_s=0.43 wall_s=8.56 cpu_pct=130% max_rss_kb=679124
+PASS tests/renfort-vieillissement-monde.cjs (8 s)
+::endgroup::
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.122098
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 96.633205
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 0.729206
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 0.701588
+  type: 'test'
+  ...
+# club 40 : CHAMPION {"res":"A+","jou":"A","rel":"B","fin":"A","sup":"A","con":"A+","gen":"A"} blessures 26
+# club 13 : RELÉGUÉ {"res":"D","jou":"C-","rel":"B-","fin":"A","sup":"D","con":"D","gen":"C"} blessures 31
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 311324.179846
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 311426.964662
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=662.91 system_s=16.07 wall_s=311.69 cpu_pct=217% max_rss_kb=3911172
+PASS tests/season-recap.cjs (312 s)
+::endgroup::

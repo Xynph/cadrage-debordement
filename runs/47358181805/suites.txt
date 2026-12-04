@@ -1,0 +1,9 @@
+tests/aide-relegation-rejeu-main.cjs
+tests/marche-ia-journal-main.cjs
+tests/marche-ia-arbitrage.cjs
+tests/reprise-journal-main-dettes.cjs
+tests/world-direction-journal-main.cjs
+tests/world-academy-intake-cap.cjs
+tests/bilan-declin-monde.cjs
+tests/renfort-vieillissement-monde.cjs
+tests/season-recap.cjs
