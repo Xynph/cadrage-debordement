@@ -118,7 +118,7 @@ func verifier_autre_carriere() -> bool:
 	await process_frame
 	app.bridge.career_reopened = false
 	app.bridge.last_response_reopened = false
-	if not is_instance_valid(dialog) or dialog.is_queued_for_deletion() or not dialog.visible: return true
+	if not check(is_instance_valid(dialog) and not dialog.is_queued_for_deletion() and dialog.visible, "Devis de A encore affiché à l'ouverture de B"): return false
 	check(dialog.get_ok_button().disabled, "Le devis ouvert dans A ne se signe plus dans B")
 	dialog.confirmed.emit()
 	return check(not app.waiting and app.last_command == "career_slots", "La confirmation du devis de A ne part pas au moteur de B")

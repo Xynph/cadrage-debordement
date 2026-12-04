@@ -130,6 +130,25 @@ func designations_carriere_quittee() -> void:
 	app.bridge.last_response_reopened = false
 	check(app.queued_action.is_empty() and app.bridge.sent_commands.slice(debut).is_empty(), "Aucune désignation de l'ancienne carrière envoyée à la nouvelle · " + str(app.bridge.sent_commands.slice(debut)))
 
+## « Sauvegarder » cliqué pendant l'ouverture d'une autre carrière : rien n'est envoyé et le panneau d'attente se retire.
+func sauvegarde_carriere_quittee() -> void:
+	if not check(not app.waiting and app.queued_action.is_empty(), "Moteur libre avant la sauvegarde en file"): return
+	var debut: int = app.bridge.sent_commands.size()
+	app.waiting = true
+	app.last_command = "career_slots"
+	if not check(app._command("save") and str(app.queued_action.get("command", "")) == "save" and app.command_wait_overlay.blocks_input(), "Sauvegarde en file avec son panneau d'attente"): return
+	var copie: Dictionary = app.model.duplicate(true)
+	app.bridge.last_response_ok = true
+	app.bridge.career_reopened = true
+	app.bridge.last_response_reopened = true
+	app.bridge.model_changed.emit(copie)
+	await process_frame
+	await process_frame
+	app.bridge.career_reopened = false
+	app.bridge.last_response_reopened = false
+	check(app.queued_action.is_empty() and app.bridge.sent_commands.slice(debut).is_empty(), "Sauvegarde de l'ancienne carrière jamais envoyée à la nouvelle · " + str(app.bridge.sent_commands.slice(debut)))
+	check(not app.command_wait_overlay.blocks_input(), "Panneau d'attente retiré : les clics reviennent")
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
@@ -142,6 +161,7 @@ func run() -> void:
 			if check(await Flow.settle_club_meetings(app, self, check), "Rendez-vous réglés"):
 				await parcourir()
 				await designations_carriere_quittee()
+				await sauvegarde_carriere_quittee()
 	app.bridge.stop()
 	print("COMPOSITION_DESIGNATIONS ", JSON.stringify({"failures": failures}))
 	quit(0 if failures.is_empty() else 1)
