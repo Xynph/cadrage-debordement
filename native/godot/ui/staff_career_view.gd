@@ -202,7 +202,9 @@ static func entete(parent: Container, salaire: bool) -> void:
 	marge.add_child(tete)
 	for colonne: Array in COLONNES:
 		if str(colonne[0]) == "€ / sem." and not salaire: continue
-		tete.add_child(etiquette(str(colonne[0]), float(colonne[1]), bool(colonne[2])))
+		# Montants sans période dans les cellules : la période choisie dans les réglages figure dans l'en-tête.
+		var titre := "€ " + G.salary_period(true) if str(colonne[0]) == "€ / sem." else str(colonne[0])
+		tete.add_child(etiquette(titre, float(colonne[1]), bool(colonne[2])))
 	tete.add_child(etiquette("", 0.0))
 	filet(parent)
 
@@ -378,7 +380,8 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 	row.add_child(texte("fin " + G.season_label(person.contractEnd) if person.get("contractEnd") != null else "—", 18, Charte.IVOIRE_2, COLONNES[4][1], true))
 	var employment := _employment_person(app, str(person.id))
 	if _salaire_visible(app):
-		var paie := G.salary(employment.paidSalary) if employment.get("employed", false) else "—"
+		# Salaire réellement payé : le contrat signé, sinon la paie ordinaire du club (même barème).
+		var paie := G.salary_amount(employment.get("displayPaidSalary", employment.paidSalary)) if employment.get("employed", false) else G.salary_amount(employment.get("displaySalary", employment.salary)) if employment.has("salary") and employment.get("clubId") != null else "—"
 		row.add_child(texte(paie, 18, Charte.IVOIRE, COLONNES[5][1], true))
 	var actions := rangee(4)
 	actions.alignment = BoxContainer.ALIGNMENT_END
@@ -388,7 +391,7 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 	if own and not employment.is_empty() and not employment.get("employed", false) and app.model.get("clubLife", {}).get("staffEmployment", {}).get("enabled", false):
 		var adopt := lien("Rémunérer →", func():
 			var data_finance: Dictionary = app.model.clubLife.staffEmployment
-			app.confirm("Rémunérer " + str(person.name), "%s, engagement restant %s €. Les autres dépenses du club continuent. Confirmer l’adoption volontaire ?" % [G.salary(employment.salary),G.n(employment.adoptionCommitment)], func(): app._command("staff_employment_adopt", {"confirmed":true,"context":data_finance.context.duplicate(true),"staffId":str(person.id),"salary":int(employment.salary)})), "StaffEmploymentAdopt", 17)
+			app.confirm("Rémunérer " + str(person.name), "%s, engagement restant %s €. Les autres dépenses du club continuent. Confirmer l’adoption volontaire ?" % [G.salary(employment.get("displaySalary", employment.salary)),G.n(employment.adoptionCommitment)], func(): app._command("staff_employment_adopt", {"confirmed":true,"context":data_finance.context.duplicate(true),"staffId":str(person.id),"salary":int(employment.salary)})), "StaffEmploymentAdopt", 17)
 		adopt.disabled = app.model.clubLife.staffEmployment.get("locked", true)
 		actions.add_child(adopt)
 	if person.get("canHire", false):
@@ -424,7 +427,7 @@ static func contrat_page(app: Control, list: VBoxContainer, person: Dictionary, 
 	var command := ("staff_employment_renew" if renew else "staff_employment_hire") if paid else ("staff_renew" if renew else "staff_hire")
 	var pending := _contract_pending(app, command, draft_key, context_key)
 	var person_finance := _employment_person(app, staff_id)
-	list.add_child(G.wrap("Salaire de jeu : %s, sans prime de signature. Les autres charges du club continuent." % G.salary(person_finance.get("salary",0)) if paid else "Contrat descriptif : salaires et prime 0 €. Le contrat fixe la durée de présence dans le club.", 14))
+	list.add_child(G.wrap("Salaire de jeu : %s, sans prime de signature. Les autres charges du club continuent." % G.salary(person_finance.get("displaySalary", person_finance.get("salary",0))) if paid else "Contrat descriptif : salaires et prime 0 €. Le contrat fixe la durée de présence dans le club.", 14))
 	var years := OptionButton.new()
 	years.name = "StaffContractYears"
 	for n in range(int(person.get("minYears", 1)), int(person.get("maxYears", data.get("maxYears", 3))) + 1):
@@ -588,7 +591,7 @@ static func _employment(app: Control, parent: Container) -> void:
 		activate.disabled = not data.get("canEnable", false)
 		parent.add_child(activate)
 	else:
-		var budget := lien("Budget du staff · %s →" % G.salary(data.get("weeklyWages",0)),func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "engagements"), "StaffEmploymentBudgetOpen", 18)
+		var budget := lien("Budget du staff · %s →" % G.salary(data.get("displayWeeklyTotal", data.get("currentWeeklyTotal", data.get("weeklyWages",0)))),func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "engagements"), "StaffEmploymentBudgetOpen", 18)
 		parent.add_child(budget)
 
 static func _contract_ack(model: Dictionary,command: String,staff_id: String,context: Dictionary,end_season: int,paid: bool,salary: int) -> bool:
