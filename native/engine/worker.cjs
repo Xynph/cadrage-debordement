@@ -97,7 +97,8 @@ COMMANDS.add('calendar_template');
 COMMANDS.add('calendar_mail_decide');
 // Remplacer une seule séance d'un jour (Entraînement › Mois, fiche de séance ; calendar-planning.cjs swapSession).
 COMMANDS.add('calendar_session');
-const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_play_match'];
+// national_set_sheet : feuille de match de la sélection (international-native.cjs, 04/12/2026).
+const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_play_match','national_set_sheet'];
 NATIONAL_COMMANDS.forEach(command=>COMMANDS.add(command));
 COMMANDS.add('national_edition');
 const NATIONAL_ONLY_COMMANDS=new Set(['new_career','import','save','advance_day','next_season',...NATIONAL_COMMANDS]);
@@ -712,7 +713,7 @@ function createBridge(options={}){
   let nationalMemo=null,nationalRaw=null;
   const memoNational=compute=>{
    const roster=run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())');
-   const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})()])`);
+   const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,S?.manager?.delegation?.feuille??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})()])`);
    const hit=nationalMemo&&nationalMemo.roster===roster&&nationalMemo.inputs===inputs?nationalMemo:null;
    if(hit&&!verifyProjection){nationalRaw=hit.text;return {...hit.out,international:sectionMemo.take('international',hit.text)||JSON.parse(hit.text)};}
    const out=compute(),text=JSON.stringify(out.international);
@@ -1155,7 +1156,8 @@ function createBridge(options={}){
     if(command==='restore_checkpoint'){if(payload.confirmed!==true)throw Error('Confirmation explicite requise pour reprendre cette copie.');restoring=profileSafety.load(payload.id);command='import';payload={...payload,text:restoring.text};}
     const advancesCareer=PRESS_PROGRESSION.has(command)||command==='match_talk_continue'&&payload.phase==='post';
     updatePressPolicy();
-    if(national.isNationalOnly()&&!NATIONAL_ONLY_COMMANDS.has(command))throw Error('Cette décision est réservée au manager d’un club.');
+    // Sélectionneur seul : seule la partie « feuille » de la délégation lui est ouverte (même réglage que le club).
+    if(national.isNationalOnly()&&!NATIONAL_ONLY_COMMANDS.has(command)&&!(command==='set_delegation'&&payload?.key==='feuille'))throw Error('Cette décision est réservée au manager d’un club.');
     if(ctx.nativeMandatoryPress&&advancesCareer)run('nativeSystems.domain("press").guardProgress()');
     mark('garde');
     // Copie d'annulation : le magasin ne contient que des chaînes (immuables), une copie superficielle
