@@ -1,23 +1,156 @@
 'use strict';
 // Mode Monde uniquement (décision de Léo, 13/11/2026) : aucune suite de la CI ne tourne dans un ancien
 // mode de carrière (France, fiction, compétition personnalisée, éditions partielles du Monde).
-// Une suite qui en a encore besoin porte en tête CD_MODES_HERITES (drapeau qui ouvre les anciens
+// Une suite qui en a encore besoin active CD_MODES_HERITES (drapeau qui ouvre les anciens
 // modes au moteur) : elle est exclue de toute exécution (shards JS, suites Godot, sélection de
 // développement, listes de workflows) jusqu'à sa migration vers world-champ ou sa suppression.
-// Une suite est aussi exclue quand elle charge, directement ou non, un module de tests qui porte
+// Une suite est aussi exclue quand elle charge, directement ou non, un module qui active
 // le drapeau (ex. tests/france-harness.cjs le pose dans process.env dès son chargement).
 const fs = require('node:fs');
 const path = require('node:path');
 
-const MARKER = /CD_MODES_HERITES/;
-const REQUIRE = /\brequire\(\s*(['"])(\.{1,2}\/[^'"]+)\1\s*\)/g;
-// require(path.join(repo, 'tests', 'x.cjs')) : les littéraux sont lus depuis la racine du dépôt.
-const REQUIRE_PATH = /\brequire\(\s*path\.(?:join|resolve)\(([^()]*)\)\s*\)/g;
+const FLAG = 'CD_MODES_HERITES';
+const TOKEN = /\s+|\/\*[^]*?\*\/|\/\/[^\r\n]*|'(?:\\[^]|[^'\\])*'|"(?:\\[^]|[^"\\])*"|[$_\p{ID_Start}][$\u200c\u200d\p{ID_Continue}]*|\d+|\|\|=|&&=|\?\?=|===|!==|==|!=|=>|\?\.|&&|\|\||[^]/uy;
+const REGEXP = /\/(?:\\[^\r\n]|\[(?:\\[^\r\n]|[^\]\\\r\n])*\]|[^/\\[\r\n])+\/[a-z]*/y;
+const REGEXP_AFTER = new Set(['=', '=>', ':', ',', ';', '!', '?', 'return', 'throw', 'case', '&&', '||']);
+const GROUPS = { '(': ')', '[': ']', '{': '}' };
+
+// Lecture limitée aux formes utilisées par la CI. Aucun module testé n'est exécuté ici.
+function tokenGroups(source) {
+  const token = new RegExp(TOKEN);
+  const regexp = new RegExp(REGEXP);
+  const groups = [];
+  let cursor = 0;
+  function template() {
+    const start = cursor;
+    let interpolated = false;
+    while (cursor < source.length) {
+      const current = source[cursor++];
+      if (current === '\\') cursor++;
+      else if (current === '`') return interpolated ? {} : { literal: source.slice(start, cursor - 1) };
+      else if (current === '$' && source[cursor] === '{') {
+        interpolated = true;
+        cursor++;
+        sequence('}');
+      }
+    }
+    return {};
+  }
+  function sequence(end) {
+    const tokens = [];
+    groups.push(tokens);
+    while (cursor < source.length) {
+      token.lastIndex = cursor;
+      const [part] = token.exec(source);
+      cursor = token.lastIndex;
+      if (part === end) break;
+      if (/^\s|^\/[/*]/.test(part)) continue;
+      if (part === '`') tokens.push(template());
+      else if (part[0] === "'" || part[0] === '"') tokens.push({ literal: part.slice(1, -1) });
+      else if (Object.hasOwn(GROUPS, part)) tokens.push({ open: part, tokens: sequence(GROUPS[part]) });
+      else if (part === '/' && (!tokens.length || REGEXP_AFTER.has(tokens.at(-1)))) {
+        regexp.lastIndex = cursor - 1;
+        if (regexp.test(source)) { cursor = regexp.lastIndex; tokens.push({}); }
+        else tokens.push(part);
+      } else tokens.push(part);
+    }
+    return tokens;
+  }
+  sequence();
+  return groups;
+}
+
+const ASSIGNMENTS = new Set(['=', '||=', '&&=', '??=']);
+const CHILD_CALLS = new Set(['spawn', 'spawnSync', 'exec', 'execSync', 'execFile', 'execFileSync', 'fork', 'Worker']);
+const DISABLED = new Set(['0', 'false', 'null', 'undefined']);
+const DISABLED_STRINGS = new Set(['', '0', 'false']);
+const VALUE_CONTINUATION = new Set(['.', '?.', '?', '+', '-', '*', '/', '%', '&', '|', '^', '<', '>', '==',
+  '===', '!=', '!==', '&&', '||', 'in', 'instanceof']);
+
+function commaParts(tokens) {
+  const parts = [[]];
+  for (const token of tokens) {
+    if (token === ',') parts.push([]);
+    else parts.at(-1).push(token);
+  }
+  return parts;
+}
+function isBare(tokens, i) {
+  return tokens[i - 1] !== '.' && tokens[i - 1] !== '?.';
+}
+function envLength(tokens, i) {
+  if (!isBare(tokens, i)) return 0;
+  if (tokens[i] === 'env') return 1;
+  if (tokens[i] !== 'process') return 0;
+  if (tokens[i + 1] === '.' && tokens[i + 2] === 'env') return 3;
+  const bracket = tokens[i + 1];
+  return bracket?.open === '[' && bracket.tokens.length === 1 && bracket.tokens[0]?.literal === 'env' ? 2 : 0;
+}
+function isEnv(tokens) {
+  return tokens?.length > 0 && envLength(tokens, 0) === tokens.length;
+}
+function canEnable(tokens, i) {
+  const value = tokens[i], after = tokens[i + 1];
+  if (value === undefined) return false;
+  if (VALUE_CONTINUATION.has(after) || after?.open === '[' || after?.open === '(') return true;
+  return !DISABLED.has(value) && !DISABLED_STRINGS.has(value?.literal);
+}
+function propertyIs(token, name, aliases) {
+  if (token === name || token?.literal === name) return true;
+  return token?.open === '[' && token.tokens.length === 1 &&
+    (token.tokens[0]?.literal === name || aliases?.has(token.tokens[0]));
+}
+function writesObject(object, name, aliases) {
+  return object?.open === '{' && commaParts(object.tokens).some(part =>
+    part[1] === ':' && propertyIs(part[0], name, aliases) && canEnable(part, 2));
+}
+function activatesTokens(groups) {
+  const aliases = new Set();
+  for (const tokens of groups) {
+    for (let i = 0; i < tokens.length; i++) {
+      if (tokens[i] === 'const' && tokens[i + 2] === '=' && tokens[i + 3]?.literal === FLAG)
+        aliases.add(tokens[i + 1]);
+    }
+  }
+  for (const tokens of groups) {
+    for (let i = 0; i < tokens.length; i++) {
+      const name = tokens[i];
+      const length = envLength(tokens, i);
+      if (length) {
+        const j = i + length, key = tokens[j];
+        const assignment = key === '.' && tokens[j + 1] === FLAG ? j + 2 :
+          key?.open === '[' && propertyIs(key, FLAG, aliases) ? j + 1 : -1;
+        if (assignment !== -1 && ASSIGNMENTS.has(tokens[assignment]) && canEnable(tokens, assignment + 1)) return true;
+        if (ASSIGNMENTS.has(key) && writesObject(tokens[j + 1], FLAG, aliases)) return true;
+      }
+      const method = tokens[i + 2], call = tokens[i + 3];
+      if (isBare(tokens, i) && tokens[i + 1] === '.' && call?.open === '(' &&
+          ((name === 'Object' && (method === 'assign' || method === 'defineProperty')) ||
+           (name === 'Reflect' && method === 'set'))) {
+        const [target, key, value, ...other] = commaParts(call.tokens);
+        if (!isEnv(target)) continue;
+        if (method === 'assign') {
+          if ([key, value, ...other].some(arg => arg?.length === 1 && writesObject(arg[0], FLAG, aliases))) return true;
+        } else if (key?.length === 1 && (key[0]?.literal === FLAG || aliases.has(key[0]))) {
+          if (method === 'set' && value && canEnable(value, 0)) return true;
+          if (method === 'defineProperty' && value?.length === 1 && writesObject(value[0], 'value')) return true;
+        }
+      }
+      if (CHILD_CALLS.has(name) && tokens[i + 1]?.open === '(') {
+        for (const arg of commaParts(tokens[i + 1].tokens)) {
+          if (arg.length !== 1 || arg[0]?.open !== '{') continue;
+          if (commaParts(arg[0].tokens).some(part => part.length === 3 && part[1] === ':' &&
+              propertyIs(part[0], 'env') && writesObject(part[2], FLAG, aliases))) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+function activatesLegacyFlag(source) {
+  return source.includes(FLAG) && activatesTokens(tokenGroups(source));
+}
 const root = path.resolve(__dirname, '..');
-// Hors de tests/, le drapeau ne compte que s'il est posé par le code (process.env.… = …) : les commentaires
-// et les listes des outils de CI (ce fichier, ci/shard-tests.cjs…) ou du moteur (worker.cjs) ne rendent
-// pas un module « hérité ».
-const SETS_FLAG = /process\.env\.CD_MODES_HERITES\s*=(?!=)/;
 const testsDir = () => path.join(root, 'tests');
 
 function walk(dir, out = []) {
@@ -37,50 +170,67 @@ function resolveModule(from, spec) {
   }
   return null;
 }
-// Renvoie Map « tests/x.cjs » → raison ('drapeau' ou 'via <module>') pour tous les fichiers de tests/.
-// Les modules chargés hors de tests/ (ci/*.cjs, native/…) comptent aussi : un audit qui porte le drapeau
-// exclut les suites qui le chargent.
-function legacyFiles(dir = testsDir()) {
-  const sources = new Map();
-  const read = f => { if (!sources.has(f)) sources.set(f, fs.readFileSync(f, 'utf8')); return sources.get(f); };
-  const requiresOf = new Map();
-  const requires = f => {
-    if (!requiresOf.has(f)) {
-      const found = [];
-      for (const match of read(f).matchAll(REQUIRE)) {
-        const target = resolveModule(f, match[2]);
-        if (target && /\.c?js$/.test(target)) found.push(target);
+// CommonJS local, ou path.join/resolve avec des segments entièrement littéraux.
+function requiredModules(file, groups) {
+  const found = new Set();
+  for (const tokens of groups) {
+    for (let i = 0; i < tokens.length; i++) {
+      const call = tokens[i + 1];
+      if (tokens[i] !== 'require' || !isBare(tokens, i) || call?.open !== '(') continue;
+      const args = call.tokens.at(-1) === ',' ? call.tokens.slice(0, -1) : call.tokens;
+      let spec = args[0]?.literal;
+      if (!(args.length === 1 && /^\.{1,2}\//.test(spec ?? ''))) {
+        if (args.length !== 4 || args[0] !== 'path' || args[1] !== '.' ||
+            (args[2] !== 'join' && args[2] !== 'resolve') || args[3]?.open !== '(') continue;
+        const parts = commaParts(args[3].tokens);
+        if (!parts.at(-1).length) parts.pop();
+        let base = root;
+        if (parts[0]?.length === 1 && typeof parts[0][0] === 'string') {
+          if (parts.shift()[0] === '__dirname') base = path.dirname(file);
+        }
+        if (!parts.length || parts.some(part => part.length !== 1 || part[0]?.literal === undefined)) continue;
+        const segments = parts.map(part => part[0].literal);
+        spec = path[args[2]](base, ...segments);
       }
-      for (const match of read(f).matchAll(REQUIRE_PATH)) {
-        const parts = [...match[1].matchAll(/(['"])([^'"]+)\1/g)].map(m => m[2]);
-        const target = parts.length ? path.join(root, ...parts) : null;
-        if (target && target.startsWith(root + path.sep) && /\.c?js$/.test(target) &&
-            fs.statSync(target, { throwIfNoEntry: false })?.isFile()) found.push(target);
-      }
-      requiresOf.set(f, found);
+      const target = resolveModule(file, spec);
+      if (target && /\.c?js$/.test(target)) found.add(target);
     }
-    return requiresOf.get(f);
-  };
-  const reason = new Map(), visiting = new Set();
-  const visit = file => {
-    if (reason.has(file)) return reason.get(file);
-    const inTests = file.startsWith(testsDir() + path.sep);
-    if ((inTests ? MARKER : SETS_FLAG).test(read(file))) { reason.set(file, 'drapeau'); return 'drapeau'; }
-    if (visiting.has(file)) return null;
-    visiting.add(file);
-    let found = null;
-    for (const target of requires(file)) {
-      if (visit(target)) { found = 'via ' + path.relative(root, target).split(path.sep).join('/'); break; }
-    }
-    visiting.delete(file);
-    reason.set(file, found);
-    return found;
-  };
-  const out = [];
-  for (const file of walk(dir)) {
-    const why = visit(file);
-    if (why) out.push([path.relative(root, file).split(path.sep).join('/'), why]);
   }
+  return found;
+}
+
+function relative(file) {
+  return path.relative(root, file).split(path.sep).join('/');
+}
+
+// Renvoie Map « tests/x.cjs » → raison ('drapeau' ou 'via <module>') pour tous les fichiers de tests/.
+// Les dépendances locales hors de tests/ comptent aussi.
+function legacyFiles(dir = testsDir()) {
+  const files = walk(dir);
+  const pending = new Set(files);
+  const callers = new Map(), reason = new Map();
+  for (const file of pending) {
+    const source = fs.readFileSync(file, 'utf8');
+    const hasFlag = source.includes(FLAG);
+    if (!hasFlag && !source.includes('require')) continue;
+    const groups = tokenGroups(source);
+    if (hasFlag && activatesTokens(groups)) {
+      reason.set(file, 'drapeau');
+      continue;
+    }
+    for (const target of requiredModules(file, groups)) {
+      if (!callers.has(target)) callers.set(target, []);
+      callers.get(target).push(file);
+      pending.add(target);
+    }
+  }
+  // Propagation depuis les activations. Un appelant est marqué une fois, même dans un cycle.
+  for (const target of reason.keys()) {
+    for (const caller of callers.get(target) ?? []) {
+      if (!reason.has(caller)) reason.set(caller, 'via ' + relative(target));
+    }
+  }
+  const out = files.filter(file => reason.has(file)).map(file => [relative(file), reason.get(file)]);
   return new Map(out.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 }
 function legacySuites() { return new Set(legacyFiles().keys()); }
@@ -105,7 +255,7 @@ function filterLegacy(files, legacy = legacySuites()) {
   return { kept, excluded };
 }
 
-module.exports = { MARKER, legacyFiles, legacySuites, legacyCreations, filterLegacy, REFUSAL_SUITES };
+module.exports = { activatesLegacyFlag, legacyFiles, legacySuites, legacyCreations, filterLegacy, REFUSAL_SUITES };
 
 if (require.main === module) {
   const [, , command, list] = process.argv;
