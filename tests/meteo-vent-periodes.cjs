@@ -61,7 +61,7 @@ test('Jeu au pied : longueur moyenne plus courte vent de face que de dos', () =>
   const s = setup();
   creer(s);
   const m = JSON.parse(s.run(`(function(){const rng=Math.random;let x=12345;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296};
-    try{const mesure=periode=>{let somme=0,n=0;for(let i=0;i<150;i++){lv.flow.period=periode;lv.territory=50;lv.possession=0;const avant=lv.territory;try{kickOpenPlay(lv,0)}catch(e){}
+    try{const mesure=periode=>{let somme=0,n=0;for(let i=0;i<150;i++){lv.flow.period=periode;lv.territory=50;lv.possession=0;const avant=lv.territory;kickOpenPlay(lv,0);
       somme+=Math.abs(lv.territory-avant);n++}return somme/n};return JSON.stringify({dos:mesure(1),face:mesure(2)})}finally{Math.random=rng}})()`));
   assert.ok(m.dos > m.face, 'vent de dos : coups de pied plus longs ' + JSON.stringify(m));
 });

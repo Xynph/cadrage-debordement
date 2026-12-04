@@ -291,10 +291,10 @@ static func _finances(model: Dictionary) -> Dictionary:
 	if cash < 0:
 		return _resultat("On est dans le rouge. Plus un euro sur un joueur tant que les comptes ne sont pas remis d'aplomb : redresse avant de repeindre.", "mauvaise_nouvelle", NEGATIF)
 	if marge < 0:
-		return _resultat("Chaque semaine coûte %s de plus qu'elle ne rapporte. Ça tient tant qu'il y a de la trésorerie, mais une saison, c'est long." % G.salary_amount(-marge), "mise_en_garde", NEUTRE)
+		return _resultat("Chaque semaine coûte %s de plus qu'elle ne rapporte. Ça tient tant qu'il y a de la trésorerie, mais une saison, c'est long." % G.euros(-marge), "mise_en_garde", NEUTRE)
 	if marge > 0 and marge < 20000:
-		return _resultat("La marge est mince : %s par semaine. Un gros salaire de plus et on passe dans le rouge, fais attention." % G.salary_amount(marge), "mise_en_garde", NEUTRE)
-	return _resultat("Les comptes sont sains : %s de trésorerie. Garde une poire pour la soif, les blessures arrivent toujours en hiver." % G.salary_amount(cash), "approbation", POSITIF)
+		return _resultat("La marge est mince : %s par semaine. Un gros salaire de plus et on passe dans le rouge, fais attention." % G.euros(marge), "mise_en_garde", NEUTRE)
+	return _resultat("Les comptes sont sains : %s de trésorerie. Garde une poire pour la soif, les blessures arrivent toujours en hiver." % G.euros(cash), "approbation", POSITIF)
 
 static func _competitions(model: Dictionary) -> Dictionary:
 	var club: Dictionary = model.club
@@ -333,7 +333,7 @@ static func _note_poste(person: Dictionary, numero: int) -> float:
 		if value is int or value is float: return float(value)
 	return _nombre(person.get("rating"), 0.0)
 
-## Note au poste en LETTRE (« B », « B/A » : échelle du Niveau, comme à l'écran ; décision de Léo du 24/11/2026, jamais
+## Note au poste en LETTRE (« B », une seule lettre : échelle du Niveau, comme à l'écran ; décision de Léo du 24/11/2026, jamais
 ## de chiffre). `note` : valeur cachée déjà connue (proposition du moteur), sinon celle du joueur au poste.
 static func _lettre_poste(model: Dictionary, person: Dictionary, numero: int, note: Variant = null) -> String:
 	var v := float(note) if note is int or note is float else _note_poste(person, numero)
@@ -730,7 +730,7 @@ static func recrutement(model: Dictionary, cible: Dictionary) -> Dictionary:
 		return _resultat("%s est noté %s, mais l'effectif est plein. Libère une place d'abord, sinon passe ton chemin." % [nom, range_text], "mise_en_garde", NEUTRE, action.merged({"libelle": "Passer mon chemin"}))
 	if too_expensive:
 		action.verdict = "passe"
-		return _resultat("%s demande %s : avec une marge de %s par semaine, c'est trop lourd. Passe ton chemin, on ne finance pas un joueur avec l'argent des ampoules." % [nom, G.salary(salary), G.salary_amount(marge)], "mise_en_garde", NEGATIF, action.merged({"libelle": "Passer mon chemin"}))
+		return _resultat("%s demande %s par semaine : avec une marge de %s par semaine, c'est trop lourd. Passe ton chemin, on ne finance pas un joueur avec l'argent des ampoules." % [nom, G.euros(salary), G.euros(marge)], "mise_en_garde", NEGATIF, action.merged({"libelle": "Passer mon chemin"}))
 	if average != null and ecart >= 3:
 		action.verdict = "fonce"
 		var years := clampi(int(_nombre(cible.get("maxYears"), 2)), 1, 3) if age <= 29 else clampi(int(_nombre(cible.get("minYears"), 1)), 1, 2)

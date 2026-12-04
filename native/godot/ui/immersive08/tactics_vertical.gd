@@ -121,7 +121,11 @@ static func _reperes(page: Control, pelouse: Pelouse) -> void:
 		var l := Kit.largeur(str(entree[0]), 15) + 22
 		var p := D.rect(legende, Rect2(x, 2, l, 24), entree[1], Charte.RAYON_PILULE)
 		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(p, l / 2.0, 18, str(entree[0]), 15, entree[2], 700, l, HORIZONTAL_ALIGNMENT_CENTER, true)
+		# Lettre de la légende centrée sur son encre, comme dans les pastilles (04/12/2026).
+		if str(entree[0]) in Notation.LETTRES:
+			p.set_meta("lettre", str(entree[0]))
+			Notation.caler_rond(p, [Notation.lettre_centree(p, Vector2(l, 24) / 2.0, str(entree[0]), 15, entree[2], C.BODY)], [Vector2(0.5, 0.5)])
+		else: D.text(p, l / 2.0, 18, str(entree[0]), 15, entree[2], 700, l, HORIZONTAL_ALIGNMENT_CENTER, true)
 		x += l + 8
 	D.text(legende, x, 20, "au poste", 15, Charte.IVOIRE_2, 600, total - x + 4, HORIZONTAL_ALIGNMENT_LEFT, true)
 	# Sens d'attaque : pastille sur l'en-but adverse, à droite des poteaux.
@@ -147,6 +151,10 @@ static func build(app: Control, page: Control, choisir: Callable, clavier: Calla
 	_reperes(page, pelouse)
 	banc(app, page, choisir, clavier, avis, bleus, premiere, pris)
 	doublures(app, page, choisir)
+	# Feuille de la sélection : réglage de feuille, rencontre et « Vider la feuille » à la place de l'avis du staff du club.
+	if Selection.nation(app):
+		app.tactics_nation.panneau(app, page, IMPACT)
+		return
 	Impact.colore = true
 	Impact.build(app, page, IMPACT, _adversaire(app), choisir)
 	Impact.colore = false

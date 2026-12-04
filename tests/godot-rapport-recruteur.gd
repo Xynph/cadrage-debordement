@@ -309,11 +309,12 @@ func lettre_inconnue() -> void:
 	if str(p.get("knowledge", {}).get("stage", "")) == "unobserved":
 		check(str(meta.get("lettre", "")) == "?", "Piste non observée : lettre « ? » (%s)" % meta.get("lettre", ""))
 		check(node("RapportRecruteurConnaissance") != null, "Pastille de connaissance")
-	# Note au poste d'une recrue à observer : lettre ESTIMÉE par le staff (double « B/A ») ou « ? », jamais la vraie valeur.
+	# Note au poste d'une recrue à observer : lettre ESTIMÉE par le staff (une seule lettre depuis le 04/12/2026, décision de
+	# Léo « une seule note », accord du directeur) ou « ? », jamais la vraie valeur.
 	var note := lettre_de("RapportRecruteurNoteLettre")
 	check(est_lettre(note), "Piste non observée : note au poste en lettre (%s)" % note)
-	check(note == "?" or note.contains("/"), "Piste non observée : note au poste incertaine, « ? » ou double (%s)" % note)
-	if p.get("ratingRange") is Dictionary and float(p.ratingRange.max) - float(p.ratingRange.min) >= 8.0: check(note.contains("/"), "Fourchette de niveau large : lettre estimée double (%s)" % note)
+	check(note == "?" or (note in Notation.LETTRES and not note.contains("/")), "Piste non observée : note au poste « ? » ou une seule lettre (%s)" % note)
+	if p.get("ratingRange") is Dictionary and float(p.ratingRange.max) - float(p.ratingRange.min) >= 8.0: check(note != "" and note in Notation.LETTRES and not note.contains("/") and not note.contains("?"), "Fourchette de niveau large : une seule lettre estimée (%s)" % note)
 	check(chiffres_note().is_empty(), "Piste non observée : aucun chiffre de note au poste (%s)" % str(chiffres_note().slice(0, 4)))
 	shot("rapport-recruteur-a-observer-" + ("2560x1440" if root.size.x >= 2560 else "1920x1080"))
 	piste_id = choisie

@@ -1,8 +1,8 @@
 extends RefCounted
+const PackViews = preload("res://ui/pack_views.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const GameSkin = preload("res://ui/game_skin.gd")
-const Packs = preload("res://ui/pack_views.gd")
 const Club = preload("res://ui/club_views.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Editorial = preload("res://ui/entry_editorial.gd")
@@ -121,9 +121,11 @@ static func home(app: Control) -> Control:
 	var importing:=G.button("IMPORTER UNE CARRIÈRE", func(): app.open_file(true))
 	importing.disabled=locked
 	choices.add_child(importing)
-	choices.add_child(G.button("PARAMÈTRES", app.settings))
+	var portee := "career" if app._has_career() else "creation"
+	var parametres := G.button("PARAMÈTRES", app.pack_manager.open.bind(portee))
+	parametres.disabled = app.model.is_empty()
+	choices.add_child(parametres)
 	choices.add_child(G.button("QUITTER", app.request_quit))
-	Packs.missing_warning(app, choices, "all",true)
 	var meta: Dictionary = app.model.get("meta", {})
 	# Mode unique Monde : les carrières des anciens modes ont été retirées au lancement (information seule).
 	if not str(meta.get("legacyPurgeNotice", "")).is_empty():
@@ -247,7 +249,7 @@ static func _competition_summary(app: Control, parent: VBoxContainer, division: 
 
 ## Niveau d'un effectif de départ : palier écrit (notation façon FM, choix B de Léo), jamais la moyenne chiffrée.
 static func _rating(roster: Dictionary) -> String:
-	return str(load("res://ui/notation_staff.gd").palier_groupe(roster.get("average")).texte)
+	return str(load("res://ui/notation_staff.gd").palier_groupe(roster.get("xv", roster.get("average"))).texte)
 
 static func _creation_crest(club: Dictionary, width: int, use_mockup: bool) -> Control:
 	if use_mockup and int(club.id) == 0:
@@ -577,7 +579,7 @@ static func _show_creation_waiting(app: Control, workspace: Control) -> void:
 
 static func _create(app: Control, selected: Dictionary, mode: String) -> void:
 	var role: String = app.management_ui.get("creation_role", "club") if mode == "world-champ" else "club"
-	var payload := {"mode":mode,"varyCurrent":bool(app.management_ui.get("creation_vary_current",true))}
+	var payload := {"mode":mode,"varyCurrent":bool(app.management_ui.get("creation_vary_current",true)),"feuille":"manuel"}
 	# Option « Qualités des joueurs » (notation façon FM) : en fourchette tant que pas observé ; « Précises » = défaut.
 	if str(app.management_ui.get("creation_qualites", "precises")) == "fourchette": payload.qualites = "fourchette"
 	if mode == "world-champ" and role != "nation": payload.start = str(app.management_ui.get("creation_start", "premiers-clubs"))
@@ -659,7 +661,7 @@ static func creation(app: Control) -> Control:
 	var japan := nationale or mode == "world-japan"
 	var pacific := japan or mode == "world-pacific"
 	var international := pacific or mode == "world"
-	var manage := G.button("PACKS ET IDENTITÉS", func(): app.pack_manager.open("creation"))
+	var manage := G.button("PERSONNALISATION", func(): app.pack_manager.open("creation"))
 	top.add_child(manage)
 	if modern:
 		Editorial.action(back, false, false, 34)
@@ -676,9 +678,8 @@ static func creation(app: Control) -> Control:
 		var choose := role_controls(app, teams, role)
 		top.add_child(choose)
 		top.move_child(choose, manage.get_index())
-	Packs.missing_warning(app, page, "creation")
 	if role == "nation":
-		_nation_creation(app, page, mode, preferred, nation, modern)
+		_nation_creation(app, page, mode, nation, modern)
 		return page
 	var candidates: Array = app.pack_manager.creation_catalogue()
 	var playable: Array = candidates.filter(func(club: Dictionary): return club.get("playable", true))
@@ -715,15 +716,13 @@ static func creation(app: Control) -> Control:
 		var installed_packs: Array = app.pack_manager.installed("creation")
 		var pack_label := "Jeu de base"
 		for pack: Dictionary in installed_packs:
-			if str(pack.get("id", "")) == preferred: pack_label = str(pack.get("name", "Pack personnalisé"))
-		var missing := preferred != "base" and not installed_packs.any(func(pack: Dictionary): return str(pack.id) == preferred)
-		if missing: pack_label = "Pack indisponible"
+			if str(pack.get("id", "")) == preferred: pack_label = PackViews.titre_personnalisation(app, preferred, "creation")
 		page.queue_free()
 		var divisions_list := [["elite", "Élite"], ["accession", "Accession"], ["nationale", "Nationale"], ["prem", "Prem"], ["champ", "Champ"], ["jlo-d1", "Japon D1"], ["jlo-d2", "Japon D2"], ["urc", "URC"], ["srp", "Super Rugby Pacific"]]
 		return load("res://ui/immersive08/creation_canvas.gd").build(app, {
 			"playable": playable, "countries": countries, "country": country, "clubs": clubs, "division": division,
 			"division_clubs": division_clubs, "selected": selected, "mode": mode, "preferred": preferred, "teams": teams,
-			"role": role, "nation": nation, "unavailable": missing, "pack_name": pack_label, "divisions_data": divisions_list,
+			"role": role, "nation": nation, "pack_name": pack_label, "divisions_data": divisions_list,
 		})
 	# Défis de départ : bandeau en tête du choix du club (carrière Monde, rôle club).
 	if modern and champ and role != "nation" and str(app.management_ui.get(CREATION_STEP, "club")) != "carriere":
@@ -780,17 +779,15 @@ static func creation(app: Control) -> Control:
 	if modern:
 		Editorial.surface(list.get_parent(), Color.TRANSPARENT, Color.TRANSPARENT, 0)
 	else:
-		G.chapter(list,"01","Prendre les rênes","Choisis les identités puis ton club.",app.accent)
+		G.chapter(list,"01","Prendre les rênes","Choisis ton club et personnalise ta carrière.",app.accent)
 	var installed: Array = app.pack_manager.installed("creation")
 	var pack_name := "JEU DE BASE"
 	for pack: Dictionary in installed:
 		if str(pack.get("id", "")) == preferred:
-			pack_name = str(pack.get("name", "Pack personnalisé")).to_upper()
+			pack_name = PackViews.titre_personnalisation(app, preferred, "creation").to_upper()
 
-	var unavailable := preferred != "base" and not installed.any(func(pack: Dictionary): return str(pack.id) == preferred)
-	if unavailable: pack_name = "PACK INDISPONIBLE"
-	if modern: title.text = "RÉALITÉ ACTIVE   /   " + pack_name
-	else: list.add_child(G.wrap("IDENTITÉS  /  " + pack_name, 12, G.GOLD))
+	if modern: title.text = "FICHIER ACTIF   /   " + pack_name
+	else: list.add_child(G.wrap("FICHIER  /  " + pack_name, 12, G.GOLD))
 	var presentations := G.h(8)
 	if modern:
 		top.add_child(presentations)
@@ -800,7 +797,7 @@ static func creation(app: Control) -> Control:
 	base.name = "CreationBaseIdentity"
 	base.disabled = app.waiting or preferred == "base"
 	presentations.add_child(base)
-	var import_button := G.button("Importer une autre réalité", app.pack_manager.choose_creation_file, true)
+	var import_button := G.button("Importer un fichier", app.pack_manager.choose_creation_file, true)
 	import_button.name = "CreationImportReality"
 	import_button.disabled = app.waiting
 	presentations.add_child(import_button)
@@ -1017,7 +1014,7 @@ static func creation(app: Control) -> Control:
 			app._render()
 		else: _create(app, selected, mode), true)
 	start.name = "CreationNext" if modern else "CreationStart"
-	start.disabled = app.waiting or unavailable or not can_start
+	start.disabled = app.waiting or not can_start
 	if modern:
 		Editorial.action(start, true, false, maxi(40, C.px(72)))
 		start.add_theme_font_size_override("font_size", maxi(20, C.px(41)))
@@ -1045,7 +1042,7 @@ static func _career_options(app: Control, page: Control, selected: Dictionary, m
 	load("res://ui/creation_lignes.gd").etape2(app, page, selected, mode, role, nation, candidates, preferred)
 	if app.waiting and app.last_command == "new_career": _show_creation_waiting(app, page)
 
-static func _nation_creation(app: Control, page: Control, mode: String, preferred: String, nation: Dictionary, modern: bool) -> void:
+static func _nation_creation(app: Control, page: Control, mode: String, nation: Dictionary, modern: bool) -> void:
 	var panel := G.panel(page)
 	panel.name = "CreationNationalDossier"
 	var identity := C.h(20)
@@ -1056,12 +1053,10 @@ static func _nation_creation(app: Control, page: Control, mode: String, preferre
 	var nation_name := str(nation.get("name", "Ta sélection"))
 	details.add_child(C.label("MANDAT INTERNATIONAL", 24, C.GOLD, true, 700))
 	details.add_child(C.label(nation_name, 48, C.IVORY, true, 700))
-	var installed: Array = app.pack_manager.installed("creation")
-	var missing := preferred != "base" and not installed.any(func(pack: Dictionary): return str(pack.id) == preferred)
 	_career_variation_controls(app,panel,modern)
 	var start := G.button("Diriger " + nation_name + "  →", _create.bind(app, {}, mode), true)
 	start.name = "CreationStart"
-	start.disabled = app.waiting or missing or nation.is_empty()
+	start.disabled = app.waiting or nation.is_empty()
 	if modern:
 		Editorial.surface(panel.get_parent(), Charte.PANNEAU, Editorial.LINE, 14)
 		Editorial.action(start, true, false, maxi(40, C.px(72)))

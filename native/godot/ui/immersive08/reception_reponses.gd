@@ -106,7 +106,21 @@ static func _art_fade(parent: Node, area: Rect2, horizontal: bool = true) -> Gra
 
 ## Réponse à un mail du club (identifiant de réponse, ou « deleguer » : Gabi répond à ta place), envoyée dès le clic.
 static func _reply_club_mail(app: Control, mail_id: String, choice: String) -> void:
-	ClubMail.reply(app, mail_id, choice)
+	# Depuis la file « À faire » : on y reste et le courrier suivant s'ouvre (comme un clic sur sa ligne).
+	var state: Dictionary = Canvas._state(app)
+	var file: bool = state.folder == 0 and state.activity_filter == "todo"
+	var suivant: Dictionary = Canvas.suivant_a_faire(app, mail_id) if file else {}
+	var liste: ScrollContainer = app.root_content.find_child("InboxMessageScroll", true, false)
+	var defilement: int = liste.scroll_vertical if liste != null else int(state.scroll)
+	if not ClubMail.reply(app, mail_id, choice) or not file: return
+	state.scroll = defilement
+	state.selected = str(suivant.get("id", ""))
+	state.press_opened = state.selected if suivant.has("press_invitation") else ""
+	# Sélection faite par la file elle-même : l'accusé « ouvrir » du courrier traité reste valable.
+	state.selection_apres_reponse = {"mail":mail_id, "selected":state.selected}
+	if suivant.is_empty(): return
+	state.expanded_threads[Canvas.Reading.thread_key(suivant)] = true
+	Canvas._mark_members(state, suivant, "read", true)
 
 static func _open_international(app: Control, event: Dictionary) -> void:
 	if _is_club_return(app, event):
@@ -114,7 +128,7 @@ static func _open_international(app: Control, event: Dictionary) -> void:
 		return
 	app.management_ui.international_section = "offers" if event.action == "national_job" else "callups"
 	if _has_match_sheet(app, event): app.management_ui.international_section = "sheet"
-	if event.get("offerExpired", false):
+	if event.get("offerExpired", false) or (event.action == "national_job" and str(event.get("nation", "")).is_empty()):
 		app.management_ui.international_nation = ""
 		app.management_ui.international_cible = ""
 		var lecture: Dictionary = app.management_ui.get("international", {})

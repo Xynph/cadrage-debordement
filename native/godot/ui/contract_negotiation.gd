@@ -8,6 +8,7 @@ const Salary = preload("res://ui/salary_display.gd")
 const Budget = preload("res://ui/transfer_budget.gd")
 const Nego = preload("res://ui/negociation_agent.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const ProjectionJoueurs = preload("res://ui/immersive08/projection.gd")
 
 static func money(value: Variant) -> String:
 	return G.euros(value) if value is int or value is float else "Non communiqué"
@@ -96,10 +97,20 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	var body := C.v(12)
 	C.fill(body)
 	scroll.add_child(body)
-	var quote: Dictionary = player if recruiting else player.get("renewal",{})
-	var negotiation: Dictionary = quote.get("negotiation",{})
+	var quote: Dictionary = player.get("renewal", {}).duplicate()
+	var negotiation: Dictionary = quote.get("negotiation", {}).duplicate()
 	var phase := state_text(quote)
-	var blocked: bool = phase.blocked or not bool(quote.get("available",false)) or app.waiting or not app._live().is_empty()
+	var player_id := str(player.id)
+	var bridge: NativeEngineBridge = app.get("bridge") as NativeEngineBridge if "bridge" in app else null
+	# Devis ouvert dans une carrière : jamais envoyé à une autre (sauvegarde chargée entre-temps).
+	var carriere: Array = [U.career_identity(app.model), app.get_meta("generation_carriere", 0)]
+	var autre_carriere := func() -> bool: return [U.career_identity(app.model), app.get_meta("generation_carriere", 0)] != carriere
+	var blocked := func() -> bool:
+		if phase.blocked or not bool(quote.get("available",false)) or app.waiting or not app._live().is_empty(): return true
+		if autre_carriere.call(): return true
+		if not is_instance_valid(bridge): return false
+		var current := ProjectionJoueurs.player(app.model, player_id)
+		return current.get("contractEnd") != player.get("contractEnd") or not bool(current.get("renewal", {}).get("available", false))
 	var identity := C.h(14)
 	body.add_child(identity)
 	var portrait := G.portrait(0,64,player)
@@ -142,8 +153,9 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	var proposal := _card(columns,"TA NOUVELLE PROPOSITION","ContractProposal",C.BLUE)
 	# Le plus petit salaire qu’un contrat peut porter vient du moteur quand il le fournit.
 	var floor_salary := float(app.model.get("finance",{}).get("salaryFloor",1000))
-	var salary := _spin(proposal,"OfferSalary",Salary.field_label(),floor_salary,100000,float(quote.get("salary",player.get("salary",5000))),100,"€ / semaine")
-	Salary.bind_input(salary,float(quote.get("salary",player.get("salary",5000))),floor_salary,100000)
+	var initial_salary := float(quote.get("salary",player.get("salary",5000)))
+	var salary := _spin(proposal,"OfferSalary",Salary.field_label(),floor_salary,100000,initial_salary,100,"")
+	Salary.bind_input(salary,initial_salary,floor_salary,100000)
 	var years := _spin(proposal,"OfferYears","Durée du contrat",float(quote.get("minYears",1)),float(quote.get("maxYears",3)),maxf(float(quote.get("minYears",1)),2),1,"saison(s)")
 	var difference := C.wrap("",16,C.GOLD)
 	difference.name = "ContractOfferDifference"
@@ -153,10 +165,7 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 		years.value = float(negotiation.get("years",years.value)))
 	reuse.name = "ContractUseCounteroffer"
 	reuse.add_theme_font_size_override("font_size",C.px(18))
-	reuse.disabled = blocked or negotiation.get("status") != "counter"
 	proposal.add_child(reuse)
-	salary.editable = not blocked
-	years.editable = not blocked
 	var summary_panel := PanelContainer.new()
 	summary_panel.set_meta("immersive_style_applied",true)
 	summary_panel.add_theme_stylebox_override("panel",C.box(C.PANEL,C.LINE,6,14))
@@ -184,15 +193,18 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	action.name = "ContractNextAction"
 	body.add_child(action)
 	var transfer := Budget.data(app.model)
-	if blocked and not phase.blocked:
-		var reason := C.wrap(str(quote.get("reason","Cette offre ne peut pas être envoyée dans la situation actuelle.")),18,C.ALERT)
+	var reason: Control
+	var rallonge: Button
+	if blocked.call() and not phase.blocked:
+		reason = C.wrap(str(quote.get("reason","Cette offre ne peut pas être envoyée dans la situation actuelle.")),18,C.ALERT)
 		reason.name = "ContractBlockedReason"
 		body.add_child(reason)
 		# Refus d’enveloppe que la caisse permettrait : le manager peut demander le manquant au conseil (R3 bis).
 		var extension := Budget.extension_for_refusal(transfer, quote.get("fee"), quote.get("reason","")) if recruiting and not bool(quote.get("available",false)) else 0
 		if extension > 0:
 			var ask := C.button(Budget.extension_button(extension, transfer),func(): pass)
-			ask.pressed.connect(func(): _ask_extension(app,dialog,body,ask,player,transfer,extension))
+			rallonge = ask
+			ask.pressed.connect(func(): if not autre_carriere.call(): _ask_extension(app,dialog,body,ask,player,transfer,extension))
 			ask.name = "ContractTransferBudgetExtension"
 			ask.add_theme_font_size_override("font_size",C.px(18))
 			ask.disabled = app.waiting or not app._live().is_empty() or Budget.extension_closed(transfer) != ""
@@ -208,17 +220,47 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 		if ancien != null: (ancien as Control).visible = false
 	var ctx := {"app":app, "player":player, "quote":quote, "salary":salary, "years":years, "first_season":first_season,
 		"negotiation":negotiation, "phase":phase, "reuse":reuse, "prolongation":not recruiting}
+	salary.value_changed.connect(func(value: float):
+		if value != float(salary.get_meta("salary_initial_display", value)): ctx["salaire_personnalise"] = true)
+	salary.get_line_edit().text_changed.connect(func(_value: String): ctx["salaire_personnalise"] = true)
+	reuse.pressed.connect(func(): ctx["salaire_personnalise"] = true)
 	# Négociation avec l'agent (idée FM 18, choix A de Léo du 23/11/2026) : budgets / promesses puis contrat / bulles de
 	# l'agent, au recrutement comme à la prolongation. Rôle promis obligatoire : la signature reste grisée sans lui.
 	var ok_bouton := dialog.get_ok_button()
-	ctx["maj_signature"] = func(manquant: bool): if is_instance_valid(ok_bouton): ok_bouton.disabled = blocked or manquant
+	var maj_signature := func(manquant: bool):
+		var indisponible: bool = blocked.call()
+		ok_bouton.disabled = indisponible or manquant
+		salary.editable = not indisponible
+		years.editable = not indisponible
+		reuse.disabled = indisponible or negotiation.get("status") != "counter"
+		if reason != null: reason.visible = indisponible
+		if is_instance_valid(rallonge) and autre_carriere.call(): rallonge.disabled = true
+		dialog.get_cancel_button().text = "FERMER" if indisponible else "ANNULER"
+	ctx["maj_signature"] = maj_signature
+	maj_signature.call(true)
 	Nego.construire(body, ctx)
 	dialog.get_ok_button().text = "SIGNER SI ACCORD"
 	dialog.get_ok_button().tooltip_text = "Envoie ces conditions. Si le joueur accepte, le contrat est signé et la prime est débitée ; sinon, seule la discussion est enregistrée. Annuler ne transmet aucune proposition."
-	dialog.get_ok_button().disabled = blocked or Nego.role_manquant(ctx)
-	dialog.get_cancel_button().text = "FERMER" if blocked else "ANNULER"
+	# La réponse actualise les commandes de la fenêtre en conservant la proposition en cours.
+	if is_instance_valid(bridge):
+		var maj_apres_reponse := func(_modele: Dictionary):
+			if not is_instance_valid(dialog) or dialog.is_queued_for_deletion(): return
+			var courant := ProjectionJoueurs.player(app.model, player_id)
+			var devis: Dictionary = courant.get("renewal", {})
+			if courant.get("contractEnd") == player.get("contractEnd") and not devis.is_empty():
+				quote.assign(devis)
+				negotiation.assign(devis.get("negotiation", {}))
+				phase.assign(state_text(quote))
+			maj_signature.call(Nego.role_manquant(ctx))
+			if not Nego.actualiser_salaire_prolongation(ctx):
+				refresh.call()
+				(ctx.redessiner as Callable).call()
+		bridge.model_changed.connect(maj_apres_reponse, CONNECT_DEFERRED)
+		dialog.tree_exiting.connect(func():
+			if is_instance_valid(bridge) and bridge.model_changed.is_connected(maj_apres_reponse):
+				bridge.model_changed.disconnect(maj_apres_reponse), CONNECT_ONE_SHOT)
 	dialog.confirmed.connect(func():
-		if blocked or Nego.role_manquant(ctx): return
+		if blocked.call() or Nego.role_manquant(ctx): return
 		var envoi := {"playerId":player.id,"salary":Salary.input_weekly(salary),"years":int(years.value),"confirmed":true}
 		# Rôle promis (idées 16 et 18) : choisi dans l'offre, gardé par le moteur à la signature.
 		if ctx.has("role"): envoi["role"] = str(ctx.role)

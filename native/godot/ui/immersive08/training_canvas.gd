@@ -18,6 +18,7 @@ const Carte = preload("res://ui/carte_joueur_survol.gd")
 const Lignes = preload("res://ui/immersive08/training_semaine_lignes.gd")
 const IntensiteAuto = preload("res://ui/immersive08/intensite_auto.gd")
 const Mois = preload("res://ui/immersive08/training_mois.gd")
+const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const TABS = ["Semaine", "Groupes", "Individuel", "Staff", "Fatigue", "Mois"]
 const MODES = {"repos":"Récupération", "normal":"Charge normale", "intense":"Intensive"}
 const INDIVIDUAL = {"collective":"Auto", "repos":"Récupération", "normal":"Charge normale", "intense":"Intensive"}
@@ -328,9 +329,11 @@ func _card_visual(hit: Control, index: int, fixture: Dictionary) -> void:
 		13:
 			var delegation: Dictionary = app.model.get("decisions", {}).get("delegation", {})
 			var keys := [["training", "Charge"], ["lineup", "Les 23"]]
+			var mode_feuille := FeuilleMatch.mode(app)
 			for k in keys.size():
 				var delegated: bool = delegation.get(keys[k][0], false)
-				_cell(hit, Rect2(13 + k * 97, y, 93, 40), keys[k][1], "", C.Charte.GAIN if delegated else C.IVORY, delegated, "TrainingWeekDelegation_" + str(keys[k][0]), func(): _open_tab(3), "check" if delegated else "people")
+				var tip := FeuilleMatch.libelle(mode_feuille) if k == 1 and mode_feuille != "historique" else ""
+				_cell(hit, Rect2(13 + k * 97, y, 93, 40), keys[k][1], "", C.Charte.GAIN if delegated else C.IVORY, delegated, "TrainingWeekDelegation_" + str(keys[k][0]), func(): _open_tab(3), "check" if delegated else "people", tip)
 
 ## Cran d'une jauge à crans (charge collective, niveau adverse) : un segment par choix, le retenu plein et nommé dessous.
 func _notch(hit: Control, k: int, count: int, y: float, word: String, colour: Color, active: bool, id: String, action: Callable, icon: String) -> void:
@@ -345,7 +348,7 @@ func _notch(hit: Control, k: int, count: int, y: float, word: String, colour: Co
 	if action.is_valid(): _zone(hit, C.reach_rect(Rect2(rect.position.x - 1, y - 16, rect.size.x + 2, 22)), id + "Link", word, action)
 
 ## Case de la bande : un mot (et un chiffre au-dessus s'il y en a un), teintée quand elle est retenue.
-func _cell(parent: Control, rect: Rect2, word: String, value: String, colour: Color, active: bool, id: String, action: Callable, icon: String = "") -> Panel:
+func _cell(parent: Control, rect: Rect2, word: String, value: String, colour: Color, active: bool, id: String, action: Callable, icon: String = "", tip: String = "") -> Panel:
 	var cell := D.rect(parent, rect, C.Charte.PANNEAU_2.lerp(colour, .30) if active else C.Charte.PANNEAU_3, 6, colour if active and value.is_empty() else Color.TRANSPARENT)
 	cell.name = id
 	var tone := colour if active else C.MUTED
@@ -361,7 +364,7 @@ func _cell(parent: Control, rect: Rect2, word: String, value: String, colour: Co
 			D.text(cell, rect.size.x / 2.0, 36, word, 14, C.Charte.IVOIRE_2, 600, rect.size.x - 4, HORIZONTAL_ALIGNMENT_CENTER)
 		else: cell.tooltip_text = word
 	for label in cell.find_children("*", "Control", true, false): (label as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if action.is_valid(): _zone(parent, C.reach_rect(rect), id + "Link", (value + " " + word).strip_edges(), action)
+	if action.is_valid(): _zone(parent, C.reach_rect(rect), id + "Link", tip if not tip.is_empty() else (value + " " + word).strip_edges(), action)
 	return cell
 
 ## Rangée de trois portraits au plus, puis « +N » qui ouvre tout le groupe en petite fenêtre.
@@ -594,6 +597,12 @@ func _staff_tab() -> void:
 	for i in 2:
 		var key: String = ["training", "lineup"][i]
 		var enabled: bool = delegated.get(key, false)
+		if key == "lineup" and FeuilleMatch.mode(app) != "historique":
+			var feuille := FeuilleMatch.liste(app, enabled)
+			feuille.disabled = locked or not decisions.has("delegation")
+			tile.add_child(feuille)
+			D.place(feuille, Rect2(24, 208 + i * 83, 512, 68))
+			continue
 		var action := _action(tile, Rect2(24, 208 + i * 83, 1688, 68), ("Reprendre · " if enabled else "Déléguer · ") + ["charge collective", "sélection des 23"][i], func(): app._command("set_delegation", {"key":key, "enabled":not enabled}), enabled, "people", "Delegate" + key.capitalize())
 		action.disabled = locked or not decisions.has("delegation")
 	_action(tile, Rect2(24, 382, 822, 58), "Réunions, préparation du match et suivi médical", func(): app._navigate("Travail du club"), false, "arrow", "TrainingOpenSupport")
@@ -654,23 +663,43 @@ func _mode_dialog(validate: bool) -> void:
 	Dialogs.show_centered(dialog, Vector2i(C.px(760), C.px(320)))
 
 func _choices_dialog(opponent: bool) -> void:
-	var decisions: Dictionary = app.model.get("decisions", {})
-	var data: Dictionary = decisions.get("difficulty", {}) if opponent else training.get("collective", {})
+	var coque: Control = app
+	var lire_choix := func(model: Dictionary) -> Dictionary:
+		var decisions: Dictionary = model.get("decisions", {})
+		return decisions.get("difficulty", {}) if opponent else decisions.get("training", {}).get("collective", {})
+	var disponible := func(choix: Dictionary, id: Variant) -> bool:
+		var options: Array = choix.get("options", [])
+		return bool(choix.get("available", false)) and options.any(func(option: Dictionary) -> bool: return option.get("id") == id)
+	var data: Dictionary = lire_choix.call(coque.model)
 	var window := _dialog("TrainingChoices", "Comportement des entraîneurs adverses" if opponent else "Préparation spécifique")
 	var body: VBoxContainer = window[1]
 	var dialog: AcceptDialog = window[0]
+	var boutons := {}
 	for entry: Dictionary in data.get("options", []):
+		var id: Variant = entry.id
 		var button := C.button(str(entry.label), func():
-			dialog.hide()
-			dialog.queue_free()
-			if opponent: app._command("set_opponent_level", {"level":entry.id})
-			else: app._command("set_collective_focus", {"focus":entry.id}), data.get("selected") == entry.id, app.accent)
-		button.name = ("OpponentLevel_" if opponent else "CollectiveFocus_") + str(entry.id)
+			if not disponible.call(lire_choix.call(coque.model), id): return
+			var envoyee: bool = coque._command("set_opponent_level", {"level":id}) if opponent else coque._command("set_collective_focus", {"focus":id})
+			if envoyee:
+				dialog.hide()
+				dialog.queue_free(), data.get("selected") == id, app.accent)
+		button.name = ("OpponentLevel_" if opponent else "CollectiveFocus_") + str(id)
 		button.disabled = not data.get("available", false)
+		boutons[id] = button
 		body.add_child(button)
 		var description := str(entry.get("description", ""))
 		if not opponent: description += " · %s · %s" % [entry.get("cost", ""), entry.get("effect", "")]
 		body.add_child(C.wrap(description, 20, C.MUTED, true))
+	var pont: NativeEngineBridge = coque.get("bridge")
+	if is_instance_valid(pont) and not boutons.is_empty():
+		var actualiser := func(model: Dictionary) -> void:
+			var choix: Dictionary = lire_choix.call(model)
+			for id: Variant in boutons:
+				var bouton: Button = boutons[id]
+				bouton.disabled = not disponible.call(choix, id)
+		pont.model_changed.connect(actualiser)
+		dialog.tree_exiting.connect(func():
+			if is_instance_valid(pont) and pont.model_changed.is_connected(actualiser): pont.model_changed.disconnect(actualiser), CONNECT_ONE_SHOT)
 	if data.get("options", []).is_empty(): body.add_child(C.wrap("Aucune option disponible.", 22, C.MUTED, true))
 	_popup(dialog, 820, 610 if not opponent else 500)
 

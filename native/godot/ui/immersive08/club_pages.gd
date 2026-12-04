@@ -33,7 +33,8 @@ static func ouvrir(app: Control, page: String, args: Dictionary = {}) -> void:
 	app.management_ui.club_page = contenu
 	app._navigate("Staff", true, true)
 	var cible := app.root_content.find_child("ClubRetour", true, false) as Control
-	if cible != null: cible.grab_focus.call_deferred()
+	# La page peut être refaite avant l'appel différé : pas de focus sur un bouton déjà retiré.
+	if cible != null: (func(): if is_instance_valid(cible) and cible.is_inside_tree(): cible.grab_focus()).call_deferred()
 
 static func fermer(app: Control) -> void:
 	app.management_ui.erase("club_page")
@@ -43,6 +44,12 @@ static func fermer(app: Control) -> void:
 static func retour(app: Control) -> void:
 	if actuelle(app) == "mentor": ouvrir(app, "mentorat")
 	else: fermer(app)
+
+## La réponse acceptée referme uniquement le formulaire d'où est partie l'affectation.
+static func apres_affectation(app: Control) -> bool:
+	if app.route != "Staff" or actuelle(app) != "mentor" or not etat(app).has("staffId"): return false
+	app.management_ui.club_page = {"kind": "mentorat"}
+	return true
 
 static func cle(courant: Dictionary) -> String:
 	var kind := str(courant.get("kind", ""))
@@ -87,7 +94,7 @@ static func build(app: Control, canvas: Control) -> void:
 			if personne.is_empty(): liste.add_child(C.wrap("Ce membre du staff n’est plus disponible.", 20, Charte.IVOIRE_2))
 			else: Carriere.contrat_page(app, liste, personne, vie.get("staffCareer", {}), bool(courant.get("renew", false)), fermer_page)
 		"mentorat": Carriere.mentorat_page(app, liste, vie.get("staffMentoring", {}), fermer_page)
-		"mentor": Carriere.mentor_page(app, liste, vie.get("staffMentoring", {}), func(): ouvrir(app, "mentorat"))
+		"mentor": Carriere.mentor_page(app, liste, vie.get("staffMentoring", {}), Callable(), courant)
 		"engagements": Carriere.engagements_page(app, liste, vie.get("staffEmployment", {}))
 	Legacy.apply(defilement, app.accent)
 	Habillage._charte(defilement)

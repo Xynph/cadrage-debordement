@@ -192,21 +192,30 @@ static func conditions_libre(app: Control, player_id: String) -> Dictionary:
 	if not (etat.libre as Dictionary).has(player_id): etat.libre[player_id] = {"role": "", "cran": 0, "clause": "sans"}
 	return etat.libre[player_id]
 
-## Charge utile des conditions (rôle, prime totale si un cran est choisi, clause hors « sans ») ajoutée au devis et à la proposition.
-static func charge_libre(app: Control, player_id: String, saisons: int = 3) -> Dictionary:
+## Le devis reçoit le cran choisi pour chiffrer chacune des durées.
+static func options_libre(app: Control, player_id: String) -> Dictionary:
 	var c := conditions_libre(app, player_id)
 	var out := {}
 	if str(c.role) != "": out["role"] = str(c.role)
-	var offre: Variant = personne(app, player_id).get("offre")
-	if offre is Dictionary and int(c.cran) > 0:
-		var crans: Variant = (offre as Dictionary).get("crans", {}).get(str(clampi(saisons, 1, 3))) if (offre as Dictionary).get("crans") is Dictionary else null
-		if crans is Array and int(c.cran) < (crans as Array).size(): out["prime"] = int((offre as Dictionary).get("primeBase", 0)) + int(crans[int(c.cran)])
+	if int(c.cran) > 0: out["cran"] = int(c.cran)
 	if str(c.clause) != "sans": out["clause"] = str(c.clause)
 	return out
 
+## Conditions de la proposition, avec la prime totale de sa durée.
+static func charge_libre(app: Control, player_id: String, saisons: int = 3) -> Dictionary:
+	var out := options_libre(app, player_id)
+	var cran := int(out.get("cran", 0))
+	out.erase("cran")
+	var offre: Variant = personne(app, player_id).get("offre")
+	if offre is Dictionary and cran > 0:
+		var crans: Variant = (offre as Dictionary).get("crans", {}).get(str(clampi(saisons, 1, 3))) if (offre as Dictionary).get("crans") is Dictionary else null
+		if crans is Array and cran < (crans as Array).size(): out["prime"] = int((offre as Dictionary).get("primeBase", 0)) + int(crans[cran])
+	return out
+
 ## Devis d'un joueur libre : par affaire si elle existe, sinon par joueur (rien n'est écrit tant qu'aucune proposition ne part).
-static func devis_libre(app: Control, id: String, player_id: String, saisons: int = 3) -> Dictionary:
-	var charge := charge_libre(app, player_id, saisons)
+static func devis_libre(app: Control, id: String, player_id: String) -> Dictionary:
+	_perimer_libres(app)
+	var charge := options_libre(app, player_id)
 	var payload := charge.duplicate()
 	if id.is_empty(): payload["playerId"] = player_id
 	else: payload["id"] = id
@@ -221,6 +230,28 @@ static func devis_libre(app: Control, id: String, player_id: String, saisons: in
 static func _devis_libre(app: Control, cle: String, payload: Dictionary, id: String, player_id: String, charge: Dictionary) -> Dictionary:
 	return devis(app, cle, "affaire_devis_contrat", payload,
 		func(d: Dictionary): return bool(d.get("libre", false)) and str(d.get("playerId", "")) == player_id and (id.is_empty() or str(d.get("id", "")) == id) 			and memes_options(d.get("options", {}), charge) and d.get("paliers") is Array and not (d.paliers as Array).is_empty())
+
+## Les devis des joueurs libres ne valent que pour la journée (une rupture se rouvre ensuite) : oubliés quand la date change.
+static func _perimer_libres(app: Control) -> void:
+	var etat := cache(app)
+	var meta: Dictionary = app.model.get("meta", {})
+	var journee := "%s|%s|%s" % [str(meta.get("season", "")), str(meta.get("week", "")), str(meta.get("calendarToday", ""))]
+	if str(etat.get("journee", journee)) != journee:
+		for source: Dictionary in [etat.devis, etat.demande, etat.dernier]:
+			for cle: Variant in source.keys():
+				if str(cle).begins_with("libre"): source.erase(cle)
+	etat["journee"] = journee
+
+## Discussion rompue avec un joueur libre, encore fermée : le refus reste dans les affaires après la journée, seul le devis
+## (consultation, rien n'est écrit, demandé une seule fois) dit s'il est toujours « ferme ».
+static func rompue_libre(app: Control, player_id: String) -> bool:
+	if not affaires(app).any(func(a: Variant) -> bool: return a is Dictionary and str(a.get("playerId", "")) == player_id and libre(a) and str(a.get("statut", "")) == "refuse"): return false
+	if not (app.model.get("market", []) as Array).any(func(p: Variant) -> bool: return p is Dictionary and str(p.get("id", "")) == player_id): return false
+	# Rendez-vous obligatoire en attente : le moteur refuserait la consultation (fenêtre d'erreur sans aucun clic).
+	var reunions: Variant = app.model.get("clubLife", {}).get("clubMeetings", {})
+	if reunions is Dictionary and (reunions.get("scene") is Dictionary or not (reunions.get("queue", []) as Array).is_empty()): return false
+	var refus: Variant = devis_libre(app, "", player_id).get("refus")
+	return refus is Array and (refus as Array).any(func(r: Variant) -> bool: return r is Dictionary and str(r.get("code", "")) == "ferme")
 
 ## Options rendues par le moteur (nombres relus en flottants) comparées à celles demandées.
 static func memes_options(recues: Variant, voulues: Dictionary) -> bool:

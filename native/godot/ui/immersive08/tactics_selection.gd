@@ -83,6 +83,10 @@ class PlayerButton extends Button:
 		_etat(0)
 		if _can_drop_data(_at,data) and apply_payload.is_valid():apply_payload.call(data,target_slot)
 
+## Écran de composition ouvert pour la feuille de la sélection (relais de tactics_nation.gd) ?
+static func nation(app: Control) -> bool:
+	return app.get("tactics_nation") != null
+
 static func state(app: Control) -> Dictionary:
 	if not app.management_ui.get("tactics_reading") is Dictionary:
 		app.management_ui.tactics_reading={"mode":"bench","player_id":"","scroll":0,"focus":""}

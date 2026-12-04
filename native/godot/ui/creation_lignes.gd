@@ -33,8 +33,8 @@ const COLS := [["#", "", .5], ["CLUB", "nom", 4.4], ["NIVEAU", "niveau", 2.6], [
 const COULEURS_CONSEIL := {"Jouer le titre": Charte.PERTE, "Viser la montée": Charte.CONFIANCE, "Viser le barrage d’accession": Charte.CONFIANCE, "Top 4": Charte.CONFIANCE, "Phases finales": Charte.MORAL, "Se mêler à la course aux phases finales": Charte.MORAL, "Se mêler à la lutte pour les finales": Charte.MORAL, "Top 6": Charte.MORAL, "Top 8": Charte.REPOS, "Construire un effectif compétitif en Champ Rugby": Charte.REPOS, "Maintien": Charte.REPOS}
 ## Attentes longues du catalogue écrites court dans la liste et les filtres (le panneau du club garde le texte entier).
 const CONSEIL_COURT := {"Se mêler à la course aux phases finales": "Phases finales", "Se mêler à la lutte pour les finales": "Phases finales", "Viser le barrage d’accession": "Barrage d’accession", "Construire un effectif compétitif en Champ Rugby": "Effectif compétitif"}
-## Paliers écrits du niveau (amateur, pro, haut niveau, élite) : couleur du barème des attributs.
-const COULEURS_PALIER := [Charte.ATTRIBUT_40, Charte.ATTRIBUT_55, Charte.ATTRIBUT_75, Charte.ATTRIBUT_85]
+## Paliers écrits du niveau (Amateur → Classe mondiale) : les six couleurs du barème des attributs.
+const COULEURS_PALIER := [Charte.ATTRIBUT_0, Charte.ATTRIBUT_40, Charte.ATTRIBUT_55, Charte.ATTRIBUT_65, Charte.ATTRIBUT_75, Charte.ATTRIBUT_85]
 
 static func _canvas() -> GDScript: return load("res://ui/immersive08/creation_canvas.gd")
 static func _entry() -> GDScript: return load("res://ui/entry_screens.gd")
@@ -154,13 +154,13 @@ static func _ligne_bouton(parent: Node, id: String, hauteur: int, index: int, ac
 
 static func _palier(club: Dictionary) -> Dictionary:
 	var roster: Dictionary = club.get("startingRoster", {}) if club.get("startingRoster") is Dictionary else {}
-	return Notation.palier_groupe(roster.get("average"))
+	return Notation.palier_groupe(roster.get("xv", roster.get("average")))
 
 static func _couleur_palier(p: Dictionary) -> Color:
 	if int(p.get("bas", -1)) < 0: return Charte.IVOIRE_3
-	return COULEURS_PALIER[clampi(int(p.bas), 0, 3)].lerp(COULEURS_PALIER[clampi(int(p.haut), 0, 3)], .5)
+	return COULEURS_PALIER[clampi(int(p.bas), 0, COULEURS_PALIER.size() - 1)]
 
-## Niveau : palier écrit (jamais le chiffre) et quatre crans (amateur → élite), en couleur du barème.
+## Niveau : palier écrit (jamais le chiffre) et six crans (Amateur → Classe mondiale), en couleur du barème.
 static func _niveau_cellule(club: Dictionary, taille: int = 19) -> Control:
 	var p := _palier(club)
 	var col := C.v(3)
@@ -185,8 +185,8 @@ class Crans extends Control:
 	func _ready() -> void: resized.connect(queue_redraw)
 	func _draw() -> void:
 		var ecart := maxf(2.0, size.x * .03)
-		var w := (size.x - ecart * 3.0) / 4.0
-		for i in 4:
+		var w := (size.x - ecart * 5.0) / 6.0
+		for i in 6:
 			var c := Color(1, 1, 1, .1)
 			if haut >= 0 and i <= haut: c = couleur if i <= bas else Color(couleur, .45)
 			draw_rect(Rect2(i * (w + ecart), 0, w, size.y), c)
@@ -592,7 +592,7 @@ static func cadre2(app: Control, page: Control) -> Control:
 	souligne.custom_minimum_size.y = maxi(2, C.px(4))
 	actif.add_child(souligne)
 	rangee.add_child(C.fill(Control.new()))
-	var packs := _lien("Identités et packs", func(): app.pack_manager.open("creation"), "CreationManagePacks", 17)
+	var packs := _lien("Personnalisation", func(): load("res://ui/immersive08/accueil_pages.gd").ouvrir_depuis_creation(app), "CreationManagePacks", 17)
 	rangee.add_child(_centrer(packs))
 	var place := Control.new()
 	place.name = "CreationGabiSlot"
@@ -654,7 +654,7 @@ static func etape2(app: Control, page: Control, selected: Dictionary, mode: Stri
 	var pied := _colonne(bas, .40)
 	pied.size_flags_vertical = Control.SIZE_FILL
 	_colonne(bas, .31).size_flags_vertical = Control.SIZE_FILL
-	_actions(app, pied, selected, mode, role, nation, preferred)
+	_actions(app, pied, selected, mode, role, nation)
 	Visuel.marquer(defile)
 	Kit.request_preview(app, club_id)
 
@@ -1242,15 +1242,13 @@ static func _rhabiller(noeud: Node) -> void:
 	for e in noeud.get_children(): _rhabiller(e)
 
 ## « Changer de club » (pilule) et « Prendre les rênes » (le seul aplat doré).
-static func _actions(app: Control, parent: Node, selected: Dictionary, mode: String, role: String, nation: Dictionary, preferred: String) -> void:
+static func _actions(app: Control, parent: Node, selected: Dictionary, mode: String, role: String, nation: Dictionary) -> void:
 	var rangee := C.h(10)
 	rangee.name = "CreationOptionsActions"
 	parent.add_child(rangee)
-	var installes: Array = app.pack_manager.installed("creation")
-	var indisponible := preferred != "base" and not installes.any(func(pack: Dictionary) -> bool: return str(pack.id) == preferred)
 	var peut := role == "club" or not nation.is_empty()
 	var debut := _bouton_or("Prendre les rênes  →", func() -> void:
-		if peut: Kit.entry().call("_create", app, selected, mode), "CreationStart", not app.waiting and not indisponible and peut, 30)
+		if peut: Kit.entry().call("_create", app, selected, mode), "CreationStart", not app.waiting and peut, 30)
 	var retour := Visuel._pilule("←  Changer de club", Charte.IVOIRE_2, func() -> void:
 		app.management_ui["creation_step"] = "club"
 		app._render(), "CreationBackToClubs", "", 19)

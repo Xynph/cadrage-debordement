@@ -280,14 +280,13 @@ function resolveExtraSources(edition) {
     if (!previous?.result) return null;
     return kind === 'W' ? previous.result.winnerId : losingTeam(previous);
   };
-  return {
-    ...edition,
-    fixtures: edition.fixtures.map(f => {
-      if (!f.homeSource || f.homeId) return f;
-      const homeId = resolve(f.homeSource), awayId = resolve(f.awaySource);
-      return homeId && awayId ? { ...f, homeId, awayId } : f;
-    }),
-  };
+  let fixtures;
+  for (const [index, fixture] of edition.fixtures.entries()) {
+    if (!fixture.homeSource || fixture.homeId) continue;
+    const homeId = resolve(fixture.homeSource), awayId = resolve(fixture.awaySource);
+    if (homeId && awayId) (fixtures ??= edition.fixtures.slice())[index] = { ...fixture, homeId, awayId };
+  }
+  return fixtures ? { ...edition, fixtures } : edition;
 }
 
 function standings(edition) {
@@ -365,16 +364,18 @@ function resolveWorldCupBracket(edition) {
     return source.startsWith('W') ? previous.result.winnerId : losingTeam(previous);
   };
 
-  return {
-    ...edition,
-    fixtures: edition.fixtures.map(f => {
-      const homeId = f.homeId ?? (f.homeSource ? resolveSource(f.homeSource) : null);
-      const awayId = f.awayId ?? (f.awaySource ? resolveSource(f.awaySource) : null);
-      const resolved = homeId === f.homeId && awayId === f.awayId ? f : { ...f, homeId, awayId };
-      fixtures.set(resolved.id, resolved);
-      return resolved;
-    }),
-  };
+  let resolved;
+  for (const [index, fixture] of edition.fixtures.entries()) {
+    const homeId = fixture.homeId ?? (fixture.homeSource ? resolveSource(fixture.homeSource) : null);
+    const awayId = fixture.awayId ?? (fixture.awaySource ? resolveSource(fixture.awaySource) : null);
+    let updated = fixture;
+    if (homeId !== fixture.homeId || awayId !== fixture.awayId) {
+      updated = { ...fixture, homeId, awayId };
+      (resolved ??= edition.fixtures.slice())[index] = updated;
+    }
+    fixtures.set(updated.id, updated);
+  }
+  return resolved ? { ...edition, fixtures: resolved } : edition;
 }
 
 function resolveNationsFinals(edition) {
@@ -438,12 +439,15 @@ function recordResult(edition, fixtureId, result) {
       Object.entries(score).every(([key, value]) => fixture.result[key] === value), 'fixture result already recorded: ' + fixtureId);
     return edition;
   }
-  const updated = { ...edition, fixtures: edition.fixtures.map(f => f === fixture ? { ...f, result: score } : f) };
-  if (extra.familyOf(edition.id)) return resolveExtraSources(updated);
+  return resolveSources({ ...edition, fixtures: edition.fixtures.map(f => f === fixture ? { ...f, result: score } : f) });
+}
+
+function resolveSources(edition) {
+  if (extra.familyOf(edition.id)) return resolveExtraSources(edition);
   const template = templateId(edition.id);
-  if (template === WORLD_CUP) return resolveWorldCupBracket(updated);
-  if (template === nations.id) return resolveNationsFinals(updated);
-  return updated;
+  if (template === WORLD_CUP) return resolveWorldCupBracket(edition);
+  if (template === nations.id) return resolveNationsFinals(edition);
+  return edition;
 }
 
 function restoreEdition(competitionId, results = {}, options = {}) {
@@ -451,8 +455,13 @@ function restoreEdition(competitionId, results = {}, options = {}) {
   assert(results && [null, Object.prototype].includes(Object.getPrototypeOf(results)), 'fixture result map required');
   const allowedIds = new Set(edition.fixtures.map(f => f.id));
   for (const id of Object.keys(results)) assert(allowedIds.has(id), 'unknown fixture: ' + id);
-  for (const { id } of edition.fixtures) {
-    if (Object.hasOwn(results, id)) edition = recordResult(edition, id, results[id]);
+  // createEdition fournit son propre calendrier. Il reste privé jusqu'à la fin de la restauration.
+  for (let index = 0; index < edition.fixtures.length; index++) {
+    const fixture = edition.fixtures[index];
+    if (!Object.hasOwn(results, fixture.id)) continue;
+    assert(fixture.homeId && fixture.awayId, 'fixture participants unresolved: ' + fixture.id);
+    edition.fixtures[index] = { ...fixture, result: canonicalResult(fixture, results[fixture.id]) };
+    edition = resolveSources(edition);
   }
   return edition;
 }

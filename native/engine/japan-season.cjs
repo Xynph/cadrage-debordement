@@ -11,11 +11,14 @@ function factory(D1,D2){
  const formatted=year=>year+'-'+String((year+1)%100).padStart(2,'0');
  const forYear=(id,year)=>id.replace(/^jlo:2026-27:/,'jlo:'+formatted(year)+':');
  const toReference=id=>typeof id==='string'?id.replace(/^jlo:\d{4}-\d{2}:/,'jlo:2026-27:'):id;
- function shifted(f,year,anchor){
-  if(year===firstYear)return f;
+ function shiftDateFrom(anchor){
   const shift=Date.parse(anchor)-Date.parse(firstAnchor);
   check(Number.isInteger(shift/weekMs)&&shift>0,'ancrage futur invalide.');
-  const move=d=>new Date(Date.parse(d)+shift).toISOString().slice(0,10);
+  return date=>new Date(Date.parse(date)+shift).toISOString().slice(0,10);
+ }
+ function shifted(f,year,anchor){
+  if(year===firstYear)return f;
+  const move=shiftDateFrom(anchor);
   return {...f,id:forYear(f.id,year),season:year,date:move(f.date),kickoffUtc:null,
    ...(f.dateOptions?{dateOptions:f.dateOptions.map(move)}:{}),
    ...(f.dateWindow?{dateWindow:f.dateWindow.map(move)}:{}),dateSource:'simulation-future-calendar'};
@@ -56,10 +59,32 @@ function factory(D1,D2){
  }
  function finalRanking(rows,results){return D1.finalRanking(rows,referenceKnockouts(results));}
  function promotion({d1,d2,year,anchor}){
-  const pairs=D1.promotionPairs(d1,d2);
-  const fixtures=pairs.flatMap(p=>D1.promotionFixtures(p,{firstHomeId:p.lowerId,dates:['2027-05-22','2027-05-29']})
-   .map(f=>shifted({...f,round:f.leg-1,dateSource:'simulation-window'},year,anchor)));
-  return {pairs:pairs.map(p=>({...p,id:forYear(p.id,year),season:year})),fixtures};
+  const fixtures=[];
+  const pairs=D1.promotionPairs(d1,d2).map(p=>{
+   const legs=D1.promotionFixtures(p,{firstHomeId:p.lowerId,dates:['2027-05-22','2027-05-29']})
+    .map(f=>shifted({...f,round:f.leg-1,dateSource:'simulation-window'},year,anchor));
+   fixtures.push(...legs);
+   return {...p,id:forYear(p.id,year),season:year,dateWindow:legs[0].dateWindow.slice()};
+  });
+  return {pairs,fixtures};
+ }
+ function migratePromotionWindows(s){
+  const reference=D1.promotionWindow;
+  function migrate(japan,season){
+   if(!Number.isInteger(season)||season<=1||!Array.isArray(japan?.pairs)||japan.pairs.length!==2)return;
+   const legacy=japan.pairs.every(p=>Array.isArray(p?.dateWindow)&&p.dateWindow.length===reference.length
+    &&p.dateWindow.every((date,i)=>date===reference[i]));
+   if(!legacy)return;
+   // Même lundi de référence que le calendrier du Monde, pour la saison jouée ou archivée.
+   const endOfAugust=new Date(Date.UTC(firstYear+season-1,7,31));
+   const daysSinceMonday=(endOfAugust.getUTCDay()+6)%7;
+   endOfAugust.setUTCDate(endOfAugust.getUTCDate()-daysSinceMonday);
+   const move=shiftDateFrom(endOfAugust.toISOString().slice(0,10));
+   for(const pair of japan.pairs)pair.dateWindow=reference.map(move);
+  }
+  const w=s.worldMode;
+  migrate(w.japan,s.season);
+  if(Array.isArray(w.yearbook))for(const archive of w.yearbook)migrate(archive?.japan,archive?.season);
  }
  function promotionDecision(pair,results){
   const prefix=pair.id+':m0';
@@ -80,6 +105,6 @@ function factory(D1,D2){
  }
  // Bonus d'une rencontre jouée (D1 et D2 suivent le barème de D1, `bonuses` via leagueResult) : direct de fin de match.
  const matchBonus=(score,tries)=>{const r=D1.leagueResult({score,tries});return [0,1].map(i=>({bo:!!r.attacking[i],bd:!!r.defending[i]}));};
- return Object.freeze({leagues,promotionId,phases:D1.phases,slotKeys,regular,table,matchBonus,playoffSeeds,knockout,finalRanking,promotion,promotionDecision,move});
+ return Object.freeze({leagues,promotionId,phases:D1.phases,slotKeys,regular,table,matchBonus,playoffSeeds,knockout,finalRanking,promotion,migratePromotionWindows,promotionDecision,move});
 }
 module.exports={factory,...factory(require('./league-one-d1.cjs'),require('./jlo-d2-calendar-2026-27-public.json'))};

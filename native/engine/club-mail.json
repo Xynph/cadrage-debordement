@@ -936,7 +936,7 @@
       ],
       "reponses": [
         {"id": "accepter", "libelle": "Accepter le prêt et rembourser sur la durée", "effets": {"pret": "accepter"}, "resultat": "Le prêt est signé : le club remboursera chaque saison, et le président le rappellera au moment des recrues."},
-        {"id": "vendre", "libelle": "Vendre le joueur proposé pour rembourser tout de suite", "effets": {"pret": "vendre", "confiance": 2}, "resultat": "La vente est conclue : son prix rembourse le prêt de l'actionnaire, le président apprécie. Le prêt est remboursé tout de suite ; le joueur partira au changement de saison, le 1er juillet."}
+        {"id": "vendre", "libelle": "Vendre le joueur proposé pour rembourser tout de suite", "effets": {"pret": "vendre", "confiance": 2}, "resultat": "La vente est conclue : son prix rembourse le prêt de l'actionnaire, le président apprécie. Le prêt est remboursé tout de suite ; le joueur partira au changement de saison, le 1er juillet.", "resultatVerdict": "La vente est conclue : son prix rembourse le prêt de l'actionnaire, le président apprécie. Le joueur partira au changement de saison, le 1er juillet."}
       ]
     },
     "proprietaire_arrivee": {

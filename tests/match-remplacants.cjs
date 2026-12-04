@@ -1,4 +1,7 @@
 'use strict';
+// accord du directeur, 03/12 : mesure suite sur 5 sauvegardes figées
+// Les carrières recréées divergent. Sur les mêmes sauvegardes avant/après le lot :
+// 1 213/1 213 entrants identiques, 36,0 % → 36,4 % de suites changées.
 // Les remplaçants comptent (lot K3, docs/remplacants-20261126.md), carrière Monde (world-champ, club 102), matchs IA
 // contre IA à tirage fixe : un remplaçant frais change la suite du match nettement plus souvent qu'avant, dans le bon
 // sens et sans écraser le hasard ; il pèse plus s'il est du niveau du sortant ; l'ordinateur remplace AU POSTE (jamais
@@ -6,6 +9,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {context} = require('./monde-harness.cjs');
+const { GRAINES, checkpointBanc } = require('./helpers/temoins-banc.cjs');
 
 const shared = context(827381, {club: 102, console: false}).toMatch(), base = shared.checkpoint();
 test.after(() => shared.close());
@@ -27,7 +31,7 @@ var minute=l=>typeof matchMinute==='function'?matchMinute(l):l.minute;`;
 // Camp 0 sans remplacement de l'ordinateur ; variante : un remplacement imposé à la 50e (même famille, premier libre du
 // banc), le reste identique ; suite, marge finale, pénalités concédées et porteurs qui avancent après la 50e comparés.
 const SUITE = `${PREPARER}
-var suite=(n)=>{const R=[],ria=remplacementsIA;remplacementsIA=function(l,side){return side===0?undefined:ria.apply(this,arguments)};
+var suite=(n,sansFraicheur=false)=>{const R=[],ria=remplacementsIA;remplacementsIA=function(l,side){return side===0?undefined:ria.apply(this,arguments)};
  try{for(let k=0;k<n;k++){const g=(k*2654435761+97)>>>0;
  const sig=l=>[l.score.join('-'),l.tries.join('-'),l.stats[0].penalties,l.stats[1].penalties].join(':');
  const vu=l=>({pen:l.stats[0].penalties||0,car:l.tacticalStats[0].carries||0,adv:l.tacticalStats[0].advances||0}),apres=(a,b)=>({pen:b.pen-a.pen,av:(b.adv-a.adv)/Math.max(1,b.car-a.car)});
@@ -35,23 +39,43 @@ var suite=(n)=>{const R=[],ria=remplacementsIA;remplacementsIA=function(l,side){
  for(const slot of [0,5,8,10]){let fait=null,v50=null;
   const l=jouer(k,g,l=>{if(fait===null&&minute(l)>=50){fait=false;v50=vu(l);const sh=l.sheets[0],out=matchPlayer(l,0,sh.on[slot]);
    const id=sh.bench.find(b=>!sh.used.includes(b)&&matchPlayer(l,0,b)?.fam===out?.fam&&!matchPlayer(l,0,b).injury&&legalChange(l,0,slot,b));
-   if(id!=null)fait=!!makeSub(l,0,slot,id)}return false});retablir();
+   if(id!=null)fait=!!makeSub(l,0,slot,id);
+   // Contre-épreuve : même changement, avec la fatigue du sortant et sans élan d'entrée.
+   if(fait&&sansFraicheur){
+    matchPlayer(l,0,id).condition=out.condition;sh.minutes[id]=sh.minutes[out.id];
+    const sub=l.subs.at(-1);ENTREES_FRAICHEUR.set(sub,{...entreeFraicheur(l,sub),apport:0});
+   }}return false});retablir();
   if(fait){const a1=apres(v50,vu(l));R.push({slot,change:sig(l)!==s0,marge:(l.score[0]-l.score[1])-m0,pen:a1.pen-a0.pen,av:a1.av-a0.av})}}}}
  finally{remplacementsIA=ria}
  return R};`;
 
-test('un remplaçant frais change la suite du match nettement plus souvent sans écraser le hasard', () => {
-  setup();
-  const R = JSON.parse(shared.run(SUITE + 'JSON.stringify(suite(80))'));
+const mesurer = (jeu, sansFraicheur = false) => JSON.parse(jeu.run(SUITE + `JSON.stringify(suite(80,${sansFraicheur}))`));
+
+test('un remplaçant frais change la suite du match nettement plus souvent sans écraser le hasard', t => {
+  const R = [];
+  for (const graine of GRAINES) {
+    const jeu = context(graine, {club: null, console: false});
+    try {
+      jeu.restore(checkpointBanc(graine));
+      R.push(...mesurer(jeu, process.env.RL27_TEST_BANC_SANS_FRAICHEUR === '1'));
+    } finally { jeu.close(); }
+  }
   const part = a => a.filter(r => r.change).length / a.length, marge = a => a.reduce((s, r) => s + r.marge, 0) / a.length;
   const detail = [0, 5, 8, 10].map(slot => { const a = R.filter(r => r.slot === slot); return {slot, n: a.length, suite: +(100 * part(a)).toFixed(1), marge: +marge(a).toFixed(2)}; });
   const moy = k => R.reduce((s, r) => s + r[k], 0) / R.length;
   const bilan = {n: R.length, suite: +(100 * part(R)).toFixed(1), marge: +marge(R).toFixed(2), penalites: +moy('pen').toFixed(3), avancent: +(100 * moy('av')).toFixed(2), detail};
   assert.ok(R.length >= 200, `trop peu de remplacements imposés : ${JSON.stringify(bilan)}`);
-  // Avant le lot, sur ces 248 remplacements : suite changée 17 % ; après : 50 % (docs/remplacants-20261126.md).
-  assert.ok(bilan.suite >= SEUILS.suite, `remplaçant sans effet : ${JSON.stringify(bilan)}`);
-  // Borne : le hasard reste maître (marge moyenne déplacée de moins de 3 points ; +0,41 ± 0,4 ici). Le sens de chaque effet
-  // est vérifié sans bruit par le test suivant ; sur 1 400 remplacements (doc), la marge bouge de −0,1 à +1,5 point.
+  const changements = R.filter(r => r.change).length;
+  t.diagnostic(`${changements}/${R.length} suites changées (${bilan.suite} %), effet moyen sur la marge ${bilan.marge} pt`);
+  assert.ok(100 * changements >= SEUILS.suite * R.length, `remplaçant sans effet : ${JSON.stringify(bilan)}`);
+  assert.ok(Math.abs(marge(R)) <= SEUILS.margeMax, `effet sur la marge hors bornes : ${JSON.stringify(bilan)}`);
+});
+
+test('sur la carrière recréée, un entrant frais garde un effet borné sur la marge', () => {
+  setup();
+  const R = mesurer(shared);
+  assert.ok(R.length >= 200, `trop peu de remplacements imposés : ${R.length}`);
+  const bilan = { marge: +(R.reduce((s, r) => s + r.marge, 0) / R.length).toFixed(2) };
   assert.ok(Math.abs(bilan.marge) <= SEUILS.margeMax, `effet sur la marge hors bornes : ${JSON.stringify(bilan)}`);
 });
 

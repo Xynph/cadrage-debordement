@@ -17,6 +17,7 @@ const RI = preload("res://ui/contextual/rooms/room_identity.gd")
 const Bilan = preload("res://ui/immersive08/avant_match_bilan.gd")
 const FaceAFace = preload("res://ui/immersive08/avant_match_terrain.gd")
 const Tests = preload("res://ui/immersive08/tests_physiques.gd")
+const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const JOURS := ["DIM.", "LUN.", "MAR.", "MER.", "JEU.", "VEN.", "SAM."]
 ## Photo du tunnel selon la météo annoncée (forte pluie > pluie > vent > chaleur > sec ; sans annonce : neutre).
@@ -197,6 +198,7 @@ func _retour_precedent() -> void:
 ## Ouvre une sous-page (« delegation », « espoir ») : une étape d'historique, Échap ou « Retour » la ferme.
 func ouvrir_page(nom: String) -> void:
 	if app == null or app.waiting or not app._live().is_empty() or not app.model.get("next") is Dictionary: return
+	if nom == "delegation" and FeuilleMatch.incomplete(app.model.get("meta", {})): return
 	if nom == "espoir" and Espoir.offer(app.model).is_empty() and Present.reduced_bench_number(app.model) == 0: return
 	_changer_page(nom)
 
@@ -233,7 +235,7 @@ func refresh(model: Dictionary, play: Button) -> void:
 	var etat := _etat_feuille(model, play)
 	var key := JSON.stringify([next, model.get("clubLife", {}).get("avantMatch"), selection.get("slots", []), selection.get("valid", false), selection.get("errors", []),
 		model.get("squad", []).map(func(p: Dictionary): return [p.get("id"), p.get("condition"), p.get("injury")]), model.get("meta", {}).get("calendarToday"),
-		page, play.text, play.disabled, play.tooltip_text, etat.mot, app.accent.to_html(), model.get("decisions", {}).get("delegation"),
+		page, play.text, play.disabled, play.tooltip_text, etat.mot, app.accent.to_html(), model.get("decisions", {}).get("delegation"), model.get("meta", {}).get("feuilleMode"),
 		model.clubSheet.get("id") if model.get("clubSheet") is Dictionary and FaceAFace.visible() else null, C.dense()])
 	if key == _key: return
 	_key = key
@@ -251,7 +253,7 @@ func _page_possible(model: Dictionary, page: String) -> bool:
 	if not model.get("next") is Dictionary or model.next.is_empty(): return false
 	if page == "espoir": return not Espoir.offer(model).is_empty() or Present.reduced_bench_number(model) != 0
 	if page == "tests": return not Tests.lignes(model).is_empty()
-	return page == "delegation"
+	return page == "delegation" and not FeuilleMatch.incomplete(model.get("meta", {}))
 
 ## État de la feuille : mot, détail, nombre d'avertissements, cause d'un blocage.
 func _etat_feuille(model: Dictionary, play: Button) -> Dictionary:

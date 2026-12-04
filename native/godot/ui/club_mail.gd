@@ -144,12 +144,36 @@ static func stop_route(app: Control, stop: Dictionary) -> String:
 ## Réponse du manager (ou DELEGUER : Gabi répond) : commande du moteur envoyée dès le clic, sans confirmation
 ## (règle de Léo du 23/11/2026), affichée tout de suite et annulée si le moteur la refuse.
 static func reply(app: Control, mail_id: String, choice: String) -> bool:
-	return app._command("club_mail_reply", {"id":mail_id, "choice":choice})
+	var found := false
+	for mail: Dictionary in mails(app.model):
+		if str(mail.get("id", "")) != mail_id: continue
+		if not awaiting(app.model, mail): return false
+		found = true
+		break
+	if not found: return false
+	var queued: bool = app.waiting
+	if not app._command("club_mail_reply", {"id":mail_id, "choice":choice}): return false
+	if is_instance_valid(app.navigation_controller):
+		var revision: int = app.navigation_controller.navigation_revision
+		if queued: app.queued_action["mail_navigation_revision"] = revision
+		else: app.set_meta("club_mail_reply_navigation", revision)
+	return true
 
 ## Après la réponse du moteur : une réponse marquée « ouvrir » mène à l'écran du mail.
 static func after_reply(app: Control) -> void:
+	if app.has_meta("club_mail_reply_navigation"):
+		var revision := int(app.get_meta("club_mail_reply_navigation"))
+		app.remove_meta("club_mail_reply_navigation")
+		if is_instance_valid(app.navigation_controller) and revision != app.navigation_controller.navigation_revision: return
 	var receipt: Variant = app.model.get("meta", {}).get("clubMailReply")
-	if receipt is Dictionary and receipt.get("ouvrir", false):
+	if app.route == "Réception" and receipt is Dictionary and receipt.get("ouvrir", false):
+		var reception: Dictionary = app.management_ui.get("reception", {})
+		var selected := str(reception.get("selected", ""))
+		var auto: Variant = reception.get("selection_apres_reponse")
+		reception.erase("selection_apres_reponse")
+		# Courrier suivant ouvert par la file « À faire » au clic : ce n'est pas un autre choix du manager.
+		var choix_file: bool = auto is Dictionary and str(auto.get("mail", "")) == str(receipt.get("id", "")) and str(auto.get("selected", "")) == selected
+		if not choix_file and (selected.is_empty() or selected != str(receipt.get("id", ""))): return
 		open_screen(app, str(receipt.get("ecran", "")), str(receipt.get("joueur", "")) if receipt.get("joueur") is String else "")
 
 ## Type de blessure d'un joueur (moteur : club-mail.cjs, données « blessures ») ; « Blessure » si inconnu

@@ -13,10 +13,10 @@ module.exports=function worldDispatcher(editions,makeCareer){
  const onState=name=>(s,...args)=>current(s)[name](s,...args);
  return Object.freeze({
   edition,active:s=>edition(s)!==null,
-  start(id,mode='world',dailyCalendar=false){
+  start(id,mode='world',dailyCalendar=false,feuille){
    const career=byEdition.get(editions.forMode(mode));
    if(!career)throw Error('Édition de carrière mondiale indisponible.');
-   return career.start(id,dailyCalendar);
+   return career.start(id,dailyCalendar,feuille);
   },
   installHooks(){for(const career of byEdition.values())career.installHooks();},
   sourcePlayerKnown:id=>edition(S)!==null&&current(S).sourcePlayerKnown(id),
@@ -27,14 +27,19 @@ module.exports=function worldDispatcher(editions,makeCareer){
   previewFixtures:(mode,dailyCalendar=false)=>byEdition.get(editions.forMode(mode)).previewFixtures(dailyCalendar),
   sizing:onState('sizing'),leagueId:onState('leagueId'),ranked:onState('ranked'),rows:onState('rows'),
   cupTables:onState('cupTables'),fixtures:onState('fixtures'),userFixture:onState('userFixture'),calendarToday:onState('calendarToday'),
-  nextOpening:onState('nextOpening'),clubReleaseOn:onState('clubReleaseOn'),clubReleaseFrom:onState('clubReleaseFrom'),
+  nextOpening:onState('nextOpening'),clubReleaseOn:onState('clubReleaseOn'),clubReleaseFrom:onState('clubReleaseFrom'),clearReleasedSlots:onState('clearReleasedSlots'),
   enableDaily:s=>{if(edition(s))current(s).enableDaily(s);},
-  dailyStatus:onState('dailyStatus'),advanceDay:onState('advanceDay'),
+  dailyStatus:onState('dailyStatus'),feuilleStatus:onState('feuilleStatus'),advanceDay:onState('advanceDay'),
   purgeDailySuspensions:onState('purgeDailySuspensions'),purgeConfirmedSuspensions:onState('purgeConfirmedSuspensions'),
   // Météo annoncée la veille du match du club (world-career.cjs) ; null hors carrière Monde.
   ...Object.fromEntries(['fixerMeteo','meteoAnnoncee','meteoMatch','meteoPrevue'].map(name=>[name,(s,...args)=>s&&edition(s)?current(s)[name](s,...args):null])),
   // Bonus d'une rencontre (dilemme de fin de match, match-bonus.cjs) ; null hors carrière Monde.
   matchBonus:(s,f)=>s&&edition(s)?current(s).matchBonus(f):null,qualifyingPlaces:(s,id)=>s&&edition(s)?current(s).qualifyingPlaces(id):0,
-  label:onState('label'),validate:onState('validate'),multiplex:onState('multiplex'),finishWeek:()=>current(S).finishWeek(),
+  label:onState('label'),multiplex:onState('multiplex'),finishWeek:()=>current(S).finishWeek(),
+  validate(s){
+   const career=current(s);
+   if(edition(s).version>=3)CDWorldJapan.migratePromotionWindows(s);
+   return career.validate(s);
+  },
  });
 };

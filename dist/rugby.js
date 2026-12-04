@@ -32,7 +32,37 @@ function clubMatchAbsence(p){return p.injury?'Blessé':p.suspension>0?'Suspendu'
 function clubMatchEligible(p){return !!p&&!clubMatchAbsence(p)}
 function fitScore(p,f=p.fam){return roleNote(p,f)*(.5+p.condition*.005)}
 function buildSheet(c,preferred=[],preferredBench=[]){const pool=c.players.filter(clubMatchEligible),used=new Set(),scores=new Map(),judges=typeof staffSheetJudges==='function'?staffSheetJudges(c):null,fit=judges?(p,f)=>perceivedFit(judges,p,f):fitScore;const sheetFit=(p,f=p.fam)=>{let byFamily=scores.get(p);if(!byFamily){byFamily=new Map();scores.set(p,byFamily);}if(!byFamily.has(f))byFamily.set(f,fit(p,f));return byFamily.get(f);};const lineup=FAMILIES.map((f,i)=>{let p=pool.find(p=>p.id===preferred[i]&&!used.has(p.id)&&slotEligible(p,i));if(!p)p=pool.filter(p=>!used.has(p.id)&&slotEligible(p,i)).sort((a,b)=>sheetFit(b,f)-sheetFit(a,f))[0];if(p)used.add(p.id);return p?.id||null});const bench=BENCH_LABELS.map((_,i)=>{let p=pool.find(p=>p.id===preferredBench[i]&&!used.has(p.id)&&benchEligible(p,i));if(!p)p=pool.filter(p=>!used.has(p.id)&&benchEligible(p,i)).sort((a,b)=>sheetFit(b)-sheetFit(a))[0];if(p)used.add(p.id);return p?.id||null});return{lineup,bench}}
-function repairSheet(){const s=buildSheet(club(),S.lineup,S.reserves);S.lineup=s.lineup;S.reserves=s.bench}
+const FEUILLE_MODES=['manuel','vides','staff'];
+function feuilleMode(){return S?.manager?.delegation?.feuille??'historique'}
+function repairSheet(){
+ const mode=feuilleMode();
+ if(mode==='historique'){const s=buildSheet(club(),S.lineup,S.reserves);S.lineup=s.lineup;S.reserves=s.bench;return}
+ if(mode==='vides'&&typeof nativePositionAptitudes!=='undefined'&&typeof nativePositionAptitudes.comblerFeuille==='function'){
+  const sheet=nativePositionAptitudes.comblerFeuille(club(),S.lineup,S.reserves);
+  S.lineup=sheet.lineup;S.reserves=sheet.bench;
+  if(sheet.message&&typeof managerMessage==='function')managerMessage('Feuille ajustée',sheet.message,'staff','team');
+ }
+}
+function feuilleDepart(renfortsHistoriques=false){
+ const mode=feuilleMode();
+ if(mode==='historique'||mode==='staff'){
+  autoLineup();
+  if(mode==='historique'&&renfortsHistoriques&&sheetErrors().length&&!(typeof nativeProfessionalDepth!=='undefined'&&nativeProfessionalDepth.playedClubExempt(S)))promoteCover();
+  return;
+ }
+ S.lineup=Array(15).fill(null);S.reserves=Array(8).fill(null);
+ if(mode==='vides')repairSheet();
+}
+function viderIndisponiblesFeuille(){
+ if(feuilleMode()!=='manuel'||S.live)return;
+ const team=club(),players=new Map(team.players.map(p=>[p.id,p]));
+ const date=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)?CDWorldCareer.userFixture(S)?.date:null;
+ const inscrits=typeof CDWorldJapanQuota!=='undefined'&&CDWorldJapanQuota.activeClub(S,S.club)?CDWorldJapanQuota.registrationIds(S,team):null;
+ for(const list of [S.lineup,S.reserves])list.forEach((id,slot)=>{
+  const p=players.get(id);
+  if(id&&(!p||p.injury||inscrits&&!inscrits.has(id)||date&&CDWorldCareer.clubReleaseOn(S,id,date)))list[slot]=null;
+ });
+}
 function vacantMatchSlots(lineup,bench){return [...lineup,...bench].flatMap((id,i)=>id?[]:[i+1]);}
 function sheetErrors(){let ids=[...S.lineup,...S.reserves];let errors=[];if(ids.filter(Boolean).length!==23)errors.push('Choisis 15 titulaires et 8 remplaçants.');if(new Set(ids.filter(Boolean)).size!==ids.filter(Boolean).length)errors.push('Un joueur apparaît plusieurs fois.');S.lineup.forEach((id,i)=>{let p=player(id);if(!clubMatchEligible(p)||!slotEligible(p,i))errors.push(`Poste ${i+1} à compléter.`)});S.reserves.forEach((id,i)=>{let p=player(id);if(!clubMatchEligible(p)||!benchEligible(p,i))errors.push(`Remplaçant ${i+16} à compléter.`)});return errors}
 function migrateGame(){if(!S)return;const old=S.version===1;if(old){try{if(!gameStorage.getItem('bdt-backup-v1'))gameStorage.setItem('bdt-backup-v1',JSON.stringify(S))}catch(e){}}
@@ -415,7 +445,7 @@ commotionProtocol()?.minute(l);matchIncidents()?.minute(l);
 if(chronoRules(l)){chronoMinute(l);return}const observation=beginPlanObservation(l);const side=l.possession,opp=1-side;l.stats[side].possession++;l.stats[0].territory+=l.territory;l.stats[1].territory+=100-l.territory;if(flowRules(l))advanceFlowPlay(l);else if(restartRules(l)){if(l.minute===41)performKickRestart(l,'kickoff',1-l.firstKickoff,'second-half',l.firstKickoff);advanceCausalPlay(l)}else{const roll=Math.random();let penaltyProb=clamp(.12+(70-unit(l,opp,'discipline'))*.002,.06,.23)*derbyFouls(l);
 if(roll<penaltyProb)awardPenalty(l,side);else if(roll<penaltyProb+.12)contestSetPiece(l,side,'scrum');else if(roll<penaltyProb+.24)contestSetPiece(l,side,'lineout');else{const t=l.tactics[side],dir=side===0?1:-1;if(t==='occupation'&&Math.random()<.5){let gain=clamp(12+(unit(l,side,'kick',p=>p.fam>=4)-60)*.5+rand(-8,10)-(l.weather==='Vent'?9:0),3,38);l.territory=clamp(l.territory+dir*gain,5,95);addEvent(l,`${S.clubs[l.pair[side]].abbr} gagne ${Math.round(gain)} mètres au pied.`);changePossession(l)}else{let edge=teamEdge(l,side,'attack'),success=Math.random()<clamp(.49+edge,.18,.84);if(success){l.territory=clamp(l.territory+dir*rand(12,25),1,99);let danger=side===0?l.territory>74:l.territory<26;if(danger&&Math.random()<clamp(.36+edge,.16,.75))scoreTry(l,side,'open');else if(l.minute%8===0)addEvent(l,`${S.clubs[l.pair[side]].abbr} enchaîne les temps de jeu ${danger?'dans les 22 mètres':'et franchit la ligne d’avantage'}.`)}else{changePossession(l);addEvent(l,`${S.clubs[l.pair[opp]].abbr} récupère le ballon ${l.weather==='Pluie'?'sur une faute de main':'après une séquence défensive'}.`,'turnover')}}}}
 finishPlanObservation(l,observation);compterEntree22(l);if(!flowRules(l)){if(l.minute===40&&!l.halftime){l.halftime=true;l.paused=true;addEvent(l,'Mi-temps. Analyse les statistiques et ajuste tes consignes.','break')}if(l.minute>=80)finishRugbyMatch(l)}}
-function rugbyBegin(reducedBench=false){
+function rugbyBegin(reducedBench=false,afterTraining=null){
  if(S.live||S.phase==='ended')return;
  const reduced=reducedBench===true&&typeof CDNationaleReducedBench!=='undefined'?CDNationaleReducedBench:null;
  const vacantNumber=reduced?.vacancy(S);
@@ -425,7 +455,9 @@ function rugbyBegin(reducedBench=false){
  const preparation=matchDossier();
  if(S.manager?.delegation.lineup)autoLineup();
  if(!reduced&&sheetErrors().length){view='team';render();toast('Complète ta feuille à 23. Le staff peut t’aider.');return}
+ const selected=afterTraining&&!S.trained?[...S.lineup,...S.reserves].filter(Boolean):null;
  trainWeek();repairSheet();applyStaffSelection(reduced?22:23);
+ if(selected&&afterTraining(selected))return;
  if(reduced?reduced.vacancy(S)!==vacantNumber:sheetErrors().length){
   save();view='team';render();toast(reduced?'La feuille à 22 a changé après l’entraînement.':'Une blessure à l’entraînement laisse un poste vacant. Complète la feuille.');return
  }

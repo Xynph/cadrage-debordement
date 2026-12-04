@@ -296,7 +296,7 @@ function numericalStaffAdvice(l){
   attack=l.weather==='Pluie'||pack>backs+10?'conquete':'large';
   defence=margin>=7||fitness<65?'prudente':difference>=2&&fitness>=75?'pression':'equilibre';
   attackWhy=attack==='large'?'Exploiter les espaces laissés par les défenseurs moins nombreux avec la vitesse et les passes des arrières.':
-   'Sous la pluie ou avec un pack plus performant, privilégier le jeu au près malgré la supériorité numérique.';
+   'Sous la pluie ou avec des avants plus performants, privilégier le jeu au près malgré la supériorité numérique.';
   defenceWhy=defence==='pression'?'La fraîcheur du groupe permet de monter plus vite, au risque de concéder des brèches et des pénalités.':
    defence==='prudente'?'Préserver l’avance ou les joueurs fatigués en limitant les risques défensifs.':
    'Garder une défense équilibrée sans surexposer la ligne malgré le joueur supplémentaire.';

@@ -92,7 +92,7 @@ static func note_poste(joueur: Dictionary) -> Variant:
 	var v: Variant = (notes as Dictionary).get(str(int((postes as Array)[0])))
 	return float(v) if Base.numeric(v) else null
 
-## Note au poste principal en lettre du staff ({bas, haut}, double « B/A » si le staff n'est pas sûr ; jamais de chiffre).
+## Note au poste principal en lettre du staff ({bas, haut}, une seule lettre depuis le 04/12/2026 ; jamais de chiffre).
 static func lettre_poste(app: Control, joueur: Dictionary) -> Dictionary:
 	if joueur.is_empty(): return {"bas": -1, "haut": -1}
 	var postes: Variant = joueur.get("primaryPositions")

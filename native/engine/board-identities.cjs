@@ -12,7 +12,7 @@ const staff=require('./staff.cjs');
 const ID=/^(pres|ds|coach)-(0|[1-9]\d{0,2})$/;
 const MAX_NAME=80;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-function ensure(ok,message){if(!ok)throw Error('Pack refusé : '+message);}
+function ensure(ok,message){if(!ok)throw Error('Fichier refusé : '+message);}
 
 // Texte brut : ni balise, ni balisage, ni adresse.
 function label(value,what){

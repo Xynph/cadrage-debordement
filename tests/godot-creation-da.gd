@@ -1,7 +1,7 @@
 extends SceneTree
 ## Création de carrière, étape « 1 Club » (DA du 19/11/2026 ; liste à lignes, option A choisie par Léo le 01/12/2026),
 ## Godot réel + worker réel, carrière Monde :
-## - barre haute (← Accueil, fil 1 Club › 2 Carrière, Identités et packs, emplacement de Gabi), titre, pays, championnats ;
+## - barre haute (← Accueil, fil 1 Club › 2 Carrière, Personnalisation, emplacement de Gabi), titre, pays, championnats ;
 ## - liste à lignes (Niveau, Trésorerie, conseil) triable et filtrable, panneau du club choisi (rangs, conseil, président) ;
 ## - l'or n'est porté que par l'action principale « Continuer avec … » (seule exception hors coque) ;
 ## - tout ce qui a l'air cliquable agit (sélection, tri, onglet, lien, écran suivant) ; aucune petite fenêtre ;
@@ -241,14 +241,97 @@ func etape_carriere() -> bool:
 func etape_club() -> bool:
 	return app.route == "Création" and node("CreationClubGrid") != null and app.find_child("CreationCareerOptions", true, false) == null
 
-## Échap à la création : packs comme leur bouton retour, petite fenêtre d'abord, puis étape 2 vers l'étape 1 (club gardé).
-func echap_creation() -> void:
+## Les deux entrées de création empruntent la même page et restent dans la portée nouvelle carrière.
+func ouvrir_personnalisation(etape: String) -> void:
+	var lien := node("CreationManagePacks") as Button
+	check(lien != null and lien.text == "Personnalisation", etape + " : lien « Personnalisation »")
 	await press("CreationManagePacks")
-	await echap()
-	check(app.route == "Création", "Échap sur les packs : retour à la création (" + app.route + ")")
-	if app.route != "Création":
-		app._navigate("Création")
-		await settle()
+	var tabs := node("PreferencesTabs") as TabContainer
+	check(app.route == "Création" and node("AccueilSousPage_parametres") != null and tabs != null and node("PackBack") == null,
+		etape + " : page commune des Paramètres, sans atelier autonome")
+	check(tabs != null and tabs.get_tab_title(tabs.current_tab) == "Personnalisation" and node("PackImportZip") != null,
+		etape + " : bon onglet et action d’import disponibles")
+	check(app.pack_manager.accueil_scope() == "creation" and app.pack_manager.accueil_packs_visible(),
+		etape + " : l’import cible la nouvelle carrière")
+	var retour := node("AccueilRetour") as Button
+	check(retour != null and retour.text == "← " + etape, etape + " : le bouton nomme l’étape de retour")
+
+func personnalisation_club() -> void:
+	var search := node("CreationSearch") as LineEdit
+	var club := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
+	var division: String = app.club_division
+	var carte := node("CreationClub%d" % club)
+	check(carte != null and search != null, "Club : une sélection et un champ de recherche à conserver")
+	if carte == null or search == null: return
+	search.text = str(carte.accessibility_name).left(4)
+	search.text_changed.emit(search.text)
+	await settle()
+	search.grab_focus()
+	search.caret_column = 3
+	search.select(0, 2)
+	var texte := search.text
+	var curseur := search.caret_column
+	var avant := cards().map(func(c: Control) -> Array: return [str(c.name), c.visible])
+	for clavier in [false, true]:
+		await ouvrir_personnalisation("Club")
+		if clavier: await echap()
+		else: await press("AccueilRetour")
+		search = node("CreationSearch") as LineEdit
+		check(etape_club() and int(app.management_ui.get(Entry.CREATION_SELECTION, -1)) == club and app.club_division == division,
+			"Club : étape, sélection et championnat conservés")
+		check(cards().map(func(c: Control) -> Array: return [str(c.name), c.visible]) == avant and node("CreationPagination") == null,
+			"Club : mêmes lignes, même ordre et même filtrage")
+		check(search != null and search.text == texte and search.has_focus() and search.caret_column == curseur
+			and search.get_selection_from_column() == 0 and search.get_selection_to_column() == 2,
+			"Club : recherche, focus, curseur et sélection restaurés")
+		if not etape_club(): return
+	search.text = ""
+	search.text_changed.emit(search.text)
+
+func personnalisation_carriere() -> void:
+	await press("CreationQualites_fourchette")
+	await press("CreationLeaguePreset_own")
+	var club := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
+	var detail: Array = app.management_ui.get(LeagueDetail.SELECTION, []).duplicate()
+	var options := node("CreationQualites_fourchette") as Button
+	var defile := node("CreationCareerOptionsScroll") as ScrollContainer
+	check(options != null and defile != null and not detail.is_empty(), "Carrière : options saisies et zone de défilement")
+	if options == null or defile == null: return
+	options.grab_focus()
+	await process_frame
+	defile.scroll_vertical = 96
+	app.entry_scroll.scroll_vertical = 12
+	var position := defile.scroll_vertical
+	var position_page: int = app.entry_scroll.scroll_vertical
+	check(position_page > 0, "Carrière : défilement de la page non nul avant le retour")
+	for clavier in [false, true]:
+		await ouvrir_personnalisation("Carrière")
+		if clavier: await echap()
+		else: await press("AccueilRetour")
+		options = node("CreationQualites_fourchette") as Button
+		defile = node("CreationCareerOptionsScroll") as ScrollContainer
+		check(etape_carriere() and int(app.management_ui.get(Entry.CREATION_SELECTION, -1)) == club, "Carrière : étape et club conservés")
+		check(app.management_ui.get("creation_qualites") == "fourchette" and app.management_ui.get(LeagueDetail.SELECTION) == detail
+			and options != null and options.button_pressed, "Carrière : qualités et championnats suivis conservés et affichés")
+		check(options != null and options.has_focus() and defile != null and defile.scroll_vertical == position
+			and app.entry_scroll.scroll_vertical == position_page,
+			"Carrière : focus et défilement restaurés")
+		if not etape_carriere(): return
+	# Même projection Monde, avec le club choisi devenu indisponible après la visite.
+	await ouvrir_personnalisation("Carrière")
+	if node("AccueilRetour") == null: return
+	var catalogue: Array = app.model.meta.champCatalogue
+	app.model.meta.champCatalogue = catalogue.filter(func(c: Dictionary) -> bool: return int(c.id) != club)
+	await press("AccueilRetour")
+	check(etape_club() and not app.management_ui.has(Entry.CREATION_SELECTION) and app.last_error.is_empty(),
+		"Carrière : un club devenu indisponible ramène au choix du club, sans erreur")
+	app.model.meta.champCatalogue = catalogue
+	app._render()
+	await settle()
+
+## Échap à la création : petite fenêtre d'abord, puis étape 2 vers l'étape 1 (club gardé).
+func echap_creation() -> void:
+	await personnalisation_club()
 	var club := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
 	await press("CreationStepCareer")
 	check(etape_carriere(), "Étape 2 ouverte avant Échap")
@@ -341,7 +424,7 @@ func run() -> void:
 	for id in ["CreationTopbar", "CreationBackHome", "CreationSteps", "CreationManagePacks", "CreationGabiSlot", "CreationTitle", "CreationSearch", "CreationCountries", "CreationDivisions", "CreationClubGrid", "CreationDossier", "CreationNext", "CreationFooter"]:
 		check(node(id) != null, "Élément présent · " + id)
 	check(node("CreationTitle") != null and (node("CreationTitle") as Label).text == "CHOISIR SON CLUB", "Titre « Choisir son club » en capitales")
-	check(node("CreationBaseIdentity") == null and node("CreationImportReality") == null, "La réalité de jeu se choisit dans Identités et packs, pas dans la barre")
+	check(node("CreationBaseIdentity") == null and node("CreationImportReality") == null, "Le fichier se choisit dans Personnalisation, pas dans la barre")
 	check(node("CreationCompetitionSummary") != null and node("CreationClubTitle") == null, "Le championnat est présenté avant le choix d’un club")
 	var start := node("CreationNext") as Button
 	check(start != null and start.disabled and "Choisis un club" in start.text, "L’action principale dit pourquoi elle est inactive")
@@ -385,7 +468,16 @@ func run() -> void:
 	check(summary != null and summary.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return " sur " in l.text), "Le niveau porte son rang dans la division")
 	# Notation façon FM : le niveau du club est un palier écrit, jamais une note moyenne chiffrée.
 	var valeur_niveau := summary.find_child("Valeur", true, false) as Label if summary != null else null
-	check(valeur_niveau != null and (valeur_niveau.text in Notation.PALIERS or valeur_niveau.text.begins_with("Entre ")) and not valeur_niveau.text.replace(",", ".").is_valid_float(), "Niveau du club en palier écrit : " + (valeur_niveau.text if valeur_niveau != null else "absent"))
+	check(valeur_niveau != null and valeur_niveau.text in Notation.PALIERS and not valeur_niveau.text.replace(",", ".").is_valid_float(), "Niveau du club en palier écrit : " + (valeur_niveau.text if valeur_niveau != null else "absent"))
+	# Six noms (décision de Léo, 03/12) : le club est jugé sur son XV, jamais sur la moyenne de tout l'effectif.
+	var roster_choisi: Dictionary = load("res://ui/creation_options/kit.gd").club_by_id(app, chosen_id).get("startingRoster", {})
+	check(roster_choisi.get("xv") != null and valeur_niveau != null and valeur_niveau.text == str(Notation.palier_groupe(roster_choisi.get("xv")).texte), "Niveau du club jugé sur son XV (%s)" % str(roster_choisi.get("xv")))
+	for borne: Array in [[56.9, "Amateur"], [57.0, "Semi-pro"], [69.0, "Professionnel"], [77.5, "Haut niveau"], [84.5, "Élite"], [88.0, "Classe mondiale"]]:
+		check(str(Notation.palier_groupe(borne[0]).texte) == borne[1], "Palier à %.1f : %s" % borne)
+	check(str(Notation.palier_groupe(1267.0 / 15.0).texte) == "Élite", "Un XV à 1267 points porte le même nom à la création et à l'Effectif")
+	var hesitant := Notation.palier({"niveau": 68.9, "largeur": 12.0})
+	check(str(hesitant.texte) == "Semi-pro" and int(hesitant.bas) == int(hesitant.haut), "Staff incertain : un seul nom, celui de l'estimation centrale (%s)" % str(hesitant.texte))
+	check(not app.root_content.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.begins_with("Entre ")), "Jamais « Entre … et … » à la création")
 	check(not app.root_content.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.to_lower() == "note moyenne"), "Plus de « note moyenne » à la création")
 	# Cartes du vestiaire (le cadre, le meilleur, la pépite) : note et potentiel en lettre du staff, jamais en chiffre.
 	for figure: Node in app.root_content.find_children("CreationFigure_*", "Control", true, false):
@@ -470,21 +562,30 @@ func run() -> void:
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	await create_timer(.3).timeout
 	await settle(12)
-	# --- Barre haute : Identités et packs, étape suivante, Accueil ---
-	await press("CreationManagePacks")
-	check(app.route == "Packs", "« Identités et packs » ouvre l’atelier")
-	app.pack_manager.back()
-	await settle()
-	check(app.route == "Création", "Retour de l’atelier vers la création")
+	# --- Barre haute : Personnalisation, étape suivante, Accueil ---
+	if node("CreationNext") != null and (node("CreationNext") as Button).disabled and not cards().is_empty():
+		await press(str(cards()[0].name))
+	# L'aller-retour de Personnalisation se joue quel que soit l'état du bouton principal, comme avant.
+	await ouvrir_personnalisation("Club")
+	await press("AccueilRetour")
+	check(app.route == "Création", "Retour de Personnalisation vers la création")
+	var suivant := node("CreationNext") as Button
+	check(suivant != null and not suivant.disabled, "« 2 Carrière » reste accessible après le redimensionnement")
 	if node("CreationNext") != null and not (node("CreationNext") as Button).disabled:
 		await echap_creation()
 		await press("CreationStepCareer")
 		check(app.find_child("CreationCareerOptions", true, false) != null, "« 2 Carrière » ouvre les options de carrière")
 		await wait_engine()
 		var rail_texts: Array = app.root_content.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
-		check(rail_texts.has("1  Club") and rail_texts.has("2  Carrière") and not rail_texts.has("01  Réalité"), "Le fil de la création devient « 1 Club › 2 Carrière »")
-		app.management_ui.erase(Entry.CREATION_STEP)
-		app._render()
+		check(rail_texts.has("1  Club") and rail_texts.has("2  Carrière") and not rail_texts.has("01  Fichier"), "Le fil de la création devient « 1 Club › 2 Carrière »")
+		# La page a un minimum de 720 px : une fenêtre plus basse garantit un défilement à restaurer.
+		root.size = Vector2i(1280, 700)
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+		await settle()
+		await wait_engine()
+		await personnalisation_carriere()
+		root.size = Vector2i(1920, 1080)
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 		await settle()
 	await press("CreationBackHome")
 	check(app.route == "Accueil", "« ← Accueil » revient à l’accueil")
@@ -492,10 +593,337 @@ func run() -> void:
 	await echap_selection_seule()
 	await qualites_en_fourchette()
 	await echap_avec_carriere()
+	await dossier_club_monde()
 	print("CREATION_DA ", JSON.stringify({"checks": checks, "failures": failures}))
 	app.queue_free()
 	await settle()
 	quit(0 if failures.is_empty() else 1)
+
+func dossier_club_monde() -> void:
+	check(app._has_career() and str(app.model.get("meta", {}).get("edition", "")) == "world-champ",
+		"Le dossier est vérifié depuis une carrière Monde chargée")
+	Entry.begin_creation(app)
+	await wait_engine()
+	await press("CreationCountry_FR")
+	await press("CreationDivision_elite")
+	await press("CreationClub0")
+	localisation_dossier("Ville", "Toulouse")
+	await press("CreationCountry_JP")
+	await press("CreationDivision_jlo-d1")
+	await press("CreationClub68")
+	localisation_dossier("Région", "Kantō, Japon")
+	await press("CreationCountry_FR")
+	await press("CreationDivision_nationale")
+	await press("CreationClub88")
+	localisation_dossier("Région", "Sud-Ouest, France")
+	await press("CreationCountry_GB")
+	await press("CreationDivision_prem")
+	var apercu := await choisir_bath_dossier()
+	var fiche: Dictionary = {}
+	for club: Dictionary in app.pack_manager.creation_catalogue():
+		if int(club.id) == 30:
+			fiche = club.get("startingRoster", {})
+			break
+	if DisplayServer.get_name() != "headless":
+		# Comme la capture de référence, fixer la fenêtre de recette aux dimensions demandées.
+		var maximiser := Callable(app, "_keep_filled_display")
+		if root.size_changed.is_connected(maximiser): root.size_changed.disconnect(maximiser)
+		if root.focus_entered.is_connected(maximiser): root.focus_entered.disconnect(maximiser)
+		root.mode = Window.MODE_WINDOWED
+		root.position = Vector2i.ZERO
+	for resolution: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1440, 900), Vector2i(1280, 720)]:
+		root.size = resolution
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(resolution)
+		app._render()
+		await settle(12)
+		localisation_dossier("Pays", "Royaume-Uni")
+		apercu_bath_affiche(apercu, resolution)
+		rangs_dossier(fiche, resolution)
+		var liste := node("CreationPalmaresListe")
+		var bouton := node("CreationPalmaresBouton") as Button
+		var photo := node("CreationPhotoVille")
+		if resolution.y == 720:
+			check(visible_dossier(bouton) and not bouton.disabled and not visible_dossier(liste) and not visible_dossier(photo),
+				"1280×720 : bouton Palmarès sans liste ni photo")
+		else:
+			check(palmares_club30_visible(liste) and not visible_dossier(bouton) and photo_dossier_entiere(photo),
+				"%s : lignes de palmarès et photo de ville visibles ensemble" % resolution)
+		geometrie_dossier(resolution, bouton if resolution.y == 720 else liste, photo if resolution.y != 720 else null)
+		await shot("dossier-monde-%dx%d" % [resolution.x, resolution.y])
+		if resolution.y == 900: await dossier_donnees_absentes()
+	await fenetre_palmares()
+	await dossiers_charges()
+	await repli_sans_figer()
+
+## Les dossiers les plus chargés (défi, saison passée, palmarès long) tiennent aussi, palmarès en lignes au-dessus de 720p.
+func dossiers_charges() -> void:
+	# Le dernier geste du palmarès a quitté le choix du club : repartir de la création.
+	Entry.begin_creation(app)
+	await wait_engine()
+	await press("CreationCountry_FR")
+	await press("CreationDivision_elite")
+	var defis: Array = app.root_content.find_children("CreationDefi_*", "Button", true, false)
+	var catalogue: Array = app.pack_manager.creation_catalogue()
+	var toulon := catalogue.find_custom(func(club: Dictionary) -> bool: return str(club.get("name", "")).begins_with("Toulon "))
+	check(not defis.is_empty() and toulon >= 0, "Défis de départ et Toulon présents pour les dossiers chargés")
+	if defis.is_empty() or toulon < 0: return
+	for cas: Array in [["defi", str(defis[0].name)], ["toulon", "CreationClub%d" % int(catalogue[toulon].id)]]:
+		for resolution: Vector2i in [Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(1920, 1080)]:
+			root.size = resolution
+			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(resolution)
+			# Un second clic sur un défi le désélectionne : repartir sans défi à chaque taille.
+			app.management_ui.erase("creation_challenge")
+			app._render()
+			await settle(12)
+			await press(cas[1])
+			await wait_engine()
+			await settle(12)
+			var liste := node("CreationPalmaresListe")
+			var palmares: Control = liste if visible_dossier(liste) else node("CreationPalmaresBouton")
+			var photo := node("CreationPhotoVille")
+			if resolution.y > 720:
+				check(visible_dossier(liste), "Dossier chargé %s · %s : palmarès en lignes" % [cas[0], resolution])
+			if cas[0] == "defi":
+				check(app.root_content.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.ends_with("(défi)")),
+					"Dossier chargé défi · %s : le défi reste choisi" % resolution)
+			geometrie_dossier(resolution, palmares, photo if visible_dossier(photo) else null)
+			await shot("dossier-charge-%s-%dx%d" % [cas[0], resolution.x, resolution.y])
+
+## Photo à son plancher et place toujours insuffisante : le palmarès doit se replier. Largeur 408 : 408 × 0,18 + 1
+## n’est pas exact en simple précision.
+func repli_sans_figer() -> void:
+	var Dossier = load("res://ui/immersive08/creation_dossier_club.gd")
+	var lower := ScrollContainer.new()
+	var more := VBoxContainer.new()
+	var banner := Control.new()
+	for i in 3: banner.add_child(Control.new())
+	var photo := Control.new()
+	photo.name = "CreationPhotoVille"
+	photo.custom_minimum_size.y = 200.0
+	var liste := Control.new()
+	liste.name = "CreationPalmaresListe"
+	liste.custom_minimum_size.y = 400.0
+	var bouton := Button.new()
+	bouton.name = "CreationPalmaresBouton"
+	bouton.visible = false
+	for enfant: Control in [photo, liste, bouton]: more.add_child(enfant)
+	for noeud: Control in [lower, more, banner]: root.add_child(noeud)
+	lower.size = Vector2(408, 100)
+	more.size = Vector2(408, 10)
+	await settle(4)
+	for passe in 6:
+		Dossier.ajuster(lower, more, banner, null)
+		await settle(2)
+	check(is_equal_approx(photo.size.x, 408.0) and not liste.visible and bouton.visible,
+		"Photo au plancher et place insuffisante : le palmarès se replie (photo %s)" % photo.custom_minimum_size.y)
+	for noeud: Control in [lower, more, banner]: noeud.queue_free()
+	await settle(2)
+
+func choisir_bath_dossier() -> Dictionary:
+	var Kit = preload("res://ui/creation_options/kit.gd")
+	var bouton := node("CreationClub30") as BaseButton
+	check(visible_dossier(bouton) and not bouton.disabled, "Commande utilisable · CreationClub30")
+	if bouton == null or bouton.disabled: return {}
+	bouton.pressed.emit()
+	await settle()
+	# Même échéance et même stabilisation moteur que press(), avec l'état de l'aperçu du club en plus.
+	var echeance := Time.get_ticks_msec() + 120000
+	var calme := 0
+	while Time.get_ticks_msec() < echeance:
+		calme = 0 if app.waiting or not app.queued_action.is_empty() else calme + 1
+		if calme >= 20 and Kit.preview_state(app, 30) != "pending": break
+		await process_frame
+	app.timer.stop()
+	await settle()
+	var apercu: Dictionary = Kit.preview(app, 30)
+	check(calme >= 20 and Kit.preview_state(app, 30) == "ready" and int(apercu.get("club", -1)) == 30,
+		"Aperçu Monde de Bath reçu avant les contrôles du dossier")
+	return apercu
+
+func apercu_bath_affiche(apercu: Dictionary, resolution: Vector2i) -> void:
+	var Kit = preload("res://ui/creation_options/kit.gd")
+	var president: Variant = apercu.get("president")
+	var nom := str(president.get("name", "")).strip_edges() if president is Dictionary else ""
+	var etiquette := node("CreationPresidentName") as Label
+	check(not nom.is_empty() and nom != "—" and visible_dossier(etiquette) and etiquette.text == nom,
+		"%s · le président de Bath porte le nom de l’aperçu moteur" % resolution)
+	var bloc := node("CreationRivalsShort")
+	var rivaux: Array = apercu.get("rivals", [])
+	var visibles := visible_dossier(bloc) and rivaux.size() >= 2
+	if visibles:
+		for rival: Dictionary in rivaux.slice(0, 4):
+			var id := int(rival.get("id", -1))
+			var attendu := Kit.club_name(app, id, str(rival.get("name", "")))
+			visibles = visibles and not attendu.is_empty() and bloc.find_children("*", "Control", true, false).any(func(repere: Control) -> bool:
+				return visible_dossier(repere) and (repere is Button or repere is Label) and repere.get("text") == attendu)
+	check(visibles, "%s · noms des rivaux de Bath visibles dans le dossier" % resolution)
+	var filtre := node("Filtre_Creation_rivaux") as Button
+	check(visible_dossier(filtre) and not filtre.disabled and filtre.text == "Rivaux  2",
+		"%s · filtre Rivaux 2 visible et utilisable pour Bath" % resolution)
+
+func visible_dossier(element: Control) -> bool:
+	return element != null and element.is_visible_in_tree() and element.size.x > 0 and element.size.y > 0
+
+func palmares_club30_visible(element: Control) -> bool:
+	if not visible_dossier(element): return false
+	var resultats := element.find_child("CreationHonours", true, false) as Control
+	if not visible_dossier(resultats) or resultats.get_child_count() != 3: return false
+	var titre_2025 := false
+	for index in resultats.get_child_count():
+		var panneau := resultats.get_child(index) as PanelContainer
+		if not visible_dossier(panneau) or not panneau.has_theme_stylebox_override("panel") or panneau.get_child_count() != 1: return false
+		var fond := panneau.get_theme_stylebox("panel") as StyleBoxFlat
+		if fond == null or not close(fond.bg_color, Charte.PANNEAU_2 if index % 2 == 0 else Charte.PANNEAU_3) or is_zero_approx(fond.bg_color.a): return false
+		var ligne := panneau.get_child(0) as HBoxContainer
+		if not visible_dossier(ligne) or ligne.get_child_count() != 3: return false
+		var trophee := ligne.get_child(0) as TextureRect
+		var competition := ligne.get_child(1) as Label
+		var bilan := ligne.get_child(2) as Label
+		if not visible_dossier(trophee) or not visible_dossier(competition) or not visible_dossier(bilan): return false
+		if trophee.texture == null or competition.text.is_empty() or bilan.text.is_empty(): return false
+		if trophee.get_global_rect().end.x > competition.get_global_rect().position.x or competition.get_global_rect().end.x > bilan.get_global_rect().position.x: return false
+		if bilan.horizontal_alignment != HORIZONTAL_ALIGNMENT_RIGHT or not is_equal_approx(bilan.get_global_rect().end.x, ligne.get_global_rect().end.x): return false
+		titre_2025 = titre_2025 or bilan.text == "7 titres · 2025"
+	return titre_2025
+
+func photo_dossier_entiere(photo: Control) -> bool:
+	if not visible_dossier(photo) or not bool(photo.get_meta("has_photo", false)) or photo.get_child_count() == 0: return false
+	var image := photo.get_child(0) as TextureRect
+	var rivaux := node("CreationRivalsShort")
+	var format := node("CreationFormatLink")
+	var gabi := node("CreationGabiAdvice")
+	if not visible_dossier(image) or not visible_dossier(rivaux) or not visible_dossier(format) or not visible_dossier(gabi): return false
+	var cadre := photo.get_global_rect()
+	return image.texture != null and image.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED and cadre.grow(1).encloses(image.get_global_rect()) \
+		and cadre.size.y >= maxf(64.0, cadre.size.x * .18) and rivaux.get_global_rect().end.y <= cadre.position.y \
+		and cadre.end.y <= format.get_global_rect().position.y and format.get_global_rect().end.y <= gabi.get_global_rect().position.y
+
+func localisation_dossier(intitule: String, lieu: String) -> void:
+	var libelle := node("CreationLocalisation") as Label
+	var valeur: Label = null
+	if libelle != null and libelle.get_index() + 1 < libelle.get_parent().get_child_count():
+		valeur = libelle.get_parent().get_child(libelle.get_index() + 1) as Label
+	check(visible_dossier(libelle) and visible_dossier(valeur) and libelle.text.to_lower() == intitule.to_lower() and valeur.text == lieu,
+		"Localisation du club · %s %s" % [intitule, lieu])
+
+func rangs_dossier(fiche: Dictionary, resolution: Vector2i) -> void:
+	var table := node("CreationComparison") as GridContainer
+	var suite := node("CreationNext") as Button
+	var structure := visible_dossier(table) and visible_dossier(suite) and table.columns == 3 and table.get_child_count() == 9 \
+		and suite.get_global_rect().end.y <= table.get_global_rect().position.y
+	check(structure, "%s · deux colonnes de rangs sous Continuer" % resolution)
+	for group: Array in [["Atout", "strengthDetail", "Atout actuel", "strengths", Charte.CONDITION, 3], ["Marge", "weaknessDetail", "Marge de progression", "needs", Charte.INTENSIF, 6]]:
+		var detail: Dictionary = fiche.get(group[1], {})
+		var intitule := table.get_child(int(group[5])) as Control if structure else null
+		var poste := str(fiche.get(group[3], "")).strip_edges()
+		var libelles: Array = []
+		if visible_dossier(intitule):
+			for titre: Label in intitule.find_children("*", "Label", false, false):
+				if visible_dossier(titre): libelles.append(titre.text)
+		check(group[2] in libelles and not poste.is_empty() and poste in libelles, "%s · intitulé et poste du repère %s" % [resolution, group[2]])
+		for role: Array in [["Titulaires", "Titulaires", "starters", 1], ["Remplacants", "Remplaçants", "reserves", 2]]:
+			var label := node("CreationRang%s%s" % [group[0], role[0]]) as Label
+			var colonne := int(role[3])
+			var entete := table.get_child(colonne) as Label if structure else null
+			var pastille := table.get_child(int(group[5]) + colonne) as PanelContainer if structure else null
+			var fond := pastille.get_theme_stylebox("panel") as StyleBoxFlat if visible_dossier(pastille) and pastille.has_theme_stylebox_override("panel") else null
+			var teinte: Color = group[4]
+			var alignee: bool = visible_dossier(entete) and entete.text == role[1] and visible_dossier(pastille) \
+				and visible_dossier(label) and pastille.is_ancestor_of(label) \
+				and absf(entete.get_global_rect().get_center().x - pastille.get_global_rect().get_center().x) <= 1.0
+			var line: Dictionary = detail.get(role[2], {})
+			var rank := int(line.get("rank", 0))
+			var total := int(detail.get("clubs", 0))
+			var ordinal := "%d%s" % [rank, "er" if rank == 1 else "e"]
+			var egalite := " ex æquo" if bool(line.get("tied", false)) else ""
+			var texte := "%s%s / %d clubs" % [ordinal, egalite, total]
+			check(alignee and rank > 0 and total >= rank and label.text == texte and fond != null \
+				and fond.bg_color.a > 0.0 and close(fond.bg_color, Charte.PANNEAU_3.lerp(teinte, .2)),
+				"%s · %s · %s · %s" % [resolution, group[0], role[1], texte])
+
+func geometrie_dossier(resolution: Vector2i, palmares: Control, photo: Control) -> void:
+	var dossier := node("CreationDossier")
+	var suite := node("CreationNext") as Button
+	var bas := node("CreationDossierMore") as ScrollContainer
+	var page := app.entry_scroll as ScrollContainer
+	var fiche_tient := visible_dossier(dossier) and visible_dossier(suite) and visible_dossier(palmares)
+	if fiche_tient:
+		var cadre := dossier.get_global_rect().grow(1)
+		fiche_tient = root.size == resolution and root.get_visible_rect().grow(1).encloses(cadre.grow(-1)) and cadre.encloses(suite.get_global_rect())
+		if bas != null:
+			var cadre_bas := bas.get_global_rect().grow(1)
+			fiche_tient = fiche_tient and cadre_bas.encloses(palmares.get_global_rect())
+			if photo != null:
+				fiche_tient = fiche_tient and bas.is_ancestor_of(photo) and cadre_bas.encloses(photo.get_global_rect())
+		for enfant: Control in dossier.find_children("*", "Control", true, false):
+			if enfant.is_visible_in_tree() and (enfant is Label or enfant is BaseButton or enfant == palmares or enfant == photo):
+				var rectangle := enfant.get_global_rect()
+				fiche_tient = fiche_tient and cadre.encloses(rectangle)
+				if bas != null and bas.is_ancestor_of(enfant):
+					fiche_tient = fiche_tient and bas.get_global_rect().grow(1).encloses(rectangle)
+	check(fiche_tient and not suite.disabled and (bas == null or not bas.get_v_scroll_bar().visible) and (page == null or not page.get_v_scroll_bar().visible),
+		"Dossier, palmarès et Continuer en entier, sans défilement · %s" % resolution)
+
+func dossier_donnees_absentes() -> void:
+	var catalogue: Array = app.pack_manager.creation_catalogue()
+	var index := catalogue.find_custom(func(club: Dictionary) -> bool: return int(club.id) == 30)
+	if index < 0:
+		check(false, "Club témoin du dossier sans données présent dans le Monde")
+		return
+	var affiches := visible_dossier(node("CreationComparison")) and palmares_club30_visible(node("CreationPalmaresListe")) and visible_dossier(node("CreationPhotoVille"))
+	var original: Dictionary = catalogue[index]
+	var incomplet := original.duplicate(true)
+	incomplet.erase("history")
+	incomplet.erase("startingRoster")
+	# L’identifiant du club reste celui de l’aperçu moteur. Seul l’identifiant d’image sort de l’atlas.
+	var identite: Dictionary = incomplet.get("presentation", incomplet)
+	identite = identite.duplicate()
+	identite["id"] = 10000
+	identite.erase("photos")
+	identite.erase("licensedTerritoryArchive")
+	incomplet["presentation"] = identite
+	catalogue[index] = incomplet
+	app._render()
+	await settle()
+	var suite := node("CreationNext") as Button
+	var bas := node("CreationDossierMore") as ScrollContainer
+	check(affiches and node("CreationComparison") == null and node("CreationPalmaresListe") == null
+		and node("CreationPalmaresBouton") == null and node("CreationPhotoVille") == null
+		and visible_dossier(suite) and not suite.disabled and (bas == null or not bas.get_v_scroll_bar().visible),
+		"Sans données : les trois blocs disparaissent et Continuer reste utilisable")
+	catalogue[index] = original
+	app._render()
+	await settle()
+
+func clic_dossier(position: Vector2) -> void:
+	souris(position, true)
+	await process_frame
+	souris(position, false)
+	await settle()
+
+func fenetre_palmares() -> void:
+	for geste: String in ["✕", "Échap", "clic à côté", "changement de club", "changement d’écran"]:
+		var bouton := node("CreationPalmaresBouton") as Button
+		if visible_dossier(bouton): await clic_dossier(bouton.get_global_rect().get_center())
+		var fenetre := app.find_child("CreationPalmaresFenetre", true, false) as Control
+		var fermer := fenetre.find_child("CreationPalmaresFermer", true, false) as Button if fenetre != null else null
+		check(palmares_club30_visible(fenetre) and visible_dossier(fermer), "Le bouton ouvre le palmarès avant « %s »" % geste)
+		if not visible_dossier(fenetre) or not visible_dossier(fermer): continue
+		match geste:
+			"✕": await clic_dossier(fermer.get_global_rect().get_center())
+			"Échap": await echap()
+			"clic à côté": await clic_dossier(Vector2(4, 4))
+			"changement de club": await press("CreationClub31")
+			"changement d’écran": await press("CreationNext")
+		var fermee := not is_instance_valid(fenetre) and app.find_child("CreationPalmaresFenetre", true, false) == null
+		if geste == "changement d’écran":
+			check(fermee and etape_carriere(), "Le palmarès se ferme en quittant le choix du club")
+		elif geste == "changement de club":
+			check(fermee and etape_club() and int(app.management_ui.get(Entry.CREATION_SELECTION, -1)) == 31,
+				"Le palmarès se ferme quand le club change")
+			await choisir_bath_dossier()
+		else:
+			check(fermee and etape_club() and root.gui_get_focus_owner() == bouton, "« %s » ferme le palmarès et rend le focus au bouton" % geste)
 
 ## Une carrière déjà chargée ne change rien à la création : Échap à l'étape 2 revient à l'étape 1.
 func echap_avec_carriere() -> void:
@@ -504,6 +932,11 @@ func echap_avec_carriere() -> void:
 	await wait_engine()
 	var premiere := cards()[0] as Button if not cards().is_empty() else null
 	check(premiere != null and app._has_career(), "Création rouverte avec une carrière chargée")
+	if premiere == null: return
+	await ouvrir_personnalisation("Club")
+	await echap()
+	check(etape_club() and app._has_career(), "Depuis Club avec une carrière existante, Échap ramène à la création")
+	premiere = cards()[0] as Button if not cards().is_empty() else null
 	if premiere == null: return
 	await press(str(premiere.name))
 	for geste in ["tenu", "glisse", "bref"]: await clic_pendant_apercu(geste)
@@ -567,17 +1000,32 @@ func qualites_en_fourchette() -> void:
 	check(not forts.is_empty() and forts.all(func(l: Label) -> bool: return l.text.count("-") == 1), "Fiche : points forts en fourchette")
 	await shot("fiche-qualites-fourchette")
 	# Tout ce qui est calculé à partir des qualités part de la fourchette (vérificateur, 24/11) : qualités reçues = milieu
-	# de chaque fourchette (radar, entraînement, Niveau au rôle), notes au poste et au rôle en lettre DOUBLE (staff pas sûr),
-	# ni relevé ni flèches de progression (vraies valeurs au dixième).
+	# de chaque fourchette (radar, entraînement, Niveau au rôle), notes au poste et au rôle en UNE lettre, l'estimation du
+	# staff tirée de ces qualités reçues (décision de Léo du 04/12/2026 « une seule note », accord du directeur : plus de
+	# lettre double), ni relevé ni flèches de progression (vraies valeurs au dixième).
 	var plages: Dictionary = joueur.get("attributesV2Range", {})
 	var valeurs: Dictionary = joueur.get("attributesV2", {})
 	check(not plages.is_empty() and plages.keys().all(func(k: String) -> bool: return is_equal_approx(float(valeurs.get(k, -1)), (float(plages[k].min) + float(plages[k].max)) / 2.0)), "Qualités reçues par l’écran = milieu des fourchettes, jamais la vraie valeur")
 	var notes_role: Array = app.find_children("PlayerRoleNote_*", "", true, false)
-	check(not notes_role.is_empty() and notes_role.all(func(n: Node) -> bool: return str(n.get_meta("lettre", "")).contains("/")), "Fiche : Niveau au rôle en lettre double, incertaine (%s)" % str(notes_role.map(func(n: Node): return n.get_meta("lettre", ""))))
+	# Estimation du staff recalculée ici à partir des seules données reçues (Niveau au rôle calculé sur le milieu des
+	# fourchettes, erreur fixe du staff pour ce joueur), sans passer par la règle d'affichage.
+	var N = preload("res://ui/notation_staff.gd")
+	var graine := str(app.model.get("club", {}).get("id", "")) + "|" + str(joueur.get("id", "")) + "|n"
+	var estimee := func(base: float) -> String: return N.texte_lettre(N.indice(base + N.erreur(app.model) * N._empreinte(graine), N.reference_effectif(app.model)))
+	var roles_recus: Dictionary = joueur.get("niveauCalcule", {}).get("roles", {}) if joueur.get("niveauCalcule") is Dictionary else {}
+	var une_lettre := func(n: Node) -> bool:
+		var l := str(n.get_meta("lettre", ""))
+		var id := str(n.name).trim_prefix("PlayerRoleNote_")
+		return l != "" and l in N.LETTRES and not l.contains("/") and not l.contains("?") and roles_recus.has(id) and l == estimee.call(float(roles_recus[id]))
+	check(not notes_role.is_empty() and notes_role.all(une_lettre), "Fiche : Niveau au rôle en une seule lettre, l'estimation du staff sur les qualités reçues (%s)" % str(notes_role.map(func(n: Node): return n.get_meta("lettre", ""))))
 	check(app.find_children("Fleche_*", "", true, false).is_empty() and joueur.get("fleches") == null, "Fiche : aucune flèche de progression tant que les qualités sont en fourchette")
 	var Notation = preload("res://ui/notation_staff.gd")
 	var principal: int = int((joueur.get("primaryPositions", [0]) as Array)[0]) if joueur.get("primaryPositions") is Array and not (joueur.primaryPositions as Array).is_empty() else 0
-	if principal > 0: check(Notation.texte_note(Notation.lettre_poste(app.model, joueur, principal, true)).contains("/"), "Note au poste principal : lettre double tant que les qualités sont en fourchette")
+	if principal > 0:
+		var montree: String = Notation.texte_note(Notation.lettre_poste(app.model, joueur, principal, true))
+		var recue: Variant = (joueur.get("positionRatings", {}) as Dictionary).get(str(principal)) if joueur.get("positionRatings") is Dictionary else null
+		var attendue: String = estimee.call(float(recue) + N.decalage_poste(joueur)) if recue is float or recue is int else "(note au poste non reçue)"
+		check(montree != "" and montree in N.LETTRES and not montree.contains("/") and not montree.contains("?") and montree == attendue, "Note au poste principal : une seule lettre, l'estimation du staff sur les qualités reçues (%s, attendue %s)" % [montree, attendue])
 	# Développement › Progression et radar du comparateur : qualités en fourchette, jamais le milieu écrit comme un chiffre
 	# sûr (2e revue du vérificateur, 25/11).
 	app.management_ui.immersive_player_tab = 4

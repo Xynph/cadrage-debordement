@@ -3,8 +3,8 @@ extends SceneTree
 ## - alerte : des titulaires de la feuille du prochain match sont sous 70 % de condition (selection.fatigue,
 ##   calculée par le moteur) ; Gabi la signale (bulle ou bandeau, une seule fois par jour de jeu) et le carnet du
 ##   Bureau l'affiche avec « Suivre le conseil » ; suivre le conseil fait souffler les fatigués (set_lineup) ;
-## - délégation : bouton « Déléguer le match » avant le coup d'envoi, case « Confier aussi la composition au
-##   staff » visible et cochée par défaut, choix mémorisé dans la carrière, match joué jusqu'au bout.
+## - délégation : bouton « Déléguer le match » avant le coup d'envoi, liste de feuille de match visible,
+##   choix mémorisé dans la carrière, match joué jusqu'au bout.
 ## Captures (hors CI) : CD_DELEGUE_CAPTURES=<dossier> sous un affichage réel.
 const Avis = preload("res://guide/gabi_avis.gd")
 const Semaine = preload("res://guide/gabi_semaine.gd")
@@ -52,10 +52,19 @@ func run() -> void:
 	await suivre()
 	await un_seul_remplacement()
 	await delegation()
+	await confiee()
 	print("DELEGUE_COMPOSITION ", checks, " controles, ", failures.size(), " echec", "s" if failures.size() > 1 else "")
 	app.closing = true
 	app.bridge.stop()
 	quit(1 if failures.size() > 0 else 0)
+
+## Ancienne partie dont le joueur avait confié la composition au staff (délégation durable) : elle s'ouvre sur
+## « Le staff fait la composition » dans la Composition.
+func confiee() -> void:
+	app._command("import", {"text": FileAccess.get_file_as_string(OS.get_environment("CD_DELEGUE_SAUVEGARDE_CONFIEE"))}); await wait_model()
+	app._navigate("Composition"); await settle(12)
+	var liste := app.find_child("FeuilleMode", true, false) as OptionButton
+	check(liste != null and liste.selected == 2 and liste.text == "Le staff fait la composition" and app.model.meta.get("feuilleMode") == "staff", "Ancienne carrière confiée par le joueur : « Le staff fait la composition »")
 
 ## Conseil de Gabi calculé sur le modèle réel : titulaires sous 70 %, remplaçants frais, action valide.
 func donnees() -> void:
@@ -128,15 +137,20 @@ func cles_fatigue() -> int:
 ## Bulle de Gabi : signalée une seule fois par jour de jeu, quel que soit l'écran ; carnet du Bureau avec « Suivre le conseil ».
 func bulle_et_carnet() -> void:
 	var coach: Control = app.coach
-	check(coach._adjoint_actif() or true, "Gabi adjoint")
 	for route: String in ["Bureau", "Effectif", "Bureau"]:
 		app._navigate(route); await settle()
 		if coach.expanded: coach.close(); await settle()
+		if route == "Effectif":
+			check(app.route == "Effectif" and coach._adjoint_actif(), "Gabi adjoint actif sur l’Effectif")
 	# Règle de Léo (02/12/2026, accord via le directeur) : Gabi signale l'alerte par l'indice du bandeau, jamais par une
 	# bulle ouverte d'elle-même ; elle s'ouvre au clic sur lui.
 	check(not fatigue_bulle() and fatigue_attente(), "Alerte de fatigue en attente du clic (pas de bulle d'elle-même)")
-	if not fatigue_bulle() and fatigue_attente(): coach._clic_bandeau(); await settle()
-	check(fatigue_bulle(), "Gabi signale les titulaires fatigués dans sa bulle (bandeau)")
+	var figure: Control = coach._bureau_figure
+	var figure_visible := is_instance_valid(figure) and figure.is_visible_in_tree()
+	check(figure_visible, "Gabi visible au Bureau pour ouvrir l’alerte de fatigue")
+	if figure_visible:
+		await clic(figure.get_global_rect().get_center())
+	check(fatigue_bulle(), "Gabi signale les titulaires fatigués dans sa bulle après le clic au Bureau")
 	check(coach._bulle_suivre != null and coach._bulle_suivre.text == "Suivre le conseil", "La bulle propose « Suivre le conseil »")
 	check(cles_fatigue() == 1, "Alerte consommée : une clé du jour dans le profil de Gabi (%d)" % cles_fatigue())
 	check(coach.profile.last_error.is_empty() and coach.profile._valid(coach.profile.data), "Profil de Gabi valide avec la clé du jour (écriture acceptée) : " + coach.profile.last_error)
@@ -332,11 +346,11 @@ func un_seul_remplacement() -> void:
 	verifier_annonce(ligne, 0, modele, titulaires(modele), titulaires(app.model))
 	app.coach.fermer_bulle()
 
-## Avant le coup d'envoi : « Déléguer le match », case « Confier aussi la composition au staff » cochée par défaut.
+## Avant le coup d'envoi : « Déléguer le match » reprend le choix de feuille de match.
 func delegation() -> void:
-	check(Dialogue.composition_confiee(app.model), "Nouvelle carrière : choix mémorisé = cochée par défaut")
-	check(Dialogue.composition_confiee({}) and Dialogue.composition_confiee({"decisions": {"delegation": {"lineup": false}}}), "Ancienne sauvegarde sans le champ : cochée par défaut")
-	check(not Dialogue.composition_confiee({"decisions": {"delegation": {"matchLineup": false}}}), "Choix décoché mémorisé")
+	check(not Dialogue.composition_confiee({"meta": {"feuilleMode": "manuel"}}), "Nouvelle carrière en manuel : le staff ne refait pas la feuille")
+	check(Dialogue.composition_confiee({}) and Dialogue.composition_confiee({"decisions": {"delegation": {"lineup": false}}}), "Ancienne sauvegarde sans le champ : le staff fait la composition du match")
+	check(not Dialogue.composition_confiee({"decisions": {"delegation": {"matchLineup": false}}}), "Ancienne sauvegarde : le choix du manager est mémorisé")
 	# Le coup d'envoi s'ouvre le jour de la rencontre (calendrier journalier du vrai jeu) : on avance jusque-là.
 	check(await ContextualFlow.prepare_match_day(app, self, check), "Jour de match atteint")
 	app.timer.stop()
@@ -350,17 +364,29 @@ func delegation() -> void:
 	var dialogue: Control = app.find_child("MatchDelegationPage", true, false)
 	check(dialogue != null and dialogue.is_visible_in_tree(), "La page de délégation s'ouvre")
 	if dialogue == null: return
-	var case_: CheckBox = dialogue.find_child("MatchDelegationComposition", true, false)
-	check(case_ != null and case_.is_visible_in_tree() and case_.text == "Confier aussi la composition au staff", "Case « Confier aussi la composition au staff » visible")
-	check(case_ != null and case_.button_pressed, "La case est cochée par défaut")
-	var detail: Label = dialogue.find_child("MatchDelegationDetail", true, false)
-	var cochee: String = detail.text
-	check(cochee.contains("refait la feuille"), "Détail (cochée) : " + cochee)
+	var liste := dialogue.find_child("FeuilleMode", true, false) as OptionButton
+	check(liste != null and liste.is_visible_in_tree() and liste.item_count == 3, "Liste des trois choix de feuille de match visible")
+	# Composition « comme FM » (accord du directeur, 03/12/2026) : une ancienne partie que le joueur n'avait pas confiée au
+	# staff s'ouvre sur « Je fais moi-même » ; l'ancienne partie confiée est vérifiée par confiee().
+	check(liste != null and liste.selected == 0 and liste.text == "Je fais moi-même", "Ancienne carrière non confiée au staff : « Je fais moi-même »")
+	if liste == null: return
 	await capture("delegue-composition")
-	case_.button_pressed = false; await settle(6)
-	check(detail.text != cochee and detail.text.contains("telle quelle"), "Décochable : le détail explique la feuille gardée : " + detail.text)
-	case_.button_pressed = true; await settle(6)
-	check(detail.text == cochee, "Recochée : retour au détail d'origine")
+	liste.select(0)
+	liste.item_selected.emit(0)
+	await wait_model()
+	await settle(6)
+	liste = app.find_child("FeuilleMode", true, false) as OptionButton
+	check(liste != null and liste.text == "Je fais moi-même" and app.model.meta.get("feuilleMode") == "manuel" and app.last_command == "set_delegation", "Le clic applique et mémorise le mode manuel")
+	if liste == null: return
+	liste.select(2)
+	liste.item_selected.emit(2)
+	await wait_model()
+	await settle(6)
+	dialogue = app.find_child("MatchDelegationPage", true, false) as Control
+	liste = dialogue.find_child("FeuilleMode", true, false) as OptionButton if dialogue != null else null
+	check(liste != null and liste.text == "Le staff fait la composition" and app.model.meta.get("feuilleMode") == "staff" and app.last_command == "set_delegation", "Le clic rétablit le choix du staff et le transmet au moteur")
+	if dialogue == null: return
+	var lineup_avant := bool(app.model.decisions.delegation.get("lineup", false))
 	(dialogue.find_child("MatchDelegationConfirm", true, false) as Button).pressed.emit()
 	# begin_match { delegated, composition } puis delegate, chaînés : le match est joué jusqu'au bout.
 	var until := Time.get_ticks_msec() + 180000
@@ -371,6 +397,6 @@ func delegation() -> void:
 	var live: Variant = app.model.get("live")
 	check(live is Dictionary and live.get("finished", false), "Match délégué joué jusqu'au bout")
 	check(str(app.last_command) in ["delegate", "match_talk_continue"] or live is Dictionary, "Commande de délégation reçue (" + str(app.last_command) + ")")
-	check(Dialogue.composition_confiee(app.model) and app.model.decisions.delegation.get("matchLineup", false) == true, "Choix mémorisé dans la carrière (cochée)")
-	check(not bool(app.model.decisions.delegation.get("lineup", true)), "Le réglage permanent « sélection des 23 » reste décoché")
+	check(Dialogue.composition_confiee(app.model) and app.model.meta.get("feuilleMode") == "staff" and app.model.decisions.delegation.get("feuille") == "staff", "Choix du staff mémorisé dans la carrière")
+	check(lineup_avant and bool(app.model.decisions.delegation.get("lineup", false)) == lineup_avant, "Le match délégué conserve le réglage de la sélection des 23")
 	await capture("delegue-composition-apres")

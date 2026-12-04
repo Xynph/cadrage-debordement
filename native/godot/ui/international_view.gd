@@ -161,8 +161,10 @@ static func play_current(app: Control) -> void:
 	if fixture.is_empty(): return
 	var payload := {"fixtureId":fixture.id, "fromDate":fixture.date}
 	var international: Dictionary = app.model.international
+	# Feuille gardée par le moteur (04/12/2026) : il joue la feuille enregistrée ; incomplète en « Je fais moi-même », rien ne part.
+	if Sheet.incomplete(international): return
 	var available := Sheet.slots(international)
-	if not available.is_empty():
+	if not available.is_empty() and Sheet.feuille(international).is_empty():
 		var draft := Sheet.draft_for(app, international, fixture, available)
 		payload.lineup = draft.slice(0, Sheet.XV.size())
 		payload.reserves = draft.slice(Sheet.XV.size())
@@ -196,7 +198,8 @@ static func _add_play_button(app: Control, parent: Control, international: Dicti
 	if not fixture.is_empty():
 		var play := G.button("Jouer · " + _fixture_name(fixture, names), play_current.bind(app), true)
 		play.name = "NationalPlayMatch"
-		play.disabled = app.waiting
+		play.disabled = app.waiting or Sheet.incomplete(international)
+		if Sheet.incomplete(international): play.tooltip_text = Sheet.compteur(international)
 		parent.add_child(play)
 	elif international.get("nextManagedFixture") is Dictionary:
 		var next: Dictionary = international.nextManagedFixture
@@ -206,9 +209,11 @@ static func build(app: Control) -> Control:
 	# Arrivée depuis un courrier (nation demandée) : on affiche toujours les onglets, jamais une fiche nation restée ouverte ;
 	# en section Offres la nation demandée est mise en avant (une seule fois).
 	var demande := str(app.management_ui.get("international_nation", ""))
+	var offre_demandee := ""
 	if not demande.is_empty():
 		app.management_ui.international_nation = ""
-		app.management_ui.international_cible = demande if str(app.management_ui.get("international_section", "")) == "offers" else ""
+		if str(app.management_ui.get("international_section", "")) == "offers": offre_demandee = demande
+		app.management_ui.international_cible = offre_demandee
 		var lecture: Dictionary = app.management_ui.get("international", {})
 		lecture.navigation_id = ""
 		app.management_ui.international = lecture
@@ -229,14 +234,18 @@ static func build(app: Control) -> Control:
 	var aller := func(section: String): tabs.current_tab = maxi(0, sections.find(section))
 	tabs.add_child(SelVue.apercu(app, international, names, MISE_EN_PAGE, aller))
 	tabs.add_child(_editions(app, international, names))
-	tabs.add_child(Visuel.offres(app, international, role))
+	tabs.add_child(Visuel.offres(app, international, role, offre_demandee))
 	tabs.add_child(Visuel.disponibilites(app))
 	var fixture := _editable_fixture(app.model)
 	var available := Sheet.slots(international)
 	if not fixture.is_empty() and not available.is_empty():
 		sections.append("sheet")
 		titres.append("Feuille de match")
-		tabs.add_child(Sheet.build(app, international, fixture, available))
+		# Feuille de match : écran de composition du club pour la sélection (page dédiée, immersive08/tactics_nation.gd) ;
+		# l'onglet ne porte rien ici, le choisir redessine l'écran sur cette page.
+		var feuille := Control.new()
+		feuille.name = "Feuille de match"
+		tabs.add_child(feuille)
 	tabs.current_tab = maxi(0, sections.find(app.management_ui.get("international_section", "")))
 	var depart := maxi(0, sections.find(app.management_ui.get("international_section", "")))
 	# Onglet affiché : le moteur réémet l'onglet de départ à l'entrée dans l'arbre, ce n'est pas un changement.
@@ -247,6 +256,9 @@ static func build(app: Control) -> Control:
 		app.management_ui.international_section = sections[index]
 		if index != affiche[0] and is_instance_valid(app.navigation_controller): app.navigation_controller.noter_onglet()
 		affiche[0] = index
+		if sections[index] == "sheet":
+			app._render.call_deferred()
+			return
 		# Un changement d'onglet retire le filtre de nation : la page Disponibilités, déjà construite, est refaite.
 		if index != depart and Visuel.filtre_nation_actif(app):
 			Visuel.filtrer_nation(app, "")
@@ -327,8 +339,11 @@ static func host_mail_edition(model: Dictionary, event: Dictionary) -> Dictionar
 	var id := str(event.get("id", ""))
 	if event.get("kind") != "international_host" or id.get_slice("/", 0) not in ["host", "host-guide"]: return {}
 	var edition_id := id.substr(id.find("/") + 1)
-	for edition: Dictionary in model.get("international", {}).get("editions", []):
+	var international: Dictionary = model.get("international", {})
+	for edition: Dictionary in international.get("editions", []):
 		if edition.get("id") == edition_id and not _host_data(edition).is_empty(): return edition
+	for archive: Dictionary in international.get("archivedEditions", []):
+		if archive.get("id") == edition_id and archive.get("hasHost", false): return archive
 	return {}
 
 static func host_mail_caption(edition: Dictionary) -> String:
@@ -361,12 +376,18 @@ static func _refresh_editions(app: Control, id: String) -> void:
 	var focus := app.find_child(id, true, false) as Control
 	if focus != null: FocusLater.grab(focus)
 
+static func _request_archived_edition(app: Control, view: Control, id: String, state: Dictionary) -> void:
+	if not view.is_visible_in_tree() or app.route != "Sélections" or app.waiting: return
+	if state.get("archive_request") == id and app.last_command == "national_edition" and not app.bridge.last_response_ok: return
+	if app._command("national_edition", {"editionId": id}): state.archive_request = id
+
 static func _editions(app: Control, international: Dictionary, names: Dictionary) -> Control:
 	var view := G.v()
 	view.name = "Compétitions"
 	var years: Array[int] = []
 	var grouped := {}
-	for edition: Dictionary in international.get("editions", []):
+	var editions_and_archives: Array = international.get("editions", []) + international.get("archivedEditions", [])
+	for edition: Dictionary in editions_and_archives:
 		var year := _edition_year(edition)
 		if not grouped.has(year):
 			grouped[year] = []
@@ -388,12 +409,25 @@ static func _editions(app: Control, international: Dictionary, names: Dictionary
 	view.add_child(controls)
 	var year_labels := years.map(func(value: int): return str(value) if value > 0 else "Sans année")
 	_picker(controls, "InternationalEditionYear", "Année", year_labels, years.find(year), func(selected: int):
+		state.erase("archive_request")
 		state.merge({"year":years[selected], "edition":"", "page":0, "pool":0}, true)
 		_refresh_editions(app, "InternationalEditionYear"))
 	var titles := editions.map(func(edition: Dictionary): return _edition_title(edition, year))
 	_picker(controls, "InternationalEdition", "Édition", titles, index, func(selected: int):
+		state.erase("archive_request")
 		state.merge({"edition":ids[selected], "page":0, "pool":0}, true)
 		_refresh_editions(app, "InternationalEdition"))
+	if not current.has("fixtures"):
+		var id := str(current.id)
+		var detail: Dictionary = app.model.get("nationalEdition", {})
+		if detail.get("id") != id:
+			# Les autres onglets sont aussi construits à l'ouverture. Seul l'onglet visible lance la lecture.
+			var request := func():
+				if is_instance_valid(view): _request_archived_edition(app, view, id, state)
+			view.ready.connect(func(): request.call_deferred())
+			view.visibility_changed.connect(func(): request.call_deferred())
+			return view
+		current = detail
 	var host := _host_data(current)
 	var modes := ["Classement", "Rencontres"]
 	if not host.is_empty(): modes.append("Accueil")

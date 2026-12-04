@@ -18,7 +18,8 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-delegue-'));
 // Mise au point locale : CD_DELEGUE_SAUVEGARDE_FIXE=<fichier> garde la carrière exportée d'une exécution à l'autre.
 const fixe = process.env.CD_DELEGUE_SAUVEGARDE_FIXE;
 const sauvegarde = fixe || path.join(root, 'fatigue.json');
-if (!(fixe && fs.existsSync(fixe))) {
+const confiee = sauvegarde.replace(/\.json$/, '') + '-confiee.json';
+if (!(fixe && fs.existsSync(fixe) && fs.existsSync(confiee))) {
   const jeu = Monde.ouvrir({ hebdomadaire: true });
   try {
   let model = Monde.creer(jeu);
@@ -37,17 +38,20 @@ if (!(fixe && fs.existsSync(fixe))) {
   assert.ok(model.selection.fatigue, 'alerte de fatigue atteinte');
   assert.ok(model.next && !model.live, 'jour de match, rien en cours');
   fs.writeFileSync(sauvegarde, jeu.call('export').meta.exportText);
+  // Même partie, composition confiée au staff par le joueur (délégation durable) : seconde ancienne sauvegarde.
+  jeu.call('set_delegation', { key: 'lineup', enabled: true });
+  fs.writeFileSync(confiee, jeu.call('export').meta.exportText);
   } finally { jeu.fermer(); }
 }
 
 const result = spawnSync(godot, [...(process.env.CD_DELEGUE_CAPTURES ? ['--rendering-driver', 'vulkan'] : ['--headless']), '--max-fps', '120', '--audio-driver', 'Dummy', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-delegue-composition.gd')], {
   windowsHide: true, encoding: 'utf8', timeout: 540000,
-  env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: path.join(root, 'PrototypeGodot'), CD_DELEGUE_SAUVEGARDE: sauvegarde },
+  env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: path.join(root, 'PrototypeGodot'), CD_DELEGUE_SAUVEGARDE: sauvegarde, CD_DELEGUE_SAUVEGARDE_CONFIEE: confiee },
 });
 const log = (result.stdout || '') + (result.stderr || '');
 fs.writeFileSync(path.join(root, 'godot.log'), log);
 console.log(log);
-if (!fixe) fs.rmSync(sauvegarde, { force: true });
+if (!fixe) { fs.rmSync(sauvegarde, { force: true }); fs.rmSync(confiee, { force: true }); }
 if (result.error) throw result.error;
 assert.equal(result.status, 0, log);
 assert.match(log, /DELEGUE_COMPOSITION \d+ controles, 0 echec/);

@@ -20,6 +20,7 @@ var _find: Button
 var _restoring := false
 ## Fiche cliquée pendant une requête du moteur : [cible, fenêtre source], ouverte à la réponse.
 var _differee: Array = []
+var navigation_revision := 0
 var _palette_return_focus: WeakRef
 var _search_field: WeakRef
 var _dispatching := false
@@ -38,6 +39,7 @@ func setup(owner_app: Control) -> void:
 
 func reset() -> void:
 	invalidate_readers()
+	nouvelle_navigation()
 	_reading_revision += 1
 	history.clear()
 	cursor = -1
@@ -64,7 +66,7 @@ func observe(route: String, player_id: String = "", staff_club: int = -1, roster
 	if route == "Match": entry.avant_page = str(app.management_ui.get("avant_page", ""))
 	# Fiche d'une piste ou d'un Espoir : une étape d'historique distincte de la liste.
 	var fiche: Variant = app.management_ui.get("fiche_joueur")
-	if route in ["Recrutement", "Formation"]: entry.fiche = str(fiche.get("id", "")) if fiche is Dictionary else ""
+	if route in ["Recrutement", "Formation", "Sélections"]: entry.fiche = str(fiche.get("id", "")) if fiche is Dictionary else ""
 	# Sous-pages de la Composition (tireurs, espoir, renforts) : une étape d'historique distincte de l'écran.
 	if route == "Composition": entry.composition_page = str(app.management_ui.get("composition_page", ""))
 	# Sous-page de Classements (rencontre, archives) : une étape d'historique distincte du classement.
@@ -497,6 +499,7 @@ func _allowed_route(route: String) -> bool:
 	if not app.Immersive.Selections.navigation_allowed(app.model, route): return false
 	if route == "Sélections": return app.model.get("international") is Dictionary
 	if route == app.Immersive.ClubSheet.ROUTE: return not app.Immersive.Selections.nation_only(app.model)
+	if route == app.Immersive.EuropePage.ROUTE: return app.model.get("epcrPreparation") is Dictionary
 	# Écrans de la coque hors chapitres : Recherche et Réglages ; « Presse » est devenu l'onglet Revue de presse de Compétitions (alias de main.gd).
 	if route in app.Immersive.SHELL_ROUTES: return true
 	if route == "Presse": return not app.Immersive.Selections.nation_only(app.model)
@@ -599,8 +602,12 @@ func _attente_seule(ignore: Window = null) -> bool:
 	if is_instance_valid(app.contextual_director) and (app.contextual_director.active_meeting() or app.contextual_director.match_immersed()): return false
 	return not _has_popup(app, ignore)
 
+func nouvelle_navigation() -> void:
+	navigation_revision += 1
+	_differee = []
+
 ## Ouvre la fiche cliquée pendant la requête précédente, une fois le moteur libre (appelé en différé après chaque
-## réponse) ; abandonnée si une fenêtre, un rendez-vous ou une erreur est apparu entre-temps.
+## réponse) ; abandonnée si une fenêtre, un rendez-vous ou une erreur est apparu entre-temps, ou après une nouvelle navigation.
 func reprendre_differee() -> void:
 	if _differee.is_empty() or app == null or app.waiting: return
 	var attente: Array = _differee
@@ -655,6 +662,10 @@ func _set_market_target(id: String, display_name: String) -> void:
 
 # Public, typed reading contract. IDs are checked against the current projection,
 # never against a name, a row number or an engine command. Unknown kinds fail closed.
+## Cible marquée « sélection » (feuille de match de la sélection) et joueur convoqué de SA sélection.
+func _convoque(target: Dictionary) -> bool:
+	return target.get("selection", false) == true and not FicheCommune.trouver(app, str(target.get("id", "")), "selection").is_empty()
+
 func entity_available(target: Dictionary) -> bool:
 	if app == null: return false
 	var kind := str(target.get("kind", ""))
@@ -664,7 +675,7 @@ func entity_available(target: Dictionary) -> bool:
 			var route := str(target.get("route", ""))
 			return _allowed_route(route)
 		"player", "squad":
-			return not id.is_empty() and ((_allowed_route("Effectif") and not _person("squad", id).is_empty()) or (_allowed_route("Recrutement") and not _person("market", id).is_empty()))
+			return not id.is_empty() and ((_allowed_route("Effectif") and not _person("squad", id).is_empty()) or (_allowed_route("Recrutement") and not _person("market", id).is_empty()) or (_allowed_route("Sélections") and _convoque(target)))
 		"market":
 			return not id.is_empty() and _allowed_route("Recrutement") and not _person("market", id).is_empty()
 		"academy":
@@ -699,7 +710,9 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 	# fenêtre, rendez-vous, erreur ou coupure refusent toujours.
 	var lecture_selections: bool = target.get("kind") == "menu" and target.get("route") == "Sélections" and target.get("section") in ["editions", "sheet"]
 	if _blocked(source, false, lecture_selections):
-		if _attente_seule(source): _differee = [target.duplicate(true), source_window]
+		if _attente_seule(source):
+			nouvelle_navigation()
+			_differee = [target.duplicate(true), source_window]
 		return false
 	_differee = []
 	# A repeated session keeps the original history entry and source snapshot.
@@ -717,7 +730,7 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 	_dispatching = true
 	var kind := str(target.get("kind", ""))
 	var id := str(target.get("id", ""))
-	if kind in ["player", "squad"] and _person("squad", id).is_empty(): kind = "market"
+	if kind in ["player", "squad"] and _person("squad", id).is_empty(): kind = "selection" if _convoque(target) else "market"
 	var page_origin := _page_reader_origin() if source == null and kind in ["club", "fixture", "report"] else {}
 	var destination := ""
 	var opened := true
@@ -750,6 +763,10 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 		"academy":
 			destination = "Formation"
 			app.management_ui.fiche_joueur = {"id":id, "source":"academy"}
+		"selection":
+			# Convoqué ouvert depuis la feuille de la sélection (04/12/2026) : sa fiche dans Sélections (fiche_page.gd).
+			destination = "Sélections"
+			app.management_ui.fiche_joueur = {"id":id, "source":"selection"}
 		"report":
 			opened = app.Immersive.Recruitment.open_target(app, target.get("id"))
 		"nation":

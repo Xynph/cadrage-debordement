@@ -9,6 +9,7 @@ const Career = preload("res://ui/staff_career_view.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Charte = preload("res://ui/charte.gd")
+const FeuilleMatch = preload("res://ui/feuille_match.gd")
 
 static func reading(app: Control) -> Dictionary:
 	if not app.management_ui.get("staff") is Dictionary: app.management_ui.staff = {}
@@ -120,7 +121,7 @@ static func _profile(app: Control, parent: Container, person: Dictionary) -> voi
 	if person.get("contractEnd") != null: _fait(list, "Contrat", "jusqu’à la saison %s" % G.season_label(person.contractEnd))
 	var employment := Career._employment_person(app, str(person.id))
 	if employment.get("employed", false):
-		_fait(list, "Salaire", "%s · %s paies restantes" % [G.salary(employment.get("paidSalary", 0)), G.n(employment.get("remainingPayments", 0))])
+		_fait(list, "Salaire", "%s · %s paies restantes" % [G.salary(employment.get("displayPaidSalary", employment.get("paidSalary", 0))), G.n(employment.get("remainingPayments", 0))])
 		if employment.get("severance") != null: _fait(list, "Indemnité de rupture", "%s €" % G.n(employment.severance))
 	if person.get("sourcePlayerId") != null: _fait(list, "Parcours", "Ancien joueur · reconversion dans l’encadrement")
 	var events: Array = app.model.get("clubLife", {}).get("staffCareer", {}).get("history", []).filter(func(event: Dictionary):
@@ -164,13 +165,19 @@ static func _delegations(app: Control, page: Container) -> void:
 	bloc.add_child(Career.etiquette("Délégations", 150))
 	var decisions: Dictionary = app.model.get("decisions", {})
 	var delegation: Dictionary = decisions.get("delegation", {})
+	var indisponible: bool = not app._live().is_empty() or not decisions.has("delegation") or app.model.meta.get("phase") == "ended"
 	for entry in [["lineup", "L’adjoint prépare les 23", "Prépare les 23 après la séance, selon les postes et les joueurs disponibles."], ["training", "Le préparateur dose la charge", "Choisit récupération sous 75 % de condition moyenne du XV ; charge normale sinon."]]:
+		if entry[0] == "lineup" and FeuilleMatch.mode(app) != "historique":
+			var feuille := FeuilleMatch.liste(app, bool(delegation.get("lineup", false)))
+			feuille.disabled = indisponible
+			bloc.add_child(feuille)
+			continue
 		var toggle := CheckBox.new()
 		toggle.name = "Delegate" + entry[0].capitalize()
 		toggle.text = entry[1]
 		toggle.accessibility_name = "%s · %s" % [entry[1], entry[2]]
 		toggle.button_pressed = delegation.get(entry[0], false)
-		toggle.disabled = not app._live().is_empty() or not decisions.has("delegation") or app.model.meta.get("phase") == "ended"
+		toggle.disabled = indisponible
 		toggle.toggled.connect(func(value: bool): app._command("set_delegation", {"key":entry[0], "enabled":value}))
 		Kit.styler_case(toggle)
 		bloc.add_child(toggle)

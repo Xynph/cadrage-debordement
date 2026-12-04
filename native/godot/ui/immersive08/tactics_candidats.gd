@@ -106,10 +106,13 @@ static func build(app: Control, page: Control, zone: Rect2, premiere: Dictionary
 	return bloc
 
 ## Colonnes du tableau selon sa largeur : [clé, titre, x, largeur, alignement à droite].
+## Statut court (« Titulaire n° 1 », « Rempl. n° 17 » : le lien d'action dit déjà « Échanger ») : sa place va à la colonne
+## Joueur, pour l'initiale et le nom complet à 1280 (demande du 04/12/2026). La condition (barre + pourcentage, ≈ 94 unités)
+## finit avant le statut.
 static func _colonnes(largeur: float) -> Dictionary:
 	var k := largeur / 2204.0
-	return {"name":[8, 470 * k], "positions":[490 * k, 110 * k], "note":[610 * k, 210 * k], "condition":[850 * k, 230 * k],
-		"status":[1110 * k, largeur - 1110 * k - 200 * k], "action":[largeur - 190 * k, 180 * k]}
+	return {"name":[8, 782 * k], "positions":[800 * k, 112 * k], "note":[920 * k, 200 * k], "condition":[1140 * k, 270 * k],
+		"status":[1420 * k, largeur - 1420 * k - 200 * k], "action":[largeur - 190 * k, 180 * k]}
 
 static func _entete(app: Control, entete: Control, colonnes: Dictionary, remplir: Callable) -> void:
 	var etat := lecture(app)
@@ -143,14 +146,14 @@ static func statut(app: Control, person: Dictionary, slot: int) -> Dictionary:
 	if dispo.etat == "suspendu":
 		return {"texte":"! " + str(dispo.texte), "couleur":Charte.D, "eligible":false, "action":"Libérer" if source == slot else ""}
 	if source == slot:
-		return {"texte":("Titulaire n° %d (actuel)" if slot < 15 else "Remplaçant n° %d (actuel)") % (slot + 1), "couleur":Charte.IVOIRE, "eligible":true, "action":"Libérer"}
-	if dispo.etat == "blesse":
-		return {"texte":"✚ " + str(dispo.texte), "couleur":Charte.D, "eligible":false, "action":""}
+		return {"texte":("Titulaire n° %d" if slot < 15 else "Rempl. n° %d") % (slot + 1), "couleur":Charte.IVOIRE, "eligible":true, "action":"Libérer"}
+	if dispo.etat in ["blesse", "suspendu"]:
+		return {"texte":("✚ " if dispo.etat == "blesse" else "! ") + str(dispo.texte), "couleur":Charte.D, "eligible":false, "action":""}
 	if not qualifie:
 		var raison := "Non qualifié au poste" if dispo.etat in ["apte", "reprise"] else str(dispo.texte)
 		return {"texte":raison, "couleur":Charte.IVOIRE_2, "eligible":false, "action":""}
 	if source >= 0:
-		return {"texte":("Titulaire n° %d · échanger" if source < 15 else "Remplaçant n° %d · échanger") % (source + 1), "couleur":Charte.IVOIRE, "eligible":true, "action":"Échanger →"}
+		return {"texte":("Titulaire n° %d" if source < 15 else "Rempl. n° %d") % (source + 1), "couleur":Charte.IVOIRE, "eligible":true, "action":"Échanger →"}
 	var texte := "Hors groupe"
 	if dispo.etat in ["selection", "reprise"]: texte += " · " + str(dispo.texte).to_lower()
 	return {"texte":texte, "couleur":Charte.IVOIRE, "eligible":true, "action":"Choisir →"}
@@ -236,7 +239,14 @@ static func _ligne(app: Control, parent: Control, rang: int, person: Dictionary,
 	bouton.add_child(portrait)
 	D.place(portrait, Rect2(colonnes.name[0], 3, 27, 27))
 	Carte.lier(app, portrait, id, "squad")
-	Kit.nom(app, bouton, Rect2(colonnes.name[0] + 36, 3, colonnes.name[1] - 40, 27), str(person.get("name", "")), id, "TacticsCandidateName_" + id.validate_node_name(), encre)
+	# Nom à la largeur de son texte, (i) juste après : la place du (i) (icône + écart, en pixels réels) est gardée dans la
+	# colonne Joueur, jamais sur la colonne Postes (capture de la feuille de la sélection, 04/12/2026).
+	# Initiale + nom complet, comme sur le terrain (rien au survol du nom, règle du 25/11) ; nom entier pour le lecteur d'écran.
+	var nom_complet := str(person.get("name", ""))
+	var nom_joueur := Kit.casse(nom_complet, true)
+	var place_nom := maxf(40.0, float(colonnes.name[1]) - 40.0 - (maxf(14.0, C.px(18)) + 8.0) / C.density)
+	var lien_nom := Kit.nom(app, bouton, Rect2(colonnes.name[0] + 36, 3, minf(place_nom, Kit.largeur(nom_joueur, 18) + 6), 27), nom_joueur, id, "TacticsCandidateName_" + id.validate_node_name(), encre)
+	lien_nom.accessibility_name = nom_complet + " · fiche joueur"
 	Kit.texte(bouton, colonnes.positions[0], 23, Selection.positions(person), Charte.IVOIRE_3 if gris else Charte.IVOIRE_2, colonnes.positions[1], 16)
 	var non_qualifie := str(s.texte) == "Non qualifié au poste"
 	# Note au poste en lettre + familiarité (les étoiles ont été rejetées par Léo le 21/11/2026, le chiffre le 24/11) ;
@@ -253,7 +263,9 @@ static func _ligne(app: Control, parent: Control, rang: int, person: Dictionary,
 		Kit.texte(bouton, colonnes.condition[0] + barre + 64, 23, ("%d %%" % roundi(float(v))) if v is int or v is float else "—", Charte.IVOIRE_3, 74, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 	else:
 		Kit.condition(bouton, colonnes.condition[0], 23, person.get("condition"), barre)
-	var texte := Kit.texte(bouton, colonnes.status[0], 23, str(s.texte), s.couleur, colonnes.status[1])
+	# Sans lien d'action (non qualifié, blessé) : le statut prend aussi la place de l'action (« Non qualifié au poste » entier à 1280).
+	var place_statut: float = colonnes.status[1] if not str(s.action).is_empty() and Selection.editable(app) else largeur - float(colonnes.status[0]) - 8.0
+	var texte := Kit.texte(bouton, colonnes.status[0], 23, str(s.texte), s.couleur, place_statut)
 	texte.name = "TacticsCandidateStatus"
 	if s.couleur == Charte.D: texte.add_theme_font_override("font", Kit.texte_gras())
 	var action := str(s.action)
@@ -298,7 +310,9 @@ static func liberer(app: Control, id: String, slot: int) -> void:
 		lecture_tactique.message = "Poste n° %d libéré : %s rejoint le groupe." % [slot + 1, Kit.casse(nom)]
 		lecture_tactique.focus = "LineupSlot%02d" % (slot + 1)
 		app._command("set_lineup", {"playerId":null, "slot":slot}), true)
-	for enfant in app.get_children():
+	# Fenêtre ouverte par la coque (feuille de la sélection : `app` est son relais, tactics_nation.gd).
+	var hote: Node = app.get("reel") if app.get("reel") is Node else app
+	for enfant in hote.get_children():
 		if enfant is ConfirmationDialog and enfant.visible:
 			enfant.name = "LineupReleaseConfirm"
 			enfant.get_ok_button().text = "LIBÉRER"

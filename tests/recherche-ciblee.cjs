@@ -64,10 +64,25 @@ test('Carrière Monde : mission payée, critères tenus, nouveaux joueurs observ
     assert.equal(m.clubLife.rechercheCiblee.missions.length, 1);
     // Continue : relancée sans frais en fin de file.
     m = jeu.call('scout_mission', { ...base, family: 4, position: 9, priority: 'continue', minNote: 0, maxAge: 35 });
+    const premierCycle = m.clubLife.rechercheCiblee.missions.find(j => j.priorite === 'continue');
+    assert.equal(premierCycle.rechercheId, premierCycle.id, 'la recherche commence à l’identifiant du premier cycle');
     s = etat();
     assert.equal(avant - s.clubs[s.club].cash, 10000);
-    m = jouer(jeu, m, 4);
+    let cycleRelance;
+    const suivre = {
+      ...jeu,
+      call(command, payload) {
+        const model = jeu.call(command, payload);
+        cycleRelance ??= model.clubLife.rechercheCiblee.missions.find(j => j.priorite === 'continue' && j.cycle === 2);
+        return model;
+      },
+    };
+    m = jouer(suivre, m, 4);
     s = etat();
+    assert.ok(cycleRelance, 'le premier rapport déclenche le deuxième cycle');
+    assert.notEqual(cycleRelance.id, premierCycle.id, 'le nouveau cycle a son propre identifiant');
+    assert.equal(cycleRelance.rechercheId, premierCycle.rechercheId, 'le premier rapport garde la même recherche ouverte');
+    assert.ok(s.manager.reports.some(r => r.mission === premierCycle.id), 'le premier rapport a été produit');
     const rapports = s.manager.reports.filter(r => r.mission === job.id);
     assert.ok(rapports.length >= 1 && rapports.length <= 6, 'pistes en nombre raisonnable');
     const nouveaux = rapports.filter(r => !r.cible.connu);

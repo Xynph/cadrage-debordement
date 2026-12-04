@@ -92,8 +92,8 @@ module.exports=function nativeSeasonRecapFactory(){
   // Beaucoup de blessures (≥ 28) : la relève ne se dit jamais sans l'infirmerie (la note en tient déjà compte).
   const infirmerie=f.injuries>=28;
   q.rel=infirmerie&&g.rel>=4?'L’infirmerie a freiné la relève.':nl===0?pick(['Aucun jeune lancé cette saison.','La relève attend toujours sa chance.'],key+':rel'):regress?(infirmerie?'Jeunes fragiles, infirmerie pleine.':'Des jeunes lancés, mais encore fragiles.'):nl===1?(infirmerie?'Un jeune lancé, malgré l’infirmerie pleine.':'Un jeune lancé dans le grand bain.'):infirmerie?pick([nl+' jeunes lancés, malgré l’infirmerie pleine.','Des jeunes lancés, mais l’infirmerie déborde.'],key+':rel'):pick([nl+' jeunes lancés, l’avenir est là.','La relève a pris sa place.'],key+':rel');
-  // Finances : « en hausse » seulement sur un bénéfice ; trésorerie stable : rien n’est dit d’une hausse.
-  q.fin=f.targetMet?(f.result>0?pick(['Comptes sains, trésorerie en hausse.','Des finances tenues de bout en bout.'],key+':fin'):f.result===0?'Objectif tenu, trésorerie stable.':'Objectif tenu, mais la réserve fond.'):(f.result>0?'Objectif financier manqué malgré un bénéfice.':pick(['Les finances inquiètent le conseil.','Les caisses se vident, il faut réagir.'],key+':fin'));
+  // Le signe de la variation de trésorerie commande la citation sur la caisse.
+  q.fin=f.targetMet?(f.result>0?pick(['Trésorerie en hausse.','Objectif tenu.'],key+':fin'):f.result===0?'Objectif tenu, trésorerie stable.':'Objectif tenu.'):(f.result<0?pick(['Les finances inquiètent le conseil.','Les caisses se vident, il faut réagir.'],key+':fin'):'Objectif financier manqué.');
   const moraleBaisse=num(f.moraleStart)&&num(f.moraleEnd)&&f.moraleEnd<f.moraleStart;
   if(num(f.fill)&&f.fill<0.8&&g.sup>=4)q.sup='Des tribunes trop souvent clairsemées.';
   else if(moraleBaisse&&(g.sup>=4||f.moraleStart-f.moraleEnd>=10))q.sup='Le vestiaire a perdu de sa confiance.';
@@ -124,9 +124,9 @@ module.exports=function nativeSeasonRecapFactory(){
 
  // Verdict : titre, finale, montée/descente (composition de la saison suivante), sinon dernière rencontre à élimination.
  function verdictOf(ctx){
-  const {league,clubId,regularRank,zoneKind,knockouts,nextLeague,leagueId,leagueSize,hasPlayoffZones}=ctx;
-  if(league.champion===clubId)return 'champion';
-  if(league.finalist===clubId)return 'finalist';
+  const {champion,finalist,clubId,regularRank,zoneKind,knockouts,nextLeague,leagueId,leagueSize,hasPlayoffZones}=ctx;
+  if(champion===clubId)return 'champion';
+  if(finalist===clubId)return 'finalist';
   if(nextLeague&&nextLeague!==leagueId)return regularRank<=leagueSize/2?'promoted':'relegated';
   const last=knockouts[knockouts.length-1];
   if(last){
@@ -188,7 +188,9 @@ module.exports=function nativeSeasonRecapFactory(){
   const next=id=>S.worldMode.nationale?.movement?.[id]||S.worldMode.movement?.[id]||S.worldMode.japan?.movement?.[id]||null;
   const ids=Object.keys(S.worldMode.leagues);
   const nextLeague=ids.find(id=>{const n=next(id);return Array.isArray(n)&&n.includes(clubId);})||null;
-  const code=verdictOf({league,clubId,regularRank,zoneKind,knockouts,nextLeague,leagueId,leagueSize,
+  // En D2 japonaise, finalist contient le 2e du classement, qualifié pour le barrage d’accession.
+  const finalist=leagueId==='jlo-d2'?null:league.finalist;
+  const code=verdictOf({champion:league.champion,finalist,clubId,regularRank,zoneKind,knockouts,nextLeague,leagueId,leagueSize,
    hasPlayoffZones:zones.some(z=>['playoff','bye'].includes(z.kind)),hasRelegation:zones.some(z=>String(z.kind).startsWith('relegation'))});
   let highlight=null;
   const finalMatch=knockouts.find(k=>k.phase==='final');
@@ -197,12 +199,18 @@ module.exports=function nativeSeasonRecapFactory(){
   else{const best=rounds.filter(r=>r.result==='V').sort((a,b)=>(b.score[0]-b.score[1])-(a.score[0]-a.score[1])||a.round-b.round)[0];if(best)highlight={phase:'league',label:'Journée '+best.round,opponent:best.opponent,home:best.home,neutral:best.neutral,score:best.score,won:true,reason:'Plus large victoire'};}
   if(highlight)highlight.venue=highlight.neutral?'Terrain neutre':highlight.home?(own.stadium||''):(S.clubs[highlight.opponent.id]?.stadium||'');
 
-  const standings=rowsFinal.map((r,i)=>({rank:i+1,club:club(r.id),won:r.won,drawn:r.drawn,lost:r.lost,diff:r.pf-r.pa,bonus:r.bonus,points:r.points,zone:r.zone?{kind:r.zone.kind,label:r.zone.label}:null,champion:league.champion===r.id,finalist:league.finalist===r.id,mine:r.id===clubId}));
+  const standings=rowsFinal.map((r,i)=>({rank:i+1,club:club(r.id),won:r.won,drawn:r.drawn,lost:r.lost,diff:r.pf-r.pa,bonus:r.bonus,points:r.points,zone:r.zone?{kind:r.zone.kind,label:r.zone.label}:null,champion:league.champion===r.id,finalist:finalist===r.id,mine:r.id===clubId}));
 
   // Joueurs : totaux de la saison (feuilles de match, toutes compétitions).
   const st=S.matchNotes,current=st&&st.saison===season;
   const totals=p=>{const j=current?st.joueurs?.[p.id]:null,n=j?j.s[0]:0;return {matchs:n,moyenne:n?Math.round(j.s[1]/n)/10:null,essais:n?j.s[3]:0,points:n&&j.s.length>10?j.s[10]:0,minutes:n?j.s[2]:0,hommeDuMatch:n?j.s[6]:0};};
-  const squad=(own.players||[]).map(p=>({p,t:totals(p),ratingStart:num(p.dev?.seasonStart)?Math.round(p.dev.seasonStart):null,rating:num(p.rating)?Math.round(p.rating):null}));
+  const programme=typeof nativeProgrammeBilan==='function'?nativeProgrammeBilan():undefined;
+  const squad=(own.players||[]).map(p=>{
+   // Projeter la reprise sur une copie avec le programme courant et le joueur source pour reconnaître son club.
+   const next=JSON.parse(JSON.stringify(p));
+   ageDevelopmentPlayerWithoutPotentialReview(next,season,{joueur:p,programme});
+   return {p,t:totals(p),ratingStart:num(p.dev?.seasonStart)?Math.round(p.dev.seasonStart):null,rating:num(next.rating)?Math.round(next.rating):null};
+  });
   const eligible=squad.filter(x=>x.t.matchs>=10&&num(x.t.moyenne)).sort((a,b)=>b.t.moyenne-a.t.moyenne||(a.p.id<b.p.id?-1:a.p.id>b.p.id?1:0));
   const seasonPlayer=eligible[0]?{...person(eligible[0].p),...eligible[0].t}:null;
   const joues=squad.filter(x=>x.t.matchs>0).sort((a,b)=>b.t.matchs-a.t.matchs||(b.t.moyenne-a.t.moyenne)||(a.p.id<b.p.id?-1:1));
@@ -212,7 +220,12 @@ module.exports=function nativeSeasonRecapFactory(){
   const list=mur.map(x=>({...person(x.p),...x.t,ratingStart:x.ratingStart,rating:x.rating}));
   const playerTotals=squad.reduce((a,x)=>({points:a.points+(x.t.points||0),tries:a.tries+(x.t.essais||0)}),{points:0,tries:0});
   const launched=squad.filter(x=>x.p.age<=21&&x.t.matchs>=1).sort((a,b)=>b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1)).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne,ratingStart:x.ratingStart,rating:x.rating}));
-  const progressions=squad.filter(x=>num(x.ratingStart)&&num(x.rating)&&x.rating!==x.ratingStart).sort((a,b)=>Math.abs(b.rating-b.ratingStart)-Math.abs(a.rating-a.ratingStart)||(a.p.id<b.p.id?-1:1)).slice(0,8).map(x=>({...person(x.p),ratingStart:x.ratingStart,rating:x.rating}));
+  const variations=squad.filter(x=>num(x.ratingStart)&&num(x.rating)&&x.rating!==x.ratingStart);
+  const hausse=x=>x.rating>x.ratingStart;
+  const parAmplitude=(a,b)=>Math.abs(b.rating-b.ratingStart)-Math.abs(a.rating-a.ratingStart)||(a.p.id<b.p.id?-1:1);
+  // La Relève affiche les six premières lignes dans cet ordre : garder les hausses prioritaires.
+  const progressions=variations.sort((a,b)=>Number(hausse(b))-Number(hausse(a))||parAmplitude(a,b))
+   .slice(0,8).map(x=>({...person(x.p),ratingStart:x.ratingStart,rating:x.rating}));
 
   // XV de la saison du championnat du club (créé en fin de saison régulière par les notes de match).
   let xv=null;
@@ -248,7 +261,7 @@ module.exports=function nativeSeasonRecapFactory(){
   const mood=typeof budgetHumeur==='function'?budgetHumeur():null;
   const fans={mood:num(mood)?mood:null,moraleStart:groups.length?groups[0].morale:null,moraleEnd:groups.length?groups[groups.length-1].morale:null};
   const contracts=squad.filter(x=>Number.isInteger(x.p.contractEnd)&&x.p.contractEnd<=season).sort((a,b)=>b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1)).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne}));
-  const trophies=(S.careerManagement?.history||[]).filter(h=>h.type==='trophy'&&h.season===season&&h.clubId==='club-'+clubId).map(h=>h.label);
+   const trophies=(m.leagues||[]).filter(l=>l.champion?.id===clubId).map(l=>l.name);
 
   // Blessures survenues pendant la saison (S.blessuresSaison, compteur persisté ; absent : ancienne sauvegarde → zéro).
   const bs=S.blessuresSaison&&S.blessuresSaison.saison===season?S.blessuresSaison:null;

@@ -188,14 +188,25 @@ func entry() -> void:
 	var packs: Button = app.find_child("EntryPacks",true,false)
 	await click(packs)
 	await settle()
-	check(app.route=="Packs" and app.pack_manager.scope=="creation" and app.find_child("CarnetPacks",true,false)!=null,"L’atelier des identités conserve le gestionnaire de packs de création")
+	var tabs := app.find_child("PreferencesTabs", true, false) as TabContainer
+	var atelier := app.find_child("CarnetPacks", true, false) as Control
+	check(
+		app.route == "Accueil" and tabs != null and tabs.current_tab >= 0
+		and tabs.get_tab_title(tabs.current_tab) == "Personnalisation"
+		and atelier != null and tabs.is_ancestor_of(atelier) and atelier.is_visible_in_tree()
+		and app.pack_manager.accueil_scope() == "creation"
+		and shown_texts(atelier).any(func(texte: String): return texte.begins_with("NOUVELLE CARRIÈRE")),
+		"L’onglet des identités conserve le gestionnaire de packs de création"
+	)
 	var base_art := app.find_child("Art_maquette_reality_base",true,false) as TextureRect
 	var import_art := app.find_child("Art_match_tunnel",true,false) as TextureRect
 	check(base_art!=null and base_art.texture!=null and import_art!=null and import_art.texture!=null and app.find_child("PackNewCareer",true,false)==null,"L’atelier vide montre le jeu de base et le parcours d’import")
 	await capture("08-packs-2560x1440")
-	app.pack_manager.back()
+	var retour := app.find_child("AccueilRetour", true, false) as Button
+	check(retour != null and retour.is_visible_in_tree() and not retour.disabled, "Retour à l’accueil accessible depuis l’onglet des identités")
+	if retour != null: await click(retour)
 	await settle()
-	check(app.route=="Accueil","Retour depuis l’atelier conserve le parcours d’entrée")
+	check(app.route == "Accueil" and app.find_child("EntryPacks", true, false) != null and app.find_child("PreferencesPage", true, false) == null, "Retour depuis l’atelier conserve le parcours d’entrée")
 
 func pacific() -> void:
 	app.pack_manager.creation_mode = "world-pacific"
@@ -599,7 +610,7 @@ func champ(compact: bool) -> void:
 	await settle()
 	var reality_title: Label = null
 	for label: Label in app.find_children("*","Label",true,false):
-		if label.is_visible_in_tree() and label.text=="Choisir sa réalité": reality_title=label
+		if label.is_visible_in_tree() and label.text=="Personnalisation": reality_title=label
 	check(reality_title!=null and reality_title.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.ttf"),"Packs : titre en police condensée de l'écran suivant")
 	var pack_numbers: Array = []
 	for label: Label in app.find_children("*","Label",true,false):
@@ -1655,8 +1666,8 @@ func run() -> void:
 				var global_rating := full.find_child("PlayerGlobalRating",true,false) as Control
 				var note_attendue := Notation.resume(app.model,target,true)
 				check(global_rating != null and str(global_rating.get_meta("lettre","")) == Notation.texte_note(note_attendue.niveau_note), "Lettre du staff dans la fiche complète")
-				# Revue du 24/11 (ecart 6) : la lettre du Niveau = la lettre de son role (meme estimation du staff), et une
-				# pastille double ne montre jamais plus de deux lettres voisines.
+				# Revue du 24/11 (ecart 6) : la lettre du Niveau = la lettre de son role (meme estimation du staff) ; une seule
+				# lettre, jamais deux, même quand le staff n'est pas sûr (décision de Léo du 04/12/2026).
 				var nc_sien: Variant = target.get("niveauCalcule")
 				if nc_sien is Dictionary and full.find_child("PlayerRoleNote_" + str(nc_sien.get("role", "")), true, false) != null:
 					var note_sien := full.find_child("PlayerRoleNote_" + str(nc_sien.get("role", "")), true, false) as Control
@@ -1665,8 +1676,8 @@ func run() -> void:
 				for v in range(30, 100, 3):
 					for demi: float in [0.0, 1.0, 2.5, 4.5, 9.0]:
 						var lp := Notation.paire(float(v), demi, 65.0)
-						if int(lp.haut) - int(lp.bas) > 1 or int(lp.bas) > Notation.indice(float(v), 65.0) or int(lp.haut) < Notation.indice(float(v), 65.0): paires_ok = false
-				check(paires_ok, "Pastille double : au plus deux lettres voisines, encadrant la lettre seule")
+						if int(lp.bas) != int(lp.haut) or int(lp.bas) != Notation.indice(float(v), 65.0): paires_ok = false
+				check(paires_ok, "Une seule note, même staff pas sûr (décision de Léo du 04/12/2026) : la lettre de l'estimation")
 				var palier := full.find_child("PlayerPalier",true,false) as Control
 				check(palier != null and str(palier.get_meta("palier","")) == str(note_attendue.palier.texte) and palier.size.y > palier.size.x * .1, "Palier écrit dans une pilule : " + (str(palier.get_meta("palier","")) if palier != null else "absent"))
 				check(full.find_child("PlayerGlobalPotential",true,false) != null and full.find_child("PlayerPotentielPhrase",true,false) != null, "Potentiel : lettre + phrase du staff")

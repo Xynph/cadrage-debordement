@@ -125,9 +125,9 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 				_valeur(D.panel(page,Rect2(DROITE_X,top+516,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player))
 			else:
 				_disponibilite(D.panel(page,Rect2(DROITE_X,top,DROITE,300),"","","","PlayerAvailabilityCard"),app,player,source)
-				_valeur(D.panel(page,Rect2(DROITE_X,top+316,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player))
+				_valeur(D.panel(page,Rect2(DROITE_X,top+316,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player),app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}))
 				if source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
-				else: _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
+				elif source=="academy": _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
 		2:
 			_usage(D.panel(page,Rect2(0,top,1670,270),"PERFORMANCES DE LA SAISON","trophy"),app,player)
 			FicheStatsPoste.construire(D.panel(page,Rect2(0,top+286,1670,252),"PERFORMANCES PAR POSTE","","","PlayerPosteStats"),app,player,_competition)
@@ -263,7 +263,7 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 static func _ouvrir(app: Control, id: String, source: String) -> void:
 	if id.is_empty(): return
 	var kind: String = {"squad":"player","market":"market","academy":"academy"}.get(source,"player")
-	app.navigation_controller.open_entity({"kind":kind,"id":id})
+	app.navigation_controller.open_entity({"kind":kind,"id":id,"selection":true} if source=="selection" else {"kind":kind,"id":id})
 
 static func _bandeau(page: Control, app: Control, player: Dictionary, source: String) -> void:
 	var hero:=D.panel(page,Rect2(0,52,2248,210),"","","","FullPlayerHero")
@@ -340,7 +340,10 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	D.line(hero,Vector2(1600,22),Vector2(1601,188),Color(Charte.FILET,.9))
 	# Notation façon FM (planche 24/11) : estimation du staff, lettre relative à notre effectif + palier vague ;
 	# potentiel en lettre + phrase. Aucun chiffre du moteur.
-	var note := Notation.resume(app.model,player,Commune.notre_joueur(source))
+	# Convoqué ouvert depuis la feuille de la sélection : lettres relatives aux convoqués, comme son maillot et sa mini-fiche
+	# (04/12/2026) ; puis la référence du club est rétablie pour le reste de l'écran.
+	var note := Notation.resume(_notation(app,source),player,Commune.notre_joueur(source))
+	if source=="selection": Notation.reference_effectif(app.model)
 	D.text(hero,1640,40,"NIVEAU",17,Charte.IVOIRE_2,700,200)
 	# Staff pas sûr (qualités en fourchette) : pastille double, la même que « son rôle ».
 	var pastille_n := Notation.pastille_note(hero,1640,88,note.niveau_note,64,"PlayerGlobalRating")
@@ -421,7 +424,8 @@ static func _onglet(page: Control, app: Control, zone: Rect2, texte: String, ind
 static func _attributs(card: Panel, app: Control, player: Dictionary, source: String, values: Dictionary) -> void:
 	_titre(card,"ATTRIBUTS")
 	Commune.legende(card,1110,40,20)
-	if values.is_empty():
+	# Sélectionneur seul (pas de Recrutement) : aucune action d'observation ; en double poste, elle reste (04/12/2026).
+	if values.is_empty() and app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}):
 		var bouton := Button.new()
 		Observation.configure(bouton,app,player)
 		bouton.name = "PlayerObserveAttributes"
@@ -453,10 +457,16 @@ static func _attributs(card: Panel, app: Control, player: Dictionary, source: St
 ## terrain des 15 postes coloré par familiarité (fiche_roles.gd), puis courbe des notes de match.
 static func _postes(card: Panel, app: Control, player: Dictionary, source: String) -> void:
 	_titre(card,"POSTES ET RÔLES")
-	FicheRoles.carte(card,app,player,Commune.valeurs(player,source))
+	FicheRoles.carte(card,app,player,Commune.valeurs(player,source),_notation(app,source))
+	if source=="selection": Notation.reference_effectif(app.model)
 	# Apprendre un poste (23/11/2026) : joueurs de notre effectif seulement, à droite du titre.
 	if source != "market" and _dans_effectif(app,str(player.get("id",""))): FicheRoles.apprendre(card,app,player,card.size.x/C.density-24)
 	_courbe(card,app,player,source)
+
+## Modèle de notation des lettres de la fiche : convoqué ouvert depuis la feuille de la sélection = référence des convoqués
+## (comme son maillot et sa mini-fiche, 04/12/2026) ; sinon le club. L'appelant rétablit ensuite la référence du club.
+static func _notation(app: Control, source: String) -> Dictionary:
+	return load("res://ui/immersive08/tactics_nation.gd").notation(app) if source=="selection" else app.model
 
 static func _dans_effectif(app: Control, id: String) -> bool:
 	for p: Variant in app.model.get("squad",[]):
@@ -532,12 +542,13 @@ static func _ligne(card: Panel, y: float, libelle: String, valeur: String, coule
 	texte.name = id
 	return texte
 
-## Trois points forts et trois points à travailler sur les 36 attributs.
-static func _valeur(card: Panel, values: Dictionary, fourchettes: Dictionary = {}) -> void:
+## Trois points forts et trois points à travailler sur les 36 attributs. `observable` : Recrutement accessible (sinon,
+## sélectionneur seul : aucune invitation à faire observer, 04/12/2026).
+static func _valeur(card: Panel, values: Dictionary, fourchettes: Dictionary = {}, observable: bool = true) -> void:
 	_titre(card,"VALEUR","SUR 36 ATTRIBUTS")
 	var paires := Commune.points(values)
 	if values.is_empty():
-		D.text(card,24,110,"Attributs inconnus : fais-le observer.",20,Charte.IVOIRE_3,500,700,HORIZONTAL_ALIGNMENT_LEFT,true)
+		D.text(card,24,110,"Attributs inconnus : fais-le observer." if observable else "Attributs inconnus",20,Charte.IVOIRE_3,500,700,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerValueUnknown"
 		return
 	for k in 2:
 		var x := 24.0 + k * 392
@@ -599,6 +610,10 @@ static func _recrutement(card: Panel, app: Control, player: Dictionary) -> void:
 	if not warning.is_empty():
 		D.text(card,24,y,warning,19,Charte.D,500,760,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerMarketReason"
 		y += 34
+	var rompue: bool = load("res://ui/immersive08/transfert_kit.gd").rompue_libre(app, player_id)
+	if rompue:
+		D.text(card,24,y,"Discussion rompue",19,Charte.D,500,760,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerMarketRupture"
+		y += 34
 	var context: Variant = app.model.get("clubLife", {}).get("managerCareer", {}).get("context")
 	var can_track: bool = not app.waiting and app._live().is_empty() and app.model.get("meta",{}).get("phase", "") != "ended"
 	var suivi: bool = player_id in app.management_ui.get("shortlist",[])
@@ -608,7 +623,7 @@ static func _recrutement(card: Panel, app: Control, player: Dictionary) -> void:
 	if player.get("scouting") is Dictionary:
 		var observer := D.button(card,Rect2(410,y+20,374,46),"",func(): pass,false,"search",true,app.accent,"ObserveRecruitment")
 		Observation.configure(observer,app,player)
-	var consultation_only: bool = player.get("negotiation",{}).get("status","") == "withdrawn"
+	var consultation_only: bool = rompue or player.get("negotiation",{}).get("status","") == "withdrawn"
 	var offer := D.button(card,Rect2(24,y+82,760,50),"Consulter la discussion" if consultation_only else "Approcher le joueur",func(): app.SquadViews.contract(app, player, true),false,"arrow",false,app.accent,"OfferRecruitment")
 	offer.set_meta("player_id",player_id)
 	offer.disabled = app.waiting or (not player.get("available", false) and not consultation_only) or not app._live().is_empty()

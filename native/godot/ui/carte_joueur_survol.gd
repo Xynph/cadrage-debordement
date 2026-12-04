@@ -69,6 +69,8 @@ static func lier(app: Control, controle: Control, player_id: String, source: Str
 	controle.tooltip_text = ""
 	controle.set_meta("carte_joueur", player_id)
 	controle.set_meta("carte_source", source)
+	# Application qui l'a lié (coque, ou relais de la feuille de la sélection) : seul son guetteur le suit.
+	controle.set_meta("carte_app", app.get_instance_id())
 	if direct.is_valid(): controle.set_meta("carte_direct", direct)
 	if controle.mouse_filter == Control.MOUSE_FILTER_IGNORE: controle.mouse_filter = Control.MOUSE_FILTER_PASS
 	guetteur(app).retenir(controle)
@@ -199,6 +201,8 @@ static func montrer(app: Control, player_id: String, source: String, ancre: Cont
 	if not is_instance_valid(ancre) or ancre.is_queued_for_deletion() or not ancre.is_inside_tree(): return null
 	var trouve: Dictionary = _commune().trouver(app, player_id, source)
 	if trouve.is_empty(): return null
+	# Feuille de la sélection (relais, tactics_nation.gd) : convoqué complet, lu à l'affichage (fiche_page.gd, convoque).
+	if app.get("tactics_nation") != null: trouve.joueur = load("res://ui/immersive08/fiche_page.gd").convoque(app, trouve.joueur)
 	# Densité du gabarit (2560 × 1440 = 1) lue sur l'écran au moment de l'apparition, puis rendue telle quelle.
 	var avant := C.density
 	var ecran := app.get_viewport_rect().size
@@ -302,7 +306,7 @@ class Guetteur extends Node:
 		var id := ""
 		var n: Node = controle
 		while n != null and n != app:
-			if n is Control and n.has_meta("carte_joueur") and n.has_meta("carte_info"):
+			if n is Control and n.has_meta("carte_joueur") and n.has_meta("carte_info") and int(n.get_meta("carte_app", app.get_instance_id())) == app.get_instance_id():
 				if trouve == null: id = str(n.get_meta("carte_joueur"))
 				if str(n.get_meta("carte_joueur")) == id: trouve = n
 			n = n.get_parent()
