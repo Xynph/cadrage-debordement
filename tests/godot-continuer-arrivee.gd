@@ -340,6 +340,8 @@ func rejouer_revue(app: Control, sans_carriere: Dictionary) -> void:
 	check(not titre_revue_visible(app) and app.get_meta(Arrivee.META_VUS, {}).get("presse") == presse_lue, "Ancienne route Presse sans contenu : la dernière lecture reste intacte")
 	rejouer_breve(app, modele_monde, adversaires[0].id)
 	rejouer_expiration_revue(app, modele_monde, adversaires[0].id)
+	rejouer_resultat_provisoire(avant, adversaires[0].id)
+	rejouer_blessures_distinctes(avant)
 	await rejouer_changement_carriere(app, avant, apres, sans_carriere)
 
 func rejouer_changement_carriere(app: Control, avant: Dictionary, premier: Dictionary, sans_carriere: Dictionary) -> void:
@@ -583,6 +585,43 @@ func rejouer_expiration_revue(app: Control, monde: Dictionary, adversaire: Varia
 	check(RevueDonnees.cles_du_journal(apres_expiration) == [cle], "Après expiration des comptes rendus, le même transfert redevient le seul titre")
 	rejouer_continuer(app, apres_expiration)
 	check(app.route == "Bureau" and not Array(app.get_meta(Arrivee.META_CANDIDATS, [])).has("Classements/presse"), "Un transfert déjà lu ne relance pas la presse après expiration des résultats")
+
+## Relecture finale du 04/12 : un compte rendu provisoire jamais affiché n'est pas lu, sans mémoire de lecture, à son archivage.
+func rejouer_resultat_provisoire(base: Dictionary, adversaire: Variant) -> void:
+	var soir: Dictionary = base.duplicate(true)
+	soir.meta.calendarToday = "2026-09-02"
+	soir.history = []
+	soir.calendar = [{"id": "presse-provisoire", "date": "2026-09-02", "home": {"id": soir.club.id}, "away": {"id": adversaire}, "leagueId": soir.meta.leagueId, "competitionId": soir.meta.leagueId, "phase": "league"}]
+	soir.decisions = {"report": {"pair": [soir.club.id, adversaire], "score": [20, 10], "essais": []}}
+	var archive: Dictionary = soir.duplicate(true)
+	archive.meta.calendarToday = "2026-09-03"
+	archive.history = [{"fixtureId": "presse-provisoire", "pair": [soir.club.id, adversaire], "score": [20, 10], "tries": [0, 0], "essais": [], "leagueId": soir.meta.leagueId, "competitionId": soir.meta.leagueId, "phase": "league", "date": "2026-09-02", "season": soir.meta.get("season", 1)}]
+	var cles_soir: Array = RevueDonnees.cles_du_journal(soir).filter(func(cle: String): return cle.begins_with("res:presse-provisoire:"))
+	var cles_archive: Array = RevueDonnees.cles_du_journal(archive).filter(func(cle: String): return cle.begins_with("res:presse-provisoire:"))
+	check(cles_soir.size() == 1 and cles_soir == cles_archive, "Précondition : le résultat provisoire et le résultat archivé partagent la même clé")
+	if cles_soir.is_empty(): return
+	check(cles_soir[0] not in Arrivee._articles_lus(null, archive, soir), "Sans lecture enregistrée, le compte rendu provisoire jamais affiché reste à lire à son archivage")
+
+## Relecture finale du 04/12 : deux blessures distinctes du même joueur, de même durée, ne partagent pas la même lecture.
+func rejouer_blessures_distinctes(base: Dictionary) -> void:
+	var joueur: Dictionary = base.squad[0]
+	var premiere: Dictionary = base.duplicate(true)
+	premiere.meta.calendarToday = "2026-09-08"
+	premiere.history = []
+	premiere.clubLife.press = {"journal": {"divisions": [{"id": premiere.meta.leagueId, "results": [], "injuries": [{"clubId": premiere.club.id, "playerId": joueur.id, "playerName": "Blessé", "weeks": 2, "divisionId": premiere.meta.leagueId}]}]}, "history": []}
+	premiere.squad[0].injury = 2
+	premiere.squad[0].injuryType = "cuisse"
+	premiere.squad[0].injuryDate = "2026-09-07"
+	var rechute: Dictionary = premiere.duplicate(true)
+	rechute.meta.calendarToday = "2026-10-13"
+	rechute.squad[0].injuryDate = "2026-10-12"
+	var blessure := func(modele: Dictionary) -> Array: return RevueDonnees.numero(modele).eligibles.filter(func(cle: String): return cle.begins_with("blessure-club:"))
+	var lues: Array = blessure.call(premiere)
+	var nouvelles: Array = blessure.call(rechute)
+	check(lues.size() == 1 and nouvelles.size() == 1, "Précondition : une absence du club par numéro")
+	check(lues != nouvelles, "Deux blessures distinctes de même durée : deux clés de lecture")
+	check(blessure.call(premiere.duplicate(true)) == lues, "La même blessure garde la même clé de lecture")
+	check(not nouvelles.is_empty() and nouvelles[0] not in Arrivee._articles_lus({"articles": lues}, rechute), "La nouvelle absence n'est pas tenue pour lue")
 
 func rejouer_continuer(app: Control, reponse: Dictionary) -> void:
 	# Après deux Bureau, le choix du candidat unique est forcé. Cela neutralise aussi l'anti-répétition au second clic.
