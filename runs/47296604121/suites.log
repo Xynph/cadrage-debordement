@@ -1,0 +1,90 @@
+::group::tests/godot-ecrans-choix-robustesse.cjs
+TAP version 13
+# Subtest: Mission en double, file « À faire » et absents du Club en carrière Monde
+not ok 1 - Mission en double, file « À faire » et absents du Club en carrière Monde
+  ---
+  duration_ms: 41862.953384
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-ecrans-choix-robustesse.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    ECRANS_CHOIX_ROBUSTESSE {"failures":["Les 12 absents sont dans la liste (8)","La liste tient dans le panneau Vestiaire à 1280 × 720","Au-delà de huit, la liste défile","Chaque nom est atteignable au clavier","La liste suit le nom focalisé","Huit absents : aucune barre de défilement","Envoi désarmé dès le premier clic, avant la réponse","Le second clic ne met rien en file et ne provoque aucun refus","Même mission en cours : envoi désarmé après la réponse","Un nouveau clic ne renvoie pas la même mission","Retour aux critères en cours : envoi désarmé","La réponse ouvre le courrier suivant de la file (mail-3, attendu mail-999999)","La réponse laisse la vue « À faire » avant le retour du moteur","La vue « À faire » reste après le retour du moteur","File vidée : on reste sur la vue « À faire », sans courrier ouvert ([\"international:national-offer/2026/POR\", \"international:national-offer/2026/GEO\", \"international:national-offer/2026/FIJ\", \"international:club-release-wave/2026-09-18\", \"international:national-jobs\", \"mail-3\", \"mail-2\", \"mail-1\", \"press-v1:1:4:102\", \"d8083c50317bdf6b06804a302b95ed13cb16cebfb763aeb3fbf3d53ec8c1f6d0-1\", \"fac07d477afb6661444b5db5dc9878ea77057626923e429b94160e67bd8c50fe-1\", \"66bc1e889f7ac4533deca2d7d007b5a007321b341b5bdc7dd89decc294200384-1\", \"2574d668da2c4f921545caffb5ce4f077f884940563069d27a142059b6f7ee4b-1\", \"7d082f9021c11954b0a29c4c1efdadf5f1905143091544f221c7ead3f6a01536-1\", \"d27bda35975a405b4c610358ee6555b1fffc493b2b008e0555c46639d787f33a-1\", \"43f6774261898de775a29c659802ff7c488fadf60ecddbb44e33c458b5ccd553-1\", \"8cbf2fd5c34d414465a63df1232f221064f4bc774078cb63053fdeaaa006b6ca-1\", \"348ac4291798d6db091e0f38a3c782ae32eba48830b46a8f3d9002b56ecb1f02-1\"])"]}
+    FAIL: Les 12 absents sont dans la liste (8)
+    FAIL: La liste tient dans le panneau Vestiaire à 1280 × 720
+    FAIL: Au-delà de huit, la liste défile
+    FAIL: Chaque nom est atteignable au clavier
+    FAIL: La liste suit le nom focalisé
+    FAIL: Huit absents : aucune barre de défilement
+    FAIL: Envoi désarmé dès le premier clic, avant la réponse
+    FAIL: Le second clic ne met rien en file et ne provoque aucun refus
+    FAIL: Même mission en cours : envoi désarmé après la réponse
+    FAIL: Un nouveau clic ne renvoie pas la même mission
+    FAIL: Retour aux critères en cours : envoi désarmé
+    FAIL: La réponse ouvre le courrier suivant de la file (mail-3, attendu mail-999999)
+    FAIL: La réponse laisse la vue « À faire » avant le retour du moteur
+    FAIL: La vue « À faire » reste après le retour du moteur
+    FAIL: File vidée : on reste sur la vue « À faire », sans courrier ouvert (["international:national-offer/2026/POR", "international:national-offer/2026/GEO", "international:national-offer/2026/FIJ", "international:club-release-wave/2026-09-18", "international:national-jobs", "mail-3", "mail-2", "mail-1", "press-v1:1:4:102", "d8083c50317bdf6b06804a302b95ed13cb16cebfb763aeb3fbf3d53ec8c1f6d0-1", "fac07d477afb6661444b5db5dc9878ea77057626923e429b94160e67bd8c50fe-1", "66bc1e889f7ac4533deca2d7d007b5a007321b341b5bdc7dd89decc294200384-1", "2574d668da2c4f921545caffb5ce4f077f884940563069d27a142059b6f7ee4b-1", "7d082f9021c11954b0a29c4c1efdadf5f1905143091544f221c7ead3f6a01536-1", "d27bda35975a405b4c610358ee6555b1fffc493b2b008e0555c46639d787f33a-1", "43f6774261898de775a29c659802ff7c488fadf60ecddbb44e33c458b5ccd553-1", "8cbf2fd5c34d414465a63df1232f221064f4bc774078cb63053fdeaaa006b6ca-1", "348ac4291798d6db091e0f38a3c782ae32eba48830b46a8f3d9002b56ecb1f02-1"])
+    
+    + actual - expected
+    
+    + [
+    +   'Les 12 absents sont dans la liste (8)',
+    +   'La liste tient dans le panneau Vestiaire à 1280 × 720',
+    +   'Au-delà de huit, la liste défile',
+    +   'Chaque nom est atteignable au clavier',
+    +   'La liste suit le nom focalisé',
+    +   'Huit absents : aucune barre de défilement',
+    +   'Envoi désarmé dès le premier clic, avant la réponse',
+    +   'Le second clic ne met rien en file et ne provoque aucun refus',
+    +   'Même mission en cours : envoi désarmé après la réponse',
+    +   'Un nouveau clic ne renvoie pas la même mission',
+    +   'Retour aux critères en cours : envoi désarmé',
+    +   'La réponse ouvre le courrier suivant de la file (mail-3, attendu mail-999999)',
+    +   'La réponse laisse la vue « À faire » avant le retour du moteur',
+    +   'La vue « À faire » reste après le retour du moteur',
+    +   'File vidée : on reste sur la vue « À faire », sans courrier ouvert (["international:national-offer/2026/POR", "international:national-offer/2026/GEO", "international:national-offer/2026/FIJ", "international:club-release-wave/2026-09-18", "international:national-jobs", "mail-3", "mail-2", "mail-1", "press-v1:1:4:102", "d8083c50317bdf6b06804a302b95ed13cb16cebfb763aeb3fbf3d53ec8c1f6d0-1", "fac07d477afb6661444b5db5dc9878ea77057626923e429b94160e67bd8c50fe-1", "66bc1e889f7ac4533deca2d7d007b5a007321b341b5bdc7dd89decc294200384-1", "2574d668da2c4f921545caffb5ce4f077f884940563069d27a142059b6f7ee4b-1", "7d082f9021c11954b0a29c4c1efdadf5f1905143091544f221c7ead3f6a01536-1", "d27bda35975a405b4c610358ee6555b1fffc493b2b008e0555c46639d787f33a-1", "43f6774261898de775a29c659802ff7c488fadf60ecddbb44e33c458b5ccd553-1", "8cbf2fd5c34d414465a63df1232f221064f4bc774078cb63053fdeaaa006b6ca-1", "348ac4291798d6db091e0f38a3c782ae32eba48830b46a8f3d9002b56ecb1f02-1"])'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Les 12 absents sont dans la liste (8)'
+    1: 'La liste tient dans le panneau Vestiaire à 1280 × 720'
+    2: 'Au-delà de huit, la liste défile'
+    3: 'Chaque nom est atteignable au clavier'
+    4: 'La liste suit le nom focalisé'
+    5: 'Huit absents : aucune barre de défilement'
+    6: 'Envoi désarmé dès le premier clic, avant la réponse'
+    7: 'Le second clic ne met rien en file et ne provoque aucun refus'
+    8: 'Même mission en cours : envoi désarmé après la réponse'
+    9: 'Un nouveau clic ne renvoie pas la même mission'
+    10: 'Retour aux critères en cours : envoi désarmé'
+    11: 'La réponse ouvre le courrier suivant de la file (mail-3, attendu mail-999999)'
+    12: 'La réponse laisse la vue « À faire » avant le retour du moteur'
+    13: 'La vue « À faire » reste après le retour du moteur'
+    14: 'File vidée : on reste sur la vue « À faire », sans courrier ouvert (["international:national-offer/2026/POR", "international:national-offer/2026/GEO", "international:national-offer/2026/FIJ", "international:club-release-wave/2026-09-18", "international:national-jobs", "mail-3", "mail-2", "mail-1", "press-v1:1:4:102", "d8083c50317bdf6b06804a302b95ed13cb16cebfb763aeb3fbf3d53ec8c1f6d0-1", "fac07d477afb6661444b5db5dc9878ea77057626923e429b94160e67bd8c50fe-1", "66bc1e889f7ac4533deca2d7d007b5a007321b341b5bdc7dd89decc294200384-1", "2574d668da2c4f921545caffb5ce4f077f884940563069d27a142059b6f7ee4b-1", "7d082f9021c11954b0a29c4c1efdadf5f1905143091544f221c7ead3f6a01536-1", "d27bda35975a405b4c610358ee6555b1fffc493b2b008e0555c46639d787f33a-1", "43f6774261898de775a29c659802ff7c488fadf60ecddbb44e33c458b5ccd553-1", "8cbf2fd5c34d414465a63df1232f221064f4bc774078cb63053fdeaaa006b6ca-1", "348ac4291798d6db091e0f38a3c782ae32eba48830b46a8f3d9002b56ecb1f02-1"])'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-ecrans-choix-robustesse.cjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41869.062749
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-ecrans-choix-robustesse.cjs user_s=49.99 system_s=2.42 wall_s=41.89 cpu_pct=125% max_rss_kb=1668112
+::error file=tests/godot-ecrans-choix-robustesse.cjs::Godot : ECHEC (1), durée 42 s, limite 300s
+::endgroup::
