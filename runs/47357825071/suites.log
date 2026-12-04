@@ -1,0 +1,106 @@
+::group::tests/career-slots.cjs
+AssertionError [ERR_ASSERTION]: Monde international : profil de joueur mondial incompatible : gameplayPosition
+
+false !== true
+
+    at /home/runner/work/cadrage-debordement/cadrage-debordement/tests/career-slots.cjs:92:14
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=46.04 system_s=29.20 wall_s=63.41 cpu_pct=118% max_rss_kb=1953072
+::error file=tests/career-slots.cjs::Godot : ECHEC (1), durée 64 s, limite 300s
+::endgroup::
+::group::tests/career-slots-liste-sans-club.cjs
+Menu des carrières : sans club, la liste répond sans modèle ; avec une carrière ouverte, le modèle reste joint.
+CD_CPU_PROFILE suite=tests/career-slots-liste-sans-club.cjs user_s=11.17 system_s=0.98 wall_s=9.52 cpu_pct=127% max_rss_kb=1195500
+PASS tests/career-slots-liste-sans-club.cjs (9 s)
+::endgroup::
+::group::tests/career-slots-messages.cjs
+TAP version 13
+# Subtest: les deux refus de changement de carrière Monde ont le texte du directeur : un seul deux-points, sans « Carrières : »
+ok 1 - les deux refus de changement de carrière Monde ont le texte du directeur : un seul deux-points, sans « Carrières : »
+  ---
+  duration_ms: 15559.866212
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15564.012901
+CD_CPU_PROFILE suite=tests/career-slots-messages.cjs user_s=17.27 system_s=1.88 wall_s=15.92 cpu_pct=120% max_rss_kb=1968076
+PASS tests/career-slots-messages.cjs (16 s)
+::endgroup::
+::group::tests/career-slots-profil-refuse-liste.cjs
+TAP version 13
+# Subtest: profil volumineux : liste stable, cause en clair, disque intact
+ok 1 - profil volumineux : liste stable, cause en clair, disque intact
+  ---
+  duration_ms: 3077.406538
+  type: 'test'
+  ...
+# Subtest: profil illisible : liste stable, cause en clair, disque intact
+ok 2 - profil illisible : liste stable, cause en clair, disque intact
+  ---
+  duration_ms: 1204.430583
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4287.07292
+CD_CPU_PROFILE suite=tests/career-slots-profil-refuse-liste.cjs user_s=4.99 system_s=0.88 wall_s=4.56 cpu_pct=128% max_rss_kb=837096
+PASS tests/career-slots-profil-refuse-liste.cjs (5 s)
+::endgroup::
+::group::tests/career-slots-profil-refuse.cjs
+Menu des carrières : profil refusé, carrière rangée toujours listée.
+CD_CPU_PROFILE suite=tests/career-slots-profil-refuse.cjs user_s=8.40 system_s=0.84 wall_s=7.34 cpu_pct=125% max_rss_kb=1131420
+PASS tests/career-slots-profil-refuse.cjs (7 s)
+::endgroup::
+::group::tests/career-slots-profil-tronque-compacte.cjs
+Menu des carrières : profil compacté mais tronqué dit illisible, profil trop gros dit trop volumineux.
+CD_CPU_PROFILE suite=tests/career-slots-profil-tronque-compacte.cjs user_s=11.52 system_s=1.71 wall_s=11.09 cpu_pct=119% max_rss_kb=1681604
+PASS tests/career-slots-profil-tronque-compacte.cjs (11 s)
+::endgroup::
+::group::tests/career-slots-rangement-volumineux.cjs
+TAP version 13
+# Subtest: réouverture d’une carrière rangée trop volumineuse alors qu’une autre carrière est ouverte : message complet
+ok 1 - réouverture d’une carrière rangée trop volumineuse alors qu’une autre carrière est ouverte : message complet
+  ---
+  duration_ms: 20595.784816
+  type: 'test'
+  ...
+# Subtest: refus avant de changer de carrière : la vraie cause est gardée, « trop volumineuse » seulement pour la taille
+ok 2 - refus avant de changer de carrière : la vraie cause est gardée, « trop volumineuse » seulement pour la taille
+  ---
+  duration_ms: 12336.893089
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32938.062402
+CD_CPU_PROFILE suite=tests/career-slots-rangement-volumineux.cjs user_s=37.64 system_s=3.51 wall_s=33.33 cpu_pct=123% max_rss_kb=3030504
+PASS tests/career-slots-rangement-volumineux.cjs (34 s)
+::endgroup::
+::group::tests/continuer-arrets-saison.cjs
