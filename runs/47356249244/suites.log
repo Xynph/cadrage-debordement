@@ -1,0 +1,298 @@
+::group::tests/marche-ia-arbitrage.cjs
+TAP version 13
+# Subtest: hors liste, le vendeur garde sa demande brute même au-delà du plafond
+ok 1 - hors liste, le vendeur garde sa demande brute même au-delà du plafond
+  ---
+  duration_ms: 13495.415561
+  type: 'test'
+  ...
+# Subtest: le second acheteur signe si la meilleure offre est refusée
+ok 2 - le second acheteur signe si la meilleure offre est refusée
+  ---
+  duration_ms: 12867.795093
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26371.100825
+CD_CPU_PROFILE suite=tests/marche-ia-arbitrage.cjs user_s=32.96 system_s=1.27 wall_s=26.87 cpu_pct=127% max_rss_kb=1121604
+PASS tests/marche-ia-arbitrage.cjs (27 s)
+::endgroup::
+::group::tests/marche-ia-classement-brut.cjs
+TAP version 13
+# Subtest: Monde : le duel classe les mises brutes et débite le prix plafonné
+ok 1 - Monde : le duel classe les mises brutes et débite le prix plafonné
+  ---
+  duration_ms: 13253.805992
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13260.89226
+CD_CPU_PROFILE suite=tests/marche-ia-classement-brut.cjs user_s=16.51 system_s=0.69 wall_s=13.71 cpu_pct=125% max_rss_kb=680596
+PASS tests/marche-ia-classement-brut.cjs (14 s)
+::endgroup::
+::group::tests/marche-ia-demande-hors-liste.cjs
+TAP version 13
+# Subtest: Monde : le vendeur refuse 310 000 € hors liste quand il demande 390 000 €
+ok 1 - Monde : le vendeur refuse 310 000 € hors liste quand il demande 390 000 €
+  ---
+  duration_ms: 13458.241879
+  type: 'test'
+  ...
+# Subtest: Monde : un retour au club formateur accepté hors liste se paie au plafond
+ok 2 - Monde : un retour au club formateur accepté hors liste se paie au plafond
+  ---
+  duration_ms: 12985.017322
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26452.572987
+CD_CPU_PROFILE suite=tests/marche-ia-demande-hors-liste.cjs user_s=32.91 system_s=1.23 wall_s=26.93 cpu_pct=126% max_rss_kb=1126860
+PASS tests/marche-ia-demande-hors-liste.cjs (27 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=25.01 system_s=1.74 wall_s=20.90 cpu_pct=128% max_rss_kb=1509332
+PASS tests/marche-ia-journal-main.cjs (21 s)
+::endgroup::
+::group::tests/marche-ia-priorite-duels.cjs
+TAP version 13
+# Subtest: la priorité entre deux ventes du même club suit les maxima avant plafond
+ok 1 - la priorité entre deux ventes du même club suit les maxima avant plafond
+  ---
+  duration_ms: 356.570365
+  type: 'test'
+  ...
+# Subtest: les mises brutes départagent deux offres plafonnées sur un même joueur
+ok 2 - les mises brutes départagent deux offres plafonnées sur un même joueur
+  ---
+  duration_ms: 331.285026
+  type: 'test'
+  ...
+# Subtest: le refus du joueur laisse signer le second acheteur
+ok 3 - le refus du joueur laisse signer le second acheteur
+  ---
+  duration_ms: 331.4254
+  type: 'test'
+  ...
+# Subtest: le second acheteur signe quand la surenchère échoue au contrôle final de trésorerie
+ok 4 - le second acheteur signe quand la surenchère échoue au contrôle final de trésorerie
+  ---
+  duration_ms: 322.899703
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14462.83378
+CD_CPU_PROFILE suite=tests/marche-ia-priorite-duels.cjs user_s=17.86 system_s=0.88 wall_s=14.94 cpu_pct=125% max_rss_kb=834412
+PASS tests/marche-ia-priorite-duels.cjs (15 s)
+::endgroup::
+::group::tests/marche-ia-renouvellement-sans-pret.cjs
+Renouvellement sans prêt après une libération : OK
+CD_CPU_PROFILE suite=tests/marche-ia-renouvellement-sans-pret.cjs user_s=16.73 system_s=0.79 wall_s=13.87 cpu_pct=126% max_rss_kb=680740
+PASS tests/marche-ia-renouvellement-sans-pret.cjs (14 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=69.14 system_s=3.21 wall_s=58.51 cpu_pct=123% max_rss_kb=2775456
+PASS tests/reprise-journal-barrage-japon.cjs (58 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 16678.540688
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 8238.339223
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24926.361798
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=31.40 system_s=2.47 wall_s=25.97 cpu_pct=130% max_rss_kb=1871184
+PASS tests/reprise-journal-main-dettes.cjs (26 s)
+::endgroup::
+::group::tests/world-direction-journal-main.cjs
+TAP version 13
+# Subtest: Monde : un journal de main se rejoue avec les règles de direction de main
+ok 1 - Monde : un journal de main se rejoue avec les règles de direction de main
+  ---
+  duration_ms: 20897.92274
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20904.920998
+CD_CPU_PROFILE suite=tests/world-direction-journal-main.cjs user_s=26.54 system_s=1.56 wall_s=21.41 cpu_pct=131% max_rss_kb=1392464
+PASS tests/world-direction-journal-main.cjs (21 s)
+::endgroup::
+::group::tests/world-direction-journal-montee.cjs
+TAP version 13
+# Subtest: Monde : un journal de main après une montée se rejoue avec le courrier du président de main
+ok 1 - Monde : un journal de main après une montée se rejoue avec le courrier du président de main
+  ---
+  duration_ms: 25053.810846
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25060.781261
+CD_CPU_PROFILE suite=tests/world-direction-journal-montee.cjs user_s=29.54 system_s=2.85 wall_s=25.60 cpu_pct=126% max_rss_kb=2404780
+PASS tests/world-direction-journal-montee.cjs (26 s)
+::endgroup::
+::group::tests/aide-relegation-rejeu-main.cjs
+TAP version 13
+# Subtest: Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+not ok 1 - Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+  ---
+  duration_ms: 0.465981
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/aide-relegation-rejeu-main.cjs:65:1'
+  failureType: 'hookFailed'
+  error: |-
+    profil identique à celui donné au moteur de main
+    + actual - expected
+    
+    + '5845de7dd1e7ad80449fa1d434406467f67114703cffe6abda4d6f869ba7b313'
+    - 'adb484e29583e017fbb1521d144a02819102e5fb4c7ea9befd989bcc73d3bc21'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'adb484e29583e017fbb1521d144a02819102e5fb4c7ea9befd989bcc73d3bc21'
+  actual: '5845de7dd1e7ad80449fa1d434406467f67114703cffe6abda4d6f869ba7b313'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/aide-relegation-rejeu-main.cjs:44:10)
+    TestHook.runInAsyncScope (node:async_hooks:214:14)
+    TestHook.run (node:internal/test_runner/test:1047:25)
+    TestHook.run (node:internal/test_runner/test:1354:18)
+    TestHook.run (node:internal/util:580:20)
+    Test.createHook (node:internal/test_runner/test:872:33)
+    node:internal/test_runner/harness:335:12
+    Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/aide-relegation-rejeu-main.cjs:39:1)
+    Module._compile (node:internal/modules/cjs/loader:1781:14)
+    Object..js (node:internal/modules/cjs/loader:1913:10)
+  ...
+# Subtest: Pro D2 : le même journal sans marque est rejoué à 13 000 €
+not ok 2 - Pro D2 : le même journal sans marque est rejoué à 13 000 €
+  ---
+  duration_ms: 0.071624
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/aide-relegation-rejeu-main.cjs:71:1'
+  failureType: 'hookFailed'
+  error: |-
+    profil identique à celui donné au moteur de main
+    + actual - expected
+    
+    + '5845de7dd1e7ad80449fa1d434406467f67114703cffe6abda4d6f869ba7b313'
+    - 'adb484e29583e017fbb1521d144a02819102e5fb4c7ea9befd989bcc73d3bc21'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'adb484e29583e017fbb1521d144a02819102e5fb4c7ea9befd989bcc73d3bc21'
+  actual: '5845de7dd1e7ad80449fa1d434406467f67114703cffe6abda4d6f869ba7b313'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/aide-relegation-rejeu-main.cjs:44:10)
+    TestHook.runInAsyncScope (node:async_hooks:214:14)
+    TestHook.run (node:internal/test_runner/test:1047:25)
+    TestHook.run (node:internal/test_runner/test:1354:18)
+    TestHook.run (node:internal/util:580:20)
+    Test.createHook (node:internal/test_runner/test:872:33)
+    node:internal/test_runner/harness:335:12
+    Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/aide-relegation-rejeu-main.cjs:39:1)
+    Module._compile (node:internal/modules/cjs/loader:1781:14)
+    Object..js (node:internal/modules/cjs/loader:1913:10)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85868.646722
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/aide-relegation-rejeu-main.cjs user_s=96.41 system_s=3.82 wall_s=86.45 cpu_pct=115% max_rss_kb=2646148
+::error file=tests/aide-relegation-rejeu-main.cjs::Godot : ECHEC (1), durée 87 s, limite 300s
+::endgroup::
+::group::tests/world-direction-publication-refusee.cjs
+avant coupure ["2027-10-11","Rien d'inquiétant, mais il faut des résultats. Objectif du conseil : Top 12 · à portée."] 12 
+après relance ["2027-10-11","Rien d'inquiétant, mais il faut des résultats. Objectif du conseil : Top 12 · à portée."] 12
+avant coupure ["2027-10-11","Rien d'inquiétant, mais il faut des résultats. Objectif du conseil : Top 12 · à portée."] 12 
+après relance ["2027-10-11","Rien d'inquiétant, mais il faut des résultats. Objectif du conseil : Top 12 · à portée."] 12
+TAP version 13
+# Subtest: Monde : publication refusée à l’ouverture, Continuer, coupure : le courrier garde l’objectif du Bureau
+ok 1 - Monde : publication refusée à l’ouverture, Continuer, coupure : le courrier garde l’objectif du Bureau
+  ---
+  duration_ms: 57181.521216
+  type: 'test'
+  ...
+# Subtest: Monde : écriture encore refusée au premier Continuer : refus visible, rien noté, l’appui suivant publie
+ok 2 - Monde : écriture encore refusée au premier Continuer : refus visible, rien noté, l’appui suivant publie
+  ---
+  duration_ms: 61102.897453
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 119092.488908
+CD_CPU_PROFILE suite=tests/world-direction-publication-refusee.cjs user_s=138.52 system_s=9.70 wall_s=119.75 cpu_pct=123% max_rss_kb=3266448
+PASS tests/world-direction-publication-refusee.cjs (119 s)
+::endgroup::
