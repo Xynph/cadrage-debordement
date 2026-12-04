@@ -29,6 +29,21 @@ const COURTS := {"results": "Résultats", "finances": "Finances", "youth": "Jeun
 ## Hauteur d'une ligne de domaine (cinq lignes tiennent avant le filet de la Vue d'ensemble, y = 306).
 const LIGNE_DOMAINE := 40.0
 
+static func journee_bilan(bilan: Dictionary) -> int:
+	return int(bilan.competitionRound) + 1
+
+## `saison` : saison affichée ; le bilan d'une autre saison est précédé de la sienne (« 2026-2027 J3 »), sauf en court.
+static func periode_bilan(bilan: Dictionary, court: bool = false, saison: int = 0) -> String:
+	var periode := ""
+	if not str(bilan.get("fixtureId", "")).is_empty(): periode = "J%s" % G.n(journee_bilan(bilan))
+	elif court: periode = "sem. %s" % G.n(int(bilan.round) + 1)
+	else: periode = "Semaine %s" % G.n(int(bilan.round) + 1)
+	if not court and saison_passee(bilan, saison): return "%s %s" % [G.season_label(bilan.get("season")), periode]
+	return periode
+
+static func saison_passee(bilan: Dictionary, saison: int) -> bool:
+	return saison > 0 and int(bilan.get("season", saison)) != saison
+
 static func lettre(valeur: Variant) -> String:
 	if not (valeur is int or valeur is float): return "—"
 	for palier: Array in BAREME:
@@ -149,7 +164,7 @@ static func fenetre_lettre(app: Control, confiance: Variant, historique: Array) 
 		var barres: Array = []
 		for i in range(mini(8, historique.size()) - 1, -1, -1):
 			var b: Dictionary = historique[i]
-			barres.append({"valeur": b.after, "maximum": 100, "montant": "%s · %s" % [lettre(b.after), G.n(b.after)], "critere": "J%s" % G.n(b.round), "couleur": couleur(b.after)})
+			barres.append({"valeur": b.after, "maximum": 100, "montant": "%s · %s" % [lettre(b.after), G.n(b.after)], "critere": periode_bilan(b, false, int(app.model.get("meta", {}).get("season", 0))), "couleur": couleur(b.after)})
 		var histo := Visuel.Histogramme.new(barres, 180)
 		histo.name = "ConseilHistogramme"
 		blocs.append(histo)
@@ -223,7 +238,7 @@ static func bilans(panneau: Control, app: Control, historique: Array, x: float, 
 		return
 	var depart := 300.0
 	var part := (largeur - depart) / float(DOMAINES.size())
-	var cols := [["J.", 8.0], ["Note", 70.0], ["Évol.", 150.0], ["Rés.", 226.0]]
+	var cols := [["Date", 8.0], ["Note", 70.0], ["Évol.", 150.0], ["Rés.", 226.0]]
 	# Intitulés courts : cinq domaines tiennent dans la colonne des bilans.
 	for k in DOMAINES.size(): cols.append([str(COURTS.get(DOMAINES[k][0], DOMAINES[k][1])), depart + k * part])
 	for c: Array in cols: Kit.etiquette(bloc, float(c[1]), 60, str(c[0]), minf(160.0, part - 4.0))
@@ -232,8 +247,15 @@ static func bilans(panneau: Control, app: Control, historique: Array, x: float, 
 		var b: Dictionary = historique[i]
 		var haut := 74.0 + i * 36.0
 		if i > 0: D.line(bloc, Vector2(0, haut), Vector2(largeur, haut), Charte.FILET)
-		var rangee := _ligne(bloc, Rect2(0, haut, largeur, 36), "ClubTrustRow%d" % i, "Bilan du conseil, journée %s" % G.n(b.round), _vers_jalons.bind(app))
-		Kit.texte(rangee, 8, 25, "J%s" % G.n(b.round), Charte.IVOIRE_2, 50, 18)
+		var saison := int(app.model.get("meta", {}).get("season", 0))
+		var periode := periode_bilan(b, false, saison)
+		var rangee := _ligne(bloc, Rect2(0, haut, largeur, 36), "ClubTrustRow%d" % i, "Bilan du conseil, %s" % periode, _vers_jalons.bind(app))
+		if saison_passee(b, saison):
+			# Bilan d'une saison passée : sa saison au-dessus de la journée.
+			Kit.texte(rangee, 8, 14, G.season_label(b.get("season")), Charte.IVOIRE_3, 58, 11)
+			Kit.texte(rangee, 8, 31, periode_bilan(b, true), Charte.IVOIRE_2, 50, 16)
+		else:
+			Kit.texte(rangee, 8, 25, periode_bilan(b, true), Charte.IVOIRE_2, 50, 18)
 		disque(rangee, Rect2(66, 5, 54, 26), b.after, 19)
 		var delta := int(b.after) - int(b.previous)
 		fleche(rangee, Rect2(148, 10, 16, 16), "up" if delta > 0 else ("down" if delta < 0 else "neutre"))

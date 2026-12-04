@@ -185,9 +185,8 @@ module.exports=function nativeGestion(command,p){
  throw Error('Commande de gestion inconnue.');
 };
 
-// Commandes recruit / extend_contract (comportement inchangé). Troisième argument, seulement depuis la VM (jamais depuis
-// une commande) : {sansTon:true} saute tonAgentNegocier quand une affaire de transfert a déjà compté l'essai, la
-// patience et la relation avec l'agent (sinon +1 de relation en double).
+// Commandes recruit / extend_contract. Les options internes d'une affaire de transfert conservent sa prime acceptée
+// et évitent de compter une seconde fois la patience et la relation avec l'agent.
 module.exports.contratSigner=function nativeContratSigner(command,p,options){
  const requireThat=(ok,message)=>{if(!ok)throw Error(message);};
  const sansTon=options?.sansTon===true;
@@ -199,7 +198,7 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  const parti=kind==='renew'&&typeof preContratRefusProlongation==='function'?preContratRefusProlongation(p.playerId):'';requireThat(!parti,parti);
  // Offre guidée (clauses-contrat.cjs) : prime en plus et clause libératoire, actives pour ce joueur le temps de la commande
  // (salaire minimum accepté abaissé, prime payée augmentée) ; la clause est posée sur le joueur à la signature.
- const extras=typeof clausesPreparer==='function'?clausesPreparer(target,kind,p):null;
+ const extras=typeof clausesPreparer==='function'?clausesPreparer(target,kind,p,options?.primeConvenue):null;
  try{
  requireThat(club().cash>=contractFee(target,kind),'Trésorerie insuffisante pour la prime.');requireThat(kind!=='recruit'||professionalPlaces()>0,'Effectif complet.');
  // Contrôle de gestion (a2r.cjs) : une recrue que l'A2R n'homologue pas n'est même pas proposée.
@@ -210,7 +209,15 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  // Rôle promis (role-contrat.cjs, idée 16) : Espoir à 21 ans et moins, Appoint refusé par un ambitieux ; le rôle règle la
   // demande de salaire pendant la négociation (+5 % par cran au-dessus du rôle attendu, −4 % par cran en dessous).
   const refusRole=p.role&&typeof roleContratRefus==='function'?roleContratRefus(target,p.role):'';requireThat(!refusRole,refusRole);
-  const negocier=()=>negotiateContract(p.playerId,kind,p.salary,p.years,{role:p.role,clause:extras?.niveau,clauseMontant:extras?.montant,signatureImmediate:true});
+  const conditions={role:p.role,clause:extras?.niveau,clauseMontant:extras?.montant,signatureImmediate:true};
+  const negocier=()=>{
+   if(options?.primeConvenue===undefined)return negotiateContract(p.playerId,kind,p.salary,p.years,conditions);
+   // L'accord est obtenu et les contrôles sont passés. La signature reprend son salaire
+   // même si le seuil de l'agent a changé, en conservant la validation de la durée.
+   const seuil=reservationWage;
+   reservationWage=(joueur,motif,ans)=>joueur===target&&motif===kind&&ans===p.years?p.salary:seuil(joueur,motif,ans);
+   try{return negotiateContract(p.playerId,kind,p.salary,p.years,conditions);}finally{reservationWage=seuil;}
+  };
   // Ton donné à l’agent et relation (ton-agent.cjs, idée 24) : patience cachée (2 à 5 propositions) pour cette journée, relation selon l’issue.
   const negocierTon=()=>!sansTon&&typeof tonAgentNegocier==='function'?tonAgentNegocier(p.playerId,kind,negocier,p.salary):negocier();
   requireThat(p.role&&typeof roleContratAvec==='function'?roleContratAvec(target,p.role,negocierTon):negocierTon(),'Offre refusée : durée, joueur ou négociation indisponible.');

@@ -1,0 +1,20 @@
+{
+  "0e3c3a408": {
+    "accord": {"indemnite":143000,"salaire":10000,"saisons":3,"arrivee":"immediate","budgetApres":7857000,"masseApres":26590},
+    "echanges": [{"jour":"2026-08-17","de":"nous","kind":"offre","montant":10000,"unite":"eur_sem","saisons":3,"verdict":"ok","delta":"up"},{"jour":"2026-08-17","de":"agent","kind":"accord","montant":10000,"unite":"eur_sem","saisons":3,"verdict":null},{"jour":"2026-08-17","de":"nous","kind":"signature","montant":143000,"unite":"eur","verdict":"ok","delta":null}],
+    "actions": [
+      {"c":"affaire_contrat","p":{"playerId":"small-1-0-8","salaire":10000,"saisons":3,"prime":143000},"k":1794315600000,"s":4242,"e":4242,"w":{"weekStart":"2026-07-13","counts":{"strength":0,"speed":0,"team":0,"skills":0,"kicking":0,"tactics":0,"video":0,"recovery":0},"effects":{"fatigue":0,"condition":0,"avants":0,"arrieres":0,"cohesion":0,"blessure":0,"moral":0},"seances":[],"season":1,"round":0}},
+      {"c":"affaire_signer","p":{"id":"a1"},"k":1794315600000,"s":4242,"e":4242,"w":{"weekStart":"2026-07-13","counts":{"strength":0,"speed":0,"team":0,"skills":0,"kicking":0,"tactics":0,"video":0,"recovery":0},"effects":{"fatigue":0,"condition":0,"avants":0,"arrieres":0,"cohesion":0,"blessure":0,"moral":0},"seances":[],"season":1,"round":0}},
+      {"c":"set_tactics","p":{"attack":"large","defense":"equilibre"},"k":1794315600000,"s":4242,"e":4242,"w":{"weekStart":"2026-07-13","counts":{"strength":0,"speed":0,"team":0,"skills":0,"kicking":0,"tactics":0,"video":0,"recovery":0},"effects":{"fatigue":0,"condition":0,"avants":0,"arrieres":0,"cohesion":0,"blessure":0,"moral":0},"seances":[],"season":1,"round":0}}
+    ]
+  },
+  "1b502ecc1": {
+    "accord": {"indemnite":290000,"salaire":9400,"saisons":3,"arrivee":"immediate","budgetApres":7710000,"masseApres":25990},
+    "echanges": [{"jour":"2026-08-17","de":"nous","kind":"offre","montant":9400,"unite":"eur_sem","saisons":3,"verdict":"ok","delta":"up"},{"jour":"2026-08-17","de":"agent","kind":"accord","montant":9400,"unite":"eur_sem","saisons":3,"verdict":null},{"jour":"2026-08-17","de":"nous","kind":"signature","montant":290000,"unite":"eur","verdict":"ok","delta":null}],
+    "actions": [
+      {"c":"affaire_contrat","p":{"playerId":"small-1-0-8","salaire":9400,"saisons":3,"prime":290000},"k":1794315600000,"s":4242,"e":4242,"w":{"weekStart":"2026-07-13","counts":{"strength":0,"speed":0,"team":0,"skills":0,"kicking":0,"tactics":0,"video":0,"recovery":0},"effects":{"fatigue":0,"condition":0,"avants":0,"arrieres":0,"cohesion":0,"blessure":0,"moral":0},"seances":[],"season":1,"round":0}},
+      {"c":"affaire_signer","p":{"id":"a1"},"k":1794315600000,"s":4242,"e":4242,"w":{"weekStart":"2026-07-13","counts":{"strength":0,"speed":0,"team":0,"skills":0,"kicking":0,"tactics":0,"video":0,"recovery":0},"effects":{"fatigue":0,"condition":0,"avants":0,"arrieres":0,"cohesion":0,"blessure":0,"moral":0},"seances":[],"season":1,"round":0}},
+      {"c":"set_tactics","p":{"attack":"large","defense":"equilibre"},"k":1794315600000,"s":4242,"e":4242,"w":{"weekStart":"2026-07-13","counts":{"strength":0,"speed":0,"team":0,"skills":0,"kicking":0,"tactics":0,"video":0,"recovery":0},"effects":{"fatigue":0,"condition":0,"avants":0,"arrieres":0,"cohesion":0,"blessure":0,"moral":0},"seances":[],"season":1,"round":0}}
+    ]
+  }
+}

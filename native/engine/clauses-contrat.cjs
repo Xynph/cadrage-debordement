@@ -25,6 +25,7 @@
 const files=Object.freeze([]),commands=Object.freeze([]);
 function factory(){
  const NIVEAUX=Object.freeze(['sans','haute','moyenne','basse']);
+ const SEMAINES_PAYEES=52;
  const REGLES=Object.freeze({
   clauses:Object.freeze({haute:Object.freeze({fois:2.5,remise:.02}),moyenne:Object.freeze({fois:1.6,remise:.04}),basse:Object.freeze({fois:1,remise:.07})}),
   arrondiClause:10000,clauseMin:20000,
@@ -49,7 +50,7 @@ function factory(){
   return [...new Set(out)];
  }
  // Salaire minimum accepté (non arrondi) une fois la clause et la prime en plus comptées ; arrondi à la centaine supérieure.
- function minimum(brut,{niveau='sans',extra=0,semaines=46,annees=1}={}){
+ function minimum(brut,{niveau='sans',extra=0,semaines=SEMAINES_PAYEES,annees=1}={}){
   const apresClause=brut*(1-remise(niveau));
   const baisse=Math.min(Math.max(0,extra)/(Math.max(1,semaines)*Math.max(1,annees)),REGLES.prime.part*brut);
   return Math.ceil(Math.max(0,apresClause-baisse)/100)*100;
@@ -72,23 +73,36 @@ function factory(){
  const semaineTiree=(graine,saison,semaine)=>hash(graine+':'+saison+':'+semaine+':clause')%1000<REGLES.ia.chanceSemaine;
  let actif=null;
  const vm=()=>typeof S==='undefined'?null:S;
- const semaines=()=>typeof wageForecastWeeks==='function'?wageForecastWeeks():46;
+ const semainesPaie=()=>typeof budgetActif==='function'&&budgetActif()?SEMAINES_PAYEES:46;
+ // Version des contrats de l'action rejouée (economy.js, contractRulesVersion) : 3 et plus, semaines payées ;
+ // -4, moteur intermédiaire des salaires (52 semaines) ; sinon, calcul de main sur les journées de la saison.
+ function semainesOffre(){
+  const version=typeof contractRulesVersion==='function'?contractRulesVersion():3;
+  if(version>=3)return semainesPaie();
+  if(version===-4)return SEMAINES_PAYEES;
+  return typeof wageForecastWeeks==='function'?wageForecastWeeks():46;
+ }
  const valeur=p=>typeof transferValue==='function'?transferValue(JSON.parse(JSON.stringify(p))):0;
  // Ce que l'écran d'offre lit (model.cjs) : prime de base, crans par durée, clauses avec leur montant et leur effet.
  function offre(p,kind){
-  const demande=askingWage(p,kind),w=semaines();
+  const demande=askingWage(p,kind),w=semainesPaie();
   return {semaines:w,primeBase:contractFee(p,kind),crans:{1:crans(demande,w,1),2:crans(demande,w,2),3:crans(demande,w,3)},partPrime:REGLES.prime.part,clauses:niveaux(valeur(p))};
  }
  // Avant negotiateContract (gestion.cjs) : vérifie prime et clause, puis les rend actives pour ce joueur pendant la commande.
- function preparer(p,kind,payload){
+ function preparer(p,kind,payload,primeConvenue){
   const niveau=payload.clause===undefined?'sans':payload.clause;
   if(!NIVEAUX.includes(niveau))throw Error('Offre invalide.');
-  const base=contractFee(p,kind),prime=payload.prime===undefined?base:payload.prime;
-  if(!entier(prime)||prime<base)throw Error('Prime invalide : au moins '+base+' €.');
-  const extra=prime-base,max=crans(askingWage(p,kind),semaines(),3).at(-1);
-  if(extra>max||extra%REGLES.prime.arrondi!==0)throw Error('Prime invalide : au plus '+(base+max)+' €, par milliers.');
+  const semaines=semainesOffre(),base=contractFee(p,kind),prime=payload.prime===undefined?base:payload.prime;
+  const extra=prime-base;
+  if(primeConvenue===undefined){
+   if(!entier(prime)||prime<base)throw Error('Prime invalide : au moins '+base+' €.');
+   const max=crans(askingWage(p,kind),semaines,3).at(-1);
+   if(extra>max||extra%REGLES.prime.arrondi!==0)throw Error('Prime invalide : au plus '+(base+max)+' €, par milliers.');
+  }else if(!entier(primeConvenue)||primeConvenue<0||payload.prime!==undefined&&payload.prime!==primeConvenue){
+   throw Error('Offre invalide.');
+  }
   const clause=niveaux(valeur(p)).find(x=>x.niveau===niveau);
-  actif={id:p.id,kind,niveau,montant:clause.montant,extra,annees:payload.years};
+  actif={id:p.id,kind,niveau,montant:clause.montant,extra,annees:payload.years,semaines,primeConvenue};
   return {...actif};
  }
  function fin(){actif=null;}
@@ -149,7 +163,7 @@ function factory(){
  }
  function installHooks(){
   globalThis.clausesOffre=(p,kind)=>offre(p,kind);
-  globalThis.clausesPreparer=(p,kind,payload)=>preparer(p,kind,payload);
+  globalThis.clausesPreparer=(p,kind,payload,primeConvenue)=>preparer(p,kind,payload,primeConvenue);
   globalThis.clausesFin=()=>fin();
   globalThis.clausesPoser=(p,extras)=>poser(p,extras);
   globalThis.clauseIA=p=>p?clauseIA(p.id,p.salary,p.contractEnd):null;
@@ -161,12 +175,16 @@ function factory(){
     if(!actif||!p||p.id!==actif.id||kind!==actif.kind)return original.apply(this,arguments);
     const age=p.age>=31&&years===3?1.12:years===1?1.08:years===3?.96:1;
     const brut=askingWage(p,kind)*(.86+(seedHash(p.id)%8)/100)*age*(1+satisfactionWageRate(p,kind));
-    return Math.min(original.apply(this,arguments),minimum(brut,{niveau:actif.niveau,extra:actif.extra,semaines:semaines(),annees:years}));
+    return Math.min(original.apply(this,arguments),minimum(brut,{niveau:actif.niveau,extra:actif.extra,semaines:actif.semaines,annees:years}));
    };
    Object.assign(wrapped,original);wrapped.__clauses=true;reservationWage=wrapped;
   }
   if(typeof contractFee==='function'&&!contractFee.__clauses){
-   const original=contractFee,wrapped=function(p,kind){const fee=original.apply(this,arguments);return actif&&p&&p.id===actif.id&&kind===actif.kind&&Number.isFinite(fee)?fee+actif.extra:fee;};
+   const original=contractFee,wrapped=function(p,kind){
+    const fee=original.apply(this,arguments);
+    if(!actif||!p||p.id!==actif.id||kind!==actif.kind||!Number.isFinite(fee))return fee;
+    return actif.primeConvenue??fee+actif.extra;
+   };
    Object.assign(wrapped,original);wrapped.__clauses=true;contractFee=wrapped;
   }
   return true;
