@@ -90,7 +90,9 @@ function revisedRules(l){return l.rulesProfile===MATCH_RULES}
 // Banc v1 : huit remplacements définitifs, retours seulement dans les cas de la règle 3. Une rencontre créée avant
 // (direct d'une ancienne sauvegarde, ligne de journal sans marque `banc`) garde les quatre retours tactiques jusqu'au bout.
 const BANC_VERSION=1;
-function bancRegime(){return typeof nativeBancVersion==='undefined'?BANC_VERSION:nativeBancVersion}
+// Rencontre Monde sans version du banc (world-career.cjs) : bancForce=0 le temps de créer son match.
+var bancForce=null;
+function bancRegime(){return bancForce!==null?bancForce:typeof nativeBancVersion==='undefined'?BANC_VERSION:nativeBancVersion}
 function bancRules(l){return l?.bancVersion===BANC_VERSION}
 function initializeMatchRules(l){if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
 function replacementRed(l,side,slot){return l.sheets[side].redCards?.find(c=>c.slot===slot&&!c.filled&&c.until!==null&&c.until<=l.minute)}

@@ -937,13 +937,12 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    if(!active(S))return oldCreate(pair,legacy,automated,preparation);
    const fixture=context(pair);
    // Rencontre sans version du banc (au calendrier avant le lot) : son match, direct ou de l'IA, garde l'ancien banc.
-   // (delete ne retire pas une globale du contexte vm : la règle d'avant est remise à undefined, lue comme absente.)
+   // Le contexte vm garde une copie des globales écrites de l'intérieur : bancForce (dist/rugby.js) plutôt que nativeBancVersion.
    const ancienBanc=typeof BANC_VERSION!=='undefined'&&fixture.bancVersion!==BANC_VERSION;
-   const regleAvant=Object.prototype.hasOwnProperty.call(globalThis,'nativeBancVersion')?{v:globalThis.nativeBancVersion}:null;
-   let match;
-   if(ancienBanc)globalThis.nativeBancVersion=0;
+   const forceAvant=typeof bancForce==='undefined'?null:bancForce;let match;
+   if(ancienBanc)bancForce=0;
    try{match=createClubMatch(oldCreate,fixture,pair,legacy,automated,preparation);}
-   finally{if(ancienBanc)globalThis.nativeBancVersion=regleAvant?regleAvant.v:undefined;}
+   finally{if(ancienBanc)bancForce=forceAvant;}
    match.worldContext=fixture;
    // Le direct peut être clôturé un autre jour, après un changement de disponibilité.
    if(!automated&&!legacy)match.suspensionCredits=suspensionCredits(S,fixture);
