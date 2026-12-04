@@ -173,7 +173,6 @@ static func _entete(app: Control, page: Control, i: int, x: float, largeur: floa
 
 static func _choisir(app: Control, colonne: int, id: String) -> void:
 	if id.is_empty(): return
-	colonne = 0
 	var liste: Array = app.management_ui.compare.duplicate()
 	liste.erase(id)
 	if colonne < liste.size(): liste[colonne] = id
