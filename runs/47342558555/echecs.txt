@@ -1,0 +1,15 @@
+== suites (11) (code 1)
+not ok 1 - Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+    ERROR: Condition "!is_inside_tree()" is true.
+    ERROR: Condition "!is_inside_tree()" is true.
+    ERROR: Condition "!is_inside_tree()" is true.
+    FAIL: RechercheLancer cliquable
+  name: 'AssertionError'
+::error file=tests/godot-recherche-ciblee-envoi.cjs::Godot : ECHEC (1), durée 77 s, limite 300s
+not ok 1 - Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+    ERROR: The process 8269 does not exist or is not a child of the calling process.
+    ERROR: The process 8596 does not exist or is not a child of the calling process.
+  name: 'AssertionError'
+    ERROR: The process 8269 does not exist or is not a child of the calling process.
+    ERROR: The process 8596 does not exist or is not a child of the calling process.
+::error file=tests/godot-staff-reponse-contrat.cjs::Godot : ECHEC (1), durée 46 s, limite 300s

@@ -1,0 +1,11 @@
+tests/career-slots.cjs
+tests/deepen-staff-transport-ui.cjs
+tests/godot-composition-designations.cjs
+tests/godot-disquette-sauvegarde.cjs
+tests/godot-navigation-carriere-robuste.cjs
+tests/godot-niveau-adverse-reponse.cjs
+tests/godot-prolongation-attente.cjs
+tests/godot-recherche-ciblee-envoi.cjs
+tests/godot-staff-reponse-contrat.cjs
+tests/godot-training-week-clicks.cjs
+tests/recherche-ciblee.cjs
