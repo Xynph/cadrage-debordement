@@ -53,7 +53,8 @@ static func etat_dispo(joueur: Dictionary, live: Dictionary = {}, poste: int = -
 	var peut := id == "dispo"
 	var aide := str(def.aide)
 	var options: Variant = live.get("substitutions")
-	if options is Array:
+	# Ancien direct (sans banc v1) : disponibilité de main, sans état « Pas 1re ligne ».
+	if options is Array and not bool(live.get("ancienBanc", false)):
 		var joueur_id := str(joueur.get("id", ""))
 		peut = false
 		for option: Variant in options:
