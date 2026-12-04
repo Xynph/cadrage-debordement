@@ -1,0 +1,13 @@
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+sonde score : minute 7.0 état 0 phase jeu index -1 pause false 0/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 208/0
+Score pendant l'essai : 524 images avant, 216 après ; transformation 16/6 ; entracte 161
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=123.99 system_s=11.17 wall_s=136.89 cpu_pct=98% max_rss_kb=2721132
+PASS tests/godot-match-score-essai.cjs (137 s)
+::endgroup::
