@@ -81,8 +81,9 @@ const WORLD_ONLY_MODE='world-champ';
 const LEGACY_CAREER_MESSAGE='Cette carrière a été créée dans un ancien mode de jeu, qui n’existe plus : seul le mode Monde est disponible.';
 const LEGACY_PURGE_NOTICE='Les carrières des anciens modes de jeu ont été retirées : seul le mode Monde existe désormais.';
 // Clés du profil qui portent une carrière (jamais les réglages, packs ou préférences du joueur).
-const CAREER_STATE_KEYS=['bdt-v1','bdt-backup-v1','bdt-before-import','bdt-recovery-invalid'];
-const CAREER_SIDE_KEYS=['bdt-backup-development','bdt-backup-economy','bdt-matchday-pending','bdt-exported-at'];
+// bdt-backup-development et bdt-backup-economy sont des copies complètes de la carrière : examinées une à une.
+const CAREER_STATE_KEYS=['bdt-v1','bdt-backup-v1','bdt-before-import','bdt-recovery-invalid','bdt-backup-development','bdt-backup-economy'];
+const CAREER_SIDE_KEYS=['bdt-matchday-pending','bdt-exported-at'];
 const PRESS_PROGRESSION=new Set(['advance_day','begin_match','finish_round','next_season','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation']);
 const COMMANDS=new Set([...SYSTEM_COMMANDS,'population_enable','academy_groups_preview','academy_groups_enable','competition_editor_preview','epcr_preview','club_sheet','set_collective_focus','set_opponent_level','set_delegation','set_development_focus','promote_academy','scout_mission','snapshot','new_career','train','auto_lineup','begin_match','tick','pause','delegate','advance_day','finish_round','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation','save','import','export','shutdown','set_lineup','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','set_player_load','set_intensite_auto','appliquer_avis_kine','recruit','extend_contract','next_season','substitute','promote_cover','sale_list','sale_answer','precontract_offer','recover_profile','pack_inspect','pack_install','pack_select','advance_until_event']);
 COMMANDS.add('observe_player');
@@ -192,28 +193,57 @@ function createBridge(options={}){
  // Mode unique Monde (Léo, 13/11/2026) : les carrières des anciens modes n'étaient que des essais. Au
  // chargement, elles sont supprimées sans rien demander (profil, fichier précédent, copies de sécurité) ;
  // réglages, packs et préférences restent intacts. Une ligne d'information est montrée une fois.
- const obsoleteState=state=>!!state&&typeof state==='object'&&Array.isArray(state.clubs)&&worldEditions.forState(state)?.mode!==WORLD_ONLY_MODE;
+ // Seule une carrière d'un ancien mode, lisible et valide, est retirée : une carrière Monde abîmée (marqueurs
+ // discordants, édition inconnue) reste sur disque et passe en récupération.
  const careerOf=value=>value&&typeof value==='object'&&value.state&&typeof value.state==='object'?value.state:value;
- const obsoleteText=text=>{if(typeof text!=='string')return false;try{const state=careerOf(JSON.parse(text));return Array.isArray(state?.clubs)&&obsoleteState(state);}catch{return false;}};
- function purgeLegacyCareers(){
+ function purgeLegacyCareers(active,validateLegacy){
+  const legacyEdition=state=>{
+   if(!Array.isArray(state?.clubs))return false;
+   const edition=worldEditions.forState(state);
+   return state.worldMode===undefined||!!edition&&edition.mode!==WORLD_ONLY_MODE;
+  };
+  const obsoleteState=state=>{
+   if(!legacyEdition(state))return false;
+   try{validateLegacy(state);return true;}catch{return false;}
+  };
+  const obsoleteText=text=>{try{return typeof text==='string'&&obsoleteState(careerOf(JSON.parse(text)));}catch{return false;}};
+  // Un même profil peut contenir des copies de plusieurs carrières.
+  const obsoleteCopies=values=>CAREER_STATE_KEYS.slice(1).every(key=>!Object.hasOwn(values,key)||obsoleteText(values[key]));
+  const obsoleteStore=values=>obsoleteText(values?.['bdt-v1'])&&obsoleteCopies(values);
   let changed=false;
-  if(obsoleteText(store['bdt-v1'])){for(const key of [...CAREER_STATE_KEYS,...CAREER_SIDE_KEYS])if(Object.hasOwn(store,key)){delete store[key];changed=true;}}
-  for(const key of CAREER_STATE_KEYS)if(obsoleteText(store[key])){delete store[key];changed=true;}
+  // Journal d'actions en attente, lié à l'empreinte du profil lu : réécrire le profil le rendrait étranger (décisions
+  // confirmées perdues). Les secours d'anciens modes d'une carrière Monde attendent alors que le journal soit repris.
+  // Démarrage sans journal (CD_JOURNAL=0) : le journal du disque attend toujours son profil, il est lu de même.
+  const pendingJournal=(()=>{try{
+   const reader=journal||actionJournal.createJournal(dataDir);
+   if(!reader.exists())return false;
+   const status=reader.read(journal?loadedSha:createHash('sha256').update(fs.readFileSync(file)).digest('hex')).status;
+   return status!=='absent'&&status!=='vide';
+  }catch{return true;}})();
+  const activeObsolete=legacyEdition(active)&&obsoleteCopies(store);
+  if(activeObsolete){for(const key of [...CAREER_STATE_KEYS,...CAREER_SIDE_KEYS])delete store[key];changed=true;}
+  else if(!pendingJournal)for(const key of CAREER_STATE_KEYS.slice(1))if(obsoleteText(store[key])){delete store[key];changed=true;}
+  if(changed&&fs.existsSync(file)){
+   // Échec (disque plein, verrou) : le profil sur disque reste celui lu, la carrière en mémoire est déjà nettoyée et la
+   // prochaine sauvegarde complète l'écrit. Réussite sans journal en attente : le journal suit le profil réécrit.
+   const temp=path.join(dataDir,'donnees.tmp-'+randomUUID()),text=JSON.stringify({protocol:1,seed,clock,store});
+   try{fs.writeFileSync(temp,text);fs.renameSync(temp,file);if(journal&&!pendingJournal)loadedSha=actionJournal.sha256(text);}
+   catch{try{fs.unlinkSync(temp);}catch{}}
+  }
   const previous=path.join(dataDir,'donnees-precedentes.json');
-  try{if(fs.existsSync(previous)&&obsoleteText(JSON.parse(fs.readFileSync(previous,'utf8')).store?.['bdt-v1'])){fs.unlinkSync(previous);changed=true;}}catch{}
-  try{if(profileSafety.purge(obsoleteState).length)changed=true;}catch{}
-  if(!changed)return;
-  if(fs.existsSync(file)){const temp=path.join(dataDir,'donnees.tmp-'+randomUUID());fs.writeFileSync(temp,JSON.stringify({protocol:1,seed,clock,store}));fs.renameSync(temp,file);}
-  legacyPurgeNotice=LEGACY_PURGE_NOTICE;
+  try{if(fs.existsSync(previous)&&obsoleteStore(JSON.parse(profileSafety.readProfile(previous)).store)){fs.unlinkSync(previous);changed=true;}}catch{}
+  try{if(profileSafety.purge(obsoleteState,obsoleteStore).length)changed=true;}catch{}
+  if(changed)legacyPurgeNotice=LEGACY_PURGE_NOTICE;
+  return activeObsolete;
  }
  const deferredReadError=new Error('Lecture storage pendant une délégation différée.');
  try{
   if(fs.existsSync(file)){
-   try{loadedProfile=profileSafety.readProfile(file);if(journalMode)loadedSha=actionJournal.sha256(loadedProfile);const saved=JSON.parse(loadedProfile.toString('utf8'));
+   // Empreinte du fichier tel qu'il est sur disque (la lecture peut rendre une copie d'avant import compactée).
+   try{const hash=journalMode?createHash('sha256'):null;loadedProfile=profileSafety.readProfile(file,hash);if(hash)loadedSha=hash.digest('hex');const saved=JSON.parse(loadedProfile.toString('utf8'));
    if(saved.protocol!==1||!Number.isInteger(saved.seed)||!Number.isFinite(saved.clock)||!saved.store||typeof saved.store!=='object'||Array.isArray(saved.store))throw Error('Profil PrototypeGodot illisible ou incompatible.');
    store=saved.store;seed=saved.seed>>>0;clock=saved.clock;}catch(e){profileError='Profil illisible : '+e.message;store={};}
   }
-  if(!legacyModes&&!profileError)purgeLegacyCareers();
   const math=Object.create(Math);math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   class EngineDate extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
   const storage={offline:true,directory:dataDir,getItem:key=>{if(deferredDelegateActive){deferredDelegateRead=true;throw deferredReadError;}if(savesDeferred&&key==='bdt-v1'&&realSave)realSave();return store[key]??null;},setItem:(key,value)=>{store[key]=String(value);},removeItem:key=>{delete store[key];}};
@@ -424,7 +454,15 @@ function createBridge(options={}){
   run('function nativeStadesDuJeu(s){if(!s?.worldMode)return;for(const c of s.clubs){const r=c.id<58&&CDWorldRegistry.clubs[c.id];if(r)c.stadium=r.stadium;}}');
   // Deux clubs renommés (ids 34 et 81) : la sauvegarde exige les noms de l'édition, une partie plus ancienne les reprend.
   run('{const verifier=validateCareer;validateCareer=s=>{if(s?.worldMode&&Array.isArray(s.clubs)){const clubs=CDWorldCareer.edition(s)?.registry.clubs;for(const id of [34,81]){const c=s.clubs[id],r=clubs?.[id];if(c&&r){c.name=r.name;c.abbr=r.abbr;}}}return verifier(s);};}');
-  try{run("if(loadSaveFailure)throw Error(loadSaveFailure);if(S){nativeSystems.domain('press').repairArchivedDelegations(S);validateCareer(S);if(S.lnrMode)throw Error('Cette édition de carrière n’est pas prise en charge.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeFeuilleReprise();nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());run("{const clubWorld=nativeSystems.domain('clubWorld');if(clubWorld.recoverHistory(S))clubWorld.validate(S);}");}catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
+  try{
+   run("if(loadSaveFailure)throw Error(loadSaveFailure);if(S){nativeSystems.domain('press').repairArchivedDelegations(S);validateCareer(S);}");
+   // Une carrière abîmée passe directement en récupération, avant toute suppression (purgeLegacyCareers).
+   if(!legacyModes&&!profileError&&purgeLegacyCareers(peek('S'),state=>{
+    ctx.nativeLegacyCandidate=state;
+    try{run('validateCareer(nativeLegacyCandidate)');}finally{delete ctx.nativeLegacyCandidate;}
+   }))run('S=null;loadedSaveText=null;');
+   run("if(S){if(S.lnrMode)throw Error('Cette édition de carrière n’est pas prise en charge.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeFeuilleReprise();nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());run("{const clubWorld=nativeSystems.domain('clubWorld');if(clubWorld.recoverHistory(S))clubWorld.validate(S);}");
+  }catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
   const national=makeNational(run,ctx,nationalFacts,options.internationalCareer===true,peek);
   const updatePressPolicy=()=>{ctx.nativeMandatoryPress=options.mandatoryPress===true&&!national.isNationalOnly();};
   try{if(options.dailyCalendar)run('nativeEnableDailyCalendar()');national.initialize(seed);updatePressPolicy();}
