@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const zlib = require('node:zlib');
 const M = require('./helpers/carriere-monde.cjs');
 
 const racine = fs.mkdtempSync(path.join(process.env.TEMP || os.tmpdir(), 'rl27-purge-sans-journal-'));
@@ -23,12 +24,8 @@ function coupure(source, nom) {
 const ouvrir = (dataDir, options = {}) => M.ouvrir({ dataDir, journal: true, hebdomadaire: true, savePolicy: 'mois', ...options });
 
 try {
-  // Ancienne carrière d'essai, seulement pour obtenir le texte d'un secours d'ancien mode (même source que profile-purge-journal).
-  jeu = ouvrir(path.join(racine, 'ancien'), { legacyModes: true, testVm: true });
-  jeu.call('new_career', { mode: 'common', club: 0 });
-  const ancien = jeu.bridge.vm.run('JSON.stringify(S)');
-  jeu.fermer();
-  jeu = null;
+  // Texte d'un secours d'ancien mode, lu d'une sauvegarde figée (aucune carrière d'ancien mode n'est créée).
+  const ancien = JSON.stringify(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, 'fixtures/france-long-career-s6.json.gz')))).checkpoint.save);
 
   const base = path.join(racine, 'base');
   jeu = ouvrir(base);

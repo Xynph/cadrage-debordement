@@ -115,7 +115,9 @@ function readLegacyProfile(fd, size, hash) {
   // Un deuxième store ou une deuxième copie pourrait masquer le champ compacté.
   if (legacyBackupOffset(after, true) >= 0) tooLarge();
   const compact = Buffer.concat([before, replacement, after]);
-  const saved = JSON.parse(utf8.decode(compact));
+  // Compacté sous le plafond : un JSON coupé ou invalide rend la sauvegarde illisible, la taille n'y est pour rien.
+  let saved;
+  try { saved = JSON.parse(utf8.decode(compact)); } catch (error) { throw Object.assign(error, { unreadable: true }); }
   if (saved.store?.['bdt-before-import'] !== packed || fs.fstatSync(fd).size !== size) tooLarge();
   // Les sauvegardes suivantes ne réécrivent que protocol, seed, clock et store (chaînes) : tout autre champ, ou une
   // clé en double, serait perdu. Le profil est alors refusé comme avant, sans rien modifier.
@@ -162,7 +164,7 @@ function createStore(dataDir) {
       if (!actual.isFile() || actual.size !== initial.size || actual.dev !== initial.dev || actual.ino !== initial.ino) refusal('fichier remplacé pendant sa lecture.');
       // overCap marque (tooLarge) un refus dû au seul plafond (le menu des carrières dit « Sauvegarde trop volumineuse »).
       const overCap = error => Object.assign(error instanceof Error ? error : Error(String(error)), { tooLarge: true });
-      if (actual.size > max) { try { return readLegacyProfile(fd, actual.size, hash); } catch (error) { throw overCap(error); } }
+      if (actual.size > max) { try { return readLegacyProfile(fd, actual.size, hash); } catch (error) { throw error?.unreadable ? error : overCap(error); } }
       const bytes = fs.readFileSync(fd);
       if (bytes.length > max) { try { refusal('fichier non ordinaire ou trop volumineux.'); } catch (error) { throw overCap(error); } }
       if (hash) hash.update(bytes);
