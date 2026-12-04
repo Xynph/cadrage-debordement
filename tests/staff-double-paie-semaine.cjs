@@ -49,14 +49,14 @@ test('Cible baissée après la séance : le renfort payé au forfait n’est pas
     h.command('train', { mode: 'normal' });
     assert.deepEqual(lire(run, 'S.staffServices.paie.ids'), [renfort], 'la séance a payé ce renfort');
     assert.deepEqual(forfaitsPayes(run), [-coaching.salaire.parPoste]);
-    assert.equal(lire(run, 'budgetPaieStaff(club()).ecartOrdinaire ?? null'), null, 'prévision : rien à corriger, cible inchangée');
+    assert.equal(lire(run, 'budgetEcartSemaineStaff(club())'), 0, 'prévision : rien à corriger, cible inchangée');
     const seance = h.checkpoint();
     const temoin = cloturer(run); // cible inchangée : le renfort est hors de la paie ordinaire
     h.restore(seance);
     h.command('staff_services_target', { service: 'coaching', cible: 0 });
     assert.ok(service(run, 'coaching').surnombre.includes(renfort), 'le renfort n’est plus en plus après la baisse');
     // Prévision avant la clôture : la semaine en cours ne comptera pas la paie ordinaire du renfort déjà payé.
-    const ecart = lire(run, 'budgetPaieStaff(club()).ecartOrdinaire ?? null');
+    const ecart = lire(run, 'budgetEcartSemaineStaff(club())');
     assert.ok(ecart > 0, 'prévision corrigée de la semaine en cours');
     const baisse = cloturer(run);
     console.log(`# cible 1 → 0 après la séance : forfait ${coaching.salaire.parPoste} €, staff ordinaire ${baisse.staff} € (témoin ${temoin.staff} €), cotisations ${baisse.cotisations} € (${temoin.cotisations} €), fonctionnement ${baisse.fonctionnement} € (${temoin.fonctionnement} €), prévision corrigée de ${ecart} €`);
@@ -78,10 +78,10 @@ test('Cible montée après la séance : le nouveau renfort reste payé en ordina
     h.restore(seance);
     h.command('staff_services_target', { service: 'coaching', cible: 1 });
     assert.equal(service(run, 'coaching').enPlus.length, 1, 'un renfort en plus après la montée');
-    const ecart = lire(run, 'budgetPaieStaff(club()).ecartOrdinaire ?? null');
+    const ecart = lire(run, 'budgetEcartSemaineStaff(club())');
     assert.ok(ecart < 0, 'prévision : la semaine en cours paie encore le renfort en ordinaire');
     const montee = cloturer(run);
-    assert.equal(lire(run, 'budgetPaieStaff(club()).ecartOrdinaire ?? null'), null, 'semaine close : plus de correction');
+    assert.equal(lire(run, 'budgetEcartSemaineStaff(club())'), 0, 'semaine close : plus de correction');
     console.log(`# cible 0 → 1 après la séance : staff ordinaire ${montee.staff} € (témoin ${temoin.staff} €), fonctionnement ${montee.fonctionnement} € (${temoin.fonctionnement} €), prévision corrigée de ${ecart} €`);
     assert.deepEqual(forfaitsPayes(run), [], 'aucun forfait cette semaine');
     assert.deepEqual(montee, temoin, 'le renfort est payé par la paie ordinaire, comme à cible 0');
