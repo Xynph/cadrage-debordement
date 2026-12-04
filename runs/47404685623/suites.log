@@ -1,0 +1,152 @@
+::group::tests/godot-tris-lettre.cjs
+TRIS_LETTRE Effectif, ordre par défaut (groupe 0) : 15 lignes, 0 écarts
+TRIS_LETTRE Effectif, ordre par défaut (groupe 1) : 8 lignes, 0 écarts
+TRIS_LETTRE Effectif, ordre par défaut (groupe 2) : 13 lignes, 0 écarts
+TRIS_LETTRE Effectif, colonne Niveau décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif, colonne Niveau croissante : 36 lignes, 0 écarts
+TRIS_LETTRE Recherche ciblée : 32 pistes, 17 voisins de même lettre à valeurs cachées différentes, 3 recherches à ordre différent
+TRIS_LETTRE Marché entre clubs, colonne Niv. décroissante : 5924 lignes, 0 écarts
+TRIS_LETTRE Marché entre clubs, colonne Niv. croissante : 5924 lignes, 0 écarts
+TRIS_LETTRE Centre, potentiel montré puis nom : 36 lignes, 0 écarts
+TRIS_LETTRE Formation, potentiel montré puis nom : 36 lignes, 0 écarts
+TRIS_LETTRE Planificateur : 60 égalités comparées, 0 écarts
+TRIS_LETTRE Recrutement, couleur du Niveau : 16 cellules, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Niveau décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Niveau croissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Potentiel décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Potentiel croissante : 36 lignes, 0 écarts
+Tris sur la lettre (Godot) : 73 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en fourchette)
+ok 1 - Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en fourchette)
+  ---
+  duration_ms: 120690.34695
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120698.923908
+CD_CPU_PROFILE suite=tests/godot-tris-lettre.cjs user_s=130.71 system_s=12.19 wall_s=121.77 cpu_pct=117% max_rss_kb=2772512
+PASS tests/godot-tris-lettre.cjs (122 s)
+::endgroup::
+::group::tests/godot-tris-lettre-bilan.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TRIS_BILAN_CHECKS {"checks":323,"failures":[]}
+TAP version 13
+# Subtest: Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+ok 1 - Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+  ---
+  duration_ms: 6581.319421
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6586.758214
+CD_CPU_PROFILE suite=tests/godot-tris-lettre-bilan.cjs user_s=5.53 system_s=0.24 wall_s=6.61 cpu_pct=87% max_rss_kb=566448
+PASS tests/godot-tris-lettre-bilan.cjs (7 s)
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":536,"failures":[]}
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 14578.619151
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14584.093287
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=10.83 system_s=0.35 wall_s=14.61 cpu_pct=76% max_rss_kb=747764
+PASS tests/godot-recap-saison.cjs (15 s)
+::endgroup::
+::group::tests/godot-une-seule-note.cjs
+NOTE_UNIQUE Effectif : 72 lettres, 0 doubles
+NOTE_UNIQUE Composition : 115 lettres, 0 doubles
+NOTE_UNIQUE Carte joueur : 5 lettres, 0 doubles
+NOTE_UNIQUE Mini-fiche : 2 lettres, 0 doubles
+NOTE_UNIQUE Fiche joueur : 8 lettres, 0 doubles
+NOTE_UNIQUE Recherche ciblée (joueurs observés) : 17 lettres, 0 doubles
+Une seule note (Godot) : 18 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)
+ok 1 - Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)
+  ---
+  duration_ms: 117985.856452
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117992.371059
+CD_CPU_PROFILE suite=tests/godot-une-seule-note.cjs user_s=127.07 system_s=12.19 wall_s=118.35 cpu_pct=117% max_rss_kb=2827480
+PASS tests/godot-une-seule-note.cjs (118 s)
+::endgroup::
+::group::tests/godot-planificateur.cjs
+PLANIFICATEUR 57 controles, 0 echec
+TAP version 13
+# Subtest: Planificateur d’effectif (carrière Monde)
+ok 1 - Planificateur d’effectif (carrière Monde)
+  ---
+  duration_ms: 29467.567006
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29472.318738
+CD_CPU_PROFILE suite=tests/godot-planificateur.cjs user_s=32.92 system_s=2.56 wall_s=29.79 cpu_pct=119% max_rss_kb=1398984
+PASS tests/godot-planificateur.cjs (30 s)
+::endgroup::
+::group::tests/godot-planificateur-recherche.cjs
+PLAN_RECHERCHE 31 contrôles, 0 échec
+TAP version 13
+# Subtest: Recruter ouvre une recherche ciblée préremplie depuis le Planificateur
+ok 1 - Recruter ouvre une recherche ciblée préremplie depuis le Planificateur
+  ---
+  duration_ms: 29065.901558
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29070.642266
+CD_CPU_PROFILE suite=tests/godot-planificateur-recherche.cjs user_s=32.05 system_s=2.41 wall_s=29.38 cpu_pct=117% max_rss_kb=1288096
+PASS tests/godot-planificateur-recherche.cjs (29 s)
+::endgroup::

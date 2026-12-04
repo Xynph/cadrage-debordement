@@ -1,0 +1,6 @@
+tests/godot-tris-lettre.cjs
+tests/godot-tris-lettre-bilan.cjs
+tests/godot-recap-saison.cjs
+tests/godot-une-seule-note.cjs
+tests/godot-planificateur.cjs
+tests/godot-planificateur-recherche.cjs
