@@ -1,0 +1,86 @@
+::group::tests/godot-transferts-rival.cjs
+Rival dans l’affaire (Godot) : 83 contrôles, issue de la surenchère : ecarte
+TAP version 13
+# Subtest: Écrans de transfert : rival en lice, surenchère, se retirer, perdu · 1280
+ok 1 - Écrans de transfert : rival en lice, surenchère, se retirer, perdu · 1280
+  ---
+  duration_ms: 54315.652417
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54320.448225
+CD_CPU_PROFILE suite=tests/godot-transferts-rival.cjs user_s=62.98 system_s=3.05 wall_s=55.00 cpu_pct=120% max_rss_kb=2427616
+PASS tests/godot-transferts-rival.cjs (55 s)
+::endgroup::
+::group::tests/godot-transfert-bilan.cjs
+Godot Monde · 1280x720 · BILAN TRANSFERT OK · (1280, 720)
+Godot Monde · 1920x1080 · BILAN TRANSFERT OK · (1920, 1080)
+TAP version 13
+# Subtest: Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+ok 1 - Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+  ---
+  duration_ms: 111346.789321
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111353.233819
+CD_CPU_PROFILE suite=tests/godot-transfert-bilan.cjs user_s=125.14 system_s=7.37 wall_s=111.68 cpu_pct=118% max_rss_kb=3010364
+PASS tests/godot-transfert-bilan.cjs (111 s)
+::endgroup::
+::group::tests/godot-calendrier-mutations.cjs
+Calendrier du recrutement (Godot) : {"controles":119,"failures":[]}
+Captures : /tmp/tmp.jFajiM13Wm/suite.tDxXem/rl27-calendrier-captures-OUgaFO
+TAP version 13
+# Subtest: Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+ok 1 - Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+  ---
+  duration_ms: 104380.550925
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104388.92894
+CD_CPU_PROFILE suite=tests/godot-calendrier-mutations.cjs user_s=111.34 system_s=8.10 wall_s=104.71 cpu_pct=114% max_rss_kb=2740916
+PASS tests/godot-calendrier-mutations.cjs (105 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 293 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 111223.520845
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111228.377427
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=104.04 system_s=5.24 wall_s=111.57 cpu_pct=97% max_rss_kb=1974308
+PASS tests/godot-transferts-ecrans.cjs (112 s)
+::endgroup::

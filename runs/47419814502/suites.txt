@@ -1,0 +1,4 @@
+tests/godot-transferts-rival.cjs
+tests/godot-transfert-bilan.cjs
+tests/godot-calendrier-mutations.cjs
+tests/godot-transferts-ecrans.cjs
