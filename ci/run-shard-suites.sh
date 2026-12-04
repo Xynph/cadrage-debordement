@@ -230,6 +230,8 @@ budget() {
     tests/match-direct.cjs) echo 600s ;;
     # Reprise avant le match (#836) : plusieurs carrières Monde rechargées en plein match et matchs rejoués, 83 s en local, 180 s dépassées en CI.
     tests/reprise-avant-match.cjs) echo 600s ;;
+    # Journal d’avant l’alignement des rôles du staff (#1512) : une vraie partie chargée cinq fois (fixture), 65 s en local.
+    tests/reprise-journal-roles-staff.cjs) echo 420s ;;
     # Ancien journal dont un « Continuer » franchit une semaine : carrière Monde jouée jusqu'à une semaine sans match
     # (≈ 5 matchs) puis reprise ; 270 s en local.
     # Recherche prolongée à 90 « Continuer » (K3, 28/11) : 475 s en CI pour 60 sans trouver (run 46127960110) ; budget relevé.
