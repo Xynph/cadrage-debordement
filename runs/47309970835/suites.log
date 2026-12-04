@@ -1,0 +1,14 @@
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 2 phase jeu index -1 pause false 0/0
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Kilian BAILLET : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+sonde score : minute 7.0 état 0 phase jeu index -1 pause false 0/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 229/0
+Score pendant l'essai : 523 images avant, 216 après ; transformation 16/6 ; entracte 150
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=116.76 system_s=10.35 wall_s=133.08 cpu_pct=95% max_rss_kb=2804512
+PASS tests/godot-match-score-essai.cjs (133 s)
+::endgroup::
