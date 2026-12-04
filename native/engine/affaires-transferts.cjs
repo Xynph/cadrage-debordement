@@ -124,6 +124,11 @@ function factory() {
   expirer(e);
   const max = R().gardeAffaires, ids = Object.keys(e.affaires);
   if (ids.length <= max) return;
+  // Décision d'un journal écrit avant le lot : purge de l'ancien moteur (dossiers finis les plus anciens, sans exception).
+  if (rejeuAncien()) {
+   for (const id of ids.filter(id => ORDRE[e.affaires[id].statut] >= ORDRE.conclu).slice(0, ids.length - max)) delete e.affaires[id];
+   return;
+  }
   const s = vm(), offres = offresEnCours(s), finies = ids.filter(id => {
    const a = e.affaires[id];
    if (venteExpiree(a, offres)) a.statut = 'abandonne';
@@ -259,7 +264,8 @@ function factory() {
    return x && entier(x.acheteurId) && x.acheteurId !== s.club && s.clubs[x.acheteurId] ? { clubId: x.acheteurId, nom: s.clubs[x.acheteurId].name } : null;
   }
   const c = s.clubs.find(x => x.id !== s.club && x.id !== a.clubId && x.players.some(y => y.id === a.playerId));
-  return c && (rejeuAncien() || !IM().loanIds().has(a.playerId)) ? { clubId: c.id, nom: c.name } : null;
+  // Journal écrit avant le lot (décision ou journée qui avance) : l'ancien moteur comptait aussi un prêt comme une perte.
+  return c && (rejeuAncien() || globalThis.nativeRejeuAncienneCloture || !IM().loanIds().has(a.playerId)) ? { clubId: c.id, nom: c.name } : null;
  }
  const avecPerte = (a, pe) => ({ ...a, statut: 'perdu', rival: { clubId: pe.clubId, nom: pe.nom, etape: a.etape <= 2 ? 'club' : 'contrat', statut: 'gagne' } });
  // Dossier ouvert sous la règle du plafond : l'acheteur y est noté depuis la règle ; un dossier d'avant (ou recréé par le
@@ -285,14 +291,15 @@ function factory() {
    const clause = typeof clauseJoueur === 'function' ? clauseJoueur(joueur, a.clubId)?.montant : null;
    const plafond = IM().indemnitePlafond(joueur);
    const montant = IM().bornerIndemnite(prix, plafond, clause);
+   // Duel ouvert sous la règle (décision B3) : le prix accepté par le club est tenu ; le rival au-dessus du plafond ne peut
+   // plus conclure et se retire, même si le plafond laisse encore une surenchère au-dessus de notre prix.
+   if (duelClub && accordSousPlafond(a) && a.rival.transfert?.fee > plafond) {
+    return { ...a, rival: { ...a.rival, statut: 'ecarte' }, etape: 3, indemnite: prix, propositions: { n: 0, max: R().propositionsMax } };
+   }
    // Garder le duel si l'offre rivale respecte le plafond ou si un palier permet de lever la clause.
    const reouvrir = duelClub
     ? a.rival.transfert?.fee > plafond && ['leger', 'fort'].every(palier => montantSurenchere(a, palier) <= prix)
     : montant < prix;
-   // Duel ouvert sous la règle : le prix accepté par le club est tenu, le rival hors plafond ne peut plus conclure.
-   if (reouvrir && duelClub && accordSousPlafond(a)) {
-    return { ...a, rival: { ...a.rival, statut: 'ecarte' }, etape: 3, indemnite: prix, propositions: { n: 0, max: R().propositionsMax } };
-   }
    if (reouvrir) {
     const { rival, ...dossier } = a;
     return { ...dossier, etape: 2, club: { ...a.club, demandeMin: montant, raison: 'Plafond de l’indemnité atteint.' },
