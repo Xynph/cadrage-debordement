@@ -1,0 +1,5 @@
+== suites (1) (code 1)
+not ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+    FAIL: DIAG | apres-reprise route=Réception waiting=false last=league_benchmark file= | avant-clic route=Accueil waiting=false last=league_benchmark file= | apres-clic route=Accueil waiting=true last=career_slots file= | fin route=Accueil waiting=false last=career_slots file= | vus=["modele route=Accueil carriere=true reponse=league_benchmark slots=[\"active\", \"saved\"]"] ok=true err= carriere=true reunion=false match=false conn=2 | plus tard route=Création vus=["modele route=Accueil carriere=true reponse=league_benchmark slots=[\"active\", \"saved\"]", "modele route=Accueil carriere=false reponse=career_slots slots=[\"active\", \"saved\"]", "signal route=Accueil ok=true", "modele route=Création carriere=false reponse=start_challenges slots=[\"active\", \"saved\"]"]
+  name: 'AssertionError'
+::error file=tests/godot-accueil-da.cjs::Godot : ECHEC (1), durée 37 s, limite 300s
