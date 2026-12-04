@@ -26,8 +26,10 @@ try {
   assert.ok(before.length > LIMITS.profile);
   const host = { options: { dataDir: dir }, bridge: { handle: () => ({ ok: true, model: {} }) } };
   const reply = slots.command({ id: 1, payload: { action: 'list' } }, host);
-  assert.equal(reply.ok, false);
-  assert.match(reply.error, /volumineux/, 'refus du profil dit au joueur');
+  // Décision du directeur (04/12, option A) : la liste répond sans erreur, sans carrière en cours ; le refus du
+  // profil n'est dit qu'à « Ouvrir » ou « Nouvelle carrière » (tests/career-slots-profil-refuse-liste.cjs).
+  assert.equal(reply.ok, true, reply.error);
+  assert.equal(reply.careerSlots.active, null, 'aucune carrière en cours sur un profil refusé');
   assert.deepEqual(reply.careerSlots.saved.map(slot => slot.id), [id], 'la carrière rangée reste listée');
   assert.ok(before.equals(fs.readFileSync(file)), 'profil refusé inchangé');
   assert.ok(fs.existsSync(path.join(dir, 'Carrieres', id, 'carriere.json')), 'emplacement rangé conservé');
