@@ -1,0 +1,8 @@
+::group::tests/pack-repli-monde.cjs
+Pack retiré : reprise, match joué, aperçu et création Monde avec les noms de base, sans alerte PASS
+Manifeste altéré : création et import Monde en repli, liaison préservée et réinstallation réparatrice PASS
+Import ZIP : refus lisible et détail réservé au journal technique PASS
+Fichiers installés : ordre d’installation conservé PASS
+CD_CPU_PROFILE suite=tests/pack-repli-monde.cjs user_s=131.25 system_s=9.01 wall_s=116.20 cpu_pct=120% max_rss_kb=3045656
+PASS tests/pack-repli-monde.cjs (116 s)
+::endgroup::
