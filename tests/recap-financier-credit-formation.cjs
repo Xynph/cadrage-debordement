@@ -46,9 +46,16 @@ test('Monde : le récap annonce le solde clos d’un club de Premiership couvert
         return r;
       };
     }`);
-    const debut = vm.run('S.ledger.length');
+    // Grand livre : les nouvelles écritures arrivent en tête (economy.js, ledgerEntry), 100 lignes au plus. Écritures de
+    // la bascule = tête du livre avant que l'ancien livre ne reprenne.
+    const avant = JSON.parse(vm.run('JSON.stringify(S.ledger)'));
     assert.equal(jeu.call('next_season', { confirmed: true }).meta.season, 2);
-    const ecritures = JSON.parse(vm.run(`JSON.stringify(S.ledger.slice(${debut}).map(e => e.title))`));
+    const apres = JSON.parse(vm.run('JSON.stringify(S.ledger)'));
+    let nouvelles = 0;
+    const meme = k => JSON.stringify(apres.slice(k)) === JSON.stringify(avant.slice(0, apres.length - k));
+    while (nouvelles < apres.length && !meme(nouvelles)) nouvelles++;
+    assert.ok(nouvelles > 0, 'la bascule a écrit au grand livre');
+    const ecritures = apres.slice(0, nouvelles).map(e => e.title);
     assert.equal(ecritures.some(t => t.startsWith('Amende de la ligue (dépassement du plafond salarial')), false,
       'le crédit de formation couvre le dépassement');
     assert.ok(ecritures.some(t => t.startsWith('Prime de classement')), 'clôture passée');

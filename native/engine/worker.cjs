@@ -1073,7 +1073,7 @@ function createBridge(options={}){
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,...(debrief(command,payload)?{bilan:true}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,objectifMontant:true,...(debrief(command,payload)?{bilan:true}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     // La première décision prise après la reprise part de la pause imposée au manager.
@@ -2016,7 +2016,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,objectifMontant:true});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).
@@ -2148,10 +2148,12 @@ function createBridge(options={}){
       if(i===0&&regime===-1)run('nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE)');
       if(adapter&&regime>0){run('nativeCorrigerContrats()');adapter=false;}
       ctx.nativeContractRulesVersion=regime;ctx.nativeDirectionRulesVersion=direction;ctx.nativeJournalReplay=true;ctx.nativeReglesMarcheJournal=marche;ctx.nativeRepriseHistorique=REPRISE_DEFAUT.has(a.c)&&a.reprise!==1;
+      // Objectif de trésorerie : une ligne sans marque (jeu de base) ne garde que le verdict, pas le montant atteint.
+      ctx.nativeObjectifMontantHistorique=a.objectifMontant!==true;
       if(a.pauseReprise===true)mettreDirectReprisEnPause();
       handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a);
      }catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeRepriseHistorique;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeRepriseHistorique;delete ctx.nativeObjectifMontantHistorique;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;

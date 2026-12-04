@@ -6,7 +6,7 @@ const TYPES=['wins','points','rank','cash'];
 function create(clubId,season=1){requireValid(typeof clubId==='string'&&clubId&&Number.isInteger(season)&&season>=1,'Club ou saison invalide');return {version:1,clubId,season,week:0,trust:60,objectives:[],meetings:[],history:[]};}
 function audit(s){requireValid(s&&s.version===1&&typeof s.clubId==='string'&&Number.isInteger(s.season)&&s.season>=1&&Number.isInteger(s.week)&&s.week>=0&&valid(s.trust)&&s.trust>=0&&s.trust<=100&&Array.isArray(s.objectives)&&Array.isArray(s.meetings)&&Array.isArray(s.history),'Etat direction invalide');requireValid(new Set(s.objectives.map(o=>o.id)).size===s.objectives.length,'Objectif double');return true;}
 function objective(state,{id,type,target,deadline,weight=1}){audit(state);requireValid(typeof id==='string'&&id&&!state.objectives.some(o=>o.id===id)&&TYPES.includes(type)&&valid(target)&&target>=0&&Number.isInteger(deadline)&&deadline>state.week&&valid(weight)&&weight>0&&weight<=3,'Objectif invalide');const s=copy(state);s.objectives.push({id,type,target,deadline,weight,status:'pending'});return s;}
-function review(state,{week,metrics={}}){
+function review(state,{week,metrics={},montant=true}){
  audit(state);requireValid(Number.isInteger(week)&&week>=state.week,'Semaine invalide');
  const s=copy(state),events=[];
  for(const o of s.objectives){
@@ -14,7 +14,8 @@ function review(state,{week,metrics={}}){
   const value=metrics[o.type];
   const status=!valid(value)?'unverified':(o.type==='rank'?value<=o.target:value>=o.target)?'met':'missed';
   o.status=status;
-  if(o.type==='cash'&&valid(value))o.achieved=value;
+  // montant:false : rejeu d'une ligne de journal du jeu de base, qui ne gardait que le verdict.
+  if(montant&&o.type==='cash'&&valid(value))o.achieved=value;
   const delta=status==='unverified'?0:(status==='met'?Math.round(5*o.weight):-Math.round(8*o.weight));
   s.trust=Math.max(0,Math.min(100,s.trust+delta));
   events.push({id:o.id,status,delta,week});
