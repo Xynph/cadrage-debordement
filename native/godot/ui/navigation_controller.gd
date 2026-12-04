@@ -20,6 +20,7 @@ var _find: Button
 var _restoring := false
 ## Fiche cliquée pendant une requête du moteur : [cible, fenêtre source], ouverte à la réponse.
 var _differee: Array = []
+var navigation_revision := 0
 var _palette_return_focus: WeakRef
 var _search_field: WeakRef
 var _dispatching := false
@@ -38,6 +39,7 @@ func setup(owner_app: Control) -> void:
 
 func reset() -> void:
 	invalidate_readers()
+	nouvelle_navigation()
 	_reading_revision += 1
 	history.clear()
 	cursor = -1
@@ -600,8 +602,12 @@ func _attente_seule(ignore: Window = null) -> bool:
 	if is_instance_valid(app.contextual_director) and (app.contextual_director.active_meeting() or app.contextual_director.match_immersed()): return false
 	return not _has_popup(app, ignore)
 
+func nouvelle_navigation() -> void:
+	navigation_revision += 1
+	_differee = []
+
 ## Ouvre la fiche cliquée pendant la requête précédente, une fois le moteur libre (appelé en différé après chaque
-## réponse) ; abandonnée si une fenêtre, un rendez-vous ou une erreur est apparu entre-temps.
+## réponse) ; abandonnée si une fenêtre, un rendez-vous ou une erreur est apparu entre-temps, ou après une nouvelle navigation.
 func reprendre_differee() -> void:
 	if _differee.is_empty() or app == null or app.waiting: return
 	var attente: Array = _differee
@@ -704,7 +710,9 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 	# fenêtre, rendez-vous, erreur ou coupure refusent toujours.
 	var lecture_selections: bool = target.get("kind") == "menu" and target.get("route") == "Sélections" and target.get("section") in ["editions", "sheet"]
 	if _blocked(source, false, lecture_selections):
-		if _attente_seule(source): _differee = [target.duplicate(true), source_window]
+		if _attente_seule(source):
+			nouvelle_navigation()
+			_differee = [target.duplicate(true), source_window]
 		return false
 	_differee = []
 	# A repeated session keeps the original history entry and source snapshot.

@@ -10,7 +10,7 @@ extends RefCounted
 ## branché à l'écran (projection `niveauCalcule`) : l'estimation part du Niveau au meilleur rôle du poste principal.
 ## Affichage choisi par Léo (24/11, option B) : lettre dans une pastille ronde, palier écrit dans une pilule.
 ## Note au poste et note au rôle (décision de Léo du 24/11) : même échelle E- à S+, même référence, même palette ;
-## jamais de chiffre. Staff pas sûr (joueur pas encore observé, qualités en fourchette) : pastille double « B/A ».
+## jamais de chiffre. Staff pas sûr (joueur pas encore observé, qualités en fourchette) : une seule lettre, son estimation (04/12/2026).
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -157,10 +157,13 @@ static func resume(model: Dictionary, p: Dictionary, notre: bool) -> Dictionary:
 	var est := estimation(model, p, notre)
 	var ref := reference_effectif(model)
 	var ln := lettre_niveau(model, p, notre)
-	var i_niveau := indice(est.niveau, ref)
-	# Lettre seule du Niveau = l'une des deux de la pastille double (même estimation que « son rôle »).
-	if int(ln.bas) >= 0 and (i_niveau < int(ln.bas) or i_niveau > int(ln.haut)): i_niveau = clampi(i_niveau, int(ln.bas), int(ln.haut))
-	return {"niveau": i_niveau, "niveau_note": ln, "potentiel": indice(est.potentiel, ref), "palier": palier(est), "phrase": potentiel(model, p, est)}
+	# Lettre du Niveau = source unique (même lettre que la pastille, « son rôle », les tris et les filtres) ; l'estimation
+	# brute ne sert que si la lettre est inconnue.
+	var i_niveau := int(ln.bas) if int(ln.bas) >= 0 else indice(est.niveau, ref)
+	# Potentiel jamais sous le Niveau montré (même plancher que l'estimation).
+	var i_potentiel := indice(est.potentiel, ref)
+	if i_potentiel >= 0 and i_niveau >= 0: i_potentiel = maxi(i_potentiel, i_niveau)
+	return {"niveau": i_niveau, "niveau_note": ln, "potentiel": i_potentiel, "palier": palier(est), "phrase": potentiel(model, p, est)}
 
 static func texte_lettre(i: int) -> String:
 	return LETTRES[i] if i >= 0 else "?"
@@ -173,10 +176,141 @@ static func pastille(parent: Control, x: float, centre_y: float, i: int, taille:
 	if not nom.is_empty(): fond.name = nom
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fond.set_meta("lettre", texte_lettre(i))
-	var t := D.text(fond, taille / 2.0, taille * 0.74, texte_lettre(i), int(taille * 0.6), couleur_texte(i), 800, taille, HORIZONTAL_ALIGNMENT_CENTER)
-	t.add_theme_font_override("font", Charte.TITRE_FICHE)
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caler_rond(fond, [lettre_centree(fond, Vector2(taille, taille) / 2.0, texte_lettre(i), int(taille * 0.6), couleur_texte(i))], [Vector2(0.5, 0.5)])
 	return taille
+
+# --- Lettre centrée dans son rond (demande de Léo du 04/12/2026 : « la lettre est souvent un peu basse ») ----------
+# Avant : ligne de base posée à 74 % du rond avec l'ascent de Barlow (D.text) alors que la lettre est en Anton, dont
+# l'ascent est plus grand : la lettre tombait sous le centre. Désormais le centre de l'ENCRE réelle des glyphes (boîte
+# des glyphes rendus par le TextServer, « + » et « - » compris) est posé sur le centre voulu : même rendu pour « B »,
+# « B+ », « C- », à toute taille de rond et à toute résolution.
+
+static var _encres: Dictionary = {}
+
+## Boîte d'encre de `texte` (glyphes rendus, en pixels de police), relative à l'origine du tracé : x depuis le début
+## de la ligne, y négatif au-dessus de la ligne de base.
+static func boite_encre(police: Font, texte: String, corps: int) -> Rect2:
+	var cle := "%d|%d|%s" % [police.get_instance_id(), corps, texte]
+	if _encres.has(cle): return _encres[cle]
+	var ts := TextServerManager.get_primary_interface()
+	var ligne := TextLine.new()
+	ligne.add_string(texte, police, corps)
+	var x := 0.0
+	var boite := Rect2()
+	var vide := true
+	for g: Dictionary in ts.shaped_text_get_glyphs(ligne.get_rid()):
+		var rid: RID = g.get("font_rid", RID())
+		var cran := Vector2i(int(g.get("font_size", corps)), 0)
+		var index := int(g.get("index", 0))
+		for n in maxi(1, int(g.get("repeat", 1))):
+			if rid.is_valid():
+				var r := encre_glyphe(ts, rid, cran, index)
+				if r.size.x > 0.0 and r.size.y > 0.0:
+					r.position += Vector2(x + float(g.get("x_off", 0.0)), float(g.get("y_off", 0.0)))
+					boite = r if vide else boite.merge(r)
+					vide = false
+			x += float(g.get("advance", 0.0))
+	if vide: boite = Rect2(0.0, -police.get_ascent(corps), x, police.get_height(corps))
+	if _encres.size() > 2000: _encres.clear()
+	_encres[cle] = boite
+	return boite
+
+## Encre d un glyphe rendu, au sous-pixel, relative à l origine du tracé : bords lus dans son image (couverture la plus
+## forte de la première et de la dernière rangée ou colonne touchées), pas la boîte de l image entière, dont le
+## liseré anticrénelé n est pas symétrique (jusqu à un demi-pixel d écart). Repli : boîte de l image.
+static func encre_glyphe(ts: TextServer, rid: RID, cran: Vector2i, index: int) -> Rect2:
+	var dim := ts.font_get_glyph_size(rid, cran, index)
+	if dim.x <= 0.0 or dim.y <= 0.0: return Rect2()
+	var boite := Rect2(ts.font_get_glyph_offset(rid, cran, index), dim)
+	var n := ts.font_get_glyph_texture_idx(rid, cran, index)
+	var image: Image = ts.font_get_texture_image(rid, cran, n) if n >= 0 else null
+	var uv := Rect2i(ts.font_get_glyph_uv_rect(rid, cran, index))
+	if image == null or image.is_empty() or uv.size.x <= 0 or uv.size.y <= 0 or not Rect2i(Vector2i.ZERO, image.get_size()).encloses(uv): return boite
+	var rangees := PackedFloat32Array()
+	var colonnes := PackedFloat32Array()
+	rangees.resize(uv.size.y)
+	colonnes.resize(uv.size.x)
+	for y in uv.size.y:
+		for x in uv.size.x:
+			var a := image.get_pixel(uv.position.x + x, uv.position.y + y).a
+			rangees[y] = maxf(rangees[y], a)
+			colonnes[x] = maxf(colonnes[x], a)
+	var bords := func(profil: PackedFloat32Array) -> Vector2:
+		var premier := -1
+		var dernier := -1
+		for i in profil.size():
+			if profil[i] > 0.04:
+				if premier < 0: premier = i
+				dernier = i
+		return Vector2(-1, -1) if premier < 0 else Vector2(premier + 1.0 - profil[premier], dernier + profil[dernier])
+	var bv: Vector2 = bords.call(rangees)
+	var bh: Vector2 = bords.call(colonnes)
+	if bv.x < 0.0 or bh.x < 0.0: return boite
+	var echelle := Vector2(dim.x / uv.size.x, dim.y / uv.size.y)
+	return Rect2(boite.position + Vector2(bh.x, bv.x) * echelle, Vector2(bh.y - bh.x, bv.y - bv.x) * echelle)
+
+## Origine du tracé (draw_string) qui pose le centre de l'encre de `texte` sur `centre` (mêmes unités que `centre`).
+static func origine_centree(police: Font, texte: String, corps: int, centre: Vector2) -> Vector2:
+	return centre - boite_encre(police, texte, corps).get_center()
+
+## Place un Label (une ligne, aligné en haut à gauche) pour que le centre de l'encre de son texte tombe sur `centre`
+## (pixels du parent). Le Label trace sa ligne de base à « marge haute du style + ascent de sa police ».
+static func centrer_encre(label: Label, centre: Vector2) -> Label:
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.clip_text = false
+	var police := label.get_theme_font("font")
+	var corps := label.get_theme_font_size("font_size")
+	var style := label.get_theme_stylebox("normal")
+	var marge := style.get_offset() if style != null else Vector2.ZERO
+	var bords := style.get_minimum_size() if style != null else Vector2.ZERO
+	label.size = Vector2(police.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x + 2.0, police.get_height(corps)) + bords
+	label.position = origine_centree(police, label.text, corps, centre) - Vector2(0.0, police.get_ascent(corps)) - marge
+	return label
+
+## Lettre de Niveau (Anton, gras) centrée sur `centre` (unités du gabarit, dans `parent`, son rond). Renvoie le Label.
+static func lettre_centree(parent: Control, centre: Vector2, texte: String, taille_police: int, encre: Color, police: Font = Charte.TITRE_FICHE) -> Label:
+	var t := C.label(texte, taille_police, encre, true, 800)
+	t.add_theme_font_override("font", police)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.tooltip_text = t.text
+	parent.add_child(t)
+	centrer_encre(t, centre * C.density)
+	t.set_meta("centre_encre", t.position)
+	t.position = t.position.round()
+	return t
+
+## Calage au pixel. Le moteur arrondit la position de chaque Control dans son parent (réglage
+## gui/common/snap_controls_to_pixels) : la lettre ne tombe que sur un pixel entier de son rond, jusqu'à un
+## demi-pixel du centre voulu. Le rond grandit ou rapetisse donc d'au plus un pixel, autant en largeur qu'en hauteur
+## (il reste rond), pour que son centre rejoigne au mieux celui de l'encre ; chaque lettre est posée sur son pixel.
+## `parts` : place voulue du centre de chaque lettre, en fraction de la taille du rond. Renvoie l'écart de taille.
+static func caler_rond(fond: Control, lettres: Array, parts: Array) -> float:
+	var ideal: Array = lettres.map(func(t: Label) -> Vector2: return t.get_meta("centre_encre", t.position))
+	var meilleur := 0.0
+	var pire_meilleur := INF
+	for pas in range(-32, 33):
+		var delta := float(pas) / 32.0
+		var pire := 0.0
+		for k in lettres.size():
+			var p: Vector2 = (ideal[k] as Vector2) + (parts[k] as Vector2) * delta
+			pire = maxf(pire, maxf(absf(p.x - roundf(p.x)), absf(p.y - roundf(p.y))))
+		if pire < pire_meilleur - 0.001 or (absf(pire - pire_meilleur) <= 0.001 and absf(delta) < absf(meilleur)):
+			pire_meilleur = pire
+			meilleur = delta
+	fond.size += Vector2(meilleur, meilleur)
+	# Le rond reste rond : rayon d'au moins la demi-hauteur nouvelle.
+	var style := fond.get_theme_stylebox("panel") as StyleBoxFlat
+	if style and fond.has_theme_stylebox_override("panel"):
+		var rayon := ceili(minf(fond.size.x, fond.size.y) / 2.0)
+		if style.corner_radius_top_left < rayon and style.corner_radius_top_left * 2 + 2 >= int(minf(fond.size.x, fond.size.y)):
+			style.set_corner_radius_all(rayon)
+	for k in lettres.size():
+		var t: Label = lettres[k]
+		t.position = ((ideal[k] as Vector2) + (parts[k] as Vector2) * meilleur).round()
+	return meilleur
 
 ## Palier écrit dans une pilule (choix B de Léo). Renvoie la largeur posée.
 static func poser_palier(parent: Control, x: float, centre_y: float, pal: Dictionary, taille: int, largeur_max: float, nom: String = "") -> float:
@@ -206,8 +340,8 @@ static func qualites_largeur(p: Dictionary) -> float:
 	var l: Variant = k.get("qualitesLargeur") if k is Dictionary else null
 	return float(l) if K.number(l) else 0.0
 
-## Lettre d'une note sur l'échelle du Niveau : {bas, haut} (indices de LETTRES, -1 si inconnue ; bas < haut = staff
-## pas sûr). `note` : valeur cachée (note au poste, Niveau au rôle) ou -1 si le staff ne la connaît pas ; il l'estime
+## Lettre d'une note sur l'échelle du Niveau : {bas, haut} (indices de LETTRES, -1 si inconnue ; bas == haut
+## toujours depuis le 04/12/2026 : une seule lettre, l'estimation du staff). `note` : valeur cachée (note au poste, Niveau au rôle) ou -1 si le staff ne la connaît pas ; il l'estime
 ## alors d'après la fourchette d'observation du joueur, aux postes qu'il connaît seulement (`familiarite` ≥ Confirmé).
 ## `cle` : nom de la note (sans effet sur l'erreur : une seule erreur fixe du staff par joueur, celle du Niveau).
 static func lettre_note(model: Dictionary, p: Dictionary, note: float, notre: bool, cle: String, familiarite: int = Familiarite.NATUREL) -> Dictionary:
@@ -229,18 +363,17 @@ static func lettre_note(model: Dictionary, p: Dictionary, note: float, notre: bo
 		demi = maxf(q, (float(bn.max) - float(bn.min)) / 2.0)
 	return paire(v, demi, ref)
 
-## Règle de la pastille double (25/11) : jamais plus de DEUX lettres VOISINES. Staff sûr (incertitude < un demi-cran) :
-## une lettre, celle de l'estimation ; sinon les deux lettres qui encadrent l'estimation (« B/B+ »). La lettre seule du
-## même joueur (Niveau, tri) est toujours l'une des deux.
+## Une seule note, toujours (décision de Léo, 04/12/2026, remplace la pastille double du 25/11) : la lettre de
+## l'estimation du staff, même quand il connaît mal le joueur (« c'est normal »), sans « ? » ni signe. Elle peut être
+## fausse (erreur fixe du staff, milieu d'une fourchette d'observation décalé par le moteur) et se corrige quand le
+## staff apprend. `demi` (incertitude) ne change plus la lettre ; gardé pour les appels existants. Rendu {bas, haut}
+## avec bas == haut.
 static func paire(v: float, demi: float, ref: float) -> Dictionary:
-	var x := REFERENCE + (v - ref) / PAS
 	var seule := indice(v, ref)
-	if demi * 0.7 < PAS / 2.0: return {"bas": seule, "haut": seule}
-	var bas := clampi(floori(x), 0, LETTRES.size() - 2)
-	return {"bas": bas, "haut": bas + 1}
+	return {"bas": seule, "haut": seule}
 
-## Niveau du joueur en lettre {bas, haut} : même calcul que « son rôle » (Niveau calculé, même erreur du staff), double
-## quand le staff n'est pas sûr (qualités en fourchette, joueur observé de loin).
+## Niveau du joueur en lettre {bas, haut} (bas == haut) : même calcul que « son rôle » (Niveau calculé, même erreur du
+## staff) ; une seule lettre même quand le staff connaît mal le joueur (qualités en fourchette, observé de loin).
 static func lettre_niveau(model: Dictionary, p: Dictionary, notre: bool) -> Dictionary:
 	var nc: Variant = p.get("niveauCalcule")
 	var note := -1.0
@@ -254,7 +387,7 @@ static var modele: Dictionary = {}
 static func _modele(model: Dictionary = {}) -> Dictionary:
 	return model if not model.is_empty() else modele
 
-## Niveau ou Potentiel d'un joueur en texte de lettre (« B », « B/B+ », « ? »), jamais un chiffre du moteur.
+## Niveau ou Potentiel d'un joueur en texte de lettre (« B », « ? »), jamais un chiffre du moteur.
 static func texte_champ(p: Dictionary, champ: String, notre: bool, model: Dictionary = {}) -> String:
 	var m := _modele(model)
 	if champ == "potential": return texte_lettre(int(resume(m, p, notre).potentiel))
@@ -268,7 +401,7 @@ static func lettre_champ(p: Dictionary, champ: String, notre: bool, model: Dicti
 		return {"bas": i, "haut": i}
 	return lettre_niveau(m, p, notre)
 
-## Valeur MONTRÉE d'un Niveau ou d'un Potentiel sur l'échelle 15-99 : centre de la lettre affichée (milieu d'une double),
+## Valeur MONTRÉE d'un Niveau ou d'un Potentiel sur l'échelle 15-99 : centre de la lettre affichée,
 ## d'après la référence de l'effectif. Pour poser une jauge ou une couleur sans trahir le chiffre du moteur ; null si inconnue.
 static func valeur_montree(p: Dictionary, champ: String, notre: bool, model: Dictionary = {}) -> Variant:
 	var m := _modele(model)
@@ -276,7 +409,7 @@ static func valeur_montree(p: Dictionary, champ: String, notre: bool, model: Dic
 	if r < 0.0: return null
 	return reference_effectif(m) + (r - REFERENCE) * PAS
 
-## Valeur de tri d'un Niveau ou d'un Potentiel : la lettre MONTRÉE (milieu d'une double), null si inconnue. À lettre égale,
+## Valeur de tri d'un Niveau ou d'un Potentiel : la lettre MONTRÉE, null si inconnue. À lettre égale,
 ## les listes départagent par nom ou identifiant : l'ordre ne trahit jamais le chiffre caché.
 static func tri_champ(p: Dictionary, champ: String, notre: bool, model: Dictionary = {}) -> Variant:
 	var r := rang_lettre(lettre_champ(p, champ, notre, model))
@@ -304,7 +437,7 @@ static func lettre_passee(model: Dictionary, p: Dictionary, valeur: Variant, not
 	if not K.number(valeur): return {"bas": -1, "haut": -1}
 	return lettre_note(model, p, float(valeur) + decalage_niveau(p), notre, "niveau")
 
-## Niveau passé en texte de lettre (« B », « B/B+ »), « — » si inconnu.
+## Niveau passé en texte de lettre (« B »), « — » si inconnu.
 static func texte_passe(model: Dictionary, p: Dictionary, valeur: Variant, notre: bool = true) -> String:
 	var l := lettre_passee(model, p, valeur, notre)
 	return "—" if int(l.bas) < 0 else texte_note(l)
@@ -352,8 +485,8 @@ static func texte_note(l: Dictionary) -> String:
 static func largeur_note(l: Dictionary, taille: float) -> float:
 	return taille * (1.9 if int(l.get("bas", -1)) >= 0 and int(l.get("bas", -1)) != int(l.get("haut", -1)) else 1.0)
 
-## Pastille de la note : ronde (lettre sûre, même dessin que le Niveau) ou double (« B/A » : deux moitiés aux couleurs
-## des deux lettres, staff pas sûr). Méta « lettre » = texte_note. Renvoie le nœud posé.
+## Pastille de la note : ronde, même dessin que le Niveau (la forme double « B/A » ne sert plus
+## depuis le 04/12/2026 : `paire` rend toujours une seule lettre). Méta « lettre » = texte_note. Renvoie le nœud posé.
 static func pastille_note(parent: Control, x: float, centre_y: float, l: Dictionary, taille: float, nom: String = "") -> Control:
 	var b := int(l.get("bas", -1))
 	var h := int(l.get("haut", -1))
@@ -370,16 +503,19 @@ static func pastille_note(parent: Control, x: float, centre_y: float, l: Diction
 	fond.set_meta("incertaine", true)
 	var gauche := D.rect(fond, Rect2(0, 0, w / 2.0 + taille * 0.25, taille), couleur(b), ceili(taille / 2.0))
 	gauche.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	D.rect(fond, Rect2(w / 2.0, 0, taille * 0.3, taille), couleur(b)).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var milieu := D.rect(fond, Rect2(w / 2.0, 0, taille * 0.3, taille), couleur(b))
+	milieu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	D.rect(fond, Rect2(w / 2.0 - 1.0, taille * 0.18, 2.0, taille * 0.64), Color(Charte.ENCRE, .55)).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lettres: Array = []
 	for k in 2:
 		var i := b if k == 0 else h
-		var t := D.text(fond, w * (0.27 + 0.46 * k), taille * 0.72, texte_lettre(i), int(taille * 0.56), couleur_texte(i), 800, w / 2.0, HORIZONTAL_ALIGNMENT_CENTER)
-		t.add_theme_font_override("font", Charte.TITRE_FICHE)
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lettres.append(lettre_centree(fond, Vector2(w * (0.27 + 0.46 * k), taille / 2.0), texte_lettre(i), int(taille * 0.56), couleur_texte(i)))
+	var delta := caler_rond(fond, lettres, [Vector2(0.27, 0.5), Vector2(0.73, 0.5)])
+	gauche.size.y += delta
+	milieu.size.y += delta
 	return fond
 
-## Pastille dans un conteneur (HBox, VBox) : « porte » à la taille de la pastille (ronde ou double), pastille dedans.
+## Pastille dans un conteneur (HBox, VBox) : « porte » à la taille de la pastille (ronde), pastille dedans.
 static func porte_pastille(l: Dictionary, taille: float, nom: String = "") -> Control:
 	var porte := Control.new()
 	porte.mouse_filter = Control.MOUSE_FILTER_IGNORE

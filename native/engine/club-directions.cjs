@@ -36,6 +36,10 @@ module.exports=function clubDirections(T,N){
  // Les prêts de jeunes et leurs retours restent à la semaine 0 (tour des semaines fixes).
  let deferred=false;
  const engaged=p=>typeof calIAIndisponible==='function'&&calIAIndisponible(p.id,p);
+ // Ligne du journal sans marque vMarche (worker.cjs) : règles de main, l'indemnité n'est plafonnée qu'à l'accord (execute)
+ // et seul le premier acheteur d'un dossier est examiné.
+ const reglesMain=()=>globalThis.nativeReglesMarcheJournal===0;
+ const marketFee=(p,fee)=>deferred&&!reglesMain()&&typeof calIndemnite==='function'?calIndemnite(p,fee):fee;
  const STRATEGIES=Object.freeze(['vedettes','formateur','rajeunissement','reconstruction','maintien','vente','equilibre']);
  // Pays et réputation de repli quand l'économie des ligues n'est pas chargée.
  const LEAGUES={elite:['france',100],accession:['france',70],nationale:['france',50],prem:['angleterre',92],champ:['angleterre',48],urc:['celte',90],srp:['pacifique',86],'jlo-d1':['japon',78],'jlo-d2':['japon',52],guest:['autre',70]};
@@ -550,7 +554,7 @@ module.exports=function clubDirections(T,N){
   const p=offer.p,seller=offer.seller,x=state().clubs[buyer.id];
   const trueNote=roleNote(p),young=p.age<=21,ageAtSale=p.age;
   // v2 : accord conclu, exécuté au changement de saison (contrat à partir de la saison suivante, indemnité plafonnée).
-  if(deferred){fee=typeof calIndemnite==='function'?calIndemnite(p,fee):fee;calIANouvelAccord(buyer,seller,p,fee,salary,yrs.years);}
+  if(deferred){if(reglesMain()&&typeof calIndemnite==='function')fee=calIndemnite(p,fee);calIANouvelAccord(buyer,seller,p,fee,salary,yrs.years);}
   else{
   seller.players=seller.players.filter(q=>q.id!==p.id);
   seller.cash+=fee;buyer.cash-=fee;
@@ -634,31 +638,38 @@ module.exports=function clubDirections(T,N){
      if(next&&(next.postes.has(offer.p.pos)||engaged(offer.p)))continue;
      const w=wanted(buyer,plan,offer,ctx);if(!w)continue;
      const max=bid(buyer,offer,w,ctx),salary=salaryFor(buyer,offer,w,ctx);
-     if(!affordable(buyer,Math.min(max,offer.ask),salary,next))continue;
+     if(!affordable(buyer,marketFee(offer.p,Math.min(max,offer.ask)),salary,next))continue;
      if(!best||w.score>best.w.score||w.score===best.w.score&&offer.p.id<best.offer.p.id)best={buyer,offer,w,max,salary,ctx};
     }
     if(best)(bids.get(best.offer.p.id)??bids.set(best.offer.p.id,[]).get(best.offer.p.id)).push(best);
    }
    let signed=0;
+   // Les offres et demandes brutes servent à départager les dossiers et à négocier.
+   // Le plafond s'applique à l'indemnité utilisée pour la trésorerie et le paiement.
    const contests=[...bids.values()].sort((a,b)=>Math.max(...b.map(x=>x.max))-Math.max(...a.map(x=>x.max))||a[0].offer.p.id.localeCompare(b[0].offer.p.id));
    for(const group of contests){
     const live=group.filter(g=>!busy.has(g.buyer.id)&&!busy.has(g.offer.seller.id)&&g.offer.seller.players.some(q=>q.id===g.offer.p.id));
     if(!live.length)continue;
     live.sort((a,b)=>b.max+b.salary*20-(a.max+a.salary*20)||a.buyer.id-b.buyer.id);
-    const win=live[0],second=live[1],ask=win.offer.ask,seller=win.offer.seller;
-    if(second){count('concurrence',second.buyer.id,live.length-1);}
-    // Négociation : le vendeur pressé coupe la poire en deux, sinon l'écart fait échouer.
-    let fee=null;
-    if(win.max>=ask)fee=Math.min(win.max,Math.max(ask,second?second.max+10000:ask));
-    else if(plans.get(seller.id)==='vente'&&win.max>=ask*.8)fee=Math.round((win.max+ask)/20000)*10000;
-    if(fee==null){count('echec-negociation',win.buyer.id);if(ask>=500000)say('Les discussions entre '+win.buyer.name+' et '+seller.name+' pour '+win.offer.p.name+' n’aboutissent pas.',[win.buyer.id,seller.id],false);busy.add(win.buyer.id);continue;}
-    if(!affordable(win.buyer,fee,win.salary,win.ctx.next))continue;
-    if(!accepts(win.offer.p,seller,win.buyer,win.salary)){count('refus-joueur',win.buyer.id);say(win.offer.p.name+' refuse de rejoindre '+win.buyer.name+' : le championnat ne le tente pas.',[win.buyer.id,seller.id],false);busy.add(win.buyer.id);continue;}
-    const yrs=years(win.buyer,win.offer.p,win.ctx);
-    const row=execute(win.buyer,win.offer,fee,win.salary,plans.get(win.buyer.id),win.w.need,win.w,win.ctx,yrs);
-    reports.get(win.buyer.id).bought=(reports.get(win.buyer.id).bought||0)+1;
-    reports.get(seller.id).sold=(reports.get(seller.id).sold||0)+1;
-    busy.add(win.buyer.id);busy.add(seller.id);done.push(row);signed++;
+    if(live[1])count('concurrence',live[1].buyer.id,live.length-1);
+    for(let i=0;i<live.length;i++){
+     if(i>0&&reglesMain())break;
+     const win=live[i],second=live[i+1],ask=win.offer.ask,seller=win.offer.seller;
+     // Négociation : le vendeur pressé coupe la poire en deux, sinon l'écart fait échouer.
+     let fee=null;
+     if(win.max>=ask)fee=Math.min(win.max,Math.max(ask,second?second.max+10000:ask));
+     else if(plans.get(seller.id)==='vente'&&win.max>=ask*.8)fee=Math.round((win.max+ask)/20000)*10000;
+     if(fee==null){count('echec-negociation',win.buyer.id);if(ask>=500000)say('Les discussions entre '+win.buyer.name+' et '+seller.name+' pour '+win.offer.p.name+' n’aboutissent pas.',[win.buyer.id,seller.id],false);busy.add(win.buyer.id);continue;}
+     fee=marketFee(win.offer.p,fee);
+     if(!affordable(win.buyer,fee,win.salary,win.ctx.next))continue;
+     if(!accepts(win.offer.p,seller,win.buyer,win.salary)){count('refus-joueur',win.buyer.id);say(win.offer.p.name+' refuse de rejoindre '+win.buyer.name+' : le championnat ne le tente pas.',[win.buyer.id,seller.id],false);busy.add(win.buyer.id);continue;}
+     const yrs=years(win.buyer,win.offer.p,win.ctx);
+     const row=execute(win.buyer,win.offer,fee,win.salary,plans.get(win.buyer.id),win.w.need,win.w,win.ctx,yrs);
+     reports.get(win.buyer.id).bought=(reports.get(win.buyer.id).bought||0)+1;
+     reports.get(seller.id).sold=(reports.get(seller.id).sold||0)+1;
+     busy.add(win.buyer.id);busy.add(seller.id);done.push(row);signed++;
+     break;
+    }
    }
    if(!signed)break;
   }
