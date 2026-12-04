@@ -57,7 +57,7 @@ function factory(){
   if(typeof nativeClubBudget==='undefined'||typeof nativeClubBudget.leviers!=='function')return f;
   const reste=f.remainingWeeks,q=f.facility,devis=q&&!q.used&&q.affordable!==false?q.cost:null,b=f.budget;
   const common={reste,formationHebdo:academy,devis,masseHebdo:wage};
-  f.levers=b?nativeClubBudget.leviers({...common,objectif:'proprietaire',solde:b.resultatPrevu+(partner-academy-upkeep)*reste+(b.proprietaire?.enveloppe||0),
+  f.levers=b?nativeClubBudget.leviers({...common,objectif:'proprietaire',solde:b.resultatPrevu+(b.apportExceptionnel||0)+(partner-academy-upkeep)*reste+(b.proprietaire?.enveloppe||0),
    coutSalaire:52/b.semainesDePaie*(1+nativeClubBudget.COTISATIONS),amende:b.amendePrevue||0,depassement:Math.max(0,-(b.margePlafond??0),-(b.margeRecettes??0))})
    :nativeClubBudget.leviers({...common,objectif:'tresorerie',solde:f.baseForecast+HOME_GATE*homeLeft()});
   return f;
