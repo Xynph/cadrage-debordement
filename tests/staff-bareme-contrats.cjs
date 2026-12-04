@@ -109,7 +109,7 @@ test('C19b 6 — ancienne sauvegarde : renfort signé avant la séance, payé pa
   assert.ok(paiements[0].amount > 0);
 });
 
-test('C19b 7 — séance du nouveau code : chaque renfort payé une seule fois, quels que soient la cible et l’ordre des signatures', () => {
+test('C19b 7 — séance du nouveau code : renfort signé après la séance non repayé, second renfort (cible montée ensuite) payé par son contrat', () => {
   const h = harnais();
   try {
     const { id: premier, forfait } = renfortCoaching(h);
@@ -120,7 +120,6 @@ test('C19b 7 — séance du nouveau code : chaque renfort payé une seule fois, 
     const second = h.lire('nativeSystems.domain("staffServices").project().services.find(s => s.id === "coaching").enPlus').find(x => x !== premier);
     assert.ok(second, 'un second renfort');
     engager(h, second);
-    const ordinaire = () => h.lire('budgetFinance(0, 0, 0).budget.staffHebdo');
     h.call('finish_round');
     const paiements = h.lire('S.staffEmployment.payments');
     const forfaits = h.lire('S.ledger.filter(e => e.title.includes("postes en plus")).map(e => e.amount)');
