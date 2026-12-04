@@ -291,11 +291,12 @@ func verifier_marge_actu(fenetre: Control, quand: String) -> void:
 	var carte: Control = fenetre.card
 	var panneau := n(carte, "ContinueProgressNews")
 	var image := n(carte, "ContinueProgressNewsImage")
+	# Marge gauche de la colonne de texte : écart entre l'image et le titre (bord gauche de la colonne).
+	var gauche := n(carte, "ContinueProgressNewsTitle").get_global_rect().position.x - image.get_global_rect().end.x
 	for nom: String in ["ContinueProgressNewsTitle", "ContinueProgressNewsLead", "ContinueProgressNewsClub", "ContinueProgressNewsClub2"]:
 		var l := n(carte, nom) as Label
 		if l == null or not l.is_visible_in_tree() or l.text.is_empty(): continue
 		var r := l.get_global_rect()
-		var gauche := r.position.x - image.get_global_rect().end.x
 		var droite := panneau.get_global_rect().end.x - r.end.x
 		check(gauche > 0.0 and droite >= gauche - 0.5, "%s : marge droite de %s (%.1f px, gauche %.1f px)" % [quand, nom, droite, gauche])
 
