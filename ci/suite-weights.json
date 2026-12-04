@@ -466,6 +466,7 @@
       "tests/godot-une-seule-note.cjs": 140,
       "tests/godot-tris-lettre.cjs": 103,
       "tests/godot-tris-lettre-bilan.cjs": 30,
+      "tests/godot-defauts-1280.cjs": 110,
       "tests/godot-confrontations-directes.cjs": 201,
       "tests/godot-conseil-adjoint.cjs": 289,
       "tests/godot-consignes-match.cjs": 366,
