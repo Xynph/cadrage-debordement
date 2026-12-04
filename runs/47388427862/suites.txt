@@ -1,0 +1,16 @@
+tests/continuer-evenement-monde.cjs
+tests/continuer-journal-marque-contrats.cjs
+tests/intersaison-continuer.cjs
+tests/coupures-courrier-mars-monde.cjs
+tests/courrier-bilan-staff-sauts-de-ligne.cjs
+tests/courrier-mercato.cjs
+tests/courrier-mise-au-plancher.cjs
+tests/courriers-dettes-monde.cjs
+tests/international-courrier-depart-club.cjs
+tests/international-courrier-hote-archive-monde.cjs
+tests/montants-courrier-et-montee.cjs
+tests/presse-blocages-conference.cjs
+tests/presse-calendrier-fm.cjs
+tests/presse-derby-monde.cjs
+tests/presse-promesses-monde.cjs
+tests/presse-sans-gabarit.cjs
