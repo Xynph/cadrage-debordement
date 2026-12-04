@@ -32,14 +32,14 @@ for(const [label,raw] of [
  ['balise',[{id:'pres-1',name:'<b>Président</b>'}]],
  ['liste vide',[]],
  ['objet au lieu d’une liste',{'pres-1':'Président Test'}],
-])assert.throws(()=>media.analyse(archive({...base,boards:raw}),world),/Pack refusé/,label);
+])assert.throws(()=>media.analyse(archive({...base,boards:raw}),world),/Fichier refusé/,label);
 // Nom de base inventé, stable, le même que celui du moteur ; remplacement d'affichage.
 {const n=boards.baseName('pres-0',world);assert.ok(typeof n==='string'&&n.length>3);assert.equal(boards.baseName('pres-0',world),n);
  assert.notEqual(boards.baseName('ds-0',world),n);
  const pairs=boards.replacements(boards.ingest(rubric,world).boards,world);
  assert.deepEqual(pairs.map(p=>p[1]),rubric.map(r=>r.name));assert.equal(pairs[0][0],n);
  assert.ok(boards.validateInstalled(boards.ingest(rubric,world).boards,world));
- assert.throws(()=>boards.validateInstalled({'pres-0':{name:'X Test',extra:1}},world),/Pack refusé/);}
+ assert.throws(()=>boards.validateInstalled({'pres-0':{name:'X Test',extra:1}},world),/Fichier refusé/);}
 // Conversion du fichier de collecte (forme de pack/directions.json, noms inventés).
 {const file={format:'rugby-legacy-directions-reelles',version:1,saison:'2026/27',clubs:[
   {clubId:0,president:{name:'Président Test Zéro',role:'Président',source:'https://exemple.test',date:'2026-11-12'},directeurSportif:{name:'Directeur Test Zéro',role:'Directeur sportif',cree:true},entraineur:{name:'Entraîneur Test',role:'Manager'}},
@@ -47,6 +47,6 @@ for(const [label,raw] of [
  const list=boards.fromDirections(file);
  assert.deepEqual(list,rubric,'président et directeur sportif seulement, sans rôle ni source');
  assert.equal(media.analyse(archive({...base,boards:list}),world).meta.counts.boards,3,'rubrique convertie acceptée');
- assert.throws(()=>boards.fromDirections({format:'autre',version:1,clubs:[]}),/Pack refusé/);}
+ assert.throws(()=>boards.fromDirections({format:'autre',version:1,clubs:[]}),/Fichier refusé/);}
 fs.rmSync(root,{recursive:true,force:true});
 console.log('PASS rubrique boards : présidents et directeurs sportifs par identifiant, refus, nom de base, remplacement');

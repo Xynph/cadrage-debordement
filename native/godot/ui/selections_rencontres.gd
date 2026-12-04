@@ -310,7 +310,9 @@ static func vue(app: Control, parent: Control, edition: Dictionary, noms: Dictio
 	var corps := C.v(0)
 	corps.name = "InternationalFixtureRows"
 	var liste: Array = _agenda()._liste_defilante(_entetes(), corps)
-	liste[1].name = "InternationalFixtureScroll"
+	var defile: ScrollContainer = liste[1]
+	defile.name = "InternationalFixtureScroll"
+	defile.follow_focus = true
 	page.add_child(liste[0])
 	if visibles.is_empty():
 		corps.add_child(_agenda()._vide())
@@ -319,7 +321,7 @@ static func vue(app: Control, parent: Control, edition: Dictionary, noms: Dictio
 	var cible: Control = _groupes(app, corps, visibles, ma_couleur)
 	# Styles posés ici : le style hérité de la page ne repasse pas dessus.
 	Visuel.marquer(page)
-	_montrer(app, liste[1], corps, cible)
+	_montrer(app, defile, corps, cible)
 
 ## Ouverture sur le groupe du prochain match ; quand la fin de liste est courte, le défilement s'arrête sur le haut d'une
 ## ligne ou d'un bandeau (jamais une ligne coupée en haut de la liste).

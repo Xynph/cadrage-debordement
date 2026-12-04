@@ -184,7 +184,6 @@ static func render(app: Control) -> bool:
 	if app.route=="Bureau":
 		layout.set_meta("immersive_office_match_status",app.minibar)
 		Entete._position_office_match_status(app.minibar,layout.scale.y)
-	if not hors_coque: _pack_warning(app,content,layout)
 	if canvas_script==null and not immersive_match: Entete._subnavigation(content, app)
 	app.body_scroll = ScrollContainer.new()
 	app.body_scroll.name = "CareerWorkspace"
@@ -291,39 +290,6 @@ static func _fit_layout(root: Control, layout: Control, reference: Vector2) -> v
 		var match_status: Label = layout.get_meta("immersive_office_match_status")
 		Entete._position_office_match_status(match_status,factor)
 		Entete._sync_office_props(match_status)
-	if layout.has_meta("immersive_pack_warning"):
-		_fit_pack_warning(layout.get_meta("immersive_pack_warning"),factor)
-
-static func _pack_warning(app: Control, parent: Container, layout: Control) -> void:
-	var row := C.h(16)
-	app.PackViews.missing_warning(app,row,"career")
-	if row.get_child_count()==0:
-		row.free()
-		return
-	var banner := PanelContainer.new()
-	banner.name = "ImmersivePackWarning"
-	banner.add_theme_stylebox_override("panel",C.box(C.Charte.VOILE_DORE,Color.TRANSPARENT,16,8))
-	parent.add_child(banner)
-	banner.add_child(row)
-	Legacy.apply(row,app.accent)
-	for child in row.get_children():
-		if child is Control: child.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		if child is Label:
-			C.fill(child)
-			child.add_theme_color_override("font_color",C.ALERT)
-	layout.set_meta("immersive_pack_warning",row)
-	_fit_pack_warning(row,layout.scale.y)
-
-static func _fit_pack_warning(row: HBoxContainer, factor: float) -> void:
-	var minimum_font := ceili(14.0/factor)
-	for child in row.get_children():
-		if child is Label:
-			child.add_theme_font_size_override("font_size",maxi(C.px(20),minimum_font))
-		elif child is Button:
-			child.add_theme_font_size_override("font_size",maxi(C.px(22),minimum_font))
-			child.custom_minimum_size.y = maxf(C.px(44),36.0/factor)
-			var focus := child.get_theme_stylebox("focus") as StyleBoxFlat
-			if focus!=null: focus.set_border_width_all(maxi(2,ceili(2.0/factor)))
 
 static func _is_training(app: Control) -> bool:
 	return app.route=="Préparation" and app.management_ui.get("preparation",{}).get("tab",0)==2

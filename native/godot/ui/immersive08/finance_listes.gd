@@ -143,7 +143,7 @@ static func _transfers(app: Control, canvas: Control, zone: Rect2, ledger: Array
 	var payroll := P.payroll(app.model)
 	y += 20
 	Pieces.tuile(card, Rect2(23, y, tuile_w, 84), "%d" % int(comptes.end_of_season), "Fin de saison", Pieces.ORANGE if int(comptes.end_of_season) > 0 else Charte.IVOIRE, "FinanceTransferEnding", 30, "", "clock", true, func(): F._open_wages(app, true))
-	Pieces.tuile(card, Rect2(23 + tuile_w + 12, y, tuile_w, 84), G.salary_amount(payroll.players_weekly), "Joueurs", Pieces.BLEU, "FinanceTransferPayroll", 30, "", "people", true, func(): F._open_wages(app, false))
+	Pieces.tuile(card, Rect2(23 + tuile_w + 12, y, tuile_w, 84), G.salary_amount(payroll.players_weekly), "Joueurs " + G.salary_period(true), Pieces.BLEU, "FinanceTransferPayroll", 30, "", "people", true, func(): F._open_wages(app, false))
 	y += 104
 	Brique._bouton(card, Rect2(23, y, largeur - 46, 44), "Salaires et échéances", func(): F._open_wages(app, false), "lien", "arrow", "FinanceTransferContracts")
 

@@ -27,14 +27,17 @@ test('relevé du groupe chaque semaine jouée, prochain match de chaque club',()
   // Prochain match : chaque club des tableaux publiés a le sien, daté, jamais contre lui-même.
   const ids=new Set(m.leagues.flatMap(l=>l.rows.map(r=>String(r.id))));
   const prochains=m.clubNext||{};
+  const aujourdhui=m.meta.calendarToday;
+  assert.match(aujourdhui,/^\d{4}-\d{2}-\d{2}$/,'date de la carrière disponible');
   const autres=[...ids].filter(id=>id!==String(m.club.id)&&prochains[id]);
   assert.ok(autres.length>=10,'prochain match connu pour les autres clubs ('+autres.length+')');
   for(const id of autres){const p=prochains[id];
    assert.match(p.date,/^\d{4}-\d{2}-\d{2}$/);assert.notEqual(String(p.opponent.id),id);assert.equal(typeof p.home,'boolean');
-   assert.ok(!m.meta.calendarToday||p.date>=m.meta.calendarToday.slice(0,10)||true);}
+   assert.ok(p.date>=aujourdhui,`club ${id} : prochain match ${p.date} antérieur au ${aujourdhui}`);}
   // Notre prochain match concorde avec le calendrier du club.
   const notre=prochains[String(m.club.id)],calendrier=m.calendar.find(f=>!f.played);
-  if(notre&&calendrier)assert.equal(notre.date,calendrier.date,'même prochain match que le calendrier');
+  assert.ok(notre&&calendrier,'prochain match du club présent dans les deux vues');
+  assert.equal(notre.date,calendrier.date,'même prochain match que le calendrier');
   // Un club qui ne nous joue pas : son adversaire n'est pas nous.
   assert.ok(autres.some(id=>String(prochains[id].opponent.id)!==String(m.club.id)),'au moins un club ne nous joue pas');
   for(let i=0;i<3&&m.meta.phase!=='ended';i++)m=jouer(m,call);

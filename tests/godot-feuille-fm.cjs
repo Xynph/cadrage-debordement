@@ -1,0 +1,34 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const godot = process.env.CD_GODOT_EXE || process.env.CD_GODOT_EXECUTABLE;
+
+test('Feuille de match « comme FM » dans le vrai jeu Godot', { skip: !godot && 'SDK Godot requis' }, () => {
+const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-feuille-fm-'));
+try {
+  const resultat = spawnSync(godot, [
+    '--headless', '--max-fps', '120', '--audio-driver', 'Dummy',
+    '--path', path.resolve(__dirname, '../native/godot'),
+    '--script', path.join(__dirname, 'godot-feuille-fm.gd'),
+  ], {
+    windowsHide: true,
+    encoding: 'utf8',
+    timeout: 540000,
+    env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil },
+  });
+  const journal = (resultat.stdout || '') + (resultat.stderr || '');
+  console.log(journal);
+  if (resultat.error) throw resultat.error;
+  assert.equal(resultat.status, 0, journal);
+  assert.match(journal, /FEUILLE FM \d+ controles, 0 echec/);
+  assert.doesNotMatch(journal, /SCRIPT ERROR|Parse Error/);
+} finally {
+  fs.rmSync(profil, { recursive: true, force: true });
+}
+});

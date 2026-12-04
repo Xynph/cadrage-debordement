@@ -90,6 +90,7 @@ var status: Label
 var minibar: Label
 var waiting := false
 var connection_error := false
+var _reconnexion_en_cours := false
 var last_error := ""
 var pending_route := ""
 var queued_action: Dictionary = {}
@@ -423,10 +424,11 @@ func _prepare_dialog(dialog: AcceptDialog, width: int) -> void:
 func pause_menu() -> void:
 	MainDialogues.pause_menu(self)
 
-## Réglages : en carrière, l'écran « Réglages » de la coque (règle « jamais de petite fenêtre ») ; hors carrière
-## (accueil, création, packs), la fenêtre des paramètres.
+## Depuis l'Accueil, ouvre la page Paramètres. En carrière, la coque ouvre l'écran Réglages.
 func settings() -> void:
-	if _has_career() and route not in ["Accueil", "Création", "Packs"]: _navigate("Réglages")
+	if route == "Accueil":
+		preload("res://ui/immersive08/accueil_pages.gd").ouvrir(self, "parametres")
+	elif _has_career() and route not in ["Création", "Packs"]: _navigate("Réglages")
 	else: preferences_window()
 
 ## Fenêtre des paramètres (hors carrière). Même contenu que l'écran Réglages (preferences_dialog.gd, _fill) :
@@ -487,8 +489,14 @@ func match_in_progress() -> bool:
 	var cadence: Variant = model.get("meta",{}).get("calendarCadence")
 	return not (cadence is Dictionary and bool(cadence.get("resultConfirmed",false)))
 
+func match_resumes_in_play() -> bool:
+	var avis: Variant = model.get("meta", {}).get("matchResumeNotice")
+	return avis is Dictionary and avis.get("kind") == "en-match"
+
 func request_quit() -> void:
-	if match_in_progress(): confirm("Quitter pendant le match", QUIT_DURING_MATCH_TEXT, _close, true)
+	if match_in_progress():
+		var texte := "Le match est en cours. Si tu quittes maintenant, tu reprendras en pause à la dernière minute enregistrée." if match_resumes_in_play() else QUIT_DURING_MATCH_TEXT
+		confirm("Quitter pendant le match", texte, _close, true)
 	else: _close()
 
 func _close(exit_code: int = 0) -> void:
@@ -515,9 +523,13 @@ func _input(event: InputEvent) -> void:
 		command_wait_overlay.handle_key(event)
 		get_viewport().set_input_as_handled()
 
-## Échap à la création (carrière chargée ou non) : packs comme leur « Retour », étape 2 vers l'étape 1.
+## Échap hors coque : packs ouverts depuis l'Accueil ou la création, et étape 2 vers l'étape 1.
 func _echap_creation() -> bool:
-	if route == "Packs" and (not _has_career() or pack_manager.return_route == "Création"):
+	var pages = preload("res://ui/immersive08/accueil_pages.gd")
+	if pages.depuis_creation(self):
+		pages.fermer(self)
+		return true
+	if route == "Packs" and (not _has_career() or pack_manager.return_route in ["Création", "Accueil"]):
 		pack_manager.back()
 		return true
 	if route != "Création" or not is_instance_valid(root_content): return false

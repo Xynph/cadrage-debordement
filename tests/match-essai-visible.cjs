@@ -10,36 +10,60 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { context } = require('./harness.cjs');
+const { context } = require('./monde-harness.cjs');
 const H = require('../native/engine/match-highlights.cjs');
 
 // Niveaux où la 3D joue des temps forts. « aucun » (commentaire seul) est le choix explicite
 // de ne rien regarder : aucun temps fort, par construction.
 const NIVEAUX_MONTRES = ['resume', 'cles', 'etendus', 'dynamique', 'integral'];
 
-function jouer(club) {
-  const { run } = context();
+function debuter(run) {
+  // Le scénario porte sur le match. Partir de la première rencontre du club au calendrier Monde.
+  run(`{
+    const semaines = S.worldMode.fixtures.filter(f => [f.homeId, f.awayId].includes(S.club)).map(f => f.week);
+    S.round = Math.min(...semaines);
+  }`);
+  assert.ok(run('Number.isInteger(S.round) && !!nextMatch()'), 'première rencontre du club en Monde');
+  run('beginMatch()');
   // Météo fixée à « sec » (docs/meteo-match-20261116.md) : ce test vérifie la mise en scène des essais, pas
   // la météo ; sous la pluie le ballon porté et les mêlées changent de fréquence selon les graines. Les effets
   // de la météo sont mesurés dans tests/meteo-match.cjs.
-  run(`start(${club}); beginMatch(); if(S.live.weatherVersion===1){S.live.weather='Sec';S.live.meteo={pluie:0,vent:0,chaleur:0,terrain:'souple'}} continueMatch();`);
-  for (let i = 0; i < 800 && !run('S.live.finished'); i++) run('if (S.live.paused) continueMatch(); presentationTick(S.live);');
-  assert.equal(run('S.live.finished'), true);
-  const events = JSON.parse(run('JSON.stringify(S.live.events)'));
-  const tries = JSON.parse(run('JSON.stringify(S.live.tries)'));
-  // Scène 3D de chaque essai, telle que la projection du direct la lit (curseur de présentation).
-  const scenes = {};
-  events.forEach((e, i) => {
-    if (e.scene?.kind !== 'try') return;
-    scenes[i] = JSON.parse(run(`(()=>{const l=S.live,p=playback(l),c=p.cursor;p.cursor=${i};try{return JSON.stringify(matchScene(l))}finally{p.cursor=c}})()`));
-  });
-  return { club, events, tries, scenes };
+  run(`if(S.live.weatherVersion===1){S.live.weather='Sec';S.live.meteo={pluie:0,vent:0,chaleur:0,terrain:'souple'}}`);
+  run('continueMatch()');
+}
+
+function jouer(club) {
+  const monde = context(827381, { club });
+  try {
+    const { run } = monde;
+    debuter(run);
+    for (let i = 0; i < 800 && !run('S.live.finished'); i++) run('if (S.live.paused) continueMatch(); presentationTick(S.live);');
+    assert.equal(run('S.live.finished'), true);
+    const seed = monde.seed();
+    const score = JSON.parse(run('JSON.stringify(S.live.score)'));
+    const events = JSON.parse(run('JSON.stringify(S.live.events)'));
+    const tries = JSON.parse(run('JSON.stringify(S.live.tries)'));
+    // Scène 3D de chaque essai, telle que la projection du direct la lit (curseur de présentation).
+    const scenes = {};
+    events.forEach((e, i) => {
+      if (e.scene?.kind !== 'try') return;
+      scenes[i] = JSON.parse(run(`(()=>{const l=S.live,p=playback(l),c=p.cursor;p.cursor=${i};try{return JSON.stringify(matchScene(l))}finally{p.cursor=c}})()`));
+    });
+    return { club, events, tries, scenes, score, seed };
+  } finally { monde.close(); }
 }
 
 const matchs = [0, 3, 7, 10, 13].map(jouer);
 const essais = m => m.events.map((e, i) => [e, i]).filter(([e]) => e.scene?.kind === 'try');
 // Essai de pénalité (#1315) : 7 points sans marqueur, fait `message` du bloc des lois (scene.loi), joué en plan « penalty-try » (#1322).
 const penalites = m => m.events.filter(e => e.scene?.loi === 'essai-penalite');
+
+function verifierPenalites(live, plans, seed) {
+  const penalitesMontrees = plans.filter(p => p.kind === 'penalty-try');
+  for (const plan of penalitesMontrees) assert.equal(live.events[plan.index].scene?.loi, 'essai-penalite', 'plan d’essai de pénalité = fait du moteur');
+  assert.equal(penalitesMontrees.length, penalites(live).length, `graine ${seed} : chaque essai de pénalité montré`);
+  return penalitesMontrees.length;
+}
 
 test('Les matchs de contrôle marquent des essais, dont au moins un sur ballon porté', () => {
   const total = matchs.reduce((n, m) => n + essais(m).length, 0);
@@ -103,31 +127,67 @@ test('Un essai « sur ballon porté » suit une touche gagnée où le ballon por
 });
 
 test('Le fait « porte » ne change aucun tirage : le témoin qui l’ignore donne le même match', () => {
-  // Témoin : la même conquête sans écrire le fait. Même journal (hors champ), même score.
-  const { run } = context();
-  // Même météo « sec » que `jouer` : sinon le témoin joue la météo tirée et diverge du match réel (écart de test, pas de moteur).
-  run(`start(7); beginMatch(); if(S.live.weatherVersion===1){S.live.weather='Sec';S.live.meteo={pluie:0,vent:0,chaleur:0,terrain:'souple'}} continueMatch();`);
-  run(`(()=>{const origine=contestSetPiece;contestSetPiece=function(...a){const r=origine.apply(this,a);for(const e of S.live.events)if(e.scene)delete e.scene.porte;return r}})()`);
-  for (let i = 0; i < 800 && !run('S.live.finished'); i++) run('if (S.live.paused) continueMatch(); presentationTick(S.live);');
-  const temoin = JSON.parse(run('JSON.stringify({events:S.live.events,score:S.live.score})'));
-  const reel = matchs.find(m => m.club === 7);
-  const sans = events => events.map(e => e.scene ? { ...e, scene: { ...e.scene, porte: undefined } } : e);
-  assert.deepEqual(JSON.parse(JSON.stringify(sans(reel.events))), JSON.parse(JSON.stringify(sans(temoin.events))));
+  const reel = matchs.find(m => m.events.some(e => e.scene?.porte === true));
+  assert.ok(reel, 'au moins une conquête écrit le fait « porte » dans les matchs de contrôle');
+  const monde = context(827381, { club: reel.club });
+  try {
+    const { run } = monde;
+    // Dans la VM témoin, ôter toute l’annotation après le calcul de l’essai, avant le coup d’envoi.
+    const source = run('contestSetPiece.toString()');
+    const annotation = /(?<=scoreTry\(l,\s*side,\s*origin\);)[\s\S]*?(?=\}\s*\}\s*else\s*\{\s*l\.possession\s*=\s*opp;)/u;
+    assert.match(source.match(annotation)?.[0] ?? '', /conquete\.scene\.porte\s*=\s*true/u, 'bloc d’annotation isolé');
+    run(`contestSetPiece = (${source.replace(annotation, '')})`);
+    debuter(run);
+    for (let i = 0; i < 800 && !run('S.live.finished'); i++) run('if (S.live.paused) continueMatch(); presentationTick(S.live);');
+    assert.equal(run('S.live.finished'), true);
+    const temoin = JSON.parse(run('JSON.stringify({events:S.live.events,score:S.live.score})'));
+    assert.ok(temoin.events.every(e => !e.scene || !Object.hasOwn(e.scene, 'porte')), 'le témoin n’écrit jamais le fait');
+    const sansPorte = reel.events.map(e => {
+      if (!e.scene || !Object.hasOwn(e.scene, 'porte')) return e;
+      const { porte, ...scene } = e.scene;
+      return { ...e, scene };
+    });
+    assert.equal(monde.seed(), reel.seed, 'l’écriture du fait ne consomme aucun tirage');
+    assert.deepEqual(temoin.score, reel.score, 'même score final');
+    assert.deepEqual(temoin.events, sansPorte, 'même journal hors annotation');
+  } finally { monde.close(); }
 });
 
 test('Sauvegarde : le fait « porte » est accepté sur une conquête, refusé ailleurs', () => {
-  const { run } = context();
-  run('start(0); beginMatch(); continueMatch();');
-  for (let i = 0; i < 400 && !run('S.live.events.some(e=>e.scene?.kind==="setpiece-win")'); i++) run('if (S.live.paused) continueMatch(); presentationTick(S.live);');
-  run('S.live.events.find(e=>e.scene?.kind==="setpiece-win").scene.porte=true');
-  assert.doesNotThrow(() => run('validateCareer(JSON.parse(JSON.stringify(S)))'));
-  run('S.live.events.find(e=>e.scene&&e.scene.kind!=="setpiece-win").scene.porte=true');
-  assert.throws(() => run('validateCareer(JSON.parse(JSON.stringify(S)))'));
+  const monde = context(827381, { club: 0 });
+  try {
+    // La validation exige que le calendrier international avance avec celui du club.
+    const { run } = monde.toMatch();
+    run('beginMatch(); continueMatch();');
+    for (let i = 0; i < 400 && !run('S.live.events.some(e=>e.scene?.kind==="setpiece-win")'); i++) run('if (S.live.paused) continueMatch(); presentationTick(S.live);');
+    run('S.live.events.find(e=>e.scene?.kind==="setpiece-win").scene.porte=true');
+    assert.doesNotThrow(() => run('validateCareer(JSON.parse(JSON.stringify(S)))'));
+    run('S.live.events.find(e=>e.scene&&e.scene.kind!=="setpiece-win").scene.porte=true');
+    assert.throws(() => run('validateCareer(JSON.parse(JSON.stringify(S)))'));
+  } finally { monde.close(); }
+});
+
+test('Un essai probable empêché près de la ligne produit un essai de pénalité dans le direct', () => {
+  const monde = context(827381, { club: 0, bridge: { matchHighlights: 'dynamique' } });
+  try {
+    const { run } = monde;
+    debuter(run);
+    const coupEnvoi = monde.checkpoint();
+    // Graines du moteur où la faute de maul à deux mètres de la ligne donne un essai de pénalité.
+    for (const [seed, cote] of [[8, 0], [19, 1], [42, 0]]) {
+      monde.restore(coupEnvoi);
+      monde.setSeed(seed);
+      run(`S.live.territory = ${cote === 0 ? 98 : 2}; awardPenalty(S.live, ${cote}, { incident: 'maul' });`);
+      const { live } = monde.command('snapshot');
+      assert.equal(penalites(live).length, 1, `graine ${seed} : le moteur accorde un essai de pénalité`);
+      assert.equal(live.tries[cote], 1, `graine ${seed} : un essai de pénalité compte pour un essai`);
+      assert.equal(verifierPenalites(live, live.direct.tempsFort?.plans ?? [], seed), 1);
+    }
+  } finally { monde.close(); }
 });
 
 test('Moteur natif, minute par minute : chaque essai du score a été projeté dans un temps fort', { timeout: 600000 }, () => {
   const { createBridge } = require('../native/engine/worker.cjs');
-  const { settleClubMeetings } = require('./helpers/club-meetings.cjs');
   const { advanceToNextMatch } = require('./helpers/monde-matchs.cjs');
   const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
   for (const seed of [7, 1000]) {
@@ -150,10 +210,8 @@ test('Moteur natif, minute par minute : chaque essai du score a été projeté d
       assert.equal(model.live.finished, true);
       const plans = [...montres.values()].flatMap(tf => tf.plans);
       const essaisMontres = plans.filter(p => p.kind === 'try');
-      const penalitesMontrees = plans.filter(p => p.kind === 'penalty-try');
-      for (const plan of penalitesMontrees) assert.equal(model.live.events[plan.index].scene?.loi, 'essai-penalite', 'plan d’essai de pénalité = fait du moteur');
-      assert.equal(penalitesMontrees.length, model.live.events.filter(e => e.scene?.loi === 'essai-penalite').length, `graine ${seed} : chaque essai de pénalité montré`);
-      assert.equal(essaisMontres.length + penalitesMontrees.length, model.live.tries[0] + model.live.tries[1], `graine ${seed} : un plan d’essai par essai du score`);
+      const penalitesMontrees = verifierPenalites(model.live, plans, seed);
+      assert.equal(essaisMontres.length + penalitesMontrees, model.live.tries[0] + model.live.tries[1], `graine ${seed} : un plan d’essai par essai du score`);
       for (const plan of essaisMontres) {
         const record = model.live.events[plan.index].scene;
         const marqueur = plan.scene.players.find(p => p.featured);

@@ -59,10 +59,12 @@ function unite(texte) {
 // Première mesure (#899) : avec la seule caisse négative, aucun club n'était jamais convoqué en trois saisons
 // (les réserves amortissent tout) — l'A2R aurait été invisible.
 function situation({ tresorerie, depart, compte, dette = 0 }) {
-  const deficit = Math.max(0, depart - tresorerie);
+  // Le principal remboursé sort de la caisse sans constituer une perte.
+  const rembourse = Number.isFinite(compte.rembourse) ? compte.rembourse : 0;
+  const deficit = Math.max(0, depart - tresorerie - rembourse);
   const { apport } = apportProprietaire(compte, deficit, tresorerie);
   const caisseFin = rond(tresorerie + apport), reserve = Number.isFinite(compte.reserve) ? compte.reserve : 0;
-  const perte = Math.max(0, depart - caisseFin), entame = Math.max(Math.min(perte, Math.max(0, reserve - caisseFin)), Math.max(0, -caisseFin));
+  const perte = Math.max(0, depart - caisseFin - rembourse), entame = Math.max(Math.min(perte, Math.max(0, reserve - caisseFin)), Math.max(0, -caisseFin));
   return { caisseFin, apportPrevu: rond(apport), dette: rond(Math.max(0, dette)), perte: rond(perte), entame: rond(entame),
     trou: rond(entame + Math.max(0, dette)) };
 }
@@ -135,48 +137,88 @@ function a2rDecision(id){
  return d.saison===S.season-1&&(S.worldMode?.week??99)<nativeA2R.CALENDRIER.finMercato?d:null;
 }
 // Situation de fin de saison : l'étiquette de santé financière si elle existe, sinon les comptes de la saison.
-function a2rSituation(c){
+// reglement : verdict du passage de saison, comptes encore ouverts. La prime de classement et l'amende de la ligue,
+// versées à la clôture, sont comptées avant le soutien ordinaire du propriétaire (une seule fois : rien n'est écrit ici).
+function a2rReglementLigue(compte){
+ const prime=nativeClubBudget.primeClassement(compte.division,compte.rang,compte.taille);
+ return prime-nativeClubBudget.regles({division:compte.division,masseAnnuelle:compte.masse,recettes:compte.recettes+prime}).amende;
+}
+function a2rSituation(c,ancien=globalThis.nativeReglesDettesJournal===0,reglement=false){
  const b=S.clubBudget,compte=b?.clubs?.[c.id],info=worldClub(c.id);
  // Dette de crise (club-owner.cjs) : le prêt de l'actionnaire, remboursé selon un échéancier, n'en fait pas partie.
  const dette=typeof detteDeCrise==='function'?detteDeCrise(c.id):info?.debt||0;
  if(!compte)return null;
  // Saison déjà clôturée (passage de saison) : le soutien du propriétaire est déjà dans la caisse.
- const s=nativeA2R.situation({tresorerie:c.cash,depart:compte.depart,compte:compte.clos===true?{...compte,enveloppe:0}:compte,dette});
+ const bilan=compte.clos===true?{...compte,enveloppe:0}:compte;
+ const ligue=reglement&&compte.clos!==true?a2rReglementLigue(compte):0;
+ const s=nativeA2R.situation({tresorerie:c.cash+ligue,depart:compte.depart,compte:ancien?{...bilan,rembourse:0}:bilan,dette});
  // Étiquette de santé financière (club-finance-health.cjs, quand elle est branchée) : seuls les clubs « Fragile »
  // passent devant la commission ; les autres sont sains à ses yeux, quel que soit leur exercice.
  if(typeof santeFiche==='function'){try{const f=santeFiche(c.id);if(f&&f.etiquette&&f.etiquette!=='fragile')return {...s,trou:0,etiquette:f.etiquette};}catch(e){}}
  return s;
 }
 const a2rRecettes=c=>Math.max(1,S.clubBudget?.clubs?.[c.id]?.recettes||0);
+const a2rPart=ex=>Math.round(ex.part*1000)/1000;
+const a2rMontant=s=>Math.max(10000,Math.round(s.trou/10000)*10000);
 function a2rAudition(date){
  const e=a2rEtat();e.saison=S.season;e.date=date;e.decisions={};e.examens={};
  for(const c of S.clubs){
   if(!nativeA2R.DIVISIONS.includes(budgetLigue(c.id)))continue;
   const s=a2rSituation(c);if(!s)continue;
   const recidive=e.historique[c.id]===S.season-1,ex=nativeA2R.examen({trou:s.trou,recettes:a2rRecettes(c)});
-  if(ex.part>0)e.examens[c.id]=Math.round(ex.part*1000)/1000;
+  if(ex.part>0)e.examens[c.id]=a2rPart(ex);
   if(!ex.niveau){if(c.id===S.club)news('L’A2R a examiné les comptes du club : aucune mesure, le club recrutera librement cet été.');continue;}
-  e.decisions[c.id]={niveau:ex.niveau,initial:ex.niveau,montant:Math.max(10000,Math.round(s.trou/10000)*10000),part:Math.round(ex.part*1000)/1000,dette:s.dette,
+  e.decisions[c.id]={niveau:ex.niveau,initial:ex.niveau,montant:a2rMontant(s),part:a2rPart(ex),dette:s.dette,
    date,echeance:date.slice(0,4)+'-'+nativeA2R.CALENDRIER.echeance,encadrement:budgetMasse(c),saison:S.season,etat:'actif',recidive,apport:null,appel:null};
+  if((globalThis.nativeReglesDettesJournal??2)>=2)e.decisions[c.id].calculPrincipal='exclu';
   e.historique[c.id]=S.season;
   a2rTally('a2r:'+nativeA2R.NIVEAUX[ex.niveau].cle,c.id);
  }
  // Historique borné aux deux dernières saisons (récidive).
  for(const [id,s] of Object.entries(e.historique))if(s<S.season-1)delete e.historique[id];
 }
+// À la reprise, réexaminer une mesure seulement si les comptes encore ouverts reproduisent le constat de l'audition.
+function a2rReprendreSanctions(){
+ const e=S?.a2r,b=S?.clubBudget;
+ if(!a2rActif()||!nativeA2R.valide(e)||b?.saison!==e.saison)return false;
+ let change=false;
+ for(const [id,d] of Object.entries(e.decisions)){
+  if(!a2rDecision(Number(id))||d.calculPrincipal||d.saison!==b.saison||d.date!==e.date||d.apport==='verse'||d.appel==='gagne')continue;
+  const c=S.clubs[Number(id)],compte=b.clubs?.[id];
+  if(!c||compte?.clos===true||!(compte?.rembourse>0))continue;
+  const recettes=a2rRecettes(c),ancien=a2rSituation(c,true),exAncien=nativeA2R.examen({trou:ancien.trou,recettes});
+  if(exAncien.niveau!==d.initial||a2rPart(exAncien)!==d.part||a2rMontant(ancien)!==d.montant||ancien.dette!==d.dette)continue;
+  const s=a2rSituation(c,false),ex=nativeA2R.examen({trou:s.trou,recettes});
+  if(ex.niveau>=Math.min(d.niveau,d.initial))continue;
+  if(ex.niveau===3&&a2rAujourdhui()>=d.echeance)continue;
+  d.calculPrincipal='reexamine';
+  if(ex.niveau){d.niveau=ex.niveau;d.part=a2rPart(ex);d.montant=a2rMontant(s);}
+  else{
+   d.etat='leve';
+   if(e.historique[id]===d.saison){if(d.recidive)e.historique[id]=d.saison-1;else delete e.historique[id];}
+  }
+  if(e.examens)e.examens[id]=a2rPart(ex);
+  // Club joué : la demande d'origine n'appelle plus de réponse ; la décision révisée suit par courrier.
+  if(Number(id)===S.club)for(const m of S.clubMail?.mails||[])if(m.status==='nouveau'&&m.type==='a2r_'+nativeA2R.NIVEAUX[d.initial].cle)m.status='classe';
+  change=true;
+ }
+ return change;
+}
 // Comptes rétablis : le trou est repassé sous la tolérance.
-const a2rRetablis=c=>{const s=a2rSituation(c);return !!s&&s.trou<=a2rRecettes(c)*nativeA2R.SEUILS.tolerance;};
+const a2rRetablis=(c,reglement=false)=>{const s=a2rSituation(c,undefined,reglement);return !!s&&s.trou<=a2rRecettes(c)*nativeA2R.SEUILS.tolerance;};
 // Échéance du 30 juin : apport de l'actionnaire (clubs gérés), comptes rétablis, sinon interdiction de recruter.
+const a2rAvantComptes=()=>(globalThis.nativeReglesDettesJournal??2)>=2;
 function a2rEcheances(date,force){
  const e=S.a2r;if(!e||!e.decisions)return;
  for(const [id,d] of Object.entries(e.decisions)){
-  if(d.etat!=='actif'||d.niveau!==3||d.saison!==S.season&&!force)continue;
+  if(d.etat!=='actif'||d.niveau!==3||d.saison!==S.season&&(!force||a2rAvantComptes()))continue;
   if(!force&&!(date>=d.echeance))continue;
   const c=S.clubs[Number(id)],joue=c.id===S.club,compte=S.clubBudget?.clubs?.[c.id];
-  if(a2rRetablis(c)){d.niveau=1;a2rTally('a2r:retabli',c.id);if(joue)news('L’A2R prend acte : les comptes du club sont rétablis. La masse salariale reste encadrée jusqu’à la fin du mercato d’été.');continue;}
+  if(a2rRetablis(c,force&&a2rAvantComptes())){d.niveau=1;a2rTally('a2r:retabli',c.id);if(joue)news('L’A2R prend acte : les comptes du club sont rétablis. La masse salariale reste encadrée jusqu’à la fin du mercato d’été.');continue;}
   if(!joue&&compte){
-   const r=nativeA2R.reponseActionnaire({type:compte.type,montant:d.montant,enveloppe:compte.enveloppe,recettes:a2rRecettes(c),cle:'apport|'+S.season+'|'+c.id});
-   if(r.accepte){c.cash+=d.montant;d.apport='verse';d.niveau=1;a2rTally('a2r:apport-verse',c.id);continue;}
+   const saison=a2rAvantComptes()?d.saison:S.season;
+   const r=nativeA2R.reponseActionnaire({type:compte.type,montant:d.montant,enveloppe:compte.enveloppe,recettes:a2rRecettes(c),cle:'apport|'+saison+'|'+c.id});
+   if(r.accepte){c.cash+=d.montant;if(globalThis.nativeReglesDettesJournal!==0)compte.apportExceptionnel=d.montant;d.apport='verse';d.niveau=1;a2rTally('a2r:apport-verse',c.id);continue;}
    d.apport='refuse';
   }
   d.niveau=4;a2rTally('a2r:aggrave',c.id);
@@ -212,13 +254,18 @@ aiRosterWageLimit=function(c){
 };
 const worldWeeklyEconomyA2RV1=worldWeeklyEconomy;
 worldWeeklyEconomy=function(results){const r=worldWeeklyEconomyA2RV1(results);if(r!==false)a2rSemaine();return r;};
-// Filet : une saison terminée avant le 30 juin du calendrier tranche les apports attendus au passage de saison.
+// Au passage de saison, le club doit connaître le verdict avant de clôturer ses comptes.
+function a2rAvantCloture(){if(a2rAvantComptes()&&a2rActif())a2rEcheances(null,true);}
+// Les anciens journaux rejouent encore l'échéance après la clôture.
 const worldNewSeasonA2RV1=worldNewSeason;
-worldNewSeason=function(fundingAlreadyPaid){if(a2rActif())a2rEcheances(null,true);return worldNewSeasonA2RV1(fundingAlreadyPaid);};
+worldNewSeason=function(fundingAlreadyPaid){if(!a2rAvantComptes()&&a2rActif())a2rEcheances(null,true);return worldNewSeasonA2RV1(fundingAlreadyPaid);};
 // Courrier de décision du club joué (club-mail.cjs, déclencheur « a2r ») : vars, ou null.
 function a2rCourrier(niveau){
  const d=a2rDecision(S.club);
- if(!d||d.saison!==S.season||d.initial!==niveau)return null;
+ if(!d||d.saison!==S.season)return null;
+ // Après une révision, le courrier de la mesure révisée remplace la demande d'origine, classée.
+ const aPublier=d.calculPrincipal==='reexamine'?niveau===d.niveau:d.initial===niveau;
+ if(!aPublier)return null;
  return {cle:S.season+':'+niveau,vars:nativeA2R.courrier(d,{saison:typeof libelleSaison==='function'?libelleSaison(S.season+1):String(S.season+1)})};
 }
 // Réponses au courrier : raison d'indisponibilité ('' : possible), puis action.
@@ -235,9 +282,13 @@ function a2rAction(action){
  if(action==='acte')return {ok:true};
  const d=a2rDecision(S.club),compte=S.clubBudget.clubs[S.club];
  if(action==='apport'){
-  const r=nativeA2R.reponseActionnaire({type:compte.type,montant:d.montant,enveloppe:compte.enveloppe,recettes:a2rRecettes(club()),cle:'apport|'+S.season+'|'+S.club});
+  const saison=a2rAvantComptes()?d.saison:S.season;
+  const r=nativeA2R.reponseActionnaire({type:compte.type,montant:d.montant,enveloppe:compte.enveloppe,recettes:a2rRecettes(club()),cle:'apport|'+saison+'|'+S.club});
   if(!r.accepte){d.apport='refuse';return {ok:true,verdict:nativeA2R.REFUS[r.motif]};}
-  d.apport='verse';d.niveau=1;ledgerEntry('Apport de l’actionnaire demandé par l’A2R',d.montant);S.trust=clamp(S.trust-3,0,100);a2rTally('a2r:apport-verse',S.club);
+  d.apport='verse';d.niveau=1;ledgerEntry(nativeClubBudget.LIBELLE_APPORT_A2R,d.montant);
+  if(globalThis.nativeReglesDettesJournal!==0)compte.apportExceptionnel=d.montant;
+  S.trust=clamp(S.trust-3,0,100);a2rTally('a2r:apport-verse',S.club);
+  budgetRafraichirPrevision();
   return {ok:true,verdict:'Le propriétaire a versé '+nativeA2R.euros(d.montant)+' : l’A2R lève la menace, la masse salariale reste encadrée. Il te le rappellera.'};
  }
  ledgerEntry('A2R · frais d’appel',-nativeA2R.APPEL.frais);

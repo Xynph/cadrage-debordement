@@ -30,6 +30,13 @@ static func amount(weekly: Variant) -> String:
 		grouped += digits[index]
 	return ("−" if negative else "") + grouped + " €"
 
+## Écart à un plafond : jamais « 0 € » quand il reste un montant sous l’arrondi à la centaine.
+static func gap(weekly: Variant) -> String:
+	if weekly is int or weekly is float:
+		var converted := absf(float(weekly))*factor()
+		if converted > 0.0 and converted < 50.0: return "moins de 100 € "+period_label(true)
+	return format(weekly)
+
 static func format(weekly: Variant) -> String:
 	return amount(weekly)+" "+period_label(true)
 

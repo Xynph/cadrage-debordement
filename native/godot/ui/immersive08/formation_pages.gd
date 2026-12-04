@@ -158,17 +158,34 @@ static func _apres_fermeture(app: Variant, kind: String) -> void:
 	if not is_instance_valid(app) or actuelle(app) != kind: return
 	fermer(app)
 
+static func apres_pret(app: Control) -> bool:
+	if app.route != "Formation" or actuelle(app) != "pret": return false
+	_vider_hote(app)
+	return true
+
 # --- Revue d'effectif : nouvelle génération (garder / libérer) ---------------------------------------------------------
 
 static func _revue(app: Control, cadre: Control) -> void:
 	var donnees: Dictionary = app.model.get("clubLife", {}).get("academyIntake", {})
 	var academie: Array = app.model.get("decisions", {}).get("development", {}).get("academy", [])
 	if not donnees.get("available", false):
+		app.management_ui.erase("academy_intake_draft")
 		D.text(cadre, 28, 60, "Aucune nouvelle génération à examiner pour le moment.", 22, Charte.IVOIRE_2, 600, 1400)
 		return
-	var garder := {}
-	var liberer := {}
 	var candidats: Array = donnees.get("players", [])
+	var generation := [donnees.get("season"), donnees.get("context", {}).get("club")]
+	var brouillon: Dictionary = app.management_ui.get("academy_intake_draft", {})
+	if brouillon.get("generation") != generation:
+		brouillon = {"generation":generation, "garder":{}, "liberer":{}}
+		app.management_ui.academy_intake_draft = brouillon
+	var garder: Dictionary = brouillon.garder
+	var liberer: Dictionary = brouillon.liberer
+	var ids_candidats := candidats.map(func(p: Dictionary): return str(p.id))
+	var ids_centre := academie.map(func(p: Dictionary): return str(p.id))
+	for id: String in garder.keys():
+		if id not in ids_candidats: garder.erase(id)
+	for id: String in liberer.keys():
+		if id not in ids_centre: liberer.erase(id)
 	var crabos_maintenant := int(donnees.get("crabos", 0))
 	var plafond := int(donnees.get("crabosCap", 35))
 	var capacite := int(donnees.get("capacity", 75))
@@ -197,6 +214,11 @@ static func _revue(app: Control, cadre: Control) -> void:
 		texte_effectif.text = "Crabos après ton choix : %d / %d · centre : %d / %d" % [total_crabos, plafond, tous, capacite]
 		info_blocage.text = "Fais de la place avant de valider." if plein else ""
 		valider.disabled = plein or app.waiting
+	var annuler_confirmation := func():
+		var bloc := cadre.get_node_or_null("AcademyIntakeConfirm")
+		if bloc != null:
+			cadre.remove_child(bloc)
+			bloc.queue_free()
 	var ligne_titre := func(texte: String, aide: String):
 		var titre := C.label(texte.to_upper(), 24, Charte.IVOIRE, true, 700)
 		titre.add_theme_font_override("font", Charte.TITRE_GRAS_ITALIQUE)
@@ -210,9 +232,11 @@ static func _revue(app: Control, cadre: Control) -> void:
 		case_.text = _ligne(joueur)
 		case_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Kit.styler_case(case_)
+		case_.set_pressed_no_signal(garder.has(str(joueur.id)))
 		case_.toggled.connect(func(actif: bool):
 			if actif: garder[str(joueur.id)] = true
 			else: garder.erase(str(joueur.id))
+			annuler_confirmation.call()
 			rafraichir.call())
 		liste.add_child(case_)
 	ligne_titre.call("Faire de la place", "Les jeunes libérés quittent définitivement le centre. Un nom ouvre sa fiche.")
@@ -225,9 +249,11 @@ static func _revue(app: Control, cadre: Control) -> void:
 		case_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		case_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		Kit.styler_case(case_)
+		case_.set_pressed_no_signal(liberer.has(str(joueur.id)))
 		case_.toggled.connect(func(actif: bool):
 			if actif: liberer[str(joueur.id)] = true
 			else: liberer.erase(str(joueur.id))
+			annuler_confirmation.call()
 			rafraichir.call())
 		rang.add_child(case_)
 		var fiche := Button.new()
@@ -245,7 +271,11 @@ static func _revue(app: Control, cadre: Control) -> void:
 		if valider.disabled: return
 		var lignes: Array = [{"id":"AcademyIntakeResume", "text":"Tu gardes %d jeune(s) et tu en libères %d." % [garder.size(), liberer.size()]}]
 		if not liberer.is_empty(): lignes.append({"id":"AcademyIntakeIrreversible", "text":"Les jeunes libérés quittent définitivement le centre : ce n’est pas réversible."})
-		var envoyer := func(): app._command("academy_intake_confirm", {"context": donnees.get("context"), "confirmed": true, "keep": garder.keys(), "release": liberer.keys()})
+		var garder_confirmes := garder.keys()
+		var liberer_confirmes := liberer.keys()
+		var envoyer := func():
+			if garder_confirmes == garder.keys() and liberer_confirmes == liberer.keys():
+				app._command("academy_intake_confirm", {"context": donnees.get("context"), "confirmed": true, "keep": garder_confirmes, "release": liberer_confirmes})
 		var bloc := EnPlace.ouvrir(app, cadre, "AcademyIntakeConfirm", "Libérer et valider" if not liberer.is_empty() else "Valider le choix", lignes, "Libérer et valider" if not liberer.is_empty() else "Confirmer", envoyer)
 		D.place(bloc, Rect2(470, 112, 900, 10)))
 

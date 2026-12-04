@@ -233,8 +233,11 @@ module.exports={
     close(r,p,'skipped');
     if(p.phase==='post'){
      check(S.live.finished,'match non terminé');
-     if(typeof nativeConfirmMatchResult==='function')check(nativeConfirmMatchResult(),'confirmation du résultat refusée');
-     else{finishRound();check(!S.live,'validation de journée refusée');}
+     // Dans le calendrier Monde journalier, le manager confirme depuis le bilan.
+     if(S.worldMode?.day===undefined){
+      if(typeof nativeConfirmMatchResult==='function')check(nativeConfirmMatchResult(),'confirmation du résultat refusée');
+      else{finishRound();check(!S.live,'validation de journée refusée');}
+     }
      S.contextualMatch.current=null;
     }
     else{if(p.phase==='half')check(atHalftime(S.live),'mi-temps périmée');continueMatch();}

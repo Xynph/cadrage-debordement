@@ -42,7 +42,7 @@ test('mode fourchette : qualités cachées tant que non observé, fourchette de 
  assert.ok(Object.values(p.attributesV2).some(v=>v!==vrai),'au moins une qualité montrée n’est pas la vraie');
  assert.equal(p.rating,null);assert.deepEqual(Object.keys(p.positionRatings),['1'],'note au poste gardée (décalée)');for(const x of ['nativeAttributesV1','fleches','releve'])assert.equal(p[x],undefined,x);
  b=k.before(s);mission(s,2);k.observe(s,b,'advance_day');m=doc();k.project(m,k.visibility(s));p=m.players[0];
- assert.equal(k.visibility(s).foreign.knowledge.qualitesLargeur,5);assert.ok(largeurs(p).every(w=>w===4),'en profondeur : fourchettes de 5 valeurs');
+ assert.equal(k.visibility(s).foreign.knowledge.qualitesLargeur,5);assert.ok(largeurs(p).length===4&&largeurs(p).every(w=>w===4),'en profondeur : fourchettes de 5 valeurs');
  for(const [c,r] of Object.entries(p.attributesV2Range)){assert.ok(r.min<=vrai&&r.max>=vrai,c);}
  assert.ok(Object.values(p.attributesV2).some(v=>v!==vrai),'en profondeur aussi : au moins une qualité montrée n’est pas la vraie');
  assert.equal(p.rating,null);assert.ok(p.positionRatings[1]!==undefined);

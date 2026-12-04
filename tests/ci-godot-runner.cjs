@@ -110,7 +110,7 @@ test('le lanceur de shard exécute en parallèle, garde chaque journal et compte
 });
 
 // Faux verts des lanceurs (02/12/2026) : essais sur un dépôt factice (copie de ci/ et suites inventées).
-const HERITEE = '// CD_MODES_' + 'HERITES\nprocess.exit(3);\n';
+const HERITEE = "process.env.CD_MODES_" + "HERITES='1';\nprocess.exit(3);\n";
 const posix = file => file.replace(/\\/g, '/');
 function fauxDepot(suites) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-faux-vert-'));

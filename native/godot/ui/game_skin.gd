@@ -198,7 +198,7 @@ static func crest(club: Dictionary, width: int = 56, seuil_initiales: float = 11
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		image.custom_minimum_size = Vector2(width, width)
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		image.tooltip_text = "Blason fourni par le pack" if provided else "Blason de Rugby Legacy 27"
+		image.tooltip_text = "Blason du fichier personnalisé" if provided else "Blason de Rugby Legacy 27"
 		return image
 	# Sans blason : écusson de la banque d'images aux couleurs du club, initiales dessus.
 	var recolore: Control = load("res://ui/tenue_club.gd").ecusson(club, width, seuil_initiales)
@@ -336,10 +336,7 @@ static func fill_portrait(r: TextureRect, index: int, player: Dictionary) -> voi
 	var texture := _pack_portrait_texture(path)
 	if texture != null:
 		r.texture = texture
-		r.tooltip_text = caption
-	elif not str(player.get("id", "")).is_empty() and preload("res://ui/regen_portrait.gd").apply(r, player):
-		r.tooltip_text = caption if path.is_empty() else "Image du pack indisponible · " + caption
-	else:
+	elif str(player.get("id", "")).is_empty() or not preload("res://ui/regen_portrait.gd").apply(r, player):
 		index = posmod(index, 32)
 		var atlas_path := "res://assets/editorial/portraits-%d.webp" % (index / 16)
 		# Planche absente (projet non importé, fichier retiré) : on garde l'initiale, sans erreur de chargement.
@@ -352,7 +349,7 @@ static func fill_portrait(r: TextureRect, index: int, player: Dictionary) -> voi
 			r.texture = atlas
 		else:
 			r.add_child(_initial_label(caption))
-		r.tooltip_text = caption if path.is_empty() else "Image du pack indisponible · " + caption
+	r.tooltip_text = caption
 
 ## Préchauffe le cache d'un portrait sans créer de nœud (ui/portrait_warmup.gd) : mêmes étapes coûteuses et
 ## mêmes clés de cache que fill_portrait — photo du pack recadrée (portrait_textures[chemin]), sinon visage composé
@@ -405,7 +402,7 @@ static func _venue_texture(path: String) -> Texture2D:
 	venue_textures[path] = texture
 	return texture
 
-static func _territory_texture(club: Dictionary, kind: String) -> Texture2D:
+static func _territory_texture(club: Dictionary, kind: String, allow_fallback: bool) -> Texture2D:
 	var id := int(club.get("id", -1))
 	var direct := "res://art/territories/%d-%s.png" % [id, kind]
 	if ResourceLoader.exists(direct): return load(direct) as Texture2D
@@ -424,10 +421,11 @@ static func _territory_texture(club: Dictionary, kind: String) -> Texture2D:
 			texture.region = Rect2(Vector2(slot % 4, floori(slot / 4.0)) * cell + Vector2(4, 4), cell - Vector2(8, 8))
 			texture.filter_clip = true
 			return texture
+	if not allow_fallback: return null
 	var fallback := "club-forest" if kind == "city" else "stadium"
 	return load("res://art/immersive08/%s.png" % fallback) as Texture2D
 
-static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool = true) -> Control:
+static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool = true, allow_fallback: bool = true) -> Control:
 	var identity_data := identity(club)
 	var supplied: Dictionary = identity_data.get("photos", {}).get(kind, {})
 	var base := Control.new()
@@ -440,7 +438,7 @@ static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool 
 		var path := "res://assets/club-atlas/%s-%s.webp" % [identity_data.get("slug", ""), kind]
 		if ResourceLoader.exists(path): image.texture = load(path)
 	var from_archive := image.texture != null and not from_pack
-	if image.texture == null: image.texture = _territory_texture(identity_data, kind)
+	if image.texture == null: image.texture = _territory_texture(identity_data, kind, allow_fallback)
 	base.set_meta("has_photo", image.texture != null)
 	base.set_meta("photo_from_pack", from_pack)
 	base.set_meta("photo_kind", "pack" if from_pack else "archive" if from_archive else "generated")
@@ -506,6 +504,9 @@ static func salary(weekly: Variant) -> String:
 
 static func salary_amount(weekly: Variant) -> String:
 	return preload("res://ui/salary_display.gd").amount(weekly)
+
+static func salary_gap(weekly: Variant) -> String:
+	return preload("res://ui/salary_display.gd").gap(weekly)
 
 static func salary_period(short: bool = false) -> String:
 	return preload("res://ui/salary_display.gd").period_label(short)

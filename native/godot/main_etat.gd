@@ -15,9 +15,9 @@ const COMMAND_WAIT_MESSAGES := {
 	"recover_profile": "Préservation et récupération du profil…",
 	"restore_checkpoint": "Reprise de la copie de sécurité…",
 	"remove_checkpoint": "Suppression de la copie de sécurité…",
-	"pack_inspect": "Analyse du pack d’identités…",
-	"pack_install": "Installation du pack d’identités…",
-	"pack_select": "Application du pack d’identités…",
+	"pack_inspect": "Analyse du fichier…",
+	"pack_install": "Installation du fichier…",
+	"pack_select": "Application du fichier…",
 	"begin_match": "Préparation du coup d’envoi…",
 	"delegate": "Simulation de la rencontre…",
 	"finish_round": "Mise à jour de la journée…",
@@ -82,7 +82,7 @@ static func present_command_wait(m: Control, command: String) -> void:
 			message = message.trim_suffix("…") + " et sauvegarde…"
 			context.kicker = "Sauvegarde automatique"
 		m.command_wait_overlay.set_context(context)
-		m.command_wait_overlay.present(message, not m.user_preferences.data.reduced_motion, COMMAND_WAIT_REVEAL_SECONDS)
+		m.command_wait_overlay.present(message, m.user_preferences == null or not m.user_preferences.data.reduced_motion, COMMAND_WAIT_REVEAL_SECONDS)
 
 ## Ouverture du jeu (et reconnexion) : même panneau que les autres chargements, au-delà du même seuil.
 static func present_startup_wait(m: Control) -> void:
@@ -121,8 +121,12 @@ static func command_wait_context(m: Control, command: String) -> Dictionary:
 			facts.append("Prochaine rencontre : %s – %s." % [str(next.home.get("name", "")), str(next.away.get("name", ""))])
 		if meta.get("morale") is float or meta.get("morale") is int:
 			facts.append("Moral du groupe : %d / 100." % int(meta.morale))
-		if not str(club.get("goal", "")).is_empty():
-			facts.append("Objectif fixé par la direction : %s." % str(club.goal).to_lower())
+		var strategie: Variant = m.model.get("clubLife", {}).get("clubStrategy", {})
+		var board: Dictionary = strategie.get("board", {}) if strategie is Dictionary and strategie.get("board") is Dictionary else {}
+		var objectif := str(board.get("rankLabel", club.get("goal", "")))
+		# « Saison suivante » : la cible de la saison qui s'achève ne s'affiche pas pendant la bascule.
+		if not objectif.is_empty() and command != "next_season":
+			facts.append("Objectif fixé par la direction : %s." % objectif.to_lower())
 	# Les faits du club alternent avec les conseils de Gabi.
 	var notes: Array = []
 	for index in maxi(tips.size(), facts.size()):
