@@ -1,0 +1,12 @@
+tests/godot-ecrans-choix-robustesse.cjs
+tests/godot-bureau-reception-robustesse.cjs
+tests/godot-formation-preparation-robustesse.cjs
+tests/godot-robustesse-club-contextuel.cjs
+tests/godot-selections-robustesse.cjs
+tests/godot-courrier-club.cjs
+tests/godot-bouton-rouge-courrier.cjs
+tests/godot-reprise.cjs
+tests/godot-match-robustesse.cjs
+tests/godot-staff-mentoring.cjs
+tests/godot-accueil-da.cjs
+tests/club-mail.cjs

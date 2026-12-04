@@ -1,0 +1,248 @@
+::group::tests/godot-ecrans-choix-robustesse.cjs
+TAP version 13
+# Subtest: Mission en double, file « À faire » et absents du Club en carrière Monde
+ok 1 - Mission en double, file « À faire » et absents du Club en carrière Monde
+  ---
+  duration_ms: 37476.551495
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37482.190144
+CD_CPU_PROFILE suite=tests/godot-ecrans-choix-robustesse.cjs user_s=43.91 system_s=2.01 wall_s=37.50 cpu_pct=122% max_rss_kb=1625912
+PASS tests/godot-ecrans-choix-robustesse.cjs (38 s)
+::endgroup::
+::group::tests/godot-bureau-reception-robustesse.cjs
+TAP version 13
+# Subtest: Bureau et Réception : guide, courrier ciblé et réponse unique en carrière Monde
+ok 1 - Bureau et Réception : guide, courrier ciblé et réponse unique en carrière Monde
+  ---
+  duration_ms: 34861.224485
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34866.86285
+CD_CPU_PROFILE suite=tests/godot-bureau-reception-robustesse.cjs user_s=41.83 system_s=1.91 wall_s=34.89 cpu_pct=125% max_rss_kb=1652664
+PASS tests/godot-bureau-reception-robustesse.cjs (35 s)
+::endgroup::
+::group::tests/godot-formation-preparation-robustesse.cjs
+TAP version 13
+# Subtest: Formation et Préparation conservent les décisions en cours sur une carrière Monde
+ok 1 - Formation et Préparation conservent les décisions en cours sur une carrière Monde
+  ---
+  duration_ms: 42085.621862
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42090.61736
+CD_CPU_PROFILE suite=tests/godot-formation-preparation-robustesse.cjs user_s=49.26 system_s=3.89 wall_s=42.43 cpu_pct=125% max_rss_kb=1943804
+PASS tests/godot-formation-preparation-robustesse.cjs (42 s)
+::endgroup::
+::group::tests/godot-robustesse-club-contextuel.cjs
+TAP version 13
+# Subtest: Club en mode Monde : affectation de mentor, choix de jalon et tri du Centre
+ok 1 - Club en mode Monde : affectation de mentor, choix de jalon et tri du Centre
+  ---
+  duration_ms: 39592.455969
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39601.31115
+CD_CPU_PROFILE suite=tests/godot-robustesse-club-contextuel.cjs user_s=45.78 system_s=3.20 wall_s=39.91 cpu_pct=122% max_rss_kb=1516208
+PASS tests/godot-robustesse-club-contextuel.cjs (40 s)
+::endgroup::
+::group::tests/godot-selections-robustesse.cjs
+TAP version 13
+# Subtest: Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier
+ok 1 - Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier
+  ---
+  duration_ms: 33198.946619
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33204.53878
+CD_CPU_PROFILE suite=tests/godot-selections-robustesse.cjs user_s=37.77 system_s=1.65 wall_s=33.23 cpu_pct=118% max_rss_kb=1693296
+PASS tests/godot-selections-robustesse.cjs (33 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 36171.662354
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36177.178691
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=42.63 system_s=1.85 wall_s=36.20 cpu_pct=122% max_rss_kb=1651380
+PASS tests/godot-courrier-club.cjs (36 s)
+::endgroup::
+::group::tests/godot-bouton-rouge-courrier.cjs
+Bouton rouge et courrier Godot · 162 contrôles réussis
+TAP version 13
+# Subtest: Bouton rouge, convocation, compte rendu et match de sélection archivé
+ok 1 - Bouton rouge, convocation, compte rendu et match de sélection archivé
+  ---
+  duration_ms: 115332.789061
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115338.162514
+CD_CPU_PROFILE suite=tests/godot-bouton-rouge-courrier.cjs user_s=240.85 system_s=10.04 wall_s=115.36 cpu_pct=217% max_rss_kb=1934192
+PASS tests/godot-bouton-rouge-courrier.cjs (116 s)
+::endgroup::
+::group::tests/godot-reprise.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+APERÇU DU CLUB : ready
+REPRISE UI : 282 contrôles ; 0 échecs
+
+Preuves reprise : /tmp/tmp.gBYPjImKuI/suite.8CIJJ7/oval-reprise-ui-qbcAHN
+TAP version 13
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 40908.899312
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40914.259079
+CD_CPU_PROFILE suite=tests/godot-reprise.cjs user_s=28.04 system_s=1.75 wall_s=40.94 cpu_pct=72% max_rss_kb=1661456
+PASS tests/godot-reprise.cjs (41 s)
+::endgroup::
+::group::tests/godot-match-robustesse.cjs
+Robustesse des écrans du match · PASS
+CD_CPU_PROFILE suite=tests/godot-match-robustesse.cjs user_s=57.52 system_s=3.33 wall_s=45.78 cpu_pct=132% max_rss_kb=1679744
+PASS tests/godot-match-robustesse.cjs (46 s)
+::endgroup::
+::group::tests/godot-staff-mentoring.cjs
+TAP version 13
+# Subtest: Godot mentorat : activation, choix du jeune et commande contextualisée
+ok 1 - Godot mentorat : activation, choix du jeune et commande contextualisée
+  ---
+  duration_ms: 339.385519
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 344.826624
+CD_CPU_PROFILE suite=tests/godot-staff-mentoring.cjs user_s=0.30 system_s=0.04 wall_s=0.37 cpu_pct=94% max_rss_kb=133136
+PASS tests/godot-staff-mentoring.cjs (0 s)
+::endgroup::
+::group::tests/godot-accueil-da.cjs
+TAP version 13
+# Subtest: Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+  ---
+  duration_ms: 35710.352443
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35715.720569
+CD_CPU_PROFILE suite=tests/godot-accueil-da.cjs user_s=40.10 system_s=1.82 wall_s=35.74 cpu_pct=117% max_rss_kb=1657900
+PASS tests/godot-accueil-da.cjs (36 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 75 mails · 30 types · 26 réponses · 33 arrêts informatifs · 191 s
+Types : meteo, pepite, rumeur, temps_de_jeu, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, gene, arbitre, rapport_agent, affluence, surcharge, anniversaire, contrats, rapport_centre, plan_adverse, cadre_rdv, sponsor, prolongation, entraineur_arrieres, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, temps_de_jeu/plus_tard, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, gene/medecin, entraineur_avants/conquete, analyste/conquete, affluence/operation, surcharge/alleger, anniversaire/gabi:feter, plan_adverse/composition, cadre_rdv/recevoir, sponsor/objectif, prolongation/reporter, entraineur_arrieres/pied, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 199 s {"creation":20100,"reponses":14942,"controles":6830,"partie":190832}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.708763
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 0.860225
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 200071.183157
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 200080.280497
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=223.25 system_s=17.17 wall_s=200.47 cpu_pct=119% max_rss_kb=3089540
+PASS tests/club-mail.cjs (200 s)
+::endgroup::

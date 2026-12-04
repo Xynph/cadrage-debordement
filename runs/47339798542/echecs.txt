@@ -1,0 +1,2 @@
+Suite godot-staff-decisions EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-navigation EXCLUE, non exécutée (ancien mode de carrière)
