@@ -1,0 +1,3 @@
+tests/godot-recherche-ciblee-plancher-pot.cjs
+tests/godot-recherche-ciblee-envoi.cjs
+tests/godot-planificateur-recherche.cjs

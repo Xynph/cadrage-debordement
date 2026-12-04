@@ -1,0 +1,62 @@
+::group::tests/godot-recherche-ciblee-plancher-pot.cjs
+PLANCHER_POT 8 contrôles, 0 échec
+TAP version 13
+# Subtest: Recherche ciblée : la lettre POT n'est jamais sous la lettre de la note au poste
+ok 1 - Recherche ciblée : la lettre POT n'est jamais sous la lettre de la note au poste
+  ---
+  duration_ms: 31414.687121
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31420.026073
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-plancher-pot.cjs user_s=34.01 system_s=3.51 wall_s=31.89 cpu_pct=117% max_rss_kb=1288388
+PASS tests/godot-recherche-ciblee-plancher-pot.cjs (32 s)
+::endgroup::
+::group::tests/godot-recherche-ciblee-envoi.cjs
+TAP version 13
+# Subtest: Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+ok 1 - Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+  ---
+  duration_ms: 166902.234866
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 166908.174347
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-envoi.cjs user_s=194.23 system_s=17.70 wall_s=166.93 cpu_pct=126% max_rss_kb=2205568
+PASS tests/godot-recherche-ciblee-envoi.cjs (167 s)
+::endgroup::
+::group::tests/godot-planificateur-recherche.cjs
+PLAN_RECHERCHE 31 contrôles, 0 échec
+TAP version 13
+# Subtest: Recruter ouvre une recherche ciblée préremplie depuis le Planificateur
+ok 1 - Recruter ouvre une recherche ciblée préremplie depuis le Planificateur
+  ---
+  duration_ms: 33196.976052
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33202.254972
+CD_CPU_PROFILE suite=tests/godot-planificateur-recherche.cjs user_s=34.62 system_s=3.63 wall_s=33.60 cpu_pct=113% max_rss_kb=1291012
+PASS tests/godot-planificateur-recherche.cjs (33 s)
+::endgroup::
