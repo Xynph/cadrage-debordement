@@ -389,9 +389,6 @@ static func _continue_button(panel: Control, app: Control, rect: Rect2) -> void:
 	hint.name = "ContinueHint"
 	app.primary_button = button
 	button.pressed.connect(app.primary_action)
-	# MESSAGES : un clic de souris ouvre la Réception ; Espace, Entrée et les appels programmés gardent leur sens (avancer).
-	button.gui_input.connect(func(event: InputEvent):
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and Temps.clic_messages(app): button.accept_event())
 	button.tooltip_text = app.primary_tooltip() if app.has_method("primary_tooltip") else app.primary_text()
 	sync_continue(app)
 

@@ -102,11 +102,15 @@ static func etat(app: Control, rouge: bool) -> String:
 	if en_traitement(app): return "traitement"
 	if app.has_meta(META_AVANCE):
 		# Un arrêt qui nomme un écran obligatoire garde sa flèche ; la Réception ouverte efface le compte.
-		if str(app.get("route")) == "Réception" or (app.has_method("continue_name") and app.continue_name() != ""): return "repos"
+		if str(app.get("route")) == "Réception":
+			app.remove_meta(META_AVANCE)
+			return "repos"
+		if app.has_method("continue_name") and app.continue_name() != "": return "repos"
 		if non_lus_avance(app) > 0: return "messages"
 	return "repos"
 
-## Clic de souris sur MESSAGES : ouvre la Réception ; le bouton redevient CONTINUER. Faux si le bouton n'est pas en MESSAGES.
+## Appui sur MESSAGES (clic, Espace, Entrée : choix A du directeur, 04/12, « comme FM ») : ouvre la Réception ; le bouton
+## redevient CONTINUER. Faux si le bouton n'est pas en MESSAGES (rouge et écrans à étape obligatoire passent avant).
 static func clic_messages(app: Control) -> bool:
 	if etat(app, not app.actions_obligatoires().is_empty()) != "messages": return false
 	app.remove_meta(META_AVANCE)
@@ -241,7 +245,8 @@ static func construire(calendrier: Button, app: Control, hauteur: float, outils:
 		while taille_2 > 1.0 and outils._fpx(taille_2) > outils._coque_floor and ligne_2 > 300.0:
 			taille_2 -= 1.0
 			ligne_2 = outils._rw(C.BODY, nom + " · ", taille_2) + outils._rw(C.BODY, delai_max, taille_2)
-	var texte := maxf(largeur_jour, ligne_2)
+	# La 2e ligne ne dépasse jamais la date (1280×720 : elle mordait sur la recherche) : nom coupé par « … ».
+	var texte := largeur_jour
 	var pastille_largeur: float = maxf(70.0, outils._rw(Charte.TITRE_GRAS, "00:00", 24) + 22.0)
 	var pastille_hauteur := hauteur * .78
 	var total := texte + 12.0 + pastille_largeur + 8.0
@@ -254,6 +259,8 @@ static func construire(calendrier: Button, app: Control, hauteur: float, outils:
 		var adversaire: Label = outils._label(calendrier, Rect2(0, moitie - 2.0, texte - delai.size.x / C.density, moitie), nom + " · ", taille_2, C.MUTED, C.BODY, HORIZONTAL_ALIGNMENT_RIGHT)
 		adversaire.name = "BarreProchain"
 		adversaire.size.x = maxf(0.0, (texte - outils._rw(C.BODY, str(suite.delai), taille_2) - 2.0)) * C.density
+		adversaire.clip_text = true
+		adversaire.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var pastille := Panel.new()
 	pastille.name = "BarreHeurePastille"
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE

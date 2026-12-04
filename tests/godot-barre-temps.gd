@@ -132,16 +132,25 @@ func run() -> void:
 	check(compte != null and (compte as Control).get("couleur") == Color(Charte.PERTE), "Messages : pastille de la couleur « perte » (rouge réservé)")
 	check((etat_messages.get_node("ContinuePlate") as Control).couleur == Color("f2cf6e"), "Messages : fond or clair f2cf6e")
 	check(etat_messages.size == taille, "Messages : même taille de bouton")
-	var clic := InputEventMouseButton.new()
-	clic.button_index = MOUSE_BUTTON_LEFT
-	clic.pressed = true
-	etat_messages.gui_input.emit(clic)
+	# Clic (signal pressed du bouton, comme la souris) : ouvre la Réception.
+	etat_messages.pressed.emit()
 	await settle(6)
 	check(app.route == "Réception", "Messages : le clic ouvre la Réception (%s)" % app.route)
 	check(libelle() == "CONTINUER" and not app.has_meta("barre_avance"), "Réception ouverte : retour à CONTINUER (« %s »)" % libelle())
 	app._navigate("Bureau")
 	await settle(4)
 	check(libelle() == "CONTINUER", "Retour au Bureau : toujours CONTINUER")
+	# Espace / Entrée (primary_action) : même effet que le clic (choix A du directeur, 04/12, « comme FM »), sans avancer.
+	app.set_meta("barre_avance", connus)
+	await resynchroniser()
+	check(libelle() == "MESSAGES", "Avant Espace : MESSAGES")
+	var jour_espace := str(app.model.meta.get("calendarToday", ""))
+	app.primary_action()
+	await settle(6)
+	check(app.route == "Réception" and str(app.model.meta.get("calendarToday", "")) == jour_espace, "Messages : Espace ouvre la Réception sans avancer (%s)" % app.route)
+	check(libelle() == "CONTINUER", "Après Espace sur MESSAGES : CONTINUER (« %s »)" % libelle())
+	app._navigate("Bureau")
+	await settle(4)
 	# Les courriers lus ne comptent plus : un seul reste non lu.
 	app.set_meta("barre_avance", connus)
 	var marques: Dictionary = app.Immersive.Reception._state(app).marks

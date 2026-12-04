@@ -186,6 +186,8 @@ static func primary_action(m: Control) -> void:
 		return
 	# Courrier obligatoire en attente : on l'ouvre (le plus ancien d'abord), aucune avance possible tant qu'il n'est pas traité.
 	if ActionObligatoire.ouvrir(m, m.model): return
+	# MESSAGES (le temps qui défile) : l'appui ouvre la Réception ; l'appui suivant avance (CONTINUER).
+	if BarreTemps.clic_messages(m): return
 	if m.model.meta.get("canAdvanceSeason",false):
 		if not (is_instance_valid(m.contextual_director) and m.contextual_director.open_recap()): confirmer_nouvelle_saison(m)
 		return
