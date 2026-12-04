@@ -164,6 +164,19 @@ func retour_accueil() -> void:
 	verifier_reponse_consignes(mail_id)
 	check(app.route == "Accueil", "La réponse au courrier laisse le joueur à l’Accueil")
 
+## Réponse depuis la file « À faire » : le courrier suivant s'ouvre au clic, le Plan de jeu s'ouvre quand même à l'accusé.
+func file_a_faire() -> void:
+	var mail_id := ouvrir_courrier_consignes()
+	if mail_id.is_empty(): return
+	app.management_ui.reception.activity_filter = "todo"
+	app._render()
+	check(app.management_ui.reception.selected == mail_id, "Courrier du plan adverse affiché dans « À faire »")
+	if not repondre_consignes(): return
+	check(app.management_ui.reception.get("selected") != mail_id, "La file ouvre le courrier suivant avant l’accusé")
+	await attendre_moteur()
+	verifier_reponse_consignes(mail_id)
+	check(app.route == "Plan de jeu", "« Régler les consignes » depuis « À faire » ouvre le Plan de jeu · " + app.route)
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
@@ -190,6 +203,7 @@ func run() -> void:
 			await fiche_differee_annulee_par_onglet(club)
 			await autre_courrier()
 			await retour_accueil()
+			await file_a_faire()
 			await coupure_et_avis_de_refus()
 	print("NAVIGATION CARRIÈRE · ", failures.size(), " échec(s)")
 	quit(0 if failures.is_empty() else 1)

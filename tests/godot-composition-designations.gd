@@ -104,6 +104,32 @@ func choix_apres_refus(joueur: String) -> void:
 	check(app.bridge.last_response_ok and etapes == [apres_buteur, attendu], "Buteur puis lanceur confirmés malgré le refus précédent")
 	check(app.model.tactics.attack == tactique.attack and app.model.tactics.defense == tactique.defense, "Les consignes d’équipe restent les mêmes après le refus")
 
+## Désignations remises au staff pendant l'ouverture d'une autre carrière : jamais envoyées à la nouvelle.
+func designations_carriere_quittee() -> void:
+	var listes: Array[OptionButton] = []
+	for ligne: Dictionary in Roles.rows(app.model):
+		var liste := app.root_content.find_child("TacticsRole_" + str(ligne.id), true, false) as OptionButton
+		if liste != null and not liste.disabled and int(ligne.selected) != 0: listes.append(liste)
+	if not check(listes.size() >= 2, "Deux désignations à remettre au staff"): return
+	var debut: int = app.bridge.sent_commands.size()
+	# Rejoue l'attente de « Mes carrières » (ouverture d'une copie de la carrière) avec deux clics en file.
+	app.waiting = true
+	app.last_command = "career_slots"
+	for i in 2:
+		listes[i].select(0)
+		listes[i].item_selected.emit(0)
+	if not check(not app.queued_action.is_empty() and app.bridge.sent_commands.size() == debut, "Les deux clics attendent l'ouverture de l'autre carrière"): return
+	var copie: Dictionary = app.model.duplicate(true)
+	app.bridge.last_response_ok = true
+	app.bridge.career_reopened = true
+	app.bridge.last_response_reopened = true
+	app.bridge.model_changed.emit(copie)
+	await process_frame
+	await process_frame
+	app.bridge.career_reopened = false
+	app.bridge.last_response_reopened = false
+	check(app.queued_action.is_empty() and app.bridge.sent_commands.slice(debut).is_empty(), "Aucune désignation de l'ancienne carrière envoyée à la nouvelle · " + str(app.bridge.sent_commands.slice(debut)))
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
@@ -115,6 +141,7 @@ func run() -> void:
 		if check(app.bridge.last_response_ok, "Création Monde réussie"):
 			if check(await Flow.settle_club_meetings(app, self, check), "Rendez-vous réglés"):
 				await parcourir()
+				await designations_carriere_quittee()
 	app.bridge.stop()
 	print("COMPOSITION_DESIGNATIONS ", JSON.stringify({"failures": failures}))
 	quit(0 if failures.is_empty() else 1)

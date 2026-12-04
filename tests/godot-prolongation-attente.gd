@@ -89,7 +89,39 @@ func rejouer() -> bool:
 	if not await verifier_devis_perime(dialog, salaire, duree, str(cible.id)): return false
 	dialog.confirmed.emit()
 	if not check(app.waiting and app.last_command == "extend_contract", "La proposition part depuis la fenêtre conservée"): return false
-	return await attendre_moteur()
+	if not await attendre_moteur(): return false
+	return await verifier_autre_carriere()
+
+## Devis ouvert dans une carrière, puis copie de cette carrière ouverte (même club, mêmes joueurs) : plus de signature.
+func verifier_autre_carriere() -> bool:
+	for ancien: Node in app.find_children("ContractOffer", "ConfirmationDialog", true, false): ancien.free()
+	app._navigate("Effectif")
+	app.management_ui.roster.immersive_tab = 2
+	app._render()
+	var cible := prolongation_avec_ecart()
+	if not check(not cible.is_empty(), "Autre prolongation disponible"): return false
+	(cible.bouton as Button).pressed.emit()
+	var dialog := app.get_node_or_null("ContractOffer") as ConfirmationDialog
+	if not check(dialog != null and dialog.visible, "Devis ouvert dans la carrière A"): return false
+	var role := dialog.find_child("NegoRole_" + str(cible.role), true, false) as Button
+	if not check(role != null, "Rôle proposé dans le devis de A"): return false
+	role.pressed.emit()
+	if not check(not dialog.get_ok_button().disabled, "Signature possible dans A"): return false
+	# Rejoue la réponse du moteur à l'ouverture d'une copie B de la même carrière (même graine, même joueur, même échéance).
+	var copie: Dictionary = app.model.duplicate(true)
+	app.last_command = "career_slots"
+	app.bridge.last_response_ok = true
+	app.bridge.career_reopened = true
+	app.bridge.last_response_reopened = true
+	app.bridge.model_changed.emit(copie)
+	await process_frame
+	await process_frame
+	app.bridge.career_reopened = false
+	app.bridge.last_response_reopened = false
+	if not is_instance_valid(dialog) or dialog.is_queued_for_deletion() or not dialog.visible: return true
+	check(dialog.get_ok_button().disabled, "Le devis ouvert dans A ne se signe plus dans B")
+	dialog.confirmed.emit()
+	return check(not app.waiting and app.last_command == "career_slots", "La confirmation du devis de A ne part pas au moteur de B")
 
 func verifier_demande_actualisee(dialog: ConfirmationDialog, salaire: SpinBox, duree: SpinBox, id: String, role: String) -> void:
 	var confirme: Dictionary = app.model

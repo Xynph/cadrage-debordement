@@ -17,10 +17,10 @@ try {
   const modele = moteur.regler(moteur.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
   assert.ok(modele.next, 'Rencontre de la veille attendue');
   const adversaire = modele.next.home.id === modele.club.id ? modele.next.away : modele.next.home;
-  // Deux rapports déjà reçus pour rejouer indépendamment le changement de courrier et le retour à l'accueil.
+  // Trois rapports déjà reçus pour rejouer indépendamment le changement de courrier, le retour à l'accueil et la file « À faire ».
   moteur.bridge.vm.run(`(() => {
     const boite = S.clubMail;
-    for (const f of [0, 1]) {
+    for (const f of [0, 1, 2]) {
       boite.mails.push({
         id: 'mail-' + (++boite.seq), type: 'plan_adverse', date: CDWorldCareer.calendarToday(S),
         f, vars: { adversaire: ${JSON.stringify(adversaire.name)}, lecteur: 'le staff', titre_bas: 'jouer au pied' },
