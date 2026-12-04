@@ -1177,17 +1177,22 @@ function budgetBilletterieCommande(command,p){
  return true;
 }
 // La masse comptée et son crédit restent associés si l'effectif change avant la clôture (fins de contrat).
+// Crédit nul jamais écrit : champ absent = 0, l'état reste celui d'une partie sans crédit.
 function budgetCompterCredit(compte,c){
- if(nativeClubBudget.CREDIT_ACADEMIE.divisions.includes(compte.division))compte.creditAcademie=nativeClubBudget.creditAcademie(compte.division,c.players,c.id);
+ const credit=nativeClubBudget.CREDIT_ACADEMIE.divisions.includes(compte.division)?nativeClubBudget.creditAcademie(compte.division,c.players,c.id):0;
+ if(credit)compte.creditAcademie=credit;else delete compte.creditAcademie;
 }
 // Un compte ouvert d'une ancienne sauvegarde n'a pas encore mémorisé le crédit de sa masse.
 // Le retrouver sur l'effectif de l'exercice avant que les joueurs vieillissent ou partent.
+// Un crédit nul est écrit ici (0) pour qu'une seconde capture, après les retours de prêt, ne le remplace pas ;
+// la clôture, dans la même commande de fin de saison, retire ce 0.
 function budgetCapturerCreditsAcademie(){
  const b=S.clubBudget;
  if(!budgetActif()||!budgetLisible(b)||b.saison!==S.season)return;
  for(const c of S.clubs){
   const compte=b.clubs[c.id];
-  if(compte.clos!==true&&compte.creditAcademie==null)budgetCompterCredit(compte,c);
+  if(compte.clos!==true&&compte.creditAcademie==null&&nativeClubBudget.CREDIT_ACADEMIE.divisions.includes(compte.division))
+   compte.creditAcademie=nativeClubBudget.creditAcademie(compte.division,c.players,c.id);
  }
 }
 function budgetCalculPrevision(forces,repere){
@@ -1326,9 +1331,10 @@ function budgetCloturer(seulementGeres){
  for(const c of S.clubs){
   const compte=b.clubs[c.id],joue=c.id===S.club;
   if(compte.clos===true||(joue&&seulementGeres))continue;
-  const creditAcademie=compte.creditAcademie??nativeClubBudget.creditAcademie(compte.division,c.players,c.id);
+  const creditAcademie=compte.creditAcademie||0;
   const r=budgetCopie(nativeClubBudget.cloture({division:compte.division,compte,tresorerie:c.cash,rang:compte.rang,taille:compte.taille,joue,creditAcademie}));
   compte.clos=true;
+  if(!creditAcademie)delete compte.creditAcademie;
   // Propriétaire prêteur (club-owner.cjs) : l'apport devient un prêt, remboursé les saisons suivantes.
   if(r.apport>0&&typeof pretAccorder==='function')pretAccorder(c.id,compte,r.apport,b.saison);
   // Santé financière (club-finance-health.cjs) : résultat de la saison avant l'apport du propriétaire.
