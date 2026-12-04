@@ -508,6 +508,12 @@ func banc_incertain(fenetre: Control) -> void:
 			var nom := lien.get_global_rect() if lien != null else Rect2()
 			verifier(r.position.x >= carte.position.x and r.end.x <= carte.end.x - 2.0, "Match · banc incertain @ %s : pastille « %s » entière dans la carte %s (pastille %.0f-%.0f, carte %.0f-%.0f)" % [resolution, str(badge.get_meta("lettre", "")), b.name, r.position.x, r.end.x, carte.position.x, carte.end.x])
 			verifier(nom.size == Vector2.ZERO or nom.end.x <= r.position.x, "Match · banc incertain @ %s : le nom ne passe pas sous la pastille (%s)" % [resolution, b.name])
+			# Nom entier, ou raccourci avec « … » : jamais des lettres rognées par le bord (« BLACKB »).
+			if lien is Button:
+				var bouton := lien as Button
+				var largeur := bouton.get_theme_font("font").get_string_size(bouton.text, HORIZONTAL_ALIGNMENT_LEFT, -1, bouton.get_theme_font_size("font_size")).x
+				verifier(largeur <= bouton.size.x + 1.0 and nom.end.x <= carte.end.x, "Match · banc incertain @ %s : nom « %s » entier ou finissant par « … » (texte %.0f px dans %.0f px)" % [resolution, bouton.text, largeur, bouton.size.x])
+				verifier(bouton.text == str(bouton.accessibility_name) or bouton.text.ends_with("…"), "Match · banc incertain @ %s : nom raccourci marqué « … » (« %s »)" % [resolution, bouton.text])
 		verifier(doubles >= 4, "Match · banc incertain @ %s : notes doubles au banc (%d)" % [resolution, doubles])
 		await mesurer(fenetre, "Match · banc incertain", {"TeamBenchLevel": "Match · banc incertain"})
 

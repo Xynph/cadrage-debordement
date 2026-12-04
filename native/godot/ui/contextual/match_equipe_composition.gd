@@ -320,18 +320,28 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	var naturel := nom.get_combined_minimum_size()
 	if nom.custom_minimum_size.x > 0.0: naturel.x = minf(naturel.x, nom.custom_minimum_size.x) # plafond de 104 unités
 	cadre_nom.custom_minimum_size = Vector2(minf(naturel.x, px(36)), naturel.y)
-	if nom is Button:
-		(nom as Button).clip_text = true
-		(nom as Button).text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	elif nom is Label:
-		(nom as Label).clip_text = true
-		(nom as Label).text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nom.custom_minimum_size.x = 0.0
+	if nom is Button: (nom as Button).clip_text = true
+	elif nom is Label: (nom as Label).clip_text = true
+	var complet_nom := str(nom.get("text"))
+	nom.accessibility_name = complet_nom
+	var police: Font = nom.get_theme_font("font")
+	var base := nom.get_theme_font_size("font_size")
 	cadre_nom.add_child(nom)
 	cadre_nom.resized.connect(func() -> void:
-		if not is_instance_valid(nom): return
-		nom.size = Vector2(minf(naturel.x, cadre_nom.size.x), naturel.y)
-		nom.position = Vector2(0.0, roundf((cadre_nom.size.y - naturel.y) / 2.0)))
+		if not is_instance_valid(nom) or cadre_nom.size.x <= 1.0: return
+		# Comme la fenêtre joueur du direct : la police baisse jusqu'aux trois quarts pour que le nom tienne en entier ;
+		# au-delà seulement, il est coupé avec « … ».
+		var place := cadre_nom.size.x - 1.0
+		var corps := base
+		while corps > maxi(12, roundi(base * 0.75)) and police.get_string_size(complet_nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > place: corps -= 1
+		var texte := complet_nom
+		while texte.length() > 1 and police.get_string_size(texte if texte == complet_nom else texte + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > place: texte = texte.left(-1)
+		nom.add_theme_font_size_override("font_size", corps)
+		nom.set("text", texte if texte == complet_nom else texte + "…")
+		var h := nom.get_combined_minimum_size().y
+		nom.size = Vector2(minf(police.get_string_size(str(nom.get("text")), HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x + 2.0, cadre_nom.size.x), h)
+		nom.position = Vector2(0.0, roundf((cadre_nom.size.y - h) / 2.0)))
 	haut.add_child(cadre_nom)
 	if not niveau.is_empty():
 		# Lettre du staff dans une pastille à sa couleur (comme l'Effectif), jamais le chiffre du moteur.
