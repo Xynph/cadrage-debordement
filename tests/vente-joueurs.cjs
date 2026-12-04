@@ -141,7 +141,7 @@ test('Moteur Monde : liste, blocages, offres, spontanées, réponses, garde, pé
     assert.match(courriers[0].vars.montant, /^\d[\d ]* €$/);
 
     // 5. Demander plus : montant au millier ; l'acheteur relève ou se retire selon son plafond ; une seule fois.
-    // accord de Léo via le directeur, 03/12
+    // accord du directeur, 04/12
     const plafondContrat = p => lire(`calIndemnite(player('${p.id}'), 1e9)`);
     const offreRelancable = (offre, joueur, pourcent) => {
       const pas = REGLAGES.relances.arrondi;

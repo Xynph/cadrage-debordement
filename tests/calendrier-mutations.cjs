@@ -396,7 +396,7 @@ test('Bascule : part d’une vente rendue à l’accord, achat tombé rendu à l
     const { lire, run } = outils(jeu);
     run('club().cash=Math.max(club().cash,9e6)');
     const acheteur = lire(`S.clubs.find(c=>c.id!==S.club&&professionalPlaces(c)>0&&c.cash>=2e6).id`);
-    // accord de Léo via le directeur, 03/12
+    // accord du directeur, 04/12
     const vendu = jeu.call('snapshot').squad.find(p => !p.sale.blocked && !p.sale.pending && !p.preContract);
     const plafond = lire(`calIndemnite(player('${vendu.id}'),1e9)`);
     const montant = Math.min(400000, plafond), excessif = plafond + 1;
@@ -470,7 +470,7 @@ test('Encaissement à l’accord, place réservée, retraite annoncée', { timeo
 
     // 1. Vente conclue en octobre : caisse +montant et budget +50 % le jour même ; joueur présent jusqu'à la bascule.
     const acheteur = lire(`S.clubs.find(c=>c.id!==S.club&&professionalPlaces(c)>0&&c.cash>=3e6).id`);
-    // accord de Léo via le directeur, 03/12
+    // accord du directeur, 04/12
     const vendu = jeu.call('snapshot').squad.find(p => !p.sale.blocked && !p.sale.pending && !p.preContract);
     const plafond = lire(`calIndemnite(player('${vendu.id}'),1e9)`);
     const montant = Math.min(300000, plafond), excessif = plafond + 1;

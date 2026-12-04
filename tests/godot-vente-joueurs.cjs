@@ -24,7 +24,7 @@ test('Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courri
       let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102 }));
       const lire = s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
       const run = s => { jeu.bridge.vm.run(s); return jeu.call('save'); };
-      // accord de Léo via le directeur, 03/12
+      // accord du directeur, 04/12
       const plafond = p => lire(`calIndemnite(player('${p.id}'), 1e9)`);
       const libres = m.squad.filter(p => !p.sale.blocked);
       const [proposeA, proposeB, enAttente, spontanee] = libres;

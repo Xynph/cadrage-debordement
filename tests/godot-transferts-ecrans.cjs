@@ -26,7 +26,7 @@ for (const taille of tailles) {
       try {
         let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
         const lire = s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
-        // accord de Léo via le directeur, 03/12
+        // accord du directeur, 04/12
         const plafond = p => lire(`calIndemnite(player('${p.id}'), 1e9)`);
         const libres = m.squad.filter(p => !p.sale.blocked);
         const a = libres.find(p => plafond(p) >= 173000);

@@ -348,7 +348,7 @@ test('Vente : l’affaire naît de l’offre reçue ; sale_answer reste la véri
   creer(jeu, CLUB);
   const { lire, run } = outils(jeu);
   const acheteur = lire('S.clubs.find(c=>c.id!==S.club&&professionalPlaces(c)>0&&c.cash>=2e6).id');
-   // accord de Léo via le directeur, 03/12
+   // accord du directeur, 04/12
    const [p1, p2] = lire(`(()=>{const vendables=club().players.filter(p=>!venteRaisonListe(p)&&!venteGarde(p)),
      a=vendables.find(p=>calIndemnite(p,165000)===165000);
      return [a?.id,vendables.find(p=>p!==a&&calIndemnite(p,120000)===120000)?.id];})()`);
