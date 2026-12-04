@@ -1,0 +1,2 @@
+tests/godot-composition-designations.cjs
+tests/godot-prolongation-attente.cjs
