@@ -1,0 +1,157 @@
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.737854
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 150.107871
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 1.096621
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 1.099066
+  type: 'test'
+  ...
+::error file=tests/season-recap.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":536,"failures":[]}
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 17798.28918
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17807.544009
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=13.76 system_s=0.72 wall_s=17.85 cpu_pct=81% max_rss_kb=746316
+PASS tests/godot-recap-saison.cjs (18 s)
+::endgroup::
+::group::tests/bilan-declin-monde.cjs
+TAP version 13
+# Subtest: Le demi de mêlée conserve sa note de fin de saison et reprend au niveau prévu
+ok 1 - Le demi de mêlée conserve sa note de fin de saison et reprend au niveau prévu
+  ---
+  duration_ms: 20339.868077
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20346.841092
+CD_CPU_PROFILE suite=tests/bilan-declin-monde.cjs user_s=23.76 system_s=1.70 wall_s=20.84 cpu_pct=122% max_rss_kb=1083520
+PASS tests/bilan-declin-monde.cjs (20 s)
+::endgroup::
+::group::tests/bilan-declin-reprise-monde.cjs
+TAP version 13
+# Subtest: Le Bilan projette les notes de reprise et l’historique conserve celles de fin de saison
+ok 1 - Le Bilan projette les notes de reprise et l’historique conserve celles de fin de saison
+  ---
+  duration_ms: 12891.619885
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12898.782317
+CD_CPU_PROFILE suite=tests/bilan-declin-reprise-monde.cjs user_s=16.02 system_s=0.76 wall_s=13.35 cpu_pct=125% max_rss_kb=678228
+PASS tests/bilan-declin-reprise-monde.cjs (14 s)
+::endgroup::
+::group::tests/bilan-entrainement-reprise-monde.cjs
+TAP version 13
+# Subtest: Le Bilan projette la note de reprise avec la préparation au pied du club
+ok 1 - Le Bilan projette la note de reprise avec la préparation au pied du club
+  ---
+  duration_ms: 29267.977202
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29275.19903
+CD_CPU_PROFILE suite=tests/bilan-entrainement-reprise-monde.cjs user_s=33.90 system_s=1.55 wall_s=29.75 cpu_pct=119% max_rss_kb=1065376
+PASS tests/bilan-entrainement-reprise-monde.cjs (30 s)
+::endgroup::
+::group::tests/bilan-lecture-seule-monde.cjs
+TAP version 13
+# Subtest: Le premier Bilan laisse la carrière intacte et le potentiel monte à la reprise
+ok 1 - Le premier Bilan laisse la carrière intacte et le potentiel monte à la reprise
+  ---
+  duration_ms: 45414.850911
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45422.263023
+CD_CPU_PROFILE suite=tests/bilan-lecture-seule-monde.cjs user_s=51.55 system_s=1.22 wall_s=45.92 cpu_pct=114% max_rss_kb=1046924
+PASS tests/bilan-lecture-seule-monde.cjs (46 s)
+::endgroup::
+::group::tests/bilan-releve-priorite-monde.cjs
+TAP version 13
+# Subtest: La Relève retient une hausse même si huit vétérans baissent davantage
+ok 1 - La Relève retient une hausse même si huit vétérans baissent davantage
+  ---
+  duration_ms: 12925.084209
+  type: 'test'
+  ...
+# Subtest: Avec un jeune lancé, la hausse reste visible parmi les six lignes de la Relève
+ok 2 - Avec un jeune lancé, la hausse reste visible parmi les six lignes de la Relève
+  ---
+  duration_ms: 12441.09176
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25374.344307
+CD_CPU_PROFILE suite=tests/bilan-releve-priorite-monde.cjs user_s=31.58 system_s=1.29 wall_s=25.87 cpu_pct=127% max_rss_kb=1124128
+PASS tests/bilan-releve-priorite-monde.cjs (25 s)
+::endgroup::
