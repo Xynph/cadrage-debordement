@@ -248,12 +248,25 @@ func _banc(p: Dictionary) -> void:
 		grille.add_child(_tuile(joueur, MenuJoueur.numero_feuille(_live(), id, 16 + n), choisi, conseille))
 	if not conseil.is_empty(): _carte_conseil(colonne, conseil)
 
+## Ancien direct (sans banc v1) : en clair comme sur main, seulement si le moteur l'autorise au poste choisi (`inIds`),
+## ou à un poste quelconque sans poste choisi, et s'il peut entrer ; hors pause, `inIds` est vide et tout le banc est estompé.
+func _eligible_ancien(id: String) -> bool:
+	var autorise := false
+	if poste_choisi >= 0: autorise = _autorise(poste_choisi, id)
+	else:
+		for option: Variant in _live().get("substitutions", []):
+			if option is Dictionary and option.get("inIds", []).any(func(x: Variant) -> bool: return str(x) == id):
+				autorise = true
+				break
+	return autorise and _peut_entrer(id)
+
 func _tuile(joueur: Dictionary, numero: int, choisi: bool, conseille: bool) -> Button:
 	var id := str(joueur.get("id", ""))
 	var complet := _joueur_complet(joueur)
 	var dispo := Pastilles.etat_dispo(joueur, _live(), poste_choisi)
 	var indisponible := not bool(dispo.peut_entrer)
 	var eligible := _live().get("substitutions") is Array and not indisponible
+	if bool(_live().get("ancienBanc", false)): eligible = _eligible_ancien(id)
 	# « Au poste » : le poste choisi sur le terrain (les médaillons cibles disent la même chose quand un entrant est choisi).
 	var maillot := poste_choisi + 1 if poste_choisi >= 0 else -1
 	var au_poste := Pastilles.niveau_au_poste(complet, maillot) if maillot > 0 else -1
