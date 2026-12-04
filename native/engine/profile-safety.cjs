@@ -160,9 +160,11 @@ function createStore(dataDir) {
     try {
       const actual = fs.fstatSync(fd);
       if (!actual.isFile() || actual.size !== initial.size || actual.dev !== initial.dev || actual.ino !== initial.ino) refusal('fichier remplacé pendant sa lecture.');
-      if (actual.size > max) return readLegacyProfile(fd, actual.size, hash);
+      // overCap marque (tooLarge) un refus dû au seul plafond (le menu des carrières dit « Sauvegarde trop volumineuse »).
+      const overCap = error => Object.assign(error instanceof Error ? error : Error(String(error)), { tooLarge: true });
+      if (actual.size > max) { try { return readLegacyProfile(fd, actual.size, hash); } catch (error) { throw overCap(error); } }
       const bytes = fs.readFileSync(fd);
-      if (bytes.length > max) refusal('fichier non ordinaire ou trop volumineux.');
+      if (bytes.length > max) { try { refusal('fichier non ordinaire ou trop volumineux.'); } catch (error) { throw overCap(error); } }
       if (hash) hash.update(bytes);
       return bytes;
     } finally { fs.closeSync(fd); }

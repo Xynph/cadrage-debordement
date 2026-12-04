@@ -19,6 +19,12 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
 const SIDE_FILE = name => name === 'donnees-precedentes.json' || /^journal-.*\.jsonl$/.test(name);
 const refusal = message => { throw Error('Carrières : ' + message); };
 
+// Profil refusé par le lecteur du moteur : la cause vient du lecteur (tooLarge, profile-safety.cjs), jamais du texte.
+const refusedProfile = error => {
+  const message = error?.tooLarge ? 'Sauvegarde trop volumineuse : la dernière sauvegarde est conservée.' : 'Sauvegarde illisible : la dernière sauvegarde est conservée.';
+  throw Object.assign(Error(message), { profileRefused: true });
+};
+
 const root = dataDir => path.join(dataDir, 'Carrieres');
 function writeAtomic(target, text, sizeErrorPrefix) {
   const temp = target + '.tmp-' + randomUUID();
@@ -36,8 +42,9 @@ function readProfile(dataDir) {
   const file = path.join(dataDir, 'donnees.json');
   if (!fs.existsSync(file)) return null;
   // Même lecteur que le moteur : plafond du profil, ancienne copie d'avant import relue compactée.
-  const saved = JSON.parse(createStore(dataDir).readProfile(file));
-  if (saved.protocol !== 1 || !saved.store || typeof saved.store !== 'object' || Array.isArray(saved.store)) refusal('profil illisible ; rien n’a été déplacé.');
+  let saved;
+  try { saved = JSON.parse(createStore(dataDir).readProfile(file)); } catch (error) { refusedProfile(error); }
+  if (saved?.protocol !== 1 || !saved.store || typeof saved.store !== 'object' || Array.isArray(saved.store)) refusedProfile(null);
   return saved;
 }
 // Résumé lisible d'une carrière (club, saison, journée) depuis son texte enregistré.
@@ -136,7 +143,9 @@ function command(request, host) {
   const id = request.id ?? null, payload = request.payload || {}, action = payload.action;
   const base = host.options.dataDir;
   const dataDir = path.resolve(base, path.basename(base) === 'PrototypeGodot' ? '' : 'PrototypeGodot');
-  const describe = () => ({ active: active(dataDir), saved: list(dataDir) });
+  // Profil refusé (trop volumineux, illisible) : aucune carrière ouverte, la liste répond quand même (pas de boucle à l'Accueil).
+  const openCareer = () => { try { return active(dataDir); } catch (error) { if (error.profileRefused) return null; throw error; } };
+  const describe = () => ({ active: openCareer(), saved: list(dataDir) });
   // Modèle joint à chaque réponse : l'interface attend un modèle pour terminer la commande.
   const current = () => ({ ...host.bridge.handle({ id, command: 'snapshot', payload: {} }), careerSlots: describe() });
   try {
