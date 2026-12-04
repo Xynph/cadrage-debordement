@@ -93,7 +93,7 @@ static func _staff_contrats(card: Control, app: Control) -> void:
 	if mentorat.get("available", false):
 		var duos: int = mentorat.get("assignments", []).size()
 		lignes.append({"id": "ClubStaffMentoring", "texte": "Mentorat des jeunes", "valeur": "aucun duo" if duos == 0 else "%d duo%s" % [duos, "s" if duos > 1 else ""], "action": func(): Pages.ouvrir(app, "mentorat")})
-	if emploi.get("enabled", false): lignes.append({"id": "ClubStaffBudget", "texte": "Budget du staff", "valeur": G.salary(emploi.get("weeklyWages", 0)), "action": func(): Pages.ouvrir(app, "engagements")})
+	if emploi.get("enabled", false): lignes.append({"id": "ClubStaffBudget", "texte": "Budget du staff " + G.salary_period(true), "valeur": G.salary_amount(emploi.get("displayWeeklyTotal", emploi.get("currentWeeklyTotal", emploi.get("weeklyWages", 0)))), "action": func(): Pages.ouvrir(app, "engagements")})
 	for i in mini(5, lignes.size()):
 		var donnees: Dictionary = lignes[i]
 		var ligne := Button.new()
@@ -103,8 +103,13 @@ static func _staff_contrats(card: Control, app: Control) -> void:
 		ligne.pressed.connect(donnees.action)
 		card.add_child(ligne)
 		D.place(ligne, Rect2(12, 70.0 + i * 34.0, largeur - 24, 34))
-		Kit.texte(ligne, 12, 23, str(donnees.texte), Charte.IVOIRE, 330, 18)
-		var valeur := Kit.texte(ligne, largeur - 36, 23, str(donnees.valeur) + " →", Charte.IVOIRE, 160, 18, HORIZONTAL_ALIGNMENT_RIGHT)
+		# La valeur (gras) prend la largeur de son texte : un budget annuel à 7 chiffres garde sa flèche.
+		var texte_valeur := str(donnees.valeur) + " →"
+		var largeur_texte_valeur := Kit.largeur(texte_valeur, 18) * 1.12
+		var largeur_valeur := maxf(160.0, largeur_texte_valeur + 16.0)
+		# Le libellé garde toute la place laissée par le texte réel de la valeur (alignée à droite sur largeur - 36), 8 px d’écart.
+		Kit.texte(ligne, 12, 23, str(donnees.texte), Charte.IVOIRE, largeur - 56.0 - largeur_texte_valeur, 18)
+		var valeur := Kit.texte(ligne, largeur - 36, 23, texte_valeur, Charte.IVOIRE, largeur_valeur, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 		valeur.add_theme_font_override("font", Kit.texte_gras())
 
 static func _staff_detail(app: Control, canvas: Control) -> void:
