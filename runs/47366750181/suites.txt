@@ -1,0 +1,3 @@
+tests/zz-temoin-import.cjs
+tests/presse-dilemmes-monde.cjs
+tests/presse-rapide-monde.cjs

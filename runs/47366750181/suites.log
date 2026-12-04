@@ -1,0 +1,23 @@
+::group::tests/zz-temoin-import.cjs
+ZZ club 0 reimport meme moteur ok
+ZZ club 0 apres Nouvelle carriere ok
+ZZ club 0 moteur neuf ok
+ZZ club 1 reimport meme moteur ok
+ZZ club 1 apres Nouvelle carriere ok
+ZZ club 1 moteur neuf ok
+ZZ club 29 reimport meme moteur REFUS Le fichier contient des données de carrière incohérentes.
+ZZ club 29 apres Nouvelle carriere REFUS Le fichier contient des données de carrière incohérentes.
+ZZ club 29 moteur neuf REFUS Le fichier contient des données de carrière incohérentes.
+CD_CPU_PROFILE suite=tests/zz-temoin-import.cjs user_s=171.45 system_s=98.57 wall_s=233.99 cpu_pct=115% max_rss_kb=1836048
+PASS tests/zz-temoin-import.cjs (234 s)
+::endgroup::
+::group::tests/presse-dilemmes-monde.cjs
+contexte neutre    confident 0 % · honest 0 % · aggressive 0 % · cautious 0 % · humour 0 %
+contexte defaites  confident 0 % · honest 0 % · aggressive 0 % · cautious 0 % · humour 0 %
+contexte victoires confident 0 % · honest 0 % · aggressive 0 % · cautious 0 % · humour 0 %
+contexte derby     confident 0 % · honest 0 % · aggressive 0 % · cautious 0 % · humour 0 %
+::error file=tests/presse-dilemmes-monde.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/presse-rapide-monde.cjs
+::error file=tests/presse-rapide-monde.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
