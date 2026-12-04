@@ -106,7 +106,8 @@ function factory(){
   const recu=recuSemaine(s,s.club),w=week(s);
   if(!recu||recu.ids)return false;
   const titre='Salaires du staff · postes en plus · semaine '+(w+1);
-  const debit=-((s.ledger||[]).findLast(e=>e?.title===titre)?.amount??0);
+  // Registre du plus récent au plus ancien (ledgerEntry, unshift) : dernier débit de séance de ce titre.
+  const debit=-((s.ledger||[]).find(e=>e?.title===titre)?.amount??0);
   if(!(debit>0))return false;
   const avant=(s.staffEmployment?.contracts||[]).filter(c=>c.clubId===s.club&&c.endSeason>=s.season&&!(c.startSeason===s.season&&c.startWeek===w));
   const payeAvant=p=>avant.some(c=>c.staffId===p.id);
