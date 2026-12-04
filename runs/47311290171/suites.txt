@@ -1,0 +1,1 @@
+tests/reprise-journal-barrage-japon.cjs
