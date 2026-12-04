@@ -120,6 +120,7 @@ test('Conférence suivante : obligatoire, sans adjoint ni réglage, avance refus
   try {
     let model = tenirLArrivee(jeu, jeu.call('snapshot'));
     const arrivee = model.clubLife.press.lastOutcome.context;
+    const arriveeId = `press-v1:${arrivee.season}:${arrivee.week}:${arrivee.club}`;
     model = jusquAuResultat(jeu, model);
     // Rentrée tenue la semaine du 1er match : pas d'après-match convoqué juste derrière.
     assert.equal(conferenceOuverte(model), false, 'pas de conférence d’après-match la semaine de la rentrée');
@@ -128,6 +129,13 @@ test('Conférence suivante : obligatoire, sans adjoint ni réglage, avance refus
     console.log('conférence suivante le', model.meta.calendarToday, ':', conf.questions.length, 'questions, moment', JSON.stringify(conf.moment));
     assert.equal(conf.available, true);
     assert.equal(conf.required, true, 'conférence obligatoire');
+    const { season, week, club, slot } = press.context;
+    const suivanteId = `press-v1:${season}:${week}:${club}${slot === 'apres' ? ':apres' : ''}`;
+    assert.equal(conf.invitationId, suivanteId);
+    assert.deepEqual(press.invitations.map(i => [i.id, i.status]), [
+      [suivanteId, 'pending'],
+      [arriveeId, 'published'],
+    ], 'le nouveau courrier reste en attente devant le reçu de rentrée publié');
     assert.ok(conf.questions.length >= 2 && conf.questions.length <= (conf.moment ? 4 : 3), '3 questions au plus hors grand moment');
     assert.ok(press.context.week - arrivee.week >= 3 || ['finale', 'bilan', 'derby'].includes(conf.moment?.kind), 'au moins 3 semaines après la rentrée');
     assert.equal(conf.delegation.allowed, false);

@@ -628,7 +628,7 @@ static func _jauge(requise: float, mienne: float, tip: String) -> Control:
 	return j
 
 ## Offres : liste à lignes groupée par statut (ou liste unique tant que le moteur n'en fournit pas).
-static func offres(app: Control, international: Dictionary, role: String) -> Control:
+static func offres(app: Control, international: Dictionary, role: String, nation_demandee: String = "") -> Control:
 	var view := C.v(C.px(8))
 	view.name = "Offres"
 	C.fill(view, true)
@@ -658,6 +658,14 @@ static func offres(app: Control, international: Dictionary, role: String) -> Con
 			"s_contrat": float(job.get("contractMin", 99)) if job.get("contractMin") is int or job.get("contractMin") is float else 99.0,
 			"s_chance": ["elevees", "moyennes", "faibles"].find(chance) if chance in ["elevees", "moyennes", "faibles"] else 9,
 			"s_match": str(proch.get("date", "9999"))})
+	var filtre := str(etat.filtre)
+	var visibles := lignes.filter(func(l): return filtre == "tous" or (filtre.begins_with("st:") and l.statut == filtre.substr(3)) or (filtre.begins_with("co:") and l.cle == filtre.substr(3)))
+	if not nation_demandee.is_empty():
+		for ligne: Dictionary in lignes:
+			if ligne.nation == nation_demandee and not visibles.has(ligne):
+				etat.filtre = "tous"
+				visibles = lignes
+				break
 	var a_rang := lignes.any(func(l): return l.rang > 0)
 	var a_match := lignes.any(func(l): return not l.proch.is_empty())
 	var a_rep := lignes.any(func(l): return l.job.get("reputationRequired") is int or l.job.get("reputationRequired") is float)
@@ -690,8 +698,6 @@ static func offres(app: Control, international: Dictionary, role: String) -> Con
 			if int(comptes[s]) > 0: pastilles.append(_filtre_pastille(app, etat, "offres", "st:" + s, STATUT_GROUPE[s].capitalize(), int(comptes[s]), _couleur_statut(s), STATUT_ICONE[s]))
 	for cle: String in comps:
 		pastilles.append(_filtre_pastille(app, etat, "offres", "co:" + cle, str(comps[cle].nom), int(comps[cle].n), _couleur_comp(str(comps[cle].id), str(comps[cle].nom)), "trophy"))
-	var filtre := str(etat.filtre)
-	var visibles := lignes.filter(func(l): return filtre == "tous" or (filtre.begins_with("st:") and l.statut == filtre.substr(3)) or (filtre.begins_with("co:") and l.cle == filtre.substr(3)))
 	# Colonnes.
 	var colonnes: Array = []
 	if a_rang: colonnes.append({"t": "N°", "k": "rang", "r": .55})

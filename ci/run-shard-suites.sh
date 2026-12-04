@@ -228,13 +228,24 @@ budget() {
     tests/world-worker.cjs) echo 300s ;;
     # Tests passés au Monde (lot 00) : carrière de 116 clubs, mesurés 200 à 300 s sous charge.
     tests/calendar-worker.cjs|tests/epcr-preparation-worker.cjs|tests/animation-live-cut.cjs) echo 420s ;;
+    # Les deux suites Monde peuvent tourner dans des lots différents. Elles se partagent les 900 s historiques.
     tests/deepen-analytics.cjs) echo 900s ;;
+    tests/deepen-analytics-monde.cjs) echo 600s ;;
+    tests/deepen-analytics-rencontre-monde.cjs) echo 300s ;;
+    # L'invitation de rentrée et l'arrêt anticipé se partagent les 180 s historiques.
+    tests/native-press-invitations-monde.cjs) echo 120s ;;
+    tests/native-press-invitations-arret-monde.cjs) echo 60s ;;
+    # Les deux interclubs Monde se partagent les 180 s historiques de interclub-market.cjs.
+    tests/interclub-market-monde.cjs) echo 120s ;;
+    tests/interclub-market-champ-monde.cjs) echo 60s ;;
     # Lot 03 (Monde) : mesures locales sous charge (créneaux partagés) : lifecycle-native 214 s (8 tests, carrières de ~1 Go de tas),
     # match-direct 370 s (5 tests, 3 carrières), management-france-day-worker 200 s (avant-saison jouée jour par jour) ; assertions inchangées.
     tests/lifecycle-native.cjs|tests/management-france-day-worker.cjs) echo 420s ;;
     tests/match-direct.cjs) echo 600s ;;
     # Reprise avant le match (#836) : plusieurs carrières Monde rechargées en plein match et matchs rejoués, 83 s en local, 180 s dépassées en CI.
     tests/reprise-avant-match.cjs) echo 600s ;;
+    # Journal d’avant l’alignement des rôles du staff (#1512) : une vraie partie chargée cinq fois (fixture), 65 s en local.
+    tests/reprise-journal-roles-staff.cjs) echo 420s ;;
     # Ancien journal dont un « Continuer » franchit une semaine : carrière Monde jouée jusqu'à une semaine sans match
     # (≈ 5 matchs) puis reprise ; 270 s en local.
     # Recherche prolongée à 90 « Continuer » (K3, 28/11) : 475 s en CI pour 60 sans trouver (run 46127960110) ; budget relevé.
@@ -303,6 +314,8 @@ budget() {
     # Calendrier des mutations v2 (#1018) : carrières Monde avancées jusqu'en mai et à la bascule de saison ;
     # 65 à 75 s en local, 180 s dépassées en CI (Suites 10/10, run 44661125959). Budget ≈ 3 fois, assertions inchangées.
     tests/clubs-geres-mutations.cjs|tests/effectif-sans-plancher.cjs|tests/calendrier-mutations.cjs) echo 540s ;;
+    # Remplaçants (lot K3) sur 5 sauvegardes Monde figées + carrière recréée : 158 s en local (03/12/2026), 180 s dépassées en CI (PR #1518) ; budget ≈ 3 fois.
+    tests/match-remplacants.cjs) echo 480s ;;
     *) echo 180s ;;
   esac
 }
