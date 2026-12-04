@@ -89,6 +89,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Staff · Mentorat des jeunes, Un mentor, un jeune | `ui/immersive08/club_pages.gd`, `ui/staff_career_view.gd` | `ouvrir`, `mentorat_page`, `mentor_page`, `apres_affectation` |
 | Rendez-vous Direction · priorités, projets, nouveau jalon | `ui/contextual/board_room_view.gd` et `ui/contextual/board_room_visuels.gd` | `update_frame`, `_decisions`, `_objectif_visuel` |
 | Fiche d'un club | `ui/immersive08/club_sheet_canvas.gd` | `open` L54, `build` L68 |
+| Devis de contrat du staff | `ui/staff_career_view.gd` | `contrat_page`, `contract_response` |
 | Finances : fichier principal (onglets, accès depuis les autres écrans, verdict, `build`, consts) | `ui/immersive08/finance_canvas.gd` ← ses morceaux ci-dessous | `build` ~L163 |
 | Finances : pièces graphiques communes (panneaux, textes, boutons, zones) | `ui/immersive08/finance_briques.gd` | `_panneau`, `_bouton`, `_zone` |
 | Finances : tracés (courbe des mouvements, solde, pictogramme) | `ui/immersive08/finance_traces.gd` | `LedgerPlot`, `SoldePlot`, `Symbole` |
@@ -103,7 +104,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
 | Recrutement (marché) | `ui/immersive08/recruitment_canvas.gd` (fichier public : `build`, `_build`, `target_available`, `open_report`, redéfinitions des statiques lus ailleurs), `recruitment_pages.gd`, `rapport_recruteur.gd` | `build` L57 / L65 |
-| Recherche ciblée : profil recherché et résultats | `ui/immersive08/recherche_ciblee.gd` | `_criteres`, `_liste` |
+| Recherche ciblée (mission payante du recruteur) : profil recherché et résultats | `ui/immersive08/recherche_ciblee.gd` | `ouvrir`, `demander_plan`, `lancer`, `apres_reponse`, `_criteres`, `_liste` |
 | · socle du Recrutement | `ui/immersive08/recruitment_socle.gd` (constantes, état, aides en statiques, actions de navigation, stub `_refresh`) | chaîne d'héritage socle ← entête ← filtres ← coût ← lignes ← tableau ← canvas |
 | · Titre, tuiles, besoins, onglets | `ui/immersive08/recruitment_entete.gd` | `_header`, `_tuiles`, `_needs`, `_tabs`, `fenetre_courte` |
 | · Filtres, pastilles de poste | `ui/immersive08/recruitment_filtres.gd` | `_filters`, `_choice`, `_pastilles_postes` |

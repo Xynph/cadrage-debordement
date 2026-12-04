@@ -29,6 +29,8 @@ static func tab(parent: Node, rectangle: Rect2, caption: String, selected: bool,
 	return control
 
 static func select(app: Control, key: String, value: String, button_id: String) -> void:
+	if app.management_ui.get(key) != value and is_instance_valid(app.get("navigation_controller")):
+		app.navigation_controller.nouvelle_navigation()
 	app.management_ui[key] = value
 	app._render()
 	focus(app, button_id)

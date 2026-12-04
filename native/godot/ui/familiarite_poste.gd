@@ -64,7 +64,7 @@ static func couleur(n: int) -> Color:
 	return COULEURS[n] if n >= 0 and n <= 4 else Charte.IVOIRE_3
 
 ## Note au poste (ou au rôle) en LETTRE (décision de Léo du 24/11/2026 : même échelle E- à S+ que le Niveau, relative à
-## notre effectif, même palette, même pastille ronde ; double « B/A » quand le staff n'est pas sûr). `lettre` :
+## notre effectif, même palette, même pastille ronde ; une seule lettre même si le staff n'est pas sûr). `lettre` :
 ## Notation.lettre_poste / lettre_role / lettre_note. Pastille alignée à droite sur `x + largeur`, centrée sur la ligne
 ## de base `base` du texte de la rangée. Jamais de chiffre.
 static func poser_note(parent: Control, x: float, base: float, lettre: Dictionary, taille: int, largeur: float, nom: String) -> Control:

@@ -333,7 +333,7 @@ static func _note_poste(person: Dictionary, numero: int) -> float:
 		if value is int or value is float: return float(value)
 	return _nombre(person.get("rating"), 0.0)
 
-## Note au poste en LETTRE (« B », « B/A » : échelle du Niveau, comme à l'écran ; décision de Léo du 24/11/2026, jamais
+## Note au poste en LETTRE (« B », une seule lettre : échelle du Niveau, comme à l'écran ; décision de Léo du 24/11/2026, jamais
 ## de chiffre). `note` : valeur cachée déjà connue (proposition du moteur), sinon celle du joueur au poste.
 static func _lettre_poste(model: Dictionary, person: Dictionary, numero: int, note: Variant = null) -> String:
 	var v := float(note) if note is int or note is float else _note_poste(person, numero)

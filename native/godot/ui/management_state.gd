@@ -80,6 +80,11 @@ static func players(source:Array,state:Dictionary,season:int,market:bool=false,f
 		return av>bv if state.descending else av<bv)
 	return result
 
+static func career_identity(model: Dictionary) -> Variant:
+	# La graine de création est conservée dans la sauvegarde, y compris si le manager change de club.
+	var variation: Variant = model.get("meta", {}).get("careerVariation")
+	return variation.get("seed") if variation is Dictionary else null
+
 static func sync(app:Control,reset:bool=false) -> void:
 	var club:Dictionary=app.model.club if app.model.get("club") is Dictionary else {}
 	var key:=str(app.model.get("meta",{}).get("mode",""))+":"+str(club.get("id",""))
@@ -139,10 +144,12 @@ static func restore(app:Control,page:Control,kind:String) -> void:
 # Session history may preserve reading choices and drafts, never the worker model.
 # Reconstructed nested surfaces require stable names. Structural addresses
 # verify the same control before falling back to a unique explicit name.
+const STAFF_CONTRACT_STATE := ["staff_contract_context", "staff_contract_drafts"]
+
 static func reading_snapshot(app: Control) -> Dictionary:
 	var result := reading_controls(app)
-	result.merge({"ui":app.management_ui.duplicate(true), "table_division":app.table_division, "roster_filter":app.roster_filter, "roster_sort":app.roster_sort, "selected_player":app.selected_player, "selected_staff_club":app.selected_staff_club, "full_player":app.get_meta("immersive08_full_player", false), "calendar_table":app.get_meta("calendar_table", false)})
-	for key: String in CAREER_DRAFTS: result.ui.erase(key)
+	result.merge({"ui":app.management_ui.duplicate(true),"table_division":app.table_division, "roster_filter":app.roster_filter, "roster_sort":app.roster_sort, "selected_player":app.selected_player, "selected_staff_club":app.selected_staff_club, "full_player":app.get_meta("immersive08_full_player", false), "calendar_table":app.get_meta("calendar_table", false)})
+	for key: String in STAFF_CONTRACT_STATE + CAREER_DRAFTS: result.ui.erase(key)
 	# Le brouillon peut recevoir son verdict pendant la lecture d'un autre écran.
 	if app.management_ui.get("europe") is Dictionary: result.ui.europe = app.management_ui.europe
 	return result
@@ -177,9 +184,10 @@ static func _capture_reading_controls(root: Control, node: Node, focus: Control,
 
 static func apply_reading(app: Control, reading: Dictionary) -> void:
 	if not reading.get("ui") is Dictionary: return
-	# Career data and drafts follow the current session, independent of screen history.
+	# Career data, pending contract drafts and career drafts follow the current
+	# session, independent of screen history.
 	var shared := {}
-	for key in ["career", "shortlist", "compare"] + CAREER_DRAFTS:
+	for key in ["career", "shortlist", "compare"] + STAFF_CONTRACT_STATE + CAREER_DRAFTS:
 		if app.management_ui.has(key): shared[key] = app.management_ui[key]
 	app.management_ui = reading.ui.duplicate(true)
 	if reading.ui.get("europe") is Dictionary: app.management_ui.europe = reading.ui.europe

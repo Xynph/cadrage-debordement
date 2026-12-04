@@ -908,7 +908,7 @@ const chiffresContrats=()=>{
 // Effectif du centre d'un club : celui du club joué, sinon celui que l'ordinateur gère pour lui.
 const budgetCentre=c=>{const jeunes=c.id===S.club?S.development?.academy:S.aiRoster?.academies?.find(a=>a.clubId===c.id)?.players;
  if(!Array.isArray(jeunes))return null;let crabos=0,espoirs=0;for(const p of jeunes)if(p.age<=17)crabos++;else espoirs++;return {crabos,espoirs};};
-const budgetCredits=()=>{const credits={};for(const c of S.clubs){const v=nativeClubBudget.creditAcademie(budgetLigue(c.id),c.players,c.id);if(v)credits[c.id]=v;}return credits;};
+const budgetCredits=clubProjete=>{const credits={};for(const c of S.clubs){const joueurs=c.id===clubProjete?.id?clubProjete.players:c.players,v=nativeClubBudget.creditAcademie(budgetLigue(c.id),joueurs,c.id);if(v)credits[c.id]=v;}return credits;};
 const budgetTypes=()=>budgetLisible(S.clubBudget)?S.clubBudget.clubs.map(c=>c.type):null;
 const budgetRemboursements=()=>{const r={};if(typeof nativeClubOwner!=='undefined')for(const [id,p] of Object.entries(S.pretsActionnaires||{}))r[id]=nativeClubOwner.remboursementSaison(p,S.season)||Math.min(p.restant||0,p.annuite||0);return r;};
 // Demandées à chaque joueur étudié par un club géré : gardées tant que la carrière, la saison et la force des clubs ne changent pas.
@@ -926,8 +926,8 @@ let budgetLimitesMemo=null;
 // Depuis le 25/11/2026, ses recettes et sa billetterie sont lues avec son statut (budgetStatuts), qui ne bouge qu'à
 // l'intersaison : les forces du budget sont celles des limites, saison 1 comprise.
 const budgetForcesLimites=()=>budgetForces();
-const budgetLimites=creation=>{
- const entrees=()=>({forces:budgetForcesLimites(creation),types:budgetTypes(),credits:budgetCredits(),remboursements:budgetRemboursements()});
+const budgetLimites=(creation,clubProjete)=>{
+ const entrees=()=>({forces:budgetForcesLimites(creation),types:budgetTypes(),credits:budgetCredits(clubProjete),remboursements:budgetRemboursements()});
  const calcul=(x=entrees())=>nativeClubBudget.limites(x.forces,S.season,{creation:creation===true,types:x.types,credits:x.credits,remboursements:x.remboursements});
  // Clé complète : forces (division, niveau, billetterie), types de propriétaires, crédits de formation (effectifs) et
  // remboursements. L'ancienne clé (somme des niveaux) gardait la limite d'avant un départ de jeune formé ou un prêt.
@@ -936,7 +936,7 @@ const budgetLimites=creation=>{
  // 25/11/2026). Elle porte tout ce que lisent ces forces : divisions, niveaux actuels, niveaux et divisions notés au vote
  // (niveau des limites et éventail des réputations), stades, réceptions, nom du club (abonnés estimés), puis types,
  // crédits et remboursements. Vérifiée comme les autres mémoires (budgetMemoVerifier).
- const m=budgetLimitesMemo,types=budgetTypes(),credits=budgetCredits(),remboursements=budgetRemboursements();
+ const m=budgetLimitesMemo,types=budgetTypes(),credits=budgetCredits(clubProjete),remboursements=budgetRemboursements();
  let brute=null;
  if(!budgetFrance()){
   const b=S.clubBudget,ligues=S.worldMode.leagues;
@@ -1589,7 +1589,8 @@ counterofferQuote=function(s,request,horizon,priorityIndex){return s===S&&budget
 const aiRosterWageLimitV1=aiRosterWageLimit,aiRosterPoolEntryV1=aiRosterPoolEntry,aiRosterSmallClubPlayerV1=aiRosterSmallClubPlayer;
 aiRosterWageLimit=function(c){
  if(!budgetActif())return aiRosterWageLimitV1(c);
- const l=budgetLimites(S.season===1).get(c.id);
+ // Ligne du journal sans marque vMarche : limite de main, lue sur l’effectif réel du club.
+ const l=budgetLimites(S.season===1,globalThis.nativeReglesMarcheJournal===0?undefined:c).get(c.id);
  return l?Math.round(l.limite/52):aiRosterWageLimitV1(c);
 };
 // Plafond de la ligue d'un club géré (crédit de formation compris, comme sa limite) et plancher de contrat :
