@@ -663,23 +663,43 @@ func _mode_dialog(validate: bool) -> void:
 	Dialogs.show_centered(dialog, Vector2i(C.px(760), C.px(320)))
 
 func _choices_dialog(opponent: bool) -> void:
-	var decisions: Dictionary = app.model.get("decisions", {})
-	var data: Dictionary = decisions.get("difficulty", {}) if opponent else training.get("collective", {})
+	var coque: Control = app
+	var lire_choix := func(model: Dictionary) -> Dictionary:
+		var decisions: Dictionary = model.get("decisions", {})
+		return decisions.get("difficulty", {}) if opponent else decisions.get("training", {}).get("collective", {})
+	var disponible := func(choix: Dictionary, id: Variant) -> bool:
+		var options: Array = choix.get("options", [])
+		return bool(choix.get("available", false)) and options.any(func(option: Dictionary) -> bool: return option.get("id") == id)
+	var data: Dictionary = lire_choix.call(coque.model)
 	var window := _dialog("TrainingChoices", "Comportement des entraîneurs adverses" if opponent else "Préparation spécifique")
 	var body: VBoxContainer = window[1]
 	var dialog: AcceptDialog = window[0]
+	var boutons := {}
 	for entry: Dictionary in data.get("options", []):
+		var id: Variant = entry.id
 		var button := C.button(str(entry.label), func():
-			dialog.hide()
-			dialog.queue_free()
-			if opponent: app._command("set_opponent_level", {"level":entry.id})
-			else: app._command("set_collective_focus", {"focus":entry.id}), data.get("selected") == entry.id, app.accent)
-		button.name = ("OpponentLevel_" if opponent else "CollectiveFocus_") + str(entry.id)
+			if not disponible.call(lire_choix.call(coque.model), id): return
+			var envoyee: bool = coque._command("set_opponent_level", {"level":id}) if opponent else coque._command("set_collective_focus", {"focus":id})
+			if envoyee:
+				dialog.hide()
+				dialog.queue_free(), data.get("selected") == id, app.accent)
+		button.name = ("OpponentLevel_" if opponent else "CollectiveFocus_") + str(id)
 		button.disabled = not data.get("available", false)
+		boutons[id] = button
 		body.add_child(button)
 		var description := str(entry.get("description", ""))
 		if not opponent: description += " · %s · %s" % [entry.get("cost", ""), entry.get("effect", "")]
 		body.add_child(C.wrap(description, 20, C.MUTED, true))
+	var pont: NativeEngineBridge = coque.get("bridge")
+	if is_instance_valid(pont) and not boutons.is_empty():
+		var actualiser := func(model: Dictionary) -> void:
+			var choix: Dictionary = lire_choix.call(model)
+			for id: Variant in boutons:
+				var bouton: Button = boutons[id]
+				bouton.disabled = not disponible.call(choix, id)
+		pont.model_changed.connect(actualiser)
+		dialog.tree_exiting.connect(func():
+			if is_instance_valid(pont) and pont.model_changed.is_connected(actualiser): pont.model_changed.disconnect(actualiser), CONNECT_ONE_SHOT)
 	if data.get("options", []).is_empty(): body.add_child(C.wrap("Aucune option disponible.", 22, C.MUTED, true))
 	_popup(dialog, 820, 610 if not opponent else 500)
 

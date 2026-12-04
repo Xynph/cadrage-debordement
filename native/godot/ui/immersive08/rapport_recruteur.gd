@@ -328,9 +328,8 @@ static func _lettre(app: Control, cadre: Control, r: Dictionary, zone: Rect2, ta
 	bouton.add_theme_stylebox_override("hover", C.box(couleur.lightened(.12), Color.TRANSPARENT, rayon, 0))
 	cadre.add_child(bouton)
 	D.place(bouton, zone)
-	var texte := D.text(bouton, zone.size.x / 2.0, zone.size.y * 0.5 + taille * 0.36, str(r.lettre), taille, Notation.couleur_texte(int(r.indice)), 800, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER)
-	texte.add_theme_font_override("font", Charte.TITRE_FICHE)
-	texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bouton.set_meta("lettre", str(r.lettre))
+	Notation.caler_rond(bouton, [Notation.lettre_centree(bouton, zone.size / 2.0, str(r.lettre), taille, Notation.couleur_texte(int(r.indice)))], [Vector2(0.5, 0.5)])
 	bouton.pressed.connect(func(): _bareme(app, cadre, r, bouton))
 	return bouton
 

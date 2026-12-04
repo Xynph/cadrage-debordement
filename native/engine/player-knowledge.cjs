@@ -277,7 +277,21 @@ function factory(){
    const aliased=()=>(typeof value.playerId==='string'||typeof value.pos==='string'?aliasesWithLevels:aliasesWithoutLevels).some(k=>Object.hasOwn(value,k));
    const hasPlayerData=!!pid&&(aliased()||typeof value.name==='string'&&typeof value.pos==='string');
    const looksLikePlayer=!pid&&(typeof value.playerId==='string'||typeof value.pos==='string'||typeof value.name==='string')&&id(unknownId)&&aliased();
-   const ownPerson=pid?visible[pid]:looksLikePlayer?{rating:null,ratingRange:null,potential:null,potentialRange:null,knowledge:{version:VERSION,owned:false,stage:'unobserved',observedAt:null}}:person;
+   let ownPerson=pid?visible[pid]:looksLikePlayer?{rating:null,ratingRange:null,potential:null,potentialRange:null,knowledge:{version:VERSION,owned:false,stage:'unobserved',observedAt:null}}:person;
+   // Convoqué de la sélection dirigée (marque connuSelection posée par international-native.cjs, 04/12/2026) : son Niveau
+   // est connu du sélectionneur, comme un joueur du club ; seulement sur cette copie (recrutement, autres fiches : inchangés).
+   // Son Niveau calculé (une seule source, 04/12/2026) : celui de sa ligne de la fiche de son club (`niveauLigne`, posée par
+   // international-native.cjs), tirée ici par le même parcours que la commande club_sheet, sous la connaissance ordinaire du
+   // joueur ; la ligne repart aussitôt (seul `niveauCalcule` reste sur la copie).
+   let niveauSelection=null;
+   if(Object.hasOwn(value,'niveauLigne')){
+    const ligne=value.niveauLigne;delete value.niveauLigne;
+    if(value.connuSelection===true&&object(ligne)){visit(ligne);if(object(ligne.niveauCalcule))niveauSelection=ligne.niveauCalcule;}
+   }
+   if(value.connuSelection===true){
+    delete value.connuSelection;
+    if(ownPerson&&(pid&&hasPlayerData||looksLikePlayer)&&!ownPerson.knowledge.owned)ownPerson={...ownPerson,rating:number(value.rating)?value.rating:ownPerson.rating,knowledge:{...ownPerson.knowledge,exact:true,selection:true}};
+   }
    if(pid&&hasPlayerData||looksLikePlayer){
     Object.assign(value,plainCopy(ownPerson));
     // Qualités en fourchette (option de carrière) : nos joueurs encore peu suivis par le staff, joueurs des autres
@@ -285,7 +299,7 @@ function factory(){
     const largeur=ownPerson.knowledge.qualitesLargeur??0;
     if(largeur>0&&object(value.attributesV2))value.attributesV2Range=Object.fromEntries(Object.entries(value.attributesV2).filter(([,v])=>number(v)&&v>=0&&v<=100).map(([k,v])=>[k,interval(v,largeur,pid+':qualite:'+k)]));
     else if(Object.hasOwn(value,'attributesV2Range'))delete value.attributesV2Range;
-    for(const k of levels)if(Object.hasOwn(value,k)&&!ownPerson.knowledge.owned)value[k]=null;
+    for(const k of levels)if(Object.hasOwn(value,k)&&!ownPerson.knowledge.owned&&!ownPerson.knowledge.selection)value[k]=null;
     if(!voit(ownPerson.knowledge)){if(Object.hasOwn(value,'positionRatings'))value.positionRatings={};for(const k of ['_familyNotes','positionNotes'])if(Object.hasOwn(value,k))value[k]={};}
     else if(!exacte(ownPerson.knowledge))for(const k of ['_familyNotes','positionNotes'])if(Object.hasOwn(value,k))value[k]={};
     if(!voit(ownPerson.knowledge))for(const k of attrs)if(Object.hasOwn(value,k))value[k]=k==='skillBase'?null:{};
@@ -298,6 +312,7 @@ function factory(){
      value.assessment.estimates=(value.assessment.estimates||[]).filter(x=>!/^Potentiel/.test(x));
     }
    }
+   if(niveauSelection)value.niveauCalcule=niveauSelection;
    if(ownPerson&&!exacte(ownPerson.knowledge)){
     const k=ownPerson.knowledge,porte=pid&&hasPlayerData||looksLikePlayer;
     // Joueur vu en fourchette : ses notes au poste (décalées vers le milieu des fourchettes par derive) restent sur sa
@@ -312,7 +327,7 @@ function factory(){
     const child=value[key];
     if(ceilingSet.has(key)){value[key]=null;continue;}
     if(ownPerson&&boundKeys.has(key)){value[key]=key==='noteMin'?ownPerson.ratingRange?.min??null:key==='noteMax'?ownPerson.ratingRange?.max??null:key==='potentialMin'?ownPerson.potentialRange?.min??null:ownPerson.potentialRange?.max??null;continue;}
-    if(ownPerson&&!ownPerson.knowledge.owned&&(levelSet.has(key)||key==='rating')){value[key]=null;continue;}
+    if(ownPerson&&!ownPerson.knowledge.owned&&!ownPerson.knowledge.selection&&(levelSet.has(key)||key==='rating')){value[key]=null;continue;}
     if(ownPerson&&key==='evidence'&&object(child)){
      child.seen=ownPerson.knowledge.stage!=='unobserved';child.noteMin=ownPerson.ratingRange?.min??null;child.noteMax=ownPerson.ratingRange?.max??null;child.potentialMin=ownPerson.potentialRange?.min??null;child.potentialMax=ownPerson.potentialRange?.max??null;
      child.label=child.seen?'Observé':'Non observé';

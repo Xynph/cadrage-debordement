@@ -50,8 +50,10 @@ static func _conseil(panneau: Panel, app: Control, finance: Dictionary, board: D
 	var largeur := panneau.size.x / C.density
 	if dernier.is_empty():
 		Pastilles.poser_a_droite(panneau, Pastilles.pastille("1er bilan à venir", Pastilles.BLEU, "clock", "Le conseil rend son premier bilan après quelques journées.", 18, "ClubLastReview", func(): _open_strategy(app, 1)), largeur - 24, 14)
+	elif str(dernier.get("fixtureId", "")).is_empty():
+		Kit.texte(panneau, largeur - 24, 40, "dernier bilan · %s" % ConseilLettre.periode_bilan(dernier, false, int(app.model.meta.get("season", 0))), Charte.IVOIRE_2, 400, 18, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubLastReview"
 	else:
-		Kit.texte(panneau, largeur - 24, 40, "dernier bilan après J%s" % G.n(dernier.round), Charte.IVOIRE_2, 400, 18, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubLastReview"
+		Kit.texte(panneau, largeur - 24, 40, "dernier bilan après %s" % ConseilLettre.periode_bilan(dernier, false, int(app.model.meta.get("season", 0))), Charte.IVOIRE_2, 400, 18, HORIZONTAL_ALIGNMENT_RIGHT).name = "ClubLastReview"
 	# Note du conseil en lettre (revue FM27, idée n° 8, option B « carnet de notes » choisie par Léo le 22/11/2026).
 	ConseilLettre.conseil(panneau, app, finance, largeur)
 	D.line(panneau, Vector2(24, 306), Vector2(largeur - 24, 306), Charte.FILET)
@@ -67,7 +69,7 @@ static func _objectif(panneau: Panel, app: Control, board: Dictionary, x: float,
 	panneau.add_child(bloc)
 	D.place(bloc, Rect2(x, y, largeur, 330))
 	Kit.etiquette(bloc, 0, 22, "Objectif de la saison", largeur)
-	var but := str(app.model.club.get("goal", "Projet sportif"))
+	var but := str(board.get("rankLabel", app.model.club.get("goal", "Projet sportif")))
 	var titre := _texte_lignes(bloc, 0, 36, largeur, but, 28, Charte.TITRE_GRAS_ITALIQUE, Charte.IVOIRE, 2)
 	titre.name = "ClubGoal"
 	titre.tooltip_text = but
@@ -131,12 +133,22 @@ static func _lier_bilan(rangee: Button, bilan: Dictionary, app: Control) -> void
 	EntityLink.bind(rangee, app, cible, str(resume.texte))
 
 static func _rencontre_du_bilan(app: Control, bilan: Dictionary, saison: int) -> Dictionary:
-	if int(bilan.get("season", saison)) != saison: return {}
-	var etiquette := "Journée %d" % int(bilan.get("round", -1))
-	for rencontre: Variant in app.model.get("calendar", []):
-		if not rencontre is Dictionary or not rencontre.get("played", false): continue
-		if str(rencontre.get("label", "")) != etiquette: continue
-		if rencontre.get("score") is Array and rencontre.score.size() == 2: return rencontre
+	var fixture_id := str(bilan.get("fixtureId", ""))
+	if fixture_id.is_empty(): return {}
+	var saison_bilan := int(bilan.get("season", saison))
+	if saison_bilan == saison:
+		for rencontre: Variant in app.model.get("calendar", []):
+			if not rencontre is Dictionary or not rencontre.get("played", false): continue
+			if not rencontre.get("score") is Array or rencontre.score.size() != 2: continue
+			if str(rencontre.get("id", "")) == fixture_id: return rencontre
+	# Résultat archivé de la même saison (identifiant et saison du bilan), quand le jeu l'a encore.
+	for resultat: Variant in app.model.get("history", []):
+		if not resultat is Dictionary or str(resultat.get("fixtureId", "")) != fixture_id: continue
+		if int(resultat.get("season", -1)) != saison_bilan: continue
+		if not resultat.get("score") is Array or resultat.score.size() != 2: continue
+		# Même lecture que la fiche du match (competition_socle.gd, _target_fixture) : clubs résolus, score identique.
+		var trouvee: Dictionary = load("res://ui/immersive08/competition_canvas.gd")._target_fixture(app, fixture_id)
+		if not trouvee.is_empty() and trouvee.get("score") == resultat.score: return trouvee
 	return {}
 
 ## {lettre : V / N / D, texte : « Victoire 21-18 contre X » (ou « à X » à l'extérieur)} du point de vue du club.

@@ -65,6 +65,7 @@ static func ready(m: Control) -> void:
 	m.add_child(bridge)
 	bridge.model_changed.connect(Callable(m, "_receive_model"))
 	bridge.command_failed.connect(Callable(m, "_failed"))
+	bridge.engine_diagnostic.connect(func(message: String) -> void: push_warning(message))
 	bridge.progressed.connect(Callable(m, "_continue_progressed"))
 	bridge.persist_changed.connect(Callable(m, "_persist_changed"))
 	m._trace_startup("bridge.created")

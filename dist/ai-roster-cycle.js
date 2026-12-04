@@ -96,8 +96,8 @@ function aiRosterReleasable(c,p,gone){
 // Faire de la place sous le plafond, comme un vrai club : libérer (au plus deux) joueurs parmi les moins
 // utiles et bien payés, sans découvrir de poste. replaceCost : salaire de qui les remplace. Rien n'est fait
 // si la place obtenue ne suffit pas.
-function aiRosterMakeRoom(c,needed,keep=new Set(),replaceCost=0){
- if(!(needed>0))return true;
+function aiRosterRoomPicks(c,needed,keep=new Set(),replaceCost=0){
+ if(!(needed>0))return [];
  const floor=aiRosterFloorWage(c),loaned=new Set((S.clubDirections?.loans||[]).map(l=>l.playerId));
  const pool=c.players.filter(p=>!keep.has(p.id)&&!loaned.has(p.id)&&p.salary>Math.max(floor*2,replaceCost))
   .sort((a,b)=>aiRosterPriority(c,a)-aiRosterPriority(c,b)||b.salary-a.salary||a.id.localeCompare(b.id));
@@ -107,13 +107,19 @@ function aiRosterMakeRoom(c,needed,keep=new Set(),replaceCost=0){
   if(!aiRosterReleasable(c,p,gone))continue;
   gone.add(p.id);picks.push(p);freed+=p.salary-replaceCost;
  }
- if(freed<needed)return false;
- c.players=c.players.filter(p=>!gone.has(p.id));
- for(const p of picks){
-  p.formerClub=c.name;p.price=Math.round(p.salary*2/1000)*1000;p.contractEnd=null;p.condition=100;p.injury=0;
-  if(p.population)p.population.availableSince=S.season;
-  S.economy.freeAgents.push(p);aiRosterEvent(c.id,'release',p);aiRosterCapTally('liberation',c);
- }
+ return freed<needed?null:picks;
+}
+function aiRosterReleaseForRoom(c,p){
+ p.formerClub=c.name;p.price=Math.round(p.salary*2/1000)*1000;p.contractEnd=null;p.condition=100;p.injury=0;
+ if(p.population)p.population.availableSince=S.season;
+ S.economy.freeAgents.push(p);aiRosterEvent(c.id,'release',p);aiRosterCapTally('liberation',c);
+}
+function aiRosterMakeRoom(c,needed,keep=new Set(),replaceCost=0){
+ const picks=aiRosterRoomPicks(c,needed,keep,replaceCost);
+ if(!picks)return false;
+ if(!picks.length)return true;
+ c.players=c.players.filter(p=>!picks.includes(p));
+ for(const p of picks)aiRosterReleaseForRoom(c,p);
  return true;
 }
 // Arrivée d'un joueur chez un club géré : sous sa limite, rien ne change. En urgence (poste non couvert),
@@ -131,10 +137,23 @@ function aiRosterFitWage(c,p,urgent=false){
  if(aiRosterPayroll(c)+p.salary>limit)aiRosterCapTally('urgence-limite-club',c);
  return true;
 }
+// Règles du marché IA d'une action du journal (worker.cjs, vMarche) : une ligne sans marque, écrite par le moteur
+// de main se rejoue avec les règles de main (renouvellements, place sous le plafond, indemnité plafonnée et second
+// acheteur). Hors rejeu : règles actuelles. Les retours de prêt suivent toujours les règles de main.
+function aiMarcheReglesMain(){return globalThis.nativeReglesMarcheJournal===0}
 function aiRosterContracts(){
  if(!aiRosterActive()||S.aiRoster.lastContracts===S.season)return false;
  S.aiRoster.lastContracts=S.season;
  const e=S.economy;
+ if(aiMarcheReglesMain())aiRosterContractsMain(e);
+ else aiRosterContractsMarche(e);
+ // Les joueurs libérés deviennent accessibles par les systèmes de marché existants.
+ if(aiRosterPopulationActive())aiRosterTrimFreeAgents();
+ else e.freeAgents=[...new Map(e.freeAgents.map(p=>[p.id,p])).values()].slice(-60);
+ return true;
+}
+// Renouvellements des contrats des clubs IA, règles de main (ligne du journal sans marque vMarche).
+function aiRosterContractsMain(e){
  for(const c of S.clubs){
   if(c.id===S.club)continue;
   let payroll=aiRosterPayroll(c),released=0;
@@ -183,10 +202,96 @@ function aiRosterContracts(){
   }
   if(releasedIds.size)c.players=c.players.filter(p=>!releasedIds.has(p.id));
  }
- // Les joueurs libérés deviennent accessibles par les systèmes de marché existants.
- if(aiRosterPopulationActive())aiRosterTrimFreeAgents();
- else e.freeAgents=[...new Map(e.freeAgents.map(p=>[p.id,p])).values()].slice(-60);
- return true;
+}
+// Renouvellements des contrats des clubs IA, règles actuelles.
+function aiRosterContractsMarche(e){
+ const decisions=[];
+ for(const club of S.clubs){
+  if(club.id===S.club)continue;
+  // Effectif réel du club, joueurs prêtés chez lui compris, comme main ; copie de travail jusqu'à la publication.
+  const c={...club,players:club.players.slice()};
+  let payroll=aiRosterPayroll(c),released=0;
+  const contracts=new Map();
+  c.players=c.players.map(p=>{
+   if(!(p.contractEnd<=S.season))return p;
+   contracts.set(p.id,p);
+   return {...p};
+  });
+  const expiry=c.players.filter(p=>contracts.has(p.id)).sort((a,b)=>
+   aiRosterPriority(c,b)-aiRosterPriority(c,a)||a.id.localeCompare(b.id));
+  if(!expiry.length)continue;
+  const maxRelease=Math.min(5,Math.max(1,Math.floor(expiry.length*.45)));
+  const releasedIds=new Set(),actions=[],tallies=[];
+  for(const p of expiry){
+   let salary=clamp(Math.round(p.salary*(p.age>=32?.97:p.age<=27?1.04:1.01)/100)*100,1000,100000);
+   const fee=Math.round(p.salary*2/1000)*1000;
+   const essential=c.players.length<=aiRosterTarget(c)-9||
+    [0,1,2].some(slot=>naturalSlot(p,slot)&&
+      c.players.filter(q=>q.id!==p.id&&q.contractEnd>S.season&&naturalSlot(q,slot)).length<2);
+   const merit=aiRosterPriority(c,p)>=c.base-4;
+   const funded=c.cash>=fee+350000;
+   // Un joueur accepte au plus 15 % de baisse pour rester ; jamais sous le plancher.
+   const others=payroll-p.salary,lowest=Math.min(salary,Math.max(aiRosterFloorWage(c),Math.round(p.salary*.85/100)*100));
+   const own=Math.min(aiRosterWageLimit(c),aiRosterLeagueCap(c));
+   const capped=Number.isFinite(aiRosterLeagueCap(c));
+   const maintain=essential||released>=maxRelease||(merit&&others+(capped?lowest:salary)<=(capped?own:aiRosterWageLimit(c)));
+   let keepIt=maintain&&funded&&p.age+1<p.dev.retireAge;
+   // Ligue plafonnée (budget de saison) seulement : la politique historique reste à l'identique.
+   if(capped&&keepIt&&others+salary>own){
+    if(others+lowest<=own){salary=Math.max(lowest,Math.floor((own-others)/100)*100);if(salary<p.salary)tallies.push('renouvellement-baisse')}
+    else if(!essential)keepIt=false;
+    else{
+     // Indispensable (poste ou effectif à découvert) : la limite du club peut être frôlée, le plafond jamais.
+     const cap=aiRosterLeagueCap(c),keep=new Set(expiry.map(q=>q.id));
+     if(others+lowest>cap){
+      const picks=aiRosterRoomPicks(c,others+lowest-cap,keep);
+      if(picks){
+       const remaining=c.players.filter(q=>!picks.includes(q));
+       if(aiRosterPayroll({players:remaining})-p.salary+lowest<=aiRosterLeagueCap({...c,players:remaining})){
+        c.players=remaining;
+        payroll=aiRosterPayroll(c);
+        for(const q of picks){releasedIds.add(q.id);actions.push({kind:'room',p:q})}
+       }
+      }
+     }
+     // Après une libération, chaque salaire restant entre une seule fois dans la masse.
+     const rest=payroll-p.salary,plafond=aiRosterLeagueCap(c);
+     if(rest+lowest<=plafond){salary=Math.max(lowest,Math.min(salary,Math.floor((plafond-rest)/100)*100));
+      if(rest+salary>aiRosterWageLimit(c))tallies.push('urgence-limite-club');}
+     else{keepIt=false;tallies.push('renouvellement-refuse')}
+    }
+   }
+   if(keepIt){
+    c.cash-=fee;payroll+=salary-p.salary;p.salary=salary;p.contractEnd=S.season+(p.age<30?2:1);
+    actions.push({kind:'renew',p:contracts.get(p.id),salary,contractEnd:p.contractEnd,fee});
+   }else{
+    releasedIds.add(p.id);released++;payroll-=p.salary;
+    c.players=c.players.filter(q=>q!==p);
+    actions.push({kind:'release',p:contracts.get(p.id),fee});
+   }
+  }
+  decisions.push({club,cash:c.cash,releasedIds,actions,tallies});
+ }
+ // Les mouvements et primes ne sont publiés qu'une fois toutes les décisions prises.
+ decisions.sort((a,b)=>a.club.id-b.club.id);
+ for(const {club,cash,releasedIds,actions,tallies} of decisions){
+  club.cash=cash;
+  for(const kind of tallies)aiRosterCapTally(kind,club);
+  for(const {kind,p,salary,contractEnd,fee} of actions){
+   if(kind==='renew'){
+    p.salary=salary;p.contractEnd=contractEnd;
+    aiRosterEvent(club.id,'renew',p,fee);
+   }else if(kind==='room'){
+    aiRosterReleaseForRoom(club,p);
+   }else{
+    p.formerClub=club.name;p.price=fee;p.contractEnd=null;p.condition=100;p.injury=0;
+    if(p.population)p.population.availableSince=S.season;
+    e.freeAgents.push(p);
+    aiRosterEvent(club.id,'release',p);
+   }
+  }
+  if(releasedIds.size)club.players=club.players.filter(p=>!releasedIds.has(p.id));
+ }
 }
 function aiRosterPriority(c,p){
  const role=roleNote(p),age=p.age;

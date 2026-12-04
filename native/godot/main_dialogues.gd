@@ -148,6 +148,7 @@ static func notice(m: Control, title: String, text: String, acquitter: Callable 
 	d.title=title
 	d.dialog_text=text
 	m.add_child(d)
+	if is_instance_valid(m.navigation_controller): d.visibility_changed.connect(m.navigation_controller._refresh_controls)
 	d.confirmed.connect(d.queue_free)
 	if acquitter.is_valid():
 		d.confirmed.connect(acquitter)

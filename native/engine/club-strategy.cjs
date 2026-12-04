@@ -97,9 +97,36 @@ function factory(){
   else if(['club_fans_campaign','club_fans_community','club_fans_service'].includes(command)){requireThat(p.confirmed===true,'Confirme le coût de cette action.');const kind=command.slice('club_fans_'.length);ok=CDFanExperienceV111V116[kind](S,p.key,save);if(ok)receipt('Supporters : '+({campaign:campaigns,community,service:services}[kind][p.key]?.label||p.key),before);}
   requireThat(ok,'Décision refusée : vérifie la phase, les fonds et les actions déjà engagées.');return {clubDecision:{command,cashChange:own(S).cash-before}};
  }
- // Objectif de classement du président pour le club géré, à chaque saison, avec ou sans défi de départ : la phrase
- // d'objectif du club (« Top 6 ») si elle en donne un, sinon le rang de son effectif dans son championnat (les mieux
- // dotés visent un cran au-dessus, les autres le maintien : jamais au-delà de la dernière place sûre). Un jalon de
+ // Le texte du catalogue vise la division de départ. Le dernier classement couvre aussi le retour dans cette division.
+ function changedDivision(s,lid){
+  const initialLeague=CDWorldCareer.edition(s).registry.clubs[s.club].leagueId;
+  return initialLeague!==lid||s.worldMode.yearbook.at(-1)?.standings[lid]?.includes(s.club)===false;
+ }
+ function catalogueRank(s){
+  const top=/Top (\d+)/.exec(String(own(s).goal||''));
+  return top?+top[1]:null;
+ }
+ // Ancienne partie dont l'effectif à la montée n'a pas été gardé : hiérarchie du dernier classement final (division
+ // supérieure d'abord, puis la place obtenue), fixée à l'intersaison et indépendante de la date de reprise.
+ const DIVISION_BASSE={accession:1,nationale:2,champ:1,'jlo-d2':1};
+ function previousOrder(s,members){
+  const last=s.worldMode.yearbook.at(-1)?.standings||{};
+  const place=cid=>{for(const [id,list] of Object.entries(last)){const i=list.indexOf(cid);if(i>=0)return [DIVISION_BASSE[id]??0,i];}return [9,0];};
+  return members.slice().sort((a,b)=>{const x=place(a),y=place(b);return x[0]-y[0]||x[1]-y[1]||a-b;});
+ }
+ function rankTarget(s,lid,members,top,fixedOrder=null){
+  const n=members.length,safe={elite:12,accession:14,nationale:13}[lid]??n-2;
+  let target=top;
+  if(target===null){
+   const force=cid=>{const r=(s.clubs[cid]?.players||[]).map(p=>p.rating).sort((x,y)=>y-x).slice(0,23);return r.length?r.reduce((x,y)=>x+y,0)/r.length:0;};
+   const order=fixedOrder??members.slice().sort((x,y)=>force(y)-force(x)||x-y),rank=order.indexOf(s.club)+1;
+   target=rank<=Math.ceil(n/3)?rank-1:rank;
+  }
+  return Math.max(1,Math.min(target,Math.min(safe,n-1)));
+ }
+ // Objectif de classement du président pour le club géré : le « Top N » de départ dans sa division, sinon le rang
+ // de son effectif dans son championnat (les mieux dotés visent un cran au-dessus, les autres le maintien : jamais
+ // au-delà de la dernière place sûre). Un jalon de
  // classement déjà fixé (défi, manager) n'est pas remplacé. Échéance : fin de la saison régulière.
  function presidentObjective(){
   const s=typeof S==='undefined'?null:S;if(!s||typeof CDWorldCareer==='undefined'||!CDWorldCareer.active(s)||s.phase==='ended'||s.live)return false;
@@ -107,10 +134,31 @@ function factory(){
   let b=s.nativeBoardCalendar;if(!b||b.season!==s.season)b=CDBoardCalendar.create('club-'+s.club,s.season);
   if(b.objectives.some(o=>o.type==='rank')){s.nativeBoardCalendar=b;return false;}
   const fin=CDWorldCareer.sizing(s).maxRound;if(!(fin>b.week))return false;
-  const n=members.length,safe={elite:12,accession:14,nationale:13}[lid]??n-2,force=cid=>{const r=(s.clubs[cid]?.players||[]).map(p=>p.rating).sort((x,y)=>y-x).slice(0,23);return r.length?r.reduce((x,y)=>x+y,0)/r.length:0;};
-  const order=members.slice().sort((x,y)=>force(y)-force(x)||x-y),rank=order.indexOf(s.club)+1,top=/Top (\d+)/.exec(String(s.clubs[s.club]?.goal||''));
-  const target=Math.max(1,Math.min(top?+top[1]:rank<=Math.ceil(n/3)?rank-1:rank,Math.min(safe,n-1)));
-  s.nativeBoardCalendar=CDBoardCalendar.objective(b,{id:'pres:'+s.season+':'+s.club+':rank',type:'rank',target,deadline:fin,weight:2});return true;
+  // Ligne de journal sans marque de direction (club-directions.cjs, RULES) : « Top N » du catalogue même après un
+  // changement de division, jalon sans division, comme main ; la reprise le corrige ensuite (resumePresidentObjective).
+  const ancien=typeof nativeDirectionRulesVersion!=='undefined'&&nativeDirectionRulesVersion<2;
+  // Division notée seulement après un changement : sinon resumePresidentObjective n'a rien à corriger (absence = division de départ).
+  const autre=!ancien&&changedDivision(s,lid);
+  const target=rankTarget(s,lid,members,autre?null:catalogueRank(s));
+  s.nativeBoardCalendar=CDBoardCalendar.objective(b,{id:'pres:'+s.season+':'+s.club+':rank',type:'rank',target,deadline:fin,weight:2});
+  if(autre)s.nativeBoardCalendar.objectives.at(-1).division=lid;
+  return true;
+ }
+ // Ancien jalon du président calé sur le catalogue au lieu de sa nouvelle division. L'effectif de la montée n'est pas
+ // connu : la cible suit le dernier classement final (previousOrder), la même quelle que soit la date de reprise.
+ // La division d'origine du calcul permet de figer la cible dès l'ouverture.
+ function resumePresidentObjective(){
+  const s=S;
+  if(!s||!world(s)||s.phase==='ended'||s.live||!s.nativeBoardCalendar)return false;
+  const lid=CDWorldCareer.leagueId(s),members=s.worldMode.leagues[lid]?.members;
+  if(!members||!changedDivision(s,lid))return false;
+  const id='pres:'+s.season+':'+s.club+':rank';
+  const goal=s.nativeBoardCalendar.objectives.find(o=>o.id===id&&o.type==='rank'&&o.status==='pending');
+  const oldTop=catalogueRank(s);
+  if(!goal||goal.division!==undefined||oldTop===null||goal.target!==rankTarget(s,lid,members,oldTop))return false;
+  goal.target=rankTarget(s,lid,members,null,previousOrder(s,members));
+  goal.division=lid;
+  return true;
  }
  // Supporters (revue FM27, idée n° 15, option B choisie par Léo le 23/11/2026) : profil des tribunes et HUMEUR UNIQUE
  // des supporters (l'ancien « sentiment » sauvegardé est supprimé, fan-experience-v111-v116.js).
@@ -150,11 +198,12 @@ function factory(){
   try{if(!S||!S.clubs?.[S.club])return null;const s=previewState(),t=tribunes(s,CDFanExperienceV111V116.ensure(s));return t&&Number.isFinite(t.mood)?t.mood:null;}catch(e){return null;}
  }
  function boardPlan(board){
-  const c=own(S),rankGoal=(board.objectives||[]).find(o=>o.type==='rank'),top=/Top (\d+)/.exec(String(c.goal||'')),plan=[];
+  const c=own(S),rankGoal=(board.objectives||[]).find(o=>o.type==='rank'),plan=[];
+  const top=world(S)&&changedDivision(S,CDWorldCareer.leagueId(S))?null:catalogueRank(S);
   const now=(board.objectives||[]).map(o=>({label:o.type,target:o.target,deadline:o.deadline,importance:o.id&&o.id.startsWith('pres:')?4:2,status:o.status}));
   now.push({label:'cash',target:0,importance:3,status:c.cash>=0?'pending':'missed'});
   plan.push({season:S.season,current:true,objectives:now});
-  const start=rankGoal?rankGoal.target:null,end=start===null?null:Math.max(1,Math.min(start,top?+top[1]:Math.max(1,start-3)));
+  const start=rankGoal?rankGoal.target:null,end=start===null?null:Math.max(1,Math.min(start,top??Math.max(1,start-3)));
   for(let k=1;k<=4;k++){const list=[];
    if(start!==null)list.push({label:'rank',target:Math.round(start+(end-start)*k/4),importance:4,status:'future'});
    list.push({label:'cash',target:0,importance:3,status:'future'});
@@ -165,6 +214,10 @@ function factory(){
  function project(){
   const out=projectBase();if(!out)return out;
   try{out.board.plan=boardPlan(out.board);}catch(e){}
+  if(world(S)&&changedDivision(S,CDWorldCareer.leagueId(S))){
+   const goal=out.board.objectives.find(o=>o.type==='rank');
+   if(goal)out.board.rankLabel=goal.target>1?'Top '+goal.target:'Titre';
+  }
   return out;
  }
  let installed=false;
@@ -173,6 +226,6 @@ function factory(){
   const previousFinish=finishRound;finishRound=function(){const oldSeason=S?.season,oldWeek=S?week(S):null,result=previousFinish.apply(this,arguments);if(S&&S.season===oldSeason&&week(S)!==oldWeek&&S.nativeBoardCalendar){const r=CDBoardCalendar.review(S.nativeBoardCalendar,{week:week(S),metrics:metrics()});S.nativeBoardCalendar=r.state;S.nativeBoardCalendar.meetings=S.nativeBoardCalendar.meetings.slice(-40);S.nativeBoardCalendar.history=S.nativeBoardCalendar.history.slice(-40);}if(S?.phase==='ended'){if(S.v105to110&&!S.v105to110.history.some(h=>h.season===S.season))CDSportingDirectorV105V110.closeSeason(S,()=>true);if(S.v111to116&&!S.v111to116.history.some(h=>h.season===S.season))CDFanExperienceV111V116.closeSeason(S,()=>true,humeur());}return result;};
   const previousAdvance=advanceSeason;advanceSeason=function(){const oldSeason=S?.season;if(S?.phase==='ended'&&!S.live&&S.nativeBoardCalendar&&!S.nativeBoardReports?.some(r=>r.season===S.season&&r.clubId===S.club))S.nativeBoardReports=[...(S.nativeBoardReports||[]),{season:S.season,clubId:S.club,objectives:copy(S.nativeBoardCalendar.objectives)}].slice(-15);const result=previousAdvance.apply(this,arguments);if(S&&S.season!==oldSeason){if(S.v105to110)CDSportingDirectorV105V110.rotate(S);if(S.v111to116)CDFanExperienceV111V116.rotate(S,()=>true);if(S.nativeBoardCalendar)S.nativeBoardCalendar=CDBoardCalendar.create('club-'+S.club,S.season);presidentObjective();}return result;};
  }
- return {project,validate,execute,installHooks,presidentObjective,humeur};
+ return {project,validate,execute,installHooks,presidentObjective,resumePresidentObjective,humeur};
 }
 module.exports={files,commands,factory};

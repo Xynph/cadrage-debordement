@@ -249,12 +249,17 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 	# Joueur libre : refus du marché en pastilles (titre de la grille), conditions en trois lignes de pastilles sous la grille ;
 	# un refus ou un rôle pas encore promis gardent la grille lisible mais sans clic (le moteur refuserait la proposition).
 	var refus: Array = d.get("refus", []) if libre and d.get("refus") is Array else []
+	var devis_durees: Dictionary = d.get("durees", {})
 	var conditions := _conditions(app, fond, zone, d, player_id) if libre else {}
 	var bloquee := not refus.is_empty() or bool(conditions.get("role_manquant", false))
 	# Devis encore celui des anciennes conditions (rôle, prime ou clause qui vient de changer, réponse en route) : ses
 	# montants (dont « DEMANDE ») ne sont plus ceux de l'agent ; la grille reste lisible, sans clic, jusqu'au nouveau devis.
-	if libre and not T.memes_options(d.get("options", {}), T.charge_libre(app, player_id)): bloquee = true
-	if libre: _refus(app, fond, zone, refus)
+	if libre and not T.memes_options(d.get("options", {}), T.options_libre(app, player_id)): bloquee = true
+	if libre:
+		var duree_max := int(saisons.back()) if not saisons.is_empty() else 0
+		var refus_long: Array = devis_durees.get(str(duree_max), {}).get("refus", [])
+		if refus.is_empty() and not refus_long.is_empty(): _refus(app, fond, zone, refus_long, duree_max)
+		else: _refus(app, fond, zone, refus)
 	# Petite fenêtre (densité < 0,75) : cases un peu moins hautes, pour que les trois rangées de conditions (cibles de 24 px)
 	# tiennent sans toucher la grille ni la masse salariale (montants inchangés, 22 px).
 	var serre := libre and C.dense()
@@ -286,6 +291,15 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 	var posees := 0
 	for r in saisons.size():
 		var duree := int(saisons[r])
+		var devis_ligne: Dictionary = devis_durees.get(str(duree), {})
+		var prime := int(devis_ligne.get("prime", 0))
+		var bulle_prime := "Prime à la signature · " + T.argent(prime) if libre and not devis_ligne.is_empty() else ""
+		var refus_ligne: Array = devis_ligne.get("refus", [])
+		var financier: Dictionary = {}
+		for refus_case: Dictionary in refus_ligne:
+			if str(refus_case.get("code", "")) in ["budget", "caisse"]:
+				financier = refus_case
+				break
 		var y := y0 + r * (hauteur + pas)
 		var etiquette := T.chiffre(fond, 26, y + hauteur / 2.0 - 1.0, "%d" % duree, Charte.IVOIRE, 56, 52)
 		etiquette.name = "Transfert_contrat_duree_%d" % duree
@@ -305,10 +319,14 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 			carte.set_meta("salaire", salaire)
 			carte.set_meta("saisons", duree)
 			carte.set_meta("accueil", str(accueil) if accueil != null else "")
-			var somme := T.chiffre(carte, 20, base_montant, G.salary_amount(salaire), Charte.IVOIRE_3 if hors or fermee else Charte.IVOIRE, taille_montant, largeur - 30)
+			var somme := T.chiffre(carte, 20, base_montant, G.salary_amount(salaire), Charte.IVOIRE_3 if hors or fermee or not financier.is_empty() else Charte.IVOIRE, taille_montant, largeur - 30)
 			somme.name = identifiant + "_montant"
 			if hors:
 				T.pastille(carte, 8, y_pastille, "Hors plafond", Pieces.ROUGE, "lock", identifiant + "_hors_plafond")
+				continue
+			if not financier.is_empty():
+				var code := str(financier.code)
+				T.pastille(carte, 8, y_pastille, str(MOT_REFUS[code]), Pieces.ROUGE, str(ICONE_REFUS[code]), identifiant + "_refus", Callable(), bulle_prime + "\n" + str(financier.raison))
 				continue
 			if accueil != null and not str(accueil).is_empty(): T.pastille_accueil(carte, 8, y_pastille, str(accueil), identifiant + "_accueil")
 			if fermee: continue
@@ -318,14 +336,15 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 			# Affaire libre pas encore née : la première proposition la crée (playerId), avec les conditions choisies.
 			var envoi := {"salaire": salaire, "saisons": duree}
 			if libre:
-				# Prime : le cran choisi pris sur les crans de la durée de la case (comme l'ancienne offre guidée, prime_en_plus).
+				# Même montant que le devis de la ligne.
 				envoi.merge(T.charge_libre(app, player_id, duree))
+				if not devis_ligne.is_empty() and envoi.has("prime"): envoi["prime"] = prime
 				if str(a.get("id", "")).is_empty(): envoi["playerId"] = player_id
 				else: envoi["id"] = str(a.get("id", ""))
 			else: envoi["id"] = str(a.get("id", ""))
 			carte.set_meta("envoi", envoi.duplicate())
 			var action := func(): T.envoyer(app, "affaire_contrat", envoi)
-			Pieces.rendre_cliquable(carte, carte.size, action, identifiant, "%s · %d saison%s" % [G.salary(salaire), duree, "s" if duree > 1 else ""], "", Charte.RAYON_CARTE)
+			Pieces.rendre_cliquable(carte, carte.size, action, identifiant, "%s · %d saison%s" % [G.salary(salaire), duree, "s" if duree > 1 else ""], bulle_prime, Charte.RAYON_CARTE)
 			posees += 1
 	var zone_masse := Rect2(26, zone.size.y - (100.0 if libre else 108.0), zone.size.x - 52, 88.0 if libre else 90.0)
 	_masse(app, fond, zone_masse, d)
@@ -362,7 +381,7 @@ const ROLE_ICONE := {"titulaire": "ball", "rotation": "renew", "espoir": "school
 
 ## Refus du devis libre : une pastille rouge par raison (la raison complète en bulle) ; hors budget avec rallonge possible :
 ## « Demander … au conseil » en pastille cliquable (clic direct), puis la réponse du conseil en pastille.
-static func _refus(app: Control, fond: Control, zone: Rect2, refus: Array) -> void:
+static func _refus(app: Control, fond: Control, zone: Rect2, refus: Array, duree: int = 0) -> void:
 	var x := 560.0
 	var Budget: Script = load("res://ui/transfer_budget.gd")
 	# Réponse du conseil gardée jusqu'à la prochaine page de transfert (le devis redemandé après elle remplace la réponse du moteur).
@@ -375,7 +394,9 @@ static func _refus(app: Control, fond: Control, zone: Rect2, refus: Array) -> vo
 	for r: Variant in refus:
 		if not r is Dictionary or x > zone.size.x - 140.0: continue
 		var code := str(r.get("code", ""))
-		x += T.pastille(fond, x, 20, str(MOT_REFUS.get(code, "Refus")), Pieces.ROUGE, str(ICONE_REFUS.get(code, "warning")), "Transfert_contrat_refus_" + code, Callable(), str(r.get("raison", ""))) + 10.0
+		var libelle := str(MOT_REFUS.get(code, "Refus"))
+		if duree > 0 and code in ["budget", "caisse"]: libelle += " · %d saison%s" % [duree, "s" if duree > 1 else ""]
+		x += T.pastille(fond, x, 20, libelle, Pieces.ROUGE, str(ICONE_REFUS.get(code, "warning")), "Transfert_contrat_refus_" + code, Callable(), str(r.get("raison", ""))) + 10.0
 		var rallonge := int(r.get("rallonge", 0)) if r.get("rallonge") is int or r.get("rallonge") is float else 0
 		if code == "budget" and rallonge > 0:
 			var transfert: Dictionary = Budget.data(app.model)
@@ -435,13 +456,14 @@ static func _conditions(app: Control, fond: Control, zone: Rect2, d: Dictionary,
 	y += pas
 	T.legende(fond, 26, y + 24, "Prime", 140)
 	var offre: Dictionary = p.get("offre", {}) if p.get("offre") is Dictionary else {}
-	var crans: Array = [0]
-	if offre.get("crans") is Dictionary and (offre.crans as Dictionary).get("3") is Array: crans = offre.crans["3"]
-	var base := int(offre.get("primeBase", d.get("prime", 0)))
-	# Prime en petite fenêtre : base, choisie, coût immédiat et sur la durée voulue (notre engagement, exact).
-	var choisie := base + int(crans[clampi(int(c.cran), 0, crans.size() - 1)])
 	var voulue: Dictionary = demande({}, d)
 	var duree_voulue := maxi(1, int(voulue.get("saisons", 1)))
+	var crans_par_duree: Dictionary = offre.get("crans", {})
+	var crans: Array = crans_par_duree.get(str(duree_voulue), [0])
+	var nombre_crans: int = crans_par_duree.get("3", [0]).size()
+	var base := int(offre.get("primeBase", d.get("prime", 0)))
+	# Prime en petite fenêtre : base, choisie, coût immédiat et sur la durée voulue (notre engagement, exact).
+	var choisie := base + int(crans[int(c.cran)]) if int(c.cran) < crans.size() else base
 	var semaines := maxi(1, int(offre.get("semaines", 46)))
 	var budget_t: Dictionary = d.get("budget", {}) if d.get("budget") is Dictionary else {}
 	_lien_fenetre(fond.get_parent() as Control, fond, Rect2(26, y, 140, 34), "Transfert_contrat_prime", "Prime à la signature", [
@@ -451,8 +473,8 @@ static func _conditions(app: Control, fond: Control, zone: Rect2, d: Dictionary,
 		[T.argent(int(budget_t.get("disponible", 0)) - choisie) if budget_t.has("disponible") else "—", "Reste du budget", Pieces.VERT if int(budget_t.get("disponible", 0)) >= choisie else Pieces.ROUGE, "shield"]], Pieces.ORANGE)
 	# Conseil du recruteur : premier cran si le budget de transferts le permet (comme l'offre guidée).
 	var cran_conseil := 1 if crans.size() > 1 and (budget_t.is_empty() or int(budget_t.get("disponible", 0)) - base >= 2 * int(crans[1])) else 0
-	for i in mini(crans.size(), COLONNES):
-		var montant := base + int(crans[i])
+	for i in mini(nombre_crans, COLONNES):
+		var montant := base + int(crans[i]) if i < crans.size() else base
 		var appel := func():
 			c.cran = i
 			redessiner.call()
