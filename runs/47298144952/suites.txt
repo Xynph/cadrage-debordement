@@ -1,0 +1,3 @@
+tests/reprise-monde-barrages-japon.cjs
+tests/reprise-monde-secours-adaptation.cjs
+tests/reprise-monde-journal-barrage-japon.cjs

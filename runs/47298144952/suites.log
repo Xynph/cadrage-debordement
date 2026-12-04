@@ -1,0 +1,78 @@
+::group::tests/reprise-monde-barrages-japon.cjs
+TAP version 13
+# Subtest: Monde : le profil hérité reprend les barrages Japon actifs et archivés et son journal
+ok 1 - Monde : le profil hérité reprend les barrages Japon actifs et archivés et son journal
+  ---
+  duration_ms: 130281.288027
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 130291.558676
+CD_CPU_PROFILE suite=tests/reprise-monde-barrages-japon.cjs user_s=151.83 system_s=6.20 wall_s=130.87 cpu_pct=120% max_rss_kb=3573940
+PASS tests/reprise-monde-barrages-japon.cjs (131 s)
+::endgroup::
+::group::tests/reprise-monde-secours-adaptation.cjs
+TAP version 13
+# Subtest: Monde : au quota, deux sauvegardes conservent une seule copie d’adaptation visible et restaurable
+ok 1 - Monde : au quota, deux sauvegardes conservent une seule copie d’adaptation visible et restaurable
+  ---
+  duration_ms: 41550.638219
+  type: 'test'
+  ...
+# Subtest: Monde : un secours tronqué est signalé, puis réparé par la sauvegarde du profil original
+ok 2 - Monde : un secours tronqué est signalé, puis réparé par la sauvegarde du profil original
+  ---
+  duration_ms: 35971.428493
+  type: 'test'
+  ...
+# Subtest: Monde : le fichier de secours déjà orphelin est repris ou remplacé s’il est tronqué
+ok 3 - Monde : le fichier de secours déjà orphelin est repris ou remplacé s’il est tronqué
+  ---
+  duration_ms: 36122.393431
+  type: 'test'
+  ...
+# Subtest: Monde : l’ouverture puis la fermeture sans sauvegarde ne préparent aucun export de secours
+ok 4 - Monde : l’ouverture puis la fermeture sans sauvegarde ne préparent aucun export de secours
+  ---
+  duration_ms: 29952.046411
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143606.138469
+CD_CPU_PROFILE suite=tests/reprise-monde-secours-adaptation.cjs user_s=166.75 system_s=10.78 wall_s=144.09 cpu_pct=123% max_rss_kb=3666448
+PASS tests/reprise-monde-secours-adaptation.cjs (144 s)
+::endgroup::
+::group::tests/reprise-monde-journal-barrage-japon.cjs
+TAP version 13
+# Subtest: Monde : le journal reprend les manches retour japonaises avant que la fermeture ne publie le secours
+ok 1 - Monde : le journal reprend les manches retour japonaises avant que la fermeture ne publie le secours
+  ---
+  duration_ms: 32506.950688
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32513.254875
+CD_CPU_PROFILE suite=tests/reprise-monde-journal-barrage-japon.cjs user_s=39.13 system_s=2.10 wall_s=32.98 cpu_pct=125% max_rss_kb=2526816
+PASS tests/reprise-monde-journal-barrage-japon.cjs (33 s)
+::endgroup::
