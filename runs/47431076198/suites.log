@@ -1,0 +1,101 @@
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 52552.610352
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52559.197398
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=64.28 system_s=3.75 wall_s=53.69 cpu_pct=126% max_rss_kb=2712160
+PASS tests/reprise-base-dettes-monde.cjs (53 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=45.26 system_s=2.06 wall_s=36.64 cpu_pct=129% max_rss_kb=2778460
+PASS tests/reprise-journal-barrage-japon.cjs (37 s)
+::endgroup::
+::group::tests/match-renvoi-journal-sans-version-demarque.cjs
+TAP version 13
+# Subtest: Un journal sans version retire la marque du renvoi ; un journal du lot la garde
+ok 1 - Un journal sans version retire la marque du renvoi ; un journal du lot la garde
+  ---
+  duration_ms: 46205.722051
+  type: 'test'
+  ...
+# lot, ouverture 1 : 1348/1348 rencontres marquées.
+# lot, ouverture 2 : 1348/1348 rencontres marquées.
+# main, ouverture 1 : 0/1348 rencontres marquées.
+# main, ouverture 2 : 0/1348 rencontres marquées.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46216.471692
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-sans-version-demarque.cjs user_s=58.39 system_s=3.26 wall_s=46.60 cpu_pct=132% max_rss_kb=3116896
+PASS tests/match-renvoi-journal-sans-version-demarque.cjs (47 s)
+::endgroup::
+::group::tests/match-renvoi-calendrier.cjs
+TAP version 13
+# Subtest: Une carrière ouverte avant le lot garde l’ancien renvoi ; les rencontres mises au calendrier ensuite ont le bonus
+ok 1 - Une carrière ouverte avant le lot garde l’ancien renvoi ; les rencontres mises au calendrier ensuite ont le bonus
+  ---
+  duration_ms: 25540.544071
+  type: 'test'
+  ...
+# Subtest: Une carrière neuve met tout son calendrier au nouveau renvoi
+ok 2 - Une carrière neuve met tout son calendrier au nouveau renvoi
+  ---
+  duration_ms: 20057.324407
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45603.28521
+CD_CPU_PROFILE suite=tests/match-renvoi-calendrier.cjs user_s=54.24 system_s=3.27 wall_s=45.96 cpu_pct=125% max_rss_kb=2624132
+PASS tests/match-renvoi-calendrier.cjs (46 s)
+::endgroup::
+::group::tests/match-renvoi-journal-main-direct.cjs
+TAP version 13
+# Subtest: Une clôture écrite par main se rejoue avec l’ancien renvoi, même si le direct conservé porte la version 1
+ok 1 - Une clôture écrite par main se rejoue avec l’ancien renvoi, même si le direct conservé porte la version 1
+  ---
+  duration_ms: 53436.173209
+  type: 'test'
+  ...
+# 6/6 actions de main reprises, 88 résultats identiques.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53441.189845
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-main-direct.cjs user_s=67.34 system_s=3.18 wall_s=53.82 cpu_pct=131% max_rss_kb=3016328
+PASS tests/match-renvoi-journal-main-direct.cjs (53 s)
+::endgroup::
+::group::tests/restarts.cjs
+{"passed":true,"checks":["causal set-piece gate","opposing scrum introduction","penalty versus carrying touch","direct touch and brought-back ball","50:22 conditions both directions","in-goal restarts","dead-kick options","score kick-off team","missed-goal outcomes","second-half kick-off","reload/import","hostile restart facts","version-eight fixture preserved"]}
+CD_CPU_PROFILE suite=tests/restarts.cjs user_s=0.91 system_s=0.07 wall_s=0.75 cpu_pct=131% max_rss_kb=146636
+PASS tests/restarts.cjs (1 s)
+::endgroup::
