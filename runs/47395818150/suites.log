@@ -1,0 +1,129 @@
+::group::tests/transfert-contrat-rival-hors-plafond.cjs
+dossier ouvert sous la règle : rival au stade du contrat hors plafond écarté, accord signé à 140 000 € au salaire accepté.
+dossier ouvert avant la règle : rival au stade du contrat hors plafond écarté, accord signé à 140 000 € au salaire accepté.
+CD_CPU_PROFILE suite=tests/transfert-contrat-rival-hors-plafond.cjs user_s=30.53 system_s=1.81 wall_s=25.79 cpu_pct=125% max_rss_kb=2370396
+PASS tests/transfert-contrat-rival-hors-plafond.cjs (25 s)
+::endgroup::
+::group::tests/transfert-rejeu-vente-accord-ancien.cjs
+Ancien journal : vente acceptée rejouée sans budget d’avant ni budget rendu dans l’accord.
+CD_CPU_PROFILE suite=tests/transfert-rejeu-vente-accord-ancien.cjs user_s=25.02 system_s=2.00 wall_s=20.70 cpu_pct=130% max_rss_kb=2411152
+PASS tests/transfert-rejeu-vente-accord-ancien.cjs (21 s)
+::endgroup::
+::group::tests/precontrat-rejeu-prime-budget.cjs
+TAP version 13
+# Subtest: Monde : rejeu d’une ancienne bascule, prime de pré-contrat tombé remboursée sans toucher l’enveloppe
+ok 1 - Monde : rejeu d’une ancienne bascule, prime de pré-contrat tombé remboursée sans toucher l’enveloppe
+  ---
+  duration_ms: 12511.029022
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12515.748085
+CD_CPU_PROFILE suite=tests/precontrat-rejeu-prime-budget.cjs user_s=15.47 system_s=0.98 wall_s=12.85 cpu_pct=128% max_rss_kb=1356896
+PASS tests/precontrat-rejeu-prime-budget.cjs (13 s)
+::endgroup::
+::group::tests/transfert-perdu-ecrit-lettre.cjs
+Lettre « dossier perdu » partie : statut écrit dans le dossier et gardé après élagage et retour du joueur.
+CD_CPU_PROFILE suite=tests/transfert-perdu-ecrit-lettre.cjs user_s=37.38 system_s=5.00 wall_s=35.47 cpu_pct=119% max_rss_kb=2670028
+PASS tests/transfert-perdu-ecrit-lettre.cjs (36 s)
+::endgroup::
+::group::tests/affaires-transferts.cjs
+TAP version 13
+# Subtest: Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+ok 1 - Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+  ---
+  duration_ms: 1.557354
+  type: 'test'
+  ...
+# Subtest: Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+ok 2 - Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+  ---
+  duration_ms: 21363.566674
+  type: 'test'
+  ...
+# Subtest: Refus insultant, trois propositions au plus, abandon, budget et rallonge
+ok 3 - Refus insultant, trois propositions au plus, abandon, budget et rallonge
+  ---
+  duration_ms: 22111.639547
+  type: 'test'
+  ...
+# Subtest: Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+ok 4 - Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+  ---
+  duration_ms: 49363.000135
+  type: 'test'
+  ...
+# Subtest: Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+ok 5 - Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+  ---
+  duration_ms: 22347.226355
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115194.448299
+CD_CPU_PROFILE suite=tests/affaires-transferts.cjs user_s=133.63 system_s=8.93 wall_s=115.57 cpu_pct=123% max_rss_kb=3442488
+PASS tests/affaires-transferts.cjs (115 s)
+::endgroup::
+::group::tests/calendrier-mutations.cjs
+::error file=tests/calendrier-mutations.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/transfert-vente-avant-plafond.cjs
+TAP version 13
+# Subtest: Monde : le vendeur encaisse les offres en attente au prix annoncé avant le plafond
+    # Subtest: offre relevée, sauvegardée de nouveau avant sa confirmation
+    ok 1 - offre relevée, sauvegardée de nouveau avant sa confirmation
+      ---
+      duration_ms: 13014.78144
+      type: 'test'
+      ...
+    # Subtest: offre simple, acceptée dès la reprise
+    ok 2 - offre simple, acceptée dès la reprise
+      ---
+      duration_ms: 6838.046368
+      type: 'test'
+      ...
+    # Subtest: ancienne offre en fin de semaine et offre neuve reçue le même jour
+        # Subtest: l’offre neuve et la hausse accordée après la reprise suivent le plafond
+        ok 1 - l’offre neuve et la hausse accordée après la reprise suivent le plafond
+          ---
+          duration_ms: 1.368132
+          type: 'test'
+          ...
+        1..1
+    ok 3 - ancienne offre en fin de semaine et offre neuve reçue le même jour
+      ---
+      duration_ms: 30382.105172
+      type: 'test'
+      ...
+    1..3
+ok 1 - Monde : le vendeur encaisse les offres en attente au prix annoncé avant le plafond
+  ---
+  duration_ms: 66090.614364
+  type: 'test'
+  ...
+1..1
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66100.500162
+CD_CPU_PROFILE suite=tests/transfert-vente-avant-plafond.cjs user_s=79.45 system_s=5.70 wall_s=66.49 cpu_pct=128% max_rss_kb=3598456
+PASS tests/transfert-vente-avant-plafond.cjs (67 s)
+::endgroup::
