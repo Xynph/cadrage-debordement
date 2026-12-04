@@ -13,6 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { checkProfileSize, createStore } = require('./profile-safety.cjs');
+const { materialize } = require('./model-delta.cjs');
 
 const CAREER_KEYS = ['bdt-v1', 'bdt-backup-v1', 'bdt-before-import', 'bdt-recovery-invalid', 'bdt-backup-development', 'bdt-backup-economy', 'bdt-matchday-pending', 'bdt-exported-at'];
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -149,7 +150,15 @@ function command(request, host) {
   // Modèle joint à chaque réponse : l'interface attend un modèle pour terminer la commande.
   const current = () => ({ ...host.bridge.handle({ id, command: 'snapshot', payload: {} }), careerSlots: describe() });
   try {
-    if (action === 'list') return current();
+    if (action === 'list') {
+      // Sans club en mémoire, la liste part sans modèle : l'interface ne redessine pas l'Accueil, dont la page
+      // « Mes carrières » redemanderait aussitôt la liste (boucle).
+      const snapshot = host.bridge.handle({ id, command: 'snapshot', payload: {} });
+      if (!snapshot.ok || materialize(snapshot).model?.club) return { ...snapshot, careerSlots: describe() };
+      const reply = {};
+      for (const key of Object.keys(snapshot)) reply[key] = snapshot[key];
+      return { ...reply, model: null, careerSlots: describe() };
+    }
     if (action === 'delete') { remove(dataDir, payload.id, payload.confirmed); return current(); }
     if (action !== 'new' && action !== 'open') refusal('action inconnue.');
     if (action === 'open') slotDir(dataDir, payload.id);
