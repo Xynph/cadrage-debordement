@@ -162,6 +162,7 @@
       "tests/manager-mobility-world-clubs.cjs": 14,
       "tests/manager-mobility.cjs": 34,
       "tests/marche-depart-postes.cjs": 19,
+      "tests/marche-ia-retours-pret-combinaison.cjs": 112,
       "tests/match-arrets.cjs": 580,
       "tests/match-banc-donnees.cjs": 112,
       "tests/match-bandeau-possession.cjs": 95,
