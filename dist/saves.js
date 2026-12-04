@@ -680,25 +680,33 @@ const SAVE_INFLATED_LIMIT=96*1024*1024;
 // `text` : JSON.stringify(doc) déjà calculé, le cas échéant.
 function compressSaveDocument(doc,text=null){
  if(typeof nativeSaveCompress!=='function'||!worldCareerActive(doc?.state))return null;
- return {format:SAVE_FORMAT,exportVersion:SAVE_COMPRESSED_VERSION,exportedAt:doc.exportedAt,checksum:doc.checksum,compression:SAVE_COMPRESSION,data:nativeSaveCompress(text??JSON.stringify(doc))};
+ return compressedEnvelope(doc,nativeSaveCompress(text??JSON.stringify(doc)));
+}
+function compressedEnvelope(doc,data){
+ return {format:SAVE_FORMAT,exportVersion:SAVE_COMPRESSED_VERSION,exportedAt:doc.exportedAt,checksum:doc.checksum,compression:SAVE_COMPRESSION,data};
 }
 // Préserve le texte exact d'une copie brute, même déjà présente dans un profil natif.
-function compressBeforeImportText(text){
- if(typeof nativeSaveCompress!=='function'||typeof text!=='string')return text;
+function compressBeforeImportText(text,compress=typeof nativeSaveCompress==='function'?nativeSaveCompress:null,capForState=state=>worldCareerActive(state)?(worldSaveLimits(state)?.saveBytes??WORLD_SAVE_LIMIT):0){
+ if(typeof compress!=='function'||typeof text!=='string')return text;
  try{
   const doc=JSON.parse(text);
   if(doc?.format!==SAVE_FORMAT||![1,2,3].includes(doc.exportVersion))return text;
   if(typeof doc.exportedAt!=='string'||!Number.isFinite(Date.parse(doc.exportedAt))||typeof doc.checksum!=='string')return text;
   const bytes=saveUtf8Bytes(text);
   if(bytes>SAVE_INFLATED_LIMIT)return text;
-  const cap=worldSaveLimits(doc.state)?.saveBytes??WORLD_SAVE_LIMIT;
-  const packed=compressSaveDocument(doc,text);
-  if(!packed)return text;
-  const result=JSON.stringify(packed);
+  const cap=capForState(doc.state);
+  if(!cap)return text;
+  const result=JSON.stringify(compressedEnvelope(doc,compress(text)));
   const packedBytes=saveUtf8Bytes(result);
   return packedBytes<bytes&&packedBytes<=cap?result:text;
  }catch(e){return text;}
 }
+// Lecteur natif (profile-safety.cjs, hors VM) : seule une carrière Champ aux marqueurs exacts est compactée.
+if(typeof module!=='undefined'&&module.exports)module.exports.compressChampBeforeImport=(text,compress,marker)=>
+ compressBeforeImportText(text,compress,state=>
+  state?.worldMode?.catalogue===marker.id&&state.worldMode.version===marker.version&&
+  state.commonDatabase?.id===marker.id&&state.commonDatabase.version===marker.version&&Object.keys(state.commonDatabase).length===2&&
+  state.franceMode===undefined&&state.lnrMode===undefined?CHAMP_WORLD_SAVE_LIMIT:0);
 function compressedSaveEnvelope(doc){
  return saveObject(doc)&&doc.exportVersion===SAVE_COMPRESSED_VERSION&&doc.compression===SAVE_COMPRESSION&&typeof doc.data==='string';
 }

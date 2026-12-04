@@ -23,6 +23,7 @@ const unite = texte => {
   return (h >>> 0) / 4294967296;
 };
 const rond = x => Math.round(x / 1000) * 1000;
+const centimes = x => Math.round(x * 100) / 100, centimesBas = x => Math.floor(Math.round(x * 1e4) / 100) / 100;
 const fini = x => typeof x === 'number' && Number.isFinite(x);
 
 const PRET = Object.freeze({ parts: Object.freeze({ entreprise: 0.5, mecene: 0.15, association: 0 }), saisons: 3, plafond: 1.5e6, annuiteMin: 50000, minimum: 50000 });
@@ -31,12 +32,15 @@ const preteur = (clubId, type) => unite('preteur|' + clubId + '|' + type) < (PRE
 
 // Prêt accordé à la clôture : ce que le propriétaire comble (apport) devient un prêt, dans la limite de son enveloppe.
 //   pret : prêt en cours ({restant, annuite, saison, dernier}) ou null ; renvoie {pret, prete} (prete = 0 : il donne).
-function accorder(pret, apport, saison, enveloppe) {
+//   borne : le prêt ne dépasse jamais la somme réellement versée (l'arrondi au millier ne peut que le réduire) ;
+//   prêt et encours sont alors tenus au centime.
+function accorder(pret, apport, saison, enveloppe, borne = false) {
   const restant = fini(pret?.restant) && pret.restant > 0 ? pret.restant : 0;
   const plafond = Math.min(fini(enveloppe) ? enveloppe : 0, PRET.plafond);
-  const prete = rond(Math.max(0, Math.min(fini(apport) ? apport : 0, plafond - restant)));
+  const verse = Math.max(0, Math.min(fini(apport) ? apport : 0, plafond - restant));
+  const prete = borne ? Math.min(rond(verse), centimesBas(verse)) : rond(verse);
   if (prete < PRET.minimum) return { pret: restant > 0 ? { ...pret } : null, prete: 0 };
-  const total = restant + prete;
+  const total = borne ? centimes(restant + prete) : restant + prete;
   return { pret: { restant: total, annuite: Math.max(PRET.annuiteMin, Math.ceil(total / PRET.saisons / 1000) * 1000), saison, dernier: prete }, prete };
 }
 // Remboursement prévu d'une saison (0 la saison même du prêt : il commence la saison suivante).
@@ -81,14 +85,16 @@ const BRANCHEMENT = `
 const pretsEtat=()=>{if(!S.pretsActionnaires||typeof S.pretsActionnaires!=='object'||Array.isArray(S.pretsActionnaires))S.pretsActionnaires={};return S.pretsActionnaires;};
 const pretRestant=id=>{const p=S.pretsActionnaires?.[id];return p&&Number.isFinite(p.restant)&&p.restant>0?p.restant:0;};
 // Dette de crise : la dette du club hors prêt de l'actionnaire (stratégie de vente, reprise du club, étiquette).
-function detteDeCrise(id){const d=(typeof worldClub==='function'?worldClub(id)?.debt:0)||0;return Math.max(0,d-pretRestant(id));}
+// Règles courantes : dettes tenues au centime.
+const detteCentimes=x=>Math.round(x*100)/100;
+function detteDeCrise(id){const d=(typeof worldClub==='function'?worldClub(id)?.debt:0)||0,crise=Math.max(0,d-pretRestant(id));return budgetDettesCourantes()?detteCentimes(crise):crise;}
 // Clôture d'un club : le propriétaire prêteur transforme son apport en prêt (dette du club). Renvoie le montant prêté.
 function pretAccorder(id,compte,apport,saison){
  if(!(apport>0)||!nativeClubOwner.preteur(id,compte.type))return 0;
  const info=typeof worldClub==='function'?worldClub(id):null;if(!info)return 0;
- const e=pretsEtat(),r=nativeClubOwner.accorder(e[id]??null,apport,saison,compte.enveloppe);
+ const e=pretsEtat(),r=nativeClubOwner.accorder(e[id]??null,apport,saison,compte.enveloppe,budgetDettesCourantes());
  if(!(r.prete>0))return 0;
- e[id]={...r.pret,...(id===S.club?{vente:pretVenteProposee(r.pret.restant)}:{})};info.debt=(info.debt||0)+r.prete;
+ e[id]={...r.pret,...(id===S.club?{vente:pretVenteProposee(r.pret.restant)}:{})};info.debt=budgetDettesCourantes()?detteCentimes((info.debt||0)+r.prete):(info.debt||0)+r.prete;
  return r.prete;
 }
 // Remboursement payé cette semaine (écriture du budget) : la dette et l'encours baissent d'autant.
@@ -96,19 +102,32 @@ function pretAccorder(id,compte,apport,saison){
 function pretRembourser(id,montant,anticipe=false){
  const e=S.pretsActionnaires,p=e?.[id];if(!p||!(montant>0))return;
  const paye=Math.min(p.restant,montant),info=typeof worldClub==='function'?worldClub(id):null;
- p.restant=Math.round(p.restant-paye);if(info)info.debt=Math.max(0,Math.round((info.debt||0)-paye));if(anticipe){const k=S.clubBudget?.clubs?.[id];if(k)k.rembourse=(k.rembourse||0)+paye;}
+ p.restant=budgetDettesCourantes()?detteCentimes(p.restant-paye):Math.round(p.restant-paye);if(info)info.debt=budgetDettesCourantes()?Math.max(0,detteCentimes((info.debt||0)-paye)):Math.max(0,Math.round((info.debt||0)-paye));
+ if(anticipe){
+  const k=S.clubBudget?.clubs?.[id];
+  if(k){
+   if(budgetDettesCourantes()){k.rembourse=detteCentimes((k.rembourse||0)+paye);k.rembourseAnticipe=detteCentimes((k.rembourseAnticipe||0)+paye);}
+   else{k.rembourse=(k.rembourse||0)+paye;if(budgetMonde())k.rembourseAnticipe=(k.rembourseAnticipe||0)+paye;}
+  }
+ }
  if(p.restant<=0)delete e[id];
+ if(anticipe&&id===S.club)budgetRafraichirPrevision();
 }
 // Inverse de pretRembourser (vente pour le prêt dont l'accord tombe : joueur disparu) : la dette est rétablie ; si le prêt avait été
 // soldé (ligne supprimée), il est recréé d'après son état d'avant (avant).
 function pretRestituer(id,montant,avant){
  if(!(montant>0))return false;
  const e=pretsEtat(),info=typeof worldClub==='function'?worldClub(id):null;
- if(e[id])e[id].restant=Math.round(e[id].restant+montant);
- else if(avant&&typeof avant==='object')e[id]={...avant,restant:Math.round(montant)};
+ const arrondi=budgetDettesCourantes()?detteCentimes:Math.round;
+ if(e[id])e[id].restant=arrondi(e[id].restant+montant);
+ else if(avant&&typeof avant==='object')e[id]={...avant,restant:arrondi(montant)};
  else return false;
- if(info)info.debt=Math.round((info.debt||0)+montant);
- const k=S.clubBudget?.clubs?.[id];if(k)k.rembourse=Math.max(0,Math.round((k.rembourse||0)-montant));
+ if(info)info.debt=budgetDettesCourantes()?detteCentimes((info.debt||0)+montant):Math.round((info.debt||0)+montant);
+ const k=S.clubBudget?.clubs?.[id];
+ if(k){
+  k.rembourse=Math.max(0,arrondi((k.rembourse||0)-montant));
+  if(k.rembourseAnticipe>0)k.rembourseAnticipe=Math.max(0,budgetDettesCourantes()?detteCentimes(k.rembourseAnticipe-montant):k.rembourseAnticipe-montant);
+ }
  return true;
 }
 // Joueur que le président propose de vendre pour rembourser tout de suite : le mieux valorisé hors des cadres.
@@ -129,7 +148,8 @@ function pretCourrier(){
  const p=S.pretsActionnaires?.[S.club];if(!p||p.saison!==S.season-1||p.repondu)return null;
  const j=p.vente?club().players.find(x=>x.id===p.vente.joueur):null;
  const f=pretFenetre();
- const proposition=j?'Si tu préfères solder tout de suite, j’ai un acheteur pour '+j.name+' ('+j.pos+') : '+nativeClubBudget.euros(p.vente.prix)+'. Le prix de la vente irait directement au remboursement, et tu repartirais avec toute ta marge salariale.'
+ const solde=j&&(!budgetDettesCourantes()||p.vente.prix>=p.restant);
+ const proposition=j?(solde?'Si tu préfères solder tout de suite, j’ai un acheteur pour ':'J’ai un acheteur pour ')+j.name+' ('+j.pos+') : '+nativeClubBudget.euros(p.vente.prix)+'. Le prix de la vente irait directement au remboursement'+(solde?', et tu repartirais avec toute ta marge salariale.':'.')
   +(f?(f.bascule?' Les transferts prennent effet au changement de saison : la vente serait conclue et le prêt remboursé tout de suite, mais il ne partirait que le ':' Nous sommes hors période des mutations : la vente serait conclue tout de suite, mais il ne partirait et le prêt ne serait remboursé que le ')+nativeVenteJoueurs.dateFr(f.reouverture)+'.':'')
   :'Je ne vois personne à vendre sans affaiblir le groupe : il faudra rembourser sur la durée.';
  return {montant:nativeClubBudget.euros(p.dernier),encours:nativeClubBudget.euros(p.restant),annuite:nativeClubBudget.euros(p.annuite),saisons:Math.max(1,Math.ceil(p.restant/p.annuite)),proposition,joueur:j?j.name:''};
@@ -150,11 +170,22 @@ function pretVenteRefus(){
  if(!pretAcheteur(j,p.vente.prix))return 'Aucun club n’a les moyens de l’acheter aujourd’hui.';
  return '';
 }
+// Solde du prêt une fois le prix de la vente affecté au remboursement (courrier de confirmation).
+let pretSoldeVente=null;
+// Versionné avec la décision : une réponse rejouée sous les règles de main (régime 0) n'enregistre aucun verdict et garde
+// la confirmation de main.
+function pretVerdictVente(){
+ const solde=pretSoldeVente;pretSoldeVente=null;
+ if(solde===null||!budgetDettesCourantes())return '';
+ return solde>0?'Le club doit aujourd’hui '+nativeClubBudget.euros(solde)+' à l’actionnaire.':'Le prêt est remboursé tout de suite.';
+}
 // Réponse au courrier : 'accepter' (la dette reste) ou 'vendre' (vente immédiate, le prix rembourse le prêt).
 function pretRepondre(choix){
  const p=S.pretsActionnaires?.[S.club];if(!p||p.repondu)return false;
+ pretSoldeVente=null;
  if(choix==='vendre'){
   if(pretVenteRefus())return false;
+  pretSoldeVente=Math.max(0,p.restant-p.vente.prix);
   const j=club().players.find(x=>x.id===p.vente.joueur),acheteur=pretAcheteur(j,p.vente.prix),id='pret-'+S.season+'-'+j.id,f=pretFenetre();
   if(f){
    venteNouvelAccord({playerId:j.id,joueur:j.name,buyer:acheteur.id,acheteur:acheteur.name,fee:p.vente.prix,date:f.reouverture,imposee:true,pret:true});
