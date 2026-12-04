@@ -421,7 +421,8 @@ static func _onglet(page: Control, app: Control, zone: Rect2, texte: String, ind
 static func _attributs(card: Panel, app: Control, player: Dictionary, source: String, values: Dictionary) -> void:
 	_titre(card,"ATTRIBUTS")
 	Commune.legende(card,1110,40,20)
-	if values.is_empty():
+	# Sélectionneur seul (pas de Recrutement) : aucune action d'observation ; en double poste, elle reste (04/12/2026).
+	if values.is_empty() and app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}):
 		var bouton := Button.new()
 		Observation.configure(bouton,app,player)
 		bouton.name = "PlayerObserveAttributes"

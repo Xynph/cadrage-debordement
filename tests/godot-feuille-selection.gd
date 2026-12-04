@@ -64,6 +64,7 @@ func tester() -> void:
 	var nation: String = premier.homeId if libres.has(premier.homeId) else premier.awayId
 	if not await Parcours.command_wait(app, self, verifier, "national_take_job", {"role": "nation", "nation": nation, "confirmed": true}): return
 	verifier(app.model.get("meta", {}).get("feuilleMode") == "manuel", "Réglage « Je fais moi-même »")
+	verifier(app.model.international.get("role") == "nation", "Sélectionneur seul (%s)" % str(app.model.international.get("role")))
 
 	# « Continuer » jusqu'au jour du match de la sélection.
 	for essai in 30:
@@ -74,6 +75,10 @@ func tester() -> void:
 	var match_du_jour: Variant = app.model.international.get("currentManagedFixture")
 	verifier(match_du_jour is Dictionary, "Continuer mène au jour du match de la sélection")
 	if not match_du_jour is Dictionary: return
+	print("Parcours : nation %s, match du %s" % [nation, str(app.model.meta.calendarToday)])
+	# Parcours déterministe (graine figée par godot-feuille-selection.cjs ; autre graine : CD_FEUILLE_SELECTION_GRAINE).
+	if OS.get_environment("CD_GODOT_SEED") == "99":
+		verifier(nation == "USA" and str(app.model.meta.calendarToday) == "2026-08-22", "Graine 99 : États-Unis, match du 22/08 (%s, %s)" % [nation, str(app.model.meta.calendarToday)])
 	var statut: Dictionary = app.model.international.get("feuille", {})
 	verifier(statut.get("complete") == false and int(statut.get("compte", -1)) == 0, "Jour du match : feuille toujours vide (le staff n'a rien écrit)")
 
@@ -258,6 +263,7 @@ func mini_fiche_et_liberer() -> void:
 ## montre ses qualités, son contrat, son salaire et sa valeur exactement comme sa mini-fiche lue dans la fiche de son
 ## club (source « adverse », commande `club_sheet`) ; un renfort du vivier reste à « — » ; un non-convoqué ne gagne rien.
 var _convoque_autre := ""
+var _renfort := ""
 func donnees_convoques() -> void:
 	var Carte: Script = load("res://ui/carte_joueur_survol.gd")
 	var Commune: Script = load("res://ui/immersive08/fiche_commune.gd")
@@ -301,10 +307,11 @@ func donnees_convoques() -> void:
 	verifier(connues > 0, "Mini-fiche du convoqué : qualités visibles (%d)" % connues)
 	verifier(differentes.is_empty(), "Mini-fiche du convoqué : qualités comme la fiche de son club (écarts : %s)" % str(differentes))
 	reference.free()
-	# Renfort du vivier : rien de plus (« — » partout). Le rassemblement n'en compte pas toujours.
-	if renfort.is_empty(): print("Feuille sans renfort du vivier : ", bilan)
+	# Renfort du vivier : rien de plus (« — » partout). Graine figée (godot-feuille-selection.cjs) : le rassemblement en compte.
+	verifier(not renfort.is_empty(), "Feuille : un renfort du vivier convoqué (%s)" % bilan)
+	_renfort = str(renfort.get("id", ""))
 	carte = await mini_fiche(str(renfort.id)) if not renfort.is_empty() else null
-	verifier(renfort.is_empty() or carte != null, "Mini-fiche d'un renfort ouverte")
+	verifier(carte != null, "Mini-fiche d'un renfort ouverte")
 	if carte != null:
 		var renseigne := 0
 		for i in 3: if _texte(carte, "CarteJoueurContrat%d" % i) != "—": renseigne += 1
@@ -323,6 +330,41 @@ func donnees_convoques() -> void:
 		verifier(not vu.has("attributesV2") and not vu.has("salary") and vu.get("rating") == null, "Non-convoqué : rien ajouté à sa fiche")
 	var relais_fin := noeud("NationalSheetRelay")
 	if relais_fin != null: Carte.cacher(relais_fin)
+	await lettre_maillot_convoque(id)
+
+## Même lettre partout pour un convoqué (constat du 04/12/2026 : « A » sur le maillot, « B+ » en Niveau actuel de sa
+## mini-fiche) : posé sur le terrain par le vrai chemin (place, puis candidat), la lettre de son maillot est le Niveau
+## de sa mini-fiche, comme pour un joueur du club à son poste dans la Composition du club.
+func lettre_maillot_convoque(id: String) -> void:
+	var relais := noeud("NationalSheetRelay")
+	var place := -1
+	for slot: Dictionary in relais.get("model").selection.slots:
+		if int(slot.slot) < 15 and id in Array(slot.eligibleIds) and place < 0: place = int(slot.slot)
+	verifier(place >= 0, "Une place du XV propose le convoqué d'un autre club")
+	if place < 0: return
+	if str(Array(app.model.international.feuille.lineup)[place]) != id:
+		(noeud("LineupSlot%02d" % (place + 1)) as Button).pressed.emit()
+		for i in 5: await process_frame
+		var candidat := noeud("TacticsCandidate_" + id.validate_node_name()) as Button
+		verifier(candidat != null, "Le convoqué figure parmi les candidats de sa place")
+		if candidat == null: return
+		candidat.pressed.emit()
+		if not await attendre_moteur(): return
+	verifier(str(Array(app.model.international.feuille.lineup)[place]) == id, "Convoqué posé sur le terrain")
+	var carte := await mini_fiche(id)
+	for i in 5: await process_frame
+	var pastille := noeud("TacticsPositionRating%02d" % (place + 1))
+	var maillot := str(pastille.get_meta("lettre", "<absent>")) if pastille != null else "<absent>"
+	carte = load("res://ui/carte_joueur_survol.gd").actuelle(noeud("NationalSheetRelay")) if carte == null or not is_instance_valid(carte) else carte
+	var tuile := carte.find_child("CarteJoueurTuileNiveau", true, false) if carte != null else null
+	var niveau := str(tuile.get_meta("lettre", "<absent>")) if tuile != null else "<absent>"
+	var brut: Dictionary = {}
+	for p: Dictionary in app.model.international.get("squad", []): if str(p.id) == id: brut = p
+	var vu: Dictionary = load("res://ui/immersive08/fiche_page.gd").convoque(app, brut, false)
+	print("Lettres du convoqué %s (place %d) : maillot %s, mini-fiche %s ; rating sélection %s, niveauCalcule de son club %s" % [id, place + 1, maillot, niveau, str(brut.get("rating")), str(vu.get("niveauCalcule", {}).get("niveau") if vu.get("niveauCalcule") is Dictionary else null)])
+	verifier(maillot != "<absent>" and maillot != "—" and maillot == niveau, "Convoqué : lettre du maillot (%s) = Niveau de sa mini-fiche (%s)" % [maillot, niveau])
+	var relais_fin := noeud("NationalSheetRelay")
+	if relais_fin != null: load("res://ui/carte_joueur_survol.gd").cacher(relais_fin)
 
 ## Fiche complète d'un convoqué par le vrai chemin (clic sur son nom dans les candidats, puis Maj+Entrée sur un maillot),
 ## ouverte dans Sélections (le sélectionneur seul n'a pas de Recrutement) : qualités visibles, puis retour à la feuille.
@@ -352,6 +394,19 @@ func fiche_convoque() -> void:
 		var connues := 0
 		for cle: String in _cles_qualites(): if _texte(page, "PlayerDetailedAttribute_" + cle) not in ["—", "<absent>"]: connues += 1
 		verifier(connues > 0, "Fiche complète du convoqué : qualités visibles (%d)" % connues)
+		var globale := page.find_child("PlayerGlobalRating", true, false)
+		print("Fiche complète du convoqué : Niveau %s" % (str(globale.get_meta("lettre", "?")) if globale != null else "<absent>"))
+		verifier(_actions_recrutement(page).is_empty(), "Sélectionneur seul : fiche du convoqué sans action du Recrutement (%s)" % str(_actions_recrutement(page)))
+	await retour_feuille()
+	# Fiche d'un renfort du vivier (attributs inconnus) : pas d'action du Recrutement non plus.
+	if not _renfort.is_empty():
+		verifier(app.navigation_controller.open_entity({"kind": "player", "id": _renfort, "selection": true}), "Fiche d'un renfort ouverte")
+		for i in 5: await process_frame
+		if app.waiting: await attendre_moteur()
+		var fiche_r := app.find_child("ImmersivePlayerFull", true, false) as Control
+		verifier(fiche_r != null and str(fiche_r.get_meta("player_id", "")) == _renfort, "Fiche complète du renfort (%s)" % app.route)
+		if fiche_r != null: verifier(_actions_recrutement(fiche_r).is_empty(), "Sélectionneur seul : fiche du renfort sans action du Recrutement (%s)" % str(_actions_recrutement(fiche_r)))
+		await capture_unique("fiche-renfort-1280x720.png", Vector2i(1280, 720))
 	await retour_feuille()
 	# Maj+Entrée sur le n° 1 : même fiche, marquée « sélection ».
 	var premier := str(Array(app.model.international.feuille.lineup)[0])
@@ -372,6 +427,17 @@ func fiche_convoque() -> void:
 		verifier(cible is Dictionary and str(cible.get("id", "")) == premier and str(cible.get("source", "")) == "selection", "Maj+Entrée sur le n° 1 : fiche du convoqué dans Sélections (%s)" % str(cible))
 	if app.waiting: await attendre_moteur()
 	await retour_feuille()
+
+## Actions du Recrutement visibles sur une fiche (« Suivre cette piste », « Observer », « Approcher », « Fais-le
+## observer ») : le sélectionneur seul n'a pas de Recrutement (rôle « nation »).
+func _actions_recrutement(page: Node) -> Array[String]:
+	var vues: Array[String] = []
+	for b: Node in page.find_children("*", "BaseButton", true, false):
+		var nom := str(b.name)
+		var texte := str(b.get("text")) + " " + str(b.get("tooltip_text"))
+		if (b as Control).is_visible_in_tree() and (nom.begins_with("Follow") or nom in ["ObserveRecruitment", "OfferRecruitment", "PlayerObserveAttributes"] or texte.contains("Suivre cette piste") or texte.containsn("observer")):
+			vues.append(nom)
+	return vues
 
 func retour_feuille() -> void:
 	app.set_meta("immersive08_full_player", false)
@@ -436,6 +502,21 @@ func souris(position: Vector2) -> void:
 func attendre_ms(ms: int) -> void:
 	var fin := Time.get_ticks_msec() + ms
 	while Time.get_ticks_msec() < fin: await process_frame
+
+## Capture de l'écran affiché à une taille (lancement fenêtré avec CD_FEUILLE_SELECTION_CAPTURES), puis retour en 1920.
+func capture_unique(nom: String, taille: Vector2i) -> void:
+	var dossier := OS.get_environment("CD_FEUILLE_SELECTION_CAPTURES")
+	if dossier.is_empty() or DisplayServer.get_name() == "headless": return
+	DisplayServer.window_set_size(taille)
+	root.size = taille
+	app._render()
+	for i in 20: await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(dossier.path_join(nom))
+	root.size = Vector2i(1920, 1080)
+	DisplayServer.window_set_size(root.size)
+	app._render()
+	for i in 5: await process_frame
 
 func captures() -> void:
 	var dossier := OS.get_environment("CD_FEUILLE_SELECTION_CAPTURES")

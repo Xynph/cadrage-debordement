@@ -23,7 +23,10 @@ test('Feuille de sélection incomplète : « Continuer » mène à la feuille, �
       windowsHide: true,
       encoding: 'utf8',
       timeout: 540000,
-      env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil },
+      // Graine figée : sans elle, le moteur tire la sienne au hasard (worker.cjs) et la carrière change d'un passage
+      // à l'autre (sélection libre choisie, date du match, convoqués d'autres clubs et renforts du vivier). Graine 99 :
+      // États-Unis, match du 22/08, des convoqués d'autres clubs et des renforts du vivier.
+      env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_GODOT_SEED: process.env.CD_FEUILLE_SELECTION_GRAINE || '99' },
     });
     const journal = (resultat.stdout || '') + (resultat.stderr || '');
     console.log(journal);

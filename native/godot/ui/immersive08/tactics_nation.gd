@@ -100,6 +100,7 @@ static func modele(app: Control) -> Dictionary:
 	# Joueurs de la sélection : le moteur ne projette pas de note par poste hors du club ; la note au poste d'un convoqué
 	# est son Niveau (connu du sélectionneur) à chaque place où le moteur le propose, sinon rien (« — »).
 	var joueurs: Array = []
+	var FichePage: Script = load("res://ui/immersive08/fiche_page.gd")
 	for person: Variant in inter.get("squad", []):
 		if not person is Dictionary: continue
 		var copie: Dictionary = person.duplicate(false)
@@ -116,6 +117,12 @@ static func modele(app: Control) -> Dictionary:
 				copie.primaryPosition = postes[0]
 				copie.secondaryPositions = postes.slice(1)
 		var niveau: Variant = person.get("rating")
+		# Même lettre partout pour un convoqué (04/12/2026) : sa mini-fiche et sa fiche lisent le Niveau calculé de sa ligne
+		# de club (fiche_page.convoque) ; le maillot et les candidats aussi, comme un joueur du club à son poste.
+		var calcule: Variant = FichePage.convoque(app, person, false).get("niveauCalcule")
+		if calcule is Dictionary and (calcule.get("niveau") is int or calcule.get("niveau") is float):
+			copie.niveauCalcule = calcule
+			niveau = calcule.niveau
 		if not person.get("positionRatings") is Dictionary and (niveau is int or niveau is float):
 			var notes := {}
 			for place: Dictionary in slots:
