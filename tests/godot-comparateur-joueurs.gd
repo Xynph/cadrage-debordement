@@ -1,8 +1,9 @@
 extends SceneTree
 ## Comparateur de joueurs : logique pure de sélection et d’écarts (aucun moteur, aucun écran).
-## Captures (rendu graphique, carrière Monde importée) : CD_COMPARATEUR_CAPTURE=<dossier> et CD_COMPARATEUR_SAUVEGARDE=<export>.
-## Sans ces variables, rien ne change : suite logique seule, exécutable en headless.
+## Vrai écran (carrière Monde importée) : CD_COMPARATEUR_SAUVEGARDE=<export> ; case B vide à l'ouverture, second joueur au clic.
+## Captures (rendu graphique) en plus avec CD_COMPARATEUR_CAPTURE=<dossier>. Sans sauvegarde : suite logique seule.
 const Comparison = preload("res://ui/immersive08/recruitment_comparison.gd")
+const Clic = preload("helpers/comparateur-clic.gd")
 var checks := 0
 var failures := 0
 var app: Control
@@ -66,17 +67,17 @@ func _initialize() -> void:
 	y.ratingRange={"min":80,"max":86}
 	check(Comparison.leader("rating",[x,y])==1,"Fourchettes disjointes : le mieux classé est désigné")
 	print("COMPARATEUR JOUEURS : %d contrôles ; %d échecs" % [checks,failures])
-	if capture_dir.is_empty() or DisplayServer.get_name()=="headless":
+	if OS.get_environment("CD_COMPARATEUR_SAUVEGARDE").is_empty():
 		quit(0 if failures==0 else 1)
 		return
-	run_captures.call_deferred()
+	run_screens.call_deferred()
 
-# ---- Captures : vrai jeu, carrière Monde importée ------------------------------------------------------------------
+# ---- Vrai jeu, carrière Monde importée -----------------------------------------------------------------------------
 
 func settle(frames: int = 12) -> void:
 	await create_timer(.4).timeout
 	for i in frames: await process_frame
-	await RenderingServer.frame_post_draw
+	if DisplayServer.get_name()!="headless": await RenderingServer.frame_post_draw
 
 func wait_engine() -> void:
 	var deadline := Time.get_ticks_msec() + 180000
@@ -85,6 +86,7 @@ func wait_engine() -> void:
 	await settle()
 
 func capture(name: String) -> void:
+	if capture_dir.is_empty() or DisplayServer.get_name()=="headless": return
 	await settle(16)
 	check(root.get_texture().get_image().save_png(capture_dir.path_join(name+".png"))==OK,"Capture "+name)
 
@@ -112,7 +114,7 @@ func long_name_fits(label: String) -> void:
 		check(card!=null and card.is_visible_in_tree(),label+" : fiche "+["A","B"][slot]+" visible")
 	print("DIAG ",label," : fenêtre=",root.size," vert=",green_count())
 
-## Seul le joueur A est mémorisé : le comparateur propose lui-même B par défaut (même poste, #807).
+## Seul le joueur A est mémorisé : la case de droite reste vide (décision de Léo), B se choisit au clic.
 func open_squad_comparison(first_id: String) -> void:
 	app.management_ui.compare=[first_id]
 	app._navigate("Effectif")
@@ -122,11 +124,18 @@ func open_squad_comparison(first_id: String) -> void:
 	if button!=null: button.pressed.emit()
 	await settle(24)
 
-func run_captures() -> void:
+## Case de droite vide exigée, puis second joueur choisi par de vrais clics.
+func choose_second(first_id: String, label: String) -> void:
+	check(app.route=="Comparateur",label+" : comparateur ouvert")
+	Clic.require_empty_slot(app,check,first_id,label)
+	await Clic.click_second_player(app,self,check,first_id,label)
+	await settle(24)
+
+func run_screens() -> void:
 	create_timer(900.0).timeout.connect(func():
 		printerr("FAIL: délai dépassé (900 s)")
 		quit(1))
-	DirAccess.make_dir_recursive_absolute(capture_dir)
+	if not capture_dir.is_empty(): DirAccess.make_dir_recursive_absolute(capture_dir)
 	root.size=Vector2i(1920,1080)
 	DisplayServer.window_set_size(root.size)
 	app=load("res://main.tscn").instantiate()
@@ -161,6 +170,7 @@ func run_captures() -> void:
 		var tag := "%dp" % size.y
 		# 1. Depuis l’Effectif : joueur A mémorisé seul, bouton COMPARER ; B par défaut au même poste.
 		await open_squad_comparison(str(mine.id))
+		await choose_second(str(mine.id),"Effectif "+tag)
 		long_name_fits("Effectif "+tag)
 		await capture("comparateur-effectif-"+tag)
 		await close_dialogs()
@@ -177,6 +187,7 @@ func run_captures() -> void:
 		check(compare!=null,"Bouton Comparer de la fiche joueur "+tag)
 		if compare!=null: compare.pressed.emit()
 		await settle(24)
+		await choose_second(str(mine.id),"Fiche joueur "+tag)
 		long_name_fits("Fiche joueur "+tag)
 		await capture("comparateur-fiche-"+tag)
 		await close_dialogs()
@@ -197,7 +208,7 @@ func run_captures() -> void:
 	finish()
 
 func finish() -> void:
-	print("COMPARATEUR CAPTURES : %d contrôles ; %d échecs" % [checks,failures])
+	print("COMPARATEUR ÉCRANS : %d contrôles ; %d échecs" % [checks,failures])
 	app.closing=true
 	app.bridge.stop()
 	quit(0 if failures==0 else 1)
