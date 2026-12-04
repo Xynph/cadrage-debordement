@@ -39,9 +39,10 @@ test('Monde : le récap présente les écritures de clôture sans les comptabili
     assert.equal(ecritures.filter(e => e.title === 'Apport du propriétaire').length, 1);
     const prolongations = apres.ledger.filter(e => e.title.startsWith('Prolongation : '));
     const primesVersees = prolongations.reduce((somme, e) => somme - e.amount, 0);
-    assert.equal(primesVersees, 128000);
+    // 04/12 : après #1497 (contre-offre plafonnée) les primes de prolongation passent de 128 000 à 133 000 ; preuve : revert local de 90725ce8e → 128 000
+    assert.equal(primesVersees, 133000);
     const soldeClos = avant.cash - primesVersees + ecritures.reduce((somme, e) => somme + e.amount, 0);
-    assert.equal(soldeClos, 787700);
+    assert.equal(soldeClos, 782700);
     assert.equal(bilan.cashEnd, soldeClos, 'le solde affiché en Fin inclut les écritures de clôture');
     assert.equal(bilan.result, soldeClos - avant.compte.depart);
     assert.equal(bilan.revenue, avant.compte.recettes + ecritures.find(e => /^Prime de classement/.test(e.title)).amount);
