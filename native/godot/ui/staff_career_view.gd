@@ -522,19 +522,21 @@ static func mentorat_page(app: Control, parent: VBoxContainer, data: Dictionary,
 static func _mentor_dialog(app: Control, _data: Dictionary) -> void:
 	load("res://ui/immersive08/club_pages.gd").ouvrir(app, "mentor")
 
-static func mentor_page(app: Control, list: VBoxContainer, data: Dictionary, fermer: Callable) -> void:
+static func mentor_page(app: Control, list: VBoxContainer, data: Dictionary, _fermer: Callable, brouillon: Dictionary = {}) -> void:
 	list.add_child(G.wrap("Le mentor consacre son suivi à un seul jeune. La qualité ciblée prend une part de son expérience générale. Un plan individuel explicite garde priorité. Changer de qualité remet à zéro ses XP ciblés partiels, selon la règle existante.", 14))
 	var mentors := OptionButton.new()
 	mentors.name = "StaffMentorChoice"
 	for member: Dictionary in data.get("mentors", []):
 		mentors.add_item("%s · %d/8 séances observées%s" % [member.name, int(member.observedSessions), " · ancien joueur" if member.get("converted", false) else ""])
 		mentors.set_item_metadata(mentors.item_count - 1, member.id)
+		if str(member.id) == str(brouillon.get("staffId", "")): mentors.select(mentors.item_count - 1)
 	list.add_child(mentors)
 	var pupils := OptionButton.new()
 	pupils.name = "StaffMentorPupil"
 	for player: Dictionary in data.get("players", []):
 		pupils.add_item(str(player.name) + " · " + str(player.pos))
 		pupils.set_item_metadata(pupils.item_count - 1, player.id)
+		if str(player.id) == str(brouillon.get("playerId", "")): pupils.select(pupils.item_count - 1)
 	list.add_child(pupils)
 	var focus := OptionButton.new()
 	focus.name = "StaffMentorFocus"
@@ -547,10 +549,14 @@ static func mentor_page(app: Control, list: VBoxContainer, data: Dictionary, fer
 			focus.add_item(str(quality.label)); focus.set_item_metadata(focus.item_count - 1, quality.key)
 	pupils.item_selected.connect(func(_index: int): refresh.call())
 	refresh.call()
-	var confirm := G.button("CONFIRMER L’AFFECTATION", func():
+	for i in focus.item_count:
+		if str(focus.get_item_metadata(i)) == str(brouillon.get("focus", "")): focus.select(i)
+	var affecter := func():
 		if mentors.selected < 0 or pupils.selected < 0 or focus.selected < 0: return
 		var payload := {"confirmed":true,"context":data.context.duplicate(true),"staffId":str(mentors.get_item_metadata(mentors.selected)),"playerId":str(pupils.get_item_metadata(pupils.selected)),"focus":str(focus.get_item_metadata(focus.selected))}
-		fermer.call(); app._command("staff_mentor_assign", payload), true)
+		if app._command("staff_mentor_assign", payload):
+			brouillon.merge({"staffId":payload.staffId,"playerId":payload.playerId,"focus":payload.focus}, true)
+	var confirm := G.button("CONFIRMER L’AFFECTATION", affecter, true)
 	confirm.name = "StaffMentorConfirm"
 	list.add_child(confirm)
 

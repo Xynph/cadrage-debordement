@@ -71,6 +71,39 @@ function factory(eligibility){
   if([...one,...two].some(p=>!allowed.has(p.id)))return false;
   return partial?partialSheet(one,two):eligibility.teamSheet(one,two,{frontRow:6}).valid;
  }
+ // Preuve de faisabilité pour le secours du club joué. Hors des six places de première ligne,
+ // l'aptitude n'impose pas de poste. À première ligne fixée, attribuer le XV avant le banc et
+ // prendre les catégories les moins contraintes en premier conserve toute solution possible.
+ function hasAvailableSheet(s,available){
+  if(available.length<23)return false;
+  const e=edition(s),categories=eligibility.categories;
+  const players=available.map(p=>({...classified(s,p,e),player:p})).sort((a,b)=>categories.indexOf(a.category)-categories.indexOf(b.category));
+  const front=[0,1,2,15,16,17],options=new Map(),byId=new Map(players.map(p=>[p.id,p]));
+  const groups=front.map(slot=>categories.map(category=>players.filter(p=>p.category===category&&
+   (slot<15?slotEligible(p.player,slot):benchEligible(p.player,slot-15)))).filter(group=>group.length));
+  function fitsRemaining(assigned){
+   if(assigned.size!==front.length)return false;
+   const chosen=new Set(assigned.values()),starters=[],bench=[];
+   for(const [slot,id] of assigned)(slot<15?starters:bench).push(byId.get(id));
+   for(const p of players){
+    if(!chosen.has(p.id)&&starters.length<15&&partialSheet([...starters,p],bench)){starters.push(p);chosen.add(p.id);}
+   }
+   if(starters.length!==15)return false;
+   for(const p of players){
+    if(!chosen.has(p.id)&&bench.length<8&&partialSheet(starters,[...bench,p]))bench.push(p);
+   }
+   return bench.length===8;
+  }
+  function search(i){
+   if(i===front.length)return fitsRemaining(nativePositionAptitudes.assignFront(options,front));
+   for(const group of groups[i]){
+    options.set(front[i],group);
+    if(search(i+1))return true;
+   }
+   return false;
+  }
+  return search(0);
+ }
  function onField(s,l,side){
   const sh=l.sheets[side];
   return list(s,s.clubs[l.pair[side]],sh.on.filter(id=>!sh.cards.some(c=>c.id===id&&c.until>l.minute)));
@@ -198,6 +231,6 @@ function factory(eligibility){
   const rows=registered(s,c),selected=list(s,c,[...s.lineup,...s.reserves]);
   m.japanEligibility={registered:rows.length,notRegistered:c.players.length-rows.length,counts:Object.fromEntries(eligibility.categories.map(cat=>[cat,count(selected,cat)])),valid:nominations(s,c,s.lineup,s.reserves),minimumA1:14,maximumBC:6,maximumC:3};
  }
- return Object.freeze({youthCategory,selectRegistration,partialSheet,changeAllowed,activeClub,classified,registrationIds,nominations,matchChange,validate,installHooks,project});
+ return Object.freeze({youthCategory,selectRegistration,partialSheet,changeAllowed,activeClub,classified,registrationIds,nominations,hasAvailableSheet,matchChange,validate,installHooks,project});
 }
 module.exports={factory,...factory(require('./japan-eligibility.cjs'))};

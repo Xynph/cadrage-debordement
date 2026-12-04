@@ -1,0 +1,93 @@
+extends SceneTree
+## Vraie règle de la composition « comme FM », dans le vrai jeu : une carrière créée par le jeu commence en
+## « Je fais moi-même » avec une feuille vide ; « Continuer » mène au jour du match, où la feuille vide bloque
+## le coup d'envoi et renvoie à la Composition ; une fois la feuille faite, le coup d'envoi part.
+
+const Parcours = preload("helpers/contextual_flow.gd")
+
+var app: Control
+var controles := 0
+var echecs := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func verifier(condition: bool, message: String) -> void:
+	controles += 1
+	if condition: return
+	echecs += 1
+	printerr(message)
+
+func attendre_moteur() -> bool:
+	var limite := Time.get_ticks_msec() + 180000
+	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < limite:
+		await process_frame
+	app.timer.stop()
+	for i in 5: await process_frame
+	var reponse: bool = not app.waiting and not app.model.is_empty() and app.bridge.last_response_ok
+	verifier(reponse, "Réponse du moteur : " + str(app.last_error))
+	return reponse
+
+func run() -> void:
+	root.size = Vector2i(1920, 1080)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	if await attendre_moteur(): await tester()
+	print("FEUILLE CONTINUER %d controles, %d echec" % [controles, echecs])
+	app.closing = true
+	app.bridge.stop()
+	quit(1 if echecs else 0)
+
+func tester() -> void:
+	if not await Parcours.command_wait(app, self, verifier, "new_career", {"mode": "world-champ", "club": 7}): return
+	verifier(app.model.meta.get("feuilleMode") == "manuel", "Carrière du jeu : Je fais moi-même")
+	var depart: Dictionary = app.model.meta.get("feuille", {})
+	verifier(depart.get("complete") == false and int(depart.get("compte", -1)) == 0, "Carrière du jeu : feuille vide")
+
+	# « Continuer » jusqu'au jour du match, rendez-vous du club réglés en chemin.
+	var jour_de_match := false
+	for essai in 40:
+		if not await Parcours.settle_club_meetings(app, self, verifier): return
+		if app.model.get("meta", {}).get("calendarCadence", {}).get("matchReady", false):
+			jour_de_match = true
+			break
+		if not await Parcours.command_wait(app, self, verifier, "advance_until_event", {"fromDate": str(app.model.meta.calendarToday)}): return
+	verifier(jour_de_match, "Continuer mène au jour du match")
+	if not jour_de_match: return
+	var statut: Dictionary = app.model.meta.get("feuille", {})
+	verifier(statut.get("complete") == false and int(statut.get("compte", -1)) == 0, "Jour du match : feuille toujours vide (le staff n'a rien écrit)")
+
+	# Blocage visible : Continuer annonce la Composition et y mène ; coup d'envoi et délégation inactifs.
+	app._navigate("Bureau")
+	await process_frame
+	verifier(app.primary_text() == "COMPOSITION  →", "Feuille vide : Continuer annonce la Composition")
+	app.primary_action()
+	await process_frame
+	verifier(app.route == "Composition", "Feuille vide : Continuer ouvre la Composition")
+	app._navigate("Match")
+	await process_frame
+	var coup := app.find_child("MatchKickoff", true, false) as Button
+	verifier(coup != null and coup.disabled and coup.tooltip_text == "Feuille 0/23", "Feuille vide : coup d’envoi inactif")
+	var deleguer := app.find_child("MatchOpenDelegation", true, false) as Button
+	verifier(deleguer != null and deleguer.disabled, "Feuille vide : délégation inactive")
+
+	# Composition faite (proposition du staff demandée par le manager) : Continuer mène au coup d'envoi, qui part.
+	if not await Parcours.command_wait(app, self, verifier, "auto_lineup"): return
+	verifier(app.model.meta.get("feuille", {}).get("complete") == true, "Feuille complète après la Composition")
+	verifier(app.model.meta.get("feuilleMode") == "manuel", "Composer ne change pas le réglage")
+	app._navigate("Bureau")
+	await process_frame
+	app.primary_action()
+	await process_frame
+	verifier(app.route == "Préparation", "Feuille complète : Continuer ouvre la Préparation")
+	app.primary_action()
+	await process_frame
+	verifier(app.route == "Match", "Feuille complète : la Préparation ouvre l’Avant-match")
+	coup = app.find_child("MatchKickoff", true, false) as Button
+	verifier(coup != null and coup.is_visible_in_tree() and not coup.disabled, "Feuille complète : coup d’envoi actif")
+	if coup == null or coup.disabled: return
+	coup.pressed.emit()
+	await process_frame
+	verifier(app.last_command == "begin_match", "Le coup d’envoi lance le match")
+	if not await attendre_moteur(): return
+	verifier(app.model.get("live") is Dictionary, "Match en cours après le coup d’envoi")

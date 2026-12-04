@@ -47,6 +47,42 @@ func current_target(id: String) -> Dictionary:
 	for player: Dictionary in app.model.market:
 		if str(player.id)==id:return player
 	return {}
+## Fiche complète ouverte par un vrai clic sur la ligne de l'Effectif (lignes construites par paquets).
+func ouvrir_fiche(id: String) -> void:
+	var nom_ligne := "SquadPlayer"+id.replace(":","_")
+	var ligne: Button = null
+	for essai in 60:
+		ligne = app.root_content.find_child(nom_ligne,true,false) as Button
+		if ligne != null: break
+		await process_frame
+	check(ligne != null,"Ligne du joueur dans l'Effectif : "+nom_ligne)
+	if ligne == null: return
+	# Fin de la construction et du défilement mémorisé, puis la ligne est amenée à l'écran comme à la molette.
+	for essai in 10: await process_frame
+	var defilement := app.root_content.find_child("SquadScroll",true,false) as ScrollContainer
+	if defilement != null: defilement.ensure_control_visible(ligne)
+	await settle()
+	# Bord gauche de la ligne : aucun lien posé dessus (nom, contrat), c'est la ligne elle-même qui reçoit le clic.
+	var point := ligne.get_global_transform_with_canvas() * Vector2(20.0,ligne.size.y*.5)
+	var mouvement := InputEventMouseMotion.new()
+	mouvement.position=point;mouvement.global_position=point
+	root.push_input(mouvement,true)
+	for appui: bool in [true,false]:
+		var clic := InputEventMouseButton.new()
+		clic.button_index=MOUSE_BUTTON_LEFT;clic.pressed=appui
+		clic.position=point;clic.global_position=point
+		root.push_input(clic,true)
+	for essai in 20:
+		await settle()
+		if app.root_content.find_child("ImmersivePlayerFull",true,false) != null: break
+## Effectif, fiche complète du même joueur et salaire écrit dans l'unité choisie, sans aucune navigation.
+func verifier_fiche(person: Dictionary, unit: String) -> void:
+	var fiche := app.root_content.find_child("ImmersivePlayerFull",true,false) as Control
+	var ouverte := fiche != null and fiche.is_visible_in_tree() and bool(app.get_meta("immersive08_full_player",false))
+	var joueur := str(fiche.get_meta("player_id","")) if fiche != null else ""
+	check(app.route=="Effectif" and ouverte and joueur==str(person.id) and app.selected_player==str(person.id),"Changer unité garde écran et joueur : %s (route %s · fiche ouverte %s · joueur « %s », attendu %s)" % [unit, str(app.route), str(ouverte), joueur, str(person.id)])
+	var valeur := app.root_content.find_child("PlayerSalaryValue",true,false) as Label
+	check(valeur != null and valeur.text == Salary.format(person.salary),"Fiche actualisée sans navigation : %s (salaire lu « %s », attendu « %s »)" % [unit, valeur.text if valeur != null else "absente", Salary.format(person.salary)])
 ## Offre à une piste (accord de Léo via le directeur, 30/11) : écran « Contrat avec l'agent » ; rôle promis obligatoire ; on
 ## promet le rôle attendu (drapeau), sinon le premier proposé.
 const Transfert = preload("res://ui/immersive08/transfert_kit.gd")
@@ -100,12 +136,12 @@ func run() -> void:
 	if not await Rooms.settle_club_meetings(app,self,check):await app._close(1);return
 	var person: Dictionary=app.model.squad[0]
 	app.selected_player=str(person.id);app._navigate("Effectif");await settle()
+	await ouvrir_fiche(str(person.id))
 	var profile := str(app.model.meta.dataDir).path_join("donnees.json")
 	var before := FileAccess.get_sha256(profile)
 	for unit in Salary.PERIODS:
 		await choose_unit(unit,unit=="monthly")
-		check(app.route=="Effectif","Changer unité garde écran et joueur")
-		check(Salary.format(person.salary) in texts(app.root_content),"Fiche actualisée sans navigation : "+unit)
+		verifier_fiche(person,unit)
 		var reopened := Prefs.new()
 		check(reopened.load_profile(str(app.model.meta.dataDir)) and reopened.data.salary_period==unit,"Choix réellement relu sur disque : "+unit)
 		check(FileAccess.get_sha256(profile)==before,"Préférence ne modifie pas carrière : "+unit)
@@ -134,7 +170,12 @@ func run() -> void:
 		var unite := Salary.period_label(false).to_lower()
 		check(tuiles[1].contains(Salary.amount(b.salary)) and tuiles[0].to_lower().contains(unite) and tuiles[1].to_lower().contains(unite),"Salaires des deux pistes comparables dans la même unité sans précision perdue : "+unit+" ("+tuiles[1]+")")
 		app.selected_player=str(person.id);app._navigate("Effectif");await settle()
+		await ouvrir_fiche(str(person.id))
 		await capture("salaire-joueur-"+unit+"-1440")
+	# Retour réel annuel → hebdomadaire, fiche restée ouverte.
+	await choose_unit("weekly")
+	verifier_fiche(person,"weekly")
+	app._navigate("Effectif");await settle()
 	# Accord de Léo via le directeur, 30/11 : l'offre à une piste est l'écran « Contrat avec l'agent » (cases de salaire, un clic
 	# = la proposition part). Mêmes contrôles sur ses cases : montants dans l'unité choisie, entiers en centaines, source
 	# hebdomadaire exacte, rien d'écrit avant le clic, proposition basse sans débit, montant hebdomadaire persisté, signature.

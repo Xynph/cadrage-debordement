@@ -9,7 +9,23 @@ module.exports=function nativeGestion(command,p){
  if(command==='set_opponent_level'){requireThat(!S.live&&S.phase!=='ended'&&Object.hasOwn(DIFFICULTIES,p.level),'Niveau adverse indisponible.');setDifficulty(p.level);return;}
  // « Confier aussi les prolongations au staff » (prolongations-staff.cjs) : réglable aussi entre deux saisons, mode Monde.
  if(command==='set_delegation'&&p.key==='contracts'){requireThat(!S.live&&typeof p.enabled==='boolean'&&typeof dsContratsMonde==='function'&&dsContratsMonde(),'Délégation des prolongations indisponible.');S.manager.delegation.contracts=p.enabled;save();render();return;}
- if(command==='set_delegation'){requireThat(!S.live&&S.phase!=='ended'&&['lineup','training'].includes(p.key)&&typeof p.enabled==='boolean','Délégation indisponible ou invalide.');setDelegation(p.key,p.enabled);return;}
+ if(command==='set_delegation'&&p.key==='feuille'){
+  requireThat(!S.live&&FEUILLE_MODES.includes(p.mode),'Délégation indisponible ou invalide.');
+  reglerFeuille(p.mode);
+  if(p.mode==='vides')repairSheet();
+  if(p.mode==='manuel')viderIndisponiblesFeuille();
+  // « Le staff fait la composition » : le staff compose dès le choix.
+  if(p.mode==='staff')autoLineup();
+  save();render();return;
+ }
+ if(command==='set_delegation'){
+  requireThat(!S.live&&S.phase!=='ended'&&['lineup','training'].includes(p.key)&&typeof p.enabled==='boolean','Délégation indisponible ou invalide.');
+  const avant=feuilleMode();
+  setDelegation(p.key,p.enabled);
+  // « Sélection des 23 » confiée hors « historique » : même choix que « Le staff fait la composition », composé aussitôt.
+  if(p.key==='lineup'&&avant!=='historique'&&avant!=='staff'&&feuilleMode()==='staff'){autoLineup();save();render();}
+  return;
+ }
  if(command==='set_development_focus'){
   const target=club().players.find(x=>x.id===p.playerId)||S.development.academy.find(x=>x.id===p.playerId);
   requireThat(target&&(target.lnrRatingsVersion!==1||typeof nativeInSeasonDevelopment!=='undefined'),'Spécialisation indisponible sur ce profil à évolution annuelle.');
@@ -40,9 +56,10 @@ module.exports=function nativeGestion(command,p){
  if(command==='set_lineup'){
   requireThat(!S.live&&S.phase!=='ended','Composition indisponible.');requireThat(Number.isInteger(p.slot)&&p.slot>=0&&p.slot<23,'Poste invalide.');
   const eligible=(player,slot)=>slot<15?slotEligible(player,slot):benchEligible(player,slot-15),all=[...S.lineup,...S.reserves],candidate=p.playerId===null?null:player(p.playerId);
-  requireThat(p.playerId===null||candidate&&!candidate.injury&&eligible(candidate,p.slot),'Joueur absent, blessé ou non qualifié.');
+  const available=player=>player&&!player.injury&&(feuilleMode()==='historique'||!CDWorldCareer.active(S)||!CDWorldCareer.clubReleaseOn(S,player.id));
+  requireThat(p.playerId===null||available(candidate)&&eligible(candidate,p.slot),'Joueur absent, blessé ou non qualifié.');
   const previous=p.playerId===null?-1:all.indexOf(p.playerId),out=all[p.slot];
-  if(previous>=0&&previous!==p.slot){const old=player(out);all[previous]=old&&!old.injury&&eligible(old,previous)?out:null;}
+  if(previous>=0&&previous!==p.slot){const old=player(out);all[previous]=available(old)&&eligible(old,previous)?out:null;}
   all[p.slot]=p.playerId;
   if(typeof CDWorldJapanQuota!=='undefined')requireThat(CDWorldJapanQuota.nominations(S,club(),all.slice(0,15),all.slice(15),{partial:true}),'League One : inscription ou quota de composition dépassé.');
   requireThat(new Set(all.filter(Boolean)).size===all.filter(Boolean).length,'Un joueur ne peut occuper deux postes.');
@@ -106,28 +123,41 @@ module.exports=function nativeGestion(command,p){
  if(command==='promote_cover'){
   requireThat(p.confirmed===true,'Confirme le salaire hebdomadaire de chaque renfort.');
   requireThat(!S.live&&S.phase!=='ended','Promotion indisponible pendant le match ou après la saison.');
-  repairSheet();
-  const slots=vacantMatchSlots(S.lineup,S.reserves),count=slots.length;
+  const historical=feuilleMode()==='historique';
+  let sheet;
+  if(historical){
+   repairSheet();sheet={lineup:S.lineup,bench:S.reserves};
+  }else{
+   const own=club(),team={...own,players:own.players.map(p=>({...p}))};
+   sheet=buildSheet(team,S.lineup,S.reserves);
+  }
+  const slots=vacantMatchSlots(sheet.lineup,sheet.bench),count=slots.length;
   if(Object.hasOwn(p,'expectedSlots')){
    requireThat(Array.isArray(p.expectedSlots)&&p.expectedSlots.length===count&&slots.every((slot,i)=>slot===p.expectedSlots[i]),
     'La feuille a changé. Consulte le nouveau devis de renfort.');
   }
   requireThat(count>0,'La feuille de match est déjà complète.');
   requireThat(count<=professionalPlaces(),'Effectif trop important pour promouvoir ces joueurs.');
-  if(Object.hasOwn(p,'expectedTotalWeeklySalary')){
-   const contracts=typeof budgetDevisRenforts==='function'&&budgetActif()&&budgetMonde()?budgetDevisRenforts():null;
-   const total=contracts?contracts.reduce((sum,c)=>sum+c.salary,0):count*(typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():COVER_WEEKLY_SALARY);
-   requireThat(p.expectedTotalWeeklySalary===total&&(!Object.hasOwn(p,'expectedContracts')||
-    contracts&&Array.isArray(p.expectedContracts)&&p.expectedContracts.length===contracts.length&&
-    contracts.every((c,i)=>p.expectedContracts[i]?.id===c.id&&p.expectedContracts[i]?.salary===c.salary&&p.expectedContracts[i]?.slot===c.slot)),
-    'La feuille a changé. Consulte le nouveau devis de renfort.');
-  }
-  const avant=club().players.length;
-  promoteCover();
-  requireThat(sheetErrors().length===0,'La promotion ne permet pas de compléter une feuille qualifiée.');
-  const signes=club().players.slice(avant),totalWeeklySalary=signes.reduce((sum,joueur)=>sum+joueur.salary,0);
+  const lineup=S.lineup,bench=S.reserves;
+  if(!historical){S.lineup=sheet.lineup;S.reserves=sheet.bench;}
+  let signes;
+  try{
+   if(Object.hasOwn(p,'expectedTotalWeeklySalary')){
+    const contracts=typeof budgetDevisRenforts==='function'&&budgetActif()&&budgetMonde()?budgetDevisRenforts():null;
+    const total=contracts?contracts.reduce((sum,c)=>sum+c.salary,0):count*(typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():COVER_WEEKLY_SALARY);
+    requireThat(p.expectedTotalWeeklySalary===total&&(!Object.hasOwn(p,'expectedContracts')||
+     contracts&&Array.isArray(p.expectedContracts)&&p.expectedContracts.length===contracts.length&&
+     contracts.every((c,i)=>p.expectedContracts[i]?.id===c.id&&p.expectedContracts[i]?.salary===c.salary&&p.expectedContracts[i]?.slot===c.slot)),
+     'La feuille a changé. Consulte le nouveau devis de renfort.');
+   }
+   const avant=club().players.length;
+   promoteCover();
+   requireThat(sheetErrors().length===0,'La promotion ne permet pas de compléter une feuille qualifiée.');
+   signes=club().players.slice(avant);
+  }finally{if(!historical){S.lineup=lineup;S.reserves=bench;}}
+  const totalWeeklySalary=signes.reduce((sum,joueur)=>sum+joueur.salary,0);
   const coverSalary=signes.every(joueur=>joueur.salary===signes[0]?.salary)?signes[0]?.salary:null;
-  return {coverage:{count,weeklySalary:coverSalary,totalWeeklySalary,message:`${count} renfort${count===1?'':'s'} signé${count===1?'':'s'}. Salaires supplémentaires de ${totalWeeklySalary.toLocaleString('fr-FR')} € par semaine. Feuille à 23 complète.`}};
+  return {coverage:{count,weeklySalary:coverSalary,totalWeeklySalary,message:`${count} renfort${count===1?'':'s'} signé${count===1?'':'s'}. Salaires supplémentaires de ${totalWeeklySalary.toLocaleString('fr-FR')} € par semaine.`+(historical?' Feuille à 23 complète.':'')}};
  }
  // Recrutement et prolongation : corps partagé nativeContratSigner (plus bas, global de la VM), aussi appelé par la
  // signature d'une affaire de joueur libre (affaires-transferts.cjs).

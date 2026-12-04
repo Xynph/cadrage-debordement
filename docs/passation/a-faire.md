@@ -176,3 +176,16 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - Agenda : la petite fenêtre d'un match écrit « 25 – 19 » puis « D 19 – 25 » ; les bandes du sélectionneur n'affichent pas l'année ; à 1920×1080 et plus un club garde Compétitions › Calendrier (à confirmer par Léo s'il veut l'agenda).
 - Gabi : sur les écrans denses la bulle ouverte au clic passe sur des lignes de la page ; les raccourcis de navigation peuvent rester bloqués tant qu'une infobulle est affichée (`navigation_controller._has_popup`) ; pas d'art pour « pointer du doigt » ni pour la joie ; ovale du médaillon doré ou crème : Léo n'a pas répondu.
 - Données : de vrais noms de stades s'affichent (liste des clubs, calendrier de sélection) : traité à part par le directeur.
+
+### P3. Composition (#1521), reporté (03/12/2026)
+- À 2560×1440, le texte des listes ouvertes reste un peu petit (Composition, Club > Staff, Déléguer le match).
+- La phrase « Choisis 15 titulaires et 8 remplaçants. » (`sheetErrors`), plus visible désormais au premier match d'une carrière neuve (feuille vide en « Je fais moi-même »), est à raccourcir.
+- À 1280×720, la plaque du COUP D'ENVOI affiche « … » à la place de « Entrée ».
+- En « Je fais moi-même », quand une place de titulaire est impossible (impasse), un pro déjà placé au banc reste figé et un jeune du centre démarre à ce poste : à arbitrer par le créateur.
+- League One (clubs qui inscrivent leurs joueurs), impasse de quota en « Je fais moi-même » (moins de 14 A-1 disponibles, aucune feuille légale possible, appel d'espoir refusé au manager) : comportement d'avant la composition conservé (décision du directeur, 03/12/2026). Au coup d'envoi, le staff refait la feuille et inscrit d'urgence un jeune du centre en A-1 par place vide (« Renfort du centre »). À faire : 1) vérifier la règle officielle de la League One sur la source (inscription d'urgence possible ou non) ; 2) faire décider la forme par le créateur (piste du directeur : le manager appelle lui-même le jeune d'urgence, le staff ne touche à rien).
+- Accueil à 1280×720 après un changement de résolution (jeu lancé plus grand puis réduit) : « Nouvelle carrière » et « Reprendre la carrière » sortent de l'écran, l'Accueil n'étant pas remis en page (vu en simulation, `root.size`, à confirmer sur une vraie fenêtre ; lancé directement à 1280×720, les boutons sont visibles). `accueil_canvas.gd` est aussi touché par des branches d'atelier-écrans non fusionnées.
+
+### P3. Restes de la négociation rompue (03/12/2026)
+- Page contrat : un vieux dossier refusé affiche « Fermé jusqu’à demain » indéfiniment (`transfert_contrat.gd`, pastille de refus).
+- Même page : la pastille dit « demain », sa bulle « prochaine journée » ; à accorder.
+- Tableau du Recrutement : la ligne d’un joueur rompu dit encore « Approcher » (`recruitment_lignes.gd`) ; le clic mène à la discussion fermée.

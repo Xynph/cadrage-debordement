@@ -436,13 +436,7 @@ static func liste(ctx: Dictionary, zone: Rect2, haut_filtres: float, colonnes: A
 	var memoire: Dictionary = ctx.state.scroll
 	var cle := "%s/%s" % [ctx.onglet, id]
 	defile.get_v_scroll_bar().value_changed.connect(func(v: float): memoire[cle] = int(v))
-	var position := int(memoire.get(cle, 0))
-	if position > 0:
-		(func():
-			if not is_instance_valid(defile): return
-			await defile.get_tree().process_frame
-			await defile.get_tree().process_frame
-			if is_instance_valid(defile): defile.scroll_vertical = position).call_deferred()
+	restaurer_defilement(defile, int(memoire.get(cle, 0)))
 	var rang := 0
 	var paquets: Array = groupes if not groupes.is_empty() else [["", Charte.IVOIRE, func(_e: Variant): return true]]
 	for g: Array in paquets:
@@ -459,6 +453,16 @@ static func liste(ctx: Dictionary, zone: Rect2, haut_filtres: float, colonnes: A
 		lignes.add_child(vide)
 		chiffre(vide, 20, 56, "0", 40, Charte.IVOIRE_3, 200)
 	return table
+
+static func restaurer_defilement(defile: ScrollContainer, position: int) -> void:
+	if position <= 0: return
+	(func():
+		if not is_instance_valid(defile) or not defile.is_inside_tree() or defile.is_queued_for_deletion(): return
+		var arbre := defile.get_tree()
+		for i in 2:
+			await arbre.process_frame
+			if not is_instance_valid(defile) or not defile.is_inside_tree() or defile.is_queued_for_deletion(): return
+		defile.scroll_vertical = position).call_deferred()
 
 static func _groupe(lignes: VBoxContainer, largeur: float, titre: String, n: int, couleur: Color, id: String) -> void:
 	var g := Control.new()

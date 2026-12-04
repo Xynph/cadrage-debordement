@@ -110,6 +110,11 @@ une partie du raisonnement sont perdus au changement).
   - une suite JS : `node tests/<suite>.cjs` ;
   - simulations de carrière (mesures, sondes) : `ouvrir({ testVm: true, hebdomadaire: true, rapide: true })` dans `tests/helpers/carriere-monde.cjs` (écritures différées, ni connaissance ni présentation sur le modèle rendu, ni copie d'annulation : même carrière au bit près que le jeu) ; une saison Monde (club 29) coûte ≈ 6 à 7 min par graine. Points de reprise : `ouvrirSaison({ graine, saison })` et `jouerSaison` (`tests/helpers/carriere-reprise.cjs`) partent du début de la saison demandée, gardé sur disque (`CD_REPRISES`, défaut `<tmp>/rl27-reprises`) par graine et invalidé dès que `dist/`, `native/engine/` ou `tests/helpers/` changent : la 1re sonde joue les saisons, les suivantes repartent en quelques secondes. Graines en parallèle : `node scripts/carriere-graines.cjs --graines 7,4242,99 -- <sonde> --graine {graine} …` (un processus invisible par graine). PC de Léo : 16 cœurs, jusqu'à 14 simulations node et 10 Godot en parallèle ; machine cloud : 3 graines. Contrôle d'identité avant/après une optimisation : `scripts/carriere-chrono.cjs` (`--sortie`, puis `--comparer a.json b.json` : 98 sections de S, soldes, effectifs, graine) ; ne jamais couper une étape de la projection sans ce contrôle sur 2 graines × 2 saisons (des mémoires du budget et le direct du match changent la suite de la carrière) ;
   - suites Godot (SDK 4.7.2 requis) : `bash ci/run-godot-suites.sh <liste>` ;
+  - feuille « historique » (composition « comme FM », 03/12/2026) : la CI pose `CD_HARNAIS_FEUILLE_HISTORIQUE=1`
+    pour chaque suite (`ci/suite-tmp.sh`, `cd_feuille_harnais`), ce qui rend aux carrières créées sans réglage de
+    feuille l'ancien comportement (le staff compose) ; les suites de la vraie règle y reçoivent `0`. Lancement local
+    d'une suite écrite avant ce réglage : `CD_HARNAIS_FEUILLE_HISTORIQUE=1 node tests/<suite>.cjs` (PowerShell :
+    `$env:CD_HARNAIS_FEUILLE_HISTORIQUE='1'`) ; `bash ci/run-godot-suites.sh` et `ci/run-shard-suites.sh` le font seuls ;
   - projet Godot : `godot --path native/godot`.
 - PC de Léo indisponible : voir `AGENTS.md` (tests en ligne via `bash ci/en-ligne.sh`).
 
