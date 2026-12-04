@@ -6,6 +6,9 @@ static func _pointer(tree: SceneTree, position: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = position
 	motion.global_position = position
+	# Un déplacement nul n'est pas un survol pour la liste déroulante : mouvement relatif comme une vraie souris.
+	motion.relative = Vector2(0, 4)
+	motion.velocity = Vector2(0, 240)
 	tree.root.push_input(motion, true)
 	await tree.process_frame
 
@@ -56,6 +59,7 @@ static func click_second_player(app: Control, tree: SceneTree, check: Callable, 
 		if index > 0 and not str(selector.get_item_metadata(index)) in ["", left]:
 			chosen = str(selector.get_item_metadata(index))
 			break
+	if chosen.is_empty(): print("DIAG liste ", label, " : position=", popup.position, " taille=", popup.size, " intégrée=", popup.is_embedded(), " fenêtre=", tree.root.size, " visible=", tree.root.get_visible_rect().size, " lignes=", popup.item_count, " survol=", popup.get_focused_item())
 	check.call(not chosen.is_empty(), label + " : un joueur survolé dans la liste")
 	if chosen.is_empty(): return ""
 	await _press(tree, target)
