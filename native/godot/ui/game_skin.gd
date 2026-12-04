@@ -505,6 +505,9 @@ static func salary(weekly: Variant) -> String:
 static func salary_amount(weekly: Variant) -> String:
 	return preload("res://ui/salary_display.gd").amount(weekly)
 
+static func salary_gap(weekly: Variant) -> String:
+	return preload("res://ui/salary_display.gd").gap(weekly)
+
 static func salary_period(short: bool = false) -> String:
 	return preload("res://ui/salary_display.gd").period_label(short)
 

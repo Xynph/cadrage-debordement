@@ -103,8 +103,13 @@ module.exports=function clubDirections(T,N){
  // « Entraîneur principal et en charge des arrières » reste l'entraîneur principal malgré la mention d'une ligne.
  const PRINCIPAL=/entra[iî]neur principal|head coach|capo allenatore/i,PRINCIPAL_NON=/assistant|adjoint|academy|acad[ée]mie|junior|espoirs|formation/i;
  function headScore(p){const l=String(p.roleLabel||''),principal=PRINCIPAL.test(l)&&!PRINCIPAL_NON.test(l);return (principal||HEAD.test(l)&&!NOT_HEAD.test(l)?2:0)+(p.role==='coach'&&(principal||!NOT_HEAD.test(l))?1:0);}
+ // Rejeu d'un journal écrit avant #1512 (worker.cjs, nativeRolesAvantAlignement) : choix de l'entraîneur principal d'alors.
+ const HEAD_AVANT=/head coach|entra[iî]neur principal|^entra[iî]neur$|^manager$|manager ?- ?entra|manager sportif|manager g[ée]n[ée]ral|director of rugby|directeur du rugby|head of rugby|senior coach|^coach$|rugby manager|first team coach|manager de l.[ée]quipe premi/i;
+ const NOT_HEAD_AVANT=/academy|acad[ée]mie|assistant|adjoint|junior|transition|university|skills|forwards|backs|defen|attack|scrum|kicking|lineout|line-out|s&c|avants|arri[eè]res|d[ée]fense|attaque|m[êe]l[ée]e|touche|jeu au pied|pr[ée]para|r[ée]athl|formation|espoirs/i;
+ function headScoreAvant(p){const l=String(p.roleLabel||'');return (HEAD_AVANT.test(l)&&!NOT_HEAD_AVANT.test(l)?2:0)+(p.role==='coach'&&!NOT_HEAD_AVANT.test(l)?1:0);}
+ const scoreTete=p=>typeof nativeRolesAvantAlignement!=='undefined'&&nativeRolesAvantAlignement===true?headScoreAvant(p):headScore(p);
  function headCoach(clubId){
-  return staffPeople().filter(p=>p.clubId===clubId&&p.role==='coach').sort((a,b)=>headScore(b)-headScore(a)||b.level-a.level||(a.id<b.id?-1:1))[0]||null;
+  return staffPeople().filter(p=>p.clubId===clubId&&p.role==='coach').sort((a,b)=>scoreTete(b)-scoreTete(a)||b.level-a.level||(a.id<b.id?-1:1))[0]||null;
  }
  function coachFrom(clubId,p,since){
   if(!p)return {id:null,name:'Entraîneur de '+(S.clubs[clubId]?.name||'club'),since,traits:traitsFor('coach',clubId+'|'+since)};
