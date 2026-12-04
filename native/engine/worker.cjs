@@ -1178,7 +1178,7 @@ function createBridge(options={}){
     if(!COMMANDS.has(request.command))throw Error('Commande inconnue ou interdite.');
     if(leanBroken)throw Error('Simulation rapide arrêtée par un échec précédent : rouvre la carrière.');
     let payload=request.payload??{};if(typeof payload!=='object'||payload===null||Array.isArray(payload))throw Error('Paramètres de commande invalides.');
-    let command=request.command,restoring=null,reloadingUnchanged=false,reloadStateText=null;
+    let command=request.command,restoring=null,reloadingUnchanged=false,reloadStateText=null,reloadSameSeed=false;
     // Budget réaliste des carrières aux salaires liés au niveau : branché avant toute commande,
     // y compris le premier snapshot en lecture seule après une reprise (plancher et prévision).
     brancherFinances();
@@ -1605,13 +1605,16 @@ function createBridge(options={}){
       validateCalendarState(calendarState('pendingSave.state'));
       // La liaison validée dans la sauvegarde survit au repli de présentation du profil courant.
       // Après « Nouvelle carrière » annulée, le profil est vide mais la carrière lue vient d'être rangée.
-      reloadStateText=request.command==='import'&&!peek('!!S')?options.archivedCareerText?.(dataDir):priorStateText;
+      // La graine compte aussi : même texte, autre graine = autre suite de la partie (une restauration rétablit celle de la copie).
+      const reloadFrom=request.command==='import'&&!peek('!!S')?options.archivedCareer?.(dataDir):{text:priorStateText,seed:priorSeed};
+      reloadStateText=reloadFrom?.text??null;
       const beforeImport=protectCurrent(restoring?'restauration':'import',priorSeed,priorClock);
       if(restoring){seed=restoring.seed;clock=restoring.clock;}
+      reloadSameSeed=Number.isInteger(reloadFrom?.seed)&&(reloadFrom.seed>>>0)===(seed>>>0);
       if(typeof beforeImport==='string')ctx.nativeBeforeImportText=beforeImport;
       try{
        run("if(!confirmSaveImport())throw Error('Import annulé : sauvegarde impossible.');");
-       reloadingUnchanged=typeof reloadStateText==='string'&&reloadStateText===store['bdt-v1'];
+       reloadingUnchanged=reloadSameSeed&&typeof reloadStateText==='string'&&reloadStateText===store['bdt-v1'];
        run("normalizeAcademyPotential(S);nativeCorrigerContrats();nativeStadesDuJeu(S);nativeFeuilleReprise();nativeSystems.domain('clubWorld').recoverHistory(S);nativeSystems.domain('clubStrategy').resumePresidentObjective();");
       }
       finally{delete ctx.nativeBeforeImportText;}
@@ -1768,7 +1771,7 @@ function createBridge(options={}){
      }
      mark('ecriture_disque');model.meta.profileSafety=profileSafety.project();if(restoring)model.meta.profileSafetyReceipt={command:'restore_checkpoint',id:restoring.id};
      // Un import ou une restauration peut restituer exactement l'état déjà ouvert ou rangé, sans changer les articles à lire.
-     if(command==='import'&&(reloadingUnchanged||typeof reloadStateText==='string'&&reloadStateText===store['bdt-v1']))model.meta.careerReloadUnchanged=true;
+     if(command==='import'&&reloadSameSeed&&(reloadingUnchanged||typeof reloadStateText==='string'&&reloadStateText===store['bdt-v1']))model.meta.careerReloadUnchanged=true;
      continuePlan(model);
      const known=projectKnowledge(model);mark('connaissance');return {id,ok:true,model:known};
     }catch(error){
@@ -2239,7 +2242,7 @@ if(require.main===module){
  const careerSlotCommand=request=>careerSlots.command(request,careerSlotHost);
  const careerLoadCommands=new Set(['new_career','import','restore_checkpoint','recover_profile']);
  try{const rawSeed=process.env.CD_GODOT_SEED;let seed;if(rawSeed!==undefined){seed=Number(rawSeed);if(!/^(0|[1-9]\d*)$/.test(rawSeed)||!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('CD_GODOT_SEED doit être un entier entre 0 et 4294967295.');}const index=process.argv.indexOf('--data-dir');/* Match en temps forts : mode de base du jeu. Repli sur le direct d'origine : CD_MATCH_TEMPS_FORTS=0. */const niveauTempsForts=process.env.CD_MATCH_TEMPS_FORTS==='0'?null:(process.env.CD_MATCH_TEMPS_FORTS_NIVEAU||'dynamique');bridgeOptions={partieJoueur:process.env.CD_HARNAIS_FEUILLE_HISTORIQUE!=='1',dailyCalendar:true,mandatoryPress:true,internationalCareer:true,deferredCommits:true,journal:true,lightErrors:true,...(process.argv.includes('--events')||process.env.CD_EVENTS==='1'?{onEvent:e=>{try{process.stderr.write('CD_EVENT '+JSON.stringify(e)+'\n');}catch{}}}:{}),...(niveauTempsForts?{matchHighlights:niveauTempsForts}:{}),...(seed===undefined?{}:{seed}),dataDir:index>=0?process.argv[index+1]:path.join(process.env.LOCALAPPDATA||require('node:os').homedir(),'CadrageDebordement','PrototypeGodot')};
-  bridgeOptions.archivedCareerText=dataDir=>careerSlots.archivedCareerText(dataDir,careerSlotHost.archivedOnExit);
+  bridgeOptions.archivedCareer=dataDir=>careerSlots.archivedCareer(dataDir,careerSlotHost.archivedOnExit);
   bridge=createBridge(bridgeOptions);
  }
  catch(e){process.stdout.write(JSON.stringify({id:null,ok:false,model:null,error:e.message})+'\n');process.exitCode=1;return;}

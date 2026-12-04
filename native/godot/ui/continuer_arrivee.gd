@@ -413,7 +413,8 @@ static func _articles_lus(vue: Variant, modele: Dictionary, avant: Dictionary = 
 	var articles: Variant = vue.get("articles") if vue is Dictionary else null
 	if articles is Array: return articles
 	var resultats: Variant = _anciens_resultats(vue)
-	if not resultats is Array: return RevueDonnees.cles_du_journal(avant)
+	# Sans lecture enregistrée : le numéro d'avant, hors compte rendu provisoire jamais affiché.
+	if not resultats is Array: return RevueDonnees.cles_du_journal(avant, false, true)
 	# Pour les autres titres, le numéro d'avant l'avance reste le repère pendant le choix.
 	return RevueDonnees.cles_resultats_lus(modele, resultats) + RevueDonnees.cles_du_journal(avant, true)
 

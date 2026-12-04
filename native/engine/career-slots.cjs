@@ -70,9 +70,9 @@ function readSlot(source, id) {
   return slot;
 }
 // Un import reste possible si la carrière rangée a été supprimée ou ne peut plus être lue.
-function archivedCareerText(dataDir, id) {
+function archivedCareer(dataDir, id) {
   if (!id) return null;
-  try { return readSlot(slotDir(dataDir, id), id).store['bdt-v1']; }
+  try { const slot = readSlot(slotDir(dataDir, id), id); return { text: slot.store['bdt-v1'], seed: slot.seed }; }
   catch { return null; }
 }
 function hasActive(dataDir) {
@@ -207,4 +207,4 @@ function command(request, host) {
     return { id, ok: false, model: null, error: error.message, careerSlots: { active: attempt(() => active(dataDir), null), saved: attempt(() => list(dataDir), []) } };
   }
 }
-module.exports = { CAREER_KEYS, list, active, stash, restore, remove, summarize, command, archivedCareerText };
+module.exports = { CAREER_KEYS, list, active, stash, restore, remove, summarize, command, archivedCareer };

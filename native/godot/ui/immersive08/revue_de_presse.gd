@@ -798,7 +798,7 @@ static func _article(ctx: Dictionary, a: Dictionary, lecture: Array) -> void:
 	_marque(fond, genre, mx - 52.0, 26, 30, Charte.IVOIRE)
 	_t(fond, mx, 28, wm + 10, nom_media, f_media, tm, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "ArticleMedia")
 	var eligibles: Array = ctx.numero.eligibles
-	if str(a.cle) in eligibles: ContinuerArrivee.marquer_journal(ctx.app, [a], eligibles)
+	if Donnees.cle_lecture(a) in eligibles: ContinuerArrivee.marquer_journal(ctx.app, [a], eligibles)
 
 ## Pose le titre, la signature, le chapeau, la photo et le texte de l'article dans `fond` ; rend le bas du contenu.
 ## `avec_nav` : ajoute aussi la navigation (précédent, suivant, à lire aussi) au pied de la fenêtre de hauteur `lh`.

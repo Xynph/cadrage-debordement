@@ -287,10 +287,21 @@ static func _extras(c: Dictionary) -> Array:
 			var cle3 := "blessure-club:" + str(b.get("playerId", "")) + ":" + str(_entier(b.get("weeks")))
 			var jn3 := _signature(c, lid, "blessure", cle3)
 			var nom := str(b.get("playerName", ""))
-			out.append({"cle": cle3, "prio": 5, "theme": "blessure", "titre": A._titre("blessure", str(jn3.get("style", "")), club_nom, nom, _entier(b.get("weeks"))),
+			var article := {"cle": cle3, "prio": 5, "theme": "blessure", "titre": A._titre("blessure", str(jn3.get("style", "")), club_nom, nom, _entier(b.get("weeks"))),
 				"ligue": lid, "resultat": {}, "clubs": [nous], "personne": {"id": str(b.get("playerId", "")), "name": nom}, "journaliste": jn3,
-				"pastilles": [], "cible": {"kind": "club", "id": nous}, "semaines": _entier(b.get("weeks"))})
+				"pastilles": [], "cible": {"kind": "club", "id": nous}, "semaines": _entier(b.get("weeks"))}
+			# Lecture propre à chaque blessure (date de la blessure) ; titre, signature et ordre gardent la clé d'origine.
+			var depuis := _date_blessure(c.model, b.get("playerId"))
+			if not depuis.is_empty(): article["lecture"] = cle3 + ":" + depuis
+			out.append(article)
 	return out
+
+static func _date_blessure(model: Dictionary, joueur: Variant) -> String:
+	var effectif: Variant = model.get("squad")
+	if not effectif is Array: return ""
+	for p: Variant in effectif:
+		if p is Dictionary and A._cle_id(p.get("id")) == A._cle_id(joueur) and p.get("injuryDate") is String: return str(p.injuryDate)
+	return ""
 
 static func _date_article(a: Dictionary) -> String:
 	var r: Variant = a.get("resultat")
@@ -370,14 +381,20 @@ static func disponible(model: Dictionary) -> bool:
 	var presse: Variant = vie.get("press") if vie is Dictionary else null
 	return presse is Dictionary and not presse.is_empty()
 
-static func cles_articles(articles: Array) -> Array:
-	return articles.map(func(article: Dictionary): return str(article.cle))
+## Clé de lecture d'un article (mémoire de « Continuer ») : sa clé, sauf lecture propre (blessure).
+static func cle_lecture(article: Dictionary) -> String:
+	return str(article.get("lecture", article.cle))
 
-static func cles_du_journal(model: Dictionary, sans_resultats: bool = false) -> Array:
+static func cles_articles(articles: Array) -> Array:
+	return articles.map(func(article: Dictionary): return cle_lecture(article))
+
+## `sans_provisoires` : sans le compte rendu du match pas encore archivé (il reparaît à l'archivage avec la même clé).
+static func cles_du_journal(model: Dictionary, sans_resultats: bool = false, sans_provisoires: bool = false) -> Array:
 	if not disponible(model): return []
 	var contexte := _contexte(model)
 	var articles := _selection(contexte, _candidats(contexte))
 	if sans_resultats: articles = articles.filter(func(article: Dictionary): return article.get("resultat", {}).is_empty())
+	if sans_provisoires: articles = articles.filter(func(article: Dictionary): return not bool(article.get("resultat", {}).get("provisoire", false)))
 	return cles_articles(articles)
 
 ## Retrouve les angles encore éligibles des rencontres présentes dans l'ancienne mémoire.
@@ -391,7 +408,7 @@ static func cles_resultats_lus(model: Dictionary, resultats: Array) -> Array:
 	if ids.is_empty() or not disponible(model): return cles
 	for article: Dictionary in _candidats(_contexte(model)):
 		var resultat: Dictionary = article.get("resultat", {})
-		if ids.has(resultat.get("fixtureId")): cles.append(str(article.cle))
+		if ids.has(resultat.get("fixtureId")): cles.append(cle_lecture(article))
 	return cles
 
 static func _candidats(c: Dictionary) -> Array:
@@ -435,9 +452,9 @@ static func _selection(c: Dictionary, pool: Array) -> Array:
 static func _rendre_visibles(ordre: Array, articles: Array) -> void:
 	var garantis := 2 + BAS + 1
 	for i in range(garantis, ordre.size()):
-		if ordre[i].cle not in articles: continue
+		if cle_lecture(ordre[i]) not in articles: continue
 		for j in range(garantis - 1, 0, -1):
-			if ordre[j].cle in articles: continue
+			if cle_lecture(ordre[j]) in articles: continue
 			var deplace: Dictionary = ordre[j]
 			ordre[j] = ordre[i]
 			ordre[i] = deplace
