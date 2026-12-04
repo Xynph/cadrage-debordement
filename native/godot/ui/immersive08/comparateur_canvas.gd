@@ -61,6 +61,11 @@ static func _construire(app: Control, page: Control) -> void:
 	var maximum := MAX
 	var ids: Array = memoire.filter(func(id): return reserve.any(func(p: Dictionary): return str(p.get("id", "")) == str(id))).slice(0, maximum)
 	memoire.assign(ids)
+	# MAQUETTE (ne pas fusionner) : second joueur du même poste prérempli.
+	if ids.size() == 1:
+		var notes: Array = reserve.filter(func(p: Dictionary): return Base.numeric(p.get("rating")))
+		var autre := str(Base.second_choice(notes, str(ids[0]), propres).id)
+		if not autre.is_empty(): ids.append(autre)
 	var colonnes := clampi(ids.size() + 1, 2, maximum)
 	var retour_lien := Kit.lien(page, Rect2(0, 4, 0, 38), _origine(app), func(): retour(app), "ComparateurRetour", 20)
 	retour_lien.accessibility_name = _origine(app) + " · Échap"
