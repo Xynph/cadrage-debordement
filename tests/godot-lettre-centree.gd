@@ -388,7 +388,8 @@ func banc_essai() -> void:
 			var b: Vector2 = p.attendu
 			if p.rond != l.get_parent(): continue
 			noter("Banc d'essai", l.text, a.x - b.x, a.y - b.y, (p.rond as Control).size.y)
-		verifier(liste.size() == 13 * (18 + 8), "banc d'essai : %d lettres posées" % liste.size())
+		# 13 tailles × 18 pastilles rondes (plus de pastille double depuis le 04/12/2026 : une seule note).
+		verifier(liste.size() == 13 * 18, "banc d'essai : %d lettres posées" % liste.size())
 		boite.free()
 	C.density = avant
 
