@@ -21,7 +21,7 @@
       "tests/ai-merit-promotions.cjs": 26,
       "tests/ai-roster-cycle.cjs": 94,
       "tests/aide-relegation-prevision-reprise.cjs": 95,
-      "tests/aide-relegation-rejeu-main.cjs": 210,
+      "tests/aide-relegation-rejeu-main.cjs": 104,
       "tests/aide-relegation-reliquat.cjs": 21,
       "tests/aleas-favoris.cjs": 26,
       "tests/analyste-video.cjs": 165,
