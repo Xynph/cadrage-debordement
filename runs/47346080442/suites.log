@@ -1,0 +1,60 @@
+::group::tests/godot-recherche-ciblee-envoi.cjs
+TAP version 13
+# Subtest: Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+ok 1 - Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+  ---
+  duration_ms: 174603.691217
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174609.673707
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-envoi.cjs user_s=198.22 system_s=17.90 wall_s=174.64 cpu_pct=123% max_rss_kb=2217324
+PASS tests/godot-recherche-ciblee-envoi.cjs (175 s)
+::endgroup::
+::group::tests/godot-staff-reponse-contrat.cjs
+TAP version 13
+# Subtest: Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+ok 1 - Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+  ---
+  duration_ms: 54488.313282
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54493.7429
+CD_CPU_PROFILE suite=tests/godot-staff-reponse-contrat.cjs user_s=62.66 system_s=6.08 wall_s=54.90 cpu_pct=125% max_rss_kb=1378876
+PASS tests/godot-staff-reponse-contrat.cjs (55 s)
+::endgroup::
+::group::tests/godot-ecrans-choix-robustesse.cjs
+TAP version 13
+# Subtest: Mission en double, file « À faire » et absents du Club en carrière Monde
+ok 1 - Mission en double, file « À faire » et absents du Club en carrière Monde
+  ---
+  duration_ms: 43557.516864
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43563.303414
+CD_CPU_PROFILE suite=tests/godot-ecrans-choix-robustesse.cjs user_s=49.20 system_s=2.96 wall_s=43.59 cpu_pct=119% max_rss_kb=1629024
+PASS tests/godot-ecrans-choix-robustesse.cjs (44 s)
+::endgroup::
