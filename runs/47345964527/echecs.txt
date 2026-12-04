@@ -1,0 +1,4 @@
+Suite native-academy-loans EXCLUE, non exécutée (ancien mode de carrière)
+Suite interclub-market EXCLUE, non exécutée (ancien mode de carrière)
+== suites (15) (code 1)
+::error file=tests/world-finance-flow-audit-intersaison.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
