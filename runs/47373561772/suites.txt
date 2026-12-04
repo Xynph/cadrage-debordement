@@ -1,0 +1,11 @@
+tests/marche-ia-arbitrage.cjs
+tests/marche-ia-classement-brut.cjs
+tests/marche-ia-demande-hors-liste.cjs
+tests/marche-ia-journal-main.cjs
+tests/marche-ia-priorite-duels.cjs
+tests/marche-ia-renouvellement-sans-pret.cjs
+tests/marche-ia-retours-pret-combinaison.cjs
+tests/marche-ia-retours-pret-journal-main.cjs
+tests/reprise-journal-main-dettes.cjs
+tests/a2r-audit-intersaison-monde.cjs
+tests/world-finance-flow-audit.cjs
