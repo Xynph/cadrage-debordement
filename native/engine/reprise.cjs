@@ -560,6 +560,9 @@ function factory(){
  // En quittant le jour de la reprise, ou à la bascule, le défaut devient une décision acquise.
  function retainNextDefault(s,leavingDay=false){
   const st=s?.reprise;if(!active(s)||!hasClub(s)||!st||s.phase!=='ended'||st.season===s.season+1)return;
+  // Ligne d'un journal de la base (worker, rejeu) : ni date figée en quittant le jour, ni défaut acquis ;
+  // une décision de la saison suivante la visait avec la date habituelle, comme dans la base.
+  if(g.nativeRepriseHistorique===true){if(leavingDay)return;retarget(st,s.season+1);st.choice=null;st.youth=null;return true;}
   const calendar=upcomingCalendar(s);if(!calendar)return;
   // Une ancienne partie peut avoir déjà vécu tous les lundis sans décision explicite :
   // sa préparation suivait alors l'habitude du club. Aucun nouveau choix n'est offert.

@@ -971,12 +971,16 @@ function createBridge(options={}){
   };
   // `w` : séances de la semaine en vigueur au début de la commande (programmeEnVigueur).
   const versionContrats=run('CONTRACT_RULES_VERSION');
+  // Lignes où la reprise suivante peut retenir son défaut (premier lundi encore possible) : marquées ;
+  // sans marque (journal de la base), le rejeu garde la date habituelle (reprise.cjs, retainNextDefault).
+  const REPRISE_DEFAUT=new Set(['reprise_decide','reprise_youth','advance_day']);
   const journalAppend=(command,payload,priorSeed,programme)=>{
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
     const entry={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats};
     if(command==='reprise_choose')Object.assign(entry,peek('CDReprise.journalChoice(S)'));
+    if(REPRISE_DEFAUT.has(command))entry.reprise=1;
     journal.append(entry);
    }catch(e){const failure=Error('Décision non notée dans le journal de sauvegarde : '+e.message);failure.storageFailure=true;throw failure;}
   };
@@ -1845,9 +1849,9 @@ function createBridge(options={}){
      if(![-3,-2,-1,1,versionContrats].includes(version)){reason=a.c+' : version des contrats inconnue';return i;}
      if(i===0&&version===-1)run('nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE)');
      if(adapter&&version>0){run('nativeCorrigerContrats()');adapter=false;}
-     ctx.nativeContractRulesVersion=version;ctx.nativeJournalReplay=true;
+     ctx.nativeContractRulesVersion=version;ctx.nativeJournalReplay=true;ctx.nativeRepriseHistorique=REPRISE_DEFAUT.has(a.c)&&a.reprise!==1;
      try{handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a);}catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeJournalReplay;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeRepriseHistorique;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;
