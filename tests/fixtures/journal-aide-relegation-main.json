@@ -1,6 +1,6 @@
 {
-  "origine": "8e0272168f401482ae118c038627e3b830e70bcd",
-  "base": "959586d543900ffd667f7949689f4ca177ee03c9aaee8bdab6538280f19b75e8",
+  "origine": "55384296c8e06410305d2808332df75c2449dc21",
+  "base": "adb484e29583e017fbb1521d144a02819102e5fb4c7ea9befd989bcc73d3bc21",
   "date": "2028-07-01",
   "actions": [
     {
@@ -36,7 +36,8 @@
         "season": 2,
         "round": 45
       },
-      "contrats": 2
+      "contrats": 2,
+      "vDettes": 2
     },
     {
       "c": "advance_day",
@@ -71,7 +72,8 @@
         "season": 2,
         "round": 45
       },
-      "contrats": 2
+      "contrats": 2,
+      "vDettes": 2
     }
   ],
   "attendu": {
