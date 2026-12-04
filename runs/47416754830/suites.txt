@@ -1,0 +1,7 @@
+tests/godot-defauts-1280.cjs
+tests/godot-rapport-recruteur.cjs
+tests/godot-composition.cjs
+tests/godot-recap-saison.cjs
+tests/godot-une-seule-note.cjs
+tests/godot-tris-lettre-bilan.cjs
+tests/godot-tris-lettre.cjs

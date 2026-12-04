@@ -1,0 +1,317 @@
+::group::tests/godot-defauts-1280.cjs
+DEFAUTS_1280 Postes et rôles : 8 qualités, 8 fourchettes, 0 coupées
+DEFAUTS_1280 Verdict : fin 432.6, contrat 441.4 ; bases 166.0 / 166.0 ; bas lettres 169.9 / coupe 169.9 px
+DEFAUTS_1280 Encart première ligne : 31 textes, 0 chevauchements
+Défauts 1280 (Godot) : 17 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+ok 1 - Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+  ---
+  duration_ms: 108287.796389
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108294.214969
+CD_CPU_PROFILE suite=tests/godot-defauts-1280.cjs user_s=116.55 system_s=11.41 wall_s=109.14 cpu_pct=117% max_rss_kb=2868208
+PASS tests/godot-defauts-1280.cjs (109 s)
+::endgroup::
+::group::tests/godot-rapport-recruteur.cjs
+RAPPORT_RECRUTEUR {"checks":262,"failures":[]}
+RAPPORT_RECRUTEUR {"checks":197,"failures":[]}
+TAP version 13
+# Subtest: Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+ok 1 - Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+  ---
+  duration_ms: 33275.023418
+  type: 'test'
+  ...
+# Subtest: Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+  ---
+  duration_ms: 141734.051713
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 175014.317672
+CD_CPU_PROFILE suite=tests/godot-rapport-recruteur.cjs user_s=217.46 system_s=11.57 wall_s=175.04 cpu_pct=130% max_rss_kb=1854428
+PASS tests/godot-rapport-recruteur.cjs (175 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 228 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 42393.410808
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42398.690743
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=38.24 system_s=2.12 wall_s=42.42 cpu_pct=95% max_rss_kb=1619640
+PASS tests/godot-composition.cjs (42 s)
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":536,"failures":[]}
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+          at: clic_messages (res://ui/barre_temps.gd:127)
+          GDScript backtrace (most recent call first):
+              [0] clic_messages (res://ui/barre_temps.gd:127)
+              [1] primary_action (res://main_navigation.gd:190)
+              [2] parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:416)
+              [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:352)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:59)
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+          at: clic_messages (res://ui/barre_temps.gd:127)
+          GDScript backtrace (most recent call first):
+              [0] clic_messages (res://ui/barre_temps.gd:127)
+              [1] primary_action (res://main_navigation.gd:190)
+              [2] parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:416)
+              [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:352)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:59)
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+          at: clic_messages (res://ui/barre_temps.gd:127)
+          GDScript backtrace (most recent call first):
+              [0] clic_messages (res://ui/barre_temps.gd:127)
+              [1] primary_action (res://main_navigation.gd:190)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:400)
+              [3] parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:750)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:59)
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+not ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 14117.632299
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: 'Aucune erreur de script ni de moteur'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    RECAP_SAISON_CHECKS {"checks":536,"failures":[]}
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+              at: clic_messages (res://ui/barre_temps.gd:127)
+              GDScript backtrace (most recent call first):
+                  [0] clic_messages (res://ui/barre_temps.gd:127)
+                  [1] primary_action (res://main_navigation.gd:190)
+                  [2] parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:416)
+                  [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:352)
+                  [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:59)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+              at: clic_messages (res://ui/barre_temps.gd:127)
+              GDScript backtrace (most recent call first):
+                  [0] clic_messages (res://ui/barre_temps.gd:127)
+                  [1] primary_action (res://main_navigation.gd:190)
+                  [2] parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:416)
+                  [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:352)
+                  [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:59)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+              at: clic_messages (res://ui/barre_temps.gd:127)
+              GDScript backtrace (most recent call first):
+                  [0] clic_messages (res://ui/barre_temps.gd:127)
+                  [1] primary_action (res://main_navigation.gd:190)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:400)
+                  [3] parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:750)
+                  [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:59)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.cjs:33:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14123.239347
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=10.29 system_s=0.36 wall_s=14.14 cpu_pct=75% max_rss_kb=748844
+::error file=tests/godot-recap-saison.cjs::Godot : ECHEC (1), durée 14 s, limite 300s
+::endgroup::
+::group::tests/godot-une-seule-note.cjs
+NOTE_UNIQUE Effectif : 72 lettres, 0 doubles
+NOTE_UNIQUE Composition : 115 lettres, 0 doubles
+NOTE_UNIQUE Carte joueur : 5 lettres, 0 doubles
+NOTE_UNIQUE Mini-fiche : 2 lettres, 0 doubles
+NOTE_UNIQUE Fiche joueur : 8 lettres, 0 doubles
+NOTE_UNIQUE Recherche ciblée (joueurs observés) : 17 lettres, 0 doubles
+Une seule note (Godot) : 18 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)
+ok 1 - Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)
+  ---
+  duration_ms: 115554.010283
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115560.522669
+CD_CPU_PROFILE suite=tests/godot-une-seule-note.cjs user_s=123.98 system_s=12.20 wall_s=115.88 cpu_pct=117% max_rss_kb=2777020
+PASS tests/godot-une-seule-note.cjs (116 s)
+::endgroup::
+::group::tests/godot-tris-lettre-bilan.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TRIS_BILAN_CHECKS {"checks":323,"failures":[]}
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+          at: clic_messages (res://ui/barre_temps.gd:127)
+          GDScript backtrace (most recent call first):
+              [0] clic_messages (res://ui/barre_temps.gd:127)
+              [1] primary_action (res://main_navigation.gd:190)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:266)
+              [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:170)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:157)
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+          at: clic_messages (res://ui/barre_temps.gd:127)
+          GDScript backtrace (most recent call first):
+              [0] clic_messages (res://ui/barre_temps.gd:127)
+              [1] primary_action (res://main_navigation.gd:190)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:266)
+              [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:170)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:157)
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+          at: clic_messages (res://ui/barre_temps.gd:127)
+          GDScript backtrace (most recent call first):
+              [0] clic_messages (res://ui/barre_temps.gd:127)
+              [1] primary_action (res://main_navigation.gd:190)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:266)
+              [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:170)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:157)
+TAP version 13
+# Subtest: Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+not ok 1 - Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+  ---
+  duration_ms: 6582.276281
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: 'Aucune erreur de script ni de moteur'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    TRIS_BILAN_CHECKS {"checks":323,"failures":[]}
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+              at: clic_messages (res://ui/barre_temps.gd:127)
+              GDScript backtrace (most recent call first):
+                  [0] clic_messages (res://ui/barre_temps.gd:127)
+                  [1] primary_action (res://main_navigation.gd:190)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:266)
+                  [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:170)
+                  [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:157)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+              at: clic_messages (res://ui/barre_temps.gd:127)
+              GDScript backtrace (most recent call first):
+                  [0] clic_messages (res://ui/barre_temps.gd:127)
+                  [1] primary_action (res://main_navigation.gd:190)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:266)
+                  [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:170)
+                  [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:157)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+              at: clic_messages (res://ui/barre_temps.gd:127)
+              GDScript backtrace (most recent call first):
+                  [0] clic_messages (res://ui/barre_temps.gd:127)
+                  [1] primary_action (res://main_navigation.gd:190)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:266)
+                  [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:170)
+                  [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:157)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.cjs:32:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6587.788706
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-tris-lettre-bilan.cjs user_s=5.55 system_s=0.25 wall_s=6.61 cpu_pct=87% max_rss_kb=567288
+::error file=tests/godot-tris-lettre-bilan.cjs::Godot : ECHEC (1), durée 7 s, limite 300s
+::endgroup::
+::group::tests/godot-tris-lettre.cjs
+TRIS_LETTRE Effectif, ordre par défaut (groupe 0) : 15 lignes, 0 écarts
+TRIS_LETTRE Effectif, ordre par défaut (groupe 1) : 8 lignes, 0 écarts
+TRIS_LETTRE Effectif, ordre par défaut (groupe 2) : 13 lignes, 0 écarts
+TRIS_LETTRE Effectif, colonne Niveau décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif, colonne Niveau croissante : 36 lignes, 0 écarts
+TRIS_LETTRE Recherche ciblée : 32 pistes, 17 voisins de même lettre à valeurs cachées différentes, 3 recherches à ordre différent
+TRIS_LETTRE Marché entre clubs, colonne Niv. décroissante : 5924 lignes, 0 écarts
+TRIS_LETTRE Marché entre clubs, colonne Niv. croissante : 5924 lignes, 0 écarts
+TRIS_LETTRE Centre, potentiel montré puis nom : 36 lignes, 0 écarts
+TRIS_LETTRE Formation, potentiel montré puis nom : 36 lignes, 0 écarts
+TRIS_LETTRE Planificateur : 60 égalités comparées, 0 écarts
+TRIS_LETTRE Recrutement, couleur du Niveau : 16 cellules, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Niveau décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Niveau croissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Potentiel décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Potentiel croissante : 36 lignes, 0 écarts
+Tris sur la lettre (Godot) : 73 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en fourchette)
+ok 1 - Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en fourchette)
+  ---
+  duration_ms: 118523.038567
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 118529.617567
+CD_CPU_PROFILE suite=tests/godot-tris-lettre.cjs user_s=128.13 system_s=12.20 wall_s=118.89 cpu_pct=118% max_rss_kb=2809848
+PASS tests/godot-tris-lettre.cjs (119 s)
+::endgroup::
