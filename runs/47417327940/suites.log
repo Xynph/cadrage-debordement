@@ -1,0 +1,185 @@
+::group::tests/recap-financier-cloture.cjs
+TAP version 13
+# Subtest: Monde : le récap présente les écritures de clôture sans les comptabiliser deux fois
+ok 1 - Monde : le récap présente les écritures de clôture sans les comptabiliser deux fois
+  ---
+  duration_ms: 48752.049371
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48756.995514
+CD_CPU_PROFILE suite=tests/recap-financier-cloture.cjs user_s=57.31 system_s=2.93 wall_s=49.50 cpu_pct=121% max_rss_kb=2191164
+PASS tests/recap-financier-cloture.cjs (49 s)
+::endgroup::
+::group::tests/recap-financier-credit-formation.cjs
+TAP version 13
+# Subtest: Monde : le récap annonce le solde clos d’un club de Premiership couvert par son crédit de formation
+ok 1 - Monde : le récap annonce le solde clos d’un club de Premiership couvert par son crédit de formation
+  ---
+  duration_ms: 34709.992545
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34714.844275
+CD_CPU_PROFILE suite=tests/recap-financier-credit-formation.cjs user_s=41.75 system_s=1.99 wall_s=35.05 cpu_pct=124% max_rss_kb=2619308
+PASS tests/recap-financier-credit-formation.cjs (35 s)
+::endgroup::
+::group::tests/recap-arrete-cache.cjs
+TAP version 13
+# Subtest: Monde : le bilan de clôture du récap est mémorisé par état et graine, et recalculé dès que la bascule change
+ok 1 - Monde : le bilan de clôture du récap est mémorisé par état et graine, et recalculé dès que la bascule change
+  ---
+  duration_ms: 62895.855955
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62905.176239
+CD_CPU_PROFILE suite=tests/recap-arrete-cache.cjs user_s=77.74 system_s=2.71 wall_s=63.28 cpu_pct=127% max_rss_kb=2556080
+PASS tests/recap-arrete-cache.cjs (64 s)
+::endgroup::
+::group::tests/season-recap-tresorerie.cjs
+TAP version 13
+# Subtest: Monde : le récap distingue la trésorerie à échéance et la clôture
+    # Subtest: la courbe finit au même montant que la tuile Fin
+    ok 1 - la courbe finit au même montant que la tuile Fin
+      ---
+      duration_ms: 1.145528
+      type: 'test'
+      ...
+    # Subtest: le Conseil conserve le montant jugé à la date limite
+    ok 2 - le Conseil conserve le montant jugé à la date limite
+      ---
+      duration_ms: 0.120547
+      type: 'test'
+      ...
+    # Subtest: la sauvegarde conserve le montant jugé et une seule clôture
+    ok 3 - la sauvegarde conserve le montant jugé et une seule clôture
+      ---
+      duration_ms: 23286.305252
+      type: 'test'
+      ...
+    1..3
+ok 1 - Monde : le récap distingue la trésorerie à échéance et la clôture
+  ---
+  duration_ms: 35477.704924
+  type: 'test'
+  ...
+1..1
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35485.534993
+CD_CPU_PROFILE suite=tests/season-recap-tresorerie.cjs user_s=42.44 system_s=2.61 wall_s=35.83 cpu_pct=125% max_rss_kb=2573356
+PASS tests/season-recap-tresorerie.cjs (36 s)
+::endgroup::
+::group::tests/staff-rejeu-role-historique-main.cjs
+1 action reprise depuis le journal de sauvegarde après un arrêt imprévu.
+Signé 500 €, rejoué 500 €, payé 895 € à la prochaine paie.
+TAP version 13
+# Subtest: Monde : journal de main, signature d’avant le réalignement rejouée au montant d’origine
+ok 1 - Monde : journal de main, signature d’avant le réalignement rejouée au montant d’origine
+  ---
+  duration_ms: 17915.487411
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17920.006088
+CD_CPU_PROFILE suite=tests/staff-rejeu-role-historique-main.cjs user_s=21.67 system_s=1.72 wall_s=18.24 cpu_pct=128% max_rss_kb=2294552
+PASS tests/staff-rejeu-role-historique-main.cjs (18 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 10436.206357
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 5000.317616
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15445.957687
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=20.37 system_s=1.65 wall_s=16.17 cpu_pct=136% max_rss_kb=1905200
+PASS tests/reprise-journal-main-dettes.cjs (16 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 4.400305
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 6575.19734
+  type: 'test'
+  ...
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 5826.920432
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 19576.480045
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40898.015368
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=51.97 system_s=4.18 wall_s=41.27 cpu_pct=136% max_rss_kb=2359756
+PASS tests/sauvegarde-journal-monde.cjs (41 s)
+::endgroup::

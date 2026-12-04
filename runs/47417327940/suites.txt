@@ -1,0 +1,7 @@
+tests/recap-financier-cloture.cjs
+tests/recap-financier-credit-formation.cjs
+tests/recap-arrete-cache.cjs
+tests/season-recap-tresorerie.cjs
+tests/staff-rejeu-role-historique-main.cjs
+tests/reprise-journal-main-dettes.cjs
+tests/sauvegarde-journal-monde.cjs
