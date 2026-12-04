@@ -158,16 +158,11 @@ module.exports=function nativeModel(){
  const xvDirect=l?(()=>{const sh=l.sheets[l.userSide],on=sh.on.map((id,slot)=>id??(sh.front?.exclusions||[]).filter(e=>e.slot===slot&&e.kind==='yellow'&&!e.closed&&sh.bench.includes(e.id)).at(-1)?.id??null);return {on,bench:sh.bench.filter(id=>!on.includes(id))};})():null;
  // Sans pilotage, le banc indique qui pourra entrer une fois le match en pause.
  const changementOuvert=l&&!l.finished&&(l.pilotageVersion===1&&l.pilotage||l.paused&&!presentationPending(l));
- const horsPremiereLigne=l?.sheets[l.userSide].bench.filter(id=>{
-  const p=matchPlayer(l,l.userSide,id);
-  return ![0,1,2].some(slot=>slotEligible(p,slot));
- });
  // Ancien direct (sans banc v1) : options de main, à l'identique ; le banc 2D garde alors son affichage de main.
  const ancienBanc=!!l&&!bancRules(l);
  const substitutions=ancienBanc?l.sheets[l.userSide].on.map((outId,i)=>({slot:i,label:POS[i],outId,inIds:changementOuvert?eligibleChanges(l,l.userSide,i).map(p=>p.id):[]})):l?.sheets[l.userSide].on.map((outId,slot)=>{
   const eligibleIds=l.finished?[]:eligibleChanges(l,l.userSide,slot).map(p=>p.id);
-  const nonQualifies=slot<3?horsPremiereLigne.filter(id=>!eligibleIds.includes(id)):null;
-  return {slot,label:POS[slot],outId,inIds:changementOuvert?eligibleIds:[],...(!changementOuvert&&!l.finished?{eligibleIds}:{}),...(nonQualifies?{nonQualifies}:{})};
+  return {slot,label:POS[slot],outId,inIds:changementOuvert?eligibleIds:[],...(!changementOuvert&&!l.finished?{eligibleIds}:{})};
  });
  let statsRows=[];
  if(l){const [a,b]=l.stats,total=a.possession+b.possession;statsRows=[

@@ -397,9 +397,6 @@ func _tuile(joueur: Dictionary, numero: int, choisi: bool, conseille: bool) -> B
 	# Indisponible (blessé, choc, carton, déjà sorti, plus de changement) : visible, estompé, on ne peut pas le choisir.
 	if (not eligible and not choisi) or indisponible: tuile.modulate.a = 0.4
 	tuile.disabled = indisponible
-	if str(dispo.id) == "non_qualifie":
-		tuile.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
-		tuile.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	tuile.set_meta("eligible", eligible)
 	tuile.set_meta("indisponible", indisponible)
 	tuile.set_meta("dispo", str(dispo.id))

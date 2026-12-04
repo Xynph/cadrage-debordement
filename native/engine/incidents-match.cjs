@@ -37,7 +37,6 @@ function factory(){
   if(frontRowRules(l))sh.front.held=sh.front.held.filter(h=>h.id!==incoming);
   if(!returning)sh.used.push(incoming);
   sh.subs++;l.subs.push({minute:l.minute,side,out,in:incoming,reason,returning});
-  recordUncontestedSlot(l,side,slot,incoming);
  }
  // Blessé (sortie définitive) ou saignement en cours de soins : il ne peut pas revenir par un changement.
  function blocked(l,side,id){return l?.incidentsVersion===1&&Array.isArray(l.incidents)&&l.incidents.some(x=>x.side===side&&x.id===id&&(x.etat==='en_cours'||x.etat==='definitif'));}
@@ -46,10 +45,7 @@ function factory(){
   if(l.incidentsVersion===undefined){if(l.minute!==1||!l.worldContext||!revisedRules(l))return;l.incidentsVersion=1;l.incidents=[];}
   if(l.incidentsVersion!==1)return;
   if(l.incidentChoix&&!choiceState(l))delete l.incidentChoix;
-  const soignes=new Set();
-  for(const x of l.incidents)if(x.kind==='saignement'&&x.etat==='en_cours'&&x.until<=l.minute){resolveBlood(l,x);soignes.add(x.side);}
-  // Banc v1 : la fin des soins peut changer la réduction des mêlées simulées (frontReduction) ; l'effectif suit aussitôt.
-  if(bancRules(l)&&frontRowRules(l))for(const side of soignes)reconcileFrontRow(l,side);
+  for(const x of l.incidents)if(x.kind==='saignement'&&x.etat==='en_cours'&&x.until<=l.minute)resolveBlood(l,x);
   const key=matchKey(l);if(!key)return;
   for(const kind of KINDS){
    if(draw(kind+'|'+key+'|'+l.minute)>=INCIDENTS[kind])continue;
@@ -90,13 +86,12 @@ function factory(){
   return x;
  }
  // Fin des soins (15 minutes au plus, loi 3) : retour à son poste s'il est libre et permis, sinon il reste sur le banc.
- // Banc v1 : seul un jaune de première ligne en cours garde le poste ; un rouge de 20 minutes ne le ferme pas à vie.
  function resolveBlood(l,x,silent=false){
   if(x.etat!=='en_cours')return;
   const sh=l.sheets[x.side],key=matchKey(l)||'';
   if(draw('sans-retour|'+key+'|'+x.minute+'|'+x.id)<INCIDENTS.sansRetour){x.etat='definitif';if(!silent)addEvent(l,`${abbrOf(l,x.side)} · ${nameOf(l,x.side,x.id)} ne reviendra pas : le saignement n’a pas pu être arrêté.`,'sub',{team:x.side,actor:x.id,incident:'saignement'});return;}
   const current=sh.on[x.slot],p=matchPlayer(l,x.side,x.id);
-  const free=!silent&&!l.finished&&current&&p&&!sh.cards.some(c=>c.id===current&&c.until>l.minute)&&sh.bench.includes(x.id)&&!sh.sentOff.includes(x.id)&&slotEligible(p,x.slot)&&!(frontRowRules(l)&&x.slot<3&&sh.front.exclusions.some(e=>e.slot===x.slot&&(bancRules(l)?frontCaseActive(l,e,'yellow'):!e.closed)));
+  const free=!silent&&!l.finished&&current&&p&&!sh.cards.some(c=>c.id===current&&c.until>l.minute)&&sh.bench.includes(x.id)&&!sh.sentOff.includes(x.id)&&slotEligible(p,x.slot)&&!(frontRowRules(l)&&x.slot<3&&sh.front.exclusions.some(e=>e.slot===x.slot&&!e.closed));
   if(free){x.etat='retour';swap(l,x.side,x.slot,x.id,'saignement-retour');addEvent(l,`${abbrOf(l,x.side)} · ${p.name}, soigné, revient en jeu à la place de ${nameOf(l,x.side,current)}.`,'sub',{team:x.side,actor:x.id,incident:'saignement'});}
   else{x.etat='apte';if(!silent)addEvent(l,`${abbrOf(l,x.side)} · ${nameOf(l,x.side,x.id)} est soigné mais reste sur le banc.`,'sub',{team:x.side,actor:x.id,incident:'saignement'});}
  }
@@ -147,17 +142,6 @@ function factory(){
   if(!held||sh.on[held.slot]!==null||!sh.bench.includes(c.sortant)||sh.on[c.slot]!==c.entrant)return null;
   return {r,held,options:c.options.filter(id=>id===c.sortant||!touches(l,r+1,c.side,id)&&sh.on.indexOf(id)>=3&&frontAvailable(l,c.side,id)&&matchQuotaAllows(l,c.side,id,c.sortant,held.slot))};
  }
- // Garde rendue au désigné : jaune de première ligne en cours dont il a laissé la place (frontcover), place encore libre.
- function redesignate(l,side,id){
-  const sh=l.sheets[side],f=sh.front;
-  if(!sh.bench.includes(id)||f.held.some(h=>h.id===id))return;
-  const cases=f.exclusions.map((e,i)=>i).filter(i=>{const e=f.exclusions[i];return e.kind==='yellow'&&!e.closed&&e.until>l.minute&&Number.isInteger(e.releaseSlot)&&
-   sh.on[e.releaseSlot]===null&&!f.held.some(h=>h.slot===e.releaseSlot)&&slotEligible(matchPlayer(l,side,id),e.releaseSlot)&&
-   l.subs.some(s=>s.side===side&&s.reason==='frontcover'&&s.out===id&&s.minute>=e.until-10);});
-  // Deux jaunes en première ligne : son carton est celui dont le spécialiste en jeu est entré à sa place.
-  const own=cases.find(i=>l.subs.findLast(s=>s.side===side&&s.reason==='frontcover'&&s.in===sh.on[f.exclusions[i].slot])?.out===id),caseIndex=own??cases[0]??-1;
-  if(caseIndex>=0)f.held.push({id,slot:f.exclusions[caseIndex].releaseSlot,caseIndex,mode:'cover'});
- }
  function applyChoice(l,c,st,id){
   const sh=l.sheets[c.side],rec=l.subs[st.r],abbr=abbrOf(l,c.side);
   if(bancRules(l))ENTREES_FRAICHEUR.delete(rec);
@@ -168,10 +152,7 @@ function factory(){
    // L'entrant du staff retourne sur le banc sans compter de changement de plus.
    if(!rec.returning)sh.used=sh.used.filter(x=>x!==auto);
    if(!before&&!sh.used.includes(id))sh.used.push(id);
-   // Banc v1 (option A du 04/12/2026) : le joueur désigné rappelé par le staff puis renvoyé sur le banc reste désigné.
-   if(bancRules(l)&&frontRowRules(l))redesignate(l,c.side,auto);
    rec.in=id;rec.returning=before;
-   recordUncontestedSlot(l,c.side,c.slot,id,rec);
    const list=c.kind==='hia'||c.kind==='commotion'?l.hia||[]:l.incidents;
    const x=list.find(h=>h.side===c.side&&h.id===c.sortant&&h.repl===auto&&h.minute===rec.minute);if(x)x.repl=id;
    addEvent(l,`${abbr} · Choix du manager : ${nameOf(l,c.side,id)} entre à la place de ${nameOf(l,c.side,auto)}${typeof subPoste==='function'?subPoste(c.slot,matchPlayer(l,c.side,id)):''}.`,'sub',{team:c.side,actor:id});

@@ -31,13 +31,12 @@ const ETATS := {
 	"carton": {"mot": "Carton", "icone": "carton", "aide": "Carton : ne peut pas entrer."},
 	"exclu": {"mot": "Exclu", "icone": "carton", "aide": "Exclu : ne peut plus entrer."},
 	"sorti": {"mot": "Déjà sorti", "icone": "sorti", "aide": "Déjà sorti."},
-	"non_qualifie": {"mot": "Pas 1re ligne", "icone": "croix", "aide": "Ne peut pas disputer une mêlée à ce poste de première ligne."},
 }
 
 static func _couleur_etat(id: String) -> Color:
 	match id:
 		"dispo": return Charte.GAIN
-		"blesse", "exclu", "non_qualifie": return Charte.PERTE
+		"blesse", "exclu": return Charte.PERTE
 		"carton": return Charte.INTENSIF
 		"hia": return Charte.REPOS
 	return Charte.GRIS_VERT
@@ -53,7 +52,7 @@ static func etat_dispo(joueur: Dictionary, live: Dictionary = {}, poste: int = -
 	var peut := id == "dispo"
 	var aide := str(def.aide)
 	var options: Variant = live.get("substitutions")
-	# Ancien direct (sans banc v1) : disponibilité de main, sans état « Pas 1re ligne ».
+	# Ancien direct (sans banc v1) : disponibilité de main.
 	if options is Array and not bool(live.get("ancienBanc", false)):
 		var joueur_id := str(joueur.get("id", ""))
 		peut = false
@@ -63,10 +62,6 @@ static func etat_dispo(joueur: Dictionary, live: Dictionary = {}, poste: int = -
 			if entrants is Array and entrants.any(func(entrant: Variant) -> bool: return str(entrant) == joueur_id):
 				peut = true
 				break
-			if poste >= 0 and poste < 3 and id == "dispo" and joueur_id in option.get("nonQualifies", []):
-				id = "non_qualifie"
-				def = ETATS[id]
-				aide = str(def.aide)
 		if id == "sorti": aide = "Déjà sorti : retour possible." if peut else "Déjà sorti : retour indisponible."
 		elif id == "dispo" and not peut: aide = "Aucun changement autorisé." if poste < 0 else "Ne peut pas entrer à ce poste."
 	else:

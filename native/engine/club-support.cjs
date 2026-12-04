@@ -97,17 +97,15 @@ function factory(){
   if(frontRowRules(l))sh.front.held=sh.front.held.filter(h=>h.id!==incoming);
   if(!returning)sh.used.push(incoming);
   sh.subs++;l.subs.push({minute:l.minute,side,out,in:incoming,reason,returning});
-  recordUncontestedSlot(l,side,slot,incoming);
  }
  const nameOf=(l,side,id)=>matchPlayer(l,side,id)?.name||'Le joueur',abbrOf=(l,side)=>S.clubs[l.pair[side]].abbr;
  // Fin de l'évaluation HIA1 (12 minutes) : retour sur le terrain s'il la passe, sinon sortie définitive.
- // Banc v1 : seul un jaune de première ligne en cours garde le poste ; un rouge de 20 minutes ne le ferme pas à vie.
  function resolveHia(l,h,silent=false){
   if(h.etat!=='en_cours')return;
   const sh=l.sheets[h.side],key=matchKey(l)||'',pass=draw(S,'hia1|'+key+'|'+h.minute+'|'+h.id)>=COMMOTION.hia1Echec;
   if(!pass){h.etat='definitif';if(!silent)addEvent(l,`${abbrOf(l,h.side)} · ${nameOf(l,h.side,h.id)} ne reviendra pas : son évaluation HIA n’est pas concluante.`,'sub',{team:h.side,actor:h.id});return;}
   const current=sh.on[h.slot],p=matchPlayer(l,h.side,h.id);
-  const free=!silent&&!l.finished&&current&&!sh.cards.some(c=>c.id===current&&c.until>l.minute)&&sh.bench.includes(h.id)&&!sh.sentOff.includes(h.id)&&slotEligible(p,h.slot)&&!(frontRowRules(l)&&h.slot<3&&sh.front.exclusions.some(e=>e.slot===h.slot&&(bancRules(l)?frontCaseActive(l,e,'yellow'):!e.closed)));
+  const free=!silent&&!l.finished&&current&&!sh.cards.some(c=>c.id===current&&c.until>l.minute)&&sh.bench.includes(h.id)&&!sh.sentOff.includes(h.id)&&slotEligible(p,h.slot)&&!(frontRowRules(l)&&h.slot<3&&sh.front.exclusions.some(e=>e.slot===h.slot&&!e.closed));
   if(free){swap(l,h.side,h.slot,h.id,'hia-retour');h.etat='retour';addEvent(l,`${abbrOf(l,h.side)} · ${p.name} a passé son évaluation HIA : il revient en jeu à la place de ${nameOf(l,h.side,current)}.`,'sub',{team:h.side,actor:h.id});}
   else{h.etat='apte';if(!silent)addEvent(l,`${abbrOf(l,h.side)} · ${nameOf(l,h.side,h.id)} a passé son évaluation HIA.`,'sub',{team:h.side,actor:h.id});}
  }
@@ -115,10 +113,7 @@ function factory(){
   if(!l||l.finished||typeof CDWorldCareer==='undefined'||!CDWorldCareer.active(S))return;
   if(l.hiaVersion===undefined){if(l.minute!==1||!l.worldContext||!revisedRules(l))return;l.hiaVersion=1;l.hia=[];}
   if(l.hiaVersion!==1)return;
-  const evalues=new Set();
-  for(const h of l.hia)if(h.etat==='en_cours'&&h.until<=l.minute){resolveHia(l,h);evalues.add(h.side);}
-  // Banc v1 : la fin de l'évaluation peut changer la réduction des mêlées simulées (frontReduction) ; l'effectif suit aussitôt.
-  if(bancRules(l)&&frontRowRules(l))for(const side of evalues)reconcileFrontRow(l,side);
+  for(const h of l.hia)if(h.etat==='en_cours'&&h.until<=l.minute)resolveHia(l,h);
   const key=matchKey(l);if(!key||draw(S,'choc|'+key+'|'+l.minute)>=COMMOTION.parMinute)return;
   const evident=draw(S,'critere|'+key+'|'+l.minute)<COMMOTION.critere1;
   const cands=[];

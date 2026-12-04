@@ -105,93 +105,26 @@ function safeTree(root){
  }
  visit(root,0);
 }
-function savedFrontCardMinute(l,side,e){
- if(e.kind==='yellow')return e.until-10;
- if(e.kind==='red20')return e.until-20;
- return l.events?.find(x=>x?.scene?.card==='red'&&x.scene.team===side&&x.scene.actor===e.id)?.min;
-}
-function migrateRecalledCarence(l,s,side,h){
- const sh=l.sheets[side],f=sh.front,e=f.exclusions[h.caseIndex];
- if(!e||!saveInt(h.slot,3,14)||!saveId(h.id)||sh.on[h.slot]!==null||sh.on[e.slot]!==h.id||sh.bench.includes(h.id))return;
- const recall=l.subs.findLast(x=>x?.side===side&&(x.in===h.id||x.out===h.id));
- if(recall?.reason!=='frontcover'||recall.in!==h.id||!(savedFrontCardMinute(l,side,e)<=recall.minute&&recall.minute<=l.minute))return;
- const cover=f.held.find(x=>x?.mode==='cover'&&x.caseIndex===h.caseIndex&&x.slot===e.releaseSlot&&x.id===recall.out);
- if(!cover||!saveInt(cover.slot,3,14)||sh.on[cover.slot]!==null||!sh.bench.includes(cover.id))return;
- // L’ancien moteur a gardé le spécialiste en jeu parmi les sortants et a fait sortir un deuxième joueur.
- e.releaseSlot=h.slot;
- if(e.kind==='yellow')e.carenceReturnId=h.id;
- f.held=f.held.filter(x=>x!==h);
- const p=s?.clubs?.[l.pair[side]]?.players?.find(p=>p.id===cover.id);
- if(!p||p.injury||!slotEligible(p,cover.slot)||sh.sentOff.includes(p.id)||hiaBlocked(l,side,p.id))return;
- const unavailable=new Set(sh.cards.filter(c=>c.until>l.minute).map(c=>c.id));
- if(unavailable.has(p.id)||sh.on.filter(id=>id&&!unavailable.has(id)).length>=frontTarget(l,side))return;
- if(sh.redCards.some(c=>c.slot===cover.slot&&!c.filled)||typeof CDWorldJapanQuota!=='undefined'&&!CDWorldJapanQuota.matchChange(s,l,side,null,p.id,cover.slot))return;
- sh.on[cover.slot]=p.id;sh.bench=sh.bench.filter(id=>id!==p.id);f.held=f.held.filter(x=>x!==cover);
-}
-function migrateRecalledFrontDonor(l,s=S){
- // Un ancien direct garde l'état laissé par l'ancien moteur, exactement comme main.
- if(!bancRules(l)||l?.frontRowVersion!==1||!Array.isArray(l.sheets)||!Array.isArray(l.subs))return;
- l.sheets.forEach((sh,side)=>{
-  const f=sh?.front;
-  if(!saveArray(f?.held,15)||!saveArray(f.exclusions,18)||!Array.isArray(sh.on)||!Array.isArray(sh.bench))return;
-  if(new Set(f.held.map(h=>h?.id)).size!==f.held.length||new Set(f.held.map(h=>h?.slot)).size!==f.held.length)return;
-  const held=f.held.filter(h=>{
-   if(h?.mode!=='cover'||!saveInt(h.slot,3,14)||!saveInt(h.caseIndex,0,f.exclusions.length-1))return true;
-   const e=f.exclusions[h.caseIndex];
-   const slot=sh.on.indexOf(h.id);
-   if(!saveId(h.id)||e?.releaseSlot!==h.slot||sh.on[h.slot]!==null||slot<0||slot>=3||sh.bench.includes(h.id))return true;
-   const moves=l.subs.filter(s=>s?.side===side&&(s.in===h.id||s.out===h.id));
-   const leave=moves.at(-2),recall=moves.at(-1);
-   return !(leave?.reason==='frontcover'&&leave.out===h.id&&recall?.reason==='frontcover'&&recall.in===h.id&&
-    savedFrontCardMinute(l,side,e)<=leave.minute&&recall.minute<=l.minute&&
-    f.exclusions.slice(h.caseIndex+1).some(c=>{
-     if(c?.slot!==e.slot||c.id!==leave.in)return false;
-     const minute=savedFrontCardMinute(l,side,c);
-     return leave.minute<=minute&&minute<=recall.minute;
-    }));
-  });
-  if(held.length!==f.held.length)f.held=held;
-  for(const h of f.held.filter(h=>h?.mode==='carence'))migrateRecalledCarence(l,s,side,h);
- });
-}
 function validateFrontRowState(l,s,side){
  const sh=l.sheets[side],f=sh.front,players=s.clubs[l.pair[side]].players;
  const member=id=>sh.nominated.includes(id),get=id=>players.find(p=>p.id===id);
  saveCheck(saveObject(f)&&typeof f.prepared==='boolean'&&typeof f.uncontested==='boolean'&&saveArray(f.exclusions,18)&&saveArray(f.held,15));
  f.exclusions.forEach(e=>{
-  saveCheck(saveObject(e)&&member(e.id)&&saveInt(e.slot,0,2)&&['yellow','red20','red'].includes(e.kind)&&typeof e.closed==='boolean');
-  if(!slotEligible(get(e.id),e.slot)){
-   const card=l.events.findIndex(x=>x.scene?.team===side&&x.scene.actor===e.id&&x.scene.card===e.kind&&x.min===savedFrontCardMinute(l,side,e));
-   saveCheck(card>0&&savedEmergencyPosition(l,side,e.id,e.slot,card-1));
-  }
+  saveCheck(saveObject(e)&&member(e.id)&&saveInt(e.slot,0,2)&&slotEligible(get(e.id),e.slot)&&['yellow','red20','red'].includes(e.kind)&&typeof e.closed==='boolean');
   if(e.releaseSlot!==undefined)saveCheck(saveInt(e.releaseSlot,3,14));
-  if(e.carenceReturnId!==undefined){
-   const id=e.carenceReturnId,p=get(id);
-   saveCheck(e.kind==='yellow'&&member(id)&&p&&saveInt(e.releaseSlot,3,14)&&slotEligible(p,e.slot)&&slotEligible(p,e.releaseSlot));
-   saveCheck(l.subs.some(x=>x.side===side&&x.reason==='frontcover'&&x.in===id&&x.minute>=e.until-10&&x.minute<=e.until));
-  }
   saveCheck(e.kind==='red'?e.until===null:saveInt(e.until,e.kind==='yellow'?10:20,l.flowVersion===1?260:100));
   if(e.kind==='yellow'&&!e.closed)saveCheck(sh.cards.some(c=>c.id===e.id&&c.until===e.until));
   if(e.kind==='yellow'&&e.closed)saveCheck(e.until<=l.minute);
   if(e.kind!=='yellow')saveCheck(sh.redCards.some(c=>c.id===e.id&&c.slot===e.slot&&c.until===e.until));
  });
  saveCheck(new Set(f.held.map(h=>h.id)).size===f.held.length&&new Set(f.held.map(h=>h.slot)).size===f.held.length);
- // Banc v1 : sortie pour une carence née d'une blessure, avant tout carton (caseIndex -1, blessé non remplacé `cause`).
- f.held.forEach(h=>saveCheck(saveObject(h)&&sh.bench.includes(h.id)&&saveInt(h.slot,3,14)&&slotEligible(get(h.id),h.slot)&&sh.on[h.slot]===null&&(saveInt(h.caseIndex,0,f.exclusions.length-1)||l.bancVersion===BANC_VERSION&&h.mode==='carence'&&h.caseIndex===-1&&member(h.cause)&&h.cause!==h.id)&&(h.cause===undefined||l.bancVersion===BANC_VERSION&&h.mode==='carence'&&member(h.cause))&&['cover','carence'].includes(h.mode)));
+ f.held.forEach(h=>saveCheck(saveObject(h)&&sh.bench.includes(h.id)&&saveInt(h.slot,3,14)&&slotEligible(get(h.id),h.slot)&&sh.on[h.slot]===null&&saveInt(h.caseIndex,0,f.exclusions.length-1)&&['cover','carence'].includes(h.mode)));
  for(const c of sh.redCards.filter(c=>c.slot<3))saveCheck(saveInt(c.frontCase,0,f.exclusions.length-1)&&f.exclusions[c.frontCase].id===c.id&&f.exclusions[c.frontCase].kind!=='yellow');
  const unavailable=new Set(sh.cards.filter(c=>c.until>l.minute).map(c=>c.id));
  const active=sh.on.filter(id=>id&&!unavailable.has(id));
- const maximum=15-unavailable.size-sh.redCards.filter(c=>c.until===null||c.until>l.minute).length-(frontReduction(l,side,get)?1:0);
+ const maximum=15-unavailable.size-sh.redCards.filter(c=>c.until===null||c.until>l.minute).length-(f.uncontested&&f.exclusions.length?1:0);
  saveCheck(active.length<=maximum,'L’effectif dépasse le nombre autorisé après exclusion ou carence.');
  if(f.uncontested)saveCheck(f.prepared&&[0,1,2].some(i=>!sh.on[i]||unavailable.has(sh.on[i])||!slotEligible(get(sh.on[i]),i)));
-}
-// Seule une entrée hors poste enregistrée pour cette place permet de déroger à la qualification.
-// La preuve s'arrête dès qu'une scène montre un autre occupant (ou une place vide).
-function savedEmergencyPosition(l,side,id,slot,event){
- if(l.frontRowVersion!==1||slot>=3||!Array.isArray(l.subs)||!Array.isArray(l.events))return false;
- return l.subs.some(sub=>sub?.side===side&&sub.uncontestedSlot===slot&&Array.isArray(sub.uncontestedEntries)&&
-  sub.uncontestedEntries.some(entry=>entry?.id===id&&saveInt(entry.event,0,event)&&
-   l.events.slice(entry.event,event+1).every(e=>!e.scene||e.scene.on?.[side]?.[slot]===id)));
 }
 
 // Protocole commotion du match (native/engine/club-support.cjs) : évaluations HIA et sorties sur signes évidents.
@@ -229,26 +162,12 @@ function validateMatchRules(l,s){
   });
   const seen=new Set(sh.initial);let count=0,returns=0;
   for(const sub of l.subs.filter(x=>x.side===side)){
-   if(sub.uncontestedSlot!==undefined||sub.uncontestedEntries!==undefined){
-    const slot=sub.uncontestedSlot;
-    saveCheck(l.frontRowVersion===1&&saveInt(slot,0,2)&&Array.isArray(sub.uncontestedEntries)&&sub.uncontestedEntries.length>0);
-    for(const entry of sub.uncontestedEntries){
-     saveCheck(saveObject(entry)&&roster.has(entry.id)&&!slotEligible(s.clubs[l.pair[side]].players.find(p=>p.id===entry.id),slot)&&saveInt(entry.event,0,l.events.length-1));
-     const ev=l.events[entry.event];
-     saveCheck(['sub','card'].includes(ev.type)&&ev.min>=sub.minute&&(!ev.scene||ev.scene.on[side][slot]===entry.id));
-     // Un choix médical révisé est le seul mouvement dont le premier entrant peut changer.
-     if(entry.id!==sub.in)saveCheck(['blessure','commotion','hia','saignement'].includes(sub.reason)&&ev.min===sub.minute&&
-      l.events.slice(entry.event+1).some(e=>e.type==='sub'&&e.scene?.actor===sub.in&&e.scene?.on[side][slot]===sub.in));
-    }
-   }
    saveCheck(roster.has(sub.in)&&roster.has(sub.out)&&sub.in!==sub.out&&typeof sub.returning==='boolean'&&sub.returning===seen.has(sub.in)&&(l.frontRowVersion===1?['tactical','red20','frontcover','frontreturn','frontrelease']:['tactical','red20']).concat(l.bancVersion===BANC_VERSION?['replacement']:[],l.hiaVersion===1?['hia','hia-retour','commotion']:[],l.incidentsVersion===1?['blessure','saignement','saignement-retour']:[]).includes(sub.reason));
-   if(sub.frontRestore!==undefined)saveCheck(sub.reason==='replacement');
    if(sub.reason==='red20')saveCheck(sh.redCards.some(c=>c.id===sub.out&&c.filled&&c.until!==null&&c.until<=sub.minute));
    else if(sub.reason==='replacement'){
+    // Banc v1 : retour d'un joueur que la règle 3 n'a pas retiré définitivement (sortie temporaire, sortie pour l'entrée d'un spécialiste).
     const prior=l.subs.slice(0,l.subs.indexOf(sub));
-    // Loi 3 (banc v1) : un première ligne déjà remplacé revient rétablir une première ligne qualifiée (`frontRestore` = poste).
-    if(sub.frontRestore!==undefined)saveCheck(l.frontRowVersion===1&&saveInt(sub.frontRestore,0,2)&&sub.returning&&prior.some(x=>x.side===side&&x.out===sub.in)&&slotEligible(s.clubs[l.pair[side]].players.find(p=>p.id===sub.in),sub.frontRestore));
-    else saveCheck(sub.returning&&prior.some(x=>x.side===side&&x.out===sub.in)&&!permanentlyWithdrawn(l,prior,side,sub.in));
+    saveCheck(sub.returning&&prior.some(x=>x.side===side&&x.out===sub.in)&&!permanentlyWithdrawn(l,prior,side,sub.in));
    }else if(sub.returning&&sub.reason==='tactical')returns++;
    seen.add(sub.in);count++;
   }
@@ -300,7 +219,7 @@ function validateFlowState(l,s=null){
 }
 
 function validateActionScenes(l,s){
- for(const [event,e] of l.events.entries()){
+ for(const e of l.events){
   if(e.scene===undefined)continue;const a=e.scene;
   saveCheck(saveObject(a)&&a.v===1&&ACTION_KINDS.includes(a.kind)&&saveInt(a.team,0,1)&&saveInt(a.possession,0,1)&&(a.incident===undefined||typeof a.incident==='boolean')&&[1,2].includes(a.period));
   if(e.period!==undefined)saveCheck(a.period===e.period);if(a.move!==undefined)saveCheck([...Object.keys(SCRUM_MOVES),...Object.keys(LINEOUT_MOVES),...Object.keys(KICKOFF_MOVES)].includes(a.move));if(a.plans!==undefined){saveCheck(saveObject(a.plans));for(const [key,allowed] of [['attack',TACTICS],['defence',DEFENCES]])saveCheck(saveArray(a.plans[key],2)&&a.plans[key].length===2&&a.plans[key].every(value=>Object.keys(allowed).includes(value)))}saveCheck(a.style===undefined||Object.keys(TACTICS).includes(a.style));
@@ -308,7 +227,7 @@ function validateActionScenes(l,s){
   for(const point of [a.from,a.to])saveCheck(saveObject(point)&&saveNumber(point.x,0,100)&&saveNumber(point.y,0,70));
   for(const key of ['score','tries'])saveCheck(saveArray(a[key],2)&&a[key].length===2&&a[key].every((n,i)=>saveInt(n,0,l[key][i])));
   saveCheck(saveArray(a.on,2)&&a.on.length===2);
-  a.on.forEach((ids,side)=>{const sh=l.sheets[side],eligible=new Set(sh.nominated||[...sh.initial,...sh.bench,...sh.used,...sh.sentOff]);saveCheck(saveArray(ids,15)&&ids.length===15&&new Set(ids.filter(Boolean)).size===ids.filter(Boolean).length);ids.forEach((id,slot)=>saveCheck(id===null||saveId(id)&&eligible.has(id)&&(slotEligible(s.clubs[l.pair[side]].players.find(p=>p.id===id),slot)||savedEmergencyPosition(l,side,id,slot,event))))});
+  a.on.forEach((ids,side)=>{const sh=l.sheets[side],eligible=new Set(sh.nominated||[...sh.initial,...sh.bench,...sh.used,...sh.sentOff]);saveCheck(saveArray(ids,15)&&ids.length===15&&new Set(ids.filter(Boolean)).size===ids.filter(Boolean).length);ids.forEach((id,slot)=>saveCheck(id===null||saveId(id)&&eligible.has(id)&&slotEligible(s.clubs[l.pair[side]].players.find(p=>p.id===id),slot)))});
   saveCheck(a.actor===null||saveId(a.actor)&&s.clubs[l.pair[a.team]].players.some(p=>p.id===a.actor));
   saveCheck(a.tackler===undefined||a.kind==='carry'&&saveId(a.tackler)&&a.on[1-a.team].includes(a.tackler)); // plaqueur : un adversaire sur le terrain
   saveCheck(a.receiver===undefined||a.kind==='kick'&&saveId(a.receiver)&&a.on.some(ids=>ids.includes(a.receiver))); // joueur qui prend un coup de pied : sur le terrain
@@ -526,7 +445,7 @@ for(let [key,t] of Object.entries(e.talks)){saveCheck(saveId(key)&&saveObject(t)
 }
 saveCheck(saveObject(d)&&d.version===1&&(d.academyPotentialVersion===undefined||d.academyPotentialVersion===1)&&saveInt(d.intakeSeason)&&saveInt(d.rolledSeason)&&saveArray(d.retired,80));const youth=players(d.academy,75);youth.forEach(id=>saveCheck(!professionalIds.has(id)));d.retired.forEach(p=>saveCheck(saveObject(p)&&saveId(p.id)&&typeof p.name==='string'&&typeof p.club==='string'&&saveInt(p.age,17,65)&&saveInt(p.season,1)&&saveNumber(p.minutes,0,1e9)));if(aiRosterPopulationActive(s)){const active=new Set([...professionalIds,...freeAgentIds,...youth,...s.aiRoster.academies.flatMap(a=>a.players.map(p=>p.id))]);for(const p of d.retired)saveCheck(!active.has(p.id),'Un joueur retraité figure encore dans une population active.');}
 if(s.lastReport){if(s.lastReport.collectivePreparation!==undefined)validateCollectiveSnapshot(s.lastReport.collectivePreparation,s);validatePreparation(s.lastReport,s);if(s.lastReport.tacticalStats!==undefined)validateTacticalStats(s.lastReport.tacticalStats);if(s.lastReport.uncontestedScrums!==undefined)saveCheck(saveArray(s.lastReport.uncontestedScrums,2)&&s.lastReport.uncontestedScrums.length===2&&s.lastReport.uncontestedScrums.every(n=>saveInt(n,0,100)));result(s.lastReport);stats(s.lastReport.stats);saveCheck(['Sec','Vent','Pluie'].includes(s.lastReport.weather)&&saveArray(s.lastReport.analysis,20)&&s.lastReport.analysis.every(x=>typeof x==='string')&&saveArray(s.lastReport.subs,200))}
-if(s.live){const l=s.live;result(l);if(l.aiLevel!==undefined)saveCheck(Object.keys(DIFFICULTIES).includes(l.aiLevel));if(l.balanceVersion!==undefined)saveCheck([1,2].includes(l.balanceVersion));if(l.physicalLoadVersion!==undefined)saveCheck(l.physicalLoadVersion===1);if(l.combiVersion!==undefined)saveCheck(l.combiVersion===1);if(l.combiLu!==undefined)saveCheck(saveArray(l.combiLu,2)&&l.combiLu.length===2&&l.combiLu.every(c=>saveObject(c)&&Object.entries(c).every(([k,v])=>['touche','main','melee'].includes(k)&&saveInt(v,0,200))));if(l.derbyVersion!==undefined)saveCheck(l.derbyVersion===1&&Number.isFinite(l.derby?.tension));if(l.quickTapVersion!==undefined)saveCheck(l.quickTapVersion===1);if(l.chronoVersion!==undefined)saveCheck(l.chronoVersion===1&&l.chrono&&typeof l.chrono==='object'&&Number.isFinite(l.chrono.prochaine)&&Number.isFinite(l.chrono.arret)&&saveInt(l.chrono.actions,0,400)&&(l.chrono.relance===null||saveArray(l.chrono.relance,4)&&l.chrono.relance.length===4));else saveCheck(l.chrono===undefined);if(l.endPeriodVersion!==undefined)saveCheck(l.endPeriodVersion===1,'Version de fin de période invalide.');if(l.sirene!==undefined)saveCheck(l.endPeriodVersion===1&&saveInt(l.sirene,40,240)&&l.sirene<=l.minute,'Sirène de fin de période invalide.');if(l.essaisVersion!==undefined)saveCheck(l.essaisVersion===1);if(l.penalitesVersion!==undefined)saveCheck(l.penalitesVersion===1);if(l.arbitrageVersion!==undefined)saveCheck(l.arbitrageVersion===1&&l.stats.every(st=>st.penaltyFamilies!==undefined));if(l.staffJudgementVersion!==undefined)saveCheck(saveStaffJudgementLive(l),'Jugement du staff du match invalide.');if(l.staffJudgementSubs!==undefined)saveCheck((l.staffJudgementSubs===1||l.staffJudgementSubs===2)&&l.staffJudgementVersion===1,'Jugement du staff du match invalide.');if(l.playerRolesVersion!==undefined)saveCheck(l.playerRolesVersion===1&&saveArray(l.playerRoles,2)&&l.playerRoles.length===2&&l.playerRoles.every(r=>savePlayerRoles(r,false)));else saveCheck(l.playerRoles===undefined);if(l.quickTaps!==undefined)saveCheck(l.quickTapVersion===1&&saveArray(l.quickTaps,2)&&l.quickTaps.length===2&&l.quickTaps.every(n=>saveInt(n,0,200)));if(l.developmentFocusVersion!==undefined)saveCheck(l.developmentFocusVersion===1);if(l.collectivePrepVersion!==undefined){saveCheck(l.collectivePrepVersion===1);validateCollectiveSnapshot(l.collectivePreparation,s)}else saveCheck(l.collectivePreparation===undefined);if(l.physicalLoadRecorded!==undefined)saveCheck(l.physicalLoadVersion===1&&typeof l.physicalLoadRecorded==='boolean');if(l.numericalAiVersion!==undefined)saveCheck(l.numericalAiVersion===1&&l.balanceVersion===2&&l.tacticalVersion===1&&l.managerMemory!==undefined);if(l.penaltyPolicies!==undefined)saveCheck(saveArray(l.penaltyPolicies,2)&&l.penaltyPolicies.length===2&&l.penaltyPolicies.every(p=>Object.keys(PENALTY_POLICIES).includes(p)));if(l.managerMemory!==undefined){saveCheck(saveArray(l.managerMemory,2)&&l.managerMemory.length===2);l.managerMemory.forEach(m=>{saveCheck(saveObject(m)&&saveNumber(m.lastSub,-10,l.flowVersion===1?240:80)&&saveNumber(m.lastReview,0,l.flowVersion===1?240:80));if(l.numericalAiVersion===1){saveCheck(saveInt(m.lastCardDiff,-15,15));saveCheck(m.cardBase===null||saveObject(m.cardBase)&&Object.keys(TACTICS).includes(m.cardBase.attack)&&Object.keys(DEFENCES).includes(m.cardBase.defence))}else saveCheck(m.lastCardDiff===undefined&&m.cardBase===undefined)})}saveCheck(l.engine===2&&saveInt(l.minute,0,l.flowVersion===1?240:80)&&typeof l.finished==='boolean'&&typeof l.paused==='boolean'&&typeof l.halftime==='boolean');saveCheck(l.pair.includes(s.club)&&l.userSide===l.pair.indexOf(s.club)&&['Sec','Vent','Pluie'].includes(l.weather)&&saveInt(l.possession,0,1)&&saveNumber(l.territory,0,100));saveCheck(saveArray(l.tactics,2)&&l.tactics.length===2&&l.tactics.every(k=>TACTICS[k]));saveCheck(saveArray(l.events,1000)&&l.events.every(e=>saveObject(e)&&saveNumber(e.min,0,l.flowVersion===1?240:80)&&(e.period===undefined||[1,2].includes(e.period))&&typeof e.text==='string'));stats(l.stats);saveCheck(saveArray(l.sheets,2)&&l.sheets.length===2);l.sheets.forEach((sh,i)=>{saveCheck(saveObject(sh));const ids=new Set(s.clubs[l.pair[i]].players.map(p=>p.id));refs(sh.on,15,ids,true);refs(sh.initial,15,ids,true);sh.on.forEach((id,j)=>saveCheck(id===null||slotEligible(s.clubs[l.pair[i]].players.find(p=>p.id===id),j)||savedEmergencyPosition(l,i,id,j,l.events.length-1)));saveCheck(saveArray(sh.bench,l.rulesProfile?23:8)&&saveArray(sh.used,23)&&saveArray(sh.cards,15)&&saveArray(sh.sentOff,15)&&saveObject(sh.minutes)&&saveObject(sh.yellowCounts)&&saveInt(sh.subs,0,l.frontRowVersion===1?100:l.rulesProfile?32:8));for(let a of [sh.bench,sh.used,sh.sentOff]){saveCheck(new Set(a).size===a.length);a.forEach(id=>saveCheck(saveId(id)&&ids.has(id)))}if(!l.rulesProfile)saveCheck(sh.bench.every(id=>!sh.used.includes(id)));sh.cards.forEach(c=>saveCheck(saveObject(c)&&ids.has(c.id)&&saveNumber(c.until,0,l.flowVersion===1?260:100)));for(let [id,n] of Object.entries(sh.minutes))saveCheck(ids.has(id)&&saveNumber(n,0,l.flowVersion===1?240:120));for(let [id,n] of Object.entries(sh.yellowCounts))saveCheck(ids.has(id)&&saveInt(n,0,2));});saveCheck(saveArray(l.subs,l.frontRowVersion===1?200:l.rulesProfile?64:16));l.subs.forEach(x=>saveCheck(saveObject(x)&&saveInt(x.side,0,1)&&saveNumber(x.minute,0,l.flowVersion===1?240:80)&&saveId(x.in)&&saveId(x.out)&&x.minute<=l.minute));if(l.devBaseline){saveCheck(saveArray(l.devBaseline,2)&&l.devBaseline.length===2);l.devBaseline.forEach((b,i)=>{saveCheck(saveObject(b));for(let [id,n] of Object.entries(b))saveCheck(s.clubs[l.pair[i]].players.some(p=>p.id===id)&&saveNumber(n,0,l.flowVersion===1?240:120))})}validateMatchRules(l,s);validateRestartState(l,s);validateActionScenes(l,s);validateTacticalPlans(l);validateLivePlaybooks(l);validatePreparation(l,s,true);if(l.flowVersion===undefined)saveCheck(l.finished===(l.minute===80));else validateFlowState(l,s)}validateManager(s);validateManagerMobility(s);if(s.pressConference!==undefined){const pc=s.pressConference;saveCheck(saveObject(pc)&&saveArray(pc.history,500),'Historique de conférence invalide.');saveCheck(pc.history.every(h=>saveObject(h)&&saveId(h.id)&&saveInt(h.season,1,1000)&&saveInt(h.week,0,100)&&/^r[0-4]$/.test(h.answerId)&&h.season<=s.season),'Historique de conférence incohérent.');if(pc.week!==undefined)saveCheck(saveInt(pc.week,0,100));if(pc.season!==undefined)saveCheck(saveInt(pc.season,1,s.season));if(pc.club!==undefined)saveCheck(saveInt(pc.club,0,s.clubs.length-1));}
+if(s.live){const l=s.live;result(l);if(l.aiLevel!==undefined)saveCheck(Object.keys(DIFFICULTIES).includes(l.aiLevel));if(l.balanceVersion!==undefined)saveCheck([1,2].includes(l.balanceVersion));if(l.physicalLoadVersion!==undefined)saveCheck(l.physicalLoadVersion===1);if(l.combiVersion!==undefined)saveCheck(l.combiVersion===1);if(l.combiLu!==undefined)saveCheck(saveArray(l.combiLu,2)&&l.combiLu.length===2&&l.combiLu.every(c=>saveObject(c)&&Object.entries(c).every(([k,v])=>['touche','main','melee'].includes(k)&&saveInt(v,0,200))));if(l.derbyVersion!==undefined)saveCheck(l.derbyVersion===1&&Number.isFinite(l.derby?.tension));if(l.quickTapVersion!==undefined)saveCheck(l.quickTapVersion===1);if(l.chronoVersion!==undefined)saveCheck(l.chronoVersion===1&&l.chrono&&typeof l.chrono==='object'&&Number.isFinite(l.chrono.prochaine)&&Number.isFinite(l.chrono.arret)&&saveInt(l.chrono.actions,0,400)&&(l.chrono.relance===null||saveArray(l.chrono.relance,4)&&l.chrono.relance.length===4));else saveCheck(l.chrono===undefined);if(l.endPeriodVersion!==undefined)saveCheck(l.endPeriodVersion===1,'Version de fin de période invalide.');if(l.sirene!==undefined)saveCheck(l.endPeriodVersion===1&&saveInt(l.sirene,40,240)&&l.sirene<=l.minute,'Sirène de fin de période invalide.');if(l.essaisVersion!==undefined)saveCheck(l.essaisVersion===1);if(l.penalitesVersion!==undefined)saveCheck(l.penalitesVersion===1);if(l.arbitrageVersion!==undefined)saveCheck(l.arbitrageVersion===1&&l.stats.every(st=>st.penaltyFamilies!==undefined));if(l.staffJudgementVersion!==undefined)saveCheck(saveStaffJudgementLive(l),'Jugement du staff du match invalide.');if(l.staffJudgementSubs!==undefined)saveCheck((l.staffJudgementSubs===1||l.staffJudgementSubs===2)&&l.staffJudgementVersion===1,'Jugement du staff du match invalide.');if(l.playerRolesVersion!==undefined)saveCheck(l.playerRolesVersion===1&&saveArray(l.playerRoles,2)&&l.playerRoles.length===2&&l.playerRoles.every(r=>savePlayerRoles(r,false)));else saveCheck(l.playerRoles===undefined);if(l.quickTaps!==undefined)saveCheck(l.quickTapVersion===1&&saveArray(l.quickTaps,2)&&l.quickTaps.length===2&&l.quickTaps.every(n=>saveInt(n,0,200)));if(l.developmentFocusVersion!==undefined)saveCheck(l.developmentFocusVersion===1);if(l.collectivePrepVersion!==undefined){saveCheck(l.collectivePrepVersion===1);validateCollectiveSnapshot(l.collectivePreparation,s)}else saveCheck(l.collectivePreparation===undefined);if(l.physicalLoadRecorded!==undefined)saveCheck(l.physicalLoadVersion===1&&typeof l.physicalLoadRecorded==='boolean');if(l.numericalAiVersion!==undefined)saveCheck(l.numericalAiVersion===1&&l.balanceVersion===2&&l.tacticalVersion===1&&l.managerMemory!==undefined);if(l.penaltyPolicies!==undefined)saveCheck(saveArray(l.penaltyPolicies,2)&&l.penaltyPolicies.length===2&&l.penaltyPolicies.every(p=>Object.keys(PENALTY_POLICIES).includes(p)));if(l.managerMemory!==undefined){saveCheck(saveArray(l.managerMemory,2)&&l.managerMemory.length===2);l.managerMemory.forEach(m=>{saveCheck(saveObject(m)&&saveNumber(m.lastSub,-10,l.flowVersion===1?240:80)&&saveNumber(m.lastReview,0,l.flowVersion===1?240:80));if(l.numericalAiVersion===1){saveCheck(saveInt(m.lastCardDiff,-15,15));saveCheck(m.cardBase===null||saveObject(m.cardBase)&&Object.keys(TACTICS).includes(m.cardBase.attack)&&Object.keys(DEFENCES).includes(m.cardBase.defence))}else saveCheck(m.lastCardDiff===undefined&&m.cardBase===undefined)})}saveCheck(l.engine===2&&saveInt(l.minute,0,l.flowVersion===1?240:80)&&typeof l.finished==='boolean'&&typeof l.paused==='boolean'&&typeof l.halftime==='boolean');saveCheck(l.pair.includes(s.club)&&l.userSide===l.pair.indexOf(s.club)&&['Sec','Vent','Pluie'].includes(l.weather)&&saveInt(l.possession,0,1)&&saveNumber(l.territory,0,100));saveCheck(saveArray(l.tactics,2)&&l.tactics.length===2&&l.tactics.every(k=>TACTICS[k]));saveCheck(saveArray(l.events,1000)&&l.events.every(e=>saveObject(e)&&saveNumber(e.min,0,l.flowVersion===1?240:80)&&(e.period===undefined||[1,2].includes(e.period))&&typeof e.text==='string'));stats(l.stats);saveCheck(saveArray(l.sheets,2)&&l.sheets.length===2);l.sheets.forEach((sh,i)=>{saveCheck(saveObject(sh));const ids=new Set(s.clubs[l.pair[i]].players.map(p=>p.id));refs(sh.on,15,ids,true);refs(sh.initial,15,ids,true);sh.on.forEach((id,j)=>saveCheck(id===null||slotEligible(s.clubs[l.pair[i]].players.find(p=>p.id===id),j)));saveCheck(saveArray(sh.bench,l.rulesProfile?23:8)&&saveArray(sh.used,23)&&saveArray(sh.cards,15)&&saveArray(sh.sentOff,15)&&saveObject(sh.minutes)&&saveObject(sh.yellowCounts)&&saveInt(sh.subs,0,l.frontRowVersion===1?100:l.rulesProfile?32:8));for(let a of [sh.bench,sh.used,sh.sentOff]){saveCheck(new Set(a).size===a.length);a.forEach(id=>saveCheck(saveId(id)&&ids.has(id)))}if(!l.rulesProfile)saveCheck(sh.bench.every(id=>!sh.used.includes(id)));sh.cards.forEach(c=>saveCheck(saveObject(c)&&ids.has(c.id)&&saveNumber(c.until,0,l.flowVersion===1?260:100)));for(let [id,n] of Object.entries(sh.minutes))saveCheck(ids.has(id)&&saveNumber(n,0,l.flowVersion===1?240:120));for(let [id,n] of Object.entries(sh.yellowCounts))saveCheck(ids.has(id)&&saveInt(n,0,2));});saveCheck(saveArray(l.subs,l.frontRowVersion===1?200:l.rulesProfile?64:16));l.subs.forEach(x=>saveCheck(saveObject(x)&&saveInt(x.side,0,1)&&saveNumber(x.minute,0,l.flowVersion===1?240:80)&&saveId(x.in)&&saveId(x.out)&&x.minute<=l.minute));if(l.devBaseline){saveCheck(saveArray(l.devBaseline,2)&&l.devBaseline.length===2);l.devBaseline.forEach((b,i)=>{saveCheck(saveObject(b));for(let [id,n] of Object.entries(b))saveCheck(s.clubs[l.pair[i]].players.some(p=>p.id===id)&&saveNumber(n,0,l.flowVersion===1?240:120))})}validateMatchRules(l,s);validateRestartState(l,s);validateActionScenes(l,s);validateTacticalPlans(l);validateLivePlaybooks(l);validatePreparation(l,s,true);if(l.flowVersion===undefined)saveCheck(l.finished===(l.minute===80));else validateFlowState(l,s)}validateManager(s);validateManagerMobility(s);if(s.pressConference!==undefined){const pc=s.pressConference;saveCheck(saveObject(pc)&&saveArray(pc.history,500),'Historique de conférence invalide.');saveCheck(pc.history.every(h=>saveObject(h)&&saveId(h.id)&&saveInt(h.season,1,1000)&&saveInt(h.week,0,100)&&/^r[0-4]$/.test(h.answerId)&&h.season<=s.season),'Historique de conférence incohérent.');if(pc.week!==undefined)saveCheck(saveInt(pc.week,0,100));if(pc.season!==undefined)saveCheck(saveInt(pc.season,1,s.season));if(pc.club!==undefined)saveCheck(saveInt(pc.club,0,s.clubs.length-1));}
 if(s.pressRelations!==undefined){saveCheck(typeof CDPressRelations==='object','Module presse requis pour cette sauvegarde.');CDPressRelations.validate(s.pressRelations);const p=s.pressRelations;saveCheck(/^club-[0-9]+$/.test(p.clubId)&&p.season<=s.season&&p.week<=saveRoundLimit(s)&&p.stories.length<=40&&p.history.length<=500&&p.used.length<=500&&p.stories.every(e=>saveObject(e)&&CDPressRelations.topics.includes(e.topic)&&CDPressRelations.tones.includes(e.tone)),'Carrière presse incohérente.')}if(france)CDFranceSaveValidation.validate(s);if(world){saveCheck(s.phase!=='ended'||typeof s.ending==='string');CDWorldCareer.validate(s);}return s}
 function saveChecksum(state){const text=JSON.stringify(state),multiply=Math.imul;let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=multiply(h,16777619)}return (h>>>0).toString(16).padStart(8,'0')}
 // Même empreinte, sur un texte déjà sérialisé (createSaveDocument) : évite une seconde sérialisation de l'état.
@@ -763,7 +682,6 @@ function parseSaveObject(doc,bytes){
  // L'empreinte porte sur le fichier tel qu'exporté : la validation peut migrer
  // une ancienne carrière (identifiants de journalistes renommés, par exemple).
  const exportedChecksum=saveChecksum(doc.state);
- migrateRecalledFrontDonor(doc.state?.live,doc.state);
  if(typeof nativeSystems!=='undefined')nativeSystems.domain('press').repairArchivedDelegations(doc.state);
  validateCareer(doc.state);
  saveCheck(exportedChecksum===doc.checksum,'Le fichier a été modifié ou endommagé depuis son export.');
@@ -786,7 +704,7 @@ function backupDocument(){try{const text=gameStorage.getItem('bdt-before-import'
 function reviewBackup(){pendingSave=backupDocument();if(!pendingSave){toast('Aucune copie de secours valide disponible sur ce navigateur.');return}showImportReview(true)}
 function exportBackup(){try{const doc=backupDocument();saveCheck(!!doc,'Aucune copie de secours disponible.');downloadSaveDocument(doc.exportVersion===3?compactSaveDocument(doc)||doc:doc.exportVersion===2?compactChampDocument(doc):doc)}catch(e){toast(e.message)}}
 function savesView(){const backup=backupDocument();let date=gameStorage.offline?'Aucun export enregistré sur cet ordinateur':'Aucun export enregistré sur ce navigateur';try{const last=gameStorage.getItem('bdt-exported-at');if(last&&Number.isFinite(Date.parse(last)))date=new Date(last).toLocaleString('fr-FR')}catch(e){}return heading('EMPORTER SA CARRIÈRE','Tes sauvegardes.','Un fichier JSON pour changer d’ordinateur ou conserver un point de retour.')+`${offlineStorageInfo()}<div class="grid"><div class="stack"><div class="card"><h2>Exporter la carrière</h2><p>${club().name} · Saison ${(typeof libelleSaison==='function'?libelleSaison:String)(S.season)} · ${label()}. L’export contient les joueurs, contrats, finances, jeunes, résultats et le match en cours.</p><button class="primary" onclick="exportCareer()">Télécharger la sauvegarde JSON ↓</button><p class="help">Dernier export : ${date}. Si un match est en cours, le fichier permettra de le reprendre en pause.</p></div><div class="card"><h2>Importer une carrière</h2><p>Choisis un fichier exporté depuis Cadrage Débordement. Son contenu est vérifié avant de te présenter la carrière à restaurer.</p><button class="dark" onclick="openImportPicker()">Choisir un fichier JSON ↑</button><p class="help">8 Mio UTF-8 maximum. La carrière actuelle reste ouverte tant que tu n’as pas confirmé le remplacement.</p></div></div><div class="stack"><div class="card"><h2>Revenir après un import</h2><p>${backup?`Copie disponible : ${backup.state.clubs[backup.state.club].name} · saison ${(typeof libelleSaison==='function'?libelleSaison:String)(backup.state.season)}.`:'Une copie de la carrière remplacée sera créée ici lors du prochain import.'}</p><div class="contractactions"><button onclick="reviewBackup()" ${backup?'':'disabled'}>Examiner et restaurer la copie</button><button class="small" onclick="exportBackup()" ${backup?'':'disabled'}>Télécharger la copie ↓</button></div></div><div class="card"><h2>À conserver de ton côté</h2><p>${gameStorage.offline?'La sauvegarde automatique et la copie de secours restent dans le dossier de données de cette application.':'La sauvegarde automatique et la copie de secours restent dans ce navigateur.'} Leur effacement supprime ces copies locales : garde un fichier exporté pour protéger ta progression.</p><p>Le fichier importé est traité sur ton appareil. Il n’y a pas de synchronisation automatique entre ordinateurs.</p>${lastSaveError?'<div class="notice danger">La sauvegarde locale a échoué. Exporte ta carrière avant de quitter le jeu.</div>':''}</div></div></div>`}
-function bootSavedCareer(){if(loadSaveFailure&&loadedSaveText){try{gameStorage.setItem('bdt-recovery-invalid',loadedSaveText)}catch(e){}}try{migrateGame();if(S){migrateRecalledFrontDonor(S.live);validateCareer(S)}}catch(e){if(loadedSaveText){try{gameStorage.setItem('bdt-recovery-invalid',loadedSaveText)}catch(ignore){}}S=null;loadSaveFailure='La sauvegarde locale est illisible. Tu peux importer un fichier exporté pour retrouver ta carrière.'}validatingStartup=false;if(S)save();if(S?.live)view='match';render()}
+function bootSavedCareer(){if(loadSaveFailure&&loadedSaveText){try{gameStorage.setItem('bdt-recovery-invalid',loadedSaveText)}catch(e){}}try{migrateGame();if(S)validateCareer(S)}catch(e){if(loadedSaveText){try{gameStorage.setItem('bdt-recovery-invalid',loadedSaveText)}catch(ignore){}}S=null;loadSaveFailure='La sauvegarde locale est illisible. Tu peux importer un fichier exporté pour retrouver ta carrière.'}validatingStartup=false;if(S)save();if(S?.live)view='match';render()}
 
 
 function validatePopulationPolicy(s){

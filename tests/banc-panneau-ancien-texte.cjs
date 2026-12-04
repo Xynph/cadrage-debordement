@@ -28,6 +28,8 @@ try {
   const banc = panneau(jeu, 1);
   assert.equal(banc.banc, 1);
   assert.ok(banc.html.includes('8 CHANGEMENTS RESTANTS') && banc.html.includes('Huit remplacements définitifs.'), 'banc v1 : ses textes');
-  assert.ok(banc.html.includes('Le joueur désigné peut revenir quand les conditions du carton le permettent.'), 'banc v1 : son aide');
+  // Première ligne : aide de main, sans la phrase des quatre retours tactiques que le banc v1 n'a plus.
+  assert.ok(banc.html.includes('le staff organise automatiquement l’entrée d’un spécialiste et désigne le joueur à sortir.</p>'), 'banc v1 : aide de la première ligne');
+  assert.ok(!/quatre retours tactiques|Le joueur désigné peut revenir/.test(banc.html), 'banc v1 : ni retours tactiques ni retour du désigné');
   console.log('Panneau du banc : textes de main en ancien régime, textes du banc v1 sinon.');
 } finally { jeu.close(); }

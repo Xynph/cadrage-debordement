@@ -15,10 +15,9 @@ for(const slot of [0,1,2]){
 let t=fixture(),run=t.run;
 run('var first=sh.on[0],reserve=sh.bench.find(id=>slotEligible(player(id),0));makeSub(l,side,0,reserve);makeSub(l,side,0,first);makeSub(l,side,1,sh.bench.find(id=>slotEligible(player(id),1)));for(var i=0;i<3;i++)makeSub(l,side,1,sh.bench.find(id=>slotEligible(player(id),1)));l.minute=10;giveMatchCard(l,side,reserve);prepareFrontRows(l)');
 assert.equal(run('sh.tacticalReturns'),0);assert.equal(run('sh.on[0]===first'),true);valid(run);expire(run,20);assert.equal(run('sh.tacticalReturns'),0);assert.equal(run('activePlayers(l,side).length'),15);valid(run);
-// accord du directeur, 03/12 : 8 remplacements définitifs (décision de Léo)
-// The nominated player can replace another player during the exclusion; the card still costs a place.
+// The nominated player cannot come back early during a temporary exclusion, even at another eligible position.
 t=fixture();run=t.run;run('sh.on.forEach(id=>player(id).condition=100);var donorId=sh.on[11];player(donorId).condition=12;l.minute=10;giveMatchCard(l,side,sh.on[0]);prepareFrontRows(l)');
-assert.equal(run('sh.front.held[0].id===donorId'),true);assert.equal(run('makeSub(l,side,12,donorId)'),true);assert.equal(run('activePlayers(l,side).length'),14);valid(run);
+assert.equal(run('sh.front.held[0].id===donorId'),true);assert.equal(run('makeSub(l,side,12,donorId)'),false);valid(run);
 // Two suspended specialists at the same post: 12 players, uncontested, no shove, turnover or scrum-generated try.
 t=fixture();run=t.run;run('var a=sh.on[0];l.minute=10;giveMatchCard(l,side,a);prepareFrontRows(l);var b=sh.on[0];l.minute=12;giveMatchCard(l,side,b);prepareFrontRows(l);l.territory=90;l.possession=side;var score=l.score.join(),won=l.stats[side].scrumsWon;grantSetPiece(l,"scrum",side,l.territory,"knock-on",1-side)');
 assert.equal(run('activePlayers(l,side).length'),12);assert.equal(run('sh.front.uncontested'),true);assert.equal(run('l.uncontestedScrums[side]'),1);assert.equal(run('uncontestedParticipants(l,side).length'),8);assert.equal(run('uncontestedParticipants(l,1-side).length'),8);assert.equal(run('new Set(uncontestedParticipants(l,side)).size'),8);assert.equal(run('l.possession'),run('side'));assert.equal(run('l.score.join()'),run('score'));assert.equal(run('l.territory'),90);assert.equal(run('l.stats[side].scrumsWon'),run('won+1'));valid(run);

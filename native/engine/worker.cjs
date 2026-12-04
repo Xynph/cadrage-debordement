@@ -471,7 +471,7 @@ function createBridge(options={}){
   // Deux clubs renommés (ids 34 et 81) : la sauvegarde exige les noms de l'édition, une partie plus ancienne les reprend.
   run('{const verifier=validateCareer;validateCareer=s=>{if(s?.worldMode&&Array.isArray(s.clubs)){const clubs=CDWorldCareer.edition(s)?.registry.clubs;for(const id of [34,81]){const c=s.clubs[id],r=clubs?.[id];if(c&&r){c.name=r.name;c.abbr=r.abbr;}}}return verifier(s);};}');
   try{
-   run("if(loadSaveFailure)throw Error(loadSaveFailure);if(S){nativeSystems.domain('press').repairArchivedDelegations(S);migrateRecalledFrontDonor(S.live);validateCareer(S);}");
+   run("if(loadSaveFailure)throw Error(loadSaveFailure);if(S){nativeSystems.domain('press').repairArchivedDelegations(S);validateCareer(S);}");
    // Une carrière abîmée passe directement en récupération, avant toute suppression (purgeLegacyCareers).
    if(!legacyModes&&!profileError&&purgeLegacyCareers(peek('S'),state=>{
     ctx.nativeLegacyCandidate=state;
