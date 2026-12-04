@@ -1,0 +1,16 @@
+tests/bilan-declin-monde.cjs
+tests/bilan-declin-reprise-monde.cjs
+tests/bilan-entrainement-reprise-monde.cjs
+tests/bilan-lecture-seule-monde.cjs
+tests/bilan-releve-priorite-monde.cjs
+tests/potentiel-reprise-export-base-monde.cjs
+tests/prolongation-reprise-bareme-monde.cjs
+tests/renfort-declin-borne-monde.cjs
+tests/renfort-plancher-vieillissement-monde.cjs
+tests/renfort-vieillissement-monde.cjs
+tests/world-academy-intake-cap.cjs
+tests/world-academy-intake-prodige-protege.cjs
+tests/world-academy-intake-prodigy.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/reprise-journal-main-dettes.cjs
+tests/reprise-journal-roles-staff.cjs
