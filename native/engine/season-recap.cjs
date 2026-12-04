@@ -124,9 +124,9 @@ module.exports=function nativeSeasonRecapFactory(){
 
  // Verdict : titre, finale, montée/descente (composition de la saison suivante), sinon dernière rencontre à élimination.
  function verdictOf(ctx){
-  const {league,clubId,regularRank,zoneKind,knockouts,nextLeague,leagueId,leagueSize,hasPlayoffZones}=ctx;
-  if(league.champion===clubId)return 'champion';
-  if(league.finalist===clubId)return 'finalist';
+  const {champion,finalist,clubId,regularRank,zoneKind,knockouts,nextLeague,leagueId,leagueSize,hasPlayoffZones}=ctx;
+  if(champion===clubId)return 'champion';
+  if(finalist===clubId)return 'finalist';
   if(nextLeague&&nextLeague!==leagueId)return regularRank<=leagueSize/2?'promoted':'relegated';
   const last=knockouts[knockouts.length-1];
   if(last){
@@ -188,7 +188,9 @@ module.exports=function nativeSeasonRecapFactory(){
   const next=id=>S.worldMode.nationale?.movement?.[id]||S.worldMode.movement?.[id]||S.worldMode.japan?.movement?.[id]||null;
   const ids=Object.keys(S.worldMode.leagues);
   const nextLeague=ids.find(id=>{const n=next(id);return Array.isArray(n)&&n.includes(clubId);})||null;
-  const code=verdictOf({league,clubId,regularRank,zoneKind,knockouts,nextLeague,leagueId,leagueSize,
+  // En D2 japonaise, finalist contient le 2e du classement, qualifié pour le barrage d’accession.
+  const finalist=leagueId==='jlo-d2'?null:league.finalist;
+  const code=verdictOf({champion:league.champion,finalist,clubId,regularRank,zoneKind,knockouts,nextLeague,leagueId,leagueSize,
    hasPlayoffZones:zones.some(z=>['playoff','bye'].includes(z.kind)),hasRelegation:zones.some(z=>String(z.kind).startsWith('relegation'))});
   let highlight=null;
   const finalMatch=knockouts.find(k=>k.phase==='final');
@@ -197,7 +199,7 @@ module.exports=function nativeSeasonRecapFactory(){
   else{const best=rounds.filter(r=>r.result==='V').sort((a,b)=>(b.score[0]-b.score[1])-(a.score[0]-a.score[1])||a.round-b.round)[0];if(best)highlight={phase:'league',label:'Journée '+best.round,opponent:best.opponent,home:best.home,neutral:best.neutral,score:best.score,won:true,reason:'Plus large victoire'};}
   if(highlight)highlight.venue=highlight.neutral?'Terrain neutre':highlight.home?(own.stadium||''):(S.clubs[highlight.opponent.id]?.stadium||'');
 
-  const standings=rowsFinal.map((r,i)=>({rank:i+1,club:club(r.id),won:r.won,drawn:r.drawn,lost:r.lost,diff:r.pf-r.pa,bonus:r.bonus,points:r.points,zone:r.zone?{kind:r.zone.kind,label:r.zone.label}:null,champion:league.champion===r.id,finalist:league.finalist===r.id,mine:r.id===clubId}));
+  const standings=rowsFinal.map((r,i)=>({rank:i+1,club:club(r.id),won:r.won,drawn:r.drawn,lost:r.lost,diff:r.pf-r.pa,bonus:r.bonus,points:r.points,zone:r.zone?{kind:r.zone.kind,label:r.zone.label}:null,champion:league.champion===r.id,finalist:finalist===r.id,mine:r.id===clubId}));
 
   // Joueurs : totaux de la saison (feuilles de match, toutes compétitions).
   const st=S.matchNotes,current=st&&st.saison===season;
@@ -248,7 +250,7 @@ module.exports=function nativeSeasonRecapFactory(){
   const mood=typeof budgetHumeur==='function'?budgetHumeur():null;
   const fans={mood:num(mood)?mood:null,moraleStart:groups.length?groups[0].morale:null,moraleEnd:groups.length?groups[groups.length-1].morale:null};
   const contracts=squad.filter(x=>Number.isInteger(x.p.contractEnd)&&x.p.contractEnd<=season).sort((a,b)=>b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1)).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne}));
-  const trophies=(S.careerManagement?.history||[]).filter(h=>h.type==='trophy'&&h.season===season&&h.clubId==='club-'+clubId).map(h=>h.label);
+   const trophies=(m.leagues||[]).filter(l=>l.champion?.id===clubId).map(l=>l.name);
 
   // Blessures survenues pendant la saison (S.blessuresSaison, compteur persisté ; absent : ancienne sauvegarde → zéro).
   const bs=S.blessuresSaison&&S.blessuresSaison.saison===season?S.blessuresSaison:null;

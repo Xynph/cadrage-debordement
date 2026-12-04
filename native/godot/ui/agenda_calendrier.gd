@@ -221,7 +221,9 @@ static func lignes_club(app: Control) -> Array:
 
 # ---------------------------------------------------------------- données : sélection
 
-static func _code_nation(res: Dictionary, domicile: bool) -> String:
+static func _code_nation(res: Dictionary, domicile: bool, nation: String) -> String:
+	var gagnant: Variant = res.get("winnerId")
+	if gagnant != null: return "V" if gagnant == nation else "D"
 	var nous := int(res.get("home" if domicile else "away", 0))
 	var eux := int(res.get("away" if domicile else "home", 0))
 	return "V" if nous > eux else "D" if nous < eux else "N"
@@ -234,39 +236,48 @@ static func lignes_nation(app: Control) -> Array:
 	var today: String = iv._today(app.model)
 	var sortie: Array = []
 	for edition: Dictionary in international.get("editions", []):
-		var titre: String = iv._edition_title(edition, iv._edition_year(edition))
-		var couleur: Color = iv.couleur_competition(str(edition.get("id", "")) + " " + str(edition.get("name", "")))
 		for f: Dictionary in edition.get("fixtures", []):
 			var hid := str(f.get("homeId", "")) if f.get("homeId") is String else ""
 			var aid := str(f.get("awayId", "")) if f.get("awayId") is String else ""
 			if hid != nation and aid != nation: continue
-			var domicile := hid == nation
-			var res: Variant = f.get("result")
-			var joue := res is Dictionary
-			var code := _code_nation(res, domicile) if joue else ""
-			var score := ""
-			if joue:
-				var nous := int(res.get("home" if domicile else "away", 0))
-				var eux := int(res.get("away" if domicile else "home", 0))
-				score = "%s – %s" % [GameSkin.n(nous), GameSkin.n(eux)]
-			var phase := str(f.get("phase", ""))
-			var etiquette := "J%d" % int(f.get("round", 0)) if phase == "league" and f.get("round") != null else "Test" if phase == "test" else ClubViews.phase_name(phase)
-			if f.get("pool") is String and not str(f.get("pool")).is_empty(): etiquette += " · Poule " + str(f.get("pool"))
-			var genre := "neutral" if bool(f.get("neutralVenue", false)) else "home" if domicile else "away"
-			var h: Dictionary = {"id": hid, "nom": str(noms.get(hid, hid)) if not hid.is_empty() else "À déterminer", "brut": iv.team_by_id(app.model, hid)}
-			var a: Dictionary = {"id": aid, "nom": str(noms.get(aid, aid)) if not aid.is_empty() else "À déterminer", "brut": iv.team_by_id(app.model, aid)}
-			sortie.append({
-				"genre": "nation", "id": str(f.get("id", "")), "iso": str(f.get("date", "")), "heure": str(f.get("kickoffLocal", "")) if f.get("kickoffLocal") is String else "",
-				"phase": etiquette, "comp_cle": str(edition.get("id", "")), "comp_nom": SelVue._sans_annee(titre), "couleur": couleur,
-				"joue": joue, "code": code, "score": score, "prochain": false, "lieu_genre": genre, "lieu": str(f.get("venue", "")) if f.get("venue") is String else "",
-				"dom": h, "ext": a, "adv": a if domicile else h, "brut": f, "nous": nation, "edition": edition,
-			})
+			sortie.append(ligne_rencontre(app, edition, f, noms, nation))
 	sortie.sort_custom(func(x: Dictionary, y: Dictionary): return str(x.iso) < str(y.iso) if str(x.iso) != str(y.iso) else str(x.id) < str(y.id))
 	for r: Dictionary in sortie:
 		if not bool(r.joue) and str(r.iso) >= today:
 			r.prochain = true
 			break
 	return sortie
+
+## Une rencontre d'une édition internationale, au format des lignes de l'agenda (petite fenêtre du match comprise).
+## Rencontre sans la nation gérée : pas de V / N / D, score lu domicile – extérieur.
+static func ligne_rencontre(app: Control, edition: Dictionary, f: Dictionary, noms: Dictionary, nation: String) -> Dictionary:
+	var iv := _iv()
+	var titre: String = iv._edition_title(edition, iv._edition_year(edition))
+	var couleur: Color = iv.couleur_competition(str(edition.get("id", "")) + " " + str(edition.get("name", "")))
+	var hid := str(f.get("homeId", "")) if f.get("homeId") is String else ""
+	var aid := str(f.get("awayId", "")) if f.get("awayId") is String else ""
+	var a_nous := hid == nation or aid == nation
+	var domicile := hid == nation or not a_nous
+	var res: Variant = f.get("result")
+	var joue := res is Dictionary
+	var code := _code_nation(res, domicile, nation) if joue and a_nous else ""
+	var score := ""
+	if joue:
+		var nous := int(res.get("home" if domicile else "away", 0))
+		var eux := int(res.get("away" if domicile else "home", 0))
+		score = "%s – %s" % [GameSkin.n(nous), GameSkin.n(eux)]
+	var phase := str(f.get("phase", ""))
+	var etiquette := "J%d" % int(f.get("round", 0)) if phase == "league" and f.get("round") != null else "Test" if phase == "test" else ClubViews.phase_name(phase)
+	if f.get("pool") is String and not str(f.get("pool")).is_empty(): etiquette += " · Poule " + str(f.get("pool"))
+	var genre := "neutral" if bool(f.get("neutralVenue", false)) else "home" if domicile else "away"
+	var h: Dictionary = {"id": hid, "nom": str(noms.get(hid, hid)) if not hid.is_empty() else "À déterminer", "brut": iv.team_by_id(app.model, hid)}
+	var a: Dictionary = {"id": aid, "nom": str(noms.get(aid, aid)) if not aid.is_empty() else "À déterminer", "brut": iv.team_by_id(app.model, aid)}
+	return {
+		"genre": "nation", "id": str(f.get("id", "")), "iso": str(f.get("date", "")), "heure": str(f.get("kickoffLocal", "")) if f.get("kickoffLocal") is String else "",
+		"phase": etiquette, "comp_cle": str(edition.get("id", "")), "comp_nom": SelVue._sans_annee(titre), "couleur": couleur,
+		"joue": joue, "code": code, "score": score, "prochain": false, "lieu_genre": genre, "lieu": str(f.get("venue", "")) if f.get("venue") is String else "",
+		"dom": h, "ext": a, "adv": a if domicile else h, "brut": f, "nous": nation, "edition": edition,
+	}
 
 static func _filtrer(app: Control, lignes: Array) -> Array:
 	var f := str(Visuel._etat(app, "agenda").filtre)
@@ -603,14 +614,12 @@ static func nation(app: Control) -> Control:
 	var lignes := lignes_nation(app)
 	var ajouts: Array = []
 	var competitions := Visuel._pilule("Compétitions", Charte.CONFIANCE, func():
-		app.management_ui.international_section = "editions"
-		app._navigate("Sélections"), "InternationalCalendarCompetitions", "trophy", 19)
+		app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "editions"}), "InternationalCalendarCompetitions", "trophy", 19)
 	competitions.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
 	ajouts.append(competitions)
 	if not iv._editable_fixture(app.model).is_empty() and not iv.Sheet.slots(app.model.get("international", {})).is_empty():
 		var feuille := Visuel._pilule("Feuille de match", Charte.REPOS, func():
-			app.management_ui.international_section = "sheet"
-			app._navigate("Sélections"), "InternationalSheetOpen", "folder", 19)
+			app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"}), "InternationalSheetOpen", "folder", 19)
 		feuille.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
 		ajouts.append(feuille)
 	elif not iv.current_fixture(app.model).is_empty():
@@ -743,7 +752,7 @@ static func _detail(app: Control, r: Dictionary) -> void:
 		flux.add_child(Visuel._puce(str(r.phase), r.couleur, "trophy", 22))
 		var brut: Dictionary = r.brut
 		if str(r.genre) == "club": _pastilles_club(flux, brut)
-		else: _pastilles_nation(flux, brut)
+		else: _pastilles_nation(flux, brut, {str(r.dom.id): r.dom.nom, str(r.ext.id): r.ext.nom})
 		# Liens : la fiche adverse et la compétition.
 		var liens := C.h(10)
 		col.add_child(liens)
@@ -758,13 +767,17 @@ static func _detail(app: Control, r: Dictionary) -> void:
 		else:
 			var k := Visuel._pilule("Compétition", r.couleur, func():
 				_fermer(app)
-				app.management_ui.international_section = "editions"
-				app._navigate("Sélections"), "AgendaDetailCompetition", "trophy", 20)
+				var etat: Dictionary = app.management_ui.get("international_editions", {})
+				app.navigation_controller.open_entity({
+					"kind": "menu", "route": "Sélections", "section": "editions", "depuis_agenda": true,
+					"edition": {"year": _iv()._edition_year(r.edition), "edition": r.edition.id,
+						"page": 0, "pool": 0, "mode": etat.get("mode", 0)},
+				}), "AgendaDetailCompetition", "trophy", 20)
 			k.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
 			liens.add_child(k))
 
 static func _heure_ou_vs(r: Dictionary) -> String:
-	return str(r.heure) if not str(r.heure).is_empty() else "vs"
+	return str(r.heure) if not str(r.heure).is_empty() else "contre"
 
 static func _pastilles_club(flux: HFlowContainer, f: Dictionary) -> void:
 	var source := str(f.get("dateSource", ""))
@@ -780,7 +793,11 @@ static func _pastilles_club(flux: HFlowContainer, f: Dictionary) -> void:
 		var nom := GameSkin.club_name(f.get("home", {})) if f.get("home", {}).get("id") == gagnant else GameSkin.club_name(f.get("away", {}))
 		flux.add_child(Visuel._puce("Qualifié · " + nom, Charte.GAIN, "check", 20))
 
-static func _pastilles_nation(flux: HFlowContainer, f: Dictionary) -> void:
+static func _pastilles_nation(flux: HFlowContainer, f: Dictionary, noms: Dictionary = {}) -> void:
 	var res: Variant = f.get("result")
 	if res is Dictionary and res.get("homeTries") != null and res.get("awayTries") != null:
 		flux.add_child(Visuel._puce("Essais %d – %d" % [int(res.homeTries), int(res.awayTries)], Charte.CONDITION, "ball", 20))
+	# Égalité départagée aux tirs au but (result.winnerId) : « (t.a.b.) » accolé au vainqueur (choix de Léo du 03/12/2026).
+	if res is Dictionary and res.get("winnerId") != null and int(res.get("home", 0)) == int(res.get("away", 0)):
+		var id := str(res.winnerId)
+		flux.add_child(Visuel._puce(str(noms.get(id, id)) + " (t.a.b.)", Charte.GAIN, "", 20))

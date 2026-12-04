@@ -30,8 +30,9 @@
  function quote(s,id,years,policy,bridge){
   const p=player(s,id),rule=POLICY[policy];
   if(!rule||!eligible(s,p,years)||!bridge||typeof bridge.reservation!=='function'||typeof bridge.fee!=='function')return null;
-  const minimum=bridge.reservation(p,'renew',years),fee=bridge.fee(p,'renew');
-  if(!Number.isFinite(minimum)||minimum<1000||minimum>100000||!Number.isFinite(fee)||fee<0)return null;
+  const brut=bridge.reservation(p,'renew',years),fee=bridge.fee(p,'renew');
+  const minimum=typeof contractRulesVersion==='function'&&contractRulesVersion()>=2?Math.min(brut,100000):brut;
+  if(!Number.isFinite(brut)||minimum<1000||minimum>100000||!Number.isFinite(fee)||fee<0)return null;
   const wage=Math.max(1000,Math.min(100000,policy==='ferme'?Math.floor(minimum*rule.ratio/100)*100:round100(minimum*rule.ratio)));
   const season=s.season+(s.phase==='ended'?1:0);
   const end=season+years-1;
@@ -40,7 +41,7 @@
    deltaWeek:wage-p.salary,deltaSeason:(wage-p.salary)*(s.franceMode?.version===1?34:29),
    totalCommitment:wage*(s.franceMode?.version===1?34:29)*years+fee,
    cashAfter:s.clubs[s.club].cash-fee,affordable:s.clubs[s.club].cash>=fee,
-   likely:wage>=minimum?'Accord de principe probable':'Contre-offre probable',
+   likely:wage>=brut?'Accord de principe probable':'Contre-offre probable',
    attempts:s.economy.talks?.[String(s.season)+':'+String(s.economy.week)+':renew:'+id]?.attempts||0};
  }
  function history(s){return Array.isArray(s?.v71AgentDesk?.history)?s.v71AgentDesk.history:[];}

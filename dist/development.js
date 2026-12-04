@@ -33,12 +33,17 @@ function avisKine(p){const charge=physicalLoadValue(p),c=Number(p.condition)||0;
 function appliquerAvisKine(){if(!S||S.live||S.trained||S.phase==='ended')return -1;let n=0;for(const p of club().players){if(p.injury>0)continue;const avis=avisKine(p);if(physicalModeFor(p,S.club)===avis)continue;ensurePhysicalLoad(p).plan=intensiteAutoPour(p)===avis?'collective':avis;n++}save();render();return n}
 function physicalState(p){return p.physicalLoad&&p.physicalLoad.version===1?p.physicalLoad:{version:1,fatigue:0,plan:'collective'}}
 function ensurePhysicalLoad(p){if(!p.physicalLoad)p.physicalLoad={version:1,fatigue:0,plan:'collective'};return p.physicalLoad}
+function setPhysicalPlan(p,plan){
+ const load=ensurePhysicalLoad(p);
+ load.plan=plan;
+ delete load.returnPlanAfterInjury;
+}
 function physicalLoadValue(p){return physicalState(p).fatigue}
 function physicalPlan(p){return physicalState(p).plan}
 function physicalModeFor(p,ci){if(p.injury)return 'repos';if(ci!==S.club)return physicalLoadValue(p)>=55||p.condition<60?'repos':'normal';const selected=physicalPlan(p);return selected==='collective'?intensiteAutoPour(p):selected}
 function physicalTrainingOutcome(p,mode){const injured=!!p.injury,selected=injured?'repos':mode,current=physicalLoadValue(p);const fatigue=clamp(current+(selected==='repos'?-20:selected==='normal'?-10:6),0,100);const base=injured?15:selected==='repos'?30:selected==='normal'?20:8;const reduction=Math.min(10,Math.floor(fatigue/10));return {fatigue,condition:clamp(p.condition+Math.max(0,base-reduction),injured?0:20,100)}}
 function applyPhysicalTraining(p,mode){const next=physicalTrainingOutcome(p,mode),state=ensurePhysicalLoad(p);state.fatigue=next.fatigue;p.condition=next.condition;return next}
-function setPhysicalTraining(id,plan){if(!S||S.live||S.trained||S.phase==='ended'||!Object.prototype.hasOwnProperty.call(PHYSICAL_PLANS,plan))return false;const p=player(id);if(!p)return false;ensurePhysicalLoad(p).plan=plan;save();render();return true}
+function setPhysicalTraining(id,plan){if(!S||S.live||S.trained||S.phase==='ended'||!Object.prototype.hasOwnProperty.call(PHYSICAL_PLANS,plan))return false;const p=player(id);if(!p)return false;setPhysicalPlan(p,plan);save();render();return true}
 function physicalLoadPreviewText(p){if(S.trained)return 'Séance déjà appliquée';const next=physicalTrainingOutcome(p,physicalModeFor(p,S.club));return 'Après séance : '+next.condition+' % de condition · charge '+next.fatigue+'/100'}
 function physicalStaffAdvice(){const high=starters().filter(p=>physicalLoadValue(p)>=45).sort((a,b)=>physicalLoadValue(b)-physicalLoadValue(a));if(high.length)return high.slice(0,2).map(p=>p.name+' ('+physicalLoadValue(p)+'/100)').join(', ')+' : charge cumulée élevée. Envisage récupération ou rotation avant le prochain match.';return mean(starters().map(p=>p.condition))<70?'Ton XV est fatigué. Privilégie la récupération et donne du temps de jeu aux remplaçants.':'Le groupe est prêt à travailler. Ajuste individuellement la charge des titulaires dans Effectif & 23.'}
 function physicalTrainingPreview(){const selected=starters().filter(p=>physicalLoadValue(p)>=35).sort((a,b)=>physicalLoadValue(b)-physicalLoadValue(a)).slice(0,3);return '<p class="help">Définis un mode collectif ici, puis des exceptions par joueur dans Effectif & 23. Projection avant match, hors minutes futures.</p>'+(selected.length?'<div class="physical-rotation-preview"><strong>À surveiller :</strong> '+selected.map(p=>p.name+' ('+physicalLoadValue(p)+'/100, '+physicalLoadPreviewText(p)+')').join(' · ')+'</div>':'')}

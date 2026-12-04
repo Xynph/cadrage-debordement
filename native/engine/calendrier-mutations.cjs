@@ -131,6 +131,31 @@ function preContratDates(anneeFin, R = REGLAGES) {
   return { debut: new Date(Date.UTC(anneeFin, m - P.moisAvantFin, 1)).toISOString().slice(0, 10), fin: anneeFin + '-' + P.finContrat, arrivee: anneeFin + '-' + P.arrivee };
 }
 const prime = (salaire, R = REGLAGES) => { const P = R.preContrats, pas = P.arrondi > 0 ? P.arrondi : 1; return Math.ceil(salaire * P.primeSemaines / pas) * pas; };
+
+const plafonnerSalaire = (salaire, plafond) => typeof salaire === 'number' && salaire > plafond ? plafond : salaire;
+
+// Reprendre les salaires promis, en conservant les primes et indemnités déjà réglées.
+function corrigerEngagements(s, plafond) {
+  if (!s?.worldMode) return false;
+  let corrige = false;
+  const borner = (liste, cle, enAttente) => {
+    if (!Array.isArray(liste)) return;
+    for (const accord of liste) {
+      if (!accord || !enAttente(accord)) continue;
+      const salaire = plafonnerSalaire(accord[cle], plafond);
+      if (salaire === accord[cle]) continue;
+      accord[cle] = salaire;
+      corrige = true;
+    }
+  };
+  const aVenir = x => x.saison >= s.season;
+  borner(s.calendrierMutations?.preContrats, 'salaire', x => aVenir(x) && ['signe', 'approche'].includes(x.etat));
+  borner(s.calendrierMutations?.ia, 'salaire', x => aVenir(x) && x.etat === 'signe');
+  borner(s.calendrierMutations?.accordsIA, 'salaire', aVenir);
+  borner(s.venteJoueurs?.accords, 'salary', x => x.sens === 'achat');
+  return corrige;
+}
+
 // Approche d'un autre club cette semaine ? Déterministe (graine, saison, semaine).
 const approcheTiree = (graine, saison, semaine, R = REGLAGES) => {
   const A = R.preContrats.approches;
@@ -337,6 +362,7 @@ function calExecuterPreContrats(){
  for(const x of st.preContrats){
   if(x.saison!==S.season||(x.etat!=='signe'&&x.etat!=='approche'))continue;
   if(x.clubId!==S.club){x.etat='tombe';continue;}
+  x.salaire=nativeCalendrierMutations.plafonnerSalaire(x.salaire,CONTRACT_MAX_WEEKLY_WAGE);
   if(x.sens==='depart'){
    const own=club(),p=own.players.find(q=>q.id===x.playerId),b=S.clubs[x.autreId];
    if(!p||!b||p.contractEnd>S.season){x.etat=p&&p.contractEnd>S.season?'annule':'tombe';continue;}
@@ -644,6 +670,7 @@ function calIAExecuter(){
  const placeSuivante=b=>professionalCapacity(b)-b.players.filter(q=>!(q.contractEnd!=null&&q.contractEnd<=S.season)).length;
  // paye : indemnité déjà passée à l'accord (décision de Léo du 20/11/2026) ; sinon (accord d'une sauvegarde antérieure) payée ici.
  const arriver=(p,s,b,salaire,annees,montant,paye)=>{
+  salaire=nativeCalendrierMutations.plafonnerSalaire(salaire,CONTRACT_MAX_WEEKLY_WAGE);
   s.players=s.players.filter(q=>q.id!==p.id);b.players.push(p);
   if(s.id===S.club){S.lineup=S.lineup.map(x=>x===p.id?null:x);S.reserves=S.reserves.map(x=>x===p.id?null:x);}
   if(montant>0&&!paye){b.cash-=montant;s.cash+=montant;}
@@ -746,4 +773,4 @@ function calCourriers(s,etat){
 }
 `;
 
-module.exports = Object.freeze({ REGLAGES, periode, libres, interclub, jokers, preContratDates, prime, approcheTiree, decaler, jourMois, calendrierClubs, plafondIndemnite, indemnite, toursClubs, BRANCHEMENT });
+module.exports = Object.freeze({ REGLAGES, periode, libres, interclub, jokers, preContratDates, prime, approcheTiree, decaler, jourMois, calendrierClubs, plafondIndemnite, indemnite, toursClubs, plafonnerSalaire, corrigerEngagements, BRANCHEMENT });

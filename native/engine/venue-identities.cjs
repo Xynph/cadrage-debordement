@@ -39,7 +39,7 @@ function defaultCatalogue(){return fallback||(fallback=catalogue(require('./venu
 
 // Manifeste importé : `venues`, liste de { id, name?, photo? }, au moins l'un
 // des deux. La photo suit exactement les contrôles des photos de stade des
-// clubs (venue-media.cjs), sauf le crédit seul admis ici : elle exige un pack atlas (schéma v3 ou v4).
+// clubs (venue-media.cjs) et exige un pack atlas (schéma v3 ou v4).
 function ingest(raw,cat,photoAssets,referenced){
  ensure(Array.isArray(raw)&&raw.length>0&&raw.length<=cat.venues.size,'lieux : liste invalide.');
  const out=Object.create(null);let named=0,pictured=0;
@@ -51,7 +51,7 @@ function ingest(raw,cat,photoAssets,referenced){
   if(item.name!==undefined){entry.name=label(item.name,'nom');named++;}
   if(item.photo!==undefined){
    ensure(photoAssets,'lieux : photo réservée aux packs atlas.');
-   entry.photo=photos.ingest({stadium:item.photo},photoAssets,referenced,{creditSeul:true}).stadium;pictured++;
+   entry.photo=photos.ingest({stadium:item.photo},photoAssets,referenced).stadium;pictured++;
   }
   out[item.id]=entry;
  }
@@ -64,7 +64,7 @@ function validateInstalled(venues,cat){
  for(const [id,item]of Object.entries(venues)){
   ensure(cat.venues.has(id)&&object(item)&&Object.keys(item).length>0&&Object.keys(item).every(k=>['name','photo'].includes(k)),'lieu installé inconnu.');
   if(item.name!==undefined)label(item.name,'nom installé');
-  if(item.photo!==undefined)photos.validateInstalled({stadium:item.photo},{creditSeul:true});
+  if(item.photo!==undefined)photos.validateInstalled({stadium:item.photo});
  }
  return venues;
 }

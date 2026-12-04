@@ -82,6 +82,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
 | Club, staff, stratégie, travail du club | `ui/immersive08/club_canvas.gd` (fichier public : `build`, `_header`, `_overview`) ← chaîne d'héritage, du bas vers le haut : `club_socle.gd` (préchargements, constantes, coche, liens, bandeau) ← `club_conseil.gd` (bandeau, conseil, objectif, bilans) ← `club_installations.gd` (installations, À décider, vestiaire, stade) ← `club_staff.gd` (Staff, Direction) ← `club_histoire.gd` (Histoire, Territoire, Infrastructures), `club_pages.gd`, `staff_services.gd` | `build` L1 (club_canvas) |
+| Infirmerie (rendez-vous médical) | `ui/contextual/medical_room_view.gd` ; jauge à tendance du duel de reprise : `ui/jauge_tendance.gd` | `update_frame`, `_dossier`, `_duel_reprise`, `_choisir_reprise` |
 | Fiche d'un club | `ui/immersive08/club_sheet_canvas.gd` | `open` L54, `build` L68 |
 | Finances : fichier principal (onglets, accès depuis les autres écrans, verdict, `build`, consts) | `ui/immersive08/finance_canvas.gd` ← ses morceaux ci-dessous | `build` ~L163 |
 | Finances : pièces graphiques communes (panneaux, textes, boutons, zones) | `ui/immersive08/finance_briques.gd` | `_panneau`, `_bouton`, `_zone` |
@@ -152,6 +153,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Rivalités | `ui/immersive08/rivalry_canvas.gd` | `build` L35 |
 | Europe | `ui/immersive08/europe_canvas.gd` | `build` L40 |
 | Sélections / nationale | `ui/international_view.gd`, `ui/national_sheet.gd` | `build`, `calendar` |
+| · Sélections › Compétitions › Rencontres (liste compacte, filtres, t.a.b.) | `ui/selections_rencontres.gd` (appelé par `international_view._editions`, mode 1 ; clic = `agenda_calendrier._detail`) | `vue`, `lignes`, `haut_entier` |
 
 ## Match
 | Écran | Fichier(s) | Entrée |
@@ -171,5 +173,6 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
 | Accueil, création, packs | `ui/entry_screens.gd`, `ui/immersive08/entry_canvas.gd`, `creation_canvas.gd`, `ui/creation_lignes.gd` (liste des clubs, étape 2 Options de carrière), `ui/pack_views.gd` | `build`, `etape1`, `etape2` |
+| · Dossier du club choisi en Monde | `ui/immersive08/creation_dossier_club.gd` (rangs, palmarès, photo, localisation) | `rangs`, `palmares`, `ajouter_photo`, `ajuster` |
 | Championnats suivis et vitesse estimée | `ui/league_detail_view.gd` (jauge commune et fenêtre), `ui/creation_lignes.gd` (options de carrière), `ui/creation_options/leagues.gd` (pays et logos), `ui/preferences_dialog.gd` (Réglages) | `gauge`, `open`, `_bloc_championnats`, `_fill` |
 | Intro, crédits | `intro/intro_sequence.gd`, `ui/credits_view.gd` | — |

@@ -105,7 +105,7 @@ function bootstrap(){
  const CDNativeAcademyGroups=(${academyGroups.toString()})();
  const nativeBaseValidator=validateCareer;
  validateCareer=state=>{
-  nativeSystems.domain('clubMail').migrerSignaturesLibres(state);
+  nativeSystems.domain('clubMail').migrerSignaturesLibres(state);CDStaffCareer.alignRoles(state);
   const result=nativeBaseValidator(state);nativeSystems.validate(state);if(state)CDNativeAcademyGroups.validate(state);return result;
  };
  nativeSystems.installHooks();

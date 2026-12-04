@@ -1,88 +1,229 @@
 'use strict';
-process.env.CD_MODES_HERITES='1'; // Anciens modes de carrière (non-Monde) : test à migrer vers le mode Monde.
-const {settleClubMeetings}=require('./helpers/club-meetings.cjs');
-const {refuseSavePublication}=require('./helpers/save-publication-refusal.cjs');
+const {ouvrir}=require('./helpers/carriere-monde.cjs');
 // Controlled incidents use the actual native rules; the worker receives valid saves.
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {test}=require('node:test'),{spawnSync}=require('node:child_process');
-const {context}=require('./france-harness.cjs'),{createBridge}=require('../native/engine/worker.cjs');
-const projection=require('../native/engine/model.cjs');
-const root=fs.mkdtempSync(path.join(os.tmpdir(),'cd-godot-final-fixes-'));
-let serial=0;
-function harness(club=29){const h=context();h.run(`const nativeModel=${projection.toString()};
- // Historical v1 fixture: preserve its real RNG/calendar baseline, not new v2 pools.
- const fixtureBaseAiSetup=aiRosterSetup;
- aiRosterSetup=function(){const result=fixtureBaseAiSetup();if(S?.aiRoster){S.aiRosterVersion=1;S.aiRoster.version=1;delete S.aiRoster.population;}return result;};
- start(${club},'france');`);assert.equal(h.run('S.aiRosterVersion'),1);assert.equal(h.run('S.aiRoster.population'),undefined);return h;}
+const graine=827381;
+const club=0;
+function avecCarriere(exercer){
+const jeu=ouvrir({seed:graine,hebdomadaire:true,rapide:true,testVm:true,matchHighlights:null});
+const h=jeu.bridge.vm;
+try{
+// Rejouer la politique historique dès l’initialisation, avant tout recrutement ou vivier v2.
+h.run(`const fixtureBaseAiSetup=aiRosterSetup;
+aiRosterSetup=function(){const result=fixtureBaseAiSetup();if(S?.aiRoster){S.aiRosterVersion=1;S.aiRoster.version=1;delete S.aiRoster.population;}return result;};
+const fixtureModernAcademy=CDNativeAcademyGroups.start;
+CDNativeAcademyGroups.start=function(s){if(s.aiRosterVersion!==1)fixtureModernAcademy(s);};`);
+try{jeu.regler(jeu.call('new_career',{mode:'world-champ',club,detailedLeagues:[]}));}
+finally{h.run('aiRosterSetup=fixtureBaseAiSetup;CDNativeAcademyGroups.start=fixtureModernAcademy');}
+return exercer(h);
+}finally{jeu.fermer();}
+}
 
-function capture(h){h.prepareNativeProjection();h.run('if(S.live)syncMatchPresentation(S.live);validateCareer(S)');return {model:JSON.parse(h.run('JSON.stringify(nativeModel())')),text:h.run('JSON.stringify(createSaveDocument())')};}
-function advance(h,n){h.run(`S.live.paused=false;for(let i=0;i<${n};i++)advanceRugby(S.live);pauseMatch();`);}
-function incident(slots){const h=harness();h.run('beginMatch()');for(const slot of slots)assert.equal(h.run(`giveMatchCard(S.live,S.live.userSide,S.live.sheets[S.live.userSide].on[${slot}],'red20')`),true);return h;}
-const one=incident([8]);advance(one,19);const before20=capture(one);advance(one,2);const after20=capture(one);
-const two=incident([5,6]);advance(two,21);const twoVacancies=capture(two);
-const clock=harness();clock.run('beginMatch();while(!S.live.paused&&!S.live.finished)advanceRugby(S.live)');const halftime=capture(clock);
-clock.run('continueMatch();for(let i=0;i<25;i++)advanceRugby(S.live)');const resumed=capture(clock);
-clock.run('pauseMatch()');const tactical=capture(clock);
-// Real simulated season and real tied knockout. No score/result is fabricated.
-// Club 4 finishes 3rd-6th with the alternating calendar, so its knockout starts with a barrage
-// (club 0 now finishes in the top two and skips straight to the semi-final).
-const season=harness(4);season.run('for(let w=0;w<30;w++){autoLineup();finishRound();}if(!nextMatch())finishRound();autoLineup();');
-const knockout=season.state();season.run('beginMatch();var initialMatch=JSON.stringify(S);var tied=false;for(let attempt=0;attempt<40&&!tied;attempt++){S=JSON.parse(initialMatch);for(let steps=0;steps<120&&!S.live.finished;steps++){if(S.live.paused)continueMatch();advanceRugby(S.live);if(S.live.knockout){tied=true;break;}}}');
-assert.equal(season.run('tied'),true,'seeded native knockout reaches a real extra time');
-const extraStart=capture(season);season.run('pauseMatch()');const extraPause=capture(season);season.run('continueMatch();while(!S.live.finished&&S.live.knockout.period===1)advanceRugby(S.live)');const extraSecond=capture(season);
-season.run('while(!S.live.finished){if(S.live.paused)continueMatch();advanceRugby(S.live)}');const finished=capture(season);
-// Venue view cases use actual fixtures and native club summaries from this season.
-// They are presentation inputs only, never imported as an altered career.
-season.ctx.originalSeason=knockout;season.run('S=originalSeason');
-const offices=[];
-function office(leagueId,phase){const fixture=JSON.parse(season.run(`JSON.stringify(CDFranceCompetition.currentFixtures(S).find(f=>f.leagueId==='${leagueId}'&&f.phase==='${phase}'))`));const m=capture(season).model,clubs=m.leagues.flatMap(l=>l.rows);m.next={...fixture,home:clubs.find(c=>c.id===fixture.pair[0]),away:clubs.find(c=>c.id===fixture.pair[1]),label:m.meta.roundLabel};offices.push(m);}
-season.run('finishRound()');office('elite','semi');office('accession','semi');season.run('finishRound()');office('accession','final');season.run('finishRound()');office('access','access');
-const fixtures={before20,after20,twoVacancies,halftime,resumed,tactical,extraStart,extraPause,extraSecond,finished,offices};
-const fixtureFile=path.join(root,'fixtures.json');fs.writeFileSync(fixtureFile,JSON.stringify(fixtures));
-console.log('Native fixture receipts: '+JSON.stringify({root,halftime:halftime.model.live.minute,resumed:resumed.model.live.minute,extraStart:extraStart.model.live.minute,extraSecond:extraSecond.model.live.minute}));
-function worker(name,fn){const b=createBridge({dataDir:path.join(root,name),seed:827381,now:1700000000000});const call=(command,payload={})=>b.handle({id:++serial,command,payload});const good=(command,payload)=>{const r=call(command,payload);assert.equal(r.ok,true,r.error);return r.model;};try{return fn({b,call,good});}finally{b.close();}}
-function unchangedRefusal(api,payload){const before=api.good('export').meta.exportText,file=path.join(api.good('snapshot').meta.dataDir,'donnees.json'),bytes=fs.readFileSync(file);const r=api.call('substitute',payload);assert.equal(r.ok,false,'must refuse '+JSON.stringify(payload));assert.ok(r.error);assert.equal(api.good('export').meta.exportText,before);assert.deepEqual(fs.readFileSync(file),bytes);assert.equal(api.good('snapshot').meta.saveError,false);}
+// partie : 'direct' s'arrête avant la saison ; 'prolongation' ne cherche pas la mi-temps. Les suites moteur se partagent
+// ainsi les témoins (limite de 180 s par suite).
+function preparer({bancSeul=false,partie='tout'}={}){
+const depart=performance.now();
+return avecCarriere(h=>{
+assert.equal(h.run('CDWorldCareer.leagueId(S)'),'elite','les témoins du banc et des prolongations jouent en Élite');
+h.run('while(!nextMatch()&&S.phase!=="ended")finishRound();autoLineup();beginMatch()');
+assert.equal(h.run('CDWorldEditions.forState(S).mode'),'world-champ');
+assert.equal(h.run('S.aiRosterVersion'),1);
+assert.equal(h.run('S.aiRoster.population'),undefined);
+assert.ok(h.run('!!S.live?.worldContext'),'première rencontre de la carrière Monde');
+const debut=h.run('JSON.stringify(S)');
+const debutGraine=h.seed();
+function reprendre(etat, seed){
+ h.ctx.etatRejeu=etat;
+ try{h.run('S=JSON.parse(etatRejeu)');}finally{delete h.ctx.etatRejeu;}
+ h.setSeed(seed);
+}
 
-test('Clearing two compatible selection slots removes both players and preserves all other assignments/export',()=>worker('clear',({good})=>{
- const first=settleClubMeetings(good('new_career',{club:29,mode:'france'}),(command,payload)=>good(command,payload)),original=[...first.lineup,...first.reserves];
- good('set_lineup',{slot:16,playerId:null});const m=good('set_lineup',{slot:0,playerId:null}),expected=original.slice();expected[16]=null;expected[0]=null;
- assert.deepEqual([...m.lineup,...m.reserves],expected);assert.equal(m.squad.find(p=>p.id===original[0]).status,'Hors groupe');
- const state=JSON.parse(good('export').meta.exportText).state;assert.deepEqual([...state.lineup,...state.reserves],expected);
-}));
-test('A real eligible player still swaps into the previous compatible slot',()=>worker('swap',({good})=>{
- const m=settleClubMeetings(good('new_career',{club:29,mode:'france'}),(command,payload)=>good(command,payload)),a=m.lineup[0],b=m.reserves[1];const result=good('set_lineup',{slot:0,playerId:b});assert.equal(result.lineup[0],b);assert.equal(result.reserves[1],a);
-}));
-test('Every substitution option carries its exact slot and native position, including vacancies',()=>{
- assert.deepEqual(after20.model.live.substitutions.map(s=>s.slot),Array.from({length:15},(_,i)=>i));
- assert.equal(after20.model.live.substitutions[8].label,'Demi de mêlée');assert.equal(after20.model.live.lineup[8],null);assert.ok(after20.model.live.substitutions[8].inIds.length);
-});
-test('Vacant changes revalidate delay, slot bounds, identity, running/finished states and roll back refusals',()=>worker('refusals',api=>{
- const incoming=after20.model.live.substitutions[8].inIds[0];api.good('import',{text:before20.text});assert.equal(api.good('snapshot').live.substitutions[8].inIds.length,0);unchangedRefusal(api,{slot:8,outId:null,inId:incoming});
- api.good('import',{text:after20.text});
- for(const payload of [{outId:null,inId:incoming},{inId:incoming},...[-1,15,1.5,'8',null].map(slot=>({slot,inId:incoming})),{slot:8,outId:'stale',inId:incoming},{slot:8,inId:'absent'}])unchangedRefusal(api,payload);
- api.good('pause',{paused:false});unchangedRefusal(api,{slot:8,inId:incoming});api.good('import',{text:finished.text});unchangedRefusal(api,{slot:8,inId:incoming});
-}));
-test('Post-red20 change targets the chosen vacancy; old non-null outId payload remains usable',()=>worker('changes',api=>{
- let m=api.good('import',{text:after20.text});const incoming=m.live.substitutions[8].inIds[0];m=api.good('substitute',{slot:8,outId:null,inId:incoming});assert.equal(m.live.lineup[8].id,incoming);
- unchangedRefusal(api,{slot:8,outId:null,inId:incoming}); // Vacancy became occupied since the displayed decision.
- m=api.good('import',{text:twoVacancies.text});const replacement=m.live.substitutions[6].inIds[0];assert.ok(replacement);assert.ok(m.live.substitutions[5].inIds.includes(replacement));
- m=api.good('substitute',{slot:6,inId:replacement});assert.equal(m.live.lineup[5],null);assert.equal(m.live.lineup[6].id,replacement);
- const other=m.live.substitutions.find(s=>s.outId&&s.inIds.length);assert.ok(other);m=api.good('substitute',{outId:other.outId,inId:other.inIds[0]});assert.equal(m.live.lineup[other.slot].id,other.inIds[0]);
- const exported=api.good('export').meta.exportText;assert.equal(api.good('import',{text:exported}).live.lineup[6].id,replacement);
-}));
-test('Disk refusal of a legal vacant change restores the match before retry',()=>worker('disk',api=>{
- const m=api.good('import',{text:after20.text}),before=api.good('export').meta.exportText,file=path.join(m.meta.dataDir,'donnees.json'),bytes=fs.readFileSync(file);
- const p={slot:8,inId:m.live.substitutions[8].inIds[0]},r=refuseSavePublication(file,()=>api.call('substitute',p));assert.equal(r.ok,false);assert.match(r.error,/sauvegarde/);assert.equal(api.good('export').meta.exportText,before);assert.deepEqual(fs.readFileSync(file),bytes);assert.equal(api.good('substitute',p).live.lineup[8].id,p.inId);
-}));
-test('Projection distinguishes real halftime from historical marker, tactical pause and real extra-time transitions',()=>{
- assert.equal(halftime.model.live.minute,41);assert.equal(resumed.model.live.minute,66);
- for(const [name,fixture,atBreak] of [['halftime',halftime,true],['resumed',resumed,false],['tactical',tactical,false],['extra start',extraStart,false],['extra pause',extraPause,false],['extra second',extraSecond,false]]){
-  assert.equal(fixture.model.live.halftime,true,name+' preserves historical marker');assert.equal(fixture.model.live.atBreak,atBreak,name+' actual break');
-  assert.equal(JSON.parse(fixture.text).state.live.halftime,true);assert.equal(Object.hasOwn(JSON.parse(fixture.text).state.live,'atBreak'),false,'projection is not written into saves');
+function capture(garderTexte=false, verifierSauvegarde=true){
+ h.run('syncMatchPresentation(S.live);nativeAttributeStore.complete(S);validateCareer(S)');
+ const model={live:JSON.parse(h.run('JSON.stringify(nativeModel().live)'))};
+ const text=h.run('JSON.stringify(createSaveDocument())');
+ const sauvegarde=verifierSauvegarde?lireSauvegarde(h,text,'({halftime:s.live.halftime,atBreak:Object.hasOwn(s.live,"atBreak"),horloge:Object.hasOwn(s.live,"horloge")})'):null;
+ return {model,text:garderTexte?text:null,sauvegarde,horlogeRegie:h.run('nativeMatchDirect.etat().horloge')};
+}
+function advance(n){h.run(`S.live.paused=false;for(let i=0;i<${n};i++)advanceRugby(S.live);pauseMatch();`);}
+function incident(slots){
+ reprendre(debut,debutGraine);
+ // Une sauvegarde de match Monde antérieure au pilotage conserve le remplacement immédiat.
+ h.run('delete S.live.pilotage;delete S.live.pilotageVersion');
+ for(const slot of slots)assert.equal(h.run(`giveMatchCard(S.live,S.live.userSide,S.live.sheets[S.live.userSide].on[${slot}],'red20')`),true);
+}
+incident([8]);advance(19);const before20=capture(true,false);advance(2);const after20=capture(true,false);
+assert.ok(before20.model.live.reserves.some(player=>typeof player?.id==='string'),'des entrants projetés permettent de vérifier le banc avant 20 minutes');
+assert.deepEqual(before20.model.live.substitutions[8].inIds,[],'aucun entrant autorisé avant 20 minutes');
+assert.equal(h.run('continueMatch();S.live.paused'),false,'la reprise quitte effectivement la pause');
+incident([5,6]);advance(21);const twoVacancies=capture(true,false);
+const banc={before20,after20,twoVacancies};
+if(bancSeul){
+ console.log(`Préparation des témoins Monde du banc : ${((performance.now()-depart)/1000).toFixed(3)} s`);
+ return banc;
+}
+let halftime,resumed,tactical;
+if(partie!=='prolongation'){
+for(let tentative=0;tentative<40;tentative++){
+ reprendre(debut,debutGraine+tentative);
+ h.run('continueMatch();while(!S.live.paused&&!S.live.finished)advanceRugby(S.live)');
+ if(h.run('S.live.minute===41&&atHalftime(S.live)'))break;
+}
+halftime=capture();h.run('continueMatch();for(let i=0;i<25;i++)advanceRugby(S.live)');resumed=capture();
+h.run('pauseMatch()');tactical=capture();
+console.log('Témoins Monde du direct : '+JSON.stringify({club,avantCarton:before20.model.live.minute,apresCarton:after20.model.live.minute,miTemps:halftime.model.live.minute,reprise:resumed.model.live.minute}));
+}
+if(partie==='direct'){
+ console.log(`Préparation des témoins Monde du direct, sans la saison : ${((performance.now()-depart)/1000).toFixed(3)} s`);
+ return {...banc,halftime,resumed,tactical};
+}
+// Match à élimination produit par la vraie saison Monde et rejoué sans modifier le score.
+reprendre(debut,debutGraine);
+h.run('S.live=null');
+let extraStart,extraPause,extraSecond,finished;
+while(h.run('S.phase!=="ended"')&&!extraStart){
+ const duJour=JSON.parse(h.run('JSON.stringify(CDWorldCareer.fixtures(S))'));
+ if(duJour.some(f=>f.competitionId==='elite'&&f.phase!=='league'&&[f.homeId,f.awayId].includes(club))){
+  h.run('autoLineup();beginMatch()');
+  assert.ok(h.run('!!S.live?.worldContext'),'coup d’envoi de phase finale Monde');
+  const arret=h.run('JSON.stringify(S)'), seed=h.seed();
+  for(let tentative=0;tentative<40;tentative++){
+   reprendre(arret,seed+tentative);
+   if(h.run('for(let i=0;i<120&&!S.live.finished&&!S.live.knockout;i++){if(S.live.paused)continueMatch();advanceRugby(S.live)};S.live.knockout?.period===1')){
+    extraStart=capture();h.run('pauseMatch()');extraPause=capture();
+    h.run('continueMatch();while(!S.live.finished&&S.live.knockout.period===1)advanceRugby(S.live)');extraSecond=capture();
+    h.run('while(!S.live.finished){if(S.live.paused)continueMatch();advanceRugby(S.live)}');finished=capture(true,false);
+    break;
+   }
+  }
+  assert.ok(extraStart,'une égalité réelle déclenche une prolongation en phase finale Monde');
  }
- assert.ok(extraStart.model.live.events.some(e=>e.type==='break'&&e.text.includes('Prolongation')));assert.ok(extraSecond.model.live.events.some(e=>e.type==='break'&&e.text.includes('Changement de camp')));
+ if(!extraStart)h.run('finishRound()');
+}
+assert.ok(extraStart,'le club témoin atteint une phase finale avec prolongation');
+console.log(`Préparation des témoins Monde du direct : ${((performance.now()-depart)/1000).toFixed(3)} s`);
+return {...banc,halftime,resumed,tactical,extraStart,extraPause,extraSecond,finished};
 });
-test('Actual Godot bench, clock and venue views consume native fixture projections',{skip:!process.env.CD_GODOT_EXECUTABLE&&'Set CD_GODOT_EXECUTABLE to exercise Godot'},()=>{
- const result=spawnSync(process.env.CD_GODOT_EXECUTABLE,[...(process.env.CD_GODOT_FINAL_RENDER==='1'?[]:['--headless']),'--max-fps','120','--path','native/godot','--script',path.resolve(__dirname,'godot-career-final-fixes.gd')],{cwd:path.resolve(__dirname,'..'),env:{...process.env,CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_SELF_TEST:'0',CD_GODOT_DATA_DIR:path.join(root,'ui'),CD_GODOT_FIXTURES:fixtureFile},windowsHide:true,encoding:'utf8',timeout:60000});
- const output=(result.stdout||'')+(result.stderr||'');console.log(output.trim());fs.writeFileSync(path.join(root,'godot.log'),output);assert.equal(result.status,0,result.error?.message||output);assert.doesNotMatch(output,/SCRIPT ERROR|Parse Error|ERROR:/);
+}
+
+function preparerBureaux(){
+const depart=performance.now();
+return avecCarriere(h=>{
+assert.equal(h.run('CDWorldEditions.forState(S).mode'),'world-champ');
+const offices=[];
+const lieux=new Set(['elite:semi','accession:semi','accession:final','access:access']);
+const datesFinalesEpcr={champions:'2027-05-22',challenge:'2027-05-21'};
+const stadeNomme='Stade des Deux Fleuves · Lyon';
+let stadeNeutreTrouve=false;
+while(h.run('S.phase!=="ended"')&&(lieux.size||!stadeNeutreTrouve)){
+ const duJour=JSON.parse(h.run('JSON.stringify(CDWorldCareer.fixtures(S))'));
+ for(const f of duJour){
+  const cle=f.competitionId+':'+f.phase;
+  if(!stadeNeutreTrouve&&f.phase==='final'&&f.neutral&&datesFinalesEpcr[f.competitionId]===f.date){
+   // Observer la finale depuis l'un des deux clubs, sans modifier la carrière qui poursuit la saison.
+   const modele=JSON.parse(h.run(`(()=>{
+    const carriere=S;
+    try{
+     S=JSON.parse(JSON.stringify(carriere));
+     S.club=${f.homeId};
+     autoLineup();
+     nativeAttributeStore.complete(S);
+     return JSON.stringify(nativeModel());
+    }finally{S=carriere;}
+   })()`));
+   const {next}=modele;
+   assert.equal(modele.meta.edition,'world-champ');
+   assert.equal(modele.club.id,f.homeId,'le Bureau projeté appartient à un finaliste');
+   assert.deepEqual(next?.pair,[f.homeId,f.awayId],'la projection porte sur les deux finalistes');
+   assert.deepEqual([next.competitionId,next.phase,next.date,next.neutral],[f.competitionId,'final',f.date,true]);
+   assert.equal(next.venue,stadeNomme,'la projection Monde doit nommer le stade neutre publié');
+   const sansNom={...next};
+   delete sansNom.venue;
+   offices.push(modele,{...modele,next:sansNom});
+   stadeNeutreTrouve=true;
+  }
+  if(!lieux.delete(cle))continue;
+  const m=JSON.parse(h.run('nativeAttributeStore.complete(S);JSON.stringify(nativeModel())'));
+  const clubs=m.leagues.flatMap(l=>l.rows),home=clubs.find(c=>c.id===f.homeId),away=clubs.find(c=>c.id===f.awayId);
+  assert.ok(home&&away,cle+' : clubs projetés');
+  // Entrées de présentation uniquement. Le calendrier et l’état sauvegardé ne sont pas altérés.
+  m.next={...f,pair:[f.homeId,f.awayId],home,away,leagueId:f.competitionId,label:m.meta.roundLabel};
+  offices.push(m);
+ }
+ if(lieux.size||!stadeNeutreTrouve)h.run('finishRound()');
+}
+assert.equal(lieux.size,0,'quatre lieux de phase finale de la saison Monde');
+assert.ok(stadeNeutreTrouve,'une finale Monde sur le stade neutre publié est rejouée avec et sans nom');
+console.log(`Préparation des témoins Monde du Bureau : ${((performance.now()-depart)/1000).toFixed(3)} s`);
+return offices;
+});
+}
+function lireSauvegarde(vm,text,expression){
+ vm.ctx.texteFixture=text;
+ try{return JSON.parse(vm.run(`(s=>JSON.stringify(${expression}))(parseSaveDocument(texteFixture).state)`));}
+ finally{delete vm.ctx.texteFixture;}
+}
+function worker(fn){
+ const w=ouvrir({seed:graine,hebdomadaire:true,matchHighlights:null,now:1700000000000});
+ try{return fn({good:w.call,call:w.brut,w});}finally{w.fermer();}
+}
+function refusalBaseline(api){
+ const {meta}=api.good('export'),file=path.join(meta.dataDir,'donnees.json');
+ return {exportText:meta.exportText,file,bytes:fs.readFileSync(file)};
+}
+function unchangedRefusal(api,payload,before=refusalBaseline(api)){
+ const r=api.call('substitute',payload);
+ assert.equal(r.ok,false,'must refuse '+JSON.stringify(payload));
+ assert.ok(r.error);
+ const {meta}=api.good('export');
+ assert.ok(meta.exportText===before.exportText,'export inchangé après refus');
+ assert.ok(fs.readFileSync(before.file).equals(before.bytes),'profil inchangé octet pour octet après refus');
+ assert.equal(meta.saveError,false);
+}
+
+function lancerGodot(executable,root,fixtureFile,parcours){
+ const env={
+  ...process.env,
+  CD_NODE_EXECUTABLE:process.execPath,
+  CD_GODOT_SELF_TEST:'0',
+  CD_GODOT_DATA_DIR:path.join(root,parcours),
+  CD_GODOT_FIXTURES:fixtureFile,
+  CD_GODOT_SEED:String(graine),
+  CD_GODOT_FINAL_CASE:parcours,
+ };
+ if(parcours==='standard'){
+  delete env.CD_MATCH_TEMPS_FORTS;
+  delete env.CD_MATCH_TEMPS_FORTS_NIVEAU;
+  delete env.CD_MATCH_TEMPS_FORTS_HORLOGE;
+  delete env.CD_MATCH_TEMPS_FORTS_VITESSE;
+ }else{
+  env.CD_MATCH_TEMPS_FORTS='0';
+ }
+ const result=spawnSync(executable,[
+  ...(process.env.CD_GODOT_FINAL_RENDER==='1'?[]:['--headless']),
+  '--audio-driver','Dummy','--max-fps','120','--path','native/godot',
+  '--script',path.resolve(__dirname,'godot-career-final-fixes.gd'),
+ ],{cwd:path.resolve(__dirname,'..'),env,windowsHide:true,encoding:'utf8',timeout:60000});
+ const output=(result.stdout||'')+(result.stderr||'');
+ console.log(output.trim());
+ fs.writeFileSync(path.join(root,parcours+'.log'),output);
+ assert.equal(result.status,0,result.error?.message||output);
+ assert.doesNotMatch(output,/SCRIPT ERROR|Parse Error|ERROR:/);
+}
+
+module.exports={preparer,preparerBureaux,lancerGodot,club,worker,refusalBaseline,unchangedRefusal};
+// La préparation est aussi utilisée par la suite moteur autonome.
+const executable=process.env.CD_GODOT_EXECUTABLE;
+if(require.main===module)test('Actual Godot bench in both live modes, clock and extra time consume native fixtures',{skip:!executable&&'SDK Godot requis : CD_GODOT_EXECUTABLE absent'},async t=>{
+ assert.ok(executable,'SDK Godot requis : CD_GODOT_EXECUTABLE absent');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'cd-godot-final-fixes-'));
+ const {before20,after20,twoVacancies,halftime,resumed,tactical,extraStart,extraPause,extraSecond,finished}=preparer();
+ console.log('Native fixture receipts: '+JSON.stringify({root,halftime:halftime.model.live.minute,resumed:resumed.model.live.minute,extraStart:extraStart.model.live.minute,extraSecond:extraSecond.model.live.minute}));
+ const fixtureFile=path.join(root,'fixtures.json');
+ const ecrire=({text},nom)=>{const file=path.join(root,nom+'.json');fs.writeFileSync(file,text);return file;};
+ const banc={before20:ecrire(before20,'before20'),after20:ecrire(after20,'after20'),twoVacancies:ecrire(twoVacancies,'twoVacancies')};
+ fs.writeFileSync(fixtureFile,JSON.stringify({...banc,halftime:halftime.model.live,resumed:resumed.model.live,tactical:tactical.model.live,extraStart:extraStart.model.live,extraPause:extraPause.model.live,extraSecond:extraSecond.model.live,finished:finished.model.live}));
+ await t.test('Direct de repli : banc, chrono et prolongation',()=>lancerGodot(executable,root,fixtureFile,'repli'));
+ await t.test('Direct standard : banc, chrono sans données de rejeu et prolongation',()=>lancerGodot(executable,root,fixtureFile,'standard'));
 });

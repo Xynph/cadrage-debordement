@@ -897,7 +897,7 @@ func scenario_liaison_plan(sc: Dictionary, k: int, i: int, suffixe: String) -> D
 	return {"index": int(sc.base) + i, "kind": str(scene.kind), "equipe": int(fait.scene.team), "duree": 3.0, "mouvement": 0.0, "coupe": false,
 		"horloge": str(sc.live.get("direct", {}).get("horloge", "")), "texte": str(fait.text), "score": [0, 0], "scene": scene}
 
-func scenario_liaison_envoyer(regie: Node, sc: Dictionary, cle: String, premier: int, dernier: int, plans: Array, en_pause: bool) -> void:
+func scenario_liaison_envoyer(regie: Node, sc: Dictionary, cle: String, premier: int, dernier: int, plans: Array, en_pause: bool, horloge_moteur: String = "") -> void:
 	var live: Dictionary = (sc.live as Dictionary).duplicate()
 	var direct: Dictionary = (live.get("direct", {}) as Dictionary).duplicate(true)
 	direct.erase("arret")
@@ -910,7 +910,16 @@ func scenario_liaison_envoyer(regie: Node, sc: Dictionary, cle: String, premier:
 	live["paused"] = en_pause
 	live["atBreak"] = false
 	live["finished"] = false
-	regie.receive(app.model, live)
+	if horloge_moteur.is_empty():
+		regie.receive(app.model, live)
+	else:
+		# Même entrée que la réponse du moteur au bouton Pause, avec son horloge en avance sur la liaison.
+		live["minute"] = int(horloge_moteur.trim_suffix("′"))
+		live["horloge"] = horloge_moteur
+		direct["horloge"] = horloge_moteur
+		var model: Dictionary = app.model.duplicate()
+		model["live"] = live
+		regie.view.update_frame(model)
 
 ## Une étape par image : la suivante part dès que la régie a fini la précédente (3D tenue en attente de la minute
 ## suivante, comme dans le jeu quand le moteur n'a pas encore répondu).
@@ -921,7 +930,15 @@ func scenario_liaison_pas(regie: Node, sc: Dictionary) -> void:
 			sc.etape = 1
 		1:
 			if regie.etat == regie.ATTENTE:
-				scenario_liaison_envoyer(regie, sc, "script-b", 2, 3, [scenario_liaison_plan(sc, 3, 3, "")], false)
+				var plans := [scenario_liaison_plan(sc, 3, 3, "")]
+				scenario_liaison_envoyer(regie, sc, "script-b", 2, 3, plans, false)
+				var heure_affichee: String = regie.view.clock.text
+				var heure_moteur := "17′" if heure_affichee != "17′" else "18′"
+				check(regie.etat == regie.JEU and regie.phase == "liaison" and not heure_affichee.is_empty(), "La pause est testée pendant une liaison, horloge affichée : " + heure_affichee)
+				scenario_liaison_envoyer(regie, sc, "script-b", 2, 3, plans, true, heure_moteur)
+				check(regie.gel and regie.phase == "liaison" and regie.view.clock.text == heure_affichee, "La pause fige la liaison à %s malgré l’avance du moteur à %s" % [heure_affichee, heure_moteur])
+				scenario_liaison_envoyer(regie, sc, "script-b", 2, 3, plans, false, heure_moteur)
+				check(not regie.gel and regie.phase == "liaison" and regie.view.clock.text == heure_affichee, "La reprise rend la main à la liaison sans changer l’horloge du plan")
 				sc.etape = 2
 		2:
 			if regie.etat == regie.ATTENTE and regie.phase == "jeu":
@@ -1146,6 +1163,64 @@ func talk() -> Dictionary:
 func highlights(entries: Array) -> int:
 	return entries.filter(func(entry: Dictionary): return entry.evenement == "temps_fort").size()
 
+func minute_premier_arret(live: Dictionary, debut: int, entrant: String) -> int:
+	# Le journal des faits fournit l'arrêt indépendamment de la file et de son journal d'application.
+	var types_arret := ["try", "penalty", "goal", "miss", "card", "sub", "break", "end", "restart", "setup"]
+	var scenes_arret := ["touch", "ingoal", "kickoff", "lineout", "scrum", "try", "penalty", "goal", "card"]
+	var events: Array = live.get("events", [])
+	for event: Dictionary in events.slice(debut):
+		var type := str(event.get("type", ""))
+		var scene: Dictionary = event.get("scene", {})
+		if type == "sub" and str(scene.get("actor", "")) == entrant: continue
+		if type in types_arret or scene.get("kind", "") in scenes_arret:
+			return int(event.get("min", -1))
+	return int(live.get("minute", -1)) if live.get("atBreak", false) else -1
+
+func verifier_remplacement_direct(regie: Node, remplacement_pause: Dictionary) -> void:
+	var possibilites: Array = app.model.live.get("substitutions", [])
+	var choix: Dictionary = {}
+	for option: Dictionary in possibilites:
+		if not (option.get("outId") is String) or option.outId.is_empty() or option.get("slot") == remplacement_pause.get("slot"): continue
+		# Une nouvelle demande sur le même entrant chasserait celle faite en pause.
+		var entrants: Array = option.get("inIds", [])
+		var compatibles := entrants.filter(func(id: String) -> bool: return id != remplacement_pause.get("inId"))
+		if not compatibles.is_empty():
+			choix = {"slot": option.slot, "outId": option.outId, "inId": compatibles[0]}
+			break
+	check(not choix.is_empty(), "Un autre changement de titulaire est possible ballon vivant")
+	if choix.is_empty(): return
+	var slot := int(choix.slot)
+	var sortant := str(choix.outId)
+	var entrant := str(choix.inId)
+	var minute_demande: int = app.model.live.minute
+	var debut: int = app.model.live.events.size()
+	var avant := highlights(regie.suivi)
+	# Suspendre seulement l'envoi automatique de minutes pendant la commande, sans mettre le match en pause.
+	regie.set_process(false)
+	await command("substitute", {"slot": slot, "outId": sortant, "inId": entrant})
+	regie.set_process(true)
+	var arrets: Callable = func() -> Dictionary:
+		return app.model.live.get("pilotage", {}).get("arrets", {})
+	var est_le_changement: Callable = func(e: Dictionary) -> bool:
+		return e.get("type") == "remplacement" and e.get("slot") == slot and e.get("outId") == sortant and e.get("inId") == entrant
+	var en_file: Callable = func() -> bool:
+		var file: Array = arrets.call().get("file", [])
+		return file.any(est_le_changement)
+	var titulaire: Callable = func() -> String:
+		return str(app.model.live.lineup[slot].get("id", ""))
+	check(en_file.call() and titulaire.call() == sortant and int(app.model.live.minute) == minute_demande, "Ballon vivant : le changement demandé est en file et le titulaire reste sur le terrain")
+	check(regie.etat == regie.INTER and regie.between.is_visible_in_tree() and highlights(regie.suivi) == avant, "La demande de remplacement ne rejoue aucun temps fort")
+	var changement_sorti: Callable = func() -> bool:
+		return (minute_premier_arret(app.model.live, debut, entrant) >= 0 or not en_file.call()
+			or titulaire.call() != sortant or app.model.live.get("finished", false))
+	await until(changement_sorti, 120000)
+	var minute_arret := minute_premier_arret(app.model.live, debut, entrant)
+	var appliques: Array = arrets.call().get("appliques", [])
+	var applique := appliques.any(func(e: Dictionary) -> bool:
+		return (est_le_changement.call(e) and e.get("ok", false) and e.get("cause") == "arret"
+			and int(e.get("demande", -1)) == minute_demande and int(e.get("minute", -1)) == minute_arret))
+	check(minute_arret > minute_demande and applique and not en_file.call() and titulaire.call() == entrant, "Le remplaçant entre au premier arrêt du journal après la demande")
+
 ## Ce que le son du stade a joué, et ce que l'écran montrait à cet instant.
 var cues: Array = []
 var shown: Dictionary = {}
@@ -1245,6 +1320,7 @@ func player_path() -> Array:
 	# l'image) ; bouton PAUSE tant que le match joue.
 	var coque: Control = view.get("_coque_score")
 	check(view.compact and view.play.text == "Pause", "Action 3D : bandeau compact et bouton PAUSE (%s, « %s »)" % [str(view.compact), view.play.text])
+	check(coque != null and coque.is_visible_in_tree(), "Le bloc compact du score est visible pendant le temps fort")
 	if coque != null:
 		var bloc := coque.get_global_rect()
 		check(bloc.size.y <= screen.size.y * 0.12 and bloc.size.x <= screen.size.x * 0.6 and bloc.position.x <= screen.size.x * 0.1, "Bloc compact en haut à gauche, petit : " + str(bloc))
@@ -1276,18 +1352,21 @@ func player_path() -> Array:
 	# Remplacement et consigne pendant l'écran intermédiaire.
 	await until(func(): return regie.etat == regie.INTER and not app.waiting, 60000)
 	await command("pause", {"paused": true})
+	check(app.model.live.paused, "Le moteur est en pause avant la demande de remplacement")
+	var minute: int = app.model.live.minute
 	var before := highlights(regie.suivi)
 	var options: Array = app.model.live.get("substitutions", []).filter(func(option: Dictionary): return not option.get("inIds", []).is_empty())
 	check(not options.is_empty(), "Des remplacements sont proposés pendant la pause")
-	var remplacement: Dictionary = {}
+	var remplacement_pause: Dictionary = {}
+	var attend_arret := false
 	if not options.is_empty():
-		var choice: Dictionary = options[0]
-		await command("substitute", {"slot": int(choice.slot), "outId": choice.outId, "inId": choice.inIds[0]})
-		# Match du manager : le changement attend le prochain arrêt de jeu (file du moteur, match-arrets.cjs).
+		var choix: Dictionary = options[0]
+		remplacement_pause = {"slot": int(choix.slot), "outId": choix.outId, "inId": str(choix.inIds[0])}
+		await command("substitute", remplacement_pause)
 		var file: Array = app.model.live.get("pilotage", {}).get("arrets", {}).get("file", [])
-		var attend := file.any(func(e: Variant) -> bool: return e is Dictionary and str(e.get("type", "")) == "remplacement")
-		check(attend or app.model.live.lineup[int(choice.slot)].get("id") == choice.inIds[0], "Le remplaçant entre ou attend le prochain arrêt de jeu")
-		if attend: remplacement = {"slot": int(choice.slot), "id": str(choice.inIds[0])}
+		attend_arret = file.any(func(e: Dictionary) -> bool:
+			return e.get("type") == "remplacement" and e.get("slot") == remplacement_pause.slot and e.get("outId") == remplacement_pause.outId and e.get("inId") == remplacement_pause.inId)
+		check(attend_arret or app.model.live.lineup[int(remplacement_pause.slot)].get("id") == remplacement_pause.inId, "Le remplacement demandé en pause est appliqué ou attend le prochain arrêt")
 	var tactics: Dictionary = app.model.get("tactics", {})
 	var other := ""
 	for option: Dictionary in tactics.get("attacks", []):
@@ -1296,13 +1375,22 @@ func player_path() -> Array:
 	await command("set_tactics", {"attack": other, "defense": tactics.get("defense", "equilibre")})
 	check(app.model.tactics.attack == other, "La consigne donnée pendant l'écran intermédiaire est appliquée")
 	check(regie.etat == regie.INTER and regie.between.is_visible_in_tree() and highlights(regie.suivi) == before, "Remplacement et consigne ne rejouent aucun temps fort")
-	var minute: int = app.model.live.minute
 	await settle(40)
-	check(app.model.live.minute == minute and not app.waiting, "En pause, l'horloge attend")
+	check(app.model.live.paused and app.model.live.minute == minute and not app.waiting, "En pause, l'horloge attend")
 	await command("pause", {"paused": false})
-	check(await until(func(): return app.model.live.minute > minute, 60000), "Le match reprend après la pause")
-	if not remplacement.is_empty():
-		check(await until(func(): return str(app.model.live.lineup[int(remplacement.slot)].get("id", "")) == str(remplacement.id) or app.model.live.get("finished", false), 120000), "Le remplaçant entre au prochain arrêt de jeu")
+	var ballon_vivant := func() -> bool:
+		var live: Dictionary = app.model.get("live", {})
+		# Le moteur ferme le ballon à la minute zéro et à la mi-temps. L'interface doit aussi avoir rendu la main.
+		return (int(live.get("minute", 0)) > maxi(minute, 0) and not live.get("paused", true)
+			and not live.get("atBreak", false) and not live.get("finished", false)
+			and regie.etat == regie.INTER and regie.arret.is_empty() and not app.waiting)
+	var repris: bool = await until(ballon_vivant, 60000)
+	check(repris, "Le match reprend après la pause, ballon vivant à l’écran intermédiaire")
+	if repris: await verifier_remplacement_direct(regie, remplacement_pause)
+	if attend_arret:
+		var entre := func() -> bool: return app.model.live.lineup[int(remplacement_pause.slot)].get("id") == remplacement_pause.inId
+		await until(func() -> bool: return entre.call() or app.model.live.get("finished", false), 120000)
+		check(entre.call(), "Le remplaçant demandé en pause entre après la reprise")
 	# Le niveau choisi dans la barre vaut tout de suite et pour les prochains matchs.
 	var extended := labels.find("Temps forts étendus")
 	# Le niveau se choisit dans Paramètres (bouton du panneau, comme le joueur).

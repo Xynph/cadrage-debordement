@@ -292,7 +292,7 @@ func _lecture_generale(direct: Dictionary) -> String:
 	var ecart := int(score[camp]) - int(score[1 - camp]) if score.size() == 2 else 0
 	if valeurs.has("occupation"):
 		var o := int(valeurs.occupation[camp])
-		if o >= SEUIL_LECTURE: return ("On joue dans leur moitié (%d %% d’occupation) : reste patients, les points viendront." % o) if ecart <= 0 else ("On mène et on occupe leur camp (%d %%) : garde cette pression." % o)
+		if o >= SEUIL_LECTURE: return ("On joue dans leur moitié (%d %% d’occupation) : restons patients, les points viendront." % o) if ecart <= 0 else ("On mène et on occupe leur camp (%d %%) : garde cette pression." % o)
 		if o <= 100 - SEUIL_LECTURE: return "On joue beaucoup dans notre moitié (%d %% d’occupation) : un dégagement au pied nous ferait du bien." % o
 	if valeurs.has("possession"):
 		var p := int(valeurs.possession[camp])

@@ -122,6 +122,7 @@ test('fiche, Effectif et Centre reçoivent les flèches du moteur', () => {
   const joueur = (m.squad || []).find(p => p.fleches);
   assert.ok(joueur, 'joueur de l’effectif avec ses flèches');
   assert.ok(Number.isInteger(joueur.fleches.n) && Object.values(joueur.fleches.q).every(c => Number.isInteger(c) && c !== 0 && Math.abs(c) <= 3));
-  const planning = m.calendarPlanning;
-  if (planning?.sessionCatalogue) for (const item of planning.sessionCatalogue) assert.ok(item.qualites && Array.isArray(item.qualites.avants), item.label);
+  const catalogue = m.calendarPlanning?.sessionCatalogue;
+  assert.ok(Array.isArray(catalogue) && catalogue.length > 0, 'le programme publie le catalogue des séances');
+  for (const item of catalogue) assert.ok(item.qualites && Array.isArray(item.qualites.avants), item.label);
 });

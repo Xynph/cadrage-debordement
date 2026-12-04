@@ -36,15 +36,14 @@ function vraisTempsForts(exportText) {
   const bridge = createBridge({dataDir, seed: 7, now: 1700000000000, dailyCalendar: true, mandatoryPress: true, internationalCareer: true, matchHighlights: niveau});
   let id = 0; const call = (command, payload = {}) => { const r = bridge.handle({id: ++id, command, payload}); assert.equal(r.ok, true, command + ' : ' + r.error); return r.model; };
   let model = call('import', {text: exportText});
-  const essayer = (command, payload) => { try { return call(command, payload); } catch { return model; } };
   model = call('begin_match');
   const causerie = () => { for (let k = 0; k < 20; k++) { const s = model.clubLife?.matchTalks?.scene; if (!s) return; model = call('match_talk_continue', {key: s.key, phase: s.phase, skip: true}); } };
   const sequences = [];
   let attente = null, cle = '';
   for (let t = 0; t < 220 && model.live && !model.live.finished && sequences.length < TEMPS_FORTS; t++) {
     causerie();
-    if (model.live.paused || model.live.atBreak) model = essayer('pause', {paused: false});
-    model = essayer('tick', {steps: 1, minute: true, temps_forts: niveau});
+    if (model.live.paused || model.live.atBreak) model = call('pause', {paused: false});
+    model = call('tick', {steps: 1, minute: true, temps_forts: niveau});
     const live = model.live, tf = live?.direct?.tempsFort;
     const nouveau = tf && tf.plans?.length && tf.cle !== cle;
     if (attente && !nouveau && !live.atBreak && !live.finished) sequences.push([attente, live]);

@@ -114,7 +114,7 @@ function factory() {
   return roster.slice(0, size).map((slot, i) => {
    const number = String(i + 1).padStart(2, '0');
    return {
-    id: `national-${nation}-${number}`, name: `Joueur fictif ${nation} ${number}`, nation, nationalReserve: true,
+    id: `national-${nation}-${number}`, name: `Renfort ${nation} ${number}`, nation, nationalReserve: true,
     fam: families[slot], pos: positions[slot], age: 22 + (origin + i * 11) % 12,
     rating: Math.max(20, Math.min(97, Math.round(strength) - 5 + (origin + i * 7) % 11)),
     condition: 100, injury: 0,
@@ -224,7 +224,7 @@ function factory() {
   return String(bucket);
  }
 
- function internationalStatus(career) {
+ function internationalStatus(career, clubReleaseFrom = camp => camp.from) {
   const caps = new Map(), released = new Set();
   for (const [nation, buckets] of Object.entries(career.archivedCaps ?? {})) {
    if (nation === lions) continue;
@@ -236,7 +236,7 @@ function factory() {
    caps.set(id, { career: (caps.get(id)?.career ?? 0) + 1, nation: row.nation });
   }
   for (const camp of career.callups) {
-   if (camp.from <= career.date && career.date <= camp.through) for (const id of camp.playerIds) released.add(id);
+   if (clubReleaseFrom(camp) <= career.date && career.date <= camp.through) for (const id of camp.playerIds) released.add(id);
   }
   return { caps, released };
  }

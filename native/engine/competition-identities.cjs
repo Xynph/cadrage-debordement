@@ -19,6 +19,18 @@ const BASE={
  'jlo-d1-d2':['Barrage Japon D1 / D2','Barrage Japon'],
 };
 
+function baseName(id){
+ return Object.hasOwn(BASE,id)?BASE[id][0]:undefined;
+}
+
+function deChampionnat(nom){
+ if(/^Élite(?:\s|$)/iu.test(nom))return 'de l’'+nom;
+ if(/^(?:Ligue|Division|Coupe|Conférence)(?:\s|$)/iu.test(nom))return 'de la '+nom;
+ if(/^(?:Championnat|Circuit|Tournoi|Trophée)(?:\s|$)/iu.test(nom))return 'du '+nom;
+ // Les noms des packs ne comportent pas de métadonnée grammaticale.
+ return 'du championnat « '+nom+' »';
+}
+
 function allowed(database){
  const result=new Set((database.leagues||[]).map(row=>row.id).filter(id=>Object.hasOwn(BASE,id)));
  if(database.leagues){result.add('champions');result.add('challenge');result.add('access');}
@@ -87,4 +99,4 @@ function apply(model,identities){
  }
 }
 
-module.exports={allowed,presentation,apply,replacements};
+module.exports={allowed,presentation,apply,replacements,baseName,deChampionnat};

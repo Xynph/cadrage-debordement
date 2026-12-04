@@ -68,7 +68,8 @@ function factory(){
   check(st.plusLongue===null||obj(st.plusLongue)&&text(st.plusLongue.id)&&int(st.plusLongue.semaines,1,1e4),'plus longue blessure invalide');
   check(Object.keys(st.joueurs).length<=MAX_JOUEURS&&Object.keys(st.ouvertes).length<=MAX_JOUEURS,'trop de joueurs');
   let nombre=0,total=0;
-  for(const [id,j] of Object.entries(st.joueurs)){check(text(id)&&Array.isArray(j)&&j.length===2&&int(j[0],1,1e4)&&int(j[1],1,1e6),'joueur invalide');nombre+=j[0];total+=j[1];}
+  // Une blessure connue au premier relevé peut se prolonger sans compter comme nouvelle.
+  for(const [id,j] of Object.entries(st.joueurs)){check(text(id)&&Array.isArray(j)&&j.length===2&&int(j[0],0,1e4)&&int(j[1],1,1e6),'joueur invalide');nombre+=j[0];total+=j[1];}
   check(nombre===st.nombre&&total===st.semaines,'totaux incohérents');
   for(const [id,o] of Object.entries(st.ouvertes))check(text(id)&&Array.isArray(o)&&o.length===2&&int(o[0],1,1e4)&&int(o[1],o[0],1e4),'blessure en cours invalide');
   return true;

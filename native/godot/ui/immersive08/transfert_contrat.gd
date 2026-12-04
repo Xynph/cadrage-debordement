@@ -291,7 +291,7 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 		etiquette.name = "Transfert_contrat_duree_%d" % duree
 		T.texte(fond, 70, y + hauteur / 2.0 - 5.0, "SAISON%s" % ("S" if duree > 1 else ""), Charte.IVOIRE, 22, 110, HORIZONTAL_ALIGNMENT_LEFT, 700)
 		if not voulue.is_empty() and int(voulue.get("saisons", 0)) == duree:
-			T.texte(fond, 70, y + hauteur / 2.0 + 25.0, "Voulues", Pieces.ORANGE, 17, 110, HORIZONTAL_ALIGNMENT_LEFT, 700)
+			T.texte(fond, 70, y + hauteur / 2.0 + 25.0, "Voulue" if duree == 1 else "Voulues", Pieces.ORANGE, 17, 110, HORIZONTAL_ALIGNMENT_LEFT, 700)
 		for i in paliers.size():
 			var palier: Dictionary = paliers[i]
 			var accueil: Variant = (palier.get("accueil", {}) as Dictionary).get(str(duree)) if palier.get("accueil") is Dictionary else null

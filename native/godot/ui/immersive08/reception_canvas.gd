@@ -101,6 +101,7 @@ static func new_priority(previous: Dictionary, current: Dictionary) -> String:
 static func _messages(app: Control) -> Array[Dictionary]:
 	var national: bool = app.Immersive.Selections.nation_only(app.model)
 	var source: Array = [] if national else app.model.get("messages", [])
+	var parts: Dictionary = app.model.get("messageParts", {})
 	var messages: Array[Dictionary] = []
 	var occurrences := {}
 	# Le moteur ne fournit que des textes dans l'ordre de réception. Distinguer
@@ -109,13 +110,16 @@ static func _messages(app: Control) -> Array[Dictionary]:
 		var message := str(source[index])
 		occurrences[message] = int(occurrences.get(message, 0)) + 1
 		var id := message.sha256_text() + "-" + str(occurrences[message])
-		var clean := Copy.news(message).replace("l’onglet Contrats", "les fiches des joueurs dans Effectif").replace("l'onglet Contrats", "les fiches des joueurs dans Effectif")
+		var contracts_link := "les fiches des joueurs dans Effectif"
+		var clean := Copy.news_at(app.model, index, contracts_link)
 		var folded := U.fold(clean)
 		var category := _category(folded)
 		var destination: String = ROUTES[category]
 		if category == "Conseil" and "contrat" in folded: destination = "Effectif"
 		if category == "Conseil" and ("tresorerie" in folded or "billetterie" in folded): destination = "Finances"
 		var item := {"id":id, "text":clean, "category":category, "route":destination, "position":source.size()-index}
+		if parts.has(str(index)):
+			item.pack_subject = _subject(Copy.news_at(app.model, index, contracts_link, true, true))
 		if _is_season_expiry_mail(message): item.season_expiry = true
 		messages.push_front(item)
 	var notices: Array = [] if national else app.model.get("calendarMail", [])

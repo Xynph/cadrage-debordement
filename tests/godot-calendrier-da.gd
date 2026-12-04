@@ -74,6 +74,22 @@ func click(button: Button) -> void:
 	await settle(10)
 	check(windows(app).is_empty(), "Aucune fenêtre après le clic sur " + nom)
 
+## Vrai clic de souris au centre du bouton.
+func mouse_click(button: Button) -> void:
+	check(button != null and button.is_visible_in_tree(), "Bouton à cliquer présent")
+	if button == null: return
+	var point := button.get_global_transform_with_canvas() * (button.size / 2.0)
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	root.push_input(motion, true)
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = point
+		event.pressed = pressed
+		root.push_input(event, true)
+	await settle(10)
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
@@ -100,10 +116,26 @@ func run() -> void:
 	if legend != null: check(str(legend.get_meta("legend_text", "")) != "", "Légende des zones écrite (symbole et mot)")
 	check(page().find_children("StandingsSort_*", "Button", true, false).size() >= 8, "Colonnes triables : un bouton par en-tête")
 	var points := page().find_child("StandingsSort_points", true, false) as Button
+	check(points != null, "Le tri par points est disponible")
 	if points != null:
+		# Des points croissants dans l'ordre du classement imposent l'ordre inverse au premier clic sur « Points ».
+		var division: Dictionary = page().get("league")
+		var classement: Array = division.get("rows", [])
+		var anciens_points: Array = []
+		var attendus: Array[int] = []
+		for i in classement.size():
+			var club: Dictionary = classement[i]
+			anciens_points.append(club.points)
+			club.points = i + 1
+			attendus.push_front(int(club.id))
 		await click(points)
 		var ordered := page().find_children("StandingsRow_*", "Button", true, false)
 		check(ordered.size() == rows.size(), "Le tri garde tous les clubs")
+		ordered.sort_custom(func(a: Button, b: Button) -> bool: return a.get_global_rect().position.y < b.get_global_rect().position.y)
+		var affiches: Array[int] = []
+		for row: Button in ordered: affiches.append(int(row.get_meta("club_id", -1)))
+		check(affiches == attendus, "Les lignes sont affichées par points décroissants (%s, attendu %s)" % [affiches, attendus])
+		for i in classement.size(): classement[i].points = anciens_points[i]
 		await click(page().find_child("StandingsSort_rank", true, false))
 	# Colonne de droite : ta place, trois écarts, prochain rendez-vous, calendrier du club.
 	check(page().find_child("CompetitionPlace", true, false) != null, "Carte « Ta place »")
@@ -147,6 +179,7 @@ func run() -> void:
 	# Une saison archivée (projection : les identifiants sont ceux des vrais clubs de la carrière) : le champion cité est un lien.
 	var league_rows: Array = app.model.leagues[0].get("rows", [])
 	var champion_id: Variant = league_rows[0].id if not league_rows.is_empty() else null
+	check(champion_id != null, "Un club de la division sert de champion dans les archives")
 	var saved_archives: Variant = app.model.get("archives")
 	if champion_id != null: app.model.archives = {"seasons": [{"season": 1, "champions": [{"leagueId": str(app.model.leagues[0].id), "clubId": champion_id}]}]}
 	var archives := page().find_child("OpenArchives", true, false) as Button
@@ -191,6 +224,38 @@ func run() -> void:
 	else:
 		app._navigate("Classements")
 		await settle(10)
+	# Onglet « Dans le monde » ou « Revue de presse » resté en mémoire (arrivée de « Continuer ») : une rencontre ouverte
+	# depuis le Calendrier rend le classement, par Échap comme par « Retour au classement ».
+	# Rencontre ouverte par le premier cas, rouverte plus bas depuis « Dans le monde ».
+	var connue := ""
+	for onglet: String in ["monde", "revue"]:
+		for geste: String in ["Échap", "Retour au classement"]:
+			var cas := "Onglet « %s » mémorisé, %s depuis une rencontre du Calendrier" % [onglet, geste]
+			app.management_ui.competition.tab = onglet
+			app._navigate("Calendrier")
+			await settle(10)
+			var lignes := app.find_children("CalendarFixture_*", "Button", true, false)
+			check(not lignes.is_empty(), cas + " : le Calendrier liste des rencontres")
+			if lignes.is_empty(): continue
+			await click(lignes[0])
+			check(app.management_ui.get("competition_page", {}).get("kind", "") == "fixture", cas + " : la rencontre s'ouvre")
+			connue = str(app.management_ui.get("competition_page", {}).get("id", ""))
+			if geste == "Échap": await escape()
+			else: await mouse_click(page().find_child("CompetitionPageBack", true, false) as Button)
+			check(app.route == "Classements" and not app.management_ui.has("competition_page") and page().find_child("StandingsTableFrame", true, false) != null, cas + " : le classement revient (onglet " + str(app.management_ui.competition.tab) + ")")
+	# Rencontre ouverte depuis « Dans le monde » (affiches et actualités) : le retour rend l'onglet d'origine.
+	for geste: String in ["Échap", "Retour au classement"]:
+		app.management_ui.competition.tab = "monde"
+		app._navigate("Classements")
+		await settle(10)
+		check(load("res://ui/immersive08/competition_canvas.gd").open_target(app, "fixture", connue), "Depuis « Dans le monde » : la rencontre s'ouvre (" + geste + ")")
+		await settle(10)
+		if geste == "Échap": await escape()
+		else: await mouse_click(page().find_child("CompetitionPageBack", true, false) as Button)
+		check(not app.management_ui.has("competition_page") and app.management_ui.competition.tab == "monde" and page().find_child("StandingsTableFrame", true, false) == null, "Depuis « Dans le monde », " + geste + " : on revient à « Dans le monde »")
+	app.management_ui.competition.tab = "league"
+	app._navigate("Classements")
+	await settle(10)
 	# Un clic sur une ligne change d'écran (fiche du club), sans fenêtre.
 	rows = page().find_children("StandingsRow_*", "Button", true, false)
 	var autre: Button = null

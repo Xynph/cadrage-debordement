@@ -263,7 +263,8 @@ func _echoes() -> void:
 		var timing := "Saison " + G.season_label(event.get("season"))
 		if S.count_text(week) != "—": timing += " · Semaine " + G.n(int(week) + 1)
 		if app.model.meta.get("mode") == "world" and event.has("leagueId"): timing += " · " + _division(event.leagueId)
-		D.text(card, 19, 28, timing + "  ·  " + str(PHASES.get(event.get("phase"), "Compétition")), 24, C.GOLD, 600, LEFT - 70)
+		var phase_label := str(event.get("phaseLabel", PHASES.get(event.get("phase"), "Compétition")))
+		D.text(card, 19, 28, timing + "  ·  " + phase_label, 24, C.GOLD, 600, LEFT - 70)
 		D.text(card, 19, 66, "%s   %s – %s   %s" % [_club(event.get("a")), S.count_text(event.get("home")), S.count_text(event.get("away")), _club(event.get("b"))], 35, C.IVORY, 700, LEFT - 73)
 		var reaction := "Réaction de " + _club(event.get("clubId")) + " · « " + str(event.get("reaction", "")) + " »"
 		var excerpt := C.wrap(reaction, 21, C.MUTED)

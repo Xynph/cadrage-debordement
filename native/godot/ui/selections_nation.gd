@@ -9,6 +9,7 @@ const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const Visuel = preload("res://ui/selections_visuel.gd")
 const SelVue = preload("res://ui/selections_vue.gd")
 const Carte = preload("res://ui/carte_joueur_survol.gd")
+const Agenda = preload("res://ui/agenda_calendrier.gd")
 
 static func _iv() -> GDScript: return load("res://ui/international_view.gd")
 
@@ -58,8 +59,9 @@ static func lire(app: Control, team: Dictionary) -> Dictionary:
 					edition_bilan = edition
 				bilan.pour += nous
 				bilan.contre += eux
-				if nous > eux: bilan.v += 1
-				elif nous < eux: bilan.d += 1
+				var lettre := Agenda._code_nation(res, domicile, id)
+				if lettre == "V": bilan.v += 1
+				elif lettre == "D": bilan.d += 1
 				else: bilan.n += 1
 			elif not date.is_empty() and date >= today:
 				if avenir_date.is_empty() or date < avenir_date: avenir_date = date
@@ -180,10 +182,8 @@ static func _resultat(d: Dictionary, f: Dictionary) -> Control:
 	var res: Variant = f.get("result")
 	if res is Dictionary:
 		var domicile: bool = str(f.get("homeId", "")) == str(d.id)
-		var nous := int(res.get("home" if domicile else "away", 0))
-		var eux := int(res.get("away" if domicile else "home", 0))
-		var lettre := "V" if nous > eux else ("D" if nous < eux else "N")
-		var couleur := PastillesClub.VERT if nous > eux else (PastillesClub.ROUGE if nous < eux else Charte.IVOIRE_2)
+		var lettre := Agenda._code_nation(res, domicile, str(d.id))
+		var couleur := PastillesClub.VERT if lettre == "V" else (PastillesClub.ROUGE if lettre == "D" else Charte.IVOIRE_2)
 		return _pastille("%s %d – %d" % [lettre, int(res.get("home", 0)), int(res.get("away", 0))], couleur, "", 21)
 	var date := str(f.get("date", "")).substr(0, 10)
 	return _pastille("À venir", PastillesClub.BLEU, "clock", 20) if date >= str(d.today) else _pastille("—", Charte.IVOIRE_2, "", 20)
@@ -420,9 +420,10 @@ static func _chiffres(app: Control, d: Dictionary) -> Control:
 	var voir_adversaire := Callable()
 	if not pr.is_empty() and not _iv().team_by_id(app.model, str(pr.adv)).is_empty(): voir_adversaire = func(): _ouvrir_adversaire(app, str(pr.adv))
 	tuiles.add_child(_tuile("PROCHAIN MATCH", "—" if pr.is_empty() else SelVue._jj_mm(str(pr.date)), Charte.INTENSIF, adv, "hourglass", "NationChiffreProchain", voir_adversaire))
-	var n: int = (d.convoques as Array).size()
+	var disponibilites: Dictionary = load("res://ui/international_availability.gd").data(app.model)
+	var n := int(disponibilites.get("clubCallupCounts", {}).get(str(d.id), 0))
 	var voir_convoques := Callable()
 	# Aucun convoqué : tuile neutre et sans clic.
-	if n > 0 and not load("res://ui/international_availability.gd").data(app.model).is_empty(): voir_convoques = func(): _ouvrir_disponibilites(app, str(d.id))
+	if n > 0 and not disponibilites.is_empty(): voir_convoques = func(): _ouvrir_disponibilites(app, str(d.id))
 	tuiles.add_child(_tuile("JOUEURS DU CLUB CONVOQUÉS", str(n), Charte.REPOS if n > 0 else Charte.IVOIRE_2, "", "people", "NationChiffreConvoques", voir_convoques))
 	return tuiles

@@ -254,7 +254,12 @@ static func _row(rows: Control, app: Control, state: Dictionary, message: Dictio
 		var badge := D.rect(row, Rect2(meta_x - 48, 14, 46, 24), Color(C.MUTED, .12), 12, Color(C.MUTED, .5))
 		badge.name = "InboxRowCount"
 		D.text(badge, 23, 18, "×%d" % count, 15, C.IVORY, 700, 44, HORIZONTAL_ALIGNMENT_CENTER)
-	D.text(row, 36, 72, message.get("subject", Canvas._subject(message.text)), 21, C.IVORY if is_unread else Color(C.IVORY, .62), 700 if is_unread else 500, width - 56)
+	var subject := str(message.get("subject", message.get("pack_subject", Canvas._subject(message.text))))
+	var objet_deja_accorde := message.has("club_mail") or message.has("pack_subject")
+	var title := D.text(row, 36, 72, "" if objet_deja_accorde else subject, 21, C.IVORY if is_unread else Color(C.IVORY, .62), 700 if is_unread else 500, width - 56)
+	if objet_deja_accorde:
+		title.text = subject
+		title.tooltip_text = subject
 	if tagged:
 		var due := Canvas._deadline(app, message)
 		var caption := ("RÉPONSE REQUISE" if requise else "! URGENT" if reading.urgent else "À FAIRE") + ("" if due.is_empty() else " · " + due.to_upper())

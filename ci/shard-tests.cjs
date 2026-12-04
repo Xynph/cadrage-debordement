@@ -8,11 +8,34 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { legacySuites } = require('./legacy-modes.cjs');
-const { SHARD_COUNT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S } = require('./ci-jobs.cjs');
+const { SHARD_COUNT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, MOBILITE_PREPARATION_S } = require('./ci-jobs.cjs');
 
 const PROFILE = JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights.json'), 'utf8'));
-const WEIGHTS_SECONDS = Object.freeze({ ...PROFILE.js.weights });
-const GODOT_WEIGHTS_SECONDS = Object.freeze({ ...PROFILE.godot.weights });
+// Mesures locales du 03/12/2026, utilisées pour équilibrer les lots. Le profil
+// GitHub reste la référence pour les délais et la sélection du mode rapide.
+const WEIGHTS_SECONDS = Object.freeze({
+  ...PROFILE.js.weights,
+  'tests/career-final-fixes.cjs': 98,
+  // Horloge du direct répartie en deux (estimations à partir des 107 s de la suite entière).
+  'tests/career-final-fixes-clock.cjs': 40,
+  'tests/career-final-fixes-clock-2.cjs': 90,
+  // Archive des duels répartie en deux (suite entière : 156 à 176 s en CI ; parts estimées).
+  'tests/confrontations-sauvegarde-monde.cjs': 115,
+  'tests/confrontations-sauvegarde-monde-2.cjs': 60,
+  // Suite des copies de sécurité répartie en trois (mesures locales par fichier : 71, 49 et 53 s).
+  'tests/profile-safety-worker.cjs': 72,
+  'tests/profile-safety-worker-2.cjs': 50,
+  'tests/profile-safety-worker-3.cjs': 54,
+});
+const GODOT_WEIGHTS_SECONDS = Object.freeze({
+  ...PROFILE.godot.weights,
+  // Mesures locales de bout en bout du 03/12/2026 : 140 à 152 s pour le direct, 86 à 98 s pour le Bureau
+  // (limite de chaque suite : 300 s).
+  'tests/godot-career-final-fixes.cjs': 152,
+  'tests/godot-career-final-fixes-office.cjs': 98,
+  'tests/godot-entity-navigation.cjs': 43,
+  'tests/godot-match-temps-forts.cjs': 642, // Dans le jeu, machine chargée.
+});
 // Une suite Godot inconnue démarre au moins un moteur : poids par défaut plus élevé.
 const DEFAULT_WEIGHT = 1;
 const GODOT_DEFAULT_WEIGHT = 30;
@@ -87,7 +110,7 @@ function shardCount(value) {
 // Glouton LPT : suites triées par poids décroissant, chacune au shard le moins chargé
 // (égalité : le moins de suites, puis le plus petit indice). Moins de suites que de
 // shards : les derniers shards restent vides (couvertures ciblées web/native-art).
-function planShards(files, weights = WEIGHTS_SECONDS, count = SHARD_COUNT, fallback = DEFAULT_WEIGHT) {
+function planShards(files, weights = WEIGHTS_SECONDS, count = SHARD_COUNT, fallback = DEFAULT_WEIGHT, initial = []) {
   count = shardCount(count);
   if (!Array.isArray(files) || files.length === 0) throw Error('Liste des suites absente');
   if (files.some(f => typeof f !== 'string' ||
@@ -100,7 +123,7 @@ function planShards(files, weights = WEIGHTS_SECONDS, count = SHARD_COUNT, fallb
     return value;
   };
   const ordered = files.slice().sort((a, b) => weight(b) - weight(a) || lexical(a, b));
-  const shards = Array.from({ length: count }, () => ({ weight: 0, files: [] }));
+  const shards = Array.from({ length: count }, (_, i) => ({ weight: initial[i] || 0, files: [] }));
   for (const file of ordered) {
     let target = 0;
     for (let i = 1; i < shards.length; i++) {
@@ -125,9 +148,22 @@ function rapideOptions(env = process.env) {
   if (env.CD_RAPIDE !== '1') return null;
   return { modifiees: new Set(String(env.CD_RAPIDE_TESTS || '').split(/\s+/).filter(Boolean)) };
 }
-function rapideSuites(suites, weights = WEIGHTS_SECONDS, fallback = DEFAULT_WEIGHT, modifiees = new Set(), max = RAPIDE_MAX_S) {
+function rapideSuites(suites, weights = PROFILE.js.weights, fallback = DEFAULT_WEIGHT, modifiees = new Set(), max = RAPIDE_MAX_S) {
   return suites.filter(f => modifiees.has(f) ||
     (Object.prototype.hasOwnProperty.call(weights, f) ? weights[f] : fallback) <= max);
+}
+// Suites de mobilité (ci/mobilite-suites.txt) : toutes dans le DERNIER lot, qui seul génère la sauvegarde de fin de
+// saison. La génération bloque les deux cœurs avant les suites : elle compte pour 2 × MOBILITE_PREPARATION_S.
+const mobiliteSuites = () => fs.readFileSync(path.join(__dirname, 'mobilite-suites.txt'), 'utf8').split(/\r?\n/).filter(Boolean);
+function planJs(suites, count) {
+  const mob = mobiliteSuites().filter(f => suites.includes(f));
+  const autres = suites.filter(f => !mob.includes(f));
+  if (!mob.length || !autres.length) return planShards(suites, WEIGHTS_SECONDS, count);
+  const initial = Array(count).fill(0);
+  initial[count - 1] = 2 * MOBILITE_PREPARATION_S + planLoads([mob])[0];
+  const plan = planShards(autres, WEIGHTS_SECONDS, count, DEFAULT_WEIGHT, initial);
+  plan[count - 1] = [...plan[count - 1], ...mob].sort(lexical);
+  return plan;
 }
 // Suites d'un shard pour une couverture donnée. « godot » : suites SDK, poids godot.
 function suitesForShard(shard, coverage = 'full', count, files = allTestFiles()) {
@@ -141,11 +177,11 @@ function suitesForShard(shard, coverage = 'full', count, files = allTestFiles())
   if (rapide) {
     // PR prête : la liste minimale de la garde s'ajoute aux suites courtes et modifiées (accord de Léo, 01/12/2026).
     const modifiees = godot ? new Set([...rapide.modifiees, ...gardeSuites('minimale', files)]) : rapide.modifiees;
-    suites = rapideSuites(suites, godot ? GODOT_WEIGHTS_SECONDS : WEIGHTS_SECONDS, godot ? GODOT_DEFAULT_WEIGHT : DEFAULT_WEIGHT, modifiees,
+    suites = rapideSuites(suites, godot ? PROFILE.godot.weights : PROFILE.js.weights, godot ? GODOT_DEFAULT_WEIGHT : DEFAULT_WEIGHT, modifiees,
       godot ? RAPIDE_GODOT_MAX_S : RAPIDE_MAX_S);
   }
   if (suites.length === 0) return [];
-  const plan = godot ? planShards(suites, GODOT_WEIGHTS_SECONDS, count, GODOT_DEFAULT_WEIGHT) : planShards(suites, WEIGHTS_SECONDS, count);
+  const plan = godot ? planShards(suites, GODOT_WEIGHTS_SECONDS, count, GODOT_DEFAULT_WEIGHT) : planJs(suites, count);
   // Couverture complète : chaque shard doit recevoir au moins une suite (sauf en mode rapide, sous-ensemble).
   // Garde : aucun job vide (jamais un job vert sans suite).
   if ((coverage === 'full' && !rapide || garde) && plan.some(g => g.length === 0)) throw Error('Il faut au moins une suite par shard');

@@ -11,6 +11,7 @@ const { test } = require('node:test');
 const { spawn } = require('node:child_process');
 const M = require('./helpers/carriere-monde.cjs');
 const { signerExport } = require('./helpers/signature-export.cjs');
+const { verifierTrophees } = require('./helpers/recap-trophees.cjs');
 
 const GRAINE = 4242;
 const CLUBS = [{ club: 40, attendu: 'reussie' }, { club: 13, attendu: 'ratee' }];
@@ -99,7 +100,6 @@ function coherence(r, model, club, attendu) {
   if (attendu === 'reussie') assert.ok(['champion', 'finalist', 'promoted'].includes(r.verdict.code), 'saison réussie : ' + r.verdict.code);
   else assert.ok(['maintained', 'relegated', 'eliminated'].includes(r.verdict.code) && rang > (2 * league.rows.length) / 3, 'saison ratée : ' + r.verdict.code + ' ' + rang);
   if (r.verdict.code === 'champion') assert.ok(r.trophies.length >= 1 && r.highlight && r.highlight.phase === 'final' && r.highlight.won);
-  else assert.equal(r.trophies.length, 0);
   // Barème, mentions, citations.
   assert.deepEqual(r.grades, bareme(r), 'notes = barème appliqué aux faits');
   for (const [k, g] of Object.entries(r.grades)) assert.equal(r.mentions[k], MENTION[g]);
@@ -214,6 +214,7 @@ function scenario(club, attendu) {
     assert.equal(r.injuries.count, fin.nombre);
     assert.equal(r.injuries.weeks, fin.semaines);
     coherence(r, model, club, attendu);
+    verifierTrophees(r, run);
     // Bilan toutes compétitions = les matchs du club dans l'historique de la saison ; recoupe joueurs et affluence.
     const hist = JSON.parse(run(`JSON.stringify(S.history.filter(h=>h.season===S.season&&Array.isArray(h.pair)&&h.pair.includes(S.club)).map(h=>({pair:h.pair,score:h.score,neutral:!!h.neutral,aff:Number.isInteger(h.affluence)})))`));
     const tout = r.record.overall;
