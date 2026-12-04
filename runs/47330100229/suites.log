@@ -1,0 +1,222 @@
+::group::tests/aide-relegation-rejeu-main.cjs
+TAP version 13
+# Subtest: Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+ok 1 - Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+  ---
+  duration_ms: 18564.450306
+  type: 'test'
+  ...
+# Subtest: Pro D2 : le même journal sans marque est rejoué à 13 000 €
+ok 2 - Pro D2 : le même journal sans marque est rejoué à 13 000 €
+  ---
+  duration_ms: 18599.450183
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89976.329669
+CD_CPU_PROFILE suite=tests/aide-relegation-rejeu-main.cjs user_s=104.05 system_s=4.98 wall_s=90.68 cpu_pct=120% max_rss_kb=3306512
+PASS tests/aide-relegation-rejeu-main.cjs (90 s)
+::endgroup::
+::group::tests/pack-repli-monde.cjs
+Pack retiré : reprise, match joué, aperçu et création Monde avec les noms de base, sans alerte PASS
+Manifeste altéré : création et import Monde en repli, liaison préservée et réinstallation réparatrice PASS
+Import ZIP : refus lisible et détail réservé au journal technique PASS
+Fichiers installés : ordre d’installation conservé PASS
+CD_CPU_PROFILE suite=tests/pack-repli-monde.cjs user_s=134.33 system_s=9.37 wall_s=118.39 cpu_pct=121% max_rss_kb=3041720
+PASS tests/pack-repli-monde.cjs (119 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=44.28 system_s=2.06 wall_s=35.98 cpu_pct=128% max_rss_kb=2777060
+PASS tests/reprise-journal-barrage-japon.cjs (36 s)
+::endgroup::
+::group::tests/prolongations-staff-retour-pret-juillet.cjs
+Premiership Monde : le retour d’un prêté compte dans le plafond de juillet du courrier (projection commune au directeur sportif).
+CD_CPU_PROFILE suite=tests/prolongations-staff-retour-pret-juillet.cjs user_s=24.24 system_s=1.38 wall_s=20.20 cpu_pct=126% max_rss_kb=1347280
+PASS tests/prolongations-staff-retour-pret-juillet.cjs (20 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 10487.348669
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 5175.353202
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15669.296488
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=20.94 system_s=1.58 wall_s=16.41 cpu_pct=137% max_rss_kb=1862364
+PASS tests/reprise-journal-main-dettes.cjs (16 s)
+::endgroup::
+::group::tests/a2r-reprise-sauvegarde-main.cjs
+TAP version 13
+# Subtest: Monde : l’apport A2R d’une sauvegarde de main est repris dans Finances au chargement
+ok 1 - Monde : l’apport A2R d’une sauvegarde de main est repris dans Finances au chargement
+  ---
+  duration_ms: 13912.799876
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13917.312521
+CD_CPU_PROFILE suite=tests/a2r-reprise-sauvegarde-main.cjs user_s=16.66 system_s=1.29 wall_s=14.25 cpu_pct=126% max_rss_kb=2016672
+PASS tests/a2r-reprise-sauvegarde-main.cjs (15 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 4750.883114
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 4909.628673
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 3779.180169
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 8128.186077
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31439.39851
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=38.18 system_s=3.06 wall_s=31.79 cpu_pct=129% max_rss_kb=3527404
+PASS tests/rejeu-journal-accord.cjs (31 s)
+::endgroup::
+::group::tests/continuer-journal-marque-contrats.cjs
+TAP version 13
+# Subtest: Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+ok 1 - Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+  ---
+  duration_ms: 19441.798857
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19446.439593
+CD_CPU_PROFILE suite=tests/continuer-journal-marque-contrats.cjs user_s=23.57 system_s=1.47 wall_s=19.79 cpu_pct=126% max_rss_kb=2052784
+PASS tests/continuer-journal-marque-contrats.cjs (20 s)
+::endgroup::
+::group::tests/reprise-journal-roles-staff.cjs
+3 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+3 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+6 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+1 action sur 3 reprise depuis le journal de sauvegarde ; la suite n’a pas pu être rejouée (press_conference : résultat différent de celui noté ; journal conservé : journal-non-rejoue-ca5b07d4-9ab1-444d-aeb0-d5f23b5e8628.jsonl).
+TAP version 13
+# Subtest: Monde : journal d’avant l’alignement des rôles repris à l’identique, puis rôles alignés
+ok 1 - Monde : journal d’avant l’alignement des rôles repris à l’identique, puis rôles alignés
+  ---
+  duration_ms: 52369.587434
+  type: 'test'
+  ...
+# Subtest: Monde : journal écrit après l’alignement (main depuis \#1512) sur ce profil d’avant, repris à l’identique
+ok 2 - Monde : journal écrit après l’alignement (main depuis \#1512) sur ce profil d’avant, repris à l’identique
+  ---
+  duration_ms: 28317.623868
+  type: 'test'
+  ...
+# Subtest: Monde : un journal qui ne se rejoue pas est conservé à part, jamais effacé
+ok 3 - Monde : un journal qui ne se rejoue pas est conservé à part, jamais effacé
+  ---
+  duration_ms: 23936.715986
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104631.601332
+CD_CPU_PROFILE suite=tests/reprise-journal-roles-staff.cjs user_s=130.62 system_s=7.08 wall_s=105.25 cpu_pct=130% max_rss_kb=3286012
+PASS tests/reprise-journal-roles-staff.cjs (105 s)
+::endgroup::
+::group::tests/dettes-centimes-monde.cjs
+TAP version 13
+# Subtest: Monde : le prêt du propriétaire ne dépasse jamais l’argent versé
+ok 1 - Monde : le prêt du propriétaire ne dépasse jamais l’argent versé
+  ---
+  duration_ms: 10607.676139
+  type: 'test'
+  ...
+# Subtest: Monde : la dette de crise garde ses centimes quand le prêt est remboursé ou rétabli
+ok 2 - Monde : la dette de crise garde ses centimes quand le prêt est remboursé ou rétabli
+  ---
+  duration_ms: 10449.395444
+  type: 'test'
+  ...
+# Subtest: Monde : le club que le manager n’a pas quitté ne prélève pas d’échéance de crise au passage de saison
+ok 3 - Monde : le club que le manager n’a pas quitté ne prélève pas d’échéance de crise au passage de saison
+  ---
+  duration_ms: 10804.203622
+  type: 'test'
+  ...
+# Subtest: Monde : un prêt non rond est tenu au centime de l’octroi à son extinction
+ok 4 - Monde : un prêt non rond est tenu au centime de l’octroi à son extinction
+  ---
+  duration_ms: 10605.818726
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42721.03662
+CD_CPU_PROFILE suite=tests/dettes-centimes-monde.cjs user_s=52.08 system_s=3.28 wall_s=43.07 cpu_pct=128% max_rss_kb=3155564
+PASS tests/dettes-centimes-monde.cjs (43 s)
+::endgroup::
