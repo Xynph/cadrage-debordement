@@ -24,6 +24,7 @@ const AcademyFollowUpViews = preload("res://ui/academy_follow_up_view.gd")
 const SupportViews = preload("res://ui/support_view.gd")
 const ManagerCareerViews = preload("res://ui/manager_career_view.gd")
 const PlaybookViews = preload("res://ui/playbook_view.gd")
+const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 
 ## Rendu complet de l'écran ; note son état (ScreenRefresh.stamp) quand un nouvel arbre a été construit.
 static func render(m: Control, remember_ui: bool) -> void:
@@ -36,6 +37,14 @@ static func render(m: Control, remember_ui: bool) -> void:
 
 static func render_screen(m: Control, remember_ui: bool) -> void:
 	if not Immersive.Selections.navigation_allowed(m.model, m.route): m.route = "Réception"
+	if remember_ui: SquadViews.U.remember(m)
+	SquadViews.U.sync(m)
+	# Les anciennes cibles Presse peuvent aussi arriver directement du moteur, sans passer par _navigate.
+	if m.route == "Presse":
+		m.route = "Classements"
+		load("res://ui/immersive08/revue_de_presse.gd").preparer_arrivee(m)
+		if m.get_meta(ContinuerArrivee.META_DERNIER, "") == "Presse":
+			ContinuerArrivee.memoriser_destination(m, "Presse")
 	if m.route != "Accueil" and m.has_meta("accueil_sub"):
 		m.pack_manager.fermer_selecteur_accueil()
 		m.remove_meta("accueil_sub")
@@ -46,8 +55,6 @@ static func render_screen(m: Control, remember_ui: bool) -> void:
 	m.call_deferred("_observe_navigation")
 	for chapter: Dictionary in m.NAV_CHAPTERS:
 		if m.route in chapter.routes: m.chapter_routes[chapter.label] = m.route
-	if remember_ui: SquadViews.U.remember(m)
-	SquadViews.U.sync(m)
 	if is_instance_valid(m.contextual_director) and m.contextual_director.render_if_needed(): return
 	if Immersive.render(m):
 		if is_instance_valid(m.contextual_director): m.contextual_director.call_deferred("install_entrypoints")

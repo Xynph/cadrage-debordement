@@ -1301,6 +1301,25 @@ function factory() {
       .map(m => { const r = render(m); return { id: m.id, type: m.type, nature: nature(m.type), priorite: TYPES[m.type].priorite ?? 99, sujet: r.sujet, expediteur: r.expediteur, ecran: TYPES[m.type].ecran || 'Bureau', joueur: m.player }; });
   }
 
+  // Courriers arrivés après `depuis` (fenêtre Traitement de « Continuer », tranches partielles sans modèle) : liste
+  // légère, lue sans projection ni écriture ni tirage (render est un simple remplissage de textes), les plus récents
+  // d'abord, au plus `max`.
+  function recus(s, depuis, max = 30) {
+    if (!s || !obj(s.clubMail) || !Array.isArray(s.clubMail.mails) || !date(depuis)) return [];
+    const out = [];
+    for (let i = s.clubMail.mails.length - 1; i >= 0 && out.length < max; i--) {
+      const m = s.clubMail.mails[i];
+      if (!m || !(m.date > depuis) || !TYPES[m.type]) continue;
+      const t = TYPES[m.type], r = render(m), cat = D.categories?.[t.categorie] || {};
+      // Expéditeur à illustrer (visage du joueur, blason du club, agent) : mêmes champs que project().
+      const c = { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, joueur: m.player ?? null, club: m.club ?? null };
+      const agent = agentDuMail(m);
+      if (agent) c.agent = agent.id;
+      out.push(c);
+    }
+    return out;
+  }
+
   // ------------------------------------------------------------------ réponse du manager
   function apply(s, m, r) {
     const e = r.effets || {}, club = s.clubs[s.club], p = m.player ? club.players.find(x => x.id === m.player) : null, d = todayOf(s) || m.date;
@@ -1473,7 +1492,7 @@ function factory() {
     }
     return true;
   }
-  return { project, validate, execute, observe, stops, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), adjoint: (s, id) => adjoint(s, s?.clubMail?.mails?.find(m => m.id === id))?.id ?? null, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), adjoint: (s, id) => adjoint(s, s?.clubMail?.mails?.find(m => m.id === id))?.id ?? null, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };
