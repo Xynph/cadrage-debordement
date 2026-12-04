@@ -47,7 +47,7 @@ test('Ancienne carrière continuée sur le lot : ancien banc pour son calendrier
     assert.equal(jeu.bridge.vm.seed(), fixture.continue2.graine, 'suite de la partie (matchs de l’IA compris) identique à l’origine');
 
     // Calendrier complété par le lot : résultats valides posés semaine après semaine jusqu'aux rencontres suivantes.
-    const bilan = JSON.parse(jeu.bridge.vm.run(`(() => {
+    const bilan = JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
       const calendrier = (${worldCareer.toString()})(CDWorldCareer.edition(S), CDWorldCareer.active,
         CDWorldInitialContracts, CDWorldLnrCalendar, CDWorldSeniorCalibration, CDWorldPlayerCorrections);
       const anciennes = new Set(S.worldMode.fixtures.map(f => f.id));
@@ -76,7 +76,7 @@ test('Ancienne carrière continuée sur le lot : ancien banc pour son calendrier
       return { anciennes: anciennes.size, anciennesMarquees: S.worldMode.fixtures.filter(f => anciennes.has(f.id) && f.bancVersion !== undefined).length,
         ajoutees: ajoutees.length, ajouteesMarquees: ajoutees.filter(f => f.bancVersion === 1).length,
         ancienMatch, nouveauMatch: neuve ? regime(neuve) : null, neuve: neuve && neuve.competitionId + ':' + neuve.phase };
-    })()`));
+    })())`));
     assert.equal(bilan.anciennesMarquees, 0, 'rencontres d’avant le lot : ancien banc');
     assert.ok(bilan.ajoutees > 0 && bilan.ajouteesMarquees === bilan.ajoutees, 'rencontres ajoutées par le lot en banc v1 : ' + JSON.stringify(bilan));
     assert.equal(bilan.ancienMatch, 0, 'match de l’IA d’une rencontre ancienne : ancien banc');
