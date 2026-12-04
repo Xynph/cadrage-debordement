@@ -1,0 +1,2 @@
+tests/godot-creation-da.cjs
+tests/godot-une-seule-note.cjs

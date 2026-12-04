@@ -1,0 +1,47 @@
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 59980.831039
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59986.540006
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=38.61 system_s=1.40 wall_s=60.01 cpu_pct=66% max_rss_kb=1177708
+PASS tests/godot-creation-da.cjs (60 s)
+::endgroup::
+::group::tests/godot-une-seule-note.cjs
+NOTE_UNIQUE Effectif : 72 lettres, 0 doubles
+NOTE_UNIQUE Composition : 115 lettres, 0 doubles
+NOTE_UNIQUE Carte joueur : 5 lettres, 0 doubles
+NOTE_UNIQUE Mini-fiche : 2 lettres, 0 doubles
+NOTE_UNIQUE Fiche joueur : 8 lettres, 0 doubles
+NOTE_UNIQUE Fiche d'un joueur observé (Rewi TUHIWAI) : 8 lettres, 0 doubles
+Une seule note (Godot) : 17 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)
+ok 1 - Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)
+  ---
+  duration_ms: 118871.824079
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 118880.646206
+CD_CPU_PROFILE suite=tests/godot-une-seule-note.cjs user_s=128.42 system_s=12.27 wall_s=119.23 cpu_pct=118% max_rss_kb=2780580
+PASS tests/godot-une-seule-note.cjs (120 s)
+::endgroup::
