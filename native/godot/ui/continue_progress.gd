@@ -23,8 +23,8 @@ const JOURS_GRILLE := ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
 ## Durée d'affichage du motif d'arrêt avant l'effacement (secondes).
 const VERDICT_SECONDS := 2.4
 ## Taille de référence de la fenêtre (mise à l'échelle de l'écran ; plancher de lecture 12 px réels à 1280×720).
-const BASE := Vector2(1040, 660)
-const GAUCHE := 300.0
+const BASE := Vector2(1100, 660)
+const GAUCHE := 330.0
 const PLUS_PETIT := 14
 const MAX_MESSAGES := 12
 ## Catégorie de courrier (club-mail.json) → couleur de l'étiquette.
@@ -75,6 +75,17 @@ class Anneau extends Control:
 		if determinate and value > 0.0: draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * value, 48, Charte.ENCRE, 3.0, true)
 		var debut := -PI * 0.5 + (_clock * 4.0 if motion else 0.0)
 		draw_arc(c, r * 0.55, debut, debut + TAU * 0.3, 16, Charte.ENCRE, 2.5, true)
+
+
+## Mesure de texte pour BarreTemps.nom_qui_tient (police et taille du libellé, en pixels de la fenêtre).
+class Mesure:
+	var police: Font
+	var px := 15
+	func _init(f: Font, taille: int) -> void:
+		police = f
+		px = taille
+	func _rw(_font: Variant, texte: String, _taille: float) -> float:
+		return police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x if police != null else 0.0
 
 
 var card := PanelContainer.new()
@@ -154,7 +165,7 @@ func _ready() -> void:
 		b.add_theme_stylebox_override("normal", Charte.style_pilule(Charte.PANNEAU_2, Charte.FILET, 8, 2))
 		b.add_theme_stylebox_override("hover", Charte.style_pilule(Charte.PANNEAU_3, Charte.IVOIRE_3, 8, 2))
 		b.add_theme_stylebox_override("pressed", Charte.style_pilule(Charte.PANNEAU_3, Charte.IVOIRE_3, 8, 2))
-		b.add_theme_stylebox_override("focus", Charte.style_pilule(Charte.PANNEAU_3, Charte.OR, 8, 2))
+		b.add_theme_stylebox_override("focus", Charte.style_pilule(Charte.PANNEAU_3, Charte.IVOIRE, 8, 2))
 		b.add_theme_stylebox_override("disabled", Charte.style_pilule(Charte.PANNEAU_2, Charte.FILET, 8, 2))
 		for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, Charte.IVOIRE)
 		b.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
@@ -452,6 +463,8 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	if not model.is_empty():
 		_model = model
 		_courriers_du_modele(model, str(info.get("to", "")))
+		_today = str(info.get("to", _today)) if _parts(str(info.get("to", ""))).size() > 0 else _today
+		_show_actu()
 	var stop: Dictionary = info.get("stop", {}) if info.get("stop") is Dictionary else {}
 	_show_date(str(info.get("to", _today)))
 	title.text = str(stop.get("label", "Avance arrêtée"))
@@ -534,13 +547,13 @@ func _show_next() -> void:
 	var delai := "Dans %d j" % jours
 	if jours <= 0: delai = "Aujourd'hui" + (" " + coup if coup.length() == 5 else "")
 	elif jours == 1: delai = "Demain"
-	# Nom complet s'il tient, sinon le sigle : le délai reste toujours lisible.
+	# Nom entier s'il tient, sinon mots retirés par la fin, sinon sigle (même règle que la barre du haut).
 	var G: Variant = load("res://ui/game_skin.gd")
-	var police: Font = _next_opp.get_theme_font("font")
-	var px := _next_opp.get_theme_font_size("font_size")
-	var texte := "● %s (%s) · %s" % [G.club_name(adv), "dom." if dom else "ext.", delai]
-	if police != null and police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > GAUCHE - 32.0:
-		texte = "● %s (%s) · %s" % [G.club_abbr(adv), "dom." if dom else "ext.", delai]
+	var reste := " (%s) · %s" % ["dom." if dom else "ext.", delai]
+	var mesure := Mesure.new(_next_opp.get_theme_font("font"), _next_opp.get_theme_font_size("font_size"))
+	var place := (GAUCHE - 30.0) - mesure._rw(null, "● " + reste, 0) + mesure._rw(null, " · ", 0)
+	var nom: String = load("res://ui/barre_temps.gd").nom_qui_tient(G.club_name(adv), G.club_abbr(adv), 0.0, place, mesure)
+	var texte := "● " + nom + reste
 	_next_opp.text = texte
 
 
@@ -722,10 +735,9 @@ func _show_actu() -> void:
 	var a: Dictionary = {}
 	if not _model.is_empty():
 		var page: Dictionary = load("res://ui/immersive08/dans_le_monde_actus.gd").page(_model)
+		a = _plus_recente(page)
 		for k: String in ["une", "derniere"]:
-			if page.get(k) is Dictionary and not (page[k] as Dictionary).is_empty():
-				a = page[k]
-				break
+			if a.is_empty() and page.get(k) is Dictionary and not (page[k] as Dictionary).is_empty(): a = page[k]
 	var actus: Variant = load("res://ui/immersive08/dans_le_monde_actus.gd")
 	if a.is_empty() and not _model.is_empty(): a = _affiche_du_club(actus)
 	_actu_article = a
@@ -749,6 +761,24 @@ func _show_actu() -> void:
 		if club is Dictionary and not club.is_empty(): nom = load("res://ui/game_skin.gd").club_name(club)
 	_actu_club.text = nom
 	_actu_club.add_theme_color_override("font_color", actus.couleur(str(a.get("ligue", ""))))
+
+
+## Article daté le plus récent à la date atteinte (résultat ou date de l'article), à égalité l'ordre de la page.
+func _plus_recente(page: Dictionary) -> Dictionary:
+	var meilleur: Dictionary = {}
+	var meilleure := ""
+	for a: Variant in page.get("tous", []):
+		if not a is Dictionary: continue
+		var d := date_article(a)
+		if d.length() == 10 and d <= _today and d > meilleure:
+			meilleur = a
+			meilleure = d
+	return meilleur
+
+
+static func date_article(a: Dictionary) -> String:
+	var r: Dictionary = a.get("resultat", {}) if a.get("resultat") is Dictionary else {}
+	return str(r.get("date", a.get("date", ""))).left(10)
 
 
 ## Sans article du monde (avant-saison) : l'affiche de notre prochain match, au ton d'un média de la compétition

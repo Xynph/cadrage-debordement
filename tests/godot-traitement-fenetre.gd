@@ -6,6 +6,33 @@ extends SceneTree
 ## CD_TRAITEMENT_CAPTURES=<dossier> : captures de la fenêtre en 1280×720 et 2560×1440 (rendu fenêtré requis).
 const Flow = preload("helpers/contextual_flow.gd")
 const Progression = preload("res://ui/career_progression.gd")
+## Jeu réel, avec pour les captures : tranches d'un jour, et une tranche retenue (fenêtre et barre à jour, suite pas encore
+## demandée au moteur) le temps d'observer la fenêtre en cours d'avance.
+class AppTraitement extends "res://main.gd":
+	var tranche_courte := false
+	var retenir := false
+	var retenue: Variant = null
+
+	func _continue_payload(from_date: String) -> Dictionary:
+		var payload := super._continue_payload(from_date)
+		if tranche_courte: payload["budgetMs"] = 1
+		return payload
+
+	func _continue_progressed(progress: Dictionary) -> void:
+		var messages: Array = progress.get("messages", []) if progress.get("messages") is Array else []
+		if retenir and retenue == null and (messages.size() >= 2 or int(progress.get("days", 0)) >= 3):
+			retenue = progress
+			continue_progress.advance_to(progress)
+			load("res://ui/barre_temps.gd").sur_tranche(self, progress)
+			return
+		super._continue_progressed(progress)
+
+	func relacher() -> void:
+		retenir = false
+		var p: Variant = retenue
+		retenue = null
+		if p is Dictionary: super._continue_progressed(p)
+
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -81,6 +108,7 @@ func messages_affiches(fenetre: Control) -> Array:
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
+	app.set_script(AppTraitement)
 	root.add_child(app)
 	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
 	var until := Time.get_ticks_msec() + 120000
@@ -122,6 +150,8 @@ func run() -> void:
 	await settle(2)
 	check(fenetre.visible and not fenetre.running and not fenetre.title.text.is_empty(), "Arrivée : motif d'arrêt dans la fenêtre (%s)" % fenetre.title.text)
 	check((n(carte, "ContinueProgressClose") as Button).is_visible_in_tree(), "Arrivée : croix pour fermer")
+	var une_debut := verifier_actu(fenetre, "Premier arrêt")
+	verifier_nom(fenetre, "Premier arrêt")
 	# 2. Messages avec leur heure, groupés par jour (le plus récent d'abord) : Continuer jusqu'à ce que des courriers arrivent.
 	var vus: Array = messages_affiches(fenetre)
 	for essai in 8:
@@ -176,62 +206,110 @@ func run() -> void:
 	check(not lignes.is_empty() and lignes.all(func(c): return is_equal_approx((c as Control).modulate.a, 1.0)), "Mode calme : messages sans glisser ni fondu")
 	await wait_idle()
 	app.user_preferences.data.reduced_motion = false
-	var dossier := OS.get_environment("CD_TRAITEMENT_CAPTURES")
-	if not dossier.is_empty(): await captures(dossier)
+	await avance_tardive(OS.get_environment("CD_TRAITEMENT_CAPTURES"), une_debut)
 	finish()
 
-## Fenêtre ouverte sur le Bureau avec les courriers réels de la carrière (heures du moteur), actualité et calendrier.
-func captures(dossier: String) -> void:
-	DirAccess.make_dir_recursive_absolute(dossier)
+func date_article(a: Dictionary) -> String:
+	var r: Dictionary = a.get("resultat", {}) if a.get("resultat") is Dictionary else {}
+	return str(r.get("date", a.get("date", ""))).left(10)
+
+## Une de l'actualité : la plus récente des articles datés à la date atteinte ; dates disponibles imprimées (preuve).
+func verifier_actu(fenetre: Control, quand: String) -> Dictionary:
+	var A = load("res://ui/immersive08/dans_le_monde_actus.gd")
+	var page: Dictionary = A.page(app.model)
+	var dates: Array[String] = []
+	var plus_recente := ""
+	for a: Dictionary in page.get("tous", []):
+		var d: String = date_article(a)
+		dates.append(d)
+		if d.length() == 10 and d <= today() and d > plus_recente: plus_recente = d
+	print("ACTUS %s (%s) : dates disponibles %s" % [quand, today(), ",".join(dates)])
+	var montre: Dictionary = fenetre._actu_article
+	if not plus_recente.is_empty():
+		check(date_article(montre) == plus_recente, "%s : actualité la plus récente (%s ; montrée %s)" % [quand, plus_recente, date_article(montre)])
+	return montre
+
+## Prochain match de la carte : nom entier s'il tient, sinon mots retirés par la fin, sigle seulement si rien ne tient.
+func verifier_nom(fenetre: Control, quand: String) -> void:
+	var l: Label = fenetre._next_opp
+	var f: Dictionary = fenetre._prochain_match()
+	if f.is_empty() or not l.is_visible_in_tree(): return
+	var G = load("res://ui/game_skin.gd")
+	var adv: Dictionary = f.get("away", {}) if fenetre._domicile(f) else f.get("home", {})
+	var nom: String = G.club_name(adv)
+	var sigle: String = G.club_abbr(adv)
+	var police := l.get_theme_font("font")
+	var px := l.get_theme_font_size("font_size")
+	var largeur := l.size.x
+	var texte := l.text
+	var tient := func(t: String) -> bool: return police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= largeur
+	check(tient.call(texte) and not texte.ends_with("…"), "%s : prochain match entier dans la carte (%s)" % [quand, texte])
+	var premier: String = nom.split(" ", false)[0]
+	var avec_premier := texte.replace("● " + sigle + " ", "● " + premier + " ")
+	if texte.contains("● " + sigle + " (") and sigle != premier:
+		check(not tient.call(avec_premier), "%s : sigle seulement si aucun mot du nom ne tient (%s)" % [quand, texte])
+	var entier := "● " + nom + texte.substr(texte.find(" ("))
+	check(texte == entier or not tient.call(entier), "%s : nom entier quand il tient (%s / %s)" % [quand, texte, nom])
+
+## Fin de parcours : Continuer jusqu'à deux semaines du prochain match, puis une avance réelle pendant laquelle la fenêtre
+## est vérifiée (barre en TRAITEMENT, nom du prochain match, une de l'actualité) et capturée en 1280 et 2560.
+func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 	var fenetre: Control = app.continue_progress
-	await Flow.settle_club_meetings(app, self, check)
-	fenetre.dismiss()
-	app._navigate("Bureau")
-	await settle(4)
-	# Calendrier de la capture : Continuer jusqu'à moins d'une semaine du prochain match (séances et match visibles).
-	for essai in 12:
+	for essai in 14:
+		await Flow.settle_club_meetings(app, self, check)
+		fenetre.dismiss()
 		fenetre._model = app.model
 		fenetre._today = today()
 		var f: Dictionary = fenetre._prochain_match()
-		if f.is_empty() or fenetre._day_number(str(f.date).left(10)) - fenetre._day_number(today()) <= 6: break
+		if f.is_empty() or fenetre._day_number(str(f.date).left(10)) - fenetre._day_number(today()) <= 12: break
 		if not await cliquer_continuer(): break
 		await wait_idle()
-		fenetre.dismiss()
-	await Flow.settle_club_meetings(app, self, check)
-	app._navigate("Bureau")
-	await settle(4)
-	var heures: Dictionary = app.model.get("meta", {}).get("horloge", {}).get("courriers", {})
-	var courriers: Array = []
-	for m: Dictionary in app.model.get("clubLife", {}).get("clubMail", {}).get("mails", []).slice(0, 8):
-		courriers.append({"id": m.id, "date": m.date, "heure": str(heures.get(m.id, "")), "categorie": m.get("categorie", ""), "categorieLabel": m.get("categorieLabel", ""), "expediteur": m.get("expediteur", ""), "sujet": m.get("sujet", "")})
-	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
-		root.size = taille
-		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
-		await settle(6)
-		var ctx: Dictionary = app._continue_context()
-		ctx.date = str(courriers.back().date) if not courriers.is_empty() else today()
-		fenetre.begin(ctx, false)
-		fenetre.advance_to({"today": today(), "days": 3, "messages": courriers})
-		await settle(8)
-		var carte: Control = fenetre.card
-		var r := carte.get_global_rect()
-		check(Rect2(Vector2.ZERO, Vector2(taille)).encloses(r), "%d : fenêtre entière à l'écran %s" % [taille.x, str(r)])
-		var liste := n(carte, "ContinueProgressMessagesList")
-		var defilement := liste.get_parent() as Control
-		check(r.grow(1.0).encloses(defilement.get_global_rect()), "%d : liste des messages dans la fenêtre" % taille.x)
-		for l: Label in carte.find_children("*", "Label", true, false):
-			if not l.is_visible_in_tree() or l.text.is_empty(): continue
-			# Messages : la liste défile, seuls ceux de la partie visible comptent.
-			if liste.is_ancestor_of(l) and not defilement.get_global_rect().intersects(l.get_global_rect()): continue
-			if not liste.is_ancestor_of(l): check(r.grow(1.0).encloses(l.get_global_rect()), "%d : %s dans la fenêtre" % [taille.x, l.name])
-			if l.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and l.autowrap_mode == TextServer.AUTOWRAP_OFF:
-				var largeur := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
-				check(largeur <= l.size.x + 1.0, "%d : %s non coupé (%s)" % [taille.x, l.name, l.text])
-			check(float(l.get_theme_font_size("font_size")) * carte.scale.y >= 11.99, "%d : %s lisible" % [taille.x, l.name])
-		var image := root.get_texture().get_image()
-		var fichier := "%s/traitement-%d.png" % [dossier, taille.x]
-		check(image != null and image.save_png(fichier) == OK, "Capture : " + fichier)
-		fenetre.dismiss()
+	await settle(2)
+	var une_fin := verifier_actu(fenetre, "Arrêt tardif")
+	check(str(une_fin.get("titre", "")) != str(une_debut.get("titre", "")), "La une a changé entre deux arrêts éloignés (%s → %s)" % [une_debut.get("titre", ""), une_fin.get("titre", "")])
+	fenetre.dismiss()
+	if not dossier.is_empty(): DirAccess.make_dir_recursive_absolute(dossier)
+	# Avance par tranches d'un jour ; une tranche est retenue (au moins deux courriers ou trois jours) pour observer la
+	# fenêtre pendant l'avance, puis relâchée.
+	app.tranche_courte = true
+	var observee := false
+	for essai in 6:
+		if observee: break
+		app.retenir = true
+		root.size = Vector2i(1280, 720)
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+		if not await cliquer_continuer(): break
+		while app.waiting and app.retenue == null: await process_frame
+		if app.retenue == null:
+			app.retenir = false
+			continue
+		observee = true
+		for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
+			root.size = taille
+			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+			await settle(8)
+			check(app.waiting and fenetre.visible and fenetre.running, "%d : fenêtre observée pendant l'avance" % taille.x)
+			check(libelle() == "TRAITEMENT", "%d : la barre dit TRAITEMENT pendant l'avance (« %s »)" % [taille.x, libelle()])
+			verifier_nom(fenetre, "%d" % taille.x)
+			var carte: Control = fenetre.card
+			var r := carte.get_global_rect()
+			check(Rect2(Vector2.ZERO, Vector2(taille)).encloses(r), "%d : fenêtre entière à l'écran %s" % [taille.x, str(r)])
+			var liste := n(carte, "ContinueProgressMessagesList")
+			var defilement := liste.get_parent() as Control
+			for l: Label in carte.find_children("*", "Label", true, false):
+				if not l.is_visible_in_tree() or l.text.is_empty(): continue
+				if liste.is_ancestor_of(l) and not defilement.get_global_rect().intersects(l.get_global_rect()): continue
+				if not liste.is_ancestor_of(l): check(r.grow(1.0).encloses(l.get_global_rect()), "%d : %s dans la fenêtre" % [taille.x, l.name])
+				check(float(l.get_theme_font_size("font_size")) * carte.scale.y >= 11.99, "%d : %s lisible" % [taille.x, l.name])
+			if not dossier.is_empty():
+				var image := root.get_texture().get_image()
+				var fichier := "%s/traitement-%d.png" % [dossier, taille.x]
+				check(image != null and image.save_png(fichier) == OK, "Capture pendant l'avance : " + fichier)
+		app.relacher()
+		await wait_idle()
+	check(observee, "Fenêtre observée pendant une avance")
+	app.tranche_courte = false
+	app.retenir = false
 	root.size = Vector2i(1920, 1080)
 	await settle(4)
 

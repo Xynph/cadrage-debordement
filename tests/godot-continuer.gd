@@ -200,7 +200,7 @@ func verifier_clic_arret(apres_progression: bool) -> void:
 		check(int(progression.get("days", 0)) == dates_tranches.size(), "Une seule journée dans la tranche à 1 ms")
 		# Le gestionnaire du jeu est connecté avant ce test et a déjà envoyé la tranche suivante.
 		if apres_progression and dates_tranches.size() == 1:
-			check(date == dates_attendues[0] and app.continue_progress.sheet_day.text == str(int(_shift(date, 1).right(2))), "La première progression a changé la date affichée")
+			check(date == dates_attendues[0] and app.continue_progress.sheet_day.text == str(int(date.right(2))), "La première progression a changé la date affichée")
 			cliquer_arreter()
 	app.bridge.progressed.connect(on_progress)
 	app.tranche_courte = true

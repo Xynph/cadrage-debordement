@@ -4,7 +4,7 @@ extends SceneTree
 ##   n'est pas réel, actif (et il agit) s'il l'est ;
 ## - le stade, puis le terrain (longs, photo) : lieu, club · division · saison lus dans les données, barre
 ##   indéterminée sans pourcentage inventé, « Anecdote suivante → » (et Entrée) qui change vraiment la note ;
-## - l'ovale du ballon (Continuer) : anneau, liste des jours tirée des vraies dates, « Arrêter → » qui agit ;
+## - la fenêtre TRAITEMENT (Continuer, L3) : rond, « Arrêt prévu », croix qui agit, aucun bouton doré ;
 ## - aucune petite fenêtre, aucune couleur en dur, aucun or hors de l'anneau de Continuer.
 ## Godot réel + worker réel, carrière Monde. Imprime CHARGEMENT_DA {checks, failures}.
 ## Captures (rendu graphique) : CD_CHARGEMENT_DA_CAPTURES=<dossier>, taille CD_CHARGEMENT_DA_SIZE=LxH.
@@ -60,6 +60,14 @@ func gold_count(parent: Node) -> int:
 	var count := 0
 	for control in parent.find_children("*", "Control", true, false):
 		if gold_on(control as Control): count += 1
+	return count
+
+## Boutons et contrôles cliquables dorés (la carte du jour de la fenêtre TRAITEMENT est dorée mais pas cliquable).
+func gold_clickable(parent: Node) -> int:
+	var count := 0
+	for control in parent.find_children("*", "Control", true, false):
+		var c := control as Control
+		if (c is BaseButton or c.focus_mode != Control.FOCUS_NONE) and gold_on(c): count += 1
 	return count
 
 func wait_engine() -> void:
@@ -178,7 +186,7 @@ func synthetic() -> void:
 	check(not bare.get_node("CommandWaitFrame/CommandWaitNextNote").visible and not bare.get_node("CommandWaitFrame/CommandWaitNote").visible, "Sans note : ni lien ni texte")
 	bare.get_parent().queue_free()
 
-	# 3. L'ovale du ballon.
+	# 3. Fenêtre TRAITEMENT de Continuer (L3, maquette validée le 04/12/2026).
 	var host := Control.new()
 	host.size = Vector2(root.size)
 	root.add_child(host)
@@ -189,34 +197,28 @@ func synthetic() -> void:
 	ring.stop_requested.connect(func() -> void: stopped[0] += 1)
 	ring.begin({"date": "2026-11-17", "accent": Color("d43e47"), "next": {"date": "2026-11-21", "opponent": "Club Adverse"}, "notes": [{"kind": "tip", "text": "Un conseil réel."}]}, false)
 	await settle(4)
-	check(ring.modulate.a > 0.99 and ring.size == host.size, "Continuer : opaque et plein cadre (%.2f, %s)" % [ring.modulate.a, str(ring.size)])
-	check(ring.title.text == "Passage au jour suivant…" and ring.mouse_filter == Control.MOUSE_FILTER_STOP, "Continuer : écran plein cadre, titre de la maquette")
-	check(ring.bar.determinate and is_equal_approx(ring.bar.value, 0.0), "Continuer : anneau à 0 % au départ")
+	var fenetre: Rect2 = ring.card.get_global_rect()
+	check(ring.modulate.a > 0.99 and fenetre.size.x < host.size.x * 0.9 and fenetre.size.y < host.size.y * 0.9, "Continuer : fenêtre posée sur l'écran (%.2f, %s)" % [ring.modulate.a, str(fenetre)])
+	check(ring.kicker.text == "TRAITEMENT" and ring.mouse_filter == Control.MOUSE_FILTER_STOP, "Continuer : fenêtre TRAITEMENT")
+	check(ring.bar.determinate and is_equal_approx(ring.bar.value, 0.0), "Continuer : rond à 0 % au départ")
 	ring.advance_to({"today": "2026-11-19", "days": 2, "next": {"date": "2026-11-21", "opponent": "Club Adverse"}})
 	await settle(4)
-	check(absf(ring.bar.value - 0.5) < 0.01 and ring.counter.text.begins_with("Jour 3 sur 5"), "Continuer : 2 jours sur 4 = 50 %% (%s)" % ring.counter.text)
-	var rows: Array = ring._days_box.get_children()
-	var marks: Array[String] = []
-	for row: Node in rows: marks.append(str((row.get_child(0).get_child(0) as Label).text))
-	check(marks.has("✓") and marks.has("▸") and marks.has("·"), "Continuer : jours passés, en cours, à venir (%s)" % ",".join(marks))
-	var last := str((rows.back().get_child(0).get_child(1) as Label).text)
-	check(last.contains("sam. 21 nov.") and last.contains("match contre Club Adverse"), "Continuer : l'arrêt prévu écrit son vrai motif (%s)" % last)
+	check(absf(ring.bar.value - 0.5) < 0.01, "Continuer : 2 jours sur 4 = 50 %% (%.2f)" % ring.bar.value)
 	check(ring.detail.text.begins_with("Arrêt prévu : sam. 21 nov."), "Continuer : ligne « Arrêt prévu » (%s)" % ring.detail.text)
-	check(ring.tip.text == "« Un conseil réel. »", "Continuer : conseil de Gabi réel")
-	check(ring.stop_button.visible and not ring.stop_button.disabled and ring.hint.text == "Échap : arrêter", "Continuer : « Arrêter → » et « Échap : arrêter »")
-	check(gold_count(ring) == 0, "Continuer : l'or reste dans l'anneau (aucun contrôle doré)")
+	check(ring.stop_button.visible and not ring.stop_button.disabled, "Continuer : croix présente")
+	check(gold_clickable(ring) == 0, "Continuer : aucun bouton ni contrôle cliquable doré (la carte du jour n'est pas cliquable)")
 	ring.stop_button.pressed.emit()
-	check(ring.stopping and stopped[0] == 1, "Continuer : « Arrêter → » agit")
+	check(ring.stopping and stopped[0] == 1, "Continuer : la croix agit")
 	ring.finish({"days": 2, "to": "2026-11-19", "stop": {"label": "Jour de match", "detail": "Rien d'autre."}})
 	await settle(3)
-	check(ring.title.text == "Jour de match" and ring.close_button.visible and not ring.stop_button.visible, "Continuer : motif d'arrêt et « Fermer → »")
+	check(ring.title.text == "Jour de match" and not ring.stop_button.visible, "Continuer : motif d'arrêt")
 	ring.close_button.pressed.emit()
-	check(not ring.visible, "Continuer : « Fermer → » ferme")
-	# Sans arrêt prévu : ni pourcentage ni liste inventés.
+	check(not ring.visible, "Continuer : la croix ferme")
+	# Sans arrêt prévu : ni pourcentage ni arrêt inventés.
 	ring.begin({"date": "2026-11-17", "accent": Color("d43e47")}, false)
 	ring.advance_to({"today": "2026-11-18", "days": 1})
 	await settle(3)
-	check(not ring.bar.determinate and not ring._days_box.visible and not ring.counter.text.contains(" sur ") and ring.detail.text.is_empty(), "Sans arrêt prévu : aucune donnée inventée (%s)" % ring.counter.text)
+	check(not ring.bar.determinate and ring.detail.text.is_empty(), "Sans arrêt prévu : aucune donnée inventée")
 	check(windows().is_empty(), "Continuer : aucune fenêtre")
 	ring.dismiss()
 	host.queue_free()
@@ -263,9 +265,8 @@ func in_game() -> void:
 	ctx["next"] = demo_next
 	app.continue_progress.begin(ctx, false)
 	app.continue_progress.advance_to({"today": Time.get_date_string_from_unix_time(origin + 2 * 86400), "days": 2, "next": demo_next})
-	app.continue_progress._started_ms -= 22000
 	await settle(8)
 	await shot("ovale")
-	check(app.continue_progress.running and app.continue_progress.stop_button.visible, "Jeu : Continuer — « Arrêter → » présent")
+	check(app.continue_progress.running and app.continue_progress.stop_button.visible, "Jeu : Continuer — croix présente")
 	app.continue_progress.dismiss()
 	check(windows().is_empty(), "Jeu : aucune fenêtre ouverte")
