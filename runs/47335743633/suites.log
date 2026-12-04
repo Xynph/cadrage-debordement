@@ -1,0 +1,46 @@
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.101205
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 100.59566
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 0.734012
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 0.663918
+  type: 'test'
+  ...
+# club 40 : FINALISTE {"res":"A-","jou":"A","rel":"B","fin":"A-","sup":"A","con":"A+","gen":"A-"} blessures 21
+# club 13 : RELÉGUÉ {"res":"D","jou":"C-","rel":"B+","fin":"A","sup":"D","con":"D","gen":"C"} blessures 27
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 295122.124881
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 295228.567843
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=640.83 system_s=15.72 wall_s=296.06 cpu_pct=221% max_rss_kb=3895012
+PASS tests/season-recap.cjs (296 s)
+::endgroup::
