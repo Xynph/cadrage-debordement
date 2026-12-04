@@ -24,7 +24,9 @@
 // minimum vacant + 4 par poste en plus tenu, bornée 0-100 ; Ravis ≥ 75, Satisfaits ≥ 55, Mitigés ≥ 40, sinon Inquiets.
 //
 // État (S.staffServices, absent tant qu'aucune cible n'a été posée) : {version, club, cibles: {service: 0-3},
-// soins: {joueur: fraction de semaine gagnée}, paie: null | {season, week}}. Aucun tirage au sort.
+// soins: {joueur: fraction de semaine gagnée}, paie: null | {season, week[, ids]}[, soinsClub: {club, soins}]}. soinsClub :
+// soins du club où le manager est revenu sans y avoir encore réglé de cible (ses renforts au forfait soignent), gardés à
+// part pour ne pas effacer les cibles de l'autre club. Aucun tirage au sort.
 const files=Object.freeze([]),commands=Object.freeze(['staff_services_target']);
 function factory(){
  // Politique de staff-completion.cjs, recopiée dans la fabrique sérialisée (voir en bas).
@@ -103,6 +105,14 @@ function factory(){
   const st=s.staffServices;
   return st?.club===clubId&&st.paie?.season===s.season&&st.paie.week===week(s)?st.paie:null;
  }
+ // Renforts que la séance de la semaine a payés au forfait (reçu nominatif), ou null (pas de séance cette semaine, reçu
+ // sans identifiants d'une ancienne sauvegarde, journal d'avant le repère staffRecu) : la clôture de la même semaine
+ // retire exactement ceux-là de la paie ordinaire, même si les cibles ou les titulaires ont changé depuis la séance.
+ function payesParSeance(s,clubId){
+  if(!s?.worldMode||globalThis.nativeAncienForfaitStaff||globalThis.nativeAncienRecuStaff)return null;
+  const recu=recuSemaine(s,clubId);
+  return recu&&Array.isArray(recu.ids)?new Set(recu.ids):null;
+ }
  function forfaitForecast(s,clubId){
   const hebdo=clubId===s.club&&s.worldMode&&!globalThis.nativeAncienForfaitStaff&&actif(s)&&!aucuneCible(s)?salaireSemaine(s):0;
   // La séance ne refacture pas les postes de la semaine, même si les cibles bougent après celle-ci.
@@ -142,14 +152,19 @@ function factory(){
    direction:{president:nom(d?.president),director:nom(d?.director)}};
  }
  function assurer(s){
-  if(!object(s.staffServices)||s.staffServices.club!==s.club)s.staffServices={version:VERSION,club:s.club,cibles:Object.fromEntries(IDS.map(id=>[id,0])),soins:{},paie:null};
+  if(!object(s.staffServices)||s.staffServices.club!==s.club){
+   const avant=object(s.staffServices)&&s.staffServices.soinsClub?.club===s.club?s.staffServices.soinsClub.soins:null;
+   s.staffServices={version:VERSION,club:s.club,cibles:Object.fromEntries(IDS.map(id=>[id,0])),soins:avant?{...avant}:{},paie:null};
+  }
   return s.staffServices;
  }
  function validate(s){
   const st=s?.staffServices;if(st===undefined)return true;
   const paie=st?.paie,ids=paie?.ids;
+  const soinsValides=x=>object(x)&&Object.keys(x).length<=80&&Object.entries(x).every(([k,v])=>k.length<=240&&typeof v==='number'&&v>=0&&v<1);
+  const sc=st?.soinsClub,soinsClubValides=sc===undefined||object(sc)&&Object.keys(sc).length===2&&Number.isSafeInteger(sc.club)&&sc.club>=0&&sc.club!==st.club&&soinsValides(sc.soins);
   const idsValides=Array.isArray(ids)&&ids.length<=IDS.length*MAX&&new Set(ids).size===ids.length&&ids.every(id=>typeof id==='string'&&/^[A-Za-z0-9:._-]{1,240}$/.test(id));
-  const ok=object(st)&&Object.keys(st).length===5&&st.version===VERSION&&Number.isSafeInteger(st.club)&&st.club>=0
+  const ok=object(st)&&Object.keys(st).length===(sc===undefined?5:6)&&soinsClubValides&&st.version===VERSION&&Number.isSafeInteger(st.club)&&st.club>=0
    &&object(st.cibles)&&Object.keys(st.cibles).length===IDS.length&&IDS.every(id=>int(st.cibles[id],0,MAX))
    &&object(st.soins)&&Object.keys(st.soins).length<=80&&Object.entries(st.soins).every(([k,v])=>k.length<=240&&typeof v==='number'&&v>=0&&v<1)
    &&(paie===null||object(paie)&&int(paie.season,1,100000)&&int(paie.week,0,200)
@@ -172,16 +187,31 @@ function factory(){
  // Soins, après la séance de la semaine (trainWeek a déjà retiré une semaine) : chaque blessé du club à 2 semaines ou
  // plus gagne la fraction du bonus ; une semaine entière gagnée est retirée. Jamais la dernière semaine (le retour reste
  // au protocole médical habituel).
- function soigner(s=etat()){
-  if(!s||!s.staffServices||s.staffServices.club!==s.club)return 0;
-  const st=s.staffServices,b=bonus('soins',s),gardes={};let gagnees=0;
+ function soignerAvec(s,soins,b){
+  const gardes={};let gagnees=0;
   if(b>0)for(const p of nosJoueurs(s)){
    if(!p||!(p.injury>=2))continue;
-   let v=(st.soins[p.id]||0)+b;
+   let v=(soins[p.id]||0)+b;
    if(v>=1){p.injury-=1;v-=1;gagnees++;}
    v=Math.round(v*1000)/1000;
    if(p.injury>=2&&v>0)gardes[p.id]=v;
   }
+  return {gardes,gagnees};
+ }
+ function soigner(s=etat()){
+  if(!s||!s.staffServices)return 0;
+  const st=s.staffServices;
+  if(st.club!==s.club){
+   // Retour dans un club dont les cibles ne sont pas réglées : ses renforts encore au forfait (règle C) soignent, comme
+   // l'affiche l'écran ; leur progression est gardée à part, les cibles de l'autre club restent intactes.
+   if(globalThis.nativeAncienRecuStaff)return 0;
+   const b=bonus('soins',s),avant=st.soinsClub?.club===s.club?st.soinsClub.soins:{};
+   if(!(b>0)&&st.soinsClub?.club!==s.club)return 0;
+   const {gardes,gagnees}=soignerAvec(s,avant,b);
+   if(Object.keys(gardes).length)st.soinsClub={club:s.club,soins:gardes};else delete st.soinsClub;
+   return gagnees;
+  }
+  const {gardes,gagnees}=soignerAvec(s,st.soins,bonus('soins',s));
   st.soins=gardes;return gagnees;
  }
  // Progression : part en plus de la séance du club, sur la même base que developmentTraining (dist/development.js).
@@ -211,7 +241,7 @@ function factory(){
   }
   return montant;
  }
- const api=Object.freeze({RULES,bonus,coutObservation,facteurPrevention,forfaitsActifs,recuSemaine,forfaitForecast});
+ const api=Object.freeze({RULES,bonus,coutObservation,facteurPrevention,forfaitsActifs,recuSemaine,forfaitForecast,payesParSeance});
  let installe=false;
  function installHooks(){
   globalThis.CDStaffServices=api;
