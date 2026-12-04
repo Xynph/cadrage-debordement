@@ -1,0 +1,1 @@
+tests/world-nouvelle-saison-rapide.cjs

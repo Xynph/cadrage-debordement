@@ -1,0 +1,3 @@
+::group::tests/world-nouvelle-saison-rapide.cjs
+::error file=tests/world-nouvelle-saison-rapide.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
