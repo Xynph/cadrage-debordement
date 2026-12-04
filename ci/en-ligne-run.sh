@@ -185,7 +185,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   fi
   if veut ecrans-choix; then
     mkdir -p "$cap/ecrans-choix"
-    phase "capture provisoire : 12 absents du Club (1280x720)" captures-ecrans-choix.log \n      env CD_ECRANS_CHOIX_CAPTURES="$cap/ecrans-choix" CD_GODOT_INTRO=0 CD_GODOT_GUIDE_MODULE_TEST=0 CD_NODE_EXECUTABLE="$(command -v node)" CD_GODOT_DATA_DIR="$(mktemp -d -t rl27-choix-profil-XXXXXX)" CD_GODOT_SEED=3 "$CD_GODOT_EXECUTABLE" --path native/godot --audio-driver Dummy --rendering-driver opengl3 --resolution 1280x720 --script "$root/tests/godot-ecrans-choix-robustesse.gd"
+    phase "capture provisoire : 12 absents du Club (1280x720)" captures-ecrans-choix.log env CD_ECRANS_CHOIX_CAPTURES="$cap/ecrans-choix" CD_GODOT_INTRO=0 CD_GODOT_GUIDE_MODULE_TEST=0 CD_NODE_EXECUTABLE="$(command -v node)" CD_GODOT_DATA_DIR="$(mktemp -d -t rl27-choix-profil-XXXXXX)" CD_GODOT_SEED=3 "$CD_GODOT_EXECUTABLE" --path native/godot --audio-driver Dummy --rendering-driver opengl3 --resolution 1280x720 --script "$root/tests/godot-ecrans-choix-robustesse.gd"
   fi
   if veut creation; then
     mkdir -p "$cap/creation"
