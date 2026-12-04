@@ -465,7 +465,9 @@ function createBridge(options={}){
   ctx.nativeArreteClub=(etat)=>{
    const texte=JSON.stringify(etat);
    const empreinte=createHash('sha256').update(texte).digest('hex');
-   if(dernierArrete?.empreinte===empreinte&&dernierArrete.graine===seed)return dernierArrete.bilan;
+   // Clé : état, graine et règles financières en vigueur (la copie les suit, voir plus bas).
+   const regles=ctx.nativeReglesDettesJournal;
+   if(dernierArrete?.empreinte===empreinte&&dernierArrete.graine===seed&&dernierArrete.regles===regles)return dernierArrete.bilan;
    const memos=peek(memosBudgetReprise()+'.lire()');
    let graine=seed,bilan;
    const copie=creerSimulation({offline:true,getItem:()=>null,setItem(){},removeItem(){}},()=>graine,()=>(graine=graineSuivante(graine))/4294967296,n=>{graine=n;});
@@ -485,7 +487,7 @@ function createBridge(options={}){
    try{copie.run('S=JSON.parse(nativeEtatCloture);'+memosBudgetReprise()+'.poser(nativeMemosCloture);advanceSeason();');}
    catch(e){if(e!==fin)throw e;}
    if(!bilan)throw Error('Financement international hors intersaison.');
-   dernierArrete={empreinte,graine:seed,bilan};
+   dernierArrete={empreinte,graine:seed,regles,bilan};
    return bilan;
   };
   let matchHighlights=options.matchHighlights??null;
