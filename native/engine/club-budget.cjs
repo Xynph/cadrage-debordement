@@ -1010,13 +1010,15 @@ function budgetPaieStaff(c,semaineCloturee=false){
  if(!forfait)return paie;
  return {hebdo:paie.hebdo+forfait.hebdo,dejaAuForfait:paie.dejaAuForfait+(semaineCloturee?0:forfait.dejaAuForfait)};
 }
-function budgetStaff(c){
+// cloture : paie ordinaire débitée par la clôture de la semaine (budgetSemaine) ; ailleurs, répartition actuelle.
+function budgetStaff(c,cloture=false){
  if(budgetFrance()||!Array.isArray(S.staffCareer?.people))return null;
  let gens=[];for(const p of S.staffCareer.people.flat())if(p&&p.historical!==true&&p.clubId===c.id)gens.push(p);
  if(!gens.length)return null;
  // Staff par service (PR #1192, postes en plus) : les membres tenant un poste en plus y sont payés au forfait du service
  // (« Salaires du staff · postes en plus ») ; ils ne sont pas payés une seconde fois ici. Lu sur sa projection publique.
- if(c.id===S.club&&S.staffServices){const ids=budgetStaffPostesEnPlus();if(ids.size)gens=gens.filter(p=>!ids.has(p.id));}
+ // Clôture d'une semaine dont la séance a laissé un reçu nominatif : exactement les renforts qu'elle a payés.
+ if(c.id===S.club&&S.staffServices){const ids=(cloture?globalThis.CDStaffServices?.payesParSeance?.(S,c.id):null)??budgetStaffPostesEnPlus();if(ids.size)gens=gens.filter(p=>!ids.has(p.id));}
  const emploi=budgetEmploiStaff();
  // Un ancien journal doit retrouver les charges ordinaires effectivement comptées à l'époque.
  const contrats=emploi?emploi.contractsFor(S,c.id):c.id===S.club?S.staffEmployment?.contracts.filter(k=>k&&k.clubId===c.id&&k.endSeason>=S.season):null;
@@ -1360,7 +1362,7 @@ function budgetSemaine(forces,repere,c,rencontre,libelle,caisse=c.cash){
   // Humeur des supporters du club du manager (club-strategy.cjs) : public payant de ses réceptions.
   humeur:c.id===S.club?budgetHumeur():null,
   // Billetterie réelle (spectateurs × prix) et salaires du staff (choix de Léo du 23/11/2026), carrière Monde.
-  billets,staff:budgetStaff(c)}));
+  billets,staff:budgetStaff(c,true)}));
  // Mode Monde : les recettes de guichet imprévues (série de victoires, phase finale) coûtent aussi des primes et des frais.
  if(!budgetFrance()){
   const compte=b.clubs[c.id],accueil=typeof investAccueil==='function'?nativeClubInvestments.facteurAccueil(investAccueil(c.id)):1;

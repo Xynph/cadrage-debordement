@@ -123,7 +123,7 @@ static func _droite_releve(v: Control, p: Control) -> void:
 			ly += hl
 		if plus_n > 0:
 			var zp := o.zone(d, 44, ly + 4, 1064, 42, func() -> void: Fenetres.liste_joueurs(v, "Progressions", "PROGRESSIONS DE LA SAISON", prog_tout, Charte.REPOS), "RecapProgressionsPlus", 6)
-			var mot_plus := "+%d autres" % plus_n
+			var mot_plus := Outils.plus_autres(plus_n)
 			var wp := o.largeur(mot_plus, Outils.BARLOW, 22) + 32.0 + 22.0 * 1.35
 			o.pilule(zp, 532 - wp * 0.5, 0, mot_plus, Color(Charte.REPOS, 0.18), Charte.REPOS, 22, "gens", 40, false, Outils.BARLOW)
 			ly += 46.0
