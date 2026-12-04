@@ -1,0 +1,6 @@
+tests/reprise-monde-barrages-japon.cjs
+tests/reprise-monde-secours-adaptation.cjs
+tests/reprise-monde-journal-barrage-japon.cjs
+tests/reprise-monde-quota-sauvegarde.cjs
+tests/epcr-preparation-saisons.cjs
+tests/japan-promotion-date-window.cjs

@@ -1,0 +1,150 @@
+::group::tests/reprise-monde-barrages-japon.cjs
+TAP version 13
+# Subtest: Monde : le profil hérité reprend les barrages Japon actifs et archivés et son journal
+ok 1 - Monde : le profil hérité reprend les barrages Japon actifs et archivés et son journal
+  ---
+  duration_ms: 88314.117147
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88325.114041
+CD_CPU_PROFILE suite=tests/reprise-monde-barrages-japon.cjs user_s=103.11 system_s=5.37 wall_s=89.24 cpu_pct=121% max_rss_kb=3575732
+PASS tests/reprise-monde-barrages-japon.cjs (89 s)
+::endgroup::
+::group::tests/reprise-monde-secours-adaptation.cjs
+TAP version 13
+# Subtest: Monde : au quota, deux sauvegardes conservent une seule copie d’adaptation visible et restaurable
+ok 1 - Monde : au quota, deux sauvegardes conservent une seule copie d’adaptation visible et restaurable
+  ---
+  duration_ms: 28644.124862
+  type: 'test'
+  ...
+# Subtest: Monde : un secours tronqué est signalé, puis réparé par la sauvegarde du profil original
+ok 2 - Monde : un secours tronqué est signalé, puis réparé par la sauvegarde du profil original
+  ---
+  duration_ms: 25127.673234
+  type: 'test'
+  ...
+# Subtest: Monde : le fichier de secours déjà orphelin est repris ou remplacé s’il est tronqué
+ok 3 - Monde : le fichier de secours déjà orphelin est repris ou remplacé s’il est tronqué
+  ---
+  duration_ms: 24919.406173
+  type: 'test'
+  ...
+# Subtest: Monde : l’ouverture puis la fermeture sans sauvegarde ne préparent aucun export de secours
+ok 4 - Monde : l’ouverture puis la fermeture sans sauvegarde ne préparent aucun export de secours
+  ---
+  duration_ms: 20589.667027
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99288.244166
+CD_CPU_PROFILE suite=tests/reprise-monde-secours-adaptation.cjs user_s=115.43 system_s=9.60 wall_s=99.63 cpu_pct=125% max_rss_kb=3445272
+PASS tests/reprise-monde-secours-adaptation.cjs (100 s)
+::endgroup::
+::group::tests/reprise-monde-journal-barrage-japon.cjs
+TAP version 13
+# Subtest: Monde : le journal reprend les manches retour japonaises avant que la fermeture ne publie le secours
+ok 1 - Monde : le journal reprend les manches retour japonaises avant que la fermeture ne publie le secours
+  ---
+  duration_ms: 31194.762813
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31200.122816
+CD_CPU_PROFILE suite=tests/reprise-monde-journal-barrage-japon.cjs user_s=38.04 system_s=1.96 wall_s=31.55 cpu_pct=126% max_rss_kb=2774108
+PASS tests/reprise-monde-journal-barrage-japon.cjs (31 s)
+::endgroup::
+::group::tests/reprise-monde-quota-sauvegarde.cjs
+TAP version 13
+# Subtest: Monde : la première sauvegarde après adaptation protège le profil au quota
+ok 1 - Monde : la première sauvegarde après adaptation protège le profil au quota
+  ---
+  duration_ms: 22005.469292
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22010.855955
+CD_CPU_PROFILE suite=tests/reprise-monde-quota-sauvegarde.cjs user_s=26.87 system_s=2.32 wall_s=22.34 cpu_pct=130% max_rss_kb=2299480
+PASS tests/reprise-monde-quota-sauvegarde.cjs (23 s)
+::endgroup::
+::group::tests/epcr-preparation-saisons.cjs
+TAP version 13
+# Subtest: Europe · 2026/27 · le message après un clic correspond à l’action proposée
+ok 1 - Europe · 2026/27 · le message après un clic correspond à l’action proposée
+  ---
+  duration_ms: 3.558491
+  type: 'test'
+  ...
+# Subtest: Europe · 2027/28 · le message après un clic correspond à l’action proposée
+ok 2 - Europe · 2027/28 · le message après un clic correspond à l’action proposée
+  ---
+  duration_ms: 0.465595
+  type: 'test'
+  ...
+# Subtest: Europe · 2035/36 · le message après un clic correspond à l’action proposée
+ok 3 - Europe · 2035/36 · le message après un clic correspond à l’action proposée
+  ---
+  duration_ms: 0.29116
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11556.635877
+CD_CPU_PROFILE suite=tests/epcr-preparation-saisons.cjs user_s=14.34 system_s=0.96 wall_s=11.87 cpu_pct=128% max_rss_kb=1424404
+PASS tests/epcr-preparation-saisons.cjs (12 s)
+::endgroup::
+::group::tests/japan-promotion-date-window.cjs
+TAP version 13
+# Subtest: Les deux manches de chaque barrage japonais sont dans la fenêtre de leur saison Monde
+ok 1 - Les deux manches de chaque barrage japonais sont dans la fenêtre de leur saison Monde
+  ---
+  duration_ms: 8663.307291
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8668.994844
+CD_CPU_PROFILE suite=tests/japan-promotion-date-window.cjs user_s=11.22 system_s=0.45 wall_s=8.96 cpu_pct=130% max_rss_kb=687756
+PASS tests/japan-promotion-date-window.cjs (9 s)
+::endgroup::
