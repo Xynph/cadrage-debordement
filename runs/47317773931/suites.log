@@ -1,0 +1,699 @@
+::group::tests/a2r-apport-resultat.cjs
+TAP version 13
+# Subtest: Monde S5 : le versement A2R augmente la caisse sans masquer la perte annuelle
+ok 1 - Monde S5 : le versement A2R augmente la caisse sans masquer la perte annuelle
+  ---
+  duration_ms: 11077.383654
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11086.42638
+CD_CPU_PROFILE suite=tests/a2r-apport-resultat.cjs user_s=12.69 system_s=1.09 wall_s=11.65 cpu_pct=118% max_rss_kb=1282000
+PASS tests/a2r-apport-resultat.cjs (11 s)
+::endgroup::
+::group::tests/a2r-audit-intersaison-monde.cjs
+TAP version 13
+# Subtest: Monde : l’audit d’intersaison rapproche l’apport A2R versé à la bascule
+ok 1 - Monde : l’audit d’intersaison rapproche l’apport A2R versé à la bascule
+  ---
+  duration_ms: 26075.925989
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26080.498349
+CD_CPU_PROFILE suite=tests/a2r-audit-intersaison-monde.cjs user_s=30.31 system_s=1.47 wall_s=26.50 cpu_pct=119% max_rss_kb=1714032
+PASS tests/a2r-audit-intersaison-monde.cjs (27 s)
+::endgroup::
+::group::tests/a2r-cloture-intersaison.cjs
+TAP version 13
+# Subtest: Monde : le passage S5 → S6 tranche les demandes A2R avant clôture, avec la clé S5
+ok 1 - Monde : le passage S5 → S6 tranche les demandes A2R avant clôture, avec la clé S5
+  ---
+  duration_ms: 45919.102291
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45923.927326
+CD_CPU_PROFILE suite=tests/a2r-cloture-intersaison.cjs user_s=51.51 system_s=1.69 wall_s=46.34 cpu_pct=114% max_rss_kb=2050112
+PASS tests/a2r-cloture-intersaison.cjs (46 s)
+::endgroup::
+::group::tests/a2r-remboursement-pret.cjs
+TAP version 13
+# Subtest: Monde : en juin, l’A2R distingue le principal remboursé d’une perte
+ok 1 - Monde : en juin, l’A2R distingue le principal remboursé d’une perte
+  ---
+  duration_ms: 8622.925847
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8628.335606
+CD_CPU_PROFILE suite=tests/a2r-remboursement-pret.cjs user_s=11.14 system_s=0.58 wall_s=8.93 cpu_pct=131% max_rss_kb=695264
+PASS tests/a2r-remboursement-pret.cjs (9 s)
+::endgroup::
+::group::tests/a2r-sanctions-reprise-monde.cjs
+TAP version 13
+# Subtest: Monde : rouvrir les comptes d’une audition antérieure lève une sanction due au principal seul
+ok 1 - Monde : rouvrir les comptes d’une audition antérieure lève une sanction due au principal seul
+  ---
+  duration_ms: 17332.402868
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17336.806285
+CD_CPU_PROFILE suite=tests/a2r-sanctions-reprise-monde.cjs user_s=20.21 system_s=1.68 wall_s=17.75 cpu_pct=123% max_rss_kb=2057404
+PASS tests/a2r-sanctions-reprise-monde.cjs (18 s)
+::endgroup::
+::group::tests/a2r-soutien-ordinaire.cjs
+TAP version 13
+# Subtest: Monde : le soutien ordinaire et le prêt couvrent uniquement la perte restante
+ok 1 - Monde : le soutien ordinaire et le prêt couvrent uniquement la perte restante
+  ---
+  duration_ms: 10717.698964
+  type: 'test'
+  ...
+# Subtest: Monde : après un apport A2R, les leviers de Finances ne réclament pas une perte déjà couverte
+ok 2 - Monde : après un apport A2R, les leviers de Finances ne réclament pas une perte déjà couverte
+  ---
+  duration_ms: 10521.107669
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21243.853162
+CD_CPU_PROFILE suite=tests/a2r-soutien-ordinaire.cjs user_s=24.40 system_s=1.99 wall_s=21.69 cpu_pct=121% max_rss_kb=2472240
+PASS tests/a2r-soutien-ordinaire.cjs (22 s)
+::endgroup::
+::group::tests/a2r-verdict-prime-monde.cjs
+TAP version 13
+# Subtest: Monde : au passage de saison, le verdict A2R compte la prime de classement avant de trancher
+ok 1 - Monde : au passage de saison, le verdict A2R compte la prime de classement avant de trancher
+  ---
+  duration_ms: 25913.158206
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25917.6148
+CD_CPU_PROFILE suite=tests/a2r-verdict-prime-monde.cjs user_s=30.33 system_s=1.39 wall_s=26.33 cpu_pct=120% max_rss_kb=1714000
+PASS tests/a2r-verdict-prime-monde.cjs (26 s)
+::endgroup::
+::group::tests/bilan-caisse-a2r-monde.cjs
+TAP version 13
+# Subtest: Monde : le bilan décrit le versement A2R quand la caisse a augmenté malgré une perte
+ok 1 - Monde : le bilan décrit le versement A2R quand la caisse a augmenté malgré une perte
+  ---
+  duration_ms: 10967.109883
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10971.497561
+CD_CPU_PROFILE suite=tests/bilan-caisse-a2r-monde.cjs user_s=12.95 system_s=1.07 wall_s=11.32 cpu_pct=123% max_rss_kb=1208940
+PASS tests/bilan-caisse-a2r-monde.cjs (11 s)
+::endgroup::
+::group::tests/budget-prevision-apres-pret.cjs
+TAP version 13
+# Subtest: Monde S5 : à zéro semaine, Finances prévoit le soutien sur la caisse après le prêt
+ok 1 - Monde S5 : à zéro semaine, Finances prévoit le soutien sur la caisse après le prêt
+  ---
+  duration_ms: 11015.157411
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11019.706305
+CD_CPU_PROFILE suite=tests/budget-prevision-apres-pret.cjs user_s=13.04 system_s=1.02 wall_s=11.36 cpu_pct=123% max_rss_kb=1206008
+PASS tests/budget-prevision-apres-pret.cjs (12 s)
+::endgroup::
+::group::tests/budget-prevision-reprise-monde.cjs
+TAP version 13
+# Subtest: Monde : en fin de calendrier, seuls les 46 prélèvements réels passent en prévision
+ok 1 - Monde : en fin de calendrier, seuls les 46 prélèvements réels passent en prévision
+  ---
+  duration_ms: 11201.539871
+  type: 'test'
+  ...
+# Subtest: Monde : Finances recalcule une ancienne prévision au chargement du profil
+ok 2 - Monde : Finances recalcule une ancienne prévision au chargement du profil
+  ---
+  duration_ms: 16020.660689
+  type: 'test'
+  ...
+# Subtest: Monde : le versement A2R est immédiatement pris en compte dans Finances
+ok 3 - Monde : le versement A2R est immédiatement pris en compte dans Finances
+  ---
+  duration_ms: 11138.098803
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38366.396642
+CD_CPU_PROFILE suite=tests/budget-prevision-reprise-monde.cjs user_s=44.62 system_s=3.32 wall_s=38.81 cpu_pct=123% max_rss_kb=3026648
+PASS tests/budget-prevision-reprise-monde.cjs (39 s)
+::endgroup::
+::group::tests/courriers-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : la confirmation de vente pour le prêt annonce le solde réellement dû
+ok 1 - Monde : la confirmation de vente pour le prêt annonce le solde réellement dû
+  ---
+  duration_ms: 12458.322294
+  type: 'test'
+  ...
+# Subtest: Monde : la clôture nomme l’apport A2R et le soutien du propriétaire quand les deux sont versés
+ok 2 - Monde : la clôture nomme l’apport A2R et le soutien du propriétaire quand les deux sont versés
+  ---
+  duration_ms: 10860.124917
+  type: 'test'
+  ...
+# Subtest: Monde : après révision d’une sanction A2R, l’ancienne demande d’apport ne propose plus de réponse
+ok 3 - Monde : après révision d’une sanction A2R, l’ancienne demande d’apport ne propose plus de réponse
+  ---
+  duration_ms: 17983.130901
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41310.668708
+CD_CPU_PROFILE suite=tests/courriers-dettes-monde.cjs user_s=47.31 system_s=3.44 wall_s=41.75 cpu_pct=121% max_rss_kb=2933768
+PASS tests/courriers-dettes-monde.cjs (41 s)
+::endgroup::
+::group::tests/dette-crise-echeance.cjs
+TAP version 13
+# Subtest: Monde : la seconde échéance solde une dette de crise et lève le motif de vente
+ok 1 - Monde : la seconde échéance solde une dette de crise et lève le motif de vente
+  ---
+  duration_ms: 12258.42898
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12262.84149
+CD_CPU_PROFILE suite=tests/dette-crise-echeance.cjs user_s=14.74 system_s=1.17 wall_s=12.62 cpu_pct=126% max_rss_kb=1086764
+PASS tests/dette-crise-echeance.cjs (13 s)
+::endgroup::
+::group::tests/dette-crise-mobilite-monde.cjs
+TAP version 13
+# Subtest: Monde : le club repris par le manager continue de rembourser sa dette de crise
+ok 1 - Monde : le club repris par le manager continue de rembourser sa dette de crise
+  ---
+  duration_ms: 10386.647854
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10390.853357
+CD_CPU_PROFILE suite=tests/dette-crise-mobilite-monde.cjs user_s=12.30 system_s=1.00 wall_s=10.74 cpu_pct=123% max_rss_kb=1201964
+PASS tests/dette-crise-mobilite-monde.cjs (11 s)
+::endgroup::
+::group::tests/dettes-centimes-monde.cjs
+TAP version 13
+# Subtest: Monde : le prêt du propriétaire ne dépasse jamais l’argent versé
+ok 1 - Monde : le prêt du propriétaire ne dépasse jamais l’argent versé
+  ---
+  duration_ms: 10339.056974
+  type: 'test'
+  ...
+# Subtest: Monde : la dette de crise garde ses centimes quand le prêt est remboursé ou rétabli
+ok 2 - Monde : la dette de crise garde ses centimes quand le prêt est remboursé ou rétabli
+  ---
+  duration_ms: 10171.592835
+  type: 'test'
+  ...
+# Subtest: Monde : le club que le manager n’a pas quitté ne prélève pas d’échéance de crise au passage de saison
+ok 3 - Monde : le club que le manager n’a pas quitté ne prélève pas d’échéance de crise au passage de saison
+  ---
+  duration_ms: 10574.51095
+  type: 'test'
+  ...
+# Subtest: Monde : un prêt non rond est tenu au centime de l’octroi à son extinction
+ok 4 - Monde : un prêt non rond est tenu au centime de l’octroi à son extinction
+  ---
+  duration_ms: 10720.380129
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41815.308231
+CD_CPU_PROFILE suite=tests/dettes-centimes-monde.cjs user_s=47.95 system_s=3.63 wall_s=42.32 cpu_pct=121% max_rss_kb=3096228
+PASS tests/dettes-centimes-monde.cjs (42 s)
+::endgroup::
+::group::tests/echeancier-pret-proprietaire.cjs
+TAP version 13
+# Subtest: Monde : la vente qui solde le prêt ne laisse ni échéance ni encours à S2
+ok 1 - Monde : la vente qui solde le prêt ne laisse ni échéance ni encours à S2
+  ---
+  duration_ms: 10689.676901
+  type: 'test'
+  ...
+# Subtest: Monde : le prêt en cours sauvegardé est soldé en trois annuités et cesse de débiter
+ok 2 - Monde : le prêt en cours sauvegardé est soldé en trois annuités et cesse de débiter
+  ---
+  duration_ms: 15438.018599
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26132.690135
+CD_CPU_PROFILE suite=tests/echeancier-pret-proprietaire.cjs user_s=30.22 system_s=2.41 wall_s=26.55 cpu_pct=122% max_rss_kb=2665040
+PASS tests/echeancier-pret-proprietaire.cjs (27 s)
+::endgroup::
+::group::tests/fin-saison-helper-monde.cjs
+TAP version 13
+# Subtest: Monde : l’avance rapide du calendrier compte les semaines du budget sans doubler un résultat
+ok 1 - Monde : l’avance rapide du calendrier compte les semaines du budget sans doubler un résultat
+  ---
+  duration_ms: 11186.762543
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11196.037214
+CD_CPU_PROFILE suite=tests/fin-saison-helper-monde.cjs user_s=13.35 system_s=1.11 wall_s=11.56 cpu_pct=125% max_rss_kb=1209448
+PASS tests/fin-saison-helper-monde.cjs (11 s)
+::endgroup::
+::group::tests/pret-vente-partielle-monde.cjs
+TAP version 13
+# Subtest: Monde : une vente partielle raccourcit le prêt sans suspendre ses prélèvements ni dépasser l’annuité
+ok 1 - Monde : une vente partielle raccourcit le prêt sans suspendre ses prélèvements ni dépasser l’annuité
+  ---
+  duration_ms: 10956.354033
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10961.895973
+CD_CPU_PROFILE suite=tests/pret-vente-partielle-monde.cjs user_s=13.04 system_s=1.10 wall_s=11.31 cpu_pct=125% max_rss_kb=1208916
+PASS tests/pret-vente-partielle-monde.cjs (12 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 49940.527933
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49946.375436
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=58.14 system_s=4.35 wall_s=50.58 cpu_pct=123% max_rss_kb=2815992
+PASS tests/reprise-base-dettes-monde.cjs (50 s)
+::endgroup::
+::group::tests/reprise-journal-dettes-a2r.cjs
+TAP version 13
+# Subtest: Monde : le journal mensuel reprend la réponse A2R de l’ancien moteur et les décisions qui la suivent
+ok 1 - Monde : le journal mensuel reprend la réponse A2R de l’ancien moteur et les décisions qui la suivent
+  ---
+  duration_ms: 63387.314627
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63391.974303
+CD_CPU_PROFILE suite=tests/reprise-journal-dettes-a2r.cjs user_s=75.43 system_s=3.52 wall_s=63.89 cpu_pct=123% max_rss_kb=2949532
+PASS tests/reprise-journal-dettes-a2r.cjs (64 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 10102.820519
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 5191.089137
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15299.775236
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=19.45 system_s=1.88 wall_s=16.01 cpu_pct=133% max_rss_kb=1781624
+PASS tests/reprise-journal-main-dettes.cjs (16 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=41.11 system_s=2.42 wall_s=34.10 cpu_pct=127% max_rss_kb=2604624
+PASS tests/reprise-journal-barrage-japon.cjs (34 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 75 mails · 30 types · 26 réponses · 33 arrêts informatifs · 184 s
+Types : meteo, pepite, rumeur, temps_de_jeu, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, gene, arbitre, rapport_agent, affluence, surcharge, anniversaire, contrats, rapport_centre, plan_adverse, cadre_rdv, sponsor, prolongation, entraineur_arrieres, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, temps_de_jeu/plus_tard, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, gene/medecin, entraineur_avants/conquete, analyste/conquete, affluence/operation, surcharge/alleger, anniversaire/gabi:feter, plan_adverse/composition, cadre_rdv/recevoir, sponsor/objectif, prolongation/reporter, entraineur_arrieres/pied, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 192 s {"creation":18040,"reponses":14071,"controles":6986,"partie":183686}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.660809
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 0.86622
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 193171.213704
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 193179.601435
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=207.26 system_s=19.90 wall_s=193.66 cpu_pct=117% max_rss_kb=3089764
+PASS tests/club-mail.cjs (194 s)
+::endgroup::
+::group::tests/budget-leviers.cjs
+TAP version 13
+# Subtest: Saison financée : aucun levier, sauf l’alerte des travaux qui la feraient basculer
+ok 1 - Saison financée : aucun levier, sauf l’alerte des travaux qui la feraient basculer
+  ---
+  duration_ms: 1.208828
+  type: 'test'
+  ...
+# Subtest: Manque couvert par les dépenses facultatives : suspendre la formation payée suffit
+ok 2 - Manque couvert par les dépenses facultatives : suspendre la formation payée suffit
+  ---
+  duration_ms: 0.28506
+  type: 'test'
+  ...
+# Subtest: Dépenses facultatives insuffisantes : la masse salariale à libérer couvre exactement le reste
+ok 3 - Dépenses facultatives insuffisantes : la masse salariale à libérer couvre exactement le reste
+  ---
+  duration_ms: 0.188625
+  type: 'test'
+  ...
+# Subtest: Amende de la ligue : repasser sous la limite l’efface et compte dans le redressement
+ok 4 - Amende de la ligue : repasser sous la limite l’efface et compte dans le redressement
+  ---
+  duration_ms: 0.121383
+  type: 'test'
+  ...
+# Subtest: Jamais d’argent créé ni d’entrée douteuse acceptée ; textes immersifs
+ok 5 - Jamais d’argent créé ni d’entrée douteuse acceptée ; textes immersifs
+  ---
+  duration_ms: 0.82008
+  type: 'test'
+  ...
+# Subtest: Monde, budget de saison réaliste (défaut) : leviers lus sur la prévision, objectif du propriétaire, sans mutation
+ok 6 - Monde, budget de saison réaliste (défaut) : leviers lus sur la prévision, objectif du propriétaire, sans mutation
+  ---
+  duration_ms: 14433.528081
+  type: 'test'
+  ...
+# Subtest: Monde, hors budget de saison : leviers lus sur la prévision du club, sans mutation, commande de formation applicable
+ok 7 - Monde, hors budget de saison : leviers lus sur la prévision du club, sans mutation, commande de formation applicable
+  ---
+  duration_ms: 14065.418137
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28508.769239
+CD_CPU_PROFILE suite=tests/budget-leviers.cjs user_s=32.30 system_s=2.46 wall_s=28.70 cpu_pct=121% max_rss_kb=2735820
+PASS tests/budget-leviers.cjs (29 s)
+::endgroup::
+::group::tests/argent-proprietaire.cjs
+TAP version 13
+# Subtest: Prêteurs : un groupe actionnaire sur deux, rarement un mécène, jamais une association ; trait stable
+ok 1 - Prêteurs : un groupe actionnaire sur deux, rarement un mécène, jamais une association ; trait stable
+  ---
+  duration_ms: 4.819757
+  type: 'test'
+  ...
+# Subtest: Prêt : plafonné à l’enveloppe du propriétaire, remboursé en trois saisons à partir de la suivante
+ok 2 - Prêt : plafonné à l’enveloppe du propriétaire, remboursé en trois saisons à partir de la suivante
+  ---
+  duration_ms: 0.631605
+  type: 'test'
+  ...
+# Subtest: Limites salariales : le remboursement de la saison réduit la marge des salaires, rien d’autre ne bouge
+ok 3 - Limites salariales : le remboursement de la saison réduit la marge des salaires, rien d’autre ne bouge
+  ---
+  duration_ms: 1.97089
+  type: 'test'
+  ...
+# Subtest: Étiquette : le prêt de l’actionnaire pèse sur la caisse nette sans rendre fragile à lui seul
+ok 4 - Étiquette : le prêt de l’actionnaire pèse sur la caisse nette sans rendre fragile à lui seul
+  ---
+  duration_ms: 0.208245
+  type: 'test'
+  ...
+# Subtest: Changements de propriétaire : rares, deux au plus par saison, motifs lisibles
+ok 5 - Changements de propriétaire : rares, deux au plus par saison, motifs lisibles
+  ---
+  duration_ms: 1.917068
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : prêt du club joué, remboursement hebdomadaire, courrier du président et vente proposée
+ok 6 - Moteur Monde : prêt du club joué, remboursement hebdomadaire, courrier du président et vente proposée
+  ---
+  duration_ms: 20999.240432
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : changement de propriétaire du club joué, courrier et confiance
+ok 7 - Moteur Monde : changement de propriétaire du club joué, courrier et confiance
+  ---
+  duration_ms: 19091.787406
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40110.405364
+CD_CPU_PROFILE suite=tests/argent-proprietaire.cjs user_s=46.83 system_s=3.24 wall_s=40.59 cpu_pct=123% max_rss_kb=2613648
+PASS tests/argent-proprietaire.cjs (40 s)
+::endgroup::
+::group::tests/club-mail-delegation.cjs
+Choix de Gabi : kine_bilan=programme, retour_blesse=progressif, surcharge=ignorer, gene=medecin, moral_groupe=sortie, temps_de_jeu=montrer, relance_temps_de_jeu=promettre, promesse_tenue=feliciter, promesse_rompue=expliquer, cadre_rdv=recevoir, recrue=parrain, seance_adjoint=intense, analyste=conquete, tests_physiques=maintenir, entraineur_avants=conquete, entraineur_arrieres=pied, agent=rapport, prolongation=reporter, article=saluer, rumeur=laisser, critique=proteger, une_derby=chauffer, affluence=operation, sponsor=operation, investissements=null, a2r_homologation=acte, a2r_apport=acte, a2r_interdiction=acte, reprise_president=null, president=bilan, supporters_derby=remercier, arbitre=discipline, discipline=accepter, pepite=progresser, anniversaire=feter, jalon=feliciter, jalon_carriere=feliciter, serie=feliciter, meteo=rien, plan_adverse=rien, bilan_match=conquete, tour_championnats=vestiaire, ds_prolongation=ok, ds_depart=ok, ds_staff=ok, pret_actionnaire=null, proprietaire_arrivee=ambition, proprietaire_depart=rassurer, quota_retrait=lu, quota_amende=lu, quota_prime=lu, doublon=null, cellule_repos=null, commotion=null, commotion_exception=null, blessure=progressif
+TAP version 13
+# Subtest: Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+ok 1 - Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+  ---
+  duration_ms: 0.609211
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+ok 2 - Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+  ---
+  duration_ms: 27857.95838
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27863.436792
+CD_CPU_PROFILE suite=tests/club-mail-delegation.cjs user_s=33.77 system_s=2.08 wall_s=28.33 cpu_pct=126% max_rss_kb=2225772
+PASS tests/club-mail-delegation.cjs (29 s)
+::endgroup::
+::group::tests/reprise-journal-roles-staff.cjs
+3 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+3 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+6 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+1 action sur 3 reprise depuis le journal de sauvegarde ; la suite n’a pas pu être rejouée (press_conference : résultat différent de celui noté ; journal conservé : journal-non-rejoue-0eb55179-6b7a-4f59-a62d-f60fcf7c47b1.jsonl).
+TAP version 13
+# Subtest: Monde : journal d’avant l’alignement des rôles repris à l’identique, puis rôles alignés
+ok 1 - Monde : journal d’avant l’alignement des rôles repris à l’identique, puis rôles alignés
+  ---
+  duration_ms: 52727.285028
+  type: 'test'
+  ...
+# Subtest: Monde : journal écrit après l’alignement (main depuis \#1512) sur ce profil d’avant, repris à l’identique
+ok 2 - Monde : journal écrit après l’alignement (main depuis \#1512) sur ce profil d’avant, repris à l’identique
+  ---
+  duration_ms: 28785.442302
+  type: 'test'
+  ...
+# Subtest: Monde : un journal qui ne se rejoue pas est conservé à part, jamais effacé
+ok 3 - Monde : un journal qui ne se rejoue pas est conservé à part, jamais effacé
+  ---
+  duration_ms: 24550.836324
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106070.338527
+CD_CPU_PROFILE suite=tests/reprise-journal-roles-staff.cjs user_s=128.98 system_s=8.35 wall_s=106.85 cpu_pct=128% max_rss_kb=3908784
+PASS tests/reprise-journal-roles-staff.cjs (106 s)
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":536,"failures":[]}
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 14227.947289
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14232.912733
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=10.22 system_s=0.55 wall_s=14.25 cpu_pct=75% max_rss_kb=745828
+PASS tests/godot-recap-saison.cjs (15 s)
+::endgroup::
