@@ -239,6 +239,9 @@ static func _perimer_libres(app: Control) -> void:
 static func rompue_libre(app: Control, player_id: String) -> bool:
 	if not affaires(app).any(func(a: Variant) -> bool: return a is Dictionary and str(a.get("playerId", "")) == player_id and libre(a) and str(a.get("statut", "")) == "refuse"): return false
 	if not (app.model.get("market", []) as Array).any(func(p: Variant) -> bool: return p is Dictionary and str(p.get("id", "")) == player_id): return false
+	# Rendez-vous obligatoire en attente : le moteur refuserait la consultation (fenêtre d'erreur sans aucun clic).
+	var reunions: Variant = app.model.get("clubLife", {}).get("clubMeetings", {})
+	if reunions is Dictionary and (reunions.get("scene") is Dictionary or not (reunions.get("queue", []) as Array).is_empty()): return false
 	var refus: Variant = devis_libre(app, "", player_id).get("refus")
 	return refus is Array and (refus as Array).any(func(r: Variant) -> bool: return r is Dictionary and str(r.get("code", "")) == "ferme")
 
