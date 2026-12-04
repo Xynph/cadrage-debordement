@@ -161,8 +161,10 @@ static func play_current(app: Control) -> void:
 	if fixture.is_empty(): return
 	var payload := {"fixtureId":fixture.id, "fromDate":fixture.date}
 	var international: Dictionary = app.model.international
+	# Feuille gardée par le moteur (04/12/2026) : il joue la feuille enregistrée ; incomplète en « Je fais moi-même », rien ne part.
+	if Sheet.incomplete(international): return
 	var available := Sheet.slots(international)
-	if not available.is_empty():
+	if not available.is_empty() and Sheet.feuille(international).is_empty():
 		var draft := Sheet.draft_for(app, international, fixture, available)
 		payload.lineup = draft.slice(0, Sheet.XV.size())
 		payload.reserves = draft.slice(Sheet.XV.size())
@@ -196,7 +198,8 @@ static func _add_play_button(app: Control, parent: Control, international: Dicti
 	if not fixture.is_empty():
 		var play := G.button("Jouer · " + _fixture_name(fixture, names), play_current.bind(app), true)
 		play.name = "NationalPlayMatch"
-		play.disabled = app.waiting
+		play.disabled = app.waiting or Sheet.incomplete(international)
+		if Sheet.incomplete(international): play.tooltip_text = Sheet.compteur(international)
 		parent.add_child(play)
 	elif international.get("nextManagedFixture") is Dictionary:
 		var next: Dictionary = international.nextManagedFixture
