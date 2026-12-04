@@ -107,7 +107,8 @@ def build(args):
     (app / "Contents/Resources/LISEZ-MOI.txt").write_text(
         "Oval Legacy 27 — préalpha macOS\nOuvrir Oval Legacy 27.app. Node et Godot sont embarqués.\n"
         "Carrières : ~/Library/Application Support/CadrageDebordement/PrototypeGodot\n"
-        "Les packs ZIP s’importent à la création ou dans les paramètres de carrière.\n"
+        "À la création, ouvrez Personnalisation. En carrière, ouvrez Menu → Paramètres → Personnalisation.\n"
+        "Choisissez « Importer un fichier » et sélectionnez un ZIP.\n"
         "Signature ad hoc pour essais ; aucune notarisation Apple ni signature Developer ID.\n"
         "Un téléchargement peut être bloqué par Gatekeeper. Ne pas désactiver Gatekeeper.\n"
         "Crédits et licences : Contents/Resources/Licences.\n", encoding="utf-8")

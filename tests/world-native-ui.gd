@@ -171,7 +171,7 @@ func check_creation_geometry() -> void:
 	await press(named("CreationDivision_elite"))
 
 func import_pack(path: String, expected := true) -> void:
-	await press(button("Importer une autre réalité"))
+	await press(button("Importer un fichier"))
 	check(app.pack_manager.picker.visible, "Sélecteur ZIP natif ouvert")
 	app.pack_manager.picker.file_selected.emit(path)
 	app.pack_manager.picker.hide()
@@ -182,9 +182,9 @@ func install_and_select(path: String) -> void:
 	await activate_inspected_pack()
 
 func activate_inspected_pack() -> void:
-	await press(button("INSTALLER CE PACK"))
+	await press(button("INSTALLER CE FICHIER"))
 	await response()
-	await press(button("UTILISER CE PACK  →"))
+	await press(button("UTILISER CE FICHIER  →"))
 	await response()
 
 func check_competitions() -> void:
@@ -345,7 +345,7 @@ func _run() -> void:
 	var base := named("CreationBaseIdentity") as Button
 	var importer := named("CreationImportReality") as Button
 	check(base != null and base.text == "Jeu de base" and base.disabled, "Le jeu de base est la présentation initiale")
-	check(importer != null and importer.text == "Importer une autre réalité" and named("CreationPackChoice") == null, "Le mod se choisit depuis un fichier ZIP")
+	check(importer != null and importer.text == "Importer un fichier" and named("CreationPackChoice") == null, "Le mod se choisit depuis un fichier ZIP")
 	await press(importer)
 	check(app.route == "Création" and app.pack_manager.picker.visible, "Importer ouvre directement le sélecteur de fichiers")
 	app.pack_manager.picker.get_cancel_button().pressed.emit()
@@ -375,10 +375,10 @@ func _run() -> void:
 	await enumerate_clubs()
 	await press(named("CreationCountry_GB"))
 	await press(named("CreationDivision_prem"))
-	await press(button("PACKS ET IDENTITÉS"))
+	await press(button("PERSONNALISATION"))
 	check(text_present(app, "NOUVELLE CARRIÈRE") and app.pack_manager.mode() == "world", "Édition active indiquée dans les packs")
 	await import_pack(OS.get_environment("CD_WORLD_UI_FRANCE_PACK"), false)
-	check(button("INSTALLER CE PACK") == null, "Une archive France ne peut pas être installée comme pack Monde")
+	check(button("INSTALLER CE FICHIER") == null, "Une archive France ne peut pas être installée comme pack Monde")
 	app._clear_dialogs()
 	await install_and_select(OS.get_environment("CD_WORLD_UI_WORLD_PACK"))
 	check(app.model.meta.worldPackCreation != "base" and app.model.meta.legacyPackCreation == "base", "Préférence Monde isolée")
@@ -402,13 +402,13 @@ func _run() -> void:
 	await press(button("Choisir le jeu de base"))
 	await response()
 	check(app.model.packs.career == "base" and app.model.meta.worldPackCreation != "base", "Changer le pack de la carrière conserve la préférence de création")
-	await press(button("UTILISER CE PACK  →"))
+	await press(button("UTILISER CE FICHIER  →"))
 	await response()
 	check(app.model.club.name == "Bath témoin", "L’identité de carrière mondiale peut être réappliquée")
 	app.pack_manager.creation_mode = "common"
 	app._navigate("Création")
 	await settle()
-	await press(button("PACKS ET IDENTITÉS"))
+	await press(button("PERSONNALISATION"))
 	check(not text_present(app, "Identités Monde test"), "Packs Monde filtrés côté France malgré la carrière Monde ouverte")
 	await install_and_select(OS.get_environment("CD_WORLD_UI_FRANCE_PACK"))
 	check(app.model.meta.legacyPackCreation != "base" and app.model.meta.worldPackCreation == app.model.packs.career, "Préférence France isolée de la carrière Monde")
