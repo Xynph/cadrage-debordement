@@ -22,7 +22,7 @@ const FicheClub = preload("res://ui/immersive08/club_sheet_canvas.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
-const READ_ONLY_COMMANDS := ["club_sheet"]
+const READ_ONLY_COMMANDS := ["club_sheet", "national_edition"]
 
 ## Réponse du moteur, après la pose éventuelle du panneau d'entrée dans le direct (main.gd, _receive_model).
 static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:

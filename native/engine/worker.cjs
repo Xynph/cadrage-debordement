@@ -99,6 +99,7 @@ COMMANDS.add('calendar_mail_decide');
 COMMANDS.add('calendar_session');
 const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_play_match'];
 NATIONAL_COMMANDS.forEach(command=>COMMANDS.add(command));
+COMMANDS.add('national_edition');
 const NATIONAL_ONLY_COMMANDS=new Set(['new_career','import','save','advance_day','next_season',...NATIONAL_COMMANDS]);
 const FULL_VALIDATION=new Set(['new_career','import','finish_round','next_season']);
 const BLOCKED_AFTER_RESULT=new Set(['begin_match','tick','pause','delegate','train','auto_lineup','substitute','next_season','match_incident_choice']);
@@ -116,6 +117,14 @@ function physicalLocation(location){
  return path.resolve(fs.realpathSync.native(existing),...suffix);
 }
 function inside(root,target){const relative=path.relative(root,target);return relative===''||relative!=='..'&&!relative.startsWith('..'+path.sep)&&!path.isAbsolute(relative);}
+// Valeur posée dans `meta` après la projection : avec une carrière ouverte, le modèle porte déjà des textes joints,
+// seule source de l'encodeur différentiel de Godot. Sans ce raccord, la valeur n'arrive jamais à l'écran.
+function joindreMeta(model,key){
+ const meta=model[modelDelta.TEXTS]?.items.get('meta');
+ if(!meta)return;
+ if(!meta.texts.has(key))meta.keys.push(key);
+ meta.texts.set(key,JSON.stringify(model.meta[key]));
+}
 function createBridge(options={}){
  if(typeof options.dataDir!=='string'||!path.isAbsolute(options.dataDir))throw Error('Dossier de données absolu requis.');
  if(options.matchHighlights!==undefined&&options.matchHighlights!==null&&!matchDirect.NIVEAUX.includes(options.matchHighlights))throw Error('Niveau de temps forts inconnu.');
@@ -339,7 +348,8 @@ function createBridge(options={}){
     const status=career&&nativeInternationalStatus.get(career);
     return {...nativeAttributeStore.project(p),...nativePositionAptitudes.project(p),playerFacts:{...nativeFacts.project(p.id,status?.caps.get(p.id),p),onInternationalDuty:status?.released.has(p.id)??false,listeElite:nativeSystems.domain('doublons').isListed(S,p.id)}};
    };
-   const nativeWorldVenue=(${publishedVenue.resolve.toString()}).bind(null,(${publishedVenue.factory.toString()})(${JSON.stringify(publishedVenue.data)}));
+   const nativePublishedVenue=(${publishedVenue.factory.toString()})(${JSON.stringify(publishedVenue.data)});
+   const nativeWorldVenue=(${publishedVenue.resolve.toString()}).bind(null,nativePublishedVenue);
    const nativeWorldSchedule=(${worldModel.schedule.toString()})();
    const nativeBaseModel=${projection.toString()};const nativeModel=(${worldModel.toString()})(nativeBaseModel,nativeWorldVenue,${JSON.stringify(clubHistory)},${rotationPremiereLigne.toString()},nativeWorldSchedule);const nativeDecisions=${decisions.toString()};const nativeSeasonRecap=(${seasonRecap.toString()})();const nativeGestion=${gestion.toString()};const nativeContratSigner=${gestion.contratSigner.toString()};`,'native-bootstrap');
   ctx.nativeStaffCareerSourcesText=JSON.stringify(Object.fromEntries([run('CDCommonRosters.id'),...worldEditions.entries.map(e=>e.id)].map(id=>[id,staff.forDatabase(id).registry.clubs])));
@@ -958,7 +968,7 @@ function createBridge(options={}){
   // décision est alors écrite d'abord, comme avant.
   const COALESCING=new Set([...PRESS_PROGRESSION,'save','advance_until_event']);
   // Lectures pures (aucune écriture de la carrière) : elles gardent le texte des sections de la projection précédente.
-  const READ_ONLY=new Set(['snapshot','club_sheet','epcr_preview','competition_editor_preview','club_preview','start_challenges']);
+  const READ_ONLY=new Set(['snapshot','club_sheet','national_edition','epcr_preview','competition_editor_preview','club_preview','start_challenges']);
   let pendingCommit=null,pendingFailure=null,coalescing=null,undoPending=false,warmPending=false;
   // Relevés différés de la mémoire de projection (state-versions.cjs, memoTextLater) : faits après la réponse, en
   // dernière étape de l'écriture différée ; abandonnés si une commande arrive avant.
@@ -1075,6 +1085,14 @@ function createBridge(options={}){
     if(command==='snapshot')return {id,ok:true,model:snapshot()};
     if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');const backup=path.join(dataDir,'donnees-endommagees-'+randomUUID()+'.json');fs.copyFileSync(file,backup,fs.constants.COPYFILE_EXCL);recoveryBackup=backup;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
     if(profileError&&!['snapshot','shutdown'].includes(command))throw Error(profileError+' Confirme la récupération du profil.');
+    if(command==='national_edition'){
+     if(typeof payload.editionId!=='string'||Object.keys(payload).some(k=>k!=='editionId'))throw Error('Paramètres d’édition internationale invalides.');
+     const nationalEdition=national.archivedEdition(payload.editionId);
+     const model=snapshotRaw();
+     continuePlan(model);
+     model.nationalEdition=nationalEdition;
+     return {id,ok:true,model:projectKnowledge(model)};
+    }
     if(command==='competition_editor_preview'){const model=snapshotRaw();model.competitionEditor=competitionEditor.project(payload);return {id,ok:true,model:projectKnowledge(model)};}
     // Fiche d'un club (lecture seule, rien n'est écrit) : native/engine/club-sheet.cjs.
     if(command==='club_sheet'){
@@ -1100,12 +1118,15 @@ function createBridge(options={}){
      if(packId!=='base'){try{const selected=packs.get(packId);if(selected?.meta.databaseId===champRegistry.id)pack=selected;}catch{pack=null;}}
      model.meta.clubPreview=clubPreview.build({clubId:payload.club,raw,names:id=>names.get(id),pack,playerName:(p,id)=>mediaPacks.playerIdentity(p,id)?.name,
       patchLook:process.env.CD_PORTRAIT_CARRURE!=='0'?face=>portraitLooks.patch(face,true):null,registry:champRegistry});
+     // L'aperçu a sa propre projection de portraits : il est ajouté après celle du modèle de carrière.
+     joindreMeta(model,'clubPreview');
      return {id,ok:true,model};
     }
     // Défis de départ (écran de création) : lecture seule, calculés sur le catalogue world-champ (defis-depart.cjs).
     if(command==='start_challenges'){
      if(Object.keys(payload).length)throw Error('Défis de départ : aucun paramètre attendu.');
      const model=projectKnowledge(snapshotRaw());model.meta.startChallenges=defisDepart.proposer(model.meta.champCatalogue);
+     joindreMeta(model,'startChallenges');
      return {id,ok:true,model};
     }
     if(command==='epcr_preview'){const model=snapshotRaw();model.epcrPreparation=epcrPreparation.project(model,payload);return {id,ok:true,model:projectKnowledge(model)};}
@@ -1714,7 +1735,7 @@ function createBridge(options={}){
    pendingFailure=null;
    // Toute commande autre qu'une lecture peut modifier la carrière : le texte des sections n'est plus réputé à jour.
    if(!READ_ONLY.has(request?.command))peek('nativeSectionsFresh=false');
-   const reading=request?.command==='snapshot';
+   const reading=request?.command==='snapshot'||request?.command==='national_edition';
    if(!reading)projectionCache.clear();
    allowProjectionCache=reading;
    try{

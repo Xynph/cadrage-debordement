@@ -9,6 +9,12 @@
         "year": 2026
       },
       {
+        "competition": "elite",
+        "finish": "final",
+        "wonFinal": true,
+        "year": 2026
+      },
+      {
         "competition": "champions",
         "titles": 6,
         "year": 2024
@@ -150,8 +156,20 @@
         "year": 1943
       },
       {
+        "competition": "elite",
+        "finish": "final",
+        "wonFinal": true,
+        "year": 1943
+      },
+      {
         "competition": "accession",
         "titles": 2,
+        "year": 2022
+      },
+      {
+        "competition": "accession",
+        "finish": "final",
+        "wonFinal": true,
         "year": 2022
       }
     ],
@@ -241,6 +259,12 @@
         "competition": "challenge",
         "titles": 3,
         "year": 2026
+      },
+      {
+        "competition": "challenge",
+        "finish": "final",
+        "wonFinal": true,
+        "year": 2026
       }
     ],
     "sources": [
@@ -285,6 +309,12 @@
         "competition": "elite",
         "titles": 6,
         "year": 2016
+      },
+      {
+        "competition": "elite",
+        "finish": "final",
+        "wonFinal": true,
+        "year": 1892
       },
       {
         "competition": "accession",
@@ -364,6 +394,12 @@
       {
         "competition": "accession",
         "titles": 2,
+        "year": 2026
+      },
+      {
+        "competition": "accession",
+        "finish": "final",
+        "wonFinal": true,
         "year": 2026
       }
     ],
@@ -757,6 +793,12 @@
         "year": 2025
       },
       {
+        "competition": "prem",
+        "finish": "final",
+        "wonFinal": true,
+        "year": 2025
+      },
+      {
         "competition": "champions",
         "titles": 1,
         "year": 1998
@@ -917,6 +959,18 @@
         "year": 2002
       },
       {
+        "competition": "champions",
+        "finish": "final",
+        "wonFinal": true,
+        "year": 2001
+      },
+      {
+        "competition": "champions",
+        "finish": "final",
+        "wonFinal": true,
+        "year": 2002
+      },
+      {
         "competition": "challenge",
         "finish": "final",
         "year": 2021
@@ -980,6 +1034,12 @@
       {
         "competition": "champions",
         "titles": 1,
+        "year": 2000
+      },
+      {
+        "competition": "champions",
+        "finish": "final",
+        "wonFinal": true,
         "year": 2000
       },
       {
@@ -1106,6 +1166,12 @@
       {
         "competition": "urc",
         "titles": 4,
+        "year": 2023
+      },
+      {
+        "competition": "urc",
+        "finish": "final",
+        "wonFinal": true,
         "year": 2023
       },
       {
@@ -1635,6 +1701,12 @@
         "competition": "srp",
         "titles": 2,
         "year": 2026
+      },
+      {
+        "competition": "srp",
+        "finish": "final",
+        "wonFinal": true,
+        "year": 2026
       }
     ],
     "sources": [
@@ -1774,6 +1846,12 @@
       {
         "competition": "jlo-d1",
         "titles": 1,
+        "year": 2023
+      },
+      {
+        "competition": "jlo-d1",
+        "finish": "final",
+        "wonFinal": true,
         "year": 2023
       }
     ],
@@ -2172,6 +2250,12 @@
         "competition": "challenge",
         "titles": 1,
         "year": 1997
+      },
+      {
+        "competition": "challenge",
+        "finish": "final",
+        "wonFinal": true,
+        "year": 1997
       }
     ],
     "sources": [
@@ -2188,6 +2272,12 @@
       {
         "competition": "elite",
         "titles": 1,
+        "year": 1937
+      },
+      {
+        "competition": "elite",
+        "finish": "final",
+        "wonFinal": true,
         "year": 1937
       },
       {

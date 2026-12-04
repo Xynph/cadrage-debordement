@@ -116,10 +116,26 @@ func run() -> void:
 	if legend != null: check(str(legend.get_meta("legend_text", "")) != "", "Légende des zones écrite (symbole et mot)")
 	check(page().find_children("StandingsSort_*", "Button", true, false).size() >= 8, "Colonnes triables : un bouton par en-tête")
 	var points := page().find_child("StandingsSort_points", true, false) as Button
+	check(points != null, "Le tri par points est disponible")
 	if points != null:
+		# Des points croissants dans l'ordre du classement imposent l'ordre inverse au premier clic sur « Points ».
+		var division: Dictionary = page().get("league")
+		var classement: Array = division.get("rows", [])
+		var anciens_points: Array = []
+		var attendus: Array[int] = []
+		for i in classement.size():
+			var club: Dictionary = classement[i]
+			anciens_points.append(club.points)
+			club.points = i + 1
+			attendus.push_front(int(club.id))
 		await click(points)
 		var ordered := page().find_children("StandingsRow_*", "Button", true, false)
 		check(ordered.size() == rows.size(), "Le tri garde tous les clubs")
+		ordered.sort_custom(func(a: Button, b: Button) -> bool: return a.get_global_rect().position.y < b.get_global_rect().position.y)
+		var affiches: Array[int] = []
+		for row: Button in ordered: affiches.append(int(row.get_meta("club_id", -1)))
+		check(affiches == attendus, "Les lignes sont affichées par points décroissants (%s, attendu %s)" % [affiches, attendus])
+		for i in classement.size(): classement[i].points = anciens_points[i]
 		await click(page().find_child("StandingsSort_rank", true, false))
 	# Colonne de droite : ta place, trois écarts, prochain rendez-vous, calendrier du club.
 	check(page().find_child("CompetitionPlace", true, false) != null, "Carte « Ta place »")
@@ -163,6 +179,7 @@ func run() -> void:
 	# Une saison archivée (projection : les identifiants sont ceux des vrais clubs de la carrière) : le champion cité est un lien.
 	var league_rows: Array = app.model.leagues[0].get("rows", [])
 	var champion_id: Variant = league_rows[0].id if not league_rows.is_empty() else null
+	check(champion_id != null, "Un club de la division sert de champion dans les archives")
 	var saved_archives: Variant = app.model.get("archives")
 	if champion_id != null: app.model.archives = {"seasons": [{"season": 1, "champions": [{"leagueId": str(app.model.leagues[0].id), "clubId": champion_id}]}]}
 	var archives := page().find_child("OpenArchives", true, false) as Button

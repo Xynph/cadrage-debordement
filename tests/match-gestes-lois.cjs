@@ -47,6 +47,7 @@ test('Chaque loi se produit dans les matchs du test', () => {
 test('Classement : coup franc = coup de sifflet, essai de pénalité = essai sans transformation, drop = tir au but', () => {
   for (const m of matchs) {
     const lignes = H.normaliser(m.events);
+    assert.equal(lignes.length, m.events.length, 'une ligne par événement du match');
     lignes.forEach((l, i) => {
       const loi = m.events[i].scene?.loi;
       if (loi === 'coup-franc') assert.deepEqual([l.kind, l.loi, l.bandeau], ['penalty', loi, false]);
