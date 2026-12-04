@@ -102,6 +102,19 @@ func tenues() -> void:
 	var sans_blason: Control = preload("res://ui/game_skin.gd").crest({"id": 990, "name": "Club sans blason", "abbr": "CSB", "color": "#1b3f8b"}, 64)
 	verifier(sans_blason.name == "ClubCrestRecolored", "club sans blason : écusson recoloré (%s)" % sans_blason.name)
 	sans_blason.free()
+	# Choix de Léo (04/12/2026, « blasons seuls ») : un écusson fabriqué ne prend que les 3 formes de blason, stables
+	# pour un même club ; un club qui avait déjà un blason le garde.
+	var hors_blason: Array[String] = []
+	var blason_change: Array[String] = []
+	for n in 300:
+		var club_n := {"id": 2000 + n, "slug": "club-forme-%d" % n, "name": "Club %d" % n}
+		var forme := Tenue.forme_ecusson(club_n)
+		if not forme in ["bouclier-classique", "bouclier-moderne", "blason-banniere"]: hors_blason.append(forme)
+		var avant: String = Tenue.ECUSSONS[(Tenue._graine(club_n) / 7) % Tenue.ECUSSONS.size()]
+		if avant in ["bouclier-classique", "bouclier-moderne", "blason-banniere"] and forme != avant: blason_change.append(avant + " → " + forme)
+		if forme != Tenue.forme_ecusson(club_n): blason_change.append("instable " + forme)
+	verifier(hors_blason.is_empty(), "écussons fabriqués : blasons seuls (%d hors blason : %s)" % [hors_blason.size(), str(hors_blason.slice(0, 6))])
+	verifier(blason_change.is_empty(), "écussons fabriqués : un club déjà en blason le garde (%s)" % str(blason_change.slice(0, 6)))
 	verifier(preload("res://ui/immersive08/club_sheet_canvas.gd") != null, "fiche club chargée")
 	await capturer("tenues-recolorees")
 	grille.queue_free()
