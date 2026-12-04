@@ -1,0 +1,16 @@
+== suites (3) (code 1)
+FAIL: Le devis ouvert dans A ne se signe plus dans B
+FAIL: La confirmation du devis de A ne part pas au moteur de B
+FAIL: Rejeu de la prolongation terminé
+not ok 1 - Effectif : prolongation utilisable après la réponse de délégation
+    FAIL: Le devis ouvert dans A ne se signe plus dans B
+    FAIL: La confirmation du devis de A ne part pas au moteur de B
+    FAIL: Rejeu de la prolongation terminé
+  name: 'AssertionError'
+::error file=tests/godot-prolongation-attente.cjs::Godot : ECHEC (1), durée 41 s, limite 300s
+not ok 1 - Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+    FAIL: Aucune désignation de l'ancienne carrière envoyée à la nouvelle · ["set_tactics"]
+  name: 'AssertionError'
+::error file=tests/godot-composition-designations.cjs::Godot : ECHEC (1), durée 28 s, limite 300s
+FAIL: « Régler les consignes » depuis « À faire » ouvre le Plan de jeu · Réception
+  throw new AssertionError(obj);

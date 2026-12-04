@@ -1,0 +1,3 @@
+tests/godot-prolongation-attente.cjs
+tests/godot-composition-designations.cjs
+tests/godot-navigation-carriere-robuste.cjs
