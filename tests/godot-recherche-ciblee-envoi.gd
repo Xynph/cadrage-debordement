@@ -240,6 +240,9 @@ func rejouer_premier_rapport_continue() -> void:
 	cible.missions = []
 	relance.status = "done"
 	relance.remaining = 0
+	# Le registre du recrutement suit : plus aucune mission de ce profil ne court.
+	for mission: Variant in projection.get("decisions", {}).get("recruitment", {}).get("missions", []):
+		if mission is Dictionary and mission.get("id") in [premier.id, cycle.id]: mission.status = "done"
 	app.model = projection
 	app._render(false)
 	envoi = bouton("RechercheLancer")
