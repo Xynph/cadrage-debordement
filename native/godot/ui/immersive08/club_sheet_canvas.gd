@@ -760,7 +760,7 @@ func _squad_row(body: Control, index: int, p: Dictionary) -> void:
 		if key == "state": color = C.ALERT if int(p.get("injury", 0)) > 0 else C.BLUE if p.get("onInternationalDuty", false) else C.MUTED
 		if key == "potential": color = Knowledge.POTENTIAL_COLOR
 		if key == "rating":
-			# Pastille ronde de la lettre du staff (double « B|B+ » si pas sûr), comme l'Effectif ; « ? » si Niveau inconnu.
+			# Pastille ronde de la lettre du staff (une seule lettre, même si le staff n'est pas sûr), comme l'Effectif ; « ? » si Niveau inconnu.
 			var Notation: Variant = load("res://ui/notation_staff.gd")
 			var lettre: Dictionary = Notation.lettre_champ(p, "rating", Knowledge.owned(p), app.model)
 			if int(lettre.get("bas", -1)) >= 0:

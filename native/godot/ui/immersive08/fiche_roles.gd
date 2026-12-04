@@ -5,7 +5,7 @@ extends RefCounted
 ## Note du rôle = NIVEAU AU RÔLE (niveau-calcule.cjs, projection `niveauCalcule.roles` : poids du poste + qualités clés
 ## et utiles du rôle), montré en LETTRE E- à S+ comme le Niveau (décision de Léo du 24/11/2026 : jamais de chiffre) ;
 ## à côté, la familiarité au poste du rôle (barres 5 crans, familiarite_poste.gd). « Son rôle » = rôle du Niveau.
-## Qualités inconnues (joueur non observé) : lettre estimée par le staff, incertaine (« B/A »), ou « ? ». Terrain : couleur de la familiarité au poste.
+## Qualités inconnues (joueur non observé) : lettre estimée par le staff (une seule), ou « ? ». Terrain : couleur de la familiarité au poste.
 ## Carte Postes : liste des rôles triée par note (style Effectif), qualités du rôle choisi, terrain des 15 postes
 ## coloré par familiarité ; un clic sur un rôle surligne ses qualités dans la grille des attributs (bandes).
 const C = preload("res://ui/immersive08/components.gd")

@@ -34,7 +34,7 @@ func _surveiller(section: Control, rectangle: Rect2) -> void:
 		_texte(carte, 126, 60, "%s%s" % [str(menace.get("pos", "")), age], 16, Charte.IVOIRE_2, 205)
 		var note: Variant = menace.get("note")
 		# Danger du joueur (les étoiles ont été rejetées par Léo le 21/11/2026, le chiffre le 24/11) : sa note au poste en
-		# LETTRE E- à S+ (échelle du Niveau, double « B/A » si le staff n'est pas sûr) si elle est connue, sinon le Niveau
+		# LETTRE E- à S+ (échelle du Niveau, une seule lettre même si le staff n'est pas sûr) si elle est connue, sinon le Niveau
 		# estimé d'après l'observation du recrutement, sinon « ? » non observé ; mot toujours écrit dessous.
 		var fourchette := Savoir.bounds(menace, "rating")
 		var lettre := Notation.lettre_note(app.model, menace, float(note) if _nombre(note) else -1.0, false, "poste" if _nombre(note) else "niveau")

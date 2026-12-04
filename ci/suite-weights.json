@@ -460,6 +460,7 @@
       "tests/godot-combinaisons.cjs": 35,
       "tests/godot-composition.cjs": 48,
       "tests/godot-lettre-centree.cjs": 188,
+      "tests/godot-une-seule-note.cjs": 140,
       "tests/godot-confrontations-directes.cjs": 201,
       "tests/godot-conseil-adjoint.cjs": 289,
       "tests/godot-consignes-match.cjs": 366,

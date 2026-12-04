@@ -10,7 +10,7 @@ extends RefCounted
 ## branché à l'écran (projection `niveauCalcule`) : l'estimation part du Niveau au meilleur rôle du poste principal.
 ## Affichage choisi par Léo (24/11, option B) : lettre dans une pastille ronde, palier écrit dans une pilule.
 ## Note au poste et note au rôle (décision de Léo du 24/11) : même échelle E- à S+, même référence, même palette ;
-## jamais de chiffre. Staff pas sûr (joueur pas encore observé, qualités en fourchette) : pastille double « B/A ».
+## jamais de chiffre. Staff pas sûr (joueur pas encore observé, qualités en fourchette) : une seule lettre, son estimation (04/12/2026).
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -157,10 +157,13 @@ static func resume(model: Dictionary, p: Dictionary, notre: bool) -> Dictionary:
 	var est := estimation(model, p, notre)
 	var ref := reference_effectif(model)
 	var ln := lettre_niveau(model, p, notre)
-	var i_niveau := indice(est.niveau, ref)
-	# Lettre seule du Niveau = l'une des deux de la pastille double (même estimation que « son rôle »).
-	if int(ln.bas) >= 0 and (i_niveau < int(ln.bas) or i_niveau > int(ln.haut)): i_niveau = clampi(i_niveau, int(ln.bas), int(ln.haut))
-	return {"niveau": i_niveau, "niveau_note": ln, "potentiel": indice(est.potentiel, ref), "palier": palier(est), "phrase": potentiel(model, p, est)}
+	# Lettre du Niveau = source unique (même lettre que la pastille, « son rôle », les tris et les filtres) ; l'estimation
+	# brute ne sert que si la lettre est inconnue.
+	var i_niveau := int(ln.bas) if int(ln.bas) >= 0 else indice(est.niveau, ref)
+	# Potentiel jamais sous le Niveau montré (même plancher que l'estimation).
+	var i_potentiel := indice(est.potentiel, ref)
+	if i_potentiel >= 0 and i_niveau >= 0: i_potentiel = maxi(i_potentiel, i_niveau)
+	return {"niveau": i_niveau, "niveau_note": ln, "potentiel": i_potentiel, "palier": palier(est), "phrase": potentiel(model, p, est)}
 
 static func texte_lettre(i: int) -> String:
 	return LETTRES[i] if i >= 0 else "?"
@@ -337,8 +340,8 @@ static func qualites_largeur(p: Dictionary) -> float:
 	var l: Variant = k.get("qualitesLargeur") if k is Dictionary else null
 	return float(l) if K.number(l) else 0.0
 
-## Lettre d'une note sur l'échelle du Niveau : {bas, haut} (indices de LETTRES, -1 si inconnue ; bas < haut = staff
-## pas sûr). `note` : valeur cachée (note au poste, Niveau au rôle) ou -1 si le staff ne la connaît pas ; il l'estime
+## Lettre d'une note sur l'échelle du Niveau : {bas, haut} (indices de LETTRES, -1 si inconnue ; bas == haut
+## toujours depuis le 04/12/2026 : une seule lettre, l'estimation du staff). `note` : valeur cachée (note au poste, Niveau au rôle) ou -1 si le staff ne la connaît pas ; il l'estime
 ## alors d'après la fourchette d'observation du joueur, aux postes qu'il connaît seulement (`familiarite` ≥ Confirmé).
 ## `cle` : nom de la note (sans effet sur l'erreur : une seule erreur fixe du staff par joueur, celle du Niveau).
 static func lettre_note(model: Dictionary, p: Dictionary, note: float, notre: bool, cle: String, familiarite: int = Familiarite.NATUREL) -> Dictionary:
@@ -360,18 +363,17 @@ static func lettre_note(model: Dictionary, p: Dictionary, note: float, notre: bo
 		demi = maxf(q, (float(bn.max) - float(bn.min)) / 2.0)
 	return paire(v, demi, ref)
 
-## Règle de la pastille double (25/11) : jamais plus de DEUX lettres VOISINES. Staff sûr (incertitude < un demi-cran) :
-## une lettre, celle de l'estimation ; sinon les deux lettres qui encadrent l'estimation (« B/B+ »). La lettre seule du
-## même joueur (Niveau, tri) est toujours l'une des deux.
+## Une seule note, toujours (décision de Léo, 04/12/2026, remplace la pastille double du 25/11) : la lettre de
+## l'estimation du staff, même quand il connaît mal le joueur (« c'est normal »), sans « ? » ni signe. Elle peut être
+## fausse (erreur fixe du staff, milieu d'une fourchette d'observation décalé par le moteur) et se corrige quand le
+## staff apprend. `demi` (incertitude) ne change plus la lettre ; gardé pour les appels existants. Rendu {bas, haut}
+## avec bas == haut.
 static func paire(v: float, demi: float, ref: float) -> Dictionary:
-	var x := REFERENCE + (v - ref) / PAS
 	var seule := indice(v, ref)
-	if demi * 0.7 < PAS / 2.0: return {"bas": seule, "haut": seule}
-	var bas := clampi(floori(x), 0, LETTRES.size() - 2)
-	return {"bas": bas, "haut": bas + 1}
+	return {"bas": seule, "haut": seule}
 
-## Niveau du joueur en lettre {bas, haut} : même calcul que « son rôle » (Niveau calculé, même erreur du staff), double
-## quand le staff n'est pas sûr (qualités en fourchette, joueur observé de loin).
+## Niveau du joueur en lettre {bas, haut} (bas == haut) : même calcul que « son rôle » (Niveau calculé, même erreur du
+## staff) ; une seule lettre même quand le staff connaît mal le joueur (qualités en fourchette, observé de loin).
 static func lettre_niveau(model: Dictionary, p: Dictionary, notre: bool) -> Dictionary:
 	var nc: Variant = p.get("niveauCalcule")
 	var note := -1.0
@@ -385,7 +387,7 @@ static var modele: Dictionary = {}
 static func _modele(model: Dictionary = {}) -> Dictionary:
 	return model if not model.is_empty() else modele
 
-## Niveau ou Potentiel d'un joueur en texte de lettre (« B », « B/B+ », « ? »), jamais un chiffre du moteur.
+## Niveau ou Potentiel d'un joueur en texte de lettre (« B », « ? »), jamais un chiffre du moteur.
 static func texte_champ(p: Dictionary, champ: String, notre: bool, model: Dictionary = {}) -> String:
 	var m := _modele(model)
 	if champ == "potential": return texte_lettre(int(resume(m, p, notre).potentiel))
@@ -399,7 +401,7 @@ static func lettre_champ(p: Dictionary, champ: String, notre: bool, model: Dicti
 		return {"bas": i, "haut": i}
 	return lettre_niveau(m, p, notre)
 
-## Valeur MONTRÉE d'un Niveau ou d'un Potentiel sur l'échelle 15-99 : centre de la lettre affichée (milieu d'une double),
+## Valeur MONTRÉE d'un Niveau ou d'un Potentiel sur l'échelle 15-99 : centre de la lettre affichée,
 ## d'après la référence de l'effectif. Pour poser une jauge ou une couleur sans trahir le chiffre du moteur ; null si inconnue.
 static func valeur_montree(p: Dictionary, champ: String, notre: bool, model: Dictionary = {}) -> Variant:
 	var m := _modele(model)
@@ -407,7 +409,7 @@ static func valeur_montree(p: Dictionary, champ: String, notre: bool, model: Dic
 	if r < 0.0: return null
 	return reference_effectif(m) + (r - REFERENCE) * PAS
 
-## Valeur de tri d'un Niveau ou d'un Potentiel : la lettre MONTRÉE (milieu d'une double), null si inconnue. À lettre égale,
+## Valeur de tri d'un Niveau ou d'un Potentiel : la lettre MONTRÉE, null si inconnue. À lettre égale,
 ## les listes départagent par nom ou identifiant : l'ordre ne trahit jamais le chiffre caché.
 static func tri_champ(p: Dictionary, champ: String, notre: bool, model: Dictionary = {}) -> Variant:
 	var r := rang_lettre(lettre_champ(p, champ, notre, model))
@@ -435,7 +437,7 @@ static func lettre_passee(model: Dictionary, p: Dictionary, valeur: Variant, not
 	if not K.number(valeur): return {"bas": -1, "haut": -1}
 	return lettre_note(model, p, float(valeur) + decalage_niveau(p), notre, "niveau")
 
-## Niveau passé en texte de lettre (« B », « B/B+ »), « — » si inconnu.
+## Niveau passé en texte de lettre (« B »), « — » si inconnu.
 static func texte_passe(model: Dictionary, p: Dictionary, valeur: Variant, notre: bool = true) -> String:
 	var l := lettre_passee(model, p, valeur, notre)
 	return "—" if int(l.bas) < 0 else texte_note(l)
@@ -483,8 +485,8 @@ static func texte_note(l: Dictionary) -> String:
 static func largeur_note(l: Dictionary, taille: float) -> float:
 	return taille * (1.9 if int(l.get("bas", -1)) >= 0 and int(l.get("bas", -1)) != int(l.get("haut", -1)) else 1.0)
 
-## Pastille de la note : ronde (lettre sûre, même dessin que le Niveau) ou double (« B/A » : deux moitiés aux couleurs
-## des deux lettres, staff pas sûr). Méta « lettre » = texte_note. Renvoie le nœud posé.
+## Pastille de la note : ronde, même dessin que le Niveau (la forme double « B/A » ne sert plus
+## depuis le 04/12/2026 : `paire` rend toujours une seule lettre). Méta « lettre » = texte_note. Renvoie le nœud posé.
 static func pastille_note(parent: Control, x: float, centre_y: float, l: Dictionary, taille: float, nom: String = "") -> Control:
 	var b := int(l.get("bas", -1))
 	var h := int(l.get("haut", -1))
@@ -513,7 +515,7 @@ static func pastille_note(parent: Control, x: float, centre_y: float, l: Diction
 	milieu.size.y += delta
 	return fond
 
-## Pastille dans un conteneur (HBox, VBox) : « porte » à la taille de la pastille (ronde ou double), pastille dedans.
+## Pastille dans un conteneur (HBox, VBox) : « porte » à la taille de la pastille (ronde), pastille dedans.
 static func porte_pastille(l: Dictionary, taille: float, nom: String = "") -> Control:
 	var porte := Control.new()
 	porte.mouse_filter = Control.MOUSE_FILTER_IGNORE
