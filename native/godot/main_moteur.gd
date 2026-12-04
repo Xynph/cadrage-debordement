@@ -18,6 +18,7 @@ const Etat = preload("res://main_etat.gd")
 const MainNavigation = preload("res://main_navigation.gd")
 const MainDialogues = preload("res://main_dialogues.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
+const BarreTemps = preload("res://ui/barre_temps.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const TacticsRoles = preload("res://ui/immersive08/tactics_roles.gd")
 const ROLE_QUEUE_REFUSAL := "role_queue_refusal"
@@ -412,6 +413,7 @@ static func continue_context(m: Control) -> Dictionary:
 static func continue_progressed(m: Control, progress: Dictionary) -> void:
 	if not m.waiting or m.last_command != CareerProgression.CONTINUE_COMMAND or m.closing: return
 	m.continue_progress.advance_to(progress)
+	BarreTemps.sur_tranche(m, progress)
 	var parts := str(progress.get("today", "")).split("-")
 	if is_instance_valid(m.header_date) and parts.size() == 3 and int(parts[1]) in range(1, 13):
 		m.header_date.text = "%s %s %s" % [parts[2], ["JANV.","FÉVR.","MARS","AVR.","MAI","JUIN","JUIL.","AOÛT","SEPT.","OCT.","NOV.","DÉC."][int(parts[1])-1], parts[0]]
