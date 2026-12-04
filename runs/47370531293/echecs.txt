@@ -1,0 +1,4 @@
+== suites (11) (code 1)
+not ok 1 - Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+  name: 'AssertionError'
+::error file=tests/godot-lettre-centree.cjs::Godot : ECHEC (1), durée 132 s, limite 376s

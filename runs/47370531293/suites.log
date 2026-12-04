@@ -1,0 +1,361 @@
+::group::tests/godot-une-seule-note.cjs
+NOTE_UNIQUE Effectif : 72 lettres, 0 doubles
+NOTE_UNIQUE Composition : 115 lettres, 0 doubles
+NOTE_UNIQUE Carte joueur : 5 lettres, 0 doubles
+NOTE_UNIQUE Mini-fiche : 2 lettres, 0 doubles
+NOTE_UNIQUE Fiche joueur : 8 lettres, 0 doubles
+NOTE_UNIQUE Recherche ciblée (joueurs observés) : 17 lettres, 0 doubles
+Une seule note (Godot) : 18 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)
+ok 1 - Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)
+  ---
+  duration_ms: 118450.848996
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 118457.493063
+CD_CPU_PROFILE suite=tests/godot-une-seule-note.cjs user_s=127.89 system_s=12.31 wall_s=119.14 cpu_pct=117% max_rss_kb=2849000
+PASS tests/godot-une-seule-note.cjs (119 s)
+::endgroup::
+::group::tests/godot-immersive08.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 761 contrôles, 0 échecs
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+Preuves immersive08 : /tmp/tmp.BNylKr33V5/suite.9Vs4qR/oval-immersive08-4xfNG5
+CD_CPU_PROFILE suite=tests/godot-immersive08.cjs user_s=173.05 system_s=10.76 wall_s=170.97 cpu_pct=107% max_rss_kb=2123784
+PASS tests/godot-immersive08.cjs (171 s)
+::endgroup::
+::group::tests/godot-lettre-centree.cjs
+LETTRE_ECART Banc d'essai @ densité 0.5 : 234 lettres, 0 hors tolérance, dy max -0.25 px, dx max +0.25 px, dy moyen +0.02 px, pire 1.8 % du rond (« E »), rond 11.6-35.4 px
+LETTRE_ECART Banc d'essai @ densité 0.75 : 234 lettres, 0 hors tolérance, dy max -0.25 px, dx max -0.25 px, dy moyen -0.02 px, pire 1.2 % du rond (« E »), rond 17.6-52.5 px
+LETTRE_ECART Banc d'essai @ densité 1.0 : 234 lettres, 0 hors tolérance, dy max +0.25 px, dx max +0.26 px, dy moyen -0.01 px, pire 1.1 % du rond (« C- »), rond 23.5-70.5 px
+LETTRE_ECART Carte joueur @ 1280x720 : 5 lettres, 0 hors tolérance, dy max +0.20 px, dx max -0.21 px, dy moyen +0.05 px, pire 1.8 % du rond (« E »), rond 11.6-18.0 px
+LETTRE_ECART Carte joueur @ 1920x1080 : 5 lettres, 0 hors tolérance, dy max +0.21 px, dx max -0.21 px, dy moyen +0.04 px, pire 1.1 % du rond (« E »), rond 17.9-26.8 px
+LETTRE_ECART Carte joueur @ 2560x1440 : 5 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.01 px, pire 0.7 % du rond (« B »), rond 24.7-35.5 px
+LETTRE_ECART Composition @ 1280x720 : 12 lettres, 0 hors tolérance, dy max +0.11 px, dx max -0.10 px, dy moyen +0.05 px, pire 0.7 % du rond (« B- »), rond 13.7-15.6 px
+LETTRE_ECART Composition @ 1920x1080 : 12 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.23 px, dy moyen -0.00 px, pire 1.1 % du rond (« B »), rond 21.0-21.9 px
+LETTRE_ECART Composition @ 2560x1440 : 12 lettres, 0 hors tolérance, dy max -0.15 px, dx max -0.16 px, dy moyen +0.06 px, pire 0.5 % du rond (« B- »), rond 28.3-30.2 px
+LETTRE_ECART Composition candidats @ 1280x720 : 36 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen -0.17 px, pire 1.2 % du rond (« E- »), rond 15.5-16.0 px
+LETTRE_ECART Composition candidats @ 1920x1080 : 36 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.06 px, pire 1.0 % du rond (« D »), rond 23.1-23.9 px
+LETTRE_ECART Composition candidats @ 2560x1440 : 36 lettres, 0 hors tolérance, dy max +0.14 px, dx max -0.14 px, dy moyen +0.04 px, pire 0.5 % du rond (« B »), rond 30.9-31.1 px
+LETTRE_ECART Composition terrain @ 1280x720 : 16 lettres, 0 hors tolérance, dy max +0.15 px, dx max -0.13 px, dy moyen +0.03 px, pire 0.9 % du rond (« B »), rond 12.5-19.6 px
+LETTRE_ECART Composition terrain @ 1920x1080 : 16 lettres, 0 hors tolérance, dy max -0.20 px, dx max +0.20 px, dy moyen +0.07 px, pire 0.7 % du rond (« S »), rond 16.6-28.7 px
+LETTRE_ECART Composition terrain @ 2560x1440 : 16 lettres, 0 hors tolérance, dy max +0.20 px, dx max -0.19 px, dy moyen +0.09 px, pire 0.6 % du rond (« B »), rond 23.1-37.3 px
+LETTRE_ECART Effectif @ 1280x720 : 36 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen +0.02 px, pire 1.2 % du rond (« E- »), rond 15.3-16.0 px
+LETTRE_ECART Effectif @ 1920x1080 : 72 lettres, 0 hors tolérance, dy max -0.24 px, dx max -0.24 px, dy moyen -0.05 px, pire 1.1 % du rond (« E+ »), rond 22.9-23.9 px
+LETTRE_ECART Effectif @ 2560x1440 : 72 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen +0.05 px, pire 0.7 % du rond (« C- »), rond 30.8-31.6 px
+LETTRE_ECART Fiche club effectif @ 1280x720 : 40 lettres, 0 hors tolérance, dy max +0.15 px, dx max -0.15 px, dy moyen +0.03 px, pire 0.9 % du rond (« E+ »), rond 15.6-17.5 px
+LETTRE_ECART Fiche club effectif @ 1920x1080 : 40 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.23 px, dy moyen -0.07 px, pire 1.0 % du rond (« B- »), rond 24.0-24.8 px
+LETTRE_ECART Fiche club effectif @ 2560x1440 : 40 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.13 px, pire 0.7 % du rond (« D »), rond 32.2-34.0 px
+LETTRE_ECART Fiche joueur @ 1280x720 : 8 lettres, 0 hors tolérance, dy max +0.14 px, dx max -0.14 px, dy moyen +0.06 px, pire 1.1 % du rond (« C- »), rond 13.4-31.2 px
+LETTRE_ECART Fiche joueur @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.23 px, dy moyen -0.13 px, pire 1.1 % du rond (« C+ »), rond 21.5-47.1 px
+LETTRE_ECART Fiche joueur @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.01 px, pire 0.6 % du rond (« C »), rond 27.9-63.3 px
+LETTRE_ECART Match · banc @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.10 px, pire 1.1 % du rond (« C+ »), rond 21.6-22.5 px
+LETTRE_ECART Match · banc @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen +0.04 px, pire 0.7 % du rond (« C- »), rond 33.6-34.5 px
+LETTRE_ECART Match · banc @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.25 px, dy moyen -0.03 px, pire 0.6 % du rond (« D »), rond 44.1-45.8 px
+LETTRE_ECART Match · banc incertain @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.10 px, pire 1.1 % du rond (« C+ »), rond 21.6-22.5 px
+LETTRE_ECART Match · banc incertain @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen +0.04 px, pire 0.7 % du rond (« C- »), rond 33.6-34.5 px
+LETTRE_ECART Match · banc incertain @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.25 px, dy moyen -0.03 px, pire 0.6 % du rond (« D »), rond 44.1-45.8 px
+LETTRE_ECART Match · médaillons @ 1280x720 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 22.4-22.4 px
+LETTRE_ECART Match · médaillons @ 1920x1080 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 33.6-33.6 px
+LETTRE_ECART Match · médaillons @ 2560x1440 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 44.8-44.8 px
+LETTRE_ECART Mini-fiche @ 1280x720 : 2 lettres, 0 hors tolérance, dy max +0.13 px, dx max -0.13 px, dy moyen +0.07 px, pire 0.5 % du rond (« C+ »), rond 14.0-27.7 px
+LETTRE_ECART Mini-fiche @ 1920x1080 : 2 lettres, 0 hors tolérance, dy max -0.20 px, dx max +0.20 px, dy moyen -0.09 px, pire 0.5 % du rond (« C+ »), rond 22.0-41.4 px
+LETTRE_ECART Mini-fiche @ 2560x1440 : 2 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen -0.08 px, pire 0.3 % du rond (« C+ »), rond 28.0-54.4 px
+Lettre centrée (Godot) : 2624 contrôles, 3 échec(s)
+TAP version 13
+# Subtest: Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+not ok 1 - Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+  ---
+  duration_ms: 131274.726354
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-lettre-centree.cjs:17:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   "banc d'essai : 234 lettres posées",
+    +   "banc d'essai : 234 lettres posées",
+    +   "banc d'essai : 234 lettres posées"
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: "banc d'essai : 234 lettres posées"
+    1: "banc d'essai : 234 lettres posées"
+    2: "banc d'essai : 234 lettres posées"
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-lettre-centree.cjs:45:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131283.609177
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-lettre-centree.cjs user_s=141.10 system_s=12.44 wall_s=131.63 cpu_pct=116% max_rss_kb=2759708
+::error file=tests/godot-lettre-centree.cjs::Godot : ECHEC (1), durée 132 s, limite 376s
+::endgroup::
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 58859.083585
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58864.747224
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=37.86 system_s=1.36 wall_s=58.89 cpu_pct=66% max_rss_kb=1189012
+PASS tests/godot-creation-da.cjs (58 s)
+::endgroup::
+::group::tests/godot-rapport-recruteur.cjs
+RAPPORT_RECRUTEUR {"checks":257,"failures":[]}
+RAPPORT_RECRUTEUR {"checks":197,"failures":[]}
+TAP version 13
+# Subtest: Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+ok 1 - Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+  ---
+  duration_ms: 34119.92108
+  type: 'test'
+  ...
+# Subtest: Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+  ---
+  duration_ms: 148373.117498
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 182498.403257
+CD_CPU_PROFILE suite=tests/godot-rapport-recruteur.cjs user_s=227.53 system_s=12.11 wall_s=182.52 cpu_pct=131% max_rss_kb=2044408
+PASS tests/godot-rapport-recruteur.cjs (183 s)
+::endgroup::
+::group::tests/godot-comparateur-joueurs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+DIAG Effectif 1440p : fenêtre=(2560, 1440) vert=11
+DIAG Fiche joueur 1440p : fenêtre=(2560, 1440) vert=11
+DIAG Marché contre effectif 1440p : fenêtre=(2560, 1440) vert=9
+DIAG Effectif 720p : fenêtre=(1280, 720) vert=11
+DIAG Fiche joueur 720p : fenêtre=(1280, 720) vert=11
+DIAG Marché contre effectif 720p : fenêtre=(1280, 720) vert=9
+COMPARATEUR ÉCRANS : 93 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+ok 1 - Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+  ---
+  duration_ms: 340.694241
+  type: 'test'
+  ...
+# Subtest: Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+ok 2 - Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+  ---
+  duration_ms: 43041.383825
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43387.506808
+CD_CPU_PROFILE suite=tests/godot-comparateur-joueurs.cjs user_s=32.59 system_s=2.47 wall_s=43.46 cpu_pct=80% max_rss_kb=1218352
+PASS tests/godot-comparateur-joueurs.cjs (44 s)
+::endgroup::
+::group::tests/godot-player-knowledge-text.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONNAISSANCE UI : 42 contrôles ; 0 échecs
+TAP version 13
+# Subtest: Connaissances UI : aucun potentiel exact, niveaux étrangers bornés et tris visibles
+ok 1 - Connaissances UI : aucun potentiel exact, niveaux étrangers bornés et tris visibles
+  ---
+  duration_ms: 901.016341
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 906.18832
+CD_CPU_PROFILE suite=tests/godot-player-knowledge-text.cjs user_s=0.84 system_s=0.06 wall_s=0.93 cpu_pct=97% max_rss_kb=215104
+PASS tests/godot-player-knowledge-text.cjs (0 s)
+::endgroup::
+::group::tests/godot-poste-carte-survol.cjs
+A
+ETOILES_FICHE 328 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-poste-carte-survol.cjs user_s=422.09 system_s=13.21 wall_s=200.20 cpu_pct=217% max_rss_kb=2782044
+PASS tests/godot-poste-carte-survol.cjs (201 s)
+::endgroup::
+::group::tests/godot-planificateur.cjs
+PLANIFICATEUR 57 controles, 0 echec
+TAP version 13
+# Subtest: Planificateur d’effectif (carrière Monde)
+ok 1 - Planificateur d’effectif (carrière Monde)
+  ---
+  duration_ms: 29645.473465
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29650.154267
+CD_CPU_PROFILE suite=tests/godot-planificateur.cjs user_s=33.17 system_s=2.50 wall_s=29.97 cpu_pct=119% max_rss_kb=1394564
+PASS tests/godot-planificateur.cjs (30 s)
+::endgroup::
+::group::tests/godot-panneaux-effectif.cjs
+PANNEAUX EFFECTIF : 106 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Panneaux de l’Effectif (carrière Monde avec tensions)
+ok 1 - Panneaux de l’Effectif (carrière Monde avec tensions)
+  ---
+  duration_ms: 139810.713334
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139817.355041
+CD_CPU_PROFILE suite=tests/godot-panneaux-effectif.cjs user_s=147.88 system_s=13.71 wall_s=140.15 cpu_pct=115% max_rss_kb=2823160
+PASS tests/godot-panneaux-effectif.cjs (140 s)
+::endgroup::
+::group::tests/godot-effectif-da.cjs
+EFFECTIF DA : 139 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Écran Effectif de la revue DA (carrière Monde)
+ok 1 - Écran Effectif de la revue DA (carrière Monde)
+  ---
+  duration_ms: 24542.398178
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24547.835133
+CD_CPU_PROFILE suite=tests/godot-effectif-da.cjs user_s=24.52 system_s=1.27 wall_s=24.57 cpu_pct=105% max_rss_kb=1162336
+PASS tests/godot-effectif-da.cjs (24 s)
+::endgroup::
