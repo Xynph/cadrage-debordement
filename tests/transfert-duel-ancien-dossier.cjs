@@ -69,7 +69,9 @@ test('Monde : le duel à 535 600 € sauvegardé avant le plafond peut aboutir o
     jeu = demarrer('retrait');
     const dossiers = jeu.call('snapshot').clubLife.affairesTransferts.affaires;
     const auPlafond = dossiers.find(a => a.id === 'a2');
-    assert.equal(auPlafond.club.demandeMin, 234000, 'au plafond, le vendeur peut conclure au prix déjà proposé');
+    // Attente validée par le directeur (04/12) : au plafond, le prix déjà accepté tient et le rival hors plafond est écarté.
+    assert.deepEqual({ etape: auPlafond.etape, indemnite: auPlafond.indemnite, rival: auPlafond.rival?.statut, demandeMin: auPlafond.club.demandeMin },
+      { etape: 3, indemnite: 234000, rival: 'ecarte', demandeMin: null }, 'au plafond, le prix déjà accepté tient');
     const sousClause = dossiers.find(a => a.id === 'a3');
     assert.equal(sousClause.rival?.statut, 'en_lice', 'la clause laisse un palier accessible');
     assert.equal(sousClause.rival.montants.leger, 410000);
@@ -79,7 +81,7 @@ test('Monde : le duel à 535 600 € sauvegardé avant le plafond peut aboutir o
     const neuve = jeu.brut('affaire_offre', { playerId: cible.playerId, sellerId: cible.sellerId, fee: 535600 });
     assert.equal(neuve.ok, false);
     assert.match(neuve.error, /plafond.*indemnit/iu);
-    assert.equal(jeu.call('affaire_accepter_demande', { id: 'a2' }).meta.affaire.indemnite, 234000);
+    assert.equal(jeu.call('affaire_devis_contrat', { id: 'a2' }).meta.devis.indemnite, 234000, 'contrat ouvert au prix déjà accepté');
     assert.equal(jeu.call('affaire_surencherir', { id: 'a3', palier: 'leger' }).meta.affaire.indemnite, 410000);
   } finally {
     jeu.fermer();
