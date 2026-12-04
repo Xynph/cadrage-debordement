@@ -22,7 +22,14 @@ static func couleurs(club: Dictionary) -> Array[Color]:
 	return [base, RoomIdentity.secondary(_identite(club), base)]
 
 static func motif(club: Dictionary) -> String: return MOTIFS[_graine(club) % MOTIFS.size()]
-static func forme_ecusson(club: Dictionary) -> String: return ECUSSONS[(_graine(club) / 7) % ECUSSONS.size()]
+## Boucliers seuls (choix de Léo, 04/12/2026) : en petit, rond, ovale, hexagone, losange, étoile et bannière passaient
+## pour des icônes, et la bannière barrait les initiales en grand. Un club qui avait déjà un bouclier le garde ; les
+## autres reçoivent l'un des deux, stable pour le club.
+const BLASONS := ["bouclier-classique", "bouclier-moderne"]
+static func forme_ecusson(club: Dictionary) -> String:
+	var rang := _graine(club) / 7
+	var forme: String = ECUSSONS[rang % ECUSSONS.size()]
+	return forme if forme in BLASONS else BLASONS[rang % BLASONS.size()]
 
 ## TextureRect recoloré ; null si la banque n'a pas l'image ou son masque.
 static func image(id: String, base: Color, motif_couleur: Color, taille: Vector2 = Vector2.ZERO, dominer: bool = true) -> TextureRect:

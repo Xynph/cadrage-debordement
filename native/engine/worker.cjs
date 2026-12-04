@@ -1058,6 +1058,11 @@ function createBridge(options={}){
    if(peek('!!S?.live'))return;
    poserProgrammeCourant();
   };
+  // `suspendusDimanche` : ligne écrite avec l'ordre du dimanche de #1515 (séance avant convocations) ; sans lui,
+  // ligne d'un ancien journal, rejouée dans l'ordre d'alors (voir handleCommand, nativeAncienOrdreDimanche).
+  // Ancien moteur (avant #1515), pour les tests seulement (testVm, ancienOrdreDimanche) : avance Monde dans l'ordre d'alors
+  // et lignes sans repère, pour écrire un journal tel que main l'écrivait, repris ensuite par le moteur actuel.
+  const ancienOrdreDimanche=options.testVm===true&&options.ancienOrdreDimanche===true,repereDimanche=ancienOrdreDimanche?{}:{suspendusDimanche:true};
   // `w` : séances de la semaine en vigueur au début de la commande (programmeEnVigueur), `contrats` : version des règles
   // de contrat (economy.js, CONTRACT_RULES_VERSION) reprise au rejeu, `vDettes` : règles financières de la décision,
   // `vMarche` : règles du marché IA.
@@ -1073,7 +1078,7 @@ function createBridge(options={}){
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,objectifMontant:true,...(debrief(command,payload)?{bilan:true}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,objectifMontant:true,...repereDimanche,...(debrief(command,payload)?{bilan:true}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     // La première décision prise après la reprise part de la pause imposée au manager.
@@ -1223,6 +1228,8 @@ function createBridge(options={}){
   function handleCommand(request,light=false,replay=null){
    dropWarm();
    let id=null;const epochBefore=stateEpoch;
+   // Ligne d'un journal écrit avant #1515 (sans `suspendusDimanche`) : avance Monde dans l'ordre d'alors.
+   if(replay||ancienOrdreDimanche)ctx.nativeAncienOrdreDimanche=ancienOrdreDimanche||replay.suspendusDimanche!==true;
    try{
     if(replay){
      ctx.nativeAnciennePaieStaffMonde=replay.paieStaffMonde!==true;
@@ -1485,6 +1492,11 @@ function createBridge(options={}){
       if(run('!!S.live'))throw Error('Composition indisponible pendant un match.');run('autoLineup()');
      }else if(command==='advance_day'&&run('!!CDPreseason.pending(S)')){
       run('CDPreseason.advanceDay(S,nativePayload.fromDate)');
+      }else if(command==='advance_day'&&!ctx.nativeAncienOrdreDimanche&&run("CDWorldCareer.active(S)&&S.worldMode.day!==undefined&&S.phase!=='ended'")){
+       // L'avance Monde place les convocations après la purge des rencontres du jour.
+       ctx.nativeAdvanceNational=()=>national.advance(payload.fromDate);
+       try{run('CDWorldCareer.advanceDay(S,nativePayload.fromDate,nativeAdvanceNational)');}
+       finally{delete ctx.nativeAdvanceNational;}
      }else if(command==='advance_day'){
       const offSeason=national.advance(payload.fromDate);
       if(offSeason){
@@ -1494,6 +1506,8 @@ function createBridge(options={}){
         if(step.closeWeek)finishRound();S.franceCalendar=step.calendar;}`);
       }else{
        if(!run('S.worldMode?.day!==undefined'))throw Error('Avance journalière indisponible.');
+       // Ligne d'un ancien journal (sans `suspendusDimanche`) : sélections avancées avant la journée du club, comme avant
+       // #1515 (un dimanche sans séance, les convocations du lundi lisaient l'effectif d'avant la séance).
        run('CDWorldCareer.advanceDay(S,nativePayload.fromDate)');
       }
      }else if(command==='begin_match'){
@@ -1868,6 +1882,7 @@ function createBridge(options={}){
     if(lightErrors&&!closed&&!error.storageFailure&&!LIGHT_ERROR_EXCLUDED.has(request?.command)&&modelEpoch===epochBefore){stateEpoch=epochBefore;return lightError(id,error.message);}
     return {id,ok:false,model:closed?null:snapshot(),error:error.message};
    }finally{
+    if(replay||ancienOrdreDimanche)delete ctx.nativeAncienOrdreDimanche;
     if(replay){
      delete ctx.nativeAnciennePaieStaffMonde;
      delete ctx.nativeLegacyStaffWage;
@@ -2038,7 +2053,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,objectifMontant:true});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,objectifMontant:true,...repereDimanche});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).
