@@ -1,0 +1,180 @@
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":536,"failures":[]}
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+          at: clic_messages (res://ui/barre_temps.gd:127)
+          GDScript backtrace (most recent call first):
+              [0] clic_messages (res://ui/barre_temps.gd:127)
+              [1] primary_action (res://main_navigation.gd:190)
+              [2] parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:416)
+              [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:352)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:59)
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+          at: clic_messages (res://ui/barre_temps.gd:127)
+          GDScript backtrace (most recent call first):
+              [0] clic_messages (res://ui/barre_temps.gd:127)
+              [1] primary_action (res://main_navigation.gd:190)
+              [2] parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:416)
+              [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:352)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:59)
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+          at: clic_messages (res://ui/barre_temps.gd:127)
+          GDScript backtrace (most recent call first):
+              [0] clic_messages (res://ui/barre_temps.gd:127)
+              [1] primary_action (res://main_navigation.gd:190)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:400)
+              [3] parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:750)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:59)
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+not ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 12554.928566
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: 'Aucune erreur de script ni de moteur'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    RECAP_SAISON_CHECKS {"checks":536,"failures":[]}
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+              at: clic_messages (res://ui/barre_temps.gd:127)
+              GDScript backtrace (most recent call first):
+                  [0] clic_messages (res://ui/barre_temps.gd:127)
+                  [1] primary_action (res://main_navigation.gd:190)
+                  [2] parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:416)
+                  [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:352)
+                  [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:59)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+              at: clic_messages (res://ui/barre_temps.gd:127)
+              GDScript backtrace (most recent call first):
+                  [0] clic_messages (res://ui/barre_temps.gd:127)
+                  [1] primary_action (res://main_navigation.gd:190)
+                  [2] parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:416)
+                  [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:352)
+                  [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:59)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+              at: clic_messages (res://ui/barre_temps.gd:127)
+              GDScript backtrace (most recent call first):
+                  [0] clic_messages (res://ui/barre_temps.gd:127)
+                  [1] primary_action (res://main_navigation.gd:190)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:400)
+                  [3] parcours (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:750)
+                  [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.gd:59)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.cjs:33:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12559.734339
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=8.58 system_s=0.50 wall_s=12.58 cpu_pct=72% max_rss_kb=748168
+::error file=tests/godot-recap-saison.cjs::Godot : ECHEC (1), durée 12 s, limite 300s
+::endgroup::
+::group::tests/godot-tris-lettre-bilan.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TRIS_BILAN_CHECKS {"checks":323,"failures":[]}
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+          at: clic_messages (res://ui/barre_temps.gd:127)
+          GDScript backtrace (most recent call first):
+              [0] clic_messages (res://ui/barre_temps.gd:127)
+              [1] primary_action (res://main_navigation.gd:190)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:266)
+              [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:170)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:157)
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+          at: clic_messages (res://ui/barre_temps.gd:127)
+          GDScript backtrace (most recent call first):
+              [0] clic_messages (res://ui/barre_temps.gd:127)
+              [1] primary_action (res://main_navigation.gd:190)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:266)
+              [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:170)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:157)
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+          at: clic_messages (res://ui/barre_temps.gd:127)
+          GDScript backtrace (most recent call first):
+              [0] clic_messages (res://ui/barre_temps.gd:127)
+              [1] primary_action (res://main_navigation.gd:190)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:266)
+              [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:170)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:157)
+TAP version 13
+# Subtest: Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+not ok 1 - Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+  ---
+  duration_ms: 5848.291351
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: 'Aucune erreur de script ni de moteur'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    TRIS_BILAN_CHECKS {"checks":323,"failures":[]}
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+              at: clic_messages (res://ui/barre_temps.gd:127)
+              GDScript backtrace (most recent call first):
+                  [0] clic_messages (res://ui/barre_temps.gd:127)
+                  [1] primary_action (res://main_navigation.gd:190)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:266)
+                  [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:170)
+                  [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:157)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+              at: clic_messages (res://ui/barre_temps.gd:127)
+              GDScript backtrace (most recent call first):
+                  [0] clic_messages (res://ui/barre_temps.gd:127)
+                  [1] primary_action (res://main_navigation.gd:190)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:266)
+                  [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:170)
+                  [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:157)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+              at: clic_messages (res://ui/barre_temps.gd:127)
+              GDScript backtrace (most recent call first):
+                  [0] clic_messages (res://ui/barre_temps.gd:127)
+                  [1] primary_action (res://main_navigation.gd:190)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:266)
+                  [3] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:170)
+                  [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.gd:157)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre-bilan.cjs:32:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5853.259639
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-tris-lettre-bilan.cjs user_s=4.63 system_s=0.42 wall_s=5.87 cpu_pct=86% max_rss_kb=566556
+::error file=tests/godot-tris-lettre-bilan.cjs::Godot : ECHEC (1), durée 6 s, limite 300s
+::endgroup::

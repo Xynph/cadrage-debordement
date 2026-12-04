@@ -1,0 +1,16 @@
+== suites (2) (code 1)
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+not ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  name: 'AssertionError'
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+::error file=tests/godot-recap-saison.cjs::Godot : ECHEC (1), durée 12 s, limite 300s
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
+not ok 1 - Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+  name: 'AssertionError'
+    SCRIPT ERROR: Invalid call. Nonexistent function 'actions_obligatoires' in base 'Control (FakeApp)'.
