@@ -125,7 +125,9 @@ budget() {
     tests/presse-dilemmes-monde.cjs) echo 1200s ;;
     # Récap de la saison passée (30/11/2026) : 5 sous-tests (clubs réussi / raté, deux processus), carrière Monde ; 214 s en local (meilleur de 2 passes : 214 s et 258 s), délai de 180 s dépassé en CI (PR #1423). Délai relevé après mesure : 214 s ; budget ≈ 2,8 fois (runner plus lent), contrôles et seuils inchangés.
     # 01/12/2026 : poids relevé à la mesure runner (403 à 520 s sur 6 runs de main, médiane 415 s, +15 % = 477 s), donc limite effective 954 s (2 × poids) ; une coupure à 600 s avait été vue sur un runner lent.
-    tests/season-recap.cjs) echo 600s ;;
+    # 04/12/2026 : suite découpée (contrôles identiques) en season-recap-citations (contrôles purs, délai par défaut) et une suite
+    # par club (un processus chacune, au lieu de deux processus enfants dans la même suite) ; même délai de 600 s pour chacune.
+    tests/season-recap-reussie.cjs|tests/season-recap-ratee.cjs) echo 600s ;;
     # Noms de compétitions du pack dans les textes générés : carrière Monde, 64 s en local mais 181 s sur le runner (délai de 180 s dépassé sur la PR #1191, suite non touchée) ; budget ≈ 3 fois.
     tests/pack-noms-competitions-textes.cjs) echo 420s ;;
     # Rubrique talents du pack : création de carrières, 179 s sur le runner (délai de 180 s atteint sur la PR #1217, suite non touchée) ; budget ≈ 2 fois.
