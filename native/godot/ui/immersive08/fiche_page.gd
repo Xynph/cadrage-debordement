@@ -14,7 +14,23 @@ static func actuelle(app: Control) -> Dictionary:
 	if not etat is Dictionary: return {}
 	var source := str(etat.get("source", ""))
 	if source not in ["market", "academy"] or str(Commune.ROUTES.get(source, "")) != app.route: return {}
-	return Commune.trouver(app, str(etat.get("id", "")), source)
+	var trouve := Commune.trouver(app, str(etat.get("id", "")), source)
+	if etat.get("selection", false) == true and not trouve.is_empty(): trouve.joueur = convoque(app, trouve.joueur)
+	return trouve
+
+## Fiche ouverte depuis la feuille de la sélection (décision de Léo, 04/12/2026) : le Niveau d'un convoqué de SA sélection
+## (knowledge.selection, posé par le moteur) est celui de la feuille ; tout autre joueur reste tel que le marché le voit.
+static func convoque(app: Control, joueur: Dictionary) -> Dictionary:
+	var inter: Variant = app.model.get("international")
+	for person: Variant in (inter.get("squad", []) if inter is Dictionary else []):
+		if not person is Dictionary or str(person.get("id", "")) != str(joueur.get("id", "")): continue
+		var savoir: Variant = person.get("knowledge")
+		if not savoir is Dictionary or savoir.get("selection", false) != true: return joueur
+		var copie := joueur.duplicate()
+		for cle: String in ["rating", "ratingRange", "knowledge"]:
+			if person.has(cle): copie[cle] = person[cle]
+		return copie
+	return joueur
 
 static func build(app: Control, canvas: Control) -> void:
 	var trouve := actuelle(app)

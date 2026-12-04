@@ -746,6 +746,8 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 				_set_market_target(id, str(_person("market", id).get("name", "")))
 			else:
 				app.management_ui.fiche_joueur = {"id":id, "source":"market"}
+				# Ouverte depuis la feuille de la sélection : Niveau du convoqué connu du sélectionneur (fiche_page.gd).
+				if target.get("selection", false) == true: app.management_ui.fiche_joueur.selection = true
 				app.management_ui.market.player_id = id
 		"academy":
 			destination = "Formation"

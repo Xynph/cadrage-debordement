@@ -61,7 +61,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   const role = profile => manager.managerRole(profile?.role);
   const isNationalOnly = () => peek('S?.national?.role?.club===false');
   // Réglage de feuille de la sélection (S.national.feuille), indépendant de celui du club (double poste). Absent : « Je fais
-  // moi-même », sauf carrière du harnais de test au réglage club « historique » (le staff compose, comportement d'avant).
+  // moi-même », sauf réglage club « historique » (carrière d'avant le 03/12/2026, ou harnais de test) : le staff compose,
+  // comportement d'avant.
   const sheetMode = profile => NATION_SHEET_MODES.includes(profile?.feuille) ? profile.feuille :
     (run("typeof feuilleMode==='function'?feuilleMode():'historique'") === 'historique' ? 'historique' : 'manuel');
   // Choix encore valables : joueur proposé à cette place ce jour (convoqué, apte), une seule fois ; sinon place vide.

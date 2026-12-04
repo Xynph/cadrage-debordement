@@ -4,7 +4,7 @@
 // choix fait en sélection ne change pas le réglage du club (ni l'inverse) ; « Le staff complète » garde les choix du
 // manager et comble seulement les trous.
 const { test } = require('node:test');
-const { assert, VIDE_XV, VIDE_BANC, selectionneur, jusqua, completer, poser, jouee } = require('./helpers/feuille-selection-commun.cjs');
+const { assert, VIDE_XV, VIDE_BANC, selectionneur, jusqua, completer, poser, jouee, lire } = require('./helpers/feuille-selection-commun.cjs');
 
 test('Double poste : réglage de sélection indépendant du club, feuille vide refusée, trous comblés en « vides »', () => {
   const { jeu, model: depart, nation } = selectionneur('dual', 'staff');
@@ -14,6 +14,29 @@ test('Double poste : réglage de sélection indépendant du club, feuille vide r
     assert.ok(f, 'model.international.feuille exposée');
     assert.deepEqual([f.mode, f.compte, f.complete], ['manuel', 0, false]);
     const cinq = completer(model.international.choicesBySlot).map((id, i) => i < 5 ? id : null);
+
+    // Pas de fuite : un convoqué d'un AUTRE club a son Niveau lisible sur la feuille de la sélection, mais reste « ? » au
+    // Recrutement (marché) et dans la fiche de son club (commande club_sheet, celle de la fiche joueur d'un autre club).
+    // knowledge.exact y reste vrai (option « Précises » : qualités en clair) ; c'est le Niveau qui doit rester inconnu.
+    const camp = new Set(model.international.callups.filter(c => c.nation === nation).flatMap(c => c.playerIds));
+    const clubDe = lire(jeu, 'Object.fromEntries(nativeInternationalRoster().filter(p=>p.clubId!=null&&p.clubId!==S.club).map(p=>[p.id,p.clubId]))');
+    const autres = model.international.squad.filter(p => camp.has(p.id) && clubDe[p.id] != null);
+    assert.ok(autres.length > 0, 'au moins un convoqué d’un autre club dans la feuille');
+    const autre = autres[0];
+    assert.equal(typeof autre.rating, 'number', 'feuille de sélection : Niveau du convoqué lisible');
+    assert.equal(autre.knowledge?.selection, true);
+    assert.equal(autre.knowledge?.exact, true);
+    const r0 = jeu.brut('club_sheet', { club: Number(clubDe[autre.id]) });
+    assert.equal(r0.ok, true, r0.error);
+    const dansSonClub = (r0.model.clubSheet?.squad || []).find(p => p.id === autre.id);
+    assert.ok(dansSonClub, 'le convoqué figure dans la fiche de son club');
+    const auMarche = (r0.model.market || []).find(p => p.id === autre.id);
+    for (const [ou, vu] of [['fiche de son club', dansSonClub], ['Recrutement', auMarche]]) {
+      if (!vu) continue;
+      assert.equal(vu.rating ?? null, null, ou + ' : Niveau inconnu (« ? »)');
+      assert.notEqual(vu.knowledge?.selection, true, ou + ' : pas de marque de sélection');
+    }
+    assert.ok(!JSON.stringify(r0.model.clubSheet).includes('connuSelection'), 'marque interne absente de la fiche du club');
 
     model = jusqua(jeu, model, m => !!m.international.currentManagedFixture, 'jour du match');
     const match = model.international.currentManagedFixture;
