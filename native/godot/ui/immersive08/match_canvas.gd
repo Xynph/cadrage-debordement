@@ -194,7 +194,7 @@ func _side() -> void:
 ## Coup d'envoi (ou « Jouer à 22 ») : feuille incomplète = sous-page « Feuille incomplète » de l'avant-match, plus de fenêtre.
 func _act() -> void:
 	var live:Dictionary=model.live if model.get("live") is Dictionary else {}
-	if live.is_empty() and is_instance_valid(opening) and not ActionObligatoire.conference_en_attente(model) and CareerProgression.kickoff_allowed(model.meta):
+	if live.is_empty() and is_instance_valid(opening) and not FeuilleMatch.incomplete(model.meta) and not ActionObligatoire.conference_en_attente(model) and CareerProgression.kickoff_allowed(model.meta):
 		if Present.reduced_bench_number(model) != 0 or not Espoir.offer(model).is_empty():
 			opening.ouvrir_page("espoir")
 			return

@@ -33,7 +33,7 @@ function factory(){
   }
   for(const [key,label]of [['lineouts','touche'],['scrums','mêlée']]){
    const m=base.metrics[key];if(m.matches<3||m.attempts<10||m.rate>.55)continue;
-   base.advice.push({key,title:'Conquête à examiner : '+label,evidence:m.won+' / '+m.attempts+' ballons conservés sur '+m.matches+' matchs.',action:'Comparer la composition du pack et le travail de conquête. Ce bilan collectif ne désigne pas un joueur responsable.'});
+   base.advice.push({key,title:'Conquête à examiner : '+label,evidence:m.won+' / '+m.attempts+' ballons conservés sur '+m.matches+' matchs.',action:'Comparer la composition du groupe d’avants et le travail de conquête. Ce bilan collectif ne désigne pas un joueur responsable.'});
   }
   if(discipline.length>=3&&base.metrics.penalties.average>=9)base.advice.push({key:'discipline',title:'Discipline à examiner',evidence:penalties+' pénalités concédées sur '+discipline.length+' matchs.',action:'Revoir les consignes et la préparation disciplinaire, puis observer les prochaines rencontres. Ce constat ne permet pas d’attribuer les fautes à un joueur.'});
   return base;

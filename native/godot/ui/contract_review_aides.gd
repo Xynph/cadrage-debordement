@@ -217,7 +217,7 @@ func _tuile_joueur(joueur: Dictionary, teinte: Color) -> Button:
 	var poste := _label(position_text(joueur), 14, teinte)
 	poste.autowrap_mode = TextServer.AUTOWRAP_OFF
 	pastilles.add_child(poste)
-	var salaire := _label(G.salary_amount(joueur.get("salary")), 14, BLEU)
+	var salaire := _label(G.salary(joueur.get("salary")), 14, BLEU)
 	salaire.autowrap_mode = TextServer.AUTOWRAP_OFF
 	pastilles.add_child(salaire)
 	var identifiant := str(joueur.get("id", ""))

@@ -5,6 +5,8 @@ const G = preload("res://ui/game_skin.gd")
 const POSITIONS = ["Pilier gauche", "Talonneur", "Pilier droit", "Deuxième ligne", "Deuxième ligne", "Troisième ligne", "Troisième ligne", "Numéro 8", "Demi de mêlée", "Demi d’ouverture", "Ailier", "Centre", "Centre", "Ailier", "Arrière", "Talonneur remplaçant", "Pilier remplaçant", "Pilier remplaçant", "Remplaçant", "Remplaçant", "Remplaçant", "Remplaçant", "Remplaçant"]
 const METRICS = ["lineouts", "scrums", "penalties"]
 const METRIC_LABELS = {"lineouts":"touches conservées (%)", "scrums":"mêlées conservées (%)", "penalties":"pénalités concédées par match"}
+const OPERATION_KINDS := ["renew", "recruit", "promote"]
+const META_HYPOTHESE_ENVOYEE := "planning_hypothese_envoyee"
 var app: Control
 var tabs: TabBar
 var content: VBoxContainer
@@ -116,11 +118,14 @@ func _number(id: String, caption: String, value: float, maximum: float, step: fl
 	content.add_child(input)
 	return input
 
-func _send(command: String, payload: Dictionary) -> void:
+func _send(command: String, payload: Dictionary) -> bool:
 	payload["context"] = data.get("context", {}).duplicate(true)
-	app._command(command, payload)
+	# Un hôte peut ne rien répondre : seul un « envoyé » franc compte.
+	var envoye: Variant = app._command(command, payload)
+	return envoye is bool and envoye
 
 func _refresh() -> void:
+	if not is_inside_tree() or is_queued_for_deletion(): return
 	app.management_ui.planning_ui = {"tab":tabs.current_tab, "fixture":fixture_index, "slot":slot_index, "horizon":horizon_index, "kind":kind_index, "candidate":candidate_id, "search":search_text, "horizon_players":show_horizon_players}
 	for child in content.get_children():
 		content.remove_child(child)
@@ -185,7 +190,7 @@ func _sources() -> Array:
 
 func _scenario() -> void:
 	var scenario: Dictionary = data.scenario
-	_text("Hypothèses : coût initial %s · masse salariale hebdomadaire %s" % [G.euros(scenario.upFront), "inconnue" if scenario.weeklyWages == null else G.euros(scenario.weeklyWages)])
+	_text("Hypothèses : coût initial %s · masse salariale %s" % [G.euros(scenario.upFront), "inconnue" if scenario.weeklyWages == null else G.salary(scenario.weeklyWages)])
 	_text("Engagement des contrats envisagés : %s" % ("périodes de paie non renseignées" if scenario.totalCommitment == null else G.euros(scenario.totalCommitment)))
 	_text("Ces montants ne prouvent ni la disponibilité ni l’accord du joueur. Les autres frais et dates contractuelles manquantes restent à confirmer. Seuls les retours de prêts renseignés sont inclus.", C.GOLD)
 	_select("PlannerHorizon", data.horizons.map(func(h: Dictionary): return h.label), horizon_index, func(index: int):
@@ -193,16 +198,16 @@ func _scenario() -> void:
 		_refresh())
 	var horizon: Dictionary = data.horizons[horizon_index]
 	_text("%s : %d joueurs dans l’hypothèse ; %d échéances inconnues." % [horizon.label, horizon.players.size(), horizon.unknownContracts])
-	_text("%d contrat(s) à échéance cette saison · salaires hebdomadaires projetés : %s" % [horizon.get("expiring", 0), "inconnus" if horizon.get("weeklyWages") == null else G.euros(horizon.weeklyWages)])
+	_text("%d contrat(s) à échéance cette saison · salaires projetés : %s" % [horizon.get("expiring", 0), "inconnus" if horizon.get("weeklyWages") == null else G.salary(horizon.weeklyWages)])
 	_text(" · ".join(horizon.positions.map(func(position: Dictionary): return "%s : %d" % [position.pos, position.count])))
 	_button("Masquer les joueurs projetés" if show_horizon_players else "Voir les joueurs projetés et leurs échéances", func():
 		show_horizon_players = not show_horizon_players
 		_refresh(), "PlannerHorizonPlayers")
 	if show_horizon_players:
 		for player: Dictionary in horizon.players:
-			_text("%s · %s · %s €/semaine · contrat %s%s" % [player.name, player.pos, str(player.get("salary", "inconnu")), "échéance inconnue" if player.get("contractEnd") == null else "fin " + G.season_label(player.contractEnd), " · retour de prêt" if player.get("loanReturn", false) else ""])
+			_text("%s · %s · %s · contrat %s%s" % [player.name, player.pos, G.salary(player.get("salary")) if player.get("salary") != null else "salaire inconnu", "échéance inconnue" if player.get("contractEnd") == null else "fin " + G.season_label(player.contractEnd), " · retour de prêt" if player.get("loanReturn", false) else ""])
 	for operation: Dictionary in scenario.operations:
-		_text("%s · %s · %d €/semaine · %d saison(s)%s" % [{"renew":"Prolongation","recruit":"Recrutement","promote":"Promotion"}.get(operation.kind, operation.kind), operation.player.name if operation.player is Dictionary else operation.playerId, operation.salary, operation.years, " · source absente, exclue des totaux" if not operation.available else ""])
+		_text("%s · %s · %s · %d saison(s)%s" % [{"renew":"Prolongation","recruit":"Recrutement","promote":"Promotion"}.get(operation.kind, operation.kind), operation.player.name if operation.player is Dictionary else operation.playerId, G.salary(operation.salary), operation.years, " · source absente, exclue des totaux" if not operation.available else ""])
 		_button("Retirer cette hypothèse", func():
 			var ops: Array = data.settings.get("scenario", []).filter(func(o: Dictionary): return o.playerId != operation.playerId)
 			_send("manager_plan_scenario", {"operations":ops}), "PlannerRemoveScenario").disabled = not data.get("editable", false)
@@ -217,21 +222,32 @@ func _scenario() -> void:
 	content.add_child(search)
 	search.text_changed.connect(func(text: String):
 		search_text = text
+		app.management_ui.planning_ui.search = text
 		_update_candidates())
 	player_choice = _select("PlannerCandidate", [], 0, func(index: int):
 		if index < candidate_rows.size():
 			candidate_id = str(candidate_rows[index].id)
+			app.management_ui.planning_ui.candidate = candidate_id
 			_quote_candidate())
 	salary = _number("PlannerSalary", "Hypothèse salariale · € par semaine", 1000, 1000000, 100)
 	fee = _number("PlannerFee", "Hypothèse de coût initial · indemnité et primes, en €", 0, 1000000000, 1000)
 	years = _number("PlannerYears", "Durée envisagée · saisons", 1, 3, 1, 1)
 	_update_candidates()
-	var add := _button("Ajouter ou remplacer cette hypothèse", func():
+	for field: SpinBox in [salary, fee, years]:
+		field.value_changed.connect(func(_value: float):
+			if not field.is_inside_tree() or candidate_id.is_empty(): return
+			var drafts: Dictionary = app.management_ui.get_or_add("planning_scenario_drafts", {})
+			drafts[_draft_key(OPERATION_KINDS[kind_index], candidate_id)] = _candidate_terms())
+	var soumettre := func() -> void:
 		if candidate_id.is_empty(): return
 		var ops: Array = data.settings.get("scenario", []).filter(func(o: Dictionary): return o.playerId != candidate_id)
 		ops = ops.duplicate(true)
-		ops.append({"kind":["renew","recruit","promote"][kind_index],"playerId":candidate_id,"years":int(years.value),"salary":int(salary.value),"fee":int(fee.value)})
-		_send("manager_plan_scenario", {"operations":ops}), "PlannerScenarioAdd")
+		var operation := _candidate_terms()
+		operation.merge({"kind":OPERATION_KINDS[kind_index], "playerId":candidate_id})
+		ops.append(operation)
+		if _send("manager_plan_scenario", {"operations":ops}):
+			app.set_meta(META_HYPOTHESE_ENVOYEE, operation)
+	var add := _button("Ajouter ou remplacer cette hypothèse", soumettre, "PlannerScenarioAdd")
 	add.disabled = not data.get("editable", false)
 
 func _update_candidates() -> void:
@@ -247,6 +263,7 @@ func _update_candidates() -> void:
 		player_choice.select(selected)
 		candidate_id = str(candidate_rows[selected].id)
 		_quote_candidate()
+	app.management_ui.planning_ui.candidate = candidate_id
 	player_choice.tooltip_text = "Au plus 60 résultats ; précise la recherche pour les autres joueurs."
 
 func _quote_candidate() -> void:
@@ -254,13 +271,32 @@ func _quote_candidate() -> void:
 	if rows.is_empty() or salary == null: return
 	var player: Dictionary = rows[0]
 	var quote: Dictionary = player.get("renewal", {}) if kind_index == 0 else player
-	salary.value = float(quote.get("salary", 1000))
-	fee.value = float(quote.get("fee", 0))
+	var draft: Dictionary = app.management_ui.get("planning_scenario_drafts", {}).get(_draft_key(OPERATION_KINDS[kind_index], candidate_id), {})
+	salary.set_value_no_signal(float(draft.get("salary", quote.get("salary", 1000))))
+	fee.set_value_no_signal(float(draft.get("fee", quote.get("fee", 0))))
 	# A planning hypothesis is bounded to three seasons. An unavailable real
 	# renewal quote can require four years; it must not expand this control.
 	years.min_value = 1.0
 	years.max_value = 3.0
-	years.value = clampf(years.value, 1.0, 3.0)
+	# Sans brouillon, la durée affichée reste : jamais un retour silencieux à une saison.
+	years.set_value_no_signal(clampf(float(draft.get("years", years.value)), 1.0, 3.0))
+
+func _candidate_terms() -> Dictionary:
+	return {"years":int(years.value), "salary":int(salary.value), "fee":int(fee.value)}
+
+static func _draft_key(kind: String, player_id: String) -> String:
+	return kind + ":" + player_id
+
+static func solder_hypothese(application: Control, acceptee: bool) -> void:
+	var operation: Dictionary = application.get_meta(META_HYPOTHESE_ENVOYEE, {})
+	if operation.is_empty(): return
+	application.remove_meta(META_HYPOTHESE_ENVOYEE)
+	if not acceptee: return
+	var drafts: Dictionary = application.management_ui.get("planning_scenario_drafts", {})
+	var key := _draft_key(str(operation.kind), str(operation.playerId))
+	var draft: Dictionary = drafts.get(key, {})
+	if not draft.is_empty() and draft.years == operation.years and draft.salary == operation.salary and draft.fee == operation.fee:
+		drafts.erase(key)
 
 func _goal() -> void:
 	var goal: Variant = data.get("goal")

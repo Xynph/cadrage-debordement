@@ -119,10 +119,10 @@ static func _onglets(app: Control, page: Control) -> void:
 		var largeur := C.DISPLAY.get_string_size(str(onglet[1]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 40
 		_onglet(app, page, Rect2(x, 132, largeur, 44), str(onglet[1]), index)
 		x += largeur + 6
-	Onglets.alertes(app, page, x + 24, 137)
+	var fin_alertes := Onglets.alertes(app, page, x + 24, 137)
 	D.line(page, Vector2(0, 176), Vector2(2248, 176), Charte.FILET)
 	var tactique: Dictionary = app.model.get("tactics", {})
-	Entete.plan(app, page, _libelle(tactique.get("attacks", []), tactique.get("attack")), _libelle(tactique.get("defenses", []), tactique.get("defense")))
+	Entete.plan(app, page, _libelle(tactique.get("attacks", []), tactique.get("attack")), _libelle(tactique.get("defenses", []), tactique.get("defense")), fin_alertes if Onglets.actuel(app) == 0 else -1.0)
 
 static func _libelle(options: Variant, id: Variant) -> String:
 	if options is Array:

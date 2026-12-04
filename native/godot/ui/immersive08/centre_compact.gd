@@ -73,10 +73,4 @@ static func _remplir(ctx: Dictionary) -> void:
 	var memoire: Dictionary = ctx.state.scroll
 	var cle := "compact/" + onglet
 	defile.get_v_scroll_bar().value_changed.connect(func(v: float): memoire[cle] = int(v))
-	var position := int(memoire.get(cle, 0))
-	if position > 0:
-		(func():
-			if not is_instance_valid(defile): return
-			await defile.get_tree().process_frame
-			await defile.get_tree().process_frame
-			if is_instance_valid(defile): defile.scroll_vertical = position).call_deferred()
+	V.restaurer_defilement(defile, int(memoire.get(cle, 0)))
