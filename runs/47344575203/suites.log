@@ -1,0 +1,97 @@
+::group::tests/world-direction-publication-refusee.cjs
+avant coupure ["2027-10-11","Rien d'inquiétant, mais il faut des résultats. Objectif du conseil : Top 12 · à portée."] 12 
+après relance ["2027-10-11","Rien d'inquiétant, mais il faut des résultats. Objectif du conseil : Top 12 · à portée."] 12
+avant coupure ["2027-10-11","Rien d'inquiétant, mais il faut des résultats. Objectif du conseil : Top 12 · à portée."] 12 
+après relance ["2027-10-11","Rien d'inquiétant, mais il faut des résultats. Objectif du conseil : Top 12 · à portée."] 12
+TAP version 13
+# Subtest: Monde : publication refusée à l’ouverture, Continuer, coupure : le courrier garde l’objectif du Bureau
+ok 1 - Monde : publication refusée à l’ouverture, Continuer, coupure : le courrier garde l’objectif du Bureau
+  ---
+  duration_ms: 37169.576706
+  type: 'test'
+  ...
+# Subtest: Monde : écriture encore refusée au premier Continuer : refus visible, rien noté, l’appui suivant publie
+ok 2 - Monde : écriture encore refusée au premier Continuer : refus visible, rien noté, l’appui suivant publie
+  ---
+  duration_ms: 39853.52636
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77683.905389
+CD_CPU_PROFILE suite=tests/world-direction-publication-refusee.cjs user_s=94.58 system_s=6.41 wall_s=78.64 cpu_pct=128% max_rss_kb=3325160
+PASS tests/world-direction-publication-refusee.cjs (78 s)
+::endgroup::
+::group::tests/world-direction-journal-main.cjs
+TAP version 13
+# Subtest: Monde : un journal de main se rejoue avec les règles de direction de main
+ok 1 - Monde : un journal de main se rejoue avec les règles de direction de main
+  ---
+  duration_ms: 13240.921286
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13276.330375
+CD_CPU_PROFILE suite=tests/world-direction-journal-main.cjs user_s=17.63 system_s=0.99 wall_s=13.58 cpu_pct=137% max_rss_kb=1445004
+PASS tests/world-direction-journal-main.cjs (14 s)
+::endgroup::
+::group::tests/world-direction-journal-montee.cjs
+TAP version 13
+# Subtest: Monde : un journal de main après une montée se rejoue avec le courrier du président de main
+ok 1 - Monde : un journal de main après une montée se rejoue avec le courrier du président de main
+  ---
+  duration_ms: 16452.058789
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16456.772293
+CD_CPU_PROFILE suite=tests/world-direction-journal-montee.cjs user_s=20.34 system_s=1.84 wall_s=16.80 cpu_pct=132% max_rss_kb=2401460
+PASS tests/world-direction-journal-montee.cjs (17 s)
+::endgroup::
+::group::tests/world-objectif-montee-coupure.cjs
+avant coupure {"jalon":{"id":"pres:2:14:rank","type":"rank","target":12,"deadline":46,"weight":2,"status":"met","division":"elite"},"confianceConseil":70,"confiance":54,"phase":"ended","rang":7} 
+après rejeu {"jalon":{"id":"pres:2:14:rank","type":"rank","target":12,"deadline":46,"weight":2,"status":"met","division":"elite"},"confianceConseil":70,"confiance":54,"phase":"ended","rang":7}
+TAP version 13
+# Subtest: Monde : ancienne partie promue, Continuer jusqu’à la clôture puis coupure : même cible, verdict et confiance
+ok 1 - Monde : ancienne partie promue, Continuer jusqu’à la clôture puis coupure : même cible, verdict et confiance
+  ---
+  duration_ms: 39499.790864
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91581.518745
+CD_CPU_PROFILE suite=tests/world-objectif-montee-coupure.cjs user_s=109.51 system_s=5.48 wall_s=91.97 cpu_pct=125% max_rss_kb=2086232
+PASS tests/world-objectif-montee-coupure.cjs (92 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=45.06 system_s=2.09 wall_s=36.48 cpu_pct=129% max_rss_kb=2779744
+PASS tests/reprise-journal-barrage-japon.cjs (36 s)
+::endgroup::
