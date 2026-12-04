@@ -577,7 +577,9 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  function advance(){
   check(active(S)&&S.phase==='ended'&&!S.live,'termine la saison avant l’intersaison.');
   // Bilan de la saison (classement, réputation) d'abord, comme avant ; puis le verdict A2R, avant la clôture des comptes.
-  worldEndSeason();careerSeasonEnd();closeIndividualObjectivesSeason();rollDevelopmentYear();
+  worldEndSeason();careerSeasonEnd();closeIndividualObjectivesSeason();
+  if(typeof budgetCapturerCreditsAcademie==='function')budgetCapturerCreditsAcademie();
+  rollDevelopmentYear();
   if(typeof a2rAvantCloture==='function')a2rAvantCloture();
   worldPrepareRenewalLiquidity();settleContracts();
   // Build next year's entrants before clearing the results they are based on.
