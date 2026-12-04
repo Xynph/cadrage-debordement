@@ -1,0 +1,6 @@
+== suites (18) (code 1)
+not ok 1 - Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+  name: 'AssertionError'
+not ok 2 - Pro D2 : le même journal sans marque est rejoué à 13 000 €
+  name: 'AssertionError'
+::error file=tests/aide-relegation-rejeu-main.cjs::Godot : ECHEC (1), durée 52 s, limite 300s
