@@ -1,0 +1,12 @@
+tests/godot-continuer.cjs
+tests/godot-presse-da.cjs
+tests/godot-presse-promesses.cjs
+tests/godot-presse-rapide.cjs
+tests/godot-courrier-club.cjs
+tests/godot-bouton-rouge-courrier.cjs
+tests/godot-career-slots.cjs
+tests/godot-import-compresse.cjs
+tests/godot-accueil-carrieres-sans-club.cjs
+tests/godot-formation-preparation-robustesse.cjs
+tests/godot-entity-navigation.cjs
+tests/godot-feuille-continuer.cjs

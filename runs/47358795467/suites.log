@@ -1,0 +1,301 @@
+::group::tests/godot-continuer.cjs
+Parcours quotidien Godot · 24 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+ERROR: Condition "!is_inside_tree()" is true.
+Parcours de Continuer · 2012 contrôles réussis
+Action obligatoire Godot · 35 contrôles réussis
+Bulle et bouton rouge Godot · 480 contrôles réussis
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 1200 ms
+Continuer Godot · 83 contrôles réussis
+ERROR: The process 47717 does not exist or is not a child of the calling process.
+ERROR: The process 48531 does not exist or is not a child of the calling process.
+TAP version 13
+# Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+ok 1 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+  ---
+  duration_ms: 343.832828
+  type: 'test'
+  ...
+# Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+ok 2 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+  ---
+  duration_ms: 25580.032081
+  type: 'test'
+  ...
+# Subtest: « Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts
+ok 3 - « Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts
+  ---
+  duration_ms: 1220567.483314
+  type: 'test'
+  ...
+# Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+ok 4 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+  ---
+  duration_ms: 19558.00576
+  type: 'test'
+  ...
+# Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+ok 5 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+  ---
+  duration_ms: 46602.038871
+  type: 'test'
+  ...
+# Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+ok 6 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+  ---
+  duration_ms: 55671.218512
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1368330.163646
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=1584.23 system_s=95.74 wall_s=1368.36 cpu_pct=122% max_rss_kb=2294108
+PASS tests/godot-continuer.cjs (1368 s)
+::endgroup::
+::group::tests/godot-presse-da.cjs
+REVUE DE PRESSE : 1076 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+ok 1 - Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+  ---
+  duration_ms: 19629.571138
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19635.256369
+CD_CPU_PROFILE suite=tests/godot-presse-da.cjs user_s=20.29 system_s=1.82 wall_s=19.66 cpu_pct=112% max_rss_kb=1167004
+PASS tests/godot-presse-da.cjs (20 s)
+::endgroup::
+::group::tests/godot-presse-promesses.cjs
+Promesses publiques Godot · 60 contrôles réussis
+TAP version 13
+# Subtest: Promesses publiques dans le jeu
+ok 1 - Promesses publiques dans le jeu
+  ---
+  duration_ms: 70321.252432
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70326.933807
+CD_CPU_PROFILE suite=tests/godot-presse-promesses.cjs user_s=83.31 system_s=6.21 wall_s=70.35 cpu_pct=127% max_rss_kb=1771512
+PASS tests/godot-presse-promesses.cjs (70 s)
+::endgroup::
+::group::tests/godot-presse-rapide.cjs
+CD_PRESSE grand moment : 5 clics pour 4 questions
+Presse rapide Godot · 284 contrôles réussis
+TAP version 13
+# Subtest: Conférence de presse rapide dans le jeu
+ok 1 - Conférence de presse rapide dans le jeu
+  ---
+  duration_ms: 215084.113964
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 215089.753544
+CD_CPU_PROFILE suite=tests/godot-presse-rapide.cjs user_s=263.19 system_s=16.16 wall_s=215.12 cpu_pct=129% max_rss_kb=2012044
+PASS tests/godot-presse-rapide.cjs (215 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 40945.775553
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40951.599009
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=46.28 system_s=2.70 wall_s=40.98 cpu_pct=119% max_rss_kb=1651392
+PASS tests/godot-courrier-club.cjs (41 s)
+::endgroup::
+::group::tests/godot-bouton-rouge-courrier.cjs
+Bouton rouge et courrier Godot · 162 contrôles réussis
+TAP version 13
+# Subtest: Bouton rouge, convocation, compte rendu et match de sélection archivé
+ok 1 - Bouton rouge, convocation, compte rendu et match de sélection archivé
+  ---
+  duration_ms: 133901.349224
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 133907.014924
+CD_CPU_PROFILE suite=tests/godot-bouton-rouge-courrier.cjs user_s=270.66 system_s=16.44 wall_s=133.93 cpu_pct=214% max_rss_kb=1873844
+PASS tests/godot-bouton-rouge-courrier.cjs (134 s)
+::endgroup::
+::group::tests/godot-career-slots.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+career-slots godot : 22 contrôles, 0 échecs
+TAP version 13
+# Subtest: Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+ok 1 - Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+  ---
+  duration_ms: 39745.14326
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39750.721589
+CD_CPU_PROFILE suite=tests/godot-career-slots.cjs user_s=44.46 system_s=3.85 wall_s=39.78 cpu_pct=121% max_rss_kb=1919684
+PASS tests/godot-career-slots.cjs (40 s)
+::endgroup::
+::group::tests/godot-import-compresse.cjs
+TAP version 13
+# Subtest: Godot : une enveloppe compressée passe le contrôle d'import jusqu'à 24 Mio, les autres refus sont inchangés
+ok 1 - Godot : une enveloppe compressée passe le contrôle d'import jusqu'à 24 Mio, les autres refus sont inchangés
+  ---
+  duration_ms: 993.193572
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 998.969649
+CD_CPU_PROFILE suite=tests/godot-import-compresse.cjs user_s=0.55 system_s=0.47 wall_s=1.02 cpu_pct=99% max_rss_kb=460660
+PASS tests/godot-import-compresse.cjs (1 s)
+::endgroup::
+::group::tests/godot-accueil-carrieres-sans-club.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+accueil carrières sans club : 7 contrôles, 0 échecs, 1 réponses de liste
+TAP version 13
+# Subtest: Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+ok 1 - Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+  ---
+  duration_ms: 11907.292098
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11912.919781
+CD_CPU_PROFILE suite=tests/godot-accueil-carrieres-sans-club.cjs user_s=7.46 system_s=0.90 wall_s=11.94 cpu_pct=70% max_rss_kb=479676
+PASS tests/godot-accueil-carrieres-sans-club.cjs (12 s)
+::endgroup::
+::group::tests/godot-formation-preparation-robustesse.cjs
+TAP version 13
+# Subtest: Formation et Préparation conservent les décisions en cours sur une carrière Monde
+ok 1 - Formation et Préparation conservent les décisions en cours sur une carrière Monde
+  ---
+  duration_ms: 49590.860317
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49596.50134
+CD_CPU_PROFILE suite=tests/godot-formation-preparation-robustesse.cjs user_s=54.12 system_s=5.34 wall_s=50.08 cpu_pct=118% max_rss_kb=1915004
+PASS tests/godot-formation-preparation-robustesse.cjs (50 s)
+::endgroup::
+::group::tests/godot-entity-navigation.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTITY_EXPORT_SHA256 d9c51c3918865b2301787275adb616ba8ad89359fa992c0a738da5836de7a859
+ENTITY_SPEECH {"attempts":0,"id":0,"requests":0,"starts":0}
+ENTITY NAVIGATION : 51 contrôles ; 0 échec(s)
+Preuves liens natifs : /tmp/tmp.BWI2PBEJO2/suite.X9rf1R/cd-entity-navigation-uys07z
+TAP version 13
+# Subtest: Liens natifs : identifiants projetés, refus sans effet et historique de lecture
+ok 1 - Liens natifs : identifiants projetés, refus sans effet et historique de lecture
+  ---
+  duration_ms: 29785.164736
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29790.076351
+CD_CPU_PROFILE suite=tests/godot-entity-navigation.cjs user_s=30.27 system_s=3.31 wall_s=29.86 cpu_pct=112% max_rss_kb=1508104
+PASS tests/godot-entity-navigation.cjs (30 s)
+::endgroup::
+::group::tests/godot-feuille-continuer.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FEUILLE CONTINUER 44 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille incomplète : « Continuer » mène à la Composition dans le vrai jeu Godot
+ok 1 - Feuille incomplète : « Continuer » mène à la Composition dans le vrai jeu Godot
+  ---
+  duration_ms: 55550.026618
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55556.029196
+CD_CPU_PROFILE suite=tests/godot-feuille-continuer.cjs user_s=64.81 system_s=4.59 wall_s=55.58 cpu_pct=124% max_rss_kb=1835872
+PASS tests/godot-feuille-continuer.cjs (56 s)
+::endgroup::
