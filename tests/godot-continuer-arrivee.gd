@@ -621,6 +621,12 @@ func rejouer_blessures_distinctes(base: Dictionary) -> void:
 	check(lues.size() == 1 and nouvelles.size() == 1, "Précondition : une absence du club par numéro")
 	check(lues != nouvelles, "Deux blessures distinctes de même durée : deux clés de lecture")
 	check(blessure.call(premiere.duplicate(true)) == lues, "La même blessure garde la même clé de lecture")
+	var guerison: Dictionary = premiere.duplicate(true)
+	guerison.meta.calendarToday = "2026-09-15"
+	guerison.clubLife.press.journal.divisions[0].injuries[0].weeks = 1
+	guerison.squad[0].injury = 1
+	var en_soins: Array = blessure.call(guerison)
+	check(en_soins.size() == 1 and en_soins[0] in Arrivee._articles_lus({"articles": lues}, guerison), "Même date, durée diminuée : l'absence reste lue")
 	check(not nouvelles.is_empty() and nouvelles[0] not in Arrivee._articles_lus({"articles": lues}, rechute), "La nouvelle absence n'est pas tenue pour lue")
 
 func rejouer_continuer(app: Control, reponse: Dictionary) -> void:
