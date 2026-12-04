@@ -1,0 +1,347 @@
+::group::tests/marche-ia-arbitrage.cjs
+TAP version 13
+# Subtest: hors liste, le vendeur garde sa demande brute même au-delà du plafond
+ok 1 - hors liste, le vendeur garde sa demande brute même au-delà du plafond
+  ---
+  duration_ms: 8414.343547
+  type: 'test'
+  ...
+# Subtest: le second acheteur signe si la meilleure offre est refusée
+ok 2 - le second acheteur signe si la meilleure offre est refusée
+  ---
+  duration_ms: 8145.190661
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16564.970162
+CD_CPU_PROFILE suite=tests/marche-ia-arbitrage.cjs user_s=21.73 system_s=0.81 wall_s=16.89 cpu_pct=133% max_rss_kb=1126008
+PASS tests/marche-ia-arbitrage.cjs (17 s)
+::endgroup::
+::group::tests/marche-ia-classement-brut.cjs
+TAP version 13
+# Subtest: Monde : le duel classe les mises brutes et débite le prix plafonné
+ok 1 - Monde : le duel classe les mises brutes et débite le prix plafonné
+  ---
+  duration_ms: 8434.066613
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8438.769129
+CD_CPU_PROFILE suite=tests/marche-ia-classement-brut.cjs user_s=11.00 system_s=0.45 wall_s=8.74 cpu_pct=131% max_rss_kb=679728
+PASS tests/marche-ia-classement-brut.cjs (8 s)
+::endgroup::
+::group::tests/marche-ia-demande-hors-liste.cjs
+TAP version 13
+# Subtest: Monde : le vendeur refuse 310 000 € hors liste quand il demande 390 000 €
+ok 1 - Monde : le vendeur refuse 310 000 € hors liste quand il demande 390 000 €
+  ---
+  duration_ms: 8448.304087
+  type: 'test'
+  ...
+# Subtest: Monde : un retour au club formateur accepté hors liste se paie au plafond
+ok 2 - Monde : un retour au club formateur accepté hors liste se paie au plafond
+  ---
+  duration_ms: 8195.115161
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16648.789379
+CD_CPU_PROFILE suite=tests/marche-ia-demande-hors-liste.cjs user_s=21.85 system_s=0.79 wall_s=16.97 cpu_pct=133% max_rss_kb=1128152
+PASS tests/marche-ia-demande-hors-liste.cjs (17 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=17.50 system_s=1.11 wall_s=13.63 cpu_pct=136% max_rss_kb=1354212
+PASS tests/marche-ia-journal-main.cjs (14 s)
+::endgroup::
+::group::tests/marche-ia-priorite-duels.cjs
+TAP version 13
+# Subtest: la priorité entre deux ventes du même club suit les maxima avant plafond
+ok 1 - la priorité entre deux ventes du même club suit les maxima avant plafond
+  ---
+  duration_ms: 232.678649
+  type: 'test'
+  ...
+# Subtest: les mises brutes départagent deux offres plafonnées sur un même joueur
+ok 2 - les mises brutes départagent deux offres plafonnées sur un même joueur
+  ---
+  duration_ms: 214.211428
+  type: 'test'
+  ...
+# Subtest: le refus du joueur laisse signer le second acheteur
+ok 3 - le refus du joueur laisse signer le second acheteur
+  ---
+  duration_ms: 210.523253
+  type: 'test'
+  ...
+# Subtest: le second acheteur signe quand la surenchère échoue au contrôle final de trésorerie
+ok 4 - le second acheteur signe quand la surenchère échoue au contrôle final de trésorerie
+  ---
+  duration_ms: 202.642512
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9094.26993
+CD_CPU_PROFILE suite=tests/marche-ia-priorite-duels.cjs user_s=11.79 system_s=0.53 wall_s=9.40 cpu_pct=130% max_rss_kb=834960
+PASS tests/marche-ia-priorite-duels.cjs (9 s)
+::endgroup::
+::group::tests/marche-ia-renouvellement-sans-pret.cjs
+Renouvellement sans prêt après une libération : OK
+CD_CPU_PROFILE suite=tests/marche-ia-renouvellement-sans-pret.cjs user_s=10.97 system_s=0.46 wall_s=8.74 cpu_pct=130% max_rss_kb=681268
+PASS tests/marche-ia-renouvellement-sans-pret.cjs (9 s)
+::endgroup::
+::group::tests/marche-ia-retours-pret-bascule.cjs
+TAP version 13
+# Subtest: Vivier : le prêté libéré faute de place reste au mercato, disponible depuis la nouvelle saison
+ok 1 - Vivier : le prêté libéré faute de place reste au mercato, disponible depuis la nouvelle saison
+  ---
+  duration_ms: 0.970399
+  type: 'test'
+  ...
+# Subtest: Relégation : plafond de la nouvelle saison, le prêté rentre chez son club
+ok 2 - Relégation : plafond de la nouvelle saison, le prêté rentre chez son club
+  ---
+  duration_ms: 0.109079
+  type: 'test'
+  ...
+# Subtest: Achats de la bascule : le prêté qui rentre n’est pas libéré par l’ajustement de masse
+ok 3 - Achats de la bascule : le prêté qui rentre n’est pas libéré par l’ajustement de masse
+  ---
+  duration_ms: 0.07389
+  type: 'test'
+  ...
+# Subtest: Plus de 8 prêts liés : pas plus de ruptures que main (7, les deux prêts à 1 000 € prolongés)
+ok 4 - Plus de 8 prêts liés : pas plus de ruptures que main (7, les deux prêts à 1 000 € prolongés)
+  ---
+  duration_ms: 0.122083
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6.77396
+CD_CPU_PROFILE suite=tests/marche-ia-retours-pret-bascule.cjs user_s=11.70 system_s=0.65 wall_s=9.48 cpu_pct=130% max_rss_kb=962840
+PASS tests/marche-ia-retours-pret-bascule.cjs (10 s)
+::endgroup::
+::group::tests/marche-ia-retours-pret-combinaison.cjs
+TAP version 13
+# Subtest: Rupture évitable : le retour à 4 000 € libère la place du prêt à 12 000 €, prolongé
+ok 1 - Rupture évitable : le retour à 4 000 € libère la place du prêt à 12 000 €, prolongé
+  ---
+  duration_ms: 1.496693
+  type: 'test'
+  ...
+# Subtest: Lignes de journal de main (vMarche 0 et 1) : retours examinés prêt par prêt, comme main
+ok 2 - Lignes de journal de main (vMarche 0 et 1) : retours examinés prêt par prêt, comme main
+  ---
+  duration_ms: 0.14733
+  type: 'test'
+  ...
+# Subtest: 300 plans tirés au hasard : plafonds tenus, ruptures au minimum des combinaisons
+ok 3 - 300 plans tirés au hasard : plafonds tenus, ruptures au minimum des combinaisons
+  ---
+  duration_ms: 0.08039
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9.530053
+CD_CPU_PROFILE suite=tests/marche-ia-retours-pret-combinaison.cjs user_s=128.20 system_s=1.67 wall_s=97.17 cpu_pct=133% max_rss_kb=2250200
+PASS tests/marche-ia-retours-pret-combinaison.cjs (97 s)
+::endgroup::
+::group::tests/marche-ia-retours-pret-garde.cjs
+TAP version 13
+# Subtest: Crédit de formation au retour : jamais pire que main, aucune prime à la semaine 0
+ok 1 - Crédit de formation au retour : jamais pire que main, aucune prime à la semaine 0
+  ---
+  duration_ms: 0.940114
+  type: 'test'
+  ...
+# Subtest: Retour et remplaçant libérable : jamais pire que main, aucune prime à la semaine 0
+ok 2 - Retour et remplaçant libérable : jamais pire que main, aucune prime à la semaine 0
+  ---
+  duration_ms: 0.09968
+  type: 'test'
+  ...
+# Subtest: Deux prêts liés, un seul prêteur peut faire de la place : jamais pire que main, aucune prime à la semaine 0
+ok 3 - Deux prêts liés, un seul prêteur peut faire de la place : jamais pire que main, aucune prime à la semaine 0
+  ---
+  duration_ms: 0.063484
+  type: 'test'
+  ...
+# Subtest: Deux prêts liés : aucune rupture, comme main
+ok 4 - Deux prêts liés : aucune rupture, comme main
+  ---
+  duration_ms: 0.073013
+  type: 'test'
+  ...
+# Subtest: 300 états tirés au hasard : jamais pire que main ; copie de main fidèle
+ok 5 - 300 états tirés au hasard : jamais pire que main ; copie de main fidèle
+  ---
+  duration_ms: 0.127761
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7.007475
+CD_CPU_PROFILE suite=tests/marche-ia-retours-pret-garde.cjs user_s=19.46 system_s=0.86 wall_s=16.80 cpu_pct=120% max_rss_kb=1099444
+PASS tests/marche-ia-retours-pret-garde.cjs (17 s)
+::endgroup::
+::group::tests/marche-ia-retours-pret-journal-main.cjs
+Journal de main (vMarche 1) : 4 actions rejouées selon les règles de main.
+CD_CPU_PROFILE suite=tests/marche-ia-retours-pret-journal-main.cjs user_s=8.82 system_s=0.86 wall_s=7.57 cpu_pct=127% max_rss_kb=1248216
+PASS tests/marche-ia-retours-pret-journal-main.cjs (7 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 10733.451836
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 5343.662957
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16083.695413
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=21.52 system_s=1.69 wall_s=16.83 cpu_pct=137% max_rss_kb=1680668
+PASS tests/reprise-journal-main-dettes.cjs (17 s)
+::endgroup::
+::group::tests/a2r-audit-intersaison-monde.cjs
+TAP version 13
+# Subtest: Monde : l’audit d’intersaison rapproche l’apport A2R versé à la bascule
+ok 1 - Monde : l’audit d’intersaison rapproche l’apport A2R versé à la bascule
+  ---
+  duration_ms: 28016.199729
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28021.141418
+CD_CPU_PROFILE suite=tests/a2r-audit-intersaison-monde.cjs user_s=33.76 system_s=1.29 wall_s=28.36 cpu_pct=123% max_rss_kb=1717436
+PASS tests/a2r-audit-intersaison-monde.cjs (28 s)
+::endgroup::
+::group::tests/world-finance-flow-audit.cjs
+TAP version 13
+# Subtest: Every managed club reconciles to the euro, every week, under the season budget
+ok 1 - Every managed club reconciles to the euro, every week, under the season budget
+  ---
+  duration_ms: 280139.858278
+  type: 'test'
+  ...
+# Subtest: Interclub transfer fees are traced outside the weekly billing and match the recorded accord
+ok 2 - Interclub transfer fees are traced outside the weekly billing and match the recorded accord
+  ---
+  duration_ms: 0.496113
+  type: 'test'
+  ...
+# Subtest: Isolated replay of the real billing preserves RNG and results; one extra wage costs what the budget says
+ok 3 - Isolated replay of the real billing preserves RNG and results; one extra wage costs what the budget says
+  ---
+  duration_ms: 0.122157
+  type: 'test'
+  ...
+# Subtest: A constructed week with billing and an accord reconciles
+ok 4 - A constructed week with billing and an accord reconciles
+  ---
+  duration_ms: 1.03081
+  type: 'test'
+  ...
+# Subtest: Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow
+ok 5 - Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow
+  ---
+  duration_ms: 2.213216
+  type: 'test'
+  ...
+# Subtest: A constructed interseason reconciles closing, owner loan, facilities, dividend, renewals, formation fees and JIFF
+ok 6 - A constructed interseason reconciles closing, owner loan, facilities, dividend, renewals, formation fees and JIFF
+  ---
+  duration_ms: 1.464401
+  type: 'test'
+  ...
+# Subtest: Interseason flows without their own record, or a loan the owner did not grant, stay unknown
+ok 7 - Interseason flows without their own record, or a loan the owner did not grant, stay unknown
+  ---
+  duration_ms: 1.896384
+  type: 'test'
+  ...
+# Subtest: Reinvested surpluses are replayed as one line per project, same total, only when the club invests this season
+ok 8 - Reinvested surpluses are replayed as one line per project, same total, only when the club invests this season
+  ---
+  duration_ms: 0.554612
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 280157.133718
+CD_CPU_PROFILE suite=tests/world-finance-flow-audit.cjs user_s=308.75 system_s=15.09 wall_s=280.54 cpu_pct=115% max_rss_kb=2965360
+PASS tests/world-finance-flow-audit.cjs (281 s)
+::endgroup::
