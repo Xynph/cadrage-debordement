@@ -339,6 +339,17 @@ func run() -> void:
 	check(str(affaire_libre(id).get("statut","")) == "refuse","Retrait réel après %d refus (%s)" % [refus, JSON.stringify(affaire_libre(id)).left(300)])
 	check(refus >= 2 and refus <= 5,"Patience de l'agent entre 2 et 5 propositions : %d" % refus)
 	if contrat_page() != null: Pages.fermer(app)
+	# Rendez-vous obligatoire en attente : aucune consultation automatique (le moteur la refuserait, fenêtre d'erreur).
+	var vie: Dictionary = app.model.get("clubLife", {})
+	var reunions_avant: Variant = vie.get("clubMeetings", {})
+	vie["clubMeetings"] = {"scene":null,"queue":[{"kind":"press"}]}
+	T.cache(app).devis.clear();T.cache(app).demande.clear();T.cache(app).dernier.clear()
+	var derniere := str(app.last_command)
+	var rompue: bool = T.rompue_libre(app,id)
+	await settle()
+	check(not rompue and T.cache(app).demande.is_empty() and str(app.last_command) == derniere,"Rendez-vous en attente : aucune consultation envoyée (%s · %s)" % [str(T.cache(app).demande.keys()), str(app.last_command)])
+	await wait_engine()
+	vie["clubMeetings"] = reunions_avant
 	# Vrai chemin du jeu vers la ligne d'une piste : lecture remise à neuf (poste du besoin compris), piste ciblée.
 	app.navigation_controller._set_market_target(id,str(current(id,true).get("name","")))
 	app._navigate("Recrutement");await settle()
