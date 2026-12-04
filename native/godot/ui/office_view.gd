@@ -175,13 +175,16 @@ static func _journal(parent: Node, app: Control) -> void:
 	block.add_child(_text("Le journal du club", 24, INK, true))
 	block.add_child(_text("Les nouvelles de ta carrière", 12, MUTED))
 	var messages: Array = app.model.get("messages", [])
+	var parts: Dictionary = app.model.get("messageParts", {})
 	if messages.is_empty(): block.add_child(_text("Le carnet s'ouvre. Les premières nouvelles du club apparaîtront ici.", 14))
 	for index in mini(5, messages.size()):
 		var row := G.h(9)
 		block.add_child(row)
 		row.add_child(G.label("•", 20, app.accent))
-		var text := Copy.news(str(messages[index])).replace("l’onglet Contrats", "les fiches des joueurs dans Effectif").replace("l'onglet Contrats", "les fiches des joueurs dans Effectif")
+		var has_pack_names := parts.has(str(index))
+		var text := Copy.news_at(app.model, index, "les fiches des joueurs dans Effectif", true, has_pack_names)
 		var note := _text(text, 14)
+		if has_pack_names: note.text = text
 		G.fill(note)
 		row.add_child(note)
 		_line(block)

@@ -14,7 +14,7 @@ static func prepare(dialog: AcceptDialog, width: int, accent: Color) -> void:
 
 static func watch_file_picker(dialog: FileDialog) -> void:
 	dialog.visibility_changed.connect(func():
-		if dialog.visible: _fit.call_deferred(dialog))
+		if dialog.visible: _fit.call_deferred(dialog.get_instance_id()))
 	_watch_host(dialog)
 
 static func show_centered(dialog: AcceptDialog, requested: Vector2i) -> void:
@@ -33,7 +33,7 @@ static func show_centered(dialog: AcceptDialog, requested: Vector2i) -> void:
 			dialog.min_size = Vector2i(mini(preferred_minimum.x,visible_size.x-28),mini(preferred_minimum.y,visible_size.y-68))
 			popup_size = Vector2i(mini(requested.x,visible_size.x-28),mini(requested.y,visible_size.y-68))
 	dialog.popup_centered(popup_size)
-	_fit.call_deferred(dialog)
+	_fit.call_deferred(dialog.get_instance_id())
 
 static func _dress(dialog: AcceptDialog, accent: Color) -> void:
 	if not dialog.visible: return
@@ -49,7 +49,7 @@ static func _dress(dialog: AcceptDialog, accent: Color) -> void:
 	message.add_theme_color_override("font_color",C.IVORY)
 	message.add_theme_font_override("font",C.BODY)
 	message.add_theme_font_size_override("font_size",maxi(14,C.px(18)))
-	_fit.call_deferred(dialog)
+	_fit.call_deferred(dialog.get_instance_id())
 
 ## Barre de titre et cadre d'une fenêtre intégrée aux couleurs des cartes du jeu (au lieu du gris par défaut de Godot).
 ## Les marges (dont la hauteur de la barre de titre) restent celles du style d'origine : la mise en page ne bouge pas.
@@ -70,13 +70,18 @@ static func dress_title(dialog: Window) -> void:
 
 static func _watch_host(dialog: AcceptDialog) -> void:
 	var owner: Viewport = dialog.get_parent().get_viewport()
-	var resize := func(): _fit(dialog)
+	# Une lambda par fenêtre : avec bind, Godot tient les rappels de plusieurs fenêtres pour un seul branchement.
+	# Elle ne capture que l'identifiant, jamais la fenêtre.
+	var dialog_id := dialog.get_instance_id()
+	var resize := func(): _fit(dialog_id)
 	owner.size_changed.connect(resize,CONNECT_DEFERRED)
 	dialog.tree_exiting.connect(func():
 		if is_instance_valid(owner) and owner.size_changed.is_connected(resize): owner.size_changed.disconnect(resize),CONNECT_ONE_SHOT)
 
-static func _fit(dialog: AcceptDialog) -> void:
-	if not is_instance_valid(dialog) or not dialog.is_inside_tree() or not dialog.visible or not dialog.is_embedded(): return
+static func _fit(dialog_id: int) -> void:
+	# La fenêtre peut avoir été libérée avant l'exécution différée.
+	var dialog := instance_from_id(dialog_id) as AcceptDialog
+	if dialog == null or not dialog.is_inside_tree() or not dialog.visible or not dialog.is_embedded(): return
 	var tree := dialog.get_tree()
 	# Autowrapped labels can briefly report a narrow, very tall minimum before
 	# the viewport has laid out the real requested width.

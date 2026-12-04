@@ -130,12 +130,23 @@ func verify_club() -> void:
 	var mode := app.find_child("InternationalEditionMode", true, false) as OptionButton
 	if not check(mode != null, "Classement et Rencontres disponibles"): return
 	await choose(mode, 1)
-	var rows := app.find_children("InternationalFixture_*", "Label", true, false)
-	check(rows.size() == 10, "Dix rencontres maximum sur la première page")
-	if not await click("InternationalFixtureNext"): return
-	rows = app.find_children("InternationalFixture_*", "Label", true, false)
-	check(rows.size() == 8, "Le solde des rencontres est accessible sur la page suivante")
-	await capture("02-rencontres-page2")
+	# Rencontres en liste compacte filtrable (accord de Léo via le directeur, 03/12) : la pagination par dix est remplacée
+	# par une liste défilante. Contrôles égaux : les dix premières rencontres et le solde de huit restent tous accessibles.
+	var rows := app.find_children("InternationalFixture_*", "Button", true, false)
+	var ids: Array = rows.map(func(b: Button) -> String: return str(b.get_meta("fixture_id", "")))
+	var attendus: Array = games.map(func(g: Dictionary) -> String: return str(g.id))
+	check(rows.size() == 18 and attendus.all(func(id: String) -> bool: return ids.count(id) == 1),
+		"Les dix-huit rencontres sont listées, chacune une fois")
+	var defile := app.find_child("InternationalFixtureScroll", true, false) as ScrollContainer
+	if not check(defile != null and rows.size() == 18, "Liste des rencontres défilante"): return
+	for index: int in [0, 9, 10, 17]:
+		var row := rows[index] as Button
+		defile.ensure_control_visible(row)
+		await settle()
+		var centre := row.get_global_rect().get_center()
+		check(row.is_visible_in_tree() and defile.get_global_rect().has_point(centre),
+			"Rencontre %d accessible dans la liste" % (index + 1))
+	await capture("02-rencontres-fin")
 	years = app.find_child("InternationalEditionYear", true, false) as OptionButton
 	await choose(years, 2)
 	editions = app.find_child("InternationalEdition", true, false) as OptionButton

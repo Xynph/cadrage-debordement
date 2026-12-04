@@ -7,28 +7,36 @@
 //  - Recevoir un mail ne change rien au monde. La génération lit l'état et n'écrit que la boîte (S.clubMail) ; le
 //    choix d'une formulation ou d'une variante vient d'une empreinte (date, club, type, sujet), jamais du flux de
 //    hasard du moteur.
-//  - Seule la réponse du manager a un effet : commande `club_mail_reply` {id, choice}, une décision comme les autres
+//  - La réponse du manager est une décision comme les autres : commande `club_mail_reply` {id, choice}
 //    (choix « deleguer » : l'adjoint Gabi répond à sa place, voir adjoint()),
 //    notée au journal d'actions (#762) et rejouée à l'identique. Les effets passent par les mécaniques existantes
 //    (moral, confiance de la direction, relations presse, satisfaction, promesse de temps de jeu, charge physique,
-//    séance collective, préparation collective, promotion d'un jeune, trésorerie) et restent mesurés.
+//    séance collective, préparation collective, promotion d'un jeune, trésorerie) et restent mesurés. Les échéances
+//    de discipline sont réglées au changement de jour, avant la réception.
 //  - Cadence : plafond par jour, par catégorie et par semaine, intervalle par type, mémoire des sujets déjà écrits ;
 //    chaque type a une nature (18/11/2026) : « action » (réponse attendue) arrête « Continuer » à lui seul ;
 //    « info » est rangé dans l'arrêt d'info du jour (un seul par jour) ; « routine » n'arrête jamais à lui seul
 //    (continuer.cjs). Rien ne disparaît : tout reste en Réception.
 const DATA = require('./club-mail.json');
+const { baseName, deChampionnat } = require('./competition-identities.cjs');
+const LIGUES_QUOTA = { elite: 'le Top 14', accession: 'la Pro D2', prem: 'la Premiership' };
+const QUOTAS_PUBLICS = Object.fromEntries(Object.keys(LIGUES_QUOTA).map(id => [id, deChampionnat(baseName(id))]));
 const files = Object.freeze([]), commands = Object.freeze(['club_mail_reply']);
 // Données injectées dans la VM avant les domaines (native-systems.cjs, bootstrap).
-const prelude = 'const nativeClubMailData=JSON.parse(' + JSON.stringify(JSON.stringify(DATA)) + ');';
+const prelude = 'const nativeClubMailData=JSON.parse(' + JSON.stringify(JSON.stringify(DATA)) + ');'
+  + 'const nativeClubMailLiguesQuota=' + JSON.stringify(LIGUES_QUOTA) + ';'
+  + 'const nativeClubMailQuotasPublics=' + JSON.stringify(QUOTAS_PUBLICS) + ';';
 
 function factory() {
   const D = typeof nativeClubMailData !== 'undefined' ? nativeClubMailData : { types: {}, cadence: {}, categories: {} };
   const C = D.cadence || {}, TYPES = D.types || {}, BL = D.blessures || {};
   const DAY = 86400000;
+  const MAX_SUITES_ORDINAIRES = 20;
   const copy = x => JSON.parse(JSON.stringify(x)), obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const int = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   const date = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
-  const text = (x, max = 200) => typeof x === 'string' && x.length <= max && !/[\u0000-\u001f]/.test(x);
+  const text = (x, max = 200, multiline = false) => typeof x === 'string' && x.length <= max
+    && !(multiline ? /[\u0000-\u0009\u000b-\u001f]/ : /[\u0000-\u001f]/).test(x);
   const check = (ok, message) => { if (!ok) throw Error('Courrier du club : ' + message + '.'); };
   const clampN = (n, a, b) => Math.max(a, Math.min(b, n));
   const shift = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
@@ -276,9 +284,9 @@ function factory() {
   const quotaLigue = (F, keep) => {
     const r = (F.s.jiff?.results || []).find(x => x.clubId === F.s.club && x.season === F.s.season - 1);
     if (!r || !keep(r)) return [];
-    const ligue = { elite: 'le Top 14', accession: 'la Pro D2', prem: 'la Premiership' }[r.league] || 'ton championnat';
+    const ligue = nativeClubMailLiguesQuota[r.league] || 'ton championnat';
     const eqp = r.league === 'prem';
-    return [{ key: 'quota:' + r.season, vars: { ligue, regle: eqp ? 'EQP' : 'JIFF', moyenne: String(r.average).replace('.', ','), objectif: eqp ? 15 : 16, points: r.deduction, montant: euros(r.fine || 0), prime: euros(r.bonus || 0), feuilles: r.sheets } }];
+    return [{ key: 'quota:' + r.season, vars: { ligue, ligue_id: r.league, regle: eqp ? 'EQP' : 'JIFF', moyenne: String(r.average).replace('.', ','), objectif: eqp ? 15 : 16, points: r.deduction, montant: euros(r.fine || 0), prime: euros(r.bonus || 0), feuilles: r.sheets } }];
   };
 
   // ------------------------------------------------------------------ déclencheurs : [{key, vars, player?}]
@@ -856,17 +864,56 @@ function factory() {
     const l = { pair: [f.homeId, f.awayId], weather: m.weather, weatherVersion: 1, windVersion: typeof WIND_DIRECTION_RULES !== 'undefined' && WIND_DIRECTION_RULES ? 1 : undefined, meteo: { pluie: m.pluie, vent: m.vent, chaleur: m.chaleur, terrain: m.terrain, sens: m.sens } };
     return { libelle: meteoLibelle(l), conseil: meteoConseilBase(l, l.meteo), ventDos: ventSensActif(l) ? [m.sens, 1 - m.sens] : null, pluie: m.pluie, chaleur: m.chaleur };
   }
+  const expire = (m, d) => m.status === 'nouveau' && d > shift(m.date, C.delaiReponse ?? 7);
+  function debitDiscipline(s, clubId, amount) {
+    const title = 'Commission de discipline · amende';
+    if (clubId === s.club) {
+      ledgerEntry(title, -amount);
+      return;
+    }
+    // Au changement de club, la mobilité a déjà archivé le journal du club quitté.
+    s.clubs[clubId].cash -= amount;
+    const archive = s.managerMobility.archives.find(x => x.clubId === clubId);
+    if (archive) {
+      archive.ledger.unshift({ title, amount: -amount });
+      archive.ledger.length = Math.min(archive.ledger.length, 100);
+    }
+  }
+
+  function settleDiscipline(s, d) {
+    const st = s.clubMail;
+    if (!st) return;
+    const sx = TYPES.discipline?.seuils || {};
+    const mutation = s.managerMobility?.history?.at(-1);
+    const clubId = mutation?.arrivalSeason === s.season && mutation.departureSeason === st.memo.season ? mutation.fromClub : s.club;
+    for (const m of st.mails) {
+      if (m.type === 'discipline' && expire(m, d)) debitDiscipline(s, clubId, sx.amende || 5000);
+    }
+    for (const su of st.suites) {
+      // Une suite déjà rédigée attend seulement sa remise, y compris dans les sauvegardes antérieures.
+      if (su.type !== 'verdict_appel' || su.date > d || su.vars.verdict) continue;
+      const favorable = hash(su.key + ':' + clubId + ':appel') % 2 === 0;
+      const montant = sx.alourdie || 7500;
+      if (!favorable) debitDiscipline(s, clubId, montant);
+      su.vars.verdict = favorable ? 'Appel gagné : l’amende est annulée.' : 'Appel rejeté : l’amende est portée à ' + euros(montant) + ' €.';
+      const m = st.mails.find(x => x.id === su.key);
+      if (m) m.verdict = su.vars.verdict;
+    }
+  }
+
   function receive(s, d) {
     typeInjuries(s, d);
     const st = ensure(s), F = facts(s, d);
     // Première réception (nouvelle carrière, ancienne sauvegarde) : mémoire seule, aucun mail.
     const first = st.last === null;
-    for (const m of st.mails) if (m.status === 'nouveau' && d > shift(m.date, C.delaiReponse ?? 7)) m.status = 'classe';
+    for (const m of st.mails) if (expire(m, d)) m.status = 'classe';
     const candidates = [];
     if (!first) {
       const context = clubVars(F);
-      for (const su of st.suites) if (su.date <= d) candidates.push({ type: su.type, key: su.key, vars: { ...su.vars, ...context }, player: su.player, suite: true });
-      st.suites = st.suites.filter(su => su.date > d);
+      for (const su of st.suites) {
+        if (su.date <= d && (su.type !== 'verdict_appel' || su.vars.verdict)) candidates.push({ type: su.type, key: su.key, vars: { ...su.vars, ...context }, player: su.player, suite: su });
+      }
+      st.suites = st.suites.filter(su => su.date > d || su.type === 'verdict_appel');
       for (const [type, t] of Object.entries(TYPES)) {
         const trigger = T[t.declencheur];
         if (!trigger || t.declencheur === 'suite') continue;
@@ -902,7 +949,9 @@ function factory() {
       counts[cat] = (counts[cat] || 0) + 1;
       if (c.player) players.add(c.player);
       received++;
-      st.mails.push({ id: 'mail-' + (++st.seq), type: c.type, date: d, f, vars: sanitize(c.vars || {}), player: c.player ? String(c.player) : null, ...(c.club != null && c.club !== '' ? { club: c.club } : {}), ...(typeof c.affaire === 'string' && c.affaire ? { affaire: c.affaire } : {}), status: (t.reponses || []).length ? 'nouveau' : 'info', choice: null });
+      const versionCourrier = t.declencheur === 'ds_contrats' && contractRulesVersion() > 0 ? { contrats: 1 } : {};
+      st.mails.push({ id: 'mail-' + (++st.seq), type: c.type, date: d, f, ...versionCourrier, vars: sanitize(c.vars || {}), player: c.player ? String(c.player) : null, ...(c.club != null && c.club !== '' ? { club: c.club } : {}), ...(typeof c.affaire === 'string' && c.affaire ? { affaire: c.affaire } : {}), status: (t.reponses || []).length ? 'nouveau' : 'info', choice: null });
+      if (c.suite?.type === 'verdict_appel') st.suites.splice(st.suites.indexOf(c.suite), 1);
       // Mercato : faits annoncés dans ce courrier, ni répétés au suivant ni redonnés seuls.
       if (Array.isArray(c.vus) && c.vus.length) voir(st, s, c.vus);
     }
@@ -923,13 +972,80 @@ function factory() {
 
   // ------------------------------------------------------------------ affichage
   const fill = (template, vars) => String(template || '').replace(/\{([^}]+)\}/g, (_, k) => vars[k] === undefined ? '' : String(vars[k]));
+  const pluriel = n => Number(n) > 1 ? 's' : '';
+  const accorderListe = liste => String(liste ?? '').replace(/( et (\d+) autre)\(s\)$/, (_, texte, n) => texte + pluriel(n));
   function render(m) {
     const t = TYPES[m.type] || {}, form = (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
-    let corps = fill(form.corps, m.vars);
+    // Les courriers enregistrent les faits bruts. Accorder au rendu vaut aussi pour les sauvegardes existantes.
+    let vars = m.vars, ligueId;
+    if (['quota_retrait', 'quota_amende', 'quota_prime'].includes(m.type)) {
+      const ligue = String(vars.ligue || 'ton championnat');
+      ligueId = Object.hasOwn(nativeClubMailQuotasPublics, vars.ligue_id) ? vars.ligue_id
+        : Object.keys(nativeClubMailLiguesQuota).find(id => nativeClubMailLiguesQuota[id] === ligue);
+      const deLigue = ligueId ? nativeClubMailQuotasPublics[ligueId]
+        : ligue.startsWith('le ') ? 'du ' + ligue.slice(3) : 'de ' + ligue;
+      const moyenneTexte = String(vars.moyenne ?? '').trim();
+      const moyenne = Number(moyenneTexte.replace(',', '.'));
+      vars = { ...vars, de_ligue: deLigue,
+        points_s: pluriel(vars.points), feuilles_s: pluriel(vars.feuilles),
+        joueurs_selectionnables: moyenne < 2 ? 'joueur sélectionnable' : 'joueurs sélectionnables' };
+      if (m.type === 'quota_amende') {
+        const feuilles = String(vars.feuilles ?? '').trim();
+        vars.sur_feuilles = feuilles ? ` sur ${feuilles} journée${vars.feuilles_s}` : '';
+        vars.bilan_eqp = fill(moyenneTexte ? form.bilan : form.bilan_sans_moyenne, vars);
+      }
+    } else if (['kine_bilan', 'contrats'].includes(m.type)) {
+      vars = { ...vars, n_s: pluriel(vars.n), arrivent: Number(vars.n) === 1 ? 'arrive' : 'arrivent', liste: accorderListe(vars.liste) };
+    } else if (m.type === 'blessure') {
+      vars = { ...vars, infirmerie: accorderListe(vars.infirmerie) };
+    } else if (m.type === 'tests_physiques') {
+      vars = { ...vars, charges_s: pluriel(vars.chargés) };
+    } else if (m.type === 'recruteur') {
+      const suffixe = pluriel(vars.n);
+      vars = { ...vars, n_s: suffixe, profils_notes: suffixe ? 'Les autres profils, avec mes notes de match, sont dans Recrutement.' : 'Mes notes de match sont dans Recrutement.' };
+    } else if (m.type === 'sponsor') {
+      const bilan = String(vars.bilan ?? '').replace(/^(\d+) victoire\(s\)(?= sur les )/, (_, n) => n + ' victoire' + pluriel(n));
+      vars = { ...vars, bilan };
+    } else if (m.type === 'surcharge' || m.type === 'temps_de_jeu') {
+      vars = { ...vars, minutes_s: pluriel(vars.minutes) };
+    } else if (m.type === 'entraineur_avants') {
+      vars = { ...vars, melees_s: pluriel(vars.melees), touches_s: pluriel(vars.touches) };
+    } else if (m.type === 'rapport_centre') {
+      const seul = Number(vars.n) === 1;
+      vars = { ...vars, n_s: pluriel(vars.n), prometteurs: seul ? 'Le plus prometteur' : 'Les plus prometteurs',
+        entrainement_centre: seul ? 'Il s’entraîne bien et commence' : "Ils s'entraînent bien et commencent" };
+    } else if (m.type === 'ds_staff') {
+      const resume = String(vars.resume ?? '').replace(/^1 signature n’ont pas pu se faire, faute de moyens\.$/m, '1 signature n’a pas pu se faire, faute de moyens.');
+      vars = { ...vars, resume };
+    } else if (m.type === 'pret_actionnaire') {
+      vars = { ...vars, saisons_s: pluriel(vars.saisons) };
+    } else if (m.type === 'proprietaire_arrivee') {
+      const ancien = String(vars.ancien ?? '').trim();
+      vars = { ...vars,
+        de_ancien: ancien ? (ancien === 'association' ? ' de l’association' : ' du ' + ancien) : '',
+        a_ancien: ancien ? (ancien === 'association' ? ' à l’association' : ' au ' + ancien) : '' };
+    } else if (m.type === 'proprietaire_depart') {
+      const nouveau = vars.nouveau ?? '';
+      vars = { ...vars, a_nouveau: nouveau === 'association' ? 'à une association' : 'à un ' + nouveau };
+    } else if (m.type === 'doublon') {
+      const seul = Number(vars.n) === 1;
+      const titulaires = Number(vars.titulaires);
+      const nations = vars.nations;
+      const depart = seul ? 'Il part' : 'Ils partent';
+      const selection = nations && nations !== 'leur sélection'
+        ? `${depart} en sélection (${nations})`
+        : seul ? 'Il rejoint sa sélection' : 'Ils rejoignent leur sélection';
+      vars = { ...vars, internationaux_manquent: seul ? 'international manque' : 'internationaux manquent',
+        joueurs_absents: seul ? 'joueur' : 'joueurs', joueurs_partis: seul ? 'joueur parti' : 'joueurs partis',
+        partent_en_selection: selection,
+        dont_xv_type: titulaires > 0 ? `, dont ${titulaires} de ton XV type` : '',
+        dont_titulaires_habituels: titulaires > 0 ? `, dont ${titulaires} ${titulaires === 1 ? 'titulaire habituel' : 'titulaires habituels'}` : '' };
+    }
+    let corps = fill(m.contrats || !form.corpsBase ? form.corps : form.corpsBase, vars);
     // Courrier en liste (mercato) : puces et titres vides retirés.
     // « 1er juillet » ne se coupe pas en fin de ligne (espace insécable).
     if (t.liste) corps = corps.split('\n').filter(l => l.trim() !== '•').join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/\b1er (?=\p{L})/gu, '1er ');
-    return { sujet: fill(form.sujet, m.vars), corps, expediteur: agentDuMail(m)?.nom || fill(t.expediteur, m.vars) };
+    return { sujet: fill(form.sujet, vars), corps, expediteur: agentDuMail(m)?.nom || fill(t.expediteur, m.vars), ligueId };
   }
   // Agent nommé qui écrit pour son client (agents-joueurs.cjs) : courrier « agent » seulement.
   function agentDuMail(m) {
@@ -938,7 +1054,7 @@ function factory() {
     return a ? { id, nom: a.nom, agence: a.agence } : null;
   }
   const SIGN = n => (n > 0 ? '+' : '−') + Math.abs(n);
-  function effectText(e, p = null, d = null) {
+  function effectText(e, p = null, d = null, mail = null) {
     const out = [], med = medicalEffects(e, p);
     if (med.rechute) out.push('Risque de rechute ' + SIGN(med.rechute.after - med.rechute.before) + ' (' + med.rechute.after + ' %)');
     if (med.retour) { const n = Math.abs(med.retour.delta); out.push('Retour ' + (med.retour.delta < 0 ? 'avancé' : 'retardé') + (date(d) ? ' au ' + shortDate(shift(d, med.retour.weeks * 7)) : n > 1 ? ' de ' + n + ' semaines' : " d'une semaine")); }
@@ -964,7 +1080,10 @@ function factory() {
     if (e.suite) out.push('Suite dans ' + e.suite.jours + ' jours');
     if (e.specialiste) out.push('Retour possible au 7e jour, sans garantie');
     if (e.contratDS === 'annuler') out.push('Il partira à la fin de son contrat ; prime remboursée');
-    if (e.contratDS === 'forcer') out.push('Prolongation au salaire demandé');
+    if (e.contratDS === 'forcer') {
+      if (mail && !mail.contrats) out.push('Prolongation au salaire demandé');
+      else out.push(p && typeof dsContratsSalaireDemande === 'function' ? 'Prolongation à ' + money(dsContratsSalaireDemande(p)) + ' par semaine' : 'Prolongation');
+    }
     if (e.consigneDS) out.push('Consigne : ' + ({ econome: 'économe', jeunes: 'miser sur les jeunes', equilibre: 'équilibre' }[e.consigneDS] || e.consigneDS));
     return out.join(' · ');
   }
@@ -1115,13 +1234,14 @@ function factory() {
         const t = TYPES[m.type] || {}, r = render(m), cat = D.categories?.[t.categorie] || {};
         const chosen = (t.reponses || []).find(x => x.id === m.choice);
         const mail = { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
-          arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? (m.verdict ? chosen.resultat + ' ' + m.verdict : chosen.resultat) : null,
+          arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
+        if (r.ligueId) mail.ligueId = r.ligueId;
         const agent = agentDuMail(m);
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
         if (m.status !== 'nouveau') return mail;
         const raisons = {};
-        mail.reponses = (t.reponses || []).map(x => { const raison = raisons[x.id] = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}, m.player ? S.clubs[S.club]?.players?.find(y => y.id === m.player) : null, todayOf(S) || m.date), disponible: !raison, raison, ouvrir: !!x.ouvrir, genre: genre(x) }; });
+        mail.reponses = (t.reponses || []).map(x => { const raison = raisons[x.id] = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}, m.player ? S.clubs[S.club]?.players?.find(y => y.id === m.player) : null, todayOf(S) || m.date, m), disponible: !raison, raison, ouvrir: !!x.ouvrir, genre: genre(x) }; });
         // Réponse que Gabi donnerait s'il recevait la délégation (null : pas de délégation possible).
         mail.adjoint = adjoint(S, m, x => !raisons[x.id])?.id ?? null;
         return mail;
@@ -1144,7 +1264,7 @@ function factory() {
       .map(m => { const r = render(m); return { id: m.id, type: m.type, nature: nature(m.type), priorite: TYPES[m.type].priorite ?? 99, sujet: r.sujet, expediteur: r.expediteur, ecran: TYPES[m.type].ecran || 'Bureau', joueur: m.player }; });
   }
 
-  // ------------------------------------------------------------------ réponse du manager (seul effet sur le monde)
+  // ------------------------------------------------------------------ réponse du manager
   function apply(s, m, r) {
     const e = r.effets || {}, club = s.clubs[s.club], p = m.player ? club.players.find(x => x.id === m.player) : null, d = todayOf(s) || m.date;
     if (Number.isFinite(e.moral)) s.morale = clampN((s.morale ?? 70) + e.moral, 25, 98);
@@ -1154,7 +1274,7 @@ function factory() {
     if (p && Number.isFinite(e.satisfaction) && typeof ensureSatisfaction === 'function') { const st = ensureSatisfaction(p); if (st) st.score = clampN(st.score + e.satisfaction, 20, 95); }
     if (p && Number.isFinite(e.fatigue) && typeof ensurePhysicalLoad === 'function') { const l = ensurePhysicalLoad(p); l.fatigue = clampN(Math.round(l.fatigue + e.fatigue), 0, 100); }
     if (p && Number.isFinite(e.condition)) p.condition = clampN(p.condition + e.condition, 0, 100);
-    if (p && e.plan && typeof ensurePhysicalLoad === 'function') ensurePhysicalLoad(p).plan = e.plan;
+    if (p && e.plan && typeof setPhysicalPlan === 'function') setPhysicalPlan(p, e.plan);
     const med = medicalEffects(e, p);
     if (med.rechute) p.injuryRelapse = med.rechute.after;
     if (med.retour) p.injury = med.retour.weeks;
@@ -1162,7 +1282,12 @@ function factory() {
     if (e.focus) s.collectiveFocus = e.focus;
     if (e.promesse) check(makePlayingPromise(p.id, e.promesse) === true, 'promesse refusée');
     if (e.promouvoir) check(promoteYouth(m.player) === true, 'promotion refusée');
-    if (e.contratDS) check(dsContratsAction(e.contratDS, m.player) === true, 'décision refusée');
+    if (e.contratDS) {
+      check(dsContratsAction(e.contratDS, m.player) === true, 'décision refusée');
+      if (e.contratDS === 'forcer' && !dsContratsHistorique()) {
+        m.verdict = 'À ' + nativeProlongations.conditionsSignature(dsContratsSalaireSuivant(p)) + '.';
+      }
+    }
     if (e.consigneDS) check(dsContratsAction(e.consigneDS, m.player) === true, 'consigne refusée');
     if (e.doublon || e.repos_liste) m.verdict = String(nativeSystems.domain('doublons').agir(s, m, e.doublon || e.repos_liste)).slice(0, 190);
     if (e.orientation) check(investOrienter(e.orientation) === true, 'répartition refusée');
@@ -1175,12 +1300,7 @@ function factory() {
       m.verdict = avis.favorable ? 'Avis favorable du spécialiste indépendant : il pourra rejouer dès le ' + shortDate(avis.retour) + ' (7e jour).' : 'Avis défavorable du spécialiste indépendant : il observera les 12 jours, retour possible le ' + shortDate(avis.retour) + '.';
     }
     if (Number.isFinite(e.caisse) && e.caisse) ledgerEntry('Courrier · ' + render(m).sujet.slice(0, 60), e.caisse);
-    if (e.appel) {
-      const sx = TYPES.discipline?.seuils || {}, favorable = hash(m.id + ':' + s.club + ':appel') % 2 === 0;
-      ledgerEntry('Commission de discipline · frais d’appel', -(sx.frais || 1500));
-      if (!favorable) ledgerEntry('Commission de discipline · amende', -(sx.alourdie || 7500));
-      m.verdict = favorable ? 'Appel gagné : l’amende est annulée.' : 'Appel rejeté : l’amende est portée à ' + euros(sx.alourdie || 7500) + ' €.';
-    }
+    if (e.appel) ledgerEntry('Commission de discipline · frais d’appel', -(TYPES.discipline?.seuils?.frais || 1500));
     if (e.suite && TYPES[e.suite.type]) {
       const vars = { ...m.vars };
       if (e.suite.type === 'rapport_agent') {
@@ -1190,12 +1310,17 @@ function factory() {
         vars.potentiel = q ? Math.round((Number(q.dev?.potential) || q.rating) / 5) * 5 : '?';
         vars.avis = !q ? 'Il n’est plus disponible sur le marché.' : q.rating >= median + 3 ? 'Il serait un vrai renfort pour nous.' : q.rating >= median - 2 ? 'Un joueur de rotation correct, sans plus.' : 'Pas au niveau de notre effectif, à mon avis.';
       }
-      if (e.suite.type === 'verdict_appel') vars.verdict = m.verdict || '';
-      s.clubMail.suites.push({ type: e.suite.type, key: m.id, date: shift(d, e.suite.jours), player: m.player, vars: sanitize(vars) });
-      s.clubMail.suites = s.clubMail.suites.slice(-20);
+      const suites = s.clubMail.suites;
+      suites.push({ type: e.suite.type, key: m.id, date: shift(d, e.suite.jours), player: m.player, vars: sanitize(vars) });
+      const ordinaires = suites.filter(su => su.type !== 'verdict_appel');
+      if (ordinaires.length > MAX_SUITES_ORDINAIRES) suites.splice(suites.indexOf(ordinaires[0]), 1);
     }
   }
 
+  function resultatReponse(m, r) {
+    if (m.verdict) return r.resultat + ' ' + m.verdict;
+    return !m.contrats && r.resultatBase ? r.resultatBase : r.resultat;
+  }
   function execute(command, payload) {
     check(typeof S !== 'undefined' && !!S, 'aucune carrière');
     check(command === 'club_mail_reply', 'commande inconnue');
@@ -1214,7 +1339,7 @@ function factory() {
     m.choice = r.id;
     if (delegue) m.delegue = true;
     validate(S);
-    return { clubMailReply: { id: m.id, choice: r.id, delegue, resultat: m.verdict ? r.resultat + ' ' + m.verdict : r.resultat, ouvrir: !delegue && !!r.ouvrir, ecran: r.ecran || TYPES[m.type].ecran || null, joueur: m.player } };
+    return { clubMailReply: { id: m.id, choice: r.id, delegue, resultat: resultatReponse(m, r), ouvrir: !delegue && !!r.ouvrir, ecran: r.ecran || TYPES[m.type].ecran || null, joueur: m.player } };
   }
 
   // Après chaque commande : une réception par jour de calendrier (carrière Monde journalière, saison ouverte).
@@ -1226,6 +1351,7 @@ function factory() {
     // Nouveau jour : le médecin recale d'abord les disponibilités des joueurs en protocole commotion (tous les clubs),
     // puis le courrier du jour est reçu (la réception elle-même n'écrit que la boîte).
     if (!(S.live && !S.live.finished)) commotionApi()?.syncAt(S, d);
+    settleDiscipline(S, d);
     receive(S, d);
     return true;
   }
@@ -1233,16 +1359,20 @@ function factory() {
   function validate(s) {
     if (!s || s.clubMail === undefined) return true;
     const st = s.clubMail;
-    check(obj(st) && st.version === 1 && int(st.seq, 0, 1e9) && (st.last === null || date(st.last)) && Array.isArray(st.mails) && st.mails.length <= (C.boite ?? 160) && obj(st.sent) && Array.isArray(st.suites) && st.suites.length <= 20 && obj(st.memo), 'boîte invalide');
+    check(obj(st) && st.version === 1 && int(st.seq, 0, 1e9) && (st.last === null || date(st.last)) && Array.isArray(st.mails) && st.mails.length <= (C.boite ?? 160) && obj(st.sent) && Array.isArray(st.suites) && obj(st.memo), 'boîte invalide');
     const ids = new Set();
     for (const m of st.mails) {
       check(obj(m) && /^mail-\d{1,9}$/.test(m.id) && !ids.has(m.id) && Number(m.id.slice(5)) <= st.seq && TYPES[m.type] !== undefined && date(m.date) && int(m.f, 0, 20) && obj(m.vars) && (m.player === null || text(m.player, 180)) && STATUS.includes(m.status), 'mail invalide');
       check(m.status === 'repondu' ? (TYPES[m.type].reponses || []).some(x => x.id === m.choice) : m.choice === null, 'réponse enregistrée invalide');
       check(m.verdict === undefined || text(m.verdict, 200), 'verdict invalide');
+      check(m.contrats === undefined || (m.contrats === 1 && TYPES[m.type].declencheur === 'ds_contrats'), 'version du courrier invalide');
       check(m.delegue === undefined || (m.delegue === true && m.status === 'repondu'), 'délégation invalide');
       check(m.club === undefined || int(m.club, 0, 1e9) || text(m.club, 40), 'club du mail invalide');
       check(m.affaire === undefined || text(m.affaire, 80), 'affaire du mail invalide');
-      for (const v of Object.values(m.vars)) check(typeof v === 'number' ? Number.isFinite(v) : text(v, 400), 'variable invalide');
+      for (const [k, v] of Object.entries(m.vars)) {
+        const multiline = m.type === 'ds_staff' && k === 'resume';
+        check(typeof v === 'number' ? Number.isFinite(v) : text(v, 400, multiline), 'variable invalide');
+      }
       ids.add(m.id);
     }
     for (const club of Object.values(s.clubs || {})) for (const p of club?.players || []) {
@@ -1253,6 +1383,7 @@ function factory() {
       check(p.injuryRelapse === undefined || int(p.injuryRelapse, 0, 100), 'risque de rechute invalide');
     }
     for (const su of st.suites) check(obj(su) && TYPES[su.type] !== undefined && date(su.date) && text(su.key, 200) && (su.player === null || su.player === undefined || text(su.player, 180)) && obj(su.vars), 'suite invalide');
+    check(st.suites.filter(su => su.type !== 'verdict_appel').length <= MAX_SUITES_ORDINAIRES, 'boîte invalide');
     for (const [k, v] of Object.entries(st.sent)) check(text(k, 300) && date(v), 'mémoire invalide');
     return true;
   }

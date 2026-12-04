@@ -27,7 +27,10 @@ const J = require('../native/engine/action-journal.cjs');
 
 const sha = text => crypto.createHash('sha256').update(text).digest('hex');
 const profil = dir => path.join(dir, 'PrototypeGodot', 'donnees.json');
-const lignes = dir => { try { return fs.readFileSync(path.join(dir, 'PrototypeGodot', J.FILE), 'utf8').split('\n').filter(Boolean).length; } catch { return 0; } };
+const lignes = dir => {
+  try { return fs.readFileSync(path.join(dir, 'PrototypeGodot', J.FILE), 'utf8').split('\n').filter(Boolean).length; }
+  catch (error) { if (error.code === 'ENOENT') return 0; throw error; }
+};
 // Veille de clôture : le prochain jour clôt la semaine (worker.cjs, advancesWithinWeek).
 const veille = jeu => jeu.bridge.vm.run('!CDPreseason.pending(S)&&(nativeDailyStatus()?.day??6)>=6');
 const etat = jeu => ({ carriere: sha(jeu.bridge.vm.run('JSON.stringify(S)')), graine: jeu.bridge.vm.seed() });

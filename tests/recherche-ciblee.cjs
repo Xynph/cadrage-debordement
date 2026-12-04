@@ -38,7 +38,9 @@ test('Carrière Monde : mission payée, critères tenus, nouveaux joueurs observ
     assert.equal(rc.cout, 5000);
     assert.equal(rc.disponible, true);
     assert.ok(rc.recruteurs.length >= 1, 'recruteurs du staff');
-    const scouts = rc.recruteurs.map(x => x.id);
+    // Un seul recruteur envoyé (cas réel avant l'alignement titre/rôle, accord du directeur 03/12) : le barème « 3 au plus » reste exact.
+    const scouts = rc.recruteurs.map(x => x.id).slice(0, 1);
+    const tousRecruteurs = rc.recruteurs.map(x => x.id);
     const base = { family: 7, maxAge: 30, budget: 10000000, maxWage: 100000, confirmed: true, position: 12, minNote: 0, minPotential: 0, minAge: 18, scouts };
     // Compteur de débits de mission (indépendant des autres flux de la caisse, qui varient avec la division).
     jeu.bridge.vm.run('globalThis.__debits=[];(()=>{const a=createScoutMission;createScoutMission=function(){const c=S.clubs[S.club].cash,r=a.apply(this,arguments);globalThis.__debits.push(c-S.clubs[S.club].cash);return r;};Object.assign(createScoutMission,a);})()');
@@ -94,5 +96,13 @@ test('Carrière Monde : mission payée, critères tenus, nouveaux joueurs observ
       assert.equal(x.positionRatings, undefined);
     }
     assert.ok(m.clubLife.rechercheCiblee.connus.some(x => x.club !== null), 'joueurs sous contrat ailleurs aussi');
+    // Deux recruteurs envoyés : un joueur de plus au plus (Prioritaire : 4 nouveaux au plus).
+    assert.ok(tousRecruteurs.length >= 2, 'le responsable du recrutement compte comme recruteur');
+    m = jeu.call('scout_mission', { ...base, scouts: tousRecruteurs.slice(0, 2), role: 'centre-perceur', minNote: 0, minAge: 18, maxAge: 35, priority: 'prioritaire' });
+    const duo = etat().manager.missions.at(-1);
+    assert.deepEqual(duo.cible.scouts.length, 2);
+    m = jouer(jeu, m, 2);
+    const nouveauxDuo = etat().manager.reports.filter(r => r.mission === duo.id && !r.cible.connu);
+    assert.ok(nouveauxDuo.length <= 4, 'Prioritaire à deux recruteurs : 4 nouveaux au plus');
   } finally { jeu.fermer(); }
 });

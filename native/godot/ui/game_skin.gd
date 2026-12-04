@@ -405,7 +405,7 @@ static func _venue_texture(path: String) -> Texture2D:
 	venue_textures[path] = texture
 	return texture
 
-static func _territory_texture(club: Dictionary, kind: String) -> Texture2D:
+static func _territory_texture(club: Dictionary, kind: String, allow_fallback: bool) -> Texture2D:
 	var id := int(club.get("id", -1))
 	var direct := "res://art/territories/%d-%s.png" % [id, kind]
 	if ResourceLoader.exists(direct): return load(direct) as Texture2D
@@ -424,10 +424,11 @@ static func _territory_texture(club: Dictionary, kind: String) -> Texture2D:
 			texture.region = Rect2(Vector2(slot % 4, floori(slot / 4.0)) * cell + Vector2(4, 4), cell - Vector2(8, 8))
 			texture.filter_clip = true
 			return texture
+	if not allow_fallback: return null
 	var fallback := "club-forest" if kind == "city" else "stadium"
 	return load("res://art/immersive08/%s.png" % fallback) as Texture2D
 
-static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool = true) -> Control:
+static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool = true, allow_fallback: bool = true) -> Control:
 	var identity_data := identity(club)
 	var supplied: Dictionary = identity_data.get("photos", {}).get(kind, {})
 	var base := Control.new()
@@ -440,12 +441,12 @@ static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool 
 		var path := "res://assets/club-atlas/%s-%s.webp" % [identity_data.get("slug", ""), kind]
 		if ResourceLoader.exists(path): image.texture = load(path)
 	var from_archive := image.texture != null and not from_pack
-	if image.texture == null: image.texture = _territory_texture(identity_data, kind)
+	if image.texture == null: image.texture = _territory_texture(identity_data, kind, allow_fallback)
 	base.set_meta("has_photo", image.texture != null)
 	base.set_meta("photo_from_pack", from_pack)
 	base.set_meta("photo_kind", "pack" if from_pack else "archive" if from_archive else "generated")
 	if from_pack:
-		base.tooltip_text = "%s\n%s\n%s" % [supplied.get("credit", ""), supplied.get("source", ""), supplied.get("license", "")]
+		base.tooltip_text = ("%s\n%s\n%s" % [supplied.get("credit", ""), supplied.get("source", ""), supplied.get("license", "")]).rstrip("\n")
 	elif from_archive:
 		base.tooltip_text = "Photographie d’archive · Crédits et licences"
 	else:

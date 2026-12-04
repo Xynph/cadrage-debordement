@@ -665,9 +665,13 @@ const ANNONCES = Object.freeze({
 });
 const annonce = compte => ANNONCES[compte.type](compte.enveloppe);
 // Message au manager quand les clauses de montée ou de descente ont joué dans ses contrats.
-const annonceClauses = (sens, avant, apres, touches) => sens < 0
-  ? `Descente : ${touches} contrats prévoyaient une baisse de salaire en cas de relégation. La masse salariale passe de ${euros(avant)} à ${euros(apres)} par an.`
-  : `Montée : ${touches} contrats prévoyaient une prime d’accession. La masse salariale passe de ${euros(avant)} à ${euros(apres)} par an.`;
+function annonceClauses(sens, avant, apres, touches) {
+  const clauses = sens < 0
+    ? `Descente : ${touches} contrats prévoyaient une baisse de salaire en cas de relégation.`
+    : `Montée : ${touches} contrats prévoyaient une prime d’accession.`;
+  const depart = euros(avant), arrivee = euros(apres);
+  return depart === arrivee ? clauses : clauses + ` La masse salariale passe de ${depart} à ${arrivee} par an.`;
+}
 
 // Prévision de la saison du club joué, mise à jour chaque semaine.
 //   compte : compteur du club ; tresorerie : caisse actuelle ; reste : semaines restantes ;
@@ -1348,9 +1352,9 @@ worldNewSeason=function(fundingAlreadyPaid){
   const c=S.clubs.find(x=>x.id===id),cible=c&&id!==S.club&&typeof aiRosterTarget==='function'?aiRosterTarget(c):0;
   limitesRecalage.set(id,cible>c?.players.length?{...l,limite:Math.round(l.limite*c.players.length/cible)}:l);
  }
- nativeStartingSalaries.recaler(S,budgetForces(),nativeLeagueEconomy,{saufClub:S.club,mouvements,limites:limitesRecalage});
+ nativeStartingSalaries.recaler(S,budgetForces(),nativeLeagueEconomy,{saufClub:S.club,mouvements,limites:limitesRecalage,plafondHebdo:CONTRACT_MAX_WEEKLY_WAGE});
  const sens=mouvements.get(S.club)||0;
- if(sens){const r=nativeStartingSalaries.clauses(S,S.club,sens);if(r.touches)news(nativeClubBudget.annonceClauses(sens,r.avant,r.apres,r.touches));}
+ if(sens){const r=nativeStartingSalaries.clauses(S,S.club,sens,CONTRACT_MAX_WEEKLY_WAGE);if(r.touches)news(nativeClubBudget.annonceClauses(sens,r.avant,r.apres,r.touches));}
  budgetOuvrir(true,true);
  return actif;
 };
@@ -1388,7 +1392,7 @@ salaryDemandBreakdown=function(p,kind='renew',s=S){
 // Si le texte attendu n'y est plus, l'ancien plancher reste en place (un test le signale).
 const budgetReprise=(fonction,ancien,nouveau)=>{const source=fonction.toString();return source.split(ancien).length===2?(0,eval)('('+source.replace(ancien,nouveau)+')'):null;};
 const negotiateContractV1=negotiateContract,negotiateContractV2=budgetReprise(negotiateContract,'wage<1000','wage<budgetPlancherHebdo()');
-negotiateContract=function(id,kind,wage,years){return budgetActif()&&negotiateContractV2?negotiateContractV2(id,kind,wage,years):negotiateContractV1(id,kind,wage,years);};
+negotiateContract=function(...args){return budgetActif()&&negotiateContractV2?negotiateContractV2(...args):negotiateContractV1(...args);};
 const counterofferQuoteV1=counterofferQuote,counterofferQuoteV2=budgetReprise(counterofferQuote,'wage<1000','wage<budgetPlancherHebdo()');
 counterofferQuote=function(s,request,horizon,priorityIndex){return s===S&&budgetActif()&&counterofferQuoteV2?counterofferQuoteV2(s,request,horizon,priorityIndex):counterofferQuoteV1(s,request,horizon,priorityIndex);};
 // Clubs gérés : ce qu'ils s'autorisent en salaires suit les règles de la ligue et leurs moyens,
@@ -1451,14 +1455,16 @@ function budgetJoker(slot,exclus){
   if(!p||exclus.has(p.id)||p.injury>0||!(p.rating>=niveau)||!slotEligible(p,slot)||p.age>=(p.dev?.retireAge??40))continue;
   if(meilleur&&p.rating<=meilleur.rating)continue;
   const demande=salaryDemandBreakdown(p,'recruit').asked;
-  if(!Number.isFinite(demande)||masse+demande*52>limite)continue;
-  meilleur=p;salaire=demande;
+  if(!Number.isFinite(demande))continue;
+  const salairePropose=contractRulesVersion()<0?demande:Math.min(demande,CONTRACT_MAX_WEEKLY_WAGE);
+  if(masse+salairePropose*52>limite)continue;
+  meilleur=p;salaire=salairePropose;
  }
  return meilleur?{p:meilleur,salaire}:null;
 }
 const promoteCoverV1=promoteCover;
-promoteCover=function(){
- if(!budgetActif())return promoteCoverV1();
+promoteCover=function(apercu=false){
+ if(!budgetActif())return promoteCoverV1(apercu);
  // Carrières France marquées : ancien renfort, au plancher de la règle.
  if(!budgetMonde()){const avant=new Set(club().players.map(p=>p.id)),r=promoteCoverV1(),salaire=budgetPlancherHebdo();for(const p of club().players)if(!avant.has(p.id))p.salary=salaire;return r;}
  if(S.live)return;
@@ -1471,19 +1477,36 @@ promoteCover=function(){
   if(liste[j])continue;
   const slot=banc?[1,0,2,3,5,8,9,10][j]:j,choix=budgetJoker(slot,exclus);
   if(!choix)continue;
-  const p=choix.p;exclus.add(p.id);
+  const p=apercu?{...choix.p}:choix.p;exclus.add(p.id);
   p.salary=choix.salaire;p.contractEnd=S.season;p.joinedSeason=S.season;p.joinedRound=S.round;p.condition=100;
   S.economy.freeAgents=S.economy.freeAgents.filter(x=>x.id!==p.id);S.market=(S.market||[]).filter(x=>x.id!==p.id);
   if(typeof satisfactionActive==='function'&&satisfactionActive())ensureSatisfaction(p);
   c.players.push(p);liste[j]=p.id;jokers.push(p);
-  transferEvent(p.name+' rejoint le club comme joker jusqu’à la fin de la saison, à '+money(p.salary)+' par semaine.');
+  if(!apercu)transferEvent(p.name+' rejoint le club comme joker jusqu’à la fin de la saison, à '+money(p.salary)+' par semaine.');
  }
- if(jokers.length)news('Le directeur sportif a engagé '+jokers.length+' joueur'+(jokers.length>1?'s':'')+' libre'+(jokers.length>1?'s':'')+' jusqu’à la fin de la saison pour compléter la feuille de match.');
- const resultat=[...S.lineup,...S.reserves].some(id=>!id)?promoteCoverV1():(save(),render(),true);
+ if(!apercu&&jokers.length)news('Le directeur sportif a engagé '+jokers.length+' joueur'+(jokers.length>1?'s':'')+' libre'+(jokers.length>1?'s':'')+' jusqu’à la fin de la saison pour compléter la feuille de match.');
+ let resultat=true;
+ if([...S.lineup,...S.reserves].some(id=>!id))resultat=promoteCoverV1(apercu);
+ else if(!apercu){save();render();}
  const plancher=budgetPlancherHebdo();
  for(const p of c.players)if(!avant.has(p.id)&&!exclus.has(p.id)){p.salary=Math.max(plancher,nativeStartingSalaries.marche(p));p.contractEnd=S.season;}
  return resultat;
 };
+// Le devis suit la même sélection que la signature, y compris le tirage du niveau des espoirs.
+// Seuls le groupe, la feuille et les listes de recrutement sont utilisés comme brouillon.
+function budgetDevisRenforts(){
+ const etat=S,equipe=club(),avant=equipe.players.length,libres=new Set((S.economy?.freeAgents||[]).map(p=>p.id));
+ const brouillon={...etat,clubs:etat.clubs.slice(),economy:{...etat.economy},lineup:etat.lineup.slice(),reserves:etat.reserves.slice()};
+ brouillon.clubs[etat.club]={...equipe,players:budgetCopie(equipe.players)};
+ try{
+  S=brouillon;
+  return nativeRandomPreview(()=>{
+   promoteCover(true);
+   const feuille=[...S.lineup,...S.reserves];
+   return club().players.slice(avant).map(p=>({id:p.id,slot:feuille.indexOf(p.id)+1,salary:p.salary,joker:libres.has(p.id)}));
+  });
+ }finally{S=etat;}
+}
 // Joueurs ajoutés pour garder 40 professionnels par club : ils signaient à 1 400–2 200 € par semaine quel que soit
 // le club. Pour les carrières marquées, ils signent au salaire de la règle dans leur club.
 // Filet de sécurité, après chaque commande : un club géré d'une ligue plafonnée qui dépasse le

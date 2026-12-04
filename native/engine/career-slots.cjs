@@ -12,6 +12,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
+const { checkProfileSize } = require('./profile-safety.cjs');
 
 const CAREER_KEYS = ['bdt-v1', 'bdt-backup-v1', 'bdt-before-import', 'bdt-recovery-invalid', 'bdt-backup-development', 'bdt-backup-economy', 'bdt-matchday-pending', 'bdt-exported-at'];
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -21,9 +22,15 @@ const refusal = message => { throw Error('Carrières : ' + message); };
 const root = dataDir => path.join(dataDir, 'Carrieres');
 function writeAtomic(target, text) {
   const temp = target + '.tmp-' + randomUUID();
-  const fd = fs.openSync(temp, 'wx');
-  try { fs.writeFileSync(fd, text); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-  fs.renameSync(temp, target);
+  try {
+    const fd = fs.openSync(temp, 'wx');
+    try { fs.writeFileSync(fd, text); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    if (path.basename(target) === 'donnees.json') checkProfileSize(temp);
+    fs.renameSync(temp, target);
+  } catch (error) {
+    try { fs.unlinkSync(temp); } catch {}
+    throw error;
+  }
 }
 function readProfile(dataDir) {
   const file = path.join(dataDir, 'donnees.json');
@@ -101,8 +108,8 @@ function restore(dataDir, id) {
   const slot = JSON.parse(fs.readFileSync(path.join(source, 'carriere.json'), 'utf8'));
   if (slot.version !== 1 || slot.id !== id || typeof slot.store?.['bdt-v1'] !== 'string') refusal('carrière rangée illisible ; elle est conservée.');
   const saved = readProfile(dataDir) || { protocol: 1, seed: slot.seed, clock: slot.clock, store: {} };
-  for (const name of fs.readdirSync(dataDir)) if (SIDE_FILE(name)) fs.unlinkSync(path.join(dataDir, name));
   writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, seed: slot.seed, clock: slot.clock, store: { ...saved.store, ...slot.store } }));
+  for (const name of fs.readdirSync(dataDir)) if (SIDE_FILE(name)) fs.unlinkSync(path.join(dataDir, name));
   for (const name of fs.readdirSync(source)) if (SIDE_FILE(name)) fs.renameSync(path.join(source, name), path.join(dataDir, name));
   fs.rmSync(source, { recursive: true });
   return id;

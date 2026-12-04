@@ -9,6 +9,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ouvrir } = require('./helpers/carriere-monde.cjs');
+const { createEncoder } = require('../native/engine/model-delta.cjs');
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const isIso = x => typeof x === 'string' && ISO.test(x) && new Date(x + 'T00:00:00Z').toISOString().slice(0, 10) === x;
@@ -137,6 +138,31 @@ test('club_preview : contrat, lecture seule, déterminisme et cohérence avec la
     const effectif = new Set(model.squad.map(x => x.id));
     for (const role of ['leader', 'best', 'prospect']) assert.ok(effectif.has(p.faces[role].id), role + ' dans l’effectif du club ' + club);
   }
+});
+
+// Carrière ouverte, vu de l'écran : la réponse est reconstruite à partir des différences, comme le pont Godot.
+test('Carrière ouverte : l’aperçu de club et les défis de départ arrivent jusqu’à l’écran', { timeout: 900000 }, t => {
+  const avant = process.env.CD_VERIFIER_PROJECTION;
+  process.env.CD_VERIFIER_PROJECTION = '1'; // refuse tout écart entre le modèle et les textes transmis
+  const jeu = ouvrir({ testVm: true });
+  t.after(() => { jeu.fermer(); if (avant === undefined) delete process.env.CD_VERIFIER_PROJECTION; else process.env.CD_VERIFIER_PROJECTION = avant; });
+  jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' });
+  const encodeur = createEncoder();
+  let ecran = null;
+  const recevoir = (command, payload) => {
+    const reponse = jeu.brut(command, payload);
+    assert.equal(reponse.ok, true, command + ' : ' + reponse.error);
+    ecran = encodeur.apply(ecran, JSON.parse(encodeur.encode(reponse, encodeur.revision())).patch);
+    return ecran;
+  };
+  const catalogue = recevoir('snapshot').meta.champCatalogue;
+  assert.equal(ecran.meta.hasCareer, true);
+  verifierContrat(recevoir('club_preview', { club: 0 }).meta.clubPreview, 0, catalogue);
+  const defis = recevoir('start_challenges').meta.startChallenges;
+  assert.ok(Array.isArray(defis) && defis.length > 0, 'défis de départ reçus');
+  recevoir('snapshot');
+  verifierContrat(recevoir('club_preview', { club: 102 }).meta.clubPreview, 102, catalogue);
+  assert.deepEqual(recevoir('start_challenges').meta.startChallenges, defis, 'défis renvoyés à la demande suivante');
 });
 
 test('club_preview ne change rien à la carrière créée ensuite (même graine, même état)', { timeout: 600000 }, t => {

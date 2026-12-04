@@ -156,7 +156,11 @@ static func open_target(owner_app: Control, kind: String, id: Variant) -> bool:
 	if kind == "club":
 		if not is_instance_valid(owner_app.navigation_controller): return false
 		return owner_app.navigation_controller.open_entity({"kind": "club", "id": str(id)})
-	owner_app.management_ui.competition_page = {"kind": "fixture", "id": str(id)}
+	var request := {"kind": "fixture", "id": str(id)}
+	# Ouverte depuis « Dans le monde » ou « Revue de presse » : le retour de la fiche rendra cet onglet.
+	if owner_app.route == "Classements" and not owner_app.management_ui.has("competition_page") and str(owner_app.management_ui.get("competition", {}).get("tab", "")) in ["monde", "revue"]:
+		request.depuis_onglet = true
+	owner_app.management_ui.competition_page = request
 	owner_app._navigate("Classements", false, true)
 	return true
 

@@ -27,7 +27,7 @@ static func demander(app: Control) -> void:
 		if not is_instance_valid(app) or app.waiting or app.route != "Création" or app.management_ui.get(DEMANDE, false): return
 		app.management_ui[DEMANDE] = true
 		app.bridge.model_changed.connect(func(_model: Dictionary) -> void:
-			if is_instance_valid(app) and app._has_career() and app.route == "Création": app.call_deferred("_render", false), CONNECT_ONE_SHOT)
+			if is_instance_valid(app) and app._has_career() and app.route == "Création": Kit._rendre(app), CONNECT_ONE_SHOT)
 		app._command("start_challenges", {})
 	envoyer.call_deferred()
 

@@ -265,11 +265,11 @@ func _show_press_inbox() -> void:
 func _open_press_conference() -> void:
 	MainNavigation.open_press_conference(self)
 
-## Identifiant du courrier de la conférence de presse ouverte cette semaine, vide s'il n'y en a pas.
+## Courrier de presse encore obligatoire, y compris après publication du rendez-vous d'arrivée.
 func _pending_press_invitation() -> String:
-	var conference: Dictionary = model.get("clubLife", {}).get("press", {}).get("conference", {})
-	if not conference.get("available", false): return ""
-	return str(conference.get("invitationId", "")) if conference.get("invitationId") != null else ""
+	for action: Dictionary in actions_obligatoires():
+		if action.ouvrir == "conference": return str(action.id)
+	return ""
 
 func _open_press_invitation(id: String) -> void:
 	MainNavigation.open_press_invitation(self, id)
@@ -443,10 +443,6 @@ func preferences_window() -> AcceptDialog:
 
 func open_career_slots() -> void:
 	preload("res://ui/career_slots_view.gd").open(self)
-
-## Nouvelle carrière sans perdre la carrière en cours : elle est rangée dans « Mes carrières », puis le choix du club s'ouvre.
-func new_career_slot() -> void:
-	preload("res://ui/career_slots_view.gd").open(self, true)
 
 func open_profile_safety() -> void:
 	preload("res://ui/profile_safety_view.gd").open(self)

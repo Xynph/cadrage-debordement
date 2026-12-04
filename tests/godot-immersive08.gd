@@ -5,6 +5,7 @@ const Notation = preload("res://ui/notation_staff.gd")
 var checks := 0
 var failures: Array[String] = []
 var app: Control
+var parcours_fini := false	# vrai seulement si la portée jouée est allée jusqu'à sa dernière ligne
 
 func settle() -> void:
 	for i in 8: await process_frame
@@ -160,6 +161,7 @@ func entry() -> void:
 		check(world_chip!=null and world_chip.text=="Monde · %d clubs jouables" % playable,"Accueil distingue les clubs jouables des clubs invités")
 	await capture("00-accueil-2560x1440")
 	var new_career: Button = app.find_child("EntryNewCareer",true,false)
+	check(new_career!=null,"L’accueil propose « Nouvelle carrière »")
 	if new_career==null: return
 	await click(new_career)
 	await settle()
@@ -314,8 +316,14 @@ func pacific() -> void:
 	press_subhead=app.find_child("CompetitionSubhead",true,false) as Label
 	check(app.find_child("RevuePapier",true,false)!=null and press_subhead!=null and press_subhead.text.begins_with("Super Rugby Pacific"),"Le vrai nom du Pacifique est conservé dans le journal compact (Revue de presse, accord de Léo via le directeur, 30/11)")
 	if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
+	parcours_fini = true
 
 func edition_action(id: String) -> bool:
+	# Le moteur répond encore (mesure de la machine, aperçu du club) : sa réponse reconstruit la page et détruit le
+	# bouton trouvé. On attend la fin avant de le chercher.
+	var deadline := Time.get_ticks_msec() + 30000
+	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
+	await settle()
 	var button := app.find_child(id,true,false) as Button
 	var available := button!=null and button.is_visible_in_tree() and not button.disabled
 	check(available,"Commande utilisable · " + id)
@@ -452,6 +460,7 @@ func japan(compact: bool) -> void:
 	app._navigate("Match")
 	await settle()
 	check(app.model.get("selection",{}).get("valid",false),"La feuille de match réelle est valide")
+	check(app.pause_button!=null,"Le coup d’envoi est disponible sur la feuille de match japonaise")
 	if app.pause_button==null: return
 	# Avant le coup d’envoi, le bouton visible est celui de l’avant-match (même action que app.pause_button), comme match_flow.
 	var opening: Variant = app.match_screen.get("opening")
@@ -461,6 +470,7 @@ func japan(compact: bool) -> void:
 	var talk: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
 	if talk is Dictionary and str(talk.get("phase", ""))=="pre": await ContextualFlow.skip_talk(app, self, "pre", check)
 	check(app.bridge.last_response_ok and app.model.live is Dictionary and app.model.live.get("pair")==next.get("pair"),"Coup d’envoi des deux vraies équipes japonaises")
+	parcours_fini = true
 
 func nationale(compact: bool) -> void:
 	app.pack_manager.creation_mode = "world-nationale"
@@ -564,6 +574,7 @@ func nationale(compact: bool) -> void:
 	await click(app.pause_button)
 	await worker()
 	check(app.bridge.last_response_ok and app.model.live is Dictionary and app.model.live.get("pair")==fixture.get("pair"),"Le match de Nationale démarre avec les deux vrais clubs")
+	parcours_fini = true
 
 func champ(compact: bool) -> void:
 	var dimensions := "1280x720" if compact else "2560x1440"
@@ -685,6 +696,7 @@ func champ(compact: bool) -> void:
 			await key(KEY_ESCAPE)
 	if not await edition_action("CompetitionPrepareMatch"): return
 	check(app.route=="Préparation" and app.model.next==upcoming,"Le calendrier ouvre le vrai dossier de préparation du match")
+	parcours_fini = true
 
 func reception() -> void:
 	app._navigate("Bureau")
@@ -1514,6 +1526,7 @@ func run() -> void:
 			"japan", "japan-d2": await japan(scope=="japan-d2")
 			"champ", "champ-compact": await champ(scope=="champ-compact")
 			_: await nationale(scope=="nationale-compact")
+		check(parcours_fini, "Parcours interrompu avant sa fin · " + scope)
 		app.queue_free()
 		await settle()
 		print("immersive08 ", scope, " : ", checks, " contrôles, ", failures.size(), " échecs")

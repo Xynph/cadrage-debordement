@@ -10,6 +10,12 @@ const FILES = ['profil.json', 'carriere.json', 'copie.json'];
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const refusal = message => { throw Error('Copie de sécurité : ' + message); };
 
+function checkProfileSize(file) {
+  if (fs.statSync(file).size > LIMITS.profile) {
+    throw Error('la carrière est trop volumineuse. La dernière sauvegarde est conservée.');
+  }
+}
+
 function createStore(dataDir) {
   const root = path.join(dataDir, 'Copies-securite');
   function directory(location) {
@@ -160,4 +166,4 @@ function createStore(dataDir) {
   }
   return { project, load, checkpoint, remove, purge, readProfile: file => read(file, LIMITS.profile) };
 }
-module.exports = { createStore, LIMITS };
+module.exports = { createStore, LIMITS, checkProfileSize };

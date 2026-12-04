@@ -29,11 +29,13 @@ test('Fiche club : le banc le plus utilisé exclut le XV type, le prochain match
     // Tous les clubs de la ligue : la rencontre à venir est la plus proche des non jouées.
     const calendrier = jeu.bridge.vm.run(`JSON.stringify((S.worldMode.fixtures||[]).filter(f=>(f.homeId===0&&f.awayId===${adverse})||(f.homeId===${adverse}&&f.awayId===0)).map(f=>[f.id,f.date]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]))))`);
     assert.equal(JSON.parse(calendrier)[0][0], prochain.fixtureId, 'la plus proche des rencontres non jouées');
-    if (autreLigue) {
-      const loin = autreLigue.rows[0].id;
-      const h = jeu.brut('club_sheet', { club: loin }).model.clubSheet.headToHead;
-      assert.ok(h.upcoming === null || typeof h.upcoming.fixtureId === 'string' || typeof h.upcoming.fixtureId === 'number', 'prochain match absent ou valide pour un autre championnat');
-    }
+    assert.ok(autreLigue, 'un autre championnat doit être disponible pour tester la fiche d’un club');
+    const loin = autreLigue.rows[0].id;
+    const rencontreInterligues = jeu.bridge.vm.run(`S.worldMode.fixtures.some(f =>
+      (f.homeId === 0 && f.awayId === ${loin}) || (f.homeId === ${loin} && f.awayId === 0))`);
+    assert.equal(rencontreInterligues, false, 'la paire interligues testée ne se rencontre pas au calendrier');
+    const h = jeu.brut('club_sheet', { club: loin }).model.clubSheet.headToHead;
+    assert.equal(h.upcoming, null, 'aucun prochain match pour cette paire interligues');
     assert.equal(jeu.brut('club_sheet', { club: 0 }).model.clubSheet.headToHead.upcoming, null, 'votre propre fiche : pas de confrontation avec soi-même');
     // Quelques journées : le banc ne contient aucun titulaire du XV type.
     model = M.jouer(jeu, model, 4);

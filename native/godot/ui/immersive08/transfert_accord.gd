@@ -141,7 +141,7 @@ static func _arrivee_apres_signature(fond: Control, y: float, bilan: Dictionary)
 		if etat != "parti":
 			T.pastille(fond, 720, y + 18, "Dans l’effectif", Pieces.VERT, "check", "Transfert_accord_dans_effectif")
 	else:
-		T.texte(fond, 380, y + 43, "Arrivée non documentée", Charte.IVOIRE_2, 20, 650).name = "Transfert_accord_arrivee"
+		T.texte(fond, 380, y + 43, "Date d’arrivée inconnue", Charte.IVOIRE_2, 20, 650).name = "Transfert_accord_arrivee"
 
 static func _budget(app: Control, fond: Control, y: float, accord: Dictionary) -> void:
 	var apres := int(accord.get("budgetApres", 0))

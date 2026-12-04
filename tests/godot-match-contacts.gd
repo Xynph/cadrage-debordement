@@ -195,6 +195,7 @@ func run() -> void:
 	metrics.ball_height_m = snappedf(ballon.y, 0.01)
 	var rig: Skeleton3D = view._actors.c.rig
 	var tete := rig.find_bone("Head")
+	check(tete >= 0, "The tackled carrier rig includes a head bone")
 	if tete >= 0:
 		var head := rig.to_global(rig.get_bone_global_pose(tete).origin)
 		check(head.y < 0.8, "The tackled carrier lies on the ground (head %.2f m high)" % head.y)
@@ -202,10 +203,18 @@ func run() -> void:
 		metrics.fallen_head_local = [snappedf(local.x, 0.01), snappedf(local.y, 0.01), snappedf(local.z, 0.01)]
 	check(view.is_presenting_extended_pass() or view._impacts.depuis >= view._impacts.TENUE, "The director waits for the tackle and ruck")
 	# Fait suivant : le ruck se défait, le porteur se relève.
-	view.apply_frame(carry("suite", 55.0, 58.0, 64.0))
+	var suite := carry("suite", 55.0, 58.0, 64.0)
+	var attendus: Array = (suite.scene.players as Array).map(func(player: Dictionary) -> String: return str(player.id))
+	view.apply_frame(suite)
 	for frame in 90: view._process(1.0 / 60.0)
 	check(not clip_de(view, "c").ends_with("Man_Death"), "The tackled carrier gets up at the next action")
 	check(view._impacts.ruck.is_empty(), "The ruck breaks up at the next action")
+	check(view._actors.size() == attendus.size(), "Every player is present after the ruck")
+	for id: String in attendus:
+		var actor: Dictionary = view._actors.get(id, {})
+		var node: Node3D = actor.get("node") as Node3D
+		var model: Node3D = actor.get("model") as Node3D
+		check(is_instance_valid(node) and is_instance_valid(model) and node.is_visible_in_tree() and model.is_visible_in_tree(), "%s is present and visible after the ruck" % id)
 	for id: String in view._actors:
 		check(absf((view._actors[id].model as Node3D).rotation.x) < 0.01, "%s stands up straight after the ruck" % id)
 	for frame in 300: view._process(1.0 / 60.0)
