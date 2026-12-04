@@ -1,0 +1,7 @@
+tests/season-recap.cjs
+tests/godot-recap-saison.cjs
+tests/bilan-declin-monde.cjs
+tests/bilan-declin-reprise-monde.cjs
+tests/bilan-entrainement-reprise-monde.cjs
+tests/bilan-lecture-seule-monde.cjs
+tests/bilan-releve-priorite-monde.cjs
