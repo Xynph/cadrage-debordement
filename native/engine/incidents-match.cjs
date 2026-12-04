@@ -143,6 +143,15 @@ function factory(){
   if(!held||sh.on[held.slot]!==null||!sh.bench.includes(c.sortant)||sh.on[c.slot]!==c.entrant)return null;
   return {r,held,options:c.options.filter(id=>id===c.sortant||!touches(l,r+1,c.side,id)&&sh.on.indexOf(id)>=3&&frontAvailable(l,c.side,id)&&matchQuotaAllows(l,c.side,id,c.sortant,held.slot))};
  }
+ // Garde rendue au désigné : jaune de première ligne en cours dont il a laissé la place (frontcover), place encore libre.
+ function redesignate(l,side,id){
+  const sh=l.sheets[side],f=sh.front;
+  if(!sh.bench.includes(id)||f.held.some(h=>h.id===id))return;
+  const caseIndex=f.exclusions.findIndex(e=>e.kind==='yellow'&&!e.closed&&e.until>l.minute&&Number.isInteger(e.releaseSlot)&&
+   sh.on[e.releaseSlot]===null&&!f.held.some(h=>h.slot===e.releaseSlot)&&slotEligible(matchPlayer(l,side,id),e.releaseSlot)&&
+   l.subs.some(s=>s.side===side&&s.reason==='frontcover'&&s.out===id&&s.minute>=e.until-10));
+  if(caseIndex>=0)f.held.push({id,slot:f.exclusions[caseIndex].releaseSlot,caseIndex,mode:'cover'});
+ }
  function applyChoice(l,c,st,id){
   const sh=l.sheets[c.side],rec=l.subs[st.r],abbr=abbrOf(l,c.side);
   if(bancRules(l))ENTREES_FRAICHEUR.delete(rec);
@@ -153,6 +162,8 @@ function factory(){
    // L'entrant du staff retourne sur le banc sans compter de changement de plus.
    if(!rec.returning)sh.used=sh.used.filter(x=>x!==auto);
    if(!before&&!sh.used.includes(id))sh.used.push(id);
+   // Banc v1 (option A du 04/12/2026) : le joueur désigné rappelé par le staff puis renvoyé sur le banc reste désigné.
+   if(bancRules(l)&&frontRowRules(l))redesignate(l,c.side,auto);
    rec.in=id;rec.returning=before;
    recordUncontestedSlot(l,c.side,c.slot,id,rec);
    const list=c.kind==='hia'||c.kind==='commotion'?l.hia||[]:l.incidents;
