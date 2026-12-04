@@ -14,6 +14,8 @@
     "weights": {
       "tests/paie-staff-monde.cjs": 1155,
       "tests/staff-bareme-contrats.cjs": 1483,
+      "tests/suspendu-purge.cjs": 359,
+      "tests/suspendu-purge-monde.cjs": 520,
       "tests/feuille-fm-2.cjs": 133,
       "tests/feuille-fm-3.cjs": 136,
       "tests/feuille-fm-6.cjs": 139,
@@ -854,8 +856,6 @@
       "tests/reprise-ancien-journal-semaine.cjs": 2496,
       "tests/reprise-avant-match.cjs": 2560,
       "tests/reprise-journal-suspendus-dimanche.cjs": 2800,
-      "tests/suspendu-purge.cjs": 359,
-      "tests/suspendu-purge-monde.cjs": 520,
       "tests/reprise-journal-roles-staff.cjs": 2800,
       "tests/reprise-selectionneur-seul-77.cjs": 2800,
       "tests/reprise-selectionneur-seul-901.cjs": 2800,
