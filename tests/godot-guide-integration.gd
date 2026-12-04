@@ -121,6 +121,31 @@ func ordinary_routes() -> void:
 	coach_geometry("snapshot replié")
 	await capture("bureau-coach-apres-snapshot-" + str(root.size.x))
 	app.coach.close(); await settle()
+func accueil_depuis_identites() -> void:
+	app._navigate("Accueil")
+	await settle()
+	var packs := app.root_content.find_child("EntryPacks", true, false) as Button
+	var lien_actif := packs != null and packs.is_visible_in_tree() and not packs.disabled
+	check(lien_actif, "Le lien Personnalisation est accessible avant la visite")
+	if lien_actif: packs.pressed.emit()
+	await moteur_libre()
+	check(app.pack_manager.accueil_packs_visible() and app.root_content.find_child("EntryResume", true, false) == null,
+		"Personnalisation est affiché et masque le menu de l'Accueil")
+	var etape_avant: String = app.coach.profile.data.step
+	app.coach.profile.data.step = "bienvenue"
+	app.coach.open_tour()
+	await settle()
+	var bouton := app.coach.find_child("GuideNavigate", true, false) as Button
+	var actif := bouton != null and bouton.is_visible_in_tree() and not bouton.disabled
+	check(app.coach.current_id == "bienvenue" and actif, "Gaston, dit Gabi : Écran est visible et actif depuis Personnalisation")
+	if actif: bouton.pressed.emit()
+	await settle()
+	check(app.route == "Accueil" and not app.has_meta("accueil_sub") and app.root_content.find_child("EntryResume", true, false) != null,
+		"Gabi referme la sous-page et réaffiche le menu de l'Accueil")
+	check(bouton != null and bouton.disabled, "Le bouton Écran est désactivé une fois le menu affiché")
+	app.coach.close()
+	app.coach.profile.data.step = etape_avant
+	await settle()
 func visible_paint_overlaps(control: Control) -> bool:
 	for node in app.coach.find_children("*", "Control", true, false):
 		if node.is_visible_in_tree() and (str(node.name) == "GuideSpeechBalloon" or node == app.coach.portrait or node is BaseButton):
@@ -220,6 +245,7 @@ func corps() -> void:
 					and app.coach.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Bulle libre sans panneau interceptant la page " + route)
 			await capture(route.to_lower() + "-" + str(resolution.x))
 			app.coach.close(); await settle()
+	await accueil_depuis_identites()
 	await profile_error()
 	await command("export")
 	check(app.model.meta.exportText == initial, "Visites et tailles sans mutation de carrière/RNG exporté")

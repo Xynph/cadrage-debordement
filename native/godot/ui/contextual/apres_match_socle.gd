@@ -94,6 +94,10 @@ func _camp() -> int:
 
 ## « victoire », « defaite » ou « nul » (le moteur le dit dans `pourquoi.issue`, sinon le score).
 func issue() -> String:
+	var decision: Variant = _live().get("decision")
+	var paire: Array = _live().get("pair", [])
+	if decision is Dictionary and paire.size() == 2 and decision.get("winner") in paire:
+		return "victoire" if decision.winner == paire[_camp()] else "defaite"
 	var bloc: Variant = _direct().get("pourquoi")
 	if bloc is Dictionary and str(bloc.get("issue", "")) in ["victoire", "defaite", "nul"]: return str(bloc.issue)
 	var score: Array = _live().get("score", [0, 0])

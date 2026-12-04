@@ -33,12 +33,12 @@ try{
   ['source sans licence',{credit:'Vue du stade',source:SOURCE}],['licence sans source',{credit:'Vue du stade',license:LICENCE}],
   ['adresses vides',{credit:'Vue du stade',source:'',license:''}],['adresses nulles',{credit:'Vue du stade',source:null,license:null}],
   ['source non HTTPS',{credit:'Vue du stade',source:'http://example.org/x',license:LICENCE}],
- ])assert.throws(()=>analyse(lieu(photo)),/^Error: Pack refusé : /,'enceinte : '+label);
+ ])assert.throws(()=>analyse(lieu(photo)),/^Error: Fichier refusé : /,'enceinte : '+label);
  // 2. Photo de stade de club : crédit seul accepté (les deux adresses absentes ensemble) ; une adresse sans l'autre reste refusée.
  // Décision de Léo du 03/12 sur le mod, test ajusté avec l'accord du directeur.
  assert.ok(analyse({...v4,clubs:[{id:3,photos:{stadium:{asset:'photo-lieu',credit:'Vue du stade'}}}]}).meta,'club : crédit seul accepté');
  for(const photo of [{credit:'Vue du stade',source:SOURCE},{credit:'Vue du stade',license:LICENCE}])
-  assert.throws(()=>analyse({...v4,clubs:[{id:3,photos:{stadium:{asset:'photo-lieu',...photo}}}]}),/^Error: Pack refusé : /,'club : '+Object.keys(photo).join('+'));
+  assert.throws(()=>analyse({...v4,clubs:[{id:3,photos:{stadium:{asset:'photo-lieu',...photo}}}]}),/^Error: Fichier refusé : /,'club : '+Object.keys(photo).join('+'));
  assert.ok(analyse({...v4,clubs:[{id:3,photos:{stadium:{asset:'photo-lieu',credit:'Vue du stade',source:SOURCE,license:LICENCE}}}]}).meta,'club : photo complète acceptée');
  // 3. Carrière réelle : le pack installé est relu, la photo exposée ne porte que le crédit.
  const mode='world-champ',dir=path.join(root,'career');
@@ -58,7 +58,8 @@ try{
   const f=model.calendar.find(x=>x.id===secondary.id);
   assert.deepEqual(Object.keys(f.venuePhoto).sort(),['credit','path'],why+' : crédit seul exposé');
   assert.equal(f.venuePhoto.credit,'Vue du stade',why);assert.ok(fs.existsSync(f.venuePhoto.path),why+' : fichier présent');
-  assert.ok(!model.packs.missing.length,why+' : pack reconnu');
+  assert.equal(model.packs.career,preview.id,why+' : pack reconnu et actif');
+  assert.ok(!Object.hasOwn(model.packs,'missing'),why+' : aucune alerte');
  };
  verifier(m,'pack actif');
  good('shutdown');b.close();b=open();verifier(settle(good('snapshot')),'reprise');

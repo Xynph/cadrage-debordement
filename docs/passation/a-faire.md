@@ -94,6 +94,29 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Contexte : K2 (#1351, fusionnée) et K3 (#1350, en CI). Références mesurées dans [moteur-match.md](moteur-match.md). Restent : ailiers, centres et arrière ont un effet encore faible (à peine −0,4 à −1,6 point à −15 au poste) ; une marge de test étroite (`match-remplacants` 36,7 % pour 35).
 - Critère de fin : élargir l'échantillon de `match-remplacants` à même seuil si le test est instable ; mesurer les 6 saisons Monde après fusion des deux.
 
+### P1-11. Sauvegardes : pertes du dernier secours (lot découpé le 03/12/2026)
+- Contexte : le lot « sauvegardes » (branche `claude/atelier-sauvegardes-suites-20261203`, non fusionnée) a eu quatre relectures NO-GO. Seule sa partie sûre est partie en PR à part (ponctuation, carrière Monde abîmée gardée au démarrage, lecture des anciennes copies d'avant import). Le reste (nettoyage des temporaires, suppression d'emplacements et de doublons, récupération du profil et du journal) attend sur la branche. Dernière relecture : 6 défauts sans outil extérieur, listés ci-dessous, pertes du dernier secours en tête.
+- Pertes du dernier secours :
+  1. Disque plein pendant le rangement après la réouverture d'un club : le jeu annonce la réussite ; après une décision sauvegardée, le doublon apparaît et sa suppression emporte le seul secours du club actif (chemin nouveau sur la branche, `career-slots.cjs` ~l.333).
+  2. Ancien doublon : « Nouvelle carrière », retour avant de choisir un club, puis suppression du doublon : le secours passe de 1 à 0 (**déjà sur `main`**, `career-slots.cjs` ~l.319).
+  3. Principal absent et seul secours illisible un instant : le jeu laisse créer un autre club, dont les sauvegardes effacent le dernier secours du premier (**déjà sur `main`**, même avec un secours lisible ; `worker.cjs` ~l.530).
+- Mauvaise décision reprise :
+  4. Après un recul de l'horloge, le journal identifie la bonne sauvegarde mais le jeu reprend une décision plus ancienne et écarte le journal (`worker.cjs` ~l.525).
+  5. Ancien journal de match, disque plein après son archivage : au second clic, le jeu reprend une décision plus ancienne ; la dernière ne reste que dans l'archive (`worker.cjs` ~l.1988).
+- Affichage :
+  6. Rangement interrompu puis préférence restaurée hors du jeu : après une décision sauvegardée, le même club apparaît à la fois actif et rangé (`career-slots.cjs` ~l.128).
+- Relevés par la relecture de la petite PR (**déjà sur `main`**) :
+  7. Ancienne carrière au principal, club Monde 102 seulement dans le secours : accueil vide, et créer le club 103 fait passer les copies du 102 de une à zéro (`worker.cjs` ~l.896, écriture du secours).
+  8. Toute première écriture au-delà du plafond : « La dernière sauvegarde est conservée. » s'affiche alors qu'aucune sauvegarde n'existe (`profile-safety.cjs` ~l.14).
+- Relevés par atelier-ecrans (**déjà sur `main`**, non mesurés) :
+  9. **À traiter en tête du prochain lot sauvegardes** : sauvegarde de secours verrouillée pendant un changement de carrière : le changement reste partiel, le moteur charge la carrière B alors que l'écran montre A ; une action pourrait alors débiter B.
+  10. Coupure pendant le rangement d'une carrière : un doublon reste.
+- Le jeu annonce "8 copies" de sécurité ; huit vraies copies Monde dépasseraient sans doute 256 Mio : à mesurer (signalé, non mesuré).
+- Risques rares avec un outil extérieur qui restaure un fichier dans une fenêtre étroite : principal remplacé entre la comparaison et la suppression du temporaire (`profile-safety.cjs` ~l.222) ; carrière restaurée juste après le dernier contrôle de confirmation (`worker.cjs` ~l.1233).
+- Texte à ne pas reprendre tel quel : « Reprendre la dernière sauvegarde lisible ? » promet un ordre que le moteur ne garantit pas.
+- Faire : petites PR, **une perte à la fois**, en commençant par 1 à 3 ; pour chacune, un test rouge sur `main` (ou sur la branche) puis vert, et une contre-relecture. Rapport complet : relecture n°4 du 03/12/2026 (atelier Codex).
+- Critère de fin : les 6 scénarios sont couverts par des tests verts et aucune contre-relecture ne trouve de perte du dernier secours sans outil extérieur.
+
 ## P2 — Écrans, charte, résolutions
 
 ### P2-1. Audit des écrans non touchés depuis 10 jours
@@ -176,3 +199,16 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - Agenda : la petite fenêtre d'un match écrit « 25 – 19 » puis « D 19 – 25 » ; les bandes du sélectionneur n'affichent pas l'année ; à 1920×1080 et plus un club garde Compétitions › Calendrier (à confirmer par Léo s'il veut l'agenda).
 - Gabi : sur les écrans denses la bulle ouverte au clic passe sur des lignes de la page ; les raccourcis de navigation peuvent rester bloqués tant qu'une infobulle est affichée (`navigation_controller._has_popup`) ; pas d'art pour « pointer du doigt » ni pour la joie ; ovale du médaillon doré ou crème : Léo n'a pas répondu.
 - Données : de vrais noms de stades s'affichent (liste des clubs, calendrier de sélection) : traité à part par le directeur.
+
+### P3. Composition (#1521), reporté (03/12/2026)
+- À 2560×1440, le texte des listes ouvertes reste un peu petit (Composition, Club > Staff, Déléguer le match).
+- La phrase « Choisis 15 titulaires et 8 remplaçants. » (`sheetErrors`), plus visible désormais au premier match d'une carrière neuve (feuille vide en « Je fais moi-même »), est à raccourcir.
+- À 1280×720, la plaque du COUP D'ENVOI affiche « … » à la place de « Entrée ».
+- En « Je fais moi-même », quand une place de titulaire est impossible (impasse), un pro déjà placé au banc reste figé et un jeune du centre démarre à ce poste : à arbitrer par le créateur.
+- League One (clubs qui inscrivent leurs joueurs), impasse de quota en « Je fais moi-même » (moins de 14 A-1 disponibles, aucune feuille légale possible, appel d'espoir refusé au manager) : comportement d'avant la composition conservé (décision du directeur, 03/12/2026). Au coup d'envoi, le staff refait la feuille et inscrit d'urgence un jeune du centre en A-1 par place vide (« Renfort du centre »). À faire : 1) vérifier la règle officielle de la League One sur la source (inscription d'urgence possible ou non) ; 2) faire décider la forme par le créateur (piste du directeur : le manager appelle lui-même le jeune d'urgence, le staff ne touche à rien).
+- Accueil à 1280×720 après un changement de résolution (jeu lancé plus grand puis réduit) : « Nouvelle carrière » et « Reprendre la carrière » sortent de l'écran, l'Accueil n'étant pas remis en page (vu en simulation, `root.size`, à confirmer sur une vraie fenêtre ; lancé directement à 1280×720, les boutons sont visibles). `accueil_canvas.gd` est aussi touché par des branches d'atelier-écrans non fusionnées.
+
+### P3. Restes de la négociation rompue (03/12/2026)
+- Page contrat : un vieux dossier refusé affiche « Fermé jusqu’à demain » indéfiniment (`transfert_contrat.gd`, pastille de refus).
+- Même page : la pastille dit « demain », sa bulle « prochaine journée » ; à accorder.
+- Tableau du Recrutement : la ligne d’un joueur rompu dit encore « Approcher » (`recruitment_lignes.gd`) ; le clic mène à la discussion fermée.

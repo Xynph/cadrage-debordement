@@ -29,7 +29,7 @@ static func _allocation(card: Panel, app: Control, finance: Dictionary, largeur:
 	# Deux mesures salariales distinctes : la charge versée (avec cotisations, comme l'écran Club) et les salaires des contrats.
 	if app.model.has("figures"):
 		var payroll := P.payroll(app.model)
-		Pieces.tuile(card, Rect2(22, 296, 190, 66), G.salary_amount(payroll.players_weekly), "joueurs", Pieces.BLEU, "FinancePlayersPayroll", 26, "Salaires des joueurs, hors cotisations", "", false, func(): F._open_wages(app, false))
+		Pieces.tuile(card, Rect2(22, 296, 190, 66), G.salary_amount(payroll.players_weekly), "joueurs " + G.salary_period(true), Pieces.BLEU, "FinancePlayersPayroll", 26, "Salaires des joueurs, hors cotisations", "", false, func(): F._open_wages(app, false))
 	Pieces.tuile(card, Rect2(22 + (200 if app.model.has("figures") else 0), 296, 140, 66), "%d" % remaining, "semaines prévues", Pieces.TURQUOISE, "FinanceForecastWeeks", 26, "Engagements connus · prévision sur %d sem." % remaining, "", false, func(): F._vers(app, "budget"))
 	# Un seul bouton ivoire par écran : sur l'onglet Budget, c'est « Ouvrir les décisions financières » ; ici un lien.
 	var sur_budget := F._onglet_courant(app) == "budget"
@@ -109,14 +109,15 @@ static func _season_budget(card: Panel, budget: Dictionary, largeur: float, y: f
 	var envelope := float(owner.get("enveloppe",0))
 	var libelle := str(owner.get("libelle","—"))
 	var comble := "%s : comble jusqu’à %s de pertes cette saison" % [libelle, U.amount(envelope)] if envelope > 0.0 else "%s : aucune perte comblée, chaque euro dépensé doit être gagné" % libelle
-	var salaires := "Masse salariale : %s par an" % U.amount(budget.get("masseSalariale"))
+	var masse: Variant = F._annual_to_weekly(budget.get("masseSalariale"))
+	var salaires := "Masse salariale : %s" % G.salary(masse)
 	var resultat: Variant = budget.get("resultatPrevu")
 	var prevu := "Saison prévue : recettes %s · charges %s · résultat %s" % [U.amount(budget.get("recettesPrevues")),U.amount(budget.get("chargesPrevues")),U.amount(resultat)]
 	var fine := float(budget.get("amendePrevue",0))
 	var prime: Variant = budget.get("primeClassementPrevue")
 	var tuiles: Array = [
 		[U.amount(envelope), libelle, Charte.CONFIANCE, "FinanceSeasonBudgetOwner", comble, func(): F._vers(app, "cash"), "shield"],
-		[U.amount(budget.get("masseSalariale")), "Masse / an", Pieces.BLEU, "FinanceSeasonBudgetPayroll", salaires, func(): F._open_wages(app, false), "people"],
+		[G.salary_amount(masse), "Masse " + G.salary_period(true), Pieces.BLEU, "FinanceSeasonBudgetPayroll", salaires, func(): F._open_wages(app, false), "people"],
 		[("+" if resultat != null and float(resultat) > 0.0 else "") + U.amount(resultat), "Résultat prévu", Pieces.VERT if resultat != null and float(resultat) >= 0.0 else (Pieces.ROUGE if resultat != null else Charte.IVOIRE), "FinanceSeasonBudgetResult", prevu, func(): F._vers(app, "cash"), "rating"],
 	]
 	if fine > 0.0:
@@ -134,13 +135,21 @@ static func _season_budget(card: Panel, budget: Dictionary, largeur: float, y: f
 	var ligne := y + 96.0
 	var reperes: Array = []
 	if budget.get("plafondSalarial") != null:
-		reperes.append(["Plafond %s · marge %s" % [U.amount(budget.plafondSalarial), U.amount(budget.get("margePlafond"))], "shield", "FinanceSeasonBudgetCap", "Plafond salarial de la ligue %s, marge %s" % [U.amount(budget.plafondSalarial), U.amount(budget.get("margePlafond"))], Pieces.VERT if float(budget.get("margePlafond", 0)) >= 0.0 else Pieces.ROUGE])
+		var plafond := G.salary(F._annual_to_weekly(budget.plafondSalarial))
+		var marge := G.salary_gap(F._annual_to_weekly(budget.get("margePlafond")))
+		reperes.append(["Plafond %s · marge %s" % [plafond, marge], "shield", "FinanceSeasonBudgetCap", "Plafond salarial de la ligue %s, marge %s" % [plafond, marge], Pieces.VERT if float(budget.get("margePlafond", 0)) >= 0.0 else Pieces.ROUGE])
 	if budget.get("limiteRecettes") != null:
-		reperes.append(["52 %% recettes %s · marge %s" % [U.amount(budget.limiteRecettes), U.amount(budget.get("margeRecettes"))], "shield", "FinanceSeasonBudgetRevenueLimit", "Limite de 52 %% des recettes %s, marge %s" % [U.amount(budget.limiteRecettes), U.amount(budget.get("margeRecettes"))], Pieces.VERT if float(budget.get("margeRecettes", 0)) >= 0.0 else Pieces.ROUGE])
+		var limite := G.salary(F._annual_to_weekly(budget.limiteRecettes))
+		var marge := G.salary_gap(F._annual_to_weekly(budget.get("margeRecettes")))
+		reperes.append(["Limite 52 %% · %s · marge %s" % [limite, marge], "shield", "FinanceSeasonBudgetRevenueLimit", "Limite salariale à 52 %% des recettes : %s, marge %s" % [limite, marge], Pieces.VERT if float(budget.get("margeRecettes", 0)) >= 0.0 else Pieces.ROUGE])
 	reperes.append(["Recettes %s" % U.amount(budget.get("recettesPrevues")), "arrow", "FinanceSeasonBudgetIncome", "Recettes prévues sur la saison", Pieces.VERT])
 	reperes.append(["Charges %s" % U.amount(budget.get("chargesPrevues")), "arrow", "FinanceSeasonBudgetCosts", "Charges prévues sur la saison", Pieces.ROUGE])
 	for repere: Array in reperes:
-		if x + Pieces.largeur_pastille(repere[0], repere[1]) > largeur - 25.0: break
+		# En petite fenêtre les repères passent sur une seconde ligne : aucun ne disparaît.
+		if x > 25.0 and x + Pieces.largeur_pastille(repere[0], repere[1]) > largeur - 25.0:
+			x = 25.0
+			ligne += 40.0
+		if ligne + 34.0 > 600.0: break # hauteur de la carte « Engagements et investissements »
 		x += Pieces.pastille(card, x, ligne, repere[0], repere[1], repere[2], repere[3], repere[4], Charte.PANNEAU_3, func(): F._vers(app, "cash")) + 10.0
 
 static func _budget(app: Control, canvas: Control, zone: Rect2, finance: Dictionary) -> void:
@@ -183,5 +192,5 @@ static func _budget(app: Control, canvas: Control, zone: Rect2, finance: Diction
 	Brique._bouton(decisions, Rect2(25, suite + 10, 440, 46), "OUVRIR LES DÉCISIONS FINANCIÈRES", func(): F._strategy(app), "ivoire", "arrow", "FinanceBudgetDecisions")
 	if finance.get("budget") is Dictionary: _season_budget(decisions, finance.budget, largeur, suite + 100.0, app)
 	var bas := y0 + 616.0
-	_allocation(Brique._panneau(canvas, Rect2(x, bas, 800, F.BAS - bas), "Répartition des charges connues", "FinanceAllocation", "par semaine"), app, finance, 800)
+	_allocation(Brique._panneau(canvas, Rect2(x, bas, 800, F.BAS - bas), "Répartition des charges connues", "FinanceAllocation", "Parts hebdomadaires"), app, finance, 800)
 	_due(Brique._panneau(canvas, Rect2(x + 816, bas, largeur - 816, F.BAS - bas), "Prochaines échéances", "FinanceDue"), app, finance, largeur - 816)

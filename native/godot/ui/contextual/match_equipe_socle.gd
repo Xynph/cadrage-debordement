@@ -45,6 +45,7 @@ var _veut_reprise := false
 ## Commande envoyée depuis la fenêtre, en attente de la réponse du moteur, et message à montrer ensuite.
 var _attente := ""
 var _succes := ""
+const STAFF_TRANSMIS := "Consignes du staff transmises."
 ## Le message commence par un nom d'équipe en majuscules : on n'en met jamais la 1re lettre en minuscule.
 var _succes_nom := false
 var _message := ""
@@ -214,7 +215,7 @@ func _envoyer_consigne(axe: String, valeur: String) -> void:
 func appliquer_staff() -> void:
 	if app._command("appliquer_staff", {}):
 		_attente = "staff"
-		_succes = "Consignes du staff appliquées."
+		_succes = STAFF_TRANSMIS
 	_cle = ""
 	_rafraichir()
 

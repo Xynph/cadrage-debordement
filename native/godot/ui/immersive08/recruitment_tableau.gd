@@ -26,7 +26,8 @@ func _columns_for(players: Array) -> Array:
 	if avec_attributs:
 		for attribut: Array in [["touche", "TOUCHE"], ["melee", "MÊLÉE"], ["gratt", "GRATT."], ["plaq", "PLAQ."]]: definitions.append([attribut[0], attribut[1], "", 80 if dense else 70, 2])
 	if avec_fin: definitions.append(["fin", "FIN", "", 76, 2])
-	definitions.append_array([["indemnite", "INDEMN." if dense else "INDEMNITÉ", "Prime", 116 if dense else 140, 2], ["salaire", "SAL. / SEM." if dense else "SALAIRE / SEM.", "Salaire", 146 if dense else 150, 2]])
+	var titre_salaire := ("SAL. " if dense else "SALAIRE ") + G.salary_period(true).to_upper()
+	definitions.append_array([["indemnite", "INDEMN." if dense else "INDEMNITÉ", "Prime", 116 if dense else 140, 2], ["salaire", titre_salaire, "Salaire", 146 if dense else 150, 2]])
 	var colonnes: Array = [{"id":"suivi", "titre":"★", "tri":"Suivi", "x":8.0, "w":44.0, "align":0}]
 	var x := 128.0
 	var ecart := 14.0

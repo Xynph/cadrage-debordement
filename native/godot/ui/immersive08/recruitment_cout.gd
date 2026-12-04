@@ -36,6 +36,9 @@ func _cout() -> void:
 		bouton_nom.size.x = C.px(minf(430.0, minf(minf(largeur_nom, 420.0) + 8.0, 474.0 - (t + 4.0) / C.density)))
 		if C.dense(): info_nom.position.y = (bouton_nom.size.y - t) / 2.0
 	var statut: String = {"counter":"contre-offre reçue", "withdrawn":"discussion rompue", "signed":"contrat signé"}.get(str(player.get("negotiation", {}).get("status", "")) if player.get("negotiation") is Dictionary else "", "avant négociation")
+	# Joueur libre : la rupture vit dans les affaires et le devis, plus dans l'ancienne « négociation ».
+	var rompue: bool = load("res://ui/immersive08/transfert_kit.gd").rompue_libre(app, player_id)
+	if rompue: statut = "discussion rompue"
 	var detail := "%s · %s ans · %s" % [str(player.get("pos", "—")), G.n(player.get("age", "—")), statut]
 	# Poste long à petite taille : « avant négociation » (l'état par défaut) s'efface plutôt que de couper la ligne.
 	if statut == "avant négociation" and Kit.largeur(detail, 18 if C.density >= .75 else 16) > 466.0:
@@ -82,7 +85,7 @@ func _cout() -> void:
 	var max_years := int(player.get("maxYears", 0))
 	var annees := "%s–%s" % [G.n(player.get("minYears", 1)), G.n(max_years)] if max_years > 1 else "1" if max_years == 1 else "—"
 	var negociation: Variant = player.get("negotiation")
-	var reprise: bool = negociation is Dictionary and str(negociation.get("status", "")) == "withdrawn"
+	var reprise: bool = rompue or (negociation is Dictionary and str(negociation.get("status", "")) == "withdrawn")
 	var offre_ouverte: bool = not (app.waiting or (not player.get("available", false) and not reprise) or not app._live().is_empty())
 	var vers_offre := Callable(self, "_approcher").bind(player) if offre_ouverte else Callable()
 	# Coût de l'offre en tuiles : salaire demandé, durée, masse salariale sur la durée, frais d'observation.
@@ -104,7 +107,7 @@ func _cout() -> void:
 		var tuile_observation := Pieces.tuile(cost, Rect2(1644, tuile_y, 112, 62), frais_valeur, frais_delai, Pieces.TURQUOISE, "RecruitmentCostObservation", 24, "", "search")
 		tuile_observation.tooltip_text = "Observer : %s · %s" % [G.euros(scouting.get("cost", 0)), frais_delai]
 	# Actions : principale (ivoire plein, un seul aplat par écran hors « Continuer »), puis pastilles icône + mot court.
-	var consultation: bool = player.get("negotiation", {}).get("status", "") == "withdrawn" if player.get("negotiation") is Dictionary else false
+	var consultation := reprise
 	var observable := player.get("scouting") is Dictionary and not Observation.reason(app, player) == "Joueur de ton club"
 	var principal := Kit.bouton_ivoire(cost, C.reach_rect(Rect2(1790, 14, 410, 44)), "Consulter la discussion" if consultation else "Approcher le joueur", func(): _approcher(player), "OfferRecruitment")
 	principal.set_meta("player_id", player_id)

@@ -315,8 +315,8 @@ static func _display_order(app: Control, visible: Array, state: Dictionary) -> D
 	return {"items":ordered, "pinned":pinned.size()}
 
 ## Lignes de la liste : fils regroupés, et courriers d'information identiques consécutifs (même expéditeur, même objet,
-## même jour) réunis en une ligne « ×N » représentée par le plus récent (`members` : identifiants réunis).
-static func _entries(app: Control, items: Array, pinned: int, oldest_first: bool) -> Array:
+## même jour) réunis en une ligne « ×N » (`members` : identifiants réunis). La lettre sélectionnée représente son groupe.
+static func _entries(app: Control, items: Array, pinned: int, oldest_first: bool, selected_id: String = "") -> Array:
 	var pinned_ids := items.slice(0, pinned).map(func(message: Dictionary): return message.id)
 	var result: Array = []
 	for group: Dictionary in Reading.groups(items):
@@ -331,8 +331,13 @@ static func _entries(app: Control, items: Array, pinned: int, oldest_first: bool
 	for entry: Dictionary in result:
 		entry.collapsed = entry.single and entry.messages.size() > 1
 		if entry.collapsed:
-			var representative: Dictionary = entry.messages[-1] if oldest_first else entry.messages[0]
-			representative.members = entry.messages.map(func(message: Dictionary): return str(message.id))
+			var grouped: Array = entry.messages
+			var member_ids := grouped.map(func(message: Dictionary): return str(message.id))
+			var selected_index := member_ids.find(selected_id)
+			var representative: Dictionary = grouped[-1] if oldest_first else grouped[0]
+			if selected_index >= 0:
+				representative = grouped[selected_index]
+			representative.members = member_ids
 			entry.messages = [representative]
 	return result
 
@@ -359,6 +364,18 @@ static func display_order(app: Control) -> Array:
 	for entry: Dictionary in _entries(app, order.items, int(order.pinned), state.oldest_first): result.append_array(entry.messages)
 	return result
 
+## Une lettre ouverte depuis le Bureau reste accessible malgré les filtres et les fils repliés.
+static func open_message(app: Control, id: String) -> void:
+	var state := _state(app)
+	for message: Dictionary in _messages(app):
+		if message.id != id: continue
+		if state.category != message.category: state.category = "Tous"
+		if not _visible(message, state): state.folder = 3 if state.marks.get(id, {}).get("archived", false) else 0
+		state.expanded_threads[Reading.thread_key(message)] = true
+		break
+	state.selected = id
+	app._navigate("Réception")
+
 ## Prochain message non lu, dans l'ordre d'affichage de la boîte (priorités en tête, jours, fils, lignes « ×N »).
 ## Dictionnaire vide s'il n'en reste aucun. Sert au raccourci Espace (ui/raccourcis_clavier.gd).
 static func next_unread(app: Control, skip_id: String = "") -> Dictionary:
@@ -384,6 +401,20 @@ static func open_next_unread(app: Control, skip_id: String = "") -> bool:
 	if app.route == "Réception": app._render()
 	else: app._navigate("Réception")
 	return true
+
+## Vue « À faire » : courrier qui suit `id` dans la file affichée (au bout de la file : le premier restant) ; {} s'il n'en
+## reste aucun. À lire AVANT d'envoyer la réponse, tant que `id` est encore dans la file.
+static func suivant_a_faire(app: Control, id: String) -> Dictionary:
+	var state := _state(app)
+	var visible := _messages(app).filter(func(message: Dictionary): return _visible(message, state) and Reading.status(message, app.model).key == "todo")
+	if state.oldest_first: visible.reverse()
+	var order := _display_order(app, visible, state)
+	var file: Array = []
+	for entry: Dictionary in _entries(app, order.items, int(order.pinned), state.oldest_first): file.append_array(entry.messages)
+	var rang := file.find_custom(func(message: Dictionary): return message.id == id)
+	for message: Dictionary in file.slice(rang + 1) + file.slice(0, maxi(rang, 0)):
+		if message.id != id: return message
+	return {}
 
 ## Courriers d'information non lus parmi `messages` : jamais une décision (« À faire », « En attente »),
 ## ni une priorité (invitation de presse ou avis de calendrier en attente, courrier de sélection).
@@ -483,11 +514,10 @@ static func build(app: Control) -> Control:
 	var visible := unfiltered.filter(func(message: Dictionary): return state.activity_filter == "all" or Reading.status(message, app.model).key == state.activity_filter)
 	if state.oldest_first: visible.reverse()
 	var order := _display_order(app, visible, state)
-	var entries := _entries(app, order.items, int(order.pinned), state.oldest_first)
+	var entries := _entries(app, order.items, int(order.pinned), state.oldest_first, str(state.selected))
 	visible = []
 	for entry: Dictionary in entries:
 		visible.append_array(entry.messages)
-		if entry.collapsed and state.selected in entry.messages[0].members: state.selected = entry.messages[0].id
 	if not visible.any(func(message: Dictionary): return message.id == state.selected):
 		var ordinary := visible.filter(func(message: Dictionary): return not message.has("press_invitation"))
 		state.selected = "" if ordinary.is_empty() else ordinary[0].id

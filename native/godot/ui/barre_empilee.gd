@@ -21,9 +21,12 @@ func _init(p_parts: Array = []) -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	custom_minimum_size = Vector2(C.px(260), C.px(34 + 12 + 26))
 	var lignes := PackedStringArray()
-	for part: Dictionary in parts: lignes.append("%d %s" % [int(part.get("valeur", 0)), str(part.get("libelle", ""))])
+	for part: Dictionary in parts: lignes.append(_legende(part))
 	tooltip_text = " · ".join(lignes)
 	accessibility_name = tooltip_text
+
+func _legende(part: Dictionary) -> String:
+	return "%s %s" % [str(part.get("affichage", int(part.get("valeur", 0)))), str(part.get("libelle", ""))]
 
 func _total() -> int:
 	var t := 0
@@ -58,7 +61,7 @@ func _draw() -> void:
 			var w := size.x * float(v) / float(total)
 			var r := Rect2(x, 0, w, h)
 			_peindre(r, i % 3, parts[i].get("couleur"))
-			var t := str(v)
+			var t := str(parts[i].get("affichage", v))
 			var l := C.EXTRA_BOLD.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
 			if w >= l + C.px(16):
 				draw_string(C.EXTRA_BOLD, Vector2(x + (w - l) * .5, h * .5 + corps * .36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Charte.ENCRE)
@@ -72,6 +75,6 @@ func _draw() -> void:
 	for i in parts.size():
 		_peindre(Rect2(lx, y + 2.0, cote, cote), i % 3, parts[i].get("couleur"))
 		lx += cote + C.px(8)
-		var t := "%d %s" % [int(parts[i].get("valeur", 0)), str(parts[i].get("libelle", ""))]
+		var t := _legende(parts[i])
 		draw_string(C.BOLD, Vector2(lx, y + cote), t, HORIZONTAL_ALIGNMENT_LEFT, -1, petit, Charte.IVOIRE_2)
 		lx += C.BOLD.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, petit).x + C.px(26)

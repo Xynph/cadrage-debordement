@@ -101,7 +101,7 @@ func _strip() -> void:
 		var salaire: Variant = p.get("salary")
 		var fin_contrat := _saison_courte(season + 1)
 		if salaire is int or salaire is float:
-			x_tuile += Pastilles.poser(strip, Pastilles.tuile(Pastilles.euros_courts(salaire), "par semaine", Pastilles.BLEU, Charte.PANNEAU_2, 26, "AcademyContractSalary", false, _ouvrir_fiche.bind(p)), x_tuile, 12) + 8.0
+			x_tuile += Pastilles.poser(strip, Pastilles.tuile(G.salary_amount(salaire), G.salary_period(), Pastilles.BLEU, Charte.PANNEAU_2, 26, "AcademyContractSalary", false, _ouvrir_fiche.bind(p)), x_tuile, 12) + 8.0
 		x_tuile += Pastilles.poser(strip, Pastilles.tuile(fin_contrat, "fin du contrat", Pastilles.TURQUOISE, Charte.PANNEAU_2, 26, "AcademyContractEnd", false, _ouvrir_fiche.bind(p)), x_tuile, 12) + 8.0
 		for enfant in strip.get_children():
 			if enfant.name in ["AcademyContractSalary", "AcademyContractEnd"]: (enfant as Control).tooltip_text = texte_contrat
@@ -121,7 +121,7 @@ func _strip() -> void:
 			var annees := i + 1
 			var libelle := "%d saison%s · %s" % [annees, "s" if annees > 1 else "", G.salary(salaires[i])]
 			# Sous 1920 × 1080 (plancher des polices), forme courte pour tenir dans le bandeau ; le détail reste en infobulle.
-			if C.density < .7: libelle = "%d an%s · %s" % [annees, "s" if annees > 1 else "", G.salary(salaires[i]).replace(" /sem.", "")]
+			if C.density < .7: libelle = "%d an%s · %s" % [annees, "s" if annees > 1 else "", G.salary(salaires[i])]
 			var offre := Kit.lien(strip, Rect2(offre_x, offre_y, 0, 34), libelle + " →", func(): _confirmer_promotion(p, annees, salaires[annees - 1]), "AcademyOfferYears" + str(annees), 18)
 			offre.disabled = pathway.get("locked", false) or not pathway.get("promotionAvailable", false) or app.waiting
 			offre.tooltip_text = "Premier contrat professionnel de %d saison%s" % [annees, "s" if annees > 1 else ""]

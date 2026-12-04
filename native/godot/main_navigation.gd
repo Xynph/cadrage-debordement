@@ -144,6 +144,7 @@ static func primary_tooltip(m: Control) -> String:
 	if m.connection_error and m.bridge.child_pid <= 0: return "Moteur arrêté : un clic le relance, la carrière reprend à sa dernière sauvegarde."
 	if not ActionObligatoire.en_attente(m.model).is_empty(): return "Courrier"
 	var nom := CareerProgression.tooltip_for(continue_name(m))
+	if nom == "Composition": return str(m._daily_progression().get("tooltip", nom))
 	if not nom.is_empty(): return nom
 	if m._live().is_empty() and Immersive.Selections.current_fixture(m.model).is_empty() and not m.model.get("meta", {}).get("canAdvanceSeason", false):
 		var daily: Dictionary = m._daily_progression()

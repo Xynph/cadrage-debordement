@@ -3,15 +3,17 @@ extends SceneTree
 ## - première fois : « Nouvelle carrière » en pilule dorée pleine (seul aplat doré), chiffres du monde lus du pack ;
 ## - carrière en cours : « Reprendre la carrière » en or (seule exception hors coque), nom du club, classement et prochain
 ##   match lus du modèle ; classement et prochain match ouvrent leur page ;
-## - tout ce qui a l'air cliquable agit ; Paramètres, Crédits et Mes carrières sont des écrans (aucune Window ouverte) ;
-##   « ← Accueil » et Échap reviennent ; Nouvelle carrière ouvre le choix du club.
-## Imprime une ligne ACCUEIL_DA {checks, failures}. Captures (rendu graphique) : CD_ACCUEIL_DA_CAPTURES=<dossier>, CD_ACCUEIL_DA_SIZE=LxH.
+## - Paramètres et Personnalisation ouvrent deux onglets du même écran, Crédits et Mes carrières leur propre page ;
+##   retour et Échap ramènent à l'Accueil ; la préférence de création absente laisse les étapes accessibles.
+## Imprime ACCUEIL_DA {checks, failures, captures}. CD_ACCUEIL_DA_CAPTURES=<dossier> active les captures graphiques.
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
+const ONGLET_PACKS := "Personnalisation"
 var app: Control
 var checks := 0
 var failures: Array[String] = []
 var capture_dir := OS.get_environment("CD_ACCUEIL_DA_CAPTURES")
+var captures: Array[String] = []
 
 func _initialize() -> void: call_deferred("run")
 
@@ -54,10 +56,14 @@ func regler_rendez_vous() -> void:
 func node(name: String) -> Control:
 	return app.root_content.find_child(name, true, false) as Control if is_instance_valid(app.root_content) else null
 
-func shot(name: String) -> void:
+func shot(name: String, taille := Vector2i.ZERO) -> void:
 	if capture_dir.is_empty() or DisplayServer.get_name() == "headless": return
 	DirAccess.make_dir_recursive_absolute(capture_dir)
-	check(root.get_texture().get_image().save_png(capture_dir.path_join(name + ".png")) == OK, "Capture " + name)
+	var image := root.get_texture().get_image()
+	if taille != Vector2i.ZERO: check(image.get_size() == taille, "Dimensions de la capture " + name)
+	var ecrite := image.save_png(capture_dir.path_join(name + ".png")) == OK
+	check(ecrite, "Capture " + name)
+	if ecrite: captures.append(name)
 
 func windows() -> Array:
 	return app.find_children("*", "Window", true, false).filter(func(w: Node) -> bool: return (w as Window).visible)
@@ -108,6 +114,12 @@ func home() -> void:
 	app._navigate("Accueil")
 	await settle(8)
 
+func taille_fenetre(taille: Vector2i) -> void:
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+	root.size = taille
+	await settle()
+	check(root.size == taille, "Fenêtre aux dimensions demandées · %dx%d" % [taille.x, taille.y])
+
 func key(code: Key) -> void:
 	var event := InputEventKey.new()
 	event.keycode = code
@@ -116,7 +128,7 @@ func key(code: Key) -> void:
 	await settle()
 
 func sub_pages() -> void:
-	for pair in [["EntryCredits", "AccueilSousPage_credits", "Crédits"], ["EntrySettings", "AccueilSousPage_parametres", "Paramètres"], ["EntryCareerSlots", "AccueilSousPage_carrieres", "Mes carrières"]]:
+	for pair in [["EntryCredits", "AccueilSousPage_credits", "Crédits"], ["EntryCareerSlots", "AccueilSousPage_carrieres", "Mes carrières"]]:
 		await home()
 		check(press(pair[0]), "%s : le lien agit" % pair[2])
 		await settle(8)
@@ -128,7 +140,6 @@ func sub_pages() -> void:
 			var text := node("CreditsText") as RichTextLabel
 			check(text != null and not text.get_parsed_text().strip_edges().is_empty(), "Crédits : le texte est lu des données")
 			shot("accueil-credits")
-		if pair[0] == "EntrySettings": check(node("PreferencesPage") != null, "Paramètres : les réglages sont dans la page")
 		if pair[0] == "EntryCareerSlots": check(node("CareerSlotsNew") != null, "Mes carrières : nouvelle carrière proposée dans la page")
 		check(press("AccueilRetour"), "%s : retour" % pair[2])
 		await settle(8)
@@ -140,6 +151,217 @@ func sub_pages() -> void:
 		await key(KEY_ESCAPE)
 		await settle(8)
 		check(rouvert and node("EntryCareerCard") != null, "%s : Échap revient au menu (rouvert %s, meta %s, attente %s, voile %s)" % [pair[2], str(rouvert), str(app.get_meta("accueil_sub", "")), str(app.waiting), str(app.command_wait_overlay.blocks_input())])
+
+func onglet_actif(onglets: TabContainer) -> String:
+	return onglets.get_tab_title(onglets.current_tab) if onglets != null and onglets.current_tab >= 0 else ""
+
+func verifier_cadre_parametres(onglets: TabContainer, entree: String) -> void:
+	var zone := app.get_global_rect()
+	var surface := node("AccueilSurface")
+	var retour := node("AccueilRetour")
+	var barre := onglets.get_tab_bar()
+	check(surface != null and zone.encloses(surface.get_global_rect()), entree + " : panneau entier dans l'écran")
+	check(retour != null and zone.encloses(retour.get_global_rect()), entree + " : bouton Accueil entier dans l'écran")
+	check(zone.encloses(barre.get_global_rect()), entree + " : barre d'onglets entière dans l'écran")
+	for index in onglets.get_tab_count():
+		check(Rect2(Vector2.ZERO, barre.size).encloses(barre.get_tab_rect(index)), entree + " : onglet entier · " + onglets.get_tab_title(index))
+
+func verifier_largeur(controle: Control) -> void:
+	if controle == null: return
+	var rectangle := controle.get_global_rect()
+	var defile := controle.get_parent()
+	while defile != null and not defile is ScrollContainer:
+		defile = defile.get_parent()
+	var cadre := (defile as ScrollContainer).get_global_rect() if defile != null else app.get_global_rect()
+	check(rectangle.position.x >= cadre.position.x and rectangle.end.x <= cadre.end.x, "%s : commande entière en largeur" % controle.name)
+
+func pack_pages(taille_capture := Vector2i.ZERO, verifier_reponse := false) -> void:
+	var portee := "CARRIÈRE EN COURS  /  MONDE" if app._has_career() else "NOUVELLE CARRIÈRE  /  MONDE"
+	var dimensions := "%dx%d" % [root.size.x, root.size.y]
+	var premiere_vue: Array[String] = []
+	for entree: String in ["EntrySettings", "EntryPacks"]:
+		await home()
+		check(press(entree), entree + " : le lien agit")
+		await wait_engine()
+		var onglets := node("PreferencesTabs") as TabContainer
+		var retour := node("AccueilRetour") as Button
+		var titre_attendu := "Confort" if entree == "EntrySettings" else ONGLET_PACKS
+		check(node("AccueilSousPage_parametres") != null and node("PreferencesPage") != null and app.route == "Accueil", entree + " : les réglages sont dans la page Paramètres de l'Accueil")
+		check(onglet_actif(onglets) == titre_attendu, entree + " : ouvre l'onglet « " + titre_attendu + " »")
+		check(windows().is_empty(), entree + " : aucune Window ouverte")
+		check(retour != null and retour.text == "← Accueil", entree + " : bouton Retour présent")
+		check(retour != null and retour.focus_mode == Control.FOCUS_ALL and retour.has_focus(), entree + " : focus clavier sur le retour")
+		if onglets != null: verifier_cadre_parametres(onglets, entree + " · " + dimensions)
+		if entree == "EntrySettings":
+			check(onglets != null and onglets.current_tab == 0, "Paramètres : premier onglet sélectionné")
+			var volume := node("PreferencesVolume") as SpinBox
+			var calme := node("PreferencesMotion") as CheckButton
+			check(volume != null and volume.is_visible_in_tree() and volume.editable, "Paramètres : son accessible")
+			check(calme != null and calme.is_visible_in_tree() and not calme.disabled, "Paramètres : mode calme accessible")
+			var libelles := app.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text == "Volume global")
+			check(libelles.size() == 1 and (libelles[0] as Label).get_theme_color("font_color").get_luminance() > 0.5, "Paramètres : libellés lisibles sur le fond sombre")
+			verifier_largeur(volume)
+			verifier_largeur(calme)
+			if taille_capture != Vector2i.ZERO: shot("accueil-parametres-" + dimensions, taille_capture)
+			if onglets != null:
+				for index in onglets.get_tab_count():
+					if onglets.get_tab_title(index) == ONGLET_PACKS:
+						onglets.current_tab = index
+						break
+			await settle()
+			if verifier_reponse:
+				var avant := onglets.get_instance_id() if is_instance_valid(onglets) else 0
+				var reponse := await command("snapshot")
+				onglets = node("PreferencesTabs") as TabContainer
+				check(reponse and not app.waiting and onglets != null and onglets.get_instance_id() != avant, "Le moteur a réellement redessiné la page Paramètres")
+				check(app.route == "Accueil" and onglet_actif(onglets) == ONGLET_PACKS, "La réponse du moteur conserve la page et l'onglet Personnalisation")
+		var page := node("CarnetPacks")
+		check(page != null and page.is_visible_in_tree() and onglet_actif(onglets) == ONGLET_PACKS, entree + " : la vue existante est affichée dans l'onglet")
+		var importer := node("PackImportZip") as Button
+		var base := node("PackUseBase") as Button
+		check(importer != null and importer.is_visible_in_tree() and not importer.disabled, entree + " : import disponible")
+		check(base != null and base.is_visible_in_tree() and base.disabled, entree + " : le jeu de base déjà actif ne peut pas être choisi à nouveau")
+		verifier_largeur(importer)
+		verifier_largeur(base)
+		var contenu: Array[String] = []
+		var bonne_portee := false
+		if page != null:
+			for element in page.find_children("*", "Control", true, false):
+				var controle := element as Control
+				if not controle.is_visible_in_tree(): continue
+				if controle is Label or controle is Button:
+					var libelle := str(controle.get("text"))
+					contenu.append(libelle + "\n" + controle.tooltip_text)
+					if controle is Label and libelle == portee: bonne_portee = true
+		check(bonne_portee, entree + " : portée affichée « " + portee + " »")
+		if entree == "EntrySettings":
+			premiere_vue = contenu
+		else:
+			check(not contenu.is_empty() and contenu == premiere_vue, "Contenu et actions identiques via les deux entrées")
+			if taille_capture != Vector2i.ZERO: shot("accueil-identites-packs-" + dimensions, taille_capture)
+		check(press("AccueilRetour"), entree + " : le retour agit")
+		await settle(8)
+		check(node("AccueilSousPage_parametres") == null and node("CarnetPacks") == null and node("EntryCareerCard") != null and windows().is_empty(), entree + " : retour au menu")
+		var rouvert := press(entree)
+		await wait_engine()
+		check(onglet_actif(node("PreferencesTabs") as TabContainer) == titre_attendu, entree + " : la réouverture reprend l'onglet du lien")
+		await key(KEY_ESCAPE)
+		check(rouvert and app.route == "Accueil" and node("AccueilSousPage_parametres") == null and node("EntryCareerCard") != null and windows().is_empty(), entree + " : Échap revient au menu")
+
+func packs_sans_profil() -> void:
+	var profil: RefCounted = app.user_preferences
+	app.user_preferences = null
+	check(press("EntryPacks"), "Profil de réglages illisible : le lien Personnalisation agit")
+	await wait_engine()
+	var page := node("CarnetPacks")
+	check(app.route == "Accueil" and node("AccueilSousPage_parametres") != null and onglet_actif(node("PreferencesTabs") as TabContainer) == ONGLET_PACKS and page != null and page.is_visible_in_tree(), "Les identités restent accessibles sans profil de réglages")
+	app.user_preferences = profil
+	await key(KEY_ESCAPE)
+	check(node("AccueilSousPage_parametres") == null and node("EntryCareerCard") != null and windows().is_empty(), "Sans profil : Échap ramène au menu")
+
+func creation_sans_pack() -> void:
+	await home()
+	var donnees := str(app.model.get("meta", {}).get("dataDir", "")).path_join("donnees.json")
+	var profil: Variant = JSON.parse_string(FileAccess.get_file_as_string(donnees))
+	check(profil is Dictionary and profil.get("store", {}).get("identity-pack-champ-creation") == "recette-pack-retire", "La préférence de recette absente est bien chargée")
+	check(app.pack_manager.mode("creation") == "world-champ" and app.pack_manager.selected_id("creation") == "base", "Le modèle présente effectivement la base en mode Monde")
+	check(press("EntryNewCareer"), "La préférence absente laisse Nouvelle carrière utilisable")
+	await wait_engine()
+	var grille := node("CreationClubGrid")
+	var clubs: Array[Node] = []
+	if grille != null: clubs = grille.find_children("CreationClub*", "Button", true, false)
+	check(not clubs.is_empty(), "Le catalogue de clubs de base est disponible")
+	if clubs.is_empty(): return
+	check(press(str(clubs[0].name)), "Une ligne du catalogue de base reste sélectionnable")
+	await wait_engine()
+	check(press("CreationNext"), "Un club choisi ouvre les options de carrière")
+	await wait_engine()
+	var debut := node("CreationStart") as Button
+	check(debut != null and not debut.disabled, "Prendre les rênes est disponible avec la préférence absente")
+	await home()
+
+func action_pack(texte: String) -> bool:
+	var page := node("CarnetPacks")
+	if page == null: return false
+	for enfant in page.find_children("*", "Button", true, false):
+		var bouton := enfant as Button
+		if bouton.text == texte and bouton.is_visible_in_tree() and not bouton.disabled:
+			bouton.pressed.emit()
+			return true
+	return false
+
+func import_et_choix() -> void:
+	var id := "temoin-parametres"
+	var chemin := str(app.model.meta.dataDir).path_join(id + ".zip")
+	var manifeste := {"schema":"cd-identity-pack-v2", "id":id, "name":"Pack témoin Paramètres", "version":"1",
+		"databaseId":app.model.meta.champDatabase.id, "rightsStatus":"test-local",
+		"clubs":[{"id":102, "city":"Ville témoin"}], "players":[], "staff":[], "assets":[]}
+	var archive := ZIPPacker.new()
+	var zip_ok := archive.open(chemin) == OK and archive.start_file("pack.json") == OK
+	if zip_ok:
+		zip_ok = archive.write_file(JSON.stringify(manifeste).to_utf8_buffer()) == OK
+		zip_ok = archive.close_file() == OK and zip_ok
+	zip_ok = archive.close() == OK and zip_ok
+	check(zip_ok, "Archive de recette Monde créée")
+	if not zip_ok: return
+	var ouvert := press("EntryPacks")
+	# Le bouton reste grisé tant que le jeu calcule en fond (estimation de la création) : le joueur attend aussi.
+	await wait_engine()
+	check(ouvert and press("PackImportZip"), "Import de pack depuis l'onglet de l'Accueil")
+	var picker: FileDialog = app.pack_manager.picker
+	check(picker.visible, "Le sélecteur de ZIP s'ouvre")
+	picker.hide()
+	picker.file_selected.emit(chemin)
+	await wait_engine()
+	var apercu: Variant = app.model.get("packs", {}).get("preview")
+	var pack_id := str(apercu.get("id", "")) if apercu is Dictionary else ""
+	check(app.last_command == "pack_inspect" and app.bridge.last_response_ok and pack_id.begins_with(id + "-") and onglet_actif(node("PreferencesTabs") as TabContainer) == ONGLET_PACKS and windows().is_empty(), "L'analyse du ZIP revient dans l'onglet sans fenêtre orpheline")
+	var titres: Array[String] = []
+	var page := node("CarnetPacks")
+	if page != null:
+		for enfant in page.find_children("*", "Label", true, false):
+			var etiquette := enfant as Label
+			if etiquette.is_visible_in_tree(): titres.append(etiquette.text)
+	check("Ma personnalisation" in titres and not titres.any(func(texte: String) -> bool: return texte.contains("témoin")), "La carte s'intitule « Ma personnalisation », jamais le nom du fichier : %s" % [titres])
+	check(action_pack("INSTALLER CE FICHIER"), "L'aperçu du pack offre l'installation")
+	await wait_engine()
+	check(app.last_command == "pack_install" and app.bridge.last_response_ok and onglet_actif(node("PreferencesTabs") as TabContainer) == ONGLET_PACKS, "L'installation conserve l'onglet")
+	check(action_pack("UTILISER CE FICHIER  →"), "Le pack installé peut être choisi")
+	await wait_engine()
+	check(app.bridge.last_response_ok and app.pack_manager.selected_id("creation") == pack_id and onglet_actif(node("PreferencesTabs") as TabContainer) == ONGLET_PACKS, "Le choix s'applique à la création Monde et conserve l'onglet")
+	await fichier_actif_sans_defilement()
+	check(press("PackUseBase"), "Le jeu de base redevient sélectionnable quand le pack est actif")
+	await wait_engine()
+	var base := node("PackUseBase") as Button
+	check(app.bridge.last_response_ok and app.pack_manager.selected_id("creation") == "base" and base != null and base.disabled and onglet_actif(node("PreferencesTabs") as TabContainer) == ONGLET_PACKS, "Le retour au jeu de base conserve l'onglet et désactive le choix déjà actif")
+	check(press("AccueilRetour"), "Le retour reste disponible après l'import et les choix")
+	await settle()
+
+## Avec un fichier actif, l'onglet tient sans défiler aux deux tailles (demande du directeur, 03/12).
+func fichier_actif_sans_defilement() -> void:
+	var initiale := root.size
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		await taille_fenetre(taille)
+		press("AccueilRetour")
+		await settle()
+		check(press("EntryPacks"), "Personnalisation rouverte à %dx%d" % [taille.x, taille.y])
+		await wait_engine()
+		# Fiche la plus haute : toutes les rubriques facultatives (compétitions, staff, lieux, presse).
+		for pack: Dictionary in app.model.get("packs", {}).get("installed", []):
+			pack.counts.merge({"competitions":12, "competitionLogos":12, "staff":40, "cityPhotos":30, "stadiumPhotos":30, "journalists":25, "outlets":8}, true)
+		app._render()
+		await settle(12)
+		var page := node("CarnetPacks")
+		check(page != null and page.is_visible_in_tree() and ["Lieux", "Presse"].all(func(titre: String) -> bool: return page.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == titre)), "Fichier actif : fiche complète affichée à %dx%d" % [taille.x, taille.y])
+		var zone: Node = page.get_parent() if page != null else null
+		while zone != null and not zone is ScrollContainer: zone = zone.get_parent()
+		check(zone != null and not (zone as ScrollContainer).get_v_scroll_bar().visible, "Fichier actif : aucun défilement à %dx%d" % [taille.x, taille.y])
+		shot("accueil-fichier-actif-%dx%d" % [taille.x, taille.y])
+	await taille_fenetre(initiale)
+	press("AccueilRetour")
+	await settle()
+	check(press("EntryPacks"), "Personnalisation rouverte à la taille de départ")
+	await wait_engine()
 
 func first_time() -> void:
 	check(app.route == "Accueil", "Le jeu s'ouvre sur l'Accueil")
@@ -159,6 +381,40 @@ func first_time() -> void:
 	check(windows().is_empty(), "Accueil : aucune Window ouverte")
 	shot("accueil-premiere-fois")
 	await sub_pages()
+	var taille_initiale := root.size
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		await taille_fenetre(taille)
+		await pack_pages(taille, taille.x == 1280)
+	await taille_fenetre(taille_initiale)
+	await packs_sans_profil()
+
+func parametres_depuis_pause() -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_ESCAPE
+	event.pressed = true
+	root.push_input(event, true)
+	await process_frame
+	var menu := app.find_child("ImmersivePauseMenu", true, false) as AcceptDialog
+	check(menu != null and menu.visible, "Échap ouvre le menu depuis l'Accueil avec une carrière chargée")
+	var parametres: Button
+	if menu != null:
+		for enfant in menu.find_children("*", "Button", true, false):
+			var bouton := enfant as Button
+			if bouton.text == "Paramètres":
+				parametres = bouton
+				break
+	var actif := parametres != null and parametres.is_visible_in_tree() and not parametres.disabled
+	check(actif, "Le bouton Paramètres du menu est visible et actif")
+	if actif: parametres.pressed.emit()
+	await process_frame
+	var onglets := node("PreferencesTabs") as TabContainer
+	check(app.route == "Accueil" and node("AccueilSousPage_parametres") != null and node("PreferencesPage") != null,
+		"Échap puis Paramètres ouvre la page commune de l'Accueil")
+	check(onglets != null and onglets.current_tab == 0 and onglet_actif(onglets) == "Confort", "Le premier onglet Confort est sélectionné")
+	check(node("CarnetPacks") != null and windows().is_empty(), "L'onglet Personnalisation est présent et le menu est fermé")
+	if node("AccueilRetour") != null: press("AccueilRetour")
+	app._clear_dialogs()
+	await process_frame
 
 func resume() -> void:
 	await home()
@@ -199,12 +455,18 @@ func resume() -> void:
 		check(app.route == "Calendrier", "Le prochain match ouvre le calendrier (%s)" % app.route)
 		await home()
 	await sub_pages()
+	await pack_pages()
 	await home()
+	await parametres_depuis_pause()
 	check(press("EntryResume"), "Reprendre agit")
 	await settle(10)
 	check(app.route != "Accueil", "Reprendre ouvre la carrière (%s)" % app.route)
 	await home()
 	check(press("EntryNewCareer"), "Nouvelle carrière agit")
+	await wait_engine()
+	# La réponse tardive d'une mesure de fond peut lever l'attente avant celle de « Nouvelle carrière » : on attend la page.
+	var limite := Time.get_ticks_msec() + 120000
+	while app.route != "Création" and Time.get_ticks_msec() < limite: await process_frame
 	await wait_engine()
 	check(app.route == "Création" and windows().is_empty(), "Nouvelle carrière ouvre le choix du club, sans fenêtre (%s)" % app.route)
 
@@ -219,9 +481,20 @@ func run() -> void:
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
 	await settle(10)
+	if not capture_dir.is_empty() and DisplayServer.get_name() != "headless":
+		# En jeu la fenêtre se maximise au redimensionnement. La recette fixe chaque taille de capture.
+		var maximiser := Callable(app, "_keep_filled_display")
+		if root.size_changed.is_connected(maximiser): root.size_changed.disconnect(maximiser)
+		if root.focus_entered.is_connected(maximiser): root.focus_entered.disconnect(maximiser)
+		root.mode = Window.MODE_WINDOWED
+		await taille_fenetre(Vector2i(int(parts[0]), int(parts[1])))
+		if app.route == "Accueil": app._render()
+		await settle()
 	await first_time()
+	await creation_sans_pack()
+	await import_et_choix()
 	await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"})
 	await regler_rendez_vous()
 	await resume()
-	print("ACCUEIL_DA ", JSON.stringify({"checks": checks, "failures": failures}))
+	print("ACCUEIL_DA ", JSON.stringify({"checks": checks, "failures": failures, "captures": captures}))
 	quit(0 if failures.is_empty() else 1)

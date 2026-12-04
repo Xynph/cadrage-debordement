@@ -306,10 +306,7 @@ static func message_ids(messages: Array) -> Array[String]:
 	return ids
 
 static func open_message(app: Control, id: String) -> void:
-	if not app.management_ui.has("reception"):
-		app.management_ui.reception = {"folder": 0, "category": "Tous", "selected": "", "oldest_first": false, "marks": {}, "scroll": 0}
-	app.management_ui.reception.selected = id
-	app._navigate("Réception")
+	load("res://ui/immersive08/reception_canvas.gd").open_message(app, id)
 
 ## Courrier : les cinq premières lettres de la Réception (même ordre que sa liste) ; expéditeur (portrait d'un joueur
 ## ou d'un agent, sinon icône du service teintée), catégorie en pastille colorée, objet, vignette, point de non-lu.

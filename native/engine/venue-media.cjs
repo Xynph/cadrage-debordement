@@ -9,7 +9,7 @@ const MIN_HEIGHT=160;
 const PHOTO_FILE=/^[a-f0-9]{64}\.(png|jpg|webp)$/;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 
-function ensure(ok,message){if(!ok)throw Error('Pack refusé : '+message);}
+function ensure(ok,message){if(!ok)throw Error('Fichier refusé : '+message);}
 function only(value,allowed){
  ensure(object(value)&&Object.keys(value).length>0&&Object.keys(value).every(k=>allowed.includes(k)),'photo de territoire : champ inconnu.');
 }

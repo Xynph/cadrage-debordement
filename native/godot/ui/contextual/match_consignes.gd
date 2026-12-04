@@ -24,6 +24,10 @@ static func axes(p: Dictionary) -> Array:
 	var valeur: Variant = p.get("axes")
 	return valeur if valeur is Array else []
 
+static func file_arret(p: Dictionary) -> Array:
+	var arrets: Variant = p.get("arrets")
+	return arrets.file if arrets is Dictionary and arrets.get("file") is Array else []
+
 ## Cran en place pour un axe : `consignes[axe]`, sinon `axes[].valeur`.
 static func cran(p: Dictionary, axe: Dictionary) -> String:
 	var consignes: Variant = p.get("consignes")

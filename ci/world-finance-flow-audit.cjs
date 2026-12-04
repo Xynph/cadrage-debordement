@@ -55,7 +55,7 @@ const READ = `JSON.stringify({mode:CDWorldCareer.active(S)&&S.worldMode?.champ?'
  accordsIA:S.calendrierMutations?.accordsIA||[],fixtures:S.history.length,budgetActif:budgetActif(),
  debt:Object.fromEntries(S.clubs.map(c=>[c.id,worldClub(c.id).debt])),upgrades:S.worldManagement.upgrades||[],
  dividends:Object.fromEntries((S.clubBudget?.clubs||[]).map((k,id)=>[id,k?.dividende||0])),budgetSeason:S.clubBudget?.saison??null,
- jiff:S.jiff?.results||[],formationFees:S.formationFees?.payments||[],prets:S.pretsActionnaires||{}})`;
+ jiff:S.jiff?.results||[],formationFees:S.formationFees?.payments||[],prets:S.pretsActionnaires||{},a2r:S.a2r?.decisions||{}})`;
 
 // Contre-épreuve sur une copie isolée de l'état pris à l'entrée de la facturation, dans un second worker :
 // la vraie fonction de production est rejouée ; un salaire de +1000 € pour un club géré change sa caisse
