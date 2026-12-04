@@ -423,8 +423,9 @@ static func rang_tri(p: Dictionary, champ: String, notre: bool, model: Dictionar
 ## Départage à lettre égale (04/12/2026) : le nom, donnée affichée sur toutes les listes ; l'identifiant ne sert que de
 ## dernier recours pour deux homonymes (ordre stable, jamais une valeur cachée). Vrai si `a` passe avant `b`.
 static func nom_avant(a: Dictionary, b: Dictionary) -> bool:
-	var na := str(a.get("name", "")).to_lower()
-	var nb := str(b.get("name", "")).to_lower()
+	# `name` partout, `nom` pour les joueurs connus de la recherche ciblée.
+	var na := str(a.get("name", a.get("nom", ""))).to_lower()
+	var nb := str(b.get("name", b.get("nom", ""))).to_lower()
 	if na != nb: return na < nb
 	return str(a.get("id", "")) < str(b.get("id", ""))
 

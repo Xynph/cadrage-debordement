@@ -128,7 +128,7 @@ func recherche() -> void:
 			var r_poste := Notation.rang_lettre(q.lettre)
 			var r_role := Notation.rang_lettre(q.lettre_role)
 			rangs.append(r_role * .6 + r_poste * .4 if r_role >= 0.0 else r_poste)
-			noms.append(str(q.x.get("name", "")))
+			noms.append(str(q.x.get("name", q.x.get("nom", ""))))
 		var ecarts := ecarts_ordre(rangs, noms)
 		verifier(ecarts.is_empty(), "Recherche ciblée (poste %d, rôle « %s »), %d pistes : ordre = lettre affichée puis nom (%d écarts) : %s" % [int(jeu[0]), str(jeu[1]), pistes.size(), ecarts.size(), " ; ".join(ecarts.slice(0, 3))])
 		# Cas réel : l'ordre par lettre diffère de l'ordre par valeur cachée (même lettre, valeurs cachées différentes).
@@ -155,8 +155,8 @@ func roles() -> void:
 			var a: Dictionary = liste[i - 1]
 			var b: Dictionary = liste[i]
 			if float(b.note) > float(a.note): ecarts.append("%s : rôle %s avant %s" % [p.name, str(a.role[0]), str(b.role[0])])
-			elif float(b.note) == float(a.note) and bool(b.sien) and not bool(a.sien): ecarts.append("%s : son rôle après un autre à lettre égale" % p.name)
-			elif float(b.note) == float(a.note) and bool(a.sien) == bool(b.sien) and int(b.rang) < int(a.rang): ecarts.append("%s : ordre des postes cassé à lettre égale" % p.name)
+			elif float(b.note) == float(a.note) and bool(b.get("sien", false)) and not bool(a.get("sien", false)): ecarts.append("%s : son rôle après un autre à lettre égale" % p.name)
+			elif float(b.note) == float(a.note) and bool(a.get("sien", false)) == bool(b.get("sien", false)) and int(b.get("rang", 0)) < int(a.get("rang", 0)): ecarts.append("%s : ordre des postes cassé à lettre égale" % p.name)
 			# La note de la liste est la lettre MONTRÉE du rôle.
 			var l := Notation.lettre_role(app.model, p, str(a.role[0]), int(a.numero), true)
 			if absf(float(a.note) - Notation.rang_lettre(l)) > 0.001: ecarts.append("%s : rôle %s classé sur %s au lieu de la lettre %s" % [p.name, str(a.role[0]), str(a.note), Notation.texte_note(l)])
@@ -306,17 +306,24 @@ func divers() -> void:
 	vue.app = app
 	var seuil := float(Notation.indice(85.0, Notation.reference_effectif(app.model)))
 	var differents := 0
+	var par_lettre_vrai := 0
+	var verdicts_vrais := 0
+	var echantillon: Array = []
 	var faux: Array[String] = []
 	for k in 120:
 		var clone: Dictionary = (squad[k % squad.size()] as Dictionary).duplicate(true)
 		clone["id"] = "tris-pepite-%d" % k
-		clone["potential"] = 78.0 + float(k % 14)
-		clone.erase("potentialRange")
+		clone["potential"] = 70.0 + float(k % 30)
+		clone["potentialRange"] = {"min": float(clone.potential) - 2.0, "max": float(clone.potential) + 2.0}
 		var par_lettre: bool = rang(clone, "potential", true) >= seuil
 		var cache: bool = float(clone.potential) >= 85.0
 		if par_lettre != cache: differents += 1
+		if par_lettre: par_lettre_vrai += 1
+		if k % 10 == 0: echantillon.append("%s:%s" % [str(clone.potential), str(rang(clone, "potential", true))])
+		if bool(vue._pepite(clone)): verdicts_vrais += 1
 		if vue._pepite(clone) != par_lettre: faux.append("%s (potentiel caché %s)" % [clone.id, str(clone.potential)])
 	verifier(differents > 0, "Pépite : des cas où la lettre montrée et la valeur cachée ne donnent pas le même verdict (%d)" % differents)
+	verifier(par_lettre_vrai >= 10 and par_lettre_vrai <= 110, "Pépite : des pépites et des non-pépites parmi les 120 clones (%d pépites par la lettre, %d verdicts de la vue ; seuil %s, rangs %s)" % [par_lettre_vrai, verdicts_vrais, str(seuil), str(echantillon)])
 	verifier(faux.is_empty(), "Pépite : décidée par la lettre de potentiel montrée (%d écarts) : %s" % [faux.size(), ", ".join(faux.slice(0, 4))])
 	vue.free()
 	# Centre : tri sur le potentiel montré, déterministe quel que soit l'ordre d'entrée.
@@ -444,6 +451,17 @@ func captures(joueur: String) -> void:
 		app._navigate("Formation", false)
 		await poser(16)
 		await capture("formation", v)
+		# Carte joueur au survol, avec sa flèche ▲ de progression de la saison (lettres).
+		app._navigate("Tactique", false)
+		await poser(16)
+		var ancre := app.root_content.find_child("TacticsPitch", true, false) as Control
+		var pros: Array = app.model.decisions.development.professionals
+		var entree := {"id": joueur, "development": {"seasonStart": float(app.model.squad[0].rating) - 30.0}}
+		pros.append(entree)
+		Carte.montrer(app, joueur, "squad", ancre if ancre != null else app.root_content)
+		await capture("carte-joueur-fleche", v)
+		Carte.cacher(app)
+		pros.erase(entree)
 
 func executer() -> void:
 	root.size = Vector2i(1920, 1080)
