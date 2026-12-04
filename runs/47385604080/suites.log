@@ -1,0 +1,347 @@
+::group::tests/career-slots.cjs
+career-slots : ok
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=149.44 system_s=96.02 wall_s=213.67 cpu_pct=114% max_rss_kb=2082540
+PASS tests/career-slots.cjs (213 s)
+::endgroup::
+::group::tests/career-slots-liste-sans-club.cjs
+Menu des carrières : sans club, la liste répond sans modèle ; avec une carrière ouverte, le modèle reste joint.
+CD_CPU_PROFILE suite=tests/career-slots-liste-sans-club.cjs user_s=14.31 system_s=1.11 wall_s=12.58 cpu_pct=122% max_rss_kb=1196576
+PASS tests/career-slots-liste-sans-club.cjs (13 s)
+::endgroup::
+::group::tests/career-slots-messages.cjs
+TAP version 13
+# Subtest: les deux refus de changement de carrière Monde ont le texte du directeur : un seul deux-points, sans « Carrières : »
+ok 1 - les deux refus de changement de carrière Monde ont le texte du directeur : un seul deux-points, sans « Carrières : »
+  ---
+  duration_ms: 20504.587272
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20509.849589
+CD_CPU_PROFILE suite=tests/career-slots-messages.cjs user_s=22.28 system_s=2.06 wall_s=20.93 cpu_pct=116% max_rss_kb=1968276
+PASS tests/career-slots-messages.cjs (21 s)
+::endgroup::
+::group::tests/career-slots-profil-refuse-liste.cjs
+TAP version 13
+# Subtest: profil volumineux : liste stable, cause en clair, disque intact
+ok 1 - profil volumineux : liste stable, cause en clair, disque intact
+  ---
+  duration_ms: 4089.983541
+  type: 'test'
+  ...
+# Subtest: profil illisible : liste stable, cause en clair, disque intact
+ok 2 - profil illisible : liste stable, cause en clair, disque intact
+  ---
+  duration_ms: 1529.43853
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5625.91943
+CD_CPU_PROFILE suite=tests/career-slots-profil-refuse-liste.cjs user_s=6.44 system_s=0.98 wall_s=5.97 cpu_pct=124% max_rss_kb=759508
+PASS tests/career-slots-profil-refuse-liste.cjs (6 s)
+::endgroup::
+::group::tests/career-slots-profil-refuse.cjs
+Menu des carrières : profil refusé, carrière rangée toujours listée.
+CD_CPU_PROFILE suite=tests/career-slots-profil-refuse.cjs user_s=11.05 system_s=0.98 wall_s=9.91 cpu_pct=121% max_rss_kb=1131060
+PASS tests/career-slots-profil-refuse.cjs (10 s)
+::endgroup::
+::group::tests/career-slots-profil-tronque-compacte.cjs
+Menu des carrières : profil compacté mais tronqué dit illisible, profil trop gros dit trop volumineux.
+CD_CPU_PROFILE suite=tests/career-slots-profil-tronque-compacte.cjs user_s=15.10 system_s=1.99 wall_s=14.91 cpu_pct=114% max_rss_kb=1679088
+PASS tests/career-slots-profil-tronque-compacte.cjs (15 s)
+::endgroup::
+::group::tests/career-slots-rangement-volumineux.cjs
+TAP version 13
+# Subtest: réouverture d’une carrière rangée trop volumineuse alors qu’une autre carrière est ouverte : message complet
+ok 1 - réouverture d’une carrière rangée trop volumineuse alors qu’une autre carrière est ouverte : message complet
+  ---
+  duration_ms: 27308.475339
+  type: 'test'
+  ...
+# Subtest: refus avant de changer de carrière : la vraie cause est gardée, « trop volumineuse » seulement pour la taille
+ok 2 - refus avant de changer de carrière : la vraie cause est gardée, « trop volumineuse » seulement pour la taille
+  ---
+  duration_ms: 16158.699751
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43473.809014
+CD_CPU_PROFILE suite=tests/career-slots-rangement-volumineux.cjs user_s=48.88 system_s=4.09 wall_s=43.93 cpu_pct=120% max_rss_kb=3032068
+PASS tests/career-slots-rangement-volumineux.cjs (44 s)
+::endgroup::
+::group::tests/epcr-preparation-retour-apres-reponse.cjs
+TAP version 13
+# Subtest: Europe Monde : Précédent relit le verdict arrivé pendant la navigation
+ok 1 - Europe Monde : Précédent relit le verdict arrivé pendant la navigation
+  ---
+  duration_ms: 14527.654379
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14532.816604
+CD_CPU_PROFILE suite=tests/epcr-preparation-retour-apres-reponse.cjs user_s=16.65 system_s=1.27 wall_s=14.96 cpu_pct=119% max_rss_kb=1422480
+PASS tests/epcr-preparation-retour-apres-reponse.cjs (15 s)
+::endgroup::
+::group::tests/selections-historique-filtre.cjs
+TAP version 13
+# Subtest: Monde : Précédent conserve le filtre de Disponibilités observé au départ
+ok 1 - Monde : Précédent conserve le filtre de Disponibilités observé au départ
+  ---
+  duration_ms: 8416.442622
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8421.559689
+CD_CPU_PROFILE suite=tests/selections-historique-filtre.cjs user_s=10.68 system_s=0.55 wall_s=8.79 cpu_pct=127% max_rss_kb=713952
+PASS tests/selections-historique-filtre.cjs (8 s)
+::endgroup::
+::group::tests/calendar-mail.cjs
+TAP version 13
+# Subtest: une ancienne carrière prend une référence sans courrier rétroactif
+ok 1 - une ancienne carrière prend une référence sans courrier rétroactif
+  ---
+  duration_ms: 1.698071
+  type: 'test'
+  ...
+# Subtest: un changement crée un seul courrier et le recalage est durable et idempotent
+ok 2 - un changement crée un seul courrier et le recalage est durable et idempotent
+  ---
+  duration_ms: 0.945306
+  type: 'test'
+  ...
+# Subtest: le maintien de la préparation et les décalages successifs préservent son ancrage
+ok 3 - le maintien de la préparation et les décalages successifs préservent son ancrage
+  ---
+  duration_ms: 0.459002
+  type: 'test'
+  ...
+# Subtest: dates manquantes, matchs terminés et saisons successives ne créent pas de faux changement
+ok 4 - dates manquantes, matchs terminés et saisons successives ne créent pas de faux changement
+  ---
+  duration_ms: 0.933839
+  type: 'test'
+  ...
+# Subtest: la validation refuse un ancrage corrompu ou une décision incohérente
+ok 5 - la validation refuse un ancrage corrompu ou une décision incohérente
+  ---
+  duration_ms: 0.209767
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11.385993
+CD_CPU_PROFILE suite=tests/calendar-mail.cjs user_s=0.02 system_s=0.01 wall_s=0.03 cpu_pct=100% max_rss_kb=52000
+PASS tests/calendar-mail.cjs (1 s)
+::endgroup::
+::group::tests/club-mail-delegation.cjs
+Choix de Gabi : kine_bilan=programme, retour_blesse=progressif, surcharge=ignorer, gene=medecin, moral_groupe=sortie, temps_de_jeu=montrer, relance_temps_de_jeu=promettre, promesse_tenue=feliciter, promesse_rompue=expliquer, cadre_rdv=recevoir, recrue=parrain, seance_adjoint=intense, analyste=conquete, tests_physiques=maintenir, entraineur_avants=conquete, entraineur_arrieres=pied, agent=rapport, prolongation=reporter, article=saluer, rumeur=laisser, critique=proteger, une_derby=chauffer, affluence=operation, sponsor=operation, investissements=null, a2r_homologation=acte, a2r_apport=acte, a2r_interdiction=acte, reprise_president=null, president=bilan, supporters_derby=remercier, arbitre=discipline, discipline=accepter, pepite=progresser, anniversaire=feter, jalon=feliciter, jalon_carriere=feliciter, serie=feliciter, meteo=rien, plan_adverse=rien, bilan_match=conquete, tour_championnats=vestiaire, ds_prolongation=ok, ds_depart=ok, ds_staff=ok, pret_actionnaire=null, proprietaire_arrivee=ambition, proprietaire_depart=rassurer, quota_retrait=lu, quota_amende=lu, quota_prime=lu, doublon=null, cellule_repos=null, commotion=null, commotion_exception=null, blessure=progressif
+TAP version 13
+# Subtest: Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+ok 1 - Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+  ---
+  duration_ms: 0.723662
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+ok 2 - Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+  ---
+  duration_ms: 34802.814965
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34809.278393
+CD_CPU_PROFILE suite=tests/club-mail-delegation.cjs user_s=40.79 system_s=2.38 wall_s=35.29 cpu_pct=122% max_rss_kb=2213404
+PASS tests/club-mail-delegation.cjs (35 s)
+::endgroup::
+::group::tests/club-mail-enseignements.cjs
+2026-10-05 bilan_match · À froid, après Hawthorn College XV · 44-12 contre Hawthorn College XV. Trois choses à garder en tête : touche fragile, 4 sur 6 gagnées, puis on a joué dans notre camp, 45 % de territoire, et enfin buteur précis, 3 sur 4. Pour moi la priorité de la semaine, c'est la conquête. Tu tranches ?
+2026-09-28 bilan_match · Trois enseignements contre Trentwood Archers · Coach, j'ai revu le match (34-26, la victoire). Ce que je retiens : un, touche fragile, 8 sur 10 gagnées ; deux, on a joué dans notre camp, 48 % de territoire ; trois, discipline tenue, 8 pénalités seulement. Je proposerais d'axer la semaine sur la conquête.
+2026-09-21 bilan_match · Débrief : Meadowbridge Rovers · Le staff a décortiqué la victoire (46-12). Premier point : touche fragile, 6 sur 8 gagnées. Deuxième : mêlée en difficulté, 5 sur 7 conservées. Troisième : on a joué dans notre camp, 49 % de territoire. On oriente la préparation sur la conquête ?
+2026-10-05 tour_championnats · Le tour du championnat · Ce qu'il fallait retenir de la semaine chez nos concurrents. Le carton : Penmar Tides 50-15 face à Westmoor Trail XV. La surprise : la hiérarchie a été respectée. En tête : Alder Fen XV (14 pts). Et Midland Spires enchaîne 3 victoires de suite.
+2026-09-28 tour_championnats · Revue du week-end · En tête, Alder Fen XV (9 pts). Le résultat le plus net : Midland Spires 40-20 face à Penmar Tides. Côté surprise, Meadowbridge Rovers a fait tomber Westmoor Trail XV, et aucune équipe ne s’envole. De quoi suivre le classement de près.
+2026-09-22 tour_championnats · La semaine chez les autres · Petit tour des terrains : Trentwood Archers 34-17 face à Blackthorn Borough, voilà le score qui marque. Côté surprise, la hiérarchie a été respectée. Le leader reste Alder Fen XV (5 pts) ; aucune équipe ne s’envole.
+TAP version 13
+# Subtest: Carrière Monde : enseignements du match avec axe de semaine, tour du championnat le lundi
+ok 1 - Carrière Monde : enseignements du match avec axe de semaine, tour du championnat le lundi
+  ---
+  duration_ms: 119448.125195
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 119454.722204
+CD_CPU_PROFILE suite=tests/club-mail-enseignements.cjs user_s=130.57 system_s=8.78 wall_s=119.93 cpu_pct=116% max_rss_kb=3063392
+PASS tests/club-mail-enseignements.cjs (120 s)
+::endgroup::
+::group::tests/club-mail-jalons.cjs
+TAP version 13
+# Subtest: Données : type jalon_carriere complet
+ok 1 - Données : type jalon_carriere complet
+  ---
+  duration_ms: 1.12709
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : cap de matchs en carrière franchi → un courrier, une seule fois
+ok 2 - Carrière Monde : cap de matchs en carrière franchi → un courrier, une seule fois
+  ---
+  duration_ms: 25736.327932
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25743.244193
+CD_CPU_PROFILE suite=tests/club-mail-jalons.cjs user_s=31.05 system_s=1.45 wall_s=26.17 cpu_pct=124% max_rss_kb=1454916
+PASS tests/club-mail-jalons.cjs (26 s)
+::endgroup::
+::group::tests/club-mail-tour-lundi-plein.cjs
+TAP version 13
+# Subtest: Carrière Monde : lundi plein, le tour du championnat arrive quand même dans la semaine
+ok 1 - Carrière Monde : lundi plein, le tour du championnat arrive quand même dans la semaine
+  ---
+  duration_ms: 69255.115893
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69263.220317
+CD_CPU_PROFILE suite=tests/club-mail-tour-lundi-plein.cjs user_s=75.51 system_s=4.60 wall_s=69.70 cpu_pct=114% max_rss_kb=2904888
+PASS tests/club-mail-tour-lundi-plein.cjs (70 s)
+::endgroup::
+::group::tests/continuer-arrets-saison.cjs
+Fenêtre 2026-10-02 · 114 s
+20 arrêts dont 14 informatifs · par type {"courrier":9,"lendemain":2,"groupe":1,"veille":2} · par mois {"2026-09":12,"2026-10":2}
+Jours à plusieurs arrêts : [["2026-09-19",3],["2026-09-20",2],["2026-09-21",3],["2026-09-25",2],["2026-09-28",2],["2026-10-01",3]]
+   2026-09-19 courrier · Le quotidien régional : Darcy SUTCLIFFE sur le départ ? · Le staff technique : Bulletin météo : Sec
+   2026-09-19 courrier · Le directeur du centre de formation : Une pépite chez les Espoirs : Romain Roumazet
+   2026-09-20 lendemain · Victoire 46-12 à Meadowbridge Rovers. Infirmerie : aucun indisponible. · Le quotidien régional : « Le collectif récompensé »
+   2026-09-20 courrier · Shaun BOWKER : Frustré
+   2026-09-21 groupe · Gabi, ton adjoint : Débrief : Meadowbridge Rovers · Le médecin du club : Bulletin médical : Kyle FAIRCLOUGH
+   2026-09-21 courrier · Le président : Un mot du président
+   2026-09-22 courrier · Le médecin du club : Piers BICKERSTAFF : Entorse du genou · Le service communication : La semaine chez les autres · Gabi, ton adjoint : Programme d'entraînement
+   2026-09-23 courrier · Kaito Nakamura : Lucas Garcia pour ton club ?
+   2026-09-25 veille · Demain, réception de Trentwood Archers : feuille de match complète (23). Adversaire : Trentwood Archers 2e, nous 1re, forme V. · Le staff technique : Bulletin météo avant Trentwood Archers · La commission des arbitres : Arbitre de demain contre Trentwood Archers
+   2026-09-25 courrier · Le médecin du club : Gêne pour Darren DOWNES avant Trentwood Archers
+Durée totale 154 s
+TAP version 13
+# Subtest: Règle : types informatifs toujours actifs, priorité, plusieurs arrêts le même jour
+ok 1 - Règle : types informatifs toujours actifs, priorité, plusieurs arrêts le même jour
+  ---
+  duration_ms: 4.099573
+  type: 'test'
+  ...
+# Subtest: Fenêtre de saison : veille, lendemain, plusieurs arrêts le même jour, monde inchangé
+ok 2 - Fenêtre de saison : veille, lendemain, plusieurs arrêts le même jour, monde inchangé
+  ---
+  duration_ms: 154396.072697
+  type: 'test'
+  ...
+# Subtest: Saison complète : arrêts informatifs répartis, monde inchangé au 15/12
+ok 3 - Saison complète : arrêts informatifs répartis, monde inchangé au 15/12 # SKIP
+  ---
+  duration_ms: 0.595268
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 154407.910124
+CD_CPU_PROFILE suite=tests/continuer-arrets-saison.cjs user_s=169.03 system_s=10.89 wall_s=154.87 cpu_pct=116% max_rss_kb=3280220
+PASS tests/continuer-arrets-saison.cjs (155 s)
+::endgroup::
+::group::tests/continuer-budget.cjs
+TAP version 13
+# Subtest: Continuer : budget de 1 ms, journée de 1 ms
+ok 1 - Continuer : budget de 1 ms, journée de 1 ms
+  ---
+  duration_ms: 12000.688117
+  type: 'test'
+  ...
+# Subtest: Continuer : budget de 1 ms, journée de 1.3 ms
+ok 2 - Continuer : budget de 1 ms, journée de 1.3 ms
+  ---
+  duration_ms: 11644.946791
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23653.812978
+CD_CPU_PROFILE suite=tests/continuer-budget.cjs user_s=27.29 system_s=1.85 wall_s=24.12 cpu_pct=120% max_rss_kb=2085848
+PASS tests/continuer-budget.cjs (24 s)
+::endgroup::
