@@ -177,37 +177,20 @@ static func _vestiaire(panneau: Panel, app: Control) -> void:
 		var nom := Kit.nom(app, tuile_chef, Rect2(10, 48, cote - 20, 40), Kit.casse(str(chef.get("name", ""))), str(chef.get("id", "")), "ClubLeaderLink", Charte.IVOIRE, 24)
 		nom.accessibility_name = str(chef.get("name", "")) + " · leader du vestiaire"
 		Kit.texte(tuile_chef, 14, 112, "capitaine · %s" % str(chef.get("pos", "")) if not str(chef.get("pos", "")).is_empty() else "capitaine", Charte.IVOIRE_2, cote - 28, 17)
-	Kit.etiquette(panneau, 24, 246, "Absents", 300)
-	D.line(panneau, Vector2(18, 253), Vector2(largeur - 18, 253), Charte.FILET)
+	Kit.etiquette(panneau, 24, 254, "Absents", 300)
+	D.line(panneau, Vector2(18, 262), Vector2(largeur - 18, 262), Charte.FILET)
 	absents.sort_custom(func(a: Dictionary, b: Dictionary): return float(a.get("injury", 0)) > float(b.get("injury", 0)))
+	var maximum := 8
 	if absents.is_empty(): Kit.texte(panneau, 24, 300, "Aucun joueur absent cette semaine.", Charte.IVOIRE_2, 600, 19).name = "ClubAbsentNone"
-	else: _liste_absents(panneau, app, absents)
-
-## Huit absents visibles dans le panneau ; au-delà la liste défile (molette, et Tab qui suit le nom).
-static func _liste_absents(panneau: Panel, app: Control, absents: Array) -> void:
-	var largeur := panneau.size.x / C.density
-	var visibles := 8
-	# Place de la barre de défilement, seulement quand elle apparaît.
-	var barre := 24.0 if absents.size() > visibles else 0.0
-	var defilement := ScrollContainer.new()
-	defilement.name = "ClubAbsentScroll"
-	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	defilement.follow_focus = true
-	panneau.add_child(defilement)
-	D.place(defilement, Rect2(18, 254, largeur - 36, visibles * LIGNE))
-	var liste := Control.new()
-	liste.mouse_filter = Control.MOUSE_FILTER_PASS
-	liste.custom_minimum_size = Vector2(0, absents.size() * LIGNE) * C.density
-	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	defilement.add_child(liste)
-	for i in absents.size():
+	for i in mini(maximum, absents.size()):
 		var joueur: Dictionary = absents[i]
-		var haut := i * LIGNE
-		if i > 0: D.line(liste, Vector2(0, haut), Vector2(largeur - 36 - barre, haut), Charte.FILET)
-		var lien_nom := Kit.nom(app, liste, Rect2(6, haut + 3, 330, LIGNE - 6), Kit.casse(str(joueur.get("name", ""))), str(joueur.get("id", "")), "ClubAbsentName%d" % i, Charte.IVOIRE, 18)
-		lien_nom.focus_mode = Control.FOCUS_ALL
-		Kit.focus_clavier(lien_nom)
-		Kit.texte(liste, largeur - 42 - barre, haut + 22, _statut_absent(joueur), Charte.IVOIRE_2, largeur - 400, 17, HORIZONTAL_ALIGNMENT_RIGHT)
+		var haut := 266.0 + i * LIGNE
+		if i > 0: D.line(panneau, Vector2(18, haut), Vector2(largeur - 18, haut), Charte.FILET)
+		Kit.nom(app, panneau, Rect2(24, haut + 3, 330, LIGNE - 6), Kit.casse(str(joueur.get("name", ""))), str(joueur.get("id", "")), "ClubAbsentName%d" % i, Charte.IVOIRE, 18)
+		Kit.texte(panneau, largeur - 24, haut + 22, _statut_absent(joueur), Charte.IVOIRE_2, largeur - 400, 17, HORIZONTAL_ALIGNMENT_RIGHT)
+	if absents.size() > maximum:
+		var reste := Kit.lien(panneau, Rect2(24, 266 + maximum * LIGNE + 10, 0, 34), "+ %d autres absents → vestiaire" % (absents.size() - maximum), func(): app._navigate("Vestiaire"), "ClubAbsentMore", 18)
+		reste.tooltip_text = ""
 
 static func _statut_absent(joueur: Dictionary) -> String:
 	match Etat.indisponibilite(joueur):
