@@ -70,6 +70,29 @@ func controler(taille: Vector2i) -> void:
 		check(r.position.x >= nom.get_global_rect().end.x - 0.5, "%s : (i) après le nom, jamais sur ses lettres (%s)" % [str(taille), nom.text])
 	check(lignes >= 10, "%s : lignes de candidats lues (%d)" % [str(taille), lignes])
 	check(mordent.is_empty(), "%s : aucun (i) sur la colonne Postes : %s" % [str(taille), ", ".join(mordent.slice(0, 5))])
+	# Noms lisibles en entier (initiale + nom complet, jamais coupés) ; statut court, entier, avant le lien d'action.
+	var coupes: Array[String] = []
+	var statuts: Array[String] = []
+	for noeud: Node in named("TacticsCandidates").find_children("TacticsCandidate_*", "Button", true, false):
+		var ligne := noeud as Button
+		if not ligne.is_visible_in_tree() or not ligne.has_meta("player_id"): continue
+		var nom := ligne.find_child("TacticsCandidateName_*", false, false) as Button
+		if nom != null:
+			var largeur_nom := nom.get_theme_font("font").get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x
+			if largeur_nom > nom.size.x + 0.5: coupes.append("%s (%.0f > %.0f)" % [nom.text, largeur_nom, nom.size.x])
+			if nom.text.contains("…") or not nom.text.contains(". ") and nom.text.contains(" "): coupes.append("forme « %s »" % nom.text)
+		var statut := ligne.find_child("TacticsCandidateStatus", false, false) as Label
+		if statut == null: continue
+		var fin_texte := statut.global_position.x + statut.get_theme_font("font").get_string_size(statut.text, HORIZONTAL_ALIGNMENT_LEFT, -1, statut.get_theme_font_size("font_size")).x * absf(statut.get_global_transform_with_canvas().get_scale().x)
+		if fin_texte > statut.get_global_rect().end.x + 0.5: statuts.append("%s coupé" % statut.text)
+		if statut.text.contains("échanger") or statut.text.contains("(actuel)"): statuts.append("%s : forme longue" % statut.text)
+		for lien: Node in ligne.find_children("*", "Button", false, false):
+			var action := lien as Button
+			if action == nom or not action.is_visible_in_tree() or action.text.strip_edges().is_empty(): continue
+			var debut_action := action.get_global_rect().end.x - action.get_theme_font("font").get_string_size(action.text, HORIZONTAL_ALIGNMENT_LEFT, -1, action.get_theme_font_size("font_size")).x * absf(action.get_global_transform_with_canvas().get_scale().x)
+			if fin_texte > debut_action - 4.0: statuts.append("%s sous « %s »" % [statut.text, action.text])
+	check(coupes.is_empty(), "%s : noms des candidats entiers, initiale + nom : %s" % [str(taille), ", ".join(coupes.slice(0, 5))])
+	check(statuts.is_empty(), "%s : statut court et entier, jamais sous le lien d'action : %s" % [str(taille), ", ".join(statuts.slice(0, 5))])
 	await capture("candidats-%dx%d" % [taille.x, taille.y])
 
 func run() -> void:
