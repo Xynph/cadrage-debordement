@@ -1,0 +1,6 @@
+== suites (1) (code 1)
+FAIL: Rendez-vous en attente : aucune consultation envoyée (["libre||small-1-0-8|{\"role\":\"rotation\"}"] · affaire_devis_contrat)
+not ok 1 - Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+    FAIL: Rendez-vous en attente : aucune consultation envoyée (["libre||small-1-0-8|{\"role\":\"rotation\"}"] · affaire_devis_contrat)
+  name: 'AssertionError'
+::error file=tests/godot-contract-negotiation.cjs::Godot : ECHEC (1), durée 58 s, limite 300s
