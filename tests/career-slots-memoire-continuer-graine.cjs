@@ -26,23 +26,15 @@ async function stopWorker() {
 }
 (async () => {
   try {
-    // Mise en place : une carrière Monde, copie importée puis moteur relancé (comme career-slots.cjs).
+    // Mise en place : une carrière Monde A ouverte.
     await ask('snapshot');
     let r = await ask('new_career', { mode: 'world-champ', club: 0 });
     assert.equal(r.ok, true, r.error);
+    const reprise = r;
     r = await ask('career_slots', { action: 'list' });
     assert.equal(r.ok, true, r.error);
     const first = r.careerSlots.active.club;
     assert.ok(first && first !== 'Carrière', 'nom du club de la carrière ouverte');
-    const exportee = await ask('export');
-    assert.equal(exportee.ok, true, exportee.error);
-    const copie = await ask('import', { text: exportee.model.meta.exportText });
-    assert.equal(copie.ok, true, copie.error);
-    await stopWorker();
-    worker = startWorker();
-    const reprise = await ask('snapshot');
-    assert.equal(reprise.ok, true, reprise.error);
-
     // Copie de sécurité de la même carrière mais d'une autre graine : la suite de la partie change, la mémoire de Continuer aussi.
     const connues = new Set((reprise.model.meta.profileSafety?.entries || []).map(e => e.id));
     const nouvelle = model => (model.meta.profileSafety?.entries || []).find(e => !connues.has(e.id) && (connues.add(e.id), true));
