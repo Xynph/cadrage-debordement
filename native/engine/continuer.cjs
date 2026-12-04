@@ -53,6 +53,8 @@ const STOPS = Object.freeze({
 const MAX_DAYS = 120;
 // Réglage des arrêts informatifs de la saison (types, priorité, seuils) : données, pas code.
 const ARRETS = require('./continuer-arrets.json');
+// Règle d'attente de la réouverture de la sélection : seule source, reprise telle quelle dans SIGNAL_SOURCE.
+const { regleAttenteReouverture } = require('./international-native.cjs');
 const MESSAGE_MODES = ['importants', 'tous', 'aucun'];
 // Pas de niveaux (décision de Léo, 16/11/2026) : tous les éléments informatifs arrêtent l'avance ; le joueur ne
 // choisit que les messages et les blessures. L'ancien réglage `stops.flux` est encore accepté, et ignoré.
@@ -73,8 +75,10 @@ const SIGNAL_SOURCE = `(function(){
  const d=nativeDailyStatus(),pre=typeof CDPreseason!=='undefined'?CDPreseason.pending(s):null;
  const world=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s);
  // Intersaison avec carrière internationale : la date du monde est figée, seul le calendrier de la sélection avance
- // (international-native.cjs, advance) ; le jour suivant reste permis jusqu'à l'ouverture, comme à l'écran.
- const off=world&&s.phase==='ended'?s.national?.career?.date??null:null,waiting=!!off&&off<CDWorldCareer.nextOpening(s);
+ // (international-native.cjs, advance) ; le jour suivant reste permis jusqu'à l'ouverture, comme à l'écran. Attente :
+ // même règle que « saison suivante » grisée et le récap (regleAttenteReouverture), sur la date de la sélection.
+ const off=world&&s.phase==='ended'?s.national?.career?.date??null:null,
+  waiting=!!off&&(${regleAttenteReouverture})(off,()=>s.phase==='ended',()=>CDWorldCareer.nextOpening(s));
  const today=off??(pre?pre.today:world&&s.worldMode?.day!==undefined?CDWorldCareer.calendarToday(s):null);
  const club=s.clubs?.[s.club],players=club?.players||[],byId=new Map(players.map(p=>[p.id,p]));
  const starters=(s.lineup||[]).slice(0,15).map(id=>byId.get(id)).filter(Boolean);
