@@ -61,6 +61,9 @@ test('Sélectionneur seul, « Je fais moi-même » : feuille vide, choix enregis
     f = model.international.feuille;
     assert.equal(f.complete, false);
     assert.ok([...f.lineup, ...f.reserves].every((id, i) => id === null || id === dix[i]), 'le staff n’écrit rien en « Je fais moi-même »');
+    const courrier = (model.international.mail || []).find(m => m.id === 'match-day/' + match.id);
+    assert.ok(courrier, 'courrier du jour de match');
+    assert.match(courrier.body, /Compose ta feuille de match\.$/, 'courrier : la feuille est à composer, pas « prête à vérifier »');
     r = jeu.brut('national_play_match', { fromDate: match.date, fixtureId: match.id });
     assert.equal(r.ok, false, 'match refusé avec une feuille incomplète');
     assert.match(r.error, new RegExp('Feuille ' + f.compte + '/23'));

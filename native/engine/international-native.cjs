@@ -241,7 +241,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     if (!fixture || fixture.result) return [];
     return [{
       id:'match-day/'+fixture.id,kind:'international_match',title:'Jour de match avec ta sélection',
-      body:teamNames[fixture.homeId]+' – '+teamNames[fixture.awayId]+'. Ta feuille de match est prête à vérifier.',
+      body:teamNames[fixture.homeId]+' – '+teamNames[fixture.awayId]+'. '+(sheetMode()==='manuel'?'Compose ta feuille de match.':'Ta feuille de match est prête à vérifier.'),
       date:state.date,action:'international',nation,
     }];
   }
