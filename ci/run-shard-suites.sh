@@ -90,6 +90,10 @@ budget() {
     # Saison Monde complète dans le harnais VM puis next_season par le worker (borne 20 s) : 327 s en local sous charge.
     tests/world-nouvelle-saison-rapide.cjs) echo 900s ;;
     tests/native-club-strategy.cjs) echo 2400s ;; # Monde : saison de 46 semaines jouée jusqu'à next_season (1512 à 1581 s sous charge locale, 1062 à 1456 s en CI sur main ; le job Suites a 50 min)
+    # Horloge du direct, prolongations d'une vraie phase finale : presque tout le temps est la saison Monde jouée jusqu'à
+    # l'élimination directe (non découpable). CI : 150 s (PR #1536), 176 s (#1531), 181 s coupée (#1534) pour 180 s ;
+    # limite de CETTE suite portée à 300 s (03/12/2026), contrôles inchangés.
+    tests/career-final-fixes-clock-2.cjs) echo 300s ;;
     # Version Monde (migration du 13/11) : ~180-200 s en local, aussi sur main ; 180 s par défaut ne suffit plus.
     tests/performance-analysis.cjs) echo 600s ;;
     # Bulletin médical en vraie carrière Monde (coupe d'Europe + entraînement, jour par jour) : ~160 s en local ; 180 s dépassées en CI.

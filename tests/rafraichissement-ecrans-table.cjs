@@ -27,7 +27,9 @@ const nestedGodot = [...nested.matchAll(/"([^"]+)"/g)].map(m => m[1]);
 
 test('la table du rafraîchissement par écran se lit et nomme des écrans existants', () => {
   assert.ok(table.sections && typeof table.sections === 'object', 'sections');
+  assert.ok(Object.keys(table.sections).length > 0, 'sections à vérifier');
   assert.ok(Array.isArray(table.toujours_complet), 'toujours_complet');
+  assert.ok(table.toujours_complet.length > 0, 'écrans toujours rafraîchis à vérifier');
   const routes = ['main.gd', ...fs.readdirSync(godot).filter(f => COQUE.test(f)), 'ui/immersive08/shell.gd', 'ui/immersive08/club_sheet_canvas.gd'].map(f => fs.readFileSync(path.join(godot, f), 'utf8')).join('\n');
   const known = screen => screen === '*' || routes.includes('"' + screen + '"');
   for (const screen of table.toujours_complet) assert.ok(known(screen), 'écran inconnu : ' + screen);

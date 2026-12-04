@@ -38,7 +38,8 @@ test('Préparation : forme de l’adversaire en pastilles V/N/D', { skip: !godot
     const rapport = JSON.parse(ligne.slice('FORME '.length));
     console.log('Forme adverse (Godot) : ' + JSON.stringify(rapport) + ' ; attendu (moteur) : ' + attendu.join(''));
     assert.deepEqual(rapport.failures, []);
-    if (attendu.length) assert.deepEqual(rapport.pastilles, attendu);
+    assert.ok(attendu.length, 'la carrière de référence fournit des résultats adverses');
+    assert.deepEqual(rapport.pastilles, attendu);
     assert.equal(r.status, 0, journal.slice(-3000));
     console.log('Captures : ' + sortie);
   } finally { fs.rmSync(profil, { recursive: true, force: true }); }
