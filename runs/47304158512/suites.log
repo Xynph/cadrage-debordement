@@ -1,0 +1,324 @@
+::group::tests/prolongations-staff.cjs
+Toulouse : 9 prolongés, 14 laissés partir (plafond, budget, plafond, plafond, budget, budget, plafond, budget, budget, budget, niveau, niveau, niveau, niveau)
+TAP version 13
+# Subtest: Plan pur : utiles prolongés dans la limite du club, jamais au-dessus du plafond
+ok 1 - Plan pur : utiles prolongés dans la limite du club, jamais au-dessus du plafond
+  ---
+  duration_ms: 1.518281
+  type: 'test'
+  ...
+# Subtest: Plan pur : consignes économe et jeunes, profondeur et effectif
+ok 2 - Plan pur : consignes économe et jeunes, profondeur et effectif
+  ---
+  duration_ms: 0.300836
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : le directeur sportif tranche, écrit, et le manager garde la main
+ok 3 - Carrière Monde : le directeur sportif tranche, écrit, et le manager garde la main
+  ---
+  duration_ms: 24858.567693
+  type: 'test'
+  ...
+# Subtest: Filet de la bascule de saison : échéances tranchées avant le départ des joueurs libres, mêmes décisions
+ok 4 - Filet de la bascule de saison : échéances tranchées avant le départ des joueurs libres, mêmes décisions
+  ---
+  duration_ms: 16082.238739
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40949.30641
+CD_CPU_PROFILE suite=tests/prolongations-staff.cjs user_s=44.95 system_s=3.14 wall_s=41.74 cpu_pct=115% max_rss_kb=2608612
+PASS tests/prolongations-staff.cjs (42 s)
+::endgroup::
+::group::tests/signature-libre-prix-accepte.cjs
+CD_CPU_PROFILE suite=tests/signature-libre-prix-accepte.cjs user_s=19.38 system_s=1.65 wall_s=17.97 cpu_pct=116% max_rss_kb=1769616
+PASS tests/signature-libre-prix-accepte.cjs (18 s)
+::endgroup::
+::group::tests/prolongations-staff-plafond-juillet.cjs
+Premiership Monde : le crédit du joueur vendu ne finance ni la prolongation du directeur ni celle demandée par courrier.
+CD_CPU_PROFILE suite=tests/prolongations-staff-plafond-juillet.cjs user_s=43.27 system_s=1.92 wall_s=37.95 cpu_pct=119% max_rss_kb=1383256
+PASS tests/prolongations-staff-plafond-juillet.cjs (38 s)
+::endgroup::
+::group::tests/prolongations-staff-profondeur-juillet.cjs
+Monde : la vente et le pré-contrat signés comptent dans la profondeur, puis se matérialisent à la bascule.
+CD_CPU_PROFILE suite=tests/prolongations-staff-profondeur-juillet.cjs user_s=43.22 system_s=1.88 wall_s=37.80 cpu_pct=119% max_rss_kb=1396616
+PASS tests/prolongations-staff-profondeur-juillet.cjs (38 s)
+::endgroup::
+::group::tests/reception-mise-au-plancher.cjs
+TAP version 13
+# Subtest: Réception Monde : le courrier de mise au plancher indique la descente et le nombre de contrats
+ok 1 - Réception Monde : le courrier de mise au plancher indique la descente et le nombre de contrats
+  ---
+  duration_ms: 42176.814292
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42182.093934
+CD_CPU_PROFILE suite=tests/reception-mise-au-plancher.cjs user_s=46.41 system_s=2.88 wall_s=42.61 cpu_pct=115% max_rss_kb=2626328
+PASS tests/reception-mise-au-plancher.cjs (42 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 6248.130199
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 6405.355903
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 4798.112083
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 10087.342605
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39614.451412
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=44.49 system_s=3.84 wall_s=40.13 cpu_pct=120% max_rss_kb=3473500
+PASS tests/rejeu-journal-accord.cjs (40 s)
+::endgroup::
+::group::tests/reprise-prolongations-staff-monde.cjs
+TAP version 13
+# Subtest: Monde : la prolongation de mars journalisée par main est reprise avec son débit
+ok 1 - Monde : la prolongation de mars journalisée par main est reprise avec son débit
+  ---
+  duration_ms: 10484.928301
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle décision de mars conserve le calcul de juillet à la reprise
+ok 2 - Monde : une nouvelle décision de mars conserve le calcul de juillet à la reprise
+  ---
+  duration_ms: 20241.263924
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72568.737972
+CD_CPU_PROFILE suite=tests/reprise-prolongations-staff-monde.cjs user_s=82.49 system_s=4.17 wall_s=73.11 cpu_pct=118% max_rss_kb=3118712
+PASS tests/reprise-prolongations-staff-monde.cjs (74 s)
+::endgroup::
+::group::tests/prolongations-staff-retour-pret-juillet.cjs
+Premiership Monde : le retour d’un prêté compte dans le plafond de juillet du courrier (projection commune au directeur sportif).
+CD_CPU_PROFILE suite=tests/prolongations-staff-retour-pret-juillet.cjs user_s=28.30 system_s=1.86 wall_s=24.81 cpu_pct=121% max_rss_kb=1377292
+PASS tests/prolongations-staff-retour-pret-juillet.cjs (24 s)
+::endgroup::
+::group::tests/aide-relegation-rejeu-main.cjs
+TAP version 13
+# Subtest: Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+ok 1 - Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+  ---
+  duration_ms: 23050.73204
+  type: 'test'
+  ...
+# Subtest: Pro D2 : le même journal sans marque est rejoué à 13 000 €
+ok 2 - Pro D2 : le même journal sans marque est rejoué à 13 000 €
+  ---
+  duration_ms: 23308.223979
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111845.885683
+CD_CPU_PROFILE suite=tests/aide-relegation-rejeu-main.cjs user_s=123.59 system_s=6.09 wall_s=112.36 cpu_pct=115% max_rss_kb=3136420
+PASS tests/aide-relegation-rejeu-main.cjs (113 s)
+::endgroup::
+::group::tests/continuer-journal-marque-contrats.cjs
+TAP version 13
+# Subtest: Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+ok 1 - Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+  ---
+  duration_ms: 24137.843039
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24143.08882
+CD_CPU_PROFILE suite=tests/continuer-journal-marque-contrats.cjs user_s=27.41 system_s=2.03 wall_s=24.61 cpu_pct=119% max_rss_kb=2018468
+PASS tests/continuer-journal-marque-contrats.cjs (24 s)
+::endgroup::
+::group::tests/godot-contract-negotiation.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 7785 godot-contract-negotiation new_career
+SDK_COMMAND 22769 godot-contract-negotiation agent_ton
+SDK_COMMAND 28296 godot-contract-negotiation snapshot
+NÉGOCIATIONS CONTRACTUELLES1440 : 102 contrôles ; 0 échecs
+
+Preuves négociations : /tmp/tmp.kL2pqSNWjX/suite.GkIbYp/oval-negotiation-vvYO2k
+TAP version 13
+# Subtest: Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+ok 1 - Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+  ---
+  duration_ms: 61582.323693
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61588.023309
+CD_CPU_PROFILE suite=tests/godot-contract-negotiation.cjs user_s=60.90 system_s=5.50 wall_s=61.61 cpu_pct=107% max_rss_kb=1741280
+PASS tests/godot-contract-negotiation.cjs (62 s)
+::endgroup::
+::group::tests/godot-salary-preference-live.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SALAIRES GLOBAUX : 89 contrôles ; 0 échecs
+
+Preuves salaires : /tmp/tmp.kL2pqSNWjX/suite.WSlqun/oval-salary-live-rBhJWC
+TAP version 13
+# Subtest: Salaires globaux : paramètres, trois unités et commande moteur hebdomadaire
+ok 1 - Salaires globaux : paramètres, trois unités et commande moteur hebdomadaire
+  ---
+  duration_ms: 55269.437417
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55275.153659
+CD_CPU_PROFILE suite=tests/godot-salary-preference-live.cjs user_s=60.89 system_s=4.01 wall_s=55.30 cpu_pct=117% max_rss_kb=1741796
+PASS tests/godot-salary-preference-live.cjs (55 s)
+::endgroup::
+::group::tests/godot-reception-da.cjs
+TAP version 13
+# Subtest: Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+ok 1 - Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+  ---
+  duration_ms: 34326.633045
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34332.426961
+CD_CPU_PROFILE suite=tests/godot-reception-da.cjs user_s=39.82 system_s=2.47 wall_s=34.36 cpu_pct=123% max_rss_kb=1649684
+PASS tests/godot-reception-da.cjs (35 s)
+::endgroup::
+::group::tests/godot-bureau-reception-robustesse.cjs
+TAP version 13
+# Subtest: Bureau et Réception : guide, courrier ciblé et réponse unique en carrière Monde
+ok 1 - Bureau et Réception : guide, courrier ciblé et réponse unique en carrière Monde
+  ---
+  duration_ms: 40190.83127
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40196.734528
+CD_CPU_PROFILE suite=tests/godot-bureau-reception-robustesse.cjs user_s=46.14 system_s=2.74 wall_s=40.22 cpu_pct=121% max_rss_kb=1651360
+PASS tests/godot-bureau-reception-robustesse.cjs (40 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 293 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 100569.430658
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100574.915464
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=90.31 system_s=6.90 wall_s=101.04 cpu_pct=96% max_rss_kb=1984908
+PASS tests/godot-transferts-ecrans.cjs (101 s)
+::endgroup::
+::group::tests/godot-transfert-bilan.cjs
+Godot Monde · 1280x720 · BILAN TRANSFERT OK · (1280, 720)
+Godot Monde · 1920x1080 · BILAN TRANSFERT OK · (1920, 1080)
+TAP version 13
+# Subtest: Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+ok 1 - Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+  ---
+  duration_ms: 122700.416736
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122707.530271
+CD_CPU_PROFILE suite=tests/godot-transfert-bilan.cjs user_s=128.74 system_s=10.69 wall_s=123.17 cpu_pct=113% max_rss_kb=2928488
+PASS tests/godot-transfert-bilan.cjs (123 s)
+::endgroup::

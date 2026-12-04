@@ -1,0 +1,16 @@
+tests/prolongations-staff.cjs
+tests/signature-libre-prix-accepte.cjs
+tests/prolongations-staff-plafond-juillet.cjs
+tests/prolongations-staff-profondeur-juillet.cjs
+tests/reception-mise-au-plancher.cjs
+tests/rejeu-journal-accord.cjs
+tests/reprise-prolongations-staff-monde.cjs
+tests/prolongations-staff-retour-pret-juillet.cjs
+tests/aide-relegation-rejeu-main.cjs
+tests/continuer-journal-marque-contrats.cjs
+tests/godot-contract-negotiation.cjs
+tests/godot-salary-preference-live.cjs
+tests/godot-reception-da.cjs
+tests/godot-bureau-reception-robustesse.cjs
+tests/godot-transferts-ecrans.cjs
+tests/godot-transfert-bilan.cjs
