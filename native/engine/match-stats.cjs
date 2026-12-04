@@ -302,7 +302,8 @@ function fabrique(){
     // Un rouge de 20 minutes donné directement reste un rouge.
     // Rencontre d'avant le banc v1 (options.ancienBanc) : un rouge de 20 minutes comptait comme un jaune de 10 minutes.
     const vingt=!ancienBanc&&(s.card==='red20'||s.cause==='red20');
-    const secondJaune=vingt&&s.cause==='second-yellow';
+    // Direct v1 poursuivi par un ancien exécutable : 2e jaune sans marque, reconnu à son texte (rugby.js, giveMatchCard).
+    const secondJaune=vingt&&(s.cause==='second-yellow'||s.cause===undefined&&String(e.text||'').includes('reçoit un second jaune'));
     const rouge=s.card==='red'||s.cause==='red'||vingt&&!secondJaune;
     const definitif=rouge||vingt;
     if(rouge)acteur.j.cartonsRouges++;else acteur.j.cartonsJaunes++;

@@ -184,7 +184,8 @@ function reconcileFrontRow(l,side,prepare=false){
   if(sh.on[h.slot]||!sh.bench.includes(h.id)||!frontAvailable(l,side,h.id)||frontCaseActive(l,e,'yellow'))continue;
   const redReady=red&&!red.filled&&red.until!==null&&red.until<=l.minute;
   if(h.mode==='cover'&&e.kind!=='yellow'&&!redReady)continue;
-  if(h.mode==='carence'&&f.uncontested&&!redReady)continue;
+  // Banc v1 : plus aucun carton en cours, la carence ne retire plus de joueur ; le sorti pour carence revient.
+  if(h.mode==='carence'&&f.uncontested&&(!banc||frontCardReduction(l,f))&&!redReady)continue;
   if(!matchQuotaAllows(l,side,null,h.id,h.slot))continue;
   sh.bench=sh.bench.filter(id=>id!==h.id);sh.on[h.slot]=h.id;f.held=f.held.filter(x=>x!==h);
   if(redReady)red.filled=true;

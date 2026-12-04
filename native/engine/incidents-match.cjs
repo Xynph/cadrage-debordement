@@ -147,9 +147,11 @@ function factory(){
  function redesignate(l,side,id){
   const sh=l.sheets[side],f=sh.front;
   if(!sh.bench.includes(id)||f.held.some(h=>h.id===id))return;
-  const caseIndex=f.exclusions.findIndex(e=>e.kind==='yellow'&&!e.closed&&e.until>l.minute&&Number.isInteger(e.releaseSlot)&&
+  const cases=f.exclusions.map((e,i)=>i).filter(i=>{const e=f.exclusions[i];return e.kind==='yellow'&&!e.closed&&e.until>l.minute&&Number.isInteger(e.releaseSlot)&&
    sh.on[e.releaseSlot]===null&&!f.held.some(h=>h.slot===e.releaseSlot)&&slotEligible(matchPlayer(l,side,id),e.releaseSlot)&&
-   l.subs.some(s=>s.side===side&&s.reason==='frontcover'&&s.out===id&&s.minute>=e.until-10));
+   l.subs.some(s=>s.side===side&&s.reason==='frontcover'&&s.out===id&&s.minute>=e.until-10);});
+  // Deux jaunes en première ligne : son carton est celui dont le spécialiste en jeu est entré à sa place.
+  const own=cases.find(i=>l.subs.findLast(s=>s.side===side&&s.reason==='frontcover'&&s.in===sh.on[f.exclusions[i].slot])?.out===id),caseIndex=own??cases[0]??-1;
   if(caseIndex>=0)f.held.push({id,slot:f.exclusions[caseIndex].releaseSlot,caseIndex,mode:'cover'});
  }
  function applyChoice(l,c,st,id){
