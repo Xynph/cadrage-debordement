@@ -319,6 +319,30 @@ static func _message(app: Control) -> void:
 	var label := app.root_content.find_child("TacticsCandidateMessage", true, false) as Label
 	if label != null: label.text = str(Selection.state(app).get("message", ""))
 
+## Nom dans l'encart : « K. Fairclough » ; écran compact : le nom de famille seul, l'initiale coûtait la place du nom.
+static func _nom_encart(nom_complet: String) -> String:
+	var court := Kit.casse(nom_complet, true)
+	if C.dense() and court.find(". ") > 0: court = court.substr(court.find(". ") + 2)
+	return court
+
+## Numéro de la place (lien vers ses candidats) : « 1 · » ; écran compact : « 1 ».
+static func _numero_encart(place: int) -> String:
+	return ("%d" if C.dense() else "%d ·") % (place + 1)
+
+## Écran compact (1280 × 720) : « Pilier g. », « Talon. », « Pilier d. » ; le poste complet ailleurs.
+static func _poste_court(libelle: String) -> String:
+	if not C.dense(): return libelle
+	return {"Pilier gauche": "Pilier g.", "Talonneur": "Talon.", "Pilier droit": "Pilier d."}.get(libelle, libelle)
+
+static func _phrase_regle(premiere: Dictionary, slot: int) -> String:
+	var cible := int(premiere.cible)
+	var formes := int(premiere.formes)
+	if formes < cible: return "Loi 3 · %d formés sur %d requis · feuille bloquée" % [formes, cible]
+	var poste_courant := {}
+	for poste: Dictionary in premiere.postes:
+		if int(poste.titulaire) == slot or int(poste.remplacant) == slot: poste_courant = poste
+	return "Loi 3 · %d formés requis · le n° %d reste %s formé" % [cible, slot + 1, str(poste_courant.get("libelle", "première ligne")).to_lower()]
+
 ## Encart « Première ligne formée » (emprunt de la variante 3) : la règle en une phrase, puis pilier gauche, talonneur,
 ## pilier droit avec le titulaire, le remplaçant désigné et le nombre de formés parmi eux.
 static func _encart(app: Control, bloc: Control, zone: Rect2, slot: int, premiere: Dictionary, choisir: Callable) -> void:
@@ -327,26 +351,48 @@ static func _encart(app: Control, bloc: Control, zone: Rect2, slot: int, premier
 	cadre.mouse_filter = Control.MOUSE_FILTER_PASS
 	var cible := int(premiere.cible)
 	var formes := int(premiere.formes)
-	var regle := D.rect(cadre, Rect2(0, 0, zone.size.x, 64), Charte.PANNEAU_2, Charte.RAYON_PETIT)
-	D.rect(regle, Rect2(0, 0, 4, 64), Charte.IVOIRE_2, 0)
-	var poste_courant := {}
-	for poste: Dictionary in premiere.postes:
-		if int(poste.titulaire) == slot or int(poste.remplacant) == slot: poste_courant = poste
-	var role := str(poste_courant.get("libelle", "première ligne")).to_lower()
-	var phrase := "Loi 3 · %d formés requis · le n° %d reste %s formé" % [cible, slot + 1, role]
-	if formes < cible: phrase = "Loi 3 · %d formés sur %d requis · feuille bloquée" % [formes, cible]
 	var reduit := P.reduced_bench_number(app.model)
-	var texte := Kit.texte(regle, 18, 26, phrase, Charte.IVOIRE, zone.size.x - 30, 17)
+	# Hauteur de la règle mesurée (police plancher comprise, 1280 × 720) : deux lignes ne touchent jamais le titre.
+	var lignes_regle := 1 if Kit.largeur(_phrase_regle(premiere, slot), 17) <= zone.size.x - 30 else 2
+	var hauteur_ligne := Charte.texte_moyen().get_height(maxi(C.plancher, C.px(17))) / C.density
+	var h_regle := maxf(64.0, 16.0 + lignes_regle * hauteur_ligne)
+	var regle := D.rect(cadre, Rect2(0, 0, zone.size.x, h_regle), Charte.PANNEAU_2, Charte.RAYON_PETIT)
+	D.rect(regle, Rect2(0, 0, 4, h_regle), Charte.IVOIRE_2, 0)
+	var texte := Kit.texte(regle, 18, 26, _phrase_regle(premiere, slot), Charte.IVOIRE, zone.size.x - 30, 17)
 	texte.name = "TacticsFrontRowSentence"
 	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texte.max_lines_visible = 2
-	texte.size.y = C.px(48)
+	texte.size.y = C.px(h_regle - 16.0)
 	texte.position.y = C.px(8)
-	var y := 96.0
+	var y := h_regle + 32.0
 	Kit.titre(cadre, 0, y, "Première ligne formée · %d/%d" % [mini(formes, cible), cible], 22, zone.size.x * .6).name = "TacticsFrontRowTitle"
 	Kit.etiquette(cadre, zone.size.x, y - 2, "Loi 3 · feuille à 23" if reduit == 0 else "Loi 3 · feuille à 22 : cinq formés", 320, true)
 	D.line(cadre, Vector2(0, y + 10), Vector2(zone.size.x, y + 10), Charte.FILET)
-	var xs := [8.0, roundf(zone.size.x * .233), roundf(zone.size.x * .556), zone.size.x - 8]
+	# Colonnes mesurées sur leur contenu (police plancher comprise) : à 1280 × 720, poste, numéro, nom, (i) et compte
+	# ne se chevauchent jamais ; un nom trop long pour sa colonne finit par « … ». Les proportions d'origine restent
+	# quand tout tient (grands écrans).
+	var w_poste := 0.0
+	for poste: Dictionary in premiere.postes: w_poste = maxf(w_poste, Kit.largeur(_poste_court(str(poste.libelle)), 16))
+	var w_compte := Kit.largeur("2 ✓", 18) + 2.0
+	# (i) de la carte joueur : icône posée juste après le nom (lier_info), plus 2 unités.
+	var w_info := maxf(14.0, C.px(18)) / C.density + 2.0
+	var x_titulaire := 8.0 + w_poste + 10.0 if C.dense() else maxf(roundf(zone.size.x * .233), 8.0 + w_poste + 6.0)
+	var disponible := zone.size.x - 8.0 - w_compte - x_titulaire
+	# Place demandée par chaque colonne (numéro, nom, (i)) d'après les noms affichés : la colonne des titulaires peut
+	# prendre plus que la moitié quand ses noms sont plus longs.
+	var besoins := [0.0, 0.0]
+	for poste: Dictionary in premiere.postes:
+		for j in 2:
+			var place: int = int(poste.titulaire) if j == 0 else int(poste.remplacant)
+			var occupant := Selection.occupant(app.model, place)
+			var texte_nom := _nom_encart(str(occupant.get("name", ""))) if not occupant.is_empty() else "place vide"
+			besoins[j] = maxf(besoins[j], Kit.largeur(_numero_encart(place), 18) + 6.0 + Kit.largeur(texte_nom, 18) + 4.0 + w_info + 4.0)
+	var w_titulaire := disponible / 2.0
+	if besoins[0] + besoins[1] <= disponible: w_titulaire = besoins[0] + (disponible - besoins[0] - besoins[1]) / 2.0
+	var x_remplacant := x_titulaire + w_titulaire
+	if x_remplacant < roundf(zone.size.x * .556) and roundf(zone.size.x * .556) + besoins[1] <= x_titulaire + disponible: x_remplacant = roundf(zone.size.x * .556)
+	var largeurs := [x_remplacant - x_titulaire, x_titulaire + disponible - x_remplacant]
+	var xs := [8.0, x_titulaire, x_remplacant, zone.size.x - 8]
 	for i in 4:
 		Kit.etiquette(cadre, xs[i], y + 36, ["Poste", "Titulaire", "Remplaçant", "Formés"][i], 200, i == 3)
 	for i: int in (premiere.postes as Array).size():
@@ -355,19 +401,22 @@ static func _encart(app: Control, bloc: Control, zone: Rect2, slot: int, premier
 		if i % 2 == 1: D.rect(cadre, Rect2(0, haut, zone.size.x, LIGNE), Charte.PANNEAU_2, 0)
 		if int(poste.titulaire) == slot or int(poste.remplacant) == slot:
 			Kit.marqueur(cadre, Rect2(1, haut + 5, 4, LIGNE - 10))
-		Kit.texte(cadre, xs[0], haut + 23, str(poste.libelle), Charte.IVOIRE_2, 156, 16)
+		Kit.texte(cadre, xs[0], haut + 23, _poste_court(str(poste.libelle)), Charte.IVOIRE_2, xs[1] - xs[0] - 10, 16)
 		for j in 2:
 			var place: int = int(poste.titulaire) if j == 0 else int(poste.remplacant)
 			var person := Selection.occupant(app.model, place)
 			# Le numéro montre les candidats de la place ; le nom ouvre la fiche (survol = mini-fiche).
-			var numero := Kit.lien(cadre, Rect2(xs[j + 1] - 6, haut, 0, LIGNE), "%d ·" % (place + 1), func(): choisir.call(place), "TacticsFrontRowSlot%02d" % (place + 1), 18)
+			var numero := Kit.lien(cadre, Rect2(xs[j + 1] - 6, haut, 0, LIGNE), _numero_encart(place), func(): choisir.call(place), "TacticsFrontRowSlot%02d" % (place + 1), 18)
 			numero.accessibility_name = "Voir les candidats du n° %d" % (place + 1)
 			var x_nom: float = xs[j + 1] - 6 + numero.size.x / C.density
+			var reste: float = xs[j + 1] + float(largeurs[j]) - 4.0 - x_nom
 			if person.is_empty():
-				Kit.texte(cadre, x_nom, haut + 23, "place vide", Charte.IVOIRE_2, 160)
+				Kit.texte(cadre, x_nom, haut + 23, "place vide", Charte.IVOIRE_2, reste)
 			else:
-				var court := Kit.casse(str(person.get("name", "")), true)
-				Kit.nom(app, cadre, Rect2(x_nom, haut + 3, Kit.largeur(court, 18) + 4, LIGNE - 6), court, str(person.get("id", "")), "TacticsFrontRowName%02d" % (place + 1), Charte.IVOIRE, 18)
+				var court := _nom_encart(str(person.get("name", "")))
+				var nom := Kit.nom(app, cadre, Rect2(x_nom, haut + 3, minf(Kit.largeur(court, 18) + 4, reste - w_info), LIGNE - 6), court, str(person.get("id", "")), "TacticsFrontRowName%02d" % (place + 1), Charte.IVOIRE, 18)
+				nom.clip_text = true
+				nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		var ok := int(poste.formes) >= 2
 		var marque := Kit.texte(cadre, xs[3], haut + 23, "%d %s" % [int(poste.formes), "✓" if ok else "!"], Charte.IVOIRE if ok else Charte.D, 90, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 		marque.add_theme_font_override("font", Kit.texte_gras())

@@ -201,10 +201,14 @@ static func _bouton(parent: Control, zone: Rect2, id: String, choisi: bool, acti
 static func _qualite(parent: Control, x: float, y: float, cle: String, valeur: Variant, couleur: Color, largeur: float, plage: Variant = null) -> void:
 	D.rect(parent, Rect2(x, y - 13, 12, 12), couleur, 6)
 	var en_plage: bool = plage is Dictionary and plage.has("min") and plage.has("max")
-	D.text(parent, x + 20, y, libelle(cle), 18, Charte.IVOIRE, 500, largeur - 66, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var texte := "%d-%d" % [int(plage.min), int(plage.max)] if en_plage else PlayerAttributes.caption(valeur)
+	var taille := 17 if en_plage else 20
+	# Case du chiffre mesurée sur le texte réel (police plancher comprise, 1280 × 720) : une fourchette « 64-66 » n'est
+	# jamais coupée ; le libellé prend le reste (points de suspension s'il le faut).
+	var case_chiffre := maxf(46.0, R.largeur(texte, taille, 700) + 4.0)
+	D.text(parent, x + 20, y, libelle(cle), 18, Charte.IVOIRE, 500, largeur - 24 - case_chiffre, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var teinte: Variant = (float(plage.min) + float(plage.max)) / 2.0 if en_plage else valeur
-	var chiffre := D.text(parent, x + largeur, y, texte, 17 if en_plage else 20, Charte.couleur_attribut(teinte), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT)
+	var chiffre := D.text(parent, x + largeur, y, texte, taille, Charte.couleur_attribut(teinte), 700, case_chiffre, HORIZONTAL_ALIGNMENT_RIGHT)
 	chiffre.name = "PlayerRoleQuality_" + cle
 
 ## Haut de la carte (zone 0-1420 × 60-280) ; la courbe des notes reste dessous.
