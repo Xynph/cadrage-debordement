@@ -1,0 +1,185 @@
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 62520.266563
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62526.573839
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=71.21 system_s=4.89 wall_s=63.58 cpu_pct=119% max_rss_kb=3006704
+PASS tests/reprise-base-dettes-monde.cjs (63 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=52.41 system_s=2.77 wall_s=44.73 cpu_pct=123% max_rss_kb=2786604
+PASS tests/reprise-journal-barrage-japon.cjs (45 s)
+::endgroup::
+::group::tests/match-renvoi-calendrier.cjs
+TAP version 13
+# Subtest: Une carrière ouverte avant le lot garde l’ancien renvoi ; les rencontres mises au calendrier ensuite ont le bonus
+ok 1 - Une carrière ouverte avant le lot garde l’ancien renvoi ; les rencontres mises au calendrier ensuite ont le bonus
+  ---
+  duration_ms: 31607.615175
+  type: 'test'
+  ...
+# Subtest: Une carrière neuve met tout son calendrier au nouveau renvoi
+ok 2 - Une carrière neuve met tout son calendrier au nouveau renvoi
+  ---
+  duration_ms: 24723.375307
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56339.139122
+CD_CPU_PROFILE suite=tests/match-renvoi-calendrier.cjs user_s=63.02 system_s=4.55 wall_s=56.83 cpu_pct=118% max_rss_kb=2622936
+PASS tests/match-renvoi-calendrier.cjs (57 s)
+::endgroup::
+::group::tests/match-renvoi-journal-sans-version-demarque.cjs
+TAP version 13
+# Subtest: Un journal sans version retire la marque du renvoi ; un journal du lot la garde
+ok 1 - Un journal sans version retire la marque du renvoi ; un journal du lot la garde
+  ---
+  duration_ms: 56103.678684
+  type: 'test'
+  ...
+# lot, ouverture 1 : 1348/1348 rencontres marquées.
+# lot, ouverture 2 : 1348/1348 rencontres marquées.
+# main, ouverture 1 : 0/1348 rencontres marquées.
+# main, ouverture 2 : 0/1348 rencontres marquées.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56110.016696
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-sans-version-demarque.cjs user_s=66.49 system_s=4.32 wall_s=56.70 cpu_pct=124% max_rss_kb=3140460
+PASS tests/match-renvoi-journal-sans-version-demarque.cjs (57 s)
+::endgroup::
+::group::tests/match-renvoi-multiplex-sifflet.cjs
+TAP version 13
+# Subtest: Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+ok 1 - Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+  ---
+  duration_ms: 88095.613768
+  type: 'test'
+  ...
+# Affiches : 29–29, 29–10, 25–36, 23–19, 22–43, 14–29.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88102.088864
+CD_CPU_PROFILE suite=tests/match-renvoi-multiplex-sifflet.cjs user_s=91.52 system_s=7.42 wall_s=88.59 cpu_pct=111% max_rss_kb=2686220
+PASS tests/match-renvoi-multiplex-sifflet.cjs (88 s)
+::endgroup::
+::group::tests/restarts.cjs
+{"passed":true,"checks":["causal set-piece gate","opposing scrum introduction","penalty versus carrying touch","direct touch and brought-back ball","50:22 conditions both directions","in-goal restarts","dead-kick options","score kick-off team","missed-goal outcomes","second-half kick-off","reload/import","hostile restart facts","version-eight fixture preserved"]}
+CD_CPU_PROFILE suite=tests/restarts.cjs user_s=0.98 system_s=0.10 wall_s=0.86 cpu_pct=125% max_rss_kb=145560
+PASS tests/restarts.cjs (1 s)
+::endgroup::
+::group::tests/career-slots.cjs
+career-slots : ok
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=71.13 system_s=44.33 wall_s=98.50 cpu_pct=117% max_rss_kb=1930312
+PASS tests/career-slots.cjs (99 s)
+::endgroup::
+::group::tests/reprise-journal-suspendus-dimanche.cjs
+TAP version 13
+# Subtest: Ancien journal : le dimanche sans séance est rejoué dans l’ordre d’alors, carrière identique
+ok 1 - Ancien journal : le dimanche sans séance est rejoué dans l’ordre d’alors, carrière identique
+  ---
+  duration_ms: 236491.708999
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 236515.443978
+CD_CPU_PROFILE suite=tests/reprise-journal-suspendus-dimanche.cjs user_s=268.84 system_s=15.38 wall_s=236.97 cpu_pct=119% max_rss_kb=2253828
+PASS tests/reprise-journal-suspendus-dimanche.cjs (237 s)
+::endgroup::
+::group::tests/match-renvoi-journal-main-direct.cjs
+TAP version 13
+# Subtest: Une clôture écrite par main se rejoue avec l’ancien renvoi, même si le direct conservé porte la version 1
+ok 1 - Une clôture écrite par main se rejoue avec l’ancien renvoi, même si le direct conservé porte la version 1
+  ---
+  duration_ms: 63828.991667
+  type: 'test'
+  ...
+# 6/6 actions de main reprises, 88 résultats identiques.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63834.58573
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-main-direct.cjs user_s=76.51 system_s=4.07 wall_s=64.39 cpu_pct=125% max_rss_kb=3002724
+PASS tests/match-renvoi-journal-main-direct.cjs (64 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 5.373548
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 8138.726166
+  type: 'test'
+  ...
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 7130.772307
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 24080.249588
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50390.729117
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=58.61 system_s=5.28 wall_s=50.88 cpu_pct=125% max_rss_kb=2000452
+PASS tests/sauvegarde-journal-monde.cjs (51 s)
+::endgroup::

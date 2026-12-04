@@ -1,0 +1,10 @@
+tests/reprise-base-dettes-monde.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/match-renvoi-calendrier.cjs
+tests/match-renvoi-journal-sans-version-demarque.cjs
+tests/match-renvoi-multiplex-sifflet.cjs
+tests/restarts.cjs
+tests/career-slots.cjs
+tests/reprise-journal-suspendus-dimanche.cjs
+tests/match-renvoi-journal-main-direct.cjs
+tests/sauvegarde-journal-monde.cjs
