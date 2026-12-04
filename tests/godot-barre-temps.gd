@@ -5,6 +5,8 @@ extends SceneTree
 ## CD_BARRE_CAPTURES=<dossier> : captures de la barre (CONTINUER, TRAITEMENT, MESSAGES ; 1280 et 2560), rendu fenêtré requis.
 const Flow = preload("helpers/contextual_flow.gd")
 const Charte = preload("res://ui/charte.gd")
+const BarreTemps = preload("res://ui/barre_temps.gd")
+const C = preload("res://ui/immersive08/components.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -95,6 +97,13 @@ func run() -> void:
 	check(jour != null and jour.text == "LUN. 13 JUIL. 2026", "Repos : jour en capitales (« %s »)" % (jour.text if jour != null else "absent"))
 	var prochain := n("BarreProchain") as Label
 	check(prochain != null and prochain.text.contains(" · ") and n("BarreDelai") != null, "Repos : adversaire et délai (« %s »)" % (prochain.text if prochain != null else "absent"))
+	var delai_l := n("BarreDelai") as Label
+	if prochain != null and delai_l != null and jour != null:
+		var fin_nom := prochain.position.x + prochain.size.x
+		check(fin_nom <= delai_l.position.x + 1.0 and prochain.position.x >= jour.position.x - BarreTemps.DEBORD_NOM * C.density - 1.0, "Repos : adversaire sans chevauchement du délai (fin %.0f, délai %.0f)" % [fin_nom, delai_l.position.x])
+		var police_nom: Font = prochain.get_theme_font("font")
+		var largeur_nom := police_nom.get_string_size(prochain.text, HORIZONTAL_ALIGNMENT_LEFT, -1, prochain.get_theme_font_size("font_size")).x
+		check(largeur_nom <= prochain.size.x + 1.0, "Repos : adversaire entier ou raccourci par mots, jamais coupé (« %s », %.0f / %.0f)" % [prochain.text, largeur_nom, prochain.size.x])
 	check(not pastille_or() and b.get_node_or_null("ContinueSpinner") == null and b.get_node_or_null("ContinueMessages") == null, "Repos : pastille grise, ni rond ni pastille rouge")
 	check((b.get_node("ContinuePlate") as Control).couleur == Color(Charte.OR), "Repos : bouton doré")
 	var taille := b.size
@@ -235,6 +244,11 @@ func captures(dossier: String, connus: Dictionary) -> void:
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 		app._navigate("Bureau")
 		await settle(8)
+		var nom := app.find_child("BarreProchain", true, false) as Label
+		var recherche := app.find_child("ImmersiveSearch", true, false) as Control
+		check(nom != null and nom.text.contains(" · "), "%d : adversaire visible (« %s »)" % [taille.x, nom.text if nom != null else "absent"])
+		if nom != null and recherche != null:
+			check(nom.get_global_rect().position.x >= recherche.get_global_rect().end.x, "%d : adversaire à droite de la recherche" % taille.x)
 		await capturer(dossier, taille, "continuer")
 		# Traitement : l'écran d'avance est masqué pour montrer la barre.
 		await simuler_attente(true)

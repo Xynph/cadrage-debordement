@@ -17,6 +17,7 @@ const G = preload("res://ui/game_skin.gd")
 const META_AVANCE := "barre_avance"
 ## Jour où la dernière avance de Continuer s'est arrêtée : MESSAGES ne vaut que pour ce jour-là.
 const META_AVANCE_FIN := "barre_avance_fin"
+const DEBORD_NOM := 20.0
 ## Défilement visuel de l'heure en cours (Tween) ; absent au repos et en mode calme.
 const META_DEFILEMENT := "barre_defilement"
 const META_MINUTES := "barre_minutes"
@@ -162,7 +163,19 @@ static func prochain(model: Dictionary) -> Dictionary:
 		var coup := str(load("res://ui/immersive08/projection.gd").next_fixture(model).get("kickoffLocal", ""))
 		delai = "Aujourd'hui" + (" " + coup if coup.length() == 5 else "")
 	elif jours == 1: delai = "Demain"
-	return {"adversaire": G.club_name(suite.adversaire), "delai": delai}
+	return {"adversaire": G.club_name(suite.adversaire), "sigle": G.club_abbr(suite.adversaire), "delai": delai}
+
+## Nom de l'adversaire qui tient dans `largeur` (unités de référence) : complet, sinon sans ses derniers mots
+## (« Meadowbridge »), sinon le sigle, sinon rien (le délai seul) ; jamais coupé au milieu d'un mot.
+## Marge de 4 unités : l'arrondi du rendu à 1280×720 rognait la première lettre.
+static func nom_qui_tient(nom: String, sigle: String, taille: float, largeur: float, outils: Variant) -> String:
+	var mots := nom.split(" ", false)
+	var essais: Array[String] = []
+	for n in range(mots.size(), 0, -1): essais.append(" ".join(mots.slice(0, n)))
+	essais.append(sigle)
+	for essai in essais:
+		if not essai.is_empty() and outils._rw(C.BODY, essai + " · ", taille) <= largeur - 4.0: return essai
+	return ""
 
 ## Heure à montrer au repos : celle du moteur ; un match du club joué ce jour-là laisse l'horloge à l'heure d'avant-match,
 ## on montre alors au moins le coup d'envoi + 2 h.
@@ -267,11 +280,14 @@ static func construire(calendrier: Button, app: Control, hauteur: float, outils:
 	if not suite.is_empty():
 		var delai: Label = outils._label(calendrier, Rect2(texte - outils._rw(C.BODY, str(suite.delai), taille_2) - 2.0, moitie - 2.0, outils._rw(C.BODY, str(suite.delai), taille_2) + 4.0, moitie), str(suite.delai), taille_2, Charte.OR, C.BODY, HORIZONTAL_ALIGNMENT_RIGHT)
 		delai.name = "BarreDelai"
-		var adversaire: Label = outils._label(calendrier, Rect2(0, moitie - 2.0, texte - delai.size.x / C.density, moitie), nom + " · ", taille_2, C.MUTED, C.BODY, HORIZONTAL_ALIGNMENT_RIGHT)
+		# Le nom peut mordre de DEBORD_NOM sur la gauche de la date (marge avant la recherche, même en 1280×720).
+		var place_nom := maxf(0.0, texte + DEBORD_NOM - outils._rw(C.BODY, str(suite.delai), taille_2) - 2.0)
+		var court := nom_qui_tient(nom, str(suite.get("sigle", "")), taille_2, place_nom, outils)
+		var adversaire: Label = outils._label(calendrier, Rect2(-DEBORD_NOM, moitie - 2.0, 1.0, moitie), court + " · " if not court.is_empty() else "", taille_2, C.MUTED, C.BODY, HORIZONTAL_ALIGNMENT_RIGHT)
 		adversaire.name = "BarreProchain"
-		adversaire.size.x = maxf(0.0, (texte - outils._rw(C.BODY, str(suite.delai), taille_2) - 2.0)) * C.density
+		# Coupure avant placement : sinon la taille minimale du texte entier l'emporte et le nom passe sous le délai.
 		adversaire.clip_text = true
-		adversaire.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		D.place(adversaire, Rect2(-DEBORD_NOM, moitie - 2.0, place_nom, moitie))
 	var pastille := Panel.new()
 	pastille.name = "BarreHeurePastille"
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
