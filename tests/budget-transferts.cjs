@@ -221,7 +221,10 @@ test('Moteur Monde : enveloppe, refus, débits, matelas, président, recettes, s
     assert.equal(vue().disponible, 0);
     assert.equal(lire('budgetTransfertsRefus(1000)'), `La caisse ne permet plus de transfert : elle doit rester au-dessus de ${T.euros(v.matelas)}.`);
     m = jeu.call('snapshot');
-    assert.ok(m.market.filter(p => p.fee > 0 && p.fee <= lire('club().cash')).every(p => !p.available), 'devis grisés');
+    const caisse = lire('club().cash');
+    const devisSousCaisse = m.market.filter(p => p.fee > 0 && p.fee <= caisse);
+    assert.ok(devisSousCaisse.length > 0, 'des devis pourraient être payés sans le matelas');
+    assert.ok(devisSousCaisse.every(p => !p.available), 'devis grisés');
     run(`club().cash=${avantAchat}`);
 
     // 6. Indemnité de formation reçue : +50 % ; vente choisie : +50 % ; ventes imposées (prêt, président) : rien.

@@ -16,6 +16,7 @@ try {
   const profils = m.clubLife.interclubMarket.candidates;
   const avecForme = profils.filter(p => Array.isArray(p.forme));
   assert.ok(avecForme.length > 0, 'des profils ont une forme après une journée jouée');
+  assert.ok(avecForme.some(p => p.forme.some(f => f.length === 5)), 'la journée jouée fournit des formes avec adversaire et score');
   for (const p of avecForme) {
     assert.ok(p.forme.length >= 1 && p.forme.length <= 5, 'au plus cinq matchs : ' + p.name);
     for (const f of p.forme) {
