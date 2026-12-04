@@ -472,7 +472,7 @@ func scoring(view: Control) -> void:
 		if regie.arret.is_empty() or not bool(app.model.live.paused): arret_vu = 0
 		elif not app.waiting:
 			if arret_vu == 0: arret_vu = Time.get_ticks_msec()
-			var bouton: Button = regie.between.find_child("MatchBetweenStopResume", true, false)
+			var bouton: Button = regie.between.find_child("MatchBetweenStopResumeAbsent", true, false)
 			if bouton != null and bouton.is_visible_in_tree() and not bouton.disabled:
 				if Time.get_ticks_msec() > relance_arret:
 					print("Arrêt repris, minute ", app.model.live.minute, " : ", regie.arret)
