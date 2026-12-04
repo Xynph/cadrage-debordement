@@ -106,6 +106,17 @@ func parcours(limite: int, jusqu_au_match: bool) -> void:
 		var cadence: Dictionary = app.model.get("meta", {}).get("calendarCadence", {})
 		if (jusqu_au_match and cadence.get("matchReady", false)) or not cadence.get("canAdvance", false): break
 		var bouton := app.find_child("ImmersiveContinue", true, false) as Button
+		# MESSAGES (le temps qui défile, L2 ; accord du directeur, 04/12/2026) : l'appui ouvre vraiment la Réception, sans avancer,
+		# puis « CONTINUER » revient ; tous les contrôles ci-dessous s'appliquent ensuite comme à tout autre arrêt.
+		var etiquette_messages := bouton.find_child("ContinueLabel", true, false) as Label if bouton != null else null
+		if etiquette_messages != null and etiquette_messages.text == "MESSAGES":
+			var jour_messages := str(app.model.meta.get("calendarToday", ""))
+			app.primary_action()
+			await settle(3)
+			check(app.route == "Réception" and str(app.model.meta.get("calendarToday", "")) == jour_messages, "MESSAGES ouvre la Réception sans avancer (" + app.route + ")")
+			bouton = app.find_child("ImmersiveContinue", true, false) as Button
+			var apres := bouton.find_child("ContinueLabel", true, false) as Label if bouton != null else null
+			check(apres != null and apres.text == "CONTINUER", "Après MESSAGES, « CONTINUER » revient (" + (apres.text if apres != null else "?") + ")")
 		check(bouton != null and bouton.text == "CONTINUER" and not bouton.disabled, "Bouton « CONTINUER » pour une avance ordinaire (" + (bouton.text if bouton != null else "absent") + ")")
 		var etiquette := bouton.find_child("ContinueLabel", true, false) as Label if bouton != null else null
 		var pastille := bouton.find_child("ContinueHint", true, false) as Label if bouton != null else null
