@@ -27,6 +27,11 @@ const REGLES_DETTES_JOURNAL=2;
 // avant l'arbitrage, le second acheteur examiné et les renouvellements publiés ensemble ; 1 depuis. Posées le temps de chaque ligne
 // rejouée (nativeReglesMarcheJournal, lu par ai-roster-cycle.js, club-directions.cjs et club-budget.cjs).
 const REGLES_MARCHE_JOURNAL=1;
+// Demande d'une recrue au journal (`vRecrue`) : 0 (ligne sans marque, moteur de main) : liste « Entre clubs » à actuel × 1,05,
+// agent sans plancher ; 1 depuis la demande unique (04/12/2026). Posée le temps de chaque ligne rejouée
+// (nativeReglesRecrueJournal, lu par club-budget.cjs, affaires-transferts.cjs, interclub-market.cjs, recherche-ciblee.cjs et
+// calendrier-mutations.cjs).
+const REGLES_RECRUE_JOURNAL=1;
 const {factory:internationalCallups}=require('./international-callups.cjs');
 const factsFile=path.join(__dirname,'player-real-facts.json');
 const playerFactsCatalogue=fs.existsSync(factsFile)?JSON.parse(fs.readFileSync(factsFile,'utf8')):{};
@@ -1019,7 +1024,7 @@ function createBridge(options={}){
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,...repereDimanche,renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,...repereDimanche,renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{})};
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -2113,10 +2118,12 @@ function createBridge(options={}){
    const versionAction=a=>Object.hasOwn(a,'vDettes')?a.vDettes:0;
    // Marché IA : une ligne sans marque a été écrite par le moteur de main ; ses décisions de l'IA suivent les règles de main.
    const versionMarche=a=>Object.hasOwn(a,'vMarche')?a.vMarche:0;
+   // Demande d'une recrue : une ligne sans marque a été écrite par le moteur de main ; elle se rejoue avec la règle de main.
+   const versionRecrue=a=>Object.hasOwn(a,'vRecrue')?a.vRecrue:0;
    const apply=count=>{
     let precedente=null,adapter=true;
     for(let i=0;i<count;i++){
-     const a=actions[i],version=versionAction(a),regime=regimeDe(a),marche=versionMarche(a);
+     const a=actions[i],version=versionAction(a),regime=regimeDe(a),marche=versionMarche(a),recrue=versionRecrue(a);
      // Direction : une ligne sans marque se rejoue avec les règles d'origine (1), celles de main.
      const direction=a.direction===undefined?1:a.direction;
      try{
@@ -2124,6 +2131,7 @@ function createBridge(options={}){
       if(![-4,-3,-2,-1,1,2,versionContrats].includes(regime))throw Error('version des contrats inconnue');
       if(![1,versionDirection].includes(direction))throw Error('version des règles de direction inconnue');
       if(marche!==0&&marche!==REGLES_MARCHE_JOURNAL)throw Error('version du marché du journal inconnue');
+      if(recrue!==0&&recrue!==REGLES_RECRUE_JOURNAL)throw Error('version de la demande des recrues du journal inconnue');
       // Version de renvoi inconnue : comme une version des contrats inconnue, les décisions qui précèdent restent reprises.
       if(a.renvoiScoreVersion!==undefined&&a.renvoiScoreVersion!==1)throw Error('version du renvoi après des points invalide');
       ctx.nativeReglesDettesJournal=version;
@@ -2133,11 +2141,11 @@ function createBridge(options={}){
       poserAncien(i);seed=a.s>>>0;peek('nativeSectionsFresh=false');projectionCache.clear();
       if(i===0&&regime===-1)run('nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE)');
       if(adapter&&regime>0){run('nativeCorrigerContrats()');adapter=false;}
-      ctx.nativeContractRulesVersion=regime;ctx.nativeDirectionRulesVersion=direction;ctx.nativeJournalReplay=true;ctx.nativeReglesMarcheJournal=marche;
+      ctx.nativeContractRulesVersion=regime;ctx.nativeDirectionRulesVersion=direction;ctx.nativeJournalReplay=true;ctx.nativeReglesMarcheJournal=marche;ctx.nativeReglesRecrueJournal=recrue;
       if(a.pauseReprise===true)mettreDirectReprisEnPause();
        ctx.avecVersionRenvoiScore(a.renvoiScoreVersion,()=>handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a));
      }catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeReglesRecrueJournal;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;
@@ -2207,7 +2215,7 @@ function createBridge(options={}){
    const contratsAdaptes=run('nativeCorrigerContrats()');
    const kept=reprisePartielle?journal.preserve('non-rejoue'):matchCut!==null?journal.preserve('avant-match'):null;
    journal.reset(loadedSha,actions.slice(0,applied).map((a,i)=>{
-    // vMarche reste absente sur une ligne de main : absente vaut 0 au rejeu suivant.
+    // vMarche et vRecrue restent absentes sur une ligne de main : absente vaut 0 au rejeu suivant.
     const ligne={...a,vDettes:versionAction(a)};
     if(utilise[i]!==undefined)ligne.w=utilise[i];
     return ligne;

@@ -13,6 +13,9 @@ function factory(){
  const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
  const week=()=>S.worldMode?.week??S.franceMode?.week??S.round;
  const context=()=>({season:S.season,week:week(),club:S.club});
+ const demandeUnique=()=>globalThis.nativeReglesRecrueJournal!==0&&typeof affairesDemandeRecrue==='function';
+ // Ancienne demande (actuel × 1,05) : celle des enchères des clubs gérés, inchangées (masses des clubs IA, PR 3).
+ const ancienneDemande=salaire=>Math.max(1000,Math.ceil(salaire*1.05/100)*100);
  // Local transfer safety for the canonical historical 30-player fiction.
  // aiRosterVersion is shared by fiction and reference universes; it is not a
  // roster-size provenance marker. Never alter the global AI population floor.
@@ -32,7 +35,9 @@ function factory(){
   const v2=!execution&&typeof calBascule==='function'&&calBascule(),engage=v2?calIAReserve(p.id).replace(/\.$/,''):'';
   // Retraite annoncée (calendrier-mutations.cjs, décision de Léo du 20/11/2026) : plus achetable.
   const retraite=typeof calRaisonRetraite==='function'?calRaisonRetraite(p).replace(/\.$/,''):'';
-  const salary=Math.max(1000,Math.ceil(sourceSalary*1.05/100)*100);
+  // Demande unique (vRecrue 1, 04/12/2026) : le salaire affiché est celui que l'agent demandera à l'étape « Contrat avec
+  // l'agent » ce jour-là (affaires-transferts.cjs, demandeRecrue). Ligne de journal sans marque vRecrue : actuel × 1,05.
+  const salary=execution||!demandeUnique()?ancienneDemande(sourceSalary):Math.max(1000,affairesDemandeRecrue(p));
   let reason='';
   if(!execution&&(S.live||S.phase!=='league'))reason='Accords disponibles hors match en saison régulière';
   else if(retraite)reason=retraite;
@@ -92,11 +97,12 @@ function factory(){
   const f=mutations();
   base.window={open:f.ouverte,reopens:f.reouverture,reopensLabel:f.reouverture?nativeVenteJoueurs.dateFr(f.reouverture):'',reason:f.raison,note:f.note};
   const activeLoans=new Map(loans().map(l=>[l.id,l])),budget=typeof budgetTransfertsContexte==='function'?budgetTransfertsContexte():null;
-  base.candidates=S.clubs.filter(c=>c.id!==S.club).flatMap(c=>c.players.map(p=>{
+  const lire=fn=>typeof recrueMemoAvec==='function'?recrueMemoAvec(fn):fn();
+  base.candidates=lire(()=>S.clubs.filter(c=>c.id!==S.club).flatMap(c=>c.players.map(p=>{
    const candidate=quote(c,p,activeLoans,budget),loan=activeLoans.get(p.id);
    if(loan?.to===c.id)candidate.loanFromClubId=loan.from;
    return candidate;
-  })).sort((a,b)=>a.clubId-b.clubId||a.contractEnd-b.contractEnd||a.name.localeCompare(b.name));
+  }))).sort((a,b)=>a.clubId-b.clubId||a.contractEnd-b.contractEnd||a.name.localeCompare(b.name));
   return base;
  }
  // Quota de championnat (JIFF, EQP) : un club dont la moyenne est menacée enchérit davantage pour un joueur qui compte
@@ -140,8 +146,8 @@ function factory(){
    if(c.id===S.club||c.id===seller.id)continue;
    const base=publicNeed(c,player);if(base<=0)continue;
    const need=base+quotaNeed(c,player);
-   const fee=Math.ceil(q.fee*(1+Math.min(5,need)*.04)/1000)*1000,salary=Math.min(100000,Math.ceil(q.salary*(1+Math.min(5,need)*.025)/100)*100);
-   if(salary<q.salary||!affordable(c,fee,salary,true))continue;
+   const ia=ancienneDemande(player.salary),fee=Math.ceil(q.fee*(1+Math.min(5,need)*.04)/1000)*1000,salary=Math.min(100000,Math.ceil(ia*(1+Math.min(5,need)*.025)/100)*100);
+   if(salary<ia||!affordable(c,fee,salary,true))continue;
    offers.push({clubId:c.id,club:c.name,fee,salary,need,human:false});
   }
   offers.sort((a,b)=>b.salary-a.salary||b.fee-a.fee||b.need-a.need||a.clubId-b.clubId);

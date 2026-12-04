@@ -377,10 +377,32 @@ function factory() {
  const saisonsMax = pl => typeof careerContractYears === 'function' ? Math.max(0, Math.min(3, careerContractYears(pl))) : 3;
  const saisonsVoulues = pl => R().agent.saisonsDemandees.find(x => pl.age <= x.ageMax).saisons;
  // Salaires de l'agent pour ce joueur : demande (publique) et minimum (caché, bruité par la relation, le caractère et le hasard du jour).
+ // Demande unique (vRecrue 1, 04/12/2026) : joueur sous contrat ailleurs, jamais sous son salaire actuel, écart de l'agent compris.
+ // Ligne de journal sans marque vRecrue (moteur de main) : règle de main.
+ const regleRecrueMain = () => globalThis.nativeReglesRecrueJournal === 0;
  function salaires(pl, years) {
-  const ask = askingWage(pl, 'recruit');
-  return { ask: typeof tonAgentDemandeAffaire === 'function' ? tonAgentDemandeAffaire(ask, pl.id) : ask,
+  const ask0 = askingWage(pl, 'recruit'), ecart = typeof tonAgentDemandeAffaire === 'function' ? tonAgentDemandeAffaire(ask0, pl.id) : ask0;
+  const ask = !regleRecrueMain() && Number.isFinite(pl.salary) && pl.salary > 0 && sousContratAilleurs(pl) ? Math.max(ecart, Math.ceil(pl.salary / 10) * 10) : ecart;
+  return { ask,
    min: years ? (typeof tonAgentSeuilAffaire === 'function' ? tonAgentSeuilAffaire(reservationWage(pl, 'recruit', years), pl.id) : reservationWage(pl, 'recruit', years)) : null };
+ }
+ // Index des effectifs (club-budget.cjs) ; sans lui (module seul), recherche directe.
+ const sousContratAilleurs = pl => { if (typeof recrueSousContrat === 'function') return recrueSousContrat(pl); const s = vm(); return !!s && s.clubs.some(c => c.id !== s.club && c.players.some(q => q.id === pl.id)); };
+ // Demande d'ouverture de l'agent (étape 3) pour un joueur d'un autre club, telle que devisContrat l'annoncera ce jour :
+ // affaire ouverte avec une contre-demande, sinon max(demande, minimum de la durée voulue). Lue par la liste « Entre
+ // clubs » (interclub-market.cjs) et la recherche ciblée (recherche-ciblee.cjs) : le chiffre affiché est celui de l'agent.
+ function demandeRecrue(pl) {
+  const ouverte = Object.values(etat(false).affaires).find(a => a.sens === 'achat' && a.libre !== true && a.playerId === pl.id && a.statut === 'a_traiter' && a.etape === 3 && a.agent.demande);
+  if (ouverte) return ouverte.agent.demande.salaire;
+  const max = saisonsMax(pl);
+  if (max < 1) return salaires(pl, 0).ask;
+  const { ask, min } = salaires(pl, Math.min(saisonsVoulues(pl), max));
+  return Math.max(ask, min);
+ }
+ // Joueur libre (recherche ciblée) : demande d'ouverture du devis libre sans option (devisLibre).
+ function demandeLibre0(pl) {
+  const voulues = Math.min(saisonsVoulues(pl), saisonsMax(pl));
+  return avecOffre(pl, {}, voulues || 1, () => Math.max(askingWage(pl, 'recruit'), voulues ? reservationWage(pl, 'recruit', voulues) : 0));
  }
  // Devis par joueur libre ({playerId}) ou affaire libre ({id}) : devisLibre ; sinon l'achat entre clubs, inchangé.
  const demandeLibre = p => typeof p.playerId === 'string' && p.id === undefined || typeof p.id === 'string' && etat(false).affaires[p.id]?.libre === true;
@@ -790,6 +812,9 @@ function factory() {
   return true;
  }
  function installHooks() {
+  globalThis.affairesDemandeRecrue = pl => demandeRecrue(pl);
+  globalThis.affairesDemandeRecrueBase = pl => salaires(pl, 0).ask;
+  globalThis.affairesDemandeLibre = pl => demandeLibre0(pl);
   globalThis.affairesVenteReponse = (p, fn) => venteReponse(p, fn);
   globalThis.affairesTransfertsCourriers = s => courriers(s);
   globalThis.affairesTransfertsCourriersLibres = s => courriersLibres(s);

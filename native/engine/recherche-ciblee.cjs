@@ -130,10 +130,13 @@ function factory(){
   return rangs;
  }
  function conditions(s,p,club){
-  if(!club)return {indemnite:Math.max(0,Math.round(p.price||0)),salaire:Math.round(p.salary||0)};
+  // Demande unique (vRecrue 1, 04/12/2026) : le salaire du rapport est celui que l'agent demandera (affaires-transferts.cjs) ;
+  // ligne de journal sans marque vRecrue (moteur de main) : salaire actuel (libre) ou actuel × 1,05.
+  const unique=globalThis.nativeReglesRecrueJournal!==0&&typeof affairesDemandeRecrue==='function';
+  if(!club)return {indemnite:Math.max(0,Math.round(p.price||0)),salaire:unique?Math.round(affairesDemandeLibre(p)):Math.round(p.salary||0)};
   const semaines=typeof wageForecastWeeks==='function'?wageForecastWeeks(s):40,annees=Math.max(1,(p.contractEnd??s.season)-s.season+1);
   const brut=Math.max(20000,Math.ceil((p.salary||0)*semaines*annees/20000)*10000);
-  return {indemnite:typeof calIndemnite==='function'?calIndemnite(p,brut):brut,salaire:Math.max(1000,Math.ceil((p.salary||0)*1.05/100)*100)};
+  return {indemnite:typeof calIndemnite==='function'?calIndemnite(p,brut):brut,salaire:unique?Math.max(1000,affairesDemandeRecrue(p)):Math.max(1000,Math.ceil((p.salary||0)*1.05/100)*100)};
  }
  const engage=p=>typeof calIAIndisponible==='function'&&!!calIAIndisponible(p.id,p);
  // Candidats qui passent tous les critères, classés (rôle choisi : 60 % note du rôle, 40 % note au poste).

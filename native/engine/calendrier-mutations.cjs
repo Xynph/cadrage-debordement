@@ -276,7 +276,10 @@ function calPreContratDevis(c,p,budget){
  const raison=calRaisonPreContrat(c,p),x=calPre(p.id);
  const signed=x&&x.sens==='arrivee'&&x.clubId===S.club?{date:x.arrivee,dateLabel:calDateFr(x.arrivee),salary:x.salaire,years:x.annees,premium:x.prime,label:'Rejoindra '+club().name+' le '+calDateFr(x.arrivee)+'.'}:null;
  if(raison)return {available:false,reason:raison,...(signed?{signed}:{})};
- const d=calPreDates(p),salary=Math.max(1000,Math.min(100000,askingWage(p,'recruit'))),premium=nativeCalendrierMutations.prime(salary,calR());
+ // Demande unique (vRecrue 1, 04/12/2026) : comme l'achat (plancher du salaire actuel, écart de l'agent du jour) ;
+ // ligne de journal sans marque vRecrue (moteur de main) : askingWage seul.
+ const unique=globalThis.nativeReglesRecrueJournal!==0&&typeof affairesDemandeRecrueBase==='function';
+ const d=calPreDates(p),salary=Math.max(1000,Math.min(100000,unique?affairesDemandeRecrueBase(p):askingWage(p,'recruit'))),premium=nativeCalendrierMutations.prime(salary,calR());
  const maxYears=Math.max(1,Math.min(3,careerContractYears(p)-1));
  const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(salary):'',horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(premium,budget||undefined):null;
  const blocage=a2r||horsBudget||(club().cash<premium?'Trésorerie insuffisante pour la prime.':'');
