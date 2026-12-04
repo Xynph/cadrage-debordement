@@ -1,0 +1,66 @@
+::group::tests/godot-continuer.cjs
+Arrivée de Continuer · contrôles réussis
+FAIL ETAPE 269
+FAIL ETAPE 275
+FAIL ETAPE 286
+FAIL ETAPE 312
+FAIL ETAPE 315
+FAIL ETAPE 316
+FAIL ETAPE 330
+FAIL ETAPE 331
+FAIL ETAPE 334
+FAIL ETAPE 469
+FAIL ETAPE 339
+FAIL ETAPE 341
+FAIL ETAPE 518
+FAIL ETAPE 546
+FAIL ETAPE 342
+FAIL ETAPE 557
+FAIL ETAPE 576
+FAIL ETAPE 582
+FAIL ETAPE 343
+FAIL ETAPE 357
+FAIL ETAPE 359
+FAIL ETAPE 362
+FAIL ETAPE 368
+FAIL ETAPE 368
+FAIL ETAPE 368
+FAIL ETAPE 368
+FAIL ETAPE 370
+FAIL ETAPE 373
+FAIL ETAPE 375
+FAIL ETAPE 379
+FAIL ETAPE 390
+FAIL ETAPE 390
+FAIL ETAPE 390
+FAIL ETAPE 390
+FAIL ETAPE 390
+FAIL ETAPE 395
+FAIL ETAPE 396
+FAIL ETAPE 402
+FAIL DBG hors arbre search_canvas.gd SearchResult0
+ERROR: Condition "!is_inside_tree()" is true.
+FAIL ETAPE 403
+FAIL ETAPE 404
+FAIL ETAPE 406
+FAIL ETAPE 407
+FAIL ETAPE quit
+TAP version 13
+# Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+ok 1 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+  ---
+  duration_ms: 24017.571931
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24022.823613
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=25.26 system_s=1.51 wall_s=24.04 cpu_pct=111% max_rss_kb=2293728
+PASS tests/godot-continuer.cjs (24 s)
+::endgroup::
