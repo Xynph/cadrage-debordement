@@ -13,7 +13,8 @@ extends Control
 ## Seuls des visuels du jeu de base : blasons (GameSkin.crest), drapeaux (InternationalView.nation_badge), trophées
 ## (entry_screens), portraits (GameSkin.portrait, banque d'images), pictogrammes du jeu.
 ## Croix (ou Échap) : la fenêtre se ferme, le temps continue dans la barre du haut (TRAITEMENT), et l'avance s'arrête
-## au plus tôt : la journée en cours se termine, aucune autre ne commence ({stop:true} à la tranche suivante).
+## au plus tôt : la journée en cours se termine, aucune autre ne commence ({stop:true} à la tranche suivante). Un clic sur
+## TRAITEMENT la rouvre (rouvrir, décision de Léo du 04/12 « comme FM ») sans rien envoyer au moteur.
 ## À l'arrêt : motif (libellé, détail du moteur) sous la carte dorée, puis effacement (ou croix).
 ## Mode calme : le rond ne tourne pas, les messages apparaissent sans glisser, ni fondu.
 ## Aucun texte d'explication : chiffres, étiquettes, icônes. Couleurs, polices, formes : ui/charte.gd.
@@ -56,8 +57,8 @@ const COULEURS_CATEGORIE := {
 	"presse": Charte.MORAL, "direction": Charte.CONFIANCE, "competition": Charte.OR, "formation": Charte.REPOS,
 	"vestiaire": Charte.ATTRIBUT_65, "meteo": Charte.IVOIRE_2, "moments": Charte.IVOIRE_2,
 }
-## Catégories du courrier médical (staff médical) : visage du joueur concerné, sinon le médecin.
-const CATEGORIES_MEDICALES := ["infirmerie", "commotion", "tests"]
+## Visage d'un courrier (médical : joueur concerné ou médecin), règle commune avec la Réception et le Bureau.
+const ExpediteurCourrier = preload("res://ui/immersive08/expediteur_courrier.gd")
 ## Thème d'une actualité → catégorie affichée.
 const CATEGORIES_ACTU := {
 	"victoire-large": "Résultats", "victoire-serree": "Résultats", "defaite-lourde": "Résultats", "defaite-courte": "Résultats",
@@ -521,16 +522,34 @@ func advance_to(progress: Dictionary) -> void:
 	if messages is Array: _ajouter_courriers(messages)
 
 
-## Fermeture pendant l'avance (croix, Échap) : la fenêtre se cache, l'avance s'arrête à la fin du jour en cours.
+## Fermeture pendant l'avance (croix, Échap) : la fenêtre se cache, l'avance s'arrête à la fin du jour en cours. Une
+## fenêtre rouverte (rouvrir) se referme de même, sans nouvelle demande : l'arrêt est déjà demandé.
 func request_stop() -> void:
-	if not running or stopping: return
-	stopping = true
+	if not running or ferme: return
 	ferme = true
 	stop_button.disabled = true
-	stop_requested.emit()
 	_kill_tween()
 	bar.set_process(false)
 	hide()
+	if stopping: return
+	stopping = true
+	stop_requested.emit()
+
+
+## Clic sur TRAITEMENT dans la barre du haut pendant l'avance, fenêtre fermée (comme FM) : la fenêtre revient, à jour
+## (date, messages, actualité reçus entre-temps) ; rien n'est envoyé au moteur et l'arrêt au plus tôt déjà demandé
+## reste demandé : l'arrivée s'y affiche ensuite (motif, croix). Faux hors avance ou fenêtre déjà ouverte.
+func rouvrir() -> bool:
+	if not running or not ferme: return false
+	ferme = false
+	_kill_tween()
+	stop_button.disabled = false
+	modulate.a = 1.0
+	show()
+	bar.set_process(_motion)
+	_layout()
+	call_deferred("_layout")
+	return true
 
 
 ## Fin de l'avance : motif d'arrêt (libellé, détail), puis effacement. `model` : modèle rendu à l'arrêt (courriers).
@@ -875,16 +894,16 @@ func _avatar(c: Dictionary) -> Control:
 	var marge := 0
 	var image: Control = null
 	var source := ""
-	var joueur := _joueur_expediteur(c)
 	var club := _club(c.get("club"))
 	var banque: Variant = load("res://ui/banque_images.gd")
 	var fonction: String = load("res://ui/immersive08/reception_canvas.gd").portrait_expediteur(expediteur)
 	if c.get("agent") != null and not str(c.get("agent")).is_empty() and banque.texture("agent-joueur") != null: fonction = "agent-joueur"
-	# Courrier médical (choix de Léo, 04/12) : un seul joueur concerné = son visage ; plusieurs ou aucun = le médecin.
-	var medical: bool = str(c.get("categorie", "")) in CATEGORIES_MEDICALES
-	if medical:
-		joueur = _joueur_concerne(c)
-		if joueur.is_empty() and banque.texture("staff-medecin") != null: fonction = "staff-medecin"
+	# Règle commune avec la Réception et le Bureau (ui/immersive08/expediteur_courrier.gd, choix de Léo du 04/12) :
+	# courrier médical d'un seul joueur = son visage, sinon le médecin ; autre courrier = le joueur qui signe.
+	var regle: Dictionary = ExpediteurCourrier.visage(c, _model.get("squad", []))
+	var medical: bool = ExpediteurCourrier.medical(c)
+	var joueur: Dictionary = regle.get("joueur", {})
+	if regle.has("portrait"): fonction = str(regle.portrait)
 	if not joueur.is_empty():
 		image = load("res://ui/game_skin.gd").portrait(int(joueur.get("portraitIndex", 0)), AVATAR, joueur)
 		source = "joueur"
@@ -930,26 +949,6 @@ func _image(texture: Texture2D, etirement: TextureRect.StretchMode) -> TextureRe
 	return r
 
 
-## Joueur de l'effectif qui signe le courrier (son nom est l'expéditeur) ; vide sinon (règle de la Réception).
-## Joueur concerné par un courrier (champ moteur `joueur`, un seul joueur), s'il est dans l'effectif.
-func _joueur_concerne(c: Dictionary) -> Dictionary:
-	var id := str(c.get("joueur", "")) if c.get("joueur") != null else ""
-	if id.is_empty(): return {}
-	for p: Variant in _model.get("squad", []):
-		if p is Dictionary and str(p.get("id", "")) == id: return p
-	return {}
-
-
-func _joueur_expediteur(c: Dictionary) -> Dictionary:
-	var id := str(c.get("joueur", "")) if c.get("joueur") != null else ""
-	if id.is_empty(): return {}
-	for p: Variant in _model.get("squad", []):
-		if p is Dictionary and str(p.get("id", "")) == id:
-			var nom := str(p.get("name", ""))
-			return p if not nom.is_empty() and str(c.get("expediteur", "")).contains(nom) else {}
-	return {}
-
-
 # ---------------------------------------------------------------- actualité
 
 func _show_actu() -> void:
@@ -977,7 +976,6 @@ func _show_actu() -> void:
 	# Clubs de l'article : blason et nom du club concerné, et de l'autre club pour une rencontre.
 	var clubs: Array = a.get("clubs", []) if a.get("clubs") is Array else []
 	var G: Variant = load("res://ui/game_skin.gd")
-	var couleur: Color = actus.couleur(str(a.get("ligue", "")))
 	for i in 2:
 		var place: Control = _actu_clubs[i]
 		var nom: Label = _actu_club if i == 0 else _actu_club_2
@@ -986,7 +984,8 @@ func _show_actu() -> void:
 			child.queue_free()
 		var club := _club(clubs[i]) if i < clubs.size() else {}
 		nom.text = G.club_name(club) if not club.is_empty() else ""
-		nom.add_theme_color_override("font_color", couleur)
+		# Noms des clubs en ivoire (décision de Léo, 04/12), plus la couleur du championnat.
+		nom.add_theme_color_override("font_color", Charte.IVOIRE)
 		place.visible = not club.is_empty()
 		nom.visible = not club.is_empty()
 		if not club.is_empty(): place.add_child(_embleme(club, BLASON_ACTU, "ContinueProgressNewsCrest" if i == 0 else "ContinueProgressNewsCrest2"))

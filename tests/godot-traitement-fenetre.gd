@@ -234,6 +234,7 @@ func run() -> void:
 	check(apres_fermeture.size() <= 1, "Aucune tranche entamée après la fermeture : " + str(apres_fermeture))
 	check(today() == dernier or str(info.get("stop", {}).get("kind", "")) != "arret", "Arrêt au plus tôt : arrivée le jour atteint à la fermeture (%s ; tranches %s)" % [today(), str(tranches)])
 	check(not fenetre.visible, "Fenêtre fermée : elle ne revient pas à l'arrivée")
+	await reouverture(fenetre, OS.get_environment("CD_TRAITEMENT_CAPTURES"))
 	# 4. Mode calme : rond immobile, messages sans fondu.
 	app.user_preferences.data.reduced_motion = true
 	check(await cliquer_continuer(), "Continuer en mode calme")
@@ -277,7 +278,99 @@ func run() -> void:
 	await gabi_revient("Échap à l'arrivée")
 	await avance_tardive(OS.get_environment("CD_TRAITEMENT_CAPTURES"), une_debut)
 	check(motifs_vus > 0, "Au moins une arrivée avec un motif d'arrêt affiché (%d)" % motifs_vus)
+	await reception_medicale(OS.get_environment("CD_TRAITEMENT_CAPTURES"))
 	finish()
+
+## 3 bis. Réouverture comme FM (décision de Léo, 04/12) : croix pendant l'avance → fenêtre cachée, barre TRAITEMENT ; clic
+## sur TRAITEMENT → fenêtre visible, à jour, sans aucune commande envoyée au moteur (l'arrêt demandé le reste) ; la croix
+## la referme sans rien envoyer ; rouverte, l'arrivée s'y affiche (motif, croix). Hors avance, le bouton reste CONTINUER.
+func reouverture(fenetre: Control, dossier: String) -> void:
+	root.size = Vector2i(1280, 720)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	await settle(4)
+	app.tranche_courte = true
+	app.retenir = true
+	check(await cliquer_continuer(), "Réouverture : Continuer")
+	while app.waiting and app.retenue == null: await process_frame
+	await settle(4)
+	check(app.retenue != null and fenetre.running, "Réouverture : avance retenue en cours")
+	var bouton := app.find_child("ImmersiveContinue", true, false) as Button
+	(n(fenetre.card, "ContinueProgressStop") as Button).pressed.emit()
+	await settle(3)
+	check(not fenetre.visible and fenetre.stopping and app.waiting and libelle() == "TRAITEMENT", "Réouverture : croix → fenêtre cachée, barre TRAITEMENT (« %s »)" % libelle())
+	var envoyees: int = app.bridge._next_id
+	var date_cachee := str(fenetre._today)
+	bouton.pressed.emit()
+	await settle(4)
+	check(fenetre.visible and fenetre.running, "Réouverture : clic sur TRAITEMENT → fenêtre visible")
+	check(app.bridge._next_id == envoyees, "Réouverture : aucune commande envoyée au moteur (%d → %d)" % [envoyees, app.bridge._next_id])
+	check(fenetre.stopping and app.waiting and app.last_command == Progression.CONTINUE_COMMAND, "Réouverture : l'arrêt demandé reste demandé, l'avance continue")
+	check(str(fenetre._today) == date_cachee and (n(fenetre.card, "ContinueProgressStop") as Button).is_visible_in_tree(), "Réouverture : même fenêtre, à jour, avec sa croix")
+	capture(dossier, "reouverte-avance-1280")
+	# La croix la referme, toujours sans rien envoyer ; un second clic la rouvre.
+	(n(fenetre.card, "ContinueProgressStop") as Button).pressed.emit()
+	await settle(2)
+	check(not fenetre.visible and app.bridge._next_id == envoyees, "Réouverture : la croix la referme sans commande")
+	bouton.pressed.emit()
+	await settle(2)
+	check(fenetre.visible and app.bridge._next_id == envoyees, "Réouverture : second clic, fenêtre de retour sans commande")
+	app.relacher()
+	await wait_idle()
+	await settle(2)
+	app.tranche_courte = false
+	check(fenetre.visible and not fenetre.running and not fenetre.title.text.is_empty(), "Réouverture : l'arrivée s'affiche dans la fenêtre (%s)" % fenetre.title.text)
+	check((n(fenetre.card, "ContinueProgressClose") as Button).is_visible_in_tree(), "Réouverture : arrivée avec sa croix")
+	capture(dossier, "reouverte-arrivee-1280")
+	(n(fenetre.card, "ContinueProgressClose") as Button).pressed.emit()
+	await settle(3)
+	check(not fenetre.visible and not app.waiting and (libelle() in ["CONTINUER", "MESSAGES"] or app.continue_name() != ""),"Réouverture : hors avance, le bouton reprend son rôle (« %s »)" % libelle())
+	root.size = Vector2i(1920, 1080)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	await settle(4)
+
+## Réception (choix de Léo, 04/12, même règle que la fenêtre) : courrier médical d'un seul joueur → son visage sur la ligne ;
+## sans joueur → le médecin. Deux courriers de l'infirmerie posés dans le modèle (forme du moteur, club-mail.cjs).
+func reception_medicale(dossier: String) -> void:
+	await wait_idle()
+	if app.continue_progress.visible: app.continue_progress.dismiss()
+	root.size = Vector2i(1280, 720)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	var effectif: Array = app.model.get("squad", [])
+	var blesse: Dictionary = effectif[0] if not effectif.is_empty() and effectif[0] is Dictionary else {}
+	var boite: Dictionary = app.model.get("clubLife", {}).get("clubMail", {})
+	check(boite.get("mails") is Array and not blesse.is_empty(), "Réception : boîte du club et effectif")
+	if not boite.get("mails") is Array: return
+	var jour := today()
+	var base := {"date": jour, "categorie": "infirmerie", "categorieLabel": "Infirmerie", "expediteur": "Le médecin du club", "status": "lu", "nature": "info", "ecran": "Effectif", "reponses": []}
+	var un := base.duplicate()
+	un.merge({"id": "mail-990001", "type": "blessure", "sujet": "Point blessure", "corps": "Bilan.", "joueur": str(blesse.get("id", ""))}, true)
+	var aucun := base.duplicate()
+	aucun.merge({"id": "mail-990002", "type": "infirmerie", "sujet": "Point infirmerie", "corps": "Bilan.", "joueur": null}, true)
+	(boite.mails as Array).append(un)
+	(boite.mails as Array).append(aucun)
+	var etat: Dictionary = load("res://ui/immersive08/reception_canvas.gd")._state(app)
+	etat.category = "Tous"
+	etat.folder = 0
+	etat.selected = "mail-990001"
+	app._navigate("Réception")
+	await settle(6)
+	var ligne_un := ligne_reception("mail-990001")
+	var ligne_aucun := ligne_reception("mail-990002")
+	var visage := n(ligne_un, "InboxRowFace") if ligne_un != null else null
+	var medecin := n(ligne_aucun, "InboxRowDoctor") if ligne_aucun != null else null
+	check(not app.continue_progress.visible, "Réception : aucune fenêtre devant la liste")
+	check(visage != null and visage.is_visible_in_tree() and str(visage.get_meta("joueur_id", "")) == str(blesse.get("id", "")), "Réception : courrier médical d'un joueur → son visage (%s)" % ("ligne absente" if ligne_un == null else str(visage)))
+	check(medecin != null and medecin.is_visible_in_tree() and n(ligne_aucun, "InboxRowFace") == null, "Réception : courrier médical sans joueur → le médecin (%s)" % ("ligne absente" if ligne_aucun == null else str(medecin)))
+	capture(dossier, "reception-medical-1280")
+	root.size = Vector2i(1920, 1080)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	await settle(2)
+
+## Ligne de la liste de la Réception pour un courrier donné (méta message_id).
+func ligne_reception(id: String) -> Control:
+	for b: Node in app.root_content.find_children("*", "Button", true, false):
+		if b.has_meta("message_id") and str(b.get_meta("message_id")) == id: return b as Control
+	return null
 
 func date_article(a: Dictionary) -> String:
 	var r: Dictionary = a.get("resultat", {}) if a.get("resultat") is Dictionary else {}
@@ -362,6 +455,12 @@ func verifier_images(fenetre: Control, quand: String) -> void:
 	if clubs.size() >= 2:
 		var b2 := n(carte, "ContinueProgressNewsCrest2")
 		check(b2 != null and b2.is_visible_in_tree(), "%s : blason de l'autre club de la rencontre" % quand)
+	# Noms des clubs de l'actualité en ivoire, plus la couleur du championnat (décision de Léo, 04/12).
+	var ivoire: Color = load("res://ui/charte.gd").IVOIRE
+	for nom_club: String in ["ContinueProgressNewsClub", "ContinueProgressNewsClub2"]:
+		var l := n(carte, nom_club) as Label
+		if nom_club == "ContinueProgressNewsClub" or (l != null and l.is_visible_in_tree()):
+			check(l != null and l.get_theme_color("font_color").is_equal_approx(ivoire), "%s : %s en ivoire (%s)" % [quand, nom_club, l.get_theme_color("font_color").to_html() if l != null else "absent"])
 	var grille := n(carte, "ContinueProgressCalendarGrid")
 	var puces: Array = []
 	if grille != null: puces = grille.find_children("ContinueProgressMatch", "", true, false)
