@@ -5,6 +5,7 @@ extends "res://ui/immersive08/competition_colonne.gd"
 
 const Socle = preload("res://ui/immersive08/competition_socle.gd")
 const NationaleArchive = preload("res://ui/immersive08/nationale_archive.gd")
+const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 
 ## Points d'entrée publics de la lecture : redéfinis ici, car `has_method` d'un script ne voit pas les statiques hérités
 ## (navigation_controller.gd teste `target_available` sur ce fichier). Le corps est dans competition_socle.gd.
@@ -71,6 +72,7 @@ func _build() -> void:
 	# « Dans le monde » (revue FM27, idée 30, choix A de Léo du 23/11/2026) : le journal du monde, onglet de Compétitions.
 	if mode == "monde":
 		content_bottom = load("res://ui/immersive08/dans_le_monde.gd").construire(self)
+		ContinuerArrivee.marquer_vu(app, app.route, mode)
 		return
 	# « Revue de presse » (décision de Léo du 30/11/2026, remplace l'écran Presse) : le quotidien du club, onglet de Compétitions.
 	if mode == "revue":

@@ -1,8 +1,8 @@
 extends RefCounted
 ## Où arrive « Continuer » quand l'avance ordinaire se termine (décisions de Léo via le directeur, 30/11/2026) : comme dans Football
 ## Manager, selon l'actualité : Bureau (écran d'accueil, environ la moitié des arrivées) ou, quand quelque chose de NOUVEAU est
-## VISIBLE ailleurs, l'écran concerné (Réception, Presse, Effectif, Recrutement, Finances, Classements, Calendrier, Compétitions ›
-## Dans le monde, Centre de formation, Club), sur l'élément concerné.
+## VISIBLE ailleurs, l'écran concerné (Réception, Effectif, Recrutement, Finances, Compétitions et ses onglets, Calendrier,
+## Centre de formation, Club), sur l'élément concerné.
 ##
 ## Ne passent JAMAIS par ici (`choisir` rend {} et la mécanique d'avant de main_moteur.gd / main_navigation.gd s'applique telle
 ## quelle) : les arrêts obligatoires (match, jour de match, rendez-vous, décision, entretien, calendrier modifié, avance
@@ -16,21 +16,22 @@ extends RefCounted
 ## d'arrivées de suite au Bureau ; jamais deux fois de suite le même écran occasionnel, jamais trois Bureau d'affilée s'il existe un
 ## écran occasionnel.
 
+const RevueDonnees = preload("res://ui/immersive08/revue_de_presse_donnees.gd")
+
 ## TABLE DES DESTINATIONS OCCASIONNELLES : l'unique endroit à modifier pour ajouter, retirer ou repondérer une destination ; le
 ## Bureau n'y figure pas (destination par défaut, `P_OCCASIONNEL` règle la part des autres écrans).
 ##  - route : écran de la coque (clé de `shell.gd`).
 ##  - cle : détecteur de nouveauté (`_neuf`) : ce que l'écran AFFICHE de neuf, jamais un changement invisible ; le nombre
 ##    de choses neuves (plafonné à 3) multiplie le poids.
 ##  - poids : poids de base du tirage ; plafond (facultatif) : plafond du multiplicateur de nouveautés (Réception : 1, pour ne pas écraser les autres).
-## Revue de presse : l'onglet « Revue de presse » de Compétitions remplacera l'écran « Presse » ; ce jour-là, changer
-## uniquement la route de la ligne « presse » (et l'onglet à ouvrir si besoin).
+##  - onglet : onglet à ouvrir dans Compétitions.
 const DESTINATIONS := [
 	{"route": "Réception", "cle": "courrier", "poids": 1, "plafond": 1},
-	{"route": "Presse", "cle": "presse", "poids": 2},
+	{"route": "Classements", "cle": "presse", "poids": 2, "onglet": "revue"},
 	{"route": "Effectif", "cle": "effectif", "poids": 2},
 	{"route": "Recrutement", "cle": "recrutement", "poids": 2},
 	{"route": "Finances", "cle": "finances", "poids": 2},
-	{"route": "Classements", "cle": "classements", "poids": 2},
+	{"route": "Classements", "cle": "classements", "poids": 2, "onglet": "league"},
 	{"route": "Classements", "cle": "monde", "poids": 2, "onglet": "monde"},
 	{"route": "Calendrier", "cle": "calendrier", "poids": 2},
 	{"route": "Centre", "cle": "formation", "poids": 2},
@@ -41,7 +42,7 @@ const DESTINATIONS := [
 ## « conference » et « invitation » : la conférence de presse rétablie (arrêt non sautable) ; le moteur ne les émet pas encore.
 const OBLIGATOIRES := ["match", "rendez_vous", "decision", "conversation", "calendrier", "blocage", "limite", "arret", "conference", "invitation"]
 ## Part des arrivées ordinaires (avec du neuf visible ailleurs) qui vont dans un écran occasionnel ; le reste, le Bureau.
-const P_OCCASIONNEL := 0.5
+const P_OCCASIONNEL := 0.65
 const BUREAU := "Bureau"
 const PLAFOND_NEUF := 3
 const SUJET_POIDS := 3
@@ -49,6 +50,7 @@ const SUJET_POIDS := 3
 ## filtrée ou une fiche, jamais un écran général dont le contenu neuf n'est pas garanti (Presse, Club, Classements, Finances…).
 const ECRANS_SUJET := ["infirmerie", "contrats", "fiche", "ventes"]
 const META_DERNIER := "continuer_dernier_ecran"
+const META_DERNIER_ONGLET := "continuer_dernier_onglet"
 ## Pourquoi Continuer est arrivé là au dernier clic : "obligatoire", "imposee" (écran du moteur) ou "libre" (Bureau ou tirage).
 const META_RAISON := "continuer_raison"
 ## Nombre d'arrivées de suite au Bureau (mémoire anti-série).
@@ -64,18 +66,27 @@ const META_CANDIDATS := "continuer_candidats"
 const META_VUS := "continuer_vus"
 
 ## Écran d'arrivée choisi, ou {} (mécanique d'avant : rester où l'on est, ou l'écran propre à l'arrêt).
-## avant / apres : modèles avant et après l'avance ; dernier : écran précédent de Continuer ("" au début).
-## Rend {"route": String, "cle": String, "candidats": Array}.
+## avant / apres : modèles avant et après l'avance ; dernier : route et éventuel onglet de l'arrivée précédente.
+## Rend {"route": String, "cle": String, "onglet": String, "candidats": Array}.
 static func choisir(avant: Dictionary, apres: Dictionary, reception_id: String, dernier: String, serie_bureau: int = 0, occasionnelles: int = 0, dont_reception: int = 0, vus: Dictionary = {}) -> Dictionary:
 	if obligatoire(apres) or imposee(apres, reception_id): return {}
 	var arret: Dictionary = _arret(apres)
 	# Offre reçue pour un joueur : toujours le Recrutement, sur la page des offres (l'élément concerné), sans tirage.
 	if str(arret.get("kind", "")) == "offre": return {"route": "Recrutement", "cle": "recrutement", "candidats": [{"route": "Recrutement", "cle": "recrutement", "poids": 1}]}
 	var candidats: Array = []
+	var articles_presse: Array = []
 	for ligne: Dictionary in DESTINATIONS:
 		# Neuf depuis la dernière visite de l'écran (à défaut, depuis l'avance précédente).
-		var reference: Dictionary = vus.get(str(ligne.cle), avant)
-		var neuf := mini(_neuf(str(ligne.cle), reference, apres, arret, reception_id), int(ligne.get("plafond", PLAFOND_NEUF)))
+		var vue: Variant = vus.get(str(ligne.cle))
+		var reference: Dictionary = vue if vue is Dictionary else avant
+		var plafond := int(ligne.get("plafond", PLAFOND_NEUF))
+		var neuf: int
+		if ligne.cle == "presse":
+			var lus := _articles_lus(vue, apres, avant)
+			articles_presse = RevueDonnees.cles_du_journal(apres).filter(func(cle: String): return cle not in lus).slice(0, plafond)
+			neuf = articles_presse.size()
+		else:
+			neuf = mini(_neuf(str(ligne.cle), reference, apres, arret, reception_id), plafond)
 		if neuf <= 0: continue
 		candidats.append({"route": str(ligne.route), "cle": str(ligne.cle), "poids": int(ligne.poids) * neuf, "onglet": str(ligne.get("onglet", ""))})
 	# Sujet du courrier qui vient d'arriver : l'écran que ce courrier concerne (infirmerie, finances, presse…), par son propre champ
@@ -83,8 +94,10 @@ static func choisir(avant: Dictionary, apres: Dictionary, reception_id: String, 
 	var sujet := _sujet(apres, arret)
 	if not sujet.is_empty(): candidats.append({"route": str(sujet.route), "cle": "sujet", "poids": SUJET_POIDS, "ecran": str(sujet.ecran), "joueur": str(sujet.joueur)})
 	# Mémoire : pas deux fois de suite le même écran occasionnel si un autre existe.
+	dernier = destination(dernier)
 	var occasionnels: Array = candidats
-	if occasionnels.size() > 1: occasionnels = occasionnels.filter(func(c: Dictionary): return str(c.route) != dernier)
+	if occasionnels.size() > 1:
+		occasionnels = occasionnels.filter(func(c: Dictionary): return destination(str(c.route), str(c.get("onglet", ""))) != dernier)
 	var base := graine(apres)
 	# Jamais trois arrivées de suite au Bureau s'il existe un écran occasionnel : cette règle passe AVANT le plafond de la Réception.
 	var force := serie_bureau >= 2 and not occasionnels.is_empty()
@@ -94,7 +107,10 @@ static func choisir(avant: Dictionary, apres: Dictionary, reception_id: String, 
 	if not autres.is_empty(): occasionnels = autres
 	elif not force and float(dont_reception + 1) / float(occasionnelles + 1) > PART_RECEPTION_MAX: occasionnels = []
 	# Par défaut le Bureau ; un écran occasionnel seulement avec du neuf visible, une fois sur `P_OCCASIONNEL` environ.
-	if occasionnels.is_empty() or (not force and tirage_graine(base) >= P_OCCASIONNEL) or (occasionnels.size() == 1 and str(occasionnels[0].route) == dernier and not force):
+	if occasionnels.is_empty() or (not force and tirage_graine(base) >= P_OCCASIONNEL):
+		return {"route": BUREAU, "cle": "bureau", "candidats": candidats}
+	var premier: Dictionary = occasionnels[0]
+	if occasionnels.size() == 1 and not force and destination(str(premier.route), str(premier.get("onglet", ""))) == dernier:
 		return {"route": BUREAU, "cle": "bureau", "candidats": candidats}
 	var total := 0
 	for c: Dictionary in occasionnels: total += int(c.poids)
@@ -106,7 +122,9 @@ static func choisir(avant: Dictionary, apres: Dictionary, reception_id: String, 
 		if tirage < cumul:
 			choix = c
 			break
-	return {"route": str(choix.route), "cle": str(choix.cle), "onglet": str(choix.get("onglet", "")), "candidats": candidats}
+	var resultat := {"route": str(choix.route), "cle": str(choix.cle), "onglet": str(choix.get("onglet", "")), "candidats": candidats}
+	if choix.cle == "presse": resultat["articles"] = articles_presse
+	return resultat
 
 ## Vrai quand un arrêt obligatoire est en jeu : on garde alors la mécanique d'avant, sans détour.
 static func obligatoire(apres: Dictionary) -> bool:
@@ -152,12 +170,6 @@ static func _neuf(cle: String, avant: Dictionary, apres: Dictionary, arret: Dict
 			if genre in ["message", "international", "a_noter"]: n += 1
 			if genre == "info" and (str(arret.get("ecran", "")) == "Réception" or not str(arret.get("mail", "")).is_empty()): n += 1
 			return n
-		# Presse : un résultat NEUF dans la division que le Journal affiche (celle du championnat du manager), ou un échange neuf à
-		# l'Historique ; jamais « Aucun résultat ».
-		"presse":
-			var n := _nouveaux_resultats_presse(avant, apres)
-			n += maxi(0, _taille(_presse(apres, "history")) - _taille(_presse(avant, "history")))
-			return n
 		# Effectif : un joueur blessé ou revenu ; l'arrivée est la vue « infirmerie » (liste filtrée sur les blessés), où ces joueurs ressortent.
 		"effectif":
 			# Joueurs NOUVELLEMENT blessés et encore blessés : la vue infirmerie (liste filtrée sur les blessés) les montre ; un retour de
@@ -200,25 +212,6 @@ static func _neuf(cle: String, avant: Dictionary, apres: Dictionary, arret: Dict
 			return 1 if _taille(_suivis_medicaux(apres)) > _taille(_suivis_medicaux(avant)) else 0
 	return 0
 
-## Résultats de la division que le Journal de la Presse affiche (celle du championnat du manager, sinon la première).
-static func _resultats_presse(modele: Dictionary) -> Array:
-	var journal: Variant = _presse(modele, "journal")
-	if not journal is Dictionary or not journal.get("divisions") is Array or journal.divisions.is_empty(): return []
-	var choisie: Variant = journal.divisions[0]
-	var ligue := str(modele.get("meta", {}).get("leagueId", ""))
-	for division: Variant in journal.divisions:
-		if division is Dictionary and str(division.get("id", "")) == ligue: choisie = division
-	return choisie.get("results", []) if choisie is Dictionary and choisie.get("results") is Array else []
-
-## Résultats affichés par le Journal et absents du modèle d'avant (identifiant ou empreinte).
-static func _nouveaux_resultats_presse(avant: Dictionary, apres: Dictionary) -> int:
-	var connus := {}
-	for resultat: Variant in _resultats_presse(avant): connus[_empreinte(resultat)] = true
-	var n := 0
-	for resultat: Variant in _resultats_presse(apres):
-		if not connus.has(_empreinte(resultat)): n += 1
-	return n
-
 static func _suivis_medicaux(modele: Dictionary) -> Variant:
 	return modele.get("clubLife", {}).get("clubSupport", {}).get("medical", {}).get("players")
 
@@ -231,11 +224,19 @@ static func _classement_ouvert(club: Dictionary) -> bool:
 ## Tableau affiché : rang, points et matchs joués de chaque club de la division.
 static func _classement(modele: Dictionary) -> Array:
 	var out: Array = []
-	var ligues: Variant = modele.get("league")
+	var ligues: Variant = _lignes_classement(modele)
 	if ligues is Array:
 		for club: Variant in ligues:
 			if club is Dictionary: out.append([club.get("id"), club.get("rank"), club.get("points"), club.get("played")])
 	return out
+
+static func _lignes_classement(modele: Dictionary) -> Variant:
+	var ligues: Variant = modele.get("leagues")
+	var division_club := str(modele.get("meta", {}).get("leagueId", ""))
+	if ligues is Array:
+		for division: Variant in ligues:
+			if division is Dictionary and str(division.get("id", "")) == division_club: return division.get("rows", [])
+	return modele.get("league")
 
 ## Écran concerné par le courrier de l'arrêt (champ `ecran` du courrier), ou {} : pas de courrier, écran absent ou de décision, affaire
 ## de transfert en cours (négociation).
@@ -279,9 +280,6 @@ static func _resultats_ligues(modele: Dictionary) -> Array:
 				if club is Dictionary: lignes.append([club.get("id"), club.get("rank"), club.get("points")])
 			out.append([ligue.get("id"), lignes])
 	return out
-
-static func _presse(modele: Dictionary, section: String) -> Variant:
-	return modele.get("clubLife", {}).get("press", {}).get(section)
 
 static func _taille(valeur: Variant) -> int:
 	return valeur.size() if valeur is Array or valeur is Dictionary else 0
@@ -348,29 +346,102 @@ static func tirage_graine(valeur: int) -> float:
 # ---------------------------------------------------------------------------------------------------------------------
 # Côté coque (main_moteur.gd) : applique le choix à l'application.
 
+static func reinitialiser(app: Control) -> void:
+	for cle: String in [META_DERNIER, META_DERNIER_ONGLET, META_RAISON, META_SERIE_BUREAU, META_OCC_TOTAL, META_OCC_RECEPTION, META_CANDIDATS, META_VUS]:
+		if app.has_meta(cle): app.remove_meta(cle)
+	var revue: Variant = app.management_ui.get("revue")
+	if revue is Dictionary:
+		revue.erase("articles_arrivee")
+		revue.erase("date_arrivee")
+
 ## Extrait du modèle que lit le détecteur `cle` (ce que son écran montre) : référence « vue » à garder.
 static func projection(cle: String, modele: Dictionary) -> Dictionary:
 	var vie: Dictionary = modele.get("clubLife", {}) if modele.get("clubLife") is Dictionary else {}
 	match cle:
 		"courrier": return {"messages": modele.get("messages"), "calendarMail": modele.get("calendarMail"), "clubLife": {"clubMail": vie.get("clubMail")}}
-		"presse": return {"meta": {"leagueId": modele.get("meta", {}).get("leagueId")}, "clubLife": {"press": vie.get("press")}}
+		"presse": return {"articles": RevueDonnees.cles_du_journal(modele)}
 		"effectif": return {"squad": modele.get("squad")}
 		"recrutement": return {"sales": modele.get("sales")}
 		"finances": return {"finance": {"ledger": modele.get("finance", {}).get("ledger")}}
-		"classements": return {"league": modele.get("league"), "club": modele.get("club")}
+		"classements": return {"league": _lignes_classement(modele), "club": modele.get("club")}
 		"monde": return {"monde": {"transferts": modele.get("monde", {}).get("transferts")}, "leagues": modele.get("leagues")}
 		"calendrier": return {"next": modele.get("next")}
 		"formation": return {"clubLife": {"youthMatches": vie.get("youthMatches")}}
 		"club": return {"clubLife": {"clubSupport": vie.get("clubSupport")}}
 	return {}
 
-## L'écran `route` vient d'être ouvert (par Continuer ou par le joueur) : son neuf est vu, on repart de ce qu'il montre.
-static func marquer_vu(app: Control, route: String) -> void:
-	var vus: Dictionary = app.get_meta(META_VUS, {}) if app.has_meta(META_VUS) else {}
+static func _vus(app: Control) -> Dictionary:
+	var memoire: Variant = app.get_meta(META_VUS, {})
+	return memoire if memoire is Dictionary else {}
+
+## Les onglets de Compétitions précisent leur identité une fois construits. Le Journal fournit ses articles affichés.
+static func marquer_vu(app: Control, route: String, onglet: String = "") -> void:
+	var vus := _vus(app)
 	for ligne: Dictionary in DESTINATIONS:
-		if str(ligne.route) == route and (route != "Classements" or str(ligne.get("onglet", "")) == str(app.management_ui.get("competition", {}).get("tab", "")) or str(ligne.get("onglet", "")).is_empty() and str(app.management_ui.get("competition", {}).get("tab", "")) != "monde"):
+		if str(ligne.route) == route and ligne.cle != "presse" and str(ligne.get("onglet", "")) == onglet:
 			vus[str(ligne.cle)] = projection(str(ligne.cle), app.model)
+			app.set_meta(META_VUS, vus)
+
+static func marquer_classement(app: Control, division: String, lignes: Array) -> void:
+	var vus := _vus(app)
+	var division_club := str(app.model.get("meta", {}).get("leagueId", "elite"))
+	var cle := "classements" if division == division_club else "classements/" + division
+	vus[cle] = {"league": lignes, "club": app.model.get("club")}
 	app.set_meta(META_VUS, vus)
+
+## Avant la mémoire par article, la lecture gardait les résultats du journal de la division.
+static func _anciens_resultats(vue: Variant) -> Variant:
+	if not vue is Dictionary: return null
+	var vie: Variant = vue.get("clubLife")
+	var presse: Variant = vie.get("press") if vie is Dictionary else null
+	var journal: Variant = presse.get("journal") if presse is Dictionary else null
+	var divisions: Variant = journal.get("divisions") if journal is Dictionary else null
+	if not divisions is Array: return null
+	var meta: Variant = vue.get("meta")
+	var id := str(meta.get("leagueId", "")) if meta is Dictionary else ""
+	var division: Dictionary = {}
+	for entree: Variant in divisions:
+		if not entree is Dictionary: continue
+		if division.is_empty(): division = entree
+		if str(entree.get("id", "")) == id:
+			division = entree
+			break
+	var resultats: Variant = division.get("results")
+	return resultats if resultats is Array else []
+
+static func _articles_lus(vue: Variant, modele: Dictionary, avant: Dictionary = {}) -> Array:
+	var articles: Variant = vue.get("articles") if vue is Dictionary else null
+	if articles is Array: return articles
+	var resultats: Variant = _anciens_resultats(vue)
+	# Sans lecture enregistrée : le numéro d'avant, hors compte rendu provisoire jamais affiché.
+	if not resultats is Array: return RevueDonnees.cles_du_journal(avant, false, true)
+	# Pour les autres titres, le numéro d'avant l'avance reste le repère pendant le choix.
+	return RevueDonnees.cles_resultats_lus(modele, resultats) + RevueDonnees.cles_du_journal(avant, true)
+
+static func marquer_journal(app: Control, articles: Array, eligibles: Array) -> void:
+	if articles.is_empty(): return
+	var vus := _vus(app)
+	var precedents := _articles_lus(vus.get("presse"), app.model)
+	var lus := RevueDonnees.cles_articles(articles)
+	for cle: Variant in precedents:
+		if cle in eligibles and cle not in lus: lus.append(cle)
+	vus.presse = {"articles": lus}
+	app.set_meta(META_VUS, vus)
+
+static func destination(route: String, onglet: String = "") -> String:
+	if route == "Presse": return "Classements/revue"
+	if route == "Classements": return route + "/" + ("league" if onglet.is_empty() else onglet)
+	return route
+
+static func memoriser_destination(app: Control, route: String) -> void:
+	if route == "Presse":
+		app.set_meta(META_DERNIER, "Classements")
+		app.set_meta(META_DERNIER_ONGLET, "revue")
+		return
+	app.set_meta(META_DERNIER, route)
+	var competition: Variant = app.management_ui.get("competition")
+	var onglet := str(competition.get("tab", "league")) if route == "Classements" and competition is Dictionary else ""
+	app.set_meta(META_DERNIER_ONGLET, onglet)
 
 ## Raison de l'arrivée de ce clic, mise à jour à TOUS les arrêts : "obligatoire", "imposee" (écran du moteur) ou "libre" (Bureau ou tirage).
 static func raison(apres: Dictionary, reception_id: String) -> String:
@@ -388,18 +459,21 @@ static func arrivee(app: Control, avant: Dictionary, apres: Dictionary, receptio
 	var directeur: Variant = app.get("contextual_director")
 	if is_instance_valid(directeur) and (directeur.active() or directeur.active_meeting() or directeur.match_immersed()): return {}
 	if app.route in ["Match", "Accueil", "Création"]: return {}
-	var dernier := str(app.get_meta(META_DERNIER, ""))
-	var choix := choisir(avant, apres, reception_id, dernier, int(app.get_meta(META_SERIE_BUREAU, 0)), int(app.get_meta(META_OCC_TOTAL, 0)), int(app.get_meta(META_OCC_RECEPTION, 0)), app.get_meta(META_VUS, {}) if app.has_meta(META_VUS) else {})
+	var dernier := destination(str(app.get_meta(META_DERNIER, "")), str(app.get_meta(META_DERNIER_ONGLET, "")))
+	var choix := choisir(avant, apres, reception_id, dernier, int(app.get_meta(META_SERIE_BUREAU, 0)), int(app.get_meta(META_OCC_TOTAL, 0)), int(app.get_meta(META_OCC_RECEPTION, 0)), _vus(app))
 	if choix.is_empty(): return {}
 	app.set_meta(META_CANDIDATS, Array(choix.get("candidats", [])).map(func(c: Dictionary): return str(c.route) + ("/" + str(c.cle) if str(c.cle) != str(c.route).to_lower() else "")))
 	var route := str(choix.route)
 	var oublier := true
 	if str(choix.cle) == "bureau":
 		pass
-	elif str(choix.cle) == "monde":
-		# Compétitions › Dans le monde : l'onglet du journal du monde.
-		if not app.management_ui.get("competition") is Dictionary: app.management_ui.competition = {}
-		app.management_ui.competition.tab = "monde"
+	elif route == "Classements":
+		var onglet := str(choix.get("onglet", ""))
+		if onglet == "revue": load("res://ui/immersive08/revue_de_presse.gd").preparer_arrivee(app, choix.articles)
+		else:
+			if not app.management_ui.get("competition") is Dictionary: app.management_ui.competition = {}
+			app.management_ui.competition.tab = onglet
+			if onglet == "league": app.table_division = str(apres.get("meta", {}).get("leagueId", "elite"))
 	elif route == "Réception":
 		app._reset_reception(str(_arret(apres).get("mail", "")))
 	elif str(choix.cle) == "sujet":
@@ -422,12 +496,13 @@ static func arrivee(app: Control, avant: Dictionary, apres: Dictionary, receptio
 	if str(choix.cle) != "bureau" and str(_arret(apres).get("kind", "")) != "offre":
 		app.set_meta(META_OCC_TOTAL, int(app.get_meta(META_OCC_TOTAL, 0)) + 1)
 		if route == "Réception": app.set_meta(META_OCC_RECEPTION, int(app.get_meta(META_OCC_RECEPTION, 0)) + 1)
-	# L'écran où l'on arrive est vu : son neuf repart de zéro (le modèle reçu est déjà celui de l'écran).
-	if str(choix.cle) != "bureau":
-		var vus: Dictionary = app.get_meta(META_VUS, {}) if app.has_meta(META_VUS) else {}
+	# Les onglets de Compétitions enregistrent leur lecture au rendu.
+	if str(choix.cle) != "bureau" and route != "Classements":
+		var vus := _vus(app)
 		for candidat: Dictionary in choix.candidats:
-			if str(candidat.route) == str(choix.route) or str(candidat.cle) == str(choix.cle): vus[str(candidat.cle)] = projection(str(candidat.cle), apres)
+			if candidat.cle == choix.cle or candidat.route == choix.route:
+				vus[str(candidat.cle)] = projection(str(candidat.cle), apres)
 		app.set_meta(META_VUS, vus)
-	app.set_meta(META_DERNIER, route)
+	memoriser_destination(app, route)
 	app.set_meta(META_SERIE_BUREAU, int(app.get_meta(META_SERIE_BUREAU, 0)) + 1 if route == BUREAU else 0)
 	return {"route": route, "oublier": oublier}
