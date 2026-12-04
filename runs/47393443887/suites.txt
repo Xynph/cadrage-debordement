@@ -1,0 +1,5 @@
+tests/presse-sans-gabarit.cjs
+tests/presse-calendrier-fm.cjs
+tests/presse-derby-monde.cjs
+tests/presse-promesses-monde.cjs
+tests/presse-blocages-conference.cjs

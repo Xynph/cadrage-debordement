@@ -1,0 +1,162 @@
+::group::tests/presse-sans-gabarit.cjs
+TAP version 13
+# Subtest: Banque : 500 questions écrites une à une, 5 réponses chacune, sans gabarit
+ok 1 - Banque : 500 questions écrites une à une, 5 réponses chacune, sans gabarit
+  ---
+  duration_ms: 16.98135
+  type: 'test'
+  ...
+# Subtest: Tirages : toutes les questions générables, dans toutes les presses
+ok 2 - Tirages : toutes les questions générables, dans toutes les presses
+  ---
+  duration_ms: 327.01874
+  type: 'test'
+  ...
+# Subtest: Vraie conférence en carrière Monde : questions contextuelles comprises
+ok 3 - Vraie conférence en carrière Monde : questions contextuelles comprises
+  ---
+  duration_ms: 36241.103011
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36591.776806
+CD_CPU_PROFILE suite=tests/presse-sans-gabarit.cjs user_s=41.52 system_s=3.88 wall_s=36.68 cpu_pct=123% max_rss_kb=2703428
+PASS tests/presse-sans-gabarit.cjs (37 s)
+::endgroup::
+::group::tests/presse-calendrier-fm.cjs
+TAP version 13
+# Subtest: Champ Rugby : une seule conférence avant le 1er match, pas d’après-match juste derrière
+ok 1 - Champ Rugby : une seule conférence avant le 1er match, pas d’après-match juste derrière
+  ---
+  duration_ms: 101375.654964
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101381.788465
+CD_CPU_PROFILE suite=tests/presse-calendrier-fm.cjs user_s=110.34 system_s=9.92 wall_s=101.72 cpu_pct=118% max_rss_kb=2752500
+PASS tests/presse-calendrier-fm.cjs (102 s)
+::endgroup::
+::group::tests/presse-derby-monde.cjs
+conférences ouvertes avant le derby : [{"date":"2026-08-31","moment":"arrivee","kind":"arrival"}]
+TAP version 13
+# Subtest: Presse : conférence de derby avant un derby, rien avant un match ordinaire
+ok 1 - Presse : conférence de derby avant un derby, rien avant un match ordinaire
+  ---
+  duration_ms: 88541.532322
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88547.485618
+CD_CPU_PROFILE suite=tests/presse-derby-monde.cjs user_s=97.28 system_s=8.72 wall_s=88.90 cpu_pct=119% max_rss_kb=2816228
+PASS tests/presse-derby-monde.cjs (89 s)
+::endgroup::
+::group::tests/presse-promesses-monde.cjs
+TAP version 13
+# Subtest: la conférence pose une question d’objectif facultative, avec vraisemblance et réactions
+ok 1 - la conférence pose une question d’objectif facultative, avec vraisemblance et réactions
+  ---
+  duration_ms: 10499.992524
+  type: 'test'
+  ...
+# Subtest: promesse tenue : supporters, direction et crédibilité (réputation du manager) progressent
+ok 2 - promesse tenue : supporters, direction et crédibilité (réputation du manager) progressent
+  ---
+  duration_ms: 14966.190111
+  type: 'test'
+  ...
+# Subtest: promesse irréaliste : presse et direction réagissent, puis la promesse ratée coûte cher
+ok 3 - promesse irréaliste : presse et direction réagissent, puis la promesse ratée coûte cher
+  ---
+  duration_ms: 30881.010964
+  type: 'test'
+  ...
+# Subtest: refuser de promettre : médias −1, question close pour la saison
+ok 4 - refuser de promettre : médias −1, question close pour la saison
+  ---
+  duration_ms: 15346.9129
+  type: 'test'
+  ...
+# Subtest: objectif du conseil : une promesse en dessous de sa place le froisse, sans créer d’objectif en double
+ok 5 - objectif du conseil : une promesse en dessous de sa place le froisse, sans créer d’objectif en double
+  ---
+  duration_ms: 18579.254354
+  type: 'test'
+  ...
+# Subtest: sauvegarde, rechargement et validateur
+ok 6 - sauvegarde, rechargement et validateur
+  ---
+  duration_ms: 19912.776183
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110213.237894
+CD_CPU_PROFILE suite=tests/presse-promesses-monde.cjs user_s=122.71 system_s=7.51 wall_s=111.34 cpu_pct=116% max_rss_kb=2877272
+PASS tests/presse-promesses-monde.cjs (111 s)
+::endgroup::
+::group::tests/presse-blocages-conference.cjs
+TAP version 13
+# Subtest: Fidji : quatre réponses honnêtes publient un seul bilan de +9 pour deux interventions
+ok 1 - Fidji : quatre réponses honnêtes publient un seul bilan de +9 pour deux interventions
+  ---
+  duration_ms: 9186.230475
+  type: 'test'
+  ...
+# Subtest: Monde : le seuil de 500 conserve la délégation encore archivée et répare le profil ancien
+    # Subtest: éviction de la dernière réponse du créneau
+    ok 1 - éviction de la dernière réponse du créneau
+      ---
+      duration_ms: 1035.653131
+      type: 'test'
+      ...
+    # Subtest: réouverture du profil déjà atteint
+    ok 2 - réouverture du profil déjà atteint
+      ---
+      duration_ms: 18593.734218
+      type: 'test'
+      ...
+    1..2
+ok 2 - Monde : le seuil de 500 conserve la délégation encore archivée et répare le profil ancien
+  ---
+  duration_ms: 39043.027831
+  type: 'test'
+  ...
+1..2
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48241.829671
+CD_CPU_PROFILE suite=tests/presse-blocages-conference.cjs user_s=58.87 system_s=3.76 wall_s=48.61 cpu_pct=128% max_rss_kb=3454928
+PASS tests/presse-blocages-conference.cjs (49 s)
+::endgroup::
