@@ -1,0 +1,3 @@
+tests/godot-renforts-texte.cjs
+tests/godot-renforts-signature.cjs
+tests/devis-renfort-signe-monde.cjs
