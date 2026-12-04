@@ -1,0 +1,2 @@
+tests/feuille-fm-7.cjs
+tests/reprise-base-dettes-monde.cjs

@@ -1,0 +1,716 @@
+::group::tests/feuille-fm-7.cjs
+TAP version 13
+# Subtest: Manuel : un match délégué avec la composition confiée laisse la délégation durable fausse et la feuille suivante au manager
+not ok 1 - Manuel : un match délégué avec la composition confiée laisse la délégation durable fausse et la feuille suivante au manager
+  ---
+  duration_ms: 44595.08461
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/feuille-fm-7.cjs:6:1'
+  failureType: 'testCodeFailure'
+  error: 'coup d’envoi délégué'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    /home/runner/work/cadrage-debordement/cadrage-debordement/tests/feuille-fm-7.cjs:14:10
+    monde (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/feuille-fm-commun.cjs:19:9)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/feuille-fm-7.cjs:6:139)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44599.811427
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/feuille-fm-7.cjs user_s=47.55 system_s=3.78 wall_s=45.03 cpu_pct=114% max_rss_kb=2623240
+::error file=tests/feuille-fm-7.cjs::Godot : ECHEC (1), durée 45 s, limite 300s
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+not ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 39220.682857
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reprise-base-dettes-monde.cjs:41:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    la suite de la partie suit la partie continue
+    + actual - expected
+    
+      {
+        cash: 1953175,
+        dette: 173600,
+    +   graine: 2951215503,
+    -   graine: 1972942484,
+        ledger: [
+          {
+            amount: 0,
+            title: 'Deuxième division française · Journée 10 · Entretien des installations'
+          },
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    cash: 1953175
+    dette: 173600
+    pret:
+      restant: 173600
+      annuite: 100000
+      saison: 0
+      dernier: 300000
+      repondu: true
+      vente:
+        joueur: 'lnr:25071'
+        prix: 100000
+    rembourse: 126400
+    ledger:
+      0:
+        title: 'Deuxième division française · Journée 10 · Entretien des installations'
+        amount: 0
+      1:
+        title: 'Deuxième division française · Journée 10 · Partenaires'
+        amount: 63500
+      2:
+        title: 'Deuxième division française · Journée 10 · Versement de la ligue'
+        amount: 21800
+      3:
+        title: 'Deuxième division française · Journée 10 · Subventions et divers'
+        amount: 23800
+      4:
+        title: 'Deuxième division française · Journée 10 · Abonnements'
+        amount: 2600
+      5:
+        title: 'Deuxième division française · Journée 10 · Salaires des joueurs'
+        amount: -35800
+      6:
+        title: 'Deuxième division française · Journée 10 · Salaires du staff'
+        amount: -16800
+      7:
+        title: 'Deuxième division française · Journée 10 · Cotisations'
+        amount: -21000
+      8:
+        title: 'Deuxième division française · Journée 10 · Fonctionnement du club'
+        amount: -40800
+      9:
+        title: 'Deuxième division française · Journée 10 · Centre de formation'
+        amount: -6900
+      10:
+        title: 'Deuxième division française · Journée 10 · Aides LNR et région à la formation'
+        amount: 1700
+      11:
+        title: 'Deuxième division française · Journée 10 · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      12:
+        title: 'Commission de discipline · amende'
+        amount: -5000
+      13:
+        title: 'Deuxième division française · Journée 9 · Entretien des installations'
+        amount: 0
+      14:
+        title: 'Deuxième division française · Journée 9 · Partenaires'
+        amount: 63500
+      15:
+        title: 'Deuxième division française · Journée 9 · Versement de la ligue'
+        amount: 21800
+      16:
+        title: 'Deuxième division française · Journée 9 · Subventions et divers'
+        amount: 23800
+      17:
+        title: 'Deuxième division française · Journée 9 · Abonnements'
+        amount: 2600
+      18:
+        title: 'Deuxième division française · Journée 9 · Billetterie'
+        amount: 3575
+      19:
+        title: 'Deuxième division française · Journée 9 · Boutique et buvettes'
+        amount: 14700
+      20:
+        title: 'Deuxième division française · Journée 9 · Salaires des joueurs'
+        amount: -35800
+      21:
+        title: 'Deuxième division française · Journée 9 · Salaires du staff'
+        amount: -16800
+      22:
+        title: 'Deuxième division française · Journée 9 · Cotisations'
+        amount: -21000
+      23:
+        title: 'Deuxième division française · Journée 9 · Fonctionnement du club'
+        amount: -42600
+      24:
+        title: 'Deuxième division française · Journée 9 · Centre de formation'
+        amount: -6900
+      25:
+        title: 'Deuxième division française · Journée 9 · Aides LNR et région à la formation'
+        amount: 1700
+      26:
+        title: 'Deuxième division française · Journée 9 · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      27:
+        title: 'Deuxième division française · Journée 8 · Entretien des installations'
+        amount: 0
+      28:
+        title: 'Deuxième division française · Journée 8 · Partenaires'
+        amount: 63500
+      29:
+        title: 'Deuxième division française · Journée 8 · Versement de la ligue'
+        amount: 21800
+      30:
+        title: 'Deuxième division française · Journée 8 · Subventions et divers'
+        amount: 23800
+      31:
+        title: 'Deuxième division française · Journée 8 · Abonnements'
+        amount: 2600
+      32:
+        title: 'Deuxième division française · Journée 8 · Salaires des joueurs'
+        amount: -35800
+      33:
+        title: 'Deuxième division française · Journée 8 · Salaires du staff'
+        amount: -16800
+      34:
+        title: 'Deuxième division française · Journée 8 · Cotisations'
+        amount: -21000
+      35:
+        title: 'Deuxième division française · Journée 8 · Fonctionnement du club'
+        amount: -42600
+      36:
+        title: 'Deuxième division française · Journée 8 · Centre de formation'
+        amount: -6900
+      37:
+        title: 'Deuxième division française · Journée 8 · Aides LNR et région à la formation'
+        amount: 1700
+      38:
+        title: 'Deuxième division française · Journée 8 · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      39:
+        title: 'Deuxième division française · Journée 7 · Entretien des installations'
+        amount: 0
+      40:
+        title: 'Deuxième division française · Journée 7 · Partenaires'
+        amount: 63500
+      41:
+        title: 'Deuxième division française · Journée 7 · Versement de la ligue'
+        amount: 21800
+      42:
+        title: 'Deuxième division française · Journée 7 · Subventions et divers'
+        amount: 23800
+      43:
+        title: 'Deuxième division française · Journée 7 · Abonnements'
+        amount: 2600
+      44:
+        title: 'Deuxième division française · Journée 7 · Billetterie'
+        amount: 4125
+      45:
+        title: 'Deuxième division française · Journée 7 · Boutique et buvettes'
+        amount: 14600
+      46:
+        title: 'Deuxième division française · Journée 7 · Salaires des joueurs'
+        amount: -35800
+      47:
+        title: 'Deuxième division française · Journée 7 · Salaires du staff'
+        amount: -16800
+      48:
+        title: 'Deuxième division française · Journée 7 · Cotisations'
+        amount: -21000
+      49:
+        title: 'Deuxième division française · Journée 7 · Fonctionnement du club'
+        amount: -42600
+      50:
+        title: 'Deuxième division française · Journée 7 · Centre de formation'
+        amount: -6900
+      51:
+        title: 'Deuxième division française · Journée 7 · Aides LNR et région à la formation'
+        amount: 1700
+      52:
+        title: 'Deuxième division française · Journée 7 · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      53:
+        title: 'Deuxième division française · Journée 6 · Entretien des installations'
+        amount: 0
+      54:
+        title: 'Deuxième division française · Journée 6 · Partenaires'
+        amount: 63500
+      55:
+        title: 'Deuxième division française · Journée 6 · Versement de la ligue'
+        amount: 21800
+      56:
+        title: 'Deuxième division française · Journée 6 · Subventions et divers'
+        amount: 23800
+      57:
+        title: 'Deuxième division française · Journée 6 · Abonnements'
+        amount: 2600
+      58:
+        title: 'Deuxième division française · Journée 6 · Billetterie'
+        amount: 4125
+      59:
+        title: 'Deuxième division française · Journée 6 · Boutique et buvettes'
+        amount: 17500
+      60:
+        title: 'Deuxième division française · Journée 6 · Salaires des joueurs'
+        amount: -35800
+      61:
+        title: 'Deuxième division française · Journée 6 · Salaires du staff'
+        amount: -16800
+      62:
+        title: 'Deuxième division française · Journée 6 · Cotisations'
+        amount: -21000
+      63:
+        title: 'Deuxième division française · Journée 6 · Fonctionnement du club'
+        amount: -42600
+      64:
+        title: 'Deuxième division française · Journée 6 · Centre de formation'
+        amount: -6900
+      65:
+        title: 'Deuxième division française · Journée 6 · Aides LNR et région à la formation'
+        amount: 1700
+      66:
+        title: 'Deuxième division française · Journée 6 · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      67:
+        title: 'Deuxième division française · Journée 6 · Frais de match et primes de résultats'
+        amount: -600
+      68:
+        title: 'Semaine 7 · Préparation · Entretien des installations'
+        amount: 0
+      69:
+        title: 'Semaine 7 · Préparation · Partenaires'
+        amount: 63500
+      70:
+        title: 'Semaine 7 · Préparation · Versement de la ligue'
+        amount: 21800
+      71:
+        title: 'Semaine 7 · Préparation · Subventions et divers'
+        amount: 23800
+      72:
+        title: 'Semaine 7 · Préparation · Abonnements'
+        amount: 2600
+      73:
+        title: 'Semaine 7 · Préparation · Salaires des joueurs'
+        amount: -35800
+      74:
+        title: 'Semaine 7 · Préparation · Salaires du staff'
+        amount: -16800
+      75:
+        title: 'Semaine 7 · Préparation · Cotisations'
+        amount: -21000
+      76:
+        title: 'Semaine 7 · Préparation · Fonctionnement du club'
+        amount: -42600
+      77:
+        title: 'Semaine 7 · Préparation · Centre de formation'
+        amount: -6900
+      78:
+        title: 'Semaine 7 · Préparation · Aides LNR et région à la formation'
+        amount: 1700
+      79:
+        title: 'Semaine 7 · Préparation · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      80:
+        title: 'Deuxième division française · Journée 5 · Entretien des installations'
+        amount: 0
+      81:
+        title: 'Deuxième division française · Journée 5 · Partenaires'
+        amount: 63500
+      82:
+        title: 'Deuxième division française · Journée 5 · Versement de la ligue'
+        amount: 21800
+      83:
+        title: 'Deuxième division française · Journée 5 · Subventions et divers'
+        amount: 23800
+      84:
+        title: 'Deuxième division française · Journée 5 · Abonnements'
+        amount: 2600
+      85:
+        title: 'Deuxième division française · Journée 5 · Salaires des joueurs'
+        amount: -35800
+      86:
+        title: 'Deuxième division française · Journée 5 · Salaires du staff'
+        amount: -16800
+      87:
+        title: 'Deuxième division française · Journée 5 · Cotisations'
+        amount: -21000
+      88:
+        title: 'Deuxième division française · Journée 5 · Fonctionnement du club'
+        amount: -42600
+      89:
+        title: 'Deuxième division française · Journée 5 · Centre de formation'
+        amount: -6900
+      90:
+        title: 'Deuxième division française · Journée 5 · Aides LNR et région à la formation'
+        amount: 1700
+      91:
+        title: 'Deuxième division française · Journée 5 · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      92:
+        title: 'Deuxième division française · Journée 4 · Entretien des installations'
+        amount: 0
+      93:
+        title: 'Deuxième division française · Journée 4 · Partenaires'
+        amount: 63500
+      94:
+        title: 'Deuxième division française · Journée 4 · Versement de la ligue'
+        amount: 21800
+      95:
+        title: 'Deuxième division française · Journée 4 · Subventions et divers'
+        amount: 23800
+      96:
+        title: 'Deuxième division française · Journée 4 · Abonnements'
+        amount: 2600
+      97:
+        title: 'Deuxième division française · Journée 4 · Billetterie'
+        amount: 4125
+      98:
+        title: 'Deuxième division française · Journée 4 · Boutique et buvettes'
+        amount: 17400
+      99:
+        title: 'Deuxième division française · Journée 4 · Salaires des joueurs'
+        amount: -35800
+    today: '2026-11-09'
+    graine: 1972942484
+  actual:
+    cash: 1953175
+    dette: 173600
+    pret:
+      restant: 173600
+      annuite: 100000
+      saison: 0
+      dernier: 300000
+      repondu: true
+      vente:
+        joueur: 'lnr:25071'
+        prix: 100000
+    rembourse: 126400
+    ledger:
+      0:
+        title: 'Deuxième division française · Journée 10 · Entretien des installations'
+        amount: 0
+      1:
+        title: 'Deuxième division française · Journée 10 · Partenaires'
+        amount: 63500
+      2:
+        title: 'Deuxième division française · Journée 10 · Versement de la ligue'
+        amount: 21800
+      3:
+        title: 'Deuxième division française · Journée 10 · Subventions et divers'
+        amount: 23800
+      4:
+        title: 'Deuxième division française · Journée 10 · Abonnements'
+        amount: 2600
+      5:
+        title: 'Deuxième division française · Journée 10 · Salaires des joueurs'
+        amount: -35800
+      6:
+        title: 'Deuxième division française · Journée 10 · Salaires du staff'
+        amount: -16800
+      7:
+        title: 'Deuxième division française · Journée 10 · Cotisations'
+        amount: -21000
+      8:
+        title: 'Deuxième division française · Journée 10 · Fonctionnement du club'
+        amount: -40800
+      9:
+        title: 'Deuxième division française · Journée 10 · Centre de formation'
+        amount: -6900
+      10:
+        title: 'Deuxième division française · Journée 10 · Aides LNR et région à la formation'
+        amount: 1700
+      11:
+        title: 'Deuxième division française · Journée 10 · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      12:
+        title: 'Commission de discipline · amende'
+        amount: -5000
+      13:
+        title: 'Deuxième division française · Journée 9 · Entretien des installations'
+        amount: 0
+      14:
+        title: 'Deuxième division française · Journée 9 · Partenaires'
+        amount: 63500
+      15:
+        title: 'Deuxième division française · Journée 9 · Versement de la ligue'
+        amount: 21800
+      16:
+        title: 'Deuxième division française · Journée 9 · Subventions et divers'
+        amount: 23800
+      17:
+        title: 'Deuxième division française · Journée 9 · Abonnements'
+        amount: 2600
+      18:
+        title: 'Deuxième division française · Journée 9 · Billetterie'
+        amount: 3575
+      19:
+        title: 'Deuxième division française · Journée 9 · Boutique et buvettes'
+        amount: 14700
+      20:
+        title: 'Deuxième division française · Journée 9 · Salaires des joueurs'
+        amount: -35800
+      21:
+        title: 'Deuxième division française · Journée 9 · Salaires du staff'
+        amount: -16800
+      22:
+        title: 'Deuxième division française · Journée 9 · Cotisations'
+        amount: -21000
+      23:
+        title: 'Deuxième division française · Journée 9 · Fonctionnement du club'
+        amount: -42600
+      24:
+        title: 'Deuxième division française · Journée 9 · Centre de formation'
+        amount: -6900
+      25:
+        title: 'Deuxième division française · Journée 9 · Aides LNR et région à la formation'
+        amount: 1700
+      26:
+        title: 'Deuxième division française · Journée 9 · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      27:
+        title: 'Deuxième division française · Journée 8 · Entretien des installations'
+        amount: 0
+      28:
+        title: 'Deuxième division française · Journée 8 · Partenaires'
+        amount: 63500
+      29:
+        title: 'Deuxième division française · Journée 8 · Versement de la ligue'
+        amount: 21800
+      30:
+        title: 'Deuxième division française · Journée 8 · Subventions et divers'
+        amount: 23800
+      31:
+        title: 'Deuxième division française · Journée 8 · Abonnements'
+        amount: 2600
+      32:
+        title: 'Deuxième division française · Journée 8 · Salaires des joueurs'
+        amount: -35800
+      33:
+        title: 'Deuxième division française · Journée 8 · Salaires du staff'
+        amount: -16800
+      34:
+        title: 'Deuxième division française · Journée 8 · Cotisations'
+        amount: -21000
+      35:
+        title: 'Deuxième division française · Journée 8 · Fonctionnement du club'
+        amount: -42600
+      36:
+        title: 'Deuxième division française · Journée 8 · Centre de formation'
+        amount: -6900
+      37:
+        title: 'Deuxième division française · Journée 8 · Aides LNR et région à la formation'
+        amount: 1700
+      38:
+        title: 'Deuxième division française · Journée 8 · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      39:
+        title: 'Deuxième division française · Journée 7 · Entretien des installations'
+        amount: 0
+      40:
+        title: 'Deuxième division française · Journée 7 · Partenaires'
+        amount: 63500
+      41:
+        title: 'Deuxième division française · Journée 7 · Versement de la ligue'
+        amount: 21800
+      42:
+        title: 'Deuxième division française · Journée 7 · Subventions et divers'
+        amount: 23800
+      43:
+        title: 'Deuxième division française · Journée 7 · Abonnements'
+        amount: 2600
+      44:
+        title: 'Deuxième division française · Journée 7 · Billetterie'
+        amount: 4125
+      45:
+        title: 'Deuxième division française · Journée 7 · Boutique et buvettes'
+        amount: 14600
+      46:
+        title: 'Deuxième division française · Journée 7 · Salaires des joueurs'
+        amount: -35800
+      47:
+        title: 'Deuxième division française · Journée 7 · Salaires du staff'
+        amount: -16800
+      48:
+        title: 'Deuxième division française · Journée 7 · Cotisations'
+        amount: -21000
+      49:
+        title: 'Deuxième division française · Journée 7 · Fonctionnement du club'
+        amount: -42600
+      50:
+        title: 'Deuxième division française · Journée 7 · Centre de formation'
+        amount: -6900
+      51:
+        title: 'Deuxième division française · Journée 7 · Aides LNR et région à la formation'
+        amount: 1700
+      52:
+        title: 'Deuxième division française · Journée 7 · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      53:
+        title: 'Deuxième division française · Journée 6 · Entretien des installations'
+        amount: 0
+      54:
+        title: 'Deuxième division française · Journée 6 · Partenaires'
+        amount: 63500
+      55:
+        title: 'Deuxième division française · Journée 6 · Versement de la ligue'
+        amount: 21800
+      56:
+        title: 'Deuxième division française · Journée 6 · Subventions et divers'
+        amount: 23800
+      57:
+        title: 'Deuxième division française · Journée 6 · Abonnements'
+        amount: 2600
+      58:
+        title: 'Deuxième division française · Journée 6 · Billetterie'
+        amount: 4125
+      59:
+        title: 'Deuxième division française · Journée 6 · Boutique et buvettes'
+        amount: 17500
+      60:
+        title: 'Deuxième division française · Journée 6 · Salaires des joueurs'
+        amount: -35800
+      61:
+        title: 'Deuxième division française · Journée 6 · Salaires du staff'
+        amount: -16800
+      62:
+        title: 'Deuxième division française · Journée 6 · Cotisations'
+        amount: -21000
+      63:
+        title: 'Deuxième division française · Journée 6 · Fonctionnement du club'
+        amount: -42600
+      64:
+        title: 'Deuxième division française · Journée 6 · Centre de formation'
+        amount: -6900
+      65:
+        title: 'Deuxième division française · Journée 6 · Aides LNR et région à la formation'
+        amount: 1700
+      66:
+        title: 'Deuxième division française · Journée 6 · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      67:
+        title: 'Deuxième division française · Journée 6 · Frais de match et primes de résultats'
+        amount: -600
+      68:
+        title: 'Semaine 7 · Préparation · Entretien des installations'
+        amount: 0
+      69:
+        title: 'Semaine 7 · Préparation · Partenaires'
+        amount: 63500
+      70:
+        title: 'Semaine 7 · Préparation · Versement de la ligue'
+        amount: 21800
+      71:
+        title: 'Semaine 7 · Préparation · Subventions et divers'
+        amount: 23800
+      72:
+        title: 'Semaine 7 · Préparation · Abonnements'
+        amount: 2600
+      73:
+        title: 'Semaine 7 · Préparation · Salaires des joueurs'
+        amount: -35800
+      74:
+        title: 'Semaine 7 · Préparation · Salaires du staff'
+        amount: -16800
+      75:
+        title: 'Semaine 7 · Préparation · Cotisations'
+        amount: -21000
+      76:
+        title: 'Semaine 7 · Préparation · Fonctionnement du club'
+        amount: -42600
+      77:
+        title: 'Semaine 7 · Préparation · Centre de formation'
+        amount: -6900
+      78:
+        title: 'Semaine 7 · Préparation · Aides LNR et région à la formation'
+        amount: 1700
+      79:
+        title: 'Semaine 7 · Préparation · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      80:
+        title: 'Deuxième division française · Journée 5 · Entretien des installations'
+        amount: 0
+      81:
+        title: 'Deuxième division française · Journée 5 · Partenaires'
+        amount: 63500
+      82:
+        title: 'Deuxième division française · Journée 5 · Versement de la ligue'
+        amount: 21800
+      83:
+        title: 'Deuxième division française · Journée 5 · Subventions et divers'
+        amount: 23800
+      84:
+        title: 'Deuxième division française · Journée 5 · Abonnements'
+        amount: 2600
+      85:
+        title: 'Deuxième division française · Journée 5 · Salaires des joueurs'
+        amount: -35800
+      86:
+        title: 'Deuxième division française · Journée 5 · Salaires du staff'
+        amount: -16800
+      87:
+        title: 'Deuxième division française · Journée 5 · Cotisations'
+        amount: -21000
+      88:
+        title: 'Deuxième division française · Journée 5 · Fonctionnement du club'
+        amount: -42600
+      89:
+        title: 'Deuxième division française · Journée 5 · Centre de formation'
+        amount: -6900
+      90:
+        title: 'Deuxième division française · Journée 5 · Aides LNR et région à la formation'
+        amount: 1700
+      91:
+        title: 'Deuxième division française · Journée 5 · Remboursement du prêt de l’actionnaire'
+        amount: -2200
+      92:
+        title: 'Deuxième division française · Journée 4 · Entretien des installations'
+        amount: 0
+      93:
+        title: 'Deuxième division française · Journée 4 · Partenaires'
+        amount: 63500
+      94:
+        title: 'Deuxième division française · Journée 4 · Versement de la ligue'
+        amount: 21800
+      95:
+        title: 'Deuxième division française · Journée 4 · Subventions et divers'
+        amount: 23800
+      96:
+        title: 'Deuxième division française · Journée 4 · Abonnements'
+        amount: 2600
+      97:
+        title: 'Deuxième division française · Journée 4 · Billetterie'
+        amount: 4125
+      98:
+        title: 'Deuxième division française · Journée 4 · Boutique et buvettes'
+        amount: 17400
+      99:
+        title: 'Deuxième division française · Journée 4 · Salaires des joueurs'
+        amount: -35800
+    today: '2026-11-09'
+    graine: 2951215503
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reprise-base-dettes-monde.cjs:54:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39226.566763
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=44.57 system_s=3.58 wall_s=39.89 cpu_pct=120% max_rss_kb=2716884
+::error file=tests/reprise-base-dettes-monde.cjs::Godot : ECHEC (1), durée 40 s, limite 300s
+::endgroup::

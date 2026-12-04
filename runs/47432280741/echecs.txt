@@ -1,0 +1,7 @@
+== suites (2) (code 1)
+not ok 1 - Manuel : un match délégué avec la composition confiée laisse la délégation durable fausse et la feuille suivante au manager
+  name: 'AssertionError'
+::error file=tests/feuille-fm-7.cjs::Godot : ECHEC (1), durée 45 s, limite 300s
+not ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  name: 'AssertionError'
+::error file=tests/reprise-base-dettes-monde.cjs::Godot : ECHEC (1), durée 40 s, limite 300s
