@@ -1,0 +1,110 @@
+'use strict';
+// Heure de la journée façon FM (décision de Léo, 04/12/2026 ; native/engine/horloge.cjs, lot L1 du chantier
+// « le temps qui défile ») : couche de présentation, jamais dans la carrière.
+//   1. Règle pure : heures stables, dans la plage du type, arrêt de match une heure avant le coup d'envoi, suite
+//      d'arrêts d'un même jour jamais en arrière.
+//   2. Carrière Monde : le modèle porte l'heure courante et l'heure de chaque courrier du club ; chaque arrêt de
+//      « Continuer » porte son heure, l'horloge la prend, et ne recule jamais dans une même journée.
+//   3. Rien dans la carrière (S) ni dans le profil écrit ; une partie rechargée reprend avec une heure au moins
+//      égale à celle du dernier courrier reçu ce jour-là.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { test, before, after } = require('node:test');
+const H = require('../native/engine/horloge.cjs');
+const DATA = require('../native/engine/horloge.json');
+const C = require('../native/engine/continuer.cjs');
+const M = require('./helpers/carriere-monde.cjs');
+
+const min = h => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
+const FACULTATIFS = Object.keys(C.STOPS).filter(k => !C.STOPS[k].mandatory);
+
+test('Règle pure : heures stables, dans leur plage, jamais en arrière', () => {
+  for (const [nom, groupe] of [['courrier', DATA.courrier], ['arrets', DATA.arrets], ['infos', DATA.infos]])
+    for (const [cle, [a, b]] of Object.entries(groupe)) assert.ok(H.valide(a) && H.valide(b) && min(a) <= min(b), nom + '.' + cle);
+  for (const kind of Object.keys(C.STOPS).filter(k => k !== 'match' && k !== 'info')) assert.ok(DATA.arrets[kind], 'plage pour l’arrêt ' + kind);
+  for (const type of Object.keys(C.ARRETS.types).filter(t => t !== 'courrier')) assert.ok(DATA.infos[type], 'plage pour l’info ' + type);
+
+  const mail = { id: 'mail-42', date: '2026-09-05', categorie: 'infirmerie' };
+  const h = H.heureCourrier(mail);
+  assert.equal(h, H.heureCourrier({ ...mail }), 'même courrier, même heure');
+  assert.ok(min(h) >= min(DATA.courrier.infirmerie[0]) && min(h) <= min(DATA.courrier.infirmerie[1]), h);
+  assert.equal(min(h) % DATA.pasMinutes, 0);
+  const heures = new Set(Array.from({ length: 40 }, (_, i) => H.heureCourrier({ ...mail, id: 'mail-' + i, categorie: 'transferts' })));
+  assert.ok(heures.size > 5, 'les courriers d’un jour s’échelonnent');
+
+  assert.equal(H.heureArret({ kind: 'match' }, '2026-09-06', { coupDEnvoi: '21:05' }), '20:05');
+  assert.equal(H.heureArret({ kind: 'match' }, '2026-09-06', {}), '14:00', 'coup d’envoi inconnu : 15:00');
+  assert.equal(H.heureArret({ kind: 'info', type: 'courrier', mail: 'mail-42' }, '2026-09-05', { heureMail: id => id === 'mail-42' ? h : null }), h,
+    'un arrêt sur un courrier prend l’heure du courrier');
+  const veille = H.heureArret({ kind: 'info', type: 'veille', detail: 'x' }, '2026-09-05');
+  assert.ok(min(veille) >= min(DATA.infos.veille[0]) && min(veille) <= min(DATA.infos.veille[1]));
+
+  assert.deepEqual(H.enchainer(['20:05', '18:00', '18:30']), ['20:05', '20:10', '20:15']);
+  assert.deepEqual(H.enchainer(['10:00', '12:00'], '11:00'), ['11:05', '12:00']);
+  assert.equal(H.heureDuJour('2026-09-05', []), DATA.debutJournee);
+  assert.equal(H.heureDuJour('2026-09-05', ['08:30', '15:10', 'x']), '15:10');
+});
+
+let racine, origine;
+before(() => {
+  racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-horloge-'));
+  origine = path.join(racine, 'origine');
+});
+after(() => { if (racine) fs.rmSync(racine, { recursive: true, force: true }); });
+
+test('Carrière Monde : heure courante, heure des courriers et des arrêts, rien dans la carrière', { timeout: 1800000 }, () => {
+  let jeu = M.ouvrir({ dataDir: origine, deferredCommits: true, testVm: true, mandatoryPress: false });
+  let model;
+  try {
+    model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' }));
+    assert.deepEqual(model.meta.horloge, { date: model.meta.calendarToday, heure: DATA.debutJournee, version: DATA.version }, 'début de journée');
+    for (const decision of ['amicaux', 'stage']) model = jeu.call('reprise_decide', { decision, option: 'equilibre' });
+
+    // Arrêts par défaut : chaque arrêt a une heure, l'horloge la prend, jamais en arrière le même jour.
+    let vus = 0, jour = null, derniere = -1;
+    for (let i = 0; i < 25 && vus < 8; i++) {
+      model = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday });
+      const a = model.meta.advanceUntilEvent, hz = model.meta.horloge;
+      assert.ok(H.valide(a.stop.heure), 'heure de l’arrêt : ' + JSON.stringify(a.stop));
+      assert.equal(hz.date, model.meta.calendarToday);
+      assert.equal(hz.heure, a.stop.heure, 'l’horloge est à l’heure de l’arrêt');
+      if (hz.date === jour) assert.ok(min(hz.heure) > derniere, 'le temps ne recule pas : ' + hz.heure);
+      jour = hz.date; derniere = min(hz.heure); vus++;
+      for (const m of model.clubLife?.clubMail?.mails || []) assert.ok(H.valide(m.heure), 'courrier sans heure : ' + m.id);
+      if (a.stop.kind === 'match') break;
+      if (a.stop.kind === 'rendez_vous' || a.stop.kind === 'conversation' || a.stop.kind === 'decision') break;
+    }
+    assert.ok(vus >= 2, 'plusieurs arrêts observés');
+
+    // Jusqu'au match : arrêt une heure avant le coup d'envoi.
+    if (model.meta.advanceUntilEvent.stop.kind !== 'match') {
+      jeu.bridge.vm.run("{const d=nativeSystems.domain('clubMeetings');d.observe=()=>{};delete S.clubMeetings;}");
+      model = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'aucun', ignorer: FACULTATIFS } });
+    }
+    const stop = model.meta.advanceUntilEvent.stop;
+    if (stop.kind === 'match') {
+      const ko = jeu.bridge.vm.run(`(()=>{const f=CDWorldCareer.userFixture(S);return f?nativeWorldSchedule(f,CDWorldCareer.edition(S).registry).kickoffLocal:null})()`);
+      console.log('arrêt de match :', stop.heure, '· coup d’envoi', ko);
+      if (H.valide(ko)) assert.equal(min(stop.heure), Math.max(min(DATA.debutJournee), min(ko) - DATA.avantCoupDEnvoi));
+    }
+
+    // Rien dans la carrière : aucun champ d'heure ni d'horloge.
+    const etat = JSON.parse(jeu.bridge.vm.run('JSON.stringify(S)'));
+    assert.ok((etat.clubMail?.mails || []).every(m => !('heure' in m)), 'aucune heure écrite dans le courrier de la carrière');
+    assert.equal(etat.horloge, undefined);
+    jeu.call('save');
+  } finally { jeu.bridge.close(); }
+
+  // Rechargée : heure au moins égale au dernier courrier reçu ce jour-là (rien n'est perdu ni caché).
+  fs.rmSync(path.join(origine, 'PrototypeGodot', 'profil.lock'), { force: true });
+  jeu = M.ouvrir({ dataDir: origine, deferredCommits: true, testVm: true, mandatoryPress: false });
+  try {
+    const recharge = jeu.call('snapshot');
+    assert.equal(recharge.meta.calendarToday, model.meta.calendarToday, 'même jour après rechargement');
+    const duJour = (recharge.clubLife?.clubMail?.mails || []).filter(m => m.date === recharge.meta.calendarToday).map(m => min(m.heure));
+    assert.ok(H.valide(recharge.meta.horloge.heure));
+    assert.ok(duJour.every(h => h <= min(recharge.meta.horloge.heure)), 'tous les courriers du jour sont déjà arrivés');
+  } finally { jeu.bridge.close(); }
+});
