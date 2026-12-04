@@ -14,10 +14,8 @@ const options = { seed: 7, hebdomadaire: true, testVm: true, leanModel: true, de
 function enregistrer(dossier) {
   const jeu = M.ouvrir({ ...options, dataDir: dossier, matchResume: false });
   try {
-    jeu.bridge.vm.run(`{
-      const initialiser = initializeRestarts;
-      initializeRestarts = l => { initialiser(l); delete l.renvoiScoreVersion; };
-    }`);
+    // Moteur d'avant le lot : aucune rencontre mise au calendrier ni aucun match créé ne porte la version du renvoi.
+    jeu.bridge.vm.run('versionRenvoiScoreCreation = undefined');
     let model = M.jouerLeMatch(jeu, M.creer(jeu, 92), { delegue: false });
     for (let n = 0; n < 400 && !model.live.finished; n++) {
       model = skipMatchTalk(model, jeu.call);

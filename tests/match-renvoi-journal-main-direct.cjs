@@ -16,7 +16,8 @@ const historique = jeu => JSON.parse(jeu.bridge.vm.run('JSON.stringify(S.history
 const clubs = jeu => require('node:crypto').createHash('sha256').update(jeu.bridge.vm.run('JSON.stringify(S.clubs)')).digest('hex');
 
 // Réglage sous lequel la clôture crée chaque affiche de la compétition du direct (CDMultiplex.official), selon la ligne
-// rejouée : neuve (version 1) ou écrite avant le lot / par main (sans version), avec ou sans déroulé gardé.
+// rejouée : neuve (version 1) ou écrite avant le lot / par main (sans version), avec ou sans déroulé gardé. Il suit la
+// ligne, pas le direct : chaque affiche prend ensuite la marque de sa propre rencontre (world-career.cjs).
 function versionsDeCloture(jeu) {
   return JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
     const own = CDWorldCareer.userFixture(S);
@@ -57,7 +58,7 @@ function clotureParMain(partie, coupure) {
   try {
     let model = main.call('snapshot');
     assert.deepEqual(versionsDeCloture(main), {
-      neuveDirect: 1, neuveDeroule: 1, neuveAncienDirect: null, ancienneDirect: null, ancienneDeroule: null,
+      neuveDirect: 1, neuveDeroule: 1, neuveAncienDirect: 1, ancienneDirect: null, ancienneDeroule: null,
     });
 
     // Moteur de main : pas de supplément au renvoi après des points, même pour un direct marqué.

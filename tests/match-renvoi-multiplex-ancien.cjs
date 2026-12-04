@@ -28,10 +28,8 @@ test('À la reprise d’une ancienne rencontre Monde, les scores du multiplex re
   let avant;
   try {
     // Produire l'ancien direct et son multiplex avec la probabilité d'origine.
-    ancien.bridge.vm.run(`{
-      const initialiser = initializeRestarts;
-      initializeRestarts = l => { initialiser(l); delete l.renvoiScoreVersion; };
-    }`);
+    // Moteur d'avant le lot : aucune rencontre mise au calendrier ni aucun match créé ne porte la version du renvoi.
+    ancien.bridge.vm.run('versionRenvoiScoreCreation = undefined');
     let model = M.jouerLeMatch(ancien, M.creer(ancien, 92), { delegue: false });
     while (model.live.direct.journee.minute < 67 && !model.live.finished) {
       model = skipMatchTalk(model, ancien.call);

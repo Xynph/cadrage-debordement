@@ -16,12 +16,8 @@ const historique = jeu => JSON.parse(jeu.bridge.vm.run('JSON.stringify(S.history
 function enregistrerAncienneJournee(partie, coupure) {
   const jeu = ouvrir(partie);
   try {
-    // Témoin d'avant le lot : ni le direct ni les rencontres des autres clubs
-    // ne portaient le marqueur qui commande le supplément au renvoi après points.
-    jeu.bridge.vm.run(`{
-      const initialiser = initializeRestarts;
-      initializeRestarts = l => { initialiser(l); delete l.renvoiScoreVersion; };
-    }`);
+    // Témoin d'avant le lot : aucune rencontre mise au calendrier ni aucun match créé ne porte la version du renvoi.
+    jeu.bridge.vm.run('versionRenvoiScoreCreation = undefined');
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
     model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model));
     assert.equal(jeu.bridge.vm.run('S.history.length'), 66);
