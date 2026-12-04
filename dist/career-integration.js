@@ -86,27 +86,29 @@ const CAREER_BOARD_WEIGHTS_FANS=Object.freeze({results:.6,finances:.2,youth:.1,s
 // résultats et aux finances ; le conseil juge le style selon les attentes propres au club.
 const CAREER_BOARD_WEIGHTS_JEU=Object.freeze({results:.6,finances:.15,youth:.1,jeu:.15});
 const CAREER_BOARD_WEIGHTS_FANS_JEU=Object.freeze({results:.5,finances:.15,youth:.1,supporters:.1,jeu:.15});
-function careerBoardJeu(){try{const d=typeof nativeSystems!=='undefined'?nativeSystems.domain('conseilJeu'):null,n=d&&typeof d.noteBilan==='function'?d.noteBilan():null;return Number.isFinite(n)?clamp(Math.round(n),0,100):null;}catch(e){return null;}}
+function careerBoardJeu(week){try{const d=typeof nativeSystems!=='undefined'?nativeSystems.domain('conseilJeu'):null,n=d&&typeof d.noteBilan==='function'?d.noteBilan(week):null;return Number.isFinite(n)?clamp(Math.round(n),0,100):null;}catch(e){return null;}}
 function careerBoardFans(){try{const d=typeof nativeSystems!=='undefined'?nativeSystems.domain('clubStrategy'):null,h=d&&typeof d.humeur==='function'?d.humeur():null;return Number.isFinite(h)?clamp(Math.round(h),0,100):null;}catch(e){return null;}}
-function careerBoardWeekReview(){
+function careerBoardWeekReview(fixture){
  // Bilan tous les 3 matchs (22/11/2026, choix de Léo : la note du conseil colle aux résultats) : la note des résultats
  // suit le taux de victoires (nul = demi-victoire), le bilan tire la confiance aux 7/10 vers la note du club (±15 au plus).
- if(!careerIntegrated()||S.phase!=='league'||!club().played||club().played%CAREER_BOARD_EVERY!==0||
-  S.careerManagement.lastBoardRound===S.round)return false;
+ if(!careerIntegrated()||(!fixture&&S.phase!=='league'))return false;
  const c=S.careerManagement,past=S.trust,team=club();
- const result=clamp(Math.round(120*(team.won+team.drawn/2)/team.played-10),0,100);
+ const {played,won,drawn}=team,round=fixture?.week??S.round;
+ if(!played||played%CAREER_BOARD_EVERY!==0)return false;
+ if(fixture?c.boardHistory.some(b=>b.season===S.season&&b.round>=round):c.lastBoardRound===round)return false;
+ const result=clamp(Math.round(120*(won+drawn/2)/played-10),0,100);
  const finance=team.cash<0?5:team.cash<750000?50:team.cash<2500000?70:90;
  const youth=clamp(50+c.promotions*20,0,100);
  const fans=careerBoardFans();
- const jeu=careerBoardJeu();
+ const jeu=careerBoardJeu(fixture?round+1:undefined);
  const weights=jeu===null?(fans===null?CAREER_BOARD_WEIGHTS:CAREER_BOARD_WEIGHTS_FANS):(fans===null?CAREER_BOARD_WEIGHTS_JEU:CAREER_BOARD_WEIGHTS_FANS_JEU);
  const target=CDBoardPlanning.boardConfidence({current:past,results:result,finances:finance,youth,...(fans===null?{}:{supporters:fans}),...(jeu===null?{}:{jeu}),weights,pull:.7});
  const delta=clamp(target.change,-15,15);
  S.trust=clamp(past+delta,0,100);
- c.boardHistory.unshift({season:S.season,round:S.round,previous:past,after:S.trust,
+ c.boardHistory.unshift({season:S.season,round,...(fixture?{fixtureId:fixture.fixtureId,competitionRound:fixture.competitionRound}:{}),previous:past,after:S.trust,
   results:result,finances:finance,youth,...(fans===null?{}:{supporters:fans}),...(jeu===null?{}:{jeu}),score:Math.round(target.score)});
  c.boardHistory=c.boardHistory.slice(0,24);
- c.lastBoardRound=S.round;
+ c.lastBoardRound=round;
  const parts={results:'résultats',finances:'finances',youth:'formation',supporters:'supporters',jeu:'jeu'};
  news('Bilan de direction : '+(delta>=0?'+':'')+delta+' confiance ('+Object.entries(weights).map(([k,w])=>parts[k]+' '+Math.round(w*100)+' %').join(', ')+').');
  return true;

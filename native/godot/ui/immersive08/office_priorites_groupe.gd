@@ -678,14 +678,17 @@ static func objective_status(model: Dictionary, rows: Array) -> Dictionary:
 		if league is Dictionary and league.get("id") == model.get("meta", {}).get("leagueId"): size = maxi(size, league.get("rows", []).size())
 	var target := 0
 	var label := ""
+	var status := ""
 	var strategy: Variant = model.get("clubLife", {}).get("clubStrategy", {})
 	var board: Dictionary = strategy.get("board", {}) if strategy is Dictionary and strategy.get("board") is Dictionary else {}
 	for goal in board.get("objectives", []):
-		if goal is Dictionary and str(goal.get("type", "")) == "rank" and str(goal.get("status", "pending")) == "pending" and goal.get("target") != null:
+		if goal is Dictionary and str(goal.get("type", "")) == "rank" and goal.get("target") != null:
 			target = int(goal.get("target"))
 			label = "Top %d" % target if target > 1 else "Titre"
+			status = str(goal.get("status", "pending"))
 			break
 	if target <= 0:
+		status = ""
 		var text := str(club.get("goal", "")).strip_edges()
 		var lower := text.to_lower()
 		if lower.begins_with("top "): target = int(text.substr(4))
@@ -696,6 +699,9 @@ static func objective_status(model: Dictionary, rows: Array) -> Dictionary:
 	var rank: Variant = null
 	for row: Dictionary in rows:
 		if row.get("id") == club.get("id") and P.standings_open(row): rank = row.get("rank")
+	var verdict: Array = {"met": ["Atteint", "good"], "missed": ["Manqué", "bad"], "unverified": ["Non vérifié", "muted"]}.get(status, [])
+	if not verdict.is_empty():
+		return {"label": label, "target": target, "rank": rank, "trend": verdict[0], "tone": verdict[1]}
 	if rank == null: return {"label": label, "target": target, "rank": null, "trend": "à lancer", "tone": "muted"}
 	var delta := target - int(rank)
 	var trend := "en avance" if delta >= 2 else "dans l’objectif" if delta >= 0 else "à portée" if delta >= -2 else "en retard"
