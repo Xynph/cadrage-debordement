@@ -39,8 +39,10 @@ func run() -> void:
 	var callups: Control = International._callups(app, projection, names)
 	app.add_child(callups)
 	check(words(callups).contains("France") and words(callups).contains("du 1er novembre 2026 au 30 novembre 2026"), "Titre et dates de convocation inchangés")
-	# Niveau en lettres depuis #1273 : fourchette 66–74 = deux lettres voisines (« B+/A- »), jamais un chiffre du moteur.
-	check(RegEx.create_from_string("Joueur connu · Centre · 24 ans · Niveau [A-ES][+-]?/[A-ES][+-]?\n").search(words(callups)) != null, "Libellé et fourchette conservés mot pour mot")
+	# Niveau en lettres depuis #1273, UNE seule lettre depuis le 04/12/2026 (décision de Léo « une seule note », accord du
+	# directeur) : fourchette 66–74 = l'estimation du staff, jamais deux lettres, jamais un chiffre du moteur.
+	check(RegEx.create_from_string("Joueur connu · Centre · 24 ans · Niveau [A-ES][+-]?\n").search(words(callups)) != null, "Libellé conservé mot pour mot, une seule lettre (décision de Léo du 04/12)")
+	check(RegEx.create_from_string("Joueur connu [^\n]*Niveau [^\n]*[/?]").search(words(callups)) == null, "Niveau sans « / » ni « ? » pour un joueur observé")
 	check(words(callups).contains("Joueur sans fiche · Ailier · 22 ans · Niveau ?\n"), "Joueur non consultable reste affiché sans note inventée")
 	var nation := callups.find_child("InternationalCallupNation_FRA", true, false) as Button
 	var player := callups.find_child("InternationalCallupPlayer_known", true, false) as Button
