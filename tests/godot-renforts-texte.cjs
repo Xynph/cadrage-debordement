@@ -24,6 +24,7 @@ test('Renforts d\'urgence : le texte du vrai jeu suit le réglage de feuille', {
       // Les blessures ouvrent des points médicaux : réglés avant de toucher au réglage de feuille.
       jeu.regler(jeu.call('snapshot'));
       if (mode !== 'historique') jeu.call('set_delegation', { key: 'feuille', mode });
+      jeu.regler(jeu.call('snapshot'));
       assert.ok(JSON.parse(run('JSON.stringify(nativeModel().selection.coverage?.slots ?? [])')).length >= 2, mode + ' : devis de renforts');
       fs.writeFileSync(path.join(root, mode + '.json'), jeu.call('export').meta.exportText);
     }

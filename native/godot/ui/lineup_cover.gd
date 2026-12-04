@@ -19,8 +19,9 @@ static func configure(button: Button, quote: Dictionary) -> void:
 	button.tooltip_text = "Le groupe professionnel compte trop peu de places libres." if button.disabled else "Voir les places et les salaires avant de signer."
 
 ## Texte de la décision (places, salaires, réserve après entraînement), commun à la fenêtre de l'ancienne feuille et à la
-## sous-page « Renforts d'urgence » de la Composition.
-static func detail(quote: Dictionary) -> String:
+## sous-page « Renforts d'urgence » de la Composition. `feuille` = réglage de la feuille de match : en « Je fais
+## moi-même » (« manuel »), personne ne place les recrues, aucune place n'est donc annoncée.
+static func detail(quote: Dictionary, feuille: String = "") -> String:
 	var slots: Array = quote.slots
 	var count := slots.size()
 	var players := "un nouvel Espoir" if count == 1 else "%d nouveaux Espoirs" % count
@@ -29,7 +30,8 @@ static func detail(quote: Dictionary) -> String:
 		players = "un joker" if count == 1 else "%d renforts" % count
 	var numbers := ", ".join(slots.map(func(slot): return str(int(slot))))
 	var places := "la place %s" % numbers if count == 1 else "les places %s" % numbers
-	var text := "Le club signera %s pour %s de la feuille.\n\n" % [players, places]
+	var destination := "" if feuille == "manuel" else " pour %s de la feuille" % places
+	var text := "Le club signera %s%s.\n\n" % [players, destination]
 	if quote.get("weeklySalary") != null:
 		text += "Salaires supplémentaires de %s, soit %s par joueur." % [G.salary(quote.totalWeeklySalary), G.salary(quote.weeklySalary)]
 	else:
@@ -51,4 +53,4 @@ static func signer(app: Control, quote: Dictionary) -> void:
 
 static func confirm(app: Control, quote: Dictionary) -> void:
 	var offer := quote.duplicate(true)
-	app.confirm("Renforts d’urgence", detail(offer), func(): signer(app, offer), true)
+	app.confirm("Renforts d’urgence", detail(offer, str(app.model.get("meta", {}).get("feuilleMode", ""))), func(): signer(app, offer), true)

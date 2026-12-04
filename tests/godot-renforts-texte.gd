@@ -32,7 +32,7 @@ func run() -> void:
 		SousPages.ouvrir(app, "renforts")
 		for i in 10: await process_frame
 		var detail := app.root_content.find_child("LineupCoverDetail", true, false) as Label
-		check(detail != null, "%s : sous-page « Renforts d’urgence » ouverte (écran %s, sous-page « %s », devis %s, Composition valide %s)" % [mode, app.route, str(app.management_ui.get("composition_page", "")), str(app.model.get("selection", {}).get("coverage", {}).get("slots", [])), str(app.model.get("selection", {}).get("valid", false))])
+		check(detail != null, "%s : sous-page « Renforts d’urgence » ouverte" % mode)
 		if detail == null: continue
 		var texte := detail.text
 		print("TEXTE ", mode, " | ", texte.replace("\n", " / "))
