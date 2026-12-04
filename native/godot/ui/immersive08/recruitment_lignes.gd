@@ -90,8 +90,10 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		var nom_club := _club(item)
 		if not nom_club.is_empty(): _cellule(row, "club", nom_club, Charte.IVOIRE_2)
 		_cellule(row, "age", G.n(item.get("age", "—")))
-		var niveau: Variant = G.knowledge_sort_value(item, "rating")
-		_cellule(row, "niveau", G.rating_text(item), Charte.couleur_attribut(niveau) if niveau != null else Charte.IVOIRE_3, true)
+		# Couleur de la lettre MONTRÉE (palette de la notation), jamais celle de la valeur cachée.
+		var staff: Script = load("res://ui/notation_staff.gd")
+		var lettre_niveau: Dictionary = staff.lettre_champ(item, "rating", load("res://ui/player_knowledge_text.gd").owned(item))
+		_cellule(row, "niveau", G.rating_text(item), staff.couleur(int(lettre_niveau.bas)).lightened(.15) if int(lettre_niveau.bas) >= 0 else Charte.IVOIRE_3, true)
 		_cellule(row, "potentiel", G.potential_text(item if not item.is_empty() else report), Charte.IVOIRE_2, true)
 		var forme := _col("forme")
 		if not forme.is_empty() and item.get("formeRecente") is Dictionary:

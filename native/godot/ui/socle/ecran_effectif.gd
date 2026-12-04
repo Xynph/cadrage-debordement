@@ -60,10 +60,9 @@ func _joueurs_ordonnes() -> Array:
 		var ra: int = rang.call(a)
 		var rb: int = rang.call(b)
 		if ra != rb: return ra < rb
-		var na := float(a.rating) if _nombre(a.get("rating")) else -1.0
-		var nb := float(b.rating) if _nombre(b.get("rating")) else -1.0
-		if na != nb: return na > nb
-		return str(a.get("id", "")) < str(b.get("id", "")))
+		# Lettre de Niveau MONTRÉE (jamais la valeur cachée) ; à lettre égale, le nom.
+		var Notation: Variant = load("res://ui/notation_staff.gd")
+		return Notation.avant_lettre(Notation.rang_tri(a, "rating", true), Notation.rang_tri(b, "rating", true), a, b))
 	return liste
 
 static func _nombre(valeur: Variant) -> bool:
@@ -206,7 +205,7 @@ func _colonnes(vue: int) -> Array:
 	var age := {"id": "age", "titre": "Âge", "largeur": 40, "priorite": 3,
 		"valeur": func(j: Dictionary) -> Variant: return j.get("age"), "texte": func(j: Dictionary) -> String: return str(int(j.age)) if _nombre(j.get("age")) else "—"}
 	var niveau := {"id": "niveau", "titre": "Niveau et potentiel", "largeur": 250, "decroissant_d_abord": true,
-		"valeur": func(j: Dictionary) -> Variant: return j.get("rating"), "dessin": _dessin_niveau,
+		"valeur": func(j: Dictionary) -> Variant: return load("res://ui/notation_staff.gd").tri_champ(j, "rating", true), "dessin": _dessin_niveau,
 		"infobulle": func(j: Dictionary) -> String: return "Niveau %s · potentiel estimé %s" % [load("res://ui/notation_staff.gd").texte_champ(j, "rating", true) if _nombre(j.get("rating")) else "inconnu", load("res://ui/notation_staff.gd").texte_champ(j, "potential", true)]}
 	var condition := {"id": "condition", "titre": "Condition", "largeur": 136, "priorite": 1,
 		"valeur": func(j: Dictionary) -> Variant: return j.get("condition"), "dessin": _dessin_condition}
@@ -379,6 +378,7 @@ func _construire() -> void:
 	tableau.colonnes = _colonnes(int(etat.vue))
 	tableau.tri_colonne = str(etat.tri)
 	tableau.tri_decroissant = bool(etat.decroissant)
+	tableau.depart = func(j: Dictionary) -> String: return str(j.get("name", ""))
 	tableau.ligne_choisie.connect(func(joueur: Dictionary):
 		app.selected_player = str(joueur.id))
 	tableau.ligne_activee.connect(func(joueur: Dictionary):

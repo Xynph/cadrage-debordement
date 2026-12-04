@@ -415,6 +415,24 @@ static func tri_champ(p: Dictionary, champ: String, notre: bool, model: Dictiona
 	var r := rang_lettre(lettre_champ(p, champ, notre, model))
 	return r if r >= 0.0 else null
 
+## Rang de tri de la lettre MONTRÉE (Niveau ou Potentiel) : entier, -1 si inconnue (les inconnus finissent derniers).
+static func rang_tri(p: Dictionary, champ: String, notre: bool, model: Dictionary = {}) -> float:
+	var r: Variant = tri_champ(p, champ, notre, model)
+	return float(r) if r != null else -1.0
+
+## Départage à lettre égale (04/12/2026) : le nom, donnée affichée sur toutes les listes ; l'identifiant ne sert que de
+## dernier recours pour deux homonymes (ordre stable, jamais une valeur cachée). Vrai si `a` passe avant `b`.
+static func nom_avant(a: Dictionary, b: Dictionary) -> bool:
+	var na := str(a.get("name", "")).to_lower()
+	var nb := str(b.get("name", "")).to_lower()
+	if na != nb: return na < nb
+	return str(a.get("id", "")) < str(b.get("id", ""))
+
+## Ordre d'une liste triée sur une lettre montrée, la meilleure d'abord : rangs `ra` et `rb` (rang_tri), puis le nom.
+static func avant_lettre(ra: float, rb: float, a: Dictionary, b: Dictionary) -> bool:
+	if ra != rb: return ra > rb
+	return nom_avant(a, b)
+
 ## Notes au poste calées sur le Niveau calculé : au poste principal, la note au poste vaut le Niveau (poste + rôle) ;
 ## aux autres postes, les écarts du moteur (familiarité, qualités du poste) restent. 0 sans Niveau calculé.
 static func decalage_poste(p: Dictionary) -> float:

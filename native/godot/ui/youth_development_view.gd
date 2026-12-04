@@ -283,7 +283,7 @@ func _person(person: Dictionary) -> void:
 	if not baseline is Dictionary or not deltas is Dictionary:
 		info.add_child(_t("Pas encore de référence suivie : aucun gain passé n’est attribué à cet objectif.",13))
 	else:
-		info.add_child(_t("Depuis %s · semaine %s : niveau %s · minutes %s" % [G.season_label(baseline.get("season","—")),G.n(baseline.get("week","—")),("▲" if float(deltas.get("rating",0)) > 0 else "▼" if float(deltas.get("rating",0)) < 0 else "="),_signed(deltas.get("minutes",0))],13))
+		info.add_child(_t("Depuis %s · semaine %s : niveau %s · minutes %s" % [G.season_label(baseline.get("season","—")),G.n(baseline.get("week","—")),_sens_niveau(person,baseline),_signed(deltas.get("minutes",0))],13))
 		var changes: Array[String] = []
 		for key in ATTRIBUTES:
 			var delta: float = float(deltas.get("attributes",{}).get(key,0))
@@ -587,7 +587,7 @@ func _faits(parent: Container, person: Dictionary) -> void:
 		sans.tooltip_text = "Pas encore de référence suivie : aucun gain passé n’est attribué à cet objectif."; sans.mouse_filter = Control.MOUSE_FILTER_STOP
 		parent.add_child(sans)
 		return
-	parent.add_child(_t("Depuis %s · semaine %s : niveau %s · minutes %s" % [G.season_label(baseline.get("season","—")),G.n(baseline.get("week","—")),("▲" if float(deltas.get("rating",0)) > 0 else "▼" if float(deltas.get("rating",0)) < 0 else "="),_signed(deltas.get("minutes",0))],13))
+	parent.add_child(_t("Depuis %s · semaine %s : niveau %s · minutes %s" % [G.season_label(baseline.get("season","—")),G.n(baseline.get("week","—")),_sens_niveau(person,baseline),_signed(deltas.get("minutes",0))],13))
 	var changes: Array[String] = []
 	for key in ATTRIBUTES:
 		var delta: float = float(deltas.get("attributes",{}).get(key,0))
@@ -736,6 +736,12 @@ func _confirm_plan(person: Dictionary,plan: String,focus: Variant) -> void:
 static func _pourcent(value: Variant) -> String: return "%d %%" % roundi(float(value)*100)
 static func _decimal(value: Variant) -> String: return "%.2f" % float(value)
 ## Sens de variation du Niveau (caché) : ▲ / ▼ / =, jamais l'écart chiffré.
+## ▲ ▼ du Niveau depuis la référence suivie, d'après les LETTRES montrées (référence puis maintenant), jamais l'écart de
+## la valeur cachée ; « = » si la lettre n'a pas bougé ou si la référence n'est pas connue.
+func _sens_niveau(person: Dictionary, baseline: Variant) -> String:
+	var depart: Variant = baseline.get("rating") if baseline is Dictionary else null
+	return Notation.sens_depuis(app.model, person, depart, K.owned(person, true)) if K.number(depart) else "="
+
 static func _sens(v: Variant) -> String:
 	return "▲" if float(v) > 0 else "▼" if float(v) < 0 else "="
 

@@ -85,9 +85,11 @@ func _a_decider(p: Dictionary) -> bool:
 	var fin: Variant = p.get("contractEnd")
 	return (fin is int or fin is float) and int(fin) <= season
 
+## Pépite : la lettre de potentiel MONTRÉE atteint celle d'un potentiel de 85 sur l'échelle de notre effectif (le seuil
+## est lui-même une lettre ; jamais la valeur cachée du joueur).
 func _pepite(p: Dictionary) -> bool:
-	var potentiel: Variant = G.knowledge_sort_value(p, "potential")
-	return potentiel != null and potentiel >= 85
+	var rang := Notation.rang_tri(p, "potential", true, app.model)
+	return rang >= 0.0 and rang >= float(Notation.indice(85.0, Notation.reference_effectif(app.model)))
 
 ## Liste du groupe choisi ; `avec_statut` ajoute la puce de statut (le total des puces ne la subit pas).
 func _filtered(group: String, avec_statut: bool) -> Array:
