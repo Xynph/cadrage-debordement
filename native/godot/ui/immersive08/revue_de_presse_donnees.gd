@@ -287,10 +287,22 @@ static func _extras(c: Dictionary) -> Array:
 			var cle3 := "blessure-club:" + str(b.get("playerId", "")) + ":" + str(_entier(b.get("weeks")))
 			var jn3 := _signature(c, lid, "blessure", cle3)
 			var nom := str(b.get("playerName", ""))
-			out.append({"cle": cle3, "prio": 5, "theme": "blessure", "titre": A._titre("blessure", str(jn3.get("style", "")), club_nom, nom, _entier(b.get("weeks"))),
+			var article := {"cle": cle3, "prio": 5, "theme": "blessure", "titre": A._titre("blessure", str(jn3.get("style", "")), club_nom, nom, _entier(b.get("weeks"))),
 				"ligue": lid, "resultat": {}, "clubs": [nous], "personne": {"id": str(b.get("playerId", "")), "name": nom}, "journaliste": jn3,
-				"pastilles": [], "cible": {"kind": "club", "id": nous}, "semaines": _entier(b.get("weeks"))})
+				"pastilles": [], "cible": {"kind": "club", "id": nous}, "semaines": _entier(b.get("weeks"))}
+			# Lecture propre à chaque blessure (joueur et date, sans la durée : elle reste lue pendant la guérison ou une aggravation) ;
+			# titre, signature et ordre gardent la clé d'origine.
+			var depuis := _date_blessure(c.model, b.get("playerId"))
+			if not depuis.is_empty(): article["lecture"] = "blessure-club:" + str(b.get("playerId", "")) + ":" + depuis
+			out.append(article)
 	return out
+
+static func _date_blessure(model: Dictionary, joueur: Variant) -> String:
+	var effectif: Variant = model.get("squad")
+	if not effectif is Array: return ""
+	for p: Variant in effectif:
+		if p is Dictionary and A._cle_id(p.get("id")) == A._cle_id(joueur) and p.get("injuryDate") is String: return str(p.injuryDate)
+	return ""
 
 static func _date_article(a: Dictionary) -> String:
 	var r: Variant = a.get("resultat")
@@ -365,10 +377,42 @@ static func _habiller(a: Dictionary, c: Dictionary) -> void:
 
 # ---- Le numéro --------------------------------------------------------------------------------------------------------
 
-## Édition de la semaine : {vide, numero, saison, date, une, terrain, bas, breves, ordre, journaux, signatures}.
-## `ordre` : les articles ouverts d'un clic, dans l'ordre de lecture (une, terrain, bas, puis les brèves).
-static func numero(model: Dictionary) -> Dictionary:
-	var c := _contexte(model)
+static func disponible(model: Dictionary) -> bool:
+	var vie: Variant = model.get("clubLife")
+	var presse: Variant = vie.get("press") if vie is Dictionary else null
+	return presse is Dictionary and not presse.is_empty()
+
+## Clé de lecture d'un article (mémoire de « Continuer ») : sa clé, sauf lecture propre (blessure).
+static func cle_lecture(article: Dictionary) -> String:
+	return str(article.get("lecture", article.cle))
+
+static func cles_articles(articles: Array) -> Array:
+	return articles.map(func(article: Dictionary): return cle_lecture(article))
+
+## `sans_provisoires` : sans le compte rendu du match pas encore archivé (il reparaît à l'archivage avec la même clé).
+static func cles_du_journal(model: Dictionary, sans_resultats: bool = false, sans_provisoires: bool = false) -> Array:
+	if not disponible(model): return []
+	var contexte := _contexte(model)
+	var articles := _selection(contexte, _candidats(contexte))
+	if sans_resultats: articles = articles.filter(func(article: Dictionary): return article.get("resultat", {}).is_empty())
+	if sans_provisoires: articles = articles.filter(func(article: Dictionary): return not bool(article.get("resultat", {}).get("provisoire", false)))
+	return cles_articles(articles)
+
+## Retrouve les angles encore éligibles des rencontres présentes dans l'ancienne mémoire.
+static func cles_resultats_lus(model: Dictionary, resultats: Array) -> Array:
+	var ids := {}
+	for resultat: Variant in resultats:
+		if not resultat is Dictionary: continue
+		var id: Variant = resultat.get("fixtureId", resultat.get("id"))
+		if id is String and not id.is_empty(): ids[id] = true
+	var cles: Array = []
+	if ids.is_empty() or not disponible(model): return cles
+	for article: Dictionary in _candidats(_contexte(model)):
+		var resultat: Dictionary = article.get("resultat", {})
+		if ids.has(resultat.get("fixtureId")): cles.append(cle_lecture(article))
+	return cles
+
+static func _candidats(c: Dictionary) -> Array:
 	var pool: Array = []
 	for a: Dictionary in A.candidats(c.model):
 		if str(a.ligue) != c.lid and not _concerne(a, c.nous): continue
@@ -377,6 +421,9 @@ static func numero(model: Dictionary) -> Dictionary:
 		pool.append(a)
 	pool.append_array(_extras(c))
 	_corriger_angles(pool)
+	return pool
+
+static func _selection(c: Dictionary, pool: Array) -> Array:
 	var tous := _meilleur_par_sujet(pool)
 	# La une : notre actualité d'abord (résultat, affiche, absence), sinon le plus fort de la ligue.
 	var une := -1
@@ -400,15 +447,37 @@ static func numero(model: Dictionary) -> Dictionary:
 		var a: Dictionary = reste.pop_at(choix)
 		vus[a.theme] = int(vus.get(a.theme, 0)) + 1
 		ordre.append(a)
+	return ordre
+
+## Les titres qui motivent une arrivée doivent tenir dans les emplacements toujours affichés.
+static func _rendre_visibles(ordre: Array, articles: Array) -> void:
+	var garantis := 2 + BAS + 1
+	for i in range(garantis, ordre.size()):
+		if cle_lecture(ordre[i]) not in articles: continue
+		for j in range(garantis - 1, 0, -1):
+			if cle_lecture(ordre[j]) in articles: continue
+			var deplace: Dictionary = ordre[j]
+			ordre[j] = ordre[i]
+			ordre[i] = deplace
+			break
+
+## Édition de la semaine : {vide, numero, saison, date, une, terrain, bas, breves, ordre, journaux, signatures, eligibles}.
+## `ordre` : les articles du Journal dans l'ordre de lecture (une, terrain, bas, puis les brèves).
+static func numero(model: Dictionary, articles_arrivee: Array = []) -> Dictionary:
+	var c := _contexte(model)
+	var pool := _candidats(c)
+	var ordre := _selection(c, pool)
 	A.images(c.model, ordre)
 	for a: Dictionary in ordre: _habiller(a, c)
 	var presse: Dictionary = model.get("clubLife", {}).get("press", {}) if model.get("clubLife") is Dictionary else {}
 	var contexte: Dictionary = presse.get("context", {}) if presse.get("context") is Dictionary else {}
 	var gens := signatures(model, ordre)
+	var manchette := journaux(model, ordre, gens)
+	_rendre_visibles(ordre, articles_arrivee)
 	return {"vide": ordre.is_empty(), "numero": _entier(contexte.get("week")) + 1, "saison": model.get("meta", {}).get("season", contexte.get("season", "")),
 		"date": c.aujourdhui, "une": ordre[0] if not ordre.is_empty() else {},
 		"terrain": ordre[1] if ordre.size() > 1 else {}, "bas": ordre.slice(2, 2 + BAS), "breves": ordre.slice(2 + BAS),
-		"ordre": ordre, "journaux": journaux(model, ordre, gens), "signatures": gens}
+		"ordre": ordre, "journaux": manchette, "signatures": gens, "eligibles": cles_articles(pool)}
 
 ## Journalistes de la région du club (annuaire de la presse du club), avec leurs articles du numéro ou des archives.
 static func signatures(model: Dictionary, articles: Array) -> Array:

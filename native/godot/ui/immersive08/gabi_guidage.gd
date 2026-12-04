@@ -56,6 +56,10 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 30
+	# La fenêtre TRAITEMENT s'ouvre ou se ferme : Gabi se retire ou revient tout de suite, sans attendre _process.
+	var app: Control = coach.app if is_instance_valid(coach) else null
+	if is_instance_valid(app) and "continue_progress" in app and is_instance_valid(app.continue_progress):
+		app.continue_progress.visibility_changed.connect(func() -> void: call_deferred("actualiser"))
 	_cadre = Panel.new()
 	_cadre.name = "GabiGuidagePortrait"
 	_cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -88,6 +92,8 @@ func actif() -> bool:
 	if not coach.premiers_pas_visibles(): return false
 	if not app._live().is_empty() or coach.expanded: return false
 	if "contextual_director" in app and is_instance_valid(app.contextual_director) and app.contextual_director.active(): return false
+	# Fenêtre TRAITEMENT de Continuer à l'écran : Gabi se retire et revient sur le même pas à sa fermeture.
+	if "continue_progress" in app and is_instance_valid(app.continue_progress) and app.continue_progress.visible: return false
 	# Une petite fenêtre (liste des pas comprise) ou une boîte de dialogue ouverte : Gabi se retire le temps qu'elle se ferme.
 	if PetiteFenetre.ouverte(get_tree()) != null: return false
 	for enfant: Node in app.get_children():

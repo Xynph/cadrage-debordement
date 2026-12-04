@@ -213,6 +213,8 @@ static func pistes(app: Control, e: Dictionary) -> Array:
 		if int(e.get("note_l", -1)) >= 0 and Notation.rang_lettre(lettre) < int(e.get("note_l", -1)): continue
 		var pot := float(x.get("estime", {}).get("potentiel", -1))
 		var lettre_pot: Dictionary = Notation.lettre_note(app.model, x, pot, false, "pot") if pot >= 0.0 else {"bas": -1, "haut": -1}
+		# Potentiel jamais sous la note au poste montrée (même plancher que Notation.resume ; accord du directeur, 04/12/2026).
+		if int(lettre_pot.bas) >= 0 and int(lettre.bas) >= 0: lettre_pot = {"bas": maxi(int(lettre_pot.bas), int(lettre.bas)), "haut": maxi(int(lettre_pot.haut), int(lettre.haut))}
 		if int(e.get("pot_l", -1)) >= 0 and Notation.rang_lettre(lettre_pot) < int(e.get("pot_l", -1)): continue
 		var nr := float(x.get("estime", {}).get("roles", {}).get(role, -1)) if not role.is_empty() else -1.0
 		var lettre_role: Dictionary = Notation.lettre_note(app.model, x, nr, false, "role:" + role) if nr >= 0.0 else {"bas": -1, "haut": -1}
