@@ -161,8 +161,10 @@ static func play_current(app: Control) -> void:
 	if fixture.is_empty(): return
 	var payload := {"fixtureId":fixture.id, "fromDate":fixture.date}
 	var international: Dictionary = app.model.international
+	# Feuille gardée par le moteur (04/12/2026) : il joue la feuille enregistrée ; incomplète en « Je fais moi-même », rien ne part.
+	if Sheet.incomplete(international): return
 	var available := Sheet.slots(international)
-	if not available.is_empty():
+	if not available.is_empty() and Sheet.feuille(international).is_empty():
 		var draft := Sheet.draft_for(app, international, fixture, available)
 		payload.lineup = draft.slice(0, Sheet.XV.size())
 		payload.reserves = draft.slice(Sheet.XV.size())
@@ -196,7 +198,8 @@ static func _add_play_button(app: Control, parent: Control, international: Dicti
 	if not fixture.is_empty():
 		var play := G.button("Jouer · " + _fixture_name(fixture, names), play_current.bind(app), true)
 		play.name = "NationalPlayMatch"
-		play.disabled = app.waiting
+		play.disabled = app.waiting or Sheet.incomplete(international)
+		if Sheet.incomplete(international): play.tooltip_text = Sheet.compteur(international)
 		parent.add_child(play)
 	elif international.get("nextManagedFixture") is Dictionary:
 		var next: Dictionary = international.nextManagedFixture
@@ -238,7 +241,11 @@ static func build(app: Control) -> Control:
 	if not fixture.is_empty() and not available.is_empty():
 		sections.append("sheet")
 		titres.append("Feuille de match")
-		tabs.add_child(Sheet.build(app, international, fixture, available))
+		# Feuille de match : écran de composition du club pour la sélection (page dédiée, immersive08/tactics_nation.gd) ;
+		# l'onglet ne porte rien ici, le choisir redessine l'écran sur cette page.
+		var feuille := Control.new()
+		feuille.name = "Feuille de match"
+		tabs.add_child(feuille)
 	tabs.current_tab = maxi(0, sections.find(app.management_ui.get("international_section", "")))
 	var depart := maxi(0, sections.find(app.management_ui.get("international_section", "")))
 	# Onglet affiché : le moteur réémet l'onglet de départ à l'entrée dans l'arbre, ce n'est pas un changement.
@@ -249,6 +256,9 @@ static func build(app: Control) -> Control:
 		app.management_ui.international_section = sections[index]
 		if index != affiche[0] and is_instance_valid(app.navigation_controller): app.navigation_controller.noter_onglet()
 		affiche[0] = index
+		if sections[index] == "sheet":
+			app._render.call_deferred()
+			return
 		# Un changement d'onglet retire le filtre de nation : la page Disponibilités, déjà construite, est refaite.
 		if index != depart and Visuel.filtre_nation_actif(app):
 			Visuel.filtrer_nation(app, "")

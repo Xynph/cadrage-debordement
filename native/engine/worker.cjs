@@ -101,7 +101,10 @@ COMMANDS.add('calendar_template');
 COMMANDS.add('calendar_mail_decide');
 // Remplacer une seule séance d'un jour (Entraînement › Mois, fiche de séance ; calendar-planning.cjs swapSession).
 COMMANDS.add('calendar_session');
-const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_play_match'];
+// national_set_sheet, national_set_feuille_mode : feuille de match de la sélection et son réglage propre (international-native.cjs, 04/12/2026).
+const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_play_match','national_set_sheet','national_set_feuille_mode'];
+// Décisions courantes de la feuille de sélection (comme set_lineup) : réponse d'abord, écriture différée.
+const NATIONAL_SHEET_COMMANDS=new Set(['national_set_sheet','national_set_feuille_mode']);
 NATIONAL_COMMANDS.forEach(command=>COMMANDS.add(command));
 COMMANDS.add('national_edition');
 const NATIONAL_ONLY_COMMANDS=new Set(['new_career','import','save','advance_day','next_season',...NATIONAL_COMMANDS]);
@@ -765,12 +768,14 @@ function createBridge(options={}){
   let nationalMemo=null,nationalRaw=null;
   const memoNational=compute=>{
    const roster=run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())');
-   const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})()])`);
-   const hit=nationalMemo&&nationalMemo.roster===roster&&nationalMemo.inputs===inputs?nationalMemo:null;
+   const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,S?.manager?.delegation?.feuille??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})()])`);
+   // Niveau des convoqués (lignes de la fiche de leur club, international-native.cjs) : leurs qualités changent sans changer
+   // l'effectif lu ; relues pour les mêmes convoqués et comparées.
+   const hit=nationalMemo&&nationalMemo.roster===roster&&nationalMemo.inputs===inputs&&nationalMemo.niveaux===national.lignesNiveauTexte(nationalMemo.convoques)?nationalMemo:null;
    if(hit&&!verifyProjection){nationalRaw=hit.text;return {...hit.out,international:sectionMemo.take('international',hit.text)||JSON.parse(hit.text)};}
    const out=compute(),text=JSON.stringify(out.international);
    if(hit&&text!==hit.text)throw Error('Mémoire de projection périmée : international.');
-   nationalMemo={roster,inputs,text,out:{date:out.date,current:out.current,managedClub:out.managedClub}};
+   nationalMemo={roster,inputs,convoques:out.convoques,niveaux:out.niveaux,text,out:{date:out.date,current:out.current,managedClub:out.managedClub}};
    if(text!==undefined){nationalRaw=text;const kept=sectionMemo.take('international',text);if(kept)return {...out,international:kept};}
    return out;
   };
@@ -1026,7 +1031,8 @@ function createBridge(options={}){
   // (remplacement atomique inchangé). Si cette écriture échoue, la décision est annulée en mémoire comme avant et la
   // commande suivante est refusée avec la raison : aucun échec silencieux.
   const deferredCommits=options.deferredCommits===true&&process.env.CD_ECRITURE_DIFFEREE!=='0';
-  const SYNC_COMMANDS=new Set(['new_career','import','restore_checkpoint','save','next_season','pack_select','population_enable','academy_groups_enable','recover_profile',...NATIONAL_COMMANDS]);
+  const SYNC_COMMANDS=new Set(['new_career','import','restore_checkpoint','save','next_season','pack_select','population_enable','academy_groups_enable','recover_profile',...NATIONAL_COMMANDS.filter(c=>!NATIONAL_SHEET_COMMANDS.has(c))]);
+  // Feuille de sélection (une place, son réglage) : décisions courantes comme set_lineup, réponse d'abord.
   // Commandes déjà écrites avant leur réponse (sérialisation, validation, écriture atomique de toute la carrière) :
   // une décision en attente y est regroupée au lieu d'être écrite d'abord à part. Sans ce regroupement, une avance
   // du calendrier envoyée juste après une décision attendait l'écriture complète de celle-ci (2 à 6 s selon la
