@@ -1,0 +1,44 @@
+::group::tests/season-recap-citations.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 2.335787
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 141.05661
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 1.363193
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 1.163049
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 183.934109
+CD_CPU_PROFILE suite=tests/season-recap-citations.cjs user_s=0.31 system_s=0.02 wall_s=0.24 cpu_pct=138% max_rss_kb=73940
+PASS tests/season-recap-citations.cjs (1 s)
+::endgroup::
+::group::tests/season-recap-reussie.cjs
+::error file=tests/season-recap-reussie.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/season-recap-ratee.cjs
+::error file=tests/season-recap-ratee.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
