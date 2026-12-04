@@ -320,6 +320,10 @@ func reouverture(fenetre: Control, dossier: String) -> void:
 	app.tranche_courte = false
 	check(fenetre.visible and not fenetre.running and not fenetre.title.text.is_empty(), "Réouverture : l'arrivée s'affiche dans la fenêtre (%s)" % fenetre.title.text)
 	check((n(fenetre.card, "ContinueProgressClose") as Button).is_visible_in_tree(), "Réouverture : arrivée avec sa croix")
+	# Avance arrêtée par le joueur : le titre suffit, aucune phrase qui le répète (règle de Léo, 04/12).
+	var avance: Variant = app.model.get("meta", {}).get("advanceUntilEvent")
+	var arret: Variant = avance.get("stop") if avance is Dictionary else null
+	check(arret is Dictionary and str(arret.get("kind", "")) == "arret" and not fenetre.detail.is_visible_in_tree(), "Avance arrêtée : titre seul, sans phrase (« %s » / « %s »)" % [fenetre.title.text, fenetre.detail.text])
 	capture(dossier, "reouverte-arrivee-1280")
 	(n(fenetre.card, "ContinueProgressClose") as Button).pressed.emit()
 	await settle(3)
