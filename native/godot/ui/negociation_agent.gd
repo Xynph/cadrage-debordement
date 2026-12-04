@@ -66,7 +66,7 @@ static func _roles_memoire(app: Control) -> Dictionary:
 ## Rôle repris d'une discussion en cours (contre-offre reçue : l'offre se rouvre avec le rôle déjà promis).
 static func _role_repris(ctx: Dictionary) -> String:
 	if str(ctx.negotiation.get("status", "")) != "counter": return ""
-	var r := str(_roles_memoire(ctx.app).get(str(ctx.player.get("id", "")), ""))
+	var r := str(ctx.negotiation.get("role", _roles_memoire(ctx.app).get(str(ctx.player.get("id", "")), "")))
 	var roles := roles_offre(ctx.quote)
 	return r if roles.has(r) and str(roles[r].get("refus", "")).is_empty() else ""
 
@@ -95,6 +95,14 @@ static func donnees(ctx: Dictionary) -> Dictionary:
 	if not budget.is_empty() and int(budget.get("disponible", 0)) < fee: etat_prime = "loin"
 	elif val.prolongation and (val.cash is int or val.cash is float) and int(val.cash) < fee: etat_prime = "loin"
 	var choisi := str(ctx.get("role", ""))
+	var accord := not bool(val.prolongation)
+	if val.prolongation and bool(ctx.quote.get("available", false)):
+		var seuils: Array = roles_offre(ctx.quote).get(choisi, {}).get("seuils", [])
+		var annees := int(val.annees)
+		var accord_ordinaire := annees >= 1 and annees <= seuils.size() and propose >= int(seuils[annees - 1])
+		var reprend := bool(negociation.get("signable", false)) and annees == int(negociation.get("years", 0)) \
+			and propose == cible and choisi == str(negociation.get("role", ""))
+		accord = accord_ordinaire or reprend
 	var attendu := role_attendu(ctx.quote)
 	var etat_role := "ok" if not choisi.is_empty() or not role_requis(ctx) else "attente"
 	var paie := P.payroll(app.model)
@@ -104,7 +112,7 @@ static func donnees(ctx: Dictionary) -> Dictionary:
 	var saison: Variant = finance.get("budget")
 	var d := val.duplicate()
 	d.merge({"id":str(ctx.player.get("id", "")), "contre":contre, "retrait":retrait, "cible":cible, "tentatives":load("res://ui/contract_negotiation.gd").tentatives(ctx.quote),
-		"contre_annees":int(negociation.get("years", 0)), "salaire":etat_salaire, "duree":etat_duree, "prime":etat_prime,
+		"contre_annees":int(negociation.get("years", 0)), "salaire":etat_salaire, "duree":etat_duree, "prime":etat_prime, "accord":accord,
 		"attendu":attendu, "choisi":choisi, "role":etat_role, "requis":role_requis(ctx), "masse":masse, "ajout":ajout, "apres":masse + ajout,
 		"semaines":int(paie.weeks), "saison":saison if saison is Dictionary else {}, "guidee":offre_guidee(ctx),
 		"base":int(ctx.quote.get("salary", val.demande))})
@@ -165,9 +173,9 @@ static func bulles(d: Dictionary, quote: Dictionary) -> Array:
 			var h: Array = load("res://ui/discussion_agent.gd").HUMEURS.get(str(agent.get("humeur", "calme")), [])
 			if not h.is_empty(): liste.append([str(h[3]), h[1], true])
 	liste.append([G.salary(d.propose) + " · %d an%s" % [int(d.annees), "s" if int(d.annees) > 1 else ""], Pieces.BLEU, false])
-	if str(d.salaire) == "ok" and str(d.prime) == "ok": liste.append(["Marché conclu si tu signes.", Pieces.VERT, true])
-	elif str(d.salaire) != "ok": liste.append(["Trop bas.", couleur_etat(str(d.salaire)), true])
-	else: liste.append(["La prime ne passe pas.", Pieces.ROUGE, true])
+	if str(d.salaire) != "ok": liste.append(["Trop bas.", couleur_etat(str(d.salaire)), true])
+	elif str(d.prime) != "ok": liste.append(["La prime ne passe pas.", Pieces.ROUGE, true])
+	elif bool(d.accord): liste.append(["Marché conclu si tu signes.", Pieces.VERT, true])
 	return liste
 
 # --- Construction ------------------------------------------------------------------------------------------------------

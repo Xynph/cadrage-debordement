@@ -15,6 +15,7 @@ const model={version:1,season:2,clubName:'Stade test',locked:false,academy:[acad
  retired:[{id:'a',name:evil,season:1,age:37,careerMinutes:3500}],
  totals:{academy:1,young:1,youngMinutes:450,groupGain:5,retirementRisk:1,professionalCount:32,promotionSlots:10}};
 const source=JSON.stringify(model),a=data.table(model,{kind:'academy'}),y=data.table(model,{kind:'young'});
+assert.deepEqual(Object.keys(view.TABS),['overview','academy','young','history'],'tous les onglets du centre de formation');
 for(const tab of Object.keys(view.TABS)){
  const html=view.renderCenter(model,{view:tab,table:tab==='young'?y:a});
  assert.match(html,/cd04-tabs/);

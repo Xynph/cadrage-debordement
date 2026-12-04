@@ -2,12 +2,13 @@ extends SceneTree
 
 var app: Control
 var fixtures: Dictionary
+var parcours: String = OS.get_environment("CD_GODOT_FINAL_CASE")
 var failures: Array[String] = []
 var checks := 0
 
 func _initialize() -> void:
 	root.set_flag(Window.FLAG_NO_FOCUS, true)
-	if OS.get_environment("CD_GODOT_DATA_DIR").is_empty() or OS.get_environment("CD_GODOT_FIXTURES").is_empty():
+	if parcours not in ["repli", "standard", "office"] or OS.get_environment("CD_GODOT_DATA_DIR").is_empty() or OS.get_environment("CD_GODOT_FIXTURES").is_empty():
 		quit(2)
 		return
 	fixtures = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("CD_GODOT_FIXTURES")))
@@ -52,9 +53,13 @@ func _pick_slot(slot: int) -> bool:
 	var surface: Control = app.match_screen
 	if not surface.equipe.visible: surface.ouvrir_equipe()
 	_check(surface.equipe.medaillons.size() == 15, "Les quinze postes réels restent sélectionnables, y compris les postes vacants")
-	if not surface.equipe.medaillons.has(slot): return false
+	var present: bool = surface.equipe.medaillons.has(slot)
+	_check(present, "Le médaillon du poste %d est présent" % slot)
+	if not present: return false
 	if surface.equipe.poste_choisi != slot: surface.equipe.choisir_poste(slot)
-	return surface.equipe.poste_choisi == slot
+	var choisi: bool = surface.equipe.poste_choisi == slot
+	_check(choisi, "Le médaillon du poste %d est sélectionné" % slot)
+	return choisi
 
 func _tuile(id: String) -> Button:
 	return app.match_screen.equipe.tuiles.get(id)
@@ -63,45 +68,69 @@ func _eligible(id: String) -> bool:
 	var tuile := _tuile(id)
 	return tuile != null and bool(tuile.get_meta("eligible", false))
 
-func _incoming_permissions(slot: int) -> void:
+func _incoming_permissions(slot: int, avant_delai: bool = false) -> void:
 	var live: Dictionary = app.model.live
 	var allowed: Array = live.substitutions[slot].inIds
+	var entrants := 0
+	if avant_delai: _check(allowed.is_empty(), "Le poste vacant ne propose aucun entrant avant 20 minutes")
 	for player in live.reserves:
 		if not player is Dictionary: continue
+		entrants += 1
 		_check(_tuile(str(player.id)) != null and _eligible(str(player.id)) == (player.id in allowed), "Entrant permission follows native slot: " + player.name)
+	_check(entrants > 0, "Des entrants du banc ont bien été contrôlés au poste %d" % slot)
+
+func _import_bench_fixture(file: String) -> void:
+	# Chaque témoin est une reprise indépendante, même si les sauvegardes décrivent la même rencontre.
+	if parcours == "standard": app.management_ui.erase("match_temps_forts_rencontre")
+	await _command("import", {"text":FileAccess.get_file_as_string(file)})
+
+func _check_standard(panel: Node) -> void:
+	_check(panel != null and panel.temps_forts_actifs() and panel.regie.niveau == str(app.user_preferences.data.match_highlights), "Le vrai direct utilise les temps forts au réglage du jeu")
 
 func _bench() -> void:
-	await _command("import", {"text":fixtures.before20.text})
+	await _import_bench_fixture(fixtures.before20)
 	app._navigate("Match")
 	var panel: Node = app.match_screen
+	if parcours == "standard": _check_standard(panel)
+	else: _check(panel != null and panel.regie == null, "Le vrai direct utilise le repli sans régie")
+	if panel == null: return
 	_check(panel.has_method("_toggle_drawer"), "Le banc appartient au direct contextuel actuel")
-	if _pick_slot(8): _incoming_permissions(8)
-	await _command("import", {"text":fixtures.after20.text})
+	if _pick_slot(8): _incoming_permissions(8, true)
+	await _import_bench_fixture(fixtures.after20)
 	panel = app.match_screen
+	if parcours == "standard": _check_standard(panel)
 	if _pick_slot(8):
 		_incoming_permissions(8)
-		var incoming: String = app.model.live.substitutions[8].inIds[0]
+		var autorises: Array = app.model.live.substitutions[8].inIds
+		_check(not autorises.is_empty(), "Le poste vacant propose des entrants après 20 minutes")
+		if autorises.is_empty(): return
+		var incoming: String = autorises[0]
 		var name: String = ""
 		for player in app.model.live.reserves:
 			if player is Dictionary and player.id == incoming: name = player.name
 		var button := _tuile(incoming)
+		if button == null: return # Son absence est déjà signalée par _incoming_permissions.
 		button.grab_focus()
 		await _command("snapshot")
+		if parcours == "standard": _check_standard(app.match_screen)
 		_check(_tuile(incoming) == button and button.has_focus(), "Unchanged bench keeps actual controls and focus · " + name)
 		await _command("pause", {"paused":false})
-		# Depuis #587 le direct peut se remettre en pause de lui-même sur un temps fort (minute 21 ici) : la permission suit alors
-		# l’état réel du match (désactivée seulement tant qu'il tourne), ce que le tiroir du banc doit refléter.
-		_check(_eligible(incoming) == bool(app.model.live.get("paused", false)), "Running match disables selected vacant entrant · paused=" + str(app.model.live.get("paused")) + " finished=" + str(app.model.live.get("finished")) + " minute=" + str(app.model.live.get("minute")))
+		_check(app.model.live.get("paused") == false and app.model.live.get("finished") == false, "La reprise remet effectivement le match en jeu")
+		_check(_tuile(incoming) != null and not _eligible(incoming), "Running match disables selected vacant entrant · minute=" + str(app.model.live.get("minute")))
 		await _command("pause", {"paused":true})
 		_check(_eligible(incoming) and panel.equipe.visible and panel.equipe.poste_choisi == 8, "Pause restores selected vacant slot permission and window")
 		_tuile(incoming).pressed.emit()
 		await _wait()
 		_check(app.last_error.is_empty() and app.model.live.lineup[8] is Dictionary and app.model.live.lineup[8].id == incoming, "Vacant bench button sends a successful real native change")
-	await _command("import", {"text":fixtures.twoVacancies.text})
+	await _import_bench_fixture(fixtures.twoVacancies)
 	panel = app.match_screen
+	if parcours == "standard": _check_standard(panel)
 	if _pick_slot(6):
 		_incoming_permissions(6)
-		var incoming: String = app.model.live.substitutions[6].inIds[0]
+		var autorises: Array = app.model.live.substitutions[6].inIds
+		_check(not autorises.is_empty(), "La seconde vacance propose des entrants après 20 minutes")
+		if autorises.is_empty(): return
+		var incoming: String = autorises[0]
 		var name: String = ""
 		for player in app.model.live.reserves:
 			if player is Dictionary and player.id == incoming: name = player.name
@@ -110,8 +139,13 @@ func _bench() -> void:
 		_check(app.last_error.is_empty() and app.model.live.lineup[5] == null and app.model.live.lineup[6] is Dictionary and app.model.live.lineup[6].id == incoming, "Second vacancy is filled through the UI without changing the first")
 
 func _clocks() -> void:
-	for pair in [["halftime","MI-TEMPS",true],["resumed","66 min",false],["tactical","66 min",true],["extraStart",str(int(fixtures.extraStart.model.live.minute)) + " min",false],["extraPause",str(int(fixtures.extraPause.model.live.minute)) + " min",true],["extraSecond",str(int(fixtures.extraSecond.model.live.minute)) + " min",false],["finished","TERMINÉ",true]]:
-		app.match_screen.update_frame(fixtures[pair[0]].model)
+	var model: Dictionary = app.model.duplicate(false)
+	for pair: Array in [["halftime","MI-TEMPS",true],["resumed","65′",false],["tactical","65′",true],["extraStart","80′",false],["extraPause","80′",true],["extraSecond","90′",false],["finished","TERMINÉ",true]]:
+		model["live"] = fixtures[pair[0]]
+		# Données de rejeu absentes : en direct standard, la régie reste là et doit rendre la main.
+		_check(not model.live.has("direct"), "Clock fixture carries no replay data: " + pair[0])
+		if parcours == "standard": _check(app.match_screen.regie != null, "Standard clock state keeps its replay director: " + pair[0])
+		app.match_screen.update_frame(model)
 		_check(app.match_screen.clock.text == pair[1], "Actual native clock state " + pair[0] + " displays " + pair[1])
 		_check(app.match_screen.stage._paused == pair[2], "Actual renderer motion follows current pause state: " + pair[0])
 
@@ -128,9 +162,11 @@ func _current_office(model: Dictionary) -> void:
 	elif model.next.home.id == model.club.id: location_ok = texts.has("À DOMICILE")
 	else: location_ok = texts.has("EXTÉRIEUR") or texts.has("À L’EXTÉRIEUR")
 	_check(location_ok, "Current responsive office emits actual fixture location")
-	var explicit_venue: String = str(model.next.get("venue", ""))
+	var explicit_venue: String = model.next.venue if model.next.get("venue") is String else ""
 	if neutral and explicit_venue.is_empty():
 		_check(venue == null, "Unspecified neutral venue never claims the home stadium")
+	elif neutral:
+		_check(venue != null and venue.is_visible_in_tree() and venue.text == explicit_venue and venue.text != str(model.next.home.presentation.stadium), "Neutral ground displays its own venue")
 	elif not neutral:
 		_check(venue != null and venue.text == str(model.next.home.presentation.stadium), "Current office emits actual home stadium")
 	var honest_art := false
@@ -142,6 +178,8 @@ func _current_office(model: Dictionary) -> void:
 func _offices() -> void:
 	for dimensions in [Vector2i(1440,900),Vector2i(1920,1080)]:
 		root.size = dimensions
+		var finale_sans_nom: Dictionary = {}
+		var neutre_sans_nom := false
 		for model in fixtures.offices:
 			app.model = model
 			app._navigate("Bureau")
@@ -158,6 +196,12 @@ func _offices() -> void:
 			var text := "\n".join(texts)
 			var neutral: bool = model.next.neutral
 			var stadium: String = model.next.home.presentation.stadium
+			if neutral:
+				if model.next.get("venue") == "Stade des Deux Fleuves · Lyon":
+					finale_sans_nom = model.next.duplicate(false)
+					finale_sans_nom.erase("venue")
+				elif not finale_sans_nom.is_empty() and model.next == finale_sans_nom:
+					neutre_sans_nom = true
 			_check(text.contains("Terrain neutre") if neutral else text.contains(stadium), "Office identifies actual venue for " + model.next.phase + " " + model.next.leagueId)
 			if neutral:
 				_check(not text.contains(stadium) and text.contains("Territoire du club"), "Neutral venue does not claim the home club stadium and identifies the photo")
@@ -166,13 +210,21 @@ func _offices() -> void:
 				if art.get_meta("photo_kind", "") == "generated": found = true
 			_check(found, "The base-game venue preview uses generated territory art")
 			var client := Rect2(Vector2.ZERO, root.get_visible_rect().size)
-			for label in _labels(classic):
-				if label.text.contains("Terrain neutre") or label.text == stadium:
-					_check(client.encloses(label.get_global_rect()) and label.get_minimum_size().x <= label.size.x + 1, "Venue caption remains visible at " + str(dimensions))
+			var affiche := classic.get_node_or_null("OfficeFixture")
+			var contenu: VBoxContainer = affiche.get_meta("content") if affiche != null else null
+			# La légende est juste au-dessus de l’action principale, même si son texte est altéré.
+			var legende: Label = contenu.get_child(-2) as Label if contenu != null and contenu.get_child_count() >= 2 else null
+			_check(legende != null, "La légende du stade est présente au-dessus de l’action principale")
+			if legende != null:
+				var texte_attendu: String = "Terrain neutre · enceinte générique\nTerritoire du club · " + str(model.club.presentation.get("city", "")) if neutral else stadium
+				_check(legende.text == texte_attendu, "La légende de la photo conserve le texte du stade et du territoire")
+				_check(legende.is_visible_in_tree() and client.encloses(legende.get_global_rect()) and legende.get_minimum_size().x <= legende.size.x + 1, "Venue caption remains visible at " + str(dimensions))
 			classic.queue_free()
 			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
-				root.get_texture().get_image().save_png(OS.get_environment("CD_GODOT_DATA_DIR").path_join("office-%s-%s-%d.png" % [model.next.leagueId,model.next.phase,dimensions.x]))
+				var suffixe := "-nomme" if model.next.has("venue") else ""
+				root.get_texture().get_image().save_png(OS.get_environment("CD_GODOT_DATA_DIR").path_join("office-%s-%s-%d%s.png" % [model.next.leagueId,model.next.phase,dimensions.x,suffixe]))
+		_check(not finale_sans_nom.is_empty() and neutre_sans_nom, "La même finale neutre passe avec et sans nom à %s" % str(dimensions))
 
 func _run() -> void:
 	app = load("res://main.tscn").instantiate()
@@ -181,9 +233,11 @@ func _run() -> void:
 	var deadline := Time.get_ticks_msec() + 15000
 	while app.model.is_empty() and Time.get_ticks_msec() < deadline: await process_frame
 	await _wait()
-	await _bench()
-	_clocks()
-	await _offices()
+	if parcours == "office":
+		await _offices()
+	else:
+		await _bench()
+		_clocks()
 	var pid: int = app.bridge.child_pid
 	app.bridge.stop()
 	deadline = Time.get_ticks_msec() + 2500

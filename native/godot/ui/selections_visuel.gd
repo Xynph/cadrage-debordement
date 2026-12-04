@@ -628,7 +628,7 @@ static func _jauge(requise: float, mienne: float, tip: String) -> Control:
 	return j
 
 ## Offres : liste à lignes groupée par statut (ou liste unique tant que le moteur n'en fournit pas).
-static func offres(app: Control, international: Dictionary, role: String) -> Control:
+static func offres(app: Control, international: Dictionary, role: String, nation_demandee: String = "") -> Control:
 	var view := C.v(C.px(8))
 	view.name = "Offres"
 	C.fill(view, true)
@@ -658,6 +658,14 @@ static func offres(app: Control, international: Dictionary, role: String) -> Con
 			"s_contrat": float(job.get("contractMin", 99)) if job.get("contractMin") is int or job.get("contractMin") is float else 99.0,
 			"s_chance": ["elevees", "moyennes", "faibles"].find(chance) if chance in ["elevees", "moyennes", "faibles"] else 9,
 			"s_match": str(proch.get("date", "9999"))})
+	var filtre := str(etat.filtre)
+	var visibles := lignes.filter(func(l): return filtre == "tous" or (filtre.begins_with("st:") and l.statut == filtre.substr(3)) or (filtre.begins_with("co:") and l.cle == filtre.substr(3)))
+	if not nation_demandee.is_empty():
+		for ligne: Dictionary in lignes:
+			if ligne.nation == nation_demandee and not visibles.has(ligne):
+				etat.filtre = "tous"
+				visibles = lignes
+				break
 	var a_rang := lignes.any(func(l): return l.rang > 0)
 	var a_match := lignes.any(func(l): return not l.proch.is_empty())
 	var a_rep := lignes.any(func(l): return l.job.get("reputationRequired") is int or l.job.get("reputationRequired") is float)
@@ -690,8 +698,6 @@ static func offres(app: Control, international: Dictionary, role: String) -> Con
 			if int(comptes[s]) > 0: pastilles.append(_filtre_pastille(app, etat, "offres", "st:" + s, STATUT_GROUPE[s].capitalize(), int(comptes[s]), _couleur_statut(s), STATUT_ICONE[s]))
 	for cle: String in comps:
 		pastilles.append(_filtre_pastille(app, etat, "offres", "co:" + cle, str(comps[cle].nom), int(comps[cle].n), _couleur_comp(str(comps[cle].id), str(comps[cle].nom)), "trophy"))
-	var filtre := str(etat.filtre)
-	var visibles := lignes.filter(func(l): return filtre == "tous" or (filtre.begins_with("st:") and l.statut == filtre.substr(3)) or (filtre.begins_with("co:") and l.cle == filtre.substr(3)))
 	# Colonnes.
 	var colonnes: Array = []
 	if a_rang: colonnes.append({"t": "N°", "k": "rang", "r": .55})
@@ -699,7 +705,7 @@ static func offres(app: Control, international: Dictionary, role: String) -> Con
 	colonnes.append({"t": "COMPÉTITION", "k": "comp", "r": 2.5})
 	if avec_statut: colonnes.append({"t": "POSTE", "k": "statut", "r": 1.5})
 	if a_rep: colonnes.append({"t": "RÉPUTATION DEMANDÉE", "k": "rep", "r": 2.0})
-	if a_salaire: colonnes.append({"t": "SALAIRE", "k": "salaire", "r": 1.3})
+	if a_salaire: colonnes.append({"t": "SAL. " + G.salary_period(true).to_upper(), "k": "salaire", "r": 1.3})
 	if a_contrat: colonnes.append({"t": "CONTRAT", "k": "contrat", "r": 1.0})
 	if a_chance: colonnes.append({"t": "CHANCES", "k": "chance", "r": 1.4})
 	if a_match: colonnes.append({"t": "PROCHAIN MATCH", "k": "match", "r": 2.7})
@@ -771,10 +777,10 @@ static func _ligne_offre(app: Control, l: Dictionary, ratios: Array, colonnes: A
 	for col: Dictionary in colonnes:
 		var c: HBoxContainer = cellules[i]
 		i += 1
-		match str(col.t):
-			"N°": _centre(c, _txt(str(l.rang) if l.rang > 0 else "—", 22, Charte.IVOIRE_2, 800))
-			"SÉLECTION": c.add_child(_nom_nation(app, nation, l.nom, "OpenNation_" + nation.validate_node_name()))
-			"COMPÉTITION":
+		match str(col.k):
+			"rang": _centre(c, _txt(str(l.rang) if l.rang > 0 else "—", 22, Charte.IVOIRE_2, 800))
+			"nom": c.add_child(_nom_nation(app, nation, l.nom, "OpenNation_" + nation.validate_node_name()))
+			"comp":
 				var v := C.v(2)
 				v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -784,26 +790,35 @@ static func _ligne_offre(app: Control, l: Dictionary, ratios: Array, colonnes: A
 					v.add_child(_puce(str(comp.nom), couleur_comp, "trophy", 17))
 					var t := _plage(str(comp.from), str(comp.through) if not str(comp.get("through", "")).is_empty() else str(comp.from))
 					v.add_child(_txt(t, 15, Charte.IVOIRE_3, 600))
-			"POSTE":
+			"statut":
 				if statut in STATUTS: _centre(c, _puce(STATUT_TEXTE.get(statut, "—"), _couleur_statut(statut), STATUT_ICONE.get(statut, ""), 17))
 				else: c.add_child(_txt("—", 20, Charte.IVOIRE_3))
-			"RÉPUTATION DEMANDÉE":
+			"rep":
 				var requise: Variant = job.get("reputationRequired")
 				if requise is int or requise is float: c.add_child(_jauge(float(requise), reputation, "Réputation demandée"))
 				else: c.add_child(_txt("—", 20, Charte.IVOIRE_3))
-			"SALAIRE":
-				var f := _fourchette(job.get("salaryMin"), job.get("salaryMax"), "k€")
-				c.add_child(_txt(f if not f.is_empty() else "—", 20, Charte.MORAL, 800))
-			"CONTRAT":
+			"salaire":
+				var minimum: Variant = job.get("salaryMin")
+				var maximum: Variant = job.get("salaryMax")
+				var montant := "—"
+				if (minimum is int or minimum is float) and (maximum is int or maximum is float):
+					# Les offres de sélectionneur arrivent en milliers d’euros annuels.
+					var bas := G.salary_amount(float(minimum) * 1000.0 / 52.0)
+					var haut := G.salary_amount(float(maximum) * 1000.0 / 52.0)
+					montant = bas if bas == haut else bas.trim_suffix(" €") + "–" + haut
+				var salaire := _txt(montant, 20, Charte.MORAL, 800)
+				if montant != "—": c.tooltip_text = montant + " " + G.salary_period()
+				c.add_child(salaire)
+			"contrat":
 				var f2 := _fourchette(job.get("contractMin"), job.get("contractMax"), "ans")
 				c.add_child(_txt(f2 if not f2.is_empty() else "—", 20, Charte.CONFIANCE, 800))
-			"CHANCES":
+			"chance":
 				match str(job.get("chance", "")):
 					"elevees": _centre(c, _puce("▲ Élevées", Charte.GAIN, "", 17))
 					"moyennes": _centre(c, _puce("= Moyennes", Charte.INTENSIF, "", 17))
 					"faibles": _centre(c, _puce("▼ Faibles", Charte.PERTE, "", 17))
 					_: c.add_child(_txt("—", 20, Charte.IVOIRE_3))
-			"PROCHAIN MATCH":
+			"match":
 				if l.proch.is_empty(): c.add_child(_txt("—", 20, Charte.IVOIRE_3))
 				else:
 					var adv: Control = _drapeau(app, str(l.proch.adv), 30)

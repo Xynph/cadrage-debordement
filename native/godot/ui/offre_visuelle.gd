@@ -56,9 +56,6 @@ static func hausse(val: Dictionary) -> int:
 static func signe_salaire(valeur: int) -> String:
 	return ("+" if valeur >= 0 else "−") + G.salary_amount(absi(valeur))
 
-static func _signe(valeur: int) -> String:
-	return ("+" if valeur >= 0 else "−") + G.euros(absi(valeur))
-
 ## Couleur de l'écart à la demande : au moins la demande vert, un peu en dessous orange, loin en dessous rouge.
 static func _couleur_ecart(val: Dictionary) -> Color:
 	if int(val.ecart) >= 0: return Pieces.VERT
@@ -142,7 +139,7 @@ static func _fenetre_salaire(toile: Control, val: Dictionary) -> void:
 	tuiles.append_array([
 		[G.salary(val.demande), "Demande", Pieces.VERT, "money"],
 		[G.salary(val.propose), "Ta proposition", COULEUR_SALAIRE, "people"],
-		[_signe(int(val.ecart)), "Écart", _couleur_ecart(val), "check" if int(val.ecart) >= 0 else "warning"],
+		[signe_salaire(int(val.ecart)), "Écart", _couleur_ecart(val), "check" if int(val.ecart) >= 0 else "warning"],
 	])
 	if val.get("prolongation", false): tuiles.append([signe_salaire(hausse(val)), "vs actuel", Pieces.VERT if hausse(val) <= 0 else Pieces.ORANGE, "renew"])
 	_fenetre(toile, "OffreFenetreSalaire", "Salaire " + G.salary_period(true), tuiles, COULEUR_SALAIRE)

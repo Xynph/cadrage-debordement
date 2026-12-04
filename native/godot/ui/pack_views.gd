@@ -1,5 +1,4 @@
 extends RefCounted
-const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Editorial = preload("res://ui/entry_editorial.gd")
@@ -7,52 +6,38 @@ const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 
 static func _action(button: Button, primary: bool = false, height: int = 42) -> void:
 	Editorial.action(button, primary, false, height)
-	# Même police condensée que les titres de la page (« Choisir sa réalité », « Jeu de base »).
+	# Même police condensée que les titres de la page (« Personnalisation », « Jeu de base »).
 	button.add_theme_font_override("font", C.BOLD)
 
-static func missing_warning(app: Control, parent: Container, scope: String, paper: bool = false) -> void:
-	var messages: Array[String] = []
-	var career_missing := false
-	for warning: String in app.model.get("packs", {}).get("missing", []):
-		if warning.begins_with("Pack de carrière absent") and scope != "creation":
-			messages.append("Pack de carrière absent · Présentation de base anonymisée. Réimporte le pack pour retrouver tes identités.")
-			career_missing = true
-	if scope != "career" and _creation_missing(app):
-		messages.append("Pack de création absent · Présentation de base anonymisée. Réimporte le pack ou choisis Base pour créer une carrière.")
-	if messages.is_empty(): return
-	parent.add_child(G.wrap("\n".join(messages), 13, G.ALERT if paper else Charte.DORE))
-	parent.add_child(G.button("GÉRER LES PACKS", func(): app.pack_manager.open("career" if career_missing else "creation")))
-
-static func _creation_missing(app: Control) -> bool:
-	if not is_instance_valid(app.pack_manager): return false
-	var chosen: String = app.pack_manager.selected_id("creation")
-	return chosen != "base" and not app.pack_manager.installed("creation").any(func(pack: Dictionary): return str(pack.id) == chosen)
-
-static func page(app: Control) -> Control:
+static func page(app: Control, target_scope: String = "") -> Control:
 	var window_size := app.get_window().size
 	C.configure(window_size.y, window_size.x)
 	var page := C.v(15)
 	page.name = "CarnetPacks"
 	C.fill(page)
-	var creation: bool = app.pack_manager.scope == "creation"
-	var edition := str({"world-champ":"MONDE", "world-nationale":"MONDE + NATIONALE", "world-japan":"MONDE + JAPON", "world-pacific":"MONDE + PACIFIQUE", "world":"MONDE"}.get(app.pack_manager.mode(), "FRANCE 30"))
-	var installed: Array = app.pack_manager.installed()
-	var preview: Dictionary = app.pack_manager.preview()
+	var autonome := target_scope.is_empty()
+	var creation: bool = (app.pack_manager.scope if autonome else target_scope) == "creation"
+	var edition := str({"world-champ":"MONDE", "world-nationale":"MONDE + NATIONALE", "world-japan":"MONDE + JAPON", "world-pacific":"MONDE + PACIFIQUE", "world":"MONDE"}.get(app.pack_manager.mode(target_scope), "FRANCE 30"))
+	var installed: Array = app.pack_manager.installed(target_scope)
+	var preview: Dictionary = app.pack_manager.preview(target_scope)
 	var top := C.h(16)
 	page.add_child(top)
-	var back := C.button("← Retour", app.pack_manager.back)
-	back.name = "PackBack"
-	_action(back)
-	top.add_child(back)
+	if autonome:
+		var back := C.button("← Retour", app.pack_manager.back)
+		back.name = "PackBack"
+		_action(back)
+		top.add_child(back)
 	var heading := C.v(2)
-	var importing := C.button("Importer une autre réalité", app.pack_manager.choose_file)
+	var importing := C.button("Importer un fichier", app.pack_manager.choose_file)
 	importing.name = "PackImportZip"
 	_action(importing)
 	importing.disabled = app.waiting
 	top.add_child(importing)
 	# Packs abonnés sur le Steam Workshop : liste vide tant que Steamworks n'est pas configuré (steam/steam.json).
-	for workshop_pack in app.pack_manager.workshop_packs():
-		var subscribed := C.button("Workshop · " + str(workshop_pack.title), app.pack_manager.inspect.bind(str(workshop_pack.path)))
+	var abonnes: Array = app.pack_manager.workshop_packs()
+	for index in abonnes.size():
+		var workshop_pack: Dictionary = abonnes[index]
+		var subscribed := C.button("Workshop · fichier %d" % (index + 1), app.pack_manager.inspect.bind(str(workshop_pack.path)))
 		subscribed.name = "PackWorkshop" + str(workshop_pack.item_id)
 		_action(subscribed)
 		subscribed.disabled = app.waiting
@@ -75,13 +60,11 @@ static func page(app: Control) -> Control:
 
 	var compatible: bool = creation or app.model.get("meta", {}).get("database", {}).get("active", false)
 	var packs: Dictionary = app.model.get("packs", {})
-	var selected: String = app.pack_manager.selected_id()
+	var selected: String = app.pack_manager.selected_id(target_scope)
 	if not compatible:
-		page.add_child(C.wrap("Cette ancienne carrière utilise des joueurs générés. Tu peux installer des packs ici et les utiliser dans une nouvelle carrière sur la base commune.", 21, C.ALERT))
-	var missing: Array = packs.get("missing", []).filter(func(message: String): return message.begins_with("Stockage") or not creation and message.begins_with("Pack de carrière absent"))
-	if creation and _creation_missing(app): missing.append("Pack de création absent dans cette édition")
-	if not missing.is_empty():
-		page.add_child(C.wrap("PACK MANQUANT · " + ", ".join(missing) + "\nLes identités de base sont utilisées. Réimporte le pack pour retrouver ses images et ses noms.", 21, C.ALERT))
+		page.add_child(C.wrap("Cette carrière ne prend pas en charge les fichiers personnalisés.", 21, C.ALERT))
+	var stockage := str(packs.get("storageWarning", ""))
+	if not stockage.is_empty(): page.add_child(C.wrap(stockage, 21, C.ALERT))
 	if not app.last_error.is_empty(): page.add_child(C.wrap(app.last_error, 21, C.ALERT))
 
 	var inspected_id := str(preview.get("id", ""))
@@ -95,10 +78,10 @@ static func page(app: Control) -> Control:
 	C.fill(pack_column, false, .625)
 	layouts.add_child(pack_column)
 	var picture_height := clampf(window_size.y * .235, 140, 330)
-	_catalogue(app, base_column, selected, compatible, picture_height)
+	_catalogue(app, base_column, selected, compatible, picture_height, target_scope)
 	var analysing := not preview.is_empty() and not inspected_installed
 	if analysing:
-		_preview(app, pack_column, preview)
+		_preview(app, pack_column, preview, target_scope)
 	elif installed.is_empty():
 		_empty(pack_column, picture_height)
 	var featured: Dictionary = {}
@@ -110,12 +93,12 @@ static func page(app: Control) -> Control:
 			if str(pack.id) == spotlight_id:
 				featured = pack
 				break
-		_installed_card(app, pack_column, featured, selected, compatible, creation, true, 0 if analysing else picture_height)
+		_installed_card(app, pack_column, featured, selected, compatible, creation, true, 0 if analysing else picture_height, target_scope)
 	if installed.size() > 1:
-		pack_column.add_child(C.label("Autres packs installés", 28, C.IVORY, true, 700))
+		pack_column.add_child(C.label("Autres fichiers installés", 28, C.IVORY, true, 700))
 	for pack: Dictionary in installed:
 		if pack.id != featured.id:
-			_installed_card(app, pack_column, pack, selected, compatible, creation, false, 0)
+			_installed_card(app, pack_column, pack, selected, compatible, creation, false, 0, target_scope)
 
 	page.add_child(C.rule())
 	# Pied de page : l'état à gauche, la place réservée à Gabi (« Gabi · ? », « Visite ») à droite, sous le filet,
@@ -123,10 +106,16 @@ static func page(app: Control) -> Control:
 	var footer := C.h(16)
 	footer.name = "PacksFooter"
 	page.add_child(footer)
-	app.status = C.wrap("Analyse en cours…" if app.waiting else "RUGBY LEGACY 27     /     Installation locale", 18)
-	C.fill(app.status)
-	app.status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	footer.add_child(app.status)
+	var status := C.wrap("Analyse en cours…" if app.waiting else "RUGBY LEGACY 27     /     Installation locale", 18)
+	C.fill(status)
+	status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	footer.add_child(status)
+	if autonome: app.status = status
+	# Un seul fichier détaillé : l’onglet tient sans défiler, les photos cèdent la hauteur qui manque.
+	if installed.size() == 1 and not analysing:
+		var ajuster := func(): _tenir_sans_defiler.call_deferred(page, picture_height)
+		page.resized.connect(ajuster)
+		page.visibility_changed.connect(ajuster)
 	var slot := Control.new()
 	slot.name = "PacksGabiSlot"
 	slot.custom_minimum_size = Vector2(150, 34)
@@ -135,9 +124,21 @@ static func page(app: Control) -> Control:
 	footer.add_child(slot)
 	return page
 
+static func _tenir_sans_defiler(page: Control, hauteur: float) -> void:
+	if not is_instance_valid(page) or not page.is_visible_in_tree(): return
+	var zone: Node = page.get_parent()
+	while zone != null and not zone is ScrollContainer: zone = zone.get_parent()
+	if zone == null or (zone as ScrollContainer).size.y <= 0: return
+	var manque: float = (zone.get_child(0) as Control).get_combined_minimum_size().y - (zone as ScrollContainer).size.y
+	for photo: Node in page.find_children("*", "TextureRect", true, false):
+		if not photo.has_meta("photo_carnet"): continue
+		var cadre := photo as Control
+		var cible := clampf(cadre.custom_minimum_size.y - manque, minf(C.px(80), hauteur), hauteur)
+		if not is_equal_approx(cible, cadre.custom_minimum_size.y): cadre.custom_minimum_size.y = cible
+
 static func _empty(parent: Container, picture_height: float) -> void:
-	var content := _section(parent, "Import local", "Importer une autre réalité", "match-tunnel", picture_height)
-	for step in [["01", "Ouvrir le ZIP", "Choisis une archive sur ton ordinateur."], ["02", "Vérifier le contenu", "Consulte les clubs, joueurs, compétitions et médias fournis."], ["03", "Installer", "Le pack devient disponible pour tes prochaines carrières."]]:
+	var content := _section(parent, "Import local", "Importer un fichier", "match-tunnel", picture_height)
+	for step in [["01", "Ouvrir le ZIP", "Choisis une archive sur ton ordinateur."], ["02", "Vérifier le contenu", "Consulte les clubs, joueurs, compétitions et médias fournis."], ["03", "Installer", "Le fichier devient disponible pour tes prochaines carrières."]]:
 		content.add_child(C.rule())
 		var line := C.h(14)
 		line.name = "PackStep" + step[0]
@@ -148,7 +149,7 @@ static func _empty(parent: Container, picture_height: float) -> void:
 		var title := C.label(step[1], 23, C.IVORY, true, 700)
 		line.add_child(title)
 
-static func _section(parent: Container, caption: String, title: String, art: String = "", picture_height: float = 0, fill_height: bool = false) -> VBoxContainer:
+static func _section(parent: Container, caption: String, title: String, art: String = "", picture_height: float = 0, fill_height: bool = false, wrap_title: bool = false) -> VBoxContainer:
 	var frame := PanelContainer.new()
 	Editorial.surface(frame, Editorial.PANEL, Editorial.LINE, 1)
 	if fill_height: C.fill(frame, true)
@@ -165,7 +166,9 @@ static func _section(parent: Container, caption: String, title: String, art: Str
 	inset.add_child(content)
 	var heading := C.h(14)
 	content.add_child(heading)
-	heading.add_child(C.fill(C.label(title, 52, C.IVORY, true, 700)))
+	var titre := C.label(title, 52, C.IVORY, true, 700)
+	if wrap_title: titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	heading.add_child(C.fill(titre))
 	if not caption.is_empty():
 		var badge := PanelContainer.new()
 		Editorial.surface(badge, Editorial.PANEL, Editorial.BRASS, 5)
@@ -177,47 +180,60 @@ static func _section(parent: Container, caption: String, title: String, art: Str
 static func _picture(parent: Container, art: String, height: float) -> void:
 	var photo := C.photo(art, Vector2.ZERO, true, .56)
 	photo.custom_minimum_size.y = height
+	photo.set_meta("photo_carnet", true)
 	parent.add_child(photo)
 
-static func _catalogue(app: Control, parent: Container, selected: String, compatible: bool, picture_height: float) -> void:
-	var content := _section(parent, "Identités actives" if selected == "base" else "", "Jeu de base", "maquette-reality-base", picture_height, true)
+static func _catalogue(app: Control, parent: Container, selected: String, compatible: bool, picture_height: float, target_scope: String) -> void:
+	var base_active := selected == "base"
+	var content := _section(parent, "Actif" if base_active else "", "Jeu de base", "maquette-reality-base", picture_height, true)
 	content.add_child(C.rule())
 	var facts := C.h(18)
 	content.add_child(facts)
-	var database: Dictionary = app.pack_manager.database()
-	_fact(facts, app.pack_manager.playable_club_count(app.pack_manager.scope), "Clubs jouables")
+	var database: Dictionary = app.pack_manager.database(target_scope)
+	_fact(facts, app.pack_manager.playable_club_count(target_scope), "Clubs jouables")
 	Editorial.divider(facts)
 	_fact(facts, database.get("startingPlayerCount", database.get("playerCount", 0)), "Joueurs")
 	# La règle des packs passe derrière un « i » (plus de phrase d'aide à l'écran).
-	var regle := PastillesClub.info("Les packs changent les noms et les visuels. Le calendrier et les règles restent inchangés.", "i", "PackBaseInfo")
+	var regle := PastillesClub.info("Le calendrier et les règles restent inchangés.", "i", "PackBaseInfo")
 	regle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	facts.add_child(regle)
 	content.add_child(C.rule())
 	var space := Control.new()
 	space.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(space)
-	var base := C.button("Choisir le jeu de base", func(): app.pack_manager.select("base"))
+	var base := C.button("Choisir le jeu de base", func(): app.pack_manager.select("base", target_scope))
 	base.name = "PackUseBase"
-	base.disabled = app.waiting or not compatible
+	base.disabled = app.waiting or not compatible or base_active
 	_action(base)
 	base.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	content.add_child(base)
 
-static func _installed_card(app: Control, parent: Container, pack: Dictionary, selected: String, compatible: bool, creation: bool, featured: bool, picture_height: float) -> void:
+## Le nom du fichier n’est jamais affiché en titre (demande de Léo, 03/12) : « Ma personnalisation », puis « 2 », « 3 »…
+## dans l’ordre d’installation. Un fichier pas encore installé prend le numéro suivant.
+static func titre_personnalisation(app: Control, id: String, target_scope: String) -> String:
+	var fichiers: Array = app.pack_manager.installed(target_scope)
+	var rang := fichiers.size()
+	for index in fichiers.size():
+		if str(fichiers[index].get("id", "")) == id:
+			rang = index
+			break
+	return "Ma personnalisation" if rang == 0 else "Ma personnalisation %d" % (rang + 1)
+
+static func _installed_card(app: Control, parent: Container, pack: Dictionary, selected: String, compatible: bool, creation: bool, featured: bool, picture_height: float, target_scope: String) -> void:
 	var id := str(pack.id)
 	var active := id == selected
-	var content := _section(parent, "Pack actif" if active else "Pack installé", str(pack.get("name", "Pack personnalisé")), "maquette-reality-pack", picture_height)
+	var content := _section(parent, "Fichier personnalisé · actif" if active else "Fichier personnalisé · installé", titre_personnalisation(app, id, target_scope), "maquette-reality-pack", picture_height, false, not target_scope.is_empty())
 	if featured:
-		_inventory(content, pack, app.pack_manager.playable_club_count(app.pack_manager.scope))
+		_inventory(content, pack, app.pack_manager.playable_club_count(target_scope))
 		content.add_child(C.rule())
 	else:
 		var counts: Dictionary = pack.get("counts", {})
-		content.add_child(C.wrap("%s identités de joueurs · %s blasons de clubs" % [G.n(counts.get("players", 0)), G.n(counts.get("logos", 0))]))
+		content.add_child(C.wrap("%s joueurs · %s blasons de clubs" % [G.n(counts.get("players", 0)), G.n(counts.get("logos", 0))]))
 	if active and not creation: return
 	var actions := C.h(14)
 	content.add_child(actions)
 	if not active:
-		var choice := C.button("UTILISER CE PACK  →", func(): app.pack_manager.select(id), not creation)
+		var choice := C.button("UTILISER CE FICHIER  →", func(): app.pack_manager.select(id, target_scope), not creation)
 		choice.disabled = app.waiting or not compatible
 		_action(choice, not creation)
 		actions.add_child(choice)
@@ -226,7 +242,7 @@ static func _installed_card(app: Control, parent: Container, pack: Dictionary, s
 		var start := C.button("Nouvelle carrière", _create_with_pack.bind(app, id), true)
 		start.name = "PackNewCareer" if featured else "PackNewCareer_" + id
 		start.disabled = app.waiting or app.model.get("meta", {}).get("recoveryRequired", false)
-		start.tooltip_text = "Choisir un club avec " + str(pack.get("name", "ce pack"))
+		start.tooltip_text = "Choisir un club avec ce fichier"
 		start.icon = C.icon_texture("arrow", Editorial.INK)
 		start.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		start.expand_icon = true
@@ -240,7 +256,9 @@ static func _create_with_pack(app: Control, id: String) -> void:
 		app._refuse_action("Attends la fin du traitement avant de continuer.")
 		return
 	if id == app.pack_manager.selected_id("creation"):
-		app._navigate("Création")
+		var pages = load("res://ui/immersive08/accueil_pages.gd")
+		if pages.depuis_creation(app): pages.fermer(app)
+		else: app._navigate("Création")
 	else:
 		app._command("pack_select", {"id":id, "scope":"creation", "mode":app.pack_manager.mode("creation")}, "Création")
 
@@ -261,9 +279,9 @@ static func _inventory(parent: VBoxContainer, pack: Dictionary, playable_clubs: 
 	var identities := "%s blasons de clubs" % G.n(counts.get("logos", 0))
 	if counts.has("competitionLogos"):
 		identities += " · %s logos de compétitions" % G.n(counts.competitionLogos)
-	media.append(["Identités", identities])
+	media.append(["Blasons et logos", identities])
 	if counts.has("staff"):
-		media.append(["Staff", "%s identités · %s portraits" % [G.n(counts.staff), G.n(int(counts.get("staffOfficial", 0)) + int(counts.get("staffSynthetic", 0)))]])
+		media.append(["Staff", "%s membres · %s portraits" % [G.n(counts.staff), G.n(int(counts.get("staffOfficial", 0)) + int(counts.get("staffSynthetic", 0)))]])
 	if counts.has("cityPhotos") or counts.has("stadiumPhotos"):
 		media.append(["Lieux", "%s villes en photo · %s stades en photo" % [G.n(counts.get("cityPhotos", 0)), G.n(counts.get("stadiumPhotos", 0))]])
 	if counts.has("journalists") or counts.has("outlets"):
@@ -288,12 +306,12 @@ static func _fact(parent: Container, value: Variant, caption: String) -> void:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	line.add_child(C.fill(label))
 
-static func _preview(app: Control, parent: Container, pack: Dictionary) -> void:
-	var content := _section(parent, "Prêt à installer", str(pack.get("name", "Pack personnalisé")))
-	_inventory(content, pack, app.pack_manager.playable_club_count(app.pack_manager.scope))
+static func _preview(app: Control, parent: Container, pack: Dictionary, target_scope: String) -> void:
+	var content := _section(parent, "Fichier personnalisé · prêt à installer", titre_personnalisation(app, str(pack.get("id", "")), target_scope), "", 0, false, not target_scope.is_empty())
+	_inventory(content, pack, app.pack_manager.playable_club_count(target_scope))
 	if pack.get("rightsStatus", "") == "not-cleared-for-public-distribution":
 		content.add_child(C.wrap("Droits de redistribution publique des photos et logos à vérifier séparément."))
-	var install := C.button("INSTALLER CE PACK", app.pack_manager.install, true)
+	var install := C.button("INSTALLER CE FICHIER", app.pack_manager.install.bind(target_scope), true)
 	_action(install, true)
 	install.disabled = app.waiting
 	install.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

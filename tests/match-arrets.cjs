@@ -30,12 +30,14 @@ try {
 
   // Vrais numéros de la feuille (1 à 23), les deux camps.
   const numeros = m.live.numeros;
+  assert.equal(m.live.reserves.length, 8, 'les huit remplaçants sont projetés au coup d’envoi');
   m.live.lineup.forEach((p, i) => assert.equal(numeros[p.id], i + 1, 'titulaire n° ' + (i + 1)));
   m.live.reserves.forEach((p, i) => assert.equal(numeros[p.id], 16 + i, 'remplaçant n° ' + (16 + i)));
   assert.equal(Object.keys(numeros).length, 46, 'deux feuilles de 23');
 
   // Moral des remplaçants suivi dès le coup d'envoi.
   m = jeu.call('tick', { steps: 2 });
+  assert.ok(m.live.reserves.length > 0, 'le banc reste projeté après les deux premières tranches');
   for (const p of m.live.reserves) assert.ok(m.live.pilotage.moral[p.id]?.label, 'moral du remplaçant ' + p.name);
 
   // Avancer jusqu'à une minute sans arrêt à venir n'est pas prévisible : on enfile, puis on avance minute par minute

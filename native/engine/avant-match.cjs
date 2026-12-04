@@ -124,7 +124,7 @@ function factory(){
   confiance:{sur:5,probable:2,niveauSur:65},
   titres:{conquete:'Ils vont jouer au près',large:'Ils vont jouer au large',occupation:'Ils vont occuper au pied',equilibre:'Ils vont varier le jeu'},
   raisons:{
-   conquete:{duel:'leur pack domine le nôtre',meteo:'la pluie annoncée les pousse devant',contexte:'en outsiders, ils fermeront le jeu',identite:'c’est l’identité de leur club',qualites:'leurs avants sont leur point fort'},
+   conquete:{duel:'leurs avants dominent les nôtres',meteo:'la pluie annoncée les pousse devant',contexte:'en outsiders, ils fermeront le jeu',identite:'c’est l’identité de leur club',qualites:'leurs avants sont leur point fort'},
    large:{duel:'leurs trois-quarts prennent le dessus sur notre défense',contexte:'favoris, ils voudront mettre du rythme',identite:'c’est l’identité de leur club',qualites:'leurs arrières vont vite'},
    occupation:{duel:'leur jeu au pied est meilleur que le nôtre',meteo:'la pluie annoncée ferme le jeu à la main',contexte:'en outsiders, ils joueront dans notre camp',usure:'leur XV est fatigué, ils économiseront les courses',europe:'ils sortent d’une semaine européenne et ménagent leurs jambes',identite:'c’est l’identité de leur club',qualites:'ils ont du pied et du sang-froid'},
    equilibre:{meteo:'le vent annoncé gêne leur jeu au pied',identite:'c’est l’identité de leur club',qualites:'aucun rapport de forces net, ils varieront'}

@@ -1,5 +1,7 @@
 extends SceneTree
 const Comparison = preload("res://ui/immersive08/recruitment_comparison.gd")
+const Flow = preload("helpers/contextual_flow.gd")
+const Clic = preload("helpers/comparateur-clic.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -48,7 +50,9 @@ func run() -> void:
 	while app.model.is_empty() and Time.get_ticks_msec()<deadline: await process_frame
 	check(not app.model.is_empty(), "Moteur prêt")
 	app.timer.stop()
-	await command("new_career", {"mode":"common", "club":29})
+	await command("new_career", {"mode":"world-champ", "club":102, "start":"veille"})
+	await Flow.settle_club_meetings(app, self, check)
+	app.timer.stop()
 	app.management_ui.market.immersive_tab = 1  # « Besoins du club » arrive filtré sur le poste prioritaire : on cherche dans tout le marché.
 	app._navigate("Recrutement"); await settle()
 	var filename := str(app.model.meta.dataDir).path_join("donnees.json")
@@ -86,11 +90,11 @@ func run() -> void:
 		check(windows(app).is_empty(), "Le comparateur n'est pas une fenêtre " + str(dimensions))
 		var left: OptionButton = app.find_child("ComparateurJoueur0",true,false)
 		check(left != null and app.management_ui.compare.size() == 1 and str(left.get_item_metadata(left.selected)) == str(app.management_ui.compare[0]), "Joueur A : la piste ouverte depuis le Recrutement")
-		check(app.find_child("ComparateurVide1",true,false) != null, "Emplacement « Choisir un joueur » pour B")
+		Clic.require_empty_slot(app, check, str(target.id) if left == null else str(left.get_item_metadata(left.selected)), "Recrutement " + str(dimensions))
 		var right: OptionButton = app.find_child("ComparateurJoueur1",true,false)
 		check(right != null and right.item_count > 3, "Sélecteur du joueur B")
 		var chosen_a := str(app.management_ui.compare[0])
-		right.item_selected.emit(2); await settle()
+		await Clic.click_second_player(app, self, check, chosen_a, "Recrutement " + str(dimensions)); await settle()
 		check(app.management_ui.compare.size() == 2 and str(app.management_ui.compare[0]) == chosen_a and str(app.management_ui.compare[1]) != chosen_a, "Deux vrais candidats distincts")
 		right = app.find_child("ComparateurJoueur1",true,false)
 		check(right != null and str(right.get_item_metadata(right.selected)) == str(app.management_ui.compare[1]), "Joueur B lié à son identifiant")

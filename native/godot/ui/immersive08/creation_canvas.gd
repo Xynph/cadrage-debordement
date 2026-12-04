@@ -11,9 +11,9 @@ const G = preload("res://ui/carnet_skin.gd")
 const GameSkin = preload("res://ui/game_skin.gd")
 const Entry = preload("res://ui/entry_screens.gd")
 const Club = preload("res://ui/club_views.gd")
-const Packs = preload("res://ui/pack_views.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
 const Defis = preload("res://ui/creation_options/defis.gd")
+const DossierClub = preload("res://ui/immersive08/creation_dossier_club.gd")
 const Kit = preload("res://ui/creation_options/kit.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const President = preload("res://ui/creation_options/president_word.gd")
@@ -93,7 +93,8 @@ static func _millions(value: float) -> String:
 
 static func _niveau(club: Dictionary) -> float:
 	var roster: Dictionary = club.get("startingRoster", {}) if club.get("startingRoster") is Dictionary else {}
-	return float(roster.get("average", 0.0)) if roster.get("average") != null else 0.0
+	var xv: Variant = roster.get("xv", roster.get("average"))
+	return float(xv) if xv != null else 0.0
 
 static func _joueurs(club: Dictionary) -> int:
 	var roster: Dictionary = club.get("startingRoster", {}) if club.get("startingRoster") is Dictionary else {}
@@ -166,7 +167,6 @@ static func build(app: Control, ctx: Dictionary) -> Control:
 	page.set_meta("creation_ctx", ctx)
 	G.fill(page, true)
 	page.theme = Legacy.theme(C.IVORY)
-	Packs.missing_warning(app, page, "creation")
 	var selected: Dictionary = ctx.selected
 	var division: String = ctx.division
 	var division_clubs: Array = ctx.division_clubs
@@ -368,59 +368,72 @@ static func _onglets_championnats(app: Control, page: Control, ctx: Dictionary) 
 # Panneau de gauche : le championnat, puis le club choisi
 
 static func _dossier(app: Control, row: HBoxContainer, ctx: Dictionary, screen: Vector2i) -> void:
+	var selected: Dictionary = ctx.selected
+	var dossier_monde: bool = ctx.mode == "world-champ" and not selected.is_empty()
+	var dense := dossier_monde and screen.y < 1000
+	var compacte := screen.y <= 720
 	var frame := _surface(C.PANEL, 0, Charte.RAYON_PANNEAU)
 	frame.name = "CreationDossierFrame"
-	frame.custom_minimum_size.x = roundf(screen.x * .2375)
+	frame.custom_minimum_size.x = roundf(screen.x * (.28 if dense else .2375))
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(frame)
 	var column := C.v(0)
 	column.name = "CreationDossier"
 	frame.add_child(column)
-	var selected: Dictionary = ctx.selected
 	_bandeau(app, column, ctx, screen)
+	var banner := column.get_node("CreationBanner") as Control
+	if dense: banner.custom_minimum_size.y = C.px(160)
 	var body := C.margin(0)
-	for edge in ["left", "right"]: body.add_theme_constant_override("margin_" + edge, C.px(32))
-	body.add_theme_constant_override("margin_top", C.px(18))
-	body.add_theme_constant_override("margin_bottom", C.px(16))
+	for edge in ["left", "right"]: body.add_theme_constant_override("margin_" + edge, C.px(20 if dense else 32))
+	body.add_theme_constant_override("margin_top", C.px(10 if dense else 18))
+	body.add_theme_constant_override("margin_bottom", C.px(8 if dense else 16))
 	C.fill(body, true)
 	column.add_child(body)
-	var content := C.v(10)
+	var content := C.v(6 if dense else 10)
 	body.add_child(content)
 	if selected.is_empty(): _resume_championnat(app, content, ctx)
-	else: _chiffres_club(app, content, ctx)
+	else: _chiffres_club(app, content, ctx, dense)
 	_bouton_suivant(app, content, ctx)
-	# Bas du panneau défilant à petite taille (mot du président, rivalités, Gabi) : rien n'est jamais coupé.
+	# Le bas du panneau garde son défilement de secours sous « Continuer ».
 	var lower := ScrollContainer.new()
 	lower.name = "CreationDossierMore"
 	lower.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	lower.follow_focus = true
 	C.fill(lower, true)
 	content.add_child(lower)
-	var more := C.v(12)
+	var more := C.v(6 if dossier_monde else 12)
 	C.fill(more, true)
 	lower.add_child(more)
+	if dossier_monde:
+		DossierClub.rangs(more, selected)
+		DossierClub.palmares(app, row.get_parent() as Control, more, selected, compacte)
+	var format_ouvert := bool(app.management_ui.get(FORMAT, false))
 	if not selected.is_empty():
-		if bool(app.management_ui.get(FORMAT, false)): _format(app, more, str(ctx.division), true)
-		else: _president_et_rivaux(app, more, ctx)
+		if format_ouvert: _format(app, more, str(ctx.division), true)
+		else: _president_et_rivaux(app, more, ctx, dense)
+	var photo_ajoutee := false
+	if dossier_monde and not compacte and not format_ouvert:
+		photo_ajoutee = DossierClub.ajouter_photo(more, selected, dense)
+	if not photo_ajoutee:
 		var spring := Control.new()
 		spring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		C.fill(spring, true)
-		more.add_child(spring)
-		if not Entry.creation_format(app, str(ctx.division)).is_empty():
-			var open := bool(app.management_ui.get(FORMAT, false))
-			var link := _lien("← Revenir au club" if open else "Format de la division et enjeux →", func():
-				app.management_ui[FORMAT] = not bool(app.management_ui.get(FORMAT, false))
-				app._render(), "CreationFormatLink", 17, true)
-			link.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			more.add_child(link)
-	else:
-		var spring := Control.new()
-		spring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		C.fill(spring, true)
-		more.add_child(spring)
+		more.add_child(C.fill(spring, true))
+	if not selected.is_empty() and not Entry.creation_format(app, str(ctx.division)).is_empty():
+		var link := _lien("← Revenir au club" if format_ouvert else "Format de la division et enjeux →", func():
+			app.management_ui[FORMAT] = not bool(app.management_ui.get(FORMAT, false))
+			app._render(), "CreationFormatLink", 17, true)
+		link.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		more.add_child(link)
 	more.add_child(C.rule())
 	_gabi(app, more, ctx)
-	lower.resized.connect(_tenir.bind(lower, more, column.find_child("CreationBanner", false, false), content))
+	if dossier_monde:
+		var facts := content.get_node_or_null("CreationClubFacts") as GridContainer
+		var ajuster := DossierClub.ajuster.bind(lower, more, banner, facts)
+		lower.resized.connect(ajuster, CONNECT_DEFERRED)
+		more.minimum_size_changed.connect(ajuster, CONNECT_DEFERRED)
+		ajuster.call_deferred()
+	else:
+		lower.resized.connect(_tenir.bind(lower, more, banner, content))
 
 ## Le bas du panneau (président, rivaux, Gabi) tient sans défilement : s'il manque de la place (1280 × 720, quatre rivaux,
 ## palier sur deux lignes…), la photo du bandeau se resserre jusqu'au nom du club, puis « Fondé en » et « Ville » s'effacent.
@@ -544,7 +557,7 @@ static func _chiffre(parent: HBoxContainer, caption: String, value: String, deta
 	return column
 
 ## Après le choix : Niveau, Trésorerie, Joueurs avec leur rang, puis conseil, saison passée et stade.
-static func _chiffres_club(app: Control, content: VBoxContainer, ctx: Dictionary) -> void:
+static func _chiffres_club(app: Control, content: VBoxContainer, ctx: Dictionary, dense: bool) -> void:
 	var selected: Dictionary = ctx.selected
 	var clubs: Array = ctx.division_clubs
 	var total := clubs.size()
@@ -553,7 +566,7 @@ static func _chiffres_club(app: Control, content: VBoxContainer, ctx: Dictionary
 	if _niveau(selected) > 0:
 		var level := _chiffre(facts, "Niveau", Entry._rating(selected.get("startingRoster", {})), "%s sur %d" % [_ordinal(_rang(clubs, selected, _niveau)), total], "CreationRosterSummary", 26)
 		level.tooltip_text = "Niveau de l’effectif de départ · clic : trier la grille par niveau"
-		# Palier long (« Entre pro et haut niveau ») : sur deux lignes plutôt que coupé à 1280 × 720.
+		# Palier long (« Classe mondiale ») : sur deux lignes plutôt que coupé à 1280 × 720.
 		var palier := level.find_child("Valeur", false, false) as Label
 		if palier != null:
 			palier.clip_text = false
@@ -572,17 +585,22 @@ static func _chiffres_club(app: Control, content: VBoxContainer, ctx: Dictionary
 	table.name = "CreationClubFacts"
 	table.columns = 2
 	table.add_theme_constant_override("h_separation", C.px(18))
-	table.add_theme_constant_override("v_separation", C.px(5))
+	table.add_theme_constant_override("v_separation", C.px(3 if dense else 5))
 	content.add_child(table)
+	var largeur := 128 if dense else 176
 	var defi := Defis.choix(app, int(selected.id))
 	var goal := str(defi.objectif) if not defi.is_empty() else str(selected.get("goal", "")).strip_edges()
-	if not goal.is_empty(): _ligne(table, "Conseil", goal + (" (défi)" if not defi.is_empty() else ""))
+	if not goal.is_empty(): _ligne(table, "Conseil", goal + (" (défi)" if not defi.is_empty() else ""), largeur)
 	var last := _saison_passee(selected)
-	if not last.is_empty(): _ligne(table, "Saison passée", "%s · %s" % ["Champion" if last.court == "champion" else str(last.court),_competition_name(app, str(selected.get("division", "")))])
+	if not last.is_empty(): _ligne(table, "Saison passée", "%s · %s" % ["Champion" if last.court == "champion" else str(last.court),_competition_name(app, str(selected.get("division", "")))], largeur).name = "CreationSaisonPassee"
 	var history: Dictionary = selected.get("history", {}) if selected.get("history") is Dictionary else {}
-	if history.has("founded"): _ligne(table, "Fondé en", str(int(history.founded)))
-	var city := Entry._territory(selected)
-	if not city.is_empty(): _ligne(table, "Ville", city)
+	if history.has("founded"): _ligne(table, "Fondé en", str(int(history.founded)), largeur).name = "CreationFondation"
+	if ctx.mode == "world-champ":
+		var lieu := DossierClub.localisation(selected)
+		if not lieu[1].is_empty(): _ligne(table, lieu[0], lieu[1], largeur).name = "CreationLocalisation"
+	else:
+		var city := Entry._territory(selected)
+		if not city.is_empty(): _ligne(table, "Ville", city)
 
 ## Un chiffre du panneau trie la grille selon sa mesure (un chiffre ne reste jamais sans effet).
 static func _trier_au_clic(app: Control, figure: Control, key: String) -> void:
@@ -596,21 +614,21 @@ static func _trier_au_clic(app: Control, figure: Control, key: String) -> void:
 		app.management_ui[TRI] = key
 		app._render())
 
-static func _ligne(table: GridContainer, caption: String, value: String) -> void:
+static func _ligne(table: GridContainer, caption: String, value: String, largeur: int = 176) -> Label:
 	var key := _etiquette(caption)
-	key.custom_minimum_size.x = C.px(176)
+	key.custom_minimum_size.x = C.px(largeur)
 	table.add_child(key)
 	var text := C.wrap(value, 17, C.IVORY)
 	C.fill(text)
 	table.add_child(text)
+	return key
 
 ## Action principale de l'étape : or (seule exception hors coque), bord droit incliné, raison écrite si inactive.
 static func _bouton_suivant(app: Control, content: VBoxContainer, ctx: Dictionary) -> void:
 	var selected: Dictionary = ctx.selected
 	var can_start: bool = not selected.is_empty() and (ctx.role == "club" or not (ctx.nation as Dictionary).is_empty())
 	var reason := ""
-	if ctx.unavailable: reason = "Pack indisponible : choisis-le dans Identités et packs"
-	elif selected.is_empty(): reason = "Choisis un club"
+	if selected.is_empty(): reason = "Choisis un club"
 	var caption := "Continuer avec " + G.club_name(selected) if reason.is_empty() else reason
 	var start := Button.new()
 	start.name = "CreationNext"
@@ -623,7 +641,7 @@ static func _bouton_suivant(app: Control, content: VBoxContainer, ctx: Dictionar
 	start.tooltip_text = caption
 	start.custom_minimum_size.y = C.px(59)
 	var busy: bool = app.waiting and app.last_command not in ["club_preview", "start_challenges"]
-	start.disabled = busy or ctx.unavailable or not can_start
+	start.disabled = busy or not can_start
 	var skew := Vector2(-tan(deg_to_rad(Charte.INCLINAISON_DEGRES)), 0)
 	# Raccourci « Entrée » écrit dans le bouton dès 1600 px de large (à 1280, le nom du club garde toute la place).
 	var wide: bool = app.get_window().size.x >= 1600 and reason.is_empty()
@@ -651,12 +669,12 @@ static func _bouton_suivant(app: Control, content: VBoxContainer, ctx: Dictionar
 
 static func suivant(app: Control, ctx: Dictionary) -> void:
 	var selected: Dictionary = ctx.selected
-	if selected.is_empty() or ctx.unavailable: return
+	if selected.is_empty(): return
 	if ctx.role != "club" and (ctx.nation as Dictionary).is_empty(): return
 	app.management_ui[Entry.CREATION_STEP] = "carriere"
 	app._render()
 
-static func _president_et_rivaux(app: Control, more: VBoxContainer, ctx: Dictionary) -> void:
+static func _president_et_rivaux(app: Control, more: VBoxContainer, ctx: Dictionary, dense: bool) -> void:
 	var selected: Dictionary = ctx.selected
 	var data := Kit.preview(app, int(selected.id))
 	var state := Kit.preview_state(app, int(selected.id))
@@ -667,7 +685,7 @@ static func _president_et_rivaux(app: Control, more: VBoxContainer, ctx: Diction
 	var president: Variant = data.get("president")
 	var who := str((president as Dictionary).get("name", "")).strip_edges() if president is Dictionary else ""
 	var cle := _etiquette("Président")
-	cle.custom_minimum_size.x = C.px(150)
+	cle.custom_minimum_size.x = C.px(128 if dense else 150)
 	word.add_child(cle)
 	if who.is_empty() and state == "pending": word.add_child(Kit.ghost(160, 18))
 	else:
@@ -679,7 +697,7 @@ static func _president_et_rivaux(app: Control, more: VBoxContainer, ctx: Diction
 	block.name = "CreationRivalsShort"
 	more.add_child(block)
 	var titre := _etiquette("Rivaux")
-	titre.custom_minimum_size.x = C.px(150)
+	titre.custom_minimum_size.x = C.px(128 if dense else 150)
 	titre.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	block.add_child(titre)
 	if rivals.is_empty():
@@ -837,7 +855,7 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 	first.add_child(_incline(C.IVORY, Vector2(0, maxi(2, C.px(4)))))
 	steps.add_child(C.label("›", 20, C.FAINT, false))
 	var selected: Dictionary = ctx.get("selected", {})
-	if selected.is_empty() or bool(ctx.get("unavailable", false)):
+	if selected.is_empty():
 		var second := C.label("2  Carrière".to_upper(), 23, C.MUTED, true, 700)
 		second.add_theme_font_override("font", Charte.TITRE_GRAS)
 		second.name = "CreationStepCareer"
@@ -854,12 +872,12 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 		var roles := Entry.role_controls(app, teams, str(ctx.get("role", "club")))
 		roles.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(roles)
-	var packs := _lien("Identités et packs", func(): app.pack_manager.open("creation"), "CreationManagePacks", 17, true)
+	var packs := _lien("Personnalisation", func(): load("res://ui/immersive08/accueil_pages.gd").ouvrir_depuis_creation(app), "CreationManagePacks", 17, true)
 	packs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	packs.tooltip_text = "Pack actif : " + str(ctx.get("pack_name", "Jeu de base"))
+	packs.tooltip_text = "Fichier actif : " + str(ctx.get("pack_name", "Jeu de base"))
 	row.add_child(packs)
 	if str(ctx.get("preferred", "base")) != "base":
-		var active := _texte(str(ctx.get("pack_name", "")), C.ALERT if bool(ctx.get("unavailable", false)) else C.MUTED)
+		var active := _texte(str(ctx.get("pack_name", "")), C.MUTED)
 		active.name = "CreationActivePack"
 		active.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(active)

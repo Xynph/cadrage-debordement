@@ -144,6 +144,13 @@ static func stop_route(app: Control, stop: Dictionary) -> String:
 ## Réponse du manager (ou DELEGUER : Gabi répond) : commande du moteur envoyée dès le clic, sans confirmation
 ## (règle de Léo du 23/11/2026), affichée tout de suite et annulée si le moteur la refuse.
 static func reply(app: Control, mail_id: String, choice: String) -> bool:
+	var found := false
+	for mail: Dictionary in mails(app.model):
+		if str(mail.get("id", "")) != mail_id: continue
+		if not awaiting(app.model, mail): return false
+		found = true
+		break
+	if not found: return false
 	var queued: bool = app.waiting
 	if not app._command("club_mail_reply", {"id":mail_id, "choice":choice}): return false
 	if is_instance_valid(app.navigation_controller):

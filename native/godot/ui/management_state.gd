@@ -2,6 +2,7 @@ extends RefCounted
 const Knowledge = preload("res://ui/player_knowledge_text.gd")
 
 const WATCH_FILTER := "Sous surveillance"
+const CAREER_DRAFTS := ["academy_intake_draft", "planning_scenario_drafts"]
 
 static func watch_reason(player: Dictionary) -> String:
 	var reasons := PackedStringArray()
@@ -147,8 +148,15 @@ const STAFF_CONTRACT_STATE := ["staff_contract_context", "staff_contract_drafts"
 
 static func reading_snapshot(app: Control) -> Dictionary:
 	var local_ui: Dictionary = app.management_ui.duplicate()
-	for key: String in STAFF_CONTRACT_STATE: local_ui.erase(key)
-	var result := {"ui":local_ui.duplicate(true), "table_division":app.table_division, "roster_filter":app.roster_filter, "roster_sort":app.roster_sort, "selected_player":app.selected_player, "selected_staff_club":app.selected_staff_club, "full_player":app.get_meta("immersive08_full_player", false), "calendar_table":app.get_meta("calendar_table", false), "scrolls":[], "focus":{}}
+	for key: String in STAFF_CONTRACT_STATE + CAREER_DRAFTS: local_ui.erase(key)
+	var result := reading_controls(app)
+	result.merge({"ui":local_ui.duplicate(true), "table_division":app.table_division, "roster_filter":app.roster_filter, "roster_sort":app.roster_sort, "selected_player":app.selected_player, "selected_staff_club":app.selected_staff_club, "full_player":app.get_meta("immersive08_full_player", false), "calendar_table":app.get_meta("calendar_table", false)})
+	# Le brouillon peut recevoir son verdict pendant la lecture d'un autre écran.
+	if app.management_ui.get("europe") is Dictionary: result.ui.europe = app.management_ui.europe
+	return result
+
+static func reading_controls(app: Control) -> Dictionary:
+	var result := {"scrolls": [], "focus": {}}
 	if not is_instance_valid(app.root_content): return result
 	_capture_reading_controls(app.root_content, app.root_content, app.get_viewport().gui_get_focus_owner(), result)
 	return result
@@ -177,11 +185,13 @@ static func _capture_reading_controls(root: Control, node: Node, focus: Control,
 
 static func apply_reading(app: Control, reading: Dictionary) -> void:
 	if not reading.get("ui") is Dictionary: return
-	# Career data and pending contract drafts are shared across history entries.
+	# Career data, pending contract drafts and career drafts follow the current
+	# session, independent of screen history.
 	var shared := {}
-	for key: String in ["career", "shortlist", "compare"] + STAFF_CONTRACT_STATE:
+	for key in ["career", "shortlist", "compare"] + STAFF_CONTRACT_STATE + CAREER_DRAFTS:
 		if app.management_ui.has(key): shared[key] = app.management_ui[key]
 	app.management_ui = reading.ui.duplicate(true)
+	if reading.ui.get("europe") is Dictionary: app.management_ui.europe = reading.ui.europe
 	for key in shared: app.management_ui[key] = shared[key]
 	app.table_division = str(reading.get("table_division", app.table_division))
 	app.selected_player = str(reading.get("selected_player", ""))

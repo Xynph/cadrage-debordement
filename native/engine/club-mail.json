@@ -891,7 +891,7 @@
       "expediteur": "{signature}",
       "formulations": [
         {"sujet": "J'ai prolongé {joueur}", "corps": "Coach, comme convenu, j'ai réglé le contrat de {joueur} ({poste}, {age} ans) : il reste au club jusqu'à la fin de la saison {fin}, à {salaire} € par an à partir de la saison prochaine (il touche {ancien} € aujourd'hui).\n\n{raison}\n\nSi tu n'es pas d'accord, dis-le moi maintenant : j'annule, il partira libre à la fin de son contrat et on récupère la prime. Et si tu veux que je serre davantage les cordons de la bourse, je m'adapterai pour les suivants."},
-        {"sujet": "{joueur} prolonge", "corps": "C'est signé pour {joueur} : jusqu'à la fin de la saison {fin}, {salaire} € par an dès la saison prochaine. Il demandait une revalorisation, je la lui ai accordée dans les limites que le club s'autorise (il est à {ancien} € aujourd'hui).\n\n{raison}\n\nTu as le dernier mot : si tu préfères le laisser filer, j'annule l'accord tant que la saison n'est pas finie."}
+        {"sujet": "{joueur} prolonge", "corps": "C'est signé pour {joueur} : jusqu'à la fin de la saison {fin}, {salaire} € par an dès la saison prochaine. Il est à {ancien} € aujourd'hui.\n\n{raison}\n\nTu as le dernier mot : si tu préfères le laisser filer, j'annule l'accord tant que la saison n'est pas finie.", "corpsBase": "C'est signé pour {joueur} : jusqu'à la fin de la saison {fin}, {salaire} € par an dès la saison prochaine. Il demandait une revalorisation, je la lui ai accordée dans les limites que le club s'autorise (il est à {ancien} € aujourd'hui).\n\n{raison}\n\nTu as le dernier mot : si tu préfères le laisser filer, j'annule l'accord tant que la saison n'est pas finie."}
       ],
       "reponses": [
         {"id": "ok", "libelle": "Bonne décision", "effets": {}, "resultat": "Le directeur sportif poursuit avec les autres échéances."},
@@ -904,12 +904,12 @@
       "categorie":  "contrats", "declencheur":  "ds_contrats", "decision":  "libere", "priorite":  24, "nature": "action", "ecran":  "contrats",
       "expediteur": "{signature}",
       "formulations": [
-        {"sujet": "Je laisse partir {joueur}", "corps": "Coach, je ne prolongerai pas {joueur} ({poste}, {age} ans). Son contrat s'achève en fin de saison et il partira libre.\n\n{raison}\n\nSi tu tiens à lui, je peux encore le prolonger au salaire qu'il demande, tant que le plafond de la ligue le permet. Tu peux aussi me demander de miser davantage sur les jeunes pour les prochaines échéances."},
+        {"sujet": "Je laisse partir {joueur}", "corps": "Coach, je ne prolongerai pas {joueur} ({poste}, {age} ans). Son contrat s'achève en fin de saison et il partira libre.\n\n{raison}\n\nSi tu tiens à lui, je peux encore le prolonger, tant que le plafond de la ligue le permet. Tu peux aussi me demander de miser davantage sur les jeunes pour les prochaines échéances.", "corpsBase": "Coach, je ne prolongerai pas {joueur} ({poste}, {age} ans). Son contrat s'achève en fin de saison et il partira libre.\n\n{raison}\n\nSi tu tiens à lui, je peux encore le prolonger au salaire qu'il demande, tant que le plafond de la ligue le permet. Tu peux aussi me demander de miser davantage sur les jeunes pour les prochaines échéances."},
         {"sujet": "Pas de prolongation pour {joueur}", "corps": "J'ai tranché pour {joueur} : on ne le prolonge pas, il quittera le club à la fin de la saison.\n\n{raison}\n\nC'est mon avis, pas une vérité : si tu le vois autrement, dis-le et je le prolonge quand même. Et si tu veux que je donne plus de place aux jeunes, je le ferai pour les suivants."}
       ],
       "reponses": [
         {"id": "ok", "libelle": "D'accord, qu'il parte", "effets": {}, "resultat": "Il quittera le club à la fin de son contrat."},
-        {"id": "garder", "libelle": "Le prolonger quand même", "effets": {"contratDS": "forcer"}, "resultat": "Le directeur sportif le prolonge au salaire qu'il demande."},
+        {"id": "garder", "libelle": "Le prolonger quand même", "effets": {"contratDS": "forcer"}, "resultat": "Le directeur sportif le prolonge.", "resultatBase": "Le directeur sportif le prolonge au salaire qu'il demande."},
         {"id": "jeunes", "libelle": "Consigne : mise sur les jeunes", "effets": {"consigneDS": "jeunes"}, "resultat": "Le directeur sportif favorisera les jeunes prometteurs pour les prochaines échéances."},
         {"id": "equilibre", "libelle": "Consigne : reviens à l'équilibre", "effets": {"consigneDS": "equilibre"}, "resultat": "Le directeur sportif reprend sa ligne habituelle pour les prochaines échéances."}
       ]
@@ -936,7 +936,7 @@
       ],
       "reponses": [
         {"id": "accepter", "libelle": "Accepter le prêt et rembourser sur la durée", "effets": {"pret": "accepter"}, "resultat": "Le prêt est signé : le club remboursera chaque saison, et le président le rappellera au moment des recrues."},
-        {"id": "vendre", "libelle": "Vendre le joueur proposé pour rembourser tout de suite", "effets": {"pret": "vendre", "confiance": 2}, "resultat": "La vente est conclue : son prix rembourse le prêt de l'actionnaire, le président apprécie. Le prêt est remboursé tout de suite ; le joueur partira au changement de saison, le 1er juillet."}
+        {"id": "vendre", "libelle": "Vendre le joueur proposé pour rembourser tout de suite", "effets": {"pret": "vendre", "confiance": 2}, "resultat": "La vente est conclue : son prix rembourse le prêt de l'actionnaire, le président apprécie. Le prêt est remboursé tout de suite ; le joueur partira au changement de saison, le 1er juillet.", "resultatVerdict": "La vente est conclue : son prix rembourse le prêt de l'actionnaire, le président apprécie. Le joueur partira au changement de saison, le 1er juillet."}
       ]
     },
     "proprietaire_arrivee": {

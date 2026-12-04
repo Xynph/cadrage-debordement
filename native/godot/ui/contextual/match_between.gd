@@ -963,7 +963,11 @@ func _input(event: InputEvent) -> void:
 	match touche.keycode:
 		KEY_SPACE:
 			if bool(live.get("finished", false)): return
-			if arrete: reprise_demandee.emit()
+			# Remplacement forcé : Espace valide le joueur visé au clavier (décision du 03/12).
+			var vise := get_viewport().gui_get_focus_owner()
+			if _choix_en_attente() and vise is Button and vise.get_parent() == arret_options:
+				(vise as Button).pressed.emit()
+			elif arrete: reprise_demandee.emit()
 			else: pause_demandee.emit()
 		KEY_T:
 			if is_instance_valid(equipe) and not equipe.disabled: tiroir_demande.emit("Équipe")

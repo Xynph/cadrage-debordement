@@ -146,7 +146,7 @@ static func _comparison(parent: Node, app: Control, seasons: Array) -> void:
 static func _date(event: Dictionary) -> String:
 	var parts: Array[String] = []
 	if event.has("season"): parts.append("Saison " + G.season_label(event.season))
-	parts.append({"league":"Championnat", "barrage":"Barrage", "semi":"Demi-finale", "final":"Finale", "access":"Barrage d’accession"}.get(event.get("phase", ""), "Rencontre"))
+	parts.append(str(event.get("phaseLabel", {"league":"Championnat", "barrage":"Barrage", "elimination": World.Club.phase_name("elimination"), "semi":"Demi-finale", "final":"Finale", "access":"Barrage d’accession"}.get(event.get("phase", ""), "Rencontre"))))
 	if event.get("phase") == "league" and event.has("round"): parts.append("Journée " + str(int(event.round) + 1))
 	elif event.has("week"): parts.append("Semaine " + str(int(event.week) + 1))
 	return " · ".join(parts)

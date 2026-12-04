@@ -32,7 +32,7 @@
 const files=Object.freeze([]),commands=Object.freeze(['club_follow']);
 
 function factory(){
- const VERSION=1,MAX_FOLLOW=24,MAX_TEXT=8000;
+ const VERSION=1,MAX_FOLLOW=24,MAX_TEXT=8000,DERNIERS_DUELS=5;
  const state=()=>typeof S==='undefined'?null:S;
  const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const int=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b;
@@ -145,10 +145,128 @@ function factory(){
   const leagues=s.worldMode?.leagues;if(!obj(leagues))return null;
   return Object.keys(leagues).find(id=>leagues[id].members?.includes(clubId))??null;
  }
- function resultat(r,clubId){
+ function resultat(r,clubId,fixture=null,venue=null){
   const side=r.pair.indexOf(clubId),pour=r.score[side],contre=r.score[1-side];
-  return {fixtureId:r.fixtureId??null,date:r.date??null,competitionId:r.competitionId??null,phase:r.phase??null,home:side===0&&!r.neutral,neutral:!!r.neutral,
-   opponent:r.pair[1-side],for:pour,against:contre,outcome:pour>contre?'V':pour<contre?'D':'N',tries:Array.isArray(r.tries)?[r.tries[side],r.tries[1-side]]:null};
+  const neutral=!!(fixture?.neutral??r.neutral);
+  const outcome=pour>contre?'V':pour<contre?'D':r.winner===clubId?'V':r.winner===r.pair[1-side]?'D':'N';
+  return {fixtureId:r.fixtureId??null,date:r.date??null,competitionId:r.competitionId??null,phase:r.phase??null,home:side===0&&!neutral,neutral,venue,
+   opponent:r.pair[1-side],for:pour,against:contre,outcome,tries:Array.isArray(r.tries)?[r.tries[side],r.tries[1-side]]:null};
+ }
+ const scoreConfrontation=(r,club,saison,base=resultat(r,club))=>{
+  const gagnant=CDInterclubWorld.matchWinner(r),season=r.season??saison;
+  const stadium=base.neutral?nativePublishedVenue({
+   id:r.fixtureId,date:r.date,competitionId:r.competitionId,phase:r.phase,homeId:r.pair[0],awayId:r.pair[1],neutral:true
+  },season):null;
+  return {...base,season,stadium,outcome:gagnant===null?'N':gagnant===club?'V':'D'};
+ };
+ const cleDuel=(a,b)=>Math.min(a,b)+':'+Math.max(a,b);
+ const cleResultat=(r,saison)=>(r.season??saison)+':'+r.fixtureId;
+ const dejaComptes=registre=>new Set([...(registre?.seen||[]),...(registre?.events||[]).map(e=>e.id)]);
+ const ordreDuels=(dateA,saisonA,dateB,saisonB)=>saisonB-saisonA||String(dateB||'').localeCompare(String(dateA||''));
+ // Les manches du barrage japonais restent dans le palmarès détaillé. Les anciennes carrières ne les inscrivaient pas au
+ // registre interclubs ; depuis qu'il les inscrit comme phases d'historique (`historyOnly`), la paire garde une
+ // rivalité distincte (`rivalry`) et le registre les compte déjà : le palmarès n'est alors plus relu pour cette paire.
+ // `exclues` reçoit les clés saison:rencontre déjà comptées : chaque manche n'est rendue qu'une fois.
+ function manchesJapon(s,exclues){
+  const manches=[],registre=s.interclubWorld?.pairs;
+  for(const y of s.worldMode?.yearbook??[])for(const manche of y.japan?.legs??[]){
+   const cle=y.season+':'+manche.fixtureId;
+   if(!Array.isArray(manche.pair)||!Array.isArray(manche.score)||exclues.has(cle))continue;
+   if(registre?.[cleDuel(...manche.pair)]?.rivalry)continue;
+   exclues.add(cle);
+   manches.push({...manche,season:y.season});
+  }
+  return manches;
+ }
+ // Une paire conserve les derniers scores et, séparément, les issues absentes du cumul interclubs.
+ function archiverConfrontations(s){
+  if(!s.history.length)return;
+  const creation=s.clubSheet?.confrontations===undefined;
+  const archive=etat(s).confrontations??={},enregistres=dejaComptes(s.interclubWorld),modifiees=new Set();
+  const archivees=new Set(s.history.map(r=>cleResultat(r,s.season-1)));
+  // Sauvegarde d'avant l'archive : les manches japonaises déjà au palmarès n'étaient comptées nulle part ailleurs.
+  if(creation)for(const manche of manchesJapon(s,archivees)){
+   const [a,b]=manche.pair.slice().sort((x,y)=>x-y),gagnant=CDInterclubWorld.matchWinner(manche);
+   (archive[cleDuel(a,b)]??={victoiresA:0,nuls:0,victoiresB:0,scores:[]})[gagnant===null?'nuls':gagnant===a?'victoiresA':'victoiresB']++;
+  }
+  for(const r of s.history){
+   const [a,b]=r.pair.slice().sort((x,y)=>x-y),cle=cleDuel(a,b);
+   const reste=archive[cle]??={victoiresA:0,nuls:0,victoiresB:0,scores:[]};
+   const gagnant=CDInterclubWorld.matchWinner(r),aDomicile=r.pair[0]===a;
+   if(!enregistres.has(cleResultat(r,s.season-1)))reste[gagnant===null?'nuls':gagnant===a?'victoiresA':'victoiresB']++;
+   // [rencontre, date, saison, score A, score B, club qui reçoit (null en terrain neutre), vainqueur].
+   reste.scores.push([r.fixtureId,r.date,r.season,r.score[aDomicile?0:1],r.score[aDomicile?1:0],r.neutral?null:r.pair[0],gagnant]);
+   modifiees.add(cle);
+  }
+  for(const cle of modifiees){
+   const reste=archive[cle];
+   reste.scores.sort((a,b)=>ordreDuels(a[1],a[2],b[1],b[2]));
+   reste.scores=reste.scores.slice(0,DERNIERS_DUELS);
+  }
+ }
+ function stadeNeutreArchive(id,date,season,a,b){
+  // Le score archivé garde l'identifiant et la paire, mais pas l'ordre nominal du terrain neutre.
+  const [competitionId,,phase]=id.split(':',3),f={id,date,competitionId,phase,neutral:true};
+  return nativePublishedVenue({...f,homeId:a,awayId:b},season)??nativePublishedVenue({...f,homeId:b,awayId:a},season);
+ }
+ function scoreArchive(ligne,own,club){
+  const [fixtureId,date,season,scoreA,scoreB,domicile,gagnant]=ligne,coteA=own<club;
+  const neutral=domicile===null,stadium=neutral?stadeNeutreArchive(fixtureId,date,season,own,club):null;
+  return {fixtureId,date,season,home:domicile===undefined?null:domicile===own,neutral,stadium,opponent:club,
+   for:coteA?scoreA:scoreB,against:coteA?scoreB:scoreA,outcome:gagnant===null?'N':gagnant===own?'V':'D'};
+ }
+ function cumulsConfrontations(s,cles,historique=s.history||[]){
+  const registre=s.interclubWorld,archive=s.clubSheet?.confrontations,cumuls=new Map();
+  for(const cle of cles){
+   const r=registre?.pairs?.[cle],a=archive?.[cle];
+   const score=a?.scores?.[0];
+   const dernier=score?{date:score[1],season:score[2],winner:score[6]}:null;
+   cumuls.set(cle,{winsA:(r?.winsA||0)+(a?.victoiresA||0),draws:(r?.draws||0)+(a?.nuls||0),winsB:(r?.winsB||0)+(a?.victoiresB||0),dernier});
+  }
+  if(!cumuls.size)return cumuls;
+  const enregistres=dejaComptes(registre),vus=new Set();
+  for(const r of historique){
+   if(!Array.isArray(r.pair))continue;
+   vus.add(cleResultat(r,s.season));
+   const [a,b]=r.pair,p=cumuls.get(cleDuel(a,b));
+   if(!p)continue;
+   const gagnant=CDInterclubWorld.matchWinner(r),season=r.season??s.season;
+   if(!p.dernier||ordreDuels(r.date,season,p.dernier.date,p.dernier.season)<0)p.dernier={date:r.date,season,winner:gagnant};
+   if(enregistres.has(cleResultat(r,s.season)))continue;
+   p[gagnant===null?'draws':gagnant===Math.min(a,b)?'winsA':'winsB']++;
+  }
+  // Une fois l'archive créée, elle contient déjà ces manches (archiverConfrontations).
+  if(archive===undefined)for(const manche of manchesJapon(s,vus)){
+   const [a,b]=manche.pair,p=cumuls.get(cleDuel(a,b));
+   if(!p)continue;
+   const gagnant=CDInterclubWorld.matchWinner(manche);
+   p[gagnant===null?'draws':gagnant===Math.min(a,b)?'winsA':'winsB']++;
+  }
+  for(const p of cumuls.values())p.games=p.winsA+p.draws+p.winsB;
+  return cumuls;
+ }
+ function bilanConfrontations(s,club,historique=s.history||[],lire=resultat){
+  const own=s.club;
+  const bilan={played:0,won:0,drawn:0,lost:0,last:[]};
+  if(club===own)return bilan;
+  const cle=cleDuel(own,club),registre=s.interclubWorld,reste=s.clubSheet?.confrontations?.[cle];
+  const {games,winsA,draws,winsB}=cumulsConfrontations(s,[cle],historique).get(cle);
+  Object.assign(bilan,{played:games,won:own<club?winsA:winsB,drawn:draws,lost:own<club?winsB:winsA});
+  const face=(reste?.scores||[]).map(r=>scoreArchive(r,own,club));
+  for(const r of historique){
+   if(!Array.isArray(r.pair)||!r.pair.includes(club)||!r.pair.includes(own))continue;
+   face.push(scoreConfrontation(r,own,s.season,lire(r,own)));
+  }
+  // Les anciennes sauvegardes peuvent encore contenir quelques résultats
+  // dans les événements interclubs, avec la saison mais sans date ni lieu.
+  const vus=new Set(face.map(r=>cleResultat(r,s.season)));
+  for(const e of (registre?.events||[]).slice().reverse()){
+   if(e.season>=s.season||!e.fixtureId||vus.has(e.id)||cleDuel(e.a,e.b)!==cle)continue;
+   const scores=e.a<e.b?[e.home,e.away]:[e.away,e.home];
+   face.push(scoreArchive([e.fixtureId,null,e.season,...scores,undefined,e.winner],own,club));
+  }
+  bilan.last=face.sort((a,b)=>ordreDuels(a.date,a.season,b.date,b.season)).slice(0,DERNIERS_DUELS);
+  return bilan;
  }
  // Rapport sur l'adversaire : essais marqués / encaissés de la saison (minute, origine j = jeu courant,
  // b = ballon porté, m = mêlée, profondeur du départ de l'action en mètres de la ligne d'essai), lus dans
@@ -197,12 +315,12 @@ function factory(){
  // [clé, sens (+1 : plus = mieux, -1 : moins = mieux), mesure (relatif / points), seuil, seulement fort / faible].
  const INDICATEURS=Object.freeze([['essais',1,'relatif',FORCES.relatif],['encaisses',-1,'relatif',FORCES.relatif],['touches',1,'points',FORCES.conquete],['melees',1,'points',FORCES.conquete],
   ['penalites',-1,'relatif',FORCES.discipline],['porte',1,'points',FORCES.part,'fort'],['fin',1,'points',FORCES.part,'fort'],['loin',1,'points',FORCES.part,'fort'],['porteContre',-1,'points',FORCES.part,'faible'],['finContre',-1,'points',FORCES.part,'faible']]);
- function forcesAdverses(s,clubId){
+ function forcesAdverses(s,clubId,historiqueAffiche){
   const lg=ligueDe(s,clubId),membres=lg?new Set(s.worldMode.leagues[lg].members||[]):null;
   const valide=r=>Array.isArray(r?.pair)&&r.pair.length===2&&Array.isArray(r.score);
   for(const saison of [s.season,s.season-1]){
    if(!(saison>=1))break;
-   const lignes=(s.history||[]).filter(r=>valide(r)&&(r.season===undefined?saison===s.season:r.season===saison));
+   const lignes=historiqueAffiche.filter(r=>valide(r)&&(r.season===undefined?saison===s.season:r.season===saison));
    const club=cumul();
    for(const r of lignes)if(r.pair.includes(clubId))cumuler(club,r,r.pair.indexOf(clubId));
    if(club.m<FORCES.minMatchs)continue;
@@ -232,26 +350,50 @@ function factory(){
   const s=state();check(s,'aucune carrière');
   check(int(clubId,0,s.clubs.length-1),'club inconnu');
   const club=s.clubs[clubId],own=s.club,saison=s.season;
-  const historique=(s.history||[]).filter(r=>Array.isArray(r.pair)&&r.pair.includes(clubId)&&(r.season===undefined||r.season===saison));
-  const tous=historique.map(r=>resultat(r,clubId));
+  const fixtures=s.worldMode?.fixtures||[],fixtureById=new Map(fixtures.map(f=>[f.id,f]));
+  const venue=f=>f?nativeWorldVenue(f,saison,s.clubs):null;
+  const registry=s.worldMode?CDWorldCareer.edition(s).registry:null;
+  const match=(r,id)=>{
+   const f=(r.season===undefined||r.season===saison)?fixtureById.get(r.fixtureId):null;
+   return resultat(r,id,f,venue(f));
+  };
+  const programme=(f,id)=>({fixtureId:f.id,date:f.date??null,
+   kickoffLocal:registry&&f.date?nativeWorldSchedule(f,registry).kickoffLocal:null,
+   competitionId:f.competitionId??null,phase:f.phase??null,
+   home:f.homeId===id&&!f.neutral,neutral:!!f.neutral,venue:venue(f),opponent:f.homeId===id?f.awayId:f.homeId});
+  // Entre validation et clôture, le résultat est encore dans le direct. L'ajout est local à la fiche.
+  const archives=s.history||[];
+  const confirme=s.worldMode?.resultConfirmed===true&&s.live?.finished?s.live.worldContext:null;
+  const historiqueAffiche=confirme&&!archives.some(r=>r.fixtureId===confirme.id)
+   ? archives.concat({...CDWorldCareer.multiplex(s).live(),fixtureId:confirme.id,date:confirme.date,
+    competitionId:confirme.competitionId,phase:confirme.phase,neutral:confirme.neutral,season:saison})
+   : archives;
+  const historique=historiqueAffiche.filter(r=>Array.isArray(r.pair)&&r.pair.includes(clubId)&&(r.season===undefined||r.season===saison));
+  const tous=historique.map(r=>match(r,clubId));
   const recents=tous.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,6);
-  const joues=new Set((s.history||[]).map(r=>r.fixtureId).filter(Boolean));
-  const prochain=(s.worldMode?.fixtures||[]).filter(f=>(f.homeId===clubId||f.awayId===clubId)&&!joues.has(f.id)&&f.homeId!=null&&f.awayId!=null)
+  const joues=new Set(historiqueAffiche.map(r=>r.fixtureId).filter(Boolean));
+  const prochain=fixtures.filter(f=>(f.homeId===clubId||f.awayId===clubId)&&!joues.has(f.id)&&f.homeId!=null&&f.awayId!=null)
    .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.id).localeCompare(String(b.id)))[0]||null;
-  // Confrontations avec le club du manager : toutes les saisons conservées dans l'historique.
-  const face=clubId===own?[]:(s.history||[]).filter(r=>Array.isArray(r.pair)&&r.pair.includes(clubId)&&r.pair.includes(own)).map(r=>({...resultat(r,own),season:r.season??saison}));
-  const bilan={played:face.length,won:face.filter(x=>x.outcome==='V').length,drawn:face.filter(x=>x.outcome==='N').length,lost:face.filter(x=>x.outcome==='D').length,
-   last:face.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,5)};
+  // Le registre conserve le total intersaisons ; l'archive de la fiche, les issues hors registre des saisons closes ;
+  // l'historique affiché, la saison en cours (résultat validé compris).
+  const bilan=bilanConfrontations(s,clubId,historiqueAffiche,match);
+  const registre=s.interclubWorld;
+  bilan.partial=saison>1&&((registre?.lastSeason??0)<saison-1||
+   (registre.years.length<20&&registre.years[0]?.season!==1)||registre.years.some(y=>y.matches===0));
   // Prochain match entre les deux clubs (calendrier du Monde), même sans confrontation passée.
-  const prochainFace=clubId===own?null:(s.worldMode?.fixtures||[]).filter(f=>!joues.has(f.id)&&f.homeId!=null&&f.awayId!=null&&((f.homeId===clubId&&f.awayId===own)||(f.homeId===own&&f.awayId===clubId)))
+  // Le match en cours de jeu n'est pas « prochain » ; terminé mais non validé, il le reste jusqu'à la validation.
+  const enJeu=s.live&&!s.live.finished?s.live.worldContext?.id:undefined;
+  const prochainFace=clubId===own?null:fixtures.filter(f=>!joues.has(f.id)&&f.id!==enJeu&&f.homeId!=null&&f.awayId!=null&&((f.homeId===clubId&&f.awayId===own)||(f.homeId===own&&f.awayId===clubId)))
    .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.id).localeCompare(String(b.id)))[0]||null;
-  bilan.upcoming=prochainFace?{fixtureId:prochainFace.id,date:prochainFace.date??null,competitionId:prochainFace.competitionId??null,phase:prochainFace.phase??null,home:prochainFace.homeId===own,stadium:s.clubs[prochainFace.homeId]?.stadium||null}:null;
+  bilan.upcoming=prochainFace?{...programme(prochainFace,own),stadium:venue(prochainFace)}:null;
   const {parJoueur}=compteurs(s,club),notes=s.matchNotes?.joueurs||{};
   const squad=club.players.map(p=>{
-   const c=parJoueur.get(String(p.id)),j=notes[p.id]?.s,f=p.playerFacts||{};
+   const c=parJoueur.get(String(p.id)),j=notes[p.id]?.s;
    // Qualités et notes au poste (décision de Léo du 25/11/2026 : visibles chez les autres clubs, comme FM ; la projection
    // de connaissance les met en fourchette ou les cache selon l'option de carrière).
    const qa=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(p):{};
+   // Faits du joueur (nationalité, sélections, taille, poids) : projetés comme sur les autres écrans, pas portés par le joueur.
+   const f=qa.playerFacts||p.playerFacts||{};
    const qualites={};for(const k of ['attributesV2','primaryPosition','primaryPositions','secondaryPositions','positionRatings','qualifiedFrontRowPositions','positionFamiliarity','positionFamiliarityLevels'])if(qa[k]!==undefined)qualites[k]=qa[k];
    return {id:String(p.id),name:p.name,pos:p.pos,fam:p.fam,age:p.age,rating:p.rating,potential:p.potential,...qualites,
     injury:Number(p.injury)||0,suspension:Number(p.suspension)||0,contractEnd:p.contractEnd??null,salary:p.salary??null,
@@ -285,17 +427,17 @@ function factory(){
     won:tous.filter(x=>x.outcome==='V').length,drawn:tous.filter(x=>x.outcome==='N').length,lost:tous.filter(x=>x.outcome==='D').length},
    results:recents,
    // Calendrier du club pour la saison : matchs joués (score) et à venir, dans l'ordre des dates.
-   fixtures:(s.worldMode?.fixtures||[]).filter(f=>f.homeId===clubId||f.awayId===clubId).map(f=>{
-    const r=(s.history||[]).find(h=>h.fixtureId===f.id),x=r&&Array.isArray(r.pair)?resultat(r,clubId):null;
-    return {fixtureId:f.id,date:f.date??null,competitionId:f.competitionId??null,phase:f.phase??null,home:f.homeId===clubId,opponent:f.homeId===clubId?f.awayId:f.homeId,
+   fixtures:fixtures.filter(f=>f.homeId===clubId||f.awayId===clubId).map(f=>{
+    const r=historiqueAffiche.find(h=>h.fixtureId===f.id),x=r&&Array.isArray(r.pair)?resultat(r,clubId,f):null;
+    return {...programme(f,clubId),
      played:!!x,for:x?x.for:null,against:x?x.against:null,outcome:x?x.outcome:null};
    }).filter(f=>f.opponent!=null).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.fixtureId).localeCompare(String(b.fixtureId))).slice(0,60),
-   next:prochain?{fixtureId:prochain.id,date:prochain.date??null,competitionId:prochain.competitionId??null,phase:prochain.phase??null,home:prochain.homeId===clubId,opponent:prochain.homeId===clubId?prochain.awayId:prochain.homeId}:null,
+   next:prochain?programme(prochain,clubId):null,
    headToHead:bilan,
    squad,
    xv:xvType(s,club),
    rapport:rapportAdverse(s,club,historique),
-   forces:forcesAdverses(s,clubId),
+   forces:forcesAdverses(s,clubId,historiqueAffiche),
   };
  }
  function execute(command,payload){
@@ -319,6 +461,21 @@ function factory(){
   if(st.derniers!==undefined){
    check(obj(st.derniers),'derniers XV invalides');
    for(const [k,v] of Object.entries(st.derniers))check(/^\d{1,4}$/.test(k)&&Number(k)<s.clubs.length&&typeof v==='string'&&/^([0-9a-z]{0,7}\.){14}[0-9a-z]{0,7}$/.test(v),'derniers XV invalides');
+  }
+  if(st.confrontations!==undefined){
+   check(obj(st.confrontations)&&Object.keys(st.confrontations).length<=saveClubPairCap(s.clubs.length),'confrontations archivées invalides');
+   for(const [cle,duels] of Object.entries(st.confrontations)){
+    const [a,b]=cle.split(':').map(Number);
+    check(int(a,0,s.clubs.length-1)&&int(b,a+1,s.clubs.length-1)&&cle===cleDuel(a,b)&&obj(duels)&&
+     [duels.victoiresA,duels.nuls,duels.victoiresB].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+     Array.isArray(duels.scores)&&duels.scores.length<=DERNIERS_DUELS,'confrontations archivées invalides');
+    for(const ligne of duels.scores){
+     check(Array.isArray(ligne)&&ligne.length===7,'score de confrontation invalide');
+     const [id,date,saison,scoreA,scoreB,domicile,gagnant]=ligne;
+     check(typeof id==='string'&&id.length>0&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&int(saison,1,s.season-1)&&
+      saveResultPoints(scoreA)&&saveResultPoints(scoreB)&&[a,b,null].includes(domicile)&&[a,b,null].includes(gagnant),'score de confrontation invalide');
+    }
+   }
   }
   return true;
  }
@@ -352,6 +509,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,sheet,enregistrer,jeton,decoder,encoder,xvFrequent,compteurs,xvType,forcesAdverses,dernierXV,FORCES};
+ return {project,validate,execute,installHooks,sheet,enregistrer,archiverConfrontations,cumulsConfrontations,jeton,decoder,encoder,xvFrequent,compteurs,xvType,forcesAdverses,dernierXV,FORCES};
 }
 module.exports={files,commands,factory};

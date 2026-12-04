@@ -10,6 +10,7 @@ var app: Control
 var overlay: Control
 var view: Control
 var error_label: Label
+var reconnect_button: Button
 var kind := ""
 var scene_key := ""
 var training_open := false
@@ -160,6 +161,9 @@ func _live() -> Dictionary:
 	var value: Variant = app.model.get("live")
 	return value if value is Dictionary else {}
 
+func oublier_demandes_match() -> void:
+	if view is Live: view.oublier_demandes_panneaux()
+
 func sync(_received_command: String = "", _response_ok: bool = true) -> bool:
 	if app == null: return false
 	if _received_command == "finish_round" and not atelier_apres_validation.is_empty():
@@ -268,6 +272,14 @@ func _open(value: String, key: String, data: Dictionary) -> void:
 	overlay.add_child(error_panel)
 	error_label = S.wrap("", 14, S.TEXT)
 	error_panel.add_child(error_label)
+	if kind in ["live", "locker"] and app.has_method("reconnect"):
+		reconnect_button = Button.new()
+		reconnect_button.name = "ContextualReconnect"
+		reconnect_button.text = "Relancer le moteur"
+		reconnect_button.flat = true
+		reconnect_button.pressed.connect(app.reconnect)
+		reconnect_button.hide()
+		error_panel.add_child(reconnect_button)
 	if kind == "live": app.match_screen = view
 	elif is_instance_valid(app.match_screen) and app.match_screen != view: app.match_screen = null
 	_waiting = not bool(app.waiting)
@@ -281,6 +293,7 @@ func _close(restore: bool = true) -> void:
 	overlay = null
 	view = null
 	error_label = null
+	reconnect_button = null
 	kind = ""
 	scene_key = ""
 	if restore and was_active:
@@ -337,7 +350,10 @@ func _process(_delta: float) -> void:
 	if _waiting != bool(app.waiting): _refresh_controls()
 	if is_instance_valid(error_label):
 		error_label.text = str(app.last_error)
-		error_label.get_parent().visible = not error_label.text.is_empty()
+		if is_instance_valid(reconnect_button):
+			reconnect_button.visible = app.connection_error and not app.closing
+			error_label.visible = not reconnect_button.visible
+		error_label.get_parent().visible = not error_label.text.is_empty() or (is_instance_valid(reconnect_button) and reconnect_button.visible)
 
 func _refresh_controls() -> void:
 	if not active(): return

@@ -499,6 +499,7 @@ func _allowed_route(route: String) -> bool:
 	if not app.Immersive.Selections.navigation_allowed(app.model, route): return false
 	if route == "Sélections": return app.model.get("international") is Dictionary
 	if route == app.Immersive.ClubSheet.ROUTE: return not app.Immersive.Selections.nation_only(app.model)
+	if route == app.Immersive.EuropePage.ROUTE: return app.model.get("epcrPreparation") is Dictionary
 	# Écrans de la coque hors chapitres : Recherche et Réglages ; « Presse » est devenu l'onglet Revue de presse de Compétitions (alias de main.gd).
 	if route in app.Immersive.SHELL_ROUTES: return true
 	if route == "Presse": return not app.Immersive.Selections.nation_only(app.model)
