@@ -708,16 +708,18 @@ module.exports=function clubDirections(T,N){
  }
  // Retours de prêt, règles vMarche 2 (worker.cjs REGLES_MARCHE_JOURNAL) : hors rejeu, ou ligne de journal marquée 2.
  const reglesPrets=()=>{const v=globalThis.nativeReglesMarcheJournal;return v==null||v>=2;};
- // Au-delà de PLAN_MAX prêts liés par leurs clubs, examen prêt par prêt (3^8 = 6 561 combinaisons au plus).
+ // Au-delà de PLAN_MAX prêts liés par leurs clubs, examen prêt par prêt (3^8 = 6 561 combinaisons au plus) : le meilleur
+ // de deux ordres d'examen, celui du plan (retour, sinon prolongation) et celui de main (returnLoansMain).
  const PLAN_MAX=8;
  // Plan des prêts échus (until <= through) : chaque prêt rentre, est prolongé ou, à défaut, son contrat est rompu.
  // Le plan garde le moins de ruptures possible, puis le plus de retours ; il respecte le plafond de la ligue de chaque
  // club qui récupère un joueur et la limite de chaque hôte qui garde un prêt, toutes décisions comptées ensemble.
  // Les plafonds et limites sont lus une fois par club, sur l'effectif du moment. Pur : n'écrit rien dans S.
- function planLoanReturns(through){
+ // skip : joueurs écartés du plan (prêtés en fin de contrat, décidés par leur prêteur à la bascule).
+ function planLoanReturns(through,skip=null){
   const d=state(),items=[],seen=new Set();
   for(const l of d?.loans||[]){
-   if(l.until>through||seen.has(l.playerId))continue;
+   if(l.until>through||seen.has(l.playerId)||skip?.has(l.playerId))continue;
    const host=S.clubs[l.to],home=S.clubs[l.from],p=host?.players.find(q=>q.id===l.playerId);
    if(!p||!home||home===host||home.id===S.club||host.id===S.club)continue;
    seen.add(l.playerId);items.push({l,p,home,host,kind:null,picks:null});
@@ -744,7 +746,22 @@ module.exports=function clubDirections(T,N){
   const KINDS=['return','extend','release'];
   for(const group of groups.values()){
    if(group.length>PLAN_MAX){
-    for(const x of group)x.kind=KINDS.find(k=>put(x,k,1)||(put(x,k,-1),false));
+    const greedy=group.map(x=>KINDS.find(k=>put(x,k,1)||(put(x,k,-1),false)));
+    group.forEach((x,i)=>put(x,greedy[i],-1));
+    // Ordre de main : retour si le plafond du prêteur le permet, sinon prolongation si l'hôte, ses prêtés encore
+    // présents comptés, tient sa limite, sinon rupture ; gardé seulement s'il respecte toutes les contraintes.
+    const mainKinds=[];let valid=true;
+    group.forEach((x,i)=>{
+     const id=x.home.id,b=memo.get(id),hb=memo.get(x.host.id);
+     let k='release';
+     if(tot.get(id)+x.p.salary<=b.cap)k='return';
+     else if(tot.get(x.host.id)+group.slice(i).reduce((n,y)=>n+(y.host===x.host?y.p.salary:0),0)<=hb.limit)k='extend';
+     mainKinds.push(k);if(!put(x,k,1))valid=false;
+    });
+    group.forEach((x,i)=>put(x,mainKinds[i],-1));
+    const rel=a=>a.filter(k=>k==='release').length;
+    const kinds=valid&&rel(mainKinds)<rel(greedy)?mainKinds:greedy;
+    group.forEach((x,i)=>{x.kind=kinds[i];put(x,x.kind,1);});
     continue;
    }
    let best=null,rel=0,back=0;const cur=[];
@@ -777,13 +794,15 @@ module.exports=function clubDirections(T,N){
   return {through,items};
  }
  // Effectifs après le plan, sans rien écrire : Map id du club -> joueurs (clubs touchés seulement).
- function loanRosters(plan){
+ // picks=false (projection des renouvellements) : les départs pour faire de la place ne sont pas anticipés, chaque
+ // joueur en fin de contrat reste dans l'effectif projeté et passe par la décision de son club.
+ function loanRosters(plan,picks=true){
   const out=new Map(),get=c=>{if(!out.has(c.id))out.set(c.id,c.players.slice());return out.get(c.id);};
   for(const x of plan.items){
    if(x.kind==='extend')continue;
    out.set(x.host.id,get(x.host).filter(q=>q!==x.p));
    if(x.kind==='release')continue;
-   out.set(x.home.id,get(x.home).filter(q=>!x.picks?.includes(q)).concat(x.p));
+   out.set(x.home.id,get(x.home).filter(q=>!picks||!x.picks?.includes(q)).concat(x.p));
   }
   return out;
  }
@@ -791,29 +810,34 @@ module.exports=function clubDirections(T,N){
  const loanPlanSummary=plan=>plan.items.map(x=>({playerId:x.p.id,kind:x.kind,picks:(x.picks||[]).map(q=>q.id)}));
  // Exécute un plan : target = saison où les retours comptent (contrat au moins jusqu'à target + 1).
  function applyLoanPlan(plan,target,round){
-  const d=state(),season=S.season;
-  S.season=target;
-  try{
+  const d=state();
+  {
    for(const x of plan.items){
     const {l,p,home,host}=x;
     if(x.kind==='extend'){l.until=target;count('plafond:pret-prolonge',home.id);continue;}
     host.players=host.players.filter(q=>q!==p);
     if(x.kind==='release'){
+     // Disponible depuis maintenant : le vivier ne le retire pas comme un libre de longue date.
      p.formerClub=home.name;p.price=Math.round(p.salary*2/1000)*1000;p.contractEnd=null;
+     if(p.population)p.population.availableSince=S.season;
      S.economy.freeAgents.push(p);count('plafond:retour-pret-libere',home.id);continue;
     }
-    if(x.picks?.length){home.players=home.players.filter(q=>!x.picks.includes(q));S.season=season;for(const q of x.picks)aiRosterReleaseForRoom(home,q);S.season=target;}
+    if(x.picks?.length){home.players=home.players.filter(q=>!x.picks.includes(q));for(const q of x.picks)aiRosterReleaseForRoom(home,q);}
     home.players.push(p);
     p.joinedSeason=target;p.joinedRound=round;
     if(p.contractEnd==null||p.contractEnd<target)p.contractEnd=target+1;
     count('retour-pret',home.id);
    }
-  }finally{S.season=season;}
+  }
   d.loans=d.loans.filter(l=>l.until>plan.through);
  }
+ // Semaine 0, comme main : après montées, descentes et ajustements des achats de la bascule, sur les plafonds de la
+ // nouvelle saison. La projection lue par les renouvellements de fin de saison (ai-roster-cycle.js) est un pronostic.
  function returnLoans(){
-  if(reglesPrets())return applyLoanPlan(planLoanReturns(S.season-1),S.season,S.round);
-  returnLoansMain();
+  if(!reglesPrets())return returnLoansMain();
+  const plan=planLoanReturns(S.season-1);
+  if(typeof aiRosterLoanPlans!=='undefined'&&aiRosterLoanPlans)aiRosterLoanPlans.execution=loanPlanSummary(plan);
+  applyLoanPlan(plan,S.season,S.round);
  }
  // Retours de prêt de main (lignes de journal vMarche 0 et 1) : prêt par prêt, dans l'ordre du registre.
  function returnLoansMain(){

@@ -203,31 +203,39 @@ function aiRosterContractsMain(e){
   if(releasedIds.size)c.players=c.players.filter(p=>!releasedIds.has(p.id));
  }
 }
-// Plans des retours de prêt de la dernière bascule (règles vMarche 2) : projection lue par les renouvellements et
-// plan exécuté, résumés (tests). Hors sauvegarde.
+// Plans des retours de prêt (règles vMarche 2) : projection lue par les renouvellements de fin de saison, plan exécuté
+// à la semaine 0 (club-directions.cjs, returnLoans), résumés (tests). Hors sauvegarde.
 let aiRosterLoanPlans=null;
-// Prêts échus à la bascule, règles vMarche 2 : le joueur dont le contrat se termine rentre chez son prêteur, qui
-// décide seul de le renouveler ; les autres prêts suivent le plan des retours (club-directions.cjs), lu ici comme
-// projection des effectifs, puis recalculé sur les effectifs définitifs et exécuté aussitôt.
 function aiRosterLoanDirections(){
  return typeof nativeClubDirections!=='undefined'&&S.clubDirections&&nativeClubDirections.reglesPrets()?nativeClubDirections:null;
 }
+// Prêtés en fin de contrat (prêt échu) : leur prêteur décide du renouvellement ; le joueur reste chez l'hôte jusqu'à
+// la semaine 0 s'il est renouvelé. Map id du joueur -> {l, p, home, host}.
 function aiRosterLoanContractsDue(){
- const d=S.clubDirections,due=new Set();
- for(const l of d.loans){
-  if(l.until>S.season||l.from===S.club||l.to===S.club)continue;
+ const due=new Map();
+ for(const l of S.clubDirections.loans){
+  if(l.until>S.season||l.from===S.club||l.to===S.club||due.has(l.playerId))continue;
   const host=S.clubs[l.to],home=S.clubs[l.from],p=host?.players.find(q=>q.id===l.playerId);
-  if(!p||!home||home===host||!(p.contractEnd<=S.season))continue;
-  host.players=host.players.filter(q=>q!==p);home.players.push(p);
-  p.joinedSeason=S.season+1;p.joinedRound=0;due.add(l);
+  if(p&&home&&home!==host&&p.contractEnd<=S.season)due.set(p.id,{l,p,home,host});
  }
- if(due.size)d.loans=d.loans.filter(l=>!due.has(l));
+ return due;
 }
 // Renouvellements des contrats des clubs IA, règles actuelles.
 function aiRosterContractsMarche(e){
  const decisions=[],directions=aiRosterLoanDirections();
- let plan=null,projete=null;
- if(directions){aiRosterLoanContractsDue();plan=directions.planLoanReturns(S.season);projete=directions.loanRosters(plan);}
+ let due=new Map(),projete=null;
+ if(directions){
+  // Projection : retours et prolongations prévus par le plan sur les effectifs actuels, sans départ anticipé pour faire
+  // de la place ; aucun retour n'est exécuté ici.
+  due=aiRosterLoanContractsDue();
+  const plan=directions.planLoanReturns(S.season,new Set(due.keys()));
+  projete=directions.loanRosters(plan,false);
+  for(const {p,home,host} of due.values()){
+   projete.set(host.id,(projete.get(host.id)??host.players).filter(q=>q!==p));
+   projete.set(home.id,(projete.get(home.id)??home.players).concat(p));
+  }
+  aiRosterLoanPlans={projection:directions.loanPlanSummary(plan),execution:null};
+ }
  for(const club of S.clubs){
   if(club.id===S.club)continue;
   // Effectif réel du club, joueurs prêtés chez lui compris, comme main ; copie de travail jusqu'à la publication.
@@ -307,6 +315,8 @@ function aiRosterContractsMarche(e){
    }else if(kind==='room'){
     aiRosterReleaseForRoom(club,p);
    }else{
+    const pret=due.get(p.id);
+    if(pret){pret.host.players=pret.host.players.filter(q=>q!==p);S.clubDirections.loans=S.clubDirections.loans.filter(l=>l!==pret.l);}
     p.formerClub=club.name;p.price=fee;p.contractEnd=null;p.condition=100;p.injury=0;
     if(p.population)p.population.availableSince=S.season;
     e.freeAgents.push(p);
@@ -314,13 +324,6 @@ function aiRosterContractsMarche(e){
    }
   }
   if(releasedIds.size)club.players=club.players.filter(p=>!releasedIds.has(p.id));
- }
- // Retours de prêt revalidés ensemble sur les effectifs définitifs, puis exécutés : aucun écart possible entre ce que
- // la bascule fait et ce qu'elle a vérifié.
- if(directions){
-  const execution=directions.planLoanReturns(S.season);
-  aiRosterLoanPlans={projection:directions.loanPlanSummary(plan),execution:directions.loanPlanSummary(execution)};
-  directions.applyLoanPlan(execution,S.season+1,0);
  }
 }
 function aiRosterPriority(c,p){
