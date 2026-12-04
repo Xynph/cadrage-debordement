@@ -1,6 +1,7 @@
 'use strict';
 // Feuille de match de la sélection « comme FM » (04/12/2026), partie 1/2 : sélectionneur seul, « Je fais moi-même ».
-// Le réglage de feuille (partagé avec le club) se règle sans club ; la feuille de la sélection commence vide, chaque
+// Réglage de feuille propre à la sélection (deux choix : « Je fais moi-même », « Le staff complète » ; décision de Léo du
+// 04/12/2026), réglable sans club ; la délégation du club reste fermée au sélectionneur seul. La feuille commence vide, chaque
 // choix est enregistré par le moteur (sauvegarde comprise) ; le staff n'écrit rien ; le match refuse une feuille
 // incomplète et joue telle quelle une feuille de 23.
 const { test } = require('node:test');
@@ -11,12 +12,14 @@ test('Sélectionneur seul, « Je fais moi-même » : feuille vide, choix enregis
   const { jeu, model: depart, nation } = selectionneur('nation', 'manuel', { deferredCommits: true });
   try {
     assert.equal(depart.meta.feuilleMode, 'manuel');
-    // Réglage de la feuille ouvert au sélectionneur seul ; le reste de la délégation reste réservé au club.
-    for (const mode of ['vides', 'staff', 'manuel']) {
-      const r = jeu.brut('set_delegation', { key: 'feuille', mode });
+    // Réglage de la feuille de la sélection : deux choix seulement, commande dédiée ; la délégation du club reste fermée.
+    for (const mode of ['vides', 'manuel']) {
+      const r = jeu.brut('national_set_feuille_mode', { mode });
       assert.equal(r.ok, true, 'réglage ' + mode + ' : ' + r.error);
-      assert.equal(r.model.meta.feuilleMode, mode);
+      assert.equal(lire(jeu, 'S.national.feuille'), mode);
     }
+    assert.equal(jeu.brut('national_set_feuille_mode', { mode: 'staff' }).ok, false, '« Le staff fait la composition » : pas en sélection');
+    assert.equal(jeu.brut('set_delegation', { key: 'feuille', mode: 'vides' }).ok, false, 'réglage du club : club seulement');
     assert.equal(jeu.brut('set_delegation', { key: 'training', enabled: true }).ok, false, 'délégation de l’entraînement : club seulement');
 
     // Rassemblement ouvert : feuille vide visible, compteur 0/23.
@@ -26,6 +29,23 @@ test('Sélectionneur seul, « Je fais moi-même » : feuille vide, choix enregis
     assert.deepEqual([f.mode, f.compte, f.requis, f.complete], ['manuel', 0, 23, false]);
     assert.deepEqual(f.lineup, VIDE_XV);
     assert.deepEqual(f.reserves, VIDE_BANC);
+
+    // Niveau des convoqués visible du sélectionneur (comme en club) ; un renfort du vivier non convoqué ni sur la feuille, et
+    // un joueur d'un autre club hors du rassemblement, restent sans Niveau (« ? »).
+    const camp = new Set(model.international.callups.filter(c => c.nation === nation).flatMap(c => c.playerIds));
+    const convoques = model.international.squad.filter(p => camp.has(p.id));
+    assert.ok(convoques.length >= 23, 'convoqués projetés');
+    assert.ok(convoques.every(p => typeof p.rating === 'number' && p.knowledge?.exact === true && p.knowledge?.selection === true), 'Niveau des convoqués lisible');
+    assert.ok(model.international.squad.filter(p => !camp.has(p.id)).every(p => p.rating === null), 'renfort non convoqué : Niveau inconnu');
+    assert.ok(!JSON.stringify(model).includes('connuSelection'), 'marque interne retirée du modèle');
+    const autres = (model.recruitment?.targets || model.recruitment?.players || []).concat(model.transfers?.market || [])
+      .filter(p => p && typeof p.id === 'string' && !camp.has(p.id));
+    for (const p of autres.slice(0, 50)) assert.equal(p.rating ?? null, null, 'joueur d’un autre club hors rassemblement : Niveau inconnu (' + p.id + ')');
+    const dansVivier = lire(jeu, 'nativeInternationalRoster().filter(p=>p.clubId&&p.clubId!==S.club).slice(0,400).map(p=>p.id)');
+    const autreClub = dansVivier.find(id => !camp.has(id));
+    assert.ok(autreClub, 'un joueur d’un autre club hors rassemblement');
+    const vu = (model.international.availability?.players || []).find(p => p.id === autreClub);
+    if (vu) assert.equal(vu.rating ?? null, null, 'joueur hors rassemblement vu ailleurs : Niveau inconnu');
 
     // Choix validés par le moteur : joueur proposé à la place, une seule fois.
     const choix = model.international.choicesBySlot;

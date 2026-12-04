@@ -12,8 +12,6 @@ module.exports=function nativeGestion(command,p){
  if(command==='set_delegation'&&p.key==='feuille'){
   requireThat(!S.live&&FEUILLE_MODES.includes(p.mode),'Délégation indisponible ou invalide.');
   reglerFeuille(p.mode);
-  // Sélectionneur seul (04/12/2026) : le réglage vaut pour la feuille de la sélection ; la feuille de l'ancien club reste intacte.
-  if(S.national?.role?.club===false){save();render();return;}
   if(p.mode==='vides')repairSheet();
   if(p.mode==='manuel')viderIndisponiblesFeuille();
   // « Le staff fait la composition » : le staff compose dès le choix.

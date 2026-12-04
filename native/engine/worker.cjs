@@ -97,8 +97,10 @@ COMMANDS.add('calendar_template');
 COMMANDS.add('calendar_mail_decide');
 // Remplacer une seule séance d'un jour (Entraînement › Mois, fiche de séance ; calendar-planning.cjs swapSession).
 COMMANDS.add('calendar_session');
-// national_set_sheet : feuille de match de la sélection (international-native.cjs, 04/12/2026).
-const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_play_match','national_set_sheet'];
+// national_set_sheet, national_set_feuille_mode : feuille de match de la sélection et son réglage propre (international-native.cjs, 04/12/2026).
+const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_play_match','national_set_sheet','national_set_feuille_mode'];
+// Décisions courantes de la feuille de sélection (comme set_lineup) : réponse d'abord, écriture différée.
+const NATIONAL_SHEET_COMMANDS=new Set(['national_set_sheet','national_set_feuille_mode']);
 NATIONAL_COMMANDS.forEach(command=>COMMANDS.add(command));
 COMMANDS.add('national_edition');
 const NATIONAL_ONLY_COMMANDS=new Set(['new_career','import','save','advance_day','next_season',...NATIONAL_COMMANDS]);
@@ -954,8 +956,8 @@ function createBridge(options={}){
   // (remplacement atomique inchangé). Si cette écriture échoue, la décision est annulée en mémoire comme avant et la
   // commande suivante est refusée avec la raison : aucun échec silencieux.
   const deferredCommits=options.deferredCommits===true&&process.env.CD_ECRITURE_DIFFEREE!=='0';
-  const SYNC_COMMANDS=new Set(['new_career','import','restore_checkpoint','save','next_season','pack_select','population_enable','academy_groups_enable','recover_profile',...NATIONAL_COMMANDS.filter(c=>c!=='national_set_sheet')]);
-  // national_set_sheet (une place de la feuille de sélection) est une décision courante comme set_lineup : réponse d'abord.
+  const SYNC_COMMANDS=new Set(['new_career','import','restore_checkpoint','save','next_season','pack_select','population_enable','academy_groups_enable','recover_profile',...NATIONAL_COMMANDS.filter(c=>!NATIONAL_SHEET_COMMANDS.has(c))]);
+  // Feuille de sélection (une place, son réglage) : décisions courantes comme set_lineup, réponse d'abord.
   // Commandes déjà écrites avant leur réponse (sérialisation, validation, écriture atomique de toute la carrière) :
   // une décision en attente y est regroupée au lieu d'être écrite d'abord à part. Sans ce regroupement, une avance
   // du calendrier envoyée juste après une décision attendait l'écriture complète de celle-ci (2 à 6 s selon la
@@ -1157,8 +1159,7 @@ function createBridge(options={}){
     if(command==='restore_checkpoint'){if(payload.confirmed!==true)throw Error('Confirmation explicite requise pour reprendre cette copie.');restoring=profileSafety.load(payload.id);command='import';payload={...payload,text:restoring.text};}
     const advancesCareer=PRESS_PROGRESSION.has(command)||command==='match_talk_continue'&&payload.phase==='post';
     updatePressPolicy();
-    // Sélectionneur seul : seule la partie « feuille » de la délégation lui est ouverte (même réglage que le club).
-    if(national.isNationalOnly()&&!NATIONAL_ONLY_COMMANDS.has(command)&&!(command==='set_delegation'&&payload?.key==='feuille'))throw Error('Cette décision est réservée au manager d’un club.');
+    if(national.isNationalOnly()&&!NATIONAL_ONLY_COMMANDS.has(command))throw Error('Cette décision est réservée au manager d’un club.');
     if(ctx.nativeMandatoryPress&&advancesCareer)run('nativeSystems.domain("press").guardProgress()');
     mark('garde');
     // Copie d'annulation : le magasin ne contient que des chaînes (immuables), une copie superficielle

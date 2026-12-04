@@ -1,12 +1,13 @@
 'use strict';
 // Feuille de match de la sélection « comme FM » (04/12/2026), partie 2/2 : double poste (club + sélection).
-// Même réglage que le club : « Je fais moi-même » bloque le match de sélection avec une feuille vide ;
-// « Le staff comble les blessés et postes vides » garde les choix du manager et comble seulement les trous.
+// Réglage propre à la sélection (04/12/2026) : « Je fais moi-même » par défaut même quand le staff compose au club, et un
+// choix fait en sélection ne change pas le réglage du club (ni l'inverse) ; « Le staff complète » garde les choix du
+// manager et comble seulement les trous.
 const { test } = require('node:test');
 const { assert, VIDE_XV, VIDE_BANC, selectionneur, jusqua, completer, poser, jouee } = require('./helpers/feuille-selection-commun.cjs');
 
-test('Double poste : feuille vide refusée en « Je fais moi-même », trous comblés par le staff en « vides »', () => {
-  const { jeu, model: depart, nation } = selectionneur('dual', 'manuel');
+test('Double poste : réglage de sélection indépendant du club, feuille vide refusée, trous comblés en « vides »', () => {
+  const { jeu, model: depart, nation } = selectionneur('dual', 'staff');
   try {
     let model = jusqua(jeu, depart, m => !!m.international.choicesBySlot, 'rassemblement');
     const f = model.international.feuille;
@@ -24,9 +25,16 @@ test('Double poste : feuille vide refusée en « Je fais moi-même », trous com
     // Cinq choix puis « Le staff comble » : les cinq restent à leur place, le staff complète les 18 autres.
     r = poser(jeu, cinq);
     assert.equal(r.ok, true, r.error);
-    r = jeu.brut('set_delegation', { key: 'feuille', mode: 'vides' });
+    r = jeu.brut('national_set_feuille_mode', { mode: 'vides' });
     assert.equal(r.ok, true, r.error);
+    assert.equal(r.model.meta.feuilleMode, 'staff', 'réglage du club inchangé par la sélection');
+    assert.equal(r.model.international.feuille.mode, 'vides');
     assert.equal(r.model.international.feuille.complete, true, 'le staff complète au coup d’envoi');
+    r = jeu.brut('set_delegation', { key: 'feuille', mode: 'manuel' });
+    assert.equal(r.ok, true, r.error);
+    assert.equal(r.model.international.feuille.mode, 'vides', 'réglage de la sélection inchangé par le club');
+    r = jeu.brut('set_delegation', { key: 'feuille', mode: 'staff' });
+    assert.equal(r.ok, true, r.error);
     r = jeu.brut('national_play_match', { fromDate: match.date, fixtureId: match.id });
     assert.equal(r.ok, true, r.error);
     const entres = jouee(jeu, match.id, nation);
