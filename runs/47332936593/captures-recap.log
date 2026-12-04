@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+RECAP_SAISON_CHECKS {"checks":406,"failures":["reussie (1280, 720) écran 3 : aucun texte coupé par « … » [\"Tomas · Pilier ga…\", \"Mosese · Pilier d…\", \"J.-B. · Deuxième…\", \"Fraser · Deuxièm…\"]","reussie (1280, 720) écran 4 : aucun texte coupé par « … » [\"PR…\"]","ratee (1280, 720) écran 3 : aucun texte coupé par « … » [\"PR…\"]"]}
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+RECAP FAIL: reussie (1280, 720) écran 3 : aucun texte coupé par « … » ["Tomas · Pilier ga…", "Mosese · Pilier d…", "J.-B. · Deuxième…", "Fraser · Deuxièm…"]
+RECAP FAIL: reussie (1280, 720) écran 4 : aucun texte coupé par « … » ["PR…"]
+RECAP FAIL: ratee (1280, 720) écran 3 : aucun texte coupé par « … » ["PR…"]
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 84478.298355
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84486.292025
