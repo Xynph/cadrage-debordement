@@ -92,8 +92,8 @@ module.exports=function nativeSeasonRecapFactory(){
   // Beaucoup de blessures (≥ 28) : la relève ne se dit jamais sans l'infirmerie (la note en tient déjà compte).
   const infirmerie=f.injuries>=28;
   q.rel=infirmerie&&g.rel>=4?'L’infirmerie a freiné la relève.':nl===0?pick(['Aucun jeune lancé cette saison.','La relève attend toujours sa chance.'],key+':rel'):regress?(infirmerie?'Jeunes fragiles, infirmerie pleine.':'Des jeunes lancés, mais encore fragiles.'):nl===1?(infirmerie?'Un jeune lancé, malgré l’infirmerie pleine.':'Un jeune lancé dans le grand bain.'):infirmerie?pick([nl+' jeunes lancés, malgré l’infirmerie pleine.','Des jeunes lancés, mais l’infirmerie déborde.'],key+':rel'):pick([nl+' jeunes lancés, l’avenir est là.','La relève a pris sa place.'],key+':rel');
-  // Finances : « en hausse » seulement sur un bénéfice ; trésorerie stable : rien n’est dit d’une hausse.
-  q.fin=f.targetMet?(f.result>0?pick(['Comptes sains, trésorerie en hausse.','Des finances tenues de bout en bout.'],key+':fin'):f.result===0?'Objectif tenu, trésorerie stable.':'Objectif tenu, mais la réserve fond.'):(f.result>0?'Objectif financier manqué malgré un bénéfice.':pick(['Les finances inquiètent le conseil.','Les caisses se vident, il faut réagir.'],key+':fin'));
+  // Le signe de la variation de trésorerie commande la citation sur la caisse.
+  q.fin=f.targetMet?(f.result>0?pick(['Trésorerie en hausse.','Objectif tenu.'],key+':fin'):f.result===0?'Objectif tenu, trésorerie stable.':'Objectif tenu.'):(f.result<0?pick(['Les finances inquiètent le conseil.','Les caisses se vident, il faut réagir.'],key+':fin'):'Objectif financier manqué.');
   const moraleBaisse=num(f.moraleStart)&&num(f.moraleEnd)&&f.moraleEnd<f.moraleStart;
   if(num(f.fill)&&f.fill<0.8&&g.sup>=4)q.sup='Des tribunes trop souvent clairsemées.';
   else if(moraleBaisse&&(g.sup>=4||f.moraleStart-f.moraleEnd>=10))q.sup='Le vestiaire a perdu de sa confiance.';

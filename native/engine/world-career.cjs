@@ -576,7 +576,10 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  }
  function advance(){
   check(active(S)&&S.phase==='ended'&&!S.live,'termine la saison avant l’intersaison.');
-  worldEndSeason();careerSeasonEnd();closeIndividualObjectivesSeason();rollDevelopmentYear();worldPrepareRenewalLiquidity();settleContracts();
+  // Bilan de la saison (classement, réputation) d'abord, comme avant ; puis le verdict A2R, avant la clôture des comptes.
+  worldEndSeason();careerSeasonEnd();closeIndividualObjectivesSeason();rollDevelopmentYear();
+  if(typeof a2rAvantCloture==='function')a2rAvantCloture();
+  worldPrepareRenewalLiquidity();settleContracts();
   // Build next year's entrants before clearing the results they are based on.
   S.season++;newSeason(S);nativeSystems.domain('clubSheet').archiverConfrontations(S);S.history=[];S.lastReport=null;S.ending=null;S.trained=false;
   for(const c of S.clubs){c.points=c.played=c.won=c.drawn=c.lost=c.pf=c.pa=c.bonus=0;c.form=[];c.morale=75;for(const p of c.players){p.condition=100;p.injury=0;p.managerLoad={minutes:0,streak:0};if(p.physicalLoad)p.physicalLoad.fatigue=0;}}

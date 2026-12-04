@@ -154,6 +154,8 @@ function engagement(surplus, reserve, type, plafond = Infinity) {
   return { investissement: rond(engage * regle.investi / part), dividende: rond(engage * regle.dividende / part) };
 }
 const cibleDe = compte => Number.isFinite(compte?.reserve) ? compte.reserve : Infinity;
+const perteACouvrir = (deficit, apportExceptionnel, reglesDettes) =>
+  reglesDettes >= 2 ? Math.max(0, deficit - apportExceptionnel) : deficit;
 // Ce que le propriétaire verse à la clôture : il comble les pertes, dans la limite promise, mais seulement
 // ce qui fait passer la caisse sous la réserve du club. fin : caisse avant son versement.
 function apportProprietaire(compte, deficit, fin) {
@@ -485,7 +487,7 @@ function manqueRecettes({ annuel, modele, regle, semaines, aide = 0, aideCentre 
   const attendu = (annuel - modele * regle.ligue * PART_PRIME + Math.max(0, Number.isFinite(aide) ? aide : 0) + Math.max(0, Number.isFinite(aideCentre) ? aideCentre : 0)) / semaines;
   return Math.min(0, encaisse - attendu * ecoulees) * semaines / ecoulees;
 }
-function semaine({ forces, clubId, masseHebdo, semaines, domicile, alea, libelle, resultats, phase = 'league', neutre = false, receptions, gere = false, repere = '', formation = null, investissement = 0, accueil = 1, marge = 0, objectif = null, depense = 0, classement = null, aideRelegation: aide = 0, remboursement = 0, humeur = null, billets = null, staff = null, plancher = null, encaisse = null, ecoulees = 0 }) {
+function semaine({ forces, clubId, masseHebdo, semaines, domicile, alea, libelle, resultats, phase = 'league', neutre = false, receptions, gere = false, repere = '', formation = null, investissement = 0, accueil = 1, marge = 0, objectif = null, depense = 0, classement = null, aideRelegation: aide = 0, remboursement = 0, humeur = null, billets = null, staff = null, plancher = null, encaisse = null, ecoulees = 0, encoursPret = null, rembourse = 0, derniereEcheance = false }) {
   const { force, regle, annuel, modele } = regleDe(forces, clubId);
   if (!Number.isInteger(semaines) || semaines < 1) throw Error('Budget de club : nombre de semaines invalide.');
   const salaires = rond(masseHebdo * 52 / semaines), matchs = Math.max(1, receptions ?? Math.round(semaines / 2));
@@ -536,7 +538,16 @@ function semaine({ forces, clubId, masseHebdo, semaines, domicile, alea, libelle
   if (centre.aide > 0) ecritures.push({ title: libelle + ' · ' + centre.libelleAide, amount: rond(centre.aide / semaines) });
   if (Number.isFinite(investissement) && investissement > 0) ecritures.push({ title: libelle + ' · Investissements (excédents réinvestis)', amount: -rond(investissement / semaines) });
   // Prêt de l'actionnaire (club-owner.cjs) : remboursé au fil de la saison ; une sortie de caisse, pas une charge.
-  if (Number.isFinite(remboursement) && remboursement > 0) ecritures.push({ title: libelle + ' · ' + LIBELLE_REMBOURSEMENT, amount: -rond(remboursement / semaines) });
+  if (Number.isFinite(remboursement) && remboursement > 0) {
+    let echeance = rond(remboursement / semaines);
+    // rembourse : prélèvements déjà faits cette saison (hors vente anticipée en règles courantes) ; la saison ne prélève
+    // jamais plus que l'annuité ni que l'encours, et la dernière échéance solde ce qui reste dû sur l'annuité.
+    if (encoursPret !== null) {
+      const reste = Math.round(Math.min(encoursPret, remboursement - rembourse) * 100) / 100;
+      echeance = derniereEcheance ? reste : Math.min(reste, echeance);
+    }
+    if (encoursPret === null || echeance > 0) ecritures.push({ title: libelle + ' · ' + LIBELLE_REMBOURSEMENT, amount: -echeance });
+  }
   return ecritures;
 }
 
@@ -596,6 +607,7 @@ function aideRelegation(division, depuis, saisonsDepuis) {
 const LIBELLE_AIDE_RELEGATION = 'Aide de la ligue aux clubs relégués';
 const LIBELLE_STAFF = 'Salaires du staff', LIBELLE_FONCTIONNEMENT = 'Fonctionnement du club', LIBELLE_TRAIN_DE_VIE = 'Train de vie du club';
 const LIBELLE_REMBOURSEMENT = 'Remboursement du prêt de l’actionnaire';
+const LIBELLE_APPORT_A2R = 'Apport de l’actionnaire demandé par l’A2R';
 const annonceAideRelegation = (montant, premiere) => premiere
   ? `Descente : la ligue accompagne les clubs relégués. Le club touchera ${euros(montant)} de plus cette saison, versés avec la part de la ligue, puis une aide plus faible la saison prochaine.`
   : `Dernière saison de l’aide de la ligue aux relégués : ${euros(montant)}, versés avec la part de la ligue. Ensuite, le club vivra avec les seules recettes de sa division.`;
@@ -677,7 +689,7 @@ function annonceClauses(sens, avant, apres, touches) {
 //   compte : compteur du club ; tresorerie : caisse actuelle ; reste : semaines restantes ;
 //   receptionsRestantes : matchs de saison régulière à domicile encore à jouer ; rang, taille : classement actuel.
 //   billets : billetterie réelle {abonnementsHebdo, attendu} (même calcul que les écritures de la semaine) ; staff : masseStaff.
-function prevision({ forces, clubId, compte, tresorerie, masseHebdo, semaines, reste, receptions, receptionsRestantes, rang, taille, billets = null, staff = null, formation = null }) {
+function prevision({ forces, clubId, compte, tresorerie, masseHebdo, semaines, reste, receptions, receptionsRestantes, rang, taille, billets = null, staff = null, formation = null, monde = true, reglesDettes = monde ? 2 : 1, encoursPret = null }) {
   const { force, regle, annuel, modele } = regleDe(forces, clubId), division = force.division, masseAnnuelle = Math.round(masseHebdo * 52);
   const prime = primeClassement(division, rang, taille), reels = Number.isFinite(billets?.abonnementsHebdo) && Number.isFinite(billets?.attendu);
   const fixes = (modele * (regle.partenaires + regle.ligue * (1 - PART_PRIME) + regle.divers + (reels ? 0 : regle.billetterie * PART_ABONNEMENTS)) + (Number.isFinite(compte.aideRelegation) ? compte.aideRelegation : 0)) / semaines + (reels ? billets.abonnementsHebdo : 0);
@@ -685,7 +697,16 @@ function prevision({ forces, clubId, compte, tresorerie, masseHebdo, semaines, r
   const recettesPrevues = rond(compte.recettes + fixes * reste + guichetMatch * receptionsRestantes + prime);
   const ecartStaff = staff && Number.isFinite(staff.annuel) && Number.isFinite(staff.reference) ? (staff.annuel - staff.reference) * (1 + COTISATIONS) : 0;
   // Transferts, primes de signature, travaux : tout ce qui a bougé la caisse hors du budget courant.
-  const rembourse = Number.isFinite(compte.rembourse) ? compte.rembourse : 0, aRembourser = Math.max(0, (Number.isFinite(compte.remboursement) ? compte.remboursement : 0) - rembourse);
+  const rembourse = Number.isFinite(compte.rembourse) ? compte.rembourse : 0;
+  const annuite = Number.isFinite(compte.remboursement) ? compte.remboursement : 0;
+  let aRembourser = Math.max(0, annuite - rembourse);
+  if (reglesDettes >= 2) {
+    // Même calcul que les prélèvements de la semaine : l'annuité moins ce qui a déjà été prélevé hors vente anticipée,
+    // dans la limite de l'encours.
+    const anticipe = compte.rembourseAnticipe > 0 ? compte.rembourseAnticipe : 0;
+    aRembourser = Math.max(0, annuite - Math.max(0, rembourse - anticipe));
+    aRembourser = reste > 0 ? Math.min(aRembourser, encoursPret ?? aRembourser) : 0;
+  }
   const horsBudget = rond(tresorerie - compte.depart - (compte.recettes - compte.charges) + rembourse);
   // Même train de vie que les écritures de la semaine (semaine, club du manager : plancher 0, prime au rang du moment, dépenses
   // hors budget et excédents réinvestis).
@@ -696,12 +717,15 @@ function prevision({ forces, clubId, compte, tresorerie, masseHebdo, semaines, r
   const fonctionnement = fonctionnementAnnuel(annuel) + ajustement(annuel, masseHebdo * 52, compte.enveloppe, margeTrain(division, annuel, 0, -horsBudget), null, ecartTrain, MARGE_PLANCHER * annuel) + investi + ecartStaff;
   const chargesPrevues = rond(compte.charges + (masseHebdo * 52 / semaines * (1 + COTISATIONS) + fonctionnement / semaines) * reste);
   const ligue = regles({ division, masseAnnuelle, recettes: recettesPrevues });
-  const resultatPrevu = rond(recettesPrevues - chargesPrevues + horsBudget - ligue.amende);
-  const apportPrevu = apportProprietaire(compte, Math.max(0, -resultatPrevu), compte.depart + resultatPrevu).apport;
+  const apportExceptionnel = reglesDettes > 0 && Number.isFinite(compte.apportExceptionnel) ? compte.apportExceptionnel : 0;
+  const resultatPrevu = rond(recettesPrevues - chargesPrevues + horsBudget - ligue.amende - apportExceptionnel);
+  const caissePrevue = compte.depart + resultatPrevu + apportExceptionnel - rembourse - aRembourser;
+  const soutien = apportProprietaire(compte, perteACouvrir(Math.max(0, -resultatPrevu), apportExceptionnel, reglesDettes), monde && reglesDettes > 0 ? caissePrevue : compte.depart + resultatPrevu);
+  const apportPrevu = soutien.apport;
   const alertes = [];
   if (ligue.depassementPlafond > 0) alertes.push({ cle: 'plafond', message: `La ligue t’a écrit : la masse salariale (${euros(masseAnnuelle)} par an) dépasse le plafond de ${euros(ligue.plafond)}. Sans départs avant la dernière journée, le club paiera une amende.` });
   if (ligue.depassementRecettes > 0) alertes.push({ cle: 'recettes', message: `Le contrôleur de gestion de la ligue t’alerte : les salaires des joueurs (${euros(masseAnnuelle)} par an) dépassent 52 % des recettes attendues (${euros(ligue.limiteRecettes)}). Sans correction avant la dernière journée, le club sera sanctionné.` });
-  if (apportProprietaire(compte, Math.max(0, -resultatPrevu), compte.depart + resultatPrevu).decouvert > annuel * TOLERANCE_DEFICIT) alertes.push({ cle: 'deficit', message: compte.enveloppe > 0
+  if (soutien.decouvert > annuel * TOLERANCE_DEFICIT) alertes.push({ cle: 'deficit', message: compte.enveloppe > 0
     ? `Le directeur financier tire la sonnette d’alarme : à ce rythme, la saison se terminera sur une perte de ${euros(resultatPrevu)}, bien plus que les ${euros(compte.enveloppe)} promis par le propriétaire.`
     : `Le trésorier tire la sonnette d’alarme : à ce rythme, la saison se terminera sur une perte de ${euros(resultatPrevu)}, et personne ne la comblera.` });
   return { alertes, prevision: {
@@ -710,13 +734,15 @@ function prevision({ forces, clubId, compte, tresorerie, masseHebdo, semaines, r
     primeClassementPrevue: prime, rang,
     proprietaire: { type: compte.type, libelle: PROPRIETAIRES[compte.type].libelle, enveloppe: compte.enveloppe }, apportPrevu: rond(apportPrevu),
     masseSalariale: masseAnnuelle, plafondSalarial: ligue.plafond, limiteRecettes: ligue.limiteRecettes, margePlafond: ligue.margePlafond, margeRecettes: ligue.margeRecettes, amendePrevue: ligue.amende,
-    tresorerie: rond(tresorerie), tresoreriePrevue: rond(compte.depart + resultatPrevu + apportPrevu - rembourse - aRembourser), remboursementPret: rond(aRembourser + rembourse),
+    tresorerie: rond(tresorerie), tresoreriePrevue: rond(caissePrevue + apportPrevu), remboursementPret: rond(aRembourser + rembourse),
+    // Règles courantes : l'apport A2R déjà versé réduit la perte que le propriétaire doit couvrir (même reste que la clôture).
+    ...(reglesDettes >= 2 && apportExceptionnel > 0 ? { apportExceptionnel } : {}),
   } };
 }
 
 // Clôture de la saison d'un club : prime de classement, sanction de la ligue, apport du propriétaire.
 //   tresorerie : caisse avant clôture ; joue : club du manager (messages et confiance).
-function cloture({ division, compte, tresorerie, rang, taille, joue = false }) {
+function cloture({ division, compte, tresorerie, rang, taille, joue = false, reglesDettes = 2 }) {
   const prime = primeClassement(division, rang, taille), recettesSaison = compte.recettes + prime;
   const ligue = regles({ division, masseAnnuelle: compte.masse, recettes: recettesSaison });
   const ecritures = [{ title: `Prime de classement de la ligue (${rang}${rang === 1 ? 'er' : 'e'} sur ${taille})`, amount: prime }], messages = [];
@@ -727,10 +753,13 @@ function cloture({ division, compte, tresorerie, rang, taille, joue = false }) {
     ecritures.push({ title: 'Amende de la ligue (' + motif + ')', amount: -ligue.amende });
     if (joue) { confiance -= 6; messages.push(`La ligue sanctionne le club : ${euros(ligue.amende)} d’amende pour ${motif}. Tes dirigeants n’apprécient pas de voir le club épinglé.`); }
   }
-  // Les remboursements du prêt de l'actionnaire (club-owner.cjs) sortent de la caisse sans être une perte.
-  const resultat = rond(tresorerie + prime - ligue.amende - compte.depart + (Number.isFinite(compte.rembourse) ? compte.rembourse : 0)), deficit = Math.max(0, -resultat);
+  // Les remboursements du prêt de l'actionnaire sortent de la caisse sans être une perte.
+  // L'apport exceptionnel de l'A2R renfloue la caisse sans améliorer le résultat de l'exercice.
+  const rembourse = Number.isFinite(compte.rembourse) ? compte.rembourse : 0;
+  const apportExceptionnel = reglesDettes > 0 && Number.isFinite(compte.apportExceptionnel) ? compte.apportExceptionnel : 0;
+  const resultat = rond(tresorerie + prime - ligue.amende - compte.depart + rembourse - apportExceptionnel), deficit = Math.max(0, -resultat);
   // Le propriétaire ne comble que ce qui ferait passer la caisse sous la réserve du club.
-  const { apport, decouvert, absorbe } = apportProprietaire(compte, deficit, tresorerie + prime - ligue.amende);
+  const { apport, decouvert, absorbe } = apportProprietaire(compte, perteACouvrir(deficit, apportExceptionnel, reglesDettes), tresorerie + prime - ligue.amende);
   if (apport > 0) ecritures.push({ title: 'Apport du propriétaire', amount: apport });
   if (joue) {
     const grave = decouvert > recettesSaison * TOLERANCE_DEFICIT;
@@ -740,8 +769,12 @@ function cloture({ division, compte, tresorerie, rang, taille, joue = false }) {
       messages.push(compte.type === 'association'
         ? `Le club termine la saison avec ${euros(deficit)} de pertes et personne pour les combler. Le bureau de l’association t’en tient pour responsable.`
         : `Les pertes de la saison (${euros(deficit)}) dépassent de ${euros(decouvert)} ce que le propriétaire avait promis. Il a versé ${euros(apport)} et te l’a fait savoir : sa confiance en a pris un coup.`);
-    } else if (deficit > 0 && absorbe > 0 && apport === 0) messages.push(`La saison se termine sur ${euros(deficit)} de pertes, prises sur la réserve du club : le propriétaire n’a rien eu à verser, la caisse reste au-dessus de ce qu’il exige.`);
+    } else if (reglesDettes >= 2 && apportExceptionnel > 0 && apport === 0) { /* l'apport A2R est annoncé plus bas */ }
+    else if (deficit > 0 && absorbe > 0 && apport === 0) messages.push(`La saison se termine sur ${euros(deficit)} de pertes, prises sur la réserve du club : le propriétaire n’a rien eu à verser, la caisse reste au-dessus de ce qu’il exige.`);
+    else if (reglesDettes >= 2 && deficit === 0 && rembourse > 0) messages.push('Le propriétaire n’a rien eu à verser.');
     else if (deficit === 0) messages.push(`Le club termine la saison dans le vert : ${euros(resultat)} de mieux en caisse qu’au départ. Le propriétaire n’a rien eu à verser.`);
+    // Apport exceptionnel demandé par l'A2R : toujours nommé, à côté du soutien ordinaire s'il y en a un.
+    if (reglesDettes >= 2 && apportExceptionnel > 0) messages.push(`${LIBELLE_APPORT_A2R} : ${euros(apportExceptionnel)}.`);
   }
   return { ecritures, messages, confiance, prime, amende: ligue.amende, resultat, apport, decouvert: rond(decouvert) };
 }
@@ -801,6 +834,8 @@ const BRANCHEMENT = `
 const financeWeekV1=financeWeek,worldWeeklyEconomyV1=worldWeeklyEconomy,ledgerEntryV1=ledgerEntry,worldNewSeasonV1=worldNewSeason,worldPrepareRenewalLiquidityV1=worldPrepareRenewalLiquidity,salaryDemandBreakdownV1=salaryDemandBreakdown;
 const budgetFrance=()=>!!S.franceMode&&typeof CDFranceClubs!=='undefined'&&typeof CDFranceCompetition!=='undefined'&&CDFranceCompetition.active(S);
 const budgetMonde=()=>!S.franceMode&&typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S);
+const budgetReglesDettes=()=>budgetMonde()?(typeof nativeReglesDettesJournal==='undefined'?2:nativeReglesDettesJournal):1;
+const budgetDettesCourantes=()=>budgetReglesDettes()>=2;
 const budgetActif=()=>!!S&&S.startingSalaries!==undefined&&(budgetFrance()||budgetMonde());
 const budgetCopie=x=>JSON.parse(JSON.stringify(x));
 // Mémoires du budget (budget…Memo) : de simples raccourcis. Une valeur retrouvée doit être celle qu'un calcul frais
@@ -1147,12 +1182,49 @@ function budgetBilletterieCommande(command,p){
  }else throw Error('Commande de billetterie inconnue.');
  return true;
 }
-function budgetPrevoir(forces,repere){
- const b=S.clubBudget,c=club(),semaines=wageForecastWeeks(),k=repere.classement[c.id]||b.clubs[c.id];
- const r=budgetCopie(nativeClubBudget.prevision({forces,clubId:c.id,compte:b.clubs[c.id],tresorerie:c.cash,masseHebdo:budgetMasse(c),semaines,reste:Math.max(0,semaines-b.semaines),
+// Dans les comptes ouverts avant le suivi de l'apport, la décision A2R conserve le montant déjà versé.
+function budgetRetrouverApportA2R(compte,id,saison){
+ if(budgetReglesDettes()===0||Number.isFinite(compte.apportExceptionnel))return;
+ const d=S.a2r?.decisions?.[id];
+ if(d?.saison===saison&&d.apport==='verse'&&Number.isFinite(d.montant))compte.apportExceptionnel=d.montant;
+}
+// Compte touché par le prêt de l'actionnaire ou par l'apport A2R : seul cas où les règles courantes changent la prévision.
+const budgetPrevisionDettes=k=>k.remboursement>0||k.rembourse>0||k.rembourseAnticipe>0||k.apportExceptionnel>0;
+function budgetPrevoir(forces,repere,annoncer=true){
+ const b=S.clubBudget,c=club(),compte=b.clubs[c.id],semaines=wageForecastWeeks(),k=repere.classement[c.id]||compte,monde=budgetMonde();
+ if(monde)budgetRetrouverApportA2R(compte,c.id,b.saison);
+ const r=budgetCopie(nativeClubBudget.prevision({forces,clubId:c.id,compte,tresorerie:c.cash,masseHebdo:budgetMasse(c),semaines,reste:Math.max(0,semaines-b.semaines),monde,
+  reglesDettes:budgetReglesDettes(),encoursPret:S.phase==='ended'?0:typeof pretRestant==='function'?pretRestant(c.id):null,
   receptions:repere.receptions[c.id]||12,receptionsRestantes:repere.restantes[c.id]||0,rang:k.rang,taille:k.taille,billets:budgetBillets(c,null,repere),staff:budgetStaff(c),formation:budgetCentre(c)}));
  b.prevision=r.prevision;
+ // Marque posée seulement quand le prêt ou l'apport A2R change la prévision : sans eux, les règles courantes donnent la
+ // même prévision que celles de main, et l'état reste celui de main (marque absente = rien à reprendre).
+ if(budgetDettesCourantes()){if(budgetPrevisionDettes(compte))b.previsionVersion=2;else delete b.previsionVersion;}
+ if(!annoncer)return;
  for(const a of r.alertes){const derniere=b.alertes[a.cle];if(derniere===undefined||b.semaines-derniere>=10){b.alertes[a.cle]=b.semaines;news(a.message);}}
+}
+function budgetRafraichirPrevision(){
+ const b=S?.clubBudget;
+ if(!S||!budgetDettesCourantes()||!budgetLisible(b)||b.saison!==S.season||b.clubs[S.club].clos)return false;
+ budgetPrevoir(budgetForces(),budgetRepere(),false);
+ return true;
+}
+function budgetReprendreFinances(){
+ const b=S?.clubBudget;
+ if(!b||b.previsionVersion===2||!budgetDettesCourantes()||!budgetLisible(b)||b.saison!==S.season||b.clubs[S.club].clos)return false;
+ // Les anciennes ventes n'avaient pas de compteur séparé, et leur écriture peut être sortie des 100 dernières lignes
+ // de la caisse. L'ancien moteur prélevait chaque semaine la même échéance : ce que le compteur de la saison dépasse
+ // au-delà de ces prélèvements vient des ventes anticipées (annulations déjà déduites).
+ const compte=b.clubs[S.club];
+ // Sauvegarde de main : l'apport A2R versé n'est noté que dans la décision ; le retrouver avant de juger le compte.
+ if(budgetMonde())budgetRetrouverApportA2R(compte,S.club,b.saison);
+ if(!budgetPrevisionDettes(compte))return false;
+ if(compte.rembourseAnticipe===undefined&&compte.rembourse>0&&compte.remboursement>0&&typeof pretRestant==='function'&&pretRestant(S.club)>0){
+  const prelevements=Math.min(compte.rembourse,b.semaines*Math.round(compte.remboursement/wageForecastWeeks()/100)*100);
+  const avances=compte.rembourse-prelevements;
+  if(avances>0)compte.rembourseAnticipe=avances;
+ }
+ return budgetRafraichirPrevision();
 }
 // Une sauvegarde retouchée ne doit pas faire tomber la semaine : des comptes illisibles sont rouverts.
 const budgetLisible=b=>!!b&&b.version===1&&Number.isInteger(b.saison)&&Number.isInteger(b.semaines)&&b.semaines>=0&&!!b.alertes&&typeof b.alertes==='object'&&!Array.isArray(b.alertes)&&Array.isArray(b.clubs)&&b.clubs.length===S.clubs.length&&
@@ -1186,13 +1258,17 @@ function budgetEtat(){if(!budgetLisible(S.clubBudget)||S.clubBudget.saison!==S.s
 // (indemnités, entretien) est la dépense que le train de vie ne refait pas (margeTrain).
 function budgetSemaine(forces,repere,c,rencontre,libelle,caisse=c.cash){
  const b=budgetEtat(),masse=budgetMasse(c),billets=budgetBillets(c,rencontre,repere),k=b.clubs[c.id];
- const depense=Number.isFinite(caisse)?-(caisse-k.depart-(k.recettes-k.charges)+(Number.isFinite(k.rembourse)?k.rembourse:0)):0;
- const ecritures=budgetCopie(nativeClubBudget.semaine({forces,clubId:c.id,masseHebdo:masse,semaines:wageForecastWeeks(),receptions:repere.receptions[c.id]||12,
+ const semaines=wageForecastWeeks(),semaine=budgetSemaineNo(),rembourse=Number.isFinite(k.rembourse)?k.rembourse:0;
+ const depense=Number.isFinite(caisse)?-(caisse-k.depart-(k.recettes-k.charges)+rembourse):0;
+ const ecritures=budgetCopie(nativeClubBudget.semaine({forces,clubId:c.id,masseHebdo:masse,semaines,receptions:repere.receptions[c.id]||12,
   domicile:!!rencontre&&rencontre.pair[0]===c.id,neutre:!!rencontre&&rencontre.neutral===true,phase:!rencontre||rencontre.phase==='pool'?'league':rencontre.phase,resultats:c.form.slice(-5),
   // Même train de vie pour le club joué que pour les clubs gérés (décision de Léo du 12 novembre) :
   // l'excédent de l'exercice est réinvesti à 70 % dans le staff et le fonctionnement, un déficit
   // au-delà de l'enveloppe du propriétaire est réduit par des économies.
-  repere:S.season+'|'+budgetSemaineNo(),gere:true,libelle,formation:budgetCentre(c),investissement:b.clubs[c.id].investissement||0,aideRelegation:b.clubs[c.id].aideRelegation||0,remboursement:b.clubs[c.id].remboursement||0,
+  repere:S.season+'|'+semaine,gere:true,libelle,formation:budgetCentre(c),investissement:b.clubs[c.id].investissement||0,aideRelegation:b.clubs[c.id].aideRelegation||0,remboursement:k.remboursement||0,
+  // Règles courantes : la vente anticipée réduit l'encours, pas les prélèvements dus sur l'annuité de la saison.
+  encoursPret:budgetMonde()&&budgetReglesDettes()>0&&typeof pretRestant==='function'?pretRestant(c.id):null,derniereEcheance:semaine+1>=semaines,
+  rembourse:budgetDettesCourantes()&&k.rembourseAnticipe>0?Math.max(0,rembourse-k.rembourseAnticipe):rembourse,
   // Recettes déjà comptées et semaines comptées : retard sur le budget voté (manqueRecettes), dont le train de vie tient compte.
   encaisse:k.recettes,ecoulees:Number.isInteger(k.semainesComptees)?k.semainesComptees:0,
   // Clubs gérés d'un championnat encadré : l'excédent que vise leur budget n'est pas dépensé (le club joué fait ses propres choix).
@@ -1274,7 +1350,8 @@ function budgetCloturer(seulementGeres){
  for(const c of S.clubs){
   const compte=b.clubs[c.id],joue=c.id===S.club;
   if(compte.clos===true||(joue&&seulementGeres))continue;
-  const r=budgetCopie(nativeClubBudget.cloture({division:compte.division,compte,tresorerie:c.cash,rang:compte.rang,taille:compte.taille,joue}));
+  if(budgetMonde())budgetRetrouverApportA2R(compte,c.id,b.saison);
+  const r=budgetCopie(nativeClubBudget.cloture({division:compte.division,compte,tresorerie:c.cash,rang:compte.rang,taille:compte.taille,joue,reglesDettes:budgetReglesDettes()}));
   compte.clos=true;
   // Propriétaire prêteur (club-owner.cjs) : l'apport devient un prêt, remboursé les saisons suivantes.
   if(r.apport>0&&typeof pretAccorder==='function')pretAccorder(c.id,compte,r.apport,b.saison);
@@ -1310,13 +1387,24 @@ worldNewSeason=function(fundingAlreadyPaid){
  if(actif){
   const w=S.worldManagement;w.champion=null;w.lastFinance=null;
   for(const c of S.clubs){
-   if(c.id===S.club)continue;
+   const joue=c.id===S.club;
    const info=worldClub(c.id);
-   if(c.cash<0){info.debt+=-c.cash;c.cash=0}
+   // Club joué : seul le club repris par le manager (mobilité) continue de rembourser la dette de crise qu'il portait ;
+   // le manager resté dans son club garde la règle d'avant.
+   const repris=joue&&S.managerMobility?.history?.at?.(-1)?.toClub===c.id;
+   if(joue&&(!budgetDettesCourantes()||!repris||info.debt<=(typeof pretRestant==='function'?pretRestant(c.id):0)))continue;
+   if(!joue&&c.cash<0){info.debt+=-c.cash;c.cash=0}
    // Le prêt de l'actionnaire (club-owner.cjs) a son propre échéancier, sans intérêts : seule la dette de crise passe ici.
    const pret=typeof pretRestant==='function'?Math.min(info.debt,pretRestant(c.id)):0,crise=info.debt-pret;
-   const outcome=CDFinancialRecovery.annual({cash:c.cash,debt:crise,wageRoom:100000},{revenue:0,baseCosts:0,repayment:Math.min(250000,crise)});
-   c.cash=outcome.cash;info.debt=outcome.debt+pret;
+   // En Monde, annual borne l'échéance au solde de la dette après les intérêts et à la caisse disponible.
+   const remboursement=budgetMonde()&&budgetReglesDettes()>0?250000:Math.min(250000,crise);
+   const outcome=CDFinancialRecovery.annual({cash:c.cash,debt:crise,wageRoom:100000},{revenue:0,baseCosts:0,repayment:remboursement});
+   info.debt=outcome.debt+pret;
+   if(joue){
+    if(outcome.repayment>0)ledgerEntryV1('Remboursement de la dette du club',-outcome.repayment);
+    continue;
+   }
+   c.cash=outcome.cash;
    if(info.facilities<7&&info.debt===0&&c.cash>4500000&&w.yearbook.at(-1)?.standings.find(x=>x.id===c.id)?.position<=7){
     const quote=worldFacilityQuote(c.id);
     if(quote?.affordable){c.cash-=quote.cost;info.facilities++;w.upgrades.push({season:S.season,id:c.id,level:info.facilities,cost:quote.cost});}
@@ -1588,7 +1676,7 @@ const VALIDATION = `{
 module.exports = Object.freeze({ fonctionnementAnnuel, SEUIL_FONCTIONNEMENT, FONCTIONNEMENT_AU_DELA, STAFF_REFERENCE, categorieStaff, echelleStaff, facteurNiveauStaff, niveauAttenduStaff, salaireStaff, masseStaff,
   POLITIQUES_BILLET, ELASTICITE_PRIX, facteurPrix, rapportPrix, estimationStaff, conseilPrix, REMISE_ABONNEMENT, PRESENCE_ABONNES, billetterieAnnuelle, politiqueBillet, prixBillet, abonnesEstimes, guichet, abonnementsHebdo, LIBELLE_STAFF, LIBELLE_FONCTIONNEMENT, LIBELLE_TRAIN_DE_VIE,
   PART_FORMATION, FORMATION, CREDIT_ACADEMIE, centreFormation, creditAcademie, ECONOMIE, DIVISIONS, COTISATIONS, FONCTIONNEMENT, PART_PRIME, PART_ABONNEMENTS, PLAFOND_SALARIAL, RATIO_SALAIRES, PROPRIETAIRES, BRANCHEMENT, VALIDATION,
-  aideRelegation, annonceAideRelegation, LIBELLE_AIDE_RELEGATION, LIBELLE_REMBOURSEMENT,
+  aideRelegation, annonceAideRelegation, LIBELLE_AIDE_RELEGATION, LIBELLE_REMBOURSEMENT, LIBELLE_APPORT_A2R,
   RESERVE, EXCEDENTS, EXCEDENT_DORMANT, TRAIN_DE_VIE, reserveCible, engagement, apportProprietaire, annonceDividende, annonceInvestissement,
   recettesImprevues, fraisDeMatch, PART_FRAIS_IMPREVUS, deficitPrevu, LIBELLE_FRAIS_MATCH, SEMAINES_AVANT_MANQUE, manqueRecettes, surcoutReference,
   recettes, semaine, proprietaire, cibleGestion, objectifGestion, limites, annonceClauses, forme, affluence, spectateurs, ajustement, primeClassement, regles, ouverture, compter, annonce, prevision, cloture, leviers, euros, facteurHumeur, HUMEUR_PUBLIC });
