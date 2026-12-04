@@ -308,7 +308,9 @@ static func liberer(app: Control, id: String, slot: int) -> void:
 		lecture_tactique.message = "Poste n° %d libéré : %s rejoint le groupe." % [slot + 1, Kit.casse(nom)]
 		lecture_tactique.focus = "LineupSlot%02d" % (slot + 1)
 		app._command("set_lineup", {"playerId":null, "slot":slot}), true)
-	for enfant in app.get_children():
+	# Fenêtre ouverte par la coque (feuille de la sélection : `app` est son relais, tactics_nation.gd).
+	var hote: Node = app.get("reel") if app.get("reel") is Node else app
+	for enfant in hote.get_children():
 		if enfant is ConfirmationDialog and enfant.visible:
 			enfant.name = "LineupReleaseConfirm"
 			enfant.get_ok_button().text = "LIBÉRER"

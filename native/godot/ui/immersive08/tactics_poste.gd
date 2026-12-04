@@ -1,6 +1,6 @@
 extends RefCounted
 ## Valeur d'un joueur au poste (Tactique : cartes du terrain, liste des candidats) : la note au poste en LETTRE E- à S+
-## (décision de Léo du 24/11/2026 : même échelle, même palette et même pastille ronde que le Niveau, double « B/A » quand
+## (décision de Léo du 24/11/2026 : même échelle, même palette et même pastille ronde que le Niveau ; une seule lettre depuis le 04/12/2026, même quand
 ## le staff n'est pas sûr ; jamais de chiffre), et sa familiarité avec le poste (naturel, 2e poste, dépanne).
 ## Choix de Léo (21/11/2026) : petite pastille « 2e poste » (bleu) / « Dépanne » (rouge), mot + couleur, seulement hors
 ## poste naturel.
@@ -38,7 +38,7 @@ static func _largeur_marque(familiarite: int, court: bool) -> float:
 	return Kit.largeur(str((MOTS_COURTS if court else MOTS).get(familiarite, "")), 13) + 12.0
 
 ## Pose la valeur au poste dans `zone` (alignée à gauche, ou à droite si `droite`). Le conteneur porte les méta
-## « lettre » (texte de la pastille : « B », « B/A ») et « familiarite » ; la pastille est l'enfant « Pastille ».
+## « lettre » (texte de la pastille : « B ») et « familiarite » ; la pastille est l'enfant « Pastille ».
 ## Note inconnue (non qualifié, place hors XV) : « — » seul.
 static func poser(parent: Control, zone: Rect2, lettre: Dictionary, familiarite: int, nom: String, droite: bool = false, court: bool = false, attenue: bool = false) -> Control:
 	var boite := Control.new()

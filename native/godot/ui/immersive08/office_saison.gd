@@ -47,7 +47,9 @@ static func _jauges(model: Dictionary) -> Array:
 		if rang != null and taille > 1:
 			part = clampf(float(taille - int(rang) + 1) / taille, 0.0, 1.0)
 			repere = clampf(float(taille - int(objectif.target) + 1) / taille, 0.0, 1.0)
-		sortie.append({"id": "OfficeSeasonObjective", "libelle": "OBJECTIF DU CONSEIL", "valeur": str(objectif.label), "suffixe": ("· " + G.n(rang) + ("er" if G.n(rang) == "1" else "e")) if rang != null else "",
+		# Verdict définitif (Atteint, Manqué, Non vérifié) : dans le libellé comme dans l'infobulle.
+		var libelle := "Objectif · %s" % str(objectif.trend) if str(objectif.trend) in ["Atteint", "Manqué", "Non vérifié"] else "OBJECTIF DU CONSEIL"
+		sortie.append({"id": "OfficeSeasonObjective", "libelle": libelle, "valeur": str(objectif.label), "suffixe": ("· " + G.n(rang) + ("er" if G.n(rang) == "1" else "e")) if rang != null else "",
 			"part": part, "repere": repere, "couleur": couleur, "aide": "Objectif du conseil : %s · %s" % [objectif.label, objectif.trend], "route": "Club"})
 	var meta: Dictionary = model.get("meta", {})
 	if meta.get("trust") is float or meta.get("trust") is int:

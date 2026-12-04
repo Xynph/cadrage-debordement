@@ -5,7 +5,7 @@ extends RefCounted
 ## Note du rôle = NIVEAU AU RÔLE (niveau-calcule.cjs, projection `niveauCalcule.roles` : poids du poste + qualités clés
 ## et utiles du rôle), montré en LETTRE E- à S+ comme le Niveau (décision de Léo du 24/11/2026 : jamais de chiffre) ;
 ## à côté, la familiarité au poste du rôle (barres 5 crans, familiarite_poste.gd). « Son rôle » = rôle du Niveau.
-## Qualités inconnues (joueur non observé) : lettre estimée par le staff, incertaine (« B/A »), ou « ? ». Terrain : couleur de la familiarité au poste.
+## Qualités inconnues (joueur non observé) : lettre estimée par le staff (une seule), ou « ? ». Terrain : couleur de la familiarité au poste.
 ## Carte Postes : liste des rôles triée par note (style Effectif), qualités du rôle choisi, terrain des 15 postes
 ## coloré par familiarité ; un clic sur un rôle surligne ses qualités dans la grille des attributs (bandes).
 const C = preload("res://ui/immersive08/components.gd")
@@ -200,7 +200,9 @@ static func _qualite(parent: Control, x: float, y: float, cle: String, valeur: V
 	chiffre.name = "PlayerRoleQuality_" + cle
 
 ## Haut de la carte (zone 0-1420 × 60-280) ; la courbe des notes reste dessous.
-static func carte(card: Control, app: Control, player: Dictionary, values: Dictionary) -> void:
+## `model` : modèle de notation des lettres (référence de l'effectif) ; vide = celui du club (app.model).
+static func carte(card: Control, app: Control, player: Dictionary, values: Dictionary, model: Dictionary = {}) -> void:
+	var m: Dictionary = model if not model.is_empty() else app.model
 	var e := etat(app, player, values)
 	D.text(card, 24, 86, "RÔLE", 16, Charte.IVOIRE_2, 700, 200)
 	D.text(card, 230, 86, "POSTE", 16, Charte.IVOIRE_2, 700, 200)
@@ -228,7 +230,7 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 			pastille.name = "PlayerRoleSien"
 			D.text(card, 444, y + 19, "SON RÔLE", 13, Charte.ENCRE, 800, 92, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		# Niveau au rôle en lettre (même échelle que le Niveau, jamais de chiffre) puis familiarité au poste du rôle.
-		var lettre := Notation.lettre_role(app.model, player, str(r[0]), int(item.numero), notre)
+		var lettre := Notation.lettre_role(m, player, str(r[0]), int(item.numero), notre)
 		Familiarite.poser_note(card, 500, y + 22, lettre, 21, 44, "PlayerRoleNote_" + str(r[0])).tooltip_text = "%s · %s" % [r[2], Notation.texte_note(lettre)]
 		Familiarite.poser(card, 556, y + 20, Familiarite.niveau(player, int(item.numero)), 17, "PlayerRoleFamiliarite_" + str(r[0]))
 		y += 29
@@ -245,10 +247,10 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 		D.text(card, 708, 266, "Clé", 16, CLE, 700, 60)
 		D.rect(card, Rect2(952, 254, 12, 12), UTILE, 6)
 		D.text(card, 970, 266, "Utile", 16, UTILE, 700, 80)
-	_terrain(card, app, player, values, Rect2(1226, 64, 160, 214))
+	_terrain(card, app, player, values, Rect2(1226, 64, 160, 214), m)
 
 ## Terrain des 15 postes coloré par familiarité au poste ; un maillot = son meilleur rôle.
-static func _terrain(card: Control, app: Control, player: Dictionary, values: Dictionary, zone: Rect2) -> void:
+static func _terrain(card: Control, app: Control, player: Dictionary, values: Dictionary, zone: Rect2, m: Dictionary) -> void:
 	var terrain := Carte.MiniTerrain.new()
 	terrain.name = "PlayerRolePitch"
 	for n in range(1, 16):
@@ -264,7 +266,7 @@ static func _terrain(card: Control, app: Control, player: Dictionary, values: Di
 		var centre := zone.position + Vector2(places[i].x * zone.size.x, places[i].y * zone.size.y)
 		var b := _bouton(card, Rect2(centre - Vector2(rayon, rayon), Vector2(rayon, rayon) * 2), "PlayerRolePitchPost%d" % n, false,
 			func(): choisir(app, player, meilleur_role(values, n, player), n))
-		b.tooltip_text = "%d · %s · %s · %s" % [n, POSTE[FAMILLE[i]], Familiarite.mot(Familiarite.niveau(player, n)), Notation.texte_note(Notation.lettre_poste(app.model, player, n, K.owned(player)))]
+		b.tooltip_text = "%d · %s · %s · %s" % [n, POSTE[FAMILLE[i]], Familiarite.mot(Familiarite.niveau(player, n)), Notation.texte_note(Notation.lettre_poste(m, player, n, K.owned(player)))]
 
 # --- Apprendre un poste ----------------------------------------------------------------------------------------------
 

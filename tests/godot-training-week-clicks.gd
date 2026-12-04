@@ -142,7 +142,32 @@ func run() -> void:
 	if await click_id("TrainingWeekAdviceLink"): check(tab()==3,"Pastille du conseil -> onglet Staff")
 	await week()
 	if await click_id("TrainingWeekDelegation_trainingLink"): check(tab()==3,"Case de délégation -> onglet Staff")
+	await focus_apres_seance()
 	finish()
+
+func focus_apres_seance() -> void:
+	await week()
+	var collective: Dictionary = app.model.decisions.training.collective
+	var lien := found("TrainingWeekFocusLink_" + str(collective.get("selected"))) as Button
+	if lien == null or not collective.get("available", false):
+		check(false, "Préparation spécifique disponible avant la séance")
+		return
+	var envoyee: bool = app._command("train", {"mode":"normal"})
+	check(envoyee and app.waiting and app.last_command == "train", "Séance envoyée avant l’ouverture de la préparation spécifique")
+	if not envoyee: return
+	lien.pressed.emit()
+	var choix := app.get_node_or_null("TrainingChoices") as AcceptDialog
+	check(choix != null and choix.visible, "Préparation spécifique ouverte pendant la séance")
+	var boutons: Array[Node] = choix.find_children("CollectiveFocus_*", "Button", true, false) if choix != null else []
+	check(not boutons.is_empty() and boutons.all(func(bouton: Button) -> bool: return not bouton.disabled), "Choix actifs avant la réponse")
+	while app.waiting: await process_frame
+	app.timer.stop()
+	await process_frame
+	check(app.bridge.last_response_ok and app.model.meta.trained, "Le moteur a appliqué la séance")
+	check(is_instance_valid(choix) and choix.visible, "Même fenêtre après la réponse")
+	if not is_instance_valid(choix): return
+	check(not boutons.is_empty() and boutons.all(func(bouton: Button) -> bool: return is_instance_valid(bouton) and bouton.disabled), "Les choix visibles se désactivent après la séance")
+
 ## Mise en page « façon Effectif » (choix du 22/11/2026) : quatre petites tuiles-chiffres en tête, les sept volets en
 ## sept lignes (deux cases chacune), plus aucune colonne de cartes ; survol de ligne ; clic volet / case / tuile.
 func layout() -> void:
