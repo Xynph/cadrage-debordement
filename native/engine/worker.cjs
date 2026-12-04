@@ -954,7 +954,8 @@ function createBridge(options={}){
   // (remplacement atomique inchangé). Si cette écriture échoue, la décision est annulée en mémoire comme avant et la
   // commande suivante est refusée avec la raison : aucun échec silencieux.
   const deferredCommits=options.deferredCommits===true&&process.env.CD_ECRITURE_DIFFEREE!=='0';
-  const SYNC_COMMANDS=new Set(['new_career','import','restore_checkpoint','save','next_season','pack_select','population_enable','academy_groups_enable','recover_profile',...NATIONAL_COMMANDS]);
+  const SYNC_COMMANDS=new Set(['new_career','import','restore_checkpoint','save','next_season','pack_select','population_enable','academy_groups_enable','recover_profile',...NATIONAL_COMMANDS.filter(c=>c!=='national_set_sheet')]);
+  // national_set_sheet (une place de la feuille de sélection) est une décision courante comme set_lineup : réponse d'abord.
   // Commandes déjà écrites avant leur réponse (sérialisation, validation, écriture atomique de toute la carrière) :
   // une décision en attente y est regroupée au lieu d'être écrite d'abord à part. Sans ce regroupement, une avance
   // du calendrier envoyée juste après une décision attendait l'écriture complète de celle-ci (2 à 6 s selon la

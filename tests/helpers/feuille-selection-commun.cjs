@@ -11,8 +11,8 @@ const VIDE_XV = Array(15).fill(null), VIDE_BANC = Array(8).fill(null);
 
 // Carrière Monde (club 102, graine 4242) au réglage de feuille demandé, puis poste de la première sélection libre
 // qui joue (États-Unis, test du 22/08/2026, rassemblement ouvert le 17/08).
-function selectionneur(role, mode) {
-  const jeu = M.ouvrir({ testVm: true });
+function selectionneur(role, mode, options = {}) {
+  const jeu = M.ouvrir({ testVm: true, ...options });
   try {
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs', feuille: mode }));
     const today = model.meta.calendarToday;

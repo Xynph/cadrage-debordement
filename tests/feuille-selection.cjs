@@ -8,7 +8,7 @@ const { signerExport } = require('./helpers/signature-export.cjs');
 const { assert, lire, VIDE_XV, VIDE_BANC, selectionneur, jusqua, completer, poser, jouee } = require('./helpers/feuille-selection-commun.cjs');
 
 test('Sélectionneur seul, « Je fais moi-même » : feuille vide, choix enregistrés, match refusé jusqu’à 23', () => {
-  const { jeu, model: depart, nation } = selectionneur('nation', 'manuel');
+  const { jeu, model: depart, nation } = selectionneur('nation', 'manuel', { deferredCommits: true });
   try {
     assert.equal(depart.meta.feuilleMode, 'manuel');
     // Réglage de la feuille ouvert au sélectionneur seul ; le reste de la délégation reste réservé au club.
@@ -43,6 +43,9 @@ test('Sélectionneur seul, « Je fais moi-même » : feuille vide, choix enregis
     const dix = pleine.map((id, i) => i < 10 ? id : null);
     let r = poser(jeu, dix);
     assert.equal(r.ok, true, r.error);
+    // Décision courante, comme une place de la feuille du club : réponse d'abord, écriture ensuite (écriture différée du jeu),
+    // sinon chaque choix attend une sauvegarde complète et un second clic rapide est refusé par l'interface.
+    assert.equal(jeu.bridge.handle.pending(), 'national_set_sheet', 'choix de la feuille écrit après la réponse');
     f = r.model.international.feuille;
     assert.deepEqual([f.compte, f.complete], [10, false]);
     assert.deepEqual([...f.lineup, ...f.reserves], dix);
