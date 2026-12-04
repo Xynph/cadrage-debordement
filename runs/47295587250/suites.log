@@ -1,0 +1,76 @@
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 57181.901238
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    e", "1 titre · 1998", true, "(0.098, 0.1333, 0.1373, 1.0)", [P: (516.0, 375.0), S: (248.0, 20.0)], [P: (712.0, 377.0), S: (52.0, 15.0)]], [3, "Coupe continentale Accession", "2 titres · 2025", true, "(0.1333, 0.1647, 0.1686, 1.0)", [P: (516.0, 399.0), S: (248.0, 20.0)], [P: (704.0, 401.0), S: (60.0, 15.0)]]]
+    RL27DIAG true (1280.0, 720.0) (1280, 720) [[3, "Élite anglaise", "7 titres · 2025", true, "(0.098, 0.1333, 0.1373, 1.0)", [P: (516.0, 327.0), S: (248.0, 20.0)], [P: (704.0, 329.0), S: (60.0, 15.0)]], [3, "Élite anglaise", "Finaliste · 2025", true, "(0.1333, 0.1647, 0.1686, 1.0)", [P: (516.0, 351.0), S: (248.0, 20.0)], [P: (698.0, 353.0), S: (66.0, 15.0)]], [3, "Coupe continentale Élite", "1 titre · 1998", true, "(0.098, 0.1333, 0.1373, 1.0)", [P: (516.0, 375.0), S: (248.0, 20.0)], [P: (712.0, 377.0), S: (52.0, 15.0)]], [3, "Coupe continentale Accession", "2 titres · 2025", true, "(0.1333, 0.1647, 0.1686, 1.0)", [P: (516.0, 399.0), S: (248.0, 20.0)], [P: (704.0, 401.0), S: (60.0, 15.0)]]]
+    RL27DIAG true (1280.0, 720.0) (1280, 720) [[3, "Élite anglaise", "7 titres · 2025", true, "(0.098, 0.1333, 0.1373, 1.0)", [P: (516.0, 327.0), S: (248.0, 20.0)], [P: (704.0, 329.0), S: (60.0, 15.0)]], [3, "Élite anglaise", "Finaliste · 2025", true, "(0.1333, 0.1647, 0.1686, 1.0)", [P: (516.0, 351.0), S: (248.0, 20.0)], [P: (698.0, 353.0), S: (66.0, 15.0)]], [3, "Coupe continentale Élite", "1 titre · 1998", true, "(0.098, 0.1333, 0.1373, 1.0)", [P: (516.0, 375.0), S: (248.0, 20.0)], [P: (712.0, 377.0), S: (52.0, 15.0)]], [3, "Coupe continentale Accession", "2 titres · 2025", true, "(0.1333, 0.1647, 0.1686, 1.0)", [P: (516.0, 399.0), S: (248.0, 20.0)], [P: (704.0, 401.0), S: (60.0, 15.0)]]]
+    CREATION_DA {"checks":570,"failures":["(2560, 1440) : lignes de palmarès et photo de ville visibles ensemble","(1920, 1080) : lignes de palmarès et photo de ville visibles ensemble","(1440, 900) : lignes de palmarès et photo de ville visibles ensemble","Sans données : les trois blocs disparaissent et Continuer reste utilisable","Le bouton ouvre le palmarès avant « ✕ »","Le bouton ouvre le palmarès avant « Échap »","Le bouton ouvre le palmarès avant « clic à côté »","Le bouton ouvre le palmarès avant « changement de club »","Le bouton ouvre le palmarès avant « changement d’écran »","Dossier chargé defi · (1920, 1080) : palmarès en lignes"]}
+    FAIL: (2560, 1440) : lignes de palmarès et photo de ville visibles ensemble
+    FAIL: (1920, 1080) : lignes de palmarès et photo de ville visibles ensemble
+    FAIL: (1440, 900) : lignes de palmarès et photo de ville visibles ensemble
+    FAIL: Sans données : les trois blocs disparaissent et Continuer reste utilisable
+    FAIL: Le bouton ouvre le palmarès avant « ✕ »
+    FAIL: Le bouton ouvre le palmarès avant « Échap »
+    FAIL: Le bouton ouvre le palmarès avant « clic à côté »
+    FAIL: Le bouton ouvre le palmarès avant « changement de club »
+    FAIL: Le bouton ouvre le palmarès avant « changement d’écran »
+    FAIL: Dossier chargé defi · (1920, 1080) : palmarès en lignes
+    
+    + actual - expected
+    
+    + [
+    +   '(2560, 1440) : lignes de palmarès et photo de ville visibles ensemble',
+    +   '(1920, 1080) : lignes de palmarès et photo de ville visibles ensemble',
+    +   '(1440, 900) : lignes de palmarès et photo de ville visibles ensemble',
+    +   'Sans données : les trois blocs disparaissent et Continuer reste utilisable',
+    +   'Le bouton ouvre le palmarès avant « ✕ »',
+    +   'Le bouton ouvre le palmarès avant « Échap »',
+    +   'Le bouton ouvre le palmarès avant « clic à côté »',
+    +   'Le bouton ouvre le palmarès avant « changement de club »',
+    +   'Le bouton ouvre le palmarès avant « changement d’écran »',
+    +   'Dossier chargé defi · (1920, 1080) : palmarès en lignes'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: '(2560, 1440) : lignes de palmarès et photo de ville visibles ensemble'
+    1: '(1920, 1080) : lignes de palmarès et photo de ville visibles ensemble'
+    2: '(1440, 900) : lignes de palmarès et photo de ville visibles ensemble'
+    3: 'Sans données : les trois blocs disparaissent et Continuer reste utilisable'
+    4: 'Le bouton ouvre le palmarès avant « ✕ »'
+    5: 'Le bouton ouvre le palmarès avant « Échap »'
+    6: 'Le bouton ouvre le palmarès avant « clic à côté »'
+    7: 'Le bouton ouvre le palmarès avant « changement de club »'
+    8: 'Le bouton ouvre le palmarès avant « changement d’écran »'
+    9: 'Dossier chargé defi · (1920, 1080) : palmarès en lignes'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57186.991335
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=35.27 system_s=1.38 wall_s=57.21 cpu_pct=64% max_rss_kb=1185420
+::error file=tests/godot-creation-da.cjs::Godot : ECHEC (1), durée 58 s, limite 300s
+::endgroup::

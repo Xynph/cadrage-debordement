@@ -1,0 +1,14 @@
+== suites (1) (code 1)
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+    FAIL: (2560, 1440) : lignes de palmarès et photo de ville visibles ensemble
+    FAIL: (1920, 1080) : lignes de palmarès et photo de ville visibles ensemble
+    FAIL: (1440, 900) : lignes de palmarès et photo de ville visibles ensemble
+    FAIL: Sans données : les trois blocs disparaissent et Continuer reste utilisable
+    FAIL: Le bouton ouvre le palmarès avant « ✕ »
+    FAIL: Le bouton ouvre le palmarès avant « Échap »
+    FAIL: Le bouton ouvre le palmarès avant « clic à côté »
+    FAIL: Le bouton ouvre le palmarès avant « changement de club »
+    FAIL: Le bouton ouvre le palmarès avant « changement d’écran »
+    FAIL: Dossier chargé defi · (1920, 1080) : palmarès en lignes
+  name: 'AssertionError'
+::error file=tests/godot-creation-da.cjs::Godot : ECHEC (1), durée 58 s, limite 300s
