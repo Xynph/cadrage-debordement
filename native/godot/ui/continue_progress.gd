@@ -56,6 +56,8 @@ const COULEURS_CATEGORIE := {
 	"presse": Charte.MORAL, "direction": Charte.CONFIANCE, "competition": Charte.OR, "formation": Charte.REPOS,
 	"vestiaire": Charte.ATTRIBUT_65, "meteo": Charte.IVOIRE_2, "moments": Charte.IVOIRE_2,
 }
+## Catégories du courrier médical (staff médical) : visage du joueur concerné, sinon le médecin.
+const CATEGORIES_MEDICALES := ["infirmerie", "commotion", "tests"]
 ## Thème d'une actualité → catégorie affichée.
 const CATEGORIES_ACTU := {
 	"victoire-large": "Résultats", "victoire-serree": "Résultats", "defaite-lourde": "Résultats", "defaite-courte": "Résultats",
@@ -436,9 +438,10 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(Charte.NUIT, 0.45))
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	# Fenêtre affichée après l'arrêt : Échap la ferme (pendant l'avance, main.gd appelle request_stop).
-	if visible and _verdict_on and event.is_action_pressed("ui_cancel"):
+func _input(event: InputEvent) -> void:
+	# Fenêtre affichée après l'arrêt : Échap la ferme (pendant l'avance, main.gd appelle request_stop). En _input, avant
+	# les raccourcis de la coque (Échap = retour, raccourcis_clavier.gd) qui le prenaient parfois avant elle.
+	if visible and _verdict_on and event is InputEventKey and event.is_action_pressed("ui_cancel"):
 		dismiss()
 		get_viewport().set_input_as_handled()
 
@@ -483,12 +486,10 @@ func begin(context: Dictionary, animate: bool = true) -> void:
 	close_button.hide()
 	title.text = ""
 	title.hide()
-	# Pendant l'avance : une seule ligne courte (« Arrêt prévu : ven. 18 sept. »), coupée par « … » si besoin.
-	detail.autowrap_mode = TextServer.AUTOWRAP_OFF
-	detail.clip_text = true
-	detail.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	detail.text = _plan_text()
-	detail.visible = not detail.text.is_empty()
+	# Pendant l'avance : plus de ligne « Arrêt prévu » (choix de Léo, 04/12) ; l'arrêt visé guide seulement le rond.
+	# La ligne ne sert plus qu'au motif de l'arrêt, une fois arrêté (finish).
+	detail.text = ""
+	detail.hide()
 	_courriers.clear()
 	_grille_lundi = ""
 	_rebuild_messages()
@@ -515,8 +516,6 @@ func advance_to(progress: Dictionary) -> void:
 		_target = str(plan.date)
 	elif next is Dictionary and _plan.is_empty() and not _target.is_empty():
 		_plan = {"kind": "match", "date": _target, "opponent": str(next.get("opponent", ""))}
-	detail.text = _plan_text()
-	detail.visible = not detail.text.is_empty()
 	_show_date(str(progress.get("today", _from)))
 	var messages: Variant = progress.get("messages")
 	if messages is Array: _ajouter_courriers(messages)
@@ -556,6 +555,7 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.clip_text = false
 	detail.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	detail.max_lines_visible = -1
 	detail.text = str(stop.get("detail", "")) if stop.get("detail") != null else ""
 	detail.visible = not detail.text.is_empty()
 	stop_button.hide()
@@ -729,30 +729,6 @@ func _domicile(f: Dictionary) -> bool:
 	return h.get("id") == own
 
 
-## Arrêt prévu (date et motif donnés par le moteur) ; sans arrêt prévu, la ligne est omise.
-func _plan_text() -> String:
-	if _plan.is_empty() or str(_plan.get("date", "")).is_empty(): return ""
-	var motive := _plan_motive(_plan)
-	return "Arrêt prévu : %s%s" % [_long_day(str(_plan.date)), (" · " + motive) if not motive.is_empty() else ""]
-
-
-func _plan_motive(plan: Dictionary) -> String:
-	match str(plan.get("kind", "")):
-		"match":
-			var opponent := str(plan.get("opponent", ""))
-			return "match contre %s" % opponent if not opponent.is_empty() else "prochain match"
-		"rendez_vous":
-			var label := str(plan.get("detail", "")).to_lower()
-			return "rendez-vous : %s" % label if not label.is_empty() else "rendez-vous du club"
-		"reprise": return "reprise de l’entraînement"
-		"decision":
-			var what := str(plan.get("detail", "")).to_lower()
-			return "décision : %s" % what if not what.is_empty() else "prochaine décision"
-		# Pas de liste de motifs ni de phrase (refus de Léo, 04/12) : la date seule.
-		"a_noter", "info": return ""
-	return ""
-
-
 # ---------------------------------------------------------------- nouveaux messages
 
 func _ajouter_courriers(liste: Array) -> void:
@@ -904,10 +880,15 @@ func _avatar(c: Dictionary) -> Control:
 	var banque: Variant = load("res://ui/banque_images.gd")
 	var fonction: String = load("res://ui/immersive08/reception_canvas.gd").portrait_expediteur(expediteur)
 	if c.get("agent") != null and not str(c.get("agent")).is_empty() and banque.texture("agent-joueur") != null: fonction = "agent-joueur"
+	# Courrier médical (choix de Léo, 04/12) : un seul joueur concerné = son visage ; plusieurs ou aucun = le médecin.
+	var medical: bool = str(c.get("categorie", "")) in CATEGORIES_MEDICALES
+	if medical:
+		joueur = _joueur_concerne(c)
+		if joueur.is_empty() and banque.texture("staff-medecin") != null: fonction = "staff-medecin"
 	if not joueur.is_empty():
 		image = load("res://ui/game_skin.gd").portrait(int(joueur.get("portraitIndex", 0)), AVATAR, joueur)
 		source = "joueur"
-	elif expediteur.contains("Gabi") and ResourceLoader.exists(GABI_POSES):
+	elif not medical and expediteur.contains("Gabi") and ResourceLoader.exists(GABI_POSES):
 		var visage := AtlasTexture.new()
 		visage.atlas = load(GABI_POSES)
 		visage.region = GABI_VISAGE
@@ -916,7 +897,7 @@ func _avatar(c: Dictionary) -> Control:
 		image = _image(visage, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
 		image.material = matte
 		source = "gabi"
-	elif not club.is_empty():
+	elif not medical and not club.is_empty():
 		image = _embleme(club, AVATAR - 6, "ContinueProgressMessageCrest")
 		marge = 3
 		source = "club"
@@ -932,6 +913,7 @@ func _avatar(c: Dictionary) -> Control:
 	cadre.add_theme_stylebox_override("panel", Charte.style_pilule(Charte.PANNEAU_3.lerp(couleur, 0.16), couleur, marge, marge))
 	if marge == 0: cadre.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	cadre.set_meta("source", source)
+	cadre.set_meta("fonction", fonction if source == "portrait" else "")
 	if image != null:
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cadre.add_child(image)
@@ -949,6 +931,15 @@ func _image(texture: Texture2D, etirement: TextureRect.StretchMode) -> TextureRe
 
 
 ## Joueur de l'effectif qui signe le courrier (son nom est l'expéditeur) ; vide sinon (règle de la Réception).
+## Joueur concerné par un courrier (champ moteur `joueur`, un seul joueur), s'il est dans l'effectif.
+func _joueur_concerne(c: Dictionary) -> Dictionary:
+	var id := str(c.get("joueur", "")) if c.get("joueur") != null else ""
+	if id.is_empty(): return {}
+	for p: Variant in _model.get("squad", []):
+		if p is Dictionary and str(p.get("id", "")) == id: return p
+	return {}
+
+
 func _joueur_expediteur(c: Dictionary) -> Dictionary:
 	var id := str(c.get("joueur", "")) if c.get("joueur") != null else ""
 	if id.is_empty(): return {}

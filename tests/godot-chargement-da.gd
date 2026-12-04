@@ -4,7 +4,7 @@ extends SceneTree
 ##   n'est pas réel, actif (et il agit) s'il l'est ;
 ## - le stade, puis le terrain (longs, photo) : lieu, club · division · saison lus dans les données, barre
 ##   indéterminée sans pourcentage inventé, « Anecdote suivante → » (et Entrée) qui change vraiment la note ;
-## - la fenêtre TRAITEMENT (Continuer, L3) : rond, « Arrêt prévu », croix qui agit, aucun bouton doré ;
+## - la fenêtre TRAITEMENT (Continuer, L3) : rond, sans ligne d'arrêt prévu, croix qui agit, aucun bouton doré ;
 ## - aucune petite fenêtre, aucune couleur en dur, aucun or hors de l'anneau de Continuer.
 ## Godot réel + worker réel, carrière Monde. Imprime CHARGEMENT_DA {checks, failures}.
 ## Captures (rendu graphique) : CD_CHARGEMENT_DA_CAPTURES=<dossier>, taille CD_CHARGEMENT_DA_SIZE=LxH.
@@ -204,7 +204,7 @@ func synthetic() -> void:
 	ring.advance_to({"today": "2026-11-19", "days": 2, "next": {"date": "2026-11-21", "opponent": "Club Adverse"}})
 	await settle(4)
 	check(absf(ring.bar.value - 0.5) < 0.01, "Continuer : 2 jours sur 4 = 50 %% (%.2f)" % ring.bar.value)
-	check(ring.detail.text.begins_with("Arrêt prévu : sam. 21 nov."), "Continuer : ligne « Arrêt prévu » (%s)" % ring.detail.text)
+	check(not ring.detail.visible, "Continuer : plus de ligne « Arrêt prévu » (%s)" % ring.detail.text)
 	check(ring.stop_button.visible and not ring.stop_button.disabled, "Continuer : croix présente")
 	check(gold_clickable(ring) == 0, "Continuer : aucun bouton ni contrôle cliquable doré (la carte du jour n'est pas cliquable)")
 	ring.stop_button.pressed.emit()

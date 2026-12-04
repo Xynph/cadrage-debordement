@@ -138,12 +138,14 @@ func run() -> void:
 	check(g != null and not g.visible, "Gabi se retire pendant l'avance (bulle, flèche, anneau, voile)")
 	await create_timer(0.5).timeout
 	check(g != null and not g.visible, "Gabi ne revient pas pendant l'avance")
+	check(sans_ligne_arret(fenetre), "Partie neuve, 1280 : pas de ligne « Arrêt prévu » pendant l'avance (« %s »)" % fenetre.detail.text)
 	capture(dossier, "gabi-avance-1280")
 	app.relacher()
 	await wait_idle()
 	await settle(2)
 	app.tranche_courte = false
 	check(fenetre.visible and g != null and not g.visible, "Arrivée : Gabi reste retiré tant que la fenêtre est ouverte")
+	verifier_motif(fenetre, "partie neuve")
 	(n(fenetre.card, "ContinueProgressClose") as Button).pressed.emit()
 	await gabi_revient("la croix d'arrivée")
 	capture(dossier, "gabi-apres-1280")
@@ -153,6 +155,7 @@ func run() -> void:
 	# 1. Pendant l'avance : fenêtre posée sur l'écran (pas plein cadre), quatre zones.
 	check(await cliquer_continuer(), "Continuer disponible au Bureau")
 	check(fenetre.visible and fenetre.running, "Fenêtre affichée dès le clic")
+	check(sans_ligne_arret(fenetre), "Nouveau départ : la ligne du motif d'arrêt est recachée (« %s »)" % fenetre.detail.text)
 	var carte: Control = fenetre.card
 	var ecran := Rect2(Vector2.ZERO, Vector2(root.size))
 	var r := carte.get_global_rect()
@@ -179,6 +182,7 @@ func run() -> void:
 	await wait_idle()
 	await settle(2)
 	check(fenetre.visible and not fenetre.running and not fenetre.title.text.is_empty(), "Arrivée : motif d'arrêt dans la fenêtre (%s)" % fenetre.title.text)
+	verifier_motif(fenetre, "premier arrêt")
 	check((n(carte, "ContinueProgressClose") as Button).is_visible_in_tree(), "Arrivée : croix pour fermer")
 	var une_debut := verifier_actu(fenetre, "Premier arrêt")
 	verifier_nom(fenetre, "Premier arrêt")
@@ -191,6 +195,7 @@ func run() -> void:
 		if not await cliquer_continuer(): break
 		await wait_idle()
 		await settle(2)
+		verifier_motif(fenetre, "arrêt %d" % (essai + 2))
 		vus = messages_affiches(fenetre)
 	check(not vus.is_empty(), "Nouveaux messages arrivés pendant l'avance")
 	verifier_images(fenetre, "Arrêt avec messages")
@@ -237,6 +242,17 @@ func run() -> void:
 	fenetre.advance_to({"today": fenetre._today, "days": 0, "messages": [{"id": "calme-1", "date": fenetre._today, "heure": "10:05", "categorie": "staff", "categorieLabel": "Staff", "expediteur": "Staff", "sujet": "Calme"}]})
 	var lignes := n(carte, "ContinueProgressMessagesList").get_children().filter(func(c): return c is PanelContainer and not c.is_queued_for_deletion())
 	check(not lignes.is_empty() and lignes.all(func(c): return is_equal_approx((c as Control).modulate.a, 1.0)), "Mode calme : messages sans glisser ni fondu")
+	# Courrier médical (choix de Léo, 04/12) : un seul joueur concerné = son visage ; aucun joueur = le médecin.
+	var effectif: Array = app.model.get("squad", [])
+	var blesse: Dictionary = effectif[0] if not effectif.is_empty() and effectif[0] is Dictionary else {}
+	fenetre.advance_to({"today": fenetre._today, "days": 0, "messages": [
+		{"id": "med-un", "date": fenetre._today, "heure": "10:10", "categorie": "infirmerie", "categorieLabel": "Infirmerie", "expediteur": "Médecin du club", "sujet": "Point blessure", "joueur": str(blesse.get("id", ""))},
+		{"id": "med-aucun", "date": fenetre._today, "heure": "10:12", "categorie": "infirmerie", "categorieLabel": "Infirmerie", "expediteur": "Médecin du club", "sujet": "Point infirmerie", "joueur": null}]})
+	await settle(2)
+	var un := avatar_de(carte, "Point blessure")
+	var aucun := avatar_de(carte, "Point infirmerie")
+	check(not blesse.is_empty() and un != null and str(un.get_meta("source", "")) == "joueur", "Courrier médical, un joueur : son visage (%s)" % (str(un.get_meta("source", "")) if un != null else "absent"))
+	check(aucun != null and str(aucun.get_meta("fonction", "")) == "staff-medecin", "Courrier médical, aucun joueur : le médecin (%s)" % (str(aucun.get_meta("fonction", "")) if aucun != null else "absent"))
 	await wait_idle()
 	app.user_preferences.data.reduced_motion = false
 	if fenetre.visible: fenetre.dismiss()
@@ -254,11 +270,13 @@ func run() -> void:
 	await wait_idle()
 	await settle(2)
 	check(fenetre.visible and not gabi().visible, "Arrivée : fenêtre ouverte, Gabi retiré")
+	verifier_motif(fenetre, "avant Échap")
 	echap()
 	await settle(2)
 	check(not fenetre.visible, "Échap à l'arrivée : fenêtre fermée")
 	await gabi_revient("Échap à l'arrivée")
 	await avance_tardive(OS.get_environment("CD_TRAITEMENT_CAPTURES"), une_debut)
+	check(motifs_vus > 0, "Au moins une arrivée avec un motif d'arrêt affiché (%d)" % motifs_vus)
 	finish()
 
 func date_article(a: Dictionary) -> String:
@@ -399,7 +417,7 @@ func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 			verifier_images(fenetre, "%d" % taille.x)
 			# « Arrêt prévu : <date> » : une ligne courte, sans liste de motifs (pas de phrase explicative, refus de Léo).
 			var arret: Label = fenetre.detail
-			check(not arret.visible or (arret.text.begins_with("Arrêt prévu : ") and not arret.text.contains("élément à noter") and arret.text.count(",") == 0 and arret.get_line_count() == 1), "%d : « Arrêt prévu » sur une ligne courte (« %s »)" % [taille.x, arret.text])
+			check(sans_ligne_arret(fenetre), "%d : pas de ligne « Arrêt prévu » pendant l'avance (« %s »)" % [taille.x, arret.text])
 			var carte: Control = fenetre.card
 			var r := carte.get_global_rect()
 			check(Rect2(Vector2.ZERO, Vector2(taille)).encloses(r), "%d : fenêtre entière à l'écran %s" % [taille.x, str(r)])
@@ -421,6 +439,31 @@ func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 	app.retenir = false
 	root.size = Vector2i(1920, 1080)
 	await settle(4)
+
+## Image de l'expéditeur de la ligne de message dont le sujet est donné.
+func avatar_de(carte: Control, sujet: String) -> Control:
+	for l: Label in carte.find_children("ContinueProgressMessageTitle", "Label", true, false):
+		if l.text != sujet or l.is_queued_for_deletion(): continue
+		var ligne: Node = l
+		while ligne != null and ligne.find_child("ContinueProgressMessageAvatar", true, false) == null: ligne = ligne.get_parent()
+		return ligne.find_child("ContinueProgressMessageAvatar", true, false) as Control if ligne != null else null
+	return null
+
+## Pendant l'avance, plus de ligne « Arrêt prévu : … » (refus de Léo, 04/12) : la ligne du motif n'est pas à l'écran.
+func sans_ligne_arret(fenetre: Control) -> bool:
+	return not fenetre.detail.is_visible_in_tree()
+
+## Une fois arrêté : le motif de l'arrêt donné par le moteur (meta.advanceUntilEvent.stop.detail), quand il y en a un,
+## est écrit et VISIBLE dans la fenêtre.
+var motifs_vus := 0
+func verifier_motif(fenetre: Control, quand: String) -> void:
+	var info: Variant = app.model.get("meta", {}).get("advanceUntilEvent")
+	var stop: Variant = info.get("stop") if info is Dictionary else null
+	var motif := str(stop.get("detail", "")) if stop is Dictionary and stop.get("detail") != null else ""
+	if motif.is_empty() or not fenetre.visible: return
+	var ok: bool = fenetre.detail.is_visible_in_tree() and fenetre.detail.text == motif and fenetre.detail.get_visible_line_count() >= fenetre.detail.get_line_count()
+	check(ok, "Arrivée (%s) : motif de l'arrêt visible en entier (« %s » / « %s »)" % [quand, fenetre.detail.text, motif])
+	if ok: motifs_vus += 1
 
 ## Calque du guide des premiers pas (ui/immersive08/gabi_guidage.gd).
 func gabi() -> Control:
