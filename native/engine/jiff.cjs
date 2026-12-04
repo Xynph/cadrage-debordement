@@ -268,7 +268,7 @@ function factory(){
   let count=[...used].filter(x=>yes(players.get(x))).length;
   const swap=(list,i,eligible)=>{
    const current=players.get(list[i]);if(!current||yes(current))return false;
-   const options=c.players.filter(p=>!p.injury&&!used.has(p.id)&&yes(p)&&eligible(p,i)&&!released(p));
+   const options=c.players.filter(p=>clubMatchEligible(p)&&!used.has(p.id)&&yes(p)&&eligible(p,i)&&!released(p));
    if(!options.length)return false;
    const best=options.sort((a,b)=>(typeof niveauMatch==='function'?niveauMatch(b):b.rating||0)-(typeof niveauMatch==='function'?niveauMatch(a):a.rating||0)||(a.id<b.id?-1:1))[0];
    used.delete(list[i]);used.add(best.id);list[i]=best.id;count++;return true;
@@ -325,7 +325,8 @@ function factory(){
  function project(){
   const s=state();if(!s||!active(s))return {available:false,applies:false};
   const c=s.clubs[s.club],league=leagueOf(s,s.club),row=s.jiff.counts[s.club]||[0,0],st=standing(s,s.club);
-  const ids=[...(s.lineup||[]),...(s.reserves||[])].filter(Boolean);
+  const eligible=new Set(c.players.filter(clubMatchEligible).map(p=>p.id));
+  const ids=[...(s.lineup||[]),...(s.reserves||[])].filter(id=>s.live?Boolean(id):eligible.has(id));
   const current=countSheet(s,c,ids),twice=st?doublon(s,c,st.nextDate,new Set(ids)):0;
   const squad=c.players.map(p=>({id:p.id,jiff:isJiff(s,p),qualified:!!st&&(st.kind==='eqp'?isEqp(p):isJiff(s,p)),centreSeasons:entry(s,p)[1],licenceSeasons:entry(s,p)[2]}));
   const academy=academyOf(s,s.club).map(p=>({id:p.id,jiff:isJiff(s,p),centreSeasons:entry(s,p)[1],seasonsToStatus:isJiff(s,p)?0:Math.max(0,3-entry(s,p)[1])}));

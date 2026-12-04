@@ -172,7 +172,7 @@ module.exports=function positionAptitudes(){
  // Reserve a complete matching of the six designated front-row shirts before
  // greedy selection can use one of those specialists as an emergency back.
  function availablePool(team){
-  let pool=team.players.filter(p=>!p.injury);
+  let pool=team.players.filter(clubMatchEligible);
   if(typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)){
    const fixture=CDWorldCareer.fixtures(S).find(f=>f.homeId===team.id||f.awayId===team.id);if(fixture)pool=pool.filter(p=>!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date));
   }
