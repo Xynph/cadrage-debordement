@@ -219,7 +219,7 @@ static func _compare_secondary(left: Array, right: Array) -> int:
 
 static func sort_value(player: Dictionary, key: String) -> Variant:
 	if key == "Note au poste":
-		# Lettre MONTRÉE au poste choisi, puis familiarité (à égalité : identifiant, jamais le chiffre caché) ; inconnues en dernier.
+		# Lettre MONTRÉE au poste choisi, puis familiarité (à égalité : le nom, jamais le chiffre caché) ; inconnues en dernier.
 		var e := float(player.get("notePoste", -1.0))
 		if e < 0.0: return null
 		return e * 100.0 + float(player.get("familiarite", 0))
@@ -267,16 +267,17 @@ static func ordered_players(source: Array, reading: Dictionary, season: int) -> 
 	var result := U.players(source,filtering,season)
 	var key := str(reading.get("sort","Poste"))
 	var descending: bool = reading.get("descending",false)
+	# À valeurs égales : le nom (donnée affichée), puis l'identifiant (stabilité seulement).
 	result.sort_custom(func(a: Dictionary,b: Dictionary):
 		var left: Variant = sort_value(a,key)
 		var right: Variant = sort_value(b,key)
-		if left == null and right == null: return str(a.get("id","")) < str(b.get("id",""))
+		if left == null and right == null: return Notation.nom_avant(a,b)
 		if left == null: return false
 		if right == null: return true
 		if key == "Autres postes":
 			var comparison := _compare_secondary(left,right)
-			if comparison == 0: return str(a.get("id","")) < str(b.get("id",""))
+			if comparison == 0: return Notation.nom_avant(a,b)
 			return comparison > 0 if descending else comparison < 0
-		if left == right: return str(a.get("id","")) < str(b.get("id",""))
+		if left == right: return Notation.nom_avant(a,b)
 		return left > right if descending else left < right)
 	return result

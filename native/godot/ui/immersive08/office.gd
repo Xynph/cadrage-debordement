@@ -831,12 +831,9 @@ static func recruitment_spotlight(model: Dictionary) -> Dictionary:
 		var available_a: bool = a.get("available", false)
 		var available_b: bool = b.get("available", false)
 		if available_a != available_b: return available_a
-		var av: Variant = G.knowledge_sort_value(a,"rating")
-		var bv: Variant = G.knowledge_sort_value(b,"rating")
-		if av == null or bv == null:
-			if av != bv: return av != null
-		elif av != bv: return av > bv
-		return str(a.id) < str(b.id))
+		# Lettre de Niveau MONTRÉE (inconnue en dernier), puis le nom : jamais la valeur cachée.
+		var Staff: Script = load("res://ui/notation_staff.gd")
+		return Staff.avant_lettre(Staff.rang_tri(a, "rating", false, model), Staff.rang_tri(b, "rating", false, model), a, b))
 	var heading := "Priorité de recrutement" if need.get("need", false) else "Poste à surveiller"
 	var empty_title := "Aucune piste sur le marché" if market.is_empty() or position.is_empty() else "Aucune piste au poste suivi"
 	return {

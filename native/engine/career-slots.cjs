@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { checkProfileSize, createStore } = require('./profile-safety.cjs');
-const { materialize } = require('./model-delta.cjs');
+const { materialize, TEXTS } = require('./model-delta.cjs');
 
 const CAREER_KEYS = ['bdt-v1', 'bdt-backup-v1', 'bdt-before-import', 'bdt-recovery-invalid', 'bdt-backup-development', 'bdt-backup-economy', 'bdt-matchday-pending', 'bdt-exported-at'];
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -63,6 +63,17 @@ function slotDir(dataDir, id) {
   const stat = fs.existsSync(target) ? fs.lstatSync(target) : null;
   if (!stat || !stat.isDirectory() || stat.isSymbolicLink()) refusal('carrière introuvable.');
   return target;
+}
+function readSlot(source, id) {
+  const slot = JSON.parse(fs.readFileSync(path.join(source, 'carriere.json'), 'utf8'));
+  if (slot.version !== 1 || slot.id !== id || typeof slot.store?.['bdt-v1'] !== 'string') refusal('carrière rangée illisible ; elle est conservée.');
+  return slot;
+}
+// Un import reste possible si la carrière rangée a été supprimée ou ne peut plus être lue.
+function archivedCareer(dataDir, id) {
+  if (!id) return null;
+  try { const slot = readSlot(slotDir(dataDir, id), id); return { text: slot.store['bdt-v1'], seed: slot.seed }; }
+  catch { return null; }
 }
 function hasActive(dataDir) {
   const saved = readProfile(dataDir);
@@ -120,8 +131,7 @@ function stash(dataDir) {
 function restore(dataDir, id) {
   const source = slotDir(dataDir, id);
   if (hasActive(dataDir)) refusal('une carrière est déjà ouverte.');
-  const slot = JSON.parse(fs.readFileSync(path.join(source, 'carriere.json'), 'utf8'));
-  if (slot.version !== 1 || slot.id !== id || typeof slot.store?.['bdt-v1'] !== 'string') refusal('carrière rangée illisible ; elle est conservée.');
+  const slot = readSlot(source, id);
   const saved = readProfile(dataDir) || { protocol: 1, seed: slot.seed, clock: slot.clock, store: {} };
   writeAtomic(path.join(dataDir, 'donnees.json'),
     JSON.stringify({ ...saved, seed: slot.seed, clock: slot.clock, store: { ...saved.store, ...slot.store } }),
@@ -179,11 +189,22 @@ function command(request, host) {
       throw error;
     }
     host.bridge = host.create(host.options);
-    return { ...current(), reopened: true };
+    const result = current();
+    if (action === 'new') {
+      if (stashed) host.archivedOnExit = stashed;
+    } else {
+      // Revenir à la carrière qu'on vient de ranger en annulant la création conserve la lecture du Journal.
+      if (!stashed && payload.id === host.archivedOnExit && result.ok && result.model?.club) {
+        result.model.meta.careerReloadUnchanged = true;
+        delete result.model[TEXTS]; // Le texte de la projection précède l'ajout de cet accusé.
+      }
+      host.archivedOnExit = null;
+    }
+    return { ...result, reopened: true };
   } catch (error) {
     // Profil refusé (illisible, trop volumineux) : les carrières rangées restent listées.
     const attempt = (read, fallback) => { try { return read(); } catch { return fallback; } };
     return { id, ok: false, model: null, error: error.message, careerSlots: { active: attempt(() => active(dataDir), null), saved: attempt(() => list(dataDir), []) } };
   }
 }
-module.exports = { CAREER_KEYS, list, active, stash, restore, remove, summarize, command };
+module.exports = { CAREER_KEYS, list, active, stash, restore, remove, summarize, command, archivedCareer };
