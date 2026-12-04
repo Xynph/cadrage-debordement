@@ -51,8 +51,11 @@ function factory(){
  for(const c of centers)replenish(s,c);setupLeague(s);setupAccession(s);ensureOffice(s);
  }
  function recruit(s,id,offer){const st=s.v76Scouting,manager=own(s),source=s.nativeAcademy.centers.find(c=>c.id!==manager.id&&st.scouted.includes(c.id)&&pool(s,c).some(p=>p.id===id));if(!source||!Number.isInteger(offer)||offer<0||offer>500000||st.recruited.length>=3)return false;const division=worldTopology(s)?'monde':s.v75Movement.elite.includes(source.id)?'elite':'accession',c={id:source.id,division,slot:worldTopology(s)?source.clubId:s.v75Movement[division].indexOf(source.id)},p=pool(s,source).find(p=>p.id===id),dest=center(s,manager.id);if(!CDEspoirsScoutingV76.available(s,c).some(p=>p.id===id)||pool(s,dest).length>=([1,2,3].includes(s.academyGroupPolicy)?75:40)||offer<CDEspoirsScoutingV76.price(s,c,p).minimum||offer>st.budgets[manager.id])return false;setPool(s,source,pool(s,source).filter(q=>q.id!==id));pool(s,dest).push(p);st.budgets[manager.id]-=offer;st.spent+=offer;st.recruited.push({playerId:id,name:p.name,from:source.id,to:manager.id,fee:offer,season:s.season,potential:p.dev.potential});return true;}
+ // Prêts de la saison (tous bureaux du manager) : rendus à la clôture (returnLoans) ; lus aussi par la projection de
+ // juillet du directeur sportif et du courrier (prolongations-staff.cjs).
+ function dueLoans(s){return [s.v78to81,...Object.values(s.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.season===s.season);}
  function loanReturnPlan(s){
-  const loans=[s.v78to81,...Object.values(s.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.season===s.season),seen=new Set();
+  const loans=dueLoans(s),seen=new Set();
   for(const l of loans){if(seen.has(l.id)||!s.clubs[l.from]||!s.clubs[l.to]||l.from===l.to||s.clubs[l.from].players.some(p=>p.id===l.id)||!s.clubs[l.to].players.some(p=>p.id===l.id))throw Error('Formation : retour de prêt invalide, joueur absent ou dupliqué.');seen.add(l.id);}
   for(const from of new Set(loans.map(l=>l.from))){const c=s.clubs[from],outgoing=new Set(loans.filter(l=>l.to===from).map(l=>l.id)),incoming=loans.filter(l=>l.from===from).map(l=>s.clubs[l.to].players.find(p=>p.id===l.id));
    const projected=c.players.filter(p=>!outgoing.has(p.id)).concat(incoming),kept=s.phase==='ended'?projected.filter(p=>p.contractEnd>s.season&&p.age+1<(p.dev?.retireAge??100)):projected;
@@ -60,7 +63,7 @@ function factory(){
   }return loans;
  }
  function returnLoans(s){const loans=loanReturnPlan(s),players=new Map(loans.map(l=>[l.id,s.clubs[l.to].players.find(p=>p.id===l.id)]));for(const l of loans)s.clubs[l.to].players=s.clubs[l.to].players.filter(p=>p.id!==l.id);for(const l of loans)s.clubs[l.from].players.push(players.get(l.id));return true;}
- g.CDNativeAcademy={validate,active,worldTopology,minutes,juniorResults,homeUnion,fee,scale,own,roster,name,target,setupLeague,setupAccession,registerAccession,recruit,returnLoans,stateFor:st=>typeof S!=='undefined'&&active(S)&&S.v74Accession===st?S:null};
+ g.CDNativeAcademy={validate,active,worldTopology,minutes,juniorResults,homeUnion,fee,scale,own,roster,name,target,setupLeague,setupAccession,registerAccession,recruit,returnLoans,dueLoans,stateFor:st=>typeof S!=='undefined'&&active(S)&&S.v74Accession===st?S:null};
  function advance(s){if(!active(s)||worldTopology(s))return;for(const c of s.nativeAcademy.centers)replenish(s,c);CDEspoirsV73.advance(s);CDEspoirsAccessionV74.advance(s);for(let i=0;i<s.v73Espoirs.fixtures.length;i++)if(!s.v73Espoirs.fixtures[i])s.v73Espoirs.fixtures[i]=[];}
  function closeSeason(s){const n=s.nativeAcademy;if(!active(s)||n.lastClosed===s.season)return null;if(worldTopology(s)){
   if(typeof budgetCapturerCreditsAcademie==='function')budgetCapturerCreditsAcademie();

@@ -1,0 +1,85 @@
+{
+  "origine": "8e0272168f401482ae118c038627e3b830e70bcd",
+  "base": "69ee320f05e0ee3e6853fce24f20a8aeeb5ab88a57477437e47aeff0664afc83",
+  "date": "2028-07-01",
+  "actions": [
+    {
+      "c": "advance_day",
+      "p": {
+        "fromDate": "2028-07-01"
+      },
+      "k": 1794315600000,
+      "s": 2838593020,
+      "e": 2838593020,
+      "w": {
+        "weekStart": "2028-06-26",
+        "counts": {
+          "strength": 0,
+          "speed": 0,
+          "team": 0,
+          "skills": 0,
+          "kicking": 0,
+          "tactics": 0,
+          "video": 0,
+          "recovery": 0
+        },
+        "effects": {
+          "fatigue": 0,
+          "condition": 0,
+          "avants": 0,
+          "arrieres": 0,
+          "cohesion": 0,
+          "blessure": 0,
+          "moral": 0
+        },
+        "seances": [],
+        "season": 2,
+        "round": 45
+      },
+      "contrats": 2
+    },
+    {
+      "c": "advance_day",
+      "p": {
+        "fromDate": "2028-07-02"
+      },
+      "k": 1794315600000,
+      "s": 2838593020,
+      "e": 2354026032,
+      "w": {
+        "weekStart": "2028-06-26",
+        "counts": {
+          "strength": 0,
+          "speed": 0,
+          "team": 0,
+          "skills": 0,
+          "kicking": 0,
+          "tactics": 0,
+          "video": 0,
+          "recovery": 0
+        },
+        "effects": {
+          "fatigue": 0,
+          "condition": 0,
+          "avants": 0,
+          "arrieres": 0,
+          "cohesion": 0,
+          "blessure": 0,
+          "moral": 0
+        },
+        "seances": [],
+        "season": 2,
+        "round": 45
+      },
+      "contrats": 2
+    }
+  ],
+  "attendu": {
+    "graine": 2354026032,
+    "caisse": 7032700,
+    "aide": [
+      13000
+    ],
+    "grandLivre": "2a12d829975aebd7d7c88227442f11345c8df175b74adb4632d228b3ca7b3935"
+  }
+}

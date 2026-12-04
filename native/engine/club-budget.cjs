@@ -1243,7 +1243,9 @@ function budgetSemaine(forces,repere,c,rencontre,libelle,caisse=c.cash){
   // au-delà de l'enveloppe du propriétaire est réduit par des économies.
   repere:S.season+'|'+budgetSemaineNo(),gere:true,libelle,formation:budgetCentre(c),investissement:b.clubs[c.id].investissement||0,aideRelegation:b.clubs[c.id].aideRelegation||0,remboursement:b.clubs[c.id].remboursement||0,
   // Recettes déjà comptées et semaines comptées : retard sur le budget voté (manqueRecettes), dont le train de vie tient compte.
-  encaisse:k.recettes,ecoulees:ecoulees??0,derniereSemaine:(ecoulees??budgetSemaineNo())===semaines-1,
+  // Reliquat de l'aide de relégation à la dernière semaine : règles de contrats 3 et plus. Une journée écrite par main
+  // (marquée 2 ou sans marque) est rejouée avec son échéancier (versements égaux, journal-aide-relegation-main.json).
+  encaisse:k.recettes,ecoulees:ecoulees??0,derniereSemaine:contractRulesVersion()>=3&&(ecoulees??budgetSemaineNo())===semaines-1,
   // Clubs gérés d'un championnat encadré : l'excédent que vise leur budget n'est pas dépensé (le club joué fait ses propres choix).
   // Ailleurs, gestion par défaut (GESTION_DEFAUT) ; le club joué ne dépense pas en train de vie ce qui le ferait finir dans le rouge (plancher).
   marge:c.id===S.club?0:Math.max(0,nativeClubBudget.objectifGestion(forces,c.id,b.clubs[c.id].type)??0),objectif:c.id===S.club?null:nativeClubBudget.objectifGestion(forces,c.id,b.clubs[c.id].type),plancher:c.id===S.club?0:null,depense,classement:repere.classement[c.id]||null,

@@ -222,10 +222,23 @@ function dsContratsMouvements(){
  }
  return {sorties,arrivees};
 }
+// Prêts de la saison rendus à la clôture (CDNativeAcademy.returnLoans) : les prêtés du club reviennent, ceux qu'il
+// accueille repartent.
+function dsContratsPrets(){
+ const prets=typeof CDNativeAcademy!=='undefined'&&typeof CDNativeAcademy.dueLoans==='function'?CDNativeAcademy.dueLoans(S):[];
+ const partants=new Set(prets.filter(l=>l.to===S.club&&l.from!==S.club).map(l=>l.id)),vus=new Set(),revenants=[];
+ for(const l of prets){
+  if(l.from!==S.club||l.to===S.club||vus.has(l.id))continue;
+  vus.add(l.id);
+  const p=S.clubs[l.to]?.players.find(q=>q.id===l.id);
+  if(p)revenants.push(p);
+ }
+ return {partants,revenants};
+}
 function dsContratsProjection(mouvements=dsContratsMouvements()){
- const restants=[];
- for(const p of club().players){
-  if(mouvements.sorties.has(p.id)||p.espoirLoan||!Number.isFinite(p.contractEnd)||p.contractEnd<=S.season)continue;
+ const restants=[],prets=dsContratsPrets();
+ for(const p of club().players.concat(prets.revenants)){
+  if(mouvements.sorties.has(p.id)||prets.partants.has(p.id)||p.espoirLoan||!Number.isFinite(p.contractEnd)||p.contractEnd<=S.season)continue;
   const q=dsContratsJoueurProjete(p,dsContratsSalaireSuivant(p));
   if(q.age<(p.dev?.retireAge??40))restants.push(q);
  }
