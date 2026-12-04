@@ -70,7 +70,7 @@ static func _liste(ctx: Dictionary, parent: Node, colonnes: Array, elements: Arr
 		tries.sort_custom(func(x: Variant, y: Variant):
 			var vx: Variant = cle_tri.call(x, k)
 			var vy: Variant = cle_tri.call(y, k)
-			if vx == vy: return false
+			if vx == vy: return V.nom_avant(x, y)
 			if vx == null: return false
 			if vy == null: return true
 			return (vx > vy) if desc else (vx < vy))

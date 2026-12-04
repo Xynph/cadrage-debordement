@@ -7,6 +7,7 @@ module.exports=function nativeConfirmMatchResult(){
  }else if(S.worldMode?.day!==undefined){
   if(S.worldMode.resultConfirmed)throw Error('Le résultat est déjà confirmé.');
   if(!S.live?.finished)throw Error('Termine le match avant de valider le résultat.');
+  CDWorldCareer.purgeConfirmedSuspensions(S);
   S.worldMode.resultConfirmed=true;view='dashboard';
   if(typeof CDMultiplex!=='undefined'&&CDMultiplex.persist)CDMultiplex.persist(S);
  }else{

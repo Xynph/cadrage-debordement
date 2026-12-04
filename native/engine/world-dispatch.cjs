@@ -30,6 +30,7 @@ module.exports=function worldDispatcher(editions,makeCareer){
   nextOpening:onState('nextOpening'),clubReleaseOn:onState('clubReleaseOn'),clubReleaseFrom:onState('clubReleaseFrom'),clearReleasedSlots:onState('clearReleasedSlots'),
   enableDaily:s=>{if(edition(s))current(s).enableDaily(s);},
   dailyStatus:onState('dailyStatus'),feuilleStatus:onState('feuilleStatus'),advanceDay:onState('advanceDay'),
+  purgeDailySuspensions:onState('purgeDailySuspensions'),purgeConfirmedSuspensions:onState('purgeConfirmedSuspensions'),
   // Météo annoncée la veille du match du club (world-career.cjs) ; null hors carrière Monde.
   ...Object.fromEntries(['fixerMeteo','meteoAnnoncee','meteoMatch','meteoPrevue'].map(name=>[name,(s,...args)=>s&&edition(s)?current(s)[name](s,...args):null])),
   // Bonus d'une rencontre (dilemme de fin de match, match-bonus.cjs) ; null hors carrière Monde.

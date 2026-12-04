@@ -151,10 +151,10 @@ static func ordre(proj: Dictionary, i: int) -> Dictionary:
 		var actuelle := note_groupe(e.p, numeros)
 		var age_aujourdhui := int(e.age) - decalage if int(e.age) >= 0 else -1
 		var note := note_future(actuelle, age_aujourdhui, note_globale(e.p), potentiel(e.p), decalage)
-		# Ordre = lettre MONTRÉE (estimation du staff), puis familiarité, puis identifiant : jamais la note cachée.
+		# Ordre = lettre MONTRÉE (estimation du staff), puis familiarité, puis le nom : jamais la note cachée.
 		var rang := Notation.rang_lettre(lettre_poste(proj.get("model", Notation.modele), e.p, numeros, note, niveau)) if note >= 0.0 else -1.0
 		liste.append({"e": e, "note": note, "rang": rang, "actuelle": actuelle, "niveau": niveau, "depanne": niveau == Familiarite.DEPANNE})
-	liste.sort_custom(func(a: Dictionary, b: Dictionary): return a.rang > b.rang or (a.rang == b.rang and (a.niveau > b.niveau or (a.niveau == b.niveau and str(a.e.p.get("id", "")) < str(b.e.p.get("id", ""))))))
+	liste.sort_custom(func(a: Dictionary, b: Dictionary): return a.rang > b.rang or (a.rang == b.rang and (a.niveau > b.niveau or (a.niveau == b.niveau and Notation.nom_avant(a.e.p, b.e.p)))))
 	var profondeur_max: int = numeros.size() * 3
 	var gardes: Array = []
 	for item: Dictionary in liste:

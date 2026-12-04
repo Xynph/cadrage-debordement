@@ -63,7 +63,8 @@ static func piste(app: Control, id: String) -> Dictionary:
 		if not p is Dictionary: continue
 		var stade := str(p.get("knowledge", {}).get("stage", "")) if p.get("knowledge") is Dictionary else ""
 		var valeur := {"deep": 2, "observed": 1}.get(stade, 0) as int
-		if valeur > rang or (valeur == rang and _note_marche(p, _poste(p)) > _note_marche(meilleur, _poste(meilleur))):
+		# À stade égal : la lettre au poste MONTRÉE, puis le nom (jamais la note cachée).
+		if valeur > rang or (valeur == rang and Notation.avant_lettre(_rang_marche(app, p), _rang_marche(app, meilleur), p, meilleur)):
 			rang = valeur
 			meilleur = p
 	return meilleur
@@ -87,15 +88,10 @@ static func _equivalents(numero: int) -> Array:
 		if POSTES[i] == POSTES[numero - 1]: liste.append(i + 1)
 	return liste
 
-## Valeur cachée d'un joueur du marché au poste (tri et rang seulement, jamais affichée) : note au poste publiée, sinon
-## milieu de la fourchette de niveau. À l'écran : `Notation.lettre_poste` (lettre estimée, double tant qu'il est à observer).
-static func _note_marche(p: Dictionary, numero: int) -> float:
+## Rang de la lettre MONTRÉE d'un joueur du marché à son poste principal (`Notation.lettre_poste`, estimation du staff) ; -1 si inconnue.
+static func _rang_marche(app: Control, p: Dictionary) -> float:
 	if p.is_empty(): return -1.0
-	var notes: Variant = p.get("positionRatings")
-	if notes is Dictionary and _nombre(notes.get(str(numero))): return float(notes.get(str(numero)))
-	var b := K.bounds(p, "rating")
-	if not b.is_empty(): return (float(b.min) + float(b.max)) / 2.0
-	return -1.0
+	return Notation.rang_lettre(Notation.lettre_poste(app.model, p, _poste(p), false))
 
 ## Joueurs de notre effectif à ce poste (principal ou secondaire, postes équivalents compris), du meilleur au moins bon.
 static func comparaison(app: Control, numero: int) -> Array:

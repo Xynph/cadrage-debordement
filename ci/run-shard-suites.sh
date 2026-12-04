@@ -250,6 +250,9 @@ budget() {
     tests/pack-repli-monde.cjs) echo 300s ;;
     # Reprise avant le match (#836) : plusieurs carrières Monde rechargées en plein match et matchs rejoués, 83 s en local, 180 s dépassées en CI.
     tests/reprise-avant-match.cjs) echo 600s ;;
+    # Ancien journal et dimanche sans séance (#1515) : sélectionneur seul joué jour par jour jusqu'au 3 novembre, puis deux
+    # reprises ; 150 s en local.
+    tests/reprise-journal-suspendus-dimanche.cjs) echo 600s ;;
     # Journal d’avant l’alignement des rôles du staff (#1512) : une vraie partie chargée cinq fois (fixture), 65 s en local.
     tests/reprise-journal-roles-staff.cjs) echo 420s ;;
     # Ancien journal dont un « Continuer » franchit une semaine : carrière Monde jouée jusqu'à une semaine sans match

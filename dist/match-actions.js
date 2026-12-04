@@ -379,7 +379,7 @@ function staffSheetBetter(){
   const y=own.players.find(p=>p.id===id);if(!y)return null;
   if(fatigues.has(i))return prevu.has(i)?[prevu.get(i)]:[];
   const note=staffSlotNote(judges,y,i),natif=spec(y,i);
-  return own.players.filter(x=>!x.injury&&!on.has(x.id)&&!bleus.has(x.id)&&slotEligible(x,i)&&(!aptitudes||aptitudes.rating(x,i)>=40)&&(spec(x,i)!==natif?!natif:staffSlotNote(judges,x,i)>note)&&admis(x,y,i)).map(x=>x.id);
+  return own.players.filter(x=>clubMatchEligible(x)&&!on.has(x.id)&&!bleus.has(x.id)&&slotEligible(x,i)&&(!aptitudes||aptitudes.rating(x,i)>=40)&&(spec(x,i)!==natif?!natif:staffSlotNote(judges,x,i)>note)&&admis(x,y,i)).map(x=>x.id);
  });
 }
 // Avis du staff sur la feuille du manager : feuille que le staff composerait (sa perception, sans les choix du

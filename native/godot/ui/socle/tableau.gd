@@ -27,6 +27,8 @@ const SurvolLigne = preload("res://ui/survol_ligne.gd")
 
 var colonnes: Array = []
 var cle := "id"
+## Départage à valeur égale (04/12/2026) : Callable(ligne) -> texte AFFICHÉ (le nom) ; l'identifiant ne sert qu'ensuite.
+var depart := Callable()
 var tri_colonne := ""
 var tri_decroissant := false
 var groupe_de := Callable()
@@ -135,6 +137,7 @@ func _ordonner(lignes: Array) -> Array:
 	for i in lignes.size():
 		var v: Variant = valeur.call(lignes[i])
 		var id := str(lignes[i].get(cle, ""))
+		if depart.is_valid(): id = J.plier(depart.call(lignes[i])) + "" + id
 		if v == null or (v is String and v.is_empty()): inconnus.append([id, i])
 		elif v is int or v is float: connus.append([float(v), id, i])
 		else: connus.append([J.plier(v), id, i])

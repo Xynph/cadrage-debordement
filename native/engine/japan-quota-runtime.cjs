@@ -160,9 +160,9 @@ function factory(eligibility){
    const available=registrationIds(S,c),team={...c,players:c.players.filter(p=>available.has(p.id))};
    let normal=originalBuild(team,preferred,preferredBench);
    if(nominations(S,c,normal.lineup,normal.bench))return normal;
-   const favorites=[...preferred,...preferredBench],picks=team.players.filter(p=>!p.injury);
+   const favorites=[...preferred,...preferredBench];
    const slots=Array.from({length:23},(_,slot)=>({
-    slot,starter:slot<15,candidates:picks.filter(p=>slot<15?slotEligible(p,slot):benchEligible(p,slot-15))
+    slot,starter:slot<15,candidates:team.players.filter(p=>(slot<15?slotEligible(p,slot):benchEligible(p,slot-15))&&clubMatchEligible(p))
      .map(p=>({...classified(S,p),rank:fitScore(p)+(favorites[slot]===p.id?1000:0)}))
    }));
    if(slots.every(s=>s.candidates.length)){
