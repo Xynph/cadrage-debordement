@@ -35,7 +35,25 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		var ecran := str(mail.get("ecran",""))
 		var joueur := str(mail.get("joueur","")) if mail.get("joueur") is String else ""
 		var affaire := str(mail.get("affaireId","")) if mail.get("affaireId") is String else ""
-		D.button(card,_action_rect(0,top),ClubMail.caption(ecran, affaire),Callable(Canvas, "_open_related").bind(app, message, ClubMail.open_screen.bind(app, ecran, joueur, affaire)),not ClubMail.awaiting(app.model, mail),"arrow",false,app.accent,"InboxClubMailOpen")
+		var caption := ClubMail.caption(ecran, affaire)
+		var ouverture := ClubMail.open_screen.bind(app, ecran, joueur, affaire)
+		var indisponible := false
+		if ecran == "fiche" and mail.get("type") == "precontrat_signe" and not joueur.is_empty():
+			var effectif: Array = app.model.get("squad", [])
+			if not effectif.any(func(p: Dictionary) -> bool: return str(p.get("id", "")) == joueur):
+				var dossier: Dictionary = load("res://ui/prospect_profile.gd").projected_person(app, "interclub", joueur)
+				var acheteur: Variant = mail.get("club")
+				var employeur: Variant = dossier.get("clubId")
+				var preteur: Variant = dossier.get("loanFromClubId")
+				var club_actuel: Variant = app.model.get("club", {}).get("id")
+				var prete_par_le_club: bool = preteur != null and club_actuel != null and int(preteur) == int(club_actuel)
+				if employeur != null and (acheteur == null or int(employeur) == int(acheteur) or prete_par_le_club):
+					ouverture = Callable(load("res://ui/dossier_adverse.gd"), "ouvrir").bind(app, joueur, str(dossier.name))
+				else:
+					caption = "Joueur parti du club"
+					indisponible = true
+		var action := D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, ouverture),not ClubMail.awaiting(app.model, mail),"" if indisponible else "arrow",false,app.accent,"InboxClubMailOpen")
+		action.disabled = indisponible
 	elif message.get("calendar_notice", {}).get("status") == "pending":
 		var recalibrate := D.button(card,_action_rect(0,top),"Recaler la préparation",
 			_choose_calendar_preparation.bind(app,card,message.id,"recalibrate"),true,"calendar",false,app.accent,"InboxRecalibratePreparation")
@@ -96,7 +114,7 @@ static func _open_international(app: Control, event: Dictionary) -> void:
 		return
 	app.management_ui.international_section = "offers" if event.action == "national_job" else "callups"
 	if _has_match_sheet(app, event): app.management_ui.international_section = "sheet"
-	if event.get("offerExpired", false):
+	if event.get("offerExpired", false) or (event.action == "national_job" and str(event.get("nation", "")).is_empty()):
 		app.management_ui.international_nation = ""
 		app.management_ui.international_cible = ""
 		var lecture: Dictionary = app.management_ui.get("international", {})

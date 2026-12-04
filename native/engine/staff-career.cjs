@@ -43,8 +43,12 @@ function factory(){
   return 'support';
  }
  const originalRole=(s,title)=>completed(s)?completion.role(title):canonical(title);
+ // Rejeu d'un journal écrit avant l'alignement des rôles (#1512) sur un profil d'alors : rôles d'avant et aucun
+ // alignement le temps du rejeu (worker.cjs, resumeJournal) ; l'alignement suit le rejeu.
+ const rolesAnciens=()=>typeof nativeRolesAvantAlignement!=='undefined'&&nativeRolesAvantAlignement===true;
  const referenceRole=(s,title)=>completion.careerRole(title,originalRole(s,title));
- const initialRole=(s,p)=>p.sourceKind==='generated'?completion.role(p.role):referenceRole(s,p.role);
+ const roleCarriere=(s,title)=>rolesAnciens()?originalRole(s,title):referenceRole(s,title);
+ const initialRole=(s,p)=>p.sourceKind==='generated'?completion.role(p.role):roleCarriere(s,p.role);
  function previousReferenceRole(s,p){
   if(p.sourceKind!=='reference')return null;
   const row=sourceTeams(s).flatMap(c=>c.members).find(r=>r.id===p.sourceStaffId);
@@ -56,10 +60,10 @@ function factory(){
   for(const p of members)if(p.historical!==true)counts[resolve(p)]++;
   return counts;
  }
- const aligned=new WeakSet();
+ const aligned=new WeakSet(),annulations=new WeakMap();
  function alignRoles(s){
   const st=s?.staffCareer;
-  if(!active(s)||aligned.has(st)||!Array.isArray(s.clubs)||!Array.isArray(st.people)||
+  if(rolesAnciens()||!active(s)||aligned.has(st)||!Array.isArray(s.clubs)||!Array.isArray(st.people)||
    !st.people.every(Array.isArray)||!Array.isArray(st.targets))return;
   const source=sourceTeams(s),changes=new Map(),clubs=new Set();
   for(const c of source)for(const p of c.members){
@@ -67,21 +71,30 @@ function factory(){
    const before=originalRole(s,p.role),after=referenceRole(s,p.role);
    if(before!==after){changes.set(p.id,{before,after});clubs.add(c.id);}
   }
+  const undo={people:[],targets:[]};
   if(changes.size){
    for(const p of people(st))if(p?.sourceKind==='reference'){
     const change=changes.get(p.sourceStaffId);
-    if(change&&p.role===change.before)p.role=change.after;
+    if(change&&p.role===change.before){undo.people.push([p.id,p.role]);p.role=change.after;}
    }
    if(completed(s))for(const c of initialTeams(s,source)){
     if(!clubs.has(c.id))continue;
     const target=st.targets.find(t=>t?.clubId===c.id);
     const before=roleCounts(c.members,p=>completion.role(p.role));
     if(shape(target?.roles,ROLES)&&ROLES.every(r=>target.roles[r]===before[r])){
-     target.roles=roleCounts(c.members,p=>initialRole(s,p));
+     undo.targets.push([c.id,copy(target.roles)]);target.roles=roleCounts(c.members,p=>initialRole(s,p));
     }
    }
   }
+  if(undo.people.length||undo.targets.length)annulations.set(s,undo);
   aligned.add(st);
+ }
+ // Ce que l'alignement a changé dans cette carrière à son chargement (null : rien), puis son annulation exacte.
+ const annulationAlignement=s=>s&&annulations.has(s)?copy(annulations.get(s)):null;
+ function desaligner(s,undo){
+  const st=s.staffCareer,roles=new Map(undo.people),cibles=new Map(undo.targets);
+  for(const p of people(st))if(roles.has(p?.id))p.role=roles.get(p.id);
+  for(const t of st.targets)if(cibles.has(t?.clubId))t.roles=copy(cibles.get(t.clubId));
  }
  function event(s,kind,p,clubId=p.clubId){
   s.staffCareer.history.push({season:s.season,kind,id:p.id,clubId,name:p.name,role:p.role,appearanceId:p.appearanceId,appearanceAge:p.appearanceAge,age:p.age,sourcePlayerId:p.sourcePlayerId,...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceBuild===undefined?{}:{appearanceBuild:p.appearanceBuild}),amount:0});
@@ -231,7 +244,7 @@ function factory(){
    }else if(p.sourceKind==='reference'){
     // Saved names belong to the career: the current table of base names is not compared, nor is the name salt it gives a generated complement.
     const reference=references.get(p.sourceStaffId);
-    check(identity(p.sourceStaffId)&&p.sourcePlayerId===null&&p.id==='staff-career:reference:'+p.sourceStaffId&&p.appearanceId===p.sourceStaffId&&p.ageBasis!=='player-career'&&p.conversion===null&&p.generation===undefined&&reference&&reference.sourceKind!=='generated'&&reference.historical!==true&&p.role===referenceRole(s,reference.role)&&(!completed(s)||p.roleLabel===text(String(reference.role||LABELS[p.role]).slice(0,160)))&&int(p.level,45+hash(p.sourceStaffId+':level')%31,85)&&p.ageAtEntry===(int(reference.age,18,100)?reference.age:40+hash(reference.id+':age')%26)+p.entrySeason-1&&p.ageBasis===(int(reference.age,18,100)&&reference.ageEstimated!==true?'published-derived':'estimated'),'référence ou visage incohérent');
+    check(identity(p.sourceStaffId)&&p.sourcePlayerId===null&&p.id==='staff-career:reference:'+p.sourceStaffId&&p.appearanceId===p.sourceStaffId&&p.ageBasis!=='player-career'&&p.conversion===null&&p.generation===undefined&&reference&&reference.sourceKind!=='generated'&&reference.historical!==true&&p.role===roleCarriere(s,reference.role)&&(!completed(s)||p.roleLabel===text(String(reference.role||LABELS[p.role]).slice(0,160)))&&int(p.level,45+hash(p.sourceStaffId+':level')%31,85)&&p.ageAtEntry===(int(reference.age,18,100)?reference.age:40+hash(reference.id+':age')%26)+p.entrySeason-1&&p.ageBasis===(int(reference.age,18,100)&&reference.ageEstimated!==true?'published-derived':'estimated'),'référence ou visage incohérent');
    }
    else if(p.sourceKind==='generated'&&p.generation!==undefined){
     const g=p.generation;check(completed(s)&&shape(g,['policy','sourceId','base','function','country','nameSalt'])&&g.policy===completion.POLICY&&(g.sourceId===null||identity(g.sourceId))&&int(g.base,0,100)&&Object.hasOwn(completion.FUNCTIONS,g.function)&&typeof g.country==='string'&&/^[A-Z]{2}$/.test(g.country)&&int(g.nameSalt,0,9999),'origine du profil fictif invalide');
@@ -289,7 +302,7 @@ function factory(){
   else{check(p.age>=60,'retraite volontaire disponible à partir de 60 ans');retire(S,p,'voluntary-retirement');}
   prune(S);validate(S);return {staffCareerAction:{command,staffId:id,fee:0,salary:0,financialPolicy:FINANCE}};
  }
-  return {initialize,captureRetirement,advance,alignRoles,previousReferenceRole,validate,project,execute,installHooks:()=>true};
+  return {initialize,captureRetirement,advance,alignRoles,annulationAlignement,desaligner,previousReferenceRole,validate,project,execute,installHooks:()=>true};
 }
 // Only trusted local function source is composed here; no save/request text is evaluated.
 const serializedFactory=Function('return ('+factory.toString().replace('function staffCompletionPolicy(){return null;}',require('./staff-completion.cjs').factory.toString())+')')();

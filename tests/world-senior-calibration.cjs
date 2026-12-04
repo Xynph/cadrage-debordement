@@ -17,6 +17,19 @@ const roleNote = vm.runInNewContext(rugby.slice(0, rugby.indexOf('function slotE
   focusedBonus: () => 0,
 });
 
+// Niveau du XV : les meilleurs à chaque poste de départ (les piliers gauche et droit comptent chacun pour un).
+const game = fs.readFileSync(path.join(repo, 'dist/game.js'), 'utf8');
+const liste = nom => vm.runInNewContext(game.match(new RegExp('const ' + nom + '=(\\[[^\\]]*\\])'))[1]);
+const POS = liste('POS'), FAMILIES = liste('FAMILIES');
+function niveauXv(roster) {
+  const libres = [...roster].sort((a, b) => b.rating - a.rating);
+  const retenus = FAMILIES.map((family, slot) => {
+    const index = libres.findIndex(player => family === 0 ? player.pos === POS[slot] : FAMILIES[POS.indexOf(player.pos)] === family);
+    return index < 0 ? null : libres.splice(index, 1)[0];
+  }).filter(Boolean);
+  return Math.round(10 * retenus.reduce((sum, player) => sum + player.rating, 0) / retenus.length) / 10;
+}
+
 const profile = model => path.join(model.meta.dataDir, 'donnees.json');
 const state = model => JSON.parse(JSON.parse(fs.readFileSync(profile(model))).store['bdt-v1']);
 const players = career => career.clubs.flatMap(club => club.players);
@@ -52,6 +65,7 @@ test('Le nouveau Monde Champ distingue les dix meilleurs et calibre son ouvreur 
       const roster = created.clubs[id].players.filter(p => !p.id.startsWith('depth-'));
       const expected = Math.round(10 * roster.reduce((sum, player) => sum + player.rating, 0) / roster.length) / 10;
       assert.equal(preview[id].startingRoster.average, expected, 'Effectif de création ' + id);
+      assert.equal(preview[id].startingRoster.xv, niveauXv(roster), 'XV de création ' + id);
     }
     const elite = players(created).filter(player => player.rating > 90 && roleNote(player) > 90);
     assert.ok(elite.length >= 10, `Dix profils doivent dépasser 90 sur les deux notes, trouvé ${elite.length}`);
