@@ -1,0 +1,10 @@
+tests/demande-unique-recrue.cjs
+tests/demande-unique-journal-main.cjs
+tests/affaires-transferts.cjs
+tests/affaires-concurrence.cjs
+tests/accord-libre-repris.cjs
+tests/bilan-recrue.cjs
+tests/budget-transferts.cjs
+tests/calendrier-mutations.cjs
+tests/clauses-contrat.cjs
+tests/devis-libre-par-duree.cjs

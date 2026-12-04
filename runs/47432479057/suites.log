@@ -1,0 +1,256 @@
+::group::tests/demande-unique-recrue.cjs
+TAP version 13
+# Subtest: Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+ok 1 - Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+  ---
+  duration_ms: 36730.113849
+  type: 'test'
+  ...
+# Subtest: Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+ok 2 - Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+  ---
+  duration_ms: 21809.51465
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58547.620183
+CD_CPU_PROFILE suite=tests/demande-unique-recrue.cjs user_s=65.28 system_s=3.41 wall_s=59.13 cpu_pct=116% max_rss_kb=2616388
+PASS tests/demande-unique-recrue.cjs (59 s)
+::endgroup::
+::group::tests/demande-unique-journal-main.cjs
+::error file=tests/demande-unique-journal-main.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/affaires-transferts.cjs
+TAP version 13
+# Subtest: Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+ok 1 - Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+  ---
+  duration_ms: 2.116264
+  type: 'test'
+  ...
+# Subtest: Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+ok 2 - Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+  ---
+  duration_ms: 47696.532358
+  type: 'test'
+  ...
+# Subtest: Refus insultant, trois propositions au plus, abandon, budget et rallonge
+ok 3 - Refus insultant, trois propositions au plus, abandon, budget et rallonge
+  ---
+  duration_ms: 52428.174715
+  type: 'test'
+  ...
+# Subtest: Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+ok 4 - Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+  ---
+  duration_ms: 100248.736669
+  type: 'test'
+  ...
+# Subtest: Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+ok 5 - Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+  ---
+  duration_ms: 36615.374923
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 237002.058109
+CD_CPU_PROFILE suite=tests/affaires-transferts.cjs user_s=259.75 system_s=12.28 wall_s=237.65 cpu_pct=114% max_rss_kb=3531776
+PASS tests/affaires-transferts.cjs (238 s)
+::endgroup::
+::group::tests/affaires-concurrence.cjs
+TAP version 13
+# Subtest: Réglages de la concurrence et ancienne sauvegarde (sans rival ni surprises) toujours valide
+ok 1 - Réglages de la concurrence et ancienne sauvegarde (sans rival ni surprises) toujours valide
+  ---
+  duration_ms: 1.689591
+  type: 'test'
+  ...
+# Subtest: Concurrence : surprise déterministe, surenchère gagnante puis perdante, retrait, joueur pris ailleurs, pas de fuite
+ok 2 - Concurrence : surprise déterministe, surenchère gagnante puis perdante, retrait, joueur pris ailleurs, pas de fuite
+  ---
+  duration_ms: 77450.285016
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77460.339167
+CD_CPU_PROFILE suite=tests/affaires-concurrence.cjs user_s=82.74 system_s=4.22 wall_s=77.98 cpu_pct=111% max_rss_kb=2627172
+PASS tests/affaires-concurrence.cjs (78 s)
+::endgroup::
+::group::tests/accord-libre-repris.cjs
+TAP version 13
+# Subtest: Monde : la reprise conserve le salaire, la durée et la prime déjà acceptés
+ok 1 - Monde : la reprise conserve le salaire, la durée et la prime déjà acceptés
+  ---
+  duration_ms: 74559.371546
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74566.482712
+CD_CPU_PROFILE suite=tests/accord-libre-repris.cjs user_s=84.03 system_s=3.66 wall_s=75.14 cpu_pct=116% max_rss_kb=2605676
+PASS tests/accord-libre-repris.cjs (75 s)
+::endgroup::
+::group::tests/bilan-recrue.cjs
+TAP version 13
+# Subtest: Monde : signature libre, usage vérifié, indisponibilité, sauvegarde ancienne et reprise
+ok 1 - Monde : signature libre, usage vérifié, indisponibilité, sauvegarde ancienne et reprise
+  ---
+  duration_ms: 187089.989276
+  type: 'test'
+  ...
+# Subtest: Monde : achat différé, arrivée réellement exécutée et rôle non renseigné
+ok 2 - Monde : achat différé, arrivée réellement exécutée et rôle non renseigné
+  ---
+  duration_ms: 33590.178705
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 220689.673781
+CD_CPU_PROFILE suite=tests/bilan-recrue.cjs user_s=244.15 system_s=11.86 wall_s=221.33 cpu_pct=115% max_rss_kb=3639776
+PASS tests/bilan-recrue.cjs (222 s)
+::endgroup::
+::group::tests/budget-transferts.cjs
+TAP version 13
+# Subtest: Formule : exemple du GDD (Castres), plancher, plafond, matelas, refus et part des ventes
+ok 1 - Formule : exemple du GDD (Castres), plancher, plafond, matelas, refus et part des ventes
+  ---
+  duration_ms: 1.444611
+  type: 'test'
+  ...
+# Subtest: Rallonge (R3 bis) et report (R5) : montant demandé, décision du président, caisse limitante, report plafonné
+ok 2 - Rallonge (R3 bis) et report (R5) : montant demandé, décision du président, caisse limitante, report plafonné
+  ---
+  duration_ms: 0.816482
+  type: 'test'
+  ...
+# Subtest: Critère 9 : changer les valeurs du JSON change l’enveloppe sans modifier le code
+ok 3 - Critère 9 : changer les valeurs du JSON change l’enveloppe sans modifier le code
+  ---
+  duration_ms: 0.269025
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : enveloppe, refus, débits, matelas, président, recettes, saison, carrière antérieure
+ok 4 - Moteur Monde : enveloppe, refus, débits, matelas, président, recettes, saison, carrière antérieure
+  ---
+  duration_ms: 70714.324145
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : rallonge accordée, refusée (confiance, part, plafond), caisse limitante, report et changement de club
+ok 5 - Moteur Monde : rallonge accordée, refusée (confiance, part, plafond), caisse limitante, report et changement de club
+  ---
+  duration_ms: 67887.295737
+  type: 'test'
+  ...
+# Subtest: Critère 8 : carrière antérieure sans enveloppe : calculée à la lecture, sans erreur ni réécriture
+ok 6 - Critère 8 : carrière antérieure sans enveloppe : calculée à la lecture, sans erreur ni réécriture
+  ---
+  duration_ms: 33840.425954
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172455.894031
+CD_CPU_PROFILE suite=tests/budget-transferts.cjs user_s=186.80 system_s=9.78 wall_s=173.09 cpu_pct=113% max_rss_kb=2930596
+PASS tests/budget-transferts.cjs (173 s)
+::endgroup::
+::group::tests/calendrier-mutations.cjs
+::error file=tests/calendrier-mutations.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/clauses-contrat.cjs
+TAP version 13
+# Subtest: Clauses : trois niveaux multiples de la valeur, effet sur le salaire 2 / 4 / 7 %
+ok 1 - Clauses : trois niveaux multiples de la valeur, effet sur le salaire 2 / 4 / 7 %
+  ---
+  duration_ms: 1.665517
+  type: 'test'
+  ...
+# Subtest: Prime en plus : crans de 5, 10 et 15 % des salaires demandés, salaire minimum abaissé euro pour euro
+ok 2 - Prime en plus : crans de 5, 10 et 15 % des salaires demandés, salaire minimum abaissé euro pour euro
+  ---
+  duration_ms: 0.337333
+  type: 'test'
+  ...
+# Subtest: Clauses des clubs gérés et prix d’ouverture : déterministes, un joueur sur trois environ
+ok 3 - Clauses des clubs gérés et prix d’ouverture : déterministes, un joueur sur trois environ
+  ---
+  duration_ms: 8.520443
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : offre avec prime et clause, contre-offre, signature, clause payée par un club géré, sauvegarde
+ok 4 - Carrière Monde : offre avec prime et clause, contre-offre, signature, clause payée par un club géré, sauvegarde
+  ---
+  duration_ms: 34219.824992
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34247.69875
+CD_CPU_PROFILE suite=tests/clauses-contrat.cjs user_s=38.60 system_s=1.86 wall_s=34.39 cpu_pct=117% max_rss_kb=1246688
+PASS tests/clauses-contrat.cjs (34 s)
+::endgroup::
+::group::tests/devis-libre-par-duree.cjs
+TAP version 13
+# Subtest: Devis Monde : le cran de prime est chiffré, évalué et contrôlé pour chaque durée
+ok 1 - Devis Monde : le cran de prime est chiffré, évalué et contrôlé pour chaque durée
+  ---
+  duration_ms: 29255.124432
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29262.08746
+CD_CPU_PROFILE suite=tests/devis-libre-par-duree.cjs user_s=33.05 system_s=1.98 wall_s=29.79 cpu_pct=117% max_rss_kb=1729404
+PASS tests/devis-libre-par-duree.cjs (30 s)
+::endgroup::
