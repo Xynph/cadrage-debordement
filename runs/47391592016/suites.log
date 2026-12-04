@@ -1,0 +1,135 @@
+::group::tests/godot-national-reading-links.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATIONAL_READING_LINKS {"checks":14,"failures":[]}
+TAP version 13
+# Subtest: Convocations et classements : liens projetés, libellés et identifiants conservés
+ok 1 - Convocations et classements : liens projetés, libellés et identifiants conservés
+  ---
+  duration_ms: 1189.320539
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1194.858983
+CD_CPU_PROFILE suite=tests/godot-national-reading-links.cjs user_s=0.98 system_s=0.16 wall_s=1.22 cpu_pct=93% max_rss_kb=246380
+PASS tests/godot-national-reading-links.cjs (1 s)
+::endgroup::
+::group::tests/godot-rapport-recruteur.cjs
+RAPPORT_RECRUTEUR {"checks":257,"failures":[]}
+RAPPORT_RECRUTEUR {"checks":197,"failures":[]}
+TAP version 13
+# Subtest: Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+ok 1 - Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+  ---
+  duration_ms: 39633.482902
+  type: 'test'
+  ...
+# Subtest: Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+  ---
+  duration_ms: 183837.235668
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 223476.686752
+CD_CPU_PROFILE suite=tests/godot-rapport-recruteur.cjs user_s=271.84 system_s=16.42 wall_s=223.50 cpu_pct=128% max_rss_kb=1958780
+PASS tests/godot-rapport-recruteur.cjs (224 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-08-17 · ouverture
+Continuer : 2026-08-22 · international
+Parcours : nation USA, match du 2026-08-22
+Lettre du maillot du convoqué world:prem:190858 : avant survol A, après la fiche de son club A
+Lettres du convoqué world:prem:190858 (place 1) : maillot A, mini-fiche A ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A
+FEUILLE SELECTION 118 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 46435.190754
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46440.994519
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=50.83 system_s=4.64 wall_s=46.47 cpu_pct=119% max_rss_kb=1783884
+PASS tests/godot-feuille-selection.cjs (46 s)
+::endgroup::
+::group::tests/godot-prospect-profile.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROSPECT_PROFILE {"checks":26,"failures":[]}
+TAP version 13
+# Subtest: Dossiers prospect par source et identité, fenêtre métier préservée
+ok 1 - Dossiers prospect par source et identité, fenêtre métier préservée
+  ---
+  duration_ms: 1282.812398
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1288.396122
+CD_CPU_PROFILE suite=tests/godot-prospect-profile.cjs user_s=1.01 system_s=0.16 wall_s=1.31 cpu_pct=89% max_rss_kb=234032
+PASS tests/godot-prospect-profile.cjs (2 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 69054.941388
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69061.018923
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=74.07 system_s=4.72 wall_s=69.09 cpu_pct=114% max_rss_kb=1724124
+PASS tests/godot-recrutement-da.cjs (69 s)
+::endgroup::
+::group::tests/godot-menu-joueur-match.cjs
+MENU_JOUEUR minute 50 atteinte en 67 s
+MENU_JOUEUR file des consignes vidée : minute 70 -> 70 en 0 s
+MENU_JOUEUR remplacement demandé : minute 70, fini false, pause false, file 1, fenêtre false, couvert false, étape 1, attente false
+MENU_JOUEUR remplacement attendu : minute 72, fini false, pause false, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR remplacement parti : minute 70 -> 72 en 9 s (fini false, pause false, file 0, fenêtre false)
+MENU_JOUEUR changement affiché, match en pause : minute 74, fini false, pause true, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR 43 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-menu-joueur-match.cjs user_s=1065.89 system_s=29.42 wall_s=410.65 cpu_pct=266% max_rss_kb=2806808
+PASS tests/godot-menu-joueur-match.cjs (410 s)
+::endgroup::

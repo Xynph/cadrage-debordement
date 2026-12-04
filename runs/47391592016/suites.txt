@@ -1,0 +1,6 @@
+tests/godot-national-reading-links.cjs
+tests/godot-rapport-recruteur.cjs
+tests/godot-feuille-selection.cjs
+tests/godot-prospect-profile.cjs
+tests/godot-recrutement-da.cjs
+tests/godot-menu-joueur-match.cjs
