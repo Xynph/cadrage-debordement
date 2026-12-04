@@ -98,7 +98,13 @@ function stash(dataDir) {
   }
   const store = { ...saved.store };
   for (const key of CAREER_KEYS) delete store[key];
-  writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, store }), 'Écriture de sauvegarde impossible : ');
+  try {
+    writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, store }), 'Écriture de sauvegarde impossible : ');
+  } catch (error) {
+    // Profil non réécrit : la carrière reste ouverte, sa copie rangée est retirée pour ne pas la dédoubler.
+    try { fs.rmSync(target, { recursive: true, force: true }); } catch {}
+    throw error;
+  }
   for (const name of fs.readdirSync(dataDir)) if (SIDE_FILE(name)) fs.renameSync(path.join(dataDir, name), path.join(target, name));
   return id;
 }

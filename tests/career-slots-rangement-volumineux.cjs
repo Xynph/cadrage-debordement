@@ -35,6 +35,10 @@ test('réouverture d’une carrière rangée trop volumineuse alors qu’une aut
     const reouverture = commander('open', id);
     assert.equal(reouverture.ok, false);
     assert.equal(reouverture.error, VOLUMINEUSE);
+    tropGros = '';
+    // Rangement annulé : la carrière ouverte n'est pas dédoublée dans les carrières rangées.
+    const ranges = fs.readdirSync(path.join(jeu.dataDir, 'PrototypeGodot', 'Carrieres')).filter(nom => !nom.startsWith('.'));
+    assert.deepEqual(ranges, [id], 'seule la carrière rangée au départ reste dans Carrieres');
   } finally {
     fs.statSync = stat;
     try { host.bridge.close(); } finally { jeu.fermer(); }
