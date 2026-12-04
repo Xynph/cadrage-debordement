@@ -340,7 +340,7 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	haut.add_child(cadre_nom)
 	if not niveau.is_empty():
 		# Lettre du staff dans une pastille à sa couleur (comme l'Effectif), jamais le chiffre du moteur.
-		# Pastille commune (ronde, ou double « B/A ») à l'échelle de la fenêtre : lettre centrée sur son encre (04/12/2026).
+		# Pastille commune (ronde, une seule lettre depuis le 04/12/2026) à l'échelle de la fenêtre : lettre centrée sur son encre (04/12/2026).
 		var densite := C.density
 		C.density = k
 		var badge := Notation.porte_pastille(l_niv, 28, "TeamBenchLevelRond")
