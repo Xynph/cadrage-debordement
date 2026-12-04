@@ -1,0 +1,446 @@
+::group::tests/godot-continuer.cjs
+Parcours quotidien Godot · 24 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Parcours de Continuer · 2245 contrôles réussis
+Action obligatoire Godot · 35 contrôles réussis
+Bulle et bouton rouge Godot · 480 contrôles réussis
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 1012 ms
+Continuer Godot · 83 contrôles réussis
+ERROR: The process 47549 does not exist or is not a child of the calling process.
+ERROR: The process 48369 does not exist or is not a child of the calling process.
+TAP version 13
+# Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+ok 1 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+  ---
+  duration_ms: 248.119806
+  type: 'test'
+  ...
+# Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+ok 2 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+  ---
+  duration_ms: 26538.825062
+  type: 'test'
+  ...
+# Subtest: « Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts
+ok 3 - « Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts
+  ---
+  duration_ms: 1016432.999953
+  type: 'test'
+  ...
+# Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+ok 4 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+  ---
+  duration_ms: 17193.464385
+  type: 'test'
+  ...
+# Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+ok 5 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+  ---
+  duration_ms: 44628.589456
+  type: 'test'
+  ...
+# Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+ok 6 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+  ---
+  duration_ms: 47895.93346
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1152944.703153
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=1399.38 system_s=74.68 wall_s=1152.97 cpu_pct=127% max_rss_kb=2251040
+PASS tests/godot-continuer.cjs (1153 s)
+::endgroup::
+::group::tests/godot-barre-temps.cjs
+Barre du temps Godot · 53 contrôles réussis
+TAP version 13
+# Subtest: Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+ok 1 - Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+  ---
+  duration_ms: 17851.340766
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17856.621637
+CD_CPU_PROFILE suite=tests/godot-barre-temps.cjs user_s=19.90 system_s=1.31 wall_s=17.88 cpu_pct=118% max_rss_kb=1242808
+PASS tests/godot-barre-temps.cjs (18 s)
+::endgroup::
+::group::tests/godot-temps-jeu.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TEMPS_JEU 26 controles, 0 echec
+ERROR: 1 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-temps-jeu.cjs user_s=1.17 system_s=0.09 wall_s=1.47 cpu_pct=85% max_rss_kb=252640
+PASS tests/godot-temps-jeu.cjs (2 s)
+::endgroup::
+::group::tests/godot-premiere-heure.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE defis
+PHASE accueil
+PHASE apres-14-jours
+PHASE connu
+ACCUEIL {"club":"1.0","connu":true,"debut":"2026-07-13","vus":[]} last=club_meeting_continue 
+PREMIERE_HEURE 44 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiere-heure.cjs user_s=33.29 system_s=2.08 wall_s=34.24 cpu_pct=103% max_rss_kb=1566864
+PASS tests/godot-premiere-heure.cjs (34 s)
+::endgroup::
+::group::tests/horloge-journee.cjs
+arrêt de match : 16:00 · coup d’envoi 17:00
+TAP version 13
+# Subtest: Règle pure : heures stables, dans leur plage, jamais en arrière
+ok 1 - Règle pure : heures stables, dans leur plage, jamais en arrière
+  ---
+  duration_ms: 1.680097
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : heure courante, heure des courriers et des arrêts, rien dans la carrière
+ok 2 - Carrière Monde : heure courante, heure des courriers et des arrêts, rien dans la carrière
+  ---
+  duration_ms: 55608.948912
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55620.40424
+CD_CPU_PROFILE suite=tests/horloge-journee.cjs user_s=64.62 system_s=5.48 wall_s=55.95 cpu_pct=125% max_rss_kb=2699200
+PASS tests/horloge-journee.cjs (56 s)
+::endgroup::
+::group::tests/continuer-arrets-saison.cjs
+Fenêtre 2026-10-02 · 91 s
+20 arrêts dont 14 informatifs · par type {"courrier":9,"lendemain":2,"groupe":1,"veille":2} · par mois {"2026-09":12,"2026-10":2}
+Jours à plusieurs arrêts : [["2026-09-19",3],["2026-09-20",2],["2026-09-21",3],["2026-09-25",2],["2026-09-28",2],["2026-10-01",3]]
+   2026-09-19 courrier · Le quotidien régional : Darcy SUTCLIFFE sur le départ ? · Le staff technique : Bulletin météo : Sec
+   2026-09-19 courrier · Le directeur du centre de formation : Une pépite chez les Espoirs : Romain Roumazet
+   2026-09-20 lendemain · Victoire 46-12 à Meadowbridge Rovers. Infirmerie : aucun indisponible. · Le quotidien régional : « Le collectif récompensé »
+   2026-09-20 courrier · Shaun BOWKER : Frustré
+   2026-09-21 groupe · Gabi, ton adjoint : Débrief : Meadowbridge Rovers · Le médecin du club : Bulletin médical : Kyle FAIRCLOUGH
+   2026-09-21 courrier · Le président : Un mot du président
+   2026-09-22 courrier · Le médecin du club : Piers BICKERSTAFF : Entorse du genou · Le service communication : La semaine chez les autres · Gabi, ton adjoint : Programme d'entraînement
+   2026-09-23 courrier · Kaito Nakamura : Lucas Garcia pour ton club ?
+   2026-09-25 veille · Demain, réception de Trentwood Archers : feuille de match complète (23). Adversaire : Trentwood Archers 2e, nous 1re, forme V. · Le staff technique : Bulletin météo avant Trentwood Archers · La commission des arbitres : Arbitre de demain contre Trentwood Archers
+   2026-09-25 courrier · Le médecin du club : Gêne pour Darren DOWNES avant Trentwood Archers
+Durée totale 123 s
+TAP version 13
+# Subtest: Règle : types informatifs toujours actifs, priorité, plusieurs arrêts le même jour
+ok 1 - Règle : types informatifs toujours actifs, priorité, plusieurs arrêts le même jour
+  ---
+  duration_ms: 3.633341
+  type: 'test'
+  ...
+# Subtest: Fenêtre de saison : veille, lendemain, plusieurs arrêts le même jour, monde inchangé
+ok 2 - Fenêtre de saison : veille, lendemain, plusieurs arrêts le même jour, monde inchangé
+  ---
+  duration_ms: 123317.098657
+  type: 'test'
+  ...
+# Subtest: Saison complète : arrêts informatifs répartis, monde inchangé au 15/12
+ok 3 - Saison complète : arrêts informatifs répartis, monde inchangé au 15/12 # SKIP
+  ---
+  duration_ms: 0.573564
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 123327.914194
+CD_CPU_PROFILE suite=tests/continuer-arrets-saison.cjs user_s=146.08 system_s=8.47 wall_s=123.69 cpu_pct=124% max_rss_kb=3228780
+PASS tests/continuer-arrets-saison.cjs (124 s)
+::endgroup::
+::group::tests/continuer-budget.cjs
+TAP version 13
+# Subtest: Continuer : budget de 1 ms, journée de 1 ms
+ok 1 - Continuer : budget de 1 ms, journée de 1 ms
+  ---
+  duration_ms: 9679.393176
+  type: 'test'
+  ...
+# Subtest: Continuer : budget de 1 ms, journée de 1.3 ms
+ok 2 - Continuer : budget de 1 ms, journée de 1.3 ms
+  ---
+  duration_ms: 9144.400041
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18835.724816
+CD_CPU_PROFILE suite=tests/continuer-budget.cjs user_s=23.62 system_s=1.40 wall_s=19.19 cpu_pct=130% max_rss_kb=2080200
+PASS tests/continuer-budget.cjs (19 s)
+::endgroup::
+::group::tests/continuer-evenement-monde.cjs
+13/07 → premier match en une commande : 68 jours, 32387 ms · Rencontre contre Meadowbridge Rovers aujourd’hui.
+après le match : 7 jours · match · Rencontre contre Trentwood Archers aujourd’hui.
+arrêts : [["2026-07-14","arret"],["2026-07-20","decision"],["2026-07-27","decision"],["2026-08-03","a_noter"],["2026-08-15","a_noter"]] · tranches partielles : 28
+TAP version 13
+# Subtest: Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+ok 1 - Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+  ---
+  duration_ms: 3.281457
+  type: 'test'
+  ...
+# Subtest: Une seule commande : du 13/07 au jour du premier match
+ok 2 - Une seule commande : du 13/07 au jour du premier match
+  ---
+  duration_ms: 59803.503587
+  type: 'test'
+  ...
+# Subtest: Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+ok 3 - Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+  ---
+  duration_ms: 45279.986285
+  type: 'test'
+  ...
+# Subtest: Même graine : état et profil identiques à N « Jour suivant » successifs
+ok 4 - Même graine : état et profil identiques à N « Jour suivant » successifs
+  ---
+  duration_ms: 39729.874397
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154733.354476
+CD_CPU_PROFILE suite=tests/continuer-evenement-monde.cjs user_s=175.76 system_s=18.26 wall_s=155.11 cpu_pct=125% max_rss_kb=3550008
+PASS tests/continuer-evenement-monde.cjs (155 s)
+::endgroup::
+::group::tests/continuer-journal-marque-contrats.cjs
+TAP version 13
+# Subtest: Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+ok 1 - Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+  ---
+  duration_ms: 19736.96889
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19741.719908
+CD_CPU_PROFILE suite=tests/continuer-journal-marque-contrats.cjs user_s=23.98 system_s=1.54 wall_s=20.11 cpu_pct=126% max_rss_kb=2062364
+PASS tests/continuer-journal-marque-contrats.cjs (20 s)
+::endgroup::
+::group::tests/career-slots.cjs
+career-slots : ok
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=136.07 system_s=81.65 wall_s=179.56 cpu_pct=121% max_rss_kb=2118124
+PASS tests/career-slots.cjs (180 s)
+::endgroup::
+::group::tests/epcr-preparation-retour-apres-reponse.cjs
+TAP version 13
+# Subtest: Europe Monde : Précédent relit le verdict arrivé pendant la navigation
+ok 1 - Europe Monde : Précédent relit le verdict arrivé pendant la navigation
+  ---
+  duration_ms: 11612.864626
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11617.365139
+CD_CPU_PROFILE suite=tests/epcr-preparation-retour-apres-reponse.cjs user_s=14.37 system_s=0.96 wall_s=11.93 cpu_pct=128% max_rss_kb=1423476
+PASS tests/epcr-preparation-retour-apres-reponse.cjs (12 s)
+::endgroup::
+::group::tests/selections-historique-filtre.cjs
+TAP version 13
+# Subtest: Monde : Précédent conserve le filtre de Disponibilités observé au départ
+ok 1 - Monde : Précédent conserve le filtre de Disponibilités observé au départ
+  ---
+  duration_ms: 6934.316054
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6940.271948
+CD_CPU_PROFILE suite=tests/selections-historique-filtre.cjs user_s=9.21 system_s=0.39 wall_s=7.24 cpu_pct=132% max_rss_kb=714300
+PASS tests/selections-historique-filtre.cjs (7 s)
+::endgroup::
+::group::tests/godot-presse-rapide.cjs
+CD_PRESSE grand moment : 5 clics pour 4 questions
+Presse rapide Godot · 263 contrôles réussis
+TAP version 13
+# Subtest: Conférence de presse rapide dans le jeu
+ok 1 - Conférence de presse rapide dans le jeu
+  ---
+  duration_ms: 172720.697663
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172725.953832
+CD_CPU_PROFILE suite=tests/godot-presse-rapide.cjs user_s=219.77 system_s=11.76 wall_s=172.75 cpu_pct=134% max_rss_kb=1872060
+PASS tests/godot-presse-rapide.cjs (173 s)
+::endgroup::
+::group::tests/godot-presse-da.cjs
+REVUE DE PRESSE : 1076 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+ok 1 - Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+  ---
+  duration_ms: 17469.586581
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17474.881397
+CD_CPU_PROFILE suite=tests/godot-presse-da.cjs user_s=18.70 system_s=1.21 wall_s=17.50 cpu_pct=113% max_rss_kb=1156900
+PASS tests/godot-presse-da.cjs (17 s)
+::endgroup::
+::group::tests/godot-presse-promesses.cjs
+Promesses publiques Godot · 60 contrôles réussis
+TAP version 13
+# Subtest: Promesses publiques dans le jeu
+ok 1 - Promesses publiques dans le jeu
+  ---
+  duration_ms: 57829.820162
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57835.079696
+CD_CPU_PROFILE suite=tests/godot-presse-promesses.cjs user_s=72.05 system_s=4.49 wall_s=57.86 cpu_pct=132% max_rss_kb=1780736
+PASS tests/godot-presse-promesses.cjs (58 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 34967.409656
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34972.904743
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=41.21 system_s=1.74 wall_s=34.99 cpu_pct=122% max_rss_kb=1644352
+PASS tests/godot-courrier-club.cjs (35 s)
+::endgroup::
+::group::tests/godot-bouton-rouge-courrier.cjs
+Bouton rouge et courrier Godot · 162 contrôles réussis
+TAP version 13
+# Subtest: Bouton rouge, convocation, compte rendu et match de sélection archivé
+ok 1 - Bouton rouge, convocation, compte rendu et match de sélection archivé
+  ---
+  duration_ms: 109467.683045
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109472.914069
+CD_CPU_PROFILE suite=tests/godot-bouton-rouge-courrier.cjs user_s=228.45 system_s=9.70 wall_s=109.49 cpu_pct=217% max_rss_kb=1880708
+PASS tests/godot-bouton-rouge-courrier.cjs (110 s)
+::endgroup::
+::group::tests/godot-navigation-carriere-robuste.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NAVIGATION CARRIÈRE · 0 échec(s)
+Preuves navigation carrière · /tmp/tmp.ZssrxNB88q/suite.PhdQzP/rl27-navigation-carriere-oECgb3
+CD_CPU_PROFILE suite=tests/godot-navigation-carriere-robuste.cjs user_s=51.64 system_s=3.13 wall_s=43.49 cpu_pct=125% max_rss_kb=2036344
+PASS tests/godot-navigation-carriere-robuste.cjs (43 s)
+::endgroup::
+::group::tests/godot-composition-designations.cjs
+TAP version 13
+# Subtest: Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+ok 1 - Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+  ---
+  duration_ms: 18503.534067
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18508.984636
+CD_CPU_PROFILE suite=tests/godot-composition-designations.cjs user_s=21.32 system_s=1.59 wall_s=18.53 cpu_pct=123% max_rss_kb=1679868
+PASS tests/godot-composition-designations.cjs (19 s)
+::endgroup::
