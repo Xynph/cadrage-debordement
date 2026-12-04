@@ -1,0 +1,7 @@
+== suites (16) (code 1)
+not ok 1 - Manuel : un match délégué avec la composition confiée laisse la délégation durable fausse et la feuille suivante au manager
+  name: 'AssertionError'
+::error file=tests/feuille-fm-7.cjs::Godot : ECHEC (1), durée 44 s, limite 300s
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+::error file=tests/reprise-journal-banc-mele.cjs::Godot : ECHEC (1), durée 101 s, limite 300s

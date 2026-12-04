@@ -1,0 +1,232 @@
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 40054.485588
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40060.134346
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=47.53 system_s=2.85 wall_s=41.24 cpu_pct=122% max_rss_kb=2703228
+PASS tests/banc-ancienne-carriere-calendrier.cjs (41 s)
+::endgroup::
+::group::tests/banc-carriere-neuve-regle-trois.cjs
+TAP version 13
+# Subtest: Carrière neuve : Règle 3 dès le premier match, gardée après sauvegarde, rechargement et rejeu du journal
+ok 1 - Carrière neuve : Règle 3 dès le premier match, gardée après sauvegarde, rechargement et rejeu du journal
+  ---
+  duration_ms: 58527.203595
+  type: 'test'
+  ...
+# Rencontres en Règle 3 : 1348/1348 à la création, 1348/1348 après rejeu de 10 lignes ; graine 2148659483.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58532.262998
+CD_CPU_PROFILE suite=tests/banc-carriere-neuve-regle-trois.cjs user_s=69.48 system_s=3.49 wall_s=58.88 cpu_pct=123% max_rss_kb=2782136
+PASS tests/banc-carriere-neuve-regle-trois.cjs (59 s)
+::endgroup::
+::group::tests/feuille-fm-7.cjs
+TAP version 13
+# Subtest: Manuel : un match délégué avec la composition confiée laisse la délégation durable fausse et la feuille suivante au manager
+not ok 1 - Manuel : un match délégué avec la composition confiée laisse la délégation durable fausse et la feuille suivante au manager
+  ---
+  duration_ms: 43996.749086
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/feuille-fm-7.cjs:6:1'
+  failureType: 'testCodeFailure'
+  error: 'coup d’envoi délégué'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    /home/runner/work/cadrage-debordement/cadrage-debordement/tests/feuille-fm-7.cjs:14:10
+    monde (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/feuille-fm-commun.cjs:19:9)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/feuille-fm-7.cjs:6:139)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44005.254838
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/feuille-fm-7.cjs user_s=51.19 system_s=3.19 wall_s=44.33 cpu_pct=122% max_rss_kb=2754276
+::error file=tests/feuille-fm-7.cjs::Godot : ECHEC (1), durée 44 s, limite 300s
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 50245.683484
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50252.025675
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=60.45 system_s=3.69 wall_s=50.85 cpu_pct=126% max_rss_kb=3013680
+PASS tests/reprise-base-dettes-monde.cjs (51 s)
+::endgroup::
+::group::tests/reprise-journal-banc-marque.cjs
+Journal marqué : 14 lignes rejouées avec le banc v1, graine et carrière identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-marque.cjs user_s=110.78 system_s=4.25 wall_s=90.46 cpu_pct=127% max_rss_kb=3438440
+PASS tests/reprise-journal-banc-marque.cjs (90 s)
+::endgroup::
+::group::tests/reprise-journal-banc-mele.cjs
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reprise-journal-banc-mele.cjs:25:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-mele.cjs user_s=123.10 system_s=5.02 wall_s=100.47 cpu_pct=127% max_rss_kb=3373760
+::error file=tests/reprise-journal-banc-mele.cjs::Godot : ECHEC (1), durée 101 s, limite 300s
+::endgroup::
+::group::tests/reprise-journal-banc-mele-strict.cjs
+Journal mêlé strict : 14 lignes, toutes marquées après la mise à jour, état complet identique.
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-mele-strict.cjs user_s=91.60 system_s=3.90 wall_s=75.75 cpu_pct=126% max_rss_kb=3061364
+PASS tests/reprise-journal-banc-mele-strict.cjs (76 s)
+::endgroup::
+::group::tests/reprise-journal-banc-non-marque.cjs
+Journal non marqué : barrage aller rejoué avec les anciennes règles, même graine ; marque inconnue refusée.
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-non-marque.cjs user_s=61.25 system_s=2.63 wall_s=48.64 cpu_pct=131% max_rss_kb=2741808
+PASS tests/reprise-journal-banc-non-marque.cjs (48 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=44.85 system_s=2.03 wall_s=36.22 cpu_pct=129% max_rss_kb=2785140
+PASS tests/reprise-journal-barrage-japon.cjs (37 s)
+::endgroup::
+::group::tests/reprise-journal-suspendus-dimanche.cjs
+TAP version 13
+# Subtest: Ancien journal : le dimanche sans séance est rejoué dans l’ordre d’alors, carrière identique
+ok 1 - Ancien journal : le dimanche sans séance est rejoué dans l’ordre d’alors, carrière identique
+  ---
+  duration_ms: 196317.454879
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 196335.455697
+CD_CPU_PROFILE suite=tests/reprise-journal-suspendus-dimanche.cjs user_s=233.09 system_s=11.88 wall_s=196.71 cpu_pct=124% max_rss_kb=2172584
+PASS tests/reprise-journal-suspendus-dimanche.cjs (196 s)
+::endgroup::
+::group::tests/frontrow.cjs
+{"passed":true,"checks":["all three specialist roles","next-scrum timing","ten actual playing minutes","cover outside tactical quota","temporary nominated-player lock","uncontested 8-a-side consequences","12-13-14 red-card matrix","return to contested scrums","nominated player already reused","both teams","reload/import during carence","hostile front-row data","version-seven fixture preserved"]}
+CD_CPU_PROFILE suite=tests/frontrow.cjs user_s=1.52 system_s=0.08 wall_s=1.13 cpu_pct=141% max_rss_kb=167168
+PASS tests/frontrow.cjs (1 s)
+::endgroup::
+::group::tests/match-rules.cjs
+{"passed":true,"checks":["four returns independent of unused bench","twelve tactical changes","quota reload/import","ten actual playing minutes and halftime","second yellow and twenty-minute boundary","red replacement outside tactical quota","permanent red","AI restoration","hostile rule snapshots","legacy live fixture preservation"]}
+CD_CPU_PROFILE suite=tests/match-rules.cjs user_s=0.93 system_s=0.07 wall_s=0.76 cpu_pct=132% max_rss_kb=152340
+PASS tests/match-rules.cjs (1 s)
+::endgroup::
+::group::tests/rugby.cjs
+{"passed":true,"simulationSample":250,"averageCombinedScore":57.028,"strongSideWinRate":0.956,"seasons":2,"checks":["23-player eligibility","front-row specialists","substitution limits","tactical re-entry","yellow card expiry","live save restoration","v1 migration incl halftime","training injury cover","same engine AI and live","league and playoffs"]}
+CD_CPU_PROFILE suite=tests/rugby.cjs user_s=53.46 system_s=2.42 wall_s=48.62 cpu_pct=114% max_rss_kb=285088
+PASS tests/rugby.cjs (49 s)
+::endgroup::
+::group::tests/match-banc-donnees.cjs
+Banc : minutes, disponibilité et changements restants dans le direct PASS
+CD_CPU_PROFILE suite=tests/match-banc-donnees.cjs user_s=108.93 system_s=8.39 wall_s=99.29 cpu_pct=118% max_rss_kb=2967100
+PASS tests/match-banc-donnees.cjs (99 s)
+::endgroup::
+::group::tests/banc-huit-definitifs.cjs
+Huit définitifs, aucun retour tactique, remplacement du rouge après vingt minutes.
+CD_CPU_PROFILE suite=tests/banc-huit-definitifs.cjs user_s=26.06 system_s=0.98 wall_s=20.82 cpu_pct=129% max_rss_kb=1623576
+PASS tests/banc-huit-definitifs.cjs (21 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 4.212117
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 6740.623927
+  type: 'test'
+  ...
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 5961.398866
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 20072.388193
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41904.241201
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=53.71 system_s=4.33 wall_s=42.29 cpu_pct=137% max_rss_kb=2293504
+PASS tests/sauvegarde-journal-monde.cjs (42 s)
+::endgroup::
