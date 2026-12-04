@@ -1,0 +1,12 @@
+== suites (1) (code 1)
+not ok 1 - Mission en double, file « À faire » et absents du Club en carrière Monde
+    FAIL: Huit lignes visibles (6)
+    FAIL: Huit absents : aucune barre de défilement
+    FAIL: Le second clic ne met rien en file et ne provoque aucun refus
+    FAIL: Double clic : une seule mission envoyée
+    FAIL: Un nouveau clic ne renvoie pas la même mission
+    FAIL: Critère changé : l'envoi est de nouveau possible
+    FAIL: Une réponse sans écran à ouvrir reste à la Réception
+    FAIL: File vidée : on reste sur la vue « À faire », sans courrier ouvert ([])
+  name: 'AssertionError'
+::error file=tests/godot-ecrans-choix-robustesse.cjs::Godot : ECHEC (1), durée 40 s, limite 300s

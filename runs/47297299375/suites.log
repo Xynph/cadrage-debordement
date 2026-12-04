@@ -1,0 +1,69 @@
+::group::tests/godot-ecrans-choix-robustesse.cjs
+TAP version 13
+# Subtest: Mission en double, file « À faire » et absents du Club en carrière Monde
+not ok 1 - Mission en double, file « À faire » et absents du Club en carrière Monde
+  ---
+  duration_ms: 40637.839565
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-ecrans-choix-robustesse.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    ECRANS_CHOIX_ROBUSTESSE {"failures":["Huit lignes visibles (6)","Huit absents : aucune barre de défilement","Le second clic ne met rien en file et ne provoque aucun refus","Double clic : une seule mission envoyée","Un nouveau clic ne renvoie pas la même mission","Critère changé : l'envoi est de nouveau possible","Une réponse sans écran à ouvrir reste à la Réception","File vidée : on reste sur la vue « À faire », sans courrier ouvert ([])"]}
+    FAIL: Huit lignes visibles (6)
+    FAIL: Huit absents : aucune barre de défilement
+    FAIL: Le second clic ne met rien en file et ne provoque aucun refus
+    FAIL: Double clic : une seule mission envoyée
+    FAIL: Un nouveau clic ne renvoie pas la même mission
+    FAIL: Critère changé : l'envoi est de nouveau possible
+    FAIL: Une réponse sans écran à ouvrir reste à la Réception
+    FAIL: File vidée : on reste sur la vue « À faire », sans courrier ouvert ([])
+    
+    + actual - expected
+    
+    + [
+    +   'Huit lignes visibles (6)',
+    +   'Huit absents : aucune barre de défilement',
+    +   'Le second clic ne met rien en file et ne provoque aucun refus',
+    +   'Double clic : une seule mission envoyée',
+    +   'Un nouveau clic ne renvoie pas la même mission',
+    +   "Critère changé : l'envoi est de nouveau possible",
+    +   'Une réponse sans écran à ouvrir reste à la Réception',
+    +   'File vidée : on reste sur la vue « À faire », sans courrier ouvert ([])'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Huit lignes visibles (6)'
+    1: 'Huit absents : aucune barre de défilement'
+    2: 'Le second clic ne met rien en file et ne provoque aucun refus'
+    3: 'Double clic : une seule mission envoyée'
+    4: 'Un nouveau clic ne renvoie pas la même mission'
+    5: "Critère changé : l'envoi est de nouveau possible"
+    6: 'Une réponse sans écran à ouvrir reste à la Réception'
+    7: 'File vidée : on reste sur la vue « À faire », sans courrier ouvert ([])'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-ecrans-choix-robustesse.cjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40643.734858
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-ecrans-choix-robustesse.cjs user_s=48.18 system_s=2.25 wall_s=40.67 cpu_pct=124% max_rss_kb=1668988
+::error file=tests/godot-ecrans-choix-robustesse.cjs::Godot : ECHEC (1), durée 40 s, limite 300s
+::endgroup::
