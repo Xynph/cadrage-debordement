@@ -1,0 +1,4 @@
+tests/godot-recap-saison.cjs
+tests/godot-tris-lettre-bilan.cjs
+tests/godot-continuer.cjs
+tests/godot-temps-jeu.cjs
