@@ -406,6 +406,12 @@ func fiche_convoque() -> void:
 		for n: Node in page.find_children("PlayerRoleNote_*", "", true, false): notes_roles.append(str((n as Control).tooltip_text).get_slice(" · ", 1))
 		verifier(notes_roles.any(func(t: String): return _lettre_maillot in t.split("/")), "Fiche complète du convoqué : une note au rôle à la lettre du maillot (%s ; %s)" % [_lettre_maillot, str(notes_roles)])
 		verifier(_actions_recrutement(page).is_empty(), "Sélectionneur seul : fiche du convoqué sans action du Recrutement (%s)" % str(_actions_recrutement(page)))
+		# Ligne d'identité : une donnée absente (nationalité) ne s'affiche jamais « <null> ».
+		var identite := page.find_child("PlayerIdentityFacts", true, false)
+		var textes_identite := ""
+		if identite != null:
+			for l: Node in identite.find_children("*", "Label", true, false): textes_identite += (l as Label).text + " | "
+		verifier(identite != null and not textes_identite.is_empty() and not textes_identite.contains("<null>"), "Fiche complète du convoqué : identité sans « <null> » (%s)" % textes_identite)
 		# Capture (redessine l'écran : la page vérifiée ci-dessus est libérée).
 		await capture_unique("fiche-convoque-1280x720.png", Vector2i(1280, 720))
 	await retour_feuille()
