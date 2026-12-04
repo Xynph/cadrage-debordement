@@ -1,0 +1,310 @@
+::group::tests/world-direction-publication-refusee.cjs
+avant coupure ["2027-10-11","Rien d'inquiétant, mais il faut des résultats. Objectif du conseil : Top 12 · à portée."] 12 
+après relance ["2027-10-11","Rien d'inquiétant, mais il faut des résultats. Objectif du conseil : Top 12 · à portée."] 12
+avant coupure ["2027-10-11","Rien d'inquiétant, mais il faut des résultats. Objectif du conseil : Top 12 · à portée."] 12 
+après relance ["2027-10-11","Rien d'inquiétant, mais il faut des résultats. Objectif du conseil : Top 12 · à portée."] 12
+TAP version 13
+# Subtest: Monde : publication refusée à l’ouverture, Continuer, coupure : le courrier garde l’objectif du Bureau
+ok 1 - Monde : publication refusée à l’ouverture, Continuer, coupure : le courrier garde l’objectif du Bureau
+  ---
+  duration_ms: 67539.763538
+  type: 'test'
+  ...
+# Subtest: Monde : écriture encore refusée au premier Continuer : refus visible, rien noté, l’appui suivant publie
+ok 2 - Monde : écriture encore refusée au premier Continuer : refus visible, rien noté, l’appui suivant publie
+  ---
+  duration_ms: 73403.524341
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 225973.981262
+CD_CPU_PROFILE suite=tests/world-direction-publication-refusee.cjs user_s=260.58 system_s=15.39 wall_s=226.76 cpu_pct=121% max_rss_kb=3442088
+PASS tests/world-direction-publication-refusee.cjs (226 s)
+::endgroup::
+::group::tests/world-direction-journal-main.cjs
+TAP version 13
+# Subtest: Monde : un journal de main se rejoue avec les règles de direction de main
+ok 1 - Monde : un journal de main se rejoue avec les règles de direction de main
+  ---
+  duration_ms: 23925.935396
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23933.098438
+CD_CPU_PROFILE suite=tests/world-direction-journal-main.cjs user_s=30.26 system_s=1.64 wall_s=24.52 cpu_pct=130% max_rss_kb=1455452
+PASS tests/world-direction-journal-main.cjs (25 s)
+::endgroup::
+::group::tests/world-direction-journal-montee.cjs
+TAP version 13
+# Subtest: Monde : un journal de main après une montée se rejoue avec le courrier du président de main
+ok 1 - Monde : un journal de main après une montée se rejoue avec le courrier du président de main
+  ---
+  duration_ms: 28696.326019
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28703.524699
+CD_CPU_PROFILE suite=tests/world-direction-journal-montee.cjs user_s=34.76 system_s=2.99 wall_s=29.31 cpu_pct=128% max_rss_kb=2403240
+PASS tests/world-direction-journal-montee.cjs (29 s)
+::endgroup::
+::group::tests/world-objectif-reprise-montee.cjs
+TAP version 13
+# Subtest: Une ancienne sauvegarde promue recalcule le jalon du président à la reprise
+ok 1 - Une ancienne sauvegarde promue recalcule le jalon du président à la reprise
+  ---
+  duration_ms: 30407.519719
+  type: 'test'
+  ...
+# Subtest: Monde : la cible d’une ancienne partie promue ne dépend pas de la date de reprise
+ok 2 - Monde : la cible d’une ancienne partie promue ne dépend pas de la date de reprise
+  ---
+  duration_ms: 24497.662114
+  type: 'test'
+  ...
+# Subtest: Le plan après une montée poursuit la trajectoire de la nouvelle division
+ok 3 - Le plan après une montée poursuit la trajectoire de la nouvelle division
+  ---
+  duration_ms: 0.372775
+  type: 'test'
+  ...
+# Subtest: Le Bureau lit le statut définitif du jalon avant la tendance au classement
+ok 4 - Le Bureau lit le statut définitif du jalon avant la tendance au classement
+  ---
+  duration_ms: 0.971853
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111942.392568
+CD_CPU_PROFILE suite=tests/world-objectif-reprise-montee.cjs user_s=123.54 system_s=8.45 wall_s=113.92 cpu_pct=115% max_rss_kb=2776888
+PASS tests/world-objectif-reprise-montee.cjs (114 s)
+::endgroup::
+::group::tests/world-objectif-montee-coupure.cjs
+avant coupure {"jalon":{"id":"pres:2:14:rank","type":"rank","target":12,"deadline":46,"weight":2,"status":"met","division":"elite"},"confianceConseil":70,"confiance":54,"phase":"ended","rang":7} 
+après rejeu {"jalon":{"id":"pres:2:14:rank","type":"rank","target":12,"deadline":46,"weight":2,"status":"met","division":"elite"},"confianceConseil":70,"confiance":54,"phase":"ended","rang":7}
+TAP version 13
+# Subtest: Monde : ancienne partie promue, Continuer jusqu’à la clôture puis coupure : même cible, verdict et confiance
+ok 1 - Monde : ancienne partie promue, Continuer jusqu’à la clôture puis coupure : même cible, verdict et confiance
+  ---
+  duration_ms: 82723.759622
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 183753.439451
+CD_CPU_PROFILE suite=tests/world-objectif-montee-coupure.cjs user_s=213.81 system_s=8.89 wall_s=184.72 cpu_pct=120% max_rss_kb=2143732
+PASS tests/world-objectif-montee-coupure.cjs (185 s)
+::endgroup::
+::group::tests/world-objectif-montee-bureau.cjs
+TAP version 13
+# Subtest: Monde : Saison suivante fixe la cible et le plan dès la montée
+ok 1 - Monde : Saison suivante fixe la cible et le plan dès la montée
+  ---
+  duration_ms: 2.747225
+  type: 'test'
+  ...
+# Subtest: Monde : un jalon automatique ancien encore ouvert est repris en semaine 1
+ok 2 - Monde : un jalon automatique ancien encore ouvert est repris en semaine 1
+  ---
+  duration_ms: 33640.089805
+  type: 'test'
+  ...
+# Subtest: Monde : le verdict Manqué alimente le texte visible de la tuile Saison
+ok 3 - Monde : le verdict Manqué alimente le texte visible de la tuile Saison
+  ---
+  duration_ms: 1.760288
+  type: 'test'
+  ...
+# Subtest: Monde : la carte de chargement lit la cible affichée dans le Club
+ok 4 - Monde : la carte de chargement lit la cible affichée dans le Club
+  ---
+  duration_ms: 0.435108
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84296.168801
+CD_CPU_PROFILE suite=tests/world-objectif-montee-bureau.cjs user_s=96.59 system_s=4.82 wall_s=86.99 cpu_pct=116% max_rss_kb=2642704
+PASS tests/world-objectif-montee-bureau.cjs (87 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=92.41 system_s=3.44 wall_s=75.02 cpu_pct=127% max_rss_kb=2383248
+PASS tests/reprise-journal-barrage-japon.cjs (75 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 23070.984241
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 10433.958817
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33519.989053
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=43.22 system_s=2.80 wall_s=34.67 cpu_pct=132% max_rss_kb=1678312
+PASS tests/reprise-journal-main-dettes.cjs (35 s)
+::endgroup::
+::group::tests/reprise-journal-roles-staff.cjs
+3 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+3 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+6 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+1 action sur 3 reprise depuis le journal de sauvegarde ; la suite n’a pas pu être rejouée (press_conference : résultat différent de celui noté ; journal conservé : journal-non-rejoue-dd919982-6291-4f61-b584-f40fab4bc7a1.jsonl).
+TAP version 13
+# Subtest: Monde : journal d’avant l’alignement des rôles repris à l’identique, puis rôles alignés
+ok 1 - Monde : journal d’avant l’alignement des rôles repris à l’identique, puis rôles alignés
+  ---
+  duration_ms: 101856.344689
+  type: 'test'
+  ...
+# Subtest: Monde : journal écrit après l’alignement (main depuis \#1512) sur ce profil d’avant, repris à l’identique
+ok 2 - Monde : journal écrit après l’alignement (main depuis \#1512) sur ce profil d’avant, repris à l’identique
+  ---
+  duration_ms: 56797.855697
+  type: 'test'
+  ...
+# Subtest: Monde : un journal qui ne se rejoue pas est conservé à part, jamais effacé
+ok 3 - Monde : un journal qui ne se rejoue pas est conservé à part, jamais effacé
+  ---
+  duration_ms: 46943.240335
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 205609.100111
+CD_CPU_PROFILE suite=tests/reprise-journal-roles-staff.cjs user_s=247.78 system_s=11.14 wall_s=206.58 cpu_pct=125% max_rss_kb=3284712
+PASS tests/reprise-journal-roles-staff.cjs (206 s)
+::endgroup::
+::group::tests/club-directions.cjs
+PASS directions des clubs gérés : traits, stratégie émergente, évaluation bruitée, besoins, fenêtres déterministes, prêts, jokers, renvoi d’entraîneur
+CD_CPU_PROFILE suite=tests/club-directions.cjs user_s=0.26 system_s=0.02 wall_s=0.22 cpu_pct=126% max_rss_kb=69432
+PASS tests/club-directions.cjs (1 s)
+::endgroup::
+::group::tests/world-bilan-direction-reprise.cjs
+Graine 4242, club 88 : public avant 58, bilan 65, après 65 ; jeu bilan 53, après J3 53, ancien calcul avec J4 78
+TAP version 13
+# Subtest: Monde : le bilan de J3 évalue les résultats, le public et le jeu sur le même état
+ok 1 - Monde : le bilan de J3 évalue les résultats, le public et le jeu sur le même état
+  ---
+  duration_ms: 22565.247071
+  type: 'test'
+  ...
+# Subtest: Monde : la date et le lien du bilan désignent la rencontre de J3
+ok 2 - Monde : la date et le lien du bilan désignent la rencontre de J3
+  ---
+  duration_ms: 0.601404
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22573.743609
+CD_CPU_PROFILE suite=tests/world-bilan-direction-reprise.cjs user_s=27.89 system_s=0.90 wall_s=23.18 cpu_pct=124% max_rss_kb=771460
+PASS tests/world-bilan-direction-reprise.cjs (23 s)
+::endgroup::
+::group::tests/godot-objectif-bureau.cjs
+Objectif (Godot) : {"controles":152,"failures":[],"texte":"Top 6 · 14e · en retard"} ; rang moteur : 14
+Captures : /tmp/tmp.89YD7u65f9/suite.n6iZuI/rl27-objectif-captures-m6SlMm
+TAP version 13
+# Subtest: Bureau : objectif du conseil, place actuelle et tendance
+ok 1 - Bureau : objectif du conseil, place actuelle et tendance
+  ---
+  duration_ms: 244986.025621
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 245000.878586
+CD_CPU_PROFILE suite=tests/godot-objectif-bureau.cjs user_s=263.00 system_s=19.99 wall_s=246.06 cpu_pct=115% max_rss_kb=2893356
+PASS tests/godot-objectif-bureau.cjs (246 s)
+::endgroup::
+::group::tests/godot-bureau-da.cjs
+BUREAU DA : 554 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bureau : DA Affiche et Gabi, éléments cliquables, charte
+ok 1 - Bureau : DA Affiche et Gabi, éléments cliquables, charte
+  ---
+  duration_ms: 238340.381497
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 238348.602624
+CD_CPU_PROFILE suite=tests/godot-bureau-da.cjs user_s=264.92 system_s=13.85 wall_s=238.38 cpu_pct=116% max_rss_kb=1811232
+PASS tests/godot-bureau-da.cjs (238 s)
+::endgroup::
