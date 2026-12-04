@@ -134,12 +134,9 @@ function factory(){
   if(!s.worldMode||globalThis.nativeAnciennePaieStaffMonde)return false;
   const recu=globalThis.CDStaffServices?.recuSemaine(s,c.clubId);
   if(!recu)return false;
-  if(recu.ids)return recu.ids.includes(c.staffId);
-  // Reçu ancien sans identifiants : la nouvelle signature du renfort prend effet à la paie suivante.
-  if(globalThis.nativeAncienForfaitStaff)return false;
-  if(c.wageBasis?.forfait)return c.startSeason===s.season&&c.startWeek===week(s);
-  // Contrat à l'ancien tarif (sans barème) signé après la séance de la semaine : déjà payé par elle (montant de la séance).
-  return c.wageBasis===undefined&&c.clubId===s.club&&c.startSeason===s.season&&c.startWeek===week(s)&&globalThis.CDStaffServices.payeParSeance(s,c.staffId);
+  // Reçu de séance sans identifiants (sauvegarde ou journal d'avant les forfaits) : on ne sait pas qui la séance a payé ;
+  // aucune déduction, le contrat est payé à la clôture comme sur main (au plus une double paie, cette semaine-là).
+  return Array.isArray(recu.ids)&&recu.ids.includes(c.staffId);
  }
  function payrollForecast(s,clubId){
   let hebdo=0,dejaAuForfait=0,forfaitAPayer=0;
@@ -161,10 +158,8 @@ function factory(){
   for(const c of st.contracts){
    const person=contractPerson(s,c);if(!person)continue;
    const basis=!c.wageBasis?wageBasis(s,person,c.clubId):null;
-   // Couverture par la séance jugée avant la conversion au barème (un contrat à l'ancien tarif n'a pas de wageBasis).
-   const couvert=forfaitCouvre(s,c);
    if(basis){c.wageBasis=basis;c.salary=weeklyWage(basis);st.policy=POLICY;}
-   if(couvert)continue;
+   if(forfaitCouvre(s,c))continue;
    const total=totals.get(c.clubId)??{amount:0,forfait:0};
    total.amount+=c.salary;
    if(c.wageBasis?.forfait&&!globalThis.nativeAncienForfaitStaff)total.forfait+=c.salary;

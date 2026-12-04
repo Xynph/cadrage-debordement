@@ -99,22 +99,6 @@ function factory(){
   const r=repartition(s,sauf);
   return new Map(SERVICES.flatMap(sv=>r[sv.id].enPlus.map(p=>[p.id,sv.id])));
  }
- // Reçu de séance sans identifiants (sauvegarde d'avant les forfaits) : un contrat signé cette semaine a-t-il été payé
- // par la séance ? Le montant débité par la séance le dit : il vaut les postes en plus payés si ces signatures
- // sont venues après elle.
- function payeParSeance(s,staffId){
-  const recu=recuSemaine(s,s.club),w=week(s);
-  if(!recu||recu.ids)return false;
-  const titre='Salaires du staff · postes en plus · semaine '+(w+1);
-  // Registre du plus récent au plus ancien (ledgerEntry, unshift) : dernier débit de séance de ce titre.
-  const debit=-((s.ledger||[]).find(e=>e?.title===titre)?.amount??0);
-  if(!(debit>0))return false;
-  const avant=(s.staffEmployment?.contracts||[]).filter(c=>c.clubId===s.club&&c.endSeason>=s.season&&!(c.startSeason===s.season&&c.startWeek===w));
-  const payeAvant=p=>avant.some(c=>c.staffId===p.id);
-  const r=repartition(s);let total=0,inclus=false;
-  for(const sv of SERVICES)for(const p of r[sv.id].enPlus)if(!payeAvant(p)){total+=sv.salaire;if(p.id===staffId)inclus=true;}
-  return inclus&&total===debit;
- }
  function recuSemaine(s,clubId){
   const st=s.staffServices;
   return st?.club===clubId&&st.paie?.season===s.season&&st.paie.week===week(s)?st.paie:null;
@@ -189,10 +173,7 @@ function factory(){
  // plus gagne la fraction du bonus ; une semaine entière gagnée est retirée. Jamais la dernière semaine (le retour reste
  // au protocole médical habituel).
  function soigner(s=etat()){
-  if(!s)return 0;
-  // Retour dans un club où un renfort médical est encore sous contrat au forfait (règle C) : son bonus joue comme
-  // l'écran l'affiche, même si les services ont été réglés entre-temps dans un autre club.
-  if(!s.staffServices||s.staffServices.club!==s.club){if(!(bonus('soins',s)>0))return 0;assurer(s);}
+  if(!s||!s.staffServices||s.staffServices.club!==s.club)return 0;
   const st=s.staffServices,b=bonus('soins',s),gardes={};let gagnees=0;
   if(b>0)for(const p of nosJoueurs(s)){
    if(!p||!(p.injury>=2))continue;
@@ -230,7 +211,7 @@ function factory(){
   }
   return montant;
  }
- const api=Object.freeze({RULES,bonus,coutObservation,facteurPrevention,forfaitsActifs,recuSemaine,payeParSeance,forfaitForecast});
+ const api=Object.freeze({RULES,bonus,coutObservation,facteurPrevention,forfaitsActifs,recuSemaine,forfaitForecast});
  let installe=false;
  function installHooks(){
   globalThis.CDStaffServices=api;
