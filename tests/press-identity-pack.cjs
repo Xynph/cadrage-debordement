@@ -74,8 +74,8 @@ const refusals=[
  ['rubrique inconnue',p=>p.medias=[]],
  ['liste invalide',p=>p.journalists={}],
 ];
-for(const [label,mutate]of refusals){const press=structuredClone(pressRubric);mutate(press);assert.throws(()=>media.analyse(archive({...base,press}),db),/^Error: Pack refusé : /,label);}
-for(const press of [[],{},null,'Rédaction Test',{journalists:[],outlets:[]}])assert.throws(()=>media.analyse(archive({...base,press}),db),/^Error: Pack refusé : /,'rubrique invalide ou vide');
+for(const [label,mutate]of refusals){const press=structuredClone(pressRubric);mutate(press);assert.throws(()=>media.analyse(archive({...base,press}),db),/^Error: Fichier refusé : /,label);}
+for(const press of [[],{},null,'Rédaction Test',{journalists:[],outlets:[]}])assert.throws(()=>media.analyse(archive({...base,press}),db),/^Error: Fichier refusé : /,'rubrique invalide ou vide');
 assert.throws(()=>media.analyse(archive({...base,presse:pressRubric}),db),/champ non autorisé/,'clé racine inconnue toujours refusée');
 
 // 3. Parcours réel du worker. Une banque de test ajoute un ancien identifiant
@@ -133,7 +133,7 @@ try{
  {const installed=path.join(fs.realpathSync(m.meta.dataDir),'packs',preview.id,'manifest.json'),original=fs.readFileSync(installed);
   for(const alter of [x=>x.press.journalists['presse-0'].name='<i>Journaliste Test</i>',x=>x.press.journalists['presse-99']={name:'Journaliste Test'},x=>delete x.meta.pressIdentityVersion,x=>{delete x.press;}]){
    const doc=JSON.parse(original);alter(doc);fs.writeFileSync(installed,JSON.stringify(doc));
-   m=good('snapshot');assert.ok(m.packs.missing.some(x=>x.startsWith('Pack de carrière absent')),'pack altéré refusé');expectBase(m,'pack altéré');
+   m=good('snapshot');assert.equal(m.packs.career,'base','pack altéré refusé');assert.ok(!Object.hasOwn(m.packs,'missing'),'repli sans alerte');expectBase(m,'pack altéré');
   }
   fs.writeFileSync(installed,original);m=good('snapshot');expectPack(m,'pack restauré');}
 

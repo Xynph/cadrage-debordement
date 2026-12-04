@@ -3,13 +3,14 @@ extends RefCounted
 ## « Déléguer le match » et « Feuille incomplète » (appel d'un espoir ou match à 22 au coup d'envoi) remplacent les anciennes
 ## fenêtres de confirmation : la page occupe la place des vérifications, sous le même bandeau ; « Retour à l'avant-match »,
 ## Échap et Alt+← la ferment (étape d'historique `management_ui.avant_page`).
-## Délégation : une case « Confier aussi la composition au staff », cochée par défaut ; le choix est mémorisé dans la
-## carrière (decisions.delegation.matchLineup). Commandes : begin_match { delegated: true, composition } puis delegate
+## Délégation : le choix de feuille de match est partagé avec la Composition.
+## Commandes : begin_match { delegated: true, composition } puis delegate
 ## (chaînées par app.queued_action) ; begin_match { espoirs } ou { reducedBench } pour la feuille incomplète.
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const Delegation = preload("res://ui/delegation_dialog.gd")
+const Feuille = preload("res://ui/feuille_match.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 
@@ -121,36 +122,18 @@ static func _delegation(ecran, app: Control, model: Dictionary, corps: VBoxConta
 		reduit.name = "MatchDelegationReduced"
 		corps.add_child(reduit)
 		choix[0] = Espoir.add_choices(corps, model, true, maj)
-	var case_composition := CheckBox.new()
-	case_composition.name = "MatchDelegationComposition"
-	case_composition.text = "Confier aussi la composition au staff"
-	case_composition.button_pressed = Delegation.composition_confiee(model)
-	case_composition.tooltip_text = "Le staff refait la feuille du jour avec la sélection automatique avant le match : les joueurs fatigués sont remplacés, la règle JIFF reste respectée."
-	case_composition.custom_minimum_size.y = ecran.M(30)
-	case_composition.add_theme_font_override("font", C.BODY)
-	case_composition.add_theme_font_size_override("font_size", maxi(12, ecran.M(16)))
-	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: case_composition.add_theme_color_override(key, Charte.IVOIRE)
-	# Case de la charte : fond sobre à coins arrondis (rayon 6), cerclée d'ivoire au focus clavier, jamais de fond rouge.
-	for etat in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		var fond_case := StyleBoxFlat.new()
-		fond_case.bg_color = Color.TRANSPARENT if etat == "focus" else (Charte.PANNEAU_3 if etat.contains("pressed") or etat == "hover" else Charte.PANNEAU_2)
-		fond_case.set_corner_radius_all(Charte.RAYON_PETIT)
-		if etat == "focus":
-			fond_case.border_color = Charte.IVOIRE
-			fond_case.set_border_width_all(2)
-		for bord in ["left", "right"]: fond_case.set("content_margin_" + bord, ecran.M(10))
-		case_composition.add_theme_stylebox_override(etat, fond_case)
-	corps.add_child(case_composition)
-	var detail := _paragraphe(ecran, "", 14, Charte.IVOIRE_2)
-	detail.name = "MatchDelegationDetail"
-	corps.add_child(detail)
-	var maj_detail := func(): detail.text = Delegation.detail_texte(model, case_composition.button_pressed)
-	case_composition.toggled.connect(func(_v: bool): maj_detail.call())
-	maj_detail.call()
-	bouton_ok[0] = _actions(ecran, corps, "DÉLÉGUER LE MATCH", "MatchDelegationConfirm", "MatchDelegationCancel", func():
-		var payload := {"delegated": true, "composition": case_composition.button_pressed}
+	var feuille := Feuille.liste(app, Delegation.composition_confiee(model))
+	feuille.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	corps.add_child(feuille)
+	var deleguer := _actions(ecran, corps, "DÉLÉGUER LE MATCH", "MatchDelegationConfirm", "MatchDelegationCancel", func():
+		var payload := {"delegated": true, "composition": Delegation.composition_confiee(app.model)}
 		if choix[0].is_valid(): payload.merge(choix[0].call().payload)
 		Delegation.valider(app, payload))
+	var meta: Dictionary = model.get("meta", {})
+	if Feuille.incomplete(meta):
+		deleguer.disabled = true
+		deleguer.tooltip_text = Feuille.infobulle(meta)
+	bouton_ok[0] = deleguer
 	maj.call()
 
 static func _espoir(ecran, app: Control, model: Dictionary, corps: VBoxContainer) -> void:

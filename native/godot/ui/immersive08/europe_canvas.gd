@@ -9,6 +9,8 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const FocusLater = preload("res://ui/focus_later.gd")
 const ROUTE := "Préparation Europe"
+const SAISON_NON_COUVERTE := "La référence 2026/27 ne permet pas de vérifier cette saison."
+const REQUETE := "europe_requete"
 var app: Control
 var preview: Dictionary
 var selected: Dictionary = {}
@@ -17,7 +19,6 @@ var count: Label
 var result: Label
 var verify: Button
 var pending := false
-var requested_ids: Array = []
 var etat: Dictionary
 
 ## Ouvre la page si le moteur projette une préparation européenne.
@@ -47,10 +48,12 @@ static func build(owner_app: Control, canvas: Control) -> void:
 func _construire() -> void:
 	name = "EpcrPreparationDialog"
 	var data: Variant = app.model.get("epcrPreparation")
-	if not app.management_ui.has("europe") or str(app.management_ui.europe.get("competition", "")) != str(data.get("competitionId", "") if data is Dictionary else ""):
-		app.management_ui.europe = {"competition": str(data.get("competitionId", "") if data is Dictionary else ""), "selected": {}, "result": "", "preview": {}, "pret": false, "pending": false, "requested": []}
-	etat = app.management_ui.europe
-	preview = (etat.preview if not etat.preview.is_empty() else (data.duplicate(true) if data is Dictionary else {}))
+	if not data is Dictionary: data = {}
+	etat = app.management_ui.get("europe", {})
+	if not app.management_ui.has("europe") or etat.get("competition") != data.get("competitionId") or etat.get("season") != data.get("season"):
+		etat = {"competition": data.get("competitionId"), "season": data.get("season"), "selected": {}, "result": "", "preview": {}, "pret": false}
+		app.management_ui.europe = etat
+	preview = (etat.preview if not etat.preview.is_empty() else data.duplicate(true))
 	var retour_lien := Kit.lien(self, Rect2(0, 4, 0, 38), "← Retour", func(): retour(app), "EuropeRetour", 20)
 	C.style_bouton_lien(retour_lien, 20)
 	retour_lien.accessibility_name = "Retour à l’écran d’origine · Échap"
@@ -58,7 +61,7 @@ func _construire() -> void:
 	Kit.titre_page(self, 0, 98, "Préparer l’Europe", 56, 1200).name = "EuropeTitre"
 	var coupe: String = str(app.pack_manager.competition(str(preview.get("competitionId", "")), "career").get("name", "Coupe d’Europe"))
 	Kit.texte(self, 0, 134, coupe + " · " + str(preview.get("season", "")), Charte.IVOIRE, 1400, 22)
-	var notice := Kit.texte(self, 0, 170, "Prépare une liste pour vérifier ses limites et la présence de ta feuille actuelle. Ce brouillon ne vaut pas inscription officielle et reste local.", Charte.IVOIRE_2, 1700, 19)
+	var notice := Kit.texte(self, 0, 170, "Prépare une liste pour vérifier ses limites et la présence de ta feuille actuelle. Ce brouillon ne vaut pas inscription officielle et reste local." if preview.get("supported", false) else "Prépare une liste de joueurs. Ce brouillon ne vaut pas inscription officielle et reste local.", Charte.IVOIRE_2, 1700, 19)
 	notice.name = "EpcrPreparationNotice"
 	Kit.texte(self, 0, 198, str(preview.get("notice", "Les qualifications de première ligne, contrats et inscriptions restent à confirmer.")), Charte.IVOIRE_2, 1700, 18)
 	count = Kit.texte(self, 0, 244, "", Charte.IVOIRE, 1200, 22)
@@ -107,18 +110,18 @@ func _construire() -> void:
 	result.name = "EpcrPreparationResult"
 	result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result.size.y = C.px(700)
-	_brancher(app)
-	pending = bool(etat.pending)
-	requested_ids = etat.requested
+	var requete: Dictionary = app.get_meta(REQUETE, {})
+	pending = is_same(requete.get("brouillon"), etat)
 	var texte_conserve := str(etat.result)
 	_changed(false)
 	verify.disabled = not preview.get("supported", false)
 	if not texte_conserve.is_empty(): result.text = texte_conserve
+	if verify.disabled: result.text = SAISON_NON_COUVERTE
 	if pending:
 		verify.disabled = true
 		for box in choices: box.disabled = true
 		result.text = "Vérification du brouillon…"
-	if verify.disabled: result.text = "La référence 2026/27 ne permet pas de vérifier cette saison."
+	elif bool(etat.get("rapport", false)): _show_report()
 
 func _ids() -> Array:
 	var ids: Array = []
@@ -129,11 +132,15 @@ func _ids() -> Array:
 
 func _changed(effacer := true) -> void:
 	etat.selected = selected.duplicate()
-	count.text = "%d joueur%s dans le brouillon · plafond initial : 42" % [selected.size(), "s" if selected.size() > 1 else ""]
+	count.text = _texte_compte()
 	if effacer:
-		result.text = "Brouillon modifié : relance la vérification."
+		result.text = "Brouillon modifié : relance la vérification." if preview.get("supported", false) else SAISON_NON_COUVERTE
 		etat.result = result.text
 		etat.rapport = false
+
+func _texte_compte() -> String:
+	var texte := "%d joueur%s dans le brouillon" % [selected.size(), "s" if selected.size() > 1 else ""]
+	return texte + " · plafond initial : 42" if preview.get("supported", false) else texte
 
 func _select_all(value: bool) -> void:
 	if pending: return
@@ -148,49 +155,42 @@ func _verify() -> void:
 	if app.waiting:
 		result.text = "Une action est en cours. Réessaie après sa réponse."
 		return
-	requested_ids = _ids()
-	etat.requested = requested_ids
-	etat.pending = true
+	var requested_ids := _ids()
+	app.set_meta(REQUETE, {"brouillon": etat, "ids": requested_ids})
 	pending = true
 	verify.disabled = true
 	for box in choices: box.disabled = true
 	result.text = "Vérification du brouillon…"
 	if not app._command("epcr_preview", {"registeredIds": requested_ids, "competitionId": preview.get("competitionId", "")}):
-		_recevoir_echec("La vérification n’a pas pu démarrer. Réessaie.", app)
+		recevoir_echec("La vérification n’a pas pu démarrer. Réessaie.", app)
 
-## Les réponses du moteur s'appliquent à l'état gardé dans `management_ui.europe`, même si la page a été reconstruite
-## entre-temps (un nouveau rendu pendant la vérification ne perd ni le brouillon ni le verdict).
-static func _brancher(owner_app: Control) -> void:
-	if owner_app.has_meta("europe_branche"): return
-	owner_app.set_meta("europe_branche", true)
-	var script: Script = load("res://ui/immersive08/europe_canvas.gd")
-	owner_app.bridge.model_changed.connect(script._recevoir_modele.bind(owner_app))
-	owner_app.bridge.command_failed.connect(script._recevoir_echec.bind(owner_app))
-
-static func _recevoir_modele(value: Dictionary, owner_app: Control) -> void:
-	var donnees: Variant = owner_app.management_ui.get("europe")
-	if not donnees is Dictionary or not bool(donnees.get("pending", false)) or not owner_app.bridge.last_response_ok or owner_app.last_command != "epcr_preview": return
+## La requête appartient au brouillon soumis, même si une autre page est ouverte à la réponse.
+static func recevoir_modele(value: Dictionary, owner_app: Control) -> void:
+	var requete: Dictionary = owner_app.get_meta(REQUETE, {})
+	if requete.is_empty(): return
+	owner_app.remove_meta(REQUETE)
+	var donnees: Dictionary = requete.brouillon
 	var data: Variant = value.get("epcrPreparation")
-	if not data is Dictionary: return
-	# Une réponse d'une autre action ne doit jamais valider ce brouillon.
-	if data.get("registeredIds", []) != donnees.get("requested", []): return
-	donnees.preview = data.duplicate(true)
-	donnees.pending = false
-	donnees.rapport = true
-	var page := owner_app.find_child("EpcrPreparationDialog", true, false)
-	if page != null: page._relire()
+	if data is Dictionary and data.get("registeredIds", []) == requete.ids:
+		donnees.preview = data.duplicate(true)
+		donnees.rapport = true
+	_relire_si_affiche(owner_app, donnees)
 
-static func _recevoir_echec(message: String, owner_app: Control) -> void:
-	var donnees: Variant = owner_app.management_ui.get("europe")
-	if not donnees is Dictionary or not bool(donnees.get("pending", false)): return
-	donnees.pending = false
+static func recevoir_echec(message: String, owner_app: Control) -> void:
+	var requete: Dictionary = owner_app.get_meta(REQUETE, {})
+	if requete.is_empty(): return
+	owner_app.remove_meta(REQUETE)
+	var donnees: Dictionary = requete.brouillon
 	donnees.rapport = false
 	donnees.result = message
-	var page := owner_app.find_child("EpcrPreparationDialog", true, false)
-	if page != null: page._relire()
+	_relire_si_affiche(owner_app, donnees)
+
+static func _relire_si_affiche(owner_app: Control, donnees: Dictionary) -> void:
+	if owner_app.route != ROUTE or not is_instance_valid(owner_app.root_content): return
+	var page: Control = owner_app.root_content.find_child("EpcrPreparationDialog", true, false)
+	if page != null and is_same(page.etat, donnees): page._relire()
 
 func _relire() -> void:
-	pending = false
 	preview = etat.preview if not etat.preview.is_empty() else preview
 	_finish_request()
 	if bool(etat.get("rapport", false)): _show_report()
@@ -203,7 +203,7 @@ func _finish_request() -> void:
 	for box in choices: box.disabled = false
 
 func _show_report() -> void:
-	count.text = "%d joueur%s dans le brouillon · plafond initial : 42" % [selected.size(), "s" if selected.size() > 1 else ""]
+	count.text = _texte_compte()
 	verify.disabled = not preview.get("supported", false)
 	var lines: Array[String] = []
 	for key in ["registration", "teamSheet"]:
@@ -213,7 +213,7 @@ func _show_report() -> void:
 		lines.append(caption + " : " + {"valid": "critères contrôlés respectés", "invalid": "points à corriger", "unknown": "informations à confirmer"}.get(state, "non vérifiée"))
 		for message in report.get("messages", []): lines.append("• " + str(message))
 		for message in report.get("pendingMessages", []): lines.append("• À confirmer : " + str(message))
-	if not preview.get("supported", false): lines.append("La référence 2026/27 ne permet pas de vérifier cette saison.")
+	if not preview.get("supported", false): lines.append(SAISON_NON_COUVERTE)
 	lines.append("Les qualifications et l’inscription officielle ne sont pas certifiées par ce contrôle.")
 	result.text = "\n".join(lines)
 	etat.result = result.text

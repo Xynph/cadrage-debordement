@@ -282,8 +282,8 @@ func delegation_a_22() -> void:
 	a_22.button_pressed = true
 	await settle(6)
 	check(confirmer != null and confirmer.text == "DÉLÉGUER À 22", "Bouton de confirmation « DÉLÉGUER À 22 » quand le match à 22 est choisi")
-	var case_ := dialogue.find_child("MatchDelegationComposition", true, false) as CheckBox
-	check(case_ != null and case_.button_pressed, "Case « Confier aussi la composition au staff » cochée")
+	var liste := dialogue.find_child("FeuilleMode", true, false) as OptionButton
+	check(liste != null and liste.item_count == 3 and liste.selected == 2 and liste.text == "Le staff fait la composition", "La liste de la feuille affiche le choix historique du staff")
 	await capture("delegation-22")
 	confirmer.pressed.emit()
 	var until := Time.get_ticks_msec() + 180000

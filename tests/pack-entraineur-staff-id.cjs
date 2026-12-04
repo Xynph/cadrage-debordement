@@ -39,7 +39,7 @@ test('Un pack Monde désigne le titulaire par sa fiche du registre', async t => 
       ['identifiant inconnu', [{ ...actif, staffId: 'world:staff:champ:brisejonc' }], /staff.*club 105/i],
       ['nom et identifiant', [{ ...actif, name: 'Virebrume' }], /nom.*identifiant|name.*staffId/i],
       ['deux désignations', [actif, { id: actif.id, name: 'Virebrume' }], /dupliqu/i],
-      ['identifiant staff pour le président', [{ ...actif, id: 'pres-105' }], /Pack refusé/],
+      ['identifiant staff pour le président', [{ ...actif, id: 'pres-105' }], /Fichier refusé/],
     ];
     for (const [motif, boards, message] of cas) {
       await t.test(motif, () => {

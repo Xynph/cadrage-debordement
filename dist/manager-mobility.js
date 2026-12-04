@@ -89,14 +89,17 @@ function managerMobilityOnSeasonStart(){
  // Les journaux globaux du marche et des transferts restent conserves.
  S.economy.talks={};S.economy.listings={};S.economy.offers=[];S.economy.objectives=[];S.economy.objectiveHistory=[];
  if(S.economy.relationLog)S.economy.relationLog=[];if(S.economy.moodLog)S.economy.moodLog=[];
- delete S.manager;setupManager();delete S.v39;v39Initialize();
+ const modeFeuille=feuilleMode();
+ delete S.manager;setupManager();
+ if(modeFeuille!=='historique')reglerFeuille(modeFeuille);
+ delete S.v39;v39Initialize();
  S.tactic='equilibre';S.training='normal';S.collectiveFocus='aucune';S.lastReport=null;S.lineup=[];S.reserves=[];
  // V48 reste proprietaire des compteurs de techniciens. Ne pas recompter son remplacement annuel.
  worldClub(oldId).coachConfidence=55;worldClub(oldId).coachChanges++;
  const info=worldClub(S.club);info.coachChanges=Math.max(info.coachChanges,p.coachChanges+1);info.coachConfidence=60;info.consecutiveLosses=0;
  m.history.push({fromClub:oldId,toClub:S.club,departureSeason:p.season,arrivalSeason:S.season,offerId:p.offerId});m.history=m.history.slice(-30);m.currentFrom=S.season;
  const accepted=m.applications.find(a=>a.id===p.offerId);accepted.status='completed';accepted.reason='completed';m.pending=null;m.applications=m.applications.filter(a=>a.season>=S.season-2);
- autoLineup();club().players.forEach(ensureSatisfaction);careerRecord('manager','Prise de poste a '+club().abbr,S.club,'mobilite');
+ feuilleDepart();club().players.forEach(ensureSatisfaction);careerRecord('manager','Prise de poste a '+club().abbr,S.club,'mobilite');
  news('Tu rejoins '+club().name+'. Les comptes, effectifs et espoirs de chaque club sont conserves.');return true;
 }
 function validateManagerMobility(s){

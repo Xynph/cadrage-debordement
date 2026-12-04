@@ -40,10 +40,10 @@ try {
   for (const entry of [{ id: 'coach-99', name: nom }, { id: 'coach-00', name: nom },
     { id: 'coach-0', name: 'x'.repeat(81) }, { id: 'coach-0', name: '[nom]' },
     { id: 'coach-0', name: nom, level: 80 }]) {
-    assert.throws(() => boards.ingest([entry], edition), /Pack refusé/);
+    assert.throws(() => boards.ingest([entry], edition), /Fichier refusé/);
   }
-  assert.throws(() => boards.ingest([pack.boards[0], pack.boards[0]], edition), /Pack refusé/);
-  assert.throws(() => boards.validateInstalled({ 'coach-0': { name: '<nom>' } }, edition), /Pack refusé/);
+  assert.throws(() => boards.ingest([pack.boards[0], pack.boards[0]], edition), /Fichier refusé/);
+  assert.throws(() => boards.validateInstalled({ 'coach-0': { name: '<nom>' } }, edition), /Fichier refusé/);
   assert.ok(boards.ingest([{ id: 'coach-0', name: 'x'.repeat(80) }], edition));
   jeu.call('pack_select', { mode, scope: 'career', id: 'base' });
   assert.equal(jeu.call('club_sheet', { club }).clubSheet.coach, titulaire);
