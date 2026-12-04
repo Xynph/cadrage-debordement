@@ -1,0 +1,75 @@
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 55444.705837
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    CREATION_DA {"checks":508,"failures":["(2560, 1440) : lignes de palmarès et photo de ville visibles ensemble","(1920, 1080) : lignes de palmarès et photo de ville visibles ensemble","(1440, 900) : lignes de palmarès et photo de ville visibles ensemble","Sans données : les trois blocs disparaissent et Continuer reste utilisable","Le bouton ouvre le palmarès avant « ✕ »","Le bouton ouvre le palmarès avant « Échap »","Le bouton ouvre le palmarès avant « clic à côté »","Le bouton ouvre le palmarès avant « changement de club »","Le bouton ouvre le palmarès avant « changement d’écran »","Dossier chargé defi · (1920, 1080) : palmarès en lignes"]}
+    FAIL: (2560, 1440) : lignes de palmarès et photo de ville visibles ensemble
+    FAIL: (1920, 1080) : lignes de palmarès et photo de ville visibles ensemble
+    FAIL: (1440, 900) : lignes de palmarès et photo de ville visibles ensemble
+    FAIL: Sans données : les trois blocs disparaissent et Continuer reste utilisable
+    FAIL: Le bouton ouvre le palmarès avant « ✕ »
+    FAIL: Le bouton ouvre le palmarès avant « Échap »
+    FAIL: Le bouton ouvre le palmarès avant « clic à côté »
+    FAIL: Le bouton ouvre le palmarès avant « changement de club »
+    FAIL: Le bouton ouvre le palmarès avant « changement d’écran »
+    FAIL: Dossier chargé defi · (1920, 1080) : palmarès en lignes
+    
+    + actual - expected
+    
+    + [
+    +   '(2560, 1440) : lignes de palmarès et photo de ville visibles ensemble',
+    +   '(1920, 1080) : lignes de palmarès et photo de ville visibles ensemble',
+    +   '(1440, 900) : lignes de palmarès et photo de ville visibles ensemble',
+    +   'Sans données : les trois blocs disparaissent et Continuer reste utilisable',
+    +   'Le bouton ouvre le palmarès avant « ✕ »',
+    +   'Le bouton ouvre le palmarès avant « Échap »',
+    +   'Le bouton ouvre le palmarès avant « clic à côté »',
+    +   'Le bouton ouvre le palmarès avant « changement de club »',
+    +   'Le bouton ouvre le palmarès avant « changement d’écran »',
+    +   'Dossier chargé defi · (1920, 1080) : palmarès en lignes'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: '(2560, 1440) : lignes de palmarès et photo de ville visibles ensemble'
+    1: '(1920, 1080) : lignes de palmarès et photo de ville visibles ensemble'
+    2: '(1440, 900) : lignes de palmarès et photo de ville visibles ensemble'
+    3: 'Sans données : les trois blocs disparaissent et Continuer reste utilisable'
+    4: 'Le bouton ouvre le palmarès avant « ✕ »'
+    5: 'Le bouton ouvre le palmarès avant « Échap »'
+    6: 'Le bouton ouvre le palmarès avant « clic à côté »'
+    7: 'Le bouton ouvre le palmarès avant « changement de club »'
+    8: 'Le bouton ouvre le palmarès avant « changement d’écran »'
+    9: 'Dossier chargé defi · (1920, 1080) : palmarès en lignes'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55450.929751
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=36.75 system_s=2.08 wall_s=55.48 cpu_pct=70% max_rss_kb=1176940
+::error file=tests/godot-creation-da.cjs::Godot : ECHEC (1), durée 55 s, limite 300s
+::endgroup::
