@@ -393,7 +393,7 @@ static func _tuiles(app: Control, cadre: Control, r: Dictionary, x: float, y: fl
 	Pieces.tuile(cadre, Rect2(x + 2 * pas.x, y + 2 * pas.y, l, h), _compact(p.get("fee", p.get("price"))), "Indemnité", Pieces.ORANGE, "RapportRecruteurIndemnite", 38, "", "money", true, offre)
 	Pieces.tuile(cadre, Rect2(x + 3 * pas.x, y + 3 * pas.y, l, h), G.salary_amount(p.get("salary")), "Salaire " + G.salary_period(true), Pieces.BLEU, "RapportRecruteurSalaire", 38, "", "money", true, offre)
 
-## Tuile à lettre (note au poste, décision de Léo du 24/11) : pastille ronde ou double « B/A » à la place du chiffre,
+## Tuile à lettre (note au poste, décision de Léo du 24/11) : pastille ronde (une seule lettre) à la place du chiffre,
 ## légende dessous. Méta « lettre » sur la pastille `<id>Lettre` ; le texte de la tuile (accessibilité) est la lettre.
 static func _tuile_lettre(parent: Control, zone: Rect2, lettre: Dictionary, legende: String, id: String, taille: float, icone := "", action := Callable()) -> Panel:
 	var carte := Pieces.tuile(parent, zone, Notation.texte_note(lettre), legende, Charte.IVOIRE, id, 30, "", icone, false, action)
@@ -539,7 +539,7 @@ static func _liste(app: Control, cadre: Control, r: Dictionary, zone: Rect2, col
 				cx += float(colonne[1])
 				continue
 			if str(colonne[2]) == "note":
-				# Note au poste en lettre (décision de Léo du 24/11) : pastille ronde, double « B/A » si le staff n'est pas sûr.
+				# Note au poste en lettre (décision de Léo du 24/11) : pastille ronde, une seule lettre même si le staff n'est pas sûr.
 				var lettre: Dictionary = ligne.get("lettre", {})
 				Notation.pastille_note(bouton, cx, (hauteur_ligne - 4) / 2.0, lettre, 34, "RapportRecruteurLettrePoste_%d" % i)
 				cx += float(colonne[1])

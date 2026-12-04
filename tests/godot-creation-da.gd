@@ -1000,17 +1000,32 @@ func qualites_en_fourchette() -> void:
 	check(not forts.is_empty() and forts.all(func(l: Label) -> bool: return l.text.count("-") == 1), "Fiche : points forts en fourchette")
 	await shot("fiche-qualites-fourchette")
 	# Tout ce qui est calculé à partir des qualités part de la fourchette (vérificateur, 24/11) : qualités reçues = milieu
-	# de chaque fourchette (radar, entraînement, Niveau au rôle), notes au poste et au rôle en lettre DOUBLE (staff pas sûr),
-	# ni relevé ni flèches de progression (vraies valeurs au dixième).
+	# de chaque fourchette (radar, entraînement, Niveau au rôle), notes au poste et au rôle en UNE lettre, l'estimation du
+	# staff tirée de ces qualités reçues (décision de Léo du 04/12/2026 « une seule note », accord du directeur : plus de
+	# lettre double), ni relevé ni flèches de progression (vraies valeurs au dixième).
 	var plages: Dictionary = joueur.get("attributesV2Range", {})
 	var valeurs: Dictionary = joueur.get("attributesV2", {})
 	check(not plages.is_empty() and plages.keys().all(func(k: String) -> bool: return is_equal_approx(float(valeurs.get(k, -1)), (float(plages[k].min) + float(plages[k].max)) / 2.0)), "Qualités reçues par l’écran = milieu des fourchettes, jamais la vraie valeur")
 	var notes_role: Array = app.find_children("PlayerRoleNote_*", "", true, false)
-	check(not notes_role.is_empty() and notes_role.all(func(n: Node) -> bool: return str(n.get_meta("lettre", "")).contains("/")), "Fiche : Niveau au rôle en lettre double, incertaine (%s)" % str(notes_role.map(func(n: Node): return n.get_meta("lettre", ""))))
+	# Estimation du staff recalculée ici à partir des seules données reçues (Niveau au rôle calculé sur le milieu des
+	# fourchettes, erreur fixe du staff pour ce joueur), sans passer par la règle d'affichage.
+	var N = preload("res://ui/notation_staff.gd")
+	var graine := str(app.model.get("club", {}).get("id", "")) + "|" + str(joueur.get("id", "")) + "|n"
+	var estimee := func(base: float) -> String: return N.texte_lettre(N.indice(base + N.erreur(app.model) * N._empreinte(graine), N.reference_effectif(app.model)))
+	var roles_recus: Dictionary = joueur.get("niveauCalcule", {}).get("roles", {}) if joueur.get("niveauCalcule") is Dictionary else {}
+	var une_lettre := func(n: Node) -> bool:
+		var l := str(n.get_meta("lettre", ""))
+		var id := str(n.name).trim_prefix("PlayerRoleNote_")
+		return l != "" and l in N.LETTRES and not l.contains("/") and not l.contains("?") and roles_recus.has(id) and l == estimee.call(float(roles_recus[id]))
+	check(not notes_role.is_empty() and notes_role.all(une_lettre), "Fiche : Niveau au rôle en une seule lettre, l'estimation du staff sur les qualités reçues (%s)" % str(notes_role.map(func(n: Node): return n.get_meta("lettre", ""))))
 	check(app.find_children("Fleche_*", "", true, false).is_empty() and joueur.get("fleches") == null, "Fiche : aucune flèche de progression tant que les qualités sont en fourchette")
 	var Notation = preload("res://ui/notation_staff.gd")
 	var principal: int = int((joueur.get("primaryPositions", [0]) as Array)[0]) if joueur.get("primaryPositions") is Array and not (joueur.primaryPositions as Array).is_empty() else 0
-	if principal > 0: check(Notation.texte_note(Notation.lettre_poste(app.model, joueur, principal, true)).contains("/"), "Note au poste principal : lettre double tant que les qualités sont en fourchette")
+	if principal > 0:
+		var montree: String = Notation.texte_note(Notation.lettre_poste(app.model, joueur, principal, true))
+		var recue: Variant = (joueur.get("positionRatings", {}) as Dictionary).get(str(principal)) if joueur.get("positionRatings") is Dictionary else null
+		var attendue: String = estimee.call(float(recue) + N.decalage_poste(joueur)) if recue is float or recue is int else "(note au poste non reçue)"
+		check(montree != "" and montree in N.LETTRES and not montree.contains("/") and not montree.contains("?") and montree == attendue, "Note au poste principal : une seule lettre, l'estimation du staff sur les qualités reçues (%s, attendue %s)" % [montree, attendue])
 	# Développement › Progression et radar du comparateur : qualités en fourchette, jamais le milieu écrit comme un chiffre
 	# sûr (2e revue du vérificateur, 25/11).
 	app.management_ui.immersive_player_tab = 4
