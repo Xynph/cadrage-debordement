@@ -23,6 +23,7 @@ assert.equal(sources['catalogue.json'].length, 58);
 assert.equal(sources['registre compilé'].length, 58);
 
 for (const [nom, clubs] of Object.entries(sources)) {
+  assert.ok(clubs.length > 0, `${nom} : extension ou registre sans club`);
   for (const c of clubs) {
     const ou = `${nom} / ${c.slug}`;
     assert.match(c.color, HEX, `${ou} : couleur principale`);

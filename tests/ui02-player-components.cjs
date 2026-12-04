@@ -30,6 +30,7 @@ assert.ok(overview.includes('&lt;script&gt;'));
 assert.ok(!overview.includes('<script>alert(1)</script>'));
 assert.ok(!overview.includes('data-cd02-player="p<'));
 assert.ok(!overview.includes('onclick='));
+assert.deepEqual(Object.keys(ui.TABS),['profil','attributs','contrat','progression'],'tous les onglets de la fiche');
 for(const tab of Object.keys(ui.TABS)){
  const markup=ui.renderPlayer(p,{tab});
  assert.match(markup,/role="tabpanel"/);
