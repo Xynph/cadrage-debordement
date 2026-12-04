@@ -7,6 +7,7 @@ const Immersive = preload("res://ui/immersive08/shell.gd")
 const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
+const BarreTemps = preload("res://ui/barre_temps.gd")
 
 static func navigate(m: Control, target: String, remember_ui: bool, keep_subview: bool) -> void:
 	if is_instance_valid(m.contextual_director) and m.contextual_director.active_meeting():
@@ -192,7 +193,12 @@ static func primary_action(m: Control) -> void:
 	if not daily.is_empty():
 		if daily.has("open"): m._open_reprise_decision()
 		elif daily.has("route"): m._navigate(daily.route)
-		elif daily.has("command"): m._command(daily.command, daily.payload)
+		elif daily.has("command"):
+			# Avance de Continuer : la barre note les courriers déjà là et passe en TRAITEMENT (ui/barre_temps.gd).
+			var avance: bool = str(daily.command) == CareerProgression.CONTINUE_COMMAND and not m.waiting
+			if avance: BarreTemps.debut_avance(m)
+			m._command(daily.command, daily.payload)
+			if avance: Immersive.sync_continue(m)
 		# Avance refusée par le calendrier : Continuer n'est jamais inerte, il ouvre le calendrier du jour.
 		elif bool(daily.get("disabled", false)) and m.route != "Calendrier": Immersive._open_current_calendar(m)
 		return
