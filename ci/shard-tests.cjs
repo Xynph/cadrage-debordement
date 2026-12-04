@@ -16,9 +16,10 @@ const PROFILE = JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights.j
 const WEIGHTS_SECONDS = Object.freeze({
   ...PROFILE.js.weights,
   'tests/career-final-fixes.cjs': 98,
-  // Horloge du direct répartie en deux (estimations à partir des 107 s de la suite entière).
+  // Horloge du direct répartie en deux : 40 s estimées pour la première ; la seconde (prolongations) mesurée en CI
+  // à 150, 176 et 181 s le 03/12/2026.
   'tests/career-final-fixes-clock.cjs': 40,
-  'tests/career-final-fixes-clock-2.cjs': 90,
+  'tests/career-final-fixes-clock-2.cjs': 175,
   // Archive des duels répartie en deux (suite entière : 156 à 176 s en CI ; parts estimées).
   'tests/confrontations-sauvegarde-monde.cjs': 115,
   'tests/confrontations-sauvegarde-monde-2.cjs': 60,

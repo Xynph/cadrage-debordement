@@ -34,6 +34,8 @@ const NODE_MEMORY_ARGS := ["--max-old-space-size=2048", "--max-semi-space-size=3
 ## voir optimistic_decisions.gd).
 var model: Dictionary = {}
 var last_response_ok := false
+## « Mes carrières » : accusé de réouverture envoyé par le moteur, hors du modèle.
+var last_response_reopened := false
 ## Dernière mesure du pont (commande, moteur_ms, analyse_ms, composition_ms, file_ms, octets, sections).
 var last_timing: Dictionary = {}
 ## Sections changées par la dernière réponse appliquée : {clé: true} pour une section entière, {clé: {nom: true}}
@@ -288,6 +290,7 @@ func _accept(response: Dictionary) -> void:
 		_stop_deadline_ms = mini(_stop_deadline_ms, Time.get_ticks_msec() + STOP_AFTER_REPLY_MS)
 	last_timing["file_ms"] = (Time.get_ticks_usec() - int(last_timing.get("recu_us", Time.get_ticks_usec()))) / 1000.0
 	last_response_ok = bool(response.get("ok", false))
+	last_response_reopened = last_response_ok and response.get("reopened", false) == true
 	if response.get("patch") is Dictionary:
 		var composed_us := Time.get_ticks_usec()
 		var changes: Dictionary = {}

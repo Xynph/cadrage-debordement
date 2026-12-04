@@ -176,3 +176,8 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - Agenda : la petite fenêtre d'un match écrit « 25 – 19 » puis « D 19 – 25 » ; les bandes du sélectionneur n'affichent pas l'année ; à 1920×1080 et plus un club garde Compétitions › Calendrier (à confirmer par Léo s'il veut l'agenda).
 - Gabi : sur les écrans denses la bulle ouverte au clic passe sur des lignes de la page ; les raccourcis de navigation peuvent rester bloqués tant qu'une infobulle est affichée (`navigation_controller._has_popup`) ; pas d'art pour « pointer du doigt » ni pour la joie ; ovale du médaillon doré ou crème : Léo n'a pas répondu.
 - Données : de vrais noms de stades s'affichent (liste des clubs, calendrier de sélection) : traité à part par le directeur.
+
+### P3. Restes de la négociation rompue (03/12/2026)
+- Page contrat : un vieux dossier refusé affiche « Fermé jusqu’à demain » indéfiniment (`transfert_contrat.gd`, pastille de refus).
+- Même page : la pastille dit « demain », sa bulle « prochaine journée » ; à accorder.
+- Tableau du Recrutement : la ligne d’un joueur rompu dit encore « Approcher » (`recruitment_lignes.gd`) ; le clic mène à la discussion fermée.

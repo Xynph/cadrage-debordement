@@ -1772,6 +1772,9 @@ function createBridge(options={}){
    }
    const actions=read.actions,started=performance.now();
    const base={seed,clock,store:copyStore(store),text:run('JSON.stringify(S)')};
+   // Profil d'avant l'alignement des rôles du staff (#1512), aligné à ce chargement : ce que l'alignement a changé.
+   // Un journal écrit par le moteur d'alors est rejoué avec les rôles d'avant (repli ci-dessous), puis aligné.
+   const annulationRoles=JSON.parse(run('JSON.stringify(CDStaffCareer.annulationAlignement(S))'));
    let reason='';
    // Ancien journal (lignes sans `w`, avant #1309) : la ligne ne dit pas quelles séances de la semaine le jeu avait en
    // vigueur. Une projection précédait chaque commande, sauf les jours d'un « Continuer » après le premier (séances de
@@ -1809,7 +1812,10 @@ function createBridge(options={}){
     }
     return count;
    };
-   const restaurerBase=()=>restorePrior({...base,fromSave:false,state:()=>({state:JSON.parse(base.text),playback:null,saveError:false})});
+   const restaurerBase=()=>{
+    restorePrior({...base,fromSave:false,state:()=>({state:JSON.parse(base.text),playback:null,saveError:false})});
+    if(ctx.nativeRolesAvantAlignement===true)run('CDStaffCareer.desaligner(S,nativeAnnulationRoles)');
+   };
    let applied=apply(n),essais=0,meilleur={applied,pris:pris.slice(),reason};
    // Retour sur le dernier choix de séances encore ouvert (au plus 8 essais, une seule fois au chargement).
    while(applied<n&&essais<8){
@@ -1824,7 +1830,17 @@ function createBridge(options={}){
     toutProjeter=true;restaurerBase();applied=apply(n);
     if(applied>meilleur.applied)meilleur={applied,pris:pris.slice(),reason,toutProjeter:true};
    }
+   // Repli : journal écrit avant l'alignement des rôles (#1512) sur ce profil d'avant. Mêmes lignes rejouées avec
+   // les rôles d'avant ; retenu seulement s'il reprend plus d'actions (la graine notée départage, comme ci-dessus).
+   if(applied<n&&annulationRoles){
+    const projeter=toutProjeter;toutProjeter=false;for(let k=0;k<n;k++){pris[k]=0;choix[k]=null;}
+    ctx.nativeAnnulationRoles=annulationRoles;ctx.nativeRolesAvantAlignement=true;
+    restaurerBase();applied=apply(n);
+    if(applied>meilleur.applied)meilleur={applied,pris:pris.slice(),reason,rolesAnciens:true};
+    else{delete ctx.nativeRolesAvantAlignement;toutProjeter=projeter;}
+   }
    if(applied<n){
+    if(meilleur.rolesAnciens===true)ctx.nativeRolesAvantAlignement=true;else delete ctx.nativeRolesAvantAlignement;
     toutProjeter=meilleur.toutProjeter===true;
     // Action divergente : retour au profil chargé puis reprise des seules actions confirmées (plus longue suite trouvée).
     applied=meilleur.applied;reason=meilleur.reason;pris.splice(0,n,...meilleur.pris);
@@ -1842,6 +1858,9 @@ function createBridge(options={}){
      else{restaurerBase();if(apply(applied)!==applied){restaurerBase();applied=0;}}
     }
    }
+   // Rejeu avec les rôles d'avant : alignement des rôles maintenant, comme au chargement d'un profil d'alors.
+   if(ctx.nativeRolesAvantAlignement===true){delete ctx.nativeRolesAvantAlignement;delete ctx.nativeAnnulationRoles;run('CDStaffCareer.alignRoles(S)');}
+   delete ctx.nativeAnnulationRoles;
    const kept=applied<actions.length?journal.preserve('non-rejoue'):matchCut!==null?journal.preserve('avant-match'):null;
    if(matchCut!==null){applied=matchCut;matchResumeNotice=PRE_MATCH_NOTICE;}
    const contratsAdaptes=run('nativeCorrigerContrats()');

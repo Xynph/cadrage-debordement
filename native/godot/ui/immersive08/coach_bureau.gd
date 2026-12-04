@@ -388,6 +388,7 @@ func fermer_fenetre_premiers_pas() -> void:
 		ancienne.queue_free()
 
 func ouvrir_fenetre_premiers_pas() -> void:
+	if app.route != "Bureau" or not is_instance_valid(app.root_content): return
 	fermer_fenetre_premiers_pas()
 	var liste := PremiersPas.objectifs(app.model, profile.data)
 	if liste.is_empty(): return
@@ -397,7 +398,7 @@ func ouvrir_fenetre_premiers_pas() -> void:
 	calque.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	calque.mouse_filter = Control.MOUSE_FILTER_STOP
 	calque.z_index = 40
-	app.add_child(calque)
+	app.root_content.add_child(calque)
 	var voile := Button.new()
 	voile.flat = true
 	voile.focus_mode = Control.FOCUS_NONE

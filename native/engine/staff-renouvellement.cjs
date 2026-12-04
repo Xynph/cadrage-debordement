@@ -175,7 +175,9 @@ function dsStaffObserver(forcee){
  // 2. Postes vides : remplacement sur le marché du staff.
  const presents={};for(const p of dsStaffPeople())if(p.clubId===S.club)presents[p.role]=(presents[p.role]||0)+1;
  const manques={};let total=0;for(const r of nativeStaffRenouvellement.ROLES){const n=Math.max(0,(besoin[r]||0)-(presents[r]||0));if(n){manques[r]=n;total+=n;}}
-  const medicaux=mois===7||mois===8?dsStaffPeople().filter(p=>p.clubId===S.club&&p.role==='medical'):null;
+  // Rejeu d'un journal écrit avant #1512 (worker.cjs, nativeRolesAvantAlignement) : pas de recrutement médical d'été d'alors.
+  const avant1512=typeof nativeRolesAvantAlignement!=='undefined'&&nativeRolesAvantAlignement===true;
+  const medicaux=!avant1512&&(mois===7||mois===8)?dsStaffPeople().filter(p=>p.clubId===S.club&&p.role==='medical'):null;
   if(total||medicaux){
    const cand=libres().map(p=>({id:p.id,role:p.role,roleLabel:p.roleLabel,level:p.level,estime:dsStaffEstime(p,ev),ansMax:p.retireAge-p.age}));
    for(const r of nativeStaffRenouvellement.recruter(manques,cand,plafond,medicaux)){
