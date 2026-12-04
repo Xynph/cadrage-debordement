@@ -1,7 +1,7 @@
 'use strict';
-// Retours de prêt à la bascule (règles vMarche 2) : aucun contrat rompu ni joueur libéré tant qu'une combinaison de
-// retours et de prolongations de prêt respecte tous les plafonds ; les renouvellements des clubs IA se décident sur
-// l'effectif que la bascule produira réellement (projection = exécution).
+// Retours de prêt à la semaine 0 (règles vMarche 2) : aucun contrat rompu ni joueur libéré tant qu'une combinaison de
+// retours et de prolongations de prêt respecte tous les plafonds. (Le test « projection = exécution » des
+// renouvellements est gardé sur la branche claude/saisons-retours-pret-20261204b-projection.)
 // Scénario de la relecture Codex (R-marche-prets) : deux prêteurs au plafond de 205 769 €/sem., masses hors prêts
 // 205 760 € et 200 760 € ; prêts à 12 000 € (prêteur 1) et 4 000 € (prêteur 2) chez un même hôte (marge 14 000 €) ;
 // le prêteur 2 a aussi un retour à 16 000 € dont l'hôte n'a que 8 000 € de marge.
@@ -137,11 +137,9 @@ try {
     try { return JSON.stringify(${scenario(options)}); } finally { delete globalThis.nativeReglesMarcheJournal; }
   })()`));
   const retours = { marge: 14000, local: null, bascule: false };
-  const projection = { marge: 17500, local: 87500, bascule: true };
   r.retours = lancer(null, retours);
   r.retoursV1 = lancer(1, retours);
   r.retoursV0 = lancer(0, retours);
-  r.projection = lancer(null, projection);
   r.hasard = JSON.parse(jeu.bridge.vm.run(`JSON.stringify(${HASARD})`));
   if (process.env.RL27_AFFICHER) console.log(JSON.stringify(r, null, 1));
 } finally {
@@ -158,16 +156,6 @@ const pick = x => ({ pret12000: x.pret12000, pret4000: x.pret4000, pret16000: x.
 test('Rupture évitable : le retour à 4 000 € libère la place du prêt à 12 000 €, prolongé', () => {
   assert.deepEqual(pick(r.retours), sansRupture(r.retours));
   assert.equal(r.retours.sousPlafonds, true);
-});
-
-test('Projection = exécution : renouvellement local décidé sur l’effectif réel de la bascule', () => {
-  const x = r.projection;
-  assert.deepEqual(pick(x), sansRupture(x));
-  // 87 500 € + 4 % = 91 000 € : tient dans la marge de 17 500 € avec le seul prêt à 12 000 € gardé.
-  assert.deepEqual(x.local, { clubs: [x.ids.h1], salaire: 91000, libre: false });
-  assert.equal(x.sousPlafonds, true);
-  assert.ok(x.projection && x.execution, 'plans de retour exposés');
-  assert.deepEqual(x.execution, x.projection);
 });
 
 test('Lignes de journal de main (vMarche 0 et 1) : retours examinés prêt par prêt, comme main', () => {

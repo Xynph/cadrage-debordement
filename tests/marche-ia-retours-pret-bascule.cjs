@@ -1,9 +1,8 @@
 'use strict';
 // Retours de prêt (règles vMarche 2) : les retours ont lieu à la semaine 0, comme main, après montées, descentes et
-// ajustements des achats de la bascule ; les renouvellements de fin de saison lisent seulement une projection.
+// ajustements des achats de la bascule ; les renouvellements de fin de saison sont ceux de main.
 // Quatre cas de la relecture Codex (R-retours-pret) :
 // 1. vivier : un prêté libéré faute de place reste disponible au mercato (date de disponibilité remise à la saison) ;
-// 2. échéances : aucun joueur en fin de contrat n'est oublié par la projection (départ anticipé pour faire de la place) ;
 // 3. relégation : le plafond lu est celui de la nouvelle saison, le prêté rentre ;
 // 4. achats : l'ajustement de masse des achats de la bascule ne libère pas un prêté qui rentre.
 const assert = require('node:assert/strict');
@@ -54,23 +53,6 @@ const VIVIER = cadre(`
     return { clubs: ou(c), libre: libre(c), disponibleDepuis: c.population.availableSince, saison: S.season,
       vivierActif: aiRosterPopulationActive() };`);
 
-const ECHEANCES = cadre(`
-    const joueurs = hors(l1), a = joueurs[0], p = joueurs[1], q = joueurs[2];
-    preter(a, l1, h1, 10000);
-    limites.set(h1.id, aiRosterPayroll(h1) - 10000);
-    const autres = l1.players.filter(x => x !== p && x !== q);
-    masse(autres, 79000);
-    Object.assign(p, { salary: 6000, contractEnd: S.season });
-    Object.assign(q, { salary: 10000, contractEnd: S.season, age: q.dev.retireAge - 1 });
-    caps.set(l1.id, 100000);
-    // P est le moins utile du prêteur : premier choisi pour faire de la place.
-    aiRosterPriority = (c, x) => x === p ? -100 : x === q ? -50 : 100;
-    const saison = S.season;
-    aiRosterContracts();
-    const echus = S.clubs.filter(c => c.id !== S.club).flatMap(c => c.players.filter(x => x.contractEnd != null && x.contractEnd <= saison).map(x => c.id + ':' + x.id));
-    S.season++; nativeClubDirections._internal.returnLoans();
-    return { echus, pret: ou(a), p: { clubs: ou(p), libre: libre(p) } };`);
-
 const RELEGATION = cadre(`
     aiRosterRoomPicks = () => null;
     const a = hors(l1)[0];
@@ -114,7 +96,6 @@ try {
   creer(jeu);
   const lancer = code => JSON.parse(jeu.bridge.vm.run(`(() => { delete globalThis.nativeReglesMarcheJournal; return JSON.stringify(${code}); })()`));
   r.vivier = lancer(VIVIER);
-  r.echeances = lancer(ECHEANCES);
   r.relegation = lancer(RELEGATION);
   r.achat = lancer(ACHAT);
   r.repli = lancer(REPLI);
@@ -126,10 +107,6 @@ try {
 test('Vivier : le prêté libéré faute de place reste au mercato, disponible depuis la nouvelle saison', () => {
   assert.deepEqual({ clubs: r.vivier.clubs, libre: r.vivier.libre, depuis: r.vivier.disponibleDepuis },
     { clubs: [], libre: true, depuis: r.vivier.saison });
-});
-
-test('Échéances : chaque joueur en fin de contrat est traité, même choisi pour faire de la place', () => {
-  assert.deepEqual(r.echeances.echus, []);
 });
 
 test('Relégation : plafond de la nouvelle saison, le prêté rentre chez son club', () => {

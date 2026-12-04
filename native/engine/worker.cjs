@@ -25,7 +25,7 @@ const actionJournal=require('./action-journal.cjs');
 const REGLES_DETTES_JOURNAL=2;
 // Règles du marché IA au journal (`vMarche`) : 0 (ligne sans marque, moteur de main) avant l'indemnité plafonnée
 // avant l'arbitrage, le second acheteur examiné et les renouvellements publiés ensemble ; 1 depuis ; 2 depuis les retours de prêt
-// planifiés ensemble à la bascule (aucune rupture évitable, renouvellements décidés sur l'effectif après retours). Posées le temps de chaque ligne
+// choisis ensemble à la semaine 0 (plan appliqué seulement s'il fait au moins aussi bien que main). Posées le temps de chaque ligne
 // rejouée (nativeReglesMarcheJournal, lu par ai-roster-cycle.js, club-directions.cjs et club-budget.cjs).
 const REGLES_MARCHE_JOURNAL=2;
 const {factory:internationalCallups}=require('./international-callups.cjs');
