@@ -1,0 +1,16 @@
+tests/career-slots.cjs
+tests/career-slots-liste-sans-club.cjs
+tests/career-slots-messages.cjs
+tests/career-slots-profil-refuse-liste.cjs
+tests/career-slots-profil-refuse.cjs
+tests/career-slots-profil-tronque-compacte.cjs
+tests/career-slots-rangement-volumineux.cjs
+tests/epcr-preparation-retour-apres-reponse.cjs
+tests/selections-historique-filtre.cjs
+tests/calendar-mail.cjs
+tests/club-mail-delegation.cjs
+tests/club-mail-enseignements.cjs
+tests/club-mail-jalons.cjs
+tests/club-mail-tour-lundi-plein.cjs
+tests/continuer-arrets-saison.cjs
+tests/continuer-budget.cjs
