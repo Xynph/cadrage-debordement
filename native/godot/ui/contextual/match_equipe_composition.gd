@@ -316,17 +316,12 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 		niveau = Notation.texte_note(l_niv) if int(l_niv.bas) >= 0 else ""
 	if not niveau.is_empty():
 		# Lettre du staff dans une pastille à sa couleur (comme l'Effectif), jamais le chiffre du moteur.
-		var badge := _titre(niveau, 16, Notation.couleur_texte(int(l_niv.haut) if int(l_niv.bas) == int(l_niv.haut) else int(l_niv.bas)), 800)
+		# Pastille commune (ronde, ou double « B/A ») à l'échelle de la fenêtre : lettre centrée sur son encre (04/12/2026).
+		var densite := C.density
+		C.density = k
+		var badge := Notation.porte_pastille(l_niv, 28, "TeamBenchLevelRond")
+		C.density = densite
 		badge.name = "TeamBenchLevel"
-		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		badge.custom_minimum_size = Vector2(px(28), px(28))
-		var fond_badge := StyleBoxFlat.new()
-		fond_badge.bg_color = Notation.couleur(int(l_niv.bas))
-		fond_badge.set_corner_radius_all(roundi(px(14)))
-		fond_badge.content_margin_left = px(6)
-		fond_badge.content_margin_right = px(6)
-		badge.add_theme_stylebox_override("normal", fond_badge)
 		badge.set_meta("lettre", niveau)
 		haut.add_child(badge)
 	if choisi: haut.add_child(_coche(14))
