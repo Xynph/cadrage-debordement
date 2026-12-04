@@ -1,0 +1,59 @@
+::group::tests/godot-match-temps-forts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (inactif) : 16 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Plans du premier temps fort : 2
+Temps forts — cadrage : 131 images, hauteur visible de 13.2 à 19.7 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Temps forts (actif) : 1535 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hauteur visible minimale pendant les gestes : 7.5 m
+Temps forts et gestes — cadrage : 1024 images, hauteur visible de 7.5 à 38.0 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Pause demandée pendant un temps fort : true (minute 25)
+Temps forts (gestes) : 18 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (reprise) : 9 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mi-temps à la minute 40 · causerie retenue par un temps fort : true
+Fin du match à la minute 80 · débrief retenu par un temps fort : true · score [39.0, 27.0] · arrêts sur carton repris : 0
+Réactions du stade : 20 · son actif : true · plans montrés : ["lineout", "setpiece-win", "hand-fault", "penalty", "goal", "carry", "try", "transformation", "scrum", "kick", "touch", "card", "reception", "turnover", "ingoal", "goalLine", "setpiece-loss"]
+Liaisons jouées : ["touche (coupe) 4.5 s"]
+Temps forts (defaut) : 81 contrôles ; 0 échec(s)
+WARNING: 6 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (choregraphie) : 20 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE2D 1 montre_max=2 temps_fort_debut=3 faits=1
+ENTRACTE2D 2 montre_max=16 temps_fort_debut=17 faits=10
+TERRAIN2D {"ballons":28,"deplacement":3943.04017155294,"faits":11,"minutes":7}
+Temps forts (terrain2d) : 3977 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":2.0,"nous":1.0}
+Temps forts (multiplex) : 4321 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE {"horloges":5,"premier_s":1.42}
+Temps forts (entracte) : 28 contrôles ; 0 échec(s)
+
+Preuves temps forts : /tmp/tmp.7jy3hdAOyf/suite.AASlzR/cd-match-temps-forts-Fij6ZQ · contrôles : repli 16 · actif 1535 (2 temps forts) · gestes 18 · reprise 9 · défaut 81 · chorégraphe 20 · terrain 2D 3977 · journée en direct 4321 · entracte 28
+CD_CPU_PROFILE suite=tests/godot-match-temps-forts.cjs user_s=504.20 system_s=37.99 wall_s=479.54 cpu_pct=113% max_rss_kb=2786148
+PASS tests/godot-match-temps-forts.cjs (479 s)
+::endgroup::
