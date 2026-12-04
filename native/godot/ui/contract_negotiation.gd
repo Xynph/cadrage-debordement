@@ -142,8 +142,9 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 	var proposal := _card(columns,"TA NOUVELLE PROPOSITION","ContractProposal",C.BLUE)
 	# Le plus petit salaire qu’un contrat peut porter vient du moteur quand il le fournit.
 	var floor_salary := float(app.model.get("finance",{}).get("salaryFloor",1000))
-	var salary := _spin(proposal,"OfferSalary",Salary.field_label(),floor_salary,100000,float(quote.get("salary",player.get("salary",5000))),100,"€ / semaine")
-	Salary.bind_input(salary,float(quote.get("salary",player.get("salary",5000))),floor_salary,100000)
+	var initial_salary := float(quote.get("salary",player.get("salary",5000)))
+	var salary := _spin(proposal,"OfferSalary",Salary.field_label(),floor_salary,100000,initial_salary,100,"")
+	Salary.bind_input(salary,initial_salary,floor_salary,100000)
 	var years := _spin(proposal,"OfferYears","Durée du contrat",float(quote.get("minYears",1)),float(quote.get("maxYears",3)),maxf(float(quote.get("minYears",1)),2),1,"saison(s)")
 	var difference := C.wrap("",16,C.GOLD)
 	difference.name = "ContractOfferDifference"
