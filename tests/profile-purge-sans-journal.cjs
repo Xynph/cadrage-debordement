@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
+const { createHash } = require('node:crypto');
 const M = require('./helpers/carriere-monde.cjs');
 
 const racine = fs.mkdtempSync(path.join(process.env.TEMP || os.tmpdir(), 'rl27-purge-sans-journal-'));
@@ -32,18 +33,26 @@ try {
   jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102 }));
   jeu.fermer();
   jeu = null;
-  const saved = JSON.parse(fs.readFileSync(profil(base), 'utf8'));
-  saved.store[KEY] = ancien;
-  fs.writeFileSync(profil(base), JSON.stringify(saved));
 
-  // Décision notée au journal sur le profil qui porte encore l'ancien secours (version précédente), puis coupure.
-  jeu = ouvrir(base, { legacyModes: true });
+  // Décision notée au journal, puis coupure.
+  jeu = ouvrir(base);
   const model = jeu.call('snapshot');
   assert.equal(model.meta.recoveryRequired, false, model.meta.profileError);
   assert.equal(jeu.call('set_tactics', { attack: 'large', defense: model.tactics.defense }).tactics.attack, 'large');
   const A = coupure(base, 'coupe');
   jeu.fermer();
   jeu = null;
+  // Profil qui porte encore l'ancien secours sous ce journal en attente, comme l'écrivait la version précédente (sans
+  // nettoyage) : le secours est posé dans le profil du disque, sans ouvrir le moteur, et l'en-tête du journal y est relié.
+  const empreinte = () => createHash('sha256').update(fs.readFileSync(profil(A))).digest('hex');
+  const fichier = path.join(dossier(A), 'journal-actions.jsonl');
+  const [entete, ...reste] = fs.readFileSync(fichier, 'utf8').split('\n');
+  assert.equal(JSON.parse(entete).base, empreinte(), 'journal en attente lié au profil');
+  assert.ok(reste.some(ligne => ligne && JSON.parse(ligne).c === 'set_tactics'), 'décision notée au journal');
+  const saved = JSON.parse(fs.readFileSync(profil(A), 'utf8'));
+  saved.store[KEY] = ancien;
+  fs.writeFileSync(profil(A), JSON.stringify(saved));
+  fs.writeFileSync(fichier, [JSON.stringify({ journal: 1, base: empreinte() }), ...reste].join('\n'));
 
   // Démarrage sans journal (CD_JOURNAL=0), sans aucune décision : le profil sous le journal en attente reste intact.
   const avant = fs.readFileSync(profil(A));

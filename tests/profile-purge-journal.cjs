@@ -6,6 +6,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const zlib = require('node:zlib');
+const { createHash } = require('node:crypto');
 const M = require('./helpers/carriere-monde.cjs');
 
 const racine = fs.mkdtempSync(path.join(process.env.TEMP || os.tmpdir(), 'rl27-purge-journal-'));
@@ -22,6 +24,23 @@ function copie(source) {
 }
 const ouvrir = (dataDir, options = {}) => M.ouvrir({ dataDir, journal: true, hebdomadaire: true, savePolicy: 'mois', ...options });
 const secours = dir => JSON.parse(fs.readFileSync(profil(dir), 'utf8')).store[KEY];
+const empreinte = dir => createHash('sha256').update(fs.readFileSync(profil(dir))).digest('hex');
+// Pose l'ancien secours dans le profil, sans ouvrir le moteur.
+function poserSecours(dir, texte) {
+  const saved = JSON.parse(fs.readFileSync(profil(dir), 'utf8'));
+  saved.store[KEY] = texte;
+  fs.writeFileSync(profil(dir), JSON.stringify(saved));
+}
+// Journal en attente sur un profil qui porte encore l'ancien secours, comme l'écrivait la version précédente (sans
+// nettoyage) : le secours est posé dans le profil du disque, puis l'en-tête du journal est relié à ce profil.
+function journalSousSecours(dir, texte) {
+  const fichier = path.join(dossier(dir), 'journal-actions.jsonl');
+  const [entete, ...reste] = fs.readFileSync(fichier, 'utf8').split('\n');
+  assert.equal(JSON.parse(entete).base, empreinte(dir), 'journal en attente lié au profil');
+  assert.ok(reste.some(ligne => ligne && JSON.parse(ligne).c === 'set_tactics'), 'décision notée au journal');
+  poserSecours(dir, texte);
+  fs.writeFileSync(fichier, [JSON.stringify({ journal: 1, base: empreinte(dir) }), ...reste].join('\n'));
+}
 // Décision confirmée au joueur, notée au journal ; renvoie le disque au moment d'une coupure juste après.
 function auLarge(dir, options, panne = null) {
   jeu = panne ? avecPanne(panne, () => ouvrir(dir, options)) : ouvrir(dir, options);
@@ -53,21 +72,17 @@ function avecPanne(panne, action) {
 }
 
 try {
-  // Ancienne carrière d'essai, seulement pour obtenir le texte d'un secours d'ancien mode.
-  jeu = ouvrir(path.join(racine, 'ancien'), { legacyModes: true, testVm: true });
-  jeu.call('new_career', { mode: 'common', club: 0 });
-  const ancien = jeu.bridge.vm.run('JSON.stringify(S)');
-  jeu.fermer();
-  jeu = null;
+  // Texte d'un secours d'ancien mode, lu d'une sauvegarde figée (aucune carrière d'ancien mode n'est créée).
+  const ancien = JSON.stringify(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, 'fixtures/france-long-career-s6.json.gz')))).checkpoint.save);
 
-  const base = path.join(racine, 'base');
-  jeu = ouvrir(base);
+  // Carrière Monde sans secours, puis la même avec l'ancien secours posé dans le profil.
+  const monde = path.join(racine, 'monde');
+  jeu = ouvrir(monde);
   jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102 }));
   jeu.fermer();
   jeu = null;
-  const saved = JSON.parse(fs.readFileSync(profil(base), 'utf8'));
-  saved.store[KEY] = ancien;
-  fs.writeFileSync(profil(base), JSON.stringify(saved));
+  const base = copie(monde);
+  poserSecours(base, ancien);
 
   // 1. Le nettoyage réécrit le profil : la décision notée ensuite suit le profil réécrit.
   const A = copie(base);
@@ -77,8 +92,8 @@ try {
 
   // 2. Journal en attente sur le profil qui porte encore l'ancien secours (version précédente) : le nettoyage
   //    attend, le journal est rejoué, et une nouvelle coupure juste après ne le fait pas perdre.
-  const B = copie(base);
-  const coupeB = auLarge(B, { legacyModes: true });
+  const coupeB = auLarge(copie(monde));
+  journalSousSecours(coupeB, ancien);
   assert.equal(secours(coupeB), ancien, 'ancien secours encore présent sous le journal en attente');
   const avant = fs.readFileSync(profil(coupeB));
   const coupeB2 = reprise(coupeB, 'journal en attente rejoué');
