@@ -448,6 +448,7 @@ func scoring(view: Control) -> void:
 	var fin := int(OS.get_environment("CD_SCORE_MINUTES")) if OS.get_environment("CD_SCORE_MINUTES").is_valid_int() else 30
 	var deadline := Time.get_ticks_msec() + (int(OS.get_environment("CD_SCORE_LIMITE")) if OS.get_environment("CD_SCORE_LIMITE").is_valid_int() else 900) * 1000
 	var reprise := false
+	var relance_arret := 0
 	var sonde := 0
 	var avant := 0
 	var apres := 0
@@ -465,6 +466,11 @@ func scoring(view: Control) -> void:
 		if not reprise and not app.waiting and regie.etat != regie.JEU:
 			reprise = true
 			if app.model.live.paused: app._command("pause", {"paused": false})
+		# Arrêt-décision (carton, remplacement forcé) : le match attend le manager ; il reprend comme au bouton
+		# « Reprendre le match » du panneau d'arrêt.
+		if not regie.arret.is_empty() and app.model.live.paused and not app.waiting and Time.get_ticks_msec() > relance_arret:
+			relance_arret = Time.get_ticks_msec() + 2000
+			regie.between.reprise_demandee.emit()
 		if regie.etat == regie.INTER and regie.phase != "liaison" and regie.tf.is_empty() == false and regie._retenu.is_empty():
 			var direct: Array = app.model.live.get("direct", {}).get("score", app.model.live.get("score", [0, 0]))
 			var differe: Array = regie.between.score_differe()
