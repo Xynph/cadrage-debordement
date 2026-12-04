@@ -65,6 +65,29 @@ func observes_de_loin(v: Variant, vus: Dictionary) -> Array:
 		for x: Variant in v: sortie.append_array(observes_de_loin(x, vus))
 	return sortie
 
+func capture(nom: String, v: Vector2i) -> void:
+	await poser(12)
+	await RenderingServer.frame_post_draw
+	var chemin := sortie.path_join("%s-%dx%d.png" % [nom, v.x, v.y])
+	root.get_texture().get_image().save_png(chemin)
+	print("NOTE_UNIQUE_CAPTURE ", chemin)
+
+func captures(joueur: String, observe: String) -> void:
+	DirAccess.make_dir_recursive_absolute(sortie)
+	for v: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
+		root.size = v
+		DisplayServer.window_set_size(v)
+		await poser(12)
+		app._navigate("Effectif")
+		await capture("effectif", v)
+		app._navigate("Composition")
+		await capture("composition", v)
+		app.navigation_controller.open_entity({"kind": "player", "id": joueur})
+		await capture("fiche-joueur", v)
+		if observe != "":
+			app.navigation_controller.open_entity({"kind": "player", "id": observe})
+			await capture("fiche-joueur-observe", v)
+
 ## Même lettre partout, tris sur la lettre : pour tous nos joueurs et ceux de l'autre club affiché.
 func coherence(joueurs: Array, notre: bool, groupe: String, minimum := 10) -> void:
 	var vus := 0
@@ -122,5 +145,6 @@ func executer() -> void:
 		app.navigation_controller.open_entity({"kind": "player", "id": str(observes[0].id)})
 		await poser(16)
 		sans_double(app.root_content, "Fiche d'un joueur observé (%s)" % str(observes[0].get("name", "")))
+	if sortie != "" and DisplayServer.get_name() != "headless": await captures(joueur, str(observes[0].id) if not observes.is_empty() else "")
 	print("NOTE_UNIQUE_RAPPORT ", JSON.stringify({"controles": controles, "echecs": echecs}))
 	quit(0 if echecs.is_empty() else 1)

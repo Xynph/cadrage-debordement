@@ -28,14 +28,19 @@ test('Une seule note par joueur, même quand le staff le connaît mal (carrière
       if (!m.selection.valid) m = jeu.call('promote_cover', { confirmed: true });
       jeu.call('save');
     } finally { jeu.fermer(); }
-    const args = ['--headless', '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-une-seule-note.gd')];
-    const r = spawnSync(godot, args, { cwd: racine, encoding: 'utf8', timeout: 1200000, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: profil } });
+    // `--headless` par défaut ; captures : CD_NOTE_GRAPHICS=1 CD_NOTE_OUTPUT=<dossier>.
+    const graphique = process.env.CD_NOTE_GRAPHICS === '1';
+    const sortie = process.env.CD_NOTE_OUTPUT || '';
+    const args = [...(graphique ? [...(process.platform === 'win32' ? [] : ['--display-driver', 'x11']), '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless']), '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-une-seule-note.gd')];
+    const commande = graphique && process.platform !== 'win32' && !process.env.DISPLAY ? 'xvfb-run' : godot;
+    const complet = commande === 'xvfb-run' ? ['-a', '-s', '-screen 0 2560x1440x24', godot, ...args] : args;
+    const r = spawnSync(commande, complet, { cwd: racine, encoding: 'utf8', timeout: 1200000, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: profil, CD_NOTE_OUTPUT: sortie } });
     const journal = (r.stdout || '') + (r.stderr || '');
     if (r.error) { console.log('Fin du journal Godot avant arrêt : ' + journal.slice(-3000)); throw r.error; }
     const lignes = journal.split('\n');
     const premieres = lignes.map((l, i) => /SCRIPT ERROR/.test(l) ? l + '\n' + (lignes[i + 1] || '') : null).filter(Boolean).slice(0, 6).join('\n');
     assert.doesNotMatch(journal, /SCRIPT ERROR|Parse Error/, premieres + '\n…\n' + journal.slice(-2500));
-    for (const l of lignes) if (/^NOTE_UNIQUE |^FAIL: /.test(l)) console.log(l.trim());
+    for (const l of lignes) if (/^NOTE_UNIQUE |^NOTE_UNIQUE_CAPTURE |^FAIL: /.test(l)) console.log(l.trim());
     const ligne = lignes.find(l => l.startsWith('NOTE_UNIQUE_RAPPORT '));
     assert.ok(ligne, 'rapport Godot : ' + journal.slice(-4000));
     const rapport = JSON.parse(ligne.slice('NOTE_UNIQUE_RAPPORT '.length));
