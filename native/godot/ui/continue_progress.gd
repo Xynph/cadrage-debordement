@@ -154,6 +154,8 @@ var _closing := Timer.new()
 var _verdict_on := false
 ## Courriers montrés : id → {id, date, heure, categorie, categorieLabel, expediteur, sujet, type, joueur, club, agent}.
 var _courriers: Dictionary = {}
+## Courrier qui a arrêté l'avance (stop.type « courrier ») : en tête de « Nouveaux messages », rappel du motif retiré.
+var _mail_arret := ""
 var _grille_lundi := ""
 var _actu_article: Dictionary = {}
 
@@ -406,6 +408,11 @@ func _colonne_droite() -> Control:
 	var fin := Control.new()
 	fin.custom_minimum_size = Vector2(0, 4)
 	texte.add_child(fin)
+	# Marge droite égale à l'écart image → texte (séparation de la rangée) : le texte ne touche plus le bord du panneau.
+	var marge_droite := Control.new()
+	marge_droite.name = "ContinueProgressNewsRightMargin"
+	marge_droite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	actu.add_child(marge_droite)
 	# Calendrier de deux semaines.
 	var cal := PanelContainer.new()
 	cal.name = "ContinueProgressCalendar"
@@ -494,6 +501,7 @@ func begin(context: Dictionary, animate: bool = true) -> void:
 	detail.text = ""
 	detail.hide()
 	_courriers.clear()
+	_mail_arret = ""
 	_grille_lundi = ""
 	_rebuild_messages()
 	_show_actu()
@@ -562,12 +570,20 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	_kill_tween()
 	bar.set_process(false)
 	bar.hide()
+	var stop: Dictionary = info.get("stop", {}) if info.get("stop") is Dictionary else {}
+	_mail_arret = str(stop.get("mail", "")) if str(stop.get("type", "")) == "courrier" and stop.get("mail") != null else ""
 	if not model.is_empty():
 		_model = model
 		_courriers_du_modele(model, str(info.get("to", "")))
 		_today = str(info.get("to", _today)) if _parts(str(info.get("to", ""))).size() > 0 else _today
 		_show_actu()
-	var stop: Dictionary = info.get("stop", {}) if info.get("stop") is Dictionary else {}
+	# Option A (Léo, 04/12) : l'arrêt sur un courrier déjà dans « Nouveaux messages » ne se répète pas au-dessus de la
+	# liste ; le courrier passe en tête, visible sans défiler. Tout autre motif reste affiché.
+	var motif_en_liste := not _mail_arret.is_empty() and _courriers.has(_mail_arret)
+	if not _mail_arret.is_empty():
+		_rebuild_messages()
+		var defilement := _messages.get_parent() as ScrollContainer
+		if defilement != null: defilement.scroll_vertical = 0
 	_show_date(str(info.get("to", _today)))
 	title.text = str(stop.get("label", "Avance arrêtée"))
 	var queued := int(info.get("queued", 0))
@@ -578,7 +594,8 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	detail.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	detail.max_lines_visible = -1
 	detail.text = str(stop.get("detail", "")) if stop.get("detail") != null else ""
-	detail.visible = not detail.text.is_empty()
+	detail.visible = not detail.text.is_empty() and not motif_en_liste
+	title.visible = not motif_en_liste
 	stop_button.hide()
 	close_button.show()
 	# Fenêtre fermée par le joueur : elle ne revient pas, l'écran d'arrivée suffit.
@@ -798,6 +815,7 @@ func _rebuild_messages(neufs: Array[String] = []) -> void:
 	liste.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var ka := str(a.get("date", "")) + str(a.get("heure", ""))
 		var kb := str(b.get("date", "")) + str(b.get("heure", ""))
+		if str(a.id) == _mail_arret or str(b.id) == _mail_arret: return str(a.id) == _mail_arret and str(b.id) != _mail_arret
 		return ka > kb if ka != kb else str(a.id) > str(b.id))
 	_messages_box.visible = true
 	var jour := ""

@@ -281,7 +281,131 @@ func run() -> void:
 	await avance_tardive(OS.get_environment("CD_TRAITEMENT_CAPTURES"), une_debut)
 	check(motifs_vus > 0, "Au moins une arrivée avec un motif d'arrêt affiché (%d)" % motifs_vus)
 	await reception_medicale(OS.get_environment("CD_TRAITEMENT_CAPTURES"))
+	await nom_long_et_blesse(OS.get_environment("CD_TRAITEMENT_CAPTURES"))
+	await motif_courrier_synthetique()
 	finish()
+
+## Marge droite du bloc actu (demande du directeur, 04/12 nuit) : titre, chapeau et noms de clubs à au moins la marge
+## gauche (écart image → texte) du bord droit du panneau. Cas long : « Mont-de-Marsan Landes XV » forcé dans l'article.
+func verifier_marge_actu(fenetre: Control, quand: String) -> void:
+	var carte: Control = fenetre.card
+	var panneau := n(carte, "ContinueProgressNews")
+	var image := n(carte, "ContinueProgressNewsImage")
+	for nom: String in ["ContinueProgressNewsTitle", "ContinueProgressNewsLead", "ContinueProgressNewsClub", "ContinueProgressNewsClub2"]:
+		var l := n(carte, nom) as Label
+		if l == null or not l.is_visible_in_tree() or l.text.is_empty(): continue
+		var r := l.get_global_rect()
+		var gauche := r.position.x - image.get_global_rect().end.x
+		var droite := panneau.get_global_rect().end.x - r.end.x
+		check(gauche > 0.0 and droite >= gauche - 0.5, "%s : marge droite de %s (%.1f px, gauche %.1f px)" % [quand, nom, droite, gauche])
+
+## Blessure réelle posée dans le modèle (forme du moteur : injury, injuryType, injuryCause, injuryDate) et bulletin du
+## médecin rédigé comme club-mail.json (type « blessure ») ; la fenêtre s'arrête sur ce courrier : visage du joueur en tête
+## de « Nouveaux messages », rappel du motif retiré (option A de Léo, 04/12). Captures 1280 et 2560 ; puis nom long.
+func nom_long_et_blesse(dossier: String) -> void:
+	var fenetre: Control = app.continue_progress
+	await wait_idle()
+	if fenetre.visible: fenetre.dismiss()
+	var effectif: Array = app.model.get("squad", [])
+	var p: Dictionary = {}
+	for x: Variant in effectif:
+		if x is Dictionary and int(x.get("injury", 0)) == 0: p = x; break
+	var boite: Variant = app.model.get("clubLife", {}).get("clubMail")
+	check(not p.is_empty() and boite is Dictionary and boite.get("mails") is Array, "Blessé : effectif et boîte du club")
+	if p.is_empty() or not (boite is Dictionary and boite.get("mails") is Array): return
+	var jour := today()
+	var hier: String = fenetre._shift(jour, -1)
+	var court := func(iso: String) -> String: return iso.substr(8, 2) + "/" + iso.substr(5, 2)
+	p.injury = 3
+	p.injuryType = "ischios"
+	p.injuryCause = "entrainement"
+	p.injuryDate = jour
+	p.status = "Blessé"
+	var nom := str(p.get("name", ""))
+	var corps := "Coach, mauvaise nouvelle pour %s (%s). Il s'est blessé à l'entraînement, le %s. Diagnostic : lésion des ischio-jambiers. Il est indisponible 3 semaines, retour estimé vers le %s.\n\nMuscle à reconstruire : reprise progressive des courses. Revenir trop vite, c'est s'exposer à une rechute plus longue.\n\n À l'infirmerie en ce moment : %s (lésion des ischio-jambiers, 3 sem.)." % [nom, str(p.get("pos", "")), court.call(jour), court.call(fenetre._shift(jour, 21)), nom]
+	var mail := {"id": "mail-990003", "type": "blessure", "date": jour, "categorie": "infirmerie", "categorieLabel": "Infirmerie",
+		"expediteur": "Le médecin du club", "sujet": nom + " : Lésion des ischio-jambiers", "corps": corps, "joueur": str(p.get("id", "")),
+		"status": "nouveau", "nature": "info", "ecran": "infirmerie", "reponses": []}
+	(boite.mails as Array).append(mail)
+	var meta: Dictionary = app.model.get("meta", {})
+	if not meta.get("horloge") is Dictionary: meta.horloge = {}
+	if not meta.horloge.get("courriers") is Dictionary: meta.horloge.courriers = {}
+	meta.horloge.courriers["mail-990003"] = "09:40"
+	meta.horloge.heure = "18:00"
+	var stop := {"kind": "info", "type": "courrier", "label": "Courrier", "detail": "Le médecin du club : " + str(mail.sujet), "nature": "info", "ecran": "Réception", "mail": "mail-990003", "joueur": mail.joueur}
+	fenetre.begin({"date": hier, "model": app.model}, false)
+	fenetre.finish({"to": jour, "stop": stop}, app.model)
+	fenetre._closing.stop()
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
+		root.size = taille
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+		await settle(8)
+		fenetre._closing.stop()
+		var carte: Control = fenetre.card
+		var visage := avatar_de(carte, str(mail.sujet))
+		check(visage != null and visage.is_visible_in_tree() and str(visage.get_meta("source", "")) == "joueur", "%d : visage du blessé sur sa ligne (%s)" % [taille.x, str(visage.get_meta("source", "")) if visage != null else "absent"])
+		verifier_tete_de_liste(fenetre, str(mail.sujet), "blessé %d" % taille.x)
+		check(not fenetre.title.is_visible_in_tree() and not fenetre.detail.is_visible_in_tree(), "%d : motif « Courrier » retiré, le courrier est dans la liste (« %s » / « %s »)" % [taille.x, fenetre.title.text, fenetre.detail.text])
+		verifier_marge_actu(fenetre, "blessé %d" % taille.x)
+		capture(dossier, "traitement-blesse-%d" % taille.x)
+	# Nom long dans l'article affiché.
+	fenetre._actu_title.text = "Choc au sommet : Section Paloise face à Mont-de-Marsan Landes XV"
+	fenetre._actu_club_2.text = "Mont-de-Marsan Landes XV"
+	fenetre._actu_club_2.visible = true
+	fenetre._actu_club.visible = true
+	if fenetre._actu_club.text.is_empty(): fenetre._actu_club.text = "Section Paloise"
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
+		root.size = taille
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+		await settle(8)
+		fenetre._closing.stop()
+		verifier_marge_actu(fenetre, "nom long %d" % taille.x)
+		rien_de_coupe(fenetre, "nom long %d" % taille.x)
+		capture(dossier, "traitement-nom-long-%d" % taille.x)
+	fenetre.dismiss()
+	root.size = Vector2i(1920, 1080)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	await settle(2)
+
+## (b) Le courrier qui a arrêté l'avance est la première ligne de la liste, visible sans défiler.
+func verifier_tete_de_liste(fenetre: Control, sujet: String, quand: String) -> void:
+	var liste := n(fenetre.card, "ContinueProgressMessagesList")
+	var defilement := liste.get_parent() as Control
+	var premiere: Control = null
+	for c in liste.get_children():
+		if c is PanelContainer and not c.is_queued_for_deletion(): premiere = c; break
+	var titre := n(premiere, "ContinueProgressMessageTitle") as Label if premiere != null else null
+	check(titre != null and titre.text == sujet, "%s : courrier de l'arrêt en tête de liste (« %s »)" % [quand, titre.text if titre != null else "aucune ligne"])
+	check(premiere != null and defilement.get_global_rect().grow(1.0).encloses(premiere.get_global_rect()) and (defilement as ScrollContainer).scroll_vertical == 0, "%s : courrier de l'arrêt visible sans défiler" % quand)
+
+## Option A (Léo, 04/12) : arrêt sur un courrier de la liste → rappel retiré, courrier en tête même plus ancien que les
+## autres du jour ; (a) motif gardé quand rien ne lui correspond dans la liste (match, courrier absent).
+func motif_courrier_synthetique() -> void:
+	var fenetre: Control = app.continue_progress
+	root.size = Vector2i(1280, 720)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	var jour := today()
+	var hier: String = fenetre._shift(jour, -1)
+	var messages: Array = []
+	for i in 12:
+		messages.append({"id": "syn-%02d" % i, "date": jour, "heure": "%02d:%02d" % [8 + i / 2, (i % 2) * 30], "categorie": "staff", "categorieLabel": "Staff", "expediteur": "Staff", "sujet": "Note %d" % i})
+	var cas := [
+		["courrier de la liste", {"kind": "info", "type": "courrier", "label": "Courrier", "detail": "Staff : Note 0", "mail": "syn-00"}, false],
+		["courrier hors liste", {"kind": "info", "type": "courrier", "label": "Courrier", "detail": "Agent : Offre", "mail": "syn-99"}, true],
+		["match", {"kind": "match", "label": "Jour de match", "detail": "Match contre Mont-de-Marsan Landes XV"}, true]]
+	for c: Array in cas:
+		fenetre.begin({"date": hier, "model": {}}, false)
+		fenetre.advance_to({"today": jour, "days": 1, "messages": messages})
+		fenetre.finish({"to": jour, "stop": c[1]}, {})
+		fenetre._closing.stop()
+		await settle(6)
+		var visible: bool = fenetre.title.is_visible_in_tree() and fenetre.detail.is_visible_in_tree() and fenetre.detail.text == str(c[1].detail)
+		check(visible == c[2], "Motif %s : %s (« %s » / « %s »)" % [c[0], "visible" if c[2] else "retiré", fenetre.title.text, fenetre.detail.text])
+		if not c[2]: verifier_tete_de_liste(fenetre, "Note 0", "Motif " + str(c[0]))
+	fenetre.dismiss()
+	root.size = Vector2i(1920, 1080)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	await settle(2)
 
 ## 3 bis. Réouverture comme FM (décision de Léo, 04/12) : croix pendant l'avance → fenêtre cachée, barre TRAITEMENT ; clic
 ## sur TRAITEMENT → fenêtre visible, à jour, sans aucune commande envoyée au moteur (l'arrêt demandé le reste) ; la croix
@@ -631,6 +755,14 @@ func verifier_motif(fenetre: Control, quand: String) -> void:
 	var stop: Variant = info.get("stop") if info is Dictionary else null
 	var motif := str(stop.get("detail", "")) if stop is Dictionary and stop.get("detail") != null else ""
 	if motif.is_empty() or not fenetre.visible: return
+	# Option A (Léo, 04/12) : arrêt sur un courrier déjà dans « Nouveaux messages » → le rappel est retiré, le courrier
+	# est en tête de la liste.
+	var mail_arret := str(stop.get("mail", "")) if str(stop.get("type", "")) == "courrier" else ""
+	if not mail_arret.is_empty() and fenetre._courriers.has(mail_arret):
+		check(not fenetre.title.is_visible_in_tree() and not fenetre.detail.is_visible_in_tree(), "Arrivée (%s) : courrier de l'arrêt dans la liste, rappel retiré (« %s »)" % [quand, motif])
+		verifier_tete_de_liste(fenetre, str(fenetre._courriers[mail_arret].get("sujet", "")), "Arrivée (%s)" % quand)
+		motifs_vus += 1
+		return
 	var ok: bool = fenetre.detail.is_visible_in_tree() and fenetre.detail.text == motif and fenetre.detail.get_visible_line_count() >= fenetre.detail.get_line_count()
 	check(ok, "Arrivée (%s) : motif de l'arrêt visible en entier (« %s » / « %s »)" % [quand, fenetre.detail.text, motif])
 	if ok: motifs_vus += 1
