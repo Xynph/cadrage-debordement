@@ -1,0 +1,65 @@
+::group::tests/godot-banque-images.cjs
+Banque d’images (Godot) : {"controles":680,"failures":[]}
+TAP version 13
+# Subtest: Banque d’images : choix et écrans branchés
+ok 1 - Banque d’images : choix et écrans branchés
+  ---
+  duration_ms: 8174.003239
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8179.390298
+CD_CPU_PROFILE suite=tests/godot-banque-images.cjs user_s=7.61 system_s=0.52 wall_s=8.21 cpu_pct=99% max_rss_kb=1570176
+PASS tests/godot-banque-images.cjs (8 s)
+::endgroup::
+::group::tests/godot-calendrier-mutations.cjs
+Calendrier du recrutement (Godot) : {"controles":115,"failures":[]}
+Captures : /tmp/tmp.F9uI7a4yUG/suite.fXTZBM/rl27-calendrier-captures-V9KalN
+TAP version 13
+# Subtest: Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+ok 1 - Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+  ---
+  duration_ms: 92563.487444
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92569.970932
+CD_CPU_PROFILE suite=tests/godot-calendrier-mutations.cjs user_s=98.85 system_s=8.44 wall_s=93.45 cpu_pct=114% max_rss_kb=2736472
+PASS tests/godot-calendrier-mutations.cjs (93 s)
+::endgroup::
+::group::tests/godot-vente-joueurs.cjs
+Vente de joueurs (Godot) : {"controles":90,"failures":[],"offres":3}
+Captures : /tmp/tmp.F9uI7a4yUG/suite.xBWcl9/rl27-vente-captures-ohWvll
+TAP version 13
+# Subtest: Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+ok 1 - Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+  ---
+  duration_ms: 35616.86618
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35621.688798
+CD_CPU_PROFILE suite=tests/godot-vente-joueurs.cjs user_s=37.90 system_s=2.56 wall_s=35.97 cpu_pct=112% max_rss_kb=2168676
+PASS tests/godot-vente-joueurs.cjs (36 s)
+::endgroup::

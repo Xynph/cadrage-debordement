@@ -1,0 +1,3 @@
+tests/godot-banque-images.cjs
+tests/godot-calendrier-mutations.cjs
+tests/godot-vente-joueurs.cjs
