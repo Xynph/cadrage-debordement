@@ -144,6 +144,15 @@ test('Règle C — un renfort au forfait garde sa place de renfort jusqu’à l�
     h.commande('renew', { staffId: id, years, salary: forfait });
     assert.equal(h.projet().cash, cash);
     assert.equal(h.lire(`S.staffEmployment.contracts.find(c => c.staffId === ${JSON.stringify(id)}).wageBasis.forfait`), 'coaching');
+    // Aller-retour du profil et de l’export : le contrat au forfait reste valide et garde sa place.
+    const contrat = () => h.lire(`S.staffEmployment.contracts.find(c => c.staffId === ${JSON.stringify(id)})`);
+    const signe = contrat();
+    h.call('save');
+    h.recharger();
+    h.call('import', { text: h.call('export').meta.exportText });
+    assert.deepEqual(contrat(), signe, 'contrat au forfait relu à l’identique');
+    assert.deepEqual(coaching().enPlus, [id]);
+    assert.equal(membre().paidSalary, forfait);
   } finally { h.fermer(); }
 });
 
