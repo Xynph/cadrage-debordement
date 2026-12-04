@@ -29,7 +29,8 @@ function factory(){
  const loans=()=>[S.v78to81,...Object.values(S.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.season===S.season);
  const loanIds=()=>new Set([
   ...loans().map(l=>l.id),
-  ...(globalThis.nativeRejeuAnciensTransferts?[]:S.clubDirections?.loans||[]).map(l=>l.playerId),
+  // Journal écrit avant le lot (décision ou journée qui avance) : l'ancien moteur ne comptait pas ces prêts.
+  ...(globalThis.nativeRejeuAnciensTransferts||globalThis.nativeRejeuAncienneCloture?[]:S.clubDirections?.loans||[]).map(l=>l.playerId),
  ]);
  const departsConclus=()=>typeof venteDepartsConclus==='function'?venteDepartsConclus():new Map();
  // execution : revérification d'un accord au changement de saison (phase de fin de saison acceptée, engagements ignorés).

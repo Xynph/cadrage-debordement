@@ -265,7 +265,9 @@ function factory() {
   }
   const c = s.clubs.find(x => x.id !== s.club && x.id !== a.clubId && x.players.some(y => y.id === a.playerId));
   // Journal écrit avant le lot (décision ou journée qui avance) : l'ancien moteur comptait aussi un prêt comme une perte.
-  return c && (rejeuAncien() || globalThis.nativeRejeuAncienneCloture || !IM().loanIds().has(a.playerId)) ? { clubId: c.id, nom: c.name } : null;
+  // Lettre « dossier perdu » déjà partie (rejeu d'un tel journal) : le dossier reste perdu (choix 2 = a du directeur).
+  const annonce = () => !!s.clubMail?.sent?.['affaire_perdue:perdu:' + a.id] || (s.clubMail?.mails || []).some(m => m.type === 'affaire_perdue' && m.affaire === a.id);
+  return c && (rejeuAncien() || globalThis.nativeRejeuAncienneCloture || !IM().loanIds().has(a.playerId) || annonce()) ? { clubId: c.id, nom: c.name } : null;
  }
  const avecPerte = (a, pe) => ({ ...a, statut: 'perdu', rival: { clubId: pe.clubId, nom: pe.nom, etape: a.etape <= 2 ? 'club' : 'contrat', statut: 'gagne' } });
  // Dossier ouvert sous la règle du plafond : l'acheteur y est noté depuis la règle ; un dossier d'avant (ou recréé par le
@@ -291,9 +293,10 @@ function factory() {
    const clause = typeof clauseJoueur === 'function' ? clauseJoueur(joueur, a.clubId)?.montant : null;
    const plafond = IM().indemnitePlafond(joueur);
    const montant = IM().bornerIndemnite(prix, plafond, clause);
-   // Duel ouvert sous la règle (décision B3) : le prix accepté par le club est tenu ; le rival au-dessus du plafond ne peut
-   // plus conclure et se retire, même si le plafond laisse encore une surenchère au-dessus de notre prix.
-   if (duelClub && accordSousPlafond(a) && a.rival.transfert?.fee > plafond) {
+   // Duel au club (décision B3 ; dossier ouvert avant la règle dont le prix tient sous le plafond : choix 1 = a du
+   // directeur) : le prix accepté par le club est tenu ; le rival au-dessus du plafond ne peut plus conclure et se retire,
+   // même si le plafond laisse encore une surenchère au-dessus de notre prix.
+   if (duelClub && a.rival.transfert?.fee > plafond && (accordSousPlafond(a) || montant === prix)) {
     return { ...a, rival: { ...a.rival, statut: 'ecarte' }, etape: 3, indemnite: prix, propositions: { n: 0, max: R().propositionsMax } };
    }
    // Garder le duel si l'offre rivale respecte le plafond ou si un palier permet de lever la clause.
@@ -716,7 +719,7 @@ function factory() {
    const ask = askingWage(pl, 'recruit'), min = reservationWage(pl, 'recruit', p.saisons);
    if (!a) {
     const nid = 'a' + e.suivant++;
-    a = e.affaires[nid] = { id: nid, sens: 'achat', libre: true, playerId: pl.id, clubId: -1, acheteurId: s.club, etape: 3, statut: 'a_traiter', ouverteJour: jour(), journee: journee(s), echeanceJour: null, reponseJour: null, echanges: [],
+    a = e.affaires[nid] = { id: nid, sens: 'achat', libre: true, playerId: pl.id, clubId: -1, ...(rejeuAncien() ? {} : { acheteurId: s.club }), etape: 3, statut: 'a_traiter', ouverteJour: jour(), journee: journee(s), echeanceJour: null, reponseJour: null, echanges: [],
      propositions: { n: 0, max }, reaction: null, club: { demandeMin: null }, agent: { demande: null }, accord: null, nom: pl.name, poste: pl.pos, age: pl.age, indemnite: prime, contrat: null };
     purger(e);
    }
@@ -818,7 +821,8 @@ function factory() {
   a.accord = { ...a.accord, indemnite: a.indemnite, arrivee: 'immediate', budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), masseApres: masse() };
   a.conclu = jour();
   const recrue = recrueDuClub(s, s.club, a.playerId);
-  if (entier(recrue?.contractEnd)) a.accord.fin = recrue.contractEnd;
+  // Décision d'un journal écrit avant le lot : l'accord signé reste celui de l'ancien moteur (sans fin notée).
+  if (!rejeuAncien() && entier(recrue?.contractEnd)) a.accord.fin = recrue.contractEnd;
   arriveeConfirmee(suivi, recrue, a.conclu);
   a.suiviRecrue = suivi;
   return reponse(a, res);
@@ -838,7 +842,7 @@ function factory() {
   a.accord = { ...a.accord, arrivee: arrivee(per), budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), masseApres: masse() + (res.interclubTransfer.deferred ? a.contrat.salaire : 0) };
   a.conclu = jour();
   const fin = res.interclubTransfer.deferred ? accordDiffere(s, a, s.club)?.fin : res.interclubTransfer.contractEnd;
-  if (entier(fin)) a.accord.fin = fin;
+  if (!rejeuAncien() && entier(fin)) a.accord.fin = fin;
   if (res.interclubTransfer.deferred) suivi.prevue = res.interclubTransfer.date;
   else arriveeConfirmee(suivi, recrueDuClub(s, s.club, a.playerId), a.conclu);
   a.suiviRecrue = suivi;
