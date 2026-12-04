@@ -1,0 +1,158 @@
+::group::tests/aide-relegation-rejeu-main.cjs
+TAP version 13
+# Subtest: Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+ok 1 - Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+  ---
+  duration_ms: 18358.471365
+  type: 'test'
+  ...
+# Subtest: Pro D2 : le même journal sans marque est rejoué à 13 000 €
+ok 2 - Pro D2 : le même journal sans marque est rejoué à 13 000 €
+  ---
+  duration_ms: 19105.055114
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42863.776692
+CD_CPU_PROFILE suite=tests/aide-relegation-rejeu-main.cjs user_s=50.76 system_s=3.15 wall_s=43.69 cpu_pct=123% max_rss_kb=3130280
+PASS tests/aide-relegation-rejeu-main.cjs (44 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=46.08 system_s=2.05 wall_s=36.82 cpu_pct=130% max_rss_kb=2180632
+PASS tests/reprise-journal-barrage-japon.cjs (37 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 10473.644551
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 5306.839431
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15787.027944
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=21.60 system_s=1.61 wall_s=16.52 cpu_pct=140% max_rss_kb=1761792
+PASS tests/reprise-journal-main-dettes.cjs (16 s)
+::endgroup::
+::group::tests/prem-credit-cloture.cjs
+TAP version 13
+# Subtest: Premiership S5 : à masse égale, seuls les jeunes éligibles évitent la sanction
+ok 1 - Premiership S5 : à masse égale, seuls les jeunes éligibles évitent la sanction
+  ---
+  duration_ms: 11543.014998
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11552.243138
+CD_CPU_PROFILE suite=tests/prem-credit-cloture.cjs user_s=14.41 system_s=0.93 wall_s=11.87 cpu_pct=129% max_rss_kb=1417976
+PASS tests/prem-credit-cloture.cjs (12 s)
+::endgroup::
+::group::tests/intersaison-continuer.cjs
+TAP version 13
+# Subtest: intersaison : la date est celle de la sélection et le jour suivant est autorisé avant l’ouverture
+ok 1 - intersaison : la date est celle de la sélection et le jour suivant est autorisé avant l’ouverture
+  ---
+  duration_ms: 3.442743
+  type: 'test'
+  ...
+# Subtest: intersaison : à l’ouverture, « Continuer » s’arrête
+ok 2 - intersaison : à l’ouverture, « Continuer » s’arrête
+  ---
+  duration_ms: 1.083981
+  type: 'test'
+  ...
+# Subtest: sans carrière internationale, ou en saison : signaux inchangés
+ok 3 - sans carrière internationale, ou en saison : signaux inchangés
+  ---
+  duration_ms: 1.364083
+  type: 'test'
+  ...
+# Subtest: sélectionneur sans club : aucun récap de saison
+ok 4 - sélectionneur sans club : aucun récap de saison
+  ---
+  duration_ms: 1.653247
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12.937517
+CD_CPU_PROFILE suite=tests/intersaison-continuer.cjs user_s=0.03 system_s=0.00 wall_s=0.04 cpu_pct=102% max_rss_kb=53404
+PASS tests/intersaison-continuer.cjs (0 s)
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":536,"failures":[]}
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 13925.674036
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13931.01297
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=10.01 system_s=0.34 wall_s=13.95 cpu_pct=74% max_rss_kb=747112
+PASS tests/godot-recap-saison.cjs (14 s)
+::endgroup::
+::group::tests/bilan-declin-monde.cjs
+TAP version 13
+# Subtest: Le demi de mêlée conserve sa note de fin de saison et reprend au niveau prévu
+ok 1 - Le demi de mêlée conserve sa note de fin de saison et reprend au niveau prévu
+  ---
+  duration_ms: 12552.201204
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12556.90471
+CD_CPU_PROFILE suite=tests/bilan-declin-monde.cjs user_s=15.30 system_s=0.99 wall_s=12.86 cpu_pct=126% max_rss_kb=1077632
+PASS tests/bilan-declin-monde.cjs (13 s)
+::endgroup::

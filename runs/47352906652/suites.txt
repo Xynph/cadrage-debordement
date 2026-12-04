@@ -1,0 +1,7 @@
+tests/aide-relegation-rejeu-main.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/reprise-journal-main-dettes.cjs
+tests/prem-credit-cloture.cjs
+tests/intersaison-continuer.cjs
+tests/godot-recap-saison.cjs
+tests/bilan-declin-monde.cjs
