@@ -135,6 +135,9 @@ function legalChange(l,side,slot,incoming,reason='tactical',credit=false){
  const frontInjury=slot<3&&slotEligible(matchPlayer(l,side,out),slot)&&(reason==='blessure'||reason==='commotion');
  if(temporary||frontInjury&&sh.used.includes(incoming))return true;
  if(designated)return true;
+ // Loi 3 : un première ligne déjà remplacé peut revenir pour rétablir une première ligne qualifiée (poste tenu hors
+ // poste ou par un joueur indisponible), par exemple le pilier soigné resté sur le banc.
+ if(slot<3&&frontRowRules(l)&&sh.used.includes(incoming)&&!(frontAvailable(l,side,out)&&slotEligible(matchPlayer(l,side,out),slot)))return true;
  if(sh.used.includes(incoming)&&permanentlyWithdrawn(l,l.subs,side,incoming))return false;
  return credit||sh.subs<8||replacementsLeft(l,side)>0;
 }
@@ -147,8 +150,8 @@ function revisedSub(l,side,slot,incoming){
  sh.bench=sh.bench.filter(id=>id!==incoming);
  if(!red)sh.bench.push(out);else red.filled=true;
  sh.on[slot]=incoming;if(frontRowRules(l))sh.front.held=sh.front.held.filter(h=>h.id!==incoming);if(!returning)sh.used.push(incoming);
- const banc=bancRules(l);if(!banc&&returning&&!red)sh.tacticalReturns++;
- sh.subs++;l.subs.push({minute:l.minute,side,out,in:incoming,reason:red?'red20':returning&&banc?'replacement':'tactical',returning});
+ const banc=bancRules(l),restore=banc&&slot<3&&frontRowRules(l)&&returning&&!red&&permanentlyWithdrawn(l,l.subs,side,incoming);if(!banc&&returning&&!red)sh.tacticalReturns++;
+ sh.subs++;l.subs.push({minute:l.minute,side,out,in:incoming,reason:red?'red20':returning&&banc?'replacement':'tactical',returning,...(restore?{frontRestore:slot}:{})});
  recordUncontestedSlot(l,side,slot,incoming);
  addEvent(l,`${S.clubs[l.pair[side]].abbr} · ${p.name} ${returning?'revient en jeu et remplace':'remplace'} ${matchPlayer(l,side,out)?.name||'le joueur exclu'}${subPoste(slot,p)}${red?' après les 20 minutes d’exclusion collective':returning&&!banc?' (retour tactique '+sh.tacticalReturns+'/4)':''}.`,'sub',{team:side,actor:incoming});
  return true;
@@ -180,7 +183,9 @@ function restoreRedReplacements(l,side){
 }
 function revisedSubPanel(l){
  const side=l.userSide,sh=l.sheets[side],left=replacementsLeft(l,side),plural=left>1?'S':'';
- return `<div class="card"><div class="cardtitle"><h2>Ton banc</h2><span class="tag">${left} CHANGEMENT${plural} RESTANT${plural}</span></div><p class="help">Huit remplacements définitifs. Un joueur sorti tactiquement peut revenir dans les cas de remplacement prévus par la règle 3.</p><p class="help">${l.paused?'Choisis le sortant puis le remplaçant.':'Mets le match en pause pour préparer tes changements.'} ${sh.subs} mouvement(s) sur la feuille.</p>${frontRowRules(l)?frontRowPanel(l,side):''}${sh.on.map((id,slot)=>{
+ // Ancien direct (sans banc v1) : en-tête et aide de main, à l'identique.
+ const entete=bancRules(l)?`<div class="card"><div class="cardtitle"><h2>Ton banc</h2><span class="tag">${left} CHANGEMENT${plural} RESTANT${plural}</span></div><p class="help">Huit remplacements définitifs. Un joueur sorti tactiquement peut revenir dans les cas de remplacement prévus par la règle 3.</p><p class="help">${l.paused?'Choisis le sortant puis le remplaçant.':'Mets le match en pause pour préparer tes changements.'} ${sh.subs} mouvement(s) sur la feuille.</p>`:`<div class="card"><div class="cardtitle"><h2>Ton banc</h2><span class="tag">${sh.tacticalReturns} / 4 RETOURS</span></div><p class="help">Cadre des changements : professionnel français 2025–2026. Huit joueurs de banc désignés ; quatre retours tactiques au maximum. Remplacer un exclu après 20 minutes ne consomme pas ce quota.</p><p class="help">${l.paused?'Choisis le sortant puis le remplaçant.':'Mets le match en pause pour préparer tes changements.'} ${sh.subs} changement(s) effectué(s).</p>`;
+ return `${entete}${frontRowRules(l)?frontRowPanel(l,side):''}${sh.on.map((id,slot)=>{
   const frontCase=frontRowRules(l)?sh.front.exclusions.find(e=>e.slot===slot&&e.kind==='yellow'&&!e.closed&&e.until>l.minute):null;
   const p=matchPlayer(l,side,id),yellow=sh.cards.find(c=>(c.id===id||frontCase?.id===c.id)&&c.until>l.minute),red=sh.redCards.find(c=>c.slot===slot&&!c.filled),candidates=eligibleChanges(l,side,slot);
   const status=yellow?'Jaune · encore '+(yellow.until-l.minute)+' min':red?red.until===null?'Rouge · sans remplacement':red.until>l.minute?'Rouge · remplacement dans '+(red.until-l.minute)+' min':'Remplacement autorisé':p?Math.round(p.condition)+'%':'Poste vacant';

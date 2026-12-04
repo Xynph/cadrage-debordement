@@ -46,7 +46,10 @@ function factory(){
   if(l.incidentsVersion===undefined){if(l.minute!==1||!l.worldContext||!revisedRules(l))return;l.incidentsVersion=1;l.incidents=[];}
   if(l.incidentsVersion!==1)return;
   if(l.incidentChoix&&!choiceState(l))delete l.incidentChoix;
-  for(const x of l.incidents)if(x.kind==='saignement'&&x.etat==='en_cours'&&x.until<=l.minute)resolveBlood(l,x);
+  const soignes=new Set();
+  for(const x of l.incidents)if(x.kind==='saignement'&&x.etat==='en_cours'&&x.until<=l.minute){resolveBlood(l,x);soignes.add(x.side);}
+  // Banc v1 : la fin des soins peut changer la réduction des mêlées simulées (frontReduction) ; l'effectif suit aussitôt.
+  if(bancRules(l)&&frontRowRules(l))for(const side of soignes)reconcileFrontRow(l,side);
   const key=matchKey(l);if(!key)return;
   for(const kind of KINDS){
    if(draw(kind+'|'+key+'|'+l.minute)>=INCIDENTS[kind])continue;
@@ -87,12 +90,13 @@ function factory(){
   return x;
  }
  // Fin des soins (15 minutes au plus, loi 3) : retour à son poste s'il est libre et permis, sinon il reste sur le banc.
+ // Banc v1 : seul un jaune de première ligne en cours garde le poste ; un rouge de 20 minutes ne le ferme pas à vie.
  function resolveBlood(l,x,silent=false){
   if(x.etat!=='en_cours')return;
   const sh=l.sheets[x.side],key=matchKey(l)||'';
   if(draw('sans-retour|'+key+'|'+x.minute+'|'+x.id)<INCIDENTS.sansRetour){x.etat='definitif';if(!silent)addEvent(l,`${abbrOf(l,x.side)} · ${nameOf(l,x.side,x.id)} ne reviendra pas : le saignement n’a pas pu être arrêté.`,'sub',{team:x.side,actor:x.id,incident:'saignement'});return;}
   const current=sh.on[x.slot],p=matchPlayer(l,x.side,x.id);
-  const free=!silent&&!l.finished&&current&&p&&!sh.cards.some(c=>c.id===current&&c.until>l.minute)&&sh.bench.includes(x.id)&&!sh.sentOff.includes(x.id)&&slotEligible(p,x.slot)&&!(frontRowRules(l)&&x.slot<3&&sh.front.exclusions.some(e=>e.slot===x.slot&&!e.closed));
+  const free=!silent&&!l.finished&&current&&p&&!sh.cards.some(c=>c.id===current&&c.until>l.minute)&&sh.bench.includes(x.id)&&!sh.sentOff.includes(x.id)&&slotEligible(p,x.slot)&&!(frontRowRules(l)&&x.slot<3&&sh.front.exclusions.some(e=>e.slot===x.slot&&(bancRules(l)?frontCaseActive(l,e,'yellow'):!e.closed)));
   if(free){x.etat='retour';swap(l,x.side,x.slot,x.id,'saignement-retour');addEvent(l,`${abbrOf(l,x.side)} · ${p.name}, soigné, revient en jeu à la place de ${nameOf(l,x.side,current)}.`,'sub',{team:x.side,actor:x.id,incident:'saignement'});}
   else{x.etat='apte';if(!silent)addEvent(l,`${abbrOf(l,x.side)} · ${nameOf(l,x.side,x.id)} est soigné mais reste sur le banc.`,'sub',{team:x.side,actor:x.id,incident:'saignement'});}
  }

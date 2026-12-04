@@ -176,11 +176,12 @@ function validateFrontRowState(l,s,side){
   if(e.kind!=='yellow')saveCheck(sh.redCards.some(c=>c.id===e.id&&c.slot===e.slot&&c.until===e.until));
  });
  saveCheck(new Set(f.held.map(h=>h.id)).size===f.held.length&&new Set(f.held.map(h=>h.slot)).size===f.held.length);
- f.held.forEach(h=>saveCheck(saveObject(h)&&sh.bench.includes(h.id)&&saveInt(h.slot,3,14)&&slotEligible(get(h.id),h.slot)&&sh.on[h.slot]===null&&saveInt(h.caseIndex,0,f.exclusions.length-1)&&['cover','carence'].includes(h.mode)));
+ // Banc v1 : sortie pour une carence née d'une blessure, avant tout carton (caseIndex -1, blessé non remplacé `cause`).
+ f.held.forEach(h=>saveCheck(saveObject(h)&&sh.bench.includes(h.id)&&saveInt(h.slot,3,14)&&slotEligible(get(h.id),h.slot)&&sh.on[h.slot]===null&&(saveInt(h.caseIndex,0,f.exclusions.length-1)||l.bancVersion===BANC_VERSION&&h.mode==='carence'&&h.caseIndex===-1&&member(h.cause)&&h.cause!==h.id)&&(h.cause===undefined||l.bancVersion===BANC_VERSION&&h.mode==='carence'&&member(h.cause))&&['cover','carence'].includes(h.mode)));
  for(const c of sh.redCards.filter(c=>c.slot<3))saveCheck(saveInt(c.frontCase,0,f.exclusions.length-1)&&f.exclusions[c.frontCase].id===c.id&&f.exclusions[c.frontCase].kind!=='yellow');
  const unavailable=new Set(sh.cards.filter(c=>c.until>l.minute).map(c=>c.id));
  const active=sh.on.filter(id=>id&&!unavailable.has(id));
- const maximum=15-unavailable.size-sh.redCards.filter(c=>c.until===null||c.until>l.minute).length-(f.uncontested&&frontCardReduction(l,f)?1:0);
+ const maximum=15-unavailable.size-sh.redCards.filter(c=>c.until===null||c.until>l.minute).length-(frontReduction(l,side,get)?1:0);
  saveCheck(active.length<=maximum,'L’effectif dépasse le nombre autorisé après exclusion ou carence.');
  if(f.uncontested)saveCheck(f.prepared&&[0,1,2].some(i=>!sh.on[i]||unavailable.has(sh.on[i])||!slotEligible(get(sh.on[i]),i)));
 }
@@ -241,10 +242,13 @@ function validateMatchRules(l,s){
     }
    }
    saveCheck(roster.has(sub.in)&&roster.has(sub.out)&&sub.in!==sub.out&&typeof sub.returning==='boolean'&&sub.returning===seen.has(sub.in)&&(l.frontRowVersion===1?['tactical','red20','frontcover','frontreturn','frontrelease']:['tactical','red20']).concat(l.bancVersion===BANC_VERSION?['replacement']:[],l.hiaVersion===1?['hia','hia-retour','commotion']:[],l.incidentsVersion===1?['blessure','saignement','saignement-retour']:[]).includes(sub.reason));
+   if(sub.frontRestore!==undefined)saveCheck(sub.reason==='replacement');
    if(sub.reason==='red20')saveCheck(sh.redCards.some(c=>c.id===sub.out&&c.filled&&c.until!==null&&c.until<=sub.minute));
    else if(sub.reason==='replacement'){
     const prior=l.subs.slice(0,l.subs.indexOf(sub));
-    saveCheck(sub.returning&&prior.some(x=>x.side===side&&x.out===sub.in)&&!permanentlyWithdrawn(l,prior,side,sub.in));
+    // Loi 3 (banc v1) : un première ligne déjà remplacé revient rétablir une première ligne qualifiée (`frontRestore` = poste).
+    if(sub.frontRestore!==undefined)saveCheck(l.frontRowVersion===1&&saveInt(sub.frontRestore,0,2)&&sub.returning&&prior.some(x=>x.side===side&&x.out===sub.in)&&slotEligible(s.clubs[l.pair[side]].players.find(p=>p.id===sub.in),sub.frontRestore));
+    else saveCheck(sub.returning&&prior.some(x=>x.side===side&&x.out===sub.in)&&!permanentlyWithdrawn(l,prior,side,sub.in));
    }else if(sub.returning&&sub.reason==='tactical')returns++;
    seen.add(sub.in);count++;
   }

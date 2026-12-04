@@ -40,10 +40,50 @@ function recordUncontestedSlot(l,side,slot,id,sub=l.subs.at(-1)){
 function frontTarget(l,side){
  const sh=l.sheets[side];
  const yellows=sh.cards.filter(c=>c.until>l.minute).length,reds=sh.redCards.filter(c=>c.until===null||c.until>l.minute).length;
- return 15-yellows-reds-(sh.front.uncontested&&frontCardReduction(l,sh.front)?1:0);
+ return 15-yellows-reds-(frontReduction(l,side)?1:0);
 }
 // Banc v1 : seul un carton encore en cours (jaune non purgé, rouge) retire un joueur de plus en cas de carence.
 function frontCardReduction(l,f){return bancRules(l)?f.exclusions.some(e=>e.kind!=='yellow'||!e.closed):f.exclusions.length>0}
+// Première ligne sortie pour saignement ou choc à la tête (HIA, signes évidents) et pas revenue : la grille World Rugby
+// d'août 2025 ne retire alors aucun joueur pour une blessure due à un contact qui suit (lignes « Blessure qui saigne »
+// et « Blessure à la tête/HIA » × « Blessure due à un contact » = 15).
+function frontCareAbsence(l,side,get=id=>matchPlayer(l,side,id)){
+ const sh=l.sheets[side],absent=id=>!sh.on.includes(id)&&[0,1,2].some(slot=>slotEligible(get(id),slot));
+ return (l.incidents||[]).some(x=>x.side===side&&x.kind==='saignement'&&x.etat!=='retour'&&absent(x.id))||
+  (l.hia||[]).some(h=>h.side===side&&h.etat!=='retour'&&absent(h.id));
+}
+// Poste de première ligne non qualifié et cause de la carence : entrée hors poste notée sur ce poste (recordUncontestedSlot).
+function frontUncontestedEntry(l,side,slot){
+ const id=l.sheets[side].on[slot],entry=id?l.subs.findLast(s=>s.side===side&&s.in===id):null;
+ return entry?.uncontestedSlot===slot?entry:null;
+}
+// Réduction supplémentaire d'effectif pendant les mêlées simulées. Ancien régime : comme main (tout carton de première ligne).
+// Banc v1 : cause du poste non qualifié, grille World Rugby d'août 2025 (« Impact d'un carton rouge de 20 minutes sur les
+// mêlées simulées », deuxième événement en colonne) :
+//  - saignement, HIA ou blessure à la tête : remplacement temporaire ou autorisé, pas de réduction (15, 14 après un jaune) ;
+//  - blessure due à un contact : le blessé n'est pas remplacé (loi 3.17), sauf après la sortie d'un pilier pour saignement ou choc à la tête (14 ; 15) ;
+//  - carton (poste vide, joueur exclu) ou autre entrée : réduction tant qu'un carton de première ligne l'impose.
+// `get` : joueurs de la carrière validée (saves.js), ceux de S par défaut.
+function frontReduction(l,side,get=id=>matchPlayer(l,side,id)){
+ const sh=l.sheets[side],f=sh.front;
+ if(!f.uncontested)return false;
+ if(!bancRules(l))return frontCardReduction(l,f);
+ const available=id=>{const p=get(id);return !!p&&!p.injury&&!hiaBlocked(l,side,id)&&!sh.sentOff.includes(id)&&!sh.cards.some(c=>c.id===id&&c.until>l.minute)};
+ return [0,1,2].some(slot=>{
+  const id=sh.on[slot];
+  if(id&&available(id)&&slotEligible(get(id),slot))return false;
+  if(!id||!available(id))return true;
+  const reason=frontUncontestedEntry(l,side,slot)?.reason;
+  if(['saignement','hia','commotion'].includes(reason))return false;
+  if(reason==='blessure')return !frontCareAbsence(l,side,get);
+  return frontCardReduction(l,f);
+ });
+}
+// Blessé non remplacé (loi 3.17) : joueur dont la sortie a entraîné la carence, quand aucun carton n'en est la cause.
+function frontInjuryCause(l,side){
+ for(let slot=0;slot<3;slot++){const e=frontUncontestedEntry(l,side,slot);if(e?.reason==='blessure')return e.out;}
+ return null;
+}
 function recordFrontMove(l,side,out,incoming,reason){
  const sh=l.sheets[side],returning=sh.used.includes(incoming);
  if(!returning)sh.used.push(incoming);sh.subs++;
@@ -54,7 +94,7 @@ function frontDonor(l,side,incoming=null,target=-1){
  const sh=l.sheets[side];
  return sh.on.map((id,slot)=>({id,slot,p:matchPlayer(l,side,id)})).filter(x=>x.slot>=3&&x.p&&frontAvailable(l,side,x.id)&&matchQuotaAllows(l,side,x.id,incoming,target)).sort((a,b)=>fitScore(a.p)-fitScore(b.p))[0];
 }
-function frontRed(l,side,e){return l.sheets[side].redCards.find(c=>c.id===e.id&&c.slot===e.slot)}
+function frontRed(l,side,e){return e?l.sheets[side].redCards.find(c=>c.id===e.id&&c.slot===e.slot):undefined}
 // Retrouver la sortie désignée, même si un incident a changé le spécialiste entre-temps.
 function frontNomineeReplaced(l,side,e,specialist){
  const moves=l.subs,start=e.until-10;
@@ -155,7 +195,7 @@ function reconcileFrontRow(l,side,prepare=false){
  }
  const uncontested=[0,1,2].some(slot=>!sh.on[slot]||!frontAvailable(l,side,sh.on[slot])||!slotEligible(matchPlayer(l,side,sh.on[slot]),slot));
  if(uncontested!==f.uncontested){
-  const carence=!banc||frontCardReduction(l,f)?'carence en première ligne. Les mêlées deviennent non disputées ; la réduction supplémentaire d’effectif s’applique.':'carence en première ligne. Les mêlées deviennent non disputées.';
+  const carence=!banc||frontReduction(l,side)?'carence en première ligne. Les mêlées deviennent non disputées ; la réduction supplémentaire d’effectif s’applique.':'carence en première ligne. Les mêlées deviennent non disputées.';
   addEvent(l,`${S.clubs[l.pair[side]].abbr} : ${uncontested?carence:'une première ligne qualifiée est disponible. Les mêlées peuvent de nouveau être disputées.'}`,'card');
  }
  f.uncontested=uncontested;
@@ -185,17 +225,19 @@ function reconcileFrontRow(l,side,prepare=false){
   const redReady=red&&!red.filled&&red.until!==null&&red.until<=l.minute;
   if(h.mode==='cover'&&e.kind!=='yellow'&&!redReady)continue;
   // Banc v1 : plus aucun carton en cours, la carence ne retire plus de joueur ; le sorti pour carence revient.
-  if(h.mode==='carence'&&f.uncontested&&(!banc||frontCardReduction(l,f))&&!redReady)continue;
+  if(h.mode==='carence'&&f.uncontested&&(!banc||frontReduction(l,side))&&!redReady)continue;
   if(!matchQuotaAllows(l,side,null,h.id,h.slot))continue;
   sh.bench=sh.bench.filter(id=>id!==h.id);sh.on[h.slot]=h.id;f.held=f.held.filter(x=>x!==h);
   if(redReady)red.filled=true;
-  recordFrontMove(l,side,e.id,h.id,redReady?'red20':'frontrelease');
+  recordFrontMove(l,side,e?e.id:h.cause,h.id,redReady?'red20':'frontrelease');
   addEvent(l,`${matchPlayer(l,side,h.id).name} revient après l’ajustement de première ligne${redReady?' et la fin des vingt minutes d’exclusion collective':''}.`,'sub');
  }
  while(activePlayers(l,side).length>target){
   const donor=frontDonor(l,side);if(!donor)break;
   const caseIndex=f.exclusions.length-1;
-  sh.on[donor.slot]=null;sh.bench.push(donor.id);f.held.push({id:donor.id,slot:donor.slot,caseIndex,mode:'carence'});
+  // Banc v1, carence née d'une blessure sans carton : la sortie est rattachée au blessé non remplacé.
+  const cause=banc&&caseIndex<0?frontInjuryCause(l,side):null;
+  sh.on[donor.slot]=null;sh.bench.push(donor.id);f.held.push({id:donor.id,slot:donor.slot,caseIndex,mode:'carence',...(cause!==null?{cause}:{})});
   addEvent(l,`${donor.p.name} doit également sortir en raison de la carence. ${S.clubs[l.pair[side]].abbr} joue à ${activePlayers(l,side).length}.`,'card');
  }
 }
@@ -211,5 +253,5 @@ function uncontestedParticipants(l,side){
 function prepareFrontRows(l){for(let side=0;side<2;side++)reconcileFrontRow(l,side,true)}
 function frontRowPanel(l,side){
  const sh=l.sheets[side],f=sh.front;
- return `<div class="notice"><strong>${activePlayers(l,side).length} joueurs sur le terrain</strong> · ${f.uncontested?'Mêlées non disputées':'Mêlées disputées si les spécialistes sont disponibles'}.${f.held.length?'<br>'+f.held.map(h=>`${matchPlayer(l,side,h.id)?.name||'Un joueur'} : ${h.mode==='cover'?'sortie pour l’entrée d’un spécialiste':'sortie supplémentaire pour carence'}.`).join('<br>'):''}</div><p class="help">À la prochaine mêlée, le staff organise automatiquement l’entrée d’un spécialiste et désigne le joueur à sortir. Le joueur désigné peut revenir quand les conditions du carton le permettent.</p>`;
+ return `<div class="notice"><strong>${activePlayers(l,side).length} joueurs sur le terrain</strong> · ${f.uncontested?'Mêlées non disputées':'Mêlées disputées si les spécialistes sont disponibles'}.${f.held.length?'<br>'+f.held.map(h=>`${matchPlayer(l,side,h.id)?.name||'Un joueur'} : ${h.mode==='cover'?'sortie pour l’entrée d’un spécialiste':'sortie supplémentaire pour carence'}.`).join('<br>'):''}</div><p class="help">À la prochaine mêlée, le staff organise automatiquement l’entrée d’un spécialiste et désigne le joueur à sortir. ${bancRules(l)?'Le joueur désigné peut revenir quand les conditions du carton le permettent.':'Ces ajustements ne consomment pas les quatre retours tactiques.'}</p>`;
 }

@@ -73,6 +73,16 @@ deux délais en minutes de match. Il ne relie pas une blessure à un acte de
 jeu déloyal vérifié.
 [Règle 3 de World Rugby](https://passport.world.rugby/fr/les-regles-du-jeu/regles-du-jeu-par-numero/3-l-equipe/)
 
+**Mêlées simulées, décision du directeur du 4 décembre 2026 (banc v1).** La
+réduction supplémentaire suit la cause du poste non qualifié, comme la
+[grille World Rugby d'août 2025](https://passport.world.rugby/media/gfshsk2b/uc-scrums-2025-fr.png)
+(deuxième événement en colonne) : saignement, HIA ou blessure à la tête n'en
+ajoutent aucune (rouge de 20 minutes purgé puis saignement : 15 ; jaune puis
+saignement : 14). Une blessure due à un contact n'est pas remplacée (loi 3.17,
+« cannot be replaced ») : deux piliers blessés donnent 14, puis 13 pendant un
+jaune et 14 après, comme le scénario 1 du guide World Rugby des mêlées simulées
+(mars 2020). Un pilier soigné revient à son poste quand ses soins finissent.
+
 **Historique du profil français 2025/26.**
 La [clarification FFR du 13 septembre 2025](https://formation.ffr.fr/sites/default/files/documents/doc/2025-10/QRCODE%20Retour%20en%20jeu%20des%20joueurs%20remplac%C3%A9s%20tactiquement%20pdf.pdf)
 autorise quatre retours supplémentaires pour tout motif dans le secteur

@@ -1,6 +1,9 @@
 'use strict';
-// Banc v1 : deux piliers droits blessés (mêlées simulées sans carton), puis jaune au pilier gauche. Pendant le jaune,
-// la carence retire un joueur de plus (13) ; à la fin du jaune plus aucun carton n'est en cours, l'équipe revient à 15.
+// Banc v1 : deux piliers droits blessés sans faute (mêlées simulées), puis jaune au pilier gauche : 14, 13, puis 14.
+// Décision du directeur (04/12/2026). Loi 3.17 (rugby d'élite) : un joueur « whose departure has caused the referee to
+// order uncontested scrums cannot be replaced ». Guide World Rugby des mêlées simulées (mars 2020), scénario 1 :
+// « The team plays with 14 players until the end of the game ». Grille World Rugby d'août 2025 : « Blessure due à un
+// contact » × « Blessure due à un contact » = 14 ; × « Carton jaune » = 13.
 const assert = require('node:assert/strict');
 const { ouvrir, creer, jusquAuMatch, jouerLeMatch } = require('./helpers/carriere-monde.cjs');
 
@@ -24,8 +27,8 @@ try {
     validateCareer(S);
     return out;
   })())`));
-  assert.deepEqual(r, [15, 13, 15], 'blessures : 15 ; jaune : 13 ; fin du jaune : 15');
-  console.log('Carence sur blessures puis jaune : 15, 13, puis retour à 15 à la fin du jaune.');
+  assert.deepEqual(r, [14, 13, 14], 'blessures : 14 ; jaune : 13 ; fin du jaune : 14');
+  console.log('Carence sur blessures puis jaune : 14, 13, puis 14 à la fin du jaune.');
 } finally {
   jeu.fermer();
 }
