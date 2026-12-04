@@ -165,19 +165,17 @@ static func _masse(app: Control, fond: Control, y: float, accord: Dictionary) ->
 	var apres := float(accord.get("masseApres", 0))
 	var ajout := float(accord.get("salaire", 0))
 	T.chiffre(fond, 380, y + 52, G.salary(apres), Charte.IVOIRE, 38, 300).name = "Transfert_accord_masse_apres"
-	T.chiffre(fond, 700, y + 50, "▲ " + G.salary_amount(ajout), Pieces.ORANGE, 30, 240).name = "Transfert_accord_masse_delta"
+	T.chiffre(fond, 700, y + 50, "▲ " + G.salary(ajout), Pieces.ORANGE, 30, 240).name = "Transfert_accord_masse_delta"
 	var finance: Dictionary = app.model.get("finance", {}) if app.model.get("finance") is Dictionary else {}
 	var budget: Variant = finance.get("budget")
 	var plafond_annuel: Variant = (budget as Dictionary).get("plafondSalarial") if budget is Dictionary else null
-	var semaines := int(P.payroll(app.model).weeks)
-	if semaines <= 0: semaines = 52
 	if plafond_annuel is int or plafond_annuel is float:
-		var plafond := float(plafond_annuel) / float(semaines)
+		var plafond := float(plafond_annuel) / 52.0
 		var total := maxf(plafond, apres) * 1.06
 		var barre := D.rect(fond, Rect2(980, y + 30, 300, 12), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 		barre.name = "Transfert_accord_masse_barre"
 		D.rect(barre, Rect2(0, 0, maxf(12.0, 300.0 * clampf(apres / total, 0.0, 1.0)), 12), Pieces.VERT if plafond >= apres else Pieces.ROUGE, Charte.RAYON_PILULE)
-		T.texte(fond, 1300, y + 43, "Plafond " + G.salary_amount(plafond), Charte.IVOIRE_2, 19, 260)
+		T.texte(fond, 1300, y + 43, "Plafond " + G.salary(plafond), Charte.IVOIRE_2, 19, 260)
 
 ## Club écarté : seul le rival battu à la surenchère l'est vraiment (les clubs « en embuscade » du devis n'ont rien tenté).
 static func _ecartes(app: Control, fond: Control, y: float, a: Dictionary) -> void:

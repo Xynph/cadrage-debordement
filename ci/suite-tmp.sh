@@ -14,3 +14,17 @@ cd_suite_tmp_drop() {
   fi
   rm -rf "$dir"
 }
+# Composition « comme FM » (03/12/2026) : CD_HARNAIS_FEUILLE_HISTORIQUE=1 rétablit la feuille « historique » des carrières
+# créées sans réglage de feuille (le staff compose comme avant), pour les suites écrites avant ce réglage ; le jeu livré,
+# lancé sans la variable, applique la vraie règle (« Je fais moi-même » par défaut). Seul endroit de la CI où elle est
+# posée : appelé pour chaque suite par run-shard-suites.sh (lots JS) et run-godot-suites.sh (jobs Godot).
+# Suites de la vraie règle : 0, que ni le harnais (worker.cjs chargé comme bibliothèque) ni le jeu qu'elles lancent ne
+# remplacent. Lancement local d'une ancienne suite : CLAUDE.md, « Commandes réelles ».
+cd_feuille_harnais() {
+  case "${1:?suite requise}" in
+    tests/feuille-fm.cjs|tests/feuille-fm-[0-9]*.cjs|tests/feuille-reprise-ancienne.cjs|tests/feuille-reprise-ancienne-[0-9]*.cjs|\
+    tests/godot-feuille-fm.cjs|tests/godot-feuille-continuer.cjs|\
+    tests/godot-delegue-composition.cjs|tests/godot-premiere-heure.cjs) export CD_HARNAIS_FEUILLE_HISTORIQUE=0 ;;
+    *) export CD_HARNAIS_FEUILLE_HISTORIQUE=1 ;;
+  esac
+}

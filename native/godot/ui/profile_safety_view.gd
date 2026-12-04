@@ -107,7 +107,7 @@ func _render() -> void:
 	_body.add_child(_reading_label("Retrouver une carrière", 32, G.INK, true))
 	_body.add_child(_reading_wrap("Tes copies sont conservées avant un import, une nouvelle carrière ou une adaptation à la reprise. Choisis celle que tu souhaites retrouver.", 22))
 	_body.add_child(_reading_wrap("Le fichier d’origine est conservé à l’identique. La copie reprise est vérifiée pour cette version ; les matchs en cours repartent en pause. Garde aussi un export sur un autre support.", 20))
-	var storage: String = "%d / %d copies · %.1f / %.0f Mio" % [entries.size(), int(data.get("maxEntries", 8)), float(data.get("usedBytes", 0)) / 1048576.0, float(data.get("maxBytes", 268435456)) / 1048576.0]
+	var storage: String = "%d / %d copies · %.1f / %.0f Mio" % [int(data.get("quotaEntries", entries.size())), int(data.get("maxEntries", 8)), float(data.get("quotaBytes", data.get("usedBytes", 0))) / 1048576.0, float(data.get("maxBytes", 268435456)) / 1048576.0]
 	var quota := _reading_label(storage, 24, G.GOLD, true)
 	quota.name = "ProfileSafetyQuota"
 	_body.add_child(quota)

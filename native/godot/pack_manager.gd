@@ -1,5 +1,6 @@
 extends Node
 ## Native file picker and commands. The worker alone validates and installs packs.
+const AccueilPages = preload("res://ui/immersive08/accueil_pages.gd")
 var app: Control
 var scope := "creation"
 var creation_mode := "auto"
@@ -12,7 +13,7 @@ func _ready() -> void:
 	picker = FileDialog.new()
 	picker.access = FileDialog.ACCESS_FILESYSTEM
 	picker.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	picker.filters = PackedStringArray(["*.zip ; Pack d’identités Rugby Legacy 27"])
+	picker.filters = PackedStringArray(["*.zip ; Fichier personnalisé Rugby Legacy 27"])
 	picker.file_selected.connect(inspect)
 	add_child(picker)
 
@@ -81,15 +82,28 @@ func selected_id(target_scope: String = "") -> String:
 	var key := str({"world-champ":"champPackCreation", "world-nationale":"nationalePackCreation", "world-japan":"japanPackCreation", "world-pacific":"pacificPackCreation", "world":"worldPackCreation"}.get(mode("creation"), "legacyPackCreation"))
 	return str(app.model.get("meta", {}).get(key, packs.get("creation", "base")))
 
-func preview() -> Dictionary:
+func preview(target_scope: String = "") -> Dictionary:
 	var value: Variant = app.model.get("packs", {}).get("preview")
-	if value is Dictionary and not source_path.is_empty() and inspected_mode == mode() and _matches_edition(value):
+	if value is Dictionary and not source_path.is_empty() and inspected_mode == mode(target_scope) and _matches_edition(value, target_scope):
 		return value
 	return {}
 
+func accueil_scope() -> String:
+	if AccueilPages.depuis_creation(app): return "creation"
+	if app.route != "Accueil" or AccueilPages.courante(app) != "parametres": return ""
+	return "career" if app._has_career() else "creation"
+
+func accueil_packs_visible() -> bool:
+	if accueil_scope().is_empty() or not is_instance_valid(app.root_content): return false
+	var packs := app.root_content.find_child("CarnetPacks", true, false) as Control
+	return packs != null and packs.is_visible_in_tree()
+
+func fermer_selecteur_accueil() -> void:
+	if picker.visible and (AccueilPages.courante(app) == "parametres" or app.has_meta(AccueilPages.RETOUR_CREATION)): picker.hide()
+
 func open(target_scope: String) -> void:
 	if app.waiting:
-		app._refuse_action("Une décision est en cours. Ouvre les packs après sa réponse.")
+		app._refuse_action("Une décision est en cours. Ouvre la personnalisation après sa réponse.")
 		return
 	scope = target_scope
 	return_route = app.route
@@ -120,11 +134,12 @@ func inspect(path: String) -> void:
 	if app.waiting:
 		app._refuse_action("Une analyse est déjà en cours. Réessaie après sa réponse.")
 		return
-	if app.route == "Création":
+	var target_scope := accueil_scope()
+	if app.route == "Création" and target_scope.is_empty():
 		open("creation")
-		if app.route != "Packs": return
+	if app.route != "Packs" and not accueil_packs_visible(): return
 	source_path = path
-	inspected_mode = mode()
+	inspected_mode = mode(target_scope)
 	app._command("pack_inspect", {"path":path,"mode":inspected_mode})
 
 ## Packs installés par le Steam Workshop (même format ZIP que l'import manuel, validés par le moteur via inspect).
@@ -132,8 +147,8 @@ func inspect(path: String) -> void:
 func workshop_packs() -> Array:
 	return preload("res://steam/steam_service.gd").workshop_packs()
 
-func install() -> void:
-	var inspected := preview()
+func install(target_scope: String = "") -> void:
+	var inspected := preview(target_scope)
 	if inspected.is_empty(): return
 	app._command("pack_install", {"path":source_path,"digest":inspected.get("digest", "")})
 

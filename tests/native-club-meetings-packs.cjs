@@ -64,15 +64,18 @@ try{
  bad('train',{});
  good('club_meeting_continue',{meetingId:room().id});
 
- // 6. Carrière reprise sans son pack : l'avertissement invite à gérer les packs, et le choix du pack de base est possible.
+ // 6. Carrière reprise sans son pack : retour silencieux aux noms de base, rendez-vous inchangé.
   good('shutdown');bridge=null;
  const other=createBridge({dataDir:path.join(root,'autre-poste')});
  try{
   const r=other.handle({id:++seq,command:'import',payload:{text:withPack}});assert.equal(r.ok,true,r.error);
-  assert.equal(r.model.packs.missing.length,1,'Pack absent signalé');assert.equal(r.model.clubLife.clubMeetings.scene.kind,'press');
+  assert.ok(!Object.hasOwn(r.model.packs,'missing'),'Aucune alerte à la reprise');
+  assert.equal(r.model.packs.career,'base','Le jeu de base est affiché dès la reprise');
+  assert.deepEqual(r.model.squad.map(p=>p.name),before.names,'Retour exact aux noms de base');
+  assert.equal(r.model.clubLife.clubMeetings.scene.kind,'press');
   const t=other.handle({id:++seq,command:'train',payload:{}});assert.equal(t.ok,false);assert.match(t.error,refusal);
   const s=other.handle({id:++seq,command:'pack_select',payload:{id:'base',scope:'career'}});assert.equal(s.ok,true,s.error);
-  assert.equal(s.model.packs.missing.length,0,'Plus de pack absent après le retour au pack de base');
+  assert.ok(!Object.hasOwn(s.model.packs,'missing'),'Aucune alerte après le choix du jeu de base');
   assert.equal(s.model.clubLife.clubMeetings.scene.id,before.roomId,'Le rendez-vous attend toujours');
   assert.equal(other.handle({id:++seq,command:'train',payload:{}}).ok,false,'Le sportif reste refusé');
  }finally{other.close();}

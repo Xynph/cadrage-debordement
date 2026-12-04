@@ -136,13 +136,16 @@ static func _professionals(list: VBoxContainer, app: Control, data: Dictionary, 
 		choice.set_meta("player_id",p.id)
 		choice.disabled = data.locked or app.waiting
 	for loan: Dictionary in data.loans:
-		var host := "club %d" % int(loan.to)
-		for c: Dictionary in data.get("centers", []):
-			if c.get("clubId") == loan.to: host = str(c.name)
-		list.add_child(G.wrap("Prêt en cours · %s → %s" % [loan.name, host],15))
+		_pret_en_cours(list, data, loan)
 	if data.loans.is_empty():
 		if world: list.add_child(G.metric(0, "prêts en cours"))
 		else: list.add_child(G.wrap("Aucun prêt en cours. Les joueurs de la feuille de 23 doivent d’abord être retirés de la sélection.",15))
+
+static func _pret_en_cours(list: VBoxContainer, data: Dictionary, loan: Dictionary) -> void:
+	var host := "club %d" % int(loan.to)
+	for c: Dictionary in data.get("centers", []):
+		if c.get("clubId") == loan.to: host = str(c.name)
+	list.add_child(G.wrap("Prêt en cours · %s → %s" % [loan.name, host],15))
 
 static func open_professional(app: Control, player_id: String) -> AcceptDialog:
 	app._clear_dialogs()
@@ -165,8 +168,12 @@ static func open_professional(app: Control, player_id: String) -> AcceptDialog:
 		_action(list,app,data,"ACTIVER LES PARCOURS","academy_activate",{},0)
 	else:
 		var eligible: Array = data.get("seniors",[]).filter(func(p: Dictionary): return str(p.id)==player_id and p.get("loanEligible",false))
-		if eligible.is_empty(): list.add_child(G.wrap("Ce joueur n’est plus éligible au prêt dans le contexte actuel. Vérifie notamment sa présence sur la feuille de 23 et son contrat.",16))
-		else: _professionals(list,app,data,player_id)
+		var prets: Array = data.get("loans", []).filter(func(p: Dictionary): return str(p.id) == player_id)
+		if not prets.is_empty():
+			list.add_child(G.section("Prêter un jeune professionnel", ""))
+			_pret_en_cours(list, data, prets[0])
+		elif not eligible.is_empty(): _professionals(list,app,data,player_id)
+		else: list.add_child(G.wrap("Ce joueur n’est plus éligible au prêt dans le contexte actuel. Vérifie notamment sa présence sur la feuille de 23 et son contrat.",16))
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	app.add_child(dialog)
