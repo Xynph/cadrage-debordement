@@ -22,11 +22,11 @@ test('Carrière neuve : Règle 3 dès le premier match, gardée après sauvegard
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-banc-carriere-neuve-'));
   t.after(() => fs.rmSync(racine, { recursive: true, force: true }));
   const partie = path.join(racine, 'partie'), reprise = path.join(racine, 'reprise');
-  let jeu = ouvrir(partie), graine, notees;
+  let jeu = ouvrir(partie), graine, notees, depart;
   try {
     let model = M.creer(jeu, 102);
     jeu.call('save');
-    const depart = marques(jeu);
+    depart = marques(jeu);
     assert.ok(depart.total > 0 && depart.marquees === depart.total, 'tout le calendrier neuf en banc v1 : ' + JSON.stringify(depart));
     model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model), { delegue: false });
     assert.equal(marques(jeu).direct, 1, 'premier match en banc v1');
