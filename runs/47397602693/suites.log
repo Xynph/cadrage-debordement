@@ -1,0 +1,181 @@
+::group::tests/marche-ia-retours-pret-garde.cjs
+TAP version 13
+# Subtest: Crédit de formation au retour : jamais pire que main, aucune prime à la semaine 0
+ok 1 - Crédit de formation au retour : jamais pire que main, aucune prime à la semaine 0
+  ---
+  duration_ms: 1.606538
+  type: 'test'
+  ...
+# Subtest: Retour et remplaçant libérable : jamais pire que main, aucune prime à la semaine 0
+ok 2 - Retour et remplaçant libérable : jamais pire que main, aucune prime à la semaine 0
+  ---
+  duration_ms: 0.10998
+  type: 'test'
+  ...
+# Subtest: Deux prêts liés, un seul prêteur peut faire de la place : jamais pire que main, aucune prime à la semaine 0
+ok 3 - Deux prêts liés, un seul prêteur peut faire de la place : jamais pire que main, aucune prime à la semaine 0
+  ---
+  duration_ms: 0.073336
+  type: 'test'
+  ...
+# Subtest: Formé libérable et crédit de formation : jamais pire que main, aucune prime à la semaine 0
+ok 4 - Formé libérable et crédit de formation : jamais pire que main, aucune prime à la semaine 0
+  ---
+  duration_ms: 0.066819
+  type: 'test'
+  ...
+# Subtest: Dépassement aggravé (R-retours-pret-4) : jamais pire que main, aucune prime à la semaine 0
+not ok 5 - Dépassement aggravé (R-retours-pret-4) : jamais pire que main, aucune prime à la semaine 0
+  ---
+  duration_ms: 0.838811
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/marche-ia-retours-pret-garde.cjs:251:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    par club : dépassements du plafond et de la limite finaux, départs, au plus ceux de main
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/marche-ia-retours-pret-garde.cjs:256:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Deux formés libérés : jamais pire que main, aucune prime à la semaine 0
+not ok 6 - Deux formés libérés : jamais pire que main, aucune prime à la semaine 0
+  ---
+  duration_ms: 0.208671
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/marche-ia-retours-pret-garde.cjs:251:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    par club : dépassements du plafond et de la limite finaux, départs, au plus ceux de main
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/marche-ia-retours-pret-garde.cjs:256:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Hôte qui perd son crédit : jamais pire que main, aucune prime à la semaine 0
+not ok 7 - Hôte qui perd son crédit : jamais pire que main, aucune prime à la semaine 0
+  ---
+  duration_ms: 0.099213
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/marche-ia-retours-pret-garde.cjs:251:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    par club : dépassements du plafond et de la limite finaux, départs, au plus ceux de main
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/marche-ia-retours-pret-garde.cjs:256:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Départs pour faire de la place : jamais pire que main, aucune prime à la semaine 0
+not ok 8 - Départs pour faire de la place : jamais pire que main, aucune prime à la semaine 0
+  ---
+  duration_ms: 0.07363
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/marche-ia-retours-pret-garde.cjs:251:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    par club : dépassements du plafond et de la limite finaux, départs, au plus ceux de main
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/marche-ia-retours-pret-garde.cjs:256:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Deux prêts liés : aucune rupture évitable, comme main ; le prêté libéré au repli reste au vivier
+ok 9 - Deux prêts liés : aucune rupture évitable, comme main ; le prêté libéré au repli reste au vivier
+  ---
+  duration_ms: 0.261437
+  type: 'test'
+  ...
+# Subtest: Formé libérable : main prolonge le second prêt, aucun plafond dépassé
+ok 10 - Formé libérable : main prolonge le second prêt, aucun plafond dépassé
+  ---
+  duration_ms: 0.25317
+  type: 'test'
+  ...
+# Subtest: 300 états tirés au hasard : jamais pire que main ; copie de main fidèle
+not ok 11 - 300 états tirés au hasard : jamais pire que main ; copie de main fidèle
+  ---
+  duration_ms: 0.313296
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/marche-ia-retours-pret-garde.cjs:272:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    12 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 12
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/marche-ia-retours-pret-garde.cjs:273:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 6
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12.587287
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/marche-ia-retours-pret-garde.cjs user_s=42.31 system_s=4.73 wall_s=41.11 cpu_pct=114% max_rss_kb=2447216
+::error file=tests/marche-ia-retours-pret-garde.cjs::Godot : ECHEC (1), durée 41 s, limite 300s
+::endgroup::

@@ -1,0 +1,12 @@
+== suites (1) (code 1)
+not ok 5 - Dépassement aggravé (R-retours-pret-4) : jamais pire que main, aucune prime à la semaine 0
+  name: 'AssertionError'
+not ok 6 - Deux formés libérés : jamais pire que main, aucune prime à la semaine 0
+  name: 'AssertionError'
+not ok 7 - Hôte qui perd son crédit : jamais pire que main, aucune prime à la semaine 0
+  name: 'AssertionError'
+not ok 8 - Départs pour faire de la place : jamais pire que main, aucune prime à la semaine 0
+  name: 'AssertionError'
+not ok 11 - 300 états tirés au hasard : jamais pire que main ; copie de main fidèle
+  name: 'AssertionError'
+::error file=tests/marche-ia-retours-pret-garde.cjs::Godot : ECHEC (1), durée 41 s, limite 300s
