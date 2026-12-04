@@ -1,0 +1,300 @@
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 52176.543366
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52182.953407
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=62.82 system_s=3.76 wall_s=53.34 cpu_pct=124% max_rss_kb=2873312
+PASS tests/reprise-base-dettes-monde.cjs (54 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=46.08 system_s=2.18 wall_s=37.40 cpu_pct=129% max_rss_kb=2788492
+PASS tests/reprise-journal-barrage-japon.cjs (37 s)
+::endgroup::
+::group::tests/match-renvoi-calendrier.cjs
+TAP version 13
+# Subtest: Une carrière ouverte avant le lot garde l’ancien renvoi ; les rencontres mises au calendrier ensuite ont le bonus
+ok 1 - Une carrière ouverte avant le lot garde l’ancien renvoi ; les rencontres mises au calendrier ensuite ont le bonus
+  ---
+  duration_ms: 25910.076414
+  type: 'test'
+  ...
+# Subtest: Une carrière neuve met tout son calendrier au nouveau renvoi
+ok 2 - Une carrière neuve met tout son calendrier au nouveau renvoi
+  ---
+  duration_ms: 20334.527976
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46252.583376
+CD_CPU_PROFILE suite=tests/match-renvoi-calendrier.cjs user_s=55.17 system_s=3.41 wall_s=46.62 cpu_pct=125% max_rss_kb=2640268
+PASS tests/match-renvoi-calendrier.cjs (47 s)
+::endgroup::
+::group::tests/match-renvoi-journal-sans-version-demarque.cjs
+TAP version 13
+# Subtest: Un journal sans version retire la marque du renvoi ; un journal du lot la garde
+ok 1 - Un journal sans version retire la marque du renvoi ; un journal du lot la garde
+  ---
+  duration_ms: 47085.91186
+  type: 'test'
+  ...
+# lot, ouverture 1 : 1348/1348 rencontres marquées.
+# lot, ouverture 2 : 1348/1348 rencontres marquées.
+# main, ouverture 1 : 0/1348 rencontres marquées.
+# main, ouverture 2 : 0/1348 rencontres marquées.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47091.663165
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-sans-version-demarque.cjs user_s=60.09 system_s=3.55 wall_s=47.51 cpu_pct=133% max_rss_kb=3702480
+PASS tests/match-renvoi-journal-sans-version-demarque.cjs (47 s)
+::endgroup::
+::group::tests/match-renvoi-multiplex-sifflet.cjs
+TAP version 13
+# Subtest: Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+ok 1 - Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+  ---
+  duration_ms: 71063.633414
+  type: 'test'
+  ...
+# Affiches : 29–29, 29–10, 25–36, 23–19, 22–43, 14–29.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71069.551121
+CD_CPU_PROFILE suite=tests/match-renvoi-multiplex-sifflet.cjs user_s=80.16 system_s=6.03 wall_s=71.43 cpu_pct=120% max_rss_kb=2692628
+PASS tests/match-renvoi-multiplex-sifflet.cjs (72 s)
+::endgroup::
+::group::tests/restarts.cjs
+{"passed":true,"checks":["causal set-piece gate","opposing scrum introduction","penalty versus carrying touch","direct touch and brought-back ball","50:22 conditions both directions","in-goal restarts","dead-kick options","score kick-off team","missed-goal outcomes","second-half kick-off","reload/import","hostile restart facts","version-eight fixture preserved"]}
+CD_CPU_PROFILE suite=tests/restarts.cjs user_s=0.90 system_s=0.06 wall_s=0.75 cpu_pct=129% max_rss_kb=145324
+PASS tests/restarts.cjs (0 s)
+::endgroup::
+::group::tests/career-slots.cjs
+career-slots : ok
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=65.51 system_s=38.59 wall_s=85.34 cpu_pct=121% max_rss_kb=1924276
+PASS tests/career-slots.cjs (86 s)
+::endgroup::
+::group::tests/match-renvoi-journal-main-direct.cjs
+TAP version 13
+# Subtest: Une clôture écrite par main se rejoue avec l’ancien renvoi, même si le direct conservé porte la version 1
+ok 1 - Une clôture écrite par main se rejoue avec l’ancien renvoi, même si le direct conservé porte la version 1
+  ---
+  duration_ms: 52071.726083
+  type: 'test'
+  ...
+# 6/6 actions de main reprises, 88 résultats identiques.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52076.862677
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-main-direct.cjs user_s=65.88 system_s=3.13 wall_s=52.47 cpu_pct=131% max_rss_kb=3011264
+PASS tests/match-renvoi-journal-main-direct.cjs (52 s)
+::endgroup::
+::group::tests/match-renvoi-journal-ancien.cjs
+TAP version 13
+# Subtest: Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+ok 1 - Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+  ---
+  duration_ms: 47190.881064
+  type: 'test'
+  ...
+# 7/7 actions reprises, 88 résultats identiques au témoin avant le lot.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47195.971957
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-ancien.cjs user_s=58.17 system_s=2.71 wall_s=47.57 cpu_pct=127% max_rss_kb=2689896
+PASS tests/match-renvoi-journal-ancien.cjs (48 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 4.145488
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 6564.327847
+  type: 'test'
+  ...
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 5813.711806
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 20084.377483
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41393.995021
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=52.77 system_s=4.15 wall_s=41.74 cpu_pct=136% max_rss_kb=2238728
+PASS tests/sauvegarde-journal-monde.cjs (42 s)
+::endgroup::
+::group::tests/paie-staff-monde.cjs
+# Toulouse, adjoint : 5740 € nominatif, 5700 € retirés de l’ordinaire chargé, charges 1000900 → 1000940 € (écart 40 €), migration 350 → 5740 € à la clôture suivante
+# Toulouse semaine 1 : {"staff":0,"cotisations":90400,"fonctionnement":383700,"train":136800}
+# Toulouse joué : 46 semaines, 4925588 € ; trésorerie finale 9631940 €
+# Toulouse 1 adoption(s) : staff + fonctionnement 460200 → 461864 € hors cotisations, retrait ordinaire chargé 5700 €, nominatif 5764 €
+# Toulouse 26 adoption(s) : staff + fonctionnement 460200 → 490778 € hors cotisations, retrait ordinaire chargé 107100 €, nominatif 107078 €
+# Adoption après séance : forfait 2500 €, paie nominative semaine 1 : 0 €
+# Sans budget de saison : Finances ajoutent 107078 €/semaine ; débit 107078 €
+::error file=tests/paie-staff-monde.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/staff-double-paie-semaine.cjs
+# cible 1 → 0 après la séance : forfait 2500 €, staff ordinaire 71400 € (témoin 71400 €), cotisations 119000 € (119000 €), fonctionnement 389800 € (389800 €)
+# cible 0 → 1 après la séance : staff ordinaire 76500 € (témoin 76500 €), fonctionnement 383700 € (383700 €)
+# titulaire libéré après la séance : staff ordinaire 66100 € (témoin sans le renfort 66100 €), cotisations 116900 € (116900 €), fonctionnement 395900 € (395900 €)
+# retour au club : bonus affiché 0.1 (témoin 0.1), blessure 20 → 9 semaines après 10 séances (témoin 9)
+# soins 0,8999 + 0,1 : {}, blessure 3
+# renfort sous contrat au forfait, semaine suivante : fonctionnement 389800 € (main 389800 €), staff 71400 € (main 71400 €)
+# contrat rompu entre la séance et la clôture : staff 71400 € (main 67300 €, main sans poste en plus 71400 €)
+# contrat échu entre la séance et la clôture : staff 76500 € (main 71400 €, main sans poste en plus 76500 €)
+# semaine rejouée : caisse ancienne 7345800 €, nouvelle 7346800 €
+TAP version 13
+# Subtest: Cible baissée après la séance : le renfort payé au forfait n’est pas repayé en ordinaire à la clôture
+ok 1 - Cible baissée après la séance : le renfort payé au forfait n’est pas repayé en ordinaire à la clôture
+  ---
+  duration_ms: 15429.466323
+  type: 'test'
+  ...
+# Subtest: Cible montée après la séance : le nouveau renfort reste payé en ordinaire cette semaine-là
+ok 2 - Cible montée après la séance : le nouveau renfort reste payé en ordinaire cette semaine-là
+  ---
+  duration_ms: 15155.923368
+  type: 'test'
+  ...
+# Subtest: Titulaire libéré après la séance : le renfort qui prend sa place n’est pas repayé en ordinaire
+ok 3 - Titulaire libéré après la séance : le renfort qui prend sa place n’est pas repayé en ordinaire
+  ---
+  duration_ms: 14504.77741
+  type: 'test'
+  ...
+# Subtest: Retour dans un club : le renfort médical au forfait soigne, et les cibles de l’autre club restent
+ok 4 - Retour dans un club : le renfort médical au forfait soigne, et les cibles de l’autre club restent
+  ---
+  duration_ms: 91689.329004
+  type: 'test'
+  ...
+# Subtest: Soins : la progression gardée reste valide (arrondi sous une semaine entière, effectif de 100 joueurs)
+ok 5 - Soins : la progression gardée reste valide (arrondi sous une semaine entière, effectif de 100 joueurs)
+  ---
+  duration_ms: 12191.587082
+  type: 'test'
+  ...
+# Subtest: Renfort sous contrat au forfait : la clôture des semaines suivantes le laisse hors de la paie ordinaire, comme main
+ok 6 - Renfort sous contrat au forfait : la clôture des semaines suivantes le laisse hors de la paie ordinaire, comme main
+  ---
+  duration_ms: 17513.055443
+  type: 'test'
+  ...
+# Subtest: Contrat au forfait signé, rompu, échu ou partie rechargée entre la séance et la clôture : comparé à main
+ok 7 - Contrat au forfait signé, rompu, échu ou partie rechargée entre la séance et la clôture : comparé à main
+  ---
+  duration_ms: 38939.653156
+  type: 'test'
+  ...
+# Subtest: Soins au rejeu d’un journal de main (sans staffRecu) : calcul de main exact, fraction 0,8999 + 0,1 comprise
+ok 8 - Soins au rejeu d’un journal de main (sans staffRecu) : calcul de main exact, fraction 0,8999 + 0,1 comprise
+  ---
+  duration_ms: 9059.274319
+  type: 'test'
+  ...
+# Subtest: Journal d’avant staffRecu : la cible baissée après la séance se rejoue avec l’ancienne paie
+ok 9 - Journal d’avant staffRecu : la cible baissée après la séance se rejoue avec l’ancienne paie
+  ---
+  duration_ms: 38484.618666
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 253146.744581
+CD_CPU_PROFILE suite=tests/staff-double-paie-semaine.cjs user_s=312.16 system_s=11.37 wall_s=253.51 cpu_pct=127% max_rss_kb=3749140
+PASS tests/staff-double-paie-semaine.cjs (253 s)
+::endgroup::
+::group::tests/staff-rejeu-role-historique-main.cjs
+1 action reprise depuis le journal de sauvegarde après un arrêt imprévu.
+Signé 500 €, rejoué 500 €, payé 895 € à la prochaine paie.
+TAP version 13
+# Subtest: Monde : journal de main, signature d’avant le réalignement rejouée au montant d’origine
+ok 1 - Monde : journal de main, signature d’avant le réalignement rejouée au montant d’origine
+  ---
+  duration_ms: 18455.293896
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18460.056288
+CD_CPU_PROFILE suite=tests/staff-rejeu-role-historique-main.cjs user_s=22.21 system_s=1.87 wall_s=18.80 cpu_pct=128% max_rss_kb=2292728
+PASS tests/staff-rejeu-role-historique-main.cjs (19 s)
+::endgroup::
+::group::tests/career-slots-memoire-continuer.cjs
+career-slots-memoire-continuer : ok
+CD_CPU_PROFILE suite=tests/career-slots-memoire-continuer.cjs user_s=58.20 system_s=32.54 wall_s=74.60 cpu_pct=121% max_rss_kb=1959892
+PASS tests/career-slots-memoire-continuer.cjs (74 s)
+::endgroup::
