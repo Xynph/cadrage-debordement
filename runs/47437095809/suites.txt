@@ -1,0 +1,9 @@
+tests/reprise-ancien-journal-objectif-tresorerie.cjs
+tests/recap-financier-cloture.cjs
+tests/recap-financier-credit-formation.cjs
+tests/recap-arrete-cache.cjs
+tests/season-recap-tresorerie.cjs
+tests/reprise-journal-main-dettes.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/sauvegarde-journal-monde.cjs
+tests/staff-double-paie-semaine.cjs
