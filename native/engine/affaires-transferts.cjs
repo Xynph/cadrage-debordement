@@ -287,9 +287,11 @@ function factory() {
   // Dans un duel au club, notre prix accepté n'est pas encore dans a.indemnite.
   // Comme pour un accord non payé, le vendeur peut reprendre la négociation au plafond.
   const duelClub = a.etape === 2 && a.rival?.statut === 'en_lice' && a.rival.etape === 'club';
+  // Duel au stade du contrat : le club a accepté a.indemnite, l'agent notre salaire (a.rival.notre), un rival s'est présenté.
+  const duelContrat = a.etape === 3 && a.rival?.statut === 'en_lice' && a.rival.etape === 'contrat' && fini(a.rival.notre);
   const prix = duelClub ? a.rival.notre : a.indemnite;
   // Un accord conclu sous la règle garde son montant jusqu'à la signature : seuls les dossiers ouverts avant y reviennent.
-  if ((duelClub || a.etape >= 3 && !accordSousPlafond(a)) && entier(prix)) {
+  if ((duelClub || duelContrat || a.etape >= 3 && !accordSousPlafond(a)) && entier(prix)) {
    const clause = typeof clauseJoueur === 'function' ? clauseJoueur(joueur, a.clubId)?.montant : null;
    const plafond = IM().indemnitePlafond(joueur);
    const montant = IM().bornerIndemnite(prix, plafond, clause);
@@ -298,6 +300,12 @@ function factory() {
    // même si le plafond laisse encore une surenchère au-dessus de notre prix.
    if (duelClub && a.rival.transfert?.fee > plafond && (accordSousPlafond(a) || montant === prix)) {
     return { ...a, rival: { ...a.rival, statut: 'ecarte' }, etape: 3, indemnite: prix, propositions: { n: 0, max: R().propositionsMax } };
+   }
+   // Duel au contrat (même décision B3, choix 1 = a) : le rival dont l'indemnité dépasse le plafond ne peut plus conclure
+   // (rivalPrend le refuse) ; il est écarté et l'accord passe à l'étape 4 au salaire déjà accepté par l'agent.
+   if (duelContrat && a.rival.transfert?.fee > plafond && (accordSousPlafond(a) || montant === prix)) {
+    const contrat = { salaire: a.rival.notre, saisons: a.rival.saisons };
+    return { ...a, rival: { ...a.rival, statut: 'ecarte' }, etape: 4, contrat, accord: accordAchat(s, a, contrat.salaire, contrat.saisons) };
    }
    // Garder le duel si l'offre rivale respecte le plafond ou si un palier permet de lever la clause.
    const reouvrir = duelClub
