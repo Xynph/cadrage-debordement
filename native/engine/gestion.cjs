@@ -56,7 +56,7 @@ module.exports=function nativeGestion(command,p){
  if(command==='set_lineup'){
   requireThat(!S.live&&S.phase!=='ended','Composition indisponible.');requireThat(Number.isInteger(p.slot)&&p.slot>=0&&p.slot<23,'Poste invalide.');
   const eligible=(player,slot)=>slot<15?slotEligible(player,slot):benchEligible(player,slot-15),all=[...S.lineup,...S.reserves],candidate=p.playerId===null?null:player(p.playerId);
-  const available=player=>player&&!player.injury&&(feuilleMode()==='historique'||!CDWorldCareer.active(S)||!CDWorldCareer.clubReleaseOn(S,player.id));
+  const available=player=>clubMatchEligible(player)&&(feuilleMode()==='historique'||!CDWorldCareer.active(S)||!CDWorldCareer.clubReleaseOn(S,player.id));
   requireThat(p.playerId===null||available(candidate)&&eligible(candidate,p.slot),'Joueur absent, blessé ou non qualifié.');
   const previous=p.playerId===null?-1:all.indexOf(p.playerId),out=all[p.slot];
   if(previous>=0&&previous!==p.slot){const old=player(out);all[previous]=available(old)&&eligible(old,previous)?out:null;}

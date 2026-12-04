@@ -124,7 +124,7 @@ static func etat(app: Control, rouge: bool) -> String:
 ## Appui sur MESSAGES (clic, Espace, Entrée : choix A du directeur, 04/12, « comme FM ») : ouvre la Réception ; le bouton
 ## redevient CONTINUER. Faux si le bouton n'est pas en MESSAGES (rouge et écrans à étape obligatoire passent avant).
 static func clic_messages(app: Control) -> bool:
-	if etat(app, not app.actions_obligatoires().is_empty()) != "messages": return false
+	if etat(app, app.has_method("actions_obligatoires") and not app.actions_obligatoires().is_empty()) != "messages": return false
 	app.remove_meta(META_AVANCE)
 	app._navigate("Réception")
 	return true
@@ -241,7 +241,7 @@ static func rafraichir(app: Control) -> void:
 	var pastille := app.find_child("BarreHeurePastille", true, false) as Panel
 	var etiquette := app.find_child("BarreHeure", true, false) as Label
 	if pastille == null or etiquette == null: return
-	var traitement: bool = en_traitement(app) and app.actions_obligatoires().is_empty()
+	var traitement: bool = en_traitement(app) and (not app.has_method("actions_obligatoires") or app.actions_obligatoires().is_empty())
 	var style := pastille.get_theme_stylebox("panel") as StyleBoxFlat
 	style.border_color = Charte.OR if traitement else Color("3a454c")
 	etiquette.add_theme_color_override("font_color", Charte.OR if traitement else Charte.IVOIRE)
