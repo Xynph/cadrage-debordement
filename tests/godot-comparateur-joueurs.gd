@@ -168,7 +168,7 @@ func run_screens() -> void:
 		DisplayServer.window_set_size(size)
 		await settle(24)
 		var tag := "%dp" % size.y
-		# 1. Depuis l’Effectif : joueur A mémorisé seul, bouton COMPARER ; B par défaut au même poste.
+		# 1. Depuis l’Effectif : joueur A mémorisé seul, bouton COMPARER  ; B reste vide puis se choisit au clic.
 		await open_squad_comparison(str(mine.id))
 		await choose_second(str(mine.id),"Effectif "+tag)
 		long_name_fits("Effectif "+tag)
