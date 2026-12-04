@@ -985,7 +985,8 @@ function createBridge(options={}){
    if(peek('!!S?.live'))return;
    poserProgrammeCourant();
   };
-  // `w` : séances en vigueur, `contrats` : règles des contrats, `vDettes` : règles financières de la décision.
+  // `w` : séances de la semaine en vigueur au début de la commande (programmeEnVigueur), `contrats` : version des règles
+  // de contrat (economy.js, CONTRACT_RULES_VERSION) reprise au rejeu, `vDettes` : règles financières de la décision.
   const versionContrats=run('CONTRACT_RULES_VERSION');
   const debrief=(command,payload)=>command==='match_talk_continue'&&payload.phase==='post';
   const mettreDirectReprisEnPause=()=>peek('!!S?.live&&!S.live.finished&&!S.live.paused&&(S.live.paused=true)');
@@ -1885,7 +1886,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).
@@ -2002,7 +2003,7 @@ function createBridge(options={}){
      const a=actions[i],version=versionAction(a),regime=regimeDe(a);
      try{
       if(version!==0&&version!==1&&version!==REGLES_DETTES_JOURNAL)throw Error('version des comptes du journal inconnue');
-      if(![-3,-2,-1,1,versionContrats].includes(regime))throw Error('version des contrats inconnue');
+      if(![-4,-3,-2,-1,1,2,versionContrats].includes(regime))throw Error('version des contrats inconnue');
       ctx.nativeReglesDettesJournal=version;
       // Une nouvelle décision a été prise après migration, éventuellement sans sauvegarde complète entre-temps.
       if(version===REGLES_DETTES_JOURNAL&&precedente!==version)reprendreFinances();
