@@ -19,6 +19,7 @@ const makePlayerFacts=require('./player-facts.cjs');
 const makePortraitLooks=require('./portrait-looks.cjs').createLooks;
 const makeNational=require('./international-native.cjs');
 const continuer=require('./continuer.cjs');
+const horloge=require('./horloge.cjs');
 const actionJournal=require('./action-journal.cjs');
 // Règles des dettes au journal : 0 avant la correction du principal, 1 avec sa première correction.
 const REGLES_DETTES_JOURNAL=2;
@@ -608,6 +609,7 @@ function createBridge(options={}){
   // des décisions, le direct du match et les domaines de la vie du club remplissent des mémoires du moteur (budget,
   // dossier d'avant-match) que la suite de la carrière relit ; sans eux, elle diverge (mesures du 24/11/2026).
   const projectKnowledge=model=>{
+   horodater(model);
    if(leanModel)return model;
    if(projectionState?.result===model&&projectionState.sections)return projectKnowledgeSections(model);
    // Cibles du carnet personnel (tous les joueurs du monde : identifiant, nom, poste, disponibilité) : elles ne
@@ -1777,6 +1779,35 @@ function createBridge(options={}){
   // la date et peut demander la suite ou l'arrêt ({stop:true}). Ces jours restent en mémoire (advanceSession) et sont
   // écrits avant toute autre commande, à la fermeture ou à l'arrêt : jamais perdus en fonctionnement normal.
   let advanceSession=null;
+  // Heure de la journée (horloge.cjs, présentation seulement : ni dans S, ni au journal) : celle du dernier arrêt de
+  // « Continuer » montré, pour son jour. Hors avance, et après un chargement : début de journée ou dernier courrier
+  // déjà reçu ce jour-là.
+  var horlogeCourante=null; // var : lue par horodater (projectKnowledge) même pendant l'initialisation du pont.
+  const coupDEnvoiDuJour=date=>{
+   if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+   try{return run(`(()=>{const s=typeof S==='undefined'?null:S;if(!s?.worldMode)return null;const f=(s.worldMode.fixtures||[]).find(f=>f.date==='${date}'&&(f.homeId===s.club||f.awayId===s.club));if(!f)return null;return nativeWorldSchedule(f,CDWorldCareer.edition(s).registry).kickoffLocal||null})()`);}catch{return null;}
+  };
+  function courriersDu(model){const m=model?.clubLife?.clubMail?.mails;return Array.isArray(m)?m:[];}
+  // Heures des courriers du club (stables) et heure courante dans le modèle rendu.
+  // Les courriers eux-mêmes ne sont pas modifiés (leur empreinte reste celle d'avant) : leurs heures vont dans
+  // meta.horloge.courriers {id: 'HH:MM'}.
+  function horodater(model){
+   if(!model?.meta)return;
+   const today=model.meta.calendarToday??null;if(!today){delete model.meta.horloge;return;}
+   const courriers={};let dernier=[];
+   for(const mail of courriersDu(model)){if(!mail||mail.id===undefined)continue;const h=horloge.heureCourrier(mail);courriers[mail.id]=h;if(mail.date===today)dernier.push(h);}
+   const heure=horlogeCourante?.date===today?horlogeCourante.heure:horloge.heureDuJour(today,dernier);
+   model.meta.horloge={date:today,heure,version:horloge.VERSION,courriers};
+  }
+  // Heures des arrêts d'un même jour (arrêt montré puis file), jamais en arrière ; l'horloge prend celle du premier.
+  function heuresArrets(model,date,stops){
+   if(!date||!stops.length)return;
+   const mails=new Map(courriersDu(model).map(m=>[m.id,m])),ctx={coupDEnvoi:stops.some(s=>s?.kind==='match')?coupDEnvoiDuJour(date):null,heureMail:id=>{const m=mails.get(id);return m?horloge.heureCourrier(m):null;}};
+   const depuis=horlogeCourante?.date===date?horlogeCourante.heure:null;
+   const heures=horloge.enchainer(stops.map(s=>horloge.heureArret(s,date,ctx)),depuis);
+   stops.forEach((s,i)=>{if(s)s.heure=heures[i];});
+   horlogeCourante={date,heure:heures[0]};
+  }
   // Arrêts suivants du même jour (continuer.arrets : arrêt principal puis éléments informatifs) : chaque nouvel appui
   // sur Continuer montre le suivant sans avancer ; en mémoire seulement (rien n'est écrit dans la carrière), oubliés
   // dès que la date change ou qu'une autre carrière est ouverte.
@@ -1809,7 +1840,9 @@ function createBridge(options={}){
     else if(journalMode){savedNow=false;if(fullSaveDue())fullSave();}else persist();mark('ecriture_disque');
     cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
     const absorbed=session.absorbed||coalescing;if(absorbed&&pendingCommit===absorbed)pendingCommit=null;
-    model.meta.advanceUntilEvent={days:session.days,from:session.from,to:model.meta.calendarToday??null,stop:stop??{kind:'arret',label:continuer.STOPS.arret.label,detail:null},queued:infoQueue?.stops.length||0};
+    const arretMontre=stop??{kind:'arret',label:continuer.STOPS.arret.label,detail:null};
+    heuresArrets(model,model.meta.calendarToday??null,[arretMontre,...(infoQueue&&infoQueue.date===model.meta.calendarToday?infoQueue.stops:[])]);
+    model.meta.advanceUntilEvent={days:session.days,from:session.from,to:model.meta.calendarToday??null,stop:arretMontre,queued:infoQueue?.stops.length||0};
     model.meta.profileSafety=profileSafety.project();if(journal)model.meta.autosave=autosaveMeta(planned);continuePlan(model);
     const known=projectKnowledge(model);mark('connaissance');return {id,ok:true,model:known};
    }catch(error){
@@ -1854,11 +1887,13 @@ function createBridge(options={}){
    if(!session&&!queued)infoQueue=null;
    if(queued){
     if(!infoQueue.stops.length)infoQueue=null;
-    const model=snapshotRaw();model.meta.advanceUntilEvent={days:0,from:opts.fromDate,to:model.meta.calendarToday??null,stop:queued,queued:infoQueue?.stops.length||0};
+    const model=snapshotRaw();if(horloge.valide(queued.heure)&&model.meta.calendarToday)horlogeCourante={date:model.meta.calendarToday,heure:queued.heure};
+    model.meta.advanceUntilEvent={days:0,from:opts.fromDate,to:model.meta.calendarToday??null,stop:queued,queued:infoQueue?.stops.length||0};
     continuePlan(model);return {id,ok:true,model:projectKnowledge(model)};
    }
    if(!session&&before?.today===today&&before.matchReady&&before.feuille?.complete===false){
     const model=snapshotRaw(),stop=continuer.detect(before,before,opts);
+    if(stop)heuresArrets(model,today,[stop]);
     model.meta.advanceUntilEvent={days:0,from:today,to:today,stop,queued:0};
     continuePlan(model);return {id,ok:true,model:projectKnowledge(model)};
    }
@@ -1911,7 +1946,7 @@ function createBridge(options={}){
   function handle(request){
    // Relevés différés non faits avant cette commande : abandonnés (la mémoire concernée sera recalculée directement).
    dropWarm();
-   if(['new_career','import','restore_checkpoint','next_season','advance_day'].includes(request?.command))infoQueue=null;
+   if(['new_career','import','restore_checkpoint','next_season','advance_day'].includes(request?.command)){infoQueue=null;if(request?.command!=='advance_day')horlogeCourante=null;}
    // « Continuer » interrompu par une autre commande : les jours déjà passés sont écrits d'abord.
    if(advanceSession&&request?.command!=='advance_until_event'){
     const session=advanceSession;advanceSession=null;
