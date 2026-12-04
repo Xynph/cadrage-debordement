@@ -927,8 +927,12 @@ function factory() {
    ouvrirEchange(a, { de: 'nous', kind: 'accord', montant: ans.fee, unite: 'eur', verdict: 'ok', delta: null });
    const per = IM().periode(), v = budgetVue();
    a.statut = 'conclu'; a.etape = 4; a.conclu = jour();
-   a.accord = { indemnite: ans.fee, salaire: null, saisons: null, arrivee: ans.deferred ? arrivee(per) : 'immediate',
-    budgetAvant, budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), budgetRendu: ans.budgetReturn, masseApres: masse() };
+   const budgetApres = v.actif ? v.disponible : Math.round(s.clubs[s.club].cash);
+   // Décision d'un journal écrit avant le lot : accord écrit comme l'ancien moteur (ni budget d'avant ni budget rendu).
+   a.accord = rejeuAncien()
+    ? { indemnite: ans.fee, salaire: null, saisons: null, arrivee: ans.deferred ? arrivee(per) : 'immediate', budgetApres, masseApres: masse() }
+    : { indemnite: ans.fee, salaire: null, saisons: null, arrivee: ans.deferred ? arrivee(per) : 'immediate',
+     budgetAvant, budgetApres, budgetRendu: ans.budgetReturn, masseApres: masse() };
   }
   purger(e);
   return { ...r, affaire: ligne(a), affaires: lignes() };
