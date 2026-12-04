@@ -1,0 +1,12 @@
+tests/epcr-preparation-bandeau.cjs
+tests/epcr-preparation-historique.cjs
+tests/epcr-preparation-reconstruction-attente.cjs
+tests/epcr-preparation-retour-apres-reponse.cjs
+tests/epcr-preparation-saisons.cjs
+tests/japan-promotion-date-window.cjs
+tests/reprise-monde-barrages-japon.cjs
+tests/reprise-monde-journal-barrage-japon.cjs
+tests/reprise-monde-quota-sauvegarde.cjs
+tests/reprise-monde-secours-adaptation.cjs
+tests/profile-safety.cjs
+tests/profile-safety-worker.cjs

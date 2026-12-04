@@ -1,0 +1,17 @@
+Suite godot-epcr-preparation EXCLUE, non exécutée (ancien mode de carrière)
+== suites (12) (code 1)
+not ok 1 - Monde : le profil hérité reprend les barrages Japon actifs et archivés et son journal
+  name: 'AssertionError'
+::error file=tests/reprise-monde-barrages-japon.cjs::Godot : ECHEC (1), durée 92 s, limite 300s
+not ok 1 - Monde : le journal reprend les manches retour japonaises avant que la fermeture ne publie le secours
+  name: 'AssertionError'
+::error file=tests/reprise-monde-journal-barrage-japon.cjs::Godot : ECHEC (1), durée 27 s, limite 300s
+not ok 1 - Monde : au quota, deux sauvegardes conservent une seule copie d’adaptation visible et restaurable
+  name: 'TypeError'
+not ok 2 - Monde : un secours tronqué est signalé, puis réparé par la sauvegarde du profil original
+  name: 'TypeError'
+not ok 3 - Monde : le fichier de secours déjà orphelin est repris ou remplacé s’il est tronqué
+  name: 'TypeError'
+not ok 4 - Monde : l’ouverture puis la fermeture sans sauvegarde ne préparent aucun export de secours
+  name: 'TypeError'
+::error file=tests/reprise-monde-secours-adaptation.cjs::Godot : ECHEC (1), durée 0 s, limite 300s
