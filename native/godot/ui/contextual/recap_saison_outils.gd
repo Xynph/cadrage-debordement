@@ -409,3 +409,31 @@ static func prenom(nom: String) -> String:
 		if not _capitales(m): restes.append(m)
 	if restes.size() == mots.size() and mots.size() > 1: restes = Array(mots).slice(0, mots.size() - 1)
 	return " ".join(restes)
+
+# --- Progression de saison en LETTRES (décision de Léo, 04/12/2026) : jamais un chiffre d'estimation à l'écran ---
+
+## Lettres de départ et d'arrivée d'une ligne du bilan (`ratingStart`, `rating`), recalées sur le Niveau montré comme la
+## fiche du joueur : {debut, fin, crans} (indices de LETTRES, -1 si inconnues ; crans = crans de lettre gagnés, 0 si inconnus).
+static func lettres_saison(j: Dictionary) -> Dictionary:
+	var modele: Dictionary = Notation.modele
+	var base: Dictionary = j
+	for p: Variant in modele.get("squad", []):
+		if p is Dictionary and str(p.get("id", "")) == str(j.get("id", "")) and not str(j.get("id", "")).is_empty():
+			base = p
+			break
+	var debut := -1
+	var fin := -1
+	if j.get("ratingStart") is int or j.get("ratingStart") is float: debut = int(Notation.lettre_passee(modele, base, j.ratingStart, true).bas)
+	if j.get("rating") is int or j.get("rating") is float: fin = int(Notation.lettre_passee(modele, base, j.rating, true).bas)
+	return {"debut": debut, "fin": fin, "crans": fin - debut if debut >= 0 and fin >= 0 else 0}
+
+## Sens ▲ ▼ ou = d'après les crans de lettre.
+static func fleche_crans(j: Dictionary) -> String:
+	return Notation.sens(float(lettres_saison(j).crans))
+
+## Tri du bilan : plus de crans de lettre gagnés d'abord, puis le nom.
+static func avant_crans(a: Dictionary, b: Dictionary) -> bool:
+	var ca := int(lettres_saison(a).crans)
+	var cb := int(lettres_saison(b).crans)
+	if ca != cb: return ca > cb
+	return Notation.nom_avant(a, b)

@@ -20,6 +20,8 @@ test('Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en 
       // Joueurs des autres clubs observés de loin : une vraie mission de recherche (comme tests/recherche-ciblee.cjs).
       const scouts = m.clubLife.rechercheCiblee.recruteurs.map(x => x.id);
       m = jeu.call('scout_mission', { family: 7, position: 12, role: 'centre-perceur', maxAge: 35, minAge: 18, minNote: 0, minPotential: 0, budget: 10000000, maxWage: 100000, confirmed: true, scouts, priority: 'prioritaire' });
+      // Seconde mission, à un autre poste : plus de joueurs observés à comparer.
+      try { m = jeu.call('scout_mission', { family: 4, position: 9, maxAge: 35, minAge: 18, minNote: 0, minPotential: 0, budget: 10000000, maxWage: 100000, confirmed: true, scouts, priority: 'continue' }); } catch (e) { console.log('Seconde mission refusée : ' + e.message); }
       m = M.jusquAuMatch(jeu, m);
       const rapports = JSON.parse(jeu.call('export').meta.exportText).state.manager.reports || [];
       assert.ok(rapports.length > 0, 'des joueurs observés par nos recruteurs avant le match');

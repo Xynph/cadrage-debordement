@@ -108,16 +108,40 @@ func effectif() -> void:
 
 # --- 2. Recherche ciblée : classement des pistes -----------------------------------------------------------------------
 func recherche() -> void:
-	var e: Dictionary = Recherche._etat_standard(app)
-	var pistes: Array = Recherche.pistes(app, e)
-	var rangs: Array = []
-	var noms: Array = []
-	for q: Dictionary in pistes:
-		var r_poste := Notation.rang_lettre(q.lettre)
-		var r_role := Notation.rang_lettre(q.lettre_role)
-		rangs.append(r_role * .6 + r_poste * .4 if r_role >= 0.0 else r_poste)
-		noms.append(str(q.x.get("name", "")))
-	verifier_ordre("Recherche ciblée, pistes", rangs, noms, 3)
+	# Plusieurs recherches (tous postes, un poste, un rôle) pour avoir beaucoup de pistes ; filtres les plus larges.
+	var total := 0
+	var ties_caches := 0
+	var differe := 0
+	var jeux: Array = [[-1, ""]]
+	for poste in range(0, Recherche.Plan.POSTES.size()): jeux.append([poste, ""])
+	# Un rôle précis au poste Centre (indice du Planificateur, jamais un numéro de maillot).
+	for i in Recherche.Plan.POSTES.size():
+		if 12 in (Recherche.Plan.POSTES[i].n as Array): jeux.append([i, "centre-perceur"])
+	for jeu: Array in jeux:
+		var e := {"poste": int(jeu[0]), "role": str(jeu[1]), "note_l": -1, "pot_l": -1, "age": 0, "indemnite": 4, "priorite": "standard", "recruteurs": []}
+		var pistes: Array = Recherche.pistes(app, e)
+		if pistes.size() < 2: continue
+		total += pistes.size()
+		var rangs: Array = []
+		var noms: Array = []
+		for q: Dictionary in pistes:
+			var r_poste := Notation.rang_lettre(q.lettre)
+			var r_role := Notation.rang_lettre(q.lettre_role)
+			rangs.append(r_role * .6 + r_poste * .4 if r_role >= 0.0 else r_poste)
+			noms.append(str(q.x.get("name", "")))
+		var ecarts := ecarts_ordre(rangs, noms)
+		verifier(ecarts.is_empty(), "Recherche ciblée (poste %d, rôle « %s »), %d pistes : ordre = lettre affichée puis nom (%d écarts) : %s" % [int(jeu[0]), str(jeu[1]), pistes.size(), ecarts.size(), " ; ".join(ecarts.slice(0, 3))])
+		# Cas réel : l'ordre par lettre diffère de l'ordre par valeur cachée (même lettre, valeurs cachées différentes).
+		var par_cache: Array = pistes.duplicate()
+		par_cache.sort_custom(func(p: Dictionary, q: Dictionary): return (float(p.role) * .6 + float(p.note) * .4 if float(p.role) >= 0.0 else float(p.note)) > (float(q.role) * .6 + float(q.note) * .4 if float(q.role) >= 0.0 else float(q.note)))
+		for k in pistes.size():
+			if str(pistes[k].x.get("id", "")) != str(par_cache[k].x.get("id", "")): differe += 1; break
+		for k in range(1, pistes.size()):
+			if absf(float(rangs[k]) - float(rangs[k - 1])) < 0.0001 and absf(float(pistes[k].note) - float(pistes[k - 1].note)) > 0.0001: ties_caches += 1
+	verifier(total >= 30, "Recherche ciblée : au moins 30 pistes comparées (%d)" % total)
+	verifier(ties_caches >= 3, "Recherche ciblée : des pistes de même lettre aux valeurs cachées différentes (%d)" % ties_caches)
+	verifier(differe >= 1, "Recherche ciblée : un cas où l'ordre par lettre diffère de l'ordre par valeur cachée (%d recherches)" % differe)
+	print("TRIS_LETTRE Recherche ciblée : %d pistes, %d voisins de même lettre à valeurs cachées différentes, %d recherches à ordre différent" % [total, ties_caches, differe])
 
 # --- 3. Fiche joueur : rôles classés sur la lettre du rôle ------------------------------------------------------------
 func roles() -> void:
@@ -206,7 +230,7 @@ func bureau() -> void:
 	verifier(candidats.size() >= 3, "Bureau : au moins 3 pistes au poste suivi (%d)" % candidats.size())
 	verifier(str(obtenu.get("id", "")) == str(attendu.get("id", "?")), "Bureau : piste mise en avant = disponible, meilleure lettre, puis nom (attendu %s, obtenu %s)" % [str(attendu.get("name", "")), str(obtenu.get("name", ""))])
 
-# --- 7. Carte joueur : postes et flèche de progression ----------------------------------------------------------------
+# --- 7. Carte joueur : postes ----------------------------------------------------------------
 func postes_et_fleche(joueur: String) -> void:
 	var vus := 0
 	var ecarts: Array[String] = []
@@ -331,6 +355,66 @@ func divers() -> void:
 		verifier(not meme.is_empty() and jeunes._sens_niveau(meme, {"rating": float(meme.rating) - 1.0}) == "=", "Formation : « = » quand la lettre n'a pas bougé malgré une valeur cachée plus haute")
 	jeunes.free()
 
+# --- 9. Recrutement : couleur de la cellule Niveau = couleur de la lettre affichée -------------------------------------
+func recrutement_couleur() -> void:
+	app._navigate("Recrutement")
+	await poser(24)
+	# L'écran arrive filtré sur le premier besoin (des jeunes inconnus, « ? ») : « Tout le marché », comme le bouton du même nom.
+	var etat: Dictionary = app.management_ui.market
+	etat.immersive_tab = 1
+	etat.position = "Tous"
+	etat.position_libre = true
+	etat.observation = "Toutes"
+	# Le marché de cette carrière n'a encore aucun Niveau lisible (« ? ») : le staff en donne un à 16 pistes, de E à S+.
+	var marche: Array = app.model.get("market", [])
+	for i in mini(16, marche.size()):
+		if marche[i] is Dictionary: (marche[i] as Dictionary)["niveauCalcule"] = {"niveau": 40.0 + i * 3.6}
+	app._render(false)
+	await poser(30)
+	var lignes: Array = app.root_content.find_children("MarketPlayer_*", "Button", true, false)
+	var vus := 0
+	var trouves := 0
+	var textes: Array[String] = []
+	var faux: Array[String] = []
+	for ligne: Node in lignes:
+		var id := str(ligne.get_meta("player_id", ""))
+		var joueur: Dictionary = {}
+		for p: Variant in app.model.get("market", []):
+			if p is Dictionary and str(p.get("id", "")) == id: joueur = p
+		if textes.size() < 6: textes.append("%s|%s|%s" % [id, str(ligne.name), ",".join(ligne.get_children().filter(func(n: Node) -> bool: return n is Label).map(func(n: Node) -> String: return (n as Label).text).slice(0, 6))])
+		if joueur.is_empty(): continue
+		trouves += 1
+		var l: Dictionary = Notation.lettre_champ(joueur, "rating", load("res://ui/player_knowledge_text.gd").owned(joueur))
+		if int(l.bas) < 0: continue
+		for enfant: Node in ligne.get_children():
+			if enfant is Label and (enfant as Label).text in Notation.LETTRES:
+				vus += 1
+				var attendu: Color = Notation.couleur(int(l.bas)).lightened(.15)
+				var obtenu: Color = (enfant as Label).get_theme_color("font_color")
+				if not attendu.is_equal_approx(obtenu): faux.append("%s : lettre %s en %s au lieu de %s" % [str(joueur.get("name", "")), (enfant as Label).text, obtenu.to_html(false), attendu.to_html(false)])
+				break
+	verifier(vus >= 8, "Recrutement : au moins 8 cellules Niveau lues (%d ; %d lignes, %d joueurs trouvés ; %s)" % [vus, lignes.size(), trouves, str(textes)])
+	verifier(faux.is_empty(), "Recrutement : la cellule Niveau a la couleur de sa lettre (%d écarts) : %s" % [faux.size(), " ; ".join(faux.slice(0, 3))])
+	print("TRIS_LETTRE Recrutement, couleur du Niveau : %d cellules, %d écarts" % [vus, faux.size()])
+
+# --- 10. Effectif de série : colonnes Niveau et Potentiel, départage par le nom -----------------------------------------
+func effectif_serie() -> void:
+	var Squad: Script = load("res://ui/immersive08/squad_canvas.gd")
+	var U: Script = load("res://ui/management_state.gd")
+	for cle: String in ["Niveau", "Potentiel"]:
+		var champ := "rating" if cle == "Niveau" else "potential"
+		for desc in [true, false]:
+			var lecture: Dictionary = U.defaults()
+			lecture.sort = cle
+			lecture.descending = desc
+			var liste: Array = Squad.ordered_players((app.model.squad as Array).duplicate(), lecture, int(app.model.get("meta", {}).get("season", 1)))
+			var rangs: Array = []
+			var noms: Array = []
+			for j: Dictionary in liste:
+				rangs.append(rang(j, champ, true) * (1.0 if desc else -1.0))
+				noms.append(str(j.get("name", "")))
+			verifier_ordre("Effectif de série, colonne %s %s" % [cle, "décroissante" if desc else "croissante"], rangs, noms)
+
 func capture(nom: String, v: Vector2i) -> void:
 	await poser(12)
 	await RenderingServer.frame_post_draw
@@ -381,6 +465,8 @@ func executer() -> void:
 	bureau()
 	await postes_et_fleche(joueur)
 	divers()
+	await recrutement_couleur()
+	effectif_serie()
 	if sortie != "" and DisplayServer.get_name() != "headless": await captures(joueur)
 	print("TRIS_LETTRE_RAPPORT ", JSON.stringify({"controles": controles, "echecs": echecs}))
 	quit(0 if echecs.is_empty() else 1)
