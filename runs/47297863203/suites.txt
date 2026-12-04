@@ -1,0 +1,14 @@
+tests/godot-ecrans-choix-robustesse.cjs
+tests/godot-recrutement-da.cjs
+tests/godot-planificateur-recherche.cjs
+tests/godot-courrier-club.cjs
+tests/godot-reception-da.cjs
+tests/godot-reception-medicale.cjs
+tests/godot-reception-tout-lu.cjs
+tests/godot-bureau-reception-robustesse.cjs
+tests/godot-argent-proprietaire.cjs
+tests/godot-a2r-president.cjs
+tests/godot-bouton-rouge-courrier.cjs
+tests/godot-interface-layout.cjs
+tests/godot-club-da.cjs
+tests/godot-ecran-club.cjs

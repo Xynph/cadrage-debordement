@@ -1,0 +1,257 @@
+::group::tests/godot-ecrans-choix-robustesse.cjs
+TAP version 13
+# Subtest: Mission en double, file « À faire » et absents du Club en carrière Monde
+ok 1 - Mission en double, file « À faire » et absents du Club en carrière Monde
+  ---
+  duration_ms: 37657.458904
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37663.052292
+CD_CPU_PROFILE suite=tests/godot-ecrans-choix-robustesse.cjs user_s=44.17 system_s=2.02 wall_s=37.69 cpu_pct=122% max_rss_kb=1625808
+PASS tests/godot-ecrans-choix-robustesse.cjs (37 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 58132.449864
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58138.023279
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=63.96 system_s=3.27 wall_s=58.16 cpu_pct=115% max_rss_kb=1868200
+PASS tests/godot-recrutement-da.cjs (59 s)
+::endgroup::
+::group::tests/godot-planificateur-recherche.cjs
+PLAN_RECHERCHE 31 contrôles, 0 échec
+TAP version 13
+# Subtest: Recruter ouvre une recherche ciblée préremplie depuis le Planificateur
+ok 1 - Recruter ouvre une recherche ciblée préremplie depuis le Planificateur
+  ---
+  duration_ms: 29374.776618
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29379.475563
+CD_CPU_PROFILE suite=tests/godot-planificateur-recherche.cjs user_s=32.35 system_s=2.42 wall_s=29.69 cpu_pct=117% max_rss_kb=1285368
+PASS tests/godot-planificateur-recherche.cjs (29 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 36079.541029
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36085.011852
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=42.52 system_s=1.80 wall_s=36.11 cpu_pct=122% max_rss_kb=1652956
+PASS tests/godot-courrier-club.cjs (36 s)
+::endgroup::
+::group::tests/godot-reception-da.cjs
+TAP version 13
+# Subtest: Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+ok 1 - Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+  ---
+  duration_ms: 30123.034518
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30128.554832
+CD_CPU_PROFILE suite=tests/godot-reception-da.cjs user_s=36.44 system_s=1.70 wall_s=30.15 cpu_pct=126% max_rss_kb=1644816
+PASS tests/godot-reception-da.cjs (31 s)
+::endgroup::
+::group::tests/godot-reception-medicale.cjs
+TAP version 13
+# Subtest: Réception médicale : vrai courrier de blessure, tableau et panneau « Concerné » sans coupure
+ok 1 - Réception médicale : vrai courrier de blessure, tableau et panneau « Concerné » sans coupure # SKIP Recette graphique opt-in : CD_RECEPTION_MEDICALE_OUTPUT=<dossier> (captures « reception-medicale »)
+  ---
+  duration_ms: 0.507671
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 5.692927
+CD_CPU_PROFILE suite=tests/godot-reception-medicale.cjs user_s=0.02 system_s=0.00 wall_s=0.03 cpu_pct=100% max_rss_kb=49508
+PASS tests/godot-reception-medicale.cjs (0 s)
+::endgroup::
+::group::tests/godot-reception-tout-lu.cjs
+TAP version 13
+# Subtest: Réception : Tout marquer comme lu ne touche que les informations
+ok 1 - Réception : Tout marquer comme lu ne touche que les informations
+  ---
+  duration_ms: 30023.420377
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30028.990072
+CD_CPU_PROFILE suite=tests/godot-reception-tout-lu.cjs user_s=36.54 system_s=1.62 wall_s=30.05 cpu_pct=126% max_rss_kb=1656656
+PASS tests/godot-reception-tout-lu.cjs (30 s)
+::endgroup::
+::group::tests/godot-bureau-reception-robustesse.cjs
+TAP version 13
+# Subtest: Bureau et Réception : guide, courrier ciblé et réponse unique en carrière Monde
+ok 1 - Bureau et Réception : guide, courrier ciblé et réponse unique en carrière Monde
+  ---
+  duration_ms: 34866.235022
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34871.720279
+CD_CPU_PROFILE suite=tests/godot-bureau-reception-robustesse.cjs user_s=41.89 system_s=1.93 wall_s=34.89 cpu_pct=125% max_rss_kb=1651812
+PASS tests/godot-bureau-reception-robustesse.cjs (35 s)
+::endgroup::
+::group::tests/godot-argent-proprietaire.cjs
+Argent du propriétaire (Godot) : {"controles":10,"failures":[]}
+Captures : /tmp/tmp.yb1o2K2AA3/suite.XAhbSj/rl27-proprio-captures-CnJHCG
+TAP version 13
+# Subtest: Argent du propriétaire : courriers du prêt et du changement de propriétaire dans le vrai jeu
+ok 1 - Argent du propriétaire : courriers du prêt et du changement de propriétaire dans le vrai jeu
+  ---
+  duration_ms: 31618.186563
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31623.009138
+CD_CPU_PROFILE suite=tests/godot-argent-proprietaire.cjs user_s=36.79 system_s=2.39 wall_s=31.97 cpu_pct=122% max_rss_kb=2083608
+PASS tests/godot-argent-proprietaire.cjs (32 s)
+::endgroup::
+::group::tests/godot-a2r-president.cjs
+A2R (Godot) : {"a2r":"CONSEIL\nL’A2R (Autorité de régulation du rugby)\nlun. 17 août, 18:55\nTOULOUSE CAPITOLE XV · LUN. 17 AOÛT\nDécision de l’A2R : 2 000 000 € à trouver avant le 30 juin\nÀ FAIRE · avant le 24 août\nRÉPONSE REQUISE\nAVANT LE 24 AOÛT\nDemander l’apport au propriétaire\nFaire appel de la décision\n▼ Frais 15 000 €","controles":15,"failures":[],"president":"CONSEIL\nLe président\nlun. 17 août, 17:21\nTOULOUSE CAPITOLE XV · LUN. 17 AOÛT\nIl faut vendre avant le 7 septembre\nÀ FAIRE · avant le 24 août\nRÉPONSE REQUISE\nAVANT LE 24 AOÛT\nLes mettre sur la liste des transferts\n= Joueurs désignés proposés aux autres clubs\nLe laisser les vendre tout de suite\n= Le pr"} · moteur : {"date":"2026-08-17","niveau":3,"president":["Simon LECLERC","Lény LAFONT","Diego VERA"],"mails":[{"id":"mail-1","type":"a2r_apport"},{"id":"mail-2","type":"reprise_president"}]}
+Captures : /tmp/tmp.yb1o2K2AA3/suite.8dcpjR/rl27-a2r-captures-I3ytdj
+TAP version 13
+# Subtest: A2R et président : courriers lisibles et réponses depuis le mail dans le vrai jeu
+ok 1 - A2R et président : courriers lisibles et réponses depuis le mail dans le vrai jeu
+  ---
+  duration_ms: 29198.42363
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29205.441362
+CD_CPU_PROFILE suite=tests/godot-a2r-president.cjs user_s=33.23 system_s=2.21 wall_s=29.54 cpu_pct=119% max_rss_kb=1618972
+PASS tests/godot-a2r-president.cjs (29 s)
+::endgroup::
+::group::tests/godot-bouton-rouge-courrier.cjs
+Bouton rouge et courrier Godot · 162 contrôles réussis
+TAP version 13
+# Subtest: Bouton rouge, convocation, compte rendu et match de sélection archivé
+ok 1 - Bouton rouge, convocation, compte rendu et match de sélection archivé
+  ---
+  duration_ms: 115770.433652
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115775.761952
+CD_CPU_PROFILE suite=tests/godot-bouton-rouge-courrier.cjs user_s=241.60 system_s=10.18 wall_s=115.80 cpu_pct=217% max_rss_kb=1865268
+PASS tests/godot-bouton-rouge-courrier.cjs (116 s)
+::endgroup::
+::group::tests/godot-interface-layout.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ROSTER_RESIZE_GEOMETRY {"pixel_tolerance":28,"rows":["[P: (408.196, 271.4196), S: (856.1556, 24.4058)]","[P: (1226.279, 271.4196), S: (34.16813, 24.4058)]","[P: (408.196, 296.8016), S: (856.1556, 24.4058)]"],"strict":28,"viewport":"[P: (408.196, 246.0375), S: (863.9655, 380.7306)]"}
+Interface adaptative : 1348 contrôles ; 0 échec(s)
+
+Preuves interface : /tmp/tmp.yb1o2K2AA3/suite.s4iZHh/cd-layout-AN9aqX
+CD_CPU_PROFILE suite=tests/godot-interface-layout.cjs user_s=135.30 system_s=12.01 wall_s=160.07 cpu_pct=92% max_rss_kb=2708480
+PASS tests/godot-interface-layout.cjs (160 s)
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+ok 1 - Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+  ---
+  duration_ms: 56717.885694
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56723.487524
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=57.74 system_s=1.70 wall_s=56.75 cpu_pct=104% max_rss_kb=1594752
+PASS tests/godot-club-da.cjs (57 s)
+::endgroup::
+::group::tests/godot-ecran-club.cjs
