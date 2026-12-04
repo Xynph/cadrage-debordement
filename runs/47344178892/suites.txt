@@ -1,0 +1,12 @@
+tests/godot-composition.cjs
+tests/godot-fiche-joueur.cjs
+tests/godot-club-da.cjs
+tests/godot-fiche-club.cjs
+tests/godot-effectif-da.cjs
+tests/godot-rapport-recruteur.cjs
+tests/godot-banc-lisible.cjs
+tests/godot-fenetre-equipe.cjs
+tests/godot-banc-2d.cjs
+tests/godot-fenetre-equipe-carton.cjs
+tests/godot-poste-carte-survol.cjs
+tests/godot-lettre-centree.cjs

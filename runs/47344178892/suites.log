@@ -1,0 +1,278 @@
+::group::tests/godot-composition.cjs
+COMPOSITION : 228 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 50257.769718
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50263.846573
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=46.86 system_s=3.30 wall_s=50.29 cpu_pct=99% max_rss_kb=1546984
+PASS tests/godot-composition.cjs (50 s)
+::endgroup::
+::group::tests/godot-fiche-joueur.cjs
+FICHE JOUEUR : 90 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur complète et mini-fiche au survol (carrière Monde)
+ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+  ---
+  duration_ms: 22814.926177
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22820.78549
+CD_CPU_PROFILE suite=tests/godot-fiche-joueur.cjs user_s=24.80 system_s=2.18 wall_s=22.85 cpu_pct=118% max_rss_kb=1465784
+PASS tests/godot-fiche-joueur.cjs (23 s)
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+ok 1 - Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+  ---
+  duration_ms: 68376.992916
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68383.060978
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=69.28 system_s=2.51 wall_s=68.41 cpu_pct=104% max_rss_kb=1602128
+PASS tests/godot-club-da.cjs (68 s)
+::endgroup::
+::group::tests/godot-fiche-club.cjs
+Fiche club (Godot) : 1080p {"effectif":56,"effectif_textes":211,"rapport_essais":17,"rapport_textes":138,"stats_textes":189,"vue_textes":107,"xv":15,"xv_textes":138} · 720p {"effectif":56,"effectif_textes":211,"rapport_essais":17,"rapport_textes":138,"stats_textes":189,"vue_textes":107,"xv":15,"xv_textes":138}
+TAP version 13
+# Subtest: Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+ok 1 - Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+  ---
+  duration_ms: 208535.769224
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 208543.160149
+CD_CPU_PROFILE suite=tests/godot-fiche-club.cjs user_s=378.21 system_s=15.86 wall_s=209.05 cpu_pct=188% max_rss_kb=2896996
+PASS tests/godot-fiche-club.cjs (209 s)
+::endgroup::
+::group::tests/godot-effectif-da.cjs
+EFFECTIF DA : 139 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Écran Effectif de la revue DA (carrière Monde)
+ok 1 - Écran Effectif de la revue DA (carrière Monde)
+  ---
+  duration_ms: 27192.649158
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27198.457798
+CD_CPU_PROFILE suite=tests/godot-effectif-da.cjs user_s=27.17 system_s=1.93 wall_s=27.22 cpu_pct=106% max_rss_kb=1164568
+PASS tests/godot-effectif-da.cjs (27 s)
+::endgroup::
+::group::tests/godot-rapport-recruteur.cjs
+RAPPORT_RECRUTEUR {"checks":257,"failures":[]}
+RAPPORT_RECRUTEUR {"checks":197,"failures":[]}
+TAP version 13
+# Subtest: Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+ok 1 - Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+  ---
+  duration_ms: 40002.556531
+  type: 'test'
+  ...
+# Subtest: Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+  ---
+  duration_ms: 181038.901875
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 221047.335927
+CD_CPU_PROFILE suite=tests/godot-rapport-recruteur.cjs user_s=269.74 system_s=16.40 wall_s=221.07 cpu_pct=129% max_rss_kb=2038252
+PASS tests/godot-rapport-recruteur.cjs (222 s)
+::endgroup::
+::group::tests/godot-banc-lisible.cjs
+Banc lisible (Godot) : {"controles":588,"failures":[],"rapport":{"marqueurs_vus":["hors","naturel","depanne"],"message":"BLAKELEY entre à la place de FAIRCLOUGH au poste de pilier gauche.","restants_moteur":8,"retours_moteur":4}}
+Captures : /tmp/tmp.Gs6gJGC7cZ/suite.lH08qb/rl27-banc-captures-IYFZdC
+TAP version 13
+# Subtest: Banc lisible : pastilles de disponibilité, fraîcheur, au poste, changements restants
+ok 1 - Banc lisible : pastilles de disponibilité, fraîcheur, au poste, changements restants
+  ---
+  duration_ms: 161841.082807
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 161848.53173
+CD_CPU_PROFILE suite=tests/godot-banc-lisible.cjs user_s=163.01 system_s=15.98 wall_s=162.35 cpu_pct=110% max_rss_kb=2803324
+PASS tests/godot-banc-lisible.cjs (162 s)
+::endgroup::
+::group::tests/godot-fenetre-equipe.cjs
+Fenêtre Équipe (Godot) : {"controles":977,"failures":[],"rapport":{"boutons":["ÉQUIPE","CRIS","CONSIGNES","RÉGLAGES","PLUS ▾","PAUSE"],"cri_reponse":"","cris_moteur":true,"defilement_1280x720":false,"defilement_1920x1080":false,"defilement_2560x1440":false,"plan":["equilibre","large","large",""],"remplacement":{"apres":"world:champ:81acbd3e74eba29fa672","enAttente":false,"inId":"world:champ:81acbd3e74eba29fa672","outId":"world:champ:1829a69149e374127b55","slot":0},"staff_reponse":"Le staff n’a rien à proposer.","statut":"BLAKELEY entre à la place de FAIRCLOUGH au poste de pilier gauche."}}
+Captures : /tmp/tmp.Gs6gJGC7cZ/suite.R4h4ox/rl27-equipe-captures-vBpusQ
+TAP version 13
+# Subtest: Fenêtre Équipe : un bouton, pause, composition, banc, consignes
+ok 1 - Fenêtre Équipe : un bouton, pause, composition, banc, consignes
+  ---
+  duration_ms: 171864.22629
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 171871.622544
+CD_CPU_PROFILE suite=tests/godot-fenetre-equipe.cjs user_s=173.87 system_s=16.45 wall_s=172.37 cpu_pct=110% max_rss_kb=2810688
+PASS tests/godot-fenetre-equipe.cjs (172 s)
+::endgroup::
+::group::tests/godot-banc-2d.cjs
+TAP version 13
+# Subtest: Banc 2D : pastilles, fraîcheur, estompé, au poste du sortant, sans Confirmer
+ok 1 - Banc 2D : pastilles, fraîcheur, estompé, au poste du sortant, sans Confirmer
+  ---
+  duration_ms: 5299.099575
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5305.248337
+CD_CPU_PROFILE suite=tests/godot-banc-2d.cjs user_s=4.13 system_s=0.41 wall_s=5.33 cpu_pct=85% max_rss_kb=464528
+PASS tests/godot-banc-2d.cjs (6 s)
+::endgroup::
+::group::tests/godot-fenetre-equipe-carton.cjs
+Fenêtre Équipe, carton (Godot) : {"controles":19,"failures":[],"rapport":{"cartons":["world:champ:5e115bb91a6aa781b10b"],"exclu":"SEBASTIAN ATHERTON","numero3":["5,3","Carton","ATHERTON"],"tuiles":8,"vacants":[]}}
+Captures : /tmp/tmp.Gs6gJGC7cZ/suite.6wWRPR/rl27-equipe-carton-captures-Fm2Ui5
+TAP version 13
+# Subtest: Fenêtre Équipe : pilier n°3 en carton jaune gardé à son poste avec la pastille Carton
+ok 1 - Fenêtre Équipe : pilier n°3 en carton jaune gardé à son poste avec la pastille Carton
+  ---
+  duration_ms: 180042.694778
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 180050.349374
+CD_CPU_PROFILE suite=tests/godot-fenetre-equipe-carton.cjs user_s=180.63 system_s=18.30 wall_s=180.54 cpu_pct=110% max_rss_kb=2803932
+PASS tests/godot-fenetre-equipe-carton.cjs (180 s)
+::endgroup::
+::group::tests/godot-poste-carte-survol.cjs
+A
+ETOILES_FICHE 328 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-poste-carte-survol.cjs user_s=453.94 system_s=17.88 wall_s=228.64 cpu_pct=206% max_rss_kb=2811552
+PASS tests/godot-poste-carte-survol.cjs (229 s)
+::endgroup::
+::group::tests/godot-lettre-centree.cjs
+LETTRE_ECART Banc d'essai @ densité 0.5 : 338 lettres, 0 hors tolérance, dy max +0.32 px, dx max -0.33 px, dy moyen +0.03 px, pire 2.8 % du rond (« B- »), rond 11.4-35.6 px
+LETTRE_ECART Banc d'essai @ densité 0.75 : 338 lettres, 0 hors tolérance, dy max -0.33 px, dx max +0.34 px, dy moyen -0.01 px, pire 1.9 % du rond (« B- »), rond 17.4-52.5 px
+LETTRE_ECART Banc d'essai @ densité 1.0 : 338 lettres, 0 hors tolérance, dy max -0.36 px, dx max +0.34 px, dy moyen -0.02 px, pire 1.1 % du rond (« A+ »), rond 23.5-70.7 px
+LETTRE_ECART Carte joueur @ 1280x720 : 5 lettres, 0 hors tolérance, dy max +0.20 px, dx max -0.21 px, dy moyen +0.05 px, pire 1.8 % du rond (« E »), rond 11.6-18.0 px
+LETTRE_ECART Carte joueur @ 1920x1080 : 5 lettres, 0 hors tolérance, dy max +0.21 px, dx max -0.21 px, dy moyen +0.04 px, pire 1.1 % du rond (« E »), rond 17.9-26.8 px
+LETTRE_ECART Carte joueur @ 2560x1440 : 5 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.01 px, pire 0.7 % du rond (« B »), rond 24.7-35.5 px
+LETTRE_ECART Composition @ 1280x720 : 12 lettres, 0 hors tolérance, dy max +0.11 px, dx max -0.10 px, dy moyen +0.05 px, pire 0.7 % du rond (« B- »), rond 13.7-15.6 px
+LETTRE_ECART Composition @ 1920x1080 : 12 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.23 px, dy moyen -0.00 px, pire 1.1 % du rond (« B »), rond 21.0-21.9 px
+LETTRE_ECART Composition @ 2560x1440 : 12 lettres, 0 hors tolérance, dy max -0.15 px, dx max -0.16 px, dy moyen +0.06 px, pire 0.5 % du rond (« B- »), rond 28.3-30.2 px
+LETTRE_ECART Composition candidats @ 1280x720 : 36 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen -0.17 px, pire 1.2 % du rond (« E- »), rond 15.5-16.0 px
+LETTRE_ECART Composition candidats @ 1920x1080 : 36 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.06 px, pire 1.0 % du rond (« D »), rond 23.1-23.9 px
+LETTRE_ECART Composition candidats @ 2560x1440 : 36 lettres, 0 hors tolérance, dy max +0.14 px, dx max -0.14 px, dy moyen +0.04 px, pire 0.5 % du rond (« B »), rond 30.9-31.1 px
+LETTRE_ECART Composition terrain @ 1280x720 : 16 lettres, 0 hors tolérance, dy max +0.15 px, dx max -0.13 px, dy moyen +0.03 px, pire 0.9 % du rond (« B »), rond 12.5-19.6 px
+LETTRE_ECART Composition terrain @ 1920x1080 : 16 lettres, 0 hors tolérance, dy max -0.20 px, dx max +0.20 px, dy moyen +0.07 px, pire 0.7 % du rond (« S »), rond 16.6-28.7 px
+LETTRE_ECART Composition terrain @ 2560x1440 : 16 lettres, 0 hors tolérance, dy max +0.20 px, dx max -0.19 px, dy moyen +0.09 px, pire 0.6 % du rond (« B »), rond 23.1-37.3 px
+LETTRE_ECART Effectif @ 1280x720 : 36 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen +0.02 px, pire 1.2 % du rond (« E- »), rond 15.3-16.0 px
+LETTRE_ECART Effectif @ 1920x1080 : 72 lettres, 0 hors tolérance, dy max -0.24 px, dx max -0.24 px, dy moyen -0.05 px, pire 1.1 % du rond (« E+ »), rond 22.9-23.9 px
+LETTRE_ECART Effectif @ 2560x1440 : 72 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen +0.05 px, pire 0.7 % du rond (« C- »), rond 30.8-31.6 px
+LETTRE_ECART Fiche club effectif @ 1280x720 : 40 lettres, 0 hors tolérance, dy max +0.15 px, dx max -0.15 px, dy moyen +0.03 px, pire 0.9 % du rond (« E+ »), rond 15.6-17.5 px
+LETTRE_ECART Fiche club effectif @ 1920x1080 : 40 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.23 px, dy moyen -0.07 px, pire 1.0 % du rond (« B- »), rond 24.0-24.8 px
+LETTRE_ECART Fiche club effectif @ 2560x1440 : 40 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.13 px, pire 0.7 % du rond (« D »), rond 32.2-34.0 px
+LETTRE_ECART Fiche joueur @ 1280x720 : 8 lettres, 0 hors tolérance, dy max +0.14 px, dx max -0.14 px, dy moyen +0.06 px, pire 1.1 % du rond (« C- »), rond 13.4-31.2 px
+LETTRE_ECART Fiche joueur @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.23 px, dy moyen -0.13 px, pire 1.1 % du rond (« C+ »), rond 21.5-47.1 px
+LETTRE_ECART Fiche joueur @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.01 px, pire 0.6 % du rond (« C »), rond 27.9-63.3 px
+LETTRE_ECART Match · banc @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.10 px, pire 1.1 % du rond (« C+ »), rond 21.6-22.5 px
+LETTRE_ECART Match · banc @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen +0.04 px, pire 0.7 % du rond (« C- »), rond 33.6-34.5 px
+LETTRE_ECART Match · banc @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.25 px, dy moyen -0.03 px, pire 0.6 % du rond (« D »), rond 44.1-45.8 px
+LETTRE_ECART Match · médaillons @ 1280x720 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 22.4-22.4 px
+LETTRE_ECART Match · médaillons @ 1920x1080 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 33.6-33.6 px
+LETTRE_ECART Match · médaillons @ 2560x1440 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 44.8-44.8 px
+LETTRE_ECART Mini-fiche @ 1280x720 : 2 lettres, 0 hors tolérance, dy max +0.13 px, dx max -0.13 px, dy moyen +0.07 px, pire 0.5 % du rond (« C+ »), rond 14.0-27.7 px
+LETTRE_ECART Mini-fiche @ 1920x1080 : 2 lettres, 0 hors tolérance, dy max -0.20 px, dx max +0.20 px, dy moyen -0.09 px, pire 0.5 % du rond (« C+ »), rond 22.0-41.4 px
+LETTRE_ECART Mini-fiche @ 2560x1440 : 2 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen -0.08 px, pire 0.3 % du rond (« C+ »), rond 28.0-54.4 px
+Lettre centrée (Godot) : 2887 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+ok 1 - Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+  ---
+  duration_ms: 162309.663396
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 162318.776285
+CD_CPU_PROFILE suite=tests/godot-lettre-centree.cjs user_s=161.75 system_s=15.98 wall_s=162.81 cpu_pct=109% max_rss_kb=2806540
+PASS tests/godot-lettre-centree.cjs (163 s)
+::endgroup::
