@@ -187,7 +187,32 @@ static func _messages(app: Control) -> Array[Dictionary]:
 			"position":messages.size() + 1, "international_event":event
 		})
 	_assign_hours(messages)
-	return messages
+	return _selon_horloge(messages, app.model)
+
+## Heure de réception du moteur (meta.horloge, couche de présentation) : un courrier du club prend l'heure que le
+## moteur lui a donnée ; tant que l'horloge du jour ne l'a pas atteinte, il reste caché (liste, non lus, journal du
+## Bureau). Les autres courriers datés gardent l'heure de repli, plafonnée à l'heure courante le jour même (ils sont
+## déjà arrivés) et jamais cachés (invitations, avis de calendrier, sélections : actions à ne pas faire attendre).
+## Sans meta.horloge (ancienne sauvegarde) : rien ne change.
+static func _selon_horloge(messages: Array[Dictionary], model: Dictionary) -> Array[Dictionary]:
+	var horloge: Variant = model.get("meta", {}).get("horloge")
+	if not horloge is Dictionary: return messages
+	var aujourdhui := str(horloge.get("date", ""))
+	var maintenant := str(horloge.get("heure", ""))
+	var heures: Variant = horloge.get("courriers", {})
+	if not heures is Dictionary: heures = {}
+	var visibles: Array[Dictionary] = []
+	for message: Dictionary in messages:
+		var jour := _day(message)
+		if message.has("club_mail"):
+			var heure := str(heures.get(str(message.get("club_mail", {}).get("id", message.id)), ""))
+			if not heure.is_empty():
+				message.hour = heure
+				if jour == aujourdhui and not maintenant.is_empty() and heure > maintenant: continue
+		elif not jour.is_empty() and jour == aujourdhui and not maintenant.is_empty() and str(message.get("hour", "")) > maintenant:
+			message.hour = maintenant
+		visibles.append(message)
+	return visibles
 
 ## Ordre d'arrivée dans une journée : courrier du club par numéro, puis les autres courriers datés (stable).
 static func _arrival(message: Dictionary) -> float:
