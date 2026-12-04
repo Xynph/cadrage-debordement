@@ -1,0 +1,2 @@
+tests/zz-temoin-slots.cjs
+tests/zz-temoin-import.cjs

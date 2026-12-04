@@ -1,0 +1,31 @@
+::group::tests/zz-temoin-slots.cjs
+AssertionError [ERR_ASSERTION]: Monde international : profil de joueur mondial incompatible : gameplayPosition
+
+false !== true
+
+    at /home/runner/work/cadrage-debordement/cadrage-debordement/tests/zz-temoin-slots.cjs:91:14
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/zz-temoin-slots.cjs user_s=58.39 system_s=32.64 wall_s=78.02 cpu_pct=116% max_rss_kb=1947208
+::error file=tests/zz-temoin-slots.cjs::Godot : ECHEC (1), durée 78 s, limite 300s
+::endgroup::
+::group::tests/zz-temoin-import.cjs
+ZZ club 0 reimport meme moteur ok
+ZZ club 0 apres Nouvelle carriere ok
+ZZ club 0 moteur neuf ok
+ZZ club 1 reimport meme moteur ok
+ZZ club 1 apres Nouvelle carriere ok
+ZZ club 1 moteur neuf ok
+ZZ club 29 reimport meme moteur REFUS Le fichier contient des données de carrière incohérentes.
+ZZ club 29 apres Nouvelle carriere REFUS Le fichier contient des données de carrière incohérentes.
+ZZ club 29 moteur neuf REFUS Le fichier contient des données de carrière incohérentes.
+CD_CPU_PROFILE suite=tests/zz-temoin-import.cjs user_s=139.69 system_s=84.76 wall_s=196.93 cpu_pct=113% max_rss_kb=1845932
+PASS tests/zz-temoin-import.cjs (197 s)
+::endgroup::

@@ -1,0 +1,3 @@
+== suites (2) (code 1)
+AssertionError [ERR_ASSERTION]: Monde international : profil de joueur mondial incompatible : gameplayPosition
+::error file=tests/zz-temoin-slots.cjs::Godot : ECHEC (1), durée 78 s, limite 300s
