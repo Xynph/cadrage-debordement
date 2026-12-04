@@ -1788,12 +1788,15 @@ function createBridge(options={}){
   };
   function courriersDu(model){const m=model?.clubLife?.clubMail?.mails;return Array.isArray(m)?m:[];}
   // Heures des courriers du club (stables) et heure courante dans le modèle rendu.
+  // Les courriers eux-mêmes ne sont pas modifiés (leur empreinte reste celle d'avant) : leurs heures vont dans
+  // meta.horloge.courriers {id: 'HH:MM'}.
   function horodater(model){
    if(!model?.meta)return;
-   for(const mail of courriersDu(model))if(mail&&!horloge.valide(mail.heure))mail.heure=horloge.heureCourrier(mail);
    const today=model.meta.calendarToday??null;if(!today){delete model.meta.horloge;return;}
-   const heure=horlogeCourante?.date===today?horlogeCourante.heure:horloge.heureDuJour(today,courriersDu(model).filter(m=>m.date===today).map(m=>m.heure));
-   model.meta.horloge={date:today,heure,version:horloge.VERSION};
+   const courriers={};let dernier=[];
+   for(const mail of courriersDu(model)){if(!mail||mail.id===undefined)continue;const h=horloge.heureCourrier(mail);courriers[mail.id]=h;if(mail.date===today)dernier.push(h);}
+   const heure=horlogeCourante?.date===today?horlogeCourante.heure:horloge.heureDuJour(today,dernier);
+   model.meta.horloge={date:today,heure,version:horloge.VERSION,courriers};
   }
   // Heures des arrêts d'un même jour (arrêt montré puis file), jamais en arrière ; l'horloge prend celle du premier.
   function heuresArrets(model,date,stops){

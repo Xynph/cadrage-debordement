@@ -3,7 +3,8 @@
 // « le temps qui défile ») : couche de présentation, jamais dans la carrière.
 //   1. Règle pure : heures stables, dans la plage du type, arrêt de match une heure avant le coup d'envoi, suite
 //      d'arrêts d'un même jour jamais en arrière.
-//   2. Carrière Monde : le modèle porte l'heure courante et l'heure de chaque courrier du club ; chaque arrêt de
+//   2. Carrière Monde : le modèle porte l'heure courante et l'heure de chaque courrier du club (meta.horloge.courriers,
+//      les courriers eux-mêmes restent tels quels) ; chaque arrêt de
 //      « Continuer » porte son heure, l'horloge la prend, et ne recule jamais dans une même journée.
 //   3. Rien dans la carrière (S) ni dans le profil écrit ; une partie rechargée reprend avec une heure au moins
 //      égale à celle du dernier courrier reçu ce jour-là.
@@ -59,7 +60,7 @@ test('Carrière Monde : heure courante, heure des courriers et des arrêts, rien
   let model;
   try {
     model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' }));
-    assert.deepEqual(model.meta.horloge, { date: model.meta.calendarToday, heure: DATA.debutJournee, version: DATA.version }, 'début de journée');
+    assert.deepEqual({ ...model.meta.horloge, courriers: undefined }, { date: model.meta.calendarToday, heure: DATA.debutJournee, version: DATA.version, courriers: undefined }, 'début de journée');
     for (const decision of ['amicaux', 'stage']) model = jeu.call('reprise_decide', { decision, option: 'equilibre' });
 
     // Arrêts par défaut : chaque arrêt a une heure, l'horloge la prend, jamais en arrière le même jour.
@@ -72,7 +73,10 @@ test('Carrière Monde : heure courante, heure des courriers et des arrêts, rien
       assert.equal(hz.heure, a.stop.heure, 'l’horloge est à l’heure de l’arrêt');
       if (hz.date === jour) assert.ok(min(hz.heure) > derniere, 'le temps ne recule pas : ' + hz.heure);
       jour = hz.date; derniere = min(hz.heure); vus++;
-      for (const m of model.clubLife?.clubMail?.mails || []) assert.ok(H.valide(m.heure), 'courrier sans heure : ' + m.id);
+      for (const m of model.clubLife?.clubMail?.mails || []) {
+        assert.ok(H.valide(hz.courriers[m.id]), 'courrier sans heure : ' + m.id);
+        assert.ok(!('heure' in m), 'le courrier projeté reste tel quel (empreintes inchangées)');
+      }
       if (a.stop.kind === 'match') break;
       if (a.stop.kind === 'rendez_vous' || a.stop.kind === 'conversation' || a.stop.kind === 'decision') break;
     }
@@ -103,7 +107,7 @@ test('Carrière Monde : heure courante, heure des courriers et des arrêts, rien
   try {
     const recharge = jeu.call('snapshot');
     assert.equal(recharge.meta.calendarToday, model.meta.calendarToday, 'même jour après rechargement');
-    const duJour = (recharge.clubLife?.clubMail?.mails || []).filter(m => m.date === recharge.meta.calendarToday).map(m => min(m.heure));
+    const duJour = (recharge.clubLife?.clubMail?.mails || []).filter(m => m.date === recharge.meta.calendarToday).map(m => min(recharge.meta.horloge.courriers[m.id]));
     assert.ok(H.valide(recharge.meta.horloge.heure));
     assert.ok(duJour.every(h => h <= min(recharge.meta.horloge.heure)), 'tous les courriers du jour sont déjà arrivés');
   } finally { jeu.bridge.close(); }
