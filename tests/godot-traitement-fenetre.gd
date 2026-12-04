@@ -1,7 +1,8 @@
 extends SceneTree
 ## Fenêtre TRAITEMENT de « Continuer » (lot L3 « le temps qui défile », maquette de Léo du 04/12/2026, choix A) dans le vrai
-## jeu, worker réel, carrière Monde au 13/07/2026 : fenêtre posée sur l'écran pendant l'avance avec ses 4 zones (carte du
-## jour, nouveaux messages, actualité, calendrier de 2 semaines), messages avec leur heure groupés par jour, croix =
+## jeu, worker réel, carrière Monde au 13/07/2026 : fenêtre posée sur l'écran pendant l'avance avec ses 4 zones (affiche
+## du prochain match sans grande date du jour, nouveaux messages, actualité, calendrier de 2 semaines), images (blasons,
+## visages et icônes des expéditeurs), messages avec leur heure groupés par jour, croix =
 ## fenêtre fermée + barre en TRAITEMENT + arrêt au plus tôt (aucune journée après la fermeture), mode calme.
 ## CD_TRAITEMENT_CAPTURES=<dossier> : captures de la fenêtre en 1280×720 et 2560×1440 (rendu fenêtré requis).
 const Flow = preload("helpers/contextual_flow.gd")
@@ -162,11 +163,7 @@ func run() -> void:
 	for zone: String in ["ContinueProgressSheet", "ContinueProgressMessages", "ContinueProgressNews", "ContinueProgressCalendar"]:
 		var z := n(carte, zone)
 		check(z != null and z.is_visible_in_tree() and r.grow(1.0).encloses(z.get_global_rect()), "Zone présente dans la fenêtre : " + zone)
-	var date_carte := "%s %s %s" % [fenetre.sheet_weekday.text, fenetre.sheet_day.text, fenetre.sheet_month.text]
-	var jour_carte := int(fenetre.sheet_day.text) if fenetre.sheet_day.text.is_valid_int() else 0
-	check(date_carte == date_carte.to_upper() and not fenetre.sheet_weekday.text.is_empty() and not fenetre.sheet_month.text.is_empty() and jour_carte >= 1 and jour_carte <= 31, "Carte du jour : date en capitales (%s)" % date_carte)
-	var adv := n(carte, "ContinueProgressNextOpponent") as Label
-	check(adv != null and (adv.text.contains("(dom.)") or adv.text.contains("(ext.)")) and adv.text.contains(" · "), "Prochain match : adversaire (dom./ext.) · délai (%s)" % (adv.text if adv != null else "absent"))
+	verifier_affiche(fenetre, "1920", 0.0)
 	var grille := n(carte, "ContinueProgressCalendarGrid") as GridContainer
 	var cases := grille.get_children().filter(func(c): return str(c.name).begins_with("ContinueProgressDay_")) if grille != null else []
 	check(grille != null and grille.columns == 7 and cases.size() == 14, "Calendrier : 2 lignes de 7 jours (%d)" % cases.size())
@@ -185,6 +182,7 @@ func run() -> void:
 	check((n(carte, "ContinueProgressClose") as Button).is_visible_in_tree(), "Arrivée : croix pour fermer")
 	var une_debut := verifier_actu(fenetre, "Premier arrêt")
 	verifier_nom(fenetre, "Premier arrêt")
+	verifier_images(fenetre, "Premier arrêt")
 	# 2. Messages avec leur heure, groupés par jour (le plus récent d'abord) : Continuer jusqu'à ce que des courriers arrivent.
 	var vus: Array = messages_affiches(fenetre)
 	for essai in 8:
@@ -195,6 +193,7 @@ func run() -> void:
 		await settle(2)
 		vus = messages_affiches(fenetre)
 	check(not vus.is_empty(), "Nouveaux messages arrivés pendant l'avance")
+	verifier_images(fenetre, "Arrêt avec messages")
 	var heures_ok := true
 	var groupes_ok := true
 	for m: Array in vus:
@@ -282,27 +281,79 @@ func verifier_actu(fenetre: Control, quand: String) -> Dictionary:
 		check(date_article(montre) == plus_recente, "%s : actualité la plus récente (%s ; montrée %s)" % [quand, plus_recente, date_article(montre)])
 	return montre
 
-## Prochain match de la carte : nom entier s'il tient, sinon mots retirés par la fin, sigle seulement si rien ne tient.
+## Noms de l'affiche du prochain match : sous chaque blason, nom entier sur deux lignes au plus, sinon mots retirés par la
+## fin, sigle en dernier recours ; jamais coupé par « … ».
 func verifier_nom(fenetre: Control, quand: String) -> void:
-	var l: Label = fenetre._next_opp
 	var f: Dictionary = fenetre._prochain_match()
-	if f.is_empty() or not l.is_visible_in_tree(): return
+	if f.is_empty() or not fenetre._next_box.is_visible_in_tree(): return
 	var G = load("res://ui/game_skin.gd")
-	var adv: Dictionary = f.get("away", {}) if fenetre._domicile(f) else f.get("home", {})
-	var nom: String = G.club_name(adv)
-	var sigle: String = G.club_abbr(adv)
-	var police := l.get_theme_font("font")
-	var px := l.get_theme_font_size("font_size")
-	var largeur := l.size.x
-	var texte := l.text
-	var tient := func(t: String) -> bool: return police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= largeur
-	check(tient.call(texte) and not texte.ends_with("…"), "%s : prochain match entier dans la carte (%s)" % [quand, texte])
-	var premier: String = nom.split(" ", false)[0]
-	var avec_premier := texte.replace("● " + sigle + " ", "● " + premier + " ")
-	if texte.contains("● " + sigle + " (") and sigle != premier:
-		check(not tient.call(avec_premier), "%s : sigle seulement si aucun mot du nom ne tient (%s)" % [quand, texte])
-	var entier := "● " + nom + texte.substr(texte.find(" ("))
-	check(texte == entier or not tient.call(entier), "%s : nom entier quand il tient (%s / %s)" % [quand, texte, nom])
+	for cote: Array in [["home", "ContinueProgressHomeName"], ["away", "ContinueProgressAwayName"]]:
+		var club: Dictionary = f.get(cote[0], {}) if f.get(cote[0]) is Dictionary else {}
+		var nom: String = G.club_name(club)
+		var l := n(fenetre.card, cote[1]) as Label
+		var texte := l.text if l != null else "absent"
+		var regle: bool = texte == nom or nom.begins_with(texte + " ") or texte == G.club_abbr(club)
+		check(l != null and l.is_visible_in_tree() and regle and l.get_line_count() <= 2 and not texte.ends_with("…"), "%s : nom %s sous son blason (%s / %s)" % [quand, cote[0], texte, nom])
+
+## Carte dorée = affiche du prochain match : plus de grande date du jour ; deux blasons visibles, non vides, dans la carte
+## (au moins `mini` px réels), celui du club qui reçoit à gauche ; délai du match.
+func verifier_affiche(fenetre: Control, quand: String, mini: float) -> void:
+	var sheet := n(fenetre.card, "ContinueProgressSheet")
+	var p: Dictionary = fenetre._parts(fenetre._today)
+	var grande := "%s %s" % [p.get("weekday", "?"), p.get("day", "?")]
+	var labels: Array = []
+	if sheet != null: labels = sheet.find_children("*", "Label", true, false)
+	check(sheet != null and n(sheet, "ContinueProgressDate") == null and n(sheet, "ContinueProgressWeekday") == null and labels.all(func(l): return not (l as Label).text.contains(grande)), "%s : plus de grande date du jour sur la carte (%s)" % [quand, grande])
+	var f: Dictionary = fenetre._prochain_match()
+	check(not f.is_empty(), "%s : prochain match connu" % quand)
+	if sheet == null or f.is_empty(): return
+	var rs := sheet.get_global_rect()
+	var gauche := -1.0
+	for cote: String in ["Home", "Away"]:
+		var b := n(sheet, "ContinueProgress%sCrest" % cote)
+		var plein := b != null and (not b is TextureRect or (b as TextureRect).texture != null)
+		var r := b.get_global_rect() if b != null else Rect2()
+		check(plein and b.is_visible_in_tree() and rs.grow(1.0).encloses(r) and minf(r.size.x, r.size.y) >= mini, "%s : blason %s visible dans la carte (%s, %.0f px)" % [quand, cote, str(r), minf(r.size.x, r.size.y)])
+		if cote == "Home": gauche = r.position.x
+		else: check(gauche >= 0.0 and gauche < r.position.x, "%s : le club qui reçoit à gauche, le visiteur à droite" % quand)
+	var delai := n(sheet, "ContinueProgressNextWhen") as Label
+	check(delai != null and RegEx.create_from_string("^(Dans \\d+ j|Demain|Aujourd'hui)$").search(delai.text) != null, "%s : délai du match (%s)" % [quand, delai.text if delai != null else "absent"])
+
+## Fenêtre imagée : visage ou icône de l'expéditeur sur chaque message, blason du (des) club(s) de l'actualité, blason de
+## l'adversaire dans chaque case de match du calendrier (et case du prochain match s'il tombe dans les deux semaines).
+func verifier_images(fenetre: Control, quand: String) -> void:
+	var carte: Control = fenetre.card
+	var liste := n(carte, "ContinueProgressMessagesList")
+	var sources: Array[String] = []
+	var enfants: Array = []
+	if liste != null: enfants = liste.get_children()
+	for ligne: Node in enfants:
+		if not ligne is PanelContainer or ligne.is_queued_for_deletion(): continue
+		var av := n(ligne, "ContinueProgressMessageAvatar")
+		var ok := av != null and av.is_visible_in_tree() and av.get_child_count() > 0 and not str(av.get_meta("source", "")).is_empty()
+		if ok and av.get_child(0) is TextureRect: ok = (av.get_child(0) as TextureRect).texture != null
+		var expe := n(ligne, "ContinueProgressMessageSender") as Label
+		check(ok, "%s : image de l'expéditeur sur le message (%s)" % [quand, expe.text if expe != null else "?"])
+		sources.append(str(av.get_meta("source", "")) if av != null else "absent")
+	print("EXPEDITEURS %s : %s" % [quand, ", ".join(sources)])
+	var a: Dictionary = fenetre._actu_article
+	var clubs: Array = a.get("clubs", []) if a.get("clubs") is Array else []
+	var b1 := n(carte, "ContinueProgressNewsCrest")
+	var nom1 := n(carte, "ContinueProgressNewsClub") as Label
+	check(not clubs.is_empty() and b1 != null and b1.is_visible_in_tree() and nom1 != null and not nom1.text.is_empty(), "%s : blason du club de l'actualité (%s)" % [quand, nom1.text if nom1 != null else "absent"])
+	if clubs.size() >= 2:
+		var b2 := n(carte, "ContinueProgressNewsCrest2")
+		check(b2 != null and b2.is_visible_in_tree(), "%s : blason de l'autre club de la rencontre" % quand)
+	var grille := n(carte, "ContinueProgressCalendarGrid")
+	var puces: Array = []
+	if grille != null: puces = grille.find_children("ContinueProgressMatch", "", true, false)
+	for puce: Node in puces:
+		var b := n(puce, "ContinueProgressMatchCrest")
+		check(b != null and b.is_visible_in_tree(), "%s : blason de l'adversaire dans la case de match" % quand)
+	var f: Dictionary = fenetre._prochain_match()
+	var d := str(f.get("date", "")).left(10)
+	if not d.is_empty() and d >= fenetre._grille_lundi and d <= fenetre._shift(fenetre._grille_lundi, 13):
+		check(not puces.is_empty(), "%s : case du prochain match dans le calendrier (%s)" % [quand, d])
 
 ## Fin de parcours : Continuer jusqu'à deux semaines du prochain match, puis une avance réelle pendant laquelle la fenêtre
 ## est vérifiée (barre en TRAITEMENT, nom du prochain match, une de l'actualité) et capturée en 1280 et 2560.
@@ -344,6 +395,8 @@ func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 			check(app.waiting and fenetre.visible and fenetre.running, "%d : fenêtre observée pendant l'avance" % taille.x)
 			check(libelle() == "TRAITEMENT", "%d : la barre dit TRAITEMENT pendant l'avance (« %s »)" % [taille.x, libelle()])
 			verifier_nom(fenetre, "%d" % taille.x)
+			verifier_affiche(fenetre, "%d" % taille.x, 40.0)
+			verifier_images(fenetre, "%d" % taille.x)
 			# « Arrêt prévu : <date> » : une ligne courte, sans liste de motifs (pas de phrase explicative, refus de Léo).
 			var arret: Label = fenetre.detail
 			check(not arret.visible or (arret.text.begins_with("Arrêt prévu : ") and not arret.text.contains("élément à noter") and arret.text.count(",") == 0 and arret.get_line_count() == 1), "%d : « Arrêt prévu » sur une ligne courte (« %s »)" % [taille.x, arret.text])

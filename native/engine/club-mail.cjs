@@ -1291,7 +1291,11 @@ function factory() {
       const m = s.clubMail.mails[i];
       if (!m || !(m.date > depuis) || !TYPES[m.type]) continue;
       const t = TYPES[m.type], r = render(m), cat = D.categories?.[t.categorie] || {};
-      out.push({ id: m.id, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet });
+      // Expéditeur à illustrer (visage du joueur, blason du club, agent) : mêmes champs que project().
+      const c = { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, joueur: m.player ?? null, club: m.club ?? null };
+      const agent = agentDuMail(m);
+      if (agent) c.agent = agent.id;
+      out.push(c);
     }
     return out;
   }
