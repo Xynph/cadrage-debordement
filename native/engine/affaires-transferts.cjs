@@ -380,6 +380,9 @@ function factory() {
  // Demande unique (vRecrue 1, 04/12/2026) : joueur sous contrat ailleurs, jamais sous son salaire actuel, écart de l'agent compris.
  // Ligne de journal sans marque vRecrue (moteur de main) : règle de main.
  const regleRecrueMain = () => globalThis.nativeReglesRecrueJournal === 0;
+ // Demande d'ouverture jamais sous le plancher des propositions (1 000 €/semaine, contrat()) : la liste et l'agent annoncent
+ // un salaire qu'on peut proposer. Règle de main : aucun plancher.
+ const plancherOuverture = () => regleRecrueMain() ? 0 : 1000;
  function salaires(pl, years) {
   const ask0 = askingWage(pl, 'recruit'), ecart = typeof tonAgentDemandeAffaire === 'function' ? tonAgentDemandeAffaire(ask0, pl.id) : ask0;
   const ask = !regleRecrueMain() && Number.isFinite(pl.salary) && pl.salary > 0 && sousContratAilleurs(pl) ? Math.max(ecart, Math.ceil(pl.salary / 10) * 10) : ecart;
@@ -395,9 +398,9 @@ function factory() {
   const ouverte = Object.values(etat(false).affaires).find(a => a.sens === 'achat' && a.libre !== true && a.playerId === pl.id && a.statut === 'a_traiter' && a.etape === 3 && a.agent.demande);
   if (ouverte) return ouverte.agent.demande.salaire;
   const max = saisonsMax(pl);
-  if (max < 1) return salaires(pl, 0).ask;
+  if (max < 1) return Math.max(salaires(pl, 0).ask, plancherOuverture());
   const { ask, min } = salaires(pl, Math.min(saisonsVoulues(pl), max));
-  return Math.max(ask, min);
+  return Math.max(ask, min, plancherOuverture());
  }
  // Joueur libre (recherche ciblée) : demande d'ouverture du devis libre sans option (devisLibre).
  function demandeLibre0(pl) {
@@ -423,7 +426,7 @@ function factory() {
   // Demande d'ouverture jamais sous le minimum de l'agent pour la durée voulue (demande arrondie à la dizaine, minimum à la
   // centaine supérieure) : la reprendre telle quelle conclut l'accord au premier clic.
   const voulues = Math.min(saisonsVoulues(pl), max);
-  const demande = a.agent.demande || { salaire: Math.max(base, salaires(pl, voulues).min), saisons: voulues };
+  const demande = a.agent.demande || { salaire: Math.max(base, salaires(pl, voulues).min, plancherOuverture()), saisons: voulues };
   return { devis: { id: a.id, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age }, agent: { nom, demande, saisonsVoulues: Math.min(saisonsVoulues(pl), max) },
    saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w * 1, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
    masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, indemnite: a.indemnite, propositions: { ...a.propositions } } };

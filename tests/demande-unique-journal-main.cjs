@@ -15,10 +15,13 @@ const { FILE } = require('../native/engine/action-journal.cjs');
 
 const BEZIERS = 14;
 const lecteur = jeu => s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
-// Joueur du Pacifique le mieux noté, achetable : sa demande à l'agent change le plus avec la règle neuve.
-const PACIFIQUE = `(()=>{const L=S.worldMode.leagues,c=nativeSystems.domain('interclubMarket').project().candidates
-  .filter(x=>!x.releaseReason&&!x.clause&&x.niveauCalcule&&L.srp.members.includes(x.clubId))
-  .sort((a,b)=>b.niveauCalcule.niveau-a.niveauCalcule.niveau||(a.id<b.id?-1:1))[0];return {id:c.id,sellerId:c.clubId,fee:c.fee};})()`;
+// Joueur du Top 14 le mieux noté, achetable, dont l'agent demandait (règle de main) moins que son salaire actuel.
+const CHOIX = `(()=>{const L=S.worldMode.leagues,c=nativeSystems.domain('interclubMarket').project().candidates
+  .filter(x=>!x.releaseReason&&!x.clause&&x.niveauCalcule&&L.elite.members.includes(x.clubId))
+  .sort((a,b)=>b.niveauCalcule.niveau-a.niveauCalcule.niveau||(a.id<b.id?-1:1));
+  globalThis.nativeReglesRecrueJournal=0;
+  try{const x=c.find(x=>{const p=S.clubs[x.clubId].players.find(q=>q.id===x.id);return affairesDemandeRecrue(p)<p.salary;});return {id:x.id,sellerId:x.clubId,fee:x.fee};}
+  finally{delete globalThis.nativeReglesRecrueJournal;}})()`;
 const ETAT = `({affaires:S.affairesTransferts??null,ton:S.tonAgent??null,cash:S.clubs.map(c=>c.cash),budget:S.budgetTransferts??null})`;
 
 test('Journal de main sans marque vRecrue : rejoué selon la règle de main, laissé sans marque', { timeout: 900000 }, () => {
@@ -30,7 +33,7 @@ test('Journal de main sans marque vRecrue : rejoué selon la règle de main, lai
     const lire = lecteur(jeu);
     jeu.bridge.vm.run('S.budgetTransferts.enveloppe=8e6;club().cash=3e7');
     jeu.call('save');
-    const c = lire(PACIFIQUE), args = { playerId: c.id, sellerId: c.sellerId };
+    const c = lire(CHOIX), args = { playerId: c.id, sellerId: c.sellerId };
     const neuve = lire(`nativeSystems.domain('interclubMarket').project().candidates.find(x=>x.id===${JSON.stringify(c.id)}).salary`);
     // Partie de main : même moteur, règle de main posée comme le rejeu d'une ligne sans marque.
     jeu.bridge.vm.run('globalThis.nativeReglesRecrueJournal=0');
@@ -48,7 +51,7 @@ test('Journal de main sans marque vRecrue : rejoué selon la règle de main, lai
     continue_.graine = jeu.bridge.vm.seed();
     const lignes = fs.readFileSync(path.join(dir, FILE), 'utf8').trim().split('\n').map(l => JSON.parse(l));
     const actions = lignes.filter(l => l.c);
-    assert.ok(actions.length >= 4, 'les décisions sont au journal');
+    assert.deepEqual(actions.map(l => l.c), ['affaire_offre', 'affaire_contrat'], 'les décisions sont au journal (devis : lecture seule)');
     assert.deepEqual([...new Set(actions.map(l => l.vRecrue))], [1], 'les nouvelles lignes portent vRecrue 1');
     // Copie de la sauvegarde avec un journal « de main » (lignes sans vRecrue), puis la même avec la marque neuve.
     const copier = (nom, ligne) => {

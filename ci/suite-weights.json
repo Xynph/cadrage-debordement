@@ -17,6 +17,7 @@
       "tests/staff-double-paie-semaine.cjs": 265,
       "tests/suspendu-purge.cjs": 359,
       "tests/suspendu-purge-monde.cjs": 520,
+      "tests/demande-unique-journal-main.cjs": 260,
       "tests/feuille-fm-2.cjs": 133,
       "tests/feuille-fm-3.cjs": 136,
       "tests/feuille-fm-6.cjs": 139,
