@@ -1,0 +1,4 @@
+== suites (18) (code 1)
+not ok 1 - Monde : la prolongation de mars journalisée par main est reprise avec son débit
+  name: 'AssertionError'
+::error file=tests/reprise-prolongations-staff-monde.cjs::Godot : ECHEC (1), durée 60 s, limite 300s

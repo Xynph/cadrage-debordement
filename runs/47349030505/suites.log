@@ -1,0 +1,491 @@
+::group::tests/marche-ia-arbitrage.cjs
+TAP version 13
+# Subtest: hors liste, le vendeur garde sa demande brute même au-delà du plafond
+ok 1 - hors liste, le vendeur garde sa demande brute même au-delà du plafond
+  ---
+  duration_ms: 8494.005084
+  type: 'test'
+  ...
+# Subtest: le second acheteur signe si la meilleure offre est refusée
+ok 2 - le second acheteur signe si la meilleure offre est refusée
+  ---
+  duration_ms: 8042.070431
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16541.483662
+CD_CPU_PROFILE suite=tests/marche-ia-arbitrage.cjs user_s=21.64 system_s=0.77 wall_s=17.16 cpu_pct=130% max_rss_kb=1120424
+PASS tests/marche-ia-arbitrage.cjs (18 s)
+::endgroup::
+::group::tests/marche-ia-classement-brut.cjs
+TAP version 13
+# Subtest: Monde : le duel classe les mises brutes et débite le prix plafonné
+ok 1 - Monde : le duel classe les mises brutes et débite le prix plafonné
+  ---
+  duration_ms: 8280.933735
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8285.693694
+CD_CPU_PROFILE suite=tests/marche-ia-classement-brut.cjs user_s=10.77 system_s=0.45 wall_s=8.58 cpu_pct=130% max_rss_kb=679572
+PASS tests/marche-ia-classement-brut.cjs (8 s)
+::endgroup::
+::group::tests/marche-ia-demande-hors-liste.cjs
+TAP version 13
+# Subtest: Monde : le vendeur refuse 310 000 € hors liste quand il demande 390 000 €
+ok 1 - Monde : le vendeur refuse 310 000 € hors liste quand il demande 390 000 €
+  ---
+  duration_ms: 8354.652979
+  type: 'test'
+  ...
+# Subtest: Monde : un retour au club formateur accepté hors liste se paie au plafond
+ok 2 - Monde : un retour au club formateur accepté hors liste se paie au plafond
+  ---
+  duration_ms: 8021.237506
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16381.371729
+CD_CPU_PROFILE suite=tests/marche-ia-demande-hors-liste.cjs user_s=21.52 system_s=0.76 wall_s=16.70 cpu_pct=133% max_rss_kb=1122348
+PASS tests/marche-ia-demande-hors-liste.cjs (17 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=17.86 system_s=1.11 wall_s=13.61 cpu_pct=139% max_rss_kb=1295584
+PASS tests/marche-ia-journal-main.cjs (14 s)
+::endgroup::
+::group::tests/marche-ia-priorite-duels.cjs
+TAP version 13
+# Subtest: la priorité entre deux ventes du même club suit les maxima avant plafond
+ok 1 - la priorité entre deux ventes du même club suit les maxima avant plafond
+  ---
+  duration_ms: 224.888624
+  type: 'test'
+  ...
+# Subtest: les mises brutes départagent deux offres plafonnées sur un même joueur
+ok 2 - les mises brutes départagent deux offres plafonnées sur un même joueur
+  ---
+  duration_ms: 209.479232
+  type: 'test'
+  ...
+# Subtest: le refus du joueur laisse signer le second acheteur
+ok 3 - le refus du joueur laisse signer le second acheteur
+  ---
+  duration_ms: 202.87714
+  type: 'test'
+  ...
+# Subtest: le second acheteur signe quand la surenchère échoue au contrôle final de trésorerie
+ok 4 - le second acheteur signe quand la surenchère échoue au contrôle final de trésorerie
+  ---
+  duration_ms: 200.343921
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9093.699384
+CD_CPU_PROFILE suite=tests/marche-ia-priorite-duels.cjs user_s=11.73 system_s=0.56 wall_s=9.40 cpu_pct=130% max_rss_kb=839500
+PASS tests/marche-ia-priorite-duels.cjs (9 s)
+::endgroup::
+::group::tests/marche-ia-renouvellement-sans-pret.cjs
+Renouvellement sans prêt après une libération : OK
+CD_CPU_PROFILE suite=tests/marche-ia-renouvellement-sans-pret.cjs user_s=10.94 system_s=0.44 wall_s=8.73 cpu_pct=130% max_rss_kb=686864
+PASS tests/marche-ia-renouvellement-sans-pret.cjs (9 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=45.41 system_s=2.08 wall_s=36.83 cpu_pct=128% max_rss_kb=2779336
+PASS tests/reprise-journal-barrage-japon.cjs (37 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 10663.892008
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 5227.921278
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15898.513314
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=20.88 system_s=1.58 wall_s=16.65 cpu_pct=134% max_rss_kb=1911036
+PASS tests/reprise-journal-main-dettes.cjs (16 s)
+::endgroup::
+::group::tests/reprise-journal-roles-staff.cjs
+3 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+3 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+6 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+1 action sur 3 reprise depuis le journal de sauvegarde ; la suite n’a pas pu être rejouée (press_conference : résultat différent de celui noté ; journal conservé : journal-non-rejoue-16392807-a059-41fa-a3ad-396a487c29b2.jsonl).
+TAP version 13
+# Subtest: Monde : journal d’avant l’alignement des rôles repris à l’identique, puis rôles alignés
+ok 1 - Monde : journal d’avant l’alignement des rôles repris à l’identique, puis rôles alignés
+  ---
+  duration_ms: 53353.724759
+  type: 'test'
+  ...
+# Subtest: Monde : journal écrit après l’alignement (main depuis \#1512) sur ce profil d’avant, repris à l’identique
+ok 2 - Monde : journal écrit après l’alignement (main depuis \#1512) sur ce profil d’avant, repris à l’identique
+  ---
+  duration_ms: 28460.412466
+  type: 'test'
+  ...
+# Subtest: Monde : un journal qui ne se rejoue pas est conservé à part, jamais effacé
+ok 3 - Monde : un journal qui ne se rejoue pas est conservé à part, jamais effacé
+  ---
+  duration_ms: 24454.252362
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106275.878223
+CD_CPU_PROFILE suite=tests/reprise-journal-roles-staff.cjs user_s=133.81 system_s=7.14 wall_s=106.90 cpu_pct=131% max_rss_kb=3445272
+PASS tests/reprise-journal-roles-staff.cjs (107 s)
+::endgroup::
+::group::tests/club-directions.cjs
+PASS directions des clubs gérés : traits, stratégie émergente, évaluation bruitée, besoins, fenêtres déterministes, prêts, jokers, renvoi d’entraîneur
+CD_CPU_PROFILE suite=tests/club-directions.cjs user_s=0.15 system_s=0.01 wall_s=0.12 cpu_pct=131% max_rss_kb=69544
+PASS tests/club-directions.cjs (0 s)
+::endgroup::
+::group::tests/plafond-clubs-ia.cjs
+plafond-clubs-ia : OK {"liberation":2,"contrat-plancher":1,"renouvellement-baisse":86,"urgence-limite-club":2,"complement-remplace":1,"pret-prolonge":1}
+CD_CPU_PROFILE suite=tests/plafond-clubs-ia.cjs user_s=15.76 system_s=1.01 wall_s=13.27 cpu_pct=126% max_rss_kb=1481124
+PASS tests/plafond-clubs-ia.cjs (14 s)
+::endgroup::
+::group::tests/clauses-montee-plafond.cjs
+TAP version 13
+# Subtest: Monde : la clause de montée respecte le salaire maximal et la hausse annoncée
+ok 1 - Monde : la clause de montée respecte le salaire maximal et la hausse annoncée
+  ---
+  duration_ms: 32794.728131
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32799.755854
+CD_CPU_PROFILE suite=tests/clauses-montee-plafond.cjs user_s=39.82 system_s=1.80 wall_s=33.15 cpu_pct=125% max_rss_kb=2623764
+PASS tests/clauses-montee-plafond.cjs (33 s)
+::endgroup::
+::group::tests/a2r-cloture-intersaison.cjs
+TAP version 13
+# Subtest: Monde : le passage S5 → S6 tranche les demandes A2R avant clôture, avec la clé S5
+ok 1 - Monde : le passage S5 → S6 tranche les demandes A2R avant clôture, avec la clé S5
+  ---
+  duration_ms: 50653.813788
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50658.975925
+CD_CPU_PROFILE suite=tests/a2r-cloture-intersaison.cjs user_s=57.73 system_s=1.51 wall_s=51.03 cpu_pct=116% max_rss_kb=2046800
+PASS tests/a2r-cloture-intersaison.cjs (51 s)
+::endgroup::
+::group::tests/v78-v81-espoirs-parcours.cjs
+V78-V81 PASS: loans and returns, engagements, U20 camps, academy investment, rollback, 5 seasons, saves
+CD_CPU_PROFILE suite=tests/v78-v81-espoirs-parcours.cjs user_s=1.22 system_s=0.10 wall_s=0.95 cpu_pct=139% max_rss_kb=161444
+PASS tests/v78-v81-espoirs-parcours.cjs (1 s)
+::endgroup::
+::group::tests/aide-relegation-rejeu-main.cjs
+TAP version 13
+# Subtest: Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+ok 1 - Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+  ---
+  duration_ms: 19322.982679
+  type: 'test'
+  ...
+# Subtest: Pro D2 : le même journal sans marque est rejoué à 13 000 €
+ok 2 - Pro D2 : le même journal sans marque est rejoué à 13 000 €
+  ---
+  duration_ms: 19440.889719
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93088.036769
+CD_CPU_PROFILE suite=tests/aide-relegation-rejeu-main.cjs user_s=107.25 system_s=5.06 wall_s=93.48 cpu_pct=120% max_rss_kb=3248204
+PASS tests/aide-relegation-rejeu-main.cjs (93 s)
+::endgroup::
+::group::tests/reprise-prolongations-staff-monde.cjs
+TAP version 13
+# Subtest: Monde : la prolongation de mars journalisée par main est reprise avec son débit
+not ok 1 - Monde : la prolongation de mars journalisée par main est reprise avec son débit
+  ---
+  duration_ms: 8336.471083
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reprise-prolongations-staff-monde.cjs:118:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        {
+          c: 'advance_day',
+          e: 149067433,
+          k: 1794315600000,
+    ...
+          vDettes: 0,
+    +     vMarche: 0,
+          w: {
+            counts: {
+              kicking: 0,
+              recovery: 1,
+              skills: 1,
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      c: 'advance_day'
+      p:
+        fromDate: '2028-02-29'
+      k: 1794315600000
+      s: 149067433
+      e: 149067433
+      w:
+        weekStart: '2028-02-28'
+        counts:
+          strength: 1
+          speed: 1
+          team: 1
+          skills: 1
+          kicking: 0
+          tactics: 1
+          video: 1
+          recovery: 1
+        effects:
+          fatigue: 0
+          condition: 0
+          avants: 2
+          arrieres: -1
+          cohesion: 0
+          blessure: 1
+          moral: 0
+        seances:
+          0:
+            kind: 'strength'
+            label: 'Puissance'
+          1:
+            kind: 'recovery'
+            label: 'Récupération'
+          2:
+            kind: 'video'
+            label: 'Analyse adverse'
+          3:
+            kind: 'team'
+            label: 'Ateliers par poste'
+            forwards: 'Touche'
+            backs: 'Jeu de ligne'
+          4:
+            kind: 'tactics'
+            label: 'Transitions'
+          5:
+            kind: 'skills'
+            label: 'Passes légères'
+          6:
+            kind: 'speed'
+            label: 'Activation'
+        season: 2
+        round: 28
+      vDettes: 0
+  actual:
+    0:
+      c: 'advance_day'
+      p:
+        fromDate: '2028-02-29'
+      k: 1794315600000
+      s: 149067433
+      e: 149067433
+      w:
+        weekStart: '2028-02-28'
+        counts:
+          strength: 1
+          speed: 1
+          team: 1
+          skills: 1
+          kicking: 0
+          tactics: 1
+          video: 1
+          recovery: 1
+        effects:
+          fatigue: 0
+          condition: 0
+          avants: 2
+          arrieres: -1
+          cohesion: 0
+          blessure: 1
+          moral: 0
+        seances:
+          0:
+            kind: 'strength'
+            label: 'Puissance'
+          1:
+            kind: 'recovery'
+            label: 'Récupération'
+          2:
+            kind: 'video'
+            label: 'Analyse adverse'
+          3:
+            kind: 'team'
+            label: 'Ateliers par poste'
+            forwards: 'Touche'
+            backs: 'Jeu de ligne'
+          4:
+            kind: 'tactics'
+            label: 'Transitions'
+          5:
+            kind: 'skills'
+            label: 'Passes légères'
+          6:
+            kind: 'speed'
+            label: 'Activation'
+        season: 2
+        round: 28
+      vDettes: 0
+      vMarche: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reprise-prolongations-staff-monde.cjs:125:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Monde : une nouvelle décision de mars conserve le calcul de juillet à la reprise
+ok 2 - Monde : une nouvelle décision de mars conserve le calcul de juillet à la reprise
+  ---
+  duration_ms: 16024.362084
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58884.419909
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/reprise-prolongations-staff-monde.cjs user_s=70.76 system_s=3.35 wall_s=59.28 cpu_pct=125% max_rss_kb=3102604
+::error file=tests/reprise-prolongations-staff-monde.cjs::Godot : ECHEC (1), durée 60 s, limite 300s
+::endgroup::
+::group::tests/continuer-journal-marque-contrats.cjs
+TAP version 13
+# Subtest: Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+ok 1 - Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+  ---
+  duration_ms: 19991.060931
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19995.841989
+CD_CPU_PROFILE suite=tests/continuer-journal-marque-contrats.cjs user_s=24.20 system_s=1.52 wall_s=20.35 cpu_pct=126% max_rss_kb=2056984
+PASS tests/continuer-journal-marque-contrats.cjs (20 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 4814.902357
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 4952.118255
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 3827.526234
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 8086.913038
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31648.221608
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=38.53 system_s=3.06 wall_s=32.03 cpu_pct=129% max_rss_kb=3515312
+PASS tests/rejeu-journal-accord.cjs (32 s)
+::endgroup::
