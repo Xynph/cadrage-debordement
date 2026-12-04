@@ -1,0 +1,12 @@
+tests/godot-tris-lettre.cjs
+tests/godot-poste-carte-survol.cjs
+tests/godot-rapport-recruteur.cjs
+tests/godot-recruitment-comparison.cjs
+tests/godot-formation-da.cjs
+tests/godot-une-seule-note.cjs
+tests/godot-planificateur-recherche.cjs
+tests/godot-recherche-ciblee-envoi.cjs
+tests/godot-fiche-joueur.cjs
+tests/godot-panneaux-effectif.cjs
+tests/godot-effectif-da.cjs
+tests/godot-recrutement-da.cjs

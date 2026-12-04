@@ -1,0 +1,5 @@
+Suite godot-socle-effectif EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-office-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-immersive-interclub EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-player-knowledge-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-youth-scout-ui EXCLUE, non exécutée (ancien mode de carrière)

@@ -1,0 +1,260 @@
+::group::tests/godot-tris-lettre.cjs
+TRIS_LETTRE Effectif, ordre par défaut (groupe 0) : 15 lignes, 0 écarts
+TRIS_LETTRE Effectif, ordre par défaut (groupe 1) : 8 lignes, 0 écarts
+TRIS_LETTRE Effectif, ordre par défaut (groupe 2) : 13 lignes, 0 écarts
+TRIS_LETTRE Effectif, colonne Niveau décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif, colonne Niveau croissante : 36 lignes, 0 écarts
+TRIS_LETTRE Recherche ciblée, pistes : 3 lignes, 0 écarts
+TRIS_LETTRE Marché entre clubs, colonne Niv. décroissante : 5924 lignes, 0 écarts
+TRIS_LETTRE Marché entre clubs, colonne Niv. croissante : 5924 lignes, 0 écarts
+TRIS_LETTRE Centre, potentiel montré puis nom : 36 lignes, 0 écarts
+Tris sur la lettre (Godot) : 49 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en fourchette)
+ok 1 - Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en fourchette)
+  ---
+  duration_ms: 116807.738153
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116814.1833
+CD_CPU_PROFILE suite=tests/godot-tris-lettre.cjs user_s=125.69 system_s=12.05 wall_s=117.25 cpu_pct=117% max_rss_kb=2785660
+PASS tests/godot-tris-lettre.cjs (118 s)
+::endgroup::
+::group::tests/godot-poste-carte-survol.cjs
+A
+ETOILES_FICHE 328 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-poste-carte-survol.cjs user_s=420.40 system_s=13.16 wall_s=202.11 cpu_pct=214% max_rss_kb=2706252
+PASS tests/godot-poste-carte-survol.cjs (202 s)
+::endgroup::
+::group::tests/godot-rapport-recruteur.cjs
+RAPPORT_RECRUTEUR {"checks":257,"failures":[]}
+RAPPORT_RECRUTEUR {"checks":197,"failures":[]}
+TAP version 13
+# Subtest: Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+ok 1 - Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+  ---
+  duration_ms: 33469.929706
+  type: 'test'
+  ...
+# Subtest: Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+  ---
+  duration_ms: 144714.852267
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 178189.942945
+CD_CPU_PROFILE suite=tests/godot-rapport-recruteur.cjs user_s=221.40 system_s=11.86 wall_s=178.21 cpu_pct=130% max_rss_kb=2011520
+PASS tests/godot-rapport-recruteur.cjs (178 s)
+::endgroup::
+::group::tests/godot-recruitment-comparison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARAISON RECRUTEMENT : 97 contrôles ; 0 échecs
+
+Preuves comparaison : /tmp/tmp.fTKxgQRFJJ/suite.J8yAOc/oval-comparison-5pDEKp
+TAP version 13
+# Subtest: Comparaison recrutement : deux candidats, recherche, écarts, clavier et lecture sans mutation
+ok 1 - Comparaison recrutement : deux candidats, recherche, écarts, clavier et lecture sans mutation
+  ---
+  duration_ms: 36075.130062
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36080.445022
+CD_CPU_PROFILE suite=tests/godot-recruitment-comparison.cjs user_s=39.86 system_s=1.60 wall_s=36.10 cpu_pct=114% max_rss_kb=1489096
+PASS tests/godot-recruitment-comparison.cjs (36 s)
+::endgroup::
+::group::tests/godot-formation-da.cjs
+TAP version 13
+# Subtest: Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+ok 1 - Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 138902.009475
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 138907.440352
+CD_CPU_PROFILE suite=tests/godot-formation-da.cjs user_s=142.62 system_s=1.51 wall_s=138.93 cpu_pct=103% max_rss_kb=1489896
+PASS tests/godot-formation-da.cjs (139 s)
+::endgroup::
+::group::tests/godot-une-seule-note.cjs
+NOTE_UNIQUE Effectif : 72 lettres, 0 doubles
+NOTE_UNIQUE Composition : 115 lettres, 0 doubles
+NOTE_UNIQUE Carte joueur : 5 lettres, 0 doubles
+NOTE_UNIQUE Mini-fiche : 2 lettres, 0 doubles
+NOTE_UNIQUE Fiche joueur : 8 lettres, 0 doubles
+NOTE_UNIQUE Recherche ciblée (joueurs observés) : 17 lettres, 0 doubles
+Une seule note (Godot) : 18 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)
+ok 1 - Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)
+  ---
+  duration_ms: 117228.358187
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117235.000693
+CD_CPU_PROFILE suite=tests/godot-une-seule-note.cjs user_s=126.65 system_s=11.94 wall_s=117.59 cpu_pct=117% max_rss_kb=2824028
+PASS tests/godot-une-seule-note.cjs (118 s)
+::endgroup::
+::group::tests/godot-planificateur-recherche.cjs
+PLAN_RECHERCHE 31 contrôles, 0 échec
+TAP version 13
+# Subtest: Recruter ouvre une recherche ciblée préremplie depuis le Planificateur
+ok 1 - Recruter ouvre une recherche ciblée préremplie depuis le Planificateur
+  ---
+  duration_ms: 29118.623475
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29123.377024
+CD_CPU_PROFILE suite=tests/godot-planificateur-recherche.cjs user_s=32.05 system_s=2.42 wall_s=29.44 cpu_pct=117% max_rss_kb=1288052
+PASS tests/godot-planificateur-recherche.cjs (29 s)
+::endgroup::
+::group::tests/godot-recherche-ciblee-envoi.cjs
+TAP version 13
+# Subtest: Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+ok 1 - Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+  ---
+  duration_ms: 140022.054685
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140027.52122
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-envoi.cjs user_s=176.09 system_s=12.98 wall_s=140.05 cpu_pct=135% max_rss_kb=2136096
+PASS tests/godot-recherche-ciblee-envoi.cjs (140 s)
+::endgroup::
+::group::tests/godot-fiche-joueur.cjs
+FICHE JOUEUR : 90 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur complète et mini-fiche au survol (carrière Monde)
+ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+  ---
+  duration_ms: 19521.70345
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19527.061604
+CD_CPU_PROFILE suite=tests/godot-fiche-joueur.cjs user_s=21.64 system_s=1.47 wall_s=19.55 cpu_pct=118% max_rss_kb=1462780
+PASS tests/godot-fiche-joueur.cjs (20 s)
+::endgroup::
+::group::tests/godot-panneaux-effectif.cjs
+PANNEAUX EFFECTIF : 106 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Panneaux de l’Effectif (carrière Monde avec tensions)
+ok 1 - Panneaux de l’Effectif (carrière Monde avec tensions)
+  ---
+  duration_ms: 136971.60133
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136978.187626
+CD_CPU_PROFILE suite=tests/godot-panneaux-effectif.cjs user_s=144.55 system_s=13.42 wall_s=137.34 cpu_pct=115% max_rss_kb=2747252
+PASS tests/godot-panneaux-effectif.cjs (137 s)
+::endgroup::
+::group::tests/godot-effectif-da.cjs
+EFFECTIF DA : 139 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Écran Effectif de la revue DA (carrière Monde)
+ok 1 - Écran Effectif de la revue DA (carrière Monde)
+  ---
+  duration_ms: 23980.622464
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23985.979167
+CD_CPU_PROFILE suite=tests/godot-effectif-da.cjs user_s=23.96 system_s=1.18 wall_s=24.01 cpu_pct=104% max_rss_kb=1163384
+PASS tests/godot-effectif-da.cjs (24 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 55897.213826
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55902.660905
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=61.05 system_s=3.21 wall_s=55.92 cpu_pct=114% max_rss_kb=1815364
+PASS tests/godot-recrutement-da.cjs (56 s)
+::endgroup::
