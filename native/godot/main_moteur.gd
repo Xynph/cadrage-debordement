@@ -18,6 +18,7 @@ const Etat = preload("res://main_etat.gd")
 const MainNavigation = preload("res://main_navigation.gd")
 const MainDialogues = preload("res://main_dialogues.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
+const BarreTemps = preload("res://ui/barre_temps.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const TacticsRoles = preload("res://ui/immersive08/tactics_roles.gd")
 const ROLE_QUEUE_REFUSAL := "role_queue_refusal"
@@ -61,7 +62,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var model_before: Dictionary = m.model
 	var reception_id := ""
 	if received_command == CareerProgression.CONTINUE_COMMAND and is_instance_valid(m.continue_progress):
-		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary: m.continue_progress.finish(value.meta.advanceUntilEvent)
+		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary: m.continue_progress.finish(value.meta.advanceUntilEvent, value)
 		else: m.continue_progress.dismiss()
 	if received_command == CareerProgression.CONTINUE_COMMAND and m._decision_due(value, response_ok): m.call_deferred("_open_reprise_decision")
 	if response_ok and (received_command in ["advance_day", CareerProgression.CONTINUE_COMMAND, "preseason_advance", "finish_round", "next_season", "national_play_match"] or SeasonPreparation.is_advance(received_command)):
@@ -73,6 +74,11 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		m.command_wait_overlay.dismiss()
 	SquadViews.U.remember(m)
 	m.model = value
+	# Autre carrière : la mémoire de « Continuer » ne la suit pas (réouverture à l'identique : conservée).
+	# Moteur reparti sans carrière (« Nouvelle carrière ») : rien n'est encore remplacé, la création peut être annulée.
+	var sans_carriere_ouverte: bool = received_command == "career_slots" and not value.get("club") is Dictionary
+	if reset_career_ui and not sans_carriere_ouverte and value.get("meta", {}).get("careerReloadUnchanged", false) != true:
+		ContinuerArrivee.reinitialiser(m)
 	m.optimistic_edits = []
 	# Décisions mises en file dans la carrière quittée (désignations, réponse de courrier…) : jamais envoyées à la nouvelle.
 	if career_changed:
@@ -154,8 +160,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			var info_route := ClubMail.stop_route(m, m.model.meta.advanceUntilEvent.stop)
 			if not info_route.is_empty(): m.route = info_route
 		# Mémoire de « Continuer » : le dernier écran où il a mené (tirage varié ou écran imposé par le moteur).
-		if received_command == CareerProgression.CONTINUE_COMMAND and m.route != route_before:
-			m.set_meta(ContinuerArrivee.META_DERNIER, m.route)
+		if received_command == CareerProgression.CONTINUE_COMMAND and arrivee.is_empty() and m.route != route_before:
+			ContinuerArrivee.memoriser_destination(m, m.route)
 			if m.route != ContinuerArrivee.BUREAU: m.set_meta(ContinuerArrivee.META_SERIE_BUREAU, 0)
 	if m.bridge.last_response_ok and m.last_command in ["new_career","next_season","import","restore_checkpoint"] and m._has_career():
 		m.table_division = str(m.model.meta.get("leagueId", "elite"))
@@ -405,13 +411,14 @@ static func continue_context(m: Control) -> Dictionary:
 		var away: Dictionary = next.get("away", {}) if next.get("away") is Dictionary else {}
 		var opponent: Dictionary = away if home.get("id") == club_id else home
 		info = {"date": str(next.date).substr(0, 10), "opponent": str(opponent.get("name", ""))}
-	return {"date": str(meta.get("calendarToday", "")), "accent": m.accent, "next": info if not info.is_empty() else null, "notes": m._command_wait_context("continue").notes, "note_seed": Time.get_ticks_msec() / 4600}
+	return {"date": str(meta.get("calendarToday", "")), "accent": m.accent, "next": info if not info.is_empty() else null, "notes": m._command_wait_context("continue").notes, "note_seed": Time.get_ticks_msec() / 4600, "model": m.model}
 
 ## Tranche reçue : la date défile ; on demande la suite, ou l'arrêt si le joueur l'a demandé (les jours passés
 ## sont alors écrits par le moteur avant sa réponse).
 static func continue_progressed(m: Control, progress: Dictionary) -> void:
 	if not m.waiting or m.last_command != CareerProgression.CONTINUE_COMMAND or m.closing: return
 	m.continue_progress.advance_to(progress)
+	BarreTemps.sur_tranche(m, progress)
 	var parts := str(progress.get("today", "")).split("-")
 	if is_instance_valid(m.header_date) and parts.size() == 3 and int(parts[1]) in range(1, 13):
 		m.header_date.text = "%s %s %s" % [parts[2], ["JANV.","FÉVR.","MARS","AVR.","MAI","JUIN","JUIL.","AOÛT","SEPT.","OCT.","NOV.","DÉC."][int(parts[1])-1], parts[0]]

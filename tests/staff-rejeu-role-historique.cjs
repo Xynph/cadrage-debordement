@@ -34,14 +34,26 @@ test('Monde : une signature ordinaire à Brive refuse le salaire du rôle histor
     assert.equal(jeu.bridge.vm.run('CDWorldEditions.forState(S).mode'), 'world-champ');
     const { context, own } = lire(jeu, emploi);
     const membre = own.find(p => p.sourceKind === 'reference' && p.roleLabel === 'Avants');
-    assert.equal(membre?.salary, 500);
+    // Barème du staff (#1519) : le devis suit le rôle réel ; le tarif du rôle historique est refusé à la signature.
+    const historique = lire(jeu, `(() => {
+      const p = S.staffCareer.people.flat().find(x => x.id === ${JSON.stringify(membre?.id)});
+      const role = CDStaffCareer.previousReferenceRole(S, p), b = nativeStaffWageBudget;
+      const tarif = Math.round(b.salaireStaffCategorie(b.categorieStaff({ ...p, role }), CDWorldCareer.leagueId(S, S.club), p.level) * (1 + b.COTISATIONS) / wageForecastWeeks(S));
+      return { role, tarif };
+    })()`);
+    assert.ok(historique.role && historique.role !== membre.role, 'rôle historique distinct du rôle réel');
+    assert.ok(Number.isSafeInteger(membre.salary) && membre.salary > 0 && membre.salary !== historique.tarif, `devis ${membre.salary} € au barème du rôle réel, distinct du tarif historique ${historique.tarif} €`);
     const signer = { confirmed: true, context };
     jeu.call('staff_employment_enable', signer);
     const avant = jeu.bridge.vm.run('JSON.stringify(S)');
     const caisse = lire(jeu, 'club().cash');
 
-    const refus = jeu.brut('staff_employment_adopt', { ...signer, staffId: membre.id, salary: 200 });
-    assert.equal(refus.ok, false, 'devis Avants à 200 € accepté malgré le tarif de 500 €');
+    for (const salary of [200, historique.tarif]) {
+      const refus = jeu.brut('staff_employment_adopt', { ...signer, staffId: membre.id, salary });
+      assert.equal(refus.ok, false, `devis Avants à ${salary} € accepté malgré le tarif de ${membre.salary} €`);
+      assert.equal(refus.error, 'Emploi rémunéré du staff : salaire du devis modifié.');
+    }
+    const refus = jeu.brut('staff_employment_adopt', { ...signer, staffId: membre.id, salary: historique.tarif });
     assert.equal(refus.error, 'Emploi rémunéré du staff : salaire du devis modifié.');
     assert.equal(lire(jeu, 'club().cash'), caisse);
     assert.ok(jeu.bridge.vm.run('JSON.stringify(S)') === avant, 'état de la carrière inchangé');

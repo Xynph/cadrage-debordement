@@ -89,9 +89,12 @@ static func joueur(v: Control, j: Dictionary) -> void:
 	if Outils.a(j, "count"): liste.append([str(Outils.ent(j.count)), "Blessures", Charte.PERTE])
 	if Outils.a(j, "weeks"): liste.append([str(Outils.ent(j.weeks)), "Semaines", Charte.PERTE])
 	if Outils.a(j, "ratingStart") and Outils.a(j, "rating"):
-		var d := Outils.ent(j.rating) - Outils.ent(j.ratingStart)
-		liste.append(["%d → %d" % [Outils.ent(j.ratingStart), Outils.ent(j.rating)], ("Note stable" if d == 0 else "Note " + Outils.signe(d)), Charte.GAIN if d >= 0 else Charte.PERTE])
-	elif Outils.a(j, "rating"): liste.append([str(Outils.ent(j.rating)), "Note", Charte.CREME])
+		# Lettres du staff (début → fin) et sens d'après les crans de lettre, jamais un chiffre d'estimation.
+		var lt := Outils.lettres_saison(j)
+		var sens := Outils.fleche_crans(j)
+		var texte_lettres := "%s → %s" % [Outils.Notation.texte_lettre(int(lt.debut)), Outils.Notation.texte_lettre(int(lt.fin))] if int(lt.debut) >= 0 and int(lt.fin) >= 0 else "—"
+		liste.append([texte_lettres, "Note stable" if sens == "=" else "Note " + sens, Charte.PERTE if sens == "▼" else Charte.GAIN])
+	elif Outils.a(j, "rating"): liste.append([Outils.Notation.texte_lettre(int(Outils.lettres_saison(j).fin)), "Note", Charte.CREME])
 	var w := clampf(160.0 + liste.size() * 250.0, 1000.0, 1700.0)
 	var construire := func(c: Control) -> void:
 		o.portrait(c, 56, 56, 190, j, Charte.CREME, 4)
@@ -139,11 +142,12 @@ static func liste_joueurs(v: Control, nom: String, titre: String, joueurs: Array
 			if Outils.a(jj, "age"): detail.append("%d ans" % Outils.ent(jj.age))
 			o.texte(z, " · ".join(detail), Outils.DM, 21, Charte.GRIS_VERT, 92, 50, (li - 560) if deux else (li - 430))
 			if jj.has("ratingStart") and jj.has("rating") and not jj.has("matchs"):
-				# Progression (pas de matchs ici) : note de début → note de fin et variation.
-				var dl := Outils.ent(jj.rating) - Outils.ent(jj.ratingStart)
-				var tc := Charte.GAIN if dl >= 0 else Charte.PERTE
-				o.texte(z, "%d → %d" % [Outils.ent(jj.ratingStart), Outils.ent(jj.rating)], Outils.BARLOW, 26, Charte.CREME, li - 330, 28, 200, HORIZONTAL_ALIGNMENT_RIGHT)
-				o.pilule(z, li - 110, 22, Outils.signe(dl) if dl != 0 else "=", Color(tc, 0.2), tc, 22, "", 40, true, Outils.BARLOW)
+				# Progression (pas de matchs ici) : lettre de début → lettre de fin et sens.
+				var lt := Outils.lettres_saison(jj)
+				var sens := Outils.fleche_crans(jj)
+				var tc := Charte.PERTE if sens == "▼" else (Charte.GAIN if sens == "▲" else Charte.GRIS_VERT)
+				o.texte(z, "%s → %s" % [Outils.Notation.texte_lettre(int(lt.debut)), Outils.Notation.texte_lettre(int(lt.fin))], Outils.BARLOW, 26, Charte.CREME, li - 330, 28, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+				o.pilule(z, li - 110, 22, sens, Color(tc, 0.2), tc, 22, "", 40, true, Outils.BARLOW)
 			else:
 				var mc := Outils.matchs_connus(jj)
 				var m_txt := " · ".join(mc.map(func(m: Array) -> String: return Outils.matchs(m[0], str(m[1]), true))) if not mc.is_empty() else Outils.matchs(0, "tout", true)

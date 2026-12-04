@@ -162,7 +162,7 @@ static func _contrats(v: Control, d: Control, y: float) -> void:
 			if n_ligne == visibles + 1 and cache > 0:
 				var zp := o.zone(d, 44, y, 1064, hl, func() -> void: Fenetres.liste_joueurs(v, "Contrats", "CONTRATS QUI EXPIRENT", contrats, Charte.MORAL), "RecapContratsPlus", 6)
 				o.aplat(zp, 0, 4, 1064, hl - 8, Charte.PANNEAU_2, 10, true)
-				var mot_plus := "+%d autres" % (contrats.size() - visibles)
+				var mot_plus := Outils.plus_autres(contrats.size() - visibles)
 				var wp2 := o.largeur(mot_plus, Outils.BARLOW, 24) + 32.0 + 24.0 * 1.35
 				o.pilule(zp, 532 - wp2 * 0.5, hl * 0.5 - 20, mot_plus, Color(Charte.MORAL, 0.18), Charte.MORAL, 24, "gens", 40, false, Outils.BARLOW)
 			continue

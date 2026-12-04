@@ -97,7 +97,7 @@ static func texte(parent: Control, x: float, ligne: float, valeur: String, coule
 
 ## Largeur (unités) d'un texte en DM Sans 500.
 static func largeur(valeur: String, taille: int = 18) -> float:
-	return Charte.texte_moyen().get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return Charte.texte_moyen().get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 ## Lien texte (« Proposition du staff → ») : bouton plat DM Sans, focus visible. Largeur 0 = celle du texte.
 ## Point unique de l'écran pour le style des liens : quand components.gd aura le style « lien » commun (branche

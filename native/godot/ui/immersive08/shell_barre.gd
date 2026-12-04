@@ -16,6 +16,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Outils = preload("res://ui/immersive08/shell_outils.gd")
 const Rail = preload("res://ui/immersive08/shell_rail.gd")
 const Shell = preload("res://ui/immersive08/shell.gd")
+const Temps = preload("res://ui/barre_temps.gd")
 
 ## Sauvegarde directe (Ctrl S, Sauvegarder, « Réessayer ») : aucune boîte ; la ligne passe à « Sauvegarde… ».
 static func save_now(app: Control) -> void:
@@ -167,22 +168,23 @@ static func _topbar(parent: Node, app: Control, layout: Control) -> void:
 	panel.add_child(gabi)
 	D.place(gabi, Rect2(right - medallion_width, (Shell.TOPBAR_HEIGHT - medallion_height) / 2.0, medallion_width, medallion_height))
 	right -= medallion_width + 27.0
-	# Date + journée : « mar. 17 nov. · J9 » ; clic : Calendrier (au jour courant).
-	var caption := date_caption(app.model)
-	var widest := maxf(Outils._rw(Charte.texte_moyen(), caption[0], 17), Outils._rw(Charte.texte_moyen(), "mer. 28 sept.", 17))
-	var round_width := Outils._rw(Charte.TITRE_GRAS_ITALIQUE, "· J30", 20) + 6.0
-	var date_width := widest + round_width + 16.0
+	# Date du jeu (capitales), adversaire et délai, pastille d'heure (ui/barre_temps.gd) ; clic : Calendrier (au jour courant).
+	# « ImmersiveDateText » et « ImmersiveRound » (« mar. 17 nov. », « · J9 ») restent en place, transparents : la date et la
+	# journée sont lues par les suites de la coque et le lecteur d'écran, et n'ont plus de place visible dans la maquette.
 	var calendar := Outils._shell_button("ImmersiveCalendarDate")
 	calendar.accessibility_name = "Ouvrir le calendrier"
 	panel.add_child(calendar)
+	var date_width: float = Temps.construire(calendar, app, ch, Outils, Shell.TOPBAR_HEIGHT)
 	D.place(calendar, Rect2(right - date_width, cy, date_width, ch))
 	calendar.pressed.connect(Callable(Shell, "_open_current_calendar").bind(app))
-	app.header_date = Outils._label(calendar, Rect2(8, 0, widest, ch), "", 17, C.IVORY, Charte.texte_moyen(), HORIZONTAL_ALIGNMENT_RIGHT)
+	app.header_date = Outils._label(calendar, Rect2(0, 0, 40, ch), "", 17, C.IVORY, Charte.texte_moyen(), HORIZONTAL_ALIGNMENT_RIGHT)
 	app.header_date.name = "ImmersiveDateText"
 	app.header_date.set_meta("coque", true)
 	app.header_date.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var round_label := Outils._label(calendar, Rect2(8 + widest + 4, 0, round_width, ch), "", 20, C.IVORY, Charte.TITRE_GRAS_ITALIQUE)
+	app.header_date.modulate.a = 0.0
+	var round_label := Outils._label(calendar, Rect2(0, 0, 40, ch), "", 20, C.IVORY, Charte.TITRE_GRAS_ITALIQUE)
 	round_label.name = "ImmersiveRound"
+	round_label.modulate.a = 0.0
 	app._update_header_date()
 	right -= date_width + 27.0
 	var crumbs := _crumbs(app)
@@ -403,6 +405,10 @@ static func sync_continue(app: Control) -> void:
 	# Courrier obligatoire en attente : Continuer devient le bouton ROUGE « ACTION À FAIRE » (ui/action_obligatoire.gd).
 	var actions: Array = app.actions_obligatoires() if app.has_method("actions_obligatoires") else []
 	var rouge := not actions.is_empty()
+	# TRAITEMENT pendant l'avance, MESSAGES quand des courriers de l'avance restent à lire (ui/barre_temps.gd) ; le rouge prime.
+	var etat: String = Temps.etat(app, rouge)
+	if etat == "traitement": label.text = "TRAITEMENT"
+	elif etat == "messages": label.text = "MESSAGES"
 	# « Espace » au repos ; « ! » + état court seulement quand rien ne nomme l'écran (main.continue_block : moteur arrêté,
 	# avance indisponible), jamais d'après l'état désactivé ni d'après la prochaine étape ordinaire.
 	var block: String = str(app.continue_block()) if app.has_method("continue_block") else ""
@@ -419,6 +425,8 @@ static func sync_continue(app: Control) -> void:
 	# Rouge : place pour l'enveloppe à gauche, et pour la pastille du nombre d'actions à droite du libellé.
 	var gauche := ENVELOPPE_LARGEUR if rouge else 0.0
 	var pastille := PASTILLE_LARGEUR if rouge and actions.size() > 1 else 0.0
+	if etat == "traitement": gauche = Temps.LARGEUR_ROND
+	if etat == "messages": pastille = Temps.LARGEUR_PASTILLE
 	var label_room := hint_right - hint_width - 37.0 - 24.0 - gauche - pastille
 	while label_size > 1.0 and Outils._fpx(label_size) > Outils._coque_floor and Outils._rw(C.BOLD, label.text, label_size) > label_room: label_size -= 1.0
 	hint.add_theme_font_size_override("font_size", Outils._fpx(hint_size))
@@ -432,6 +440,8 @@ static func sync_continue(app: Control) -> void:
 	_masquer_doublons(app, button, rouge)
 	_habiller_pied(app, rouge)
 	_habiller_action(button, label, rouge, actions.size(), 24.0 + gauche + minf(Outils._rw(C.BOLD, label.text, label_size), maxf(40.0, label_room)) + 10.0, height_ref, app)
+	Temps.habiller_bouton(button, label, etat, height_ref, app, Outils, label_size)
+	Temps.rafraichir(app)
 
 ## Courrier obligatoire en attente : les doublons de Continuer dans les écrans (Bureau, Compétitions, Rivalités…) disparaissent,
 ## le seul bouton rouge est celui de la barre.
