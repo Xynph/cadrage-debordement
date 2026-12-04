@@ -121,7 +121,8 @@ test('Monde : la prolongation de mars journalisée par main est reprise avec son
   try {
     verifierReprise(jeu, cas.actions);
     assert.deepEqual(etatMars(jeu, cas.fevrier.cadre), cas.mars);
-    assert.deepEqual(journal.read(base).actions, cas.actions);
+    // Depuis #1500, la reprise réécrit une ligne de main sans marque des dettes avec `vDettes: 0` (règles de main).
+    assert.deepEqual(journal.read(base).actions, cas.actions.map(a => Object.hasOwn(a, 'vDettes') ? a : { ...a, vDettes: 0 }));
   } finally { jeu.fermer(); }
 });
 
