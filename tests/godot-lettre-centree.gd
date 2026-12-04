@@ -362,7 +362,7 @@ func zoom(image: Image, rects: Array, ecran: String) -> void:
 
 # --- Parcours ------------------------------------------------------------------------------------------------------
 
-## Toutes les lettres, simples et doubles, à toutes les tailles de rond posées par le jeu, aux trois densités.
+## Toutes les lettres (une seule note, jamais deux : décision de Léo du 04/12) à toutes les tailles de rond posées par le jeu, aux trois densités.
 func banc_essai() -> void:
 	var avant := C.density
 	for densite: float in [0.5, 0.75, 1.0]:
@@ -377,9 +377,6 @@ func banc_essai() -> void:
 			for i in Notation.LETTRES.size():
 				Notation.pastille_note(boite, x, y + t / 2.0, {"bas": i, "haut": i}, t)
 				x += t + 4.0
-			for paire: Array in [[9, 10], [6, 8], [0, 2], [14, 17]]:
-				Notation.pastille_note(boite, x, y + t / 2.0, {"bas": paire[0], "haut": paire[1]}, t)
-				x += t * 2.0 + 4.0
 			y += t + 4.0
 		await poser(2)
 		var liste := pastilles(boite, {}, "Banc d'essai")
@@ -511,8 +508,8 @@ func cartes_banc(fenetre: Control) -> Array:
 	return fenetre.find_children("TeamBench*", "Button", true, false).filter(func(b: Node) -> bool: return str(b.name).trim_prefix("TeamBench").is_valid_int())
 
 ## Banc du direct, staff pas sûr (connaissance partielle des qualités : nouvelle recrue, retour de prêt) : chaque
-## remplaçant a une note double « C-/C » ; la pastille double reste centrée ET entière dans la carte du remplaçant,
-## même derrière le nom le plus long, aux trois tailles.
+## remplaçant garde UNE note (l'estimation du staff, décision de Léo du 04/12/2026), centrée et entière dans sa carte,
+## nom entier, aux trois tailles.
 func banc_incertain(fenetre: Control) -> void:
 	var ids: Array = []
 	for b: Node in cartes_banc(fenetre):
@@ -547,7 +544,11 @@ func banc_incertain(fenetre: Control) -> void:
 				var cadre_nom := bouton.get_parent() as Control
 				verifier(bouton.text == str(bouton.accessibility_name) and not bouton.text.ends_with("…") and largeur <= cadre_nom.size.x + 1.0, "Match · banc incertain @ %s : nom « %s » entier (texte %.0f px, place %.0f px)" % [resolution, bouton.text, largeur, cadre_nom.size.x])
 			verifier_poste(b)
-		verifier(doubles >= 4, "Match · banc incertain @ %s : notes doubles au banc (%d)" % [resolution, doubles])
+		# Staff pas sûr : UNE seule note, son estimation, sans signe (décision de Léo du 04/12/2026).
+		verifier(doubles == 0, "Match · banc incertain @ %s : une seule note par remplaçant, jamais deux (%d pastilles doubles)" % [resolution, doubles])
+		for b: Control in cartes_banc(fenetre):
+			var badge := b.find_child("TeamBenchLevel", true, false) as Control
+			if badge != null: verifier(str(badge.get_meta("lettre", "")) in Notation.LETTRES, "Match · banc incertain @ %s : note « %s » d'une seule lettre (%s)" % [resolution, str(badge.get_meta("lettre", "")), b.name])
 		await mesurer(fenetre, "Match · banc incertain", {"TeamBenchLevel": "Match · banc incertain"})
 		contenu_dans_cartes(fenetre, "Match · banc incertain")
 
