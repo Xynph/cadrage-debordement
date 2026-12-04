@@ -16,6 +16,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 ## Ardoise claire (teinte D) commune aux petites fenêtres du direct : fenêtre d'un joueur, consignes, cris à un joueur.
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
+const Pilotage = preload("res://ui/contextual/match_consignes.gd")
 const PAL: Dictionary = MenuJoueur.PAL
 
 const NOM := "MatchFmBanc"
@@ -130,6 +131,9 @@ func _envois() -> Dictionary:
 func _cran(axe: String) -> String:
 	var envois := _envois()
 	if envois.has(axe): return str(envois[axe])
+	for ordre: Variant in Pilotage.file_arret(_pilotage()):
+		if ordre is Dictionary and ordre.get("type") == "consigne" and ordre.get("axe") == axe:
+			return str(ordre.get("valeur", ""))
 	var consignes: Variant = _pilotage().get("consignes")
 	return str((consignes as Dictionary).get(axe, "")) if consignes is Dictionary else ""
 
@@ -178,9 +182,9 @@ func _minute() -> int:
 func basculer(aj: Array) -> void:
 	var axe := str(aj[3])
 	var valeur := _neutre(axe) if ajustement_actif(aj) else str(aj[4])
-	_envois()[axe] = valeur
 	var app: Object = between._app()
-	if app != null: app._command("set_consignes", {"axe": axe, "valeur": valeur})
+	if app != null and app._command("set_consignes", {"axe": axe, "valeur": valeur}):
+		_envois()[axe] = valeur
 	rafraichir(true)
 
 func crier(id: String) -> void:
@@ -203,12 +207,11 @@ func permuter_ailes() -> void:
 ## Appelé à chaque image du modèle : met à jour EN PLACE les lignes du menu et la sous-liste « À un joueur » ouverts.
 func rafraichir(force: bool = false) -> void:
 	var envois := _envois()
-	var consignes: Variant = _pilotage().get("consignes")
-	if consignes is Dictionary:
-		for axe: Variant in envois.keys():
-			if str((consignes as Dictionary).get(str(axe), "")) == str(envois[axe]): envois.erase(axe)
+	if not envois.is_empty():
+		var app: Object = between._app()
+		if app == null or not bool(app.get("waiting")): envois.clear()
 	if is_instance_valid(_menu): _maj_joueurs()
-	var cle := JSON.stringify([_pilotage().get("consignes"), _cris(), _ailes(), envois, is_instance_valid(_menu)])
+	var cle := JSON.stringify([_pilotage().get("consignes"), Pilotage.file_arret(_pilotage()), _cris(), _ailes(), envois, _ailiers_presents(), is_instance_valid(_menu)])
 	if cle == _cle and not force: return
 	_cle = cle
 	if is_instance_valid(_deroulant): _maj_lignes()
@@ -416,8 +419,9 @@ func _etat_ligne(nom: String) -> Array:
 	if nom == "FmAjust_ailes":
 		var ailes := _ailes()
 		var attente := bool(ailes.get("attente", false))
-		return ["ailes", Charte.MORAL, "Permuter les ailes", bool(ailes.get("permutees", false)) and not attente, true, attente, "⧗" if attente else "", -1.0,
-			"Nos n° 11 et 14 changent de côté au prochain arrêt de jeu"]
+		var disponibles := _ailiers_presents()
+		return ["ailes", Charte.MORAL, "Permuter les ailes", bool(ailes.get("permutees", false)) and not attente, disponibles, attente, "⧗" if attente else "", -1.0,
+			"Nos n° 11 et 14 changent de côté au prochain arrêt de jeu" if disponibles else "Il faut nos deux ailiers sur le terrain."]
 	for aj: Array in AJUSTEMENTS:
 		if nom == "FmAjust_" + str(aj[0]):
 			var effets := "\n".join((aj[6] as Array).map(func(e: Array): return ("▲ " if int(e[1]) > 0 else "▼ ") + str(e[0])))
@@ -551,16 +555,26 @@ func _liste_joueurs(col: VBoxContainer) -> void:
 	_cle_liste = ""
 	_maj_joueurs()
 
+func _lineup() -> Array:
+	var d: Array = between._dernier
+	var live: Dictionary = d[1] if d.size() > 1 and d[1] is Dictionary else {}
+	return live.lineup if live.get("lineup") is Array else []
+
+static func _present(joueur: Variant) -> bool:
+	return joueur is Dictionary and not str(joueur.get("id", "")).is_empty() and joueur.get("dispo", "dispo") not in ["carton", "exclu"]
+
+func _ailiers_presents() -> bool:
+	var xv := _lineup()
+	return xv.size() > 13 and _present(xv[10]) and _present(xv[13])
+
 ## Nos quinze, mis à jour EN PLACE : une ligne par poste, créée une fois ; seuls le nom, le moral, l'état des ronds et la
 ## réaction changent (le joueur du poste est relu au clic, un remplaçant entré prend la ligne).
 func _maj_joueurs() -> void:
 	if not is_instance_valid(_liste): return
-	var d: Variant = between.get("_dernier")
-	var live: Dictionary = d[1] if d is Array and (d as Array).size() > 1 and d[1] is Dictionary else {}
-	var lineup: Array = live.get("lineup", []) if live.get("lineup") is Array else []
+	var lineup := _lineup()
 	var reactions := _reactions()
 	var morals := lineup.map(func(j: Variant) -> Dictionary: return between.moral_joueur(_pilotage(), str(j.get("id", ""))) if j is Dictionary else {})
-	var cle := JSON.stringify([lineup.map(func(j: Variant) -> Array: return [str(j.get("id", "")), str(j.get("name", ""))] if j is Dictionary else []), morals, reactions])
+	var cle := JSON.stringify([lineup.map(func(j: Variant) -> Array: return [str(j.get("id", "")), str(j.get("name", "")), _present(j)] if j is Dictionary else []), morals, reactions])
 	if cle == _cle_liste: return
 	_cle_liste = cle
 	var n := 0
@@ -598,6 +612,7 @@ func _maj_joueurs() -> void:
 		var en_cours := bool(vu.get("enCours", false))
 		for c: Array in CRIS_JOUEUR:
 			var b := ligne.get_node("FmCriJoueur_%d_%s" % [n, str(c[0])]) as Button
+			b.disabled = not _present(j)
 			var ici := en_cours and str(vu.get("cri", "")) == str(c[0])
 			# Rond neuf (sous-liste tout juste ouverte) : pas encore de méta « allume » (get_meta avec un défaut nul
 			# écrirait une erreur Godot pour chacun des 45 ronds).

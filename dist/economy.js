@@ -395,7 +395,9 @@ const CONTRACT_MAX_WEEKLY_WAGE=100000;
 // Formats sans marque, au rejeu seulement : -3 demande brute du staff, -2 première
 // durée adaptée à la retraite, -1 barème d’âge corrigé et refus au-delà du plafond.
 // 1 identifie les premières contre-offres plafonnées, 2 leurs conditions de signature.
-const CONTRACT_RULES_VERSION=2;
+// 3 ajoute les règles des salaires (prix accepté, primes sur les semaines payées, calcul de juillet du directeur sportif).
+// -4, au rejeu seulement : jeu de base avec les primes sur 52 semaines du moteur intermédiaire des salaires.
+const CONTRACT_RULES_VERSION=3;
 function contractRulesVersion(){return typeof nativeContractRulesVersion==='undefined'?CONTRACT_RULES_VERSION:nativeContractRulesVersion;}
 function contractBase(){return S.season+(S.phase==='ended'?1:0)}
 function contractYears(p){ensureContract(p);return Math.max(0,p.contractEnd-S.season+1)}
