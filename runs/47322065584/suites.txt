@@ -1,0 +1,11 @@
+tests/a2r-reprise-sauvegarde-main.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/a2r-soutien-ordinaire.cjs
+tests/budget-prevision-reprise-monde.cjs
+tests/reprise-journal-dettes-a2r.cjs
+tests/reprise-journal-main-dettes.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/budget-leviers.cjs
+tests/argent-proprietaire.cjs
+tests/a2r-apport-resultat.cjs
+tests/bilan-caisse-a2r-monde.cjs

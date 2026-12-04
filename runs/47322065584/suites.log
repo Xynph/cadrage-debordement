@@ -1,0 +1,301 @@
+::group::tests/a2r-reprise-sauvegarde-main.cjs
+TAP version 13
+# Subtest: Monde : l’apport A2R d’une sauvegarde de main est repris dans Finances au chargement
+ok 1 - Monde : l’apport A2R d’une sauvegarde de main est repris dans Finances au chargement
+  ---
+  duration_ms: 14202.672096
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14207.021473
+CD_CPU_PROFILE suite=tests/a2r-reprise-sauvegarde-main.cjs user_s=15.76 system_s=1.51 wall_s=14.88 cpu_pct=116% max_rss_kb=2024128
+PASS tests/a2r-reprise-sauvegarde-main.cjs (15 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=42.23 system_s=2.38 wall_s=34.86 cpu_pct=128% max_rss_kb=2609428
+PASS tests/reprise-journal-barrage-japon.cjs (35 s)
+::endgroup::
+::group::tests/a2r-soutien-ordinaire.cjs
+TAP version 13
+# Subtest: Monde : le soutien ordinaire et le prêt couvrent uniquement la perte restante
+ok 1 - Monde : le soutien ordinaire et le prêt couvrent uniquement la perte restante
+  ---
+  duration_ms: 10292.731939
+  type: 'test'
+  ...
+# Subtest: Monde : après un apport A2R, les leviers de Finances ne réclament pas une perte déjà couverte
+ok 2 - Monde : après un apport A2R, les leviers de Finances ne réclament pas une perte déjà couverte
+  ---
+  duration_ms: 10192.392311
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20490.078366
+CD_CPU_PROFILE suite=tests/a2r-soutien-ordinaire.cjs user_s=23.34 system_s=2.02 wall_s=20.92 cpu_pct=121% max_rss_kb=2472096
+PASS tests/a2r-soutien-ordinaire.cjs (21 s)
+::endgroup::
+::group::tests/budget-prevision-reprise-monde.cjs
+TAP version 13
+# Subtest: Monde : en fin de calendrier, seuls les 46 prélèvements réels passent en prévision
+ok 1 - Monde : en fin de calendrier, seuls les 46 prélèvements réels passent en prévision
+  ---
+  duration_ms: 10749.732379
+  type: 'test'
+  ...
+# Subtest: Monde : Finances recalcule une ancienne prévision au chargement du profil
+ok 2 - Monde : Finances recalcule une ancienne prévision au chargement du profil
+  ---
+  duration_ms: 15723.367963
+  type: 'test'
+  ...
+# Subtest: Monde : le versement A2R est immédiatement pris en compte dans Finances
+ok 3 - Monde : le versement A2R est immédiatement pris en compte dans Finances
+  ---
+  duration_ms: 11250.119395
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37728.537912
+CD_CPU_PROFILE suite=tests/budget-prevision-reprise-monde.cjs user_s=42.73 system_s=3.27 wall_s=38.19 cpu_pct=120% max_rss_kb=2844312
+PASS tests/budget-prevision-reprise-monde.cjs (38 s)
+::endgroup::
+::group::tests/reprise-journal-dettes-a2r.cjs
+TAP version 13
+# Subtest: Monde : le journal mensuel reprend la réponse A2R de l’ancien moteur et les décisions qui la suivent
+ok 1 - Monde : le journal mensuel reprend la réponse A2R de l’ancien moteur et les décisions qui la suivent
+  ---
+  duration_ms: 64475.261366
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64480.169063
+CD_CPU_PROFILE suite=tests/reprise-journal-dettes-a2r.cjs user_s=76.42 system_s=3.59 wall_s=64.96 cpu_pct=123% max_rss_kb=2943272
+PASS tests/reprise-journal-dettes-a2r.cjs (65 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 10472.336688
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 5365.18849
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15843.922509
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=19.30 system_s=1.95 wall_s=16.58 cpu_pct=128% max_rss_kb=1925264
+PASS tests/reprise-journal-main-dettes.cjs (17 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 50402.151036
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50408.330909
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=57.97 system_s=4.31 wall_s=51.12 cpu_pct=121% max_rss_kb=2811828
+PASS tests/reprise-base-dettes-monde.cjs (51 s)
+::endgroup::
+::group::tests/budget-leviers.cjs
+TAP version 13
+# Subtest: Saison financée : aucun levier, sauf l’alerte des travaux qui la feraient basculer
+ok 1 - Saison financée : aucun levier, sauf l’alerte des travaux qui la feraient basculer
+  ---
+  duration_ms: 1.10159
+  type: 'test'
+  ...
+# Subtest: Manque couvert par les dépenses facultatives : suspendre la formation payée suffit
+ok 2 - Manque couvert par les dépenses facultatives : suspendre la formation payée suffit
+  ---
+  duration_ms: 0.236506
+  type: 'test'
+  ...
+# Subtest: Dépenses facultatives insuffisantes : la masse salariale à libérer couvre exactement le reste
+ok 3 - Dépenses facultatives insuffisantes : la masse salariale à libérer couvre exactement le reste
+  ---
+  duration_ms: 0.162805
+  type: 'test'
+  ...
+# Subtest: Amende de la ligue : repasser sous la limite l’efface et compte dans le redressement
+ok 4 - Amende de la ligue : repasser sous la limite l’efface et compte dans le redressement
+  ---
+  duration_ms: 0.096345
+  type: 'test'
+  ...
+# Subtest: Jamais d’argent créé ni d’entrée douteuse acceptée ; textes immersifs
+ok 5 - Jamais d’argent créé ni d’entrée douteuse acceptée ; textes immersifs
+  ---
+  duration_ms: 0.743691
+  type: 'test'
+  ...
+# Subtest: Monde, budget de saison réaliste (défaut) : leviers lus sur la prévision, objectif du propriétaire, sans mutation
+ok 6 - Monde, budget de saison réaliste (défaut) : leviers lus sur la prévision, objectif du propriétaire, sans mutation
+  ---
+  duration_ms: 14108.493849
+  type: 'test'
+  ...
+# Subtest: Monde, hors budget de saison : leviers lus sur la prévision du club, sans mutation, commande de formation applicable
+ok 7 - Monde, hors budget de saison : leviers lus sur la prévision du club, sans mutation, commande de formation applicable
+  ---
+  duration_ms: 13592.657375
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27709.92784
+CD_CPU_PROFILE suite=tests/budget-leviers.cjs user_s=31.17 system_s=2.34 wall_s=27.91 cpu_pct=120% max_rss_kb=2733552
+PASS tests/budget-leviers.cjs (28 s)
+::endgroup::
+::group::tests/argent-proprietaire.cjs
+TAP version 13
+# Subtest: Prêteurs : un groupe actionnaire sur deux, rarement un mécène, jamais une association ; trait stable
+ok 1 - Prêteurs : un groupe actionnaire sur deux, rarement un mécène, jamais une association ; trait stable
+  ---
+  duration_ms: 4.682207
+  type: 'test'
+  ...
+# Subtest: Prêt : plafonné à l’enveloppe du propriétaire, remboursé en trois saisons à partir de la suivante
+ok 2 - Prêt : plafonné à l’enveloppe du propriétaire, remboursé en trois saisons à partir de la suivante
+  ---
+  duration_ms: 0.573595
+  type: 'test'
+  ...
+# Subtest: Limites salariales : le remboursement de la saison réduit la marge des salaires, rien d’autre ne bouge
+ok 3 - Limites salariales : le remboursement de la saison réduit la marge des salaires, rien d’autre ne bouge
+  ---
+  duration_ms: 1.820453
+  type: 'test'
+  ...
+# Subtest: Étiquette : le prêt de l’actionnaire pèse sur la caisse nette sans rendre fragile à lui seul
+ok 4 - Étiquette : le prêt de l’actionnaire pèse sur la caisse nette sans rendre fragile à lui seul
+  ---
+  duration_ms: 0.189386
+  type: 'test'
+  ...
+# Subtest: Changements de propriétaire : rares, deux au plus par saison, motifs lisibles
+ok 5 - Changements de propriétaire : rares, deux au plus par saison, motifs lisibles
+  ---
+  duration_ms: 2.032563
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : prêt du club joué, remboursement hebdomadaire, courrier du président et vente proposée
+ok 6 - Moteur Monde : prêt du club joué, remboursement hebdomadaire, courrier du président et vente proposée
+  ---
+  duration_ms: 20132.595673
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : changement de propriétaire du club joué, courrier et confiance
+ok 7 - Moteur Monde : changement de propriétaire du club joué, courrier et confiance
+  ---
+  duration_ms: 18265.289324
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38413.580249
+CD_CPU_PROFILE suite=tests/argent-proprietaire.cjs user_s=44.00 system_s=3.09 wall_s=38.88 cpu_pct=121% max_rss_kb=2759916
+PASS tests/argent-proprietaire.cjs (39 s)
+::endgroup::
+::group::tests/a2r-apport-resultat.cjs
+TAP version 13
+# Subtest: Monde S5 : le versement A2R augmente la caisse sans masquer la perte annuelle
+ok 1 - Monde S5 : le versement A2R augmente la caisse sans masquer la perte annuelle
+  ---
+  duration_ms: 10934.211156
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10942.715738
+CD_CPU_PROFILE suite=tests/a2r-apport-resultat.cjs user_s=12.87 system_s=1.11 wall_s=11.29 cpu_pct=123% max_rss_kb=1290384
+PASS tests/a2r-apport-resultat.cjs (11 s)
+::endgroup::
+::group::tests/bilan-caisse-a2r-monde.cjs
+TAP version 13
+# Subtest: Monde : le bilan décrit le versement A2R quand la caisse a augmenté malgré une perte
+ok 1 - Monde : le bilan décrit le versement A2R quand la caisse a augmenté malgré une perte
+  ---
+  duration_ms: 10784.445921
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10788.775296
+CD_CPU_PROFILE suite=tests/bilan-caisse-a2r-monde.cjs user_s=12.70 system_s=1.05 wall_s=11.14 cpu_pct=123% max_rss_kb=1212492
+PASS tests/bilan-caisse-a2r-monde.cjs (11 s)
+::endgroup::
