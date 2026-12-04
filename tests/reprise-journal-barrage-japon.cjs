@@ -114,7 +114,10 @@ try {
     assert.equal(reprise.bridge.vm.seed(), seedRetour);
     // Empreinte recalculée après le rebase sur main (23bf99028) : la carrière de départ créée par main a changé
     // (rôles du staff, entraîneurs des clubs IA), le rejeu du journal reste identique à lui-même.
-    assert.equal(empreinte(reprise), '8b2028e2232d369d3eb0ea1036d23de16e8cbddcf96877ea97b49a82dcfcc81c');
+    // Empreinte recalculée avec les salaires (CONTRACT_RULES_VERSION 3) : le compte de budget mémorise
+    // désormais le crédit académie de sa masse (clubBudget.clubs[30..39].creditAcademie = 0, posé dès la
+    // création) ; c'est le seul écart avec main, avant comme après le rejeu, qui reste identique à lui-même.
+    assert.equal(empreinte(reprise), '7af9d5925ae0211f213b8f2f096ccf97b94d0a56a318fce6d3e8360a4ecf3984');
     console.log('Journal du parent : 14 actions reprises, graine et carrière sportive identiques.');
   } finally { reprise.fermer(); }
 } finally {
