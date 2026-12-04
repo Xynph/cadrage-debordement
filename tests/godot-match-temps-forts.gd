@@ -448,6 +448,7 @@ func scoring(view: Control) -> void:
 	var fin := int(OS.get_environment("CD_SCORE_MINUTES")) if OS.get_environment("CD_SCORE_MINUTES").is_valid_int() else 30
 	var deadline := Time.get_ticks_msec() + (int(OS.get_environment("CD_SCORE_LIMITE")) if OS.get_environment("CD_SCORE_LIMITE").is_valid_int() else 900) * 1000
 	var reprise := false
+	var relance_arret := 0
 	var sonde := 0
 	var avant := 0
 	var apres := 0
@@ -462,14 +463,14 @@ func scoring(view: Control) -> void:
 		await process_frame
 		sonde += 1
 		if sonde % 600 == 0: print("sonde score : minute ", app.model.live.minute, " état ", regie.etat, " phase ", regie.phase, " index ", regie.index, " pause ", app.model.live.paused, " ", avant, "/", apres)
-		if sonde % 600 == 0 and app.model.live.paused:
-			print("DIAG arret=", JSON.stringify(regie.arret), " attendu=", JSON.stringify(regie._arret_attendu), " direct.arret=", JSON.stringify(app.model.live.get("direct", {}).get("arret")), " last_command=", str(app.get("last_command")), " waiting=", app.waiting, " tiroir=", regie._tiroir, " pause_envoyee=", regie.get("_pause_envoyee"), " retenu=", not regie._retenu.is_empty(), " atBreak=", app.model.live.get("atBreak"), " scene=", JSON.stringify(app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")), " contexte=", str(app.contextual_director.kind) if app.get("contextual_director") != null else "?")
-			print("DIAG suivi=", JSON.stringify(regie.suivi.slice(-6)))
-			print("DIAG live.keys=", app.model.live.keys(), " decision=", JSON.stringify(app.model.live.get("decision")), " pending=", JSON.stringify(app.model.live.get("pendingDecision")), " erreur=", str(app.get("last_error")))
-			if sonde >= 6000: break
 		if not reprise and not app.waiting and regie.etat != regie.JEU:
 			reprise = true
 			if app.model.live.paused: app._command("pause", {"paused": false})
+		# Arrêt-décision (carton, remplacement forcé) : le match attend le manager ; il reprend comme au bouton
+		# « Reprendre le match » du panneau d'arrêt.
+		if not regie.arret.is_empty() and app.model.live.paused and not app.waiting and Time.get_ticks_msec() > relance_arret:
+			relance_arret = Time.get_ticks_msec() + 2000
+			regie.between.reprise_demandee.emit()
 		if regie.etat == regie.INTER and regie.phase != "liaison" and regie.tf.is_empty() == false and regie._retenu.is_empty():
 			var direct: Array = app.model.live.get("direct", {}).get("score", app.model.live.get("score", [0, 0]))
 			var differe: Array = regie.between.score_differe()
