@@ -1,0 +1,5 @@
+== suites (23) (code 1)
+not ok 1 - Monde : le courrier du président reprend le jalon et le verdict du Bureau
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+::error file=tests/world-direction-jalon-ecrans.cjs::Godot : ECHEC (1), durée 0 s, limite 300s

@@ -1,0 +1,545 @@
+::group::tests/club-directions-pack-renvoi.cjs
+PASS renvoi initial, nouvelle et courrier, indépendance du staff et du successeur, reprise.
+CD_CPU_PROFILE suite=tests/club-directions-pack-renvoi.cjs user_s=14.43 system_s=0.82 wall_s=12.12 cpu_pct=125% max_rss_kb=1150828
+PASS tests/club-directions-pack-renvoi.cjs (12 s)
+::endgroup::
+::group::tests/confiance-direction-matchs.cjs
+Confiance du conseil PASS : 3 défaites, 1 bilan de 60 à 45, 2 semaines stables
+CD_CPU_PROFILE suite=tests/confiance-direction-matchs.cjs user_s=17.34 system_s=0.56 wall_s=13.79 cpu_pct=129% max_rss_kb=787480
+PASS tests/confiance-direction-matchs.cjs (14 s)
+::endgroup::
+::group::tests/world-bilan-direction-affichage.cjs
+TAP version 13
+# Subtest: Monde : un ancien bilan de J3 se présente comme une semaine, un nouveau ouvre sa rencontre
+ok 1 - Monde : un ancien bilan de J3 se présente comme une semaine, un nouveau ouvre sa rencontre
+  ---
+  duration_ms: 8661.785622
+  type: 'test'
+  ...
+# Subtest: Monde : le bilan d’une saison passée affiche la saison avec la journée
+ok 2 - Monde : le bilan d’une saison passée affiche la saison avec la journée
+  ---
+  duration_ms: 0.327414
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8667.257983
+CD_CPU_PROFILE suite=tests/world-bilan-direction-affichage.cjs user_s=11.37 system_s=0.41 wall_s=8.97 cpu_pct=131% max_rss_kb=691844
+PASS tests/world-bilan-direction-affichage.cjs (9 s)
+::endgroup::
+::group::tests/world-bilan-direction-reprise.cjs
+Graine 4242, club 88 : public avant 58, bilan 65, après 65 ; jeu bilan 53, après J3 53, ancien calcul avec J4 78
+TAP version 13
+# Subtest: Monde : le bilan de J3 évalue les résultats, le public et le jeu sur le même état
+ok 1 - Monde : le bilan de J3 évalue les résultats, le public et le jeu sur le même état
+  ---
+  duration_ms: 12439.348299
+  type: 'test'
+  ...
+# Subtest: Monde : la date et le lien du bilan désignent la rencontre de J3
+ok 2 - Monde : la date et le lien du bilan désignent la rencontre de J3
+  ---
+  duration_ms: 0.450045
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12444.851248
+CD_CPU_PROFILE suite=tests/world-bilan-direction-reprise.cjs user_s=16.02 system_s=0.58 wall_s=12.76 cpu_pct=130% max_rss_kb=771512
+PASS tests/world-bilan-direction-reprise.cjs (12 s)
+::endgroup::
+::group::tests/world-direction-forme-championnat.cjs
+Élite, graine 4242 : 5 limogeages, 14 clubs IA, 182 résultats injectés
+TAP version 13
+# Subtest: Six défaites sur huit, finies par une victoire, déclenchent le tirage, avec cinq résultats affichés
+ok 1 - Six défaites sur huit, finies par une victoire, déclenchent le tirage, avec cinq résultats affichés
+  ---
+  duration_ms: 8237.630676
+  type: 'test'
+  ...
+# Subtest: Une semaine de trêve ne rejoue ni le tirage ni la baisse de confiance
+ok 2 - Une semaine de trêve ne rejoue ni le tirage ni la baisse de confiance
+  ---
+  duration_ms: 106.016938
+  type: 'test'
+  ...
+# Subtest: Mesure des limogeages en championnat sur la saison élite injectée, graine 4242
+ok 3 - Mesure des limogeages en championnat sur la saison élite injectée, graine 4242
+  ---
+  duration_ms: 469.704431
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8960.547789
+CD_CPU_PROFILE suite=tests/world-direction-forme-championnat.cjs user_s=11.56 system_s=0.59 wall_s=9.27 cpu_pct=131% max_rss_kb=795912
+PASS tests/world-direction-forme-championnat.cjs (10 s)
+::endgroup::
+::group::tests/world-direction-jalon-ecrans.cjs
+TAP version 13
+# Subtest: Monde : le courrier du président reprend le jalon et le verdict du Bureau
+not ok 1 - Monde : le courrier du président reprend le jalon et le verdict du Bureau
+  ---
+  duration_ms: 1.591816
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/world-direction-jalon-ecrans.cjs:32:1'
+  failureType: 'testCodeFailure'
+  error: 'ancienCourrier is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    president (eval at courrier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/world-direction-jalon-ecrans.cjs:19:10), <anonymous>:18:151)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/world-direction-jalon-ecrans.cjs:44:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: Monde : la tendance du courrier suit les seuils de la tuile du Bureau
+ok 2 - Monde : la tendance du courrier suit les seuils de la tuile du Bureau
+  ---
+  duration_ms: 0.456937
+  type: 'test'
+  ...
+# Subtest: Monde : le libellé de la tuile Saison affiche tout verdict définitif, comme son infobulle
+ok 3 - Monde : le libellé de la tuile Saison affiche tout verdict définitif, comme son infobulle
+  ---
+  duration_ms: 0.975538
+  type: 'test'
+  ...
+# Subtest: Monde : la carte de « Saison suivante » ne montre pas la cible de la saison achevée
+ok 4 - Monde : la carte de « Saison suivante » ne montre pas la cible de la saison achevée
+  ---
+  duration_ms: 0.251079
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9.252507
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/world-direction-jalon-ecrans.cjs user_s=0.02 system_s=0.00 wall_s=0.03 cpu_pct=100% max_rss_kb=51112
+::error file=tests/world-direction-jalon-ecrans.cjs::Godot : ECHEC (1), durée 0 s, limite 300s
+::endgroup::
+::group::tests/world-direction-journal-main.cjs
+TAP version 13
+# Subtest: Monde : un journal de main se rejoue avec les règles de direction de main
+ok 1 - Monde : un journal de main se rejoue avec les règles de direction de main
+  ---
+  duration_ms: 14028.946742
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14033.809822
+CD_CPU_PROFILE suite=tests/world-direction-journal-main.cjs user_s=18.14 system_s=1.06 wall_s=14.37 cpu_pct=133% max_rss_kb=1464128
+PASS tests/world-direction-journal-main.cjs (14 s)
+::endgroup::
+::group::tests/world-direction-journal-montee.cjs
+TAP version 13
+# Subtest: Monde : un journal de main après une montée se rejoue avec le courrier du président de main
+ok 1 - Monde : un journal de main après une montée se rejoue avec le courrier du président de main
+  ---
+  duration_ms: 17457.926997
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17462.702998
+CD_CPU_PROFILE suite=tests/world-direction-journal-montee.cjs user_s=21.68 system_s=1.92 wall_s=17.81 cpu_pct=132% max_rss_kb=2410592
+PASS tests/world-direction-journal-montee.cjs (18 s)
+::endgroup::
+::group::tests/world-direction-limites.cjs
+Élite, graine 4242 : 5 limogeages, 14 clubs IA, 182 résultats injectés
+TAP version 13
+# Subtest: Monde : cinq défaites sur huit et quatre places d’écart préservent le poste
+ok 1 - Monde : cinq défaites sur huit et quatre places d’écart préservent le poste
+  ---
+  duration_ms: 8255.104624
+  type: 'test'
+  ...
+# Subtest: Monde : six défaites sur huit et trois places d’écart préservent le poste
+ok 2 - Monde : six défaites sur huit et trois places d’écart préservent le poste
+  ---
+  duration_ms: 87.919059
+  type: 'test'
+  ...
+# Subtest: Monde : une défaite reportée compte à la semaine où elle s’est jouée
+ok 3 - Monde : une défaite reportée compte à la semaine où elle s’est jouée
+  ---
+  duration_ms: 103.941957
+  type: 'test'
+  ...
+# Subtest: Monde : la mesure des limogeages en Élite détecte au moins un renvoi
+ok 4 - Monde : la mesure des limogeages en Élite détecte au moins un renvoi
+  ---
+  duration_ms: 542.94505
+  type: 'test'
+  ...
+# Subtest: Monde : le successeur nommé à l’intersaison peut être renvoyé après sa propre série
+ok 5 - Monde : le successeur nommé à l’intersaison peut être renvoyé après sa propre série
+  ---
+  duration_ms: 85.879862
+  type: 'test'
+  ...
+# Subtest: Monde : un entraîneur arrivé en cours de saison n’est jugé que sur ses propres matchs
+ok 6 - Monde : un entraîneur arrivé en cours de saison n’est jugé que sur ses propres matchs
+  ---
+  duration_ms: 83.87676
+  type: 'test'
+  ...
+# Subtest: Monde : le successeur désigné garde l’équipe pendant la trêve
+ok 7 - Monde : le successeur désigné garde l’équipe pendant la trêve
+  ---
+  duration_ms: 96.217165
+  type: 'test'
+  ...
+# Subtest: Monde : une semaine de trêve ne déclenche aucun renvoi
+ok 8 - Monde : une semaine de trêve ne déclenche aucun renvoi
+  ---
+  duration_ms: 81.326606
+  type: 'test'
+  ...
+# Subtest: Monde : un club ne renvoie qu’un entraîneur en cours de saison
+ok 9 - Monde : un club ne renvoie qu’un entraîneur en cours de saison
+  ---
+  duration_ms: 103.685934
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9769.166807
+CD_CPU_PROFILE suite=tests/world-direction-limites.cjs user_s=13.02 system_s=0.54 wall_s=10.08 cpu_pct=134% max_rss_kb=821284
+PASS tests/world-direction-limites.cjs (10 s)
+::endgroup::
+::group::tests/world-direction-rangs-memo.cjs
+TAP version 13
+# Subtest: La clôture Monde réutilise ses classements pour les directions et le mercato
+ok 1 - La clôture Monde réutilise ses classements pour les directions et le mercato
+  ---
+  duration_ms: 15635.990456
+  type: 'test'
+  ...
+# Graine initiale 4242, carrière et graine finale b38c679318a2bfe90ecb190ccc893d0b67690ec9db4e5a4910b7ff98d7b6b7bf ; 0 reclassements
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15640.910253
+CD_CPU_PROFILE suite=tests/world-direction-rangs-memo.cjs user_s=20.33 system_s=0.63 wall_s=15.96 cpu_pct=131% max_rss_kb=888776
+PASS tests/world-direction-rangs-memo.cjs (16 s)
+::endgroup::
+::group::tests/world-direction-sans-rattrapage.cjs
+TAP version 13
+# Subtest: Monde : reprendre après J3 conserve la confiance et le bilan absent
+ok 1 - Monde : reprendre après J3 conserve la confiance et le bilan absent
+  ---
+  duration_ms: 17265.505176
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17270.25886
+CD_CPU_PROFILE suite=tests/world-direction-sans-rattrapage.cjs user_s=20.92 system_s=1.38 wall_s=17.60 cpu_pct=126% max_rss_kb=1260984
+PASS tests/world-direction-sans-rattrapage.cjs (18 s)
+::endgroup::
+::group::tests/world-direction-serie-defaites.cjs
+TAP version 13
+# Subtest: Six défaites de championnat peuvent coûter son poste à un entraîneur IA
+ok 1 - Six défaites de championnat peuvent coûter son poste à un entraîneur IA
+  ---
+  duration_ms: 8318.89092
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8323.576279
+CD_CPU_PROFILE suite=tests/world-direction-serie-defaites.cjs user_s=10.83 system_s=0.49 wall_s=8.63 cpu_pct=131% max_rss_kb=677668
+PASS tests/world-direction-serie-defaites.cjs (8 s)
+::endgroup::
+::group::tests/world-objectif-division.cjs
+PASS objectif Monde : Top 6 au départ, Top 11 après montée et descente, reprise intacte.
+CD_CPU_PROFILE suite=tests/world-objectif-division.cjs user_s=22.50 system_s=2.07 wall_s=20.12 cpu_pct=122% max_rss_kb=2485636
+PASS tests/world-objectif-division.cjs (20 s)
+::endgroup::
+::group::tests/world-objectif-montee-bureau.cjs
+TAP version 13
+# Subtest: Monde : Saison suivante fixe la cible et le plan dès la montée
+ok 1 - Monde : Saison suivante fixe la cible et le plan dès la montée
+  ---
+  duration_ms: 1.82815
+  type: 'test'
+  ...
+# Subtest: Monde : un jalon automatique ancien encore ouvert est repris en semaine 1
+ok 2 - Monde : un jalon automatique ancien encore ouvert est repris en semaine 1
+  ---
+  duration_ms: 16162.62233
+  type: 'test'
+  ...
+# Subtest: Monde : le verdict Manqué alimente le texte visible de la tuile Saison
+ok 3 - Monde : le verdict Manqué alimente le texte visible de la tuile Saison
+  ---
+  duration_ms: 1.183363
+  type: 'test'
+  ...
+# Subtest: Monde : la carte de chargement lit la cible affichée dans le Club
+ok 4 - Monde : la carte de chargement lit la cible affichée dans le Club
+  ---
+  duration_ms: 0.246077
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41631.130294
+CD_CPU_PROFILE suite=tests/world-objectif-montee-bureau.cjs user_s=48.56 system_s=2.95 wall_s=42.86 cpu_pct=120% max_rss_kb=2609892
+PASS tests/world-objectif-montee-bureau.cjs (43 s)
+::endgroup::
+::group::tests/world-objectif-montee-coupure.cjs
+avant coupure {"jalon":{"id":"pres:2:14:rank","type":"rank","target":12,"deadline":46,"weight":2,"status":"met","division":"elite"},"confianceConseil":70,"confiance":54,"phase":"ended","rang":7} 
+après rejeu {"jalon":{"id":"pres:2:14:rank","type":"rank","target":12,"deadline":46,"weight":2,"status":"met","division":"elite"},"confianceConseil":70,"confiance":54,"phase":"ended","rang":7}
+TAP version 13
+# Subtest: Monde : ancienne partie promue, Continuer jusqu’à la clôture puis coupure : même cible, verdict et confiance
+ok 1 - Monde : ancienne partie promue, Continuer jusqu’à la clôture puis coupure : même cible, verdict et confiance
+  ---
+  duration_ms: 40437.522424
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93739.229958
+CD_CPU_PROFILE suite=tests/world-objectif-montee-coupure.cjs user_s=112.60 system_s=5.55 wall_s=94.15 cpu_pct=125% max_rss_kb=2147880
+PASS tests/world-objectif-montee-coupure.cjs (94 s)
+::endgroup::
+::group::tests/world-objectif-reprise-montee.cjs
+TAP version 13
+# Subtest: Une ancienne sauvegarde promue recalcule le jalon du président à la reprise
+ok 1 - Une ancienne sauvegarde promue recalcule le jalon du président à la reprise
+  ---
+  duration_ms: 16172.510623
+  type: 'test'
+  ...
+# Subtest: Monde : la cible d’une ancienne partie promue ne dépend pas de la date de reprise
+ok 2 - Monde : la cible d’une ancienne partie promue ne dépend pas de la date de reprise
+  ---
+  duration_ms: 13907.683053
+  type: 'test'
+  ...
+# Subtest: Le plan après une montée poursuit la trajectoire de la nouvelle division
+ok 3 - Le plan après une montée poursuit la trajectoire de la nouvelle division
+  ---
+  duration_ms: 0.35919
+  type: 'test'
+  ...
+# Subtest: Le Bureau lit le statut définitif du jalon avant la tendance au classement
+ok 4 - Le Bureau lit le statut définitif du jalon avant la tendance au classement
+  ---
+  duration_ms: 0.914103
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61361.89853
+CD_CPU_PROFILE suite=tests/world-objectif-reprise-montee.cjs user_s=69.13 system_s=5.24 wall_s=62.57 cpu_pct=118% max_rss_kb=2750620
+PASS tests/world-objectif-reprise-montee.cjs (63 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=45.99 system_s=2.12 wall_s=37.09 cpu_pct=129% max_rss_kb=2350540
+PASS tests/reprise-journal-barrage-japon.cjs (37 s)
+::endgroup::
+::group::tests/club-directions.cjs
+PASS directions des clubs gérés : traits, stratégie émergente, évaluation bruitée, besoins, fenêtres déterministes, prêts, jokers, renvoi d’entraîneur
+CD_CPU_PROFILE suite=tests/club-directions.cjs user_s=0.14 system_s=0.01 wall_s=0.12 cpu_pct=131% max_rss_kb=69348
+PASS tests/club-directions.cjs (0 s)
+::endgroup::
+::group::tests/coupures-courrier-mars-monde.cjs
+TAP version 13
+# Subtest: Monde : arrêt avant la réponse au directeur sportif
+ok 1 - Monde : arrêt avant la réponse au directeur sportif
+  ---
+  duration_ms: 6399.86955
+  type: 'test'
+  ...
+# Subtest: Monde : arrêt apres la réponse au directeur sportif
+ok 2 - Monde : arrêt apres la réponse au directeur sportif
+  ---
+  duration_ms: 6125.821844
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12531.031605
+CD_CPU_PROFILE suite=tests/coupures-courrier-mars-monde.cjs user_s=15.33 system_s=1.39 wall_s=12.86 cpu_pct=130% max_rss_kb=1708292
+PASS tests/coupures-courrier-mars-monde.cjs (13 s)
+::endgroup::
+::group::tests/reprise-journal-prolongations-parent.cjs
+TAP version 13
+# Subtest: Monde : le journal marqué du parent conserve le cadre prolongé en mars
+ok 1 - Monde : le journal marqué du parent conserve le cadre prolongé en mars
+  ---
+  duration_ms: 43507.873082
+  type: 'test'
+  ...
+# Subtest: Monde : le journal marqué du parent conserve le choix de l’espoir
+ok 2 - Monde : le journal marqué du parent conserve le choix de l’espoir
+  ---
+  duration_ms: 29728.50038
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73242.822483
+CD_CPU_PROFILE suite=tests/reprise-journal-prolongations-parent.cjs user_s=89.46 system_s=4.62 wall_s=73.60 cpu_pct=127% max_rss_kb=3686232
+PASS tests/reprise-journal-prolongations-parent.cjs (74 s)
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+ok 1 - Club DA : deux colonnes, conseil, sous-pages du staff, aucune petite fenêtre
+  ---
+  duration_ms: 57930.555837
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57936.109958
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=58.98 system_s=1.75 wall_s=57.96 cpu_pct=104% max_rss_kb=1605932
+PASS tests/godot-club-da.cjs (58 s)
+::endgroup::
+::group::tests/godot-objectif-bureau.cjs
+Objectif (Godot) : {"controles":152,"failures":[],"texte":"Top 6 · 14e · en retard"} ; rang moteur : 14
+Captures : /tmp/tmp.AA5RmY3pEG/suite.jXKO4y/rl27-objectif-captures-0nIyyN
+TAP version 13
+# Subtest: Bureau : objectif du conseil, place actuelle et tendance
+ok 1 - Bureau : objectif du conseil, place actuelle et tendance
+  ---
+  duration_ms: 146158.667812
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146167.791454
+CD_CPU_PROFILE suite=tests/godot-objectif-bureau.cjs user_s=158.84 system_s=13.03 wall_s=146.55 cpu_pct=117% max_rss_kb=2943308
+PASS tests/godot-objectif-bureau.cjs (146 s)
+::endgroup::
+::group::tests/godot-bureau-da.cjs
+BUREAU DA : 566 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bureau : DA Affiche et Gabi, éléments cliquables, charte
+ok 1 - Bureau : DA Affiche et Gabi, éléments cliquables, charte
+  ---
+  duration_ms: 154101.882092
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154107.295606
+CD_CPU_PROFILE suite=tests/godot-bureau-da.cjs user_s=162.90 system_s=8.99 wall_s=154.13 cpu_pct=111% max_rss_kb=1798192
+PASS tests/godot-bureau-da.cjs (154 s)
+::endgroup::
