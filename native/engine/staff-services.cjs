@@ -158,18 +158,24 @@ function factory(){
   if(!object(s.staffServices)||s.staffServices.club!==s.club){
    const avant=object(s.staffServices)&&s.staffServices.soinsClub?.club===s.club?s.staffServices.soinsClub.soins:null;
    s.staffServices={version:VERSION,club:s.club,cibles:Object.fromEntries(IDS.map(id=>[id,0])),soins:avant?{...avant}:{},paie:null};
+   // Première cible réglée (ou club retrouvé) après la séance de la semaine : cette séance n'a payé aucun renfort de ce club
+   // au forfait. Reçu vide : la clôture garde chacun dans la paie ordinaire. Journal d'avant staffRecu : reçu absent, comme alors.
+   const monde=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s);
+   if(monde&&s.trained===true&&!globalThis.nativeAncienForfaitStaff&&!globalThis.nativeAncienRecuStaff)s.staffServices.paie={season:s.season,week:week(s),ids:[]};
   }
   return s.staffServices;
  }
+ // Blessés suivis : au plus un par joueur de l'effectif (100 au plus, dist/saves.js).
+ const SOINS_MAX=100;
  function validate(s){
   const st=s?.staffServices;if(st===undefined)return true;
   const paie=st?.paie,ids=paie?.ids;
-  const soinsValides=x=>object(x)&&Object.keys(x).length<=80&&Object.entries(x).every(([k,v])=>k.length<=240&&typeof v==='number'&&v>=0&&v<1);
+  const soinsValides=x=>object(x)&&Object.keys(x).length<=SOINS_MAX&&Object.entries(x).every(([k,v])=>k.length<=240&&typeof v==='number'&&v>=0&&v<1);
   const sc=st?.soinsClub,soinsClubValides=sc===undefined||object(sc)&&Object.keys(sc).length===2&&Number.isSafeInteger(sc.club)&&sc.club>=0&&sc.club!==st.club&&soinsValides(sc.soins);
   const idsValides=Array.isArray(ids)&&ids.length<=IDS.length*MAX&&new Set(ids).size===ids.length&&ids.every(id=>typeof id==='string'&&/^[A-Za-z0-9:._-]{1,240}$/.test(id));
   const ok=object(st)&&Object.keys(st).length===(sc===undefined?5:6)&&soinsClubValides&&st.version===VERSION&&Number.isSafeInteger(st.club)&&st.club>=0
    &&object(st.cibles)&&Object.keys(st.cibles).length===IDS.length&&IDS.every(id=>int(st.cibles[id],0,MAX))
-   &&object(st.soins)&&Object.keys(st.soins).length<=80&&Object.entries(st.soins).every(([k,v])=>k.length<=240&&typeof v==='number'&&v>=0&&v<1)
+   &&object(st.soins)&&Object.keys(st.soins).length<=SOINS_MAX&&Object.entries(st.soins).every(([k,v])=>k.length<=240&&typeof v==='number'&&v>=0&&v<1)
    &&(paie===null||object(paie)&&int(paie.season,1,100000)&&int(paie.week,0,200)
     &&(Object.keys(paie).length===2||Object.keys(paie).length===3&&idsValides));
   check(ok,'état invalide');return true;
@@ -197,6 +203,7 @@ function factory(){
    let v=(soins[p.id]||0)+b;
    if(v>=1){p.injury-=1;v-=1;gagnees++;}
    v=Math.round(v*1000)/1000;
+   if(v>=1){p.injury-=1;v=0;gagnees++;}
    if(p.injury>=2&&v>0)gardes[p.id]=v;
   }
   return {gardes,gagnees};
