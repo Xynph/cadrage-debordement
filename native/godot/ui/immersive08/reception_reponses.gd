@@ -116,6 +116,8 @@ static func _reply_club_mail(app: Control, mail_id: String, choice: String) -> v
 	state.scroll = defilement
 	state.selected = str(suivant.get("id", ""))
 	state.press_opened = state.selected if suivant.has("press_invitation") else ""
+	# Sélection faite par la file elle-même : l'accusé « ouvrir » du courrier traité reste valable.
+	state.selection_apres_reponse = {"mail":mail_id, "selected":state.selected}
 	if suivant.is_empty(): return
 	state.expanded_threads[Canvas.Reading.thread_key(suivant)] = true
 	Canvas._mark_members(state, suivant, "read", true)

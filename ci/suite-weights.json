@@ -1,6 +1,6 @@
 {
   "js": {
-    "source": "médiane des wall_s CD_CPU_PROFILE de 8 runs GitHub du 27-28/11/2026 (batteries complètes de main et de #1370), +15 % ; suites élargies par #1350 (consignes-direct ×8, arrets ×3, ia-decisions ×3, bandeau-possession ×3,3, reprise jusqu’à 90 Continuer) : mesure d’avant × facteur, +15 % ; relevé du 01/12/2026 : poids relevés à la médiane des wall_s + 15 % de 8 runs de main (46522808520 à 46721770427, 30/11-01/12) pour les 28 suites plus lentes que leur poids (écart > 10 % et ≥ 20 s) ; aucun poids abaissé, les autres gardent la mesure du 27-28/11 ; relevé du 02/12/2026 : bilan-recrue (4 runs, médiane 116,4 s) et rotation-premiere-ligne (21,2 s), suites sans poids, médiane + 15 % ; relevé du 03/12/2026 pour les suites réintégrées : durées murales locales Windows, Node 26, mesurées suite par suite, +15 % ; relevé du 04/12/2026 : feuille-fm-2 (145 et 86 s), -3 (104 et 132 s), -6 (136 et 105 s), -9 (68 et 108 s), runs de main 47325199296 et 47316154285, médiane +15 % (feuille-fm-2 coupée deux fois à 180 s sur #1548)",
+    "source": "médiane des wall_s CD_CPU_PROFILE de 8 runs GitHub du 27-28/11/2026 (batteries complètes de main et de #1370), +15 % ; suites élargies par #1350 (consignes-direct ×8, arrets ×3, ia-decisions ×3, bandeau-possession ×3,3, reprise jusqu’à 90 Continuer) : mesure d’avant × facteur, +15 % ; relevé du 01/12/2026 : poids relevés à la médiane des wall_s + 15 % de 8 runs de main (46522808520 à 46721770427, 30/11-01/12) pour les 28 suites plus lentes que leur poids (écart > 10 % et ≥ 20 s) ; aucun poids abaissé, les autres gardent la mesure du 27-28/11 ; relevé du 02/12/2026 : bilan-recrue (4 runs, médiane 116,4 s) et rotation-premiere-ligne (21,2 s), suites sans poids, médiane + 15 % ; relevé du 03/12/2026 pour les suites réintégrées : durées murales locales Windows, Node 26, mesurées suite par suite, +15 % ; relevé du 04/12/2026 : feuille-fm-2 (145 et 86 s), -3 (104 et 132 s), -6 (136 et 105 s), -9 (68 et 108 s), runs de main 47325199296 et 47316154285, médiane +15 % (feuille-fm-2 coupée deux fois à 180 s sur #1548) ; relevé provisoire du 04/12/2026 (#1519, suites neuves sans durée sur main) : paie-staff-monde 1004 s et staff-bareme-contrats 1289 s, durée murale locale Windows sous charge + 15 %, à recaler sur les durées en ligne après le premier passage vert",
     "runs": [
       45990690380,
       45994175132,
@@ -12,6 +12,8 @@
       46145157678
     ],
     "weights": {
+      "tests/paie-staff-monde.cjs": 1155,
+      "tests/staff-bareme-contrats.cjs": 1483,
       "tests/feuille-fm-2.cjs": 133,
       "tests/feuille-fm-3.cjs": 136,
       "tests/feuille-fm-6.cjs": 139,
@@ -25,7 +27,7 @@
       "tests/ai-merit-promotions.cjs": 26,
       "tests/ai-roster-cycle.cjs": 94,
       "tests/aide-relegation-prevision-reprise.cjs": 95,
-      "tests/aide-relegation-rejeu-main.cjs": 104,
+      "tests/aide-relegation-rejeu-main.cjs": 51,
       "tests/aide-relegation-reliquat.cjs": 21,
       "tests/aleas-favoris.cjs": 26,
       "tests/analyste-video.cjs": 165,
@@ -416,7 +418,7 @@
     }
   },
   "godot": {
-    "source": "médiane des wall_s CD_CPU_PROFILE des jobs Godot de 4 runs du 27-28/11/2026 (batteries complètes), +15 % ; suites non mesurées alors : poids gardé du profil du 26/11 ; relevé du 02/12/2026 : banc-lisible (médiane 122 s sur 3 runs), suivi-touche (113 s) et transfert-bilan (120 s), suites sans poids, mesure + 15 % ; guide-integration (82,4 s) et guide-integration-2 (73,2 s), coupées le 02/12/2026 : mesure LOCALE (PC, 2 passages après rebase) + 15 %, à remplacer par la mesure en ligne ; portées champ (86 s) et champ-compact (76 s) de godot-immersive08, ajoutées le 02/12/2026 : mesure LOCALE (PC, moyenne de 2 passages) + 15 %, à remplacer par la mesure en ligne ; relevé du 03/12/2026 : analytics Monde avec SDK, mesure locale Windows + 15 %, à remplacer par la mesure en ligne",
+    "source": "médiane des wall_s CD_CPU_PROFILE des jobs Godot de 4 runs du 27-28/11/2026 (batteries complètes), +15 % ; suites non mesurées alors : poids gardé du profil du 26/11 ; relevé du 02/12/2026 : banc-lisible (médiane 122 s sur 3 runs), suivi-touche (113 s) et transfert-bilan (120 s), suites sans poids, mesure + 15 % ; guide-integration (82,4 s) et guide-integration-2 (73,2 s), coupées le 02/12/2026 : mesure LOCALE (PC, 2 passages après rebase) + 15 %, à remplacer par la mesure en ligne ; portées champ (86 s) et champ-compact (76 s) de godot-immersive08, ajoutées le 02/12/2026 : mesure LOCALE (PC, moyenne de 2 passages) + 15 %, à remplacer par la mesure en ligne ; relevé du 03/12/2026 : analytics Monde avec SDK, mesure locale Windows + 15 %, à remplacer par la mesure en ligne ; 04/12/2026 : season-recap (poids repris de la section js, 477 s, mesures main 376 à 679 s sur 26 runs), suite JS non lancée par les jobs Godot, pour l'outil en ligne (ci/en-ligne.sh) seulement, limite 2 × poids ; répartition et limites de la CI inchangées, accord du directeur",
     "runs": [
       46014923666,
       46079547943,
@@ -459,6 +461,8 @@
       "tests/godot-coherence-chiffres.cjs": 23,
       "tests/godot-combinaisons.cjs": 35,
       "tests/godot-composition.cjs": 48,
+      "tests/godot-lettre-centree.cjs": 188,
+      "tests/godot-une-seule-note.cjs": 140,
       "tests/godot-confrontations-directes.cjs": 201,
       "tests/godot-conseil-adjoint.cjs": 289,
       "tests/godot-consignes-match.cjs": 366,
@@ -610,6 +614,7 @@
       "tests/native-club-support-ui.cjs": 116,
       "tests/office-youth-review-reminders.cjs": 20,
       "tests/performance-analysis.cjs": 172,
+      "tests/season-recap.cjs": 477,
       "tests/small-window-contracts.cjs": 111
     }
   },

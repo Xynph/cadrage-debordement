@@ -54,8 +54,20 @@ function factory(){
  }
  const aucuneCible=s=>IDS.every(id=>cibles(s)[id]===0);
  // Répartition du staff du club : {service: {fonctions: {cle: [personnes]}, enPlus: [...], surnombre: [...]}}.
- function repartition(s){
-  const gens=membres(s).sort((a,b)=>(b.level||0)-(a.level||0)||(a.id<b.id?-1:a.id>b.id?1:0));
+ // Règle C : un renfort signé au forfait de son service garde sa place de renfort (plafond compris) jusqu'à l'échéance,
+ // hors des postes minimum. sauf : membre dont on chiffre le renouvellement (sa place sans son propre contrat).
+ const parNiveau=(a,b)=>(b.level||0)-(a.level||0)||(a.id<b.id?-1:a.id>b.id?1:0);
+ function verrous(s,sauf,gens){
+  if(!s?.worldMode||globalThis.nativeAncienForfaitStaff)return new Map();
+  // Contrats au forfait d'abord : membres() est coûteux (lu à chaque vue par coutObservation), inutile sans forfait.
+  const forfaits=(s.staffEmployment?.contracts||[]).filter(c=>c.staffId!==sauf&&c.clubId===s.club&&c.endSeason>=s.season&&IDS.includes(c.wageBasis?.forfait));
+  if(!forfaits.length)return new Map();
+  const ici=new Set((gens||membres(s)).map(p=>p.id));
+  return new Map(forfaits.filter(c=>ici.has(c.staffId)).map(c=>[c.staffId,c.wageBasis.forfait]));
+ }
+ function repartition(s,sauf){
+  const tous=membres(s),verrou=verrous(s,sauf,tous);
+  const gens=tous.filter(p=>!verrou.has(p.id)).sort(parNiveau);
   const caps=gens.map(p=>completion.capabilities(p.roleLabel||p.role));
   const postes=[];for(const sv of SERVICES)for(const f of sv.fonctions)for(let i=0;i<completion.MINIMUM[f];i++)postes.push(f);
   const tenu=new Map();
@@ -68,18 +80,36 @@ function factory(){
    if(tenu.has(i))out[serviceDe.get(postes[tenu.get(i)])].fonctions[postes[tenu.get(i)]].push(gens[i]);
    else libres[caps[i].length?serviceDe.get(caps[i][0]):serviceDuRole(gens[i].role)].push(gens[i]);
   }
-  for(const id of IDS){out[id].enPlus=libres[id].slice(0,vise[id]);out[id].surnombre=libres[id].slice(vise[id]);}
+  for(const id of IDS){
+   const tenus=membres(s).filter(p=>verrou.get(p.id)===id).sort(parNiveau),libresVises=Math.max(0,vise[id]-tenus.length);
+   out[id].enPlus=tenus.concat(libres[id].slice(0,libresVises));out[id].surnombre=libres[id].slice(libresVises);
+  }
   return out;
  }
  const paye=(s,p)=>(s.staffEmployment?.contracts||[]).some(c=>c.staffId===p.id&&c.clubId===s.club&&c.endSeason>=s.season);
+ const postesPayes=(s,service)=>service.enPlus.filter(p=>!paye(s,p));
  // Bonus du club du manager pour un type ('progression', 'prevention', 'soins', 'observation') : fraction (0,05 = 5 %).
  function bonus(type,s=etat()){
-  if(!s||!actif(s)||aucuneCible(s))return 0;
+  if(!s||!actif(s)||aucuneCible(s)&&!verrous(s).size)return 0;
   const sv=SERVICES.find(x=>x.bonus===type);if(!sv)return 0;
   return Math.round(repartition(s)[sv.id].enPlus.length*sv.parPoste*1000)/1000;
  }
  function salaireSemaine(s,r=repartition(s)){
-  return SERVICES.reduce((n,sv)=>n+r[sv.id].enPlus.filter(p=>!paye(s,p)).length*sv.salaire,0);
+  return SERVICES.reduce((n,sv)=>n+postesPayes(s,r[sv.id]).length*sv.salaire,0);
+ }
+ function forfaitsActifs(s,sauf){
+  if(!s?.worldMode||globalThis.nativeAncienForfaitStaff||!actif(s)||aucuneCible(s)&&!verrous(s,sauf).size)return new Map();
+  const r=repartition(s,sauf);
+  return new Map(SERVICES.flatMap(sv=>r[sv.id].enPlus.map(p=>[p.id,sv.id])));
+ }
+ function recuSemaine(s,clubId){
+  const st=s.staffServices;
+  return st?.club===clubId&&st.paie?.season===s.season&&st.paie.week===week(s)?st.paie:null;
+ }
+ function forfaitForecast(s,clubId){
+  const hebdo=clubId===s.club&&s.worldMode&&!globalThis.nativeAncienForfaitStaff&&actif(s)&&!aucuneCible(s)?salaireSemaine(s):0;
+  // La séance ne refacture pas les postes de la semaine, même si les cibles bougent après celle-ci.
+  return {hebdo,dejaAuForfait:recuSemaine(s,clubId)?hebdo:0};
  }
  function coutObservation(s=etat()){return Math.round(OBSERVATION*(1-bonus('observation',s))/100)*100;}
  function niveauAttendu(s){
@@ -94,20 +124,24 @@ function factory(){
   const note=borne(Math.round(AVIS.base+borne(AVIS.pente*(moyenne-attendu),-AVIS.ecart,AVIS.ecart)-AVIS.vacant*manque+AVIS.renfort*r.enPlus.length),0,100);
   return {verdict:(AVIS.seuils.find(([,seuil])=>note>=seuil)||['inquiets'])[0],note,moyenne,attendu,manque,renforts:r.enPlus.length};
  }
+ // Affichage seulement (règle des joueurs, comme le staff sous contrat) : montant par paie × paies de la saison ÷ 52.
+ function salaireAffiche(s,parPaie){return Math.round(parPaie*(typeof wageForecastWeeks==='function'?wageForecastWeeks(s):29)/52);}
  function project(){
   const s=etat();if(!s)return null;
   if(!actif(s))return {available:false,max:MAX,services:[],salaireSemaine:0,coutObservation:OBSERVATION};
-  const r=repartition(s),vise=cibles(s),attendu=niveauAttendu(s),ids=list=>list.map(p=>p.id);
+  const r=repartition(s),vise=cibles(s),attendu=niveauAttendu(s),ids=list=>list.map(p=>p.id),verrou=[...verrous(s).values()];
   const services=SERVICES.map(sv=>{
    const x=r[sv.id],minimum=sv.fonctions.reduce((n,f)=>n+completion.MINIMUM[f],0),couverts=sv.fonctions.reduce((n,f)=>n+Math.min(completion.MINIMUM[f],x.fonctions[f].length),0);
-   return {id:sv.id,minimum,cible:vise[sv.id],max:MAX,occupes:couverts+x.enPlus.length,vises:minimum+vise[sv.id],
+   // Règle C : la cible affichée ne descend pas sous les renforts encore sous contrat au forfait (plancher).
+   const plancher=verrou.filter(v=>v===sv.id).length,cible=Math.max(vise[sv.id],plancher);
+   return {id:sv.id,minimum,cible,plancher,max:MAX,occupes:couverts+x.enPlus.length,vises:minimum+cible,
     fonctions:sv.fonctions.map(f=>({cle:f,minimum:completion.MINIMUM[f],ids:ids(x.fonctions[f])})),enPlus:ids(x.enPlus),surnombre:ids(x.surnombre),
     bonus:{type:sv.bonus,parPoste:sv.parPoste,total:Math.round(x.enPlus.length*sv.parPoste*1000)/1000},
-    salaire:{parPoste:sv.salaire,semaine:x.enPlus.filter(p=>!paye(s,p)).length*sv.salaire},avis:avis(s,sv,x,attendu)};
+    salaire:{parPoste:sv.salaire,semaine:postesPayes(s,x).length*sv.salaire,affiche:{parPoste:salaireAffiche(s,sv.salaire),semaine:salaireAffiche(s,postesPayes(s,x).length*sv.salaire)}},avis:avis(s,sv,x,attendu)};
   });
   // Direction du club (club-directions.cjs) : mêmes noms que la fiche du club et les courriers, pour l'organigramme.
   const d=s.clubDirections?.clubs?.[s.club],nom=p=>typeof p?.name==='string'&&p.name?p.name:null;
-  return {available:true,max:MAX,services,salaireSemaine:salaireSemaine(s,r),coutObservation:coutObservation(s),locked:!!(s.live&&!s.live.finished),
+  return {available:true,max:MAX,services,salaireSemaine:salaireSemaine(s,r),salaireSemaineAffiche:salaireAffiche(s,salaireSemaine(s,r)),coutObservation:coutObservation(s),locked:!!(s.live&&!s.live.finished),
    direction:{president:nom(d?.president),director:nom(d?.director)}};
  }
  function assurer(s){
@@ -116,10 +150,13 @@ function factory(){
  }
  function validate(s){
   const st=s?.staffServices;if(st===undefined)return true;
+  const paie=st?.paie,ids=paie?.ids;
+  const idsValides=Array.isArray(ids)&&ids.length<=IDS.length*MAX&&new Set(ids).size===ids.length&&ids.every(id=>typeof id==='string'&&/^[A-Za-z0-9:._-]{1,240}$/.test(id));
   const ok=object(st)&&Object.keys(st).length===5&&st.version===VERSION&&Number.isSafeInteger(st.club)&&st.club>=0
    &&object(st.cibles)&&Object.keys(st.cibles).length===IDS.length&&IDS.every(id=>int(st.cibles[id],0,MAX))
    &&object(st.soins)&&Object.keys(st.soins).length<=80&&Object.entries(st.soins).every(([k,v])=>k.length<=240&&typeof v==='number'&&v>=0&&v<1)
-   &&(st.paie===null||object(st.paie)&&Object.keys(st.paie).length===2&&int(st.paie.season,1,100000)&&int(st.paie.week,0,200));
+   &&(paie===null||object(paie)&&int(paie.season,1,100000)&&int(paie.week,0,200)
+    &&(Object.keys(paie).length===2||Object.keys(paie).length===3&&idsValides));
   check(ok,'état invalide');return true;
  }
  function execute(command,payload){
@@ -164,12 +201,20 @@ function factory(){
   if(!s||!s.staffServices||s.staffServices.club!==s.club||!actif(s))return 0;
   const st=s.staffServices,w=week(s);
   if(st.paie&&(st.paie.season>s.season||st.paie.season===s.season&&st.paie.week>=w))return 0;
+  const monde=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s);
   st.paie={season:s.season,week:w};
-  const montant=salaireSemaine(s);
-  if(montant>0&&typeof ledgerEntry==='function')ledgerEntry('Salaires du staff · postes en plus · semaine '+(w+1),-montant);
+  if(monde&&!globalThis.nativeAncienForfaitStaff)st.paie.ids=[];
+  const r=repartition(s),montant=salaireSemaine(s,r);
+  if(montant>0&&typeof ledgerEntry==='function'){
+   ledgerEntry('Salaires du staff · postes en plus · semaine '+(w+1),-montant);
+   // Séance d'un journal d'avant les forfaits (staffForfait absent) : reçu sans identifiants, comme ce moteur l'écrivait.
+   if(monde&&!globalThis.nativeAncienForfaitStaff){
+    st.paie.ids=SERVICES.flatMap(sv=>postesPayes(s,r[sv.id]).map(p=>p.id));
+   }
+  }
   return montant;
  }
- const api=Object.freeze({RULES,bonus,coutObservation,facteurPrevention});
+ const api=Object.freeze({RULES,bonus,coutObservation,facteurPrevention,forfaitsActifs,recuSemaine,forfaitForecast});
  let installe=false;
  function installHooks(){
   globalThis.CDStaffServices=api;

@@ -323,6 +323,9 @@ static func nom(app: Control, parent: Control, zone: Rect2, valeur: String, play
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.mouse_filter = Control.MOUSE_FILTER_PASS
 	bouton.accessibility_name = valeur + " · fiche joueur"
-	bouton.pressed.connect(func(): app.navigation_controller.open_entity({"kind":"player", "id":player_id}))
+	var cible := {"kind":"player", "id":player_id}
+	# Feuille de la sélection (relais, tactics_nation.gd) : la fiche montre le Niveau d'un convoqué, connu du sélectionneur.
+	if app.get("tactics_nation") != null: cible.selection = true
+	bouton.pressed.connect(func(): app.navigation_controller.open_entity(cible))
 	Carte.lier_info(app, bouton, player_id, "squad")
 	return bouton

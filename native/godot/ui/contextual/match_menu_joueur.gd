@@ -521,7 +521,7 @@ static func _plein(parent: Control, zone: Rect2, texte: String, fond: Color, tai
 	l.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	return c
 
-## Note au poste ou au rôle en LETTRE (Notation : pastille ronde, double « B/A » si le staff n'est pas sûr), alignée à
+## Note au poste ou au rôle en LETTRE (Notation : pastille ronde, une seule lettre même si le staff n'est pas sûr), alignée à
 ## droite de `zone` et centrée sur sa hauteur ; « ? » sur le rail si inconnue. Méta « lettre ».
 static func _note_c(parent: Control, zone: Rect2, lettre: Dictionary, nom: String, p: Dictionary) -> Control:
 	if int(lettre.get("bas", -1)) < 0:

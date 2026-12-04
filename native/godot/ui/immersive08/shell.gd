@@ -14,6 +14,7 @@ const EntreePage = preload("res://ui/entree_page.gd")
 const SquadCanvas = preload("res://ui/immersive08/squad_canvas.gd")
 const SocleEffectif = preload("res://ui/socle/ecran_effectif.gd")
 const TacticsCanvas = preload("res://ui/immersive08/tactics_canvas.gd")
+const TacticsNation = preload("res://ui/immersive08/tactics_nation.gd")
 const PlayerCanvas = preload("res://ui/immersive08/player_canvas.gd")
 const FichePage = preload("res://ui/immersive08/fiche_page.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
@@ -312,6 +313,8 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 	if not FichePage.actuelle(app).is_empty(): return FichePage
 	# Composition (choix de Léo du 19/11/2026, variante 1) : page dédiée à toutes les tailles, avec son propre en-tête.
 	if app.route == "Composition": return TacticsCanvas
+	# Sélections › Feuille de match (04/12/2026) : le même écran que la Composition, pour la sélection.
+	if TacticsNation.active(app): return TacticsNation
 	if app.route == "Calendrier" and Selections.nation_only(app.model): return null
 	if app.route=="Calendrier" and size.x>=1280 and size.y>=720 and app.model.meta.get("leagueId") in ["nationale","champ"]: return Competition
 	if size.x<1920 or size.y<1080:
