@@ -123,7 +123,7 @@ function factory(){
  const score=p=>(typeof niveauMatch==='function'?niveauMatch(p):Number(p.rating)||50)*(form()[0]+clamp(Number(p.condition)||80,0,100)*form()[1]);
  function squad(s,id,away,f,opponentId,weather){
   const club=s.clubs[id];
-  const pool=club.players.filter(p=>!p.injury&&!(p.suspension>0)&&!away(p.id));
+  const pool=club.players.filter(p=>clubMatchEligible(p)&&!away(p.id));
   const level=s.difficulty||'classique',europe=!!(f&&typeof europeAutour==='function'&&europeAutour(f,id));
   let starters,bench;
   if(typeof managerSheet==='function'){

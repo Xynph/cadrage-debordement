@@ -87,7 +87,7 @@ function factory(){
   const st=ensure(s),key=weekKey(s),r=row(st,s,c.id);
   if(r.plan&&r.plan.key===key)return r.plan;
   const pool=academyOf(s,c.id)||[];
-  const eligible=pool.filter(p=>p&&id(p.id)&&p.age>=18&&p.age<=21&&!p.injury&&Number.isFinite(p.rating)&&Number.isInteger(p.fam));
+  const eligible=pool.filter(p=>clubMatchEligible(p)&&id(p.id)&&p.age>=18&&p.age<=21&&Number.isFinite(p.rating)&&Number.isInteger(p.fam));
   const week=weekOf(s),remaining=Math.max(1,roundsTotal()-week);
   const fx=fixtureOf(s,c);if(!fx){r.plan={key,ids:[],window:false,low:false,pending:false};return r.plan;}
   const opp=fx.opponent,abs=absences(s,c);
@@ -154,7 +154,7 @@ function factory(){
   const rate=p=>p?.rating||0;
   for(const pid of ids){
    if(onSheet.has(pid))continue;
-   const e=players.get(pid);if(!e||e.injury)continue;
+   const e=players.get(pid);if(!clubMatchEligible(e))continue;
    const options=[];
    bench.forEach((x,j)=>{if(typeof benchEligible!=='function'||benchEligible(e,j))options.push({list:bench,i:j,cur:players.get(x),bench:true});});
    lineup.forEach((x,i)=>{if(typeof slotEligible!=='function'||slotEligible(e,i))options.push({list:lineup,i,cur:players.get(x),bench:false});});
@@ -249,7 +249,7 @@ function factory(){
  // le jeune est rendu au centre dès que cette rencontre est passée. Les clubs de l'ordinateur posent simplement `true`.
  const ownFixtureId=s=>{try{return CDWorldCareer.userFixture(s)?.id??null;}catch(e){return null;}};
  let inReturn=false;
- const callable=(s,p)=>!!p&&id(p.id)&&!p.espoirLoan&&p.age>=OWN_MIN_AGE&&!(p.injury>0);
+ const callable=(s,p)=>clubMatchEligible(p)&&id(p.id)&&!p.espoirLoan&&p.age>=OWN_MIN_AGE;
  // Places restant vides après le travail du staff sur la feuille actuelle (copie : aucun effet de bord).
  function repairedVacancies(s){
   const own=s.clubs[s.club],team={...own,players:own.players.map(p=>({...p}))};
@@ -279,7 +279,7 @@ function factory(){
  function propose(s,slots){
   const own=s.clubs[s.club],byId=new Map(own.players.map(p=>[p.id,p]));
   const Q=quotaOf(s,own),jOn=!!Q,onSheet=s.lineup.concat(s.reserves).filter(x=>x&&byId.has(x));
-  let jiffCount=jOn?onSheet.filter(x=>Q.yes(byId.get(x))).length:0;
+  let jiffCount=jOn?onSheet.filter(x=>clubMatchEligible(byId.get(x))&&Q.yes(byId.get(x))).length:0;
   const order=slots.slice(0,OWN_MAX).map(slot=>({slot,n:ownCandidates(s,slot,new Set(),false).length})).sort((a,b)=>a.n-b.n||a.slot-b.slot).map(x=>x.slot);
   const taken=new Set(),picks=[],options=new Map();
   for(const slot of order){

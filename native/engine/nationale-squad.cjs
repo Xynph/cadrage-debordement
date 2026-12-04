@@ -16,7 +16,7 @@ module.exports=function installNationaleSquad(){
  function assignFront(c,draft){
   const assigned=new Map(),slots=new Map();
   const opts=new Map(front.map(i=>{
-   const candidates=c.players.filter(p=>!p.injury&&(i<15?slotEligible(p,i):benchEligible(p,i-15)));
+   const candidates=c.players.filter(p=>clubMatchEligible(p)&&(i<15?slotEligible(p,i):benchEligible(p,i-15)));
    if(draft)candidates.sort((a,b)=>(Number(b.id===draft[i])-Number(a.id===draft[i]))*1000+fitScore(b)-fitScore(a)||a.id.localeCompare(b.id));
    return [i,candidates];
   }));
@@ -77,7 +77,7 @@ module.exports=function installNationaleSquad(){
   const eligible=(id,i)=>{
    if(i===15+vacancy)return id===null;
    const p=players.get(id);
-   return p&&!p.injury&&(i<15?slotEligible(p,i):benchEligible(p,i-15));
+   return clubMatchEligible(p)&&(i<15?slotEligible(p,i):benchEligible(p,i-15));
   };
   return ids.every(eligible)&&!assignFront(c,null)?16+vacancy:null;
  }
