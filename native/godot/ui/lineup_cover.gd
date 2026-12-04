@@ -14,9 +14,9 @@ static func caption(quote: Dictionary) -> String:
 		return "Renforts · " + capacity.to_lower()
 	return "Renforts · +%s" % G.salary(quote.totalWeeklySalary)
 
-static func configure(button: Button, quote: Dictionary) -> void:
+static func configure(button: Button, quote: Dictionary, feuille: String = "") -> void:
 	button.disabled = int(quote.places) < quote.slots.size()
-	button.tooltip_text = "Le groupe professionnel compte trop peu de places libres." if button.disabled else "Voir les places et les salaires avant de signer."
+	button.tooltip_text = "Le groupe professionnel compte trop peu de places libres." if button.disabled else "Voir les salaires avant de signer." if feuille == "manuel" else "Voir les places et les salaires avant de signer."
 
 ## Texte de la décision (places, salaires, réserve après entraînement), commun à la fenêtre de l'ancienne feuille et à la
 ## sous-page « Renforts d'urgence » de la Composition. `feuille` = réglage de la feuille de match : en « Je fais
@@ -35,7 +35,7 @@ static func detail(quote: Dictionary, feuille: String = "") -> String:
 	if quote.get("weeklySalary") != null:
 		text += "Salaires supplémentaires de %s, soit %s par joueur." % [G.salary(quote.totalWeeklySalary), G.salary(quote.weeklySalary)]
 	else:
-		var amounts := ", ".join(contracts.map(func(c): return "n°%d · %s" % [c.slot, G.salary(c.salary)]))
+		var amounts := ", ".join(contracts.map(func(c): return G.salary(c.salary) if feuille == "manuel" else "n°%d · %s" % [c.slot, G.salary(c.salary)]))
 		text += "Salaires supplémentaires de %s (%s)." % [G.salary(quote.totalWeeklySalary), amounts]
 	if quote.get("reviewAfterTraining", false):
 		text += "\n\nUn retour de blessure pourrait réduire le besoin. Si tu prévois une séance, revérifie la feuille ensuite avant de signer."
