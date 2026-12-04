@@ -16,6 +16,7 @@ const path = require('node:path');
 const { test, before, after } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
 const C = require('../native/engine/continuer.cjs');
+const installerHorloge = require('./helpers/horloge-continuer.cjs');
 
 const sha = text => crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 const fichier = dir => path.join(dir, 'PrototypeGodot', 'donnees.json');
@@ -189,38 +190,51 @@ test('Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas rég
 });
 
 test('Même graine : état et profil identiques à N « Jour suivant » successifs', { timeout: 2400000 }, () => {
-  // Parcours A : Continuer en tranches partielles (budget minimal, réponses sans modèle), arrêts réels du jeu,
-  // rendez-vous réglés à chaque arrêt ; puis « Arrêter » au milieu d'une avance.
+  // Parcours A : « Arrêter » dans une première journée sans événement, puis Continuer en tranches partielles
+  // jusqu'aux arrêts réels du jeu, rendez-vous réglés à chaque arrêt.
   // Chaque parcours dans sa propre fonction : un seul pont Monde vivant à la fois (machine de 8 Go).
   const finalA = (() => {
   const dirA = copie(), A = ouvrir(dirA);
   const dates = [];
+  const avancerParTranche = fromDate => {
+    const retablir = installerHorloge();
+    try { return A.brut('advance_until_event', { fromDate, budgetMs: 1, partial: true }); }
+    finally { retablir(); }
+  };
   try {
-    let model = A.call('snapshot'), partielles = 0;
+    let model = A.regler(A.call('snapshot')), partielles = 0;
+    // Du 13 au 14 juillet, l'avant-saison ne change que la date et la reprise du club n'est pas encore due.
+    const fromDate = model.meta.calendarToday;
+    assert.equal(fromDate, '2026-07-13');
+    assert.equal(model.meta.calendarCadence?.preseason, true);
+    assert.equal(model.clubLife.clubMeetings.scene, null, 'rendez-vous de création déjà réglés');
+    assert.ok(model.meta.continuePlan?.date > '2026-07-14', 'pas d’arrêt prévu le 14 juillet');
+    const tranche = avancerParTranche(fromDate);
+    assert.equal(tranche.ok, true, tranche.error);
+    assert.equal(tranche.model, null, 'la première journée répond sans modèle');
+    assert.equal(tranche.progress?.today, '2026-07-14', 'la tranche avance d’un seul jour avant « Arrêter »');
+    assert.equal(tranche.progress.days, 1);
+    model = A.call('advance_until_event', { fromDate: tranche.progress.today, stop: true });
+    assert.equal(model.meta.advanceUntilEvent.stop.kind, 'arret');
+    assert.equal(model.meta.calendarToday, tranche.progress.today, 'seule la tranche déjà jouée est gardée');
+    const profilArrete = sha(enregistre(dirA));
+    assert.equal(A.call('export', { proof: true }).meta.exportRoundTripSha256, profilArrete, 'profil écrit à l’arrêt');
+    dates.push([model.meta.calendarToday, model.meta.advanceUntilEvent.stop.kind]);
     for (let arret = 0; arret < 4; arret++) {
       model = A.regler(model);
-      let r = A.brut('advance_until_event', { fromDate: model.meta.calendarToday, budgetMs: 1, partial: true });
+      let r = avancerParTranche(model.meta.calendarToday);
       while (r.ok && !r.model) {
         partielles++;
         assert.ok(r.progress?.today > model.meta.calendarToday, 'la date défile');
-        r = A.brut('advance_until_event', { fromDate: r.progress.today, budgetMs: 1, partial: true });
+        r = avancerParTranche(r.progress.today);
       }
       assert.equal(r.ok, true, r.error);
       model = r.model;
       dates.push([model.meta.calendarToday, model.meta.advanceUntilEvent.stop.kind]);
     }
-    model = A.regler(model);
-    // « Arrêter » après une tranche : les jours passés sont écrits.
-    const r = A.brut('advance_until_event', { fromDate: model.meta.calendarToday, budgetMs: 1, partial: true });
-    assert.equal(r.ok, true);
-    if (!r.model) {
-      model = A.call('advance_until_event', { fromDate: r.progress.today, stop: true });
-      assert.equal(model.meta.advanceUntilEvent.stop.kind, 'arret');
-    } else model = r.model;
-    dates.push([model.meta.calendarToday, model.meta.advanceUntilEvent.stop.kind]);
     console.log('arrêts :', JSON.stringify(dates), '· tranches partielles :', partielles);
     assert.ok(partielles > 0, 'des réponses partielles ont été reçues');
-    assert.equal(A.call('export', { proof: true }).meta.exportRoundTripSha256, sha(enregistre(dirA)), 'profil écrit à l’arrêt');
+    assert.equal(A.call('export', { proof: true }).meta.exportRoundTripSha256, sha(enregistre(dirA)), 'profil écrit après les avances');
     return { etat: sha(A.bridge.vm.run('JSON.stringify(S)')), graine: A.bridge.vm.seed(), profil: sha(enregistre(dirA)), date: model.meta.calendarToday };
   } finally { A.bridge.close(); fs.rmSync(dirA, { recursive: true, force: true }); }
   })();

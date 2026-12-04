@@ -20,7 +20,9 @@ return exercer(h);
 }finally{jeu.fermer();}
 }
 
-function preparer({bancSeul=false}={}){
+// partie : 'direct' s'arrête avant la saison ; 'prolongation' ne cherche pas la mi-temps. Les suites moteur se partagent
+// ainsi les témoins (limite de 180 s par suite).
+function preparer({bancSeul=false,partie='tout'}={}){
 const depart=performance.now();
 return avecCarriere(h=>{
 assert.equal(h.run('CDWorldCareer.leagueId(S)'),'elite','les témoins du banc et des prolongations jouent en Élite');
@@ -61,14 +63,21 @@ if(bancSeul){
  console.log(`Préparation des témoins Monde du banc : ${((performance.now()-depart)/1000).toFixed(3)} s`);
  return banc;
 }
+let halftime,resumed,tactical;
+if(partie!=='prolongation'){
 for(let tentative=0;tentative<40;tentative++){
  reprendre(debut,debutGraine+tentative);
  h.run('continueMatch();while(!S.live.paused&&!S.live.finished)advanceRugby(S.live)');
  if(h.run('S.live.minute===41&&atHalftime(S.live)'))break;
 }
-const halftime=capture();h.run('continueMatch();for(let i=0;i<25;i++)advanceRugby(S.live)');const resumed=capture();
-h.run('pauseMatch()');const tactical=capture();
+halftime=capture();h.run('continueMatch();for(let i=0;i<25;i++)advanceRugby(S.live)');resumed=capture();
+h.run('pauseMatch()');tactical=capture();
 console.log('Témoins Monde du direct : '+JSON.stringify({club,avantCarton:before20.model.live.minute,apresCarton:after20.model.live.minute,miTemps:halftime.model.live.minute,reprise:resumed.model.live.minute}));
+}
+if(partie==='direct'){
+ console.log(`Préparation des témoins Monde du direct, sans la saison : ${((performance.now()-depart)/1000).toFixed(3)} s`);
+ return {...banc,halftime,resumed,tactical};
+}
 // Match à élimination produit par la vraie saison Monde et rejoué sans modifier le score.
 reprendre(debut,debutGraine);
 h.run('S.live=null');
