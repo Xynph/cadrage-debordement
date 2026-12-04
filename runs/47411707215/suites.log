@@ -1,0 +1,47 @@
+::group::tests/godot-recherche-ciblee-plancher-pot.cjs
+PLANCHER_POT 8 contrôles, 2 échec
+FAIL: Lettre POT (B) au moins égale à la note au poste (S+)
+FAIL: Filtre POT à la lettre de la note au poste : joueur conservé
+TAP version 13
+# Subtest: Recherche ciblée : la lettre POT n'est jamais sous la lettre de la note au poste
+not ok 1 - Recherche ciblée : la lettre POT n'est jamais sous la lettre de la note au poste
+  ---
+  duration_ms: 31008.037521
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recherche-ciblee-plancher-pot.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    PLANCHER_POT 8 contrôles, 2 échec
+    FAIL: Lettre POT (B) au moins égale à la note au poste (S+)
+    FAIL: Filtre POT à la lettre de la note au poste : joueur conservé
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recherche-ciblee-plancher-pot.cjs:38:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31013.535808
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-plancher-pot.cjs user_s=33.29 system_s=3.46 wall_s=31.43 cpu_pct=116% max_rss_kb=1285640
+::error file=tests/godot-recherche-ciblee-plancher-pot.cjs::Godot : ECHEC (1), durée 31 s, limite 300s
+::endgroup::

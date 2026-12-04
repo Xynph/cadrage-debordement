@@ -1,0 +1,8 @@
+== suites (1) (code 1)
+FAIL: Lettre POT (B) au moins égale à la note au poste (S+)
+FAIL: Filtre POT à la lettre de la note au poste : joueur conservé
+not ok 1 - Recherche ciblée : la lettre POT n'est jamais sous la lettre de la note au poste
+    FAIL: Lettre POT (B) au moins égale à la note au poste (S+)
+    FAIL: Filtre POT à la lettre de la note au poste : joueur conservé
+  name: 'AssertionError'
+::error file=tests/godot-recherche-ciblee-plancher-pot.cjs::Godot : ECHEC (1), durée 31 s, limite 300s
