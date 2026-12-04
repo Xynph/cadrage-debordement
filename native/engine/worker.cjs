@@ -472,10 +472,11 @@ function createBridge(options={}){
   try{if(options.dailyCalendar)run('nativeEnableDailyCalendar()');national.initialize(seed);updatePressPolicy();}
   catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
   let resumeCheckpoint=null;
-  const noterAdaptation=()=>{resumeCheckpoint={profile:loadedProfile,replaySeed:seed,replayClock:clock,state:run('JSON.stringify(S)'),...JSON.parse(run('JSON.stringify({club:S.clubs[S.club].name,season:S.season,round:S.round??0})'))};};
+  const captureResumeCheckpoint=()=>({profile:loadedProfile,replaySeed:seed,replayClock:clock,
+   state:run('JSON.stringify(S)'),...JSON.parse(run('JSON.stringify({club:S.clubs[S.club].name,season:S.season,round:S.round??0})'))});
   if(loadedProfile&&!profileError&&peek('!!S')){
    const original=JSON.parse(loadedProfile.toString('utf8')).store['bdt-v1'];
-   if(original!==run('JSON.stringify(S)'))noterAdaptation();
+   if(original!==run('JSON.stringify(S)'))resumeCheckpoint=captureResumeCheckpoint();
   }
   const exportResume=(state,replaySeed,replayClock)=>{
    const currentSeed=seed,currentClock=clock;
@@ -988,13 +989,15 @@ function createBridge(options={}){
   // `w` : séances de la semaine en vigueur au début de la commande (programmeEnVigueur), `contrats` : version des règles
   // de contrat (economy.js, CONTRACT_RULES_VERSION) reprise au rejeu, `vDettes` : règles financières de la décision.
   const versionContrats=run('CONTRACT_RULES_VERSION');
+  // Règles de renvoi des entraîneurs IA (club-directions.cjs) : ligne sans marque = règles d'origine (1).
+  const versionDirection=run('nativeClubDirections.RULES');
   const debrief=(command,payload)=>command==='match_talk_continue'&&payload.phase==='post';
   const mettreDirectReprisEnPause=()=>peek('!!S?.live&&!S.live.finished&&!S.live.paused&&(S.live.paused=true)');
   const journalAppend=(command,payload,priorSeed,programme)=>{
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,...(debrief(command,payload)?{bilan:true}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,...(debrief(command,payload)?{bilan:true}:{})};
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -1586,7 +1589,7 @@ function createBridge(options={}){
       const beforeImport=protectCurrent(restoring?'restauration':'import',priorSeed,priorClock);
       if(restoring){seed=restoring.seed;clock=restoring.clock;}
       if(typeof beforeImport==='string')ctx.nativeBeforeImportText=beforeImport;
-      try{run("if(!confirmSaveImport())throw Error('Import annulé : sauvegarde impossible.');normalizeAcademyPotential(S);nativeCorrigerContrats();nativeStadesDuJeu(S);nativeFeuilleReprise();nativeSystems.domain('clubWorld').recoverHistory(S);");}
+      try{run("if(!confirmSaveImport())throw Error('Import annulé : sauvegarde impossible.');normalizeAcademyPotential(S);nativeCorrigerContrats();nativeStadesDuJeu(S);nativeFeuilleReprise();nativeSystems.domain('clubWorld').recoverHistory(S);nativeSystems.domain('clubStrategy').resumePresidentObjective();");}
       finally{delete ctx.nativeBeforeImportText;}
       if(options.dailyCalendar)run('nativeEnableDailyCalendar()');
       if(ctx.nativeReglesDettesJournal===REGLES_DETTES_JOURNAL)reprendreFinances();
@@ -1862,6 +1865,13 @@ function createBridge(options={}){
     model.meta.advanceUntilEvent={days:0,from:today,to:today,stop,queued:0};
     continuePlan(model);return {id,ok:true,model:projectKnowledge(model)};
    }
+   // Profil corrigé à la reprise pas encore publié (écriture refusée à l'ouverture) : publié avant la première journée
+   // notée, sinon elle se rejouerait après une coupure sur l'ancien profil (ancien objectif du conseil). Écriture encore
+   // impossible : refus visible, rien n'est noté, l'appui suivant réessaie.
+   if(journalMode&&resumeCheckpoint&&!session){
+    try{fullSave();cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;}
+    catch(error){peek('lastSaveError=true');projectionCache.clear();return {id,ok:false,model:closed?null:snapshot(),error:error.message};}
+   }
    const current=session||{days:0,from:opts.fromDate,lastFrom:null,repriseDate:repriseDate(),start:null};
    if(!current.start){
     const fromSave=cleanSave!==null&&store['bdt-v1']===cleanSave;
@@ -2001,9 +2011,12 @@ function createBridge(options={}){
     let precedente=null,adapter=true;
     for(let i=0;i<count;i++){
      const a=actions[i],version=versionAction(a),regime=regimeDe(a);
+     // Direction : une ligne sans marque se rejoue avec les règles d'origine (1), celles de main.
+     const direction=a.direction===undefined?1:a.direction;
      try{
       if(version!==0&&version!==1&&version!==REGLES_DETTES_JOURNAL)throw Error('version des comptes du journal inconnue');
       if(![-4,-3,-2,-1,1,2,versionContrats].includes(regime))throw Error('version des contrats inconnue');
+      if(![1,versionDirection].includes(direction))throw Error('version des règles de direction inconnue');
       ctx.nativeReglesDettesJournal=version;
       // Une nouvelle décision a été prise après migration, éventuellement sans sauvegarde complète entre-temps.
       if(version===REGLES_DETTES_JOURNAL&&precedente!==version)reprendreFinances();
@@ -2011,11 +2024,11 @@ function createBridge(options={}){
       poserAncien(i);seed=a.s>>>0;peek('nativeSectionsFresh=false');projectionCache.clear();
       if(i===0&&regime===-1)run('nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE)');
       if(adapter&&regime>0){run('nativeCorrigerContrats()');adapter=false;}
-      ctx.nativeContractRulesVersion=regime;ctx.nativeJournalReplay=true;
+      ctx.nativeContractRulesVersion=regime;ctx.nativeDirectionRulesVersion=direction;ctx.nativeJournalReplay=true;
       if(a.pauseReprise===true)mettreDirectReprisEnPause();
        handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a);
      }catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeJournalReplay;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;
@@ -2100,6 +2113,17 @@ function createBridge(options={}){
    return true;
   }
   if(!resumeJournal()){reprendreFinances();if(run('nativeCorrigerContrats()'))run('save()');}
+  // Le jalon influe sur l'humeur des tribunes. Rejouer d'abord les actions avec l'objectif qu'elles avaient.
+  if(loadedProfile&&!profileError&&run("nativeSystems.domain('clubStrategy').resumePresidentObjective()")){
+   resumeCheckpoint??=captureResumeCheckpoint();
+   cleanSave=null;
+   run('nativeSectionsFresh=false;if(typeof nativeStateVersions!=="undefined")nativeStateVersions.reset();');
+   // Cible corrigée et nouvelle base du journal publiées ensemble avant la première commande : après une coupure,
+   // le journal se rejoue sur le profil corrigé (même verdict, même confiance). Écriture impossible : la commande
+   // suivante réessaie (resumeCheckpoint).
+   // Échec visible (indicateur de sauvegarde impossible) ; « Continuer » réessaie lui aussi avant de noter une journée.
+   try{fullSave();cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;}catch{peek('lastSaveError=true');}
+  }
   if(!matchResumeNotice&&!profileError)matchResumeNotice=legacyMatchNotice();
   repriseTerminee=true;
   // Harnais de tests en processus (tests/monde-harness.cjs) : accès direct à la VM de la carrière.
