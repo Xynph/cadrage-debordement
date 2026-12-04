@@ -59,3 +59,26 @@ test('Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres
     assert.ok(r.nLibres > 0);
   } finally { jeu.fermer(); }
 });
+
+// Consigne du directeur (#1570) : la signature d'un joueur libre ne laisse aucun courrier rattaché à un club invalide
+// (-1, absent, null), et la partie continue (semaine suivante). Joueur libre du marché, club 102.
+test('Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre', { timeout: 900000 }, () => {
+  const jeu = ouvrir({ testVm: true, hebdomadaire: true });
+  const id = 'small-1-0-0', { run } = jeu.bridge.vm;
+  try {
+    creer(jeu);
+    const [salaire, prime] = JSON.parse(run(`JSON.stringify((()=>{club().cash=30e6;budgetTransfertsEtat(true).enveloppe=8e6;
+      const j=talkPlayer('${id}','recruit');return [Math.max(affairesDemandeLibre(j),reservationWage(j,'recruit',3)),contractFee(j,'recruit')];})())`));
+    jeu.call('save');
+    const { affaire } = jeu.call('affaire_contrat', { playerId: id, salaire, saisons: 3, prime }).meta;
+    assert.equal(affaire.etape, 4, 'l’agent accepte sa demande');
+    assert.equal(jeu.call('affaire_signer', { id: affaire.id }).meta.affaire.statut, 'conclu');
+    let model = jeu.call('snapshot');
+    model = jeu.regler(jeu.call('finish_round'));
+    // Sauvegarde : la validation des courriers (club-mail) relit chaque courrier.
+    jeu.call('save');
+    const invalides = JSON.parse(run(`JSON.stringify((S.clubMail?.mails||[]).filter(m=>Object.hasOwn(m,'club')&&!(Number.isInteger(m.club)&&m.club>=0&&m.club<S.clubs.length)).map(m=>[m.type,m.club]))`));
+    assert.deepEqual(invalides, [], 'courriers à club invalide');
+    assert.ok(model.meta, 'la partie continue');
+  } finally { jeu.fermer(); }
+});
