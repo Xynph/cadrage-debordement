@@ -121,7 +121,7 @@ static func _profile(app: Control, parent: Container, person: Dictionary) -> voi
 	if person.get("contractEnd") != null: _fait(list, "Contrat", "jusqu’à la saison %s" % G.season_label(person.contractEnd))
 	var employment := Career._employment_person(app, str(person.id))
 	if employment.get("employed", false):
-		_fait(list, "Salaire", "%s · %s paies restantes" % [G.salary(employment.get("paidSalary", 0)), G.n(employment.get("remainingPayments", 0))])
+		_fait(list, "Salaire", "%s · %s paies restantes" % [G.salary(employment.get("displayPaidSalary", employment.get("paidSalary", 0))), G.n(employment.get("remainingPayments", 0))])
 		if employment.get("severance") != null: _fait(list, "Indemnité de rupture", "%s €" % G.n(employment.severance))
 	if person.get("sourcePlayerId") != null: _fait(list, "Parcours", "Ancien joueur · reconversion dans l’encadrement")
 	var events: Array = app.model.get("clubLife", {}).get("staffCareer", {}).get("history", []).filter(func(event: Dictionary):
