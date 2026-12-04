@@ -1,0 +1,5 @@
+::group::tests/world-nouvelle-saison-rapide.cjs
+{"saison1Ms":223252,"nextSeasonMs":14054,"snapshotMs":631,"limiteMs":20000,"notes":131070,"vivier":90}
+CD_CPU_PROFILE suite=tests/world-nouvelle-saison-rapide.cjs user_s=264.62 system_s=4.89 wall_s=247.23 cpu_pct=109% max_rss_kb=2767288
+PASS tests/world-nouvelle-saison-rapide.cjs (247 s)
+::endgroup::
