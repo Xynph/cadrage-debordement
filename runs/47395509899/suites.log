@@ -1,0 +1,123 @@
+::group::tests/godot-continuer.cjs
+Parcours quotidien Godot · 24 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Parcours de Continuer · 2045 contrôles réussis
+Action obligatoire Godot · 35 contrôles réussis
+Bulle et bouton rouge Godot · 480 contrôles réussis
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 964 ms
+Continuer Godot · 83 contrôles réussis
+ERROR: The process 48165 does not exist or is not a child of the calling process.
+ERROR: The process 48977 does not exist or is not a child of the calling process.
+TAP version 13
+# Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+ok 1 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+  ---
+  duration_ms: 246.640074
+  type: 'test'
+  ...
+# Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+ok 2 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+  ---
+  duration_ms: 25412.109539
+  type: 'test'
+  ...
+# Subtest: « Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts
+ok 3 - « Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts
+  ---
+  duration_ms: 1025689.533045
+  type: 'test'
+  ...
+# Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+ok 4 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+  ---
+  duration_ms: 16820.307031
+  type: 'test'
+  ...
+# Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+ok 5 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+  ---
+  duration_ms: 44339.667996
+  type: 'test'
+  ...
+# Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+ok 6 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+  ---
+  duration_ms: 47433.54401
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1159948.400506
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=1401.81 system_s=73.75 wall_s=1159.97 cpu_pct=127% max_rss_kb=2250452
+PASS tests/godot-continuer.cjs (1160 s)
+::endgroup::
+::group::tests/godot-presse-rapide.cjs
+CD_PRESSE grand moment : 5 clics pour 4 questions
+Presse rapide Godot · 278 contrôles réussis
+TAP version 13
+# Subtest: Conférence de presse rapide dans le jeu
+ok 1 - Conférence de presse rapide dans le jeu
+  ---
+  duration_ms: 178855.414975
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 178860.756045
+CD_CPU_PROFILE suite=tests/godot-presse-rapide.cjs user_s=227.29 system_s=12.01 wall_s=178.88 cpu_pct=133% max_rss_kb=1982580
+PASS tests/godot-presse-rapide.cjs (179 s)
+::endgroup::
+::group::tests/godot-presse-da.cjs
+REVUE DE PRESSE : 1076 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+ok 1 - Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+  ---
+  duration_ms: 17378.63299
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17383.905026
+CD_CPU_PROFILE suite=tests/godot-presse-da.cjs user_s=18.71 system_s=1.16 wall_s=17.40 cpu_pct=114% max_rss_kb=1164932
+PASS tests/godot-presse-da.cjs (17 s)
+::endgroup::
+::group::tests/godot-presse-promesses.cjs
+Promesses publiques Godot · 60 contrôles réussis
+TAP version 13
+# Subtest: Promesses publiques dans le jeu
+ok 1 - Promesses publiques dans le jeu
+  ---
+  duration_ms: 57640.545329
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57645.743919
+CD_CPU_PROFILE suite=tests/godot-presse-promesses.cjs user_s=71.94 system_s=4.55 wall_s=57.67 cpu_pct=132% max_rss_kb=1756768
+PASS tests/godot-presse-promesses.cjs (58 s)
+::endgroup::
