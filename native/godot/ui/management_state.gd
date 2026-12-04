@@ -147,10 +147,9 @@ static func restore(app:Control,page:Control,kind:String) -> void:
 const STAFF_CONTRACT_STATE := ["staff_contract_context", "staff_contract_drafts"]
 
 static func reading_snapshot(app: Control) -> Dictionary:
-	var local_ui: Dictionary = app.management_ui.duplicate()
-	for key: String in STAFF_CONTRACT_STATE + CAREER_DRAFTS: local_ui.erase(key)
 	var result := reading_controls(app)
-	result.merge({"ui":local_ui.duplicate(true), "table_division":app.table_division, "roster_filter":app.roster_filter, "roster_sort":app.roster_sort, "selected_player":app.selected_player, "selected_staff_club":app.selected_staff_club, "full_player":app.get_meta("immersive08_full_player", false), "calendar_table":app.get_meta("calendar_table", false)})
+	result.merge({"ui":app.management_ui.duplicate(true),"table_division":app.table_division, "roster_filter":app.roster_filter, "roster_sort":app.roster_sort, "selected_player":app.selected_player, "selected_staff_club":app.selected_staff_club, "full_player":app.get_meta("immersive08_full_player", false), "calendar_table":app.get_meta("calendar_table", false)})
+	for key: String in STAFF_CONTRACT_STATE + CAREER_DRAFTS: result.ui.erase(key)
 	# Le brouillon peut recevoir son verdict pendant la lecture d'un autre écran.
 	if app.management_ui.get("europe") is Dictionary: result.ui.europe = app.management_ui.europe
 	return result
