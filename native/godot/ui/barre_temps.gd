@@ -15,6 +15,8 @@ const G = preload("res://ui/game_skin.gd")
 
 ## Courriers déjà connus au départ de la dernière avance (identifiants de la Réception) ; absent hors avance récente.
 const META_AVANCE := "barre_avance"
+## Jour où la dernière avance de Continuer s'est arrêtée : MESSAGES ne vaut que pour ce jour-là.
+const META_AVANCE_FIN := "barre_avance_fin"
 ## Défilement visuel de l'heure en cours (Tween) ; absent au repos et en mode calme.
 const META_DEFILEMENT := "barre_defilement"
 const META_MINUTES := "barre_minutes"
@@ -95,12 +97,21 @@ static func debut_avance(app: Control) -> void:
 	var connus := {}
 	for message: Dictionary in reception._messages(app): connus[str(message.id)] = true
 	app.set_meta(META_AVANCE, connus)
+	if app.has_meta(META_AVANCE_FIN): app.remove_meta(META_AVANCE_FIN)
 
 ## « repos », « traitement », « messages » ou « rouge » (priorité : rouge, traitement, messages).
 static func etat(app: Control, rouge: bool) -> String:
 	if rouge: return "rouge"
 	if en_traitement(app): return "traitement"
 	if app.has_meta(META_AVANCE):
+		# Seulement les courriers de la dernière avance de Continuer : un jour passé autrement (« Jour suivant », Ctrl+J,
+		# match) efface le compte.
+		var aujourd_hui := str(app.model.get("meta", {}).get("calendarToday", ""))
+		if not app.has_meta(META_AVANCE_FIN): app.set_meta(META_AVANCE_FIN, aujourd_hui)
+		elif str(app.get_meta(META_AVANCE_FIN)) != aujourd_hui:
+			app.remove_meta(META_AVANCE)
+			app.remove_meta(META_AVANCE_FIN)
+			return "repos"
 		# Un arrêt qui nomme un écran obligatoire garde sa flèche ; la Réception ouverte efface le compte.
 		if str(app.get("route")) == "Réception":
 			app.remove_meta(META_AVANCE)

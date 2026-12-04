@@ -151,6 +151,11 @@ func run() -> void:
 	check(libelle() == "CONTINUER", "Après Espace sur MESSAGES : CONTINUER (« %s »)" % libelle())
 	app._navigate("Bureau")
 	await settle(4)
+	# Un jour passé autrement que par Continuer (« Jour suivant », Ctrl+J) : le compte de l'avance précédente est oublié.
+	app.set_meta("barre_avance", connus)
+	app.set_meta("barre_avance_fin", "2000-01-01")
+	await resynchroniser()
+	check(libelle() == "CONTINUER" and not app.has_meta("barre_avance"), "Jour passé hors Continuer : plus de MESSAGES (« %s »)" % libelle())
 	# Les courriers lus ne comptent plus : un seul reste non lu.
 	app.set_meta("barre_avance", connus)
 	var marques: Dictionary = app.Immersive.Reception._state(app).marks
