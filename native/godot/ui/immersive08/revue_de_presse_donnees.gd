@@ -290,9 +290,10 @@ static func _extras(c: Dictionary) -> Array:
 			var article := {"cle": cle3, "prio": 5, "theme": "blessure", "titre": A._titre("blessure", str(jn3.get("style", "")), club_nom, nom, _entier(b.get("weeks"))),
 				"ligue": lid, "resultat": {}, "clubs": [nous], "personne": {"id": str(b.get("playerId", "")), "name": nom}, "journaliste": jn3,
 				"pastilles": [], "cible": {"kind": "club", "id": nous}, "semaines": _entier(b.get("weeks"))}
-			# Lecture propre à chaque blessure (date de la blessure) ; titre, signature et ordre gardent la clé d'origine.
+			# Lecture propre à chaque blessure (joueur et date, sans la durée : elle reste lue pendant la guérison ou une aggravation) ;
+			# titre, signature et ordre gardent la clé d'origine.
 			var depuis := _date_blessure(c.model, b.get("playerId"))
-			if not depuis.is_empty(): article["lecture"] = cle3 + ":" + depuis
+			if not depuis.is_empty(): article["lecture"] = "blessure-club:" + str(b.get("playerId", "")) + ":" + depuis
 			out.append(article)
 	return out
 
