@@ -154,6 +154,7 @@ for test in "${suites[@]}"; do
   log="$work/$(basename "$test").log"
   suite_tmp="$(cd_suite_tmp_new "$work")"
   export TMPDIR="$suite_tmp"
+  cd_feuille_harnais "$test"
   t0="$(date +%s%N)"
   if [[ -x /usr/bin/time ]]; then
     timeout --signal=TERM --kill-after=10s "$limit" /usr/bin/time -f "CD_CPU_PROFILE suite=$test user_s=%U system_s=%S wall_s=%e cpu_pct=%P max_rss_kb=%M" \

@@ -181,6 +181,164 @@ module.exports=function positionAptitudes(){
   }
   return pool;
  }
+ // Réparation de la feuille du manager. Les seuls postes à admissibilité stricte sont les six de première ligne.
+ function comblerFeuille(team,lineup,bench){
+  const front=[0,1,2,15,16,17],ordre=[...front,...Array.from({length:23},(_,i)=>i).filter(i=>!front.includes(i))];
+  const avant=Array.from({length:23},(_,i)=>(i<15?lineup[i]:bench[i-15])??null);
+  const pool=availablePool(team).filter(p=>!(p.suspension>0)),byId=new Map(pool.map(p=>[p.id,p]));
+  const japon=typeof CDWorldJapanQuota!=='undefined'&&CDWorldJapanQuota.activeClub(S,team.id)?CDWorldJapanQuota:null;
+  const classes=new Map(japon?pool.map(p=>[p.id,japon.classified(S,p)]):[]);
+  const autorise=sheet=>!japon||japon.partialSheet(sheet.slice(0,15).filter(Boolean).map(id=>classes.get(id)),
+   sheet.slice(15).filter(Boolean).map(id=>classes.get(id)));
+  const conserves=new Set(),base=avant.map((id,slot)=>{
+   if(conserves.has(id)||!eligible(byId.get(id),slot))return null;
+   conserves.add(id);return id;
+  });
+  const resultat=(sheet,message='')=>({lineup:sheet.slice(0,15),bench:sheet.slice(15),
+   changes:sheet.flatMap((id,slot)=>{
+    if(id===avant[slot])return [];
+    const from=id===null?-1:avant.indexOf(id);
+    return [{slot,playerId:id,from:from<0?null:from}];
+   }),vides:sheet.flatMap((id,slot)=>id===null?[slot]:[]),message});
+  const quotaCorrige=!autorise(base);
+  if(!quotaCorrige&&base.every(Boolean))return resultat(base);
+
+  const quota=quotaOf(team),qualifie=new Set(quota?team.players.filter(p=>quota.yes(p)).map(p=>p.id):[]);
+  const cible=avant.some(Boolean)?new Set(avant.filter(id=>qualifie.has(id))).size:quota?.target??0;
+  const formeMin=typeof STAFF_JUDGEMENT!=='undefined'?STAFF_JUDGEMENT.composition.avis.formeMin:70;
+  const fatigues=new Set(pool.filter(p=>p.condition<formeMin).map(p=>p.id));
+  const qDisponibles=pool.filter(p=>qualifie.has(p.id)).length;
+  const judges=perceptionFor(team),options=new Map(),types=new Map();
+  for(const p of pool){
+   // Deux joueurs libres de même type sont interchangeables pour la faisabilité des places restantes.
+   const type=[...front.map(k=>+eligible(p,k)),classes.get(p.id)?.category,+qualifie.has(p.id),
+    fatigues.has(p.id)?base.indexOf(p.id):null].join(':');
+   types.set(p.id,type);
+  }
+  function candidats(k){
+   if(!options.has(k)){
+    const liste=pool.filter(p=>eligible(p,k)).map(p=>({p,note:typeof staffSlotNote==='function'
+     ?staffSlotNote(judges,p.skills?p:{...p},positionNumber(k)-1):rating(p,k)}));
+    options.set(k,liste.sort((a,b)=>b.note-a.note||compareId(a.p,b.p)).map(x=>x.p.id));
+   }
+   return options.get(k);
+  }
+  function chercher(depart,but,minQualifies,maxFatigues,vacance=null){
+   if(!autorise(depart))return null;
+   const sheet=depart.slice(),pris=new Set(sheet.filter(Boolean)),echecs=new Set();
+   const nbQualifies=[...pris].filter(id=>qualifie.has(id)).length;
+   const libresFatigues=[...fatigues].filter(id=>!pris.has(id)&&!base.includes(id)).length;
+   if(pool.length<but||pool.length-libresFatigues+maxFatigues<but||
+    Math.min(qDisponibles,nbQualifies+but-pris.size)<minQualifies)return null;
+   function remplir(ouverts,nbQ,nbFatigues){
+    if(pris.size===but&&(vacance===null||!sheet[vacance]))return nbQ>=minQualifies;
+    if(!ouverts.length||pris.size+ouverts.length<but||nbQ+but-pris.size<minQualifies)return false;
+    const [k,...reste]=ouverts;
+    if(k===vacance)return remplir(reste,nbQ,nbFatigues);
+    const monte=k<15&&!base[k];
+    const donneurs=sheet.slice(15).map((id,i)=>id&&id===depart[i+15]?id:null);
+    // Pour la suite, seules comptent les places libres, le banc encore mobilisable et les quantités par type.
+    const comptes=new Map();
+    for(let i=0;i<23;i++)if(sheet[i]){
+     const t=types.get(sheet[i])+(japon&&i<15?'/XV':'');comptes.set(t,(comptes.get(t)||0)+1);
+    }
+    const cle=JSON.stringify([ouverts,donneurs,[...comptes].sort(),nbFatigues]);
+    if(echecs.has(cle))return false;
+    for(const fatigue of [false,true])for(const promotion of [true,false]){
+     if(promotion?!monte:pris.size===but)continue;
+     const vus=new Set();
+     for(const id of candidats(k)){
+      const fatigueEntrant=fatigues.has(id)&&id!==base[k];
+      if(fatigueEntrant!==fatigue||nbFatigues+Number(fatigue)>maxFatigues)continue;
+      const source=promotion?donneurs.indexOf(id)+15:-1;
+      if(promotion?source<15:pris.has(id))continue;
+      const type=types.get(id);
+      if(!promotion&&vus.has(type))continue;
+      vus.add(type);
+      sheet[k]=id;
+      if(promotion)sheet[source]=null;else pris.add(id);
+      const suite=promotion?ordre.filter(i=>i===source||reste.includes(i)):reste;
+      if(autorise(sheet)&&remplir(suite,nbQ+Number(!promotion&&qualifie.has(id)),nbFatigues+Number(fatigue)))return true;
+      sheet[k]=null;
+      if(promotion)sheet[source]=id;else pris.delete(id);
+     }
+    }
+    if(remplir(reste,nbQ,nbFatigues))return true;
+    echecs.add(cle);return false;
+   }
+   return remplir(ordre.filter(k=>!depart[k]),nbQualifies,0)?sheet:null;
+  }
+  function meilleure(depart,but,vacance=null){
+   // Même effectif sur la feuille : d'abord le moins d'entrants entamés, puis la marge JIFF / EQP.
+   let trouve=chercher(depart,but,0,0,vacance),limite=0;
+   if(!trouve){
+    trouve=chercher(depart,but,0,fatigues.size,vacance);
+    if(!trouve)return null;
+    limite=trouve.filter((id,k)=>fatigues.has(id)&&id!==base[k]).length;
+    for(let n=1;n<limite;n++){
+     const frais=chercher(depart,but,0,n,vacance);
+     if(frais){trouve=frais;limite=n;}
+    }
+   }
+   const n=trouve.filter(id=>qualifie.has(id)).length;
+   const max=Math.min(cible,qDisponibles);
+   for(let q=max;q>n;q--){const retenus=chercher(depart,but,q,limite,vacance);if(retenus)return retenus;}
+   return trouve;
+  }
+  const message=japon?'L’adjoint a ajusté la feuille pour respecter le règlement.'
+   :'L’adjoint a ajusté la première ligne pour respecter le règlement.';
+  const mobiles=ordre.filter(k=>base[k]&&(japon||front.some(i=>eligible(byId.get(base[k]),i))));
+  const depart=base.slice();
+  function liberer(debut,n,essai){
+   if(n===0)return essai(depart);
+   for(let i=debut;i<=mobiles.length-n;i++){
+    const k=mobiles[i];depart[k]=null;
+    const feuille=liberer(i+1,n-1,essai);depart[k]=base[k];
+    if(feuille)return feuille;
+   }
+   return null;
+  }
+  // Ne libérer des postes déjà valides que si la feuille peut être complétée. Essayer par nombre croissant
+  // de places libérées garantit le minimum, sans demander à la composition automatique de refaire la feuille.
+  const frontPossible=pool.length>=23&&assignFront(new Map(front.map(k=>[k,pool.filter(p=>eligible(p,k))])),front).size===front.length;
+  if(frontPossible){
+   const simple=meilleure(base,23);
+   if(simple)return resultat(simple);
+   if(chercher(Array(23).fill(null),23,0,fatigues.size))for(let n=1;n<=mobiles.length;n++){
+    const feuille=liberer(0,n,places=>meilleure(places,23));
+    if(feuille)return resultat(feuille,message);
+   }
+  }
+  // En Nationale, la même règle qu'au coup d'envoi peut autoriser le banc à sept après une promotion.
+  if(pool.length>=22&&typeof CDNationaleReducedBench!=='undefined'&&CDNationaleReducedBench&&team.id===S?.club
+   &&CDWorldCareer.userFixture(S)?.competitionId==='nationale'){
+   const a22=places=>{
+    for(const k of [16,17]){
+     const feuille=meilleure(places,22,k);
+     if(feuille&&CDNationaleReducedBench.vacancy({...S,lineup:feuille.slice(0,15),reserves:feuille.slice(15)}))return feuille;
+    }
+    return null;
+   };
+   const simple=a22(base);
+   if(simple)return resultat(simple);
+   if(a22(Array(23).fill(null)))for(let n=1;n<=mobiles.length;n++){
+    const feuille=liberer(0,n,a22);
+    if(feuille)return resultat(feuille,message);
+   }
+  }
+  // Si les places en l'état enfreignent déjà les quotas, retirer le minimum nécessaire pour laisser une feuille éditable.
+  let partielle=base;
+  if(quotaCorrige)for(let n=1;n<=mobiles.length;n++){
+   const legale=liberer(0,n,places=>autorise(places)?places.slice():null);
+   if(legale){partielle=legale;break;}
+  }
+  const occupes=partielle.filter(Boolean).length;
+  for(let n=Math.min(22,pool.length);n>occupes;n--){
+   const feuille=meilleure(partielle,n);
+   if(feuille)return resultat(feuille,quotaCorrige?message:'');
+  }
+  return resultat(partielle,quotaCorrige?message:'');
+ }
  // Les six maillots de première ligne sont attribués par ordre de priorité (n°1, 2, 3 puis les
  // trois places de banc), chacun au meilleur joueur qui laisse un jumelage complet possible aux
  // places suivantes. Un joueur n'est donc jamais déplacé du XV vers le banc pour servir une place
@@ -561,5 +719,5 @@ module.exports=function positionAptitudes(){
  }
  // Structure de départ de la familiarité (15 niveaux, -1 : 1re ligne non qualifiée), lue par familiarite-poste.cjs.
  function structure(p){return derive(p)._structure.slice();}
- return Object.freeze({project,structure,positionNumber,rating,efficiency,contextualSkill,installHooks,fatigueAdvice,specialiste,echange,noterRepos,oublierRepos,quotaAdvice,assignFront});
+ return Object.freeze({project,structure,positionNumber,rating,efficiency,contextualSkill,installHooks,fatigueAdvice,specialiste,echange,noterRepos,oublierRepos,quotaAdvice,assignFront,comblerFeuille});
 };

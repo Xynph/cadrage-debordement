@@ -48,6 +48,11 @@ trap cleanup EXIT
 mkdir -p "$work/logs" "$work/running"
 : > "$work/results.md"
 export CD_SHARD_WORK="$work"
+# Composition « comme FM » (03/12/2026) : carrières coûteuses de ses suites (semaines jouées avant le premier match,
+# saison entière) préparées une fois pour le lot, avant les suites et hors de leur délai, puis rouvertes par chacune
+# (tests/helpers/carrieres-preparees.cjs). Rien à faire si le lot n'en contient pas ; un échec n'arrête rien.
+export CD_FEUILLE_PREP="$work/feuille-prep"
+node "$root/scripts/preparer-carrieres-feuille.cjs" "$list" || echo "::warning::Préparation des carrières de la composition en échec : les suites la referont."
 
 # Délais : budgets ci-dessous tels quels (surcharge : CD_SHARD_BUDGET_PCT). Variable non
 # exportée : les suites lancées (dont tests/ci-godot-runner.cjs) n'en héritent pas.
@@ -223,7 +228,16 @@ budget() {
     tests/world-worker.cjs) echo 300s ;;
     # Tests passés au Monde (lot 00) : carrière de 116 clubs, mesurés 200 à 300 s sous charge.
     tests/calendar-worker.cjs|tests/epcr-preparation-worker.cjs|tests/animation-live-cut.cjs) echo 420s ;;
+    # Les deux suites Monde peuvent tourner dans des lots différents. Elles se partagent les 900 s historiques.
     tests/deepen-analytics.cjs) echo 900s ;;
+    tests/deepen-analytics-monde.cjs) echo 600s ;;
+    tests/deepen-analytics-rencontre-monde.cjs) echo 300s ;;
+    # L'invitation de rentrée et l'arrêt anticipé se partagent les 180 s historiques.
+    tests/native-press-invitations-monde.cjs) echo 120s ;;
+    tests/native-press-invitations-arret-monde.cjs) echo 60s ;;
+    # Les deux interclubs Monde se partagent les 180 s historiques de interclub-market.cjs.
+    tests/interclub-market-monde.cjs) echo 120s ;;
+    tests/interclub-market-champ-monde.cjs) echo 60s ;;
     # Lot 03 (Monde) : mesures locales sous charge (créneaux partagés) : lifecycle-native 214 s (8 tests, carrières de ~1 Go de tas),
     # match-direct 370 s (5 tests, 3 carrières), management-france-day-worker 200 s (avant-saison jouée jour par jour) ; assertions inchangées.
     tests/lifecycle-native.cjs|tests/management-france-day-worker.cjs) echo 420s ;;
@@ -300,6 +314,8 @@ budget() {
     # Calendrier des mutations v2 (#1018) : carrières Monde avancées jusqu'en mai et à la bascule de saison ;
     # 65 à 75 s en local, 180 s dépassées en CI (Suites 10/10, run 44661125959). Budget ≈ 3 fois, assertions inchangées.
     tests/clubs-geres-mutations.cjs|tests/effectif-sans-plancher.cjs|tests/calendrier-mutations.cjs) echo 540s ;;
+    # Remplaçants (lot K3) sur 5 sauvegardes Monde figées + carrière recréée : 158 s en local (03/12/2026), 180 s dépassées en CI (PR #1518) ; budget ≈ 3 fois.
+    tests/match-remplacants.cjs) echo 480s ;;
     *) echo 180s ;;
   esac
 }
@@ -318,6 +334,7 @@ run_one() {
   local suite_tmp
   suite_tmp="$(cd_suite_tmp_new "$work")"
   export TMPDIR="$suite_tmp"
+  cd_feuille_harnais "$test"
   start=$SECONDS
   local t0 timer=()
   t0="$(date +%s%N)"
@@ -348,7 +365,7 @@ run_one() {
   } 9> "$work/print.lock"
   rm -f "$log"
 }
-export -f run_one budget cd_suite_tmp_new cd_suite_tmp_drop
+export -f run_one budget cd_suite_tmp_new cd_suite_tmp_drop cd_feuille_harnais
 
 # Les dernières suites en cours restent visibles dans les annotations même si le runner
 # est interrompu avant le résumé final.

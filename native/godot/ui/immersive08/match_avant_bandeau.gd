@@ -97,7 +97,8 @@ func _bandeau(next: Dictionary, play: Button, etat: Dictionary, en_page: bool) -
 	ligne.add_child(delegate)
 	_raison = null
 	if not next.is_empty() and not en_page:
-		if play.disabled and not play.tooltip_text.is_empty():
+		var manque := FeuilleMatch.incomplete(_model.get("meta", {}))
+		if play.disabled and not play.tooltip_text.is_empty() and (not manque or play.tooltip_text != FeuilleMatch.infobulle(_model.meta)):
 			_raison = lignes(play.tooltip_text, 13, Charte.IVOIRE_2, 2, false, 500)
 			_raison.name = "MatchKickoffReason"
 			_raison.custom_minimum_size.x = M(260)
