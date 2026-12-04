@@ -242,6 +242,9 @@ budget() {
     # match-direct 370 s (5 tests, 3 carrières), management-france-day-worker 200 s (avant-saison jouée jour par jour) ; assertions inchangées.
     tests/lifecycle-native.cjs|tests/management-france-day-worker.cjs) echo 420s ;;
     tests/match-direct.cjs) echo 600s ;;
+    # Fichier personnalisé retiré (#1549) : carrière Monde, match joué, réinstallation. 159 s en CI sur 180 (run 47313000236),
+    # coupée à 180 s sur #1533 ; limite 300 s (≈ 1,9 fois), contrôles inchangés.
+    tests/pack-repli-monde.cjs) echo 300s ;;
     # Reprise avant le match (#836) : plusieurs carrières Monde rechargées en plein match et matchs rejoués, 83 s en local, 180 s dépassées en CI.
     tests/reprise-avant-match.cjs) echo 600s ;;
     # Journal d’avant l’alignement des rôles du staff (#1512) : une vraie partie chargée cinq fois (fixture), 65 s en local.

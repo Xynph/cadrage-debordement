@@ -12,20 +12,27 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { checkProfileSize } = require('./profile-safety.cjs');
+const { checkProfileSize, createStore } = require('./profile-safety.cjs');
+const { materialize } = require('./model-delta.cjs');
 
 const CAREER_KEYS = ['bdt-v1', 'bdt-backup-v1', 'bdt-before-import', 'bdt-recovery-invalid', 'bdt-backup-development', 'bdt-backup-economy', 'bdt-matchday-pending', 'bdt-exported-at'];
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const SIDE_FILE = name => name === 'donnees-precedentes.json' || /^journal-.*\.jsonl$/.test(name);
 const refusal = message => { throw Error('Carrières : ' + message); };
 
+// Profil refusé par le lecteur du moteur : la cause vient du lecteur (tooLarge, profile-safety.cjs), jamais du texte.
+const refusedProfile = error => {
+  const message = error?.tooLarge ? 'Sauvegarde trop volumineuse : la dernière sauvegarde est conservée.' : 'Sauvegarde illisible : la dernière sauvegarde est conservée.';
+  throw Object.assign(Error(message), { profileRefused: true });
+};
+
 const root = dataDir => path.join(dataDir, 'Carrieres');
-function writeAtomic(target, text) {
+function writeAtomic(target, text, sizeErrorPrefix) {
   const temp = target + '.tmp-' + randomUUID();
   try {
     const fd = fs.openSync(temp, 'wx');
     try { fs.writeFileSync(fd, text); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-    if (path.basename(target) === 'donnees.json') checkProfileSize(temp);
+    if (path.basename(target) === 'donnees.json') checkProfileSize(temp, sizeErrorPrefix);
     fs.renameSync(temp, target);
   } catch (error) {
     try { fs.unlinkSync(temp); } catch {}
@@ -35,8 +42,10 @@ function writeAtomic(target, text) {
 function readProfile(dataDir) {
   const file = path.join(dataDir, 'donnees.json');
   if (!fs.existsSync(file)) return null;
-  const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (saved.protocol !== 1 || !saved.store || typeof saved.store !== 'object' || Array.isArray(saved.store)) refusal('profil illisible ; rien n’a été déplacé.');
+  // Même lecteur que le moteur : plafond du profil, ancienne copie d'avant import relue compactée.
+  let saved;
+  try { saved = JSON.parse(createStore(dataDir).readProfile(file)); } catch (error) { refusedProfile(error); }
+  if (saved?.protocol !== 1 || !saved.store || typeof saved.store !== 'object' || Array.isArray(saved.store)) refusedProfile(null);
   return saved;
 }
 // Résumé lisible d'une carrière (club, saison, journée) depuis son texte enregistré.
@@ -97,7 +106,13 @@ function stash(dataDir) {
   }
   const store = { ...saved.store };
   for (const key of CAREER_KEYS) delete store[key];
-  writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, store }));
+  try {
+    writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, store }), 'Écriture de sauvegarde impossible : ');
+  } catch (error) {
+    // Profil non réécrit : la carrière reste ouverte, sa copie rangée est retirée pour ne pas la dédoubler.
+    try { fs.rmSync(target, { recursive: true, force: true }); } catch {}
+    throw error;
+  }
   for (const name of fs.readdirSync(dataDir)) if (SIDE_FILE(name)) fs.renameSync(path.join(dataDir, name), path.join(target, name));
   return id;
 }
@@ -108,7 +123,9 @@ function restore(dataDir, id) {
   const slot = JSON.parse(fs.readFileSync(path.join(source, 'carriere.json'), 'utf8'));
   if (slot.version !== 1 || slot.id !== id || typeof slot.store?.['bdt-v1'] !== 'string') refusal('carrière rangée illisible ; elle est conservée.');
   const saved = readProfile(dataDir) || { protocol: 1, seed: slot.seed, clock: slot.clock, store: {} };
-  writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, seed: slot.seed, clock: slot.clock, store: { ...saved.store, ...slot.store } }));
+  writeAtomic(path.join(dataDir, 'donnees.json'),
+    JSON.stringify({ ...saved, seed: slot.seed, clock: slot.clock, store: { ...saved.store, ...slot.store } }),
+    'Écriture de sauvegarde impossible : ');
   for (const name of fs.readdirSync(dataDir)) if (SIDE_FILE(name)) fs.unlinkSync(path.join(dataDir, name));
   for (const name of fs.readdirSync(source)) if (SIDE_FILE(name)) fs.renameSync(path.join(source, name), path.join(dataDir, name));
   fs.rmSync(source, { recursive: true });
@@ -127,16 +144,30 @@ function command(request, host) {
   const id = request.id ?? null, payload = request.payload || {}, action = payload.action;
   const base = host.options.dataDir;
   const dataDir = path.resolve(base, path.basename(base) === 'PrototypeGodot' ? '' : 'PrototypeGodot');
-  const describe = () => ({ active: active(dataDir), saved: list(dataDir) });
+  // Profil refusé (trop volumineux, illisible) : aucune carrière ouverte, la liste répond quand même (pas de boucle à l'Accueil).
+  const openCareer = () => { try { return active(dataDir); } catch (error) { if (error.profileRefused) return null; throw error; } };
+  const describe = () => ({ active: openCareer(), saved: list(dataDir) });
   // Modèle joint à chaque réponse : l'interface attend un modèle pour terminer la commande.
   const current = () => ({ ...host.bridge.handle({ id, command: 'snapshot', payload: {} }), careerSlots: describe() });
   try {
-    if (action === 'list') return current();
+    if (action === 'list') {
+      // Sans club en mémoire, la liste part sans modèle : l'interface ne redessine pas l'Accueil, dont la page
+      // « Mes carrières » redemanderait aussitôt la liste (boucle).
+      const snapshot = host.bridge.handle({ id, command: 'snapshot', payload: {} });
+      if (!snapshot.ok || materialize(snapshot).model?.club) return { ...snapshot, careerSlots: describe() };
+      const reply = {};
+      for (const key of Object.keys(snapshot)) reply[key] = snapshot[key];
+      return { ...reply, model: null, careerSlots: describe() };
+    }
     if (action === 'delete') { remove(dataDir, payload.id, payload.confirmed); return current(); }
     if (action !== 'new' && action !== 'open') refusal('action inconnue.');
     if (action === 'open') slotDir(dataDir, payload.id);
     const saved = host.bridge.handle({ id, command: 'save', payload: {} });
-    if (!saved.ok && hasActive(dataDir)) refusal('enregistrement impossible avant de changer de carrière : ' + (saved.error || 'erreur inconnue') + '.');
+    if (!saved.ok && hasActive(dataDir)) {
+      // Vraie cause gardée, sans « Carrières : » ni second deux-points (texte du directeur, 04/12).
+      const cause = (saved.error || 'erreur inconnue').replace('Écriture de sauvegarde impossible : ', '');
+      throw Error('Changement de carrière impossible : ' + cause + (cause.endsWith('.') ? '' : '.'));
+    }
     host.bridge.close();
     let stashed = null;
     try {
@@ -150,7 +181,9 @@ function command(request, host) {
     host.bridge = host.create(host.options);
     return { ...current(), reopened: true };
   } catch (error) {
-    return { id, ok: false, model: null, error: error.message, careerSlots: (() => { try { return describe(); } catch { return { active: null, saved: [] }; } })() };
+    // Profil refusé (illisible, trop volumineux) : les carrières rangées restent listées.
+    const attempt = (read, fallback) => { try { return read(); } catch { return fallback; } };
+    return { id, ok: false, model: null, error: error.message, careerSlots: { active: attempt(() => active(dataDir), null), saved: attempt(() => list(dataDir), []) } };
   }
 }
 module.exports = { CAREER_KEYS, list, active, stash, restore, remove, summarize, command };
