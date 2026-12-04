@@ -127,8 +127,14 @@ func relancer_apres_envoi(enregistre: bool) -> bool:
 	var ancien := missions()
 	var montant: float = await caisse()
 	var carriere: Variant = identite()
-	# Un repérage aux mêmes critères existe déjà. Seule la mission nouvellement enregistrée vaut accusé.
+	# Seule la mission nouvellement enregistrée vaut accusé.
 	if not presser("RecherchePrioriteChoisir_standard" if enregistre else "RecherchePrioriteChoisir_continue"): return false
+	if enregistre:
+		# Retour aux critères de la première mission, encore en cours : la même recherche n'est pas relancée.
+		var identique := bouton("RechercheLancer")
+		if not check(identique != null and identique.disabled, "Relance identique à une mission en cours : envoi désarmé"): return false
+		# Critères qu'aucune mission en cours n'utilise (âge 18-23) : un nouvel envoi est possible.
+		if not presser("RechercheCritere_ageChoisir_1"): return false
 	if not enregistre: app.management_ui.recherche_ciblee.role = "role-invalide"
 	var reception := Callable(app, "_receive_model")
 	var refus := Callable(app, "_failed")
@@ -179,8 +185,14 @@ func rejouer_fin_mission() -> void:
 	var identiques: Array = liste.filter(func(mission: Dictionary) -> bool:
 		return mission.maillot == terminee.maillot and mission.role == terminee.role and mission.priorite == terminee.priorite)
 	if not check(not identiques.is_empty(), "Un autre repérage aux mêmes critères reste en cours"): return
+	# Les repérages aux mêmes critères finissent aussi : rien ne court plus pour ce profil.
+	var finies: Array = identiques.map(func(mission: Dictionary): return mission.id)
+	finies.append(terminee.id)
+	cible.missions = liste.filter(func(mission: Dictionary) -> bool: return mission.id not in finies)
 	for mission: Dictionary in projection.clubLife.regenScouting.missions:
-		if mission.id == terminee.id: mission.status = "done"
+		if mission.id in finies: mission.status = "done"
+	for mission: Variant in projection.get("decisions", {}).get("recruitment", {}).get("missions", []):
+		if mission is Dictionary and mission.get("id") in finies: mission.status = "done"
 	app.model = projection
 	app._render(false)
 	var envoi := bouton("RechercheLancer")

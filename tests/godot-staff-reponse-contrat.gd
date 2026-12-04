@@ -182,7 +182,12 @@ func couper_sans_accuse(reception: Callable, derniere: String) -> bool:
 	var pannes: Array[String] = []
 	var noter := func(message: String) -> void: pannes.append(message)
 	app.bridge.command_failed.connect(noter)
-	var tue: bool = app.bridge.child_pid > 0 and OS.kill(app.bridge.child_pid) == OK
+	# Coupure venue de l'extérieur, comme un vrai plantage : sous Linux, OS.kill de Godot récupère le processus et le pont
+	# interrogerait ensuite un numéro devenu inconnu.
+	var pid: int = app.bridge.child_pid
+	var tue := false
+	if pid > 0:
+		tue = OS.kill(pid) == OK if OS.get_name() == "Windows" else OS.execute("kill", ["-9", str(pid)]) == 0
 	limite = Time.get_ticks_msec() + EngineBridge.STOP_GRACE_MS
 	while (app.bridge.child_pid > 0 or pannes.is_empty()) and Time.get_ticks_msec() < limite:
 		await process_frame
