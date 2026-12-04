@@ -124,7 +124,7 @@ func projections() -> void:
 	app.model=projected;await render()
 	check(texts(named("OfficeFixture")).contains("NEUTRE"),"Terrain neutre présenté explicitement")
 	check(named("OfficeFixtureVenue")==null,"Aucune enceinte du club hôte substituée au terrain neutre inconnu")
-	check(texts(app.root_content).contains("Pack de carrière absent"),"Avertissement du vrai pack manquant conservé")
+	check(not texts(app.root_content).contains("Pack de carrière absent") and named("ImmersivePackWarning") == null,"Aucune alerte de pack au Bureau, même avec une ancienne projection")
 	await capture("bureau-projection-neutre-pack")
 	projected=base.duplicate(true);projected.next=null;projected.calendar=[];projected.messages=[];projected.meta.canAdvanceSeason=true
 	# Le Courrier reflète la Réception (courrier du club, invitations, avis de date, sélections) : pour un vrai courrier vide, toutes ces sources sont vidées.

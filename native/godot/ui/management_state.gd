@@ -140,10 +140,15 @@ static func restore(app:Control,page:Control,kind:String) -> void:
 # Reconstructed nested surfaces require stable names. Structural addresses
 # verify the same control before falling back to a unique explicit name.
 static func reading_snapshot(app: Control) -> Dictionary:
-	var result := {"ui":app.management_ui.duplicate(true), "table_division":app.table_division, "roster_filter":app.roster_filter, "roster_sort":app.roster_sort, "selected_player":app.selected_player, "selected_staff_club":app.selected_staff_club, "full_player":app.get_meta("immersive08_full_player", false), "calendar_table":app.get_meta("calendar_table", false), "scrolls":[], "focus":{}}
+	var result := reading_controls(app)
+	result.merge({"ui":app.management_ui.duplicate(true), "table_division":app.table_division, "roster_filter":app.roster_filter, "roster_sort":app.roster_sort, "selected_player":app.selected_player, "selected_staff_club":app.selected_staff_club, "full_player":app.get_meta("immersive08_full_player", false), "calendar_table":app.get_meta("calendar_table", false)})
 	for key: String in CAREER_DRAFTS: result.ui.erase(key)
 	# Le brouillon peut recevoir son verdict pendant la lecture d'un autre écran.
 	if app.management_ui.get("europe") is Dictionary: result.ui.europe = app.management_ui.europe
+	return result
+
+static func reading_controls(app: Control) -> Dictionary:
+	var result := {"scrolls": [], "focus": {}}
 	if not is_instance_valid(app.root_content): return result
 	_capture_reading_controls(app.root_content, app.root_content, app.get_viewport().gui_get_focus_owner(), result)
 	return result

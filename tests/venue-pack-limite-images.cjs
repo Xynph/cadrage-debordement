@@ -23,8 +23,8 @@ const trop=(manifest,count)=>{
  let message='';
  try{media.analyse(archive({...manifest,assets:Array(count).fill(0)}),champ,undefined,cat);}catch(e){message=e.message;}
  // Sans aucune image le pack est accepté ; avec des images factices, un refus de pack et rien d'autre.
- assert.ok(message.startsWith('Pack refusé : ')||(!message&&count===0),'refus de pack attendu avec '+count+' image(s) : '+message);
- return message==='Pack refusé : listes invalides.';
+ assert.ok(message.startsWith('Fichier refusé : ')||(!message&&count===0),'refus de pack attendu avec '+count+' image(s) : '+message);
+ return message==='Fichier refusé : listes invalides.';
 };
 const limite=manifest=>{let bas=0,haut=100000;assert.ok(!trop(manifest,bas)&&trop(manifest,haut));while(haut-bas>1){const m=(bas+haut)>>1;if(trop(manifest,m))haut=m;else bas=m;}return bas;};
 try{
