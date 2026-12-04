@@ -23,6 +23,10 @@ const horloge=require('./horloge.cjs');
 const actionJournal=require('./action-journal.cjs');
 // Règles des dettes au journal : 0 avant la correction du principal, 1 avec sa première correction.
 const REGLES_DETTES_JOURNAL=2;
+// Règles du marché IA au journal (`vMarche`) : 0 (ligne sans marque, moteur de main) avant l'indemnité plafonnée
+// avant l'arbitrage, le second acheteur examiné et les renouvellements publiés ensemble ; 1 depuis. Posées le temps de chaque ligne
+// rejouée (nativeReglesMarcheJournal, lu par ai-roster-cycle.js, club-directions.cjs et club-budget.cjs).
+const REGLES_MARCHE_JOURNAL=1;
 const {factory:internationalCallups}=require('./international-callups.cjs');
 const factsFile=path.join(__dirname,'player-real-facts.json');
 const playerFactsCatalogue=fs.existsSync(factsFile)?JSON.parse(fs.readFileSync(factsFile,'utf8')):{};
@@ -999,7 +1003,8 @@ function createBridge(options={}){
    poserProgrammeCourant();
   };
   // `w` : séances de la semaine en vigueur au début de la commande (programmeEnVigueur), `contrats` : version des règles
-  // de contrat (economy.js, CONTRACT_RULES_VERSION) reprise au rejeu, `vDettes` : règles financières de la décision.
+  // de contrat (economy.js, CONTRACT_RULES_VERSION) reprise au rejeu, `vDettes` : règles financières de la décision,
+  // `vMarche` : règles du marché IA.
   const versionContrats=run('CONTRACT_RULES_VERSION');
   // Règles de renvoi des entraîneurs IA (club-directions.cjs) : ligne sans marque = règles d'origine (1).
   const versionDirection=run('nativeClubDirections.RULES');
@@ -1009,7 +1014,7 @@ function createBridge(options={}){
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,...(debrief(command,payload)?{bilan:true}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,...(debrief(command,payload)?{bilan:true}:{})};
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -2053,16 +2058,19 @@ function createBridge(options={}){
    // Dettes : une ligne sans marque a été écrite par le moteur de main ; elle se rejoue toujours avec ses règles
    // (régime 0), même si la sauvegarde complète vient d'une version plus récente (retour temporaire sur main).
    const versionAction=a=>Object.hasOwn(a,'vDettes')?a.vDettes:0;
+   // Marché IA : une ligne sans marque a été écrite par le moteur de main ; ses décisions de l'IA suivent les règles de main.
+   const versionMarche=a=>Object.hasOwn(a,'vMarche')?a.vMarche:0;
    const apply=count=>{
     let precedente=null,adapter=true;
     for(let i=0;i<count;i++){
-     const a=actions[i],version=versionAction(a),regime=regimeDe(a);
+     const a=actions[i],version=versionAction(a),regime=regimeDe(a),marche=versionMarche(a);
      // Direction : une ligne sans marque se rejoue avec les règles d'origine (1), celles de main.
      const direction=a.direction===undefined?1:a.direction;
      try{
       if(version!==0&&version!==1&&version!==REGLES_DETTES_JOURNAL)throw Error('version des comptes du journal inconnue');
       if(![-4,-3,-2,-1,1,2,versionContrats].includes(regime))throw Error('version des contrats inconnue');
       if(![1,versionDirection].includes(direction))throw Error('version des règles de direction inconnue');
+      if(marche!==0&&marche!==REGLES_MARCHE_JOURNAL)throw Error('version du marché du journal inconnue');
       ctx.nativeReglesDettesJournal=version;
       // Une nouvelle décision a été prise après migration, éventuellement sans sauvegarde complète entre-temps.
       if(version===REGLES_DETTES_JOURNAL&&precedente!==version)reprendreFinances();
@@ -2070,11 +2078,11 @@ function createBridge(options={}){
       poserAncien(i);seed=a.s>>>0;peek('nativeSectionsFresh=false');projectionCache.clear();
       if(i===0&&regime===-1)run('nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE)');
       if(adapter&&regime>0){run('nativeCorrigerContrats()');adapter=false;}
-      ctx.nativeContractRulesVersion=regime;ctx.nativeDirectionRulesVersion=direction;ctx.nativeJournalReplay=true;
+      ctx.nativeContractRulesVersion=regime;ctx.nativeDirectionRulesVersion=direction;ctx.nativeJournalReplay=true;ctx.nativeReglesMarcheJournal=marche;
       if(a.pauseReprise===true)mettreDirectReprisEnPause();
        handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a);
      }catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;
@@ -2144,6 +2152,7 @@ function createBridge(options={}){
    const contratsAdaptes=run('nativeCorrigerContrats()');
    const kept=reprisePartielle?journal.preserve('non-rejoue'):matchCut!==null?journal.preserve('avant-match'):null;
    journal.reset(loadedSha,actions.slice(0,applied).map((a,i)=>{
+    // vMarche reste absente sur une ligne de main : absente vaut 0 au rejeu suivant.
     const ligne={...a,vDettes:versionAction(a)};
     if(utilise[i]!==undefined)ligne.w=utilise[i];
     return ligne;
