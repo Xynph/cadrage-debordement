@@ -158,10 +158,6 @@ function factory(){
   if(!object(s.staffServices)||s.staffServices.club!==s.club){
    const avant=object(s.staffServices)&&s.staffServices.soinsClub?.club===s.club?s.staffServices.soinsClub.soins:null;
    s.staffServices={version:VERSION,club:s.club,cibles:Object.fromEntries(IDS.map(id=>[id,0])),soins:avant?{...avant}:{},paie:null};
-   // Première cible réglée (ou club retrouvé) après la séance de la semaine : cette séance n'a payé aucun renfort de ce club
-   // au forfait. Reçu vide : la clôture garde chacun dans la paie ordinaire. Journal d'avant staffRecu : reçu absent, comme alors.
-   const monde=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s);
-   if(monde&&s.trained===true&&!globalThis.nativeAncienForfaitStaff&&!globalThis.nativeAncienRecuStaff)s.staffServices.paie={season:s.season,week:week(s),ids:[]};
   }
   return s.staffServices;
  }
@@ -203,7 +199,8 @@ function factory(){
    let v=(soins[p.id]||0)+b;
    if(v>=1){p.injury-=1;v-=1;gagnees++;}
    v=Math.round(v*1000)/1000;
-   if(v>=1){p.injury-=1;v=0;gagnees++;}
+   // Journal d'avant staffRecu : calcul de main exact (fraction gardée telle quelle).
+   if(v>=1&&!globalThis.nativeAncienRecuStaff){p.injury-=1;v=0;gagnees++;}
    if(p.injury>=2&&v>0)gardes[p.id]=v;
   }
   return {gardes,gagnees};

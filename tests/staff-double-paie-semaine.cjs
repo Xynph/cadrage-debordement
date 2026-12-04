@@ -167,25 +167,6 @@ test('Retour dans un club : le renfort médical au forfait soigne, et les cibles
   } finally { h.close(); }
 });
 
-test('Première cible réglée après la séance : le renfort, que la séance n’a pas payé, reste payé en ordinaire', () => {
-  const h = carriere();
-  try {
-    const { run } = h;
-    suivreCloture(run);
-    assert.equal(lire(run, 'S.staffServices ?? null'), null, 'aucune cible réglée avant la séance');
-    h.command('train', { mode: 'normal' });
-    assert.deepEqual(forfaitsPayes(run), [], 'la séance n’a payé aucun renfort');
-    const seance = h.checkpoint();
-    const temoin = cloturer(run); // aucune cible : tout le staff en paie ordinaire
-    h.restore(seance);
-    h.command('staff_services_target', { service: 'coaching', cible: 1 });
-    assert.equal(service(run, 'coaching').enPlus.length, 1, 'un renfort en plus après le premier réglage');
-    const reglage = cloturer(run);
-    console.log(`# premier réglage après la séance : staff ordinaire ${reglage.staff} € (témoin ${temoin.staff} €)`);
-    assert.deepEqual(reglage, temoin, 'le renfort, payé par personne à la séance, reste en paie ordinaire');
-  } finally { h.close(); }
-});
-
 test('Soins : la progression gardée reste valide (arrondi sous une semaine entière, effectif de 100 joueurs)', () => {
   const h = carriere();
   try {
@@ -210,6 +191,27 @@ test('Soins : la progression gardée reste valide (arrondi sous une semaine enti
         soins: Object.fromEntries(Array.from({ length: 80 }, (_, i) => ["j" + i, 0.999])), paie: ${paie} }`);
       assert.doesNotThrow(() => run('nativeSystems.domain("staffServices").validate(S)'), 'état de main, reçu ' + paie);
     }
+  } finally { h.close(); }
+});
+
+test('Soins au rejeu d’un journal de main (sans staffRecu) : calcul de main exact, fraction 0,8999 + 0,1 comprise', () => {
+  const h = carriere();
+  try {
+    const { run } = h;
+    h.command('staff_services_target', { service: 'medical', cible: 1 });
+    assert.equal(service(run, 'medical').bonus.total, 0.1);
+    const blesse = lire(run, 'club().players.find(p => !p.injury).id');
+    const depart = h.checkpoint();
+    const soigner = ancien => {
+      h.restore(depart);
+      run(`club().players.find(p => p.id === ${JSON.stringify(blesse)}).injury = 5; S.staffServices.soins = { ${JSON.stringify(blesse)}: 0.8999 }`);
+      if (ancien) run('globalThis.nativeAncienRecuStaff = true');
+      try { run('nativeSystems.domain("staffServices")._tests.soigner(S)'); } finally { run('delete globalThis.nativeAncienRecuStaff'); }
+      return { blessure: lire(run, `club().players.find(p => p.id === ${JSON.stringify(blesse)}).injury`), soins: lire(run, 'S.staffServices.soins') };
+    };
+    // Main : v = 0,8999 + 0,1 = 0,9999 < 1, aucune semaine gagnée, fraction arrondie gardée (1).
+    assert.deepEqual(soigner(true), { blessure: 5, soins: { [blesse]: 1 } }, 'ancien journal : résultat de main');
+    assert.deepEqual(soigner(false), { blessure: 4, soins: {} }, 'jeu courant : la semaine arrondie est gagnée');
   } finally { h.close(); }
 });
 
@@ -266,5 +268,3 @@ function rejouerAncienJournal(cibleAvant, cibleApres, sens) {
 }
 
 test('Journal d’avant staffRecu : la cible baissée après la séance se rejoue avec l’ancienne paie', () => rejouerAncienJournal(1, 0, 1));
-
-test('Journal d’avant staffRecu : la première cible réglée après la séance se rejoue avec l’ancienne paie', () => rejouerAncienJournal(null, 1, -1));
