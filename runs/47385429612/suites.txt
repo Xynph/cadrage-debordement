@@ -1,0 +1,2 @@
+tests/godot-continuer.cjs
+tests/career-slots.cjs

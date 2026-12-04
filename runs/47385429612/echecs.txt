@@ -1,0 +1,8 @@
+== suites (2) (code 1)
+ERROR: The process 48410 does not exist or is not a child of the calling process.
+ERROR: The process 49228 does not exist or is not a child of the calling process.
+not ok 2 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+  name: 'AssertionError'
+::error file=tests/godot-continuer.cjs::Godot : ECHEC (1), durée 1135 s, limite 2606s
+AssertionError [ERR_ASSERTION]: restauration d’une autre graine : la mémoire de Continuer repart de zéro
+::error file=tests/career-slots.cjs::Godot : ECHEC (1), durée 179 s, limite 300s
