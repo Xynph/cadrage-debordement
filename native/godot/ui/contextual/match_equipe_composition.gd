@@ -309,8 +309,6 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 		l_niv = Notation.lettre_poste(_model, complet, maillot, true)
 		niveau = Notation.texte_note(l_niv) if int(l_niv.bas) >= 0 else ""
 	haut.add_child(_titre("%d ·" % numero, 16, C.IVORY, 700))
-	# Le nom prend la place laissée par le numéro et la pastille (ronde ou double « C-/C », plus large) : trop long,
-	# il finit par « … » (entier dans la mini-fiche et la fiche) ; la pastille reste toujours dans la carte.
 	# Nom TOUJOURS entier (décision de Léo, 04/12/2026) : jamais de « … » ; s'il manque de place, sa police baisse.
 	var nom := _nom_joueur(id, nom_court(str(joueur.get("name", ""))), 16, "TeamBenchName", 0.0, C.font(700))
 	# Conteneur nu : il pose lui-même la largeur calculée du nom (un Control laissait le lien reprendre sa largeur, un
