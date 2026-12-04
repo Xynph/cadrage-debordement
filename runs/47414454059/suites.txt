@@ -1,0 +1,6 @@
+tests/frontrow.cjs
+tests/match-rules.cjs
+tests/rugby.cjs
+tests/banc-huit-definitifs.cjs
+tests/stats-second-jaune.cjs
+tests/stats-entracte-ancien-direct-worker.cjs

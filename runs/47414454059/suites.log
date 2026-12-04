@@ -1,0 +1,30 @@
+::group::tests/frontrow.cjs
+{"passed":true,"checks":["all three specialist roles","next-scrum timing","ten actual playing minutes","cover outside tactical quota","temporary nominated-player lock","uncontested 8-a-side consequences","12-13-14 red-card matrix","return to contested scrums","nominated player already reused","both teams","reload/import during carence","hostile front-row data","version-seven fixture preserved"]}
+CD_CPU_PROFILE suite=tests/frontrow.cjs user_s=1.53 system_s=0.08 wall_s=1.71 cpu_pct=94% max_rss_kb=164568
+PASS tests/frontrow.cjs (2 s)
+::endgroup::
+::group::tests/match-rules.cjs
+{"passed":true,"checks":["four returns independent of unused bench","twelve tactical changes","quota reload/import","ten actual playing minutes and halftime","second yellow and twenty-minute boundary","red replacement outside tactical quota","permanent red","AI restoration","hostile rule snapshots","legacy live fixture preservation"]}
+CD_CPU_PROFILE suite=tests/match-rules.cjs user_s=0.92 system_s=0.08 wall_s=0.75 cpu_pct=133% max_rss_kb=152660
+PASS tests/match-rules.cjs (1 s)
+::endgroup::
+::group::tests/rugby.cjs
+{"passed":true,"simulationSample":250,"averageCombinedScore":57.028,"strongSideWinRate":0.956,"seasons":2,"checks":["23-player eligibility","front-row specialists","substitution limits","tactical re-entry","yellow card expiry","live save restoration","v1 migration incl halftime","training injury cover","same engine AI and live","league and playoffs"]}
+CD_CPU_PROFILE suite=tests/rugby.cjs user_s=52.74 system_s=2.20 wall_s=48.17 cpu_pct=114% max_rss_kb=263088
+PASS tests/rugby.cjs (48 s)
+::endgroup::
+::group::tests/banc-huit-definitifs.cjs
+Huit définitifs, aucun retour tactique, remplacement du rouge après vingt minutes.
+CD_CPU_PROFILE suite=tests/banc-huit-definitifs.cjs user_s=25.19 system_s=0.97 wall_s=20.25 cpu_pct=129% max_rss_kb=1623004
+PASS tests/banc-huit-definitifs.cjs (20 s)
+::endgroup::
+::group::tests/stats-second-jaune.cjs
+Feuille de match : 2e jaune compté comme jaune, joueur exclu définitivement
+CD_CPU_PROFILE suite=tests/stats-second-jaune.cjs user_s=26.11 system_s=0.81 wall_s=20.92 cpu_pct=128% max_rss_kb=1370752
+PASS tests/stats-second-jaune.cjs (21 s)
+::endgroup::
+::group::tests/stats-entracte-ancien-direct-worker.cjs
+Ancien direct, lecteur du worker : l’entracte compte le rouge de 20 minutes comme un jaune.
+CD_CPU_PROFILE suite=tests/stats-entracte-ancien-direct-worker.cjs user_s=52.93 system_s=3.34 wall_s=46.05 cpu_pct=122% max_rss_kb=2685272
+PASS tests/stats-entracte-ancien-direct-worker.cjs (46 s)
+::endgroup::
