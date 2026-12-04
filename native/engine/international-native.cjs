@@ -42,6 +42,9 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   const worldDay = () => run('CDWorldCareer.calendarToday(S)');
   const ended = () => peek("S.phase==='ended'");
   const nextOpening = () => run('CDWorldCareer.nextOpening(S)');
+  // Saison du club close, sélection en attente de la prochaine ouverture : « saison suivante » grisée (project,
+  // canAdvanceSeason) et récap de fin de saison inaccessible, donc non calculé (season-recap.cjs). Seule source de la règle.
+  const attenteReouverture = (date = peek('S?.national?.career?.date??null')) => date !== null && !!ended() && date < nextOpening();
   const role = profile => manager.managerRole(profile?.role);
   const isNationalOnly = () => peek('S?.national?.role?.club===false');
   // Joueurs de tous les clubs vus par les sélections. Le texte de l'expression sert aussi à la mémoire de la projection
@@ -386,7 +389,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     if (Array.isArray(model.international.mail)) model.international.mail = model.international.mail.map(mail => offerMail(mail,jobs));
     const { date, current, managedClub } = out;
     if (ended()) {
-      const waiting = date < nextOpening();
+      const waiting = attenteReouverture(date);
       if (waiting) model.meta.canAdvanceSeason=false;
       model.meta.calendarToday=date;
       model.meta.calendarCadence={day:(new Date(date+'T00:00:00Z').getUTCDay()+6)%7,matchReady:false,canAdvance:waiting&&!current};
@@ -548,5 +551,5 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return withTables(edition);
   }
 
-  return { initialize, validate, advance, checkSeason, command, project, isNationalOnly, read, calendarOverride, archivedEdition };
+  return { initialize, validate, advance, checkSeason, command, project, isNationalOnly, read, calendarOverride, archivedEdition, attenteReouverture };
 };

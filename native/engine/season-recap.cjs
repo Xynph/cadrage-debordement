@@ -282,6 +282,9 @@ module.exports=function nativeSeasonRecapFactory(){
   // Récap à l'arrêt de fin de saison, null ailleurs (et pour un sélectionneur sans club : S.club reste l'ancien club). `club(id)` : résumé de club du model ({id,name,abbr,color,presentation}).
   project(m,club){
    if(!S||S.phase!=='ended'||S.live||S.national?.role?.club===false)return null;
+   // Sélection en attente de la prochaine ouverture : « saison suivante » grisée, récap inaccessible ; ni récap ni solde
+   // clos (copie de la bascule, ≈ 3 s) ces jours-là. Même règle que canAdvanceSeason (international-native.cjs).
+   if(typeof nativeSaisonEnAttente==='function'&&nativeSaisonEnAttente())return null;
    const own=S.clubs[S.club];
    const cloture=typeof budgetBilanCloture==='function'?budgetBilanCloture():null;
    // Mémoire : même carrière (objet S), même saison, semaine et historique ; plus les rares données qui bougent encore à
