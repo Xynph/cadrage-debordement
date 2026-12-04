@@ -1,0 +1,85 @@
+::group::tests/a2r-audit-intersaison-monde.cjs
+TAP version 13
+# Subtest: Monde : l’audit d’intersaison rapproche l’apport A2R versé à la bascule
+ok 1 - Monde : l’audit d’intersaison rapproche l’apport A2R versé à la bascule
+  ---
+  duration_ms: 27259.363313
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27264.101569
+CD_CPU_PROFILE suite=tests/a2r-audit-intersaison-monde.cjs user_s=32.86 system_s=1.21 wall_s=28.02 cpu_pct=121% max_rss_kb=1720280
+PASS tests/a2r-audit-intersaison-monde.cjs (28 s)
+::endgroup::
+::group::tests/world-finance-flow-audit.cjs
+TAP version 13
+# Subtest: Every managed club reconciles to the euro, every week, under the season budget
+ok 1 - Every managed club reconciles to the euro, every week, under the season budget
+  ---
+  duration_ms: 277237.419649
+  type: 'test'
+  ...
+# Subtest: Interclub transfer fees are traced outside the weekly billing and match the recorded accord
+ok 2 - Interclub transfer fees are traced outside the weekly billing and match the recorded accord
+  ---
+  duration_ms: 0.477798
+  type: 'test'
+  ...
+# Subtest: Isolated replay of the real billing preserves RNG and results; one extra wage costs what the budget says
+ok 3 - Isolated replay of the real billing preserves RNG and results; one extra wage costs what the budget says
+  ---
+  duration_ms: 0.116968
+  type: 'test'
+  ...
+# Subtest: A constructed week with billing and an accord reconciles
+ok 4 - A constructed week with billing and an accord reconciles
+  ---
+  duration_ms: 1.035474
+  type: 'test'
+  ...
+# Subtest: Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow
+ok 5 - Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow
+  ---
+  duration_ms: 2.464453
+  type: 'test'
+  ...
+# Subtest: A constructed interseason reconciles closing, owner loan, facilities, dividend, renewals, formation fees and JIFF
+ok 6 - A constructed interseason reconciles closing, owner loan, facilities, dividend, renewals, formation fees and JIFF
+  ---
+  duration_ms: 1.459531
+  type: 'test'
+  ...
+# Subtest: Interseason flows without their own record, or a loan the owner did not grant, stay unknown
+ok 7 - Interseason flows without their own record, or a loan the owner did not grant, stay unknown
+  ---
+  duration_ms: 1.778452
+  type: 'test'
+  ...
+# Subtest: Reinvested surpluses are replayed as one line per project, same total, only when the club invests this season
+ok 8 - Reinvested surpluses are replayed as one line per project, same total, only when the club invests this season
+  ---
+  duration_ms: 0.489463
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 277256.719218
+CD_CPU_PROFILE suite=tests/world-finance-flow-audit.cjs user_s=306.13 system_s=14.99 wall_s=277.62 cpu_pct=115% max_rss_kb=2927196
+PASS tests/world-finance-flow-audit.cjs (278 s)
+::endgroup::
+::group::tests/world-finance-flow-audit-intersaison.cjs
+::error file=tests/world-finance-flow-audit-intersaison.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
