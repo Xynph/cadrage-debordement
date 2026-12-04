@@ -3,7 +3,7 @@
 // Coefficients fictifs et limites, sans nouvelle loi ni tirage aleatoire.
 const V69_PLANS=Object.freeze({
  neutre:{label:'Lecture ouverte',desc:'Aucune specialisation : conserver la polyvalence.'},
- pack:{label:'Cibler les avants',desc:'Insister au pres contre le pack adverse ; moins de preparation pour le large.'},
+ pack:{label:'Cibler les avants',desc:'Insister au pres contre les avants adverses ; moins de preparation pour le large.'},
  espaces:{label:'Cibler les espaces',desc:'Exploiter les duels de passe et vitesse ; moins de preparation pour le jeu au pres.'},
  couverture:{label:'Fermer le large',desc:'Anticiper les attaques et proteger les espaces ; couverture moins adaptee au jeu au pres.'}
 });

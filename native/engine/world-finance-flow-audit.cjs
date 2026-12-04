@@ -132,7 +132,9 @@ function reconcile(before, after, trace) {
 //   aiRosterContracts, aiRosterRecruitmentWeek     indemnités des renouvellements et recrutements déclarés par la
 //                              même fonction (événements d'effectif) ;
 //   calIANouvelAccord          accords conclus (accordsIA) ; settle : indemnités de formation (formationFees) ;
-//   closeSeason                fonds JIFF et amendes EQP de la saison close (jiff.results).
+//   closeSeason                fonds JIFF et amendes EQP de la saison close (jiff.results) ;
+//   a2rEcheances               apport de l'actionnaire exigé par l'A2R, versé au verdict de la bascule (décision
+//                              passée à « versé » pendant la commande, montant de la décision).
 // Tout autre flux, ou une dette qui bouge autrement (intérêts d'une dette de crise…), laisse le club « unknown ».
 const added = (b, a, key) => { const seen = new Set((b[key] || []).map(x => JSON.stringify(x))); return (a[key] || []).filter(x => !seen.has(JSON.stringify(x))); };
 const DEBT_FLOWS = ['pretAccorder', 'worldPrepareRenewalLiquidity', 'worldNewSeason'];
@@ -161,6 +163,8 @@ function reconcileInterseason(before, after, trace) {
         expected:sum(replay.ecritures.map(e => e.amount))};
     }
     const upgradeCost = sum(upgrades.filter(u => u.id === c.id).map(u => u.cost));
+    const a2rAvant = before.a2r?.[c.id], a2rApres = after.a2r?.[c.id];
+    const a2rVerse = a2rApres?.apport === 'verse' && a2rAvant?.apport !== 'verse' ? a2rApres.montant : 0;
     const flows = {
       budgetCloturer:{expected:closing ? closing.expected : null, observed:cashBy('budgetCloturer')},
       worldPrepareRenewalLiquidity:{expected:debtBy('worldPrepareRenewalLiquidity'), observed:cashBy('worldPrepareRenewalLiquidity')},
@@ -171,12 +175,14 @@ function reconcileInterseason(before, after, trace) {
       calIANouvelAccord:{expected:sum(accords.map(a => (a.vendeurId === c.id ? a.montant : 0) - (a.acheteurId === c.id ? a.montant : 0))), observed:cashBy('calIANouvelAccord')},
       settle:{expected:sum(fees.map(f => (f.to === c.id ? f.amount : 0) - (f.from === c.id ? f.amount : 0))), observed:cashBy('settle')},
       closeSeason:{expected:sum(jiff.filter(x => x.clubId === c.id).map(x => (x.bonus || 0) - (x.fine || 0))), observed:cashBy('closeSeason')},
+      a2rEcheances:{expected:a2rVerse, observed:cashBy('a2rEcheances')},
     };
     for (const f of Object.values(flows)) f.matched = f.expected === f.observed;
     // Prêt de l'actionnaire (club-owner.cjs) : seul un propriétaire prêteur transforme l'apport en prêt, dans la limite
     // de ce qu'il accorde (accorder, rejoué sur le prêt en cours) ; l'encours enregistré doit être celui du rejeu.
     const lender = !!closing && closing.apport > 0 && owner.preteur(c.id, capture.args.compte.type);
-    const granted = lender ? owner.accorder(before.prets?.[c.id] ?? null, closing.apport, before.budgetSeason, capture.args.compte.enveloppe) : null;
+    // Règles courantes des dettes : le prêt est borné au versement réel, comme dans le moteur.
+    const granted = lender ? owner.accorder(before.prets?.[c.id] ?? null, closing.apport, before.budgetSeason, capture.args.compte.enveloppe, capture.args.reglesDettes >= 2) : null;
     const loan = {expected:granted ? granted.prete : 0, observed:debtBy('pretAccorder'), lender};
     if (granted?.prete > 0 && !same(after.prets?.[c.id], granted.pret)) loan.recordMismatch = true;
     loan.matched = loan.expected === loan.observed && !loan.recordMismatch;

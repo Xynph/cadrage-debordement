@@ -242,6 +242,9 @@ budget() {
     # match-direct 370 s (5 tests, 3 carrières), management-france-day-worker 200 s (avant-saison jouée jour par jour) ; assertions inchangées.
     tests/lifecycle-native.cjs|tests/management-france-day-worker.cjs) echo 420s ;;
     tests/match-direct.cjs) echo 600s ;;
+    # Fichier personnalisé retiré (#1549) : carrière Monde, match joué, réinstallation. 159 s en CI sur 180 (run 47313000236),
+    # coupée à 180 s sur #1533 ; limite 300 s (≈ 1,9 fois), contrôles inchangés.
+    tests/pack-repli-monde.cjs) echo 300s ;;
     # Reprise avant le match (#836) : plusieurs carrières Monde rechargées en plein match et matchs rejoués, 83 s en local, 180 s dépassées en CI.
     tests/reprise-avant-match.cjs) echo 600s ;;
     # Journal d’avant l’alignement des rôles du staff (#1512) : une vraie partie chargée cinq fois (fixture), 65 s en local.
@@ -256,6 +259,9 @@ budget() {
     # Entrées dans les 22 (#824) : un match Monde complet joué au worker (81 projections) ; 180 s dépassées en CI
     # sur les PR #837 et #841 (17/11) ; assertions inchangées.
     tests/match-zone22.cjs) echo 600s ;;
+    # Écrans du match (#1533) : carrières Monde et reprises répétées ; 83 s et 108 s en local, les deux coupées à 180 s en CI
+    # (run 47316344583) ; limite 300 s, contrôles inchangés.
+    tests/bilan-validation-monde.cjs|tests/reprise-direct-coupures-multiples.cjs) echo 300s ;;
     # Multiplex de la journée (16/11) : trois carrières Monde, matchs joués en direct jusqu'au bout, 234 s en local sous charge.
     # 20/11 : 323 à 362 s en local (barème V3), 600 s dépassées en CI sur main (run 44755683874) et sur la PR #1057 ; budget ≈ 2,5 fois.
     tests/multiplex-direct.cjs) echo 900s ;;

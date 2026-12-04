@@ -22,7 +22,7 @@ const STATUTS = ['titulaire', 'rotation', 'reserviste', 'jeune'];
 const ADDED_ID = /^pack:[a-z0-9][a-z0-9-]{0,39}$/;
 const MAX_ADDED = 300, MAX_PER_CLUB = 12;
 const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
-function ensure(ok, message) { if (!ok) throw Error('Pack refusé : talents : ' + message); }
+function ensure(ok, message) { if (!ok) throw Error('Fichier refusé : talents : ' + message); }
 function keys(v, allowed, what) { ensure(object(v) && Object.keys(v).every(k => allowed.includes(k)), what + ' : champ non autorisé.'); }
 function raise(v, what) {
   ensure(Array.isArray(v) && v.length === 2 && Number.isInteger(v[0]) && v[0] >= 0 && v[0] <= 10 &&
