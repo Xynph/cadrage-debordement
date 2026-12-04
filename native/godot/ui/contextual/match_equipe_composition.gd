@@ -311,37 +311,34 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	haut.add_child(_titre("%d ·" % numero, 16, C.IVORY, 700))
 	# Le nom prend la place laissée par le numéro et la pastille (ronde ou double « C-/C », plus large) : trop long,
 	# il finit par « … » (entier dans la mini-fiche et la fiche) ; la pastille reste toujours dans la carte.
-	var nom := _nom_joueur(id, nom_court(str(joueur.get("name", ""))), 16, "TeamBenchName", 104, C.font(700))
-	var cadre_nom := Control.new()
+	# Nom TOUJOURS entier (décision de Léo, 04/12/2026) : jamais de « … » ; s'il manque de place, sa police baisse.
+	var nom := _nom_joueur(id, nom_court(str(joueur.get("name", ""))), 16, "TeamBenchName", 0.0, C.font(700))
+	# Conteneur nu : il pose lui-même la largeur calculée du nom (un Control laissait le lien reprendre sa largeur, un
+	# HBox reportait celle du nom sur la carte) et sa largeur minimale ne dépend pas du nom.
+	var cadre_nom := Container.new()
 	cadre_nom.name = "TeamBenchNameFrame"
 	cadre_nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre_nom.clip_contents = true
 	cadre_nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var naturel := nom.get_combined_minimum_size()
-	if nom.custom_minimum_size.x > 0.0: naturel.x = minf(naturel.x, nom.custom_minimum_size.x) # plafond de 104 unités
-	cadre_nom.custom_minimum_size = Vector2(minf(naturel.x, px(36)), naturel.y)
-	nom.custom_minimum_size.x = 0.0
+	cadre_nom.custom_minimum_size = Vector2(minf(naturel.x, px(48)), naturel.y)
+	# Largeur posée à la main (police réduite) : le bouton ne doit pas garder sa largeur minimale d'avant la réduction.
 	if nom is Button: (nom as Button).clip_text = true
-	elif nom is Label: (nom as Label).clip_text = true
 	var complet_nom := str(nom.get("text"))
 	nom.accessibility_name = complet_nom
 	var police: Font = nom.get_theme_font("font")
 	var base := nom.get_theme_font_size("font_size")
 	cadre_nom.add_child(nom)
-	cadre_nom.resized.connect(func() -> void:
+	cadre_nom.sort_children.connect(func() -> void:
 		if not is_instance_valid(nom) or cadre_nom.size.x <= 1.0: return
-		# Comme la fenêtre joueur du direct : la police baisse jusqu'aux trois quarts pour que le nom tienne en entier ;
-		# au-delà seulement, il est coupé avec « … ».
 		var place := cadre_nom.size.x - 1.0
 		var corps := base
-		while corps > maxi(12, roundi(base * 0.75)) and police.get_string_size(complet_nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > place: corps -= 1
-		var texte := complet_nom
-		while texte.length() > 1 and police.get_string_size(texte if texte == complet_nom else texte + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > place: texte = texte.left(-1)
+		while corps > 8 and police.get_string_size(complet_nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > place: corps -= 1
 		nom.add_theme_font_size_override("font_size", corps)
-		nom.set("text", texte if texte == complet_nom else texte + "…")
 		var h := nom.get_combined_minimum_size().y
-		nom.size = Vector2(minf(police.get_string_size(str(nom.get("text")), HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x + 2.0, cadre_nom.size.x), h)
-		nom.position = Vector2(0.0, roundf((cadre_nom.size.y - h) / 2.0)))
+		var w := minf(police.get_string_size(complet_nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x + 2.0, cadre_nom.size.x)
+		nom.custom_minimum_size = Vector2(w, 0.0)
+		cadre_nom.fit_child_in_rect(nom, Rect2(0.0, roundf((cadre_nom.size.y - h) / 2.0), w, h)))
 	haut.add_child(cadre_nom)
 	if not niveau.is_empty():
 		# Lettre du staff dans une pastille à sa couleur (comme l'Effectif), jamais le chiffre du moteur.
@@ -355,7 +352,20 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 		haut.add_child(badge)
 	if choisi: haut.add_child(_coche(14))
 	mots.add_child(haut)
-	mots.add_child(_coupe(_texte(str(joueur.get("pos", "")), 12, C.MUTED)))
+	# Poste entier s'il tient, sinon son sigle de feuille de match (« 2L », « DM »… comme le direct), jamais « … ».
+	var poste_complet := str(joueur.get("pos", ""))
+	var poste := _texte(poste_complet, 12, C.MUTED)
+	poste.name = "TeamBenchPost"
+	poste.clip_text = true
+	poste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	poste.custom_minimum_size.x = 1.0
+	poste.accessibility_name = poste_complet
+	poste.resized.connect(func() -> void:
+		if not is_instance_valid(poste) or poste.size.x <= 1.0: return
+		var police_poste: Font = poste.get_theme_font("font")
+		var large := police_poste.get_string_size(poste_complet, HORIZONTAL_ALIGNMENT_LEFT, -1, poste.get_theme_font_size("font_size")).x > poste.size.x
+		poste.text = load("res://ui/contextual/match_between_outils.gd").poste_court(poste_complet) if large else poste_complet)
+	mots.add_child(poste)
 	# Disponibilité : pastille (icône + un mot) ; poste choisi : le marqueur (✓ au poste vert, ◐ dépanne orange,
 	# ✕ hors poste rouge) prend sa place pour un disponible ; puis les minutes jouées.
 	var ligne_etat := _h(5)
@@ -376,6 +386,10 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 			break
 	rangee.add_child(mots)
 	tuile.custom_minimum_size.y = maxf(px(72), rangee.get_combined_minimum_size().y + px(16))
+	# La carte (un bouton, pas un conteneur) ne suit pas seule son contenu : hauteur recalculée dès que les textes
+	# prennent leur vraie taille dans la fenêtre, sinon « ✓ Prêt » passait sous la carte du dessous (04/12/2026).
+	rangee.minimum_size_changed.connect(func() -> void:
+		if is_instance_valid(tuile) and is_instance_valid(rangee): tuile.custom_minimum_size.y = maxf(px(72), rangee.get_combined_minimum_size().y + px(16)))
 	tuile.tooltip_text = "%d · %s · %s\n%s%s" % [numero, str(joueur.get("pos", "")), str(joueur.get("name", "")), dispo.aide, ("\n" + info) if not info.is_empty() else ""]
 	# Indisponible (blessé, choc, carton, déjà sorti, plus de changement) : visible, estompé, on ne peut pas le choisir.
 	if (not eligible and not choisi) or indisponible: tuile.modulate.a = 0.4

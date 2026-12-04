@@ -472,7 +472,39 @@ func direct() -> void:
 		await poser(12)
 		await mesurer(fenetre, "Match · Équipe", {"TeamBenchLevel": "Match · banc"})
 		mesurer_medaillons(fenetre)
+		contenu_dans_cartes(fenetre, "Match · banc")
+		for b: Control in cartes_banc(fenetre):
+			verifier_poste(b)
+			var lien := b.find_child("TeamBenchName", true, false) as Button
+			if lien != null: verifier(lien.text == str(lien.accessibility_name) and not lien.text.ends_with("…"), "Match · banc @ %s : nom « %s » entier" % [resolution, lien.text])
 	await banc_incertain(fenetre)
+
+## Tout le contenu d'une carte de remplaçant (nom, poste, « ✓ Prêt », minutes) reste dans sa carte : rien ne passe
+## sous la carte du dessous (défaut vu le 04/12 à 1280 × 720 : « ✓ Prêt » à moitié caché).
+func contenu_dans_cartes(fenetre: Control, etape: String) -> void:
+	var cartes := cartes_banc(fenetre)
+	verifier(not cartes.is_empty(), "%s @ %s : cartes du banc" % [etape, resolution])
+	for b: Control in cartes:
+		var carte := b.get_global_rect()
+		var bas := carte.position.y
+		var pire := ""
+		for n: Node in b.find_children("*", "Control", true, false):
+			var c := n as Control
+			if not c.is_visible_in_tree() or c.size.y <= 0.0: continue
+			var r := c.get_global_rect()
+			if r.end.y > bas:
+				bas = r.end.y
+				pire = str(c.name)
+		verifier(bas <= carte.end.y + 0.5, "%s @ %s : contenu de %s dans sa carte (bas %.1f, « %s », carte jusqu'à %.1f)" % [etape, resolution, b.name, bas, pire, carte.end.y])
+
+## Poste du remplaçant : entier s'il tient, sinon son sigle (« 2L »), jamais « … » ni rogné.
+func verifier_poste(b: Control) -> void:
+	var poste := b.find_child("TeamBenchPost", true, false) as Label
+	verifier(poste != null, "Match · banc @ %s : poste de %s" % [resolution, b.name])
+	if poste == null: return
+	var complet := str(poste.accessibility_name)
+	var largeur := poste.get_theme_font("font").get_string_size(poste.text, HORIZONTAL_ALIGNMENT_LEFT, -1, poste.get_theme_font_size("font_size")).x
+	verifier(not poste.text.ends_with("…") and largeur <= poste.size.x + 1.0 and (poste.text == complet or poste.text.length() <= 3), "Match · banc @ %s : poste « %s » (de « %s ») entier ou en sigle (%.0f px dans %.0f px)" % [resolution, poste.text, complet, largeur, poste.size.x])
 
 ## Cartes des remplaçants (TeamBench16 … TeamBench23), pas leurs liens de nom.
 func cartes_banc(fenetre: Control) -> Array:
@@ -507,15 +539,17 @@ func banc_incertain(fenetre: Control) -> void:
 			var lien := b.find_child("TeamBenchName", true, false) as Control
 			var nom := lien.get_global_rect() if lien != null else Rect2()
 			verifier(r.position.x >= carte.position.x and r.end.x <= carte.end.x - 2.0, "Match · banc incertain @ %s : pastille « %s » entière dans la carte %s (pastille %.0f-%.0f, carte %.0f-%.0f)" % [resolution, str(badge.get_meta("lettre", "")), b.name, r.position.x, r.end.x, carte.position.x, carte.end.x])
-			verifier(nom.size == Vector2.ZERO or nom.end.x <= r.position.x, "Match · banc incertain @ %s : le nom ne passe pas sous la pastille (%s)" % [resolution, b.name])
-			# Nom entier, ou raccourci avec « … » : jamais des lettres rognées par le bord (« BLACKB »).
+			verifier(nom.size == Vector2.ZERO or nom.end.x <= r.position.x, "Match · banc incertain @ %s : le nom ne passe pas sous la pastille (%s : nom %.1f-%.1f « %s » corps %d, cadre %.1f, pastille dès %.1f ; bouton %s min %s mini %s échelle %s)" % [resolution, b.name, nom.position.x, nom.end.x, str(lien.get("text")) if lien != null else "", lien.get_theme_font_size("font_size") if lien != null else 0, (lien.get_parent() as Control).size.x if lien != null else 0.0, r.position.x, str(lien.size) if lien != null else "", str(lien.custom_minimum_size) if lien != null else "", str(lien.get_minimum_size()) if lien != null else "", str(lien.get_global_transform().get_scale()) if lien != null else ""])
+			# Nom TOUJOURS entier (décision de Léo, 04/12) : jamais « … » ni lettres rognées ; poste entier ou son sigle.
 			if lien is Button:
 				var bouton := lien as Button
 				var largeur := bouton.get_theme_font("font").get_string_size(bouton.text, HORIZONTAL_ALIGNMENT_LEFT, -1, bouton.get_theme_font_size("font_size")).x
-				verifier(largeur <= bouton.size.x + 1.0 and nom.end.x <= carte.end.x, "Match · banc incertain @ %s : nom « %s » entier ou finissant par « … » (texte %.0f px dans %.0f px)" % [resolution, bouton.text, largeur, bouton.size.x])
-				verifier(bouton.text == str(bouton.accessibility_name) or bouton.text.ends_with("…"), "Match · banc incertain @ %s : nom raccourci marqué « … » (« %s »)" % [resolution, bouton.text])
+				var cadre_nom := bouton.get_parent() as Control
+				verifier(bouton.text == str(bouton.accessibility_name) and not bouton.text.ends_with("…") and largeur <= cadre_nom.size.x + 1.0, "Match · banc incertain @ %s : nom « %s » entier (texte %.0f px, place %.0f px)" % [resolution, bouton.text, largeur, cadre_nom.size.x])
+			verifier_poste(b)
 		verifier(doubles >= 4, "Match · banc incertain @ %s : notes doubles au banc (%d)" % [resolution, doubles])
 		await mesurer(fenetre, "Match · banc incertain", {"TeamBenchLevel": "Match · banc incertain"})
+		contenu_dans_cartes(fenetre, "Match · banc incertain")
 
 func executer() -> void:
 	await taille(Vector2i(1920, 1080))
