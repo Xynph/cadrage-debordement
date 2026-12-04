@@ -1,0 +1,6 @@
+tests/aide-relegation-rejeu-main.cjs
+tests/aide-relegation-prevision-reprise.cjs
+tests/aide-relegation-reliquat.cjs
+tests/reprise-prolongations-staff-monde.cjs
+tests/courrier-mise-au-plancher.cjs
+tests/rejeu-journal-accord.cjs
