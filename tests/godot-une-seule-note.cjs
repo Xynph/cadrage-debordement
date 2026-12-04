@@ -2,7 +2,7 @@
 // Une seule note, jamais deux (décision de Léo du 04/12/2026 : « c'est pas grave si le staff connait mal le joueur c'est
 // normal »). Le vrai moteur crée une carrière Monde (club 102) en qualités « En fourchette » (staff qui connaît mal nos
 // joueurs au début) et l'amène au jour de match ; le vrai Godot (tests/godot-une-seule-note.gd) ouvre l'Effectif, la
-// Composition, la carte joueur, la mini-fiche, la fiche joueur et celle d'un joueur observé par nos recruteurs : aucune note double nulle
+// Composition, la carte joueur, la mini-fiche, la fiche joueur et la recherche ciblée (joueurs observés par nos recruteurs) : aucune note double nulle
 // part, la même lettre partout, des tris sur la lettre affichée.
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');

@@ -2,7 +2,7 @@ extends SceneTree
 ## Une seule note, jamais deux (décision de Léo du 04/12/2026 : « c'est pas grave si le staff connait mal le joueur c'est
 ## normal »). Carrière Monde réelle en qualités « En fourchette » (staff qui connaît mal nos joueurs les premières
 ## semaines), préparée par tests/godot-une-seule-note.cjs, vrai moteur, vrai Godot :
-##  - Effectif, Composition, fiche joueur, mini-fiche, carte joueur, fiche d'un joueur d'un autre club observé par nos recruteurs :
+##  - Effectif, Composition, fiche joueur, mini-fiche, carte joueur, recherche ciblée (joueurs d'autres clubs observés par nos recruteurs) :
 ##    aucune pastille en deux moitiés, aucune note « B/B+ » (méta ou texte), des lettres bien présentes ;
 ##  - même lettre partout : pour chaque joueur, la lettre du résumé (tris, textes) = celle de la pastille du Niveau,
 ##    Potentiel jamais sous le Niveau montré ;
@@ -74,7 +74,7 @@ func capture(nom: String, v: Vector2i) -> void:
 	root.get_texture().get_image().save_png(chemin)
 	print("NOTE_UNIQUE_CAPTURE ", chemin)
 
-func captures(joueur: String, observe: String) -> void:
+func captures(joueur: String) -> void:
 	DirAccess.make_dir_recursive_absolute(sortie)
 	for v: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
 		root.size = v
@@ -86,9 +86,13 @@ func captures(joueur: String, observe: String) -> void:
 		await capture("composition", v)
 		app.navigation_controller.open_entity({"kind": "player", "id": joueur})
 		await capture("fiche-joueur", v)
-		if observe != "":
-			app.navigation_controller.open_entity({"kind": "player", "id": observe})
-			await capture("fiche-joueur-observe", v)
+		await ouvrir_recherche()
+		await capture("recherche-ciblee-observes", v)
+
+func ouvrir_recherche() -> void:
+	load("res://ui/immersive08/recherche_ciblee.gd").demander(app, "Centre")
+	app._navigate("Recrutement")
+	await poser(24)
 
 ## Même lettre partout, tris sur la lettre : pour tous nos joueurs et ceux de l'autre club affiché.
 func coherence(joueurs: Array, notre: bool, groupe: String, minimum := 10) -> void:
@@ -140,13 +144,15 @@ func executer() -> void:
 	await poser(16)
 	sans_double(app.root_content, "Fiche joueur")
 	# Joueurs des autres clubs observés de loin par nos recruteurs (mission lancée par le .cjs) : lettre unique partout,
-	# et leur fiche joueur sans note double.
+	# et leur liste à l'écran sans note double.
 	var observes := observes_de_loin(app.model, {})
 	coherence(observes, false, "Joueurs observés de loin (%d)" % observes.size(), 3)
-	if not observes.is_empty():
-		app.navigation_controller.open_entity({"kind": "player", "id": str(observes[0].id)})
-		await poser(16)
-		sans_double(app.root_content, "Fiche d'un joueur observé (%s)" % str(observes[0].get("name", "")))
-	if sortie != "" and DisplayServer.get_name() != "headless": await captures(joueur, str(observes[0].id) if not observes.is_empty() else "")
+	# Leur liste à l'écran : la recherche ciblée du Recrutement, au poste cherché par nos recruteurs (centre).
+	await ouvrir_recherche()
+	var recherche := app.find_child("RechercheTerrain", true, false) as Control
+	verifier(recherche != null and recherche.is_visible_in_tree(), "recherche ciblée ouverte")
+	# Fenêtre de la recherche (terrain, critères, liste des pistes) : fond parent du terrain.
+	if recherche != null: sans_double(recherche.get_parent(), "Recherche ciblée (joueurs observés)")
+	if sortie != "" and DisplayServer.get_name() != "headless": await captures(joueur)
 	print("NOTE_UNIQUE_RAPPORT ", JSON.stringify({"controles": controles, "echecs": echecs}))
 	quit(0 if echecs.is_empty() else 1)
