@@ -212,8 +212,14 @@ function createBridge(options={}){
   const obsoleteStore=values=>obsoleteText(values?.['bdt-v1'])&&obsoleteCopies(values);
   let changed=false;
   // Journal d'actions en attente, lié à l'empreinte du profil lu : réécrire le profil le rendrait étranger (décisions
-  // confirmées perdues). Les secours d'anciens modes d'une carrière Monde attendent alors un démarrage sans journal.
-  const pendingJournal=!!journal&&(()=>{try{const status=journal.read(loadedSha).status;return status!=='absent'&&status!=='vide';}catch{return true;}})();
+  // confirmées perdues). Les secours d'anciens modes d'une carrière Monde attendent alors que le journal soit repris.
+  // Démarrage sans journal (CD_JOURNAL=0) : le journal du disque attend toujours son profil, il est lu de même.
+  const pendingJournal=(()=>{try{
+   const reader=journal||actionJournal.createJournal(dataDir);
+   if(!reader.exists())return false;
+   const status=reader.read(journal?loadedSha:createHash('sha256').update(fs.readFileSync(file)).digest('hex')).status;
+   return status!=='absent'&&status!=='vide';
+  }catch{return true;}})();
   const activeObsolete=legacyEdition(active)&&obsoleteCopies(store);
   if(activeObsolete){for(const key of [...CAREER_STATE_KEYS,...CAREER_SIDE_KEYS])delete store[key];changed=true;}
   else if(!pendingJournal)for(const key of CAREER_STATE_KEYS.slice(1))if(obsoleteText(store[key])){delete store[key];changed=true;}
