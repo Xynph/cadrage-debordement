@@ -186,7 +186,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut creation; then
     mkdir -p "$cap/creation"
     phase "captures création (choix du club, options de carrière ; 1080p)" captures-creation.log \
-      env CD_REPRISE_UI_GRAPHICS=1 CD_REPRISE_UI_OUTPUT="$cap/creation" node --test tests/godot-reprise.cjs
+      env CD_CREATION_DA_CAPTURES="$cap/creation" node --test tests/godot-creation-da.cjs
   fi
   if veut centre; then
     mkdir -p "$cap/centre"
