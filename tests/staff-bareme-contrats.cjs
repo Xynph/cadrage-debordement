@@ -70,6 +70,64 @@ test('C19b 1 — reprendre un forfait sans identifiants avant de signer le renfo
   } finally { h.fermer(); }
 });
 
+// Sauvegarde d’avant les forfaits faite entre la séance et la clôture : le reçu de séance n’a pas d’identifiants et
+// le contrat signé cette semaine est à l’ancien tarif (sans barème). Le montant de la séance dit si le renfort l’a touché.
+const ANCIENS_TARIFS = { coach: 500, assistant: 350, formation: 300, scout: 250, analyst: 250, medical: 400, fitness: 300, support: 200 };
+function ancienneSignature(apresSeance) {
+  const h = harnais();
+  try {
+    const { id, forfait } = renfortCoaching(h);
+    if (!apresSeance) engager(h, id);
+    h.call('train', { mode: 'normal' });
+    if (apresSeance) engager(h, id);
+    h.run(`delete S.staffServices.paie.ids;
+      for (const c of S.staffEmployment.contracts) { delete c.wageBasis; c.salary = ${JSON.stringify(ANCIENS_TARIFS)}[c.role]; }
+      S.staffEmployment.policy = 'voluntary-role-wages-v1';`);
+    h.call('save');
+    h.recharger();
+    const seance = h.lire('S.ledger.filter(e => e.title.includes("postes en plus")).map(e => e.amount)');
+    h.call('finish_round');
+    return { forfait, seance, paiements: h.lire('S.staffEmployment.payments') };
+  } finally { h.fermer(); }
+}
+
+test('C19b 5 — ancienne sauvegarde : renfort signé après la séance, payé une seule fois cette semaine', () => {
+  const { forfait, seance, paiements } = ancienneSignature(true);
+  console.log(JSON.stringify({ seance, paiements }));
+  assert.deepEqual(seance, [-forfait], 'la séance a payé son forfait');
+  assert.deepEqual(paiements, [], 'pas de salaire en plus pour la semaine déjà payée par la séance');
+});
+
+test('C19b 6 — ancienne sauvegarde : renfort signé avant la séance, payé par son contrat', () => {
+  const { seance, paiements } = ancienneSignature(false);
+  console.log(JSON.stringify({ seance, paiements }));
+  assert.deepEqual(seance, [], 'la séance ne l’a pas payé');
+  assert.equal(paiements.length, 1, 'payé une fois par son contrat');
+  assert.ok(paiements[0].amount > 0);
+});
+
+test('Règle C — retour au club : le renfort médical sous contrat soigne comme l’écran l’affiche', () => {
+  const h = harnais();
+  try {
+    const medical = h.lire('nativeSystems.domain("staffServices").project().services.find(s => s.id === "medical")');
+    assert.ok(medical.surnombre.length, 'Toulouse dispose d’un médical en surnombre');
+    h.call('staff_services_target', { service: 'medical', cible: 1 });
+    h.commande('enable');
+    const id = medical.surnombre[0];
+    engager(h, id);
+    // Réglage des services fait entre-temps dans un autre club (état des services remis à ce club-là), puis retour.
+    h.run('S.staffServices.club = S.club + 1');
+    const soins = h.lire('nativeSystems.domain("staffServices").bonus("soins")');
+    assert.ok(soins > 0, 'l’écran affiche le bonus de soins du renfort sous contrat');
+    const blesse = h.lire('club().players.find(p => !p.injury).id');
+    h.run(`club().players.find(p => p.id === ${JSON.stringify(blesse)}).injury = 5`);
+    h.call('train', { mode: 'normal' });
+    const gagne = h.lire(`S.staffServices?.club === S.club ? S.staffServices.soins[${JSON.stringify(blesse)}] ?? 0 : 0`);
+    console.log(JSON.stringify({ soins, gagne }));
+    assert.equal(gagne, soins, 'la séance applique ce bonus de soins');
+  } finally { h.fermer(); }
+});
+
 test('C19b 2 — même forfait de renfort dans Staff, Finances et le contrat', () => {
   const h = harnais();
   try {

@@ -136,7 +136,10 @@ function factory(){
   if(!recu)return false;
   if(recu.ids)return recu.ids.includes(c.staffId);
   // Reçu ancien sans identifiants : la nouvelle signature du renfort prend effet à la paie suivante.
-  return !globalThis.nativeAncienForfaitStaff&&!!c.wageBasis?.forfait&&c.startSeason===s.season&&c.startWeek===week(s);
+  if(globalThis.nativeAncienForfaitStaff)return false;
+  if(c.wageBasis?.forfait)return c.startSeason===s.season&&c.startWeek===week(s);
+  // Contrat à l'ancien tarif signé après la séance de la semaine : déjà payé par elle (montant de la séance).
+  return c.clubId===s.club&&c.startSeason===s.season&&c.startWeek===week(s)&&globalThis.CDStaffServices.payeParSeance(s,c.staffId);
  }
  function payrollForecast(s,clubId){
   let hebdo=0,dejaAuForfait=0,forfaitAPayer=0;

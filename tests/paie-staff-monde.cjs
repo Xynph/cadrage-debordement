@@ -368,6 +368,57 @@ test('Monde : journal mélangé sans rappel, puis sauvegarde et export/import', 
   }
 });
 
+test('Monde : une séance d’avant les forfaits rejouée paie comme la même séance relue d’une ancienne sauvegarde', () => {
+  // Le moteur d’avant ne notait pas qui la séance avait payé (reçu sans « ids ») : rejouer sa séance au journal doit
+  // donner le même reçu que la relire d’une sauvegarde, sinon un renfort signé ensuite n’est pas payé pareil.
+  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-forfait-ancien-'));
+  const sauvee = path.join(racine, 'sauvee'), reprise = path.join(racine, 'reprise');
+  let jeu = ouvrirPaie(sauvee);
+  const suite = j => {
+    const { run } = j.bridge.vm;
+    const service = lire(run, 'nativeSystems.domain("staffServices").project().services.find(s => s.id === "coaching")');
+    j.call('staff_services_target', { service: service.id, cible: 2 });
+    const { context, own } = lire(run, 'nativeSystems.domain("staffEmployment").project()');
+    j.call('staff_employment_enable', { context, confirmed: true });
+    const second = lire(run, 'nativeSystems.domain("staffServices").project().services.find(s => s.id === "coaching").enPlus[1]');
+    const { salary } = own.find(p => p.id === second);
+    j.call('staff_employment_adopt', { context, confirmed: true, staffId: second, salary });
+    j.call('finish_round');
+    return etatPaie(run);
+  };
+  try {
+    jeu.call('new_career', { mode: 'world-champ', club: TOULOUSE });
+    const { run } = jeu.bridge.vm;
+    run('delete S.clubMeetings');
+    const coaching = lire(run, 'nativeSystems.domain("staffServices").project().services.find(s => s.id === "coaching")');
+    assert.ok(coaching.surnombre.length >= 2, 'deux entraîneurs en surnombre à Toulouse');
+    jeu.call('staff_services_target', { service: 'coaching', cible: 1 });
+    jeu.call('save');
+    jeu.call('train', { mode: 'normal' });
+    // Journal d’avant : séance sans aucun repère de paie.
+    const fichier = copierProfil(sauvee, reprise);
+    const lignes = fs.readFileSync(fichier, 'utf8').trimEnd().split('\n').map(l => JSON.parse(l));
+    assert.deepEqual(lignes.filter(a => a.c).map(a => a.c), ['train']);
+    for (const a of lignes) { delete a.paieStaffMonde; delete a.staffWage; delete a.staffForfait; }
+    fs.writeFileSync(fichier, lignes.map(a => JSON.stringify(a)).join('\n') + '\n');
+    // Sauvegarde d’avant : même séance, reçu sans identifiants.
+    run('delete S.staffServices.paie.ids');
+    jeu.call('save');
+    jeu.bridge.close();
+    jeu = ouvrirPaie(sauvee);
+    const recuSauve = lire(jeu.bridge.vm.run, 'S.staffServices.paie');
+    const attendu = suite(jeu);
+    jeu.bridge.close();
+    jeu = ouvrirPaie(reprise);
+    assert.equal(jeu.call('snapshot').meta.autosave.notice.replayed, 1);
+    assert.deepEqual(lire(jeu.bridge.vm.run, 'S.staffServices.paie'), recuSauve, 'même reçu de séance');
+    assert.deepEqual(suite(jeu), attendu, 'même paie du renfort signé ensuite');
+  } finally {
+    jeu.bridge.close();
+    fs.rmSync(racine, { recursive: true, force: true });
+  }
+});
+
 test('Monde : une ancienne séance au journal couvre une adoption et une clôture marquées', () => {
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-forfait-journal-'));
   const reprise = path.join(racine, 'reprise');
