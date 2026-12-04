@@ -29,3 +29,25 @@ test('Monde : coût d’observation sans contrat au forfait, staff parcouru une 
     assert.ok(sans.cout > 0);
   } finally { jeu.fermer(); fs.rmSync(dataDir, { recursive: true, force: true }); }
 });
+
+test('Monde : la visibilité du recrutement calcule le coût d’observation une fois par vue, pas une fois par joueur', () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-cout-vue-'));
+  const jeu = ouvrir({ dataDir, hebdomadaire: true, testVm: true, leanModel: true });
+  const avant = globalThis.CDStaffServices;
+  try {
+    creer(jeu, 0);
+    const S = jeu.bridge.vm.run('S');
+    // Le coût d'observation lit le bonus du staff, qui parcourt tout le staff (x14 par match avec un renfort au forfait).
+    let appels = 0;
+    globalThis.CDStaffServices = { coutObservation: () => { appels++; return 5000; } };
+    const vue = require('../native/engine/player-knowledge.cjs').factory().visibility(S);
+    const joueurs = Object.keys(vue).length;
+    console.log(JSON.stringify({ appels, joueurs }));
+    assert.ok(joueurs > 1000);
+    assert.equal(appels, 1, 'coût d’observation calculé ' + appels + ' fois pour ' + joueurs + ' joueurs');
+    assert.equal(Object.values(vue).find(v => v.scouting).scouting.cost, 5000);
+  } finally {
+    if (avant === undefined) delete globalThis.CDStaffServices; else globalThis.CDStaffServices = avant;
+    jeu.fermer(); fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
