@@ -2,9 +2,11 @@
 // Composition « comme FM » (03/12/2026), partie 4/12 : suites tests/feuille-fm*.cjs, aides dans helpers/feuille-fm-commun.cjs.
 const { test } = require('node:test');
 const { assert, createHash, M, skipMatchTalk, ventes, mutations, VIDE, run, lire, feuille, jeunes, creer, monde, JOUR_DU_MATCH, SANS_PILIER_GAUCHE, TEMOIN_MESSAGES } = require('./helpers/feuille-fm-commun.cjs');
+const P = require('./helpers/carrieres-preparees.cjs');
 
-test('Manuel, League One : impasse de quota, feuille déclarée complète et le staff complète au coup d’envoi', () => monde({ hebdomadaire: true }, jeu => {
-  M.jusquAuMatch(jeu, creer(jeu, 'manuel', 70));
+test('Manuel, League One : impasse de quota, feuille déclarée complète et le staff complète au coup d’envoi', () => monde({ hebdomadaire: true, dataDir: P.copie('league-one') }, jeu => {
+  // Club 70 en « Je fais moi-même », mené une fois par lot au jour de son premier match (16 semaines) puis rouvert.
+  assert.ok(jeu.call('snapshot').next, 'jour du premier match');
   assert.equal(lire(jeu, 'CDWorldJapanQuota.activeClub(S,S.club)'), true, 'club qui inscrit ses joueurs');
   run(jeu, JOUR_DU_MATCH + 'S.trained=true;');
   // A-1 disponibles ramenés à 13 (première ligne épargnée) : la feuille en exige 14 au moins, 6 B/C au plus.

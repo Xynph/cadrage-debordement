@@ -2,9 +2,11 @@
 // Composition « comme FM » (03/12/2026), partie 5/12 : suites tests/feuille-fm*.cjs, aides dans helpers/feuille-fm-commun.cjs.
 const { test } = require('node:test');
 const { assert, createHash, M, skipMatchTalk, ventes, mutations, VIDE, run, lire, feuille, jeunes, creer, monde, JOUR_DU_MATCH, SANS_PILIER_GAUCHE, TEMOIN_MESSAGES } = require('./helpers/feuille-fm-commun.cjs');
+const P = require('./helpers/carrieres-preparees.cjs');
 
-test('Manuel, League One : impasse de quota et poste impossible ensemble, jamais de carrière bloquée', () => monde({ hebdomadaire: true }, jeu => {
-  M.jusquAuMatch(jeu, creer(jeu, 'manuel', 70));
+test('Manuel, League One : impasse de quota et poste impossible ensemble, jamais de carrière bloquée', () => monde({ hebdomadaire: true, dataDir: P.copie('league-one') }, jeu => {
+  // Club 70 en « Je fais moi-même », mené une fois par lot au jour de son premier match (16 semaines) puis rouvert.
+  assert.ok(jeu.call('snapshot').next, 'jour du premier match');
   run(jeu, JOUR_DU_MATCH + 'S.trained=true;');
   run(jeu, `{const c=club(),ids=CDWorldJapanQuota.registrationIds(S,c);
     const a1=c.players.filter(p=>!p.injury&&ids.has(p.id)&&CDWorldJapanQuota.classified(S,p).category==='A-1');

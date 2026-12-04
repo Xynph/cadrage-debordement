@@ -7,16 +7,26 @@
 //  *-match : même réglage, partie enregistrée en plein match délégué (composition confiée au staff pour ce match),
 //            comme l'écrivait une version précédente du jeu (sans l'état d'avant le coup d'envoi).
 // Sortie : une ligne JSON {feuille:[23 ids], delegation:{…}, live}.
+// Préparation unique (tests/helpers/carrieres-preparees.cjs) : cas « depart » = la carrière menée au jour du match puis
+// enregistrée, sans réglage ; `--depuis-depart` : <dossier> contient déjà cette carrière, rouverte au lieu d'être rejouée.
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const [racine, dossier, cas] = process.argv.slice(2);
+const depuisDepart = process.argv.includes('--depuis-depart');
 const enMatch = cas.endsWith('-match');
 // Écriture en plein match d'une version précédente : la reprise avant le coup d'envoi éteinte.
 if (enMatch) process.env.CD_REPRISE_AVANT_MATCH = '0';
 const M = require(path.resolve(racine, 'tests/helpers/carriere-monde.cjs'));
 const jeu = M.ouvrir({ dataDir: dossier, testVm: true });
 try {
-  let model = M.jusquAuMatch(jeu, M.creer(jeu, 102));
+  if (cas === 'depart') {
+    const depart = M.jusquAuMatch(jeu, M.creer(jeu, 102));
+    assert.ok(depart.next, 'jour du match');
+    jeu.call('save');
+    return; // module CommonJS : fin du script, `finally` ferme le jeu
+  }
+  let model = depuisDepart ? jeu.call('snapshot') : M.jusquAuMatch(jeu, M.creer(jeu, 102));
+  if (depuisDepart) assert.ok(model.next && model.meta.calendarCadence?.matchReady, 'carrière de départ rouverte au jour du match');
   model = jeu.call('auto_lineup');
   assert.equal(model.selection.valid, true, 'feuille complète avant le trou');
   if (cas.startsWith('durable')) jeu.call('set_delegation', { key: 'lineup', enabled: true });

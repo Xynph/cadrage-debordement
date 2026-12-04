@@ -37,7 +37,13 @@ function partieAncienne(cas) {
     return JSON.parse(fs.readFileSync(path.join(pretes, cas + '.json'), 'utf8'));
   }
   const base = process.env.CD_FEUILLE_BASE;
-  if (!base) console.log('Sans CD_FEUILLE_BASE : partie sans réglage créée par le harnais de ce dépôt (même forme).');
+  if (!base) {
+    // Parties créées par le harnais de ce dépôt (même forme), préparées une fois par lot (helpers/carrieres-preparees.cjs).
+    console.log('Sans CD_FEUILLE_BASE : partie sans réglage créée par le harnais de ce dépôt (même forme), préparée une fois.');
+    const prep = require('./carrieres-preparees.cjs').preparer('anciennes');
+    fs.cpSync(path.join(prep, cas), dossier, { recursive: true });
+    return JSON.parse(fs.readFileSync(path.join(prep, cas + '.json'), 'utf8'));
+  }
   fs.mkdirSync(dossier);
   const r = spawnSync(process.execPath, ['--max-old-space-size=4096', path.join(__dirname, 'ancienne-partie.cjs'), base || RACINE, dossier, cas], { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 });
   assert.equal(r.status, 0, r.stderr);

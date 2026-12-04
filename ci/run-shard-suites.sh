@@ -48,6 +48,11 @@ trap cleanup EXIT
 mkdir -p "$work/logs" "$work/running"
 : > "$work/results.md"
 export CD_SHARD_WORK="$work"
+# Composition « comme FM » (03/12/2026) : carrières coûteuses de ses suites (semaines jouées avant le premier match,
+# saison entière) préparées une fois pour le lot, avant les suites et hors de leur délai, puis rouvertes par chacune
+# (tests/helpers/carrieres-preparees.cjs). Rien à faire si le lot n'en contient pas ; un échec n'arrête rien.
+export CD_FEUILLE_PREP="$work/feuille-prep"
+node "$root/scripts/preparer-carrieres-feuille.cjs" "$list" || echo "::warning::Préparation des carrières de la composition en échec : les suites la referont."
 
 # Délais : budgets ci-dessous tels quels (surcharge : CD_SHARD_BUDGET_PCT). Variable non
 # exportée : les suites lancées (dont tests/ci-godot-runner.cjs) n'en héritent pas.
