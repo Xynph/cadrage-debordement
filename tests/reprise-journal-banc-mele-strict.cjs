@@ -21,7 +21,9 @@ try {
     }
     assert.ok(model.meta.calendarToday > '2027-05-30', 'journées jouées jusqu’au retour');
     const lignes = fs.readFileSync(createJournal(path.join(jeu.dataDir, 'PrototypeGodot')).file, 'utf8')
-      .split('\n').filter(Boolean).map(l => JSON.parse(l));
+      .split('\n').filter(Boolean).map(l => JSON.parse(l))
+      // Seule l'en-tête du journal ({base, journal}) est écartée : toutes les lignes d'action sont gardées.
+      .filter(l => typeof l.c === 'string' || !(typeof l.base === 'string' && Object.keys(l).length === 2));
     return { lignes, seed: jeu.bridge.vm.seed(), tout: hashTout(jeu) };
   });
   assert.equal(partie.notice?.alert, false, partie.notice?.text);
