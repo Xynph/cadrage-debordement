@@ -114,7 +114,11 @@ function factory(){
  function payesParSeance(s,clubId){
   if(!s?.worldMode||globalThis.nativeAncienForfaitStaff||globalThis.nativeAncienRecuStaff)return null;
   const recu=recuSemaine(s,clubId);
-  return recu&&Array.isArray(recu.ids)?new Set(recu.ids):null;
+  if(!(recu&&Array.isArray(recu.ids)))return null;
+  // Renforts sous contrat au forfait encore tenus : payés par leur contrat, jamais par la séance ni par la paie ordinaire.
+  const ids=new Set(recu.ids);
+  if(clubId===s.club)for(const id of verrous(s).keys())ids.add(id);
+  return ids;
  }
  function forfaitForecast(s,clubId){
   const hebdo=clubId===s.club&&s.worldMode&&!globalThis.nativeAncienForfaitStaff&&actif(s)&&!aucuneCible(s)?salaireSemaine(s):0;

@@ -194,6 +194,33 @@ test('Soins : la progression gardée reste valide (arrondi sous une semaine enti
   } finally { h.close(); }
 });
 
+test('Renfort sous contrat au forfait : la clôture des semaines suivantes le laisse hors de la paie ordinaire, comme main', () => {
+  const h = carriere();
+  try {
+    const { run } = h;
+    suivreCloture(run);
+    h.command('staff_services_target', { service: 'coaching', cible: 1 });
+    const renfort = service(run, 'coaching').enPlus[0];
+    run(`{ const { context, own } = nativeSystems.domain('staffEmployment').project();
+      nativeSystems.execute('staff_employment_enable', { context, confirmed: true });
+      const p = own.find(p => p.id === ${JSON.stringify(renfort)});
+      nativeSystems.execute('staff_employment_adopt', { context, confirmed: true, staffId: p.id, salary: p.salary }); }`);
+    assert.equal(lire(run, `S.staffEmployment.contracts.find(c => c.staffId === ${JSON.stringify(renfort)}).wageBasis.forfait`), 'coaching');
+    h.week(1);
+    h.command('train', { mode: 'normal' });
+    assert.deepEqual(lire(run, 'S.staffServices.paie.ids'), [], 'la séance ne paie pas le renfort : son contrat le paie');
+    const seance = h.checkpoint();
+    const branche = cloturer(run);
+    h.restore(seance);
+    // Calcul de main exact à la clôture : retrait des postes en plus du moment (journal sans staffRecu).
+    run('globalThis.nativeAncienRecuStaff = true');
+    let main;
+    try { main = cloturer(run); } finally { run('delete globalThis.nativeAncienRecuStaff'); }
+    console.log(`# renfort sous contrat au forfait, semaine suivante : fonctionnement ${branche.fonctionnement} € (main ${main.fonctionnement} €), staff ${branche.staff} € (main ${main.staff} €)`);
+    assert.deepEqual(branche, main, 'clôture identique à main');
+  } finally { h.close(); }
+});
+
 test('Soins au rejeu d’un journal de main (sans staffRecu) : calcul de main exact, fraction 0,8999 + 0,1 comprise', () => {
   const h = carriere();
   try {
