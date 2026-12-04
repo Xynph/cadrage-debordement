@@ -17,6 +17,16 @@ function compress(text) {
   return zlib.gzipSync(Buffer.from(text, 'utf8'), { level: LEVEL }).toString('base64');
 }
 
+// Lecteur natif des anciens profils, avant la création de la VM (y compris le menu des carrières).
+function compressChampBeforeImport(text) {
+  if (typeof text !== 'string') return text;
+  const fs = require('node:fs'), path = require('node:path');
+  const core = path.join(__dirname, 'core');
+  const saves = require(path.join(fs.existsSync(core) ? core : path.resolve(__dirname, '../../dist'), 'saves.js'));
+  const { marker } = require('./world-champ-extension.json');
+  return saves.compressChampBeforeImport(text, compress, marker);
+}
+
 // `limit` : taille maximale (octets UTF-8) du texte décompressé ; la décompression s'arrête dès qu'elle la dépasse.
 function inflate(data, limit) {
   if (typeof data !== 'string' || data.length === 0) throw Error('Contenu compressé absent.');
@@ -40,4 +50,4 @@ function install(ctx) {
   return ctx;
 }
 
-module.exports = { compress, inflate, install, LEVEL };
+module.exports = { compress, compressChampBeforeImport, inflate, install, LEVEL };

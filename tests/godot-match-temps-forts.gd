@@ -448,6 +448,8 @@ func scoring(view: Control) -> void:
 	var fin := int(OS.get_environment("CD_SCORE_MINUTES")) if OS.get_environment("CD_SCORE_MINUTES").is_valid_int() else 30
 	var deadline := Time.get_ticks_msec() + (int(OS.get_environment("CD_SCORE_LIMITE")) if OS.get_environment("CD_SCORE_LIMITE").is_valid_int() else 900) * 1000
 	var reprise := false
+	var relance_arret := 0
+	var arret_vu := 0
 	var sonde := 0
 	var avant := 0
 	var apres := 0
@@ -465,6 +467,20 @@ func scoring(view: Control) -> void:
 		if not reprise and not app.waiting and regie.etat != regie.JEU:
 			reprise = true
 			if app.model.live.paused: app._command("pause", {"paused": false})
+		# Arrêt-décision (carton, remplacement forcé) : le match attend le manager. Comme lui, le vrai bouton « Reprendre le
+		# match » (il valide d'abord le choix du staff s'il y en a un). Un arrêt sans bouton utilisable est un blocage : échec.
+		if regie.arret.is_empty() or not bool(app.model.live.paused): arret_vu = 0
+		elif not app.waiting:
+			if arret_vu == 0: arret_vu = Time.get_ticks_msec()
+			var bouton: Button = regie.between.find_child("MatchBetweenStopResume", true, false)
+			if bouton != null and bouton.is_visible_in_tree() and not bouton.disabled:
+				if Time.get_ticks_msec() > relance_arret:
+					print("Arrêt repris, minute ", app.model.live.minute, " : ", regie.arret)
+					relance_arret = Time.get_ticks_msec() + 2000
+					bouton.pressed.emit()
+			elif Time.get_ticks_msec() - arret_vu > 60000:
+				check(false, "Arrêt de jeu sans « Reprendre le match » utilisable : " + str(regie.arret))
+				break
 		if regie.etat == regie.INTER and regie.phase != "liaison" and regie.tf.is_empty() == false and regie._retenu.is_empty():
 			var direct: Array = app.model.live.get("direct", {}).get("score", app.model.live.get("score", [0, 0]))
 			var differe: Array = regie.between.score_differe()
@@ -1455,7 +1471,7 @@ func player_path() -> Array:
 		regie = view.regie
 		journal = regie.suivi
 	await command("pause", {"paused": false})
-	# Fin de match : le dernier temps fort, puis le débrief, puis le retour au club.
+	# Fin de match : le dernier temps fort, puis le débrief, puis la validation au bilan.
 	deadline = Time.get_ticks_msec() + 400000
 	while Time.get_ticks_msec() < deadline and talk().get("phase") != "post":
 		await process_frame
@@ -1469,7 +1485,18 @@ func player_path() -> Array:
 		director.view._continue(true)
 		await wait_command()
 		await settle()
-		check(app.model.get("live") == null and not director.active(), "Le débrief validé rend la main au club")
+		var bilan_visible: bool = await until(func():
+			var direct := surface()
+			return direct != null and is_instance_valid(direct.apres_match) and direct.apres_match.is_visible_in_tree(), 120000)
+		check(bilan_visible and not app.model.get("meta", {}).get("calendarCadence", {}).get("resultConfirmed", false), "Le bilan est visible avant la validation")
+		if bilan_visible:
+			var valider := surface().apres_match.find_child("ApresMatchValider", true, false) as Button
+			check(valider != null and valider.is_visible_in_tree() and not valider.disabled, "Le bilan propose de valider le résultat")
+			if valider != null:
+				valider.pressed.emit()
+				await wait_command()
+				await settle()
+		check(app.model.get("live") == null and not director.active(), "Le résultat validé rend la main au club")
 		check(app.root_content.is_visible_in_tree(), "L'écran du club revient après le match")
 	# Le son du stade suit l'image : chaque réaction part pendant le plan qu'elle accompagne.
 	var expected := {"stadium-try": ["try"], "stadium-goal": ["goal", "transformation"], "stadium-miss": ["miss", "transformation"]}

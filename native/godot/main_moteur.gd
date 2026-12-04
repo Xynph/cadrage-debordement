@@ -20,6 +20,7 @@ const MainDialogues = preload("res://main_dialogues.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const FicheClub = preload("res://ui/immersive08/club_sheet_canvas.gd")
+const AccueilPages = preload("res://ui/immersive08/accueil_pages.gd")
 const ManagerPlanning = preload("res://ui/manager_planning.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
@@ -37,6 +38,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	# A queued action can replace last_command below; keep this response's identity.
 	var received_command: String = m.last_command
 	var response_ok: bool = m.bridge.last_response_ok
+	var retour_creation: bool = response_ok and received_command == "pack_select" and m.pending_route == "Création" and AccueilPages.depuis_creation(m)
 	# `reopened` vaut aussi vrai quand le moteur repart sans carrière (« Nouvelle carrière »).
 	var sauvegarde_ouverte: bool = (response_ok and received_command == "career_slots"
 		and m.bridge.last_response_reopened and value.get("club") is Dictionary)
@@ -86,9 +88,13 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		FicheClub.invalidate(m, [int(loan.from), int(loan.to)] if loan.has("from") and loan.has("to") else [])
 	if m.model.get("meta", {}).get("catalogue") is Array:
 		m.catalogue = m.model.meta.catalogue.duplicate(true)
+	# Les panneaux du direct peuvent survivre à la panne ; leurs commandes appartenaient à l’ancien moteur.
+	if received_command == "snapshot" and m._reconnexion_en_cours:
+		m._reconnexion_en_cours = false
+		if response_ok and is_instance_valid(m.contextual_director): m.contextual_director.oublier_demandes_match()
 	m.waiting = false
 	if SeasonPreparation.is_advance(received_command): SeasonPreparation.show_pending(m, false)
-	m.connection_error = false
+	if m.bridge.child_pid > 0 and not m.bridge._stopping: m.connection_error = false
 	if m._has_career():
 		m.accent = Color("106d43") if Immersive.Selections.nation_only(m.model) else Color(G.identity(m.model.club).get("color", "#d43e47"))
 	if not m.export_path.is_empty() and not m._write_export():
@@ -140,6 +146,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var contextual_handled: bool = is_instance_valid(m.contextual_director) and m.contextual_director.sync(received_command, response_ok)
 	if contextual_handled:
 		pass
+	elif retour_creation:
+		AccueilPages.fermer(m)
 	elif m.last_command == "tick" and m.route not in ["Accueil", "Création"]:
 		m._update_live_bar()
 		if m.route == "Bureau": Immersive.Office.update_live_card(m)
@@ -153,6 +161,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			m.match_screen.update_frame(m.model)
 		# Changement d'écran, de boîte de réception, de carrière ou avance du calendrier : toujours le rendu complet.
 		else: m._refresh_after_response(response_ok, reset_career_ui or mentorat_affecte or coque_change or pret_actualise or m.route != route_before or not reception_id.is_empty() or received_command in ["next_season", "finish_round", "advance_day", CareerProgression.CONTINUE_COMMAND] or SeasonPreparation.is_advance(received_command))
+	if response_ok and received_command == "epcr_preview": Immersive.EuropePage.recevoir_modele(value, m)
 	if m.bridge.last_response_ok:
 		if is_instance_valid(m.status):
 			m.status.text = m._status_line_text()
@@ -208,6 +217,9 @@ static func decision_due(value: Dictionary, ok: bool) -> bool:
 
 static func send_command(m: Control, command: String, payload: Dictionary, target_route: String) -> bool:
 	if m.closing: return false
+	if m.connection_error or m.bridge.child_pid <= 0 or m.bridge._stopping:
+		if command == "league_benchmark": m.management_ui.erase("league_benchmark_requested")
+		return false
 	# Courrier obligatoire en attente : aucune avance (jour, avance jusqu'à l'événement), le courrier s'ouvre à la place.
 	if command in ["advance_until_event", "advance_day"] and ActionObligatoire.ouvrir(m, m.model): return false
 	if m.waiting:
@@ -363,11 +375,14 @@ static func refuse_action(m: Control, message: String) -> void:
 
 static func failed(m: Control, message: String) -> void:
 	ManagerPlanning.solder_hypothese(m, false)
+	var moteur_arrete: bool = m.bridge.child_pid <= 0 or m.bridge._stopping
+	if moteur_arrete and m.connection_error: return
 	m.command_wait_overlay.dismiss()
 	if is_instance_valid(m.continue_progress): m.continue_progress.dismiss()
 	if is_instance_valid(m.soundscape): m.soundscape.notify_error()
 	if m.decision_feedback != null: m.decision_feedback.complete(m.last_command, false, m.model)
 	m.waiting = false
+	if m.last_command == "epcr_preview": Immersive.EuropePage.recevoir_echec(message, m)
 	# Requête refusée : une fiche cliquée pendant l'attente n'est pas ouverte après coup.
 	if is_instance_valid(m.navigation_controller): m.navigation_controller._differee = []
 	if SeasonPreparation.is_advance(m.last_command): SeasonPreparation.show_pending(m, false)
@@ -376,7 +391,8 @@ static func failed(m: Control, message: String) -> void:
 	if m.queued_action.get("optimistic") is Array: reverted.append_array(m.queued_action.optimistic)
 	m.queued_action.clear()
 	m.pending_route = ""
-	m.connection_error = m.bridge.child_pid <= 0 or m.bridge._stopping
+	m.connection_error = moteur_arrete
+	if moteur_arrete: m._reconnexion_en_cours = false
 	# Décision affichée d'avance puis refusée (ou moteur arrêté avant sa réponse) : retour au modèle confirmé.
 	m.optimistic_edits = []
 	if anticipated and not m.bridge.model.is_empty() and not is_same(m.model, m.bridge.model):
@@ -398,11 +414,12 @@ static func failed(m: Control, message: String) -> void:
 	if is_instance_valid(m.status):
 		m.status.text = "ACTION NON EFFECTUÉE · " + message
 		m.status.add_theme_color_override("font_color", Color("f1b6a9"))
-	if m.last_command == "tick": m.timer.stop()
+	if m.connection_error or m.last_command == "tick": m.timer.stop()
 	# Moteur arrêté : le bouton principal devient « Relancer » (primary_action), la carrière reprend de sa sauvegarde.
+	var relancer_en_match: bool = m.connection_error and m.match_in_progress()
 	if m.connection_error:
 		if is_instance_valid(m.primary_button): m._update_live_bar()
-		message += "\n\nLe moteur du jeu s’est arrêté. Clique sur « Relancer » (bouton principal) : la carrière reprend à sa dernière sauvegarde."
+		message += "\n\nLe moteur du jeu s’est arrêté. Clique sur « Relancer »%s : la carrière reprend à sa dernière sauvegarde." % ("" if relancer_en_match else " (bouton principal)")
 	# The immersive scene owns its visible error panel; a second modal would
 	# survive a successful retry and obscure the resumed match.
 	if is_instance_valid(m.contextual_director) and m.contextual_director.active() and not m.connection_error: return
@@ -416,6 +433,10 @@ static func failed(m: Control, message: String) -> void:
 	m._prepare_dialog(d, 590)
 	d.title = "Ta décision n'a pas été appliquée"
 	d.dialog_text = message
+	if relancer_en_match:
+		d.get_ok_button().text = "Relancer"
+		d.confirmed.connect(m.reconnect)
+		d.canceled.connect(d.queue_free)
 	m.add_child(d)
 	d.popup_centered(Vector2i(590, 180))
 	d.confirmed.connect(d.queue_free)
@@ -425,15 +446,17 @@ static func failed(m: Control, message: String) -> void:
 	if m.route == "Accueil" or not m._has_career(): m._render()
 
 static func reconnect(m: Control) -> void:
-	if m.waiting or m.bridge.child_pid > 0: return
+	if m.closing or m.waiting or m.bridge.child_pid > 0: return
 	m.connection_error = false
+	m._reconnexion_en_cours = true
 	m.waiting = true
 	m.last_command = "snapshot"
 	m._present_startup_wait()
 	m.bridge.start(m._profile_path())
+	if m.bridge.child_pid > 0 and not m.connection_error: m.timer.start()
 
 static func live_tick(m: Control) -> void:
-	if m.waiting or m.closing: return
+	if m.waiting or m.closing or m.connection_error: return
 	if m._match_visible() and is_instance_valid(m.match_screen.stage) and m.match_screen.stage.is_presenting_extended_pass():
 		return
 	# Match en temps forts (mode de base ; repli CD_MATCH_TEMPS_FORTS=0) : la régie de la vue demande elle-même chaque minute.

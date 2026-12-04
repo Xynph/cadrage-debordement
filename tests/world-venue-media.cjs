@@ -81,7 +81,9 @@ test('photos de territoire : import, attribution, détachement et refus sans mod
  fs.writeFileSync(projection.city.path,corrupted);
  const invalid=ok('snapshot');
  assert.equal(invalid.club.presentation.photos,undefined);
- assert.ok(invalid.packs.missing.some(w=>w.includes(preview.id)));
+ assert.equal(invalid.packs.career,'base','la photo altérée invalide le pack actif');
+ assert.ok(!invalid.packs.installed.some(pack=>pack.id===preview.id),'pack altéré écarté');
+ assert.ok(!Object.hasOwn(invalid.packs,'missing'),'repli sans alerte');
  assert.equal(exportBytes(),beforeBytes,'une photo endommagée ne réécrit pas la carrière');
  fs.writeFileSync(projection.city.path,city);
  assert.equal(ok('snapshot').club.presentation.photos.city.credit,cityPhoto.credit);
