@@ -7,6 +7,7 @@ extends RefCounted
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
 const Banque = preload("res://ui/banque_images.gd")
+const Notation = preload("res://ui/notation_staff.gd")
 
 const ANTON = Charte.TITRE_FICHE
 const BARLOW = Charte.TITRE_EXTRA
@@ -273,6 +274,11 @@ func note_match(parent: Node, x: float, y: float, note: Variant, w: float = 56.0
 func note_cent(parent: Node, x: float, y: float, valeur: Variant, w: float = 66.0, h: float = 40.0, taille: float = 26.0) -> void:
 	aplat(parent, x, y, w, h, Charte.couleur_attribut(valeur), 6)
 	texte(parent, str(int(valeur)), BARLOW, taille, Charte.ENCRE, x, y + (h - hauteur(BARLOW, taille)) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
+
+## Lettre du staff (E- à S+) dans un aplat de sa couleur : même gabarit que `note_cent`, jamais un chiffre du moteur.
+func lettre_cent(parent: Node, x: float, y: float, indice: int, w: float = 66.0, h: float = 40.0, taille: float = 26.0) -> void:
+	aplat(parent, x, y, w, h, Notation.couleur(indice), 6)
+	texte(parent, Notation.texte_lettre(indice), BARLOW, taille, Notation.couleur_texte(indice), x, y + (h - hauteur(BARLOW, taille)) * 0.5, w, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## Pictogramme au trait (ICONES), à la taille voulue.
 func icone(parent: Node, nom: String, x: float, y: float, taille: float, couleur: Color, epaisseur: float = 2.0) -> TextureRect:

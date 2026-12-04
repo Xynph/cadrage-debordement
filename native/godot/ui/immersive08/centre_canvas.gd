@@ -270,7 +270,7 @@ func _summary() -> void:
 	_rangee(lower, 158, "calendar", "Retours de prêt", G.n(data.get("reserved", 0)), Reperes.VIOLET, func(): app._navigate("Effectif"), "CentrePretsLien")
 	# Les plus proches du passage pro : Espoirs de 20 ans et plus, meilleur potentiel montré d'abord (lettre du staff).
 	var proches := joueurs.filter(func(p: Dictionary): return Visuel.etape(p) == "u20")
-	proches.sort_custom(func(a: Dictionary, b: Dictionary): return Visuel.valeur(a, "potential") > Visuel.valeur(b, "potential"))
+	proches.sort_custom(Visuel.par_potentiel)
 	D.text(lower, 22, 238, "PROCHES DU PASSAGE PRO", 17, Charte.IVOIRE_3, 700, 420)
 	D.text(lower, 697, 238, "POT.", 17, Charte.IVOIRE_3, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 	var survol := load("res://ui/survol_ligne.gd")

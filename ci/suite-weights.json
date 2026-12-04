@@ -463,6 +463,8 @@
       "tests/godot-composition.cjs": 48,
       "tests/godot-lettre-centree.cjs": 188,
       "tests/godot-une-seule-note.cjs": 140,
+      "tests/godot-tris-lettre.cjs": 103,
+      "tests/godot-tris-lettre-bilan.cjs": 30,
       "tests/godot-confrontations-directes.cjs": 201,
       "tests/godot-conseil-adjoint.cjs": 289,
       "tests/godot-consignes-match.cjs": 366,

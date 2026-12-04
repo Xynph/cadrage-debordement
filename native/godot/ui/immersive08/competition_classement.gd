@@ -89,6 +89,7 @@ func _classement() -> void:
 		rows = pools[selected_pool].get("rows", []).duplicate()
 		page_key += "_poule_" + G.n(pools[selected_pool].id)
 		header_y += 52
+	var lignes_affichees := rows
 	rows = _sorted(rows)
 	# Tout le classement sur la page, qui défile (décision de Léo) : plus de pagination.
 	var capacity := maxi(1, rows.size())
@@ -129,6 +130,7 @@ func _classement() -> void:
 		if league.get("finalist") is Dictionary: name_text += "   ·   Finaliste : " + G.club_name(league.finalist)
 		var champion := D.text(panel, 24, y + 20, name_text, 20, C.IVORY, 700, LEFT - 48)
 		champion.name = "StandingsChampion"
+	if mode == "league": load("res://ui/continuer_arrivee.gd").marquer_classement(app, str(league.id), lignes_affichees)
 
 func _entete_tri(parent: Control, area: Rect2, caption: String, key: String, align: HorizontalAlignment) -> void:
 	var active: bool = str(_sort_state().key) == key
@@ -328,6 +330,7 @@ func _ligne_classement(parent: Node, club: Dictionary, index: int, stride: int) 
 		var value := _standing_text(club, key)
 		var tint: Color = C.IVORY if value != "—" else C.MUTED
 		var caption := D.text(row, column[1], baseline, value, 21 if key in ["rank", "points"] else 19, tint, 800 if mine or key in ["rank", "points"] else 500, column[2], HORIZONTAL_ALIGNMENT_CENTER)
+		if key == "played": caption.name = "StandingCount_played"
 		if key in ["won", "drawn", "lost"]:
 			caption.name = "StandingCount_" + key
 			caption.set_meta("outcome_code", column[0])
