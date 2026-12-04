@@ -15,6 +15,7 @@ const EntityLink = preload("res://ui/entity_link.gd")
 const JaugeAnneau = preload("res://ui/jauge_anneau.gd")
 const StaffTable = preload("res://ui/staff_career_view.gd")
 const FenetreVisuelle = preload("res://ui/immersive08/fenetre_visuelle.gd")
+const FeuilleMatch = preload("res://ui/feuille_match.gd")
 
 const W := 2248.0
 const CLE_VUE := "staff_services_vue"
@@ -401,6 +402,13 @@ static func _responsabilites(app: Control, p: Panel, largeur: float) -> void:
 	for e: Array in items:
 		var actif: bool = e[3]
 		var cle := str(e[0])
+		if cle == "lineup" and FeuilleMatch.mode(app) != "historique":
+			var feuille := FeuilleMatch.liste(app, actif)
+			feuille.disabled = not app._live().is_empty() or not app.model.get("decisions", {}).has("delegation") or app.model.meta.get("phase") == "ended"
+			p.add_child(feuille)
+			D.place(feuille, Rect2(24, y, largeur - 48, 48))
+			y += 52
+			continue
 		var ligne := _ligne(p, Rect2(12, y, largeur - 24, 48), "StaffDelegation_" + cle, func(): _basculer(app, cle, not actif))
 		ligne.accessibility_name = "%s · %s" % [e[1], "déléguée" if actif else "sous ton contrôle"]
 		Kit.texte(p, 24, y + 31, str(e[1]), Charte.IVOIRE, largeur - 250, 18)

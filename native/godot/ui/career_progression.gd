@@ -1,5 +1,7 @@
 extends RefCounted
 
+const FeuilleMatch = preload("res://ui/feuille_match.gd")
+
 static func kickoff_allowed(meta: Dictionary) -> bool:
 	var cadence: Dictionary = meta.get("calendarCadence", {})
 	return cadence.is_empty() or (bool(cadence.get("matchReady", false)) and not bool(cadence.get("resultConfirmed", false)))
@@ -21,8 +23,11 @@ static func tooltip_for(nom: String) -> String:
 
 static func daily(meta: Dictionary, fixture: Variant, route: String) -> Dictionary:
 	var cadence: Dictionary = meta.get("calendarCadence", {})
+	var jour_match := fixture is Dictionary and kickoff_allowed(meta)
+	if jour_match and FeuilleMatch.incomplete(meta):
+		return {"route": "Composition", "nom": "COMPOSITION", "label": label_for("COMPOSITION"), "short": "Continuer", "tooltip": FeuilleMatch.infobulle(meta)}
 	if cadence.is_empty(): return {}
-	if kickoff_allowed(meta) and fixture is Dictionary:
+	if jour_match:
 		# Jour de match : la préparation, puis l'avant-match (route « Match »), où l'on lance la rencontre.
 		if route == "Préparation":
 			return {"route": "Match", "nom": "AVANT-MATCH", "label": label_for("AVANT-MATCH"), "short": "Continuer"}

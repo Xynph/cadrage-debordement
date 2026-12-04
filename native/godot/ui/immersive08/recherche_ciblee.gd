@@ -338,7 +338,7 @@ static func _liste(app: Control, fond: Control, e: Dictionary) -> void:
 	liste.name = "RecherchePistes"
 	D.rect(liste, Rect2(0, 0, 1470, 44), Charte.BANDEAU_ENTETE, Charte.RAYON_CARTE).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var role := str(e.role)
-	var cols := [["JOUEUR", 70.0], ["CLUB", 420.0], ["ÂGE", 640.0], ["NOTE AU POSTE", 720.0], ["RÔLE", 980.0], ["POT.", 1070.0], ["INDEMNITÉ", 1160.0], ["SALAIRE", 1300.0]]
+	var cols := [["JOUEUR", 70.0], ["CLUB", 420.0], ["ÂGE", 640.0], ["NOTE AU POSTE", 720.0], ["RÔLE", 980.0], ["POT.", 1070.0], ["INDEMNITÉ", 1160.0], ["SAL. " + Salary.period_label(true).to_upper(), 1300.0]]
 	for col: Array in cols:
 		if str(col[0]) == "RÔLE" and role.is_empty(): continue
 		D.text(liste, float(col[1]), 29, str(col[0]), 15, Charte.IVOIRE_3, 700, 200)

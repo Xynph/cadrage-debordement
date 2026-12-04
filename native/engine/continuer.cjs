@@ -84,6 +84,7 @@ const SIGNAL_SOURCE = `(function(){
  const next=fixtures.filter(f=>today&&f.date>=today).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)[0]||null;
  const name=id=>s.clubs?.[id]?.name||'';
  return {today,matchReady:!!d?.matchReady,canAdvance:waiting||(d?d.canAdvance!==false:false),ended:s.phase==='ended'&&!waiting,live:!!s.live&&!(d?.resultConfirmed===true),
+  ...(d?.feuille?{feuille:d.feuille}:{}),
   meeting:meeting&&!meeting.completed?{kind:meeting.kind,id:meeting.id}:meeting?{kind:meeting.kind,id:meeting.id,completed:true}:null,press,
   pressIds:(s.pressInvitations?.entries||[]).filter(e=>e.status==='pending').map(e=>e.id),
   sceneActive:s.sceneInvitations?.activeId||null,
@@ -222,7 +223,9 @@ function detect(before, after, settings, repriseDate = null) {
   if (!after) return { kind: 'blocage', label: STOPS.blocage.label, detail: 'Aucune carrière.' };
   const ignored = new Set(settings.ignorer || []);
   const checks = [
-    ['match', () => after.matchReady && (after.next ? 'Rencontre contre ' + after.next.opponent + ' aujourd’hui.' : 'Rencontre prévue aujourd’hui.')],
+    ['match', () => after.matchReady && (after.feuille?.complete === false
+      ? 'Feuille ' + after.feuille.compte + '/' + after.feuille.requis
+      : after.next ? 'Rencontre contre ' + after.next.opponent + ' aujourd’hui.' : 'Rencontre prévue aujourd’hui.')],
     ['rendez_vous', () => after.meeting && !after.meeting.completed && (({ press: 'Conférence de presse', medical: 'Point médical', board: 'Rendez-vous avec la direction' })[after.meeting.kind] || 'Rendez-vous du club')],
     ['decision', () => added(before.decisions || [], after.decisions || []).length && decisionText(after.decisions)],
     ['conference', () => after.press && 'La presse t’attend avant de continuer.'],
@@ -258,7 +261,8 @@ function detect(before, after, settings, repriseDate = null) {
   for (const [kind, check] of checks) {
     if (ignored.has(kind) && !STOPS[kind].mandatory) continue;
     const detail = check();
-    if (detail) return { kind, label: STOPS[kind].label, detail, ...(kind === 'rendez_vous' ? { meeting: after.meeting.kind } : {}) };
+    if (detail) return { kind, label: STOPS[kind].label, detail, ...(kind === 'rendez_vous' ? { meeting: after.meeting.kind } : {}),
+      ...(kind === 'match' && after.feuille?.complete === false ? { ecran: 'Composition' } : {}) };
   }
   return null;
 }

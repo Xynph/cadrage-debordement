@@ -99,6 +99,7 @@ COMMANDS.add('calendar_mail_decide');
 COMMANDS.add('calendar_session');
 const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_play_match'];
 NATIONAL_COMMANDS.forEach(command=>COMMANDS.add(command));
+COMMANDS.add('national_edition');
 const NATIONAL_ONLY_COMMANDS=new Set(['new_career','import','save','advance_day','next_season',...NATIONAL_COMMANDS]);
 const FULL_VALIDATION=new Set(['new_career','import','finish_round','next_season']);
 const BLOCKED_AFTER_RESULT=new Set(['begin_match','tick','pause','delegate','train','auto_lineup','substitute','next_season','match_incident_choice']);
@@ -116,6 +117,14 @@ function physicalLocation(location){
  return path.resolve(fs.realpathSync.native(existing),...suffix);
 }
 function inside(root,target){const relative=path.relative(root,target);return relative===''||relative!=='..'&&!relative.startsWith('..'+path.sep)&&!path.isAbsolute(relative);}
+// Valeur posée dans `meta` après la projection : avec une carrière ouverte, le modèle porte déjà des textes joints,
+// seule source de l'encodeur différentiel de Godot. Sans ce raccord, la valeur n'arrive jamais à l'écran.
+function joindreMeta(model,key){
+ const meta=model[modelDelta.TEXTS]?.items.get('meta');
+ if(!meta)return;
+ if(!meta.texts.has(key))meta.keys.push(key);
+ meta.texts.set(key,JSON.stringify(model.meta[key]));
+}
 function createBridge(options={}){
  if(typeof options.dataDir!=='string'||!path.isAbsolute(options.dataDir))throw Error('Dossier de données absolu requis.');
  if(options.matchHighlights!==undefined&&options.matchHighlights!==null&&!matchDirect.NIVEAUX.includes(options.matchHighlights))throw Error('Niveau de temps forts inconnu.');
@@ -338,7 +347,8 @@ function createBridge(options={}){
     const status=career&&nativeInternationalStatus.get(career);
     return {...nativeAttributeStore.project(p),...nativePositionAptitudes.project(p),playerFacts:{...nativeFacts.project(p.id,status?.caps.get(p.id),p),onInternationalDuty:status?.released.has(p.id)??false,listeElite:nativeSystems.domain('doublons').isListed(S,p.id)}};
    };
-   const nativeWorldVenue=(${publishedVenue.resolve.toString()}).bind(null,(${publishedVenue.factory.toString()})(${JSON.stringify(publishedVenue.data)}));
+   const nativePublishedVenue=(${publishedVenue.factory.toString()})(${JSON.stringify(publishedVenue.data)});
+   const nativeWorldVenue=(${publishedVenue.resolve.toString()}).bind(null,nativePublishedVenue);
    const nativeWorldSchedule=(${worldModel.schedule.toString()})();
    const nativeBaseModel=${projection.toString()};const nativeModel=(${worldModel.toString()})(nativeBaseModel,nativeWorldVenue,${JSON.stringify(clubHistory)},${rotationPremiereLigne.toString()},nativeWorldSchedule);const nativeDecisions=${decisions.toString()};const nativeSeasonRecap=(${seasonRecap.toString()})();const nativeGestion=${gestion.toString()};const nativeContratSigner=${gestion.contratSigner.toString()};`,'native-bootstrap');
   ctx.nativeStaffCareerSourcesText=JSON.stringify(Object.fromEntries([run('CDCommonRosters.id'),...worldEditions.entries.map(e=>e.id)].map(id=>[id,staff.forDatabase(id).registry.clubs])));
@@ -404,10 +414,17 @@ function createBridge(options={}){
    attributs:()=>JSON.parse(run('JSON.stringify((()=>{const l=S.live,o={};if(!l)return o;l.sheets.forEach((sh,s)=>{for(const id of new Set([...sh.on,...(sh.bench||[]),...(sh.used||[])])){if(id==null)continue;const p=matchPlayer(l,s,id);if(p&&p.skills)o[id]={skills:p.skills}}});return o})())'))};
    // Stades des clubs français (ids 0 à 29) et étrangers (30 à 57) : une partie plus ancienne reprend au chargement le nom actuel du jeu.
    // Un pack d'identités remplace ensuite ce nom à l'affichage seulement.
-   run('function nativeStadesDuJeu(s){if(!s?.worldMode)return;for(const c of s.clubs){const r=c.id<58&&CDWorldRegistry.clubs[c.id];if(r)c.stadium=r.stadium;}}');
+   // Partie du joueur reprise sans réglage de feuille (sauvegarde d'avant la composition « comme FM ») : elle passe en
+  // « Je fais moi-même », ou garde le staff si la composition lui était déjà confiée ; la feuille en place ne bouge pas.
+  // Staff si et seulement si le joueur avait coché la délégation permanente (delegation.lineup, faux par défaut).
+  // Un match délégué ne la pose à vrai que le temps de son coup d'envoi (begin_match la remet à sa valeur durable dans
+  // son finally) : une partie enregistrée en plein match porte donc déjà la valeur durable, matchLineup n'y compte pas.
+  // Les carrières de test (createBridge sans partieJoueur) restent « historique ».
+  run(`function nativeFeuilleReprise(){const d=S?.manager?.delegation;if(${options.partieJoueur===true}&&d&&d.feuille===undefined)reglerFeuille(d.lineup===true?'staff':'manuel');}`);
+  run('function nativeStadesDuJeu(s){if(!s?.worldMode)return;for(const c of s.clubs){const r=c.id<58&&CDWorldRegistry.clubs[c.id];if(r)c.stadium=r.stadium;}}');
   // Deux clubs renommés (ids 34 et 81) : la sauvegarde exige les noms de l'édition, une partie plus ancienne les reprend.
   run('{const verifier=validateCareer;validateCareer=s=>{if(s?.worldMode&&Array.isArray(s.clubs)){const clubs=CDWorldCareer.edition(s)?.registry.clubs;for(const id of [34,81]){const c=s.clubs[id],r=clubs?.[id];if(c&&r){c.name=r.name;c.abbr=r.abbr;}}}return verifier(s);};}');
-  try{run("if(loadSaveFailure)throw Error(loadSaveFailure);if(S){nativeSystems.domain('press').repairArchivedDelegations(S);validateCareer(S);if(S.lnrMode)throw Error('Les effectifs réels ne sont pas chargés dans le moteur natif.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());run("{const clubWorld=nativeSystems.domain('clubWorld');if(clubWorld.recoverHistory(S))clubWorld.validate(S);}");}catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
+  try{run("if(loadSaveFailure)throw Error(loadSaveFailure);if(S){nativeSystems.domain('press').repairArchivedDelegations(S);validateCareer(S);if(S.lnrMode)throw Error('Les effectifs réels ne sont pas chargés dans le moteur natif.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeFeuilleReprise();nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());run("{const clubWorld=nativeSystems.domain('clubWorld');if(clubWorld.recoverHistory(S))clubWorld.validate(S);}");}catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
   const national=makeNational(run,ctx,nationalFacts,options.internationalCareer===true,peek);
   const updatePressPolicy=()=>{ctx.nativeMandatoryPress=options.mandatoryPress===true&&!national.isNationalOnly();};
   try{if(options.dailyCalendar)run('nativeEnableDailyCalendar()');national.initialize(seed);updatePressPolicy();}
@@ -945,7 +962,7 @@ function createBridge(options={}){
   // décision est alors écrite d'abord, comme avant.
   const COALESCING=new Set([...PRESS_PROGRESSION,'save','advance_until_event']);
   // Lectures pures (aucune écriture de la carrière) : elles gardent le texte des sections de la projection précédente.
-  const READ_ONLY=new Set(['snapshot','club_sheet','epcr_preview','competition_editor_preview','club_preview','start_challenges']);
+  const READ_ONLY=new Set(['snapshot','club_sheet','national_edition','epcr_preview','competition_editor_preview','club_preview','start_challenges']);
   let pendingCommit=null,pendingFailure=null,coalescing=null,undoPending=false,warmPending=false;
   // Relevés différés de la mémoire de projection (state-versions.cjs, memoTextLater) : faits après la réponse, en
   // dernière étape de l'écriture différée ; abandonnés si une commande arrive avant.
@@ -1068,6 +1085,14 @@ function createBridge(options={}){
     if(command==='snapshot')return {id,ok:true,model:snapshot()};
     if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');const backup=path.join(dataDir,'donnees-endommagees-'+randomUUID()+'.json');fs.copyFileSync(file,backup,fs.constants.COPYFILE_EXCL);recoveryBackup=backup;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
     if(profileError&&!['snapshot','shutdown'].includes(command))throw Error(profileError+' Confirme la récupération du profil.');
+    if(command==='national_edition'){
+     if(typeof payload.editionId!=='string'||Object.keys(payload).some(k=>k!=='editionId'))throw Error('Paramètres d’édition internationale invalides.');
+     const nationalEdition=national.archivedEdition(payload.editionId);
+     const model=snapshotRaw();
+     continuePlan(model);
+     model.nationalEdition=nationalEdition;
+     return {id,ok:true,model:projectKnowledge(model)};
+    }
     if(command==='competition_editor_preview'){const model=snapshotRaw();model.competitionEditor=competitionEditor.project(payload);return {id,ok:true,model:projectKnowledge(model)};}
     // Fiche d'un club (lecture seule, rien n'est écrit) : native/engine/club-sheet.cjs.
     if(command==='club_sheet'){
@@ -1093,12 +1118,15 @@ function createBridge(options={}){
      if(packId!=='base'){try{const selected=packs.get(packId);if(selected?.meta.databaseId===champRegistry.id)pack=selected;}catch{pack=null;}}
      model.meta.clubPreview=clubPreview.build({clubId:payload.club,raw,names:id=>names.get(id),pack,playerName:(p,id)=>mediaPacks.playerIdentity(p,id)?.name,
       patchLook:process.env.CD_PORTRAIT_CARRURE!=='0'?face=>portraitLooks.patch(face,true):null,registry:champRegistry});
+     // L'aperçu a sa propre projection de portraits : il est ajouté après celle du modèle de carrière.
+     joindreMeta(model,'clubPreview');
      return {id,ok:true,model};
     }
     // Défis de départ (écran de création) : lecture seule, calculés sur le catalogue world-champ (defis-depart.cjs).
     if(command==='start_challenges'){
      if(Object.keys(payload).length)throw Error('Défis de départ : aucun paramètre attendu.');
      const model=projectKnowledge(snapshotRaw());model.meta.startChallenges=defisDepart.proposer(model.meta.champCatalogue);
+     joindreMeta(model,'startChallenges');
      return {id,ok:true,model};
     }
     if(command==='epcr_preview'){const model=snapshotRaw();model.epcrPreparation=epcrPreparation.project(model,payload);return {id,ok:true,model:projectKnowledge(model)};}
@@ -1166,9 +1194,12 @@ function createBridge(options={}){
      // Création : même règle, la commande se termine aussi par save() puis la validation complète.
      if(defer||(advancesCareer||command==='new_career')&&!restoring&&!resumeCheckpoint){deferringSave??=run('(function(){if(S&&!validatingStartup)lastSaveError=false;})');realSave=ctx.save;ctx.save=deferringSave;savesDeferred=true;}
      ctx.nativePayload=JSON.parse(JSON.stringify(payload));
+     // Partie du joueur : toute nouvelle carrière a un réglage de feuille (« Je fais moi-même » si l'écran n'en envoie pas).
+     if(command==='new_career'&&options.partieJoueur===true&&payload.feuille===undefined)ctx.nativePayload.feuille='manuel';
      if(command==='new_career'){
       if(!legacyModes&&payload.mode!==WORLD_ONLY_MODE)throw Error('Seul le mode Monde est disponible pour une nouvelle carrière.');
       if(payload.varyCurrent!==undefined&&typeof payload.varyCurrent!=='boolean')throw Error('Option de variation du niveau actuel invalide.');
+      if(payload.feuille!==undefined&&!run('FEUILLE_MODES.includes(nativePayload.feuille)'))throw Error('Réglage de la feuille invalide.');
       if(payload.qualites!==undefined&&!['precises','fourchette'].includes(payload.qualites))throw Error('Option « Qualités des joueurs » invalide.');
       if(payload.varyPotential!==undefined||payload.careerVariation!==undefined||payload.seed!==undefined)throw Error('Le potentiel varie à chaque nouvelle carrière ; paramètres de variation non autorisés.');
       if(payload.start!==undefined&&!repriseStarts.includes(payload.start))throw Error('Départ de partie invalide.');
@@ -1225,18 +1256,18 @@ function createBridge(options={}){
      }else if(command==='pack_select'){
       if(payload.scope!=='career'||!run('!!S?.commonDatabase'))throw Error('Sélection réservée à une carrière de base commune.');const pack=payload.id==='base'?null:packs.get(payload.id);if(payload.id!=='base'&&!pack)throw Error('Pack non installé.');if(pack&&pack.meta.databaseId!==run('S.commonDatabase.id'))throw Error('Pack incompatible avec cette édition.');ctx.nativeBinding=pack?{id:pack.meta.id,digest:pack.meta.digest}:null;run('if(nativeBinding)S.identityPack=nativeBinding;else delete S.identityPack');
      }else if(command==='new_career'&&payload.mode==='custom'){
-      run("nativeSystems.domain('customCompetition').prepareCreation((({varyCurrent,qualites,...custom})=>custom)(nativePayload))");
+      run("nativeSystems.domain('customCompetition').prepareCreation((({varyCurrent,qualites,feuille,...custom})=>custom)(nativePayload))");
       protectCurrent('nouvelle-carriere',priorSeed,priorClock);
-      run("nativeSystems.domain('customCompetition').create((({varyCurrent,qualites,...custom})=>custom)(nativePayload))");
+      run("nativeSystems.domain('customCompetition').create((({varyCurrent,qualites,feuille,...custom})=>custom)(nativePayload))");
       if(run("typeof aiRosterPopulationActive==='function'&&aiRosterPopulationActive(S)"))run('CDStaffCareer.initialize(S)');
      }else if(command==='new_career'){
-       const mode=payload.mode??'fiction',worldEdition=worldEditions.forMode(mode),selectedClub=payload.nationalRole==='nation'?0:payload.club;if(!worldEdition&&!['fiction','france','common'].includes(mode))throw Error('Mode de carrière invalide.');if(!Number.isInteger(selectedClub)||selectedClub<0||(worldEdition?!worldEdition.playable.includes(selectedClub):selectedClub>=(mode==='fiction'?14:30)))throw Error('Club invalide pour ce mode.');ctx.nativePayload.club=selectedClub;protectCurrent('nouvelle-carriere',priorSeed,priorClock);if(worldEdition){/* Rubrique « talents » du pack de création (potentiels relevés, joueurs ajoutés) : lue par CDWorldCareer.start, par identifiants seulement. */const talentPack=creation(mode)!=='base'?packs.get(creation(mode)):null;ctx.nativePackTalents=talentPack?.meta.databaseId===edition(mode)&&talentPack.talents?talentPack.talents:null;try{run('CDWorldCareer.start(nativePayload.club,nativePayload.mode,'+(options.dailyCalendar===true)+')');}finally{ctx.nativePackTalents=null;}}if(payload.detailedLeagues!==undefined){if(!worldEdition)throw Error('Championnats actifs : réservé à la carrière Monde.');run('CDLeagueDetail.create(S,nativePayload.detailedLeagues)');}else run("if(nativePayload.mode==='common')CDCommonCareer.start(nativePayload.club);else start(nativePayload.club,nativePayload.mode??'fiction')");if(ctx.nativeDefi)run(defisDepart.VM_APPLIQUER);if(worldEdition)run('nativeSystems.domain("clubStrategy").presidentObjective()');if((worldEdition||mode==='common')&&creation(mode)!=='base'){const selected=packs.get(creation(mode));if(!selected)throw Error('Pack de création absent ; réimporte-le ou choisis Base.');if(selected.meta.databaseId!==edition(mode))throw Error('Pack incompatible avec cette édition.');ctx.nativeBinding={id:selected.meta.id,digest:selected.meta.digest};run('S.identityPack=nativeBinding');}
+       const mode=payload.mode??'fiction',worldEdition=worldEditions.forMode(mode),selectedClub=payload.nationalRole==='nation'?0:payload.club;if(!worldEdition&&!['fiction','france','common'].includes(mode))throw Error('Mode de carrière invalide.');if(!Number.isInteger(selectedClub)||selectedClub<0||(worldEdition?!worldEdition.playable.includes(selectedClub):selectedClub>=(mode==='fiction'?14:30)))throw Error('Club invalide pour ce mode.');ctx.nativePayload.club=selectedClub;protectCurrent('nouvelle-carriere',priorSeed,priorClock);if(worldEdition){/* Rubrique « talents » du pack de création (potentiels relevés, joueurs ajoutés) : lue par CDWorldCareer.start, par identifiants seulement. */const talentPack=creation(mode)!=='base'?packs.get(creation(mode)):null;ctx.nativePackTalents=talentPack?.meta.databaseId===edition(mode)&&talentPack.talents?talentPack.talents:null;try{run('CDWorldCareer.start(nativePayload.club,nativePayload.mode,'+(options.dailyCalendar===true)+',nativePayload.feuille)');}finally{ctx.nativePackTalents=null;}}if(payload.detailedLeagues!==undefined){if(!worldEdition)throw Error('Championnats actifs : réservé à la carrière Monde.');run('CDLeagueDetail.create(S,nativePayload.detailedLeagues)');}else run("if(nativePayload.mode==='common')CDCommonCareer.start(nativePayload.club);else start(nativePayload.club,nativePayload.mode??'fiction')");if(ctx.nativeDefi)run(defisDepart.VM_APPLIQUER);if(worldEdition)run('nativeSystems.domain("clubStrategy").presidentObjective()');if((worldEdition||mode==='common')&&creation(mode)!=='base'){const selected=packs.get(creation(mode));if(!selected)throw Error('Pack de création absent ; réimporte-le ou choisis Base.');if(selected.meta.databaseId!==edition(mode))throw Error('Pack incompatible avec cette édition.');ctx.nativeBinding={id:selected.meta.id,digest:selected.meta.digest};run('S.identityPack=nativeBinding');}
       if(options.dailyCalendar)run('nativeEnableDailyCalendar()');
       if(run("typeof aiRosterPopulationActive==='function'&&aiRosterPopulationActive(S)"))run('CDStaffCareer.initialize(S)');
      }else if(command==='train'){
       const mode=payload.mode??run('S.training');if(!['normal','repos','intense'].includes(mode))throw Error('Entraînement invalide.');
       if(run("!!S.live||S.phase==='ended'"))throw Error('Entraînement indisponible pendant le match ou après la saison.');
-      if(!run('S.trained')){ctx.nativeMode=mode;run('S.training=nativeMode;trainWeek()');}
+      if(!run('S.trained')){ctx.nativeMode=mode;run('S.training=nativeMode;trainWeek();viderIndisponiblesFeuille()');}
      }else if(command==='auto_lineup'){
       if(run('!!S.live'))throw Error('Composition indisponible pendant un match.');run('autoLineup()');
      }else if(command==='advance_day'&&run('!!CDPreseason.pending(S)')){
@@ -1261,7 +1292,7 @@ function createBridge(options={}){
       if(payload.composition!==undefined&&(typeof payload.composition!=='boolean'||payload.delegated!==true))throw Error('Choix de composition invalide : à joindre à un match délégué.');
       const reducedBench=payload.reducedBench===true;
       if(reducedBench&&!run('CDNationaleReducedBench?.vacancy(S)'))throw Error('La feuille à 22 n’est pas disponible pour cette rencontre.');
-      const hadFixture=run('!!nextMatch()');
+       const hadFixture=run('!!nextMatch()'),historical=run("feuilleMode()==='historique'");
       // The native live must pass strict save validation. Keep this cover out of
       // historical web/background simulations, and run it after normal training.
       const nativeCreate=ctx.createRugbyMatch;
@@ -1272,6 +1303,53 @@ function createBridge(options={}){
          if(!legacy&&!automated&&pair.includes(S.club)&&typeof CDFranceCareer!=='undefined'&&typeof CDFranceCareer.ensureAISheet==='function'&&typeof aiRosterActive==='function'&&aiRosterActive()&&!(typeof CDFranceCompetition!=='undefined'&&CDFranceCompetition.active(S)))for(const ci of pair)CDFranceCareer.ensureAISheet(S.clubs[ci]);
          return nativeCreate(pair,legacy,automated,preparation);
         };
+         if(feuilleMode()!=='historique'){
+          globalThis.nativeFeuilleMessage='';
+          const nativeMode=feuilleMode(),nativeFixture=nextMatch();
+          const nativeAt22=nativePayload.reducedBench===true;
+          const nativeEspoirs=nativeSystems.domain('espoirsMatch');
+          const nativeRetenus=CDWorldCareer.active(S)?CDWorldCareer.clearReleasedSlots(S):[];
+          if(Array.isArray(nativePayload.espoirs))nativeEspoirs.callUp(S,nativePayload.espoirs);
+          if(nativeFixture&&!nativeAt22&&nativeMode==='vides'&&sheetErrors().length)repairSheet();
+          // Impasse (aucune feuille professionnelle possible) : jeunes du centre appelés d'office, dit en quelques mots.
+          // En « Je fais moi-même », seulement aux places impossibles (espoirs-match.cjs, emergencyOwnSheet).
+          const nativeRenfort=()=>{
+           const montes=nativeEspoirs.emergencyOwnSheet(S);
+           if(montes.length){
+            const names=montes.map(id=>player(id).name);
+            managerMessage('Renfort du centre',names.join(', ')+(names.length===1?' appelé en renfort.':' appelés en renfort.'),'staff','team');
+           }
+          };
+          // En « Je fais moi-même », refus d'abord tant qu'une place tenable par un pro reste vide : ni jeune, ni message.
+          if(nativeFixture&&!nativeAt22&&sheetErrors().length&&(nativeMode!=='manuel'||nativeEspoirs.manualImpasse(S)))nativeRenfort();
+          const incomplete=nativeFixture&&(nativeAt22?!CDNationaleReducedBench?.vacancy(S):nativeMode!=='staff'&&sheetErrors().length>0);
+          if(incomplete){
+           if(!nativeRetenus.length)throw Error('Complète la feuille.');
+           globalThis.nativeFeuilleMessage=nativeRetenus.join(', ')+(nativeRetenus.length===1?' retenu':' retenus')+' en sélection. Complète la feuille.';
+          }else{
+           if(nativePayload.delegated===true)nativeSystems.domain('matchTalks').setDelegating(true);
+           try{
+            rugbyBegin(nativeAt22,selected=>{
+             const injured=selected.map(id=>player(id)).find(p=>p?.injury);
+             if(!injured)return false;
+             // « vides » (repairSheet) et « staff » (applyStaffSelection) ont déjà refait la feuille après la séance :
+             // le match part si elle est complète ; seul le manager qui compose lui-même doit la compléter.
+             if(nativeMode!=='manuel'&&!sheetErrors().length)return false;
+             // « Le staff fait la composition » : le manager ne compose pas ; en impasse née de la séance, le staff
+             // appelle le centre (message « Renfort du centre ») et le match part.
+             if(nativeMode==='staff'&&!nativeAt22){
+              nativeRenfort();
+              if(!sheetErrors().length)return false;
+              globalThis.nativeFeuilleMessage=injured.name+' blessé à la séance.';
+              return true;
+             }
+             viderIndisponiblesFeuille();
+             globalThis.nativeFeuilleMessage=injured.name+' blessé à la séance. Complète la feuille.';
+             return true;
+            });
+           }finally{if(nativePayload.delegated===true)nativeSystems.domain('matchTalks').setDelegating(false);}
+          }
+         }else{
         // Match délégué : « Confier aussi la composition au staff » (cochée par défaut, mémorisée dans la
         // carrière). Cochée, le staff refait la feuille du jour (sélection automatique : autoLineup avant et
         // après l'entraînement, règle JIFF comprise) ; décochée, la feuille du joueur est inchangée.
@@ -1302,13 +1380,19 @@ function createBridge(options={}){
           if(nativeEspoirs.callUpProposed(S).length&&!sheetErrors().length)beginMatch(false);
          }
         }finally{if(nativeAt22)nativeEspoirs.setOff(false);if(nativePayload.delegated===true)nativeSystems.domain('matchTalks').setDelegating(false);if(nativeDelegation)nativeDelegation.lineup=nativeLineupFlag;}
-       }finally{createRugbyMatch=nativeCreate;}
+         }
+        }finally{createRugbyMatch=nativeCreate;}
       }`);}finally{
        // VM timeouts skip its inner finally; restore without executing more VM code.
        ctx.createRugbyMatch=nativeCreate;
       }
-      if(hadFixture&&!run('!!S.live')){const blesses=JSON.parse(run('JSON.stringify(globalThis.nativeSeanceBlesses||[])'));if(blesses.length&&!reducedBench)throw Error('Blessure à la séance d’avant-match : '+blesses.join(', ')+' forfait, aucun remplaçant au poste. Effectue d’abord la séance (Entraînement), puis complète la feuille (Composition).');}
-      if(hadFixture&&!run('!!S.live'))throw Error(reducedBench?'La feuille à 22 a changé après la préparation. Vérifie la composition et l’entraînement.':'Coup d’envoi refusé : vérifie la feuille à 23 et le calendrier.');
+       const feuilleMessage=historical?'':run('globalThis.nativeFeuilleMessage');
+       if(!feuilleMessage&&hadFixture&&!run('!!S.live')){
+        if(!historical)throw Error('Complète la feuille.');
+        const blesses=JSON.parse(run('JSON.stringify(globalThis.nativeSeanceBlesses||[])'));
+        if(blesses.length&&!reducedBench)throw Error('Blessure à la séance d’avant-match : '+blesses.join(', ')+' forfait, aucun remplaçant au poste. Effectue d’abord la séance (Entraînement), puis complète la feuille (Composition).');
+        throw Error(reducedBench?'La feuille à 22 a changé après la préparation. Vérifie la composition et l’entraînement.':'Coup d’envoi refusé : vérifie la feuille à 23 et le calendrier.');
+       }
      }else if(command==='tick'){
       if(!run('!!S.live'))throw Error('Aucun match en cours.');const steps=payload.steps??1;
       if(!Number.isInteger(steps)||steps<1||steps>120)throw Error('Nombre de pas invalide (1 à 120).');
@@ -1327,7 +1411,7 @@ function createBridge(options={}){
       if(!run('!!S.live'))throw Error('Aucun match à déléguer.');
       // Mémorise le choix « Confier aussi la composition au staff » pour les prochains matchs délégués
       // (la feuille du match en cours est déjà jouée : elle se règle au coup d'envoi, begin_match { delegated }).
-      if(payload.composition!==undefined){if(typeof payload.composition!=='boolean')throw Error('Choix de composition invalide.');run('if(S.manager?.delegation)S.manager.delegation.matchLineup=nativePayload.composition;');}
+       if(payload.composition!==undefined){if(typeof payload.composition!=='boolean')throw Error('Choix de composition invalide.');run("if(feuilleMode()==='historique'&&S.manager?.delegation)S.manager.delegation.matchLineup=nativePayload.composition;");}
       run("nativeSystems.domain('matchTalks').setDelegating(true);nativeSystems.domain('matchTalks').observe('delegate');nativeSystems.domain('matchDelegation').setActive(true);");
       try{
       const delegateLoop="for(let steps=0;!S.live.finished;steps++){if(steps>=3000)throw Error('Limite de délégation atteinte.');if(S.live.paused)continueMatch();else tick();}";
@@ -1371,7 +1455,7 @@ function createBridge(options={}){
       const beforeImport=protectCurrent(restoring?'restauration':'import',priorSeed,priorClock);
       if(restoring){seed=restoring.seed;clock=restoring.clock;}
       if(typeof beforeImport==='string')ctx.nativeBeforeImportText=beforeImport;
-      try{run("if(!confirmSaveImport())throw Error('Import annulé : sauvegarde impossible.');normalizeAcademyPotential(S);nativeCorrigerContrats();nativeStadesDuJeu(S);nativeSystems.domain('clubWorld').recoverHistory(S);");}
+      try{run("if(!confirmSaveImport())throw Error('Import annulé : sauvegarde impossible.');normalizeAcademyPotential(S);nativeCorrigerContrats();nativeStadesDuJeu(S);nativeFeuilleReprise();nativeSystems.domain('clubWorld').recoverHistory(S);");}
       finally{delete ctx.nativeBeforeImportText;}
       if(options.dailyCalendar)run('nativeEnableDailyCalendar()');
      }
@@ -1389,7 +1473,7 @@ function createBridge(options={}){
       // comparaisons). Les carrières déjà commencées gardent leur économie : la marque S.startingSalaries ne se
       // pose qu'ici, à la création (voir docs/salaires-par-niveau-20261111.md, « Activation par défaut »).
       if(process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run("if(budgetFrance()||budgetMonde()){nativeStartingSalaries.apply(S,budgetForces(),nativeLeagueEconomy,budgetLimites(true));[...S.economy.freeAgents,...S.market].forEach(budgetValeur);budgetOuvrir(true);}");
-      run('autoLineup();');
+      run('if(nativePayload.feuille!==undefined)reglerFeuille(nativePayload.feuille);feuilleDepart();');
       // Directions des clubs gérés : carrières mondiales nouvelles seulement ; CD_DIRECTIONS_CLUBS=0 les coupe.
       if(process.env.CD_DIRECTIONS_CLUBS!=='0')run('nativeClubDirections.create(S,nativeCreationVariation.seed)');
       delete ctx.nativeCreationVariation;
@@ -1481,6 +1565,10 @@ function createBridge(options={}){
      if(replay){if(defer)unvalidated=true;cleanSave=null;return {id,ok:true,light:true};}
      if(light){if(sectionsOn)run('nativeStateVersions.markDirty('+JSON.stringify(stateVersions.HEAVY)+')');if(journal)journalAppend(command,request.payload??{},priorSeed,priorProgramme);cleanSave=!sessionDay&&typeof store['bdt-v1']==='string'?store['bdt-v1']:null;return {id,ok:true,light:true,check:dayCheck,deferred:sessionDay};}
      const model=snapshotRaw({command,payload});mark('projection');if(extra)Object.assign(model.meta,JSON.parse(JSON.stringify(extra)));
+     if(command==='begin_match'&&model.meta.feuilleMode!=='historique'){
+      const feuilleMessage=run('globalThis.nativeFeuilleMessage');
+      if(feuilleMessage)model.meta.feuilleMessage=feuilleMessage;
+     }
      if(journalMode){
       savedNow=false;
       // Décision : le texte de la carrière vient d'être assemblé pour la projection (sections à jour), il devient la
@@ -1640,6 +1728,11 @@ function createBridge(options={}){
     const model=snapshotRaw();model.meta.advanceUntilEvent={days:0,from:opts.fromDate,to:model.meta.calendarToday??null,stop:queued,queued:infoQueue?.stops.length||0};
     continuePlan(model);return {id,ok:true,model:projectKnowledge(model)};
    }
+   if(!session&&before?.today===today&&before.matchReady&&before.feuille?.complete===false){
+    const model=snapshotRaw(),stop=continuer.detect(before,before,opts);
+    model.meta.advanceUntilEvent={days:0,from:today,to:today,stop,queued:0};
+    continuePlan(model);return {id,ok:true,model:projectKnowledge(model)};
+   }
    const current=session||{days:0,from:opts.fromDate,lastFrom:null,repriseDate:repriseDate(),start:null};
    if(!current.start){
     const fromSave=cleanSave!==null&&store['bdt-v1']===cleanSave;
@@ -1710,7 +1803,7 @@ function createBridge(options={}){
    pendingFailure=null;
    // Toute commande autre qu'une lecture peut modifier la carrière : le texte des sections n'est plus réputé à jour.
    if(!READ_ONLY.has(request?.command))peek('nativeSectionsFresh=false');
-   const reading=request?.command==='snapshot';
+   const reading=request?.command==='snapshot'||request?.command==='national_edition';
    if(!reading)projectionCache.clear();
    allowProjectionCache=reading;
    try{
@@ -1747,6 +1840,9 @@ function createBridge(options={}){
    }
    const actions=read.actions,started=performance.now();
    const base={seed,clock,store:copyStore(store),text:run('JSON.stringify(S)')};
+   // Profil d'avant l'alignement des rôles du staff (#1512), aligné à ce chargement : ce que l'alignement a changé.
+   // Un journal écrit par le moteur d'alors est rejoué avec les rôles d'avant (repli ci-dessous), puis aligné.
+   const annulationRoles=JSON.parse(run('JSON.stringify(CDStaffCareer.annulationAlignement(S))'));
    let reason='';
    // Ancien journal (lignes sans `w`, avant #1309) : la ligne ne dit pas quelles séances de la semaine le jeu avait en
    // vigueur. Une projection précédait chaque commande, sauf les jours d'un « Continuer » après le premier (séances de
@@ -1784,7 +1880,10 @@ function createBridge(options={}){
     }
     return count;
    };
-   const restaurerBase=()=>restorePrior({...base,fromSave:false,state:()=>({state:JSON.parse(base.text),playback:null,saveError:false})});
+   const restaurerBase=()=>{
+    restorePrior({...base,fromSave:false,state:()=>({state:JSON.parse(base.text),playback:null,saveError:false})});
+    if(ctx.nativeRolesAvantAlignement===true)run('CDStaffCareer.desaligner(S,nativeAnnulationRoles)');
+   };
    let applied=apply(n),essais=0,meilleur={applied,pris:pris.slice(),reason};
    // Retour sur le dernier choix de séances encore ouvert (au plus 8 essais, une seule fois au chargement).
    while(applied<n&&essais<8){
@@ -1799,7 +1898,17 @@ function createBridge(options={}){
     toutProjeter=true;restaurerBase();applied=apply(n);
     if(applied>meilleur.applied)meilleur={applied,pris:pris.slice(),reason,toutProjeter:true};
    }
+   // Repli : journal écrit avant l'alignement des rôles (#1512) sur ce profil d'avant. Mêmes lignes rejouées avec
+   // les rôles d'avant ; retenu seulement s'il reprend plus d'actions (la graine notée départage, comme ci-dessus).
+   if(applied<n&&annulationRoles){
+    const projeter=toutProjeter;toutProjeter=false;for(let k=0;k<n;k++){pris[k]=0;choix[k]=null;}
+    ctx.nativeAnnulationRoles=annulationRoles;ctx.nativeRolesAvantAlignement=true;
+    restaurerBase();applied=apply(n);
+    if(applied>meilleur.applied)meilleur={applied,pris:pris.slice(),reason,rolesAnciens:true};
+    else{delete ctx.nativeRolesAvantAlignement;toutProjeter=projeter;}
+   }
    if(applied<n){
+    if(meilleur.rolesAnciens===true)ctx.nativeRolesAvantAlignement=true;else delete ctx.nativeRolesAvantAlignement;
     toutProjeter=meilleur.toutProjeter===true;
     // Action divergente : retour au profil chargé puis reprise des seules actions confirmées (plus longue suite trouvée).
     applied=meilleur.applied;reason=meilleur.reason;pris.splice(0,n,...meilleur.pris);
@@ -1817,6 +1926,9 @@ function createBridge(options={}){
      else{restaurerBase();if(apply(applied)!==applied){restaurerBase();applied=0;}}
     }
    }
+   // Rejeu avec les rôles d'avant : alignement des rôles maintenant, comme au chargement d'un profil d'alors.
+   if(ctx.nativeRolesAvantAlignement===true){delete ctx.nativeRolesAvantAlignement;delete ctx.nativeAnnulationRoles;run('CDStaffCareer.alignRoles(S)');}
+   delete ctx.nativeAnnulationRoles;
    const kept=applied<actions.length?journal.preserve('non-rejoue'):matchCut!==null?journal.preserve('avant-match'):null;
    if(matchCut!==null){applied=matchCut;matchResumeNotice=PRE_MATCH_NOTICE;}
    const contratsAdaptes=run('nativeCorrigerContrats()');
@@ -1868,11 +1980,16 @@ function createBridge(options={}){
  }catch(e){close();throw e;}
 }
 module.exports={createBridge,nationalFacts,applicationRoot,IMPORT_LIMIT_BYTES,REQUEST_LIMIT_BYTES,WORLD_IMPORT_LIMIT_BYTES,WORLD_REQUEST_LIMIT_BYTES,EXTENDED_IMPORT_LIMIT_BYTES,EXTENDED_REQUEST_LIMIT_BYTES,CHAMP_IMPORT_LIMIT_BYTES,CHAMP_REQUEST_LIMIT_BYTES,CORE_FILES:Object.freeze([...MODULES])};
+// Harnais de test : un processus qui charge ce fichier comme bibliothèque prépare des carrières de test (le jeu le
+// lance toujours comme programme, engine_bridge.gd, et aucun module du jeu ne le charge). Les Godot qu'il ouvre
+// ensuite héritent de ce drapeau et gardent la feuille « historique » des carrières sans réglage (calage, tests
+// d'avant la composition « comme FM »). Un test de la vraie règle le retire de l'environnement de son Godot.
+if(require.main!==module&&process.env.CD_HARNAIS_FEUILLE_HISTORIQUE===undefined)process.env.CD_HARNAIS_FEUILLE_HISTORIQUE='1';
 if(require.main===module){
  let bridge,bridgeOptions;
  // Plusieurs carrières (native/engine/career-slots.cjs) : ranger, rouvrir, supprimer, moteur fermé puis relancé.
  const careerSlotCommand=request=>require('./career-slots.cjs').command(request,{get bridge(){return bridge;},set bridge(value){bridge=value;},options:bridgeOptions,create:createBridge});
- try{const rawSeed=process.env.CD_GODOT_SEED;let seed;if(rawSeed!==undefined){seed=Number(rawSeed);if(!/^(0|[1-9]\d*)$/.test(rawSeed)||!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('CD_GODOT_SEED doit être un entier entre 0 et 4294967295.');}const index=process.argv.indexOf('--data-dir');/* Match en temps forts : mode de base du jeu. Repli sur le direct d'origine : CD_MATCH_TEMPS_FORTS=0. */const niveauTempsForts=process.env.CD_MATCH_TEMPS_FORTS==='0'?null:(process.env.CD_MATCH_TEMPS_FORTS_NIVEAU||'dynamique');bridgeOptions={dailyCalendar:true,mandatoryPress:true,internationalCareer:true,deferredCommits:true,journal:true,lightErrors:true,...(process.argv.includes('--events')||process.env.CD_EVENTS==='1'?{onEvent:e=>{try{process.stderr.write('CD_EVENT '+JSON.stringify(e)+'\n');}catch{}}}:{}),...(niveauTempsForts?{matchHighlights:niveauTempsForts}:{}),...(seed===undefined?{}:{seed}),dataDir:index>=0?process.argv[index+1]:path.join(process.env.LOCALAPPDATA||require('node:os').homedir(),'CadrageDebordement','PrototypeGodot')};bridge=createBridge(bridgeOptions);}
+ try{const rawSeed=process.env.CD_GODOT_SEED;let seed;if(rawSeed!==undefined){seed=Number(rawSeed);if(!/^(0|[1-9]\d*)$/.test(rawSeed)||!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('CD_GODOT_SEED doit être un entier entre 0 et 4294967295.');}const index=process.argv.indexOf('--data-dir');/* Match en temps forts : mode de base du jeu. Repli sur le direct d'origine : CD_MATCH_TEMPS_FORTS=0. */const niveauTempsForts=process.env.CD_MATCH_TEMPS_FORTS==='0'?null:(process.env.CD_MATCH_TEMPS_FORTS_NIVEAU||'dynamique');bridgeOptions={partieJoueur:process.env.CD_HARNAIS_FEUILLE_HISTORIQUE!=='1',dailyCalendar:true,mandatoryPress:true,internationalCareer:true,deferredCommits:true,journal:true,lightErrors:true,...(process.argv.includes('--events')||process.env.CD_EVENTS==='1'?{onEvent:e=>{try{process.stderr.write('CD_EVENT '+JSON.stringify(e)+'\n');}catch{}}}:{}),...(niveauTempsForts?{matchHighlights:niveauTempsForts}:{}),...(seed===undefined?{}:{seed}),dataDir:index>=0?process.argv[index+1]:path.join(process.env.LOCALAPPDATA||require('node:os').homedir(),'CadrageDebordement','PrototypeGodot')};bridge=createBridge(bridgeOptions);}
  catch(e){process.stdout.write(JSON.stringify({id:null,ok:false,model:null,error:e.message})+'\n');process.exitCode=1;return;}
  const input=readline.createInterface({input:process.stdin,crlfDelay:Infinity}),delta=require('./model-delta.cjs').createEncoder();
  input.on('line',line=>{

@@ -8,6 +8,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 const {write} = require('./qa-long-career-report.cjs');
+const {checkpointToRemove} = require('./qa-long-career-quota.cjs');
 const PILOT_ROOT = path.resolve(__dirname, '..');
 const ROOT = process.env.OVAL_QA_SOURCE_ROOT ? path.resolve(process.env.OVAL_QA_SOURCE_ROOT) : PILOT_ROOT;
 const engine = file => require(path.join(ROOT, 'native/engine', file));
@@ -43,14 +44,6 @@ class Campaign {
 }
 
 function unique(values) { return new Set(values).size === values.length; }
-function checkpointToRemove(safety, reserveBytes) {
- if (!safety) return null; // Compatible with the pre-safety engine.
- if (safety.error) throw Error('Copies de sécurité QA illisibles : ' + safety.error);
- if (safety.entries.length < safety.maxEntries && safety.usedBytes + reserveBytes <= safety.maxBytes) return null;
- const oldest = safety.entries.slice().sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)) || a.id.localeCompare(b.id))[0];
- if (!oldest) throw Error('La copie de recette dépasse la capacité de stockage annoncée.');
- return oldest;
-}
 function auditState(campaign, state, previous = null) {
  campaign.check(Number.isInteger(state.season) && state.season >= 1, 'Saison native valide');
  campaign.check(Array.isArray(state.clubs) && state.clubs.length > 0, 'Clubs présents');

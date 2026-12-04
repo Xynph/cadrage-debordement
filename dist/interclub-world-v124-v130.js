@@ -14,6 +14,10 @@
  const world=s=>typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s);
  const context=(s,r)=>world(s)?{season:r?.season??s.season,phase:r?.phase,round:r?.week,week:r?.week,fixtureId:r?.fixtureId,leagueId:r?.competitionId}:r?.franceContext||{season:s?.season,phase:s?.phase,round:s?.round};
  const stamp=(s,r)=>context(s,r).fixtureId?s.season+':'+context(s,r).fixtureId:[s.season,s.phase,s.round,r.pair[0],r.pair[1]].join(':');
+ function matchWinner(r,phase=r.phase){
+  if(phase!=='league'&&r.pair.includes(r.winner))return r.winner;
+  return r.score[0]===r.score[1]?null:r.pair[r.score[0]>r.score[1]?0:1];
+ }
  const fresh=()=>({version:1,pairs:{},coaches:{},events:[],years:[],lastSeason:0,observedSeason:0,seen:[],seasonMatches:0});
  const state=s=>s?.interclubWorld?.version===1&&s.interclubWorld.pairs&&
   Array.isArray(s.interclubWorld.events)&&Array.isArray(s.interclubWorld.years)?s.interclubWorld:fresh();
@@ -52,7 +56,7 @@
   if(next.events.some(e=>e.id===tick)||next.observedSeason===s.season&&next.seen?.includes(tick))return null;
   const previousPair=next.pairs[key];
   const p=previousPair?{...previousPair}:{a:Math.min(a,b),b:Math.max(a,b),games:0,winsA:0,winsB:0,draws:0,tension:20,years:[],lastWinner:null,lastSeason:0};
-  const ctx=context(s,r),h=r.score[0],away=r.score[1],diff=h-away,winner=ctx.phase!=='league'&&r.pair.includes(r.winner)?r.winner:diff===0?null:diff>0?a:b,loser=winner===a?b:a;
+  const ctx=context(s,r),h=r.score[0],away=r.score[1],diff=h-away,winner=matchWinner(r,ctx.phase),loser=winner===a?b:a;
   const history=world(s)&&historyOnly(r);
   const rivalry=p.rivalry??{games:p.games,season:p.lastSeason,winner:p.lastWinner};
   const close=Math.abs(diff)<=7,switched=winner!==null&&rivalry.winner!==null&&rivalry.winner!==winner;
@@ -177,6 +181,6 @@
   }
   return true;
  }
- return Object.freeze({profile,reaction,drawReaction,historyOnly,validMatch,accept,season,top,panel,state,install});
+ return Object.freeze({profile,reaction,drawReaction,historyOnly,validMatch,matchWinner,accept,season,top,panel,state,install});
 });
 if(typeof CDNativeHeadless==='undefined'&&typeof document!=='undefined'&&typeof CDInterclubWorld==='object')CDInterclubWorld.install(globalThis);

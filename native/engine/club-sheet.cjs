@@ -32,7 +32,7 @@
 const files=Object.freeze([]),commands=Object.freeze(['club_follow']);
 
 function factory(){
- const VERSION=1,MAX_FOLLOW=24,MAX_TEXT=8000;
+ const VERSION=1,MAX_FOLLOW=24,MAX_TEXT=8000,DERNIERS_DUELS=5;
  const state=()=>typeof S==='undefined'?null:S;
  const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const int=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b;
@@ -152,6 +152,122 @@ function factory(){
   return {fixtureId:r.fixtureId??null,date:r.date??null,competitionId:r.competitionId??null,phase:r.phase??null,home:side===0&&!neutral,neutral,venue,
    opponent:r.pair[1-side],for:pour,against:contre,outcome,tries:Array.isArray(r.tries)?[r.tries[side],r.tries[1-side]]:null};
  }
+ const scoreConfrontation=(r,club,saison,base=resultat(r,club))=>{
+  const gagnant=CDInterclubWorld.matchWinner(r),season=r.season??saison;
+  const stadium=base.neutral?nativePublishedVenue({
+   id:r.fixtureId,date:r.date,competitionId:r.competitionId,phase:r.phase,homeId:r.pair[0],awayId:r.pair[1],neutral:true
+  },season):null;
+  return {...base,season,stadium,outcome:gagnant===null?'N':gagnant===club?'V':'D'};
+ };
+ const cleDuel=(a,b)=>Math.min(a,b)+':'+Math.max(a,b);
+ const cleResultat=(r,saison)=>(r.season??saison)+':'+r.fixtureId;
+ const dejaComptes=registre=>new Set([...(registre?.seen||[]),...(registre?.events||[]).map(e=>e.id)]);
+ const ordreDuels=(dateA,saisonA,dateB,saisonB)=>saisonB-saisonA||String(dateB||'').localeCompare(String(dateA||''));
+ // Les manches du barrage japonais restent dans le palmarès détaillé. Les anciennes carrières ne les inscrivaient pas au
+ // registre interclubs ; depuis qu'il les inscrit comme phases d'historique (`historyOnly`), la paire garde une
+ // rivalité distincte (`rivalry`) et le registre les compte déjà : le palmarès n'est alors plus relu pour cette paire.
+ // `exclues` reçoit les clés saison:rencontre déjà comptées : chaque manche n'est rendue qu'une fois.
+ function manchesJapon(s,exclues){
+  const manches=[],registre=s.interclubWorld?.pairs;
+  for(const y of s.worldMode?.yearbook??[])for(const manche of y.japan?.legs??[]){
+   const cle=y.season+':'+manche.fixtureId;
+   if(!Array.isArray(manche.pair)||!Array.isArray(manche.score)||exclues.has(cle))continue;
+   if(registre?.[cleDuel(...manche.pair)]?.rivalry)continue;
+   exclues.add(cle);
+   manches.push({...manche,season:y.season});
+  }
+  return manches;
+ }
+ // Une paire conserve les derniers scores et, séparément, les issues absentes du cumul interclubs.
+ function archiverConfrontations(s){
+  if(!s.history.length)return;
+  const creation=s.clubSheet?.confrontations===undefined;
+  const archive=etat(s).confrontations??={},enregistres=dejaComptes(s.interclubWorld),modifiees=new Set();
+  const archivees=new Set(s.history.map(r=>cleResultat(r,s.season-1)));
+  // Sauvegarde d'avant l'archive : les manches japonaises déjà au palmarès n'étaient comptées nulle part ailleurs.
+  if(creation)for(const manche of manchesJapon(s,archivees)){
+   const [a,b]=manche.pair.slice().sort((x,y)=>x-y),gagnant=CDInterclubWorld.matchWinner(manche);
+   (archive[cleDuel(a,b)]??={victoiresA:0,nuls:0,victoiresB:0,scores:[]})[gagnant===null?'nuls':gagnant===a?'victoiresA':'victoiresB']++;
+  }
+  for(const r of s.history){
+   const [a,b]=r.pair.slice().sort((x,y)=>x-y),cle=cleDuel(a,b);
+   const reste=archive[cle]??={victoiresA:0,nuls:0,victoiresB:0,scores:[]};
+   const gagnant=CDInterclubWorld.matchWinner(r),aDomicile=r.pair[0]===a;
+   if(!enregistres.has(cleResultat(r,s.season-1)))reste[gagnant===null?'nuls':gagnant===a?'victoiresA':'victoiresB']++;
+   // [rencontre, date, saison, score A, score B, club qui reçoit (null en terrain neutre), vainqueur].
+   reste.scores.push([r.fixtureId,r.date,r.season,r.score[aDomicile?0:1],r.score[aDomicile?1:0],r.neutral?null:r.pair[0],gagnant]);
+   modifiees.add(cle);
+  }
+  for(const cle of modifiees){
+   const reste=archive[cle];
+   reste.scores.sort((a,b)=>ordreDuels(a[1],a[2],b[1],b[2]));
+   reste.scores=reste.scores.slice(0,DERNIERS_DUELS);
+  }
+ }
+ function stadeNeutreArchive(id,date,season,a,b){
+  // Le score archivé garde l'identifiant et la paire, mais pas l'ordre nominal du terrain neutre.
+  const [competitionId,,phase]=id.split(':',3),f={id,date,competitionId,phase,neutral:true};
+  return nativePublishedVenue({...f,homeId:a,awayId:b},season)??nativePublishedVenue({...f,homeId:b,awayId:a},season);
+ }
+ function scoreArchive(ligne,own,club){
+  const [fixtureId,date,season,scoreA,scoreB,domicile,gagnant]=ligne,coteA=own<club;
+  const neutral=domicile===null,stadium=neutral?stadeNeutreArchive(fixtureId,date,season,own,club):null;
+  return {fixtureId,date,season,home:domicile===undefined?null:domicile===own,neutral,stadium,opponent:club,
+   for:coteA?scoreA:scoreB,against:coteA?scoreB:scoreA,outcome:gagnant===null?'N':gagnant===own?'V':'D'};
+ }
+ function cumulsConfrontations(s,cles,historique=s.history||[]){
+  const registre=s.interclubWorld,archive=s.clubSheet?.confrontations,cumuls=new Map();
+  for(const cle of cles){
+   const r=registre?.pairs?.[cle],a=archive?.[cle];
+   const score=a?.scores?.[0];
+   const dernier=score?{date:score[1],season:score[2],winner:score[6]}:null;
+   cumuls.set(cle,{winsA:(r?.winsA||0)+(a?.victoiresA||0),draws:(r?.draws||0)+(a?.nuls||0),winsB:(r?.winsB||0)+(a?.victoiresB||0),dernier});
+  }
+  if(!cumuls.size)return cumuls;
+  const enregistres=dejaComptes(registre),vus=new Set();
+  for(const r of historique){
+   if(!Array.isArray(r.pair))continue;
+   vus.add(cleResultat(r,s.season));
+   const [a,b]=r.pair,p=cumuls.get(cleDuel(a,b));
+   if(!p)continue;
+   const gagnant=CDInterclubWorld.matchWinner(r),season=r.season??s.season;
+   if(!p.dernier||ordreDuels(r.date,season,p.dernier.date,p.dernier.season)<0)p.dernier={date:r.date,season,winner:gagnant};
+   if(enregistres.has(cleResultat(r,s.season)))continue;
+   p[gagnant===null?'draws':gagnant===Math.min(a,b)?'winsA':'winsB']++;
+  }
+  // Une fois l'archive créée, elle contient déjà ces manches (archiverConfrontations).
+  if(archive===undefined)for(const manche of manchesJapon(s,vus)){
+   const [a,b]=manche.pair,p=cumuls.get(cleDuel(a,b));
+   if(!p)continue;
+   const gagnant=CDInterclubWorld.matchWinner(manche);
+   p[gagnant===null?'draws':gagnant===Math.min(a,b)?'winsA':'winsB']++;
+  }
+  for(const p of cumuls.values())p.games=p.winsA+p.draws+p.winsB;
+  return cumuls;
+ }
+ function bilanConfrontations(s,club,historique=s.history||[],lire=resultat){
+  const own=s.club;
+  const bilan={played:0,won:0,drawn:0,lost:0,last:[]};
+  if(club===own)return bilan;
+  const cle=cleDuel(own,club),registre=s.interclubWorld,reste=s.clubSheet?.confrontations?.[cle];
+  const {games,winsA,draws,winsB}=cumulsConfrontations(s,[cle],historique).get(cle);
+  Object.assign(bilan,{played:games,won:own<club?winsA:winsB,drawn:draws,lost:own<club?winsB:winsA});
+  const face=(reste?.scores||[]).map(r=>scoreArchive(r,own,club));
+  for(const r of historique){
+   if(!Array.isArray(r.pair)||!r.pair.includes(club)||!r.pair.includes(own))continue;
+   face.push(scoreConfrontation(r,own,s.season,lire(r,own)));
+  }
+  // Les anciennes sauvegardes peuvent encore contenir quelques résultats
+  // dans les événements interclubs, avec la saison mais sans date ni lieu.
+  const vus=new Set(face.map(r=>cleResultat(r,s.season)));
+  for(const e of (registre?.events||[]).slice().reverse()){
+   if(e.season>=s.season||!e.fixtureId||vus.has(e.id)||cleDuel(e.a,e.b)!==cle)continue;
+   const scores=e.a<e.b?[e.home,e.away]:[e.away,e.home];
+   face.push(scoreArchive([e.fixtureId,null,e.season,...scores,undefined,e.winner],own,club));
+  }
+  bilan.last=face.sort((a,b)=>ordreDuels(a.date,a.season,b.date,b.season)).slice(0,DERNIERS_DUELS);
+  return bilan;
+ }
  // Rapport sur l'adversaire : essais marqués / encaissés de la saison (minute, origine j = jeu courant,
  // b = ballon porté, m = mêlée, profondeur du départ de l'action en mètres de la ligne d'essai), lus dans
  // l'historique (`essais`, rencontres jouées avec le moteur complet) ; titulaires par maillot (trois premiers).
@@ -258,29 +374,16 @@ function factory(){
   const joues=new Set(historiqueAffiche.map(r=>r.fixtureId).filter(Boolean));
   const prochain=fixtures.filter(f=>(f.homeId===clubId||f.awayId===clubId)&&!joues.has(f.id)&&f.homeId!=null&&f.awayId!=null)
    .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.id).localeCompare(String(b.id)))[0]||null;
-  // Le registre conserve le total intersaisons. L'historique garde le détail récent et les résultats hors registre.
-  const face=clubId===own?[]:historiqueAffiche.filter(r=>Array.isArray(r.pair)&&r.pair.includes(clubId)&&r.pair.includes(own)).map(r=>({...match(r,own),season:r.season??saison}));
-  const registre=s.interclubWorld,pair=registre?.pairs?.[`${Math.min(own,clubId)}:${Math.max(own,clubId)}`];
-  const seen=new Set(registre?.observedSeason===saison?registre.seen:[]);
-  const horsRegistre=pair?face.filter(x=>!seen.has(`${x.season}:${x.fixtureId}`)):face.slice();
-  // Les manches du Japon sont archivées par la compétition, hors du registre interclubs.
-  const dejaComptes=new Set(face.map(x=>`${x.season}:${x.fixtureId}`));
-  if(clubId!==own)for(const y of s.worldMode?.yearbook??[])for(const manche of y.japan?.legs??[]){
-   const cle=`${y.season}:${manche.fixtureId}`;
-   if(manche.pair.includes(own)&&manche.pair.includes(clubId)&&!dejaComptes.has(cle)){
-    horsRegistre.push(resultat(manche,own));
-    dejaComptes.add(cle);
-   }
-  }
-  const bilan={played:(pair?.games??0)+horsRegistre.length,
-   won:(pair?(pair.a===own?pair.winsA:pair.winsB):0)+horsRegistre.filter(x=>x.outcome==='V').length,
-   drawn:(pair?.draws??0)+horsRegistre.filter(x=>x.outcome==='N').length,
-   lost:(pair?(pair.a===own?pair.winsB:pair.winsA):0)+horsRegistre.filter(x=>x.outcome==='D').length,
-   last:face.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,5),
-   partial:saison>1&&((registre?.lastSeason??0)<saison-1||
-    (registre.years.length<20&&registre.years[0]?.season!==1)||registre.years.some(y=>y.matches===0))};
+  // Le registre conserve le total intersaisons ; l'archive de la fiche, les issues hors registre des saisons closes ;
+  // l'historique affiché, la saison en cours (résultat validé compris).
+  const bilan=bilanConfrontations(s,clubId,historiqueAffiche,match);
+  const registre=s.interclubWorld;
+  bilan.partial=saison>1&&((registre?.lastSeason??0)<saison-1||
+   (registre.years.length<20&&registre.years[0]?.season!==1)||registre.years.some(y=>y.matches===0));
   // Prochain match entre les deux clubs (calendrier du Monde), même sans confrontation passée.
-  const prochainFace=clubId===own?null:fixtures.filter(f=>!joues.has(f.id)&&f.homeId!=null&&f.awayId!=null&&((f.homeId===clubId&&f.awayId===own)||(f.homeId===own&&f.awayId===clubId)))
+  // Le match en cours de jeu n'est pas « prochain » ; terminé mais non validé, il le reste jusqu'à la validation.
+  const enJeu=s.live&&!s.live.finished?s.live.worldContext?.id:undefined;
+  const prochainFace=clubId===own?null:fixtures.filter(f=>!joues.has(f.id)&&f.id!==enJeu&&f.homeId!=null&&f.awayId!=null&&((f.homeId===clubId&&f.awayId===own)||(f.homeId===own&&f.awayId===clubId)))
    .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.id).localeCompare(String(b.id)))[0]||null;
   bilan.upcoming=prochainFace?{...programme(prochainFace,own),stadium:venue(prochainFace)}:null;
   const {parJoueur}=compteurs(s,club),notes=s.matchNotes?.joueurs||{};
@@ -357,6 +460,21 @@ function factory(){
    check(obj(st.derniers),'derniers XV invalides');
    for(const [k,v] of Object.entries(st.derniers))check(/^\d{1,4}$/.test(k)&&Number(k)<s.clubs.length&&typeof v==='string'&&/^([0-9a-z]{0,7}\.){14}[0-9a-z]{0,7}$/.test(v),'derniers XV invalides');
   }
+  if(st.confrontations!==undefined){
+   check(obj(st.confrontations)&&Object.keys(st.confrontations).length<=saveClubPairCap(s.clubs.length),'confrontations archivées invalides');
+   for(const [cle,duels] of Object.entries(st.confrontations)){
+    const [a,b]=cle.split(':').map(Number);
+    check(int(a,0,s.clubs.length-1)&&int(b,a+1,s.clubs.length-1)&&cle===cleDuel(a,b)&&obj(duels)&&
+     [duels.victoiresA,duels.nuls,duels.victoiresB].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+     Array.isArray(duels.scores)&&duels.scores.length<=DERNIERS_DUELS,'confrontations archivées invalides');
+    for(const ligne of duels.scores){
+     check(Array.isArray(ligne)&&ligne.length===7,'score de confrontation invalide');
+     const [id,date,saison,scoreA,scoreB,domicile,gagnant]=ligne;
+     check(typeof id==='string'&&id.length>0&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&int(saison,1,s.season-1)&&
+      saveResultPoints(scoreA)&&saveResultPoints(scoreB)&&[a,b,null].includes(domicile)&&[a,b,null].includes(gagnant),'score de confrontation invalide');
+    }
+   }
+  }
   return true;
  }
  // Brève de fin de journée pour chaque club suivi qui vient de jouer.
@@ -389,6 +507,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,sheet,enregistrer,jeton,decoder,encoder,xvFrequent,compteurs,xvType,forcesAdverses,dernierXV,FORCES};
+ return {project,validate,execute,installHooks,sheet,enregistrer,archiverConfrontations,cumulsConfrontations,jeton,decoder,encoder,xvFrequent,compteurs,xvType,forcesAdverses,dernierXV,FORCES};
 }
 module.exports={files,commands,factory};

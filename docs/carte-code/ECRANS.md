@@ -70,9 +70,11 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Fiche joueur | `ui/immersive08/player_canvas.gd`, `fiche_page.gd`, `fiche_commune.gd`, `fiche_*.gd` | `build` L97 |
 | Composition / tactique | `ui/immersive08/tactics_canvas.gd` + `tactics_*.gd` | `build` L44 |
 | Préparation (semaine) | `ui/immersive08/preparation_canvas.gd` (fichier public : `build`, `compact`, `ouvrir_sous_page`, en-tête, onglets, `_dossier`), `preparation_adversaire.gd`, `preparation_consignes.gd` | `build` L6, `compact` L15 |
+| Préparation › Préparer la suite | `ui/manager_planning.gd` | `open`, `_scenario` |
 | · socle de Préparation | `ui/immersive08/preparation_socle.gd` (constantes, état, marque, panneaux, boutons, zones, fiches club/joueur) | chaîne d'héritage socle ← dossier ← xv ← canvas |
 | · Dossier : panneaux | `ui/immersive08/preparation_dossier.gd` (danger, rapport, à faire, forme, face-à-face) | `_rapport`, `_a_faire`, `_forme` |
 | · Dossier : bas et sous-pages | `ui/immersive08/preparation_xv.gd` (à surveiller, leur XV probable, repères, conseils, planning, reprise) | `_surveiller`, `_xv_bande`, `_sous_reperes` |
+| Préparation › Préparer la suite (rencontres, effectif futur, objectif) | `ui/manager_planning.gd` | `embed`, `_scenario` |
 | Plan de jeu | `ui/immersive08/playbook_canvas.gd` | `build` L56 |
 | Entraînement | `ui/immersive08/training_canvas.gd`, `training_*.gd` | `build` L56 |
 | Vestiaire | `ui/immersive08/locker_canvas.gd` | `build` L20 |
@@ -82,7 +84,10 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
 | Club, staff, stratégie, travail du club | `ui/immersive08/club_canvas.gd` (fichier public : `build`, `_header`, `_overview`) ← chaîne d'héritage, du bas vers le haut : `club_socle.gd` (préchargements, constantes, coche, liens, bandeau) ← `club_conseil.gd` (bandeau, conseil, objectif, bilans) ← `club_installations.gd` (installations, À décider, vestiaire, stade) ← `club_staff.gd` (Staff, Direction) ← `club_histoire.gd` (Histoire, Territoire, Infrastructures), `club_pages.gd`, `staff_services.gd` | `build` L1 (club_canvas) |
+| Salle du conseil : ressources du club, jalons, décisions | `ui/contextual/board_room_view.gd`, `ui/contextual/board_room_visuels.gd` | `update_frame`, `contenu_moyens` |
 | Infirmerie (rendez-vous médical) | `ui/contextual/medical_room_view.gd` ; jauge à tendance du duel de reprise : `ui/jauge_tendance.gd` | `update_frame`, `_dossier`, `_duel_reprise`, `_choisir_reprise` |
+| Staff · Mentorat des jeunes, Un mentor, un jeune | `ui/immersive08/club_pages.gd`, `ui/staff_career_view.gd` | `ouvrir`, `mentorat_page`, `mentor_page`, `apres_affectation` |
+| Rendez-vous Direction · priorités, projets, nouveau jalon | `ui/contextual/board_room_view.gd` et `ui/contextual/board_room_visuels.gd` | `update_frame`, `_decisions`, `_objectif_visuel` |
 | Fiche d'un club | `ui/immersive08/club_sheet_canvas.gd` | `open` L54, `build` L68 |
 | Finances : fichier principal (onglets, accès depuis les autres écrans, verdict, `build`, consts) | `ui/immersive08/finance_canvas.gd` ← ses morceaux ci-dessous | `build` ~L163 |
 | Finances : pièces graphiques communes (panneaux, textes, boutons, zones) | `ui/immersive08/finance_briques.gd` | `_panneau`, `_bouton`, `_zone` |
@@ -98,6 +103,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
 | Recrutement (marché) | `ui/immersive08/recruitment_canvas.gd` (fichier public : `build`, `_build`, `target_available`, `open_report`, redéfinitions des statiques lus ailleurs), `recruitment_pages.gd`, `rapport_recruteur.gd` | `build` L57 / L65 |
+| Recherche ciblée : profil recherché et résultats | `ui/immersive08/recherche_ciblee.gd` | `_criteres`, `_liste` |
 | · socle du Recrutement | `ui/immersive08/recruitment_socle.gd` (constantes, état, aides en statiques, actions de navigation, stub `_refresh`) | chaîne d'héritage socle ← entête ← filtres ← coût ← lignes ← tableau ← canvas |
 | · Titre, tuiles, besoins, onglets | `ui/immersive08/recruitment_entete.gd` | `_header`, `_tuiles`, `_needs`, `_tabs`, `fenetre_courte` |
 | · Filtres, pastilles de poste | `ui/immersive08/recruitment_filtres.gd` | `_filters`, `_choice`, `_pastilles_postes` |
@@ -153,6 +159,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Rivalités | `ui/immersive08/rivalry_canvas.gd` | `build` L35 |
 | Europe | `ui/immersive08/europe_canvas.gd` | `build` L40 |
 | Sélections / nationale | `ui/international_view.gd`, `ui/national_sheet.gd` | `build`, `calendar` |
+| · Sélections › Offres (postes de sélectionneur) | `ui/selections_visuel.gd` | `offres`, `_ligne_offre` |
 | · Sélections › Compétitions › Rencontres (liste compacte, filtres, t.a.b.) | `ui/selections_rencontres.gd` (appelé par `international_view._editions`, mode 1 ; clic = `agenda_calendrier._detail`) | `vue`, `lignes`, `haut_entier` |
 
 ## Match
@@ -173,5 +180,6 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
 | Accueil, création, packs | `ui/entry_screens.gd`, `ui/immersive08/entry_canvas.gd`, `creation_canvas.gd`, `ui/creation_lignes.gd` (liste des clubs, étape 2 Options de carrière), `ui/pack_views.gd` | `build`, `etape1`, `etape2` |
+| · Dossier du club choisi en Monde | `ui/immersive08/creation_dossier_club.gd` (rangs, palmarès, photo, localisation) | `rangs`, `palmares`, `ajouter_photo`, `ajuster` |
 | Championnats suivis et vitesse estimée | `ui/league_detail_view.gd` (jauge commune et fenêtre), `ui/creation_lignes.gd` (options de carrière), `ui/creation_options/leagues.gd` (pays et logos), `ui/preferences_dialog.gd` (Réglages) | `gauge`, `open`, `_bloc_championnats`, `_fill` |
 | Intro, crédits | `intro/intro_sequence.gd`, `ui/credits_view.gd` | — |

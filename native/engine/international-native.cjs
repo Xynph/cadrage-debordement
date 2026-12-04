@@ -482,6 +482,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     }
     return kept.sort((a,b) => selections.JOB_STATUSES.indexOf(a.status) - selections.JOB_STATUSES.indexOf(b.status) || a.tier - b.tier);
   }
+  const withTables = edition => ({ ...edition, tables: edition.standings });
+
   // Partie lourde de project : {international, date, current (rencontre dirigée du jour), managedClub}.
   function projectCareer(profile, options) {
     const model = {};
@@ -497,7 +499,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     model.international = {
       role:managed.mode,nation:managed.nation,teams,teamNames,mail:profile.mail.slice().reverse(),
       jobs:manager.nationalOffers(profile.role,teamIds).map(nation => ({nation,name:teamNames[nation]})),
-      editions:overview.competitions.map(item=>({...item,tables:item.standings})),
+      editions:overview.competitions.map(withTables),archivedEditions:overview.archivedEditions,
       callups:overview.callups.filter(camp=>camp.from<=date&&date<=camp.through).map(camp=>({...camp,
         players:camp.playerIds.filter(id=>relevant.has(id)).map(id=>relevant.get(id))
       })).filter(camp=>camp.players.length),
@@ -537,5 +539,12 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     if (!profile) return null;
     return { today: ended() ? profile.career.date : null, empty: !role(profile).club };
   }
-  return { initialize, validate, advance, checkSeason, command, project, isNationalOnly, read, calendarOverride };
+  function archivedEdition(id) {
+    const profile = read();
+    const edition = profile && career.archivedEdition(profile.career, id);
+    if (!edition) throw Error('Cette édition internationale archivée est indisponible.');
+    return withTables(edition);
+  }
+
+  return { initialize, validate, advance, checkSeason, command, project, isNationalOnly, read, calendarOverride, archivedEdition };
 };

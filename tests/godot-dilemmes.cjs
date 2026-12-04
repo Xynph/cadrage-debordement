@@ -33,7 +33,11 @@ if (sauvegardeBleus) {
       else {
         const aptes = new Set(model.squad.filter(p => !(p.injury > 0) && !(p.suspension > 0)).map(p => String(p.id)));
         const changes = xv.map((playerId, slot) => ({ slot, playerId })).filter(c => c.playerId && aptes.has(String(c.playerId)));
-        try { model = jeu.call('set_lineup', { changes }); } catch { /* XV impossible à remettre tel quel : feuille du jour */ }
+        if (changes.length > 0) {
+          const remise = jeu.brut('set_lineup', { changes });
+          if (remise.ok === true) model = remise.model;
+          else assert.equal(remise.error, 'Joueur absent, blessé ou non qualifié.', 'refus de remettre le XV précédent');
+        }
         if (!model.selection.valid) model = jeu.call('auto_lineup');
       }
       if ((model.clubLife.doublons?.reposer || []).length) break;

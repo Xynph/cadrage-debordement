@@ -114,7 +114,7 @@ static func _open_international(app: Control, event: Dictionary) -> void:
 		return
 	app.management_ui.international_section = "offers" if event.action == "national_job" else "callups"
 	if _has_match_sheet(app, event): app.management_ui.international_section = "sheet"
-	if event.get("offerExpired", false):
+	if event.get("offerExpired", false) or (event.action == "national_job" and str(event.get("nation", "")).is_empty()):
 		app.management_ui.international_nation = ""
 		app.management_ui.international_cible = ""
 		var lecture: Dictionary = app.management_ui.get("international", {})
