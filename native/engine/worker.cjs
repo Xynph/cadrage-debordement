@@ -395,7 +395,9 @@ function createBridge(options={}){
   // Directions des clubs gérés (carrières mondiales créées avec elles) ; validation de leur état.
   run(`const nativeClubDirections=(${clubDirections.toString()})(nativeClubTransfers,(${boardNames.factory.toString()})());
    const nativeClubDirectionsValidator=validateCareer;validateCareer=state=>{const result=nativeClubDirectionsValidator(state);nativeClubDirections.validate(state);return result;};`);
-  run(`const nativeInSeasonDevelopment=(${inSeasonDevelopment.toString()})();nativeInSeasonDevelopment.installHooks();const nativePotentialEvolution=(${potentialEvolution.toString()})();nativePotentialEvolution.installHooks();`);
+  run(`const nativeInSeasonDevelopment=(${inSeasonDevelopment.toString()})();nativeInSeasonDevelopment.installHooks();
+   const ageDevelopmentPlayerWithoutPotentialReview=ageDevelopmentPlayer;
+   const nativePotentialEvolution=(${potentialEvolution.toString()})();nativePotentialEvolution.installHooks();`);
   run(`const nativeKnowledge=(${playerKnowledge.factory.toString()})();nativeKnowledge.installHooks();
    const nativeKnowledgeValidator=validateCareer;validateCareer=state=>{const result=nativeKnowledgeValidator(state);nativeKnowledge.validate(state);return result;};`);
   run(`const nativeFranceCalendar=(${franceCalendar.toString()})(CDFranceCompetition.userFixture);
@@ -540,7 +542,10 @@ function createBridge(options={}){
   // d'un « Continuer » avec les séances d'une semaine passée), repris ensuite par le moteur actuel.
   const ancienProgramme=options.testVm===true&&options.ancienProgrammeSemaine===true;
   // Échec du calcul : aucun programme (semaine standard) dans le jeu ; erreur levée dans les tests (testVm).
-  const poserProgrammeCourant=()=>{if(ancienProgramme)return;try{ctx.nativeProgrammeEffets=programmeDeLaCarriere();}catch(error){ctx.nativeProgrammeEffets=null;if(options.testVm===true)throw error;}};
+  const lireProgrammeCourant=()=>{try{return programmeDeLaCarriere();}catch(error){if(options.testVm===true)throw error;return null;}};
+  const poserProgrammeCourant=()=>{if(ancienProgramme)return;try{ctx.nativeProgrammeEffets=lireProgrammeCourant();}catch(error){ctx.nativeProgrammeEffets=null;throw error;}};
+  // Le Bilan peut s'ouvrir après la clôture ou un import, quand le programme des commandes est périmé.
+  ctx.nativeProgrammeBilan=()=>ancienProgramme?undefined:lireProgrammeCourant();
   function projectCalendar(model, operation){
    if(ancienProgramme)ctx.nativeProgrammeEffets=null;
    if(!model.club)return;

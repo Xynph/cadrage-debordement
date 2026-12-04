@@ -2,6 +2,15 @@
   "origine": "55384296c8e06410305d2808332df75c2449dc21",
   "base": "adb484e29583e017fbb1521d144a02819102e5fb4c7ea9befd989bcc73d3bc21",
   "date": "2028-07-01",
+  "profilFige": {
+    "fichier": "journal-aide-relegation-main-profil.json.br",
+    "compression": "brotli",
+    "moteur": "f7b237d471eb230d6ae38fbea219e44f97f519c6",
+    "date": "2026-12-04",
+    "preparation": "scripts/fixture-aide-relegation-profil.cjs (preparer)",
+    "empreinte": "adb484e29583e017fbb1521d144a02819102e5fb4c7ea9befd989bcc73d3bc21",
+    "accord": "directeur, 04/12/2026"
+  },
   "actions": [
     {
       "c": "advance_day",
