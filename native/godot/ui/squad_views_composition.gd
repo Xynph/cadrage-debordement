@@ -166,7 +166,7 @@ static func lineup(app:Control) -> Control:
 	if not quote.is_empty():
 		var cover := G.button(Cover.caption(quote), func(): Cover.confirm(app, quote))
 		cover.name = "LineupCover"
-		Cover.configure(cover, quote)
+		Cover.configure(cover, quote, str(app.model.get("meta",{}).get("feuilleMode","")))
 		side.add_child(cover)
 	var list:=G.scroll(side)
 	list.get_parent().name="LineupCandidatesScroll"
