@@ -82,6 +82,7 @@ function factory(){
   return s.staffCareer.people.flat().filter(p=>p&&p.role==='scout'&&p.clubId===s.club&&nombre(p.level)&&p.contractEnd>=s.season);
  }
  // --- Critères envoyés avec scout_mission ------------------------------------------------------------------------------
+ const referenceEnvoi=id=>typeof id==='string'&&/^recherche-[0-9a-f]{32}$/u.test(id);
  // Payload sans « position » : ancienne mission (famille seule), rien de plus. Sinon critères validés → objet rangé sur la mission.
  function cible(payload,s=S){
   if(!object(payload)||!Object.hasOwn(payload,'position'))return null;
@@ -96,13 +97,19 @@ function factory(){
   check(Array.isArray(scouts)&&scouts.length<=RECRUTEURS_MAX&&scouts.every(identifiant)&&new Set(scouts).size===scouts.length,'recruteurs invalides');
   const club=recruteurs(s);
   if(club)check(scouts.every(id=>club.some(p=>p.id===id)),'recruteur absent du staff du club');
-  return {position:n,role,minNote,minPotential,minAge,priority,scouts:scouts.slice(),cycle:1};
+  const criteres={position:n,role,minNote,minPotential,minAge,priority,scouts:scouts.slice(),cycle:1};
+  if(Object.hasOwn(payload,'rechercheId')){
+   check(referenceEnvoi(payload.rechercheId),'référence d’envoi invalide');
+   criteres.rechercheId=payload.rechercheId;
+  }
+  return criteres;
  }
  function valideCible(c){
-  return object(c)&&Object.keys(c).length===CLES_CIBLE.length&&CLES_CIBLE.every(k=>Object.hasOwn(c,k))&&entier(c.position,1,15)&&
+  return object(c)&&Object.keys(c).length===CLES_CIBLE.length+Number(Object.hasOwn(c,'rechercheId'))&&CLES_CIBLE.every(k=>Object.hasOwn(c,k))&&entier(c.position,1,15)&&
    (c.role===''||ROLE.has(c.role)&&ROLE.get(c.role)[1]===FAMILLE_ROLE[c.position-1])&&entier(c.minNote,0,100)&&entier(c.minPotential,0,100)&&
    entier(c.minAge,16,40)&&PRIORITES.includes(c.priority)&&Array.isArray(c.scouts)&&c.scouts.length<=RECRUTEURS_MAX&&c.scouts.every(identifiant)&&
-   new Set(c.scouts).size===c.scouts.length&&entier(c.cycle,1,CYCLES_CONTINUE);
+   new Set(c.scouts).size===c.scouts.length&&entier(c.cycle,1,CYCLES_CONTINUE)&&
+   (!Object.hasOwn(c,'rechercheId')||referenceEnvoi(c.rechercheId)||c.priority==='continue'&&c.cycle>1&&identifiant(c.rechercheId));
  }
  function validate(s){
   for(const j of s?.manager?.missions||[]){
@@ -161,7 +168,9 @@ function factory(){
   const poste=typeof POS!=='undefined'?POS[n-1]:'Poste '+n;
   if(typeof managerMessage==='function')managerMessage('Recherche ciblée · '+poste,nouveaux.length+' nouveau(x) · '+connus.length+' déjà connu(s)','recruitment','recruitment');
   if(c.priority==='continue'&&c.cycle<CYCLES_CONTINUE&&s.phase!=='ended'&&attente(s)<4){
-   m.missions.push({id:'mission-'+(++m.serial),family:job.family,maxAge:job.maxAge,budget:job.budget,maxWage:job.maxWage,remaining:SEMAINES.continue,status:'queued',week,cible:{...c,scouts:c.scouts.slice(),cycle:c.cycle+1}});
+   // Le rapport garde son ID de cycle. Le brouillon suit une racine commune, y compris après rechargement.
+   const rechercheId=c.rechercheId??job.id;
+   m.missions.push({id:'mission-'+(++m.serial),family:job.family,maxAge:job.maxAge,budget:job.budget,maxWage:job.maxWage,remaining:SEMAINES.continue,status:'queued',week,cible:{...c,scouts:c.scouts.slice(),cycle:c.cycle+1,rechercheId}});
    m.missions=m.missions.slice(-24);
   }
  }
@@ -199,7 +208,7 @@ function factory(){
   return {cout:COUT,disponible:!locked&&(s.clubs[s.club]?.cash??0)>=COUT&&attente(s)<4,attente:attente(s),
    priorites:PRIORITES.map(id=>({id,semaines:SEMAINES[id],nouveaux:NOUVEAUX[id]})),
    recruteurs:club?club.map(p=>({id:p.id,nom:p.name,niveau:p.level})):null,
-   missions:s.manager.missions.filter(j=>j.cible&&j.status!=='done').map(j=>({id:j.id,status:j.status,remaining:j.remaining,maillot:j.cible.position,role:j.cible.role,priorite:j.cible.priority,cycle:j.cible.cycle})),
+   missions:s.manager.missions.filter(j=>j.cible&&j.status!=='done').map(j=>({id:j.id,rechercheId:j.cible.rechercheId??j.id,status:j.status,remaining:j.remaining,maillot:j.cible.position,role:j.cible.role,priorite:j.cible.priority,cycle:j.cible.cycle})),
    connus:connus(s)};
  }
  // --- Crochets -------------------------------------------------------------------------------------------------------

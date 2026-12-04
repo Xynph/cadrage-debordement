@@ -532,7 +532,8 @@ function project(model,niveau,lire,options={}){
  }
  // « Pourquoi » d'après-match : trois raisons au plus, tirées des faits mesurés ci-dessus (match-pourquoi.cjs).
  if(live.finished&&borne>=events.length){
-  try{const f=pourquoi.faits({...direct,notes:direct.notes},{energie:Array.isArray(etat.energie)&&etat.energie.every(Number.isFinite)?etat.energie:null,noms:etat.notes?.noms||{}});direct.pourquoi=pourquoi.raisons(f);}
+  try{const f=pourquoi.faits(direct,{energie:Array.isArray(etat.energie)&&etat.energie.every(Number.isFinite)?etat.energie:null,noms:etat.notes?.noms||{}});
+   direct.pourquoi=pourquoi.raisons(f,live.pair?.indexOf(live.decision?.winner),direct.camp);}
   catch(error){direct.pourquoi={issue:null,raisons:[]};}
   // Fil du score de l'après-match : chaque essai et chaque coup de pied réussi, son auteur (clé `joueur`, comme
   // l'homme du match) et le score qui en découle.

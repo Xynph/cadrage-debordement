@@ -197,15 +197,25 @@ function recaler(state, forces, economie = null, { saufClub = null, mouvements =
 }
 
 // Club du manager qui change de division : les clauses de ses contrats jouent, une fois.
-// Renvoie la masse annuelle avant et après, et le nombre de clauses de montée jouées ou de baisses versées.
-function clauses(state, clubId, sens, plafondHebdo = Infinity) {
+// Renvoie la masse annuelle avant et après, le nombre de clauses de montée jouées ou de baisses versées, et parmi
+// elles les contrats relevés au plancher de la division d'arrivée (destination) en cas de descente.
+function clauses(state, clubId, sens, plafondHebdo = Infinity, destination = null) {
   const equipe = state?.clubs?.find(c => c.id === clubId), bilan = { avant: 0, apres: 0, touches: 0 };
   if (!equipe || !sens || state.startingSalaries === undefined) return bilan;
+  const plancher = sens < 0 && destination ? plancherHebdo(state, destination) : 10;
+  // Descente seulement : contrats relevés au plancher de la division d'arrivée.
+  if (sens < 0) { bilan.misesAuPlancher = 0; bilan.haussePlancher = 0; }
   for (const joueur of equipe.players ?? []) {
     const multiplicateur = clause(joueur.id, sens);
-    const nouveau = Math.min(plafondHebdo, Math.max(10, Math.round(joueur.salary * multiplicateur / 10) * 10));
+    const nouveau = Math.min(plafondHebdo, Math.max(plancher, Math.round(joueur.salary * multiplicateur / 10) * 10));
     bilan.avant += joueur.salary * 52; bilan.apres += nouveau * 52;
-    if (sens > 0 ? multiplicateur > 1 : nouveau !== joueur.salary) bilan.touches += 1;
+    if (sens > 0 ? multiplicateur > 1 : nouveau !== joueur.salary) {
+      bilan.touches += 1;
+      if (sens < 0 && joueur.salary < plancher) {
+        bilan.misesAuPlancher += 1;
+        bilan.haussePlancher += (nouveau - joueur.salary) * 52;
+      }
+    }
     joueur.salary = nouveau;
   }
   return bilan;

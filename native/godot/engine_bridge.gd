@@ -6,6 +6,8 @@ signal model_changed(model: Dictionary)
 ## Réponse partielle sans modèle (« Continuer » : avance en tranches, native/engine/continuer.cjs).
 signal progressed(progress: Dictionary)
 signal command_failed(message: String)
+## Sortie d'erreur du moteur, indépendante de la réponse à une commande.
+signal engine_diagnostic(message: String)
 ## Sauvegarde en arrière-plan du moteur (après la réponse) : state = "started", "done" ou "failed" (message = raison).
 signal persist_changed(state: String, message: String)
 ## Liste des carrières enregistrées (commande « career_slots ») : {active, saved}.
@@ -44,6 +46,7 @@ var last_timing: Dictionary = {}
 var last_changes: Dictionary = {}
 var last_full_model := false
 var career_slots: Dictionary = {}
+var career_reopened := false
 var child_pid: int = -1
 var _stdio: FileAccess
 var _stderr: FileAccess
@@ -57,6 +60,8 @@ var _next_id: int = 0
 var sent_commands: PackedStringArray = []
 var _stopping: bool = false
 var _stop_deadline_ms: int = 0
+## Une panne n’est annoncée qu’une fois par moteur démarré.
+var _panne_signalee: bool = false
 # Révision du modèle annoncée au moteur : propriété du fil d’E/S. Le modèle lui-même (`model`) appartient au fil
 # principal, qui applique les patchs dans l'ordre des réponses (call_deferred garde cet ordre).
 var _base_revision: int = -1
@@ -116,6 +121,7 @@ func start(data_dir: String) -> void:
 	_stderr = process.stderr
 	child_pid = int(process.pid)
 	_stopping = false
+	_panne_signalee = false
 	_stop_deadline_ms = 0
 	_wake = Semaphore.new()
 	_base_revision = -1
@@ -287,6 +293,7 @@ func _accept(response: Dictionary) -> void:
 		_stop_deadline_ms = mini(_stop_deadline_ms, Time.get_ticks_msec() + STOP_AFTER_REPLY_MS)
 	last_timing["file_ms"] = (Time.get_ticks_usec() - int(last_timing.get("recu_us", Time.get_ticks_usec()))) / 1000.0
 	last_response_ok = bool(response.get("ok", false))
+	career_reopened = bool(response.get("reopened", false))
 	last_response_reopened = last_response_ok and response.get("reopened", false) == true
 	if response.get("patch") is Dictionary:
 		var composed_us := Time.get_ticks_usec()
@@ -332,7 +339,7 @@ func _report_stderr(message: String) -> void:
 	if message.begins_with(EVENT_PREFIX):
 		handle_engine_event(message.substr(EVENT_PREFIX.length()))
 		return
-	command_failed.emit("Moteur local : " + message)
+	engine_diagnostic.emit("Moteur local : " + message)
 
 ## Interprète un événement du moteur ; renvoie vrai s'il a été reconnu (ligne illisible ou inconnue : ignorée).
 func handle_engine_event(json_text: String) -> bool:
@@ -349,6 +356,9 @@ func handle_engine_event(json_text: String) -> bool:
 	return true
 
 func _transport_error(message: String) -> void:
+	# Le fil d’E/S rapporte aussi la fin du processus que l’on vient d’arrêter : même panne, pas de seconde alerte.
+	var deja := _panne_signalee
+	_panne_signalee = true
 	_stopping = true
 	_mutex.lock()
 	_queue.clear()
@@ -358,7 +368,7 @@ func _transport_error(message: String) -> void:
 			if OS.kill(child_pid) == OK: _release()
 		else:
 			_release()
-	command_failed.emit(message)
+	if not deja: command_failed.emit(message)
 
 func _process(_delta: float) -> void:
 	if child_pid <= 0: return
@@ -372,7 +382,8 @@ func _process(_delta: float) -> void:
 		# Libéré AVANT le signal : l'interface voit un moteur arrêté (child_pid <= 0) et propose de le relancer.
 		var unexpected := not _stopping
 		_release()
-		if unexpected:
+		if unexpected and not _panne_signalee:
+			_panne_signalee = true
 			command_failed.emit("Le processus moteur s’est arrêté.")
 
 func _release() -> void:

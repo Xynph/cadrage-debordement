@@ -4,7 +4,7 @@ extends RefCounted
 ## ouvre ce courrier (le plus ancien d'abord), AUCUNE avance n'est possible (Continuer, Espace, Ctrl+J, commandes d'avance) tant
 ## que l'action n'est pas faite ; le bouton Continuer revient dès que le courrier est traité.
 ##
-## Une action = {"type": String, "id": String, "ouvrir": "reception" | "rendez_vous" | "conference"} : `id` est l'identifiant du courrier
+## Une action = {"type": String, "id": String, "ouvrir": "reception" | "rendez_vous" | "conference" | "feuille_selection"} : `id` est l'identifiant du courrier
 ## en Réception ("reception") ; "rendez_vous" rouvre la scène du rendez-vous obligatoire du moteur ; "conference" ouvre le courrier
 ## d'invitation de la conférence de presse puis sa salle.
 ##
@@ -37,7 +37,12 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 		"selection":
 			var Immersive = load("res://ui/immersive08/shell.gd")
 			var match_du_jour: Dictionary = Immersive.Selections.current_fixture(model)
-			return [] if match_du_jour.is_empty() else [{"type": type, "id": "international:match-day/" + str(match_du_jour.get("id", "")), "ouvrir": "reception"}]
+			if match_du_jour.is_empty(): return []
+			# Feuille incomplète en « Je fais moi-même » (04/12/2026) : on mène à la Feuille de match de la sélection.
+			var Sheet = load("res://ui/national_sheet.gd")
+			if Sheet.incomplete(model.get("international", {})):
+				return [{"type": type, "id": "international:match-day/" + str(match_du_jour.get("id", "")), "ouvrir": "feuille_selection"}]
+			return [{"type": type, "id": "international:match-day/" + str(match_du_jour.get("id", "")), "ouvrir": "reception"}]
 		# Conférence de presse obligatoire (30/11/2026) : le moteur signale son courrier d'invitation (`mandatoryMail`) tant que
 		# la salle de presse n'a pas publié les réponses ; jamais en carrière de sélectionneur seul (pas de club à interroger).
 		"conference":
@@ -81,6 +86,8 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 	var action: Dictionary = actions[0]
 	if str(action.ouvrir) == "conference":
 		app._open_press_conference()
+	elif str(action.ouvrir) == "feuille_selection":
+		app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"})
 	elif str(action.ouvrir) == "rendez_vous":
 		var directeur: Variant = app.get("contextual_director")
 		if is_instance_valid(directeur): directeur.render_if_needed()

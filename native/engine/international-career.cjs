@@ -283,17 +283,20 @@ function createInternationalCareer(competitions, callups, playerFacts = {}) {
   // ne peut pas être complétée sans eux.
   const rested = nation === 'FRA' ? capped(state, players, fixture, [...preferredLineup, ...preferredReserves]) : new Set();
   const options = { players: squad, calledIds: camp.playerIds.filter(id => !rested.has(id)), preferredLineup, preferredReserves };
+  // Choix manuels gardés à leur place ; un renfort du vivier choisi (proposé quand les convoqués ne suffisent pas)
+  // élargit aussi la liste, comme une feuille incomplète.
+  const kept = sheet => sheet.complete && preferredLineup.every((id, i) => !id || sheet.lineup[i] === id) &&
+   preferredReserves.every((id, i) => !id || sheet.reserves[i] === id);
   let sheet = callups.selectInternationalSheet(options);
-  if (!sheet.complete && rested.size) {
+  if (!kept(sheet) && rested.size) {
    options.calledIds = camp.playerIds;
    sheet = callups.selectInternationalSheet(options);
   }
-  if (!sheet.complete) {
+  if (!kept(sheet)) {
    options.calledIds = [...new Set([...camp.playerIds, ...reserves.map(player => player.id)])];
    sheet = callups.selectInternationalSheet(options);
   }
-  check(sheet.complete && preferredLineup.every((id, i) => !id || sheet.lineup[i] === id) &&
-   preferredReserves.every((id, i) => !id || sheet.reserves[i] === id), 'Composition internationale invalide.');
+  check(kept(sheet), 'Composition internationale invalide.');
   const byId = new Map(squad.map(player => [player.id, player]));
   return { sheet, byId, campIds: camp.playerIds, calledIds: options.calledIds };
  }

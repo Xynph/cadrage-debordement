@@ -1666,8 +1666,8 @@ func run() -> void:
 				var global_rating := full.find_child("PlayerGlobalRating",true,false) as Control
 				var note_attendue := Notation.resume(app.model,target,true)
 				check(global_rating != null and str(global_rating.get_meta("lettre","")) == Notation.texte_note(note_attendue.niveau_note), "Lettre du staff dans la fiche complète")
-				# Revue du 24/11 (ecart 6) : la lettre du Niveau = la lettre de son role (meme estimation du staff), et une
-				# pastille double ne montre jamais plus de deux lettres voisines.
+				# Revue du 24/11 (ecart 6) : la lettre du Niveau = la lettre de son role (meme estimation du staff) ; une seule
+				# lettre, jamais deux, même quand le staff n'est pas sûr (décision de Léo du 04/12/2026).
 				var nc_sien: Variant = target.get("niveauCalcule")
 				if nc_sien is Dictionary and full.find_child("PlayerRoleNote_" + str(nc_sien.get("role", "")), true, false) != null:
 					var note_sien := full.find_child("PlayerRoleNote_" + str(nc_sien.get("role", "")), true, false) as Control
@@ -1676,8 +1676,8 @@ func run() -> void:
 				for v in range(30, 100, 3):
 					for demi: float in [0.0, 1.0, 2.5, 4.5, 9.0]:
 						var lp := Notation.paire(float(v), demi, 65.0)
-						if int(lp.haut) - int(lp.bas) > 1 or int(lp.bas) > Notation.indice(float(v), 65.0) or int(lp.haut) < Notation.indice(float(v), 65.0): paires_ok = false
-				check(paires_ok, "Pastille double : au plus deux lettres voisines, encadrant la lettre seule")
+						if int(lp.bas) != int(lp.haut) or int(lp.bas) != Notation.indice(float(v), 65.0): paires_ok = false
+				check(paires_ok, "Une seule note, même staff pas sûr (décision de Léo du 04/12/2026) : la lettre de l'estimation")
 				var palier := full.find_child("PlayerPalier",true,false) as Control
 				check(palier != null and str(palier.get_meta("palier","")) == str(note_attendue.palier.texte) and palier.size.y > palier.size.x * .1, "Palier écrit dans une pilule : " + (str(palier.get_meta("palier","")) if palier != null else "absent"))
 				check(full.find_child("PlayerGlobalPotential",true,false) != null and full.find_child("PlayerPotentielPhrase",true,false) != null, "Potentiel : lettre + phrase du staff")

@@ -136,11 +136,11 @@ function factory(){
 
  // Note du jeu pour le bilan du conseil (0-100) : saison en cours, au moins 3 matchs de championnat ; part de hasard ±6.
  // Fixe l'identité du club géré dans la sauvegarde (appel pendant le bilan, seul moment où le moteur écrit).
- function noteBilan(){
+ function noteBilan(week){
   const s=vm();const d=donnees(s);
   if(!d||!d.courante||d.matchs.length<MIN_MATCHS||!fini(d.note))return null;
   fixer(s,s.club,d.profil);
-  const bruit=hache('conseil-jeu-bilan|'+graine(s)+'|'+s.season+'|'+s.round)%(2*BRUIT+1)-BRUIT;
+  const bruit=hache('conseil-jeu-bilan|'+graine(s)+'|'+s.season+'|'+(week??s.round))%(2*BRUIT+1)-BRUIT;
   return Math.round(borne(d.note+bruit,0,100));
  }
  function fixer(s,id,p){

@@ -121,8 +121,12 @@ static func command_wait_context(m: Control, command: String) -> Dictionary:
 			facts.append("Prochaine rencontre : %s – %s." % [str(next.home.get("name", "")), str(next.away.get("name", ""))])
 		if meta.get("morale") is float or meta.get("morale") is int:
 			facts.append("Moral du groupe : %d / 100." % int(meta.morale))
-		if not str(club.get("goal", "")).is_empty():
-			facts.append("Objectif fixé par la direction : %s." % str(club.goal).to_lower())
+		var strategie: Variant = m.model.get("clubLife", {}).get("clubStrategy", {})
+		var board: Dictionary = strategie.get("board", {}) if strategie is Dictionary and strategie.get("board") is Dictionary else {}
+		var objectif := str(board.get("rankLabel", club.get("goal", "")))
+		# « Saison suivante » : la cible de la saison qui s'achève ne s'affiche pas pendant la bascule.
+		if not objectif.is_empty() and command != "next_season":
+			facts.append("Objectif fixé par la direction : %s." % objectif.to_lower())
 	# Les faits du club alternent avec les conseils de Gabi.
 	var notes: Array = []
 	for index in maxi(tips.size(), facts.size()):

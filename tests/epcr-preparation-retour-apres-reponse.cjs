@@ -45,7 +45,8 @@ test('Europe Monde : Précédent relit le verdict arrivé pendant la navigation'
     assert.match(reponse, /owner_app\.remove_meta\(REQUETE\)/);
     assert.match(reponse, /donnees: Dictionary = requete\.brouillon[\s\S]*?data\.get\("registeredIds", \[\]\) == requete\.ids:[\s\S]*?donnees\.preview = data\.duplicate\(true\)[\s\S]*?donnees\.rapport = true/);
     const moteur = source('main_moteur.gd');
-    assert.match(fonction(moteur, 'receive'), /response_ok and received_command == "epcr_preview": Immersive\.EuropePage\.recevoir_modele\(value, m\)[\s\S]*?m\._command\(next\.command/);
+    assert.match(fonction(moteur, 'receive'), /response_ok and received_command == "epcr_preview": Immersive\.EuropePage\.recevoir_modele\(value, m\)[\s\S]*?if response_ok: _send_queued_action\(m\)/);
+    assert.match(fonction(moteur, '_send_queued_action'), /m\._command\(next\.command/);
     assert.match(fonction(moteur, 'failed'), /m\.last_command == "epcr_preview": Immersive\.EuropePage\.recevoir_echec\(message, m\)/);
     const echec = fonction(page, 'recevoir_echec');
     assert.match(echec, /owner_app\.remove_meta\(REQUETE\)[\s\S]*?donnees\.rapport = false[\s\S]*?donnees\.result = message/);

@@ -5,7 +5,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { once } = require('node:events');
 const slots = require('../native/engine/career-slots.cjs');
+const { LIMITS } = require('../native/engine/profile-safety.cjs');
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-carrieres-'));
 try {
@@ -30,6 +32,21 @@ try {
   slots.restore(dir, id);
   profile = JSON.parse(fs.readFileSync(path.join(dir, 'donnees.json'), 'utf8'));
   assert.deepEqual(profile.store, { ...store, 'bdt-reglages': 'y' }, 'carrière et reprise avant match rendues, réglages actuels gardés');
+  const idRouvre = slots.stash(dir);
+  const expected = { protocol: 1, seed: 7, clock: 1000, store: { ...store, 'bdt-reglages': 'y' } };
+  // Mesure d'un profil dont le réglage de remplissage porterait le JSON à exactement 64 Mio.
+  const stat = fs.statSync;
+  fs.statSync = (file, ...options) => {
+    const result = stat(file, ...options);
+    if (path.basename(file).startsWith('donnees.json.tmp-')) {
+      result.size += LIMITS.profile - Buffer.byteLength(JSON.stringify(expected));
+    }
+    return result;
+  };
+  try { assert.equal(slots.restore(dir, idRouvre), idRouvre, 'un ancien profil à la limite s’ouvre'); }
+  finally { fs.statSync = stat; }
+  profile = JSON.parse(fs.readFileSync(path.join(dir, 'donnees.json'), 'utf8'));
+  assert.deepEqual(profile.store, expected.store, 'carrière et reprise avant match rendues, réglages actuels gardés');
   assert.equal(profile.seed, 7);
   assert.equal(fs.readFileSync(path.join(dir, 'donnees-precedentes.json'), 'utf8'), 'precedent-A');
   assert.deepEqual(slots.list(dir), []);
@@ -40,11 +57,20 @@ try {
   assert.deepEqual(slots.list(dir), []);
 
   // 2. Moteur réel (protocole stdio de Godot) : deux carrières Monde, bascule, suppression.
-  const worker = spawn(process.execPath, ['--max-old-space-size=2048', path.join(__dirname, '../native/engine/worker.cjs'), '--data-dir', path.join(temp, 'moteur')], { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, CD_GODOT_SEED: '1' } });
   let buffer = '', waiting = null, next = 0;
-  worker.stdout.on('data', chunk => { buffer += chunk; let end; while ((end = buffer.indexOf('\n')) >= 0) { const line = buffer.slice(0, end); buffer = buffer.slice(end + 1); const done = waiting; waiting = null; done(JSON.parse(line)); } });
-  const ask = (command, payload = {}) => new Promise(resolve => { waiting = resolve; worker.stdin.write(JSON.stringify({ id: ++next, command, payload }) + '\n'); });
-  const club = response => response.model?.club?.name ?? response.model?.meta?.clubName ?? null;
+  function startWorker() {
+    const child = spawn(process.execPath, ['--max-old-space-size=2048', path.join(__dirname, '../native/engine/worker.cjs'), '--data-dir', path.join(temp, 'moteur')], { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true, env: { ...process.env, CD_GODOT_SEED: '1' } });
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', chunk => { buffer += chunk; let end; while ((end = buffer.indexOf('\n')) >= 0) { const line = buffer.slice(0, end); buffer = buffer.slice(end + 1); const done = waiting; waiting = null; done(JSON.parse(line)); } });
+    return child;
+  }
+  let worker = startWorker();
+  const ask = (command, payload = {}, base) => new Promise(resolve => { waiting = resolve; worker.stdin.write(JSON.stringify({ id: ++next, command, payload, base }) + '\n'); });
+  async function stopWorker() {
+    const exited = once(worker, 'exit');
+    assert.equal((await ask('shutdown')).ok, true);
+    assert.deepEqual(await exited, [0, null]);
+  }
   (async () => {
     try {
       await ask('snapshot');
@@ -77,7 +103,22 @@ try {
       assert.deepEqual(r.careerSlots.saved, []);
       r = await ask('snapshot');
       assert.equal(r.ok, true, r.error);
-      await ask('shutdown');
+      const patched = await ask('snapshot', {}, -1);
+      assert.equal(patched.patch.full, true);
+      const incr = await ask('snapshot', {}, patched.patch.rev);
+      assert.equal(incr.patch.full, false);
+      const variation = r.model.meta.careerVariation;
+      const exportee = await ask('export');
+      assert.equal(exportee.ok, true, exportee.error);
+      const copie = await ask('import', { text: exportee.model.meta.exportText });
+      assert.equal(copie.ok, true, copie.error);
+      assert.deepEqual(copie.model.meta.careerVariation, variation, 'même graine dans la copie importée');
+      await stopWorker();
+      worker = startWorker();
+      const reprise = await ask('snapshot');
+      assert.equal(reprise.ok, true, reprise.error);
+      assert.deepEqual(reprise.model.meta.careerVariation, variation);
+      await stopWorker();
       console.log('career-slots : ok');
     } catch (error) { console.error(error); process.exitCode = 1; worker.kill(); }
     finally { fs.rmSync(temp, { recursive: true, force: true }); }

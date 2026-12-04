@@ -99,6 +99,9 @@ budget() {
     # l'élimination directe (non découpable). CI : 150 s (PR #1536), 176 s (#1531), 181 s coupée (#1534) pour 180 s ;
     # limite de CETTE suite portée à 300 s (03/12/2026), contrôles inchangés.
     tests/career-final-fixes-clock-2.cjs) echo 300s ;;
+    # 04/12/2026 (accord directeur, PR #1498) : suite neuve, deux carrières Monde préparées (saison en Pro D2 après la descente) puis deux rejeux ;
+    # 91 s en local à vide, coupée à 180 s sur le runner (Suites 13/13, run 47334065477) ; limite portée à 300 s, contrôles inchangés.
+    tests/aide-relegation-rejeu-main.cjs) echo 300s ;;
     # Version Monde (migration du 13/11) : ~180-200 s en local, aussi sur main ; 180 s par défaut ne suffit plus.
     tests/performance-analysis.cjs) echo 600s ;;
     # Bulletin médical en vraie carrière Monde (coupe d'Europe + entraînement, jour par jour) : ~160 s en local ; 180 s dépassées en CI.
@@ -259,6 +262,9 @@ budget() {
     # Entrées dans les 22 (#824) : un match Monde complet joué au worker (81 projections) ; 180 s dépassées en CI
     # sur les PR #837 et #841 (17/11) ; assertions inchangées.
     tests/match-zone22.cjs) echo 600s ;;
+    # Écrans du match (#1533) : carrières Monde et reprises répétées ; 83 s et 108 s en local, les deux coupées à 180 s en CI
+    # (run 47316344583) ; limite 300 s, contrôles inchangés.
+    tests/bilan-validation-monde.cjs|tests/reprise-direct-coupures-multiples.cjs) echo 300s ;;
     # Multiplex de la journée (16/11) : trois carrières Monde, matchs joués en direct jusqu'au bout, 234 s en local sous charge.
     # 20/11 : 323 à 362 s en local (barème V3), 600 s dépassées en CI sur main (run 44755683874) et sur la PR #1057 ; budget ≈ 2,5 fois.
     tests/multiplex-direct.cjs) echo 900s ;;
