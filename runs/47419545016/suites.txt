@@ -1,0 +1,3 @@
+tests/career-slots-memoire-continuer.cjs
+tests/career-slots-memoire-continuer-graine.cjs
+tests/career-slots.cjs

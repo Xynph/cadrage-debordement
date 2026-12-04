@@ -1,0 +1,15 @@
+::group::tests/career-slots-memoire-continuer.cjs
+career-slots-memoire-continuer : ok
+CD_CPU_PROFILE suite=tests/career-slots-memoire-continuer.cjs user_s=60.15 system_s=32.73 wall_s=75.78 cpu_pct=122% max_rss_kb=2223100
+PASS tests/career-slots-memoire-continuer.cjs (75 s)
+::endgroup::
+::group::tests/career-slots-memoire-continuer-graine.cjs
+career-slots-memoire-continuer-graine : ok
+CD_CPU_PROFILE suite=tests/career-slots-memoire-continuer-graine.cjs user_s=69.42 system_s=35.26 wall_s=84.80 cpu_pct=123% max_rss_kb=2158800
+PASS tests/career-slots-memoire-continuer-graine.cjs (85 s)
+::endgroup::
+::group::tests/career-slots.cjs
+career-slots : ok
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=66.71 system_s=39.51 wall_s=87.12 cpu_pct=121% max_rss_kb=1959928
+PASS tests/career-slots.cjs (87 s)
+::endgroup::
