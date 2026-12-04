@@ -221,6 +221,62 @@ test('Renfort sous contrat au forfait : la clôture des semaines suivantes le la
   } finally { h.close(); }
 });
 
+test('Contrat au forfait signé, rompu, échu ou partie rechargée entre la séance et la clôture : comparé à main', () => {
+  const h = carriere();
+  try {
+    const { run } = h;
+    suivreCloture(run);
+    const adopter = id => run(`{ const { context, own } = nativeSystems.domain('staffEmployment').project();
+      nativeSystems.execute('staff_employment_enable', { context, confirmed: true });
+      const p = own.find(p => p.id === ${JSON.stringify(id)});
+      nativeSystems.execute('staff_employment_adopt', { context, confirmed: true, staffId: p.id, salary: p.salary }); }`);
+    const rompre = id => run(`{ const { context } = nativeSystems.domain('staffEmployment').project(), c = S.staffEmployment.contracts.find(c => c.staffId === ${JSON.stringify(id)});
+      let fait = false; for (let indemnite = 0; indemnite <= 2000000 && !fait; indemnite += 100) {
+        try { nativeSystems.execute('staff_employment_release', { context, confirmed: true, staffId: ${JSON.stringify(id)}, severance: indemnite }); fait = true; }
+        catch (e) { if (!/indemnité/.test(e.message)) throw e; } }
+      if (!fait) throw Error('rupture impossible'); }`);
+    // Clôture de la branche, puis calcul de main exact (sans staffRecu), cible inchangée et cible du service à 0.
+    const comparer = changement => {
+      const cp = h.checkpoint();
+      const cloture = mode => {
+        h.restore(cp); changement();
+        if (mode === 'main0') run('S.staffServices.cibles.coaching = 0');
+        const prevision = mode === 'branche' ? lire(run, 'JSON.stringify(budgetStaff(club())) === JSON.stringify(budgetStaff(club(), true))') : null;
+        if (mode !== 'branche') run('globalThis.nativeAncienRecuStaff = true');
+        try { return { ...cloturer(run), cash: lire(run, 'club().cash'), ...(prevision === null ? {} : { prevision }) }; }
+        finally { run('delete globalThis.nativeAncienRecuStaff'); }
+      };
+      const r = { branche: cloture('branche'), main: cloture('main'), main0: cloture('main0') };
+      h.restore(cp);
+      return r;
+    };
+    const sans = ({ prevision, ...x }) => x;
+    h.command('staff_services_target', { service: 'coaching', cible: 1 });
+    const renfort = service(run, 'coaching').enPlus[0];
+    const debut = h.checkpoint();
+    // Adoption après la séance : la séance a payé le forfait, le contrat prend la suite ; écritures de main, prévision = clôture.
+    h.command('train', { mode: 'normal' });
+    const a = comparer(() => adopter(renfort));
+    assert.deepEqual(sans(a.branche), a.main, 'adoption après la séance : comme main');
+    assert.equal(a.branche.prevision, true, 'adoption après la séance : prévision = clôture');
+    // Semaine suivant l'adoption : contrat tenu, puis partie sauvegardée et rechargée entre la séance et la clôture.
+    h.restore(debut); adopter(renfort); h.week(1); h.command('train', { mode: 'normal' });
+    const tenu = comparer(() => {});
+    assert.deepEqual(sans(tenu.branche), tenu.main, 'contrat tenu : comme main');
+    assert.equal(tenu.branche.prevision, true, 'contrat tenu : prévision = clôture');
+    const recharge = comparer(() => run('S = JSON.parse(JSON.stringify(S))'));
+    assert.deepEqual(sans(recharge.branche), recharge.main, 'sauvegarde rechargée : comme main');
+    assert.equal(recharge.branche.prevision, true, 'sauvegarde rechargée : prévision = clôture');
+    // Contrat rompu ou échu après la séance : la séance n'a payé personne au forfait. Sur main, le poste en plus du moment
+    // sort de la paie ordinaire sans être payé (défaut corrigé ici) ; la branche paie chacun comme main sans poste en plus.
+    for (const [nom, changement] of [['rompu', () => rompre(renfort)], ['échu', () => run(`S.staffEmployment.contracts.find(c => c.staffId === ${JSON.stringify(renfort)}).endSeason = S.season - 1`)]]) {
+      const r = comparer(changement);
+      console.log(`# contrat ${nom} entre la séance et la clôture : staff ${r.branche.staff} € (main ${r.main.staff} €, main sans poste en plus ${r.main0.staff} €)`);
+      assert.deepEqual(sans(r.branche), r.main0, `contrat ${nom} : chacun payé en ordinaire, comme main sans poste en plus`);
+    }
+  } finally { h.close(); }
+});
+
 test('Soins au rejeu d’un journal de main (sans staffRecu) : calcul de main exact, fraction 0,8999 + 0,1 comprise', () => {
   const h = carriere();
   try {
