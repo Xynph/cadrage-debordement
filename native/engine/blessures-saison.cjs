@@ -47,14 +47,8 @@ function factory(){
     st.ouvertes[id]=[w,w];st.nombre++;st.semaines+=w;const j=st.joueurs[id]||(st.joueurs[id]=[0,0]);j[0]++;j[1]+=w;n++;
     if(!st.plusLongue||w>st.plusLongue.semaines)st.plusLongue={id,semaines:w};
    }else if(w>0){
-    if(w>o[0]){
-     const plus=w-o[0],j=st.joueurs[id];
-     o[1]+=plus;
-     if(j){
-      st.semaines+=plus;j[1]+=plus;
-      if(!st.plusLongue||o[1]>st.plusLongue.semaines)st.plusLongue={id,semaines:o[1]};
-     }
-    }
+    if(w>o[0]){const plus=w-o[0];o[1]+=plus;st.semaines+=plus;const j=st.joueurs[id]||(st.joueurs[id]=[0,0]);j[1]+=plus;n++;
+     if(!st.plusLongue||o[1]>st.plusLongue.semaines)st.plusLongue={id,semaines:o[1]};}
     if(w!==o[0]){o[0]=w;n++;}
    }else if(o){delete st.ouvertes[id];n++;}
   }
