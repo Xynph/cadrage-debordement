@@ -1,0 +1,5 @@
+== suites (1) (code 1)
+not ok 1 - Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+    FAIL: manuel : sous-page « Renforts d’urgence » ouverte (écran Composition, sous-page « renforts », devis [1.0, 17.0], Composition valide false)
+  name: 'AssertionError'
+::error file=tests/godot-renforts-texte.cjs::Godot : ECHEC (1), durée 69 s, limite 300s

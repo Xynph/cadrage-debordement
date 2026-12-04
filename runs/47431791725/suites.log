@@ -1,0 +1,46 @@
+::group::tests/godot-renforts-texte.cjs
+TAP version 13
+# Subtest: Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+not ok 1 - Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+  ---
+  duration_ms: 68776.841037
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-renforts-texte.cjs:15:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    TEXTE historique | Le club signera 2 nouveaux Espoirs pour les places 1, 17 de la feuille. /  / Salaires supplémentaires de 500 € /sem., soit 300 € /sem. par joueur.
+    TEXTE vides | Le club signera 2 nouveaux Espoirs pour les places 1, 17 de la feuille. /  / Salaires supplémentaires de 500 € /sem., soit 300 € /sem. par joueur.
+    TEXTE staff | Le club signera 2 nouveaux Espoirs pour les places 1, 17 de la feuille. /  / Salaires supplémentaires de 500 € /sem., soit 300 € /sem. par joueur.
+    RENFORTS_TEXTE 22 controles, 1 echec
+    FAIL: manuel : sous-page « Renforts d’urgence » ouverte (écran Composition, sous-page « renforts », devis [1.0, 17.0], Composition valide false)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-renforts-texte.cjs:40:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68781.365659
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-renforts-texte.cjs user_s=67.75 system_s=8.80 wall_s=69.12 cpu_pct=110% max_rss_kb=2720252
+::error file=tests/godot-renforts-texte.cjs::Godot : ECHEC (1), durée 69 s, limite 300s
+::endgroup::
