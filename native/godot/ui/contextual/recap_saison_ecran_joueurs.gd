@@ -32,12 +32,13 @@ static func joueurs(v: Control, p: Control) -> void:
 		if xv.has(str(sp.get("id", ""))):
 			var zx := o.zone(p, x, 622, o.largeur("XV de la saison", Outils.DM, 22) + 22.0 * 1.35 + 34.0, 42, func() -> void: Fenetres.liste_joueurs(v, "XvClub", "NOS JOUEURS DU XV", _nos_xv(v), Charte.CONFIANCE), "RecapJoueurSaisonXv", 999)
 			x += o.pilule(zx, 0, 0, "XV de la saison", Outils.sur_photo(Charte.CONFIANCE), Charte.CONFIANCE, 22, "trophee", 42) + 14.0
-		if sp.has("ratingStart") and sp.has("rating"):
-			o.note_cent(p, x, 623, sp.ratingStart, 56, 40, 24)
+		var ls := Outils.lettres_saison(sp)
+		if int(ls.debut) >= 0 and int(ls.fin) >= 0:
+			o.lettre_cent(p, x, 623, int(ls.debut), 56, 40, 24)
 			o.icone(p, "droite", x + 66, 629, 28, Charte.CREME)
-			o.note_cent(p, x + 104, 623, sp.rating, 56, 40, 24)
-			var dlt := int(sp.rating) - int(sp.ratingStart)
-			o.texte(p, ("▲ " if dlt >= 0 else "▼ ") + Outils.signe(dlt), Outils.BARLOW, 26, Charte.GAIN if dlt >= 0 else Charte.PERTE, x + 172, 626)
+			o.lettre_cent(p, x + 104, 623, int(ls.fin), 56, 40, 24)
+			var sens := Outils.fleche_crans(sp)
+			o.texte(p, sens, Outils.BARLOW, 26, Charte.PERTE if sens == "▼" else (Charte.GAIN if sens == "▲" else Charte.GRIS_VERT), x + 172, 626)
 		var moy := Outils.nb(sp.get("moyenne", 0.0))
 		var zm := o.zone(p, 70, 700, 1300, 340, func() -> void: Fenetres.joueur(v, sp), "RecapJoueurSaisonMoyenne")
 		var wm := o.largeur(Outils.virgule(moy), Outils.ANTON, 330)
@@ -115,7 +116,7 @@ static func _ligne_joueur(v: Control, d: Control, j: Dictionary, y: float, hl: f
 	o.texte(z, str(j.get("points", 0)), Outils.BARLOW, t, Charte.CREME, 778, cy - o.hauteur(Outils.BARLOW, t) * 0.5, 60, HORIZONTAL_ALIGNMENT_CENTER)
 	o.texte(z, str(j.get("hommeDuMatch", 0)), Outils.BARLOW, t, Charte.ATTRIBUT_55, 846, cy - o.hauteur(Outils.BARLOW, t) * 0.5, 60, HORIZONTAL_ALIGNMENT_CENTER)
 	if j.has("ratingStart") and j.has("rating"):
-		var dlt := int(j.rating) - int(j.ratingStart)
-		o.texte(z, Outils.signe(dlt) if dlt != 0 else "=", Outils.BARLOW, t, Charte.GAIN if dlt > 0 else (Charte.PERTE if dlt < 0 else Charte.GRIS_VERT), 916, cy - o.hauteur(Outils.BARLOW, t) * 0.5, 60, HORIZONTAL_ALIGNMENT_CENTER)
+		var sens := Outils.fleche_crans(j)
+		o.texte(z, sens, Outils.BARLOW, t, Charte.GAIN if sens == "▲" else (Charte.PERTE if sens == "▼" else Charte.GRIS_VERT), 916, cy - o.hauteur(Outils.BARLOW, t) * 0.5, 60, HORIZONTAL_ALIGNMENT_CENTER)
 	if dans_xv: o.pilule(z, 1060, cy - 18, "XV", Color(Charte.CONFIANCE, 0.2), Charte.CONFIANCE, 20, "trophee", 36, true)
 	elif jeune: o.pilule(z, 1060, cy - 18, "Jeune", Color(Charte.REPOS, 0.18), Charte.REPOS, 20, "", 36, true)

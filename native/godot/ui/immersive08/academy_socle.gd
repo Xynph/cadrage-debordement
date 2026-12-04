@@ -85,9 +85,11 @@ func _a_decider(p: Dictionary) -> bool:
 	var fin: Variant = p.get("contractEnd")
 	return (fin is int or fin is float) and int(fin) <= season
 
+## Pépite : la lettre de potentiel MONTRÉE atteint celle d'un potentiel de 85 sur l'échelle de notre effectif (le seuil
+## est lui-même une lettre ; jamais la valeur cachée du joueur).
 func _pepite(p: Dictionary) -> bool:
-	var potentiel: Variant = G.knowledge_sort_value(p, "potential")
-	return potentiel != null and potentiel >= 85
+	var rang := Notation.rang_tri(p, "potential", true, app.model)
+	return rang >= 0.0 and rang >= float(Notation.indice(85.0, Notation.reference_effectif(app.model)))
 
 ## Liste du groupe choisi ; `avec_statut` ajoute la puce de statut (le total des puces ne la subit pas).
 func _filtered(group: String, avec_statut: bool) -> Array:
@@ -237,10 +239,10 @@ func _portrait(parent: Node, p: Dictionary, rectangle: Rect2, _large: bool = fal
 		D.photo(parent, "player-%02d" % posmod(index, 16), rectangle)
 
 static func _potential_before(a: Dictionary, b: Dictionary) -> bool:
-	# Ordre de la lettre de potentiel montrée ; à lettre égale, identifiant (jamais le chiffre caché).
+	# Ordre de la lettre de potentiel montrée ; à lettre égale, le nom (jamais le chiffre caché).
 	var av: Variant = Notation.tri_champ(a, "potential", true)
 	var bv: Variant = Notation.tri_champ(b, "potential", true)
 	if av == null or bv == null:
 		if av != bv: return av != null
 	elif av != bv: return av > bv
-	return str(a.get("id", "")) < str(b.get("id", ""))
+	return Notation.nom_avant(a, b)

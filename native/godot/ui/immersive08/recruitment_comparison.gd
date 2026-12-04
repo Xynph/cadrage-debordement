@@ -69,17 +69,22 @@ static func second_choice(players: Array, left: String, own_ids: Array = []) -> 
 	for player: Dictionary in players:
 		if str(player.id) == left: position = str(player.get("pos", ""))
 	for tier in 5:
+		var Staff: Script = load("res://ui/notation_staff.gd")
 		var best := -INF
 		var found := ""
+		var found_player: Dictionary = {}
 		for player: Dictionary in players:
 			var id := str(player.id)
 			if id == left: continue
 			var mine := id in own_ids
 			var pos := str(player.get("pos", ""))
 			var fits := (mine if tier < 2 else true) and (pos == position if tier in [0, 2] else close_position(position, pos) if tier in [1, 3] else true)
-			if fits and float(player.get("rating", 0)) > best:
-				best = float(player.get("rating", 0))
+			# Meilleure lettre de Niveau MONTRÉE (jamais la valeur cachée) ; à lettre égale, le nom.
+			var rang: float = Staff.rang_tri(player, "rating", mine)
+			if fits and (found.is_empty() or Staff.avant_lettre(rang, best, player, found_player)):
+				best = rang
 				found = id
+				found_player = player
 		if not found.is_empty(): return {"id": found, "tier": tier}
 	return {"id": "", "tier": 4}
 
