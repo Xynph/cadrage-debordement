@@ -405,6 +405,10 @@ func begin(context: Dictionary, animate: bool = true) -> void:
 	close_button.hide()
 	title.text = ""
 	title.hide()
+	# Pendant l'avance : une seule ligne courte (« Arrêt prévu : ven. 18 sept. »), coupée par « … » si besoin.
+	detail.autowrap_mode = TextServer.AUTOWRAP_OFF
+	detail.clip_text = true
+	detail.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	detail.text = _plan_text()
 	detail.visible = not detail.text.is_empty()
 	_courriers.clear()
@@ -471,6 +475,9 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	var queued := int(info.get("queued", 0))
 	if queued > 0: title.text += "  +%d" % queued
 	title.show()
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail.clip_text = false
+	detail.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	detail.text = str(stop.get("detail", "")) if stop.get("detail") != null else ""
 	detail.visible = not detail.text.is_empty()
 	stop_button.hide()
@@ -553,6 +560,8 @@ func _show_next() -> void:
 	var mesure := Mesure.new(_next_opp.get_theme_font("font"), _next_opp.get_theme_font_size("font_size"))
 	var place := (GAUCHE - 30.0) - mesure._rw(null, "● " + reste, 0) + mesure._rw(null, " · ", 0)
 	var nom: String = load("res://ui/barre_temps.gd").nom_qui_tient(G.club_name(adv), G.club_abbr(adv), 0.0, place, mesure)
+	if nom == "":
+		nom = G.club_abbr(adv)
 	var texte := "● " + nom + reste
 	_next_opp.text = texte
 
@@ -604,10 +613,8 @@ func _plan_motive(plan: Dictionary) -> String:
 		"decision":
 			var what := str(plan.get("detail", "")).to_lower()
 			return "décision : %s" % what if not what.is_empty() else "prochaine décision"
-		"a_noter":
-			var note := str(plan.get("detail", ""))
-			return "élément à noter : %s" % note if not note.is_empty() else "prochain élément à noter"
-		"info": return str(plan.get("detail", ""))
+		# Pas de liste de motifs ni de phrase (refus de Léo, 04/12) : la date seule.
+		"a_noter", "info": return ""
 	return ""
 
 
@@ -638,6 +645,15 @@ func _courriers_du_modele(model: Dictionary, to: String) -> void:
 		if str(m.date) == to and maintenant.length() == 5 and heure.length() == 5 and heure > maintenant: continue
 		liste.append({"id": str(m.id), "date": str(m.date), "heure": heure, "categorie": str(m.get("categorie", "")),
 			"categorieLabel": str(m.get("categorieLabel", "")), "expediteur": str(m.get("expediteur", "")), "sujet": str(m.get("sujet", ""))})
+	# Une tranche a pu montrer un courrier du jour d'arrêt plus tardif que l'heure atteinte : il n'est pas encore arrivé.
+	var retires := false
+	if maintenant.length() == 5:
+		for id: String in _courriers.keys():
+			var c: Dictionary = _courriers[id]
+			if str(c.get("date", "")) == to and str(c.get("heure", "")).length() == 5 and str(c.heure) > maintenant:
+				_courriers.erase(id)
+				retires = true
+	if retires: _rebuild_messages()
 	_ajouter_courriers(liste)
 
 

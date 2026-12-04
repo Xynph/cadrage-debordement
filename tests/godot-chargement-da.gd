@@ -211,7 +211,7 @@ func synthetic() -> void:
 	check(ring.stopping and stopped[0] == 1, "Continuer : la croix agit")
 	ring.finish({"days": 2, "to": "2026-11-19", "stop": {"label": "Jour de match", "detail": "Rien d'autre."}})
 	await settle(3)
-	check(ring.title.text == "Jour de match" and not ring.stop_button.visible, "Continuer : motif d'arrêt")
+	check(ring.title.text == "Jour de match" and ring.close_button.visible and not ring.stop_button.visible, "Continuer : motif d'arrêt et croix pour fermer")
 	ring.close_button.pressed.emit()
 	check(not ring.visible, "Continuer : la croix ferme")
 	# Sans arrêt prévu : ni pourcentage ni arrêt inventés.

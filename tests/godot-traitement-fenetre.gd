@@ -131,7 +131,8 @@ func run() -> void:
 		var z := n(carte, zone)
 		check(z != null and z.is_visible_in_tree() and r.grow(1.0).encloses(z.get_global_rect()), "Zone présente dans la fenêtre : " + zone)
 	var date_carte := "%s %s %s" % [fenetre.sheet_weekday.text, fenetre.sheet_day.text, fenetre.sheet_month.text]
-	check(date_carte.begins_with("LUN. 13 JUIL.") or fenetre.sheet_day.text.is_valid_int(), "Carte du jour : date en capitales (%s)" % date_carte)
+	var jour_carte := int(fenetre.sheet_day.text) if fenetre.sheet_day.text.is_valid_int() else 0
+	check(date_carte == date_carte.to_upper() and not fenetre.sheet_weekday.text.is_empty() and not fenetre.sheet_month.text.is_empty() and jour_carte >= 1 and jour_carte <= 31, "Carte du jour : date en capitales (%s)" % date_carte)
 	var adv := n(carte, "ContinueProgressNextOpponent") as Label
 	check(adv != null and (adv.text.contains("(dom.)") or adv.text.contains("(ext.)")) and adv.text.contains(" · "), "Prochain match : adversaire (dom./ext.) · délai (%s)" % (adv.text if adv != null else "absent"))
 	var grille := n(carte, "ContinueProgressCalendarGrid") as GridContainer
@@ -291,6 +292,9 @@ func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 			check(app.waiting and fenetre.visible and fenetre.running, "%d : fenêtre observée pendant l'avance" % taille.x)
 			check(libelle() == "TRAITEMENT", "%d : la barre dit TRAITEMENT pendant l'avance (« %s »)" % [taille.x, libelle()])
 			verifier_nom(fenetre, "%d" % taille.x)
+			# « Arrêt prévu : <date> » : une ligne courte, sans liste de motifs (pas de phrase explicative, refus de Léo).
+			var arret: Label = fenetre.detail
+			check(not arret.visible or (arret.text.begins_with("Arrêt prévu : ") and not arret.text.contains("élément à noter") and arret.text.count(",") == 0 and arret.get_line_count() == 1), "%d : « Arrêt prévu » sur une ligne courte (« %s »)" % [taille.x, arret.text])
 			var carte: Control = fenetre.card
 			var r := carte.get_global_rect()
 			check(Rect2(Vector2.ZERO, Vector2(taille)).encloses(r), "%d : fenêtre entière à l'écran %s" % [taille.x, str(r)])
