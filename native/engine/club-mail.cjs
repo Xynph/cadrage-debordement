@@ -211,6 +211,23 @@ function factory() {
     return { classement, forme, prochain: F.next ? F.name(F.opponent(F.next)) : 'notre prochain adversaire' };
   };
 
+  // Jalon de classement du conseil, lu comme la tuile du Bureau (office_priorites_groupe.gd, objective_status) :
+  // même cible, même verdict, même tournure que son infobulle (« Objectif du conseil : Top 12 · Atteint »).
+  const objectifConseil = F => {
+    const o = (F.s.nativeBoardCalendar?.objectives || []).find(x => x?.type === 'rank' && Number(x.target) > 0);
+    if (!o) return '';
+    let tendance = { met: 'Atteint', missed: 'Manqué', unverified: 'Non vérifié' }[o.status];
+    if (!tendance) {
+      let rang = null;
+      try { const i = F.rows().findIndex(r => r.clubId === F.s.club); if (i >= 0 && F.season.length) rang = i + 1; } catch { /* classement indisponible */ }
+      const ecart = rang === null ? null : o.target - rang;
+      tendance = ecart === null ? 'à lancer' : ecart >= 2 ? 'en avance' : ecart >= 0 ? 'dans l’objectif' : ecart >= -2 ? 'à portée' : 'en retard';
+    }
+    return 'Objectif du conseil : ' + (o.target > 1 ? 'Top ' + o.target : 'Titre') + ' · ' + tendance + '.';
+  };
+  // Ligne de journal sans marque de direction (club-directions.cjs, RULES) : courrier du président sans le jalon, comme main.
+  const ancienCourrier = () => typeof nativeDirectionRulesVersion !== 'undefined' && nativeDirectionRulesVersion < 2;
+
   // Bilan de la saison précédente du club du manager (s.jiff.results) -> variables du courrier de la ligue.
   // ------------------------------------------------------------------ mercato (docs/gdd/calendrier-mutations.md § 3 ter)
   // Période des mutations (vente-joueurs.json, `fenetres`) lue sur la date seule ; échos hors période, point hebdomadaire,
@@ -560,7 +577,7 @@ function factory() {
     president(F, t) {
       if (F.dow !== 0 || !(F.s.round >= 3)) return [];
       const c = Math.round(F.s.trust ?? 50), band = c >= 70 ? 'haute' : c >= 45 ? 'moyenne' : 'basse';
-      return [{ key: F.d, vars: { confiance: c, niveau: { haute: 'solide', moyenne: 'réelle mais conditionnelle', basse: 'entamée' }[band], message: pick(t.variantes?.[band], F.d) } }];
+      return [{ key: F.d, vars: { confiance: c, niveau: { haute: 'solide', moyenne: 'réelle mais conditionnelle', basse: 'entamée' }[band], message: [pick(t.variantes?.[band], F.d), ancienCourrier() ? '' : objectifConseil(F)].filter(Boolean).join(' ') } }];
     },
     // Décision de l'A2R (a2r.cjs) : un courrier par audition, du type qui correspond au niveau décidé.
     a2r(F, t) {
