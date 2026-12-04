@@ -1,0 +1,16 @@
+== suites (2) (code 1)
+FAIL: Effectif 1440p : seul le joueur A est retenu à l'ouverture ["world:champ:0a3aaed6a8197f2426b7", "world:champ:7c8b8a958fb0522bb063"]
+FAIL: Effectif 1440p : case de droite « Choisir un joueur »
+FAIL: Effectif 1440p : sélecteur de droite sur « Choisir un joueur »
+FAIL: Effectif 1440p : aucune fiche B à l'ouverture
+FAIL: Effectif 1440p : case de droite à cliquer introuvable
+FAIL: Fiche joueur 1440p : seul le joueur A est retenu à l'ouverture ["world:champ:0a3aaed6a8197f2426b7", "world:champ:7c8b8a958fb0522bb063"]
+FAIL: Fiche joueur 1440p : case de droite « Choisir un joueur »
+FAIL: Fiche joueur 1440p : sélecteur de droite sur « Choisir un joueur »
+FAIL: Fiche joueur 1440p : aucune fiche B à l'ouverture
+FAIL: Fiche joueur 1440p : case de droite à cliquer introuvable
+FAIL: Effectif 720p : le clic sur la case ouvre la liste des joueurs
+FAIL: Effectif 720p : fiche B visible
+FAIL: Fiche joueur 720p : le clic sur la case ouvre la liste des joueurs
+FAIL: Fiche joueur 720p : fiche B visible
+FAIL: Marché contre effectif 720p : fiche A visible

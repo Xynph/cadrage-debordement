@@ -1,0 +1,146 @@
+::group::tests/godot-comparateur-joueurs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+DIAG Effectif 1440p : fenêtre=(2560, 1440) vert=11
+DIAG Fiche joueur 1440p : fenêtre=(2560, 1440) vert=11
+DIAG Marché contre effectif 1440p : fenêtre=(2560, 1440) vert=9
+DIAG Effectif 720p : fenêtre=(1280, 720) vert=0
+DIAG Fiche joueur 720p : fenêtre=(1280, 720) vert=0
+DIAG Marché contre effectif 720p : fenêtre=(1280, 720) vert=9
+COMPARATEUR ÉCRANS : 77 contrôles ; 15 échecs
+FAIL: Effectif 1440p : seul le joueur A est retenu à l'ouverture ["world:champ:0a3aaed6a8197f2426b7", "world:champ:7c8b8a958fb0522bb063"]
+FAIL: Effectif 1440p : case de droite « Choisir un joueur »
+FAIL: Effectif 1440p : sélecteur de droite sur « Choisir un joueur »
+FAIL: Effectif 1440p : aucune fiche B à l'ouverture
+FAIL: Effectif 1440p : case de droite à cliquer introuvable
+FAIL: Fiche joueur 1440p : seul le joueur A est retenu à l'ouverture ["world:champ:0a3aaed6a8197f2426b7", "world:champ:7c8b8a958fb0522bb063"]
+FAIL: Fiche joueur 1440p : case de droite « Choisir un joueur »
+FAIL: Fiche joueur 1440p : sélecteur de droite sur « Choisir un joueur »
+FAIL: Fiche joueur 1440p : aucune fiche B à l'ouverture
+FAIL: Fiche joueur 1440p : case de droite à cliquer introuvable
+FAIL: Effectif 720p : le clic sur la case ouvre la liste des joueurs
+FAIL: Effectif 720p : fiche B visible
+FAIL: Fiche joueur 720p : le clic sur la case ouvre la liste des joueurs
+FAIL: Fiche joueur 720p : fiche B visible
+FAIL: Marché contre effectif 720p : fiche A visible
+
+TAP version 13
+# Subtest: Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+ok 1 - Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+  ---
+  duration_ms: 340.025153
+  type: 'test'
+  ...
+# Subtest: Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+not ok 2 - Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+  ---
+  duration_ms: 42066.011313
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-comparateur-joueurs.cjs:18:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot : ttps://godotengine.org
+    
+    COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+    DIAG Effectif 1440p : fenêtre=(2560, 1440) vert=11
+    DIAG Fiche joueur 1440p : fenêtre=(2560, 1440) vert=11
+    DIAG Marché contre effectif 1440p : fenêtre=(2560, 1440) vert=9
+    DIAG Effectif 720p : fenêtre=(1280, 720) vert=0
+    DIAG Fiche joueur 720p : fenêtre=(1280, 720) vert=0
+    DIAG Marché contre effectif 720p : fenêtre=(1280, 720) vert=9
+    COMPARATEUR ÉCRANS : 77 contrôles ; 15 échecs
+    FAIL: Effectif 1440p : seul le joueur A est retenu à l'ouverture ["world:champ:0a3aaed6a8197f2426b7", "world:champ:7c8b8a958fb0522bb063"]
+    FAIL: Effectif 1440p : case de droite « Choisir un joueur »
+    FAIL: Effectif 1440p : sélecteur de droite sur « Choisir un joueur »
+    FAIL: Effectif 1440p : aucune fiche B à l'ouverture
+    FAIL: Effectif 1440p : case de droite à cliquer introuvable
+    FAIL: Fiche joueur 1440p : seul le joueur A est retenu à l'ouverture ["world:champ:0a3aaed6a8197f2426b7", "world:champ:7c8b8a958fb0522bb063"]
+    FAIL: Fiche joueur 1440p : case de droite « Choisir un joueur »
+    FAIL: Fiche joueur 1440p : sélecteur de droite sur « Choisir un joueur »
+    FAIL: Fiche joueur 1440p : aucune fiche B à l'ouverture
+    FAIL: Fiche joueur 1440p : case de droite à cliquer introuvable
+    FAIL: Effectif 720p : le clic sur la case ouvre la liste des joueurs
+    FAIL: Effectif 720p : fiche B visible
+    FAIL: Fiche joueur 720p : le clic sur la case ouvre la liste des joueurs
+    FAIL: Fiche joueur 720p : fiche B visible
+    FAIL: Marché contre effectif 720p : fiche A visible
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-comparateur-joueurs.cjs:33:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42411.65912
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-comparateur-joueurs.cjs user_s=31.46 system_s=2.43 wall_s=42.48 cpu_pct=79% max_rss_kb=1216636
+::error file=tests/godot-comparateur-joueurs.cjs::Godot : ECHEC (1), durée 43 s, limite 300s
+::endgroup::
+::group::tests/godot-recruitment-comparison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL: Recrutement (1280, 720) : fiche A présente
+FAIL: Recrutement (1280, 720) : un joueur survolé dans la liste
+FAIL: Deux vrais candidats distincts
+SCRIPT ERROR: Invalid access of index '1' on a base object of type: 'Array'.
+          at: run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recruitment-comparison.gd:100)
+          GDScript backtrace (most recent call first):
+              [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recruitment-comparison.gd:100)
+              [1] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recruitment-comparison.gd:20)
+
+Preuves comparaison : /tmp/tmp.E7Go8oI1HO/suite.fVe3t2/oval-comparison-22WJd9
+TAP version 13
+# Subtest: Comparaison recrutement : deux candidats, recherche, écarts, clavier et lecture sans mutation
+not ok 1 - Comparaison recrutement : deux candidats, recherche, écarts, clavier et lecture sans mutation
+  ---
+  duration_ms: 120090.017202
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recruitment-comparison.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: 'spawnSync /home/runner/work/_temp/godot-sdk/Godot_v4.7.2-stable_linux.x86_64 ETIMEDOUT'
+  code: 'ETIMEDOUT'
+  stack: |-
+    Object.spawnSync (node:internal/child_process:1120:20)
+    spawnSync (node:child_process:902:24)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recruitment-comparison.cjs:10:15)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120096.956475
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-recruitment-comparison.cjs user_s=8.01 system_s=0.45 wall_s=120.12 cpu_pct=7% max_rss_kb=799164
+::error file=tests/godot-recruitment-comparison.cjs::Godot : ECHEC (1), durée 120 s, limite 300s
+::endgroup::
