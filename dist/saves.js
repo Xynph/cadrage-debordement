@@ -19,6 +19,8 @@ function saveObject(v){return v!==null&&typeof v==='object'&&!nativeSaveIsArray(
 function saveArray(v,max=1000){return nativeSaveIsArray(v)&&v.length<=max}
 function saveNumber(v,min=-1e12,max=1e12){return typeof v==='number'&&nativeSaveFinite(v)&&v>=min&&v<=max}
 function saveInt(v,min=0,max=1e9){return nativeSaveInteger(v)&&v>=min&&v<=max}
+function saveResultPoints(v){return saveInt(v,0,1000)}
+function saveClubPairCap(clubCount){return clubCount*(clubCount-1)/2}
 function saveId(v){return typeof v==='string'&&/^[A-Za-z0-9:_-]{1,180}$/.test(v)}
 function worldCareerActive(s){return typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.active==='function'&&CDWorldCareer.active(s)===true;}
 function worldSaveLimits(s){return worldCareerActive(s)&&typeof CDWorldCareer.edition==="function"?CDWorldCareer.edition(s)?.limits:null;}
@@ -42,7 +44,7 @@ function safeTree(root){
  const world=worldCareerActive(root);
  const maxNodes=world?(typeof CDWorldCareer.edition==='function'?CDWorldCareer.edition(root)?.limits?.maxSaveNodes??1500000:1500000):
   commonDatabaseActive(root)?650000:typeof CDFranceCompetition!=='undefined'&&CDFranceCompetition.active(root)?400000:200000;
- const pairs=world?root.interclubWorld?.pairs:null;
+ const pairs=world?root.interclubWorld?.pairs:null,duels=world?root.clubSheet?.confrontations:null;
  // Notes de match : tables par joueur (joueurs, passees, detail, selection.lignes), bornées par le nombre de joueurs du monde.
  const notes=root?.matchNotes,notesMaps=new Set(notes&&typeof notes==='object'?[notes.joueurs,notes.passees,notes.detail,notes.selection?.lignes].filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[]);
  const notesCap=notesMaps.size&&Array.isArray(root.clubs)?root.clubs.reduce((n,c)=>n+(Array.isArray(c?.players)?c.players.length:0),0)+2000:0;
@@ -66,10 +68,9 @@ function safeTree(root){
    const keys=Object.keys(v).length;
    if(keys>2000&&notesMaps.has(v))check(keys<=notesCap,'Notes de match : trop de joueurs.');
    else if(keys>2000){
-    // This map accumulates distinct club pairs across seasons.
-    check(v===pairs);
-    const clubs=worldSaveSizing(root).clubCount;
-    check(keys<=clubs*(clubs-1)/2);
+    // Seuls les registres de paires de clubs ont une borne propre à l'édition.
+    check(v===pairs||v===duels);
+    check(keys<=saveClubPairCap(worldSaveSizing(root).clubCount));
    }
    for(const [k,x] of Object.entries(v)){
     if(depth===0&&sections&&sectionKnown(k,x))continue;
@@ -86,7 +87,8 @@ function safeTree(root){
  // contexte, reprennent leur décompte de nœuds au lieu d'être reparcourues ; les autres sont visitées
  // comme avant. Sans sections fournies (import, chargement, export, contrôle complet), parcours entier.
  const sections=world&&typeof nativeSafeTreeSections==='function'?nativeSafeTreeSections(root):null;
- const sectionContext=(k,x)=>maxNodes+'|'+(knowledgeBudget&&x===knowledge?'K':'')+(evolutionBudget&&x===evolution?'E':'')+'|'+(pairs!==undefined&&x===root.interclubWorld?'P'+worldSaveSizing(root).clubCount:'');
+ const sectionContext=(k,x)=>maxNodes+'|'+(knowledgeBudget&&x===knowledge?'K':'')+(evolutionBudget&&x===evolution?'E':'')+'|'+
+  (pairs!==undefined&&x===root.interclubWorld||duels!==undefined&&x===root.clubSheet?'P'+worldSaveSizing(root).clubCount:'');
  function sectionKnown(k,x){
   const text=sections.texts.get(k),hit=sections.cache.get(k);
   if(text===undefined||!hit||hit.text!==text||hit.context!==sectionContext(k,x))return false;
@@ -479,7 +481,7 @@ if(s.aiRoster!==undefined){
 }
 const own=new Set(s.clubs[s.club].players.map(p=>p.id));function refs(a,n,ids=own,nullable=false){saveCheck(saveArray(a,n)&&a.length===n);a.forEach(id=>saveCheck(nullable&&id===null||saveId(id)&&ids.has(id)));saveCheck(new Set(a.filter(Boolean)).size===a.filter(Boolean).length)}refs(s.lineup,15,own,true);saveCheck(saveArray(s.reserves,8));refs(s.reserves,s.live?s.reserves.length:8,own,true);s.lineup.forEach((id,i)=>saveCheck(id===null||slotEligible(s.clubs[s.club].players.find(p=>p.id===id),i)));if(!s.live)s.reserves.forEach((id,i)=>saveCheck(id===null||benchEligible(s.clubs[s.club].players.find(p=>p.id===id),i)));saveCheck(new Set([...s.lineup,...s.reserves].filter(Boolean)).size===[...s.lineup,...s.reserves].filter(Boolean).length);
 function pair(p){saveCheck(saveArray(p,2)&&p.length===2&&p.every(x=>saveInt(x,0,maxClub))&&p[0]!==p[1])}saveCheck(saveArray(s.schedule,rounds)&&s.schedule.length===rounds);if(world){for(const round of s.schedule){saveCheck(saveArray(round,1199));round.forEach(pair);}}else{const fixtures=new Set();for(let round of s.schedule){saveCheck(saveArray(round,leagueSize/2)&&round.length===leagueSize/2);const clubs=new Set();round.forEach(p=>{pair(p);p.forEach(i=>clubs.add(i));fixtures.add(p.join('-'))});saveCheck(clubs.size===leagueSize,'Le calendrier est incohérent.')}saveCheck(fixtures.size===rounds*leagueSize/2,'Le calendrier contient des doublons.');}
-function result(r){saveCheck(saveObject(r));pair(r.pair);for(let k of ['score','tries'])saveCheck(saveArray(r[k],2)&&r[k].length===2&&r[k].every(n=>saveInt(n,0,1000)));saveCheck(r.tries.every((n,i)=>n*5<=r.score[i]))}
+function result(r){saveCheck(saveObject(r));pair(r.pair);saveCheck(saveArray(r.score,2)&&r.score.length===2&&r.score.every(saveResultPoints));saveCheck(saveArray(r.tries,2)&&r.tries.length===2&&r.tries.every(n=>saveInt(n,0,1000)));saveCheck(r.tries.every((n,i)=>n*5<=r.score[i]))}
 function stats(a){saveCheck(saveArray(a,2)&&a.length===2);a.forEach(st=>{saveCheck(saveObject(st));Object.keys(makeStats()).forEach(k=>saveCheck(saveNumber(st[k],0,1e7)));/* Avis du conseil sur notre jeu : entrées dans les 22 m et jeunes titulaires, absents des matchs d’avant. */for(const k of ['entries22','jeunes'])if(st[k]!==undefined)saveCheck(saveInt(st[k],0,1000));/* Essais de pénalité (lois manquantes) : comptés dans les transformations du moteur, sans tentative. */if(st.penaltyTries!==undefined)saveCheck(saveInt(st.penaltyTries,0,50)&&st.penaltyTries<=st.conversions);/* Drops (lois manquantes) : comptés dans les tirs au but du moteur, retirés des tirs de pénalité affichés. */if(st.drops!==undefined||st.dropAttempts!==undefined){const d=st.drops||0,t=st.dropAttempts||0;saveCheck(saveInt(d,0,50)&&saveInt(t,0,50)&&d<=t&&d<=st.goals&&t<=st.goalAttempts)}/* Arbitrage fin (arbitrage.js) : pénalités par famille et par cause, lancers pas droits. */if(st.penaltyFamilies!==undefined||st.penaltyCauses!==undefined||st.lineoutNotStraight!==undefined)saveCheck(typeof arbitrageStatsValides==='function'&&arbitrageStatsValides(st),'Statistiques d’arbitrage invalides.')})}
 saveCheck(saveArray(s.history,world?(worldSaveLimits(s)?.maxMatches??1200):france?433:187));s.history.forEach(r=>{result(r);saveCheck(r.champExtra===undefined||world&&worldRegistry.version===5&&typeof CDWorldChampMatch!=='undefined'&&CDWorldChampMatch.isFixture(r),'Preuve Champ hors de son édition.');saveCheck(saveInt(r.round,0,maxRound)&&(world?['league','pool','r16','quarter','semi','final','access','barrage',...(worldRegistry.version>=2?['elimination']:[]),...(worldRegistry.version>=3?['third-place','promotion']:[]),...(worldRegistry.version===5?['relegation']:[])]:france?['league','barrage','semi','final','access']:['league','barrage','semi','final']).includes(r.phase));if(r.stats)stats(r.stats)});saveCheck(saveArray(s.news,100)&&s.news.every(x=>typeof x==='string'));saveCheck(saveArray(s.ledger,100)&&s.ledger.every(x=>saveObject(x)&&typeof x.title==='string'&&saveNumber(x.amount)));players(s.market,aiRosterPopulationActive(s)?aiRosterFreeAgentLimit(s):100);
 if(!world&&s.phase!=='league'){saveCheck(saveObject(s.playoff)&&saveArray(s.playoff.pairs,2)&&saveArray(s.playoff.seeds,6)&&s.playoff.seeds.length===6&&new Set(s.playoff.seeds).size===6&&s.playoff.seeds.every(i=>saveInt(i,0,maxClub))&&saveArray(s.playoff.log,5));s.playoff.pairs.forEach(pair);saveCheck(s.playoff.log.every(x=>typeof x==='string'));if(s.phase==='ended')saveCheck(typeof s.ending==='string')}

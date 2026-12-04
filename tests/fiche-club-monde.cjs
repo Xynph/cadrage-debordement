@@ -102,7 +102,7 @@ test('Points forts / faibles : chaque indicateur comparé à la moyenne du champ
   }
   globalThis.S = { season: 1, club: 5, clubs, history, worldMode: { leagues: { elite: { members: [0, 1, 2, 3, 4, 5] } } } };
   const d = domaine.factory();
-  const f = d.forcesAdverses(S, 0);
+  const f = d.forcesAdverses(S, 0, S.history);
   assert.ok(f && f.saison === 'en cours', 'saison en cours');
   const par = Object.fromEntries(f.points.map(p => [p.cle, p]));
   assert.equal(par.essais?.fort, true, 'attaque au-dessus de la moyenne');
@@ -116,7 +116,7 @@ test('Points forts / faibles : chaque indicateur comparé à la moyenne du champ
   for (const p of f.points) assert.ok(Number.isFinite(p.valeur) && Number.isFinite(p.ligue) && p.force >= 1, p.cle);
   // Pas assez de matchs : saison passée, sinon rien.
   S.history = history.filter(r => !r.pair.includes(0)).concat(history.filter(r => r.pair.includes(0)).slice(0, 1));
-  assert.equal(d.forcesAdverses(S, 0), null, 'un seul match : rien');
+  assert.equal(d.forcesAdverses(S, 0, S.history), null, 'un seul match : rien');
   delete globalThis.S;
 });
 

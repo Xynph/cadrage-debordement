@@ -41,12 +41,16 @@ test('future tours balance hosts and recurring tournaments use separate release 
 
   for (let year = 2028; year <= 2060; year++) {
     const editions = editionIds(year, year).map(id => createEdition(id));
-    const trc = editions.find(e => e.id.startsWith('rugby-championship'));
-    if (trc) for (const { id } of trc.teams) {
-      const matches = trc.fixtures.filter(f => f.homeId === id || f.awayId === id);
-      assert.equal(matches.length, 6);
-      assert.equal(matches.filter(f => f.homeId === id).length, 3);
-      assert.equal(new Set(matches.map(f => f.homeId === id ? f.awayId : f.homeId)).size, 3);
+    const championships = editions.filter(e => e.id.startsWith('rugby-championship'));
+    assert.equal(championships.length, year === 2030 ? 0 : 1, 'Rugby Championship ' + year);
+    for (const championship of championships) {
+      assert.equal(championship.teams.length, 4, 'quatre équipes du Rugby Championship ' + year);
+      for (const { id } of championship.teams) {
+        const matches = championship.fixtures.filter(f => f.homeId === id || f.awayId === id);
+        assert.equal(matches.length, 6);
+        assert.equal(matches.filter(f => f.homeId === id).length, 3);
+        assert.equal(new Set(matches.map(f => f.homeId === id ? f.awayId : f.homeId)).size, 3);
+      }
     }
     const periods = editions.flatMap(e => releasePeriods(e.fixtures, {
       worldCup: e.id.startsWith('rugby-world-cup-'), openingDate: e.fixtures[0].date,
@@ -61,6 +65,10 @@ test('simulated future editions play and restore through their respective title 
   for (const id of editionIds(2028, 2031)) {
     const original = createEdition(id);
     const phases = new Set(original.fixtures.map(f => f.phase));
+    const worldCup = id.startsWith('rugby-world-cup-');
+    const nationsChampionship = id.startsWith('nations-championship-');
+    assert.equal(phases.has('pool'), worldCup, `${id} : seules les éditions du Mondial ont des poules`);
+    assert.equal(phases.has('placement'), nationsChampionship, `${id} : seules les éditions du Nations Championship ont des finales de classement`);
     assert.deepEqual(createEdition(id), original);
     assert.ok(original.fixtures.every(f => f.date.startsWith(String(original.year)) &&
       f.dateStatus === 'simulated'));
@@ -71,7 +79,7 @@ test('simulated future editions play and restore through their respective title 
     const result = editionOutcome(edition);
     assert.equal(result.complete, true);
     assert.ok(result.winnerIds.length);
-    if (phases.has('pool')) {
+    if (worldCup) {
       assert.equal(original.hostCountryId, 'USA');
       assert.equal(original.fixtures[0].homeId, 'USA');
       assert.equal(original.fixtures.length, 52);
@@ -83,7 +91,7 @@ test('simulated future editions play and restore through their respective title 
         .flatMap(f => [f.homeId, f.awayId])).size, 16);
       assert.equal(result.thirdPlaceIds.length, 1);
     }
-    if (phases.has('placement')) assert.ok(result.hemisphereWinner);
+    if (nationsChampionship) assert.ok(result.hemisphereWinner);
     assert.deepEqual(restoreEdition(id, Object.fromEntries(edition.fixtures.slice().reverse()
       .map(f => [f.id, f.result]))), edition);
   }

@@ -27,7 +27,7 @@ function preparer(profil) {
     // Période des mutations ouverte pendant la préparation seulement ; club à l'aise pour acheter (écrit dans la carrière).
     run(`calInterclub=()=>({ouverte:true,reouverture:null,raison:'',note:''});S.budgetTransferts.enveloppe=8e6;club().cash=3e7`);
     const cibles = lire(`(()=>{const m=nativeSystems.domain('interclubMarket');return m.project().candidates.filter(c=>!c.releaseReason&&!c.clause&&c.fee>=300000&&c.fee<=2e6)
-      .map(c=>{const dv=m.devisVendeur(c.id,c.clubId);let r=[];try{r=m.rivauxDetail(dv);}catch(e){}return {id:c.id,sellerId:c.clubId,plancher:dv.plancher,n:r.length};}).filter(c=>c.n>0).slice(0,2);})()`);
+      .map(c=>{const dv=m.devisVendeur(c.id,c.clubId),r=m.rivauxDetail(dv);return {id:c.id,sellerId:c.clubId,plancher:dv.plancher,n:r.length};}).filter(c=>c.n>0).slice(0,2);})()`);
     assert.equal(cibles.length, 2, 'deux joueurs convoités par des clubs gérés');
     const offre = c => Math.ceil(c.plancher / 5000) * 5000;
     concurrence({ probaBase: { club: 1, contrat: 0 }, probaMax: 1 });

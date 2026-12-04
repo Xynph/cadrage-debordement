@@ -128,15 +128,20 @@ func cles_fatigue() -> int:
 ## Bulle de Gabi : signalée une seule fois par jour de jeu, quel que soit l'écran ; carnet du Bureau avec « Suivre le conseil ».
 func bulle_et_carnet() -> void:
 	var coach: Control = app.coach
-	check(coach._adjoint_actif() or true, "Gabi adjoint")
 	for route: String in ["Bureau", "Effectif", "Bureau"]:
 		app._navigate(route); await settle()
 		if coach.expanded: coach.close(); await settle()
+		if route == "Effectif":
+			check(app.route == "Effectif" and coach._adjoint_actif(), "Gabi adjoint actif sur l’Effectif")
 	# Règle de Léo (02/12/2026, accord via le directeur) : Gabi signale l'alerte par l'indice du bandeau, jamais par une
 	# bulle ouverte d'elle-même ; elle s'ouvre au clic sur lui.
 	check(not fatigue_bulle() and fatigue_attente(), "Alerte de fatigue en attente du clic (pas de bulle d'elle-même)")
-	if not fatigue_bulle() and fatigue_attente(): coach._clic_bandeau(); await settle()
-	check(fatigue_bulle(), "Gabi signale les titulaires fatigués dans sa bulle (bandeau)")
+	var figure: Control = coach._bureau_figure
+	var figure_visible := is_instance_valid(figure) and figure.is_visible_in_tree()
+	check(figure_visible, "Gabi visible au Bureau pour ouvrir l’alerte de fatigue")
+	if figure_visible:
+		await clic(figure.get_global_rect().get_center())
+	check(fatigue_bulle(), "Gabi signale les titulaires fatigués dans sa bulle après le clic au Bureau")
 	check(coach._bulle_suivre != null and coach._bulle_suivre.text == "Suivre le conseil", "La bulle propose « Suivre le conseil »")
 	check(cles_fatigue() == 1, "Alerte consommée : une clé du jour dans le profil de Gabi (%d)" % cles_fatigue())
 	check(coach.profile.last_error.is_empty() and coach.profile._valid(coach.profile.data), "Profil de Gabi valide avec la clé du jour (écriture acceptée) : " + coach.profile.last_error)
