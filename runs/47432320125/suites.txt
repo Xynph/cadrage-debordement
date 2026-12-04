@@ -1,0 +1,4 @@
+tests/match-renvoi-rejeu-integral.cjs
+tests/match-renvoi-journal-version-invalide.cjs
+tests/match-renvoi-multiplex-sifflet.cjs
+tests/career-slots.cjs

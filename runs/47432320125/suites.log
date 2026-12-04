@@ -1,0 +1,68 @@
+::group::tests/match-renvoi-rejeu-integral.cjs
+TAP version 13
+# Subtest: Un direct Monde sauvé avant le nouveau renvoi se rejoue à l’identique jusqu’au coup de sifflet final
+ok 1 - Un direct Monde sauvé avant le nouveau renvoi se rejoue à l’identique jusqu’au coup de sifflet final
+  ---
+  duration_ms: 45648.554609
+  type: 'test'
+  ...
+# Reprise à la 6e (7–7), score final 34–22, 252 événements, 9 renvois après points.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45656.253358
+CD_CPU_PROFILE suite=tests/match-renvoi-rejeu-integral.cjs user_s=52.26 system_s=4.10 wall_s=46.14 cpu_pct=122% max_rss_kb=3118988
+PASS tests/match-renvoi-rejeu-integral.cjs (46 s)
+::endgroup::
+::group::tests/match-renvoi-journal-version-invalide.cjs
+TAP version 13
+# Subtest: Une version de renvoi inconnue dans le journal garde les décisions valides qui la précèdent
+ok 1 - Une version de renvoi inconnue dans le journal garde les décisions valides qui la précèdent
+  ---
+  duration_ms: 65785.09925
+  type: 'test'
+  ...
+# 7/8 décisions reprises, 88 résultats au 2026-09-21.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65790.808366
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-version-invalide.cjs user_s=77.00 system_s=3.93 wall_s=66.28 cpu_pct=122% max_rss_kb=2837372
+PASS tests/match-renvoi-journal-version-invalide.cjs (66 s)
+::endgroup::
+::group::tests/match-renvoi-multiplex-sifflet.cjs
+TAP version 13
+# Subtest: Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+ok 1 - Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+  ---
+  duration_ms: 93123.728973
+  type: 'test'
+  ...
+# Affiches : 29–29, 29–10, 25–36, 23–19, 22–43, 14–29.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93130.382434
+CD_CPU_PROFILE suite=tests/match-renvoi-multiplex-sifflet.cjs user_s=98.83 system_s=7.50 wall_s=93.61 cpu_pct=113% max_rss_kb=2766076
+PASS tests/match-renvoi-multiplex-sifflet.cjs (94 s)
+::endgroup::
+::group::tests/career-slots.cjs
+career-slots : ok
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=76.11 system_s=45.01 wall_s=103.17 cpu_pct=117% max_rss_kb=1929888
+PASS tests/career-slots.cjs (103 s)
+::endgroup::
