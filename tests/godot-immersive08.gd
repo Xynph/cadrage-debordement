@@ -188,14 +188,25 @@ func entry() -> void:
 	var packs: Button = app.find_child("EntryPacks",true,false)
 	await click(packs)
 	await settle()
-	check(app.route=="Packs" and app.pack_manager.scope=="creation" and app.find_child("CarnetPacks",true,false)!=null,"L’atelier des identités conserve le gestionnaire de packs de création")
+	var tabs := app.find_child("PreferencesTabs", true, false) as TabContainer
+	var atelier := app.find_child("CarnetPacks", true, false) as Control
+	check(
+		app.route == "Accueil" and tabs != null and tabs.current_tab >= 0
+		and tabs.get_tab_title(tabs.current_tab) == "Personnalisation"
+		and atelier != null and tabs.is_ancestor_of(atelier) and atelier.is_visible_in_tree()
+		and app.pack_manager.accueil_scope() == "creation"
+		and shown_texts(atelier).any(func(texte: String): return texte.begins_with("NOUVELLE CARRIÈRE")),
+		"L’onglet des identités conserve le gestionnaire de packs de création"
+	)
 	var base_art := app.find_child("Art_maquette_reality_base",true,false) as TextureRect
 	var import_art := app.find_child("Art_match_tunnel",true,false) as TextureRect
 	check(base_art!=null and base_art.texture!=null and import_art!=null and import_art.texture!=null and app.find_child("PackNewCareer",true,false)==null,"L’atelier vide montre le jeu de base et le parcours d’import")
 	await capture("08-packs-2560x1440")
-	app.pack_manager.back()
+	var retour := app.find_child("AccueilRetour", true, false) as Button
+	check(retour != null and retour.is_visible_in_tree() and not retour.disabled, "Retour à l’accueil accessible depuis l’onglet des identités")
+	if retour != null: await click(retour)
 	await settle()
-	check(app.route=="Accueil","Retour depuis l’atelier conserve le parcours d’entrée")
+	check(app.route == "Accueil" and app.find_child("EntryPacks", true, false) != null and app.find_child("PreferencesPage", true, false) == null, "Retour depuis l’atelier conserve le parcours d’entrée")
 
 func pacific() -> void:
 	app.pack_manager.creation_mode = "world-pacific"
@@ -599,7 +610,7 @@ func champ(compact: bool) -> void:
 	await settle()
 	var reality_title: Label = null
 	for label: Label in app.find_children("*","Label",true,false):
-		if label.is_visible_in_tree() and label.text=="Choisir sa réalité": reality_title=label
+		if label.is_visible_in_tree() and label.text=="Personnalisation": reality_title=label
 	check(reality_title!=null and reality_title.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.ttf"),"Packs : titre en police condensée de l'écran suivant")
 	var pack_numbers: Array = []
 	for label: Label in app.find_children("*","Label",true,false):

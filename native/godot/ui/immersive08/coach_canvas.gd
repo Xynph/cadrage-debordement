@@ -270,9 +270,11 @@ func _avoid_primary_controls() -> void:
 
 ## Création (bandeau du haut) et Packs (pied de page) : les boutons compacts occupent l'emplacement réservé.
 func _place_in_creation_slot() -> bool:
-	if expanded or _error_panel.visible or not is_instance_valid(app) or str(app.route) not in ["Création", "Packs"]: return false
+	if expanded or _error_panel.visible or not is_instance_valid(app): return false
+	var route := _route_aide()
+	if route not in ["Création", "Packs"]: return false
 	if not is_instance_valid(app.root_content): return false
-	var packs := str(app.route) == "Packs"
+	var packs := route == "Packs"
 	# Packs : la place est dans le pied de page, sous son filet (marge garantie avec le filet).
 	var slot := app.root_content.find_child("PacksGabiSlot" if packs else "CreationGabiSlot", true, false) as Control
 	if slot == null or not slot.is_visible_in_tree(): return false
@@ -280,6 +282,9 @@ func _place_in_creation_slot() -> bool:
 	if rect.size.x < size.x: return false
 	if packs:
 		if not Rect2(Vector2.ZERO, app.size).encloses(rect): return false
+		if app.route != "Packs":
+			var tabs := app.root_content.find_child("PreferencesTabs", true, false) as TabContainer
+			if tabs == null or not tabs.get_current_tab_control().get_global_rect().encloses(rect): return false
 	elif rect.position.y >= app.size.y * .5: return false
 	global_position = rect.position + (rect.size - size) / 2.0
 	return true
