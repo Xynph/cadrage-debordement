@@ -907,7 +907,8 @@ function factory() {
     // Première réception (nouvelle carrière, ancienne sauvegarde) : mémoire seule, aucun mail.
     const first = st.last === null;
     // Une signature ne peut être annoncée qu'une fois tant que son dossier est conservé.
-    const signatures = new Map(Object.values(s.affairesTransferts?.affaires || {})
+    // Journée d'un journal écrit avant le lot : comme l'ancien moteur, seule la trace d'envoi compte.
+    const signatures = new Map(globalThis.nativeRejeuAncienneCloture ? [] : Object.values(s.affairesTransferts?.affaires || {})
       .filter(a => a.sens === 'achat' && a.statut === 'conclu')
       .map(a => ['affaire_signature' + (a.libre === true ? '_libre' : '') + ':sig:' + a.id, a.conclu]));
     const annoncees = new Set((st.memo.signatures || []).filter(key => signatures.has(key)));
@@ -975,7 +976,7 @@ function factory() {
     remember(s, st, F);
     st.memo.season = s.season;
     // Créée à la première signature annoncée seulement : sans elle, la boîte reste celle de l'ancien moteur.
-    if (annoncees.size || st.memo.signatures !== undefined) st.memo.signatures = [...annoncees];
+    if (!globalThis.nativeRejeuAncienneCloture && (annoncees.size || st.memo.signatures !== undefined)) st.memo.signatures = [...annoncees];
     // Mémoire bornée : sujets récents, boîte plafonnée (les demandes en attente restent).
     const horizon = shift(d, -(C.memoire ?? 150));
     for (const [k, v] of Object.entries(st.sent)) if (v < horizon) delete st.sent[k];

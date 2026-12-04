@@ -108,7 +108,8 @@ function venteRaisonListe(p,loans=venteLoans()){
 const VENTE_BANC=[1,0,2,3,5,8,9,10];
 function venteDepartsConclus(){
  const departs=new Map();
- if(globalThis.nativeRejeuAnciensTransferts)return departs;
+ // Décision ou clôture d'un journal écrit avant le lot : l'ancien moteur ne déduisait pas ces départs.
+ if(globalThis.nativeRejeuAnciensTransferts||globalThis.nativeRejeuAncienneCloture)return departs;
  const ajouter=(clubId,id)=>{if(!departs.has(clubId))departs.set(clubId,new Set());departs.get(clubId).add(id);};
  for(const a of venteEtat().accords)ajouter(a.sens==='achat'?a.seller:a.clubId,a.playerId);
  if(typeof calIAListe==='function'){

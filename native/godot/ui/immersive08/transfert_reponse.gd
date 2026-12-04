@@ -16,7 +16,8 @@ static func notre_offre(a: Dictionary) -> Dictionary:
 	var echanges: Array = a.get("echanges", []) if a.get("echanges") is Array else []
 	for i in range(echanges.size() - 1, -1, -1):
 		var e: Dictionary = echanges[i]
-		if str(e.get("de", "")) == "nous" and str(e.get("kind", "")) == "offre": return e
+		# Indemnité seulement : un ancien accord rouvert garde aussi nos offres de salaire à l'agent (eur_sem).
+		if str(e.get("de", "")) == "nous" and str(e.get("kind", "")) == "offre" and str(e.get("unite", "eur")) != "eur_sem": return e
 	return {}
 
 static func construire(app: Control, cadre: Control, titre: Label, courant: Dictionary) -> void:

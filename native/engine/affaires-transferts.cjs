@@ -289,11 +289,21 @@ function factory() {
    const reouvrir = duelClub
     ? a.rival.transfert?.fee > plafond && ['leger', 'fort'].every(palier => montantSurenchere(a, palier) <= prix)
     : montant < prix;
+   // Duel ouvert sous la règle : le prix accepté par le club est tenu, le rival hors plafond ne peut plus conclure.
+   if (reouvrir && duelClub && accordSousPlafond(a)) {
+    return { ...a, rival: { ...a.rival, statut: 'ecarte' }, etape: 3, indemnite: prix, propositions: { n: 0, max: R().propositionsMax } };
+   }
    if (reouvrir) {
     const { rival, ...dossier } = a;
     return { ...dossier, etape: 2, club: { ...a.club, demandeMin: montant, raison: 'Plafond de l’indemnité atteint.' },
      indemnite: null, accord: null, contrat: null, agent: { demande: null }, reaction: null, propositions: { n: 0, max: R().propositionsMax } };
    }
+  }
+  // Ancien dossier déjà rouvert au prix autorisé : si le plafond baisse encore, la demande suit (décision A).
+  if (!duelClub && a.etape === 2 && a.club.raison && !accordSousPlafond(a) && entier(a.club.demandeMin)) {
+   const clause = typeof clauseJoueur === 'function' ? clauseJoueur(joueur, a.clubId)?.montant : null;
+   const montant = IM().bornerIndemnite(a.club.demandeMin, IM().indemnitePlafond(joueur), clause);
+   if (montant < a.club.demandeMin) return { ...a, club: { ...a.club, demandeMin: montant } };
   }
   return a;
  }
@@ -312,8 +322,12 @@ function factory() {
   const r = a.rival, t = r?.transfert;
   if (r?.statut !== 'en_lice') return false;
   const transfert = t && IM().rivalPrend({ playerId: a.playerId, sellerId: a.clubId, buyerId: r.clubId, fee: t.fee, salary: t.salary });
-  if (!transfert && globalThis.nativeRejeuAnciensTransferts) fail('transfert du rival impossible');
-  return transfert;
+  if (transfert || !globalThis.nativeRejeuAnciensTransferts) return transfert;
+  // Ancien journal : l'ancien moteur notait la perte même si le rival ne pouvait plus recruter (cible partie ou retirée,
+  // déjà engagée). Seul un rival incohérent (notre club, le vendeur, club inconnu) arrête la reprise.
+  const s = vm();
+  if (!s.clubs[r.clubId] || r.clubId === s.club || r.clubId === a.clubId) fail('transfert du rival impossible');
+  return true;
  }
  function fermerSansRival(a) {
   if (a.rival?.statut === 'en_lice') a.rival.statut = 'ecarte';
