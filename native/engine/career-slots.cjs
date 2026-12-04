@@ -98,7 +98,7 @@ function stash(dataDir) {
   }
   const store = { ...saved.store };
   for (const key of CAREER_KEYS) delete store[key];
-  writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, store }));
+  writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, store }), 'Écriture de sauvegarde impossible : ');
   for (const name of fs.readdirSync(dataDir)) if (SIDE_FILE(name)) fs.renameSync(path.join(dataDir, name), path.join(target, name));
   return id;
 }
@@ -140,8 +140,9 @@ function command(request, host) {
     if (action === 'open') slotDir(dataDir, payload.id);
     const saved = host.bridge.handle({ id, command: 'save', payload: {} });
     if (!saved.ok && hasActive(dataDir)) {
-      const detail = saved.error || 'erreur inconnue';
-      refusal('enregistrement impossible avant de changer de carrière : ' + detail + (detail.endsWith('.') ? '' : '.'));
+      // Vraie cause gardée, sans « Carrières : » ni second deux-points (texte du directeur, 04/12).
+      const cause = (saved.error || 'erreur inconnue').replace('Écriture de sauvegarde impossible : ', '');
+      throw Error('Changement de carrière impossible : ' + cause + (cause.endsWith('.') ? '' : '.'));
     }
     host.bridge.close();
     let stashed = null;

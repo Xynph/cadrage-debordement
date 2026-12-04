@@ -9,7 +9,7 @@ const { createBridge } = require('../native/engine/worker.cjs');
 const { LIMITS } = require('../native/engine/profile-safety.cjs');
 const slots = require('../native/engine/career-slots.cjs');
 
-test('les deux refus de changement de carrière Monde ont une ponctuation et un préfixe corrects', () => {
+test('les deux refus de changement de carrière Monde ont le texte du directeur : un seul deux-points, sans « Carrières : »', () => {
   const jeu = ouvrir({ hebdomadaire: true });
   const host = { bridge: jeu.bridge, options: { dataDir: jeu.dataDir }, create: createBridge };
   let requete = 100;
@@ -39,7 +39,7 @@ test('les deux refus de changement de carrière Monde ont une ponctuation et un 
     assert.equal(reouverture.careerSlots.saved[0].id, id);
     const erreur = 'Écriture de sauvegarde impossible : la carrière est trop volumineuse. La dernière sauvegarde est conservée.';
     assert.deepEqual([changement.error, reouverture.error], [
-      'Carrières : enregistrement impossible avant de changer de carrière : ' + erreur,
+      'Changement de carrière impossible : la carrière est trop volumineuse. La dernière sauvegarde est conservée.', // texte du directeur, 04/12
       erreur,
     ]);
   } finally {
