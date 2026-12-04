@@ -22,9 +22,10 @@ static func couleurs(club: Dictionary) -> Array[Color]:
 	return [base, RoomIdentity.secondary(_identite(club), base)]
 
 static func motif(club: Dictionary) -> String: return MOTIFS[_graine(club) % MOTIFS.size()]
-## Blasons seuls (choix de Léo, 04/12/2026) : en petit, rond, ovale, hexagone, losange et étoile passaient pour des
-## icônes. Un club qui avait déjà un blason le garde ; les autres reçoivent l'un des trois, stable pour le club.
-const BLASONS := ["bouclier-classique", "bouclier-moderne", "blason-banniere"]
+## Boucliers seuls (choix de Léo, 04/12/2026) : en petit, rond, ovale, hexagone, losange, étoile et bannière passaient
+## pour des icônes, et la bannière barrait les initiales en grand. Un club qui avait déjà un bouclier le garde ; les
+## autres reçoivent l'un des deux, stable pour le club.
+const BLASONS := ["bouclier-classique", "bouclier-moderne"]
 static func forme_ecusson(club: Dictionary) -> String:
 	var rang := _graine(club) / 7
 	var forme: String = ECUSSONS[rang % ECUSSONS.size()]
