@@ -1,0 +1,5 @@
+== suites (37) (code 1)
+AssertionError [ERR_ASSERTION]: Monde international : profil de joueur mondial incompatible : gameplayPosition
+::error file=tests/career-slots.cjs::Godot : ECHEC (1), durée 66 s, limite 300s
+::error file=tests/presse-dilemmes-monde.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::error file=tests/presse-rapide-monde.cjs::Godot : ECHEC (124), durée 300 s, limite 300s

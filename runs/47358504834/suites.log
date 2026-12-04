@@ -1,0 +1,789 @@
+::group::tests/career-slots.cjs
+AssertionError [ERR_ASSERTION]: Monde international : profil de joueur mondial incompatible : gameplayPosition
+
+false !== true
+
+    at /home/runner/work/cadrage-debordement/cadrage-debordement/tests/career-slots.cjs:92:14
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=52.63 system_s=28.53 wall_s=65.79 cpu_pct=123% max_rss_kb=2051800
+::error file=tests/career-slots.cjs::Godot : ECHEC (1), durée 66 s, limite 300s
+::endgroup::
+::group::tests/career-slots-liste-sans-club.cjs
+Menu des carrières : sans club, la liste répond sans modèle ; avec une carrière ouverte, le modèle reste joint.
+CD_CPU_PROFILE suite=tests/career-slots-liste-sans-club.cjs user_s=12.40 system_s=0.87 wall_s=10.11 cpu_pct=131% max_rss_kb=1194444
+PASS tests/career-slots-liste-sans-club.cjs (10 s)
+::endgroup::
+::group::tests/career-slots-messages.cjs
+TAP version 13
+# Subtest: les deux refus de changement de carrière Monde ont le texte du directeur : un seul deux-points, sans « Carrières : »
+ok 1 - les deux refus de changement de carrière Monde ont le texte du directeur : un seul deux-points, sans « Carrières : »
+  ---
+  duration_ms: 16213.587256
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16218.220383
+CD_CPU_PROFILE suite=tests/career-slots-messages.cjs user_s=19.43 system_s=1.57 wall_s=16.54 cpu_pct=126% max_rss_kb=1962288
+PASS tests/career-slots-messages.cjs (16 s)
+::endgroup::
+::group::tests/career-slots-profil-refuse-liste.cjs
+TAP version 13
+# Subtest: profil volumineux : liste stable, cause en clair, disque intact
+ok 1 - profil volumineux : liste stable, cause en clair, disque intact
+  ---
+  duration_ms: 3224.155896
+  type: 'test'
+  ...
+# Subtest: profil illisible : liste stable, cause en clair, disque intact
+ok 2 - profil illisible : liste stable, cause en clair, disque intact
+  ---
+  duration_ms: 1305.90844
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4535.959477
+CD_CPU_PROFILE suite=tests/career-slots-profil-refuse-liste.cjs user_s=5.77 system_s=0.76 wall_s=4.82 cpu_pct=135% max_rss_kb=760340
+PASS tests/career-slots-profil-refuse-liste.cjs (5 s)
+::endgroup::
+::group::tests/career-slots-profil-refuse.cjs
+Menu des carrières : profil refusé, carrière rangée toujours listée.
+CD_CPU_PROFILE suite=tests/career-slots-profil-refuse.cjs user_s=9.86 system_s=0.74 wall_s=8.17 cpu_pct=129% max_rss_kb=1130184
+PASS tests/career-slots-profil-refuse.cjs (8 s)
+::endgroup::
+::group::tests/career-slots-profil-tronque-compacte.cjs
+Menu des carrières : profil compacté mais tronqué dit illisible, profil trop gros dit trop volumineux.
+CD_CPU_PROFILE suite=tests/career-slots-profil-tronque-compacte.cjs user_s=13.84 system_s=1.58 wall_s=12.14 cpu_pct=127% max_rss_kb=1680760
+PASS tests/career-slots-profil-tronque-compacte.cjs (13 s)
+::endgroup::
+::group::tests/career-slots-rangement-volumineux.cjs
+TAP version 13
+# Subtest: réouverture d’une carrière rangée trop volumineuse alors qu’une autre carrière est ouverte : message complet
+ok 1 - réouverture d’une carrière rangée trop volumineuse alors qu’une autre carrière est ouverte : message complet
+  ---
+  duration_ms: 22336.330759
+  type: 'test'
+  ...
+# Subtest: refus avant de changer de carrière : la vraie cause est gardée, « trop volumineuse » seulement pour la taille
+ok 2 - refus avant de changer de carrière : la vraie cause est gardée, « trop volumineuse » seulement pour la taille
+  ---
+  duration_ms: 13544.96699
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35887.420731
+CD_CPU_PROFILE suite=tests/career-slots-rangement-volumineux.cjs user_s=43.71 system_s=3.35 wall_s=36.23 cpu_pct=129% max_rss_kb=3028672
+PASS tests/career-slots-rangement-volumineux.cjs (36 s)
+::endgroup::
+::group::tests/continuer-arrets-saison.cjs
+Fenêtre 2026-10-02 · 92 s
+20 arrêts dont 14 informatifs · par type {"courrier":9,"lendemain":2,"groupe":1,"veille":2} · par mois {"2026-09":12,"2026-10":2}
+Jours à plusieurs arrêts : [["2026-09-19",3],["2026-09-20",2],["2026-09-21",3],["2026-09-25",2],["2026-09-28",2],["2026-10-01",3]]
+   2026-09-19 courrier · Le quotidien régional : Darcy SUTCLIFFE sur le départ ? · Le staff technique : Bulletin météo : Sec
+   2026-09-19 courrier · Le directeur du centre de formation : Une pépite chez les Espoirs : Romain Roumazet
+   2026-09-20 lendemain · Victoire 46-12 à Meadowbridge Rovers. Infirmerie : aucun indisponible. · Le quotidien régional : « Le collectif récompensé »
+   2026-09-20 courrier · Shaun BOWKER : Frustré
+   2026-09-21 groupe · Gabi, ton adjoint : Débrief : Meadowbridge Rovers · Le médecin du club : Bulletin médical : Kyle FAIRCLOUGH
+   2026-09-21 courrier · Le président : Un mot du président
+   2026-09-22 courrier · Le médecin du club : Piers BICKERSTAFF : Entorse du genou · Le service communication : La semaine chez les autres · Gabi, ton adjoint : Programme d'entraînement
+   2026-09-23 courrier · Kaito Nakamura : Lucas Garcia pour ton club ?
+   2026-09-25 veille · Demain, réception de Trentwood Archers : feuille de match complète (23). Adversaire : Trentwood Archers 2e, nous 1re, forme V. · Le staff technique : Bulletin météo avant Trentwood Archers · La commission des arbitres : Arbitre de demain contre Trentwood Archers
+   2026-09-25 courrier · Le médecin du club : Gêne pour Darren DOWNES avant Trentwood Archers
+Durée totale 124 s
+TAP version 13
+# Subtest: Règle : types informatifs toujours actifs, priorité, plusieurs arrêts le même jour
+ok 1 - Règle : types informatifs toujours actifs, priorité, plusieurs arrêts le même jour
+  ---
+  duration_ms: 3.756074
+  type: 'test'
+  ...
+# Subtest: Fenêtre de saison : veille, lendemain, plusieurs arrêts le même jour, monde inchangé
+ok 2 - Fenêtre de saison : veille, lendemain, plusieurs arrêts le même jour, monde inchangé
+  ---
+  duration_ms: 124319.047526
+  type: 'test'
+  ...
+# Subtest: Saison complète : arrêts informatifs répartis, monde inchangé au 15/12
+ok 3 - Saison complète : arrêts informatifs répartis, monde inchangé au 15/12 # SKIP
+  ---
+  duration_ms: 0.54551
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 124330.044891
+CD_CPU_PROFILE suite=tests/continuer-arrets-saison.cjs user_s=146.25 system_s=8.69 wall_s=124.72 cpu_pct=124% max_rss_kb=3442828
+PASS tests/continuer-arrets-saison.cjs (125 s)
+::endgroup::
+::group::tests/continuer-budget.cjs
+TAP version 13
+# Subtest: Continuer : budget de 1 ms, journée de 1 ms
+ok 1 - Continuer : budget de 1 ms, journée de 1 ms
+  ---
+  duration_ms: 9715.349629
+  type: 'test'
+  ...
+# Subtest: Continuer : budget de 1 ms, journée de 1.3 ms
+ok 2 - Continuer : budget de 1 ms, journée de 1.3 ms
+  ---
+  duration_ms: 9134.166215
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18861.923318
+CD_CPU_PROFILE suite=tests/continuer-budget.cjs user_s=23.66 system_s=1.39 wall_s=19.21 cpu_pct=130% max_rss_kb=2090512
+PASS tests/continuer-budget.cjs (19 s)
+::endgroup::
+::group::tests/continuer-evenement-monde.cjs
+13/07 → premier match en une commande : 68 jours, 32411 ms · Rencontre contre Meadowbridge Rovers aujourd’hui.
+après le match : 7 jours · match · Rencontre contre Trentwood Archers aujourd’hui.
+arrêts : [["2026-07-14","arret"],["2026-07-20","decision"],["2026-07-27","decision"],["2026-08-03","a_noter"],["2026-08-15","a_noter"]] · tranches partielles : 28
+TAP version 13
+# Subtest: Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+ok 1 - Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+  ---
+  duration_ms: 3.213062
+  type: 'test'
+  ...
+# Subtest: Une seule commande : du 13/07 au jour du premier match
+ok 2 - Une seule commande : du 13/07 au jour du premier match
+  ---
+  duration_ms: 59667.712453
+  type: 'test'
+  ...
+# Subtest: Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+ok 3 - Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+  ---
+  duration_ms: 46074.626448
+  type: 'test'
+  ...
+# Subtest: Même graine : état et profil identiques à N « Jour suivant » successifs
+ok 4 - Même graine : état et profil identiques à N « Jour suivant » successifs
+  ---
+  duration_ms: 39756.372045
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 155438.722505
+CD_CPU_PROFILE suite=tests/continuer-evenement-monde.cjs user_s=177.03 system_s=17.68 wall_s=155.82 cpu_pct=124% max_rss_kb=3665276
+PASS tests/continuer-evenement-monde.cjs (156 s)
+::endgroup::
+::group::tests/continuer-journal-marque-contrats.cjs
+TAP version 13
+# Subtest: Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+ok 1 - Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+  ---
+  duration_ms: 19303.065707
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19307.851693
+CD_CPU_PROFILE suite=tests/continuer-journal-marque-contrats.cjs user_s=23.45 system_s=1.45 wall_s=19.65 cpu_pct=126% max_rss_kb=2062736
+PASS tests/continuer-journal-marque-contrats.cjs (19 s)
+::endgroup::
+::group::tests/coupures-courrier-mars-monde.cjs
+TAP version 13
+# Subtest: Monde : arrêt avant la réponse au directeur sportif
+ok 1 - Monde : arrêt avant la réponse au directeur sportif
+  ---
+  duration_ms: 6144.152258
+  type: 'test'
+  ...
+# Subtest: Monde : arrêt apres la réponse au directeur sportif
+ok 2 - Monde : arrêt apres la réponse au directeur sportif
+  ---
+  duration_ms: 5791.159029
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11940.64019
+CD_CPU_PROFILE suite=tests/coupures-courrier-mars-monde.cjs user_s=14.38 system_s=1.30 wall_s=12.27 cpu_pct=127% max_rss_kb=2054480
+PASS tests/coupures-courrier-mars-monde.cjs (13 s)
+::endgroup::
+::group::tests/courrier-bilan-staff-sauts-de-ligne.cjs
+TAP version 13
+# Subtest: Monde : le bilan mixte du staff se conserve à l’avance et à la réouverture du profil
+ok 1 - Monde : le bilan mixte du staff se conserve à l’avance et à la réouverture du profil
+  ---
+  duration_ms: 25431.162595
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25435.83725
+CD_CPU_PROFILE suite=tests/courrier-bilan-staff-sauts-de-ligne.cjs user_s=32.58 system_s=1.81 wall_s=25.77 cpu_pct=133% max_rss_kb=2598724
+PASS tests/courrier-bilan-staff-sauts-de-ligne.cjs (25 s)
+::endgroup::
+::group::tests/courrier-mercato.cjs
+TAP version 13
+# Subtest: Données : quatre courriers du mercato, natures et catégorie
+ok 1 - Données : quatre courriers du mercato, natures et catégorie
+  ---
+  duration_ms: 0.796097
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : échos en routine, point mercato regroupé, temps forts une fois, rejeu identique
+ok 2 - Carrière Monde : échos en routine, point mercato regroupé, temps forts une fois, rejeu identique
+  ---
+  duration_ms: 20950.165334
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20957.470471
+CD_CPU_PROFILE suite=tests/courrier-mercato.cjs user_s=26.53 system_s=1.10 wall_s=21.29 cpu_pct=129% max_rss_kb=1651236
+PASS tests/courrier-mercato.cjs (22 s)
+::endgroup::
+::group::tests/courrier-mise-au-plancher.cjs
+TAP version 13
+# Subtest: Descente japonaise après reprise : une mise au plancher dispose de son propre courrier
+ok 1 - Descente japonaise après reprise : une mise au plancher dispose de son propre courrier
+  ---
+  duration_ms: 33949.77676
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33954.630357
+CD_CPU_PROFILE suite=tests/courrier-mise-au-plancher.cjs user_s=40.09 system_s=2.11 wall_s=34.29 cpu_pct=123% max_rss_kb=2617192
+PASS tests/courrier-mise-au-plancher.cjs (34 s)
+::endgroup::
+::group::tests/courriers-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : la confirmation de vente pour le prêt annonce le solde réellement dû
+ok 1 - Monde : la confirmation de vente pour le prêt annonce le solde réellement dû
+  ---
+  duration_ms: 12702.04896
+  type: 'test'
+  ...
+# Subtest: Monde : la clôture nomme l’apport A2R et le soutien du propriétaire quand les deux sont versés
+ok 2 - Monde : la clôture nomme l’apport A2R et le soutien du propriétaire quand les deux sont versés
+  ---
+  duration_ms: 10913.398218
+  type: 'test'
+  ...
+# Subtest: Monde : après révision d’une sanction A2R, l’ancienne demande d’apport ne propose plus de réponse
+ok 3 - Monde : après révision d’une sanction A2R, l’ancienne demande d’apport ne propose plus de réponse
+  ---
+  duration_ms: 17833.977731
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41458.313807
+CD_CPU_PROFILE suite=tests/courriers-dettes-monde.cjs user_s=50.18 system_s=2.95 wall_s=41.82 cpu_pct=127% max_rss_kb=2918128
+PASS tests/courriers-dettes-monde.cjs (42 s)
+::endgroup::
+::group::tests/horloge-journee.cjs
+arrêt de match : 16:00 · coup d’envoi 17:00
+TAP version 13
+# Subtest: Règle pure : heures stables, dans leur plage, jamais en arrière
+ok 1 - Règle pure : heures stables, dans leur plage, jamais en arrière
+  ---
+  duration_ms: 1.639368
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : heure courante, heure des courriers et des arrêts, rien dans la carrière
+ok 2 - Carrière Monde : heure courante, heure des courriers et des arrêts, rien dans la carrière
+  ---
+  duration_ms: 56881.540902
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56892.923333
+CD_CPU_PROFILE suite=tests/horloge-journee.cjs user_s=64.96 system_s=5.53 wall_s=57.24 cpu_pct=123% max_rss_kb=2705788
+PASS tests/horloge-journee.cjs (57 s)
+::endgroup::
+::group::tests/international-courrier-depart-club.cjs
+TAP version 13
+# Subtest: Monde : en double mandat, le courrier du club annonce le départ et celui de la sélection le rassemblement
+ok 1 - Monde : en double mandat, le courrier du club annonce le départ et celui de la sélection le rassemblement
+  ---
+  duration_ms: 10102.037919
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10106.611068
+CD_CPU_PROFILE suite=tests/international-courrier-depart-club.cjs user_s=13.07 system_s=0.53 wall_s=10.42 cpu_pct=130% max_rss_kb=941640
+PASS tests/international-courrier-depart-club.cjs (11 s)
+::endgroup::
+::group::tests/international-courrier-hote-archive-monde.cjs
+TAP version 13
+# Subtest: Le courrier hôte archivé quitte la fiche nationale et sélectionne l’Accueil de son édition
+ok 1 - Le courrier hôte archivé quitte la fiche nationale et sélectionne l’Accueil de son édition
+  ---
+  duration_ms: 9970.315264
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9974.975911
+CD_CPU_PROFILE suite=tests/international-courrier-hote-archive-monde.cjs user_s=13.30 system_s=0.54 wall_s=10.28 cpu_pct=134% max_rss_kb=866240
+PASS tests/international-courrier-hote-archive-monde.cjs (10 s)
+::endgroup::
+::group::tests/intersaison-continuer.cjs
+TAP version 13
+# Subtest: intersaison : la date est celle de la sélection et le jour suivant est autorisé avant l’ouverture
+ok 1 - intersaison : la date est celle de la sélection et le jour suivant est autorisé avant l’ouverture
+  ---
+  duration_ms: 3.463719
+  type: 'test'
+  ...
+# Subtest: intersaison : à l’ouverture, « Continuer » s’arrête
+ok 2 - intersaison : à l’ouverture, « Continuer » s’arrête
+  ---
+  duration_ms: 1.059905
+  type: 'test'
+  ...
+# Subtest: sans carrière internationale, ou en saison : signaux inchangés
+ok 3 - sans carrière internationale, ou en saison : signaux inchangés
+  ---
+  duration_ms: 1.329874
+  type: 'test'
+  ...
+# Subtest: sélectionneur sans club : aucun récap de saison
+ok 4 - sélectionneur sans club : aucun récap de saison
+  ---
+  duration_ms: 1.57457
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12.807725
+CD_CPU_PROFILE suite=tests/intersaison-continuer.cjs user_s=0.03 system_s=0.00 wall_s=0.04 cpu_pct=102% max_rss_kb=53376
+PASS tests/intersaison-continuer.cjs (0 s)
+::endgroup::
+::group::tests/montants-courrier-et-montee.cjs
+TAP version 13
+# Subtest: Monde : le montant relu dans la réponse de l’agent suit son ancienne contre-offre
+ok 1 - Monde : le montant relu dans la réponse de l’agent suit son ancienne contre-offre
+  ---
+  duration_ms: 8867.457528
+  type: 'test'
+  ...
+# Subtest: Monde : les clauses de montée sont annoncées sans variation quand la masse reste stable
+ok 2 - Monde : les clauses de montée sont annoncées sans variation quand la masse reste stable
+  ---
+  duration_ms: 8516.56229
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17389.300898
+CD_CPU_PROFILE suite=tests/montants-courrier-et-montee.cjs user_s=22.56 system_s=0.78 wall_s=17.70 cpu_pct=131% max_rss_kb=1084072
+PASS tests/montants-courrier-et-montee.cjs (18 s)
+::endgroup::
+::group::tests/presse-blocages-conference.cjs
+TAP version 13
+# Subtest: Fidji : quatre réponses honnêtes publient un seul bilan de +9 pour deux interventions
+ok 1 - Fidji : quatre réponses honnêtes publient un seul bilan de +9 pour deux interventions
+  ---
+  duration_ms: 9365.447621
+  type: 'test'
+  ...
+# Subtest: Monde : le seuil de 500 conserve la délégation encore archivée et répare le profil ancien
+    # Subtest: éviction de la dernière réponse du créneau
+    ok 1 - éviction de la dernière réponse du créneau
+      ---
+      duration_ms: 1054.276306
+      type: 'test'
+      ...
+    # Subtest: réouverture du profil déjà atteint
+    ok 2 - réouverture du profil déjà atteint
+      ---
+      duration_ms: 19229.810053
+      type: 'test'
+      ...
+    1..2
+ok 2 - Monde : le seuil de 500 conserve la délégation encore archivée et répare le profil ancien
+  ---
+  duration_ms: 39856.536117
+  type: 'test'
+  ...
+1..2
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49234.958374
+CD_CPU_PROFILE suite=tests/presse-blocages-conference.cjs user_s=61.12 system_s=3.88 wall_s=49.62 cpu_pct=131% max_rss_kb=3456440
+PASS tests/presse-blocages-conference.cjs (49 s)
+::endgroup::
+::group::tests/presse-calendrier-fm.cjs
+TAP version 13
+# Subtest: Champ Rugby : une seule conférence avant le 1er match, pas d’après-match juste derrière
+ok 1 - Champ Rugby : une seule conférence avant le 1er match, pas d’après-match juste derrière
+  ---
+  duration_ms: 102962.890652
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102969.058902
+CD_CPU_PROFILE suite=tests/presse-calendrier-fm.cjs user_s=112.14 system_s=9.95 wall_s=103.32 cpu_pct=118% max_rss_kb=2753052
+PASS tests/presse-calendrier-fm.cjs (104 s)
+::endgroup::
+::group::tests/presse-derby-monde.cjs
+conférences ouvertes avant le derby : [{"date":"2026-08-31","moment":"arrivee","kind":"arrival"}]
+TAP version 13
+# Subtest: Presse : conférence de derby avant un derby, rien avant un match ordinaire
+ok 1 - Presse : conférence de derby avant un derby, rien avant un match ordinaire
+  ---
+  duration_ms: 89782.495814
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89788.554781
+CD_CPU_PROFILE suite=tests/presse-derby-monde.cjs user_s=99.49 system_s=8.75 wall_s=90.13 cpu_pct=120% max_rss_kb=2846104
+PASS tests/presse-derby-monde.cjs (90 s)
+::endgroup::
+::group::tests/presse-dilemmes-monde.cjs
+contexte neutre    confident 0 % · honest 0 % · aggressive 0 % · cautious 0 % · humour 0 %
+contexte defaites  confident 0 % · honest 0 % · aggressive 0 % · cautious 0 % · humour 0 %
+contexte victoires confident 0 % · honest 0 % · aggressive 0 % · cautious 0 % · humour 0 %
+contexte derby     confident 0 % · honest 0 % · aggressive 0 % · cautious 0 % · humour 0 %
+::error file=tests/presse-dilemmes-monde.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/presse-promesses-monde.cjs
+TAP version 13
+# Subtest: la conférence pose une question d’objectif facultative, avec vraisemblance et réactions
+ok 1 - la conférence pose une question d’objectif facultative, avec vraisemblance et réactions
+  ---
+  duration_ms: 10669.531988
+  type: 'test'
+  ...
+# Subtest: promesse tenue : supporters, direction et crédibilité (réputation du manager) progressent
+ok 2 - promesse tenue : supporters, direction et crédibilité (réputation du manager) progressent
+  ---
+  duration_ms: 15336.852224
+  type: 'test'
+  ...
+# Subtest: promesse irréaliste : presse et direction réagissent, puis la promesse ratée coûte cher
+ok 3 - promesse irréaliste : presse et direction réagissent, puis la promesse ratée coûte cher
+  ---
+  duration_ms: 32692.100104
+  type: 'test'
+  ...
+# Subtest: refuser de promettre : médias −1, question close pour la saison
+ok 4 - refuser de promettre : médias −1, question close pour la saison
+  ---
+  duration_ms: 16146.346156
+  type: 'test'
+  ...
+# Subtest: objectif du conseil : une promesse en dessous de sa place le froisse, sans créer d’objectif en double
+ok 5 - objectif du conseil : une promesse en dessous de sa place le froisse, sans créer d’objectif en double
+  ---
+  duration_ms: 19544.005115
+  type: 'test'
+  ...
+# Subtest: sauvegarde, rechargement et validateur
+ok 6 - sauvegarde, rechargement et validateur
+  ---
+  duration_ms: 21108.084982
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115522.005448
+CD_CPU_PROFILE suite=tests/presse-promesses-monde.cjs user_s=128.60 system_s=7.87 wall_s=116.70 cpu_pct=116% max_rss_kb=2887892
+PASS tests/presse-promesses-monde.cjs (116 s)
+::endgroup::
+::group::tests/presse-promesses-saison.cjs
+victoires à domicile : 10 / 11 → broken · rappels mi-saison, sprint
+rang final : 4
+maintien : kept · division elite → elite · crédibilité 45
+TAP version 13
+# Subtest: saison complète : rappels, verdicts aux échéances, sauvegarde
+ok 1 - saison complète : rappels, verdicts aux échéances, sauvegarde
+  ---
+  duration_ms: 251073.811144
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 251083.621105
+CD_CPU_PROFILE suite=tests/presse-promesses-saison.cjs user_s=280.20 system_s=5.68 wall_s=259.30 cpu_pct=110% max_rss_kb=2867628
+PASS tests/presse-promesses-saison.cjs (260 s)
+::endgroup::
+::group::tests/presse-rapide-monde.cjs
+conférence suivante le 2026-10-16 : 3 questions, moment null
+::error file=tests/presse-rapide-monde.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/presse-sans-gabarit.cjs
+TAP version 13
+# Subtest: Banque : 500 questions écrites une à une, 5 réponses chacune, sans gabarit
+ok 1 - Banque : 500 questions écrites une à une, 5 réponses chacune, sans gabarit
+  ---
+  duration_ms: 16.838945
+  type: 'test'
+  ...
+# Subtest: Tirages : toutes les questions générables, dans toutes les presses
+ok 2 - Tirages : toutes les questions générables, dans toutes les presses
+  ---
+  duration_ms: 325.93085
+  type: 'test'
+  ...
+# Subtest: Vraie conférence en carrière Monde : questions contextuelles comprises
+ok 3 - Vraie conférence en carrière Monde : questions contextuelles comprises
+  ---
+  duration_ms: 36499.241724
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36848.529915
+CD_CPU_PROFILE suite=tests/presse-sans-gabarit.cjs user_s=41.75 system_s=3.93 wall_s=36.94 cpu_pct=123% max_rss_kb=2702464
+PASS tests/presse-sans-gabarit.cjs (37 s)
+::endgroup::
+::group::tests/profile-before-import-compression.cjs
+Profil Monde : copie v4, ancienne copie, restauration et rangement vérifiés
+Copie avant import : 22160456 → 3761328 octets
+CD_CPU_PROFILE suite=tests/profile-before-import-compression.cjs user_s=38.43 system_s=4.01 wall_s=34.72 cpu_pct=122% max_rss_kb=2664508
+PASS tests/profile-before-import-compression.cjs (34 s)
+::endgroup::
+::group::tests/profile-before-import-homonyme.cjs
+Profil Monde : champ homonyme refusé sans écriture et dérogation limitée à store.bdt-before-import.
+CD_CPU_PROFILE suite=tests/profile-before-import-homonyme.cjs user_s=17.04 system_s=1.91 wall_s=14.93 cpu_pct=126% max_rss_kb=1655032
+PASS tests/profile-before-import-homonyme.cjs (15 s)
+::endgroup::
+::group::tests/profile-before-import-oversize.cjs
+Profil Monde hérité : ouverture, première sauvegarde, menu et refus hors copie vérifiés.
+CD_CPU_PROFILE suite=tests/profile-before-import-oversize.cjs user_s=22.08 system_s=2.23 wall_s=19.06 cpu_pct=127% max_rss_kb=1996488
+PASS tests/profile-before-import-oversize.cjs (19 s)
+::endgroup::
+::group::tests/profile-publication-limit.cjs
+TAP version 13
+# Subtest: un profil Monde trop gros préserve la sauvegarde, le secours, le journal et la carrière en mémoire
+ok 1 - un profil Monde trop gros préserve la sauvegarde, le secours, le journal et la carrière en mémoire
+  ---
+  duration_ms: 16527.147731
+  type: 'test'
+  ...
+# Subtest: rouvrir un emplacement Monde trop gros conserve le profil, les secours et la carrière rangée
+ok 2 - rouvrir un emplacement Monde trop gros conserve le profil, les secours et la carrière rangée
+  ---
+  duration_ms: 10907.447033
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27439.998248
+CD_CPU_PROFILE suite=tests/profile-publication-limit.cjs user_s=32.61 system_s=2.82 wall_s=27.78 cpu_pct=127% max_rss_kb=2626664
+PASS tests/profile-publication-limit.cjs (28 s)
+::endgroup::
+::group::tests/sauvegarde-compressee-monde.cjs
+{"etatMio":21.01,"exportMio":2.38,"exportMs":2309,"importMs":4557}
+TAP version 13
+# Subtest: Monde : export compressé v4 -> import identique, ancien format relu, fichier retouché refusé
+ok 1 - Monde : export compressé v4 -> import identique, ancien format relu, fichier retouché refusé
+  ---
+  duration_ms: 26832.708113
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26837.418047
+CD_CPU_PROFILE suite=tests/sauvegarde-compressee-monde.cjs user_s=31.11 system_s=2.47 wall_s=27.19 cpu_pct=123% max_rss_kb=2180080
+PASS tests/sauvegarde-compressee-monde.cjs (28 s)
+::endgroup::
+::group::tests/sauvegarde-compressee.cjs
+PASS export compressé v4 : aller-retour exact, signature vérifiée, plafonds (fichier et décompressé), v1 à v3 relus
+CD_CPU_PROFILE suite=tests/sauvegarde-compressee.cjs user_s=0.47 system_s=0.10 wall_s=0.49 cpu_pct=115% max_rss_kb=229132
+PASS tests/sauvegarde-compressee.cjs (0 s)
+::endgroup::
+::group::tests/main-menu-v3.cjs
+PASS menu V3: five slots, real metadata, read-only rendering, native difficulty, isolated preferences, corrupted copy
+PASS legacy save, full library, corrupt index and denied preference storage
+CD_CPU_PROFILE suite=tests/main-menu-v3.cjs user_s=0.30 system_s=0.03 wall_s=0.31 cpu_pct=106% max_rss_kb=97516
+PASS tests/main-menu-v3.cjs (0 s)
+::endgroup::
+::group::tests/accueil-navigation-source.cjs
+TAP version 13
+# Subtest: Gabi peut ramener à l’Accueil quand une sous-page masque le menu
+ok 1 - Gabi peut ramener à l’Accueil quand une sous-page masque le menu
+  ---
+  duration_ms: 2.012411
+  type: 'test'
+  ...
+# Subtest: Le menu Échap ouvre les paramètres de l’Accueil sur le premier onglet
+ok 2 - Le menu Échap ouvre les paramètres de l’Accueil sur le premier onglet
+  ---
+  duration_ms: 0.79666
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8.409398
+CD_CPU_PROFILE suite=tests/accueil-navigation-source.cjs user_s=0.02 system_s=0.00 wall_s=0.03 cpu_pct=100% max_rss_kb=50592
+PASS tests/accueil-navigation-source.cjs (0 s)
+::endgroup::
