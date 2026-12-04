@@ -379,8 +379,9 @@ function calExecuterPreContrats(){
     x.etat='tombe';
     if(x.prime>0){
      ledgerEntry('Prime de pré-contrat remboursée : '+x.nom,x.prime);
+     // Clôture d'un journal écrit avant le lot : l'ancien moteur ne rendait la prime qu'en caisse.
      const e=S.budgetTransferts;
-     if(e?.clubId===x.clubId&&e.saison===x.saison&&typeof budgetTransfertsRendre==='function')budgetTransfertsRendre(e,x.prime);
+     if(!globalThis.nativeRejeuAncienneCloture&&e?.clubId===x.clubId&&e.saison===x.saison&&typeof budgetTransfertsRendre==='function')budgetTransfertsRendre(e,x.prime);
     }
     transferEvent('Le pré-contrat de '+x.nom+' tombe : il ne fait plus partie de '+(c?.name||x.autre)+' en fin de contrat. La prime est remboursée.');continue;
    }
