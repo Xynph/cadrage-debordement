@@ -117,6 +117,38 @@ func run() -> void:
 	await command("new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs"})
 	if is_instance_valid(app.coach): app.coach.close()
 	var fenetre: Control = app.continue_progress
+	# 0. Partie neuve, 1280 : Gabi (guide des premiers pas : bulle, flèche, anneau, voile) se retire pendant l'avance,
+	# reste retiré tant que la fenêtre est ouverte, et revient à la croix d'arrivée sur le même pas.
+	var dossier := OS.get_environment("CD_TRAITEMENT_CAPTURES")
+	await Flow.settle_club_meetings(app, self, check)
+	app._navigate("Bureau")
+	await create_timer(0.5).timeout
+	await settle(3)
+	var g = gabi()
+	check(g != null and g.visible, "Gabi guide les premiers pas au Bureau")
+	root.size = Vector2i(1280, 720)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	app.tranche_courte = true
+	app.retenir = true
+	check(await cliquer_continuer(), "Continuer avec Gabi à l'écran")
+	while app.waiting and app.retenue == null: await process_frame
+	await settle(8)
+	check(app.retenue != null and fenetre.visible and fenetre.running, "Partie neuve : avance observée")
+	check(g != null and not g.visible, "Gabi se retire pendant l'avance (bulle, flèche, anneau, voile)")
+	await create_timer(0.5).timeout
+	check(g != null and not g.visible, "Gabi ne revient pas pendant l'avance")
+	capture(dossier, "gabi-avance-1280")
+	app.relacher()
+	await wait_idle()
+	await settle(2)
+	app.tranche_courte = false
+	check(fenetre.visible and g != null and not g.visible, "Arrivée : Gabi reste retiré tant que la fenêtre est ouverte")
+	(n(fenetre.card, "ContinueProgressClose") as Button).pressed.emit()
+	await gabi_revient("la croix d'arrivée")
+	capture(dossier, "gabi-apres-1280")
+	root.size = Vector2i(1920, 1080)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	await settle(4)
 	# 1. Pendant l'avance : fenêtre posée sur l'écran (pas plein cadre), quatre zones.
 	check(await cliquer_continuer(), "Continuer disponible au Bureau")
 	check(fenetre.visible and fenetre.running, "Fenêtre affichée dès le clic")
@@ -189,6 +221,7 @@ func run() -> void:
 	ferme[0] = true
 	await settle(2)
 	check(not fenetre.visible and fenetre.stopping, "Croix : fenêtre fermée, arrêt demandé")
+	await gabi_revient("la croix pendant l'avance")
 	check(app.waiting and libelle() == "TRAITEMENT", "Croix : le temps continue dans la barre (« %s »)" % libelle())
 	await wait_idle()
 	app.bridge.progressed.disconnect(suivi)
@@ -207,6 +240,25 @@ func run() -> void:
 	check(not lignes.is_empty() and lignes.all(func(c): return is_equal_approx((c as Control).modulate.a, 1.0)), "Mode calme : messages sans glisser ni fondu")
 	await wait_idle()
 	app.user_preferences.data.reduced_motion = false
+	if fenetre.visible: fenetre.dismiss()
+	# 5. Échap pendant l'avance, puis Échap à l'arrivée : la fenêtre se ferme et Gabi revient sur le même pas.
+	check(await cliquer_continuer(), "Continuer pour l'essai d'Échap")
+	check(fenetre.visible and not gabi().visible, "Échap : Gabi retiré pendant l'avance")
+	echap()
+	await settle(2)
+	check(not fenetre.visible and fenetre.stopping, "Échap pendant l'avance : fenêtre fermée, arrêt demandé")
+	await gabi_revient("Échap pendant l'avance")
+	await wait_idle()
+	await settle(2)
+	check(not fenetre.visible and gabi().visible, "Échap : à l'arrivée, ni fenêtre ni Gabi caché")
+	check(await cliquer_continuer(), "Continuer pour l'Échap d'arrivée")
+	await wait_idle()
+	await settle(2)
+	check(fenetre.visible and not gabi().visible, "Arrivée : fenêtre ouverte, Gabi retiré")
+	echap()
+	await settle(2)
+	check(not fenetre.visible, "Échap à l'arrivée : fenêtre fermée")
+	await gabi_revient("Échap à l'arrivée")
 	await avance_tardive(OS.get_environment("CD_TRAITEMENT_CAPTURES"), une_debut)
 	finish()
 
@@ -316,6 +368,39 @@ func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 	app.retenir = false
 	root.size = Vector2i(1920, 1080)
 	await settle(4)
+
+## Calque du guide des premiers pas (ui/immersive08/gabi_guidage.gd).
+func gabi() -> Control:
+	return app.get_node_or_null("GabiGuidage") as Control
+
+## Pas attendu d'après le modèle : celui que le joueur avait, aucun validé ni perdu par la fenêtre.
+func pas_attendu() -> String:
+	var pp: GDScript = load("res://guide/gabi_premiers_pas.gd")
+	return str(pp.courant(pp.objectifs(app.model, app.coach.profile.data)).get("cle", ""))
+
+func gabi_revient(quand: String) -> void:
+	await create_timer(0.5).timeout
+	await settle(3)
+	var g = gabi()
+	var cle := str(g.courant.get("cle", "")) if g != null else "absent"
+	check(g != null and g.visible and not g.spot_leve and cle == pas_attendu() and not cle.is_empty(), "Gabi revient après %s, sur le même pas (%s / %s)" % [quand, cle, pas_attendu()])
+
+func echap() -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_ESCAPE
+	ev.physical_keycode = KEY_ESCAPE
+	ev.pressed = true
+	root.push_input(ev)
+	var relache := ev.duplicate() as InputEventKey
+	relache.pressed = false
+	root.push_input(relache)
+
+func capture(dossier: String, nom: String) -> void:
+	if dossier.is_empty(): return
+	DirAccess.make_dir_recursive_absolute(dossier)
+	var image := root.get_texture().get_image()
+	var fichier := "%s/%s.png" % [dossier, nom]
+	check(image != null and image.save_png(fichier) == OK, "Capture : " + fichier)
 
 func finish() -> void:
 	if failures.is_empty(): print("Fenêtre Traitement Godot · %d contrôles réussis" % checks)
