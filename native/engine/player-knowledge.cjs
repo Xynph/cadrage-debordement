@@ -142,8 +142,8 @@ function factory(){
  // (staff-services.cjs, CDStaffServices dans la VM).
  function coutObservation(s){return typeof CDStaffServices!=='undefined'&&typeof CDStaffServices.coutObservation==='function'?CDStaffServices.coutObservation(s):5000;}
  const montant=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
- function scouting(s,p,staff=scout(s)){
-  const cost=coutObservation(s);
+ // cost : coût d’observation, calculé une fois par vue par visibility() (le bonus du staff relit tout le staff).
+ function scouting(s,p,staff=scout(s),cost=coutObservation(s)){
   const job=(s?.playerKnowledge?.jobs||[]).find(j=>j.playerId===p.id&&j.status!=='done'),workCycles=job?.workCycles??(staff?.level>=70?1:2),context={season:s.season,week:week(s),club:s.club};
   const reason=p.owned?'Les joueurs du club sont déjà suivis.':s?.national?.role?.club===false?'Observation réservée au manager d’un club.':s.live?'Observation indisponible pendant le match.':s.phase==='ended'?'Saison terminée.':job?'Observation en cours.':pending(s).length>=4?'Quatre missions sont déjà en attente.':(s.clubs[s.club]?.cash??0)<cost?'Trésorerie insuffisante ('+montant(cost)+' €).':'';
   return {available:!reason,reason,cost,workCycles,workUnit:'week',sourceScoutId:job?job.sourceScoutId:staff?.id??null,sourceScoutLevel:job?job.sourceScoutLevel:staff?.level??null,pending:!!job,job:job?{id:job.id,status:job.status,remaining:job.remaining,remainingWeeks:job.remaining}:null,context};
@@ -214,12 +214,12 @@ function factory(){
  //    qualités en fourchette de 9 points ; suivi en profondeur = fourchette de 5 (knowledge.qualitesLargeur).
  const fourchette=s=>object(s?.qualitesJoueurs)&&s.qualitesJoueurs.mode==='fourchette';
  function visibility(s){
-  const known=records(s),out=Object.create(null),staff=scout(s),masque=fourchette(s);
+  const known=records(s),out=Object.create(null),staff=scout(s),masque=fourchette(s),cout=coutObservation(s);
   for(const p of players(s).values()){
    const r=known.get(p.id),owned=p.owned,stage=owned?'club':r?.stage??'unobserved',exact=owned||!masque;
    out[p.id]={rating:owned?p.rating:null,ratingRange:owned?null:r?.ratingRange??null,potential:null,
     potentialRange:owned?interval(p.potential,5,salt(s)+':'+p.id+':club:potential:'+p.potential):r?.potentialRange??null,
-    knowledge:{version:VERSION,owned,stage,observedAt:owned?null:r?{season:r.season,week:r.week,date:null}:null},scouting:scouting(s,p,staff)};
+    knowledge:{version:VERSION,owned,stage,observedAt:owned?null:r?{season:r.season,week:r.week,date:null}:null},scouting:scouting(s,p,staff,cout)};
    if(exact&&!owned)out[p.id].knowledge.exact=true;
    const largeur=owned?suivi(s,p):masque?(stage==='deep'?5:stage==='observed'?9:0):0;if(largeur>0)out[p.id].knowledge.qualitesLargeur=largeur;
   }

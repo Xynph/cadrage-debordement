@@ -417,7 +417,7 @@ static func liste(ctx: Dictionary, zone: Rect2, haut_filtres: float, colonnes: A
 		tries.sort_custom(func(x: Variant, y: Variant):
 			var vx: Variant = cle_tri.call(x, k)
 			var vy: Variant = cle_tri.call(y, k)
-			if vx == vy: return false
+			if vx == vy: return nom_avant(x, y)
 			if vx == null: return false
 			if vy == null: return true
 			return (vx > vy) if desc else (vx < vy))
@@ -517,6 +517,14 @@ static func valeur(joueur: Dictionary, champ: String) -> float:
 	var f: Variant = joueur.get(champ + "Range")
 	if f is Dictionary and f.has("min"): return (float(f.min) + float(f.max)) / 2.0
 	return -1.0
+
+## Départage déterministe à valeur égale (le tri de Godot n'est pas stable) : le nom affiché, puis l'identifiant.
+static func nom_avant(x: Variant, y: Variant) -> bool:
+	return Notation.nom_avant(x, y) if x is Dictionary and y is Dictionary else false
+
+## Plus fort potentiel MONTRÉ d'abord (lettre du staff), puis le nom.
+static func par_potentiel(a: Dictionary, b: Dictionary) -> bool:
+	return Notation.avant_lettre(valeur(a, "potential"), valeur(b, "potential"), a, b)
 
 static func couleur(v: float) -> Color:
 	return Charte.couleur_attribut(v) if v >= 0.0 else Charte.IVOIRE_3

@@ -216,9 +216,13 @@ static func pistes(app: Control, e: Dictionary) -> Array:
 		if int(e.get("pot_l", -1)) >= 0 and Notation.rang_lettre(lettre_pot) < int(e.get("pot_l", -1)): continue
 		var nr := float(x.get("estime", {}).get("roles", {}).get(role, -1)) if not role.is_empty() else -1.0
 		var lettre_role: Dictionary = Notation.lettre_note(app.model, x, nr, false, "role:" + role) if nr >= 0.0 else {"bas": -1, "haut": -1}
+		# Classement sur les lettres MONTRÉES (rôle puis poste, mêmes pondérations), jamais sur les valeurs cachées.
+		var r_poste := Notation.rang_lettre(lettre)
+		var r_role := Notation.rang_lettre(lettre_role)
 		sortie.append({"x": x, "note": float(na[0]), "lettre": lettre, "fam": int(na[1]), "pot": pot, "lettre_pot": lettre_pot, "role": nr, "lettre_role": lettre_role,
-			"tri": nr * .6 + float(na[0]) * .4 if nr >= 0.0 else float(na[0])})
-	sortie.sort_custom(func(p: Dictionary, q: Dictionary): return float(p.tri) > float(q.tri))
+			"tri": r_role * .6 + r_poste * .4 if r_role >= 0.0 else r_poste})
+	# À lettres égales : le nom (donnée affichée).
+	sortie.sort_custom(func(p: Dictionary, q: Dictionary): return Notation.avant_lettre(float(p.tri), float(q.tri), p.x, q.x))
 	return sortie
 
 ## Notre meilleur joueur au poste (valeur cachée pour le choisir seulement) : sa lettre au poste ; {} si aucun connu.

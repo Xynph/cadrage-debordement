@@ -57,6 +57,8 @@ function ancienneVersion(staff, emploi, membres, id) {
     if (p) p.role = role;
   }
   const contrat = emploi.contracts.find(c => c.staffId === id);
+  // Contrat signé à l'ancien barème : forme historique complète, sans le barème normal du staff.
+  delete contrat.wageBasis;
   Object.assign(contrat, { role: 'coach', salary: 500 });
 }
 

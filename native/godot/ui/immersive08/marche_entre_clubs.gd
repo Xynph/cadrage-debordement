@@ -232,9 +232,11 @@ static func _entete(app: Control, racine: Control) -> void:
 ## Lettre du staff : le candidat porte son Niveau calculé (interclub-market.cjs, option « Précises ») ou sa fourchette
 ## d'observation ; la fiche du club vendeur, si elle est chargée, l'affine. Plus besoin de la fiche pour voir la lettre.
 static func _personne_niveau(app: Control, p: Dictionary) -> Dictionary:
-	var enrichi: Dictionary = load("res://ui/prospect_profile.gd").projected_person(app, "interclub", str(p.get("id", "")))
-	if not enrichi.is_empty() and (enrichi.get("niveauCalcule") is Dictionary or enrichi.get("rating") != null or enrichi.get("ratingRange") is Dictionary): return enrichi
-	return p
+	# Copie légère du candidat enrichie de la fiche du club vendeur chargée (mêmes données que le dossier, sans chercher
+	# la personne dans la liste pour chaque ligne : des milliers de candidats).
+	var enrichi := p.duplicate()
+	load("res://ui/prospect_profile.gd").enrichir_interclub(app, enrichi)
+	return enrichi if _connu(enrichi) else p
 
 static func _connu(q: Dictionary) -> bool:
 	return q.get("niveauCalcule") is Dictionary or q.get("rating") != null or q.get("ratingRange") is Dictionary
@@ -244,12 +246,12 @@ static func _niveau(app: Control, p: Dictionary) -> String:
 	if not _connu(q): return "—"
 	return Staff.texte_note(Staff.lettre_niveau(app.model, q, false))
 
-## Valeur de tri de la colonne Niv. : l'estimation du staff (jamais la valeur cachée) ; inconnu en dernier.
-## (Données du candidat seules : des milliers de lignes, pas de recherche de fiche par ligne.)
+## Valeur de tri de la colonne Niv. : le rang de la lettre AFFICHÉE (celle de `_niveau`, fiche du club vendeur comprise),
+## jamais la valeur cachée ; inconnu en dernier. À lettre égale : le nom.
 static func _niveau_tri(app: Control, p: Dictionary) -> float:
-	if not _connu(p): return -1.0
-	var n: Variant = load("res://ui/notation_staff.gd").estimation(app.model, p, false).get("niveau")
-	return float(n) if n != null else -1.0
+	var q := _personne_niveau(app, p)
+	if not _connu(q): return -1.0
+	return Staff.rang_lettre(Staff.lettre_niveau(app.model, q, false))
 
 static func _valeur_tri(p: Dictionary, cle: String) -> Variant:
 	match cle:
@@ -273,13 +275,13 @@ static func liste(app: Control) -> Array:
 		visibles.sort_custom(func(a: Dictionary, b: Dictionary):
 			var na := float(niveaux.get(str(a.get("id", "")), -1.0))
 			var nb := float(niveaux.get(str(b.get("id", "")), -1.0))
-			if na == nb: return str(a.get("name", "")) < str(b.get("name", ""))
+			if na == nb: return Staff.nom_avant(a, b)
 			return na > nb if desc else na < nb)
 	else:
 		visibles.sort_custom(func(a: Dictionary, b: Dictionary):
 			var va: Variant = _valeur_tri(a, cle)
 			var vb: Variant = _valeur_tri(b, cle)
-			if va == vb: return str(a.get("name", "")) < str(b.get("name", ""))
+			if va == vb: return Staff.nom_avant(a, b)
 			return va > vb if desc else va < vb)
 	return visibles
 

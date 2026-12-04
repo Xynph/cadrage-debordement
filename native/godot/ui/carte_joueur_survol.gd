@@ -42,16 +42,21 @@ static func note_poste(player: Dictionary, numero: int) -> float:
 	var note: Variant = (notes as Dictionary).get(str(numero))
 	return float(note) if Knowledge.number(note) and float(note) >= 0.0 else -1.0
 
-## Postes du joueur triés par familiarité puis note au poste, regroupés par rôle (« 11 · 14 Ailier ») :
-## [{numeros, poste, niveau, note}] ; vide si ni la familiarité ni les notes ne sont connues.
-static func postes_tries(player: Dictionary) -> Array:
+## Postes du joueur triés par familiarité puis LETTRE de note au poste MONTRÉE, regroupés par rôle (« 11 · 14 Ailier »)
+## quand la familiarité et la lettre sont les mêmes (jamais la note cachée, 04/12/2026) : [{numeros, poste, niveau, note}] ;
+## `note` = rang de la lettre (-1 si inconnue). Vide si ni la familiarité ni les notes ne sont connues.
+## `model` : modèle de notation (vide = modèle courant).
+static func postes_tries(player: Dictionary, model: Dictionary = {}) -> Array:
+	var Staff: Script = load("res://ui/notation_staff.gd")
 	var groupes := {}
 	var connu := false
+	var m: Dictionary = Staff.modele if model.is_empty() else model
+	var notre: bool = Knowledge.owned(player)
 	for numero in range(1, 16):
 		var niveau := Familiarite.niveau(player, numero)
-		var note := note_poste(player, numero)
+		var note: float = Staff.rang_lettre(Staff.lettre_poste(m, player, numero, notre))
 		if niveau >= 0 or note >= 0.0: connu = true
-		var cle := "%s|%d|%d" % [POSTES[numero - 1], niveau, roundi(note)]
+		var cle := "%s|%d|%d" % [POSTES[numero - 1], niveau, int(note)]
 		if not groupes.has(cle): groupes[cle] = {"numeros": [], "poste": POSTES[numero - 1], "niveau": niveau, "note": note}
 		groupes[cle].numeros.append(numero)
 	if not connu: return []
@@ -555,14 +560,15 @@ static func _rapport_staff(carte: Panel, app: Control, player: Dictionary, sourc
 		else:
 			var phrase := D.text(bloc, 20, by + 28, str(note.phrase.texte), 17, note.phrase.couleur, 700, w - 100)
 			phrase.name = "CarteJoueurPhrasePotentiel"
-	# Progression de la saison (suivi individuel du moteur) : flèche et écart.
-	var gain: Variant = null
+	# Progression de la saison (suivi individuel du moteur) : flèche d'après les LETTRES montrées (départ de saison et
+	# maintenant), jamais un écart de la valeur cachée ; rien si la lettre n'a pas bougé.
+	var sens := "="
 	for person: Variant in app.model.get("decisions", {}).get("development", {}).get("professionals", []):
 		if person is Dictionary and str(person.get("id", "")) == str(player.get("id", "")):
 			var dev: Variant = person.get("development")
-			if dev is Dictionary and _nombre(dev.get("seasonStart")) and _nombre(player.get("rating")): gain = roundi(float(player.rating) - float(dev.seasonStart))
-	if gain != null and int(gain) != 0:
-		var hausse := int(gain) > 0
+			if dev is Dictionary and _nombre(dev.get("seasonStart")): sens = Notation.sens_depuis(app.model, player, dev.seasonStart, propre)
+	if sens != "=":
+		var hausse := sens == "▲"
 		D.text(bloc, w - 20, 38, "▲" if hausse else "▼", 22, Charte.GAIN if hausse else Charte.PERTE, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT).name = "CarteJoueurProgression"
 
 ## État : condition (jauge verte), charge de travail, forme (cinq dernières notes), moral du groupe (bleu).
@@ -601,7 +607,7 @@ static func _polyvalence(carte: Panel, app: Control, player: Dictionary, zone: R
 	var w := zone.size.x
 	var terrain_l := 138.0
 	_titre(bloc, 20, 38, "Postes", w - terrain_l - 60)
-	var postes := postes_tries(player)
+	var postes := postes_tries(player, app.model)
 	if postes.is_empty():
 		D.text(bloc, 20, 92, str(player.get("pos", "—")), 22, Charte.IVOIRE, 600, w - terrain_l - 60)
 		D.text(bloc, 20, 130, "À observer", 19, Charte.IVOIRE_3, 600, w - terrain_l - 60)
