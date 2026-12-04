@@ -1,0 +1,104 @@
+::group::tests/reprise-ancien-journal-objectif-tresorerie.cjs
+TAP version 13
+# Subtest: Monde : ancien journal, la clôture d’échéance de trésorerie se rejoue comme dans la base
+ok 1 - Monde : ancien journal, la clôture d’échéance de trésorerie se rejoue comme dans la base
+  ---
+  duration_ms: 38789.812682
+  type: 'test'
+  ...
+# Subtest: Monde : journal actuel, la clôture d’échéance garde le montant atteint
+ok 2 - Monde : journal actuel, la clôture d’échéance garde le montant atteint
+  ---
+  duration_ms: 39312.612085
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78109.04465
+CD_CPU_PROFILE suite=tests/reprise-ancien-journal-objectif-tresorerie.cjs user_s=90.02 system_s=5.87 wall_s=79.08 cpu_pct=121% max_rss_kb=3367968
+PASS tests/reprise-ancien-journal-objectif-tresorerie.cjs (79 s)
+::endgroup::
+::group::tests/recap-financier-credit-formation.cjs
+TAP version 13
+# Subtest: Monde : le récap annonce le solde clos d’un club de Premiership couvert par son crédit de formation
+ok 1 - Monde : le récap annonce le solde clos d’un club de Premiership couvert par son crédit de formation
+  ---
+  duration_ms: 43899.035438
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43904.38663
+CD_CPU_PROFILE suite=tests/recap-financier-credit-formation.cjs user_s=49.85 system_s=2.67 wall_s=44.36 cpu_pct=118% max_rss_kb=2609980
+PASS tests/recap-financier-credit-formation.cjs (45 s)
+::endgroup::
+::group::tests/recap-financier-cloture.cjs
+TAP version 13
+# Subtest: Monde : le récap présente les écritures de clôture sans les comptabiliser deux fois
+ok 1 - Monde : le récap présente les écritures de clôture sans les comptabiliser deux fois
+  ---
+  duration_ms: 61855.22018
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61860.630109
+CD_CPU_PROFILE suite=tests/recap-financier-cloture.cjs user_s=69.07 system_s=4.08 wall_s=62.33 cpu_pct=117% max_rss_kb=2172032
+PASS tests/recap-financier-cloture.cjs (62 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 5.314163
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 8213.411205
+  type: 'test'
+  ...
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 7139.144611
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 24841.240992
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52336.305195
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=60.30 system_s=5.21 wall_s=52.82 cpu_pct=124% max_rss_kb=1974700
+PASS tests/sauvegarde-journal-monde.cjs (53 s)
+::endgroup::
