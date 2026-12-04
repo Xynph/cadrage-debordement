@@ -97,6 +97,11 @@ func _carte_staff(parent: Control, p: Dictionary) -> void:
 	colonne.add_child(bouton)
 
 func _pied_consignes(infos: HBoxContainer) -> void:
+	var file := Pilotage.file_arret(_pilotage())
+	if _message in ["", STAFF_TRANSMIS] and file.any(func(e: Variant) -> bool:
+		return e is Dictionary and e.get("type") == "consigne" and e.get("auteur") == "adjoint"):
+		infos.add_child(_coupe(_texte("⧗ Consignes du staff au prochain arrêt de jeu.", 13, C.MUTED)))
+		return
 	if not _message.is_empty():
 		infos.add_child(_coupe(_texte(_message, 13, _message_teinte)))
 		return

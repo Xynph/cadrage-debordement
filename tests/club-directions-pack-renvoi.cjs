@@ -27,8 +27,12 @@ try {
       d.objective=1;
       for(let semaine=6;semaine<=30&&d.coach.since==='1:0';semaine++){
         S.worldMode.week=semaine;
-        nativeClubTransfers.memoOf=()=>({tables:new Map([[ligue+'|'+S.season+'|'+semaine+'|'+S.history.length,lignes]])});
-        nativeClubDirections.weekly();
+        // Revue après un résultat de championnat la semaine passée : tableau avec la forme de l'entraîneur en poste.
+        const resultat={season:S.season,phase:'league',week:semaine-1,competitionId:ligue};S.history.push(resultat);
+        try {
+          nativeClubTransfers.memoOf=()=>({tables:new Map([[ligue+'|'+S.season+'|'+semaine+'|'+S.history.length+'|true',lignes]])});
+          nativeClubDirections.weekly();
+        } finally { S.history.splice(S.history.indexOf(resultat),1); }
       }
     } finally { nativeClubTransfers.memoOf=avant; S.worldMode.week=week; }
     const titre=S.manager.inbox.find(m=>m.title.startsWith(equipe+' se sépare de son entraîneur '+ancien+' '))?.title;

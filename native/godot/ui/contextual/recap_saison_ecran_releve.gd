@@ -95,7 +95,7 @@ static func _droite_releve(v: Control, p: Control) -> void:
 		o.aplat(d, 920, y + 18, 30, 10, Charte.GRIS_VERT, 999)
 		o.texte(d, "Début", Outils.BARLOW_GRAS, 20, Charte.GRIS_VERT, 958, y + 10)
 		o.aplat(d, 1028, y + 18, 30, 10, Charte.GAIN, 999)
-		o.texte(d, "Fin", Outils.BARLOW_GRAS, 20, Charte.CREME, 1066, y + 10)
+		o.texte(d, "Reprise", Outils.BARLOW_GRAS, 20, Charte.CREME, 1066, y + 10)
 		var bas := 100.0
 		var haut := 0.0
 		for j: Variant in prog:

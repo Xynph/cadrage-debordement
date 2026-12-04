@@ -204,7 +204,13 @@ module.exports=function nativeSeasonRecapFactory(){
   // Joueurs : totaux de la saison (feuilles de match, toutes compétitions).
   const st=S.matchNotes,current=st&&st.saison===season;
   const totals=p=>{const j=current?st.joueurs?.[p.id]:null,n=j?j.s[0]:0;return {matchs:n,moyenne:n?Math.round(j.s[1]/n)/10:null,essais:n?j.s[3]:0,points:n&&j.s.length>10?j.s[10]:0,minutes:n?j.s[2]:0,hommeDuMatch:n?j.s[6]:0};};
-  const squad=(own.players||[]).map(p=>({p,t:totals(p),ratingStart:num(p.dev?.seasonStart)?Math.round(p.dev.seasonStart):null,rating:num(p.rating)?Math.round(p.rating):null}));
+  const programme=typeof nativeProgrammeBilan==='function'?nativeProgrammeBilan():undefined;
+  const squad=(own.players||[]).map(p=>{
+   // Projeter la reprise sur une copie avec le programme courant et le joueur source pour reconnaître son club.
+   const next=JSON.parse(JSON.stringify(p));
+   ageDevelopmentPlayerWithoutPotentialReview(next,season,{joueur:p,programme});
+   return {p,t:totals(p),ratingStart:num(p.dev?.seasonStart)?Math.round(p.dev.seasonStart):null,rating:num(next.rating)?Math.round(next.rating):null};
+  });
   const eligible=squad.filter(x=>x.t.matchs>=10&&num(x.t.moyenne)).sort((a,b)=>b.t.moyenne-a.t.moyenne||(a.p.id<b.p.id?-1:a.p.id>b.p.id?1:0));
   const seasonPlayer=eligible[0]?{...person(eligible[0].p),...eligible[0].t}:null;
   const joues=squad.filter(x=>x.t.matchs>0).sort((a,b)=>b.t.matchs-a.t.matchs||(b.t.moyenne-a.t.moyenne)||(a.p.id<b.p.id?-1:1));
@@ -214,7 +220,12 @@ module.exports=function nativeSeasonRecapFactory(){
   const list=mur.map(x=>({...person(x.p),...x.t,ratingStart:x.ratingStart,rating:x.rating}));
   const playerTotals=squad.reduce((a,x)=>({points:a.points+(x.t.points||0),tries:a.tries+(x.t.essais||0)}),{points:0,tries:0});
   const launched=squad.filter(x=>x.p.age<=21&&x.t.matchs>=1).sort((a,b)=>b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1)).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne,ratingStart:x.ratingStart,rating:x.rating}));
-  const progressions=squad.filter(x=>num(x.ratingStart)&&num(x.rating)&&x.rating!==x.ratingStart).sort((a,b)=>Math.abs(b.rating-b.ratingStart)-Math.abs(a.rating-a.ratingStart)||(a.p.id<b.p.id?-1:1)).slice(0,8).map(x=>({...person(x.p),ratingStart:x.ratingStart,rating:x.rating}));
+  const variations=squad.filter(x=>num(x.ratingStart)&&num(x.rating)&&x.rating!==x.ratingStart);
+  const hausse=x=>x.rating>x.ratingStart;
+  const parAmplitude=(a,b)=>Math.abs(b.rating-b.ratingStart)-Math.abs(a.rating-a.ratingStart)||(a.p.id<b.p.id?-1:1);
+  // La Relève affiche les six premières lignes dans cet ordre : garder les hausses prioritaires.
+  const progressions=variations.sort((a,b)=>Number(hausse(b))-Number(hausse(a))||parAmplitude(a,b))
+   .slice(0,8).map(x=>({...person(x.p),ratingStart:x.ratingStart,rating:x.rating}));
 
   // XV de la saison du championnat du club (créé en fin de saison régulière par les notes de match).
   let xv=null;

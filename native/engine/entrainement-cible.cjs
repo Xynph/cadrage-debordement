@@ -179,8 +179,7 @@ function factory(){
  const NOMS_DESIGNES={buteur:'Buteur',secours:'Buteur de secours',lanceur:'Lanceur en touche',pied:'Jeu au pied d’occupation'};
  const state=()=>typeof S==='undefined'?null:S;
  // Séances de la semaine du club du manager (programme posé par le worker, nativeProgrammeEffets) ; null sinon.
- function seancesManager(s){
-  const e=g.nativeProgrammeEffets;
+ function seancesManager(s,e=g.nativeProgrammeEffets){
   if(!s||!e||g.nativeProgrammeDesactive===true||e.season!==s.season||e.round!==s.round||!Array.isArray(e.seances))return null;
   const liste=e.seances.filter(x=>x&&typeof x.kind==='string');
   return liste.length?liste:null;
@@ -196,10 +195,10 @@ function factory(){
   return (s.development?.academy||[]).includes(p);
  }
  // Poids des 36 qualités pour la progression de la semaine du joueur (somme 1), ou null (répartition égale).
- function poids(p){
+ function poids(p,contexte){
   const s=state();if(!p)return null;
-  const mien=!!s&&duManager(s,p),avant=avantDe(p);
-  const seances=(mien&&seancesManager(s))||STANDARD;
+  const mien=!!s&&duManager(s,contexte?.joueur??p),avant=avantDe(p);
+  const seances=(mien&&seancesManager(s,contexte?.programme))||STANDARD;
   const focus=mien&&FOCUS[s?.collectiveFocus]?[{kind:'team',groupe:FOCUS[s.collectiveFocus]}]:[];
   const roles=mien?rolesDe(s,p):[],jeu=roleJeu(p);
   const cle=(mien?'m':'o')+'|'+(p.gameplayPosition||p.pos)+'|'+p.fam+'|'+(jeu?jeu[0]:'')+'|'+roles.join(',')+'|'+(seances===STANDARD?'std':JSON.stringify(seances.map(x=>[x.kind,x.label,x.forwards,x.backs])))+'|'+focus.map(f=>f.groupe).join(',');

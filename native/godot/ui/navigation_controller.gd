@@ -64,7 +64,7 @@ func observe(route: String, player_id: String = "", staff_club: int = -1, roster
 	if route == "Match": entry.avant_page = str(app.management_ui.get("avant_page", ""))
 	# Fiche d'une piste ou d'un Espoir : une étape d'historique distincte de la liste.
 	var fiche: Variant = app.management_ui.get("fiche_joueur")
-	if route in ["Recrutement", "Formation"]: entry.fiche = str(fiche.get("id", "")) if fiche is Dictionary else ""
+	if route in ["Recrutement", "Formation", "Sélections"]: entry.fiche = str(fiche.get("id", "")) if fiche is Dictionary else ""
 	# Sous-pages de la Composition (tireurs, espoir, renforts) : une étape d'historique distincte de l'écran.
 	if route == "Composition": entry.composition_page = str(app.management_ui.get("composition_page", ""))
 	# Sous-page de Classements (rencontre, archives) : une étape d'historique distincte du classement.
@@ -656,6 +656,10 @@ func _set_market_target(id: String, display_name: String) -> void:
 
 # Public, typed reading contract. IDs are checked against the current projection,
 # never against a name, a row number or an engine command. Unknown kinds fail closed.
+## Cible marquée « sélection » (feuille de match de la sélection) et joueur convoqué de SA sélection.
+func _convoque(target: Dictionary) -> bool:
+	return target.get("selection", false) == true and not FicheCommune.trouver(app, str(target.get("id", "")), "selection").is_empty()
+
 func entity_available(target: Dictionary) -> bool:
 	if app == null: return false
 	var kind := str(target.get("kind", ""))
@@ -665,7 +669,7 @@ func entity_available(target: Dictionary) -> bool:
 			var route := str(target.get("route", ""))
 			return _allowed_route(route)
 		"player", "squad":
-			return not id.is_empty() and ((_allowed_route("Effectif") and not _person("squad", id).is_empty()) or (_allowed_route("Recrutement") and not _person("market", id).is_empty()))
+			return not id.is_empty() and ((_allowed_route("Effectif") and not _person("squad", id).is_empty()) or (_allowed_route("Recrutement") and not _person("market", id).is_empty()) or (_allowed_route("Sélections") and _convoque(target)))
 		"market":
 			return not id.is_empty() and _allowed_route("Recrutement") and not _person("market", id).is_empty()
 		"academy":
@@ -718,7 +722,7 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 	_dispatching = true
 	var kind := str(target.get("kind", ""))
 	var id := str(target.get("id", ""))
-	if kind in ["player", "squad"] and _person("squad", id).is_empty(): kind = "market"
+	if kind in ["player", "squad"] and _person("squad", id).is_empty(): kind = "selection" if _convoque(target) else "market"
 	var page_origin := _page_reader_origin() if source == null and kind in ["club", "fixture", "report"] else {}
 	var destination := ""
 	var opened := true
@@ -751,6 +755,10 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 		"academy":
 			destination = "Formation"
 			app.management_ui.fiche_joueur = {"id":id, "source":"academy"}
+		"selection":
+			# Convoqué ouvert depuis la feuille de la sélection (04/12/2026) : sa fiche dans Sélections (fiche_page.gd).
+			destination = "Sélections"
+			app.management_ui.fiche_joueur = {"id":id, "source":"selection"}
 		"report":
 			opened = app.Immersive.Recruitment.open_target(app, target.get("id"))
 		"nation":

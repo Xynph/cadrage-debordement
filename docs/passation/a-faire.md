@@ -208,6 +208,10 @@ Contexte commun : mesures de `tools/match-filme/sonde_contacts.gd` (testée par 
 - League One (clubs qui inscrivent leurs joueurs), impasse de quota en « Je fais moi-même » (moins de 14 A-1 disponibles, aucune feuille légale possible, appel d'espoir refusé au manager) : comportement d'avant la composition conservé (décision du directeur, 03/12/2026). Au coup d'envoi, le staff refait la feuille et inscrit d'urgence un jeune du centre en A-1 par place vide (« Renfort du centre »). À faire : 1) vérifier la règle officielle de la League One sur la source (inscription d'urgence possible ou non) ; 2) faire décider la forme par le créateur (piste du directeur : le manager appelle lui-même le jeune d'urgence, le staff ne touche à rien).
 - Accueil à 1280×720 après un changement de résolution (jeu lancé plus grand puis réduit) : « Nouvelle carrière » et « Reprendre la carrière » sortent de l'écran, l'Accueil n'étant pas remis en page (vu en simulation, `root.size`, à confirmer sur une vraie fenêtre ; lancé directement à 1280×720, les boutons sont visibles). `accueil_canvas.gd` est aussi touché par des branches d'atelier-écrans non fusionnées.
 
+### P3. Feuille de la sélection (#1548), lot suivant (04/12/2026)
+- Cliqué-déposé (règle de Léo « partout où l’on place un joueur ») : la feuille de la sélection est en listes déroulantes, hérité de main (`ui/national_sheet.gd`, OptionButton depuis #539) ; à passer au cliqué-déposé avec le lot « sélection & rôles ».
+- Chaque nom de la liste finit par « · ? » : c’est la lettre de Niveau (`G.rating_text` → `notation_staff.texte_note`), inconnue pour un joueur d’un autre club sans évaluation du staff ; même texte sur main (#539). À trancher : le sélectionneur voit-il le Niveau de ses convoqués ?
+
 ### P3. Restes de la négociation rompue (03/12/2026)
 - Page contrat : un vieux dossier refusé affiche « Fermé jusqu’à demain » indéfiniment (`transfert_contrat.gd`, pastille de refus).
 - Même page : la pastille dit « demain », sa bulle « prochaine journée » ; à accorder.

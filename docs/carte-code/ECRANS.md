@@ -110,7 +110,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | · Coût de l'offre, observation | `ui/immersive08/recruitment_cout.gd` | `_cout`, `_confirmer_observation`, `_observer` |
 | · Ligne d'une piste | `ui/immersive08/recruitment_lignes.gd` | `_row`, `_cellule`, `_observation_text` |
 | · Tableau, tri, rafraîchissement | `ui/immersive08/recruitment_tableau.gd` | `_table`, `_columns_for`, `_entetes`, `_filtered`, `_refresh`, `_input` |
-| Fiche piste / Espoir | `ui/immersive08/fiche_page.gd` | `build` L19 |
+| Fiche piste / Espoir / convoqué de la sélection (source `selection`, route Sélections ; `convoque` : données lues à l’affichage dans la fiche du club) | `ui/immersive08/fiche_page.gd` | `build` L19 |
 | Négociation contrat, offres | `ui/contract_negotiation.gd`, `negociation_agent.gd`, `offre_guidee.gd`, `offre_visuelle.gd` | `open` L71 |
 | Marché inter-clubs : page à lignes (filtres, tri, pré-contrat en clic direct) ; entrées `open` | `ui/immersive08/marche_entre_clubs.gd`, `ui/interclub_market_view.gd` | `construire`, `_lignes`, `_vue_precontrat` / `open` |
 | Budget transferts | `ui/transfer_budget.gd` | — |
@@ -159,12 +159,14 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Rivalités | `ui/immersive08/rivalry_canvas.gd` | `build` L35 |
 | Europe | `ui/immersive08/europe_canvas.gd` | `build` L40 |
 | Sélections / nationale | `ui/international_view.gd`, `ui/national_sheet.gd` | `build`, `calendar` |
+| · Sélections › Feuille de match (écran Composition du club pour la sélection, relais `Relais`) | `ui/immersive08/tactics_nation.gd` (page dédiée : `shell._dedicated_page` → `TacticsNation.active` ; branche `Selection.nation(app)` dans `tactics_canvas.gd` et `tactics_vertical.gd`) | `build`, `modele`, `feuille_apres`, `entete`, `panneau` |
 | · Sélections › Offres (postes de sélectionneur) | `ui/selections_visuel.gd` | `offres`, `_ligne_offre` |
 | · Sélections › Compétitions › Rencontres (liste compacte, filtres, t.a.b.) | `ui/selections_rencontres.gd` (appelé par `international_view._editions`, mode 1 ; clic = `agenda_calendrier._detail`) | `vue`, `lignes`, `haut_entier` |
 
 ## Match
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
+| Causerie de match (avant-match, mi-temps, débrief et fiche joueur) | `ui/contextual/locker_view.gd` | `update_frame`, `open_full_sheet`, `_note_de` |
 | Match en direct (3D, HUD) | `ui/contextual/live_view.gd` (écran : `_ready`, `_process`, `update_frame`, clavier, tiroir, après-match) ← chaîne d'héritage, du bas vers le haut : `live_view_constantes.gd` (préchargements, constantes) ← `_widgets.gd` (bandeau incliné, marqueur, courbe des parts) ← `_etat.gd` (variables) ← `_outils.gd` (fonds, boutons, textes, états du bandeau, caméra) ← `_plaques.gd` (écussons, plaques, score montré) ← `_fenetres.gd` (fenêtres club, joueur, consignes) ← `_fenetres_fait.gd` (fait, match du multiplex) ← `_fenetres_stat.gd` (chiffre : barres, courbes, frise) ← `_journal.gd` (journal, noms liés) ← `_menu.gd` (menu Échap, pages relecture et réglages) ← `_bandeau.gd` (construction du bandeau, journal, tiroir, échelle), `match_view.gd` (état, `apply_frame`, façades), `match_vue_camera.gd` (caméra suivie), `match_vue_visee.gd` (bornes, poteaux, regroupement), `match_vue_joueurs.gd` (acteurs, animation, sortie), `match_vue_ballon.gd` (port, passe, trajectoire), `match_vue_stade.gd` (décor, public, ballon), autres `match_*.gd` (racine) | `_ready` L11 (live_view) ; vue `_ready` L171, `apply_frame` L427, `_process` L699 ; `_fit_camera` (caméra) L115, `animer_acteur` (joueurs) L214 |
 | Avant-match | `ui/immersive08/match_avant.gd` (fichier public : `_construire`, `_verifications`, `overflows`) ; chaîne d'héritage `match_avant_socle.gd` (constantes, variables, outils de texte/date, `setup`, navigation, `refresh`) ← `match_avant_outils.gd` (pastilles, phrases et icônes météo, jauge arbitre, cadre des tuiles) ← `match_avant_bandeau.gd` (bandeau, coup d'envoi) ← `match_avant_affiche.gd` (fond, plaques, centre, classements, pied) ← `match_avant_verifications.gd` (feuille, conditions) ← `match_avant_adversaire.gd` (adversaire, mini-fiche, Gabi) ; + `avant_match_pages.gd`, `avant_match_bilan.gd`, `avant_match_terrain.gd` | `setup` (socle) L124, `_construire` (match_avant) L16 |
 | Temps forts (régie) | `ui/contextual/match_temps_forts.gd` (point d'entrée : `setup`, API publique, `receive`, `_process`, entracte) ; chaîne d'héritage du bas vers le haut : `match_temps_forts_etat.gd` (constantes, variables) ← `_bandeau.gd` (bandeau des grands moments, consigne bonus) ← `_moments.gd` (essai, mi-temps, fin, ralenti, affichage) ← `_lecture.gd` (liaison, chorégraphie, plans, plaquage) | `setup` L7 |

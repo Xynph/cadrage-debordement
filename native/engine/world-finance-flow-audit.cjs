@@ -138,7 +138,13 @@ function reconcile(before, after, trace) {
 // Tout autre flux, ou une dette qui bouge autrement (intérêts d'une dette de crise…), laisse le club « unknown ».
 const added = (b, a, key) => { const seen = new Set((b[key] || []).map(x => JSON.stringify(x))); return (a[key] || []).filter(x => !seen.has(JSON.stringify(x))); };
 const DEBT_FLOWS = ['pretAccorder', 'worldPrepareRenewalLiquidity', 'worldNewSeason'];
+// Les prolongations des clubs IA passent par aiRosterContracts, qui délègue aux règles du marché de main ou aux
+// règles courantes (aiRosterContractsMain, aiRosterContractsMarche) : écritures et indemnités restent un seul flux.
+const FLOW_ALIASES = {aiRosterContractsMain:'aiRosterContracts', aiRosterContractsMarche:'aiRosterContracts'};
+const flowName = x => FLOW_ALIASES[x.fn] ? {...x, fn:FLOW_ALIASES[x.fn]} : x;
 function reconcileInterseason(before, after, trace) {
+  if (trace && Array.isArray(trace.writes) && Array.isArray(trace.events))
+    trace = {...trace, writes:trace.writes.map(flowName), events:trace.events.map(flowName)};
   if (before.mode !== 'world-champ' || after.mode !== 'world-champ' || before.phase !== 'ended' || after.season !== before.season + 1)
     throw Error('Interseason audit covers exactly one world-champ season change');
   if (!trace || !Array.isArray(trace.writes) || !Array.isArray(trace.debts) || !trace.closing || !Array.isArray(trace.events))

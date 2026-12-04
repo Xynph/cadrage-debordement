@@ -5,13 +5,14 @@ const C = preload("res://ui/immersive08/components.gd")
 static func identity_parts(facts: Dictionary) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
 	if facts.is_empty(): return parts
-	var origin := str(facts.get("nationality", "—"))
+	# Nationalité absente (ex. convoqué d'un autre club lu par la sélection) : partie omise, jamais « <null> ».
+	var origin := str(facts.nationality) if facts.get("nationality") is String else ""
 	var flag := str(facts.get("flagCode", "")) if facts.get("flagCode") is String else ""
 	var selection := str(facts.get("seniorNationName", "")) if facts.get("seniorNationName") is String else ""
 	var selection_flag := str(facts.get("seniorFlagCode", "")) if facts.get("seniorFlagCode") is String else ""
 	var caps := "%d sélections XV" % int(facts.get("seniorCaps", 0))
-	var same_team := not selection.is_empty() and (origin == selection or (not flag.is_empty() and flag == selection_flag))
-	parts.append({"flag": flag, "text": origin + (" · " + caps if same_team else ""), "key": "Origin"})
+	var same_team := not selection.is_empty() and not origin.is_empty() and (origin == selection or (not flag.is_empty() and flag == selection_flag))
+	if not origin.is_empty(): parts.append({"flag": flag, "text": origin + (" · " + caps if same_team else ""), "key": "Origin"})
 	var sizes: Array[String] = []
 	if facts.get("heightCm") is float or facts.get("heightCm") is int: sizes.append("%d cm" % int(facts.heightCm))
 	if facts.get("weightKg") is float or facts.get("weightKg") is int: sizes.append("%d kg" % int(facts.weightKg))

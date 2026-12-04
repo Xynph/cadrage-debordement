@@ -6,6 +6,14 @@ extends "res://ui/contextual/live_view_plaques.gd"
 func ouvrir_joueur(id: String) -> void:
 	ouvrir_fenetre_joueur(id)
 
+func oublier_demandes_panneaux() -> void:
+	_pause_voulue = 0
+	_pause_clic = false
+	_reprendre_apres = false
+	_reprise_en_route = false
+	if is_instance_valid(equipe): equipe.oublier_demandes_pause()
+	if is_instance_valid(regie): regie.oublier_demandes_panneaux()
+
 func _suspendre() -> void:
 	var live := _live()
 	if live.is_empty() or live.get("finished", false): return
