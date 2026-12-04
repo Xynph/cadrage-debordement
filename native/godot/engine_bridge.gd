@@ -6,6 +6,8 @@ signal model_changed(model: Dictionary)
 ## Réponse partielle sans modèle (« Continuer » : avance en tranches, native/engine/continuer.cjs).
 signal progressed(progress: Dictionary)
 signal command_failed(message: String)
+## Sortie d'erreur du moteur, indépendante de la réponse à une commande.
+signal engine_diagnostic(message: String)
 ## Sauvegarde en arrière-plan du moteur (après la réponse) : state = "started", "done" ou "failed" (message = raison).
 signal persist_changed(state: String, message: String)
 ## Liste des carrières enregistrées (commande « career_slots ») : {active, saved}.
@@ -44,6 +46,7 @@ var last_timing: Dictionary = {}
 var last_changes: Dictionary = {}
 var last_full_model := false
 var career_slots: Dictionary = {}
+var career_reopened := false
 var child_pid: int = -1
 var _stdio: FileAccess
 var _stderr: FileAccess
@@ -290,6 +293,7 @@ func _accept(response: Dictionary) -> void:
 		_stop_deadline_ms = mini(_stop_deadline_ms, Time.get_ticks_msec() + STOP_AFTER_REPLY_MS)
 	last_timing["file_ms"] = (Time.get_ticks_usec() - int(last_timing.get("recu_us", Time.get_ticks_usec()))) / 1000.0
 	last_response_ok = bool(response.get("ok", false))
+	career_reopened = bool(response.get("reopened", false))
 	last_response_reopened = last_response_ok and response.get("reopened", false) == true
 	if response.get("patch") is Dictionary:
 		var composed_us := Time.get_ticks_usec()
@@ -335,7 +339,7 @@ func _report_stderr(message: String) -> void:
 	if message.begins_with(EVENT_PREFIX):
 		handle_engine_event(message.substr(EVENT_PREFIX.length()))
 		return
-	command_failed.emit("Moteur local : " + message)
+	engine_diagnostic.emit("Moteur local : " + message)
 
 ## Interprète un événement du moteur ; renvoie vrai s'il a été reconnu (ligne illisible ou inconnue : ignorée).
 func handle_engine_event(json_text: String) -> bool:

@@ -327,7 +327,7 @@ func rejouer_revue(app: Control, sans_carriere: Dictionary) -> void:
 	var recherche := app.root_content.find_child("RevueRecherche", true, false) as LineEdit
 	check(revue != null and recherche != null and recherche.text == historique_filtre.recherche and not titre_revue_visible(app), "Navigation manuelle : l'Historique et sa recherche sont conservés")
 	check(app.get_meta(Arrivee.META_VUS, {}).get("presse") == edition_precedente, "L'Historique ne marque pas les articles du Journal comme lus")
-	rejouer_recherche_revue(app)
+	await rejouer_recherche_revue(app)
 	ClubMail.open_screen(app, "Presse", "")
 	check(app.route == "Classements" and titre_revue_visible(app) and app.management_ui.revue.recherche == "saisie avant la recherche globale", "Lien Presse d'un courrier : le Journal remplace l'Historique filtré et conserve sa recherche")
 
@@ -421,6 +421,8 @@ func rejouer_recherche_revue(app: Control) -> void:
 	recherche.text_changed.emit(saisie)
 	var navigation: Node = app.navigation_controller
 	navigation.submit_search("Revue de presse")
+	# L'écran Recherche donne le focus au premier résultat en différé : une image avant de le quitter.
+	await process_frame
 	var resultats: Dictionary = navigation.search_results("Revue de presse")
 	var cible: Array = resultats.get("matches", []).filter(func(c: Dictionary): return c.get("route") == "Presse")
 	var ouvert: bool = cible.size() == 1 and navigation.open_search_result(cible[0])

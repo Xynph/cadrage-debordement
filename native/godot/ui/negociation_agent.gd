@@ -227,9 +227,41 @@ static func choisir_role(ctx: Dictionary, role: String) -> void:
 	ctx["role"] = role
 	_roles_memoire(ctx.app)[str(ctx.player.get("id", ""))] = role
 	var apres := Offre.demande_du_role(ctx.quote, role)
-	if apres >= 0 and Salary.input_weekly(ctx.salary) == avant and apres != avant and ctx.salary.editable:
-		Salary.set_input_weekly(ctx.salary, float(apres))
+	var actuel := Salary.input_weekly(ctx.salary)
+	var attente: Dictionary = ctx.get("salaire_role_attente", {})
+	# Plusieurs rôles peuvent être choisis avant le retour du moteur. Le champ garde son montant jusqu'au déverrouillage.
+	if actuel != int(attente.get("champ", actuel)):
+		attente = {}
+		ctx.erase("salaire_role_attente")
+	if not bool(ctx.get("salaire_personnalise", false)) and apres >= 0 and int(attente.get("demande", actuel)) == avant:
+		if apres == actuel:
+			ctx.erase("salaire_role_attente")
+		else:
+			ctx["salaire_role_attente"] = {"champ": actuel, "demande": apres}
+	appliquer_salaire_du_role(ctx)
 	(ctx.redessiner as Callable).call()
+
+static func appliquer_salaire_du_role(ctx: Dictionary) -> void:
+	var salaire: SpinBox = ctx.salary
+	if not salaire.editable or not ctx.has("salaire_role_attente"): return
+	var attente: Dictionary = ctx.salaire_role_attente
+	ctx.erase("salaire_role_attente")
+	if not bool(ctx.get("salaire_personnalise", false)) and Salary.input_weekly(salaire) == int(attente.champ):
+		Salary.set_input_weekly(salaire, float(attente.demande))
+
+static func actualiser_salaire_prolongation(ctx: Dictionary) -> bool:
+	var salaire: SpinBox = ctx.salary
+	if not salaire.editable: return false
+	ctx.erase("salaire_role_attente")
+	if bool(ctx.get("salaire_personnalise", false)): return false
+	var demande := Offre.demande_du_role(ctx.quote, str(ctx.get("role", "")))
+	if demande < 0: demande = int(ctx.quote.get("salary", Salary.input_weekly(salaire)))
+	var minimum := roundi(float(salaire.get_meta("salary_minimum_weekly")))
+	var maximum := roundi(float(salaire.get_meta("salary_maximum_weekly")))
+	demande = clampi(demande, minimum, maximum)
+	if demande == Salary.input_weekly(salaire): return false
+	Salary.set_input_weekly(salaire, float(demande))
+	return true
 
 static func _titre(parent: Node, x: float, y: float, texte: String, couleur: Color = Charte.IVOIRE_2, taille: int = 17, largeur: float = 500) -> Label:
 	var l := D.text(parent, x, y, texte.to_upper(), taille, couleur, 700, largeur)
