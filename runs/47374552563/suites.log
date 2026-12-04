@@ -1,0 +1,57 @@
+::group::tests/godot-lettre-centree.cjs
+LETTRE_ECART Banc d'essai @ densité 0.5 : 234 lettres, 0 hors tolérance, dy max -0.25 px, dx max +0.25 px, dy moyen +0.02 px, pire 1.8 % du rond (« E »), rond 11.6-35.4 px
+LETTRE_ECART Banc d'essai @ densité 0.75 : 234 lettres, 0 hors tolérance, dy max -0.25 px, dx max -0.25 px, dy moyen -0.02 px, pire 1.2 % du rond (« E »), rond 17.6-52.5 px
+LETTRE_ECART Banc d'essai @ densité 1.0 : 234 lettres, 0 hors tolérance, dy max +0.25 px, dx max +0.26 px, dy moyen -0.01 px, pire 1.1 % du rond (« C- »), rond 23.5-70.5 px
+LETTRE_ECART Carte joueur @ 1280x720 : 5 lettres, 0 hors tolérance, dy max +0.20 px, dx max -0.21 px, dy moyen +0.05 px, pire 1.8 % du rond (« E »), rond 11.6-18.0 px
+LETTRE_ECART Carte joueur @ 1920x1080 : 5 lettres, 0 hors tolérance, dy max +0.21 px, dx max -0.21 px, dy moyen +0.04 px, pire 1.1 % du rond (« E »), rond 17.9-26.8 px
+LETTRE_ECART Carte joueur @ 2560x1440 : 5 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.01 px, pire 0.7 % du rond (« B »), rond 24.7-35.5 px
+LETTRE_ECART Composition @ 1280x720 : 12 lettres, 0 hors tolérance, dy max +0.11 px, dx max -0.10 px, dy moyen +0.05 px, pire 0.7 % du rond (« B- »), rond 13.7-15.6 px
+LETTRE_ECART Composition @ 1920x1080 : 12 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.23 px, dy moyen -0.00 px, pire 1.1 % du rond (« B »), rond 21.0-21.9 px
+LETTRE_ECART Composition @ 2560x1440 : 12 lettres, 0 hors tolérance, dy max -0.15 px, dx max -0.16 px, dy moyen +0.06 px, pire 0.5 % du rond (« B- »), rond 28.3-30.2 px
+LETTRE_ECART Composition candidats @ 1280x720 : 36 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen -0.17 px, pire 1.2 % du rond (« E- »), rond 15.5-16.0 px
+LETTRE_ECART Composition candidats @ 1920x1080 : 36 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.06 px, pire 1.0 % du rond (« D »), rond 23.1-23.9 px
+LETTRE_ECART Composition candidats @ 2560x1440 : 36 lettres, 0 hors tolérance, dy max +0.14 px, dx max -0.14 px, dy moyen +0.04 px, pire 0.5 % du rond (« B »), rond 30.9-31.1 px
+LETTRE_ECART Composition terrain @ 1280x720 : 16 lettres, 0 hors tolérance, dy max +0.15 px, dx max -0.13 px, dy moyen +0.03 px, pire 0.9 % du rond (« B »), rond 12.5-19.6 px
+LETTRE_ECART Composition terrain @ 1920x1080 : 16 lettres, 0 hors tolérance, dy max -0.20 px, dx max +0.20 px, dy moyen +0.07 px, pire 0.7 % du rond (« S »), rond 16.6-28.7 px
+LETTRE_ECART Composition terrain @ 2560x1440 : 16 lettres, 0 hors tolérance, dy max +0.20 px, dx max -0.19 px, dy moyen +0.09 px, pire 0.6 % du rond (« B »), rond 23.1-37.3 px
+LETTRE_ECART Effectif @ 1280x720 : 36 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen +0.02 px, pire 1.2 % du rond (« E- »), rond 15.3-16.0 px
+LETTRE_ECART Effectif @ 1920x1080 : 72 lettres, 0 hors tolérance, dy max -0.24 px, dx max -0.24 px, dy moyen -0.05 px, pire 1.1 % du rond (« E+ »), rond 22.9-23.9 px
+LETTRE_ECART Effectif @ 2560x1440 : 72 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen +0.05 px, pire 0.7 % du rond (« C- »), rond 30.8-31.6 px
+LETTRE_ECART Fiche club effectif @ 1280x720 : 40 lettres, 0 hors tolérance, dy max +0.15 px, dx max -0.15 px, dy moyen +0.03 px, pire 0.9 % du rond (« E+ »), rond 15.6-17.5 px
+LETTRE_ECART Fiche club effectif @ 1920x1080 : 40 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.23 px, dy moyen -0.07 px, pire 1.0 % du rond (« B- »), rond 24.0-24.8 px
+LETTRE_ECART Fiche club effectif @ 2560x1440 : 40 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.13 px, pire 0.7 % du rond (« D »), rond 32.2-34.0 px
+LETTRE_ECART Fiche joueur @ 1280x720 : 8 lettres, 0 hors tolérance, dy max +0.14 px, dx max -0.14 px, dy moyen +0.06 px, pire 1.1 % du rond (« C- »), rond 13.4-31.2 px
+LETTRE_ECART Fiche joueur @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.23 px, dy moyen -0.13 px, pire 1.1 % du rond (« C+ »), rond 21.5-47.1 px
+LETTRE_ECART Fiche joueur @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.01 px, pire 0.6 % du rond (« C »), rond 27.9-63.3 px
+LETTRE_ECART Match · banc @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.10 px, pire 1.1 % du rond (« C+ »), rond 21.6-22.5 px
+LETTRE_ECART Match · banc @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen +0.04 px, pire 0.7 % du rond (« C- »), rond 33.6-34.5 px
+LETTRE_ECART Match · banc @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.25 px, dy moyen -0.03 px, pire 0.6 % du rond (« D »), rond 44.1-45.8 px
+LETTRE_ECART Match · banc incertain @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.10 px, pire 1.1 % du rond (« C+ »), rond 21.6-22.5 px
+LETTRE_ECART Match · banc incertain @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen +0.04 px, pire 0.7 % du rond (« C- »), rond 33.6-34.5 px
+LETTRE_ECART Match · banc incertain @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.25 px, dy moyen -0.03 px, pire 0.6 % du rond (« D »), rond 44.1-45.8 px
+LETTRE_ECART Match · médaillons @ 1280x720 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 22.4-22.4 px
+LETTRE_ECART Match · médaillons @ 1920x1080 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 33.6-33.6 px
+LETTRE_ECART Match · médaillons @ 2560x1440 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 44.8-44.8 px
+LETTRE_ECART Mini-fiche @ 1280x720 : 2 lettres, 0 hors tolérance, dy max +0.13 px, dx max -0.13 px, dy moyen +0.07 px, pire 0.5 % du rond (« C+ »), rond 14.0-27.7 px
+LETTRE_ECART Mini-fiche @ 1920x1080 : 2 lettres, 0 hors tolérance, dy max -0.20 px, dx max +0.20 px, dy moyen -0.09 px, pire 0.5 % du rond (« C+ »), rond 22.0-41.4 px
+LETTRE_ECART Mini-fiche @ 2560x1440 : 2 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen -0.08 px, pire 0.3 % du rond (« C+ »), rond 28.0-54.4 px
+Lettre centrée (Godot) : 2624 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+ok 1 - Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+  ---
+  duration_ms: 130810.996912
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 130817.542713
+CD_CPU_PROFILE suite=tests/godot-lettre-centree.cjs user_s=139.70 system_s=12.29 wall_s=131.49 cpu_pct=115% max_rss_kb=2807244
+PASS tests/godot-lettre-centree.cjs (132 s)
+::endgroup::
