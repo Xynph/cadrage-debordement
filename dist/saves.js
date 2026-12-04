@@ -129,10 +129,6 @@ function migrateRecalledCarence(l,s,side,h){
  sh.on[cover.slot]=p.id;sh.bench=sh.bench.filter(id=>id!==p.id);f.held=f.held.filter(x=>x!==cover);
 }
 function migrateRecalledFrontDonor(l,s=S){
- // Direct du banc v1 repris par un ancien exécutable : il a pu accorder un retour tactique de l'ancien cadre.
- // La rencontre finit alors dans ce cadre, avec tous ses mouvements.
- if(l?.bancVersion===BANC_VERSION&&Array.isArray(l.subs)&&Array.isArray(l.sheets)&&
-  (l.subs.some(x=>x?.reason==='tactical'&&x.returning===true)||l.sheets.some(sh=>sh?.tacticalReturns>0)))delete l.bancVersion;
  // Un ancien direct garde l'état laissé par l'ancien moteur, exactement comme main.
  if(!bancRules(l)||l?.frontRowVersion!==1||!Array.isArray(l.sheets)||!Array.isArray(l.subs))return;
  l.sheets.forEach((sh,side)=>{
@@ -249,7 +245,7 @@ function validateMatchRules(l,s){
    else if(sub.reason==='replacement'){
     const prior=l.subs.slice(0,l.subs.indexOf(sub));
     saveCheck(sub.returning&&prior.some(x=>x.side===side&&x.out===sub.in)&&!permanentlyWithdrawn(l,prior,side,sub.in));
-   }else if(sub.returning&&sub.reason==='tactical'){saveCheck(l.bancVersion!==BANC_VERSION,'Retour tactique impossible avec huit remplacements définitifs.');returns++}
+   }else if(sub.returning&&sub.reason==='tactical')returns++;
    seen.add(sub.in);count++;
   }
   if(l.frontRowVersion===1)validateFrontRowState(l,s,side);
