@@ -21,7 +21,9 @@ const BANC_POSTES := [2, 1, 3, 4, 6, 9, 10, 15]
 const MODES := [["manuel", "Je fais moi-même"], ["vides", "Le staff complète"]]
 
 ## Relais de l'application pour l'écran de composition : même interface que main.gd pour ce que l'écran lit, modèle de
-## la sélection, choix envoyés au moteur en feuille de sélection. Enfant caché de la page : libéré avec elle.
+## la sélection, choix envoyés au moteur en feuille de sélection. Enfant de la page (libéré avec elle), sans taille ni
+## souris, posé à l'origine de l'écran hors de la mise en page (`top_level`) comme la coque : la mini-fiche joueur
+## (carte_joueur_survol.gd, `app.add_child`) s'y dessine au même endroit qu'au club.
 class Relais extends Control:
 	var reel: Control
 	var model: Dictionary = {}
@@ -44,12 +46,29 @@ class Relais extends Control:
 		get: return reel.SquadViews
 	var Immersive: Script:
 		get: return reel.Immersive
+	## Propriétés de la coque (route, bridge…) ; les signaux et propriétés d'un Control restent ceux du relais (sinon
+	## `tree_exiting` serait celui de la coque : guetteur de la mini-fiche jamais libéré avec la page).
+	static var _natives: Dictionary = {}
 	func _get(propriete: StringName) -> Variant:
-		return reel.get(propriete) if is_instance_valid(reel) else null
+		if _natives.is_empty():
+			for info: Dictionary in ClassDB.class_get_property_list("Control"): _natives[StringName(info.name)] = true
+		if not is_instance_valid(reel) or ClassDB.class_has_signal("Control", propriete) or _natives.has(propriete): return null
+		return reel.get(propriete)
 	func _live() -> Dictionary: return reel._live()
 	func _render(remember_ui: bool = true) -> void: reel._render(remember_ui)
 	func _navigate(target: String, remember_ui: bool = true, keep_subview: bool = false) -> void: reel._navigate(target, remember_ui, keep_subview)
-	func confirm(title: String, text: String, callback: Callable, focus_cancel := false) -> void: reel.confirm(title, text, callback, focus_cancel)
+	## Fenêtre de la coque ; l'écran redessiné (relais libéré) la ferme, et son rappel ne s'exécute plus sur un relais libéré.
+	func confirm(title: String, text: String, callback: Callable, focus_cancel := false) -> void:
+		var moi: WeakRef = weakref(self)
+		reel.confirm(title, text, func(): if moi.get_ref() != null: callback.call(), focus_cancel)
+		var fenetres := reel.get_children().filter(func(n: Node): return n is ConfirmationDialog and n.visible and not n.is_queued_for_deletion())
+		if fenetres.is_empty(): return
+		var fenetre: WeakRef = weakref(fenetres[-1])
+		tree_exiting.connect(func():
+			var ouverte := fenetre.get_ref() as Window
+			if ouverte != null:
+				ouverte.hide()
+				ouverte.queue_free())
 	func _command(command: String, payload: Dictionary = {}, _target_route: String = "") -> bool:
 		if command != "set_lineup": return false
 		return reel._command("national_set_sheet", tactics_nation.feuille_apres(model, payload.get("playerId"), int(payload.get("slot", -1))))
@@ -129,7 +148,7 @@ static func feuille_apres(model: Dictionary, id: Variant, cible: int) -> Diction
 static func build(app: Control, canvas: Control) -> Control:
 	var relais := Relais.new()
 	relais.name = "NationalSheetRelay"
-	relais.visible = false
+	relais.top_level = true
 	relais.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	relais.reel = app
 	relais.tactics_nation = load("res://ui/immersive08/tactics_nation.gd")
@@ -137,6 +156,8 @@ static func build(app: Control, canvas: Control) -> Control:
 	relais.management_ui = app.management_ui.national_tactics
 	relais.model = modele(app)
 	canvas.add_child(relais)
+	relais.position = Vector2.ZERO
+	relais.size = Vector2.ZERO
 	var Canvas: Script = load("res://ui/immersive08/tactics_canvas.gd")
 	return Canvas.build(relais, canvas)
 

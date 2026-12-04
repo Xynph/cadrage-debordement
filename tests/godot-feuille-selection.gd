@@ -103,6 +103,17 @@ func tester() -> void:
 	for p: Dictionary in app.model.international.get("squad", []):
 		if camp.has(p.id) and G.rating_text(p) != "?": lisibles += 1
 	verifier(lisibles >= 23, "Niveau des convoqués lisible (%d)" % lisibles)
+	# Fiche complète ouverte depuis la feuille (piste du marché, « ? ») : même Niveau que la feuille pour un convoqué ;
+	# un joueur sans la marque du moteur reste « ? ».
+	var FichePage: Script = load("res://ui/immersive08/fiche_page.gd")
+	var vus := 0
+	for p: Dictionary in app.model.international.get("squad", []):
+		if not camp.has(p.id): continue
+		var piste := {"id": p.id, "name": p.get("name", ""), "rating": null, "ratingRange": null, "knowledge": {"owned": false, "stage": "unobserved"}}
+		var fiche: Dictionary = FichePage.convoque(app, piste)
+		if G.rating_text(fiche) == G.rating_text(p) and G.rating_text(fiche) != "?": vus += 1
+	verifier(vus >= 23, "Fiche ouverte depuis la feuille : Niveau du convoqué comme sur la feuille (%d)" % vus)
+	verifier(FichePage.convoque(app, {"id": "inconnu-hors-selection", "rating": null}).get("rating") == null, "Fiche d'un autre joueur : Niveau inchangé")
 	var jouer := noeud("NationalPlayMatch") as Button
 	verifier(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 0/23", "Feuille vide : Jouer inactif")
 
@@ -150,6 +161,7 @@ func tester() -> void:
 			verifier(Array(statut.lineup)[0] == premier_id and int(statut.compte) == 10, "Le n° 1 reposé au XV (échange, compteur inchangé)")
 	jouer = noeud("NationalPlayMatch") as Button
 	verifier(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 10/23", "Feuille partielle : Jouer inactif")
+	await mini_fiche_et_liberer()
 	await captures()
 
 	# Feuille de 23 (premier joueur libre à chaque place) : Jouer actif et le match part.
@@ -177,6 +189,93 @@ func tester() -> void:
 	var apres: Variant = app.model.international.get("currentManagedFixture")
 	verifier(not apres is Dictionary or apres.get("result") != null, "Match de la sélection joué")
 
+## Mini-fiche joueur VISIBLE sur la feuille de la sélection (touche I sur un maillot, survol 0,5 s du (i) d'un candidat),
+## et « Libérer » (Suppr) : fenêtre « LIBÉRER », fermée si l'écran est redessiné pendant qu'elle est ouverte.
+func mini_fiche_et_liberer() -> void:
+	var Carte: Script = load("res://ui/carte_joueur_survol.gd")
+	var statut: Dictionary = app.model.international.get("feuille", {})
+	var premier := str(Array(statut.lineup)[0])
+	var maillot := noeud("LineupSlot01") as Button
+	maillot.grab_focus()
+	for i in 3: await process_frame
+	await touche(KEY_I)
+	var carte := root.find_child(Carte.NOM, true, false) as Control
+	verifier(carte != null and carte.is_visible_in_tree() and str(carte.get_meta("player_id", "")) == premier, "Touche I sur le n° 1 : mini-fiche visible")
+	(noeud("LineupSlot01") as Button).grab_focus()
+	await touche(KEY_I)
+	for i in 3: await process_frame
+	carte = root.find_child(Carte.NOM, true, false) as Control
+	verifier(carte == null or not carte.is_visible_in_tree(), "Touche I de nouveau : mini-fiche fermée")
+	# Survol 0,5 s du (i) d'un candidat (place n° 2 choisie : sa liste de candidats).
+	(noeud("LineupSlot02") as Button).pressed.emit()
+	for i in 5: await process_frame
+	var lignes := noeud("TacticsCandidateRows")
+	var info: Control = null
+	for trouve: Node in (lignes.find_children("CarteJoueurInfo_*", "Control", true, false) if lignes != null else []):
+		if (trouve as Control).is_visible_in_tree() and Rect2(Vector2.ZERO, Vector2(root.size)).encloses((trouve as Control).get_global_rect()):
+			info = trouve
+			break
+	verifier(info != null, "Candidat : bouton (i) visible")
+	if info != null:
+		await souris(Vector2(4, 4))
+		await attendre_ms(100)
+		await souris(info.get_global_rect().get_center())
+		var limite := Time.get_ticks_msec() + 3000
+		carte = null
+		while Time.get_ticks_msec() < limite:
+			carte = root.find_child(Carte.NOM, true, false) as Control
+			if carte != null and not carte.is_queued_for_deletion(): break
+			await process_frame
+		verifier(carte != null and carte.is_visible_in_tree() and str(carte.get_meta("player_id", "")) == str(info.get_meta("carte_joueur", "")), "Survol 0,5 s du (i) d'un candidat : mini-fiche visible")
+		await souris(Vector2(4, 4))
+		await attendre_ms(300)
+	# « Libérer » (Suppr sur le n° 1) : fenêtre « LIBÉRER » ; l'écran redessiné la ferme (pas de rappel sur un relais libéré).
+	(noeud("LineupSlot01") as Button).grab_focus()
+	for i in 3: await process_frame
+	await touche(KEY_DELETE)
+	var fenetre := root.find_child("LineupReleaseConfirm", true, false) as ConfirmationDialog
+	verifier(fenetre != null and fenetre.visible and fenetre.get_ok_button().text == "LIBÉRER", "Suppr sur le n° 1 : fenêtre « LIBÉRER »")
+	var quelconque: ConfirmationDialog = fenetre
+	if quelconque == null:
+		for enfant in app.get_children():
+			if enfant is ConfirmationDialog and enfant.visible: quelconque = enfant
+	if quelconque != null:
+		app._render()
+		for i in 5: await process_frame
+		var orphelins := 0
+		for n: Node in root.get_children():
+			if str(n.name).contains(Carte.GUETTEUR) and not is_instance_valid(n.get("app")): orphelins += 1
+		verifier(orphelins == 0, "Écran redessiné : guetteur de mini-fiche du relais libéré (%d restants)" % orphelins)
+		verifier(not is_instance_valid(quelconque) or quelconque.is_queued_for_deletion() or not quelconque.visible, "Écran redessiné : la fenêtre « Libérer » se ferme")
+		if is_instance_valid(quelconque): quelconque.queue_free()
+	for i in 3: await process_frame
+	statut = app.model.international.get("feuille", {})
+	verifier(Array(statut.lineup)[0] == premier and int(statut.compte) == 10, "Feuille inchangée (rien libéré)")
+
+func touche(code: Key) -> void:
+	for appui in [true, false]:
+		var evenement := InputEventKey.new()
+		evenement.keycode = code
+		evenement.pressed = appui
+		root.push_input(evenement, true)
+		await process_frame
+	for i in 4: await process_frame
+
+var _souris_avant := Vector2.ZERO
+func souris(position: Vector2) -> void:
+	var mouvement := InputEventMouseMotion.new()
+	mouvement.position = position
+	mouvement.global_position = position
+	mouvement.relative = position - _souris_avant
+	_souris_avant = position
+	root.push_input(mouvement)
+	await process_frame
+
+## Attente en horloge réelle (le délai de la carte ne dépend pas de la cadence d'images).
+func attendre_ms(ms: int) -> void:
+	var fin := Time.get_ticks_msec() + ms
+	while Time.get_ticks_msec() < fin: await process_frame
+
 func captures() -> void:
 	var dossier := OS.get_environment("CD_FEUILLE_SELECTION_CAPTURES")
 	if dossier.is_empty() or DisplayServer.get_name() == "headless": return
@@ -189,5 +288,15 @@ func captures() -> void:
 		var image := root.get_texture().get_image()
 		verifier(image.get_size() == taille, "Capture %dx%d (image %s)" % [taille.x, taille.y, str(image.get_size())])
 		image.save_png(dossier.path_join("feuille-selection-%dx%d.png" % [taille.x, taille.y]))
+		if taille.x == 1280:
+			# Mini-fiche ouverte (touche I sur le n° 1).
+			(noeud("LineupSlot01") as Button).grab_focus()
+			for i in 3: await process_frame
+			await touche(KEY_I)
+			for i in 10: await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(dossier.path_join("feuille-selection-minifiche-1280x720.png"))
+			(noeud("LineupSlot01") as Button).grab_focus()
+			await touche(KEY_I)
 	root.size = Vector2i(1920, 1080)
 	for i in 5: await process_frame

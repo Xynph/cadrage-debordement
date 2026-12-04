@@ -69,6 +69,8 @@ static func lier(app: Control, controle: Control, player_id: String, source: Str
 	controle.tooltip_text = ""
 	controle.set_meta("carte_joueur", player_id)
 	controle.set_meta("carte_source", source)
+	# Application qui l'a lié (coque, ou relais de la feuille de la sélection) : seul son guetteur le suit.
+	controle.set_meta("carte_app", app.get_instance_id())
 	if direct.is_valid(): controle.set_meta("carte_direct", direct)
 	if controle.mouse_filter == Control.MOUSE_FILTER_IGNORE: controle.mouse_filter = Control.MOUSE_FILTER_PASS
 	guetteur(app).retenir(controle)
@@ -302,7 +304,7 @@ class Guetteur extends Node:
 		var id := ""
 		var n: Node = controle
 		while n != null and n != app:
-			if n is Control and n.has_meta("carte_joueur") and n.has_meta("carte_info"):
+			if n is Control and n.has_meta("carte_joueur") and n.has_meta("carte_info") and int(n.get_meta("carte_app", app.get_instance_id())) == app.get_instance_id():
 				if trouve == null: id = str(n.get_meta("carte_joueur"))
 				if str(n.get_meta("carte_joueur")) == id: trouve = n
 			n = n.get_parent()
