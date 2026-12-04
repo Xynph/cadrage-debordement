@@ -732,7 +732,7 @@ func _run() -> void:
 	await _finish()
 
 func _visible_node(id: String) -> Control:
-	var node := app.root_content.find_child(id, true, false) as Control if is_instance_valid(app.root_content) else null
+	var node: Control = app.root_content.find_child(id, true, false) as Control if is_instance_valid(app.root_content) else null
 	return node if node != null and node.is_visible_in_tree() else null
 
 # Écrans de transfert : la réponse d'un devis reconstruit la page ; on attend le moteur et la décision en file, comme un joueur.
@@ -792,8 +792,8 @@ func _contract_offer_reception(candidate: Dictionary) -> void:
 	var offer: Button = null
 	var best := -1
 	for button: Button in _contract_cases():
-		var card := app.root_content.find_child(str(button.name) + "_carte", true, false)
-		var salary := int(card.get_meta("salaire", -1)) if card != null else -1
+		var card: Node = app.root_content.find_child(str(button.name) + "_carte", true, false)
+		var salary: int = int(card.get_meta("salaire", -1)) if card != null else -1
 		if salary > best:
 			best = salary
 			offer = button
