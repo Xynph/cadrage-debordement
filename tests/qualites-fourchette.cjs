@@ -24,9 +24,10 @@ test('Précises (défaut) : aucune fourchette sur nos joueurs', () => {
       assert.ok(Object.keys(n.roles).length >= 3 && Object.keys(n.roles).every(id => ids.has(id)), p.id);
       assert.equal(n.niveau, niveau.niveauJoueur(p).niveau, 'qualités précises : niveau des vraies qualités');
     }
-    // Deux 3e ligne aile, l'un Plaqueur l'autre Gratteur : leur Niveau dépend du rôle (poids clé/utile).
+    // Le Niveau d'une troisième ligne aile dépend de son rôle (poids clé/utile).
     const aile = model.squad.find(p => niveau.familleDe(p) === 'aile');
-    if (aile) assert.notEqual(aile.niveauCalcule.roles['aile-plaqueur'], undefined);
+    assert.ok(aile, 'la carrière de référence fournit une troisième ligne aile');
+    assert.notEqual(aile.niveauCalcule.roles['aile-plaqueur'], undefined);
   } finally { jeu.fermer(); }
 });
 

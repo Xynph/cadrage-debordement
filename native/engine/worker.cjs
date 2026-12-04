@@ -117,6 +117,14 @@ function physicalLocation(location){
  return path.resolve(fs.realpathSync.native(existing),...suffix);
 }
 function inside(root,target){const relative=path.relative(root,target);return relative===''||relative!=='..'&&!relative.startsWith('..'+path.sep)&&!path.isAbsolute(relative);}
+// Valeur posée dans `meta` après la projection : avec une carrière ouverte, le modèle porte déjà des textes joints,
+// seule source de l'encodeur différentiel de Godot. Sans ce raccord, la valeur n'arrive jamais à l'écran.
+function joindreMeta(model,key){
+ const meta=model[modelDelta.TEXTS]?.items.get('meta');
+ if(!meta)return;
+ if(!meta.texts.has(key))meta.keys.push(key);
+ meta.texts.set(key,JSON.stringify(model.meta[key]));
+}
 function createBridge(options={}){
  if(typeof options.dataDir!=='string'||!path.isAbsolute(options.dataDir))throw Error('Dossier de données absolu requis.');
  if(options.matchHighlights!==undefined&&options.matchHighlights!==null&&!matchDirect.NIVEAUX.includes(options.matchHighlights))throw Error('Niveau de temps forts inconnu.');
@@ -1104,12 +1112,15 @@ function createBridge(options={}){
      if(packId!=='base'){try{const selected=packs.get(packId);if(selected?.meta.databaseId===champRegistry.id)pack=selected;}catch{pack=null;}}
      model.meta.clubPreview=clubPreview.build({clubId:payload.club,raw,names:id=>names.get(id),pack,playerName:(p,id)=>mediaPacks.playerIdentity(p,id)?.name,
       patchLook:process.env.CD_PORTRAIT_CARRURE!=='0'?face=>portraitLooks.patch(face,true):null,registry:champRegistry});
+     // L'aperçu a sa propre projection de portraits : il est ajouté après celle du modèle de carrière.
+     joindreMeta(model,'clubPreview');
      return {id,ok:true,model};
     }
     // Défis de départ (écran de création) : lecture seule, calculés sur le catalogue world-champ (defis-depart.cjs).
     if(command==='start_challenges'){
      if(Object.keys(payload).length)throw Error('Défis de départ : aucun paramètre attendu.');
      const model=projectKnowledge(snapshotRaw());model.meta.startChallenges=defisDepart.proposer(model.meta.champCatalogue);
+     joindreMeta(model,'startChallenges');
      return {id,ok:true,model};
     }
     if(command==='epcr_preview'){const model=snapshotRaw();model.epcrPreparation=epcrPreparation.project(model,payload);return {id,ok:true,model:projectKnowledge(model)};}

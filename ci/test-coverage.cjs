@@ -5,6 +5,8 @@ const { execFileSync } = require('node:child_process');
 const { selectTests } = require('./select-tests.cjs');
 
 const SHA = /^[0-9a-f]{40}$/;
+const TEST_GDSCRIPT = /^tests\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.gd$/;
+const isTestSuite = file => /^tests\/[A-Za-z0-9._-]+\.cjs$/.test(file) && file !== 'tests/harness.cjs';
 const ROOT_DOCS = new Set(['AGENTS.md', 'README.md', 'DEVELOPPEMENT.md']);
 const WEB_STYLES = new Set([
   'art-direction-v4', 'finance-v2', 'lnr-career', 'lnr05-evidence-center', 'main-menu-v3',
@@ -37,14 +39,15 @@ const REPO = path.resolve(__dirname, '..');
 // Reconnue par son contenu, avec le critère des jobs Godot (godotTestFiles) : aucune liste à la main
 // (accord de Léo via le directeur, 02/12/2026). Suite supprimée : plus rien à exécuter.
 function suitePiloteGodot(file, root) {
-  if (!/^tests\/[A-Za-z0-9._-]+\.cjs$/.test(file) || file === 'tests/harness.cjs') return false;
+  if (!isTestSuite(file)) return false;
   let source;
   try { source = fs.readFileSync(path.join(root, file), 'utf8'); }
   catch (error) { if (error.code === 'ENOENT') return false; throw error; }
   // Chargé à l'appel : shard-tests.cjs charge lui-même ce module.
   return require('./shard-tests.cjs').godotTestFiles([file], () => source).length > 0;
 }
-const touchesGodot = (file, root = REPO) => GODOT_PATHS.some(pattern => pattern.test(file)) || suitePiloteGodot(file, root);
+const touchesGodot = (file, root = REPO) => TEST_GDSCRIPT.test(file) ||
+  GODOT_PATHS.some(pattern => pattern.test(file)) || suitePiloteGodot(file, root);
 
 function classify(event, diffs) {
   if (event !== 'pull_request' || !diffs?.length || diffs.some(diff => !diff.length)) return 'full';
@@ -119,6 +122,26 @@ function suitesForCoverage(coverage, all) {
   return [...new Set(suites)].sort();
 }
 
+function modifiedSuites(diffs, root = REPO) {
+  const files = diffs?.flat().filter(c => c.status !== 'D').map(c => c.file) ?? [];
+  const suites = new Set(files.filter(isTestSuite));
+  const scripts = new Set(files.filter(file => TEST_GDSCRIPT.test(file)));
+  if (scripts.size) {
+    // Un lanceur peut jouer plusieurs scripts, et un script servir à plusieurs lanceurs.
+    const sources = new Map(fs.readdirSync(path.join(root, 'tests'), { withFileTypes: true })
+      .filter(entry => entry.isFile()).map(entry => 'tests/' + entry.name).filter(isTestSuite)
+      .map(file => [file, fs.readFileSync(path.join(root, file), 'utf8')]));
+    const launchers = require('./shard-tests.cjs').godotTestFiles([...sources.keys()], file => sources.get(file));
+    for (const launcher of launchers) {
+      for (const [, , reference] of sources.get(launcher).matchAll(/(['"`])([A-Za-z0-9._/-]+\.gd)\1/g)) {
+        const script = path.posix.normalize(reference.startsWith('tests/') ? reference : 'tests/' + reference);
+        if (scripts.has(script)) { suites.add(launcher); break; }
+      }
+    }
+  }
+  return [...suites].sort();
+}
+
 if (require.main === module) {
   const { EVENT_NAME, PR_BASE, PR_HEAD, BEFORE, GITHUB_OUTPUT } = process.env;
   const diffs = readDiffs({ event: EVENT_NAME, base: PR_BASE, head: PR_HEAD, before: BEFORE });
@@ -132,10 +155,9 @@ if (require.main === module) {
   // Contenu lu dans le dépôt classé (dossier courant), pas dans celui du script.
   const godot = files.some(file => touchesGodot(file, process.cwd()));
   // Suites modifiées ou ajoutées par le changement : toujours exécutées en mode rapide, quel que soit leur poids.
-  const modifiees = diffs ? [...new Set(diffs.flat().filter(c => c.status !== 'D').map(c => c.file))]
-    .filter(f => /^tests\/[A-Za-z0-9._-]+\.cjs$/.test(f) && f !== 'tests/harness.cjs').sort() : [];
+  const modifiees = modifiedSuites(diffs, process.cwd());
   fs.appendFileSync(GITHUB_OUTPUT, 'coverage=' + coverage + '\ngodot=' + godot + '\ntests_modifies=' + modifiees.join(' ') + '\n');
   console.log('Couverture : ' + coverage + ' · fichiers Godot touchés : ' + godot);
 }
 
-module.exports = { classify, touchesGodot, readDiffs, suitesForCoverage };
+module.exports = { classify, touchesGodot, readDiffs, suitesForCoverage, modifiedSuites };

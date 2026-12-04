@@ -87,6 +87,7 @@ test('Temps forts entiers : chaque type mis en scène, de 12 s à la durée perm
 });
 
 test('Issue du moteur, temps forts entiers : porteurs, gains, plaquages, réception ou touche, récupération', () => {
+  let franchissements = 0;
   for (const { source, entree, c } of COMPOSES2) {
     const sens = c.sens, parId = new Map(c.joueurs.map(j => [j.id, j]));
     const porteurs = c.ballon.porteurs.filter(([, id]) => id).map(([, id]) => id);
@@ -112,10 +113,13 @@ test('Issue du moteur, temps forts entiers : porteurs, gains, plaquages, récept
       // Jamais d'essai suggéré : le ballon n'entre pas dans l'en-but adverse.
       assert.ok(c.ballon.x.every(x => c.sens > 0 ? x < 100 : x > 0), `${source} : jamais dans l’en-but adverse`);
     }
-    if (c.type === 'franchissement') {
+    const franchissement = entree.type === 'franchissement';
+    assert.equal(c.type === 'franchissement', franchissement, `${source} : nature du temps fort de franchissement`);
+    if (franchissement) {
+      franchissements++;
       const f = entree.etapes.find(s => s.k === 'franchi');
       assert.ok(c.evenements.some(e => e.type === 'percee' && e.joueur === String(f.joueur)), `${source} : percée du porteur du moteur`);
-      assert.ok(c.evenements.some(e => e.type === 'plaquage_rate' && e.porteur === String(f.joueur)) || true);
+      assert.ok(c.evenements.some(e => e.type === 'plaquage_rate' && e.porteur === String(f.joueur)), `${source} : au moins un plaquage raté sur le porteur qui franchit`);
     }
     if (c.type === 'jeu_au_pied') {
       const k = c.evenements.filter(e => e.type === 'jeu_au_pied');
@@ -143,6 +147,7 @@ test('Issue du moteur, temps forts entiers : porteurs, gains, plaquages, récept
     const recup = entree.etapes.filter(s => s.k === 'recup').at(-1);
     if (recup && recup === entree.etapes.at(-1)) assert.equal(parId.get(porteurs.at(-1)).side, recup.side ?? c.equipe, `${source} : ballon récupéré par ${recup.side}`);
   }
+  assert.ok(franchissements > 0, 'le jeu d’entrées contient un franchissement');
 });
 
 test('Déterminisme : même entrée, même mise en scène ; autre graine, autre mise en scène', () => {

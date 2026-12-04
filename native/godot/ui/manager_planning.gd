@@ -185,7 +185,7 @@ func _sources() -> Array:
 
 func _scenario() -> void:
 	var scenario: Dictionary = data.scenario
-	_text("Hypothèses : coût initial %s · masse salariale hebdomadaire %s" % [G.euros(scenario.upFront), "inconnue" if scenario.weeklyWages == null else G.euros(scenario.weeklyWages)])
+	_text("Hypothèses : coût initial %s · masse salariale %s" % [G.euros(scenario.upFront), "inconnue" if scenario.weeklyWages == null else G.salary(scenario.weeklyWages)])
 	_text("Engagement des contrats envisagés : %s" % ("périodes de paie non renseignées" if scenario.totalCommitment == null else G.euros(scenario.totalCommitment)))
 	_text("Ces montants ne prouvent ni la disponibilité ni l’accord du joueur. Les autres frais et dates contractuelles manquantes restent à confirmer. Seuls les retours de prêts renseignés sont inclus.", C.GOLD)
 	_select("PlannerHorizon", data.horizons.map(func(h: Dictionary): return h.label), horizon_index, func(index: int):
@@ -193,16 +193,16 @@ func _scenario() -> void:
 		_refresh())
 	var horizon: Dictionary = data.horizons[horizon_index]
 	_text("%s : %d joueurs dans l’hypothèse ; %d échéances inconnues." % [horizon.label, horizon.players.size(), horizon.unknownContracts])
-	_text("%d contrat(s) à échéance cette saison · salaires hebdomadaires projetés : %s" % [horizon.get("expiring", 0), "inconnus" if horizon.get("weeklyWages") == null else G.euros(horizon.weeklyWages)])
+	_text("%d contrat(s) à échéance cette saison · salaires projetés : %s" % [horizon.get("expiring", 0), "inconnus" if horizon.get("weeklyWages") == null else G.salary(horizon.weeklyWages)])
 	_text(" · ".join(horizon.positions.map(func(position: Dictionary): return "%s : %d" % [position.pos, position.count])))
 	_button("Masquer les joueurs projetés" if show_horizon_players else "Voir les joueurs projetés et leurs échéances", func():
 		show_horizon_players = not show_horizon_players
 		_refresh(), "PlannerHorizonPlayers")
 	if show_horizon_players:
 		for player: Dictionary in horizon.players:
-			_text("%s · %s · %s €/semaine · contrat %s%s" % [player.name, player.pos, str(player.get("salary", "inconnu")), "échéance inconnue" if player.get("contractEnd") == null else "fin " + G.season_label(player.contractEnd), " · retour de prêt" if player.get("loanReturn", false) else ""])
+			_text("%s · %s · %s · contrat %s%s" % [player.name, player.pos, G.salary(player.get("salary")) if player.get("salary") != null else "salaire inconnu", "échéance inconnue" if player.get("contractEnd") == null else "fin " + G.season_label(player.contractEnd), " · retour de prêt" if player.get("loanReturn", false) else ""])
 	for operation: Dictionary in scenario.operations:
-		_text("%s · %s · %d €/semaine · %d saison(s)%s" % [{"renew":"Prolongation","recruit":"Recrutement","promote":"Promotion"}.get(operation.kind, operation.kind), operation.player.name if operation.player is Dictionary else operation.playerId, operation.salary, operation.years, " · source absente, exclue des totaux" if not operation.available else ""])
+		_text("%s · %s · %s · %d saison(s)%s" % [{"renew":"Prolongation","recruit":"Recrutement","promote":"Promotion"}.get(operation.kind, operation.kind), operation.player.name if operation.player is Dictionary else operation.playerId, G.salary(operation.salary), operation.years, " · source absente, exclue des totaux" if not operation.available else ""])
 		_button("Retirer cette hypothèse", func():
 			var ops: Array = data.settings.get("scenario", []).filter(func(o: Dictionary): return o.playerId != operation.playerId)
 			_send("manager_plan_scenario", {"operations":ops}), "PlannerRemoveScenario").disabled = not data.get("editable", false)

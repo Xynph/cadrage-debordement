@@ -101,7 +101,7 @@ static func _echeances(app: Control, canvas: Control, zone: Rect2, finance: Dict
 ## Où va l'argent en liste : poste, barre colorée, montant, part ; puis recettes et charges de la semaine.
 static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance: Dictionary) -> void:
 	var p := _panneau(canvas, zone, "Où va l'argent", "money", "FinanceAllocation", "", Charte.IVOIRE)
-	_etiquette(p, zone.size.x - 22, 40, "par semaine", 200, HORIZONTAL_ALIGNMENT_RIGHT)
+	_etiquette(p, zone.size.x - 22, 40, "Parts hebdomadaires", 200, HORIZONTAL_ALIGNMENT_RIGHT)
 	var w := zone.size.x
 	var rows := F._weekly(finance)
 	var total := float(finance.get("weeklyCosts", 0))
@@ -130,7 +130,7 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 			_ligne(p, Rect2(12, y, w - 24, 44), rang, func(): F._open_wages(app, false), "FinancePlayersPayroll", "Salaires des joueurs, hors cotisations")
 			rang += 1
 			D.rect(p, Rect2(34, y + 8, 2, 28), Charte.FILET)
-			_t(p, 56, y + 29, "dont joueurs", 18, Charte.IVOIRE_2, 200)
+			_t(p, 56, y + 29, ("dont joueurs " if G.salary_period(true) == "/sem." else "joueurs ") + G.salary_period(true), 18, Charte.IVOIRE_2, 200)
 			_t(p, w - 112, y + 29, G.salary_amount(payroll.players_weekly), 20, SALAIRES, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 			y += 46.0
 	y += 10.0
@@ -144,7 +144,7 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 		_ligne(p, Rect2(12, y, w - 24, 48), rang, func(): F._vers(app, "budget"), "FinanceMarginIncome" if gain else "FinanceMarginCosts", "Ouvrir · Budget")
 		rang += 1
 		_t(p, 22, y + 32, "▲" if gain else "▼", 20, GAIN if gain else PERTE, 30, HORIZONTAL_ALIGNMENT_LEFT, 700, true)
-		_t(p, 56, y + 32, "Recettes" if gain else "Charges", 20, Charte.IVOIRE, 240)
+		_t(p, 56, y + 32, "Recettes /sem." if gain else "Charges /sem.", 20, Charte.IVOIRE, 240)
 		_t(p, w - 112, y + 33, ("+" if gain else "−") + U.amount(absf(float(valeur))) if valeur != null else "—", 22, GAIN if gain else PERTE, 210, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		y += 50.0
 	var bas := zone.size.y - 58.0

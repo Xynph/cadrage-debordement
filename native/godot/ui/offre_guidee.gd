@@ -215,7 +215,7 @@ static func _carte_conseil(_vue, _toile: Control, parent: Control, ctx: Dictiona
 		var app: Control = ctx.app
 		var id := str(r.get("id", ""))
 		Pieces.rendre_cliquable(cadre.get_node("OffreGuideeVisage"), Vector2(64, 64), func(): app.navigation_controller.open_entity({"kind": "staff", "id": id}), "OffreGuideeRecruteurLien", "Recruteur", "", Charte.RAYON_PILULE)
-	var texte := "Sa suggestion · %s · %d saison%s" % [G.salary_amount(cs.ouverture), int(cs.duree), "s" if int(cs.duree) > 1 else ""]
+	var texte := "Sa suggestion · %s · %d saison%s" % [G.salary(cs.ouverture), int(cs.duree), "s" if int(cs.duree) > 1 else ""]
 	if str(cs.clause) != "sans": texte += " · clause " + str(NOMS[cs.clause]).to_lower()
 	var bouton := Kit.bouton_ivoire(cadre, Rect2(18, 94, 544, 44), texte, func(): suggestion(ctx, cs), "OffreGuideeSuggestion")
 	bouton.disabled = not ctx.salary.editable
@@ -230,7 +230,7 @@ static func reperes_regle(cadre: Control, ctx: Dictionary, val: Dictionary, vers
 	cadre.move_child(zone, 1)
 	Pieces.rendre_cliquable(zone, Vector2(maxf(4, xp - xo), 42), func(): appliquer(ctx, int(cs.ouverture), 0), "OffreGuideeZoneLien", "Zone d'accord", "", Charte.RAYON_PETIT)
 	D.rect(cadre, Rect2(xo - 2, ty - 22, 4, 54), Pieces.BLEU, 2).name = "OffreGuideeOuverture"
-	var drapeau := D.text(cadre, xo, ty - 28, "OUVERTURE " + G.salary_amount(cs.ouverture), 15, Pieces.BLEU, 700, 220, HORIZONTAL_ALIGNMENT_CENTER)
+	var drapeau := D.text(cadre, xo, ty - 28, "OUVERTURE " + G.salary(cs.ouverture), 15, Pieces.BLEU, 700, 220, HORIZONTAL_ALIGNMENT_CENTER)
 	drapeau.name = "OffreGuideeOuvertureTexte"
 	var lien := Control.new()
 	lien.name = "OffreGuideeOuvertureZone"
@@ -286,7 +286,7 @@ static func _prime(vue, toile: Control, parent: Control, ctx: Dictionary, val: D
 			Pieces.TURQUOISE if actif else Pieces.ORANGE if i == conseille else Charte.FILET)
 		tuile.name = "OffrePrimeCran_%d" % i
 		_grand(tuile, lt / 2.0, 30, "Base" if extra == 0 else "+" + court(extra), 20, Pieces.TURQUOISE if actif else Charte.IVOIRE, lt - 10, HORIZONTAL_ALIGNMENT_CENTER)
-		D.text(tuile, lt / 2.0, 52, "salaire", 13, Charte.IVOIRE_3, 600, lt - 10, HORIZONTAL_ALIGNMENT_CENTER)
+		D.text(tuile, lt / 2.0, 52, "salaire " + G.salary_period(true), 13, Charte.IVOIRE_3, 600, lt - 10, HORIZONTAL_ALIGNMENT_CENTER)
 		D.text(tuile, lt / 2.0, 72, "—" if effet <= 0 else "−" + petit_salaire(effet), 15, Pieces.VERT if effet > 0 else Charte.IVOIRE_3, 700, lt - 10, HORIZONTAL_ALIGNMENT_CENTER)
 		var cran := i
 		Pieces.rendre_cliquable(tuile, Vector2(lt, 84), func(): choisir_cran(ctx, cran), "OffrePrimeCranLien_%d" % i, "Prime", "", Charte.RAYON_PETIT)
@@ -355,13 +355,13 @@ static func _bande_couts(vue, toile: Control, parent: Control, ctx: Dictionary, 
 	var place := place_salariale(ctx, int(val.propose))
 	if not place.is_empty():
 		var ok := int(place.reste) >= 0
-		var texte := "%s · reste %s" % [str(place.libelle), court(absi(int(place.reste)))] if ok else "%s · dépassé de %s" % [str(place.libelle), court(absi(int(place.reste)))]
+		var texte := "%s · %s %s" % [str(place.libelle), "reste" if ok else "dépassé de", G.salary_gap(absf(float(place.reste)) / SEMAINES)]
 		var l := Pieces.largeur_pastille(texte, "shield")
 		Pieces.pastille(cadre, zone.size.x - 28 - l, 74, texte, "shield", "OffreGuideePlafond", "", Pieces.VERT if ok else Pieces.ROUGE, Charte.PANNEAU_3,
 			func(): vue._fenetre(toile, "OffreGuideeFenetrePlafond", str(place.libelle), [
-				[court(int(place.limite)), "Limite de la ligue", Charte.IVOIRE, "shield"],
-				[G.euros(int(val.propose) * SEMAINES), "Ce salaire / saison", Pieces.BLEU, "calendar"],
-				[court(int(place.reste)), "Reste après", Pieces.VERT if ok else Pieces.ROUGE, "check" if ok else "warning"]], Pieces.VERT if ok else Pieces.ROUGE))
+				[G.salary(float(place.limite) / SEMAINES), "Limite de la ligue", Charte.IVOIRE, "shield"],
+				[G.salary(val.propose), "Ce salaire", Pieces.BLEU, "calendar"],
+				[G.salary_gap(float(place.reste) / SEMAINES), "Reste après", Pieces.VERT if ok else Pieces.ROUGE, "check" if ok else "warning"]], Pieces.VERT if ok else Pieces.ROUGE))
 
 # --- Marché entre clubs ------------------------------------------------------------------------------------------------
 
@@ -410,7 +410,7 @@ static func bande_interclub(app: Control, parent: Container, personne: Dictionar
 	_etiquette(ligne_s, 16, 26, "Salaire " + G.salary_period(true), Charte.IVOIRE_2, 200)
 	_grand(ligne_s, 16, 54, G.salary_amount(salaire), 24, Pieces.BLEU, 190)
 	var demande_s := int(personne.get("salary", salaire))
-	Pieces.pastille(ligne_s, 210, 15, "Demande %s" % G.salary_amount(demande_s), "money", "InterclubGuideeSalaireDemande", "", Pieces.VERT,
+	Pieces.pastille(ligne_s, 210, 15, "Demande %s" % G.salary(demande_s), "money", "InterclubGuideeSalaireDemande", "", Pieces.VERT,
 		Color(Pieces.VERT, .22) if salaire == demande_s else Charte.PANNEAU_3, func(): appliquer_salaire.call(demande_s))
 	# Coûts par saison : indemnité puis saisons de salaire jusqu'à l'échéance conservée.
 	var saisons := maxi(1, int(personne.get("contractEnd", 0)) - int(app.model.get("meta", {}).get("season", 0)) + 1)
@@ -438,7 +438,7 @@ static func bande_interclub(app: Control, parent: Container, personne: Dictionar
 	var place := place_salariale({"app": app, "player": {}}, salaire)
 	if not place.is_empty():
 		var ok := int(place.reste) >= 0
-		var texte := "%s · %s %s" % [str(place.libelle), "reste" if ok else "dépassé de", court(absi(int(place.reste)))]
+		var texte := "%s · %s %s" % [str(place.libelle), "reste" if ok else "dépassé de", G.salary_gap(absf(float(place.reste)) / SEMAINES)]
 		Pieces.pastille(bande, L - 16 - Pieces.largeur_pastille(texte, "shield"), 15, texte, "shield", "InterclubGuideePlafond", "", Pieces.VERT if ok else Pieces.ROUGE, Charte.PANNEAU_3)
 	# Habillage déjà conforme à la charte : la page adoptée (recruitment_pages.gd) ne doit pas le reteindre.
 	boite.set_meta("style_charte", true)

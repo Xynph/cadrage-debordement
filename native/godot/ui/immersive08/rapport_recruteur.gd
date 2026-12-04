@@ -566,7 +566,7 @@ static func _signe(v: int) -> String:
 static func _col_note() -> Array: return ["NOTE", 90, "note", null]
 static func _col_age() -> Array: return ["ÂGE", 70, "age", null]
 static func _col_potentiel() -> Array: return ["POT.", 100, "potentiel", null]
-static func _col_salaire() -> Array: return ["SALAIRE", 120, "salaire", null]
+static func _col_salaire() -> Array: return ["SAL. " + G.salary_period(true).to_upper(), 120, "salaire", null]
 static func _col_familiarite() -> Array: return ["FAMILIARITÉ", 130, "familiarite", null]
 
 ## Valeur d'une cellule : [texte, couleur].
