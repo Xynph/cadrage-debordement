@@ -302,18 +302,37 @@ func _tuile(joueur: Dictionary, numero: int, eligible: bool, choisi: bool, conse
 	mots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var haut := _h(4)
 	# Le clic sur la tuile choisit l'entrant ; le NOM est un lien vers sa fiche (mini-fiche au survol).
-	haut.add_child(_titre("%d ·" % numero, 16, C.IVORY, 700))
-	haut.add_child(_nom_joueur(id, nom_court(str(joueur.get("name", ""))), 16, "TeamBenchName", 104, C.font(700)))
-	var pousse := Control.new()
-	pousse.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pousse.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	haut.add_child(pousse)
 	var niveau := _niveau(joueur)
 	var l_niv := _lettre_niveau(joueur)
 	if maillot > 0:
 		# Poste choisi : la lettre devient la note à CE poste (rien si le staff ne sait pas).
 		l_niv = Notation.lettre_poste(_model, complet, maillot, true)
 		niveau = Notation.texte_note(l_niv) if int(l_niv.bas) >= 0 else ""
+	haut.add_child(_titre("%d ·" % numero, 16, C.IVORY, 700))
+	# Le nom prend la place laissée par le numéro et la pastille (ronde ou double « C-/C », plus large) : trop long,
+	# il finit par « … » (entier dans la mini-fiche et la fiche) ; la pastille reste toujours dans la carte.
+	var nom := _nom_joueur(id, nom_court(str(joueur.get("name", ""))), 16, "TeamBenchName", 104, C.font(700))
+	var cadre_nom := Control.new()
+	cadre_nom.name = "TeamBenchNameFrame"
+	cadre_nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadre_nom.clip_contents = true
+	cadre_nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var naturel := nom.get_combined_minimum_size()
+	if nom.custom_minimum_size.x > 0.0: naturel.x = minf(naturel.x, nom.custom_minimum_size.x) # plafond de 104 unités
+	cadre_nom.custom_minimum_size = Vector2(minf(naturel.x, px(36)), naturel.y)
+	if nom is Button:
+		(nom as Button).clip_text = true
+		(nom as Button).text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	elif nom is Label:
+		(nom as Label).clip_text = true
+		(nom as Label).text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nom.custom_minimum_size.x = 0.0
+	cadre_nom.add_child(nom)
+	cadre_nom.resized.connect(func() -> void:
+		if not is_instance_valid(nom): return
+		nom.size = Vector2(minf(naturel.x, cadre_nom.size.x), naturel.y)
+		nom.position = Vector2(0.0, roundf((cadre_nom.size.y - naturel.y) / 2.0)))
+	haut.add_child(cadre_nom)
 	if not niveau.is_empty():
 		# Lettre du staff dans une pastille à sa couleur (comme l'Effectif), jamais le chiffre du moteur.
 		# Pastille commune (ronde, ou double « B/A ») à l'échelle de la fenêtre : lettre centrée sur son encre (04/12/2026).

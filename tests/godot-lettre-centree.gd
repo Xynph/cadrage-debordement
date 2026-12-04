@@ -472,6 +472,44 @@ func direct() -> void:
 		await poser(12)
 		await mesurer(fenetre, "Match · Équipe", {"TeamBenchLevel": "Match · banc"})
 		mesurer_medaillons(fenetre)
+	await banc_incertain(fenetre)
+
+## Cartes des remplaçants (TeamBench16 … TeamBench23), pas leurs liens de nom.
+func cartes_banc(fenetre: Control) -> Array:
+	return fenetre.find_children("TeamBench*", "Button", true, false).filter(func(b: Node) -> bool: return str(b.name).trim_prefix("TeamBench").is_valid_int())
+
+## Banc du direct, staff pas sûr (connaissance partielle des qualités : nouvelle recrue, retour de prêt) : chaque
+## remplaçant a une note double « C-/C » ; la pastille double reste centrée ET entière dans la carte du remplaçant,
+## même derrière le nom le plus long, aux trois tailles.
+func banc_incertain(fenetre: Control) -> void:
+	var ids: Array = []
+	for b: Node in cartes_banc(fenetre):
+		var lien := b.find_child("TeamBenchName", true, false)
+		if lien != null and lien.has_meta("fiche_joueur"): ids.append(str(lien.get_meta("fiche_joueur")))
+	verifier(ids.size() >= 4, "Match · banc incertain : remplaçants trouvés (%d)" % ids.size())
+	for p: Variant in app.model.get("squad", []):
+		if p is Dictionary and str(p.get("id", "")) in ids:
+			var k: Dictionary = p.get("knowledge", {}) if p.get("knowledge") is Dictionary else {}
+			k["qualitesLargeur"] = 6.0
+			p["knowledge"] = k
+	for v: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await taille(v)
+		fenetre.update_frame(app.model)
+		await poser(12)
+		var doubles := 0
+		for b: Node in cartes_banc(fenetre):
+			var badge := b.find_child("TeamBenchLevel", true, false) as Control
+			if badge == null: continue
+			var rond := badge.get_child(0) as Control if badge.get_child_count() > 0 else badge
+			if rond.has_meta("incertaine"): doubles += 1
+			var carte := (b as Control).get_global_rect()
+			var r := rond.get_global_rect()
+			var lien := b.find_child("TeamBenchName", true, false) as Control
+			var nom := lien.get_global_rect() if lien != null else Rect2()
+			verifier(r.position.x >= carte.position.x and r.end.x <= carte.end.x - 2.0, "Match · banc incertain @ %s : pastille « %s » entière dans la carte %s (pastille %.0f-%.0f, carte %.0f-%.0f)" % [resolution, str(badge.get_meta("lettre", "")), b.name, r.position.x, r.end.x, carte.position.x, carte.end.x])
+			verifier(nom.size == Vector2.ZERO or nom.end.x <= r.position.x, "Match · banc incertain @ %s : le nom ne passe pas sous la pastille (%s)" % [resolution, b.name])
+		verifier(doubles >= 4, "Match · banc incertain @ %s : notes doubles au banc (%d)" % [resolution, doubles])
+		await mesurer(fenetre, "Match · banc incertain", {"TeamBenchLevel": "Match · banc incertain"})
 
 func executer() -> void:
 	await taille(Vector2i(1920, 1080))
