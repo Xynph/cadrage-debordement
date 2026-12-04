@@ -1,0 +1,64 @@
+::group::tests/world-direction-jalon-ecrans.cjs
+TAP version 13
+# Subtest: Monde : le courrier du président reprend le jalon et le verdict du Bureau
+ok 1 - Monde : le courrier du président reprend le jalon et le verdict du Bureau
+  ---
+  duration_ms: 2.409017
+  type: 'test'
+  ...
+# Subtest: Monde : la tendance du courrier suit les seuils de la tuile du Bureau
+ok 2 - Monde : la tendance du courrier suit les seuils de la tuile du Bureau
+  ---
+  duration_ms: 0.614415
+  type: 'test'
+  ...
+# Subtest: Monde : le libellé de la tuile Saison affiche tout verdict définitif, comme son infobulle
+ok 3 - Monde : le libellé de la tuile Saison affiche tout verdict définitif, comme son infobulle
+  ---
+  duration_ms: 1.209443
+  type: 'test'
+  ...
+# Subtest: Monde : la carte de « Saison suivante » ne montre pas la cible de la saison achevée
+ok 4 - Monde : la carte de « Saison suivante » ne montre pas la cible de la saison achevée
+  ---
+  duration_ms: 0.386466
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13.710584
+CD_CPU_PROFILE suite=tests/world-direction-jalon-ecrans.cjs user_s=0.03 system_s=0.01 wall_s=0.05 cpu_pct=100% max_rss_kb=48984
+PASS tests/world-direction-jalon-ecrans.cjs (0 s)
+::endgroup::
+::group::tests/world-bilan-direction-affichage.cjs
+TAP version 13
+# Subtest: Monde : un ancien bilan de J3 se présente comme une semaine, un nouveau ouvre sa rencontre
+ok 1 - Monde : un ancien bilan de J3 se présente comme une semaine, un nouveau ouvre sa rencontre
+  ---
+  duration_ms: 13924.0701
+  type: 'test'
+  ...
+# Subtest: Monde : le bilan d’une saison passée affiche la saison avec la journée
+ok 2 - Monde : le bilan d’une saison passée affiche la saison avec la journée
+  ---
+  duration_ms: 0.382619
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13932.349459
+CD_CPU_PROFILE suite=tests/world-bilan-direction-affichage.cjs user_s=17.59 system_s=0.63 wall_s=14.40 cpu_pct=126% max_rss_kb=679336
+PASS tests/world-bilan-direction-affichage.cjs (15 s)
+::endgroup::
