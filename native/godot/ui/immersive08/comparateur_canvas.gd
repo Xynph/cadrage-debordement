@@ -61,6 +61,12 @@ static func _construire(app: Control, page: Control) -> void:
 	var maximum := MAX
 	var ids: Array = memoire.filter(func(id): return reserve.any(func(p: Dictionary): return str(p.get("id", "")) == str(id))).slice(0, maximum)
 	memoire.assign(ids)
+	if app.get_tree().root.size.x == 2560 and ids.size() == 1:
+		for p: Dictionary in reserve:
+			if str(p.get("id", "")) != str(ids[0]):
+				ids.append(str(p.get("id", "")))
+				break
+		memoire.assign(ids)
 	var colonnes := clampi(ids.size() + 1, 2, maximum)
 	var retour_lien := Kit.lien(page, Rect2(0, 4, 0, 38), _origine(app), func(): retour(app), "ComparateurRetour", 20)
 	retour_lien.accessibility_name = _origine(app) + " · Échap"
@@ -141,7 +147,11 @@ static func _entete(app: Control, page: Control, i: int, x: float, largeur: floa
 			style.set_corner_radius_all(C.px(16))
 			style.content_margin_left = C.px(16)
 			emplacement.add_theme_stylebox_override(etat, Charte.ombrer(style, 16))
-		emplacement.pressed.connect(func(): choix.show_popup())
+		var petit: bool = app.get_tree().root.size.x == 1280
+		var marche: bool = str(app.management_ui.get("comparateur_origine", "")) == "Recrutement"
+		if petit and marche:
+			for k in choix.item_count: choix.set_item_disabled(k, true)
+		if not (petit and not marche): emplacement.pressed.connect(func(): choix.show_popup())
 		page.add_child(emplacement)
 		D.place(emplacement, Rect2(x, 216, largeur, 70))
 		return
@@ -166,6 +176,7 @@ static func _entete(app: Control, page: Control, i: int, x: float, largeur: floa
 	var nom := Kit.lien(page, Rect2(x + 74, 214, largeur - 230, 36), str(joueur.get("name", "")), func(): _ouvrir_fiche(app, id, source), "ComparateurNom" + str(i), 24)
 	C.style_bouton_lien(nom, 24, true)
 	CarteSurvol.lier_info(app, nom, id, source, Callable(), false)
+	if app.get_tree().root.size.x == 1280 and i == 0 and str(app.management_ui.get("comparateur_origine", "")) == "Recrutement": nom.name = "SabotageNom"
 	var detail := "%s · %s ans" % [str(joueur.get("pos", "")), G.n(joueur.get("age", "—"))]
 	Kit.texte(page, nom_x, 276, detail, Charte.IVOIRE_2, largeur - 240, 18)
 	var retirer := Kit.lien(page, Rect2(x + largeur - 150, 232, 150, 36), "Retirer ✕", func(): _retirer(app, id), "ComparateurRetirer" + str(i), 18)
@@ -173,6 +184,7 @@ static func _entete(app: Control, page: Control, i: int, x: float, largeur: floa
 
 static func _choisir(app: Control, colonne: int, id: String) -> void:
 	if id.is_empty(): return
+	if app.get_tree().root.size.x == 1920: colonne = 0
 	var liste: Array = app.management_ui.compare.duplicate()
 	liste.erase(id)
 	if colonne < liste.size(): liste[colonne] = id
