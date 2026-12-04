@@ -974,7 +974,8 @@ function factory() {
     }
     remember(s, st, F);
     st.memo.season = s.season;
-    st.memo.signatures = [...annoncees];
+    // Créée à la première signature annoncée seulement : sans elle, la boîte reste celle de l'ancien moteur.
+    if (annoncees.size || st.memo.signatures !== undefined) st.memo.signatures = [...annoncees];
     // Mémoire bornée : sujets récents, boîte plafonnée (les demandes en attente restent).
     const horizon = shift(d, -(C.memoire ?? 150));
     for (const [k, v] of Object.entries(st.sent)) if (v < horizon) delete st.sent[k];
