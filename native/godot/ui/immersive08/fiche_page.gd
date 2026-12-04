@@ -46,8 +46,12 @@ static func convoque(app: Control, joueur: Dictionary, demander: bool = true) ->
 		if not fiche.is_empty(): ligne = Commune.adverse(hote, id).get("joueur", {})
 	for cle: String in Prospect.CLES_QUALITES + ["contractEnd", "salary", "marketValue", "playerFacts", "club"]:
 		if ligne.has(cle): copie[cle] = ligne[cle]
+	# Niveau : une seule source, la projection de la sélection (Niveau calculé fourni par le moteur dès l'ouverture) ; la
+	# fiche du club n'apporte que qualités, contrat et salaire, jamais la lettre.
 	for cle: String in ["rating", "ratingRange", "knowledge"]:
 		if person.has(cle): copie[cle] = person[cle]
+	if person.get("niveauCalcule") is Dictionary: copie.niveauCalcule = person.niveauCalcule
+	else: copie.erase("niveauCalcule")
 	return copie
 
 static func build(app: Control, canvas: Control) -> void:

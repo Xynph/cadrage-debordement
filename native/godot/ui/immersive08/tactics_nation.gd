@@ -126,13 +126,11 @@ static func modele(app: Control) -> Dictionary:
 	m.tactics = {}
 	return m
 
-## Copie d'un convoqué avec le Niveau calculé de sa ligne de club (fiche_page.convoque), s'il est connu. Même lettre partout
-## pour un convoqué (04/12/2026) : maillot, candidats, mini-fiche et fiche complète, comme un joueur du club à son poste.
-static func _avec_niveau(app: Control, person: Dictionary) -> Dictionary:
-	var copie: Dictionary = person.duplicate(false)
-	var calcule: Variant = load("res://ui/immersive08/fiche_page.gd").convoque(app, person, false).get("niveauCalcule")
-	if calcule is Dictionary and (calcule.get("niveau") is int or calcule.get("niveau") is float): copie.niveauCalcule = calcule
-	return copie
+## Copie d'un convoqué. Son Niveau calculé (`niveauCalcule`) vient du moteur avec la projection de la sélection, dès
+## l'ouverture : celui de la fiche de son club (club-sheet.cjs, lignesNiveau). Même lettre partout et tout le temps pour un
+## convoqué (04/12/2026) : maillot, candidats, mini-fiche et fiche complète ; la fiche du club chargée n'y change rien.
+static func _avec_niveau(_app: Control, person: Dictionary) -> Dictionary:
+	return person.duplicate(false)
 
 ## Modèle de notation de la fiche complète d'un convoqué (source « selection ») : les lettres y sont relatives aux convoqués
 ## de la sélection, comme sur la feuille (référence de l'effectif = `squad` de ce modèle), pas au XV du club.

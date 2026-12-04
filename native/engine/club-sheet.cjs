@@ -346,6 +346,26 @@ function factory(){
   for(const p of club.players){const tk=jeton(p.id);vus.set(tk,(vus.get(tk)||0)+1);par.set(tk,String(p.id));}
   return texte.split('.').slice(0,15).map(tk=>tk&&vus.get(tk)===1?par.get(tk):null);
  }
+ // Début de la ligne d'effectif d'un joueur dans la fiche de son club : identité, Niveau brut et qualités / notes au poste
+ // (décision de Léo du 25/11/2026 : visibles chez les autres clubs, comme FM ; la projection de connaissance les met en
+ // fourchette ou les cache selon l'option de carrière, puis en tire le Niveau calculé `niveauCalcule`).
+ const CLES_QUALITES=['attributesV2','primaryPosition','primaryPositions','secondaryPositions','positionRatings','qualifiedFrontRowPositions','positionFamiliarity','positionFamiliarityLevels'];
+ function ligneNiveau(p){
+  const qa=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(p):{};
+  const qualites={};for(const k of CLES_QUALITES)if(qa[k]!==undefined)qualites[k]=qa[k];
+  return {id:String(p.id),name:p.name,pos:p.pos,fam:p.fam,age:p.age,rating:p.rating,potential:p.potential,...qualites};
+ }
+ // Lignes de plusieurs joueurs ([[id, clubId]…]) : Niveau calculé des convoqués de la sélection dirigée, le même que sur la
+ // fiche de leur club (international-native.cjs, projection de connaissance). Lecture seule ; id → ligne.
+ function lignesNiveau(s,paires){
+  const out={};if(!s||!Array.isArray(paires))return out;
+  for(const [id,clubId] of paires){
+   // Même club que la commande club_sheet (S.clubs[clubId]).
+   const club=Number.isSafeInteger(clubId)?s.clubs?.[clubId]:null,p=club?club.players.find(x=>String(x.id)===String(id)):null;
+   if(p)out[String(id)]=ligneNiveau(p);
+  }
+  return out;
+ }
  function sheet(clubId){
   const s=state();check(s,'aucune carrière');
   check(int(clubId,0,s.clubs.length-1),'club inconnu');
@@ -389,11 +409,7 @@ function factory(){
   const {parJoueur}=compteurs(s,club),notes=s.matchNotes?.joueurs||{};
   const squad=club.players.map(p=>{
    const c=parJoueur.get(String(p.id)),j=notes[p.id]?.s,f=p.playerFacts||{};
-   // Qualités et notes au poste (décision de Léo du 25/11/2026 : visibles chez les autres clubs, comme FM ; la projection
-   // de connaissance les met en fourchette ou les cache selon l'option de carrière).
-   const qa=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(p):{};
-   const qualites={};for(const k of ['attributesV2','primaryPosition','primaryPositions','secondaryPositions','positionRatings','qualifiedFrontRowPositions','positionFamiliarity','positionFamiliarityLevels'])if(qa[k]!==undefined)qualites[k]=qa[k];
-   return {id:String(p.id),name:p.name,pos:p.pos,fam:p.fam,age:p.age,rating:p.rating,potential:p.potential,...qualites,
+   return {...ligneNiveau(p),
     injury:Number(p.injury)||0,suspension:Number(p.suspension)||0,contractEnd:p.contractEnd??null,salary:p.salary??null,
     nationality:f.nationality??p.lnrNationality??null,flagCode:f.flagCode??null,seniorCaps:f.seniorCaps??null,seniorNationName:f.seniorNationName??null,onInternationalDuty:!!f.onInternationalDuty,
     appearanceId:p.appearanceId??null,appearanceBuild:p.appearanceBuild??null,appearanceBankVersion:p.appearanceBankVersion??null,portraitPath:p.portraitPath??null,
@@ -507,6 +523,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,sheet,enregistrer,archiverConfrontations,cumulsConfrontations,jeton,decoder,encoder,xvFrequent,compteurs,xvType,forcesAdverses,dernierXV,FORCES};
+ return {project,validate,execute,installHooks,sheet,lignesNiveau,enregistrer,archiverConfrontations,cumulsConfrontations,jeton,decoder,encoder,xvFrequent,compteurs,xvType,forcesAdverses,dernierXV,FORCES};
 }
 module.exports={files,commands,factory};

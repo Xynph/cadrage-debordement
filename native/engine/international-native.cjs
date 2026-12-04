@@ -90,6 +90,14 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   // (worker.cjs, nativeInternationalRoster) : même calcul, repris tant que les sections lues de la carrière n'ont pas changé.
   run(`globalThis.nativeInternationalRoster=()=>${ROSTER}`);
   const roster = () => JSON.parse(run(`JSON.stringify(${ROSTER})`));
+  // Lignes de la fiche du club des convoqués ([[id, clubId]…], club-sheet.cjs) en texte : Niveau calculé des convoqués,
+  // aussi clé de la mémoire de la projection (worker.cjs, memoNational : leurs qualités changent sans changer l'effectif lu).
+  function lignesNiveauTexte(paires) {
+    if (!Array.isArray(paires) || !paires.length) return '{}';
+    ctx.nativeLignesNiveau = paires;
+    try { return run("typeof nativeSystems!=='undefined'?JSON.stringify(nativeSystems.domain('clubSheet').lignesNiveau(S,nativeLignesNiveau)):'{}'"); }
+    finally { delete ctx.nativeLignesNiveau; }
+  }
   const clubReleaseFrom = run('typeof CDWorldCareer !== "undefined" && typeof CDWorldCareer.clubReleaseFrom === "function" ? camp => CDWorldCareer.clubReleaseFrom(S, camp) : camp => camp.from');
   function write(profile) {
     ctx.nativeNationalWrite = profile;
@@ -565,6 +573,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const model = {};
     const date = profile.career.date;
     const managed = role(profile);
+    let convoques = [], niveaux = '{}';
     const players = options.roster ? options.roster() : roster();
     const clubId = run('S.club');
     const clubPlayerIds = managed.club ? players.filter(p => p.clubId === clubId).map(p => p.id) : [];
@@ -606,7 +615,14 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       // (commande club_sheet, mêmes règles de connaissance que la fiche d'un joueur d'un autre club).
       const clubDe = new Map();
       for (const p of players) if (connus.has(p.id) && p.clubId != null) clubDe.set(p.id, p.clubId);
-      const marquer = p => connus.has(p.id) ? {...p,connuSelection:true,...(clubDe.has(p.id) ? {clubId:clubDe.get(p.id)} : {})} : p;
+      // Niveau des convoqués d'un club : une seule source, prête dès l'ouverture de la feuille. Leur ligne de la fiche de
+      // leur club (club-sheet.cjs, lignesNiveau) part avec la copie ; la projection de connaissance (player-knowledge.cjs)
+      // en tire le même `niveauCalcule` que la commande club_sheet, puis la retire (aucune qualité ajoutée à la copie).
+      convoques = [...clubDe].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      niveaux = lignesNiveauTexte(convoques);
+      const lignes = JSON.parse(niveaux);
+      const marquer = p => connus.has(p.id) ? {...p,connuSelection:true,...(clubDe.has(p.id) ? {clubId:clubDe.get(p.id)} : {}),
+        ...(lignes[p.id] ? {niveauLigne:lignes[p.id]} : {})} : p;
       model.international.squad = model.international.squad.map(marquer);
       for (const camp of model.international.callups) if (camp.nation === managed.nation) camp.players = camp.players.map(marquer);
     }
@@ -627,7 +643,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
         availability.nextReturn = availability.players[0].returnDate;
       }
     }
-    return { international: model.international, date, current: !!current, managedClub: !!managed.club };
+    return { international: model.international, date, current: !!current, managedClub: !!managed.club, convoques, niveaux };
   }
 
   // Effets de project() sur le calendrier du manager (même règle) : date du jour de la sélection quand la saison du club
@@ -645,5 +661,5 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return withTables(edition);
   }
 
-  return { initialize, validate, advance, checkSeason, command, project, isNationalOnly, read, calendarOverride, archivedEdition };
+  return { initialize, validate, advance, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition };
 };

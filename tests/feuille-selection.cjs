@@ -46,6 +46,25 @@ test('Sélectionneur seul, « Je fais moi-même » : feuille vide, choix enregis
     assert.ok(autreClub, 'un joueur d’un autre club hors rassemblement');
     const vu = (model.international.availability?.players || []).find(p => p.id === autreClub);
     if (vu) assert.equal(vu.rating ?? null, null, 'joueur hors rassemblement vu ailleurs : Niveau inconnu');
+    // Niveau calculé d'un convoqué : une seule source, fournie dès l'ouverture par la projection de la sélection, égale au
+    // `niveauCalcule` de sa ligne dans la fiche de son club (commande club_sheet) ; aucune qualité ajoutée à la copie.
+    const texteModele = JSON.stringify(model);
+    assert.ok(!texteModele.includes('niveauLigne'), 'ligne interne du Niveau retirée du modèle');
+    const avecClub = convoques.filter(p => Number.isInteger(p.clubId));
+    assert.ok(avecClub.length >= 3, 'convoqués d’un club (' + avecClub.length + ')');
+    assert.ok(avecClub.every(p => p.niveauCalcule && typeof p.niveauCalcule.niveau === 'number'), 'Niveau calculé fourni pour chaque convoqué d’un club');
+    assert.ok(avecClub.every(p => p.attributesV2 === undefined), 'aucune qualité ajoutée aux copies de la sélection');
+    const clubs = [...new Set(avecClub.map(p => p.clubId))];
+    let compares = 0;
+    for (const club of clubs) {
+      const lignes = new Map(jeu.call('club_sheet', { club }).clubSheet.squad.map(l => [l.id, l]));
+      for (const p of avecClub.filter(x => x.clubId === club)) {
+        assert.ok(lignes.has(p.id), 'convoqué dans la fiche de son club (' + p.id + ')');
+        assert.deepEqual(p.niveauCalcule, lignes.get(p.id).niveauCalcule, 'Niveau calculé du convoqué = fiche de son club (' + p.id + ')');
+        compares++;
+      }
+    }
+    assert.equal(compares, avecClub.length);
 
     // Choix validés par le moteur : joueur proposé à la place, une seule fois.
     const choix = model.international.choicesBySlot;

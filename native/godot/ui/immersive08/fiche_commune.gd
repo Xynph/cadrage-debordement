@@ -52,6 +52,9 @@ static func adverse(app: Control, id: String) -> Dictionary:
 			var joueur: Dictionary = person.duplicate()
 			joueur.club = str(fiche.get("name", ""))
 			joueur.playerFacts = {"nationality":person.get("nationality"), "flagCode":person.get("flagCode"), "onInternationalDuty":person.get("onInternationalDuty", false), "seniorNationName":person.get("seniorNationName")}
+			# Sélections, taille et poids : ceux de la ligne de la fiche du club (club-sheet.cjs), seulement s'ils y figurent.
+			for cle: String in ["seniorCaps", "heightCm", "weightKg"]:
+				if person.get(cle) is int or person.get(cle) is float: joueur.playerFacts[cle] = person[cle]
 			return {"joueur":joueur, "source":"adverse"}
 	return {}
 

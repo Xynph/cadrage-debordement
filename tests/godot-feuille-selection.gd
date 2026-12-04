@@ -166,6 +166,7 @@ func tester() -> void:
 			verifier(Array(statut.lineup)[0] == premier_id and int(statut.compte) == 10, "Le n° 1 reposé au XV (échange, compteur inchangé)")
 	jouer = noeud("NationalPlayMatch") as Button
 	verifier(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 10/23", "Feuille partielle : Jouer inactif")
+	lettres_avant_survol()
 	await mini_fiche_et_liberer()
 	await donnees_convoques()
 	await captures()
@@ -336,6 +337,32 @@ func donnees_convoques() -> void:
 ## Même lettre partout pour un convoqué (constat du 04/12/2026 : « A » sur le maillot, « B+ » en Niveau actuel de sa
 ## mini-fiche) : posé sur le terrain par le vrai chemin (place, puis candidat), la lettre de son maillot est le Niveau
 ## de sa mini-fiche, comme pour un joueur du club à son poste dans la Composition du club.
+## Lettres des maillots de la feuille AVANT tout survol (aucune fiche de club chargée) : id du joueur → lettre.
+var _lettres_avant := {}
+func lettres_avant_survol() -> void:
+	var cache: Variant = app.get_meta("club_sheet_cache", {})
+	var chargees: int = cache.get("sheets", {}).size() if cache is Dictionary and cache.get("sheets") is Dictionary else 0
+	verifier(chargees == 0 and not app.model.get("clubSheet") is Dictionary, "Avant tout survol : aucune fiche de club chargée (%d)" % chargees)
+	_lettres_avant = _lettres_maillots()
+	verifier(_lettres_avant.size() >= 10, "Lettres des maillots lues avant tout survol (%d)" % _lettres_avant.size())
+
+## Lettre de chaque maillot occupé de la feuille : id → lettre.
+func _lettres_maillots() -> Dictionary:
+	var feuille: Dictionary = app.model.international.get("feuille", {})
+	var ids: Array = Array(feuille.get("lineup", [])) + Array(feuille.get("reserves", []))
+	var lettres := {}
+	for place in ids.size():
+		var pastille := noeud("TacticsPositionRating%02d" % (place + 1))
+		if ids[place] != null and pastille != null: lettres[str(ids[place])] = str(pastille.get_meta("lettre", "<absent>"))
+	return lettres
+
+## Ce que voit le manager à l'ouverture de la feuille ou le lendemain (fiches de club plus en cache) : cache vidé, redessin.
+func _sans_fiches_de_club() -> void:
+	load("res://ui/immersive08/club_sheet_canvas.gd").invalidate(app)
+	app.model.erase("clubSheet")
+	app._render()
+	for i in 5: await process_frame
+
 func lettre_maillot_convoque(id: String) -> void:
 	var relais := noeud("NationalSheetRelay")
 	var place := -1
@@ -352,10 +379,26 @@ func lettre_maillot_convoque(id: String) -> void:
 		candidat.pressed.emit()
 		if not await attendre_moteur(): return
 	verifier(str(Array(app.model.international.feuille.lineup)[place]) == id, "Convoqué posé sur le terrain")
+	# Lettre lue AVANT le survol, sans aucune fiche de club en cache (ouverture de la feuille, ou le lendemain).
+	await _sans_fiches_de_club()
+	var pastille_avant := noeud("TacticsPositionRating%02d" % (place + 1))
+	var avant := str(pastille_avant.get_meta("lettre", "<absent>")) if pastille_avant != null else "<absent>"
+	# Survol de sa mini-fiche : la fiche de son club est demandée, arrive, l'écran est redessiné.
 	var carte := await mini_fiche(id)
 	for i in 5: await process_frame
+	var club_id := -1
+	for p: Dictionary in app.model.international.get("squad", []): if str(p.id) == id: club_id = int(float(str(p.get("clubId", -1))))
+	verifier(club_id >= 0 and not load("res://ui/immersive08/club_sheet_canvas.gd").cached(app, club_id).is_empty(), "Survol : fiche du club du convoqué chargée (club %d)" % club_id)
 	var pastille := noeud("TacticsPositionRating%02d" % (place + 1))
 	var maillot := str(pastille.get_meta("lettre", "<absent>")) if pastille != null else "<absent>"
+	print("Lettre du maillot du convoqué %s : avant survol %s, après la fiche de son club %s" % [id, avant, maillot])
+	verifier(avant != "<absent>" and avant == maillot, "Convoqué : lettre du maillot avant survol (%s) = après la fiche de son club (%s)" % [avant, maillot])
+	# Les autres maillots lus avant tout survol (début du parcours) ne bougent pas non plus.
+	var apres := _lettres_maillots()
+	var bouges: Array[String] = []
+	for autre_id: String in _lettres_avant:
+		if apres.has(autre_id) and apres[autre_id] != _lettres_avant[autre_id]: bouges.append("%s %s→%s" % [autre_id, _lettres_avant[autre_id], apres[autre_id]])
+	verifier(bouges.is_empty(), "Maillots lus avant tout survol inchangés après les fiches de club (%s)" % str(bouges))
 	carte = load("res://ui/carte_joueur_survol.gd").actuelle(noeud("NationalSheetRelay")) if carte == null or not is_instance_valid(carte) else carte
 	var tuile := carte.find_child("CarteJoueurTuileNiveau", true, false) if carte != null else null
 	var niveau := str(tuile.get_meta("lettre", "<absent>")) if tuile != null else "<absent>"
@@ -412,6 +455,14 @@ func fiche_convoque() -> void:
 		if identite != null:
 			for l: Node in identite.find_children("*", "Label", true, false): textes_identite += (l as Label).text + " | "
 		verifier(identite != null and not textes_identite.is_empty() and not textes_identite.contains("<null>"), "Fiche complète du convoqué : identité sans « <null> » (%s)" % textes_identite)
+		# Taille et poids : ceux que montre la fiche de son club (ligne club_sheet), recopiés.
+		var ligne_club: Dictionary = {}
+		for fiche_club: Variant in app.get_meta("club_sheet_cache", {}).get("sheets", {}).values():
+			for l: Variant in (fiche_club.get("squad", []) if fiche_club is Dictionary else []):
+				if l is Dictionary and str(l.get("id", "")) == id: ligne_club = l
+		for cle: String in ["heightCm", "weightKg"]:
+			var v: Variant = ligne_club.get(cle)
+			if v is int or v is float: verifier(textes_identite.contains("%d %s" % [int(v), "cm" if cle == "heightCm" else "kg"]), "Fiche complète du convoqué : %s de la fiche de son club (%s)" % [cle, textes_identite])
 		# Capture (redessine l'écran : la page vérifiée ci-dessus est libérée).
 		await capture_unique("fiche-convoque-1280x720.png", Vector2i(1280, 720))
 	await retour_feuille()

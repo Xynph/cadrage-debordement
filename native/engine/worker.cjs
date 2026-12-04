@@ -716,11 +716,13 @@ function createBridge(options={}){
   const memoNational=compute=>{
    const roster=run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())');
    const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,S?.manager?.delegation?.feuille??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})()])`);
-   const hit=nationalMemo&&nationalMemo.roster===roster&&nationalMemo.inputs===inputs?nationalMemo:null;
+   // Niveau des convoqués (lignes de la fiche de leur club, international-native.cjs) : leurs qualités changent sans changer
+   // l'effectif lu ; relues pour les mêmes convoqués et comparées.
+   const hit=nationalMemo&&nationalMemo.roster===roster&&nationalMemo.inputs===inputs&&nationalMemo.niveaux===national.lignesNiveauTexte(nationalMemo.convoques)?nationalMemo:null;
    if(hit&&!verifyProjection){nationalRaw=hit.text;return {...hit.out,international:sectionMemo.take('international',hit.text)||JSON.parse(hit.text)};}
    const out=compute(),text=JSON.stringify(out.international);
    if(hit&&text!==hit.text)throw Error('Mémoire de projection périmée : international.');
-   nationalMemo={roster,inputs,text,out:{date:out.date,current:out.current,managedClub:out.managedClub}};
+   nationalMemo={roster,inputs,convoques:out.convoques,niveaux:out.niveaux,text,out:{date:out.date,current:out.current,managedClub:out.managedClub}};
    if(text!==undefined){nationalRaw=text;const kept=sectionMemo.take('international',text);if(kept)return {...out,international:kept};}
    return out;
   };
