@@ -1,0 +1,14 @@
+tests/marche-ia-arbitrage.cjs
+tests/marche-ia-classement-brut.cjs
+tests/marche-ia-contrat-prete.cjs
+tests/marche-ia-demande-hors-liste.cjs
+tests/marche-ia-echeances-prets.cjs
+tests/marche-ia-masse-retours.cjs
+tests/marche-ia-prets-reciproques.cjs
+tests/marche-ia-priorite-duels.cjs
+tests/marche-ia-registre-prets.cjs
+tests/marche-ia-renouvellement-sans-pret.cjs
+tests/marche-ia-retour-pret.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/reprise-journal-main-dettes.cjs
+tests/reprise-journal-roles-staff.cjs

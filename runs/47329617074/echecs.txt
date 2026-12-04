@@ -1,0 +1,4 @@
+== suites (14) (code 1)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+::error file=tests/reprise-journal-barrage-japon.cjs::Godot : ECHEC (1), durée 60 s, limite 300s
