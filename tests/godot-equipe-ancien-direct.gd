@@ -8,6 +8,9 @@ const Pastilles = preload("res://ui/contextual/match_banc_pastilles.gd")
 class Application extends Control:
 	var model: Dictionary = {}
 	var waiting := false
+	# Lus par match_equipe.gd (_process) depuis la reprise après coupure (#1533), comme main.gd.
+	var closing := false
+	var connection_error := false
 
 	func _command(_nom: String, _charge: Dictionary = {}) -> bool:
 		return false
