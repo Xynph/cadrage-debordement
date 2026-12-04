@@ -207,7 +207,10 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  const worldRanked=(s,id=leagueId(s))=>rows(s,id).map(r=>({...s.clubs[r.clubId],...r,id:r.clubId}));
  function worldLabel(s){if(s.phase==='ended')return'Saison terminée';const f=userFixture(s);return f?`${REG.leagues.find(l=>l.id===f.competitionId)?.name||({champions:'Coupe des champions',challenge:'Challenge européen',access:'Barrage d’accession','jlo-d1-d2':'Barrage Japon D1 / D2','access-nationale':'Barrage Pro D2 / Nationale'})[f.competitionId]||f.competitionId} · ${f.phase==='league'||f.phase==='pool'?'Journée '+(f.round+1):({barrage:'Barrages',elimination:'Match de barrage',quarter:'Quarts de finale',semi:'Demi-finales',final:'Finale',r16:'Huitièmes de finale',access:'Barrage d’accession','third-place':'Petite finale',promotion:'Manche '+(f.round+1)})[f.phase]||f.phase}`:'Semaine '+(s.round+1)+' · Préparation';}
  function installFixture(s,f){
-  const item=fixtureShape(s,f);
+  const item=fixtureShape(s,f);delete item.bancVersion;
+  // Banc v1 (dist/rugby.js, Règle 3) : seules les rencontres mises au calendrier par une action du lot y ont droit ;
+  // celles d'une carrière d'avant le lot, déjà au calendrier, gardent l'ancien banc (matchs de l'IA compris).
+  if(typeof bancRegime==='function'&&bancRegime()===BANC_VERSION)item.bancVersion=BANC_VERSION;
   check(Number.isInteger(item.week)&&item.week>=0&&item.week<WEEKS,'date hors saison.');
   check(!s.worldMode.fixtures.some(x=>x.id===item.id),'identifiant de rencontre répété.');
   check(!s.worldMode.fixtures.some(x=>x.week===item.week&&[x.homeId,x.awayId].some(id=>id===item.homeId||id===item.awayId)),'deux rencontres du même club dans une semaine.');
@@ -749,18 +752,20 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   for(const [k,d]of Object.entries(w.draws)){const [kind,id]=k.split(':'),list=kind==='league'?partition[id]:kind==='pool'?pools[id]?.flat():null;check(k===kind+':'+id&&Array.isArray(list),'tirage inconnu.');V.draw(d,list);}
   check(Array.isArray(w.fixtures)&&w.fixtures.length<=(edition.limits?.maxMatches??1200),'calendrier invalide.');
   const seen=new Set(),played=new Set(),occupied=new Set();
-  for(const f of w.fixtures){check(typeof f.id==='string'&&!seen.has(f.id)&&f.fixtureId===f.id&&f.season===s.season,'identifiant de rencontre invalide.');seen.add(f.id);check(Number.isInteger(f.week)&&f.week>=0&&f.week<WEEKS&&weekOf(s,f.date)===f.week,'date de rencontre invalide.');check([f.homeId,f.awayId].every(id=>Number.isInteger(id)&&id>=0&&id<REG.clubCount)&&f.homeId!==f.awayId,'équipes invalides.');for(const id of[f.homeId,f.awayId]){const key=f.week+':'+id;check(!occupied.has(key),'deux rencontres dans une semaine.');occupied.add(key);}}
+  for(const f of w.fixtures){check(typeof f.id==='string'&&!seen.has(f.id)&&f.fixtureId===f.id&&f.season===s.season,'identifiant de rencontre invalide.');seen.add(f.id);check(Number.isInteger(f.week)&&f.week>=0&&f.week<WEEKS&&weekOf(s,f.date)===f.week,'date de rencontre invalide.');check([f.homeId,f.awayId].every(id=>Number.isInteger(id)&&id>=0&&id<REG.clubCount)&&f.homeId!==f.awayId,'équipes invalides.');check(f.bancVersion===undefined||typeof BANC_VERSION!=='undefined'&&f.bancVersion===BANC_VERSION,'version du banc de la rencontre invalide.');for(const id of[f.homeId,f.awayId]){const key=f.week+':'+id;check(!occupied.has(key),'deux rencontres dans une semaine.');occupied.add(key);}}
   const byFixture=new Map(w.fixtures.map(f=>[f.id,f]));
   for(const r of s.history){const f=byFixture.get(r.fixtureId);check(f&&!played.has(r.fixtureId),'résultat sans rencontre unique.');played.add(r.fixtureId);check(f.week<s.round&&eq(r.pair,[f.homeId,f.awayId])&&r.season===s.season&&r.competitionId===f.competitionId&&r.leagueId===f.competitionId&&r.phase===f.phase&&r.competitionRound===f.round&&r.round===f.week&&r.week===f.week&&r.date===f.date&&r.poolId===(f.poolId??null)&&r.neutral===f.neutral,'résultat incompatible avec le calendrier.');V.result(r,f,null,edition.version);}
   check(w.fixtures.filter(f=>f.week<s.round).every(f=>played.has(f.id)),'rencontres passées manquantes.');
   // Une saison générée avant le calendrier alterné (11/11/2026) est relue avec l’ancien générateur ; la saison suivante prend le nouveau.
   const shadowFor=legacyCalendar=>{const shadow={...s,worldMode:{...w,leagues:Object.fromEntries(IDS.map(id=>[id,{members:partition[id],phase:'league',champion:null,finalist:null}])),europe:Object.fromEntries(['champions','challenge'].map(id=>[id,{pools:pools[id],phase:'pool',champion:null,finalist:null}])),fixtures:baseFixtures(s,partition,pools,legacyCalendar).map(f=>fixtureShape(s,f)),movement:null,access:undefined,...(JP?{japan:null}:{}),...(N?{nationale:null}:{}),...(CH?{champ:champBoundary()}: {})}};
   planStages(shadow,false);shadow.worldMode.fixtures.sort(fixtureOrder);return shadow;};
-  let shadow=shadowFor(false);if(!eq(w.fixtures,shadow.worldMode.fixtures)){const legacy=shadowFor(true);if(eq(w.fixtures,legacy.worldMode.fixtures))shadow=legacy;}
+  // La version du banc tient à la date de mise au calendrier, pas au calendrier recalculé.
+  const calendrier=list=>list.map(({bancVersion,...f})=>f),sauve=calendrier(w.fixtures);
+  let shadow=shadowFor(false);if(!eq(sauve,calendrier(shadow.worldMode.fixtures))){const legacy=shadowFor(true);if(eq(sauve,calendrier(legacy.worldMode.fixtures)))shadow=legacy;}
   const requiredDraws=IDS.filter(id=>shadow.worldMode.leagues[id].seeds).map(id=>'league:'+id);
   if(shadow.worldMode.europe.champions.seeds)requiredDraws.push('pool:champions','pool:challenge');
   check(eq(Object.keys(w.draws).sort(),requiredDraws.sort()),'tirage enregistré hors de sa phase.');
-  for(const key of ['fixtures','leagues','europe','access','movement',...(JP?['japan']:[]),...(N?['nationale']:[]),...(CH?['champ']:[])])check(eq(w[key],shadow.worldMode[key]),'calendrier ou phases finales modifiés : '+key+'.');
+  for(const key of ['fixtures','leagues','europe','access','movement',...(JP?['japan']:[]),...(N?['nationale']:[]),...(CH?['champ']:[])])check(key==='fixtures'?eq(sauve,calendrier(shadow.worldMode.fixtures)):eq(w[key],shadow.worldMode[key]),'calendrier ou phases finales modifiés : '+key+'.');
   check(eq(s.history.map(r=>r.fixtureId),w.fixtures.filter(f=>f.week<s.round).map(f=>f.id)),'ordre des résultats modifié.');
   check(eq(s.schedule,Array.from({length:WEEKS},(_,week)=>w.fixtures.filter(f=>f.week===week).map(f=>[f.homeId,f.awayId]))),'projection calendrier modifiée.');
   if(w.resultConfirmed!==undefined)check(w.resultConfirmed===true&&w.day!==undefined&&s.live?.finished===true,'confirmation de résultat incohérente.');
@@ -826,7 +831,14 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   finishRugbyMatch=function(l){if(!active(S)||!l.worldContext)return oldFinishMatch(l);if(l.worldContext.competitionId==='srp'?CDWorldSRPMatch.finish(l):JP&&CDWorldJapanMatch.isFixture(l.worldContext)?CDWorldJapanMatch.finish(l):CH&&CDWorldChampMatch.applies(l)?CDWorldChampMatch.finish(l):N&&typeof CDWorldNationaleMatch!=='undefined'&&CDWorldNationaleMatch.applies(l)?CDWorldNationaleMatch.finish(l):!japanPromotion(l.worldContext.competitionId)&&CDWorldKnockout.finish(l,edition.version))return;l.finished=true;l.paused=false;addEvent(l,'Coup de sifflet final.','end');};
   createRugbyMatch=function(pair,legacy=null,automated=false,preparation=null){
    if(!active(S))return oldCreate(pair,legacy,automated,preparation);
-   const fixture=context(pair),match=createClubMatch(oldCreate,fixture,pair,legacy,automated,preparation);
+   const fixture=context(pair);
+   // Rencontre sans version du banc (au calendrier avant le lot) : son match, direct ou de l'IA, garde l'ancien banc.
+   const ancienBanc=typeof BANC_VERSION!=='undefined'&&fixture.bancVersion!==BANC_VERSION;
+   const regleAvant=Object.prototype.hasOwnProperty.call(globalThis,'nativeBancVersion')?{v:globalThis.nativeBancVersion}:null;
+   let match;
+   if(ancienBanc)globalThis.nativeBancVersion=0;
+   try{match=createClubMatch(oldCreate,fixture,pair,legacy,automated,preparation);}
+   finally{if(ancienBanc){if(regleAvant)globalThis.nativeBancVersion=regleAvant.v;else delete globalThis.nativeBancVersion;}}
    match.worldContext=fixture;
    // Relâchement du favori (dist/tactical-plans.js) : tiré à la création, avant que la rencontre connaisse son
    // calendrier ; la clé n'avait pas l'identifiant du match (même tirage pour toutes les affiches d'une paire et d'une
