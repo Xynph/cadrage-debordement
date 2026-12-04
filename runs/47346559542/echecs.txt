@@ -1,0 +1,7 @@
+== suites (13) (code 1)
+::error file=tests/world-nouvelle-saison-rapide.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+not ok 1 - Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+  name: 'AssertionError'
+not ok 2 - Pro D2 : le même journal sans marque est rejoué à 13 000 €
+  name: 'AssertionError'
+::error file=tests/aide-relegation-rejeu-main.cjs::Godot : ECHEC (1), durée 71 s, limite 300s

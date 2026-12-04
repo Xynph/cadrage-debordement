@@ -1,0 +1,344 @@
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.51767
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 139.511173
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 1.004621
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 0.896124
+  type: 'test'
+  ...
+# club 40 : FINALISTE {"res":"A-","jou":"A","rel":"B","fin":"A-","sup":"A","con":"A+","gen":"A-"} blessures 21
+# club 13 : RELÉGUÉ {"res":"D","jou":"C-","rel":"B+","fin":"A","sup":"D","con":"D","gen":"C"} blessures 27
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 396878.917183
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 397026.295201
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=850.16 system_s=20.31 wall_s=397.71 cpu_pct=218% max_rss_kb=3751376
+PASS tests/season-recap.cjs (398 s)
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":536,"failures":[]}
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 17291.039949
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17298.007783
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=13.45 system_s=0.47 wall_s=17.32 cpu_pct=80% max_rss_kb=746820
+PASS tests/godot-recap-saison.cjs (17 s)
+::endgroup::
+::group::tests/bilan-declin-monde.cjs
+TAP version 13
+# Subtest: Le demi de mêlée conserve sa note de fin de saison et reprend au niveau prévu
+ok 1 - Le demi de mêlée conserve sa note de fin de saison et reprend au niveau prévu
+  ---
+  duration_ms: 16924.690884
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16931.53479
+CD_CPU_PROFILE suite=tests/bilan-declin-monde.cjs user_s=20.29 system_s=1.35 wall_s=17.37 cpu_pct=124% max_rss_kb=1081176
+PASS tests/bilan-declin-monde.cjs (18 s)
+::endgroup::
+::group::tests/bilan-declin-reprise-monde.cjs
+TAP version 13
+# Subtest: Le Bilan projette les notes de reprise et l’historique conserve celles de fin de saison
+ok 1 - Le Bilan projette les notes de reprise et l’historique conserve celles de fin de saison
+  ---
+  duration_ms: 10352.737637
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10359.522195
+CD_CPU_PROFILE suite=tests/bilan-declin-reprise-monde.cjs user_s=13.42 system_s=0.60 wall_s=10.77 cpu_pct=130% max_rss_kb=681624
+PASS tests/bilan-declin-reprise-monde.cjs (11 s)
+::endgroup::
+::group::tests/bilan-entrainement-reprise-monde.cjs
+TAP version 13
+# Subtest: Le Bilan projette la note de reprise avec la préparation au pied du club
+ok 1 - Le Bilan projette la note de reprise avec la préparation au pied du club
+  ---
+  duration_ms: 24147.973207
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24154.016265
+CD_CPU_PROFILE suite=tests/bilan-entrainement-reprise-monde.cjs user_s=28.26 system_s=1.29 wall_s=24.59 cpu_pct=120% max_rss_kb=1067824
+PASS tests/bilan-entrainement-reprise-monde.cjs (24 s)
+::endgroup::
+::group::tests/bilan-lecture-seule-monde.cjs
+TAP version 13
+# Subtest: Le premier Bilan laisse la carrière intacte et le potentiel monte à la reprise
+ok 1 - Le premier Bilan laisse la carrière intacte et le potentiel monte à la reprise
+  ---
+  duration_ms: 36172.009835
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36178.086259
+CD_CPU_PROFILE suite=tests/bilan-lecture-seule-monde.cjs user_s=42.17 system_s=0.96 wall_s=36.61 cpu_pct=117% max_rss_kb=1040756
+PASS tests/bilan-lecture-seule-monde.cjs (37 s)
+::endgroup::
+::group::tests/bilan-releve-priorite-monde.cjs
+TAP version 13
+# Subtest: La Relève retient une hausse même si huit vétérans baissent davantage
+ok 1 - La Relève retient une hausse même si huit vétérans baissent davantage
+  ---
+  duration_ms: 10372.405508
+  type: 'test'
+  ...
+# Subtest: Avec un jeune lancé, la hausse reste visible parmi les six lignes de la Relève
+ok 2 - Avec un jeune lancé, la hausse reste visible parmi les six lignes de la Relève
+  ---
+  duration_ms: 9974.105282
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20353.434667
+CD_CPU_PROFILE suite=tests/bilan-releve-priorite-monde.cjs user_s=26.36 system_s=1.08 wall_s=20.79 cpu_pct=132% max_rss_kb=1118328
+PASS tests/bilan-releve-priorite-monde.cjs (21 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=58.77 system_s=2.74 wall_s=48.11 cpu_pct=127% max_rss_kb=2774772
+PASS tests/reprise-journal-barrage-japon.cjs (48 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 14079.469815
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 7068.791123
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21156.309453
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=27.99 system_s=2.11 wall_s=22.16 cpu_pct=135% max_rss_kb=1692012
+PASS tests/reprise-journal-main-dettes.cjs (22 s)
+::endgroup::
+::group::tests/intersaison-continuer.cjs
+TAP version 13
+# Subtest: intersaison : la date est celle de la sélection et le jour suivant est autorisé avant l’ouverture
+ok 1 - intersaison : la date est celle de la sélection et le jour suivant est autorisé avant l’ouverture
+  ---
+  duration_ms: 4.520173
+  type: 'test'
+  ...
+# Subtest: intersaison : à l’ouverture, « Continuer » s’arrête
+ok 2 - intersaison : à l’ouverture, « Continuer » s’arrête
+  ---
+  duration_ms: 1.450387
+  type: 'test'
+  ...
+# Subtest: sans carrière internationale, ou en saison : signaux inchangés
+ok 3 - sans carrière internationale, ou en saison : signaux inchangés
+  ---
+  duration_ms: 1.735939
+  type: 'test'
+  ...
+# Subtest: sélectionneur sans club : aucun récap de saison
+ok 4 - sélectionneur sans club : aucun récap de saison
+  ---
+  duration_ms: 2.11993
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16.92706
+CD_CPU_PROFILE suite=tests/intersaison-continuer.cjs user_s=0.04 system_s=0.00 wall_s=0.05 cpu_pct=101% max_rss_kb=53284
+PASS tests/intersaison-continuer.cjs (0 s)
+::endgroup::
+::group::tests/world-nouvelle-saison-rapide.cjs
+::error file=tests/world-nouvelle-saison-rapide.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/aide-relegation-rejeu-main.cjs
+TAP version 13
+# Subtest: Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+not ok 1 - Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+  ---
+  duration_ms: 0.397308
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/aide-relegation-rejeu-main.cjs:65:1'
+  failureType: 'hookFailed'
+  error: |-
+    profil identique à celui donné au moteur de main
+    + actual - expected
+    
+    + '7e6a24207edc6bc601bafdc95648b4b51869ef7c6781345ab8c863ce18f57aaf'
+    - 'adb484e29583e017fbb1521d144a02819102e5fb4c7ea9befd989bcc73d3bc21'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'adb484e29583e017fbb1521d144a02819102e5fb4c7ea9befd989bcc73d3bc21'
+  actual: '7e6a24207edc6bc601bafdc95648b4b51869ef7c6781345ab8c863ce18f57aaf'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/aide-relegation-rejeu-main.cjs:44:10)
+    TestHook.runInAsyncScope (node:async_hooks:214:14)
+    TestHook.run (node:internal/test_runner/test:1047:25)
+    TestHook.run (node:internal/test_runner/test:1354:18)
+    TestHook.run (node:internal/util:580:20)
+    Test.createHook (node:internal/test_runner/test:872:33)
+    node:internal/test_runner/harness:335:12
+    Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/aide-relegation-rejeu-main.cjs:39:1)
+    Module._compile (node:internal/modules/cjs/loader:1781:14)
+    Object..js (node:internal/modules/cjs/loader:1913:10)
+  ...
+# Subtest: Pro D2 : le même journal sans marque est rejoué à 13 000 €
+not ok 2 - Pro D2 : le même journal sans marque est rejoué à 13 000 €
+  ---
+  duration_ms: 0.056936
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/aide-relegation-rejeu-main.cjs:71:1'
+  failureType: 'hookFailed'
+  error: |-
+    profil identique à celui donné au moteur de main
+    + actual - expected
+    
+    + '7e6a24207edc6bc601bafdc95648b4b51869ef7c6781345ab8c863ce18f57aaf'
+    - 'adb484e29583e017fbb1521d144a02819102e5fb4c7ea9befd989bcc73d3bc21'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'adb484e29583e017fbb1521d144a02819102e5fb4c7ea9befd989bcc73d3bc21'
+  actual: '7e6a24207edc6bc601bafdc95648b4b51869ef7c6781345ab8c863ce18f57aaf'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/aide-relegation-rejeu-main.cjs:44:10)
+    TestHook.runInAsyncScope (node:async_hooks:214:14)
+    TestHook.run (node:internal/test_runner/test:1047:25)
+    TestHook.run (node:internal/test_runner/test:1354:18)
+    TestHook.run (node:internal/util:580:20)
+    Test.createHook (node:internal/test_runner/test:872:33)
+    node:internal/test_runner/harness:335:12
+    Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/aide-relegation-rejeu-main.cjs:39:1)
+    Module._compile (node:internal/modules/cjs/loader:1781:14)
+    Object..js (node:internal/modules/cjs/loader:1913:10)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70012.468584
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/aide-relegation-rejeu-main.cjs user_s=79.63 system_s=3.37 wall_s=70.52 cpu_pct=117% max_rss_kb=2666876
+::error file=tests/aide-relegation-rejeu-main.cjs::Godot : ECHEC (1), durée 71 s, limite 300s
+::endgroup::
+::group::tests/prem-credit-cloture.cjs
+TAP version 13
+# Subtest: Premiership S5 : à masse égale, seuls les jeunes éligibles évitent la sanction
+ok 1 - Premiership S5 : à masse égale, seuls les jeunes éligibles évitent la sanction
+  ---
+  duration_ms: 15586.259169
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15593.876891
+CD_CPU_PROFILE suite=tests/prem-credit-cloture.cjs user_s=18.69 system_s=1.25 wall_s=16.04 cpu_pct=124% max_rss_kb=1423956
+PASS tests/prem-credit-cloture.cjs (16 s)
+::endgroup::
