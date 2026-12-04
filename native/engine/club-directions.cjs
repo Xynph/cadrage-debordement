@@ -819,8 +819,9 @@ module.exports=function clubDirections(T,N){
   d.loans=d.loans.filter(l=>l.until>plan.through);
  }
  // Retours de prêt joués sur une copie de l'état (clubs touchés, joueurs, prêts, agents libres, compteurs, rapports),
- // S rendu ensuite. ruptures : prêtés libérés ; retours ; departs : joueurs libérés pour faire de la place ; over : clubs
- // touchés au-dessus de leur plafond de ligue relu sur l'effectif final (crédit de formation compris).
+ // S rendu ensuite. ruptures : prêtés libérés ; retours ; departs : joueurs libérés pour faire de la place ; clubs : pour
+ // chaque club touché, dépassement de son plafond de ligue et de sa limite relus sur l'effectif final (crédit de
+ // formation compris) et départs pour faire de la place.
  function simulateLoans(run){
   const real=S,d=real.clubDirections,expired=d.loans.filter(l=>l.until<real.season);
   const ids=new Set(expired.flatMap(l=>[l.from,l.to])),loaned=new Set(expired.map(l=>l.playerId));
@@ -828,11 +829,16 @@ module.exports=function clubDirections(T,N){
   const copy={...real,clubs:real.clubs.map(c=>ids.has(c.id)?{...c,players:c.players.map(copie)}:c),
    economy:{...real.economy,freeAgents:[]},clubDirections:{...d,loans:d.loans.map(l=>({...l})),tally:{...d.tally}},
    aiRoster:real.aiRoster&&{...real.aiRoster,reports:(real.aiRoster.reports||[]).map(r=>({...r})),events:(real.aiRoster.events||[]).slice()}};
-  let over;
+  const clubs={};
   S=copy;
   try{
    run();
-   over=[...ids].filter(id=>id!==real.club&&copy.clubs[id]&&typeof aiRosterLeagueCap==='function'&&aiRosterPayroll(copy.clubs[id])>aiRosterLeagueCap(copy.clubs[id])).sort((a,b)=>a-b);
+   for(const id of ids){
+    const c=copy.clubs[id];if(id===real.club||!c)continue;
+    const masse=aiRosterPayroll(c),cap=typeof aiRosterLeagueCap==='function'?aiRosterLeagueCap(c):Infinity;
+    const partis=real.clubs[id].players.filter(p=>!loaned.has(p.id)&&!c.players.some(q=>q.id===p.id)).length;
+    clubs[id]={cap:Math.max(0,masse-cap),limit:Math.max(0,masse-aiRosterWageLimit(c)),departs:partis};
+   }
   }finally{S=real;}
   const libres=new Set(copy.economy.freeAgents.map(p=>p.id));
   let ruptures=0,retours=0,departs=0;
@@ -841,16 +847,19 @@ module.exports=function clubDirections(T,N){
    else if(copy.clubs[l.from]?.players.some(p=>p.id===l.playerId)&&!real.clubs[l.from]?.players.some(p=>p.id===l.playerId))retours++;
   }
   for(const id of libres)if(!loaned.has(id))departs++;
-  return {ruptures,retours,departs,over};
+  return {ruptures,retours,departs,clubs};
  }
  const mainLoanOutcome=()=>simulateLoans(returnLoansMain);
  const planLoanOutcome=()=>simulateLoans(()=>applyLoanPlan(planLoanReturns(S.season-1),S.season,S.round));
  const planOutcome=plan=>({ruptures:plan.items.filter(x=>x.kind==='release').length,retours:plan.items.filter(x=>x.kind==='return'||x.kind==='room').length,
   departs:plan.items.reduce((n,x)=>n+(x.picks?.length||0),0)});
- // Au moins aussi bon que main : aucun club au-dessus de son plafond final là où main ne l'est pas, puis moins de ruptures,
- // plus de retours, pas plus de départs pour faire de la place.
- const noWorse=(a,b)=>a.over.every(id=>b.over.includes(id))&&
-  (a.ruptures!==b.ruptures?a.ruptures<b.ruptures:a.retours!==b.retours?a.retours>b.retours:a.departs<=b.departs);
+ // Au moins aussi bon que main, conditions toutes requises pour chaque club touché : dépassement final du plafond de ligue,
+ // dépassement final de sa limite et départs pour faire de la place, chacun au plus celui de main. Puis moins de
+ // ruptures, ou autant avec au moins autant de retours.
+ const noWorse=(a,b)=>Object.keys({...a.clubs,...b.clubs}).every(id=>{
+   const x=a.clubs[id]||{cap:0,limit:0,departs:0},y=b.clubs[id]||{cap:0,limit:0,departs:0};
+   return x.cap<=y.cap&&x.limit<=y.limit&&x.departs<=y.departs;
+  })&&(a.ruptures!==b.ruptures?a.ruptures<b.ruptures:a.retours>=b.retours);
  // Semaine 0, comme main : après montées, descentes et ajustements des achats de la bascule, sur les plafonds de la
  // nouvelle saison. Le plan n'est appliqué que s'il fait au moins aussi bien que main sur le même état, sinon main ; un
  // prêté libéré est alors disponible depuis la saison qui commence.

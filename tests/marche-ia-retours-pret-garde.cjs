@@ -18,7 +18,20 @@ const cadre = corps => `(() => {
     S.clubDirections.loans = S.clubDirections.loans.filter(l => !six.some(x => x.id === l.from || x.id === l.to));
     const caps = new Map(), limites = new Map();
     aiRosterLeagueCap = c => caps.has(c.id) ? (typeof caps.get(c.id) === 'function' ? caps.get(c.id)(c) : caps.get(c.id)) : Infinity;
-    aiRosterWageLimit = c => limites.get(c.id) ?? 1e9;
+    aiRosterWageLimit = c => limites.has(c.id) ? (typeof limites.get(c.id) === 'function' ? limites.get(c.id)(c) : limites.get(c.id)) : 1e9;
+    // Dépassements finaux et départs pour faire de la place, par club (comparés à l'issue de main).
+    const finaux = (avant, partis, clubs = six) => Object.fromEntries(clubs.map(c => [c.id, { cap: Math.max(0, aiRosterPayroll(c) - aiRosterLeagueCap(c)),
+      limit: Math.max(0, aiRosterPayroll(c) - aiRosterWageLimit(c)), departs: [...avant.get(c.id)].filter(id => !partis.has(id) && !c.players.some(p => p.id === id)).length }]));
+    // Référence : retours de main exécutés sur une copie (six clubs, prêts, vivier, rapports) (indépendante de la garde).
+    const mainRef = () => {
+      const reelS = S, ids = new Map(six.map(c => [c.id, new Set(c.players.map(p => p.id))]));
+      const pretes = new Set(S.clubDirections.loans.filter(l => l.until < S.season).map(l => l.playerId));
+      const clone = x => x && JSON.parse(JSON.stringify(x)), touches = new Set(six.map(c => c.id));
+      S = { ...S, clubs: S.clubs.map(c => touches.has(c.id) ? clone(c) : c), economy: { ...S.economy, freeAgents: [] },
+        clubDirections: clone(S.clubDirections), aiRoster: clone(S.aiRoster) };
+      try { nativeClubDirections._internal.returnLoansMain(); return finaux(ids, pretes, six.map(c => S.clubs[c.id])); } finally { S = reelS; }
+    };
+    const pasPireClubs = (a, b) => Object.keys(b).every(id => !a[id] || a[id].cap <= b[id].cap && a[id].limit <= b[id].limit && a[id].departs <= b[id].departs);
     const hors = c => c.players.filter(p => ![0, 1, 2].some(s => naturalSlot(p, s))).sort((x, y) => x.id.localeCompare(y.id));
     const preter = (p, home, host, salaire) => {
       Object.assign(p, { salary: salaire, age: 21 });
@@ -53,13 +66,16 @@ const semaine0 = `
     S.season++;
     // Copies jouées sans toucher à S (départs pour faire de la place compris).
     const j0 = JSON.stringify(S);
-    const { over: mainOver, ...main } = nativeClubDirections._internal.mainLoanOutcome();
+    const { clubs: _c, over: _o, ...main } = nativeClubDirections._internal.mainLoanOutcome();
+    const mainClubs = mainRef();
     nativeClubDirections._internal.planLoanOutcome?.();
     const intact = JSON.stringify(S) === j0;
     const cash = six.map(c => c.cash);
+    const avantIds = new Map(six.map(c => [c.id, new Set(c.players.map(p => p.id))]));
+    const pretes = new Set(S.clubDirections.loans.filter(l => l.until < S.season).map(l => l.playerId));
     const reel = mesurer(() => nativeClubDirections._internal.returnLoans());
-    const depasse = six.filter(c => aiRosterPayroll(c) > aiRosterLeagueCap(c)).map(c => c.id);
-    return { main, mainOver, reel, depasse, intact, cashStable: six.every((c, i) => c.cash === cash[i]), ...(typeof extra === 'function' ? extra() : {}) };`;
+    const clubsFinaux = finaux(avantIds, pretes);
+    return { main, reel, clubsPasPires: pasPireClubs(clubsFinaux, mainClubs), clubsFinaux, mainClubs, intact, cashStable: six.every((c, i) => c.cash === cash[i]), ...(typeof extra === 'function' ? extra() : {}) };`;
 
 // 1. Crédit de formation : le retour du jeune relève le plafond du prêteur ; aucune prime payée à la semaine 0.
 const CREDIT = cadre(`
@@ -79,7 +95,7 @@ const REMPLACANT = cadre(`
     masse(autres, 204769 - 12000 - 8000); r.salary = 12000; Object.assign(t, { salary: 8000, contractEnd: S.season });
     caps.set(l1.id, 205769);
     limites.set(h1.id, aiRosterPayroll(h1) - 10000);
-    aiRosterPriority = (c, p) => p === r ? -100 : 100;
+    aiRosterPriority = (c, p) => p.id === r.id ? -100 : 100;
     aiRosterContracts();
     ${semaine0}`);
 
@@ -91,7 +107,7 @@ const DEUX = cadre(`
     r.salary = 15000;
     caps.set(l1.id, aiRosterPayroll(l1)); caps.set(l2.id, aiRosterPayroll(l2));
     limites.set(h1.id, aiRosterPayroll(h1) - 10000);
-    aiRosterPriority = (c, p) => p === r ? -100 : 100;
+    aiRosterPriority = (c, p) => p.id === r.id ? -100 : 100;
     const reelles = fonctions.place;
     aiRosterRoomPicks = (c, ...args) => c.id === l2.id || c.id === x1.id ? null : reelles(c, ...args);
     // Troisième prêt, indépendant et insoluble : son joueur était libre deux saisons plus tôt (vivier sur le repli de main).
@@ -111,7 +127,50 @@ const FORME = cadre(`
     masse(l1.players.filter(p => p !== f), 142442 - 8500); f.salary = 8500;
     caps.set(l1.id, c => 144442 - (c.players.some(p => p.id === f.id) ? 0 : 2212));
     limites.set(h1.id, aiRosterPayroll(h1) - 8000);
-    aiRosterPriority = (c, p) => p === f ? -100 : 100;
+    aiRosterPriority = (c, p) => p.id === f.id ? -100 : 100;
+    ${semaine0}`);
+
+// 5. R-retours-pret-4 : masse 144 440 € (formé libérable à 8 100 € compris, crédit 2 212 €), prêts à 8 000 € (hôte sans
+// marge) et 1 800 € (hôte qui prolonge). Main dépasse de 110 €, le plan de 1 910 € : main s'applique.
+const DEPASSEMENT = cadre(`
+    const a = hors(l1)[0], b = hors(l1)[1], f = hors(l1)[2];
+    preter(a, l1, h1, 8000); preter(b, l1, h2, 1800);
+    masse(l1.players.filter(p => p !== f), 144440 - 8100); f.salary = 8100;
+    caps.set(l1.id, c => 146442 - (c.players.some(p => p.id === f.id) ? 0 : 2212));
+    limites.set(h1.id, aiRosterPayroll(h1) - 8000);
+    aiRosterPriority = (c, p) => p.id === f.id ? -100 : 100;
+    ${semaine0}`);
+
+// 6. Relecture Claude : deux formés libérés par le plan (crédit 2 × 2 212 €), main dépasse moins.
+const DEUX_FORMES = cadre(`
+    const a = hors(l1)[0], b = hors(l1)[1], f1 = hors(l1)[2], f2 = hors(l1)[3];
+    preter(a, l1, h1, 8000); preter(b, l1, h2, 1800);
+    masse(l1.players.filter(p => p !== f1 && p !== f2), 144442 - 2000 - 8300); f1.salary = 4000; f2.salary = 4300;
+    caps.set(l1.id, c => 144442 - 2212 * [f1, f2].filter(f => !c.players.some(p => p.id === f.id)).length);
+    limites.set(h1.id, aiRosterPayroll(h1) - 8000);
+    aiRosterPriority = (c, p) => p.id === f1.id || p.id === f2.id ? -100 : 100;
+    ${semaine0}`);
+
+// 7. R-retours-pret-4, suivi : l'hôte perd le crédit du joueur formé chez lui (prêté à 1 200 €) qui rentre chez son
+// prêteur ; garder l'autre prêt le mettrait 100 € au-dessus de sa limite finale. Main libère ce second joueur.
+const HOTE = cadre(`
+    aiRosterRoomPicks = () => null;
+    const g = hors(l1)[0], k = hors(l2)[0];
+    preter(g, l1, h1, 1200); preter(k, l2, h1, 5000);
+    caps.set(l2.id, aiRosterPayroll(l2));
+    const base = aiRosterPayroll(h1) - 6200;
+    limites.set(h1.id, c => base + 5000 - 100 + (c.players.some(p => p.id === g.id) ? 2000 : 0));
+    ${semaine0}`);
+
+// 8. R-retours-pret-4, suivi : 3 000 € de marge, retours à 4 000 € (hôte sans marge) et 2 900 € (hôte qui prolonge),
+// libérables à 2 800 € et 2 200 €. Main fait un retour et un départ ; le plan en ferait deux et deux : main s'applique.
+const DEPARTS = cadre(`
+    const a = hors(l1)[0], b = hors(l1)[1], r1 = hors(l1)[2], r2 = hors(l1)[3];
+    preter(a, l1, h1, 4000); preter(b, l1, h2, 2900);
+    r1.salary = 2800; r2.salary = 2200;
+    caps.set(l1.id, aiRosterPayroll(l1) + 3000);
+    limites.set(h1.id, aiRosterPayroll(h1) - 4000);
+    aiRosterPriority = (c, p) => p.id === r1.id ? -100 : p.id === r2.id ? -90 : 100;
     ${semaine0}`);
 
 // 300 états tirés au hasard (graine fixe), départs pour faire de la place permis : l'issue réelle n'est jamais pire que
@@ -141,17 +200,21 @@ const HASARD = drapeau => cadre(`
       couverture.groupes.add(Math.max(0, ...six.map(groupe)));
       for (const c of six) {
         const horsPrets = aiRosterPayroll(c) - c.players.filter(p => choisis.includes(p.id)).reduce((n, p) => n + p.salary, 0);
-        caps.set(c.id, horsPrets + 1000 * alea(25) - 1000 * alea(10)); limites.set(c.id, horsPrets + 1000 * alea(25));
+        const forme = hors(c).find(p => !choisis.includes(p.id)), credit = 500 * alea(6), plafond = horsPrets + 1000 * alea(25) - 1000 * alea(10);
+        caps.set(c.id, cc => plafond - (cc.players.some(p => p.id === forme.id) ? 0 : credit)); limites.set(c.id, horsPrets + 1000 * alea(25));
       }
       for (const c of six) if (alea(2)) hors(c).filter(p => !choisis.includes(p.id))[0].salary = 1000 * (4 + alea(20));
       S.season++;
-      const { over, ...main } = nativeClubDirections._internal.mainLoanOutcome();
+      const { clubs: _c, over: _o, ...main } = nativeClubDirections._internal.mainLoanOutcome();
+      const mainClubs = mainRef();
+      const avantIds = new Map(six.map(c => [c.id, new Set(c.players.map(p => p.id))]));
+      const pretes = new Set(S.clubDirections.loans.filter(l => l.until < S.season).map(l => l.playerId));
       ${drapeau == null ? 'delete globalThis.nativeReglesMarcheJournal;' : `globalThis.nativeReglesMarcheJournal = ${drapeau};`}
       try {
         const plan = nativeClubDirections.planLoanReturns(S.season - 1);
         if (nativeClubDirections._internal.planOutcome(plan).ruptures < main.ruptures) plans++;
         const reel = mesurer(() => nativeClubDirections._internal.returnLoans());
-        if (!pasPire(reel, main)) pires++;
+        if (!pasPire(reel, main) || !pasPireClubs(finaux(avantIds, pretes), mainClubs)) pires++;
         if (JSON.stringify(reel) !== JSON.stringify(main)) ecarts++;
       } finally { delete globalThis.nativeReglesMarcheJournal; }
       S.season--;
@@ -167,7 +230,8 @@ try {
     ${drapeau == null ? 'delete globalThis.nativeReglesMarcheJournal;' : `globalThis.nativeReglesMarcheJournal = ${drapeau};`}
     try { return JSON.stringify(${code}); } finally { delete globalThis.nativeReglesMarcheJournal; }
   })()`));
-  for (const [nom, code] of Object.entries({ credit: CREDIT, remplacant: REMPLACANT, deux: DEUX, forme: FORME })) {
+  for (const [nom, code] of Object.entries({ credit: CREDIT, remplacant: REMPLACANT, deux: DEUX, forme: FORME,
+    depassement: DEPASSEMENT, deuxFormes: DEUX_FORMES, hote: HOTE, departs: DEPARTS })) {
     r[nom] = lancer(code);
     r[nom + 'Main'] = lancer(code, 1);
   }
@@ -181,13 +245,15 @@ try {
 const pasPire = (a, b) => a.ruptures !== b.ruptures ? a.ruptures < b.ruptures : a.retours !== b.retours ? a.retours > b.retours : a.departs <= b.departs;
 
 for (const [nom, titre] of [['credit', 'Crédit de formation au retour'], ['remplacant', 'Retour et remplaçant libérable'],
-  ['deux', 'Deux prêts liés, un seul prêteur peut faire de la place'], ['forme', 'Formé libérable et crédit de formation']]) {
+  ['deux', 'Deux prêts liés, un seul prêteur peut faire de la place'], ['forme', 'Formé libérable et crédit de formation'],
+  ['depassement', 'Dépassement aggravé (R-retours-pret-4)'], ['deuxFormes', 'Deux formés libérés'],
+  ['hote', 'Hôte qui perd son crédit'], ['departs', 'Départs pour faire de la place']]) {
   test(titre + ' : jamais pire que main, aucune prime à la semaine 0', () => {
     const x = r[nom];
     assert.ok(pasPire(x.reel, x.main), JSON.stringify(x));
     assert.equal(x.cashStable, true);
     assert.equal(x.intact, true, 'copies sans effet sur S');
-    assert.deepEqual(x.depasse.filter(id => !x.mainOver.includes(id)), [], 'aucun club au-dessus de son plafond final là où main ne l’est pas');
+    assert.equal(x.clubsPasPires, true, 'par club : dépassements du plafond et de la limite finaux, départs, au plus ceux de main');
     // Copie fidèle : les retours de main exécutés (drapeau 1) donnent l'issue calculée sur la copie.
     assert.deepEqual(r[nom + 'Main'].reel, r[nom + 'Main'].main);
   });
@@ -199,7 +265,7 @@ test('Deux prêts liés : aucune rupture évitable, comme main ; le prêté lib�
 });
 
 test('Formé libérable : main prolonge le second prêt, aucun plafond dépassé', () => {
-  assert.deepEqual(r.forme.depasse, []);
+  assert.ok(Object.values(r.forme.clubsFinaux).every(c => c.cap === 0), JSON.stringify(r.forme.clubsFinaux));
   assert.deepEqual(r.forme.reel, r.forme.main);
 });
 
