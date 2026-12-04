@@ -30,13 +30,13 @@ const JOURS_GRILLE := ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
 ## Durée d'affichage du motif d'arrêt avant l'effacement (secondes).
 const VERDICT_SECONDS := 2.4
 ## Taille de référence de la fenêtre (mise à l'échelle de l'écran ; plancher de lecture 12 px réels à 1280×720).
-const BASE := Vector2(1100, 660)
-const GAUCHE := 330.0
+const BASE := Vector2(935, 561)
+const GAUCHE := 280.0
 const PLUS_PETIT := 14
 const MAX_MESSAGES := 12
 ## Affiche du prochain match : blasons (px de la fenêtre, ≥ 40 px réels à 1280×720) et largeur d'une colonne de club.
-const BLASON_AFFICHE := 84
-const COLONNE_AFFICHE := 100
+const BLASON_AFFICHE := 68
+const COLONNE_AFFICHE := 84
 ## Visage ou icône de l'expéditeur d'un courrier ; blasons de l'actualité et des cases de match du calendrier.
 const AVATAR := 34
 const BLASON_ACTU := 34
@@ -166,10 +166,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	card.name = "ContinueProgressCard"
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.PANNEAU, Charte.RAYON_PANNEAU, 14))
+	card.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.PANNEAU, Charte.RAYON_PANNEAU, 10))
 	add_child(card)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", 8)
 	card.add_child(col)
 	# En-tête : TRAITEMENT et la croix.
 	var head := HBoxContainer.new()
@@ -180,7 +180,7 @@ func _ready() -> void:
 	head.add_child(kicker)
 	for b: Button in [stop_button, close_button]:
 		b.text = "✕"
-		b.custom_minimum_size = Vector2(36, 36)
+		b.custom_minimum_size = Vector2(30, 30)
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", Charte.TEXTE)
@@ -201,7 +201,7 @@ func _ready() -> void:
 	close_button.pressed.connect(dismiss)
 	close_button.hide()
 	var body := HBoxContainer.new()
-	body.add_theme_constant_override("separation", 14)
+	body.add_theme_constant_override("separation", 10)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(body)
 	body.add_child(_colonne_gauche())
@@ -217,11 +217,11 @@ func _ready() -> void:
 func _colonne_gauche() -> Control:
 	var left := VBoxContainer.new()
 	left.custom_minimum_size = Vector2(GAUCHE, 0)
-	left.add_theme_constant_override("separation", 10)
+	left.add_theme_constant_override("separation", 6)
 	# Carte dorée du prochain match (le seul aplat doré de la fenêtre).
 	_sheet.name = "ContinueProgressSheet"
 	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sheet.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.OR, Charte.RAYON_CARTE, 14))
+	_sheet.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.OR, Charte.RAYON_CARTE, 10))
 	left.add_child(_sheet)
 	var sheet := VBoxContainer.new()
 	sheet.add_theme_constant_override("separation", 6)
@@ -240,7 +240,7 @@ func _colonne_gauche() -> Control:
 	sheet.add_child(_next_box)
 	var affiche := HBoxContainer.new()
 	affiche.name = "ContinueProgressPoster"
-	affiche.add_theme_constant_override("separation", 4)
+	affiche.add_theme_constant_override("separation", 2)
 	_next_box.add_child(affiche)
 	for cote: String in ["Home", "", "Away"]:
 		if cote.is_empty():
@@ -290,7 +290,7 @@ func _colonne_gauche() -> Control:
 	_next_logo.add_child(trophee)
 	_style_label(_next_comp, "", 15, Charte.ENCRE, Charte.TEXTE)
 	_next_comp.name = "ContinueProgressNextCompetition"
-	_next_comp.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_next_comp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_next_comp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_next_comp.custom_minimum_size = Vector2(60, 0)
 	comp.add_child(_next_comp)
@@ -311,7 +311,7 @@ func _colonne_gauche() -> Control:
 	# Nouveaux messages.
 	_messages_box.name = "ContinueProgressMessages"
 	_messages_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_messages_box.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.PANNEAU_2, Charte.RAYON_CARTE, 12))
+	_messages_box.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.PANNEAU_2, Charte.RAYON_CARTE, 8))
 	left.add_child(_messages_box)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
@@ -333,24 +333,24 @@ func _colonne_gauche() -> Control:
 func _colonne_droite() -> Control:
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_theme_constant_override("separation", 12)
+	right.add_theme_constant_override("separation", 8)
 	# Actualité illustrée.
 	_actu.name = "ContinueProgressNews"
 	_actu.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.PANNEAU_2, Charte.RAYON_CARTE, 0))
 	right.add_child(_actu)
 	var actu := HBoxContainer.new()
-	actu.add_theme_constant_override("separation", 18)
+	actu.add_theme_constant_override("separation", 12)
 	_actu.add_child(actu)
 	_actu_image.name = "ContinueProgressNewsImage"
 	_actu_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_actu_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_actu_image.custom_minimum_size = Vector2(300, 230)
+	_actu_image.custom_minimum_size = Vector2(240, 185)
 	_actu_image.clip_contents = true
 	_actu_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	actu.add_child(_actu_image)
 	var texte := VBoxContainer.new()
 	texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	texte.add_theme_constant_override("separation", 10)
+	texte.add_theme_constant_override("separation", 6)
 	actu.add_child(texte)
 	var marge := Control.new()
 	marge.custom_minimum_size = Vector2(0, 6)
@@ -359,13 +359,13 @@ func _colonne_droite() -> Control:
 	_actu_title.name = "ContinueProgressNewsTitle"
 	_actu_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_actu_title.max_lines_visible = 3
-	_actu_title.custom_minimum_size = Vector2(380, 0)
+	_actu_title.custom_minimum_size = Vector2(340, 0)
 	texte.add_child(_actu_title)
 	_style_label(_actu_chapeau, "", 16, Charte.IVOIRE_2, Charte.TEXTE)
 	_actu_chapeau.name = "ContinueProgressNewsLead"
 	_actu_chapeau.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_actu_chapeau.max_lines_visible = 2
-	_actu_chapeau.custom_minimum_size = Vector2(380, 0)
+	_actu_chapeau.custom_minimum_size = Vector2(340, 0)
 	texte.add_child(_actu_chapeau)
 	var vide := Control.new()
 	vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -388,7 +388,9 @@ func _colonne_droite() -> Control:
 		var nom: Label = _actu_club if i == 0 else _actu_club_2
 		_style_label(nom, "", 15, Charte.IVOIRE, Charte.TITRE_GRAS)
 		nom.name = "ContinueProgressNewsClub" if i == 0 else "ContinueProgressNewsClub2"
-		nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		# Nom long : sur deux lignes plutôt que coupé par « … ».
+		nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nom.add_theme_constant_override("line_spacing", -2)
 		nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		nom.custom_minimum_size = Vector2(40, 0)
 		clubs.add_child(nom)
@@ -408,7 +410,7 @@ func _colonne_droite() -> Control:
 	var cal := PanelContainer.new()
 	cal.name = "ContinueProgressCalendar"
 	cal.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cal.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.PANNEAU_2, Charte.RAYON_CARTE, 12))
+	cal.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.PANNEAU_2, Charte.RAYON_CARTE, 8))
 	right.add_child(cal)
 	var cbox := VBoxContainer.new()
 	cbox.add_theme_constant_override("separation", 6)
@@ -848,36 +850,41 @@ func _ligne_message(c: Dictionary) -> Control:
 	var expe := Label.new()
 	_style_label(expe, str(c.get("expediteur", "")), 14, Charte.IVOIRE_2, Charte.TEXTE)
 	expe.name = "ContinueProgressMessageSender"
-	expe.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	expe.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	expe.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	expe.custom_minimum_size = Vector2(60, 0)
-	haut.add_child(expe)
+	# Pastille de catégorie et heure en haut ; expéditeur et sujet sur toute la largeur, à la ligne plutôt que « … ».
 	var cat := str(c.get("categorieLabel", ""))
 	if not cat.is_empty():
 		var couleur: Color = COULEURS_CATEGORIE.get(str(c.get("categorie", "")), Charte.IVOIRE_2)
 		var pastille := PanelContainer.new()
 		pastille.name = "ContinueProgressMessageCategory"
 		pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pastille.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pastille.add_theme_stylebox_override("panel", Charte.style_pilule(Color(couleur, 0.14), couleur, 7, 0))
 		var l := Label.new()
 		_style_label(l, cat, 14, couleur, Charte.TEXTE)
 		pastille.add_child(l)
 		haut.add_child(pastille)
-	var bas := HBoxContainer.new()
-	bas.add_theme_constant_override("separation", 8)
-	v.add_child(bas)
-	var sujet := Label.new()
-	_style_label(sujet, str(c.get("sujet", "")), 16, Charte.IVOIRE, Charte.TEXTE)
-	sujet.name = "ContinueProgressMessageTitle"
-	sujet.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	sujet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sujet.custom_minimum_size = Vector2(60, 0)
-	bas.add_child(sujet)
+		var vide := Control.new()
+		vide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		haut.add_child(vide)
+		v.add_child(expe)
+	else: haut.add_child(expe)
 	var h := str(c.get("heure", ""))
 	var heure := Label.new()
 	_style_label(heure, h if h.length() == 5 else "", 15, Charte.IVOIRE, Charte.TITRE_GRAS)
 	heure.name = "ContinueProgressMessageHour"
-	bas.add_child(heure)
+	haut.add_child(heure)
+	var sujet := Label.new()
+	_style_label(sujet, str(c.get("sujet", "")), 16, Charte.IVOIRE, Charte.TEXTE)
+	sujet.name = "ContinueProgressMessageTitle"
+	sujet.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sujet.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	sujet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sujet.custom_minimum_size = Vector2(60, 0)
+	v.add_child(sujet)
 	return ligne
 
 

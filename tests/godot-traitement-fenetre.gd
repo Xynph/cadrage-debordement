@@ -140,12 +140,14 @@ func run() -> void:
 	check(g != null and not g.visible, "Gabi ne revient pas pendant l'avance")
 	check(sans_ligne_arret(fenetre), "Partie neuve, 1280 : pas de ligne « Arrêt prévu » pendant l'avance (« %s »)" % fenetre.detail.text)
 	capture(dossier, "gabi-avance-1280")
+	await taille_en_deux_ecrans(fenetre, "neuve-avance", dossier)
 	app.relacher()
 	await wait_idle()
 	await settle(2)
 	app.tranche_courte = false
 	check(fenetre.visible and g != null and not g.visible, "Arrivée : Gabi reste retiré tant que la fenêtre est ouverte")
 	verifier_motif(fenetre, "partie neuve")
+	await taille_en_deux_ecrans(fenetre, "neuve-arrivee", dossier)
 	(n(fenetre.card, "ContinueProgressClose") as Button).pressed.emit()
 	await gabi_revient("la croix d'arrivée")
 	capture(dossier, "gabi-apres-1280")
@@ -531,17 +533,82 @@ func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 				if liste.is_ancestor_of(l) and not defilement.get_global_rect().intersects(l.get_global_rect()): continue
 				if not liste.is_ancestor_of(l): check(r.grow(1.0).encloses(l.get_global_rect()), "%d : %s dans la fenêtre" % [taille.x, l.name])
 				check(float(l.get_theme_font_size("font_size")) * carte.scale.y >= 11.99, "%d : %s lisible" % [taille.x, l.name])
+			mesurer_carte(fenetre, "avance")
 			if not dossier.is_empty():
 				var image := root.get_texture().get_image()
 				var fichier := "%s/traitement-%d.png" % [dossier, taille.x]
 				check(image != null and image.save_png(fichier) == OK, "Capture pendant l'avance : " + fichier)
 		app.relacher()
 		await wait_idle()
+		await settle(2)
+		# Arrivée : même fenêtre, plus petite, rien de coupé, en 2560 puis en 1280.
+		if observee and fenetre.visible and not fenetre.running:
+			for taille: Vector2i in [Vector2i(2560, 1440), Vector2i(1280, 720)]:
+				root.size = taille
+				if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+				await settle(8)
+				mesurer_carte(fenetre, "arrivee")
+				capture(dossier, "traitement-arrivee-%d" % taille.x)
+		elif observee: check(false, "Arrivée de l'avance observée : fenêtre ouverte (%s)" % fenetre.title.text)
 	check(observee, "Fenêtre observée pendant une avance")
 	app.tranche_courte = false
 	app.retenir = false
 	root.size = Vector2i(1920, 1080)
 	await settle(4)
+
+## Fenêtre plus petite (demande de Léo, 04/12) : taille affichée de la carte (taille × échelle) au plus 0,87 × celle d'avant
+## (mesurée sur le code du 04/12 avant réduction), centrée, et rien de coupé.
+const CARTE_AVANT := {
+	"neuve-avance-1280": Vector2(945, 567), "neuve-avance-2560": Vector2(1643, 986),
+	"neuve-arrivee-1280": Vector2(945, 567), "neuve-arrivee-2560": Vector2(1643, 986),
+	"avance-1280": Vector2(945, 567), "avance-2560": Vector2(1643, 986),
+	"arrivee-1280": Vector2(945, 567), "arrivee-2560": Vector2(1643, 986)}
+## Mesure et capture en 1280 puis en 2560, retour en 1280.
+func taille_en_deux_ecrans(fenetre: Control, quand: String, dossier: String) -> void:
+	var tailles: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1280, 720)]
+	for i in tailles.size():
+		root.size = tailles[i]
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(tailles[i])
+		await settle(8)
+		if i == 2: return
+		mesurer_carte(fenetre, quand)
+		capture(dossier, "%s-%d" % [quand, tailles[i].x])
+
+func mesurer_carte(fenetre: Control, quand: String) -> void:
+	var carte: Control = fenetre.card
+	var t := carte.size * carte.scale
+	var cle := "%s-%d" % [quand, root.size.x]
+	print("TAILLE_CARTE %s : %.0f x %.0f (dims %s, échelle %.3f, minimum %s)" % [cle, t.x, t.y, str(carte.size), carte.scale.x, str(carte.get_combined_minimum_size())])
+	var avant: Vector2 = CARTE_AVANT.get(cle, Vector2.ZERO)
+	check(avant != Vector2.ZERO and t.x <= avant.x * 0.87 and t.y <= avant.y * 0.87, "%s : fenêtre plus petite (%.0f x %.0f, avant %.0f x %.0f)" % [cle, t.x, t.y, avant.x, avant.y])
+	var centre := carte.position + t * 0.5
+	check(centre.distance_to(Vector2(root.size) * 0.5) <= 2.0, "%s : fenêtre centrée (%s)" % [cle, str(centre)])
+	rien_de_coupe(fenetre, cle)
+
+## Rien de coupé : textes à retour à la ligne visibles en entier, textes à « … » entiers, tout dans la carte, cases du
+## calendrier dans leur panneau.
+func rien_de_coupe(fenetre: Control, cle: String) -> void:
+	var carte: Control = fenetre.card
+	var r := carte.get_global_rect().grow(1.0)
+	var liste := n(carte, "ContinueProgressMessagesList")
+	var defilement := liste.get_parent() as Control
+	for l: Label in carte.find_children("*", "Label", true, false):
+		if not l.is_visible_in_tree() or l.text.is_empty() or l.is_queued_for_deletion(): continue
+		if liste.is_ancestor_of(l) and not defilement.get_global_rect().encloses(l.get_global_rect()): continue
+		check(r.encloses(l.get_global_rect()), "%s : %s dans la fenêtre" % [cle, l.name])
+		if l.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			check(l.get_visible_line_count() >= l.get_line_count(), "%s : %s visible en entier (%d/%d lignes : %s)" % [cle, l.name, l.get_visible_line_count(), l.get_line_count(), l.text])
+		elif l.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING:
+			var largeur := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+			check(largeur <= l.size.x + 0.5, "%s : %s sans « … » (%.0f / %.0f px : %s)" % [cle, l.name, largeur, l.size.x, l.text])
+	var cal := n(carte, "ContinueProgressCalendar")
+	var rc := cal.get_global_rect().grow(1.0)
+	for c: Node in n(carte, "ContinueProgressCalendarGrid").get_children():
+		if c is Control and str(c.name).begins_with("ContinueProgressDay_"):
+			var rcase := (c as Control).get_global_rect()
+			check(rc.encloses(rcase), "%s : case %s dans le calendrier" % [cle, c.name])
+			for e: Node in c.find_children("*", "Control", true, false):
+				if (e as Control).is_visible_in_tree(): check(rcase.grow(1.0).encloses((e as Control).get_global_rect()), "%s : %s entier dans sa case %s" % [cle, e.name, c.name])
 
 ## Image de l'expéditeur de la ligne de message dont le sujet est donné.
 func avatar_de(carte: Control, sujet: String) -> Control:
