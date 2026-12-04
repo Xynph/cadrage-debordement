@@ -17,9 +17,21 @@ test('Manuel, League One : impasse de quota et poste impossible ensemble, jamais
   // Le manager remplit toutes les places qu'il peut avec les pros disponibles (feuille hors quota).
   const pros = lire(jeu, '(()=>{const s=buildSheet(club());return [...s.lineup,...s.bench]})()');
   run(jeu, `S.lineup=${JSON.stringify(pros.slice(0, 15))};S.reserves=${JSON.stringify(pros.slice(15))};`);
-  run(jeu, `{const ids=CDWorldJapanQuota.registrationIds(S,club()),pris=new Set([...S.lineup,...S.reserves]);
-    const libres=club().players.filter(p=>!p.injury&&!(p.suspension>0)&&ids.has(p.id)&&!pris.has(p.id));
-    for(const [l,o] of [[S.lineup,0],[S.reserves,15]])for(let i=0;i<l.length;i++)if(!l[i]){const k=libres.findIndex(p=>o?benchEligible(p,i):slotEligible(p,i));if(k>=0)l[i]=libres.splice(k,1)[0].id;}}`);
+  // Par la composition du jeu (set_lineup), comme le manager : une place que les quotas de la League One refusent reste
+  // vide (une écriture directe dans la VM posait une feuille que le jeu refuse, relevée par le contrôle d'avant le coup
+  // d'envoi dès que la carrière est rouverte).
+  const libres = lire(jeu, `(()=>{const ids=CDWorldJapanQuota.registrationIds(S,club()),pris=new Set([...S.lineup,...S.reserves]);
+    return club().players.filter(p=>!p.injury&&!(p.suspension>0)&&ids.has(p.id)&&!pris.has(p.id)).map(p=>p.id)})()`);
+  // Seulement les choix que la composition accepte (poste, inscription, quotas) : un refus arrêterait cette carrière de
+  // test (modèle réduit, sans copie d'annulation).
+  const accepte = (slot, id) => lire(jeu, `(()=>{const p=player(${JSON.stringify(id)}),all=[...S.lineup,...S.reserves];all[${slot}]=p.id;
+    return (${slot}<15?slotEligible(p,${slot}):benchEligible(p,${slot}-15))&&CDWorldJapanQuota.nominations(S,club(),all.slice(0,15),all.slice(15),{partial:true})})()`);
+  for (const [slot, id] of feuille(jeu).entries()) {
+    if (id) continue;
+    const k = libres.findIndex(candidat => accepte(slot, candidat));
+    if (k >= 0) jeu.call('set_lineup', { slot, playerId: libres.splice(k, 1)[0] });
+  }
+  assert.ok(feuille(jeu).some(id => !id), 'des places restent ouvertes (poste impossible, quotas)');
   run(jeu, TEMOIN_MESSAGES);
   const statut = jeu.call('snapshot').meta.feuille;
   assert.equal(statut.complete, true, 'impasse de quota : feuille déclarée complète');
