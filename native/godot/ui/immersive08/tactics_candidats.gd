@@ -234,7 +234,11 @@ static func _ligne(app: Control, parent: Control, rang: int, person: Dictionary,
 	bouton.add_child(portrait)
 	D.place(portrait, Rect2(colonnes.name[0], 3, 27, 27))
 	Carte.lier(app, portrait, id, "squad")
-	Kit.nom(app, bouton, Rect2(colonnes.name[0] + 36, 3, colonnes.name[1] - 40, 27), str(person.get("name", "")), id, "TacticsCandidateName_" + id.validate_node_name(), encre)
+	# Nom à la largeur de son texte, (i) juste après : la place du (i) (icône + écart, en pixels réels) est gardée dans la
+	# colonne Joueur, jamais sur la colonne Postes (capture de la feuille de la sélection, 04/12/2026).
+	var nom_joueur := str(person.get("name", ""))
+	var place_nom := maxf(40.0, float(colonnes.name[1]) - 40.0 - (maxf(14.0, C.px(18)) + 8.0) / C.density)
+	Kit.nom(app, bouton, Rect2(colonnes.name[0] + 36, 3, minf(place_nom, Kit.largeur(nom_joueur, 18) + 6), 27), nom_joueur, id, "TacticsCandidateName_" + id.validate_node_name(), encre)
 	Kit.texte(bouton, colonnes.positions[0], 23, Selection.positions(person), Charte.IVOIRE_3 if gris else Charte.IVOIRE_2, colonnes.positions[1], 16)
 	var non_qualifie := str(s.texte) == "Non qualifié au poste"
 	# Note au poste en lettre + familiarité (les étoiles ont été rejetées par Léo le 21/11/2026, le chiffre le 24/11) ;
