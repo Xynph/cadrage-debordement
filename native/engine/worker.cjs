@@ -1142,7 +1142,7 @@ function createBridge(options={}){
      const mode=payload.mode??'common',databaseId=edition(mode),key=creationKey(mode),selected=packs.get(payload.id);
      if(payload.id!=='base'&&!selected)throw Error('Sélection indisponible.');
      if(selected&&selected.meta.databaseId!==databaseId)throw Error('Fichier incompatible avec cette édition.');
-     if(payload.id==='base'&&!compatiblePack(creation(mode),databaseId))return {id,ok:true,model:snapshot()};
+     if(payload.id==='base'&&creation(mode)!=='base'&&!compatiblePack(creation(mode),databaseId))return {id,ok:true,model:snapshot()};
      const prior=store[key];try{store[key]=payload.id;if(journal)fullSave();else persist();}catch(e){if(prior===undefined)delete store[key];else store[key]=prior;throw e;}
      return {id,ok:true,model:snapshot()};
     }

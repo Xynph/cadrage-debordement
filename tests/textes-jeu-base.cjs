@@ -36,7 +36,7 @@ const textesFichiersNeutres = new Set([
   'Cette carrière ne prend pas en charge les fichiers personnalisés.',
   'Le fichier personnalisé devient disponible pour tes prochaines carrières.',
 ]);
-const phraseCredits = 'Les clubs, joueurs, staffs et compétitions du jeu de base sont fictifs. Capacités, salaires et finances relèvent de la simulation et ne sont pas officiels.';
+const phraseCredits = 'Les clubs, joueurs, staffs et compétitions du jeu de base sont des créations du jeu. Capacités, salaires et finances relèvent de la simulation et ne sont pas officiels.';
 const phraseCreditsImport = 'Les fichiers importés par le joueur restent séparés du jeu de base et sous sa responsabilité.';
 const credits = 'native/godot/legal/credits.json';
 const extensions = new Set(['.gd', '.tscn', '.tres', '.json', '.cjs', '.js', '.csv', '.po', '.pot', '.html', '.css', '.txt', '.md', '.cfg', '.godot', '.svg']);
@@ -321,7 +321,7 @@ for (const fichier of new Set(sources)) {
     }
   }
 }
-assert.ok(fs.readFileSync(path.join(racine, credits), 'utf8').includes(JSON.stringify(phraseCredits)), 'les Crédits disent que le jeu de base est fictif');
+assert.ok(fs.readFileSync(path.join(racine, credits), 'utf8').includes(JSON.stringify(phraseCredits)), 'les Crédits disent que le jeu de base est une création');
 assert.ok(fs.readFileSync(path.join(racine, credits), 'utf8').includes(JSON.stringify(phraseCreditsImport)), 'les Crédits précisent la responsabilité du joueur pour les fichiers importés');
 assert.deepEqual([...ecarts], [], 'formulations interdites dans les textes du jeu de base');
 console.log(`Textes du jeu de base : ${new Set(sources).size} fichiers contrôlés PASS`);
