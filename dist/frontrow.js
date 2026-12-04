@@ -155,7 +155,7 @@ function reconcileFrontRow(l,side,prepare=false){
  }
  const uncontested=[0,1,2].some(slot=>!sh.on[slot]||!frontAvailable(l,side,sh.on[slot])||!slotEligible(matchPlayer(l,side,sh.on[slot]),slot));
  if(uncontested!==f.uncontested){
-  const carence=frontCardReduction(l,f)?'carence en première ligne. Les mêlées deviennent non disputées ; la réduction supplémentaire d’effectif s’applique.':'carence en première ligne. Les mêlées deviennent non disputées.';
+  const carence=!banc||frontCardReduction(l,f)?'carence en première ligne. Les mêlées deviennent non disputées ; la réduction supplémentaire d’effectif s’applique.':'carence en première ligne. Les mêlées deviennent non disputées.';
   addEvent(l,`${S.clubs[l.pair[side]].abbr} : ${uncontested?carence:'une première ligne qualifiée est disponible. Les mêlées peuvent de nouveau être disputées.'}`,'card');
  }
  f.uncontested=uncontested;
