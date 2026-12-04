@@ -1,0 +1,2 @@
+ACCUEIL_DA {"captures":["accueil-premiere-fois","accueil-credits","accueil-parametres-1280x720","accueil-identites-packs-1280x720","accueil-parametres-1920x1080","accueil-identites-packs-1920x1080","accueil-fichier-actif-1920x1080","accueil-reprise","accueil-credits"],"checks":280,"failures":["Le titre libre s'affiche avec le vocabulaire de la personnalisation"]}
+FAIL: Le titre libre s'affiche avec le vocabulaire de la personnalisation

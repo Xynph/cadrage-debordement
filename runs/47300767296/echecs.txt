@@ -1,0 +1,2 @@
+== captures fichier actif (code 1)
+FAIL: Le titre libre s'affiche avec le vocabulaire de la personnalisation
