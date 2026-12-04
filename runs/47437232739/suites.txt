@@ -1,0 +1,10 @@
+tests/feuille-fm-7.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/banc-carriere-neuve-regle-trois.cjs
+tests/reprise-journal-banc-marque.cjs
+tests/reprise-journal-banc-mele.cjs
+tests/reprise-journal-banc-mele-strict.cjs
+tests/reprise-journal-banc-non-marque.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/sauvegarde-journal-monde.cjs
