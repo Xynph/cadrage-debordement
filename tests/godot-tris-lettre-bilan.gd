@@ -207,8 +207,8 @@ func attendu(liste: Array, par_crans: bool) -> Array:
 			var ca: int = lettres(a).crans
 			var cb: int = lettres(b).crans
 			if ca != cb: return ca > cb
-			var na := str(a.name).to_lower()
-			var nb := str(b.name).to_lower()
+			var na := Notation.cle_nom(str(a.name))
+			var nb := Notation.cle_nom(str(b.name))
 			if na != nb: return na < nb
 			return str(a.id) < str(b.id))
 	else:

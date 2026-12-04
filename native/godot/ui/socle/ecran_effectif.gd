@@ -378,7 +378,7 @@ func _construire() -> void:
 	tableau.colonnes = _colonnes(int(etat.vue))
 	tableau.tri_colonne = str(etat.tri)
 	tableau.tri_decroissant = bool(etat.decroissant)
-	tableau.depart = func(j: Dictionary) -> String: return str(j.get("name", ""))
+	tableau.depart = func(j: Dictionary) -> String: return load("res://ui/notation_staff.gd").cle_nom(j)
 	tableau.ligne_choisie.connect(func(joueur: Dictionary):
 		app.selected_player = str(joueur.id))
 	tableau.ligne_activee.connect(func(joueur: Dictionary):

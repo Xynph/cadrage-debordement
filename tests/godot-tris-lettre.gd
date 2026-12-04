@@ -17,6 +17,7 @@ var Socle: Script = load("res://ui/immersive08/academy_socle.gd")
 var Onglets: Script = load("res://ui/immersive08/centre_onglets.gd")
 var Visuel: Script = load("res://ui/immersive08/centre_visuel.gd")
 var Youth: Script = load("res://ui/youth_development_view.gd")
+var Plan: Script = load("res://ui/immersive08/planificateur.gd")
 var app: Control
 var echecs: Array[String] = []
 var controles := 0
@@ -44,13 +45,13 @@ func attendre(commande: String) -> void:
 func rang(p: Dictionary, champ: String, notre: bool) -> float:
 	return Notation.rang_tri(p, champ, notre, app.model)
 
-## Une liste est « sur la lettre affichée » quand chaque voisin respecte : rang décroissant, puis nom croissant.
+## Une liste est « sur la lettre affichée » quand chaque voisin respecte : rang décroissant, puis nom de famille (puis nom complet) croissant.
 ## `rangs` : rang de chaque ligne ; `noms` : nom affiché. Renvoie les premiers écarts.
 func ecarts_ordre(rangs: Array, noms: Array) -> Array[String]:
 	var ecarts: Array[String] = []
 	for i in range(1, rangs.size()):
 		if float(rangs[i]) > float(rangs[i - 1]): ecarts.append("%s (%s) après %s (%s)" % [noms[i], str(rangs[i]), noms[i - 1], str(rangs[i - 1])])
-		elif float(rangs[i]) == float(rangs[i - 1]) and str(noms[i]).to_lower() < str(noms[i - 1]).to_lower(): ecarts.append("à lettre égale %s avant %s" % [noms[i - 1], noms[i]])
+		elif float(rangs[i]) == float(rangs[i - 1]) and Notation.cle_nom(str(noms[i])) < Notation.cle_nom(str(noms[i - 1])): ecarts.append("à lettre égale %s avant %s" % [noms[i - 1], noms[i]])
 	return ecarts
 
 func verifier_ordre(titre: String, rangs: Array, noms: Array, minimum := 5) -> void:
@@ -363,6 +364,31 @@ func divers() -> void:
 	jeunes.free()
 
 # --- 9. Recrutement : couleur de la cellule Niveau = couleur de la lettre affichée -------------------------------------
+## Formation (liste par potentiel montré) et Planificateur (ordre par poste) : à lettre égale, le NOM, jamais l'identifiant.
+func departages_formation_plan() -> void:
+	var liste: Array = (app.model.squad as Array).duplicate()
+	liste.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Socle._potential_before(a, b))
+	var rangs: Array = liste.map(func(p: Dictionary) -> float: return rang(p, "potential", true))
+	var noms: Array = liste.map(func(p: Dictionary) -> String: return str(p.name))
+	var egalites := 0
+	for i in range(1, rangs.size()): if float(rangs[i]) == float(rangs[i - 1]): egalites += 1
+	verifier(egalites >= 3, "Formation : au moins 3 égalités de lettre de potentiel à départager (%d)" % egalites)
+	verifier_ordre("Formation, potentiel montré puis nom", rangs, noms)
+	var proj: Dictionary = Plan.projection(app.model, 0)
+	var comparees := 0
+	var ecarts: Array[String] = []
+	for o: Dictionary in Plan.ordres(proj):
+		var items: Array = o.liste
+		for i in range(1, items.size()):
+			var a: Dictionary = items[i - 1]
+			var b: Dictionary = items[i]
+			if float(a.rang) != float(b.rang) or int(a.niveau) != int(b.niveau): continue
+			comparees += 1
+			if Notation.cle_nom(a.e.p) > Notation.cle_nom(b.e.p): ecarts.append("%s avant %s" % [str(a.e.p.get("name", "")), str(b.e.p.get("name", ""))])
+	verifier(comparees >= 3, "Planificateur : au moins 3 égalités (lettre et familiarité) à départager (%d)" % comparees)
+	verifier(ecarts.is_empty(), "Planificateur : à lettre et familiarité égales, ordre du nom (%d écarts) : %s" % [ecarts.size(), " ; ".join(ecarts.slice(0, 4))])
+	print("TRIS_LETTRE Planificateur : %d égalités comparées, %d écarts" % [comparees, ecarts.size()])
+
 func recrutement_couleur() -> void:
 	app._navigate("Recrutement")
 	await poser(24)
@@ -483,6 +509,7 @@ func executer() -> void:
 	bureau()
 	await postes_et_fleche(joueur)
 	divers()
+	departages_formation_plan()
 	await recrutement_couleur()
 	effectif_serie()
 	if sortie != "" and DisplayServer.get_name() != "headless": await captures(joueur)

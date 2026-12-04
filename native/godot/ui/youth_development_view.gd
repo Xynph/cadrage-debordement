@@ -735,7 +735,6 @@ func _confirm_plan(person: Dictionary,plan: String,focus: Variant) -> void:
 
 static func _pourcent(value: Variant) -> String: return "%d %%" % roundi(float(value)*100)
 static func _decimal(value: Variant) -> String: return "%.2f" % float(value)
-## Sens de variation du Niveau (caché) : ▲ / ▼ / =, jamais l'écart chiffré.
 ## ▲ ▼ du Niveau depuis la référence suivie, d'après les LETTRES montrées (référence puis maintenant), jamais l'écart de
 ## la valeur cachée ; « = » si la lettre n'a pas bougé ou si la référence n'est pas connue.
 func _sens_niveau(person: Dictionary, baseline: Variant) -> String:

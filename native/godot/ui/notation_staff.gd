@@ -16,6 +16,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const K = preload("res://ui/player_knowledge_text.gd")
 const Familiarite = preload("res://ui/familiarite_poste.gd")
+const PersonName = preload("res://ui/person_name.gd")
 
 const LETTRES := ["E-", "E", "E+", "D-", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+", "S-", "S", "S+"]
 ## Palette validée par Léo : « - » sourd et sombre, lettre = couleur franche, « + » poussée à fond.
@@ -420,14 +421,20 @@ static func rang_tri(p: Dictionary, champ: String, notre: bool, model: Dictionar
 	var r: Variant = tri_champ(p, champ, notre, model)
 	return float(r) if r != null else -1.0
 
-## Départage à lettre égale (04/12/2026) : le nom, donnée affichée sur toutes les listes ; l'identifiant ne sert que de
-## dernier recours pour deux homonymes (ordre stable, jamais une valeur cachée). Vrai si `a` passe avant `b`.
+## Départage à lettre égale (04/12/2026) : le nom de famille, donnée affichée sur toutes les listes (seul nom montré
+## sur certaines), puis le nom complet ; l'identifiant ne sert que de dernier recours pour deux homonymes (ordre stable,
+## jamais une valeur cachée). Vrai si `a` passe avant `b`.
 static func nom_avant(a: Dictionary, b: Dictionary) -> bool:
-	# `name` partout, `nom` pour les joueurs connus de la recherche ciblée.
-	var na := str(a.get("name", a.get("nom", ""))).to_lower()
-	var nb := str(b.get("name", b.get("nom", ""))).to_lower()
+	var na := cle_nom(a)
+	var nb := cle_nom(b)
 	if na != nb: return na < nb
 	return str(a.get("id", "")) < str(b.get("id", ""))
+
+## Clé de départage par nom : patronyme puis nom complet, en minuscules. `name` partout, `nom` pour les joueurs connus
+## de la recherche ciblée ; accepte aussi un nom seul.
+static func cle_nom(p: Variant) -> String:
+	var nom := str(p.get("name", p.get("nom", ""))) if p is Dictionary else str(p)
+	return (PersonName.surname(nom) + " " + nom).to_lower()
 
 ## Ordre d'une liste triée sur une lettre montrée, la meilleure d'abord : rangs `ra` et `rb` (rang_tri), puis le nom.
 static func avant_lettre(ra: float, rb: float, a: Dictionary, b: Dictionary) -> bool:

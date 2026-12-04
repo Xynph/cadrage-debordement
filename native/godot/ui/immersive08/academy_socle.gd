@@ -239,10 +239,10 @@ func _portrait(parent: Node, p: Dictionary, rectangle: Rect2, _large: bool = fal
 		D.photo(parent, "player-%02d" % posmod(index, 16), rectangle)
 
 static func _potential_before(a: Dictionary, b: Dictionary) -> bool:
-	# Ordre de la lettre de potentiel montrée ; à lettre égale, identifiant (jamais le chiffre caché).
+	# Ordre de la lettre de potentiel montrée ; à lettre égale, le nom (jamais le chiffre caché).
 	var av: Variant = Notation.tri_champ(a, "potential", true)
 	var bv: Variant = Notation.tri_champ(b, "potential", true)
 	if av == null or bv == null:
 		if av != bv: return av != null
 	elif av != bv: return av > bv
-	return str(a.get("id", "")) < str(b.get("id", ""))
+	return Notation.nom_avant(a, b)
