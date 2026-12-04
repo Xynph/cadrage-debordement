@@ -1,0 +1,306 @@
+::group::tests/career-slots.cjs
+career-slots : ok
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=90.67 system_s=51.87 wall_s=119.64 cpu_pct=119% max_rss_kb=1929232
+PASS tests/career-slots.cjs (120 s)
+::endgroup::
+::group::tests/recherche-ciblee.cjs
+TAP version 13
+# Subtest: Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+ok 1 - Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+  ---
+  duration_ms: 1.999851
+  type: 'test'
+  ...
+# Subtest: Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+ok 2 - Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+  ---
+  duration_ms: 0.314036
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+ok 3 - Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+  ---
+  duration_ms: 229912.847528
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 229926.111195
+CD_CPU_PROFILE suite=tests/recherche-ciblee.cjs user_s=253.18 system_s=14.22 wall_s=230.54 cpu_pct=115% max_rss_kb=2726220
+PASS tests/recherche-ciblee.cjs (231 s)
+::endgroup::
+::group::tests/godot-composition-designations.cjs
+TAP version 13
+# Subtest: Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+ok 1 - Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+  ---
+  duration_ms: 26726.083583
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26733.692863
+CD_CPU_PROFILE suite=tests/godot-composition-designations.cjs user_s=30.08 system_s=2.61 wall_s=26.76 cpu_pct=122% max_rss_kb=1657784
+PASS tests/godot-composition-designations.cjs (26 s)
+::endgroup::
+::group::tests/godot-navigation-carriere-robuste.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NAVIGATION CARRIÈRE · 0 échec(s)
+Preuves navigation carrière · /tmp/tmp.LyG6gGDB3s/suite.HF5Msc/rl27-navigation-carriere-KHXv8m
+CD_CPU_PROFILE suite=tests/godot-navigation-carriere-robuste.cjs user_s=77.35 system_s=5.09 wall_s=67.28 cpu_pct=122% max_rss_kb=2037556
+PASS tests/godot-navigation-carriere-robuste.cjs (68 s)
+::endgroup::
+::group::tests/godot-niveau-adverse-reponse.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NIVEAU_ADVERSE_REPONSE : 0 échec(s)
+Journal Godot : /tmp/tmp.LyG6gGDB3s/suite.6BtoAh/cd-niveau-adverse-reponse-Yhzd5n/godot.log
+TAP version 13
+# Subtest: Entraînement : le dialogue de niveau reste utilisable après la séance
+ok 1 - Entraînement : le dialogue de niveau reste utilisable après la séance
+  ---
+  duration_ms: 30179.512486
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30187.319214
+CD_CPU_PROFILE suite=tests/godot-niveau-adverse-reponse.cjs user_s=34.69 system_s=2.61 wall_s=30.22 cpu_pct=123% max_rss_kb=1564192
+PASS tests/godot-niveau-adverse-reponse.cjs (30 s)
+::endgroup::
+::group::tests/godot-prolongation-attente.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROLONGATION ATTENTE MOTEUR · snapshot
+PROLONGATION ATTENTE MOTEUR · new_career
+PROLONGATION ATTENTE MOTEUR · set_delegation
+PROLONGATION ATTENTE MOTEUR · extend_contract
+PROLONGATION_ATTENTE : 0 échec(s)
+Journal Godot : /tmp/tmp.LyG6gGDB3s/suite.iFp4hc/cd-prolongation-attente-x08ct7/godot.log
+TAP version 13
+# Subtest: Effectif : prolongation utilisable après la réponse de délégation
+ok 1 - Effectif : prolongation utilisable après la réponse de délégation
+  ---
+  duration_ms: 37041.774214
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37049.420005
+CD_CPU_PROFILE suite=tests/godot-prolongation-attente.cjs user_s=43.15 system_s=2.92 wall_s=37.08 cpu_pct=124% max_rss_kb=1589500
+PASS tests/godot-prolongation-attente.cjs (37 s)
+::endgroup::
+::group::tests/godot-recherche-ciblee-envoi.cjs
+TAP version 13
+# Subtest: Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+ok 1 - Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+  ---
+  duration_ms: 207603.940957
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 207611.717611
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-envoi.cjs user_s=246.23 system_s=19.96 wall_s=207.64 cpu_pct=128% max_rss_kb=2104696
+PASS tests/godot-recherche-ciblee-envoi.cjs (208 s)
+::endgroup::
+::group::tests/godot-staff-reponse-contrat.cjs
+TAP version 13
+# Subtest: Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+ok 1 - Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+  ---
+  duration_ms: 67242.258911
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67251.568081
+CD_CPU_PROFILE suite=tests/godot-staff-reponse-contrat.cjs user_s=78.38 system_s=6.64 wall_s=67.74 cpu_pct=125% max_rss_kb=1378768
+PASS tests/godot-staff-reponse-contrat.cjs (67 s)
+::endgroup::
+::group::tests/deepen-staff-transport-ui.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DEEPEN_STAFF_TRANSPORT_UI: 0 échec(s)
+Preuve staff : /tmp/tmp.LyG6gGDB3s/suite.LpuMIJ/cd-staff-real-ui-3oPICI
+TAP version 13
+# Subtest: Staff : pannes de transport et accusés de réception vérifiés
+ok 1 - Staff : pannes de transport et accusés de réception vérifiés
+  ---
+  duration_ms: 536.858072
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 544.403021
+CD_CPU_PROFILE suite=tests/deepen-staff-transport-ui.cjs user_s=0.39 system_s=0.07 wall_s=0.58 cpu_pct=80% max_rss_kb=133956
+PASS tests/deepen-staff-transport-ui.cjs (1 s)
+::endgroup::
+::group::tests/godot-disquette-sauvegarde.cjs
+TAP version 13
+# Subtest: Disquette de sauvegarde : délai, minimum, échec en rouge, jamais bloquante
+ok 1 - Disquette de sauvegarde : délai, minimum, échec en rouge, jamais bloquante
+  ---
+  duration_ms: 3416.994498
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3424.709164
+CD_CPU_PROFILE suite=tests/godot-disquette-sauvegarde.cjs user_s=0.19 system_s=0.03 wall_s=3.45 cpu_pct=6% max_rss_kb=107852
+PASS tests/godot-disquette-sauvegarde.cjs (3 s)
+::endgroup::
+::group::tests/godot-training-week-clicks.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TRAINING WEEK CLICKS : 119 contrôles ; 0 échec(s)
+Preuves clics semaine : /tmp/tmp.LyG6gGDB3s/suite.jjTpxr/cd-training-week-1rpzJ5
+TAP version 13
+# Subtest: Entraînement › Semaine : chaque pièce ajoutée aux cartes ouvre sa destination
+ok 1 - Entraînement › Semaine : chaque pièce ajoutée aux cartes ouvre sa destination
+  ---
+  duration_ms: 37243.74041
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37251.291561
+CD_CPU_PROFILE suite=tests/godot-training-week-clicks.cjs user_s=39.72 system_s=2.74 wall_s=37.28 cpu_pct=113% max_rss_kb=1648780
+PASS tests/godot-training-week-clicks.cjs (38 s)
+::endgroup::
+::group::tests/godot-ecrans-choix-robustesse.cjs
+TAP version 13
+# Subtest: Mission en double, file « À faire » et absents du Club en carrière Monde
+ok 1 - Mission en double, file « À faire » et absents du Club en carrière Monde
+  ---
+  duration_ms: 54085.975499
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54093.609154
+CD_CPU_PROFILE suite=tests/godot-ecrans-choix-robustesse.cjs user_s=62.54 system_s=3.29 wall_s=54.12 cpu_pct=121% max_rss_kb=1628308
+PASS tests/godot-ecrans-choix-robustesse.cjs (54 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 51844.445782
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51852.201814
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=59.63 system_s=2.88 wall_s=51.88 cpu_pct=120% max_rss_kb=1651788
+PASS tests/godot-courrier-club.cjs (52 s)
+::endgroup::
+::group::tests/godot-bouton-rouge-courrier.cjs
+Bouton rouge et courrier Godot · 162 contrôles réussis
+TAP version 13
+# Subtest: Bouton rouge, convocation, compte rendu et match de sélection archivé
+ok 1 - Bouton rouge, convocation, compte rendu et match de sélection archivé
+  ---
+  duration_ms: 169313.970954
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 169321.389424
+CD_CPU_PROFILE suite=tests/godot-bouton-rouge-courrier.cjs user_s=350.14 system_s=16.91 wall_s=169.35 cpu_pct=216% max_rss_kb=1876400
+PASS tests/godot-bouton-rouge-courrier.cjs (169 s)
+::endgroup::
+::group::tests/godot-reception-da.cjs
+TAP version 13
+# Subtest: Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+ok 1 - Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+  ---
+  duration_ms: 43553.843383
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43561.714889
+CD_CPU_PROFILE suite=tests/godot-reception-da.cjs user_s=50.98 system_s=2.63 wall_s=43.59 cpu_pct=122% max_rss_kb=1644320
+PASS tests/godot-reception-da.cjs (44 s)
+::endgroup::
