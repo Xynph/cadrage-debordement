@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|ecrans-choix) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -182,6 +182,10 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     mkdir -p "$cap/comparateur"
     phase "captures comparateur de joueurs (Effectif, fiche joueur, marché ; 1440p et 720p)" captures-comparateur.log \
       env CD_COMPARATEUR_CAPTURE="$cap/comparateur" node --test tests/godot-comparateur-joueurs.cjs
+  fi
+  if veut ecrans-choix; then
+    mkdir -p "$cap/ecrans-choix"
+    phase "capture provisoire : 12 absents du Club (1280x720)" captures-ecrans-choix.log \n      env CD_ECRANS_CHOIX_CAPTURES="$cap/ecrans-choix" CD_GODOT_INTRO=0 CD_GODOT_GUIDE_MODULE_TEST=0 CD_NODE_EXECUTABLE="$(command -v node)" CD_GODOT_DATA_DIR="$(mktemp -d -t rl27-choix-profil-XXXXXX)" CD_GODOT_SEED=3 "$CD_GODOT_EXECUTABLE" --path native/godot --audio-driver Dummy --rendering-driver opengl3 --resolution 1280x720 --script "$root/tests/godot-ecrans-choix-robustesse.gd"
   fi
   if veut creation; then
     mkdir -p "$cap/creation"
