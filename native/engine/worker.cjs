@@ -1806,6 +1806,13 @@ function createBridge(options={}){
    if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
    try{return run(`(()=>{const s=typeof S==='undefined'?null:S;if(!s?.worldMode)return null;const f=(s.worldMode.fixtures||[]).find(f=>f.date==='${date}'&&(f.homeId===s.club||f.awayId===s.club));if(!f)return null;return nativeWorldSchedule(f,CDWorldCareer.edition(s).registry).kickoffLocal||null})()`);}catch{return null;}
   };
+  // Fenêtre Traitement : courriers du club arrivés depuis le début de l'avance, lus dans S sans projection, sans
+  // écriture ni tirage (club-mail.cjs recus), chacun avec son heure (horloge.cjs). Ni dans S ni au journal.
+  function courriersRecus(depuis){
+   if(typeof depuis!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(depuis))return [];
+   try{const liste=JSON.parse(run(`JSON.stringify((()=>{try{return nativeSystems.domain('clubMail').recus(typeof S==='undefined'?null:S,'${depuis}',30);}catch(e){return [];}})())`));
+    return Array.isArray(liste)?liste.map(m=>({...m,heure:horloge.heureCourrier(m)})):[];}catch{return [];}
+  }
   function courriersDu(model){const m=model?.clubLife?.clubMail?.mails;return Array.isArray(m)?m:[];}
   // Heures des courriers du club (stables) et heure courante dans le modèle rendu.
   // Les courriers eux-mêmes ne sont pas modifiés (leur empreinte reste celle d'avant) : leurs heures vont dans
@@ -1963,7 +1970,7 @@ function createBridge(options={}){
       // La décision regroupée fait partie des jours en mémoire : elle sera écrite avec eux (arrêt, fermeture ou
       // commande suivante), pas séparément entre deux tranches.
       if(current.absorbed&&pendingCommit===current.absorbed){pendingCommit=null;current.absorbed=null;}
-      advanceSession=current;return {id,ok:true,model:null,progress:{from:current.from,today,days:current.days,next:after.next,plan:continuer.plan(after,current.repriseDate,opts.ignorer)}};}
+      advanceSession=current;return {id,ok:true,model:null,progress:{from:current.from,today,days:current.days,next:after.next,plan:continuer.plan(after,current.repriseDate,opts.ignorer),messages:courriersRecus(current.from)}};}
      stop={kind:'limite',label:continuer.STOPS.limite.label,detail:'Avance interrompue après '+current.days+' jours sans événement.'};break;
     }
    }
