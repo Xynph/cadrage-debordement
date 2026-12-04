@@ -1,0 +1,13 @@
+::group::tests/zz-temoin-import.cjs
+ZZ club 0 reimport meme moteur ok
+ZZ club 0 apres Nouvelle carriere ok
+ZZ club 0 moteur neuf ok
+ZZ club 1 reimport meme moteur ok
+ZZ club 1 apres Nouvelle carriere ok
+ZZ club 1 moteur neuf ok
+ZZ club 29 reimport meme moteur REFUS Le fichier contient des données de carrière incohérentes.
+ZZ club 29 apres Nouvelle carriere REFUS Le fichier contient des données de carrière incohérentes.
+ZZ club 29 moteur neuf REFUS Le fichier contient des données de carrière incohérentes.
+CD_CPU_PROFILE suite=tests/zz-temoin-import.cjs user_s=108.03 system_s=74.26 wall_s=158.58 cpu_pct=114% max_rss_kb=1912328
+PASS tests/zz-temoin-import.cjs (159 s)
+::endgroup::
