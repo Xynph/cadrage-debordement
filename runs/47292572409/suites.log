@@ -1,0 +1,310 @@
+::group::tests/godot-accueil-da.cjs
+TAP version 13
+# Subtest: Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+  ---
+  duration_ms: 34400.174321
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34405.434204
+CD_CPU_PROFILE suite=tests/godot-accueil-da.cjs user_s=37.86 system_s=1.79 wall_s=34.43 cpu_pct=115% max_rss_kb=1550236
+PASS tests/godot-accueil-da.cjs (35 s)
+::endgroup::
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 56715.544865
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    CREATION_DA {"checks":570,"failures":["(2560, 1440) : lignes de palmarès et photo de ville visibles ensemble","(1920, 1080) : lignes de palmarès et photo de ville visibles ensemble","(1440, 900) : lignes de palmarès et photo de ville visibles ensemble","Sans données : les trois blocs disparaissent et Continuer reste utilisable","Le bouton ouvre le palmarès avant « ✕ »","Le bouton ouvre le palmarès avant « Échap »","Le bouton ouvre le palmarès avant « clic à côté »","Le bouton ouvre le palmarès avant « changement de club »","Le bouton ouvre le palmarès avant « changement d’écran »","Dossier chargé defi · (1920, 1080) : palmarès en lignes"]}
+    FAIL: (2560, 1440) : lignes de palmarès et photo de ville visibles ensemble
+    FAIL: (1920, 1080) : lignes de palmarès et photo de ville visibles ensemble
+    FAIL: (1440, 900) : lignes de palmarès et photo de ville visibles ensemble
+    FAIL: Sans données : les trois blocs disparaissent et Continuer reste utilisable
+    FAIL: Le bouton ouvre le palmarès avant « ✕ »
+    FAIL: Le bouton ouvre le palmarès avant « Échap »
+    FAIL: Le bouton ouvre le palmarès avant « clic à côté »
+    FAIL: Le bouton ouvre le palmarès avant « changement de club »
+    FAIL: Le bouton ouvre le palmarès avant « changement d’écran »
+    FAIL: Dossier chargé defi · (1920, 1080) : palmarès en lignes
+    
+    + actual - expected
+    
+    + [
+    +   '(2560, 1440) : lignes de palmarès et photo de ville visibles ensemble',
+    +   '(1920, 1080) : lignes de palmarès et photo de ville visibles ensemble',
+    +   '(1440, 900) : lignes de palmarès et photo de ville visibles ensemble',
+    +   'Sans données : les trois blocs disparaissent et Continuer reste utilisable',
+    +   'Le bouton ouvre le palmarès avant « ✕ »',
+    +   'Le bouton ouvre le palmarès avant « Échap »',
+    +   'Le bouton ouvre le palmarès avant « clic à côté »',
+    +   'Le bouton ouvre le palmarès avant « changement de club »',
+    +   'Le bouton ouvre le palmarès avant « changement d’écran »',
+    +   'Dossier chargé defi · (1920, 1080) : palmarès en lignes'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: '(2560, 1440) : lignes de palmarès et photo de ville visibles ensemble'
+    1: '(1920, 1080) : lignes de palmarès et photo de ville visibles ensemble'
+    2: '(1440, 900) : lignes de palmarès et photo de ville visibles ensemble'
+    3: 'Sans données : les trois blocs disparaissent et Continuer reste utilisable'
+    4: 'Le bouton ouvre le palmarès avant « ✕ »'
+    5: 'Le bouton ouvre le palmarès avant « Échap »'
+    6: 'Le bouton ouvre le palmarès avant « clic à côté »'
+    7: 'Le bouton ouvre le palmarès avant « changement de club »'
+    8: 'Le bouton ouvre le palmarès avant « changement d’écran »'
+    9: 'Dossier chargé defi · (1920, 1080) : palmarès en lignes'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56721.338273
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=35.34 system_s=1.30 wall_s=56.75 cpu_pct=64% max_rss_kb=1185280
+::error file=tests/godot-creation-da.cjs::Godot : ECHEC (1), durée 57 s, limite 300s
+::endgroup::
+::group::tests/godot-creation-tenue.cjs
+TAP version 13
+# Subtest: Création, première carrière à 1280×720 : panneau et options sans défilement
+ok 1 - Création, première carrière à 1280×720 : panneau et options sans défilement
+  ---
+  duration_ms: 84500.387062
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84505.047027
+CD_CPU_PROFILE suite=tests/godot-creation-tenue.cjs user_s=50.76 system_s=1.26 wall_s=84.53 cpu_pct=61% max_rss_kb=609804
+PASS tests/godot-creation-tenue.cjs (84 s)
+::endgroup::
+::group::tests/godot-immersive08.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 761 contrôles, 0 échecs
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+Preuves immersive08 : /tmp/tmp.lrCh1b6xyR/suite.SJW0TY/oval-immersive08-Kd69xa
+CD_CPU_PROFILE suite=tests/godot-immersive08.cjs user_s=159.43 system_s=9.91 wall_s=159.75 cpu_pct=106% max_rss_kb=2140720
+PASS tests/godot-immersive08.cjs (160 s)
+::endgroup::
+::group::tests/godot-immersive08-champ.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+immersive08 champ : 139 contrôles, 0 échecs
+Preuves immersive08 : /tmp/tmp.lrCh1b6xyR/suite.owYIzu/oval-immersive08-BJRiGN
+CD_CPU_PROFILE suite=tests/godot-immersive08-champ.cjs user_s=70.65 system_s=4.72 wall_s=93.07 cpu_pct=80% max_rss_kb=1747404
+PASS tests/godot-immersive08-champ.cjs (93 s)
+::endgroup::
+::group::tests/godot-immersive08-champ-compact.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+immersive08 champ-compact : 135 contrôles, 0 échecs
+Preuves immersive08 : /tmp/tmp.lrCh1b6xyR/suite.Dwphlv/oval-immersive08-qZ89L3
+CD_CPU_PROFILE suite=tests/godot-immersive08-champ-compact.cjs user_s=69.28 system_s=4.48 wall_s=86.28 cpu_pct=85% max_rss_kb=1828456
+PASS tests/godot-immersive08-champ-compact.cjs (86 s)
+::endgroup::
+::group::tests/godot-equipe-type.cjs
+XV type (Godot) : {"journee":{"cartes":15,"ecussons":{"jeu":17,"pack":0}},"saison":{"cartes":15,"ecussons":{"jeu":16,"pack":0}}} · pack : {"journee":{"cartes":15,"ecussons":{"jeu":0,"pack":17}},"saison":{"cartes":15,"ecussons":{"jeu":0,"pack":16}}} · captures : /tmp/tmp.lrCh1b6xyR/suite.tkR8IO/rl27-xv-ui-o26WbH
+TAP version 13
+# Subtest: XV type : journée et saison dans le vrai jeu, écusson du jeu sans pack, logo avec pack
+ok 1 - XV type : journée et saison dans le vrai jeu, écusson du jeu sans pack, logo avec pack
+  ---
+  duration_ms: 204135.753067
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 204143.238284
+CD_CPU_PROFILE suite=tests/godot-equipe-type.cjs user_s=227.70 system_s=15.39 wall_s=204.51 cpu_pct=118% max_rss_kb=3088780
+PASS tests/godot-equipe-type.cjs (205 s)
+::endgroup::
+::group::tests/godot-guide-integration.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 7741 godot-guide-integration new_career
+SDK_MEETING 17320 Préparation explicite du rendez-vous : press_conference
+SDK_MEETING 18534 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_MEETING 18931 Préparation explicite du rendez-vous : club_meeting_ack
+SDK_MEETING 19256 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_COMMAND 19840 godot-guide-integration new_career
+SDK_MEETING 30256 Préparation explicite du rendez-vous : press_conference
+SDK_MEETING 31417 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_MEETING 31777 Préparation explicite du rendez-vous : club_meeting_ack
+SDK_MEETING 32146 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_COMMAND 32680 godot-guide-integration new_career
+SDK_MEETING 43155 Préparation explicite du rendez-vous : press_conference
+SDK_MEETING 44359 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_MEETING 44744 Préparation explicite du rendez-vous : club_meeting_ack
+SDK_MEETING 45132 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_COMMAND 45509 godot-guide-integration export
+SDK_COMMAND 53297 godot-guide-integration snapshot
+SDK_COMMAND 55312 godot-guide-integration snapshot
+SDK_COMMAND 57206 godot-guide-integration snapshot
+SDK_COMMAND 64944 godot-guide-integration snapshot
+SDK_COMMAND 66536 godot-guide-integration snapshot
+SDK_COMMAND 68295 godot-guide-integration snapshot
+SDK_COMMAND 74651 godot-guide-integration snapshot
+SDK_COMMAND 76355 godot-guide-integration snapshot
+SDK_COMMAND 78142 godot-guide-integration snapshot
+SDK_COMMAND 85518 godot-guide-integration export
+RACCORD COACH : 491 contrôles ; 0 échec(s)
+Preuves raccord : /tmp/tmp.lrCh1b6xyR/suite.ZhKu4J/cd-guide-integrated-FKnZS4
+TAP version 13
+# Subtest: Coach intégré : espace réservé, toutes routes et commandes accessibles sans mutation
+ok 1 - Coach intégré : espace réservé, toutes routes et commandes accessibles sans mutation
+  ---
+  duration_ms: 89538.40032
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89543.796836
+CD_CPU_PROFILE suite=tests/godot-guide-integration.cjs user_s=86.83 system_s=5.09 wall_s=89.56 cpu_pct=102% max_rss_kb=1861636
+PASS tests/godot-guide-integration.cjs (89 s)
+::endgroup::
+::group::tests/godot-phrases-lot7.cjs
+Destinations :
+InternationalAvailabilityTile [Calendrier] -> Sélections · disponibilités
+InternationalAvailabilityDetail [Calendrier] -> Sélections · disponibilités
+InternationalAvailabilityOpen [Calendrier] -> Sélections · disponibilités
+Contrôles : 110
+TAP version 13
+# Subtest: Phrases à retirer, lot 7 : titres sans slogan, pastilles qui mènent quelque part, « i » et « ? » au lieu des phrases
+ok 1 - Phrases à retirer, lot 7 : titres sans slogan, pastilles qui mènent quelque part, « i » et « ? » au lieu des phrases
+  ---
+  duration_ms: 31985.829335
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31991.101129
+CD_CPU_PROFILE suite=tests/godot-phrases-lot7.cjs user_s=36.86 system_s=1.56 wall_s=32.01 cpu_pct=120% max_rss_kb=1496968
+PASS tests/godot-phrases-lot7.cjs (32 s)
+::endgroup::
+::group::tests/godot-entree-page.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+godot-entree-page : 19 vérifications, 0 échec(s)
+godot-entree-page : OK
+CD_CPU_PROFILE suite=tests/godot-entree-page.cjs user_s=0.21 system_s=0.03 wall_s=1.29 cpu_pct=19% max_rss_kb=123524
+PASS tests/godot-entree-page.cjs (2 s)
+::endgroup::

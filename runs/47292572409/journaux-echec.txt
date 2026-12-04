@@ -1,0 +1,2 @@
+ci/run-godot-suites.sh
+scripts/rl27-capture-actif.cjs
