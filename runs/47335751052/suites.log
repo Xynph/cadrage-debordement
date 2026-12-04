@@ -1,0 +1,319 @@
+::group::tests/marche-ia-arbitrage.cjs
+TAP version 13
+# Subtest: hors liste, le vendeur garde sa demande brute même au-delà du plafond
+ok 1 - hors liste, le vendeur garde sa demande brute même au-delà du plafond
+  ---
+  duration_ms: 13354.386703
+  type: 'test'
+  ...
+# Subtest: le second acheteur signe si la meilleure offre est refusée
+ok 2 - le second acheteur signe si la meilleure offre est refusée
+  ---
+  duration_ms: 12862.580989
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26224.837164
+CD_CPU_PROFILE suite=tests/marche-ia-arbitrage.cjs user_s=32.57 system_s=1.26 wall_s=26.72 cpu_pct=126% max_rss_kb=1122376
+PASS tests/marche-ia-arbitrage.cjs (27 s)
+::endgroup::
+::group::tests/marche-ia-classement-brut.cjs
+TAP version 13
+# Subtest: Monde : le duel classe les mises brutes et débite le prix plafonné
+ok 1 - Monde : le duel classe les mises brutes et débite le prix plafonné
+  ---
+  duration_ms: 13166.820706
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13173.659881
+CD_CPU_PROFILE suite=tests/marche-ia-classement-brut.cjs user_s=16.28 system_s=0.71 wall_s=13.61 cpu_pct=124% max_rss_kb=677416
+PASS tests/marche-ia-classement-brut.cjs (14 s)
+::endgroup::
+::group::tests/marche-ia-contrat-prete.cjs
+marché IA, contrat du joueur prêté décidé et payé par le prêteur : OK
+CD_CPU_PROFILE suite=tests/marche-ia-contrat-prete.cjs user_s=16.07 system_s=0.71 wall_s=13.38 cpu_pct=125% max_rss_kb=677396
+PASS tests/marche-ia-contrat-prete.cjs (13 s)
+::endgroup::
+::group::tests/marche-ia-demande-hors-liste.cjs
+TAP version 13
+# Subtest: Monde : le vendeur refuse 310 000 € hors liste quand il demande 390 000 €
+ok 1 - Monde : le vendeur refuse 310 000 € hors liste quand il demande 390 000 €
+  ---
+  duration_ms: 13202.161482
+  type: 'test'
+  ...
+# Subtest: Monde : un retour au club formateur accepté hors liste se paie au plafond
+ok 2 - Monde : un retour au club formateur accepté hors liste se paie au plafond
+  ---
+  duration_ms: 12782.080547
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25992.166412
+CD_CPU_PROFILE suite=tests/marche-ia-demande-hors-liste.cjs user_s=32.41 system_s=1.26 wall_s=26.46 cpu_pct=127% max_rss_kb=1122232
+PASS tests/marche-ia-demande-hors-liste.cjs (27 s)
+::endgroup::
+::group::tests/marche-ia-echeances-prets.cjs
+TAP version 13
+# Subtest: 1. Le prêt refusé libère de la masse avant la décision de son hôte
+ok 1 - 1. Le prêt refusé libère de la masse avant la décision de son hôte
+  ---
+  duration_ms: 1.371786
+  type: 'test'
+  ...
+# Subtest: 2. Un seul départ permet au prêteur de garder le joueur indispensable
+ok 2 - 2. Un seul départ permet au prêteur de garder le joueur indispensable
+  ---
+  duration_ms: 0.15533
+  type: 'test'
+  ...
+# Subtest: 4. Un prêt en double ne déclenche qu’une prolongation
+ok 3 - 4. Un prêt en double ne déclenche qu’une prolongation
+  ---
+  duration_ms: 0.215052
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10.12127
+CD_CPU_PROFILE suite=tests/marche-ia-echeances-prets.cjs user_s=16.14 system_s=0.72 wall_s=13.43 cpu_pct=125% max_rss_kb=681676
+PASS tests/marche-ia-echeances-prets.cjs (13 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=24.89 system_s=1.71 wall_s=20.77 cpu_pct=128% max_rss_kb=1506340
+PASS tests/marche-ia-journal-main.cjs (21 s)
+::endgroup::
+::group::tests/marche-ia-masse-retours.cjs
+TAP version 13
+# Subtest: Le salaire du prêt renouvelé qui rentre libère la marge de son ancien hôte
+ok 1 - Le salaire du prêt renouvelé qui rentre libère la marge de son ancien hôte
+  ---
+  duration_ms: 1.365755
+  type: 'test'
+  ...
+# Subtest: Le prêteur provisionne aussi le retour déjà sous contrat
+ok 2 - Le prêteur provisionne aussi le retour déjà sous contrat
+  ---
+  duration_ms: 0.142086
+  type: 'test'
+  ...
+# Subtest: Le plafond du prêteur inclut le crédit de formation du joueur rentré
+ok 3 - Le plafond du prêteur inclut le crédit de formation du joueur rentré
+  ---
+  duration_ms: 0.133509
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11.137765
+CD_CPU_PROFILE suite=tests/marche-ia-masse-retours.cjs user_s=16.61 system_s=0.80 wall_s=13.99 cpu_pct=124% max_rss_kb=754772
+PASS tests/marche-ia-masse-retours.cjs (14 s)
+::endgroup::
+::group::tests/marche-ia-prets-reciproques.cjs
+TAP version 13
+# Subtest: Les prêteurs réciproques décident à l’échéance dans les deux ordres
+ok 1 - Les prêteurs réciproques décident à l’échéance dans les deux ordres
+  ---
+  duration_ms: 1.341558
+  type: 'test'
+  ...
+# Subtest: Deux retours qui tiennent ensemble aboutissent dans les deux ordres
+ok 2 - Deux retours qui tiennent ensemble aboutissent dans les deux ordres
+  ---
+  duration_ms: 0.26188
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9.057478
+CD_CPU_PROFILE suite=tests/marche-ia-prets-reciproques.cjs user_s=17.84 system_s=0.85 wall_s=14.57 cpu_pct=128% max_rss_kb=819464
+PASS tests/marche-ia-prets-reciproques.cjs (14 s)
+::endgroup::
+::group::tests/marche-ia-priorite-duels.cjs
+TAP version 13
+# Subtest: la priorité entre deux ventes du même club suit les maxima avant plafond
+ok 1 - la priorité entre deux ventes du même club suit les maxima avant plafond
+  ---
+  duration_ms: 358.72023
+  type: 'test'
+  ...
+# Subtest: les mises brutes départagent deux offres plafonnées sur un même joueur
+ok 2 - les mises brutes départagent deux offres plafonnées sur un même joueur
+  ---
+  duration_ms: 326.648298
+  type: 'test'
+  ...
+# Subtest: le refus du joueur laisse signer le second acheteur
+ok 3 - le refus du joueur laisse signer le second acheteur
+  ---
+  duration_ms: 327.555148
+  type: 'test'
+  ...
+# Subtest: le second acheteur signe quand la surenchère échoue au contrôle final de trésorerie
+ok 4 - le second acheteur signe quand la surenchère échoue au contrôle final de trésorerie
+  ---
+  duration_ms: 335.247061
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14438.037146
+CD_CPU_PROFILE suite=tests/marche-ia-priorite-duels.cjs user_s=17.77 system_s=0.90 wall_s=14.89 cpu_pct=125% max_rss_kb=837376
+PASS tests/marche-ia-priorite-duels.cjs (15 s)
+::endgroup::
+::group::tests/marche-ia-registre-prets.cjs
+TAP version 13
+# Subtest: La prolongation du contrat reste inscrite sur un seul prêt
+ok 1 - La prolongation du contrat reste inscrite sur un seul prêt
+  ---
+  duration_ms: 1.5626
+  type: 'test'
+  ...
+# Subtest: Le réimport ne touche pas aux prêts ; la prochaine décision de contrat rétablit une seule ligne
+ok 2 - Le réimport ne touche pas aux prêts ; la prochaine décision de contrat rétablit une seule ligne
+  ---
+  duration_ms: 0.260437
+  type: 'test'
+  ...
+# Subtest: Le retour retire le prêt sans laisser de ligne qui immobilise le joueur
+ok 3 - Le retour retire le prêt sans laisser de ligne qui immobilise le joueur
+  ---
+  duration_ms: 0.169857
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10.99045
+CD_CPU_PROFILE suite=tests/marche-ia-registre-prets.cjs user_s=30.70 system_s=2.58 wall_s=28.15 cpu_pct=118% max_rss_kb=2122628
+PASS tests/marche-ia-registre-prets.cjs (28 s)
+::endgroup::
+::group::tests/marche-ia-renouvellement-sans-pret.cjs
+Renouvellement sans prêt après une libération : OK
+CD_CPU_PROFILE suite=tests/marche-ia-renouvellement-sans-pret.cjs user_s=16.66 system_s=0.70 wall_s=13.79 cpu_pct=125% max_rss_kb=682236
+PASS tests/marche-ia-renouvellement-sans-pret.cjs (14 s)
+::endgroup::
+::group::tests/marche-ia-retour-pret.cjs
+marché IA, prêt prolongé côté contrat, retour et réimport : OK
+CD_CPU_PROFILE suite=tests/marche-ia-retour-pret.cjs user_s=30.70 system_s=2.61 wall_s=28.15 cpu_pct=118% max_rss_kb=2147232
+PASS tests/marche-ia-retour-pret.cjs (28 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=68.92 system_s=3.17 wall_s=57.94 cpu_pct=124% max_rss_kb=2641764
+PASS tests/reprise-journal-barrage-japon.cjs (58 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 16373.019622
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 8199.55485
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24581.711132
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=31.15 system_s=2.46 wall_s=25.63 cpu_pct=131% max_rss_kb=1870296
+PASS tests/reprise-journal-main-dettes.cjs (26 s)
+::endgroup::
+::group::tests/reprise-journal-roles-staff.cjs
+3 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+3 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+6 actions reprises depuis le journal de sauvegarde après un arrêt imprévu.
+1 action sur 3 reprise depuis le journal de sauvegarde ; la suite n’a pas pu être rejouée (press_conference : résultat différent de celui noté ; journal conservé : journal-non-rejoue-dcd22d4e-3893-44aa-a254-2a032eab71f1.jsonl).
+TAP version 13
+# Subtest: Monde : journal d’avant l’alignement des rôles repris à l’identique, puis rôles alignés
+ok 1 - Monde : journal d’avant l’alignement des rôles repris à l’identique, puis rôles alignés
+  ---
+  duration_ms: 81167.936929
+  type: 'test'
+  ...
+# Subtest: Monde : journal écrit après l’alignement (main depuis \#1512) sur ce profil d’avant, repris à l’identique
+ok 2 - Monde : journal écrit après l’alignement (main depuis \#1512) sur ce profil d’avant, repris à l’identique
+  ---
+  duration_ms: 44126.297887
+  type: 'test'
+  ...
+# Subtest: Monde : un journal qui ne se rejoue pas est conservé à part, jamais effacé
+ok 3 - Monde : un journal qui ne se rejoue pas est conservé à part, jamais effacé
+  ---
+  duration_ms: 36413.832053
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 161718.491568
+CD_CPU_PROFILE suite=tests/reprise-journal-roles-staff.cjs user_s=192.68 system_s=10.01 wall_s=162.60 cpu_pct=124% max_rss_kb=3505136
+PASS tests/reprise-journal-roles-staff.cjs (163 s)
+::endgroup::
