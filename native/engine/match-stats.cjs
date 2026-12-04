@@ -302,7 +302,7 @@ function fabrique(){
     // Un rouge de 20 minutes donné directement reste un rouge.
     // Rencontre d'avant le banc v1 (options.ancienBanc) : un rouge de 20 minutes comptait comme un jaune de 10 minutes.
     const vingt=!ancienBanc&&(s.card==='red20'||s.cause==='red20');
-    const secondJaune=vingt&&acteur.j.cartonsJaunes>0;
+    const secondJaune=vingt&&s.cause==='second-yellow';
     const rouge=s.card==='red'||s.cause==='red'||vingt&&!secondJaune;
     const definitif=rouge||vingt;
     if(rouge)acteur.j.cartonsRouges++;else acteur.j.cartonsJaunes++;
@@ -384,7 +384,8 @@ function fabrique(){
  }
  // Feuille de ce qui a été montré : les `borne` premiers faits du journal (indice de `normaliser`).
  function feuilleMontree(events,borne,rencontre,lire){
-  return feuilleStatistiques(events,{cle:rencontre,borne,joueurs:attributsDe(rencontre,lire)});
+  const ancienBanc=typeof lire?.ancienBanc==='function'&&lire.ancienBanc()===true;
+  return feuilleStatistiques(events,{cle:rencontre,borne,joueurs:attributsDe(rencontre,lire),ancienBanc});
  }
  // Tableau de bord de l'entracte : les chiffres d'équipe sont ceux de la feuille (somme des joueurs).
  // Les faits du journal (franchissements, en-avant) y sont déjà identiques ; la possession,

@@ -3,7 +3,8 @@
 // Optional facts already known to the caller (no draw, no state change): why the ball left play
 // or was made dead, the colour of a card, the try's origin and whether it was converted, the tackler of a carry,
 // the player who takes a kick in open play (`receiver`: receiver or kicker's team-mate, at the landing point in 2D/3D).
-const ACTION_CAUSES={touch:['carry-touch','indirect-touch','direct-touch','penalty-touch','50-22','missed-goal-touch','period-end'],ingoal:['held-up','attacking-kick-grounded','ingoal-knock-on','kick-dead','defender-grounded'],'hand-fault':['knock-on','forward-pass'],penalty:['offside','ruck','holding','obstruction','dangerous','scrum','maul','not-release','sealing']};
+// card : second jaune (banc v1, écrit par giveMatchCard) ; le distingue d'un rouge de 20 minutes direct.
+const ACTION_CAUSES={card:['second-yellow'],touch:['carry-touch','indirect-touch','direct-touch','penalty-touch','50-22','missed-goal-touch','period-end'],ingoal:['held-up','attacking-kick-grounded','ingoal-knock-on','kick-dead','defender-grounded'],'hand-fault':['knock-on','forward-pass'],penalty:['offside','ruck','holding','obstruction','dangerous','scrum','maul','not-release','sealing']};
 // Lois du jeu (dist/restarts.js, bloc LOIS) : `loi` nomme le fait, sans le déduire du texte (match 3D : gestes de l'arbitre et du botteur).
 const ACTION_LOIS=['coup-franc','coup-franc-joue','essai-penalite','drop-tente','drop-rate','drop-reussi','injouable'];
 const ACTION_CARDS=['yellow','red20','red'],ACTION_TRY_ORIGINS=['open','maul','scrum'];

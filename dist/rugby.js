@@ -132,10 +132,11 @@ function giveMatchCard(l,side,id,kind='yellow'){
   if(sh.yellowCounts[id]===1){sh.cards.push({id,until:l.minute+10});if(slot<3)registerFrontExclusion(l,side,id,slot,'yellow',l.minute+10);addEvent(l,`Carton jaune pour ${p.name} : exclusion de 10 minutes de jeu.`,'card',{team:side,actor:id,incident:true,card:'yellow'});return true}
   kind='red20';
  }
+ const second=sh.yellowCounts[id]===2;
  sh.cards=sh.cards.filter(c=>c.id!==id);sh.on[slot]=null;sh.sentOff.push(id);
  const until=kind==='red20'?l.minute+20:null;
  sh.redCards.push({id,slot,until,filled:false});if(slot<3)registerFrontExclusion(l,side,id,slot,kind,until);
- addEvent(l,`${p.name} ${sh.yellowCounts[id]===2?'reçoit un second jaune':'reçoit un carton rouge'} : sortie définitive du joueur. ${until===null?'Aucun remplacement autorisé.':'Un autre joueur pourra entrer à partir de la '+until+'e minute.'}`,'card',{team:side,actor:id,incident:true,card:kind});
+ addEvent(l,`${p.name} ${second?'reçoit un second jaune':'reçoit un carton rouge'} : sortie définitive du joueur. ${until===null?'Aucun remplacement autorisé.':'Un autre joueur pourra entrer à partir de la '+until+'e minute.'}`,'card',{team:side,actor:id,incident:true,card:kind,...(second&&bancRules(l)?{cause:'second-yellow'}:{})});
  return true;
 }
 function restoreRedReplacements(l,side){

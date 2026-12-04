@@ -59,6 +59,8 @@ function lecteur(){
    const players=scene.players.map(p=>p.id===botteur&&p.side===side?{...p,...depart,featured:true}:{...couloir(p),featured:false});
    return {...scene,key:scene.key+':drop',kind:reussi?'goal':'miss',drop:true,players,origin:depart,ball:{x:but,y:reussi?35:depart.y>=35?40.5:29.5},possession:side};
   },
+  // Rencontre d'avant le banc v1 : la feuille compte ses cartons comme la feuille finale (match-notes.cjs).
+  ancienBanc(){const l=S.live;return !!l&&typeof bancRules==='function'&&!bancRules(l)},
   // Profils physiques (chorégraphe) : compétence « Vitesse », forme comprise, sans rien écrire.
   profils(ids){
    const l=S.live,out={};if(!l)return out;

@@ -40,8 +40,10 @@ function recordUncontestedSlot(l,side,slot,id,sub=l.subs.at(-1)){
 function frontTarget(l,side){
  const sh=l.sheets[side];
  const yellows=sh.cards.filter(c=>c.until>l.minute).length,reds=sh.redCards.filter(c=>c.until===null||c.until>l.minute).length;
- return 15-yellows-reds-(sh.front.uncontested&&sh.front.exclusions.length?1:0);
+ return 15-yellows-reds-(sh.front.uncontested&&frontCardReduction(l,sh.front)?1:0);
 }
+// Banc v1 : seul un carton encore en cours (jaune non purgé, rouge) retire un joueur de plus en cas de carence.
+function frontCardReduction(l,f){return bancRules(l)?f.exclusions.some(e=>e.kind!=='yellow'||!e.closed):f.exclusions.length>0}
 function recordFrontMove(l,side,out,incoming,reason){
  const sh=l.sheets[side],returning=sh.used.includes(incoming);
  if(!returning)sh.used.push(incoming);sh.subs++;
@@ -153,7 +155,7 @@ function reconcileFrontRow(l,side,prepare=false){
  }
  const uncontested=[0,1,2].some(slot=>!sh.on[slot]||!frontAvailable(l,side,sh.on[slot])||!slotEligible(matchPlayer(l,side,sh.on[slot]),slot));
  if(uncontested!==f.uncontested){
-  const carence=f.exclusions.length||!banc?'carence en première ligne. Les mêlées deviennent non disputées ; la réduction supplémentaire d’effectif s’applique.':'carence en première ligne. Les mêlées deviennent non disputées.';
+  const carence=frontCardReduction(l,f)?'carence en première ligne. Les mêlées deviennent non disputées ; la réduction supplémentaire d’effectif s’applique.':'carence en première ligne. Les mêlées deviennent non disputées.';
   addEvent(l,`${S.clubs[l.pair[side]].abbr} : ${uncontested?carence:'une première ligne qualifiée est disponible. Les mêlées peuvent de nouveau être disputées.'}`,'card');
  }
  f.uncontested=uncontested;

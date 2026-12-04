@@ -129,7 +129,12 @@ function migrateRecalledCarence(l,s,side,h){
  sh.on[cover.slot]=p.id;sh.bench=sh.bench.filter(id=>id!==p.id);f.held=f.held.filter(x=>x!==cover);
 }
 function migrateRecalledFrontDonor(l,s=S){
- if(l?.frontRowVersion!==1||!Array.isArray(l.sheets)||!Array.isArray(l.subs))return;
+ // Direct du banc v1 repris par un ancien exécutable : il a pu accorder un retour tactique de l'ancien cadre.
+ // La rencontre finit alors dans ce cadre, avec tous ses mouvements.
+ if(l?.bancVersion===BANC_VERSION&&Array.isArray(l.subs)&&Array.isArray(l.sheets)&&
+  (l.subs.some(x=>x?.reason==='tactical'&&x.returning===true)||l.sheets.some(sh=>sh?.tacticalReturns>0)))delete l.bancVersion;
+ // Un ancien direct garde l'état laissé par l'ancien moteur, exactement comme main.
+ if(!bancRules(l)||l?.frontRowVersion!==1||!Array.isArray(l.sheets)||!Array.isArray(l.subs))return;
  l.sheets.forEach((sh,side)=>{
   const f=sh?.front;
   if(!saveArray(f?.held,15)||!saveArray(f.exclusions,18)||!Array.isArray(sh.on)||!Array.isArray(sh.bench))return;
@@ -179,7 +184,7 @@ function validateFrontRowState(l,s,side){
  for(const c of sh.redCards.filter(c=>c.slot<3))saveCheck(saveInt(c.frontCase,0,f.exclusions.length-1)&&f.exclusions[c.frontCase].id===c.id&&f.exclusions[c.frontCase].kind!=='yellow');
  const unavailable=new Set(sh.cards.filter(c=>c.until>l.minute).map(c=>c.id));
  const active=sh.on.filter(id=>id&&!unavailable.has(id));
- const maximum=15-unavailable.size-sh.redCards.filter(c=>c.until===null||c.until>l.minute).length-(f.uncontested&&f.exclusions.length?1:0);
+ const maximum=15-unavailable.size-sh.redCards.filter(c=>c.until===null||c.until>l.minute).length-(f.uncontested&&frontCardReduction(l,f)?1:0);
  saveCheck(active.length<=maximum,'L’effectif dépasse le nombre autorisé après exclusion ou carence.');
  if(f.uncontested)saveCheck(f.prepared&&[0,1,2].some(i=>!sh.on[i]||unavailable.has(sh.on[i])||!slotEligible(get(sh.on[i]),i)));
 }
@@ -244,7 +249,7 @@ function validateMatchRules(l,s){
    else if(sub.reason==='replacement'){
     const prior=l.subs.slice(0,l.subs.indexOf(sub));
     saveCheck(sub.returning&&prior.some(x=>x.side===side&&x.out===sub.in)&&!permanentlyWithdrawn(l,prior,side,sub.in));
-   }else if(sub.returning&&sub.reason==='tactical')returns++;
+   }else if(sub.returning&&sub.reason==='tactical'){saveCheck(l.bancVersion!==BANC_VERSION,'Retour tactique impossible avec huit remplacements définitifs.');returns++}
    seen.add(sub.in);count++;
   }
   if(l.frontRowVersion===1)validateFrontRowState(l,s,side);
