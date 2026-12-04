@@ -1,0 +1,17 @@
+tests/reprise-journal-barrage-japon.cjs
+tests/prolongations-staff.cjs
+tests/signature-libre-prix-accepte.cjs
+tests/prolongations-staff-plafond-juillet.cjs
+tests/prolongations-staff-profondeur-juillet.cjs
+tests/reception-mise-au-plancher.cjs
+tests/rejeu-journal-accord.cjs
+tests/reprise-prolongations-staff-monde.cjs
+tests/prolongations-staff-retour-pret-juillet.cjs
+tests/aide-relegation-rejeu-main.cjs
+tests/continuer-journal-marque-contrats.cjs
+tests/formation-budget.cjs
+tests/plafond-clubs-ia.cjs
+tests/prem-credit-cloture.cjs
+tests/prem-credit-cloture-retour-pret.cjs
+tests/prem-credit-reprise.cjs
+tests/prolongations-staff-credit-juillet.cjs
