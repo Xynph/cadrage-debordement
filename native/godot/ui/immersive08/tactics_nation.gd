@@ -1,0 +1,221 @@
+extends RefCounted
+## Feuille de match de la sélection (décision de Léo, 04/12/2026) : le MÊME écran que la Composition du club
+## (tactics_canvas.gd : terrain, banc, candidats, glisser-déposer, clavier), paramétré pour la sélection. L'écran du club
+## lit `app.model` et envoie `set_lineup` ; ici il reçoit un relais (`Relais`) dont le modèle est la feuille de la
+## sélection (joueurs = convoqués + renforts proposés par le moteur, places permises = choicesBySlot) et dont les choix
+## partent en `national_set_sheet`. Consignes, rôles, quotas et avis du staff du club sont masqués ; le réglage de feuille
+## de la sélection (deux choix) et « Jouer » prennent la place du panneau d'impact.
+## Page dédiée de la coque (shell._dedicated_page) : route « Sélections », onglet « Feuille de match ».
+const C = preload("res://ui/immersive08/components.gd")
+const D = preload("res://ui/immersive08/primitives.gd")
+const Charte = preload("res://ui/charte.gd")
+const Kit = preload("res://ui/immersive08/tactics_kit.gd")
+const Entete = preload("res://ui/immersive08/tactics_entete.gd")
+const Sheet = preload("res://ui/national_sheet.gd")
+const Selection = preload("res://ui/immersive08/tactics_selection.gd")
+
+const SECTIONS := [["callups", "Convocations"], ["editions", "Compétitions"], ["offers", "Offres"], ["availability", "Disponibilités"], ["sheet", "Feuille de match"]]
+## Poste de chaque place du banc (mêmes libellés que la feuille de la sélection) : talonneur, piliers, 2e et 3e ligne,
+## demi de mêlée, ouvreur (lignes arrière), arrière (trois-quarts / arrière).
+const BANC_POSTES := [2, 1, 3, 4, 6, 9, 10, 15]
+const MODES := [["manuel", "Je fais moi-même"], ["vides", "Le staff complète"]]
+
+## Relais de l'application pour l'écran de composition : même interface que main.gd pour ce que l'écran lit, modèle de
+## la sélection, choix envoyés au moteur en feuille de sélection. Enfant caché de la page : libéré avec elle.
+class Relais extends Control:
+	var reel: Control
+	var model: Dictionary = {}
+	var management_ui: Dictionary = {}
+	var tactics_nation: Script
+	var selected_slot: int:
+		get: return int(management_ui.get("selected_slot", 0))
+		set(valeur): management_ui.selected_slot = valeur
+	var waiting: bool:
+		get: return reel.waiting
+	var root_content: Control:
+		get: return reel.root_content
+	var navigation_controller: Node:
+		get: return reel.navigation_controller
+	var accent: Color:
+		get: return reel.accent
+	var coach: Control:
+		get: return reel.coach
+	var SquadViews: Script:
+		get: return reel.SquadViews
+	var Immersive: Script:
+		get: return reel.Immersive
+	func _get(propriete: StringName) -> Variant:
+		return reel.get(propriete) if is_instance_valid(reel) else null
+	func _live() -> Dictionary: return reel._live()
+	func _render(remember_ui: bool = true) -> void: reel._render(remember_ui)
+	func _navigate(target: String, remember_ui: bool = true, keep_subview: bool = false) -> void: reel._navigate(target, remember_ui, keep_subview)
+	func confirm(title: String, text: String, callback: Callable, focus_cancel := false) -> void: reel.confirm(title, text, callback, focus_cancel)
+	func _command(command: String, payload: Dictionary = {}, _target_route: String = "") -> bool:
+		if command != "set_lineup": return false
+		return reel._command("national_set_sheet", tactics_nation.feuille_apres(model, payload.get("playerId"), int(payload.get("slot", -1))))
+
+static func international(app: Control) -> Dictionary:
+	var valeur: Variant = app.model.get("international", {})
+	return valeur if valeur is Dictionary else {}
+
+## Onglet « Feuille de match » de Sélections ouvert, rencontre à préparer et choix par place du moteur.
+static func active(app: Control) -> bool:
+	if app.route != "Sélections" or str(app.management_ui.get("international_section", "")) != "sheet": return false
+	if not str(app.management_ui.get("international", {}).get("navigation_id", "")).is_empty(): return false
+	var vue: Script = load("res://ui/international_view.gd")
+	return not vue._editable_fixture(app.model).is_empty() and not Sheet.slots(international(app)).is_empty()
+
+## Modèle de l'écran de composition, à la forme de celui du club : feuille (places, joueur, joueurs permis) et effectif.
+static func modele(app: Control) -> Dictionary:
+	var inter := international(app)
+	var places := Sheet.slots(inter)
+	var statut := Sheet.feuille(inter)
+	var ids: Array = Array(statut.get("lineup", [])) + Array(statut.get("reserves", []))
+	var slots: Array = []
+	for index in 23:
+		var id: Variant = ids[index] if index < ids.size() else null
+		slots.append({"slot": index, "playerId": id, "eligibleIds": places[index] if places[index] is Array else [],
+			"positionNumber": index + 1 if index < 15 else BANC_POSTES[index - 15]})
+	var m: Dictionary = app.model.duplicate(false)
+	m.selection = {"slots": slots, "valid": statut.get("complete", false) == true and int(statut.get("compte", 0)) == 23, "errors": []}
+	# Joueurs de la sélection : le moteur ne projette pas de note par poste hors du club ; la note au poste d'un convoqué
+	# est son Niveau (connu du sélectionneur) à chaque place où le moteur le propose, sinon rien (« — »).
+	var joueurs: Array = []
+	for person: Variant in inter.get("squad", []):
+		if not person is Dictionary: continue
+		var copie: Dictionary = person.duplicate(false)
+		# Postes (colonne Postes, doublures, familiarité) : poste du joueur, puis les autres postes du XV où le moteur le
+		# propose.
+		if not person.has("primaryPosition"):
+			var postes: Array[int] = []
+			var principal := Sheet.XV.find(str(person.get("pos", ""))) + 1
+			if principal > 0: postes.append(principal)
+			for place: Dictionary in slots.slice(0, 15):
+				var numero := int(place.positionNumber)
+				if str(person.get("id", "")) in place.eligibleIds and Selection.ROLES[numero - 1] not in postes.map(func(n: int): return Selection.ROLES[n - 1]): postes.append(numero)
+			if not postes.is_empty():
+				copie.primaryPosition = postes[0]
+				copie.secondaryPositions = postes.slice(1)
+		var niveau: Variant = person.get("rating")
+		if not person.get("positionRatings") is Dictionary and (niveau is int or niveau is float):
+			var notes := {}
+			for place: Dictionary in slots:
+				if str(person.get("id", "")) in place.eligibleIds: notes[str(place.positionNumber)] = niveau
+			copie.positionRatings = notes
+		joueurs.append(copie)
+	m.squad = joueurs
+	m.tactics = {}
+	return m
+
+## Feuille envoyée au moteur après un choix de l'écran (`set_lineup` du club) : poser un joueur à une place (échange si
+## l'occupant peut tenir la place quittée), ou la libérer (`id` nul).
+static func feuille_apres(model: Dictionary, id: Variant, cible: int) -> Dictionary:
+	var ids: Array = []
+	var permis: Array = []
+	for index in 23:
+		ids.append(null)
+		permis.append([])
+	for place: Dictionary in model.get("selection", {}).get("slots", []):
+		ids[int(place.slot)] = place.get("playerId")
+		permis[int(place.slot)] = place.get("eligibleIds", [])
+	if cible >= 0 and cible < 23:
+		var occupant: Variant = ids[cible]
+		var source := ids.find(id) if id != null else -1
+		ids[cible] = id
+		if source >= 0 and source != cible: ids[source] = occupant if occupant != null and occupant in permis[source] else null
+	return {"lineup": ids.slice(0, 15), "reserves": ids.slice(15)}
+
+## Page : relais, écran de composition du club, puis en-tête et panneau de la sélection.
+static func build(app: Control, canvas: Control) -> Control:
+	var relais := Relais.new()
+	relais.name = "NationalSheetRelay"
+	relais.visible = false
+	relais.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	relais.reel = app
+	relais.tactics_nation = load("res://ui/immersive08/tactics_nation.gd")
+	if not app.management_ui.get("national_tactics") is Dictionary: app.management_ui.national_tactics = {}
+	relais.management_ui = app.management_ui.national_tactics
+	relais.model = modele(app)
+	canvas.add_child(relais)
+	var Canvas: Script = load("res://ui/immersive08/tactics_canvas.gd")
+	return Canvas.build(relais, canvas)
+
+## En-tête (à la place de celui du club) : titre, compteur « Feuille n/23 », « Jouer » ; onglets de Sélections.
+static func entete(relais: Control, page: Control) -> void:
+	var app: Control = relais.reel
+	var inter := international(app)
+	var titre := Kit.titre_page(page, 0, 40, "Feuille de match", 38, 700)
+	titre.name = "CompositionTitle"
+	var largeur := Charte.TITRE_FICHE.get_string_size("FEUILLE DE MATCH", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(38))).x / C.density
+	var nation := str(inter.get("teamNames", {}).get(inter.get("nation", ""), inter.get("nation", "")))
+	D.text(page, largeur + 28, 40, nation, 24, Charte.IVOIRE_2, 500, 600)
+	var droite := 2248.0
+	var vue: Script = load("res://ui/international_view.gd")
+	var jour: Variant = inter.get("currentManagedFixture")
+	if jour is Dictionary:
+		var jouer := Entete.bouton(page, droite, "Jouer", "ball", func(): vue.play_current(app), "NationalPlayMatch", true)
+		jouer.disabled = app.waiting or Sheet.incomplete(inter)
+		if Sheet.incomplete(inter): jouer.tooltip_text = Sheet.compteur(inter)
+		droite -= jouer.size.x / C.density + 16
+	var complet := not Sheet.incomplete(inter)
+	var compte := Kit.puce(page, Rect2(droite - 170, 12, 170, 40), Sheet.compteur(inter), Charte.CONDITION if complet else Charte.PERTE, Charte.PANNEAU, "NationalSheetCount")
+	compte.set_meta("texte", Sheet.compteur(inter))
+	var x := 0.0
+	var Canvas: Script = load("res://ui/immersive08/tactics_canvas.gd")
+	for section: Array in SECTIONS:
+		var texte := str(section[1])
+		var large := C.DISPLAY.get_string_size(texte.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 40
+		var cle := str(section[0])
+		Canvas.pilule(page, Rect2(x, 132, large, 44), texte, "NationalSection_" + cle, cle == "sheet", func():
+			app.management_ui.international_section = cle
+			app._render())
+		x += large + 6
+	D.line(page, Vector2(0, 176), Vector2(2248, 176), Charte.FILET)
+
+## Panneau de droite (place du panneau d'impact du club) : réglage de feuille de la sélection en deux choix, un clic
+## choisit et enregistre ; rencontre ; « Vider la feuille ».
+static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
+	var app: Control = relais.reel
+	var inter := international(app)
+	var bloc := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	bloc.name = "NationalSheetPanel"
+	D.text(bloc, 22, 40, "FEUILLE DE MATCH", 20, Charte.IVOIRE_2, 700, zone.size.x - 44)
+	var mode := str(Sheet.feuille(inter).get("mode", "manuel"))
+	var y := 64.0
+	for i in MODES.size():
+		var cle := str(MODES[i][0])
+		var choisi := cle == mode
+		var bouton := Button.new()
+		bouton.name = "NationalSheetMode_" + cle
+		bouton.text = str(MODES[i][1])
+		bouton.toggle_mode = true
+		bouton.button_pressed = choisi
+		bouton.disabled = app.waiting
+		bouton.focus_mode = Control.FOCUS_ALL
+		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		bouton.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+		bouton.add_theme_stylebox_override("normal", C.box(Charte.IVOIRE if choisi else Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PILULE, 14))
+		bouton.add_theme_stylebox_override("pressed", C.box(Charte.IVOIRE, Color.TRANSPARENT, Charte.RAYON_PILULE, 14))
+		bouton.add_theme_stylebox_override("hover", C.box(Charte.IVOIRE if choisi else Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_PILULE, 14))
+		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			bouton.add_theme_color_override(etat, Charte.PANNEAU if choisi else Charte.IVOIRE)
+		bouton.pressed.connect(func():
+			if not choisi: app._command("national_set_feuille_mode", {"mode": cle}))
+		bloc.add_child(bouton)
+		D.place(bouton, Rect2(22, y, zone.size.x - 44, 48))
+		y += 58
+	y += 14
+	var match_: Variant = inter.get("currentManagedFixture")
+	if not match_ is Dictionary: match_ = inter.get("nextManagedFixture")
+	if match_ is Dictionary:
+		var noms: Dictionary = inter.get("teamNames", {})
+		D.text(bloc, 22, y + 24, "%s – %s" % [noms.get(match_.get("homeId"), match_.get("homeId")), noms.get(match_.get("awayId"), match_.get("awayId"))], 20, Charte.IVOIRE, 600, zone.size.x - 44)
+		var vue: Script = load("res://ui/international_view.gd")
+		D.text(bloc, 22, y + 54, vue.french_date(match_.get("date")), 18, Charte.IVOIRE_2, 400, zone.size.x - 44)
+		y += 74
+	var vide: bool = int(Sheet.feuille(inter).get("compte", 0)) == 0
+	var vider := Kit.lien(bloc, Rect2(22, y + 10, 0, 36), "Vider la feuille", func():
+		var nul: Array = []
+		nul.resize(23)
+		app._command("national_set_sheet", {"lineup": nul.slice(0, 15), "reserves": nul.slice(15)}), "NationalSheetReset")
+	vider.disabled = vide or app.waiting

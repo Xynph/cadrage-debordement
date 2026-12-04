@@ -1,11 +1,14 @@
 extends SceneTree
 ## Feuille de match de la sélection « comme FM » (04/12/2026), dans le vrai jeu : sélectionneur seul en « Je fais moi-même ».
 ## Le jour du match, la feuille vide bloque « Jouer » et « Continuer » mène à l'onglet Feuille de match de la sélection ;
-## chaque choix est enregistré par le moteur (compteur n/23) ; le réglage de feuille est sur l'onglet ; à 23, « Jouer » part.
+## chaque choix est enregistré par le moteur (compteur n/23) ; à 23, « Jouer » part. L'onglet est l'écran Composition du club
+## (terrain, banc, candidats, glisser-déposer) paramétré pour la sélection, avec un réglage de feuille en deux choix propre à
+## la sélection, et le Niveau des convoqués lisible (04/12/2026).
 ## CD_FEUILLE_SELECTION_CAPTURES=<dossier> (lancement fenêtré) : captures 1280×720 et 2560×1440 de la feuille partielle.
 
 const Parcours = preload("helpers/contextual_flow.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
+const G = preload("res://ui/game_skin.gd")
 
 var app: Control
 var controles := 0
@@ -82,29 +85,69 @@ func tester() -> void:
 	app.primary_action()
 	for i in 5: await process_frame
 	verifier(app.route == "Sélections" and str(app.management_ui.get("international_section", "")) == "sheet", "Continuer ouvre la Feuille de match de la sélection (" + app.route + ")")
-	verifier(noeud("FeuilleMode") is OptionButton and (noeud("FeuilleMode") as OptionButton).get_item_metadata((noeud("FeuilleMode") as OptionButton).selected) == "manuel", "Réglage de feuille affiché sur l'onglet")
-	var place := noeud("NationalSheetSlot01") as OptionButton
-	verifier(place != null and place.get_item_text(0) == "—" and place.selected == 0, "Place vide visible, sans « Automatique »")
-	verifier(noeud("NationalSheetCount") is Label and (noeud("NationalSheetCount") as Label).text == "Feuille 0/23", "Compteur Feuille 0/23")
+	# Écran Composition du club pour la sélection : terrain (15 maillots), banc, candidats ; plus aucune liste déroulante.
+	verifier(noeud("ImmersiveTactics") != null and noeud("NationalSheetRelay") != null, "Écran de composition du club ouvert pour la sélection")
+	verifier(noeud("LineupSlot01") != null and noeud("LineupSlot15") != null and noeud("TacticsBench") != null and noeud("TacticsCandidateRows") != null, "Terrain, banc et candidats")
+	verifier(noeud("NationalSheetSlot01") == null and app.root_content.find_children("*", "OptionButton", true, false).is_empty(), "Plus de listes déroulantes")
+	verifier(noeud("TacticsTab1") == null and noeud("LineupRoles") == null and noeud("TacticsValidate") == null, "Consignes, rôles et validation du club masqués")
+	# Réglage propre à la sélection : deux choix, « Je fais moi-même » actif.
+	var moi := noeud("NationalSheetMode_manuel") as Button
+	verifier(moi != null and moi.button_pressed and noeud("NationalSheetMode_vides") is Button and noeud("NationalSheetMode_staff") == null and noeud("FeuilleMode") == null, "Réglage en deux choix, « Je fais moi-même »")
+	verifier(noeud("NationalSheetCount") != null and str(noeud("NationalSheetCount").get_meta("texte", "")) == "Feuille 0/23", "Compteur Feuille 0/23")
+	# Niveau des convoqués lisible (plus de « ? ») ; un renfort non convoqué reste inconnu.
+	var camp := {}
+	for c: Dictionary in app.model.international.get("callups", []):
+		if c.get("nation") == app.model.international.get("nation"):
+			for id: String in c.get("playerIds", []): camp[id] = true
+	var lisibles := 0
+	for p: Dictionary in app.model.international.get("squad", []):
+		if camp.has(p.id) and G.rating_text(p) != "?": lisibles += 1
+	verifier(lisibles >= 23, "Niveau des convoqués lisible (%d)" % lisibles)
 	var jouer := noeud("NationalPlayMatch") as Button
 	verifier(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 0/23", "Feuille vide : Jouer inactif")
 
-	# Dix choix, un clic chacun : enregistrés par le moteur, compteur 10/23, Jouer toujours inactif.
+	# Dix choix, un clic sur la place puis un clic sur un candidat : enregistrés par le moteur, compteur 10/23.
 	for slot in 10:
-		var option := noeud("NationalSheetSlot%02d" % (slot + 1)) as OptionButton
-		var item := -1
-		for i in range(1, option.item_count):
-			if not option.is_item_disabled(i):
-				item = i
+		(noeud("LineupSlot%02d" % (slot + 1)) as Button).pressed.emit()
+		for i in 3: await process_frame
+		var lignes := noeud("TacticsCandidateRows")
+		var candidat: Button = null
+		for ligne in lignes.get_children() if lignes != null else []:
+			if ligne is Button and ligne.get_meta("eligible", false) and ligne.get("source_slot") == -1:
+				candidat = ligne
 				break
-		verifier(item > 0, "Un joueur proposé à la place %d" % (slot + 1))
-		if item < 0: return
-		option.select(item)
-		option.item_selected.emit(item)
+		verifier(candidat != null, "Un candidat proposé à la place %d" % (slot + 1))
+		if candidat == null: return
+		candidat.pressed.emit()
 		if not await attendre_moteur(): return
 	statut = app.model.international.get("feuille", {})
 	verifier(int(statut.get("compte", -1)) == 10 and statut.get("complete") == false, "Dix choix enregistrés par le moteur")
-	verifier((noeud("NationalSheetCount") as Label).text == "Feuille 10/23", "Compteur Feuille 10/23")
+	verifier(str(noeud("NationalSheetCount").get_meta("texte", "")) == "Feuille 10/23", "Compteur Feuille 10/23")
+	# Cliqué-déposé : le n° 1 glissé vers une place du banc où il est permis.
+	var premier_id := str(Array(statut.lineup)[0])
+	var depart := noeud("LineupSlot01") as Button
+	var donnees: Variant = depart.make_payload.call(premier_id, 0) if depart != null and depart.make_payload.is_valid() else null
+	var arrivee: Button = null
+	for index in range(15, 23):
+		var bouton := noeud("LineupSlot%02d" % (index + 1)) as Button
+		if bouton != null and Array(statut.reserves)[index - 15] == null and bouton._can_drop_data(Vector2.ZERO, donnees):
+			arrivee = bouton
+			break
+	verifier(donnees != null and arrivee != null, "Une place du banc accepte le n° 1 glissé")
+	if arrivee != null:
+		arrivee._drop_data(Vector2.ZERO, donnees)
+		if not await attendre_moteur(): return
+		statut = app.model.international.get("feuille", {})
+		verifier(Array(statut.lineup)[0] == null and premier_id in Array(statut.reserves) and int(statut.compte) == 10, "Glisser-déposer enregistré par le moteur")
+		(noeud("LineupSlot01") as Button).pressed.emit()
+		for i in 3: await process_frame
+		var remis := noeud("TacticsCandidate_" + premier_id.validate_node_name()) as Button
+		verifier(remis != null and remis.get_meta("eligible", false), "Le n° 1 reste proposé à sa place")
+		if remis != null:
+			remis.pressed.emit()
+			if not await attendre_moteur(): return
+			statut = app.model.international.get("feuille", {})
+			verifier(Array(statut.lineup)[0] == premier_id and int(statut.compte) == 10, "Le n° 1 reposé au XV (échange, compteur inchangé)")
 	jouer = noeud("NationalPlayMatch") as Button
 	verifier(jouer != null and jouer.disabled and jouer.tooltip_text == "Feuille 10/23", "Feuille partielle : Jouer inactif")
 	await captures()

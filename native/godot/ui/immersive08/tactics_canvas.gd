@@ -62,22 +62,27 @@ static func _construire(app: Control, page: Control) -> Control:
 	var etat := Selection.state(app)
 	var pris: Variant = etat.get("pris")
 	if pris is Dictionary and Selection.payload(app, str(pris.get("player_id", "")), int(pris.get("source", -1))) == null: etat.erase("pris")
-	var sous := SousPages.actuelle(app)
+	# Feuille de match de la sélection (tactics_nation.gd) : même écran, sans sous-pages ni onglets du club.
+	var nation := Selection.nation(app)
+	var sous: String = "" if nation else SousPages.actuelle(app)
 	if not sous.is_empty():
 		SousPages.build(app, page, sous)
 		return page
 	# Onglets Consignes, Phases arrêtées, Entraînement : même page, même en-tête (tactics_onglets.gd).
-	var onglet := Onglets.actuel(app)
+	var onglet := 0 if nation else Onglets.actuel(app)
 	if onglet != 0:
 		Onglets.build(app, page, onglet)
 		_onglets(app, page)
 		return page
 	var choisir_cb := func(slot: int): choisir(app, slot)
 	var clavier_cb := func(event: InputEvent, slot: int, carte: Control): clavier(app, event, slot, carte)
-	_entete(app, page)
-	_onglets(app, page)
-	var avis := Impact.avis(app)
-	var bleus := _bleus_marques(app)
+	if nation: app.tactics_nation.entete(app, page)
+	else:
+		_entete(app, page)
+		_onglets(app, page)
+	# Sélection : ni avis du staff du club ni échanges de quotas (Bleus).
+	var avis: Dictionary = {} if nation else Impact.avis(app)
+	var bleus: Dictionary = {} if nation else _bleus_marques(app)
 	var premiere := Selection.premiere_ligne(app.model)
 	# Terrain vertical vert, banc en tuiles, doublures, impact (option A de Léo, 22/11/2026), candidats dessous à droite.
 	Vertical.build(app, page, choisir_cb, clavier_cb, avis, bleus, premiere)
@@ -131,9 +136,12 @@ static func _libelle(options: Variant, id: Variant) -> String:
 	return str(id) if id != null else "—"
 
 static func _onglet(app: Control, page: Control, zone: Rect2, texte: String, index: int) -> void:
-	var choisi := index == Onglets.actuel(app)
+	pilule(page, zone, texte, "TacticsTab" + str(index), index == Onglets.actuel(app), func(): _ouvrir_onglet(app, index))
+
+## Onglet en pilule de la ligne des onglets (aussi ceux de Sélections sur la feuille de la sélection, tactics_nation.gd).
+static func pilule(page: Control, zone: Rect2, texte: String, nom: String, choisi: bool, action: Callable) -> Button:
 	var bouton := Button.new()
-	bouton.name = "TacticsTab" + str(index)
+	bouton.name = nom
 	bouton.text = texte.to_upper()
 	bouton.focus_mode = Control.FOCUS_ALL
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -148,9 +156,10 @@ static func _onglet(app: Control, page: Control, zone: Rect2, texte: String, ind
 	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PILULE, 0)
 	focus.set_border_width_all(2)
 	bouton.add_theme_stylebox_override("focus", focus)
-	bouton.pressed.connect(func(): _ouvrir_onglet(app, index))
+	bouton.pressed.connect(action)
 	page.add_child(bouton)
 	D.place(bouton, zone)
+	return bouton
 
 ## Onglets de la même page (tactics_onglets.gd) ; Composition déjà ouverte : focus sur les candidats du poste choisi.
 static func _ouvrir_onglet(app: Control, index: int) -> void:
