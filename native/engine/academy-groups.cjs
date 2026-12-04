@@ -122,6 +122,8 @@ module.exports = function academyGroups() {
   }
 
   // --- Fournées annuelles (politique 3) -------------------------------------------
+  const INTAKE_MIN = 12;
+  const INTAKE_MAX = 20;
   const FAMILY = slot => typeof FAMILIES === 'undefined' ? slot : FAMILIES[slot];
   let slotsByFamily = null;
   const familySlots = () => slotsByFamily ??= POS.reduce((m, _, slot) => (m[FAMILY(slot)] = (m[FAMILY(slot)] || 0) + 1, m), {});
@@ -135,7 +137,7 @@ module.exports = function academyGroups() {
   }
   // Proposition déterministe : aucun tirage du RNG de simulation.
   function proposal(s, club, players, ids) {
-    const size = 12 + hash(`intake:${club.id}:${s.season}:size`) % 9;
+    const size = INTAKE_MIN + hash(`intake:${club.id}:${s.season}:size`) % (INTAKE_MAX - INTAKE_MIN + 1);
     const chosen = [];
     const counted = () => [...players, ...chosen];
     for (let k = 0; k < size; k++) {
@@ -159,6 +161,18 @@ module.exports = function academyGroups() {
       p.age = 15;
       p.dev.potential = Math.min(99, Math.max(p.dev.potential, 90 + hash(p.id + ':prodige') % 6, p.rating + 4));
       p.prodigy = true;
+    }
+    // Au-delà du plafond, on conserve le prodige et les recrues ciblées.
+    // Il y a moins de familles que de places : un dossier redondant est toujours disponible.
+    while (chosen.length > INTAKE_MAX) {
+      const covered = crabos(counted());
+      const surplus = chosen.findLastIndex(p => {
+        if (p.prodigy) return false;
+        const family = FAMILY(POS.indexOf(p.pos));
+        return covered.some(q => q !== p && FAMILY(POS.indexOf(q.pos)) === family);
+      });
+      const [removed] = chosen.splice(surplus, 1);
+      ids.delete(removed.id);
     }
     return chosen;
   }

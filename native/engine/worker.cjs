@@ -101,7 +101,10 @@ COMMANDS.add('calendar_template');
 COMMANDS.add('calendar_mail_decide');
 // Remplacer une seule séance d'un jour (Entraînement › Mois, fiche de séance ; calendar-planning.cjs swapSession).
 COMMANDS.add('calendar_session');
-const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_play_match'];
+// national_set_sheet, national_set_feuille_mode : feuille de match de la sélection et son réglage propre (international-native.cjs, 04/12/2026).
+const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_play_match','national_set_sheet','national_set_feuille_mode'];
+// Décisions courantes de la feuille de sélection (comme set_lineup) : réponse d'abord, écriture différée.
+const NATIONAL_SHEET_COMMANDS=new Set(['national_set_sheet','national_set_feuille_mode']);
 NATIONAL_COMMANDS.forEach(command=>COMMANDS.add(command));
 COMMANDS.add('national_edition');
 const NATIONAL_ONLY_COMMANDS=new Set(['new_career','import','save','advance_day','next_season',...NATIONAL_COMMANDS]);
@@ -392,7 +395,9 @@ function createBridge(options={}){
   // Directions des clubs gérés (carrières mondiales créées avec elles) ; validation de leur état.
   run(`const nativeClubDirections=(${clubDirections.toString()})(nativeClubTransfers,(${boardNames.factory.toString()})());
    const nativeClubDirectionsValidator=validateCareer;validateCareer=state=>{const result=nativeClubDirectionsValidator(state);nativeClubDirections.validate(state);return result;};`);
-  run(`const nativeInSeasonDevelopment=(${inSeasonDevelopment.toString()})();nativeInSeasonDevelopment.installHooks();const nativePotentialEvolution=(${potentialEvolution.toString()})();nativePotentialEvolution.installHooks();`);
+  run(`const nativeInSeasonDevelopment=(${inSeasonDevelopment.toString()})();nativeInSeasonDevelopment.installHooks();
+   const ageDevelopmentPlayerWithoutPotentialReview=ageDevelopmentPlayer;
+   const nativePotentialEvolution=(${potentialEvolution.toString()})();nativePotentialEvolution.installHooks();`);
   run(`const nativeKnowledge=(${playerKnowledge.factory.toString()})();nativeKnowledge.installHooks();
    const nativeKnowledgeValidator=validateCareer;validateCareer=state=>{const result=nativeKnowledgeValidator(state);nativeKnowledge.validate(state);return result;};`);
   run(`const nativeFranceCalendar=(${franceCalendar.toString()})(CDFranceCompetition.userFixture);
@@ -537,7 +542,10 @@ function createBridge(options={}){
   // d'un « Continuer » avec les séances d'une semaine passée), repris ensuite par le moteur actuel.
   const ancienProgramme=options.testVm===true&&options.ancienProgrammeSemaine===true;
   // Échec du calcul : aucun programme (semaine standard) dans le jeu ; erreur levée dans les tests (testVm).
-  const poserProgrammeCourant=()=>{if(ancienProgramme)return;try{ctx.nativeProgrammeEffets=programmeDeLaCarriere();}catch(error){ctx.nativeProgrammeEffets=null;if(options.testVm===true)throw error;}};
+  const lireProgrammeCourant=()=>{try{return programmeDeLaCarriere();}catch(error){if(options.testVm===true)throw error;return null;}};
+  const poserProgrammeCourant=()=>{if(ancienProgramme)return;try{ctx.nativeProgrammeEffets=lireProgrammeCourant();}catch(error){ctx.nativeProgrammeEffets=null;throw error;}};
+  // Le Bilan peut s'ouvrir après la clôture ou un import, quand le programme des commandes est périmé.
+  ctx.nativeProgrammeBilan=()=>ancienProgramme?undefined:lireProgrammeCourant();
   function projectCalendar(model, operation){
    if(ancienProgramme)ctx.nativeProgrammeEffets=null;
    if(!model.club)return;
@@ -765,12 +773,14 @@ function createBridge(options={}){
   let nationalMemo=null,nationalRaw=null;
   const memoNational=compute=>{
    const roster=run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())');
-   const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})()])`);
-   const hit=nationalMemo&&nationalMemo.roster===roster&&nationalMemo.inputs===inputs?nationalMemo:null;
+   const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,S?.manager?.delegation?.feuille??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})()])`);
+   // Niveau des convoqués (lignes de la fiche de leur club, international-native.cjs) : leurs qualités changent sans changer
+   // l'effectif lu ; relues pour les mêmes convoqués et comparées.
+   const hit=nationalMemo&&nationalMemo.roster===roster&&nationalMemo.inputs===inputs&&nationalMemo.niveaux===national.lignesNiveauTexte(nationalMemo.convoques)?nationalMemo:null;
    if(hit&&!verifyProjection){nationalRaw=hit.text;return {...hit.out,international:sectionMemo.take('international',hit.text)||JSON.parse(hit.text)};}
    const out=compute(),text=JSON.stringify(out.international);
    if(hit&&text!==hit.text)throw Error('Mémoire de projection périmée : international.');
-   nationalMemo={roster,inputs,text,out:{date:out.date,current:out.current,managedClub:out.managedClub}};
+   nationalMemo={roster,inputs,convoques:out.convoques,niveaux:out.niveaux,text,out:{date:out.date,current:out.current,managedClub:out.managedClub}};
    if(text!==undefined){nationalRaw=text;const kept=sectionMemo.take('international',text);if(kept)return {...out,international:kept};}
    return out;
   };
@@ -1026,7 +1036,8 @@ function createBridge(options={}){
   // (remplacement atomique inchangé). Si cette écriture échoue, la décision est annulée en mémoire comme avant et la
   // commande suivante est refusée avec la raison : aucun échec silencieux.
   const deferredCommits=options.deferredCommits===true&&process.env.CD_ECRITURE_DIFFEREE!=='0';
-  const SYNC_COMMANDS=new Set(['new_career','import','restore_checkpoint','save','next_season','pack_select','population_enable','academy_groups_enable','recover_profile',...NATIONAL_COMMANDS]);
+  const SYNC_COMMANDS=new Set(['new_career','import','restore_checkpoint','save','next_season','pack_select','population_enable','academy_groups_enable','recover_profile',...NATIONAL_COMMANDS.filter(c=>!NATIONAL_SHEET_COMMANDS.has(c))]);
+  // Feuille de sélection (une place, son réglage) : décisions courantes comme set_lineup, réponse d'abord.
   // Commandes déjà écrites avant leur réponse (sérialisation, validation, écriture atomique de toute la carrière) :
   // une décision en attente y est regroupée au lieu d'être écrite d'abord à part. Sans ce regroupement, une avance
   // du calendrier envoyée juste après une décision attendait l'écriture complète de celle-ci (2 à 6 s selon la
