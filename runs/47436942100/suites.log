@@ -1,0 +1,176 @@
+::group::tests/interclub-market-monde.cjs
+TAP version 13
+# Subtest: vrai worker: refus disque atomique, achat persistant et import/reprise exacts
+ok 1 - vrai worker: refus disque atomique, achat persistant et import/reprise exacts
+  ---
+  duration_ms: 40411.264455
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40416.218449
+CD_CPU_PROFILE suite=tests/interclub-market-monde.cjs user_s=44.51 system_s=3.60 wall_s=40.53 cpu_pct=118% max_rss_kb=2744296
+PASS tests/interclub-market-monde.cjs (41 s)
+::endgroup::
+::group::tests/interclub-market-champ-monde.cjs
+TAP version 13
+# Subtest: Monde (Champ): achat sous contrat reçu par le vrai worker
+ok 1 - Monde (Champ): achat sous contrat reçu par le vrai worker
+  ---
+  duration_ms: 22701.163678
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22706.01182
+CD_CPU_PROFILE suite=tests/interclub-market-champ-monde.cjs user_s=26.61 system_s=1.82 wall_s=22.79 cpu_pct=124% max_rss_kb=2693712
+PASS tests/interclub-market-champ-monde.cjs (23 s)
+::endgroup::
+::group::tests/interclub-forme.cjs
+interclub-forme : 1059 / 5906 profils avec forme, 50 Ko de forme
+OK interclub-forme
+CD_CPU_PROFILE suite=tests/interclub-forme.cjs user_s=46.91 system_s=1.96 wall_s=39.84 cpu_pct=122% max_rss_kb=2245552
+PASS tests/interclub-forme.cjs (39 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=17.74 system_s=1.13 wall_s=14.24 cpu_pct=132% max_rss_kb=1499272
+PASS tests/marche-ia-journal-main.cjs (15 s)
+::endgroup::
+::group::tests/negociation-agent.cjs
+TAP version 13
+# Subtest: Carrière Monde : rôle promis + prime + clause dans une seule offre, signature et contrat de l’écran
+ok 1 - Carrière Monde : rôle promis + prime + clause dans une seule offre, signature et contrat de l’écran
+  ---
+  duration_ms: 26351.186453
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26355.996919
+CD_CPU_PROFILE suite=tests/negociation-agent.cjs user_s=31.84 system_s=1.35 wall_s=26.44 cpu_pct=125% max_rss_kb=1566484
+PASS tests/negociation-agent.cjs (26 s)
+::endgroup::
+::group::tests/recherche-ciblee.cjs
+TAP version 13
+# Subtest: Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+ok 1 - Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+  ---
+  duration_ms: 1.406429
+  type: 'test'
+  ...
+# Subtest: Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+ok 2 - Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+  ---
+  duration_ms: 0.205461
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+ok 3 - Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+  ---
+  duration_ms: 174742.941625
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174752.110253
+CD_CPU_PROFILE suite=tests/recherche-ciblee.cjs user_s=194.43 system_s=8.69 wall_s=175.12 cpu_pct=115% max_rss_kb=2796976
+PASS tests/recherche-ciblee.cjs (175 s)
+::endgroup::
+::group::tests/ton-agent.cjs
+TAP version 13
+# Subtest: Règles pures : tons, crans, caractères, sauvegarde
+ok 1 - Règles pures : tons, crans, caractères, sauvegarde
+  ---
+  duration_ms: 1.206986
+  type: 'test'
+  ...
+# Subtest: Tendances moyennes sur 400 agents : le ton et la relation penchent sans garantir
+ok 2 - Tendances moyennes sur 400 agents : le ton et la relation penchent sans garantir
+  ---
+  duration_ms: 21.057969
+  type: 'test'
+  ...
+# Subtest: Projection sans chiffres, humeur qui se tend, caractère gardé
+ok 3 - Projection sans chiffres, humeur qui se tend, caractère gardé
+  ---
+  duration_ms: 3.33485
+  type: 'test'
+  ...
+# Subtest: Joueur libre en affaire : pas de double écart de l’agent (demande et minimum)
+ok 4 - Joueur libre en affaire : pas de double écart de l’agent (demande et minimum)
+  ---
+  duration_ms: 17066.822843
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : ton, découverte, patience cachée, relation selon l’issue
+ok 5 - Carrière Monde : ton, découverte, patience cachée, relation selon l’issue
+  ---
+  duration_ms: 33120.712624
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50220.765163
+CD_CPU_PROFILE suite=tests/ton-agent.cjs user_s=58.02 system_s=2.71 wall_s=50.31 cpu_pct=120% max_rss_kb=2378612
+PASS tests/ton-agent.cjs (51 s)
+::endgroup::
+::group::tests/reprise-demande-libre-base.cjs
+TAP version 13
+# Subtest: Monde : la coupure après une offre à un libre conserve sa demande de 112 000 €
+ok 1 - Monde : la coupure après une offre à un libre conserve sa demande de 112 000 €
+  ---
+  duration_ms: 14753.367944
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14840.102996
+CD_CPU_PROFILE suite=tests/reprise-demande-libre-base.cjs user_s=17.67 system_s=1.23 wall_s=15.16 cpu_pct=124% max_rss_kb=1899388
+PASS tests/reprise-demande-libre-base.cjs (15 s)
+::endgroup::
+::group::tests/signature-libre-prix-accepte.cjs
+CD_CPU_PROFILE suite=tests/signature-libre-prix-accepte.cjs user_s=19.92 system_s=1.23 wall_s=17.37 cpu_pct=121% max_rss_kb=1781804
+PASS tests/signature-libre-prix-accepte.cjs (17 s)
+::endgroup::
+::group::tests/v35-salary-demand.cjs
+{"passed":true,"seasons":4,"sampled":[{"season":1,"base":12400,"requested":12400,"modifier":0,"salaryReserved":10800},{"season":2,"base":11300,"requested":11200,"modifier":-0.005000000000000001,"salaryReserved":10400},{"season":3,"base":12200,"requested":12100,"modifier":-0.005000000000000001,"salaryReserved":11100},{"season":4,"base":4800,"requested":4800,"modifier":0,"salaryReserved":4200}],"checks":["V34 base preserved","bounded ±12%","minutes and performance proxy","position cover","age and club situation","no random/no save on quote","V34 real negotiation","optional old-save marker and explicit opt-in","live and talks protected","four valid interseasons"]}
+CD_CPU_PROFILE suite=tests/v35-salary-demand.cjs user_s=1.07 system_s=0.08 wall_s=0.85 cpu_pct=136% max_rss_kb=153208
+PASS tests/v35-salary-demand.cjs (1 s)
+::endgroup::

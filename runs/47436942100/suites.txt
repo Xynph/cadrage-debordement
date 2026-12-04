@@ -1,0 +1,10 @@
+tests/interclub-market-monde.cjs
+tests/interclub-market-champ-monde.cjs
+tests/interclub-forme.cjs
+tests/marche-ia-journal-main.cjs
+tests/negociation-agent.cjs
+tests/recherche-ciblee.cjs
+tests/ton-agent.cjs
+tests/reprise-demande-libre-base.cjs
+tests/signature-libre-prix-accepte.cjs
+tests/v35-salary-demand.cjs
