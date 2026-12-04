@@ -1,0 +1,131 @@
+::group::tests/reprise-ancien-journal-objectif-tresorerie.cjs
+TAP version 13
+# Subtest: Monde : ancien journal, la clôture d’échéance de trésorerie se rejoue comme dans la base
+ok 1 - Monde : ancien journal, la clôture d’échéance de trésorerie se rejoue comme dans la base
+  ---
+  duration_ms: 40699.920368
+  type: 'test'
+  ...
+# Subtest: Monde : journal actuel, la clôture d’échéance garde le montant atteint
+ok 2 - Monde : journal actuel, la clôture d’échéance garde le montant atteint
+  ---
+  duration_ms: 40264.82295
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80972.714888
+CD_CPU_PROFILE suite=tests/reprise-ancien-journal-objectif-tresorerie.cjs user_s=99.19 system_s=5.75 wall_s=81.78 cpu_pct=128% max_rss_kb=3358388
+PASS tests/reprise-ancien-journal-objectif-tresorerie.cjs (82 s)
+::endgroup::
+::group::tests/recap-financier-credit-formation.cjs
+TAP version 13
+# Subtest: Monde : le récap annonce le solde clos d’un club de Premiership couvert par son crédit de formation
+ok 1 - Monde : le récap annonce le solde clos d’un club de Premiership couvert par son crédit de formation
+  ---
+  duration_ms: 46538.627501
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46545.073432
+CD_CPU_PROFILE suite=tests/recap-financier-credit-formation.cjs user_s=55.15 system_s=2.65 wall_s=47.03 cpu_pct=122% max_rss_kb=2664500
+PASS tests/recap-financier-credit-formation.cjs (47 s)
+::endgroup::
+::group::tests/season-recap-tresorerie.cjs
+TAP version 13
+# Subtest: Monde : le récap distingue la trésorerie à échéance et la clôture
+    # Subtest: la courbe finit au même montant que la tuile Fin
+    ok 1 - la courbe finit au même montant que la tuile Fin
+      ---
+      duration_ms: 1.484733
+      type: 'test'
+      ...
+    # Subtest: le Conseil conserve le montant jugé à la date limite
+    ok 2 - le Conseil conserve le montant jugé à la date limite
+      ---
+      duration_ms: 0.149278
+      type: 'test'
+      ...
+    # Subtest: la sauvegarde conserve le montant jugé et une seule clôture
+    ok 3 - la sauvegarde conserve le montant jugé et une seule clôture
+      ---
+      duration_ms: 31443.689327
+      type: 'test'
+      ...
+    1..3
+ok 1 - Monde : le récap distingue la trésorerie à échéance et la clôture
+  ---
+  duration_ms: 47537.62115
+  type: 'test'
+  ...
+1..1
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47548.002431
+CD_CPU_PROFILE suite=tests/season-recap-tresorerie.cjs user_s=56.14 system_s=3.41 wall_s=48.04 cpu_pct=123% max_rss_kb=2557296
+PASS tests/season-recap-tresorerie.cjs (48 s)
+::endgroup::
+::group::tests/world-direction-journal-main.cjs
+TAP version 13
+# Subtest: Monde : un journal de main se rejoue avec les règles de direction de main
+ok 1 - Monde : un journal de main se rejoue avec les règles de direction de main
+  ---
+  duration_ms: 17788.507795
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17794.623515
+CD_CPU_PROFILE suite=tests/world-direction-journal-main.cjs user_s=23.36 system_s=1.28 wall_s=18.24 cpu_pct=135% max_rss_kb=1328672
+PASS tests/world-direction-journal-main.cjs (18 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 13995.008022
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 7063.336427
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21067.958781
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=27.68 system_s=2.09 wall_s=22.07 cpu_pct=134% max_rss_kb=1680556
+PASS tests/reprise-journal-main-dettes.cjs (22 s)
+::endgroup::

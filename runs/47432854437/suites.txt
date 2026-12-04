@@ -1,0 +1,5 @@
+tests/reprise-ancien-journal-objectif-tresorerie.cjs
+tests/recap-financier-credit-formation.cjs
+tests/season-recap-tresorerie.cjs
+tests/world-direction-journal-main.cjs
+tests/reprise-journal-main-dettes.cjs
