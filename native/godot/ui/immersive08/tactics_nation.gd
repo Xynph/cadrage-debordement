@@ -100,10 +100,9 @@ static func modele(app: Control) -> Dictionary:
 	# Joueurs de la sélection : le moteur ne projette pas de note par poste hors du club ; la note au poste d'un convoqué
 	# est son Niveau (connu du sélectionneur) à chaque place où le moteur le propose, sinon rien (« — »).
 	var joueurs: Array = []
-	var FichePage: Script = load("res://ui/immersive08/fiche_page.gd")
 	for person: Variant in inter.get("squad", []):
 		if not person is Dictionary: continue
-		var copie: Dictionary = person.duplicate(false)
+		var copie := _avec_niveau(app, person)
 		# Postes (colonne Postes, doublures, familiarité) : poste du joueur, puis les autres postes du XV où le moteur le
 		# propose.
 		if not person.has("primaryPosition"):
@@ -116,13 +115,7 @@ static func modele(app: Control) -> Dictionary:
 			if not postes.is_empty():
 				copie.primaryPosition = postes[0]
 				copie.secondaryPositions = postes.slice(1)
-		var niveau: Variant = person.get("rating")
-		# Même lettre partout pour un convoqué (04/12/2026) : sa mini-fiche et sa fiche lisent le Niveau calculé de sa ligne
-		# de club (fiche_page.convoque) ; le maillot et les candidats aussi, comme un joueur du club à son poste.
-		var calcule: Variant = FichePage.convoque(app, person, false).get("niveauCalcule")
-		if calcule is Dictionary and (calcule.get("niveau") is int or calcule.get("niveau") is float):
-			copie.niveauCalcule = calcule
-			niveau = calcule.niveau
+		var niveau: Variant = copie.niveauCalcule.niveau if copie.has("niveauCalcule") else person.get("rating")
 		if not person.get("positionRatings") is Dictionary and (niveau is int or niveau is float):
 			var notes := {}
 			for place: Dictionary in slots:
@@ -131,6 +124,24 @@ static func modele(app: Control) -> Dictionary:
 		joueurs.append(copie)
 	m.squad = joueurs
 	m.tactics = {}
+	return m
+
+## Copie d'un convoqué avec le Niveau calculé de sa ligne de club (fiche_page.convoque), s'il est connu. Même lettre partout
+## pour un convoqué (04/12/2026) : maillot, candidats, mini-fiche et fiche complète, comme un joueur du club à son poste.
+static func _avec_niveau(app: Control, person: Dictionary) -> Dictionary:
+	var copie: Dictionary = person.duplicate(false)
+	var calcule: Variant = load("res://ui/immersive08/fiche_page.gd").convoque(app, person, false).get("niveauCalcule")
+	if calcule is Dictionary and (calcule.get("niveau") is int or calcule.get("niveau") is float): copie.niveauCalcule = calcule
+	return copie
+
+## Modèle de notation de la fiche complète d'un convoqué (source « selection ») : les lettres y sont relatives aux convoqués
+## de la sélection, comme sur la feuille (référence de l'effectif = `squad` de ce modèle), pas au XV du club.
+static func notation(app: Control) -> Dictionary:
+	var m: Dictionary = app.model.duplicate(false)
+	var joueurs: Array = []
+	for person: Variant in international(app).get("squad", []):
+		if person is Dictionary: joueurs.append(_avec_niveau(app, person))
+	m.squad = joueurs
 	return m
 
 ## Feuille envoyée au moteur après un choix de l'écran (`set_lineup` du club) : poser un joueur à une place (échange si

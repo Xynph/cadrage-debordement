@@ -264,6 +264,7 @@ func mini_fiche_et_liberer() -> void:
 ## club (source « adverse », commande `club_sheet`) ; un renfort du vivier reste à « — » ; un non-convoqué ne gagne rien.
 var _convoque_autre := ""
 var _renfort := ""
+var _lettre_maillot := ""
 func donnees_convoques() -> void:
 	var Carte: Script = load("res://ui/carte_joueur_survol.gd")
 	var Commune: Script = load("res://ui/immersive08/fiche_commune.gd")
@@ -363,6 +364,7 @@ func lettre_maillot_convoque(id: String) -> void:
 	var vu: Dictionary = load("res://ui/immersive08/fiche_page.gd").convoque(app, brut, false)
 	print("Lettres du convoqué %s (place %d) : maillot %s, mini-fiche %s ; rating sélection %s, niveauCalcule de son club %s" % [id, place + 1, maillot, niveau, str(brut.get("rating")), str(vu.get("niveauCalcule", {}).get("niveau") if vu.get("niveauCalcule") is Dictionary else null)])
 	verifier(maillot != "<absent>" and maillot != "—" and maillot == niveau, "Convoqué : lettre du maillot (%s) = Niveau de sa mini-fiche (%s)" % [maillot, niveau])
+	_lettre_maillot = maillot
 	var relais_fin := noeud("NationalSheetRelay")
 	if relais_fin != null: load("res://ui/carte_joueur_survol.gd").cacher(relais_fin)
 
@@ -395,8 +397,17 @@ func fiche_convoque() -> void:
 		for cle: String in _cles_qualites(): if _texte(page, "PlayerDetailedAttribute_" + cle) not in ["—", "<absent>"]: connues += 1
 		verifier(connues > 0, "Fiche complète du convoqué : qualités visibles (%d)" % connues)
 		var globale := page.find_child("PlayerGlobalRating", true, false)
-		print("Fiche complète du convoqué : Niveau %s" % (str(globale.get_meta("lettre", "?")) if globale != null else "<absent>"))
+		var lettre_fiche := str(globale.get_meta("lettre", "?")) if globale != null else "<absent>"
+		print("Fiche complète du convoqué : Niveau %s" % lettre_fiche)
+		# Même référence que la feuille (convoqués de la sélection, pas le XV du club) : même lettre que son maillot.
+		verifier(not _lettre_maillot.is_empty() and lettre_fiche == _lettre_maillot, "Fiche complète du convoqué : Niveau (%s) = lettre du maillot (%s)" % [lettre_fiche, _lettre_maillot])
+		# Postes et rôles : même référence (« son rôle » a la lettre du Niveau) ; aucune note au rôle lettrée contre le club.
+		var notes_roles: Array[String] = []
+		for n: Node in page.find_children("PlayerRoleNote_*", "", true, false): notes_roles.append(str((n as Control).tooltip_text).get_slice(" · ", 1))
+		verifier(notes_roles.any(func(t: String): return _lettre_maillot in t.split("/")), "Fiche complète du convoqué : une note au rôle à la lettre du maillot (%s ; %s)" % [_lettre_maillot, str(notes_roles)])
 		verifier(_actions_recrutement(page).is_empty(), "Sélectionneur seul : fiche du convoqué sans action du Recrutement (%s)" % str(_actions_recrutement(page)))
+		# Capture (redessine l'écran : la page vérifiée ci-dessus est libérée).
+		await capture_unique("fiche-convoque-1280x720.png", Vector2i(1280, 720))
 	await retour_feuille()
 	# Fiche d'un renfort du vivier (attributs inconnus) : pas d'action du Recrutement non plus.
 	if not _renfort.is_empty():
@@ -406,6 +417,7 @@ func fiche_convoque() -> void:
 		var fiche_r := app.find_child("ImmersivePlayerFull", true, false) as Control
 		verifier(fiche_r != null and str(fiche_r.get_meta("player_id", "")) == _renfort, "Fiche complète du renfort (%s)" % app.route)
 		if fiche_r != null: verifier(_actions_recrutement(fiche_r).is_empty(), "Sélectionneur seul : fiche du renfort sans action du Recrutement (%s)" % str(_actions_recrutement(fiche_r)))
+		if fiche_r != null: verifier(_invitations_observer(fiche_r).is_empty(), "Sélectionneur seul : aucune invitation à observer sur la fiche du renfort (%s)" % str(_invitations_observer(fiche_r)))
 		await capture_unique("fiche-renfort-1280x720.png", Vector2i(1280, 720))
 	await retour_feuille()
 	# Maj+Entrée sur le n° 1 : même fiche, marquée « sélection ».
@@ -438,6 +450,13 @@ func _actions_recrutement(page: Node) -> Array[String]:
 		if (b as Control).is_visible_in_tree() and (nom.begins_with("Follow") or nom in ["ObserveRecruitment", "OfferRecruitment", "PlayerObserveAttributes"] or texte.contains("Suivre cette piste") or texte.containsn("observer")):
 			vues.append(nom)
 	return vues
+
+## Textes visibles qui invitent à faire observer le joueur (« Attributs inconnus : fais-le observer. »).
+func _invitations_observer(page: Node) -> Array[String]:
+	var vus: Array[String] = []
+	for l: Node in page.find_children("*", "Label", true, false):
+		if (l as Control).is_visible_in_tree() and str((l as Label).text).containsn("observer"): vus.append(str((l as Label).text))
+	return vus
 
 func retour_feuille() -> void:
 	app.set_meta("immersive08_full_player", false)
