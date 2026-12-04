@@ -1,0 +1,188 @@
+::group::tests/prolongations-staff.cjs
+Toulouse : 9 prolongés, 14 laissés partir (plafond, budget, plafond, plafond, budget, budget, plafond, budget, budget, budget, niveau, niveau, niveau, niveau)
+TAP version 13
+# Subtest: Plan pur : utiles prolongés dans la limite du club, jamais au-dessus du plafond
+ok 1 - Plan pur : utiles prolongés dans la limite du club, jamais au-dessus du plafond
+  ---
+  duration_ms: 1.320895
+  type: 'test'
+  ...
+# Subtest: Plan pur : consignes économe et jeunes, profondeur et effectif
+ok 2 - Plan pur : consignes économe et jeunes, profondeur et effectif
+  ---
+  duration_ms: 0.265875
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : le directeur sportif tranche, écrit, et le manager garde la main
+ok 3 - Carrière Monde : le directeur sportif tranche, écrit, et le manager garde la main
+  ---
+  duration_ms: 19177.422895
+  type: 'test'
+  ...
+# Subtest: Filet de la bascule de saison : échéances tranchées avant le départ des joueurs libres, mêmes décisions
+ok 4 - Filet de la bascule de saison : échéances tranchées avant le départ des joueurs libres, mêmes décisions
+  ---
+  duration_ms: 12391.417876
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31576.184739
+CD_CPU_PROFILE suite=tests/prolongations-staff.cjs user_s=37.47 system_s=2.40 wall_s=32.50 cpu_pct=122% max_rss_kb=2614872
+PASS tests/prolongations-staff.cjs (33 s)
+::endgroup::
+::group::tests/signature-libre-prix-accepte.cjs
+CD_CPU_PROFILE suite=tests/signature-libre-prix-accepte.cjs user_s=16.72 system_s=1.26 wall_s=14.31 cpu_pct=125% max_rss_kb=1769960
+PASS tests/signature-libre-prix-accepte.cjs (14 s)
+::endgroup::
+::group::tests/prolongations-staff-plafond-juillet.cjs
+Premiership Monde : le crédit du joueur vendu ne finance ni la prolongation du directeur ni celle demandée par courrier.
+CD_CPU_PROFILE suite=tests/prolongations-staff-plafond-juillet.cjs user_s=36.82 system_s=1.43 wall_s=30.91 cpu_pct=123% max_rss_kb=1519524
+PASS tests/prolongations-staff-plafond-juillet.cjs (31 s)
+::endgroup::
+::group::tests/prolongations-staff-profondeur-juillet.cjs
+Monde : la vente et le pré-contrat signés comptent dans la profondeur, puis se matérialisent à la bascule.
+CD_CPU_PROFILE suite=tests/prolongations-staff-profondeur-juillet.cjs user_s=37.14 system_s=1.44 wall_s=31.14 cpu_pct=123% max_rss_kb=1512720
+PASS tests/prolongations-staff-profondeur-juillet.cjs (31 s)
+::endgroup::
+::group::tests/reception-mise-au-plancher.cjs
+TAP version 13
+# Subtest: Réception Monde : le courrier de mise au plancher indique la descente et le nombre de contrats
+ok 1 - Réception Monde : le courrier de mise au plancher indique la descente et le nombre de contrats
+  ---
+  duration_ms: 34047.778055
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34052.739714
+CD_CPU_PROFILE suite=tests/reception-mise-au-plancher.cjs user_s=40.07 system_s=2.19 wall_s=34.39 cpu_pct=122% max_rss_kb=2622876
+PASS tests/reception-mise-au-plancher.cjs (34 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 4917.296811
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 5032.15841
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 3995.779845
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 8422.845238
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32201.260295
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=38.90 system_s=3.07 wall_s=32.58 cpu_pct=128% max_rss_kb=3475384
+PASS tests/rejeu-journal-accord.cjs (33 s)
+::endgroup::
+::group::tests/reprise-prolongations-staff-monde.cjs
+TAP version 13
+# Subtest: Monde : la prolongation de mars journalisée par main est reprise avec son débit
+ok 1 - Monde : la prolongation de mars journalisée par main est reprise avec son débit
+  ---
+  duration_ms: 8195.775687
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle décision de mars conserve le calcul de juillet à la reprise
+ok 2 - Monde : une nouvelle décision de mars conserve le calcul de juillet à la reprise
+  ---
+  duration_ms: 15858.451178
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57661.224974
+CD_CPU_PROFILE suite=tests/reprise-prolongations-staff-monde.cjs user_s=69.08 system_s=3.29 wall_s=58.04 cpu_pct=124% max_rss_kb=3131328
+PASS tests/reprise-prolongations-staff-monde.cjs (58 s)
+::endgroup::
+::group::tests/prolongations-staff-retour-pret-juillet.cjs
+Premiership Monde : le retour d’un prêté compte dans le plafond de juillet du courrier (projection commune au directeur sportif).
+CD_CPU_PROFILE suite=tests/prolongations-staff-retour-pret-juillet.cjs user_s=24.35 system_s=1.38 wall_s=20.27 cpu_pct=126% max_rss_kb=1375376
+PASS tests/prolongations-staff-retour-pret-juillet.cjs (20 s)
+::endgroup::
+::group::tests/aide-relegation-rejeu-main.cjs
+TAP version 13
+# Subtest: Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+ok 1 - Pro D2 : le dernier versement de l’aide écrit par main (marqué 2) est rejoué à 13 000 €
+  ---
+  duration_ms: 18306.46045
+  type: 'test'
+  ...
+# Subtest: Pro D2 : le même journal sans marque est rejoué à 13 000 €
+ok 2 - Pro D2 : le même journal sans marque est rejoué à 13 000 €
+  ---
+  duration_ms: 18890.342218
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90361.555973
+CD_CPU_PROFILE suite=tests/aide-relegation-rejeu-main.cjs user_s=105.44 system_s=4.81 wall_s=90.74 cpu_pct=121% max_rss_kb=3299156
+PASS tests/aide-relegation-rejeu-main.cjs (91 s)
+::endgroup::
+::group::tests/continuer-journal-marque-contrats.cjs
+TAP version 13
+# Subtest: Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+ok 1 - Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+  ---
+  duration_ms: 19762.462416
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19767.37064
+CD_CPU_PROFILE suite=tests/continuer-journal-marque-contrats.cjs user_s=23.92 system_s=1.51 wall_s=20.12 cpu_pct=126% max_rss_kb=2035020
+PASS tests/continuer-journal-marque-contrats.cjs (20 s)
+::endgroup::
