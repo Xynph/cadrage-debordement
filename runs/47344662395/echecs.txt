@@ -1,0 +1,11 @@
+== suites (3) (code 1)
+not ok 1 - Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+    ERROR: Condition "!is_inside_tree()" is true.
+    ERROR: Condition "!is_inside_tree()" is true.
+    ERROR: Condition "!is_inside_tree()" is true.
+    ERROR: Condition "!is_inside_tree()" is true.
+    FAIL: L'absence de cycle en cours réarme le brouillon Continue
+    ERROR: Condition "!is_inside_tree()" is true.
+    ERROR: Condition "!is_inside_tree()" is true.
+  name: 'AssertionError'
+::error file=tests/godot-recherche-ciblee-envoi.cjs::Godot : ECHEC (1), durée 139 s, limite 300s

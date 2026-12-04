@@ -1,0 +1,3 @@
+tests/godot-recherche-ciblee-envoi.cjs
+tests/godot-staff-reponse-contrat.cjs
+tests/godot-ecrans-choix-robustesse.cjs

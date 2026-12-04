@@ -1,0 +1,106 @@
+::group::tests/godot-recherche-ciblee-envoi.cjs
+TAP version 13
+# Subtest: Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+not ok 1 - Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+  ---
+  duration_ms: 139158.710723
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recherche-ciblee-envoi.cjs:9:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    RECHERCHE_CIBLEE_ENVOI {"failures":["L'absence de cycle en cours réarme le brouillon Continue"]}
+    ERROR: Condition "!is_inside_tree()" is true.
+       at: grab_focus (scene/gui/control.cpp:3001)
+    ERROR: Condition "!is_inside_tree()" is true.
+       at: grab_focus (scene/gui/control.cpp:3001)
+    ERROR: Condition "!is_inside_tree()" is true.
+       at: grab_focus (scene/gui/control.cpp:3001)
+    WARNING: Moteur local : Diagnostic simulé après l'enregistrement du repérage
+         at: push_warning (core/variant/variant_utility.cpp:1033)
+         GDScript backtrace (most recent call first):
+             [0] <anonymous lambda> (res://main_demarrage.gd:68)
+             [1] _report_stderr (res://engine_bridge.gd:342)
+             [2] relancer_apres_envoi (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recherche-ciblee-envoi.gd:159)
+    ERROR: Condition "!is_inside_tree()" is true.
+       at: grab_focus (scene/gui/control.cpp:3001)
+    FAIL: L'absence de cycle en cours réarme le brouillon Continue
+    ERROR: Condition "!is_inside_tree()" is true.
+       at: grab_focus (scene/gui/control.cpp:3001)
+    ERROR: Condition "!is_inside_tree()" is true.
+       at: grab_focus (scene/gui/control.cpp:3001)
+    
+    + actual - expected
+    
+    + [
+    +   "L'absence de cycle en cours réarme le brouillon Continue"
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: "L'absence de cycle en cours réarme le brouillon Continue"
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recherche-ciblee-envoi.cjs:24:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139164.513354
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-envoi.cjs user_s=168.30 system_s=15.98 wall_s=139.19 cpu_pct=132% max_rss_kb=2212168
+::error file=tests/godot-recherche-ciblee-envoi.cjs::Godot : ECHEC (1), durée 139 s, limite 300s
+::endgroup::
+::group::tests/godot-staff-reponse-contrat.cjs
+TAP version 13
+# Subtest: Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+ok 1 - Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+  ---
+  duration_ms: 46486.238747
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46490.941942
+CD_CPU_PROFILE suite=tests/godot-staff-reponse-contrat.cjs user_s=54.95 system_s=5.36 wall_s=46.86 cpu_pct=128% max_rss_kb=1379160
+PASS tests/godot-staff-reponse-contrat.cjs (47 s)
+::endgroup::
+::group::tests/godot-ecrans-choix-robustesse.cjs
+TAP version 13
+# Subtest: Mission en double, file « À faire » et absents du Club en carrière Monde
+ok 1 - Mission en double, file « À faire » et absents du Club en carrière Monde
+  ---
+  duration_ms: 36950.520978
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36955.781595
+CD_CPU_PROFILE suite=tests/godot-ecrans-choix-robustesse.cjs user_s=43.04 system_s=2.65 wall_s=36.98 cpu_pct=123% max_rss_kb=1627908
+PASS tests/godot-ecrans-choix-robustesse.cjs (37 s)
+::endgroup::
