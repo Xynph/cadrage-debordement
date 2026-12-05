@@ -1,0 +1,24 @@
+::group::tests/match-consignes-direct.cjs
+::error file=tests/match-consignes-direct.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/match-renvoi-journal-ancien.cjs
+TAP version 13
+# Subtest: Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+ok 1 - Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+  ---
+  duration_ms: 74189.208509
+  type: 'test'
+  ...
+# 7/7 actions reprises, 88 résultats identiques au témoin avant le lot.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74196.565593
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-ancien.cjs user_s=87.77 system_s=4.09 wall_s=74.82 cpu_pct=122% max_rss_kb=2734008
+PASS tests/match-renvoi-journal-ancien.cjs (74 s)
+::endgroup::
