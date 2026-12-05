@@ -40,7 +40,10 @@ function carriere(options={}){
  let seq=0;const b=createBridge({testVm:true,dataDir:root,seed:371,now:1700000000000,...options});
  const brut=(c,p={})=>b.handle({id:++seq,command:c,payload:p});
  const go=(c,p={})=>{const r=brut(c,p);assert.equal(r.ok,true,c+' : '+r.error);return r.model;};
- return {b,root,brut,go};
+ // État forcé hors commande : comme pour une carrière remplacée (worker.cjs), toutes les sections sont relues ensuite, sans
+ // quoi la vérification de la projection (CD_VERIFIER_PROJECTION=1) prendrait la retouche pour un effet de la lecture.
+ const forcer=js=>{const v=b.vm.run(js);b.vm.run('nativeSectionsFresh=false;if(typeof nativeStateVersions!=="undefined")nativeStateVersions.reset();');return v;};
+ return {b,root,brut,go,forcer};
 }
 const j={...carriere({journal:true,deferredCommits:true,savePolicy:'mois'})};
 let m=settleClubMeetings(j.go('new_career',{mode:'world-champ',club:29}),j.go);
@@ -48,7 +51,7 @@ assert.equal(j.b.vm.run('S.conversations===undefined'),true,'aucune conversation
 assert.equal(m.clubLife.conversations.courante,null);
 // Trois joueurs mécontents (satisfaction 38), choisis en bonne santé : A (conversation), B (Discuter puis conversation),
 // C (ancienne commande seule). Forcés puis sauvegardés : le journal part de là.
-const ids=JSON.parse(j.b.vm.run(`JSON.stringify((()=>{const l=S.clubs[S.club].players.filter(p=>!(p.injury>0)&&p.satisfaction).slice(0,3);
+const ids=JSON.parse(j.forcer(`JSON.stringify((()=>{const l=S.clubs[S.club].players.filter(p=>!(p.injury>0)&&p.satisfaction).slice(0,3);
  for(const p of l)p.satisfaction.score=38;return l.map(p=>p.id);})())`));
 assert.equal(ids.length,3);const [A,B,Cj]=ids;
 j.go('save');
@@ -124,7 +127,7 @@ j.go('shutdown');
 // --- Rupture, promesse, caractère découvert (carrière sans journal) ------------------------------------------------
 const k=carriere();
 m=settleClubMeetings(k.go('new_career',{mode:'world-champ',club:29}),k.go);
-const [E]=JSON.parse(k.b.vm.run(`JSON.stringify((()=>{const p=S.clubs[S.club].players.find(p=>!(p.injury>0)&&p.satisfaction);
+const [E]=JSON.parse(k.forcer(`JSON.stringify((()=>{const p=S.clubs[S.club].players.find(p=>!(p.injury>0)&&p.satisfaction);
  const base=globalThis.roleContratTempsJeu;globalThis.roleContratTempsJeu=x=>x.id===p.id?{juges:4,moyenne:12,humeur:'mecontent'}:base(x);
  return [p.id];})())`));
 m=k.go('snapshot');
@@ -133,13 +136,13 @@ assert.ok(kcv().sujets.some(x=>x.playerId===E&&x.sujet==='temps_jeu'),'sujet « 
 m=k.go('conversation_ouvrir',{context:kctx(),playerId:E,sujet:'temps_jeu'});
 c=kcv().courante;
 // Rupture : patience épuisée, le joueur se lève à la phrase suivante (hors conclusion).
-k.b.vm.run('S.conversations.courante.patience=0');m=k.go('snapshot');c=kcv().courante;
+k.forcer('S.conversations.courante.patience=0');m=k.go('snapshot');c=kcv().courante;
 const pasFin=c.phrases.find(p=>!D.phrases[p.id].fin);assert.ok(pasFin);
 m=k.go('conversation_dire',{context:kctx(),id:c.id,phrase:pasFin.id});c=kcv().courante;
 assert.equal(c.issue,'rupture');assert.equal(c.fini,true);
 const ruptures=D.sujets.temps_jeu.rupture.map(x=>x.t);assert.ok(ruptures.some(t=>c.fil.at(-1).texte===t||t.includes('{')),'réplique de rupture');
 // Promesse : semaine suivante, chemin qui propose une promesse de temps de jeu ; elle passe par le suivi existant.
-k.b.vm.run('S.economy.week+=1');m=k.go('snapshot');
+k.forcer('S.economy.week+=1');m=k.go('snapshot');
 m=k.go('conversation_ouvrir',{context:kctx(),playerId:E,sujet:'temps_jeu'});c=kcv().courante;
 let promise=null,promesseDite='';
 for(let i=0;i<4&&!c.fini;i++){
