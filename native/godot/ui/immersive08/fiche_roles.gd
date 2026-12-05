@@ -225,7 +225,7 @@ const COL_X := 690.0
 const COL_PAS := 280.0
 const COL_LARGEUR := 266.0
 ## Formes courtes des noms de qualité trop longs pour leur colonne au plancher de 12 px.
-const COURTS := {"kickChase": "Chasse au pied"}
+const COURTS := PlayerAttributes.COURTS
 
 ## Haut de la carte (zone 0-1420 × 60-280) ; la courbe des notes reste dessous.
 ## `model` : modèle de notation des lettres (référence de l'effectif) ; vide = celui du club (app.model).
@@ -254,13 +254,19 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(card, 230, y + 21, "%s · %s" % [item.numero, POSTE[r[1]]], 18, Charte.CREME if choisi else Charte.IVOIRE_2, 500, 160).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if r[0] == son_role:
-			var pastille := D.rect(card, Rect2(398, y + 4, 92, 20), Charte.CREME, 10)
+			# Plancher de 12 px (1280 × 720) : l'encre de « SON RÔLE » monte à 12 px au-dessus de la ligne de base ; la
+			# pastille prend toute la hauteur de la rangée pour que l'accent du Ô reste sur le crème.
+			var pastille := D.rect(card, Rect2(398, y, 92, 28) if C.dense() else Rect2(398, y + 4, 92, 20), Charte.CREME, 12 if C.dense() else 10)
 			pastille.name = "PlayerRoleSien"
-			D.text(card, 444, y + 19, "SON RÔLE", 13, Charte.ENCRE, 800, 92, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var sien := D.text(card, 444, y + (25 if C.dense() else 19), "SON RÔLE", 13, Charte.ENCRE, 800, 92, HORIZONTAL_ALIGNMENT_CENTER)
+			sien.name = "PlayerRoleSienTexte"
+			sien.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		# Niveau au rôle en lettre (même échelle que le Niveau, jamais de chiffre) puis familiarité au poste du rôle.
 		var lettre := Notation.lettre_role(m, player, str(r[0]), int(item.numero), notre)
 		Familiarite.poser_note(card, 500, y + 22, lettre, 21, 44, "PlayerRoleNote_" + str(r[0])).tooltip_text = "%s · %s" % [r[2], Notation.texte_note(lettre)]
-		Familiarite.poser(card, 556, y + 20, Familiarite.niveau(player, int(item.numero)), 17, "PlayerRoleFamiliarite_" + str(r[0]))
+		var fin := 556.0 + Familiarite.poser(card, 556, y + 20, Familiarite.niveau(player, int(item.numero)), 17, "PlayerRoleFamiliarite_" + str(r[0]))
+		# Ligne surlignée jusqu'au bout du mot de familiarité (« Naturel » au plancher de 12 px), avant la colonne des qualités.
+		if fin + 10.0 > 656.0: D.place(b, Rect2(16, y, minf(fin + 10.0, COL_X - 6.0) - 16.0, 28))
 		y += 29
 	var r: Array = role(str(e.role))
 	var plages: Dictionary = player.get("attributesV2Range") if player.get("attributesV2Range") is Dictionary else {}

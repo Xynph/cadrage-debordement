@@ -7,7 +7,9 @@ extends SceneTree
 ##    ne touche pas le titre ;
 ##  - « +1 autre » (et non « +1 autres ») sous les listes tronquées du Bilan.
 ##  - fiches de tout l'effectif (05/12/2026) : noms des qualités du rôle entiers, « Autres postes » visible, point du
-##    verdict centré entre le texte et le lien du contrat.
+##    verdict centré entre le texte et le lien du contrat ; carte Attributs sans nom coupé (« Chasse au coup de … ») ;
+##    encre de « SON RÔLE » (accent du Ô compris) dans sa pastille ; ligne de rôle surlignée jusqu'au bout du mot de
+##    familiarité (« Naturel » entier sur le vert).
 ## Carrière Monde réelle préparée par tests/godot-defauts-1280.cjs, vrai moteur, vrai Godot.
 const C = preload("res://ui/immersive08/components.gd")
 var Outils: Script = load("res://ui/contextual/recap_saison_outils.gd")
@@ -75,6 +77,27 @@ func ligne_de_base(n: Control) -> float:
 	var hauteur := n.size.y
 	return r.position.y + (haut + (hauteur - haut - bas - police.get_height(corps)) / 2.0 + police.get_ascent(corps)) * echelle
 
+## Haut et bas de l'encre du texte (px affichés), accents compris : glyphes réels de la police du Label.
+func encre(l: Label) -> Vector2:
+	var ts := TextServerManager.get_primary_interface()
+	var police: Font = l.get_theme_font("font")
+	var corps: int = l.get_theme_font_size("font_size")
+	var ligne := TextLine.new()
+	ligne.add_string(l.text, police, corps)
+	var haut := INF
+	var bas := -INF
+	for g: Dictionary in ts.shaped_text_get_glyphs(ligne.get_rid()):
+		var sz := Vector2i(int(g.get("font_size", corps)), 0)
+		ts.font_render_glyph(g.font_rid, sz, int(g.index))
+		var off: Vector2 = ts.font_get_glyph_offset(g.font_rid, sz, int(g.index))
+		var dim: Vector2 = ts.font_get_glyph_size(g.font_rid, sz, int(g.index))
+		if dim.y <= 0.0: continue
+		haut = minf(haut, off.y)
+		bas = maxf(bas, off.y + dim.y)
+	var echelle := absf(l.get_global_transform().get_scale().y)
+	var base := ligne_de_base(l)
+	return Vector2(base + haut * echelle, base + bas * echelle)
+
 func coupe(l: Label) -> bool:
 	return largeur_texte(l, l.text) > l.size.x * absf(l.get_global_transform().get_scale().x) + 0.5
 
@@ -139,6 +162,12 @@ func fiches_effectif() -> void:
 	var points: Array[String] = []
 	var avec_autres := 0
 	var mesures_point := 0
+	var attributs_coupes: Array[String] = []
+	var noms_attributs := 0
+	var sien_hors: Array[String] = []
+	var siens := 0
+	var surlignes: Array[String] = []
+	var rangees := 0
 	for p: Dictionary in app.model.squad:
 		app.management_ui.immersive_player_tab = 0
 		app.navigation_controller.open_entity({"kind": "player", "id": str(p.id)})
@@ -149,6 +178,35 @@ func fiches_effectif() -> void:
 			var rang := chiffre.get_index()
 			var nom := chiffre.get_parent().get_child(rang - 1) as Label if rang > 0 else null
 			if nom != null and visible(nom) and coupe(nom): coupes.append("%s « %s » (+%.1f px)" % [p.name, nom.text, largeur_texte(nom, nom.text) - nom.size.x * absf(nom.get_global_transform().get_scale().x)])
+		# Carte Attributs : le nom à gauche de chaque valeur est entier.
+		for valeur: Node in page.find_children("PlayerDetailedAttribute_*", "Label", true, false):
+			if not visible(valeur) or not str(valeur.name).trim_prefix("PlayerDetailedAttribute_").is_valid_identifier(): continue
+			var rang_v := valeur.get_index()
+			var nom_v := valeur.get_parent().get_child(rang_v - 1) as Label if rang_v > 0 else null
+			if nom_v == null or not visible(nom_v): continue
+			noms_attributs += 1
+			if coupe(nom_v) and not attributs_coupes.has(nom_v.text): attributs_coupes.append(nom_v.text)
+		# « SON RÔLE » : encre (accent compris) et largeur du texte dans la pastille crème.
+		var pastille := page.find_child("PlayerRoleSien", true, false) as Control
+		var sien: Label = null
+		if pastille != null:
+			for n: Node in pastille.get_parent().get_children():
+				if n is Label and (n as Label).text == "SON RÔLE": sien = n
+		if pastille != null and sien != null and visible(sien):
+			siens += 1
+			var zp := pastille.get_global_rect()
+			var e := encre(sien)
+			var zs := zone_texte(sien)
+			if e.x < zp.position.y - 0.5 or e.y > zp.end.y + 0.5 or zs.position.x < zp.position.x - 0.5 or zs.end.x > zp.end.x + 0.5:
+				sien_hors.append("%s (encre %.1f..%.1f, pastille %.1f..%.1f px)" % [p.name, e.x, e.y, zp.position.y, zp.end.y])
+		# Ligne de rôle : le fond (surlignage du choix, survol) couvre le mot de familiarité.
+		for bouton: Node in page.find_children("PlayerRole_*", "Button", true, false):
+			var mot := page.find_child(str(bouton.name).replace("PlayerRole_", "PlayerRoleFamiliarite_") + "Mot", true, false) as Label
+			if mot == null or not visible(mot): continue
+			rangees += 1
+			var fin_mot := zone_texte(mot).end.x
+			var fin_fond := (bouton as Control).get_global_rect().end.x
+			if fin_mot > fin_fond - 2.0: surlignes.append("%s « %s » (mot %.1f, fond %.1f px)" % [p.name, mot.text, fin_mot, fin_fond])
 		if Roster.secondary_tooltip(p, app.model) != "—":
 			avec_autres += 1
 			var ligne := page.find_child("PlayerOtherRoles", true, false)
@@ -173,6 +231,13 @@ func fiches_effectif() -> void:
 	verifier(sans_autres.is_empty(), "Fiche 1280 : ligne « Autres postes » visible et entière (%d sans) : %s" % [sans_autres.size(), ", ".join(sans_autres.slice(0, 6))])
 	verifier(mesures_point > 0, "Fiche 1280 : point du verdict mesuré (%d fiches)" % mesures_point)
 	verifier(points.is_empty(), "Fiche 1280 : point du verdict à égale distance du texte et du contrat (%d) : %s" % [points.size(), ", ".join(points.slice(0, 4))])
+	verifier(noms_attributs > 0, "Fiche 1280 : noms de la carte Attributs mesurés (%d)" % noms_attributs)
+	verifier(attributs_coupes.is_empty(), "Fiche 1280 : noms de la carte Attributs entiers (%d coupés) : %s" % [attributs_coupes.size(), ", ".join(attributs_coupes.slice(0, 6))])
+	verifier(siens > 0, "Fiche 1280 : pastille « SON RÔLE » mesurée (%d fiches)" % siens)
+	verifier(sien_hors.is_empty(), "Fiche 1280 : « SON RÔLE » entier dans sa pastille, accent compris (%d) : %s" % [sien_hors.size(), ", ".join(sien_hors.slice(0, 4))])
+	verifier(rangees > 0, "Fiche 1280 : lignes de rôle mesurées (%d)" % rangees)
+	verifier(surlignes.is_empty(), "Fiche 1280 : ligne de rôle surlignée jusqu'au bout du mot de familiarité (%d) : %s" % [surlignes.size(), ", ".join(surlignes.slice(0, 4))])
+	print("DEFAUTS_1280 Attributs %d noms, %d coupés ; SON RÔLE %d/%d hors pastille ; %d/%d lignes de rôle trop courtes" % [noms_attributs, attributs_coupes.size(), sien_hors.size(), siens, surlignes.size(), rangees])
 	print("DEFAUTS_1280 Effectif : %d fiches, %d qualités coupées, %d/%d sans « Autres postes », %d/%d points décentrés" % [(app.model.squad as Array).size(), coupes.size(), sans_autres.size(), avec_autres, points.size(), mesures_point])
 
 # --- Composition, encart Première ligne formée ------------------------------------------------------------------------
