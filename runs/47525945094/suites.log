@@ -1,0 +1,95 @@
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 293 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 111401.942861
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111406.900653
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=103.96 system_s=5.15 wall_s=112.17 cpu_pct=97% max_rss_kb=1970208
+PASS tests/godot-transferts-ecrans.cjs (112 s)
+::endgroup::
+::group::tests/godot-transferts-rival.cjs
+Rival dans l’affaire (Godot) : 83 contrôles, issue de la surenchère : ecarte
+TAP version 13
+# Subtest: Écrans de transfert : rival en lice, surenchère, se retirer, perdu · 1280
+ok 1 - Écrans de transfert : rival en lice, surenchère, se retirer, perdu · 1280
+  ---
+  duration_ms: 54899.191062
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54904.138782
+CD_CPU_PROFILE suite=tests/godot-transferts-rival.cjs user_s=63.67 system_s=3.00 wall_s=55.26 cpu_pct=120% max_rss_kb=2434916
+PASS tests/godot-transferts-rival.cjs (56 s)
+::endgroup::
+::group::tests/godot-transfert-bilan.cjs
+Godot Monde · 1280x720 · BILAN TRANSFERT OK · (1280, 720)
+Godot Monde · 1920x1080 · BILAN TRANSFERT OK · (1920, 1080)
+TAP version 13
+# Subtest: Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+ok 1 - Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+  ---
+  duration_ms: 113035.7058
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113042.218121
+CD_CPU_PROFILE suite=tests/godot-transfert-bilan.cjs user_s=127.13 system_s=7.50 wall_s=113.37 cpu_pct=118% max_rss_kb=2966608
+PASS tests/godot-transfert-bilan.cjs (113 s)
+::endgroup::
+::group::tests/godot-budget-transferts.cjs
+Budget de transferts (Godot) : {"controles":37,"disponible":6000,"failures":[],"joueur":"Lucas Mercier"} · moteur : {"actif":true,"enveloppe":1090000,"report":0,"rallonge":0,"depense":1084000,"reconstitue":0,"reste":6000,"caisseLibre":4935000,"disponible":6000,"matelas":2565000,"demandes":0,"rallongesAccordees":0,"rallongeMax":2,"rallongeArrondi":1000,"rallongeBloqueJusqu":null,"rallongeBloqueLabel":null,"saison":1}
+Captures : /tmp/tmp.kA1g70mQrA/suite.hJgUPc/rl27-budget-captures-dGEkoP
+TAP version 13
+# Subtest: Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+ok 1 - Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+  ---
+  duration_ms: 33629.046225
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33633.70723
+CD_CPU_PROFILE suite=tests/godot-budget-transferts.cjs user_s=37.55 system_s=2.44 wall_s=33.97 cpu_pct=117% max_rss_kb=1563756
+PASS tests/godot-budget-transferts.cjs (34 s)
+::endgroup::
+::group::tests/godot-precontrat-demande.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+precontrat-demande.gd : 0 échec(s)
+
+Pré-contrat, carte Demande exacte : PASS
+CD_CPU_PROFILE suite=tests/godot-precontrat-demande.cjs user_s=0.97 system_s=0.07 wall_s=1.10 cpu_pct=94% max_rss_kb=231248
+PASS tests/godot-precontrat-demande.cjs (1 s)
+::endgroup::
