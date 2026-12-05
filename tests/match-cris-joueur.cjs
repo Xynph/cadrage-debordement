@@ -72,8 +72,10 @@ try {
   assert.equal(r.live.pilotage.arrets.ailes.permutees, false);
 
   // --- Mesures : lots de matchs depuis le coup d'envoi, mêmes graines, banc adverse figé ---
-  // Match rendu serré (« ligue » d'adversaires de même niveau) : nos joueurs perdent `H` points de niveau, l'issue n'est
-  // plus jouée d'avance et la moindre différence de victoires se voit.
+  // Match rendu serré : nos joueurs changent de `H` points de niveau (H > 0 : plus faibles, H < 0 : renforcés) pour que
+  // l'issue ne soit plus jouée d'avance et que la moindre différence de victoires se voie. Notre club reste le plus
+  // faible : réglage par défaut H = −3 (05/12/2026), mesuré à 34,3 % de victoires avec le renvoi disputé de #1540
+  // (H = 2 : 21 % avant #1540, 19,5 % après, sous la borne de 20 % ; H = 1 : 20,5 % ; H = −5 : 45,5 %).
   const seed = 'Math.random=(()=>{let x=(i*7919+17)>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}})();';
   // `avant` : réglage posé au coup d'envoi ; `pendant` : joué avant chaque minute du moteur (l, u, o, sh, i).
   const mesurer = ({ avant = '', pendant = '', H = 0 }, n) => J(`const acc={victoires:0,ecart:0,metres:0,cris:0,matchs:0};
@@ -86,7 +88,7 @@ try {
      acc.cris+=(l.pilotage.crisJoueursLog||[]).length;
      for(const [p,c,r,s] of snap){p.condition=c;p.rating=r;p.skills=s}acc.matchs++}
     for(const k of Object.keys(acc))if(k!=='matchs')acc[k]/=acc.matchs;return acc`);
-  const H = Number(process.env.CD_CRIS_HANDICAP || 2), N = 300;
+  const H = Number(process.env.CD_CRIS_HANDICAP || -3), N = 300;
   const base = mesurer({ H }, N);
   // Manager attentif : toutes les 5 minutes, le bon mot au bon joueur (moral le plus bas : « Bien joué » ; un relâché :
   // « Réveille-toi » ; sinon « Hausse le niveau » au plus confiant).
@@ -109,7 +111,7 @@ try {
   const NA = 300;
   const ailesBase = mesurer({ H, avant: poser }, NA), ailesPerm = mesurer({ H, avant: poser + permuter }, NA);
   const pc = x => Math.round(x * 1000) / 10, r2 = x => Math.round(x * 100) / 100;
-  console.log(`victoires sur ${N} matchs serrés (niveau −${H}) : sans cri individuel ${pc(base.victoires)} % (écart ${r2(base.ecart)}) · manager attentif ${pc(sage.victoires)} % (écart ${r2(sage.ecart)}, ${r2(sage.cris)} cris) · banc bavard ${pc(fou.victoires)} % (écart ${r2(fou.ecart)}, ${r2(fou.cris)} cris)`);
+  console.log(`victoires sur ${N} matchs serrés (niveau ${H > 0 ? '−' + H : '+' + -H}) : sans cri individuel ${pc(base.victoires)} % (écart ${r2(base.ecart)}) · manager attentif ${pc(sage.victoires)} % (écart ${r2(sage.ecart)}, ${r2(sage.cris)} cris) · banc bavard ${pc(fou.victoires)} % (écart ${r2(fou.ecart)}, ${r2(fou.cris)} cris)`);
   console.log(`ailes permutées (réussite en attaque ${r2(sonde.e * 100)} pts, en défense ${r2(sonde.d * 100)} pts au coup d'envoi), ${NA} matchs : écart ${r2(ailesBase.ecart)} → ${r2(ailesPerm.ecart)} · mètres ${r2(ailesBase.metres)} → ${r2(ailesPerm.metres)} · victoires ${pc(ailesBase.victoires)} % → ${pc(ailesPerm.victoires)} %`);
   assert.ok(base.victoires > .2 && base.victoires < .8, 'matchs serrés : ' + pc(base.victoires) + ' %');
   // Négligeable : moins de 4 points de pourcentage de victoires et 2 points d'écart moyen, même pour le banc bavard.
