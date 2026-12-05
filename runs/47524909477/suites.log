@@ -1,0 +1,79 @@
+::group::tests/match-consignes-direct.cjs
+192 matchs par consigne, même graine, consigne posée à la 50e (club 102, après la 50e) :
+piedJeu=moins      suite changée  62 %  coups de pied -0.94  actions -0.17  touches gagnées 62 %  pénalités -0.17  tirs 0.01  portés 0.00  marge -0.76
+piedJeu=plus       suite changée  51 %  coups de pied 0.70  actions -0.02  touches gagnées 64 %  pénalités 0.11  tirs 0.04  portés -0.01  marge -0.69
+rythme=lent        suite changée  69 %  coups de pied 0.02  actions -0.03  touches gagnées 64 %  pénalités -0.03  tirs 0.05  portés -0.01  marge -0.58
+rythme=rapide      suite changée  70 %  coups de pied 0.00  actions -0.19  touches gagnées 61 %  pénalités 0.06  tirs 0.03  portés -0.01  marge -0.89
+relance=degager    suite changée  35 %  coups de pied 0.34  actions -0.13  touches gagnées 65 %  pénalités 0.00  tirs -0.01  portés 0.00  marge -0.33
+relance=relancer   suite changée  51 %  coups de pied -0.43  actions -0.04  touches gagnées 63 %  pénalités -0.10  tirs 0.02  portés -0.01  marge -0.80
+finDeMatch=montre  suite changée  99 %  coups de pied -0.23  actions -1.48  touches gagnées 64 %  pénalités -0.32  tirs 0.00  portés 0.00  marge -0.24
+finDeMatch=tout    suite changée  99 %  coups de pied -0.01  actions 0.81  touches gagnées 64 %  pénalités -0.02  tirs 0.03  portés 0.00  marge -0.16
+rucks=prudente     suite changée  95 %  coups de pied 0.23  actions 0.22  touches gagnées 64 %  pénalités -0.67  tirs 0.01  portés 0.01  marge -0.64
+rucks=agressive    suite changée  99 %  coups de pied 0.01  actions -0.49  touches gagnées 63 %  pénalités 0.95  tirs 0.02  portés -0.02  marge -0.08
+discipline=stricte suite changée  97 %  coups de pied 0.32  actions 0.33  touches gagnées 63 %  pénalités -1.10  tirs 0.03  portés 0.01  marge 0.09
+discipline=limite  suite changée  99 %  coups de pied -0.05  actions -0.27  touches gagnées 64 %  pénalités 0.79  tirs -0.01  portés -0.01  marge 0.54
+touche=sure        suite changée  26 %  coups de pied 0.10  actions -0.03  touches gagnées 69 %  pénalités 0.08  tirs 0.01  portés 0.00  marge 0.22
+touche=risquee     suite changée  48 %  coups de pied 0.01  actions -0.23  touches gagnées 59 %  pénalités 0.01  tirs 0.02  portés 0.01  marge 0.04
+maul=jamais        suite changée  29 %  coups de pied -0.02  actions 0.05  touches gagnées 65 %  pénalités 0.07  tirs 0.05  portés -0.04  marge -0.63
+maul=souvent       suite changée  35 %  coups de pied -0.05  actions -0.17  touches gagnées 65 %  pénalités 0.03  tirs -0.07  portés 0.05  marge 0.00
+melee=vite         suite changée  34 %  coups de pied 0.05  actions 0.33  touches gagnées 63 %  pénalités -0.40  tirs 0.00  portés -0.01  marge 0.21
+melee=pousser      suite changée  49 %  coups de pied -0.05  actions -0.64  touches gagnées 67 %  pénalités 0.68  tirs 0.01  portés 0.00  marge -1.05
+coupsEnvoi=longs   suite changée  98 %  coups de pied 0.06  actions -0.06  touches gagnées 65 %  pénalités -0.01  tirs 0.04  portés -0.02  marge 1.38
+coupsEnvoi=courts  suite changée  97 %  coups de pied 0.13  actions -0.46  touches gagnées 67 %  pénalités 0.05  tirs -0.02  portés 0.01  marge -2.59
+cible=aile         suite changée  78 %  coups de pied 0.04  actions 0.09  touches gagnées 64 %  pénalités -0.10  tirs -0.06  portés -0.01  marge 0.58
+cible=ouvreur      suite changée  62 %  coups de pied -0.09  actions 0.19  touches gagnées 64 %  pénalités 0.08  tirs 0.01  portés -0.01  marge -0.21
+plan=occupation    suite changée 100 %  coups de pied 1.61  actions -0.02  touches gagnées 65 %  pénalités 0.17  tirs 0.06  portés -0.01  marge -1.01
+base : 1.71 coups de pied, 31.3 actions, touches 64 %
+TAP version 13
+# Subtest: Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+ok 1 - Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+  ---
+  duration_ms: 635171.440876
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 635180.679388
+CD_CPU_PROFILE suite=tests/match-consignes-direct.cjs user_s=665.25 system_s=16.16 wall_s=635.82 cpu_pct=107% max_rss_kb=2922288
+PASS tests/match-consignes-direct.cjs (636 s)
+::endgroup::
+::group::tests/delegue-composition-staff.cjs
+feuille confiée au staff : condition au coup d'envoi par journée : 97 94 97 93 94 97 95 96 96 97 ; moyenne 95.8 %
+alerte de fatigue à la journée 5 : 10 titulaire(s) sous 70 %, 10 conseil(s), 0 sans solution
+TAP version 13
+# Subtest: Délégation : case « Confier aussi la composition au staff » cochée, la feuille est refaite chaque journée
+ok 1 - Délégation : case « Confier aussi la composition au staff » cochée, la feuille est refaite chaque journée
+  ---
+  duration_ms: 247724.63032
+  type: 'test'
+  ...
+# Subtest: Délégation : case décochée, la feuille du joueur reste inchangée ; alerte de fatigue sous 70 % et conseil valide
+ok 2 - Délégation : case décochée, la feuille du joueur reste inchangée ; alerte de fatigue sous 70 % et conseil valide
+  ---
+  duration_ms: 77916.97338
+  type: 'test'
+  ...
+# Subtest: Délégation : paramètres invalides refusés, ancien format de sauvegarde toléré
+ok 3 - Délégation : paramètres invalides refusés, ancien format de sauvegarde toléré
+  ---
+  duration_ms: 49945.549067
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 375598.710743
+CD_CPU_PROFILE suite=tests/delegue-composition-staff.cjs user_s=422.01 system_s=25.97 wall_s=375.95 cpu_pct=119% max_rss_kb=3145076
+PASS tests/delegue-composition-staff.cjs (376 s)
+::endgroup::
