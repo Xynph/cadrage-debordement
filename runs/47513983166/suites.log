@@ -1,0 +1,64 @@
+::group::tests/carriere-longue-recap-editions.cjs
+TAP version 13
+# Subtest: Le Challenge gagné en S5 figure dans le récap sans titre national
+ok 1 - Le Challenge gagné en S5 figure dans le récap sans titre national
+  ---
+  duration_ms: 1088.502429
+  type: 'test'
+  ...
+# Subtest: La Coupe du monde 2031 achevée reste consultable en janvier 2033
+ok 2 - La Coupe du monde 2031 achevée reste consultable en janvier 2033
+  ---
+  duration_ms: 2102.937677
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11941.61523
+CD_CPU_PROFILE suite=tests/carriere-longue-recap-editions.cjs user_s=15.58 system_s=0.78 wall_s=12.69 cpu_pct=128% max_rss_kb=1057288
+PASS tests/carriere-longue-recap-editions.cjs (12 s)
+::endgroup::
+::group::tests/world-urc-shootout-v5.cjs
+TAP version 13
+# Subtest: v5 URC : six séries même à 6–0, sans avance de l’horloge ni changement du score
+ok 1 - v5 URC : six séries même à 6–0, sans avance de l’horloge ni changement du score
+  ---
+  duration_ms: 144.561472
+  type: 'test'
+  ...
+# Subtest: v5 URC : mort subite par paires, rotation des buteurs à la position 4
+ok 2 - v5 URC : mort subite par paires, rotation des buteurs à la position 4
+  ---
+  duration_ms: 140.091976
+  type: 'test'
+  ...
+# Subtest: Les autres compétitions v5 gardent leur arrêt historique
+ok 3 - Les autres compétitions v5 gardent leur arrêt historique
+  ---
+  duration_ms: 546.834703
+  type: 'test'
+  ...
+# Subtest: v5 URC : nul de phase régulière et buteur exclu
+ok 4 - v5 URC : nul de phase régulière et buteur exclu
+  ---
+  duration_ms: 264.841222
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1104.832169
+CD_CPU_PROFILE suite=tests/world-urc-shootout-v5.cjs user_s=33.42 system_s=1.08 wall_s=27.09 cpu_pct=127% max_rss_kb=1781180
+PASS tests/world-urc-shootout-v5.cjs (27 s)
+::endgroup::
