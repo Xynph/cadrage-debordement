@@ -757,7 +757,7 @@ function factory() {
  function courriersLibres(s) {
   if (!s?.worldMode || !etatValide(s.affairesTransferts)) return [];
   return Object.values(s.affairesTransferts.affaires).filter(a => a.libre === true && a.statut === 'conclu')
-   .map(a => ({ key: 'sig:' + a.id, player: a.playerId, club: -1, affaire: a.id, vars: { joueur: a.nom || '', montant: euros(a.indemnite || 0) } }));
+   .map(a => ({ key: 'sig:' + a.id, player: a.playerId, affaire: a.id, vars: { joueur: a.nom || '', montant: euros(a.indemnite || 0) } }));
  }
  // Courrier « [joueur] rejoint [rival] » (club-mail.json, affaire_perdue) : sans montant du rival. Perte constatée à
  // l'affichage comprise (joueur pris ailleurs, écrite à la prochaine commande) : même clé, un seul courrier.
