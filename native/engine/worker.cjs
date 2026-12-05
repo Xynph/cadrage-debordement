@@ -1021,7 +1021,7 @@ function createBridge(options={}){
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,...repereDimanche,...(debrief(command,payload)?{bilan:true}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,...repereDimanche,renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{})};
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -2080,6 +2080,10 @@ function createBridge(options={}){
     return;
    }
    const actions=read.actions,started=performance.now();
+   // Renvoi disputé après des points : un journal ouvert par une ligne sans version a été écrit avant le lot, sur une
+   // carrière d'avant le lot. Elle garde l'ancien renvoi : aucune de ses rencontres, ni son direct, ne porte la version.
+   const demarque=actions.length>0&&actions[0].renvoiScoreVersion===undefined&&peek("!!S&&(!!S.live?.renvoiScoreVersion||(S.worldMode?.fixtures||[]).some(f=>f.renvoiScoreVersion!==undefined))");
+   if(demarque){run('for(const f of S.worldMode?.fixtures||[])delete f.renvoiScoreVersion;if(S.live)delete S.live.renvoiScoreVersion;');cleanSave=null;}
    const base={seed,clock,store:copyStore(store),text:run('JSON.stringify(S)'),programme:programmeEnVigueur()};
    // Profil d'avant l'alignement des rôles du staff (#1512), aligné à ce chargement : ce que l'alignement a changé.
    // Un journal écrit par le moteur d'alors est rejoué avec les rôles d'avant (repli ci-dessous), puis aligné.
@@ -2122,6 +2126,8 @@ function createBridge(options={}){
       if(![-4,-3,-2,-1,1,2,versionContrats].includes(regime))throw Error('version des contrats inconnue');
       if(![1,versionDirection].includes(direction))throw Error('version des règles de direction inconnue');
       if(marche!==0&&marche!==REGLES_MARCHE_JOURNAL)throw Error('version du marché du journal inconnue');
+      // Version de renvoi inconnue : comme une version des contrats inconnue, les décisions qui précèdent restent reprises.
+      if(a.renvoiScoreVersion!==undefined&&a.renvoiScoreVersion!==1)throw Error('version du renvoi après des points invalide');
       ctx.nativeReglesDettesJournal=version;
       // Une nouvelle décision a été prise après migration, éventuellement sans sauvegarde complète entre-temps.
       if(version===REGLES_DETTES_JOURNAL&&precedente!==version)reprendreFinances();
@@ -2131,7 +2137,7 @@ function createBridge(options={}){
       if(adapter&&regime>0){run('nativeCorrigerContrats()');adapter=false;}
       ctx.nativeContractRulesVersion=regime;ctx.nativeDirectionRulesVersion=direction;ctx.nativeJournalReplay=true;ctx.nativeReglesMarcheJournal=marche;
       if(a.pauseReprise===true)mettreDirectReprisEnPause();
-       handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a);
+       ctx.avecVersionRenvoiScore(a.renvoiScoreVersion,()=>handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a));
      }catch(error){reason=a.c+' : '+error.message;return i;}
      finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
@@ -2212,7 +2218,7 @@ function createBridge(options={}){
    pauseReprise=mettreDirectReprisEnPause();
    // Texte de la carrière reprise en mémoire (copie d'annulation de la prochaine commande, profil d'une écriture directe).
    // Actions rejouées sans projection : versions des sections de la carrière toutes relues à la projection suivante.
-   projectionCache.clear();peek('nativeSectionsFresh=false');if(sectionsOn)run('nativeStateVersions.reset()');if(applied||resumeCheckpoint||contratsAdaptes||migre)run('save()');cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
+   projectionCache.clear();peek('nativeSectionsFresh=false');if(sectionsOn)run('nativeStateVersions.reset()');if(applied||resumeCheckpoint||contratsAdaptes||migre||demarque)run('save()');cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
    const ms=Math.round(performance.now()-started);
    journalNotice=kept&&matchCut===null?{alert:true,replayed:applied,total:actions.length,ms,text:applied+' action'+(applied>1?'s':'')+' sur '+actions.length+' reprise'+(applied>1?'s':'')+' depuis le journal de sauvegarde ; la suite n’a pas pu être rejouée ('+reason+' ; journal conservé : '+kept+').'}
     :{alert:false,replayed:applied,total:actions.length,ms,text:applied+' action'+(applied>1?'s':'')+' reprise'+(applied>1?'s':'')+' depuis le journal de sauvegarde après un arrêt imprévu.'};

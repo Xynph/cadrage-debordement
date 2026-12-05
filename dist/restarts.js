@@ -1,6 +1,16 @@
 'use strict';
 // Atomic match sequences, pinned to the 2025 laws. The clock/advantage engine
 // remains separate; each restart has a cause, beneficiary and longitudinal mark.
+// Renvois après des points (calage Monde) : supplément au tirage de reprise existant.
+var RENVOIS_SCORE={reprise:.03};
+var versionRenvoiScoreCreation=1;
+// Version des rencontres mises au calendrier (world-career.cjs, installFixture) et des matchs créés par l'action en cours ;
+// le match la prend de sa rencontre. Une ligne de journal rejouée retrouve la version d'origine, absente avant le lot.
+function avecVersionRenvoiScore(version,simuler){
+ const precedente=versionRenvoiScoreCreation;
+ versionRenvoiScoreCreation=version;
+ try{return simuler();}finally{versionRenvoiScoreCreation=precedente;}
+}
 const RESTART_AUTH=new WeakMap();
 const RESTART_CAUSES={scrum:['knock-on','forward-pass','kick-dead-option','defender-grounded','penalty-scrum','unplayable'],lineout:['carry-touch','indirect-touch','direct-touch','penalty-touch','50-22','missed-goal-touch'],kickoff:['start','second-half','score','extra-first','extra-second'],drop22:['missed-goal-dead','kick-dead'],goalLine:['held-up','attacking-kick-grounded','ingoal-knock-on']};
 function restartRules(l){return l.restartVersion===1}
@@ -34,7 +44,8 @@ function performKickRestart(l,kind,team,cause,by){
  const policy=kickoffPolicy(l,team,kind),kicker=actionPlayer(l,team,'kicker');addEvent(l,`${kicker?.name||S.clubs[l.pair[team]].abbr} (${S.clubs[l.pair[team]].abbr}) effectue le ${name}${cause==='score'?' après les points encaissés':''}${policy.choice!=='normal'?' · '+KICKOFF_MOVES[policy.choice][0].toLowerCase():''}.`,'restart',{kind,team,actor:kicker?.id||null,from:{x:at,y:35},to:{x:at,y:35},possession:team,move:policy.choice});
  const pr=l.pilotage&&typeof pilotageRenvoi==='function'?pilotageRenvoi(l,team):{distance:1,garde:0};
  const distance=Math.round((policy.distance?rand(...policy.distance):kind==='kickoff'?rand(15,25):kind==='drop22'?rand(20,32):rand(18,30))*pr.distance)+(policy.extra||0),landing=clamp(at+(team===0?1:-1)*distance,1,99);
- const retain=Math.random()<clamp(.12+policy.retain+pr.garde+(unit(l,team,'kick')-unit(l,1-team,'mental'))*.002,pr.garde<0?.03:.05,(pr.garde>0?.36:.22)+(policy.plafond||0));
+ const reprise=l.renvoiScoreVersion===1&&kind==='kickoff'&&cause==='score'&&Math.abs(landing-at)>=10?RENVOIS_SCORE.reprise:0;
+ const retain=Math.random()<clamp(.12+reprise+policy.retain+pr.garde+(unit(l,team,'kick')-unit(l,1-team,'mental'))*.002,pr.garde<0?.03:.05,(pr.garde>0?.36:.22)+(policy.plafond||0));
  ballPossession(l,retain?team:1-team,landing);let receiver=actionPlayer(l,l.possession,'receiver');
  // Ballon repris par l'équipe qui botte : un partenaire qui a suivi le coup de pied, jamais le botteur lui-même
  // (il botte du centre, le ballon tombe 15 à 25 m plus loin ; le chorégraphe ne peut pas mettre en scène un botteur receveur).

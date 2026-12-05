@@ -30,12 +30,16 @@ function factory(){
   h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;h=Math.imul(h,0xc2b2ae35)>>>0;h^=h>>>16;return h>>>0;
  }
  const seedOf=(s,f)=>mix('cd-multiplex|'+s.club+'|'+s.season+'|'+f.id+'|'+f.competitionId);
+ // Réglage du renvoi sous lequel les affiches sont jouées (world-career.cjs : rencontre marquée et action du lot) : un
+ // déroulé préparé pendant une ligne de journal écrite avant le lot ne sert pas à une action neuve, et inversement.
+ const versionAction=()=>typeof versionRenvoiScoreCreation==='undefined'?undefined:versionRenvoiScoreCreation;
  function withStream(seed,fn){
   let x=seed;const prior=Math.random;
   Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
   try{return fn();}finally{Math.random=prior;}
  }
  const keyOf=(s,own)=>[s.season,s.round,s.club,own.id].join('|');
+ const cached=(s,key)=>cache&&cache.key===key&&s?.live&&cache.renvoiScoreVersion===versionAction();
  function ownFixture(s){
   if(!world(s))return null;
   try{return CDWorldCareer.userFixture(s);}catch{return null;}
@@ -85,7 +89,7 @@ function factory(){
   const own=ownFixture(s);
   if(!own||!Array.isArray(s.live.pair)||s.live.pair[0]!==own.homeId||s.live.pair[1]!==own.awayId)return null;
   const key=keyOf(s,own);
-  if(cache?.key===key)return cache;
+  if(cached(s,key))return cache;
   const list=others(s,own),matchs=new Map(),real=s,shadow=copy(real);
   S=shadow;preparing=true;
   try{
@@ -97,7 +101,7 @@ function factory(){
    }
   }finally{S=real;preparing=false;}
   counters.prepared++;
-  cache={key,ownId:own.id,competitionId:own.competitionId,phase:own.phase,matchs};
+  cache={key,renvoiScoreVersion:versionAction(),ownId:own.id,competitionId:own.competitionId,phase:own.phase,matchs};
   return cache;
  }
  // Validation : résultat officiel = déroulé affiché ; la rencontre est rejouée sur la vraie
@@ -111,7 +115,7 @@ function factory(){
    if(saved.key!==key)delete s.worldMode.multiplex;
    else if(Object.prototype.hasOwnProperty.call(saved.results,String(f.id))){expected=saved.results[f.id];delete saved.results[f.id];if(!Object.keys(saved.results).length)delete s.worldMode.multiplex;}
   }
-  if(cache&&key&&cache.key===key&&cache.matchs.has(f.id)){const x=cache.matchs.get(f.id);cache.matchs.delete(f.id);if(!cache.matchs.size)cache=null;if(expected===undefined)expected=x.result;}
+  if(cached(s,key)&&cache.matchs.has(f.id)){const x=cache.matchs.get(f.id);cache.matchs.delete(f.id);if(!cache.matchs.size)cache=null;if(expected===undefined)expected=x.result;}
   if(expected===undefined)return run();
   const r=withStream(seedOf(s,f),run);
   if(JSON.stringify(r)===JSON.stringify(expected)){counters.consumed++;return r;}
@@ -121,7 +125,7 @@ function factory(){
  // entrent dans la carrière, donc dans la sauvegarde ; sinon un rechargement les rejouerait autrement.
  function persist(s){
   const own=ownFixture(s);
-  if(!cache||!own||cache.key!==keyOf(s,own)||!cache.matchs.size)return;
+  if(!own||!cached(s,keyOf(s,own))||!cache.matchs.size)return;
   const results={};for(const [id,x] of cache.matchs)results[id]=copy(x.result);
   s.worldMode.multiplex={key:cache.key,results};
  }
@@ -132,7 +136,7 @@ function factory(){
   const s=typeof S==='undefined'?null:S;
   if(!enabled||!world(s)||!s.live)return null;
   const own=ownFixture(s);if(!own)return null;
-  const c=cache?.key===keyOf(s,own)?cache:prepare();
+  const c=cached(s,keyOf(s,own))?cache:prepare();
   if(!c)return null;
   const m=Math.max(0,Number(minute)||0),W=CDWorldCareer.multiplex(s);
   const club=id=>({id,abbr:s.clubs[id]?.abbr||'',nom:s.clubs[id]?.name||''});
