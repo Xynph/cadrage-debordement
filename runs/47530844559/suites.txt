@@ -1,0 +1,5 @@
+tests/godot-career-final-fixes.cjs
+tests/godot-banc-liste-moteur.cjs
+tests/godot-banc-lisible.cjs
+tests/godot-equipe-ancien-direct.cjs
+tests/godot-fenetre-equipe.cjs
