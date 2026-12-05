@@ -101,13 +101,21 @@ func run() -> void:
 		var id_tete := str(entete.get_meta("competition_id", ""))
 		check(table.has(id_tete) and (entete.find_child("CompetitionSubhead", true, false) as Label).get_theme_color("font_color").is_equal_approx(Color.html(str(table[id_tete].color))), "En-tête : couleur de la source")
 		check(entete.find_child("CompetitionTagLogo", true, false) != null, "En-tête : logo")
-	# Prochain rendez-vous (quand une rencontre est à venir) : pastille sombre colorée.
+	await capture("calendrier-2560x1440")
+	# Prochain rendez-vous : la carte d'une rencontre à venir (affichage seulement : la première du calendrier) porte la pastille sombre colorée.
+	var saved_next: Variant = app.model.get("next")
+	app.model.next = app.model.calendar[0]
+	app._render(false)
+	await settle(12)
 	var prochain := app.find_child("CompetitionNextTag", true, false) as Control
+	check(prochain != null, "Prochain rendez-vous : composant commun")
 	if prochain != null:
 		check(prochain.find_child("CompetitionTagPastille", true, false) != null, "Prochain rendez-vous : pastille sombre")
 		var id_p := str(prochain.get_meta("competition_id", ""))
-		check(table.has(id_p), "Prochain rendez-vous : compétition connue de la source")
-	await capture("calendrier-2560x1440")
+		check(table.has(id_p) and (prochain.find_child("CompetitionTagName", true, false) as Label).get_theme_color("font_color").is_equal_approx(Color.html(str(table[id_p].color))), "Prochain rendez-vous : couleur de la source")
+	await capture("prochain-rendez-vous-2560x1440")
+	app.model.next = saved_next
+	app._render(false)
 	await resolution(Vector2i(1280, 720))
 	app._navigate("Calendrier")
 	await settle(12)
