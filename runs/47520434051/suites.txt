@@ -1,0 +1,13 @@
+tests/godot-traitement-fenetre.cjs
+tests/godot-calendrier-mutations.cjs
+tests/godot-continuer.cjs
+tests/godot-finitions.cjs
+tests/godot-chargement-da.cjs
+tests/godot-barre-temps.cjs
+tests/godot-reception-da.cjs
+tests/godot-dans-le-monde.cjs
+tests/godot-presse-da.cjs
+tests/godot-recap-saison.cjs
+tests/godot-tris-lettre-bilan.cjs
+tests/godot-courrier-club.cjs
+tests/godot-bureau-reception-robustesse.cjs

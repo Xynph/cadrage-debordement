@@ -1,0 +1,316 @@
+::group::tests/godot-traitement-fenetre.cjs
+Fenêtre Traitement Godot · 2184 contrôles réussis
+TAP version 13
+# Subtest: Fenêtre Traitement : 4 zones, messages à leur heure, croix = arrêt au plus tôt, mode calme
+ok 1 - Fenêtre Traitement : 4 zones, messages à leur heure, croix = arrêt au plus tôt, mode calme
+  ---
+  duration_ms: 55047.939191
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55053.415994
+CD_CPU_PROFILE suite=tests/godot-traitement-fenetre.cjs user_s=65.72 system_s=3.98 wall_s=55.08 cpu_pct=126% max_rss_kb=1688388
+PASS tests/godot-traitement-fenetre.cjs (55 s)
+::endgroup::
+::group::tests/godot-calendrier-mutations.cjs
+Calendrier du recrutement (Godot) : {"controles":115,"failures":[]}
+Captures : /tmp/tmp.kd4YVxZ6cJ/suite.tgxrAm/rl27-calendrier-captures-xokgKC
+TAP version 13
+# Subtest: Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+ok 1 - Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+  ---
+  duration_ms: 87687.273175
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87693.586484
+CD_CPU_PROFILE suite=tests/godot-calendrier-mutations.cjs user_s=94.04 system_s=7.95 wall_s=88.03 cpu_pct=115% max_rss_kb=2802816
+PASS tests/godot-calendrier-mutations.cjs (88 s)
+::endgroup::
+::group::tests/godot-continuer.cjs
+Parcours quotidien Godot · 24 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Parcours de Continuer · 2254 contrôles réussis
+Action obligatoire Godot · 35 contrôles réussis
+Bulle et bouton rouge Godot · 480 contrôles réussis
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 1053 ms
+Continuer Godot · 83 contrôles réussis
+ERROR: The process 54105 does not exist or is not a child of the calling process.
+ERROR: The process 54921 does not exist or is not a child of the calling process.
+TAP version 13
+# Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+ok 1 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+  ---
+  duration_ms: 244.866305
+  type: 'test'
+  ...
+# Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+ok 2 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+  ---
+  duration_ms: 24581.710085
+  type: 'test'
+  ...
+# Subtest: « Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts
+ok 3 - « Continuer » dans le vrai jeu : arrivées variées, libellé fixe, arrêts obligatoires intacts
+  ---
+  duration_ms: 978373.942653
+  type: 'test'
+  ...
+# Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+ok 4 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+  ---
+  duration_ms: 17099.766145
+  type: 'test'
+  ...
+# Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+ok 5 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+  ---
+  duration_ms: 44526.758554
+  type: 'test'
+  ...
+# Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+ok 6 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+  ---
+  duration_ms: 48180.941984
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1113014.237162
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=1338.97 system_s=70.80 wall_s=1113.03 cpu_pct=126% max_rss_kb=2248328
+PASS tests/godot-continuer.cjs (1113 s)
+::endgroup::
+::group::tests/godot-finitions.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE fiche_joueur
+DIAG fiche : route=Effectif joueur=world:champ:7c8b8a958fb0522bb063 historique=1 lignes=1
+PHASE gabi_voile
+PHASE continuer
+PHASE fatigue
+PHASE calendrier
+PHASE tour_ecrans
+FINITIONS 91 controles, 0 echec
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] continuer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-finitions.gd:181)
+         [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-finitions.gd:307)
+         [2] gabi_voile (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-finitions.gd:174)
+         [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-finitions.gd:31)
+
+CD_CPU_PROFILE suite=tests/godot-finitions.cjs user_s=155.31 system_s=13.24 wall_s=152.32 cpu_pct=110% max_rss_kb=2790660
+PASS tests/godot-finitions.cjs (152 s)
+::endgroup::
+::group::tests/godot-chargement-da.cjs
+TAP version 13
+# Subtest: Chargement DA : panneau, stade, ovale du ballon, aucune petite fenêtre
+ok 1 - Chargement DA : panneau, stade, ovale du ballon, aucune petite fenêtre
+  ---
+  duration_ms: 27607.822587
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27613.284235
+CD_CPU_PROFILE suite=tests/godot-chargement-da.cjs user_s=32.89 system_s=1.43 wall_s=27.63 cpu_pct=124% max_rss_kb=1481752
+PASS tests/godot-chargement-da.cjs (28 s)
+::endgroup::
+::group::tests/godot-barre-temps.cjs
+Barre du temps Godot · 53 contrôles réussis
+TAP version 13
+# Subtest: Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+ok 1 - Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+  ---
+  duration_ms: 17473.516652
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17478.801952
+CD_CPU_PROFILE suite=tests/godot-barre-temps.cjs user_s=19.38 system_s=1.29 wall_s=17.50 cpu_pct=118% max_rss_kb=1244236
+PASS tests/godot-barre-temps.cjs (17 s)
+::endgroup::
+::group::tests/godot-reception-da.cjs
+TAP version 13
+# Subtest: Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+ok 1 - Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+  ---
+  duration_ms: 28814.004421
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28819.651952
+CD_CPU_PROFILE suite=tests/godot-reception-da.cjs user_s=34.88 system_s=1.59 wall_s=28.84 cpu_pct=126% max_rss_kb=1649216
+PASS tests/godot-reception-da.cjs (29 s)
+::endgroup::
+::group::tests/godot-dans-le-monde.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DANS LE MONDE : 621 contrôles ; 0 échec
+TAP version 13
+# Subtest: Dans le monde : images des actus, articles signés, clics
+ok 1 - Dans le monde : images des actus, articles signés, clics
+  ---
+  duration_ms: 4059.970042
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4065.191906
+CD_CPU_PROFILE suite=tests/godot-dans-le-monde.cjs user_s=3.47 system_s=0.14 wall_s=4.09 cpu_pct=88% max_rss_kb=338804
+PASS tests/godot-dans-le-monde.cjs (4 s)
+::endgroup::
+::group::tests/godot-presse-da.cjs
+REVUE DE PRESSE : 1076 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+ok 1 - Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+  ---
+  duration_ms: 17093.962286
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17099.201186
+CD_CPU_PROFILE suite=tests/godot-presse-da.cjs user_s=18.21 system_s=1.20 wall_s=17.12 cpu_pct=113% max_rss_kb=1153364
+PASS tests/godot-presse-da.cjs (18 s)
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":536,"failures":[]}
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 13462.382085
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13467.63264
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=9.62 system_s=0.31 wall_s=13.49 cpu_pct=73% max_rss_kb=749440
+PASS tests/godot-recap-saison.cjs (13 s)
+::endgroup::
+::group::tests/godot-tris-lettre-bilan.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TRIS_BILAN_CHECKS {"checks":323,"failures":[]}
+TAP version 13
+# Subtest: Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+ok 1 - Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+  ---
+  duration_ms: 6392.823205
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6398.204814
+CD_CPU_PROFILE suite=tests/godot-tris-lettre-bilan.cjs user_s=5.28 system_s=0.23 wall_s=6.42 cpu_pct=85% max_rss_kb=568400
+PASS tests/godot-tris-lettre-bilan.cjs (6 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 34023.834649
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34029.303667
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=39.95 system_s=1.74 wall_s=34.05 cpu_pct=122% max_rss_kb=1654720
+PASS tests/godot-courrier-club.cjs (35 s)
+::endgroup::
+::group::tests/godot-bureau-reception-robustesse.cjs
+TAP version 13
+# Subtest: Bureau et Réception : guide, courrier ciblé et réponse unique en carrière Monde
+ok 1 - Bureau et Réception : guide, courrier ciblé et réponse unique en carrière Monde
+  ---
+  duration_ms: 32998.063082
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33003.473839
+CD_CPU_PROFILE suite=tests/godot-bureau-reception-robustesse.cjs user_s=39.43 system_s=1.83 wall_s=33.02 cpu_pct=124% max_rss_kb=1658668
+PASS tests/godot-bureau-reception-robustesse.cjs (33 s)
+::endgroup::
