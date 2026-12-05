@@ -6,6 +6,8 @@ extends SceneTree
 ##  - Composition, encart « Première ligne formée » : poste, numéros, noms, (i) et compte ne se chevauchent pas, la règle
 ##    ne touche pas le titre ;
 ##  - « +1 autre » (et non « +1 autres ») sous les listes tronquées du Bilan.
+##  - fiches de tout l'effectif (05/12/2026) : noms des qualités du rôle entiers, « Autres postes » visible, point du
+##    verdict centré entre le texte et le lien du contrat.
 ## Carrière Monde réelle préparée par tests/godot-defauts-1280.cjs, vrai moteur, vrai Godot.
 const C = preload("res://ui/immersive08/components.gd")
 var Outils: Script = load("res://ui/contextual/recap_saison_outils.gd")
@@ -127,6 +129,52 @@ func fiche(joueur: String) -> void:
 		verifier(dessous.is_empty(), "Fiche 1280 : aucune ligne de la page sous le pied (%d) : %s" % [dessous.size(), ", ".join(dessous.slice(0, 4))])
 	await capture("fiche-joueur", func(): app.navigation_controller.open_entity({"kind": "player", "id": joueur}))
 
+## Défauts restants vus le 04/12 (fiches de tout l'effectif, 1280 × 720) : noms des qualités du rôle entiers dans
+## « Postes et rôles » (« Prise de déci… »), ligne « Autres postes » présente quand le joueur en a, point du verdict
+## à égale distance du texte et du lien du contrat (« 100 % ·  contrat »).
+func fiches_effectif() -> void:
+	var Roster: Script = load("res://ui/immersive08/squad_canvas.gd")
+	var coupes: Array[String] = []
+	var sans_autres: Array[String] = []
+	var points: Array[String] = []
+	var avec_autres := 0
+	var mesures_point := 0
+	for p: Dictionary in app.model.squad:
+		app.management_ui.immersive_player_tab = 0
+		app.navigation_controller.open_entity({"kind": "player", "id": str(p.id)})
+		await poser(6)
+		var page: Node = app.root_content
+		for chiffre: Node in page.find_children("PlayerRoleQuality_*", "Label", true, false):
+			if not visible(chiffre): continue
+			var rang := chiffre.get_index()
+			var nom := chiffre.get_parent().get_child(rang - 1) as Label if rang > 0 else null
+			if nom != null and visible(nom) and coupe(nom): coupes.append("%s « %s » (+%.1f px)" % [p.name, nom.text, largeur_texte(nom, nom.text) - nom.size.x * absf(nom.get_global_transform().get_scale().x)])
+		if Roster.secondary_tooltip(p, app.model) != "—":
+			avec_autres += 1
+			var ligne := page.find_child("PlayerOtherRoles", true, false)
+			if ligne == null or not visible(ligne) or coupe(ligne as Label): sans_autres.append(str(p.name))
+		var verdict := page.find_child("PlayerVerdict", true, false) as Label
+		var contrat := page.find_child("PlayerVerdictContract", true, false) as Button
+		if verdict == null or contrat == null or verdict.text.is_empty(): continue
+		var point: Label = null
+		for n: Node in verdict.get_parent().get_children():
+			if n is Label and (n as Label).text == "·" and visible(n): point = n
+		if point == null: continue
+		mesures_point += 1
+		var z_point := zone_texte(point)
+		var fin_texte := zone_texte(verdict).end.x
+		var style: StyleBox = contrat.get_theme_stylebox("normal")
+		var debut_lien := contrat.get_global_rect().position.x + (style.get_margin(SIDE_LEFT) if style != null else 0.0) * absf(contrat.get_global_transform().get_scale().x)
+		var avant := z_point.position.x - fin_texte
+		var apres := debut_lien - z_point.end.x
+		if absf(avant - apres) > 2.0: points.append("%s (%.1f / %.1f px)" % [p.name, avant, apres])
+	verifier(coupes.is_empty(), "Fiche 1280 : noms des qualités du rôle entiers (%d coupés) : %s" % [coupes.size(), ", ".join(coupes.slice(0, 6))])
+	verifier(avec_autres > 0, "Fiche 1280 : au moins un joueur de l'effectif a d'autres postes (%d)" % avec_autres)
+	verifier(sans_autres.is_empty(), "Fiche 1280 : ligne « Autres postes » visible et entière (%d sans) : %s" % [sans_autres.size(), ", ".join(sans_autres.slice(0, 6))])
+	verifier(mesures_point > 0, "Fiche 1280 : point du verdict mesuré (%d fiches)" % mesures_point)
+	verifier(points.is_empty(), "Fiche 1280 : point du verdict à égale distance du texte et du contrat (%d) : %s" % [points.size(), ", ".join(points.slice(0, 4))])
+	print("DEFAUTS_1280 Effectif : %d fiches, %d qualités coupées, %d/%d sans « Autres postes », %d/%d points décentrés" % [(app.model.squad as Array).size(), coupes.size(), sans_autres.size(), avec_autres, points.size(), mesures_point])
+
 # --- Composition, encart Première ligne formée ------------------------------------------------------------------------
 
 func composition() -> void:
@@ -205,6 +253,7 @@ func executer() -> void:
 		if str(p.get("pos", "")) in ["6", "7", "8"] and joueur.is_empty(): joueur = str(p.id)
 	if joueur.is_empty(): joueur = str((app.model.squad as Array)[0].id)
 	await fiche(joueur)
+	await fiches_effectif()
 	await composition()
 	print("DEFAUTS_1280_RAPPORT ", JSON.stringify({"controles": controles, "echecs": echecs}))
 	quit(0 if echecs.is_empty() else 1)
