@@ -46,6 +46,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Réception : cartes d'action (réponses, ouvertures, convocation de presse) | `ui/immersive08/reception_reponses.gd` | `_actions` |
 | Réception : tuiles de réponse, statuts de lecture | `ui/immersive08/reception_messages.gd`, `reception_reading.gd` | `bande`, `status` |
 | Réception : mémoire lu / favori / archivé entre deux lancements (fichier `reception-marques.json` du profil) | `ui/immersive08/reception_memoire.gd` | `recevoir`, `enregistrer`, `cle` |
+| Réception : haut de la lettre (visage de l’expéditeur, pastille de famille, bandeau du joueur et ses faits, « À son poste ») | `ui/immersive08/reception_lettre_haut.gd` | `visage_expediteur`, `pastille_famille`, `bandeau_joueur`, `faits`, `a_son_poste` |
 | Compte rendu de match (carte) | `ui/immersive08/compte_rendu_carte.gd` | `carte` L28 |
 | Conférence de presse (plein écran obligatoire, ouverte seulement depuis son courrier) | `ui/contextual/press_room_view.gd`, `ui/immersive08/conference_presse.gd`, `compte_rendu_presse.gd` | `director.gd` `postmatch_press` / `main_navigation.gd` `open_press_invitation` |
 
