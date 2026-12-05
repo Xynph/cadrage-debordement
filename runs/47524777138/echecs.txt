@@ -1,0 +1,16 @@
+== suites (6) (code 1)
+FAIL: Running match disables selected vacant entrant · minute=21.0
+FAIL: Running match disables selected vacant entrant · minute=21.0
+    not ok 1 - Direct de repli : banc, chrono et prolongation
+        FAIL: Running match disables selected vacant entrant · minute=21.0
+      name: 'AssertionError'
+    not ok 2 - Direct standard : banc, chrono sans données de rejeu et prolongation
+        FAIL: Running match disables selected vacant entrant · minute=21.0
+      name: 'AssertionError'
+not ok 1 - Actual Godot bench in both live modes, clock and extra time consume native fixtures
+  code: 'ERR_TEST_FAILURE'
+::error file=tests/godot-career-final-fixes.cjs::Godot : ECHEC (1), durée 196 s, limite 300s
+    not ok 1 - lignes du banc et tuiles de la fenêtre Équipe
+        The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error/. Input:
+          "SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor.\n" +
+      name: 'AssertionError'
