@@ -1576,8 +1576,10 @@ function recrueSousContrat(p){
 }
 // Mémoire d'une passe de lecture (liste « Entre clubs » : demande et minimum de l'agent relisent la même demande) : rien
 // ne change dans la carrière pendant fn.
-let recrueMemo=null;
-globalThis.recrueMemoAvec=fn=>{if(recrueMemo)return fn();recrueMemo=new Map();try{return fn();}finally{recrueMemo=null;}};
+// recrueMemoValeur(cle, fn) : valeur calculée une fois par passe (index des affaires ouvertes, affaires-transferts.cjs).
+let recrueMemo=null,recrueMemoValeurs=null;
+globalThis.recrueMemoAvec=fn=>{if(recrueMemo)return fn();recrueMemo=new Map();recrueMemoValeurs=new Map();try{return fn();}finally{recrueMemo=null;recrueMemoValeurs=null;}};
+globalThis.recrueMemoValeur=(cle,fn)=>{if(!recrueMemoValeurs)return fn();if(!recrueMemoValeurs.has(cle))recrueMemoValeurs.set(cle,fn());return recrueMemoValeurs.get(cle);};
 // Salaire demandé au club joué : même règle que les salaires de départ, puis l'attrait du championnat pour une recrue.
 salaryDemandBreakdown=function(p,kind='renew',s=S){
  if(recrueMemo&&kind==='recruit'&&s===S&&p&&typeof p==='object'){

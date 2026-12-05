@@ -392,7 +392,8 @@ static func _etat(app: Control, ligne: Control, p: Dictionary, cle: String) -> v
 	elif not p.get("available", false):
 		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Indisponible", Charte.IVOIRE_3, "lock", id, Callable(), str(p.get("reason", "")))
 	else:
-		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Ouvert", Pieces.VERT, "check", id)
+		# Demande au-delà de la marge salariale (offre encore possible plus bas) : avertissement en infobulle.
+		T.pastille(ligne, X_ETAT_DENSE if C.dense() else 1750.0, 13, "Ouvert", Pieces.VERT, "check", id, Callable(), str(p.get("salaryWarning", "")))
 	_cible(ligne, id)
 	var pilule := ligne.find_child(id, false, false) as Control
 	if pilule != null: pilule.set_meta("etat", "signe" if signe else "precontrat" if pre.get("available", false) else "fin" if not pre.is_empty() else "clause" if p.get("clauseRequise", false) else "indisponible" if not p.get("available", false) else "offre")
@@ -406,11 +407,14 @@ static func ouvrir_precontrat(app: Control, id: String) -> void:
 	if id.is_empty(): courant.erase("precontrat")
 	else: courant["precontrat"] = id
 
-## Salaire d'un cran (au moins la demande, arrondi à la centaine supérieure, plafond du moteur 100 000 €/sem.). `rang` : place
+## Salaire d'un cran (rang 0 : la demande exacte ; sinon au moins la demande, arrondi à la centaine supérieure, plafond du
+## moteur 100 000 €/sem.). `rang` : place
 ## du cran (0 = demande) ; chaque cran passe au moins une centaine au-dessus du précédent, sans quoi une petite demande
 ## (1 000 € : +5 % et +10 % arrondis tous deux à 1 100 €) donnerait deux cartes au même salaire.
 static func salaire_cran(pre: Dictionary, facteur: float, rang: int = 0) -> int:
 	var demande := int(pre.get("salary", 1000))
+	# Carte « Demande » : le chiffre exact du moteur (celui de la liste « Entre clubs »), sans arrondi à la centaine.
+	if rang == 0: return mini(100000, demande)
 	# Calcul entier (1 000 × 1,05 en flottant dépasse 1 050 d'un cheveu et l'arrondi supérieur sauterait une centaine).
 	var arrondi := ceili(float(demande * roundi(facteur * 100.0)) / 10000.0) * 100
 	var plancher := (demande if rang == 0 else ceili(demande / 100.0) * 100 + rang * 100)

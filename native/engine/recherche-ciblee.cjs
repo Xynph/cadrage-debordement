@@ -133,14 +133,17 @@ function factory(){
   // Demande unique (vRecrue 1, 04/12/2026) : le salaire du rapport est celui que l'agent demandera (affaires-transferts.cjs) ;
   // ligne de journal sans marque vRecrue (moteur de main) : salaire actuel (libre) ou actuel × 1,05.
   const unique=globalThis.nativeReglesRecrueJournal!==0&&typeof affairesDemandeRecrue==='function';
-  if(!club)return {indemnite:Math.max(0,Math.round(p.price||0)),salaire:unique?Math.round(affairesDemandeLibre(p)):Math.round(p.salary||0)};
+  if(!club)return {indemnite:Math.max(0,Math.round(p.price||0)),salaire:unique?Math.max(1000,Math.round(affairesDemandeLibre(p))):Math.round(p.salary||0)};
   const semaines=typeof wageForecastWeeks==='function'?wageForecastWeeks(s):40,annees=Math.max(1,(p.contractEnd??s.season)-s.season+1);
   const brut=Math.max(20000,Math.ceil((p.salary||0)*semaines*annees/20000)*10000);
   return {indemnite:typeof calIndemnite==='function'?calIndemnite(p,brut):brut,salaire:unique?Math.max(1000,affairesDemandeRecrue(p)):Math.max(1000,Math.ceil((p.salary||0)*1.05/100)*100)};
  }
  const engage=p=>typeof calIAIndisponible==='function'&&!!calIAIndisponible(p.id,p);
  // Candidats qui passent tous les critères, classés (rôle choisi : 60 % note du rôle, 40 % note au poste).
- function candidats(s,job){
+ // Lecture des demandes (affaires-transferts.cjs) : une seule mémoire par passe, comme la liste « Entre clubs ».
+ const memo=fn=>typeof recrueMemoAvec==='function'?recrueMemoAvec(fn):fn();
+ function candidats(s,job){return memo(()=>candidatsBruts(s,job));}
+ function candidatsBruts(s,job){
   const c=job.cible,n=c.position,role=c.role?ROLE.get(c.role):null,connus=suivis(s),out=[];
   for(const {p,club} of vivier(s)){
    if(!nombre(p.age)||p.age<c.minAge||p.age>job.maxAge||engage(p))continue;
@@ -183,7 +186,8 @@ function factory(){
   const out=[];for(const bloc of s?.playerKnowledge?.records||[])for(const r of bloc)out.push({id:r[0],stage:r[1],season:r[2],week:r[3],rating:r[5],rr:[r[7],r[8]],pr:[r[9],r[10]]});
   return out.sort((a,b)=>b.season-a.season||(b.week??-1)-(a.week??-1)||(a.id<b.id?-1:1));
  }
- function connus(s){
+ function connus(s){return memo(()=>connusBruts(s));}
+ function connusBruts(s){
   const parId=new Map();for(const x of vivier(s))parId.set(x.p.id,x);
   const out=[];
   for(const r of decoder(s)){

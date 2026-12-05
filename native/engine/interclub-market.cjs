@@ -37,7 +37,11 @@ function factory(){
   const retraite=typeof calRaisonRetraite==='function'?calRaisonRetraite(p).replace(/\.$/,''):'';
   // Demande unique (vRecrue 1, 04/12/2026) : le salaire affiché est celui que l'agent demandera à l'étape « Contrat avec
   // l'agent » ce jour-là (affaires-transferts.cjs, demandeRecrue). Ligne de journal sans marque vRecrue : actuel × 1,05.
-  const salary=execution||!demandeUnique()?ancienneDemande(sourceSalary):Math.max(1000,affairesDemandeRecrue(p));
+  const unique=!execution&&demandeUnique(),salary=unique?Math.max(1000,affairesDemandeRecrue(p)):ancienneDemande(sourceSalary);
+  // Contrôles d'argent (marge A2R, plafond, provision) : sur le plus petit salaire que l'agent peut accepter (le salaire
+  // actuel, plancher de la demande unique), pas sur la demande affichée ; le salaire réellement proposé est contrôlé à
+  // l'étape « Contrat avec l'agent » (affaires-transferts.cjs, contrat). Demande hors marge : avertissement (salaryWarning).
+  const controle=unique?Math.max(1000,Math.ceil(sourceSalary/10)*10):salary;
   let reason='';
   if(!execution&&(S.live||S.phase!=='league'))reason='Accords disponibles hors match en saison régulière';
   else if(retraite)reason=retraite;
@@ -56,14 +60,15 @@ function factory(){
   // v2 : place de la saison suivante (contrats qui continuent, arrivées et départs conclus), réservée dès l'accord.
   const pleine=v2&&typeof calRaisonPlaceSuivante==='function'?(reason?'':calRaisonPlaceSuivante(own).replace(/\.$/,'')):professionalPlaces(own,S)<=0?'Effectif acheteur complet':'';
   if(!reason&&pleine)reason=pleine;
-  else if(!reason&&typeof a2rRefusRecrue==='function'&&a2rRefusRecrue(salary))reason=a2rRefusRecrue(salary);
+  else if(!reason&&typeof a2rRefusRecrue==='function'&&a2rRefusRecrue(controle))reason=a2rRefusRecrue(controle);
   else if(own.cash<fee+400000)reason='Réserve de trésorerie de 400 000 € requise après indemnité';
-  else if(salary>100000)reason='La demande salariale dépasse le plafond de 100 000 € par semaine';
-  else if(own.cash-fee-400000<salary*Math.min(8,Math.max(0,weeks-week())))reason='Trésorerie insuffisante pour provisionner les huit prochaines semaines du nouveau salaire';
+  else if(controle>100000)reason='La demande salariale dépasse le plafond de 100 000 € par semaine';
+  else if(own.cash-fee-400000<controle*Math.min(8,Math.max(0,weeks-week())))reason='Trésorerie insuffisante pour provisionner les huit prochaines semaines du nouveau salaire';
   // Budget de transferts fixé par le conseil (budget-transferts.cjs) : l'indemnité entre dans l'enveloppe.
   else if(budget&&typeof budgetTransfertsRefus==='function'&&budgetTransfertsRefus(fee,budget))reason=budgetTransfertsRefus(fee,budget);
   // v2 : l'engagement ailleurs ou la fin de contrat est la seule raison utile (pas le budget ni la trésorerie).
   if(releaseReason&&(retraite||engage||v2&&contractEnd===S.season))reason=releaseReason;
+  const salaryWarning=unique&&!reason&&salary>controle&&typeof a2rRefusRecrue==='function'?a2rRefusRecrue(salary):'';
   // Calendrier des mutations (calendrier-mutations.cjs) : accord déjà conclu pour ce joueur (achat différé).
   const pending=typeof calAccordAchat==='function'?calAccordAchat(p.id):null;
   if(pending)reason='Accord conclu : il rejoindra ton club le '+nativeVenteJoueurs.dateFr(pending.date)+'.';
@@ -81,7 +86,7 @@ function factory(){
   // « Précises » seulement (qualités visibles, comme la fiche du club) ; « En fourchette » : rien (accord de Léo via le directeur, 30/11).
   const NCq=typeof CDNiveauCalcule!=='undefined'?CDNiveauCalcule:null;let niv=null;
   if(NCq&&!execution&&S.qualitesJoueurs?.mode!=='fourchette'){try{const q=NCq.niveauJoueur(p);if(q&&Number.isFinite(q.niveau))niv=Math.round(q.niveau*10)/10;}catch(e){niv=null;}}
-  return {id:p.id,name:p.name,clubId:c.id,club:c.name,pos:p.pos,family:p.fam,age:p.age,contractEnd,sourceSalary,fee,salary,available:!reason,reason,releaseReason,
+  return {id:p.id,name:p.name,clubId:c.id,club:c.name,pos:p.pos,family:p.fam,age:p.age,contractEnd,sourceSalary,fee,salary,available:!reason,reason,releaseReason,...(salaryWarning?{salaryWarning}:{}),
    ...(clause?{clause:clause.montant}:{}),...(garde&&clause?{clauseRequise:true,garde}:{}),
    ...(pending?{pending:{date:pending.date,dateLabel:nativeVenteJoueurs.dateFr(pending.date),fee:pending.fee}}:{}),...(pre?{preContract:pre}:{}),...(fm?{forme:fm}:{}),...(niv!=null?{niveauCalcule:{niveau:niv}}:{})};
  }
