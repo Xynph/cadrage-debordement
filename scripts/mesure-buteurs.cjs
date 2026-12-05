@@ -13,6 +13,7 @@
 // Usage : node --max-old-space-size=1400 scripts/mesure-buteurs.cjs [--reels=400] [--politiques=300]
 //         [--parties=reels,politiques] [--liste=points,touch,auto] [--contre=auto] [--json fichier]
 // --contre : consigne de l'adversaire (auto par défaut ; points pour opposer directement pénaltouche et tirs au but).
+// --lot-pres [--reprise-renvoi=0] [--par-graine=250] : rejoue les cinq cas à moins de 30 m.
 const fs = require('node:fs');
 const { context } = require('../tests/monde-harness.cjs');
 
@@ -25,6 +26,8 @@ const json = opt('json', null), contre = opt('contre', 'auto');
 // --graine : graine du harnais (et des affiches tirées) ; --pres=30 : consigne testée seulement à moins de 30 m ;
 // --profil / --profil-adverse : sauteurs, avants, buteur, faible (combinables par « + ») sur l'équipe testée / adverse.
 const graine = +opt('graine', 20261123), pres = +opt('pres', 0), presMin = +opt('pres-min', 0), profil = opt('profil', ''), profilAdverse = opt('profil-adverse', ''), reglage = JSON.parse(opt('reglage', 'null'));
+const lotPres = args.includes('--lot-pres'), repriseRenvoi = +opt('reprise-renvoi', 0);
+if (lotPres && !Number.isFinite(repriseRenvoi)) throw Error('Indiquer un bonus numérique de reprise du renvoi.');
 // --reglage='{"risque":0.06}' : réglages PENALTOUCHE essayés sans modifier le moteur.
 
 const VM = String.raw`globalThis.__mesureButeurs=function(o){if(o.reglage&&typeof PENALTOUCHE!=='undefined')Object.assign(PENALTOUCHE,o.reglage);
@@ -122,6 +125,49 @@ function resumePolitique(politique, m) {
 const imprimer = (titre, lignes) => { console.log(titre + '\ntranche | tirs | réussite % | attendu %'); for (const t of lignes) console.log([t.tranche, t.tirs, t.reussite, t.attendu].join(' | ')); };
 
 const resultat = { ref: process.env.GITHUB_SHA || null, N, config: { graine, pres, presMin, reglage, profil, profilAdverse, contre } };
+// Six graines et les cinq cas « près des poteaux » de docs/penaltouche-20261125.md.
+function mesurerLotPres() {
+  const cas = [
+    { nom: 'Même XV', n: N.politiques, contre: 'auto', politiques: ['touch', 'points'] },
+    { nom: 'Duel direct', n: N.politiques, contre: 'points', politiques: ['touch'] },
+    { nom: 'Bons sauteurs et avants', profil: 'sauteurs+avants' },
+    { nom: 'Bon buteur', profil: 'buteur' },
+    { nom: 'Adversaire bons sauteurs et avants', profilAdverse: 'sauteurs+avants' }
+  ];
+  const graines = [1, 2, 3, 4, 5, 6];
+  const lignes = cas.flatMap(c => (c.politiques || ['touch', 'points']).map(politique => ({
+    ...c, politique, matchs: 0, sommeVictoires: 0
+  })));
+  for (const g of graines) {
+    const h = context(g, { club: 102 });
+    try {
+      h.run(VM);
+      h.run(`if(typeof RENVOIS_SCORE!=='undefined') RENVOIS_SCORE.reprise=${repriseRenvoi};
+        else if(${repriseRenvoi}!==0) throw Error('Réglage du renvoi indisponible')`);
+      const cp = h.checkpoint();
+      for (const ligne of lignes) {
+        h.restore(cp);
+        const o = { partie: 'politiques', n: +opt('par-graine', ligne.n ?? 400), contre: ligne.contre ?? 'auto',
+          politique: ligne.politique, base: 4, graine: 1, fenetre: 10, pres: 30,
+          profil: ligne.profil, profilAdverse: ligne.profilAdverse };
+        const m = JSON.parse(h.run(`__mesureButeurs(${JSON.stringify(o)})`, 3600000));
+        ligne.matchs += m.length;
+        ligne.sommeVictoires += resumePolitique(ligne.politique, m).sommeVictoires;
+      }
+    } finally { h.close(); }
+  }
+  return { graines, repriseRenvoi, lignes: lignes.map(l => {
+    const p = l.sommeVictoires / l.matchs;
+    return { cas: l.nom, politique: l.politique, matchs: l.matchs, victoires: r1(100 * p),
+      demiIC95: r1(196 * Math.sqrt(p * (1 - p) / l.matchs)) };
+  }) };
+}
+if (lotPres) {
+  const lot = mesurerLotPres();
+  console.log(JSON.stringify(lot, null, 2));
+  if (json) fs.writeFileSync(json, JSON.stringify(lot, null, 1));
+  return;
+}
 const h = context(graine);
 try {
   h.start(102); h.run(VM);
