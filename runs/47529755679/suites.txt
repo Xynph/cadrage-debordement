@@ -1,0 +1,4 @@
+tests/godot-career-final-fixes.cjs
+tests/match-consignes-direct.cjs
+tests/godot-banc-liste-moteur.cjs
+tests/match-renvoi-journal-ancien.cjs

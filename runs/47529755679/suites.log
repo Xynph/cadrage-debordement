@@ -1,0 +1,267 @@
+::group::tests/godot-career-final-fixes.cjs
+Témoins Monde du direct : {"club":0,"avantCarton":19,"apresCarton":21,"miTemps":41,"reprise":66}
+Préparation des témoins Monde du direct : 130.713 s
+Native fixture receipts: {"root":"/tmp/tmp.SVBpCbFoPY/suite.u8uAJa/cd-godot-final-fixes-vtVrUL","halftime":41,"resumed":66,"extraStart":83,"extraSecond":93}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND godot-career-final-fixes import
+SDK_COMMAND godot-career-final-fixes import
+SDK_COMMAND godot-career-final-fixes snapshot
+SDK_COMMAND godot-career-final-fixes pause
+SDK_COMMAND godot-career-final-fixes pause
+SDK_COMMAND godot-career-final-fixes import
+{"checks":84,"failures":["Running match disables selected vacant entrant · minute=21.0"],"passed":false}
+FAIL: Running match disables selected vacant entrant · minute=21.0
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND godot-career-final-fixes import
+SDK_COMMAND godot-career-final-fixes import
+SDK_COMMAND godot-career-final-fixes snapshot
+SDK_COMMAND godot-career-final-fixes pause
+SDK_COMMAND godot-career-final-fixes pause
+SDK_COMMAND godot-career-final-fixes import
+{"checks":94,"failures":["Running match disables selected vacant entrant · minute=21.0"],"passed":false}
+FAIL: Running match disables selected vacant entrant · minute=21.0
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+TAP version 13
+# Subtest: Actual Godot bench in both live modes, clock and extra time consume native fixtures
+    # Subtest: Direct de repli : banc, chrono et prolongation
+    not ok 1 - Direct de repli : banc, chrono et prolongation
+      ---
+      duration_ms: 30795.425855
+      type: 'test'
+      location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-career-final-fixes.cjs:227:10'
+      failureType: 'testCodeFailure'
+      error: |-
+        Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+        
+        SDK_COMMAND godot-career-final-fixes import
+        SDK_COMMAND godot-career-final-fixes import
+        SDK_COMMAND godot-career-final-fixes snapshot
+        SDK_COMMAND godot-career-final-fixes pause
+        SDK_COMMAND godot-career-final-fixes pause
+        SDK_COMMAND godot-career-final-fixes import
+        {"checks":84,"failures":["Running match disables selected vacant entrant · minute=21.0"],"passed":false}
+        FAIL: Running match disables selected vacant entrant · minute=21.0
+        WARNING: 2 RIDs of type "CanvasItem" were leaked.
+           at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+        WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+           at: cleanup (core/object/object.cpp:2536)
+        
+        
+        1 !== 0
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 0
+      actual: 1
+      operator: 'strictEqual'
+      stack: |-
+        lancerGodot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-career-final-fixes.cjs:211:9)
+        TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-career-final-fixes.cjs:227:68)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-career-final-fixes.cjs:227:10)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+      ...
+    # Subtest: Direct standard : banc, chrono sans données de rejeu et prolongation
+    not ok 2 - Direct standard : banc, chrono sans données de rejeu et prolongation
+      ---
+      duration_ms: 32369.137937
+      type: 'test'
+      location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-career-final-fixes.cjs:228:10'
+      failureType: 'testCodeFailure'
+      error: |-
+        Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+        
+        SDK_COMMAND godot-career-final-fixes import
+        SDK_COMMAND godot-career-final-fixes import
+        SDK_COMMAND godot-career-final-fixes snapshot
+        SDK_COMMAND godot-career-final-fixes pause
+        SDK_COMMAND godot-career-final-fixes pause
+        SDK_COMMAND godot-career-final-fixes import
+        {"checks":94,"failures":["Running match disables selected vacant entrant · minute=21.0"],"passed":false}
+        FAIL: Running match disables selected vacant entrant · minute=21.0
+        WARNING: 1 RID of type "CanvasItem" was leaked.
+           at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+        WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+           at: cleanup (core/object/object.cpp:2536)
+        
+        
+        1 !== 0
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 0
+      actual: 1
+      operator: 'strictEqual'
+      stack: |-
+        lancerGodot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-career-final-fixes.cjs:211:9)
+        TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-career-final-fixes.cjs:228:90)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-career-final-fixes.cjs:228:10)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    1..2
+not ok 1 - Actual Godot bench in both live modes, clock and extra time consume native fixtures
+  ---
+  duration_ms: 194472.2952
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-career-final-fixes.cjs:218:26'
+  failureType: 'subtestsFailed'
+  error: '2 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 194479.67044
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-career-final-fixes.cjs user_s=220.85 system_s=9.96 wall_s=195.29 cpu_pct=118% max_rss_kb=2685348
+::error file=tests/godot-career-final-fixes.cjs::Godot : ECHEC (1), durée 195 s, limite 300s
+::endgroup::
+::group::tests/match-consignes-direct.cjs
+::error file=tests/match-consignes-direct.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/godot-banc-liste-moteur.cjs
+TAP version 13
+# Subtest: Banc 2D et Équipe : entrants du moteur au poste du pilier fatigué, en jeu puis en pause
+    # Subtest: lignes du banc et tuiles de la fenêtre Équipe
+    not ok 1 - lignes du banc et tuiles de la fenêtre Équipe
+      ---
+      duration_ms: 4537.694251
+      type: 'test'
+      location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-banc-liste-moteur.cjs:38:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error/. Input:
+        
+        'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+          '\n' +
+          'BANC_LISTE_MOTEUR OK\n' +
+          "SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor.\n" +
+          '          at: _process (res://ui/contextual/match_equipe.gd:55)\n' +
+          '          GDScript backtrace (most recent call first):\n' +
+          '              [0] _process (res://ui/contextual/match_equipe.gd:55)\n'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual: |-
+        Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+        
+        BANC_LISTE_MOTEUR OK
+        SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor.
+                  at: _process (res://ui/contextual/match_equipe.gd:55)
+                  GDScript backtrace (most recent call first):
+                      [0] _process (res://ui/contextual/match_equipe.gd:55)
+        
+      operator: 'doesNotMatch'
+      stack: |-
+        TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-banc-liste-moteur.cjs:52:14)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-banc-liste-moteur.cjs:38:11)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+      ...
+    1..1
+not ok 1 - Banc 2D et Équipe : entrants du moteur au poste du pilier fatigué, en jeu puis en pause
+  ---
+  duration_ms: 27844.089969
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-banc-liste-moteur.cjs:10:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Postes ouverts aux trois réservistes du scénario banc-lisible : 13, 13, 13
+1..1
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27849.739437
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-banc-liste-moteur.cjs user_s=33.75 system_s=1.27 wall_s=28.20 cpu_pct=124% max_rss_kb=1640076
+::error file=tests/godot-banc-liste-moteur.cjs::Godot : ECHEC (1), durée 29 s, limite 300s
+::endgroup::
+::group::tests/match-renvoi-journal-ancien.cjs
+TAP version 13
+# Subtest: Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+not ok 1 - Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+  ---
+  duration_ms: 47526.909384
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-renvoi-journal-ancien.cjs:55:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    1 action sur 7 reprise depuis le journal de sauvegarde ; la suite n’a pas pu être rejouée (advance_day : résultat différent de celui noté ; journal conservé : journal-non-rejoue-ab842b31-aa0f-48cb-8579-db547e911639.jsonl).
+    + actual - expected
+    
+      [
+    +   1,
+        7,
+    +   66
+    -   7,
+    -   88
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 7
+    1: 7
+    2: 88
+  actual:
+    0: 1
+    1: 7
+    2: 66
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-renvoi-journal-ancien.cjs:64:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47532.232106
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-ancien.cjs user_s=58.57 system_s=2.79 wall_s=47.92 cpu_pct=128% max_rss_kb=2778436
+::error file=tests/match-renvoi-journal-ancien.cjs::Godot : ECHEC (1), durée 48 s, limite 300s
+::endgroup::
