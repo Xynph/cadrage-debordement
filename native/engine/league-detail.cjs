@@ -202,7 +202,7 @@ function factory(){
    p.condition=Math.round(clamp((Number(p.condition)||80)-.3*m*(1+(70-stamina)*.009),12,100));
    if(Math.random()<(p.condition<55?.07:.025)*m/80)p.injury=1+Math.floor(roll()*4);
   }
-  if(!ancien)CDEffetsSimules.appliquer(s,{cle:'loin|'+saltOf(s)+'|'+s.season+'|'+f.id+'|'+f.competitionId+'|'+id,clubId:id,rencontre:f,
+  if(!ancien)CDEffetsSimules.appliquer(s,{cle:'loin|'+(active(s)?saltOf(s):SALT_V1)+'|'+s.season+'|'+f.id+'|'+f.competitionId+'|'+id,clubId:id,rencontre:f,
    joueurs:club.players.map(p=>({p,minutes:minutes.get(p.id)||0}))});
   return minutes;
  }
