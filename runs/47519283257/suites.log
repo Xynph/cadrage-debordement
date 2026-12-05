@@ -1,0 +1,128 @@
+::group::tests/godot-budget-transferts.cjs
+Budget de transferts (Godot) : {"controles":37,"disponible":6000,"failures":[],"joueur":"Lucas Mercier"} · moteur : {"actif":true,"enveloppe":1090000,"report":0,"rallonge":0,"depense":1084000,"reconstitue":0,"reste":6000,"caisseLibre":4935000,"disponible":6000,"matelas":2565000,"demandes":0,"rallongesAccordees":0,"rallongeMax":2,"rallongeArrondi":1000,"rallongeBloqueJusqu":null,"rallongeBloqueLabel":null,"saison":1}
+Captures : /tmp/tmp.AX5WKMpanJ/suite.CdU8ZZ/rl27-budget-captures-gv0JNt
+TAP version 13
+# Subtest: Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+ok 1 - Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+  ---
+  duration_ms: 33267.139586
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33273.927764
+CD_CPU_PROFILE suite=tests/godot-budget-transferts.cjs user_s=37.22 system_s=2.37 wall_s=33.90 cpu_pct=116% max_rss_kb=1552004
+PASS tests/godot-budget-transferts.cjs (34 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 293 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 111171.460206
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111176.344434
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=103.63 system_s=5.23 wall_s=111.52 cpu_pct=97% max_rss_kb=1972764
+PASS tests/godot-transferts-ecrans.cjs (111 s)
+::endgroup::
+::group::tests/godot-transferts-rival.cjs
+Rival dans l’affaire (Godot) : 83 contrôles, issue de la surenchère : ecarte
+TAP version 13
+# Subtest: Écrans de transfert : rival en lice, surenchère, se retirer, perdu · 1280
+ok 1 - Écrans de transfert : rival en lice, surenchère, se retirer, perdu · 1280
+  ---
+  duration_ms: 54824.167231
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54829.089312
+CD_CPU_PROFILE suite=tests/godot-transferts-rival.cjs user_s=63.59 system_s=3.11 wall_s=55.19 cpu_pct=120% max_rss_kb=2435712
+PASS tests/godot-transferts-rival.cjs (55 s)
+::endgroup::
+::group::tests/godot-transfert-bilan.cjs
+Godot Monde · 1280x720 · BILAN TRANSFERT OK · (1280, 720)
+Godot Monde · 1920x1080 · BILAN TRANSFERT OK · (1920, 1080)
+TAP version 13
+# Subtest: Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+ok 1 - Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+  ---
+  duration_ms: 112822.383639
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 112828.931079
+CD_CPU_PROFILE suite=tests/godot-transfert-bilan.cjs user_s=126.52 system_s=7.51 wall_s=113.18 cpu_pct=118% max_rss_kb=2890876
+PASS tests/godot-transfert-bilan.cjs (114 s)
+::endgroup::
+::group::tests/godot-calendrier-mutations.cjs
+Calendrier du recrutement (Godot) : {"controles":115,"failures":[]}
+Captures : /tmp/tmp.AX5WKMpanJ/suite.9rpVzA/rl27-calendrier-captures-9tr9M3
+TAP version 13
+# Subtest: Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+ok 1 - Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+  ---
+  duration_ms: 108177.169408
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108183.38769
+CD_CPU_PROFILE suite=tests/godot-calendrier-mutations.cjs user_s=115.40 system_s=8.29 wall_s=108.52 cpu_pct=113% max_rss_kb=2742364
+PASS tests/godot-calendrier-mutations.cjs (108 s)
+::endgroup::
+::group::tests/godot-recherche-ciblee-envoi.cjs
+TAP version 13
+# Subtest: Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+ok 1 - Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+  ---
+  duration_ms: 152570.122759
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 152575.601365
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-envoi.cjs user_s=188.00 system_s=13.53 wall_s=152.60 cpu_pct=132% max_rss_kb=2210704
+PASS tests/godot-recherche-ciblee-envoi.cjs (153 s)
+::endgroup::
