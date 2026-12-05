@@ -101,6 +101,22 @@ func run() -> void:
 	check(after.info == 0, "Après : toutes les informations sont lues (%d restantes)" % after.info)
 	check(after.todo == before.todo and after.todo_ids == before.todo_ids, "Après : les courriers à action restent non lus")
 	var visible := row_ids()
+	# Direction A (05/12/2026, accord du directeur) : les courriers de sélection sont réunis dans la ligne « Sélections ».
+	# Un courrier à action absent de la liste doit y être ; la ligne affiche les réponses attendues ; dépliée, on les
+	# retrouve tous.
+	var caches: Array = after.todo_ids.filter(func(id: String): return not id in visible)
+	if not caches.is_empty():
+		var groupe := app.root_content.find_child("InboxSelections", true, false) as Button
+		var membres: Array = app.Immersive.Reception._messages(app).filter(func(message: Dictionary): return message.has("international_event"))
+		check(groupe != null, "Courriers à action hors liste : seulement dans la ligne « Sélections »")
+		check(caches.all(func(id: String): return membres.any(func(message: Dictionary): return str(message.id) == id)), "Courriers à action hors liste : tous des courriers de sélection")
+		if groupe != null:
+			var attendus: int = membres.filter(func(message: Dictionary): return Reading.status(message, app.model).key == "todo").size()
+			check(int(groupe.get_meta("todo_count", -1)) == attendus, "Ligne « Sélections » : %d réponse(s) attendue(s) affichée(s)" % attendus)
+			check((groupe.find_child("InboxSelectionsTodo", true, false) != null) == (attendus > 0), "Repère « à faire » présent si et seulement si une réponse est attendue")
+			groupe.pressed.emit()
+			await settle()
+			visible = row_ids()
 	for id: String in after.todo_ids: check(id in visible, "Courrier à action toujours visible : " + id.left(12))
 	check(app.bridge._next_id == sequence, "Aucune commande moteur")
 	await capture("apres")
