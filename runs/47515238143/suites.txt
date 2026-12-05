@@ -1,0 +1,15 @@
+tests/world-urc-shootout-v5.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/world-save.cjs
+tests/match-renvoi-calendrier.cjs
+tests/match-renvoi-dispute.cjs
+tests/match-renvoi-journal-ancien.cjs
+tests/match-renvoi-journal-main-direct.cjs
+tests/match-renvoi-journal-sans-version-demarque.cjs
+tests/match-renvoi-journal-version-invalide.cjs
+tests/match-renvoi-multiplex-ancien.cjs
+tests/match-renvoi-multiplex-sifflet.cjs
+tests/match-renvoi-rejeu-integral.cjs
+tests/match-renvoi-rejeu.cjs
+tests/match-renvoi-validation-direct.cjs

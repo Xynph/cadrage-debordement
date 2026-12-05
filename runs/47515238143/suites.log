@@ -1,0 +1,361 @@
+::group::tests/world-urc-shootout-v5.cjs
+TAP version 13
+# Subtest: v5 URC : six séries même à 6–0, sans avance de l’horloge ni changement du score
+ok 1 - v5 URC : six séries même à 6–0, sans avance de l’horloge ni changement du score
+  ---
+  duration_ms: 141.403619
+  type: 'test'
+  ...
+# Subtest: v5 URC : mort subite par paires, rotation des buteurs à la position 4
+ok 2 - v5 URC : mort subite par paires, rotation des buteurs à la position 4
+  ---
+  duration_ms: 140.565538
+  type: 'test'
+  ...
+# Subtest: Les autres compétitions v5 gardent leur arrêt historique
+ok 3 - Les autres compétitions v5 gardent leur arrêt historique
+  ---
+  duration_ms: 533.320878
+  type: 'test'
+  ...
+# Subtest: v5 URC : nul de phase régulière et buteur exclu
+ok 4 - v5 URC : nul de phase régulière et buteur exclu
+  ---
+  duration_ms: 259.656132
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1084.476453
+CD_CPU_PROFILE suite=tests/world-urc-shootout-v5.cjs user_s=31.61 system_s=1.36 wall_s=26.05 cpu_pct=126% max_rss_kb=1782864
+PASS tests/world-urc-shootout-v5.cjs (26 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=43.61 system_s=2.54 wall_s=36.48 cpu_pct=126% max_rss_kb=2785164
+PASS tests/reprise-journal-barrage-japon.cjs (37 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 51229.614926
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51235.496131
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=59.34 system_s=4.51 wall_s=51.92 cpu_pct=122% max_rss_kb=2907716
+PASS tests/reprise-base-dettes-monde.cjs (51 s)
+::endgroup::
+::group::tests/world-save.cjs
+TAP version 13
+# Subtest: Monde : 58 clubs et calendrier variable répété délégués, export/import borné
+ok 1 - Monde : 58 clubs et calendrier variable répété délégués, export/import borné
+  ---
+  duration_ms: 511.088982
+  type: 'test'
+  ...
+# Subtest: Monde : marqueurs, identités, limites et doublons restent stricts
+ok 2 - Monde : marqueurs, identités, limites et doublons restent stricts
+  ---
+  duration_ms: 727.210648
+  type: 'test'
+  ...
+# Subtest: Monde : historique européen et contexte live reconnus, validation spécialisée exigée
+ok 3 - Monde : historique européen et contexte live reconnus, validation spécialisée exigée
+  ---
+  duration_ms: 495.556961
+  type: 'test'
+  ...
+# Subtest: Monde : préparation et instantanés utilisent la borne mondiale de semaine
+ok 4 - Monde : préparation et instantanés utilisent la borne mondiale de semaine
+  ---
+  duration_ms: 23.304764
+  type: 'test'
+  ...
+# Subtest: Monde : un contexte de compétition forgé ne peut pas détourner la fin de match
+ok 5 - Monde : un contexte de compétition forgé ne peut pas détourner la fin de match
+  ---
+  duration_ms: 14242.529414
+  type: 'test'
+  ...
+# Subtest: Monde : capacité de 1,5 million de nœuds isolée, tailles et anciennes VMs conservées
+ok 6 - Monde : capacité de 1,5 million de nœuds isolée, tailles et anciennes VMs conservées
+  ---
+  duration_ms: 133.624607
+  type: 'test'
+  ...
+# Subtest: Monde : import/export 16Mio réservé au marqueur mondial exact, anciennes limites 8Mio conservées
+ok 7 - Monde : import/export 16Mio réservé au marqueur mondial exact, anciennes limites 8Mio conservées
+  ---
+  duration_ms: 1661.803796
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17801.567847
+CD_CPU_PROFILE suite=tests/world-save.cjs user_s=21.58 system_s=1.31 wall_s=17.94 cpu_pct=127% max_rss_kb=1365060
+PASS tests/world-save.cjs (18 s)
+::endgroup::
+::group::tests/match-renvoi-calendrier.cjs
+TAP version 13
+# Subtest: Une carrière ouverte avant le lot garde l’ancien renvoi ; les rencontres mises au calendrier ensuite ont le bonus
+ok 1 - Une carrière ouverte avant le lot garde l’ancien renvoi ; les rencontres mises au calendrier ensuite ont le bonus
+  ---
+  duration_ms: 25720.33641
+  type: 'test'
+  ...
+# Subtest: Une carrière neuve met tout son calendrier au nouveau renvoi
+ok 2 - Une carrière neuve met tout son calendrier au nouveau renvoi
+  ---
+  duration_ms: 21103.35054
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46831.962758
+CD_CPU_PROFILE suite=tests/match-renvoi-calendrier.cjs user_s=53.98 system_s=4.17 wall_s=47.30 cpu_pct=122% max_rss_kb=2642944
+PASS tests/match-renvoi-calendrier.cjs (48 s)
+::endgroup::
+::group::tests/match-renvoi-dispute.cjs
+TAP version 13
+# Subtest: Un renvoi disputé après des points conserve le déroulé des anciens matchs Monde
+ok 1 - Un renvoi disputé après des points conserve le déroulé des anciens matchs Monde
+  ---
+  duration_ms: 8319.705165
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8324.595136
+CD_CPU_PROFILE suite=tests/match-renvoi-dispute.cjs user_s=10.71 system_s=0.62 wall_s=8.67 cpu_pct=130% max_rss_kb=676092
+PASS tests/match-renvoi-dispute.cjs (8 s)
+::endgroup::
+::group::tests/match-renvoi-journal-ancien.cjs
+TAP version 13
+# Subtest: Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+ok 1 - Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+  ---
+  duration_ms: 49892.572557
+  type: 'test'
+  ...
+# 7/7 actions reprises, 88 résultats identiques au témoin avant le lot.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49897.602389
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-ancien.cjs user_s=59.78 system_s=3.33 wall_s=50.41 cpu_pct=125% max_rss_kb=2738840
+PASS tests/match-renvoi-journal-ancien.cjs (51 s)
+::endgroup::
+::group::tests/match-renvoi-journal-main-direct.cjs
+TAP version 13
+# Subtest: Une clôture écrite par main se rejoue avec l’ancien renvoi, même si le direct conservé porte la version 1
+ok 1 - Une clôture écrite par main se rejoue avec l’ancien renvoi, même si le direct conservé porte la version 1
+  ---
+  duration_ms: 52383.979058
+  type: 'test'
+  ...
+# 6/6 actions de main reprises, 88 résultats identiques.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52388.968999
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-main-direct.cjs user_s=64.28 system_s=3.63 wall_s=52.88 cpu_pct=128% max_rss_kb=2892728
+PASS tests/match-renvoi-journal-main-direct.cjs (53 s)
+::endgroup::
+::group::tests/match-renvoi-journal-sans-version-demarque.cjs
+TAP version 13
+# Subtest: Un journal sans version retire la marque du renvoi ; un journal du lot la garde
+ok 1 - Un journal sans version retire la marque du renvoi ; un journal du lot la garde
+  ---
+  duration_ms: 46248.785382
+  type: 'test'
+  ...
+# lot, ouverture 1 : 1348/1348 rencontres marquées.
+# lot, ouverture 2 : 1348/1348 rencontres marquées.
+# main, ouverture 1 : 0/1348 rencontres marquées.
+# main, ouverture 2 : 0/1348 rencontres marquées.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46254.444528
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-sans-version-demarque.cjs user_s=56.87 system_s=4.00 wall_s=46.81 cpu_pct=130% max_rss_kb=3138060
+PASS tests/match-renvoi-journal-sans-version-demarque.cjs (47 s)
+::endgroup::
+::group::tests/match-renvoi-journal-version-invalide.cjs
+TAP version 13
+# Subtest: Une version de renvoi inconnue dans le journal garde les décisions valides qui la précèdent
+ok 1 - Une version de renvoi inconnue dans le journal garde les décisions valides qui la précèdent
+  ---
+  duration_ms: 53782.79762
+  type: 'test'
+  ...
+# 7/8 décisions reprises, 88 résultats au 2026-09-21.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53788.217389
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-version-invalide.cjs user_s=65.19 system_s=3.54 wall_s=54.25 cpu_pct=126% max_rss_kb=2839092
+PASS tests/match-renvoi-journal-version-invalide.cjs (54 s)
+::endgroup::
+::group::tests/match-renvoi-multiplex-ancien.cjs
+TAP version 13
+# Subtest: À la reprise d’une ancienne rencontre Monde, les scores du multiplex restent ceux déjà affichés
+ok 1 - À la reprise d’une ancienne rencontre Monde, les scores du multiplex restent ceux déjà affichés
+  ---
+  duration_ms: 42770.12912
+  type: 'test'
+  ...
+# Minute montrée 67, manager 17–32, multiplex [["nationale:2026:league:0:1",15,17],["nationale:2026:league:0:2",28,20],["nationale:2026:league:0:3",19,15],["nationale:2026:league:0:4",25,30],["nationale:2026:league:0:5",6,22],["nationale:2026:league:0:6",29,7]].
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42778.03365
+CD_CPU_PROFILE suite=tests/match-renvoi-multiplex-ancien.cjs user_s=46.75 system_s=4.08 wall_s=43.19 cpu_pct=117% max_rss_kb=2716608
+PASS tests/match-renvoi-multiplex-ancien.cjs (43 s)
+::endgroup::
+::group::tests/match-renvoi-multiplex-sifflet.cjs
+TAP version 13
+# Subtest: Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+ok 1 - Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+  ---
+  duration_ms: 72937.492932
+  type: 'test'
+  ...
+# Affiches : 29–29, 29–10, 25–36, 23–19, 22–43, 14–29.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72943.505692
+CD_CPU_PROFILE suite=tests/match-renvoi-multiplex-sifflet.cjs user_s=76.92 system_s=7.08 wall_s=73.43 cpu_pct=114% max_rss_kb=2683588
+PASS tests/match-renvoi-multiplex-sifflet.cjs (74 s)
+::endgroup::
+::group::tests/match-renvoi-rejeu-integral.cjs
+TAP version 13
+# Subtest: Un direct Monde sauvé avant le nouveau renvoi se rejoue à l’identique jusqu’au coup de sifflet final
+ok 1 - Un direct Monde sauvé avant le nouveau renvoi se rejoue à l’identique jusqu’au coup de sifflet final
+  ---
+  duration_ms: 36389.697117
+  type: 'test'
+  ...
+# Reprise à la 6e (7–7), score final 34–22, 252 événements, 9 renvois après points.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36396.490122
+CD_CPU_PROFILE suite=tests/match-renvoi-rejeu-integral.cjs user_s=42.79 system_s=3.89 wall_s=36.83 cpu_pct=126% max_rss_kb=3111732
+PASS tests/match-renvoi-rejeu-integral.cjs (36 s)
+::endgroup::
+::group::tests/match-renvoi-rejeu.cjs
+TAP version 13
+# Subtest: Une ancienne rencontre Monde reprend le même renvoi après import
+ok 1 - Une ancienne rencontre Monde reprend le même renvoi après import
+  ---
+  duration_ms: 19482.807047
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19487.403446
+CD_CPU_PROFILE suite=tests/match-renvoi-rejeu.cjs user_s=23.44 system_s=1.72 wall_s=19.88 cpu_pct=126% max_rss_kb=1466944
+PASS tests/match-renvoi-rejeu.cjs (20 s)
+::endgroup::
+::group::tests/match-renvoi-validation-direct.cjs
+TAP version 13
+# Subtest: Le contrôle d’un direct seul accepte une rencontre décrite à part (CDWorldValidation.live, comme avant le lot)
+ok 1 - Le contrôle d’un direct seul accepte une rencontre décrite à part (CDWorldValidation.live, comme avant le lot)
+  ---
+  duration_ms: 126.053419
+  type: 'test'
+  ...
+# Subtest: La sauvegarde refuse toujours un direct au nouveau renvoi sur une rencontre d’avant le lot
+ok 2 - La sauvegarde refuse toujours un direct au nouveau renvoi sur une rencontre d’avant le lot
+  ---
+  duration_ms: 1115.356094
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1249.793763
+CD_CPU_PROFILE suite=tests/match-renvoi-validation-direct.cjs user_s=31.00 system_s=1.16 wall_s=25.70 cpu_pct=125% max_rss_kb=1556320
+PASS tests/match-renvoi-validation-direct.cjs (26 s)
+::endgroup::
