@@ -1,0 +1,26 @@
+::group::tests/godot-defauts-1280.cjs
+DEFAUTS_1280 Postes et rôles : 8 qualités, 8 fourchettes, 0 coupées
+DEFAUTS_1280 Verdict : fin 432.6, contrat 441.4 ; bases 166.0 / 166.0 ; bas lettres 169.9 / coupe 169.9 px
+DEFAUTS_1280 Effectif : 36 fiches, 0 qualités coupées, 0/18 sans « Autres postes », 0/36 points décentrés
+DEFAUTS_1280 Encart première ligne : 31 textes, 0 chevauchements
+Défauts 1280 (Godot) : 22 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+ok 1 - Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+  ---
+  duration_ms: 146870.013024
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146877.312398
+CD_CPU_PROFILE suite=tests/godot-defauts-1280.cjs user_s=143.08 system_s=15.05 wall_s=147.65 cpu_pct=107% max_rss_kb=2881920
+PASS tests/godot-defauts-1280.cjs (148 s)
+::endgroup::
+::group::tests/godot-immersive08.cjs
