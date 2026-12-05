@@ -98,7 +98,7 @@ func _header() -> void:
 	var subhead := "%s  ·  saison %s  ·  %s" % [_league_short(league), G.season_label(app.model.meta.get("season", "—")), short_round]
 	# Nom du championnat : logo + nom dans la couleur de la compétition (composant commun), puis saison et phase en gris.
 	# Nom de championnat d’un pack : affiché tel quel, sans l’accord automatique des libellés.
-	var tag := CompetitionTag.build(self, Rect2(450, 8, 760, 52), str(league.get("id", "")), app.model, {"texte": _league_short(league), "taille": 30, "poids": 800, "ajuste": true, "nom": "CompetitionHeaderTag", "nom_texte": "CompetitionSubhead"})
+	var tag := CompetitionTag.build(self, Rect2(450, 8, 760, 52), str(league.get("id", "")), app.model, {"texte": _league_short(league), "taille": 30, "poids": 800, "logo": 48, "ajuste": true, "nom": "CompetitionHeaderTag", "nom_texte": "CompetitionSubhead"})
 	var suite := "·  saison %s  ·  %s" % [G.season_label(app.model.meta.get("season", "—")), short_round]
 	var sub := D.text(self, 450 + float(tag.get_meta("largeur")) + 14, 46, suite, 22, C.MUTED, 500, 1550 - 450 - float(tag.get_meta("largeur")) - 14, HORIZONTAL_ALIGNMENT_LEFT, true)
 	sub.tooltip_text = subhead

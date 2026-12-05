@@ -217,8 +217,8 @@ func _calendar_row(parent: Node, fixture: Dictionary, y: float, width: float, co
 	else:
 		var lieu := venue if not venue.is_empty() else _location(fixture)
 		D.text(row,place_x+25,middle,lieu,_taille_dans(lieu, 262.0, 21, 500),C.IVORY,500,262)
-	CompetitionTag.build(row, Rect2(954, 0, 185, line_height), competition_id, app.model, {"texte": World.short_name(competition_id, competition, app.model), "taille": 21, "poids": 700, "nom": "CalendarCompetitionTag_" + fid})
-	_entity_area(row, Rect2(954,0,185,line_height), {"kind":"competition", "id":competition_id}, "CalendarCompetition_" + fid, "Voir le classement · " + competition)
+	CompetitionTag.build(row, Rect2(954, 0, 360, line_height), competition_id, app.model, {"texte": World.short_name(competition_id, competition, app.model), "taille": 21, "poids": 700, "logo": 40, "nom": "CalendarCompetitionTag_" + fid})
+	_entity_area(row, Rect2(954,0,360,line_height), {"kind":"competition", "id":competition_id}, "CalendarCompetition_" + fid, "Voir le classement · " + competition)
 	var result_x := width - 157
 	var code := _fixture_outcome(fixture)
 	var score := _score(fixture, own.id)
