@@ -437,3 +437,7 @@ static func avant_crans(a: Dictionary, b: Dictionary) -> bool:
 	var cb := int(lettres_saison(b).crans)
 	if ca != cb: return ca > cb
 	return Notation.nom_avant(a, b)
+
+## « +1 autre », « +3 autres » : accord du reste d'une liste tronquée.
+static func plus_autres(n: int) -> String:
+	return "+%d autre%s" % [n, "s" if n > 1 else ""]

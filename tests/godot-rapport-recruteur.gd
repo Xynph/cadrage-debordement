@@ -121,6 +121,7 @@ func run() -> void:
 	await moteur_pret()
 	await lien_depuis_la_liste()
 	await lettre_inconnue()
+	await fourchette_large()
 	await lettre_connue()
 	await bareme()
 	await lignes()
@@ -318,6 +319,29 @@ func lettre_inconnue() -> void:
 	check(chiffres_note().is_empty(), "Piste non observée : aucun chiffre de note au poste (%s)" % str(chiffres_note().slice(0, 4)))
 	shot("rapport-recruteur-a-observer-" + ("2560x1440" if root.size.x >= 2560 else "1920x1080"))
 	piste_id = choisie
+
+## Piste OBSERVÉE de loin, fourchette de niveau large (12 points), aucune note au poste publiée (ajout du 04/12/2026,
+## demande du directeur : le contrôle « fourchette large » de lettre_inconnue n'était jamais exercé, la piste y étant
+## non observée). Le staff estime au milieu de la fourchette : UNE seule lettre, jamais « ? », jamais deux.
+func fourchette_large() -> void:
+	var p := piste()
+	check(not p.is_empty(), "Fourchette large : une piste au marché")
+	if p.is_empty(): return
+	var numero := Rapport._poste(p)
+	p.knowledge = {"stage": "observed", "owned": false, "version": 1}
+	p.positionRatings = {}
+	p.attributesV2 = {}
+	p.rating = null
+	p.erase("niveauCalcule")
+	p.ratingRange = {"min": 60, "max": 72}
+	await ouvrir_rapport()
+	var attendue := Notation.texte_note(Notation.lettre_poste(app.model, p, numero, false))
+	var note := lettre_de("RapportRecruteurNoteLettre")
+	check(float(p.ratingRange.max) - float(p.ratingRange.min) >= 8.0 and str(p.knowledge.stage) == "observed", "Fourchette large : piste observée, fourchette de 12 points")
+	check(note == attendue, "Fourchette large : note au poste = estimation du staff %s (%s)" % [attendue, note])
+	check(note != "" and note in Notation.LETTRES and not note.contains("/") and not note.contains("?"), "Fourchette large : une seule lettre estimée, ni « / » ni « ? » (%s)" % note)
+	check(chiffres_note().is_empty(), "Fourchette large : aucun chiffre de note au poste (%s)" % str(chiffres_note().slice(0, 4)))
+	print("FOURCHETTE_LARGE note au poste « %s »" % note)
 
 ## Note connue (piste rendue « bien connue » dans la projection de l'écran) : lettre du staff de l'échelle unique, rang 1.
 func lettre_connue() -> void:

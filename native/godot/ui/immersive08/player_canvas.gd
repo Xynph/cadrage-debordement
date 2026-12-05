@@ -155,7 +155,8 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 				test.queue_free()
 				D.photo(page,"medical-recovery",Rect2(1686,top,562,330))
 			else: D.photo(page,"medical-recovery",Rect2(1686,top+346,562,HAUTEUR-top-50-346))
-	_pied(page,app,player,source)
+	# Plus de pied « nom · 18 / 36 · tri » (04/12/2026) : il répétait la ligne de navigation de l'en-tête et passait sous
+	# « Espace Continuer » à 1280 × 720.
 	return page
 
 ## Anton droite (jeton Charte.TITRE_FICHE) : nom, numéro, niveau, potentiel et titres de blocs de la fiche.
@@ -384,7 +385,7 @@ static func _verdict(hero: Panel, app: Control, player: Dictionary, source: Stri
 	var fin := Commune.echeance(app,player)
 	if source == "squad" and fin != "—":
 		var police := C.BODY
-		var x := 322.0 + (police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(22))).x/C.density if not texte.is_empty() else 0.0)
+		var x := 322.0 + (police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(C.plancher,C.px(22))).x/C.density if not texte.is_empty() else 0.0)
 		if not texte.is_empty():
 			D.text(hero,x+4,202,"·",22,Charte.IVOIRE,600,20)
 			x += 18
@@ -393,6 +394,15 @@ static func _verdict(hero: Panel, app: Control, player: Dictionary, source: Stri
 			app._render()
 			ClubUI.focus(app,"FullPlayerTab3"),"PlayerVerdictContract",21)
 		lien.tooltip_text = "Ouvrir le contrat et la prolongation"
+		# Même ligne de base que le verdict (texte du bouton centré entre les marges de son style) : à 1280 × 720, le lien
+		# ne descend plus sous la ligne et le bas de « jusqu'en » n'est plus coupé par le bord de l'en-tête.
+		var police_lien: Font = lien.get_theme_font("font")
+		var corps_lien: int = lien.get_theme_font_size("font_size")
+		var style_lien: StyleBox = lien.get_theme_stylebox("normal")
+		var marge_haut := style_lien.get_margin(SIDE_TOP) if style_lien != null else 0.0
+		var marge_bas := style_lien.get_margin(SIDE_BOTTOM) if style_lien != null else 0.0
+		var base_locale := marge_haut + (lien.size.y - marge_haut - marge_bas - police_lien.get_height(corps_lien)) / 2.0 + police_lien.get_ascent(corps_lien)
+		lien.position.y = ligne.position.y + ligne.get_theme_font("font").get_ascent(ligne.get_theme_font_size("font_size")) - base_locale
 
 static func _onglet(page: Control, app: Control, zone: Rect2, texte: String, index: int, choisi: bool) -> void:
 	var id := "FullPlayerTab"+str(index)
@@ -648,12 +658,6 @@ static func _formation(card: Panel, app: Control, player: Dictionary) -> void:
 		app._render()
 		ClubUI.focus(app,"FullPlayerTab4"),"PlayerAcademyProgress",20)
 
-static func _pied(page: Control, app: Control, player: Dictionary, source: String) -> void:
-	var ids := Commune.liste(app,source)
-	var rang := ids.find(str(player.get("id","")))
-	var gauche := str(player.get("name","")) + ((" · %d / %d · %s" % [rang+1,ids.size(),Commune.libelle_liste(app,source)]) if rang >= 0 else "")
-	D.text(page,0,HAUTEUR-14,gauche,18,Charte.IVOIRE_2,500,1100,HORIZONTAL_ALIGNMENT_LEFT,true).name = "FichePied"
-
 static func _health(card:Panel,app:Control,player:Dictionary) -> void:
 	var injury := float(player.get("injury", 0))
 	var recovering := injury <= 0 and P.player_in_recovery(app.model, str(player.id))
@@ -676,9 +680,11 @@ static func _health(card:Panel,app:Control,player:Dictionary) -> void:
 	D.text(card,348,149,"FATIGUE",22,C.MUTED,500,190)
 	D.line(card,Vector2(24,175),Vector2(538,175))
 	var available := "Disponible pour le groupe"
+	var dispo := Commune.disponibilite(app, player, "squad")
 	if injury > 0: available = preload("res://ui/club_mail.gd").injury_label(app.model, player)+" · "+G.n(injury)+" sem."
+	elif dispo.etat == "suspendu": available = str(dispo.texte)
 	elif recovering: available = "En reprise"
-	D.text(card,24,222,available,29,C.ALERT if injury>0 else C.GOLD if recovering else C.MINT,700,514).name = "PlayerAvailability"
+	D.text(card,24,222,available,29,C.ALERT if injury>0 or dispo.etat == "suspendu" else C.GOLD if recovering else C.MINT,700,514).name = "PlayerAvailability"
 	var show_medical := injury > 0 or recovering
 	if show_medical: D.photo(card,"medical-recovery",Rect2(306,245,232,174))
 	var satisfaction: Variant = null
