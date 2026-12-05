@@ -1,0 +1,55 @@
+::group::tests/godot-vente-joueurs.cjs
+Vente de joueurs (Godot) : {"controles":90,"failures":[],"offres":3}
+Captures : /tmp/tmp.KDwfiFzHM2/suite.Ic4gJi/rl27-vente-captures-DyUbRK
+TAP version 13
+# Subtest: Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+ok 1 - Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+  ---
+  duration_ms: 38864.245497
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38868.990324
+CD_CPU_PROFILE suite=tests/godot-vente-joueurs.cjs user_s=41.96 system_s=2.78 wall_s=39.52 cpu_pct=113% max_rss_kb=2409140
+PASS tests/godot-vente-joueurs.cjs (40 s)
+::endgroup::
+::group::tests/godot-transfert-vente-plafond.cjs
+TAP version 13
+# Subtest: La zone de relance en vente prévoit la pastille « Plafond »
+ok 1 - La zone de relance en vente prévoit la pastille « Plafond »
+  ---
+  duration_ms: 0.731238
+  type: 'test'
+  ...
+# Subtest: Monde : le modèle distingue un palier autorisé, un plafond atteint et une offre déjà relancée
+    # Subtest: Godot : seules les relances bloquées par le plafond portent la pastille
+    ok 1 - Godot : seules les relances bloquées par le plafond portent la pastille
+      ---
+      duration_ms: 1086.419037
+      type: 'test'
+      ...
+    1..1
+ok 2 - Monde : le modèle distingue un palier autorisé, un plafond atteint et une offre déjà relancée
+  ---
+  duration_ms: 10289.912618
+  type: 'test'
+  ...
+1..2
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10296.30709
+CD_CPU_PROFILE suite=tests/godot-transfert-vente-plafond.cjs user_s=12.95 system_s=0.73 wall_s=10.60 cpu_pct=129% max_rss_kb=1028104
+PASS tests/godot-transfert-vente-plafond.cjs (10 s)
+::endgroup::
