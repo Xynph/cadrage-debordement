@@ -2082,16 +2082,20 @@ function createBridge(options={}){
     return;
    }
    const actions=read.actions,started=performance.now();
-   // Banc v1 : un journal ouvert par une ligne sans marque `banc` a été écrit avant le lot (ou par le jeu de base), sur
-   // une carrière d'avant le lot. Elle garde l'ancien banc : aucune rencontre n'y porte la version, sauf celle d'un direct
-   // déjà commencé en banc v1 (un match commencé garde le régime de sa rencontre).
-   const demarqueBanc=actions.length>0&&actions[0].banc===undefined&&peek("!!S&&(S.worldMode?.fixtures||[]).some(f=>f.bancVersion!==undefined)");
-   if(demarqueBanc){run('{const l=S.live,garde=l&&l.bancVersion!==undefined?l.worldContext?.id:undefined;for(const f of S.worldMode.fixtures)if(f.id!==garde)delete f.bancVersion;if(l?.worldContext&&l.bancVersion===undefined)delete l.worldContext.bancVersion;}');cleanSave=null;}
+   // Banc v1 : un journal ouvert par une ligne sans marque `banc` peut avoir été écrit avant le lot (ou par le jeu de base),
+   // sur une carrière d'avant le lot, qui garde l'ancien banc : aucune rencontre n'y porte la version, sauf celle d'un
+   // direct déjà commencé en banc v1 (un match commencé garde le régime de sa rencontre). L'absence de marque ne suffit pas
+   // à le dire (les lignes réduites aux champs d'origine n'en ont pas non plus) : le démarquage est un repli, essayé
+   // seulement si le profil tel qu'il est sauvegardé ne reprend pas tout, et retenu s'il reprend plus (la graine notée
+   // départage, comme pour les rôles du staff ci-dessous).
+   const candidatDemarqueBanc=actions.length>0&&actions[0].banc===undefined&&peek("!!S&&(S.worldMode?.fixtures||[]).some(f=>f.bancVersion!==undefined)");
+   let demarqueBanc=false;
    // Renvoi disputé après des points : un journal ouvert par une ligne sans version a été écrit avant le lot, sur une
    // carrière d'avant le lot. Elle garde l'ancien renvoi : aucune de ses rencontres, ni son direct, ne porte la version.
    const demarque=actions.length>0&&actions[0].renvoiScoreVersion===undefined&&peek("!!S&&(!!S.live?.renvoiScoreVersion||(S.worldMode?.fixtures||[]).some(f=>f.renvoiScoreVersion!==undefined))");
    if(demarque){run('for(const f of S.worldMode?.fixtures||[])delete f.renvoiScoreVersion;if(S.live)delete S.live.renvoiScoreVersion;');cleanSave=null;}
-   const base={seed,clock,store:copyStore(store),text:run('JSON.stringify(S)'),programme:programmeEnVigueur()};
+   const prendreBase=()=>({seed,clock,store:copyStore(store),text:run('JSON.stringify(S)'),programme:programmeEnVigueur()});
+   let base=prendreBase();
    // Profil d'avant l'alignement des rôles du staff (#1512), aligné à ce chargement : ce que l'alignement a changé.
    // Un journal écrit par le moteur d'alors est rejoué avec les rôles d'avant (repli ci-dessous), puis aligné.
    const annulationRoles=JSON.parse(run('JSON.stringify(CDStaffCareer.annulationAlignement(S))'));
@@ -2179,15 +2183,29 @@ function createBridge(options={}){
     }
     return meilleur;
    }
-   let meilleur=essayer();
-   // Repli : journal écrit avant l'alignement des rôles (#1512) sur ce profil d'avant. Mêmes lignes rejouées avec
-   // les rôles d'avant ; retenu seulement s'il reprend plus d'actions (la graine notée départage, comme ci-dessus).
-   if(meilleur.applied<n&&annulationRoles){
-    ctx.nativeAnnulationRoles=annulationRoles;ctx.nativeRolesAvantAlignement=true;
-    restaurerBase();
-    const autre=essayer();autre.rolesAnciens=true;
-    if(autre.applied>meilleur.applied)meilleur=autre;
-    else delete ctx.nativeRolesAvantAlignement;
+   const essayerRoles=()=>{
+    let meilleur=essayer();
+    // Repli : journal écrit avant l'alignement des rôles (#1512) sur ce profil d'avant. Mêmes lignes rejouées avec
+    // les rôles d'avant ; retenu seulement s'il reprend plus d'actions (la graine notée départage, comme ci-dessus).
+    if(meilleur.applied<n&&annulationRoles){
+     ctx.nativeAnnulationRoles=annulationRoles;ctx.nativeRolesAvantAlignement=true;
+     restaurerBase();
+     const autre=essayer();autre.rolesAnciens=true;
+     if(autre.applied>meilleur.applied)meilleur=autre;
+     else delete ctx.nativeRolesAvantAlignement;
+    }
+    return meilleur;
+   };
+   let meilleur=essayerRoles();
+   // Repli du banc (voir candidatDemarqueBanc) : rencontres déjà au calendrier en ancien banc, mêmes lignes rejouées.
+   if(meilleur.applied<n&&candidatDemarqueBanc){
+    const baseSauvegardee=base;
+    delete ctx.nativeRolesAvantAlignement;restaurerBase();
+    run('{const l=S.live,garde=l&&l.bancVersion!==undefined?l.worldContext?.id:undefined;for(const f of S.worldMode.fixtures)if(f.id!==garde)delete f.bancVersion;if(l?.worldContext&&l.bancVersion===undefined)delete l.worldContext.bancVersion;}');
+    base=prendreBase();
+    const autre=essayerRoles();
+    if(autre.applied>meilleur.applied){meilleur=autre;demarqueBanc=true;cleanSave=null;}
+    else base=baseSauvegardee;
    }
    let applied=meilleur.applied;
    if(applied<n){
