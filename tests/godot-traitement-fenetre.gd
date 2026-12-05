@@ -49,12 +49,49 @@ func check(ok: bool, message: String) -> void:
 func settle(frames := 4) -> void:
 	for frame in frames: await process_frame
 
-func wait_idle(limit_ms := 240000) -> bool:
+func wait_idle(limit_ms := 120000) -> bool:
 	var until := Time.get_ticks_msec() + limit_ms
 	while app.waiting and Time.get_ticks_msec() < until: await process_frame
+	if app.waiting:
+		check(false, "%s : avance encore en cours après %d s (commande %s, retenue %s)" % [etape_courante, limit_ms / 1000, app.last_command, str(app.retenue != null)])
+		if app.retenue != null: app.relacher()
 	app.timer.stop()
 	await settle()
 	return not app.waiting
+
+## Section en cours (diagnostic des blocages : écrite dans l'échec de l'échéance globale).
+var etape_courante := "démarrage"
+var debut_ms := 0
+func etape(nom: String) -> void:
+	etape_courante = nom
+	print("ETAPE %s · %.1f s" % [nom, (Time.get_ticks_msec() - debut_ms) / 1000.0])
+
+## Attend la tranche retenue OU la fin de l'avance (fenêtre arrêtée et plus aucune commande), avec échéance : vrai si
+## une tranche est retenue. `app.waiting` seul ne suffit pas : il retombe entre deux commandes du même clic.
+func attendre_retenue(section: String, limit_ms := 60000) -> bool:
+	var until := Time.get_ticks_msec() + limit_ms
+	while app.retenue == null and (app.waiting or app.continue_progress.running) and Time.get_ticks_msec() < until: await process_frame
+	if app.retenue == null and (app.waiting or app.continue_progress.running): check(false, "%s : ni tranche retenue ni fin d'avance en %d s" % [section, limit_ms / 1000])
+	return app.retenue != null
+
+## Continuer avec une tranche retenue (au moins deux courriers ou trois jours) pour observer la fenêtre pendant l'avance.
+## Le monde décide de la longueur de l'avance : si elle s'arrête avant (courrier, rendez-vous), l'arrivée est refermée et
+## l'on relance, au plus `essais` fois ; jamais de `retenir` laissé armé. Rend le résultat du premier clic sur Continuer.
+func continuer_retenu(section: String, essais := 6) -> bool:
+	var premier := false
+	for essai in essais:
+		app.retenir = true
+		var clic := await cliquer_continuer()
+		if essai == 0: premier = clic
+		if not clic: break
+		if await attendre_retenue(section): return premier
+		app.retenir = false
+		await wait_idle()
+		await settle(2)
+		if app.continue_progress.visible: app.continue_progress.dismiss()
+		await settle(2)
+	app.retenir = false
+	return premier
 
 func command(id: String, payload: Dictionary = {}) -> bool:
 	if not app._command(id, payload):
@@ -108,6 +145,11 @@ func messages_affiches(fenetre: Control) -> Array:
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
+	debut_ms = Time.get_ticks_msec()
+	# Échéance globale sous la limite de la CI (300 s) : un blocage devient un échec qui nomme la section.
+	create_timer(270.0).timeout.connect(func():
+		check(false, "Blocage : test non terminé en 270 s, section « %s »" % etape_courante)
+		finish())
 	app = load("res://main.tscn").instantiate()
 	app.set_script(AppTraitement)
 	root.add_child(app)
@@ -120,6 +162,7 @@ func run() -> void:
 	var fenetre: Control = app.continue_progress
 	# 0. Partie neuve, 1280 : Gabi (guide des premiers pas : bulle, flèche, anneau, voile) se retire pendant l'avance,
 	# reste retiré tant que la fenêtre est ouverte, et revient à la croix d'arrivée sur le même pas.
+	etape("0 partie neuve")
 	var dossier := OS.get_environment("CD_TRAITEMENT_CAPTURES")
 	await Flow.settle_club_meetings(app, self, check)
 	app._navigate("Bureau")
@@ -130,9 +173,7 @@ func run() -> void:
 	root.size = Vector2i(1280, 720)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	app.tranche_courte = true
-	app.retenir = true
-	check(await cliquer_continuer(), "Continuer avec Gabi à l'écran")
-	while app.waiting and app.retenue == null: await process_frame
+	check(await continuer_retenu("Partie neuve"), "Continuer avec Gabi à l'écran")
 	await settle(8)
 	check(app.retenue != null and fenetre.visible and fenetre.running, "Partie neuve : avance observée")
 	check(g != null and not g.visible, "Gabi se retire pendant l'avance (bulle, flèche, anneau, voile)")
@@ -155,6 +196,7 @@ func run() -> void:
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	await settle(4)
 	# 1. Pendant l'avance : fenêtre posée sur l'écran (pas plein cadre), quatre zones.
+	etape("1 avance")
 	check(await cliquer_continuer(), "Continuer disponible au Bureau")
 	check(fenetre.visible and fenetre.running, "Fenêtre affichée dès le clic")
 	check(sans_ligne_arret(fenetre), "Nouveau départ : la ligne du motif d'arrêt est recachée (« %s »)" % fenetre.detail.text)
@@ -190,6 +232,7 @@ func run() -> void:
 	verifier_nom(fenetre, "Premier arrêt")
 	verifier_images(fenetre, "Premier arrêt")
 	# 2. Messages avec leur heure, groupés par jour (le plus récent d'abord) : Continuer jusqu'à ce que des courriers arrivent.
+	etape("2 messages")
 	var vus: Array = messages_affiches(fenetre)
 	for essai in 8:
 		if not vus.is_empty(): break
@@ -212,6 +255,7 @@ func run() -> void:
 	check(not heures_moteur.is_empty() and vus.all(func(m): return heures_moteur.values().has(str(m[1]))), "Heures du moteur (meta.horloge.courriers)")
 	fenetre.dismiss()
 	# 3. Croix pendant l'avance : fenêtre cachée, barre en TRAITEMENT, arrêt au plus tôt (aucun jour après la fermeture).
+	etape("3 croix")
 	var tranches: Array[String] = []
 	var apres_fermeture: Array[String] = []
 	var ferme := [false]
@@ -238,6 +282,7 @@ func run() -> void:
 	check(not fenetre.visible, "Fenêtre fermée : elle ne revient pas à l'arrivée")
 	await reouverture(fenetre, OS.get_environment("CD_TRAITEMENT_CAPTURES"))
 	# 4. Mode calme : rond immobile, messages sans fondu.
+	etape("4 mode calme")
 	app.user_preferences.data.reduced_motion = true
 	check(await cliquer_continuer(), "Continuer en mode calme")
 	check(fenetre.visible and not fenetre.bar.motion and not fenetre.bar.is_processing(), "Mode calme : le rond ne tourne pas")
@@ -260,6 +305,7 @@ func run() -> void:
 	app.user_preferences.data.reduced_motion = false
 	if fenetre.visible: fenetre.dismiss()
 	# 5. Échap pendant l'avance, puis Échap à l'arrivée : la fenêtre se ferme et Gabi revient sur le même pas.
+	etape("5 Échap")
 	check(await cliquer_continuer(), "Continuer pour l'essai d'Échap")
 	check(fenetre.visible and not gabi().visible, "Échap : Gabi retiré pendant l'avance")
 	echap()
@@ -305,6 +351,7 @@ func verifier_marge_actu(fenetre: Control, quand: String) -> void:
 ## de « Nouveaux messages », rappel du motif retiré (option A de Léo, 04/12). Captures 1280 et 2560 ; puis nom long.
 func nom_long_et_blesse(dossier: String) -> void:
 	var fenetre: Control = app.continue_progress
+	etape("nom long et blessé")
 	await wait_idle()
 	if fenetre.visible: fenetre.dismiss()
 	var effectif: Array = app.model.get("squad", [])
@@ -394,6 +441,7 @@ func verifier_tete_de_liste(fenetre: Control, sujet: String, quand: String) -> v
 ## Option A (Léo, 04/12) : arrêt sur un courrier de la liste → rappel retiré, courrier en tête même plus ancien que les
 ## autres du jour ; (a) motif gardé quand rien ne lui correspond dans la liste (match, courrier absent).
 func motif_courrier_synthetique() -> void:
+	etape("motif synthétique")
 	var fenetre: Control = app.continue_progress
 	root.size = Vector2i(1280, 720)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
@@ -424,15 +472,23 @@ func motif_courrier_synthetique() -> void:
 ## sur TRAITEMENT → fenêtre visible, à jour, sans aucune commande envoyée au moteur (l'arrêt demandé le reste) ; la croix
 ## la referme sans rien envoyer ; rouverte, l'arrivée s'y affiche (motif, croix). Hors avance, le bouton reste CONTINUER.
 func reouverture(fenetre: Control, dossier: String) -> void:
+	etape("3 bis réouverture")
 	root.size = Vector2i(1280, 720)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	await settle(4)
 	app.tranche_courte = true
-	app.retenir = true
-	check(await cliquer_continuer(), "Réouverture : Continuer")
-	while app.waiting and app.retenue == null: await process_frame
+	check(await continuer_retenu("Réouverture"), "Réouverture : Continuer")
 	await settle(4)
 	check(app.retenue != null and fenetre.running, "Réouverture : avance retenue en cours")
+	# Sans avance en cours, la suite cliquerait CONTINUER / MESSAGES (nouvelle avance, Réception) : on s'arrête là.
+	if app.retenue == null:
+		app.tranche_courte = false
+		await wait_idle()
+		if fenetre.visible: fenetre.dismiss()
+		root.size = Vector2i(1920, 1080)
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+		await settle(4)
+		return
 	var bouton := app.find_child("ImmersiveContinue", true, false) as Button
 	(n(fenetre.card, "ContinueProgressStop") as Button).pressed.emit()
 	await settle(3)
@@ -474,6 +530,7 @@ func reouverture(fenetre: Control, dossier: String) -> void:
 ## Réception (choix de Léo, 04/12, même règle que la fenêtre) : courrier médical d'un seul joueur → son visage sur la ligne ;
 ## sans joueur → le médecin. Deux courriers de l'infirmerie posés dans le modèle (forme du moteur, club-mail.cjs).
 func reception_medicale(dossier: String) -> void:
+	etape("réception médicale")
 	await wait_idle()
 	if app.continue_progress.visible: app.continue_progress.dismiss()
 	root.size = Vector2i(1280, 720)
@@ -618,6 +675,7 @@ func verifier_images(fenetre: Control, quand: String) -> void:
 ## Fin de parcours : Continuer jusqu'à deux semaines du prochain match, puis une avance réelle pendant laquelle la fenêtre
 ## est vérifiée (barre en TRAITEMENT, nom du prochain match, une de l'actualité) et capturée en 1280 et 2560.
 func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
+	etape("avance tardive")
 	var fenetre: Control = app.continue_progress
 	for essai in 14:
 		await Flow.settle_club_meetings(app, self, check)
@@ -643,7 +701,8 @@ func avance_tardive(dossier: String, une_debut: Dictionary) -> void:
 		root.size = Vector2i(1280, 720)
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 		if not await cliquer_continuer(): break
-		while app.waiting and app.retenue == null: await process_frame
+		await attendre_retenue("Avance tardive")
+		await settle(2)
 		if app.retenue == null:
 			app.retenir = false
 			continue
@@ -813,7 +872,11 @@ func capture(dossier: String, nom: String) -> void:
 	var fichier := "%s/%s.png" % [dossier, nom]
 	check(image != null and image.save_png(fichier) == OK, "Capture : " + fichier)
 
+var fini := false
 func finish() -> void:
+	if fini: return
+	fini = true
+	etape("fin")
 	if failures.is_empty(): print("Fenêtre Traitement Godot · %d contrôles réussis" % checks)
 	else: printerr("Fenêtre Traitement Godot · %d échec(s) sur %d" % [failures.size(), checks])
 	app.bridge.stop()
