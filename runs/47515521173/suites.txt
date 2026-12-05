@@ -1,0 +1,14 @@
+tests/carriere-longue-recap-editions.cjs
+tests/recap-attente-calendrier-decale.cjs
+tests/recap-attente-selection.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/sauvegarde-journal-monde.cjs
+tests/recap-financier-achat-annule.cjs
+tests/recap-financier-cloture.cjs
+tests/recap-financier-credit-formation.cjs
+tests/recap-financier-ordre-cloture.cjs
+tests/season-recap.cjs
+tests/season-recap-tresorerie.cjs
+tests/season-recap-trophees-monde.cjs
+tests/season-recap-barrage-japon-monde.cjs
+tests/continuer-attente-selection.cjs
