@@ -57,6 +57,8 @@ static func forget_subpages(m: Control, target: String) -> void:
 	m.management_ui.erase("charge_joueur")
 	# Sous-page de l'avant-match (délégation, espoir) : refermée dès qu'on change d'écran.
 	m.management_ui.erase("avant_page")
+	# Réception : les courriers lus sous « Non lus » quittent la liste dès qu’on change d’écran.
+	if m.management_ui.get("reception") is Dictionary: m.management_ui.reception.garder_non_lus = {}
 	if m.management_ui.get("preparation") is Dictionary: m.management_ui.preparation.sub = ""
 	if target == "Préparation" and m.management_ui.get("preparation", {}).get("tab", 0) == 2:
 		m.management_ui.preparation.tab = 0
@@ -71,7 +73,7 @@ static func arrive_at(m: Control, target: String) -> void:
 
 static func reset_reception(m: Control, selected: String) -> void:
 	var inbox: Dictionary = Immersive.Reception._state(m)
-	inbox.merge({"folder":0, "category":"Tous", "selected":selected, "oldest_first":false, "scroll":0, "press_opened":"", "activity_filter":"all", "expanded_threads":{}, "return_focus":false}, true)
+	inbox.merge({"folder":0, "category":"Tous", "selected":selected, "oldest_first":false, "scroll":0, "press_opened":"", "activity_filter":"all", "expanded_threads":{}, "return_focus":false, "garder_non_lus":{}}, true)
 
 ## « Continuer » arrêté sur la conférence obligatoire (et le rendez-vous de presse bloquant en Réception) : passe par son
 ## courrier, sélectionné et lu en Réception, qui ouvre la salle de presse. Sans conférence ouverte : la Réception.

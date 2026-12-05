@@ -1,0 +1,163 @@
+extends RefCounted
+## Mémoire de la Réception entre deux lancements (demande de Léo du 05/12/2026 : un courrier lu ne redevient pas non
+## lu au redémarrage). Fichier à part, `reception-marques.json` dans le dossier du profil : la sauvegarde de la
+## carrière et le rejeu n'en dépendent pas. Absent, illisible ou abîmé : la Réception repart sans marques.
+##
+## - Une carrière = sa graine de création et son mode ; une nouvelle carrière repart de zéro, même avec la même graine.
+## - Une marque vise le contenu d'un courrier (objet, texte, date ou rendez-vous), jamais son numéro : après une
+##   sauvegarde plus ancienne rechargée, les marques des jours qui n'ont pas encore eu lieu sont oubliées.
+## - Courriers sans date (actualités, invitations) : ils prennent le jour où ils sont apparus ; ceux déjà là à la
+##   création de la mémoire restent sans jour (en bas de la liste).
+const FICHIER := "reception-marques.json"
+const ABIME := "reception-marques.abime.json"
+const VERSION := 1
+const META := "reception_memoire"
+## Au-delà de deux ans de calendrier, une marque ne vise plus aucun courrier affiché.
+const DUREE_JOURS := 730
+
+## Mémoire active : un dictionnaire {chemin, donnees, texte} rangé sur l'application ; {} quand elle est coupée.
+static func _memoire(app: Control) -> Dictionary:
+	if app.has_meta(META): return app.get_meta(META)
+	var memoire := {}
+	var dossier := str(app.call("_profile_path")) if app.has_method("_profile_path") else ""
+	# Outils de développement lancés sans profil de test : jamais d'écriture dans le profil réel.
+	if not dossier.is_empty() and not (OS.has_feature("editor") and OS.get_environment("CD_GODOT_DATA_DIR").is_empty()):
+		memoire = {"chemin": dossier.path_join(FICHIER), "donnees": _lire(dossier), "texte": ""}
+	app.set_meta(META, memoire)
+	return memoire
+
+static func _lire(dossier: String) -> Dictionary:
+	var vide := {"version": VERSION, "carrieres": {}}
+	var chemin := dossier.path_join(FICHIER)
+	if not FileAccess.file_exists(chemin): return vide
+	var texte := FileAccess.get_file_as_string(chemin)
+	var lu: Variant = JSON.parse_string(texte)
+	if lu is Dictionary and int(lu.get("version", 0)) == VERSION and lu.get("carrieres") is Dictionary:
+		for cle: Variant in lu.carrieres.keys():
+			if not _carriere_valide(lu.carrieres[cle]): lu.carrieres.erase(cle)
+		return lu
+	# Fichier abîmé : gardé de côté une fois (jamais effacé), la Réception repart sans marques.
+	var copie := dossier.path_join(ABIME)
+	if not texte.is_empty() and not FileAccess.file_exists(copie):
+		var sortie := FileAccess.open(copie, FileAccess.WRITE)
+		if sortie != null: sortie.store_string(texte); sortie.close()
+	return vide
+
+static func _carriere_valide(carriere: Variant) -> bool:
+	return carriere is Dictionary and carriere.get("marques") is Dictionary and carriere.get("vus") is Dictionary and carriere.get("cree") is String
+
+static func cle_carriere(model: Dictionary) -> String:
+	var graine: Variant = model.get("meta", {}).get("careerVariation", {}).get("seed") if model.get("meta", {}).get("careerVariation") is Dictionary else null
+	if graine == null or not model.get("club") is Dictionary: return ""
+	return "%s:%s" % [str(graine), str(model.get("meta", {}).get("mode", ""))]
+
+## Contenu d'un courrier : ce qui ne change pas quand on y répond.
+static func cle(message: Dictionary) -> String:
+	var parts: Array = []
+	if message.get("club_mail") is Dictionary:
+		var mail: Dictionary = message.club_mail
+		parts = ["courrier", mail.get("date", ""), mail.get("sujet", ""), mail.get("corps", ""), mail.get("expediteur", "")]
+	elif message.get("calendar_notice") is Dictionary:
+		var avis: Dictionary = message.calendar_notice
+		parts = ["calendrier", avis.get("fromDate", ""), avis.get("toDate", ""), avis.get("opponent", "")]
+	elif message.get("press_invitation") is Dictionary:
+		var invitation: Dictionary = message.press_invitation
+		var contexte: Dictionary = invitation.get("context", {}) if invitation.get("context") is Dictionary else {}
+		parts = ["presse", invitation.get("kind", ""), contexte.get("season", ""), contexte.get("week", ""), contexte.get("club", ""), contexte.get("slot", "")]
+	elif message.get("scene_invitation") is Dictionary:
+		var scene: Dictionary = message.scene_invitation
+		parts = ["rencontre", scene.get("id", ""), scene.get("title", ""), scene.get("reason", "")]
+	elif message.get("international_event") is Dictionary:
+		var evenement: Dictionary = message.international_event
+		parts = ["selection", evenement.get("id", ""), evenement.get("title", ""), evenement.get("body", "")]
+	else:
+		# Actualité : l'identifiant est déjà l'empreinte du texte et son rang parmi les textes identiques.
+		return "actualite:" + str(message.get("id", ""))
+	return "|".join(parts.map(func(part: Variant): return str(part))).sha256_text()
+
+static func _carriere(app: Control) -> Dictionary:
+	var memoire := _memoire(app)
+	if memoire.is_empty(): return {}
+	var cle_c := cle_carriere(app.model)
+	if cle_c.is_empty(): return {}
+	return memoire.donnees.carrieres.get(cle_c, {})
+
+## Jour d'apparition d'un courrier sans date ("" : déjà là quand la mémoire a été créée, ou inconnu).
+static func jour_vu(app: Control, message: Dictionary) -> String:
+	var carriere := _carriere(app)
+	if carriere.is_empty(): return ""
+	return str(carriere.vus.get(cle(message), ""))
+
+## Réponse du moteur reçue : mémoire de la carrière ouverte, jours oubliés si la date a reculé, marques rendues.
+static func recevoir(app: Control, commande: String, reponse_ok: bool) -> void:
+	var memoire := _memoire(app)
+	if memoire.is_empty() or not app.model.get("club") is Dictionary: return
+	var cle_c := cle_carriere(app.model)
+	var aujourd_hui: String = str(app.model.get("meta", {}).get("calendarToday", "")).left(10)
+	if cle_c.is_empty() or aujourd_hui.length() < 10: return
+	var carrieres: Dictionary = memoire.donnees.carrieres
+	var nouvelle: bool = reponse_ok and commande == "new_career"
+	var creee: bool = nouvelle or not carrieres.has(cle_c)
+	if creee: carrieres[cle_c] = {"cree": aujourd_hui, "marques": {}, "vus": {}}
+	var carriere: Dictionary = carrieres[cle_c]
+	var recul := _oublier_futur(carriere, aujourd_hui)
+	var Canvas: Variant = app.Immersive.Reception
+	var messages: Array = Canvas._messages(app)
+	# Courriers sans date : jour d'apparition (à la création de la mémoire d'une carrière déjà en cours : aucun).
+	for message: Dictionary in messages:
+		if not Canvas._day(message).is_empty() and not message.has("jour"): continue
+		var cle_m := cle(message)
+		if not carriere.vus.has(cle_m): carriere.vus[cle_m] = "" if (creee and not nouvelle) or recul else aujourd_hui
+	# Marques gardées : rendues aux courriers qui n'en ont pas encore dans cette session.
+	var marks: Dictionary = Canvas._state(app).marks
+	for message: Dictionary in messages:
+		var id := str(message.get("id", ""))
+		var gardee: Variant = carriere.marques.get(cle(message))
+		if not gardee is Dictionary or (marks.get(id) is Dictionary and not marks[id].is_empty()): continue
+		marks[id] = {"read": bool(gardee.get("r", false)), "favorite": bool(gardee.get("f", false)), "archived": bool(gardee.get("a", false))}
+	_ecrire(memoire)
+
+## Marques de la session recopiées dans la mémoire (après chaque affichage de la Réception).
+static func enregistrer(app: Control, messages: Array) -> void:
+	var carriere := _carriere(app)
+	if carriere.is_empty(): return
+	var marks: Dictionary = app.Immersive.Reception._state(app).marks
+	for message: Dictionary in messages:
+		var cle_m := cle(message)
+		var marque: Variant = marks.get(str(message.get("id", "")))
+		var garde := {}
+		if marque is Dictionary:
+			for champ: String in ["read", "favorite", "archived"]:
+				if bool(marque.get(champ, false)): garde[champ.left(1)] = true
+		if garde.is_empty():
+			carriere.marques.erase(cle_m)
+			continue
+		var jour: String = app.Immersive.Reception._day(message)
+		garde.j = jour if not jour.is_empty() else str(carriere.vus.get(cle_m, ""))
+		carriere.marques[cle_m] = garde
+	_ecrire(_memoire(app))
+
+## Sauvegarde plus ancienne rouverte : ce qui « a été vu » après sa date n'a pas encore eu lieu.
+static func _oublier_futur(carriere: Dictionary, aujourd_hui: String) -> bool:
+	var recul: bool = aujourd_hui < str(carriere.cree)
+	if recul: carriere.cree = aujourd_hui
+	var limite := Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string(aujourd_hui) - DUREE_JOURS * 86400)
+	for table: Dictionary in [carriere.marques, carriere.vus]:
+		for cle_m: Variant in table.keys():
+			var jour: String = str(table[cle_m].get("j", "")) if table[cle_m] is Dictionary else str(table[cle_m])
+			# Sans jour : déjà là à la création de la mémoire ; oublié si l'on rouvre une date antérieure à celle-ci.
+			if (jour.is_empty() and recul) or (not jour.is_empty() and (jour > aujourd_hui or jour < limite)): table.erase(cle_m)
+	return recul
+
+## Écriture seulement si quelque chose a changé ; fichier temporaire puis remplacement.
+static func _ecrire(memoire: Dictionary) -> void:
+	if memoire.is_empty(): return
+	var texte := JSON.stringify(memoire.donnees)
+	if texte == memoire.texte: return
+	var temporaire := str(memoire.chemin) + ".tmp"
+	var sortie := FileAccess.open(temporaire, FileAccess.WRITE)
+	if sortie == null: return
+	sortie.store_string(texte)
+	sortie.close()
+	if DirAccess.rename_absolute(temporaire, memoire.chemin) != OK: return
+	memoire.texte = texte

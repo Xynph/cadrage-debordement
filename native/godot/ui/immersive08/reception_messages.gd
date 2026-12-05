@@ -14,12 +14,13 @@ const ClubMail = preload("res://ui/club_mail.gd")
 ## Huit teintes de données existent dans la charte pour douze catégories : quatre sont des mélanges calculés de
 ## deux jetons (pas de couleur en dur), chacune restant doublée du mot et du pictogramme. Le citron est réservé aux
 ## notes 55-64 : « Presse » prend la framboise (perte et confiance mêlées).
+## « Sélections » en bleu (maquette A choisie par Léo, décision du directeur du 05/12/2026).
 static var FRAMBOISE := Charte.PERTE.lerp(Charte.CONFIANCE, .5)
 static var INDIGO := Charte.MORAL.lerp(Charte.CONFIANCE, .5)
 static var VERT_EAU := Charte.REPOS.lerp(Charte.GAIN, .5)
 static var CIEL := Charte.MORAL.lightened(.45)
 static var COULEURS := {"Médical":Charte.PERTE, "Staff":Charte.INTENSIF, "Conseil":Charte.CONFIANCE, "Transferts":Charte.MORAL,
-	"Formation":Charte.REPOS, "Compétitions":Charte.GAIN, "Presse":FRAMBOISE, "Sélections":Charte.CREME,
+	"Formation":Charte.REPOS, "Compétitions":Charte.GAIN, "Presse":FRAMBOISE, "Sélections":Charte.MORAL,
 	"Calendrier":VERT_EAU, "Invitation":INDIGO, "Club":Charte.GRIS_VERT, "Météo":CIEL}
 ## Famille d'une réponse (moteur : club-mail.cjs, genre) -> [couleur franche, pictogramme] ; pictogramme "" = ✕ écrit.
 static var GENRES := {
