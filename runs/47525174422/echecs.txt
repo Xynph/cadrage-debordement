@@ -1,0 +1,4 @@
+== suites (19) (code 1)
+not ok 1 - Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+  name: 'AssertionError'
+::error file=tests/match-renvoi-journal-ancien.cjs::Godot : ECHEC (1), durée 47 s, limite 300s
