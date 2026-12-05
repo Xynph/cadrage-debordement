@@ -334,6 +334,7 @@ static func _entries(app: Control, items: Array, pinned: int, oldest_first: bool
 				last.messages.append(linked[0])
 				continue
 		result.append({"section":section, "key":group.key, "messages":linked.duplicate(), "single":linked.size() == 1})
+	result = _selections_reunies(result, oldest_first)
 	for entry: Dictionary in result:
 		entry.collapsed = entry.single and entry.messages.size() > 1
 		if entry.collapsed:
@@ -345,6 +346,25 @@ static func _entries(app: Control, items: Array, pinned: int, oldest_first: bool
 				representative = grouped[selected_index]
 			representative.members = member_ids
 			entry.messages = [representative]
+	return result
+
+## Direction A (choix de Léo du 05/12/2026) : tous les courriers des sélections nationales réunis en une seule ligne
+## « Sélections · N » à drapeaux (reception_liste.gd), rangée à la date du plus récent d'entre eux.
+const CLE_SELECTIONS := "selections"
+static func _selections_reunies(entries: Array, oldest_first: bool) -> Array:
+	var membres: Array = []
+	var rang := -1
+	for index in entries.size():
+		var entry: Dictionary = entries[index]
+		if entry.messages.is_empty() or not entry.messages.all(func(message: Dictionary): return message.has("international_event")): continue
+		membres.append_array(entry.messages)
+		if rang < 0 or oldest_first: rang = index
+	if membres.size() < 2: return entries
+	var result: Array = []
+	for index in entries.size():
+		var entry: Dictionary = entries[index]
+		if index == rang: result.append({"section":entry.section, "key":CLE_SELECTIONS, "messages":membres, "single":false, "selections":true})
+		elif not entry.messages.all(func(message: Dictionary): return message.has("international_event")): result.append(entry)
 	return result
 
 static func _same(app: Control, a: Dictionary, b: Dictionary) -> bool:
