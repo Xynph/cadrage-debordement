@@ -143,7 +143,8 @@ static func _list(card: Panel, app: Control, state: Dictionary, messages: Array,
 			_day_heading(rows, section, sections)
 			sections += 1
 		if entry.get("selections", false):
-			var ouverte: bool = state.expanded_threads.get(entry.key, linked.any(func(item: Dictionary): return item.id == state.selected))
+			# Ouverte à la demande, et toujours quand le courrier ouvert en fait partie (jamais caché sous la ligne repliée).
+			var ouverte: bool = state.expanded_threads.get(entry.key, false) or linked.any(func(item: Dictionary): return item.id == state.selected)
 			_selections_row(rows, app, state, entry, ouverte)
 			if ouverte:
 				for item: Dictionary in linked: _row(rows, app, state, item)
@@ -198,6 +199,8 @@ static func _selections_row(rows: Control, app: Control, state: Dictionary, entr
 	var key := str(entry.key)
 	var row := C.button("", func():
 		state.expanded_threads[key] = not ouverte
+		# Repliée alors qu'un de ses courriers était ouvert : la lettre revient au premier courrier de la liste.
+		if ouverte and membres.any(func(item: Dictionary): return item.id == state.selected): state.selected = ""
 		Canvas._redraw(app, "InboxSelections"), false, app.accent)
 	row.name = "InboxSelections"
 	row.set_meta("thread_key", key)

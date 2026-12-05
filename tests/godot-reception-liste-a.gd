@@ -61,8 +61,9 @@ func run() -> void:
 	await settle()
 	await groupe_selections()
 	await couleurs()
-	await filtre_a_faire()
+	await repere_a_faire()
 	await capture()
+	await filtre_a_faire()
 	finish()
 
 ## 1) Une ligne « Sélections · N » à drapeaux, à la date du plus récent.
@@ -101,6 +102,35 @@ func groupe_selections() -> void:
 	if groupe != null: groupe.pressed.emit()
 	await settle()
 	check(not lignes().any(func(node: Button): return str(node.get_meta("message_id")) in ids), "Repliée de nouveau")
+
+## Repère « à faire » : un courrier de sélection qui attend une décision (jour de match de la sélection, seul cas
+## « à faire » des sélections), injecté dans l'état affiché seulement : « ! À FAIRE 1 · JOUR DE MATCH » sur la ligne
+## repliée, distinct de la pastille des non-lus ; le courrier ouvert n'est jamais caché sous la ligne repliée.
+func repere_a_faire() -> void:
+	var international: Dictionary = app.model.get("international", {})
+	var nation := str(selections()[0].international_event.get("nation", "")) if not selections().is_empty() else ""
+	international.mail.append({"id":"match-day/qa-liste", "kind":"international_match", "title":"Jour de match de ta sélection",
+		"body":"La rencontre de ta sélection attend ta décision.", "date":app.model.meta.calendarToday, "action":"international", "nation":nation})
+	international.currentManagedFixture = {"id":"qa-liste"}
+	app._render()
+	await settle()
+	var groupe := app.root_content.find_child("InboxSelections", true, false) as Button
+	check(groupe != null and int(groupe.get_meta("todo_count", -1)) == 1, "Ligne « Sélections » : 1 réponse attendue")
+	var repere := groupe.find_child("InboxSelectionsTodo", true, false) if groupe != null else null
+	var texte := " ".join(repere.find_children("*", "Label", true, false).map(func(label: Label): return label.text)) if repere != null else ""
+	check("À FAIRE 1" in texte and "JOUR DE MATCH" in texte, "Repère « à faire » avec l'échéance (%s)" % texte)
+	var pastille := groupe.find_child("InboxSelectionsUnread", true, false) if groupe != null else null
+	check(pastille != null and repere != pastille, "Non-lus sur une pastille à part")
+	# Repliée à la main puis courrier de sélection ouvert (Espace, réponse suivante) : la ligne s'ouvre d'elle-même.
+	var etat: Dictionary = reception()._state(app)
+	etat.expanded_threads[reception().CLE_SELECTIONS] = false
+	etat.selected = "international:match-day/qa-liste"
+	app._render()
+	await settle()
+	check("international:match-day/qa-liste" in lignes().map(func(node: Button): return str(node.get_meta("message_id"))), "Courrier ouvert visible même si la ligne était repliée")
+	etat.selected = ""
+	app._render()
+	await settle()
 
 ## Repère « à faire » de la ligne, puis filtre « À faire » : chaque courrier à faire sur sa propre ligne, rien de réuni.
 func filtre_a_faire() -> void:
@@ -149,6 +179,10 @@ func capture() -> void:
 	if dossier.is_empty() or DisplayServer.get_name() == "headless": return
 	DirAccess.make_dir_recursive_absolute(dossier)
 	for nom: String in ["liste-selections-repliee", "liste-selections-depliee"]:
+		await settle(10)
+		var defilement := app.root_content.find_child("InboxMessageScroll", true, false) as ScrollContainer
+		var ligne := app.root_content.find_child("InboxSelections", true, false) as Control
+		if defilement != null and ligne != null: defilement.scroll_vertical = maxi(0, int(ligne.position.y) - 40)
 		await settle(20)
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(dossier.path_join(nom + ".png"))
