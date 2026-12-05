@@ -1,0 +1,63 @@
+::group::tests/calendrier-mutations.cjs
+clôture de semaine : sans approche 10694 ms, avec approches 11401 ms (3 approches ; surcoûts des 3 mesures : 1207 / 707 / 1195 ms)
+TAP version 13
+# Subtest: Dates limites : joueurs sans club, joueurs supplémentaires, mutations, jokers, pré-contrats, tirage
+ok 1 - Dates limites : joueurs sans club, joueurs supplémentaires, mutations, jokers, pré-contrats, tirage
+  ---
+  duration_ms: 2.556465
+  type: 'test'
+  ...
+# Subtest: Budget de transferts (R4) : la part d’une vente choisie n’est plus plafonnée par les recettes
+ok 2 - Budget de transferts (R4) : la part d’une vente choisie n’est plus plafonnée par les recettes
+  ---
+  duration_ms: 0.186691
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : recrutement libre, joueurs supplémentaires, achat différé, pré-contrats, approche, président, budget
+ok 3 - Moteur Monde : recrutement libre, joueurs supplémentaires, achat différé, pré-contrats, approche, président, budget
+  ---
+  duration_ms: 127627.884629
+  type: 'test'
+  ...
+# Subtest: Pré-contrats du club joué : trois par saison au plus, le quatrième est refusé avec sa raison
+ok 4 - Pré-contrats du club joué : trois par saison au plus, le quatrième est refusé avec sa raison
+  ---
+  duration_ms: 34120.086438
+  type: 'test'
+  ...
+# Subtest: Performance : clôture de semaine avec approches de pré-contrat
+ok 5 - Performance : clôture de semaine avec approches de pré-contrat
+  ---
+  duration_ms: 315573.381479
+  type: 'test'
+  ...
+# Subtest: Bascule : part d’une vente rendue à l’accord, achat tombé rendu à la nouvelle saison
+ok 6 - Bascule : part d’une vente rendue à l’accord, achat tombé rendu à la nouvelle saison
+  ---
+  duration_ms: 31860.4424
+  type: 'test'
+  ...
+# Subtest: Accords payés en attente : jamais écartés par la borne de la liste
+ok 7 - Accords payés en attente : jamais écartés par la borne de la liste
+  ---
+  duration_ms: 19581.367459
+  type: 'test'
+  ...
+# Subtest: Encaissement à l’accord, place réservée, retraite annoncée
+ok 8 - Encaissement à l’accord, place réservée, retraite annoncée
+  ---
+  duration_ms: 224988.567281
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 753766.645943
+CD_CPU_PROFILE suite=tests/calendrier-mutations.cjs user_s=800.47 system_s=47.65 wall_s=754.26 cpu_pct=112% max_rss_kb=3634556
+PASS tests/calendrier-mutations.cjs (755 s)
+::endgroup::
