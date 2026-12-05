@@ -1,0 +1,265 @@
+extends SceneTree
+## Sélections › Convocations et Disponibilités en format B (choix de Léo, 05/12/2026) : joueurs groupés par sélection sous
+## un bandeau (drapeau, nom, nombre, dates, état), page fixe (seule la liste défile), carte « JOUEURS CONVOQUÉS » au
+## compte juste (joueurs uniques convoqués, jamais la tournée d'été), libellés de « Fenêtres internationales » sans
+## chevauchement à 1280×720. Vraie carrière Monde, puis données de sélection contrôlées (dates fixes).
+var app: Control
+var checks := 0
+var failures: Array[String] = []
+const DATE := "2026-11-21"
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(value: bool, message: String) -> void:
+	checks += 1
+	if not value:
+		failures.append(message)
+		printerr("FAIL: ", message)
+
+func settle() -> void:
+	for index in 8: await process_frame
+
+func ready_for_input() -> bool:
+	var until := Time.get_ticks_msec() + 60000
+	while (app.waiting or app.model.is_empty()) and app.last_error.is_empty() and Time.get_ticks_msec() < until:
+		await process_frame
+	await settle()
+	return not app.waiting and not app.model.is_empty() and app.bridge.last_response_ok
+
+func capture(nom: String) -> void:
+	var dossier := OS.get_environment("CD_CONVOC_CAPTURES")
+	if dossier.is_empty() or DisplayServer.get_name() == "headless": return
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	check(image.save_png(dossier.path_join(nom + ".png")) == OK, "Capture " + nom)
+
+func aller(section: String) -> void:
+	app.management_ui.international_section = section
+	app._navigate("Sélections")
+	for i in 3: await settle()
+
+func ids(squad: Array, de: int, a: int) -> Array:
+	var r: Array = []
+	for i in range(de, a): r.append(str(squad[i].id))
+	return r
+
+## Données contrôlées : nation A (3 convoqués, dont un présent dans deux camps), nation B (2 convoqués), nation C (4
+## joueurs en tournée d'été, absents mais pas convoqués). absentCount (9) compte la tournée : la carte doit dire 5.
+func fixture() -> Dictionary:
+	var intl: Dictionary = app.model.international
+	var squad: Array = app.model.squad
+	var equipes: Array = []
+	for t: Dictionary in intl.get("teams", []):
+		if str(t.get("flagCode", "")).is_empty(): continue
+		equipes.append(t)
+		if equipes.size() == 3: break
+	var A := str(equipes[0].id)
+	var B := str(equipes[1].id)
+	var Cn := str(equipes[2].id)
+	var fiche := func(i: int) -> Dictionary: return squad[i]
+	var camp := func(nation: String, comp: String, du: String, au: String, de: int, a: int) -> Dictionary:
+		var joueurs: Array = []
+		for i in range(de, a): joueurs.append(fiche.call(i))
+		return {"nation": nation, "competitionId": comp, "from": du, "through": au, "playerIds": ids(squad, de, a), "players": joueurs}
+	intl.callups = [camp.call(A, "tests-automne-2026", "2026-11-14", "2026-11-29", 0, 3),
+		camp.call(A, "barbarians-2026", "2026-11-18", "2026-11-23", 0, 1),
+		camp.call(B, "tests-automne-2026", "2026-11-10", "2026-11-28", 3, 5)]
+	var lignes: Array = []
+	var ligne := func(i: int, nation: String, comp: String, nom_comp: String, du: String, au: String, retour: String) -> Dictionary:
+		var p: Dictionary = fiche.call(i)
+		return {"id": str(p.id), "name": str(p.name), "pos": str(p.get("pos", "")), "nation": nation, "nationName": nation,
+			"competitionId": comp, "competitionName": nom_comp, "from": du, "through": au, "returnDate": retour}
+	for i in 3: lignes.append(ligne.call(i, A, "tests-automne-2026", "Tests internationaux 2026", "2026-11-14", "2026-11-29", "2026-11-30"))
+	for i in range(3, 5): lignes.append(ligne.call(i, B, "tests-automne-2026", "Tests internationaux 2026", "2026-11-10", "2026-11-28", "2026-11-29"))
+	for i in range(5, 9): lignes.append(ligne.call(i, Cn, "tournee-ete", "Tournée d’été", "2026-11-01", "2026-12-05", "2026-12-06"))
+	var saison: Array = []
+	for w: Array in [["world-rugby-nations-cup", "World Rugby Nations Cup 2026", "2026-11-01", "2026-11-29"], ["tests-automne", "Tests internationaux 2026", "2026-11-07", "2026-11-29"],
+			["pacific", "Pacific Nations Cup 2026", "2026-11-01", "2026-11-10"], ["europe", "Rugby Europe Championship 2026", "2027-02-05", "2027-03-15"],
+			["six-nations-2027", "Tournoi des Six Nations 2027", "2027-02-05", "2027-03-20"]]:
+		saison.append({"competitionId": w[0], "competitionName": w[1], "from": w[2], "through": w[3], "status": "a_venir", "nations": [{"id": A, "name": A}]})
+	intl.availability = {"date": DATE, "clubManaged": true, "absentCount": 9, "nextReturn": "2026-11-29", "horizonDate": "2027-02-19",
+		"clubCallupCounts": {A: 3, B: 2}, "positions": [], "players": lignes, "returned": [], "windows": [], "seasonWindows": saison}
+	app.model.meta.calendarToday = DATE
+	if app.model.get("calendarPlanning") is Dictionary: app.model.calendarPlanning.today = DATE
+	return {"A": A, "B": B, "C": Cn, "noms": {A: str(equipes[0].name), B: str(equipes[1].name), Cn: str(equipes[2].name)},
+		"groupes": {A: ids(squad, 0, 3), B: ids(squad, 3, 5)}, "tournee": ids(squad, 5, 9)}
+
+func textes(noeud: Node) -> Array:
+	var r: Array = []
+	for n: Node in [noeud] + noeud.find_children("*", "Control", true, false):
+		if (n is Label or n is Button) and (n as Control).is_visible_in_tree() and not str(n.text).strip_edges().is_empty(): r.append(str(n.text).strip_edges())
+	return r
+
+## Bandeau de sélection : drapeau, nom, nombre, dates, état, tous visibles.
+func verifier_bandeau(bandeau: Control, nom: String, n: int, etiquette: String) -> void:
+	check(bandeau != null and bandeau.is_visible_in_tree(), etiquette + " · bandeau présent")
+	if bandeau == null: return
+	var drapeau := bandeau.find_child("Drapeau", true, false) as Control
+	check(drapeau != null and drapeau.is_visible_in_tree() and drapeau.size.x > 0, etiquette + " · drapeau")
+	var t_nom := bandeau.find_child("Nom", true, false) as Control
+	check(t_nom != null and t_nom.is_visible_in_tree() and str(t_nom.text).to_upper() == nom.to_upper(), etiquette + " · nom « %s » (%s)" % [nom, t_nom.text if t_nom != null else "absent"])
+	var t_n := bandeau.find_child("Nombre", true, false) as Control
+	check(t_n != null and t_n.is_visible_in_tree() and str(t_n.text) == str(n), etiquette + " · nombre %d (%s)" % [n, t_n.text if t_n != null else "absent"])
+	var t_dates := bandeau.find_child("Dates", true, false) as Control
+	check(t_dates != null and t_dates.is_visible_in_tree() and str(t_dates.text).contains("→"), etiquette + " · dates (%s)" % [t_dates.text if t_dates != null else "absent"])
+	var etat := bandeau.find_child("Etat", true, false) as Control
+	check(etat != null and etat.is_visible_in_tree() and not textes(etat).is_empty(), etiquette + " · état")
+
+## Lignes d'un groupe : exactement les joueurs attendus, une fois chacun ; nom = lien vers la fiche avec son (i).
+func verifier_lignes(groupe: Node, prefixe: String, attendus: Array, etiquette: String) -> void:
+	if groupe == null: return
+	var vus: Array = []
+	for n: Node in groupe.find_children(prefixe + "*", "Control", true, false):
+		if (n as Control).is_visible_in_tree(): vus.append(str(n.name).trim_prefix(prefixe))
+	var cibles: Array = attendus.map(func(x): return str(x).replace(":", "_").validate_node_name())
+	var a := vus.duplicate(); a.sort()
+	var b := cibles.duplicate(); b.sort()
+	check(a == b, etiquette + " · lignes %s attendues %s" % [str(a), str(b)])
+	for n: Node in groupe.find_children(prefixe + "*", "Control", true, false):
+		var lien: Button = null
+		for bouton: Node in n.find_children("*", "Button", true, false):
+			if str(bouton.get_meta("entity_kind", "")) == "player": lien = bouton
+		check(lien != null, etiquette + " · %s : nom cliquable vers la fiche" % n.name)
+		if lien != null: check(not lien.find_children("CarteJoueurInfo_*", "", true, false).is_empty(), etiquette + " · %s : (i) de la mini-fiche" % n.name)
+
+func verifier_convocations(f: Dictionary, taille: Vector2i) -> void:
+	var etiquette := "Convocations %dx%d" % [taille.x, taille.y]
+	await aller("callups")
+	var carte := app.find_child("InternationalFigureCalled", true, false) as Control
+	check(carte != null, etiquette + " · carte JOUEURS CONVOQUÉS")
+	if carte != null: check("5" in textes(carte), etiquette + " · la carte compte 5 joueurs uniques convoqués, pas la tournée d'été (%s)" % str(textes(carte)))
+	var liste := app.find_child("InternationalSelectionsListe", true, false) as Control
+	check(liste != null, etiquette + " · liste à droite")
+	if liste == null: return
+	for nation: String in [f.A, f.B]:
+		var groupe := liste.find_child("ConvocGroupe_" + nation.validate_node_name(), true, false) as Control
+		check(groupe != null and groupe.is_visible_in_tree(), etiquette + " · groupe %s affiché d'emblée" % nation)
+		if groupe == null: continue
+		verifier_bandeau(groupe.find_child("ConvocBandeau_" + nation.validate_node_name(), true, false) as Control, str(f.noms[nation]), (f.groupes[nation] as Array).size(), etiquette + " · " + nation)
+		verifier_lignes(groupe, "ConvocJoueur_", f.groupes[nation], etiquette + " · " + nation)
+	check(liste.find_child("ConvocGroupe_" + str(f.C).validate_node_name(), true, false) == null, etiquette + " · la tournée d'été n'est pas une convocation")
+	var mode := liste.find_child("ConvocMode_convoques", true, false) as Button
+	check(mode != null and "5" in str(mode.text), etiquette + " · bascule « Mes convoqués 5 » (%s)" % (mode.text if mode != null else "absente"))
+	var autre := liste.find_child("ConvocMode_selections", true, false) as Button
+	check(autre != null, etiquette + " · bascule « Sélections » vers la liste des 24")
+	if autre != null:
+		autre.pressed.emit()
+		await settle()
+		check(app.find_child("SelectionLigne_" + str(f.A).validate_node_name(), true, false) != null, etiquette + " · la bascule rend la liste des sélections")
+		var retour := app.find_child("ConvocMode_convoques", true, false) as Button
+		if retour != null:
+			retour.pressed.emit()
+			await settle()
+
+func verifier_disponibilites(f: Dictionary, taille: Vector2i) -> void:
+	var etiquette := "Disponibilités %dx%d" % [taille.x, taille.y]
+	await aller("availability")
+	var vue := app.find_child("Disponibilités", true, false) as Control
+	check(vue != null, etiquette + " · onglet affiché")
+	if vue == null: return
+	var groupes := {f.A: f.groupes[f.A], f.B: f.groupes[f.B], f.C: f.tournee}
+	for nation: String in groupes:
+		var groupe := vue.find_child("DispoNation_" + nation.validate_node_name(), true, false) as Control
+		check(groupe != null and groupe.is_visible_in_tree(), etiquette + " · groupe %s" % nation)
+		if groupe == null: continue
+		verifier_bandeau(groupe.find_child("DispoBandeau_" + nation.validate_node_name(), true, false) as Control, str(f.noms[nation]), (groupes[nation] as Array).size(), etiquette + " · " + nation)
+		verifier_lignes(groupe, "InternationalAbsence_", groupes[nation], etiquette + " · " + nation)
+
+## Page fixe : la page ne défile pas, seul SelectionsListeDefile (la liste) a le droit de défiler, et il existe.
+func verifier_page_fixe(section: String, taille: Vector2i) -> void:
+	await aller(section)
+	var etiquette := "Page fixe %s %dx%d" % [section, taille.x, taille.y]
+	var espace: ScrollContainer = app.body_scroll
+	if is_instance_valid(espace): check(espace.get_v_scroll_bar().max_value <= espace.size.y + 1.0, etiquette + " · la page ne défile pas (%d / %d)" % [espace.get_v_scroll_bar().max_value, espace.size.y])
+	var page := app.find_child("InternationalSelections", true, false) as Control
+	if page == null: return
+	var listes := 0
+	for n: Node in page.find_children("*", "ScrollContainer", true, false):
+		var sc := n as ScrollContainer
+		if not sc.is_visible_in_tree(): continue
+		if n.name == "SelectionsListeDefile":
+			listes += 1
+			check(sc.get_global_rect().end.y <= float(root.size.y) + 1.0, etiquette + " · la liste tient dans l'écran")
+			continue
+		check(sc.get_v_scroll_bar().max_value <= sc.size.y + 1.0, etiquette + " · %s ne défile pas" % n.name)
+	check(listes == 1, etiquette + " · une seule liste défilante (%d)" % listes)
+
+## « Fenêtres internationales » à 1280×720 : aucun libellé ne coupe un autre, aucun ne sort du bloc.
+func verifier_frise_libelles() -> void:
+	await aller("callups")
+	var frise := app.find_child("InternationalFrise", true, false) as Control
+	check(frise != null and frise.is_visible_in_tree(), "Frise 1280 · bloc présent")
+	if frise == null: return
+	var cadre := frise.get_global_rect().grow(1.0)
+	var lib: Array[Control] = []
+	for n: Node in frise.find_children("*", "Control", true, false):
+		var c := n as Control
+		if (c is Label or c is Button) and c.is_visible_in_tree() and not str(c.text).strip_edges().is_empty(): lib.append(c)
+	check(lib.size() >= 4, "Frise 1280 · libellés trouvés (%d)" % lib.size())
+	for c: Control in lib:
+		var r := c.get_global_rect()
+		check(cadre.encloses(r), "Frise 1280 · « %s » reste dans le bloc (%s dans %s)" % [c.text, str(r), str(cadre)])
+		# Texte entier visible : la largeur du mot tient dans sa case (aucun libellé rogné sous le voisin). Seuls les
+		# libellés qui peuvent être rognés (bouton clip_text, Label clip/ellipse) sont mesurés : un Label libre ne rétrécit
+		# jamais sous son texte (il déborderait du bloc, contrôlé juste au-dessus).
+		var rognable: bool = (c is Button and (c as Button).clip_text) or (c is Label and ((c as Label).clip_text or (c as Label).text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING))
+		if not rognable: continue
+		var police: Font = c.get_theme_font("font")
+		var taille_police := c.get_theme_font_size("font_size")
+		var largeur := police.get_string_size(str(c.text), HORIZONTAL_ALIGNMENT_LEFT, -1, taille_police).x
+		var place := r.size.x
+		if c is Button and (c as Button).icon != null: place -= float((c as Button).get_theme_constant("icon_max_width")) + float((c as Button).get_theme_constant("h_separation"))
+		check(largeur <= place + 1.0, "Frise 1280 · « %s » entier (%.0f px pour %.0f)" % [c.text, largeur, place])
+	for i in lib.size():
+		for j in range(i + 1, lib.size()):
+			if lib[i].is_ancestor_of(lib[j]) or lib[j].is_ancestor_of(lib[i]): continue
+			var a := lib[i].get_global_rect().grow(-1.0)
+			var b := lib[j].get_global_rect().grow(-1.0)
+			check(not a.intersects(b), "Frise 1280 · « %s » et « %s » ne se chevauchent pas" % [lib[i].text, lib[j].text])
+	var axe := frise.find_child("InternationalFriseAxe", true, false) as Control
+	if axe != null:
+		for e: Dictionary in axe.get_meta("mois_rects", []):
+			var r := Rect2(axe.get_global_rect().position + (e.rect as Rect2).position, (e.rect as Rect2).size).grow(-1.0)
+			for c: Control in lib: check(not r.intersects(c.get_global_rect().grow(-1.0)), "Frise 1280 · le mois « %s » ne touche pas « %s »" % [e.mot, c.text])
+
+func run() -> void:
+	root.size = Vector2i(1280, 720)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	check(await ready_for_input(), "Démarrage du vrai moteur")
+	app.timer.stop()
+	app._command("new_career", {"mode": "world-champ", "club": 102})
+	check(await ready_for_input(), "Création de la carrière Monde")
+	if app.model.is_empty() or not app.bridge.last_response_ok or (app.model.get("squad", []) as Array).size() < 9:
+		print("CONVOCATIONS_GROUPEES ", JSON.stringify({"checks": checks, "failures": failures + ["carrière indisponible"]}))
+		await app._close(1)
+		return
+	if DisplayServer.get_name() != "headless":
+		if root.size_changed.is_connected(app._keep_filled_display): root.size_changed.disconnect(app._keep_filled_display)
+		if root.focus_entered.is_connected(app._keep_filled_display): root.focus_entered.disconnect(app._keep_filled_display)
+		root.mode = Window.MODE_WINDOWED
+	for index in 6:
+		var scene: Variant = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
+		if not scene is Dictionary: break
+		if not scene.get("completed", false) and scene.get("ackAllowed", false):
+			app._command("club_meeting_ack", {"meetingId": scene.get("id")})
+			await ready_for_input()
+			scene = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
+		if scene is Dictionary and scene.get("completed", false):
+			app._command("club_meeting_continue", {"meetingId": scene.get("id")})
+			await ready_for_input()
+		else: break
+	var f := fixture()
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
+		root.size = taille
+		await settle()
+		await verifier_convocations(f, taille)
+		await capture("convocations-%dx%d" % [taille.x, taille.y])
+		await verifier_page_fixe("callups", taille)
+		await verifier_disponibilites(f, taille)
+		await capture("disponibilites-%dx%d" % [taille.x, taille.y])
+		await verifier_page_fixe("availability", taille)
+		if taille.x == 1280: await verifier_frise_libelles()
+	print("CONVOCATIONS_GROUPEES ", JSON.stringify({"checks": checks, "failures": failures}))
+	await app._close(0 if failures.is_empty() else 1)
