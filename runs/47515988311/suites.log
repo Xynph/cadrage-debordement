@@ -1,0 +1,92 @@
+::group::tests/rl27-sonde-q3.cjs
+{
+ "worktree": "cadrage-debordement",
+ "mode": "staff",
+ "cadence": "jour",
+ "graine": 4242,
+ "club": 102,
+ "matchsManager": 15,
+ "seanceCompleter": [],
+ "refus": [],
+ "blocages": [],
+ "semaines": 24,
+ "feuilleMode": "staff",
+ "fin": "limite de semaines",
+ "audit": {
+  "feuilles": 1645,
+  "incompletes": [],
+  "fin": 830,
+  "courts": [
+   {
+    "club": "KSF",
+    "surTerrain": 13,
+    "exclus": 1,
+    "def": 8,
+    "remplacants": 10
+   },
+   {
+    "club": "KSF",
+    "surTerrain": 13,
+    "exclus": 1,
+    "def": 8,
+    "remplacants": 10
+   },
+   {
+    "club": "TWA",
+    "surTerrain": 14,
+    "exclus": 0,
+    "def": 7,
+    "remplacants": 9
+   },
+   {
+    "club": "MDS",
+    "surTerrain": 14,
+    "exclus": 0,
+    "def": 8,
+    "remplacants": 8
+   },
+   {
+    "club": "TWA",
+    "surTerrain": 14,
+    "exclus": 0,
+    "def": 7,
+    "remplacants": 9
+   },
+   {
+    "club": "MDS",
+    "surTerrain": 14,
+    "exclus": 0,
+    "def": 8,
+    "remplacants": 8
+   },
+   {
+    "club": "BEX",
+    "surTerrain": 14,
+    "exclus": 0,
+    "def": 8,
+    "remplacants": 9
+   },
+   {
+    "club": "LCW",
+    "surTerrain": 14,
+    "exclus": 0,
+    "def": 8,
+    "remplacants": 8
+   }
+  ],
+  "nonDisputees": 2,
+  "maxDef": 10,
+  "erreurs": 0,
+  "derniereErreur": null,
+  "banc1": 0,
+  "banc0": 830,
+  "incompletesN": 0,
+  "courtsN": 27
+ },
+ "graineFinale": 790895704,
+ "date": "2027-01-25",
+ "secondes": 530
+}
+CD_CPU_PROFILE suite=tests/rl27-sonde-q3.cjs user_s=574.79 system_s=18.78 wall_s=532.04 cpu_pct=111% max_rss_kb=2665016
+PASS tests/rl27-sonde-q3.cjs (532 s)
+::endgroup::
