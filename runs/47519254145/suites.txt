@@ -1,0 +1,8 @@
+tests/demande-unique-corrections.cjs
+tests/godot-precontrat-demande.cjs
+tests/demande-unique-recrue.cjs
+tests/affaires-transferts.cjs
+tests/interclub-market-monde.cjs
+tests/interclub-market-champ-monde.cjs
+tests/recherche-ciblee.cjs
+tests/ton-agent.cjs

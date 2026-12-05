@@ -1,0 +1,239 @@
+::group::tests/demande-unique-corrections.cjs
+TAP version 13
+# Subtest: 1. Marge salariale : offre possible tant que le salaire actuel y tient, demande affichée en avertissement
+ok 1 - 1. Marge salariale : offre possible tant que le salaire actuel y tient, demande affichée en avertissement
+  ---
+  duration_ms: 21614.543085
+  type: 'test'
+  ...
+# Subtest: 2. Seuil et contre-demande de l’agent jamais sous le salaire actuel
+ok 2 - 2. Seuil et contre-demande de l’agent jamais sous le salaire actuel
+  ---
+  duration_ms: 27753.681101
+  type: 'test'
+  ...
+# Subtest: 3. Pré-contrat : même chiffre que la liste « Entre clubs »
+ok 3 - 3. Pré-contrat : même chiffre que la liste « Entre clubs »
+  ---
+  duration_ms: 19706.00343
+  type: 'test'
+  ...
+# Subtest: 4 et 5. Libres de la recherche ciblée : demande courante, 1 000 € au moins, ancienne sauvegarde sans prime
+ok 4 - 4 et 5. Libres de la recherche ciblée : demande courante, 1 000 € au moins, ancienne sauvegarde sans prime
+  ---
+  duration_ms: 26105.351928
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95190.118943
+CD_CPU_PROFILE suite=tests/demande-unique-corrections.cjs user_s=103.41 system_s=5.56 wall_s=96.03 cpu_pct=113% max_rss_kb=3324916
+PASS tests/demande-unique-corrections.cjs (96 s)
+::endgroup::
+::group::tests/godot-precontrat-demande.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+precontrat-demande.gd : 0 échec(s)
+
+Pré-contrat, carte Demande exacte : PASS
+CD_CPU_PROFILE suite=tests/godot-precontrat-demande.cjs user_s=0.89 system_s=0.14 wall_s=1.11 cpu_pct=92% max_rss_kb=231128
+PASS tests/godot-precontrat-demande.cjs (2 s)
+::endgroup::
+::group::tests/demande-unique-recrue.cjs
+TAP version 13
+# Subtest: Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+ok 1 - Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+  ---
+  duration_ms: 27954.260281
+  type: 'test'
+  ...
+# Subtest: Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+ok 2 - Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+  ---
+  duration_ms: 17337.656527
+  type: 'test'
+  ...
+# Subtest: Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+ok 3 - Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+  ---
+  duration_ms: 37652.10271
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82951.003949
+CD_CPU_PROFILE suite=tests/demande-unique-recrue.cjs user_s=89.88 system_s=5.30 wall_s=83.42 cpu_pct=114% max_rss_kb=3172880
+PASS tests/demande-unique-recrue.cjs (83 s)
+::endgroup::
+::group::tests/affaires-transferts.cjs
+TAP version 13
+# Subtest: Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+ok 1 - Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+  ---
+  duration_ms: 1.612155
+  type: 'test'
+  ...
+# Subtest: Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+ok 2 - Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+  ---
+  duration_ms: 36840.380725
+  type: 'test'
+  ...
+# Subtest: Refus insultant, trois propositions au plus, abandon, budget et rallonge
+ok 3 - Refus insultant, trois propositions au plus, abandon, budget et rallonge
+  ---
+  duration_ms: 40468.652648
+  type: 'test'
+  ...
+# Subtest: Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+ok 4 - Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+  ---
+  duration_ms: 78797.83393
+  type: 'test'
+  ...
+# Subtest: Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+ok 5 - Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+  ---
+  duration_ms: 28819.776955
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 184936.840375
+CD_CPU_PROFILE suite=tests/affaires-transferts.cjs user_s=197.92 system_s=10.89 wall_s=185.41 cpu_pct=112% max_rss_kb=3579188
+PASS tests/affaires-transferts.cjs (185 s)
+::endgroup::
+::group::tests/interclub-market-monde.cjs
+TAP version 13
+# Subtest: vrai worker: refus disque atomique, achat persistant et import/reprise exacts
+ok 1 - vrai worker: refus disque atomique, achat persistant et import/reprise exacts
+  ---
+  duration_ms: 50443.034433
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50448.486224
+CD_CPU_PROFILE suite=tests/interclub-market-monde.cjs user_s=52.92 system_s=4.75 wall_s=50.68 cpu_pct=113% max_rss_kb=2748420
+PASS tests/interclub-market-monde.cjs (51 s)
+::endgroup::
+::group::tests/interclub-market-champ-monde.cjs
+TAP version 13
+# Subtest: Monde (Champ): achat sous contrat reçu par le vrai worker
+ok 1 - Monde (Champ): achat sous contrat reçu par le vrai worker
+  ---
+  duration_ms: 28449.937651
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28455.232852
+CD_CPU_PROFILE suite=tests/interclub-market-champ-monde.cjs user_s=31.18 system_s=2.46 wall_s=28.61 cpu_pct=117% max_rss_kb=2691860
+PASS tests/interclub-market-champ-monde.cjs (29 s)
+::endgroup::
+::group::tests/recherche-ciblee.cjs
+TAP version 13
+# Subtest: Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+ok 1 - Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+  ---
+  duration_ms: 1.543093
+  type: 'test'
+  ...
+# Subtest: Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+ok 2 - Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+  ---
+  duration_ms: 0.24307
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+ok 3 - Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+  ---
+  duration_ms: 223014.706494
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 223024.763252
+CD_CPU_PROFILE suite=tests/recherche-ciblee.cjs user_s=240.05 system_s=12.50 wall_s=223.54 cpu_pct=112% max_rss_kb=2782812
+PASS tests/recherche-ciblee.cjs (223 s)
+::endgroup::
+::group::tests/ton-agent.cjs
+TAP version 13
+# Subtest: Règles pures : tons, crans, caractères, sauvegarde
+ok 1 - Règles pures : tons, crans, caractères, sauvegarde
+  ---
+  duration_ms: 1.314292
+  type: 'test'
+  ...
+# Subtest: Tendances moyennes sur 400 agents : le ton et la relation penchent sans garantir
+ok 2 - Tendances moyennes sur 400 agents : le ton et la relation penchent sans garantir
+  ---
+  duration_ms: 22.55241
+  type: 'test'
+  ...
+# Subtest: Projection sans chiffres, humeur qui se tend, caractère gardé
+ok 3 - Projection sans chiffres, humeur qui se tend, caractère gardé
+  ---
+  duration_ms: 3.809869
+  type: 'test'
+  ...
+# Subtest: Joueur libre en affaire : pas de double écart de l’agent (demande et minimum)
+ok 4 - Joueur libre en affaire : pas de double écart de l’agent (demande et minimum)
+  ---
+  duration_ms: 21590.106247
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : ton, découverte, patience cachée, relation selon l’issue
+ok 5 - Carrière Monde : ton, découverte, patience cachée, relation selon l’issue
+  ---
+  duration_ms: 40532.133267
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62156.828276
+CD_CPU_PROFILE suite=tests/ton-agent.cjs user_s=66.80 system_s=3.74 wall_s=62.39 cpu_pct=113% max_rss_kb=2648800
+PASS tests/ton-agent.cjs (63 s)
+::endgroup::
