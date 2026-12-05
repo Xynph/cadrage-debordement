@@ -45,9 +45,23 @@ static func derniere_proposition(a: Dictionary) -> Dictionary:
 ## Demande de l'agent : celle qu'il vient de dire (contre-demande), sinon celle du devis.
 static func demande(a: Dictionary, d: Dictionary) -> Dictionary:
 	var propre: Variant = (a.get("agent", {}) as Dictionary).get("demande") if a.get("agent") is Dictionary else null
-	if propre is Dictionary: return propre
 	var agent: Variant = d.get("agent", {}).get("demande") if d.get("agent") is Dictionary else null
+	if propre is Dictionary:
+		# Même demande que le devis : elle en garde l'indication « hors » (au-delà de la marge ou du plafond).
+		if agent is Dictionary and int((agent as Dictionary).get("salaire", -1)) == int((propre as Dictionary).get("salaire", -2)) and (agent as Dictionary).has("hors"):
+			var avec := (propre as Dictionary).duplicate()
+			avec["hors"] = (agent as Dictionary).hors
+			return avec
+		return propre
 	return agent if agent is Dictionary else {}
+
+## Montant d'une case de la grille : le palier ; colonne « DEMANDE » : son montant exact (reprendre sa contre-demande = un
+## clic sur la case de sa durée), sauf demande au-delà de la marge salariale ou du plafond (`hors`, devis du moteur) : la
+## case garde alors le palier, avec son propre contrôle de marge (jamais un montant refusé au clic).
+static func montant_case(palier: Dictionary, voulue: Dictionary, colonne_demande: bool) -> int:
+	var salaire := int(palier.get("salaire", 0))
+	if colonne_demande and not voulue.is_empty() and not bool(voulue.get("hors", false)): salaire = int(voulue.get("salaire", salaire))
+	return salaire
 
 ## Plancher hebdomadaire d'une proposition, le même que celui du moteur : joueur libre = salaire plancher du budget
 ## (finance.salaryFloor, présent quand le budget est actif), sinon 1 000 € ; contrat entre clubs = 1 000 €.
@@ -309,9 +323,7 @@ static func _grille(app: Control, cadre: Control, zone: Rect2, a: Dictionary, d:
 		for i in paliers.size():
 			var palier: Dictionary = paliers[i]
 			var accueil: Variant = (palier.get("accueil", {}) as Dictionary).get(str(duree)) if palier.get("accueil") is Dictionary else null
-			var salaire := int(palier.get("salaire", 0))
-			# Colonne « DEMANDE » : son montant exact (reprendre sa contre-demande = un clic sur la case de sa durée).
-			if i == colonne_demande: salaire = int(voulue.get("salaire", salaire))
+			var salaire := montant_case(palier, voulue, i == colonne_demande)
 			var hors := bool(palier.get("a2r", false))
 			var identifiant := "Transfert_contrat_case_%d_%d" % [duree, i]
 			var carte := D.rect(fond, Rect2(x0 + i * (largeur + 12.0), y, largeur, hauteur), Charte.PANNEAU_2, Charte.RAYON_CARTE)

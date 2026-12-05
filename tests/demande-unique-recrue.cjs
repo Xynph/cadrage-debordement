@@ -48,7 +48,8 @@ test('Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres
   try {
     creer(jeu, BEZIERS);
     const lire = s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
-    const r = lire(`(()=>{const sous=[];for(const c of S.clubs)if(c.id!==S.club)for(const p of c.players)if(p.salary>0&&askingWage(p,'recruit')<p.salary)sous.push([p.id,p.salary,askingWage(p,'recruit')]);
+    // Demande d'ouverture (liste, recherche ciblée, agent) : affairesDemandeRecrue ; askingWage (minimum de l'agent) reste celui de main.
+    const r = lire(`(()=>{const sous=[];for(const c of S.clubs)if(c.id!==S.club)for(const p of c.players)if(p.salary>0&&affairesDemandeRecrue(p,c.id)<p.salary)sous.push([p.id,p.salary,affairesDemandeRecrue(p,c.id)]);
       const liste=nativeSystems.domain('interclubMarket').project().candidates.filter(x=>x.salary<x.sourceSalary).map(x=>x.id);
       const libres=(S.economy.freeAgents||[]).filter(p=>p&&p.salary>0).slice(0,200);
       const libresSous=libres.filter(p=>salaryDemandBreakdown(p,'recruit').asked<p.salary).length;

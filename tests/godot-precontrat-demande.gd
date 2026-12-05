@@ -18,5 +18,19 @@ func run() -> void:
 		check(s[0] == demande, "carte Demande exacte : %d → %d" % [demande, s[0]])
 		if demande < 99000: check(s[0] < s[1] and s[1] < s[2], "crans croissants pour %d : %s" % [demande, str(s)])
 		check(s.all(func(v: int) -> bool: return v <= 100000), "plafond 100 000 : %s" % str(s))
+	# Contrat avec l'agent (#1570, périmètre réduit) : une demande au-delà de la marge ou du plafond (`hors`) ne devient
+	# jamais le montant d'une case ; la case garde le palier de la grille (celui de main, avec son contrôle de marge).
+	var Contrat = load("res://ui/immersive08/transfert_contrat.gd")
+	var palier := {"salaire": 4200, "a2r": false}
+	check(int(Contrat.montant_case(palier, {"salaire": 4210, "saisons": 2, "hors": true}, true)) == 4200, "demande hors marge : la case garde le palier")
+	check(int(Contrat.montant_case(palier, {"salaire": 4210, "saisons": 2, "hors": false}, true)) == 4210, "demande proposable : montant exact")
+	check(int(Contrat.montant_case(palier, {"salaire": 4210, "saisons": 2}, true)) == 4210, "sans indication : montant exact (comme main)")
+	check(int(Contrat.montant_case(palier, {"salaire": 4210, "saisons": 2, "hors": false}, false)) == 4200, "autre colonne : palier")
+	check(int(Contrat.montant_case({"salaire": 99000}, {"salaire": 102000, "saisons": 1, "hors": true}, true)) == 99000, "demande au-delà de 100 000 : palier")
+	# Contre-demande gardée dans l'affaire : elle reprend l'indication « hors » du devis quand c'est la même demande.
+	var d := {"agent": {"demande": {"salaire": 4210, "saisons": 2, "hors": true}}}
+	check(bool(Contrat.demande({"agent": {"demande": {"salaire": 4210, "saisons": 2}}}, d).get("hors", false)), "contre-demande : indication hors reprise du devis")
+	check(not bool(Contrat.demande({"agent": {"demande": {"salaire": 3900, "saisons": 2}}}, d).get("hors", false)), "autre demande : pas d'indication reprise")
+	check(bool(Contrat.demande({}, d).get("hors", false)), "sans contre-demande : demande du devis")
 	print("precontrat-demande.gd : %d échec(s)" % failures.size())
 	quit(1 if failures.size() > 0 else 0)

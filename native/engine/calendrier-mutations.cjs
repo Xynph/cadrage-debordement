@@ -276,16 +276,19 @@ function calPreContratDevis(c,p,budget){
  const raison=calRaisonPreContrat(c,p),x=calPre(p.id);
  const signed=x&&x.sens==='arrivee'&&x.clubId===S.club?{date:x.arrivee,dateLabel:calDateFr(x.arrivee),salary:x.salaire,years:x.annees,premium:x.prime,label:'Rejoindra '+club().name+' le '+calDateFr(x.arrivee)+'.'}:null;
  if(raison)return {available:false,reason:raison,...(signed?{signed}:{})};
- // Demande unique (vRecrue 1, 04/12/2026) : le chiffre de la liste « Entre clubs » (demande d'ouverture de l'agent : plancher
- // du salaire actuel, écart de l'agent du jour, 1 000 à 100 000 €) ; ligne de journal sans marque vRecrue : askingWage seul.
- const unique=globalThis.nativeReglesRecrueJournal!==0&&typeof affairesDemandeRecrue==='function';
- const demande=unique?affairesDemandeRecrue(p,c.id):askingWage(p,'recruit');
- const d=calPreDates(p),salary=Math.max(1000,Math.min(100000,demande)),premium=nativeCalendrierMutations.prime(salary,calR());
+ const d=calPreDates(p);let salary=Math.max(1000,Math.min(100000,askingWage(p,'recruit'))),premium=nativeCalendrierMutations.prime(salary,calR());
  const maxYears=Math.max(1,Math.min(3,careerContractYears(p)-1));
  const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(salary):'',horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(premium,budget||undefined):null;
- // Demande unique : offre fermée (aucune durée sous le plafond pour l'agent) : pas de pré-contrat au plafond non plus.
- const plafond=unique&&demande>100000?'La demande salariale dépasse le plafond de 100 000 € par semaine.':'';
- const blocage=plafond||a2r||horsBudget||(club().cash<premium?'Trésorerie insuffisante pour la prime.':'');
+ const blocage=a2r||horsBudget||(club().cash<premium?'Trésorerie insuffisante pour la prime.':'');
+ // Demande unique (vRecrue 1, 04/12/2026) : le pré-contrat demande le chiffre de la liste « Entre clubs » (demande d'ouverture
+ // de l'agent, 1 000 à 100 000 €). L'état (ouvert, fermé, raison) reste celui de main ; si ce chiffre ne passe pas la marge
+ // salariale, le budget ou la trésorerie alors que celui de main passe, le pré-contrat garde le salaire de main (proposable).
+ // Ligne de journal sans marque vRecrue : askingWage seul.
+ if(!blocage&&globalThis.nativeReglesRecrueJournal!==0&&typeof affairesDemandeRecrue==='function'){
+  const s1=Math.max(1000,Math.min(100000,affairesDemandeRecrue(p,c.id))),p1=nativeCalendrierMutations.prime(s1,calR());
+  const refus=(typeof a2rRefusRecrue==='function'&&a2rRefusRecrue(s1))||(typeof budgetTransfertsRefus==='function'&&budgetTransfertsRefus(p1,budget||undefined))||club().cash<p1;
+  if(!refus){salary=s1;premium=p1;}
+ }
  // premiumWeeks / premiumStep : prime = arrondi supérieur(salaire × premiumWeeks, premiumStep), recalculée par l'écran.
  return {available:!blocage,reason:blocage||'',salary,premium,premiumWeeks:calR().preContrats.primeSemaines,premiumStep:calR().preContrats.arrondi,minYears:1,maxYears,arrival:d.arrivee,arrivalLabel:calDateFr(d.arrivee),
   note:'Pré-contrat : il rejoindra ton club le '+calDateFr(d.arrivee)+', sans indemnité pour '+c.name+'. Seule la prime à la signature ('+nativeVenteJoueurs.euros(premium)+') est payée maintenant, sur le budget de transferts. Pré-contrats : encore '+Math.max(0,calR().preContrats.maxParSaison-calPreSignesSaison())+' sur '+calR().preContrats.maxParSaison+' cette saison.'};

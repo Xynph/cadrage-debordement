@@ -3,7 +3,8 @@
 //  - une ligne écrite par le moteur de main (sans marque) se rejoue avec la règle de main (aucun plancher, liste à
 //    actuel × 1,05) : la carrière reprise est celle de la partie continue de main ; la réécriture du journal à la reprise
 //    laisse ces lignes sans marque ;
-//  - les nouvelles lignes portent vRecrue 1 ; la même ligne rejouée avec la règle neuve donne une autre carrière (la marque compte) ;
+//  - les nouvelles lignes portent vRecrue 1 ; la même ligne rejouée avec la règle neuve donne la même affaire : seule la demande
+//    d'ouverture affichée change, l'accord et les contre-demandes de l'agent restent ceux de main (périmètre réduit du 05/12) ;
 //  - les masses salariales des clubs IA ne bougent pas : règle neuve et règle de main donnent les mêmes effectifs, salaires
 //    et caisses au bit près (le recrutement IA est la PR 3).
 // Carrière Monde, Béziers (petit club de Pro D2), vitesse max.
@@ -73,12 +74,14 @@ test('Journal de main sans marque vRecrue : rejoué selon la règle de main, lai
       const reecrit = fs.readFileSync(path.join(main, 'PrototypeGodot', FILE), 'utf8').trim().split('\n').map(l => JSON.parse(l)).filter(l => l.c);
       assert.deepEqual(reecrit.map(l => Object.hasOwn(l, 'vRecrue')), actions.map(() => false), 'lignes de main laissées sans marque');
     } finally { reprise.fermer(); }
-    // Les mêmes lignes marquées vRecrue 1 se rejouent avec la règle neuve : la carrière n'est plus celle de main.
+    // Les mêmes lignes marquées vRecrue 1 se rejouent avec la règle neuve : même affaire, même carrière (acceptation de main).
     const marque = copier('marque', l => l);
     const autre = M.ouvrir({ testVm: true, hebdomadaire: true, journal: true, deferredCommits: true, savePolicy: 'mois', dataDir: marque });
     try {
       autre.call('snapshot');
-      assert.notDeepEqual(lecteur(autre)(ETAT).affaires, continue_.affaires, 'la marque décide de la règle rejouée');
+      const etat = lecteur(autre)(ETAT);
+      etat.graine = autre.bridge.vm.seed();
+      assert.deepEqual(etat, continue_, 'réponse de l’agent identique à main sous vRecrue 1');
     } finally { autre.fermer(); }
   } finally {
     jeu.fermer();

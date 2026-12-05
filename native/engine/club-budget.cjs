@@ -1554,10 +1554,12 @@ const budgetForcesDemande=()=>{
  if(m&&m.etat===S&&m.cle===cle&&m.budget===S.clubBudget&&m.fixtures===fixtures){m.projection=projection;return budgetMemoRetrouve('forcesDemande',m.forces,budgetForces);}
  budgetForcesDemandeMemo={etat:S,cle,budget:S.clubBudget,fixtures,forces:budgetForces(),projection};return budgetForcesDemandeMemo.forces;
 };
-// Demande unique d'une recrue (vRecrue 1, décision du 04/12/2026) : un joueur sous contrat dans un autre club demande au moins
-// son salaire actuel × 1,05 (affaires-transferts.json, recrue.plancherActuel) avant l'attrait du championnat, et jamais moins
-// que son salaire actuel. Les joueurs libres n'ont pas ce plancher. Ligne de journal sans marque vRecrue (moteur de main) :
-// nativeReglesRecrueJournal === 0, règle de main (aucun plancher).
+// Demande unique d'une recrue (vRecrue 1, décision du 04/12/2026) : la demande d'OUVERTURE de l'agent pour un joueur sous
+// contrat dans un autre club part d'au moins son salaire actuel × 1,05 (affaires-transferts.json, recrue.plancherActuel),
+// avant l'attrait du championnat, et jamais moins que son salaire actuel. Ce plancher ne vaut que le temps de
+// recrueDemandeOuverture (liste « Entre clubs », recherche ciblée, demande d'ouverture du devis, pré-contrat) : le minimum
+// de l'agent (reservationWage), ses contre-demandes, les paliers proposés et tous les contrôles d'argent gardent la règle
+// de main. Ligne de journal sans marque vRecrue (moteur de main) : nativeReglesRecrueJournal === 0, aucun plancher.
 const recrueRegleMain=()=>globalThis.nativeReglesRecrueJournal===0;
 const recruePlancher=()=>{const v=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.recrue?.plancherActuel:null;return Number.isFinite(v)?v:1.05;};
 // Joueurs des autres clubs (identifiants) : index refait quand un effectif change (tableau remplacé ou taille changée).
@@ -1574,23 +1576,25 @@ function recrueSousContrat(p){
  }
  return recrueIndex.ids.has(p.id)&&Number.isFinite(p.salary)&&p.salary>0;
 }
-// Mémoire d'une passe de lecture (liste « Entre clubs » : demande et minimum de l'agent relisent la même demande) : rien
-// ne change dans la carrière pendant fn.
+let recruePlancherActif=false;
+// askingWage(p,'recruit') avec le plancher de la demande d'ouverture (enveloppes du rôle, des notes et de l'agent comprises).
+globalThis.recrueDemandeOuverture=p=>{if(recruePlancherActif)return askingWage(p,'recruit');recruePlancherActif=true;try{return askingWage(p,'recruit');}finally{recruePlancherActif=false;}};
+// Mémoire d'une passe de lecture (liste « Entre clubs », recherche ciblée) : rien ne change dans la carrière pendant fn.
 // recrueMemoValeur(cle, fn) : valeur calculée une fois par passe (index des affaires ouvertes, affaires-transferts.cjs).
 let recrueMemo=null,recrueMemoValeurs=null;
-globalThis.recrueMemoAvec=fn=>{if(recrueMemo)return fn();recrueMemo=new Map();recrueMemoValeurs=new Map();try{return fn();}finally{recrueMemo=null;recrueMemoValeurs=null;}};
+globalThis.recrueMemoAvec=fn=>{if(recrueMemo)return fn();recrueMemo=[new Map(),new Map()];recrueMemoValeurs=new Map();try{return fn();}finally{recrueMemo=null;recrueMemoValeurs=null;}};
 globalThis.recrueMemoValeur=(cle,fn)=>{if(!recrueMemoValeurs)return fn();if(!recrueMemoValeurs.has(cle))recrueMemoValeurs.set(cle,fn());return recrueMemoValeurs.get(cle);};
 // Salaire demandé au club joué : même règle que les salaires de départ, puis l'attrait du championnat pour une recrue.
 salaryDemandBreakdown=function(p,kind='renew',s=S){
  if(recrueMemo&&kind==='recruit'&&s===S&&p&&typeof p==='object'){
-  const m=recrueMemo.get(p);if(m)return m;
-  const r=salaryDemandBreakdownRecrue(p,kind,s);recrueMemo.set(p,r);return r;
+  const m=recrueMemo[recruePlancherActif?1:0],v=m.get(p);if(v)return v;
+  const r=salaryDemandBreakdownRecrue(p,kind,s);m.set(p,r);return r;
  }
  return salaryDemandBreakdownRecrue(p,kind,s);
 };
 function salaryDemandBreakdownRecrue(p,kind,s){
  const r=salaryDemandBreakdownV1(p,kind,s);
- const plancher=kind==='recruit'&&s===S&&!recrueRegleMain()&&recrueSousContrat(p)?p.salary*recruePlancher():0;
+ const plancher=recruePlancherActif&&kind==='recruit'&&s===S&&!recrueRegleMain()&&recrueSousContrat(p)?p.salary*recruePlancher():0;
  if(s!==S||!budgetActif()||!p||typeof p.id!=='string')return plancher?{...r,asked:Math.max(r.asked,Math.round(plancher/10)*10)}:r;
  const juste=nativeStartingSalaries.demande(S,budgetForcesDemande(),S.club,p,nativeLeagueEconomy);
  if(kind==='renew'){const base=Math.max(p.salary,juste);return {...r,base,asked:Math.max(p.salary,Math.round(base*(1+(r.modifier||0))/10)*10)};}
