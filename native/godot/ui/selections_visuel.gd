@@ -917,7 +917,11 @@ static func _lignes_dispo(app: Control, state: Dictionary) -> Array:
 			"comp_id": comp_id, "comp_nom": comp_nom, "cle": _cle_comp(comp_id), "abs": abs_txt, "retour": retour_txt, "chance": chance, "role": role,
 			"du": str(p.get("from", "")) if p.get("from") is String else "", "au": str(p.get("through", "")) if p.get("through") is String else "",
 			"s_nom": str(p.get("name", "")), "s_sel": nom_nation, "s_comp": comp_nom, "s_abs": jours, "s_retour": retour if retour.length() >= 10 else "9999", "s_role": role, "s_chance": ["probable", "possible", "peu_probable"].find(chance)})
-	for p: Dictionary in state.get("players", []): ajouter.call(p, "convoque")
+	# Tournée d'été : un joueur déjà rentré (returnDate passée) n'est plus absent, donc plus listé.
+	var aujourdhui: String = _iv()._today(app.model)
+	for p: Dictionary in state.get("players", []):
+		if str(p.get("competitionId", "")) == "tournee-ete" and not aujourdhui.is_empty() and str(p.get("returnDate", "9999")) <= aujourdhui: continue
+		ajouter.call(p, "convoque")
 	var pressentis: Variant = international.get("pressentis")
 	if pressentis is Array:
 		for p: Variant in pressentis:

@@ -27,21 +27,45 @@ static func _squad(app: Control) -> Dictionary:
 		if p is Dictionary: r[str(p.get("id", ""))] = p
 	return r
 
-## Nombre de joueurs convoqués, une fois chacun : club dirigé = clubCallupCounts (convocations confirmées, jamais la
-## tournée d'été comptée dans absentCount) ; sélectionneur seul = joueurs uniques des rassemblements en cours.
-static func compte(international: Dictionary) -> int:
-	var dispo := _dispo(international)
-	if dispo.get("clubManaged", false):
-		var par_nation: Variant = dispo.get("clubCallupCounts")
-		if not par_nation is Dictionary: return int(dispo.get("absentCount", 0))
-		var n := 0
-		for nation: Variant in par_nation: n += int(par_nation[nation])
-		return n
+## Identifiants des joueurs des rassemblements en cours (une fois chacun).
+static func _ids_rassemblements(international: Dictionary) -> Dictionary:
 	var vus := {}
 	for camp: Variant in international.get("callups", []):
 		if not camp is Dictionary: continue
 		for p: Variant in camp.get("players", []):
 			if p is Dictionary: vus[str(p.get("id", ""))] = true
+	return vus
+
+## Joueurs du club partis en tournée d'été et encore absents à la date du jour (returnDate > date), une ligne par joueur.
+static func tournee_absente(international: Dictionary) -> Array:
+	var dispo := _dispo(international)
+	if not dispo.get("clubManaged", false) or not dispo.get("players") is Array: return []
+	var today := str(dispo.get("date", ""))
+	var vus := {}
+	var r: Array = []
+	for p: Variant in dispo.players:
+		if not p is Dictionary or str(p.get("competitionId", "")) != "tournee-ete": continue
+		var pid := str(p.get("id", ""))
+		if pid.is_empty() or vus.has(pid): continue
+		if not today.is_empty() and (str(p.get("returnDate", "")) <= today or (not str(p.get("from", "")).is_empty() and str(p.from) > today)): continue
+		vus[pid] = true
+		r.append(p)
+	return r
+
+## Nombre de joueurs réellement absents du club pour la sélection, une fois chacun : rassemblements en cours (club
+## dirigé : clubCallupCounts ; sélectionneur seul : joueurs uniques des rassemblements) + joueurs de la tournée d'été
+## encore partis à la date du jour, sans double compte.
+static func compte(international: Dictionary) -> int:
+	var dispo := _dispo(international)
+	var vus := _ids_rassemblements(international)
+	if dispo.get("clubManaged", false):
+		var par_nation: Variant = dispo.get("clubCallupCounts")
+		if not par_nation is Dictionary: return int(dispo.get("absentCount", 0))
+		var n := 0
+		for nation: Variant in par_nation: n += int(par_nation[nation])
+		for p: Dictionary in tournee_absente(international):
+			if not vus.has(str(p.get("id", ""))): n += 1
+		return n
 	return vus.size()
 
 ## Convoqués groupés par sélection : [{nation, nom, from, through, joueurs[fiche], etat}] (club dirigé : joueurs de mon
@@ -72,6 +96,20 @@ static func convoques(app: Control, international: Dictionary) -> Array:
 		g.nom = _nom_nation(app, nid, nid)
 		groupes.append(g)
 	groupes.sort_custom(func(a: Dictionary, b: Dictionary): return a.joueurs.size() > b.joueurs.size() if a.joueurs.size() != b.joueurs.size() else str(a.nom) < str(b.nom))
+	# Tournée d'été encore en cours (joueurs du club absents à la date du jour), hors joueurs déjà dans un rassemblement.
+	var deja := _ids_rassemblements(international) if club else {}
+	var tournees := {}
+	for p: Dictionary in tournee_absente(international):
+		var pid := str(p.get("id", ""))
+		if deja.has(pid) or not squad.has(pid): continue
+		var nid := str(p.get("nation", ""))
+		if not tournees.has(nid): tournees[nid] = {"nation": nid, "nom": _nom_nation(app, nid, str(p.get("nationName", nid))), "from": str(p.get("from", "")), "through": str(p.get("through", "")), "joueurs": [], "etat": "tournee", "retours": {}}
+		var t: Dictionary = tournees[nid]
+		if str(p.get("from", "")) < str(t.from): t.from = str(p.get("from", ""))
+		if str(p.get("through", "")) > str(t.through): t.through = str(p.get("through", ""))
+		t.joueurs.append(squad[pid])
+		t.retours[pid] = str(p.get("returnDate", ""))
+	for nid: String in tournees: groupes.append(tournees[nid])
 	# Revenus de la semaine (availability.returned) : un bandeau « Revenu » par sélection, après les convoqués.
 	var revenus := {}
 	for r: Variant in _dispo(international).get("returned", []):
@@ -269,14 +307,17 @@ static func remplir_convoques(app: Control, col: VBoxContainer, groupes: Array, 
 		return
 	for g: Dictionary in groupes:
 		var revenu := str(g.etat) == "revenu"
+		var tournee := str(g.etat) == "tournee"
 		var nid := str(g.nation).validate_node_name()
 		var bloc := C.v(0)
-		bloc.name = ("ConvocGroupeRevenu_" if revenu else "ConvocGroupe_") + nid
+		bloc.name = ("ConvocGroupeRevenu_" if revenu else ("ConvocGroupeTournee_" if tournee else "ConvocGroupe_")) + nid
 		corps.add_child(bloc)
 		var e := etat_groupe(str(g.etat), str(g.from), today)
-		bloc.add_child(bandeau(app, str(g.nation), str(g.nom), (g.joueurs as Array).size(), str(g.from), str(g.through), e[0], e[1], e[2], ("ConvocBandeauRevenu_" if revenu else "ConvocBandeau_") + nid))
+		bloc.add_child(bandeau(app, str(g.nation), str(g.nom), (g.joueurs as Array).size(), str(g.from), str(g.through), e[0], e[1], e[2], ("ConvocBandeauRevenu_" if revenu else ("ConvocBandeauTournee_" if tournee else "ConvocBandeau_")) + nid))
 		var retour: String = str(g.get("retour", "")) if revenu else _vue()._lendemain(str(g.through))
-		for p: Dictionary in g.joueurs: bloc.add_child(ligne_convoque(app, p, retour, revenu, ratios))
+		for p: Dictionary in g.joueurs:
+			var retour_p: String = str((g.retours as Dictionary).get(str(p.get("id", "")), retour)) if tournee else retour
+			bloc.add_child(ligne_convoque(app, p, retour_p, revenu, ratios))
 
 ## Bouton de bascule « Sélections 24 » / « Mes convoqués N » (crème quand choisi, comme les onglets).
 static func bouton_mode(texte: String, actif: bool, action: Callable, id: String) -> Button:

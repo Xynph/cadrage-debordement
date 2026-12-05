@@ -1,12 +1,14 @@
 extends SceneTree
 ## Sélections › Convocations et Disponibilités en format B (choix de Léo, 05/12/2026) : joueurs groupés par sélection sous
 ## un bandeau (drapeau, nom, nombre, dates, état), page fixe (seule la liste défile), carte « JOUEURS CONVOQUÉS » au
-## compte juste (joueurs uniques convoqués, jamais la tournée d'été), libellés de « Fenêtres internationales » sans
+## compte juste (joueurs uniques réellement absents à la date du jour : rassemblements en cours + tournée d'été encore
+## en cours, un joueur une seule fois ; un rentré n'est ni compté ni listé), libellés de « Fenêtres internationales » sans
 ## chevauchement à 1280×720. Vraie carrière Monde, puis données de sélection contrôlées (dates fixes).
 var app: Control
 var checks := 0
 var failures: Array[String] = []
-const DATE := "2026-11-21"
+const DATE := "2026-07-13"
+const ABSENTS := 9
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -44,8 +46,9 @@ func ids(squad: Array, de: int, a: int) -> Array:
 	for i in range(de, a): r.append(str(squad[i].id))
 	return r
 
-## Données contrôlées : nation A (3 convoqués, dont un présent dans deux camps), nation B (2 convoqués), nation C (4
-## joueurs en tournée d'été, absents mais pas convoqués). absentCount (9) compte la tournée : la carte doit dire 5.
+## Données contrôlées au 13/07/2026 : nation A (3 convoqués au camp de tests de juillet, dont un aussi dans un second
+## camp), nation B (2 convoqués), nation C (4 joueurs en tournée d'été, partis fin juin, retour fin juillet) + un joueur
+## de la tournée déjà rentré (retour passé : ni compté ni listé). Absents réels : 3 + 2 + 4 = 9 (absentCount = 9).
 func fixture() -> Dictionary:
 	var intl: Dictionary = app.model.international
 	var squad: Array = app.model.squad
@@ -62,28 +65,29 @@ func fixture() -> Dictionary:
 		var joueurs: Array = []
 		for i in range(de, a): joueurs.append(fiche.call(i))
 		return {"nation": nation, "competitionId": comp, "from": du, "through": au, "playerIds": ids(squad, de, a), "players": joueurs}
-	intl.callups = [camp.call(A, "tests-automne-2026", "2026-11-14", "2026-11-29", 0, 3),
-		camp.call(A, "barbarians-2026", "2026-11-18", "2026-11-23", 0, 1),
-		camp.call(B, "tests-automne-2026", "2026-11-10", "2026-11-28", 3, 5)]
+	intl.callups = [camp.call(A, "tests-juillet-2026", "2026-07-04", "2026-07-19", 0, 3),
+		camp.call(A, "barbarians-2026", "2026-07-10", "2026-07-14", 0, 1),
+		camp.call(B, "tests-juillet-2026", "2026-07-06", "2026-07-18", 3, 5)]
 	var lignes: Array = []
 	var ligne := func(i: int, nation: String, comp: String, nom_comp: String, du: String, au: String, retour: String) -> Dictionary:
 		var p: Dictionary = fiche.call(i)
 		return {"id": str(p.id), "name": str(p.name), "pos": str(p.get("pos", "")), "nation": nation, "nationName": nation,
 			"competitionId": comp, "competitionName": nom_comp, "from": du, "through": au, "returnDate": retour}
-	for i in 3: lignes.append(ligne.call(i, A, "tests-automne-2026", "Tests internationaux 2026", "2026-11-14", "2026-11-29", "2026-11-30"))
-	for i in range(3, 5): lignes.append(ligne.call(i, B, "tests-automne-2026", "Tests internationaux 2026", "2026-11-10", "2026-11-28", "2026-11-29"))
-	for i in range(5, 9): lignes.append(ligne.call(i, Cn, "tournee-ete", "Tournée d’été", "2026-11-01", "2026-12-05", "2026-12-06"))
+	for i in 3: lignes.append(ligne.call(i, A, "tests-juillet-2026", "Tests de juillet 2026", "2026-07-04", "2026-07-19", "2026-07-20"))
+	for i in range(3, 5): lignes.append(ligne.call(i, B, "tests-juillet-2026", "Tests de juillet 2026", "2026-07-06", "2026-07-18", "2026-07-19"))
+	for i in range(5, 9): lignes.append(ligne.call(i, Cn, "tournee-ete", "Tournée d’été", "2026-06-27", "2026-07-26", "2026-07-27"))
+	lignes.append(ligne.call(9, Cn, "tournee-ete", "Tournée d’été", "2026-06-20", "2026-07-04", "2026-07-08"))
 	var saison: Array = []
-	for w: Array in [["world-rugby-nations-cup", "World Rugby Nations Cup 2026", "2026-11-01", "2026-11-29"], ["tests-automne", "Tests internationaux 2026", "2026-11-07", "2026-11-29"],
-			["pacific", "Pacific Nations Cup 2026", "2026-11-01", "2026-11-10"], ["europe", "Rugby Europe Championship 2026", "2027-02-05", "2027-03-15"],
+	for w: Array in [["world-rugby-nations-cup", "World Rugby Nations Cup 2026", "2026-07-04", "2026-07-19"], ["tests-juillet", "Tests de juillet 2026", "2026-07-04", "2026-07-19"],
+			["pacific", "Pacific Nations Cup 2026", "2026-07-10", "2026-07-26"], ["europe", "Rugby Europe Championship 2027", "2027-02-05", "2027-03-15"],
 			["six-nations-2027", "Tournoi des Six Nations 2027", "2027-02-05", "2027-03-20"]]:
 		saison.append({"competitionId": w[0], "competitionName": w[1], "from": w[2], "through": w[3], "status": "a_venir", "nations": [{"id": A, "name": A}]})
-	intl.availability = {"date": DATE, "clubManaged": true, "absentCount": 9, "nextReturn": "2026-11-29", "horizonDate": "2027-02-19",
+	intl.availability = {"date": DATE, "clubManaged": true, "absentCount": ABSENTS, "nextReturn": "2026-07-19", "horizonDate": "2026-10-13",
 		"clubCallupCounts": {A: 3, B: 2}, "positions": [], "players": lignes, "returned": [], "windows": [], "seasonWindows": saison}
 	app.model.meta.calendarToday = DATE
 	if app.model.get("calendarPlanning") is Dictionary: app.model.calendarPlanning.today = DATE
 	return {"A": A, "B": B, "C": Cn, "noms": {A: str(equipes[0].name), B: str(equipes[1].name), Cn: str(equipes[2].name)},
-		"groupes": {A: ids(squad, 0, 3), B: ids(squad, 3, 5)}, "tournee": ids(squad, 5, 9)}
+		"groupes": {A: ids(squad, 0, 3), B: ids(squad, 3, 5)}, "tournee": ids(squad, 5, 9), "rentre": str(squad[9].id)}
 
 func textes(noeud: Node) -> Array:
 	var r: Array = []
@@ -128,7 +132,9 @@ func verifier_convocations(f: Dictionary, taille: Vector2i) -> void:
 	await aller("callups")
 	var carte := app.find_child("InternationalFigureCalled", true, false) as Control
 	check(carte != null, etiquette + " · carte JOUEURS CONVOQUÉS")
-	if carte != null: check("5" in textes(carte), etiquette + " · la carte compte 5 joueurs uniques convoqués, pas la tournée d'été (%s)" % str(textes(carte)))
+	if carte != null: check(str(ABSENTS) in textes(carte), etiquette + " · la carte compte %d joueurs uniques absents (%s)" % [ABSENTS, str(textes(carte))])
+	var pave := app.find_child("InternationalCallupsSome", true, false) as Control
+	check(pave != null and pave is Button and (pave as Button).tooltip_text == "%d convoqués" % ABSENTS, etiquette + " · pavé « %d convoqués » (%s)" % [ABSENTS, str((pave as Button).tooltip_text) if pave != null else "absent"])
 	var liste := app.find_child("InternationalSelectionsListe", true, false) as Control
 	check(liste != null, etiquette + " · liste à droite")
 	if liste == null: return
@@ -138,9 +144,22 @@ func verifier_convocations(f: Dictionary, taille: Vector2i) -> void:
 		if groupe == null: continue
 		verifier_bandeau(groupe.find_child("ConvocBandeau_" + nation.validate_node_name(), true, false) as Control, str(f.noms[nation]), (f.groupes[nation] as Array).size(), etiquette + " · " + nation)
 		verifier_lignes(groupe, "ConvocJoueur_", f.groupes[nation], etiquette + " · " + nation)
-	check(liste.find_child("ConvocGroupe_" + str(f.C).validate_node_name(), true, false) == null, etiquette + " · la tournée d'été n'est pas une convocation")
+	var tournee := liste.find_child("ConvocGroupeTournee_" + str(f.C).validate_node_name(), true, false) as Control
+	check(tournee != null and tournee.is_visible_in_tree(), etiquette + " · la tournée d'été en cours est listée dans « Mes convoqués »")
+	if tournee != null:
+		var bandeau_t := tournee.find_child("ConvocBandeauTournee_" + str(f.C).validate_node_name(), true, false) as Control
+		verifier_bandeau(bandeau_t, str(f.noms[f.C]), (f.tournee as Array).size(), etiquette + " · tournée " + str(f.C))
+		if bandeau_t != null:
+			var etat_t := bandeau_t.find_child("Etat", true, false) as Control
+			check(etat_t != null and "Tournée d’été" in textes(etat_t), etiquette + " · bandeau « Tournée d’été » (%s)" % [str(textes(etat_t)) if etat_t != null else "absent"])
+		verifier_lignes(tournee, "ConvocJoueur_", f.tournee, etiquette + " · tournée " + str(f.C))
+	var lignes_liste := 0
+	for n: Node in liste.find_children("ConvocJoueur_*", "Control", true, false):
+		if (n as Control).is_visible_in_tree(): lignes_liste += 1
+	check(lignes_liste == ABSENTS, etiquette + " · %d lignes dans « Mes convoqués » = %d absents uniques" % [lignes_liste, ABSENTS])
+	check(liste.find_child("ConvocJoueur_" + str(f.rentre).replace(":", "_").validate_node_name(), true, false) == null, etiquette + " · le joueur déjà rentré n'est pas listé")
 	var mode := liste.find_child("ConvocMode_convoques", true, false) as Button
-	check(mode != null and "5" in str(mode.text), etiquette + " · bascule « Mes convoqués 5 » (%s)" % (mode.text if mode != null else "absente"))
+	check(mode != null and ("Mes convoqués  %d" % ABSENTS) == str(mode.text), etiquette + " · bascule « Mes convoqués %d » (%s)" % [ABSENTS, mode.text if mode != null else "absente"])
 	var autre := liste.find_child("ConvocMode_selections", true, false) as Button
 	check(autre != null, etiquette + " · bascule « Sélections » vers la liste des 24")
 	if autre != null:
@@ -158,6 +177,8 @@ func verifier_disponibilites(f: Dictionary, taille: Vector2i) -> void:
 	var vue := app.find_child("Disponibilités", true, false) as Control
 	check(vue != null, etiquette + " · onglet affiché")
 	if vue == null: return
+	var tuile := vue.find_child("DispoTuileConvoques", true, false) as Control
+	check(tuile != null and str(ABSENTS) in textes(tuile), etiquette + " · tuile « Convoqués » = %d (%s)" % [ABSENTS, str(textes(tuile)) if tuile != null else "absente"])
 	var groupes := {f.A: f.groupes[f.A], f.B: f.groupes[f.B], f.C: f.tournee}
 	for nation: String in groupes:
 		var groupe := vue.find_child("DispoNation_" + nation.validate_node_name(), true, false) as Control
@@ -231,7 +252,7 @@ func run() -> void:
 	app.timer.stop()
 	app._command("new_career", {"mode": "world-champ", "club": 102})
 	check(await ready_for_input(), "Création de la carrière Monde")
-	if app.model.is_empty() or not app.bridge.last_response_ok or (app.model.get("squad", []) as Array).size() < 9:
+	if app.model.is_empty() or not app.bridge.last_response_ok or (app.model.get("squad", []) as Array).size() < 10:
 		print("CONVOCATIONS_GROUPEES ", JSON.stringify({"checks": checks, "failures": failures + ["carrière indisponible"]}))
 		await app._close(1)
 		return
