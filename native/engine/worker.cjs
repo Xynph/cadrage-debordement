@@ -385,8 +385,10 @@ function createBridge(options={}){
    const nativeInternationalStatus=new WeakMap();
    const nativePlayerAttributes=p=>{
     const career=S?.national?.career;
-    if(career&&!nativeInternationalStatus.has(career))nativeInternationalStatus.set(career,nativeCallups.internationalStatus(career,CDWorldCareer.active(S)?camp=>CDWorldCareer.clubReleaseFrom(S,camp):undefined));
-    const status=career&&nativeInternationalStatus.get(career);
+    // Avant-saison : « En sélection » suit le jour du jeu, pas la date (ouverture) de la carrière internationale.
+    const today=career&&S?.preseason!==undefined&&typeof CDPreseason!=='undefined'&&CDPreseason.pending(S)&&CDPreseason.opening(S)===career.date?CDPreseason.pending(S).today:undefined;
+    let status=career&&nativeInternationalStatus.get(career);
+    if(career&&(!status||status.today!==today)){status={...nativeCallups.internationalStatus(career,CDWorldCareer.active(S)?camp=>CDWorldCareer.clubReleaseFrom(S,camp):undefined,today),today};nativeInternationalStatus.set(career,status);}
     return {...nativeAttributeStore.project(p),...nativePositionAptitudes.project(p),playerFacts:{...nativeFacts.project(p.id,status?.caps.get(p.id),p),onInternationalDuty:status?.released.has(p.id)??false,listeElite:nativeSystems.domain('doublons').isListed(S,p.id)}};
    };
    const nativePublishedVenue=(${publishedVenue.factory.toString()})(${JSON.stringify(publishedVenue.data)});
@@ -777,7 +779,7 @@ function createBridge(options={}){
   let nationalMemo=null,nationalRaw=null;
   const memoNational=compute=>{
    const roster=run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())');
-   const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,S?.manager?.delegation?.feuille??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})()])`);
+   const inputs=run(`JSON.stringify([S?.national??null,S?.club??null,S?.phase??null,S?.manager?.delegation?.feuille??null,(()=>{try{return typeof CDReprise!=='undefined'?CDReprise.absentees(S):null}catch(e){return 'indisponible'}})(),S?.preseason?.today??null])`);
    // Niveau des convoqués (lignes de la fiche de leur club, international-native.cjs) : leurs qualités changent sans changer
    // l'effectif lu ; relues pour les mêmes convoqués et comparées.
    const hit=nationalMemo&&nationalMemo.roster===roster&&nationalMemo.inputs===inputs&&nationalMemo.niveaux===national.lignesNiveauTexte(nationalMemo.convoques)?nationalMemo:null;
