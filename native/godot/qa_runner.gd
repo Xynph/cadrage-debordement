@@ -820,6 +820,10 @@ func _contract_offer_reception(candidate: Dictionary) -> void:
 			for attempt in 30:
 				await _transfer_idle()
 				if str(_player_deal(player_id).get("statut", "")) != "a_traiter": break
+			# Un « ✓ Signer » refusé ou sans effet doit échouer : l'égalité finale resterait vraie (faux = faux).
+			_check(app.bridge.last_response_ok and str(_player_deal(player_id).get("statut", "")) == "conclu" and _in_squad(player_id), "Agreed contract signature concludes the deal: " + str(app.last_error))
+	else:
+		print("QA contract signature not played: offer not agreed, deal=", JSON.stringify(deal).left(300))
 	deal = _player_deal(player_id)
 	var signed := _in_squad(player_id)
 	if signed != (str(deal.get("statut", "")) == "conclu"): printerr("QA contract signature: in_squad=", signed, " deal=", JSON.stringify(deal).left(300), " error=", app.last_error)
