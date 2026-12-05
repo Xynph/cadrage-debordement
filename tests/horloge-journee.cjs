@@ -112,3 +112,58 @@ test('Carrière Monde : heure courante, heure des courriers et des arrêts, rien
     assert.ok(duJour.every(h => h <= min(recharge.meta.horloge.heure)), 'tous les courriers du jour sont déjà arrivés');
   } finally { jeu.bridge.close(); }
 });
+
+// Arrivée d'une avance arrêtée par le joueur ({stop:true}, arrêt « arret ») : l'heure ne doit pas retomber à 09:00 sous
+// des courriers du jour déjà reçus (04/12 : bouton « MESSAGES 2 », fenêtre Traitement vide).
+test('Avance arrêtée par le joueur : heure à l’arrivée au moins celle du dernier courrier du jour, identique après rechargement', { timeout: 1800000 }, () => {
+  const installerHorloge = require('./helpers/horloge-continuer.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-horloge-arrivee-'));
+  const visibles = model => {
+    const hz = model.meta.horloge;
+    return (model.clubLife?.clubMail?.mails || []).filter(m => m.date === model.meta.calendarToday && min(hz.courriers[m.id]) <= min(hz.heure)).map(m => m.id).sort();
+  };
+  let jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false });
+  let arrivee = null;
+  try {
+    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' }));
+    for (let essai = 0; essai < 12 && !arrivee; essai++) {
+      model = jeu.regler(model);
+      for (const decision of model.clubLife?.reprise?.due || []) model = jeu.regler(jeu.call('reprise_decide', { decision, option: 'equilibre' }));
+      if (model.meta.calendarCadence?.matchReady && model.next) { model = M.jouerLeMatch(jeu, model); continue; }
+      const retablir = installerHorloge(1);
+      let r;
+      try {
+        r = jeu.brut('advance_until_event', { fromDate: model.meta.calendarToday, budgetMs: 1, partial: true });
+        for (let k = 0; k < 200 && r.ok && r.model === null; k++) {
+          const tardif = (r.progress.messages || []).some(c => c.date === r.progress.today && min(c.heure) > min(DATA.debutJournee));
+          if (tardif && r.progress.days > 0) {
+            r = jeu.brut('advance_until_event', { fromDate: r.progress.today, stop: true });
+            break;
+          }
+          r = jeu.brut('advance_until_event', { fromDate: r.progress.today, budgetMs: 1, partial: true });
+        }
+      } finally { retablir(); }
+      assert.equal(r.ok, true, r.error);
+      model = r.model;
+      const stop = model.meta.advanceUntilEvent?.stop;
+      const dates = (model.clubLife?.clubMail?.mails || []).filter(m => m.date === model.meta.calendarToday).map(m => min(model.meta.horloge.courriers[m.id]));
+      if (stop?.kind === 'arret' && dates.length && Math.max(...dates) > min(DATA.debutJournee)) arrivee = model;
+      const scene = jeu.bridge.vm.run('S.sceneInvitations?.activeId||null');
+      if (scene) model = jeu.call('scene_invitation_close', { id: scene, dismiss: true });
+    }
+    assert.ok(arrivee, 'une arrivée arrêtée par le joueur avec un courrier du jour plus tardif que le début de journée');
+    const hz = arrivee.meta.horloge, tard = Math.max(...(arrivee.clubLife.clubMail.mails || []).filter(m => m.date === arrivee.meta.calendarToday).map(m => min(hz.courriers[m.id])));
+    assert.ok(min(hz.heure) >= tard, `heure à l’arrivée ${hz.heure} < dernier courrier du jour ${tard}`);
+    assert.equal(arrivee.meta.advanceUntilEvent.stop.heure, hz.heure, 'l’arrêt et l’horloge disent la même heure');
+    const avant = { heure: hz.heure, visibles: visibles(arrivee), jour: arrivee.meta.calendarToday };
+    assert.equal(avant.visibles.length, (arrivee.clubLife.clubMail.mails || []).filter(m => m.date === avant.jour).length, 'tous les courriers du jour sont visibles à l’arrivée');
+    jeu.call('save');
+    jeu.bridge.close();
+    fs.rmSync(path.join(dir, 'PrototypeGodot', 'profil.lock'), { force: true });
+    jeu = M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false });
+    const recharge = jeu.call('snapshot');
+    assert.equal(recharge.meta.calendarToday, avant.jour);
+    assert.equal(recharge.meta.horloge.heure, avant.heure, 'même heure après rechargement');
+    assert.deepEqual(visibles(recharge), avant.visibles, 'mêmes courriers visibles après rechargement');
+  } finally { try { jeu.bridge.close(); } catch {} fs.rmSync(dir, { recursive: true, force: true }); }
+});

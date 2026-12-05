@@ -1872,7 +1872,9 @@ function createBridge(options={}){
    if(!date||!stops.length)return;
    const mails=new Map(courriersDu(model).map(m=>[m.id,m])),ctx={coupDEnvoi:stops.some(s=>s?.kind==='match')?coupDEnvoiDuJour(date):null,heureMail:id=>{const m=mails.get(id);return m?horloge.heureCourrier(m):null;}};
    const depuis=horlogeCourante?.date===date?horlogeCourante.heure:null;
-   const heures=horloge.enchainer(stops.map(s=>horloge.heureArret(s,date,ctx)),depuis);
+   // Arrêt à plage fixe (arret, blocage, limite : 09:00) : jamais avant le dernier courrier déjà reçu ce jour-là (ce qui est dans la Réception est arrivé).
+   const recus=courriersDu(model).filter(m=>m&&m.id!==undefined&&m.date===date).map(m=>horloge.heureCourrier(m));
+   const heures=horloge.enchainer(stops.map((s,i)=>{const h=horloge.heureArret(s,date,ctx);return i===0&&['arret','blocage','limite'].includes(s?.kind)?horloge.heureDuJour(date,[h,...recus]):h;}),depuis);
    stops.forEach((s,i)=>{if(s)s.heure=heures[i];});
    horlogeCourante={date,heure:heures[0]};
   }
