@@ -171,6 +171,9 @@ static func primary_text(m: Control) -> String:
 const ACTION_A_FAIRE := "ACTION À FAIRE"
 
 static func primary_action(m: Control) -> void:
+	# TRAITEMENT (avance de Continuer, fenêtre fermée par sa croix) : le clic rouvre la fenêtre, rien n'est envoyé au moteur.
+	var traitement: Variant = m.get("continue_progress")
+	if is_instance_valid(traitement) and traitement.rouvrir(): return
 	if m.waiting and (m.last_command != "tick" or not m.queued_action.is_empty()): return
 	if press_room_open(m): return
 	# Moteur arrêté (processus tué, mémoire saturée…) : « Continuer » le relance au lieu de rouvrir en boucle
