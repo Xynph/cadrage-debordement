@@ -149,6 +149,9 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 
 - Équilibre financier Pro D2 / D2 japonaise : clubs dans le rouge en saisons 2 et 3 corrigés par un propriétaire qui dépasse jusqu'à 30 % de sa promesse (choix à faire, voir [decisions-a-valider.md](decisions-a-valider.md)). Un vérificateur doit rejouer la VRAIE saison (graines 4242, 7, 2026) avant tout « c'est fait ».
 - Bug de sauvegarde en saison 2 (club 80, D2 japonaise) corrigé à la source pour les gros staffs (#1280), cas exact jamais reproduit : en attente de la carrière du créateur.
+- Transferts, deux défauts déjà sur `main` relevés le 03/12/2026 (relecture du lot « plafond des indemnités », petit lot à part demandé par le directeur) :
+  1. Page de vente : avant une vente de 50 000 €, elle annonce 25 000 € disponibles pour recruter ; le club encaisse bien 50 000 €, mais sa caisse reste sous la réserve et le disponible reste à 0 € (`native/godot/ui/immersive08/transfert_vente.gd` ~l.201). Critère : la prévision affichée égale le disponible réel après la vente.
+  2. Président qui « solde » un prêt de 1 000 000 € : il propose et paie 90 000 € pour un joueur sans clause, plafonné à 16 640 € ; après acceptation, le club doit encore 910 000 € (`native/engine/club-owner.cjs` ~l.120-132, texte du courrier l.132). Critère : la somme proposée respecte le plafond et le courrier dit vrai sur ce qui reste dû.
 
 ## P3 — Restes 3D connus (non traités, décision du directeur et du créateur)
 

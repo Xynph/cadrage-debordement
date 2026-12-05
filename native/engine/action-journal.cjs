@@ -25,6 +25,8 @@ const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 
 const FILE = 'journal-actions.jsonl';
+// Absence de version : offre et relance du règlement antérieur au plafond d'indemnité.
+const TRANSFERTS = 2;
 const POLICIES = Object.freeze(['jour', 'semaine', 'mois']);
 // « Chaque semaine » par défaut : la semaine est l'unité du rugby (un match, une clôture) ; le journal protège déjà
 // chaque décision, la fréquence ne borne que le temps de reprise au chargement (au plus une semaine à rejouer).
@@ -138,6 +140,7 @@ function createJournal(dataDir) {
     for (const line of lines.slice(start + 1)) {
       if (line && typeof line.publication === 'string') continue;
       if (!line || typeof line.c !== 'string' || !Number.isFinite(line.k) || !Number.isInteger(line.s) || !Number.isInteger(line.e)) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
+      if (line.transferts !== undefined && line.transferts !== TRANSFERTS) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
       actions.push(line);
     }
     entries = actions.length;
@@ -146,4 +149,4 @@ function createJournal(dataDir) {
   return { file, reset, append, markPublication, truncate, preserve, read, size, exists, count: () => entries };
 }
 
-module.exports = { FILE, POLICIES, DEFAULT_POLICY, createJournal, readPolicy, due, monday, sha256 };
+module.exports = { FILE, TRANSFERTS, POLICIES, DEFAULT_POLICY, createJournal, readPolicy, due, monday, sha256 };
