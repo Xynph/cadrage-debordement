@@ -45,7 +45,8 @@ test('Effets simulés : journal de main rejoué à l’identique, puis 7 jours m
   for (const [f, t] of Object.entries(base.fichiers)) fs.writeFileSync(path.join(E.profil(partie), f), t);
   assert.equal(E.lignes(partie).slice(1).filter(l => l.effetsSimules !== undefined).length, 0, 'lignes de main sans marque');
 
-  const jeu = E.ouvrir(partie);
+  // Sauvegarde complète mensuelle (réglage du joueur) : aucune sauvegarde au passage de la semaine pendant le « Continuer ».
+  const jeu = E.ouvrir(partie, { savePolicy: 'mois' });
   let melange = null, fin = null;
   try {
     // 1. Rejeu du journal de main : ancien calcul, carrière identique à celle de main.
@@ -54,22 +55,31 @@ test('Effets simulés : journal de main rejoué à l’identique, puis 7 jours m
     assert.deepEqual(E.empreinte(jeu), base.continu, '1. journal de main rejoué à l’identique');
     // 2. Sept jours avec la nouvelle version, comme main dans la base figée (« Continuer », match délégué).
     assert.ok(E.poserReleve(jeu), 'relevé des matchs de loin posé');
+    // Chaque ligne écrite par la nouvelle version est relevée après chaque commande : la sauvegarde complète qui suit la
+    // reprise (avant la 2e commande) remet le journal du disque à zéro. Lignes de main + lignes relevées = journal
+    // qu'une coupure aurait laissé sans cette sauvegarde (même profil de base, mêmes graines notées).
+    const entete = E.lignes(partie)[0];
+    let baseVue = entete.base, vues = base.lignes, commande = '';
+    const nouvelles = [], handle = jeu.bridge.handle;
+    jeu.bridge.handle = function (request) {
+      const r = handle.apply(this, arguments), l = E.lignes(partie);
+      if (l[0].base !== baseVue) { baseVue = l[0].base; vues = 0; }
+      for (const x of l.slice(1 + vues)) nouvelles.push({ commande: request.command, ligne: x });
+      vues = l.length - 1; commande = request.command;
+      return r;
+    };
     let model = jeu.call('snapshot');
     const borne = new Date(Date.parse(base.continu.date) + 7 * 86400000).toISOString().slice(0, 10);
-    for (let k = 0; k < 40 && model.meta.calendarToday < borne; k++) {
-      const avant = E.lignes(partie).length;
-      model = E.avancer(jeu, model, true);
-      const notees = E.lignes(partie).slice(1), nouvelles = notees.slice(avant - 1);
-      // Disque coupé dès que le journal mêle les lignes de main et des jours de « Continuer » (lignes d'avance différée)
-      // marqués, avec des matchs de loin joués sous la nouvelle règle.
-      if (!melange && notees.length > base.lignes && notees.slice(0, base.lignes).every(l => l.effetsSimules === undefined)
-        && nouvelles.some(l => l.c === 'advance_day') && E.lireReleve(jeu).teamMatches > 0 && !model.live) {
-        assert.ok(notees.slice(base.lignes).every(l => l.effetsSimules === true), 'nouvelles lignes marquées effetsSimules');
-        melange = { dir: path.join(racine, 'melange'), empreinte: E.empreinte(jeu), lignes: notees.length };
-        E.couper(partie, melange.dir);
-      }
-    }
-    assert.ok(melange, '3. un journal mêlé (main puis lignes marquées d’un « Continuer ») a été coupé');
+    // Un jour, puis « Continuer » à travers le week-end (lignes d'avance différée, matchs de loin), jusqu'à 7 jours.
+    model = E.avancer(jeu, model);
+    for (let k = 0; k < 40 && model.meta.calendarToday < borne; k++) model = E.avancer(jeu, model, true);
+    jeu.bridge.handle = handle;
+    assert.ok(commande && nouvelles.length > 0 && nouvelles.every(x => x.ligne.effetsSimules === true), 'nouvelles lignes marquées effetsSimules');
+    assert.ok(nouvelles.filter(x => x.commande === 'advance_until_event' && x.ligne.c === 'advance_day').length >= 2, 'lignes d’avance différée d’un « Continuer »');
+    melange = { dir: path.join(racine, 'melange'), empreinte: E.empreinte(jeu), lignes: base.lignes + nouvelles.length };
+    fs.mkdirSync(E.profil(melange.dir), { recursive: true });
+    fs.writeFileSync(path.join(E.profil(melange.dir), 'donnees.json'), base.fichiers['donnees.json']);
+    fs.writeFileSync(path.join(E.profil(melange.dir), 'journal-actions.jsonl'), base.fichiers['journal-actions.jsonl'] + nouvelles.map(x => JSON.stringify(x.ligne) + '\n').join(''));
     const notees = E.lignes(partie).slice(1);
     // Une sauvegarde complète (validation du match) a pu remettre le journal à zéro : alors toutes ses lignes sont neuves.
     const sans = notees.filter(l => l.effetsSimules !== true).length;
