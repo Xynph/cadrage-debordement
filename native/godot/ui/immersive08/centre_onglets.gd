@@ -273,7 +273,7 @@ static func _chemin(ctx: Dictionary, zone: Rect2, etapes: Array, actif: String, 
 		V.zone_cliquable(c2, Rect2(Vector2.ZERO, r2.size), fin[4], id + "Fin", str(fin[0]), Charte.RAYON_CARTE)
 
 static func _par_potentiel(a: Dictionary, b: Dictionary) -> bool:
-	return V.valeur(a, "potential") > V.valeur(b, "potential")
+	return V.par_potentiel(a, b)
 
 static func _parcours(ctx: Dictionary, zone: Rect2) -> void:
 	var data: Dictionary = ctx.data

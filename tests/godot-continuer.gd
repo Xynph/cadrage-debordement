@@ -72,7 +72,7 @@ func continuer(capture := "") -> Dictionary:
 	if action == null: return {}
 	var progress = app.continue_progress
 	var dates: Array[String] = []
-	var seen := func(_p: Dictionary): dates.append(str(progress.sheet_day.text))
+	var seen := func(_p: Dictionary): dates.append(str((app.find_child("BarreJour", true, false) as Label).text) if app.find_child("BarreJour", true, false) is Label else "")
 	app.bridge.progressed.connect(seen)
 	action.pressed.emit()
 	await settle(2)
@@ -200,7 +200,7 @@ func verifier_clic_arret(apres_progression: bool) -> void:
 		check(int(progression.get("days", 0)) == dates_tranches.size(), "Une seule journée dans la tranche à 1 ms")
 		# Le gestionnaire du jeu est connecté avant ce test et a déjà envoyé la tranche suivante.
 		if apres_progression and dates_tranches.size() == 1:
-			check(date == dates_attendues[0] and app.continue_progress.sheet_day.text == str(int(_shift(date, 1).right(2))), "La première progression a changé la date affichée")
+			check(date == dates_attendues[0] and app.find_child("BarreJour", true, false) is Label and (app.find_child("BarreJour", true, false) as Label).text == load("res://ui/barre_temps.gd").jour_de_date(date), "La première progression a changé la date affichée")
 			cliquer_arreter()
 	app.bridge.progressed.connect(on_progress)
 	app.tranche_courte = true

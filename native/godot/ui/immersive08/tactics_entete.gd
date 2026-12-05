@@ -341,7 +341,7 @@ static func _suite_feuille(app: Control, page: Control, gauche: float, rappels: 
 		var devis := Cover.data(app)
 		if not devis.is_empty():
 			var r := Kit.lien(page, Rect2(x, y - 2, 0, 38), Cover.caption(devis) + " →", func(): SousPages.ouvrir(app, "renforts"), "LineupCover")
-			Cover.configure(r, devis)
+			Cover.configure(r, devis, str(app.model.get("meta", {}).get("feuilleMode", "")))
 			x += r.size.x / C.density + 12
 	var bas := sous_80(app)
 	if bas.is_empty() or x + 360 > 2248: return
