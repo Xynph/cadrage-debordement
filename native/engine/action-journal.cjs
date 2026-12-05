@@ -10,6 +10,8 @@
 // Format (une valeur JSON par ligne, terminée par « \n ») :
 //   {"journal":1,"base":"<sha256 du donnees.json auquel le journal s'applique>"}          en-tête
 //   {"c":"set_tactics","p":{…},"k":<horloge>,"s":<graine avant>,"e":<graine après>}       action
+//   renvoiScoreVersion sur une action : version du renvoi des rencontres mises au calendrier et des matchs créés pendant
+//   celle-ci (absent avant le lot : ancien renvoi, même pour une rencontre marquée).
 //   {"publication":"<sha256>"}                                                            sauvegarde complète en cours
 // Chaque action porte "contrats" : la version des règles de contrat du moteur qui l'a écrite (economy.js,
 // CONTRACT_RULES_VERSION). 3 : règles de main et salaires (prix accepté, calcul de juillet du directeur sportif) ;
