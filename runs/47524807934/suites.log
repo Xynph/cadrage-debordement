@@ -1,0 +1,141 @@
+::group::tests/feuille-fm-2.cjs
+TAP version 13
+# Subtest: Manuel : le blessé du jour sort de la feuille et la séance reste faite
+ok 1 - Manuel : le blessé du jour sort de la feuille et la séance reste faite
+  ---
+  duration_ms: 44182.644439
+  type: 'test'
+  ...
+# Subtest: Manuel : le centre ouvre une sortie lorsqu’aucune feuille professionnelle n’est possible
+ok 2 - Manuel : le centre ouvre une sortie lorsqu’aucune feuille professionnelle n’est possible
+  ---
+  duration_ms: 29015.056288
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73204.41769
+CD_CPU_PROFILE suite=tests/feuille-fm-2.cjs user_s=85.84 system_s=5.12 wall_s=73.78 cpu_pct=123% max_rss_kb=2765424
+PASS tests/feuille-fm-2.cjs (74 s)
+::endgroup::
+::group::tests/godot-career-final-fixes.cjs
+Témoins Monde du direct : {"club":0,"avantCarton":19,"apresCarton":21,"miTemps":41,"reprise":66}
+Préparation des témoins Monde du direct : 126.559 s
+Native fixture receipts: {"root":"/tmp/tmp.YTTkhqqL76/suite.8BdCsj/cd-godot-final-fixes-FzC9bq","halftime":41,"resumed":66,"extraStart":80,"extraSecond":90}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND godot-career-final-fixes import
+SDK_COMMAND godot-career-final-fixes import
+SDK_COMMAND godot-career-final-fixes snapshot
+SDK_COMMAND godot-career-final-fixes pause
+SDK_COMMAND godot-career-final-fixes pause
+SDK_COMMAND godot-career-final-fixes import
+{"checks":84,"failures":[],"passed":true}
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND godot-career-final-fixes import
+SDK_COMMAND godot-career-final-fixes import
+SDK_COMMAND godot-career-final-fixes snapshot
+SDK_COMMAND godot-career-final-fixes pause
+SDK_COMMAND godot-career-final-fixes pause
+SDK_COMMAND godot-career-final-fixes import
+{"checks":94,"failures":[],"passed":true}
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+TAP version 13
+# Subtest: Actual Godot bench in both live modes, clock and extra time consume native fixtures
+    # Subtest: Direct de repli : banc, chrono et prolongation
+    ok 1 - Direct de repli : banc, chrono et prolongation
+      ---
+      duration_ms: 29954.048835
+      type: 'test'
+      ...
+    # Subtest: Direct standard : banc, chrono sans données de rejeu et prolongation
+    ok 2 - Direct standard : banc, chrono sans données de rejeu et prolongation
+      ---
+      duration_ms: 31344.937634
+      type: 'test'
+      ...
+    1..2
+ok 1 - Actual Godot bench in both live modes, clock and extra time consume native fixtures
+  ---
+  duration_ms: 188448.364233
+  type: 'test'
+  ...
+1..1
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 188455.856842
+CD_CPU_PROFILE suite=tests/godot-career-final-fixes.cjs user_s=215.04 system_s=9.62 wall_s=188.84 cpu_pct=118% max_rss_kb=2642392
+PASS tests/godot-career-final-fixes.cjs (188 s)
+::endgroup::
+::group::tests/godot-international-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECETTE VISUELLE : 44 contrôles ; 0 échecs
+Preuves Réception internationale : /tmp/tmp.YTTkhqqL76/suite.eCZlhp/oval-international-ui-Za05y7
+TAP version 13
+# Subtest: Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+ok 1 - Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+  ---
+  duration_ms: 21008.948774
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21014.41496
+CD_CPU_PROFILE suite=tests/godot-international-reception.cjs user_s=18.32 system_s=1.09 wall_s=21.04 cpu_pct=92% max_rss_kb=1171404
+PASS tests/godot-international-reception.cjs (21 s)
+::endgroup::
+::group::tests/godot-feuille-espoir.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ESPOIR proposé : Appeler un espoir : Louis Marchand, 19 ans, pilier gauche, B au poste
+FEUILLE ESPOIR 41 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-feuille-espoir.cjs user_s=81.01 system_s=8.04 wall_s=74.60 cpu_pct=119% max_rss_kb=2708380
+PASS tests/godot-feuille-espoir.cjs (75 s)
+::endgroup::
+::group::tests/godot-recherche-ciblee-envoi.cjs
+TAP version 13
+# Subtest: Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+ok 1 - Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+  ---
+  duration_ms: 138689.367636
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 138694.759844
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-envoi.cjs user_s=173.49 system_s=12.90 wall_s=138.72 cpu_pct=134% max_rss_kb=2136512
+PASS tests/godot-recherche-ciblee-envoi.cjs (139 s)
+::endgroup::
