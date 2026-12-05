@@ -1008,7 +1008,15 @@ function budgetPaieStaff(c,semaineCloturee=false){
  const paie=budgetEmploiStaff()?.payrollForecast(S,c.id)??{hebdo:0,dejaAuForfait:0};
  const forfait=globalThis.CDStaffServices?.forfaitForecast(S,c.id);
  if(!forfait)return paie;
- return {hebdo:paie.hebdo+forfait.hebdo,dejaAuForfait:paie.dejaAuForfait+(semaineCloturee?0:forfait.dejaAuForfait)};
+ return {hebdo:paie.hebdo+forfait.hebdo,dejaAuForfait:paie.dejaAuForfait+(semaineCloturee?0:forfait.dejaAuForfait),...(semaineCloturee?{}:{semaineOuverte:true})};
+}
+// Semaine ouverte, séance jouée : la clôture débitera la paie ordinaire fixée par la séance (reçu, budgetStaff(c,true)), pas
+// celle de la répartition du moment que la prévision compte sur toutes les semaines restantes. Écart de cette seule semaine,
+// cotisations comprises (même formule que le staff dans la prévision). Journal d'avant previsionSemaineOuverte : aucun écart.
+function budgetEcartSemaineStaff(c,actuel){
+ if(c.id!==S.club||globalThis.nativeAncienPrevisionSemaineOuverte||!globalThis.CDStaffServices?.payesParSeance?.(S,c.id))return 0;
+ const ecart=k=>k&&Number.isFinite(k.annuel)&&Number.isFinite(k.reference)?k.annuel-k.reference:0;
+ return Math.round((ecart(actuel)-ecart(budgetStaff(c,true)))*(1+nativeClubBudget.COTISATIONS)/wageForecastWeeks());
 }
 // cloture : paie ordinaire débitée par la clôture de la semaine (budgetSemaine) ; ailleurs, répartition actuelle.
 function budgetStaff(c,cloture=false){
@@ -1263,11 +1271,12 @@ function budgetRetrouverApportA2R(compte,id,saison){
 // Compte touché par le prêt de l'actionnaire ou par l'apport A2R : seul cas où les règles courantes changent la prévision.
 const budgetPrevisionDettes=k=>k.remboursement>0||k.rembourse>0||k.rembourseAnticipe>0||k.apportExceptionnel>0;
 function budgetCalculPrevision(forces,repere,paie=budgetPaieStaff(club())){
- const b=S.clubBudget,c=club(),compte=b.clubs[c.id],semaines=wageForecastWeeks(),k=repere.classement[c.id]||compte;
+ const b=S.clubBudget,c=club(),compte=b.clubs[c.id],semaines=wageForecastWeeks(),k=repere.classement[c.id]||compte,staff=budgetStaff(c);
+ const ecart=paie.semaineOuverte?budgetEcartSemaineStaff(c,staff):0;
  return budgetCopie(nativeClubBudget.prevision({forces,clubId:c.id,compte,tresorerie:c.cash,masseHebdo:budgetMasse(c),semaines,reste:Math.max(0,semaines-b.semaines),monde:budgetMonde(),
   reglesDettes:budgetReglesDettes(),encoursPret:S.phase==='ended'?0:typeof pretRestant==='function'?pretRestant(c.id):null,
-  receptions:repere.receptions[c.id]||12,receptionsRestantes:repere.restantes[c.id]||0,rang:k.rang,taille:k.taille,billets:budgetBillets(c,null,repere),staff:budgetStaff(c),formation:budgetCentre(c),
-  creditAcademie:nativeClubBudget.creditAcademie(compte.division,c.players,c.id),paieNominative:paie.hebdo,forfaitDejaPaye:paie.dejaAuForfait}));
+  receptions:repere.receptions[c.id]||12,receptionsRestantes:repere.restantes[c.id]||0,rang:k.rang,taille:k.taille,billets:budgetBillets(c,null,repere),staff,formation:budgetCentre(c),
+  creditAcademie:nativeClubBudget.creditAcademie(compte.division,c.players,c.id),paieNominative:paie.hebdo,forfaitDejaPaye:paie.dejaAuForfait+ecart}));
 }
 function budgetPrevoir(forces,repere,annoncer=true,semaineCloturee=false){
  const b=S.clubBudget,c=club(),compte=b.clubs[c.id],monde=budgetMonde();
