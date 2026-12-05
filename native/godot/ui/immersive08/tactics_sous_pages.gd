@@ -118,7 +118,7 @@ static func _renforts(app: Control, bloc: Control) -> void:
 	var quote := Cover.data(app)
 	var corps := _corps(bloc)
 	_paragraphe(corps, Cover.caption(quote), Charte.IVOIRE_2, 22).name = "LineupCoverCaption"
-	_paragraphe(corps, Cover.detail(quote)).name = "LineupCoverDetail"
+	_paragraphe(corps, Cover.detail(quote, str(app.model.get("meta", {}).get("feuilleMode", "")))).name = "LineupCoverDetail"
 	var signer := Kit.bouton_ivoire(bloc, Rect2(28, HAUTEUR_COURTE - 80, 320, 48), "Signer les renforts", func():
 		if app.waiting: return
 		app.management_ui.erase("composition_page")
