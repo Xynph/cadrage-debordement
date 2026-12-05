@@ -455,7 +455,9 @@ function createBridge(options={}){
    // Multiplex de la journée et classement en direct à la minute montrée (match-multiplex.cjs).
    journee:(minute,fini,score,essais)=>JSON.parse(run('JSON.stringify(nativeSystems.domain("multiplex").journee('+JSON.stringify([minute,fini,score,essais]).slice(1,-1)+'))')),
    // Attributs des joueurs de la rencontre (feuille de statistiques, match-stats.cjs).
-   attributs:()=>JSON.parse(run('JSON.stringify((()=>{const l=S.live,o={};if(!l)return o;l.sheets.forEach((sh,s)=>{for(const id of new Set([...sh.on,...(sh.bench||[]),...(sh.used||[])])){if(id==null)continue;const p=matchPlayer(l,s,id);if(p&&p.skills)o[id]={skills:p.skills}}});return o})())'))};
+   attributs:()=>JSON.parse(run('JSON.stringify((()=>{const l=S.live,o={};if(!l)return o;l.sheets.forEach((sh,s)=>{for(const id of new Set([...sh.on,...(sh.bench||[]),...(sh.used||[])])){if(id==null)continue;const p=matchPlayer(l,s,id);if(p&&p.skills)o[id]={skills:p.skills}}});return o})())')),
+   // Rencontre d'avant le banc v1 : l'entracte compte ses cartons comme la feuille finale (match-stats.cjs, feuilleMontree).
+   ancienBanc:()=>run('nativeMatchDirect.ancienBanc()')===true};
    // Stades des clubs français (ids 0 à 29) et étrangers (30 à 57) : une partie plus ancienne reprend au chargement le nom actuel du jeu.
    // Un pack d'identités remplace ensuite ce nom à l'affichage seulement.
    // Partie du joueur reprise sans réglage de feuille (sauvegarde d'avant la composition « comme FM ») : elle passe en
@@ -1013,13 +1015,15 @@ function createBridge(options={}){
   const versionContrats=run('CONTRACT_RULES_VERSION');
   // Règles de renvoi des entraîneurs IA (club-directions.cjs) : ligne sans marque = règles d'origine (1).
   const versionDirection=run('nativeClubDirections.RULES');
+  // `banc` : règles des remplacements des rencontres créées par la commande (dist/rugby.js, BANC_VERSION).
+  const versionBanc=run('BANC_VERSION');
   const debrief=(command,payload)=>command==='match_talk_continue'&&payload.phase==='post';
   const mettreDirectReprisEnPause=()=>peek('!!S?.live&&!S.live.finished&&!S.live.paused&&(S.live.paused=true)');
   const journalAppend=(command,payload,priorSeed,programme)=>{
    if(preMatch)return;
    try{
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,...repereDimanche,renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,...repereDimanche,renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(debrief(command,payload)?{bilan:true}:{})};
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -2078,6 +2082,11 @@ function createBridge(options={}){
     return;
    }
    const actions=read.actions,started=performance.now();
+   // Banc v1 : un journal ouvert par une ligne sans marque `banc` a été écrit avant le lot (ou par le jeu de base), sur
+   // une carrière d'avant le lot. Elle garde l'ancien banc : aucune rencontre n'y porte la version, sauf celle d'un direct
+   // déjà commencé en banc v1 (un match commencé garde le régime de sa rencontre).
+   const demarqueBanc=actions.length>0&&actions[0].banc===undefined&&peek("!!S&&(S.worldMode?.fixtures||[]).some(f=>f.bancVersion!==undefined)");
+   if(demarqueBanc){run('{const l=S.live,garde=l&&l.bancVersion!==undefined?l.worldContext?.id:undefined;for(const f of S.worldMode.fixtures)if(f.id!==garde)delete f.bancVersion;if(l?.worldContext&&l.bancVersion===undefined)delete l.worldContext.bancVersion;}');cleanSave=null;}
    // Renvoi disputé après des points : un journal ouvert par une ligne sans version a été écrit avant le lot, sur une
    // carrière d'avant le lot. Elle garde l'ancien renvoi : aucune de ses rencontres, ni son direct, ne porte la version.
    const demarque=actions.length>0&&actions[0].renvoiScoreVersion===undefined&&peek("!!S&&(!!S.live?.renvoiScoreVersion||(S.worldMode?.fixtures||[]).some(f=>f.renvoiScoreVersion!==undefined))");
@@ -2119,11 +2128,14 @@ function createBridge(options={}){
      const a=actions[i],version=versionAction(a),regime=regimeDe(a),marche=versionMarche(a);
      // Direction : une ligne sans marque se rejoue avec les règles d'origine (1), celles de main.
      const direction=a.direction===undefined?1:a.direction;
+     // Sans marque `banc`, les rencontres créées par la ligne suivent les règles de remplacement du jeu de base.
+     const banc=a.banc===undefined?0:a.banc;
      try{
       if(version!==0&&version!==1&&version!==REGLES_DETTES_JOURNAL)throw Error('version des comptes du journal inconnue');
       if(![-4,-3,-2,-1,1,2,versionContrats].includes(regime))throw Error('version des contrats inconnue');
       if(![1,versionDirection].includes(direction))throw Error('version des règles de direction inconnue');
       if(marche!==0&&marche!==REGLES_MARCHE_JOURNAL)throw Error('version du marché du journal inconnue');
+      if(![0,versionBanc].includes(banc))throw Error('version des remplacements inconnue');
       // Version de renvoi inconnue : comme une version des contrats inconnue, les décisions qui précèdent restent reprises.
       if(a.renvoiScoreVersion!==undefined&&a.renvoiScoreVersion!==1)throw Error('version du renvoi après des points invalide');
       ctx.nativeReglesDettesJournal=version;
@@ -2133,11 +2145,11 @@ function createBridge(options={}){
       poserAncien(i);seed=a.s>>>0;peek('nativeSectionsFresh=false');projectionCache.clear();
       if(i===0&&regime===-1)run('nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE)');
       if(adapter&&regime>0){run('nativeCorrigerContrats()');adapter=false;}
-      ctx.nativeContractRulesVersion=regime;ctx.nativeDirectionRulesVersion=direction;ctx.nativeJournalReplay=true;ctx.nativeReglesMarcheJournal=marche;
+      ctx.nativeContractRulesVersion=regime;ctx.nativeDirectionRulesVersion=direction;ctx.nativeJournalReplay=true;ctx.nativeReglesMarcheJournal=marche;ctx.nativeBancVersion=banc;
       if(a.pauseReprise===true)mettreDirectReprisEnPause();
        ctx.avecVersionRenvoiScore(a.renvoiScoreVersion,()=>handleCommand({id:'journal-'+(i+1),command:a.c,payload:a.p},false,a));
      }catch(error){reason=a.c+' : '+error.message;return i;}
-     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;}
+     finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeBancVersion;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
     }
     return count;
@@ -2216,7 +2228,7 @@ function createBridge(options={}){
    pauseReprise=mettreDirectReprisEnPause();
    // Texte de la carrière reprise en mémoire (copie d'annulation de la prochaine commande, profil d'une écriture directe).
    // Actions rejouées sans projection : versions des sections de la carrière toutes relues à la projection suivante.
-   projectionCache.clear();peek('nativeSectionsFresh=false');if(sectionsOn)run('nativeStateVersions.reset()');if(applied||resumeCheckpoint||contratsAdaptes||migre||demarque)run('save()');cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
+   projectionCache.clear();peek('nativeSectionsFresh=false');if(sectionsOn)run('nativeStateVersions.reset()');if(applied||resumeCheckpoint||contratsAdaptes||migre||demarqueBanc||demarque)run('save()');cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
    const ms=Math.round(performance.now()-started);
    journalNotice=kept&&matchCut===null?{alert:true,replayed:applied,total:actions.length,ms,text:applied+' action'+(applied>1?'s':'')+' sur '+actions.length+' reprise'+(applied>1?'s':'')+' depuis le journal de sauvegarde ; la suite n’a pas pu être rejouée ('+reason+' ; journal conservé : '+kept+').'}
     :{alert:false,replayed:applied,total:actions.length,ms,text:applied+' action'+(applied>1?'s':'')+' reprise'+(applied>1?'s':'')+' depuis le journal de sauvegarde après un arrêt imprévu.'};

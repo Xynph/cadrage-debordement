@@ -144,6 +144,7 @@ function validateMatchRules(l,s){
  if(reduced)saveCheck(l.rulesProfile===MATCH_RULES&&l.frontRowVersion===1&&typeof CDNationaleReducedBench!=='undefined'&&CDNationaleReducedBench?.validate(s,l),'Feuille de Nationale à 22 incohérente.');
  if(l.rulesProfile===undefined)return;
  saveCheck(l.rulesProfile===MATCH_RULES,'Cette version des règles de match n’est pas prise en charge.');
+ if(l.bancVersion!==undefined)saveCheck(l.bancVersion===BANC_VERSION,'Cette version des remplacements n’est pas prise en charge.');
  if(l.frontRowVersion!==undefined)saveCheck(l.frontRowVersion===1&&saveArray(l.uncontestedScrums,2)&&l.uncontestedScrums.length===2&&l.uncontestedScrums.every(n=>saveInt(n,0,100)));
  for(let side=0;side<2;side++){
   const sh=l.sheets[side],ids=new Set(s.clubs[l.pair[side]].players.map(p=>p.id));
@@ -161,9 +162,13 @@ function validateMatchRules(l,s){
   });
   const seen=new Set(sh.initial);let count=0,returns=0;
   for(const sub of l.subs.filter(x=>x.side===side)){
-   saveCheck(roster.has(sub.in)&&roster.has(sub.out)&&sub.in!==sub.out&&typeof sub.returning==='boolean'&&sub.returning===seen.has(sub.in)&&(l.frontRowVersion===1?['tactical','red20','frontcover','frontreturn','frontrelease']:['tactical','red20']).concat(l.hiaVersion===1?['hia','hia-retour','commotion']:[],l.incidentsVersion===1?['blessure','saignement','saignement-retour']:[]).includes(sub.reason));
+   saveCheck(roster.has(sub.in)&&roster.has(sub.out)&&sub.in!==sub.out&&typeof sub.returning==='boolean'&&sub.returning===seen.has(sub.in)&&(l.frontRowVersion===1?['tactical','red20','frontcover','frontreturn','frontrelease']:['tactical','red20']).concat(l.bancVersion===BANC_VERSION?['replacement']:[],l.hiaVersion===1?['hia','hia-retour','commotion']:[],l.incidentsVersion===1?['blessure','saignement','saignement-retour']:[]).includes(sub.reason));
    if(sub.reason==='red20')saveCheck(sh.redCards.some(c=>c.id===sub.out&&c.filled&&c.until!==null&&c.until<=sub.minute));
-   else if(sub.returning&&sub.reason==='tactical')returns++;
+   else if(sub.reason==='replacement'){
+    // Banc v1 : retour d'un joueur que la règle 3 n'a pas retiré définitivement (sortie temporaire, sortie pour l'entrée d'un spécialiste).
+    const prior=l.subs.slice(0,l.subs.indexOf(sub));
+    saveCheck(sub.returning&&prior.some(x=>x.side===side&&x.out===sub.in)&&!permanentlyWithdrawn(l,prior,side,sub.in));
+   }else if(sub.returning&&sub.reason==='tactical')returns++;
    seen.add(sub.in);count++;
   }
   if(l.frontRowVersion===1)validateFrontRowState(l,s,side);

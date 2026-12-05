@@ -115,11 +115,12 @@ function factory(){
   if(l.hiaVersion!==1)return;
   for(const h of l.hia)if(h.etat==='en_cours'&&h.until<=l.minute)resolveHia(l,h);
   const key=matchKey(l);if(!key||draw(S,'choc|'+key+'|'+l.minute)>=COMMOTION.parMinute)return;
+  const evident=draw(S,'critere|'+key+'|'+l.minute)<COMMOTION.critere1;
   const cands=[];
-  for(const side of [0,1]){const sh=l.sheets[side];for(const p of activePlayers(l,side)){const slot=sh.on.indexOf(p.id);if(slot>=0&&eligibleChanges(l,side,slot).length)cands.push({side,slot,p});}}
+  for(const side of [0,1]){const sh=l.sheets[side];for(const p of activePlayers(l,side)){const slot=sh.on.indexOf(p.id);if(slot>=0&&eligibleChanges(l,side,slot,evident?'commotion':'hia').length)cands.push({side,slot,p});}}
   if(!cands.length)return;
   const v=cands[Math.min(cands.length-1,Math.floor(draw(S,'joueur|'+key+'|'+l.minute)*cands.length))];
-  startHia(l,v.side,v.slot,draw(S,'critere|'+key+'|'+l.minute)<COMMOTION.critere1);
+  startHia(l,v.side,v.slot,evident);
  }
  // Choc à la tête du joueur du poste `slot` à la minute en cours : sortie définitive (signes évidents) ou évaluation
  // HIA1 avec remplacement temporaire par le remplaçant le plus apte au poste. Rend l'entrée ajoutée, ou null.
@@ -127,9 +128,10 @@ function factory(){
   if(l?.hiaVersion!==1||l.finished)return null;
   const sh=l.sheets[side],p=matchPlayer(l,side,sh.on[slot]);
   if(!p||sh.cards.some(c=>c.id===p.id&&c.until>l.minute))return null;
-  const options=eligibleChanges(l,side,slot).sort((a,b)=>fitScore(b,FAMILIES[slot])-fitScore(a,FAMILIES[slot])||String(a.id).localeCompare(String(b.id))),repl=options[0];
+  const reason=evident?'commotion':'hia';
+  const options=eligibleChanges(l,side,slot,reason).sort((a,b)=>fitScore(b,FAMILIES[slot])-fitScore(a,FAMILIES[slot])||String(a.id).localeCompare(String(b.id))),repl=options[0];
   if(!repl)return null;
-  swap(l,side,slot,repl.id,evident?'commotion':'hia');
+  swap(l,side,slot,repl.id,reason);
   const h={side,id:p.id,slot,minute:l.minute,kind:evident?'evident':'hia1',repl:repl.id,until:evident?null:l.minute+COMMOTION.evaluation,etat:evident?'definitif':'en_cours'};
   l.hia.push(h);
   addEvent(l,evident?`${abbrOf(l,side)} · Choc à la tête : ${p.name} présente des signes évidents de commotion. Sortie définitive, ${repl.name} le remplace${typeof subPoste==='function'?subPoste(slot,repl):''}.`:`${abbrOf(l,side)} · Choc à la tête : ${p.name} sort pour une évaluation HIA, ${repl.name} le remplace temporairement${typeof subPoste==='function'?subPoste(slot,repl):''}.`,'sub',{team:side,actor:p.id});
