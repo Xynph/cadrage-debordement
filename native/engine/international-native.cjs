@@ -579,7 +579,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const clubPlayerIds = managed.club ? players.filter(p => p.clubId === clubId).map(p => p.id) : [];
     // Avant-saison (avant-saison.cjs) : la carrière internationale est déjà datée de l'ouverture ; l'écran suit le
     // jour du jeu (résultats, classements, prochain match, convocations, absences, courriers). Rien n'est écrit.
-    const today = run("typeof CDPreseason!=='undefined'&&S?CDPreseason.pending(S)?.today??null:null");
+    // Seulement tant que la carrière internationale est datée de l'ouverture (état d'une avant-saison).
+    const today = run(`typeof CDPreseason!=='undefined'&&S&&CDPreseason.pending(S)&&CDPreseason.opening(S)===${JSON.stringify(date)}?CDPreseason.pending(S).today:null`);
     const shown = today && today < date ? today : date;
     const overview = career.project(profile.career,{date,today,players,managedNation:managed.nation,clubPlayerIds});
     const competitionNames = Object.fromEntries(overview.competitions.map(item => [item.id,item.name]));
