@@ -1,0 +1,7 @@
+::group::tests/match-cris-joueur.cjs
+victoires sur 300 matchs serrés (niveau +3) : sans cri individuel 34.3 % (écart -6.73) · manager attentif 33.3 % (écart -6.87, 15.71 cris) · banc bavard 34.8 % (écart -6.37, 39.68 cris)
+ailes permutées (réussite en attaque 4.93 pts, en défense 2.04 pts au coup d'envoi), 300 matchs : écart -6.45 → -5.75 · mètres 238.36 → 244.85 · victoires 35.8 % → 35.5 %
+Cris à un joueur et permutation des ailes PASS
+CD_CPU_PROFILE suite=tests/match-cris-joueur.cjs user_s=290.57 system_s=7.65 wall_s=275.91 cpu_pct=108% max_rss_kb=2920200
+PASS tests/match-cris-joueur.cjs (276 s)
+::endgroup::
