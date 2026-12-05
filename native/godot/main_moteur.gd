@@ -104,6 +104,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		if m.soundscape_ready: m.sound_profile_loaded = m.soundscape.load_profile(str(m.model.meta.dataDir))
 		m._apply_user_preferences()
 	SquadViews.U.sync(m, reset_career_ui)
+	# Marques de la Réception (lu, favori, archivé) gardées entre deux lancements : ui/immersive08/reception_memoire.gd.
+	if received_command != "tick": Immersive.Reception.Memoire.recevoir(m, received_command, response_ok)
 	if reset_career_ui:
 		if str(m.queued_action.get("command", "")) in ["scout_mission", "staff_renew", "staff_hire", "staff_employment_renew", "staff_employment_hire"]:
 			m.queued_action.clear()

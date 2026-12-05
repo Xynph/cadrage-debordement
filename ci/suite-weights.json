@@ -590,6 +590,7 @@
       "tests/godot-reader-history.cjs": 94,
       "tests/godot-recap-saison.cjs": 25,
       "tests/godot-reception-da.cjs": 37,
+      "tests/godot-reception-lus-ordre.cjs": 40,
       "tests/godot-reception-tout-lu.cjs": 35,
       "tests/godot-recruitment06.cjs": 10,
       "tests/godot-recrutement-da.cjs": 62,

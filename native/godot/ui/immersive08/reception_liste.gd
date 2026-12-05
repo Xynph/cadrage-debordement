@@ -202,7 +202,11 @@ static func _row(rows: Control, app: Control, state: Dictionary, message: Dictio
 	var row := C.button("", func():
 		state.selected = message.id
 		state.press_opened = message.id if message.has("press_invitation") else ""
-		if state.folder != 1: Canvas._mark_members(state, message, "read", true)
+		# Ouvrir = lu, dans tous les filtres (demande de Léo du 05/12/2026). Sous « Non lus », la ligne reste à sa place
+		# jusqu’au prochain changement de filtre ou d’écran : la liste ne saute pas sous le curseur.
+		Canvas._mark_members(state, message, "read", true)
+		if state.folder == 1:
+			for member: String in Canvas.members(message): state.garder_non_lus[member] = true
 		Canvas._redraw(app, id), false, app.accent)
 	row.name = id
 	row.gui_input.connect(_message_key.bind(app, message.id))
