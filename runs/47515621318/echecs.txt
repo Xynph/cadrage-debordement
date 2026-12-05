@@ -1,0 +1,5 @@
+== suites (29) (code 1)
+::error file=tests/reprise-selectionneur-seul.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+not ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  name: 'AssertionError'
+::error file=tests/godot-feuille-selection.cjs::Godot : ECHEC (1), durée 105 s, limite 300s

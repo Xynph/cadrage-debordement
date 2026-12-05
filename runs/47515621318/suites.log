@@ -1,0 +1,1046 @@
+::group::tests/international-avant-saison.cjs
+Avant-saison internationale : rien de futur affiché, tout réapparaît à sa date, sauvegarde inchangée.
+CD_CPU_PROFILE suite=tests/international-avant-saison.cjs user_s=35.33 system_s=4.69 wall_s=32.40 cpu_pct=123% max_rss_kb=3055656
+PASS tests/international-avant-saison.cjs (33 s)
+::endgroup::
+::group::tests/international-availability.cjs
+TAP version 13
+# Subtest: confirmed club absences include the final day, return on the following day, and leave opponents out
+ok 1 - confirmed club absences include the final day, return on the following day, and leave opponents out
+  ---
+  duration_ms: 1.413593
+  type: 'test'
+  ...
+# Subtest: announced windows remain separate from confirmed names and are grouped without duplicating nations
+ok 2 - announced windows remain separate from confirmed names and are grouped without duplicating nations
+  ---
+  duration_ms: 0.241212
+  type: 'test'
+  ...
+# Subtest: overlapping supplied releases are counted once and a new active release excludes a recent return
+ok 3 - overlapping supplied releases are counted once and a new active release excludes a recent return
+  ---
+  duration_ms: 0.269011
+  type: 'test'
+  ...
+# Subtest: injuries and suspensions remain distinct from international releases in the position depth
+ok 4 - injuries and suspensions remain distinct from international releases in the position depth
+  ---
+  duration_ms: 0.137573
+  type: 'test'
+  ...
+# Subtest: return dates cross leap day and recent returns cover exactly seven calendar dates
+ok 5 - return dates cross leap day and recent returns cover exactly seven calendar dates
+  ---
+  duration_ms: 0.126739
+  type: 'test'
+  ...
+# Subtest: selection-only mandates do not claim a managed club or its player depth
+ok 6 - selection-only mandates do not claim a managed club or its player depth
+  ---
+  duration_ms: 0.095354
+  type: 'test'
+  ...
+# Subtest: projection cannot mutate even frozen roster, camps or calendar
+ok 7 - projection cannot mutate even frozen roster, camps or calendar
+  ---
+  duration_ms: 0.301739
+  type: 'test'
+  ...
+# Subtest: native career exposes confirmed absence and actual release windows without changing the career or RNG
+ok 8 - native career exposes confirmed absence and actual release windows without changing the career or RNG
+  ---
+  duration_ms: 56.407764
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65.341209
+CD_CPU_PROFILE suite=tests/international-availability.cjs user_s=0.12 system_s=0.01 wall_s=0.11 cpu_pct=118% max_rss_kb=78552
+PASS tests/international-availability.cjs (0 s)
+::endgroup::
+::group::tests/international-callups.cjs
+TAP version 13
+# Subtest: senior duty uses a deterministic reserve pool for a complete, qualified XV and bench
+ok 1 - senior duty uses a deterministic reserve pool for a complete, qualified XV and bench
+  ---
+  duration_ms: 3.231592
+  type: 'test'
+  ...
+# Subtest: a versatile first row can cover a scarce slot without overriding a valid selected preference
+ok 2 - a versatile first row can cover a scarce slot without overriding a valid selected preference
+  ---
+  duration_ms: 0.431304
+  type: 'test'
+  ...
+# Subtest: a fixture lineup cannot award caps without play, to an unused reserve, or twice after reloading
+ok 3 - a fixture lineup cannot award caps without play, to an unused reserve, or twice after reloading
+  ---
+  duration_ms: 0.67765
+  type: 'test'
+  ...
+# Subtest: Six Nations gaps give club availability back and the World Cup uses its opening date
+ok 4 - Six Nations gaps give club availability back and the World Cup uses its opening date
+  ---
+  duration_ms: 0.314107
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10.650017
+CD_CPU_PROFILE suite=tests/international-callups.cjs user_s=0.02 system_s=0.01 wall_s=0.03 cpu_pct=102% max_rss_kb=52172
+PASS tests/international-callups.cjs (0 s)
+::endgroup::
+::group::tests/international-career.cjs
+TAP version 13
+# Subtest: opens camp once, warns only for the managed nation and own club and blocks skipping its match
+ok 1 - opens camp once, warns only for the managed nation and own club and blocks skipping its match
+  ---
+  duration_ms: 60.005185
+  type: 'test'
+  ...
+# Subtest: plays an exact national fixture with real IDs and restores appearances without duplication
+ok 2 - plays an exact national fixture with real IDs and restores appearances without duplication
+  ---
+  duration_ms: 45.745757
+  type: 'test'
+  ...
+# Subtest: replays history without backdated mail or caps and resumes inside a live camp
+ok 3 - replays history without backdated mail or caps and resumes inside a live camp
+  ---
+  duration_ms: 31.137385
+  type: 'test'
+  ...
+# Subtest: simulates all editions identically across one long advance and calendar boundaries
+ok 4 - simulates all editions identically across one long advance and calendar boundaries
+  ---
+  duration_ms: 492.639822
+  type: 'test'
+  ...
+# Subtest: shows prior Nations Championship matches and catches a national match inside a club season gap
+ok 5 - shows prior Nations Championship matches and catches a national match inside a club season gap
+  ---
+  duration_ms: 39.276016
+  type: 'test'
+  ...
+# Subtest: restores a version 1 career beyond the World Cup and starts the next Six Nations camp
+ok 6 - restores a version 1 career beyond the World Cup and starts the next Six Nations camp
+  ---
+  duration_ms: 53.705209
+  type: 'test'
+  ...
+# Subtest: upgrades a legacy career already far beyond the old schedule without retrospective selections
+ok 7 - upgrades a legacy career already far beyond the old schedule without retrospective selections
+  ---
+  duration_ms: 27.689204
+  type: 'test'
+  ...
+# Subtest: keeps seasons playable and retains cumulative caps while bounding the detailed save history
+ok 8 - keeps seasons playable and retains cumulative caps while bounding the detailed save history
+  ---
+  duration_ms: 7249.747736
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8006.605781
+CD_CPU_PROFILE suite=tests/international-career.cjs user_s=8.82 system_s=0.10 wall_s=8.04 cpu_pct=110% max_rss_kb=163088
+PASS tests/international-career.cjs (8 s)
+::endgroup::
+::group::tests/international-competitions.cjs
+TAP version 13
+# Subtest: official opening, French, and final dates are playable across both calendars
+ok 1 - official opening, French, and final dates are playable across both calendars
+  ---
+  duration_ms: 11.321701
+  type: 'test'
+  ...
+# Subtest: Six Nations uses a four-try bonus, seven-point boundary and five-win Grand Slam
+ok 2 - Six Nations uses a four-try bonus, seven-point boundary and five-win Grand Slam
+  ---
+  duration_ms: 1.845548
+  type: 'test'
+  ...
+# Subtest: Six Nations shares rank when points, margin and tries are identical
+ok 3 - Six Nations shares rank when points, margin and tries are identical
+  ---
+  duration_ms: 0.319484
+  type: 'test'
+  ...
+# Subtest: Cup pool ties use head-to-head before points difference
+ok 4 - Cup pool ties use head-to-head before points difference
+  ---
+  duration_ms: 1.337941
+  type: 'test'
+  ...
+# Subtest: Cup third-place comparison uses points scored ahead of tries
+ok 5 - Cup third-place comparison uses points scored ahead of tries
+  ---
+  duration_ms: 0.792241
+  type: 'test'
+  ...
+# Subtest: all fifteen official third-place permutations produce exactly sixteen distinct qualifiers
+ok 6 - all fifteen official third-place permutations produce exactly sixteen distinct qualifiers
+  ---
+  duration_ms: 5.440086
+  type: 'test'
+  ...
+# Subtest: knockout propagation, tied kicks and full history survive reverse-order replay
+ok 7 - knockout propagation, tied kicks and full history survive reverse-order replay
+  ---
+  duration_ms: 3.665723
+  type: 'test'
+  ...
+# Subtest: simulation uses repeatable match seeds and supplies legally scorable totals
+ok 8 - simulation uses repeatable match seeds and supplies legally scorable totals
+  ---
+  duration_ms: 0.898216
+  type: 'test'
+  ...
+# Subtest: Nations Championship schedules all cross-hemisphere pairings and final ranking matches
+ok 9 - Nations Championship schedules all cross-hemisphere pairings and final ranking matches
+  ---
+  duration_ms: 1.320559
+  type: 'test'
+  ...
+# Subtest: Nations Championship values wins before score margin among equal match points
+ok 10 - Nations Championship values wins before score margin among equal match points
+  ---
+  duration_ms: 0.431522
+  type: 'test'
+  ...
+# Subtest: Nations Championship finals share a draw and count the grand final twice for the Shield
+ok 11 - Nations Championship finals share a draw and count the grand final twice for the Shield
+  ---
+  duration_ms: 1.934362
+  type: 'test'
+  ...
+# Subtest: Rugby Championship keeps the three confirmed fixtures in a full schedule with rest
+ok 12 - Rugby Championship keeps the three confirmed fixtures in a full schedule with rest
+  ---
+  duration_ms: 0.322874
+  type: 'test'
+  ...
+# Subtest: Rugby Championship bonus requires a three-try margin instead of four tries
+ok 13 - Rugby Championship bonus requires a three-try margin instead of four tries
+  ---
+  duration_ms: 0.331233
+  type: 'test'
+  ...
+# Subtest: Rugby Championship ranks head-to-head wins ahead of general point margin
+ok 14 - Rugby Championship ranks head-to-head wins ahead of general point margin
+  ---
+  duration_ms: 0.351986
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37.595556
+CD_CPU_PROFILE suite=tests/international-competitions.cjs user_s=0.06 system_s=0.00 wall_s=0.06 cpu_pct=117% max_rss_kb=65068
+PASS tests/international-competitions.cjs (0 s)
+::endgroup::
+::group::tests/international-courrier-depart-club.cjs
+TAP version 13
+# Subtest: Monde : en double mandat, le courrier du club annonce le départ et celui de la sélection le rassemblement
+ok 1 - Monde : en double mandat, le courrier du club annonce le départ et celui de la sélection le rassemblement
+  ---
+  duration_ms: 9667.596223
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9675.622924
+CD_CPU_PROFILE suite=tests/international-courrier-depart-club.cjs user_s=12.49 system_s=0.46 wall_s=9.98 cpu_pct=129% max_rss_kb=933372
+PASS tests/international-courrier-depart-club.cjs (10 s)
+::endgroup::
+::group::tests/international-disponibilite-dimanche.cjs
+TAP version 13
+# Subtest: Monde : le rassemblement du dimanche précède la mise à disposition du club le lundi
+ok 1 - Monde : le rassemblement du dimanche précède la mise à disposition du club le lundi
+  ---
+  duration_ms: 10075.335522
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10079.922714
+CD_CPU_PROFILE suite=tests/international-disponibilite-dimanche.cjs user_s=13.16 system_s=0.68 wall_s=10.38 cpu_pct=133% max_rss_kb=1051756
+PASS tests/international-disponibilite-dimanche.cjs (10 s)
+::endgroup::
+::group::tests/international-fenetre-vues-monde.cjs
+TAP version 13
+# Subtest: Le bilan et l’agenda français en S10 gardent leur fenêtre lorsque 2031 est archivée
+ok 1 - Le bilan et l’agenda français en S10 gardent leur fenêtre lorsque 2031 est archivée
+  ---
+  duration_ms: 9149.810412
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9154.360279
+CD_CPU_PROFILE suite=tests/international-fenetre-vues-monde.cjs user_s=11.98 system_s=0.50 wall_s=9.46 cpu_pct=131% max_rss_kb=902852
+PASS tests/international-fenetre-vues-monde.cjs (10 s)
+::endgroup::
+::group::tests/international-manager.cjs
+TAP version 13
+# Subtest: career creation supports club, selection or a dual role
+ok 1 - career creation supports club, selection or a dual role
+  ---
+  duration_ms: 1.539853
+  type: 'test'
+  ...
+# Subtest: a dated national offer can add or replace the current club role
+ok 2 - a dated national offer can add or replace the current club role
+  ---
+  duration_ms: 0.517753
+  type: 'test'
+  ...
+# Subtest: a selection-only coach must actually take a new club job before gaining club permissions
+ok 3 - a selection-only coach must actually take a new club job before gaining club permissions
+  ---
+  duration_ms: 0.248857
+  type: 'test'
+  ...
+# Subtest: role imports reject forged jobs, future histories and incompatible shapes
+ok 4 - role imports reject forged jobs, future histories and incompatible shapes
+  ---
+  duration_ms: 0.135488
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8.63974
+CD_CPU_PROFILE suite=tests/international-manager.cjs user_s=0.02 system_s=0.00 wall_s=0.03 cpu_pct=100% max_rss_kb=51300
+PASS tests/international-manager.cjs (0 s)
+::endgroup::
+::group::tests/international-selections-donnees.cjs
+TAP version 13
+# Subtest: classement mondial : 114 nations réelles, rangs uniques 1..114, 24 sélections jouables reliées
+ok 1 - classement mondial : 114 nations réelles, rangs uniques 1..114, 24 sélections jouables reliées
+  ---
+  duration_ms: 42.118478
+  type: 'test'
+  ...
+# Subtest: classement mondial : méthode officielle d’échange de points (sens, plafond, ×1,5, ×2, sans domicile)
+ok 2 - classement mondial : méthode officielle d’échange de points (sens, plafond, ×1,5, ×2, sans domicile)
+  ---
+  duration_ms: 47.811295
+  type: 'test'
+  ...
+# Subtest: fenêtres de la saison triées avec statut, pressentis de mon club en mots
+ok 3 - fenêtres de la saison triées avec statut, pressentis de mon club en mots
+  ---
+  duration_ms: 14.413196
+  type: 'test'
+  ...
+# Subtest: postes de sélectionneur : statuts, salaires, offres reçues, poste occupé refusé
+ok 4 - postes de sélectionneur : statuts, salaires, offres reçues, poste occupé refusé
+  ---
+  duration_ms: 29.874695
+  type: 'test'
+  ...
+# Subtest: déterminisme : même graine, mêmes valeurs ; fonctions pures sans Math.random
+ok 5 - déterminisme : même graine, mêmes valeurs ; fonctions pures sans Math.random
+  ---
+  duration_ms: 41.143706
+  type: 'test'
+  ...
+# Subtest: pressentis : jamais dans une fenêtre passée ni commencée, à toute date de la saison
+ok 6 - pressentis : jamais dans une fenêtre passée ni commencée, à toute date de la saison
+  ---
+  duration_ms: 98.649375
+  type: 'test'
+  ...
+# Subtest: prochaine fenêtre de chaque sélection : début ET fin, même au-delà des 90 jours et de la saison
+ok 7 - prochaine fenêtre de chaque sélection : début ET fin, même au-delà des 90 jours et de la saison
+  ---
+  duration_ms: 12.40827
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 294.693198
+CD_CPU_PROFILE suite=tests/international-selections-donnees.cjs user_s=0.45 system_s=0.02 wall_s=0.34 cpu_pct=138% max_rss_kb=96044
+PASS tests/international-selections-donnees.cjs (0 s)
+::endgroup::
+::group::tests/international-tests.cjs
+TAP version 13
+# Subtest: chaque sélection joue à peu près le même nombre de matchs chaque année, sur trente ans
+ok 1 - chaque sélection joue à peu près le même nombre de matchs chaque année, sur trente ans
+  ---
+  duration_ms: 75.701278
+  type: 'test'
+  ...
+# Subtest: les tests complémentaires respectent les saisons et ne chevauchent aucune autre fenêtre
+ok 2 - les tests complémentaires respectent les saisons et ne chevauchent aucune autre fenêtre
+  ---
+  duration_ms: 33.13583
+  type: 'test'
+  ...
+# Subtest: les vraies compétitions gardent leurs équipes, leurs hôtes et leur rotation
+ok 3 - les vraies compétitions gardent leurs équipes, leurs hôtes et leur rotation
+  ---
+  duration_ms: 0.546029
+  type: 'test'
+  ...
+# Subtest: phases finales résolues, séries et tests nuls jouables jusqu’au palmarès
+ok 4 - phases finales résolues, séries et tests nuls jouables jusqu’au palmarès
+  ---
+  duration_ms: 4.627437
+  type: 'test'
+  ...
+# Subtest: les Lions convoquent des joueurs des quatre nations britanniques sans les attacher à une sélection
+ok 5 - les Lions convoquent des joueurs des quatre nations britanniques sans les attacher à une sélection
+  ---
+  duration_ms: 167.954062
+  type: 'test'
+  ...
+# Subtest: une carrière de version 2 passe au calendrier complet sans sélection rétroactive
+ok 6 - une carrière de version 2 passe au calendrier complet sans sélection rétroactive
+  ---
+  duration_ms: 47.606837
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 339.933246
+CD_CPU_PROFILE suite=tests/international-tests.cjs user_s=0.52 system_s=0.02 wall_s=0.37 cpu_pct=145% max_rss_kb=95052
+PASS tests/international-tests.cjs (1 s)
+::endgroup::
+::group::tests/international-archives-consultation-monde.cjs
+TAP version 13
+# Subtest: Une recherche explicite retrouve une édition sortie de la fenêtre, sans ouvrir les autres
+ok 1 - Une recherche explicite retrouve une édition sortie de la fenêtre, sans ouvrir les autres
+  ---
+  duration_ms: 9232.809751
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9237.318918
+CD_CPU_PROFILE suite=tests/international-archives-consultation-monde.cjs user_s=12.06 system_s=0.53 wall_s=9.53 cpu_pct=132% max_rss_kb=884344
+PASS tests/international-archives-consultation-monde.cjs (9 s)
+::endgroup::
+::group::tests/native-international-mail.cjs
+TAP version 13
+# Subtest: a new profile starting on the camp opening day immediately gets the call-up mail
+ok 1 - a new profile starting on the camp opening day immediately gets the call-up mail
+  ---
+  duration_ms: 35.444341
+  type: 'test'
+  ...
+# Subtest: international mail explains the camp and records the club return exactly once after reloading
+ok 2 - international mail explains the camp and records the club return exactly once after reloading
+  ---
+  duration_ms: 377.769787
+  type: 'test'
+  ...
+# Subtest: a closed club season retains the international date at the next opening after 2027
+ok 3 - a closed club season retains the international date at the next opening after 2027
+  ---
+  duration_ms: 84.205627
+  type: 'test'
+  ...
+# Subtest: the call-up mail ends on the same day as the camp window shown in Selections
+ok 4 - the call-up mail ends on the same day as the camp window shown in Selections
+  ---
+  duration_ms: 163.996366
+  type: 'test'
+  ...
+# Subtest: one call-up wave with several nations produces a single club mail listing every player
+ok 5 - one call-up wave with several nations produces a single club mail listing every player
+  ---
+  duration_ms: 8.211876
+  type: 'test'
+  ...
+# Subtest: a job offer reaches the mailbox once per offer and season, never for a post already held
+ok 6 - a job offer reaches the mailbox once per offer and season, never for a post already held
+  ---
+  duration_ms: 62.725759
+  type: 'test'
+  ...
+# Subtest: French article and verb agreement for the 24 playable nations
+ok 7 - French article and verb agreement for the 24 playable nations
+  ---
+  duration_ms: 0.232774
+  type: 'test'
+  ...
+# Subtest: an announced offer stays an offer with the same conditions for weeks and after a reload
+ok 8 - an announced offer stays an offer with the same conditions for weeks and after a reload
+  ---
+  duration_ms: 60.695518
+  type: 'test'
+  ...
+# Subtest: a later offer from the same nation does not rewrite the archived letter
+ok 9 - a later offer from the same nation does not rewrite the archived letter
+  ---
+  duration_ms: 14.323077
+  type: 'test'
+  ...
+# Subtest: an archived offer cannot take the current job for the same nation
+ok 10 - an archived offer cannot take the current job for the same nation
+  ---
+  duration_ms: 7.785188
+  type: 'test'
+  ...
+# Subtest: choosing a live offer changes the mandate once, including if the click is replayed
+ok 11 - choosing a live offer changes the mandate once, including if the click is replayed
+  ---
+  duration_ms: 4.544289
+  type: 'test'
+  ...
+# Subtest: an accepted letter stays spent after taking another open national post
+ok 12 - an accepted letter stays spent after taking another open national post
+  ---
+  duration_ms: 26.299985
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 853.495451
+CD_CPU_PROFILE suite=tests/native-international-mail.cjs user_s=1.17 system_s=0.04 wall_s=0.89 cpu_pct=135% max_rss_kb=118216
+PASS tests/native-international-mail.cjs (1 s)
+::endgroup::
+::group::tests/native-nation-meetings.cjs
+TAP version 13
+# Subtest: national-only creation never schedules club press, medical or board obligations
+ok 1 - national-only creation never schedules club press, medical or board obligations
+  ---
+  duration_ms: 2.309484
+  type: 'test'
+  ...
+# Subtest: legacy and dual club mandates retain mandatory scenes and progression guards
+ok 2 - legacy and dual club mandates retain mandatory scenes and progression guards
+  ---
+  duration_ms: 2.279124
+  type: 'test'
+  ...
+# Subtest: resumed national-only saves hide and expire old club work without replaying decisions or losing receipts
+ok 3 - resumed national-only saves hide and expire old club work without replaying decisions or losing receipts
+  ---
+  duration_ms: 4.166961
+  type: 'test'
+  ...
+# Subtest: public worker: selector creation, role exit with queued club work, legacy resume and daily advance
+ok 4 - public worker: selector creation, role exit with queued club work, legacy resume and daily advance
+  ---
+  duration_ms: 54843.101055
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54859.655455
+CD_CPU_PROFILE suite=tests/native-nation-meetings.cjs user_s=62.49 system_s=5.17 wall_s=55.00 cpu_pct=123% max_rss_kb=3135444
+PASS tests/native-nation-meetings.cjs (55 s)
+::endgroup::
+::group::tests/feuille-selection.cjs
+TAP version 13
+# Subtest: Sélectionneur seul, « Je fais moi-même » : feuille vide, choix enregistrés, match refusé jusqu’à 23
+ok 1 - Sélectionneur seul, « Je fais moi-même » : feuille vide, choix enregistrés, match refusé jusqu’à 23
+  ---
+  duration_ms: 63901.022986
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63906.957329
+CD_CPU_PROFILE suite=tests/feuille-selection.cjs user_s=73.37 system_s=6.57 wall_s=64.24 cpu_pct=124% max_rss_kb=2934836
+PASS tests/feuille-selection.cjs (64 s)
+::endgroup::
+::group::tests/feuille-selection-2.cjs
+TAP version 13
+# Subtest: Double poste : réglage de sélection indépendant du club, feuille vide refusée, trous comblés en « vides »
+ok 1 - Double poste : réglage de sélection indépendant du club, feuille vide refusée, trous comblés en « vides »
+  ---
+  duration_ms: 55001.867015
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55007.719984
+CD_CPU_PROFILE suite=tests/feuille-selection-2.cjs user_s=62.71 system_s=5.68 wall_s=55.34 cpu_pct=123% max_rss_kb=2716812
+PASS tests/feuille-selection-2.cjs (56 s)
+::endgroup::
+::group::tests/selections-convocations-confirmees.cjs
+TAP version 13
+# Subtest: Monde : la fiche compte les convocations confirmées avant le départ et une fois par joueur
+ok 1 - Monde : la fiche compte les convocations confirmées avant le départ et une fois par joueur
+  ---
+  duration_ms: 14099.169232
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14103.814021
+CD_CPU_PROFILE suite=tests/selections-convocations-confirmees.cjs user_s=17.82 system_s=0.83 wall_s=14.41 cpu_pct=129% max_rss_kb=1089816
+PASS tests/selections-convocations-confirmees.cjs (14 s)
+::endgroup::
+::group::tests/selections-compteur-club.cjs
+TAP version 13
+# Subtest: la tuile compte les joueurs du club confirmés une seule fois par nation
+    # Subtest: club et sélection
+    ok 1 - club et sélection
+      ---
+      duration_ms: 7155.57121
+      type: 'test'
+      ...
+    # Subtest: sélection seule
+    ok 2 - sélection seule
+      ---
+      duration_ms: 6417.164859
+      type: 'test'
+      ...
+    1..2
+ok 1 - la tuile compte les joueurs du club confirmés une seule fois par nation
+  ---
+  duration_ms: 14414.423729
+  type: 'test'
+  ...
+1..1
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14420.141453
+CD_CPU_PROFILE suite=tests/selections-compteur-club.cjs user_s=18.26 system_s=0.80 wall_s=14.74 cpu_pct=129% max_rss_kb=1090256
+PASS tests/selections-compteur-club.cjs (15 s)
+::endgroup::
+::group::tests/selections-choix-manager.cjs
+TAP version 13
+# Subtest: Monde : le moteur prépare les choix manuels uniquement pour la feuille affichée
+ok 1 - Monde : le moteur prépare les choix manuels uniquement pour la feuille affichée
+  ---
+  duration_ms: 6723.706511
+  type: 'test'
+  ...
+# Empreinte des tirages, scores et feuilles : 8c2bd1c8f7e073195e234a6752dd32f2ef6eb7b2516e058a0b588a55b6c6a7be
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6728.365184
+CD_CPU_PROFILE suite=tests/selections-choix-manager.cjs user_s=8.87 system_s=0.36 wall_s=7.03 cpu_pct=131% max_rss_kb=608404
+PASS tests/selections-choix-manager.cjs (7 s)
+::endgroup::
+::group::tests/world-international-duty.cjs
+TAP version 13
+# Subtest: the club match keeps the selected club and opposition players released to their unions
+ok 1 - the club match keeps the selected club and opposition players released to their unions
+  ---
+  duration_ms: 13666.049193
+  type: 'test'
+  ...
+# Subtest: selection-only career advances over the anchor match and records its AI result
+ok 2 - selection-only career advances over the anchor match and records its AI result
+  ---
+  duration_ms: 4206.374887
+  type: 'test'
+  ...
+# Subtest: the technical anchor can add injury cover without leaving invalid AI roster reports
+ok 3 - the technical anchor can add injury cover without leaving invalid AI roster reports
+  ---
+  duration_ms: 4060.711296
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21941.356617
+CD_CPU_PROFILE suite=tests/world-international-duty.cjs user_s=28.78 system_s=0.93 wall_s=22.27 cpu_pct=133% max_rss_kb=1565980
+PASS tests/world-international-duty.cjs (22 s)
+::endgroup::
+::group::tests/world-nationale-squad.cjs
+TAP version 13
+# Subtest: La feuille tactique incomplète est réparée avant un vrai coup d’envoi de la carrière Monde
+ok 1 - La feuille tactique incomplète est réparée avant un vrai coup d’envoi de la carrière Monde
+  ---
+  duration_ms: 13373.897664
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13379.642114
+CD_CPU_PROFILE suite=tests/world-nationale-squad.cjs user_s=17.98 system_s=0.64 wall_s=13.73 cpu_pct=135% max_rss_kb=1064072
+PASS tests/world-nationale-squad.cjs (14 s)
+::endgroup::
+::group::tests/reprise-selectionneur-seul.cjs
+::error file=tests/reprise-selectionneur-seul.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/continuer-evenement-monde.cjs
+13/07 → premier match en une commande : 68 jours, 32851 ms · Rencontre contre Meadowbridge Rovers aujourd’hui.
+après le match : 7 jours · match · Rencontre contre Trentwood Archers aujourd’hui.
+arrêts : [["2026-07-14","arret"],["2026-07-20","decision"],["2026-07-27","decision"],["2026-08-03","a_noter"],["2026-08-15","a_noter"]] · tranches partielles : 28
+TAP version 13
+# Subtest: Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+ok 1 - Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+  ---
+  duration_ms: 3.217112
+  type: 'test'
+  ...
+# Subtest: Une seule commande : du 13/07 au jour du premier match
+ok 2 - Une seule commande : du 13/07 au jour du premier match
+  ---
+  duration_ms: 60411.319155
+  type: 'test'
+  ...
+# Subtest: Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+ok 3 - Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+  ---
+  duration_ms: 46500.337742
+  type: 'test'
+  ...
+# Subtest: Même graine : état et profil identiques à N « Jour suivant » successifs
+ok 4 - Même graine : état et profil identiques à N « Jour suivant » successifs
+  ---
+  duration_ms: 41160.426898
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157952.322529
+CD_CPU_PROFILE suite=tests/continuer-evenement-monde.cjs user_s=178.91 system_s=18.27 wall_s=158.35 cpu_pct=124% max_rss_kb=3643340
+PASS tests/continuer-evenement-monde.cjs (158 s)
+::endgroup::
+::group::tests/godot-international-availability.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DISPONIBILITÉS INTERNATIONALES : 645 contrôles ; 0 échecs
+Preuves : /tmp/tmp.8SXCqZtNMM/suite.0d8uqh/oval-international-availability-FJVQ7M
+TAP version 13
+# Subtest: international availability: real routes, player identity, coverage and no career writes
+ok 1 - international availability: real routes, player identity, coverage and no career writes
+  ---
+  duration_ms: 43703.318042
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43708.651861
+CD_CPU_PROFILE suite=tests/godot-international-availability.cjs user_s=32.28 system_s=1.33 wall_s=43.73 cpu_pct=76% max_rss_kb=1157840
+PASS tests/godot-international-availability.cjs (44 s)
+::endgroup::
+::group::tests/godot-nation-liens.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATION_LIENS {"checks":185,"failures":[]}
+TAP version 13
+# Subtest: fiche nationale : vrais clics (convoqués, compétitions, bilan, classement mondial) et écran d’arrivée
+ok 1 - fiche nationale : vrais clics (convoqués, compétitions, bilan, classement mondial) et écran d’arrivée
+  ---
+  duration_ms: 55138.101545
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55143.882714
+CD_CPU_PROFILE suite=tests/godot-nation-liens.cjs user_s=39.12 system_s=1.33 wall_s=55.16 cpu_pct=73% max_rss_kb=1153580
+PASS tests/godot-nation-liens.cjs (55 s)
+::endgroup::
+::group::tests/godot-selections-rencontres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SÉLECTIONS RENCONTRES : 64 contrôles ; 0 échecs
+Preuves Rencontres : /tmp/tmp.8SXCqZtNMM/suite.bIazYr/oval-rencontres-ui-W0XwWR
+TAP version 13
+# Subtest: Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+ok 1 - Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+  ---
+  duration_ms: 20830.408379
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20835.755155
+CD_CPU_PROFILE suite=tests/godot-selections-rencontres.cjs user_s=18.59 system_s=1.05 wall_s=20.86 cpu_pct=94% max_rss_kb=1172728
+PASS tests/godot-selections-rencontres.cjs (21 s)
+::endgroup::
+::group::tests/godot-selections-robustesse.cjs
+TAP version 13
+# Subtest: Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier
+ok 1 - Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier
+  ---
+  duration_ms: 32920.215622
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32925.742916
+CD_CPU_PROFILE suite=tests/godot-selections-robustesse.cjs user_s=37.66 system_s=1.63 wall_s=32.95 cpu_pct=119% max_rss_kb=1695276
+PASS tests/godot-selections-robustesse.cjs (33 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-08-17 · ouverture
+Continuer : 2026-08-24 · message
+Continuer : 2026-09-02 · info
+Continuer : 2026-09-07 · info
+Continuer : 2026-09-07 · info
+Continuer : 2026-09-13 · info
+Continuer : 2026-09-14 · offre
+Continuer : 2026-09-14 · info
+Continuer : 2026-09-18 · info
+Continuer : 2026-09-19 · info
+Continuer : 2026-09-21 · message
+Continuer : 2026-09-21 · info
+Continuer : 2026-09-21 · info
+Continuer : 2026-09-23 · info
+Continuer : 2026-09-25 · info
+Continuer : 2026-09-28 · message
+Continuer : 2026-09-28 · info
+Continuer : 2026-09-28 · info
+Continuer : 2026-09-29 · info
+Continuer : 2026-09-30 · info
+Continuer : 2026-10-01 · international
+Continuer : 2026-10-01 · info
+Continuer : 2026-10-05 · international
+Continuer : 2026-10-05 · info
+Continuer : 2026-10-09 · info
+Continuer : 2026-10-09 · info
+Continuer : 2026-10-12 · conversation
+Continuer : 2026-10-12 · info
+Continuer : 2026-10-12 · info
+Continuer : 2026-10-13 · conversation
+FEUILLE SELECTION 74 controles, 1 echec
+Continuer mène au jour du match de la sélection
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+not ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 104521.795154
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-feuille-selection.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    Continuer : 2026-08-17 · ouverture
+    Continuer : 2026-08-24 · message
+    Continuer : 2026-09-02 · info
+    Continuer : 2026-09-07 · info
+    Continuer : 2026-09-07 · info
+    Continuer : 2026-09-13 · info
+    Continuer : 2026-09-14 · offre
+    Continuer : 2026-09-14 · info
+    Continuer : 2026-09-18 · info
+    Continuer : 2026-09-19 · info
+    Continuer : 2026-09-21 · message
+    Continuer : 2026-09-21 · info
+    Continuer : 2026-09-21 · info
+    Continuer : 2026-09-23 · info
+    Continuer : 2026-09-25 · info
+    Continuer : 2026-09-28 · message
+    Continuer : 2026-09-28 · info
+    Continuer : 2026-09-28 · info
+    Continuer : 2026-09-29 · info
+    Continuer : 2026-09-30 · info
+    Continuer : 2026-10-01 · international
+    Continuer : 2026-10-01 · info
+    Continuer : 2026-10-05 · international
+    Continuer : 2026-10-05 · info
+    Continuer : 2026-10-09 · info
+    Continuer : 2026-10-09 · info
+    Continuer : 2026-10-12 · conversation
+    Continuer : 2026-10-12 · info
+    Continuer : 2026-10-12 · info
+    Continuer : 2026-10-13 · conversation
+    FEUILLE SELECTION 74 controles, 1 echec
+    Continuer mène au jour du match de la sélection
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-feuille-selection.cjs:34:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104527.384187
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=126.55 system_s=6.25 wall_s=104.55 cpu_pct=127% max_rss_kb=1794880
+::error file=tests/godot-feuille-selection.cjs::Godot : ECHEC (1), durée 105 s, limite 300s
+::endgroup::
+::group::tests/godot-international-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECETTE VISUELLE : 44 contrôles ; 0 échecs
+Preuves Réception internationale : /tmp/tmp.8SXCqZtNMM/suite.PnG8Ww/oval-international-ui-3I84xA
+TAP version 13
+# Subtest: Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+ok 1 - Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+  ---
+  duration_ms: 21193.305622
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21198.639931
+CD_CPU_PROFILE suite=tests/godot-international-reception.cjs user_s=18.53 system_s=1.07 wall_s=21.22 cpu_pct=92% max_rss_kb=1167468
+PASS tests/godot-international-reception.cjs (21 s)
+::endgroup::
