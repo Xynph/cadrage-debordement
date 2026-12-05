@@ -6,6 +6,9 @@ const FenetreEquipe = preload("res://ui/contextual/match_equipe.gd")
 class Application extends Control:
 	var model: Dictionary = {}
 	var waiting := false
+	# Lus par match_equipe.gd (_process) depuis la reprise après coupure (#1533), comme main.gd.
+	var closing := false
+	var connection_error := false
 
 	func _command(_nom: String, _charge: Dictionary = {}) -> bool:
 		return false
@@ -51,7 +54,10 @@ func executer() -> void:
 			var ligne := entre_deux.banc.find_child("MatchBetweenBench%d" % (16 + i), true, false) as Button
 			var tuile := equipe.tuiles.get(id) as Button
 			verifier(ligne != null and ligne.get_meta("player_id") == id and bool(ligne.get_meta("indisponible", false)) == not autorise, "%s : banc 2D du n° 1, %s" % [phase, id])
-			verifier(tuile != null and tuile.disabled == not autorise and bool(tuile.get_meta("eligible")) == autorise, "%s : fenêtre Équipe au n° 1, %s" % [phase, id])
+			# En jeu, la disponibilité reste lisible (`disabled`), mais la tuile n'est en clair qu'en pause, comme main
+			# (godot-career-final-fixes : « Running match disables selected vacant entrant »).
+			var en_clair := autorise and phase == "enPause"
+			verifier(tuile != null and tuile.disabled == not autorise and bool(tuile.get_meta("eligible")) == en_clair, "%s : fenêtre Équipe au n° 1, %s" % [phase, id])
 
 	if echecs.is_empty(): print("BANC_LISTE_MOTEUR OK")
 	quit(0 if echecs.is_empty() else 1)
