@@ -532,8 +532,10 @@ function createBridge(options={}){
    run("if(S){if(S.lnrMode)throw Error('Cette édition de carrière n’est pas prise en charge.');if(!nativeLegacyModes&&CDWorldEditions.forState(S)?.mode!=='world-champ')throw Error(nativeLegacyCareerMessage);if(normalizeAcademyPotential(S))validateCareer(S);nativeStadesDuJeu(S);nativeFeuilleReprise();nativeProfessionalDepth.fill(S);nativeAttributeStore.complete(S);if(S.live&&!S.live.finished)S.live.paused=true;if(S.national?.role?.club!==false)nativeSystems.domain('press').observeInvitation();}");validateCalendarState(calendarState());run("{const clubWorld=nativeSystems.domain('clubWorld');if(clubWorld.recoverHistory(S))clubWorld.validate(S);}");
   }catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
   const national=makeNational(run,ctx,nationalFacts,options.internationalCareer===true,peek);
-  // Récap de fin de saison (season-recap.cjs) : même règle que « saison suivante » grisée (international-native.cjs).
-  ctx.nativeSaisonEnAttente=()=>national.attenteReouverture();
+  // Récap de fin de saison (season-recap.cjs) : même règle que « saison suivante » grisée (international-native.cjs),
+  // pour une sélection dans l'intersaison du club (date ≥ jour du club : seul cas admis au chargement, initialize).
+  // Une date restée avant le jour du club (état recomposé) garde le récap, comme main.
+  ctx.nativeSaisonEnAttente=()=>national.attenteReouverture()&&peek("(S?.national?.career?.date??'')>=CDWorldCareer.calendarToday(S)");
   const updatePressPolicy=()=>{ctx.nativeMandatoryPress=options.mandatoryPress===true&&!national.isNationalOnly();};
   try{if(options.dailyCalendar)run('nativeEnableDailyCalendar()');national.initialize(seed);updatePressPolicy();}
   catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
