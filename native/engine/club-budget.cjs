@@ -1016,7 +1016,7 @@ function budgetPaieStaff(c,semaineCloturee=false){
 function budgetEcartSemaineStaff(c,actuel){
  if(c.id!==S.club||globalThis.nativeAncienPrevisionSemaineOuverte||!globalThis.CDStaffServices?.payesParSeance?.(S,c.id))return 0;
  const ecart=k=>k&&Number.isFinite(k.annuel)&&Number.isFinite(k.reference)?k.annuel-k.reference:0;
- return Math.round((ecart(actuel)-ecart(budgetStaff(c,true)))*(1+nativeClubBudget.COTISATIONS)/wageForecastWeeks());
+ return Math.round((ecart(actuel)-ecart(budgetStaff(c,true)))*(1+nativeClubBudget.COTISATIONS)/wageForecastWeeks()/100)*100;
 }
 // cloture : paie ordinaire débitée par la clôture de la semaine (budgetSemaine) ; ailleurs, répartition actuelle.
 function budgetStaff(c,cloture=false){
