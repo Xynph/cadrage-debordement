@@ -357,6 +357,16 @@ func nom_long_et_blesse(dossier: String) -> void:
 	# Titre cohérent avec le club affiché (jamais de vrai nom), au moins aussi long que le cas d'origine (64 caractères).
 	fenetre._actu_title.text = "Choc au sommet : %s tient tête à Mont-de-Marsan Landes XV" % fenetre._actu_club.text
 	check(fenetre._actu_title.text.length() >= 64, "Nom long : titre d'au moins 64 caractères (%d)" % fenetre._actu_title.text.length())
+	# Chapeau d'un match : nombres d'un seul bloc (« 14 020 » jamais coupé en deux lignes) et accord au singulier (demande du
+	# directeur, 05/12). Pastilles de la forme produite par Dans le monde (dans_le_monde_actus.gd).
+	var DLM: Variant = load("res://ui/immersive08/dans_le_monde_actus.gd")
+	var accord_ok: bool = DLM.has_method("compte") and DLM.compte(1, "essai", "essais") == "1 essai" and DLM.compte(1, "pénalité en mêlée", "pénalités en mêlée") == "1 pénalité en mêlée" and DLM.compte(3, "essai", "essais") == "3 essais"
+	check(accord_ok, "Chapeau : « 1 essai », « 1 pénalité en mêlée », « 3 essais »")
+	var pastilles := [["7 essais", "ball"], ["Mêlées 4/7", "shield"], [DLM.compte(1, "pénalité en mêlée", "pénalités en mêlée") if accord_ok else "1 pénalités en mêlée", "warning"], ["14 020 spectateurs", "people"]]
+	var bloc_ok: bool = fenetre.has_method("chapeau")
+	if bloc_ok: fenetre._actu_chapeau.text = fenetre.chapeau({"pastilles": pastilles})
+	var coupure := RegEx.create_from_string("[0-9] [0-9]{3}|[0-9] [a-zé]")
+	check(bloc_ok and coupure.search(fenetre._actu_chapeau.text) == null, "Chapeau : nombres et unités d'un seul bloc (« %s »)" % fenetre._actu_chapeau.text.replace(" ", "_"))
 	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
 		root.size = taille
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)

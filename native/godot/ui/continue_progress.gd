@@ -976,6 +976,15 @@ func _image(texture: Texture2D, etirement: TextureRect.StretchMode) -> TextureRe
 
 # ---------------------------------------------------------------- actualité
 
+## Pastilles de l'article sur une ligne ; nombres et unités d'un seul bloc (« 14 020 spectateurs » ne se coupe pas), même
+## typographie que la revue de presse (espaces insécables).
+static func chapeau(a: Dictionary) -> String:
+	var morceaux: Array[String] = []
+	for p: Variant in a.get("pastilles", []):
+		if p is Array and not p.is_empty(): morceaux.append(str(p[0]))
+	return load("res://ui/immersive08/revue_de_presse_donnees.gd")._typo(" · ".join(morceaux))
+
+
 func _show_actu() -> void:
 	var a: Dictionary = {}
 	if not _model.is_empty():
@@ -990,11 +999,8 @@ func _show_actu() -> void:
 	if a.is_empty(): return
 	_actu_image.texture = actus.texture(str(a.get("image", "")))
 	_actu_title.text = str(a.get("titre", ""))
-	var chapeau: Array[String] = []
-	for p: Variant in a.get("pastilles", []):
-		if p is Array and not p.is_empty(): chapeau.append(str(p[0]))
-	_actu_chapeau.text = " · ".join(chapeau)
-	_actu_chapeau.visible = not chapeau.is_empty()
+	_actu_chapeau.text = chapeau(a)
+	_actu_chapeau.visible = not _actu_chapeau.text.is_empty()
 	_actu_age.text = _age(a)
 	_actu_age.visible = not _actu_age.text.is_empty()
 	_actu_cat.text = str(CATEGORIES_ACTU.get(str(a.get("theme", "")), ""))
