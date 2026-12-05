@@ -114,7 +114,8 @@ static func _staff(tabs: TabContainer, app: Control, data: Dictionary) -> void:
 		# Un reçu importé de l’ancienne version peut précéder le contexte natif.
 		var matching_receipt: bool = receipt is Dictionary and receipt.get("title") == "Réunion de staff : " + str(option.label)
 		var applied: bool = last_decision.get("plan") == option.key if current_decision else matching_receipt
-		var detail := str(receipt.body) if applied and matching_receipt else str(option.detail)
+		# Avant la réunion, jamais l'effet exact (règle « incertitude ») : le texte du plan sans ses chiffres.
+		var detail := str(receipt.body) if applied and matching_receipt else preload("res://ui/relationships_visuals.gd").sans_chiffres(str(option.detail))
 		var pv: Dictionary = option.get("preview", {})
 		var etat := "" if meeting_data.available else ("Réunion tenue cette semaine · Moral actuel %d/100 · Confiance actuelle %d/100" % [d.morale, d.trust] if applied else lock)
 		var bouton := Tuile.pilule("Réunion effectuée" if applied else "Réunir le staff", "SupportMeeting_" + str(option.key), meeting_data.available, etat, func(): app._command("staff_meeting", {"context":data.context,"plan":option.key}))
