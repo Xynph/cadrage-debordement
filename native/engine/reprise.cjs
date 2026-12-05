@@ -68,10 +68,11 @@ function factory(){
  const active=s=>!!s&&!!W()&&W().active(s)&&W().edition(s)?.mode==='world-champ';
  // Sélectionneur seul (aucun mandat en club, 01/12/2026) : pas de préparation de club, donc ni décision due, ni élément « À noter », ni écran « La reprise ».
  const hasClub=s=>s?.national?.role?.club!==false;
- const year=s=>2025+s.season;
+ const year=season=>2025+season;
  const engineStart=s=>dayOf(W().calendarToday({...s,round:0,worldMode:{...s.worldMode,day:0}}));
  const leagueOf=(s,id)=>W().leagueId(s,id);
- const profile=(s,id)=>LEAGUES[leagueOf(s,id)]||{ref:7,min:6,max:8};
+ const profileFor=league=>LEAGUES[league]||{ref:7,min:6,max:8};
+ const profile=(s,id)=>profileFor(leagueOf(s,id));
  const weekOfDay=(s,day)=>Math.floor((day-engineStart(s))/WEEK);
 
  // ------------------------------------------------------------ calendrier par club
@@ -98,7 +99,7 @@ function factory(){
  }
  // Formule de clubDefault, sans carrière : club, championnat, lundi de la 1re rencontre (jour), saison, finaliste.
  function habitualDay(id,league,fm,season,wasFinalist){
-  const p=LEAGUES[league]||{ref:7,min:6,max:8};
+  const p=profileFor(league);
   const real=season===1&&league==='elite'&&ELITE_2026[id];
   if(real)return {day:dayOf(real),real:true,finalShift:false};
   // Habitude du club, fixée sur l'Élite 2026 quand elle existe (même écart à la 1re journée).
@@ -106,6 +107,14 @@ function factory(){
   const shift=wasFinalist?1:0;
   const weeks=clamp(habit-shift,p.min-1,p.max);
   return {day:fm-weeks*WEEK,real:false,finalShift:!!shift};
+ }
+ function upcomingCalendar(s){
+  const match=W().nextClubCalendar(s);
+  if(!match)return null;
+  const {league}=match,first=dayOf(match.date),fm=monday(first),ref=profileFor(league).ref;
+  const finalists=[...Object.values(s.worldMode.leagues),...Object.values(s.worldMode.europe)];
+  const def=habitualDay(s.club,league,fm,s.season+1,finalists.some(x=>x.champion===s.club||x.finalist===s.club));
+  return {league,first,fm,ref,def};
  }
  // Aperçu de création (club_preview, aucune carrière) : date habituelle de reprise du club, veille de la 1re
  // rencontre officielle et matchs amicaux de la préparation, mêmes formules que la carrière (saison 1).
@@ -127,12 +136,12 @@ function factory(){
  // ------------------------------------------------------------ internationaux de la tournée d'été
  const factsOf=id=>typeof nativeFacts!=='undefined'?nativeFacts.source(id):null;
  let tourMemo=null;
- function tourists(s){
-  const key=s.season+':'+s.round+':'+(s.preseason?.today||'')+':'+(s.national?.career?.callups||[]).map(c=>c.nation+c.through+(c.playerIds?.length||0)).join(',');
+ function tourists(s,season=s.season){
+  const key=season+':'+s.round+':'+(s.preseason?.today||'')+':'+(s.national?.career?.callups||[]).map(c=>c.nation+c.through+(c.playerIds?.length||0)).join(',');
   if(tourMemo&&tourMemo.s===s&&tourMemo.key===key)return tourMemo.map;
-  const map=touristsNow(s);tourMemo={s,key,map};return map;
+  const map=touristsNow(s,year(season));tourMemo={s,key,map};return map;
  }
- function touristsNow(s){
+ function touristsNow(s,summer){
   const byNation=new Map();
   for(const c of s.clubs)for(const p of c.players){
    const f=factsOf(p.id),nation=f?.seniorNation;
@@ -143,7 +152,7 @@ function factory(){
   // Une fenêtre de tests déjà convoquée (carrière internationale, « Absences internationales ») qui se
   // termine après la date de retour des congés repousse le retour au lendemain de la fenêtre : un
   // international ne rejoint pas son club tant que sa sélection joue. Source unique des dates de retour.
-  const lo=dayOf(year(s)+'-07-01'),hi=dayOf(year(s)+'-09-15'),campBack=new Map(),campNation=new Map();
+  const lo=dayOf(summer+'-07-01'),hi=dayOf(summer+'-09-15'),campBack=new Map(),campNation=new Map();
   for(const camp of s.national?.career?.callups||[]){
    const through=typeof camp.through==='string'?dayOf(camp.through):NaN;
    if(!(through>=lo&&through<=hi)||!Array.isArray(camp.playerIds))continue;
@@ -152,7 +161,7 @@ function factory(){
   const out=new Map();
   for(const [nation,players]of byNation){
    players.sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:a.id>b.id?1:0));
-   const back=nextMonday(dayOf(year(s)+'-'+(NC.has(nation)?TOUR_END.nc:TOUR_END.other))+REST_DAYS);
+   const back=nextMonday(dayOf(summer+'-'+(NC.has(nation)?TOUR_END.nc:TOUR_END.other))+REST_DAYS);
    for(const p of players.slice(0,SQUAD))out.set(p.id,{nation,back:Math.max(back,campBack.has(p.id)?nextMonday(campBack.get(p.id)):0)});
   }
   // Convoqués hors des 32 retenus par nation : ils reviennent aussi au lendemain de leur fenêtre.
@@ -204,11 +213,13 @@ function factory(){
   const def=clubDefault(s,id);if(!def)return null;
   return own&&st.choice!==null?fmMonday(s,id)-st.choice*WEEK:def.day;
  }
- function buildClub(s,id,tour,st){
-  const fm=fmMonday(s,id),first=fmDay(s,id),rep=decide(s,id,st);if(fm===null||rep===null)return null;
-  const p=profile(s,id),weeks=(first-rep)/WEEK,e=clamp((fm-rep)/WEEK-p.ref,-4,3);
+ function buildClub(s,id,tour,st,calendar=null){
+  const first=calendar?.first??fmDay(s,id),fm=calendar?.fm??fmMonday(s,id);
+  const rep=calendar?(st.choice===null?calendar.def.day:fm-st.choice*WEEK):decide(s,id,st);
+  if(fm===null||rep===null)return null;
+  const ref=calendar?.ref??profile(s,id).ref,weeks=(first-rep)/WEEK,e=clamp((fm-rep)/WEEK-ref,-4,3);
   const players=s.clubs[id].players,away=players.filter(x=>tour.get(x.id)&&tour.get(x.id).back>rep);
-  const top=[...players].sort((a,b)=>b.rating-a.rating).slice(0,15),absentTop=top.filter(x=>{const t=tour.get(x.id);return t&&(fm-Math.max(rep,t.back))/WEEK<p.ref-2;}).length;
+  const top=[...players].sort((a,b)=>b.rating-a.rating).slice(0,15),absentTop=top.filter(x=>{const t=tour.get(x.id);return t&&(fm-Math.max(rep,t.back))/WEEK<ref-2;}).length;
   const fx=adjust(effectsFor(round1(e),absentTop/15),mods(s,id,st));fx.friendlies=friendliesFor(weeks);
   return {id,rep,fm,first,weeks:round1(weeks),e:round1(e),away:away.length,absentTop,fx};
  }
@@ -266,8 +277,7 @@ function factory(){
   return false;
  }
  const weekSeen=new WeakMap();
- function suggestYouth(s,id,tour){
-  const def=decide(s,id,s.reprise);
+ function suggestYouth(s,id,tour,def=decide(s,id,s.reprise)){
   const away=s.clubs[id].players.filter(p=>tour.get(p.id)&&tour.get(p.id).back>(def??0)).length;
   return youthCandidates(s,id).slice(0,clamp(away,2,YOUTH_MAX));
  }
@@ -278,7 +288,11 @@ function factory(){
   applyDue(s);
  }
  function pending(s){return active(s)&&s.reprise&&P()?.pending(s)?s.preseason:null;}
- function today(s){const p=pending(s);return p?dayOf(p.today):dayOf(W().calendarToday(s));}
+ function today(s){
+  const p=pending(s);if(p)return dayOf(p.today);
+  const club=dayOf(W().calendarToday(s)),off=s.phase==='ended'&&s.national?.career?.date;
+  return off?Math.max(club,dayOf(off)):club;
+ }
 
  // ------------------------------------------------------------ décisions de la préparation
  // Jours dus de la saison en cours (club du manager) : programme des amicaux le jour de la reprise,
@@ -415,8 +429,8 @@ function factory(){
   return [...new Set(out.filter(d=>d<row.first))];
  }
  // Recette nette des amicaux du club du manager (arrondie au millier ; 0 pour le programme équilibré).
- function receiptsFor(s,friendlies,m){
-  const base=RECEIPT[leagueOf(s,s.club)]??20000;
+ function receiptsFor(league,friendlies,m){
+  const base=RECEIPT[league]??20000;
   return Math.round(friendlies*base*m.receipts/1000)*1000;
  }
  function playYouth(s,id,row,ids,factor=1){
@@ -451,7 +465,7 @@ function factory(){
   const ids=id===s.club&&st.youth!==null?st.youth:suggestYouth(s,id,tourists(s)).map(p=>p.id);
   const youth=playYouth(s,id,row,ids,m.youth);
   if(id===s.club){
-   const receipts=receiptsFor(s,fx.friendlies,m);
+   const receipts=receiptsFor(leagueOf(s,s.club),fx.friendlies,m);
    if(receipts&&typeof ledgerEntry==='function')ledgerEntry(receipts>0?'Recettes des matchs amicaux':'Frais de déplacement des matchs amicaux',receipts);
    const choices=Object.fromEntries(DECISION_KEYS.map(k=>{const v=st[DECISIONS[k].field];return [k,v?{id:v.id,staff:v.staff}:null];}));
    st.report={season:s.season,date:iso(row.rep),weeks:row.weeks,friendlies:fx.friendlies,effects:fx,youth,auto,choices,receipts};
@@ -526,27 +540,82 @@ function factory(){
   if(st.season===s.season&&st.plan){const r=planClub(st,s.club);if(r&&!r[4]&&r[1]>today(s))return s.season;}
   return null;
  }
- // Lundis proposés pour la saison visée (saison suivante : même écart à la 1re journée).
- function targetOptions(s){
-  const t=target(s);if(t===null)return [];
-  if(t===s.season)return options(s,s.club,today(s)).map(d=>({day:d,weeks:(fmMonday(s,s.club)-d)/WEEK}));
-  const p=profile(s,s.club),fm=fmMonday(s,s.club)+364,out=[];
-  for(let w=p.ref+3;w>=Math.max(2,p.ref-3);w--)out.push({day:fm-w*WEEK,weeks:w});
+ // Lundis proposés pour la saison visée, selon la première journée de sa division.
+ function targetOptions(s,t=target(s),calendar=null,floor=today(s)){
+  if(t===null)return [];
+  if(t===s.season)return options(s,s.club,floor).map(d=>({day:d,weeks:(fmMonday(s,s.club)-d)/WEEK}));
+  calendar??=upcomingCalendar(s);
+  if(!calendar)return [];
+  const {ref,fm}=calendar,out=[];
+  for(let w=ref+3;w>=Math.max(2,ref-3);w--){const day=fm-w*WEEK;if(day>=floor)out.push({day,weeks:w});}
   return out;
  }
- function choose(s,payload){
+ // Si la date habituelle est déjà passée, retenir le premier lundi encore possible.
+ // Une décision de la saison visée, déjà sauvegardée, garde toujours sa durée.
+ function nextDefault(s,calendar){
+  if(!calendar)return undefined;
+  if(calendar.def.day>=today(s))return null;
+  return targetOptions(s,s.season+1,calendar)[0]?.weeks;
+ }
+ // En quittant le jour de la reprise, ou à la bascule, le défaut devient une décision acquise.
+ function retainNextDefault(s,leavingDay=false){
+  const st=s?.reprise;if(!active(s)||!hasClub(s)||!st||s.phase!=='ended'||st.season===s.season+1)return;
+  // Ligne d'un journal de la base (worker, rejeu) : ni date figée en quittant le jour, ni défaut acquis ;
+  // une décision de la saison suivante la visait avec la date habituelle, comme dans la base.
+  if(g.nativeRepriseHistorique===true){if(leavingDay)return;retarget(st,s.season+1);st.choice=null;st.youth=null;return true;}
+  const calendar=upcomingCalendar(s);if(!calendar)return;
+  // Une ancienne partie peut avoir déjà vécu tous les lundis sans décision explicite :
+  // sa préparation suivait alors l'habitude du club. Aucun nouveau choix n'est offert.
+  const choice=nextDefault(s,calendar)??null;
+  const day=choice===null?calendar.def.day:calendar.fm-choice*WEEK;
+  if(leavingDay&&day>today(s))return;
+  retarget(st,s.season+1);st.choice=choice;st.youth=null;
+  return true;
+ }
+ function habitualWeeks(s){
+  const def=clubDefault(s,s.club);
+  return def?(fmMonday(s,s.club)-def.day)/WEEK:null;
+ }
+ function journalChoice(s){
+  if(s.reprise.choice!==null)return {repriseWeeks:s.reprise.choice};
+  // En saison 1 le club peut reprendre en milieu de semaine. Garder à la fois
+  // la durée exacte et le choix de l'habitude (null dans les sauvegardes).
+  return {repriseWeeks:habitualWeeks(s),repriseHabitual:true};
+ }
+ function choose(s,payload,replay){
   const st=s.reprise;if(!active(s)||!st)throw Error('Reprise indisponible.');
   const t=target(s);if(t===null)throw Error('La date de reprise ne peut plus être modifiée.');
-  if(payload?.habitual===true&&Object.keys(payload).length===1){
-   if(t!==st.season){retarget(st,t);st.youth=null;}
-   st.choice=null;
+  const habitual=payload?.habitual===true&&Object.keys(payload).length===1;
+  let choice=null;
+  if(replay&&Object.hasOwn(replay,'repriseWeeks')){
+   const weeks=replay.repriseWeeks;
+   const automatic=replay.repriseHabitual===true;
+   const valid=automatic?t===s.season&&weeks===habitualWeeks(s):weeks===null||int(weeks,1,18);
+   if(!valid||(!habitual&&!date(payload?.date)))throw Error('Date de reprise non proposée.');
+   choice=automatic?null:weeks;
+  }else if(habitual){
+   if(!replay&&t!==s.season){
+    const calendar=upcomingCalendar(s);
+    choice=nextDefault(s,calendar);
+    if(choice===undefined)throw Error('Date de reprise non proposée.');
+    choice??=(calendar.fm-calendar.def.day)/WEEK;
+   }else if(!replay&&clubDefault(s,s.club)?.day<today(s))throw Error('Date de reprise non proposée.');
   }else{
    const day=typeof payload?.date==='string'&&date(payload.date)?dayOf(payload.date):NaN;
-   const pick=targetOptions(s).find(o=>o.day===day);if(!pick)throw Error('Date de reprise non proposée.');
-   if(t!==st.season){retarget(st,t);st.youth=null;}
+   // Deux versions ont écrit la date seule. Le calcul historique est prioritaire pour
+   // les dates communes. Un lundi propre au calendrier suivant l'identifie sans ambiguïté.
+   let pick;
+   if(replay&&t!==s.season){
+    const ancien={ref:profile(s,s.club).ref,fm:fmMonday(s,s.club)+364};
+    pick=targetOptions(s,t,ancien,-Infinity).find(o=>o.day===day);
+   }
+   pick??=targetOptions(s,t,null,replay?-Infinity:today(s)).find(o=>o.day===day);
+   if(!pick)throw Error('Date de reprise non proposée.');
    const def=t===s.season?clubDefault(s,s.club):null;
-   st.choice=def&&def.day===day?null:Number.isInteger(pick.weeks)?pick.weeks:null;
+   choice=def&&def.day===day?null:Number.isInteger(pick.weeks)?pick.weeks:null;
   }
+  if(t!==st.season){retarget(st,t);st.youth=null;}
+  st.choice=choice;
   if(t===s.season&&st.plan)replan(s);
   return {reprise:{choice:st.choice}};
  }
@@ -559,11 +628,11 @@ function factory(){
  function youth(s,payload){
   const st=s.reprise;if(!active(s)||!st)throw Error('Reprise indisponible.');
   const t=target(s);if(t===null)throw Error('Le groupe de préparation est déjà constitué.');
-  if(t!==st.season){retarget(st,t);st.choice=null;}
   const ids=payload?.playerIds;
   if(!Array.isArray(ids)||ids.length>YOUTH_MAX||new Set(ids).size!==ids.length)throw Error(`Convoque au plus ${YOUTH_MAX} jeunes.`);
   const allowed=new Set(youthCandidates(s,s.club).map(p=>p.id));
   if(!ids.every(id=>allowed.has(id)))throw Error('Jeune non convocable (Espoirs et -18 de 17 ans, valides).');
+  if(t!==st.season&&!retainNextDefault(s))throw Error('Le groupe de préparation est déjà constitué.');
   st.youth=ids.slice();return {reprise:{youth:st.youth.length}};
  }
  function advanceTo(s,payload){
@@ -582,52 +651,58 @@ function factory(){
   const d=DECISIONS[payload.decision],staff=payload.option==='staff',id=staff?PRUDENT:payload.option;
   if(!Object.hasOwn(d.options,id))throw Error('Option de préparation inconnue.');
   const t=target(s),next=t!==null&&t!==s.season;
-  if(next){if(t!==st.season){retarget(st,t);st.choice=null;st.youth=null;}st[d.field]={id,staff};return {reprise:{[payload.decision]:id}};}
+  if(next){
+   if(t!==st.season&&!retainNextDefault(s))throw Error('Cette décision de préparation est déjà arrêtée.');
+   st[d.field]={id,staff};return {reprise:{[payload.decision]:id}};
+  }
   const days=dueDays(s);
   if(!days||today(s)>days[payload.decision])throw Error('Cette décision de préparation est déjà arrêtée.');
   record(s,payload.decision,id,staff);
   return {reprise:{[payload.decision]:id}};
  }
- function execute(command,payload){
+ function execute(command,payload,replay){
   const s=S;
   if(command==='reprise_decide')return decideCommand(s,payload);
-  if(command==='reprise_choose')return choose(s,payload);
+  if(command==='reprise_choose')return choose(s,payload,replay);
   if(command==='reprise_youth')return youth(s,payload);
   if(command==='reprise_advance')return advanceTo(s,payload);
   throw Error('Commande de reprise inconnue.');
  }
 
  // ------------------------------------------------------------ projection
- function gabi(s,away,options,def,shift){
-  const share=away.length/Math.max(1,s.clubs[s.club].players.length),ref=profile(s,s.club).ref,fm=fmMonday(s,s.club);
+ function gabi(away,size,options,def,fm,ref,finalShift){
+  const share=away.length/Math.max(1,size);
   const weeks=d=>(fm-d)/WEEK;let pick=def,text='La date habituelle du club laisse une préparation équilibrée.';
-  if(finalist(s,s.club)&&!shift||shift&&s.worldMode.leagues[leagueOf(s,s.club)]?.finalist!==undefined&&[s.worldMode.leagues[leagueOf(s,s.club)].champion,s.worldMode.leagues[leagueOf(s,s.club)].finalist].includes(s.club)){
+  if(finalShift){
    pick=options.find(d=>weeks(d)<=ref-1)??def;text='Après une saison allée jusqu’en finale, les organismes ont besoin d’une semaine de plus : reprenons un peu plus tard.';}
   else if(share>=.2){pick=options.find(d=>weeks(d)<=ref-1)??def;text=`${away.length} internationaux rentrent de tournée plus tard : inutile de reprendre très tôt sans eux. Complétons le groupe avec des jeunes du centre, ils joueront les amicaux.`;}
   else if(share<.08){pick=options.find(d=>weeks(d)<=ref+2)??def;text='Peu d’internationaux en tournée : reprendre tôt construit les automatismes sans priver le groupe de ses cadres. Attention à la fraîcheur en fin de saison.';}
-  return {date:iso(pick+shift),weeks:weeks(pick),text};
+  return {date:iso(pick),weeks:weeks(pick),text};
  }
  function project(){
   const s=typeof S==='undefined'?null:S;
   if(!active(s)||!hasClub(s)||!s.reprise)return {available:false};
-  const st=s.reprise,now=today(s),tour=tourists(s),t=target(s),next=t!==null&&t!==s.season;
-  const shift=next?364:0,def=clubDefault(s,s.club),fm=fmDay(s,s.club),fmM=fmMonday(s,s.club),ref=profile(s,s.club).ref;
+  const st=s.reprise,now=today(s),t=target(s),next=t!==null&&t!==s.season;
+  const calendar=next?upcomingCalendar(s):null;
+  if(next&&!calendar)return {available:false};
+  const tour=tourists(s,t??s.season),def=calendar?.def??clubDefault(s,s.club),fm=calendar?.first??fmDay(s,s.club),fmM=calendar?.fm??fmMonday(s,s.club);
+  const league=calendar?.league??leagueOf(s,s.club),ref=profileFor(league).ref;
   const mine=k=>next?(st.season===t?st[k]??null:null):st[k]??null;
-  const own={...st,season:s.season,choice:mine('choice'),program:mine('program'),camp:mine('camp')};
-  const chosen=decide(s,s.club,own);
-  const rowFor=choice=>buildClub(s,s.club,tour,{...own,choice});
-  const describe=o=>{const row=rowFor(def&&def.day===o.day-shift?null:o.weeks);return {date:iso(o.day),weeks:round1((fmM+shift-o.day)/WEEK+(fm-fmM)/WEEK),habitual:!next&&def?.day===o.day,friendlies:row.fx.friendlies,effects:row.fx,away:row.away};};
-  const club=s.clubs[s.club],away=club.players.filter(p=>tour.get(p.id)&&tour.get(p.id).back>chosen).map(p=>{const x=tour.get(p.id);return {id:p.id,name:p.name,pos:p.pos,rating:p.rating,nation:x.nation,returnDate:iso(x.back+shift),weeks:round1((fm-Math.max(x.back,chosen))/WEEK),status:now<x.back+shift?'en congés · retour le '+iso(x.back+shift):'de retour'};}).sort((a,b)=>a.returnDate.localeCompare(b.returnDate)||b.rating-a.rating);
-  const candidates=youthCandidates(s,s.club),suggested=suggestYouth(s,s.club,tour).map(p=>p.id);
-  const row=rowFor(own.choice),selected=(own.season===st.season&&!next||st.season===t)&&st.youth!==null?st.youth:suggested;
-  const opts=targetOptions(s);
-  return {available:true,start:st.start,season:t??st.season,nextSeason:next,today:pending(s)?.today??null,calendarToday:iso(now),auto:st.auto,editable:t!==null,
-   club:{date:chosen===null?null:iso(chosen+shift),habitual:def?iso(def.day+shift):null,real:!!def?.real&&!next,finalShift:!!def?.finalShift,firstMatch:fm===null?null:iso(fm+shift),reference:ref,weeks:row?.weeks??null,friendlies:row?friendlyDates(row).map(d=>iso(d+shift)):[],effects:row?.fx??null},
+  const own={...st,season:s.season,choice:next&&st.season!==t?nextDefault(s,calendar):mine('choice'),program:mine('program'),camp:mine('camp')};
+  const rowFor=choice=>buildClub(s,s.club,tour,{...own,choice},calendar);
+  const row=own.choice===undefined?null:rowFor(own.choice),chosen=row?.rep??null;
+  const describe=o=>{const row=rowFor(def?.day===o.day?null:o.weeks);return {date:iso(o.day),weeks:round1((fm-o.day)/WEEK),habitual:!next&&def?.day===o.day,friendlies:row.fx.friendlies,effects:row.fx,away:row.away};};
+  const club=s.clubs[s.club],away=club.players.filter(p=>tour.get(p.id)&&tour.get(p.id).back>chosen).map(p=>{const x=tour.get(p.id);return {id:p.id,name:p.name,pos:p.pos,rating:p.rating,nation:x.nation,returnDate:iso(x.back),weeks:round1((fm-Math.max(x.back,chosen))/WEEK),status:now<x.back?'en congés · retour le '+iso(x.back):'de retour'};}).sort((a,b)=>a.returnDate.localeCompare(b.returnDate)||b.rating-a.rating);
+  const candidates=youthCandidates(s,s.club),suggested=suggestYouth(s,s.club,tour,next?chosen:undefined).map(p=>p.id);
+  const selected=(own.season===st.season&&!next||st.season===t)&&st.youth!==null?st.youth:suggested;
+  const opts=targetOptions(s,t,calendar);
+  return {available:true,start:st.start,season:t??st.season,nextSeason:next,today:pending(s)?.today??null,calendarToday:iso(now),auto:st.auto,editable:t!==null&&(!next||opts.length>0),
+   club:{date:chosen===null?null:iso(chosen),habitual:def?iso(def.day):null,real:!!def?.real,finalShift:!!def?.finalShift,firstMatch:fm===null?null:iso(fm),reference:ref,weeks:row?.weeks??null,friendlies:row?friendlyDates(row).map(iso):[],effects:row?.fx??null},
    options:opts.map(describe),internationals:away,
    group:{total:club.players.length,atReprise:club.players.length-away.length,youth:selected.length},
    youth:{max:YOUTH_MAX,selected:selected.slice(),staff:st.youth===null,suggested,candidates:candidates.slice(0,16).map(p=>({id:p.id,name:p.name,pos:p.pos,age:p.age,rating:p.rating,potential:p.dev?.potential??null}))},
-   advice:def&&opts.length?gabi(s,away,opts.map(o=>o.day-shift),chosen??def.day,shift):null,
-   decisions:row&&chosen!==null?projectDecisions(s,{t,next,shift,own,row,chosen,now,away:away.length,youth:selected.length}):[],
+   advice:def&&opts.length?gabi(away,club.players.length,opts.map(o=>o.day),opts.some(o=>o.day===chosen)?chosen:opts[0].day,fmM,ref,def.finalShift):null,
+   decisions:row&&chosen!==null?projectDecisions(s,{t,next,league,own,row,chosen,now,away:away.length,youth:selected.length}):[],
    due:due(s),
    report:st.report?JSON.parse(JSON.stringify(st.report)):null,history:st.history.slice()};
  }
@@ -662,11 +737,11 @@ function factory(){
  function projectDecisions(s,ctx){
   const st=s.reprise,days=ctx.next?null:dueDays(s),base=effectsFor(ctx.row.e,(ctx.row.absentTop||0)/15),n=ctx.row.fx.friendlies;
   return DECISION_KEYS.map(k=>{
-   const d=DECISIONS[k],dueDay=ctx.next?ctx.chosen+ctx.shift+(k==='stage'?WEEK:0):days?.[k]??null;
+   const d=DECISIONS[k],dueDay=ctx.next?ctx.chosen+(k==='stage'?WEEK:0):days?.[k]??null;
    const value=ctx.own[d.field]??null,editable=ctx.next?ctx.t!==null:dueDay!==null&&ctx.now<=dueDay;
    return {key:k,title:d.title,due:dueDay===null?null:iso(dueDay),editable,selected:value?value.id:null,staff:!!value?.staff,
     pending:value===null&&editable,friendlies:n,
-    options:Object.entries(d.options).map(([id,o])=>{const receipts=receiptsFor(s,n,{receipts:o.receipts});
+    options:Object.entries(d.options).map(([id,o])=>{const receipts=receiptsFor(ctx.league,n,{receipts:o.receipts});
      return {id,label:o.label,detail:o.detail,prudent:id===PRUDENT,receipts,summary:summary(o,receipts),
       effects:{conditionGap:o.gap,injuryRisk:o.risk,fatigue:o.fatigue,automatismes:o.auto,morale:o.morale,cohesion:o.cohesion,youth:o.youth}};}),
     advice:advise(s,k,base,ctx)};
@@ -711,19 +786,19 @@ function factory(){
   // Nouvelle saison : la décision prise en fin de saison s'applique, sinon la date habituelle.
   wrap('advanceSeason',()=>{const s=live();if(!s)return;const st=s.reprise;
    const keep=st.season===s.season;st.season=s.season;st.auto=false;if(!keep){st.choice=null;st.youth=null;st.program=null;st.camp=null;}if(Array.isArray(st.notes))st.notes=[];
-   handover(s);});
+   handover(s);},()=>retainNextDefault(live()));
   return true;
  }
  // Internationaux du club encore en tournée ou en congés à la date de la carrière : même liste et mêmes dates
  // de retour que le panneau « La reprise » ; le panneau « Absences internationales » de la Préparation les lit ici.
  function absentees(s){
   if(!active(s)||!s.reprise||!s.clubs?.[s.club])return [];
-  const now=today(s),t=target(s),shift=t!==null&&t!==s.season?364:0,tour=tourists(s);
-  return s.clubs[s.club].players.filter(p=>tour.get(p.id)&&tour.get(p.id).back+shift>now).map(p=>{const x=tour.get(p.id);
-   return {id:p.id,name:p.name,pos:p.pos,nation:x.nation,from:iso(dayOf(year(s)+'-'+(NC.has(x.nation)?'07-04':'06-27'))+shift),through:iso(x.back+shift-1),returnDate:iso(x.back+shift)};
+  const now=today(s),season=target(s)??s.season,tour=tourists(s,season);
+  return s.clubs[s.club].players.filter(p=>tour.get(p.id)&&tour.get(p.id).back>now).map(p=>{const x=tour.get(p.id);
+   return {id:p.id,name:p.name,pos:p.pos,nation:x.nation,from:iso(dayOf(year(season)+'-'+(NC.has(x.nation)?'07-04':'06-27'))),through:iso(x.back-1),returnDate:iso(x.back)};
   }).sort((a,b)=>a.returnDate.localeCompare(b.returnDate)||(a.id<b.id?-1:1));
  }
- const api=Object.freeze({create,sync,pending,today,project,absentees,validate,creation,preview,handover,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief});
+ const api=Object.freeze({create,sync,pending,today,project,absentees,validate,creation,preview,handover,retainNextDefault,journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief});
  g.CDReprise=api;
  return {project,validate,execute,installHooks,create,sync,pending,creation};
 }

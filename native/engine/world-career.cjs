@@ -235,6 +235,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    }
   }
  }
+ const nextPartition=previous=>Object.fromEntries(IDS.map(id=>[id,(previous.nationale?.movement?.[id]||previous.movement?.[id]||previous.japan?.movement?.[id]||previous.leagues[id].members).slice()]));
  function annualResult(y){
   return {
    season:y.season,standings:y.standings,
@@ -243,7 +244,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   };
  }
  function newSeason(s,initial=false,dailyCalendar=false){
-  const old=s.worldMode,previous=initial?null:old,partition=initial?Object.fromEntries(IDS.map(id=>[id,REG.clubs.filter(c=>c.leagueId===id).map(c=>c.id)])):Object.fromEntries(IDS.map(id=>[id,(previous.nationale?.movement?.[id]||previous.movement?.[id]||previous.japan?.movement?.[id]||previous.leagues[id].members).slice()]));
+  const old=s.worldMode,previous=initial?null:old,partition=initial?Object.fromEntries(IDS.map(id=>[id,REG.clubs.filter(c=>c.leagueId===id).map(c=>c.id)])):nextPartition(previous);
   const previousTables=initial?{}:Object.fromEntries(IDS.map(id=>[id,rows(s,id,s.season-1)]));
   const priorChallengeDraw=previous?.qualification?.challengeDrawPolicy?{policy:previous.qualification.challengeDrawPolicy,startSeason:previous.qualification.challengeDrawStartSeason,order:previous.qualification.drawOrders.challenge}:null;
   const yearbook=initial?[]:previous.yearbook.concat({season:s.season-1,...(priorChallengeDraw?{challengeDraw:copy(priorChallengeDraw)}:{}),standings:Object.fromEntries(IDS.map(id=>[id,previousTables[id].map(c=>c.clubId)])),champions:Object.fromEntries(IDS.map(id=>[id,previous.leagues[id].champion])),finalists:Object.fromEntries(IDS.map(id=>[id,previous.leagues[id].finalist])),movement:copy(previous.movement),europe:copy(previous.europe||{}),draws:copy(previous.draws),...(JP?{japan:{...copy(previous.japan),members:Object.fromEntries(JP.leagues.map(id=>[id,previous.leagues[id].members.slice()]))}}:{}),...(N?{nationale:{...copy(previous.nationale),members:frenchMembers(previous)}}:{}),...(CH?{champ:champBoundary()}: {})});
@@ -270,17 +271,39 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
     kickoffLocal,kickoffSource:published?'published':'simulated-not-official',timezone:'Europe/Paris'};
   })];
  }));
+ function domesticFixtures(s,competitionId,members,clubs,legacyCalendar=false){
+  const season=japanYear(s);
+  if(competitionId==='srp')return SRP.calendarFixtures({clubs:members.map(id=>clubs[id]),season:srpSeason(s),...srpOptions});
+  if(champLeague(competitionId))return CH.calendarFixtures({clubs:members,...champOptions(s)});
+  if(nationallyMutable(competitionId))return N.calendarFixtures({clubs:members,...nationaleOptions(s)});
+  if(japanLeague(competitionId))return JP.regular({id:competitionId,members,year:season,anchor:japanAnchor(s)});
+  return C.regularFixtures({clubs:members.map(id=>clubs[id]),competitionId,season,startDate:day(s,0),excludedWeeks:C.europeanWeeks({season}),legacyCalendar,initialFixtures:s.season===1?((lnrOpening(s)?lnrRegular[competitionId]:undefined)??REG.initialFixtures?.[competitionId]):undefined});
+ }
+ // Les divisions éligibles à l'Europe ouvrent avant les poules. Le premier match est donc connu
+ // dès que les mouvements de division sont arrêtés, sans avancer le tirage ni la carrière.
+ const nextCalendars=new Map();
+ function nextClubCalendar(s,id=s.club){
+  const partition=nextPartition(s.worldMode),league=IDS.find(key=>partition[key].includes(id));
+  if(!league)return null;
+  const season=s.season+1,members=partition[league],key=JSON.stringify([season,members]);
+  let calendar=nextCalendars.get(league);
+  if(calendar?.key!==key){
+   const dates=new Map();
+   for(const f of domesticFixtures({season,worldMode:{}},league,members,currentClubs(s,partition))){
+    for(const club of [f.homeId,f.awayId]){
+     if(!dates.has(club)||f.date<dates.get(club))dates.set(club,f.date);
+    }
+   }
+   calendar={key,dates};nextCalendars.set(league,calendar);
+  }
+  const date=calendar.dates.get(id);
+  return date===undefined?null:{league,date};
+ }
  const baseCache=new Map();
  function baseFixtures(s,partition,pools,legacyCalendar=false){
   const key=JSON.stringify([s.season,lnrOpening(s),partition,pools,legacyCalendar]);if(baseCache.has(key))return baseCache.get(key);
-  const season=2026+s.season-1,excludedWeeks=C.europeanWeeks({season}),clubs=currentClubs(s,partition),fixtures=[];
-  for(const competitionId of IDS){
-   const participants=partition[competitionId].map(id=>clubs[id]);
-   const rounds=competitionId==='srp'
-    ?SRP.calendarFixtures({clubs:participants,season:srpSeason(s),...srpOptions})
-    :champLeague(competitionId)?CH.calendarFixtures({clubs:partition[competitionId],...champOptions(s)}):nationallyMutable(competitionId)?N.calendarFixtures({clubs:partition[competitionId],...nationaleOptions(s)}):japanLeague(competitionId)?JP.regular({id:competitionId,members:partition[competitionId],year:japanYear(s),anchor:japanAnchor(s)}):C.regularFixtures({clubs:participants,competitionId,season,startDate:day(s,0),excludedWeeks,legacyCalendar,initialFixtures:s.season===1?((lnrOpening(s)?lnrRegular[competitionId]:undefined)??REG.initialFixtures?.[competitionId]):undefined});
-   fixtures.push(...rounds);
-  }
+  const season=japanYear(s),clubs=currentClubs(s,partition),fixtures=[];
+  for(const competitionId of IDS)fixtures.push(...domesticFixtures(s,competitionId,partition[competitionId],clubs,legacyCalendar));
   for(const competitionId of ['champions','challenge']){
    const groups=pools[competitionId];fixtures.push(...C.poolStage({clubs:groups.flat().map(id=>clubs[id]),pools:groups,competitionId,season,initialFixtures:s.season===1?REG.initialFixtures?.[competitionId]:undefined}).map(f=>({...f,phase:'pool'})));
   }
@@ -701,6 +724,12 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  }
  function advance(){
   check(active(S)&&S.phase==='ended'&&!S.live,'termine la saison avant l’intersaison.');
+  // Le compteur est hebdomadaire. Garder le reliquat par joueur avant son vieillissement et les mutations.
+  const soins=new Map();
+  if(edition.mode==='world-champ'){
+   const semaines=Math.floor((Date.parse(nextOpening(S))-Date.parse(calendarToday(S)))/604800000);
+   for(const c of S.clubs)for(const p of c.players)if(p.injury>semaines)soins.set(p.id,p.injury-semaines);
+  }
   // Bilan de la saison (classement, réputation) d'abord, comme avant ; puis le verdict A2R, avant la clôture des comptes.
   worldEndSeason();careerSeasonEnd();closeIndividualObjectivesSeason();
   if(typeof budgetCapturerCreditsAcademie==='function')budgetCapturerCreditsAcademie();
@@ -709,8 +738,10 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   worldPrepareRenewalLiquidity();settleContracts();
   // Build next year's entrants before clearing the results they are based on.
   S.season++;newSeason(S);nativeSystems.domain('clubSheet').archiverConfrontations(S);S.history=[];S.lastReport=null;S.ending=null;S.trained=false;
-  for(const c of S.clubs){c.points=c.played=c.won=c.drawn=c.lost=c.pf=c.pa=c.bonus=0;c.form=[];c.morale=75;for(const p of c.players){p.condition=100;p.injury=0;p.managerLoad={minutes:0,streak:0};if(p.physicalLoad)p.physicalLoad.fatigue=0;}}
-  ledgerEntry('Financement de début de saison',2500000);worldNewSeason(true);S.morale=75;beginDevelopmentSeason();resetSatisfactionSeason();v39SeasonReset();careerSeasonStart();feuilleDepart(true);refreshMarket();managerMobilityOnSeasonStart();trimHistories(S);news('Une nouvelle saison commence. Le prochain objectif est devant nous.');save();
+  for(const c of S.clubs){c.points=c.played=c.won=c.drawn=c.lost=c.pf=c.pa=c.bonus=0;c.form=[];c.morale=75;for(const p of c.players){p.condition=100;p.injury=soins.get(p.id)??0;p.managerLoad={minutes:0,streak:0};if(p.physicalLoad)p.physicalLoad.fatigue=0;}}
+  ledgerEntry('Financement de début de saison',2500000);worldNewSeason(true);S.morale=75;beginDevelopmentSeason();resetSatisfactionSeason();v39SeasonReset();careerSeasonStart();feuilleDepart(true);refreshMarket();managerMobilityOnSeasonStart();
+  if(soins.size)nativeSystems.domain('blessuresSaison').reporter(S);
+  trimHistories(S);news('Une nouvelle saison commence. Le prochain objectif est devant nous.');save();
  }
  // Fiches de progression : plusieurs milliers de joueurs gérés gagnent une ligne par
  // saison (environ 1,7 Mo et 100 000 nœuds par an pour 116 clubs, jusqu'à douze
@@ -952,5 +983,5 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   };
  }
  // Aliases prevent named inner functions shadowing the globals they replace.
- return Object.freeze({active,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewFixtures,leagueId,ranked:worldRanked,rows,cupTables,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,label:worldLabel,context,start,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
+ return Object.freeze({active,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,label:worldLabel,context,start,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
 };

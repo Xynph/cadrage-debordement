@@ -40,6 +40,11 @@ const chanceFor = gap => gap >= 5 ? 'elevees' : gap >= -5 ? 'moyennes' : 'faible
 const pick = offer => Object.fromEntries(frozenFields.map(field => [field,offer[field]]));
 
 // Expression VM : joueurs de tous les clubs tels que les sélections les voient.
+// Seule source de la règle d'attente de la réouverture (sélection en intersaison) : date de la sélection connue, saison
+// du club close, avant la prochaine ouverture. Pure et sans état (`finie` et `ouverture` ne sont lues que si besoin) :
+// le moteur l'appelle (attenteReouverture : saison suivante grisée, récap), et « Continuer » en reprend le texte dans
+// son signal évalué dans la VM (continuer.cjs, SIGNAL_SOURCE).
+const regleAttenteReouverture = (date, finie, ouverture) => date !== null && !!finie() && date < ouverture();
 const ROSTER = `(()=>{const liste=typeof nativeSystems!=='undefined'?nativeSystems.domain('doublons').idSet(S):new Set();return S.clubs.flatMap(club=>club.players.map(p=>({
     id:p.id,name:p.name,pos:p.pos,fam:p.fam,age:p.age,rating:p.rating,note:roleNote(p),condition:p.condition,
     ...nativePositionAptitudes.project(p),injury:p.injury,suspension:p.suspension,nationaleQualifications:p.nationaleQualifications,clubId:club.id,
@@ -58,6 +63,9 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   const worldDay = () => run('CDWorldCareer.calendarToday(S)');
   const ended = () => peek("S.phase==='ended'");
   const nextOpening = () => run('CDWorldCareer.nextOpening(S)');
+  // Saison du club close, sélection en attente de la prochaine ouverture : « saison suivante » grisée (project,
+  // canAdvanceSeason) et récap de fin de saison inaccessible, donc non calculé (season-recap.cjs). Règle : regleAttenteReouverture.
+  const attenteReouverture = (date = peek('S?.national?.career?.date??null')) => regleAttenteReouverture(date, ended, nextOpening);
   const role = profile => manager.managerRole(profile?.role);
   const isNationalOnly = () => peek('S?.national?.role?.club===false');
   // Réglage de feuille de la sélection (S.national.feuille), indépendant de celui du club (double poste). Absent : « Je fais
@@ -359,7 +367,9 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const date = profile.career.date;
     if (from !== date) throw Error('La date de carrière a changé.');
     if (offSeason && date >= nextOpening()) throw Error('Commence la saison suivante.');
-    write(advanceProfile(profile,dateAfter(date)));
+    const next = advanceProfile(profile,dateAfter(date));
+    if (offSeason) run("if(typeof CDReprise!=='undefined')CDReprise.retainNextDefault(S,true)");
+    write(next);
     return offSeason;
   }
 
@@ -468,7 +478,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     if (Array.isArray(model.international.mail)) model.international.mail = model.international.mail.map(mail => offerMail(mail,jobs));
     const { date, current, managedClub } = out;
     if (ended()) {
-      const waiting = date < nextOpening();
+      const waiting = attenteReouverture(date);
       if (waiting) model.meta.canAdvanceSeason=false;
       model.meta.calendarToday=date;
       model.meta.calendarCadence={day:(new Date(date+'T00:00:00Z').getUTCDay()+6)%7,matchReady:false,canAdvance:waiting&&!current};
@@ -661,5 +671,6 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return withTables(edition);
   }
 
-  return { initialize, validate, advance, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition };
+  return { initialize, validate, advance, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, attenteReouverture };
 };
+module.exports.regleAttenteReouverture = regleAttenteReouverture;
