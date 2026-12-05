@@ -1,0 +1,4 @@
+tests/rejeu-journal-accord.cjs
+tests/reprise-direct-journal-monde.cjs
+tests/reprise-journal-main-dettes.cjs
+tests/continuer-journal-marque-contrats.cjs

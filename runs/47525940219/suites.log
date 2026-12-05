@@ -1,0 +1,89 @@
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 5720.157056
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 5872.409068
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 4787.165009
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 9138.292418
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38023.714052
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=45.41 system_s=3.13 wall_s=38.72 cpu_pct=125% max_rss_kb=3508748
+PASS tests/rejeu-journal-accord.cjs (39 s)
+::endgroup::
+::group::tests/reprise-direct-journal-monde.cjs
+Reprise du journal en direct Monde · PASS
+CD_CPU_PROFILE suite=tests/reprise-direct-journal-monde.cjs user_s=52.73 system_s=3.00 wall_s=44.12 cpu_pct=126% max_rss_kb=2807600
+PASS tests/reprise-direct-journal-monde.cjs (44 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 11453.066288
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 6065.592717
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17525.351006
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=22.87 system_s=1.67 wall_s=18.26 cpu_pct=134% max_rss_kb=1912844
+PASS tests/reprise-journal-main-dettes.cjs (18 s)
+::endgroup::
+::group::tests/continuer-journal-marque-contrats.cjs
+TAP version 13
+# Subtest: Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+ok 1 - Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+  ---
+  duration_ms: 22308.905308
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22313.636409
+CD_CPU_PROFILE suite=tests/continuer-journal-marque-contrats.cjs user_s=26.76 system_s=1.53 wall_s=22.67 cpu_pct=124% max_rss_kb=2054612
+PASS tests/continuer-journal-marque-contrats.cjs (23 s)
+::endgroup::
