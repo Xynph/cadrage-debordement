@@ -37,7 +37,7 @@ function factory(){
   const retraite=typeof calRaisonRetraite==='function'?calRaisonRetraite(p).replace(/\.$/,''):'';
   // Demande unique (vRecrue 1, 04/12/2026) : le salaire affiché est celui que l'agent demandera à l'étape « Contrat avec
   // l'agent » ce jour-là (affaires-transferts.cjs, demandeRecrue). Ligne de journal sans marque vRecrue : actuel × 1,05.
-  const unique=!execution&&demandeUnique(),salary=unique?Math.max(1000,affairesDemandeRecrue(p)):ancienneDemande(sourceSalary);
+  const unique=!execution&&demandeUnique(),salary=unique?Math.max(1000,affairesDemandeRecrue(p,c.id)):ancienneDemande(sourceSalary);
   // Contrôles d'argent (marge A2R, plafond, provision) : sur le plus petit salaire que l'agent peut accepter (le salaire
   // actuel, plancher de la demande unique), pas sur la demande affichée ; le salaire réellement proposé est contrôlé à
   // l'étape « Contrat avec l'agent » (affaires-transferts.cjs, contrat). Demande hors marge : avertissement (salaryWarning).
@@ -62,7 +62,8 @@ function factory(){
   if(!reason&&pleine)reason=pleine;
   else if(!reason&&typeof a2rRefusRecrue==='function'&&a2rRefusRecrue(controle))reason=a2rRefusRecrue(controle);
   else if(own.cash<fee+400000)reason='Réserve de trésorerie de 400 000 € requise après indemnité';
-  else if(controle>100000)reason='La demande salariale dépasse le plafond de 100 000 € par semaine';
+  // Demande unique : au-delà du plafond seulement quand aucune durée ne tient le minimum de l'agent (offre fermée).
+  else if(controle>100000||unique&&salary>100000)reason='La demande salariale dépasse le plafond de 100 000 € par semaine';
   else if(own.cash-fee-400000<controle*Math.min(8,Math.max(0,weeks-week())))reason='Trésorerie insuffisante pour provisionner les huit prochaines semaines du nouveau salaire';
   // Budget de transferts fixé par le conseil (budget-transferts.cjs) : l'indemnité entre dans l'enveloppe.
   else if(budget&&typeof budgetTransfertsRefus==='function'&&budgetTransfertsRefus(fee,budget))reason=budgetTransfertsRefus(fee,budget);
@@ -264,6 +265,9 @@ function factory(){
   check(player&&!buyer.players.some(q=>q.id===p.playerId),'joueur indisponible');
   const q=quote(seller,player);check(q.available,q.reason);check(player.salary===p.sourceSalary&&player.contractEnd===p.contractEnd,'contrat source modifié');
   check(p.fee>=(q.clauseRequise?q.clause:typeof clauseVendeurMinimum==='function'?Math.min(q.fee,clauseVendeurMinimum(player,q.fee)):q.fee)||Number.isSafeInteger(q.clause)&&p.fee>=q.clause,'le vendeur refuse cette indemnité');check(p.salary>=q.salary,'le joueur refuse ce salaire');
+  // Demande unique (vRecrue 1) : la liste contrôle la marge sur le salaire actuel ; le salaire réellement signé la passe
+  // aussi, avant tout débit (plafond : 100 000 € ci-dessus ; provision : plus bas). Règle de main : inchangée.
+  if(demandeUnique()){const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(p.salary):'';check(!a2r,a2r);}
   check(buyer.cash-p.fee>=400000,'réserve financière insuffisante');
   const horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(p.fee):null;if(horsBudget)throw Error(horsBudget);check(buyer.cash-p.fee-400000>=p.salary*Math.min(8,Math.max(0,wageForecastWeeks(S)-week())),'provision salariale insuffisante');
   // Accord différé (calendrier-mutations.cjs) : v2 toujours (changement de saison), sinon hors période des mutations.

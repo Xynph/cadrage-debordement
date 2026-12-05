@@ -279,10 +279,13 @@ function calPreContratDevis(c,p,budget){
  // Demande unique (vRecrue 1, 04/12/2026) : le chiffre de la liste « Entre clubs » (demande d'ouverture de l'agent : plancher
  // du salaire actuel, écart de l'agent du jour, 1 000 à 100 000 €) ; ligne de journal sans marque vRecrue : askingWage seul.
  const unique=globalThis.nativeReglesRecrueJournal!==0&&typeof affairesDemandeRecrue==='function';
- const d=calPreDates(p),salary=Math.max(1000,Math.min(100000,unique?affairesDemandeRecrue(p):askingWage(p,'recruit'))),premium=nativeCalendrierMutations.prime(salary,calR());
+ const demande=unique?affairesDemandeRecrue(p,c.id):askingWage(p,'recruit');
+ const d=calPreDates(p),salary=Math.max(1000,Math.min(100000,demande)),premium=nativeCalendrierMutations.prime(salary,calR());
  const maxYears=Math.max(1,Math.min(3,careerContractYears(p)-1));
  const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(salary):'',horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(premium,budget||undefined):null;
- const blocage=a2r||horsBudget||(club().cash<premium?'Trésorerie insuffisante pour la prime.':'');
+ // Demande unique : offre fermée (aucune durée sous le plafond pour l'agent) : pas de pré-contrat au plafond non plus.
+ const plafond=unique&&demande>100000?'La demande salariale dépasse le plafond de 100 000 € par semaine.':'';
+ const blocage=plafond||a2r||horsBudget||(club().cash<premium?'Trésorerie insuffisante pour la prime.':'');
  // premiumWeeks / premiumStep : prime = arrondi supérieur(salaire × premiumWeeks, premiumStep), recalculée par l'écran.
  return {available:!blocage,reason:blocage||'',salary,premium,premiumWeeks:calR().preContrats.primeSemaines,premiumStep:calR().preContrats.arrondi,minYears:1,maxYears,arrival:d.arrivee,arrivalLabel:calDateFr(d.arrivee),
   note:'Pré-contrat : il rejoindra ton club le '+calDateFr(d.arrivee)+', sans indemnité pour '+c.name+'. Seule la prime à la signature ('+nativeVenteJoueurs.euros(premium)+') est payée maintenant, sur le budget de transferts. Pré-contrats : encore '+Math.max(0,calR().preContrats.maxParSaison-calPreSignesSaison())+' sur '+calR().preContrats.maxParSaison+' cette saison.'};

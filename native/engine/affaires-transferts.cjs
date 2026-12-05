@@ -237,6 +237,11 @@ function factory() {
   const fourchette = s.qualitesJoueurs?.mode === 'fourchette' && t && (!t.club || t.club.id !== s.club);
   const p = t?.p;
   const { suiviRecrue, ...publicAffaire } = a;
+  // Contre-demande en cours revalidée avec le seuil du jour (vRecrue 1) : la carte montre le chiffre que l'agent accepte.
+  if (a.sens === 'achat' && a.statut === 'a_traiter' && a.etape === 3 && a.agent?.demande && !regleRecrueMain()) {
+   const d = demandeCourante(a, a.libre === true ? null : p);
+   publicAffaire.agent = { ...a.agent, demande: d && !d.ferme ? d : null };
+  }
   return { ...publicAffaire, libre: a.libre === true, etapeLibelle: libelle(a), rival: rivalVue(a),
    ...(a.sens === 'achat' && a.statut === 'conclu' ? { bilan: bilanVue(s, a, suiviRecrue) } : {}),
    joueur: { id: a.playerId, nom: p?.name ?? a.nom ?? '', poste: p?.pos ?? a.poste ?? '', age: p?.age ?? a.age ?? null, note: p && !fourchette ? Math.round(Number(p.rating) || 0) : null, contratFin: p?.contractEnd ?? null },
@@ -319,11 +324,14 @@ function factory() {
  }
  // ------------------------------------------------------------------ achat : offre au club
  const ouvrirEchange = (a, e) => { a.echanges.push({ jour: jour(), ...e }); if (a.echanges.length > R().gardeEchanges) a.echanges.splice(0, a.echanges.length - R().gardeEchanges); };
+ // Offre fermée d'avance (vRecrue 1) : aucune durée ne tient le minimum de l'agent sous le plafond, rien à négocier.
+ function agentFerme(pl) { if (!regleRecrueMain() && ouvertureAgent(pl).ferme) throw Error(REFUS_PLAFOND + '.'); }
  function offrir(p) {
   const s = vm(), keys = Object.keys(p);
   if (keys.length !== 3 || typeof p.playerId !== 'string' || !entier(p.sellerId) || !entier(p.fee) || p.fee < 10000 || p.fee > 1e9) fail('offre invalide');
   const dv = IM().devisVendeur(p.playerId, p.sellerId);
   if (dv.releaseReason) throw Error(dv.releaseReason + '.');
+  agentFerme(dv.player);
   const e = etat(true), max = R().propositionsMax;
   let a = Object.values(e.affaires).find(x => x.sens === 'achat' && x.playerId === p.playerId && x.clubId === p.sellerId && x.statut === 'a_traiter');
   if (a && a.etape >= 3) fail('un accord est déjà trouvé avec le club');
@@ -360,6 +368,7 @@ function factory() {
   if (!a || a.sens !== 'achat' || a.statut !== 'a_traiter' || a.etape !== 2 || a.club.demandeMin === null) fail('aucune demande du club à accepter');
   const dv = IM().devisVendeur(a.playerId, a.clubId);
   if (dv.releaseReason) throw Error(dv.releaseReason + '.');
+  agentFerme(dv.player);
   const fee = a.club.demandeMin, hb = horsBudget(fee); if (hb) throw Error(hb);
   ouvrirEchange(a, { de: 'nous', kind: 'accord', montant: fee, unite: 'eur', verdict: 'ok', delta: null });
   if (surprendre(a, 'club', fee)) return reponse(a);
@@ -399,18 +408,45 @@ function factory() {
  // Demande d'ouverture de l'agent (étape 3) pour un joueur d'un autre club, telle que devisContrat l'annoncera ce jour :
  // affaire ouverte avec une contre-demande, sinon max(demande, minimum de la durée voulue). Lue par la liste « Entre
  // clubs » (interclub-market.cjs) et la recherche ciblée (recherche-ciblee.cjs) : le chiffre affiché est celui de l'agent.
- // Contre-demandes ouvertes (achat entre clubs, étape 3) par joueur : relues une fois par passe de la liste (recrueMemoValeur).
+ // Contre-demandes ouvertes (achat entre clubs, étape 3) par joueur ET vendeur : relues une fois par passe de la liste
+ // (recrueMemoValeur). Affaire perdue (joueur pris ailleurs, perteExterieure) ou close : ignorée.
  function contreDemandes() {
-  const lire = () => { const m = new Map(); for (const a of Object.values(etat(false).affaires)) if (a.sens === 'achat' && a.libre !== true && a.statut === 'a_traiter' && a.etape === 3 && a.agent.demande && !m.has(a.playerId)) m.set(a.playerId, a); return m; };
+  const lire = () => { const s = vm(), m = new Map(); for (const a of Object.values(etat(false).affaires)) { const k = a.playerId + ':' + a.clubId;
+   if (a.sens === 'achat' && a.libre !== true && a.statut === 'a_traiter' && a.etape === 3 && a.agent.demande && !m.has(k) && !perteExterieure(a, s)) m.set(k, a); } return m; };
   return typeof recrueMemoValeur === 'function' ? recrueMemoValeur('affaires:contre', lire) : lire();
  }
- function demandeRecrue(pl) {
-  const ouverte = contreDemandes().get(pl.id);
-  if (ouverte) return ouvertureBornee(ouverte.agent.demande.salaire);
+ // Plafond des propositions (contrat(), 100 000 €/semaine).
+ const PLAFOND = 100000;
+ // Ouverture de l'agent (vRecrue 1) : {salaire, saisons} ; durée voulue si son minimum tient sous le plafond, sinon la
+ // durée au plus petit minimum qui y tient ; aucune : {ferme:true} avec la demande réelle (au-delà du plafond).
+ function ouvertureAgent(pl) {
   const max = saisonsMax(pl);
-  if (max < 1) return ouvertureBornee(salaires(pl, 0).ask);
-  const { ask, min } = salaires(pl, Math.min(saisonsVoulues(pl), max));
-  return ouvertureBornee(Math.max(ask, min));
+  if (max < 1) return { salaire: ouvertureBornee(salaires(pl, 0).ask), saisons: 0 };
+  const voulues = Math.min(saisonsVoulues(pl), max), v = salaires(pl, voulues);
+  if (v.min <= PLAFOND) return { salaire: ouvertureBornee(Math.max(v.ask, v.min)), saisons: voulues };
+  const autre = [1, 2, 3].filter(y => y <= max && y !== voulues).map(y => ({ y, ...salaires(pl, y) })).filter(x => x.min <= PLAFOND).sort((a, b) => a.min - b.min || a.y - b.y)[0];
+  if (autre) return { salaire: ouvertureBornee(Math.max(autre.ask, autre.min)), saisons: autre.y };
+  return { salaire: Math.max(v.ask, v.min), saisons: voulues, ferme: true };
+ }
+ const REFUS_PLAFOND = 'La demande salariale dépasse le plafond de 100 000 € par semaine';
+ // Contre-demande sauvegardée (achat entre clubs), revalidée avec le seuil du jour (vRecrue 1) : une affaire de main ou
+ // d'un jour passé peut garder un chiffre sous le minimum en vigueur (salaire actuel compris) ; on montre celui que l'agent
+ // accepte. Joueur libre : plancher d'ouverture seulement. Règle de main : la contre-demande telle quelle.
+ function demandeCourante(a, pl) {
+  const d = a.agent.demande;
+  if (!d || regleRecrueMain()) return d;
+  if (a.libre === true || !pl) return { ...d, salaire: ouvertureBornee(d.salaire) };
+  const min = salaires(pl, d.saisons).min;
+  if (min <= PLAFOND) return { salaire: ouvertureBornee(Math.max(d.salaire, min)), saisons: d.saisons };
+  return ouvertureAgent(pl);
+ }
+ const clubDe = pl => { const s = vm(); return s?.clubs.find(c => c.id !== s.club && c.players.some(q => q.id === pl.id))?.id ?? -1; };
+ // Chiffre de la liste « Entre clubs », de la recherche ciblée et du pré-contrat. Offre fermée (aucune durée sous le
+ // plafond) : la demande réelle, au-delà de 100 000 € (les écrans la refusent).
+ function demandeRecrue(pl, clubId = clubDe(pl)) {
+  const ouverte = contreDemandes().get(pl.id + ':' + clubId);
+  const d = ouverte ? demandeCourante(ouverte, pl) : ouvertureAgent(pl);
+  return d.salaire;
  }
  // Joueur libre (recherche ciblée) : demande courante du devis libre sans option (devisLibre) : celle de l'affaire ouverte
  // après une contre-demande, sinon l'ouverture, entre 1 000 et 100 000 €. Ancienne sauvegarde sans prime (price absent) :
@@ -418,8 +454,29 @@ function factory() {
  function demandeLibre0(pl) {
   const ouverte = libreOuverte(etat(false), pl.id);
   if (ouverte?.agent.demande) return ouvertureBornee(ouverte.agent.demande.salaire);
-  const voulues = Math.min(saisonsVoulues(pl), saisonsMax(pl)), fn = () => Math.max(askingWage(pl, 'recruit'), voulues ? reservationWage(pl, 'recruit', voulues) : 0);
-  return ouvertureBornee(Number.isSafeInteger(contractFee(pl, 'recruit')) ? avecOffre(pl, {}, voulues || 1, fn) : fn());
+  const max = saisonsMax(pl), voulues = Math.min(saisonsVoulues(pl), max);
+  return avecPrime(pl, () => avecOffre(pl, {}, voulues || 1, () => {
+   const ask = askingWage(pl, 'recruit');
+   if (!voulues) return ouvertureBornee(ask);
+   const seuils = Object.fromEntries([1, 2, 3].filter(y => y <= max).map(y => [y, reservationWage(pl, 'recruit', y)]));
+   const y = libreDuree(seuils, voulues);
+   return y ? ouvertureBornee(Math.max(ask, seuils[y])) : Math.max(ask, seuils[voulues]);
+  }));
+ }
+ // Durée d'ouverture d'un libre : la voulue si son minimum tient sous le plafond, sinon celle au plus petit minimum qui y
+ // tient ; null si aucune (offre fermée). Règle de main : la voulue.
+ function libreDuree(seuils, voulues) {
+  if (regleRecrueMain() || seuils[voulues] <= PLAFOND) return voulues;
+  const y = Object.keys(seuils).map(Number).filter(k => seuils[k] <= PLAFOND).sort((a, b) => seuils[a] - seuils[b] || a - b)[0];
+  return y || null;
+ }
+ // Libre sans prime renseignée (ancienne sauvegarde : price absent) : prime 0 le temps du calcul, du devis à la signature
+ // (sans elle, clausesPreparer refuse « Prime invalide » et la caisse compare NaN). Règle de main : inchangé.
+ function avecPrime(pl, fn) {
+  if (regleRecrueMain() || !pl || Number.isFinite(pl.price)) return fn();
+  const avait = Object.hasOwn(pl, 'price'), avant = pl.price;
+  pl.price = 0;
+  try { return fn(); } finally { if (avait) pl.price = avant; else delete pl.price; }
  }
  // Devis par joueur libre ({playerId}) ou affaire libre ({id}) : devisLibre ; sinon l'achat entre clubs, inchangé.
  const demandeLibre = p => typeof p.playerId === 'string' && p.id === undefined || typeof p.id === 'string' && etat(false).affaires[p.id]?.libre === true;
@@ -440,8 +497,11 @@ function factory() {
   // Demande d'ouverture jamais sous le minimum de l'agent pour la durée voulue (demande arrondie à la dizaine, minimum à la
   // centaine supérieure) : la reprendre telle quelle conclut l'accord au premier clic.
   const voulues = Math.min(saisonsVoulues(pl), max);
-  const demande = a.agent.demande || { salaire: ouvertureBornee(Math.max(base, salaires(pl, voulues).min)), saisons: voulues };
-  return { devis: { id: a.id, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age }, agent: { nom, demande, saisonsVoulues: Math.min(saisonsVoulues(pl), max) },
+  // vRecrue 1 : contre-demande revalidée avec le seuil du jour ; offre fermée (aucune durée sous le plafond) : aucune demande.
+  let demande, ferme = null;
+  if (regleRecrueMain()) demande = a.agent.demande || { salaire: ouvertureBornee(Math.max(base, salaires(pl, voulues).min)), saisons: voulues };
+  else { const d = a.agent.demande ? demandeCourante(a, pl) : ouvertureAgent(pl); demande = d.ferme ? null : d; if (d.ferme) ferme = REFUS_PLAFOND + '.'; }
+  return { devis: { id: a.id, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age }, agent: { nom, demande, saisonsVoulues: Math.min(saisonsVoulues(pl), max) }, ...(ferme ? { ferme } : {}),
    saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w * 1, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
    masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, indemnite: a.indemnite, propositions: { ...a.propositions } } };
  }
@@ -460,7 +520,7 @@ function factory() {
   if (a.propositions.n >= max) fail('trois propositions déjà faites');
   const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire) : ''; if (a2r) throw Error(a2r);
   const { ask, min } = salaires(pl, p.saisons);
-  repondreAgent(s, a, pl, p, ask, min, () => accordAchat(s, a, p.salaire, p.saisons));
+  repondreAgent(s, a, pl, p, ask, min, () => accordAchat(s, a, p.salaire, p.saisons), y => salaires(pl, y).min);
   return reponse(a);
  }
  function accordAchat(s, a, salaire, saisons) {
@@ -469,7 +529,8 @@ function factory() {
  }
  // Réponse de l'agent à une proposition (achat entre clubs et joueur libre) : accord, refus ou contre-demande, réaction en
  // trois mots, patience et relation (ton-agent.cjs). `accord()` rend l'accord de principe propre au sens de l'affaire.
- function repondreAgent(s, a, pl, p, ask, min, accord) {
+ // minPour(y) : minimum de l'agent pour une autre durée (contre-demande sous le plafond, vRecrue 1).
+ function repondreAgent(s, a, pl, p, ask, min, accord, minPour) {
   const G = R().agent, max = R().propositionsMax, estime = min * (1 + bruit(s, 'contrat:' + pl.id + ':' + p.saisons));
   const ratioEstime = p.salaire / estime, avant = ratioEstime >= G.accueil.bon ? 'bon' : ratioEstime >= G.accueil.incertain ? 'incertain' : 'mal';
   const reel = p.salaire >= min ? 'ok' : p.salaire < ask * G.insultant ? 'non' : 'contre';
@@ -490,10 +551,26 @@ function factory() {
    ouvrirEchange(a, { de: 'agent', kind: 'refus', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: null });
    a.reaction = 'agace'; a.statut = 'refuse'; relation(reel === 'non' ? -2 : -1);
   } else {
-   a.agent.demande = { salaire: min, saisons: p.saisons };
-   ouvrirEchange(a, { de: 'agent', kind: 'contre', montant: min, unite: 'eur_sem', saisons: p.saisons, verdict: null });
-   a.reaction = niveauReaction(p.salaire / min, humeur);
+   const contre = contreDemande(pl, p.saisons, min, minPour);
+   if (!contre) {
+    // Aucune durée sous le plafond (vRecrue 1) : l'agent ferme l'affaire, sans contre-demande impossible à soumettre.
+    ouvrirEchange(a, { de: 'agent', kind: 'refus', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: null });
+    a.reaction = 'reserve'; a.statut = 'refuse'; a.agent.demande = null;
+   } else {
+    a.agent.demande = contre;
+    ouvrirEchange(a, { de: 'agent', kind: 'contre', montant: contre.salaire, unite: 'eur_sem', saisons: contre.saisons, verdict: null });
+    a.reaction = niveauReaction(p.salaire / contre.salaire, humeur);
+   }
   }
+ }
+ // Contre-demande de l'agent : son minimum pour la durée proposée. vRecrue 1 : jamais sous le plancher d'ouverture
+ // (1 000 €, comme la liste et la recherche ciblée) ; minimum au-delà du plafond : la durée au plus petit minimum qui y
+ // tient (minPour), sinon null (offre fermée).
+ function contreDemande(pl, saisons, min, minPour) {
+  if (regleRecrueMain()) return { salaire: min, saisons };
+  if (min <= PLAFOND) return { salaire: ouvertureBornee(min), saisons };
+  const max = saisonsMax(pl), autre = typeof minPour === 'function' ? [1, 2, 3].filter(y => y <= max && y !== saisons).map(y => ({ y, m: minPour(y) })).filter(x => x.m <= PLAFOND).sort((a, b) => a.m - b.m || a.y - b.y)[0] : null;
+  return autre ? { salaire: ouvertureBornee(autre.m), saisons: autre.y } : null;
  }
  // ------------------------------------------------------------------ joueur libre (S.market) : affaire sans club vendeur
  // Même objet affaire (sens 'achat', libre:true, clubId -1), étapes 3 (contrat) puis 4 (accord) ; indemnite = prime à la
@@ -559,26 +636,29 @@ function factory() {
    if (p.cran >= offre.crans[3].length) fail('prime invalide');
   }
   const durees = {}, evaluations = {};
-  for (const y of saisons.length ? saisons : [1]) {
+  avecPrime(pl, () => { for (const y of saisons.length ? saisons : [1]) {
    const charge = offre ? { ...o, prime: offre.primeBase + (offre.crans[y][p.cran] ?? 0) } : o;
    avecOffre(pl, charge, y, () => {
     const prime = contractFee(pl, 'recruit');
     durees[y] = { prime, refus: refusLibre(pl, prime, o) };
     evaluations[y] = { demande: askingWage(pl, 'recruit'), seuil: reservationWage(pl, 'recruit', y) };
    });
-  }
+  } });
   // La demande d'ouverture respecte le minimum de la durée demandée. La grille ne ferme que si
   // même la prime la moins chère est refusée, et chaque ligne garde son propre devis.
   const souhaitee = ouverte?.agent.demande?.saisons || voulues || 1;
-  const { demande: base, seuil } = evaluations[voulues || 1];
+  // vRecrue 1 : ouverture sur une durée dont le minimum tient sous le plafond ; aucune : offre fermée (refus « plafond »).
+  const ouvre = voulues ? libreDuree(Object.fromEntries(Object.entries(evaluations).map(([y, e]) => [y, e.seuil])), voulues) : voulues;
+  const { demande: base } = evaluations[voulues || 1], seuil = evaluations[ouvre || voulues || 1].seuil;
   const { prime } = durees[souhaitee] ?? durees[voulues || 1];
-  const refus = Object.values(durees).reduce((a, b) => a.prime <= b.prime ? a : b).refus;
+  const refus = Object.values(durees).reduce((a, b) => a.prime <= b.prime ? a : b).refus.slice();
+  if (ouvre === null) refus.push({ code: 'plafond', raison: REFUS_PLAFOND + '.' });
   const vu = new Set();
   const paliersSalaire = G.paliers.map(r => Math.max(plancher, arrondi(base * r, G.arrondi))).filter(f => !vu.has(f) && vu.add(f));
   const estime = Object.fromEntries(saisons.map(y => [y, evaluations[y].seuil * (1 + bruit(s, 'contrat:' + pl.id + ':' + y))]));
   const actuelle = masse(), nom = typeof tonAgentNom === 'function' ? tonAgentNom(pl.id) : 'L’agent';
   return { devis: { id: ouverte ? ouverte.id : null, libre: true, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age },
-   agent: { nom, demande: ouverte?.agent.demande || { salaire: ouvertureBornee(Math.max(base, voulues ? seuil : 0)), saisons: voulues }, saisonsVoulues: voulues },
+   agent: { nom, demande: ouverte?.agent.demande ? demandeCourante(ouverte, pl) : ouvre === null ? null : { salaire: ouvertureBornee(Math.max(base, voulues ? seuil : 0)), saisons: ouvre }, saisonsVoulues: voulues },
    saisons, durees, paliers: paliersSalaire.map(w => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w,
     accueil: Object.fromEntries(saisons.map(y => [y, w / estime[y] >= G.accueil.bon ? 'bon' : w / estime[y] >= G.accueil.incertain ? 'incertain' : 'mal'])) })),
    masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, prime, indemnite: prime, refus,
@@ -597,7 +677,7 @@ function factory() {
   if (p.saisons > saisonsMax(pl)) fail('cette durée dépasse la retraite prévue du joueur');
   if (a && a.propositions.n >= max) fail('trois propositions déjà faites');
   const a2r = typeof a2rRefusRecrue === 'function' ? a2rRefusRecrue(p.salaire) : ''; if (a2r) throw Error(a2r);
-  avecOffre(pl, o, p.saisons, () => {
+  avecPrime(pl, () => avecOffre(pl, o, p.saisons, () => {
    const prime = contractFee(pl, 'recruit'), refus = refusLibre(pl, prime, o);
    if (refus.length) throw Error(refus[0].raison);
    const ask = askingWage(pl, 'recruit'), min = reservationWage(pl, 'recruit', p.saisons);
@@ -612,8 +692,8 @@ function factory() {
     Object.assign(a.contrat, o);
     const v = budgetVue();
     return { indemnite: prime, salaire: p.salaire, saisons: p.saisons, arrivee: 'immediate', budgetApres: v.actif ? Math.max(0, v.disponible - prime) : Math.max(0, Math.round(s.clubs[s.club].cash) - prime), masseApres: masse() + p.salaire };
-   });
-  });
+   }, y => reservationWage(pl, 'recruit', y));
+  }));
   return reponse(a);
  }
  // Bilan du dossier : photographie prise avant que l'effectif ne change, puis lecture des feuilles terminées.
@@ -697,7 +777,7 @@ function factory() {
   for (const k of CLES_OFFRE) if (a.contrat[k] !== undefined) charge[k] = a.contrat[k];
   const suivi = preparerSuivi(s, a, trouverMarche(a.playerId));
   const historique = typeof contractRulesVersion === 'function' && contractRulesVersion() < 3;
-  const res = nativeContratSigner('recruit', charge, { sansTon: true, primeConvenue: historique ? undefined : a.indemnite });
+  const res = avecPrime(trouverMarche(a.playerId), () => nativeContratSigner('recruit', charge, { sansTon: true, primeConvenue: historique ? undefined : a.indemnite }));
   if (res?.negotiation?.status !== 'signed') throw Error(res?.negotiation?.message || 'L’accord ne tient plus.');
   a.indemnite = res.negotiation.fee;
   ouvrirEchange(a, { de: 'nous', kind: 'signature', montant: a.indemnite, unite: 'eur', verdict: 'ok', delta: null });
@@ -829,7 +909,7 @@ function factory() {
   return true;
  }
  function installHooks() {
-  globalThis.affairesDemandeRecrue = pl => demandeRecrue(pl);
+  globalThis.affairesDemandeRecrue = (pl, clubId) => demandeRecrue(pl, clubId);
   globalThis.affairesDemandeLibre = pl => demandeLibre0(pl);
   globalThis.affairesVenteReponse = (p, fn) => venteReponse(p, fn);
   globalThis.affairesTransfertsCourriers = s => courriers(s);
