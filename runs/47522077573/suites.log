@@ -1,0 +1,538 @@
+::group::tests/blessure-bascule-saison.cjs
+TAP version 13
+# Subtest: Monde : le retour de blessure reste prévu après la bascule, sans second incident
+ok 1 - Monde : le retour de blessure reste prévu après la bascule, sans second incident
+  ---
+  duration_ms: 46092.848838
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46097.793217
+CD_CPU_PROFILE suite=tests/blessure-bascule-saison.cjs user_s=54.67 system_s=2.60 wall_s=46.76 cpu_pct=122% max_rss_kb=2607780
+PASS tests/blessure-bascule-saison.cjs (46 s)
+::endgroup::
+::group::tests/blessures-prolongation-connue.cjs
+TAP version 13
+# Subtest: ancienne sauvegarde : la semaine ajoutée à une blessure connue entre au bilan
+ok 1 - ancienne sauvegarde : la semaine ajoutée à une blessure connue entre au bilan
+  ---
+  duration_ms: 1.256616
+  type: 'test'
+  ...
+# Subtest: reliquat reporté à la bascule : la prolongation compte ses semaines, pas un incident
+ok 2 - reliquat reporté à la bascule : la prolongation compte ses semaines, pas un incident
+  ---
+  duration_ms: 0.188841
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6.972175
+CD_CPU_PROFILE suite=tests/blessures-prolongation-connue.cjs user_s=0.02 system_s=0.00 wall_s=0.03 cpu_pct=100% max_rss_kb=49956
+PASS tests/blessures-prolongation-connue.cjs (1 s)
+::endgroup::
+::group::tests/recap-financier-cloture.cjs
+TAP version 13
+# Subtest: Monde : le récap présente les écritures de clôture sans les comptabiliser deux fois
+ok 1 - Monde : le récap présente les écritures de clôture sans les comptabiliser deux fois
+  ---
+  duration_ms: 48701.704452
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48706.593139
+CD_CPU_PROFILE suite=tests/recap-financier-cloture.cjs user_s=57.31 system_s=2.92 wall_s=49.06 cpu_pct=122% max_rss_kb=2199824
+PASS tests/recap-financier-cloture.cjs (49 s)
+::endgroup::
+::group::tests/recap-financier-achat-annule.cjs
+TAP version 13
+# Subtest: Monde : indemnité rendue avant clôture, sans apport
+ok 1 - Monde : indemnité rendue avant clôture, sans apport
+  ---
+  duration_ms: 26006.437277
+  type: 'test'
+  ...
+# Subtest: Monde : indemnité rendue avant clôture, avec apport
+ok 2 - Monde : indemnité rendue avant clôture, avec apport
+  ---
+  duration_ms: 26263.695085
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52275.588923
+CD_CPU_PROFILE suite=tests/recap-financier-achat-annule.cjs user_s=64.31 system_s=1.31 wall_s=52.62 cpu_pct=124% max_rss_kb=1854080
+PASS tests/recap-financier-achat-annule.cjs (52 s)
+::endgroup::
+::group::tests/recap-financier-credit-formation.cjs
+TAP version 13
+# Subtest: Monde : le récap annonce le solde clos d’un club de Premiership couvert par son crédit de formation
+ok 1 - Monde : le récap annonce le solde clos d’un club de Premiership couvert par son crédit de formation
+  ---
+  duration_ms: 34599.569174
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34604.402995
+CD_CPU_PROFILE suite=tests/recap-financier-credit-formation.cjs user_s=41.54 system_s=2.00 wall_s=34.94 cpu_pct=124% max_rss_kb=2612668
+PASS tests/recap-financier-credit-formation.cjs (35 s)
+::endgroup::
+::group::tests/recap-financier-ordre-cloture.cjs
+TAP version 13
+# Subtest: Monde : le récap suit la décision de prolonger et la caisse réellement transmise à la nouvelle saison
+ok 1 - Monde : le récap suit la décision de prolonger et la caisse réellement transmise à la nouvelle saison
+  ---
+  duration_ms: 30221.109382
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30225.789995
+CD_CPU_PROFILE suite=tests/recap-financier-ordre-cloture.cjs user_s=37.63 system_s=0.92 wall_s=30.54 cpu_pct=126% max_rss_kb=1114944
+PASS tests/recap-financier-ordre-cloture.cjs (31 s)
+::endgroup::
+::group::tests/recap-arrete-cache-regles.cjs
+TAP version 13
+# Subtest: Monde : le bilan de clôture mémorisé n’est pas servi sous d’autres règles financières
+ok 1 - Monde : le bilan de clôture mémorisé n’est pas servi sous d’autres règles financières
+  ---
+  duration_ms: 20129.392001
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20140.446709
+CD_CPU_PROFILE suite=tests/recap-arrete-cache-regles.cjs user_s=25.69 system_s=0.96 wall_s=20.46 cpu_pct=130% max_rss_kb=1150192
+PASS tests/recap-arrete-cache-regles.cjs (20 s)
+::endgroup::
+::group::tests/season-recap-tresorerie.cjs
+TAP version 13
+# Subtest: Monde : le récap distingue la trésorerie à échéance et la clôture
+    # Subtest: la courbe finit au même montant que la tuile Fin
+    ok 1 - la courbe finit au même montant que la tuile Fin
+      ---
+      duration_ms: 1.162517
+      type: 'test'
+      ...
+    # Subtest: le Conseil conserve le montant jugé à la date limite
+    ok 2 - le Conseil conserve le montant jugé à la date limite
+      ---
+      duration_ms: 0.125563
+      type: 'test'
+      ...
+    # Subtest: la sauvegarde conserve le montant jugé et une seule clôture
+    ok 3 - la sauvegarde conserve le montant jugé et une seule clôture
+      ---
+      duration_ms: 23838.846466
+      type: 'test'
+      ...
+    1..3
+ok 1 - Monde : le récap distingue la trésorerie à échéance et la clôture
+  ---
+  duration_ms: 36016.773322
+  type: 'test'
+  ...
+1..1
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36022.42073
+CD_CPU_PROFILE suite=tests/season-recap-tresorerie.cjs user_s=42.99 system_s=2.70 wall_s=36.36 cpu_pct=125% max_rss_kb=2552900
+PASS tests/season-recap-tresorerie.cjs (37 s)
+::endgroup::
+::group::tests/continuer-attente-selection.cjs
+TAP version 13
+# Subtest: la règle est bien appelée par le signal, et l’ancienne expression en est retirée
+ok 1 - la règle est bien appelée par le signal, et l’ancienne expression en est retirée
+  ---
+  duration_ms: 0.616021
+  type: 'test'
+  ...
+# Subtest: table de cas limites : ancienne expression et règle commune donnent le même signal
+ok 2 - table de cas limites : ancienne expression et règle commune donnent le même signal
+  ---
+  duration_ms: 95.599462
+  type: 'test'
+  ...
+# Subtest: Monde : sélectionneur en attente puis rouvert, « Continuer » propose et fait la même chose qu’avant
+ok 3 - Monde : sélectionneur en attente puis rouvert, « Continuer » propose et fait la même chose qu’avant
+  ---
+  duration_ms: 44776.03471
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44878.836206
+CD_CPU_PROFILE suite=tests/continuer-attente-selection.cjs user_s=57.08 system_s=2.71 wall_s=45.25 cpu_pct=132% max_rss_kb=2951040
+PASS tests/continuer-attente-selection.cjs (45 s)
+::endgroup::
+::group::tests/reprise-ancien-journal-decisions.cjs
+TAP version 13
+# Subtest: Monde : ancien journal, amicaux confiés à Gabi avant la date, reprise habituelle de la base
+ok 1 - Monde : ancien journal, amicaux confiés à Gabi avant la date, reprise habituelle de la base
+  ---
+  duration_ms: 45967.881158
+  type: 'test'
+  ...
+# Subtest: Monde : ancien journal, jeunes convoqués avant la date, reprise habituelle de la base
+ok 2 - Monde : ancien journal, jeunes convoqués avant la date, reprise habituelle de la base
+  ---
+  duration_ms: 46526.56518
+  type: 'test'
+  ...
+# Subtest: Monde : journal actuel, amicaux confiés à Gabi, premier lundi encore possible
+ok 3 - Monde : journal actuel, amicaux confiés à Gabi, premier lundi encore possible
+  ---
+  duration_ms: 46595.247149
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139098.944247
+CD_CPU_PROFILE suite=tests/reprise-ancien-journal-decisions.cjs user_s=168.90 system_s=7.00 wall_s=139.46 cpu_pct=126% max_rss_kb=3218808
+PASS tests/reprise-ancien-journal-decisions.cjs (139 s)
+::endgroup::
+::group::tests/reprise-ancien-journal-objectif-tresorerie.cjs
+TAP version 13
+# Subtest: Monde : ancien journal, la clôture d’échéance de trésorerie se rejoue comme dans la base
+ok 1 - Monde : ancien journal, la clôture d’échéance de trésorerie se rejoue comme dans la base
+  ---
+  duration_ms: 30986.66215
+  type: 'test'
+  ...
+# Subtest: Monde : journal actuel, la clôture d’échéance garde le montant atteint
+ok 2 - Monde : journal actuel, la clôture d’échéance garde le montant atteint
+  ---
+  duration_ms: 31268.989887
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62262.088693
+CD_CPU_PROFILE suite=tests/reprise-ancien-journal-objectif-tresorerie.cjs user_s=77.02 system_s=4.55 wall_s=62.67 cpu_pct=130% max_rss_kb=3350684
+PASS tests/reprise-ancien-journal-objectif-tresorerie.cjs (63 s)
+::endgroup::
+::group::tests/reprise-ancienne-sauvegarde-date-passee.cjs
+TAP version 13
+# Subtest: Monde : ancienne sauvegarde sans journal, date habituelle passée
+ok 1 - Monde : ancienne sauvegarde sans journal, date habituelle passée
+  ---
+  duration_ms: 39531.361406
+  type: 'test'
+  ...
+# Subtest: Monde : journal de la base « date habituelle » rejoué à l’identique
+ok 2 - Monde : journal de la base « date habituelle » rejoué à l’identique
+  ---
+  duration_ms: 45393.848389
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84933.567048
+CD_CPU_PROFILE suite=tests/reprise-ancienne-sauvegarde-date-passee.cjs user_s=103.95 system_s=4.47 wall_s=85.31 cpu_pct=127% max_rss_kb=3143864
+PASS tests/reprise-ancienne-sauvegarde-date-passee.cjs (85 s)
+::endgroup::
+::group::tests/reprise-date-bascule.cjs
+TAP version 13
+# Subtest: La reprise annonce le premier match et le lundi réellement appliqués en saison 2
+ok 1 - La reprise annonce le premier match et le lundi réellement appliqués en saison 2
+  ---
+  duration_ms: 26690.006701
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26694.76063
+CD_CPU_PROFILE suite=tests/reprise-date-bascule.cjs user_s=34.01 system_s=0.80 wall_s=27.01 cpu_pct=128% max_rss_kb=1045192
+PASS tests/reprise-date-bascule.cjs (27 s)
+::endgroup::
+::group::tests/reprise-date-commande-bascule.cjs
+TAP version 13
+# Subtest: La reprise annonce le premier match et le lundi réellement appliqués en saison 2
+ok 1 - La reprise annonce le premier match et le lundi réellement appliqués en saison 2
+  ---
+  duration_ms: 26487.608545
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26492.317992
+CD_CPU_PROFILE suite=tests/reprise-date-commande-bascule.cjs user_s=33.88 system_s=0.79 wall_s=26.80 cpu_pct=129% max_rss_kb=1044156
+PASS tests/reprise-date-commande-bascule.cjs (27 s)
+::endgroup::
+::group::tests/reprise-date-internationale.cjs
+TAP version 13
+# Subtest: Monde : la reprise suit la date internationale jusque dans la nouvelle saison
+ok 1 - Monde : la reprise suit la date internationale jusque dans la nouvelle saison
+  ---
+  duration_ms: 21530.742468
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21535.409065
+CD_CPU_PROFILE suite=tests/reprise-date-internationale.cjs user_s=26.76 system_s=0.58 wall_s=21.85 cpu_pct=125% max_rss_kb=933848
+PASS tests/reprise-date-internationale.cjs (22 s)
+::endgroup::
+::group::tests/reprise-dates-passees.cjs
+TAP version 13
+# Subtest: Monde : aucune nouvelle reprise antérieure au jour de carrière
+ok 1 - Monde : aucune nouvelle reprise antérieure au jour de carrière
+  ---
+  duration_ms: 6514.915385
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6527.713098
+CD_CPU_PROFILE suite=tests/reprise-dates-passees.cjs user_s=8.56 system_s=0.34 wall_s=6.82 cpu_pct=130% max_rss_kb=590988
+PASS tests/reprise-dates-passees.cjs (7 s)
+::endgroup::
+::group::tests/reprise-journal-date-exclusive.cjs
+TAP version 13
+# Subtest: Un lundi propre au calendrier de transition reste lisible dans un journal sans durée
+ok 1 - Un lundi propre au calendrier de transition reste lisible dans un journal sans durée
+  ---
+  duration_ms: 6556.118053
+  type: 'test'
+  ...
+# Subtest: Le journal garde aussi la durée exacte d’une date habituelle en milieu de semaine
+ok 2 - Le journal garde aussi la durée exacte d’une date habituelle en milieu de semaine
+  ---
+  duration_ms: 8835.913342
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15397.240972
+CD_CPU_PROFILE suite=tests/reprise-journal-date-exclusive.cjs user_s=19.75 system_s=0.91 wall_s=15.72 cpu_pct=131% max_rss_kb=1372256
+PASS tests/reprise-journal-date-exclusive.cjs (16 s)
+::endgroup::
+::group::tests/reprise-rejeu-date.cjs
+TAP version 13
+# Subtest: Monde : le journal conserve la durée validée à la fin de saison
+    # Subtest: ancien 2 août
+    ok 1 - ancien 2 août
+      ---
+      duration_ms: 0.958668
+      type: 'test'
+      ...
+    # Subtest: ancien 12 juillet
+    ok 2 - ancien 12 juillet
+      ---
+      duration_ms: 0.501791
+      type: 'test'
+      ...
+    # Subtest: nouveau 12 juillet
+    ok 3 - nouveau 12 juillet
+      ---
+      duration_ms: 0.401299
+      type: 'test'
+      ...
+    1..3
+ok 1 - Monde : le journal conserve la durée validée à la fin de saison
+  ---
+  duration_ms: 31688.71407
+  type: 'test'
+  ...
+1..1
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31695.08005
+CD_CPU_PROFILE suite=tests/reprise-rejeu-date.cjs user_s=39.26 system_s=2.27 wall_s=32.04 cpu_pct=129% max_rss_kb=2672132
+PASS tests/reprise-rejeu-date.cjs (32 s)
+::endgroup::
+::group::tests/contre-epreuve-date-bascule.cjs
+TAP version 13
+# Subtest: La sonde du Bureau détecte un retour vide après le calcul du samedi
+ok 1 - La sonde du Bureau détecte un retour vide après le calcul du samedi
+  ---
+  duration_ms: 7408.367869
+  type: 'test'
+  ...
+# Subtest: La sonde de reprise atteint la commande publique de changement de saison
+ok 2 - La sonde de reprise atteint la commande publique de changement de saison
+  ---
+  duration_ms: 12933.199671
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20346.889741
+CD_CPU_PROFILE suite=tests/contre-epreuve-date-bascule.cjs user_s=26.21 system_s=0.89 wall_s=20.42 cpu_pct=132% max_rss_kb=1278980
+PASS tests/contre-epreuve-date-bascule.cjs (20 s)
+::endgroup::
+::group::tests/calendrier-projection-division.cjs
+TAP version 13
+# Subtest: La projection réutilise le calendrier de la saison et des membres de la division
+ok 1 - La projection réutilise le calendrier de la saison et des membres de la division
+  ---
+  duration_ms: 6644.140825
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6651.243119
+CD_CPU_PROFILE suite=tests/calendrier-projection-division.cjs user_s=8.75 system_s=0.37 wall_s=6.95 cpu_pct=131% max_rss_kb=607020
+PASS tests/calendrier-projection-division.cjs (7 s)
+::endgroup::
+::group::tests/bureau-info-bulle-date.cjs
+TAP version 13
+# Subtest: Le Bureau annonce samedi au survol du compte à rebours à J-2
+ok 1 - Le Bureau annonce samedi au survol du compte à rebours à J-2
+  ---
+  duration_ms: 7196.971801
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7205.151253
+CD_CPU_PROFILE suite=tests/bureau-info-bulle-date.cjs user_s=9.47 system_s=0.36 wall_s=7.50 cpu_pct=131% max_rss_kb=648388
+PASS tests/bureau-info-bulle-date.cjs (8 s)
+::endgroup::
+::group::tests/bureau-info-bulle-date-complete.cjs
+TAP version 13
+# Subtest: Le Bureau annonce samedi au survol du compte à rebours à J-2
+ok 1 - Le Bureau annonce samedi au survol du compte à rebours à J-2
+  ---
+  duration_ms: 7264.909482
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7269.730864
+CD_CPU_PROFILE suite=tests/bureau-info-bulle-date-complete.cjs user_s=9.56 system_s=0.38 wall_s=7.56 cpu_pct=131% max_rss_kb=650328
+PASS tests/bureau-info-bulle-date-complete.cjs (7 s)
+::endgroup::
