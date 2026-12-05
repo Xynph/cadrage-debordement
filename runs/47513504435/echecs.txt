@@ -1,0 +1,15 @@
+== suites (2) (code 1)
+not ok 1 - v5 URC : six séries même à 6–0, sans avance de l’horloge ni changement du score
+  code: 'ERR_TEST_FAILURE'
+    saveError (core/saves.js:14:35)
+not ok 2 - v5 URC : mort subite par paires, rotation des buteurs à la position 4
+  code: 'ERR_TEST_FAILURE'
+    saveError (core/saves.js:14:35)
+not ok 3 - Les autres compétitions v5 gardent leur arrêt historique
+  code: 'ERR_TEST_FAILURE'
+    saveError (core/saves.js:14:35)
+not ok 4 - v5 URC : nul de phase régulière et buteur exclu
+    'Error: Monde international : version du renvoi hors de sa rencontre.'
+  name: 'AssertionError'
+    saveError (core/saves.js:14:35)
+::error file=tests/world-urc-shootout-v5.cjs::Godot : ECHEC (1), durée 26 s, limite 300s

@@ -1,0 +1,2 @@
+tests/carriere-longue-recap-editions.cjs
+tests/world-urc-shootout-v5.cjs
