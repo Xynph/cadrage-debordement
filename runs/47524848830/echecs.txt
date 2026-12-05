@@ -1,0 +1,4 @@
+== suites (2) (code 1)
+not ok 1 - Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+  name: 'AssertionError'
+::error file=tests/match-consignes-direct.cjs::Godot : ECHEC (1), durée 994 s, limite 1500s
