@@ -94,7 +94,8 @@ func run() -> void:
 ## 2) Ordre : jour puis heure, du plus récent au plus ancien ; aucun en-tête « à traiter » épinglé.
 func ordre() -> void:
 	var order: Array = reception().display_order(app)
-	var dated := order.filter(func(message: Dictionary): return not reception()._day(message).is_empty())
+	# Courriers de sélection : réunis en une ligne « Sélections » à la date du plus récent (tests/godot-reception-liste-a).
+	var dated := order.filter(func(message: Dictionary): return not reception()._day(message).is_empty() and not message.has("international_event"))
 	check(dated.size() >= 4, "Plusieurs courriers datés (%d)" % dated.size())
 	var previous := {}
 	var ok := true

@@ -201,6 +201,10 @@ static func _selections_row(rows: Control, app: Control, state: Dictionary, entr
 		Canvas._redraw(app, "InboxSelections"), false, app.accent)
 	row.name = "InboxSelections"
 	row.set_meta("thread_key", key)
+	# Le chevron est le texte du bouton (comme les autres fils dépliables) : ▸ replié, ▾ déplié.
+	row.text = "▾" if ouverte else "▸"
+	row.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
 	row.custom_minimum_size = Vector2(width, height) * C.density
 	row.accessibility_name = "Sélections · %d courriers" % membres.size()
 	rows.add_child(row)
@@ -212,10 +216,25 @@ static func _selections_row(rows: Control, app: Control, state: Dictionary, entr
 	if non_lus > 0: D.rect(row, Rect2(14, 22, 12, 12), teinte, 6).name = "UnreadDot"
 	var tuile := D.rect(row, Rect2(36, 12, 30, 30), Color(teinte, .14), 8, Color(teinte, .5))
 	Canvas._icon(tuile, "flag", Rect2(6, 6, 18, 18), teinte)
-	var titre := D.text(row, 78, 33, "Sélections · %d" % membres.size(), 17, teinte, 700, width - 230)
+	var titre := D.text(row, 78, 33, "Sélections · %d" % membres.size(), 17, teinte, 700, 150)
 	titre.name = "InboxRowSender"
+	# Repère « à faire » : réponses attendues (distinct des non-lus) et plus proche échéance.
+	var a_faire := membres.filter(func(item: Dictionary): return Reading.status(item, app.model).key == "todo")
+	row.set_meta("todo_count", a_faire.size())
+	if not a_faire.is_empty():
+		var echeance := ""
+		for item: Dictionary in a_faire:
+			echeance = Canvas._deadline(app, item)
+			if not echeance.is_empty(): break
+		var urgent: bool = a_faire.any(func(item: Dictionary): return Reading.status(item, app.model).urgent)
+		var legende := ("! À FAIRE %d" if urgent else "À FAIRE %d") % a_faire.size() + ("" if echeance.is_empty() else " · " + echeance.to_upper())
+		var ton: Color = Messages.ROUGE_BANDE if urgent else C.GOLD
+		var largeur := minf(width - 330, C.font(700).get_string_size(legende, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(15))).x / C.density + 22)
+		var repere := D.rect(row, Rect2(232, 14, largeur, 24), C.Charte.VOILE_DORE if ton == C.GOLD else Color(ton, .16), 6)
+		repere.name = "InboxSelectionsTodo"
+		D.text(repere, 10, 18, legende, 15, ton, 700, largeur - 14)
 	var heure := str(membres[0].get("hour", ""))
-	if not heure.is_empty(): D.text(row, width - 18, 33, heure, 16, C.FAINT.lightened(.2), 500, 80, HORIZONTAL_ALIGNMENT_RIGHT, true).name = "InboxRowHour"
+	if not heure.is_empty(): D.text(row, width - 44, 33, heure, 16, C.FAINT.lightened(.2), 500, 80, HORIZONTAL_ALIGNMENT_RIGHT, true).name = "InboxRowHour"
 	# Drapeaux des nations, du courrier le plus récent au plus ancien, chacun une fois.
 	var codes: Array[String] = []
 	var equipes: Array = app.model.get("international", {}).get("teams", []) if app.model.get("international") is Dictionary else []
@@ -239,10 +258,8 @@ static func _selections_row(rows: Control, app: Control, state: Dictionary, entr
 		x += 42
 	if codes.size() > 4: D.text(row, x + 2, 73, "+%d" % (codes.size() - 4), 17, C.MUTED, 700, 60)
 	elif codes.is_empty(): D.text(row, 36, 73, str(membres[0].get("subject", "")), 19, C.IVORY if non_lus > 0 else Color(C.IVORY, .62), 600, width - 120)
-	var chevron := D.text(row, width - 18, 73, "▾" if ouverte else "▸", 20, C.MUTED, 700, 30, HORIZONTAL_ALIGNMENT_RIGHT)
-	chevron.name = "InboxSelectionsChevron"
 	if non_lus > 0:
-		var pastille := D.rect(row, Rect2(width - 86, 54, 40, 24), Color(teinte, .16), 12)
+		var pastille := D.rect(row, Rect2(width - 96, 54, 40, 24), Color(teinte, .16), 12)
 		pastille.name = "InboxSelectionsUnread"
 		D.text(pastille, 20, 18, str(non_lus), 15, teinte, 700, 38, HORIZONTAL_ALIGNMENT_CENTER)
 

@@ -61,6 +61,7 @@ func run() -> void:
 	await settle()
 	await groupe_selections()
 	await couleurs()
+	await filtre_a_faire()
 	await capture()
 	finish()
 
@@ -100,6 +101,25 @@ func groupe_selections() -> void:
 	if groupe != null: groupe.pressed.emit()
 	await settle()
 	check(not lignes().any(func(node: Button): return str(node.get_meta("message_id")) in ids), "Repliée de nouveau")
+
+## Repère « à faire » de la ligne, puis filtre « À faire » : chaque courrier à faire sur sa propre ligne, rien de réuni.
+func filtre_a_faire() -> void:
+	var Reading: Variant = load("res://ui/immersive08/reception_reading.gd")
+	var groupe := app.root_content.find_child("InboxSelections", true, false) as Button
+	var attendus: int = selections().filter(func(message: Dictionary): return Reading.status(message, app.model).key == "todo").size()
+	check(groupe != null and int(groupe.get_meta("todo_count", -1)) == attendus, "Ligne « Sélections » : réponses attendues (%d)" % attendus)
+	var bouton := app.root_content.find_child("InboxActivity_todo", true, false) as Button
+	check(bouton != null, "Filtre « À faire »")
+	if bouton == null: return
+	bouton.pressed.emit()
+	await settle()
+	check(app.root_content.find_child("InboxSelections", true, false) == null, "« À faire » : aucune ligne réunie")
+	var visibles := lignes().map(func(node: Button): return str(node.get_meta("message_id")))
+	var a_faire: Array = reception()._messages(app).filter(func(message: Dictionary): return Reading.status(message, app.model).key == "todo")
+	check(a_faire.all(func(message: Dictionary): return str(message.id) in visibles), "« À faire » : chaque courrier à faire sur sa ligne (%d)" % a_faire.size())
+	var tous := app.root_content.find_child("InboxFolder0", true, false) as Button
+	if tous != null: tous.pressed.emit()
+	await settle()
 
 ## 2) Barre et expéditeur à la couleur de la famille du courrier.
 func couleurs() -> void:

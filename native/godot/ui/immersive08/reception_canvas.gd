@@ -334,7 +334,8 @@ static func _entries(app: Control, items: Array, pinned: int, oldest_first: bool
 				last.messages.append(linked[0])
 				continue
 		result.append({"section":section, "key":group.key, "messages":linked.duplicate(), "single":linked.size() == 1})
-	result = _selections_reunies(result, oldest_first)
+	# Filtre « À faire » : chaque courrier sur sa propre ligne, rien de réuni.
+	if str(_state(app).get("activity_filter", "all")) == "all": result = _selections_reunies(result, oldest_first)
 	for entry: Dictionary in result:
 		entry.collapsed = entry.single and entry.messages.size() > 1
 		if entry.collapsed:
@@ -422,6 +423,7 @@ static func open_next_unread(app: Control, skip_id: String = "") -> bool:
 	state.selected = message.id
 	state.press_opened = message.id if message.has("press_invitation") else ""
 	state.expanded_threads[Reading.thread_key(message)] = true
+	if message.has("international_event"): state.expanded_threads[CLE_SELECTIONS] = true
 	state.scroll = 0
 	_mark_members(state, message, "read", true)
 	if app.route == "Réception": app._render()
