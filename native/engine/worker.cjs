@@ -1864,15 +1864,25 @@ function createBridge(options={}){
    const today=model.meta.calendarToday??null;if(!today){delete model.meta.horloge;return;}
    const courriers={};let dernier=[];
    for(const mail of courriersDu(model)){if(!mail||mail.id===undefined)continue;const h=horloge.heureCourrier(mail);courriers[mail.id]=h;if(mail.date===today)dernier.push(h);}
-   const heure=horlogeCourante?.date===today?horlogeCourante.heure:horloge.heureDuJour(today,dernier);
+   const heure=horlogeCourante?.date===today?horlogeCourante.heure:sousPlafond(horloge.heureDuJour(today,dernier),plafondAvantMatch(model,today));
    model.meta.horloge={date:today,heure,version:horloge.VERSION,courriers};
   }
+  // Match du club ce jour-là pas encore joué : l'heure du jour ne dépasse jamais l'arrêt d'avant-match de « Continuer »
+  // (une heure avant le coup d'envoi, horloge.heureArret 'match'). Même référence sur tous les chemins.
+  const plafondAvantMatch=(model,date)=>{
+   if(!model?.meta?.calendarCadence?.matchReady)return null;
+   const ko=coupDEnvoiDuJour(date);if(!ko)return null;
+   return horloge.heureArret({kind:'match'},date,{coupDEnvoi:ko});
+  };
+  const sousPlafond=(h,cap)=>cap&&h>cap?cap:h;
   // Heures des arrêts d'un même jour (arrêt montré puis file), jamais en arrière ; l'horloge prend celle du premier.
   function heuresArrets(model,date,stops){
    if(!date||!stops.length)return;
    const mails=new Map(courriersDu(model).map(m=>[m.id,m])),ctx={coupDEnvoi:stops.some(s=>s?.kind==='match')?coupDEnvoiDuJour(date):null,heureMail:id=>{const m=mails.get(id);return m?horloge.heureCourrier(m):null;}};
    const depuis=horlogeCourante?.date===date?horlogeCourante.heure:null;
-   const heures=horloge.enchainer(stops.map(s=>horloge.heureArret(s,date,ctx)),depuis);
+   // Arrêt à plage fixe (arret, blocage, limite : 09:00) : jamais avant le dernier courrier déjà reçu ce jour-là (ce qui est dans la Réception est arrivé).
+   const recus=courriersDu(model).filter(m=>m&&m.id!==undefined&&m.date===date).map(m=>horloge.heureCourrier(m));
+   const heures=horloge.enchainer(stops.map((s,i)=>{const h=horloge.heureArret(s,date,ctx);return i===0&&['arret','blocage','limite'].includes(s?.kind)?sousPlafond(horloge.heureDuJour(date,[h,...recus]),plafondAvantMatch(model,date)):h;}),depuis);
    stops.forEach((s,i)=>{if(s)s.heure=heures[i];});
    horlogeCourante={date,heure:heures[0]};
   }
