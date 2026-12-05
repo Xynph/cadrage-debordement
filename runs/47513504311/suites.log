@@ -1,0 +1,75 @@
+::group::tests/carriere-longue-recap-editions.cjs
+TAP version 13
+# Subtest: Le Challenge gagné en S5 figure dans le récap sans titre national
+not ok 1 - Le Challenge gagné en S5 figure dans le récap sans titre national
+  ---
+  duration_ms: 1064.438308
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/carriere-longue-recap-editions.cjs:17:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'season')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/carriere-longue-recap-editions.cjs:25:22)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: La Coupe du monde 2031 achevée reste consultable en janvier 2033
+ok 2 - La Coupe du monde 2031 achevée reste consultable en janvier 2033
+  ---
+  duration_ms: 2126.898028
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12019.563815
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/carriere-longue-recap-editions.cjs user_s=15.70 system_s=0.75 wall_s=12.41 cpu_pct=132% max_rss_kb=1050280
+::error file=tests/carriere-longue-recap-editions.cjs::Godot : ECHEC (1), durée 13 s, limite 300s
+::endgroup::
+::group::tests/world-urc-shootout-v5.cjs
+TAP version 13
+# Subtest: v5 URC : six séries même à 6–0, sans avance de l’horloge ni changement du score
+ok 1 - v5 URC : six séries même à 6–0, sans avance de l’horloge ni changement du score
+  ---
+  duration_ms: 148.650303
+  type: 'test'
+  ...
+# Subtest: v5 URC : mort subite par paires, rotation des buteurs à la position 4
+ok 2 - v5 URC : mort subite par paires, rotation des buteurs à la position 4
+  ---
+  duration_ms: 138.407518
+  type: 'test'
+  ...
+# Subtest: Les autres compétitions v5 gardent leur arrêt historique
+ok 3 - Les autres compétitions v5 gardent leur arrêt historique
+  ---
+  duration_ms: 532.243799
+  type: 'test'
+  ...
+# Subtest: v5 URC : nul de phase régulière et buteur exclu
+ok 4 - v5 URC : nul de phase régulière et buteur exclu
+  ---
+  duration_ms: 265.310604
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1093.023174
+CD_CPU_PROFILE suite=tests/world-urc-shootout-v5.cjs user_s=32.96 system_s=1.08 wall_s=26.77 cpu_pct=127% max_rss_kb=1781756
+PASS tests/world-urc-shootout-v5.cjs (26 s)
+::endgroup::

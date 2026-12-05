@@ -1,0 +1,5 @@
+== suites (2) (code 1)
+not ok 1 - Le Challenge gagné en S5 figure dans le récap sans titre national
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+::error file=tests/carriere-longue-recap-editions.cjs::Godot : ECHEC (1), durée 13 s, limite 300s
