@@ -350,11 +350,13 @@ func nom_long_et_blesse(dossier: String) -> void:
 		verifier_marge_actu(fenetre, "blessé %d" % taille.x)
 		capture(dossier, "traitement-blesse-%d" % taille.x)
 	# Nom long dans l'article affiché.
-	fenetre._actu_title.text = "Choc au sommet : Section Paloise face à Mont-de-Marsan Landes XV"
 	fenetre._actu_club_2.text = "Mont-de-Marsan Landes XV"
 	fenetre._actu_club_2.visible = true
 	fenetre._actu_club.visible = true
-	if fenetre._actu_club.text.is_empty(): fenetre._actu_club.text = "Section Paloise"
+	if fenetre._actu_club.text.length() < 12: fenetre._actu_club.text = "Pau Béarn XV"
+	# Titre cohérent avec le club affiché (jamais de vrai nom), au moins aussi long que le cas d'origine (64 caractères).
+	fenetre._actu_title.text = "Choc au sommet : %s tient tête à Mont-de-Marsan Landes XV" % fenetre._actu_club.text
+	check(fenetre._actu_title.text.length() >= 64, "Nom long : titre d'au moins 64 caractères (%d)" % fenetre._actu_title.text.length())
 	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
 		root.size = taille
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
