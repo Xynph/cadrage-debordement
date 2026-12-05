@@ -27,89 +27,102 @@ static func _squad(app: Control) -> Dictionary:
 		if p is Dictionary: r[str(p.get("id", ""))] = p
 	return r
 
-## Identifiants des joueurs des rassemblements en cours (une fois chacun).
-static func _ids_rassemblements(international: Dictionary) -> Dictionary:
+## Un joueur de availability.players est réellement parti du club à la date du jour : début ≤ aujourd'hui < returnDate.
+static func est_absent(p: Dictionary, today: String) -> bool:
+	if today.is_empty(): return true
+	var du := str(p.get("from", ""))
+	var retour := str(p.get("returnDate", ""))
+	return (du.is_empty() or du <= today) and (retour.is_empty() or retour > today)
+
+## Joueurs du club réellement absents aujourd'hui (camps libérés + tournée d'été en cours), une ligne par joueur.
+## C'est exactement l'ensemble des lignes « convoqué » de Disponibilités.
+static func absents(international: Dictionary) -> Array:
+	var dispo := _dispo(international)
+	if not dispo.get("players") is Array: return []
+	var today := str(dispo.get("date", ""))
+	var vus := {}
+	var r: Array = []
+	for p: Variant in dispo.players:
+		if not p is Dictionary or not est_absent(p, today): continue
+		var pid := str(p.get("id", ""))
+		if pid.is_empty() or vus.has(pid): continue
+		vus[pid] = true
+		r.append(p)
+	return r
+
+## Nombre de joueurs réellement partis, une fois chacun. Club dirigé : joueurs uniques de availability.players absents
+## aujourd'hui (repli absentCount si availability manque) ; sélectionneur seul : joueurs uniques des rassemblements.
+static func compte(international: Dictionary) -> int:
+	var dispo := _dispo(international)
+	if dispo.get("clubManaged", false):
+		if not dispo.get("players") is Array: return int(dispo.get("absentCount", 0))
+		return absents(international).size()
 	var vus := {}
 	for camp: Variant in international.get("callups", []):
 		if not camp is Dictionary: continue
 		for p: Variant in camp.get("players", []):
 			if p is Dictionary: vus[str(p.get("id", ""))] = true
-	return vus
-
-## Joueurs du club partis en tournée d'été et encore absents à la date du jour (returnDate > date), une ligne par joueur.
-static func tournee_absente(international: Dictionary) -> Array:
-	var dispo := _dispo(international)
-	if not dispo.get("clubManaged", false) or not dispo.get("players") is Array: return []
-	var today := str(dispo.get("date", ""))
-	var vus := {}
-	var r: Array = []
-	for p: Variant in dispo.players:
-		if not p is Dictionary or str(p.get("competitionId", "")) != "tournee-ete": continue
-		var pid := str(p.get("id", ""))
-		if pid.is_empty() or vus.has(pid): continue
-		if not today.is_empty() and (str(p.get("returnDate", "")) <= today or (not str(p.get("from", "")).is_empty() and str(p.from) > today)): continue
-		vus[pid] = true
-		r.append(p)
-	return r
-
-## Nombre de joueurs réellement absents du club pour la sélection, une fois chacun : rassemblements en cours (club
-## dirigé : clubCallupCounts ; sélectionneur seul : joueurs uniques des rassemblements) + joueurs de la tournée d'été
-## encore partis à la date du jour, sans double compte.
-static func compte(international: Dictionary) -> int:
-	var dispo := _dispo(international)
-	var vus := _ids_rassemblements(international)
-	if dispo.get("clubManaged", false):
-		var par_nation: Variant = dispo.get("clubCallupCounts")
-		if not par_nation is Dictionary: return int(dispo.get("absentCount", 0))
-		var n := 0
-		for nation: Variant in par_nation: n += int(par_nation[nation])
-		for p: Dictionary in tournee_absente(international):
-			if not vus.has(str(p.get("id", ""))): n += 1
-		return n
 	return vus.size()
 
-## Convoqués groupés par sélection : [{nation, nom, from, through, joueurs[fiche], etat}] (club dirigé : joueurs de mon
-## effectif seulement ; un joueur présent dans deux rassemblements de la même sélection n'apparaît qu'une fois).
+## Date du premier retour parmi les joueurs réellement absents (« Retour attendu »), vide s'il n'y en a pas.
+static func prochain_retour(international: Dictionary) -> String:
+	var r := ""
+	var lignes: Array = absents(international) if _dispo(international).get("clubManaged", false) else []
+	for p: Dictionary in lignes:
+		var d := str(p.get("returnDate", ""))
+		if not d.is_empty() and (r.is_empty() or d < r): r = d
+	return r
+
+## Convoqués groupés par sélection : [{nation, nom, from, through, joueurs[fiche], etat}]. Club dirigé : les joueurs
+## réellement partis (availability.players), « En sélection » pour un camp, « Tournée d'été » pour la tournée, une fois
+## chacun ; sélectionneur seul : joueurs uniques des rassemblements en cours.
 static func convoques(app: Control, international: Dictionary) -> Array:
 	var club: bool = _dispo(international).get("clubManaged", false)
 	var squad := _squad(app)
-	var par_nation := {}
-	for camp: Variant in international.get("callups", []):
-		if not camp is Dictionary: continue
-		var nid := str(camp.get("nation", ""))
-		if nid.is_empty(): continue
-		if not par_nation.has(nid): par_nation[nid] = {"nation": nid, "from": str(camp.get("from", "")), "through": str(camp.get("through", "")), "joueurs": [], "vus": {}, "etat": "encours"}
-		var g: Dictionary = par_nation[nid]
-		if str(camp.get("from", "")) < str(g.from): g.from = str(camp.get("from", ""))
-		if str(camp.get("through", "")) > str(g.through): g.through = str(camp.get("through", ""))
-		for p: Variant in camp.get("players", []):
-			if not p is Dictionary: continue
-			var pid := str(p.get("id", ""))
-			if g.vus.has(pid) or (club and not squad.has(pid)): continue
-			g.vus[pid] = true
-			g.joueurs.append(squad.get(pid, p))
 	var groupes: Array = []
-	for nid: String in par_nation:
-		var g: Dictionary = par_nation[nid]
-		if (g.joueurs as Array).is_empty(): continue
-		g.erase("vus")
-		g.nom = _nom_nation(app, nid, nid)
-		groupes.append(g)
-	groupes.sort_custom(func(a: Dictionary, b: Dictionary): return a.joueurs.size() > b.joueurs.size() if a.joueurs.size() != b.joueurs.size() else str(a.nom) < str(b.nom))
-	# Tournée d'été encore en cours (joueurs du club absents à la date du jour), hors joueurs déjà dans un rassemblement.
-	var deja := _ids_rassemblements(international) if club else {}
-	var tournees := {}
-	for p: Dictionary in tournee_absente(international):
-		var pid := str(p.get("id", ""))
-		if deja.has(pid) or not squad.has(pid): continue
-		var nid := str(p.get("nation", ""))
-		if not tournees.has(nid): tournees[nid] = {"nation": nid, "nom": _nom_nation(app, nid, str(p.get("nationName", nid))), "from": str(p.get("from", "")), "through": str(p.get("through", "")), "joueurs": [], "etat": "tournee", "retours": {}}
-		var t: Dictionary = tournees[nid]
-		if str(p.get("from", "")) < str(t.from): t.from = str(p.get("from", ""))
-		if str(p.get("through", "")) > str(t.through): t.through = str(p.get("through", ""))
-		t.joueurs.append(squad[pid])
-		t.retours[pid] = str(p.get("returnDate", ""))
-	for nid: String in tournees: groupes.append(tournees[nid])
+	if club:
+		var cles := {}
+		var vus := {}
+		for p: Dictionary in absents(international):
+			var pid := str(p.get("id", ""))
+			if not squad.has(pid) or vus.has(pid): continue
+			vus[pid] = true
+			var nid := str(p.get("nation", ""))
+			var tournee := str(p.get("competitionId", "")) == "tournee-ete"
+			var cle := ("t:" if tournee else "c:") + nid
+			if not cles.has(cle): cles[cle] = {"nation": nid, "nom": _nom_nation(app, nid, str(p.get("nationName", nid))), "from": str(p.get("from", "")), "through": str(p.get("through", "")), "joueurs": [], "etat": "tournee" if tournee else "encours", "retours": {}}
+			var g: Dictionary = cles[cle]
+			if str(p.get("from", "")) < str(g.from): g.from = str(p.get("from", ""))
+			if str(p.get("through", "")) > str(g.through): g.through = str(p.get("through", ""))
+			g.joueurs.append(squad[pid])
+			g.retours[pid] = str(p.get("returnDate", ""))
+		for cle: String in cles: groupes.append(cles[cle])
+		groupes.sort_custom(func(a: Dictionary, b: Dictionary):
+			if a.etat != b.etat: return str(a.etat) == "encours"
+			return a.joueurs.size() > b.joueurs.size() if a.joueurs.size() != b.joueurs.size() else str(a.nom) < str(b.nom))
+	else:
+		var par_nation := {}
+		for camp: Variant in international.get("callups", []):
+			if not camp is Dictionary: continue
+			var nid := str(camp.get("nation", ""))
+			if nid.is_empty(): continue
+			if not par_nation.has(nid): par_nation[nid] = {"nation": nid, "from": str(camp.get("from", "")), "through": str(camp.get("through", "")), "joueurs": [], "vus": {}, "etat": "encours"}
+			var g: Dictionary = par_nation[nid]
+			if str(camp.get("from", "")) < str(g.from): g.from = str(camp.get("from", ""))
+			if str(camp.get("through", "")) > str(g.through): g.through = str(camp.get("through", ""))
+			for p: Variant in camp.get("players", []):
+				if not p is Dictionary: continue
+				var pid := str(p.get("id", ""))
+				if g.vus.has(pid): continue
+				g.vus[pid] = true
+				g.joueurs.append(squad.get(pid, p))
+		for nid: String in par_nation:
+			var g: Dictionary = par_nation[nid]
+			if (g.joueurs as Array).is_empty(): continue
+			g.erase("vus")
+			g.nom = _nom_nation(app, nid, nid)
+			groupes.append(g)
+		groupes.sort_custom(func(a: Dictionary, b: Dictionary): return a.joueurs.size() > b.joueurs.size() if a.joueurs.size() != b.joueurs.size() else str(a.nom) < str(b.nom))
 	# Revenus de la semaine (availability.returned) : un bandeau « Revenu » par sélection, après les convoqués.
 	var revenus := {}
 	for r: Variant in _dispo(international).get("returned", []):
@@ -316,7 +329,7 @@ static func remplir_convoques(app: Control, col: VBoxContainer, groupes: Array, 
 		bloc.add_child(bandeau(app, str(g.nation), str(g.nom), (g.joueurs as Array).size(), str(g.from), str(g.through), e[0], e[1], e[2], ("ConvocBandeauRevenu_" if revenu else ("ConvocBandeauTournee_" if tournee else "ConvocBandeau_")) + nid))
 		var retour: String = str(g.get("retour", "")) if revenu else _vue()._lendemain(str(g.through))
 		for p: Dictionary in g.joueurs:
-			var retour_p: String = str((g.retours as Dictionary).get(str(p.get("id", "")), retour)) if tournee else retour
+			var retour_p: String = str((g.retours as Dictionary).get(str(p.get("id", "")), retour)) if g.has("retours") else retour
 			bloc.add_child(ligne_convoque(app, p, retour_p, revenu, ratios))
 
 ## Bouton de bascule « Sélections 24 » / « Mes convoqués N » (crème quand choisi, comme les onglets).

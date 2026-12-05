@@ -917,10 +917,10 @@ static func _lignes_dispo(app: Control, state: Dictionary) -> Array:
 			"comp_id": comp_id, "comp_nom": comp_nom, "cle": _cle_comp(comp_id), "abs": abs_txt, "retour": retour_txt, "chance": chance, "role": role,
 			"du": str(p.get("from", "")) if p.get("from") is String else "", "au": str(p.get("through", "")) if p.get("through") is String else "",
 			"s_nom": str(p.get("name", "")), "s_sel": nom_nation, "s_comp": comp_nom, "s_abs": jours, "s_retour": retour if retour.length() >= 10 else "9999", "s_role": role, "s_chance": ["probable", "possible", "peu_probable"].find(chance)})
-	# Tournée d'été : un joueur déjà rentré (returnDate passée) n'est plus absent, donc plus listé.
-	var aujourdhui: String = _iv()._today(app.model)
+	# Seuls les joueurs réellement partis à la date du jour (début ≤ aujourd'hui < returnDate) sont listés.
+	var aujourdhui := str(state.get("date", ""))
 	for p: Dictionary in state.get("players", []):
-		if str(p.get("competitionId", "")) == "tournee-ete" and not aujourdhui.is_empty() and str(p.get("returnDate", "9999")) <= aujourdhui: continue
+		if not Groupes.est_absent(p, aujourdhui): continue
 		ajouter.call(p, "convoque")
 	var pressentis: Variant = international.get("pressentis")
 	if pressentis is Array:
@@ -1133,11 +1133,13 @@ static func disponibilites(app: Control) -> Control:
 		app._render(false)
 	# Même compte que la carte de la vue d'ensemble : joueurs uniques convoqués (la tournée d'été a son propre bandeau).
 	var convoques: int = Groupes.compte(app.model.get("international", {}))
+	var retour_attendu: String = Groupes.prochain_retour(app.model.get("international", {}))
+	if retour_attendu.is_empty(): retour_attendu = str(state.get("nextReturn", ""))
 	tuiles.add_child(_tuile_bouton(str(convoques), "Convoqués", Charte.INTENSIF if convoques > 0 else Charte.CONDITION, ouvrir_convocations, "DispoTuileConvoques"))
 	if not windows.is_empty():
 		var w0: Dictionary = windows[0]
 		tuiles.add_child(_tuile_bouton(_date(w0.from), "Prochaine fenêtre", _couleur_comp(str(w0.competitionId), str(w0.competitionName)), _fenetre_window.bind(app, w0, _couleur_comp(str(w0.competitionId), str(w0.competitionName))), "DispoTuileFenetre"))
-	tuiles.add_child(_tuile_bouton(_date(state.get("nextReturn")) if count > 0 else "—", "Retour attendu", Charte.CONDITION, func(): app._navigate("Calendrier"), "DispoTuileRetour"))
+	tuiles.add_child(_tuile_bouton(_date(retour_attendu) if convoques > 0 and not retour_attendu.is_empty() else "—", "Retour attendu", Charte.CONDITION, func(): app._navigate("Calendrier"), "DispoTuileRetour"))
 	view.add_child(_frise(app, state))
 	if not state.get("clubManaged", false): return marquer(view)
 	var toutes := _lignes_dispo(app, state)

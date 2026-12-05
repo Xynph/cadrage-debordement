@@ -48,7 +48,8 @@ func ids(squad: Array, de: int, a: int) -> Array:
 
 ## Données contrôlées au 13/07/2026 : nation A (3 convoqués au camp de tests de juillet, dont un aussi dans un second
 ## camp), nation B (2 convoqués), nation C (4 joueurs en tournée d'été, partis fin juin, retour fin juillet) + un joueur
-## de la tournée déjà rentré (retour passé : ni compté ni listé). Absents réels : 3 + 2 + 4 = 9 (absentCount = 9).
+## de la tournée déjà rentré (retour passé : ni compté ni listé), et un confirmé de la nation B que le club ne libère que
+## le 14/07 (dans clubCallupCounts, pas dans availability.players : ni compté ni listé). Absents réels : 3 + 2 + 4 = 9.
 func fixture() -> Dictionary:
 	var intl: Dictionary = app.model.international
 	var squad: Array = app.model.squad
@@ -67,7 +68,8 @@ func fixture() -> Dictionary:
 		return {"nation": nation, "competitionId": comp, "from": du, "through": au, "playerIds": ids(squad, de, a), "players": joueurs}
 	intl.callups = [camp.call(A, "tests-juillet-2026", "2026-07-04", "2026-07-19", 0, 3),
 		camp.call(A, "barbarians-2026", "2026-07-10", "2026-07-14", 0, 1),
-		camp.call(B, "tests-juillet-2026", "2026-07-06", "2026-07-18", 3, 5)]
+		camp.call(B, "tests-juillet-2026", "2026-07-06", "2026-07-18", 3, 5),
+		camp.call(B, "tests-juillet-2026", "2026-07-14", "2026-07-25", 10, 11)]
 	var lignes: Array = []
 	var ligne := func(i: int, nation: String, comp: String, nom_comp: String, du: String, au: String, retour: String) -> Dictionary:
 		var p: Dictionary = fiche.call(i)
@@ -83,11 +85,11 @@ func fixture() -> Dictionary:
 			["six-nations-2027", "Tournoi des Six Nations 2027", "2027-02-05", "2027-03-20"]]:
 		saison.append({"competitionId": w[0], "competitionName": w[1], "from": w[2], "through": w[3], "status": "a_venir", "nations": [{"id": A, "name": A}]})
 	intl.availability = {"date": DATE, "clubManaged": true, "absentCount": ABSENTS, "nextReturn": "2026-07-19", "horizonDate": "2026-10-13",
-		"clubCallupCounts": {A: 3, B: 2}, "positions": [], "players": lignes, "returned": [], "windows": [], "seasonWindows": saison}
+		"clubCallupCounts": {A: 3, B: 3}, "positions": [], "players": lignes, "returned": [], "windows": [], "seasonWindows": saison}
 	app.model.meta.calendarToday = DATE
 	if app.model.get("calendarPlanning") is Dictionary: app.model.calendarPlanning.today = DATE
 	return {"A": A, "B": B, "C": Cn, "noms": {A: str(equipes[0].name), B: str(equipes[1].name), Cn: str(equipes[2].name)},
-		"groupes": {A: ids(squad, 0, 3), B: ids(squad, 3, 5)}, "tournee": ids(squad, 5, 9), "rentre": str(squad[9].id)}
+		"groupes": {A: ids(squad, 0, 3), B: ids(squad, 3, 5)}, "tournee": ids(squad, 5, 9), "rentre": str(squad[9].id), "pas_libere": str(squad[10].id)}
 
 func textes(noeud: Node) -> Array:
 	var r: Array = []
@@ -157,6 +159,7 @@ func verifier_convocations(f: Dictionary, taille: Vector2i) -> void:
 	for n: Node in liste.find_children("ConvocJoueur_*", "Control", true, false):
 		if (n as Control).is_visible_in_tree(): lignes_liste += 1
 	check(lignes_liste == ABSENTS, etiquette + " · %d lignes dans « Mes convoqués » = %d absents uniques" % [lignes_liste, ABSENTS])
+	check(liste.find_child("ConvocJoueur_" + str(f.pas_libere).replace(":", "_").validate_node_name(), true, false) == null, etiquette + " · le confirmé pas encore libéré n'est pas listé")
 	check(liste.find_child("ConvocJoueur_" + str(f.rentre).replace(":", "_").validate_node_name(), true, false) == null, etiquette + " · le joueur déjà rentré n'est pas listé")
 	var mode := liste.find_child("ConvocMode_convoques", true, false) as Button
 	check(mode != null and ("Mes convoqués  %d" % ABSENTS) == str(mode.text), etiquette + " · bascule « Mes convoqués %d » (%s)" % [ABSENTS, mode.text if mode != null else "absente"])
@@ -179,6 +182,8 @@ func verifier_disponibilites(f: Dictionary, taille: Vector2i) -> void:
 	if vue == null: return
 	var tuile := vue.find_child("DispoTuileConvoques", true, false) as Control
 	check(tuile != null and str(ABSENTS) in textes(tuile), etiquette + " · tuile « Convoqués » = %d (%s)" % [ABSENTS, str(textes(tuile)) if tuile != null else "absente"])
+	var tuile_retour := vue.find_child("DispoTuileRetour", true, false) as Control
+	check(tuile_retour != null and "19" in str(textes(tuile_retour)) and not "—" in textes(tuile_retour), etiquette + " · « Retour attendu » renseigné (%s)" % [str(textes(tuile_retour)) if tuile_retour != null else "absente"])
 	var groupes := {f.A: f.groupes[f.A], f.B: f.groupes[f.B], f.C: f.tournee}
 	for nation: String in groupes:
 		var groupe := vue.find_child("DispoNation_" + nation.validate_node_name(), true, false) as Control
@@ -252,7 +257,7 @@ func run() -> void:
 	app.timer.stop()
 	app._command("new_career", {"mode": "world-champ", "club": 102})
 	check(await ready_for_input(), "Création de la carrière Monde")
-	if app.model.is_empty() or not app.bridge.last_response_ok or (app.model.get("squad", []) as Array).size() < 10:
+	if app.model.is_empty() or not app.bridge.last_response_ok or (app.model.get("squad", []) as Array).size() < 11:
 		print("CONVOCATIONS_GROUPEES ", JSON.stringify({"checks": checks, "failures": failures + ["carrière indisponible"]}))
 		await app._close(1)
 		return
