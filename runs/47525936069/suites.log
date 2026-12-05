@@ -1,0 +1,65 @@
+::group::tests/interclub-market-monde.cjs
+TAP version 13
+# Subtest: vrai worker: refus disque atomique, achat persistant et import/reprise exacts
+ok 1 - vrai worker: refus disque atomique, achat persistant et import/reprise exacts
+  ---
+  duration_ms: 41411.015772
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41415.990652
+CD_CPU_PROFILE suite=tests/interclub-market-monde.cjs user_s=45.50 system_s=3.73 wall_s=41.54 cpu_pct=118% max_rss_kb=2750692
+PASS tests/interclub-market-monde.cjs (42 s)
+::endgroup::
+::group::tests/interclub-market-champ-monde.cjs
+TAP version 13
+# Subtest: Monde (Champ): achat sous contrat reçu par le vrai worker
+ok 1 - Monde (Champ): achat sous contrat reçu par le vrai worker
+  ---
+  duration_ms: 22990.914866
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22997.683538
+CD_CPU_PROFILE suite=tests/interclub-market-champ-monde.cjs user_s=26.79 system_s=1.97 wall_s=23.08 cpu_pct=124% max_rss_kb=2698396
+PASS tests/interclub-market-champ-monde.cjs (23 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=18.74 system_s=1.13 wall_s=14.42 cpu_pct=137% max_rss_kb=1274016
+PASS tests/marche-ia-journal-main.cjs (14 s)
+::endgroup::
+::group::tests/world-direction-journal-main.cjs
+TAP version 13
+# Subtest: Monde : un journal de main se rejoue avec les règles de direction de main
+ok 1 - Monde : un journal de main se rejoue avec les règles de direction de main
+  ---
+  duration_ms: 14346.879181
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14351.572844
+CD_CPU_PROFILE suite=tests/world-direction-journal-main.cjs user_s=18.46 system_s=0.99 wall_s=14.67 cpu_pct=132% max_rss_kb=1395268
+PASS tests/world-direction-journal-main.cjs (15 s)
+::endgroup::

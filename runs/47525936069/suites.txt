@@ -1,0 +1,4 @@
+tests/interclub-market-monde.cjs
+tests/interclub-market-champ-monde.cjs
+tests/marche-ia-journal-main.cjs
+tests/world-direction-journal-main.cjs
