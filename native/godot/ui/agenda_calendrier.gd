@@ -14,6 +14,7 @@ const SelVue = preload("res://ui/selections_vue.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const ClubViews = preload("res://ui/club_views.gd")
+const CompetitionTag = preload("res://ui/competition_tag.gd")
 
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const MOIS_LONGS := ["JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"]
@@ -138,7 +139,9 @@ static func _mot_lieu(genre: String) -> String:
 
 # ---------------------------------------------------------------- données : club
 
-static func _couleur_comp(cle: String) -> Color:
+## Couleur de la compétition : celle de la source unique (identités du modèle), sinon l'ancienne table (à retirer au lot C2).
+static func _couleur_comp(cle: String, model: Dictionary = {}) -> Color:
+	if bool(CompetitionTag.identite(cle, model).connu): return CompetitionTag.couleur(cle, model)
 	return COULEURS_COMP[cle] if COULEURS_COMP.has(cle) else Visuel._couleur(cle)
 
 static func _code_club(f: Dictionary, own: Variant) -> String:
@@ -211,7 +214,7 @@ static func lignes_club(app: Control) -> Array:
 		var a: Dictionary = {"id": str(away.get("id", "")), "nom": GameSkin.club_name(away), "brut": away}
 		sortie.append({
 			"genre": "club", "id": str(f.get("id", "")), "iso": d, "heure": str(f.get("kickoffLocal", "")) if f.get("kickoffLocal") is String else "",
-			"phase": _phase_club(f), "comp_cle": cid, "comp_nom": ClubViews.competition_name(cid, modele), "couleur": _couleur_comp(cid),
+			"phase": _phase_club(f), "comp_cle": cid, "comp_nom": ClubViews.competition_name(cid, modele), "couleur": _couleur_comp(cid, modele),
 			"joue": bool(f.get("played", false)), "code": _code_club(f, own), "score": _score_club(f, own),
 			"prochain": not bool(f.get("played", false)) and not d.is_empty() and d == prochaine and not sortie.any(func(x: Dictionary): return bool(x.prochain)),
 			"lieu_genre": genre, "lieu": _lieu_club(f), "dom": h, "ext": a, "adv": a if domicile else h, "brut": f, "nous": own,
