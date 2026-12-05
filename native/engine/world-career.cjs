@@ -869,6 +869,9 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   }
   if(s.live){
    V.live(s.live,userFixture(s),edition.version);
+   // Renvoi disputé après des points : seulement pour une rencontre mise au calendrier depuis le lot. Contrôlé contre le
+   // calendrier de la sauvegarde (CDWorldValidation.live, appelé seul sur une rencontre décrite à part, reste celui de main).
+   check(s.live.renvoiScoreVersion===undefined||userFixture(s).renvoiScoreVersion===1,'version du renvoi hors de sa rencontre.');
    const credits=s.live.suspensionCredits;
    if(credits!==undefined){
     const suspended=new Set(s.live.pair.flatMap(id=>s.clubs[id].players.filter(p=>p.suspension>0).map(p=>p.id)));

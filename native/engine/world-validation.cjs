@@ -51,8 +51,6 @@ module.exports=function worldValidation(){
  }
  function live(l,f,editionVersion){
   check(!!f&&eq(l.worldContext,f)&&eq(l.pair,[f.homeId,f.awayId])&&l.franceContext===undefined,'match en cours hors calendrier.');
-  // Renvoi disputé après des points : seulement pour une rencontre mise au calendrier depuis le lot.
-  check(l.renvoiScoreVersion===undefined||f.renvoiScoreVersion===1,'version du renvoi hors de sa rencontre.');
   const champ=typeof CDWorldChampMatch!=='undefined'&&CDWorldChampMatch.isFixture(f);
   check(l.champExtra===undefined||champ,'preuve Champ hors de sa compétition.');
   if(champ)return CDWorldChampMatch.validateLive(l,f);
