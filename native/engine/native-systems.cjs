@@ -104,7 +104,10 @@ function bootstrap(){
  const CDMultiplex=nativeSystems.domain('multiplex');
  const CDNativeAcademyGroups=(${academyGroups.toString()})();
  const nativeBaseValidator=validateCareer;
- validateCareer=state=>{CDStaffCareer.alignRoles(state);const result=nativeBaseValidator(state);nativeSystems.validate(state);if(state)CDNativeAcademyGroups.validate(state);return result;};
+ validateCareer=state=>{
+  nativeSystems.domain('clubMail').migrerSignaturesLibres(state);CDStaffCareer.alignRoles(state);
+  const result=nativeBaseValidator(state);nativeSystems.validate(state);if(state)CDNativeAcademyGroups.validate(state);return result;
+ };
  nativeSystems.installHooks();
  CDNativeAcademyGroups.installHooks();
  const staffBaseRoll=rollDevelopmentYear;
