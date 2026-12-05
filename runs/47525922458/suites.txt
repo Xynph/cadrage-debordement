@@ -1,0 +1,6 @@
+tests/demande-unique-corrections-2.cjs
+tests/demande-unique-corrections.cjs
+tests/demande-unique-recrue.cjs
+tests/affaires-transferts.cjs
+tests/ton-agent.cjs
+tests/recherche-ciblee.cjs

@@ -1,0 +1,240 @@
+::group::tests/demande-unique-corrections-2.cjs
+TAP version 13
+# Subtest: 1. Achat direct : salaire signé au-delà de la marge A2R refusé, aucune indemnité débitée
+ok 1 - 1. Achat direct : salaire signé au-delà de la marge A2R refusé, aucune indemnité débitée
+  ---
+  duration_ms: 18101.995981
+  type: 'test'
+  ...
+# Subtest: 2. Contre-demande de main sous le salaire actuel : revalidée, le chiffre affiché est accepté
+ok 2 - 2. Contre-demande de main sous le salaire actuel : revalidée, le chiffre affiché est accepté
+  ---
+  duration_ms: 23132.713124
+  type: 'test'
+  ...
+# Subtest: 3. Affaire perdue (joueur parti dans un club IA) : la ligne du nouveau vendeur ignore l’ancienne contre-demande
+ok 3 - 3. Affaire perdue (joueur parti dans un club IA) : la ligne du nouveau vendeur ignore l’ancienne contre-demande
+  ---
+  duration_ms: 20188.374845
+  type: 'test'
+  ...
+# Subtest: 4. Minimum de l’agent au-dessus du plafond : offre fermée, aucune contre-demande impossible
+ok 4 - 4. Minimum de l’agent au-dessus du plafond : offre fermée, aucune contre-demande impossible
+  ---
+  duration_ms: 22231.45746
+  type: 'test'
+  ...
+# Subtest: 5. Libre à petit salaire : contre-demande au plancher de 1 000 €, comme la recherche ciblée
+ok 5 - 5. Libre à petit salaire : contre-demande au plancher de 1 000 €, comme la recherche ciblée
+  ---
+  duration_ms: 18008.18125
+  type: 'test'
+  ...
+# Subtest: 6. Libre sans prime renseignée : devis, contrat et signature sans « Prime invalide »
+ok 6 - 6. Libre sans prime renseignée : devis, contrat et signature sans « Prime invalide »
+  ---
+  duration_ms: 15560.007615
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117230.47158
+CD_CPU_PROFILE suite=tests/demande-unique-corrections-2.cjs user_s=136.18 system_s=6.79 wall_s=117.94 cpu_pct=121% max_rss_kb=3590436
+PASS tests/demande-unique-corrections-2.cjs (118 s)
+::endgroup::
+::group::tests/demande-unique-corrections.cjs
+TAP version 13
+# Subtest: 1. Marge salariale : offre possible tant que le salaire actuel y tient, demande affichée en avertissement
+ok 1 - 1. Marge salariale : offre possible tant que le salaire actuel y tient, demande affichée en avertissement
+  ---
+  duration_ms: 17016.093639
+  type: 'test'
+  ...
+# Subtest: 2. Seuil et contre-demande de l’agent jamais sous le salaire actuel
+ok 2 - 2. Seuil et contre-demande de l’agent jamais sous le salaire actuel
+  ---
+  duration_ms: 22014.009403
+  type: 'test'
+  ...
+# Subtest: 3. Pré-contrat : même chiffre que la liste « Entre clubs »
+ok 3 - 3. Pré-contrat : même chiffre que la liste « Entre clubs »
+  ---
+  duration_ms: 15931.822799
+  type: 'test'
+  ...
+# Subtest: 4 et 5. Libres de la recherche ciblée : demande courante, 1 000 € au moins, ancienne sauvegarde sans prime
+ok 4 - 4 et 5. Libres de la recherche ciblée : demande courante, 1 000 € au moins, ancienne sauvegarde sans prime
+  ---
+  duration_ms: 21285.344681
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76255.453061
+CD_CPU_PROFILE suite=tests/demande-unique-corrections.cjs user_s=88.21 system_s=4.48 wall_s=76.64 cpu_pct=120% max_rss_kb=3324500
+PASS tests/demande-unique-corrections.cjs (77 s)
+::endgroup::
+::group::tests/demande-unique-recrue.cjs
+TAP version 13
+# Subtest: Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+ok 1 - Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+  ---
+  duration_ms: 22823.849275
+  type: 'test'
+  ...
+# Subtest: Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+ok 2 - Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+  ---
+  duration_ms: 13939.98077
+  type: 'test'
+  ...
+# Subtest: Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+ok 3 - Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+  ---
+  duration_ms: 30304.519706
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67075.002164
+CD_CPU_PROFILE suite=tests/demande-unique-recrue.cjs user_s=77.22 system_s=4.25 wall_s=67.45 cpu_pct=120% max_rss_kb=2948256
+PASS tests/demande-unique-recrue.cjs (67 s)
+::endgroup::
+::group::tests/affaires-transferts.cjs
+TAP version 13
+# Subtest: Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+ok 1 - Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+  ---
+  duration_ms: 1.542997
+  type: 'test'
+  ...
+# Subtest: Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+ok 2 - Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+  ---
+  duration_ms: 29452.86409
+  type: 'test'
+  ...
+# Subtest: Refus insultant, trois propositions au plus, abandon, budget et rallonge
+ok 3 - Refus insultant, trois propositions au plus, abandon, budget et rallonge
+  ---
+  duration_ms: 32628.444197
+  type: 'test'
+  ...
+# Subtest: Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+ok 4 - Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+  ---
+  duration_ms: 63511.207289
+  type: 'test'
+  ...
+# Subtest: Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+ok 5 - Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+  ---
+  duration_ms: 23144.945586
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 148746.611973
+CD_CPU_PROFILE suite=tests/affaires-transferts.cjs user_s=169.04 system_s=8.87 wall_s=149.15 cpu_pct=119% max_rss_kb=3546552
+PASS tests/affaires-transferts.cjs (150 s)
+::endgroup::
+::group::tests/ton-agent.cjs
+TAP version 13
+# Subtest: Règles pures : tons, crans, caractères, sauvegarde
+ok 1 - Règles pures : tons, crans, caractères, sauvegarde
+  ---
+  duration_ms: 1.163855
+  type: 'test'
+  ...
+# Subtest: Tendances moyennes sur 400 agents : le ton et la relation penchent sans garantir
+ok 2 - Tendances moyennes sur 400 agents : le ton et la relation penchent sans garantir
+  ---
+  duration_ms: 20.81986
+  type: 'test'
+  ...
+# Subtest: Projection sans chiffres, humeur qui se tend, caractère gardé
+ok 3 - Projection sans chiffres, humeur qui se tend, caractère gardé
+  ---
+  duration_ms: 3.219905
+  type: 'test'
+  ...
+# Subtest: Joueur libre en affaire : pas de double écart de l’agent (demande et minimum)
+ok 4 - Joueur libre en affaire : pas de double écart de l’agent (demande et minimum)
+  ---
+  duration_ms: 17608.636647
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : ton, découverte, patience cachée, relation selon l’issue
+ok 5 - Carrière Monde : ton, découverte, patience cachée, relation selon l’issue
+  ---
+  duration_ms: 33217.222088
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50857.221848
+CD_CPU_PROFILE suite=tests/ton-agent.cjs user_s=57.23 system_s=2.90 wall_s=50.97 cpu_pct=117% max_rss_kb=2679324
+PASS tests/ton-agent.cjs (51 s)
+::endgroup::
+::group::tests/recherche-ciblee.cjs
+TAP version 13
+# Subtest: Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+ok 1 - Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+  ---
+  duration_ms: 1.410719
+  type: 'test'
+  ...
+# Subtest: Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+ok 2 - Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+  ---
+  duration_ms: 0.248788
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+ok 3 - Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+  ---
+  duration_ms: 181631.328823
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 181642.910297
+CD_CPU_PROFILE suite=tests/recherche-ciblee.cjs user_s=202.71 system_s=9.18 wall_s=182.01 cpu_pct=116% max_rss_kb=2929616
+PASS tests/recherche-ciblee.cjs (182 s)
+::endgroup::
