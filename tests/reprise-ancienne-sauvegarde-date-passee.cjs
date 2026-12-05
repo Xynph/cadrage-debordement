@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { test } = require('node:test');
+const { test, after } = require('node:test');
 const { ouvrir } = require('./helpers/carriere-monde.cjs');
 const { terminerCalendrier } = require('./helpers/calendrier-monde-synthetique.cjs');
 const journal = require('../native/engine/action-journal.cjs');
@@ -16,32 +16,46 @@ const profil = dossier => path.join(dossier, 'PrototypeGodot', 'donnees.json');
 const dateReprise = jeu => jeu.bridge.vm.run('CDReprise.project().club.date');
 
 // Carrière en fin de saison, telle que l'écrivait la base : aucune décision de reprise, aucun champ ajouté
-// par le lot. Retourne le dossier d'une partie sauvegardée et, pour le journal, la ligne de commande de la base.
-function sauvegardeFinDeSaison(racine, nom, decision) {
-  const partie = path.join(racine, nom);
+// par le lot. Une seule carrière pour les deux scénarios (05/12/2026, #1532 : deux carrières identiques coûtaient
+// 116 s en CI et dépassaient 180 s sous charge) : la sauvegarde est copiée telle quelle avant toute décision
+// (scénario sans journal), puis la décision de la base est prise sur la partie (scénario du journal), comme avant.
+const DECISION_BASE = { habitual: true };
+let commune = null, racineCommune = null;
+after(() => { if (racineCommune) fs.rmSync(racineCommune, { recursive: true, force: true }); });
+function finDeSaison() {
+  if (commune) return commune;
+  racineCommune = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-ancienne-date-'));
+  const partie = path.join(racineCommune, 'partie');
   const jeu = ouvrir({ ...options, dataDir: partie });
-  let ligne = null;
   try {
     jeu.call('new_career', { mode: 'world-champ', club: 31, start: 'premiers-clubs' });
     terminerCalendrier(jeu.bridge.vm);
     jeu.call('save');
-    assert.equal(jeu.bridge.vm.run('S.phase'), 'ended');
-    assert.equal(jeu.bridge.vm.run('S.reprise.choice'), null, 'aucune décision de reprise dans la sauvegarde');
-    if (decision) {
-      const copie = path.join(racine, nom + '-sans-journal');
-      fs.mkdirSync(path.dirname(profil(copie)), { recursive: true });
-      fs.copyFileSync(profil(partie), profil(copie));
-      jeu.call('reprise_choose', decision);
-      const lignes = fs.readFileSync(path.join(path.dirname(profil(partie)), journal.FILE), 'utf8').trim().split('\n');
-      const ecrite = JSON.parse(lignes.at(-1));
-      // La base notait la commande sans durée : on retire les champs que le lot ajoute à la ligne.
-      delete ecrite.repriseWeeks; delete ecrite.repriseHabitual;
-      assert.deepEqual(ecrite.p, decision);
-      journal.createJournal(path.dirname(profil(copie))).reset(JSON.parse(lignes[0]).base, [ecrite]);
-      return copie;
-    }
+    const etat = { phase: jeu.bridge.vm.run('S.phase'), choice: jeu.bridge.vm.run('S.reprise.choice') };
+    // Partie sauvegardée sans décision, telle qu'elle reste sur disque (le verrou du profil ouvert n'est pas copié).
+    const sansDecision = path.join(racineCommune, 'sauvegarde');
+    fs.cpSync(partie, sansDecision, { recursive: true, filter: src => path.basename(src) !== 'profil.lock' });
+    const copie = path.join(racineCommune, 'partie-sans-journal');
+    fs.mkdirSync(path.dirname(profil(copie)), { recursive: true });
+    fs.copyFileSync(profil(partie), profil(copie));
+    jeu.call('reprise_choose', { ...DECISION_BASE });
+    const lignes = fs.readFileSync(path.join(path.dirname(profil(partie)), journal.FILE), 'utf8').trim().split('\n');
+    const ecrite = JSON.parse(lignes.at(-1));
+    // La base notait la commande sans durée : on retire les champs que le lot ajoute à la ligne.
+    delete ecrite.repriseWeeks; delete ecrite.repriseHabitual;
+    journal.createJournal(path.dirname(profil(copie))).reset(JSON.parse(lignes[0]).base, [ecrite]);
+    commune = { etat, sansDecision, ecrite, copie };
   } finally { jeu.fermer(); }
-  return partie;
+  return commune;
+}
+// Retourne le dossier d'une partie sauvegardée et, avec `decision`, celui où la ligne de la base est au journal.
+function sauvegardeFinDeSaison(decision) {
+  const c = finDeSaison();
+  assert.equal(c.etat.phase, 'ended');
+  assert.equal(c.etat.choice, null, 'aucune décision de reprise dans la sauvegarde');
+  if (!decision) return c.sansDecision;
+  assert.deepEqual(c.ecrite.p, decision);
+  return c.copie;
 }
 
 function saisonSuivante(dossier) {
@@ -55,10 +69,8 @@ function saisonSuivante(dossier) {
   } finally { jeu.fermer(); }
 }
 
-test('Monde : ancienne sauvegarde sans journal, date habituelle passée', t => {
-  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-ancienne-date-'));
-  t.after(() => fs.rmSync(racine, { recursive: true, force: true }));
-  const r = saisonSuivante(sauvegardeFinDeSaison(racine, 'partie'));
+test('Monde : ancienne sauvegarde sans journal, date habituelle passée', () => {
+  const r = saisonSuivante(sauvegardeFinDeSaison());
   assert.equal(r.fin, '2027-07-05');
   assert.equal(r.notice, null, 'aucun journal rejoué');
   assert.equal(r.habituelle, '2027-06-21');
@@ -66,10 +78,8 @@ test('Monde : ancienne sauvegarde sans journal, date habituelle passée', t => {
   assert.equal(r.date, '2027-07-05', 'premier lundi encore possible');
 });
 
-test('Monde : journal de la base « date habituelle » rejoué à l’identique', t => {
-  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-ancien-journal-'));
-  t.after(() => fs.rmSync(racine, { recursive: true, force: true }));
-  const r = saisonSuivante(sauvegardeFinDeSaison(racine, 'partie', { habitual: true }));
+test('Monde : journal de la base « date habituelle » rejoué à l’identique', () => {
+  const r = saisonSuivante(sauvegardeFinDeSaison({ habitual: true }));
   assert.equal(r.notice?.replayed, 1, r.notice?.text);
   assert.equal(r.notice.alert, false, r.notice.text);
   assert.equal(r.date, '2027-06-21', 'le choix journalisé se rejoue comme dans la base');
