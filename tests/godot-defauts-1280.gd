@@ -168,6 +168,7 @@ func fiches_effectif() -> void:
 	var siens := 0
 	var surlignes: Array[String] = []
 	var rangees := 0
+	var noms_qualites := 0
 	for p: Dictionary in app.model.squad:
 		app.management_ui.immersive_player_tab = 0
 		app.navigation_controller.open_entity({"kind": "player", "id": str(p.id)})
@@ -177,6 +178,7 @@ func fiches_effectif() -> void:
 			if not visible(chiffre): continue
 			var rang := chiffre.get_index()
 			var nom := chiffre.get_parent().get_child(rang - 1) as Label if rang > 0 else null
+			if nom != null and visible(nom): noms_qualites += 1
 			if nom != null and visible(nom) and coupe(nom): coupes.append("%s « %s » (+%.1f px)" % [p.name, nom.text, largeur_texte(nom, nom.text) - nom.size.x * absf(nom.get_global_transform().get_scale().x)])
 		# Carte Attributs : le nom à gauche de chaque valeur est entier.
 		for valeur: Node in page.find_children("PlayerDetailedAttribute_*", "Label", true, false):
@@ -226,6 +228,7 @@ func fiches_effectif() -> void:
 		var avant := z_point.position.x - fin_texte
 		var apres := debut_lien - z_point.end.x
 		if absf(avant - apres) > 2.0: points.append("%s (%.1f / %.1f px)" % [p.name, avant, apres])
+	verifier(noms_qualites > 0, "Fiche 1280 : noms des qualités du rôle mesurés (%d)" % noms_qualites)
 	verifier(coupes.is_empty(), "Fiche 1280 : noms des qualités du rôle entiers (%d coupés) : %s" % [coupes.size(), ", ".join(coupes.slice(0, 6))])
 	verifier(avec_autres > 0, "Fiche 1280 : au moins un joueur de l'effectif a d'autres postes (%d)" % avec_autres)
 	verifier(sans_autres.is_empty(), "Fiche 1280 : ligne « Autres postes » visible et entière (%d sans) : %s" % [sans_autres.size(), ", ".join(sans_autres.slice(0, 6))])
