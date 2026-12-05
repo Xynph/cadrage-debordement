@@ -1,0 +1,737 @@
+::group::tests/vente-joueurs.cjs
+::error file=tests/vente-joueurs.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/vente-paliers-plafond.cjs
+Relance illicite refusée, offre initiale intacte et acceptée.
+CD_CPU_PROFILE suite=tests/vente-paliers-plafond.cjs user_s=28.03 system_s=1.87 wall_s=24.43 cpu_pct=122% max_rss_kb=1827352
+PASS tests/vente-paliers-plafond.cjs (25 s)
+::endgroup::
+::group::tests/transfert-vente-avant-plafond.cjs
+TAP version 13
+# Subtest: Monde : le vendeur encaisse les offres en attente au prix annoncé avant le plafond
+    # Subtest: offre relevée, sauvegardée de nouveau avant sa confirmation
+    ok 1 - offre relevée, sauvegardée de nouveau avant sa confirmation
+      ---
+      duration_ms: 19671.523713
+      type: 'test'
+      ...
+    # Subtest: offre simple, acceptée dès la reprise
+    ok 2 - offre simple, acceptée dès la reprise
+      ---
+      duration_ms: 10459.431622
+      type: 'test'
+      ...
+    # Subtest: ancienne offre en fin de semaine et offre neuve reçue le même jour
+        # Subtest: l’offre neuve et la hausse accordée après la reprise suivent le plafond
+        ok 1 - l’offre neuve et la hausse accordée après la reprise suivent le plafond
+          ---
+          duration_ms: 1.290305
+          type: 'test'
+          ...
+        1..1
+    ok 3 - ancienne offre en fin de semaine et offre neuve reçue le même jour
+      ---
+      duration_ms: 46139.760108
+      type: 'test'
+      ...
+    1..3
+ok 1 - Monde : le vendeur encaisse les offres en attente au prix annoncé avant le plafond
+  ---
+  duration_ms: 100796.679072
+  type: 'test'
+  ...
+1..1
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100806.604272
+CD_CPU_PROFILE suite=tests/transfert-vente-avant-plafond.cjs user_s=117.33 system_s=8.49 wall_s=101.43 cpu_pct=124% max_rss_kb=3376184
+PASS tests/transfert-vente-avant-plafond.cjs (101 s)
+::endgroup::
+::group::tests/transfert-vente-budget-reprise.cjs
+TAP version 13
+# Subtest: La vente rouverte restitue le crédit réel et les soldes au jour de l’accord
+ok 1 - La vente rouverte restitue le crédit réel et les soldes au jour de l’accord
+  ---
+  duration_ms: 38794.927664
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38802.120139
+CD_CPU_PROFILE suite=tests/transfert-vente-budget-reprise.cjs user_s=44.73 system_s=3.08 wall_s=39.39 cpu_pct=121% max_rss_kb=2651188
+PASS tests/transfert-vente-budget-reprise.cjs (39 s)
+::endgroup::
+::group::tests/transferts-ventes-effectif.cjs
+Vente successive : la seconde est bloquée et deux piliers droits restent au club.
+CD_CPU_PROFILE suite=tests/transferts-ventes-effectif.cjs user_s=33.02 system_s=2.36 wall_s=28.83 cpu_pct=122% max_rss_kb=2404564
+PASS tests/transferts-ventes-effectif.cjs (29 s)
+::endgroup::
+::group::tests/transferts-cout-departs.cjs
+Offre spontanée, clause et offres reçues identiques : un parcours chacune.
+CD_CPU_PROFILE suite=tests/transferts-cout-departs.cjs user_s=20.86 system_s=0.86 wall_s=17.76 cpu_pct=122% max_rss_kb=780696
+PASS tests/transferts-cout-departs.cjs (18 s)
+::endgroup::
+::group::tests/transferts-purge-lettres.cjs
+Purge : les lettres retrouvent la signature, le rival ou la dernière offre relancée et expirée.
+CD_CPU_PROFILE suite=tests/transferts-purge-lettres.cjs user_s=19.04 system_s=0.81 wall_s=15.75 cpu_pct=126% max_rss_kb=787560
+PASS tests/transferts-purge-lettres.cjs (16 s)
+::endgroup::
+::group::tests/affaires-transferts.cjs
+TAP version 13
+# Subtest: Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+ok 1 - Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+  ---
+  duration_ms: 2.218966
+  type: 'test'
+  ...
+# Subtest: Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+ok 2 - Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+  ---
+  duration_ms: 32899.604885
+  type: 'test'
+  ...
+# Subtest: Refus insultant, trois propositions au plus, abandon, budget et rallonge
+ok 3 - Refus insultant, trois propositions au plus, abandon, budget et rallonge
+  ---
+  duration_ms: 33984.308536
+  type: 'test'
+  ...
+# Subtest: Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+ok 4 - Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+  ---
+  duration_ms: 75055.7485
+  type: 'test'
+  ...
+# Subtest: Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+ok 5 - Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+  ---
+  duration_ms: 33971.272567
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 175924.18833
+CD_CPU_PROFILE suite=tests/affaires-transferts.cjs user_s=196.77 system_s=12.62 wall_s=176.56 cpu_pct=118% max_rss_kb=3448076
+PASS tests/affaires-transferts.cjs (176 s)
+::endgroup::
+::group::tests/calendrier-mutations.cjs
+::error file=tests/calendrier-mutations.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
+::endgroup::
+::group::tests/courrier-bilan-staff-sauts-de-ligne.cjs
+TAP version 13
+# Subtest: Monde : le bilan mixte du staff se conserve à l’avance et à la réouverture du profil
+ok 1 - Monde : le bilan mixte du staff se conserve à l’avance et à la réouverture du profil
+  ---
+  duration_ms: 40619.562221
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40626.999872
+CD_CPU_PROFILE suite=tests/courrier-bilan-staff-sauts-de-ligne.cjs user_s=49.67 system_s=2.78 wall_s=41.21 cpu_pct=127% max_rss_kb=2602792
+PASS tests/courrier-bilan-staff-sauts-de-ligne.cjs (42 s)
+::endgroup::
+::group::tests/courrier-mercato.cjs
+TAP version 13
+# Subtest: Données : quatre courriers du mercato, natures et catégorie
+ok 1 - Données : quatre courriers du mercato, natures et catégorie
+  ---
+  duration_ms: 1.240942
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : échos en routine, point mercato regroupé, temps forts une fois, rejeu identique
+ok 2 - Carrière Monde : échos en routine, point mercato regroupé, temps forts une fois, rejeu identique
+  ---
+  duration_ms: 33934.12517
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33944.618214
+CD_CPU_PROFILE suite=tests/courrier-mercato.cjs user_s=41.40 system_s=1.82 wall_s=34.48 cpu_pct=125% max_rss_kb=1450520
+PASS tests/courrier-mercato.cjs (34 s)
+::endgroup::
+::group::tests/courrier-mise-au-plancher.cjs
+TAP version 13
+# Subtest: Descente japonaise après reprise : une mise au plancher dispose de son propre courrier
+ok 1 - Descente japonaise après reprise : une mise au plancher dispose de son propre courrier
+  ---
+  duration_ms: 54439.487753
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54446.906208
+CD_CPU_PROFILE suite=tests/courrier-mise-au-plancher.cjs user_s=61.78 system_s=3.36 wall_s=55.00 cpu_pct=118% max_rss_kb=2618676
+PASS tests/courrier-mise-au-plancher.cjs (55 s)
+::endgroup::
+::group::tests/courrier-offre-expiree.cjs
+TAP version 13
+# Subtest: Le courrier d’une offre expirée retrouve son dossier après rechargement
+ok 1 - Le courrier d’une offre expirée retrouve son dossier après rechargement
+  ---
+  duration_ms: 24792.396575
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24799.732856
+CD_CPU_PROFILE suite=tests/courrier-offre-expiree.cjs user_s=30.06 system_s=1.82 wall_s=25.38 cpu_pct=125% max_rss_kb=1966360
+PASS tests/courrier-offre-expiree.cjs (26 s)
+::endgroup::
+::group::tests/courrier-signature-rejeu-ancien.cjs
+TAP version 13
+# Subtest: Rejeu d’une ancienne journée : la signature est réannoncée comme sur l’ancien moteur
+ok 1 - Rejeu d’une ancienne journée : la signature est réannoncée comme sur l’ancien moteur
+  ---
+  duration_ms: 20935.809422
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20943.196049
+CD_CPU_PROFILE suite=tests/courrier-signature-rejeu-ancien.cjs user_s=25.35 system_s=1.59 wall_s=21.47 cpu_pct=125% max_rss_kb=1522228
+PASS tests/courrier-signature-rejeu-ancien.cjs (21 s)
+::endgroup::
+::group::tests/courrier-signature-unique.cjs
+TAP version 13
+# Subtest: Une signature est annoncée une seule fois après la purge des courriers
+ok 1 - Une signature est annoncée une seule fois après la purge des courriers
+  ---
+  duration_ms: 28019.994775
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28027.349152
+CD_CPU_PROFILE suite=tests/courrier-signature-unique.cjs user_s=33.67 system_s=2.27 wall_s=28.65 cpu_pct=125% max_rss_kb=2302260
+PASS tests/courrier-signature-unique.cjs (29 s)
+::endgroup::
+::group::tests/precontrat-echeance-bascule.cjs
+TAP version 13
+# Subtest: Une approche démarrant fin juin doit laisser le délai prévu avant l’arrivée
+ok 1 - Une approche démarrant fin juin doit laisser le délai prévu avant l’arrivée
+  ---
+  duration_ms: 17428.429124
+  type: 'test'
+  ...
+# Subtest: Une ancienne approche sauvegardée ne transfère pas le joueur avant son échéance
+ok 2 - Une ancienne approche sauvegardée ne transfère pas le joueur avant son échéance
+  ---
+  duration_ms: 26845.816796
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44284.430762
+CD_CPU_PROFILE suite=tests/precontrat-echeance-bascule.cjs user_s=51.51 system_s=3.12 wall_s=44.87 cpu_pct=121% max_rss_kb=2686844
+PASS tests/precontrat-echeance-bascule.cjs (45 s)
+::endgroup::
+::group::tests/precontrat-echeance-retroactive.cjs
+TAP version 13
+# Subtest: Monde : une échéance après l’arrivée annoncée ne vaut pas signature à la clôture hebdomadaire
+ok 1 - Monde : une échéance après l’arrivée annoncée ne vaut pas signature à la clôture hebdomadaire
+  ---
+  duration_ms: 12737.443481
+  type: 'test'
+  ...
+# Subtest: Monde : une échéance après l’arrivée annoncée ne vaut pas signature à la bascule
+ok 2 - Monde : une échéance après l’arrivée annoncée ne vaut pas signature à la bascule
+  ---
+  duration_ms: 14077.65347
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26824.393108
+CD_CPU_PROFILE suite=tests/precontrat-echeance-retroactive.cjs user_s=33.01 system_s=1.24 wall_s=27.31 cpu_pct=125% max_rss_kb=1113820
+PASS tests/precontrat-echeance-retroactive.cjs (27 s)
+::endgroup::
+::group::tests/precontrat-rejeu-ancienne-cloture.cjs
+TAP version 13
+# Subtest: Monde : rejeu d’une ancienne clôture du 28 juin, l’approche reçue le 21 juin reste ouverte
+ok 1 - Monde : rejeu d’une ancienne clôture du 28 juin, l’approche reçue le 21 juin reste ouverte
+  ---
+  duration_ms: 14228.713622
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14236.062909
+CD_CPU_PROFILE suite=tests/precontrat-rejeu-ancienne-cloture.cjs user_s=17.40 system_s=0.77 wall_s=14.69 cpu_pct=123% max_rss_kb=683872
+PASS tests/precontrat-rejeu-ancienne-cloture.cjs (15 s)
+::endgroup::
+::group::tests/precontrat-rejeu-prime-budget.cjs
+TAP version 13
+# Subtest: Monde : rejeu d’une ancienne bascule, prime de pré-contrat tombé remboursée sans toucher l’enveloppe
+ok 1 - Monde : rejeu d’une ancienne bascule, prime de pré-contrat tombé remboursée sans toucher l’enveloppe
+  ---
+  duration_ms: 19426.020231
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19433.164386
+CD_CPU_PROFILE suite=tests/precontrat-rejeu-prime-budget.cjs user_s=23.11 system_s=1.37 wall_s=19.95 cpu_pct=122% max_rss_kb=1374872
+PASS tests/precontrat-rejeu-prime-budget.cjs (20 s)
+::endgroup::
+::group::tests/precontrat-remboursement-budget.cjs
+TAP version 13
+# Subtest: Pré-contrat annulé à la bascule : remboursement unique en caisse et dans la nouvelle enveloppe
+ok 1 - Pré-contrat annulé à la bascule : remboursement unique en caisse et dans la nouvelle enveloppe
+  ---
+  duration_ms: 19324.961774
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19332.005311
+CD_CPU_PROFILE suite=tests/precontrat-remboursement-budget.cjs user_s=23.02 system_s=1.37 wall_s=19.83 cpu_pct=123% max_rss_kb=1358964
+PASS tests/precontrat-remboursement-budget.cjs (20 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 82202.083207
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82210.646275
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=94.68 system_s=5.74 wall_s=83.14 cpu_pct=120% max_rss_kb=3009984
+PASS tests/reprise-base-dettes-monde.cjs (83 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=70.24 system_s=3.34 wall_s=59.49 cpu_pct=123% max_rss_kb=2779860
+PASS tests/reprise-journal-barrage-japon.cjs (59 s)
+::endgroup::
+::group::tests/match-renvoi-calendrier.cjs
+TAP version 13
+# Subtest: Une carrière ouverte avant le lot garde l’ancien renvoi ; les rencontres mises au calendrier ensuite ont le bonus
+ok 1 - Une carrière ouverte avant le lot garde l’ancien renvoi ; les rencontres mises au calendrier ensuite ont le bonus
+  ---
+  duration_ms: 40320.36996
+  type: 'test'
+  ...
+# Subtest: Une carrière neuve met tout son calendrier au nouveau renvoi
+ok 2 - Une carrière neuve met tout son calendrier au nouveau renvoi
+  ---
+  duration_ms: 31694.821001
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72025.52454
+CD_CPU_PROFILE suite=tests/match-renvoi-calendrier.cjs user_s=82.35 system_s=5.22 wall_s=72.64 cpu_pct=120% max_rss_kb=2628744
+PASS tests/match-renvoi-calendrier.cjs (73 s)
+::endgroup::
+::group::tests/match-renvoi-dispute.cjs
+TAP version 13
+# Subtest: Un renvoi disputé après des points conserve le déroulé des anciens matchs Monde
+ok 1 - Un renvoi disputé après des points conserve le déroulé des anciens matchs Monde
+  ---
+  duration_ms: 13113.730776
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13120.81572
+CD_CPU_PROFILE suite=tests/match-renvoi-dispute.cjs user_s=16.23 system_s=0.76 wall_s=13.58 cpu_pct=125% max_rss_kb=680412
+PASS tests/match-renvoi-dispute.cjs (13 s)
+::endgroup::
+::group::tests/match-renvoi-journal-ancien.cjs
+TAP version 13
+# Subtest: Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+ok 1 - Un journal Monde antérieur au renvoi conserve les sept actions et les résultats de la journée
+  ---
+  duration_ms: 74819.770707
+  type: 'test'
+  ...
+# 7/7 actions reprises, 88 résultats identiques au témoin avant le lot.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74827.365495
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-ancien.cjs user_s=88.74 system_s=4.18 wall_s=75.51 cpu_pct=123% max_rss_kb=2741468
+PASS tests/match-renvoi-journal-ancien.cjs (76 s)
+::endgroup::
+::group::tests/match-renvoi-journal-main-direct.cjs
+TAP version 13
+# Subtest: Une clôture écrite par main se rejoue avec l’ancien renvoi, même si le direct conservé porte la version 1
+ok 1 - Une clôture écrite par main se rejoue avec l’ancien renvoi, même si le direct conservé porte la version 1
+  ---
+  duration_ms: 81590.008258
+  type: 'test'
+  ...
+# 6/6 actions de main reprises, 88 résultats identiques.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81597.591691
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-main-direct.cjs user_s=98.20 system_s=4.60 wall_s=82.23 cpu_pct=125% max_rss_kb=2995812
+PASS tests/match-renvoi-journal-main-direct.cjs (82 s)
+::endgroup::
+::group::tests/match-renvoi-journal-sans-version-demarque.cjs
+TAP version 13
+# Subtest: Un journal sans version retire la marque du renvoi ; un journal du lot la garde
+ok 1 - Un journal sans version retire la marque du renvoi ; un journal du lot la garde
+  ---
+  duration_ms: 71039.406331
+  type: 'test'
+  ...
+# lot, ouverture 1 : 1348/1348 rencontres marquées.
+# lot, ouverture 2 : 1348/1348 rencontres marquées.
+# main, ouverture 1 : 0/1348 rencontres marquées.
+# main, ouverture 2 : 0/1348 rencontres marquées.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71047.89485
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-sans-version-demarque.cjs user_s=85.71 system_s=5.00 wall_s=71.70 cpu_pct=126% max_rss_kb=3141180
+PASS tests/match-renvoi-journal-sans-version-demarque.cjs (72 s)
+::endgroup::
+::group::tests/match-renvoi-journal-version-invalide.cjs
+TAP version 13
+# Subtest: Une version de renvoi inconnue dans le journal garde les décisions valides qui la précèdent
+ok 1 - Une version de renvoi inconnue dans le journal garde les décisions valides qui la précèdent
+  ---
+  duration_ms: 81427.495582
+  type: 'test'
+  ...
+# 7/8 décisions reprises, 88 résultats au 2026-09-21.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81434.955916
+CD_CPU_PROFILE suite=tests/match-renvoi-journal-version-invalide.cjs user_s=96.56 system_s=4.30 wall_s=82.00 cpu_pct=123% max_rss_kb=2845760
+PASS tests/match-renvoi-journal-version-invalide.cjs (82 s)
+::endgroup::
+::group::tests/match-renvoi-multiplex-ancien.cjs
+TAP version 13
+# Subtest: À la reprise d’une ancienne rencontre Monde, les scores du multiplex restent ceux déjà affichés
+ok 1 - À la reprise d’une ancienne rencontre Monde, les scores du multiplex restent ceux déjà affichés
+  ---
+  duration_ms: 63067.324584
+  type: 'test'
+  ...
+# Minute montrée 67, manager 17–32, multiplex [["nationale:2026:league:0:1",15,17],["nationale:2026:league:0:2",28,20],["nationale:2026:league:0:3",19,15],["nationale:2026:league:0:4",25,30],["nationale:2026:league:0:5",6,22],["nationale:2026:league:0:6",29,7]].
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63075.268622
+CD_CPU_PROFILE suite=tests/match-renvoi-multiplex-ancien.cjs user_s=70.44 system_s=4.94 wall_s=63.64 cpu_pct=118% max_rss_kb=2718736
+PASS tests/match-renvoi-multiplex-ancien.cjs (64 s)
+::endgroup::
+::group::tests/match-renvoi-multiplex-sifflet.cjs
+TAP version 13
+# Subtest: Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+ok 1 - Un ancien direct terminé, rouvert avant la validation, clôt sa journée avec l’ancien renvoi
+  ---
+  duration_ms: 109189.544249
+  type: 'test'
+  ...
+# Affiches : 29–29, 29–10, 25–36, 23–19, 22–43, 14–29.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109198.292423
+CD_CPU_PROFILE suite=tests/match-renvoi-multiplex-sifflet.cjs user_s=119.28 system_s=8.64 wall_s=109.79 cpu_pct=116% max_rss_kb=2688544
+PASS tests/match-renvoi-multiplex-sifflet.cjs (109 s)
+::endgroup::
+::group::tests/match-renvoi-rejeu-integral.cjs
+TAP version 13
+# Subtest: Un direct Monde sauvé avant le nouveau renvoi se rejoue à l’identique jusqu’au coup de sifflet final
+ok 1 - Un direct Monde sauvé avant le nouveau renvoi se rejoue à l’identique jusqu’au coup de sifflet final
+  ---
+  duration_ms: 55592.020884
+  type: 'test'
+  ...
+# Reprise à la 6e (7–7), score final 34–22, 252 événements, 9 renvois après points.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55601.876642
+CD_CPU_PROFILE suite=tests/match-renvoi-rejeu-integral.cjs user_s=66.03 system_s=4.82 wall_s=56.16 cpu_pct=126% max_rss_kb=3114284
+PASS tests/match-renvoi-rejeu-integral.cjs (57 s)
+::endgroup::
+::group::tests/match-renvoi-validation-direct.cjs
+TAP version 13
+# Subtest: Le contrôle d’un direct seul accepte une rencontre décrite à part (CDWorldValidation.live, comme avant le lot)
+ok 1 - Le contrôle d’un direct seul accepte une rencontre décrite à part (CDWorldValidation.live, comme avant le lot)
+  ---
+  duration_ms: 195.758076
+  type: 'test'
+  ...
+# Subtest: La sauvegarde refuse toujours un direct au nouveau renvoi sur une rencontre d’avant le lot
+ok 2 - La sauvegarde refuse toujours un direct au nouveau renvoi sur une rencontre d’avant le lot
+  ---
+  duration_ms: 1735.42153
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1942.929172
+CD_CPU_PROFILE suite=tests/match-renvoi-validation-direct.cjs user_s=49.82 system_s=1.49 wall_s=42.12 cpu_pct=121% max_rss_kb=1552480
+PASS tests/match-renvoi-validation-direct.cjs (42 s)
+::endgroup::
+::group::tests/transfert-profil-avant-plafond.cjs
+TAP version 13
+# Subtest: Un vrai profil avant le plafond conserve l’offre, l’accord de principe et la relance
+ok 1 - Un vrai profil avant le plafond conserve l’offre, l’accord de principe et la relance # SKIP CD_TRANSFERTS_VERSION_AVANT doit pointer sur la copie du parent de 524617275
+  ---
+  duration_ms: 0.775846
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 7.548588
+CD_CPU_PROFILE suite=tests/transfert-profil-avant-plafond.cjs user_s=0.36 system_s=0.11 wall_s=0.40 cpu_pct=119% max_rss_kb=163956
+PASS tests/transfert-profil-avant-plafond.cjs (0 s)
+::endgroup::
+::group::tests/transfert-libelles-accords-rouverts.cjs
+TAP version 13
+# Subtest: Libellés du contrat et du budget en rouvrant les accords conclus
+    # Subtest: échéance du contrat signé
+    ok 1 - échéance du contrat signé
+      ---
+      duration_ms: 0.994023
+      type: 'test'
+      ...
+    # Subtest: soldes de vente au jour de la signature
+    ok 2 - soldes de vente au jour de la signature
+      ---
+      duration_ms: 1.288532
+      type: 'test'
+      ...
+    1..2
+ok 1 - Libellés du contrat et du budget en rouvrant les accords conclus
+  ---
+  duration_ms: 36115.67537
+  type: 'test'
+  ...
+1..1
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36123.684636
+CD_CPU_PROFILE suite=tests/transfert-libelles-accords-rouverts.cjs user_s=41.01 system_s=2.92 wall_s=36.64 cpu_pct=119% max_rss_kb=2640960
+PASS tests/transfert-libelles-accords-rouverts.cjs (37 s)
+::endgroup::
+::group::tests/transfert-prolongation-liens-fermes.cjs
+TAP version 13
+# Subtest: Les liens de prolongation suivent le bouton principal pour un joueur engagé ailleurs
+ok 1 - Les liens de prolongation suivent le bouton principal pour un joueur engagé ailleurs
+  ---
+  duration_ms: 17698.810843
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17705.927116
+CD_CPU_PROFILE suite=tests/transfert-prolongation-liens-fermes.cjs user_s=21.16 system_s=1.43 wall_s=18.21 cpu_pct=124% max_rss_kb=1353752
+PASS tests/transfert-prolongation-liens-fermes.cjs (18 s)
+::endgroup::
+::group::tests/transfert-signature-deux-purges.cjs
+TAP version 13
+# Subtest: Une ancienne boîte dont la lettre et la clé ont été purgées ne réannonce pas une signature
+ok 1 - Une ancienne boîte dont la lettre et la clé ont été purgées ne réannonce pas une signature
+  ---
+  duration_ms: 23000.3958
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23013.056904
+CD_CPU_PROFILE suite=tests/transfert-signature-deux-purges.cjs user_s=27.09 system_s=1.81 wall_s=23.54 cpu_pct=122% max_rss_kb=1672468
+PASS tests/transfert-signature-deux-purges.cjs (24 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 293 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 129687.493906
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129696.727091
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=125.42 system_s=8.73 wall_s=130.28 cpu_pct=102% max_rss_kb=2160336
+PASS tests/godot-transferts-ecrans.cjs (130 s)
+::endgroup::
+::group::tests/godot-vente-joueurs.cjs
+ARRET : phase interrompue après 40 min
