@@ -1,0 +1,2 @@
+Suite godot-player-knowledge-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-readability06 EXCLUE, non exécutée (ancien mode de carrière)
