@@ -67,7 +67,7 @@ try {
   $code = $bilan.code_sortie; $volS = $bilan.premier_plan_godot; $visibles = $bilan.fenetres_visibles_sur_le_bureau_utilisateur; $arret = $bilan.arret_force
 
   $journal = Join-Path $Sortie 'godot.log'
-  $fin = if (Test-Path $journal) { Select-String -Path $journal -Pattern 'CONVERSATION_FILMEE_FIN verifs=(d+) echecs=(d+)' | Select-Object -Last 1 } else { $null }
+  $fin = if (Test-Path $journal) { Select-String -Path $journal -Pattern 'CONVERSATION_FILMEE_FIN verifs=(\d+) echecs=(\d+)' | Select-Object -Last 1 } else { $null }
   $reussis = 0; $echecs = 1
   if ($fin) { $reussis = [int]$fin.Matches[0].Groups[1].Value; $echecs = [int]$fin.Matches[0].Groups[2].Value; Write-Host ("Conversation filmée : {0} vérifications, {1} échecs ; premier plan pris : {2} fois ; fenêtres visibles : {3}." -f $reussis, $echecs, $volS, $visibles) } else { Write-Warning "Aucun bilan : voir $journal" }
   Write-Host "Dossier : $Sortie"
