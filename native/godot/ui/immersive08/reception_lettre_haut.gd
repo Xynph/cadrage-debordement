@@ -160,7 +160,9 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 	bandeau.remove_child(essai)
 	essai.free()
 	var info_w := 30.0
-	var drapeau := Identity.flag_texture(str(player.get("flagCode", "")) if player.get("flagCode") is String else "")
+	var faits_joueur: Dictionary = player.get("playerFacts", {}) if player.get("playerFacts") is Dictionary else {}
+	var code_drapeau: Variant = faits_joueur.get("flagCode", player.get("flagCode"))
+	var drapeau := Identity.flag_texture(str(code_drapeau) if code_drapeau is String else "")
 	var morceaux: Array[String] = []
 	if not str(player.get("pos", "")).is_empty(): morceaux.append(str(player.pos))
 	if player.get("age") is int or player.get("age") is float: morceaux.append("%d ans" % int(player.age))
@@ -185,7 +187,7 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 	var h_pastille := 34.0
 	for p: Array in pastilles: h_pastille = maxf(h_pastille, float(p[2]))
 	var h_faits := lignes.size() * h_pastille + (lignes.size() - 1) * 8.0
-	var h_identite := ligne1 + 4.0 + ligne2
+	var h_identite := ligne1 + 10.0 + ligne2
 	var hauteur := maxf(BANDEAU, maxf(h_faits, h_identite) + 20.0)
 	# Placement.
 	bandeau.custom_minimum_size = Vector2(0, C.px(hauteur))
@@ -194,9 +196,9 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 	D.place(visage, Rect2(12, (hauteur - 64) / 2.0, 64, 64))
 	var haut := (hauteur - h_identite) / 2.0
 	if n_label != null: n_label.position = Vector2(C.px(x0), C.px(haut) + (C.px(ligne1) - _dim(n_label).y) / 2.0)
-	var lien := _nom_joueur(app, message, bandeau, Rect2(nx - 6, haut, nom_w, ligne1), player, nom)
+	var lien := _nom_joueur(app, message, bandeau, Rect2(nx - 6, haut - 4.0, nom_w, ligne1 + 10.0), player, nom)
 	CarteSurvol.lier_info(app, lien, str(player.get("id", "")), "squad", Callable(), false)
-	var y2 := haut + ligne1 + 4.0
+	var y2 := haut + ligne1 + 10.0
 	if drapeau != null:
 		var tex := TextureRect.new()
 		tex.name = "InboxPlayerFlag"
@@ -230,7 +232,7 @@ static func _nom_joueur(app: Control, message: Dictionary, parent: Control, zone
 	var bouton := C.button(nom, func(): pass)
 	bouton.name = "InboxConcernedName"
 	Link.bind(bouton, app, Link.target("player", id), nom)
-	C.style_bouton_lien(bouton, 21, true)
+	C.style_bouton_lien(bouton, 21, false)
 	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		bouton.add_theme_color_override(etat, C.Charte.ENCRE)
 	bouton.clip_text = true
@@ -240,7 +242,7 @@ static func _nom_joueur(app: Control, message: Dictionary, parent: Control, zone
 	D.place(bouton, zone)
 	return bouton
 
-## Joueurs « à son poste » (même poste, disponibles), du mieux noté au moins bien noté : 3 au plus.
+## Joueurs « à son poste » (même poste, disponibles), de la meilleure lettre à la moins bonne, puis par nom : 3 au plus.
 static func remplacants(app: Control, player: Dictionary) -> Array:
 	var poste := str(player.get("pos", ""))
 	if poste.is_empty(): return []
@@ -248,7 +250,12 @@ static func remplacants(app: Control, player: Dictionary) -> Array:
 	var liste: Array = (app.model.get("squad", []) as Array).filter(func(p: Dictionary) -> bool:
 		var blesse := float(p.get("injury", 0)) if (p.get("injury") is int or p.get("injury") is float) else 0.0
 		return str(p.get("id", "")) != id and str(p.get("pos", "")) == poste and blesse <= 0.0)
-	liste.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.get("rating", 0)) > float(b.get("rating", 0)))
+	# Tri sur la lettre affichée (jamais sur la note exacte du moteur), puis sur le nom : l'ordre ne trahit rien de plus que la lettre.
+	var rang := func(p: Dictionary) -> float: return Notation.rang_lettre(Notation.resume(app.model, p, true).niveau_note)
+	liste.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ra: float = rang.call(a)
+		var rb: float = rang.call(b)
+		return ra > rb if ra != rb else str(a.get("name", "")) < str(b.get("name", "")))
 	return liste.slice(0, 3)
 
 ## Rangée « À SON POSTE » sous le texte, quand le joueur concerné manque : visages, noms, note ; clic = fiche.

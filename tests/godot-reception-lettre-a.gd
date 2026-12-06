@@ -10,6 +10,7 @@ const Flow = preload("helpers/contextual_flow.gd")
 const Messages = preload("res://ui/immersive08/reception_messages.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const Charte = preload("res://ui/charte.gd")
+const Notation = preload("res://ui/notation_staff.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -119,6 +120,7 @@ func run() -> void:
 		var banner := node("InboxPlayerBanner")
 		check(banner != null and inside(banner, "InboxLetter") and str(banner.get_meta("player_id", "")) == str(hurt.id), "Bandeau du joueur concerné dans la lettre" + tag)
 		check(node("InboxPlayerFace") != null and node("InboxPlayerNote") != null, "Bandeau : visage et note" + tag)
+		check(node("InboxPlayerFlag") != null, "Bandeau : drapeau du joueur" + tag)
 		var role := node("InboxPlayerRole") as Label
 		check(role != null and role.text.contains(str(hurt.pos)), "Bandeau : poste du joueur" + tag)
 		var names: Array = app.root_content.find_children("InboxConcernedName", "", true, false)
@@ -143,13 +145,17 @@ func run() -> void:
 		var mates: Array = [] if row == null else row.get_children().filter(func(n: Node) -> bool: return n is Button)
 		check(not mates.is_empty(), "Au moins un joueur à son poste" + tag)
 		var last := INF
+		var dernier_nom := ""
 		for mate: Button in mates:
 			var p: Dictionary = {}
 			for s: Dictionary in squad:
 				if str(s.id) == str(mate.get_meta("player_id", "")): p = s
 			check(not p.is_empty() and str(p.pos) == str(hurt.pos) and str(p.id) != str(hurt.id) and float(p.get("injury", 0)) <= 0.0, "À son poste : même poste, disponible" + tag)
-			check(float(p.get("rating", 0)) <= last, "À son poste : du mieux noté au moins bien noté" + tag)
-			last = float(p.get("rating", 0))
+			# Tri sur la lettre affichée, puis sur le nom (jamais sur la note exacte du moteur).
+			var rang := Notation.rang_lettre(Notation.resume(app.model, p, true).niveau_note)
+			check(rang < last or (rang == last and str(p.name) >= dernier_nom), "À son poste : de la meilleure lettre à la moins bonne, puis par nom" + tag)
+			last = rang
+			dernier_nom = str(p.name)
 			check(mate.find_child("InboxSamePositionNote", true, false) != null, "À son poste : note" + tag)
 		shot("lettre-blessure-%dx%d" % [size.x, size.y])
 	# Joueur qui écrit lui-même, apte : son visage en en-tête, état « Apte », pas de « À SON POSTE ».
