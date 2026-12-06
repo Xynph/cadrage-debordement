@@ -133,7 +133,12 @@ static func ouvrir(app: Control) -> bool:
 ## Pied de page des raccourcis (Espace, 1 à 9, Échap...) : caché tant que le panneau est ouvert, ces touches ne font plus rien.
 static func _pied(app: Node, visible: bool) -> void:
 	var pied := app.find_child("ImmersiveShortcuts", true, false) as Control
-	if pied != null: pied.visible = visible
+	if pied == null: return
+	if not visible: pied.visible = false
+	else:
+		# Réaffichage : le pied de page se replace lui-même (selon la largeur) une fois le panneau retiré.
+		var etat := app.find_child("ImmersiveSaveStatus", true, false)
+		if etat != null and etat.has_meta("refit"): etat.get_meta("refit").call_deferred()
 
 static func fermer(app: Node) -> void:
 	var ecran: Variant = ouvert(app)
