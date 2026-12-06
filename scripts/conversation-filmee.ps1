@@ -5,9 +5,9 @@ param(
   [ValidatePattern('^\s*\d+x\d+(\s*,\s*\d+x\d+)*\s*$')][string]$Tailles = '2560x1440,1280x720',
   [string]$Choix = "0,1,0,0",
   [string]$Export = '',
-  [ValidateRange(30, 14400)][int]$DureeMax = 900,
+  [ValidateRange(30, 14400)][int]$DureeMax = 900,
   [int]$Club = 102,
-  [int]$Graine = 4242,
+  [int]$Graine = 4242,
   [switch]$GarderCarriere,
   [string]$Godot = '',
   [string]$Node = '',
