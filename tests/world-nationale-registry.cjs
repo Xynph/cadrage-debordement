@@ -27,8 +27,8 @@ test('Nationale extends the playable roster without replacing or duplicating a k
  a.equal(editions.forState({worldMode:{catalogue:id,version:3},commonDatabase:marker}),null);
 });
 test('Nationale rejects a wrong edition parent and a hybrid domestic structure',()=>{
- a.throws(()=>registry.extendNationaleRegistry(pacific,delta),/Nationale invalide/);
- a.throws(()=>registry.extendNationaleRegistry(japan,{...delta,clubs:clubs.map((c,i)=>i===0?{...c,leagueId:'accession'}:c)}),/Nationale invalide/);
+ a.throws(()=>registry.extendNationaleRegistry(pacific,delta),/Division fédérale française invalide/);
+ a.throws(()=>registry.extendNationaleRegistry(japan,{...delta,clubs:clubs.map((c,i)=>i===0?{...c,leagueId:'accession'}:c)}),/Division fédérale française invalide/);
  const n=registry.extendNationaleRegistry(japan,delta);
- a.throws(()=>createWorldEditions(legacy,pacific,null,n),/Nationale|nationale/);
+ a.throws(()=>createWorldEditions(legacy,pacific,null,n),/Division fédérale française/);
 });

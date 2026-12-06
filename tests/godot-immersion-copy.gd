@@ -33,7 +33,7 @@ func run() -> void:
 	check(scouting.contains("5 000 €") and scouting.contains("deux journées") and scouting.contains("estimations") and not scouting.contains("fictif"), "scouting cost duration and uncertainty retained")
 	var interclub := Copy.notice("interclub", "Accord de libération anticipée fictif. Indemnité intégralement versée au club vendeur ; salaire proposé +5 % (minimum 1 000 €/semaine), échéance conservée. Réserve de 400 000 € et provision des huit prochaines semaines du nouveau salaire ; aucune inscription réglementaire automatique.")
 	check(interclub.contains("+5 %") and interclub.contains("400 000 €") and interclub.contains("huit prochaines semaines") and interclub.contains("aucune inscription réglementaire automatique"), "market financial and regulatory limits retained")
-	var support := Copy.notice("support", "Arbitrages fictifs du jeu. Commotions : protocole HIA de World Rugby, repos de 12 jours au moins décidé par le médecin, sans arbitrage du staff. Les budgets sont fictifs.")
+	var support := Copy.notice("support", "Arbitrages fictifs du jeu. Commotions : protocole HIA de la fédération internationale, repos de 12 jours au moins décidé par le médecin, sans arbitrage du staff. Les budgets sont fictifs.")
 	check(support.contains("Commotions") and support.contains("HIA") and support.contains("12 jours") and not support.contains("fictif"), "concussion protocol notice retained")
 	host.free()
 	print("IMMERSION_COPY_PROBE ", JSON.stringify({"checks":checks,"failures":failures}))

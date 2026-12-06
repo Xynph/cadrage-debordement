@@ -29,7 +29,7 @@ test('Monde : la ligne du Japon lie le tournoi affiché à la fenêtre affichée
     assert.equal(model.meta.calendarToday, date);
     const { availability, editions } = model.international;
     const fenetre = availability.nationWindows.JPN;
-    assert.match(fenetre.competition, /Pacific Nations Cup/i);
+    assert.match(fenetre.competition, /Coupe des Îles du Pacifique/i);
     assert.ok(fenetre.from <= date && fenetre.through === date, 'rassemblement en cours, retour le lendemain');
     const prochain = editions.flatMap(edition => edition.fixtures
       .filter(match => [match.homeId, match.awayId].includes('JPN') && match.date >= date && !match.result)

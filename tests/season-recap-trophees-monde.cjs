@@ -28,7 +28,7 @@ test('Le club 13 peut gagner le Challenge en S5 tout en restant maintenu en cham
   assert.equal(r.verdict.code, 'maintained');
   assert.equal(model.leagues.find(c => c.id === 'challenge').champion.id, 13);
   verifierTrophees(r, run);
-  assert.deepEqual(r.trophies, ['Challenge européen']);
+  assert.deepEqual(r.trophies, ['Coupe continentale Accession']);
   const fauxRecap = { ...r, trophies: [...r.trophies, 'Trophée inventé'] };
   assert.throws(() => verifierTrophees(fauxRecap, run), { code: 'ERR_ASSERTION' });
   assert.throws(() => verifierTrophees({ ...r, trophies: [] }, run), { code: 'ERR_ASSERTION' });
