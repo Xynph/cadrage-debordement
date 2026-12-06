@@ -93,6 +93,17 @@ func archiver(id: String) -> bool:
 	if not await clic("InboxToggleArchive"): return false
 	return await attendre(func(): return reception().marks.get(id, {}).get("archived", false) and ligne(id) == null, "Courrier rangé et masqué dans la boîte principale")
 
+func ouvrir_archives() -> bool:
+	if not await attendre(func(): return visible("InboxSubject") != null, "Le menu Sujet est disponible"): return false
+	var sujet := visible("InboxSubject") as OptionButton
+	var archives := -1
+	for index in sujet.item_count:
+		if sujet.get_item_text(index).begins_with("Archives"): archives = index
+	if not check(archives >= 0, "Le menu Sujet propose les Archives"): return false
+	sujet.select(archives)
+	sujet.item_selected.emit(archives)
+	return true
+
 func archiver_convocation(id: String) -> bool:
 	app._show_press_inbox()
 	if not await attendre(func(): return ligne(id) != null, "La convocation est présente dans la boîte"): return false
@@ -130,6 +141,15 @@ func presse_et_relecture() -> bool:
 	if not await demarrer(): return false
 	if app.route == "Accueil" and not await clic("EntryResume"): return false
 	if not check(rendez_vous().get("id") == reunion and not rendez_vous().get("completed", false), "Le rendez-vous attend toujours ses réponses après reprise"): return false
+	# Les marques de la Réception survivent au redémarrage : la convocation est déjà rangée. On la rouvre depuis les Archives, puis on la range de nouveau.
+	if not await attendre(func(): return reception().get("marks", {}).get(id, {}).get("archived", false), "La convocation reste rangée après la reprise"): return false
+	app._show_press_inbox()
+	if not await ouvrir_archives(): return false
+	if not await attendre(func(): return ligne(id) != null, "La convocation rangée est présente dans les Archives"): return false
+	ligne(id).pressed.emit()
+	if not await attendre(func(): return reception().get("selected") == id and visible("InboxToggleArchive") != null and (visible("InboxToggleArchive") as Button).text == "Désarchiver", "La convocation rangée propose de la désarchiver"): return false
+	if not await clic("InboxToggleArchive"): return false
+	if not await attendre(func(): return not reception().marks.get(id, {}).get("archived", false), "La convocation est rouverte"): return false
 	if not await archiver_convocation(id): return false
 	app._navigate("Bureau")
 	if not await rouge(): return false
@@ -154,6 +174,9 @@ func presse_et_relecture() -> bool:
 	if not await Flow.finish_match_week(app, self, check, semaine): return false
 	if not check(int(presse().context.week) != int(presse().lastOutcome.context.week) and presse().lastOutcome.invitationId == id, "La semaine du dernier reçu diffère de la semaine courante"): return false
 	app._navigate("Réception")
+	# Elle est rangée depuis le début et la mémoire des marques la garde : on la retrouve dans les Archives.
+	if not check(reception().get("marks", {}).get(id, {}).get("archived", false), "La convocation publiée reste rangée"): return false
+	if not await ouvrir_archives(): return false
 	if not await attendre(func(): return ligne(id) != null, "La convocation publiée est présente dans la boîte"): return false
 	ligne(id).pressed.emit()
 	if not await attendre(func(): return courrier_presse(id, "Consulter le compte rendu"), "Le courrier publié propose son compte rendu"): return false
