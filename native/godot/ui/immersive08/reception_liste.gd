@@ -333,10 +333,6 @@ static func _row(rows: Control, app: Control, state: Dictionary, message: Dictio
 	elif not agent.is_empty():
 		AgentJoueur.poser_portrait(row, Rect2(sender_x, 12, 30, 30), agent, "InboxRowAgentFace").mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sender_x += 40
-	# Joueur qui écrit lui-même : son visage devant son nom.
-	elif not Canvas._sender_player(app, message).is_empty():
-		_sender_badge(row, app, message, Rect2(sender_x, 12, 30, 30))
-		sender_x += 40
 	var sender_full := Canvas._sender(app, message)
 	var sender_room := width - (sender_x - 36) - 48 - 20 - meta_width
 	var sender_label := D.text(row, sender_x, 33, _short_sender(sender_full, sender_room), 17, teinte, 600, sender_room)
