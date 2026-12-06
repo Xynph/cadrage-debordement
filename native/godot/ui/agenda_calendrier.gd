@@ -587,6 +587,7 @@ static func _page_c(app: Control, lignes: Array, ajouts: Array) -> Control:
 		barre_c.custom_minimum_size = Vector2(maxi(4, C.px(5)), C.px(28))
 		tete.add_child(_centrer(barre_c))
 		var titre := _comp_ligne(app, str(fen.cle), str(fen.nom), "", 26, 800, "AgendaFenetreTitre", false)
+		titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		(titre.get_node("CompetitionTagName") as Label).add_theme_font_override("font", Charte.TITRE_FICHE)
 		tete.add_child(titre)
 		tete.add_child(Visuel._puce(_plage(str(fen.debut), str(fen.fin)), fen.couleur, "calendar", 19))
