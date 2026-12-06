@@ -13,7 +13,9 @@ const { SHARD_COUNT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, PHYSICAL_CORES, EXCLU
 const PROFILE = JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights.json'), 'utf8'));
 // Mesures locales du 03/12/2026, utilisées pour équilibrer les lots. Le profil
 // GitHub reste la référence pour les délais et la sélection du mode rapide.
-const WEIGHTS_SECONDS = Object.freeze({
+const plusGrand = (base, mesures) => Object.fromEntries([...new Set([...Object.keys(base), ...Object.keys(mesures)])]
+  .map(f => [f, Math.max(base[f] ?? 0, mesures[f] ?? 0)]));
+const WEIGHTS_SECONDS = Object.freeze(plusGrand({
   ...PROFILE.js.weights,
   'tests/career-final-fixes.cjs': 98,
   // Horloge du direct répartie en deux : 40 s estimées pour la première ; la seconde (prolongations) mesurée en CI
@@ -27,7 +29,16 @@ const WEIGHTS_SECONDS = Object.freeze({
   'tests/profile-safety-worker.cjs': 72,
   'tests/profile-safety-worker-2.cjs': 50,
   'tests/profile-safety-worker-3.cjs': 54,
-});
+  // Remesure du 05/12/2026 (ci/suite-weights-planification.json) : le plus grand des deux poids. Planification seule :
+  // les limites des suites (2 × poids de ci/suite-weights.json) et le mode rapide lisent toujours PROFILE.js.weights.
+}, JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights-planification.json'), 'utf8')).weights));
+// Carrières préparées avant les suites d'un lot (scripts/preparer-carrieres-feuille.cjs, hors délai des suites) : une par
+// groupe de tests/helpers/carrieres-preparees.cjs présent dans le lot. Mesures des batteries de main du 04-05/12/2026
+// (médiane +15 %) : league-one 165 s, fin-saison 334 s, anciennes 138 s. Comme la sauvegarde de mobilité, la préparation
+// passe avant les suites : elle compte pour 2 × sa durée, et les suites d'un groupe restent dans un seul lot (une seule
+// préparation au lieu d'une par lot qui en accueille une).
+const PREPARATION_S = Object.freeze({ 'league-one': 190, 'fin-saison': 384, anciennes: 159 });
+const PREPARATION_DEFAUT_S = 384;
 const GODOT_WEIGHTS_SECONDS = Object.freeze({
   ...PROFILE.godot.weights,
   // Mesures locales de bout en bout du 03/12/2026 : 140 à 152 s pour le direct, 86 à 98 s pour le Bureau
@@ -156,15 +167,37 @@ function rapideSuites(suites, weights = PROFILE.js.weights, fallback = DEFAULT_W
 // Suites de mobilité (ci/mobilite-suites.txt) : toutes dans le DERNIER lot, qui seul génère la sauvegarde de fin de
 // saison. La génération bloque les deux cœurs avant les suites : elle compte pour 2 × MOBILITE_PREPARATION_S.
 const mobiliteSuites = () => fs.readFileSync(path.join(__dirname, 'mobilite-suites.txt'), 'utf8').split(/\r?\n/).filter(Boolean);
+// Groupes de carrières préparées présents parmi `suites` : { files, charge } (charge = 2 × préparation + poids).
+function preparations(suites) {
+  const { SUITES } = require('../tests/helpers/carrieres-preparees.cjs');
+  return Object.entries(SUITES)
+    .map(([nom, liste]) => ({ nom, files: liste.filter(f => suites.includes(f)).sort(lexical) }))
+    .filter(g => g.files.length)
+    .map(g => ({ ...g, charge: 2 * (PREPARATION_S[g.nom] ?? PREPARATION_DEFAUT_S) + planLoads([g.files])[0] }))
+    .sort((a, b) => b.charge - a.charge || lexical(a.nom, b.nom));
+}
 function planJs(suites, count) {
+  count = shardCount(count);
   const mob = mobiliteSuites().filter(f => suites.includes(f));
-  const autres = suites.filter(f => !mob.includes(f));
-  if (!mob.length || !autres.length) return planShards(suites, WEIGHTS_SECONDS, count);
+  if (mob.length && mob.length === suites.length) return planShards(suites, WEIGHTS_SECONDS, count);
+  const groupes = preparations(suites.filter(f => !mob.includes(f)));
+  const groupees = new Set(groupes.flatMap(g => g.files));
+  const autres = suites.filter(f => !mob.includes(f) && !groupees.has(f));
   const initial = Array(count).fill(0);
-  initial[count - 1] = 2 * MOBILITE_PREPARATION_S + planLoads([mob])[0];
-  const plan = planShards(autres, WEIGHTS_SECONDS, count, DEFAULT_WEIGHT, initial);
-  plan[count - 1] = [...plan[count - 1], ...mob].sort(lexical);
-  return plan;
+  const fixes = Array.from({ length: count }, () => []);
+  if (mob.length) {
+    initial[count - 1] = 2 * MOBILITE_PREPARATION_S + planLoads([mob])[0];
+    fixes[count - 1].push(...mob);
+  }
+  // Chaque groupe entier au lot le moins chargé (égalité : le plus petit indice), avant les autres suites.
+  for (const g of groupes) {
+    let target = 0;
+    for (let i = 1; i < count; i++) if (initial[i] < initial[target]) target = i;
+    initial[target] += g.charge;
+    fixes[target].push(...g.files);
+  }
+  const plan = autres.length ? planShards(autres, WEIGHTS_SECONDS, count, DEFAULT_WEIGHT, initial) : fixes.map(() => []);
+  return plan.map((g, i) => [...g, ...fixes[i]].sort(lexical));
 }
 // Suites d'un shard pour une couverture donnée. « godot » : suites SDK, poids godot.
 function suitesForShard(shard, coverage = 'full', count, files = allTestFiles()) {
