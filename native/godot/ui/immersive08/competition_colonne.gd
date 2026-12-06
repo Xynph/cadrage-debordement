@@ -101,7 +101,7 @@ func _prochain(y: float) -> float:
 	var away: Dictionary = next_fixture.get("away", {})
 	var caption := str(next_fixture.get("label", _phase(next_fixture)))
 	var date := _date(next_fixture)
-	D.text(card, 24, 86, caption.to_upper(), 17, C.MUTED, 700, RIGHT - 48)
+	CompetitionTag.build(card, Rect2(24, 54, RIGHT - 48, 34), _competition_id(next_fixture), app.model, {"texte": caption, "taille": 19, "poids": 800, "pastille": true, "ajuste": true, "nom": "CompetitionNextTag"})
 	if date.is_empty():
 		D.text(card, 24, 116, _location(next_fixture), 26, C.IVORY, 700, RIGHT - 48)
 	else:

@@ -14,6 +14,7 @@ const SelVue = preload("res://ui/selections_vue.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const ClubViews = preload("res://ui/club_views.gd")
+const CompetitionTag = preload("res://ui/competition_tag.gd")
 
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const MOIS_LONGS := ["JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"]
@@ -49,6 +50,40 @@ static func _jours_entre(a: String, b: String) -> int:
 
 static func _t(texte: String, taille: int, couleur: Color = Charte.IVOIRE, poids: int = 700) -> Label:
 	return Visuel._txt(texte, taille, couleur, poids)
+
+## Compétition : logo + nom écrits dans la couleur de la compétition (source unique des identités), `prefixe` (« J7 · ») dans la même couleur.
+## Repli : id inconnu = icône trophée et texte clair.
+static func _comp_ligne(app: Control, cle: String, nom: String, prefixe: String, taille: int, poids: int, nom_noeud: String, rogner: bool = true) -> Control:
+	var ligne := C.h(6)
+	ligne.name = nom_noeud
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cote := maxi(18, C.px(int(taille * 1.5)))
+	var texture := CompetitionTag.logo(cle, app.model)
+	var image: Control
+	if texture != null:
+		var vignette := TextureRect.new()
+		vignette.texture = texture
+		vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		vignette.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		vignette.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		image = vignette
+	else:
+		image = C.icon("trophy", cote, Charte.IVOIRE_2)
+	image.name = "CompetitionTagLogo"
+	image.custom_minimum_size = Vector2(cote, cote)
+	image.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ligne.add_child(image)
+	var texte := _t(prefixe + nom, taille, CompetitionTag.couleur(cle, app.model), poids)
+	texte.name = "CompetitionTagName"
+	texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if rogner:
+		texte.clip_text = true
+		texte.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	ligne.add_child(texte)
+	ligne.set_meta("competition_id", cle)
+	ligne.set_meta("couleur", CompetitionTag.couleur(cle, app.model))
+	return ligne
 
 static func _centrer(n: Control) -> Control:
 	n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -138,7 +173,9 @@ static func _mot_lieu(genre: String) -> String:
 
 # ---------------------------------------------------------------- données : club
 
-static func _couleur_comp(cle: String) -> Color:
+## Couleur de la compétition : celle de la source unique (identités du modèle), sinon l'ancienne table (à retirer au lot C2).
+static func _couleur_comp(cle: String, model: Dictionary = {}) -> Color:
+	if bool(CompetitionTag.identite(cle, model).connu): return CompetitionTag.couleur(cle, model)
 	return COULEURS_COMP[cle] if COULEURS_COMP.has(cle) else Visuel._couleur(cle)
 
 static func _code_club(f: Dictionary, own: Variant) -> String:
@@ -211,7 +248,7 @@ static func lignes_club(app: Control) -> Array:
 		var a: Dictionary = {"id": str(away.get("id", "")), "nom": GameSkin.club_name(away), "brut": away}
 		sortie.append({
 			"genre": "club", "id": str(f.get("id", "")), "iso": d, "heure": str(f.get("kickoffLocal", "")) if f.get("kickoffLocal") is String else "",
-			"phase": _phase_club(f), "comp_cle": cid, "comp_nom": ClubViews.competition_name(cid, modele), "couleur": _couleur_comp(cid),
+			"phase": _phase_club(f), "comp_cle": cid, "comp_nom": ClubViews.competition_name(cid, modele), "couleur": _couleur_comp(cid, modele),
 			"joue": bool(f.get("played", false)), "code": _code_club(f, own), "score": _score_club(f, own),
 			"prochain": not bool(f.get("played", false)) and not d.is_empty() and d == prochaine and not sortie.any(func(x: Dictionary): return bool(x.prochain)),
 			"lieu_genre": genre, "lieu": _lieu_club(f), "dom": h, "ext": a, "adv": a if domicile else h, "brut": f, "nous": own,
@@ -253,7 +290,7 @@ static func lignes_nation(app: Control) -> Array:
 static func ligne_rencontre(app: Control, edition: Dictionary, f: Dictionary, noms: Dictionary, nation: String) -> Dictionary:
 	var iv := _iv()
 	var titre: String = iv._edition_title(edition, iv._edition_year(edition))
-	var couleur: Color = iv.couleur_competition(str(edition.get("id", "")) + " " + str(edition.get("name", "")))
+	var couleur: Color = _couleur_comp(str(edition.get("id", "")), app.model) if bool(CompetitionTag.identite(str(edition.get("id", "")), app.model).connu) else iv.couleur_competition(str(edition.get("id", "")) + " " + str(edition.get("name", "")))
 	var hid := str(f.get("homeId", "")) if f.get("homeId") is String else ""
 	var aid := str(f.get("awayId", "")) if f.get("awayId") is String else ""
 	var a_nous := hid == nation or aid == nation
@@ -385,7 +422,7 @@ static func _ligne_b(app: Control, r: Dictionary, index: int) -> Button:
 	var date := _t(_jour(str(r.iso)), 21, Charte.IVOIRE, 700)
 	date.name = "CalendarFixtureDate"
 	v.add_child(date)
-	v.add_child(_t("%s · %s" % [r.phase, r.comp_nom], 15, r.couleur.lerp(Charte.IVOIRE, .2), 600))
+	v.add_child(_comp_ligne(app, str(r.comp_cle), str(r.comp_nom), str(r.phase) + " · ", 15, 700, "AgendaCompetition"))
 	c.add_child(v)
 	c = SelVue._cellule(COL_B[1][1])
 	rangee.add_child(c.get_meta("enveloppe"))
@@ -549,8 +586,9 @@ static func _page_c(app: Control, lignes: Array, ajouts: Array) -> Control:
 		barre_c.color = fen.couleur
 		barre_c.custom_minimum_size = Vector2(maxi(4, C.px(5)), C.px(28))
 		tete.add_child(_centrer(barre_c))
-		var titre := _t(str(fen.nom), 26, Charte.IVOIRE, 800)
-		titre.add_theme_font_override("font", Charte.TITRE_FICHE)
+		var titre := _comp_ligne(app, str(fen.cle), str(fen.nom), "", 26, 800, "AgendaFenetreTitre", false)
+		titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		(titre.get_node("CompetitionTagName") as Label).add_theme_font_override("font", Charte.TITRE_FICHE)
 		tete.add_child(titre)
 		tete.add_child(Visuel._puce(_plage(str(fen.debut), str(fen.fin)), fen.couleur, "calendar", 19))
 		var etat := "À venir" if str(fen.debut) > today else "Terminée" if str(fen.fin) < today else "En cours"
@@ -643,7 +681,7 @@ static func _fermer(app: Control) -> void:
 		app.remove_child(ancien)
 		ancien.queue_free()
 
-static func _fenetre(app: Control, titre: String, couleur: Color, remplir: Callable) -> void:
+static func _fenetre(app: Control, titre: String, couleur: Color, remplir: Callable, cle_comp: String = "") -> void:
 	_fermer(app)
 	var calque := Control.new()
 	calque.name = "AgendaFenetre"
@@ -677,9 +715,15 @@ static func _fenetre(app: Control, titre: String, couleur: Color, remplir: Calla
 	barre.color = couleur
 	barre.custom_minimum_size = Vector2(maxi(4, C.px(6)), C.px(34))
 	tete.add_child(_centrer(barre))
-	var t := _t(titre.to_upper(), 30, Charte.IVOIRE, 800)
-	t.add_theme_font_override("font", Charte.TITRE_FICHE)
-	tete.add_child(t)
+	if not cle_comp.is_empty():
+		var titre_comp := _comp_ligne(app, cle_comp, titre.to_upper(), "", 30, 800, "AgendaFenetreCompetition", false)
+		titre_comp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		(titre_comp.get_node("CompetitionTagName") as Label).add_theme_font_override("font", Charte.TITRE_FICHE)
+		tete.add_child(titre_comp)
+	else:
+		var t := _t(titre.to_upper(), 30, Charte.IVOIRE, 800)
+		t.add_theme_font_override("font", Charte.TITRE_FICHE)
+		tete.add_child(t)
 	var croix := Visuel._pilule("✕", Charte.IVOIRE_2, fermer, "AgendaFenetreFermer", "", 20)
 	croix.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tete.add_child(croix)
@@ -776,7 +820,7 @@ static func _detail(app: Control, r: Dictionary) -> void:
 						"page": 0, "pool": 0, "mode": etat.get("mode", 0)},
 				}), "AgendaDetailCompetition", "trophy", 20)
 			k.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
-			liens.add_child(k))
+			liens.add_child(k), str(r.comp_cle))
 
 static func _heure_ou_vs(r: Dictionary) -> String:
 	return str(r.heure) if not str(r.heure).is_empty() else "contre"

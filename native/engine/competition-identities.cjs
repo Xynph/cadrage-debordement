@@ -3,21 +3,47 @@ const path=require('node:path');
 const FORMATS=require('./competition-formats.json');
 
 const BASE={
- elite:['Élite française','Élite'],
- accession:['Division d’accession française','Accession'],
- nationale:['Division fédérale française','Fédérale'],
- prem:['Élite anglaise','Élite anglaise'],
- champ:['Division d’accession anglaise','Accession anglaise'],
- urc:['Ligue intercontinentale','Intercontinentale'],
- srp:['Ligue du Pacifique','Pacifique'],
- 'jlo-d1':['Élite japonaise','Japon D1'],
- 'jlo-d2':['Division d’accession japonaise','Japon D2'],
- champions:['Coupe continentale Élite','Coupe Élite'],
- challenge:['Coupe continentale Accession','Coupe Accession'],
- access:['Barrage d’accession','Barrage'],
- 'access-nationale':['Barrage Accession / Fédérale','Barrage fédéral'],
- 'jlo-d1-d2':['Barrage Japon D1 / D2','Barrage Japon'],
+ elite:['Élite française','Élite','#5b9bd5'],
+ accession:['Division d’accession française','Accession','#64e1e5'],
+ nationale:['Division fédérale française','Fédérale','#bccb55'],
+ prem:['Élite anglaise','Élite anglaise','#e0604f'],
+ champ:['Division d’accession anglaise','Accession anglaise','#c77dba'],
+ urc:['Ligue intercontinentale','Intercontinentale','#4fb3a9'],
+ srp:['Ligue du Pacifique','Pacifique','#a88bd6'],
+ 'jlo-d1':['Élite japonaise','Japon D1','#d19a2a'],
+ 'jlo-d2':['Division d’accession japonaise','Japon D2','#fa91ba'],
+ champions:['Coupe continentale Élite','Coupe Élite','#7fbf7a'],
+ challenge:['Coupe continentale Accession','Coupe Accession','#e08a73'],
+ access:['Barrage d’accession','Barrage','#86c5ff'],
+ 'access-nationale':['Barrage Accession / Fédérale','Barrage fédéral','#aba135'],
+ 'jlo-d1-d2':['Barrage Japon D1 / D2','Barrage Japon','#c1beff'],
 };
+
+// Couleur (3e valeur de BASE) et logo (fichier native/godot/art/competitions/<id>.png, nommé comme l'id) :
+// source unique, valeurs de la planche validée par Léo le 05/12/2026. Un logo de pack d'identité (logoPath) garde la priorité.
+// Compétitions hors championnats de clubs : mêmes champs, ids sans année pour l'international (six-nations-2027 → six-nations).
+const EXTRA={
+ 'six-nations':['Tournoi des Six Nations','Six Nations','#7f8ff0'],
+ 'nations-championship':['Nations Championship','Nations Championship','#25bddc'],
+ 'rugby-championship':['Rugby Championship','Rugby Championship','#bada9b'],
+ 'rugby-world-cup':['Coupe du monde de rugby','Coupe du monde','#f7d35a'],
+ 'nations-cup':['World Rugby Nations Cup','Nations Cup','#2cdab0'],
+ 'pacific-nations-cup':['Pacific Nations Cup','Pacific Nations Cup','#38b6f2'],
+ 'rugby-europe-championship':['Rugby Europe Championship','Rugby Europe','#fdbf92'],
+ 'lions-tour':['Tournée des Lions britanniques et irlandais','Tournée des Lions','#e55c83'],
+ 'greatest-rivalry':['Rugby’s Greatest Rivalry','Greatest Rivalry','#eda7f5'],
+ 'tournee-ete':['Tournée d’été','Tournée d’été','#ffb3a0'],
+ 'test-matches':['Tests internationaux','Tests','#b4c0cc'],
+ amical:['Match amical','Amical','#f08a3c'],
+};
+
+// Identités visuelles des compétitions hors championnats de clubs (internationales et match amical).
+function extras(){
+ return Object.fromEntries(Object.entries(EXTRA).map(([id,row])=>[id,{name:row[0],shortName:row[1],color:row[2],logo:id}]));
+}
+
+// Tous les ids portant une couleur et un logo (clubs, internationaux, amical).
+function allIds(){return [...Object.keys(BASE),...Object.keys(EXTRA)];}
 
 function baseName(id){
  return Object.hasOwn(BASE,id)?BASE[id][0]:undefined;
@@ -44,7 +70,7 @@ function presentation(database,pack){
  if(!database.leagues){ids.add('elite');ids.add('accession');ids.add('access');}
  return Object.fromEntries([...ids].map(id=>{
   const custom=pack?.competitions?.[id],base=BASE[id];
-  const row={name:custom?.name??base[0],shortName:custom?.shortName??custom?.name??base[1]};
+  const row={name:custom?.name??base[0],shortName:custom?.shortName??custom?.name??base[1],color:base[2],logo:id};
   if(custom?.logo)row.logoPath=path.join(pack.folder,custom.logo);
   // Saison de départ et format lus dans les données ; compétition absente du fichier : rien d'ajouté.
   const facts=FORMATS.competitions?.[id];
@@ -72,7 +98,8 @@ function replacements(database,pack){
 }
 
 function apply(model,identities){
- model.meta.competitionIdentities=identities;
+ // Internationaux et match amical : toujours présents, jamais écrasés par une compétition de club.
+ model.meta.competitionIdentities={...extras(),...identities};
  const oldNames={
   'jlo-d1-d2':'Barrage Japon D1 / D2',
   'access-nationale':'Barrage Pro D2 / Nationale',
@@ -99,4 +126,4 @@ function apply(model,identities){
  }
 }
 
-module.exports={allowed,presentation,apply,replacements,baseName,deChampionnat};
+module.exports={extras,allIds,allowed,presentation,apply,replacements,baseName,deChampionnat};
