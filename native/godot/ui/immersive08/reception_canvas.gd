@@ -18,6 +18,7 @@ const AgentJoueur = preload("res://ui/agent_joueur.gd")
 const Liste = preload("res://ui/immersive08/reception_liste.gd")
 const Lettre = preload("res://ui/immersive08/reception_lettre.gd")
 const Coupure = preload("res://ui/immersive08/reception_coupure_infirmerie.gd")
+const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
 
 const CATEGORIES = ["Tous", "Staff", "Médical", "Conseil", "Transferts", "Compétitions"]
 const ICONS = {"Staff":"train", "Médical":"heart", "Conseil":"shield", "Transferts":"search", "Formation":"school", "Compétitions":"trophy", "Club":"mail", "Météo":"cloud"}
@@ -67,6 +68,8 @@ static func _state(app: Control) -> Dictionary:
 	var state: Dictionary = app.management_ui.reception
 	if not state.has("activity_filter"): state.activity_filter = "all"
 	if not state.has("expanded_threads"): state.expanded_threads = {}
+	# Courriers ouverts sous « Non lus » : lus, mais gardés à leur place jusqu’au changement de filtre ou d’écran.
+	if not state.get("garder_non_lus") is Dictionary or state.get("folder", 0) != 1: state.garder_non_lus = {}
 	# Rubriques renommées le 23/11/2026 (Direction → Conseil, Recrutement → Transferts) : un ancien filtre est repris.
 	state.category = {"Direction":"Conseil", "Recrutement":"Transferts"}.get(str(state.get("category", "Tous")), str(state.get("category", "Tous")))
 	return state
@@ -178,6 +181,7 @@ static func _messages(app: Control) -> Array[Dictionary]:
 			"id":invitation.id, "subject":subject, "text":detail, "category":"Compétitions",
 			"route":"Presse", "position":messages.size() + 1, "press_invitation":invitation
 		})
+		if invitation.status == "pending" and _today(app).length() >= 10: messages[0].jour = _today(app)
 	var events := international_mail(app.model)
 	for index in range(events.size() - 1, -1, -1):
 		var event := events[index]
@@ -186,6 +190,11 @@ static func _messages(app: Control) -> Array[Dictionary]:
 			"text":str(event.get("body", "")), "category":"Compétitions",
 			"position":messages.size() + 1, "international_event":event
 		})
+	# Courriers sans date (actualités, invitations) : le jour où ils sont apparus, gardé par la mémoire de la Réception.
+	for message: Dictionary in messages:
+		if not _day(message).is_empty(): continue
+		var vu := Memoire.jour_vu(app, message)
+		if vu.length() >= 10: message.jour = vu
 	_assign_hours(messages)
 	return messages
 
@@ -253,6 +262,8 @@ static func unread(app: Control) -> int:
 
 ## Jour de réception connu (AAAA-MM-JJ) : courrier du club, sélections, avis du calendrier, invitations ; "" sinon.
 static func _day(message: Dictionary) -> String:
+	# Invitation de presse en attente : le moteur ne la date pas ; elle vient d'arriver, elle prend le jour courant.
+	if message.get("jour") is String and str(message.jour).length() >= 10: return str(message.jour).left(10)
 	for key in ["club_mail", "international_event", "calendar_notice", "scene_invitation"]:
 		var source: Variant = message.get(key)
 		if source is Dictionary and source.get("date") is String and str(source.date).length() >= 10: return str(source.date).left(10)
@@ -279,7 +290,6 @@ static func _today(app: Control) -> String:
 
 ## En-tête de section de la liste : priorités épinglées, puis « AUJOURD'HUI », « HIER », date, ou plus ancien.
 static func _section(app: Control, message: Dictionary, pinned: bool) -> String:
-	if pinned: return "À TRAITER EN PRIORITÉ"
 	var day := _day(message)
 	if day.is_empty(): return "PLUS TÔT"
 	var today := _today(app)
@@ -287,36 +297,28 @@ static func _section(app: Control, message: Dictionary, pinned: bool) -> String:
 	if today.length() >= 10 and day == _shift(today, -1): return "HIER"
 	return _short_date(day, today).to_upper()
 
-## Ordre d'affichage de la boîte (et du raccourci Espace) : rendez-vous de presse et urgences épinglés, puis le reste
-## groupé par jour (plus récent d'abord, ou plus ancien avec le tri inverse), ordre d'arrivée conservé dans un jour,
-## messages sans date à la fin. `pinned` : nombre de messages épinglés en tête.
-static func _display_order(app: Control, visible: Array, state: Dictionary) -> Dictionary:
-	var marks: Dictionary = state.marks
-	var priority := _priority_ids(app.model)
-	var mandatory := visible.filter(func(message: Dictionary): return message.has("press_invitation") and message.id in priority)
-	var urgent := visible.filter(func(message: Dictionary):
-		return (message.id in priority and not message.has("press_invitation")
-			and (not message.has("international_event") or not marks.get(message.id, {}).get("read", false))))
-	var pinned: Array = mandatory + urgent
-	var buckets := {}
-	var undated: Array = []
-	for message: Dictionary in visible:
-		if message in pinned: continue
-		var day := _day(message)
-		if day.is_empty(): undated.append(message); continue
-		if not buckets.has(day): buckets[day] = []
-		buckets[day].append(message)
-	var days: Array = buckets.keys()
-	days.sort()
-	if not state.get("oldest_first", false): days.reverse()
-	var ordered: Array = pinned.duplicate()
-	if state.get("oldest_first", false): ordered.append_array(undated)
-	for day in days:
-		var bucket: Array = buckets[day]
-		bucket.sort_custom(func(a: Dictionary, b: Dictionary): return int(a.get("arrival", 0)) < int(b.get("arrival", 0)) if state.get("oldest_first", false) else int(a.get("arrival", 0)) > int(b.get("arrival", 0)))
-		ordered.append_array(bucket)
-	if not state.get("oldest_first", false): ordered.append_array(undated)
-	return {"items":ordered, "pinned":pinned.size()}
+## Ordre d'affichage de la boîte (et du raccourci Espace) : strictement du plus récent au plus ancien, jour puis heure, le
+## dernier arrivé tout en haut (demande de Léo du 05/12/2026 : plus de bloc « à traiter » épinglé au-dessus ; les courriers
+## à faire gardent leur repère et le filtre « À faire »). Messages sans date à la fin (au début avec le tri inverse).
+## `pinned` : toujours 0, gardé pour les appelants.
+static func _display_order(_app: Control, visible: Array, state: Dictionary) -> Dictionary:
+	var oldest: bool = state.get("oldest_first", false)
+	var dated: Array = visible.filter(func(message: Dictionary): return not _day(message).is_empty())
+	var undated: Array = visible.filter(func(message: Dictionary): return _day(message).is_empty())
+	dated.sort_custom(func(a: Dictionary, b: Dictionary): return _plus_recent(b, a) if oldest else _plus_recent(a, b))
+	var ordered: Array = undated + dated if oldest else dated + undated
+	return {"items":ordered, "pinned":0}
+
+## `a` est-il arrivé après `b` ? Jour, puis heure de réception, puis ordre d'arrivée dans la journée.
+static func _plus_recent(a: Dictionary, b: Dictionary) -> bool:
+	var jour_a := _day(a)
+	var jour_b := _day(b)
+	if jour_a != jour_b: return jour_a > jour_b
+	var heure_a := str(a.get("hour", ""))
+	var heure_b := str(b.get("hour", ""))
+	if heure_a != heure_b: return heure_a > heure_b
+	if int(a.get("arrival", 0)) != int(b.get("arrival", 0)): return int(a.get("arrival", 0)) > int(b.get("arrival", 0))
+	return str(a.id) > str(b.id)
 
 ## Lignes de la liste : fils regroupés, et courriers d'information identiques consécutifs (même expéditeur, même objet,
 ## même jour) réunis en une ligne « ×N » (`members` : identifiants réunis). La lettre sélectionnée représente son groupe.
@@ -332,6 +334,8 @@ static func _entries(app: Control, items: Array, pinned: int, oldest_first: bool
 				last.messages.append(linked[0])
 				continue
 		result.append({"section":section, "key":group.key, "messages":linked.duplicate(), "single":linked.size() == 1})
+	# Filtre « À faire » : chaque courrier sur sa propre ligne, rien de réuni.
+	if str(_state(app).get("activity_filter", "all")) == "all": result = _selections_reunies(result, oldest_first)
 	for entry: Dictionary in result:
 		entry.collapsed = entry.single and entry.messages.size() > 1
 		if entry.collapsed:
@@ -343,6 +347,25 @@ static func _entries(app: Control, items: Array, pinned: int, oldest_first: bool
 				representative = grouped[selected_index]
 			representative.members = member_ids
 			entry.messages = [representative]
+	return result
+
+## Direction A (choix de Léo du 05/12/2026) : tous les courriers des sélections nationales réunis en une seule ligne
+## « Sélections · N » à drapeaux (reception_liste.gd), rangée à la date du plus récent d'entre eux.
+const CLE_SELECTIONS := "selections"
+static func _selections_reunies(entries: Array, oldest_first: bool) -> Array:
+	var membres: Array = []
+	var rang := -1
+	for index in entries.size():
+		var entry: Dictionary = entries[index]
+		if entry.messages.is_empty() or not entry.messages.all(func(message: Dictionary): return message.has("international_event")): continue
+		membres.append_array(entry.messages)
+		if rang < 0 or oldest_first: rang = index
+	if membres.size() < 2: return entries
+	var result: Array = []
+	for index in entries.size():
+		var entry: Dictionary = entries[index]
+		if index == rang: result.append({"section":entry.section, "key":CLE_SELECTIONS, "messages":membres, "single":false, "selections":true})
+		elif not entry.messages.all(func(message: Dictionary): return message.has("international_event")): result.append(entry)
 	return result
 
 static func _same(app: Control, a: Dictionary, b: Dictionary) -> bool:
@@ -400,6 +423,7 @@ static func open_next_unread(app: Control, skip_id: String = "") -> bool:
 	state.selected = message.id
 	state.press_opened = message.id if message.has("press_invitation") else ""
 	state.expanded_threads[Reading.thread_key(message)] = true
+	if message.has("international_event"): state.expanded_threads[CLE_SELECTIONS] = true
 	state.scroll = 0
 	_mark_members(state, message, "read", true)
 	if app.route == "Réception": app._render()
@@ -541,6 +565,8 @@ static func build(app: Control) -> Control:
 		state.return_focus = false
 		_restore_reading.call_deferred(page, state)
 	_fit.call_deferred(app, page)
+	# Lu, favori, archivé : gardés pour le prochain lancement (fichier à part, jamais dans la sauvegarde).
+	Memoire.enregistrer(app, messages)
 	return page
 
 ## Fond d'une colonne (palette du jeu) : liste et mail sur le vert sombre, panneau « Concerné » un ton plus bas.
@@ -617,7 +643,7 @@ static func _visible(message: Dictionary, state: Dictionary) -> bool:
 	var archived: bool = mark.get("archived", false)
 	if state.folder == 3: return archived
 	if archived: return false
-	if state.folder == 1: return not mark.get("read",false)
+	if state.folder == 1: return not mark.get("read",false) or state.get("garder_non_lus", {}).has(message.id)
 	if state.folder == 2: return mark.get("favorite",false)
 	return true
 
