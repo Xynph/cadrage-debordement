@@ -35,7 +35,7 @@ assert.match(shardJob,/needs\.classification\.outputs\.draft != 'true'/);
 // Nombre de shards : une seule source (ci/ci-jobs.cjs) que la matrice doit refléter.
 const {SHARD_COUNT,SHARD_PARALLEL,GODOT_SHARD_COUNT,GODOT_GARDE_COUNT,OFFICIAL_JOBS,isInformativeJob,GODOT_JOB_SKIPPED}=require('../ci/ci-jobs.cjs');
 const range=n=>Array.from({length:n},(_,i)=>i+1).join(', ');
-assert.equal(SHARD_COUNT,15);
+assert.equal(SHARD_COUNT,17);
 assert.equal(SHARD_PARALLEL,3);
 assert.equal(OFFICIAL_JOBS.length,SHARD_COUNT+2);
 assert.ok(yaml.includes('    name: Suites ${{ matrix.shard }}/'+SHARD_COUNT+'\n'));
