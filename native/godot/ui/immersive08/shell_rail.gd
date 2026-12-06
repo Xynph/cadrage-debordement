@@ -203,7 +203,9 @@ static func _rail_entry(column: Control, app: Control, entry: Array, y: float, h
 	var rect := _rail_pill_rect(y, height)
 	D.place(button, rect)
 	Outils._button_margins(button, Shell.RAIL_LABEL, 70 if destination == "Réception" else 12)
-	button.pressed.connect(func(): app._navigate(destination))
+	button.pressed.connect(func():
+		if app.has_method("_navigate_menu"): app._navigate_menu(destination)
+		else: app._navigate(destination))
 	var icon_id := str(Shell.RAIL_ICONS.get(caption, ""))
 	if not icon_id.is_empty():
 		var icon := TextureRect.new()
