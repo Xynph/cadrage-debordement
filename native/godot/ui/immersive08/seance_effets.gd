@@ -21,6 +21,7 @@ const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const PlayerAttributes = preload("res://ui/player_attributes.gd")
 const Fleches = preload("res://ui/fleches_progression.gd")
 const Bulle = preload("res://ui/bulle_survol.gd")
+const FE = preload("res://ui/fleches_effet.gd")
 
 const NOM := "TrainingSessionWindow"
 const FAMILLES_ORDRE := ["intensif", "technique", "tactique", "recuperation"]
@@ -168,7 +169,7 @@ static func _semaine(page: Control, fond: Control, data: Dictionary, date: Strin
 		D.text(cadre, 12, y_bande + 13, str(it[0]), 16, it[1], 700, 96).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 ## Jauge centrée : zéro au milieu, gain vert vers la droite, coût rouge vers la gauche.
-static func _jauge(parent: Control, r: Rect2, valeur: int, maximum: int, gain_si_plus: bool, id: String) -> void:
+static func _jauge(parent: Control, r: Rect2, valeur: int, _maximum: int, gain_si_plus: bool, id: String) -> void:
 	var rail := D.rect(parent, r, Charte.FILET, Charte.RAYON_PILULE)
 	rail.name = id
 	rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -177,12 +178,13 @@ static func _jauge(parent: Control, r: Rect2, valeur: int, maximum: int, gain_si
 	if valeur == 0: return
 	var gain := (valeur > 0) == gain_si_plus
 	var couleur: Color = Charte.GAIN if gain else Charte.PERTE
-	var longueur := milieu * minf(1.0, absi(valeur) / float(maxi(1, maximum)))
+	var longueur := milieu * FE.niveau(valeur) / 3.0
 	var x := milieu if gain else milieu - longueur
 	D.rect(rail, Rect2(x, 0, longueur, r.size.y), couleur, Charte.RAYON_PILULE).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+## Tendance en flèches (jamais le chiffre exact avant de choisir la séance).
 static func _signe(v: int) -> String:
-	return "=" if v == 0 else ("+" if v > 0 else "−") + str(absi(v))
+	return FE.fleches(v)
 
 static func _couleur(v: int, gain_si_plus: bool) -> Color:
 	if v == 0: return Charte.IVOIRE_3
@@ -194,7 +196,7 @@ static func _mini(parent: Control, x: float, v: int, gain_si_plus: bool, icone: 
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(ic)
 	D.place(ic, Rect2(x, 21, 20, 20))
-	var t := D.text(parent, x + 28, 40, _signe(v), 22, _couleur(v, gain_si_plus), 800, 50)
+	var t := D.text(parent, x + 28, 40, _signe(v), 22, _couleur(v, gain_si_plus), 800, 72)
 	t.name = id
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -306,7 +308,7 @@ static func _fenetre(page: Control, data: Dictionary, date: String, rang: int, a
 		var y := 150.0 + a * 50.0
 		D.text(fiche, 40, y + 30, str(axe[1]), 26, Charte.IVOIRE, 700, 300)
 		_jauge(fiche, Rect2(360, y + 12, 500, 22), v, _max_axe(data, axe[0]), axe[2], "TrainingSessionGauge_" + str(axe[0]))
-		var mot := _signe(v) + (str(axe[3]) if v != 0 else "")
+		var mot := _signe(v)
 		D.text(fiche, 890, y + 34, mot, 32, _couleur(v, axe[2]), 800, 180).add_theme_font_override("font", Charte.TITRE_FICHE)
 		D.line(fiche, Vector2(40, y + 46), Vector2(1076, y + 46), Charte.FILET)
 	# Qualités de la séance affichée (avants / arrières), sans chiffre.

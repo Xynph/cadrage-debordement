@@ -31,8 +31,8 @@ static func effets(detail: String) -> HBoxContainer:
 		var positif := trouve.get_string(2) == "+"
 		var libelle := trouve.get_string(1).strip_edges().to_lower()
 		var court: String = LIBELLES_EFFET.get(libelle, libelle)
-		var valeur := int(trouve.get_string(3))
-		rangee.add_child(Pastilles.pastille("%s %s" % [V.fleches(valeur, positif), court], Pastilles.VERT if positif else Pastilles.ROUGE, "", V.mot_effet(libelle, valeur, positif), 18))
+		# Jamais l'effet exact avant d'agir (règle « incertitude », 23/11/2026) : la flèche et le mot seulement.
+		rangee.add_child(Pastilles.pastille("%s %s" % ["▲" if positif else "▼", court], Pastilles.VERT if positif else Pastilles.ROUGE, "", V.sans_chiffres(complet), 18))
 	return rangee
 
 ## Cause de la décision de la semaine, en une pastille (la phrase du moteur reste en infobulle).

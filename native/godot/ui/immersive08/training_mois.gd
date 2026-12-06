@@ -21,6 +21,7 @@ const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Agenda = preload("res://ui/immersive08/calendar_agenda.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Bandeau = preload("res://ui/bandeau_filtres.gd")
+const FE = preload("res://ui/fleches_effet.gd")
 
 const ONGLET := 5
 const MOIS := ["JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"]
@@ -302,7 +303,8 @@ static func _colonne_semaine(page: Control, data: Dictionary, panneau: Control, 
 	_barre_charge(page, data, col, s, Rect2(14, r.size.y - 74, r.size.x - 28, 10), i)
 	_copier_coller(page, col, s, Vector2(12, r.size.y - 50), i)
 
-## Effets en petites pilules (icône ou abréviation + valeur signée, couleur de la donnée) ; zéro : pilule « = » neutre.
+## Effets en petites pilules (icône ou abréviation + flèches ▲▼ selon l'ampleur, jamais le chiffre ; couleur de la donnée) ;
+## zéro : pilule « = » neutre.
 ## Renvoie la largeur posée.
 static func _effets(parent: Control, at: Vector2, effets: Dictionary, prefixe: String, largeur_max: float) -> float:
 	var x := at.x
@@ -312,9 +314,9 @@ static func _effets(parent: Control, at: Vector2, effets: Dictionary, prefixe: S
 		if v == 0: continue
 		aucun = false
 		var e: Array = EFFETS[cle]
-		var mot := ("+" if v > 0 else "−") + str(absi(v)) + str(e[3])
+		var mot := FE.fleches(v)
 		if not str(e[0]).is_empty(): mot = str(e[0]) + " " + mot
-		var w := _petite_pilule(parent, Vector2(x, at.y), mot, str(e[2]), e[1], prefixe + cle, "%s %s" % [e[4], mot])
+		var w := _petite_pilule(parent, Vector2(x, at.y), mot, str(e[2]), e[1], prefixe + cle, "%s · %s" % [e[4], FE.mot(v)])
 		if x + w > at.x + largeur_max: (parent.get_node(prefixe + cle) as Control).visible = false
 		x += w + 6
 	if aucun: x += _petite_pilule(parent, at, "= moyenne", "", Charte.IVOIRE_2, prefixe + "aucun", "Semaine moyenne du programme du staff") + 6
