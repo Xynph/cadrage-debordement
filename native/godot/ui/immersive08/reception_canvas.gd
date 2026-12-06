@@ -776,7 +776,11 @@ static func consequences(effets: String) -> Array:
 			var fall := text.contains(" −") or text.contains(" -")
 			if rise or fall:
 				direction = 1 if rise else -1
-				if folded.begins_with("pression") or folded.begins_with("charge"): direction = -direction
+				# Pression et charge : la flèche dit le vrai sens (▲ monte, ▼ baisse), la couleur dit si c'est bon ou mauvais,
+				# comme le risque de rechute (sans chiffre, une flèche « favorable » ferait lire l'inverse).
+				if folded.begins_with("pression") or folded.begins_with("charge"):
+					result.append(["▲" if rise else "▼", text, C.Charte.PERTE if rise else C.Charte.GAIN])
+					continue
 		match direction:
 			1: result.append(["▲", text, C.Charte.GAIN])
 			-1: result.append(["▼", text, C.Charte.PERTE])
