@@ -8,8 +8,11 @@ const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
 const BarreTemps = preload("res://ui/barre_temps.gd")
+const ManagementState = preload("res://ui/management_state.gd")
 
-static func navigate(m: Control, target: String, remember_ui: bool, keep_subview: bool) -> void:
+## `menu` : clic sur une entrée du rail (touches 1 à 9 comprises) : la catégorie s'ouvre sur sa vue générale (reset_categorie),
+## sans rien garder de la visite précédente hors tris. Les liens ciblés appellent `navigate` sans `menu`.
+static func navigate(m: Control, target: String, remember_ui: bool, keep_subview: bool, menu := false) -> void:
 	if is_instance_valid(m.contextual_director) and m.contextual_director.active_meeting():
 		m.contextual_director.render_if_needed()
 		return
@@ -27,6 +30,10 @@ static func navigate(m: Control, target: String, remember_ui: bool, keep_subview
 	for key in ["press_mail_origin", "press_compte_rendu"]:
 		if m.has_meta(key): m.remove_meta(key)
 	if not keep_subview: forget_subpages(m, target)
+	if menu:
+		reset_categorie(m, target)
+		# Rendu sans `U.remember` : il réécrirait défilement et focus de l'ancienne page dans l'état remis à zéro.
+		remember_ui = false
 	m.route = target
 	for chapter: Dictionary in m.NAV_CHAPTERS:
 		if target in chapter.routes: m.chapter_routes[chapter.label] = target
@@ -68,6 +75,76 @@ static func arrive_at(m: Control, target: String) -> void:
 	m.route = target
 	for chapter: Dictionary in m.NAV_CHAPTERS:
 		if target in chapter.routes: m.chapter_routes[chapter.label] = target
+
+## Vue générale d'une catégorie du rail (clic menu) : onglets, sous-vues, fiche, filtres, recherches, pages et défilements
+## remis à zéro ; les tris du joueur restent. Les brouillons de saisie (transfert, négociation, Coupe d'Europe) ne sont pas touchés.
+static func reset_categorie(m: Control, target: String) -> void:
+	var ui: Dictionary = m.management_ui
+	var categorie := ""
+	for entree: Array in Immersive.RAIL_SECTIONS + [["Sélections", "Sélections", ["Sélections"]]]:
+		if target == entree[1] or target in entree[2]:
+			categorie = entree[0]
+			break
+	match categorie:
+		"Bureau":
+			ui.profile_scroll = 0
+		"Réception":
+			var plus_ancien: bool = bool(Immersive.Reception._state(m).get("oldest_first", false))
+			reset_reception(m, "")
+			Immersive.Reception._state(m).oldest_first = plus_ancien
+		"Effectif":
+			ui.roster = _liste_neuve(ui.get("roster"))
+			m.roster_filter = "Tous"
+			ui.immersive_player_tab = 0
+			ui.profile_scroll = 0
+			ui.erase("player_section")
+			ui.erase("profile_tab")
+			m.set_meta("immersive08_full_player", false)
+			m.selected_player = ""
+		"Tactique":
+			for cle in ["playbook_tab", "preparation", "tactics_reading", "tactique_entrainement_filtre"]: ui.erase(cle)
+			if ui.get("candidates_reading") is Dictionary:
+				ui.candidates_reading.merge({"hors_feuille": false, "recherche": ""}, true)
+			if ui.get("immersive_training") is Dictionary:
+				var tri: Variant = ui.immersive_training.get("intensite_tri")
+				ui.immersive_training = {} if tri == null else {"intensite_tri": tri}
+		"Recrutement":
+			ui.market = _liste_neuve(ui.get("market"))
+			for cle in ["market_tab", "recherche_ciblee", "marche_entre_clubs"]: ui.erase(cle)
+		"Club":
+			for cle in ["immersive08_club_tab", "club_tab", "immersive08_strategy_tab", "immersive08_support_tab", "staff", "club_sheet"]: ui.erase(cle)
+		"Finances":
+			for cle in ui.keys():
+				if str(cle).begins_with("immersive08_finance_page_"): ui.erase(cle)
+			for cle in ["immersive08_finance_tab", "immersive08_finance_ledger_selection", "immersive08_finance_wages_due", "finance_wage_scroll"]: ui.erase(cle)
+		"Compétitions":
+			if ui.get("competition") is Dictionary:
+				ui.competition.erase("tab")
+				ui.competition.erase("calendar_filter")
+			m.table_division = str(m.model.get("meta", {}).get("leagueId", m.table_division))
+			for cle in ui.keys():
+				if str(cle).begins_with("standings_pool_"): ui.erase(cle)
+			for cle in ["CalendarPagination", "revue", "rivalry"]: ui.erase(cle)
+		"Formation":
+			var ancien: Dictionary = ui.get("immersive_academy", {}) if ui.get("immersive_academy") is Dictionary else {}
+			ui.immersive_academy = {}
+			for cle in ["club", "table_sort", "table_descending"]:
+				if ancien.has(cle): ui.immersive_academy[cle] = ancien[cle]
+			for cle in ["immersive_centre", "academy_follow_up"]: ui.erase(cle)
+			ui.immersive_player_tab = 0
+			m.set_meta("immersive08_full_player", false)
+		"Sélections":
+			for cle in ["international_section", "international_cible", "international_editions", "international_nation"]: ui.erase(cle)
+			if ui.get("international") is Dictionary: ui.international.navigation_id = ""
+			if ui.has("selections_dispo"): load("res://ui/selections_visuel.gd").filtrer_nation(m, "")
+
+## Liste (Effectif, Marché) à ses valeurs de départ, tri et sens du tri gardés.
+static func _liste_neuve(ancienne: Variant) -> Dictionary:
+	var neuve: Dictionary = ManagementState.defaults()
+	if ancienne is Dictionary:
+		neuve.sort = ancienne.get("sort", neuve.sort)
+		neuve.descending = ancienne.get("descending", neuve.descending)
+	return neuve
 
 static func reset_reception(m: Control, selected: String) -> void:
 	var inbox: Dictionary = Immersive.Reception._state(m)
@@ -171,6 +248,9 @@ static func primary_text(m: Control) -> String:
 const ACTION_A_FAIRE := "ACTION À FAIRE"
 
 static func primary_action(m: Control) -> void:
+	# TRAITEMENT (avance de Continuer, fenêtre fermée par sa croix) : le clic rouvre la fenêtre, rien n'est envoyé au moteur.
+	var traitement: Variant = m.get("continue_progress")
+	if is_instance_valid(traitement) and traitement.rouvrir(): return
 	if m.waiting and (m.last_command != "tick" or not m.queued_action.is_empty()): return
 	if press_room_open(m): return
 	# Moteur arrêté (processus tué, mémoire saturée…) : « Continuer » le relance au lieu de rouvrir en boucle
