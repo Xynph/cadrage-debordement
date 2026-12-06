@@ -105,6 +105,9 @@ func run() -> void:
 	check(textes(ecran.find_child("ConversationCaractere", true, false)).has("Caractère ?"), "Caractère encore à découvrir")
 	check(textes(ecran.find_child("ConversationSujet", true, false))[0].contains("TEMPS DE JEU"), "Pastille du sujet")
 	check(textes(ecran.find_child("ConversationNom", true, false).get_parent()).has("BREWER"), "Nom de famille en titre")
+	var note_niv := ecran.find_child("ConversationNote", true, false)
+	check(note_niv != null and str(note_niv.get_meta("lettre", "")).length() > 0 and not str(note_niv.get_meta("lettre", "")).is_valid_int(), "Niveau du joueur en lettre")
+	check(ecran.find_children("*", "Label", true, false).all(func(l: Label): return not (l.text.is_valid_int() and int(l.text) >= 15 and int(l.text) <= 99 and l.name != "ConversationNumero")), "Aucun chiffre de Niveau dans le panneau (joueur ni concurrent)")
 	var pilules := ecran.find_children("ConversationPhrase_*", "Button", true, false)
 	check(pilules.size() == 3 and pilules.all(func(b: Button): return not b.disabled), "Trois pilules actives")
 	for b: Button in ecran.find_children("*", "Button", true, false):

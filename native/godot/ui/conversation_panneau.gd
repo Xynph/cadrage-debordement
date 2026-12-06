@@ -126,12 +126,19 @@ static func ouvrir(app: Control) -> bool:
 		app.add_child(ecran)
 		ecran.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	app.move_child(ecran, app.get_child_count() - 1)
+	_pied(app, false)
 	rendre(app, ecran)
 	return true
+
+## Pied de page des raccourcis (Espace, 1 à 9, Échap...) : caché tant que le panneau est ouvert, ces touches ne font plus rien.
+static func _pied(app: Node, visible: bool) -> void:
+	var pied := app.find_child("ImmersiveShortcuts", true, false) as Control
+	if pied != null: pied.visible = visible
 
 static func fermer(app: Node) -> void:
 	var ecran: Variant = ouvert(app)
 	if ecran == null: return
+	_pied(app, true)
 	app.remove_child(ecran)
 	ecran.queue_free()
 	if app.get("management_ui") is Dictionary: app.management_ui.erase(CLE)

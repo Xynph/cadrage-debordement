@@ -9,6 +9,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Discussion = preload("res://ui/discussion_joueur.gd")
+const Staff = preload("res://ui/notation_staff.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const Identite = preload("res://ui/player_identity.gd")
 
@@ -155,14 +156,12 @@ static func fiche(model: Dictionary, c: Dictionary, p: Dictionary) -> Control:
 		tete.add_child(_titre(str(int(identite.shirtNumber)), "ConversationNumero"))
 	tete.add_child(_titre(str(n[1]).to_upper(), "ConversationNom"))
 	if identite.has("rating"):
-		var note := PanelContainer.new()
-		note.name = "ConversationNote"
-		note.add_theme_stylebox_override("panel", _fond(Charte.couleur_attribut(identite.rating), 6, 12, 2))
-		note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		note.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		note.tooltip_text = "Note"
-		note.add_child(C.label(str(int(identite.rating)), 30, ENCRE, true, 800))
-		tete.add_child(note)
+		# Niveau en LETTRE (règle permanente), même pastille que le reste du jeu : jamais le chiffre du moteur.
+		var lettre_joueur := Staff.lettre_niveau(model, identite, true)
+		if int(lettre_joueur.get("bas", -1)) >= 0:
+			var note := Staff.porte_pastille(lettre_joueur, 46, "ConversationNote")
+			note.tooltip_text = "Niveau"
+			tete.add_child(note)
 	colonne.add_child(tete)
 	var civil := C.h(8)
 	civil.name = "ConversationIdentite"
@@ -263,12 +262,10 @@ static func faits(model: Dictionary, p: Dictionary) -> Control:
 		nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		colonne.add_child(nom)
 		ligne.add_child(colonne)
-		var note := PanelContainer.new()
-		note.add_theme_stylebox_override("panel", _fond(Charte.couleur_attribut(devant.get("rating", 0)), 6, 10, 2))
-		note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		note.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		note.add_child(C.label(str(int(devant.get("rating", 0))), 26, ENCRE, true, 800))
-		ligne.add_child(note)
+		var lettre_devant := Staff.lettre_niveau(model, devant, true)
+		if int(lettre_devant.get("bas", -1)) >= 0:
+			var note := Staff.porte_pastille(lettre_devant, 40, "ConversationNoteDevant")
+			ligne.add_child(note)
 		tuile.add_child(ligne)
 		rangee.add_child(tuile)
 	return rangee
