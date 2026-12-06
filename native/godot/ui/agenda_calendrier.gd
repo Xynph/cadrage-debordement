@@ -53,7 +53,7 @@ static func _t(texte: String, taille: int, couleur: Color = Charte.IVOIRE, poids
 
 ## Compétition : logo + nom écrits dans la couleur de la compétition (source unique des identités), `prefixe` (« J7 · ») dans la même couleur.
 ## Repli : id inconnu = icône trophée et texte clair.
-static func _comp_ligne(app: Control, cle: String, nom: String, prefixe: String, taille: int, poids: int, nom_noeud: String) -> Control:
+static func _comp_ligne(app: Control, cle: String, nom: String, prefixe: String, taille: int, poids: int, nom_noeud: String, rogner: bool = true) -> Control:
 	var ligne := C.h(6)
 	ligne.name = nom_noeud
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -77,8 +77,9 @@ static func _comp_ligne(app: Control, cle: String, nom: String, prefixe: String,
 	var texte := _t(prefixe + nom, taille, CompetitionTag.couleur(cle, app.model), poids)
 	texte.name = "CompetitionTagName"
 	texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	texte.clip_text = true
-	texte.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if rogner:
+		texte.clip_text = true
+		texte.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	ligne.add_child(texte)
 	ligne.set_meta("competition_id", cle)
 	ligne.set_meta("couleur", CompetitionTag.couleur(cle, app.model))
@@ -585,7 +586,7 @@ static func _page_c(app: Control, lignes: Array, ajouts: Array) -> Control:
 		barre_c.color = fen.couleur
 		barre_c.custom_minimum_size = Vector2(maxi(4, C.px(5)), C.px(28))
 		tete.add_child(_centrer(barre_c))
-		var titre := _comp_ligne(app, str(fen.cle), str(fen.nom), "", 26, 800, "AgendaFenetreTitre")
+		var titre := _comp_ligne(app, str(fen.cle), str(fen.nom), "", 26, 800, "AgendaFenetreTitre", false)
 		(titre.get_node("CompetitionTagName") as Label).add_theme_font_override("font", Charte.TITRE_FICHE)
 		tete.add_child(titre)
 		tete.add_child(Visuel._puce(_plage(str(fen.debut), str(fen.fin)), fen.couleur, "calendar", 19))
@@ -714,7 +715,8 @@ static func _fenetre(app: Control, titre: String, couleur: Color, remplir: Calla
 	barre.custom_minimum_size = Vector2(maxi(4, C.px(6)), C.px(34))
 	tete.add_child(_centrer(barre))
 	if not cle_comp.is_empty():
-		var titre_comp := _comp_ligne(app, cle_comp, titre.to_upper(), "", 30, 800, "AgendaFenetreCompetition")
+		var titre_comp := _comp_ligne(app, cle_comp, titre.to_upper(), "", 30, 800, "AgendaFenetreCompetition", false)
+		titre_comp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		(titre_comp.get_node("CompetitionTagName") as Label).add_theme_font_override("font", Charte.TITRE_FICHE)
 		tete.add_child(titre_comp)
 	else:
