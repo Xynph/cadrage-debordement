@@ -8,6 +8,7 @@ const Charte = preload("res://ui/charte.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
+const Groupes = preload("res://ui/selections_groupes.gd")
 
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const PALETTE := [Charte.MORAL, Charte.CONFIANCE, Charte.REPOS, Charte.INTENSIF, Charte.CONDITION, Charte.PERTE]
@@ -914,8 +915,13 @@ static func _lignes_dispo(app: Control, state: Dictionary) -> Array:
 		var role := _role_club(app, id)
 		lignes.append({"genre": genre, "id": id, "nom": str(p.get("name", "")), "pos": str(p.get("pos", "")), "nation": nation, "nom_nation": nom_nation,
 			"comp_id": comp_id, "comp_nom": comp_nom, "cle": _cle_comp(comp_id), "abs": abs_txt, "retour": retour_txt, "chance": chance, "role": role,
+			"du": str(p.get("from", "")) if p.get("from") is String else "", "au": str(p.get("through", "")) if p.get("through") is String else "",
 			"s_nom": str(p.get("name", "")), "s_sel": nom_nation, "s_comp": comp_nom, "s_abs": jours, "s_retour": retour if retour.length() >= 10 else "9999", "s_role": role, "s_chance": ["probable", "possible", "peu_probable"].find(chance)})
-	for p: Dictionary in state.get("players", []): ajouter.call(p, "convoque")
+	# Seuls les joueurs réellement partis à la date du jour (début ≤ aujourd'hui < returnDate) sont listés.
+	var aujourdhui := str(state.get("date", ""))
+	for p: Dictionary in state.get("players", []):
+		if not Groupes.est_absent(p, aujourdhui): continue
+		ajouter.call(p, "convoque")
 	var pressentis: Variant = international.get("pressentis")
 	if pressentis is Array:
 		for p: Variant in pressentis:
@@ -960,6 +966,8 @@ static func _ligne_joueur(app: Control, l: Dictionary, ratios: Array, colonnes: 
 				for st in ["normal", "hover", "pressed"]: nom.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 				nom.add_theme_stylebox_override("focus", _boite(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 2))
 				nom.accessibility_name = "Voir la fiche · " + str(l.nom)
+				nom.set_meta("entity_kind", "player")
+				nom.set_meta("entity_id", str(l.id))
 				nom.pressed.connect(_ouvrir_joueur.bind(app, str(l.id)))
 				v.add_child(nom)
 				v.add_child(C.label(str(l.pos), 16, Charte.IVOIRE_2, true, 700))
@@ -1123,11 +1131,15 @@ static func disponibilites(app: Control) -> Control:
 	var ouvrir_convocations := func():
 		app.management_ui.international_section = "callups"
 		app._render(false)
-	tuiles.add_child(_tuile_bouton(str(count), "Convoqués", Charte.INTENSIF if count > 0 else Charte.CONDITION, ouvrir_convocations, "DispoTuileConvoques"))
+	# Même compte que la carte de la vue d'ensemble : joueurs uniques convoqués (la tournée d'été a son propre bandeau).
+	var convoques: int = Groupes.compte(app.model.get("international", {}))
+	var retour_attendu: String = Groupes.prochain_retour(app.model.get("international", {}))
+	if retour_attendu.is_empty(): retour_attendu = str(state.get("nextReturn", ""))
+	tuiles.add_child(_tuile_bouton(str(convoques), "Convoqués", Charte.INTENSIF if convoques > 0 else Charte.CONDITION, ouvrir_convocations, "DispoTuileConvoques"))
 	if not windows.is_empty():
 		var w0: Dictionary = windows[0]
 		tuiles.add_child(_tuile_bouton(_date(w0.from), "Prochaine fenêtre", _couleur_comp(str(w0.competitionId), str(w0.competitionName)), _fenetre_window.bind(app, w0, _couleur_comp(str(w0.competitionId), str(w0.competitionName))), "DispoTuileFenetre"))
-	tuiles.add_child(_tuile_bouton(_date(state.get("nextReturn")) if count > 0 else "—", "Retour attendu", Charte.CONDITION, func(): app._navigate("Calendrier"), "DispoTuileRetour"))
+	tuiles.add_child(_tuile_bouton(_date(retour_attendu) if convoques > 0 and not retour_attendu.is_empty() else "—", "Retour attendu", Charte.CONDITION, func(): app._navigate("Calendrier"), "DispoTuileRetour"))
 	view.add_child(_frise(app, state))
 	if not state.get("clubManaged", false): return marquer(view)
 	var toutes := _lignes_dispo(app, state)
@@ -1150,7 +1162,8 @@ static func disponibilites(app: Control) -> Control:
 	var filtre := str(etat.filtre)
 	if not siens.is_empty(): pastilles.insert(1, _filtre_pastille(app, etat, "dispo", filtre, str(siens[0].nom_nation), siens.size(), Charte.REPOS, "flag"))
 	var visibles := toutes.filter(func(l): return filtre == "tous" or (filtre.begins_with("na:") and filtre == "na:" + str(l.nation)) or (filtre.begins_with("co:") and l.cle == filtre.substr(3)) or (filtre == "pressentis" and l.genre == "pressenti") or (filtre == "revenus" and l.genre == "revenu"))
-	var colonnes: Array = [{"t": "JOUEUR", "k": "nom", "r": 3.0}, {"t": "SÉLECTION", "k": "sel", "r": 2.0}, {"t": "COMPÉTITION", "k": "comp", "r": 2.4}]
+	# Format B (05/12/2026) : la sélection est dans le bandeau du groupe, plus en colonne.
+	var colonnes: Array = [{"t": "JOUEUR", "k": "nom", "r": 3.0}, {"t": "COMPÉTITION", "k": "comp", "r": 2.4}]
 	if a_pressentis: colonnes.append({"t": "CONVOCATION", "k": "chance", "r": 1.6})
 	colonnes.append_array([{"t": "ABSENCE", "k": "abs", "r": 1.3}, {"t": "RETOUR", "k": "retour", "r": 1.9}, {"t": "RÔLE AU CLUB", "k": "role", "r": 1.5}])
 	var ratios: Array = colonnes.map(func(c): return float(c.r))
@@ -1161,22 +1174,42 @@ static func disponibilites(app: Control) -> Control:
 	var corps := C.v(0)
 	corps.name = "SelectionsListeLignes"
 	C.fill(corps)
-	var groupes := [["convoque", "CONVOQUÉS", Charte.INTENSIF, "DispoGroupeConvoques"], ["pressenti", "PRESSENTIS", Charte.MORAL, "DispoGroupePressentis"], ["revenu", "REVENUS", Charte.CONDITION, "DispoGroupeRevenus"]]
-	for g: Array in groupes:
-		var rangs: Array = visibles.filter(func(l): return l.genre == g[0])
-		_trier(rangs, etat)
-		if rangs.is_empty() and not (g[0] == "convoque" and filtre == "tous"): continue
-		if g[0] == "pressenti" and rangs.is_empty(): continue
-		corps.add_child(_bandeau_groupe(g[1], rangs.size(), g[2], g[3]))
-		if rangs.is_empty():
-			var complet := _pilule("Groupe au complet", Charte.CONDITION, func(): app._navigate("Composition"), "DispoGroupeComplet", "check", 20)
-			var marge := MarginContainer.new()
-			marge.add_theme_constant_override("margin_left", C.px(12)); marge.add_theme_constant_override("margin_top", C.px(6)); marge.add_theme_constant_override("margin_bottom", C.px(8))
-			complet.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			marge.add_child(complet)
-			corps.add_child(marge)
-			continue
-		for l: Dictionary in rangs: corps.add_child(_ligne_joueur(app, l, ratios, colonnes))
+	# Groupes par sélection (format B, 05/12/2026) : convoqués d'abord (les plus nombreux en tête), puis pressentis et
+	# revenus ; chaque groupe sous un bandeau drapeau, nom, nombre, dates, état.
+	var today: String = _iv()._today(app.model)
+	if not visibles.any(func(l): return l.genre == "convoque") and filtre == "tous":
+		var complet := _pilule("Groupe au complet", Charte.CONDITION, func(): app._navigate("Composition"), "DispoGroupeComplet", "check", 20)
+		var marge := MarginContainer.new()
+		marge.add_theme_constant_override("margin_left", C.px(12)); marge.add_theme_constant_override("margin_top", C.px(6)); marge.add_theme_constant_override("margin_bottom", C.px(8))
+		complet.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		marge.add_child(complet)
+		corps.add_child(marge)
+	for genre: Array in [["convoque", "DispoNation_", "DispoBandeau_"], ["pressenti", "DispoNationPressentis_", "DispoBandeauPressentis_"], ["revenu", "DispoNationRevenus_", "DispoBandeauRevenus_"]]:
+		var par_nation := {}
+		for l: Dictionary in visibles:
+			if l.genre != genre[0]: continue
+			if not par_nation.has(l.nation): par_nation[l.nation] = []
+			par_nation[l.nation].append(l)
+		var nations: Array = par_nation.keys()
+		nations.sort_custom(func(a: String, b: String): return par_nation[a].size() > par_nation[b].size() if par_nation[a].size() != par_nation[b].size() else str(par_nation[a][0].nom_nation) < str(par_nation[b][0].nom_nation))
+		for nid: String in nations:
+			var rangs: Array = par_nation[nid]
+			_trier(rangs, etat)
+			var du := ""
+			var au := ""
+			var en_tournee := true
+			for l: Dictionary in rangs:
+				if not str(l.du).is_empty() and (du.is_empty() or str(l.du) < du): du = str(l.du)
+				if str(l.au) > au: au = str(l.au)
+				if str(l.comp_id) != "tournee-ete": en_tournee = false
+			var cle_etat: String = genre[0] if genre[0] != "convoque" else ("tournee" if en_tournee else "convoque")
+			var e: Array = Groupes.etat_groupe(cle_etat, du, today)
+			var bloc := C.v(0)
+			bloc.name = str(genre[1]) + nid.validate_node_name()
+			corps.add_child(bloc)
+			var nom_nation := str(_iv().team_by_id(app.model, nid).get("name", rangs[0].nom_nation))
+			bloc.add_child(Groupes.bandeau(app, nid, nom_nation, rangs.size(), du, au, e[0], e[1], e[2], str(genre[2]) + nid.validate_node_name()))
+			for l: Dictionary in rangs: bloc.add_child(_ligne_joueur(app, l, ratios, colonnes))
 	liste.add_child(_defilant(corps))
 	view.add_child(_habiller_liste(liste))
 	_postes(app, view, state)
@@ -1307,7 +1340,10 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 		toile.draw_string(police, Vector2(0, y_axe + C.px(6)), "AUJOURD’HUI · " + _date(debut).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Charte.CONDITION)
 		toile.draw_string(police, Vector2(toile.size.x - lf, y_axe - C.px(8)), fin_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Charte.IVOIRE_2))
 	if windows.is_empty():
-		toile.add_child(_pastille("Aucune fenêtre", Charte.CONDITION, "check"))
+		# Sous la date du jour (jamais par-dessus « AUJOURD'HUI · … », vu à 1280×720 le 05/12/2026).
+		var aucune := _pastille("Aucune fenêtre", Charte.CONDITION, "check")
+		aucune.position = Vector2(0, haut_axe + C.px(10))
+		toile.add_child(aucune)
 	if visibles < windows.size():
 		var suite: Dictionary = windows[visibles]
 		var c_suite := _couleur_comp(str(suite.competitionId), str(suite.competitionName))

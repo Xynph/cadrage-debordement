@@ -2,6 +2,9 @@ extends Node
 
 # Fixed, in-process reception of the exact shipped app; no external UI inputs.
 # It refuses existing data and only runs with an explicit disposable profile.
+const TransfertKit = preload("res://ui/immersive08/transfert_kit.gd")
+const RecruitmentPages = preload("res://ui/immersive08/recruitment_pages.gd")
+
 var app:Control
 var auto_start := true
 var failures:Array[String]=[]
@@ -402,6 +405,8 @@ func _coverage() -> void:
 	await _ask("promote_cover",{"confirmed":true})
 	if not await _settle_required_meetings(): return
 	_dismiss()
+	# Accord du directeur, 04/12 : depuis #1521 le manager fait sa feuille ; les renforts signés, il la recompose (auto_lineup).
+	await _ask("auto_lineup")
 	_check(app.model.get("selection",{}).get("valid",false),"Native promotions restore legal selection")
 
 func _coach_reception() -> void:
@@ -540,41 +545,15 @@ func _run() -> void:
 			app._navigate(page)
 			await _capture(page.to_lower()+"-"+str(resolution.x))
 			_keyboard_focus()
-	# Submit a real offer through the contract dialog rather than a synthetic UI value.
+	# Submit a real offer through the transfer screens rather than a synthetic UI value.
+	# Accord du directeur, 04/12 : l'ancienne page de négociation (RecrutementSubpage_negociation) a été retirée (#1422) ;
+	# une piste libre du marché s'ouvre sur l'écran « Contrat avec l'agent » (transfert_kit.approcher). Mêmes contrôles :
+	# rien n'est signé avant l'action d'offre (ni à l'ouverture, ni au rôle promis), l'offre part d'un clic sur une case,
+	# et seule la signature confirmée (« ✓ Signer », affaire conclue) ajoute la recrue.
 	app._navigate("Recrutement")
 	for candidate in app.model.get("market",[]):
 		if not candidate.get("available",false):continue
-		app.SquadViews.contract(app,candidate,true)
-		await _settle()
-		await _capture("offre-contrat")
-		# Offre au joueur : sous-page du Recrutement (recruitment_pages.gd) qui adopte la fenêtre commune, masquée ;
-		# un seul clic « Signer si accord » (règle du 23/11) après le rôle promis (tests/godot-contract-negotiation.gd).
-		var hote:Node=app.get_node_or_null("RecrutementHote")
-		var d:ConfirmationDialog=hote.get_meta("fenetre",null) if hote!=null and hote.get_meta("fenetre",null) is ConfirmationDialog else app.find_child("ContractOffer",true,false) as ConfirmationDialog
-		var page:Control=app.find_child("RecrutementSubpage_negociation",true,false) as Control
-		_check(d!=null and page!=null and page.is_visible_in_tree(),"Contract offer is explicit before signature")
-		if d!=null and page!=null:
-			for role in ["rotation","titulaire","espoir","appoint"]:
-				var carte:=page.find_child("NegoRole_"+role,true,false) as Button
-				if carte!=null and carte.is_visible_in_tree():
-					carte.pressed.emit();await _settle();break
-			var fields:Array=page.find_children("*","SpinBox",true,false)
-			if not fields.is_empty():fields[0].value=minf(100000,float(candidate.salary)*2)
-			var valider:Button=null
-			var limite:=Time.get_ticks_msec()+1500
-			while Time.get_ticks_msec()<limite:
-				valider=page.find_child("RecrutementPageValider",true,false) as Button
-				if valider!=null and not valider.disabled:break
-				await get_tree().process_frame
-			_check(valider!=null and not valider.disabled,"Contract offer can be sent from the offer page")
-			if valider!=null and not valider.disabled:
-				valider.pressed.emit()
-				await _wait()
-				_check(app.bridge.last_response_ok,"Native negotiation returns through UI")
-				var signed:bool=app.model.get("squad",[]).any(func(p):return p.id==candidate.id)
-				var response:Dictionary=app.model.meta.get("negotiation",{})
-				_check(signed== (response.get("status")=="signed"),"Only confirmed negotiation adds recruited player")
-			_dismiss()
+		await _contract_offer_reception(candidate)
 		break
 	app._navigate("Composition")
 	var selection:Dictionary=app.model.get("selection",{})
@@ -594,7 +573,10 @@ func _run() -> void:
 		await _capture("renforts-confirmation")
 		_press_named("LineupCoverConfirm")
 		await _wait()
-		_check(app.bridge.last_response_ok and app.model.selection.valid,"Explicit paid promotions restore initial source coverage")
+		var promoted: bool = app.bridge.last_response_ok
+		# Accord du directeur, 04/12 : depuis #1521 la signature des renforts ne refait plus la feuille du manager.
+		if promoted: await _ask("auto_lineup")
+		_check(promoted and app.model.selection.valid,"Explicit paid promotions restore initial source coverage")
 		_dismiss()
 	var tactics:Dictionary=app.model.get("tactics",{})
 	for option in tactics.get("attacks",[]):
@@ -695,7 +677,8 @@ func _run() -> void:
 		if not app.model.meta.get("trained",false):await _ask("train",{"mode":"repos"})
 		if app.model.get("next")!=null:
 			await _coverage()
-			if not await _ask("begin_match",{},true):break
+			# Accord du directeur, 04/12 : un coup d'envoi refusé écrit son erreur et fait échouer la recette (plus de sortie muette).
+			if not await _ask("begin_match"):break
 			await continue_match_phase(app, get_tree(), _check, "pre")
 			await _ask("delegate")
 		await _ask("finish_round")
@@ -747,6 +730,106 @@ func _run() -> void:
 	await _systems_reception()
 	await _readonly_export_reception()
 	await _finish()
+
+func _visible_node(id: String) -> Control:
+	var node: Control = app.root_content.find_child(id, true, false) as Control if is_instance_valid(app.root_content) else null
+	return node if node != null and node.is_visible_in_tree() else null
+
+# Écrans de transfert : la réponse d'un devis reconstruit la page ; on attend le moteur et la décision en file, comme un joueur.
+func _transfer_idle() -> void:
+	var deadline := Time.get_ticks_msec() + 45000
+	while (app.waiting or not app.queued_action.is_empty()) and Time.get_ticks_msec() < deadline: await get_tree().process_frame
+	await _settle()
+
+func _contract_cases() -> Array:
+	return app.root_content.find_children("Transfert_contrat_case_*", "Button", true, false).filter(func(b: Node): return not b.is_queued_for_deletion() and (b as Button).is_visible_in_tree() and not (b as Button).disabled)
+
+func _in_squad(player_id: String) -> bool:
+	return app.model.get("squad", []).any(func(p: Dictionary): return str(p.get("id", "")) == player_id)
+
+# Dernière affaire (ouverte ou close) du joueur : la plus récente par numéro.
+func _player_deal(player_id: String) -> Dictionary:
+	var latest := {}
+	for deal: Variant in TransfertKit.affaires(app):
+		if deal is Dictionary and str(deal.get("playerId", "")) == player_id and (latest.is_empty() or int(str(deal.get("id", "a0")).substr(1)) > int(str(latest.get("id", "a0")).substr(1))): latest = deal
+	return latest
+
+## Offre de contrat à une piste libre du marché par les vrais écrans de transfert (accord du directeur, 04/12) :
+## « Contrat avec l'agent » (rôle promis, puis un clic sur une case = la proposition part), puis « ✓ Signer » si accord.
+func _contract_offer_reception(candidate: Dictionary) -> void:
+	var player_id := str(candidate.get("id", ""))
+	var cash: Variant = app.model.get("finance", {}).get("cash")
+	var count: int = app.model.get("squad", []).size()
+	app.SquadViews.contract(app, candidate, true)
+	for attempt in 20:
+		await _transfer_idle()
+		if _visible_node("Transfert_contrat_grille") != null or _visible_node("Transfert_contrat_ferme") != null: break
+	await _capture("offre-contrat")
+	var page := _visible_node("RecrutementSubpage_contrat_agent")
+	var state: Variant = app.management_ui.get("recrutement_page")
+	var opened: bool = page != null and state is Dictionary and state.get("kind") == "contrat_agent" and str(state.get("player_id", "")) == player_id
+	var unsigned: bool = not _in_squad(player_id) and _player_deal(player_id).is_empty() and app.model.squad.size() == count and app.model.finance.cash == cash
+	if not opened or not unsigned: printerr("QA contract offer: route=", app.route, " page=", JSON.stringify(state), " in_squad=", _in_squad(player_id), " deal=", JSON.stringify(_player_deal(player_id)).left(300))
+	_check(opened and unsigned, "Contract offer is explicit before signature")
+	if not opened:
+		RecruitmentPages.fermer(app); await _settle()
+		return
+	# Rôle promis obligatoire avant toute case cliquable : le promettre ne signe ni n'envoie rien.
+	if str(TransfertKit.charge_libre(app, player_id).get("role", "")).is_empty():
+		var promised := false
+		for role in ["rotation", "titulaire", "espoir", "appoint"]:
+			var link := _visible_node("Transfert_contrat_role_%sLien" % role) as Button
+			if link == null: continue
+			link.pressed.emit()
+			promised = true
+			for attempt in 20:
+				await _transfer_idle()
+				if not _contract_cases().is_empty(): break
+			break
+		_check(promised, "Contract offer requires a promised role from the offer page")
+	_check(not _in_squad(player_id) and _player_deal(player_id).is_empty() and app.model.squad.size() == count and app.model.finance.cash == cash, "Contract offer is explicit before signature: nothing is signed until the offer is sent")
+	# Offre la plus généreuse proposée par l'écran (l'ancien contrôle offrait le double de la demande, plafonné).
+	var offer: Button = null
+	var best := -1
+	for button: Button in _contract_cases():
+		var card: Node = app.root_content.find_child(str(button.name) + "_carte", true, false)
+		var salary: int = int(card.get_meta("salaire", -1)) if card != null else -1
+		if salary > best:
+			best = salary
+			offer = button
+	_check(offer != null, "Contract offer can be sent from the offer page")
+	if offer == null:
+		RecruitmentPages.fermer(app); await _settle()
+		return
+	offer.pressed.emit()
+	for attempt in 30:
+		await _transfer_idle()
+		if not _player_deal(player_id).is_empty(): break
+	var deal := _player_deal(player_id)
+	_check(app.bridge.last_response_ok and not deal.is_empty(), "Native negotiation returns through UI: " + str(app.last_error))
+	_check(not _in_squad(player_id) and app.model.squad.size() == count, "Only confirmed negotiation adds recruited player: the offer alone signs nothing")
+	if str(deal.get("statut", "")) == "a_traiter" and int(deal.get("etape", 0)) >= 4:
+		TransfertKit.ouvrir_affaire(app, deal)
+		for attempt in 20:
+			await _transfer_idle()
+			if _visible_node("Transfert_accord_signer") != null: break
+		var sign := _visible_node("Transfert_accord_signer") as Button
+		_check(sign != null and not sign.disabled, "Agreed contract exposes its explicit signature")
+		if sign != null and not sign.disabled:
+			sign.pressed.emit()
+			for attempt in 30:
+				await _transfer_idle()
+				if str(_player_deal(player_id).get("statut", "")) != "a_traiter": break
+			# Un « ✓ Signer » refusé ou sans effet doit échouer : l'égalité finale resterait vraie (faux = faux).
+			_check(app.bridge.last_response_ok and str(_player_deal(player_id).get("statut", "")) == "conclu" and _in_squad(player_id), "Agreed contract signature concludes the deal: " + str(app.last_error))
+	else:
+		print("QA contract signature not played: offer not agreed, deal=", JSON.stringify(deal).left(300))
+	deal = _player_deal(player_id)
+	var signed := _in_squad(player_id)
+	if signed != (str(deal.get("statut", "")) == "conclu"): printerr("QA contract signature: in_squad=", signed, " deal=", JSON.stringify(deal).left(300), " error=", app.last_error)
+	_check(signed == (str(deal.get("statut", "")) == "conclu"), "Only confirmed negotiation adds recruited player")
+	RecruitmentPages.fermer(app)
+	await _settle()
 
 func _readonly_export_reception() -> void:
 	var destination := OS.get_environment("CD_GODOT_QA_DENIED_EXPORT")
@@ -822,7 +905,9 @@ func _systems_reception() -> void:
 	if pathways_open:
 		_press("ACTIVER LES PARCOURS")
 		await _settle()
-		_confirm()
+		# Accord du directeur, 04/12 : clic direct sans confirmation (#1412, règle du 23/11) ; l'ancien _confirm() devient
+		# la preuve qu'aucune fenêtre de confirmation ne s'intercale entre le clic et l'activation.
+		_check(not app.get_children().any(func(c: Node): return c is ConfirmationDialog and c.visible), "Academy activation applies on direct click without a confirmation dialog")
 		await _wait()
 		_check(app.model.clubLife.academyPathways.active, "Actual exported UI activates academy pathways")
 		if app.model.clubLife.academyPathways.get("world", false):
@@ -960,7 +1045,10 @@ func _world_match(expected_competition: String) -> bool:
 	if not next is Dictionary or next.get("competitionId") != expected_competition: return false
 	if not app.model.selection.valid:
 		await _ask("auto_lineup")
-		if not app.model.selection.valid and not await _ask("promote_cover",{"confirmed":true}): return false
+		if not app.model.selection.valid:
+			if not await _ask("promote_cover",{"confirmed":true}): return false
+			# Accord du directeur, 04/12 : depuis #1521 la feuille se recompose après les renforts.
+			if not await _ask("auto_lineup"): return false
 	if not await _ask("begin_match"): return false
 	await continue_match_phase(app, get_tree(), _check, "pre")
 	app.timer.stop()
