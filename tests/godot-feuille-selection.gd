@@ -49,8 +49,9 @@ func noeud(nom: String) -> Control:
 func tester() -> void:
 	if not await Parcours.command_wait(app, self, verifier, "new_career", {"mode": "world-champ", "club": 102, "start": "premiers-clubs", "feuille": "manuel"}): return
 	if not await Parcours.settle_club_meetings(app, self, verifier): return
-	# Première sélection libre qui joue (même choix que tests/feuille-selection.cjs).
-	var today := str(app.model.meta.calendarToday)
+	# Première sélection libre qui joue (même choix que tests/feuille-selection.cjs). Avant-saison : à partir de l'ouverture
+	# (meta.preseason.opening, date de la carrière internationale), où le sélectionneur seul arrive au premier Continuer.
+	var today := str(app.model.meta.preseason.get("opening", app.model.meta.calendarToday)) if app.model.meta.get("preseason") is Dictionary else str(app.model.meta.calendarToday)
 	var libres := {}
 	for job: Dictionary in app.model.international.get("jobs", []):
 		if str(job.get("status", "")) != "en_place": libres[job.nation] = true

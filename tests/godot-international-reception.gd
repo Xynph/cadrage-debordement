@@ -120,7 +120,9 @@ func verify_club() -> void:
 	international.currentManagedFixture = null
 	international.nextManagedFixture = next
 	app.management_ui.international_section = "editions"
-	if not await click("Nav_Sélections"): return
+	# Lien ciblé : le menu rouvre la vue générale, ce test veut les éditions posées.
+	app._navigate("Sélections")
+	await settle()
 	var years := app.find_child("InternationalEditionYear", true, false) as OptionButton
 	if not check(years != null, "Filtre des années disponible"): return
 	check(years.item_count == 3 and years.get_item_text(years.selected) == "2026", "L’année simulée est sélectionnée")
