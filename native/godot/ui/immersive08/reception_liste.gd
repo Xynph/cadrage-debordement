@@ -10,6 +10,7 @@ const Bandeau = preload("res://ui/bandeau_filtres.gd")
 const Messages = preload("res://ui/immersive08/reception_messages.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
+const Expediteur = preload("res://ui/immersive08/expediteur_courrier.gd")
 
 ## En tête de la liste : une seule rangée (Tous · Non lus · À faire) et un menu « Sujet » qui regroupe
 ## les services, les favoris, les archives et les états rares (En attente, Infos).
@@ -235,7 +236,11 @@ static func _row(rows: Control, app: Control, state: Dictionary, message: Dictio
 	# Courrier signé par un agent nommé : son visage devant son nom (même visage que dans sa fenêtre et la discussion).
 	var sender_x := 36 + service_w + 12
 	var agent := Canvas._mail_agent(app, message)
-	if not agent.is_empty():
+	# Visage du courrier (règle commune avec la fenêtre TRAITEMENT et le Bureau, choix de Léo du 04/12) : courrier médical
+	# d'un seul joueur = son visage, sinon le médecin ; autre courrier = le joueur qui signe.
+	if _sender_badge(row, app, message, Rect2(sender_x, 12, 30, 30)):
+		sender_x += 40
+	elif not agent.is_empty():
 		AgentJoueur.poser_portrait(row, Rect2(sender_x, 12, 30, 30), agent, "InboxRowAgentFace").mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sender_x += 40
 	var sender_full := Canvas._sender(app, message)
@@ -324,20 +329,13 @@ static func _short_sender(sender: String, room: float) -> String:
 		if kept.is_empty() or not word.to_lower() in ["du", "de", "des", "d'", "la", "le", "les", "l'"]: kept.append(word)
 	return " ".join(kept)
 
-## Pastille de l'expéditeur : icône du service dans la palette du jeu, ou vrai portrait d'une personne identifiée.
-static func _sender_badge(parent: Control, app: Control, message: Dictionary, area: Rect2) -> void:
-	var player := Canvas._sender_player(app, message)
-	if not player.is_empty():
-		var portrait := Portraits.portrait(int(player.get("portraitIndex",0)),C.px(area.size.x),player)
-		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		parent.add_child(portrait); D.place(portrait,area)
-		return
-	var service := Canvas._service(message)
-	var color: Color = Messages.couleur(service)
-	var tile := D.rect(parent,area,Color(color,.12),8,Color(color,.5))
-	tile.name = "SenderIcon"
-	tile.tooltip_text = Canvas._sender(app, message)
-	Canvas._icon(tile,Canvas.SERVICE_ICONS.get(service, "home"),Rect2(area.size.x*.2,area.size.y*.2,area.size.x*.6,area.size.y*.6),color)
+## Visage rond devant l'expéditeur d'une ligne (InboxRowFace : joueur ; InboxRowDoctor : médecin) d'après la règle
+## commune ui/immersive08/expediteur_courrier.gd ; faux si le courrier n'en a pas (l'agent ou rien, la pastille du
+## service suffit).
+static func _sender_badge(parent: Control, app: Control, message: Dictionary, area: Rect2) -> bool:
+	var mail: Dictionary = message.club_mail if message.get("club_mail") is Dictionary else {}
+	var visage := Expediteur.visage(mail, app.model.get("squad", []))
+	return Expediteur.poser(parent, area, visage, "InboxRow") != null
 
 static func _message_key(event: InputEvent, app: Control, message_id: String) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or event.ctrl_pressed or event.alt_pressed: return

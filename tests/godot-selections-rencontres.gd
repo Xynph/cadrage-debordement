@@ -150,7 +150,9 @@ func scenario() -> void:
 	international.nextManagedFixture = null
 	app.management_ui.international_section = "editions"
 	app.management_ui.international_editions = {"year":2027, "edition":EDITION, "mode":1}
-	if not await click("Nav_Sélections"): return
+	# Lien ciblé : le menu rouvre la vue générale, ce test veut les éditions posées.
+	app._navigate("Sélections")
+	await settle()
 	await settle()
 	var mode := app.find_child("InternationalEditionMode", true, false) as OptionButton
 	check(mode != null and mode.get_item_text(mode.selected) == "Rencontres", "La vue Rencontres est ouverte, sélecteur gardé")

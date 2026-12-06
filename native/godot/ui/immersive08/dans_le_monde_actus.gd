@@ -57,6 +57,11 @@ const TITRES := {
 	"entrainement": {"technique": "{a} au travail après {n} revers", "analyse": "{a} : {n} défaites de suite", "interview": "{a} veut relever la tête", "enquete": "{a} dans le dur", "editorial": "{a} doit réagir"},
 }
 
+## « 1 essai », « 2 essais » : le nom s'accorde avec le nombre.
+static func compte(n: int, singulier: String, pluriel: String) -> String:
+	return "%d %s" % [n, singulier if absi(n) <= 1 else pluriel]
+
+
 static func _n(v: Variant) -> float:
 	return float(v) if v is int or v is float else 0.0
 
@@ -215,7 +220,7 @@ static func _articles_resultat(model: Dictionary, ligs: Array, clubs: Dictionary
 	if fam is Dictionary: penal_melee = _n(fam.get("melee"))
 	var melees_g := _stat(r, g, "scrumsWon")
 	if penal_melee >= 3 or _essais_origine(r, g, "m") >= 1:
-		cands.append([4, "melee", g, int(melees_g), [["Mêlées %d/%d" % [int(melees_g), int(_stat(r, g, "scrums"))], "shield"], ["%d pénalités en mêlée" % int(penal_melee), "warning"]]])
+		cands.append([4, "melee", g, int(melees_g), [["Mêlées %d/%d" % [int(melees_g), int(_stat(r, g, "scrums"))], "shield"], [compte(int(penal_melee), "pénalité en mêlée", "pénalités en mêlée"), "warning"]]])
 	var touches_g := _stat(r, g, "lineoutsWon")
 	var touches_p := _stat(r, p, "lineouts")
 	if touches_g >= 10 and touches_p > 0 and _stat(r, p, "lineoutsWon") / touches_p < 0.8:
@@ -236,7 +241,7 @@ static func _articles_resultat(model: Dictionary, ligs: Array, clubs: Dictionary
 		var cle := "res:" + str(r.get("fixtureId", "")) + ":" + theme
 		var jn := journaliste(model, lid, theme, cle)
 		var titre := _titre(theme, str(jn.get("style", "analyse")), _nom(clubs, r.pair[cote]), _nom(clubs, r.pair[1 - cote]), c[3])
-		var pastilles: Array = [["%d essais" % essais, "ball"]]
+		var pastilles: Array = [[compte(int(essais), "essai", "essais"), "ball"]]
 		pastilles.append_array(c[4])
 		if r.get("affluence") != null: pastilles.append(["%s spectateurs" % _milliers(int(_n(r.affluence))), "people"])
 		out.append({"cle": cle, "sujet": "res:" + str(r.get("fixtureId", "")), "prio": int(c[0]) + (2 if notre_ligue else 0), "theme": theme, "titre": titre, "ligue": lid,

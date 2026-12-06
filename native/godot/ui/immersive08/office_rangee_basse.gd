@@ -452,13 +452,17 @@ static func pas_lettre(app: Control, w: float) -> float:
 	if _objets_deux_lignes(app, lettres, w): return maxf(56.0, ceilf(_hauteur_ligne(C.font(700), 17) + 2.0 * _hauteur_ligne(C.BODY, 16) + 8.0))
 	return maxf(56.0, corps_min() * 2.0 + 14.0)
 
-## Visage de l'expéditeur : joueur du club qui signe, agent nommé, sinon icône du service dans sa couleur.
+## Visage de l'expéditeur (règle commune ui/immersive08/expediteur_courrier.gd : courrier médical d'un seul joueur = son
+## visage, sinon le médecin ; autre courrier = le joueur qui signe), puis agent nommé, sinon icône du service.
 static func _expediteur(card: Panel, app: Control, message: Dictionary, zone: Rect2, teinte: Color, service: String) -> void:
 	var reception: Script = load("res://ui/immersive08/reception_canvas.gd")
-	var joueur: Dictionary = reception._sender_player(app, message)
-	if not joueur.is_empty():
-		_portrait_cercle(card, zone, joueur, teinte).name = "OfficeJournalFace"
+	var expediteur: Script = load("res://ui/immersive08/expediteur_courrier.gd")
+	var mail: Dictionary = message.club_mail if message.get("club_mail") is Dictionary else {}
+	var regle: Dictionary = expediteur.visage(mail, app.model.get("squad", []))
+	if regle.get("joueur") is Dictionary:
+		_portrait_cercle(card, zone, regle.joueur, teinte).name = "OfficeJournalFace"
 		return
+	if expediteur.poser(card, zone, regle, "OfficeJournal") != null: return
 	var agent: Dictionary = reception._mail_agent(app, message)
 	if not agent.is_empty():
 		var visage: Control = load("res://ui/agent_joueur.gd").poser_portrait(card, zone, agent, "OfficeJournalAgent")

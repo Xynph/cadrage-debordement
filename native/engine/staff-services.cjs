@@ -111,19 +111,25 @@ function factory(){
  // Renforts que la séance de la semaine a payés au forfait (reçu nominatif), ou null (pas de séance cette semaine, reçu
  // sans identifiants d'une ancienne sauvegarde, journal d'avant le repère staffRecu) : la clôture de la même semaine
  // retire exactement ceux-là de la paie ordinaire, même si les cibles ou les titulaires ont changé depuis la séance.
+ // Séance de la semaine déjà jouée sans reçu pour ce club (aucune cible réglée alors, club repris depuis) : elle n'a payé
+ // aucun renfort au forfait. Journal d'avant le repère staffSansRecu : ignoré, comme alors.
+ function seanceSansRecu(s,clubId){
+  return !!s?.worldMode&&clubId===s.club&&s.trained===true&&!globalThis.nativeAncienForfaitStaff&&!globalThis.nativeAncienRecuStaff
+   &&!globalThis.nativeAncienSansRecuStaff&&!recuSemaine(s,clubId);
+ }
  function payesParSeance(s,clubId){
   if(!s?.worldMode||globalThis.nativeAncienForfaitStaff||globalThis.nativeAncienRecuStaff)return null;
-  const recu=recuSemaine(s,clubId);
-  if(!(recu&&Array.isArray(recu.ids)))return null;
+  const recu=recuSemaine(s,clubId),sansRecu=seanceSansRecu(s,clubId);
+  if(!(recu&&Array.isArray(recu.ids))&&!sansRecu)return null;
   // Renforts sous contrat au forfait encore tenus : payés par leur contrat, jamais par la séance ni par la paie ordinaire.
-  const ids=new Set(recu.ids);
+  const ids=new Set(sansRecu?[]:recu.ids);
   if(clubId===s.club)for(const id of verrous(s).keys())ids.add(id);
   return ids;
  }
  function forfaitForecast(s,clubId){
   const hebdo=clubId===s.club&&s.worldMode&&!globalThis.nativeAncienForfaitStaff&&actif(s)&&!aucuneCible(s)?salaireSemaine(s):0;
   // La séance ne refacture pas les postes de la semaine, même si les cibles bougent après celle-ci.
-  return {hebdo,dejaAuForfait:recuSemaine(s,clubId)?hebdo:0};
+  return {hebdo,dejaAuForfait:recuSemaine(s,clubId)||seanceSansRecu(s,clubId)?hebdo:0};
  }
  function coutObservation(s=etat()){return Math.round(OBSERVATION*(1-bonus('observation',s))/100)*100;}
  function niveauAttendu(s){

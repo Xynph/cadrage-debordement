@@ -278,6 +278,10 @@ func _open_press_invitation(id: String) -> void:
 func _navigate(target: String, remember_ui: bool = true, keep_subview: bool = false) -> void:
 	MainNavigation.navigate(self, target, remember_ui, keep_subview)
 
+## Clic sur une entrée du rail (ou touches 1 à 9) : toujours la vue générale de la catégorie.
+func _navigate_menu(target: String) -> void:
+	MainNavigation.navigate(self, target, false, false, true)
+
 func _match_visible() -> bool:
 	return route == "Match" and is_instance_valid(match_screen) and match_screen.is_visible_in_tree()
 
