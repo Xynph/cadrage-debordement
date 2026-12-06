@@ -9,7 +9,7 @@ assert.ok(all.length >= 81, 'Toutes les suites doivent être découvertes');
 assert.ok(all.includes('tests/saves.cjs'));
 const groups = planShards(all);
 assert.equal(groups.length, SHARD_COUNT);
-assert.equal(SHARD_COUNT, 15);
+assert.equal(SHARD_COUNT, 17);
 for (const group of groups) assert.ok(group.length, 'Groupe vide');
 assert.equal(new Set(groups.flat()).size, all.length, 'Suite dupliquée');
 assert.deepEqual(groups.flat().sort(), all.slice().sort(), 'Suite omise');
