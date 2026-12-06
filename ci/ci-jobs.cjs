@@ -14,7 +14,8 @@
 // suites au total. La troisième place ne sert qu'aux suites légères.
 // 19/11/2026 : dix runners (poids recalculés sur 8 runs verts du jour) ; pic simulé ~17 min contre ~24 à sept.
 // 03/12/2026 : treize lots (787 min de suites mesurées, soit 39 min par lot à dix) ; dix jobs Godot (273 min, 39 min par job à sept).
-const SHARD_COUNT = 13;
+// 05/12/2026 : quinze lots (accord du directeur) : pire lot simulé 39,9 min à treize, 35,1 min à quinze (43,9 min sur un runner 25 % plus lent).
+const SHARD_COUNT = 15;
 // Sauvegarde de fin de saison (étape hors suites, dans le dernier lot) : médiane de 18 mesures 863 s, +15 %.
 const MOBILITE_PREPARATION_S = 992;
 const SHARD_PARALLEL = 3;
