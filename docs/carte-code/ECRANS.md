@@ -46,6 +46,8 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Réception : cartes d'action (réponses, ouvertures, convocation de presse) | `ui/immersive08/reception_reponses.gd` | `_actions` |
 | Réception : tuiles de réponse, statuts de lecture | `ui/immersive08/reception_messages.gd`, `reception_reading.gd` | `bande`, `status` |
 | Réception : mémoire lu / favori / archivé entre deux lancements (fichier `reception-marques.json` du profil) | `ui/immersive08/reception_memoire.gd` | `recevoir`, `enregistrer`, `cle` |
+| Fenêtre TRAITEMENT de Continuer (avance, croix, réouverture par le bouton TRAITEMENT de la barre) | `ui/continue_progress.gd`, `ui/barre_temps.gd`, `main_navigation.gd` | `begin`, `request_stop`, `rouvrir`, `finish` ; `primary_action` |
+| Visage d'un courrier (médical : joueur concerné ou médecin ; joueur qui signe), règle commune Réception, Bureau et fenêtre TRAITEMENT | `ui/immersive08/expediteur_courrier.gd` | `visage`, `poser` |
 | Compte rendu de match (carte) | `ui/immersive08/compte_rendu_carte.gd` | `carte` L28 |
 | Conférence de presse (plein écran obligatoire, ouverte seulement depuis son courrier) | `ui/contextual/press_room_view.gd`, `ui/immersive08/conference_presse.gd`, `compte_rendu_presse.gd` | `director.gd` `postmatch_press` / `main_navigation.gd` `open_press_invitation` |
 
@@ -162,6 +164,8 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Europe | `ui/immersive08/europe_canvas.gd` | `build` L40 |
 | Sélections / nationale | `ui/international_view.gd`, `ui/national_sheet.gd` | `build`, `calendar` |
 | · Sélections › Feuille de match (écran Composition du club pour la sélection, relais `Relais`) | `ui/immersive08/tactics_nation.gd` (page dédiée : `shell._dedicated_page` → `TacticsNation.active` ; branche `Selection.nation(app)` dans `tactics_canvas.gd` et `tactics_vertical.gd`) | `build`, `modele`, `feuille_apres`, `entete`, `panneau` |
+| · Sélections › Convocations (vue d'ensemble : cartes, frise, liste « Sélections » / « Mes convoqués ») | `ui/selections_vue.gd` ; groupes par sélection (bandeau drapeau, nom, nombre, dates, état) et compte des convoqués : `ui/selections_groupes.gd` | `apercu`, `_remplir` ; `compte`, `convoques`, `bandeau`, `remplir_convoques` |
+| · Sélections › Disponibilités (joueurs groupés par sélection) | `ui/selections_visuel.gd` (bandeaux de `ui/selections_groupes.gd`) | `disponibilites`, `_lignes_dispo`, `_ligne_joueur` |
 | · Sélections › Offres (postes de sélectionneur) | `ui/selections_visuel.gd` | `offres`, `_ligne_offre` |
 | · Sélections › Compétitions › Rencontres (liste compacte, filtres, t.a.b.) | `ui/selections_rencontres.gd` (appelé par `international_view._editions`, mode 1 ; clic = `agenda_calendrier._detail`) | `vue`, `lignes`, `haut_entier` |
 
