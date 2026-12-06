@@ -261,19 +261,16 @@ static func _medical(tabs: TabContainer, app: Control, data: Dictionary) -> void
 		G.person(list, identity, _name(app, p.id), "Suivi médical du joueur", 48)
 		list.add_child(G.section(_name(app, p.id), "%d semaine(s) d’indisponibilité · condition %.0f · charge %.0f" % [p.injury, p.condition, p.fatigue]))
 		if p.injury > 0:
-			var picker := OptionButton.new()
-			picker.name = "MedicalProtocol_" + str(p.id).replace(":", "_")
-			picker.custom_minimum_size.y = 44
-			picker.disabled = not data.medical.available
+			# Un clic sur le suivi le choisit et le valide (règle de Léo du 23/11 : plus de bouton Confirmer) ; la description reste en infobulle.
+			var suivis := Cc.h(10)
+			list.add_child(suivis)
 			for protocol: Dictionary in data.medical.protocols:
-				picker.add_item(protocol.label)
-				picker.set_item_metadata(picker.item_count - 1, protocol.key)
-				if protocol.key == p.protocol: picker.select(picker.item_count - 1)
-			list.add_child(picker)
-			var explanation := G.wrap(str(data.medical.protocols[picker.selected].description), 14)
-			list.add_child(explanation)
-			picker.item_selected.connect(func(index: int): explanation.text = str(data.medical.protocols[index].description))
-			_action(list, "CONFIRMER LE SUIVI", "MedicalChoose_" + str(p.id), data.medical.available, func(): app._command("medical_protocol", {"context":data.context,"id":p.id,"protocol":picker.get_item_metadata(picker.selected)}))
+				var cle := str(protocol.key)
+				var en_cours := cle == str(p.protocol)
+				var suivi := _action(suivis, ("✓ " if en_cours else "") + str(protocol.label), "MedicalProtocol_" + str(p.id) + "_" + cle, data.medical.available, func(): app._command("medical_protocol", {"context":data.context,"id":p.id,"protocol":cle}))
+				suivi.tooltip_text = str(protocol.description)
+				if en_cours: G.selected(suivi, app.accent)
+				suivi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		else:
 			list.add_child(G.wrap("Reprise progressive : repos, condition +8, charge −12. Retour complet : condition −7, charge +12 et risque de rechute.", 14))
 			_action(list, "REPRISE PROGRESSIVE", "MedicalReturnProgressive_" + str(p.id), data.medical.available, func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"progressif"}))

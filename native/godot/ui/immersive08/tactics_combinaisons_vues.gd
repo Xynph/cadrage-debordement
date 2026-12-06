@@ -11,6 +11,7 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Vertical = preload("res://ui/immersive08/tactics_vertical.gd")
 const K = preload("res://ui/immersive08/tactics_combinaisons.gd")
+const FE = preload("res://ui/fleches_effet.gd")
 
 const HAUT := 196.0
 const BAS := 1298.0
@@ -208,11 +209,11 @@ static func _barre_effet(parent: Control, rect: Rect2, ef: Array, id: String) ->
 	var fond := D.rect(parent, axe, Charte.PANNEAU_3, Charte.RAYON_PILULE)
 	fond.name = id
 	var milieu := axe.position.x + axe.size.x / 2.0
-	var lg := clampf(absf(v) / 12.0, 0.0, 1.0) * axe.size.x / 2.0
+	var lg := FE.niveau(v) / 3.0 * axe.size.x / 2.0
 	var couleur := Charte.GAIN if f > 0 else Charte.PERTE
 	if lg > 0: D.rect(parent, Rect2(milieu if v > 0 else milieu - lg, axe.position.y, lg, axe.size.y), couleur, Charte.RAYON_PILULE)
 	D.rect(parent, Rect2(milieu - 1, axe.position.y - 4, 2, axe.size.y + 8), Charte.IVOIRE_2)
-	var texte := "=" if is_zero_approx(v) else "%s%s %s" % ["+" if v > 0 else "−", str(absf(v)).trim_suffix(".0").replace(".", ","), str(ef[2])]
+	var texte := FE.fleches(v)
 	D.text(parent, rect.end.x, rect.position.y + 28, texte, 20, couleur if f != 0 else Charte.IVOIRE_3, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 
 static func _ligne_qui(app: Control, parent: Control, rect: Rect2, l: Dictionary, couleur: Color, choix: Dictionary) -> void:
