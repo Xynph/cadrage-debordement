@@ -15,6 +15,7 @@ function bootstrap(){
  const definitions=Object.entries(domains).map(([key,d])=>JSON.stringify(key)+':('+d.factory.toString()+')()').join(',');
  return `${domains.clubMail.prelude}
  ${domains.affairesTransferts.prelude}
+ ${domains.conversations.prelude}
  const nativeStaffCareerSources=(()=>{const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;};return freeze(typeof nativeStaffCareerSourcesText==='string'?JSON.parse(nativeStaffCareerSourcesText):{});})();
  let nativeStaffTransition=null;
  const CDNiveauCalcule=(()=>{const module={exports:{}};${niveauCalculeSource}
@@ -160,6 +161,8 @@ domains.entrainementCible=require('./entrainement-cible.cjs');
 domains.roleContrat=require('./role-contrat.cjs');
 // Discussion avec un joueur : phrases selon la situation, effet selon le caractère (native/engine/discussion-joueur.cjs).
 domains.discussionJoueur=require('./discussion-joueur.cjs');
+// Vraies conversations avec un joueur : il répond, on relance, fin naturelle (native/engine/conversations.cjs).
+domains.conversations=require('./conversations.cjs');
 // Offre guidée : prime à la signature négociable, clause libératoire, clauses payées par les clubs gérés (native/engine/clauses-contrat.cjs).
 domains.clausesContrat=require('./clauses-contrat.cjs');
 // Recherche ciblée du recruteur (maillot, rôle, critères, priorité, recruteurs) : native/engine/recherche-ciblee.cjs.
@@ -181,6 +184,6 @@ domains.roleJoueur=require('./role-joueur.cjs');
 // Blessures survenues pendant la saison du club (compteur persisté, récap de fin de saison) : native/engine/blessures-saison.cjs.
 domains.blessuresSaison=require('./blessures-saison.cjs');
 const allFiles=Object.freeze([...new Set([...files,...domains.managerPlanning.files,...domains.clubSheet.files,...domains.pressPromises.files,...domains.clubMail.files,...domains.multiplex.files,...domains.avantMatch.files,...domains.doublons.files,...domains.matchIncidents.files,...domains.weekProgram.files])]);
-const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.roleJoueur.commands]);
+const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.roleJoueur.commands,...domains.conversations.commands]);
 if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives de domaine en double.');
 module.exports={files:allFiles,commands:allCommands,bootstrap};

@@ -97,8 +97,9 @@ budget() {
     tests/native-club-strategy.cjs) echo 2400s ;; # Monde : saison de 46 semaines jouée jusqu'à next_season (1512 à 1581 s sous charge locale, 1062 à 1456 s en CI sur main ; le job Suites a 50 min)
     # Horloge du direct, prolongations d'une vraie phase finale : presque tout le temps est la saison Monde jouée jusqu'à
     # l'élimination directe (non découpable). CI : 150 s (PR #1536), 176 s (#1531), 181 s coupée (#1534) pour 180 s ;
-    # limite de CETTE suite portée à 300 s (03/12/2026), contrôles inchangés.
-    tests/career-final-fixes-clock-2.cjs) echo 300s ;;
+    # limite de CETTE suite portée à 300 s (03/12/2026), puis à 540 s (06/12/2026) : 188 s sur un runner normal, 282 s de préparation des témoins Monde et coupée
+    # à 300 s sur un runner 1,7 fois plus lent (main 47694710293, lot 4) ; contrôles inchangés.
+    tests/career-final-fixes-clock-2.cjs) echo 540s ;;
     # 04/12/2026 (accord directeur, PR #1498) : suite neuve, deux carrières Monde préparées (saison en Pro D2 après la descente) puis deux rejeux ;
     # 91 s en local à vide, coupée à 180 s sur le runner (Suites 13/13, run 47334065477) ; limite portée à 300 s, contrôles inchangés.
     tests/aide-relegation-rejeu-main.cjs) echo 300s ;;
