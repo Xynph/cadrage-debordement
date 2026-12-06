@@ -26,13 +26,13 @@ static func effets(detail: String) -> HBoxContainer:
 		var apres := partie.get_slice(":", 1).strip_edges() if ":" in partie else partie
 		var trouve := expression.search(apres)
 		if trouve == null:
-			rangee.add_child(Pastilles.pastille("", Pastilles.ORANGE, "clock", complet, 18))
+			rangee.add_child(Pastilles.pastille("", Pastilles.ORANGE, "clock", V.sans_chiffres(complet), 18))
 			continue
 		var positif := trouve.get_string(2) == "+"
 		var libelle := trouve.get_string(1).strip_edges().to_lower()
 		var court: String = LIBELLES_EFFET.get(libelle, libelle)
-		var signe := "+" if positif else "−"
-		rangee.add_child(Pastilles.pastille("%s %s%s %s" % ["▲" if positif else "▼", signe, trouve.get_string(3), court], Pastilles.VERT if positif else Pastilles.ROUGE, "", complet, 18))
+		var valeur := int(trouve.get_string(3))
+		rangee.add_child(Pastilles.pastille("%s %s" % [V.fleches(valeur, positif), court], Pastilles.VERT if positif else Pastilles.ROUGE, "", V.mot_effet(libelle, valeur, positif), 18))
 	return rangee
 
 ## Cause de la décision de la semaine, en une pastille (la phrase du moteur reste en infobulle).
