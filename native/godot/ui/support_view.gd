@@ -273,10 +273,16 @@ static func _medical(tabs: TabContainer, app: Control, data: Dictionary) -> void
 				suivi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				suivis.add_child(suivi)
 		else:
-			var progressif := _action(list, "REPRISE PROGRESSIVE", "MedicalReturnProgressive_" + str(p.id), data.medical.available, func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"progressif"}))
-			progressif.tooltip_text = "condition ▲ · charge ▼"
-			var complet := _action(list, "RETOUR COMPLET À RISQUE", "MedicalReturnFull_" + str(p.id), data.medical.available, func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"complet"}))
-			complet.tooltip_text = "condition ▼ · charge ▲ · rechute ▲"
+			var retours := Cc.h(10)
+			list.add_child(retours)
+			var progressif := Tuile.pilule("Reprise progressive", "MedicalReturnProgressive_" + str(p.id), bool(data.medical.available), "Retour indisponible cette semaine", func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"progressif"}))
+			var complet := Tuile.pilule("Retour complet à risque", "MedicalReturnFull_" + str(p.id), bool(data.medical.available), "Retour indisponible cette semaine", func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"complet"}))
+			if bool(data.medical.available):
+				progressif.tooltip_text = "condition ▲ · charge ▼"
+				complet.tooltip_text = "condition ▼ · charge ▲ · rechute ▲"
+			for retour: Button in [progressif, complet]:
+				retour.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				retours.add_child(retour)
 		list.add_child(G.separator())
 
 ## Protocole commotion (World Rugby) : décision du médecin, sans choix du staff ; antécédents de l'effectif.
