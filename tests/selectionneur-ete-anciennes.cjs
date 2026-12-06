@@ -1,0 +1,104 @@
+'use strict';
+// Les carrières d'avant le calendrier d'été des sélections (marqueur `S.preseason.calendrierInternational`) se jouent et se
+// rejouent comme avant ; les carrières de club neuves n'en portent pas (« ouverture » est réservée au lot B).
+//   1. Carrière de club neuve : aucun marqueur, sélections au 17/08 (mêmes tirages que `initial('2026-08-17', graine)`),
+//      elles n'avancent pas pendant l'avant-saison.
+//   2. Ancienne partie (avant-saison SANS marqueur, journal d'actions) : coupure brutale puis reprise, état et graine
+//      identiques ; les sélections restent au 17/08 pendant l'avant-saison, l'ouverture se passe comme avant, le marqueur
+//      n'apparaît jamais.
+//   3. Marqueur inconnu : sauvegarde refusée (avant-saison invalide) ; « ouverture » est acceptée.
+// La preuve contre une VRAIE sauvegarde de main (journal compris) est jouée à la main : voir la PR.
+if (!process.execArgv.some(a => a.startsWith('--max-old-space-size'))) {
+  const r = require('node:child_process').spawnSync(process.execPath, ['--max-old-space-size=2048', ...process.execArgv, __filename, ...process.argv.slice(2)], { stdio: 'inherit' });
+  process.exit(r.status ?? 1);
+}
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { test, after } = require('node:test');
+const M = require('./helpers/carriere-monde.cjs');
+const competitions = require('../native/engine/international-competitions.cjs');
+const callups = require('../native/engine/international-callups.cjs');
+
+const dossier = dir => path.join(dir, 'PrototypeGodot');
+const ouvrir = (dataDir, extra = {}) => M.ouvrir({ dataDir, testVm: true, mandatoryPress: false, journal: true, deferredCommits: true, savePolicy: 'mois', ...extra });
+const sha = text => crypto.createHash('sha256').update(text).digest('hex');
+const empreinte = jeu => ({
+  etat: jeu.call('export', { proof: true }).meta.exportRoundTripSha256,
+  national: sha(jeu.bridge.vm.run('JSON.stringify(S.national)')),
+  avantSaison: jeu.bridge.vm.run('JSON.stringify(S.preseason??null)'),
+});
+const dateNationale = jeu => jeu.bridge.vm.run('S.national.career.date');
+let racine;
+after(() => { if (racine) fs.rmSync(racine, { recursive: true, force: true }); });
+
+function jours(jeu, n) {
+  let model = jeu.regler(jeu.call('snapshot'));
+  for (let i = 0; i < n; i++) {
+    const r = jeu.brut('advance_day', { fromDate: jeu.regler(model).meta.calendarToday });
+    assert.equal(r.ok, true, r.error);
+    model = r.model;
+  }
+  return model;
+}
+
+test('club neuf : aucun marqueur, sélections au 17/08 comme le tirage initial', { timeout: 600000 }, () => {
+  const jeu = M.ouvrir({ seed: 4242, testVm: true });
+  try {
+    const model = jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' });
+    assert.equal(model.meta.calendarToday, '2026-07-13');
+    assert.equal(jeu.bridge.vm.run('Object.keys(S.preseason).join()'), 'version,today', 'état de l’avant-saison inchangé pour un club');
+    assert.equal(dateNationale(jeu), '2026-08-17', 'les sélections restent à l’ouverture pendant l’avant-saison');
+    const carriere = JSON.parse(jeu.bridge.vm.run('JSON.stringify(S.national.career)'));
+    const attendue = require('../native/engine/international-career.cjs').createInternationalCareer(competitions, callups, { players: {}, nations: {} })
+      .initial('2026-08-17', carriere.seed);
+    assert.deepEqual(carriere.results, attendue.results, 'même historique que initial(17/08, graine)');
+    jours(jeu, 3);
+    assert.equal(dateNationale(jeu), '2026-08-17', 'elles n’avancent pas pendant l’avant-saison d’un club');
+  } finally { jeu.fermer(); }
+});
+
+test('ancienne partie sans marqueur : coupure puis reprise identiques, ancien calendrier', { timeout: 900000 }, () => {
+  racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-ete-anciennes-'));
+  const partie = path.join(racine, 'partie'), coupure = path.join(racine, 'coupure');
+  const jeu = ouvrir(partie);
+  let avant;
+  try {
+    jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' });
+    // Partie d'avant le marqueur : la carrière créée par l'ancien moteur n'a que `version` et `today`.
+    jeu.bridge.vm.run('delete S.preseason.calendrierInternational');
+    jeu.call('save');
+    jours(jeu, 4);
+    assert.equal(jeu.bridge.vm.run('Object.keys(S.preseason).join()'), 'version,today');
+    fs.cpSync(partie, coupure, { recursive: true });
+    fs.rmSync(path.join(dossier(coupure), 'profil.lock'), { force: true });
+    avant = empreinte(jeu);
+  } finally { jeu.bridge.close(); }
+  const reprise = ouvrir(coupure);
+  try {
+    const model = reprise.call('snapshot');
+    assert.ok(model.meta.autosave.notice?.replayed >= 4 && model.meta.autosave.notice.replayed === model.meta.autosave.notice.total, 'le journal est rejoué en entier');
+    assert.equal(model.meta.autosave.notice?.alert, false, 'chaque ligne rejouée retrouve la graine notée');
+    assert.deepEqual(empreinte(reprise), avant, 'état et sélections identiques');
+    assert.equal(dateNationale(reprise), '2026-08-17');
+    assert.equal(model.meta.calendarToday, '2026-07-17');
+    jours(reprise, 31);
+    assert.equal(reprise.bridge.vm.run('S.preseason===undefined'), true, 'calendrier ouvert comme avant');
+    assert.equal(reprise.bridge.vm.run('JSON.stringify(S.national).includes("calendrierInternational")'), false);
+  } finally { reprise.bridge.close(); }
+});
+
+test('marqueur inconnu : avant-saison invalide', { timeout: 600000 }, () => {
+  const jeu = M.ouvrir({ seed: 4242, testVm: true });
+  try {
+    jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' });
+    jeu.bridge.vm.run('S.preseason.calendrierInternational="ouverture"');
+    assert.equal(jeu.brut('save').ok, true, '« ouverture » acceptée');
+    jeu.bridge.vm.run('S.preseason.calendrierInternational="autre"');
+    const r = jeu.brut('save');
+    assert.equal(r.ok, false, 'sauvegarde refusée');
+    assert.match(r.error, /Avant-saison/);
+  } finally { jeu.fermer(); }
+});

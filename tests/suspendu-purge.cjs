@@ -24,7 +24,12 @@ test('Régression purge : séance du dimanche en mandat de sélectionneur seul',
   const { run } = jeu.bridge.vm;
   const dimanche = '2026-09-06';
   try {
-    jeu.call('new_career', { mode: 'world-champ', nationalRole: 'nation', nation: 'FRA', detailedLeagues: [] });
+    let depart = jeu.call('new_career', { mode: 'world-champ', nationalRole: 'nation', nation: 'FRA', detailedLeagues: [] });
+    // La partie commence le 13/07 et la sélection joue ses matchs d'été : celui du 18/07 se joue avant d'ouvrir le calendrier.
+    while (depart.meta.calendarToday < '2026-07-18') depart = jeu.call('advance_day', { fromDate: depart.meta.calendarToday });
+    const rencontre = depart.international.currentManagedFixture;
+    assert.equal(rencontre?.date, '2026-07-18');
+    jeu.call('national_play_match', { fromDate: rencontre.date, fixtureId: rencontre.id });
     run(`for(let i=0;i<6&&CDWorldCareer.calendarToday(S)<'2026-08-31';i++)finishRound();
       S.worldMode.day=6; S.national.career.date=${q(dimanche)};`);
     const m = jeu.call('snapshot');
