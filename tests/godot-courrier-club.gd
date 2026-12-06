@@ -586,7 +586,7 @@ func direction_a(mail: Dictionary) -> void:
 	# Réponses : cartes et conséquences tirées des effets réels.
 	var reply := node("InboxClubMailReply_dementir")
 	var effects: Array = [] if reply == null else reply.find_children("InboxReplyEffect*", "Label", true, false).map(func(l: Label) -> String: return l.text)
-	check(effects.has("▲ Supporters +2") and effects.has("▼ Moral −1"), "Conséquences de la réponse : " + str(effects))
+	check(effects.has("▲ Supporters") and effects.has("▼ Moral"), "Conséquences de la réponse, sans chiffre d'effet : " + str(effects))
 	check(node("InboxReplyBandTitle") != null and node("InboxSpaceHint") == null, "Bande « RÉPONSE REQUISE », sans rappel Espace (Espace = Continuer dans toute la coque)")
 	check(Reception.consequences("Pression +2")[0][0] == "▼" and Reception.consequences("Coût 1 000 €")[0][0] == "▼" and Reception.consequences("Charge individuelle : allégée")[0][0] == "=" and Reception.consequences("")[0][1] == "Sans effet chiffré", "Sens des conséquences (pression, coût, neutre)")
 	check(Reception.consequences("Risque de rechute +15 (27 %)")[0][0] == "▲" and Reception.consequences("Risque de rechute +15 (27 %)")[0][2] == C.Charte.PERTE and Reception.consequences("Risque de rechute −8 (4 %)")[0][0] == "▼" and Reception.consequences("Retour avancé au 04/10")[0][0] == "▲" and Reception.consequences("Retour retardé au 18/10")[0][0] == "▼", "Sens des conséquences médicales (rechute, retour)")
@@ -636,9 +636,17 @@ func direction_a(mail: Dictionary) -> void:
 	var soft: Array = medical_effects.call("progressif")
 	var rest: Array = medical_effects.call("repos")
 	var rush: Array = medical_effects.call("presser")
-	check(soft.has("▼ Risque de rechute −8 (4 %)") and soft.size() == 2, "Le ménager : rechute en baisse affichée : " + str(soft))
-	check(rest.size() == 4 and str(rest[1]).begins_with("▼ Retour retardé au "), "Repos : retour retardé avec sa date : " + str(rest))
-	check(rush.has("▲ Risque de rechute +15 (27 %)") and str(rush[1]).begins_with("▲ Retour avancé au "), "Relancer vite : rechute en hausse, retour avancé : " + str(rush))
+	check(soft.has("▼ Risque de rechute") and soft.size() == 2, "Le ménager : rechute en baisse affichée : " + str(soft))
+	# Jamais l'effet exact avant d'agir : ni chiffre signé, ni pourcentage, ni date sur les cartes de réponse (les montants en € restent).
+	var signe := RegEx.create_from_string("[+−-]\\d|\\d\\s?%|\\d{1,2}/\\d{1,2}")
+	var chiffres_cartes := ""
+	for id: String in ["progressif", "repos", "presser"]:
+		var carte := node("InboxClubMailReply_" + id)
+		if carte == null: continue
+		chiffres_cartes += " ".join(PackedStringArray(carte.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))) + " " + (carte as Control).tooltip_text + " "
+	check(not chiffres_cartes.strip_edges().is_empty() and signe.search(chiffres_cartes) == null, "Cartes de réponse médicales : aucun effet chiffré avant d'agir : " + chiffres_cartes)
+	check(rest.size() == 4 and str(rest[1]) == "▼ Retour retardé", "Repos : retour retardé, sans sa date : " + str(rest))
+	check(rush.has("▲ Risque de rechute") and str(rush[1]) == "▲ Retour avancé", "Relancer vite : rechute en hausse, retour avancé : " + str(rush))
 	check(node("InboxReadingScroll") == null or not str((node("InboxReadingScroll") as Control).find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)).contains("nos adversaires"), "Bulletin : l'adversaire est nommé")
 	await injury_name_fits()
 	if not capture_dir.is_empty() and DisplayServer.get_name() != "headless":

@@ -782,7 +782,23 @@ static func consequences(effets: String) -> Array:
 			-1: result.append(["▼", text, C.Charte.PERTE])
 			_: result.append(["=", text, C.MUTED])
 	if result.is_empty(): result.append(["=", "Sans effet chiffré", C.MUTED])
+	# Jamais l'effet exact avant d'agir : la flèche (et sa couleur) disent le sens, le chiffre se découvre après coup.
+	for ligne: Array in result: ligne[1] = sans_effet_chiffre(str(ligne[1]))
 	return result
+
+## Texte d'un effet sans son chiffre (« Risque de rechute −8 (4 %) » → « Risque de rechute », « Retour avancé au 14/09 » →
+## « Retour avancé ») ; les montants en euros et les noms de séances restent. Sert aussi à l'infobulle de la réponse.
+static func sans_effet_chiffre(texte: String) -> String:
+	var propre := texte
+	for motif: String in ["\\s*\\(\\d+(?:[.,]\\d+)?\\s?%\\)", "\\s[+−-]\\d+(?:[.,]\\d+)?(?!\\d|\\s?€)", "(?<=Retour avancé|Retour retardé)\\s(?:au \\d{1,2}/\\d{1,2}|de \\d+ semaines|d.une semaine)"]:
+		propre = RegEx.create_from_string(motif).sub(propre, "", true)
+	return propre.strip_edges()
+
+## Une réponse en texte du moteur, sans chiffres d'effet, pour son infobulle (plusieurs effets séparés par « · »).
+static func effets_sans_chiffre(effets: String) -> String:
+	var parts: PackedStringArray = []
+	for part: String in effets.split(" · ", false): parts.append(sans_effet_chiffre(part))
+	return " · ".join(parts)
 
 ## Nombre de lignes d'un texte à retour à la ligne (police et taille du jeu, largeur en unités de mise en page).
 static func wrapped_lines(text: String, font_size: int, width: float, font: Font = C.BODY) -> int:
