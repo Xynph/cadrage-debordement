@@ -77,7 +77,8 @@ static func _titre(app: Control, defi: Dictionary) -> String:
 	if str(defi.get("id", "")) != "nationale" or not app.pack_manager.has_method("competition"): return titre
 	var identite: Dictionary = app.pack_manager.competition("nationale", "creation")
 	var nom := str(identite.get("shortName", identite.get("name", ""))).strip_edges()
-	return titre if nom.is_empty() else titre.replace("Nationale", nom)
+	# Noms de base inventés (competition-identities.cjs) : nom complet puis nom court, remplacés par le nom de la réalité active.
+	return titre if nom.is_empty() else titre.replace("Division fédérale française", nom).replace("Fédérale", nom)
 
 ## Bandeau des défis (rien tant que le moteur n'a pas répondu, ou s'il n'en propose aucun).
 static func build(app: Control, parent: Node, catalogue: Array, en_ligne: bool = false) -> void:

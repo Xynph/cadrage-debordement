@@ -1,6 +1,7 @@
 'use strict';
 
 const eligibility = require('./epcr-eligibility.cjs');
+const { nameOf } = require('./competition-identities.cjs');
 const competitions = ['champions', 'challenge'];
 const labels = {
  'unsupported-season':'Ce diagnostic couvre uniquement la saison 2026/27.',
@@ -42,8 +43,8 @@ function project(model,payload) {
  const selected=ids=>(ids||[]).map(id=>candidates.find(p=>p.id===id)||{id,frontRow:null});
  const startYear=2025+model.meta.season,season=startYear+'/'+String(startYear+1).slice(-2),options={season,competitionId};
  const profile=eligibility.profile(options);
- return {season,competitionId,competitionName:competitionId==='champions'?'Coupe des champions':'Challenge européen',supported:profile.covered,
-  notice:profile.covered?'Brouillon de préparation, sans inscription officielle. Les qualifications de première ligne et les conditions contractuelles restent à confirmer auprès du club et de la fédération.':'Cette saison ne dispose pas d’un profil EPCR vérifié ; aucune inscription ni règle nouvelle n’est appliquée.',
+ return {season,competitionId,competitionName:nameOf(competitionId==='champions'?'champions':'challenge'),supported:profile.covered,
+  notice:profile.covered?'Brouillon de préparation, sans inscription officielle. Les qualifications de première ligne et les conditions contractuelles restent à confirmer auprès du club et de la fédération.':'Cette saison ne dispose pas d’un profil officiel vérifié ; aucune inscription ni règle nouvelle n’est appliquée.',
   source:profile.source,sourceScope:profile.sourceScope,candidates,registeredIds:registeredIds.slice(),
   registration:describe(eligibility.registration(registered,options)),
   teamSheet:describe(eligibility.teamSheet(selected(model.lineup),selected(model.reserves),registered,options))};

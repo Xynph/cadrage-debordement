@@ -696,11 +696,11 @@ static func creation(app: Control) -> Control:
 			country = group
 	var clubs: Array = countries[country]
 	var division := str(app.club_division)
-	var divisions_data := [["elite", "ÉLITE"], ["accession", "ACCESSION"], ["prem", "PREM"], ["urc", "URC"]] if international else [["elite", "ÉLITE"], ["accession", "ACCESSION"]]
-	if pacific: divisions_data.append(["srp", "SUPER RUGBY PACIFIC"])
+	var divisions_data := [["elite", "ÉLITE"], ["accession", "ACCESSION"], ["prem", "ÉLITE ANGLAISE"], ["urc", "INTERCONTINENTALE"]] if international else [["elite", "ÉLITE"], ["accession", "ACCESSION"]]
+	if pacific: divisions_data.append(["srp", "PACIFIQUE"])
 	if japan: divisions_data.append_array([["jlo-d1", "JAPON D1"], ["jlo-d2", "JAPON D2"]])
-	if nationale: divisions_data.append(["nationale", "NATIONALE"])
-	if champ: divisions_data.append(["champ", "CHAMP"])
+	if nationale: divisions_data.append(["nationale", "FÉDÉRALE"])
+	if champ: divisions_data.append(["champ", "ACCESSION ANGLAISE"])
 	if not clubs.any(func(club: Dictionary): return club.division == division): division = str(clubs[0].division)
 	app.club_division = division
 	var division_clubs: Array = clubs.filter(func(club: Dictionary): return club.division == division)
@@ -718,7 +718,7 @@ static func creation(app: Control) -> Control:
 		for pack: Dictionary in installed_packs:
 			if str(pack.get("id", "")) == preferred: pack_label = PackViews.titre_personnalisation(app, preferred, "creation")
 		page.queue_free()
-		var divisions_list := [["elite", "Élite"], ["accession", "Accession"], ["nationale", "Nationale"], ["prem", "Prem"], ["champ", "Champ"], ["jlo-d1", "Japon D1"], ["jlo-d2", "Japon D2"], ["urc", "URC"], ["srp", "Super Rugby Pacific"]]
+		var divisions_list := [["elite", "Élite"], ["accession", "Accession"], ["nationale", "Fédérale"], ["prem", "Élite anglaise"], ["champ", "Accession anglaise"], ["jlo-d1", "Japon D1"], ["jlo-d2", "Japon D2"], ["urc", "Intercontinentale"], ["srp", "Pacifique"]]
 		return load("res://ui/immersive08/creation_canvas.gd").build(app, {
 			"playable": playable, "countries": countries, "country": country, "clubs": clubs, "division": division,
 			"division_clubs": division_clubs, "selected": selected, "mode": mode, "preferred": preferred, "teams": teams,

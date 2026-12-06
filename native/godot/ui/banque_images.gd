@@ -113,7 +113,7 @@ static func resultat(score: Variant, camp: int) -> String:
 	return "victoire" if nous > eux else ("defaite" if nous < eux else "nul")
 
 ## Niveau d'un stade (1 à 5) d'après sa capacité ; 0 si inconnue. 1-4 : stades de club, de la tribune unique
-## aux quatre tribunes ; 5 : grande enceinte (20 000 places et plus, Top 14 et grands clubs).
+## aux quatre tribunes ; 5 : grande enceinte (20 000 places et plus, élite française et grands clubs).
 static func niveau_stade(capacite: Variant) -> int:
 	if not (capacite is int or capacite is float) or capacite <= 0: return 0
 	if capacite < 4000: return 1
@@ -173,7 +173,7 @@ static func courrier(texte: String) -> String:
 			[["presse", "journal", "rumeur", "rubrique", "conférence", "polémique"], "mail-presse-polemique"], [["supporters", "abonnés", "tribunes"], "mail-supporters"],
 			[["suspension", "commission", "discipline", "carton"], "mail-discipline"], [["sélection", "convocation", "international"], "mail-selection-nationale"],
 			[["transfert", "recrue", "signé", "signe", "arrivée"], "mail-transfert-signe"], [["blessure", "blessé", "indisponib", "opér"], "mail-blessure-grave"],
-			[["contrat", "prolongation", "salaire"], "mail-contrat"], [["espoir", "formation", "jeune", "crabos"], "mail-jeunes"],
+			[["contrat", "prolongation", "salaire"], "mail-contrat"], [["espoir", "formation", "jeune", "juniors"], "mail-jeunes"],
 			[["météo", "vent", "pluie", "orage", "chaleur"], "mail-meteo-alerte"], [["trêve", "vacances", "repos"], "mail-calendrier-treve"],
 			[["anniversaire", "histoire du club", "centenaire"], "mail-anniversaire-club"], [["derby", "rival"], "mail-rivalite"]]:
 		for mot: String in paire[0]:

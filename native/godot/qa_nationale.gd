@@ -63,7 +63,7 @@ func _reception() -> void:
 	var deadline := Time.get_ticks_msec()+60000
 	while app.model.get("meta",{}).get("nationaleCatalogue",[]).size() == 0 and Time.get_ticks_msec()<deadline:
 		await get_tree().process_frame
-	if not _check(app.model.get("meta",{}).get("nationaleCatalogue",[]).size()==102,"catalogue Nationale chargé"): return
+	if not _check(app.model.get("meta",{}).get("nationaleCatalogue",[]).size()==102,"catalogue de la Division fédérale française chargé"): return
 	_check(app.model.meta.worldCatalogue.size()==58 and app.model.meta.pacificCatalogue.size()==68 and app.model.meta.japanCatalogue.size()==88 and app.model.meta.legacyCatalogue.size()==30,"quatre catalogues précédents préservés")
 	app.pack_manager.creation_mode = "world-nationale"
 	app._navigate("Création")
@@ -73,7 +73,7 @@ func _reception() -> void:
 	var pack := OS.get_environment("CD_GODOT_NATIONALE_PACK")
 	var final_doc := OS.get_environment("CD_GODOT_NATIONALE_FINAL_EXPORT")
 	var full := OS.get_environment("CD_GODOT_NATIONALE_EXPECT_COMPLETE") == "1"
-	if not _check(FileAccess.file_exists(pack),"ZIP Nationale fourni"): return
+	if not _check(FileAccess.file_exists(pack),"ZIP de la Division fédérale française fourni"): return
 	app.pack_manager.open("creation")
 	await _settle()
 	app.pack_manager.choose_file()
@@ -83,7 +83,7 @@ func _reception() -> void:
 	app.pack_manager.picker.file_selected.emit(pack)
 	if not await _wait(): return
 	var preview: Dictionary = app.pack_manager.preview()
-	if not _check(not preview.is_empty(),"pack Nationale reconnu"): return
+	if not _check(not preview.is_empty(),"pack de la Division fédérale française reconnu"): return
 	pack_id = str(preview.id)
 	counts = preview.counts
 	if full:
@@ -113,9 +113,9 @@ func _reception() -> void:
 	if not _press("CreationStart"): return
 	_confirm()
 	if not await _wait(): return
-	_check(int(app.model.club.id)==100 and app.model.meta.leagueId=="nationale" and app.model.meta.edition==mode and app.model.calendar.size()==26 and app.model.leagues.size()==10,"création Nationale, 26 matchs et dix classements")
+	_check(int(app.model.club.id)==100 and app.model.meta.leagueId=="nationale" and app.model.meta.edition==mode and app.model.calendar.size()==26 and app.model.leagues.size()==10,"création en Division fédérale française, 26 matchs et dix classements")
 	_check(app.model.packs.career==pack_id and app.model.staff.teams.size()==102,"liaison privée de carrière et staff")
-	_check(app.model.selection.valid,"composition Nationale complète")
+	_check(app.model.selection.valid,"composition de la Division fédérale française complète")
 	if full:
 		_check(FileAccess.file_exists(app.model.club.get("logoPath","")),"logo privé accessible")
 		_check(app.model.squad.all(func(p):return FileAccess.file_exists(p.get("portraitPath",""))),"portraits privés de l’effectif accessibles")
@@ -130,7 +130,7 @@ func _reception() -> void:
 	if not await _ask("delegate"): return
 	if not await _ask("finish_round",{},"Bureau"): return
 	if not await qa._close_world_match_week(): return
-	_check(app.model.history.any(func(r):return r.competitionId=="nationale" and r.pair.any(func(id):return int(id)==100)),"résultat de Nationale enregistré")
+	_check(app.model.history.any(func(r):return r.competitionId=="nationale" and r.pair.any(func(id):return int(id)==100)),"résultat de la Division fédérale française enregistré")
 	if final_doc.is_empty(): return
 	if not _check(FileAccess.file_exists(final_doc),"témoin de saison complète fourni"): return
 	app.open_file(true)
@@ -143,7 +143,7 @@ func _reception() -> void:
 	if not await _wait(): return
 	if not _check(app.bridge.last_response_ok and app.model.meta.canAdvanceSeason and app.model.meta.edition==mode,"saison complète importée par fichier"): return
 	var movement: Dictionary = app.model.nationalePromotion.movement
-	_check(movement.status=="ready" and movement.accession.size()==16 and movement.nationale.size()==14,"mouvement vérifié vers la Pro D2")
+	_check(movement.status=="ready" and movement.accession.size()==16 and movement.nationale.size()==14,"mouvement vérifié vers la Division d’accession française")
 	if not await _ask("next_season",{"confirmed":true}): return
 	_check(int(app.model.meta.season)==2 and app.model.archives.seasons.size()==1,"saison 2 et archive persistantes")
 	app._navigate("Classements")

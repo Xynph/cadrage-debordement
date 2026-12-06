@@ -23,7 +23,7 @@ static func identite(id: String, model: Dictionary) -> Dictionary:
 	if not table is Dictionary: table = {}
 	var cle := id
 	if not table.has(cle):
-		# Compétition internationale d'une édition (six-nations-2027) : l'identité est celle de la famille.
+		# Compétition internationale d'une édition (id de compétition avec année) : l'identité est celle de la famille.
 		var sans_annee := _sans_annee(id)
 		if table.has(sans_annee): cle = sans_annee
 	var ligne: Variant = table.get(cle, {})

@@ -88,7 +88,7 @@ const sourcePhase = {playoffBarrage: 'barrage', playoffSemiFinal: 'semi', final:
 const playoffs = {elite: {}, accession: {}, access: {}};
 for (const event of events.filter(item => Object.hasOwn(sourcePhase, item.type))) {
   const phase = sourcePhase[event.type];
-  const league = phase === 'access' ? 'access' : event.competition === 'TOP 14' ? 'elite' : 'accession';
+  const league = phase === 'access' ? 'access' : event.competition === 'ÉLITE FRANÇAISE' ? 'elite' : 'accession';
   playoffs[league][phase] = [event.start, event.end];
 }
 const sourceFiles = Object.fromEntries(['elite', 'accession'].map(league => {

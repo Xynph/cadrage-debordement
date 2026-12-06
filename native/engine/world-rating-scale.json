@@ -110,7 +110,7 @@
     "jlo-d2": 5,
     "champ": 4.5
   },
-  "etageScaleBasNote": "Bas de tableau (étages bas et relégable) : Pro D2 1 → 2 et Premiership 5 → 7 le 18/11/2026 (docs/top14-dispute-20261117.md §15) ; derniers à 8,5 et 3,4 victoires sur 10 saisons, contre 7 (Pro D2 2024-25) et 0 à 2 (Premiership).",
+  "etageScaleBasNote": "Bas de tableau (étages bas et relégable) : Division d’accession française 1 → 2 et Élite anglaise 5 → 7 le 18/11/2026 (docs/top14-dispute-20261117.md §15) ; derniers à 8,5 et 3,4 victoires sur 10 saisons, contre 7 (Division d’accession française 2024-25) et 0 à 2 (Élite anglaise).",
   "residual": {
     "known": 2,
     "unknown": 2.8,
@@ -223,5 +223,5 @@
     "champ": 74,
     "guest": 76
   },
-  "leagueCeilingNote": "Plafond de note d’un international selon son championnat (20/11/2026) : un international de deuxième division ou de League One D2 ne dépasse plus les titulaires du Top 14."
+  "leagueCeilingNote": "Plafond de note d’un international selon son championnat (20/11/2026) : un international de deuxième division ne dépasse plus les titulaires de l’Élite française."
 }

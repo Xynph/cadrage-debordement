@@ -7,7 +7,7 @@ function factory(raw) {
   const regularDatePolicy = 'earliest-published-option', playoffDatePolicy = 'simulation-weekends-2026-27';
   const phases = Object.freeze(['quarter','semi','third-place','final']);
   const DAY = 86400000;
-  const check = (ok, why) => { if (!ok) throw Error('League One — ' + why); };
+  const check = (ok, why) => { if (!ok) throw Error('Championnat japonais — ' + why); };
   const integer = (n,min,max) => Number.isSafeInteger(n) && n>=min && n<=max;
   const clubId = v => integer(v,0,10000) || typeof v==='string' && /^[A-Za-z0-9:_-]{1,120}$/.test(v);
   const two = (items,valid) => Array.isArray(items) && items.length===2 && items.every(valid);

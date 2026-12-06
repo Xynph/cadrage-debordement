@@ -23,19 +23,54 @@ const BASE={
 // source unique, valeurs de la planche validée par Léo le 05/12/2026. Un logo de pack d'identité (logoPath) garde la priorité.
 // Compétitions hors championnats de clubs : mêmes champs, ids sans année pour l'international (six-nations-2027 → six-nations).
 const EXTRA={
- 'six-nations':['Tournoi des Six Nations','Six Nations','#7f8ff0'],
- 'nations-championship':['Nations Championship','Nations Championship','#25bddc'],
- 'rugby-championship':['Rugby Championship','Rugby Championship','#bada9b'],
- 'rugby-world-cup':['Coupe du monde de rugby','Coupe du monde','#f7d35a'],
- 'nations-cup':['World Rugby Nations Cup','Nations Cup','#2cdab0'],
- 'pacific-nations-cup':['Pacific Nations Cup','Pacific Nations Cup','#38b6f2'],
- 'rugby-europe-championship':['Rugby Europe Championship','Rugby Europe','#fdbf92'],
- 'lions-tour':['Tournée des Lions britanniques et irlandais','Tournée des Lions','#e55c83'],
- 'greatest-rivalry':['Rugby’s Greatest Rivalry','Greatest Rivalry','#eda7f5'],
+ 'six-nations':['Tournoi du Nord','Nord','#7f8ff0'],
+ 'nations-championship':['Championnat des Hémisphères','Hémisphères','#25bddc'],
+ 'rugby-championship':['Championnat du Sud','Sud','#bada9b'],
+ 'rugby-world-cup':['Mondial des Nations','Mondial','#f7d35a'],
+ 'nations-cup':['Coupe des Nations émergentes','Nations émergentes','#2cdab0'],
+ 'pacific-nations-cup':['Coupe des Îles du Pacifique','Îles du Pacifique','#38b6f2'],
+ 'rugby-europe-championship':['Championnat des Nations européennes','Nations européennes','#fdbf92'],
+ 'lions-tour':['Tournée des Îles britanniques','Îles britanniques','#e55c83'],
+ 'greatest-rivalry':['Le Grand Duel','Grand Duel','#eda7f5'],
  'tournee-ete':['Tournée d’été','Tournée d’été','#ffb3a0'],
  'test-matches':['Tests internationaux','Tests','#b4c0cc'],
  amical:['Match amical','Amical','#f08a3c'],
 };
+
+// Noms inventés (décision de Léo, 06/12/2026) : le jeu de base ne porte aucun nom réel de compétition ; les vrais noms
+// n'existent que dans un pack privé. Tout texte visible lit ces noms ici (nameOf, shortOf, TEAMS, TROPHY, QUOTAS), jamais une chaîne en dur.
+// Noms des compétitions de jeunes (ids de native/engine/youth-matches.cjs et youth-national.cjs).
+const YOUTH={
+ 'fr-crabos':'Élite Juniors',
+ 'fr-crabos7':'Juniors à 7',
+ 'eng-nextgen':'Élite anglaise Relève U18',
+ 'eng-premcup':'Coupe de l’Élite anglaise',
+ 'eng-rosslyn':'Grand tournoi scolaire à 7',
+ 'rsa-craven':'Semaine des lycéens du Cap',
+ 'nz-su20':'Ligue du Pacifique U20',
+ 'aus-nextgen':'Ligue du Pacifique Relève',
+ 'u20-six-nations':'Tournoi du Nord U20',
+ 'u18-six-nations':'Tournoi du Nord U18',
+ 'u20-rugby-championship':'Championnat du Sud U20',
+ 'u20-world-championship':'Mondial U20',
+ 'u20-trophy':'Trophée U20',
+};
+// Équipe invitée de la tournée (compétition « lions-tour »), trophée des clubs français, quotas de joueurs.
+const TEAMS={lions:'Sélection des Îles britanniques'};
+const TROPHY={name:'Le Grand Bouclier',short:'Grand Bouclier'};
+const QUOTAS={formes:'quota de joueurs formés',qualifies:'quota de joueurs qualifiés'};
+
+// Nom complet / court d'un id de compétition (clubs, internationales, jeunes) ; undefined si inconnu.
+function nameOf(id){
+ if(Object.hasOwn(BASE,id))return BASE[id][0];
+ if(Object.hasOwn(EXTRA,id))return EXTRA[id][0];
+ if(Object.hasOwn(YOUTH,id))return YOUTH[id];
+}
+function shortOf(id){
+ if(Object.hasOwn(BASE,id))return BASE[id][1];
+ if(Object.hasOwn(EXTRA,id))return EXTRA[id][1];
+ if(Object.hasOwn(YOUTH,id))return YOUTH[id];
+}
 
 // Identités visuelles des compétitions hors championnats de clubs (internationales et match amical).
 function extras(){
@@ -102,7 +137,7 @@ function apply(model,identities){
  model.meta.competitionIdentities={...extras(),...identities};
  const oldNames={
   'jlo-d1-d2':'Barrage Japon D1 / D2',
-  'access-nationale':'Barrage Pro D2 / Nationale',
+  'access-nationale':'Barrage Accession / Fédérale',
  };
  for(const league of model.leagues??[]){
   if(!Object.hasOwn(identities,league.id))continue;
@@ -126,4 +161,4 @@ function apply(model,identities){
  }
 }
 
-module.exports={extras,allIds,allowed,presentation,apply,replacements,baseName,deChampionnat};
+module.exports={extras,allIds,allowed,presentation,apply,replacements,baseName,deChampionnat,nameOf,shortOf,YOUTH,TEAMS,TROPHY,QUOTAS};

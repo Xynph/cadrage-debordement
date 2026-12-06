@@ -337,7 +337,7 @@ const VITESSE=require('./vitesse-jeu.json');
 const LEVELS=Object.freeze(VITESSE.crans.map(c=>Object.freeze({id:c.id,label:c.libelle,stars:c.etoiles,belowWeekMs:c.sousSemaineMs??Infinity,state:c.etat})));
 const AUTO_TARGET=VITESSE.cibleChoixAuto;
 // Pays de chaque championnat : le choix automatique ajoute d'abord ceux du pays du club.
-const COUNTRY=Object.freeze({elite:'FR',accession:'FR',nationale:'FR',prem:'GB',champ:'GB',urc:'URC',srp:'SRP','jlo-d1':'JP','jlo-d2':'JP'});
+const COUNTRY=Object.freeze({elite:'FR',accession:'FR',nationale:'FR',prem:'GB',champ:'GB',urc:'INTERCONTINENTAL',srp:'PACIFIC','jlo-d1':'JP','jlo-d2':'JP'});
 const BENCHMARK_VERSION=2;
 // Charges représentatives : sérialisation d'un gros état (le poste dominant d'une semaine :
 // copie d'annulation, validation, sauvegarde) et calcul flottant proche du moteur de match.

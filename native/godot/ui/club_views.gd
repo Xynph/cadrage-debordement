@@ -7,10 +7,10 @@ static func competition_name(id: String, model: Dictionary = {}) -> String:
 	var projected: Dictionary = model.get("meta", {}).get("competitionIdentities", {}).get(id, {})
 	var fallback := "Championnat" if id.is_empty() else id
 	return str(projected.get("name", {
-		"elite":"Élite", "accession":"Accession", "prem":"Élite anglaise",
+		"elite":"Élite française", "accession":"Division d’accession française", "prem":"Élite anglaise",
 		"urc":"Ligue intercontinentale", "srp":"Ligue du Pacifique",
-		"jlo-d1":"Élite japonaise", "jlo-d2":"Accession japonaise", "jlo-d1-d2":"Barrage Japon D1 / D2",
-		"nationale":"Division fédérale", "champ":"Accession anglaise",
+		"jlo-d1":"Élite japonaise", "jlo-d2":"Division d’accession japonaise", "jlo-d1-d2":"Barrage Japon D1 / D2",
+		"nationale":"Division fédérale française", "champ":"Division d’accession anglaise",
 		"access-nationale":"Barrage Accession / Fédérale", "champions":"Coupe continentale Élite",
 		"challenge":"Coupe continentale Accession", "access":"Barrage d’accession",
 	}.get(id, fallback)))
@@ -541,7 +541,7 @@ static func finance(app: Control) -> Control:
 		G.gauge(notes, "Part des sorties dans les flux visibles (%)", 100 * recorded_expense / maxf(1, recorded_income + recorded_expense), 100, G.ALERT)
 		notes.add_child(G.wrap("Journal partiel : ces flux ne constituent pas un bilan de saison.", 12))
 	notes.add_child(G.separator())
-	var financial_calendar:=str(info.get("notice","")).replace("Montants fictifs. ","").replace(" Monde fermé sans Nationale.","")
+	var financial_calendar:=RegEx.create_from_string(" Monde fermé sans [^.]+\\.").sub(str(info.get("notice","")).replace("Montants fictifs. ",""), "", true)
 	if not financial_calendar.is_empty():notes.add_child(G.wrap(financial_calendar,14))
 	side.add_child(G.button("VOIR LES CONTRATS  →",func():app._navigate("Effectif")))
 	return page

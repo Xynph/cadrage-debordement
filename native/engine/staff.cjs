@@ -49,7 +49,7 @@ const nationaleExtension=path.join(__dirname,'world-nationale-staff-extension.js
 let nationaleRegistry=null,nationaleIds=null;
 if(fs.existsSync(nationaleExtension)){
  const delta=JSON.parse(fs.readFileSync(nationaleExtension,'utf8')),used=new Set(japanIds);
- const valid=(yes,label)=>{if(!yes)throw Error('Registre de staff Nationale invalide : '+label+'.');};
+ const valid=(yes,label)=>{if(!yes)throw Error('Registre de staff de la Division fédérale française invalide : '+label+'.');};
  valid(japanRegistry&&delta?.baseId===JAPAN_ID&&delta.databaseId===NATIONALE_ID&&Array.isArray(delta.clubs)&&delta.clubs.length===14,'édition');
  for(const [i,c] of delta.clubs.entries()){
   valid(c?.id===88+i&&Array.isArray(c.members)&&c.members.length>0,'club');
@@ -65,7 +65,7 @@ const champExtension=path.join(__dirname,'world-champ-staff-extension.json');
 let champRegistry=null,champIds=null;
 if(fs.existsSync(champExtension)){
  const delta=JSON.parse(fs.readFileSync(champExtension,'utf8')),used=new Set(nationaleIds);
- const valid=(yes,label)=>{if(!yes)throw Error('Registre de staff Champ invalide : '+label+'.');};
+ const valid=(yes,label)=>{if(!yes)throw Error('Registre de staff de la Division d’accession anglaise invalide : '+label+'.');};
  valid(nationaleRegistry&&delta?.baseId===NATIONALE_ID&&delta.databaseId===CHAMP_ID&&Array.isArray(delta.clubs)&&delta.clubs.length===14,'édition');
  for(const [i,c] of delta.clubs.entries()){
   valid(c?.id===102+i&&Array.isArray(c.members)&&c.members.length>0,'club');
@@ -81,11 +81,11 @@ const isWorld=id=>[WORLD_ID,PACIFIC_ID,JAPAN_ID,NATIONALE_ID,CHAMP_ID].includes(
 function referenceForDatabase(id){
  if(id===WORLD_ID)return {registry:worldRegistry,ids:worldIds};
  if(id===CHAMP_ID){
-  if(!champRegistry)throw Error('Registre de staff Champ indisponible.');
+  if(!champRegistry)throw Error('Registre de staff de la Division d’accession anglaise indisponible.');
   return {registry:champRegistry,ids:champIds};
  }
  if(id===NATIONALE_ID){
-  if(!nationaleRegistry)throw Error('Registre de staff Nationale indisponible.');
+  if(!nationaleRegistry)throw Error('Registre de staff de la Division fédérale française indisponible.');
   return {registry:nationaleRegistry,ids:nationaleIds};
  }
  if(id===JAPAN_ID){
