@@ -114,7 +114,8 @@ static func _staff(tabs: TabContainer, app: Control, data: Dictionary) -> void:
 		# Un reçu importé de l’ancienne version peut précéder le contexte natif.
 		var matching_receipt: bool = receipt is Dictionary and receipt.get("title") == "Réunion de staff : " + str(option.label)
 		var applied: bool = last_decision.get("plan") == option.key if current_decision else matching_receipt
-		var detail := str(receipt.body) if applied and matching_receipt else str(option.detail)
+		# Avant la réunion, aucune phrase chiffrée (les effets exacts se découvrent après coup) ; le compte rendu reste lisible ensuite.
+		var detail := str(receipt.body) if applied and matching_receipt else ""
 		var pv: Dictionary = option.get("preview", {})
 		var etat := "" if meeting_data.available else ("Réunion tenue cette semaine · Moral actuel %d/100 · Confiance actuelle %d/100" % [d.morale, d.trust] if applied else lock)
 		var bouton := Tuile.pilule("Réunion effectuée" if applied else "Réunir le staff", "SupportMeeting_" + str(option.key), meeting_data.available, etat, func(): app._command("staff_meeting", {"context":data.context,"plan":option.key}))
@@ -164,9 +165,11 @@ static func _staff(tabs: TabContainer, app: Control, data: Dictionary) -> void:
 		plans.add_child(tuile)
 		tuile.contenu.add_child(LienZone.relier(barre, "SupportLienPlan_" + str(plan.key), "Entraînement › Groupes", _vers_groupes.bind(app)))
 		var gain := float(plan.conditionGain)
-		var signe := "▲" if gain > 0 else "▼" if gain < 0 else "="
-		var couleur_gain := Charte.GAIN if gain > 0 else Charte.PERTE if gain < 0 else Charte.GRIS_VERT
-		tuile.pied.add_child(LienZone.relier(Tuile.pastille("%s %+.0f condition" % [signe, gain], couleur_gain, "", "Condition totale du groupe après la séance"), "SupportLienGain_" + str(plan.key), "Entraînement › Groupes", _vers_groupes.bind(app)))
+		var par_joueur := gain / float(maxi(1, (plan.get("players", []) as Array).size()))
+		var ampleur := 0 if absf(par_joueur) < 1.0 else 1 if absf(par_joueur) < 3.0 else 2 if absf(par_joueur) < 6.0 else 3
+		var signe := "=" if ampleur == 0 else ("▲" if gain > 0 else "▼").repeat(ampleur)
+		var couleur_gain := Charte.GRIS_VERT if ampleur == 0 else Charte.GAIN if gain > 0 else Charte.PERTE
+		tuile.pied.add_child(LienZone.relier(Tuile.pastille("%s condition" % signe, couleur_gain, "", "Condition du groupe après la séance : estimation du staff"), "SupportLienGain_" + str(plan.key), "Entraînement › Groupes", _vers_groupes.bind(app)))
 		if not data.training.available: tuile.pied.add_child(Tuile.pastille(_mot_verrou(verrou_charge), Charte.GRIS_VERT, "clock", verrou_charge))
 		var vide := Control.new()
 		Cc.fill(vide)
@@ -275,7 +278,7 @@ static func _medical(tabs: TabContainer, app: Control, data: Dictionary) -> void
 			picker.item_selected.connect(func(index: int): explanation.text = str(data.medical.protocols[index].description))
 			_action(list, "CONFIRMER LE SUIVI", "MedicalChoose_" + str(p.id), data.medical.available, func(): app._command("medical_protocol", {"context":data.context,"id":p.id,"protocol":picker.get_item_metadata(picker.selected)}))
 		else:
-			list.add_child(G.wrap("Reprise progressive : repos, condition +8, charge −12. Retour complet : condition −7, charge +12 et risque de rechute.", 14))
+			list.add_child(G.wrap("Reprise progressive : repos, condition ▲, charge ▼. Retour complet : condition ▼, charge ▲ et risque de rechute.", 14))
 			_action(list, "REPRISE PROGRESSIVE", "MedicalReturnProgressive_" + str(p.id), data.medical.available, func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"progressif"}))
 			_action(list, "RETOUR COMPLET À RISQUE", "MedicalReturnFull_" + str(p.id), data.medical.available, func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"complet"}))
 		list.add_child(G.separator())
