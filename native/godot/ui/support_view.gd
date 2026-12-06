@@ -267,14 +267,16 @@ static func _medical(tabs: TabContainer, app: Control, data: Dictionary) -> void
 			for protocol: Dictionary in data.medical.protocols:
 				var cle := str(protocol.key)
 				var en_cours := cle == str(p.protocol)
-				var suivi := _action(suivis, ("✓ " if en_cours else "") + str(protocol.label), "MedicalProtocol_" + str(p.id) + "_" + cle, data.medical.available, func(): app._command("medical_protocol", {"context":data.context,"id":p.id,"protocol":cle}))
-				suivi.tooltip_text = str(protocol.description)
-				if en_cours: G.selected(suivi, app.accent)
+				var suivi := Tuile.pilule(("✓ " if en_cours else "") + str(protocol.label), "MedicalProtocol_" + str(p.id) + "_" + cle, bool(data.medical.available), "Suivi indisponible cette semaine", func(): app._command("medical_protocol", {"context":data.context,"id":p.id,"protocol":cle}))
+				if bool(data.medical.available): suivi.tooltip_text = str(protocol.description)
+				if en_cours: suivi.add_theme_color_override("font_color", Charte.GAIN)
 				suivi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				suivis.add_child(suivi)
 		else:
-			list.add_child(G.wrap("Reprise progressive : repos, condition +8, charge −12. Retour complet : condition −7, charge +12 et risque de rechute.", 14))
-			_action(list, "REPRISE PROGRESSIVE", "MedicalReturnProgressive_" + str(p.id), data.medical.available, func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"progressif"}))
-			_action(list, "RETOUR COMPLET À RISQUE", "MedicalReturnFull_" + str(p.id), data.medical.available, func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"complet"}))
+			var progressif := _action(list, "REPRISE PROGRESSIVE", "MedicalReturnProgressive_" + str(p.id), data.medical.available, func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"progressif"}))
+			progressif.tooltip_text = "condition ▲ · charge ▼"
+			var complet := _action(list, "RETOUR COMPLET À RISQUE", "MedicalReturnFull_" + str(p.id), data.medical.available, func(): app._command("medical_return", {"context":data.context,"id":p.id,"choice":"complet"}))
+			complet.tooltip_text = "condition ▼ · charge ▲ · rechute ▲"
 		list.add_child(G.separator())
 
 ## Protocole commotion (World Rugby) : décision du médecin, sans choix du staff ; antécédents de l'effectif.
