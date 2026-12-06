@@ -112,19 +112,27 @@ func run() -> void:
  page.find_child("SupportBriefing_pack",true,false).pressed.emit(); await wait_command()
  check(app.model.clubLife.clubSupport.briefing.selected == "pack", "Briefing réel enregistré")
  page = await open_tab(1)
+ # Aucun chiffre d'effet avant d'agir dans l'onglet Médical : ni « +8 », ni « −12 », ni infobulle chiffrée.
+ var chiffre_effet := ""
+ var onglet_medical: Control = page.find_child("SupportTabs", true, false).get_tab_control(1)
+ for noeud: Node in onglet_medical.find_children("*", "Label", true, false) + onglet_medical.find_children("*", "Button", true, false):
+  var texte := str(noeud.get("text")) + " " + str(noeud.get("tooltip_text"))
+  for i in texte.length() - 1:
+   if (texte[i] == "+" or texte[i] == "−") and texte[i + 1] >= "0" and texte[i + 1] <= "9": chiffre_effet = texte
+ check(chiffre_effet.is_empty(), "Onglet Médical : aucun effet chiffré avant d'agir · " + chiffre_effet)
  # La liste médicale contient aussi les joueurs en reprise (sans blessure) : le choix de protocole ne concerne que les blessés.
  var injured: Dictionary = {}
  for candidate: Dictionary in app.model.clubLife.clubSupport.medical.players:
   if int(candidate.injury) > 0: injured = candidate; break
  check(not injured.is_empty(), "Le blessé préparé est présent : parcours médical obligatoire")
  if injured.is_empty():
-  check(page.find_children("MedicalProtocol_*", "OptionButton", true, false).is_empty(), "Aucun sélecteur de protocole sans joueur blessé")
+  check(page.find_children("MedicalProtocol_*", "Button", true, false).is_empty(), "Aucun choix de protocole sans joueur blessé")
  else:
-  var picker: OptionButton = page.find_child("MedicalProtocol_"+str(injured.id).replace(":","_"),true,false)
-  check(picker != null, "Sélecteur de protocole du blessé")
+  # Clic direct : le premier suivi de la liste se choisit et se valide d'un seul clic (plus de sélecteur ni de bouton Confirmer).
+  var picker: Button = page.find_child("MedicalProtocol_"+str(injured.id).replace(":","_")+"_"+str(app.model.clubLife.clubSupport.medical.protocols[0].key),true,false)
+  check(picker != null and page.find_child("MedicalChoose_"+str(injured.id).replace(":","_"),true,false) == null, "Choix de protocole du blessé, sans bouton Confirmer")
   if picker != null:
-   picker.select(0)
-   page.find_child("MedicalChoose_"+str(injured.id).replace(":","_"),true,false).pressed.emit(); await wait_command()
+   picker.pressed.emit(); await wait_command()
    var followed: Array = app.model.clubLife.clubSupport.medical.players.filter(func(x: Dictionary): return x.id == injured.id)
    check(not followed.is_empty() and followed[0].protocol == "prudent", "Protocole du contrôle médical")
  page = await open_tab(2)

@@ -45,6 +45,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | Réception : panneau « Concerné » et pièces jointes | `ui/immersive08/reception_concerne.gd` | `_concerned_row`, `_attachments` |
 | Réception : cartes d'action (réponses, ouvertures, convocation de presse) | `ui/immersive08/reception_reponses.gd` | `_actions` |
 | Réception : tuiles de réponse, statuts de lecture | `ui/immersive08/reception_messages.gd`, `reception_reading.gd` | `bande`, `status` |
+| Réception : mémoire lu / favori / archivé entre deux lancements (fichier `reception-marques.json` du profil) | `ui/immersive08/reception_memoire.gd` | `recevoir`, `enregistrer`, `cle` |
 | Fenêtre TRAITEMENT de Continuer (avance, croix, réouverture par le bouton TRAITEMENT de la barre) | `ui/continue_progress.gd`, `ui/barre_temps.gd`, `main_navigation.gd` | `begin`, `request_stop`, `rouvrir`, `finish` ; `primary_action` |
 | Visage d'un courrier (médical : joueur concerné ou médecin ; joueur qui signe), règle commune Réception, Bureau et fenêtre TRAITEMENT | `ui/immersive08/expediteur_courrier.gd` | `visage`, `poser` |
 | Compte rendu de match (carte) | `ui/immersive08/compte_rendu_carte.gd` | `carte` L28 |
@@ -156,6 +157,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 | · socle de Compétitions | `ui/immersive08/competition_socle.gd` (constantes, état, cibles `open_target`/`target_available`, outils partagés) | chaîne d'héritage socle ← classement ← calendrier ← colonne ← canvas |
 | · Classements (tableau) | `ui/immersive08/competition_classement.gd` (tri, tableau, menu de compétition, zones, plaque) | `_classement` |
 | · Calendrier, phases, stats | `ui/immersive08/competition_calendrier.gd` | `_calendar`, `_playoffs`, `_stats` |
+| · Composant commun « compétition » (logo + nom dans la couleur de la source `meta.competitionIdentities`, pastille sombre, repli trophée neutre) ; source moteur `native/engine/competition-identities.cjs`, logos `art/competitions/<id>.png` | `ui/competition_tag.gd` (utilisé par le calendrier, l'en-tête et « Prochain rendez-vous » ; reste à brancher ailleurs : lot C2) | `build`, `identite`, `couleur`, `logo` |
 | · Agenda hors Compétitions (fenêtres < 1920×1080, nationale/champ < 1280×720 ; sélectionneur sans club) | `ui/agenda_calendrier.gd` (appelé par `ClubViews.calendar` et `international_view.calendar` ; petite fenêtre du match) | `club`, `nation`, `_detail` |
 | · Colonne de droite, bande du bas | `ui/immersive08/competition_colonne.gd` | `_colonne_droite`, `_bas_gauche` |
 | · Revue de presse (onglet après « Dans le monde » ; remplace l'écran Presse, 30/11) | `ui/immersive08/revue_de_presse.gd` (feuille de journal, petites fenêtres article et journaliste), `revue_de_presse_donnees.gd` (numéro, archives, textes), `canvas_presse_trame_papier.gdshader` (trame des photos) | `construire`, `numero`, `archives` |
