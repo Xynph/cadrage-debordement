@@ -2,6 +2,8 @@
 const academyGroups=require('./academy-groups.cjs'),matchNotes=require('./match-notes.cjs');
 // Feuille de statistiques réaliste (match-stats.cjs) : la même que l'écran de match, enregistrée par les notes.
 const matchStats=require('./match-stats.cjs');
+// Effets d'un match simulé sur les joueurs (effets-simules.cjs) : installé tel quel dans la VM (CDEffetsSimules).
+const effetsSimules=require('./effets-simules.cjs');
 // Niveau calculé selon le poste et le rôle (niveau-calcule.cjs, fonctions pures sans require) : son texte est injecté
 // tel quel dans la VM (CDNiveauCalcule), lu par le Niveau du match (role-joueur.cjs).
 const niveauCalculeSource=require('node:fs').readFileSync(require('node:path').join(__dirname,'niveau-calcule.cjs'),'utf8');
@@ -22,6 +24,7 @@ function bootstrap(){
  return module.exports;})();
  const CDMatchNotesMoteur=(${matchNotes.moteur.toString()})();
  const CDMatchStats=(${matchStats.fabrique.toString()})();
+ const CDEffetsSimules=(${effetsSimules.fabrique.toString()})();
  const nativeSystems=(()=>{
   const domains={${definitions}},owners=new Map(),memo=new Map(),memoStats={};
   // Domaines mémorisables : projections coûteuses relues sans changement entre deux décisions (marché entre clubs,
