@@ -742,7 +742,15 @@ func reception() -> void:
 	last.pressed.emit()
 	await settle()
 	check(lettre_texte() == unread,"Un message sélectionné reste lisible dans les non lus")
+	# #1581 : ouvrir un courrier le marque déjà lu ; il reste affiché sous « Non lus » jusqu'à ce qu'on quitte ce dossier.
+	# Le geste explicite devient : « Non lu » puis « Lu », puis retour dans « Non lus » où le message n'est plus.
 	app.find_child("InboxToggleRead", true, false).pressed.emit()
+	await settle()
+	app.find_child("InboxToggleRead", true, false).pressed.emit()
+	await settle()
+	app.find_child("InboxFolder0", true, false).pressed.emit()
+	await settle()
+	app.find_child("InboxFolder1", true, false).pressed.emit()
 	await settle()
 	list = app.find_child("InboxMessageRows", true, false)
 	list = await expand_threads()
