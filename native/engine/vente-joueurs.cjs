@@ -59,6 +59,9 @@ const venteGraine=()=>Number.isInteger(S?.careerVariation?.seed)?S.careerVariati
 const venteSemaine=()=>S.worldMode?.week??S.round;
 const venteJour=()=>typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.calendarToday==='function'&&CDWorldCareer.active(S)?CDWorldCareer.calendarToday(S):null;
 // v2 (calendrier-mutations.cjs, calFenetreAccords) : accords toujours différés jusqu'au changement de saison.
+// Date ÉCRITE dans une affaire, un accord ou un événement : pendant l'avant-saison, le jour de la barre (S.preseason.today) ; venteJour() donnerait
+// l'ouverture du calendrier (17 août). Ligne de journal sans marque vDate (nativeReglesDateJournal === 0) : ancien jour. venteJour() reste pour la logique.
+const jourEcrit=()=>{if(globalThis.nativeReglesDateJournal!==0&&typeof CDPreseason!=='undefined'&&typeof CDPreseason.pending==='function'){const t=CDPreseason.pending(S)?.today;if(typeof t==='string'&&t)return t;}return venteJour();};
 const venteFenetre=()=>(typeof calFenetreAccords==='function'?calFenetreAccords():null)||nativeVenteJoueurs.fenetre(venteJour(),venteReglages());
 const venteMinimum=()=>{const d=typeof nativeSystems!=='undefined'?nativeSystems.domain('interclubMarket'):null;return d&&typeof d.releasePolicy==='function'?d.releasePolicy(S).minimum:37;};
 const venteEuros=n=>nativeVenteJoueurs.euros(n);
@@ -78,7 +81,7 @@ const venteAccord=id=>venteEtat().accords.find(a=>a.playerId===id&&a.clubId===S.
 // bascule : exécuté au changement de saison (settleContracts, calendrier-mutations.cjs), plus à une clôture de semaine.
 const venteBasculeChamp=()=>typeof calFenetreAccords==='function'&&calFenetreAccords()?{bascule:true}:{};
 // Vente « bascule » (choisie ou imposée) : encaissée à la conclusion (venteEncaisser, décision de Léo du 20/11/2026).
-function venteNouvelAccord(champs){const st=venteEtat(true);st.seq++;const a={id:'accord-'+st.seq,clubId:S.club,conclu:venteJour()||'',...venteBasculeChamp(),...champs};st.accords.push(a);if(a.bascule&&a.sens!=='achat')venteEncaisser(a);return a;}
+function venteNouvelAccord(champs){const st=venteEtat(true);st.seq++;const a={id:'accord-'+st.seq,clubId:S.club,conclu:jourEcrit()||'',...venteBasculeChamp(),...champs};st.accords.push(a);if(a.bascule&&a.sens!=='achat')venteEncaisser(a);return a;}
 // Encaissement d'une vente du club joué à l'accord (le joueur part au 1er juillet) : caisse de l'acheteur débitée, ligne de
 // caisse, part rendue au budget de transferts de la saison en cours (vente choisie, a.rendu), prêt de l'actionnaire
 // remboursé (vente pour le prêt) ; le joueur ne prend pas sa retraite avant la fin de son nouveau contrat. a.paye = vrai.
@@ -173,7 +176,7 @@ economyWeek=function(){
  try{venteExecuterAccords();const r=economyWeekVenteV1.apply(this,arguments);venteSpontanee();if(typeof calOffresBascule==='function')calOffresBascule();if(typeof calSemaine==='function')calSemaine();return r;}finally{recruitmentNeeds=base;}
 };
 function venteEvenement(ev){
- const st=venteEtat(true);st.seq++;st.evenements.push({id:'vente-'+st.seq,date:venteJour()||'',...ev});
+ const st=venteEtat(true);st.seq++;st.evenements.push({id:'vente-'+st.seq,date:jourEcrit()||'',...ev});
  st.evenements=st.evenements.slice(-Math.max(1,venteReglages().accords.evenementsGardes));
 }
 // Exécution des accords arrivés à échéance (clôture de semaine, hors match) : garde d'effectif et moyens de l'acheteur

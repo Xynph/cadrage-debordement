@@ -186,7 +186,7 @@ function factory(){
   const seller=S.clubs[a.seller],buyer=S.clubs[a.clubId],player=seller&&buyer?seller.players.find(x=>x.id===a.playerId):null,joue=a.clubId===S.club;
   const st=S.venteJoueurs;st.seq++;
   const raison=player?'':'Le joueur ne fait plus partie de l’effectif de '+(seller?.name||a.vendeur)+'.';
-  st.evenements.push({id:'vente-'+st.seq,date:typeof venteJour==='function'?venteJour()||'':'',type:raison?'achat_annule':'achat_execute',raison,joueur:a.joueur,acheteur:a.vendeur,montant:a.fee,playerId:a.playerId,buyerId:a.seller});
+  st.evenements.push({id:'vente-'+st.seq,date:typeof jourEcrit==='function'?jourEcrit()||'':typeof venteJour==='function'?venteJour()||'':'',type:raison?'achat_annule':'achat_execute',raison,joueur:a.joueur,acheteur:a.vendeur,montant:a.fee,playerId:a.playerId,buyerId:a.seller});
   st.evenements=st.evenements.slice(-20);
   if(raison){
    if(seller)seller.cash-=a.fee;
@@ -218,7 +218,7 @@ function factory(){
    else if(places<=0)raison='Ton effectif professionnel est complet.';
    else if(buyer.cash-a.fee<400000)raison='La réserve de trésorerie de 400 000 € ne serait plus respectée après l’indemnité.';}
   const st=S.venteJoueurs;st.seq++;
-  const ev={id:'vente-'+st.seq,date:typeof venteJour==='function'?venteJour()||'':'',type:raison?'achat_annule':'achat_execute',raison,joueur:a.joueur,acheteur:a.vendeur,montant:a.fee,playerId:a.playerId,buyerId:a.seller};
+  const ev={id:'vente-'+st.seq,date:typeof jourEcrit==='function'?jourEcrit()||'':typeof venteJour==='function'?venteJour()||'':'',type:raison?'achat_annule':'achat_execute',raison,joueur:a.joueur,acheteur:a.vendeur,montant:a.fee,playerId:a.playerId,buyerId:a.seller};
   st.evenements.push(ev);st.evenements=st.evenements.slice(-20);
   if(raison){
    // Indemnité engagée rendue : à la saison de l'accord, ou à la saison qui commence si l'accord tombe à la bascule.
