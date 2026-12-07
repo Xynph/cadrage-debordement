@@ -1,0 +1,218 @@
+extends SceneTree
+## Compétitions › Statistiques (choix de Léo du 07/12/2026 : maquettes A, B, C en sous-onglets). Godot réel + worker réel,
+## carrière Monde.
+## 1. Première journée (rien joué) : trois sous-onglets sans erreur, états pauvres (pastilles), sans défilement.
+## 2. Après deux matchs : JOUEURS (trois classements, valeurs = projection du moteur, ton club surligné, colonne au choix,
+##    familles), CLUBS (nuage, paires d'axes, chiffres clés avec rang), SAISON (trajectoire = rang officiel, barres contre la
+##    moyenne, liste triable, « Mon club ») ; aucun défilement, aucun texte coupé, aux trois tailles ; clic sur un de nos
+##    joueurs → sa fiche.
+## CD_STATS_CAPTURES=<dossier> : captures stats-<vue>-<largeur>.png.
+const Flow = preload("helpers/contextual_flow.gd")
+const Stats = preload("res://ui/immersive08/competition_statistiques.gd")
+const TAILLES := [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]
+var app: Control
+var checks := 0
+var failures: Array[String] = []
+var captures := OS.get_environment("CD_STATS_CAPTURES")
+
+func _initialize() -> void: call_deferred("run")
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures.append(message)
+		printerr("FAIL: ", message)
+func settle(frames := 8) -> void:
+	for frame in frames: await process_frame
+func wait_worker(limit_ms := 90000) -> void:
+	var until := Time.get_ticks_msec() + limit_ms
+	while app.waiting and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	await settle()
+func found(id: String) -> Control: return app.find_child(id, true, false) as Control
+func press(id: String) -> bool:
+	var control := found(id) as Button
+	check(control != null and control.is_visible_in_tree() and not control.disabled, "Bouton présent · " + id)
+	if control == null: return false
+	control.pressed.emit()
+	await settle(12)
+	return true
+
+func coupes(racine: Node) -> Array:
+	var sortie: Array = []
+	if racine == null: return sortie
+	for n: Node in racine.find_children("*", "Label", true, false):
+		var l := n as Label
+		if not l.is_visible_in_tree() or l.text.is_empty() or l.autowrap_mode != TextServer.AUTOWRAP_OFF: continue
+		if l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x + 1.5: sortie.append(l.text)
+	return sortie
+
+func sans_defilement(contexte: String) -> void:
+	check(app.body.get_combined_minimum_size().y <= app.body_scroll.size.y + 1.0, contexte + " : page sans défilement (%d > %d)" % [app.body.get_combined_minimum_size().y, app.body_scroll.size.y])
+
+func capture(nom: String) -> void:
+	if captures.is_empty(): return
+	if is_instance_valid(app.coach):
+		if app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
+		app.coach.close()
+	await settle(20)
+	await create_timer(1.2).timeout
+	var image := root.get_texture().get_image()
+	if image != null: image.save_png(captures.path_join("stats-%s-%d.png" % [nom, image.get_width()]))
+
+func taille(v: Vector2i) -> void:
+	root.mode = Window.MODE_WINDOWED
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		root.borderless = true
+	root.size = v
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_size(v)
+		await create_timer(0.5).timeout
+	await settle(6)
+	app._render(false)
+	await settle(16)
+
+## Ouvre Compétitions › Statistiques sur la vue voulue et attend la projection du moteur.
+func ouvrir(vue: String) -> void:
+	app._clear_dialogs()
+	app.management_ui.erase("competition_page")
+	if not app.management_ui.get("competition") is Dictionary: app.management_ui.competition = {}
+	app.management_ui.competition.tab = "stats"
+	app.management_ui.competition.stats_vue = vue
+	app._navigate("Classements")
+	await settle(12)
+	await wait_worker()
+	await settle(12)
+
+func stats() -> Dictionary:
+	var s: Variant = app.model.get("competitionStats")
+	return s if s is Dictionary else {}
+
+func controle_page(contexte: String, racine_id: String) -> void:
+	sans_defilement(contexte)
+	var page := found("CarnetStandings")
+	check(coupes(page).is_empty(), contexte + " : aucun texte coupé (%s)" % str(coupes(page).slice(0, 6)))
+	check(found(racine_id) != null, contexte + " : bloc " + racine_id)
+
+# ---------------------------------------------------------------- 1. première journée
+
+func premiere_journee() -> void:
+	await ouvrir("joueurs")
+	var st := stats()
+	check(not st.is_empty() and bool(st.get("disponible", false)) and int(st.get("jouees", -1)) == 0, "Première journée : projection reçue, rien joué (%s)" % str(st.get("jouees")))
+	check(found("StatsVue_joueurs") != null and found("StatsVue_clubs") != null and found("StatsVue_saison") != null, "Trois sous-onglets")
+	check(found("StatsVide") != null, "Première journée : pastille d'état pauvre")
+	controle_page("J0 joueurs", "StatsClassements")
+	await press("StatsVue_clubs")
+	controle_page("J0 clubs", "StatsNuage")
+	await press("StatsVue_saison")
+	controle_page("J0 saison", "StatsTrajectoire")
+	check(found("StatsTrajectoireTrace") != null, "J0 : courbe posée sans point")
+
+# ---------------------------------------------------------------- 2. après deux matchs
+
+func joueurs() -> void:
+	var st := stats()
+	var liste: Array = st.get("joueurs", [])
+	check(liste.size() >= 50, "Joueurs mesurés : %d" % liste.size())
+	var etat: Dictionary = app.management_ui.competition
+	for i in 3:
+		var cle := str(etat.stats_colonnes[i])
+		var attendu := Stats.classement_joueurs(liste, cle, Stats._minimum_matchs(st))
+		var premiere := found("StatsJoueur_%d_0" % i)
+		check(premiere != null and not attendu.is_empty(), "Colonne %d (%s) : première ligne" % [i, cle])
+		if premiere == null or attendu.is_empty(): continue
+		var valeur := premiere.find_child("StatsValeur", true, false) as Label
+		check(valeur != null and valeur.text == Stats.texte_joueur(cle, attendu[0][1]), "Colonne %d : valeur du premier = moteur (%s / %s)" % [i, valeur.text if valeur else "?", Stats.texte_joueur(cle, attendu[0][1])])
+		var lignes := app.find_children("StatsJoueur_%d_*" % i, "Button", true, false)
+		check(lignes.size() >= mini(8, attendu.size()) - 1, "Colonne %d : %d lignes" % [i, lignes.size()])
+	# Ton club surligné : toute ligne d'un joueur du club porte la marque.
+	var nous: Array = app.find_children("StatsJoueur*", "Button", true, false).filter(func(b: Node) -> bool: return bool(b.get_meta("nous", false)))
+	check(nous.all(func(b: Node) -> bool: return b.find_child("StatsNous", false, false) != null), "Nos joueurs surlignés (%d)" % nous.size())
+	# Changer la statistique d'une colonne (menu) puis une famille.
+	var menu := app.find_child("StatsMenuColonne_1", true, false) as PopupMenu
+	check(menu != null and menu.item_count >= 15, "Menu de colonne : toutes les mesures (%d)" % (menu.item_count if menu else 0))
+	if menu != null:
+		var index := -1
+		for k in menu.item_count:
+			if menu.get_item_text(k) == "Franchissements": index = menu.get_item_id(k)
+		menu.id_pressed.emit(index)
+		await settle(16)
+		check(str(app.management_ui.competition.stats_colonnes[1]) == "franchissements" and str(found("StatsColonneChoix_1").get_meta("statistique")) == "franchissements", "Un clic : la colonne passe aux franchissements")
+	await press("StatsFamille_defense")
+	check(app.management_ui.competition.stats_colonnes == ["plaquages", "recuperations", "plaquagesManques"], "Famille Défense : trois colonnes")
+	await press("StatsFamille_attaque")
+
+func clubs() -> void:
+	await press("StatsVue_clubs")
+	var st := stats()
+	var nuage := app.find_children("StatsNuageClub_*", "Button", true, false)
+	check(nuage.size() == st.get("clubs", []).size(), "Nuage : un blason par club (%d / %d)" % [nuage.size(), st.get("clubs", []).size()])
+	check(found("StatsNuageNous") != null, "Nuage : ton club cerclé d'or")
+	for i in Stats.PAIRES.size():
+		await press("StatsPaire_%d" % i)
+		check(found("StatsNuage") != null and int(app.management_ui.competition.stats_paire) == i, "Paire d'axes %d" % i)
+	await press("StatsPaire_0")
+	var pour := found("StatsChiffre_pour")
+	var r := Stats.rang_club(st.clubs, app.model.club.id, "pour", 1)
+	check(pour != null and int(pour.get_meta("rang")) == int(r.rang) and int(r.rang) >= 1, "Chiffres clés : rang des points marqués (%s)" % str(r.rang))
+	check(found("StatsTop_points_0") != null, "Meilleurs joueurs")
+
+func saison() -> void:
+	await press("StatsVue_saison")
+	var st := stats()
+	var t: Array = st.get("trajectoires", {}).get(str(int(app.model.club.id)), [])
+	var row: Dictionary = {}
+	for l: Dictionary in app.model.leagues:
+		for c: Dictionary in l.get("rows", []):
+			if c.id == app.model.club.id and str(l.id) == str(st.league): row = c
+	check(not t.is_empty() and int(t[-1]) == int(row.get("rank", -1)), "Trajectoire : dernier rang = classement officiel (%s / %s)" % [str(t), str(row.get("rank"))])
+	check(found("StatsDomaine_pour") != null and found("StatsDomaine_pour").find_child("StatsMoyenne", true, false) != null, "Barres par domaine avec la moyenne de la ligue")
+	await press("StatsTri_plaquages")
+	var premiere := found("StatsListe_0")
+	var attendu := Stats.classement_joueurs(st.joueurs, "plaquages", 1)
+	check(premiere != null and (premiere.find_child("StatsValeur", true, false) as Label).text == Stats.texte_joueur("plaquages", attendu[0][1]), "Liste triée par plaquages")
+	await press("StatsMonClub")
+	var lignes := app.find_children("StatsListe_*", "Button", true, false)
+	check(not lignes.is_empty() and lignes.all(func(b: Node) -> bool: return bool(b.get_meta("nous", false))), "« Mon club » : seulement nos joueurs (%d)" % lignes.size())
+	# Clic sur un de nos joueurs : sa fiche.
+	var clic: Button = lignes[0] if not lignes.is_empty() else null
+	if clic != null:
+		clic.pressed.emit()
+		await settle(20)
+		check(app.route == "Effectif" and str(app.selected_player) != "", "Clic sur un de nos joueurs : sa fiche (%s)" % app.route)
+	await ouvrir("saison")
+	await press("StatsMonClub")
+
+func tailles() -> void:
+	for t: Vector2i in TAILLES:
+		await taille(t)
+		for v: Array in [["joueurs", "StatsClassements"], ["clubs", "StatsNuage"], ["saison", "StatsGrandeListe"]]:
+			await ouvrir(str(v[0]))
+			controle_page("%s %d" % [v[0], t.x], str(v[1]))
+			await capture(str(v[0]))
+
+func run() -> void:
+	root.size = Vector2i(1920, 1080)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
+	var until := Time.get_ticks_msec() + 60000
+	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
+	app.timer.stop()
+	check(await Flow.command_wait(app, self, check, "new_career", {"mode": "world-champ", "club": 0, "start": "premiers-clubs"}), "Carrière Monde créée")
+	if is_instance_valid(app.coach): app.coach.close()
+	if not captures.is_empty() and app.coach.profile != null: app.coach.profile.data.enabled = false
+	await premiere_journee()
+	for m in 2:
+		check(await Flow.play_to_result(app, self, check), "Match %d joué" % (m + 1))
+	check(await Flow.prepare_match_day(app, self, check), "Jour du match suivant")
+	await ouvrir("joueurs")
+	check(int(stats().get("jouees", 0)) >= 2, "Deux journées jouées (%s)" % str(stats().get("jouees")))
+	await joueurs()
+	await clubs()
+	await saison()
+	if not captures.is_empty(): await taille(TAILLES[0])
+	await tailles()
+	print("STATS_TABLEAUX %d controles, %d echec(s)" % [checks, failures.size()])
+	quit(1 if not failures.is_empty() else 0)

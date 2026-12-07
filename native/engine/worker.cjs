@@ -40,7 +40,7 @@ const {factory:internationalCallups}=require('./international-callups.cjs');
 const factsFile=path.join(__dirname,'player-real-facts.json');
 const playerFactsCatalogue=fs.existsSync(factsFile)?JSON.parse(fs.readFileSync(factsFile,'utf8')):{};
 const professionalDepth=require('./professional-depth.cjs');
-const epcrPreparation=require('./epcr-preparation.cjs'),clubPreview=require('./club-preview.cjs');
+const epcrPreparation=require('./epcr-preparation.cjs'),clubPreview=require('./club-preview.cjs'),statsCompetition=require('./stats-competition.cjs');
 const competitionEditor=require('./competition-editor.cjs');
 const leagueDetail=require('./league-detail.cjs');
 const defisDepart=require('./defis-depart.cjs');
@@ -101,6 +101,7 @@ COMMANDS.add('observe_player');
 COMMANDS.add('transfer_budget_extension');
 COMMANDS.add('league_benchmark');
 COMMANDS.add('club_preview');
+COMMANDS.add('competition_stats');
 COMMANDS.add('start_challenges');
 COMMANDS.add('restore_checkpoint');
 COMMANDS.add('remove_checkpoint');
@@ -1157,7 +1158,7 @@ function createBridge(options={}){
   // décision est alors écrite d'abord, comme avant.
   const COALESCING=new Set([...PRESS_PROGRESSION,'save','advance_until_event']);
   // Lectures pures (aucune écriture de la carrière) : elles gardent le texte des sections de la projection précédente.
-  const READ_ONLY=new Set(['snapshot','club_sheet','national_edition','epcr_preview','competition_editor_preview','club_preview','start_challenges']);
+  const READ_ONLY=new Set(['snapshot','club_sheet','national_edition','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats']);
   let pendingCommit=null,pendingFailure=null,coalescing=null,undoPending=false,warmPending=false;
   // Relevés différés de la mémoire de projection (state-versions.cjs, memoTextLater) : faits après la réponse, en
   // dernière étape de l'écriture différée ; abandonnés si une commande arrive avant.
@@ -1327,6 +1328,15 @@ function createBridge(options={}){
      const model=snapshotRaw();model.clubSheet=JSON.parse(run('JSON.stringify(nativeSystems.domain("clubSheet").sheet(nativePayload.club))'));model.clubSheet.palmares=clubPalmares.build({history:clubHistory[payload.club],archives:model.archives,clubId:payload.club,clubName:model.clubSheet.name});
      // La fiche est lue à part : même présentation que le modèle (noms, logos, compétitions du pack actif).
      model.clubSheet=packs.projectExtra(model.clubSheet);
+     return {id,ok:true,model:projectKnowledge(model)};
+    }
+    // Compétitions › Statistiques (lecture seule, rien n'est écrit) : native/engine/stats-competition.cjs.
+    if(command==='competition_stats'){
+     const voulu=statsCompetition.valider(payload);
+     if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
+     const priorPayload=ctx.nativePayload;ctx.nativePayload=voulu;
+     let brut;try{brut=JSON.parse(run(statsCompetition.VM_SOURCE));}finally{if(priorPayload===undefined)delete ctx.nativePayload;else ctx.nativePayload=priorPayload;}
+     const model=snapshotRaw();model.competitionStats=packs.projectExtra(brut);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Aperçu d'un club à la création (écran « Options de carrière ») : lecture seule, sans carrière requise,
