@@ -212,6 +212,10 @@ budget() {
     tests/selections-effets-simules.cjs) echo 1800s ;;
     # Conversations avec les joueurs (#1587, #1601) : carrière Monde, 75 s en local (même mesure sur main et sur la PR F2 #1608) ; 180 s dépassées deux fois en CI sur la PR #1608 (Suites 1/17, runner lent). Budget ≈ 5 fois ; contrôles inchangés.
     tests/conversations.cjs) echo 420s ;;
+    # Sélectionneur seul, été et nomination : ~64 s en local, coupée à 180 s (code 124) en CI (#1570, #1612), runner lent ; suite et mesures inchangées, budget ≈ 6 fois.
+    tests/selectionneur-seul-ete-nomination.cjs) echo 420s ;;
+    # Reprise Monde de secours (adaptation) et renvoi multiplex au sifflet : ~70 s et ~66 s en local, coupées à 180 s (code 124) en CI (#1570, #1608, #1612), runner lent ; suites et mesures inchangées, budget ≈ 6 fois.
+    tests/reprise-monde-secours-adaptation.cjs|tests/match-renvoi-multiplex-sifflet.cjs) echo 420s ;;
     # Mémoire des projections par domaine : trois carrières Monde successives (avec vérification, sans mémoire, avec), ~165 s en local chargé.
     tests/memo-projection-monde.cjs) echo 600s ;;
     # Stats réalistes de la fiche (4 journées Monde ; le défaut était 26 par erreur, d'où le dépassement de 900 s) : 285 s de CPU en local, ~5-7 min en CI.
