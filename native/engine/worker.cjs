@@ -785,12 +785,22 @@ function createBridge(options={}){
   // Palmarès connu dès le jour 1 (club-history.json) fusionné aux saisons archivées : club du manager et fiche club.
   // Écran Club > Histoire (histoire-club.cjs, docs/histoire-club-contrat.md) : salle des trophées et frise des saisons,
   // mémoire du club comprise (clubLife.memoireClub, memoire-club.cjs) ; noms de joueurs présentés comme le reste (pack).
+  // Saison close, pas encore passée : son résultat (titres, finales, rang) compte déjà au palmarès, avec la forme d'une
+  // saison archivée (le Monde ne l'archive qu'au passage). Lecture seule.
+  const saisonClose=model=>model.meta?.phase==='ended'&&!model.live;
+  const archivesAJour=model=>{
+   if(!saisonClose(model))return model.archives;
+   const annee=JSON.parse(run(`JSON.stringify((()=>{const w=S.worldMode,de=(o,k)=>Object.fromEntries(Object.entries(o||{}).map(([id,x])=>[id,x[k]]));return{season:S.season,champions:de(w.leagues,'champion'),finalists:de(w.leagues,'finalist'),europe:Object.fromEntries(Object.entries(w.europe||{}).map(([id,c])=>[id,{champion:c.champion,finalist:c.finalist}]))};})())`));
+   const league=(model.leagues||[]).find(l=>l?.id===model.meta.leagueId);
+   annee.standings=Array.isArray(league?.rows)?{[league.id]:league.rows.map(r=>r.id)}:{};
+   return {...model.archives,seasons:[...(model.archives?.seasons||[]),annee]};
+  };
   const attachHistoire=model=>{
    const id=model.club.id,league=(model.leagues||[]).find(l=>l?.id===model.meta.leagueId)??null;
    // Aucun rang tant que le championnat n'a pas commencé (ordre d'attente du classement).
    const commence=Array.isArray(league?.rows)&&league.rows.some(r=>r?.played>0);
    const h=histoireClub.build({palmares:model.club.palmares,history:clubHistory[id],archives:model.archives,memoire:model.clubLife?.memoireClub??null,clubId:id,season:model.meta.season,
-    courante:typeof model.meta.leagueId==='string'?{leagueId:model.meta.leagueId,rang:commence&&Number.isSafeInteger(model.club.rank)&&model.club.rank>0?model.club.rank:null,nbClubs:Array.isArray(league?.rows)?league.rows.length:null,titre:league?.champion?.id===id,finale:league?.finalist?.id===id}:null,
+    courante:typeof model.meta.leagueId==='string'?{leagueId:model.meta.leagueId,rang:commence&&Number.isSafeInteger(model.club.rank)&&model.club.rank>0?model.club.rank:null,nbClubs:Array.isArray(league?.rows)?league.rows.length:null,titre:league?.champion?.id===id,finale:league?.finalist?.id===id,terminee:saisonClose(model)}:null,
     identities:model.meta.competitionIdentities||{}});
    for(const s of h.saisons){if(s.capitaine)s.capitaine=packs.projectExtra(s.capitaine);if(s.marqueur)s.marqueur=packs.projectExtra(s.marqueur);}
    return h;
@@ -841,7 +851,7 @@ function createBridge(options={}){
    if(valeur.legendes)model.legendesClub=packs.projectExtra(valeur.legendes);
    if(valeur.devenus)model.devenusClub=packs.projectExtra(valeur.devenus);
   };
-  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubHistory[model.club.id],archives:model.archives,clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.meta?.mode==='world'){attachRecords(model);attachMemoireJoueurs(model);}if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);return model;};
+  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubHistory[model.club.id],archives:archivesAJour(model),clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.meta?.mode==='world'){attachRecords(model);attachMemoireJoueurs(model);}if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);return model;};
   // Réactivité (lot 19) : sections lourdes du modèle reprises d'une réponse à l'autre (projection-sections.cjs) et
   // versions des sections de la carrière à la place de leur texte pour la mémoire des domaines (state-versions.cjs).
   // CD_SECTIONS_PROJECTION=0 (ou projectionSections:false, ou sans mémoire des domaines) : projection complète d'avant.

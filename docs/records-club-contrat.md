@@ -10,6 +10,7 @@ recordsClub = {
   nation: "FRA"        // type "selection" : code de la sélection
   saison: "2028-29",   // saison en cours
   compteurs: { tombes:int, aPortee:int },
+  libelleTombes: "1 tombé avec toi",  // accordé (pluriel à partir de 2)
   records: [ {
     id: "matchs"|"essais"|"points"|"pointsSaison"|"essaisSaison"
        |"largeVictoire"|"affluence"|"pointsMarques"|"victoires"|"moinsEncaisses"|"affluenceMoyenne",
@@ -36,11 +37,15 @@ Règles :
 - Cumul : un joueur du jeu connu avant la carrière (même `id` dans un record ou une légende) ajoute ses chiffres de
   carrière pour le club à son total d'avant. Sinon il part de ses seuls chiffres de carrière (rien d'inventé).
   Points d'une saison inconnus (anciennes notes) : total de points inconnu, joueur ignoré pour les points.
+- Sans record vérifié (matchs, essais, points) : `arrivee` reste null ; la plus haute marque connue d'avant la carrière
+  (légendes, retraités compris) figure dans `aujourdhui` dès l'arrivée, `etat` "avant" tant que son détenteur la garde ;
+  "avecToi" seulement si un total de carrière la dépasse strictement. Aucun total connu : null.
 - `valeur` : `largeVictoire` = écart (`pour − contre`) ; égalité d'écart départagée par le plus de points marqués.
   Un record n'est battu que strictement.
 - `periode` : avant carrière, texte de la donnée (`"1999-2013"`, `"2019-"`, année civile `"2011"` pour une victoire ou
-  une affluence) ; carrière, saison `"2027-28"` ou, pour un total de joueur, `"2015-"` / `"2015-2029"` (début connu de
-  la légende sinon première saison de carrière ; fin vide si le joueur a joué la saison en cours non terminée).
+  une affluence) ; carrière, saison `"2027-28"` ou, pour un total de joueur, `"2015-"` / `"2015-2029"` (année d'arrivée
+  connue de la légende ou du record, sinon première saison de carrière pour un joueur inconnu avant ; null pour un joueur
+  d'avant carrière sans année connue ; fin vide s'il a joué la saison en cours non terminée).
 - `approche` : joueurs (matchs, essais, points) = meilleur joueur de l'effectif actuel hors tenant ; records de saison
   (joueurs, points marqués, victoires) = saison en cours si elle ne détient pas le record ; sinon null.
   `ratio` = valeur / record ; `aPortee` = ratio ≥ 0,8. `moinsEncaisses` et `affluenceMoyenne` ne comptent que les

@@ -189,7 +189,7 @@ static func _coach(app: Control, page: Control, carte: Control, data: Dictionary
 			fenetre.visible = true
 			(fenetre.find_child("ClubHistoryMovesClose", true, false) as Button).grab_focus())
 	var ligne := _ligne_club(app)
-	var chiffres := [["played", "Matchs", Charte.IVOIRE], ["won", "Victoires", Charte.GAIN], ["lost", "Défaites", Charte.PERTE]]
+	var chiffres := [["played", "Championnat", Charte.IVOIRE], ["won", "Victoires", Charte.GAIN], ["lost", "Défaites", Charte.PERTE]]
 	var w := (COACH_W - 32 - 16) / 3.0
 	for i in 3:
 		var case_ := D.rect(carte, Rect2(16 + i * (w + 8), 120, w, 46), Charte.PANNEAU_2, 12)
