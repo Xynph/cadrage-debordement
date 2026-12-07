@@ -309,7 +309,7 @@ func _actualiser_page() -> void:
 	retour.pressed.connect(fermer_page)
 	retour.set_meta("contextual_enabled", true)
 	C.style_bouton_lien(retour, 19, true)
-	retour.add_theme_font_size_override("font_size", roundi(16 * echelle))
+	retour.add_theme_font_size_override("font_size", maxi(12, roundi(16 * echelle)))
 	tete.add_child(retour)
 	if _page_sorte in ["reglages", "relecture"]:
 		var titre := _texte("RÉGLAGES" if _page_sorte == "reglages" else "RELIRE LES ACTIONS", Charte.TITRE_GRAS, Charte.IVOIRE)

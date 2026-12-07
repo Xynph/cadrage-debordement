@@ -110,7 +110,8 @@ func run() -> void:
 	await settle(30)
 	var between: Control = view.regie.between
 	var tailles: Array[Vector2i] = []
-	for t: String in (OS.get_environment("CD_PLANCHE_TAILLES") if not OS.get_environment("CD_PLANCHE_TAILLES").is_empty() else "2560x1440,1920x1080").split(","):
+	# 1280 × 720 aussi (consigne de Léo du 07/12/2026) : bandeau, classement, multiplex et Mon XV entiers en petite fenêtre.
+	for t: String in (OS.get_environment("CD_PLANCHE_TAILLES") if not OS.get_environment("CD_PLANCHE_TAILLES").is_empty() else "2560x1440,1920x1080,1280x720").split(","):
 		tailles.append(Vector2i(t.get_slice("x", 0).to_int(), t.get_slice("x", 1).to_int()))
 	for taille: Vector2i in tailles:
 		root.size = taille
