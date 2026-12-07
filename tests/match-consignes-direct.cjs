@@ -25,7 +25,7 @@ const CONSIGNES = {
 // (touche, ballon porté, mêlée) moins encore.
 const SUITE_MIN = {
   'piedJeu=moins': .4, 'piedJeu=plus': .4, 'relance=degager': .3, 'relance=relancer': .4, 'finDeMatch=montre': .8, 'finDeMatch=tout': .8,
-  'touche=sure': .25, 'touche=risquee': .4, 'maul=jamais': .2, 'maul=souvent': .25, 'melee=vite': .25, 'melee=pousser': .3
+  'touche=sure': .20, 'touche=risquee': .4, 'maul=jamais': .2, 'maul=souvent': .25, 'melee=vite': .25, 'melee=pousser': .3
 };
 const SUITE_DEFAUT = .4;
 
