@@ -1,12 +1,14 @@
-﻿<# Écran de conversation filmé dans le vrai jeu (bureau séparé, son coupé) : tools/ecrans-filmes/conversation.gd sur une carrière préparée par preparer-conversation.cjs. Paramètres : -Sortie, -Tailles (défaut 2560x1440,1280x720), -Choix, -Export. Code 0 si tout passe. #>
+﻿<# Écran de conversation filmé dans le vrai jeu (bureau séparé, son coupé) : tools/ecrans-filmes/conversation.gd sur une carrière préparée par preparer-conversation.cjs. Paramètres : -Sortie, -Tailles (défaut 2560x1440,1280x720), -Choix, -Discuter, -Staff adjoint,medical,preparateur (lot 4), -Export. Code 0 si tout passe. #>
 [CmdletBinding()]
 param(
   [string]$Sortie = '',
   [ValidatePattern('^\s*\d+x\d+(\s*,\s*\d+x\d+)*\s*$')][string]$Tailles = '2560x1440,1280x720',
   [string]$Choix = "0,1,0,0",
   [string]$Discuter = '',
+  # Lot 4 : entretien avec le staff (fiche + panneau) ; un ou plusieurs rôles séparés par des virgules.
+  [ValidatePattern('^((adjoint|medical|preparateur)(,(adjoint|medical|preparateur))*)?$')][string]$Staff = '',
   [string]$Export = '',
-  [ValidateRange(30, 14400)][int]$DureeMax = 900,
+  [ValidateRange(30, 14400)][int]$DureeMax = 900,
   [int]$Club = 102,
   [int]$Graine = 4242,
   [switch]$GarderCarriere,
@@ -63,6 +65,7 @@ try {
     '--log-file', (& $q (Join-Path $Sortie 'godot.log')), '--script', (& $q $outil), '--',
     '--sortie', (& $q $Sortie), '--export', (& $q $Export), '--tailles', $Tailles, '--choix', $Choix)
   if ($Discuter) { $arguments += @('--discuter', $Discuter) }
+  if ($Staff) { $arguments += @('--staff', $Staff) }
 
   # Démarrage, import et coup d'envoi en plus de -DureeMax (les captures s'arrêtent seules à -DureeMax).
   $bilan = Invoke-GodotSurBureauCache -Godot $Godot -Arguments $arguments -Sortie $Sortie -Prefixe 'EcransFilmes' -LimiteSecondes ($DureeMax + 600)
