@@ -220,7 +220,7 @@ func _onglets() -> void:
 		var onglet := _lien(self, Rect2(x, y, largeur, 44), VUES[i], func():
 			state.immersive_tab = i
 			state.erase("plan_fenetre")
-			state.sort = ["Poste","Condition","Échéance","Potentiel","Poste"][i]
+			state.sort = ["Poste","Condition","Échéance","Potentiel","Poste","Poste"][i]
 			state.descending = i in [1,3]
 			app.roster_sort = state.sort
 			app._render(), "RosterTab" + str(i), Charte.IVOIRE if i == courant else Charte.IVOIRE_2, 19.0, HORIZONTAL_ALIGNMENT_CENTER)
@@ -257,7 +257,7 @@ func _planificateur() -> bool:
 func _onglet_suivant() -> void:
 	var i := (int(state.get("immersive_tab", 0)) + 1) % VUES.size()
 	state.immersive_tab = i
-	state.sort = ["Poste","Condition","Échéance","Potentiel","Poste"][i]
+	state.sort = ["Poste","Condition","Échéance","Potentiel","Poste","Poste"][i]
 	state.descending = i in [1,3]
 	app.roster_sort = state.sort
 	app._render()
