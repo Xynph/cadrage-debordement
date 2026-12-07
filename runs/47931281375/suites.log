@@ -1,0 +1,495 @@
+::group::tests/fiche-club-monde.cjs
+fiche club : 3 feuilles pour le club 7, compteurs 29184 o (0.11 % de l'état, 24.5 Mio)
+TAP version 13
+# Subtest: XV le plus fréquent : feuilles connues, déterministe, format compact validé
+ok 1 - XV le plus fréquent : feuilles connues, déterministe, format compact validé
+  ---
+  duration_ms: 6.436607
+  type: 'test'
+  ...
+# Subtest: Dernier XV aligné : quinze jetons par club, relu sur l’effectif actuel, validé
+ok 2 - Dernier XV aligné : quinze jetons par club, relu sur l’effectif actuel, validé
+  ---
+  duration_ms: 0.847564
+  type: 'test'
+  ...
+# Subtest: Points forts / faibles : chaque indicateur comparé à la moyenne du championnat
+ok 3 - Points forts / faibles : chaque indicateur comparé à la moyenne du championnat
+  ---
+  duration_ms: 1.035184
+  type: 'test'
+  ...
+# Subtest: Fiche club en carrière Monde : feuilles réelles, XV type recalculé, lecture seule, ancienne sauvegarde, clubs suivis
+ok 4 - Fiche club en carrière Monde : feuilles réelles, XV type recalculé, lecture seule, ancienne sauvegarde, clubs suivis
+  ---
+  duration_ms: 91254.424593
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91269.676983
+CD_CPU_PROFILE suite=tests/fiche-club-monde.cjs user_s=103.15 system_s=5.80 wall_s=91.37 cpu_pct=119% max_rss_kb=2812140
+PASS tests/fiche-club-monde.cjs (91 s)
+::endgroup::
+::group::tests/fiche-club-identite.cjs
+TAP version 13
+# Subtest: Fiche club : identité des joueurs (nationalité, sélections, taille, poids) = faits du joueur
+ok 1 - Fiche club : identité des joueurs (nationalité, sélections, taille, poids) = faits du joueur
+  ---
+  duration_ms: 12812.119472
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12817.773407
+CD_CPU_PROFILE suite=tests/fiche-club-identite.cjs user_s=15.62 system_s=0.97 wall_s=12.89 cpu_pct=128% max_rss_kb=1442752
+PASS tests/fiche-club-identite.cjs (13 s)
+::endgroup::
+::group::tests/rapport-adverse-monde.cjs
+TAP version 13
+# Subtest: Rapport adverse : essais détaillés dans l’historique, fiche du club, sauvegarde et ancienne sauvegarde
+ok 1 - Rapport adverse : essais détaillés dans l’historique, fiche du club, sauvegarde et ancienne sauvegarde
+  ---
+  duration_ms: 123276.08387
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123282.601083
+CD_CPU_PROFILE suite=tests/rapport-adverse-monde.cjs user_s=144.22 system_s=7.78 wall_s=123.67 cpu_pct=122% max_rss_kb=3630320
+PASS tests/rapport-adverse-monde.cjs (124 s)
+::endgroup::
+::group::tests/club-palmares.cjs
+TAP version 13
+# Subtest: Fusion : titres connus + titre de carrière, finales et rangs, tri déterministe
+ok 1 - Fusion : titres connus + titre de carrière, finales et rangs, tri déterministe
+  ---
+  duration_ms: 7.730997
+  type: 'test'
+  ...
+# Subtest: Club sans historique : état vide en langage de club, jamais « 0 »
+ok 2 - Club sans historique : état vide en langage de club, jamais « 0 »
+  ---
+  duration_ms: 0.336561
+  type: 'test'
+  ...
+# Subtest: Aucune prose du fichier d’historique n’est reprise (présentation à noms réels exclue)
+ok 3 - Aucune prose du fichier d’historique n’est reprise (présentation à noms réels exclue)
+  ---
+  duration_ms: 1.969632
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : un club connu a un palmarès dès le jour 1, un club sans historique un état vide propre
+ok 4 - Carrière Monde : un club connu a un palmarès dès le jour 1, un club sans historique un état vide propre
+  ---
+  duration_ms: 12773.439874
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12791.814779
+CD_CPU_PROFILE suite=tests/club-palmares.cjs user_s=15.67 system_s=0.98 wall_s=12.86 cpu_pct=129% max_rss_kb=1445644
+PASS tests/club-palmares.cjs (13 s)
+::endgroup::
+::group::tests/confrontations-archivees-monde.cjs
+TAP version 13
+# Subtest: La fiche conserve les dix duels archivés à la rentrée en saison 6
+    # Subtest: depuis le club de départ
+    ok 1 - depuis le club de départ
+      ---
+      duration_ms: 272.848582
+      type: 'test'
+      ...
+    # Subtest: depuis le club adverse
+    ok 2 - depuis le club adverse
+      ---
+      duration_ms: 288.905225
+      type: 'test'
+      ...
+    # Subtest: sans cumul interclubs, la fiche reste lisible et reprend les matchs disponibles
+    ok 3 - sans cumul interclubs, la fiche reste lisible et reprend les matchs disponibles
+      ---
+      duration_ms: 274.044803
+      type: 'test'
+      ...
+    1..3
+ok 1 - La fiche conserve les dix duels archivés à la rentrée en saison 6
+  ---
+  duration_ms: 13016.990124
+  type: 'test'
+  ...
+1..1
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13022.186495
+CD_CPU_PROFILE suite=tests/confrontations-archivees-monde.cjs user_s=16.17 system_s=0.95 wall_s=13.34 cpu_pct=128% max_rss_kb=1447708
+PASS tests/confrontations-archivees-monde.cjs (13 s)
+::endgroup::
+::group::tests/pack-entraineur-portrait-nom.cjs
+TAP version 13
+# Subtest: Portrait d’un entraîneur désigné par son nom en Monde
+    # Subtest: La fiche du titulaire retrouve les octets du portrait après installation
+    ok 1 - La fiche du titulaire retrouve les octets du portrait après installation
+      ---
+      duration_ms: 5967.814568
+      type: 'test'
+      ...
+    # Subtest: L’import refuse les désignations et les médias invalides
+    ok 2 - L’import refuse les désignations et les médias invalides
+      ---
+      duration_ms: 1123.039202
+      type: 'test'
+      ...
+    1..2
+ok 1 - Portrait d’un entraîneur désigné par son nom en Monde
+  ---
+  duration_ms: 14637.40703
+  type: 'test'
+  ...
+1..1
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14644.006697
+CD_CPU_PROFILE suite=tests/pack-entraineur-portrait-nom.cjs user_s=18.60 system_s=0.86 wall_s=14.96 cpu_pct=130% max_rss_kb=1063000
+PASS tests/pack-entraineur-portrait-nom.cjs (15 s)
+::endgroup::
+::group::tests/godot-fiche-club.cjs
+Fiche club (Godot) : 1080p {"effectif":58,"effectif_textes":212,"rapport_essais":11,"rapport_textes":139,"stats_textes":178,"vue_textes":132,"xv":15,"xv_textes":139} · 720p {"effectif":58,"effectif_textes":212,"rapport_essais":11,"rapport_textes":139,"stats_textes":178,"vue_textes":132,"xv":15,"xv_textes":139}
+TAP version 13
+# Subtest: Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+ok 1 - Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+  ---
+  duration_ms: 184152.871685
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 184159.44151
+CD_CPU_PROFILE suite=tests/godot-fiche-club.cjs user_s=344.16 system_s=10.95 wall_s=184.51 cpu_pct=192% max_rss_kb=2802988
+PASS tests/godot-fiche-club.cjs (185 s)
+::endgroup::
+::group::tests/godot-fiche-club-identite.cjs
+1280x720 : {"identite":false,"lignes":58,"nationalites":58,"route_joueur":"Recrutement","selections":58}
+2560x1440 : {"identite":false,"lignes":58,"nationalites":58,"route_joueur":"Recrutement","selections":58}
+TAP version 13
+# Subtest: Fiche club (Godot, Monde) : nationalité et sélections dans l’Effectif, dossier du joueur
+ok 1 - Fiche club (Godot, Monde) : nationalité et sélections dans l’Effectif, dossier du joueur
+  ---
+  duration_ms: 56589.722913
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56594.43402
+CD_CPU_PROFILE suite=tests/godot-fiche-club-identite.cjs user_s=145.35 system_s=3.65 wall_s=56.90 cpu_pct=261% max_rss_kb=1115944
+PASS tests/godot-fiche-club-identite.cjs (57 s)
+::endgroup::
+::group::tests/godot-fiches-limites.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+FICHES LIMITES : 107 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+ok 1 - Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+  ---
+  duration_ms: 79447.223558
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79452.726453
+CD_CPU_PROFILE suite=tests/godot-fiches-limites.cjs user_s=99.89 system_s=5.66 wall_s=79.47 cpu_pct=132% max_rss_kb=1996288
+PASS tests/godot-fiches-limites.cjs (79 s)
+::endgroup::
+::group::tests/godot-retouches-coherence.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE fiche_club
+PHASE gabi
+PHASE finances
+PHASE calendrier
+INFO : aucune absence dans le mois courant (pas de marqueur à mesurer)
+PHASE delegation_a_22
+DIAG import : vacant=17 next=true jour=2026-08-21 reduced={ "size": 22.0, "vacantNumber": 17.0 } valid=false
+RETOUCHES COHERENCE 189 controles, 0 echec
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-retouches-coherence.cjs user_s=82.67 system_s=7.79 wall_s=77.47 cpu_pct=116% max_rss_kb=2721224
+PASS tests/godot-retouches-coherence.cjs (78 s)
+::endgroup::
+::group::tests/godot-sante-financiere.cjs
+Santé financière (Godot) : {"clubs":16,"controles":28,"failures":[]} · moteur : [[22,"saine","entreprise",3],[19,"saine","entreprise",3],[29,"saine","entreprise",3],[15,"saine","association",3],[16,"saine","entreprise",3],[21,"correcte","mecene",3],[26,"correcte","mecene",3],[25,"correcte","association",3],[27,"correcte","entreprise",3],[23,"correcte","entreprise",3],[17,"correcte","entreprise",3],[28,"correcte","association",3],[20,"correcte","mecene",3],[24,"correcte","association",3],[14,"correcte","mecene",3],[18,"correcte","mecene",3]]
+Captures : /tmp/tmp.sTbePIXEe8/suite.fNtWil/rl27-sante-captures-xrlkEK
+TAP version 13
+# Subtest: Santé financière : classement financier et fiche club dans le vrai jeu
+ok 1 - Santé financière : classement financier et fiche club dans le vrai jeu
+  ---
+  duration_ms: 26747.296169
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26751.88384
+CD_CPU_PROFILE suite=tests/godot-sante-financiere.cjs user_s=30.97 system_s=1.96 wall_s=27.08 cpu_pct=121% max_rss_kb=1616676
+PASS tests/godot-sante-financiere.cjs (27 s)
+::endgroup::
+::group::tests/godot-analysis-club-graphics.cjs
+TAP version 13
+# Subtest: Analyse, Club et Bureau graphiques : résultat réel, lecteurs et retours exacts en 1440p
+ok 1 - Analyse, Club et Bureau graphiques : résultat réel, lecteurs et retours exacts en 1440p # SKIP Recette graphique opt-in : CD_ANALYSIS_CLUB_GRAPHICS=1
+  ---
+  duration_ms: 0.491222
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 5.499306
+CD_CPU_PROFILE suite=tests/godot-analysis-club-graphics.cjs user_s=0.02 system_s=0.00 wall_s=0.03 cpu_pct=100% max_rss_kb=50592
+PASS tests/godot-analysis-club-graphics.cjs (0 s)
+::endgroup::
+::group::tests/godot-reactivite-interface.cjs
+REACTIVITE mesures {"affichage_optimiste_ms":{"mediane":18.976,"valeurs":[19.099,19.293,18.976,18.957,18.061,17.952]},"decision_hors_moteur_ms":{"max":2.202,"mediane":2.05,"valeurs":[2.162,2.202,2.05,1.61,1.913,1.445]},"decision_rendu_ms":{"mediane":21.898,"valeurs":[24.313,21.898,20.349,22.281,21.507,21.732]},"fiche_club_retour_ms":38.276,"sauvegarde_rendu_ms":{"apres":[12.907,11.064,15.162,13.458,10.982,13.123,12.341,10.805,10.404,9.384],"apres_mediane":12.341,"avant":[63.26,130.863,158.065,74.876,66.318,110.528,48.959,153.977,128.787,34.832],"avant_mediane":110.528},"suivi_club_rendus":{"apres":0,"avant":6}}
+TAP version 13
+# Subtest: Réactivité : décision affichée dès le clic, < 150 ms hors moteur, refus annulé, fiche club sans aller-retour, écran gardé si rien de lu n’a changé
+ok 1 - Réactivité : décision affichée dès le clic, < 150 ms hors moteur, refus annulé, fiche club sans aller-retour, écran gardé si rien de lu n’a changé
+  ---
+  duration_ms: 49190.685923
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49195.915869
+CD_CPU_PROFILE suite=tests/godot-reactivite-interface.cjs user_s=55.44 system_s=3.99 wall_s=49.22 cpu_pct=120% max_rss_kb=1733892
+PASS tests/godot-reactivite-interface.cjs (49 s)
+::endgroup::
+::group::tests/godot-lettre-centree.cjs
+LETTRE_ECART Banc d'essai @ densité 0.5 : 234 lettres, 0 hors tolérance, dy max -0.25 px, dx max +0.25 px, dy moyen +0.02 px, pire 1.8 % du rond (« E »), rond 11.6-35.4 px
+LETTRE_ECART Banc d'essai @ densité 0.75 : 234 lettres, 0 hors tolérance, dy max -0.25 px, dx max -0.25 px, dy moyen -0.02 px, pire 1.2 % du rond (« E »), rond 17.6-52.5 px
+LETTRE_ECART Banc d'essai @ densité 1.0 : 234 lettres, 0 hors tolérance, dy max +0.25 px, dx max +0.26 px, dy moyen -0.01 px, pire 1.1 % du rond (« C- »), rond 23.5-70.5 px
+LETTRE_ECART Carte joueur @ 1280x720 : 5 lettres, 0 hors tolérance, dy max +0.20 px, dx max -0.21 px, dy moyen +0.05 px, pire 1.8 % du rond (« E »), rond 11.6-18.0 px
+LETTRE_ECART Carte joueur @ 1920x1080 : 5 lettres, 0 hors tolérance, dy max +0.21 px, dx max -0.21 px, dy moyen +0.04 px, pire 1.1 % du rond (« E »), rond 17.9-26.8 px
+LETTRE_ECART Carte joueur @ 2560x1440 : 5 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.01 px, pire 0.7 % du rond (« B »), rond 24.7-35.5 px
+LETTRE_ECART Composition @ 1280x720 : 32 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen +0.02 px, pire 1.0 % du rond (« E- »), rond 15.3-19.9 px
+LETTRE_ECART Composition @ 1920x1080 : 28 lettres, 0 hors tolérance, dy max -0.24 px, dx max -0.24 px, dy moyen -0.07 px, pire 1.1 % du rond (« E+ »), rond 22.9-23.9 px
+LETTRE_ECART Composition @ 2560x1440 : 28 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen +0.03 px, pire 0.7 % du rond (« C- »), rond 30.8-31.6 px
+LETTRE_ECART Composition banc @ 1280x720 : 8 lettres, 0 hors tolérance, dy max +0.14 px, dx max -0.14 px, dy moyen +0.03 px, pire 0.7 % du rond (« C- »), rond 19.3-19.7 px
+LETTRE_ECART Composition banc @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen +0.03 px, pire 1.1 % du rond (« C- »), rond 22.9-23.9 px
+LETTRE_ECART Composition banc @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen +0.04 px, pire 0.7 % du rond (« C- »), rond 30.8-31.6 px
+LETTRE_ECART Composition terrain @ 1280x720 : 15 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.07 px, pire 1.0 % du rond (« D »), rond 23.0-23.9 px
+LETTRE_ECART Composition terrain @ 1920x1080 : 15 lettres, 0 hors tolérance, dy max -0.21 px, dx max +0.21 px, dy moyen +0.01 px, pire 0.6 % du rond (« D+ »), rond 34.4-35.9 px
+LETTRE_ECART Composition terrain @ 2560x1440 : 15 lettres, 0 hors tolérance, dy max -0.22 px, dx max +0.23 px, dy moyen +0.04 px, pire 0.5 % du rond (« S »), rond 46.4-47.2 px
+LETTRE_ECART Effectif @ 1280x720 : 36 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen +0.02 px, pire 1.2 % du rond (« E- »), rond 15.3-16.0 px
+LETTRE_ECART Effectif @ 1920x1080 : 72 lettres, 0 hors tolérance, dy max -0.24 px, dx max -0.24 px, dy moyen -0.05 px, pire 1.1 % du rond (« E+ »), rond 22.9-23.9 px
+LETTRE_ECART Effectif @ 2560x1440 : 72 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen +0.05 px, pire 0.7 % du rond (« C- »), rond 30.8-31.6 px
+LETTRE_ECART Fiche club effectif @ 1280x720 : 40 lettres, 0 hors tolérance, dy max +0.15 px, dx max -0.15 px, dy moyen +0.03 px, pire 0.9 % du rond (« E+ »), rond 15.6-17.5 px
+LETTRE_ECART Fiche club effectif @ 1920x1080 : 40 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.23 px, dy moyen -0.07 px, pire 1.0 % du rond (« B- »), rond 24.0-24.8 px
+LETTRE_ECART Fiche club effectif @ 2560x1440 : 40 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.13 px, pire 0.7 % du rond (« D »), rond 32.2-34.0 px
+LETTRE_ECART Fiche joueur @ 1280x720 : 8 lettres, 0 hors tolérance, dy max +0.14 px, dx max -0.14 px, dy moyen +0.06 px, pire 1.1 % du rond (« C- »), rond 13.4-31.2 px
+LETTRE_ECART Fiche joueur @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.23 px, dy moyen -0.13 px, pire 1.1 % du rond (« C+ »), rond 21.5-47.1 px
+LETTRE_ECART Fiche joueur @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.01 px, pire 0.6 % du rond (« C »), rond 27.9-63.3 px
+LETTRE_ECART Match · banc @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.10 px, pire 1.1 % du rond (« C+ »), rond 21.6-22.5 px
+LETTRE_ECART Match · banc @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen +0.04 px, pire 0.7 % du rond (« C- »), rond 33.6-34.5 px
+LETTRE_ECART Match · banc @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.25 px, dy moyen -0.03 px, pire 0.6 % du rond (« D »), rond 44.1-45.8 px
+LETTRE_ECART Match · banc incertain @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.10 px, pire 1.1 % du rond (« C+ »), rond 21.6-22.5 px
+LETTRE_ECART Match · banc incertain @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen +0.04 px, pire 0.7 % du rond (« C- »), rond 33.6-34.5 px
+LETTRE_ECART Match · banc incertain @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.25 px, dy moyen -0.03 px, pire 0.6 % du rond (« D »), rond 44.1-45.8 px
+LETTRE_ECART Match · médaillons @ 1280x720 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 22.4-22.4 px
+LETTRE_ECART Match · médaillons @ 1920x1080 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 33.6-33.6 px
+LETTRE_ECART Match · médaillons @ 2560x1440 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 44.8-44.8 px
+LETTRE_ECART Mini-fiche @ 1280x720 : 2 lettres, 0 hors tolérance, dy max +0.13 px, dx max -0.13 px, dy moyen +0.07 px, pire 0.5 % du rond (« C+ »), rond 14.0-27.7 px
+LETTRE_ECART Mini-fiche @ 1920x1080 : 2 lettres, 0 hors tolérance, dy max -0.20 px, dx max +0.20 px, dy moyen -0.09 px, pire 0.5 % du rond (« C+ »), rond 22.0-41.4 px
+LETTRE_ECART Mini-fiche @ 2560x1440 : 2 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen -0.08 px, pire 0.3 % du rond (« C+ »), rond 28.0-54.4 px
+Lettre centrée (Godot) : 2529 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+ok 1 - Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+  ---
+  duration_ms: 139922.147355
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139928.729931
+CD_CPU_PROFILE suite=tests/godot-lettre-centree.cjs user_s=149.34 system_s=11.88 wall_s=140.29 cpu_pct=114% max_rss_kb=2784840
+PASS tests/godot-lettre-centree.cjs (140 s)
+::endgroup::
+::group::tests/godot-reader-history.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READER HISTORY : 27 contrôles ; 0 échec(s)
+Preuves historique lecteurs : /tmp/tmp.sTbePIXEe8/suite.Meyndi/cd-reader-history-qXD221
+TAP version 13
+# Subtest: Lecteurs natifs : fenêtres exactes, chaîne modale et retour sans mutation
+ok 1 - Lecteurs natifs : fenêtres exactes, chaîne modale et retour sans mutation
+  ---
+  duration_ms: 91529.924973
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91534.399296
+CD_CPU_PROFILE suite=tests/godot-reader-history.cjs user_s=99.64 system_s=9.23 wall_s=91.55 cpu_pct=118% max_rss_kb=2714600
+PASS tests/godot-reader-history.cjs (92 s)
+::endgroup::
+::group::tests/godot-phrases-lot10.cjs
+Destinations :
+ManagerCareerFragiles1 -> Recrutement
+ManagerCareerMasse1 -> Finances
+ManagerCareerSemaines1 -> Finances
+ManagerCareerFragiles2 -> Recrutement
+ManagerCareerMasse2 -> Finances
+ManagerCareerSemaines2 -> Finances
+ManagerCareerFragiles3 -> Recrutement
+ManagerCareerMasse3 -> Finances
+ManagerCareerSemaines3 -> Finances
+ManagerRecruitmentLien -> Recrutement
+Vitrine 1280x720 : 4 colonnes
+Vitrine 1920x1080 : 4 colonnes
+VitrineCompte -> Classements
+VitrineReputation -> Classements
+VitrineSemaines -> Calendrier
+VitrineClub_1 -> Fiche club
+VitrineClub_2 -> Fiche club
+VitrineClub_3 -> Fiche club
+VitrineClub_76 -> Fiche club
+VitrineClub_4 -> Fiche club
+VitrineClub_7 -> Fiche club
+VitrineClub_0 -> Fiche club
+VitrineClub_10 -> Fiche club
+Prise de poste -> petite fenêtre (Échap, ✕, clic à côté)
+Écho -> petite fenêtre
+Pastille « Consigne locale » -> plan principal
+Ligne de phase arrêtée -> choix retenu
+PlaybookAdviceZones -> onglet 0
+PlaybookAdvicePhases -> onglet 1
+Contrôles : 1532
+TAP version 13
+# Subtest: Lot 10 : écrans sans phrases d’aide, chaque pièce cliquable
+ok 1 - Lot 10 : écrans sans phrases d’aide, chaque pièce cliquable
+  ---
+  duration_ms: 64739.162067
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64744.462555
+CD_CPU_PROFILE suite=tests/godot-phrases-lot10.cjs user_s=75.75 system_s=3.10 wall_s=64.77 cpu_pct=121% max_rss_kb=1832324
+PASS tests/godot-phrases-lot10.cjs (65 s)
+::endgroup::
+::group::tests/godot-clic-pendant-attente.cjs
+Destinations :
+attente provoquée : true, carte : true
+après la réponse : Fiche club
+Contrôles : 17
+TAP version 13
+# Subtest: Clic pendant l’attente du moteur : la fiche cliquée s’ouvre à la réponse
+ok 1 - Clic pendant l’attente du moteur : la fiche cliquée s’ouvre à la réponse
+  ---
+  duration_ms: 30028.856612
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30034.150242
+CD_CPU_PROFILE suite=tests/godot-clic-pendant-attente.cjs user_s=36.07 system_s=1.50 wall_s=30.06 cpu_pct=125% max_rss_kb=1504840
+PASS tests/godot-clic-pendant-attente.cjs (30 s)
+::endgroup::
+::group::tests/godot-apres-match-jeu.cjs
