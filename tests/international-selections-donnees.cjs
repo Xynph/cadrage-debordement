@@ -123,15 +123,26 @@ test('postes de sélectionneur : statuts, salaires, offres reçues, poste occup�
   const before = JSON.stringify(ctx.S.national);
   assert.throws(() => native.command('national_take_job', { role: 'dual', nation: occupied.nation, confirmed: true }), /occupé/);
   assert.equal(JSON.stringify(ctx.S.national), before);
+  // Candidatures (07/12/2026) : un poste libre ne se prend plus sans offre ; on y postule.
   const open = jobs.find(job => job.status !== 'en_place');
   if (open) {
-    native.command('national_take_job', { role: 'dual', nation: open.nation, confirmed: true });
-    assert.equal(ctx.S.national.role.nation, open.nation);
+    assert.throws(() => native.command('national_take_job', { role: 'dual', nation: open.nation, confirmed: true }), /offre de la sélection est nécessaire/);
+    assert.equal(JSON.stringify(ctx.S.national), before);
+    native.command('national_apply', { nation: open.nation });
+    assert.equal(ctx.S.national.candidatures?.length, 1);
+    assert.equal(ctx.S.national.candidatures[0].nation, open.nation);
+    assert.ok(!ctx.S.national.role?.nation);
   }
   // La réputation du manager vient du profil de mobilité quand il existe.
   const famous = harness({ extra: { managerMobilityProfile: () => 97 } }).model.international;
   assert.equal(famous.managerReputation, 97);
   assert.ok(famous.jobs.filter(job => job.offerReceived).length >= jobs.filter(job => job.offerReceived).length);
+  // Plus réputé, chances au moins égales sur chaque poste libre.
+  const rang = chance => ['faibles', 'moyennes', 'elevees'].indexOf(chance);
+  for (const job of jobs.filter(item => item.chance !== null)) {
+    const autre = famous.jobs.find(item => item.nation === job.nation);
+    if (autre?.chance) assert.ok(rang(autre.chance) >= rang(job.chance), job.nation);
+  }
 });
 
 test('déterminisme : même graine, mêmes valeurs ; fonctions pures sans Math.random', () => {

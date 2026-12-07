@@ -11,7 +11,7 @@ const player = { id: 'lnr:hook', name: 'Joueur de référence', pos: 'Talonneur'
 const facts = { nations: { FRA: ['France', 'fr'] }, players: { [player.id]: { seniorNation: 'FRA', seniorCaps: 5 } } };
 const dateAfter = date => new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
 
-function bridge({ date = '2027-01-30', opening = '2027-08-16', phase = 'league', profile, players = [player], facts: known = facts } = {}) {
+function bridge({ date = '2027-01-30', opening = '2027-08-16', phase = 'league', profile, players = [player], facts: known = facts, ancien = false, posteDirect = false } = {}) {
  const ctx = vm.createContext({
   S: { club: 0, clubs: [{ id: 0, players }], phase, worldMode: { day: 0 }, ...(profile ? { national: profile } : {}) },
   CDWorldCareer: { active: () => true, calendarToday: () => date, nextOpening: () => opening },
@@ -20,7 +20,9 @@ function bridge({ date = '2027-01-30', opening = '2027-08-16', phase = 'league',
   // the full worker; aptitude calculations have their own engine suites.
   nativePositionAptitudes: { project: p => Object.fromEntries(['primaryPosition','primaryPositions','secondaryPositions','positionRatings','qualifiedFrontRowPositions'].map(key=>[key,p[key]])) },
  });
- const international = createNativeInternational(source => vm.runInContext(source, ctx), ctx, known, true);
+ // Parties d'avant le 07/12/2026 (journal sans marque « offresSelections ») : offres d'office, rejouées comme avant.
+ if (ancien) ctx.nativeAncienOffresSelections = true;
+ const international = createNativeInternational(source => vm.runInContext(source, ctx), ctx, known, true, undefined, { posteDirect });
  international.initialize(42, { nationalRole: 'dual', nation: 'FRA' });
  return {
   read: international.read,
@@ -35,6 +37,7 @@ function bridge({ date = '2027-01-30', opening = '2027-08-16', phase = 'league',
   },
   play(fixture) { international.command('national_play_match', { fromDate: fixture.date, fixtureId: fixture.id }); },
   take(nation, role, offerId) { international.command('national_take_job', { nation, role, offerId, confirmed: true }); },
+  apply(nation) { international.command('national_apply', { nation }); },
   checkSeason: international.checkSeason,
  };
 }
@@ -148,9 +151,22 @@ test('one call-up wave with several nations produces a single club mail listing 
  assert.equal(released[0].nation, undefined, 'plusieurs sélections : pas de pays unique');
 });
 
+// Candidatures (07/12/2026) : les offres d'office ne restent que pour les parties d'avant (mode « ancien ») ; en partie
+// neuve, on postule à chaque poste libre 22 jours avant la date du test et les réponses favorables arrivent en offres.
+// Chaque contrôle d'offre ci-dessous tourne dans les deux modes, avec les mêmes assertions.
+const MODES = ['ancien', 'candidature'];
+function avecOffres(mode, options = {}) {
+ if (mode === 'ancien' || options.profile) return bridge({ ...options, ancien: mode === 'ancien' });
+ const cible = options.date ?? '2027-01-30';
+ const b = bridge({ ...options, date: new Date(Date.parse(cible) - 22 * 86400000).toISOString().slice(0, 10) });
+ for (const job of b.project().international.jobs.filter(item => ['vacant', 'interim'].includes(item.status))) b.apply(job.nation);
+ for (let day = 0; day < 22; day++) b.advance();
+ assert.equal(b.read().career.date, cible);
+ return b;
+}
 
-test('a job offer reaches the mailbox once per offer and season, never for a post already held', () => {
- const first = bridge();
+for (const mode of MODES) test(`a job offer reaches the mailbox once per offer and season, never for a post already held (${mode})`, () => {
+ const first = avecOffres(mode);
  first.advance(); const model = first.project();
  const offers = model.international.jobs.filter(job => job.status === 'offre');
  assert.ok(offers.length > 0);
@@ -169,10 +185,10 @@ test('a job offer reaches the mailbox once per offer and season, never for a pos
  const profile = first.read();
  assert.equal(mailsOf(profile).length, offers.length);
  assert.equal(first.project().international.mail.filter(mail => mail.id.startsWith('national-offer/')).length, offers.length);
- const reloaded = bridge({ profile, date: profile.career.date });
+ const reloaded = avecOffres(mode, { profile, date: profile.career.date });
  reloaded.project();
  assert.deepEqual(reloaded.read(), profile);
- const again = bridge();
+ const again = avecOffres(mode);
  again.advance(); again.advance();
  assert.deepEqual(again.read(), profile);
 });
@@ -191,8 +207,8 @@ test('French article and verb agreement for the 24 playable nations', () => {
  assert.equal(selections.offerTitle('HKG', 'Hong Kong'), 'Hong Kong te veut comme sélectionneur');
 });
 
-test('an announced offer stays an offer with the same conditions for weeks and after a reload', () => {
- const first = bridge();
+for (const mode of MODES) test(`an announced offer stays an offer with the same conditions for weeks and after a reload (${mode})`, () => {
+ const first = avecOffres(mode);
  first.advance();
  const offers = first.project().international.jobs.filter(job => job.status === 'offre');
  assert.ok(offers.length > 0);
@@ -210,20 +226,20 @@ test('an announced offer stays an offer with the same conditions for weeks and a
   assert.ok(mail.body.includes(`${job.salaryMin} à ${job.salaryMax} k€`));
  }
  const profile = first.read();
- const reloaded = bridge({ profile, date: profile.career.date });
+ const reloaded = avecOffres(mode, { profile, date: profile.career.date });
  const again = reloaded.project().international.jobs.filter(job => job.status === 'offre').map(job => [job.nation, job.salaryMin, job.salaryMax, job.contractMin, job.contractMax]);
  assert.deepEqual(snapshot.every(row => again.some(other => JSON.stringify(other) === JSON.stringify(row))), true);
 });
 
-test('a later offer from the same nation does not rewrite the archived letter', () => {
- const first = bridge();
+for (const mode of MODES) test(`a later offer from the same nation does not rewrite the archived letter (${mode})`, () => {
+ const first = avecOffres(mode);
  const profile = first.read();
  const current = profile.mail.find(mail => mail.id.startsWith('national-offer/2026/'));
  assert.ok(current);
  const archived = { ...current, id: `national-offer/2025/${current.nation}`, date: '2026-01-30',
   title: 'Offre de la saison passée', body: 'Poste de sélectionneur : 1 à 2 k€ par an, 1 à 2 ans.' };
  profile.mail.push(archived);
- const restored = bridge({ profile });
+ const restored = avecOffres(mode, { profile });
  const { mail, jobs } = restored.project().international;
  const old = mail.find(item => item.id === archived.id);
  assert.equal(old.title, archived.title);
@@ -232,20 +248,20 @@ test('a later offer from the same nation does not rewrite the archived letter', 
  assert.equal(jobs.find(job => job.nation === current.nation).offerId, current.id);
 });
 
-test('an archived offer cannot take the current job for the same nation', () => {
- const first = bridge();
+for (const mode of MODES) test(`an archived offer cannot take the current job for the same nation (${mode})`, () => {
+ const first = avecOffres(mode);
  const profile = first.read();
  const current = profile.mail.find(mail => mail.id.startsWith('national-offer/2026/'));
  assert.ok(current);
  const archived = { ...current, id: `national-offer/2025/${current.nation}`, date: '2026-01-30' };
  profile.mail.push(archived);
- const restored = bridge({ profile });
+ const restored = avecOffres(mode, { profile });
  restored.take(archived.nation, 'nation', archived.id);
  assert.deepEqual(restored.read(), profile);
 });
 
-test('choosing a live offer changes the mandate once, including if the click is replayed', () => {
- const first = bridge();
+for (const mode of MODES) test(`choosing a live offer changes the mandate once, including if the click is replayed (${mode})`, () => {
+ const first = avecOffres(mode);
  const before = first.read();
  const offer = before.mail.find(mail => mail.id.startsWith('national-offer/'));
  assert.ok(offer);
@@ -259,8 +275,9 @@ test('choosing a live offer changes the mandate once, including if the click is 
  assert.deepEqual(first.read(), after);
 });
 
-test('an accepted letter stays spent after taking another open national post', () => {
- const first = bridge();
+for (const mode of MODES) test(`an accepted letter stays spent after taking another open national post (${mode})`, () => {
+ // L'autre poste libre se prend par le harnais de test (prise directe, réglage absent du jeu) : seule compte ici la lettre acceptée.
+ const first = avecOffres(mode, { posteDirect: true });
  const offer = first.read().mail.find(mail => mail.id.startsWith('national-offer/'));
  assert.ok(offer);
  first.take(offer.nation, 'nation', offer.id);
@@ -272,7 +289,7 @@ test('an accepted letter stays spent after taking another open national post', (
  first.take(other.nation, 'nation');
  const after = first.read();
  assert.equal(after.role.nation, other.nation);
- const restored = bridge({ profile: after });
+ const restored = avecOffres(mode, { profile: after });
  restored.take(offer.nation, 'nation', offer.id);
  assert.deepEqual(restored.read(), after);
  const { mail, jobs } = restored.project().international;
