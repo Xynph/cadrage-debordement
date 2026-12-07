@@ -94,7 +94,9 @@ func tester() -> void:
 	verifier(app.route == "Sélections" and str(app.management_ui.get("international_section", "")) == "sheet", "Continuer ouvre la Feuille de match de la sélection (" + app.route + ")")
 	# Écran Composition du club pour la sélection : terrain (15 maillots), banc, candidats ; plus aucune liste déroulante.
 	verifier(noeud("ImmersiveTactics") != null and noeud("NationalSheetRelay") != null, "Écran de composition du club ouvert pour la sélection")
-	verifier(noeud("LineupSlot01") != null and noeud("LineupSlot15") != null and noeud("TacticsBench") != null and noeud("TacticsCandidateRows") != null, "Terrain, banc et candidats")
+	verifier(noeud("LineupSlot01") != null and noeud("LineupSlot15") != null and noeud("TacticsBench") != null and noeud("TacticsHorsGroupe") != null, "Terrain, banc et liste des joueurs")
+	await choisir_poste(1)
+	verifier(noeud("TacticsCandidateRows") != null, "Candidats d'une place")
 	verifier(noeud("NationalSheetSlot01") == null and app.root_content.find_children("*", "OptionButton", true, false).is_empty(), "Plus de listes déroulantes")
 	verifier(noeud("TacticsTab1") == null and noeud("LineupRoles") == null and noeud("TacticsValidate") == null, "Consignes, rôles et validation du club masqués")
 	# Réglage propre à la sélection : deux choix, « Je fais moi-même » actif.
@@ -126,8 +128,7 @@ func tester() -> void:
 
 	# Dix choix, un clic sur la place puis un clic sur un candidat : enregistrés par le moteur, compteur 10/23.
 	for slot in 10:
-		(noeud("LineupSlot%02d" % (slot + 1)) as Button).pressed.emit()
-		for i in 3: await process_frame
+		await choisir_poste(slot + 1)
 		var lignes := noeud("TacticsCandidateRows")
 		var candidat: Button = null
 		for ligne in lignes.get_children() if lignes != null else []:
@@ -143,6 +144,7 @@ func tester() -> void:
 	verifier(str(noeud("NationalSheetCount").get_meta("texte", "")) == "Feuille 10/23", "Compteur Feuille 10/23")
 	# Cliqué-déposé : le n° 1 glissé vers une place du banc où il est permis.
 	var premier_id := str(Array(statut.lineup)[0])
+	await vue_feuille()
 	var depart := noeud("LineupSlot01") as Button
 	var donnees: Variant = depart.make_payload.call(premier_id, 0) if depart != null and depart.make_payload.is_valid() else null
 	var arrivee: Button = null
@@ -157,8 +159,7 @@ func tester() -> void:
 		if not await attendre_moteur(): return
 		statut = app.model.international.get("feuille", {})
 		verifier(Array(statut.lineup)[0] == null and premier_id in Array(statut.reserves) and int(statut.compte) == 10, "Glisser-déposer enregistré par le moteur")
-		(noeud("LineupSlot01") as Button).pressed.emit()
-		for i in 3: await process_frame
+		await choisir_poste(1)
 		var remis := noeud("TacticsCandidate_" + premier_id.validate_node_name()) as Button
 		verifier(remis != null and remis.get_meta("eligible", false), "Le n° 1 reste proposé à sa place")
 		if remis != null:
@@ -199,6 +200,20 @@ func tester() -> void:
 	var apres: Variant = app.model.international.get("currentManagedFixture")
 	verifier(not apres is Dictionary or apres.get("result") != null, "Match de la sélection joué")
 
+## Maquette A (07/12/2026) : la liste de la feuille (banc et hors groupe) est le premier onglet du panneau.
+func vue_feuille() -> void:
+	(noeud("TacticsVue_feuille") as Button).pressed.emit()
+	for i in 5: await process_frame
+
+## Un appui sur une place la choisit, un second ouvre ses candidats (onglet Doublures) ; le banc est dans la liste.
+func choisir_poste(numero: int) -> void:
+	var nom := "LineupSlot%02d" % numero
+	if noeud(nom) == null: await vue_feuille()
+	for essai in 2:
+		(noeud(nom) as Button).pressed.emit()
+		for i in 5: await process_frame
+		if noeud("TacticsCandidateRows") != null: return
+
 ## Mini-fiche joueur VISIBLE sur la feuille de la sélection (touche I sur un maillot, survol 0,5 s du (i) d'un candidat),
 ## et « Libérer » (Suppr) : fenêtre « LIBÉRER », fermée si l'écran est redessiné pendant qu'elle est ouverte.
 func mini_fiche_et_liberer() -> void:
@@ -217,8 +232,7 @@ func mini_fiche_et_liberer() -> void:
 	carte = root.find_child(Carte.NOM, true, false) as Control
 	verifier(carte == null or not carte.is_visible_in_tree(), "Touche I de nouveau : mini-fiche fermée")
 	# Survol 0,5 s du (i) d'un candidat (place n° 2 choisie : sa liste de candidats).
-	(noeud("LineupSlot02") as Button).pressed.emit()
-	for i in 5: await process_frame
+	await choisir_poste(2)
 	var lignes := noeud("TacticsCandidateRows")
 	var info: Control = null
 	for trouve: Node in (lignes.find_children("CarteJoueurInfo_*", "Control", true, false) if lignes != null else []):
@@ -373,8 +387,7 @@ func lettre_maillot_convoque(id: String) -> void:
 	verifier(place >= 0, "Une place du XV propose le convoqué d'un autre club")
 	if place < 0: return
 	if str(Array(app.model.international.feuille.lineup)[place]) != id:
-		(noeud("LineupSlot%02d" % (place + 1)) as Button).pressed.emit()
-		for i in 5: await process_frame
+		await choisir_poste(place + 1)
 		var candidat := noeud("TacticsCandidate_" + id.validate_node_name()) as Button
 		verifier(candidat != null, "Le convoqué figure parmi les candidats de sa place")
 		if candidat == null: return
@@ -424,8 +437,7 @@ func fiche_convoque() -> void:
 		if id in Array(slot.eligibleIds) and place < 0: place = int(slot.slot)
 	verifier(place >= 0, "Une place propose le convoqué")
 	if place < 0: return
-	(noeud("LineupSlot%02d" % (place + 1)) as Button).pressed.emit()
-	for i in 5: await process_frame
+	await choisir_poste(place + 1)
 	var nom := noeud("TacticsCandidateName_" + id.validate_node_name()) as Button
 	verifier(nom != null, "Nom du convoqué cliquable dans les candidats")
 	if nom == null: return
@@ -600,6 +612,7 @@ func captures() -> void:
 	var dossier := OS.get_environment("CD_FEUILLE_SELECTION_CAPTURES")
 	if dossier.is_empty() or DisplayServer.get_name() == "headless": return
 	DirAccess.make_dir_recursive_absolute(dossier)
+	await vue_feuille()
 	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
 		DisplayServer.window_set_size(taille)
 		root.size = taille

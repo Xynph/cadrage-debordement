@@ -103,6 +103,7 @@ for(const decision of ['rassembler','exiger','apaiser']){
  assert.ok(etat(A.b).sceneInvitations.lastTeamDecision,'réunion comptée');
  assert.match(c.bilan.moral,/^(▲▲|▲|=|▼|▼▼)$/);assert.match(c.bilan.cohesion,/^▲/);
  assert.equal(c.bilan.moral[0],decision==='exiger'?'▼':'▲','tendance du moral = effet réel');
+ if(decision==='exiger')assert.ok(c.attitude<=c.attitudeAvant&&c.attitude<5,'exiger : le capitaine ne monte pas et n’est pas enthousiaste');
  assert.equal(c.decision,decision[0].toUpperCase()+decision.slice(1));
  // Plus de réunion à tenir ; une seconde fois refusée.
  assert.deepEqual(grp(A).reunions,[]);

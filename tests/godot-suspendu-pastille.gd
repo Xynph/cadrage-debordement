@@ -90,6 +90,8 @@ func run() -> void:
 	app.selected_slot = 0
 	app._navigate("Composition")
 	await settle()
+	(named("TacticsVue_doublures") as Button).pressed.emit() # candidats du poste (maquette A, 07/12/2026)
+	await settle()
 	var candidat := named("TacticsCandidate_" + id.validate_node_name())
 	var statut := candidat.find_child("TacticsCandidateStatus", true, false) as Label if candidat != null else null
 	check(statut != null and "Suspendu" in statut.text, "Composition : suspendu même sur sa place actuelle")

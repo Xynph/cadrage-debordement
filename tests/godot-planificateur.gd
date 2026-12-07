@@ -159,6 +159,34 @@ func calculs() -> void:
 
 # ---------------------------------------------------------------- 2. vrai jeu
 
+## Rien ne dépasse du terrain ni ne se chevauche (blocs et noms), et la page ne défile pas.
+func tient(contexte: String) -> void:
+	var terrain := found("PlanTerrainPanneau")
+	check(terrain != null, contexte + " : terrain présent")
+	if terrain == null: return
+	var cadre := terrain.get_global_rect().grow(1.5)
+	var dehors: Array = []
+	var chevauche: Array = []
+	for motif: Array in [["PlanCarte_*", "Panel"], ["PlanCarte*Nom_*", "Button"]]:
+		var noeuds: Array = terrain.get_parent().find_children(motif[0], motif[1], true, false)
+		for a in noeuds.size():
+			var r: Rect2 = (noeuds[a] as Control).get_global_rect()
+			if not cadre.encloses(r): dehors.append(str(noeuds[a].name))
+			for b in range(a + 1, noeuds.size()):
+				if r.grow(-1.0).intersects((noeuds[b] as Control).get_global_rect().grow(-1.0)): chevauche.append("%s / %s" % [noeuds[a].name, noeuds[b].name])
+	check(dehors.is_empty(), contexte + " : rien hors du terrain (%s)" % str(dehors.slice(0, 4)))
+	check(chevauche.is_empty(), contexte + " : aucun chevauchement (%s)" % str(chevauche.slice(0, 4)))
+	check(app.body.get_combined_minimum_size().y <= app.body_scroll.size.y + 1.0, contexte + " : page sans défilement (%d > %d)" % [app.body.get_combined_minimum_size().y, app.body_scroll.size.y])
+	check(cadre.end.y <= app.body_scroll.get_global_rect().end.y + 1.5, contexte + " : bas du terrain visible")
+
+func redimensionner(v: Vector2i) -> void:
+	taille = v
+	root.size = v
+	if not captures.is_empty(): DisplayServer.window_set_size(v)
+	await settle(6)
+	app._render(false)
+	await settle(12)
+
 func etoiles(noeud: Node) -> int:
 	var n := 0
 	if noeud is Label and ("★" in (noeud as Label).text or "☆" in (noeud as Label).text): n += 1
@@ -208,6 +236,8 @@ func jeu() -> void:
 	var liste := found("PlanListe")
 	check(terrain != null and liste != null and terrain.get_global_rect().end.x < liste.get_global_rect().position.x, "Terrain à gauche, liste du poste à droite")
 	check(found("PlanLigne_0") != null, "Liste du poste remplie")
+	check(found("PlanSaisons") != null and found("PlanColonne2") != null, "Titulaire du poste sur les 3 saisons")
+	tient("Saison actuelle")
 	# Note au poste en lettre du staff (décision de Léo du 24/11) : liste du poste et cartes du terrain, aucun chiffre.
 	var notes_liste := lettres(liste, "PlanNote") if liste != null else []
 	check(not notes_liste.is_empty() and notes_liste.all(func(t: String) -> bool: return est_lettre(t)), "Liste du poste : note au poste en lettre (%s)" % str(notes_liste))
@@ -238,8 +268,8 @@ func jeu() -> void:
 		var estimees := lettres(found("PlanListe"), "PlanNote") if found("PlanListe") != null else []
 		check(not estimees.is_empty() and estimees.all(func(t: String) -> bool: return est_lettre(t)), "Saison prochaine : note estimée en lettre (%s)" % str(estimees))
 		check(chiffres_note(app).is_empty(), "Saison prochaine : ni note ni écart chiffrés (%s)" % str(chiffres_note(app).slice(0, 4)))
-		var sens: Array = app.find_children("Plan*Ecart", "Label", true, false).map(func(l: Label) -> String: return l.text)
-		check(sens.all(func(t: String) -> bool: return t in ["▲", "▼"]), "Écart à aujourd'hui : ▲ / ▼ sans chiffre (%s)" % str(sens.slice(0, 6)))
+		var sens: Array = app.find_children("Plan*Ecart*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+		check(sens.all(func(t: String) -> bool: return t in ["▲", "▲▲", "▼", "▼▼"]), "Écart à aujourd'hui : ▲ / ▼ sans chiffre (%s)" % str(sens.slice(0, 6)))
 		if poste_nego >= 0 and await choisir_poste(poste_nego):
 			check(found("PlanNego") != null or found("PlanNegoFond") != null, "Pastille « En négociation » dans la liste du poste")
 		await capture("prochaine")
@@ -250,6 +280,108 @@ func jeu() -> void:
 			await click(nom.get_global_rect().get_center())
 			check(not app.selected_player.is_empty() and found("CarnetSquad") == null, "Nom -> fiche du joueur")
 		else: check(false, "Nom cliquable dans la liste")
+		await tailles()
+		await tuiles()
+
+## Fenêtre étroite (1280) : terrain pleine largeur, la liste du poste dans une petite fenêtre ouverte d'un clic ;
+## puis 2560 : colonne à droite.
+func tailles() -> void:
+	app.selected_player = ""
+	app.set_meta("immersive08_full_player", false)
+	await planificateur()
+	await click_id("PlanSaisonOuvrir1")
+	await redimensionner(Vector2i(1280, 720))
+	check(found("PlanListe") == null and found("PlanFenetre") == null, "1280 : terrain seul")
+	tient("1280")
+	cibles("1280")
+	await survol_bloc()
+	await capture("prochaine")
+	if await choisir_poste(0):
+		check(found("PlanFenetre") != null and found("PlanListe") != null and found("PlanSaisons") != null, "1280 : un clic sur le poste ouvre sa petite fenêtre")
+		cibles("1280, fenêtre")
+		await capture("fenetre")
+		await click_id("PlanFenetreFermer")
+		check(found("PlanFenetre") == null, "1280 : la croix referme la fenêtre")
+	if await choisir_poste(0):
+		for appui: bool in [true, false]:
+			var touche := InputEventKey.new(); touche.keycode = KEY_ESCAPE; touche.physical_keycode = KEY_ESCAPE; touche.pressed = appui
+			Input.parse_input_event(touche); await process_frame
+		await settle(12)
+		check(found("PlanFenetre") == null and int(app.management_ui.roster.get("immersive_tab", 0)) == 4, "1280 : Échap referme la fenêtre")
+	await redimensionner(Vector2i(1600, 900))
+	tient("1600")
+	await sans_barre("1600×900")
+	await redimensionner(Vector2i(2560, 1440))
+	check(found("PlanListe") != null, "2560 : colonne du poste")
+	tient("2560")
+	await capture("prochaine")
+
+## Petite fenêtre : aucune cible de clic sous 24 px sur l'écran.
+func cibles(contexte: String) -> void:
+	var petits: Array = []
+	for n: Node in found("CarnetSquad").find_children("*", "BaseButton", true, false):
+		var b := n as BaseButton
+		if not b.is_visible_in_tree() or b.mouse_filter == Control.MOUSE_FILTER_IGNORE: continue
+		var r := b.get_global_rect()
+		if r.size.x < 23.5 or r.size.y < 23.5: petits.append("%s %dx%d" % [b.name, r.size.x, r.size.y])
+	check(petits.is_empty(), contexte + " : cibles d'au moins 24 px (%d : %s)" % [petits.size(), str(petits.slice(0, 8))])
+
+## Aucune barre de défilement de page, ni barre pour quelques pixels dans la liste du poste (11 postes).
+func sans_barre(contexte: String) -> void:
+	var barres: Array = []
+	for i in Plan.POSTES.size():
+		app.management_ui.roster.plan_poste = i
+		app._render(false)
+		await settle(8)
+		var zones: Array = [app.body_scroll]
+		if found("PlanListeDefile") != null: zones.append(found("PlanListeDefile"))
+		for z: ScrollContainer in zones:
+			for barre: ScrollBar in [z.get_v_scroll_bar(), z.get_h_scroll_bar()]:
+				var reste := barre.max_value - barre.page
+				if barre.visible and (z == app.body_scroll or reste < 8.0): barres.append("poste %d %s %d px" % [i, z.name, reste])
+	check(barres.is_empty(), contexte + " : aucune barre inutile (%s)" % str(barres.slice(0, 4)))
+
+## Le bloc survolé du terrain se voit (retour commun des tuiles + contour). En capture (fenêtre sur le bureau caché,
+## sans vraie souris), le survol est posé par le composant ; sans capture, par la souris simulée.
+func survol_bloc() -> void:
+	var bouton := found("PlanPosteOuvrir_0") as Button
+	var retour = bouton.get_node_or_null("RetourTuile") if bouton != null else null
+	check(retour != null and retour.has_meta("plan_contour"), "Bloc du terrain : contour de survol posé")
+	if retour == null: return
+	if not captures.is_empty():
+		retour.forcer(1.0, 0.0)
+		await capture("survol")
+		retour.forcer(0.0, 0.0)
+		return
+	var r := bouton.get_global_rect()
+	var move := InputEventMouseMotion.new()
+	move.position = r.position + Vector2(r.size.x * .5, 4.0)
+	move.global_position = move.position
+	Input.parse_input_event(move)
+	await create_timer(0.3).timeout
+	check(float(retour.survol) > .9, "Survol d'un bloc du terrain : contour visible")
+
+## Tuiles d'en-tête depuis chaque onglet : le filtre (ou le tri) s'applique à la liste.
+func tuiles() -> void:
+	await redimensionner(Vector2i(1920, 1080))
+	var etat: Dictionary = app.management_ui.roster
+	for onglet in 5:
+		for id: String in ["Aptes", "Indisponibles", "Contrats", "Niveau"]:
+			app.selected_player = ""
+			app.set_meta("immersive08_full_player", false)
+			app.roster_filter = "Tous"; etat.family = "Tous"; etat.contract = "Tous"
+			app.roster_sort = "Numéro"; etat.sort = "Numéro"; etat.descending = false
+			etat.immersive_tab = onglet
+			app._navigate("Effectif")
+			await settle(8)
+			var contexte := "Tuile %s depuis l'onglet %d" % [id, onglet]
+			if not await click_id("EffectifTuile" + id): continue
+			await settle(8)
+			var attendu := 0 if id == "Niveau" or onglet in [2, 4] else onglet
+			check(int(etat.get("immersive_tab", 0)) == attendu, contexte + " : onglet %d" % attendu)
+			var applique: bool = str(app.roster_sort) == "Niveau" if id == "Niveau" else (str(etat.contract) == "Fin de saison" if id == "Contrats" else str(etat.family) == id)
+			check(applique, contexte + " : appliquée")
+			check(found("ImmersiveRosterRows") != null, contexte + " : liste affichée")
 
 func run() -> void:
 	var t := OS.get_environment("CD_PLAN_TAILLE").split("x")

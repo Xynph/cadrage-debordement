@@ -84,6 +84,11 @@ budget() {
     # Décisions natives et sauvegardes du direct en carrière Monde (une carrière pèse ~20 Mo de sauvegarde) : 314 s et 152 s en local sous charge.
     tests/native-decisions.cjs) echo 600s ;;
     tests/native-presentation-persistence.cjs) echo 420s ;;
+    # Candidatures de sélectionneur (07/12/2026) : six carrières courtes, rejeu de journal et 150 graines × 2 saisons
+    # de tirages d'offres spontanées : 140 s en local.
+    tests/selections-candidature.cjs) echo 600s ;;
+    # Réputation du sélectionneur sans club (07/12/2026) : trois carrières jusqu'à début septembre, 170 s en local.
+    tests/selections-reputation.cjs) echo 600s ;;
     tests/native-nationale-reduced-bench.cjs|tests/godot-roster-foundation.cjs) echo 300s ;;
     # Lot 01 (Monde) : native-match-talks 779 s sous forte charge locale (deux carrières, plusieurs semaines).
     tests/native-match-talks.cjs) echo 900s ;;

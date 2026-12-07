@@ -348,7 +348,7 @@ static func _suite_feuille(app: Control, page: Control, gauche: float, rappels: 
 	var premier: Array = bas[0]
 	var nom_joueur := Kit.casse(str(premier[1].get("name", "")), true)
 	Kit.nom(app, page, Rect2(x, y + 1, Kit.largeur(nom_joueur, 18) + 4, 32), nom_joueur, str(premier[1].get("id", "")), "TacticsWarningName", Charte.IVOIRE, 18)
-	x += Kit.largeur(nom_joueur, 18) + 10
+	x += Kit.largeur(nom_joueur, 18) + 14 + (maxf(14.0, C.px(18)) + 4.0) / C.density # place du (i) après le nom
 	var slot := int(premier[0])
 	_pastille(page, x, y, "n° %d · %d %%" % [slot + 1, int(premier[2])], "heart", "TacticsWarning", Pieces.ORANGE, func(): choisir.call(slot))
 

@@ -221,7 +221,9 @@ func verify_offer() -> void:
 			event = m
 			break
 	if event.is_empty():
-		var nation := str((app.model.international.teams as Array)[1].id)
+		# Candidatures (07/12/2026) : plus d'offre au départ ; le courrier simulé vise un poste libre de l'onglet Offres.
+		var postes: Array = app.model.international.get("jobs", [])
+		var nation := str(postes[0].nation) if not postes.is_empty() else str((app.model.international.teams as Array)[1].id)
 		event = {"id":"national-offer/2026/" + nation, "kind":"international_job", "title":"Nation te veut comme sélectionneur",
 			"body":"Poste de sélectionneur.", "date":"2026-11-30", "action":"national_job", "nation":nation}
 		app.model.international.mail.push_front(event)

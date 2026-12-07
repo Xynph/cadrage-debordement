@@ -248,6 +248,8 @@ func tactique(suffixe: String) -> void:
 				check(e.find_child("Marque", true, false) == null, "Terrain : rien de plus au poste naturel (n° %d)" % (i + 1))
 	check(poses >= 14, "Terrain : note au poste et familiarité sur les cartes (%d/15)" % poses)
 	check(hors >= 1, "Terrain : au moins un joueur hors de son poste naturel visible (%d)" % hors)
+	(named("TacticsVue_doublures") as Button).pressed.emit() # candidats du poste (maquette A, 07/12/2026)
+	await settle(10)
 	var notes: Array = []
 	var lettres_ok := true
 	for ligne: Node in app.root_content.find_children("TacticsCandidate_*", "Control", true, false):
@@ -272,8 +274,8 @@ func tactique(suffixe: String) -> void:
 	souris(Vector2(2, 2))
 	await settle(10)
 	await capture("tactique-poste" + suffixe)
-	# Hors groupe : le reste de l'effectif en tuiles, noms entiers à chaque taille.
-	var onglet := named("TacticsBottomOutside") as Button
+	# Hors groupe : le reste de l'effectif dans la liste de la feuille, noms entiers à chaque taille.
+	var onglet := named("TacticsVue_feuille") as Button
 	check(onglet != null, "Composition : onglet Hors groupe")
 	if onglet != null:
 		onglet.pressed.emit()
@@ -286,9 +288,7 @@ func tactique(suffixe: String) -> void:
 		souris(Vector2(2, 2))
 		await settle(6)
 		await capture("tactique-hors-groupe" + suffixe)
-		var Sel: Script = load("res://ui/immersive08/tactics_selection.gd")
-		Sel.state(app).bas = "candidats"
-		app._render()
+		(named("TacticsVue_doublures") as Button).pressed.emit()
 		await settle(10)
 	await survoler("Composition", named("TacticsName10"), "tactique-survol" + suffixe)
 

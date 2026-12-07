@@ -35,13 +35,21 @@ function scenario(directory,mode,club,expectedPlayers){
 
   // A new career: every player and staff member of the registry carries the name of the table.
   assert.equal(sourced(state).length,expectedPlayers);
-  for(const p of sourced(state))assert.equal(p.name,playerNames.get(p.id),p.id);
+  // Carrière créée avec le repère nomsNationaliteVersion (07/12/2026) : seul un nom de la table qui détonne avec la nationalité
+  // affichée peut changer, et le nouveau ne détonne plus (même règle que tests/noms-base-pack-monde.cjs).
+  const detonne=(name,id)=>b.vm.run('nativeNomsNationalite.detonne('+JSON.stringify(name)+',nativeFacts.origin('+JSON.stringify(id)+'))'),renamedBase=new Map();
+  for(const p of sourced(state)){
+   if(p.name!==playerNames.get(p.id)&&state.nomsNationaliteVersion===1&&detonne(playerNames.get(p.id),p.id)&&!detonne(p.name,p.id)){renamedBase.set(p.id,p.name);continue;}
+   assert.equal(p.name,playerNames.get(p.id),p.id);
+  }
+  assert.ok(renamedBase.size<300,'noms de la table remplacés : seulement ceux qui détonnent ('+renamedBase.size+')');
+  const baseName=id=>renamedBase.get(id)??playerNames.get(id);
   assert.ok(references(state).length>=400);
   for(const p of references(state))assert.equal(p.name,staffNames.get(p.sourceStaffId),p.sourceStaffId);
   const prefix=mode==='common'?'lnr:':'world:',player=m.squad.find(p=>p.id.startsWith(prefix)),french=m.squad.find(p=>p.id.startsWith('lnr:'));
   const member=m.staff.teams.find(team=>team.id===club).members.find(p=>staffNames.has(p.sourceStaffId));
   assert.ok(player&&member,'un joueur du registre et un staff de référence dans le club dirigé');
-  assert.equal(player.name,playerNames.get(player.id));assert.equal(member.name,staffNames.get(member.sourceStaffId));
+  assert.equal(player.name,baseName(player.id));assert.equal(member.name,staffNames.get(member.sourceStaffId));
 
   // An obviously fake pack: same identifiers, other names.
   const databaseId=m.meta.database.id;
@@ -54,11 +62,11 @@ function scenario(directory,mode,club,expectedPlayers){
   const shown=model=>({player:model.squad.find(p=>p.id===player.id).name,staff:model.staff.teams.find(team=>team.id===club).members.find(p=>p.sourceStaffId===member.sourceStaffId).name});
   assert.deepEqual(shown(m),{player:'Joueur Test 1',staff:'Staff Test 1'},'le pack s’applique aux mêmes identifiants');
   if(manifest.players.length===2)assert.equal(m.squad.find(p=>p.id===french.id).name,'Joueur Test 2','joueur français d’un club du Monde');
-  assert.ok(!strings(m).some(text=>text.includes(playerNames.get(player.id))||text.includes(staffNames.get(member.sourceStaffId))),'aucun nom de base remplacé ne reste affiché');
+  assert.ok(!strings(m).some(text=>text.includes(baseName(player.id))||text.includes(staffNames.get(member.sourceStaffId))),'aucun nom de base remplacé ne reste affiché');
   const bound=exported().state;assert.equal(bound.identityPack.id,preview.id);delete bound.identityPack;
   assert.deepEqual(bound,state,'le pack ne s’écrit jamais dans la carrière');
   m=settled('pack_select',{scope:'career',id:'base',mode});
-  assert.deepEqual(shown(m),{player:playerNames.get(player.id),staff:staffNames.get(member.sourceStaffId)});
+  assert.deepEqual(shown(m),{player:baseName(player.id),staff:staffNames.get(member.sourceStaffId)});
 
   // A career started on an earlier table of names: other names on the same identifiers, quoted in its archives.
   const earlier=clone(fresh),renamed=new Map();

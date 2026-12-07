@@ -31,7 +31,7 @@ func guide_place() -> Control:
 		var place := named(id)
 		if place != null and place.is_visible_in_tree(): return place
 	return named("GabiMedaillon")
-## Focus clavier sur une ligne de la liste des candidats (liste en place sous la composition).
+## Focus clavier sur une ligne de la liste des candidats (onglet Doublures du panneau).
 func candidate_focused() -> bool:
 	var focus := app.get_viewport().gui_get_focus_owner()
 	var rows := named("TacticsCandidateRows")
@@ -199,6 +199,8 @@ func run() -> void:
 			check(app.selected_slot==9,"Le vrai clic sélectionne l’ouvreur")
 			await enter(lineup_slot(10))
 			check(app.selected_slot==9 and candidate_focused(),"La seconde activation ouvre les candidats de l’ouvreur")
+		(named("TacticsVue_feuille") as Button).pressed.emit() # le banc est dans la liste de la feuille (maquette A, 07/12/2026)
+		await settle()
 		bench=lineup_slot(23)
 		await enter(bench)
 		check(app.selected_slot==22,"Sélection réelle du banc23 par Entrée")

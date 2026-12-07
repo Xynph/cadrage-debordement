@@ -14,6 +14,10 @@ func _entete_page() -> void:
 	R.cliquable(nombre, _tous_les_joueurs, "RosterSousTitreOuvrir", "Tous les joueurs sous contrat")
 	var saison_p := R.pastille(self, nombre.size.x / C.density + 10, 104, _saison_courte(G.season_label(saison)), Charte.IVOIRE_2, "calendar", "RosterSaison")
 	R.cliquable(saison_p, func(): app._navigate("Calendrier"), "RosterSaisonOuvrir", "Calendrier de la saison " + G.season_label(saison))
+	# Planificateur (maquette du 07/12) : les onglets se rangent à droite du titre et de ses pastilles.
+	var police: Font = Charte.TITRE_FICHE
+	var largeur_titre := police.get_string_size("EFFECTIF", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(58))).x / C.density
+	set_meta("titre_droite", maxf(largeur_titre, (nombre.size.x + saison_p.size.x) / C.density + 10.0))
 	_tuiles(joueurs, saison)
 
 ## Moyenne de niveau du XV (numéros 1 à 15) et son évolution depuis le début de saison, si elle est connue pour tout le XV.
@@ -89,6 +93,16 @@ func _tuiles(joueurs: Array, saison: int) -> void:
 		{"id": "Niveau", "cap": "NIVEAU DU XV", "val": str(Notation.palier_groupe(xv.moyenne).texte) if xv.has("moyenne") else "—", "taille": 36, "suf": tendance if not etroit else "", "l": 470.0 if not etroit else 340.0, "act": "niveau", "aide": "Niveau des quinze titulaires (clic : trier par niveau)." + ("
 " + ("Stable cette saison" if tendance == "—" else ("En progrès" if tendance == "▲" else "En baisse") + " cette saison") if not tendance.is_empty() else "")},
 	]
+	# Planificateur : tuiles resserrées à leur contenu, chaque chiffre dans sa couleur.
+	if _planificateur():
+		var couleurs := [Color("3fcf7e"), Color("ff5d57"), Color("ecca35"), Color("4da3ff")]
+		for i in definitions.size():
+			var d: Dictionary = definitions[i]
+			if d.id == "Indisponibles": d.suf = " · ".join(detail)
+			if d.id == "Niveau": d.suf = tendance
+			d.couleur = couleurs[i]
+			var bas := _largeur(str(d.val), float(d.get("taille", 48)), false, 800) + (12.0 + _largeur(str(d.suf), 18) if not str(d.suf).is_empty() else 0.0)
+			d.l = maxf(150.0, maxf(_largeur(str(d.cap), 17, false, 700), bas) + 34.0)
 	var x := LARGEUR
 	for i in range(definitions.size() - 1, -1, -1):
 		var d: Dictionary = definitions[i]
@@ -112,7 +126,7 @@ func _tuile(zone: Rect2, d: Dictionary) -> void:
 	load("res://ui/retour_tuile.gd").brancher(tuile, tuile, C.px(16))
 	D.text(tuile, 16, 28, d.cap, 17, C.MUTED, 700, zone.size.x - 28)
 	var taille := int(d.get("taille", 48))
-	var valeur := _italique(D.text(tuile, 16, 72 if taille >= 40 else 70, d.val, taille, C.IVORY, 800, zone.size.x - 60 if taille < 40 else 200.0), false)
+	var valeur := _italique(D.text(tuile, 16, 72 if taille >= 40 else 70, d.val, taille, d.get("couleur", C.IVORY), 800, zone.size.x - 60 if taille < 40 else 200.0), false)
 	valeur.name = "EffectifTuileValeur"
 	var l := _largeur(str(d.val), taille, false, 800)
 	if not str(d.suf).is_empty():
@@ -196,11 +210,16 @@ func _cacher_bulle() -> void:
 
 func _onglets() -> void:
 	var courant := int(state.get("immersive_tab", 0))
-	var x := 0.0
+	var planif := _planificateur()
+	var x: float = get_meta("titre_droite", 230.0) + 28.0 if planif else 0.0
+	var y := 22.0 if planif else Y_ONGLETS
+	# Planificateur : « Comparer » et « Vestiaire » finissent la rangée des saisons.
+	var y_liens := 120.0 if planif else Y_ONGLETS
 	for i in VUES.size():
 		var largeur := _largeur(VUES[i], 19) + 44.0
-		var onglet := _lien(self, Rect2(x, Y_ONGLETS, largeur, 44), VUES[i], func():
+		var onglet := _lien(self, Rect2(x, y, largeur, 44), VUES[i], func():
 			state.immersive_tab = i
+			state.erase("plan_fenetre")
 			state.sort = ["Poste","Condition","Échéance","Potentiel","Poste"][i]
 			state.descending = i in [1,3]
 			app.roster_sort = state.sort
@@ -215,17 +234,25 @@ func _onglets() -> void:
 		x += largeur + 8.0
 	# À droite : changer d'onglet, comparer, Vestiaire.
 	var droite := LARGEUR
-	var vestiaire := _lien(self, Rect2(droite - 170, Y_ONGLETS, 170, 44), "Vestiaire →", func(): app._navigate("Vestiaire"), "RosterOpenLocker", Charte.IVOIRE, 19.0, HORIZONTAL_ALIGNMENT_CENTER, true)
+	var largeur_vestiaire := _largeur("Vestiaire →", 19) + 24.0 if planif else 170.0
+	var vestiaire := _lien(self, Rect2(droite - largeur_vestiaire, y_liens, largeur_vestiaire, 44), "Vestiaire →", func(): app._navigate("Vestiaire"), "RosterOpenLocker", Charte.IVOIRE, 19.0, HORIZONTAL_ALIGNMENT_CENTER, true)
 	vestiaire.tooltip_text = "Ouvrir le vestiaire"
-	droite -= 186.0
+	droite -= largeur_vestiaire + (4.0 if planif else 16.0)
 	var texte := "Comparer %d/2 →" % app.management_ui.compare.size()
-	var largeur_comparer := _largeur("Comparer 2/2 →", 19) + 36.0
-	compare = _lien(self, Rect2(droite - largeur_comparer, Y_ONGLETS, largeur_comparer, 44), texte, func(): app.SquadViews.comparison(app), "OpenComparison", Charte.IVOIRE, 19.0, HORIZONTAL_ALIGNMENT_CENTER, true)
-	droite -= largeur_comparer + 16.0
+	var largeur_comparer := _largeur("Comparer 2/2 →", 19) + (24.0 if planif else 36.0)
+	compare = _lien(self, Rect2(droite - largeur_comparer, y_liens, largeur_comparer, 44), texte, func(): app.SquadViews.comparison(app), "OpenComparison", Charte.IVOIRE, 19.0, HORIZONTAL_ALIGNMENT_CENTER, true)
+	droite -= largeur_comparer + (4.0 if planif else 16.0)
 	# « Ctrl Tab » (onglet suivant) est dans l'aide « ? » du pied du tableau (21/11).
 	if app.model.get("epcrPreparation") is Dictionary:
-		var europe := _lien(self, Rect2(droite - 300, Y_ONGLETS, 300, 44), "Préparer l’Europe →", func(): load("res://ui/immersive08/europe_canvas.gd").open(app), "OpenEpcrPreparation", Charte.IVOIRE, 19.0, HORIZONTAL_ALIGNMENT_CENTER, true)
+		var texte_europe := "Europe →" if planif else "Préparer l’Europe →"
+		var largeur_europe := _largeur(texte_europe, 19) + 24.0 if planif else 300.0
+		var europe := _lien(self, Rect2(droite - largeur_europe, y_liens, largeur_europe, 44), texte_europe, func(): load("res://ui/immersive08/europe_canvas.gd").open(app), "OpenEpcrPreparation", Charte.IVOIRE, 19.0, HORIZONTAL_ALIGNMENT_CENTER, true)
 		europe.tooltip_text = "Préparer la campagne européenne"
+		droite -= largeur_europe + 4.0
+	set_meta("plan_liens_x", droite - 4.0)
+
+func _planificateur() -> bool:
+	return int(state.get("immersive_tab", 0)) == 4
 
 func _onglet_suivant() -> void:
 	var i := (int(state.get("immersive_tab", 0)) + 1) % VUES.size()

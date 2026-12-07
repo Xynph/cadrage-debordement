@@ -64,8 +64,12 @@ function factory(){
   // Sélections d'abord : un match de la sélection dirigée refuse le jour suivant, la date du jeu ne bouge pas.
   if(follows(s))followTo(iso(Math.min(next,dayOf(opening(s)))));
   if(next>=dayOf(opening(s)))open(s);else st.today=iso(next);
+  reponsesSelections();
   return true;
  }
+ // Candidatures aux postes de sélectionneur (international-native.cjs, avantSaison, 07/12/2026) : les réponses suivent le
+ // jour de l'avant-saison même quand les sélections restent datées de l'ouverture.
+ function reponsesSelections(){if(typeof nativeNationalAvantSaison==='function')nativeNationalAvantSaison();}
  function advance(s,payload){
   const st=pending(s);if(!st)throw Error('Aucune avant-saison en cours.');
   if(!object(payload)||payload.fromDate!==st.today||!['semaine','saison'].includes(payload.until))throw Error('Avance d’avant-saison invalide.');
@@ -77,6 +81,7 @@ function factory(){
    if(goal===dayOf(st.today))throw Error('Joue ton match international avant de changer de jour.');
   }
   if(goal>=dayOf(opening(s)))open(s);else st.today=iso(goal);
+  reponsesSelections();
   return {preseasonAdvance:{today:pending(s)?.today??null}};
  }
  function execute(command,payload){

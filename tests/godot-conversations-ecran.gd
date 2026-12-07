@@ -59,7 +59,7 @@ func courante(n: int, fini: bool = false) -> Dictionary:
 func modele(c: Variant) -> Dictionary:
 	var squad: Array = []
 	for i in 6:
-		squad.append({"id": "p%d" % i, "name": ["Edward BREWER", "Shaun BOWKER", "Kai ANDERSEN", "Lucas MARTIN", "Mateo ROSSI", "Ian CLARK"][i], "pos": "Centre", "age": 24 + i, "rating": 57 if i == 0 else 73 - i,
+		squad.append({"id": "p%d" % i, "name": ["Edward BREWER", "Shaun BOWKER", "Kai ANDERSEN", "Loris VARNEL", "Mateo ROSSI", "Ian CLARK"][i], "pos": "Centre", "age": 24 + i, "rating": 57 if i == 0 else 73 - i,
 			"injury": 0, "portraitIndex": i, "flagCode": "gb-eng", "shirtNumber": 23 if i == 0 else null, "tempsJeu": {"juges": 8, "moyenne": 11, "joues": 2, "role": "rotation"} if i == 0 else {}})
 	return {"squad": squad, "club": {"name": "Alder Fen XV"}, "next": {"home": {"name": "Alder Fen XV"}, "away": {"name": "Trentwood Archers"}},
 		"clubLife": {"relationships": {"context": {"season": 1, "week": 3, "club": 29}},
@@ -240,7 +240,7 @@ func run() -> void:
 ## bouton et les anciennes réponses intactes ; entretien commencé : « Reprendre l'entretien ».
 func courrier_cadre() -> Dictionary:
 	return {"id": "mail-7", "type": "cadre_rdv", "status": "nouveau", "ecran": "Vestiaire", "joueur": "p3", "choice": null, "sujet": "Un mot des cadres", "corps": "Le groupe cogite.",
-		"expediteur": "Lucas MARTIN", "categorie": "vestiaire", "reponses": [
+		"expediteur": "Loris VARNEL", "categorie": "vestiaire", "reponses": [
 			{"id": "recevoir", "libelle": "Le recevoir tout de suite", "effets": "", "disponible": true, "raison": "", "ouvrir": false, "genre": "groupe"},
 			{"id": "groupe", "libelle": "Le laisser parler au groupe", "effets": "", "disponible": true, "raison": "", "ouvrir": false, "genre": "groupe"},
 			{"id": "plus_tard", "libelle": "Plus tard", "effets": "", "disponible": true, "raison": "", "ouvrir": false, "genre": "refus"}]}
@@ -276,7 +276,7 @@ func reception_courrier() -> void:
 	check(pastille_attente != null and textes(pastille_attente)[0].contains("DEMANDÉ"), "Dès le clic : « IL A DEMANDÉ À TE VOIR »")
 	# Réponse du moteur : l'entretien du cadre, ouvert par son courrier.
 	recu.waiting = false
-	var c := {"id": "1:3:p3", "playerId": "p3", "nom": "Lucas MARTIN", "sujet": "cadre", "titre": "Mot des cadres", "courrier": "mail-7", "echange": 0, "attitudeAvant": 3, "attitude": 3, "caractere": "",
+	var c := {"id": "1:3:p3", "playerId": "p3", "nom": "Loris VARNEL", "sujet": "cadre", "titre": "Mot des cadres", "courrier": "mail-7", "echange": 0, "attitudeAvant": 3, "attitude": 3, "caractere": "",
 		"fil": [{"qui": "lui", "texte": "Coach, je viens au nom du groupe. Ça cogite au vestiaire depuis ces défaites.", "geste": "s’assoit face à toi"}], "fini": false, "issue": "",
 		"phrases": [{"id": "cad.ecoute", "texte": "Je t’écoute. Qu’est-ce qui se dit dans le vestiaire ?", "nature": "ecoute"}, {"id": "cad.collectif_ensemble", "texte": "On s’en sortira ensemble, les anciens en tête.", "nature": "collectif"},
 			{"id": "cad.franchise_responsabilite", "texte": "La série, je la porte. Mais chacun doit se regarder aussi.", "nature": "franchise"}]}
@@ -318,7 +318,7 @@ func reception_courrier() -> void:
 	# Promesse rompue : un seul choix « en tête à tête » ; « S'expliquer en tête à tête » quitte les tuiles quand l'entretien est
 	# possible (une bonne fin la donne), et reste sinon.
 	var rompue := {"id": "mail-9", "type": "promesse_rompue", "status": "nouveau", "ecran": "Vestiaire", "joueur": "p3", "choice": null, "sujet": "Tu m'avais promis", "corps": "Parole non tenue.",
-		"expediteur": "Lucas MARTIN", "categorie": "vestiaire", "reponses": [
+		"expediteur": "Loris VARNEL", "categorie": "vestiaire", "reponses": [
 			{"id": "expliquer", "libelle": "S'expliquer en tête à tête", "effets": "", "disponible": true, "raison": "", "ouvrir": false, "genre": "joueur"},
 			{"id": "assumer", "libelle": "Assumer ton choix", "effets": "", "disponible": true, "raison": "", "ouvrir": false, "genre": "refus"}]}
 	repli.model.clubLife["clubMail"] = {"mails": [rompue], "reponses": {}}

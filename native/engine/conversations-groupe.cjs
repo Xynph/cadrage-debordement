@@ -169,6 +169,8 @@ function factory(donnees,outils,invitations){
   clore(e,'conclue');
  }
  // --- Vue (rien de chiffré) ---------------------------------------------------------------------------------------------
+ // « Exiger » fait baisser le moral : la pastille du capitaine ne monte pas et ne dit pas « Enthousiaste » (affichage seul).
+ const attitudeCap=(decision,avant,r)=>decision==='exiger'?Math.min(4,borne(avant+Math.min(0,Math.sign(r)),0,5)):borne(avant+Math.sign(r),0,5);
  function vue(c,s){
   const cap=joueur(s,c.capitaine),v=c.voix?joueur(s,c.voix):null;
   const qui=q=>q==='voix'?{playerId:c.voix,nom:v?.name||''}:{playerId:c.capitaine,nom:cap?.name||''};
@@ -179,7 +181,7 @@ function factory(donnees,outils,invitations){
   const palier=v=>SEUILS_ATTITUDE.filter(x=>v>=x).length,avant=palier(c.avant),r1=c.tours[0]?.r??0;
   const connus=objet(s.conversations?.connus)?s.conversations.connus[c.capitaine]||0:0;
   return {id:c.id,invitation:c.invitation,groupe:true,sujet:c.sujet,titre:sujet(c.sujet)?.titre||'',playerId:c.capitaine,nom:cap?.name||'',
-   voixId:c.voix,voixNom:v?.name||'',echange:c.tours.length,attitudeAvant:avant,attitude:borne(avant+Math.sign(r1),0,5),
+   voixId:c.voix,voixNom:v?.name||'',echange:c.tours.length,attitudeAvant:avant,attitude:attitudeCap(c.decision,avant,r1),
    caractere:connus>=2?c.trait:'',decision:c.decision?DECISIONS[c.decision]:'',fil,phrases:options(c),fini:!!c.fin,issue:c.fin||'',
    ...(c.fin?{bilan:{moral:tendance(c.effets.moral),cohesion:tendance(c.effets.cohesion),...(c.voix?{voix:tendance(c.effets.voix)}:{})}}:{})};
  }

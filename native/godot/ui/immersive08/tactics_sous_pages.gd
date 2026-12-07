@@ -59,7 +59,7 @@ static func build(app: Control, page: Control, kind: String) -> void:
 		Rotation.build(app, atelier, donnees, func(poste: int):
 			app.selected_slot = poste - 1
 			var lecture := Selection.state(app)
-			lecture.bas = "candidats"
+			lecture.vue = "doublures"
 			lecture.scroll = 0
 			lecture.focus = "TacticsCandidateSearch"
 			var filtres := Candidats.lecture(app)

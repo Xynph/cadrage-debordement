@@ -296,6 +296,8 @@ function youthTakenNames(club){
 }
 // Premier nom libre : tirages successifs, puis prénoms composés quand les listes du pays sont épuisées.
 function youthUniqueName(id,h,club,taken){
+ // Carrière créée après le 07/12/2026 : prénom et nom de la nation que le jeu donne au jeune (noms-nationalite.cjs).
+ if(typeof nativeNomsNationalite!=='undefined'&&typeof S!=='undefined'&&nativeNomsNationalite.actif(S)){const name=nativeNomsNationalite.joueur(id,taken);if(name)return name}
  const first=youthName(id,h,club);
  if(!taken||!taken.has(first))return first;
  for(let k=1;k<=80;k++){const name=youthName(id,seedHash(id+':nom'+k),club);if(!taken.has(name))return name}

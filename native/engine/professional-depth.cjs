@@ -47,9 +47,12 @@ module.exports = function professionalDepth(options = typeof nativeDepthOptions 
     const first = sample(seed, FIRST[seed % FIRST.length])[0];
     const last = sample(seedHash(id + ':last'), LAST[seed % LAST.length]).at(-1);
     const candidate = first + ' ' + last;
-    const name = players.some(player => player.name === candidate)
+    // Carrière créée après le 07/12/2026 : prénom et nom de la nation que le jeu donne au joueur, pas ceux des coéquipiers.
+    const parNation = typeof nativeNomsNationalite !== 'undefined' && typeof S !== 'undefined' && nativeNomsNationalite.actif(S)
+      ? nativeNomsNationalite.joueur(id, new Set(players.map(player => player.name))) : null;
+    const name = parNation ?? (players.some(player => player.name === candidate)
       ? FIRST[seed % FIRST.length] + ' ' + LAST[seedHash(id + ':name') % LAST.length]
-      : candidate;
+      : candidate);
     const player = ensureSkills({
       id, name, appearanceBankVersion: 2, pos: slot.position, fam: FAMILIES[slot.index],
       age: 18 + seedHash(id + ':age') % 16,
