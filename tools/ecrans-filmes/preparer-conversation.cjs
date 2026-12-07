@@ -4,16 +4,19 @@
 // « Exporter la carrière » ; aucune vraie carrière lue ni écrite.
 // Lot 5 (--courrier temps_jeu|cadre) : un courrier de la Réception où il demande à te voir (temps_de_jeu pour ce joueur, ou
 // cadre_rdv d'un cadre après une série de défaites) est déposé dans la boîte, comme le moteur l'aurait reçu.
-//   node tools/ecrans-filmes/preparer-conversation.cjs <export.json> [--club <n>] [--graine <n>] [--courrier temps_jeu|cadre]
+// Lot 6 (--groupe consolider|repartir|rebond) : une invitation « Réunion du groupe » (team_meeting) déposée comme le moteur la crée
+// après une série, groupe content sauf un joueur mécontent (la voix discordante possible).
+//   node tools/ecrans-filmes/preparer-conversation.cjs <export.json> [--club <n>] [--graine <n>] [--courrier temps_jeu|cadre] [--groupe <série>]
 const fs = require('node:fs');
 const path = require('node:path');
 const { ouvrir, creer, jouer, jusquAuMatch } = require('../../tests/helpers/carriere-monde.cjs');
 
 function lireOptions(argv) {
-  const options = { sortie: '', club: 102, graine: 4242, courrier: '' };
+  const options = { sortie: '', club: 102, graine: 4242, courrier: '', groupe: '' };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--club' || argv[i] === '--graine') options[argv[i].slice(2)] = Number(argv[++i]);
     else if (argv[i] === '--courrier') { options.courrier = String(argv[++i]); if (!['temps_jeu', 'cadre'].includes(options.courrier)) throw new Error('--courrier temps_jeu|cadre attendu.'); }
+    else if (argv[i] === '--groupe') { options.groupe = String(argv[++i]); if (!['consolider', 'repartir', 'rebond'].includes(options.groupe)) throw new Error('--groupe consolider|repartir|rebond attendu.'); }
     else if (!options.sortie) options.sortie = argv[i];
     else throw new Error('Argument inconnu : ' + argv[i]);
   }
@@ -49,13 +52,24 @@ function preparer(options) {
         return mid;})()`);
       if (!courrier) throw new Error('Aucun courrier déposé.');
     }
+    let reunion = '';
+    if (options.groupe) {
+      reunion = vm.run(`(()=>{const l=S.clubs[S.club].players;for(const p of l)if(p.satisfaction)p.satisfaction.score=Math.max(p.satisfaction.score,62);
+        const v=l.filter(p=>p.satisfaction&&!(p.injury>0)).sort((a,b)=>a.id<b.id?-1:1)[5];if(v)v.satisfaction.score=42;
+        const st=S.sceneInvitations,w=S.economy.week,id='scene:'+S.season+':'+w+':'+S.club+':'+(++st.serial);
+        st.invitations.push({id,kind:'team_meeting',group:'squad',topic:${JSON.stringify(options.groupe)},title:'Réunion du groupe',reason:'Le groupe veut te parler après cette série.',clubId:S.club,
+          created:{season:S.season,week:w,club:S.club},expires:{season:S.season,week:w+2,beforeKickoff:true},status:'pending',sourceKey:'film:'+id});
+        st.seen.push('film:'+id);return id;})()`);
+    }
     vm.run('nativeSectionsFresh=false;if(typeof nativeStateVersions!=="undefined")nativeStateVersions.reset();');
     model = jeu.call('snapshot');
+    const reunions = model.clubLife?.conversationsGroupe?.reunions || [];
+    if (reunion && !reunions.some(d => d.invitation === reunion)) throw new Error('Réunion déposée mais pas proposée : ' + JSON.stringify(reunions));
     const sujets = model.clubLife?.conversations?.sujets || [], courriers = model.clubLife?.conversations?.courriers || [];
     if (courrier && !courriers.some(c => c.mailId === courrier)) throw new Error('Courrier déposé mais pas proposé : ' + JSON.stringify(courriers));
     fs.mkdirSync(path.dirname(options.sortie), { recursive: true });
     fs.writeFileSync(options.sortie, jeu.call('export').meta.exportText);
-    return { joueur: id, sujets: sujets.length, sujet: sujets.find(s => s.playerId === id)?.sujet || '', ...(courrier ? { courrier } : {}) };
+    return { joueur: id, sujets: sujets.length, sujet: sujets.find(s => s.playerId === id)?.sujet || '', ...(courrier ? { courrier } : {}), ...(reunion ? { reunion } : {}) };
   } finally {
     jeu.fermer();
   }

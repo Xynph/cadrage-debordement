@@ -47,6 +47,9 @@ const UNTOUCHED = Object.freeze({
   // Conversations avec le staff (conversations-staff.cjs) : l'ouverture n'écrit que S.conversationsStaff (section légère).
   // conversation_staff_dire (absente : tout est relu) peut appliquer le conseil suivi (réunion, plan, protocole médical).
   conversation_staff_ouvrir: NONE,
+  // Réunion du groupe (conversations-groupe.cjs) : l'ouverture n'écrit que S.conversationsGroupe (section légère).
+  // conversation_groupe_dire (absente : tout est relu) tient la réunion par le domaine des invitations (moral, cohésion).
+  conversation_groupe_ouvrir: NONE,
   // Affaires de transfert (affaires-transferts.cjs) : S.affairesTransferts et S.tonAgent (sections légères) ; la signature relit tout.
   // affaire_contrat d'un joueur libre crée l'affaire (section légère). affaire_signer (absent : tout est relu) couvre l'achat
   // entre clubs (deux clubs, accords) et le joueur libre, signé par la logique de recruit (clubs, aiRoster, potentialEvolution).

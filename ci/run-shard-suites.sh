@@ -213,6 +213,8 @@ budget() {
     tests/selections-effets-simules.cjs) echo 1800s ;;
     # Conversations avec les joueurs (#1587, #1601) : carrière Monde, 75 s en local (même mesure sur main et sur la PR F2 #1608) ; 180 s dépassées deux fois en CI sur la PR #1608 (Suites 1/17, runner lent). Budget ≈ 5 fois ; contrôles inchangés.
     tests/conversations.cjs) echo 420s ;;
+    # Réunion du groupe (lot 6, 07/12) : une carrière Monde remise neuf fois au même point par import, ~2 min en local ; budget ≈ 3 fois.
+    tests/conversations-groupe.cjs) echo 420s ;;
     # Sélectionneur seul, été et nomination : ~64 s en local, coupée à 180 s (code 124) en CI (#1570, #1612), runner lent ; suite et mesures inchangées, budget ≈ 6 fois.
     tests/selectionneur-seul-ete-nomination.cjs) echo 420s ;;
     # Reprise Monde de secours (adaptation) et renvoi multiplex au sifflet : ~70 s et ~66 s en local, coupées à 180 s (code 124) en CI (#1570, #1608, #1612), runner lent ; suites et mesures inchangées, budget ≈ 6 fois.

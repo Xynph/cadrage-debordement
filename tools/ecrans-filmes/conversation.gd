@@ -5,7 +5,7 @@ extends SceneTree
 ## jeu même (avance bloquée, bilan en tendances, bouton Fermer). Le profil est jetable (CD_GODOT_DATA_DIR obligatoire).
 ##
 ##   godot --path native/godot --rendering-driver opengl3 --audio-driver Dummy --windowed --script tools/ecrans-filmes/conversation.gd -- \
-##     --sortie <dossier> --export <carriere.json> [--tailles 2560x1440,1280x720] [--choix 0,1,0,0] [--staff …] [--courrier temps_jeu|cadre]
+##     --sortie <dossier> --export <carriere.json> [--tailles 2560x1440,1280x720] [--choix 0,1,0,0] [--staff …] [--courrier temps_jeu|cadre] [--groupe 1]
 ##
 ## Point d'entrée : scripts/conversation-filmee.ps1 (bureau séparé, son coupé). Chaque taille réimporte la carrière : l'entretien
 ## d'un joueur est unique par semaine.
@@ -271,8 +271,81 @@ func filmer_courrier(o: Dictionary, taille: Vector2i) -> void:
 	verifier(faite != null and faite.text == libelle, "après : réponse « %s » (%s)" % [libelle, faite.text if faite != null else "absente"])
 	await capturer(o.sortie, "courrier-%s-reception-apres" % sujet, taille)
 
+## Lot 6 (--groupe) : la Réception sur l'invitation « Réunion du groupe », le bouton d'ouverture tient la réunion dans le même
+## panneau (capitaine en fiche, voix discordante signée de son nom), décision au premier clic (rang de --choix), deux échanges au
+## plus, bilan Moral / Cohésion en tendances. Captures réception, ouverture, milieu, fin.
+func filmer_groupe(o: Dictionary, taille: Vector2i) -> void:
+	var donnees: Variant = app.model.get("clubLife", {}).get("conversationsGroupe")
+	var reunions: Array = donnees.get("reunions", []) if donnees is Dictionary else []
+	verifier(not reunions.is_empty(), "une réunion du groupe peut se tenir dans le panneau (%d)" % reunions.size())
+	if reunions.is_empty(): return
+	var invitation := str(reunions[0].invitation)
+	app._reset_reception("invitation:" + invitation)
+	app._navigate("Réception", false)
+	await stabiliser()
+	fermer_aide()
+	var jour: String = str(app.model.get("meta", {}).get("calendarToday", ""))
+	var bouton := app.find_child("InboxOpenSceneInvitation", true, false) as Button
+	verifier(bouton != null and not bouton.disabled, "bouton d'ouverture de la réunion en Réception")
+	if bouton == null: return
+	await capturer(o.sortie, "groupe-reception", taille)
+	var pied_avant := pied_raccourcis()
+	var visible_avant := pied_avant != null and pied_avant.is_visible_in_tree()
+	bouton.pressed.emit()
+	await stabiliser()
+	verifier(panneau() != null, "le panneau de droite est ouvert")
+	verifier(not app.contextual_director.active(), "l'ancien écran de réunion ne s'ouvre pas")
+	verifier(app.primary_text() == "ACTION À FAIRE", "Continuer devient « ACTION À FAIRE » pendant la réunion (%s)" % app.primary_text())
+	var pied := pied_raccourcis()
+	verifier(pied == null or not pied.is_visible_in_tree(), "pied de page des raccourcis caché pendant la scène")
+	var mots := ""
+	var pastille := panneau().find_child("ConversationSujet", true, false) if panneau() != null else null
+	if pastille != null:
+		for l: Node in pastille.find_children("*", "Label", true, false): mots += (l as Label).text
+	verifier(mots.contains("RÉUNION DU GROUPE"), "pastille « RÉUNION DU GROUPE » (%s)" % mots)
+	verifier(phrases_libres().size() == 3, "trois décisions (%d)" % phrases_libres().size())
+	await capturer(o.sortie, "groupe-ouverture", taille)
+	var courante := func() -> Dictionary:
+		var c: Variant = app.model.get("clubLife", {}).get("conversationsGroupe", {}).get("courante")
+		return c if c is Dictionary else {}
+	var rang := clampi(int(str(o.choix).split(",", false)[0]) if not str(o.choix).is_empty() else 0, 0, 2)
+	var tour := 0
+	while panneau() != null and not bool(courante.call().get("fini", false)) and tour < 3:
+		var libres := phrases_libres()
+		if libres.is_empty(): break
+		if tour == 1:
+			await capturer(o.sortie, "groupe-milieu", taille)
+			app.primary_action()
+			await stabiliser()
+			verifier(str(app.model.get("meta", {}).get("calendarToday", "")) == jour, "Continuer n'avance pas pendant la réunion")
+			libres = phrases_libres()
+		(libres[clampi(rang if tour == 0 else 0, 0, libres.size() - 1)] as Button).pressed.emit()
+		await stabiliser()
+		tour += 1
+	var fin: Dictionary = courante.call()
+	verifier(bool(fin.get("fini", false)) and tour <= 2, "la réunion va jusqu'à sa fin en deux échanges au plus (%d)" % tour)
+	verifier(not str(fin.get("decision", "")).is_empty(), "décision prise : %s" % str(fin.get("decision", "")))
+	verifier(app.actions_obligatoires().is_empty(), "l'avance est rendue à la fin")
+	var tenue := false
+	for e: Variant in app.model.get("clubLife", {}).get("sceneInvitations", {}).get("invitations", []):
+		if e is Dictionary and str(e.get("id", "")) == invitation: tenue = str(e.get("status", "")) != "pending"
+	verifier(tenue, "l'invitation est traitée comme avec l'ancien écran")
+	if panneau() == null: return
+	var texte := ""
+	for l: Node in panneau().find_children("*", "Label", true, false): texte += (l as Label).text + " | "
+	print("CONVERSATION_FILMEE textes fin groupe : ", texte)
+	for nom: String in ["ConversationFermer", "ConversationDecision", "ConversationTendanceMoral", "ConversationTendanceCohesion"]:
+		verifier(panneau().find_child(nom, true, false) != null, "fin : " + nom)
+	verifier(RegEx.create_from_string("[+−]\\s?\\d|point|%").search(texte) == null, "aucun chiffre d'effet à l'écran")
+	await capturer(o.sortie, "groupe-fin", taille)
+	(panneau().find_child("ConversationFermer", true, false) as Button).pressed.emit()
+	await stabiliser()
+	verifier(panneau() == null, "Fermer ferme le panneau")
+	pied = pied_raccourcis()
+	verifier(pied == null or pied.is_visible_in_tree() == visible_avant, "pied de page revenu comme avant la scène")
+
 func run() -> void:
-	var o := {"sortie": "", "export": "", "tailles": [Vector2i(2560, 1440), Vector2i(1280, 720)], "choix": "0,1,0,0", "discuter": "", "staff": "", "courrier": ""}
+	var o := {"sortie": "", "export": "", "tailles": [Vector2i(2560, 1440), Vector2i(1280, 720)], "choix": "0,1,0,0", "discuter": "", "staff": "", "courrier": "", "groupe": false}
 	var args := OS.get_cmdline_user_args()
 	var i := 0
 	while i < args.size() - 1:
@@ -283,6 +356,7 @@ func run() -> void:
 			"--discuter": o.discuter = args[i + 1]
 			"--staff": o.staff = args[i + 1]
 			"--courrier": o.courrier = args[i + 1]
+			"--groupe": o.groupe = args[i + 1] == "1"
 			"--tailles":
 				o.tailles = []
 				for t in args[i + 1].split(","):
@@ -330,6 +404,9 @@ func run() -> void:
 			continue
 		if not str(o.courrier).is_empty():
 			await filmer_courrier(o, taille)
+			continue
+		if o.groupe:
+			await filmer_groupe(o, taille)
 			continue
 		# --discuter <sujet> : lot 3, la carte « Discuter » (le manager fait venir un joueur dont la situation donne ce sujet).
 		var sujets: Array = app.model.get("clubLife", {}).get("conversations", {}).get("sujets", [])

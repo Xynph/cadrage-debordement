@@ -156,6 +156,7 @@ module.exports={
   }
   function guard(command){if(command==='begin_match'&&S?.sceneInvitations?.activeId)throw Error('Ferme l’entretien actif avant le coup d’envoi.');return true;}
   function installHooks(){return true;}
-  return {project,execute,validate,installHooks,observe,guard};
+  // teamChoice : réponse de l’ancien écran -> choix de v39TeamTalk ; lu par la réunion jouée dans le panneau (conversations-groupe.cjs).
+  return {project,execute,validate,installHooks,observe,guard,teamChoice};
  }
 };
