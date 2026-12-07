@@ -1586,6 +1586,10 @@ const recruePlancher=()=>{const v=typeof nativeAffairesReglages!=='undefined'?na
 let recrueIndex={etat:null,club:-1,cles:[],ids:new Set()};
 function recrueSousContrat(p){
  if(!S||!Array.isArray(S.clubs)||!p||typeof p.id!=='string')return false;
+ // Dans une passe de lecture (recrueMemoAvec), les effectifs ne changent pas : fraîcheur vérifiée une fois.
+ return recrueMemoValeur('sousContrat',recrueIdsAilleurs).has(p.id)&&Number.isFinite(p.salary)&&p.salary>0;
+}
+function recrueIdsAilleurs(){
  const x=recrueIndex;
  let frais=x.etat===S&&x.club===S.club&&x.cles.length===S.clubs.length*2;
  for(let i=0;frais&&i<S.clubs.length;i++){const l=S.clubs[i]?.players;frais=x.cles[2*i]===l&&x.cles[2*i+1]===(l?.length??-1);}
@@ -1594,7 +1598,7 @@ function recrueSousContrat(p){
   for(const c of S.clubs){const l=c?.players;cles.push(l,l?.length??-1);if(c&&c.id!==S.club&&Array.isArray(l))for(const q of l)if(q&&typeof q.id==='string')ids.add(q.id);}
   recrueIndex={etat:S,club:S.club,cles,ids};
  }
- return recrueIndex.ids.has(p.id)&&Number.isFinite(p.salary)&&p.salary>0;
+ return recrueIndex.ids;
 }
 let recruePlancherActif=false;
 // askingWage(p,'recruit') avec le plancher de la demande d'ouverture (enveloppes du rôle, des notes et de l'agent comprises).
@@ -1612,11 +1616,19 @@ salaryDemandBreakdown=function(p,kind='renew',s=S){
  }
  return salaryDemandBreakdownRecrue(p,kind,s);
 };
+// La liste « Entre clubs » interroge des milliers de joueurs à chaque rafraîchissement : dans une passe, les forces et
+// notre effectif sont lus une fois, et le salaire juste de chaque joueur calculé une fois (avec et sans plancher).
+function recrueJuste(p){
+ const justes=recrueMemoValeur('justes',()=>new Map());
+ let juste=justes.get(p);
+ if(juste===undefined)justes.set(p,juste=recrueMemoValeur('demandeur',()=>nativeStartingSalaries.demandeur(S,budgetForcesDemande(),S.club,nativeLeagueEconomy))(p));
+ return juste;
+}
 function salaryDemandBreakdownRecrue(p,kind,s){
  const r=salaryDemandBreakdownV1(p,kind,s);
  const plancher=recruePlancherActif&&kind==='recruit'&&s===S&&!recrueRegleMain()&&recrueSousContrat(p)?p.salary*recruePlancher():0;
  if(s!==S||!budgetActif()||!p||typeof p.id!=='string')return plancher?{...r,asked:Math.max(r.asked,Math.round(plancher/10)*10)}:r;
- const juste=nativeStartingSalaries.demande(S,budgetForcesDemande(),S.club,p,nativeLeagueEconomy);
+ const juste=recrueMemo?recrueJuste(p):nativeStartingSalaries.demande(S,budgetForcesDemande(),S.club,p,nativeLeagueEconomy);
  if(kind==='renew'){const base=Math.max(p.salary,juste);return {...r,base,asked:Math.max(p.salary,Math.round(base*(1+(r.modifier||0))/10)*10)};}
  const parNom=nom=>{const c=S.clubs.find(x=>x.name===nom);return c?budgetLigue(c.id):null;};
  const a=nativeLeagueEconomy.attrait({origine:nativeLeagueEconomy.origine(p,id=>S.clubs[id]?budgetLigue(id):null,parNom),destination:budgetLigue(S.club),joueurId:p.id,age:p.age,situation:nativeLeagueEconomy.situation(p,S.season,S.club,club().name)});
