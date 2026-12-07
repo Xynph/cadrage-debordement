@@ -5,9 +5,17 @@
    "titre": "Point sur le groupe",
    "role": "adjoint",
    "ouverture": "grp.debut",
+   "conseil": [
+    {"t":"Mon choix : {conseil}. Point.","car":"Franc"},
+    {"t":"Je pencherais pour {conseil}, sans forcer.","car":"Prudent"},
+    {"t":"À mon sens, {conseil} : c’est le plus sûr pour la suite.","car":"Pedagogue"},
+    {"t":"Si on m’écoute pour une fois : {conseil}.","car":"Raleur"},
+    {"t":"Je vois bien {conseil}, franchement !","car":"Enthousiaste"},
+    {"t":"Ma recommandation, boss : {conseil}."}
+   ],
    "fins": {
     "tres_bien": [
-     {"t":"Merci, boss. Ça fait plaisir de se sentir écouté. Je m’occupe d’eux."},
+     {"t":"Merci, boss. Ça fait plaisir qu’on m’écoute. Je m’occupe d’eux."},
      {"t":"Voilà ce qu’on attendait ! Merci, boss, on va s’éclater avec ce groupe.","car":"Enthousiaste","fort":true}
     ],
     "bien": [
@@ -37,6 +45,14 @@
    "titre": "Point médical",
    "role": "medical",
    "ouverture": "med.debut",
+   "conseil": [
+    {"t":"Mon choix : {conseil}. Point.","car":"Franc"},
+    {"t":"Je pencherais pour {conseil}, sans forcer.","car":"Prudent"},
+    {"t":"À mon sens, {conseil} : c’est le plus sûr pour la suite.","car":"Pedagogue"},
+    {"t":"Si on m’écoute pour une fois : {conseil}.","car":"Raleur"},
+    {"t":"Je vois bien {conseil}, franchement !","car":"Enthousiaste"},
+    {"t":"Ma recommandation, boss : {conseil}."}
+   ],
    "fins": {
     "tres_bien": [
      {"t":"Merci, boss. Ça fait du bien de sentir le club derrière nous. Je m’en occupe."},
@@ -56,7 +72,7 @@
     ],
     "tres_mal": [
      {"t":"Si tu le prends comme ça, je vois pas l’intérêt d’en dire plus."},
-     {"t":"Super. Le médecin parle, personne écoute. Rien de nouveau.","car":"Raleur","fort":true}
+     {"t":"Super. Je parle, personne écoute. Rien de nouveau.","car":"Raleur","fort":true}
     ]
    },
    "rupture": [
@@ -71,12 +87,12 @@
    "ouverture": "medc.debut",
    "fins": {
     "tres_bien": [
-     {"t":"Merci, boss. Ça fait plaisir d’être entendu. Je continue sur cette lancée."},
+     {"t":"Merci, boss. Ça fait plaisir qu’on m’entende. Je continue sur cette lancée."},
      {"t":"Génial ! Avec un club qui nous soutient comme ça, on va garder l’infirmerie vide.","car":"Enthousiaste","fort":true}
     ],
     "bien": [
      {"t":"D’accord, boss. Je m’en occupe."},
-     {"t":"OK, je reste attentif. On ajustera si ça change.","car":"Prudent"}
+     {"t":"OK, je garde l’œil ouvert. On ajustera si ça change.","car":"Prudent"}
     ],
     "neutre": [
      {"t":"Bon. On verra comment ça évolue."},
@@ -88,7 +104,7 @@
     ],
     "tres_mal": [
      {"t":"Si tu le prends comme ça, je vois pas l’intérêt d’en dire plus."},
-     {"t":"Super. On remercie le médecin seulement quand il y a un blessé. Rien de nouveau.","car":"Raleur","fort":true}
+     {"t":"Super. On me remercie seulement quand il y a un blessé. Rien de nouveau.","car":"Raleur","fort":true}
     ]
    },
    "rupture": [
@@ -101,9 +117,17 @@
    "titre": "Point forme",
    "role": "preparateur",
    "ouverture": "frm.debut",
+   "conseil": [
+    {"t":"Mon choix : {conseil}. Point.","car":"Franc"},
+    {"t":"Je pencherais pour {conseil}, sans forcer.","car":"Prudent"},
+    {"t":"À mon sens, {conseil} : c’est le plus sûr pour la suite.","car":"Pedagogue"},
+    {"t":"Si on m’écoute pour une fois : {conseil}.","car":"Raleur"},
+    {"t":"Je vois bien {conseil}, franchement !","car":"Enthousiaste"},
+    {"t":"Ma recommandation, boss : {conseil}."}
+   ],
    "fins": {
     "tres_bien": [
-     {"t":"Merci, boss. Ça fait plaisir de se sentir écouté. Je m’en occupe."},
+     {"t":"Merci, boss. Ça fait plaisir qu’on m’écoute. Je m’en occupe."},
      {"t":"Voilà ! Avec ça, on va les mettre dans les meilleures conditions, boss !","car":"Enthousiaste","fort":true}
     ],
     "bien": [
@@ -120,7 +144,7 @@
     ],
     "tres_mal": [
      {"t":"Si tu le prends comme ça, je vois pas l’intérêt d’en dire plus."},
-     {"t":"Super. Le préparateur parle, et personne écoute. Rien de nouveau.","car":"Raleur","fort":true}
+     {"t":"Super. Je parle, et personne écoute. Rien de nouveau.","car":"Raleur","fort":true}
     ]
    },
    "rupture": [
@@ -141,7 +165,7 @@
     {"t":"Côté fatigue, à vue de nez, je dirais : {estimation}."},
     {"t":"Je voulais faire un point avec toi sur le groupe, boss."}
    ],
-   "geste": ["Il pose son carnet sur la table.","Il s’appuie contre le mur.","Il jette un œil au terrain."],
+   "geste": ["Carnet posé sur la table.","Dos appuyé contre le mur.","Regard jeté vers le terrain."],
    "choix": ["grp.p.ecoute","grp.p.exigence","grp.p.soutien","grp.p.conseil","grp.p.conclure"]
   },
   "grp.detail": {
@@ -150,22 +174,22 @@
     {"t":"Moi, je partirais plutôt sur {conseil}. Mais à vue de nez, hein, rien n’est sûr.","car":"Prudent"},
     {"t":"Quand les jambes sont lourdes, la tête suit. D’où {conseil}, tout simplement.","car":"Pedagogue"},
     {"t":"On m’écoute jamais, mais bon… Ça se règle pas avec des grands discours, ça.","car":"Raleur"},
-    {"t":"Il y a de la qualité là-dedans, boss ! Avec un peu de lucidité, on va les faire briller.","car":"Enthousiaste"},
+    {"t":"Y a de la qualité là-dedans, boss ! Avec un peu de lucidité, on va les faire briller.","car":"Enthousiaste"},
     {"t":"Un groupe, ça se sent au quotidien. Je garde un œil dessus, boss."}
    ],
-   "geste": ["Il hoche la tête.","Il referme son carnet.","Il croise les bras."],
+   "geste": ["Hochement de tête.","Carnet refermé.","Bras croisés."],
    "choix": ["grp.p.franchise","grp.p.collectif","grp.p.conseil","grp.p.conclure"]
   },
   "grp.doute": {
    "dit": [
     {"t":"Écoute, je dis ce que je vois. Si ça te plaît pas, j’y peux rien.","car":"Franc"},
-    {"t":"Attends, je me suis peut-être mal exprimé. Je dis pas que c’est sûr, hein.","car":"Prudent"},
+    {"t":"Attends, je me suis peut-être mal fait comprendre. Je dis pas que c’est sûr, hein.","car":"Prudent"},
     {"t":"Laisse-moi reformuler. Je voulais juste que tu aies tous les éléments en main.","car":"Pedagogue"},
     {"t":"Évidemment, ça te plaît pas. Mais c’est moi qui suis sur le terrain tous les jours.","car":"Raleur"},
     {"t":"Eh, doucement ! On est dans le même camp, boss. Je veux juste que ça marche.","car":"Enthousiaste"},
     {"t":"Je vois que ça passe mal. Dis-moi ce que tu veux, on cherche ensemble."}
    ],
-   "geste": ["Il se redresse.","Il soupire.","Il baisse un peu le ton."],
+   "geste": ["Épaules redressées.","Un soupir.","Le ton baisse un peu."],
    "choix": ["grp.p.eloge","grp.p.ecoute_bis","grp.p.conseil","grp.p.conclure"]
   },
   "med.debut": {
@@ -178,7 +202,7 @@
     {"t":"Pour {joueur}, je dirais {estimation}. Je préfère ne pas m’engager davantage."},
     {"t":"Je voulais faire le point avec toi sur l’infirmerie, boss."}
    ],
-   "geste": ["Il ouvre un dossier médical.","Il ôte ses lunettes.","Il pose sa mallette."],
+   "geste": ["Dossier médical ouvert sur les genoux.","Lunettes ôtées, regard posé.","Mallette posée au sol."],
    "choix": ["med.p.ecoute","med.p.exigence","med.p.soutien","med.p.conseil","med.p.conclure"]
   },
   "med.detail": {
@@ -187,22 +211,22 @@
     {"t":"Je partirais sur {conseil}. Mais à vue de nez, hein. Si ça tire, on ralentit.","car":"Prudent"},
     {"t":"Une blessure, ça se soigne par étapes : repos, reprise, charge. D’où {conseil}.","car":"Pedagogue"},
     {"t":"On me demande toujours d’aller plus vite. Mais un corps, ça se presse pas.","car":"Raleur"},
-    {"t":"Il bosse bien, il est motivé, c’est un plaisir ! Avec ça, le retour sera propre.","car":"Enthousiaste"},
+    {"t":"Ça bosse bien, c’est motivé, un vrai plaisir ! Avec ça, le retour sera propre.","car":"Enthousiaste"},
     {"t":"Le corps donne ses signaux, je les écoute. C’est tout mon métier, boss."}
    ],
-   "geste": ["Il hoche la tête.","Il referme le dossier.","Il se frotte le menton."],
+   "geste": ["Hochement de tête.","Dossier refermé.","Main passée sur le menton."],
    "choix": ["med.p.franchise","med.p.collectif","med.p.conseil","med.p.conclure"]
   },
   "med.doute": {
    "dit": [
-    {"t":"Je suis le médecin, boss. Sur la santé des gars, je dis ce que je pense.","car":"Franc"},
+    {"t":"Le soin, c’est mon domaine, boss. Sur la santé des gars, je dis ce que je pense.","car":"Franc"},
     {"t":"Je me suis peut-être mal fait comprendre. Je dis pas que c’est écrit d’avance.","car":"Prudent"},
     {"t":"Laisse-moi reformuler. Ce n’est pas une question de patience, c’est une question de tissus.","car":"Pedagogue"},
-    {"t":"Évidemment. Quand ça prend du temps, c’est toujours la faute du médecin.","car":"Raleur"},
+    {"t":"Évidemment. Quand ça prend du temps, c’est toujours ma faute.","car":"Raleur"},
     {"t":"Eh, pas de panique, boss ! On le remet sur pied, tu peux me croire.","car":"Enthousiaste"},
     {"t":"Je sens que ça coince. Dis-moi ce qui te gêne, on regarde ça ensemble."}
    ],
-   "geste": ["Il remet ses lunettes.","Il soupire.","Il garde les mains dans les poches."],
+   "geste": ["Lunettes remises.","Un soupir.","Mains gardées dans les poches."],
    "choix": ["med.p.eloge","med.p.ecoute_bis","med.p.conseil","med.p.conclure"]
   },
   "medc.debut": {
@@ -214,7 +238,7 @@
     {"t":"Infirmerie vide, boss ! Les gars sont solides, ça fait plaisir à voir.","car":"Enthousiaste"},
     {"t":"Je voulais te faire un point sur la santé du groupe, boss."}
    ],
-   "geste": ["Il feuillette ses fiches.","Il pose sa mallette.","Il sourit à peine."],
+   "geste": ["Fiches feuilletées.","Mallette posée au sol.","Un sourire à peine esquissé."],
    "choix": ["medc.p.ecoute","medc.p.exigence","medc.p.soutien","medc.p.conseil","medc.p.conclure"]
   },
   "medc.detail": {
@@ -226,19 +250,19 @@
     {"t":"Le groupe est en forme, le staff est soudé, tout roule ! Continuons comme ça.","car":"Enthousiaste"},
     {"t":"Le plus beau travail, c’est celui qu’on ne voit pas, boss."}
    ],
-   "geste": ["Il hoche la tête.","Il range ses fiches.","Il se frotte le menton."],
+   "geste": ["Hochement de tête.","Fiches rangées.","Main passée sur le menton."],
    "choix": ["medc.p.franchise","medc.p.collectif","medc.p.conseil","medc.p.conclure"]
   },
   "medc.doute": {
    "dit": [
     {"t":"Je dis ce que je vois, boss. Pas de blessé, mais je reste sur mes gardes.","car":"Franc"},
-    {"t":"Je me suis mal exprimé. Je dis pas que tout va mal, juste qu’on reste attentifs.","car":"Prudent"},
+    {"t":"Je me suis mal fait comprendre. Je dis pas que tout va mal, juste qu’on reste attentifs.","car":"Prudent"},
     {"t":"Laisse-moi reformuler. Je veux juste qu’on garde de bons réflexes.","car":"Pedagogue"},
     {"t":"Évidemment. Quand il n’y a rien, on me demande ce que je fais de mes journées.","car":"Raleur"},
-    {"t":"Hé, tout va bien, boss ! Je suis juste content de voir les gars debout.","car":"Enthousiaste"},
+    {"t":"Hé, tout va bien, boss ! Ça me fait juste plaisir de voir les gars debout.","car":"Enthousiaste"},
     {"t":"Je sens que ça passe moyen. Dis-moi ce que tu veux, on creuse."}
    ],
-   "geste": ["Il remet ses fiches en ordre.","Il soupire.","Il lève les mains."],
+   "geste": ["Fiches remises en ordre.","Un soupir.","Mains levées."],
    "choix": ["medc.p.eloge","medc.p.ecoute_bis","medc.p.conseil","medc.p.conclure"]
   },
   "frm.debut": {
@@ -247,11 +271,11 @@
     {"t":"À vue de nez, il faudrait ménager {estimation}. Mais je peux me tromper, selon les séances.","car":"Prudent"},
     {"t":"Je t’explique : la charge s’accumule, et le corps rend la note plus tard. À ménager : {estimation}.","car":"Pedagogue"},
     {"t":"Les séances s’enchaînent, les corps trinquent. Résultat : {estimation} à ménager.","car":"Raleur"},
-    {"t":"Le groupe est affûté, boss ! Pour les gars à ménager, je dirais {estimation}. Rien de grave.","car":"Enthousiaste"},
+    {"t":"Le groupe a de l’envie, boss ! Côté charge, je dirais {estimation} à ménager. On gère ça sans souci.","car":"Enthousiaste"},
     {"t":"Côté charge de travail, je dirais {estimation} à ménager. À vue de nez."},
     {"t":"Je voulais te faire un point sur la forme du groupe, boss."}
    ],
-   "geste": ["Il consulte sa tablette.","Il déroule ses plannings.","Il se frotte la nuque."],
+   "geste": ["Tablette consultée.","Plannings déroulés.","Main passée sur la nuque."],
    "choix": ["frm.p.ecoute","frm.p.exigence","frm.p.soutien","frm.p.conseil","frm.p.conclure"]
   },
   "frm.detail": {
@@ -263,19 +287,19 @@
     {"t":"On a du potentiel physique là-dedans, boss ! Bien dosé, ça va tourner à plein.","car":"Enthousiaste"},
     {"t":"Le corps ne ment pas. Je lis les signaux, boss, et je te les traduis."}
    ],
-   "geste": ["Il hoche la tête.","Il range sa tablette.","Il croise les bras."],
+   "geste": ["Hochement de tête.","Tablette rangée.","Bras croisés."],
    "choix": ["frm.p.franchise","frm.p.collectif","frm.p.conseil","frm.p.conclure"]
   },
   "frm.doute": {
    "dit": [
-    {"t":"Je suis préparateur, boss. La charge, c’est mon métier : je dis ce que je vois.","car":"Franc"},
-    {"t":"Je me suis mal exprimé. C’est une estimation, rien d’écrit d’avance.","car":"Prudent"},
+    {"t":"La charge, c’est mon domaine, boss : je dis ce que je vois.","car":"Franc"},
+    {"t":"Je me suis mal fait comprendre. C’est une estimation, rien d’écrit d’avance.","car":"Prudent"},
     {"t":"Laisse-moi reformuler. Je voulais juste que tu voies pourquoi je m’inquiète.","car":"Pedagogue"},
     {"t":"Bien sûr, c’est toujours trop dur ou pas assez. On peut pas gagner.","car":"Raleur"},
     {"t":"Eh, pas de souci, boss ! On va trouver le bon dosage, j’y crois.","car":"Enthousiaste"},
     {"t":"Je vois que ça coince. Dis-moi ce que tu veux, on ajuste ensemble."}
    ],
-   "geste": ["Il pose sa tablette.","Il soupire.","Il hausse les épaules."],
+   "geste": ["Tablette posée.","Un soupir.","Haussement d’épaules."],
    "choix": ["frm.p.eloge","frm.p.ecoute_bis","frm.p.conseil","frm.p.conclure"]
   }
  },
@@ -284,7 +308,7 @@
   "grp.p.exigence": {"nature":"exigence","texte":"On ne baisse pas le niveau. Même fatigués, on reste exigeants.","suite":{"bien":"grp.detail","neutre":"grp.doute","mal":"grp.doute"}},
   "grp.p.soutien": {"nature":"soutien","texte":"Tu fais du bon boulot avec eux. Je le vois.","suite":{"bien":"grp.detail","neutre":"grp.detail","mal":"grp.doute"}},
   "grp.p.franchise": {"nature":"franchise","texte":"Dis-moi les choses franchement, même celles qui dérangent.","suite":{"bien":"grp.detail","neutre":"grp.doute","mal":"grp.doute"}},
-  "grp.p.collectif": {"nature":"collectif","texte":"Il faut que le groupe tienne ensemble. Le reste suivra.","suite":{"bien":"grp.detail","neutre":"grp.detail","mal":"grp.doute"}},
+  "grp.p.collectif": {"nature":"collectif","texte":"Le groupe doit tenir ensemble. Le reste suivra.","suite":{"bien":"grp.detail","neutre":"grp.detail","mal":"grp.doute"}},
   "grp.p.eloge": {"nature":"eloge","texte":"Ton avis compte. Tu sens bien un vestiaire.","suite":{"bien":"grp.detail","neutre":"grp.detail","mal":"grp.doute"}},
   "grp.p.ecoute_bis": {"nature":"ecoute","texte":"Je t’écoute. Qu’est-ce qui te fait douter ?","suite":{"bien":"grp.detail","neutre":"grp.doute","mal":"grp.doute"}},
   "grp.p.conseil": {"nature":"soutien","texte":"On fait comme tu dis.","fin":true,"conseil":true},
@@ -302,7 +326,7 @@
   "medc.p.exigence": {"nature":"exigence","texte":"Même sans blessé, je veux de la prévention sérieuse.","suite":{"bien":"medc.detail","neutre":"medc.doute","mal":"medc.doute"}},
   "medc.p.soutien": {"nature":"soutien","texte":"Content que ce soit calme. Merci pour ton travail.","suite":{"bien":"medc.detail","neutre":"medc.detail","mal":"medc.doute"}},
   "medc.p.franchise": {"nature":"franchise","texte":"Dis-moi franchement ce qui t’inquiète, même si tout va bien.","suite":{"bien":"medc.detail","neutre":"medc.doute","mal":"medc.doute"}},
-  "medc.p.collectif": {"nature":"collectif","texte":"Il faut que les gars sentent qu’on veille sur eux, blessés ou pas.","suite":{"bien":"medc.detail","neutre":"medc.detail","mal":"medc.doute"}},
+  "medc.p.collectif": {"nature":"collectif","texte":"Les gars doivent sentir qu’on veille sur eux, blessés ou pas.","suite":{"bien":"medc.detail","neutre":"medc.detail","mal":"medc.doute"}},
   "medc.p.eloge": {"nature":"eloge","texte":"Une infirmerie vide, ça doit beaucoup à ton boulot.","suite":{"bien":"medc.detail","neutre":"medc.detail","mal":"medc.doute"}},
   "medc.p.ecoute_bis": {"nature":"ecoute","texte":"Qu’est-ce qui te préoccupe, au juste ?","suite":{"bien":"medc.detail","neutre":"medc.doute","mal":"medc.doute"}},
   "medc.p.conseil": {"nature":"soutien","texte":"Va pour ton plan.","fin":true,"conseil":true},

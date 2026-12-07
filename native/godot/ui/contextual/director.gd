@@ -319,6 +319,9 @@ func _invitation_staff_panneau(id: String) -> bool:
 		if not (e is Dictionary) or str(e.get("id", "")) != id or str(e.get("kind", "")) != "private_staff": continue
 		var d: Dictionary = Panneau.discussion_staff(app.model, {"staffId": str(e.get("participantId", "")), "sourceId": str(e.get("participantSourceId", ""))})
 		if d.is_empty(): return false
+		# Le sujet doit coller à l'invitation : charge (load) -> forme du groupe ; travail du staff -> adjoint (groupe). Sinon l'ancien écran.
+		var attendu := {"load": "forme", "staff_alignment": "groupe"}.get(str(e.get("topic", "")), "") as String
+		if attendu.is_empty() or str(d.get("sujet", "")) != attendu: return false
 		Panneau.parler_staff(app, str(d.get("staffId", "")), str(d.get("sujet", "")), str(d.get("role", "")), id)
 		return true
 	return false

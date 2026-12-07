@@ -80,6 +80,15 @@ func importer(export: String) -> bool:
 func panneau() -> Control:
 	return app.get_node_or_null("ConversationEcran") as Control
 
+## Pied de page des raccourcis (« Espace Continuer · ... ») : le nœud du vrai jeu, ou à défaut le Label dont le texte est celui de la table.
+func pied_raccourcis() -> Control:
+	var pied := app.find_child("ImmersiveShortcuts", true, false) as Control
+	if pied != null: return pied
+	var attendu: String = load("res://ui/raccourcis_clavier.gd").pied_de_page()
+	for n: Node in app.find_children("*", "Label", true, false):
+		if (n as Label).text == attendu: return n as Control
+	return null
+
 func phrases_libres() -> Array:
 	var p := panneau()
 	if p == null: return []
@@ -107,12 +116,16 @@ func filmer_staff(o: Dictionary, taille: Vector2i, role: String) -> void:
 	verifier(carte != null and not carte.disabled, "carte « Discuter » sur la fiche du staff")
 	if carte == null: return
 	await capturer(o.sortie, "staff-%s-fiche" % role, taille)
+	# Le pied de page n'est affiché que si la largeur le permet (absent en 1920 sur cette fiche) : on retrouve après Fermer l'état d'avant.
+	var pied_avant := pied_raccourcis()
+	var visible_avant := pied_avant != null and pied_avant.is_visible_in_tree()
 	carte.pressed.emit()
 	await stabiliser()
 	verifier(panneau() != null, "le panneau de droite est ouvert")
 	verifier(app.primary_text() == "ACTION À FAIRE", "Continuer devient « ACTION À FAIRE » pendant l'entretien (%s)" % app.primary_text())
-	var pied := app.find_child("ImmersiveShortcuts", true, false) as Control
-	verifier(pied == null or not pied.is_visible_in_tree(), "pied de page des raccourcis caché pendant la scène")
+	var pied := pied_raccourcis()
+	verifier(pied != null, "pied de page des raccourcis trouvé dans le vrai jeu")
+	verifier(pied != null and not pied.is_visible_in_tree(), "pied de page des raccourcis caché pendant la scène")
 	verifier(phrases_libres().size() >= 2, "pilules de réponse (%d)" % phrases_libres().size())
 	await capturer(o.sortie, "staff-%s-ouverture" % role, taille)
 	var tour := 0
@@ -153,7 +166,9 @@ func filmer_staff(o: Dictionary, taille: Vector2i, role: String) -> void:
 	(panneau().find_child("ConversationFermer", true, false) as Button).pressed.emit()
 	await stabiliser()
 	verifier(panneau() == null, "Fermer ferme le panneau")
-	verifier(pied == null or pied.is_visible_in_tree(), "pied de page revenu")
+	pied = pied_raccourcis()
+	verifier(pied != null and pied.is_visible_in_tree() == visible_avant, "pied de page revenu comme avant la scène (%s)" % ("visible" if visible_avant else "masqué par la largeur"))
+	verifier(not visible_avant or pied.is_visible_in_tree(), "pied de page revenu")
 
 func run() -> void:
 	var o := {"sortie": "", "export": "", "tailles": [Vector2i(2560, 1440), Vector2i(1280, 720)], "choix": "0,1,0,0", "discuter": "", "staff": ""}

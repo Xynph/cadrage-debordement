@@ -113,12 +113,15 @@ static func bandeau(c: Dictionary, max_echanges: int) -> Control:
 	ligne.add_child(points)
 	return ligne
 
-static func _attitude(c: Dictionary) -> Control:
+## Staff : « Enthousiaste » est aussi un tempérament du staff, la pastille d'attitude dit « Ravi » à la place (échelle des joueurs inchangée).
+static func _attitude(c: Dictionary, staff: bool = false) -> Control:
 	var apres := clampi(int(c.get("attitude", 2)), 0, Discussion.ATTITUDES.size() - 1)
 	var avant := clampi(int(c.get("attitudeAvant", apres)), 0, Discussion.ATTITUDES.size() - 1)
 	var a: Array = Discussion.ATTITUDES[apres]
-	var texte := str(a[0]) + (" ▲" if apres > avant else (" ▼" if apres < avant else ""))
-	return Pastilles.pastille(texte, a[1], str(a[2]), "Attitude : " + str(a[0]), 24, "ConversationAttitude")
+	var mot := str(a[0])
+	if staff and mot == "Enthousiaste": mot = "Ravi"
+	var texte := mot + (" ▲" if apres > avant else (" ▼" if apres < avant else ""))
+	return Pastilles.pastille(texte, a[1], str(a[2]), "Attitude : " + mot, 24, "ConversationAttitude")
 
 static func _caractere(c: Dictionary) -> Control:
 	var trait_nom := str(c.get("caractere", ""))
@@ -252,7 +255,7 @@ static func fiche_staff(_model: Dictionary, c: Dictionary, p: Dictionary) -> Con
 	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var demande := not str(c.get("invitation", "")).is_empty()
-	colonne.add_child(Pastilles.pastille(("%s · IL A DEMANDÉ À TE VOIR" if demande else "%s · TU L'AS FAIT VENIR") % str(c.get("titre", "")).to_upper(), Pastilles.BLEU, "people", "Sujet de l'entretien", 22, "ConversationSujet"))
+	colonne.add_child(Pastilles.pastille(("%s · DEMANDE À TE VOIR" if demande else "%s · TU L'AS FAIT VENIR") % str(c.get("titre", "")).to_upper(), Pastilles.BLEU, "people", "Sujet de l'entretien", 22, "ConversationSujet"))
 	var n := noms(str(c.get("nom", p.get("name", ""))))
 	var tete := C.h(16)
 	tete.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -276,7 +279,7 @@ static func fiche_staff(_model: Dictionary, c: Dictionary, p: Dictionary) -> Con
 	etats.add_theme_constant_override("h_separation", C.px(10))
 	etats.add_theme_constant_override("v_separation", C.px(8))
 	etats.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	etats.add_child(_attitude(c))
+	etats.add_child(_attitude(c, true))
 	var temperament := str(c.get("temperament", ""))
 	if not temperament.is_empty(): etats.add_child(Pastilles.pastille(temperament, Pastilles.VIOLET, "heart", "Tempérament", 24, "ConversationTemperament"))
 	colonne.add_child(etats)

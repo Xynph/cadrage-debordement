@@ -201,18 +201,44 @@ func run() -> void:
 	# Les joueurs gardent leur panneau : un entretien de joueur n'est pas pris pour celui du staff.
 	check(not Panneau.est_staff(ancien), "Sans cible, le panneau reste celui des joueurs")
 	# Réception : l'invitation « private_staff » ouvre ce panneau quand le membre peut être reçu ; sinon l'ancien écran.
-	var invitation := {"invitations": [{"id": "inv-1", "kind": "private_staff", "participantId": "src-1", "participantSourceId": "src-1", "status": "pending"}]}
+	var invitation := {"invitations": [{"id": "inv-1", "kind": "private_staff", "participantId": "src-1", "participantSourceId": "src-1", "status": "pending", "topic": "load"}]}
 	var directeur: Node = load("res://ui/contextual/director.gd").new()
 	var recu := Hote.new()
 	root.add_child(recu)
 	recu.model = modele(null)
 	recu.model.clubLife["sceneInvitations"] = invitation.duplicate(true)
+	# L'invitation « charge » (load) colle au sujet « forme » de ce membre (préparateur).
+	recu.model.clubLife.conversationsStaff.discussions[0]["sujet"] = "forme"
 	directeur.app = recu
 	directeur.open_invitation("inv-1"); await settle()
 	check(recu.commands.size() == 1 and recu.commands[0][0] == "conversation_staff_ouvrir" and recu.commands[0][1].get("invitation") == "inv-1" and recu.commands[0][1].get("staffId") == "staff-career:s1",
 		"Réception : l'invitation du staff ouvre le panneau : %s" % [recu.commands])
 	check(Panneau.ouvert(recu) != null, "Réception : panneau ouvert")
 	Panneau.fermer(recu)
+	# Sujet qui ne colle pas à l'invitation : l'ancien écran, jamais un panneau sans rapport (arrivée « staff_alignment » vs « forme », « load » vs soin).
+	for cas: Array in [["load", "blesse_long"], ["staff_alignment", "forme"], ["staff_alignment", "blesse_long"]]:
+		var decalee := Hote.new()
+		root.add_child(decalee)
+		decalee.model = modele(null)
+		var inv: Dictionary = invitation.duplicate(true)
+		inv.invitations[0]["topic"] = cas[0]
+		decalee.model.clubLife["sceneInvitations"] = inv
+		decalee.model.clubLife.conversationsStaff.discussions[0]["sujet"] = cas[1]
+		directeur.app = decalee
+		directeur.open_invitation("inv-1"); await settle()
+		check(decalee.commands.size() == 1 and decalee.commands[0][0] == "scene_invitation_open" and Panneau.ouvert(decalee) == null, "Réception : « %s » avec le sujet « %s » garde l'ancien écran (%s)" % [cas[0], cas[1], decalee.commands])
+	# « staff_alignment » + sujet « groupe » (adjoint) : le panneau s'ouvre.
+	var adjoint := Hote.new()
+	root.add_child(adjoint)
+	adjoint.model = modele(null)
+	var inv_a: Dictionary = invitation.duplicate(true)
+	inv_a.invitations[0]["topic"] = "staff_alignment"
+	adjoint.model.clubLife["sceneInvitations"] = inv_a
+	adjoint.model.clubLife.conversationsStaff.discussions[0]["sujet"] = "groupe"
+	directeur.app = adjoint
+	directeur.open_invitation("inv-1"); await settle()
+	check(adjoint.commands.size() == 1 and adjoint.commands[0][0] == "conversation_staff_ouvrir", "Réception : « staff_alignment » + sujet « groupe » ouvre le panneau (%s)" % [adjoint.commands])
+	Panneau.fermer(adjoint)
 	ancien.model.clubLife["sceneInvitations"] = invitation.duplicate(true)
 	directeur.app = ancien
 	directeur.open_invitation("inv-1"); await settle()

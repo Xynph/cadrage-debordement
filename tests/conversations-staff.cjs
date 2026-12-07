@@ -38,6 +38,42 @@ for(const [sid,su] of Object.entries(D.sujets))for(const t of TEMPS){
  assert.equal(D.moments[su.ouverture].dit[dit.i].car,t,sid+' : voix '+t);assert.ok(!/[0-9{}]/.test(dit.t),sid+' : texte rempli sans chiffre');
 }
 
+assert.equal(T.enMots([0,0],'gars',false),'un ou deux gars au plus');assert.equal(T.enMots([1,1],'gars',false),'un ou deux gars au plus');
+assert.equal(T.enMots([1,3],'gars',false),'un à trois gars');
+
+// --- Conseil nommé avant la pilule : trois rôles x cinq tempéraments (état minimal, leviers existants simulés) ------------
+{
+ const leviers={CDStaffMeetingV65:{available:()=>true},CDStaffAdvisorV66:{diagnostic:()=>({tired:2,recommended:'cohesion'})},
+  CDTrainingPlansV67:{allowed:()=>true},CDMedicalV68:{canManage:()=>true}};
+ Object.assign(globalThis,leviers);
+ const staff=[];
+ for(const role of ['assistant','medical','fitness'])for(const t of TEMPS){let i=0;while(T.temperament(role+'-'+i)!==t)i++;staff.push({id:role+'-'+i,role,roleLabel:role,level:60,clubId:0,name:'Membre '+role,sourceStaffId:null});}
+ globalThis.S={season:1,club:0,round:3,economy:{week:3},careerVariation:{seed:7},lineup:[],
+  clubs:[{players:[{id:'p1',name:'Untel',injury:5,condition:70,age:25},{id:'p2',name:'Autre',injury:0,condition:60,age:21}]}],staffCareer:{version:1,people:[staff]}};
+ const ctxPur={season:1,week:3,club:0},LABELS={staff_meeting:'Réunion : la cohésion'};
+ for(const p of staff){
+  delete globalThis.S.conversationsStaff;
+  const su=T.sujetDe(p,globalThis.S);assert.ok(['groupe','medical','forme'].includes(su),p.id+' : sujet');
+  T.execute('conversation_staff_ouvrir',{context:ctxPur,staffId:p.id,sujet:su});
+  const c=T.project().courante,pill=c.phrases.find(x=>x.conseil);
+  assert.ok(pill,p.id+' ('+T.temperament(p.id)+') : pilule conseil proposée');
+  const [genre,mots]=pill.texte.split('.')[0].split(' : ');
+  assert.ok(['Réunion','Plan','Protocole'].includes(genre)&&mots,p.id+' : la pilule nomme la décision ('+pill.texte+')');
+  assert.ok(c.fil.filter(m=>m.qui==='lui').some(m=>m.texte.includes(mots)),p.id+' ('+T.temperament(p.id)+') : conseil dit dans le fil avant la pilule');
+  assert.ok(!/[0-9]/.test(JSON.stringify(c.fil)+pill.texte),p.id+' : aucun chiffre');
+ }
+ // Sans conseil possible (réunion faite, séance réglée, pas de blessé à soigner) : jamais de pilule.
+ Object.assign(globalThis,{CDStaffMeetingV65:{available:()=>false},CDTrainingPlansV67:{allowed:()=>false},CDMedicalV68:{canManage:()=>false}});
+ for(const p of staff){delete globalThis.S.conversationsStaff;T.execute('conversation_staff_ouvrir',{context:ctxPur,staffId:p.id,sujet:T.sujetDe(p,globalThis.S)});
+  assert.ok(!T.project().courante.phrases.some(x=>x.conseil),p.id+' : pas de pilule sans conseil dit');}
+ // Commotion seule : le médecin en parle (pas d'« infirmerie vide »), sans conseil.
+ globalThis.S.clubs[0].players[0].commotion={protocole:{date:'x'}};Object.assign(globalThis,leviers);
+ assert.equal(T.sujetDe(staff.find(p=>p.role==='medical'),globalThis.S),'medical');
+ const m0=staff.find(p=>p.role==='medical');delete globalThis.S.conversationsStaff;T.execute('conversation_staff_ouvrir',{context:ctxPur,staffId:m0.id,sujet:'medical'});
+ assert.ok(!T.project().courante.phrases.some(x=>x.conseil),'commotion : décision médicale, aucun conseil');
+ for(const k of [...Object.keys(leviers),'S'])delete globalThis[k];
+}
+
 // --- Carrière Monde -----------------------------------------------------------------------------------------------
 const dossiers=[];
 function carriere(options={}){

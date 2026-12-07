@@ -59,7 +59,9 @@ function factory(donnees,outils){
  }
  function enMots([bas,haut],unite,fem){
   const u=n=>unite==='semaine'?(n>1?'semaines':'semaine'):unite;
-  if(bas===haut)return bas===0?'personne':lettres(bas,fem)+' '+u(bas);
+  // Effectifs : toujours au pluriel (« un ou deux gars au plus »), jamais « personne » ni « un gars » (accords des répliques).
+  if(unite!=='semaine'&&haut<=1)return 'un ou deux '+unite+' au plus';
+  if(bas===haut)return lettres(bas,fem)+' '+u(bas);
   if(bas===0)return lettres(haut,fem)+' '+u(haut)+' au plus';
   return lettres(bas,fem)+' à '+lettres(haut,fem)+' '+u(haut);
  }
@@ -70,9 +72,11 @@ function factory(donnees,outils){
  const roleDe=p=>ROLES[p?.role]||'';
  const commotion=p=>!!p?.commotion?.protocole;
  const blesse=s=>effectif(s).filter(p=>Number(p.injury)>0&&!commotion(p)).sort((a,b)=>b.injury-a.injury||(a.id<b.id?-1:1))[0]||null;
+ // Blessé le plus long, commotions comprises (le médecin en parle, sans conseil : décision médicale non arbitrable).
+ const absent=s=>blesse(s)||effectif(s).filter(p=>Number(p.injury)>0).sort((a,b)=>b.injury-a.injury||(a.id<b.id?-1:1))[0]||null;
  function sujetDe(p,s){
   const r=roleDe(p);
-  return r==='adjoint'?'groupe':r==='preparateur'?'forme':r==='medical'?(blesse(s)?'medical':'medical_calme'):'';
+  return r==='adjoint'?'groupe':r==='preparateur'?'forme':r==='medical'?(absent(s)?'medical':'medical_calme'):'';
  }
  const MOTS_REUNION=Object.freeze({recuperation:'la récupération',cohesion:'la cohésion',exigence:'l’exigence'});
  const MOTS_PROTOCOLE=Object.freeze({prudent:'la rééducation prudente',standard:'le suivi standard',accelere:'le retour accéléré'});
@@ -94,7 +98,7 @@ function factory(donnees,outils){
    v.estimation=enMots(fourchette(fatigues,niveau,0,cle),'gars',false);
    if(d&&Object.hasOwn(MOTS_REUNION,d.recommended)&&reunionLibre(s)){v.conseil=MOTS_REUNION[d.recommended];conseil={commande:'staff_meeting',charge:{plan:d.recommended}};}
   }else if(su==='medical'){
-   const b=blesse(s);
+   const b=absent(s);
    if(b){v.joueur=String(b.name||'');v.estimation=enMots(fourchette(Math.max(1,Math.round(b.injury)),niveau,1,cle),'semaine',true);
     const pr=b.injury>=4?'prudent':'standard';
     if(soinsLibres(s,b.id)){v.conseil=MOTS_PROTOCOLE[pr];conseil={commande:'medical_protocol',charge:{id:b.id,protocol:pr}};}}
@@ -117,8 +121,10 @@ function factory(donnees,outils){
   return false;
  }
  // --- Réaction (pure) -------------------------------------------------------------------------------------------------
- function reaction(c,nature,cle){
+ function reaction(c,nature,cle,conseil=false){
   let r=(BASE[nature]||0)+(TEMP[c.temperament]?.[nature]||0);
+  // Suivre son propre conseil ne le vexe jamais : au moins « bien ».
+  if(conseil)return Math.max(1,borne(r+[-1,0,0,1][hache(cle+':imprevu')%4],-BORNE,BORNE));
   if(nature!=='conclure'&&c.tours.some(t=>phrase(t.p)?.nature===nature))r--;
   r+=[-1,0,0,1][hache(cle+':imprevu')%4];
   return borne(r,-BORNE,BORNE);
@@ -143,10 +149,23 @@ function factory(donnees,outils){
   const ok=(m.choix||[]).filter(id=>{const ph=phrase(id);return ph&&J().choisir([{t:ph.texte}],'',c.temperament,'neutre',c.vars,[],'')!==null;});
   const l=ok.filter(id=>!phrase(id).fin).slice(0,2);
   const conseil=ok.find(id=>phrase(id).conseil),conclure=ok.find(id=>phrase(id).fin&&!phrase(id).conseil);
-  if(conseil&&conseilPossible(c,s))l.push(conseil);
+  // La pilule « conseil » ne vient qu'une fois le conseil dit dans le fil, et elle nomme la décision.
+  if(conseil&&conseilPossible(c,s)&&conseilDit(c))l.push(conseil);
   else if(conclure&&(c.tours.length>=1||l.length<2))l.push(conclure);
   else{const autre=ok.filter(id=>!phrase(id).fin)[2];if(autre)l.push(autre);}
-  return l.map(id=>({id,texte:J().choisir([{t:phrase(id).texte}],'',c.temperament,'neutre',c.vars,[],'').t,nature:phrase(id).nature,...(phrase(id).conseil?{conseil:true}:{})}));
+  return l.map(id=>({id,texte:texteDe(c,id),nature:phrase(id).nature,...(phrase(id).conseil?{conseil:true}:{})}));
+ }
+ const conseilDit=c=>!!c.vars.conseil&&[c.ouverture.t,...c.tours.map(t=>t.t)].some(t=>t.includes(c.vars.conseil));
+ // Décision nommée, sans chiffre : « Réunion : la cohésion », « Plan : faire progresser la relève », « Protocole : la rééducation prudente ».
+ function decision(k){
+  if(!k)return '';
+  if(k.commande==='staff_meeting')return 'Réunion : '+MOTS_REUNION[k.charge.plan];
+  if(k.commande==='training_plan')return 'Plan : '+MOTS_PLAN[k.charge.plan];
+  return 'Protocole : '+MOTS_PROTOCOLE[k.charge.protocol];
+ }
+ function texteDe(c,id){
+  const ph=phrase(id),t=J().choisir([{t:ph.texte}],'',c.temperament,'neutre',c.vars,[],'')?.t||ph.texte;
+  return ph.conseil&&c.conseil?decision(c.conseil)+'. '+t:t;
  }
  function noterDit(e,id,cle){
   const l=(e.dits[id]||[]).filter(x=>x!==cle);l.push(cle);
@@ -168,6 +187,8 @@ function factory(donnees,outils){
   const t=temperament(pm.id),cle=graine(s)+':'+s.season+':'+semaine(s)+':'+pm.id+':staff:0',lu=lecture(pm,s,p.sujet);
   const dit=J().choisir(m.dit,su.ouverture,t,'neutre',lu.vars,etat(s,false).dits[pm.id]||[],cle);
   if(!dit)throw Error('Conversation : sujet indisponible pour ce membre du staff.');
+  // Le conseil est dit dès l'ouverture, dans la voix de son tempérament, s'il ne l'est pas déjà.
+  if(lu.vars.conseil&&!dit.t.includes(lu.vars.conseil)&&Array.isArray(su.conseil)){const k=J().choisir(su.conseil,p.sujet+'.conseil',t,'neutre',lu.vars,[],cle+':conseil');if(k)dit.t+=' '+k.t;}
   const e=etat(s,true);
   if(e.courante&&!e.courante.fin)clore(s,e,'interrompue');
   const patience=borne(3+(t==='Pedagogue'?1:0)-(t==='Raleur'?1:0),2,4);
@@ -208,7 +229,7 @@ function factory(donnees,outils){
    sup.execute(c.conseil.commande,{context:contexteSoutien(s),...c.conseil.charge});
    c.suivi=true;
   }
-  const r=reaction(c,ph.nature,cle),d=degreDe(r),deja=e.dits[c.staffId]||[];
+  const r=reaction(c,ph.nature,cle,!!ph.conseil),d=degreDe(r),deja=e.dits[c.staffId]||[];
   const rs=[...c.tours.map(t=>t.r),r];c.effet=total(rs);
   c.patience-=d==='tres_mal'?2:d==='mal'?1:0;
   const su=sujet(c.sujet);let issue='',m=null,base,liste;
@@ -227,7 +248,7 @@ function factory(donnees,outils){
   const pm=membre(s,c.staffId);
   const fil=[{qui:'lui',texte:c.ouverture.t,...(c.ouverture.g?{geste:c.ouverture.g}:{})}];
   for(const t of c.tours){const ph=phrase(t.p);
-   fil.push({qui:'toi',texte:ph?J().choisir([{t:ph.texte}],'',c.temperament,'neutre',c.vars,[],'')?.t||ph.texte:'',nature:ph?.nature||'',...(ph?.conseil?{conseil:true}:{})});
+   fil.push({qui:'toi',texte:ph?texteDe(c,t.p):'',nature:ph?.nature||'',...(ph?.conseil?{conseil:true}:{})});
    fil.push({qui:'lui',texte:t.t,...(t.g?{geste:t.g}:{})});}
   const apres=borne(3+(c.effet>=3?2:c.effet>0?1:c.effet<=-3?-2:c.effet<0?-1:0),0,5);
   return {id:c.id,staffId:c.staffId,sourceId:pm?.sourceStaffId||c.staffId,nom:pm?.name||'',role:roleDe(pm),roleLabel:pm?.roleLabel||'',niveau:Number.isFinite(pm?.level)?pm.level:50,
@@ -263,7 +284,7 @@ function factory(donnees,outils){
  const courValide=c=>c===null||(cles(c,['id','staffId','sujet','season','week','temperament','patience','moment','vars','conseil','ouverture','tours','effet','suivi','fin','invitation'])
   &&texte(c.id,300)&&texte(c.staffId,240)&&texte(c.sujet,40)&&entier(c.season,1)&&entier(c.week,0)&&TEMPERAMENTS.includes(c.temperament)
   &&entier(c.patience,-2,4)&&typeof c.moment==='string'&&c.moment.length<=80&&varsValides(c.vars)&&conseilValide(c.conseil)
-  &&cles(c.ouverture,['t','g'])&&texte(c.ouverture.t)&&typeof c.ouverture.g==='string'&&Array.isArray(c.tours)&&c.tours.length<=MAX_TOURS&&c.tours.every(tourValide)
+  &&cles(c.ouverture,['t','g'])&&texte(c.ouverture.t,600)&&typeof c.ouverture.g==='string'&&Array.isArray(c.tours)&&c.tours.length<=MAX_TOURS&&c.tours.every(tourValide)
   &&entier(c.effet,-BORNE_TOTAL,BORNE_TOTAL)&&typeof c.suivi==='boolean'&&['',...ISSUES].includes(c.fin)&&(c.invitation===undefined||texte(c.invitation,240)));
  const histValide=h=>cles(h,['id','staffId','sujet','season','week','chemin','reactions','effet','suivi','issue'])&&texte(h.id,300)&&texte(h.staffId,240)
   &&texte(h.sujet,40)&&entier(h.season,1)&&entier(h.week,0)&&Array.isArray(h.chemin)&&h.chemin.length<=MAX_TOURS&&h.chemin.every(x=>texte(x,80))
