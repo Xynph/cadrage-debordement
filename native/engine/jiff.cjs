@@ -214,7 +214,7 @@ function factory(){
    const rule=ruleOf(league),c=s.clubs[ci],{average,bonus,fine:eur}=amounts;
    if(rule.kind==='eqp'){
     // Premiership : amende en euros (jamais de retrait de points), débitée du club.
-    if(eur&&c&&Number.isFinite(c.cash)){if(ci===s.club&&typeof ledgerEntry==='function'&&typeof club==='function'&&club()===c)ledgerEntry('Amende de la ligue (quota de joueurs qualifiés)',-eur);else c.cash-=eur;}
+    if(eur&&c&&Number.isFinite(c.cash)){if(ci===s.club&&typeof ledgerEntry==='function'&&typeof club==='function'&&club()===c)ledgerEntry('Amende de la ligue (quota de joueurs qualifiés)',-eur);else c.cash-=eur;}
     results.push({season:completed,clubId:ci,league,sheets:row[0],average,deduction:0,bonus:0,fine:eur});
     if(ci===s.club&&typeof news==='function')news(eur?`Quota de joueurs qualifiés : moyenne de ${average.toLocaleString('fr-FR')} par feuille, sous les ${rule.target} exigés. La ligue inflige une amende de ${eur.toLocaleString('fr-FR')} €.`:`Quota de joueurs qualifiés : moyenne de ${average.toLocaleString('fr-FR')} par feuille, quota respecté.`);
     continue;
