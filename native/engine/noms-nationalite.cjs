@@ -149,6 +149,20 @@ module.exports = function nomsNationalite(clubsNation = {}, origine = null, rese
   // Carrière concernée : créée après ce lot.
   const actif = s => s?.nomsNationaliteVersion === 1;
   // Joueur généré : nation donnée (pack) ou nation que le jeu lui affiche.
+  // Joueurs de complément des sélections (08/12/2026) : nom d'AFFICHAGE seul, jamais enregistré, tiré de l'identifiant
+  // (aucun repère : les carrières en cours les reçoivent aussi), sans doublon dans le vivier ni avec `homonymes`.
+  // Lions (BIL) : les quatre nations britanniques et irlandaise à tour de rôle.
+  const LIONS = ['ENG', 'IRE', 'SCO', 'WAL'];
+  // Identifiants au tirage refait (contrôle local des homonymies) : les listes de la version 1 restent figées.
+  const REFAITS = new Set(['national-JPN-04', 'national-JPN-15']);
+  function renforts(nation, ids, homonymes = []) {
+    const pris = new Set(homonymes.map(plier)), libreVivier = { has: essai => pris.has(plier(essai)) };
+    return ids.map((id, i) => {
+      const essai = nom(nation === 'BIL' ? LIONS[i % LIONS.length] : nation, REFAITS.has(id) ? id + '|2' : id, libreVivier);
+      if (essai) pris.add(plier(essai));
+      return essai;
+    });
+  }
   // Noms qu'aucune personne inventée ne doit porter (staff : ajoutés à ses noms pris).
   const reserves_ = () => [...RESERVES, ...bureauxDeDepart()];
   const joueur = (id, pris = null, nation = null) => { const n = nation ?? (typeof origine === 'function' ? origine(id) : null); return n ? nom(n, id, pris) : null; };
@@ -249,7 +263,7 @@ module.exports = function nomsNationalite(clubsNation = {}, origine = null, rese
     }
     return faits;
   }
-  return Object.freeze({ VERSION: 1, nations, nom, joueur, nomBureau, reserves: reserves_, nationDuClub, actif, groupes, detonne, renommerBase });
+  return Object.freeze({ VERSION: 1, nations, nom, joueur, nomBureau, reserves: reserves_, nationDuClub, actif, groupes, detonne, renommerBase, renforts });
 };
 // Nation d’un club du registre (même découpage que le moteur : Irlande, Écosse et Galles par identifiant pour les clubs « GB »).
 module.exports.nationDuClubRegistre = function nationDuClubRegistre(club) {
