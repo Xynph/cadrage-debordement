@@ -86,14 +86,21 @@ try {
   const manager = { ...base, clubCoeur: coeur.id };
   const avec = b.call('new_career', { ...payload, manager });
   assert.deepEqual(avec.meta.identiteManager, { version: 1, ...manager, visage: { type: 'banque', id: 'manager-f15' } });
-  // Même carrière au bit près hors de l'identité : le modèle projeté, sans meta.identiteManager, est identique.
-  const egal = (x, y, quoi) => {
+  // Même carrière au bit près hors de l'identité : le modèle projeté, sans meta.identiteManager, est identique pour un
+  // manager homme ; pour une manager, seuls des textes diffèrent (accords, tests/accord-manager.cjs).
+  const egal = (x, y, quoi, textes = true) => {
     const nx = sansIdentite(x), ny = sansIdentite(y);
     delete ny.meta.identiteManager;
     for (const m of [nx, ny]) { delete m.meta.dataDir; }
-    assert.equal(JSON.stringify(nx), JSON.stringify(ny), quoi);
+    const texte = m => textes ? JSON.stringify(m) : JSON.stringify(m, (k, v) => typeof v === 'string' ? '' : v);
+    assert.equal(texte(nx), texte(ny), quoi);
   };
-  egal(sans, avec, 'création identique avec ou sans identité');
+  egal(sans, avec, 'création d\'une manager : même carrière, seuls des textes changent', false);
+  const h = carriere();
+  const homme = h.call('new_career', { ...payload, manager: { ...base, genre: 'h', prenom: 'Jules', visage: { type: 'banque', id: 'manager-h15' } } });
+  assert.equal(homme.meta.identiteManager.genre, 'h');
+  egal(sans, homme, 'création d\'un manager homme identique au caractère près à une carrière sans identité');
+  h.bridge.close();
   // Reprise : l'identité est conservée.
   b.call('save');
   b.bridge.close();
