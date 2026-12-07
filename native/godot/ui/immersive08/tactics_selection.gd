@@ -192,8 +192,10 @@ static func positions(person: Dictionary) -> String:
 		if secondary is int or secondary is float:result.append(str(int(secondary)))
 	return " · ".join(result) if not result.is_empty() else str(person.get("pos","—"))
 
+## La saison du club close (`phase` « ended ») fige la feuille du club, pas celle de la sélection : ses matchs d'été se
+## jouent pendant l'intersaison du club et le moteur accepte `national_set_sheet`.
 static func editable(app: Control) -> bool:
-	return not app.waiting and app._live().is_empty() and app.model.get("meta",{}).get("phase")!="ended"
+	return not app.waiting and app._live().is_empty() and (nation(app) or app.model.get("meta",{}).get("phase")!="ended")
 
 static func eligible(app: Control,id: String,index: int) -> bool:
 	return editable(app) and not player(app.model,id).is_empty() and id in slot(app.model,index).get("eligibleIds",[])
