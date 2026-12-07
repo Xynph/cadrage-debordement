@@ -1,5 +1,5 @@
 'use strict';
-// Création de carrière, écrans « Identité », « Visage », « Parcours » (07/12/2026) : 8 visages par genre et tranche d'âge,
+// Création de carrière, écrans « Identité », « Visage », « Parcours », « Personnage » (07/12/2026) : 8 visages par genre et tranche d'âge,
 // aucun visage hors catégorie choisi, âge borné, tenue à 1280/1920/2560, identité enregistrée et visage à l'organigramme.
 // Captures : CD_CREATION_IDENTITE_CAPTURES=<dossier>.
 const assert = require('node:assert/strict');
@@ -9,7 +9,7 @@ const { test } = require('node:test');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 const racine = path.resolve(__dirname, '..');
 
-test('Création, trois écrans Identité, Visage, Parcours : visages par genre et âge, fiche, identité dans la carrière', { skip: !godot && 'SDK Godot requis' }, () => {
+test('Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière', { skip: !godot && 'SDK Godot requis' }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-creation-identite-'));
   try {
     const captures = process.env.CD_CREATION_IDENTITE_CAPTURES || '';
