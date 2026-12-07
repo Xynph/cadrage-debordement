@@ -207,7 +207,8 @@ budget() {
     # Fluidité des commandes (#711) : six carrières Monde au worker, 129 s de sous-tests + création ; 180 s dépassées en CI (PR #716).
     tests/vitesse-commandes-monde.cjs) echo 420s ;;
     # Effets des matchs simulés (#1585, mesure du suivi de loin) : carrière Monde, 8 semaines ; 102 s en local, 180 s dépassées en CI (PR #1590 et #1593, suite non touchée, runner lent) ; budget ≈ 4 fois, mesure, tolérance et référence inchangées.
-    tests/effets-simules-mesure.cjs) echo 420s ;;
+    # (405 s relevées en CI le 07/12 sur une limite de 420 s : marge portée à 600 s ; mesure inchangée.)
+    tests/effets-simules-mesure.cjs) echo 600s ;;
     # Effets des sélections simulées (F2, #1608) : sélectionneur seul d'une saison jouée jour par jour jusqu'au 31/03 (242 camps), 538 s en local ; 180 s dépassées en CI (Suites 7/17). Budget ≈ 3 fois la mesure ; contrôles et seuils inchangés.
     tests/selections-effets-simules.cjs) echo 1800s ;;
     # Conversations avec les joueurs (#1587, #1601) : carrière Monde, 75 s en local (même mesure sur main et sur la PR F2 #1608) ; 180 s dépassées deux fois en CI sur la PR #1608 (Suites 1/17, runner lent). Budget ≈ 5 fois ; contrôles inchangés.
@@ -216,6 +217,8 @@ budget() {
     tests/selectionneur-seul-ete-nomination.cjs) echo 420s ;;
     # Reprise Monde de secours (adaptation) et renvoi multiplex au sifflet : ~70 s et ~66 s en local, coupées à 180 s (code 124) en CI (#1570, #1608, #1612), runner lent ; suites et mesures inchangées, budget ≈ 6 fois.
     tests/reprise-monde-secours-adaptation.cjs|tests/match-renvoi-multiplex-sifflet.cjs) echo 420s ;;
+    # Délais de 180 s vus ou frôlés en CI le 07/12 (PR #1608, #1611) : selectionneur-ete-anciennes coupée (~52 s en local) ; match-renvoi-multiplex-ancien 110 s, reprise-base-dettes-monde 126 s, career-slots-memoire-continuer 129 s, transfert-ancienne-offre-continuer 120 s passées de justesse ; suites et mesures inchangées, budget 420 s.
+    tests/selectionneur-ete-anciennes.cjs|tests/match-renvoi-multiplex-ancien.cjs|tests/reprise-base-dettes-monde.cjs|tests/career-slots-memoire-continuer.cjs|tests/transfert-ancienne-offre-continuer.cjs) echo 420s ;;
     # Mémoire des projections par domaine : trois carrières Monde successives (avec vérification, sans mémoire, avec), ~165 s en local chargé.
     tests/memo-projection-monde.cjs) echo 600s ;;
     # Stats réalistes de la fiche (4 journées Monde ; le défaut était 26 par erreur, d'où le dépassement de 900 s) : 285 s de CPU en local, ~5-7 min en CI.
