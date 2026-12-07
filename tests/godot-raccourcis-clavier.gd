@@ -233,6 +233,23 @@ func run() -> void:
 			await key(KEY_SPACE)
 			check(appuis[0] == 0, "Bulle de Gabi ouverte : Espace ne lance pas Continuer (%d)" % appuis[0])
 			app.get_viewport().gui_release_focus()
+		# Un champ de saisie garde son espace, bulle ouverte ou non (« a b », pas « ab »).
+		var saisie := app.root_content.find_child("ImmersiveSearch", true, false) as LineEdit
+		check(saisie != null, "Champ de recherche présent")
+		if saisie != null:
+			saisie.grab_focus()
+			saisie.text = "a"
+			saisie.caret_column = 1
+			var espace := InputEventKey.new()
+			espace.keycode = KEY_SPACE
+			espace.physical_keycode = KEY_SPACE
+			espace.unicode = 32
+			espace.pressed = true
+			Input.parse_input_event(espace)
+			await settle()
+			check(saisie.text == "a ", "Bulle de Gabi ouverte : l'espace s'écrit dans la recherche (« %s »)" % saisie.text)
+			saisie.text = ""
+			saisie.release_focus()
 		coach.fermer_bulle()
 		await settle()
 		check(gestionnaire.actif(), "Bulle de Gabi fermée : raccourcis du bureau actifs de nouveau")

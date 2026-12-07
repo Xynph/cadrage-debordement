@@ -68,10 +68,10 @@ func _input(event: InputEvent) -> void:
 			return
 	if touche.keycode in [KEY_TAB, KEY_BACKTAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]: _focus_clavier = true
 	# Petite fenêtre, bulle de Gabi ou panneau de conversation ouvert : Espace n'active pas le bouton resté ciblé derrière
-	# (« Continuer » après un clic) ; un bouton de la fenêtre elle-même le garde.
+	# (« Continuer » après un clic) ; un bouton de la fenêtre elle-même le garde, un champ de saisie aussi (il l'écrit).
 	if _est_continuer(touche) and is_instance_valid(app) and (PetiteFenetre.ouverte(get_tree()) != null or PetiteFenetre.muet(get_tree())):
 		var cible := app.get_viewport().gui_get_focus_owner()
-		if cible != null and not PetiteFenetre.dans_calque(get_tree(), cible): get_viewport().set_input_as_handled()
+		if cible != null and not (cible is LineEdit or cible is TextEdit) and not PetiteFenetre.dans_calque(get_tree(), cible): get_viewport().set_input_as_handled()
 		return
 	if _focus_clavier or not _est_continuer(touche) or not is_instance_valid(app): return
 	var focus := app.get_viewport().gui_get_focus_owner()
