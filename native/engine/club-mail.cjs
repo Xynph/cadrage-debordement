@@ -709,6 +709,12 @@ function factory() {
     },
     // Bilan du quota de joueurs formés localement (jiff.cjs) : courrier de la ligue au début de la saison suivante, quand la
     // saison finie a coûté des points (JIFF), une amende (EQP) ou rapporté la prime du fonds JIFF. Rien si le quota est tenu.
+    // Droit au joker médical ouvert (joker-medical.cjs) : une lettre par absence.
+    joker_medical(F) {
+      const d = typeof nativeSystems !== 'undefined' ? nativeSystems.domain('jokerMedical') : null;
+      return (d?.ouvertures(F.s) || []).map(o => ({ key: o.playerId + ':' + F.s.season + ':' + o.debut, player: o.playerId,
+        vars: { joueur: o.name, poste: o.pos, retour: shortDate(o.retour), limite: shortDate(o.limite) } }));
+    },
     quota_retrait(F) { return quotaLigue(F, r => r.deduction > 0); },
     quota_amende(F) { return quotaLigue(F, r => r.fine > 0); },
     quota_prime(F) { return quotaLigue(F, r => r.bonus > 0 && !(r.deduction > 0)); },

@@ -1783,6 +1783,8 @@ function createBridge(options={}){
       // depuis le 07/12/2026 dans la partie du joueur (comme la feuille). Posée avant les salaires de départ, qui lisent le
       // plafond. Carrières de test (createBridge sans partieJoueur) : anciennes règles, sauf `reglesOfficielles: true`.
       if(options.reglesOfficielles??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.reglesOfficielles={version:1};');
+      // Joker médical (joker-medical.cjs) : même porte, carrières nouvelles seulement.
+      if(options.jokerMedical??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.jokerMedical={version:1,absences:{},contrats:[],dossiers:{},refus:{}};');
       if(process.env.CD_SALAIRES_PAR_NIVEAU!=='0')run("if(budgetFrance()||budgetMonde()){nativeStartingSalaries.apply(S,budgetForces(),nativeLeagueEconomy,budgetLimites(true));[...S.economy.freeAgents,...S.market].forEach(budgetValeur);budgetOuvrir(true);}");
       run('if(nativePayload.feuille!==undefined)reglerFeuille(nativePayload.feuille);feuilleDepart();');
       // Directions des clubs gérés : carrières mondiales nouvelles seulement ; CD_DIRECTIONS_CLUBS=0 les coupe.
@@ -1844,6 +1846,8 @@ function createBridge(options={}){
      run("nativeSystems.domain('testsPhysiques').observe();");
      // Blessures de la saison du club (blessures-saison.cjs) : incidents du direct, rechutes, décisions médicales, nouvelle saison.
      run("nativeSystems.domain('blessuresSaison').observe();");
+     // Joker médical (joker-medical.cjs) : absences, retenue du blessé et départs, avant le courrier du médecin.
+     if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('jokerMedical').observe();");
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");
       // Reprendre le réglage d'avant le repos après les soins, les rechutes et le calendrier médical.
       if(!stateVersions.untouched(command,payload).includes('clubs'))run('if(S&&typeof CDTrainingPlansV67==="object")for(const p of S.clubs?.[S.club]?.players||[])CDTrainingPlansV67.restoreAfterInjury(p);');
