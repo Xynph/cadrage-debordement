@@ -134,6 +134,8 @@ function rejouer(sansRepere) {
 assert.equal(rejouer(true), 'd1fbc2b94aa743a0c36215fe1f9d0b0a153f27a09b6aa8752b27329c4ba0fb51');
 // Noms par nationalité (07/12/2026, accord du directeur, #1625) : la carrière de départ créée par le test porte le repère,
 // donc d'autres noms inventés (joueurs, staff, dirigeants), les textes qui les citent, generation.nation et nameSalt du
-// staff et le repère ; aucune longueur de liste, id, note, score, finance ni graine. Empreinte avant ce lot : d1fbc2b9… (ci-dessus).
-assert.equal(rejouer(false), '9b71d2cb3bccc736c0ca9f320e08eef7c1fa32e746863787c23e0057c285ffac');
+// staff et le repère, plus les noms de la base qui détonnaient avec la nationalité affichée (114 noms de joueurs au total) ;
+// aucune longueur de liste, id, note, score, finance ni graine. Empreinte avant ce lot : d1fbc2b9… (ci-dessus) ; sans les
+// joueurs de la base (1re version de #1625) : 9b71d2cb3bccc736c0ca9f320e08eef7c1fa32e746863787c23e0057c285ffac.
+assert.equal(rejouer(false), '81a1e08fd337aece91ac33a9054857b6058b361175e0224c2c5e564c7f1eea15');
 console.log('Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).');

@@ -25,10 +25,10 @@ function archive(manifest){
  const file=path.join(root,'pack-'+(++seq)+'.zip');fs.writeFileSync(file,Buffer.concat([...blocks,cd,end]));return file;
 }
 function session(dir){
- let b=createBridge({dataDir:dir,seed:4242,now:1700000000000});
+ let b=createBridge({dataDir:dir,seed:4242,now:1700000000000,testVm:true});
  const withMode=(command,payload)=>command.startsWith('pack_')?{mode:'world-champ',...payload}:payload;
  const good=(command,payload={})=>{const r=b.handle({id:++seq,command,payload:withMode(command,payload)});assert.equal(r.ok,true,command+': '+r.error);return r.model;};
- return {good,settle:model=>settleClubMeetings(model,(command,payload)=>good(command,payload)),state:()=>JSON.parse(good('export').meta.exportText).state,reopen(){good('shutdown');b.close();b=createBridge({dataDir:dir});},close:()=>b.close()};
+ return {good,settle:model=>settleClubMeetings(model,(command,payload)=>good(command,payload)),state:()=>JSON.parse(good('export').meta.exportText).state,reopen(){good('shutdown');b.close();b=createBridge({dataDir:dir,testVm:true});},close:()=>b.close(),run:source=>b.vm.run(source)};
 }
 const CLUB=1,club=registry.clubs[CLUB];
 assert.ok(club.players.length>=30&&club.players.every(p=>p.id.startsWith('lnr:')),'club français de la base');
@@ -50,17 +50,23 @@ try{
   for(const p of (m.squad||[]).filter(p=>OLD.has(p.id)))assert.equal(p.name,OLD.get(p.id),'effectif affiché depuis la sauvegarde '+p.id);
  }finally{club.players.forEach((p,i)=>{p.name=saved[i];});a.close();}
 
- // 2. Nouvelle carrière : noms des tables de base, joueurs et staffs, partout.
+ // 2. Nouvelle carrière : noms des tables de base, joueurs et staffs, partout. Exception (noms par nationalité, #1625,
+ // 07/12/2026) : un nom de base qui détonne avec la nationalité affichée est remplacé ; le remplaçant ne détonne plus.
  const s=session(path.join(root,'nouvelle'));
  try{
   let m=s.settle(s.good('new_career',{mode:'world-champ',club:CLUB}));
   const state=s.state();assert.equal(state.clubs.length,116);
-  let checked=0;
-  for(const c of state.clubs)for(const p of named(c.players,players)){assert.equal(p.name,players.get(p.id),'nouvelle carrière : nom de base '+p.id);checked++;}
+  let checked=0;const renamed=new Map();
+  const detonne=(name,id)=>s.run('nativeNomsNationalite.detonne('+JSON.stringify(name)+',nativeFacts.origin('+JSON.stringify(id)+'))');
+  for(const c of state.clubs)for(const p of named(c.players,players)){
+   if(p.name!==players.get(p.id)&&state.nomsNationaliteVersion===1&&detonne(players.get(p.id),p.id)&&!detonne(p.name,p.id)){renamed.set(p.id,p.name);continue;}
+   assert.equal(p.name,players.get(p.id),'nouvelle carrière : nom de base '+p.id);checked++;}
+  assert.ok(renamed.size<100,'noms de base remplacés : seulement ceux qui détonnent ('+renamed.size+')');
+  const attendu=id=>renamed.get(id)??players.get(id);
   assert.ok(checked>=5000,'au moins 5 000 joueurs de la base vérifiés ('+checked+')');
   assert.ok(state.clubs.some(c=>c.players.some(p=>p.id.startsWith('world:')&&players.has(p.id))),'joueurs étrangers du Monde vérifiés aussi');
   const squad=(m.squad||[]).filter(p=>players.has(p.id));assert.ok(squad.length>=20);
-  for(const p of squad)assert.equal(p.name,players.get(p.id),'effectif affiché '+p.id);
+  for(const p of squad)assert.equal(p.name,attendu(p.id),'effectif affiché '+p.id);
   const sid=p=>p.sourceStaffId||p.identity?.id||p.id,members=m.staff.teams[CLUB].members.filter(p=>staffNames.has(sid(p)));assert.ok(members.length>=5,'staff du club issu du registre ('+m.staff.teams[CLUB].members.length+' membres, '+members.length+' nommés)');
   for(const p of members)assert.equal(p.name,staffNames.get(sid(p)),'staff affiché '+sid(p));
 
@@ -76,13 +82,13 @@ try{
   s.good('pack_install',{path:archive(manifest),digest:preview.digest});
   m=s.settle(s.good('pack_select',{id:preview.id,scope:'career'}));
   for(const p of own)assert.equal(m.squad.find(x=>x.id===p.id).name,PACK.get(p.id),'pack : nom affiché sur le même identifiant '+p.id);
-  for(const p of squad.slice(3))assert.equal(m.squad.find(x=>x.id===p.id).name,players.get(p.id),'hors du pack : nom de base '+p.id);
+  for(const p of squad.slice(3))assert.equal(m.squad.find(x=>x.id===p.id).name,attendu(p.id),'hors du pack : nom de base '+p.id);
   const shown=m.staff.teams[CLUB].members.find(p=>sid(p)===sid(coach));assert.equal(shown.name,'Yanis Testpack','pack : staff renommé par identifiant');
   assert.deepEqual(withoutPack(s.state()),withoutPack(before),'le pack ne modifie pas la carrière');
   s.reopen();m=s.good('snapshot');
   assert.equal(m.squad.find(x=>x.id===own[0].id).name,PACK.get(own[0].id),'pack conservé à la reprise');
   m=s.settle(s.good('pack_select',{id:'base',scope:'career'}));
-  for(const p of own)assert.equal(m.squad.find(x=>x.id===p.id).name,players.get(p.id),'retour à la base : nom de base '+p.id);
+  for(const p of own)assert.equal(m.squad.find(x=>x.id===p.id).name,attendu(p.id),'retour à la base : nom de base '+p.id);
   console.log(JSON.stringify({passed:true,ancienneCarriere:named(club.players,OLD).length,nouveauxNomsVerifies:checked,pack:PACK.size+1}));
  }finally{s.close();}
 }finally{fs.rmSync(root,{recursive:true,force:true});}

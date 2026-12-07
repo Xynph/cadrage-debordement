@@ -66,3 +66,36 @@ try {
 } finally {
   jeu.fermer();
 }
+
+// Joueurs de la base (décision du directeur, 07/12/2026) : seul le nom qui détonne vraiment avec la nationalité affichée
+// change (ex. un nom anglophone affiché japonais) ; nationalité, id et tout le reste identiques à la carrière sans repère.
+// La carrière enregistrée puis rouverte garde ces noms.
+{
+  const fs = require('node:fs'), os = require('node:os');
+  const base = sansRepere => {
+    if (sansRepere) process.env.CD_NOMS_NATIONALITE = '0'; else delete process.env.CD_NOMS_NATIONALITE;
+    const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-noms-base-'));
+    try {
+      let partie = ouvrir({ dataDir: dossier, testVm: true, hebdomadaire: true });
+      const lire = j => JSON.parse(j.bridge.vm.run(`JSON.stringify(S.clubs.flatMap(c => c.players.filter(p => /^(lnr|world):/.test(p.id))
+        .map(p => ({ ...p, nation: nativeFacts.origin(p.id), detonne: nativeNomsNationalite.detonne(p.name, nativeFacts.origin(p.id)) }))))`));
+      let joueurs;
+      try { partie.call('new_career', { mode: 'world-champ', club: CLUB }); joueurs = lire(partie); partie.call('save'); } finally { partie.fermer(); }
+      partie = ouvrir({ dataDir: dossier, testVm: true, hebdomadaire: true });
+      try { assert.deepEqual(lire(partie).map(p => p.name), joueurs.map(p => p.name), 'noms gardés à la réouverture'); } finally { partie.fermer(); }
+      return joueurs;
+    } finally {
+      delete process.env.CD_NOMS_NATIONALITE;
+      fs.rmSync(dossier, { recursive: true, force: true });
+    }
+  };
+  const avant = base(true), apres = base(false);
+  assert.equal(apres.length, avant.length);
+  assert.ok(avant.filter(p => p.detonne).length >= 20, 'noms qui détonnent dans la base (ex. anglophones affichés japonais)');
+  assert.deepEqual(apres.filter(p => p.detonne).map(p => p.name + ' ' + p.nation), [], 'plus aucun nom qui détonne');
+  const renommes = apres.filter((p, i) => p.name !== avant[i].name);
+  assert.deepEqual(renommes.map(p => p.id), avant.filter(p => p.detonne).map(p => p.id), 'seuls les noms qui détonnaient changent');
+  apres.forEach((p, i) => { const { name: a, ...resteApres } = p, { name: b, detonne: d1, ...resteAvant } = avant[i]; delete resteApres.detonne; assert.deepEqual(resteApres, resteAvant, 'joueur ' + p.id + ' identique hors du nom'); });
+  assert.equal(new Set(apres.map(p => p.name)).size, apres.length, 'aucun nom en double');
+  console.log('Joueurs de la base :', renommes.length, 'noms qui détonnaient remplacés, le reste identique.');
+}

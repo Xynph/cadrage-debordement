@@ -152,7 +152,67 @@ module.exports = function nomsNationalite(clubsNation = {}, origine = null, rese
   // Noms qu'aucune personne inventée ne doit porter (staff : ajoutés à ses noms pris).
   const reserves_ = () => [...RESERVES, ...bureauxDeDepart()];
   const joueur = (id, pris = null, nation = null) => { const n = nation ?? (typeof origine === 'function' ? origine(id) : null); return n ? nom(n, id, pris) : null; };
-  return Object.freeze({ VERSION: 1, nations, nom, joueur, nomBureau, reserves: reserves_, nationDuClub, actif, groupes });
+
+  // Joueurs de la base (décision du directeur, 07/12/2026) : seul le NOM change, et seulement quand il détonne vraiment
+  // avec la nationalité affichée. Culture d'un nom : familles de listes qui contiennent à la fois le prénom et le nom.
+  const FAMILLE = { ENG: 'anglo', SCO: 'anglo', WAL: 'anglo', IRE: 'anglo', AUS: 'anglo', USA: 'anglo', ESP: 'hisp', ARG: 'hisp',
+    ZIM: 'afrique', KEN: 'afrique', NED: 'afrikaans' };
+  const FAMILLE_GROUPE = { NZL: ['anglo', 'maori'], RSA: ['afrikaans', 'anglo', 'afrique'], NAM: ['afrikaans', 'afrique'] };
+  const plier = texte => String(texte).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '');
+  let culture = null;
+  const cultures = () => {
+    if (culture) return culture;
+    culture = { prenoms: new Map(), noms: new Map() };
+    for (const [nation, liste] of Object.entries(LISTES)) liste.forEach((g, i) => {
+      const f = FAMILLE_GROUPE[nation]?.[i] ?? FAMILLE[nation] ?? nation.toLowerCase();
+      for (const [carte, mots] of [[culture.prenoms, g[1]], [culture.noms, g[2]]]) for (const m of mots) { const k = plier(m); if (!carte.has(k)) carte.set(k, new Set()); carte.get(k).add(f); }
+    });
+    return culture;
+  };
+  // Cultures qui détonnent pour une nationalité affichée. Tout le reste est crédible ou douteux : le nom est gardé
+  // (Samoans et Tongiens en Nouvelle-Zélande, Australie, Japon, Angleterre, France ; Alsaciens, Basques, Italiens chez
+  // des Français ; Afrikaners en Namibie ; Coréens au Japon ; Italiens, Argentins, Sud-Africains en Italie…).
+  const LOIN = ['jpn', 'kor'];
+  const ANGLO = ['hisp', 'fra', 'por', 'geo', 'rus', 'pol', 'rou', 'swe', ...LOIN];
+  const EUROPE = ['fra', 'hisp', 'ita', 'por', 'ger', 'afrikaans', 'rou', 'pol', 'rus', 'swe', 'geo'];
+  const DETONNE = {
+    FRA: ['anglo', 'maori', ...LOIN], BEL: ['anglo', 'maori', ...LOIN],
+    ENG: ANGLO, SCO: ANGLO, WAL: ANGLO, IRE: ANGLO, AUS: ANGLO, NZL: ANGLO, USA: ANGLO.filter(f => f !== 'hisp'), CAN: ANGLO,
+    JPN: ['anglo', ...EUROPE], KOR: ['anglo', ...EUROPE],
+    RSA: ['hisp', 'fra', 'ita', 'por', 'geo', 'rus', 'pol', 'rou', 'swe', 'fij', 'sam', 'tga', 'maori', ...LOIN],
+    GEO: ['anglo', 'fra', 'hisp', 'ita', 'por', 'afrikaans', 'fij', 'sam', 'tga', 'maori', 'swe', ...LOIN],
+    FIJ: [...EUROPE, ...LOIN], SAM: [...EUROPE, ...LOIN], TGA: [...EUROPE, ...LOIN],
+    ARG: ['afrikaans', 'geo', 'fij', 'sam', 'tga', 'maori', 'swe', 'pol', 'rus', ...LOIN], URU: ['afrikaans', 'geo', 'fij', 'sam', 'tga', 'maori', ...LOIN],
+    NAM: ['hisp', 'fra', 'ita', 'por', 'geo', ...LOIN],
+  };
+  function detonne(nomComplet, nation) {
+    const loin = DETONNE[nation] ?? LOIN.filter(f => f !== FAMILLE[nation] && f !== String(nation).toLowerCase());
+    const mots = String(nomComplet).trim().split(/\s+/);
+    if (mots.length < 2) return false;
+    const { prenoms, noms } = cultures();
+    const fp = prenoms.get(plier(mots[0])), fn = noms.get(plier(mots.slice(1).join(' ')));
+    // Nom reconnu, et toutes les cultures possibles du nom et du prénom (s'il est connu) détonnent ; sinon (nom inconnu,
+    // ambigu ou crédible, prénom d'une culture crédible) : gardé.
+    return !!fn && [...(fp ?? []), ...fn].every(f => loin.includes(f));
+  }
+  // Présentation des noms de la base : prénom, puis nom en capitales.
+  const commeLaBase = essai => { const i = essai.indexOf(' '); return essai.slice(0, i) + ' ' + essai.slice(i + 1).toLocaleUpperCase('fr-FR'); };
+  // Renomme les joueurs de la base dont le nom détonne ; renvoie [id, ancien, nouveau] (ordre des identifiants).
+  function renommerBase(joueurs) {
+    const pris = new Set(joueurs.map(p => p.name)), faits = [];
+    const libreBase = { has: essai => pris.has(commeLaBase(essai)) };
+    for (const p of [...joueurs].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+      if (!/^(?:lnr|world):/.test(p.id) || typeof origine !== 'function') continue;
+      const nation = origine(p.id);
+      if (!nation || !groupes(nation) || !detonne(p.name, nation)) continue;
+      const essai = nom(nation, 'base:' + p.id, libreBase);
+      if (!essai) continue;
+      const nouveau = commeLaBase(essai);
+      faits.push([p.id, p.name, nouveau]); pris.add(nouveau); p.name = nouveau;
+    }
+    return faits;
+  }
+  return Object.freeze({ VERSION: 1, nations, nom, joueur, nomBureau, reserves: reserves_, nationDuClub, actif, groupes, detonne, renommerBase });
 };
 // Nation d’un club du registre (même découpage que le moteur : Irlande, Écosse et Galles par identifiant pour les clubs « GB »).
 module.exports.nationDuClubRegistre = function nationDuClubRegistre(club) {

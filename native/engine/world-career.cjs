@@ -540,6 +540,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   // Noms inventés selon la nationalité (07/12/2026) : carrières créées à partir d'ici seulement.
   // CD_NOMS_NATIONALITE=0 (tests de rejeu seulement) : carrière créée comme avant le 07/12/2026, sans repère.
   if(typeof nativeNomsNationalite!=='undefined'&&(typeof nativeNomsCreation==='undefined'||nativeNomsCreation))S.nomsNationaliteVersion=nativeNomsNationalite.VERSION;
+  // Joueurs de la base au nom qui détonne avec leur nationalité affichée : seul le nom change (même repère).
+  if(S.nomsNationaliteVersion===1)nativeNomsNationalite.renommerBase(S.clubs.flatMap(c=>c.players));
   if(startingTerms)for(const club of S.clubs){
    if(!['prem','urc','champ'].includes(REG.clubs[club.id].leagueId))continue;
    for(const player of club.players){
