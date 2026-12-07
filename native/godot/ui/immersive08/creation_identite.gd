@@ -78,6 +78,10 @@ static func borner(e: Dictionary) -> void:
 	# Jamais un visage de la banque qui ne colle plus au genre ou à l'âge.
 	if not str(e.visage).is_empty() and not Visage.convient(str(e.visage), str(e.genre), age(e)): e.visage = ""
 
+## Photo importée et choisie : un visage de la banque cliqué ensuite la laisse dans sa case, re-sélectionnable.
+static func photo_active(e: Dictionary) -> bool:
+	return not str(e.photo).is_empty() and bool(e.get("photo_choisie", true))
+
 static func passe_joueur(passe: String) -> bool:
 	return passe in ["international", "pro", "amateur"]
 
@@ -86,7 +90,7 @@ static func nom_valide(texte: String) -> bool:
 
 static func complet(e: Dictionary) -> bool:
 	return str(e.genre) in ["f", "h"] and nom_valide(str(e.prenom)) and nom_valide(str(e.nom)) \
-		and (not str(e.visage).is_empty() or not str(e.photo).is_empty())
+		and (not str(e.visage).is_empty() or photo_active(e))
 
 ## Champ `manager` de new_career ; {} tant que la fiche n'est pas complète (création comme avant).
 static func payload(app: Control) -> Dictionary:
@@ -95,7 +99,7 @@ static func payload(app: Control) -> Dictionary:
 	borner(e)
 	if not complet(e): return {}
 	var visage := {"type": "banque", "id": str(e.visage)}
-	if not str(e.photo).is_empty():
+	if photo_active(e):
 		# Photo importée : le visage de repli (fichier absent) est celui choisi, sinon le premier de la tranche.
 		var repli := str(e.visage) if not str(e.visage).is_empty() else Visage.visages(str(e.genre), Visage.tranche(age(e)))[0]
 		visage = {"type": "photo", "id": repli, "fichier": str(e.photo)}
@@ -106,7 +110,7 @@ static func payload(app: Control) -> Dictionary:
 
 ## Texture du visage choisi (photo importée, sinon banque) ; null sans visage.
 static func texture(e: Dictionary) -> Texture2D:
-	if not str(e.photo).is_empty():
+	if photo_active(e):
 		var tex := Visage.photo(str(e.photo))
 		if tex != null: return tex
 	return Visage.banque(str(e.visage)) if not str(e.visage).is_empty() else null
@@ -139,7 +143,7 @@ static func au_hasard(app: Control) -> void:
 	borner(e)
 	var choix := Visage.visages(str(e.genre), Visage.tranche(age(e)))
 	e.visage = choix[rng.randi_range(0, choix.size() - 1)]
-	e.photo = ""
+	e.photo_choisie = false
 	e.nation = NATIONS[rng.randi_range(0, NATIONS_PASTILLES - 1)][0]
 	e.passe = PASSES[rng.randi_range(0, PASSES.size() - 1)][0]
 	e.poste = rng.randi_range(1, 9)
@@ -264,7 +268,7 @@ static func _visages(app: Control, rangee: HBoxContainer, e: Dictionary, screen:
 	if str(e.genre) in ["f", "h"]:
 		for id: String in Visage.visages(str(e.genre), tranche):
 			var visage_id := id
-			grille.add_child(_case(Visage.banque(id), str(e.visage) == id and str(e.photo).is_empty(), func(): _choisir_visage(app, visage_id), "CreationFace_" + id, id))
+			grille.add_child(_case(Visage.banque(id), str(e.visage) == id and not photo_active(e), func(): _choisir_visage(app, visage_id), "CreationFace_" + id, id))
 	else:
 		# Genre à choisir d'abord : deux grandes cases.
 		grille.colonnes = 2
@@ -284,7 +288,8 @@ static func _visages(app: Control, rangee: HBoxContainer, e: Dictionary, screen:
 	if str(e.genre) in ["f", "h"]:
 		# Case « importer » : disponible quels que soient le genre et l'âge.
 		var photo := Visage.photo(str(e.photo)) if not str(e.photo).is_empty() else null
-		var importer := _case(photo, photo != null, func(): _importer(app), "CreationFaceImport", "Importer")
+		# Photo gardée dans sa case : un clic la choisit de nouveau ; déjà choisie, un clic en importe une autre.
+		var importer := _case(photo, photo != null and photo_active(e), func(): _cliquer_photo(app), "CreationFaceImport", "Importer")
 		if photo == null:
 			# Dossier et « + » au centre de la case.
 			var centre := CenterContainer.new()
@@ -318,14 +323,23 @@ static func _visages(app: Control, rangee: HBoxContainer, e: Dictionary, screen:
 static func _choisir_visage(app: Control, id: String) -> void:
 	var e := etat(app)
 	e.visage = id
-	e.photo = ""
+	e.photo_choisie = false
 	app._render(false)
+
+static func _cliquer_photo(app: Control) -> void:
+	var e := etat(app)
+	if not str(e.photo).is_empty() and not photo_active(e) and Visage.photo(str(e.photo)) != null:
+		e.photo_choisie = true
+		app._render(false)
+		return
+	_importer(app)
 
 static func _importer(app: Control) -> void:
 	load("res://ui/visage_manager_photo.gd").choisir(app, func(fichier: String):
 		if fichier.is_empty() or not app.is_inside_tree(): return
 		var e := etat(app)
 		e.photo = fichier
+		e.photo_choisie = true
 		app._render(false))
 
 ## Case de la grille : visage carré aux coins arrondis, cerclé de doré et coché quand il est choisi.
@@ -453,6 +467,10 @@ static func _fiche(app: Control, rangee: HBoxContainer, e: Dictionary, screen: V
 		if str(e.nation) == NATIONS[k][0]: choisi = autres.size() - 1
 	var autre := _menu(autres, choisi if dans_autre else 0, func(k: int):
 		if k > 0: _changer(app, "nation", NATIONS[pastilles + k - 1][0]), "CreationNationOther", C.px(260))
+	# Noms longs (« Nouvelle-Zélande ») jamais coupés ; drapeau à la taille de ceux des pastilles.
+	autre.clip_text = false
+	autre.fit_to_longest_item = true
+	autre.add_theme_constant_override("icon_max_width", C.px(26))
 	if dans_autre:
 		for k in NATIONS.size():
 			if NATIONS[k][0] == str(e.nation): autre.set_item_icon(choisi, Identity.flag_texture(NATIONS[k][1]))

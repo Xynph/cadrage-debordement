@@ -43,8 +43,9 @@ const manager = {
 };
 
 // Carrière Monde à la semaine : rendez-vous réglés (conférences comprises), préparation puis `matchs` matchs délégués.
+// `simulation` : écritures différées, sans sauvegarde à chaque commande (même carrière au bit près, carriere-monde.cjs).
 function jouer(identite, matchs) {
-  const jeu = ouvrir({ testVm: true, hebdomadaire: true });
+  const jeu = ouvrir({ testVm: true, hebdomadaire: true, simulation: true });
   try {
     const textes = { raisons: [], questions: [], reponses: [], causeries: [], entretiens: [] };
     const relever = model => {
@@ -79,9 +80,30 @@ function jouer(identite, matchs) {
   } finally { jeu.fermer(); }
 }
 
-const sans = jouer(null, 1);
-const femme = jouer(manager, 1);
-const homme = jouer({ ...manager, genre: 'h', prenom: 'Camil', visage: { type: 'banque', id: 'manager-h15' } }, 0);
+// Les trois carrières sont indépendantes : chacune dans son processus, en parallèle (durée en CI, 07/12/2026).
+const CARRIERES = {
+  sans: [null, 1],
+  femme: [manager, 1],
+  homme: [{ ...manager, genre: 'h', prenom: 'Camil', visage: { type: 'banque', id: 'manager-h15' } }, 0],
+};
+if (process.argv[2] === '--carriere') {
+  fs.writeFileSync(process.argv[4], JSON.stringify(jouer(...CARRIERES[process.argv[3]])));
+  process.exit(0);
+}
+const { spawn } = require('node:child_process');
+const os = require('node:os');
+const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-accord-manager-'));
+const carriere = nom => new Promise((ok, ko) => {
+  const sortie = path.join(dossier, nom + '.json');
+  const fils = spawn(process.execPath, [__filename, '--carriere', nom, sortie], { stdio: ['ignore', 'ignore', 'inherit'], windowsHide: true });
+  fils.on('error', ko);
+  fils.on('exit', code => code === 0 ? ok(JSON.parse(fs.readFileSync(sortie, 'utf8'))) : ko(new Error('carrière ' + nom + ' : code ' + code)));
+});
+Promise.all(Object.keys(CARRIERES).map(carriere)).then(([sans, femme, homme]) => {
+  try { verifier(sans, femme, homme); } finally { fs.rmSync(dossier, { recursive: true, force: true }); }
+}).catch(e => { fs.rmSync(dossier, { recursive: true, force: true }); console.error(e); process.exitCode = 1; });
+
+function verifier(sans, femme, homme) {
 
 // Sans identité ou manager homme : les textes des sources, inchangés.
 assert.deepEqual(sans.unites.phrases, Object.keys(accords.PHRASES));
@@ -115,3 +137,4 @@ console.log('textes accordés relevés en jeu :', ['questions', 'reponses', 'cau
   assert.deepEqual(JSON.parse(texte), sans.etat, 'une manager joue la même carrière');
 }
 console.log('accord-manager : ok');
+}

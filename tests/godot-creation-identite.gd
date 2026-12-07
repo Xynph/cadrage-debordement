@@ -176,6 +176,43 @@ func run() -> void:
 		await taille(format.x, format.y)
 		tenue("%d × %d · femme 40-49" % [format.x, format.y])
 		await shot("identite-femme-45")
+	# Nationalité au nom long dans « Autre » à 1280 : nom entier, drapeau à la taille de ceux des pastilles.
+	await taille(1280, 720)
+	var autre := node("CreationNationOther") as OptionButton
+	var index_nz := -1
+	for k in autre.item_count: if autre.get_item_text(k) == "Nouvelle-Zélande": index_nz = k
+	check(index_nz > 0, "« Nouvelle-Zélande » dans « Autre » à 1280")
+	if index_nz > 0:
+		autre.select(index_nz); autre.item_selected.emit(index_nz)
+		await settle(12)
+		autre = node("CreationNationOther") as OptionButton
+		var police := autre.get_theme_font("font")
+		var texte_l := police.get_string_size("Nouvelle-Zélande", HORIZONTAL_ALIGNMENT_LEFT, -1, autre.get_theme_font_size("font_size")).x
+		check(str(etat().nation) == "NZL" and autre.get_item_text(autre.selected) == "Nouvelle-Zélande", "« Autre » choisit la Nouvelle-Zélande")
+		check(autre.size.x >= texte_l + autre.get_theme_constant("icon_max_width"), "« Nouvelle-Zélande » entier à 1280 (%d px pour %d)" % [roundi(autre.size.x), roundi(texte_l)])
+		check(autre.get_theme_constant("icon_max_width") <= (node("CreationNation_FRA") as Button).get_theme_constant("icon_max_width"), "Drapeau de « Autre » pas plus grand que ceux des pastilles")
+		tenue("1280 × 720 · nationalité au nom long")
+		await shot("identite-autre-nation")
+	# Photo importée puis visage de la banque : la photo reste dans sa case et se choisit de nouveau d'un clic.
+	var image := Image.create(512, 512, false, Image.FORMAT_RGB8)
+	image.fill(Color(.55, .4, .3))
+	var fichier: String = load("res://ui/visage_manager_photo.gd").enregistrer(image)
+	check(not fichier.is_empty(), "Photo de recette enregistrée")
+	etat().photo = fichier
+	etat().photo_choisie = true
+	app._render(false)
+	await settle()
+	check(choisis() == ["CreationFaceImport"] and Identite.payload(app).visage.get("type") == "photo", "Photo importée choisie")
+	await press("CreationFace_manager-f15")
+	var case_photo := node("CreationFaceImport")
+	var tex_photo: Texture2D = (case_photo.get_node("Face") as TextureRect).texture if case_photo != null and case_photo.has_node("Face") else null
+	check(choisis() == ["CreationFace_manager-f15"] and str(etat().photo) == fichier and tex_photo != null, "Visage de la banque choisi : la photo reste dans sa case")
+	check(Identite.payload(app).visage == {"type": "banque", "id": "manager-f15"}, "Visage de la banque envoyé, pas la photo")
+	await press("CreationFaceImport")
+	check(choisis() == ["CreationFaceImport"] and Identite.payload(app).visage == {"type": "photo", "id": "manager-f15", "fichier": fichier}, "Un clic sur la case reprend la photo")
+	await press("CreationFace_manager-f15")
+	etat().nation = "FRA"
+	await taille(1920, 1080)
 	# Homme de 62 ans, ancien international pilier, à 1280 et 1920.
 	await press("CreationGenre_h")
 	await press("CreationTranche_60")
