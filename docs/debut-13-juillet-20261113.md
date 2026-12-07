@@ -45,7 +45,9 @@ Décision de Léo : un sélectionneur sans club JOUE les matchs d'été.
   le jour du match de la sélection dirigée, pas de jour suivant avant de l'avoir joué (feuille confiable au staff).
   L'ouverture du calendrier (jour du 17/08, ou commande qui l'ouvre) rejoint d'abord le 17/08.
 - Preuve de rejeu : sauvegardes écrites par main en pleine avant-saison (club, club puis sélection,
-  sélection seule), journal compris, rechargées et prolongées sur la branche : états identiques.
+  sélection seule), journal compris, rechargées et prolongées sur la branche : états identiques. Lot B : en plus, club écrit
+  par main en pleine avant-saison puis nommé sélectionneur seul après rechargement, et club avancé au 15/07 par main puis
+  prolongé : états identiques (sauvegardes sans marqueur : ancien chemin).
 - Nomination en plein été (lot B, 07/12/2026) : un manager de club (`'ouverture'`) qui prend une sélection seule
   (`national_take_job`, rôle `nation`) avant le 17/08, sélections encore à l'ouverture, sans apparition, classement
   ni mandat antérieur : poste et offre validés sur le tableau du jour, carrière internationale retirée au jour du jeu
