@@ -1,0 +1,352 @@
+'use strict';
+const files=Object.freeze([]),commands=Object.freeze(['doublon_relais','doublon_staff','doublon_retour']);
+// Semaine de doublon : règles du moteur (cadrage du 07/12/2026, prompts/CADRAGE-doublon-20261207.md). Aucun écran ici.
+//  - absents du club du manager pour la prochaine journée de championnat jouée pendant une fenêtre internationale, poste
+//    par poste : relais proposé et autres choix ; un choix (ou « Choix du staff ») est posé sur la feuille la semaine du
+//    match, comme les plans en attente des doublons (doublons.cjs, applyPending) : la feuille sert aussi aux matchs d'ici là ;
+//  - arrêt obligatoire : dès qu'un titulaire (XV type) manque et tant que la semaine n'est pas traitée ; au retour,
+//    seulement si un international revient blessé ;
+//  - bilan de retour : minutes jouées en sélection (recalculées à l'identique de international-native.cjs,
+//    minutesSelection), état (frais, entamé, usé, blessé), choix XV / banc / repos, jamais imposé ;
+//  - blessure « en sélection » : notée par international-native.cjs (effetsSelections) après le tirage, sans le toucher ;
+//    information lue par le joker médical (pas refait ici) ;
+//  - liste des 33 : crédit de 2 feuilles JIFF par joueur JIFF de la liste, compté quand il souffle (absent de la feuille,
+//    apte et disponible), comme le règlement LNR du 08/07/2026 (lecture prudente : voir REGLES.creditJiff).
+// Hors de ce module : les 14 joueurs rendus le mercredi, le crédit de plafond par international.
+//
+// RIEN N'EST ACTIF EN JEU (décision du directeur, 07/12/2026) tant qu'aucun écran ne permet de répondre : tout passe par la
+// marque de journal `semaineDoublon` (worker.cjs, `nativeSemaineDoublon`) que le jeu n'écrit pas encore ; seuls les tests
+// l'activent (option du moteur `semaineDoublon:true`). Sans elle : aucune écriture dans S, aucun arrêt, aucun crédit,
+// projection { available:false } ; les carrières existantes se rejouent à l'identique.
+// Sauvegarde (créée seulement marque active) : S.semaineDoublon = {version:1, relais:[{fixtureId, slot, playerId,
+// sortant}], traites:{fixtureId:'staff'|'main'}, retours:{clé:choix}, blessures:{id:{fixtureId, nation, date, semaines}},
+// jiff:{season, used:{id:n}}}.
+function factory(){
+ // Réglages en un seul endroit : les questions ouvertes du cadrage suivent sa recommandation, faciles à changer ici.
+ const REGLES=Object.freeze({
+  version:1,
+  // Arrêt obligatoire à l'aller : au moins ce nombre de titulaires du XV type absents ; horizon du courrier (jours).
+  arretTitulaires:1,horizonJours:7,
+  // Au retour : l'arrêt n'a lieu que si un international revient blessé (false : à chaque retour).
+  retourBloqueSeulementSiBlesse:true,
+  // Retours montrés pendant ce nombre de jours après la fin du rassemblement (comme international-availability.cjs).
+  retourJours:6,
+  // Autres choix proposés en plus du relais, par poste.
+  autresChoix:3,
+  // État au retour d'après la condition : frais au-dessus de `frais`, entamé au-dessus de `entame`, usé sinon ; blessé
+  // dès qu'une blessure court.
+  etat:Object.freeze({frais:85,entame:65}),
+  // Liste des 33 : feuilles JIFF créditées par joueur JIFF de la liste et par saison (LNR, comité du 08/07/2026).
+  creditJiff:2,
+  relaisMax:40,blessuresMax:40,retoursMax:80
+ });
+ const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+ const int=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b;
+ const id=x=>typeof x==='string'&&/^[A-Za-z0-9:_./-]{1,180}$/.test(x);
+ const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+ const check=(yes,message)=>{if(!yes)throw Error('Semaine de doublon : '+message+'.');};
+ const state=()=>typeof S==='undefined'?null:S;
+ const marque=()=>typeof nativeSemaineDoublon!=='undefined'&&nativeSemaineDoublon===true;
+ const worldOn=s=>!!s&&typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s);
+ const actif=s=>marque()&&worldOn(s)&&s.national?.role?.club!==false&&!!s.clubs?.[s.club];
+ const shift=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+ const niveau=p=>typeof niveauMatch==='function'?niveauMatch(p):p.rating||0;
+ const eligibleAt=(p,slot)=>slot<15?(typeof slotEligible==='function'?slotEligible(p,slot):true):(typeof benchEligible==='function'?benchEligible(p,slot-15):true);
+ const released=(s,p,d)=>!!d&&typeof CDWorldCareer.clubReleaseOn==='function'&&!!CDWorldCareer.clubReleaseOn(s,p.id,d);
+ const apte=(s,p,d)=>!!p&&!(Number(p.injury)>0)&&!(Number(p.suspension)>0)&&!released(s,p,d)&&(typeof clubMatchEligible!=='function'||clubMatchEligible(p));
+ const nextFixture=s=>{try{return CDWorldCareer.userFixture(s);}catch(e){return null;}};
+ const today=s=>{try{const d=typeof CDWorldCareer.calendarToday==='function'?CDWorldCareer.calendarToday(s):null;return date(d)?d:null;}catch(e){return null;}};
+ const played=(s,fid)=>(s.history||[]).some(r=>r.fixtureId===fid);
+ const sheet=s=>(s.lineup||[]).concat(s.reserves||[]);
+ const setSlot=(s,slot,pid)=>{if(slot<15)s.lineup[slot]=pid;else s.reserves[slot-15]=pid;};
+ function ensure(s){
+  if(!object(s.semaineDoublon))s.semaineDoublon={version:1,relais:[],traites:{},retours:{},blessures:{},jiff:{season:s.season,used:{}}};
+  return s.semaineDoublon;
+ }
+ const st=s=>object(s.semaineDoublon)?s.semaineDoublon:null;
+
+ // ------------------------------------------------------------------ aller : absents et relais
+ function xvType(club){
+  const taken=new Set(),xv=[];
+  for(let slot=0;slot<15;slot++){
+   const best=club.players.filter(p=>!p.injury&&!taken.has(p.id)&&eligibleAt(p,slot)).sort((a,b)=>niveau(b)-niveau(a)||(a.id<b.id?-1:1))[0];
+   xv.push(best?best.id:null);if(best)taken.add(best.id);
+  }
+  return xv;
+ }
+ // Journée de championnat du club du manager pendant une fenêtre internationale, dans l'horizon du courrier.
+ function doublonFixture(s){
+  const f=nextFixture(s);
+  if(!f||f.phase!=='league'||played(s,f.id))return null;
+  const t=today(s);
+  if(t&&shift(t,REGLES.horizonJours)<f.date)return null;
+  return f;
+ }
+ // Absents (convoqués, sans blessure) d'une rencontre : place sur la feuille (ou dans le XV type), relais et autres choix.
+ function absents(s,f){
+  const club=s.clubs[s.club],gone=club.players.filter(p=>!(Number(p.injury)>0)&&released(s,p,f.date));
+  if(!gone.length)return {titulaires:0,joueurs:[]};
+  const xv=xvType(club),slots=sheet(s);
+  const relais=(st(s)?.relais||[]).filter(r=>r.fixtureId===f.id);
+  const pris=new Set([...slots.filter(pid=>pid&&!gone.some(g=>g.id===pid)),...relais.map(r=>r.playerId)]);
+  const rows=gone.map(p=>{
+   const surFeuille=slots.indexOf(p.id),dansXv=xv.indexOf(p.id),choisi=relais.find(r=>r.sortant===p.id)||null;
+   const slot=choisi?choisi.slot:surFeuille>=0?surFeuille:dansXv>=0?dansXv:null;
+   return {id:p.id,name:p.name,pos:p.pos,titulaire:dansXv>=0,slot,surFeuille:surFeuille>=0,choisi:choisi?choisi.playerId:null};
+  }).sort((a,b)=>(a.slot??99)-(b.slot??99)||(a.id<b.id?-1:1));
+  for(const row of rows){
+   row.propose=null;row.autres=[];
+   if(row.slot===null||row.choisi)continue;
+   const options=club.players.filter(q=>!pris.has(q.id)&&(q.age||18)>=18&&apte(s,q,f.date)&&eligibleAt(q,row.slot)).sort((a,b)=>niveau(b)-niveau(a)||(a.id<b.id?-1:1));
+   if(options.length){row.propose=options[0].id;pris.add(options[0].id);}
+   row.autres=options.slice(1,1+REGLES.autresChoix).map(q=>q.id);
+  }
+  return {titulaires:rows.filter(r=>r.titulaire).length,joueurs:rows};
+ }
+ // Semaine traitée : une décision du manager (relais ou staff) et plus aucun absent sur la feuille sans relais.
+ function traitee(s,f,a=absents(s,f)){
+  const t=st(s)?.traites?.[f.id];
+  if(t==='staff')return true;
+  return t==='main'&&!a.joueurs.some(r=>r.surFeuille&&!r.choisi);
+ }
+ // Relais en attente : posés la semaine de leur match (prochaine rencontre, hors direct), oubliés une fois le match joué.
+ function applyRelais(s){
+  const x=st(s);if(!x)return false;
+  const before=x.relais.length;
+  x.relais=x.relais.filter(r=>!played(s,r.fixtureId));
+  let changed=x.relais.length!==before;
+  for(const k of Object.keys(x.traites))if(played(s,k)){delete x.traites[k];changed=true;}
+  const f=nextFixture(s);
+  // Un relais n'est posé qu'une fois : le manager reste libre de retoucher sa feuille ensuite.
+  if(!x.relais.some(r=>!r.pose))return changed;
+  if(!f||s.live&&!s.live.finished)return changed;
+  const club=s.clubs[s.club],byId=new Map(club.players.map(p=>[p.id,p]));
+  for(const r of x.relais){
+   if(r.fixtureId!==f.id||r.pose)continue;
+   const relayeur=byId.get(r.playerId);
+   if(!apte(s,relayeur,f.date))continue;
+   r.pose=true;changed=true;
+   const slots=sheet(s),at=slots.indexOf(r.sortant),slot=at>=0?at:r.slot;
+   if(slots[slot]===r.playerId)continue;
+   const occupant=slots[slot],ancien=slots.indexOf(r.playerId);
+   // L'occupant d'une place prise par un relais déjà sur la feuille passe à la place libérée (cliqué-déposé).
+   if(ancien>=0)setSlot(s,ancien,occupant&&occupant!==r.sortant&&apte(s,byId.get(occupant),f.date)?occupant:null);
+   setSlot(s,slot,r.playerId);changed=true;
+  }
+  return changed;
+ }
+ function relais(s,f,slot,playerId,sortant){
+  const x=ensure(s);
+  x.relais=x.relais.filter(r=>!(r.fixtureId===f.id&&(r.slot===slot||r.sortant===sortant||r.playerId===playerId))).concat({fixtureId:f.id,slot,playerId,sortant}).slice(-REGLES.relaisMax);
+ }
+
+ // ------------------------------------------------------------------ retour : bilan
+ // Minutes d'un camp, même calcul que international-native.cjs (minutesSelection, empreinte) : les 15 premiers de
+ // `playedIds` titulaires, les suivants remplaçants entrés ; autant de titulaires remplacés que de remplaçants entrés.
+ const empreinte=text=>{let h=0x811c9dc5;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;return (h>>>0)/4294967296;};
+ function minutesSelection(row,cle){
+  const titulaires=row.playedIds.slice(0,15),entres=row.playedIds.slice(15);
+  const remplaces=new Set(titulaires.map(x=>[empreinte(cle+'|remplace|'+x),x]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1)).slice(0,entres.length).map(([,x])=>x));
+  return [...titulaires.map(x=>[x,remplaces.has(x)?55+Math.floor(empreinte(cle+'|minutes|'+x)*16):80]),...entres.map(x=>[x,10+Math.floor(empreinte(cle+'|minutes|'+x)*16)])];
+ }
+ const etatDe=p=>Number(p.injury)>0?'blesse':(Number.isFinite(p.condition)?p.condition:100)>=REGLES.etat.frais?'frais':(Number.isFinite(p.condition)?p.condition:100)>=REGLES.etat.entame?'entame':'use';
+ const cleRetour=(camp,pid)=>camp.nation+'/'+camp.competitionId+'/'+camp.through+'/'+pid;
+ function retours(s){
+  const t=today(s);if(!t)return [];
+  const career=s.national?.career,club=s.clubs[s.club],own=new Map(club.players.map(p=>[p.id,p]));
+  if(!career)return [];
+  const out=new Map();
+  for(const camp of career.callups||[]){
+   const retour=shift(camp.through,1);
+   if(retour>t||retour<shift(t,-REGLES.retourJours))continue;
+   for(const pid of camp.playerIds||[]){
+    const p=own.get(pid);
+    if(!p||released(s,p,t)||out.get(pid)?.retour>=retour)continue;
+    let minutes=0,matchs=0;
+    for(const row of career.appearances||[]){
+     if(row.nation!==camp.nation||row.completed===false||!Array.isArray(row.playedIds)||!row.playedIds.includes(pid)||row.date<camp.from||row.date>camp.through)continue;
+     const m=minutesSelection(row,'selection|'+career.seed+'|'+row.fixtureId+'|'+row.nation).find(([x])=>x===pid);
+     if(m){minutes+=m[1];matchs++;}
+    }
+    const b=st(s)?.blessures?.[pid],enSelection=!!b&&b.date>=camp.from&&b.date<=camp.through&&Number(p.injury)>0;
+    const cle=cleRetour(camp,pid);
+    out.set(pid,{id:pid,name:p.name,pos:p.pos,nation:camp.nation,competitionId:camp.competitionId,retour,cle,minutes,matchs,
+     etat:etatDe(p),condition:Math.round(Number.isFinite(p.condition)?p.condition:100),blesseEnSelection:enSelection,semaines:Number(p.injury)||0,
+     choix:st(s)?.retours?.[cle]??null,choixPossibles:Number(p.injury)>0?['repos']:['xv','banc','repos']});
+   }
+  }
+  return [...out.values()].sort((a,b)=>(a.retour<b.retour?1:a.retour>b.retour?-1:0)||(a.id<b.id?-1:1));
+ }
+ // Place d'un international revenu : sa place d'avant (relais noté) si elle convient, sinon la place de la feuille qu'il
+ // peut tenir dont l'occupant a le niveau le plus bas (titulaires pour « xv », remplaçants pour « banc »).
+ function placer(s,p,choix){
+  const club=s.clubs[s.club],byId=new Map(club.players.map(q=>[q.id,q])),slots=sheet(s),now=slots.indexOf(p.id);
+  if(choix==='repos'){
+   if(now<0)return;
+   const f=nextFixture(s),pris=new Set(slots.filter(Boolean));
+   const option=club.players.filter(q=>!pris.has(q.id)&&(q.age||18)>=18&&apte(s,q,f?.date)&&eligibleAt(q,now)).sort((a,b)=>niveau(b)-niveau(a)||(a.id<b.id?-1:1))[0];
+   setSlot(s,now,option?option.id:null);return;
+  }
+  const range=choix==='xv'?[0,15]:[15,23];
+  if(now>=range[0]&&now<range[1])return;
+  const avant=(st(s)?.relais||[]).filter(r=>r.sortant===p.id).map(r=>r.slot).find(k=>k>=range[0]&&k<range[1]&&eligibleAt(p,k));
+  let slot=avant;
+  if(slot===undefined){
+   let best=null;
+   for(let k=range[0];k<range[1];k++){
+    if(!eligibleAt(p,k))continue;
+    const q=slots[k]?byId.get(slots[k]):null,rank=q?niveau(q):-1;
+    if(!best||rank<best.rank)best={k,rank};
+   }
+   slot=best?.k;
+  }
+  check(slot!==undefined,'aucune place de la feuille ne convient à '+p.name);
+  const occupant=slots[slot];
+  if(now>=0)setSlot(s,now,occupant&&occupant!==p.id?occupant:null);
+  setSlot(s,slot,p.id);
+ }
+
+ // ------------------------------------------------------------------ blessure en sélection
+ // Appelée par international-native.cjs (effetsSelections), marque active seulement, après les tirages du camp :
+ // `groupe` {fixtureId, nation, date} et les nouveaux blessés rendus par CDEffetsSimules.appliquer.
+ function noterBlessures(s,groupe,blesses){
+  if(!actif(s)||!Array.isArray(blesses)||!blesses.length||!object(groupe))return;
+  const own=new Set(s.clubs[s.club].players.map(p=>p.id));
+  for(const b of blesses){
+   if(!own.has(b.id))continue;
+   const x=ensure(s);
+   x.blessures[b.id]={fixtureId:String(groupe.fixtureId),nation:String(groupe.nation),date:date(groupe.date)?groupe.date:null,semaines:Number(b.semaines)||1};
+  }
+  const x=st(s);
+  if(x){const keys=Object.keys(x.blessures);for(const k of keys.slice(0,Math.max(0,keys.length-REGLES.blessuresMax)))delete x.blessures[k];}
+ }
+ // Lecture pour le joker médical et les écrans : blessure en cours venue d'un match de sélection (marque active).
+ function blesseEnSelection(s,pid){
+  const b=s&&st(s)?.blessures?.[pid];if(!b)return null;
+  const p=s.clubs[s.club]?.players.find(x=>x.id===pid);
+  return p&&Number(p.injury)>0?{...b}:null;
+ }
+
+ // ------------------------------------------------------------------ liste des 33 : crédit JIFF
+ // Après le comptage de la semaine (jiff.cjs, recordWeek) : pour chaque club compté, chaque joueur JIFF de la liste qui
+ // souffle (hors feuille, apte, disponible) ajoute une feuille JIFF, deux fois par saison au plus, dans la limite de 23.
+ function crediterJiff(s,avant){
+  const J=typeof CDJiff!=='undefined'?CDJiff:null,D=nativeSystems.domain('doublons');
+  if(!J||!D||!s.jiff)return;
+  const liste=D.idSet(s);if(!liste.size)return;
+  let x=st(s);
+  for(const [ci,row] of Object.entries(s.jiff.counts)){
+   const prev=avant[ci]||[0,0];
+   if(row[0]!==prev[0]+1)continue;
+   const c=s.clubs[+ci],q=J.quota(s,+ci);
+   if(!c||!q||q.kind!=='jiff')continue;
+   const f=CDWorldCareer.fixtures(s).find(z=>z.phase==='league'&&(z.homeId===c.id||z.awayId===c.id));
+   const ids=c.id===s.club?sheet(s).filter(Boolean):(()=>{const b=buildSheet(c);return [...b.lineup,...b.bench].filter(Boolean);})();
+   const on=new Set(ids);
+   let place=23-(row[1]-prev[1]);
+   for(const p of c.players){
+    if(place<=0)break;
+    if(!liste.has(p.id)||on.has(p.id)||!J.isJiff(s,p)||!apte(s,p,f?.date))continue;
+    x=x||ensure(s);
+    if(x.jiff.season!==s.season)x.jiff={season:s.season,used:{}};
+    const used=x.jiff.used[p.id]||0;
+    if(used>=REGLES.creditJiff)continue;
+    x.jiff.used[p.id]=used+1;row[1]++;place--;
+   }
+  }
+ }
+
+ // ------------------------------------------------------------------ arrêt obligatoire
+ // {raison:'absents', fixtureId} | {raison:'retour', playerIds} | null. Lu par l'écran (bouton « ACTION À FAIRE ») ;
+ // le moteur n'empêche aucune avance tant qu'aucun écran n'existe.
+ function arret(s){
+  if(!actif(s))return null;
+  const f=doublonFixture(s);
+  if(f){const a=absents(s,f);if(a.titulaires>=REGLES.arretTitulaires&&!traitee(s,f,a))return {raison:'absents',fixtureId:f.id};}
+  const r=retours(s).filter(x=>x.choix===null&&(!REGLES.retourBloqueSeulementSiBlesse||x.etat==='blesse'));
+  return r.length?{raison:'retour',playerIds:r.map(x=>x.id)}:null;
+ }
+
+ // ------------------------------------------------------------------ domaine
+ function observe(){
+  const s=state();
+  if(!actif(s)||s.phase==='ended')return false;
+  return applyRelais(s);
+ }
+ function project(){
+  const s=state();
+  if(!s||!actif(s))return {available:false};
+  const f=doublonFixture(s),a=f?absents(s,f):null;
+  return {available:true,regles:REGLES,fixtureId:a&&a.joueurs.length?f.id:null,date:a&&a.joueurs.length?f.date:null,
+   titulaires:a?.titulaires??0,absents:a?.joueurs??[],traitee:!!(f&&a&&traitee(s,f,a)),retours:retours(s),arret:arret(s),
+   blessesEnSelection:Object.keys(st(s)?.blessures||{}).filter(pid=>blesseEnSelection(s,pid))};
+ }
+ function fixtureFor(s,payload){
+  const f=doublonFixture(s);
+  check(f&&f.id===payload?.fixtureId,'cette rencontre n’est pas la prochaine journée à préparer');
+  return f;
+ }
+ function execute(command,payload){
+  const s=state();
+  check(s&&actif(s),'pas encore disponible');
+  check(!(s.live&&!s.live.finished),'indisponible pendant un match');
+  if(command==='doublon_relais'){
+   const f=fixtureFor(s,payload),a=absents(s,f),club=s.clubs[s.club];
+   const row=a.joueurs.find(r=>r.id===payload.sortant)||a.joueurs.find(r=>r.slot===payload.slot);
+   check(row&&row.slot!==null,'aucun absent à cette place');
+   const p=club.players.find(q=>q.id===payload.playerId);
+   check(p&&apte(s,p,f.date)&&eligibleAt(p,row.slot),'ce joueur ne peut pas tenir cette place');
+   relais(s,f,row.slot,p.id,row.id);
+   if(ensure(s).traites[f.id]!=='staff')s.semaineDoublon.traites[f.id]='main';
+   applyRelais(s);
+   return {semaineDoublon:project()};
+  }
+  if(command==='doublon_staff'){
+   const f=fixtureFor(s,payload),a=absents(s,f);
+   const slots=sheet(s);
+   // Le staff ne remplace jamais un joueur présent : seulement la place d'un absent sur la feuille ou une place vide.
+   for(const row of a.joueurs)if(row.slot!==null&&!row.choisi&&row.propose&&(row.surFeuille||!slots[row.slot]))relais(s,f,row.slot,row.propose,row.id);
+   ensure(s).traites[f.id]='staff';
+   applyRelais(s);
+   return {semaineDoublon:project()};
+  }
+  if(command==='doublon_retour'){
+   const r=retours(s).find(x=>x.id===payload?.playerId);
+   check(r,'ce joueur ne revient pas de sélection');
+   check(r.choixPossibles.includes(payload.choix),r.etat==='blesse'?'un blessé ne peut que souffler':'choix inconnu');
+   const p=s.clubs[s.club].players.find(q=>q.id===r.id);
+   placer(s,p,payload.choix);
+   const x=ensure(s);x.retours[r.cle]=payload.choix;
+   const keys=Object.keys(x.retours);for(const k of keys.slice(0,Math.max(0,keys.length-REGLES.retoursMax)))delete x.retours[k];
+   return {semaineDoublon:project()};
+  }
+  throw Error('Semaine de doublon : commande inconnue.');
+ }
+ function validate(s){
+  if(!s||s.semaineDoublon===undefined)return true;
+  const x=s.semaineDoublon;
+  check(object(x)&&x.version===1&&Object.keys(x).length===6,'état invalide');
+  check(Array.isArray(x.relais)&&x.relais.length<=REGLES.relaisMax&&x.relais.every(r=>object(r)&&id(r.fixtureId)&&int(r.slot,0,22)&&id(r.playerId)&&id(r.sortant)&&(r.pose===undefined||r.pose===true)),'relais invalides');
+  check(object(x.traites)&&Object.keys(x.traites).length<=REGLES.relaisMax&&Object.entries(x.traites).every(([k,v])=>id(k)&&['staff','main'].includes(v)),'semaines traitées invalides');
+  check(object(x.retours)&&Object.keys(x.retours).length<=REGLES.retoursMax&&Object.entries(x.retours).every(([k,v])=>id(k)&&['xv','banc','repos'].includes(v)),'retours invalides');
+  check(object(x.blessures)&&Object.keys(x.blessures).length<=REGLES.blessuresMax&&Object.entries(x.blessures).every(([k,b])=>id(k)&&object(b)&&id(b.fixtureId)&&typeof b.nation==='string'&&(b.date===null||date(b.date))&&int(b.semaines,1,60)),'blessures en sélection invalides');
+  check(object(x.jiff)&&int(x.jiff.season,1,s.season)&&object(x.jiff.used)&&Object.entries(x.jiff.used).every(([k,v])=>id(k)&&int(v,1,REGLES.creditJiff)),'crédit JIFF invalide');
+  return true;
+ }
+ function installHooks(){
+  const J=typeof nativeSystems!=='undefined'?nativeSystems.domain('jiff'):null;
+  if(J&&typeof J.beforeWeek==='function'&&!J.beforeWeek.__semaineDoublon){
+   const original=J.beforeWeek,wrapped=function(s){
+    const on=!!s&&actif(s)&&!!s.jiff,last=on?s.jiff.lastCount:null,avant=on?JSON.parse(JSON.stringify(s.jiff.counts)):null;
+    const result=original.apply(this,arguments);
+    if(on&&s.jiff&&s.jiff.lastCount!==last)crediterJiff(s,avant);
+    return result;
+   };
+   wrapped.__semaineDoublon=true;J.beforeWeek=wrapped;
+  }
+  return true;
+ }
+ return {REGLES,project,validate,execute,installHooks,observe,arret,absents:(s,f)=>actif(s)?absents(s,f):{titulaires:0,joueurs:[]},retours:s=>actif(s)?retours(s):[],
+  noterBlessures,blesseEnSelection,minutesSelection,actif:s=>actif(s)};
+}
+module.exports={files,commands,factory};
