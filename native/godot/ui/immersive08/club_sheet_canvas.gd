@@ -409,13 +409,14 @@ static func _lieu_neutre(duel: Dictionary) -> String:
 	var stadium: Variant = duel.get("stadium")
 	return str(stadium) if stadium != null else "Terrain neutre"
 
-## Face-à-face sans match passé : le prochain duel entre les deux clubs, sinon une phrase courte.
+## Face-à-face sans match passé : le prochain duel entre les deux clubs, sinon les écussons et un état court.
 func _upcoming_meeting(panel: Control, upcoming: Variant) -> void:
 	if upcoming is Dictionary:
 		Carte._duel(self, panel, upcoming, false)
 		return
-	D.text(panel, 332, 130, "Aucune confrontation enregistrée.", 24, C.MUTED, 600, 600, HORIZONTAL_ALIGNMENT_CENTER)
-	_paragraph(panel, Rect2(44, 170, 576, 130), "Aucun match prévu entre ces deux clubs cette saison : le premier bilan s’écrira à leur première rencontre.", 24, "ClubSheetHeadToHeadEmpty")
+	if club_id >= 0: Carte._duel(self, panel, null, false)
+	D.text(panel, 332, 262, "Aucune confrontation enregistrée", 28, C.IVORY, 800, 600, HORIZONTAL_ALIGNMENT_CENTER)
+	D.text(panel, 332, 298, "Aucun match prévu entre ces deux clubs", 21, C.MUTED, 600, 600, HORIZONTAL_ALIGNMENT_CENTER).name = "ClubSheetHeadToHeadEmpty"
 
 # ---- Joueurs ----------------------------------------------------------------------------------
 

@@ -102,6 +102,18 @@ static func _pilule(parent: Control, x: float, centre_y: float, texte: String, t
 	if not nom.is_empty(): etiquette.name = nom
 	return largeur
 
+## Pastille d'un texte trop long pour une ligne : deux lignes, jamais coupé par « … ».
+static func _pilule_deux_lignes(parent: Control, zone: Rect2, texte: String, teinte: Color, nom: String) -> void:
+	var fond := D.rect(parent, zone, Color(teinte, .17), 16)
+	var etiquette := C.wrap(texte, 21, teinte, true, 700)
+	etiquette.name = nom
+	etiquette.max_lines_visible = 2
+	etiquette.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	etiquette.add_theme_constant_override("line_spacing", 0)
+	etiquette.custom_minimum_size = Vector2(C.px(zone.size.x - 28), 0)
+	fond.add_child(etiquette)
+	D.place(etiquette, Rect2(16, 2, zone.size.x - 28, zone.size.y - 4))
+
 ## Visage rond cerclé à la couleur du club ; sans personne connue, une silhouette.
 static func _medaillon(parent: Control, zone: Rect2, personne: Dictionary, cercle: Color) -> void:
 	var fond := Panel.new()
@@ -292,7 +304,8 @@ static func _le_club(page: Control) -> void:
 	D.text(club, 292, 408, page._wage_text(data.get("wageBill")), 30, Charte.IVOIRE, 800, 400).name = "ClubSheetWage"
 	var objectif := str(data.goal) if data.get("goal") != null else ""
 	if objectif.is_empty(): D.text(club, 292, 480, "—", 26, Charte.IVOIRE, 600, 400)
-	else: _pilule(club, 292, 471, objectif, Charte.REPOS.lightened(.15), 404, "ClubSheetGoal")
+	elif _large(objectif, 21) + 34.0 <= 404.0: _pilule(club, 292, 471, objectif, Charte.REPOS.lightened(.15), 404, "ClubSheetGoal")
+	else: _pilule_deux_lignes(club, Rect2(292, 440, 404, 62), objectif, Charte.REPOS.lightened(.15), "ClubSheetGoal")
 	var strategie: String = page._strategy(data.get("strategy"))
 	if strategie == "—": D.text(club, 292, 554, "—", 26, Charte.IVOIRE, 600, 400)
 	else: _pilule(club, 292, 545, strategie, Charte.CONFIANCE.lightened(.1), 404, "ClubSheetStrategy")
@@ -338,12 +351,13 @@ static func _visage_dirigeant(page: Control, prefixe: String, id: Variant, nom: 
 ## Santé financière : étiquette, propriétaire et mini-courbe des trois dernières saisons, sans montant.
 static func _finances(club: Control, sante: Dictionary, centre_y: float) -> void:
 	Health.chip(club, 292, centre_y - 19, sante, 128, "ClubSheetHealth", 38)
+	# Aucune saison close : pas de courbe réduite à un trait, le propriétaire prend sa place.
+	var close: bool = sante.get("courbe") is Array and not sante.courbe.is_empty()
 	var proprietaire := Health.owner(sante)
-	if proprietaire != "—": _pilule(club, 430, centre_y, proprietaire, Charte.INTENSIF.lightened(.15), 186, "ClubSheetOwner", "star")
+	if proprietaire != "—": _pilule(club, 430, centre_y, proprietaire, Charte.INTENSIF.lightened(.15), 188 if close else 266, "ClubSheetOwner", "star")
 	else: D.text(club, 430, centre_y + 8, proprietaire, 21, Charte.IVOIRE, 600, 180).name = "ClubSheetOwner"
 	var courbe := Health.sparkline(club, Rect2(628, centre_y - 22, 68, 44), sante, "ClubSheetHealthCurve")
-	# Aucune saison close : pas de courbe réduite à un trait.
-	courbe.visible = sante.get("courbe") is Array and not sante.courbe.is_empty()
+	courbe.visible = close
 
 ## Tenue du club (face et dos), cliquable pour la voir en entier.
 static func _maillots(page: Control, club: Control, y: float) -> void:
