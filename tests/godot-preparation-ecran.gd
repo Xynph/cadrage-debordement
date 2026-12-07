@@ -5,6 +5,7 @@ extends SceneTree
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const Charte = preload("res://ui/charte.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -51,9 +52,13 @@ func press(button: Button) -> String:
 	var prep: Dictionary = app.management_ui.get("preparation", {})
 	return "%s|%s|%s" % [app.route, str(prep.get("tab", 0)), str(prep.get("sub", ""))]
 
+## Maquettes du 07/12/2026 : « Adopter » le plan du staff est le seul aplat doré permis sur la Préparation.
+const ADOPTER := ["PreparationAdoptPlan", "AdoptDossierPlan"]
+
 func gold_used(node: Node) -> int:
 	var count := 0
 	for control: Node in node.find_children("*", "Control", true, false):
+		if str(control.name) in ADOPTER: continue
 		# Charte finale : le doré de l'adversaire dans une comparaison (barres du rapport de force) n'est pas une action.
 		if str(control.name).begins_with("PreparationBarreAdverse"): continue
 		# Charte finale : un texte doré (attention, toujours avec un mot) est permis ; seul l'aplat doré est réservé à Continuer.
@@ -249,6 +254,130 @@ func clic_pendant_la_reponse() -> void:
 	DisplayServer.window_set_size(root.size)
 	await settle()
 
+## Textes visibles d'un bloc qui ne tiennent pas dans leur case, ou posés hors de la zone de page : liste vide attendue.
+func coupes(racine: Node) -> Array[String]:
+	var trouvees: Array[String] = []
+	var cadre: Rect2 = (app.body_scroll as Control).get_global_rect().grow(1.5)
+	for noeud: Node in racine.find_children("*", "Control", true, false):
+		if not (noeud is Label or noeud is Button) or not (noeud as Control).is_visible_in_tree() or noeud.is_queued_for_deletion(): continue
+		var control := noeud as Control
+		var texte: String = control.get("text")
+		if texte.is_empty(): continue
+		if not cadre.encloses(control.get_global_rect()): trouvees.append("hors page %s « %s » %s" % [control.name, texte, str(control.get_global_rect())])
+		var police := control.get_theme_font("font")
+		var large := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, control.get_theme_font_size("font_size")).x
+		var dispo := control.size.x
+		if control is Button:
+			var style := control.get_theme_stylebox("normal")
+			dispo -= style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT)
+			if (control as Button).icon != null: dispo -= minf(float((control as Button).icon.get_width()), float(control.get_theme_constant("icon_max_width")))
+		elif (control as Label).autowrap_mode != TextServer.AUTOWRAP_OFF: continue
+		if large > dispo + 1.5: trouvees.append("coupé %s « %s » %.0f > %.0f" % [control.name, texte, large, dispo])
+	return trouvees
+
+## Le terrain titré « probable » montre la composition probable du moteur, pas le XV habituel. La fiche lue est
+## modifiée le temps du contrôle : maillots 1 et 2 habituels inversés, maillot 3 tenu par un habituel blessé.
+## Attendu : 1 et 2 suivent le probable ; au 3 l'habituel blessé reste, et le joueur probable le remplace.
+func verifier_xv_probable() -> void:
+	var fiche: Dictionary = ClubSheet.cached(app, int(app.model.get("decisions", {}).get("preparation", {}).get("opponent", {}).get("id", -1)))
+	var effectif := {}
+	for joueur: Dictionary in fiche.get("squad", []): effectif[str(joueur.get("id", ""))] = joueur
+	var places := {}
+	for emplacement: Dictionary in fiche.get("xv", {}).get("slots", []): places[int(emplacement.get("jersey", 0))] = emplacement
+	var probable: Array = fiche.get("rapport", {}).get("probable", [])
+	var libre: Dictionary = {}
+	for joueur: Dictionary in fiche.get("squad", []):
+		if not probable.has(str(joueur.get("id", ""))) and int(joueur.get("injury", 0)) == 0:
+			libre = joueur
+			break
+	var complete := places.size() == 15 and probable.size() >= 15 and not probable.slice(0, 3).has(null) and not libre.is_empty()
+	check(complete, "Fiche adverse complète pour le contrôle du XV probable")
+	if not complete: return
+	var avant: Array = [places[1].id, places[2].id, places[3].id, libre.get("injury", 0)]
+	places[1].id = probable[1]
+	places[2].id = probable[0]
+	places[3].id = str(libre.get("id", ""))
+	libre["injury"] = 3
+	app._render()
+	await settle()
+	for attendu: Array in [["PreparationTheirXIName_1", probable[0]], ["PreparationTheirXIName_2", probable[1]], ["PreparationTheirXIName_3", libre.get("id", "")], ["PreparationRemplacant0", probable[2]]]:
+		var lien := named(attendu[0])
+		var mots := str(effectif.get(str(attendu[1]), {}).get("name", "")).to_upper().split(" ", false)
+		var texte := "" if lien == null else str(lien.get("text")).to_upper()
+		check(not mots.is_empty() and texte.contains(mots[mots.size() - 1].left(4)), "XV probable : %s montre « %s », attendu %s" % [attendu[0], texte, " ".join(mots)])
+	# Le tableau détaillé liste le même XV que le terrain.
+	app.management_ui.preparation.sub = "xv"
+	app._render()
+	await settle()
+	for attendu: Array in [[1, probable[0]], [2, probable[1]], [3, libre.get("id", "")]]:
+		var lien := named("PreparationTheirXIName_%d" % attendu[0])
+		var nom := str(effectif.get(str(attendu[1]), {}).get("name", "")).to_upper()
+		var texte := "" if lien == null else str(lien.get("text")).to_upper()
+		check(not nom.is_empty() and texte == nom, "Tableau détaillé : maillot %d « %s », attendu %s" % [attendu[0], texte, nom])
+	app.management_ui.preparation.sub = ""
+	places[1].id = avant[0]
+	places[2].id = avant[1]
+	places[3].id = avant[2]
+	libre["injury"] = avant[3]
+	app._render()
+	await settle()
+
+## Commandes visibles dont le plus petit côté affiché passe sous 24 px.
+func petites_cibles(racines: Array) -> Array[String]:
+	var trouvees: Array[String] = []
+	for racine: Node in racines:
+		if racine == null: continue
+		for noeud: Node in racine.find_children("*", "BaseButton", true, false):
+			var control := noeud as Control
+			if not control.is_visible_in_tree() or noeud.is_queued_for_deletion(): continue
+			var bornes := control.get_global_rect()
+			if minf(bornes.size.x, bornes.size.y) < 23.9: trouvees.append("%s %.1f×%.1f" % [control.name, bornes.size.x, bornes.size.y])
+	return trouvees
+
+func sans_defilement() -> bool:
+	if app.body_scroll == null: return true
+	var barre: VScrollBar = app.body_scroll.get_v_scroll_bar()
+	return barre.max_value <= app.body_scroll.size.y + 1.5
+
+## Les quatre vues des maquettes du 07/12/2026, aux trois tailles : ni défilement, ni texte coupé ; blocs en place.
+func maquettes_du_07_12() -> void:
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		root.size = taille
+		DisplayServer.window_set_size(taille)
+		await settle()
+		for vue: Array in [["", ["PreparationComparison", "PreparationPlanStaff", "PreparationRecommendation", "PreparationRecent", "PreparationTheirXI", "PreparationThreats"]],
+				["adversaire", ["RapportAdverseAttaque", "RapportAdverseXV", "RapportAdverseDefense", "RapportAdverseZonesContre", "RapportAdverseTempsContre"]],
+				["conseils", ["PreparationAdvice", "PreparationAdviceCard_attack", "PreparationAdviceCard_defense", "PreparationObservations", "AdoptDossierPlan"]],
+				["reperes", ["PreparationAllChecks", "PreparationCountdown", "PreparationAllChecksCount", "PreparationSubBack", "PreparationComparison"]]]:
+			var nom: String = vue[0] if not str(vue[0]).is_empty() else "dossier"
+			var titre := "%s %dx%d" % [nom, taille.x, taille.y]
+			await reset()
+			if not str(vue[0]).is_empty():
+				app.management_ui.preparation.sub = vue[0]
+				app._render()
+				await settle()
+			for i in 240:
+				if named(str(vue[1][1])) != null: break
+				await process_frame
+			await settle()
+			for id: String in vue[1]:
+				var bloc := app.find_child(id, true, false) as Control
+				check(bloc != null and bloc.is_visible_in_tree(), "%s : bloc %s" % [titre, id])
+			check(sans_defilement(), titre + " : aucun défilement de page")
+			var page := app.find_child("ImmersivePreparation", true, false)
+			var mauvais := coupes(page) if page != null else ["page absente"]
+			check(mauvais.is_empty(), "%s : textes entiers et dans la page %s" % [titre, str(mauvais)])
+			if taille.x == 1280:
+				var petites := petites_cibles([page, app.find_child("PreparationAllChecks", true, false)])
+				check(petites.is_empty(), "%s : commandes d’au moins 24 px %s" % [titre, str(petites)])
+			var adopter := app.find_child("AdoptDossierPlan" if vue[0] == "conseils" else "PreparationAdoptPlan", true, false) as Button
+			if adopter != null and not adopter.disabled:
+				var style := adopter.get_theme_stylebox("normal") as StyleBoxFlat
+				check(style != null and style.bg_color.is_equal_approx(Charte.OR), titre + " : « Adopter » doré tant que le plan n'est pas adopté")
+			if not DisplayServer.get_name() == "headless" and not proof.is_empty():
+				await RenderingServer.frame_post_draw
+				check(root.get_texture().get_image().save_png(proof.path_join("preparation-%s-%d.png" % [nom, taille.x])) == OK, "Capture " + titre)
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	DisplayServer.window_set_size(root.size)
@@ -268,6 +397,7 @@ func run() -> void:
 		if not app.find_children("PreparationTheirXIName_*", "Button", true, false).is_empty(): break
 		await process_frame
 	check(app.find_children("PreparationTheirXIName_*", "Button", true, false).size() == 15, "Leur XV probable : quinze noms cliquables")
+	await verifier_xv_probable()
 	var adjoint := {}
 	for team: Dictionary in app.model.get("staff", {}).get("teams", []):
 		for member: Dictionary in team.get("members", []):
@@ -380,7 +510,7 @@ func run() -> void:
 	var retour := await press(named("PreparationSubBack") as Button)
 	check(retour == "Préparation|0|" and named("PreparationComparison") != null, "Retour au dossier adverse")
 	var reperes := await press(named("PreparationBriefingAll") as Button)
-	check(reperes == "Préparation|0|reperes" and named("PreparationAllChecks") != null and open_windows() == windows_before, "Tous les repères : sous-page, pas une fenêtre")
+	check(reperes == "Préparation|0|reperes" and named("PreparationAllChecks") != null and open_windows() == windows_before, "Tous les repères : petite fenêtre de la page, pas une fenêtre système")
 	app.navigation_controller._travel(-1)
 	await settle()
 	check(str(app.management_ui.preparation.get("sub", "")) == "" and named("PreparationComparison") != null, "Précédent revient du sous-écran au dossier")
@@ -437,6 +567,7 @@ func run() -> void:
 	await consignes_tuiles()
 	await consignes_direct()
 	await plan_du_staff()
+	await maquettes_du_07_12()
 	if not DisplayServer.get_name() == "headless" and not proof.is_empty():
 		await reset()
 		await settle()

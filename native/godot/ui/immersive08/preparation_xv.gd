@@ -1,131 +1,200 @@
 extends "res://ui/immersive08/preparation_dossier.gd"
-## Préparation, bas du dossier et sous-pages : joueurs à surveiller, leur XV probable (bande et tableau), sous-pages repères, conseils,
-## planning et reprise. Hérite de preparation_dossier.gd ; l'écran se lit par preparation_canvas.gd.
+## Préparation, bas du dossier et sous-pages : leur XV probable (terrain et tableau), joueurs à surveiller et absents, petite fenêtre
+## des repères, sous-pages conseils, planning et reprise. Hérite de preparation_dossier.gd ; l'écran se lit par preparation_canvas.gd.
 
-## Joueurs à surveiller : portrait, nom cliquable, poste, âge, note, rôle.
+const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
+const BarreTemps = preload("res://ui/barre_temps.gd")
+## Terrain horizontal du XV adverse (maquette) : centre du visage de chaque maillot, en % de la pelouse.
+const PLACES_XV := {1: Vector2(9, 20), 2: Vector2(9, 49), 3: Vector2(9, 78), 4: Vector2(19, 35), 5: Vector2(19, 64),
+	6: Vector2(30, 11), 8: Vector2(31, 49), 7: Vector2(30, 80), 9: Vector2(43, 36), 10: Vector2(54, 20), 12: Vector2(63, 46),
+	13: Vector2(72, 66), 11: Vector2(69, 11), 14: Vector2(82, 80), 15: Vector2(91, 43)}
+const ROLES := {"Référence au poste": ["Référence", "rating"], "Buteur pressenti": ["Buteur", "ball"], "Vitesse à surveiller": ["Vitesse", "arrow"]}
+
+## Leur XV et leur effectif d'après la fiche du club (lecture seule) ; {} tant qu'elle n'est pas arrivée.
+func _xv_adverse(club_id: int) -> Dictionary:
+	var donnees: Dictionary = ClubSheet.cached(app, club_id) if club_id >= 0 else {}
+	if donnees.is_empty():
+		if club_id >= 0: ClubSheet.request(app, club_id)
+		return {}
+	var effectif := {}
+	for joueur: Dictionary in donnees.get("squad", []): effectif[str(joueur.get("id", ""))] = joueur
+	var habituels := {}
+	for emplacement: Dictionary in donnees.get("xv", {}).get("slots", []):
+		habituels[int(emplacement.get("jersey", 0))] = effectif.get(str(emplacement.get("id", "")), {})
+	var probable: Array = donnees.get("rapport", {}).get("probable", [])
+	# XV affiché : la composition probable du moteur (la même que « Probable » au rapport adverse) ; au maillot d'un
+	# titulaire habituel absent, c'est lui qui reste, en rouge, et le joueur probable devient son remplaçant.
+	var titulaires := {}
+	var manquants := {}
+	var pris := {}
+	for numero in range(1, 16):
+		var habituel: Dictionary = habituels.get(numero, {})
+		if habituel.is_empty() or str(_absence(habituel)[0]).is_empty(): continue
+		titulaires[numero] = habituel
+		manquants[numero] = habituel
+		pris[str(habituel.get("id", ""))] = true
+	for numero in range(1, 16):
+		if manquants.has(numero): continue
+		var choix: Dictionary = {}
+		if numero - 1 < probable.size() and probable[numero - 1] != null: choix = effectif.get(str(probable[numero - 1]), {})
+		if choix.is_empty() or pris.has(str(choix.get("id", ""))): choix = habituels.get(numero, {})
+		if choix.is_empty() or pris.has(str(choix.get("id", ""))): continue
+		titulaires[numero] = choix
+		pris[str(choix.get("id", ""))] = true
+	var absents: Array = []
+	for numero: int in manquants.keys():
+		var suivant: Dictionary = {}
+		if numero - 1 < probable.size() and probable[numero - 1] != null:
+			var candidat: Dictionary = effectif.get(str(probable[numero - 1]), {})
+			if not candidat.is_empty() and str(_absence(candidat)[0]).is_empty() and not pris.has(str(candidat.get("id", ""))):
+				suivant = candidat
+				pris[str(candidat.get("id", ""))] = true
+		absents.append({"numero": numero, "joueur": manquants[numero], "remplacant": suivant})
+	return {"donnees": donnees, "effectif": effectif, "titulaires": titulaires, "absents": absents}
+
+func _menaces_par_id() -> Dictionary:
+	var menaces := {}
+	for menace: Dictionary in reports.get("threats", []): menaces[str(menace.get("id", ""))] = str(menace.get("role", ""))
+	return menaces
+
+## Homme du match déjà élu : étoile sur son jeton.
+func _etoile(joueur: Dictionary) -> String:
+	var fois := int(joueur.get("playerOfMatch", 0))
+	return "Homme du match × %d" % fois if fois > 0 else ""
+
+## Leur XV probable sur le terrain : visages, noms (fiche), lettres, absents en rouge, joueurs à surveiller en losange.
+func _xv_bande(section: Control, rectangle: Rect2, adversaire: Dictionary) -> void:
+	var club_id := int(adversaire.get("id", -1))
+	var panneau := _carte(section, rectangle, "PreparationTheirXI")
+	var large := rectangle.size.x
+	_intitule(panneau, 24, 46, "Leur XV probable")
+	var xv := _xv_adverse(club_id)
+	var zone_terrain := Rect2(16, 66, large - 32, rectangle.size.y - 82)
+	if xv.is_empty():
+		_pelouse(panneau, zone_terrain, true)
+		_pill(panneau, large / 2.0 - 150, zone_terrain.get_center().y, "Le XV de %s se prépare…" % G.club_abbr(adversaire), Charte.IVOIRE, "clock", "PreparationTheirXIWait", 20)
+		return
+	var menaces := _menaces_par_id()
+	var surveilles := 0
+	for numero in range(1, 16):
+		if menaces.has(str(xv.titulaires.get(numero, {}).get("id", ""))): surveilles += 1
+	var x := 24.0 + R.largeur("LEUR XV PROBABLE", 30, 800) + 26.0
+	var blesses: int = xv.absents.filter(func(a: Dictionary): return int(a.joueur.get("injury", 0)) > 0).size()
+	var compteurs: Array = []
+	if not xv.absents.is_empty():
+		var mot := "BLESSÉ" if blesses == xv.absents.size() else "ABSENT"
+		compteurs.append(["%d %s%s" % [xv.absents.size(), mot, "S" if xv.absents.size() > 1 else ""], ALERTE, "PreparationTheirXIAbsents"])
+	if surveilles > 0: compteurs.append(["%d À SURVEILLER" % surveilles, AVOIR, "PreparationTheirXIWatch"])
+	for compteur: Array in compteurs:
+		var pastille := R.pastille(panneau, x, 41, compteur[0], compteur[1], "", str(compteur[2]) + "Texte", 19)
+		_cliquable(pastille, func(): _ouvrir_sous("xv"), compteur[2], "Tableau détaillé de leur XV")
+		x += pastille.size.x / C.density + 12.0
+	var adjoint := _adjoint()
+	var prise := _lien_entete(panneau, large - 14, 33, "Rapport adverse", "", func(): _ouvrir_sous("adversaire"), "PreparationRapportAdverseLien", 21, true)
+	var remarques := "Remarques de %s" % str(adjoint.get("name", "")) if not adjoint.is_empty() else "Remarques du staff"
+	_lien_entete(panneau, large - 22 - prise, 33, remarques, "folder", func(): _ouvrir_sous("xv"), "PreparationTheirXIAll")
+	_pelouse(panneau, zone_terrain, true)
+	var absences := {}
+	for absent: Dictionary in xv.absents: absences[absent.numero] = _absence(absent.joueur)
+	for numero: int in PLACES_XV.keys():
+		var joueur: Dictionary = xv.titulaires.get(numero, {})
+		var centre: Vector2 = zone_terrain.position + zone_terrain.size * (PLACES_XV[numero] as Vector2) / 100.0
+		var absence: Array = absences.get(numero, ["", ""])
+		_jeton(panneau, centre, joueur, numero, {"absent": absence[0], "absent_court": absence[1], "surveiller": menaces.has(str(joueur.get("id", ""))), "etoile": _etoile(joueur)}, club_id, "PreparationTheirXICell%d" % numero, "PreparationTheirXIName_%d" % numero, 56 if C.dense() else 68, 206)
+
+## Colonne de droite : les joueurs à surveiller (portrait, nom, rôle, lettre du staff) puis les absents et leurs remplaçants.
 func _surveiller(section: Control, rectangle: Rect2) -> void:
-	var panneau := _panneau(section, rectangle, "Joueurs à surveiller", "PreparationThreats")
+	var panneau := _carte(section, rectangle, "PreparationThreats")
+	var large := rectangle.size.x
 	var menaces: Array = reports.get("threats", [])
-	var club_id := int(_opponent().get("id", -1))
-	var haut_carte := rectangle.size.y - 58.0 - 52.0
-	if menaces.is_empty():
-		_texte(panneau, 24, 110, "Liste adverse non publiée dans le dossier." if reports.is_empty() else "Aucun joueur projeté à surveiller.", 22, Charte.IVOIRE_2, 1200)
-	for i in mini(3, menaces.size()):
+	var adversaire := _opponent()
+	var club_id := int(adversaire.get("id", -1))
+	_marque(panneau, 24, 35, 20, "losange", AVOIR)
+	_intitule(panneau, 54, 46, "À surveiller", 28)
+	var nombre := mini(3, menaces.size())
+	var pas := 90.0 if nombre <= 2 else 80.0
+	var y := 60.0
+	if nombre == 0:
+		_pill(panneau, 24, y + 36, "Non publié" if reports.is_empty() else "Aucun joueur désigné", R.BLEU, "", "PreparationThreatsEmpty", 18)
+		y += 80.0
+	for i in nombre:
 		var menace: Dictionary = menaces[i]
-		var x := 20.0 + i * 436.0
 		var carte := Panel.new()
 		carte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.name = "PreparationThreat%d" % i
-		carte.add_theme_stylebox_override("panel", Charte.ombrer_droit(_style(Charte.PANNEAU_2)))
+		carte.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		panneau.add_child(carte)
-		D.place(carte, Rect2(x, 58, 420, haut_carte))
-		if _joueur_ouvrable(menace, club_id): _zone_joueur(carte, Rect2(0, 0, 420, haut_carte), menace, club_id, "PreparationThreatCard%d" % i)
-		if not str(menace.get("id", "")).is_empty():
-			var portrait := G.portrait(0, 0, menace)
-			portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			carte.add_child(portrait)
-			D.place(portrait, Rect2(8, 8, 104, haut_carte - 16))
-		else:
-			var neutre := C.icon("people", 48, Charte.IVOIRE_3)
-			carte.add_child(neutre)
-			D.place(neutre, Rect2(32, 40, 48, 48))
-		_lien_joueur(carte, Rect2(122, 4, 212, 34), menace, 21, "PreparationThreatName%d" % i, club_id)
-		var age := "  ·  %d ans" % int(menace.get("age", 0)) if _nombre(menace.get("age")) else ""
-		_texte(carte, 126, 60, "%s%s" % [str(menace.get("pos", "")), age], 16, Charte.IVOIRE_2, 205)
+		var l := large - 20.0
+		var h := pas - 4.0
+		D.place(carte, Rect2(10, y, l, h))
+		D.line(carte, Vector2(10, 0), Vector2(l - 10, 0), Color(Charte.FILET, .9))
+		if _joueur_ouvrable(menace, club_id): _survol_ligne(_zone_joueur(carte, Rect2(0, 1, l, h - 2), menace, club_id, "PreparationThreatCard%d" % i))
+		_visage(carte, Rect2(10, (h - 70) / 2.0, 70, 70), menace, AVOIR, false, false)
+		_lien_joueur(carte, Rect2(92, h / 2.0 - 36, minf(330.0, _largeur_nom(str(menace.get("name", "")), 25)), 38), menace, 25, "PreparationThreatName%d" % i, club_id)
+		var age := " · %d ans" % int(menace.get("age", 0)) if _nombre(menace.get("age")) else ""
+		_texte(carte, 96, h / 2.0 + 28, "%s%s" % [str(menace.get("pos", "")), age], 18, Charte.IVOIRE_2, 300)
+		# Danger du joueur : sa note au poste en lettre E- à S+ si elle est connue, sinon le Niveau estimé d'après
+		# l'observation du recrutement, sinon « ? » non observé ; mot toujours écrit dessous (ou en infobulle).
 		var note: Variant = menace.get("note")
-		# Danger du joueur (les étoiles ont été rejetées par Léo le 21/11/2026, le chiffre le 24/11) : sa note au poste en
-		# LETTRE E- à S+ (échelle du Niveau, une seule lettre même si le staff n'est pas sûr) si elle est connue, sinon le Niveau
-		# estimé d'après l'observation du recrutement, sinon « ? » non observé ; mot toujours écrit dessous.
 		var fourchette := Savoir.bounds(menace, "rating")
 		var lettre := Notation.lettre_note(app.model, menace, float(note) if _nombre(note) else -1.0, false, "poste" if _nombre(note) else "niveau")
 		var legende := "Au poste" if _nombre(note) else "Niveau" if not fourchette.is_empty() and int(lettre.bas) >= 0 else "Non observé"
-		var taille_p := 44.0
-		var large := Notation.largeur_note(lettre, taille_p)
-		var pastille := Notation.pastille_note(carte, 400 - large, 32, lettre, taille_p, "PreparationThreatLevel%d" % i)
+		var large_note := Notation.largeur_note(lettre, 46)
+		var x_note := l - 50.0 - large_note / 2.0
+		var pastille := Notation.pastille_note(carte, x_note, h / 2.0 - 9.0, lettre, 46, "PreparationThreatLevel%d" % i)
 		pastille.set_meta("valeur", Notation.texte_note(lettre))
-		# Petite fenêtre : la légende sous la pastille mordrait sur le poste du joueur ; elle passe en infobulle.
-		var etiquette := _etiquette(carte, 400 - large / 2.0, 72, legende, 110, HORIZONTAL_ALIGNMENT_CENTER)
+		var etiquette := _etiquette(carte, l - 50.0, h / 2.0 + 31.0, legende, 100, HORIZONTAL_ALIGNMENT_CENTER)
 		etiquette.name = "PreparationThreatLevelLabel%d" % i
 		if C.dense():
 			etiquette.visible = false
 			pastille.tooltip_text = legende
-		_texte(carte, 126, 112, str(menace.get("role", "")), 16, Charte.IVOIRE, 285)
-		if _nombre(menace.get("fitness")) and not C.dense(): _texte(carte, 126, 130, "Condition %d %%" % int(menace.fitness), 15, Charte.IVOIRE_2, 285)
-	var signaux: Array = reports.get("signals", [])
-	var phrase := ("%d signa%s" % [signaux.size(), "ux" if signaux.size() > 1 else "l"]) if not signaux.is_empty() else "Non observé" if reports.is_empty() else "—"
-	if signaux.is_empty():
-		# Rien à ouvrir : simple constat, sans flèche ni lien.
-		_texte(panneau, 24, rectangle.size.y - 20, phrase, 18, Charte.IVOIRE_2, 1200)
-	else:
-		var fin := _bouton(panneau, Rect2(14, rectangle.size.y - 48, 260, 44), phrase, func(): _ouvrir_sous("conseils"), "lien", "arrow", "PreparationSignalsLink")
-		fin.tooltip_text = "Signaux relevés : détails dans les conseils"
-		fin.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var role: Array = ROLES.get(str(menace.get("role", "")), [str(menace.get("role", "")), "info"])
+		var large_role := _largeur_pill(str(role[0]).to_upper(), role[1], 17)
+		_pill(carte, l - 108.0 - large_role, h / 2.0 + (18.0 if C.dense() else 0.0), str(role[0]).to_upper(), AVOIR, role[1], "PreparationThreatRole%d" % i, 17)
+		y += pas
+	_absents(panneau, y + 14.0, rectangle.size, adversaire)
 
-## Leur XV probable, en bande de quinze cases : numéro, nom (fiche), poste, remarque de l'adjoint ; le tableau complet est une sous-page.
-func _xv_bande(section: Control, rectangle: Rect2, adversaire: Dictionary) -> float:
+## Blessés et suspendus de leur XV, avec le remplaçant que le moteur mettrait à ce maillot.
+func _absents(panneau: Control, haut: float, taille: Vector2, adversaire: Dictionary) -> void:
 	var club_id := int(adversaire.get("id", -1))
-	var donnees: Dictionary = ClubSheet.cached(app, club_id) if club_id >= 0 else {}
-	if donnees.is_empty():
-		var attente := _panneau(section, Rect2(rectangle.position, Vector2(rectangle.size.x, 110)), "Leur XV probable", "PreparationTheirXI")
-		_texte(attente, 24, 90, "Le XV probable de %s se prépare…" % G.club_name(adversaire), 20, Charte.IVOIRE_2, 1500)
-		if club_id >= 0: ClubSheet.request(app, club_id)
-		return 110.0
-	var xv: Dictionary = donnees.get("xv", {})
-	var effectif := {}
-	for joueur: Dictionary in donnees.get("squad", []): effectif[str(joueur.get("id", ""))] = joueur
-	var menaces := {}
-	for menace: Dictionary in reports.get("threats", []): menaces[str(menace.get("id", ""))] = str(menace.get("role", ""))
-	var adjoint := _adjoint()
-	var hauteur_case := 140.0
-	var hauteur := 56.0 + hauteur_case + 12.0
-	var panneau := _panneau(section, Rect2(rectangle.position, Vector2(rectangle.size.x, hauteur)), "Leur XV probable", "PreparationTheirXI")
-	var tableau := "Tableau détaillé · remarques de %s" % str(adjoint.get("name", "")) if not adjoint.is_empty() else "Tableau détaillé · remarques du staff"
-	_bouton(panneau, Rect2(rectangle.size.x - 20 - 760, 6, 760, 44), tableau, func(): _ouvrir_sous("xv"), "lien", "arrow", "PreparationTheirXIAll")
-	_bouton(panneau, Rect2(420, 6, 420, 44), "Rapport adverse", func(): _ouvrir_sous("adversaire"), "lien", "arrow", "PreparationRapportAdverseLien")
-	_marque(panneau, rectangle.size.x - 20 - 760 - 200, 28, 14, "losange", Charte.IVOIRE)
-	_texte(panneau, rectangle.size.x - 20 - 760 - 178, 34, "à surveiller", 16, Charte.IVOIRE_2, 170)
-	var largeur := 135.0
-	for index in 15:
-		var emplacement: Dictionary = {}
-		for candidat: Dictionary in xv.get("slots", []):
-			if int(candidat.get("jersey", 0)) == index + 1: emplacement = candidat
-		var joueur: Dictionary = effectif.get(str(emplacement.get("id", "")), {})
-		var x := 14.0 + index * (largeur + 14.0)
-		var cellule := Panel.new()
-		cellule.name = "PreparationTheirXICell%d" % (index + 1)
-		cellule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cellule.add_theme_stylebox_override("panel", Charte.ombrer_droit(_style(Charte.PANNEAU_2)))
-		panneau.add_child(cellule)
-		D.place(cellule, Rect2(x, 56, largeur, hauteur_case))
-		if not joueur.is_empty() and _joueur_ouvrable(joueur, club_id): _zone_joueur(cellule, Rect2(0, 0, largeur, hauteur_case), joueur, club_id, "PreparationTheirXICellZone%d" % (index + 1))
-		_anneau(cellule, Rect2(8, 6, 40, 26), str(index + 1))
-		if joueur.is_empty():
-			_texte(cellule, 8, 64, "Non pourvu", 15, Charte.IVOIRE_2, largeur - 12)
-			continue
-		var menace := str(menaces.get(str(joueur.get("id", "")), ""))
-		if not menace.is_empty(): _marque(cellule, largeur - 24, 19, 14, "losange", Charte.IVOIRE)
-		var lien := _lien_joueur(cellule, Rect2(2, 34, largeur - 4, 28), joueur, 17, "PreparationTheirXIName_%d" % (index + 1), club_id, PersonName.surname(str(joueur.get("name", ""))))
-		lien.set_meta("jersey", index + 1)
-		# Poste entier (jamais tronqué) : une ou deux lignes ; la remarque prend les lignes restantes.
-		var lignes_poste := D.words(str(joueur.get("pos", "")), 15, 2)
-		for ligne in lignes_poste.size(): _texte(cellule, 8, 80 + ligne * 17, lignes_poste[ligne], 15, Charte.IVOIRE_2, largeur - 8)
-		var remarque := _remarque(joueur, menace)
-		# Dans la case, seule la première remarque tient ; le tableau détaillé donne les deux.
-		var lignes_remarque := D.words(str(remarque[0]).split("  ·  ")[0], 17, 4 - lignes_poste.size())
-		for ligne in lignes_remarque.size():
-			_texte(cellule, 8, 80 + (lignes_poste.size() + ligne) * 17 + 2, lignes_remarque[ligne], 15, Charte.D if remarque[1] else Charte.IVOIRE, largeur - 12)
-	return hauteur
-
-## Petit anneau numéroté (cases du XV) : jamais une couleur seule, le numéro est écrit.
-func _anneau(parent: Control, rectangle: Rect2, libelle: String) -> void:
-	var anneau := Panel.new()
-	anneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := _style(Color.TRANSPARENT, Charte.IVOIRE_2, 2)
-	style.set_corner_radius_all(maxi(1, C.px(rectangle.size.y / 2.0)))
-	anneau.add_theme_stylebox_override("panel", style)
-	parent.add_child(anneau)
-	D.place(anneau, rectangle)
-	D.text(anneau, rectangle.size.x / 2.0, rectangle.size.y / 2.0 + 6, libelle, 17, Charte.IVOIRE, 700, rectangle.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	var xv := _xv_adverse(club_id)
+	if xv.is_empty(): return
+	var absents: Array = xv.absents
+	var seulement_blesses: bool = absents.all(func(a: Dictionary): return int(a.joueur.get("injury", 0)) > 0)
+	var croix := D.rect(panneau, Rect2(24, haut + 6, 28, 28), ALERTE, 999)
+	_croix(croix, 28)
+	var titre := ("Blessés" if seulement_blesses else "Absents") + " · remplaçants"
+	_intitule(panneau, 62, haut + 31, titre, 28)
+	var y := haut + 48.0
+	if absents.is_empty():
+		_pill(panneau, 24, y + 34, "AUCUN ABSENT DANS LEUR XV", PRET, "check", "PreparationAbsentsNone", 18)
+		return
+	var pas := 64.0
+	var places := mini(absents.size(), mini(4, int((taille.y - y - 6.0) / pas)))
+	for i in places:
+		var absent: Dictionary = absents[i]
+		var joueur: Dictionary = absent.joueur
+		var centre := y + pas * i + pas / 2.0
+		D.line(panneau, Vector2(20, y + pas * i), Vector2(taille.x - 20, y + pas * i), Color(Charte.FILET, .9))
+		_visage(panneau, Rect2(20, centre - 27, 54, 54), joueur, Color(Charte.IVOIRE, .2), true)
+		var court_nom := _nom_jeton(str(joueur.get("name", "")), 21, 184)
+		var nom := _lien_joueur(panneau, Rect2(82, centre - 30, minf(232.0, _largeur_nom(court_nom, 21)), 34), joueur, 21, "PreparationAbsent%d" % i, club_id, court_nom)
+		if nom is Button:
+			for etat in ["font_color", "font_focus_color"]: (nom as Button).add_theme_color_override(etat, ALERTE.lightened(.3))
+		_texte(panneau, 86, centre + 22, str(joueur.get("pos", "")), 16, Charte.IVOIRE_2, 220)
+		var court := str(_absence(joueur)[1]).to_upper()
+		_pill(panneau, 322, centre, court, ALERTE, "", "PreparationAbsentDuree%d" % i, 16)
+		var suivant: Dictionary = absent.remplacant
+		if suivant.is_empty(): continue
+		_icone(panneau, 440, centre, 22, "arrow", Charte.IVOIRE_2)
+		_visage(panneau, Rect2(476, centre - 27, 54, 54), suivant, AVOIR if _menaces_par_id().has(str(suivant.get("id", ""))) else PRET.darkened(.25))
+		var court_suivant := RapportAdverse._couper(PersonName.surname(str(suivant.get("name", ""))), 20, 84)
+		_lien_joueur(panneau, Rect2(534, centre - 20, minf(122.0, _largeur_nom(court_suivant, 20)), 40), suivant, 20, "PreparationRemplacant%d" % i, club_id, court_suivant)
+		var lettre := Notation.lettre_champ(suivant, "rating", false, app.model)
+		if int(lettre.get("bas", -1)) >= 0: Notation.pastille_note(panneau, taille.x - 54, centre, lettre, 36, "PreparationRemplacantNiveau%d" % i)
+	if absents.size() > places:
+		var reste := R.pastille(panneau, taille.x - 100, haut + 28, "+%d" % (absents.size() - places), ALERTE, "", "PreparationAbsentsPlusTexte", 18)
+		_cliquable(reste, func(): _ouvrir_sous("xv"), "PreparationAbsentsPlus", "Tableau détaillé de leur XV")
 
 ## « Préparer la suite » et « La reprise » : écrans pleins (aucune fenêtre), contenus des vrais ateliers du jeu.
 func _sous_externe(section: Control, sous_page: String) -> float:
@@ -174,11 +243,16 @@ func _xv_tableau(section: Control, rectangle: Rect2, adversaire: Dictionary) -> 
 		var gauche: float = colonne[1] + (colonne[2] if colonne[3] == HORIZONTAL_ALIGNMENT_RIGHT else 0.0)
 		_etiquette(panneau, gauche, 86, str(colonne[0]), colonne[2], colonne[3])
 	_etiquette(panneau, 1480, 86, "Remarque de ton adjoint" if not adjoint.is_empty() else "Remarque du staff", 740)
+	var affiche: Dictionary = _xv_adverse(club_id).get("titulaires", {})
+	var sur_le_terrain := {}
+	for titulaire: Dictionary in affiche.values(): sur_le_terrain[str(titulaire.get("id", ""))] = true
 	for index in 15:
 		var emplacement: Dictionary = {}
 		for candidat: Dictionary in xv.get("slots", []):
 			if int(candidat.get("jersey", 0)) == index + 1: emplacement = candidat
-		var joueur: Dictionary = effectif.get(str(emplacement.get("id", "")), {})
+		# Même XV que sur le terrain du dossier ; les titularisations ne valent que si le maillot est le sien.
+		var joueur: Dictionary = affiche.get(index + 1, {})
+		if str(emplacement.get("id", "")) != str(joueur.get("id", "")): emplacement = {}
 		var y := 100.0 + pas * index
 		var centre := y + pas / 2.0
 		_rayer(panneau, Rect2(0, y, rectangle.size.x, pas - 2), index)
@@ -215,7 +289,7 @@ func _xv_tableau(section: Control, rectangle: Rect2, adversaire: Dictionary) -> 
 	var pose := 0
 	for pid: Variant in ids:
 		var joueur: Dictionary = effectif.get(str(pid), {})
-		if joueur.is_empty() or pose >= 8: continue
+		if joueur.is_empty() or pose >= 8 or sur_le_terrain.has(str(pid)): continue
 		var nom := str(joueur.get("name", ""))
 		var largeur := _largeur(nom, 18, true) + 16
 		_lien_joueur(panneau, Rect2(x, bas - 26, largeur, 34), joueur, 18, "PreparationTheirBench%d" % pose, club_id)
@@ -252,26 +326,162 @@ func _retour(section: Control) -> void:
 	var retour := _bouton(section, Rect2(0, 0, 560, 50), "←  Retour au dossier adverse", func(): _ouvrir_sous(""), "lien", "", "PreparationSubBack")
 	retour.alignment = HORIZONTAL_ALIGNMENT_LEFT
 
-func _sous_reperes(section: Control) -> float:
-	_retour(section)
+## ---- « Tous » les repères : petite fenêtre sur la Préparation voilée ----------------------------------
+
+const DESTINATIONS_REPERE := {"selection":"Composition", "squad":"Effectif", "match":"Jour de match", "calendar":"Calendrier", "consignes":"Consignes", "international":"Sélections"}
+
+## « J – 6 h » le jour du match (heure de la barre de temps), « J – 3 » avant ; vide sans date.
+func _compte_a_rebours() -> String:
+	var aujourd_hui := str(app.model.get("meta", {}).get("calendarToday", "")).left(10)
+	var date := str(fixture.get("date", "")).left(10)
+	if aujourd_hui.length() != 10 or date.length() != 10: return ""
+	var jours := int(round((Time.get_unix_time_from_datetime_string(date + "T12:00:00") - Time.get_unix_time_from_datetime_string(aujourd_hui + "T12:00:00")) / 86400.0))
+	if jours > 0: return "J – %d" % jours
+	if jours < 0: return ""
+	var coup := str(fixture.get("kickoffLocal", ""))
+	var heure: String = BarreTemps.heure_du_modele(app.model)
+	if coup.length() == 5 and heure.length() == 5:
+		var minutes: int = BarreTemps._minutes(coup) - BarreTemps._minutes(heure)
+		if minutes >= 60: return "J – %d h" % (minutes / 60)
+		if minutes > 0: return "J – %d min" % minutes
+	return "JOUR J"
+
+func _etat_repere(check: Dictionary) -> String:
+	if check.level == "info": return str({"sheet":"Prête", "tactics":"Prêtes", "calendar":"Fixé"}.get(str(check.id), _repere_court(check)))
+	return str({"day":"À voir", "selection":"Incomplète"}.get(str(check.id), _repere_court(check)))
+
+## Contenu parlant d'une colonne : visages, heure, consignes ; uniquement ce que la carrière sait.
+func _contenu_repere(parent: Control, check: Dictionary, centre: float, y: float, largeur: float) -> void:
+	match str(check.id):
+		"day":
+			var dehors := _position_courte() == "Extérieur"
+			var texte := _position_courte()
+			var l := R.largeur(texte, 26) + 40.0
+			_icone(parent, centre - l / 2.0, y, 28, "bus" if dehors else "home", Charte.IVOIRE_2)
+			D.text(parent, centre - l / 2.0 + 40.0, y + 9, texte, 26, Charte.IVOIRE, 800, R.largeur(texte, 26) + 4.0)
+		"injuries": _visages_repere(parent, app.model.get("squad", []).filter(func(p: Dictionary): return float(p.get("injury", 0)) > 0), centre, y, largeur, true)
+		"sheet", "selection":
+			var choisis: Array = []
+			for emplacement: Variant in app.model.get("selection", {}).get("slots", []):
+				if not emplacement is Dictionary: continue
+				var joueur := P.player(app.model, str(emplacement.get("playerId", "")))
+				if not joueur.is_empty(): choisis.append(joueur)
+			_visages_repere(parent, choisis, centre, y, largeur, false)
+		"calendar":
+			var heure := str(fixture.get("kickoffLocal", ""))
+			var texte := heure.replace(":", " h ") if heure.length() == 5 else P.fixture_date({"date":fixture.get("date")})
+			var chiffre := D.text(parent, centre, y + 18, texte, 50, Charte.DORE, 800, largeur, HORIZONTAL_ALIGNMENT_CENTER)
+			chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		"tactics":
+			var tactiques: Dictionary = app.model.get("tactics", {})
+			var i := 0
+			for cote: Array in [["attacks", "attack", ATTAQUE, "ball"], ["defenses", "defense", DEFENSE, "shield"]]:
+				var rond := D.rect(parent, Rect2(centre - 70 + i * 76, y - 32, 64, 64), Color(cote[2], .18), 999)
+				rond.tooltip_text = _tactic_label(tactiques.get(cote[0], []), tactiques.get(cote[1]))
+				_icone(rond, 17, 32, 30, cote[3], cote[2])
+				i += 1
+
+func _visages_repere(parent: Control, joueurs: Array, centre: float, y: float, largeur: float, blesses: bool) -> void:
+	if joueurs.is_empty(): return
+	var places := mini(joueurs.size(), 4 if largeur >= 270.0 else 3)
+	var reste := joueurs.size() - places
+	var d := 62.0
+	var pas := 46.0 if not blesses else 68.0
+	var total := d + (places - 1) * pas + (56.0 if reste > 0 else 0.0)
+	var x := centre - total / 2.0
+	for i in places:
+		var joueur: Dictionary = joueurs[i]
+		_visage(parent, Rect2(x + i * pas, y - d / 2.0, d, d), joueur, ALERTE if blesses else Color(Charte.ENCRE, .9)).tooltip_text = str(joueur.get("name", ""))
+	if reste > 0:
+		var plus := D.rect(parent, Rect2(x + d + (places - 1) * pas + 6, y - 20, 50, 40), Color(PRET if not blesses else ALERTE, .18), 999)
+		D.text(plus, 25, 28, "+%d" % reste, 20, PRET if not blesses else ALERTE, 800, 50, HORIZONTAL_ALIGNMENT_CENTER)
+
+func _fenetre_reperes() -> void:
 	var verifs: Array = Briefing.project(app.model).checks
-	var pas := C.reach(92.0)
-	var hauteur := 84.0 + pas * maxi(1, verifs.size()) + 24.0
-	var panneau := _panneau(section, Rect2(0, 66, 2248, hauteur), "Avant le coup d’envoi", "PreparationAllChecks", "%d repères" % verifs.size())
+	var nombre := maxi(1, verifs.size())
+	var largeur := clampf(nombre * 300.0 + 40.0, 1180.0, 1900.0)
+	var apres := func():
+		if not is_inside_tree(): return
+		state.sub = ""
+		if is_instance_valid(app.navigation_controller): app.navigation_controller.observe("Préparation")
+		var tous := find_child("PreparationBriefingAll", true, false) as Button
+		if tous != null: tous.grab_focus()
+	var fond := Fenetre.ouvrir(self, "PreparationRepereFenetre", "", "", largeur, 760, apres)
+	fond.name = "PreparationAllChecks"
+	var voile := find_child("PreparationRepereFenetreVoile", true, false) as Button
+	if voile != null:
+		for etat: String in ["normal", "hover", "pressed"]: (voile.get_theme_stylebox(etat) as StyleBoxFlat).bg_color.a = .7
+	var eux := _opponent()
+	var couleur := _couleur_club(eux, false) if not eux.is_empty() else Color(0, 0, 0, 0)
+	var teinte_eux := Charte.club_trait(couleur if couleur.a > 0.0 else Charte.CLUB)
+	var teinte_nous := Charte.club_trait(app.accent)
+	_degrade(fond, Rect2(0, 0, largeur, 170), [[0.0, Charte.PANNEAU.lerp(teinte_nous, .6)], [.36, Charte.PANNEAU], [.64, Charte.PANNEAU], [1.0, Charte.PANNEAU.lerp(teinte_eux, .6)]])
+	var croix := fond.find_child("PreparationRepereFenetreFermer", false, false) as Button
+	if croix != null:
+		croix.name = "PreparationSubBack"
+		croix.move_to_front()
+	var place := largeur / 2.0 - 190.0
+	for i in 2:
+		var club: Dictionary = app.model.club if i == 0 else eux
+		if club.is_empty(): continue
+		var x_blason := 34.0 if i == 0 else largeur - 190.0
+		_crest(fond, club, Rect2(x_blason, 38, 84, 90))
+		var nom := G.club_name(club).to_upper()
+		var taille := 38
+		while taille > 22 and R.largeur(nom, taille, 800) > place - 140.0: taille -= 2
+		var rang := _classement_court(club).get_slice(" · ", 0).to_upper()
+		if i == 0:
+			var texte := D.text(fond, 134, 82, nom, taille, Charte.IVOIRE, 800, place - 140.0)
+			texte.add_theme_font_override("font", Charte.TITRE_EXTRA)
+			if not rang.is_empty(): _pill(fond, 134, 116, rang, NOUS, "", "PreparationRepereRankUs", 18)
+		else:
+			var texte := D.text(fond, x_blason - 20, 82, nom, taille, Charte.IVOIRE, 800, place - 140.0, HORIZONTAL_ALIGNMENT_RIGHT)
+			texte.add_theme_font_override("font", Charte.TITRE_EXTRA)
+			if not rang.is_empty(): _pill(fond, x_blason - 20 - _largeur_pill(rang, "", 18), 116, rang, EUX, "", "PreparationRepereRankThem", 18)
+	var rebours := _compte_a_rebours()
+	D.text(fond, largeur / 2.0, 56, "AVANT LE COUP D’ENVOI" if not rebours.is_empty() else "AVANT LA SUITE", 20, Charte.IVOIRE_2, 800, 360, HORIZONTAL_ALIGNMENT_CENTER)
+	if not rebours.is_empty():
+		var grand := D.text(fond, largeur / 2.0, 126, rebours, 70, Charte.IVOIRE, 800, 380, HORIZONTAL_ALIGNMENT_CENTER)
+		grand.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		grand.name = "PreparationCountdown"
+	var colonne := (largeur - 40.0) / nombre
 	for index in verifs.size():
 		var check: Dictionary = verifs[index]
-		var y := 64.0 + pas * index
-		_rayer(panneau, Rect2(0, y, 2248, pas - 2), index)
-		var zone := _survol_ligne(_zone(panneau, Rect2(0, y, 2248, pas - 2), Briefing.open_action.bind(app, check.action, func(): _choose(1)), "PreparationBriefingAll_" + str(check.id), check.detail))
+		var x := 20.0 + colonne * index
+		var centre := x + colonne / 2.0
+		var teinte := _couleur_repere(check)
+		var action: String = check.action
+		var zone := _zone(fond, Rect2(x + 4, 184, colonne - 8, 470), func():
+			state.sub = ""
+			Briefing.open_action(app, action, func(): _choose(1)), "PreparationBriefingAll_" + str(check.id), check.detail)
+		zone.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, 18, 0))
 		zone.accessibility_name = check.title + " · " + check.detail
-		var grave: bool = check.level in ["urgent", "important"]
-		var teinte: Color = Charte.D if check.level == "urgent" else Charte.N if check.level == "important" else Charte.V
-		_etiquette(panneau, 70, y + pas / 2.0 + 6, str(REPERES.get(str(check.id), "REPÈRE")), 170)
-		# Plus de phrase d'aide (21/11) : pastille ✓ / ! + deux mots, le titre et le détail restent dans l'infobulle.
-		R.pastille(panneau, 250, y + pas / 2.0 + 7, _repere_court(check), teinte, "warning" if grave else "check", "PreparationAllChecksTitle_" + str(check.id), 20).tooltip_text = str(check.title) + " · " + str(check.detail)
-		_texte(panneau, 2188, y + pas / 2.0 + 7, str(check.caption), 19, Charte.IVOIRE, 420, HORIZONTAL_ALIGNMENT_RIGHT)
-		_marque(panneau, 2204, y + pas / 2.0, 14, "droite", Charte.IVOIRE_2)
-	return 66.0 + hauteur
+		if index > 0: D.line(fond, Vector2(x, 204), Vector2(x, 640), Color(Charte.FILET, .9))
+		var rond := D.rect(fond, Rect2(centre - 74, 204, 148, 148), Color(teinte, .13), 999, teinte)
+		(rond.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(2, C.px(4)))
+		_icone(rond, 42, 74, 64, str(ICONES_REPERE.get(str(check.id), "info")), teinte)
+		var etat := D.rect(fond, Rect2(centre + 34, 308, 44, 44), teinte, 999, Charte.PANNEAU)
+		_icone(etat, 10, 22, 24, "check" if check.level == "info" else "warning", Charte.ENCRE)
+		var nom_repere := str(REPERES.get(str(check.id), "REPÈRE"))
+		var taille := 36
+		while taille > 22 and R.largeur(nom_repere, taille, 800) > colonne - 24.0: taille -= 2
+		var intitule := D.text(fond, centre, 408, nom_repere, taille, Charte.IVOIRE, 800, colonne - 8.0, HORIZONTAL_ALIGNMENT_CENTER)
+		intitule.add_theme_font_override("font", Charte.TITRE_EXTRA)
+		var mot := _etat_repere(check).to_upper()
+		if _largeur_pill(mot, "", 19) > colonne - 16: mot = "OK" if check.level == "info" else "À VOIR"
+		_pill(fond, centre - _largeur_pill(mot, "", 19) / 2.0, 450, mot, teinte, "", "PreparationAllChecksTitle_" + str(check.id), 19)
+		_contenu_repere(fond, check, centre, 538, colonne - 16.0)
+		var destination := str(DESTINATIONS_REPERE.get(action, "Ouvrir"))
+		var l := R.largeur(destination, 22) + 32.0
+		D.text(fond, centre - l / 2.0, 628, destination, 22, teinte if check.level != "info" else Charte.IVOIRE, 700, R.largeur(destination, 22) + 4.0)
+		_icone(fond, centre - l / 2.0 + l - 22.0, 621, 20, "arrow", teinte if check.level != "info" else Charte.IVOIRE_2)
+	var en_ordre := verifs.filter(func(check: Dictionary): return check.level == "info").size()
+	var rail := (largeur - 40.0 - 130.0) / nombre
+	for index in verifs.size():
+		D.rect(fond, Rect2(28 + rail * index, 702, rail - 10, 18), _couleur_repere(verifs[index]), 999)
+	var total := D.text(fond, largeur - 28, 730, "%d/%d" % [en_ordre, verifs.size()], 52, Charte.IVOIRE, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+	total.add_theme_font_override("font", Charte.TITRE_EXTRA)
+	total.name = "PreparationAllChecksCount"
 
 ## Le plan proposé par le staff : barres du rapport de force, pastilles d'effet (preparation_consignes.gd).
 func _sous_conseils(section: Control) -> float:
