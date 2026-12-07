@@ -1,5 +1,7 @@
 extends "res://ui/immersive08/recruitment_cout.gd"
 ## Écran Recrutement : une ligne du tableau (cellules, étoile, action, survol) (découpe de recruitment_canvas.gd, sans changement).
+const Style = preload("res://ui/style_lecture.gd")
+const SIGNES_JEU := {"▲▲": Color("2ee676"), "▲": Color("9be0ad"), "=": Color("b9c4bf"), "▼": Color("ff6b66"), "—": Color("7f8c87")}
 
 func _cellule(row: Control, id: String, valeur: String, couleur: Color = Charte.IVOIRE, gras: bool = false) -> Label:
 	var col := _col(id)
@@ -95,6 +97,15 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		var lettre_niveau: Dictionary = staff.lettre_champ(item, "rating", load("res://ui/player_knowledge_text.gd").owned(item))
 		_cellule(row, "niveau", G.rating_text(item), staff.couleur(int(lettre_niveau.bas)).lightened(.15) if int(lettre_niveau.bas) >= 0 else Charte.IVOIRE_3, true)
 		_cellule(row, "potentiel", G.potential_text(item if not item.is_empty() else report), Charte.IVOIRE_2, true)
+		var jeu := _col("jeu")
+		if not jeu.is_empty():
+			var style := Style.plan(app.model)
+			D.rect(row, Rect2(jeu.x - 10, 0, jeu.w + 20, _h_ligne() - 1), Color(Style.style(style).couleur, .10)).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var signe: String = Style.recrue(app.model, item, style, load("res://ui/immersive08/rapport_recruteur.gd")._poste(item)).signe
+			var marque := D.text(row, jeu.x + jeu.w / 2.0, 22 + dy, signe, 19, SIGNES_JEU[signe], 800, jeu.w, HORIZONTAL_ALIGNMENT_CENTER)
+			marque.name = "MarketNotreJeu"
+			marque.set_meta("signe", signe)
+			marque.set_meta("joueur", str(item.get("id", "")))
 		var forme := _col("forme")
 		if not forme.is_empty() and item.get("formeRecente") is Dictionary:
 			# Cinq cases à la largeur de la colonne (plus étroite à 720p, où les attributs restent visibles).

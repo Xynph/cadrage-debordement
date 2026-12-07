@@ -4,8 +4,8 @@ extends RefCounted
 ## Contre » en icônes, rang qu'aurait le joueur
 ## dans notre effectif au même poste (liste comparée façon Effectif), statut du transfert, indemnité et salaire demandé.
 ## Tout est lu dans le modèle (marché, effectif, rapports d'observation) : rien n'est inventé ; ce qui manque est absent.
-## Mise en page choisie par Léo (planche A/B du 22/11/2026, option A) : identité et avis en tête, puis trois colonnes
-## (qualités clés, pour / contre, notre effectif au poste).
+## Mise en page choisie par Léo (planche A/B du 22/11/2026, option A) : identité et avis en tête, puis les colonnes
+## qualités clés, pour / contre, « Dans notre jeu » (07/12/2026, ui/style_lecture.gd) et notre effectif au poste.
 ## Coordonnées en unités du gabarit (2248 de large), jetons de la charte.
 const Notation = preload("res://ui/notation_staff.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -18,6 +18,8 @@ const K = preload("res://ui/player_knowledge_text.gd")
 const G = preload("res://ui/game_skin.gd")
 const Link = preload("res://ui/entity_link.gd")
 const Familiarite = preload("res://ui/familiarite_poste.gd")
+const Style = preload("res://ui/style_lecture.gd")
+const PersonName = preload("res://ui/person_name.gd")
 
 const LARGEUR := 2248.0
 const HAUTEUR := 1000.0
@@ -76,6 +78,12 @@ static func _poste(p: Dictionary) -> int:
 	var maillot: Variant = principaux[0] if principaux is Array and not principaux.is_empty() else p.get("primaryPosition")
 	if _nombre(maillot) and int(maillot) >= 1 and int(maillot) <= 15: return int(maillot)
 	var nom := str(p.get("pos", ""))
+	# Sans maillot : le nom entier d'abord, puis la charnière (« Demi de mêlée » et « Demi d’ouverture » commencent pareil).
+	var exact := POSTES.find(nom.replace("'", "’"))
+	if exact >= 0: return exact + 1
+	var bas := nom.to_lower()
+	if bas.contains("ouv"): return 10
+	if bas.contains("mêlée") or bas.contains("melee"): return 9
 	for i in POSTES.size():
 		if nom.begins_with(str(POSTES[i]).substr(0, 6)): return i + 1
 	return 0
@@ -447,7 +455,8 @@ static func _raisons(cadre: Control, x: float, y: float, l: float, titre: String
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ligne.add_child(image)
 		D.place(image, Rect2(14, (pas - 6 - 24) / 2.0, 24, 24))
-		D.text(ligne, 52, (pas - 6) / 2.0 + 8, str(raison[1]), 21, Charte.IVOIRE, 600, l - 190).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var chiffre_l := Kit.largeur(str(raison[2]), 24) + 8.0 if not str(raison[2]).is_empty() else 0.0
+		D.text(ligne, 52, (pas - 6) / 2.0 + 8, str(raison[1]), 20, Charte.IVOIRE, 600, l - 52 - 16 - chiffre_l).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if not str(raison[2]).is_empty():
 			var chiffre := D.text(ligne, l - 16, (pas - 6) / 2.0 + 9, str(raison[2]), 24, couleur, 800, 130, HORIZONTAL_ALIGNMENT_RIGHT)
 			chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
@@ -465,12 +474,12 @@ static func _qualites(cadre: Control, r: Dictionary, x: float, y: float, l: floa
 	for q: Array in r.qualites:
 		var plage: bool = q[1] != q[2]
 		var couleur := Charte.IVOIRE_2 if plage else Charte.couleur_attribut(q[1])
-		Kit.texte(cadre, x, ly + 26, str(NOMS_QUALITES.get(q[0], q[0])), Charte.IVOIRE, 250, 20)
-		var largeur := l - 370.0
+		Kit.texte(cadre, x, ly + 26, str(NOMS_QUALITES.get(q[0], q[0])), Charte.IVOIRE, 220, 20)
+		var largeur := l - 340.0
 		var debut := largeur * clampf(float(q[1]) / 100.0, 0.0, 1.0) if plage else 0.0
 		var fin := largeur * clampf(float(q[2]) / 100.0, 0.0, 1.0)
-		D.rect(cadre, Rect2(x + 260, ly + 12, largeur, 12), Charte.PANNEAU_3, Charte.RAYON_PILULE)
-		D.rect(cadre, Rect2(x + 260 + debut, ly + 12, fin - debut, 12), couleur, Charte.RAYON_PILULE)
+		D.rect(cadre, Rect2(x + 232, ly + 12, largeur, 12), Charte.PANNEAU_3, Charte.RAYON_PILULE)
+		D.rect(cadre, Rect2(x + 232 + debut, ly + 12, fin - debut, 12), couleur, Charte.RAYON_PILULE)
 		var chiffre := D.text(cadre, x + l, ly + 30, _texte_qualite(q), 28, couleur, 800, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 		chiffre.name = "RapportRecruteurQualite_" + str(q[0])
 		chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
@@ -526,7 +535,7 @@ static func _liste(app: Control, cadre: Control, r: Dictionary, zone: Rect2, col
 		for colonne: Array in colonnes:
 			if str(colonne[2]) == "familiarite":
 				# Familiarité au poste du rapport : barres 5 crans + mot (« — » si le poste du joueur est inconnu).
-				Familiarite.poser(bouton, cx, base, Familiarite.niveau(joueur, int(r.numero)), 17, "RapportRecruteurFamiliarite_%d" % i)
+				Familiarite.poser(bouton, cx, base, Familiarite.niveau(joueur, int(r.numero)), 17, "RapportRecruteurFamiliarite_%d" % i, false)
 				cx += float(colonne[1])
 				continue
 			if str(colonne[2]) == "potentiel":
@@ -558,11 +567,6 @@ static func _somme(colonnes: Array) -> float:
 static func _signe(v: int) -> String:
 	return ("+%d" % v) if v > 0 else str(v)
 
-static func _col_note() -> Array: return ["NOTE", 90, "note", null]
-static func _col_age() -> Array: return ["ÂGE", 70, "age", null]
-static func _col_potentiel() -> Array: return ["POT.", 100, "potentiel", null]
-static func _col_salaire() -> Array: return ["SAL. " + G.salary_period(true).to_upper(), 120, "salaire", null]
-static func _col_familiarite() -> Array: return ["FAMILIARITÉ", 130, "familiarite", null]
 
 ## Valeur d'une cellule : [texte, couleur].
 static func _cellule(colonne: Array, j: Dictionary, l: Dictionary, p: bool) -> Array:
@@ -577,17 +581,78 @@ static func _cellule(colonne: Array, j: Dictionary, l: Dictionary, p: bool) -> A
 			return [G.salary_amount(j.get("salary")), Pieces.BLEU]
 	return ["", Charte.IVOIRE_3]
 
+# --- Dans notre jeu (maquette R du 07/12/2026) ---------------------------------------------------------------------
+
+## Quatre lignes de style : la recrue (signe contre le niveau habituel de notre XV), ses qualités pour ce style, notre
+## titulaire au poste. Ni chiffre ni phrase ; qualités non observées : « — ».
+static func _notre_jeu(app: Control, cadre: Control, r: Dictionary, zone: Rect2) -> void:
+	var fond := D.rect(cadre, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE, Color(Charte.CREME, .2))
+	fond.name = "RapportRecruteurNotreJeu"
+	var numero := int(r.numero)
+	var titulaire := Style.titulaire(app.model, numero)
+	var titre := D.text(fond, 18, 80, "DANS NOTRE JEU", 27, Charte.IVOIRE, 800, 192)
+	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
+	var x_recrue := 272.0
+	var x_titulaire := zone.size.x - 64.0
+	for duo: Array in [[r.piste, x_recrue, "market", "RapportJeuRecrue"], [titulaire, x_titulaire, "player", "RapportJeuTitulaire"]]:
+		var joueur: Dictionary = duo[0]
+		var cx: float = duo[1]
+		if joueur.is_empty():
+			D.text(fond, cx, 80, "—", 22, Charte.IVOIRE_3, 700, 60, HORIZONTAL_ALIGNMENT_CENTER)
+			continue
+		var visage: Control = load("res://ui/carnet_skin.gd").portrait(0, int(70.0 * C.density), joueur)
+		visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fond.add_child(visage)
+		D.place(visage, Rect2(cx - 35, 10, 70, 70))
+		D.text(fond, cx, 108, PersonName.surname(str(joueur.get("name", "—"))).to_upper(), 17, Charte.IVOIRE_2, 700, 132, HORIZONTAL_ALIGNMENT_CENTER).name = str(duo[3]) + "Nom"
+		var id := str(joueur.get("id", ""))
+		var kind := str(duo[2])
+		Pieces.rendre_cliquable(D.rect(fond, Rect2(cx - 60, 6, 120, 110), Color.TRANSPARENT), Vector2(120, 110), func(): app.navigation_controller.open_entity({"kind": kind, "id": id}), str(duo[3]), str(joueur.get("name", "")), "", 10)
+	var plan := Style.plan(app.model)
+	var haut := (zone.size.y - 124.0 - 8.0) / Style.STYLES.size()
+	for i in Style.STYLES.size():
+		var s: Dictionary = Style.STYLES[i]
+		var y := 124.0 + i * haut
+		var ligne := D.rect(fond, Rect2(0, y, zone.size.x, haut), Charte.PANNEAU_2.lerp(s.couleur, .12) if s.id == plan else Charte.PANNEAU, 0)
+		ligne.name = "RapportJeuLigne_" + str(s.id)
+		D.rect(ligne, Rect2(0, 0, 6, haut), s.couleur)
+		D.line(ligne, Vector2(0, 0), Vector2(zone.size.x, 0), Charte.FILET)
+		var nom := D.text(ligne, 20, haut / 2.0 + (0.0 if s.id == plan else 9.0), str(s.nom).to_upper(), 24, s.couleur, 800, 230)
+		nom.add_theme_font_override("font", Charte.TITRE_FICHE)
+		if s.id == plan:
+			var l := Kit.largeur("NOTRE PLAN", 15) + 24.0
+			var marque := D.rect(ligne, Rect2(20, haut / 2.0 + 12, l, 28), Charte.CREME, 8)
+			marque.name = "RapportJeuNotrePlan"
+			D.text(marque, l / 2.0, 20, "NOTRE PLAN", 15, Charte.ENCRE, 800, l, HORIZONTAL_ALIGNMENT_CENTER)
+		var recrue := Style.recrue(app.model, r.piste, s.id, numero)
+		var notre := Style.signe(Style.lecture(app.model, titulaire, s.id, numero, true))
+		for duo: Array in [[recrue.signe, x_recrue, "RapportJeuSigneRecrue_"], [notre, x_titulaire, "RapportJeuSigneTitulaire_"]]:
+			var signe := str(duo[0])
+			var couleur: Color = {"▲▲": Color("2ee676"), "▲": Color("9be0ad"), "▼": Color("ff6b66")}.get(signe, Charte.IVOIRE_2)
+			var marque := D.text(ligne, float(duo[1]), haut / 2.0 + 11, signe, 32, couleur, 800, 100, HORIZONTAL_ALIGNMENT_CENTER)
+			marque.name = str(duo[2]) + str(s.id)
+		var qualites: Array = recrue.qualites
+		for k in qualites.size():
+			var ecart := float(qualites[k].ecart)
+			var teinte := Pieces.VERT if ecart >= Style.SEUIL else (Pieces.ROUGE if ecart <= -Style.SEUIL else Charte.IVOIRE_2)
+			var mot := str(NOMS_QUALITES.get(qualites[k].cle, qualites[k].cle))
+			var l := minf(Kit.largeur(mot, 18) + 28.0, 252.0)
+			var py := haut / 2.0 - (qualites.size() * 38.0 - 6.0) / 2.0 + k * 38.0
+			var pilule := D.rect(ligne, Rect2(334, py, l, 32), Charte.PANNEAU_3.lerp(teinte, .16), Charte.RAYON_PILULE)
+			pilule.name = "RapportJeuQualite_%s_%d" % [s.id, k]
+			D.text(pilule, l / 2.0, 22, mot, 18, teinte, 700, l - 12, HORIZONTAL_ALIGNMENT_CENTER)
+
 # --- Mise en page (option A de la planche) ------------------------------------------------------------------------
 
 static func _avis(cadre: Control, y: float, auteur: String, titre: String, texte: String) -> void:
-	var carte := D.rect(cadre, Rect2(28, y, 600, 154), Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	var carte := D.rect(cadre, Rect2(28, y, 470, 154), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	carte.name = "RapportRecruteurAvis" + auteur
-	Kit.etiquette(carte, 18, 30, titre, 564)
-	var libelle := D.text(carte, 18, 63, texte, 24, Charte.IVOIRE, 500, 564, HORIZONTAL_ALIGNMENT_LEFT, true)
+	Kit.etiquette(carte, 18, 30, titre, 434)
+	var libelle := D.text(carte, 18, 62, texte, 21, Charte.IVOIRE, 500, 440, HORIZONTAL_ALIGNMENT_LEFT, true)
 	libelle.name = str(carte.name) + "Texte"
 	libelle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	libelle.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	libelle.size.y = C.px(104)
+	libelle.size.y = C.px(112)
 	libelle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 static func _mise_en_page(app: Control, cadre: Control, r: Dictionary) -> void:
@@ -601,16 +666,18 @@ static func _mise_en_page(app: Control, cadre: Control, r: Dictionary) -> void:
 	Notation.poser_palier(cadre, 900, 86, note.palier, 21, 400, "RapportRecruteurPalier")
 	_transfert(app, cadre, r, 900, 116)
 	_connaissance(app, cadre, r, 160, 124)
-	_tuiles(app, cadre, r, 1310, 28, 220, 112, false)
-	_tuile_potentiel(app, cadre, r, Rect2(1310 + 232, 28, 220, 112))
+	_tuiles(app, cadre, r, 1366, 28, 205, 112, false)
+	_tuile_potentiel(app, cadre, r, Rect2(1366 + 217, 28, 205, 112))
 	D.line(cadre, Vector2(28, 172), Vector2(LARGEUR - 28, 172), Charte.FILET)
 	# Colonne 1 : les deux lectures du staff, puis les qualités clés.
 	_avis(cadre, 192, "Recruteur", "AVIS DU RECRUTEUR", _avis_recruteur(app.model, r))
 	_avis(cadre, 360, "Adjoint", "AVIS DE L’ADJOINT", _avis_adjoint(app.model, r))
-	_qualites(cadre, r, 28, 538, 600)
+	_qualites(cadre, r, 28, 538, 470)
 	# Colonne 2 : pour / contre.
-	var y := _raisons(cadre, 680, 206, 640, "POUR", "check", Pieces.VERT, r.pour, "RapportRecruteurPour", 62, 6)
-	_raisons(cadre, 680, y + 30, 640, "CONTRE", "warning", Pieces.ROUGE, r.contre, "RapportRecruteurContre", 62, 4)
-	# Colonne 3 : rang chez nous.
-	Kit.etiquette(cadre, 1372, 216, "NOTRE EFFECTIF · " + str(r.poste).to_upper(), 840)
-	_liste(app, cadre, r, Rect2(1372, 236, 848, 740), [_col_note(), _col_familiarite(), _col_potentiel(), _col_age(), _col_salaire()], 58, 12)
+	var y := _raisons(cadre, 522, 206, 366, "POUR", "check", Pieces.VERT, r.pour, "RapportRecruteurPour", 62, 6)
+	_raisons(cadre, 522, y + 30, 366, "CONTRE", "warning", Pieces.ROUGE, r.contre, "RapportRecruteurContre", 62, 4)
+	# Colonne 3 : la recrue et notre titulaire dans les quatre styles de jeu.
+	if r.numero > 0: _notre_jeu(app, cadre, r, Rect2(906, 192, 704, 786))
+	# Colonne 4 : rang chez nous.
+	Kit.etiquette(cadre, 1624, 216, "NOTRE EFFECTIF · " + str(r.poste).to_upper(), 596)
+	_liste(app, cadre, r, Rect2(1624, 236, 596, 740), [["NOTE", 58, "note", null], ["POSTE", 62, "familiarite", null], ["ÂGE", 44, "age", null], ["SAL.", 82, "salaire", null]], 58, 12)
