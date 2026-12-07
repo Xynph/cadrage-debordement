@@ -39,15 +39,31 @@ func guide_du_bureau() -> void:
 	if ouvrir == null: return
 	ouvrir.pressed.emit()
 	check(app.find_child("GabiPremiersPasFenetre", true, false) != null, "Le bouton Gabi ouvre Premiers pas")
-	for appui: bool in [true, false]:
-		var touche := InputEventKey.new()
-		touche.keycode = KEY_2
-		touche.physical_keycode = KEY_2
-		touche.pressed = appui
-		root.push_input(touche)
-	await settle()
+	# Petite fenêtre ouverte : 1 à 9 restent muets (règle de #1603) ; Échap la ferme, puis 2 ouvre la Réception.
+	await touche(KEY_2)
+	check(app.route == "Bureau" and app.find_child("GabiPremiersPasFenetre", true, false) != null, "Sous Premiers pas, le raccourci 2 reste muet")
+	await touche(KEY_ESCAPE)
+	check(app.find_child("GabiPremiersPasFenetre", true, false) == null, "Échap ferme la fenêtre et le voile du Bureau")
+	await touche(KEY_2)
 	check(app.route == "Réception" and control("InboxSubject") != null, "Le raccourci 2 ouvre la Réception")
+	# Quitter le Bureau fenêtre ouverte (menu de gauche, hors du voile) : la fenêtre et le voile disparaissent.
+	app._navigate("Bureau")
+	await settle()
+	(control("GabiPremiersPasOuvrir") as Button).pressed.emit()
+	check(app.find_child("GabiPremiersPasFenetre", true, false) != null, "Premiers pas rouvert au Bureau")
+	app._navigate("Réception")
+	await settle()
+	check(app.route == "Réception" and control("InboxSubject") != null, "Le menu ouvre la Réception sous Premiers pas")
 	check(app.find_child("GabiPremiersPasFenetre", true, false) == null, "La fenêtre et le voile du Bureau disparaissent")
+
+func touche(code: Key) -> void:
+	for appui: bool in [true, false]:
+		var evenement := InputEventKey.new()
+		evenement.keycode = code
+		evenement.physical_keycode = code
+		evenement.pressed = appui
+		root.push_input(evenement)
+	await settle()
 
 func archives() -> void:
 	var sujets := control("InboxSubject") as OptionButton

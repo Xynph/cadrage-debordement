@@ -156,6 +156,13 @@ func _lien(texte: String, action: Callable) -> Button:
 static func echelle_pour(hauteur: float) -> float:
 	return clampf(hauteur / 1080.0, 1.0, 2.0)
 
+## Échelle du bandeau et des commandes : `echelle_pour` dès 1920 × 1080 ; en plus petite fenêtre, réduite avec la
+## fenêtre (2/3 en 1280 × 720) pour que le bandeau du score, les commandes et « Reprendre » tiennent sur une rangée.
+static func echelle_hud(taille: Vector2) -> float:
+	# Dès ≈ 1900 × 1000 (fenêtre sur un écran 1080p, barre des tâches comprise) : l'échelle d'avant, inchangée.
+	if taille.y >= 1000.0 and taille.x >= 1900.0: return echelle_pour(taille.y)
+	return clampf(minf(taille.y / 1080.0, taille.x / 1920.0), 2.0 / 3.0, 1.0)
+
 ## État du bandeau et du bouton de pause, sans nœud (testable seul).
 ## `regie_active` : la régie des temps forts cadence le match ; `action_3d` : un temps fort est
 ## à l'écran ; `action_figee` : ce temps fort est figé par une pause du manager ; `attente` : la 3D
@@ -302,7 +309,7 @@ func _pastille_hud(texte: String, nom: String) -> PanelContainer:
 	pastille.add_theme_stylebox_override("panel", _fond_hud(Vector4(10, 2, 10, 2), Charte.PANNEAU_3, Charte.RAYON_PILULE))
 	var mot := _texte(texte, Charte.texte_moyen(), Charte.IVOIRE)
 	mot.name = "Mot"
-	mot.add_theme_font_size_override("font_size", roundi(13 * echelle))
+	mot.add_theme_font_size_override("font_size", maxi(12, roundi(13 * echelle)))
 	pastille.add_child(mot)
 	return pastille
 

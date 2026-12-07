@@ -1,7 +1,8 @@
 'use strict';
+// accord du directeur, 03/12 : 8 remplacements définitifs (décision de Léo)
 // Banc lisible (écran Équipe / match 2D) : le snapshot du direct donne, pour chaque joueur du XV et du banc, `minutes`
 // (jouées dans le match) et `dispo` ('dispo' | 'blesse' | 'hia' | 'carton' | 'sorti' | 'exclu'), et pour le camp
-// `remplacementsRestants` (8 moins les changements faits) et `retoursTactiquesRestants` (4 moins les retours). Aucun
+// `remplacementsRestants` (8 moins les remplacements définitifs) et `retoursTactiquesRestants` (zéro). Aucun
 // poids d'effet n'est exposé. Carrière Monde (world-champ), match joué jusqu'à la 50e minute.
 const assert = require('node:assert/strict');
 const { ouvrir, creer, jusquAuMatch } = require('./helpers/carriere-monde.cjs');
@@ -16,9 +17,10 @@ try {
   const scene = m.clubLife?.matchTalks?.scene;
   if (scene) m = jeu.call('match_talk_continue', { key: scene.key, phase: scene.phase, skip: true });
 
-  // Coup d'envoi : tout le monde à 0 minute, huit changements et quatre retours disponibles.
+  // accord du directeur, 03/12 : 8 remplacements définitifs (décision de Léo)
+  // Coup d'envoi : tout le monde à 0 minute, huit changements et aucun retour tactique disponible.
   assert.equal(m.live.remplacementsRestants, 8, 'huit changements au coup d’envoi');
-  assert.equal(m.live.retoursTactiquesRestants, 4, 'quatre retours tactiques au coup d’envoi');
+  assert.equal(m.live.retoursTactiquesRestants, 0, 'aucun retour tactique au coup d’envoi');
   assert.ok(m.live.lineup.concat(m.live.reserves).every(p => p.minutes === 0 && typeof p.dispo === 'string'), 'minutes et dispo présents dès le départ');
 
   // Jusqu'à la 50e minute.
@@ -55,13 +57,17 @@ try {
   };
   const dispoDe = id => { const s = jeu.call('snapshot').live; return (s.reserves.find(p => p && p.id === id) || {}).dispo; };
   const incidents = "nativeSystems.domain('matchIncidents')", commotion = "nativeSystems.domain('clubSupport').commotion";
-  const idBlessure = sortie(`${incidents}.start(l,side,10,'blessure')`, 10);
+  // Postes occupés hors première ligne (un joueur exclu laisse son poste vide), dans l'ordre de préférence 11, 13, 7, 14.
+  const occupes = J(`const sh=S.live.sheets[S.live.userSide];return [10,12,6,13,11,9,7,8,14,5,3,4].filter(i=>sh.on[i]&&!sh.cards.some(c=>c.id===sh.on[i]&&c.until>S.live.minute))`);
+  assert.ok(occupes.length >= 4, 'au moins quatre postes occupés hors première ligne : ' + JSON.stringify(occupes));
+  const [pBlessure, pSang, pEvident, pHia] = occupes;
+  const idBlessure = sortie(`${incidents}.start(l,side,${pBlessure},'blessure')`, pBlessure);
   assert.equal(dispoDe(idBlessure), 'blesse', 'sorti sur « Blessure : X doit quitter le terrain » : blessé, pas choc');
-  const idSang = sortie(`${incidents}.start(l,side,12,'saignement')`, 12);
+  const idSang = sortie(`${incidents}.start(l,side,${pSang},'saignement')`, pSang);
   assert.equal(dispoDe(idSang), 'blesse', 'sorti sur saignement : blessé, pas choc');
-  const idEvident = sortie(`${commotion}.startHia(l,side,6,true)`, 6);
+  const idEvident = sortie(`${commotion}.startHia(l,side,${pEvident},true)`, pEvident);
   assert.equal(dispoDe(idEvident), 'hia', 'sorti sur signes évidents de commotion : choc');
-  const idHia = sortie(`${commotion}.startHia(l,side,13,false)`, 13);
+  const idHia = sortie(`${commotion}.startHia(l,side,${pHia},false)`, pHia);
   assert.equal(dispoDe(idHia), 'hia', 'sorti pour évaluation HIA : choc');
   m = jeu.call('snapshot');
 
@@ -81,6 +87,8 @@ try {
   assert.ok(sorti.minutes > 0, 'le sortant garde ses minutes');
   assert.equal(m.live.lineup[slot].dispo, 'dispo', 'l’entrant est disponible');
   assert.equal(m.live.lineup[slot].minutes, 0, 'l’entrant vient d’entrer');
+  // accord du directeur, 03/12 : 8 remplacements définitifs (décision de Léo)
+  assert.ok(!m.live.substitutions[slot].inIds.includes(sortant), 'le retour tactique du sortant est refusé');
   console.log('Banc : minutes, disponibilité et changements restants dans le direct PASS');
 } finally { jeu.fermer?.(); }
 process.exit(0);

@@ -216,6 +216,8 @@ function factory(){
  function project(){
   const out=projectBase();if(!out)return out;
   try{out.board.plan=boardPlan(out.board);}catch(e){}
+  // Les cinq dirigeants du rendez-vous (club-directions.cjs, boardPeople) : lecture pure, dans tous les types de carrière.
+  try{if(typeof nativeClubDirections!=='undefined')out.board.people=nativeClubDirections.boardPeople(S.club);}catch(e){}
   if(world(S)&&changedDivision(S,CDWorldCareer.leagueId(S))){
    const goal=out.board.objectives.find(o=>o.type==='rank');
    if(goal)out.board.rankLabel=goal.target>1?'Top '+goal.target:'Titre';
