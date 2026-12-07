@@ -579,14 +579,15 @@ static func _cible_heros(app: Control, racine: Control, zone: Rect2, p: Dictiona
 	var haut := (zone.size.y - 310.0) / 2.0
 	var x := x0
 	if club_id != null and not club_nom.is_empty():
-		x += T.pastille(fond, x, haut, club_nom, Charte.IVOIRE, "shield", "PreContractClub", func(): T.ouvrir_club(app, club_id)) + 12
+		# Corps relevé en 1280 : 13 px réels au moins (26 unités à 0,5).
+		x += Pieces.pastille(fond, x, haut, club_nom, "shield", "PreContractClub", "", Charte.IVOIRE, Charte.PANNEAU_3, func(): T.ouvrir_club(app, club_id), maxi(18, ceili(13.5 / C.density))) + 12
 	if est_signe:
 		var detail: Dictionary = pre.get("signed") if pre.get("signed") is Dictionary else {}
-		T.pastille(fond, x, haut, "Pré-contrat signé", Pieces.VERT, "check", "PreContractStatus", Callable(), str(detail.get("label", p.get("reason", ""))))
+		Pieces.pastille(fond, x, haut, "Pré-contrat signé", "check", "PreContractStatus", str(detail.get("label", p.get("reason", ""))), Pieces.VERT, Charte.PANNEAU_3, Callable(), maxi(18, ceili(13.5 / C.density)))
 	elif ouvert:
-		T.pastille(fond, x, haut, "Pré-contrat ouvert", Charte.CONFIANCE, "calendar", "PreContractOuvert")
+		Pieces.pastille(fond, x, haut, "Pré-contrat ouvert", "calendar", "PreContractOuvert", "", Charte.CONFIANCE, Charte.PANNEAU_3, Callable(), maxi(18, ceili(13.5 / C.density)))
 	else:
-		T.pastille(fond, x, haut, "Pré-contrat fermé", Pieces.ORANGE, "lock", "PreContractFerme", Callable(), str(pre.get("reason", "")))
+		Pieces.pastille(fond, x, haut, "Pré-contrat fermé", "lock", "PreContractFerme", str(pre.get("reason", "")), Pieces.ORANGE, Charte.PANNEAU_3, Callable(), maxi(18, ceili(13.5 / C.density)))
 	var nom_joueur := str(p.get("name", "—"))
 	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(78))).x / C.density + 16.0, zone.size.x - x0 - 80)
 	T.nom(app, fond, Rect2(x0, haut + 44, largeur_nom, 96), nom_joueur, id, "PreContractNom", 78, Charte.IVOIRE, Charte.TITRE_FICHE)

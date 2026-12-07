@@ -132,6 +132,69 @@ static func poser(app: Control, parent: Control, zone: Rect2, id: String, etat: 
 	Pieces.rendre_cliquable(porteur, zone_valeur.size, func() -> void: _saisie(fond, zone_valeur, id, etat, cle, bornes, pas_saisie, zero, appliquer, redessiner, valeur_l, P, unite), id + "_valeur", "Saisir le montant", "", Charte.RAYON_CARTE)
 	return fond
 
+## − / + autour d'un champ salarial existant (prolongation : `OfferSalary` reste le porteur de la valeur, la saisie au clavier
+## et Tab restent les siens). Boutons créés une fois (ils survivent aux redessins : le maintien continue), placés par
+## `placer_champ`. Bornes hebdomadaires du champ (metas salary_minimum_weekly / salary_maximum_weekly), `pas` hebdomadaire,
+## unité affichée du champ (meta salary_period) : mêmes crans que `poser`. Nœuds id+"_moins" / id+"_plus" (Button).
+static func equiper_champ(parent: Control, champ: SpinBox, id: String, pas: int, palette: Dictionary = {}) -> Array:
+	var P := DEFAUT.merged(palette, true)
+	var boutons: Array = []
+	for sens: int in [-1, 1]:
+		var b := Button.new()
+		b.name = id + ("_moins" if sens < 0 else "_plus")
+		b.text = "−" if sens < 0 else "+"
+		b.accessibility_name = "Moins" if sens < 0 else "Plus"
+		b.focus_mode = Control.FOCUS_ALL
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var normal := C.box(P.survol, Color.TRANSPARENT, Charte.RAYON_CARTE, 0)
+		var survol := C.box(Color(P.texte, .14), Color.TRANSPARENT, Charte.RAYON_CARTE, 0)
+		var focus := C.box(Color.TRANSPARENT, P.texte, Charte.RAYON_CARTE, 0)
+		focus.set_border_width_all(2)
+		for s: StyleBox in [normal, survol, focus]: Charte.sans_ombre(s)
+		b.add_theme_stylebox_override("normal", normal)
+		b.add_theme_stylebox_override("hover", survol)
+		b.add_theme_stylebox_override("pressed", survol)
+		b.add_theme_stylebox_override("disabled", normal)
+		b.add_theme_stylebox_override("focus", focus)
+		for nom in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(nom, P.texte)
+		b.add_theme_color_override("font_disabled_color", Color(P.texte, .3))
+		var cran := func(mult: int) -> void:
+			if not champ.editable: return
+			var bornes := {"min": roundi(float(champ.get_meta("salary_minimum_weekly", champ.min_value))),
+				"max": roundi(float(champ.get_meta("salary_maximum_weekly", champ.max_value))), "pas": pas}
+			var unite := str(champ.get_meta("salary_period", Salary.period))
+			Salary.set_input_weekly(champ, float(pas_suivant_unite(Salary.input_weekly(champ), sens, bornes, false, unite, mult)))
+		var minuteur := Timer.new()
+		minuteur.name = "Maintien"
+		b.add_child(minuteur)
+		b.pressed.connect(func() -> void:
+			if int(b.get_meta("repete", 0)) == 0: cran.call(1)
+			b.set_meta("repete", 0))
+		b.button_down.connect(func() -> void:
+			b.set_meta("repete", 0)
+			minuteur.wait_time = 0.4
+			minuteur.start())
+		b.button_up.connect(func() -> void: minuteur.stop())
+		minuteur.timeout.connect(func() -> void:
+			var n := int(b.get_meta("repete", 0)) + 1
+			b.set_meta("repete", n)
+			cran.call(1 if n < 12 else 5 if n < 30 else 20)
+			minuteur.wait_time = maxf(0.03, 0.14 * pow(0.88, float(n))))
+		parent.add_child(b)
+		boutons.append(b)
+	return boutons
+
+## Place − / champ / + dans `zone` (unités du gabarit, repère du parent des boutons) ; boutons grisés si le champ est figé.
+static func placer_champ(boutons: Array, champ: SpinBox, zone: Rect2, visible: bool) -> void:
+	var b := 64.0
+	for i in boutons.size():
+		var bouton := boutons[i] as Button
+		bouton.visible = visible
+		bouton.disabled = not champ.editable
+		bouton.add_theme_font_size_override("font_size", C.font_px(36))
+		D.place(bouton, Rect2(zone.position.x + (0.0 if i == 0 else zone.size.x - b), zone.position.y, b, zone.size.y))
+	D.place(champ, Rect2(zone.position.x + b + 6, zone.position.y, zone.size.x - 2.0 * b - 12, zone.size.y))
+
 ## Saisie directe d'un montant : Entrée valide (borné, ramené au pas), Échap ou clic ailleurs annule sans quitter l'écran ;
 ## une saisie qui n'est pas un nombre reste ouverte, contour rouge.
 static func _saisie(fond: Control, zone: Rect2, id: String, etat: Dictionary, cle: String, bornes: Dictionary, pas_saisie: int, zero: bool, appliquer: Callable, redessiner: Callable, valeur_l: Label, P: Dictionary, unite: String = "") -> void:

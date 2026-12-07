@@ -46,11 +46,15 @@ static func lien_fenetre(cadre: Control, parent: Control, zone: Rect2, id: Strin
 	Pieces.rendre_cliquable(porteur, zone.size, func(): load("res://ui/offre_visuelle.gd")._fenetre(cadre, id + "Fenetre", titre, tuiles, couleur), id + "Lien", titre, "", Charte.RAYON_CARTE)
 
 ## Étiquette pleine (statut de l'offre) alignée à droite sur `x_droit`. Renvoie sa largeur.
+## Corps de texte en unités, jamais sous 13 px réels (1280 × 720 : densité 0,5).
+static func corps(taille: float) -> int:
+	return ceili(maxf(taille, 13.0 / C.density))
+
 static func etiquette(parent: Control, x_droit: float, y: float, mot: String, couleur: Color, id: String) -> float:
-	var l := Kit.largeur(mot.to_upper(), 17) + 30.0
+	var l := Kit.largeur(mot.to_upper(), corps(17)) + 30.0
 	var fond := D.rect(parent, Rect2(x_droit - l, y, l, 34), couleur, Charte.RAYON_PILULE)
 	fond.name = id
-	D.text(fond, l / 2.0, 24, mot.to_upper(), 17, COULEURS.encre, 800, l - 12, HORIZONTAL_ALIGNMENT_CENTER).name = id + "Texte"
+	D.text(fond, l / 2.0, 24, mot.to_upper(), corps(17), COULEURS.encre, 800, l - 12, HORIZONTAL_ALIGNMENT_CENTER).name = id + "Texte"
 	return l
 
 ## Bouton de choix (durée, rôle, sujet, raccourci) : plein de sa couleur quand il est choisi, contour sinon. Le bouton
@@ -59,6 +63,7 @@ static func choix(parent: Control, zone: Rect2, mot: String, couleur: Color, cho
 	var fond := D.rect(parent, zone, couleur if choisi else Color.TRANSPARENT, Charte.RAYON_CARTE, Color.TRANSPARENT if choisi else (Color(couleur, .55) if actif else Color(COULEURS.trait, .06)))
 	fond.name = id
 	fond.set_meta("choisi", choisi)
+	taille = corps(taille)
 	var teinte: Color = COULEURS.encre if choisi else (couleur if actif else COULEURS.texte_3)
 	var l := Kit.largeur(mot, taille) + (28.0 if not icone.is_empty() else 0.0)
 	var gauche := maxf(8.0, (zone.size.x - l) / 2.0)
@@ -352,7 +357,7 @@ static func carte(parent: Control, zone: Rect2, titre: String, icone: String, co
 	ico.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	boite.add_child(ico)
 	D.place(ico, Rect2(8, 8, 20, 20))
-	D.text(fond, 64, 40, titre.to_upper(), 21, couleur, 800, zone.size.x - 80).name = id + "_titre"
+	D.text(fond, 64, 40, titre.to_upper(), ceili(maxf(21.0, 13.0 / C.density)), couleur, 800, zone.size.x - 80).name = id + "_titre"
 	return fond
 
 # --- Récapitulatif du contrat ---------------------------------------------------------------------------------------------

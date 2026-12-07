@@ -140,6 +140,10 @@ func run() -> void:
 	# Proposition modifiée à la main : un autre rôle ne l'écrase plus.
 	Salary.set_input_weekly(salary, 7000)
 	await settle()
+	# Écran « discussion sujet par sujet » (image B, 07/12/2026) : après la première promesse la barre passe au salaire ;
+	# le rôle se rechoisit par son sujet.
+	(body.find_child("NegoSujet_roleLien", true, false) as Button).pressed.emit()
+	await settle()
 	(body.find_child("NegoRole_appoint", true, false) as Button).pressed.emit()
 	await settle()
 	check(str(ctx.role) == "appoint" and Salary.input_weekly(salary) == 7000 and Offre.valeurs(ctx).demande == 6000, "Proposition gardée, demande de l'appoint")
