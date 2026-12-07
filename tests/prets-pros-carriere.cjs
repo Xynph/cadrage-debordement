@@ -70,7 +70,8 @@ test('Banc d’essai : offre d’un club français, prêt accepté, remboursemen
     assert.equal(lire(jeu, `pretsProsSortants(S).some(l=>l.id===${J}&&l.from===S.club&&l.to===${o.club})`), true);
     assert.equal(lire(jeu, `(nativeSystems.domain('interclubMarket').project().candidates||[]).find(c=>(c.id??c.playerId)===${J})?.reason??'absent'`).match(/prêt|absent/) !== null, true);
     assert.equal(lire(jeu, `venteLoans().has(${J})`), true);
-    assert.equal(lire(jeu, `aiRosterRoomPicks(S.clubs[${o.club}],1e9,new Set(),0).some(p=>(p.id??p)===${J})`), false);
+    // Place sous le plafond : le prêté, seul candidat (tous les autres gardés), n'est jamais libéré par l'accueil.
+    assert.equal(lire(jeu, `(aiRosterRoomPicks(S.clubs[${o.club}],1,new Set(S.clubs[${o.club}].players.filter(p=>p.id!==${J}).map(p=>p.id)),0)||[]).some(p=>(p.id??p)===${J})`), false);
     jeu.regler(jeu.call('finish_round'));
     const l = lire(jeu, 'S.pretsPros.prets[0]');
     assert.equal(l.statut, 'en-cours', 'toujours prêté après la semaine (ni vendu ni libéré)'); assert.ok(l.semaines.length >= 1);
