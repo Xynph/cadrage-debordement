@@ -12,6 +12,7 @@ const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const P = preload("res://ui/immersive08/projection.gd")
+const Detail = preload("res://ui/immersive08/fenetre_blessure.gd")
 
 ## Seuil d'affichage « Fatigué » : condition du jour.
 const FATIGUE_CONDITION := 65.0
@@ -334,6 +335,7 @@ static func ouvrir(app: Control, joueur: Dictionary, ancre: Control) -> Control:
 	voile.z_index = 70
 	voile.mouse_filter = Control.MOUSE_FILTER_STOP
 	voile.set_meta("player_id", id)
+	voile.set_meta("ancre", ancre)
 	app.add_child(voile)
 	voile.size = app.size
 	var panneau := Panel.new()
@@ -379,6 +381,16 @@ static func ouvrir(app: Control, joueur: Dictionary, ancre: Control) -> Control:
 		clampf(zone.get_center().y - panneau.size.y / 2.0, 8.0, maxf(8.0, app.size.y - panneau.size.y - 8.0)))
 	return voile
 
+## Fenêtre détaillée de blessure : sur la page de l'Effectif quand elle est là (sa fiche joueur), sinon centrée sur le jeu.
+static func detail(app: Control, id: String) -> void:
+	var voile := fenetre(app)
+	var retour: Variant = voile.get_meta("ancre", null) if voile != null else null
+	var origine: Control = retour if is_instance_valid(retour) else null
+	fermer(app)
+	var page := app.find_child("CarnetSquad", true, false) as Control
+	if page != null and page.is_visible_in_tree() and not page.is_queued_for_deletion(): Detail.ouvrir(page, app, id, origine)
+	else: Detail.ouvrir_sur_salle(app, app, id, origine)
+
 ## Une section par état (le risque, la fatigue et la reprise partagent celle des raisons).
 static func _section(app: Control, panneau: Control, joueur: Dictionary, cle: String, y: float, largeur: float) -> float:
 	var id := str(joueur.get("id", ""))
@@ -387,7 +399,11 @@ static func _section(app: Control, panneau: Control, joueur: Dictionary, cle: St
 	y += 12.0
 	var tete := pastille(panneau, 18, y + 4, cle, "SanteTitre_" + cle)
 	var x := 18.0 + tete.size.x / C.density + 12.0
-	_texte(panneau, x, y + 22, mot(cle), 24, Charte.IVOIRE, largeur - x - 18, "SanteMot_" + cle, true)
+	_texte(panneau, x, y + 22, mot(cle), 24, Charte.IVOIRE, largeur - x - 70, "SanteMot_" + cle, true)
+	# Blessure (commotion comprise) : la flèche ouvre la fenêtre détaillée (silhouette, retour, jauges).
+	if cle in ["bles", "comm"] and _nombre(joueur.get("injury")) > 0:
+		var fleche := Kit.lien(panneau, Rect2(largeur - 18, y - 4, 0, 40), "→", func(): detail(app, id), "SanteDetail", 28, true)
+		fleche.accessibility_name = "Détail de la blessure"
 	y += maxf(36.0, tete.size.y / C.density + 12.0)
 	match cle:
 		"bles":
@@ -413,7 +429,9 @@ static func _texte(parent: Control, x: float, ligne: float, valeur: String, tail
 	return l
 
 ## Faits courts en deux colonnes : libellé puis valeur.
-static func _faits(parent: Control, y: float, largeur: float, faits: Array) -> float:
+static func _faits(parent: Control, y: float, largeur: float, tous: Array) -> float:
+	# Une donnée inconnue (« — ») n'est pas affichée.
+	var faits := tous.filter(func(f: Array): return str(f[1]) != "—")
 	var colonne := (largeur - 36.0) / 2.0
 	for i in faits.size():
 		var x := 18.0 + (i % 2) * colonne

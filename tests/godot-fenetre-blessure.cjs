@@ -11,7 +11,7 @@ const racine = path.resolve(__dirname, '..');
 test('Fenêtre blessure : ouverture depuis l’Effectif, jauges du moteur, chaque jauge mène à son écran', { skip: !godot && 'SDK Godot requis' }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-fenetre-blessure-'));
   try {
-    const r = spawnSync(godot, ['--headless', '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-fenetre-blessure.gd')], {
+    const r = spawnSync(godot, [...(process.env.CD_CAPTURE_DIR ? [] : ['--headless']), '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-fenetre-blessure.gd')], {
       cwd: racine, encoding: 'utf8', timeout: 420000,
       env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: profil },
     });
