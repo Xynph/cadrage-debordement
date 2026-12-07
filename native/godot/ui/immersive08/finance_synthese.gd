@@ -226,7 +226,10 @@ static func _vigilances(app: Control, canvas: Control, zone: Rect2, finance: Dic
 				var t: Array = ligne.tuiles[k]
 				x += Pieces.pastille(p, x, py, "%s %s" % [t[0], t[1]], "", str(t[2]), "", t[3], Charte.PANNEAU_3, func(): F._vers_contrats(app)) + 8
 		else:
-			Pieces.pastille(p, x, py, str(ligne.detail), "", str(ligne.id) + "Detail", "", Charte.INTENSIF, Charte.PANNEAU_3)
+			# Colonne étroite : le mot court ; le détail complet reste dans l'infobulle de la ligne.
+			var detail := str(ligne.detail)
+			if ligne.has("court") and x + Pieces.largeur_pastille(detail) > w - 56: detail = str(ligne.court)
+			Pieces.pastille(p, x, py, detail, "", str(ligne.id) + "Detail", "", Charte.INTENSIF, Charte.PANNEAU_3)
 		_icone(p, Rect2(w - 46, y + (h - 22) / 2.0, 22, 22), "arrow", Charte.IVOIRE_2)
 
 ## Tuile-chiffre cliquable du bandeau : léger fond de la couleur du chiffre, liseré gauche, intitulé en capitales,
