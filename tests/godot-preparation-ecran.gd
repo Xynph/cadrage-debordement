@@ -278,7 +278,7 @@ func coupes(racine: Node) -> Array[String]:
 
 ## Le terrain titré « probable » montre la composition probable du moteur, pas le XV habituel. La fiche lue est
 ## modifiée le temps du contrôle : maillots 1 et 2 habituels inversés, maillot 3 tenu par un habituel blessé.
-## Attendu : 1 et 2 suivent le probable ; au 3 l'habituel blessé reste, et le joueur probable le remplace.
+## Attendu : le terrain suit le probable aux maillots 1, 2 et 3 ; l'habituel blessé n'est qu'à droite, remplacé par lui.
 func verifier_xv_probable() -> void:
 	var fiche: Dictionary = ClubSheet.cached(app, int(app.model.get("decisions", {}).get("preparation", {}).get("opponent", {}).get("id", -1)))
 	var effectif := {}
@@ -301,11 +301,14 @@ func verifier_xv_probable() -> void:
 	libre["injury"] = 3
 	app._render()
 	await settle()
-	for attendu: Array in [["PreparationTheirXIName_1", probable[0]], ["PreparationTheirXIName_2", probable[1]], ["PreparationTheirXIName_3", libre.get("id", "")], ["PreparationRemplacant0", probable[2]]]:
+	for attendu: Array in [["PreparationTheirXIName_1", probable[0]], ["PreparationTheirXIName_2", probable[1]], ["PreparationTheirXIName_3", probable[2]], ["PreparationAbsent0", libre.get("id", "")], ["PreparationRemplacant0", probable[2]]]:
 		var lien := named(attendu[0])
 		var mots := str(effectif.get(str(attendu[1]), {}).get("name", "")).to_upper().split(" ", false)
 		var texte := "" if lien == null else str(lien.get("text")).to_upper()
 		check(not mots.is_empty() and texte.contains(mots[mots.size() - 1].left(4)), "XV probable : %s montre « %s », attendu %s" % [attendu[0], texte, " ".join(mots)])
+	for n in range(1, 16):
+		var pose := named("PreparationTheirXIName_%d" % n)
+		check(pose == null or str(pose.get_meta("entity_id", "")) != str(libre.get("id", "")), "XV probable : l'absent n'est pas sur le terrain (maillot %d)" % n)
 	# Le tableau détaillé liste le même XV que le terrain.
 	app.management_ui.preparation.sub = "xv"
 	app._render()
@@ -483,6 +486,112 @@ func pastilles_absence(prefixe: String, titre: String, attendues: Array) -> void
 		var pastille := app.find_child(prefixe + str(numero) + "Absence", true, false) as Control
 		check(pastille != null and pastille.is_visible_in_tree() and not textes_de(pastille).is_empty(), "%s : absence écrite au maillot %d" % [titre, numero])
 
+## Terrain du XV probable (dossier ou rapport) : à chaque maillot le joueur probable disponible, sinon un maillot vide
+## numéroté ; aucun absent, aucune pastille d'absence. Un joueur à surveiller posé porte son losange.
+func terrain_probable(titre: String, case: String, nom: String, probable: Array, effectif: Dictionary, designes: Array) -> void:
+	var ecarts: Array[String] = []
+	for n in range(1, 16):
+		var id := "" if probable[n - 1] == null else str(probable[n - 1])
+		var joueur: Dictionary = effectif.get(id, {})
+		if bool(joueur.get("onInternationalDuty", false)) or int(joueur.get("injury", 0)) > 0 or int(joueur.get("suspension", 0)) > 0: id = ""
+		var cellule := named(case + str(n)) as Control
+		var lien := named(nom + str(n))
+		var pose := "" if lien == null else str(lien.get_meta("entity_id", ""))
+		if cellule == null: ecarts.append("%d sans maillot" % n)
+		elif pose != id: ecarts.append("%d : %s au lieu de %s" % [n, pose, id])
+		elif cellule.has_meta("absence") or named(case + str(n) + "Absence") != null: ecarts.append("%d marqué absent" % n)
+		elif id.is_empty() and not textes_de(cellule).has(str(n)): ecarts.append("%d vide sans numéro" % n)
+		elif (named(case + str(n) + "Losange") != null) != designes.has(id): ecarts.append("%d losange" % n)
+	check(ecarts.is_empty(), "%s : joueurs probables seulement, aucun absent %s" % [titre, str(ecarts)])
+
+## À droite, tous les absents dans l'ordre des maillots : nom entier, cliquable, avec son (i) et son numéro, dans le panneau.
+func absents_listes(titre: String, ids: Array, numeros: Array) -> void:
+	var panneau := named("PreparationThreats") as Control
+	var ecarts: Array[String] = []
+	for i in ids.size():
+		var lien := named("PreparationAbsent%d" % i) as Button
+		if lien == null:
+			ecarts.append("%d non listé" % i)
+			continue
+		var large := lien.get_theme_font("font").get_string_size(lien.text, HORIZONTAL_ALIGNMENT_LEFT, -1, lien.get_theme_font_size("font_size")).x
+		if str(lien.get_meta("entity_id", "")) != str(ids[i]): ecarts.append("%d autre joueur" % i)
+		if lien.text.contains("…") or large > lien.size.x + 1.0: ecarts.append("%d coupé « %s »" % [i, lien.text])
+		if not panneau.get_global_rect().grow(1).encloses(lien.get_global_rect()): ecarts.append("%d hors panneau" % i)
+		if lien.find_children("CarteJoueurInfo_*", "", false, false).is_empty(): ecarts.append("%d sans (i)" % i)
+		if not textes_de(named("PreparationAbsentNumero%d" % i)).has(str(numeros[i])): ecarts.append("%d numéro" % i)
+		if named("PreparationAbsentDuree%d" % i) == null: ecarts.append("%d sans motif" % i)
+	check(ecarts.is_empty() and named("PreparationAbsent%d" % ids.size()) == null, "%s : les %d absents listés %s" % [titre, ids.size(), str(ecarts)])
+	var compte := named("PreparationTheirXIAbsentsTexte") as Label
+	check(compte != null and entiers(compte.text) == [ids.size()], "%s : en-tête = %d absents (%s)" % [titre, ids.size(), compte.text if compte != null else "absent"])
+	check(chevauchements(panneau).is_empty(), "%s : colonne sans chevauchement %s" % [titre, str(chevauchements(panneau))])
+	check(sans_defilement() and coupes(app.find_child("ImmersivePreparation", true, false)).is_empty(), "%s : ni défilement ni texte coupé %s" % [titre, str(coupes(app.find_child("ImmersivePreparation", true, false)))])
+	var petites := petites_cibles([app.find_child("ImmersivePreparation", true, false)])
+	if root.size.x == 1280: check(petites.is_empty(), "%s : commandes d’au moins 24 px %s" % [titre, str(petites)])
+
+## Reconstruit la vue sur place (sans repasser par le Bureau) : la suite reste sous la limite de la CI.
+func vue(sous: String) -> void:
+	app.management_ui.preparation.sub = sous
+	app._render()
+	await settle()
+
+## Choix B de Léo (07/12/2026) à 6, 10, 12 et 15 absents avec trois joueurs à surveiller, aux trois tailles.
+func absents_nombreux(fiche: Dictionary, preparation: Dictionary, effectif: Dictionary, maillot: Dictionary, libres: Array) -> void:
+	check(libres.size() >= 17, "Carrière d'essai : assez de joueurs hors XV (%d)" % libres.size())
+	if libres.size() < 17: return
+	var longs := ["Maxime BAUDOUIN", "Pierre TAOFIFENUA", "Wandile VAN DER MERWE", "Luc DELACROIX"]
+	var noms := {}
+	for i in longs.size():
+		noms[i] = effectif[maillot[i + 1]].get("name", "")
+		effectif[maillot[i + 1]]["name"] = longs[i]
+	for nombre: int in [6, 10, 12, 15]:
+		var absents: Array = [1, 2, 3, 4, 6, 10, 5, 7, 8, 9, 11, 13, 12, 14, 15].slice(0, nombre)
+		absents.sort()
+		var probable: Array = []
+		for n in range(1, 16):
+			probable.append(libres[n - 1] if absents.has(n) else maillot[n])
+			effectif[maillot[n]]["onInternationalDuty"] = absents.has(n) and n != 2 and n != 3
+			effectif[maillot[n]]["injury"] = 12 if absents.has(n) and n == 2 else 0
+			effectif[maillot[n]]["suspension"] = 1 if absents.has(n) and n == 3 else 0
+		fiche.rapport["probable"] = probable
+		var designes: Array = [probable[9], probable[11], libres[16]]
+		for i in 3:
+			preparation.threats[i]["id"] = designes[i]
+			preparation.threats[i]["name"] = effectif[designes[i]].get("name", "")
+		for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+			root.size = taille
+			DisplayServer.window_set_size(taille)
+			await settle()
+			var t := "%dx%d %d absents" % [taille.x, taille.y, nombre]
+			await vue("")
+			terrain_probable(t + " dossier", "PreparationTheirXICell", "PreparationTheirXIName_", probable, effectif, designes)
+			absents_listes(t, absents.map(func(n: int): return maillot[n]), absents)
+			var surveilles := named("PreparationTheirXIWatchTexte") as Label
+			check(surveilles != null and entiers(surveilles.text) == [2, 1], "%s : 2 à surveiller posés, 1 hors XV (%s)" % [t, surveilles.text if surveilles != null else "absent"])
+			for i in 3:
+				var carte := named("PreparationThreat%d" % i) as Control
+				check(carte != null and (named("PreparationThreats") as Control).get_global_rect().grow(1).encloses(carte.get_global_rect()) and named("PreparationThreatName%d" % i) != null, "%s : carte à surveiller %d dans le panneau" % [t, i])
+			check(textes_de(named("PreparationThreat2")).any(func(v: String): return v.to_lower().contains("hors xv")), "%s : « hors XV » écrit sur sa carte %s" % [t, str(textes_de(named("PreparationThreat2")))])
+			if not DisplayServer.get_name() == "headless" and not proof.is_empty():
+				await RenderingServer.frame_post_draw
+				check(root.get_texture().get_image().save_png(proof.path_join("preparation-%d-absents-%d.png" % [nombre, taille.x])) == OK, "Capture " + t)
+			preload("res://ui/immersive08/preparation_adversaire.gd").mode_xv = "probable"
+			await vue("adversaire")
+			terrain_probable(t + " rapport probable", "RapportAdverseCase", "RapportAdverseNom", probable, effectif, designes)
+			check(named("RapportAdverseAbsents") == null, "%s : « Probable » ne compte aucun absent" % t)
+			(named("RapportAdverseXVModeLien_habituel") as Button).pressed.emit()
+			await settle()
+			var marques := named("RapportAdverseAbsents") as Label
+			check(marques != null and entiers(marques.text) == [nombre], "%s : « Habituel » garde ses %d absents marqués (%s)" % [t, nombre, marques.text if marques != null else "absent"])
+	# Maillot sans joueur disponible : vide et numéroté, l'absent reste listé.
+	var trou: Array = fiche.rapport.probable.duplicate()
+	trou[0] = null
+	trou[1] = maillot[2]
+	fiche.rapport["probable"] = trou
+	await vue("")
+	terrain_probable("Maillots sans joueur disponible", "PreparationTheirXICell", "PreparationTheirXIName_", trou, effectif, [trou[9], trou[11]])
+	check(named("PreparationRemplacant0") == null, "Maillot vide : aucun remplaçant inventé")
+	for i in longs.size(): effectif[maillot[i + 1]]["name"] = noms[i]
+
 func controle_du_verificateur() -> void:
 	await reset()
 	var preparation: Dictionary = app.model.decisions.preparation
@@ -570,7 +679,7 @@ func controle_du_verificateur() -> void:
 			var entier := remplacant != null and not remplacant.text.contains("…")
 			if entier: entier = remplacant.get_theme_font("font").get_string_size(remplacant.text, HORIZONTAL_ALIGNMENT_LEFT, -1, remplacant.get_theme_font_size("font_size")).x <= remplacant.size.x + 1.0
 			check(entier, "%s : nom du remplaçant %d entier (%s)" % [t, ligne, remplacant.text if remplacant != null else "absent"])
-		pastilles_absence("PreparationTheirXICell", t + " dossier", [2, 8, 9])
+		terrain_probable(t + " dossier", "PreparationTheirXICell", "PreparationTheirXIName_", probable, effectif, designes)
 		check(chevauchements(named("PreparationThreats")).is_empty(), "%s : cartes et absents sans chevauchement %s" % [t, str(chevauchements(named("PreparationThreats")))])
 		var lettres := {}
 		for i in 3:
@@ -634,9 +743,11 @@ func controle_du_verificateur() -> void:
 			check(style != null and style.corner_radius_top_left >= int(focus.size.y / 2.0) and style.border_width_top >= 2 and style.expand_margin_top >= 1.0, "%s mode %s : focus rond, visible autour de la pastille" % [t, mode])
 		# Tous les absents : aucune pastille ne chevauche, quel que soit le texte.
 		for n in range(1, 16): effectif[maillot[n]]["onInternationalDuty"] = true
-		for vue: Array in [["", "PreparationTheirXICell"], ["adversaire", "RapportAdverseCase"]]:
-			await ouvrir_vue(vue[0])
-			pastilles_absence(vue[1], "%s quinze absents %s" % [t, vue[1]], [])
+		await ouvrir_vue("")
+		terrain_probable(t + " quinze absents dossier", "PreparationTheirXICell", "PreparationTheirXIName_", probable, effectif, designes)
+		absents_listes(t + " quinze absents", range(1, 16).map(func(n: int): return maillot[n]), range(1, 16))
+		await ouvrir_vue("adversaire")
+		pastilles_absence("RapportAdverseCase", t + " quinze absents rapport", [])
 		for n in range(1, 16): effectif[maillot[n]]["onInternationalDuty"] = n in [2, 9]
 	# Deuxième contrôle : un à surveiller remplace un absent, six absents voisins, forme, focus, « Dernier » sans donnée.
 	for n in range(1, 16):
@@ -702,7 +813,8 @@ func controle_du_verificateur() -> void:
 		# Six absents voisins : pastilles auprès de leur joueur ; compteurs du bas jamais recouverts.
 		for n in range(1, 16): effectif[maillot[n]]["onInternationalDuty"] = n in [2, 3, 5, 10, 11, 15]
 		await ouvrir_vue("")
-		pastilles_absence("PreparationTheirXICell", t + " six absents dossier", [2, 3, 5, 10, 11, 15])
+		terrain_probable(t + " six absents dossier", "PreparationTheirXICell", "PreparationTheirXIName_", probable, effectif, [libres[0], maillot[12]])
+		absents_listes(t + " six absents", [2, 3, 5, 10, 11, 15].map(func(n: int): return maillot[n]), [2, 3, 5, 10, 11, 15])
 		await ouvrir_vue("adversaire")
 		(named("RapportAdverseXVModeLien_habituel") as Button).pressed.emit()
 		await settle()
@@ -719,6 +831,7 @@ func controle_du_verificateur() -> void:
 				if meilleure != null and enfant is Control and (enfant as Control).is_visible_in_tree() and meilleure.get_global_rect().grow(-1).intersects((enfant as Control).get_global_rect().grow(-1)): sous_la_carte.append("%d/%s" % [n, enfant.name])
 		check(sous_la_carte.is_empty(), "%s : la carte ne couvre aucun joueur %s" % [t, str(sous_la_carte)])
 		if meilleure != null: check(coupes(meilleure).is_empty() and not textes_de(meilleure).any(func(v: String): return v.contains("…")), "%s : meilleure note entière %s" % [t, str(textes_de(meilleure))])
+	await absents_nombreux(fiche, preparation, effectif, maillot, libres)
 	fiche.clear()
 	fiche.merge(fiche_avant)
 	preparation.clear()

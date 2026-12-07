@@ -219,6 +219,18 @@ func _nom_jeton(nom: String, taille: int, largeur: float) -> String:
 	if R.largeur(complet, taille) <= largeur: return complet
 	return RapportAdverse._couper(PersonName.surname(nom), taille, largeur)
 
+## Nom qui tient dans `largeur` unités : « E. CLEGG », sinon « CLEGG », corps réduit avant toute coupe. Rend [texte, corps].
+func _nom_ajuste(nom: String, taille: int, largeur: float) -> Array:
+	var complet := RapportAdverse._nom_court(nom)
+	if R.largeur(complet, taille) <= largeur: return [complet, taille]
+	var famille := PersonName.surname(nom)
+	var corps := taille
+	while corps > 15 and R.largeur(famille, corps) > largeur: corps -= 1
+	return [RapportAdverse._couper(famille, corps, largeur), corps]
+
+static func _motif_court(texte: String) -> String:
+	return str({"SÉLECTION": "SÉL.", "SUSPENDU": "SUSP."}.get(texte, texte.replace(" SEM.", " S.")))
+
 ## Pelouse à bandes et lignes ; `horizontale` : les équipes jouent de gauche à droite (sinon de bas en haut).
 func _pelouse(parent: Node, rectangle: Rect2, horizontale: bool) -> Panel:
 	var fond := D.rect(parent, rectangle, GAZON, 16)
@@ -278,7 +290,7 @@ func _jeton(parent: Node, centre: Vector2, joueur: Dictionary, numero: int, drap
 		# La pastille de l'absence est posée quand tout le terrain est dessiné (`_ranger_absences`).
 		case.set_meta("absence", {"texte": str(drapeaux.get("absent_court", absence)).to_upper(), "milieu": milieu, "d": d, "bas": d + 5.0 + h_plaque})
 	elif drapeaux.get("surveiller", false):
-		_marque(case, milieu + d / 2.0 - 14.0, 8, 20, "losange", AVOIR)
+		_marque(case, milieu + d / 2.0 - 14.0, 8, 20, "losange", AVOIR).name = id_case + "Losange"
 	elif not str(drapeaux.get("etoile", "")).is_empty():
 		var rond := D.rect(case, Rect2(milieu + d / 2.0 - 16.0, -2, 22, 22), ETOILE, 999)
 		rond.tooltip_text = str(drapeaux.etoile)
@@ -323,7 +335,7 @@ func _ranger_absences(parent: Node, terrain: Rect2, obstacles: Array = []) -> vo
 		var milieu: float = infos.milieu
 		var d: float = infos.d
 		var court := str(infos.texte)
-		var abrege := str({"SÉLECTION": "SÉL.", "SUSPENDU": "SUSP."}.get(court, court.replace(" SEM.", " S.")))
+		var abrege := _motif_court(court)
 		var origine := case.position / echelle
 		var sien := visages[cases.find(case)]
 		var posee := false

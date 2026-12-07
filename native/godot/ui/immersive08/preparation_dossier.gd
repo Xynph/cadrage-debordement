@@ -253,7 +253,7 @@ func _forme(section: Control, rectangle: Rect2) -> void:
 		var cote := int(recent[i].get("side", 0))
 		var detail := "%s · %s · %s" % [_etape(recent[i]), G.club_name(autre), "%s-%s" % [G.n(score[cote]), G.n(score[1 - cote])] if score.size() == 2 else ""]
 		if ouvrable:
-			var cible := _zone(panneau, C.reach_rect(Rect2(x, 34, 46, 46)), _ouvrir_club.bind(adversaire), "PreparationOpponentFormZone%d" % posees, detail)
+			var cible := _zone(panneau, C.reach_rect(Rect2(x - 3, 34, 52, 46)), _ouvrir_club.bind(adversaire), "PreparationOpponentFormZone%d" % posees, detail)
 			cible.add_theme_stylebox_override("hover", C.box(Color(Charte.IVOIRE, .14), Charte.IVOIRE, 999, 0))
 		var pastille := D.rect(panneau, Rect2(x, 34, 46, 46), Color(teinte, .18), 999)
 		pastille.name = "PreparationOpponentForm%d" % posees
