@@ -16,6 +16,7 @@ const StaffTable = preload("res://ui/staff_career_view.gd")
 const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const FenetreVisuelle = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const EntityLink = preload("res://ui/entity_link.gd")
+const VisageManager = preload("res://ui/visage_manager.gd")
 
 const W := 2248.0
 const CARTE_L := 1580.0
@@ -302,10 +303,19 @@ static func _noeud(app: Control, carte: Carte, e: Dictionary, pos: Vector2, d: f
 	if str(e.cle) == "manager":
 		var fond := D.rect(n, Rect2(0, 0, d, d), Charte.PANNEAU_3, int(d))
 		fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var icone := C.icon("people", int(d * .46), Charte.IVOIRE)
-		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		n.add_child(icone)
-		D.place(icone, Rect2(d * .27, d * .25, d * .46, d * .46))
+		# Visage choisi à la création (ui/visage_manager.gd) ; carrières d'avant : l'icône.
+		var visage := VisageManager.texture(app.model)
+		if visage != null:
+			var disque: Control = VisageManager.disque(visage, d, Color.TRANSPARENT, 0.0, "OrgaManagerVisage")
+			# Taille posée par D.place (unités de la carte mises à l'échelle), jamais par un minimum en unités brutes.
+			disque.custom_minimum_size = Vector2.ZERO
+			n.add_child(disque)
+			D.place(disque, Rect2(0, 0, d, d))
+		else:
+			var icone := C.icon("people", int(d * .46), Charte.IVOIRE)
+			icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			n.add_child(icone)
+			D.place(icone, Rect2(d * .27, d * .25, d * .46, d * .46))
 		var a := Anneau.new()
 		a.couleur = couleur
 		a.epais = 4.0 * C.density

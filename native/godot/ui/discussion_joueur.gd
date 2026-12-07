@@ -225,7 +225,7 @@ static func _gauche(app: Control, f: Control, zone: Rect2, d: Dictionary) -> voi
 	_courbe(f, Rect2(x0, y + 14, zone.size.x - 40, 180), d.forme)
 	# Lui et le coach : satisfaction, confiance, condition, minutes.
 	y += 244
-	_section(f, x0, y, "Lui et le coach", "heart", Pastilles.BLEU)
+	_section(f, x0, y, preload("res://ui/accord_manager.gd").a(app.model, "Lui et le coach", "Lui et la coach"), "heart", Pastilles.BLEU)
 	var rangee := C.h(18)
 	rangee.name = "DiscussionJauges"
 	var score := float(d.score) if (d.score is int or d.score is float) else 0.0

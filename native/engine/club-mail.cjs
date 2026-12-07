@@ -106,6 +106,8 @@ function factory() {
   // Type de blessure (données « blessures ») : parmi ceux dont la durée couvre l'indisponibilité, au poids de la ligne,
   // par empreinte stable du joueur et du jour (aucun tirage dans le flux de hasard du moteur).
   function injuryKind(p, s, d) {
+    // Protocole commotion en cours : la blessure est la commotion. Lignes de journal sans la marque amicauxJouables : comme alors.
+    if (globalThis.nativeAncienAmicaux !== true && p.commotion?.protocole && BL.types?.commotion) return 'commotion';
     const weeks = Number(p.injury) || 0, types = BL.types || {};
     const line = (BL.avants || []).some(w => fold(p.pos).includes(w)) ? 'avants' : 'arrieres';
     let pool = Object.entries(types).filter(([, t]) => weeks >= t.semaines[0] && weeks <= t.semaines[1] && (t.poids?.[line] ?? 1) > 0);
@@ -1126,7 +1128,8 @@ function factory() {
         dont_xv_type: titulaires > 0 ? `, dont ${titulaires} de ton XV type` : '',
         dont_titulaires_habituels: titulaires > 0 ? `, dont ${titulaires} ${titulaires === 1 ? 'titulaire habituel' : 'titulaires habituels'}` : '' };
     }
-    let corps = fill(m.contrats || !form.corpsBase ? form.corps : form.corpsBase, vars);
+    const modele = m.contrats || !form.corpsBase ? form.corps : form.corpsBase;
+    let corps = fill(typeof accordCourrier === 'function' ? accordCourrier(modele) : modele, vars);
     // Courrier en liste (mercato) : puces et titres vides retirés.
     // « 1er juillet » ne se coupe pas en fin de ligne (espace insécable).
     if (t.liste) corps = corps.split('\n').filter(l => l.trim() !== '•').join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/\b1er (?=\p{L})/gu, '1er ');
