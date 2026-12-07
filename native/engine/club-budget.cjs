@@ -1070,9 +1070,11 @@ function budgetBilletterieClub(c,statut=null){
   statut.ligues.forEach((d,j)=>{if(d===division){min=Math.min(min,statut.statuts[j]);max=Math.max(max,statut.statuts[j]);}});
   rep=max>min?(base-min)/(max-min):0.5;
  }
- return nativeClubBudget.billetterieAnnuelle({capacite,abonnes:nativeClubBudget.abonnesEstimes(capacite,base,String(c.abbr??c.name??c.id)),prix:budgetPrixReference(c,rep,division).base,receptions,demande:budgetDemande(c,rep,division)});
+ return nativeClubBudget.billetterieAnnuelle({capacite,abonnes:nativeClubBudget.abonnesEstimes(capacite,base,budgetCleAbonnes(c)),prix:budgetPrixReference(c,rep,division).base,receptions,demande:budgetDemande(c,rep,division)});
 }
 const budgetPolitique=c=>c.id===S.club&&S.v111to116&&typeof S.v111to116.price==='string'?S.v111to116.price:'equilibree';
+// Tirage des abonnés estimés : il suit le sigle. Le club 17, renommé le 07/12/2026, garde le tirage d'avant (même public).
+const budgetCleAbonnes=c=>c.abbr==='CAX'?'CCX':String(c.abbr??c.name??c.id);
 const budgetCapacite=c=>Number.isInteger(c.stadiumCapacity)&&c.stadiumCapacity>0?c.stadiumCapacity:typeof CDWorldStadiumCapacities!=='undefined'&&Number.isInteger(CDWorldStadiumCapacities[c.id])?CDWorldStadiumCapacities[c.id]:12000;
 const budgetAccueil=id=>typeof investAccueil==='function'?nativeClubInvestments.facteurAccueil(investAccueil(id)):1;
 // Prix de la saison du club du manager (choix de Léo du 23/11/2026) : S.billetterie = {version:1, saison, base, abonnement,
@@ -1140,7 +1142,7 @@ function budgetAffiche(c,f){
 // Abonnés : ceux du club (campagnes comprises) ou l'estimation par le stade et le rang, puis le prix de l'abonnement :
 // moins cher, il en attire plus (élasticité 0,5), plus cher, il en perd vite (2) ; au plus 90 % des places.
 function budgetAbonnes(c,capacite=budgetCapacite(c),prixAbonnement=null){
- const socle=c.id===S.club&&Number.isInteger(S.v111to116?.subscribers)?Math.min(capacite,S.v111to116.subscribers):nativeClubBudget.abonnesEstimes(capacite,c.base,String(c.abbr??c.name??c.id));
+ const socle=c.id===S.club&&Number.isInteger(S.v111to116?.subscribers)?Math.min(capacite,S.v111to116.subscribers):nativeClubBudget.abonnesEstimes(capacite,c.base,budgetCleAbonnes(c));
  const ref=budgetPrixReference(c).abonnement,prix=prixAbonnement??budgetPrixSaison(c).abonnement,r=prix/ref;
  const facteur=Math.max(0.4,Math.min(1.3,r<=1?r**-0.5:r**-2));
  return Math.min(Math.round(capacite*0.9),Math.round(socle*facteur));
