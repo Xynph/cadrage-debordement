@@ -369,9 +369,18 @@ function factory(){
  }
  // Avant la première clôture de semaine : mêmes statuts que ceux que l'initialisation donnera, sur une copie de surface
  // (initialize n'écrit que s.jiff). Lecture seule, sans tirage : l'état de la carrière ne bouge pas.
+ let previewed=null;
+ // Servi dans chaque réponse du moteur : l'initialisation des 6 000 joueurs (~75 ms) n'est refaite que si une de ses
+ // entrées change (sinon les clics du Bureau arrivent pendant que le moteur répond encore).
  function preview(s){
-  if(!s||active(s)||!frenchClubs(s).length)return s;
-  const view=Object.create(s);initialize(view);return view;
+  const french=!s||active(s)?[]:frenchClubs(s);
+  if(!french.length)return s;
+  let key=s.season+'/'+s.club+'/'+french.join();
+  const add=list=>{for(const p of list)key+=','+p.id+':'+p.age;};
+  for(const c of s.clubs){key+=';';add(c.players);add(academyOf(s,c.id));}
+  const view=Object.create(s);
+  if(previewed?.key===key)view.jiff=previewed.jiff;else{initialize(view);previewed={key,jiff:view.jiff};}
+  return view;
  }
  function project(s=state()){
   if(!s||!active(s))return {available:false,applies:false};
