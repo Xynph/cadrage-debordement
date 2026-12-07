@@ -137,6 +137,9 @@ test('club_preview : contrat, lecture seule, déterminisme et cohérence avec la
     }
     const effectif = new Set(model.squad.map(x => x.id));
     for (const role of ['leader', 'best', 'prospect']) assert.ok(effectif.has(p.faces[role].id), role + ' dans l’effectif du club ' + club);
+    // Même nom dans l'aperçu et dans la carrière créée (joueurs de la base renommés à la création, 07/12/2026).
+    const noms = new Map(model.squad.map(x => [x.id, x.name]));
+    for (const role of ['leader', 'best', 'prospect']) assert.equal(p.faces[role].name, noms.get(p.faces[role].id), role + ' : même nom dans l’aperçu et la carrière du club ' + club);
   }
 });
 

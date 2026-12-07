@@ -263,11 +263,12 @@ module.exports.nationDuClubRegistre = function nationDuClubRegistre(club) {
 };
 // Noms réservés du jeu de base (côté Node) : staff des registres et journalistes, que le pack remplace dans les textes.
 // Sources livrées avec le moteur (registres du staff, banque de la presse), présentes aussi dans la version portable.
-module.exports.reservesDeBase = function reservesDeBase() {
+// distDir : dossier dist du moteur (celui du worker) ; absent, le même choix par défaut que le worker.
+module.exports.reservesDeBase = function reservesDeBase(distDir) {
   const fs = require('node:fs'), staff = require('./staff.cjs'), presse = require('./press-identities.cjs');
   const noms = new Set(), registre = r => r.clubs.forEach(c => c.members.forEach(p => noms.add(p.name)));
   registre(staff.registry); registre(staff.worldRegistry);
   for (const f of fs.readdirSync(__dirname).filter(f => /^world-[a-z]+-staff-extension\.json$/.test(f)).sort()) registre(require('./' + f));
-  for (const j of presse.load().journalists.values()) noms.add(j.name);
+  for (const j of presse.load(distDir).journalists.values()) noms.add(j.name);
   return [...noms].sort();
 };
