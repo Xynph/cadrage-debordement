@@ -121,6 +121,9 @@ const EXTRAS := [
 	{"id": "effectif-contrats", "libelle": "Effectif · onglet Contrats", "type": "effectif_onglet", "onglet": 2},
 	{"id": "contrats-prolongation", "libelle": "Effectif · Contrats · prolongation d'un joueur", "type": "effectif_onglet", "onglet": 2, "ouvrir_prefixe": "ContractRenew_"},
 	{"id": "contrats-prolongation-fenetre", "libelle": "Effectif · Contrats · petite fenêtre de la prolongation", "type": "effectif_onglet", "onglet": 2, "ouvrir_prefixe": "ContractRenew_", "puis": ["NegoRole_rotation", "NegoLigneSalaireLien"]},
+	{"id": "contrats-prolongation-contre", "libelle": "Effectif · Contrats · prolongation après une contre-offre", "type": "effectif_onglet", "onglet": 2, "ouvrir_prefixe": "ContractRenew_", "enchainer": true, "puis": ["NegoRole_rotation", "@bas", "NegoSigner", "@rouvrir"]},
+	{"id": "contrats-prolongation-refus", "libelle": "Effectif · Contrats · prolongation close après trois refus", "type": "effectif_onglet", "onglet": 2, "ouvrir_prefixe": "ContractRenew_", "enchainer": true, "puis": ["NegoRole_rotation", "@bas", "NegoSigner", "@rouvrir", "@bas", "NegoSigner", "@rouvrir", "@bas", "NegoSigner", "@rouvrir"]},
+	{"id": "fiche-prolongation", "libelle": "Fiche joueur · Proposer une prolongation", "type": "joueur", "onglet": 3, "presser": "OfferRenewal"},
 	{"id": "contrats-fenetre-echeance", "libelle": "Effectif · Contrats · petite fenêtre des échéances", "type": "effectif_onglet", "onglet": 2, "ouvrir_prefixe": "ContractReviewBar_"},
 	{"id": "effectif-condition", "libelle": "Effectif · onglet Condition", "type": "effectif_onglet", "onglet": 1},
 	{"id": "effectif-poste", "libelle": "Effectif · liste classée au poste 12 (clic sur le maillot du XV)", "type": "effectif_onglet", "onglet": 0, "poste_xv": 12},
@@ -1027,7 +1030,7 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				Marche.ouvrir_precontrat(app, choisi)
 				app._render(false)
 				await stabiliser()
-				if app.find_child("PreContractRetour", true, false) == null: return {"statut": "echec", "note": "vue du pré-contrat absente"}
+				if app.find_child("PreContractCible", true, false) == null: return {"statut": "echec", "note": "vue du pré-contrat absente"}
 		"classements_page":
 			# Sous-pages de Classements (décision de Léo du 19/11/2026 : plus de petite fenêtre) : une rencontre du calendrier du club, les archives.
 			app.management_ui.erase("competition_page")
@@ -1368,12 +1371,27 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 				premier.pressed.emit()
 				await stabiliser()
 				await stabiliser()
+				# « enchainer » : toute la liste dans l'ordre ; « @rouvrir » attend la réponse du moteur puis rouvre la même prolongation.
+				var ouvreur := str(premier.name)
 				for nom_suite: String in ecran.get("puis", []):
+					if nom_suite == "@rouvrir":
+						while app.waiting: await process_frame
+						await stabiliser()
+						var de_nouveau := app.find_child(ouvreur, true, false) as Button
+						if de_nouveau != null: de_nouveau.pressed.emit()
+						await stabiliser()
+						continue
+					if nom_suite == "@bas":
+						# Offre franchement basse (60 % du montant affiché), tapée dans le champ du salaire.
+						var champ_bas := app.find_child("OfferSalary", true, false) as SpinBox
+						if champ_bas != null and champ_bas.editable: champ_bas.value = maxf(champ_bas.min_value, roundf(champ_bas.value * 0.06) * 10.0)
+						await stabiliser()
+						continue
 					var suite := app.find_child(nom_suite, true, false) as Button
 					if suite == null: continue
 					suite.pressed.emit()
 					await stabiliser()
-					break
+					if not ecran.get("enchainer", false): break
 		"onglet_cle":
 			app.management_ui[str(ecran.cle)] = str(ecran.onglet)
 			app._navigate(str(ecran.route))

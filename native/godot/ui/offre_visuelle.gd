@@ -54,7 +54,7 @@ static func hausse(val: Dictionary) -> int:
 	return roundi(float(val.propose) / 100.0) * 100 - roundi(float(val.actuel) / 100.0) * 100
 
 static func signe_salaire(valeur: int) -> String:
-	return ("+" if valeur >= 0 else "−") + G.salary_amount(absi(valeur))
+	return ("+" if valeur >= 0 else "−") + Salary.exact_amount(absi(valeur))
 
 ## Couleur de l'écart à la demande : au moins la demande vert, un peu en dessous orange, loin en dessous rouge.
 static func _couleur_ecart(val: Dictionary) -> Color:
@@ -135,10 +135,10 @@ static func _fenetre(toile: Control, id: String, titre: String, tuiles: Array, c
 
 static func _fenetre_salaire(toile: Control, val: Dictionary) -> void:
 	var tuiles: Array = []
-	if val.get("prolongation", false): tuiles.append([G.salary(val.actuel), "Actuel", Charte.IVOIRE, "lock"])
+	if val.get("prolongation", false): tuiles.append([Salary.exact(val.actuel), "Actuel", Charte.IVOIRE, "lock"])
 	tuiles.append_array([
-		[G.salary(val.demande), "Demande", Pieces.VERT, "money"],
-		[G.salary(val.propose), "Ta proposition", COULEUR_SALAIRE, "people"],
+		[Salary.exact(val.demande), "Demande", Pieces.VERT, "money"],
+		[Salary.exact(val.propose), "Ta proposition", COULEUR_SALAIRE, "people"],
 		[signe_salaire(int(val.ecart)), "Écart", _couleur_ecart(val), "check" if int(val.ecart) >= 0 else "warning"],
 	])
 	if val.get("prolongation", false): tuiles.append([signe_salaire(hausse(val)), "vs actuel", Pieces.VERT if hausse(val) <= 0 else Pieces.ORANGE, "renew"])
@@ -164,8 +164,8 @@ static func _fenetre_discussion(toile: Control, ctx: Dictionary, val: Dictionary
 	var tentatives: int = load("res://ui/contract_negotiation.gd").tentatives(ctx.quote) if ctx.get("quote") is Dictionary else int(negociation.get("attempts", 0))
 	_fenetre(toile, "OffreFenetreDiscussion", "La discussion", [
 		["%d / 3" % mini(3, tentatives + 1) if not _sur(ctx).is_empty() else "%d" % (tentatives + 1), "Proposition", COULEUR_SALAIRE, "renew"],
-		[G.salary(negociation.get("salary")) if contre else "—", "Contre-offre", Pieces.ORANGE, "mail"],
-		[G.salary(val.demande), "Demande", Pieces.VERT, "money"],
+		[Salary.exact(negociation.get("salary")) if contre else "—", "Contre-offre", Pieces.ORANGE, "mail"],
+		[Salary.exact(val.demande), "Demande", Pieces.VERT, "money"],
 	], COULEUR_SALAIRE)
 
 static func _fenetre_budget(toile: Control, val: Dictionary) -> void:
