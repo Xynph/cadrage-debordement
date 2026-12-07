@@ -60,7 +60,7 @@
     "neutre": [
      {"t":"D’accord. On verra."},
      {"t":"Si tu veux. Je vais réfléchir à tout ça."},
-     {"t":"Bon. On fera le point, alors.","car":"Exigeant"}
+     {"t":"Bon. Si tu le dis.","car":"Exigeant"}
     ],
     "mal": [
      {"t":"Très bien. Je peux y aller ?"},
