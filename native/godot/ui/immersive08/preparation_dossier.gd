@@ -186,7 +186,8 @@ func _a_faire(section: Control, rectangle: Rect2) -> void:
 		_icone(rond, 20, 37, 34, str(ICONES_REPERE.get(str(check.id), "info")), teinte)
 		var nom := D.text(panneau, centre, 168, str(REPERES.get(str(check.id), "REPÈRE")), 18, Charte.IVOIRE, 700, colonne, HORIZONTAL_ALIGNMENT_CENTER)
 		nom.name = "PreparationBriefingName_" + str(check.id)
-		var court := _repere_court(check).to_upper()
+		# « Jour J » est déjà le nom du repère : la pastille dit son état, comme dans la petite fenêtre.
+		var court := "À VOIR" if str(check.id) == "day" else _repere_court(check).to_upper()
 		if _largeur_pill(court, "", 16) > colonne - 4: court = "OK" if check.level == "info" else str({"selection":"INCOMPLÈTE", "ended":"CLOSE"}.get(str(check.id), "À VOIR"))
 		_pill(panneau, centre - _largeur_pill(court, "", 16) / 2.0, 200, court, teinte, "", "PreparationBriefingTitle_" + str(check.id), 16)
 		x += colonne
