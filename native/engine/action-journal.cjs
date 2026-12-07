@@ -25,6 +25,8 @@
 // offre d'office, réputation gardée en quittant son club) ; sans ce champ, règles d'avant (international-native.cjs).
 // "memoireClub":true : au passage de saison, ligne de la mémoire du club (S.memoireClub : bilan, capitaine, joueurs,
 // affluence ; memoire-club.cjs, 07/12/2026) ; sans ce champ, rien n'est écrit, comme avant.
+// "memoireJoueurs":true : joueurs passés au club (S.memoireJoueurs : identité, arrivées et départs avec montant du grand
+// livre, effectif et minutes de chaque saison ; memoire-joueurs.cjs, 07/12/2026) ; sans ce champ, rien n'est écrit, comme avant.
 // "amicauxJouables":true : amicaux du club disputés par le staff (score, fatigue, blessures, commotion, récupération d’été,
 // reprise.cjs) ; sans ce champ, l’amical reste un score au courrier, comme avant ce lot. La même marque type « commotion » la
 // blessure d’un joueur en protocole, tous matchs (club-mail.cjs) ; sans elle, type tiré comme avant.

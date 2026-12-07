@@ -1,0 +1,298 @@
+'use strict';
+// Mémoire des joueurs passés au club du manager (écrans Club > Histoire > Légendes et Anciens et recrues, 07/12/2026).
+// Contrats : docs/legendes-contrat.md (model.legendesClub) et docs/devenus-contrat.md (model.devenusClub), assemblés côté
+// worker (legendes-club.cjs, devenus-club.cjs) à partir de la projection clubLife.memoireJoueurs ci-dessous.
+//
+// Le jeu oublie ce qui disparaît : un joueur retraité quitte le Monde, un joueur parti n'a plus de lien avec le club, les
+// notes de match basculent à chaque saison. À partir de ce lot, le club garde :
+//  - l'identité de chaque joueur passé par son effectif (nom, poste, âge, visage : appearanceId et banque, nation d'un pack) ;
+//  - chaque arrivée et chaque départ (saison, semaine, montant réel lu dans le grand livre du club s'il existe, Niveau du
+//    joueur au moment du mouvement, origine ou motif, destination) ;
+//  - l'effectif de chaque saison terminée (minutes jouées pour le club, Niveau en fin de saison) et le nombre de matchs du
+//    club, pour le temps de jeu.
+// Relevés : après chaque commande qui peut toucher les clubs (worker, comme roleContrat) et au passage de saison
+// (advanceSeason : départs de fin de saison, retraites et fins de contrat, rattachés à la saison qui s'achève). Montants :
+// écritures nouvelles du grand livre (S.ledger) depuis le relevé précédent (« Indemnité de transfert », « Libération
+// anticipée », « Vente », « Signature », « Prime de pré-contrat » et leurs annulations), gardées en attente jusqu'au
+// mouvement du joueur du même nom. Rien n'est inventé : montant inconnu = null.
+//
+// Rejeu (action-journal.cjs) : une ligne de journal sans la marque `memoireJoueurs` (moteur d'avant) n'écrit rien
+// (nativeAncienMemoireJoueurs, worker.cjs). Aucune consommation de hasard, aucune autre écriture que S.memoireJoueurs.
+//
+// Sauvegarde (facultative, absente = rien d'enregistré) :
+//  S.memoireJoueurs = {version:1, debut, courant:{club, joueurs:[[id, niveau|null, finContrat|null]]}|null,
+//   fiches:{id:[nom, poste|null, âge|null, appearanceId|null, banque 1|2|null, nationCode|null]},
+//   mouvements:[[saison, club, sens 1|-1, id, semaine, montant|null, niveau|null, motif|null, destination|null]],
+//   saisons:[{saison, club, matchs, joueurs:[[id, minutes, niveau|null]]}],
+//   frais:[[nom, "A"|"S"|"D", montant, saison]], grand:[signature des 3 dernières écritures]}
+//  motif d'une arrivée : "transfert" | "libre" | "formation" | null ; d'un départ : "vente" | "finContrat" | "retraite" |
+//  "depart". destination d'un départ : index du club du Monde, -1 joueur libre, null retraité ou inconnu.
+// Taille : ≈ 60 à 90 ko de JSON après 20 saisons (tests/devenus-club.cjs la mesure sur 20 saisons simulées).
+// Projection : clubLife.memoireJoueurs = {club, saison, termine, debut, effectif:[[id, niveau, finContrat, saisonRetraite]],
+//  fiches:[[id, nom, poste, âge, appearanceId, banque, nationCode]], mouvements:[[saison, sens, id, semaine, montant, niveau,
+//  motif, destination]], saisons:[[saison, matchs, [[id, minutes, niveau]]]] (saison en cours provisoire en dernier),
+//  partis:[[id, club|-1|null, retraité, Niveau estimé|null]], carrieres:[[id, [[saison, matchs, essais, points]]]],
+//  dernierDomicile:{semaine, adversaire, pour, contre, affluence, dernier, minutes:[[id, minutes]]}|null} | null ; tuples seulement (la connaissance des joueurs et les portraits du
+// worker ne s'y appliquent pas : le Niveau d'un joueur des autres clubs y est déjà réduit à ce que sait le staff).
+const files=Object.freeze([]),commands=Object.freeze([]);
+function factory(){
+ const VERSION=1,MAX_FICHES=3000,MAX_MOUVEMENTS=4000,MAX_SAISONS=200,MAX_JOUEURS=150,MAX_FRAIS=40,MAX_TEXTE=180,MINUTES=3;
+ const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+ const int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
+ const texte=(x,vide=false)=>typeof x==='string'&&(vide||x.length>0)&&x.length<=MAX_TEXTE;
+ const cles=(o,permises)=>Object.keys(o).every(k=>permises.includes(k));
+ const check=(ok,msg)=>{if(!ok)throw Error('Mémoire des joueurs : '+msg+'.');};
+ const etat=()=>typeof S==='undefined'?null:S;
+ // Ligne de journal d'avant ce lot : rien n'est écrit (rejeu identique).
+ const ancien=()=>typeof nativeAncienMemoireJoueurs!=='undefined'&&nativeAncienMemoireJoueurs===true;
+ const monde=s=>typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s);
+ const roleClub=s=>s.national?.role?.club!==false;
+ const actif=s=>!!s&&monde(s)&&roleClub(s)&&Number.isSafeInteger(s.club)&&!!s.clubs?.[s.club];
+ const semaine=s=>int(s.worldMode?.week,0,1000)?s.worldMode.week:int(s.round,0,1000)?s.round:0;
+ const effectif=s=>(s.clubs?.[s.club]?.players||[]).filter(p=>p&&p.id!=null);
+ const niveau=p=>Number.isFinite(p?.rating)?Math.max(0,Math.min(100,Math.round(p.rating))):null;
+ const fin=p=>int(p?.contractEnd,0,1000)?p.contractEnd:null;
+ const MOTIFS_ARRIVEE=['transfert','libre','formation'],MOTIFS_DEPART=['vente','finContrat','retraite','depart'];
+
+ function fiche(p){
+  return [String(p.name||'').slice(0,MAX_TEXTE),typeof p.pos==='string'&&p.pos.length<=60?p.pos:null,int(p.age,0,120)?p.age:null,
+   typeof p.appearanceId==='string'&&p.appearanceId.length>0&&p.appearanceId.length<=MAX_TEXTE?p.appearanceId:null,
+   p.appearanceBankVersion===1||p.appearanceBankVersion===2?p.appearanceBankVersion:null,
+   typeof p.nationCode==='string'&&/^[A-Z]{2,4}$/.test(p.nationCode)?p.nationCode:null];
+ }
+ function poserFiche(m,p){
+  const id=String(p.id);
+  if(!Object.hasOwn(m.fiches,id)&&Object.keys(m.fiches).length>=MAX_FICHES)return;
+  m.fiches[id]=fiche(p);
+ }
+ function assurer(s){
+  if(!obj(s.memoireJoueurs)||s.memoireJoueurs.version!==VERSION)s.memoireJoueurs={version:VERSION,debut:s.season,courant:null,fiches:{},mouvements:[],saisons:[],frais:[],grand:[]};
+  return s.memoireJoueurs;
+ }
+
+ // Grand livre : écritures nouvelles depuis le relevé précédent (S.ledger, plus récente en tête, 100 au plus).
+ const signature=e=>(String(e?.title??'')+'|'+String(e?.amount??'')).slice(0,300);
+ function nouvellesEcritures(s,m){
+  const l=Array.isArray(s.ledger)?s.ledger:[],g=m.grand;
+  let n=l.length;
+  if(!g.length)n=l.length;
+  for(let i=0;i<l.length&&g.length;i++){
+   let ok=true;
+   for(let k=0;k<g.length&&ok&&i+k<l.length;k++)ok=signature(l[i+k])===g[k];
+   if(ok){n=i;break;}
+  }
+  m.grand=l.slice(0,3).map(signature);
+  return l.slice(0,n);
+ }
+ const FRAIS=[[/^Indemnité de transfert : (.+?) \(arrivée le /,'A'],[/^Libération anticipée(?: négociée)? : (.+)$/,'A'],[/^Signature : (.+)$/,'S'],
+  [/^Prime de pré-contrat : (.+)$/,'S'],[/^Vente(?: décidée par le président)? : (.+?)(?: \(départ le [^)]*\))?$/,'D']];
+ const ANNULATIONS=[[/^Indemnité rendue : (.+)$/,'A'],[/^Vente annulée : (.+)$/,'D'],[/^Prime de pré-contrat remboursée : (.+)$/,'S']];
+ function lireFrais(m,ecritures,saison){
+  // Plus ancienne d'abord.
+  for(let i=ecritures.length-1;i>=0;i--){
+   const e=ecritures[i],t=typeof e?.title==='string'?e.title:'',montant=Math.abs(Math.round(Number(e?.amount)||0));
+   let vu=false;
+   for(const [re,sens] of FRAIS){const r=re.exec(t);if(r){m.frais.push([r[1].slice(0,MAX_TEXTE),sens,Math.min(montant,1e9),saison]);vu=true;break;}}
+   if(vu)continue;
+   for(const [re,sens] of ANNULATIONS){const r=re.exec(t);if(r){const k=m.frais.findLastIndex(f=>f[0]===r[1]&&f[1]===sens);if(k>=0)m.frais.splice(k,1);break;}}
+  }
+  m.frais=m.frais.filter(f=>f[3]>=saison-1).slice(-MAX_FRAIS);
+ }
+ function prendre(m,nom,sens){
+  const k=m.frais.findLastIndex(f=>f[0]===nom&&f[1]===sens);
+  if(k<0)return null;
+  const montant=m.frais[k][2];m.frais.splice(k,1);return montant;
+ }
+ // Où est chaque joueur du Monde (club, libre) ; retraités connus du centre de développement.
+ function lieux(s){
+  const ou=new Map();
+  (s.clubs||[]).forEach((c,i)=>{for(const p of c?.players||[])if(p&&p.id!=null)ou.set(String(p.id),{club:i,p});});
+  for(const p of [...(s.economy?.freeAgents||[]),...(Array.isArray(s.market)?s.market:[])])if(p&&p.id!=null&&!ou.has(String(p.id)))ou.set(String(p.id),{club:-1,p});
+  return ou;
+ }
+ const retraites=s=>new Set((s.development?.retired||[]).map(r=>String(r?.id)));
+ function pousser(m,ligne){m.mouvements.push(ligne);if(m.mouvements.length>MAX_MOUVEMENTS)m.mouvements.splice(0,m.mouvements.length-MAX_MOUVEMENTS);}
+
+ // Relevé : effectif du club comparé au précédent. `bord` : saison qui s'achève (départs du passage de saison).
+ function observer(s,bord=null){
+  if(!actif(s)||ancien())return false;
+  const m=assurer(s);
+  const ecritures=m.courant?nouvellesEcritures(s,m):(m.grand=(Array.isArray(s.ledger)?s.ledger:[]).slice(0,3).map(signature),[]);
+  if(ecritures.length)lireFrais(m,ecritures,s.season);
+  const joueurs=effectif(s),actuel=joueurs.map(p=>[String(p.id),niveau(p),fin(p)]);
+  // Premier relevé ou nouveau club du manager : point de départ, aucun mouvement inventé.
+  if(!m.courant||m.courant.club!==s.club){
+   for(const p of joueurs)poserFiche(m,p);
+   m.courant={club:s.club,joueurs:actuel};
+   return true;
+  }
+  const avant=new Map(m.courant.joueurs.map(j=>[j[0],j])),ici=new Set(actuel.map(j=>j[0]));
+  const w=semaine(s);
+  for(const p of joueurs){
+   const id=String(p.id);
+   if(avant.has(id))continue;
+   poserFiche(m,p);
+   let montant=prendre(m,String(p.name||''),'A'),motif=montant!==null?'transfert':null;
+   if(motif===null){const libre=prendre(m,String(p.name||''),'S');if(libre!==null){montant=0;motif='libre';}}
+   if(motif===null&&(/^(academy|youth)-/.test(id)||p.trainingOrigin?.clubId===s.club)){montant=0;motif='formation';}
+   pousser(m,[s.season,s.club,1,id,w,montant,niveau(p),motif,null]);
+  }
+  let ou=null,partis=null;
+  for(const [id,j] of avant){
+   if(ici.has(id))continue;
+   ou??=lieux(s);partis??=retraites(s);
+   const lieu=ou.get(id)??null,saison=bord??s.season,nom=lieu?String(lieu.p.name||''):m.fiches[id]?.[0]??'';
+   if(lieu)poserFiche(m,lieu.p);
+   let montant=null,motif;
+   if(!lieu||partis.has(id))motif='retraite';
+   else{montant=prendre(m,nom,'D');motif=montant!==null?'vente':j[2]!==null&&j[2]<=saison?'finContrat':'depart';}
+   if(motif==='finContrat')montant=0;
+   pousser(m,[saison,s.club,-1,id,w,montant,j[1],motif,motif==='retraite'?null:lieu.club]);
+  }
+  m.courant.joueurs=actuel;
+  return true;
+ }
+ // Matchs du club dans l'historique de la saison (toutes compétitions, comme la mémoire du club).
+ function matchsDuClub(s,club){
+  let n=0;for(const r of Array.isArray(s.history)?s.history:[])if(Array.isArray(r?.pair)&&r.pair.includes(club)&&Array.isArray(r.score))n++;
+  return Math.min(n,500);
+ }
+ // Minutes de chaque joueur pour le club cette saison (détail des notes de match, matchs du club du manager seulement).
+ function minutesSaison(s){
+  const out=new Map(),st=s.matchNotes;
+  if(!obj(st)||st.saison!==s.season||!obj(st.detail))return out;
+  for(const [id,lignes] of Object.entries(st.detail)){
+   if(!Array.isArray(lignes))continue;
+   let t=0;for(const r of lignes)if(Array.isArray(r))t+=Math.max(0,Number(r[MINUTES])|0);
+   if(t>0)out.set(id,Math.min(t,100000));
+  }
+  return out;
+ }
+ function ligneSaison(s){
+  const minutes=minutesSaison(s),out=[];
+  for(const p of effectif(s)){const id=String(p.id);out.push([id,minutes.get(id)||0,niveau(p)]);minutes.delete(id);}
+  // Joueurs partis en cours de saison : leurs minutes restent ; leur Niveau au départ est celui du mouvement.
+  for(const [id,t] of minutes)out.push([id,t,null]);
+  return {saison:s.season,club:s.club,matchs:matchsDuClub(s,s.club),joueurs:out.slice(0,MAX_JOUEURS)};
+ }
+ function noterSaison(s,ligne){
+  const m=assurer(s);
+  const saisons=m.saisons.filter(x=>!(x.saison===ligne.saison&&x.club===ligne.club));
+  saisons.push(ligne);saisons.sort((a,b)=>a.saison-b.saison||a.club-b.club);
+  m.saisons=saisons.slice(-MAX_SAISONS);
+ }
+
+ // Ce que le staff sait du Niveau d'un joueur des autres clubs : milieu de la dernière fourchette observée (jamais la
+ // vraie valeur, player-knowledge.cjs) ; jamais observé = inconnu.
+ function estimations(s){
+  const out=new Map();
+  for(const bloc of Array.isArray(s.playerKnowledge?.records)?s.playerKnowledge.records:[])for(const r of Array.isArray(bloc)?bloc:[])
+   if(Array.isArray(r)&&typeof r[0]==='string'&&Number.isFinite(r[7])&&Number.isFinite(r[8]))out.set(r[0],Math.round((r[7]+r[8])/2));
+  return out;
+ }
+ // Saison de retraite annoncée par le jeu (« Retraite prévue à l'issue de la saison », dist/development.js), sans écrire.
+ const saisonRetraite=(s,p)=>int(p?.dev?.retireAge,17,99)&&int(p?.age,0,120)?s.season+Math.max(0,p.dev.retireAge-p.age-1):null;
+ // Dernier match à domicile joué cette saison et s'il en reste un au calendrier.
+ function dernierDomicile(s){
+  const club=s.club;let dernier=null;
+  for(const r of Array.isArray(s.history)?s.history:[])if(Array.isArray(r?.pair)&&r.pair[0]===club&&r.neutral!==true&&Array.isArray(r.score))dernier=r;
+  if(!dernier)return null;
+  const joues=new Set((s.history||[]).map(r=>r?.fixtureId));
+  const reste=(s.worldMode?.fixtures||[]).some(f=>f&&f.homeId===club&&f.neutral!==true&&!joues.has(f.id));
+  return {semaine:int(dernier.week,0,1000)?dernier.week:null,adversaire:Number.isSafeInteger(dernier.pair[1])?dernier.pair[1]:null,
+   pour:Number(dernier.score[0])|0,contre:Number(dernier.score[1])|0,affluence:int(dernier.affluence,0,1e6)?dernier.affluence:null,dernier:!reste};
+ }
+ function project(){
+  const s=etat();
+  if(!actif(s))return null;
+  const m=obj(s.memoireJoueurs)&&s.memoireJoueurs.version===VERSION?s.memoireJoueurs:null,club=s.club;
+  const joueurs=effectif(s);
+  const eff=joueurs.map(p=>[String(p.id),niveau(p),fin(p),saisonRetraite(s,p)]);
+  const mouvements=(m?.mouvements||[]).filter(x=>x[1]===club).map(x=>[x[0],x[2],x[3],x[4],x[5],x[6],x[7],x[8]]);
+  const saisons=(m?.saisons||[]).filter(l=>l.club===club&&l.saison<s.season).map(l=>[l.saison,l.matchs,l.joueurs]);
+  const courante=ligneSaison(s);
+  saisons.push([s.season,courante.matchs,courante.joueurs]);
+  // Identités : joueur encore dans le Monde = ses données du jour ; sinon la fiche gardée.
+  const ids=new Set(eff.map(e=>e[0]));
+  for(const x of mouvements)ids.add(x[2]);
+  for(const l of saisons)for(const j of l[2])ids.add(j[0]);
+  const ou=lieux(s),partis=retraites(s),connus=estimations(s);
+  const fiches=[];
+  for(const id of ids){
+   const lieu=ou.get(id),f=lieu?fiche(lieu.p):m?.fiches?.[id];
+   if(f)fiches.push([id,...f]);
+  }
+  // Où sont les joueurs partis : club, libre, retraité ; Niveau tel que le staff le connaît.
+  const ici=new Set(eff.map(e=>e[0])),partisIds=new Set(mouvements.filter(x=>x[1]===-1).map(x=>x[2]));
+  const lieuxPartis=[];
+  for(const id of partisIds){
+   if(ici.has(id))continue;
+   const lieu=ou.get(id),retraite=!lieu||partis.has(id);
+   lieuxPartis.push([id,retraite?null:lieu.club,retraite,retraite?null:connus.get(id)??null]);
+  }
+  // Joueurs qui partent en fin de saison (retraite annoncée ou fin de contrat) : saison par saison pour le club (mémoire du
+  // club, saison en cours comprise) et minutes du dernier match à domicile.
+  const sortants=eff.filter(e=>e[3]===s.season||e[2]!==null&&e[2]<=s.season),carrieres=[];
+  if(sortants.length){
+   const lignes=obj(s.memoireClub)&&Array.isArray(s.memoireClub.saisons)?s.memoireClub.saisons.filter(l=>l.club===club&&l.saison<s.season):[];
+   let courant=null;
+   try{const d=nativeSystems.domain('memoireClub');courant=d&&typeof d.releve==='function'?d.releve(s):null;}catch(e){courant=null;}
+   const toutes=[...lignes,...(courant?[courant]:[])];
+   for(const e of sortants){
+    const parSaison=[];
+    for(const l of toutes){const j=(l.joueurs||[]).find(x=>x[0]===e[0]);if(j)parSaison.push([l.saison,j[2],j[3],j[4]]);}
+    carrieres.push([e[0],parSaison]);
+   }
+  }
+  const dom=dernierDomicile(s);
+  if(dom){
+   const st=s.matchNotes,detail=obj(st)&&st.saison===s.season&&obj(st.detail)?st.detail:{};
+   dom.minutes=sortants.map(e=>{
+    const l=(Array.isArray(detail[e[0]])?detail[e[0]]:[]).findLast(r=>Array.isArray(r)&&r[0]===dom.semaine&&r[1]===dom.adversaire);
+    return [e[0],l?Math.max(0,Number(l[MINUTES])|0):0];
+   });
+  }
+  return {club,saison:s.season,termine:s.phase==='ended',debut:m?.debut??null,effectif:eff,fiches,mouvements,saisons,partis:lieuxPartis,carrieres,dernierDomicile:dom};
+ }
+ function validate(s){
+  if(!s||s.memoireJoueurs===undefined)return true;
+  const m=s.memoireJoueurs,nbClubs=(s.clubs?.length??1)-1;
+  check(obj(m)&&m.version===VERSION&&cles(m,['version','debut','courant','fiches','mouvements','saisons','frais','grand'])&&int(m.debut,1,s.season),'état invalide');
+  const c=m.courant;
+  check(c===null||obj(c)&&cles(c,['club','joueurs'])&&int(c.club,0,nbClubs)&&Array.isArray(c.joueurs)&&c.joueurs.length<=400
+   &&c.joueurs.every(j=>Array.isArray(j)&&j.length===3&&texte(j[0])&&(j[1]===null||int(j[1],0,100))&&(j[2]===null||int(j[2],0,1000))),'effectif suivi invalide');
+  check(obj(m.fiches)&&Object.keys(m.fiches).length<=MAX_FICHES&&Object.entries(m.fiches).every(([id,f])=>texte(id)&&Array.isArray(f)&&f.length===6&&texte(f[0],true)
+   &&(f[1]===null||typeof f[1]==='string'&&f[1].length<=60)&&(f[2]===null||int(f[2],0,120))&&(f[3]===null||texte(f[3]))&&[null,1,2].includes(f[4])&&(f[5]===null||typeof f[5]==='string'&&/^[A-Z]{2,4}$/.test(f[5]))),'fiches invalides');
+  check(Array.isArray(m.mouvements)&&m.mouvements.length<=MAX_MOUVEMENTS&&m.mouvements.every(x=>Array.isArray(x)&&x.length===9&&int(x[0],1,s.season)&&int(x[1],0,nbClubs)&&(x[2]===1||x[2]===-1)
+   &&texte(x[3])&&int(x[4],0,1000)&&(x[5]===null||int(x[5],0,1e9))&&(x[6]===null||int(x[6],0,100))
+   &&(x[2]===1?x[7]===null||MOTIFS_ARRIVEE.includes(x[7]):MOTIFS_DEPART.includes(x[7]))&&(x[8]===null||x[2]===-1&&int(x[8],-1,nbClubs))),'mouvements invalides');
+  check(Array.isArray(m.saisons)&&m.saisons.length<=MAX_SAISONS,'saisons invalides');
+  let avant=0;const vues=new Set();
+  for(const l of m.saisons){
+   check(obj(l)&&cles(l,['saison','club','matchs','joueurs'])&&int(l.saison,1,s.season-1)&&int(l.club,0,nbClubs)&&int(l.matchs,0,500)&&l.saison>=avant&&!vues.has(l.saison+':'+l.club),'saison invalide');
+   avant=l.saison;vues.add(l.saison+':'+l.club);
+   check(Array.isArray(l.joueurs)&&l.joueurs.length<=MAX_JOUEURS&&new Set(l.joueurs.map(j=>j?.[0])).size===l.joueurs.length
+    &&l.joueurs.every(j=>Array.isArray(j)&&j.length===3&&texte(j[0])&&int(j[1],0,100000)&&(j[2]===null||int(j[2],0,100))),'joueurs d’une saison invalides');
+  }
+  check(Array.isArray(m.frais)&&m.frais.length<=MAX_FRAIS&&m.frais.every(f=>Array.isArray(f)&&f.length===4&&texte(f[0],true)&&['A','S','D'].includes(f[1])&&int(f[2],0,1e9)&&int(f[3],0,s.season)),'montants en attente invalides');
+  check(Array.isArray(m.grand)&&m.grand.length<=3&&m.grand.every(g=>typeof g==='string'&&g.length<=300),'repère du grand livre invalide');
+  return true;
+ }
+ // Passage de saison : relevé et effectif de fin de saison avant, départs de l'intersaison après (rattachés à la saison
+ // qui s'achève), écrits seulement si le passage a bien eu lieu.
+ function installHooks(){
+  if(typeof advanceSeason!=='function'||advanceSeason.__memoireJoueurs)return true;
+  const original=advanceSeason;
+  const wrapped=function(){
+   const s=etat();let ligne=null;
+   if(s&&!ancien()&&s.phase==='ended'&&!s.live&&actif(s)){try{observer(s);for(const p of effectif(s))poserFiche(s.memoireJoueurs,p);ligne=ligneSaison(s);}catch(e){ligne=null;}}
+   const prior=s?.season,result=original.apply(this,arguments),t=etat();
+   if(ligne&&t&&t.season===prior+1){noterSaison(t,ligne);observer(t,prior);}
+   return result;
+  };
+  Object.assign(wrapped,original);wrapped.__memoireJoueurs=true;advanceSeason=wrapped;
+  return true;
+ }
+ return {project,validate,execute(){throw Error('Aucune commande de la mémoire des joueurs.');},installHooks,observe(){return observer(etat());},observer,ligneSaison};
+}
+module.exports={files,commands,factory};
