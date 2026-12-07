@@ -10,6 +10,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
+const Salary = preload("res://ui/salary_display.gd")
 
 ## Couleurs par défaut (fond sombre « Ton offre ») ; palette : remplacements.
 const DEFAUT := {"fond": Color("0b1517"), "trait": Color(0.949, 0.925, 0.863, 0.12), "survol": Color(0.949, 0.925, 0.863, 0.06),
@@ -22,6 +23,47 @@ static func pas_suivant(v: int, sens: int, bornes: Dictionary, zero: bool, mult:
 	if zero and v <= 0: return mn if sens > 0 else 0
 	if zero and sens < 0 and v <= mn: return 0
 	return clampi(v + sens * int(bornes.pas) * maxi(1, mult), mn, mx)
+
+## Salaire affiché au mois ou à l'année (`unite` de salary_display.gd, demande de Léo du 07/12/2026) : la valeur reste
+## hebdomadaire (celle du moteur), le montant écrit, les − / + et la saisie suivent l'unité affichée. "" ou "weekly" : aucun
+## changement d'unité.
+static func facteur(unite: String) -> float:
+	return 1.0 if unite.is_empty() else Salary.factor(unite)
+
+## Cran affiché des − / + : le pas du moteur converti, ramené à un chiffre rond (1, 2 ou 5 × 10^n) : 100 €/sem., 500 €/mois,
+## 5 000 €/an.
+static func pas_affiche(bornes: Dictionary, unite: String) -> int:
+	var brut := float(bornes.pas) * facteur(unite)
+	var dix := pow(10.0, floorf(log(maxf(1.0, brut)) / log(10.0)))
+	for m: float in [1.0, 2.0, 5.0, 10.0]:
+		if brut <= m * dix * 1.25: return maxi(1, roundi(m * dix))
+	return maxi(1, roundi(10.0 * dix))
+
+## Montant affiché d'une valeur hebdomadaire : celui qui part au moteur (salary_display.exact_value).
+static func affiche(v: int, unite: String) -> float:
+	return float(v) if unite.is_empty() else Salary.exact_value(float(v), unite)
+
+## Pas suivant dans l'unité affichée : le montant affiché va au cran rond suivant (ou précédent), puis redevient hebdomadaire
+## (borné) ; jamais deux fois la même valeur.
+static func pas_suivant_unite(v: int, sens: int, bornes: Dictionary, zero: bool, unite: String, mult: int = 1) -> int:
+	var f := facteur(unite)
+	if is_equal_approx(f, 1.0): return pas_suivant(v, sens, bornes, zero, mult)
+	if zero and v <= 0: return int(bornes.min) if sens > 0 else 0
+	if zero and sens < 0 and v <= int(bornes.min): return 0
+	var p := float(pas_affiche(bornes, unite))
+	var aff := affiche(v, unite)
+	var cible := ((floorf(aff / p + .001) + 1.0) if sens > 0 else (ceilf(aff / p - .001) - 1.0)) * p + sens * (maxi(1, mult) - 1) * p
+	var w := clampi(roundi(cible / f), int(bornes.min), int(bornes.max))
+	if w == v: w = clampi(v + sens, int(bornes.min), int(bornes.max))
+	return w
+
+## Saisie dans l'unité affichée : le nombre lu (comme lire_saisie, bornes converties) redevient hebdomadaire, borné.
+static func lire_saisie_unite(texte: String, bornes: Dictionary, pas_saisie: int, zero: bool, unite: String) -> int:
+	var f := facteur(unite)
+	if is_equal_approx(f, 1.0): return lire_saisie(texte, bornes, pas_saisie, zero)
+	var aff := lire_saisie(texte, {"min": floori(float(bornes.min) * f), "max": ceili(float(bornes.max) * f), "pas": 1}, 1, zero)
+	if aff <= 0: return aff
+	return clampi(roundi(float(aff) / f), int(bornes.min), int(bornes.max))
 
 ## Montant saisi : chiffres seuls (espaces et « € » ignorés), borné et ramené au pas de saisie depuis le minimum ; -1 si
 ## la saisie n'est pas un nombre. `zero` : 0 = « Sans ».
@@ -40,12 +82,13 @@ static func lire_saisie(texte: String, bornes: Dictionary, pas_saisie: int, zero
 
 ## Réglage d'un montant (salaire, prime, clause) : − / + (maintien : de plus en plus vite), clic sur le montant = saisie.
 ## La valeur vit dans `etat[cle]` ; relâcher ou valider redessine la page (le devis du moteur suit).
-static func poser(app: Control, parent: Control, zone: Rect2, id: String, etat: Dictionary, cle: String, bornes: Dictionary, couleur: Color, formater: Callable, zero: bool, pas_saisie: int, palette: Dictionary = {}) -> Panel:
+static func poser(app: Control, parent: Control, zone: Rect2, id: String, etat: Dictionary, cle: String, bornes: Dictionary, couleur: Color, formater: Callable, zero: bool, pas_saisie: int, palette: Dictionary = {}, unite: String = "") -> Panel:
 	var P := DEFAUT.merged(palette, true)
 	var fond := D.rect(parent, zone, Color.TRANSPARENT, Charte.RAYON_CARTE, P.trait)
 	fond.name = id
 	fond.set_meta("valeur", int(etat[cle]))
 	fond.set_meta("bornes", bornes)
+	fond.set_meta("unite", unite)
 	var b := 64.0
 	var valeur_l := T.chiffre(fond, zone.size.x / 2.0, zone.size.y / 2.0 + 13, str(formater.call(int(etat[cle]))), couleur, 34, zone.size.x - 2.0 * b - 12.0, HORIZONTAL_ALIGNMENT_CENTER)
 	valeur_l.name = id + "_montant"
@@ -63,7 +106,7 @@ static func poser(app: Control, parent: Control, zone: Rect2, id: String, etat: 
 		var ref := {}
 		var action := func() -> void:
 			var porteur_bouton: Button = ref.get("bouton")
-			if porteur_bouton == null or int(porteur_bouton.get_meta("repete", 0)) == 0: appliquer.call(pas_suivant(int(etat[cle]), sens, bornes, zero))
+			if porteur_bouton == null or int(porteur_bouton.get_meta("repete", 0)) == 0: appliquer.call(pas_suivant_unite(int(etat[cle]), sens, bornes, zero, unite))
 			if porteur_bouton != null: porteur_bouton.set_meta("repete", 0)
 			redessiner.call()
 		var bouton := Pieces.rendre_cliquable(porte, Vector2(b, zone.size.y), action, id + ("_moins" if sens < 0 else "_plus"), "Moins" if sens < 0 else "Plus", "", Charte.RAYON_CARTE)
@@ -79,23 +122,24 @@ static func poser(app: Control, parent: Control, zone: Rect2, id: String, etat: 
 		minuteur.timeout.connect(func() -> void:
 			var n := int(bouton.get_meta("repete", 0)) + 1
 			bouton.set_meta("repete", n)
-			appliquer.call(pas_suivant(int(etat[cle]), sens, bornes, zero, 1 if n < 12 else 5 if n < 30 else 20))
+			appliquer.call(pas_suivant_unite(int(etat[cle]), sens, bornes, zero, unite, 1 if n < 12 else 5 if n < 30 else 20))
 			minuteur.wait_time = maxf(0.03, 0.14 * pow(0.88, float(n))))
 	var zone_valeur := Rect2(b, 0, zone.size.x - 2.0 * b, zone.size.y)
 	var porteur := Control.new()
 	porteur.name = id + "_valeur_zone"
 	fond.add_child(porteur)
 	D.place(porteur, zone_valeur)
-	Pieces.rendre_cliquable(porteur, zone_valeur.size, func() -> void: _saisie(fond, zone_valeur, id, etat, cle, bornes, pas_saisie, zero, appliquer, redessiner, valeur_l, P), id + "_valeur", "Saisir le montant", "", Charte.RAYON_CARTE)
+	Pieces.rendre_cliquable(porteur, zone_valeur.size, func() -> void: _saisie(fond, zone_valeur, id, etat, cle, bornes, pas_saisie, zero, appliquer, redessiner, valeur_l, P, unite), id + "_valeur", "Saisir le montant", "", Charte.RAYON_CARTE)
 	return fond
 
 ## Saisie directe d'un montant : Entrée valide (borné, ramené au pas), Échap ou clic ailleurs annule sans quitter l'écran ;
 ## une saisie qui n'est pas un nombre reste ouverte, contour rouge.
-static func _saisie(fond: Control, zone: Rect2, id: String, etat: Dictionary, cle: String, bornes: Dictionary, pas_saisie: int, zero: bool, appliquer: Callable, redessiner: Callable, valeur_l: Label, P: Dictionary) -> void:
+static func _saisie(fond: Control, zone: Rect2, id: String, etat: Dictionary, cle: String, bornes: Dictionary, pas_saisie: int, zero: bool, appliquer: Callable, redessiner: Callable, valeur_l: Label, P: Dictionary, unite: String = "") -> void:
 	if fond.get_node_or_null(id + "_saisie") != null: return
 	var champ := LineEdit.new()
 	champ.name = id + "_saisie"
-	champ.text = str(int(etat[cle])) if int(etat[cle]) > 0 else ""
+	# Montant de départ dans l'unité affichée (celui qui est écrit), sans séparateur.
+	champ.text = ("%.0f" % affiche(int(etat[cle]), unite)) if int(etat[cle]) > 0 else ""
 	champ.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	champ.add_theme_font_size_override("font_size", C.font_px(30))
 	champ.add_theme_color_override("font_color", P.texte)
@@ -109,7 +153,7 @@ static func _saisie(fond: Control, zone: Rect2, id: String, etat: Dictionary, cl
 		if is_instance_valid(champ): champ.queue_free()
 		if is_instance_valid(valeur_l): valeur_l.visible = true
 	champ.text_submitted.connect(func(texte: String) -> void:
-		var v := lire_saisie(texte, bornes, pas_saisie, zero)
+		var v := lire_saisie_unite(texte, bornes, pas_saisie, zero, unite)
 		if v < 0:
 			champ.set_meta("invalide", true)
 			var rouge := C.box(P.fond, P.ferme, Charte.RAYON_CARTE, 8)

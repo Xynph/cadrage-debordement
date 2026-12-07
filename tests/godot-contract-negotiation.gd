@@ -252,7 +252,7 @@ func demande_exacte_premier_clic(deja: String) -> void:
 		if avec_raccourci and avec_duree: bouton = await offre_prete(attendu, int(voulue.get("saisons",0)))
 		var envoi: Dictionary = bouton.get_meta("envoi",{}) if bouton != null else {}
 		var etiquette := visible_node("Transfert_contrat_demande_salaire") as Label
-		check(bouton != null and not voulue.is_empty() and int(envoi.get("salaire",-1)) == attendu and int(envoi.get("saisons",-1)) == int(voulue.get("saisons",0)) and etiquette != null and etiquette.text.contains(Salary.amount(attendu)),"DEMANDE de %s : affichée et envoyée à %d € (%s)" % [pid, attendu, JSON.stringify(envoi)])
+		check(bouton != null and not voulue.is_empty() and int(envoi.get("salaire",-1)) == attendu and int(envoi.get("saisons",-1)) == int(voulue.get("saisons",0)) and etiquette != null and etiquette.text.contains(Salary.exact_amount(attendu)),"DEMANDE de %s : affichée et envoyée à %d € (%s)" % [pid, attendu, JSON.stringify(envoi)])
 		if bouton == null: continue
 		bouton.pressed.emit()
 		for essai in 30:
@@ -351,7 +351,7 @@ func run() -> void:
 	var promis_c: bool = await role_choisi(promis)
 	check(str(T.charge_libre(app,id).get("role","")) == promis and promis_c and ouvert_c,"Contre-offre : le rôle promis reste promis")
 	var demande_label := visible_node("Transfert_contrat_demande_salaire") as Label
-	check(demande_label != null and demande_label.text.contains(Salary.amount(counter.get("salaire",0))),"Contre-offre retrouvée après snapshot")
+	check(demande_label != null and demande_label.text.contains(Salary.exact_amount(counter.get("salaire",0))),"Contre-offre retrouvée après snapshot")
 	check(int(a.get("propositions",{}).get("n",0))==1,"Numéro réellement enregistré")
 	check((await discussion_contrat(0)).begins_with("1"),"Prochaine tentative : 2 (une faite)")
 	var allumee := false

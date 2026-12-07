@@ -234,7 +234,17 @@ static func fil(app: Control, parent: Control, zone: Rect2, echanges: Array, ctx
 		var qui := ""
 		if nous: qui = ("Notre offre · tour %d" % tour) if semaine and kind == "offre" else ("Notre offre au club" if kind == "offre" else "Notre surenchère" if kind == "rival" else "Nous")
 		else: qui = str(r.get("nom", "—")) if annonce_rival else (str(ctx.get("nom_club", "")) if not str(ctx.get("nom_club", "")).is_empty() else "—") if de == "club" else str(ctx.get("nom_agent", "Agent"))
-		T.texte(bulle, 16, 26, "%s · %s" % [T.date_courte(e.get("jour")), qui], COULEURS.texte_2, 16, largeur - 32, HORIZONTAL_ALIGNMENT_LEFT, 600).name = "Transfert_commun_fil_qui_%d" % i
+		# L'agent parle (image B) : sa réplique courte en tête de bulle, la date en petit ; club et nos offres : date · qui.
+		var replique := replique_agent(e, echanges[i - 1] if i > 0 else {}) if de == "agent" else ""
+		if replique.is_empty():
+			T.texte(bulle, 16, 26, "%s · %s" % [T.date_courte(e.get("jour")), qui], COULEURS.texte_2, 16, largeur - 32, HORIZONTAL_ALIGNMENT_LEFT, 600).name = "Transfert_commun_fil_qui_%d" % i
+		else:
+			var dit := T.texte(bulle, 16, 28, replique, COULEURS.texte, 19, largeur * .62, HORIZONTAL_ALIGNMENT_LEFT, 700)
+			dit.name = "Transfert_commun_fil_qui_%d" % i
+			dit.set_meta("replique", replique)
+			dit.tooltip_text = "%s · %s" % [T.date_courte(e.get("jour")), qui]
+			dit.mouse_filter = Control.MOUSE_FILTER_PASS
+			T.texte(bulle, 16 + minf(largeur * .62, Kit.largeur(replique, 19)) + 12, 27, T.date_courte(e.get("jour")), COULEURS.texte_3, 15, 120, HORIZONTAL_ALIGNMENT_LEFT, 600)
 		var couleur: Color = COULEURS.texte
 		if not nous and kind in ["contre", "demande"]: couleur = COULEURS.demande
 		if kind in ["accord", "signature"]: couleur = COULEURS.accord
@@ -274,7 +284,9 @@ static func _bulle_sujet(fil: Control, zone: Rect2, sujet: Dictionary, ctx: Dict
 	var bulle := D.rect(fil, zone, COULEURS.agent_bulle, Charte.RAYON_CARTE, Color(COULEURS.demande, .45))
 	bulle.name = "Transfert_contrat_sujet_bulle"
 	bulle.mouse_filter = Control.MOUSE_FILTER_PASS
-	T.legende(bulle, 16, 26, str(sujet.get("titre", "")), zone.size.x - 32).add_theme_color_override("font_color", COULEURS.demande)
+	# Ce que dit l'agent (« Mon client demande », « Pas en dessous. », « Quel rôle pour lui ? »), puis ses chiffres.
+	var phrase := T.texte(bulle, 16, 28, str(sujet.get("titre", "")), COULEURS.texte, 19, zone.size.x - 32, HORIZONTAL_ALIGNMENT_LEFT, 700)
+	phrase.name = "Transfert_contrat_sujet_phrase"
 	var x := 16.0
 	for piece: Array in pieces:
 		# [mot, couleur, forme, id, bulle, sorte] : sorte « chiffre » (montant, saisons en grand), « mot » (texte court) ou
@@ -294,6 +306,23 @@ static func _bulle_sujet(fil: Control, zone: Rect2, sujet: Dictionary, ctx: Dict
 			x += T.pastille(bulle, x, 40, str(piece[0]), piece[1], str(piece[2]), str(piece[3]), Callable(), str(piece[4]) if piece.size() > 4 else "") + 10.0
 	var lien: Callable = sujet.get("lien", Callable())
 	if lien.is_valid(): lien.call(bulle)
+
+## Réplique courte de l'agent pour un échange du moteur (jamais un fait inventé) : contre-demande après une offre jugée trop
+## basse (« Trop juste. ») ou sous son minimum (« Pas en dessous. ») ; rupture (« On arrête là. », « Non. » d'abord si notre
+## offre était jugée insultante) ; joueur parti chez le rival (« Il signe ailleurs. ») ; accord ; offre d'un rival annoncée.
+## `avant` : l'échange précédent (notre offre, le plus souvent).
+static func replique_agent(e: Dictionary, avant: Dictionary) -> String:
+	var kind := str(e.get("kind", ""))
+	var verdict_avant: Variant = avant.get("verdict") if str(avant.get("de", "")) == "nous" else null
+	match kind:
+		"contre": return "Trop juste." if verdict_avant == "contre" else "Pas en dessous."
+		"refus":
+			if str(avant.get("kind", "")) == "rival": return "Il signe ailleurs."
+			return "Non. On arrête là." if verdict_avant == "non" else "On arrête là."
+		"accord": return "Marché conclu."
+		"rival": return "Un autre club offre plus."
+		"demande": return "Pas en dessous."
+	return ""
 
 ## Verdict d'un échange (mêmes mots que le fil du kit) : {mot, teinte, forme} ou {}.
 static func _verdict(e: Dictionary, nous: bool, kind: String) -> Dictionary:

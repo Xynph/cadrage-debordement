@@ -141,7 +141,8 @@ func composer(hebdo: int) -> void:
 	await process_frame
 	var champ := app.root_content.find_child("Transfert_contrat_salaire_saisie",true,false) as LineEdit
 	if champ == null: return
-	champ.text = str(hebdo)
+	# Saisie dans l'unité affichée (07/12/2026) : le joueur tape le montant tel qu'il le lit (mois, an), pas l'hebdomadaire.
+	champ.text = "%.0f" % Salary.exact_value(float(hebdo))
 	champ.text_submitted.emit(champ.text)
 	await engine_idle()
 	var une := app.root_content.find_child("Transfert_contrat_duree_1Lien",true,false) as Button
@@ -149,6 +150,18 @@ func composer(hebdo: int) -> void:
 	for essai in 20:
 		await engine_idle()
 		if envoi() != null and int(envoi().get_meta("saisons",0)) == 1: break
+## Montant tapé au réglage du salaire tel que le joueur le lit dans l'unité choisie.
+const Reglage = preload("res://ui/immersive08/reglage_montant.gd")
+func saisir_affiche(hebdo: int) -> void:
+	var valeur := app.root_content.find_child("Transfert_contrat_salaire_valeur",true,false) as Button
+	if valeur == null: return
+	valeur.pressed.emit()
+	await process_frame
+	var champ := app.root_content.find_child("Transfert_contrat_salaire_saisie",true,false) as LineEdit
+	if champ == null: return
+	champ.text = "%.0f" % Salary.exact_value(float(hebdo))
+	champ.text_submitted.emit(champ.text)
+	await engine_idle()
 ## Montant entier, sans décimales (espaces de milliers permis).
 func is_valid_amount(texte: String) -> bool:
 	var chiffres := texte.replace(" ","").replace(" ","").replace(" ","").replace("€","").strip_edges()
@@ -231,7 +244,7 @@ func run() -> void:
 		var carte := reglage_salaire()
 		var montant := montant_salaire()
 		check(montant != null and is_valid_amount(montant.text),"Vrai formulaire sans décimales "+unit+" : "+(montant.text if montant != null else "—"))
-		check(montant != null and carte != null and montant.text == Salary.amount(int(carte.get_meta("valeur",0))),"Vrai formulaire en centaines "+unit)
+		check(montant != null and carte != null and montant.text == Salary.exact_amount(int(carte.get_meta("valeur",0))),"Montant affiché = montant envoyé "+unit)
 		# Accord de Léo via le directeur, 30/11 : plus de champ prérempli ; la case de sa demande (colonne « DEMANDE », durée
 		# voulue) porte EXACTEMENT le salaire hebdomadaire du moteur (demande du devis, jamais sous finance.salaryFloor) et
 		# l'affiche dans l'unité choisie.
@@ -252,7 +265,22 @@ func run() -> void:
 			await engine_idle()
 			if reglage_salaire() != null and int(reglage_salaire().get_meta("valeur",0)) == source: break
 		var montant_source := montant_salaire()
-		check(not demande_moteur.is_empty() and salaire_raccourci == source and montant_source != null and int(reglage_salaire().get_meta("valeur",0)) == source and montant_source.text == Salary.amount(source),"Formulaire inchangé conserve source exacte "+unit+" (%d €/sem. ; raccourci %s ; réglage %s)" % [source, str(salaire_raccourci) if salaire_raccourci >= 0 else "absent", str(reglage_salaire().get_meta("valeur",-1)) if reglage_salaire() != null else "absent"])
+		check(not demande_moteur.is_empty() and salaire_raccourci == source and montant_source != null and int(reglage_salaire().get_meta("valeur",0)) == source and montant_source.text == Salary.exact_amount(source),"Formulaire inchangé conserve source exacte "+unit+" (%d €/sem. ; raccourci %s ; réglage %s)" % [source, str(salaire_raccourci) if salaire_raccourci >= 0 else "absent", str(reglage_salaire().get_meta("valeur",-1)) if reglage_salaire() != null else "absent"])
+		# Saisie et − / + dans l'unité affichée (07/12/2026) : le montant tapé se lit dans l'unité choisie et redevient exactement
+		# le même hebdomadaire ; « + » passe au cran suivant de l'unité (100 €/sem. ; 500 €/mois et 5 000 €/an, chiffres ronds).
+		var cible_hebdo := source + 137
+		await saisir_affiche(cible_hebdo)
+		var regle := reglage_salaire()
+		check(regle != null and int(regle.get_meta("valeur",0)) == cible_hebdo and montant_salaire() != null and montant_salaire().text == Salary.exact_amount(cible_hebdo),"Saisie lue dans l'unité "+unit+" (%d €/sem. tapé « %s », réglé %s)" % [cible_hebdo, "%.0f" % Salary.exact_value(float(cible_hebdo)), str(regle.get_meta("valeur",-1)) if regle != null else "absent"])
+		var pas_unite := Reglage.pas_affiche(regle.get_meta("bornes",{}) if regle != null else {"pas":100}, unit)
+		var plus := app.root_content.find_child("Transfert_contrat_salaire_plus",true,false) as Button
+		var avec_plus := plus != null
+		if avec_plus: plus.pressed.emit()
+		await engine_idle()
+		var apres := int(reglage_salaire().get_meta("valeur",0)) if reglage_salaire() != null else -1
+		var affiche_apres := Salary.exact_value(float(apres))
+		var cran_ok := apres == cible_hebdo + 100 if unit == "weekly" else (apres > cible_hebdo and is_zero_approx(fmod(affiche_apres, float(pas_unite))) and affiche_apres - Salary.exact_value(float(cible_hebdo)) <= pas_unite)
+		check(avec_plus and cran_ok and montant_salaire() != null and montant_salaire().text == Salary.exact_amount(apres),"« + » dans l'unité "+unit+" : %s → %s (cran %d, écrit « %s »)" % [Salary.exact_amount(cible_hebdo), Salary.exact_amount(apres), pas_unite, montant_salaire().text if montant_salaire() != null else "—"])
 		await capture("offre-salaire-"+unit+"-1440")
 		Pages.fermer(app);await settle()
 		check(FileAccess.get_sha256(profile)==before,"Annuler formulaire ne modifie pas carrière "+unit)
@@ -269,12 +297,12 @@ func run() -> void:
 	check(not p_bas.is_empty() and hebdo_moteur == int(p_bas[0]),"Palier bas réglé (%d €/sem.)" % hebdo_moteur)
 	var montant_case := montant_salaire()
 	var affiche := montant_case.text.replace(" ","").replace(" ","").replace(" ","").replace("€","").strip_edges() if montant_case != null else ""
-	check(hebdo_moteur > 0 and affiche.is_valid_int() and int(affiche) == int(snappedf(float(hebdo_moteur)*52.0/12.0,100.0)),"Montant moteur exact sans édition en mensuel (%d €/sem. → %s)" % [hebdo_moteur, montant_case.text if montant_case != null else "—"])
+	check(hebdo_moteur > 0 and affiche.is_valid_int() and int(affiche) == int(Salary.exact_value(float(hebdo_moteur))) and roundi(float(affiche) * 12.0 / 52.0) == hebdo_moteur,"Montant moteur exact sans édition en mensuel, affiché = envoyé (%d €/sem. → %s)" % [hebdo_moteur, montant_case.text if montant_case != null else "—"])
 	var periode: Node = app.root_content.find_child("Transfert_contrat_grille",true,false)
 	check(periode != null and " | ".join(texts(periode)).to_lower().contains("mois"),"Saisie dans unité choisie")
 	var montant_bas := montant_salaire()
 	check(montant_bas != null and is_valid_amount(montant_bas.text),"Vrai formulaire sans décimales monthly commande réelle")
-	check(montant_bas != null and montant_bas.text == Salary.amount(int(basse.get_meta("valeur",0))),"Vrai formulaire en centaines monthly contre-offre")
+	check(montant_bas != null and montant_bas.text == Salary.exact_amount(int(basse.get_meta("valeur",0))),"Montant affiché = montant envoyé monthly contre-offre")
 	var cash: Variant=app.model.finance.cash
 	var roster_count: int=app.model.squad.size()
 	check(FileAccess.get_sha256(profile)==before,"Modifier saisie mensuelle sans débit ni écriture")

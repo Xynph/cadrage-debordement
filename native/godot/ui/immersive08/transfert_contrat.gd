@@ -21,6 +21,7 @@ const Agent = preload("res://ui/agent_joueur.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
 const Reglage = preload("res://ui/immersive08/reglage_montant.gd")
 const Dc = preload("res://ui/immersive08/discussion_contrat.gd")
+const Salary = preload("res://ui/salary_display.gd")
 
 const K := Dc.COULEURS
 const ROLE_COULEUR := {"titulaire": Color("5cb0f0"), "rotation": Color("b08cff"), "espoir": Color("4fd0c8"), "appoint": Color("abb7b1")}
@@ -29,13 +30,60 @@ const MOT_REFUS := {"match": "Match en cours", "calendrier": "Marché fermé", "
 	"caisse": "Trésorerie", "budget": "Hors budget", "retraite": "Fin de carrière", "role": "Rôle refusé"}
 const ICONE_REFUS := {"match": "clock", "calendrier": "lock", "ferme": "lock", "places": "people", "caisse": "money", "budget": "shield", "retraite": "hourglass", "role": "flag"}
 
-## Gabarit (unités du cadre 2248 × 1000) : discussion à gauche, récapitulatif à droite.
-const DISCUSSION := Rect2(24, 8, 1640, 900)
-const RECAP := Rect2(1680, 8, 544, 900)
+## Gabarit (unités du cadre, 2248 de large) : discussion à gauche, récapitulatif à droite. La hauteur suit la place visible
+## du corps de page (image B : fil et récapitulatif jusqu'en bas), 1000 au moins ; la barre « Ta réplique » garde sa hauteur,
+## le fil prend le reste.
 const Y_SUJETS := 166.0
 const FIL_Y := 228.0
-const FIL_H := 404.0
-const BARRE_Y := 646.0
+const H_BARRE := 254.0
+## Marge laissée sous le cadre (unités), pour ne jamais faire défiler la page.
+const MARGE_BAS := 20.0
+const H_MAX := 1500.0
+static var hauteur_cadre := T.HAUTEUR
+
+static func discussion() -> Rect2:
+	return Rect2(24, 8, 1640, hauteur_cadre - 100.0)
+
+static func recap_zone() -> Rect2:
+	return Rect2(1680, 8, 544, hauteur_cadre - 100.0)
+
+static func barre_y() -> float:
+	return discussion().size.y - H_BARRE
+
+## Hauteur mesurée pour cette taille d'écran (après la première image), sinon 1000.
+static func hauteur_memorisee(app: Control) -> float:
+	var memo: Variant = app.get_meta("transfert_contrat_hauteur", {})
+	var ecran := app.get_viewport().get_visible_rect().size if app.get_viewport() != null else Vector2.ZERO
+	if memo is Dictionary and (memo as Dictionary).get("ecran") == ecran: return float(memo.h)
+	return T.HAUTEUR
+
+## Après la première image : place visible sous le cadre (bas du corps de page défilant). Une hauteur nouvelle est gardée pour
+## cette taille d'écran et la page est redessinée une fois.
+static func _mesurer(app: Control, cadre: Control, h: float) -> void:
+	var arbre := cadre.get_tree() if cadre.is_inside_tree() else app.get_tree()
+	if arbre == null: return
+	var cadre_id := cadre.get_instance_id()
+	arbre.process_frame.connect(func() -> void:
+		var c := instance_from_id(cadre_id) as Control
+		if c == null or not c.is_inside_tree() or not is_instance_valid(app): return
+		var vue: Variant = app.get("body_scroll")
+		if not vue is ScrollContainer or not (vue as Control).is_inside_tree() or (vue as Control).size.y <= 0: return
+		var echelle := c.get_global_transform().get_scale().y * C.density
+		if echelle <= 0.0: return
+		var libre := ((vue as Control).get_global_rect().end.y - c.get_global_rect().end.y) / echelle - MARGE_BAS
+		var nouvelle := clampf(floorf(h + libre), T.HAUTEUR, H_MAX)
+		var ecran := app.get_viewport().get_visible_rect().size
+		app.set_meta("transfert_contrat_hauteur", {"ecran": ecran, "h": nouvelle})
+		if absf(nouvelle - h) > 4.0 and not app.waiting: app._render(), CONNECT_ONE_SHOT)
+
+## Page et toile du Recrutement à la hauteur du cadre (sinon le bas sortirait de la zone de la page).
+static func _agrandir_page(cadre: Control) -> void:
+	var page := cadre.get_parent() as Control
+	if page == null: return
+	var besoin := (146.0 + hauteur_cadre) * C.density
+	if page.size.y < besoin: page.size.y = besoin
+	var toile := page.get_parent() as Control
+	if toile != null and toile.custom_minimum_size.y < besoin: toile.custom_minimum_size.y = besoin
 
 # --- Données ---------------------------------------------------------------------------------------------------------------
 
@@ -207,15 +255,18 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var ag := Agent.de_joueur(app, player_id)
 	var devis_nom: Dictionary = d if not d.is_empty() else T.cache(app).dernier.get("contrat|" + id, {})
 	var nom_agent := str(devis_nom.get("agent", {}).get("nom", ag.get("nom", "Agent"))) if devis_nom.get("agent") is Dictionary else str(ag.get("nom", "Agent"))
-	D.place(cadre, Rect2(0, 146, T.LARGEUR, T.HAUTEUR))
+	hauteur_cadre = hauteur_memorisee(app)
+	D.place(cadre, Rect2(0, 146, T.LARGEUR, hauteur_cadre))
+	_agrandir_page(cadre)
+	_mesurer(app, cadre, hauteur_cadre)
 	titre.text = "CONTRAT AVEC L’AGENT"
 	T.frise(cadre.get_parent() as Control, T.ETAPES_LIBRE if libre else T.ETAPES_ACHAT, 1 if libre else 3)
 	var reaction := str(a.get("reaction", "")) if a.get("reaction") != null else ""
 	if statut == "perdu": reaction = ""
 	var prop: Dictionary = a.get("propositions", d.get("propositions", {"n": 0, "max": 3})) if a.get("propositions") is Dictionary or d.get("propositions") is Dictionary else {"n": 0, "max": 3}
 	# --- Discussion (gauche) ---
-	var M := Dc.panneau(cadre, DISCUSSION, "Transfert_contrat_discussion")
-	var W := DISCUSSION.size.x
+	var M := Dc.panneau(cadre, discussion(), "Transfert_contrat_discussion")
+	var W := discussion().size.x
 	var fiche_visage: Dictionary = ag if not ag.is_empty() else {"id": "agent-de-" + player_id, "nom": nom_agent, "age": 47}
 	var vue_agent: Variant = T.personne(app, player_id).get("agent")
 	var relation: Array = []
@@ -239,8 +290,8 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		[G.salary(voulue.get("salaire", 0)) if not voulue.is_empty() else "—", "Demande", Pieces.ORANGE, "money"]]})
 	var echanges: Array = a.get("echanges", []) if a.get("echanges") is Array else []
 	var ctx := {"nom_agent": nom_agent, "visage": fiche_visage, "nom_club": str(club.get("nom", "")), "club_id": a.get("clubId"), "reaction": reaction, "rival": T.rival_de(a)}
-	Dc.fil(app, M, Rect2(24, FIL_Y, W - 48, FIL_H), echanges, ctx, _replique_agent(cadre, d, a, voulue, proposee, str(c.sujet), r_info) if discussion_ouverte else {})
-	var barre := Rect2(24, BARRE_Y, W - 48, DISCUSSION.size.y - BARRE_Y - 16)
+	Dc.fil(app, M, Rect2(24, FIL_Y, W - 48, barre_y() - FIL_Y - 14.0), echanges, ctx, _replique_agent(cadre, d, a, voulue, proposee, str(c.sujet), r_info, str(cond.get("role", ""))) if discussion_ouverte else {})
+	var barre := Rect2(24, barre_y(), W - 48, discussion().size.y - barre_y() - 16)
 	var etat_page := {}
 	if discussion_ouverte:
 		etat_page = _replique(app, cadre, M, barre, a, d, bool(lu.frais), c, player_id, libre, prop, voulue, r_info, offre)
@@ -260,6 +311,10 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var gauche := T.pied(app, cadre, "contrat", func(): Pages.retour(app), abandon, "Se retirer" if en_lice else "Abandonner")
 	if (etape >= 4 or statut == "conclu") and statut not in ["perdu", "abandonne"]:
 		T.action(cadre, Rect2(gauche - 340, T.PIED_Y, 320, 52), "Accord à signer →", "Transfert_contrat_suite", func(): T.ouvrir_affaire(app, a), true)
+	# Pied posé par le kit sous un cadre de 1000 : il suit le bas du cadre.
+	for nom: String in ["Transfert_contrat_retour", "Transfert_contrat_abandonner", "Transfert_contrat_suite"]:
+		var b := cadre.get_node_or_null(nom) as Control
+		if b != null: b.position.y += C.px(hauteur_cadre - T.HAUTEUR)
 	var refus: Array = d.get("refus", []) if d.get("refus") is Array else []
 	cadre.set_meta("page", {"etape": "contrat", "joueur": player_id, "sujet": str(c.sujet), "salaire": int(c.salaire), "duree": int(c.duree), "envoi": bool(etat_page.get("envoi", false)),
 		"reaction": reaction, "statut": statut, "libre": libre, "affaire": id, "rival": str(T.rival_de(a).get("statut", "")),
@@ -278,7 +333,7 @@ static func _sujets(libre: bool, offre: Dictionary) -> Array:
 
 ## Réplique de l'agent sur le sujet choisi : seulement ce que le jeu sait de sa demande (salaire et saisons demandés, rôle
 ## attendu, rôles refusés) ; {} quand il n'a rien dit sur ce sujet (prime, clause).
-static func _replique_agent(cadre: Control, d: Dictionary, a: Dictionary, voulue: Dictionary, proposee: Dictionary, sujet: String, r_info: Dictionary) -> Dictionary:
+static func _replique_agent(cadre: Control, d: Dictionary, a: Dictionary, voulue: Dictionary, proposee: Dictionary, sujet: String, r_info: Dictionary, cond_role: String = "") -> Dictionary:
 	if sujet in ["salaire", "duree"]:
 		if voulue.is_empty(): return {}
 		var saisons := int(voulue.get("saisons", 0))
@@ -296,10 +351,13 @@ static func _replique_agent(cadre: Control, d: Dictionary, a: Dictionary, voulue
 				["%d" % saisons if saisons > 0 else "—", "Saisons voulues", Pieces.VIOLET, "calendar"],
 				["%d à %d" % [int(saisons_possibles.front()), int(saisons_possibles.back())] if saisons_possibles.size() > 1 else "%d" % int(saisons_possibles.front()) if not saisons_possibles.is_empty() else "—", "Possibles", Pieces.VERT, "people"],
 				[str(proposee.get("saisons", "—")) if not proposee.is_empty() else "—", "Ta proposition", Pieces.BLEU, "flag"]], Pieces.BLEU)
-		return {"titre": "Sa demande", "lien": lien, "pieces": [
-			[G.salary(salaire_demande), K.demande, "", "Transfert_contrat_demande_salaire", "", "chiffre"],
+		# Ce que dit l'agent : sa demande d'ouverture (devis), ou son minimum après une contre-demande (« Pas en dessous »).
+		var contre := (a.get("agent", {}) as Dictionary).get("demande") is Dictionary if a.get("agent") is Dictionary else false
+		return {"titre": "Pas en dessous." if contre else "Mon client demande", "lien": lien, "pieces": [
+			[Salary.exact(salaire_demande), K.demande, "", "Transfert_contrat_demande_salaire", "", "chiffre"],
+			["sur", K.texte_2, "", "", "", "mot"],
 			["%d" % saisons, K.texte, "", "Transfert_contrat_demande_saisons", "", "chiffre"],
-			["saison%s" % ("s" if saisons > 1 else ""), K.texte_2, "", "", "", "mot"]]}
+			["saison%s." % ("s" if saisons > 1 else ""), K.texte_2, "", "", "", "mot"]]}
 	if sujet == "role":
 		var Role: Script = load("res://ui/role_contrat.gd")
 		var pieces: Array = []
@@ -308,8 +366,12 @@ static func _replique_agent(cadre: Control, d: Dictionary, a: Dictionary, voulue
 		for role: String in Role.ROLES:
 			var info: Dictionary = (r_info.liste as Dictionary).get(role, {})
 			if not str(info.get("refus", "")).is_empty(): pieces.append([str(Role.libelle(role)), Pieces.ROUGE, "glyphe:×", "Transfert_contrat_sujet_role_refus_" + role, str(info.refus)])
-		if pieces.is_empty(): return {}
-		return {"titre": "Rôle attendu" if not attendu.is_empty() else "Rôle", "pieces": pieces}
+		# Réplique de l'agent : la question tant qu'aucun rôle n'est promis ; sinon le rôle promis face au rôle attendu.
+		var promis := str(cond_role)
+		var phrase := "Quel rôle pour lui ?"
+		if not promis.is_empty():
+			phrase = "Il espérait mieux." if not attendu.is_empty() and int(Role.rang(promis)) > int(Role.rang(attendu)) else "Ça lui va."
+		return {"titre": phrase, "pieces": pieces}
 	return {}
 
 ## Action d'un bouton de réglage : la valeur choisie, puis la page redessinée (le devis du moteur suit).
@@ -358,7 +420,8 @@ static func _replique(app: Control, cadre: Control, M: Control, zone: Rect2, a: 
 
 static func _carte_salaire(app: Control, barre: Control, zone: Rect2, d: Dictionary, c: Dictionary, bs: Dictionary, sl: Dictionary, accueil: Dictionary, financier: Array, voulue: Dictionary, choisie: bool, redessiner: Callable) -> void:
 	var carte := Dc.carte(barre, zone, "Salaire " + G.salary_period(true), "money", K.salaire, choisie, "Transfert_contrat_carte_salaire")
-	var reglage := Reglage.poser(app, carte, Rect2(20, 64, 380, 72), "Transfert_contrat_salaire", c, "salaire", bs, K.salaire, func(v: int) -> String: return G.salary_amount(v), false, 1, K)
+	# Montant écrit = montant envoyé, dans l'unité choisie par le joueur (semaine, mois, an) ; − / + et saisie aussi.
+	var reglage := Reglage.poser(app, carte, Rect2(20, 64, 380, 72), "Transfert_contrat_salaire", c, "salaire", bs, K.salaire, func(v: int) -> String: return Salary.exact_amount(v), false, 1, K, Salary.period)
 	reglage.set_meta("accueil", str(accueil.get(str(c.duree), "")) if not accueil.is_empty() else "")
 	var xa := 420.0
 	var ya := 64.0 + 19.0
@@ -372,12 +435,14 @@ static func _carte_salaire(app: Control, barre: Control, zone: Rect2, d: Diction
 		T.pastille_accueil(carte, xa, ya, str(accueil[str(c.duree)]), "Transfert_contrat_accueil")
 	else:
 		T.pastille(carte, xa, ya, "…", Charte.IVOIRE_3, "clock", "Transfert_contrat_accueil_attente")
-	# Raccourcis : reprendre sa demande (exacte) ; conseil du recruteur (palier le plus proche de 88 % de sa demande).
+	# Raccourcis : reprendre sa demande (exacte) ; ouverture du recruteur (palier le plus proche de 88 % de sa demande, la
+	# même ouverture que l'ancienne offre guidée : offre_guidee.gd). Ce n'est pas une offre que l'agent accepterait : son
+	# estimation est celle du réglage (Mal parti le plus souvent), d'où le mot « Ouverture » et non plus « Conseil ».
 	var paliers: Array = d.get("paliers", []) if d.get("paliers") is Array else []
 	if voulue.is_empty() or paliers.is_empty(): return
 	var y := 152.0
 	var reprise := clampi(montant_case({"salaire": int((paliers.back() as Dictionary).get("salaire", 0))}, voulue, true), int(bs.min), int(bs.max))
-	var mot_d := "Demande " + G.salary_amount(reprise)
+	var mot_d := "Demande " + Salary.exact_amount(reprise)
 	var ld := Kit.largeur(mot_d, 19) + 64.0
 	var pd := Dc.choix(carte, Rect2(20, y, ld, 40), mot_d, K.demande, int(c.salaire) == reprise, "Transfert_contrat_demande_colonne", _regler(c, "salaire", reprise, redessiner), true, "", "arrow", 19)
 	pd.set_meta("salaire", reprise)
@@ -386,7 +451,7 @@ static func _carte_salaire(app: Control, barre: Control, zone: Rect2, d: Diction
 	for pal: Variant in paliers:
 		if pal is Dictionary and absf(float(pal.get("salaire", 0)) - cible) < absf(float(meilleur.get("salaire", 0)) - cible): meilleur = pal
 	var conseil := clampi(int(meilleur.get("salaire", 0)), int(bs.min), int(bs.max))
-	var mot_c := "Conseil " + G.salary_amount(conseil)
+	var mot_c := "Ouverture " + Salary.exact_amount(conseil)
 	var lc := Kit.largeur(mot_c, 19) + 64.0
 	var pc := Dc.choix(carte, Rect2(20 + ld + 12, y, lc, 40), mot_c, K.conseil, int(c.salaire) == conseil, "Transfert_contrat_conseil_salaire", _regler(c, "salaire", conseil, redessiner), true, "", "target", 19)
 	pc.set_meta("conseil", true)
@@ -485,8 +550,8 @@ static func _carte_clause(app: Control, barre: Control, zone: Rect2, c: Dictiona
 # --- Récapitulatif du contrat ---------------------------------------------------------------------------------------------
 
 static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, frais: bool, c: Dictionary, player_id: String, libre: bool, statut: String, etape: int, en_lice: bool, ouvert: bool, prop: Dictionary, voulue: Dictionary, proposee: Dictionary, cond: Dictionary, offre: Dictionary, choisir: Callable, etat_page: Dictionary) -> void:
-	var R := Dc.panneau(cadre, RECAP, "Transfert_contrat_recap")
-	var W := RECAP.size.x
+	var R := Dc.panneau(cadre, recap_zone(), "Transfert_contrat_recap")
+	var W := recap_zone().size.x
 	var nous: Dictionary = app.model.get("club", {}) if app.model.get("club") is Dictionary else {}
 	T.ecusson(app, R, Rect2(20, 22, 56, 56), nous.get("id"), str(nous.get("name", "")))
 	var n := int(prop.get("n", 0))
@@ -512,7 +577,7 @@ static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, f
 	if libre:
 		var role := str(cond.get("role", ""))
 		lignes.append({"cle": "role", "titre": "Rôle promis", "icone": "flag", "couleur": ROLE_COULEUR.get(role, K.role), "valeur": str(Role.libelle(role)) if not role.is_empty() else "—", "actif": ouvert})
-	lignes.append({"cle": "salaire", "titre": "Salaire " + G.salary_period(true), "icone": "money", "couleur": K.salaire, "valeur": G.salary_amount(salaire) if salaire > 0 else "—", "actif": ouvert,
+	lignes.append({"cle": "salaire", "titre": "Salaire " + G.salary_period(true), "icone": "money", "couleur": K.salaire, "valeur": Salary.exact_amount(salaire) if salaire > 0 else "—", "actif": ouvert,
 		"pastille": [T.MOT_ACCUEIL.get(accueil, ""), T.COULEUR_ACCUEIL.get(accueil, Charte.IVOIRE_2), T.FORME_ACCUEIL.get(accueil, "")] if ouvert and not accueil.is_empty() else []})
 	lignes.append({"cle": "duree", "titre": "Durée", "icone": "calendar", "couleur": K.duree, "valeur": ("%d saison%s" % [duree, "s" if duree > 1 else ""]) if duree > 0 else "—", "actif": ouvert})
 	if libre and ouvert:
@@ -539,7 +604,7 @@ static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, f
 	else: envoi["id"] = id
 	var possible := bool(etat_page.get("envoi", false))
 	var resume := "%s · %d saison%s" % [G.salary(int(c.salaire)), int(c.duree), "s" if int(c.duree) > 1 else ""]
-	var bouton := Dc.envoyer(R, Rect2(16, RECAP.size.y - 92, W - 32, 76), possible, func() -> void: T.envoyer(app, "affaire_contrat", envoi), resume)
+	var bouton := Dc.envoyer(R, Rect2(16, recap_zone().size.y - 92, W - 32, 76), possible, func() -> void: T.envoyer(app, "affaire_contrat", envoi), resume)
 	bouton.set_meta("envoi", envoi.duplicate())
 	bouton.set_meta("salaire", int(c.salaire))
 	bouton.set_meta("saisons", int(c.duree))
@@ -605,7 +670,7 @@ static func _masse(app: Control, cadre: Control, parent: Control, zone: Rect2, d
 		D.rect(barre, Rect2(0, 0, L * .6, 8), Pieces.VIOLET, Charte.RAYON_PILULE)
 		T.pastille(fond, zone.size.x - 16 - Pieces.largeur_pastille("Pas de plafond", "shield"), 14, "Pas de plafond", Pieces.VERT, "shield", "Transfert_contrat_masse_marge")
 	if offre > 0:
-		var ajout := "▲ " + G.salary_amount(offre)
+		var ajout := "▲ " + Salary.exact_amount(offre)
 		T.texte(fond, zone.size.x - 16, 104, ajout, K.indemnite, 17, L * .5, HORIZONTAL_ALIGNMENT_RIGHT, 700).name = "Transfert_contrat_masse_ajout"
 	Dc.lien_fenetre(cadre, fond, Rect2(0, 0, zone.size.x, zone.size.y), "Transfert_contrat_masse", "Masse salariale " + G.salary_period(true), [
 		[G.salary_amount(masse), "Actuelle", Charte.IVOIRE, "rating"],
