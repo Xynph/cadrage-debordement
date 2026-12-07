@@ -25,7 +25,8 @@ func command(id: String,payload: Dictionary={}) -> void:
 	if not accepted:return
 	await response(id)
 ## Négociation avec l'agent (accord de Léo via le directeur, 30/11 : écran « Contrat avec l'agent ») : un rôle promis est
-## obligatoire avant le contrat ; un clic sur sa pastille le promet, puis les cases de salaire deviennent cliquables.
+## obligatoire avant le contrat ; un clic sur sa pastille le promet, puis « Envoyer l'offre » devient cliquable (07/12 :
+## discussion sujet par sujet, un seul bouton d'envoi au lieu des cases salaire × durée).
 func promettre() -> void:
 	for role in ["rotation","titulaire","espoir","appoint"]:
 		for lien: Button in app.find_children("Transfert_contrat_role_%sLien" % role,"Button",true,false):
@@ -34,18 +35,34 @@ func promettre() -> void:
 				for essai in 20:
 					await settle()
 					while app.waiting: await process_frame
-					if app.root_content.find_child("Transfert_contrat_case_1_0",true,false) is Button: break
+					if envoi() != null: break
 				return
-## Case de la grille la plus proche d'un salaire, sur une durée (un clic = la proposition part).
-func case_proche(salaire: int, saisons: int) -> Button:
-	var meilleure: Button = null
-	var ecart := INF
-	for carte: Node in app.root_content.find_children("Transfert_contrat_case_%d_*_carte" % saisons,"",true,false):
-		var bouton := app.root_content.find_child(str(carte.name).trim_suffix("_carte"),true,false) as Button
-		if bouton == null: continue
-		var d := absf(float(carte.get_meta("salaire",0)) - float(salaire))
-		if d < ecart: ecart = d;meilleure = bouton
-	return meilleure
+func envoi() -> Button:
+	var b := app.root_content.find_child("Transfert_contrat_envoyer",true,false) as Button
+	return b if b != null and not b.disabled and not b.is_queued_for_deletion() else null
+func paliers() -> Array:
+	var barre: Node = app.root_content.find_child("Transfert_contrat_grille",true,false)
+	return barre.get_meta("paliers",[]) if barre != null else []
+## Offre composée comme le joueur (salaire saisi au réglage, borné par l'écran ; durée) ; renvoie « Envoyer l'offre » prêt
+## avec ces valeurs, ou null (remplace la case de grille la plus proche d'un salaire).
+func composer(salaire: int, saisons: int) -> Button:
+	var valeur := app.root_content.find_child("Transfert_contrat_salaire_valeur",true,false) as Button
+	if valeur == null: return null
+	valeur.pressed.emit()
+	await process_frame
+	var champ := app.root_content.find_child("Transfert_contrat_salaire_saisie",true,false) as LineEdit
+	if champ == null: return null
+	champ.text = str(salaire)
+	champ.text_submitted.emit(champ.text)
+	await settle()
+	var duree := app.root_content.find_child("Transfert_contrat_duree_%dLien" % saisons,true,false) as Button
+	if duree == null: return null
+	duree.pressed.emit()
+	for essai in 20:
+		await settle()
+		while app.waiting: await process_frame
+		if envoi() != null and int(envoi().get_meta("saisons",0)) == saisons: return envoi()
+	return null
 func attendre_contrat() -> void:
 	for essai in 20:
 		await settle()
@@ -324,11 +341,11 @@ func run() -> void:
 		if page_contrat is Dictionary and str(page_contrat.get("kind","")) == "contrat_agent":
 			# Demande du joueur, durée qu'il veut : une saison seule relève son salaire de réserve (+8 %), d'où une
 			# contre-offre légitime selon le joueur tiré.
-			check(not app.root_content.find_children("Transfert_contrat_duree_*","",true,false).is_empty(),"Durée du contrat proposée")
 			await promettre()
+			check(not app.root_content.find_children("Transfert_contrat_duree_*","",true,false).is_empty(),"Durée du contrat proposée")
 			var demande_label := app.root_content.find_child("Transfert_contrat_demande_saisons",true,false) as Label
 			var voulues := int(demande_label.text) if demande_label != null and demande_label.text.is_valid_int() else 1
-			var premiere := case_proche(int(app.model.market.filter(func(p):return str(p.id)==signed_id).map(func(p):return p.salary).front()) if app.model.market.any(func(p):return str(p.id)==signed_id) else 0, voulues)
+			var premiere := await composer(int(app.model.market.filter(func(p):return str(p.id)==signed_id).map(func(p):return p.salary).front()) if app.model.market.any(func(p):return str(p.id)==signed_id) else 0, voulues)
 			if premiere != null:
 				premiere.pressed.emit();await response("affaire_contrat")
 			await attendre_contrat()
@@ -347,7 +364,7 @@ func run() -> void:
 				if again==null: break
 				await press(again)
 				await attendre_contrat()
-				var case_demande := case_proche(int(asked.get("salaire",0)), int(asked.get("saisons",voulues)))
+				var case_demande := await composer(int(asked.get("salaire",0)), int(asked.get("saisons",voulues)))
 				check(case_demande!=null and not case_demande.disabled,"Champs salaire et durée visibles et modifiables")
 				if case_demande!=null:
 					case_demande.pressed.emit();await response("affaire_contrat contre-offre")
@@ -460,8 +477,10 @@ func counter_on_page() -> void:
 		# salaire, durée la plus courte) part en un clic ; mêmes contrôles sur la contre-offre.
 		offer.pressed.emit();await attendre_contrat()
 		await promettre()
-		var send:=app.root_content.find_child("Transfert_contrat_case_1_0",true,false) as Button
-		if send==null or send.disabled:continue
+		var bas:=paliers()
+		var send: Button = null
+		if not bas.is_empty(): send = await composer(int(bas[0]),1)
+		if send==null:continue
 		send.pressed.emit();await response("offre depuis la relève")
 		await attendre_contrat()
 		var affaire: Dictionary=load("res://ui/immersive08/transfert_kit.gd").affaire_du_joueur(app,str(person.id))
