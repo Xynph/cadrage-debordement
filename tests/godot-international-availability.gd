@@ -251,8 +251,110 @@ func fermer(facon: String, contexte: String) -> void:
 	check(fenetre() == null, contexte + " · fermée par " + facon)
 	check(app.route == "Sélections", contexte + " · reste sur Sélections après " + facon)
 
+## Choix B « Match par match » (07/12/2026) : la grille du club remplace la frise et les groupes. Colonnes = prochains
+## matchs du club ; une ligne par joueur, la barre couvre les matchs manqués ; absents par match ; au-delà de ce que le jeu
+## sait, état neutre ; doublure au même poste ; en-tête et colonnes tiennent quand la liste défile.
+func verifier_grille(convoque: Dictionary, revenu: Dictionary, pressentis: Array) -> void:
+	app.management_ui.international_section = "availability"
+	app._navigate("Sélections")
+	await settle()
+	await settle()
+	var etiquette := "Grille %dx%d" % [root.size.x, root.size.y]
+	check(app.find_child("DispoFrise", true, false) == null, etiquette + " · plus de frise pour le club")
+	var attendus: Array = []
+	for f: Dictionary in load("res://ui/agenda_calendrier.gd").lignes_club(app):
+		if not bool(f.joue) and str(f.iso) >= "2027-01-31" and attendus.size() < 11: attendus.append(f)
+	check(attendus.size() >= 5, etiquette + " · des matchs du club à venir (%d)" % attendus.size())
+	var tetes := app.find_children("DispoMatch_*", "Button", true, false)
+	check(tetes.size() == attendus.size(), etiquette + " · une colonne par match à venir (%d / %d)" % [tetes.size(), attendus.size()])
+	if tetes.size() != attendus.size(): return
+	for i in attendus.size():
+		var iso := str(attendus[i].iso)
+		check(str(tetes[i].get_meta("fixture_id", "")) == str(attendus[i].id), etiquette + " · colonne %d = le bon match" % i)
+		var absents := (1 if iso < "2027-02-08" else 0) + (pressentis.size() if iso >= "2027-02-20" and iso <= "2027-03-01" else 0)
+		var jour := app.find_child("DispoJour_%d" % i, true, false) as Button
+		check(jour != null and int(jour.get_meta("absents", -9)) == absents, etiquette + " · %s : %d absent(s) (%s)" % [iso, absents, str(jour.get_meta("absents", "?")) if jour != null else "pas de pastille"])
+		if jour != null: check(jour.text == ("" if absents == 0 else "−%d" % absents) and (jour.icon != null) == (absents == 0), etiquette + " · %s : coche ou −N" % iso)
+	(tetes[0] as Button).pressed.emit()
+	await settle()
+	check(app.find_child("AgendaFenetreCadre", true, false) != null, etiquette + " · un match en colonne ouvre sa petite fenêtre")
+	for down: bool in [true, false]:
+		var echap := InputEventKey.new()
+		echap.keycode = KEY_ESCAPE
+		echap.pressed = down
+		Input.parse_input_event(echap)
+		await process_frame
+	await settle()
+	check(app.find_child("AgendaFenetreCadre", true, false) == null and app.route == "Sélections", etiquette + " · fenêtre du match fermée")
+	var lignes := app.find_children("InternationalAbsence_*", "PanelContainer", true, false)
+	check(lignes.size() == 2 + pressentis.size(), etiquette + " · une ligne par joueur (%d)" % lignes.size())
+	for p: Dictionary in pressentis:
+		var ligne := app.find_child("InternationalAbsence_" + str(p.playerId).replace(":", "_"), true, false) as Control
+		var barre: Button = ligne.find_child("DispoSelection_FRA_*", true, false) as Button if ligne != null else null
+		check(barre != null and str(barre.get_meta("genre", "")) == "pressenti", etiquette + " · barre du pressenti")
+		if barre == null: continue
+		var a := int(barre.get_meta("col_debut"))
+		var b := int(barre.get_meta("col_fin"))
+		var manques: Array = attendus.filter(func(f: Dictionary): return str(f.iso) >= "2027-02-20" and str(f.iso) <= "2027-03-01")
+		check(b - a == manques.size(), etiquette + " · la barre couvre les matchs manqués (%d / %d)" % [b - a, manques.size()])
+		if b > a and b <= tetes.size():
+			var zone := barre.get_global_rect()
+			check(zone.position.x >= (tetes[a] as Control).get_global_rect().position.x - 2 and zone.end.x <= (tetes[b - 1] as Control).get_global_rect().end.x + 2, etiquette + " · barre sous ses colonnes")
+	var ligne_convoque := app.find_child("InternationalAbsence_" + str(convoque.id).replace(":", "_"), true, false) as Control
+	check(ligne_convoque != null and ligne_convoque.find_child("Convocation", true, false) != null, etiquette + " · convocation du joueur parti")
+	var ligne_revenu := app.find_child("InternationalAbsence_" + str(revenu.id).replace(":", "_"), true, false) as Control
+	check(ligne_revenu != null and ligne_revenu.find_child("SansDoublure", true, false) != null, etiquette + " · revenu : pas de doublure à chercher")
+	var memes: Array = app.model.squad.filter(func(p): return str(p.pos) == str(convoque.pos) and str(p.id) != str(convoque.id) and not float(p.get("injury", 0)) > 0 and not float(p.get("suspension", 0)) > 0 and not pressentis.any(func(x): return x.playerId == p.id and str(x.from) < "2027-02-08"))
+	var doublure := ligne_convoque.find_child("DispoDoublure_*", true, false) as Button if ligne_convoque != null else null
+	check((doublure != null) == (not memes.is_empty()), etiquette + " · doublure présente si le poste en a une")
+	if doublure != null: check(memes.any(func(p): return str(p.id) == str(doublure.get_meta("entity_id", ""))), etiquette + " · doublure au même poste, ni absente ni blessée")
+	# Au-delà de la première fenêtre que les pressentis ne couvrent pas : ni coche ni −N.
+	var dispo: Dictionary = app.model.international.availability
+	var avant: Variant = dispo.get("seasonWindows")
+	dispo.seasonWindows = [{"competitionId": "tournee-ete", "competitionName": "Tournée d'été 2027", "from": "2027-03-20", "through": "2027-07-10", "status": "a_venir", "nations": [{"id": "FRA", "name": "France"}]}]
+	app._render(false)
+	await settle()
+	for i in attendus.size():
+		var jour := app.find_child("DispoJour_%d" % i, true, false) as Button
+		if jour == null or str(attendus[i].iso) < "2027-03-20": continue
+		check(int(jour.get_meta("absents")) == -1 and jour.icon == null and jour.text == "—", etiquette + " · %s au-delà du connu : neutre" % attendus[i].iso)
+	if avant == null: dispo.erase("seasonWindows")
+	else: dispo.seasonWindows = avant
+	# Beaucoup d'absents : seule la liste défile, l'en-tête des journées reste en place.
+	var anciens: Array = app.model.international.pressentis
+	var foule: Array = []
+	for index in mini(24, app.model.squad.size() - 2):
+		var autre: Dictionary = app.model.squad[index + 2]
+		var ligne: Dictionary = (anciens[0] as Dictionary).duplicate()
+		ligne.merge({"playerId": autre.id, "name": autre.name, "pos": autre.pos}, true)
+		foule.append(ligne)
+	app.model.international.pressentis = foule
+	app._render(false)
+	await settle()
+	await settle()
+	var defile := app.find_child("SelectionsListeDefile", true, false) as ScrollContainer
+	var entete := app.find_child("SelectionsEntetes", true, false) as Control
+	check(defile != null and entete != null and not defile.is_ancestor_of(entete), etiquette + " · en-tête hors de la zone qui défile")
+	if defile != null and entete != null:
+		check(defile.get_v_scroll_bar().max_value > defile.size.y, etiquette + " · la liste chargée défile")
+		var y := entete.get_global_rect().position.y
+		defile.scroll_vertical = 100000
+		await settle()
+		check(is_equal_approx(entete.get_global_rect().position.y, y), etiquette + " · l'en-tête reste")
+		var derniere: Control = app.find_children("InternationalAbsence_*", "PanelContainer", true, false).back()
+		var zone := derniere.find_child("Matchs", true, false) as Control
+		var colonnes := app.find_child("DispoMatchs", true, false) as Control
+		check(zone != null and colonnes != null and absf(zone.get_global_rect().position.x - colonnes.get_global_rect().position.x) <= 2 and absf(zone.size.x - colonnes.size.x) <= 2, etiquette + " · colonnes alignées avec la barre de défilement")
+		await capture("international-grille-chargee-" + str(root.size.x))
+	app.model.international.pressentis = anciens
+	app._render(false)
+	await settle()
+
 ## Tout est cliquable (règle du 21/11/2026) : bandes et titres de la frise, drapeaux, offres par compétition.
+## La frise est désormais celle du sélectionneur sans club (choix B du 07/12/2026 pour le club).
 func verifier_clics() -> void:
+	var dispo: Dictionary = app.model.international.availability
+	dispo.clubManaged = false
 	app.management_ui.international_section = "availability"
 	app._navigate("Sélections")
 	await settle()
@@ -290,6 +392,8 @@ func verifier_clics() -> void:
 	check(not drapeaux.is_empty(), "Drapeaux de la frise cliquables")
 	for tuile: String in ["DispoTuileConvoques", "DispoTuileRetour", "DispoTuileFenetre"]:
 		check(app.find_child(tuile, true, false) is Button, "Chiffre cliquable " + tuile)
+	check((app.find_child("Disponibilités", true, false) as Control).find_child("SelectionsListe", true, false) == null and app.find_children("DispoMatch_*", "Button", true, false).is_empty(), "Sélectionneur sans club : tuiles et frise, pas de liste de joueurs")
+	dispo.clubManaged = true
 	# Offres : une puce drapeau par poste, rangées par compétition ; la petite fenêtre porte les deux choix.
 	# Candidatures (07/12/2026) : plus d'offre au départ ; trois postes libres sont montrés « offre reçue » à l'écran
 	# seulement (aucune écriture) pour la petite fenêtre, les autres postes libres portent « Postuler ».
@@ -447,6 +551,7 @@ func run() -> void:
 	var player_button := app.find_child("InternationalAbsencePlayer_" + str(first.id).replace(":", "_"), true, false) as Button
 	check(player_button != null, "Action vers la fiche du joueur convoqué")
 	await capture("international-absences-controlees-" + str(root.size.x))
+	await verifier_grille(first, second, pressentis)
 	await verifier_clics()
 	app._navigate("Sélections")
 	await settle()

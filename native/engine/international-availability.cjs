@@ -13,6 +13,8 @@ function projectAvailability({ date, clubManaged, clubId, players, callups, rele
     competitionId: camp.competitionId, competitionName: competitions.get(camp.competitionId) ?? camp.competitionId,
     from: clubReleaseFrom(camp), through: camp.through, returnDate: shift(camp.through, 1) });
   const active = new Map();
+  // Convoqués que le club garde encore (jour de match avant la mise à disposition) : le départ est certain.
+  const later = new Map();
   const confirmedByNation = new Map();
   for (const camp of callups) {
     if (camp.through < date) continue;
@@ -24,7 +26,8 @@ function projectAvailability({ date, clubManaged, clubId, players, callups, rele
       const player = ownById.get(id);
       if (!player) continue;
       if (confirmed) ids.add(id);
-      if (!released || active.get(id)?.through >= camp.through) continue;
+      if (!released) { if (!(later.get(id)?.from <= clubReleaseFrom(camp))) later.set(id, { id, name: player.name, pos: player.pos, ...details(camp) }); continue; }
+      if (active.get(id)?.through >= camp.through) continue;
       active.set(id, { id, name: player.name, pos: player.pos, ...details(camp) });
     }
     if (ids.size) confirmedByNation.set(camp.nation, ids);
@@ -65,7 +68,9 @@ function projectAvailability({ date, clubManaged, clubId, players, callups, rele
       returned.set(id, { id, name: player.name, pos: player.pos, ...details(camp) });
     }
   }
-  return { date, clubManaged: !!clubManaged, absentCount: absent.length, nextReturn: absent[0]?.returnDate ?? null,
+  const announced = [...later.values()].filter(item => !active.has(item.id))
+    .sort((a, b) => compare(a.from, b.from) || compare(a.name, b.name) || compare(a.id, b.id));
+  return { ...(announced.length ? { announced } : {}), date, clubManaged: !!clubManaged, absentCount: absent.length, nextReturn: absent[0]?.returnDate ?? null,
     clubCallupCounts: Object.fromEntries([...confirmedByNation].map(([nation, ids]) => [nation, ids.size])),
     positions, players: absent, horizonDate, windows,
     returned: [...returned.values()].sort((a, b) => compare(b.returnDate, a.returnDate) || compare(a.id, b.id)) };

@@ -1,5 +1,6 @@
 extends RefCounted
-## Sélections › Offres et Disponibilités (choix de Léo du 21/11/2026, option « frise des 90 jours ») :
+## Sélections › Offres et Disponibilités (choix de Léo du 21/11/2026 ; Disponibilités du club en « Match par match »
+## depuis le 07/12/2026, la « frise des 90 jours » reste au sélectionneur sans club) :
 ## fenêtres internationales en bandes datées avec les drapeaux des nations, offres rangées par compétition
 ## (le choix se fait dans une petite fenêtre), annuaire des sélections avec drapeaux. Aucune phrase d'aide.
 const C = preload("res://ui/immersive08/components.gd")
@@ -9,6 +10,7 @@ const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Groupes = preload("res://ui/selections_groupes.gd")
+const Grille = preload("res://ui/selections_dispo_grille.gd")
 
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const PALETTE := [Charte.MORAL, Charte.CONFIANCE, Charte.REPOS, Charte.INTENSIF, Charte.CONDITION, Charte.PERTE]
@@ -888,20 +890,6 @@ static func _fenetre_offre(app: Control, job: Dictionary, role: String, comp: Di
 
 # ---------------------------------------------------------------- Disponibilités
 
-const CHANCES := {"probable": "▲ Probable", "possible": "Possible", "peu_probable": "Peu probable"}
-
-## Durée d'absence calculée depuis les dates.
-static func _duree(de: Variant, jusqua: Variant) -> int:
-	var a := str(de)
-	var b := str(jusqua)
-	if a.length() < 10 or b.length() < 10: return -1
-	return int(_jours(b.substr(0, 10)) - _jours(a.substr(0, 10))) + 1
-
-static func _duree_texte(jours: int) -> String:
-	if jours < 0: return "—"
-	if jours < 14: return "%d j" % jours
-	return "%d sem." % roundi(jours / 7.0)
-
 ## Rôle au club depuis la feuille de match de l'effectif (même règle que l'Effectif).
 static func _role_club(app: Control, id: String) -> String:
 	for p: Variant in app.model.get("squad", []):
@@ -916,107 +904,6 @@ static func _role_club(app: Control, id: String) -> String:
 static func _ouvrir_joueur(app: Control, id: String) -> void:
 	app.selected_player = id
 	app._navigate("Effectif")
-
-static func _lignes_dispo(app: Control, state: Dictionary) -> Array:
-	var lignes: Array = []
-	var international: Dictionary = app.model.get("international", {})
-	var ajouter := func(p: Dictionary, genre: String):
-		var comp_id := str(p.get("competitionId", p.get("competition", "")))
-		var comp_nom := str(p.get("competitionName", p.get("competition", comp_id)))
-		var jours := _duree(p.get("from"), p.get("through"))
-		var semaines: Variant = p.get("absenceWeeks")
-		var abs_txt := _duree_texte(jours)
-		if semaines is Array and semaines.size() == 2:
-			abs_txt = ("%d sem." % int(semaines[0])) if int(semaines[0]) == int(semaines[1]) else ("%d-%d sem." % [int(semaines[0]), int(semaines[1])])
-			jours = int(semaines[0]) * 7
-		var retour := str(p.get("returnDate", p.get("returnFrom", "")))
-		var retour_txt := _date(retour) if retour.length() >= 10 else "—"
-		if p.has("returnFrom") and p.has("returnThrough") and str(p.returnFrom) != str(p.returnThrough): retour_txt = _plage(str(p.returnFrom), str(p.returnThrough))
-		var id := str(p.get("id", p.get("playerId", "")))
-		var nation := str(p.get("nation", ""))
-		var nom_nation := str(p.get("nationName", ""))
-		if nom_nation.is_empty(): nom_nation = str(_iv().team_by_id(app.model, nation).get("name", nation))
-		var chance := str(p.get("chance", ""))
-		var role := _role_club(app, id)
-		lignes.append({"genre": genre, "id": id, "nom": str(p.get("name", "")), "pos": str(p.get("pos", "")), "nation": nation, "nom_nation": nom_nation,
-			"comp_id": comp_id, "comp_nom": comp_nom, "cle": _cle_comp(comp_id), "abs": abs_txt, "retour": retour_txt, "chance": chance, "role": role,
-			"du": str(p.get("from", "")) if p.get("from") is String else "", "au": str(p.get("through", "")) if p.get("through") is String else "",
-			"s_nom": str(p.get("name", "")), "s_sel": nom_nation, "s_comp": comp_nom, "s_abs": jours, "s_retour": retour if retour.length() >= 10 else "9999", "s_role": role, "s_chance": ["probable", "possible", "peu_probable"].find(chance)})
-	# Seuls les joueurs réellement partis à la date du jour (début ≤ aujourd'hui < returnDate) sont listés.
-	var aujourdhui := str(state.get("date", ""))
-	for p: Dictionary in state.get("players", []):
-		if not Groupes.est_absent(p, aujourdhui): continue
-		ajouter.call(p, "convoque")
-	var pressentis: Variant = international.get("pressentis")
-	if pressentis is Array:
-		for p: Variant in pressentis:
-			if p is Dictionary: ajouter.call(p, "pressenti")
-	for p: Dictionary in state.get("returned", []): ajouter.call(p, "revenu")
-	return lignes
-
-static func _ligne_joueur(app: Control, l: Dictionary, ratios: Array, colonnes: Array) -> Control:
-	var duo := _ligne(ratios)
-	var ligne: Control = duo[0]
-	var cellules: Array = duo[1]
-	ligne.name = "InternationalAbsence_" + str(l.id).replace(":", "_")
-	var couleur_comp := _couleur_comp(str(l.comp_id), str(l.comp_nom))
-	var i := 0
-	for col: Dictionary in colonnes:
-		var c: HBoxContainer = cellules[i]
-		i += 1
-		match str(col.t):
-			"JOUEUR":
-				var connu: Dictionary = {}
-				for p: Variant in app.model.get("squad", []):
-					if p is Dictionary and str(p.get("id", "")) == str(l.id): connu = p
-				var visage := G.portrait(posmod(str(l.id).hash(), 32), C.px(44), connu)
-				visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				visage.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-				c.add_child(visage)
-				var v := C.v(0)
-				v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-				v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				c.add_child(v)
-				var nom := Button.new()
-				nom.name = "InternationalAbsencePlayer_" + str(l.id).replace(":", "_")
-				nom.text = str(l.nom)
-				nom.flat = true
-				nom.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				nom.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-				nom.custom_minimum_size.y = maxi(25, C.px(C.reach(30)))
-				nom.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-				nom.add_theme_font_override("font", C.EXTRA_BOLD)
-				nom.add_theme_font_size_override("font_size", maxi(13, C.px(24)))
-				for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: nom.add_theme_color_override(etat, Charte.IVOIRE)
-				for st in ["normal", "hover", "pressed"]: nom.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-				nom.add_theme_stylebox_override("focus", _boite(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 2))
-				nom.accessibility_name = "Voir la fiche · " + str(l.nom)
-				nom.set_meta("entity_kind", "player")
-				nom.set_meta("entity_id", str(l.id))
-				nom.pressed.connect(_ouvrir_joueur.bind(app, str(l.id)))
-				v.add_child(nom)
-				v.add_child(C.label(str(l.pos), 16, Charte.IVOIRE_2, true, 700))
-				CarteSurvol.lier_info(app, nom, str(l.id), "squad")
-			"SÉLECTION": c.add_child(_nom_nation(app, str(l.nation), str(l.nom_nation), "DispoSelection_%s_%s" % [str(l.nation).validate_node_name(), str(l.id).validate_node_name()], 22))
-			"COMPÉTITION":
-				if str(l.comp_nom).is_empty(): c.add_child(_txt("—", 20, Charte.IVOIRE_3))
-				else: _centre(c, _puce(str(l.comp_nom), couleur_comp, "trophy", 17))
-			"CONVOCATION":
-				match str(l.genre):
-					"convoque": _centre(c, _puce("Confirmé", Charte.REPOS, "check", 17))
-					"pressenti":
-						var coul := Charte.CONDITION if l.chance == "probable" else (Charte.INTENSIF if l.chance == "possible" else Charte.IVOIRE_2)
-						_centre(c, _puce(CHANCES.get(l.chance, "—"), coul, "" if l.chance == "probable" else ("hourglass" if l.chance == "possible" else "lock"), 17))
-					_: c.add_child(_txt("—", 20, Charte.IVOIRE_3))
-			"ABSENCE": c.add_child(_txt(("absent " + str(l.abs)) if str(l.abs) != "—" else "—", 20, Charte.IVOIRE, 800))
-			"RETOUR":
-				if str(l.retour) == "—": c.add_child(_txt("—", 20, Charte.IVOIRE_3))
-				elif l.genre == "revenu": _centre(c, _puce("De retour · " + str(l.retour), Charte.CONDITION, "check", 17))
-				else: _centre(c, _puce("Retour " + str(l.retour), Charte.INTENSIF, "clock", 17))
-			"RÔLE AU CLUB":
-				if str(l.role).is_empty(): c.add_child(_txt("—", 20, Charte.IVOIRE_3))
-				else: _centre(c, _puce(str(l.role), Charte.ROLE_TITULAIRE if l.role == "Titulaire" else (Charte.ROLE_ROTATION if l.role == "Remplaçant" else Charte.IVOIRE_2), "", 17))
-	return ligne
 
 static func _postes(app: Control, view: Control, state: Dictionary) -> void:
 	if int(state.get("absentCount", 0)) <= 0: return
@@ -1141,17 +1028,29 @@ static func filtrer_nation(app: Control, nation_id: String) -> void:
 static func filtre_nation_actif(app: Control) -> bool:
 	return str(_etat(app, "dispo").filtre).begins_with("na:")
 
-## Disponibilités : tuiles de chiffres, frise des 90 jours, puis liste à lignes (convoqués, pressentis, revenus).
+## Tuile de la maquette « Match par match » : liseré de la couleur du chiffre en haut.
+static func _tuile_haute(t: Button) -> void:
+	t.custom_minimum_size = Vector2(C.px(240), maxi(t.custom_minimum_size.y, C.px(112)))
+	(t.get_child(0) as VBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+	var teinte: Color = (t.get_child(0).get_child(1) as Label).get_theme_color("font_color")
+	for etat: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var s: StyleBoxFlat = (t.get_theme_stylebox(etat) as StyleBoxFlat).duplicate()
+		s.border_color = teinte
+		s.border_width_top = maxi(2, C.px(5))
+		t.add_theme_stylebox_override(etat, s)
+
+## Disponibilités. Club dirigé : choix B « Match par match » (07/12/2026) — tuiles et filtres sur une ligne, puis la
+## grille des prochains matchs du club (selections_dispo_grille.gd). Sélectionneur sans club : tuiles et frise des 90 jours.
 static func disponibilites(app: Control) -> Control:
-	var view := C.v(C.px(8))
+	var view := C.v(C.px(14))
 	view.name = "Disponibilités"
 	C.fill(view, true)
 	var state: Dictionary = load("res://ui/international_availability.gd").data(app.model)
 	if state.is_empty(): return view
 	var etat := _etat(app, "dispo")
+	var club: bool = state.get("clubManaged", false)
 	var windows: Array = state.get("windows", [])
-	var count := int(state.get("absentCount", 0))
-	var tuiles := C.h(10)
+	var tuiles := C.h(16)
 	view.add_child(tuiles)
 	var ouvrir_convocations := func():
 		app.management_ui.international_section = "callups"
@@ -1160,83 +1059,54 @@ static func disponibilites(app: Control) -> Control:
 	var convoques: int = Groupes.compte(app.model.get("international", {}))
 	var retour_attendu: String = Groupes.prochain_retour(app.model.get("international", {}))
 	if retour_attendu.is_empty(): retour_attendu = str(state.get("nextReturn", ""))
-	tuiles.add_child(_tuile_bouton(str(convoques), "Convoqués", Charte.INTENSIF if convoques > 0 else Charte.CONDITION, ouvrir_convocations, "DispoTuileConvoques"))
+	var chiffres: Array = [_tuile_bouton(str(convoques), "Convoqués", Charte.INTENSIF if convoques > 0 else (Charte.IVOIRE_2 if club else Charte.CONDITION), ouvrir_convocations, "DispoTuileConvoques")]
 	if not windows.is_empty():
 		var w0: Dictionary = windows[0]
-		tuiles.add_child(_tuile_bouton(_date(w0.from), "Prochaine fenêtre", _couleur_comp(str(w0.competitionId), str(w0.competitionName)), _fenetre_window.bind(app, w0, _couleur_comp(str(w0.competitionId), str(w0.competitionName))), "DispoTuileFenetre"))
-	tuiles.add_child(_tuile_bouton(_date(retour_attendu) if convoques > 0 and not retour_attendu.is_empty() else "—", "Retour attendu", Charte.CONDITION, func(): app._navigate("Calendrier"), "DispoTuileRetour"))
-	view.add_child(_frise(app, state))
-	if not state.get("clubManaged", false): return marquer(view)
-	var toutes := _lignes_dispo(app, state)
-	var a_pressentis := toutes.any(func(l): return l.genre == "pressenti")
-	# Filtres : tous, compétitions, pressentis, revenus.
+		var teinte: Color = Grille.teinte_competition(str(w0.competitionId), str(w0.competitionName)) if club else _couleur_comp(str(w0.competitionId), str(w0.competitionName))
+		chiffres.append(_tuile_bouton(_date(w0.from), "Prochaine fenêtre", teinte, _fenetre_window.bind(app, w0, teinte), "DispoTuileFenetre"))
+	var retour_connu := convoques > 0 and not retour_attendu.is_empty()
+	chiffres.append(_tuile_bouton(_date(retour_attendu) if retour_connu else "—", "Retour attendu", Charte.CONDITION if retour_connu or not club else Charte.IVOIRE_2, func(): app._navigate("Calendrier"), "DispoTuileRetour"))
+	for t: Button in chiffres: tuiles.add_child(t)
+	if not club:
+		view.add_child(_frise(app, state))
+		return marquer(view)
+	for t: Button in chiffres: _tuile_haute(t)
+	var toutes: Array = Grille.joueurs(app, state)
+	# Filtres : tous, compétitions, pressentis, revenus (un joueur compte une fois par filtre).
 	var comps := {}
-	for l: Dictionary in toutes:
-		if str(l.comp_id).is_empty(): continue
-		if not comps.has(l.cle): comps[l.cle] = {"nom": l.comp_nom, "id": l.comp_id, "n": 0}
-		comps[l.cle].n += 1
-	var nb_revenus: int = toutes.filter(func(l): return l.genre == "revenu").size()
-	var nb_pressentis: int = toutes.filter(func(l): return l.genre == "pressenti").size()
+	for j: Dictionary in toutes:
+		var vues := {}
+		for s: Dictionary in j.segments:
+			if str(s.comp_id).is_empty() or vues.has(s.cle): continue
+			vues[s.cle] = true
+			if not comps.has(s.cle): comps[s.cle] = {"nom": s.comp_nom, "id": s.comp_id, "n": 0}
+			comps[s.cle].n += 1
+	var a_genre := func(j: Dictionary, genre: String) -> bool: return j.segments.any(func(s: Dictionary): return s.genre == genre)
+	var de_nation := func(j: Dictionary, nation: String) -> bool: return j.segments.any(func(s: Dictionary): return str(s.nation) == nation)
+	var nb_revenus: int = toutes.filter(a_genre.bind("revenu")).size()
+	var nb_pressentis: int = toutes.filter(a_genre.bind("pressenti")).size()
 	# Aucun joueur de la sélection demandée : la liste entière plutôt qu'une page vide.
-	var siens: Array = toutes.filter(func(l): return str(etat.filtre) == "na:" + str(l.nation))
-	if str(etat.filtre).begins_with("na:") and siens.is_empty(): etat.filtre = "tous"
+	var nation_voulue := str(etat.filtre).substr(3) if str(etat.filtre).begins_with("na:") else ""
+	var siens: Array = toutes.filter(de_nation.bind(nation_voulue)) if not nation_voulue.is_empty() else []
+	if not nation_voulue.is_empty() and siens.is_empty(): etat.filtre = "tous"
 	var pastilles: Array = [_filtre_pastille(app, etat, "dispo", "tous", "Tous", toutes.size(), Charte.IVOIRE)]
-	for cle: String in comps: pastilles.append(_filtre_pastille(app, etat, "dispo", "co:" + cle, str(comps[cle].nom), int(comps[cle].n), _couleur_comp(str(comps[cle].id), str(comps[cle].nom)), "trophy"))
+	for cle: String in comps: pastilles.append(_filtre_pastille(app, etat, "dispo", "co:" + cle, str(comps[cle].nom), int(comps[cle].n), Grille.teinte_competition(str(comps[cle].id), str(comps[cle].nom)), "trophy"))
 	if nb_pressentis > 0: pastilles.append(_filtre_pastille(app, etat, "dispo", "pressentis", "Pressentis", nb_pressentis, Charte.INTENSIF, "hourglass"))
 	if nb_revenus > 0: pastilles.append(_filtre_pastille(app, etat, "dispo", "revenus", "Revenus", nb_revenus, Charte.CONDITION, "check"))
 	var filtre := str(etat.filtre)
-	if not siens.is_empty(): pastilles.insert(1, _filtre_pastille(app, etat, "dispo", filtre, str(siens[0].nom_nation), siens.size(), Charte.REPOS, "flag"))
-	var visibles := toutes.filter(func(l): return filtre == "tous" or (filtre.begins_with("na:") and filtre == "na:" + str(l.nation)) or (filtre.begins_with("co:") and l.cle == filtre.substr(3)) or (filtre == "pressentis" and l.genre == "pressenti") or (filtre == "revenus" and l.genre == "revenu"))
-	# Format B (05/12/2026) : la sélection est dans le bandeau du groupe, plus en colonne.
-	var colonnes: Array = [{"t": "JOUEUR", "k": "nom", "r": 3.0}, {"t": "COMPÉTITION", "k": "comp", "r": 2.4}]
-	if a_pressentis: colonnes.append({"t": "CONVOCATION", "k": "chance", "r": 1.6})
-	colonnes.append_array([{"t": "ABSENCE", "k": "abs", "r": 1.3}, {"t": "RETOUR", "k": "retour", "r": 1.9}, {"t": "RÔLE AU CLUB", "k": "role", "r": 1.5}])
-	var ratios: Array = colonnes.map(func(c): return float(c.r))
-	var liste := C.v(0)
-	liste.name = "SelectionsListe"
-	liste.add_child(_barre_filtres(pastilles))
-	liste.add_child(_entetes(app, etat, colonnes))
-	var corps := C.v(0)
-	corps.name = "SelectionsListeLignes"
-	C.fill(corps)
-	# Groupes par sélection (format B, 05/12/2026) : convoqués d'abord (les plus nombreux en tête), puis pressentis et
-	# revenus ; chaque groupe sous un bandeau drapeau, nom, nombre, dates, état.
-	var today: String = _iv()._today(app.model)
-	if not visibles.any(func(l): return l.genre == "convoque") and filtre == "tous":
-		var complet := _pilule("Groupe au complet", Charte.CONDITION, func(): app._navigate("Composition"), "DispoGroupeComplet", "check", 20)
-		var marge := MarginContainer.new()
-		marge.add_theme_constant_override("margin_left", C.px(12)); marge.add_theme_constant_override("margin_top", C.px(6)); marge.add_theme_constant_override("margin_bottom", C.px(8))
-		complet.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		marge.add_child(complet)
-		corps.add_child(marge)
-	for genre: Array in [["convoque", "DispoNation_", "DispoBandeau_"], ["pressenti", "DispoNationPressentis_", "DispoBandeauPressentis_"], ["revenu", "DispoNationRevenus_", "DispoBandeauRevenus_"]]:
-		var par_nation := {}
-		for l: Dictionary in visibles:
-			if l.genre != genre[0]: continue
-			if not par_nation.has(l.nation): par_nation[l.nation] = []
-			par_nation[l.nation].append(l)
-		var nations: Array = par_nation.keys()
-		nations.sort_custom(func(a: String, b: String): return par_nation[a].size() > par_nation[b].size() if par_nation[a].size() != par_nation[b].size() else str(par_nation[a][0].nom_nation) < str(par_nation[b][0].nom_nation))
-		for nid: String in nations:
-			var rangs: Array = par_nation[nid]
-			_trier(rangs, etat)
-			var du := ""
-			var au := ""
-			var en_tournee := true
-			for l: Dictionary in rangs:
-				if not str(l.du).is_empty() and (du.is_empty() or str(l.du) < du): du = str(l.du)
-				if str(l.au) > au: au = str(l.au)
-				if str(l.comp_id) != "tournee-ete": en_tournee = false
-			var cle_etat: String = genre[0] if genre[0] != "convoque" else ("tournee" if en_tournee else "convoque")
-			var e: Array = Groupes.etat_groupe(cle_etat, du, today)
-			var bloc := C.v(0)
-			bloc.name = str(genre[1]) + nid.validate_node_name()
-			corps.add_child(bloc)
-			var nom_nation := str(_iv().team_by_id(app.model, nid).get("name", rangs[0].nom_nation))
-			bloc.add_child(Groupes.bandeau(app, nid, nom_nation, rangs.size(), du, au, e[0], e[1], e[2], str(genre[2]) + nid.validate_node_name()))
-			for l: Dictionary in rangs: bloc.add_child(_ligne_joueur(app, l, ratios, colonnes))
-	liste.add_child(_defilant(corps))
-	view.add_child(_habiller_liste(liste))
+	if not siens.is_empty(): pastilles.insert(1, _filtre_pastille(app, etat, "dispo", filtre, str(_iv().team_by_id(app.model, nation_voulue).get("name", nation_voulue)), siens.size(), Charte.REPOS, "flag"))
+	var visibles: Array = toutes.filter(func(j: Dictionary):
+		if filtre.begins_with("na:"): return de_nation.call(j, nation_voulue)
+		if filtre.begins_with("co:"): return j.segments.any(func(s: Dictionary): return s.cle == filtre.substr(3))
+		if filtre == "pressentis": return a_genre.call(j, "pressenti")
+		if filtre == "revenus": return a_genre.call(j, "revenu")
+		return true)
+	var barre := _barre_filtres(pastilles)
+	barre.add_theme_stylebox_override("panel", Charte.ombrer(_boite(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_CARTE, 16), Charte.RAYON_CARTE))
+	(barre.get_child(0) as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	C.fill(barre)
+	tuiles.add_child(barre)
+	view.add_child(Grille.panneau(app, etat, toutes, visibles, state))
 	_postes(app, view, state)
 	return marquer(view)
 

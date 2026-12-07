@@ -30,6 +30,14 @@ test('confirmed club absences include the final day, return on the following day
   assert.deepEqual(projectAvailability({...base,date:'2027-02-16'}).returned,[]);
 });
 
+test('a confirmed player the club still holds is listed as announced, never as absent', () => {
+  const held = projectAvailability({...base,date:'2027-01-31',clubReleaseFrom:() => '2027-02-01'});
+  assert.equal(held.absentCount,0);
+  assert.deepEqual(held.players,[]);
+  assert.deepEqual(held.announced.map(p => [p.id,p.from,p.returnDate]),[['hook','2027-02-01','2027-02-08']]);
+  assert.equal('announced' in projectAvailability(base),false);
+});
+
 test('announced windows remain separate from confirmed names and are grouped without duplicating nations', () => {
   const window = {competitionId:'six-2027',nation:'FRA',from:'2027-03-01',through:'2027-03-15'};
   const result = projectAvailability({...base,date:'2027-01-01',callups:[],releaseWindows:[window,window,{...window,nation:'ENG'},
