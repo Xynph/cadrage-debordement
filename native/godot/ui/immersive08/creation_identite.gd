@@ -211,6 +211,7 @@ static func build(app: Control) -> Control:
 	if not accessible(e, p):
 		p = "identite"
 		app.management_ui[PAGE] = p
+	if p == "parcours": e.parcours_vu = true
 	var index := ["identite", "visage", "parcours"].find(p)
 	page.set_meta("creation_ctx", {"etape": "toi", "page": p, "selected": {}, "teams": [], "preferred": preferred, "pack_name": pack_label})
 	G.fill(page, true)
@@ -742,6 +743,8 @@ static func _noms_puces(col: Node, e: Dictionary, puces: Container) -> void:
 	age_p.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	age_p.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	puces.add_child(age_p)
+	# Passé et ancien poste : seulement une fois l'écran « Parcours » ouvert (restent ensuite, retour compris).
+	if not bool(e.get("parcours_vu", false)): return
 	for p: Array in PASSES:
 		if p[0] == str(e.passe):
 			var texte: String = (_accord(e, "Ancien ", "Ancienne ") + _accord(e, p[1], p[2]).to_lower()) if passe_joueur(str(e.passe)) else _accord(e, p[1], p[2])
